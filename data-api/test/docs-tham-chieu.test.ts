@@ -3,7 +3,6 @@
  *
  * Test THUẦN — không DB: `DATABASE_URL` trỏ một cổng chết, `DATA_API_AUTH=db`. Mọi lời gọi đi qua app thật (`src/app.ts`).
  * Mỗi hàm soát nhận vật đã dựng (HTML, bản sao mã nguồn, bản sao danh sách) để chiều đỏ chạy trên CÙNG khuôn với chiều xanh.
- * Ca «PB30-AC-5 trỏ /v1/me» viết sau khi PB28 vào main (hồ sơ, Context).
  * Chạy (từ gốc monorepo): `cd data-api && node --import tsx --test test/docs-tham-chieu.test.ts`
  */
 import assert from "node:assert/strict";
@@ -283,6 +282,34 @@ test("PB30-AC-4 lớp và hạn mức", async () => {
   if (/\d{3,}\s*(lượt|tin)/i.test(chu)) loi.push("PB30 trang in con số trần");
   // Chiều đỏ: bỏ mô tả lớp L1 khỏi bản sao trang.
   if (!soatLop(html.split(DATA_LAYERS.L1).join("")).includes("PB30 lớp thiếu: L1")) loi.push("PB30 chiều đỏ lớp không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-5 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Quan hệ hai chiều: trang nhắc `/v1/me` ⇔ `paths` của `/openapi.json` có `/v1/me`. */
+function soatMe(html: string, spec: { paths?: Record<string, unknown> }): string[] {
+  const coTrang = chuTran(html).includes("/v1/me");
+  const coSpec = Object.prototype.hasOwnProperty.call(spec.paths ?? {}, "/v1/me");
+  if (coTrang && !coSpec) return ["PB30 trang nhắc đường không có: /v1/me"];
+  if (!coTrang && coSpec) return ["PB30 trang thiếu /v1/me"];
+  return [];
+}
+
+test("PB30-AC-5 trỏ /v1/me", async () => {
+  const loi: string[] = [];
+  const spec = (await (await app.request("/openapi.json")).json()) as { paths?: Record<string, unknown> };
+  // Tiền điều kiện: PB28 đã vào main — thiếu thì lượt chấm này không có nghĩa.
+  if (!spec.paths?.["/v1/me"]) loi.push("PB30 chấm trước PB28");
+  const { html } = await lay("/docs/layers-and-quotas");
+  loi.push(...soatMe(html, spec));
+  const chu = chuTran(html);
+  if (!/GET \/v1\/me/.test(chu) || !/lớp dữ liệu được mở, trần lượt gọi/.test(chu) || !/lượt đã dùng hôm nay/.test(chu)) {
+    loi.push("PB30 trang không dẫn khách dùng /v1/me xem lớp, trần, lượt đã dùng");
+  }
+  // Chiều đỏ cả hai phía trên bản sao: bỏ /v1/me khỏi spec khi trang có nhắc; trang không nhắc khi spec có.
+  const { "/v1/me": _bo, ...conLai } = spec.paths ?? {};
+  if (!soatMe(html, { paths: conLai }).includes("PB30 trang nhắc đường không có: /v1/me")) loi.push("PB30 chiều đỏ spec thiếu không đỏ");
+  if (!soatMe(html.split("/v1/me").join("/v1/x"), spec).includes("PB30 trang thiếu /v1/me")) loi.push("PB30 chiều đỏ trang thiếu không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 

@@ -30,7 +30,7 @@ function duongCuaLop(lop: string): string[] {
 /** Năm đầu trả lời mang số hạn mức — tên khớp `middleware/quota.ts` và `lib/lien-he.ts` (test đọc hai tệp ấy để đối chiếu). */
 export const DAU_HAN_MUC = ["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After", "X-Contact-Limit", "X-Contact-Remaining"] as const;
 
-export function trangLopVaHanMuc(_goc: string, version: string): string {
+export function trangLopVaHanMuc(goc: string, version: string): string {
   const hangLop = (Object.keys(DATA_LAYERS) as (keyof typeof DATA_LAYERS)[])
     .map((lop) => {
       const duong = duongCuaLop(lop);
@@ -60,7 +60,12 @@ vụ trả hai đầu:</p>
 <li><code>X-RateLimit-Remaining</code> — số lời gọi còn lại trong ngày.</li>
 </ul>
 <p>Hết trần thì máy chủ trả <code>429</code> <code>DAILY_QUOTA_EXCEEDED</code> kèm đầu <code>Retry-After</code> (số giây tới lúc
-đếm lại). Lời gọi bị từ chối không bị tính vào trần.</p>
+đếm lại).</p>
+<p><strong>Lời gọi nào được đếm.</strong> Được đếm: lời gọi có khoá tới một đường dữ liệu, đã qua bước kiểm khoá, thoả thuận và lớp,
+và còn dưới trần — bất kể kết quả trả về; đường không có (<code>404</code>) và đường đã gỡ (<code>410</code>) cũng được đếm dù
+không thuộc lớp nào. Không được đếm: lời gọi bị từ chối trước bước hạn mức (<code>401</code>, <code>403</code>, <code>429</code>,
+<code>503</code> trả trước bước hạn mức), lời gọi <code>GET /v1/me</code>, và các đường không cần khoá (<code>/health</code>,
+<code>/openapi.json</code>, <code>/docs</code>).</p>
 
 <h2>Trần tin có liên hệ mỗi ngày</h2>
 <p>Với khoá có lớp L3, thoả thuận đặt thêm trần số tin rao kèm khối liên hệ người bán được trả mỗi ngày, cộng mọi khoá của tổ
@@ -71,9 +76,15 @@ chức. Tin thuê ngắn hạn không kèm khối liên hệ. Lời gọi tin ra
 </ul>
 <p>Hết trần này, hoặc bộ đếm tạm lỗi, thì tin rao vẫn được trả, chỉ không kèm khối liên hệ.</p>
 
+<h2>Xem lớp và lượt đã dùng của khoá</h2>
+<p>Gọi <code>GET /v1/me</code> bằng chính khoá của bạn để xem lớp dữ liệu được mở, trần lượt gọi và trần tin có liên hệ mỗi ngày,
+lượt đã dùng hôm nay, số còn lại, giờ đếm lại và hạn của khoá. Lời gọi này không bị tính vào trần. Chi tiết trường trả về ở
+<a href="/docs/reference">Tra cứu API</a>.</p>
+<pre><code>curl -H "Authorization: Bearer &lt;khoá của bạn&gt;" ${thoat(goc)}/v1/me</code></pre>
+
 <h2>Giờ đếm lại</h2>
 <p>Cả hai trần đếm lại từ 0 giờ mỗi ngày theo giờ Việt Nam (UTC+7). Con số trần nằm trong thoả thuận của tổ chức bạn và có thể
-đổi theo thoả thuận; trang này không ghi con số. Hỏi người phụ trách tài khoản ở OneHub nếu cần biết trần hiện tại.</p>`;
+đổi theo thoả thuận; trang này không ghi con số — trần hiện tại của khoá bạn đọc ở <code>GET /v1/me</code>.</p>`;
   return khung("/docs/layers-and-quotas", "Lớp dữ liệu và hạn mức", than, version);
 }
 
