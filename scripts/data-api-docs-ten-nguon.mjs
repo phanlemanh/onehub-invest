@@ -13,6 +13,7 @@
  * Thoát: 0 «ĐẠT tên nguồn: 0/<k> tên» (k > 0) · 1 không đạt (gặp tên, hoặc sổ nguồn rỗng — k = 0 là đối chứng dương hỏng)
  * · 2 hạ tầng (không dựng được trang, không đọc được sổ).
  */
+import { sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -85,7 +86,13 @@ for (const row of dong) {
     for (const x of Array.isArray(v) ? v : [v]) if (typeof x === "string" && x.trim().length >= 3) ten.push(x.trim().toLowerCase());
   }
 }
+// Cộng tên từ hạt giống source_registry trong db/migrations (cùng nguồn của PB5) — sổ trên DB lệch hạt giống vẫn được phủ.
+const hatGiong = sourceRegistrySeeds(ROOT);
+for (const h of hatGiong) if (typeof h.realName === "string" && h.realName.trim().length >= 3) ten.push(h.realName.trim().toLowerCase());
 ten = [...new Set(ten)];
+// Tên của S03: dùng cho hai dạng từ cấm của AC-8 (mã tài khoản <tên>, <tên>_id / <tên>Id) — không viết tên trong tệp.
+const tenS03 = (dong.find((r) => r?.code === "S03")?.real_name ?? hatGiong.find((h) => h.code === "S03")?.realName ?? "").trim();
+if (tenS03.length < 3) hong("không rút được tên S03 từ sổ nguồn hay hạt giống");
 if (ten.length === 0) { console.log("KHÔNG ĐẠT tên nguồn: sổ nguồn rỗng"); process.exit(1); }
 
 // 3. Quét — chỉ in số đếm và đường. /openapi.json là chữ trang Tra cứu hiện ra (bộ dựng đọc nó phía trình duyệt).
@@ -99,5 +106,10 @@ for (const [duong, html] of Object.entries(trang)) {
 const spec = trang["/openapi.json"];
 if (dem(spec + " " + ten[0]) <= dem(spec)) { console.log("KHÔNG ĐẠT tên nguồn: bộ quét không bắt tên đã cài vào /openapi.json"); process.exit(1); }
 console.log("chiều đỏ: tên cài vào /openapi.json bị bắt");
+// Chiều đỏ cho ba dạng mang tên S03 chuyển từ E9 sang đây (PB5): cài từng dạng vào thân /openapi.json thì số đếm phải tăng.
+const dangS03 = [`mã tài khoản ${tenS03}`, `${tenS03.toLowerCase()}_id`, `${tenS03.toLowerCase()}Id`];
+const batS03 = dangS03.filter((x) => dem(spec + " " + x) > dem(spec)).length;
+if (batS03 !== dangS03.length) { console.log(`KHÔNG ĐẠT tên nguồn: bộ quét bắt ${batS03}/${dangS03.length} dạng mang tên S03`); process.exit(1); }
+console.log(`chiều đỏ S03: ${batS03}/${dangS03.length} dạng bị bắt`);
 if (tong > 0) process.exit(1);
 console.log(`ĐẠT tên nguồn: 0/${ten.length} tên`);

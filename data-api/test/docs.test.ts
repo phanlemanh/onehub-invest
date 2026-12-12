@@ -256,13 +256,13 @@ test("PB29-AC-7 mã lỗi khớp mã", async () => {
 });
 
 // ── AC-8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Hai dạng mang tên S03 (mã tài khoản, khoá _id) không viết ở đây: cây data-api công khai không mang tên nguồn thật (PB5,
+// tầng A). Phần phủ ấy nằm ở scripts/data-api-docs-ten-nguon.mjs (E10), dựng từ sổ nguồn lúc chạy.
 const TU_CAM: [string, RegExp][] = [
   ["ngày sinh", /ngày sinh/giu],
   ["giới tính", /giới tính/giu],
   ["birth", /birth/gi],
   ["gender", /gender/gi],
-  ["mã tài khoản Zalo", /mã tài khoản zalo/giu],
-  ["zalo_id", /zalo_id/gi],
   ["S02", /\bS02\b/g],
   ["S08", /\bS08\b/g],
 ];
