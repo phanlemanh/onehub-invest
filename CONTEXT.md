@@ -1095,7 +1095,7 @@ _Avoid_: API reference, sandbox
 **Lớp dữ liệu và hạn mức** (trang tài liệu): Trang tài liệu giải bốn lớp dữ liệu L0–L3 và đường thuộc mỗi lớp (rút từ bảng lớp của data-api), trần lượt gọi và trần tin có liên hệ mỗi ngày theo tổ chức, năm đầu trả lời mang số trần, giờ đếm lại theo giờ Việt Nam; không ghi con số trần (PB30).
 - Code: `trangLopVaHanMuc` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
 - Slug URL: `layers-and-quotas` (dưới docs)
-_Avoid_: bảng giá, gói cước, rate limit
+_Avoid_: gói cước, rate limit
 
 **Mã lỗi** (trang tài liệu): Trang tài liệu liệt mọi mã lỗi data-api trả, kèm mã HTTP, ý nghĩa và việc nên làm; tập mã đối chiếu với chỗ phát trong mã nguồn bằng test (PB30).
 - Code: `trangMaLoi`, `MA_LOI_DAY_DU` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
