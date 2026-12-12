@@ -5,7 +5,7 @@ slug: sua-loc-ca-cg16-chua-ap-121
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [test]
-status: approved
+status: implemented
 veto_state: mo
 veto_opened_at: 2026-12-12T08:10:00Z
 approved_by:
