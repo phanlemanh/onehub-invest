@@ -18,6 +18,7 @@ import { layerGrant } from "./middleware/layer-grant.js";
 import { quota } from "./middleware/quota.js";
 import { DATA_LAYERS, lopCuaPathOpenapi } from "./contract/route-layers.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { ganTrangDocs } from "./docs/pages.js";
 
 export const API_VERSION = "0.2.0";
 
@@ -31,6 +32,9 @@ const app = new Hono();
 
 app.use("*", logger());
 app.use("*", cors({ origin: "*", exposeHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"] }));
+// PB29: bốn trang tài liệu /docs đăng ký TRƯỚC auth — handler trả HTML, không gọi next(), nên không tầng khoá, lớp, hạn mức
+// nào chạy và không câu DB nào chạm. Dời xuống dưới auth là /docs đòi khoá (test docs.test.ts ca AC-1 chiều đỏ).
+ganTrangDocs(app, API_VERSION);
 app.use("*", auth);
 // PB12: route xử lý chưa khai lớp trong data-api/src/contract/route-layers.ts → 503 (đóng mặc định). Sau auth.
 app.use("*", routeLayer);
