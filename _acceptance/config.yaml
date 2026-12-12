@@ -563,8 +563,8 @@ executors:
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
-    pb27_ranh_gioi: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/ranh-gioi.mjs"   # openapi-servers-dia-chi-cong-khai E8 — không đổi middleware, routes, db
-    pb27_readme: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/readme-lo-trinh.mjs"   # openapi-servers-dia-chi-cong-khai E9 — README và lộ trình khớp mã
+    pb27_ranh_gioi: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/ranh-gioi.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E8 — không đổi middleware, routes, db
+    pb27_readme: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/readme-lo-trinh.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E9 — README và lộ trình khớp mã
     vh15_vh1b_khong_lui: "node _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs"   # canh-bao-day-node-on-dinh E8 — so tập ca, skip, số assert với origin/main
     vh15_launchd_m5: "bash _acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh"   # canh-bao-day-node-on-dinh E9 — chỉ M5, chỉ khi Mạnh cho (Hỏi-2)
     vh15_cay_node: "node _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs"   # canh-bao-day-node-on-dinh E6 — cấy 5 vế trên bản chép tạm
