@@ -164,7 +164,7 @@ const SCHEMA_ME = {
           properties: {
             day: { type: "string", format: "date", description: "Today in Vietnam time" },
             timeZone: { type: "string", const: "Asia/Ho_Chi_Minh" },
-            calls: { type: "integer", minimum: 0, description: "Requests counted today, all your keys together" },
+            calls: { type: "integer", minimum: 0, description: "Requests counted today, all your keys together: each request served under an active agreement and below the cap, whatever its result. Not counted: this endpoint, requests refused with 401, 403, 429 or 503 USAGE_UNAVAILABLE, and requests made with no active agreement." },
             contactListings: { type: "integer", minimum: 0, description: "Listings with seller contact served today" },
             callsRemaining: soHoacNull("dailyCalls minus calls, never below 0; null = no cap"),
             contactListingsRemaining: soHoacNull("dailyContactListings minus contactListings, never below 0; null = no cap"),

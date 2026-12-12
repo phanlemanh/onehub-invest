@@ -594,22 +594,51 @@ function kiemKhongThoaThuan(x: { status: number; than: any }, calls: number): st
 
 test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => {
   const loi: string[] = [];
-  // Hai ô viết trước: (a) thoả thuận đã hết hạn hôm qua, (b) thoả thuận chưa tới hiệu lực (từ ngày mai).
-  const O: [string, string][] = [
-    ["(a) valid_to quá khứ", "UPDATE api_agreements SET valid_from = now() - interval '2 days', valid_to = now() - interval '1 day' WHERE id = $1"],
-    ["(b) valid_from tương lai", "UPDATE api_agreements SET valid_from = now() + interval '1 day' WHERE id = $1"],
-  ];
-  let k0: Awaited<ReturnType<typeof taoKhoa>> | undefined;
-  for (const [ten, sql] of O) {
-    const k = await taoKhoa();
-    k0 ??= k;
-    await queryGoc(sql, [k.agreementId]);
-    await ghiLuot(k.keyId, k.clientId, homNay(), 2, 0);
+  // Lượt sinh qua middleware thật: khách có thoả thuận gọi 2 lượt /v1/markets, rồi thoả thuận đóng (hoặc thay bằng thoả thuận
+  // chưa tới hiệu lực). Thoả thuận bắt buộc có trần (migration 141: daily_call_quota NOT NULL, > 0), nên «không trần» chỉ là
+  // «không có thoả thuận hiệu lực».
+  const dongThoaThuan = (id: string) => queryGoc("UPDATE api_agreements SET valid_to = clock_timestamp() WHERE id = $1", [id]);
+  const moTuMai = (clientId: string) =>
+    queryGoc(
+      `INSERT INTO api_agreements (client_id, layers, daily_call_quota, daily_contact_quota, created_by, valid_from)
+       VALUES ($1, $2::text[], $3, $4, $5, now() + interval '1 day')`,
+      [clientId, ["L0", "L1", "L2"], 10, 10, NGUOI],
+    );
+  /** Khách có thoả thuận gọi 2 lượt thật qua `a`, rồi thoả thuận thôi hiệu lực theo ô. */
+  const dung = async (a: Hono, o: "a" | "b") => {
+    const k = await taoKhoa({ dailyCallQuota: 10 });
     xoaDem();
-    for (const e of kiemKhongThoaThuan(await goi(app, "/v1/me", k.khoa), 2)) loi.push(`${e} — ô ${ten}`);
+    for (let i = 0; i < 2; i++) {
+      const m = await goi(a, "/v1/markets", k.khoa);
+      if (m.status !== 200) loi.push(`PB28 /v1/markets không phục vụ lượt ${i + 1}: ${m.status} — ô (${o})`);
+    }
+    await dongThoaThuan(k.agreementId);
+    if (o === "b") await moTuMai(k.clientId);
+    xoaDem();
+    return k;
+  };
+  const O = ["a", "b"] as const;
+  let kA: Awaited<ReturnType<typeof taoKhoa>> | undefined;
+  for (const o of O) {
+    const k = await dung(app, o);
+    kA ??= k;
+    for (const e of kiemKhongThoaThuan(await goi(app, "/v1/me", k.khoa), 2)) loi.push(`${e} — ô (${o})`);
   }
   if (O.length !== 2) loi.push(`PB28 ma trận không thoả thuận có ${O.length} ô ≠ 2`);
-  // Chiều đỏ: handler điền 0 thay null.
+  // Điều PB15 AC-2 đã ký: khoá không có thoả thuận hiệu lực gọi đường dữ liệu bị từ chối và KHÔNG đếm; /v1/me giữ 2.
+  for (const d of ["/v1/deals/x", "/v1/markets"]) {
+    const x = await goi(app, d, kA!.khoa);
+    if (x.status === 200) loi.push(`PB28 khoá không thoả thuận được phục vụ: ${d}`);
+  }
+  if ((await goi(app, "/v1/deals/x", kA!.khoa)).status !== 410) loi.push("PB28 khoá không thoả thuận gọi /v1/deals/x không 410");
+  const sauTuChoi = (await goi(app, "/v1/me", kA!.khoa)).than?.data?.usage?.calls;
+  if (sauTuChoi !== 2) loi.push(`PB28 lời gọi bị từ chối khi không thoả thuận bị đếm: calls ${sauTuChoi} ≠ 2`);
+  // Chiều đỏ 1: bản quota không đếm lời gọi của khách có thoả thuận → /v1/me trả calls 0.
+  const khongDem = createMiddleware(async (_c, next) => next());
+  const kD = await dung(dungApp({ quotaMw: khongDem }), "a");
+  const doKhongDem = kiemKhongThoaThuan(await goi(app, "/v1/me", kD.khoa), 2);
+  if (!doKhongDem.includes("PB28 /v1/me lệch: không thoả thuận usage.calls 0 ≠ 2")) loi.push(`PB28 chiều đỏ quota không đếm không đỏ: ${doKhongDem.join(" | ")}`);
+  // Chiều đỏ 2: handler điền 0 thay null.
   xoaDem();
   const sai = kiemKhongThoaThuan(
     await goi(dungApp({ me: meBien((d) => {
@@ -617,10 +646,46 @@ test("PB28-AC-6 khoá chưa có thoả thuận đang hiệu lực", async () => 
       d.quota.dailyContactListings = 0;
       d.usage.callsRemaining = 0;
       d.usage.contactListingsRemaining = 0;
-    }) }), "/v1/me", k0!.khoa),
+    }) }), "/v1/me", kA!.khoa),
     2,
   );
   if (!sai.includes("PB28 trần không thoả thuận phải null: 0")) loi.push(`PB28 chiều đỏ điền 0 không đỏ: ${sai.join(" | ")}`);
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
+/** resetsAt và day so với mốc viết tay cho ba `now` cố định quanh nửa đêm giờ VN (không tính lại bằng công thức của handler). */
+function kiemMocNgay(d: any, mong: { day: string; resetsAt: string }, nhan: string): string[] {
+  const loi: string[] = [];
+  if (d?.usage?.day !== mong.day) loi.push(`PB28 /v1/me lệch: usage.day ${d?.usage?.day} ≠ ${mong.day} — ${nhan}`);
+  if (d?.usage?.resetsAt !== mong.resetsAt) loi.push(`PB28 /v1/me lệch: usage.resetsAt ${d?.usage?.resetsAt} ≠ ${mong.resetsAt} — ${nhan}`);
+  return loi;
+}
+
+test("PB28-AC-1 resetsAt là 00:00 giờ VN kế tiếp, so với mốc viết tay", async () => {
+  const loi: string[] = [];
+  const k = await taoKhoa();
+  const MOC: [string, string, { day: string; resetsAt: string }][] = [
+    ["17:20:30 VN ngày 14/03", "2026-03-14T10:20:30.500Z", { day: "2026-03-14", resetsAt: "2026-03-14T17:00:00.000Z" }],
+    ["23:59:59.999 VN ngày 14/03", "2026-03-14T16:59:59.999Z", { day: "2026-03-14", resetsAt: "2026-03-14T17:00:00.000Z" }],
+    ["00:00 VN ngày 15/03", "2026-03-14T17:00:00.000Z", { day: "2026-03-15", resetsAt: "2026-03-15T17:00:00.000Z" }],
+  ];
+  for (const [nhan, iso, mong] of MOC) {
+    xoaDem();
+    const x = await goi(dungApp({ me: taoMeRoute(async () => pool, () => Date.parse(iso)) }), "/v1/me", k.khoa);
+    loi.push(...kiemMocNgay(x.than?.data, mong, nhan));
+  }
+  // Chiều đỏ: bản tính nửa đêm theo UTC.
+  xoaDem();
+  const T = Date.parse("2026-03-14T10:20:30.500Z");
+  const utc = await goi(
+    dungApp({ me: meBien((d) => (d.usage.resetsAt = new Date((Math.floor(T / 86_400_000) + 1) * 86_400_000).toISOString()), () => T) }),
+    "/v1/me",
+    k.khoa,
+  );
+  const doUtc = kiemMocNgay(utc.than?.data, MOC[0][2], "đỏ");
+  if (!doUtc.includes("PB28 /v1/me lệch: usage.resetsAt 2026-03-15T00:00:00.000Z ≠ 2026-03-14T17:00:00.000Z — đỏ")) {
+    loi.push(`PB28 chiều đỏ nửa đêm UTC không đỏ: ${doUtc.join(" | ")}`);
+  }
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 

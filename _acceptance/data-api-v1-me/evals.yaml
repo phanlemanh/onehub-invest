@@ -40,7 +40,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.pb28_me
-    paths: [data-api/src/routes/me.ts, data-api/test/v1-me.test.ts]
+    paths: [data-api/src/routes/me.ts, data-api/src/middleware/quota.ts, data-api/test/v1-me.test.ts]
     expected: "exit 0; ca «PB28-AC-6 không thoả thuận» xanh trên hai ô viết trước: (a) khách có thoả thuận valid_to = now() − 1 ngày, (b) khách có thoả thuận valid_from = now() + 1 ngày; mỗi ô 2 lượt chèn qua demLuot; /v1/me → layers [], quota hai null, usage.calls 2, callsRemaining null, contactListingsRemaining null. Chiều đỏ: bản handler điền 0 thay null → «PB28 trần không thoả thuận phải null: 0»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7

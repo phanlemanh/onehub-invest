@@ -208,6 +208,11 @@ Needs a key like every data endpoint (same `401` rules), but carries no data lay
 daily quota** — it still answers when you have hit the cap. Usage is counted per customer, all keys together, for today in
 Vietnam time; `…Remaining` is the cap minus usage, never below 0, and `null` when there is no cap.
 
+What `usage.calls` counts: a request made while you have an active agreement, under your daily cap, counts once whatever its
+result (`404` and `410` included). Not counted: `/v1/me` itself; requests refused before counting (`401`, `403`, `429`, and
+`503 USAGE_UNAVAILABLE`); and every request made while the key has no active agreement — such requests are refused, and
+`quota` then shows `null`.
+
 ```json
 {
   "data": {
