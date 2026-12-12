@@ -154,8 +154,8 @@ const SCHEMA_ME = {
           type: "object",
           required: ["dailyCalls", "dailyContactListings"],
           properties: {
-            dailyCalls: soHoacNull("Requests allowed per day for your account, all keys together; null = no cap"),
-            dailyContactListings: soHoacNull("Listings with seller contact allowed per day; null = no cap"),
+            dailyCalls: soHoacNull("Requests allowed per day for your account, all keys together; null when the key has no active agreement (layers is then empty and data requests are refused); every agreement sets both caps"),
+            dailyContactListings: soHoacNull("Listings with seller contact allowed per day; null when the key has no active agreement (layers is then empty and data requests are refused); every agreement sets both caps"),
           },
         },
         usage: {
@@ -164,10 +164,10 @@ const SCHEMA_ME = {
           properties: {
             day: { type: "string", format: "date", description: "Today in Vietnam time" },
             timeZone: { type: "string", const: "Asia/Ho_Chi_Minh" },
-            calls: { type: "integer", minimum: 0, description: "Requests counted today, all your keys together: each request served under an active agreement and below the cap, whatever its result. Not counted: this endpoint, requests refused with 401, 403, 429 or 503 USAGE_UNAVAILABLE, and requests made with no active agreement." },
+            calls: { type: "integer", minimum: 0, description: "Requests counted today, all your keys together. A request counts once it has passed every check (a valid key, an active agreement, the route's data layer in that agreement, and calls still below dailyCalls), whatever its result after that, 404 and 410 included. Not counted: any request refused before that point (for example every request made with no active agreement), this endpoint, and the endpoints that never read a key (/health, /openapi.json, /docs)." },
             contactListings: { type: "integer", minimum: 0, description: "Listings with seller contact served today" },
-            callsRemaining: soHoacNull("dailyCalls minus calls, never below 0; null = no cap"),
-            contactListingsRemaining: soHoacNull("dailyContactListings minus contactListings, never below 0; null = no cap"),
+            callsRemaining: soHoacNull("dailyCalls minus calls, never below 0; null when the key has no active agreement"),
+            contactListingsRemaining: soHoacNull("dailyContactListings minus contactListings, never below 0; null when the key has no active agreement"),
             resetsAt: { type: "string", format: "date-time", description: "Next midnight, Vietnam time (UTC timestamp)" },
           },
         },

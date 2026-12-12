@@ -206,12 +206,13 @@ Revoking a key, disabling a client or closing an agreement takes effect within 3
 
 Needs a key like every data endpoint (same `401` rules), but carries no data layer and **does not count against your
 daily quota** — it still answers when you have hit the cap. Usage is counted per customer, all keys together, for today in
-Vietnam time; `…Remaining` is the cap minus usage, never below 0, and `null` when there is no cap.
+Vietnam time; `…Remaining` is the cap minus usage, never below 0. Every agreement sets both daily caps, so `quota` and
+`…Remaining` are `null` only when the key has no active agreement — `layers` is then empty and data requests are refused.
 
-What `usage.calls` counts: a request made while you have an active agreement, under your daily cap, counts once whatever its
-result (`404` and `410` included). Not counted: `/v1/me` itself; requests refused before counting (`401`, `403`, `429`, and
-`503 USAGE_UNAVAILABLE`); and every request made while the key has no active agreement — such requests are refused, and
-`quota` then shows `null`.
+What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, the route's
+data layer in that agreement, and calls still below your daily cap — whatever its result after that (`404` and `410`
+included). Not counted: any request refused before that point (for example every request made while the key has no active
+agreement), `/v1/me` itself, and the endpoints that never read a key (`/health`, `/openapi.json`, `/docs`).
 
 ```json
 {

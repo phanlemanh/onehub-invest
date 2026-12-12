@@ -745,8 +745,21 @@ function kiemTaiLieuMe(doc: any): string[] {
   for (const d of DUONG_LA) if (!la.includes(d)) loi.push(`PB28 schema Me thiếu: ${d}`);
   for (const d of la) if (!DUONG_LA.includes(d)) loi.push(`PB28 schema Me thừa: ${d}`);
   if (/\bS\d{2}\b/.test(JSON.stringify(op) + JSON.stringify(doc.components?.schemas?.Me))) loi.push("PB28 /v1/me mô tả mang mã nguồn");
+  // Ô null của Me: thoả thuận nào cũng có cả hai trần (migration 141), nên null chỉ nghĩa là khoá chưa có thoả thuận hiệu lực.
+  const data = doc.components?.schemas?.Me?.properties?.data?.properties ?? {};
+  for (const [nhom, o] of O_NULL_ME) {
+    const mo = String(data[nhom]?.properties?.[o]?.description ?? "");
+    if (/no cap/i.test(mo)) loi.push(`PB28 mô tả ô null nói «no cap»: ${nhom}.${o}`);
+    if (!/no active agreement/i.test(mo)) loi.push(`PB28 mô tả ô null không nói khoá chưa có thoả thuận: ${nhom}.${o}`);
+  }
   return loi;
 }
+const O_NULL_ME = [
+  ["quota", "dailyCalls"],
+  ["quota", "dailyContactListings"],
+  ["usage", "callsRemaining"],
+  ["usage", "contactListingsRemaining"],
+] as const;
 
 test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const loi: string[] = [];
@@ -759,6 +772,9 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   // Bảng đường của README có /v1/me.
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   if (!/^\| GET \| `\/v1\/me` \|/m.test(readme)) loi.push("PB28 README thiếu dòng /v1/me ở bảng API Endpoints");
+  const mucMe = readme.slice(readme.indexOf("### Your key: `GET /v1/me`"), readme.indexOf("The API is **closed by default**"));
+  if (/no cap/i.test(mucMe)) loi.push("PB28 README mục /v1/me nói null = «no cap»");
+  if (!/no active agreement/.test(mucMe)) loi.push("PB28 README mục /v1/me không nói null khi khoá chưa có thoả thuận");
   // Chiều đỏ: hàm soát bắt được ba bản hỏng.
   const chep = (x: unknown) => JSON.parse(JSON.stringify(x));
   const moKhoa = chep(doc);
@@ -770,6 +786,9 @@ test("PB28-AC-7 bảng lớp và tài liệu", async () => {
   const thuaLa = chep(doc);
   thuaLa.components.schemas.Me.properties.data.properties.clientId = { type: "string" };
   if (!kiemTaiLieuMe(thuaLa).includes("PB28 schema Me thừa: data.clientId")) loi.push("PB28 hàm soát không bắt khoá thừa");
+  const noCap = chep(doc);
+  noCap.components.schemas.Me.properties.data.properties.usage.properties.callsRemaining.description = "dailyCalls minus calls; null = no cap";
+  if (!kiemTaiLieuMe(noCap).includes("PB28 mô tả ô null nói «no cap»: usage.callsRemaining")) loi.push("PB28 hàm soát không bắt mô tả «no cap»");
   const vang = chep(doc);
   delete vang.paths["/v1/me"];
   if (JSON.stringify(kiemTaiLieuMe(vang)) !== JSON.stringify(["PB28 /v1/me vắng khỏi tài liệu"])) loi.push("PB28 hàm soát không bắt /v1/me vắng");
