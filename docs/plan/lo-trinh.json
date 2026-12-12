@@ -9539,7 +9539,7 @@
       "vung": [
         "_acceptance/sync-cloud-che-ten-nguon-moi-cot/probes/kiem-kho.mjs"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được nên nhánh M5 gộp main vẫn nhờ Mac mini đẩy hộ; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
+      "ghi_chu": "Hàng nền, miễn số trên màn. Lịch sử git không gỡ được; commit cũ trên nhánh M5 vẫn có thể bị chặn, cách xử là việc riêng của Mạnh; hàng chỉ sửa cây hiện tại. Dòng 458 của sync-cloud-swap-pg.test.mjs đã phủ bởi HT50 — làm cùng lượt với HT50 thì gọn. Probe thuộc hồ sơ đã ký (Mạnh 27/11, paths của eval trỏ thư mục probes): sửa nó đưa hồ sơ ấy vào diff, cần chạy lại eval của hồ sơ và ghim lại trước khi gộp. Cổng Đáng: Mạnh «Theo khuyến nghị» 30/11 22:13Z — đáng, ưu tiên vừa, làm chung lượt với HT50."
     },
     {
       "dot": "luat-cau-truc-0212",

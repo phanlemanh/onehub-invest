@@ -27,7 +27,7 @@ const TOKEN_MOI = "ghp_SENTINEL_VH17_token_moi_khong_duoc_lo";
 const TOKEN_MOI_KHO = "ghp_SENTINEL_VH17_moi_kho";
 /** Token → kho nó có quyền (`*` = mọi kho). `gh` giả trả 404 cho kho ngoài quyền, như token fine-grained thật. */
 const QUYEN = { [TOKEN_CU]: KHO_DP, [TOKEN_MOI]: KHO_NHAN, [TOKEN_MOI_KHO]: "*" };
-const DB_CHET = "postgres://x:x@127.0.0.1:1/x";
+const DB_CHET = "postgres://127.0.0.1:1/x";
 const tam = (ten) => mkdtempSync(path.join(realpathSync(tmpdir()), `vh17-${ten}-`));
 const bam = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 

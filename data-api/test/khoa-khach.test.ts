@@ -333,7 +333,7 @@ test("PB14-AC-5 kho khoá hỏng thì đóng", async () => {
     cwd: DAPI,
     encoding: "utf8",
     timeout: 60_000,
-    env: { PATH: process.env.PATH, NODE_ENV: "test", DATA_API_AUTH: "db", DATABASE_URL: "postgres://x:y@127.0.0.1:1/pb14", PB14_KHOA: k.khoa },
+    env: { PATH: process.env.PATH, NODE_ENV: "test", DATA_API_AUTH: "db", DATABASE_URL: "postgres://127.0.0.1:1/pb14", PB14_KHOA: k.khoa },
   });
   gom.push({ noi: "stdout con-db-chet", vanBan: r.stdout ?? "" }, { noi: "stderr con-db-chet", vanBan: r.stderr ?? "" });
   const dong = (r.stdout ?? "").split("\n").filter((l) => l.startsWith("{")).pop();

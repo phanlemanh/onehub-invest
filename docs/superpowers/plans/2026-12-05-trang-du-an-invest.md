@@ -27,7 +27,7 @@ chép view thành bảng cùng tên (khuôn VT1, migration 148). App thay bản 
 - DDL cloud chỉ áp khi có lời riêng của Mạnh; hàng này chỉ viết tệp catch-up + `ap.md`.
 - Test chạm DB chạy qua `db/db-thu.sh oneinvest_suite_* --chay` (lệnh trong `_acceptance/config.yaml`: `da13_view`, `da13_sync`,
   `da13_ddl`, `da13_app`); trên Mac mini chỉ khi giữ s4, không thì soát M5. Viết mã: chỉ chạy test thuần nêu tên với
-  `DATABASE_URL=postgres://x:x@127.0.0.1:1/x`.
+  `DATABASE_URL=postgres://127.0.0.1:1/x`.
 - UI: luật ReUI + `.claude/skills/onehub-ui/`; component đã có ở `app/src/components/project/` giữ nguyên bố cục đã duyệt ở
   bước thiết kế (`design-pass.md`).
 

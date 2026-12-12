@@ -115,7 +115,7 @@ const loiVaoHono = () => {
       ghi("ĐẠT goc: vercel build thoát 0, một lối vào Hono src/app.js, route bắt mọi đường");
       // Phục vụ hàm đã dựng trong tiến trình này, môi trường như Vercel production (VERCEL=1, không DATA_API_AUTH).
       process.env.VERCEL = "1";
-      process.env.DATABASE_URL = "postgres://u:p@127.0.0.1:9/khong_co"; // pool nạp lười; không đường nào ở đây chạm DB thật
+      process.env.DATABASE_URL = "postgres://127.0.0.1:9/khong_co"; // pool nạp lười; không đường nào ở đây chạm DB thật
       delete process.env.DATA_API_AUTH;
       delete process.env.DATA_API_KEYS;
       delete process.env.NODE_ENV;
