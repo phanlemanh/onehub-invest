@@ -30,7 +30,7 @@ const DUNG = `
 const MOC = ${JSON.stringify(MOC)};
 const { default: app } = await import("./src/app.ts");
 const ra = {};
-for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference"]) {
+for (const d of ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference", "/openapi.json"]) {
   const r = await app.request("http://localhost:3001" + d);
   if (r.status !== 200) { console.error("trang " + d + " " + r.status); process.exit(3); }
   ra[d] = await r.text();
@@ -88,13 +88,16 @@ for (const row of dong) {
 ten = [...new Set(ten)];
 if (ten.length === 0) { console.log("KHÔNG ĐẠT tên nguồn: sổ nguồn rỗng"); process.exit(1); }
 
-// 3. Quét — chỉ in số đếm và đường.
+// 3. Quét — chỉ in số đếm và đường. /openapi.json là chữ trang Tra cứu hiện ra (bộ dựng đọc nó phía trình duyệt).
+const dem = (html) => { const s = html.toLowerCase(); let n = 0; for (const t of ten) n += s.split(t).length - 1; return n; };
 let tong = 0;
 for (const [duong, html] of Object.entries(trang)) {
-  const s = html.toLowerCase();
-  let n = 0;
-  for (const t of ten) n += s.split(t).length - 1;
+  const n = dem(html);
   if (n > 0) { console.log(`KHÔNG ĐẠT tên nguồn: ${n} lần ở ${duong}`); tong += n; }
 }
+// Chiều đỏ cùng fixture: cài một tên của sổ vào thân /openapi.json thì bộ quét phải đếm thêm (không in tên).
+const spec = trang["/openapi.json"];
+if (dem(spec + " " + ten[0]) <= dem(spec)) { console.log("KHÔNG ĐẠT tên nguồn: bộ quét không bắt tên đã cài vào /openapi.json"); process.exit(1); }
+console.log("chiều đỏ: tên cài vào /openapi.json bị bắt");
 if (tong > 0) process.exit(1);
 console.log(`ĐẠT tên nguồn: 0/${ten.length} tên`);

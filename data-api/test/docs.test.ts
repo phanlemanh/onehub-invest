@@ -285,11 +285,16 @@ test("PB29-AC-8 chữ cấm", async () => {
     html[d] = await (await app.request(d)).text();
     loi.push(...quetChu(d, html[d]));
   }
+  // Trang Tra cứu chỉ là vỏ; chữ người đọc thấy do bộ dựng lấy từ /openapi.json — quét cả thân đó (S4 vòng 1, finding AC-8).
+  const spec = await (await app.request("/openapi.json")).text();
+  loi.push(...quetChu("/openapi.json (trang Tra cứu)", spec));
   for (const d of ["/docs/quickstart", "/docs/authentication"]) if (!html[d].includes("YOUR_API_KEY")) loi.push(`PB29 thiếu YOUR_API_KEY ở ${d}`);
   // Đối chứng dương: mô tả L3 có mặt trên Tổng quan mà ca vẫn xanh.
   if (!boThoat(html["/docs"]).includes(DATA_LAYERS.L3)) loi.push("PB29 đối chứng dương hỏng: Tổng quan thiếu mô tả L3");
   // Chiều đỏ cùng fixture.
   if (!quetChu("/docs", html["/docs"].replace("</main>", "giới tính</main>")).includes("PB29 chữ cấm: giới tính ở /docs")) loi.push("PB29 hàm quét không bắt từ cấm");
+  const specCam = spec.replace('"description":"', '"description":"S08 ');
+  if (specCam === spec || !quetChu("/openapi.json (trang Tra cứu)", specCam).includes("PB29 chữ cấm: S08 ở /openapi.json (trang Tra cứu)")) loi.push("PB29 hàm quét không bắt từ cấm trong /openapi.json");
   const coKhoa = html["/docs/quickstart"].replace("Bearer YOUR_API_KEY", `Bearer ohk_${"a1B2".repeat(6)}`);
   if (!quetChu("/docs/quickstart", coKhoa).includes("PB29 khuôn khoá trên trang: /docs/quickstart")) loi.push("PB29 hàm quét không bắt khuôn khoá");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
