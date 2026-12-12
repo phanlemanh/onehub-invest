@@ -6,11 +6,12 @@
 //   node pipeline/scripts/dien-tich-suy-ra.mjs --doi-chieu-danh-muc [--write]   # thẻ /ops khi danh mục lệch dải
 //   node pipeline/scripts/dien-tich-suy-ra.mjs --kiem-phat         # chỉ đọc; thoát 1 khi có ô đang phát dải mà thử ngược dưới ngưỡng
 //   --khong-chan (đi cùng --write)                                 # CHỈ cho chiều đỏ của E6 trên bản chép: ghi không chặn ô
+//   node pipeline/scripts/dien-tich-suy-ra.mjs --dem-man [--bo-dai] # HT64: đếm tin thuê S03 trên danh sách công khai; --bo-dai chỉ cho chiều đỏ
 // DB: DATABASE_URL (mặc định máy thu :5433). Không in giá trị nào ngoài số đếm, khoá toà và số m².
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { chuChan, doiChieuDanhMuc, ghiDai, kiemPhat, NGUONG, thuNguoc } from "../lib/dien-tich-suy-ra.mjs";
+import { chuChan, demMan, doiChieuDanhMuc, ghiDai, kiemPhat, NGUONG, thuNguoc } from "../lib/dien-tich-suy-ra.mjs";
 
 const TEN = "dien-tich-suy-ra";
 
@@ -22,6 +23,11 @@ export async function chay(client, argv, { out = console.log } = {}) {
     for (const b of r.bang) out(`  ${b.kind} · ${b.muc}: ${b.trung}/${b.n_thu} trúng (${b.n_thu ? ((100 * b.trung) / b.n_thu).toFixed(1) : "—"} %), rộng trung vị ${b.rong_tv} m²`);
     out(r.ma ? `${TEN}: dưới ngưỡng — ${r.duoi.join("; ")}` : `${TEN}: đạt ngưỡng`);
     return r.ma;
+  }
+  if (argv.includes("--dem-man")) {
+    const r = await demMan(client, { boDai: argv.includes("--bo-dai") });
+    out(`${TEN}: thuê dài hạn S03 trên danh sách công khai: có số ${r.coSo} · có dải ${r.coDai} · tổng ${r.coSo + r.coDai}${argv.includes("--bo-dai") ? " (bỏ vế dải)" : ""}`);
+    return 0;
   }
   if (argv.includes("--kiem-phat")) {
     const r = await kiemPhat(client);
