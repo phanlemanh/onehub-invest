@@ -1,27 +1,83 @@
 {
-  "feature_plain": "Tài liệu công khai của /v1/me nói đúng lời gọi nào bị tính lượt: gõ sai đường (404) hay gọi đường đã gỡ (410) vẫn tính một lượt, đúng như máy chủ đang làm.",
+  "feature_plain": "Tài liệu công khai của /v1/me nói đúng lời gọi nào bị tính lượt: gõ sai đường (404) hay gọi đường đã gỡ (410) vẫn tính một lượt; bị chặn vì chạm trần (429) hay vì bộ đếm hỏng (503) thì không tính.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ sửa câu mô tả số lượt đã dùng trong tài liệu máy đọc (/openapi.json) thành một câu chuẩn, nói rõ đường lạ và đường đã gỡ cũng bị tính lượt."},
-    {"id": "AC-2", "p": "Sẽ sửa câu cùng nghĩa trong README của data-api, mục /v1/me."},
-    {"id": "AC-3", "p": "Sẽ có phép kiểm chạy thật: khoá hợp lệ gọi một đường lạ và ba đường đã gỡ, /v1/me thấy số lượt tăng đúng 1 mỗi lần."},
-    {"id": "AC-4", "p": "Sẽ KHÔNG đổi cách máy chủ đếm lượt: chỉ một dòng chữ trong mã đổi, mọi test data-api vẫn xanh."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ sửa câu mô tả số lượt đã dùng trong tài liệu máy đọc (/openapi.json) thành một câu chuẩn: đường lạ và đường đã gỡ có tính lượt; lời gọi bị chặn trước hoặc tại bước hạn mức (gồm 429 chạm trần, 503 bộ đếm hỏng) không tính."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ sửa câu cùng nghĩa trong README của data-api, mục /v1/me."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ có phép kiểm chạy thật: khoá hợp lệ gọi một đường lạ và ba đường đã gỡ, /v1/me thấy số lượt tăng đúng 1 mỗi lần."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ có phép kiểm chạy thật: lời gọi bị 429 khi chạm trần và bị 503 khi bộ đếm hỏng đều không làm số lượt trên /v1/me tăng."
+    }
   ],
   "wont_do": [
-    {"id": "OOS-1", "p": "Không đổi chính sách đếm (ví dụ thôi tính lượt khi gõ sai đường) — muốn đổi là việc riêng, cần lời của anh."},
-    {"id": "OOS-2", "p": "Không viết trang /docs (việc PB29, PB30); trang Lớp dữ liệu và hạn mức của PB30 sẽ dẫn câu này."},
-    {"id": "OOS-3", "p": "Không đẩy sang kho công khai, không triển khai lên vnre.io — lời riêng của anh."}
+    {
+      "id": "OOS-1",
+      "p": "Không đổi chính sách đếm (ví dụ thôi tính lượt khi gõ sai đường) — muốn đổi là việc riêng, cần lời của anh."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không viết trang /docs (việc PB29, PB30); trang Lớp dữ liệu và hạn mức của PB30 sẽ dẫn câu này."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không đẩy sang kho công khai, không triển khai lên vnre.io — lời riêng của anh."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ KHÔNG đổi cách máy chủ đếm lượt: chỉ một dòng chữ trong mã đổi, mọi test data-api vẫn xanh."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Hai chỗ mang câu (tài liệu máy đọc và README) đều có phép kiểm so nguyên câu chuẩn (AC-1, AC-2)."},
-    {"i": 1, "p": "Mọi lời gọi không mang lớp dữ liệu mà vẫn bị tính lượt: một đường lạ và đủ ba đường đã gỡ, nối với bảng đường để đường gỡ mới thêm sau cũng bị bắt (AC-3)."},
-    {"i": 2, "p": "Các lời gọi không tính lượt (khoá sai, thiếu lớp, chạm trần, /v1/me, trang không cần khoá) đã được PB15 và PB28 kiểm, câu chữ phần này giữ nguyên."},
-    {"i": 3, "p": "Cách đếm của máy chủ không đổi (AC-4)."}
+    {
+      "i": 0,
+      "p": "Hai chỗ mang câu (tài liệu máy đọc và README) đều có phép kiểm so nguyên câu chuẩn (AC-1, AC-2)."
+    },
+    {
+      "i": 1,
+      "p": "Mọi lời gọi không mang lớp dữ liệu mà vẫn bị tính lượt: một đường lạ và đủ ba đường đã gỡ, nối với bảng đường để đường gỡ mới thêm sau cũng bị bắt (AC-3)."
+    },
+    {
+      "i": 2,
+      "p": "Hai cách bị chặn ngay tại bước hạn mức — chạm trần (429) và bộ đếm hỏng (503) — đều không tính lượt (AC-5)."
+    },
+    {
+      "i": 3,
+      "p": "Các lời gọi bị chặn trước bước hạn mức (khoá sai, thiếu lớp, /v1/me, trang không cần khoá) đã được PB15 và PB28 kiểm."
+    },
+    {
+      "i": 4,
+      "p": "Cách đếm của máy chủ không đổi (AC-4)."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Căn cứ «giữ cách đếm» lúc đầu chỉ là tên một test, chưa phải lời anh. Đã sửa: trích đúng căn cứ ở dòng anh chọn khi ký PB28 («hành vi đếm đúng như PB15 đã ký, chỉ chữ mô tả nói thiếu ca 404 và 410»)."},
-    {"i": 1, "p": "Phép kiểm chữ lúc đầu chỉ dò một cụm từ, câu đảo nghĩa vẫn lọt. Đã sửa: so nguyên câu chuẩn, có ca câu cũ, câu rơi vế và câu đảo nghĩa phải đỏ."},
-    {"i": 2, "p": "Danh sách đường đã gỡ lúc đầu viết tay. Đã sửa: nối với bảng đường, có thêm đường gỡ mới là phép kiểm đỏ."},
-    {"i": 3, "p": "Phép soát phạm vi mã lúc đầu dễ đỏ oan. Đã sửa: chỉ cần mọi dòng đổi nằm trong câu mô tả, và từ chối chạy khi PB28 chưa gộp."},
-    {"i": 4, "p": "Chiều đỏ của README lúc đầu chỉ thử tay. Đã sửa: thêm chiều đỏ chạy máy."}
+    {
+      "i": 0,
+      "p": "Căn cứ «giữ cách đếm» lúc đầu chỉ là tên một test, chưa phải lời anh. Đã sửa: trích đúng căn cứ ở dòng anh chọn khi ký PB28 («hành vi đếm đúng như PB15 đã ký, chỉ chữ mô tả nói thiếu ca 404 và 410»)."
+    },
+    {
+      "i": 1,
+      "p": "Phép kiểm chữ lúc đầu chỉ dò một cụm từ, câu đảo nghĩa vẫn lọt. Đã sửa: so nguyên câu chuẩn, có ca câu cũ, câu rơi vế và câu đảo nghĩa phải đỏ."
+    },
+    {
+      "i": 2,
+      "p": "Danh sách đường đã gỡ lúc đầu viết tay. Đã sửa: nối với bảng đường, có thêm đường gỡ mới là phép kiểm đỏ."
+    },
+    {
+      "i": 3,
+      "p": "Phép soát phạm vi mã lúc đầu dễ đỏ oan. Đã sửa: chỉ cần mọi dòng đổi nằm trong câu mô tả, và từ chối chạy khi PB28 chưa gộp."
+    },
+    {
+      "i": 4,
+      "p": "Chiều đỏ của README lúc đầu chỉ thử tay. Đã sửa: thêm chiều đỏ chạy máy."
+    }
   ]
 }
