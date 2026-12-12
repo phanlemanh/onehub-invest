@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 453ed0f33bb1dddc79666e81349ed89b0849b71f
-human_signoff:
+human_signoff: Mạnh 2026-12-12
 ---
 
 # Evidence Report: tai-lieu-data-api-bon-trang-vao-viec

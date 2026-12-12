@@ -5,7 +5,7 @@ slug: tai-lieu-data-api-bon-trang-vao-viec
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-12
 design_doc: docs/superpowers/specs/2026-12-12-tai-lieu-data-api-bon-trang-vao-viec-design.md
@@ -85,3 +85,10 @@ tay, không qua bộ quét hình thái — sổ quyết định ghi dòng bỏ.
 - Ngoài-4 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Bài kiểm tra khẳng định trang tài liệu không chạm cơ sở dữ liệu nhưng bộ đếm của nó chưa được thử là đếm được. Trang hiện vẫn không chạm DB. — `data-api/test/docs.test.ts`
 - Ngoài-5 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Bài kiểm chưa chứng minh một địa chỉ gốc có ký tự lạ được hiển thị an toàn trên trang, chỉ chứng minh ký tự nguy hiểm không xuất hiện nguyên dạng. Khách bình thường không gặp trường hợp này. — `data-api/test/docs.test.ts`
 - Ngoài-6 (máy định tuyến 2026-12-12, đề xuất S4 known-limits): Nếu sau này mã trạng thái của API đổi mà trang tài liệu không đổi theo, bài kiểm có thể không báo. Hiện tại trang đang ghi đúng. — `data-api/test/docs.test.ts`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: Khi kho khoá tạm thời không tới được, khách nhận một mã lỗi 503 mà trang Xác thực không giải thích. Khách vẫn gọi lại được sau ít phút nhưng phải tự đoán ý nghĩa.
+  - Ngoài-2: Vài lỗi tạm thời của máy chủ (kho khoá hoặc bộ đếm lượt gọi không tới được) không có trên trang tài liệu. Khách gặp thì không tra được ý nghĩa, nhưng gọi lại sau là thường qua.
+  - Ngoài-3: Dòng bằng chứng nói bộ quét bắt được ba dạng tên nguồn thực ra không chứng minh gì thêm. Việc chặn tên nguồn thật trên tài liệu vẫn hoạt động đúng.
+  - Ngoài-4: Bài kiểm tra khẳng định trang tài liệu không chạm cơ sở dữ liệu nhưng bộ đếm của nó chưa được thử là đếm được. Trang hiện vẫn không chạm DB.
+  - Ngoài-5: Bài kiểm chưa chứng minh một địa chỉ gốc có ký tự lạ được hiển thị an toàn trên trang, chỉ chứng minh ký tự nguy hiểm không xuất hiện nguyên dạng. Khách bình thường không gặp trường hợp này.
+  - Ngoài-6: Nếu sau này mã trạng thái của API đổi mà trang tài liệu không đổi theo, bài kiểm có thể không báo. Hiện tại trang đang ghi đúng.
