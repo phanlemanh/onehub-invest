@@ -65,7 +65,7 @@ human_signoff:
   run_id: minted-tai-lieu-data-api-bon-trang-vao-viec-E4-r2
   exit_code: 0
   baseline: n-a
-  verifier: config:design.ui_check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-12T09:52:57Z
   screenshot: evidence/E4-reference.png
   observed: |
