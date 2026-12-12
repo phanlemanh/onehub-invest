@@ -1,3 +1,6 @@
-console: [ERROR] 404 http://localhost:3471/favicon.ico (static asset, note only)
-[INFO] scalar standalone.js from cdn.jsdelivr.net loaded (third-party)
-server log: GET /openapi.json 200
+# E4 network/console (playwright-cli session e4, origin http://localhost:3471)
+[     966ms] [INFO] @scalar/api-reference@1.88.0 @ https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0/dist/browser/standalone.js:3356
+[    1095ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3471/favicon.ico:0
+
+app-origin: /docs,/docs/quickstart,/docs/authentication,/docs/reference,/openapi.json = 200; /favicon.ico 404 (static, note-only); /docs/:0 404 line from earlier session logs is from a trailing-slash probe not in steps
+third-party: cdn.jsdelivr.net scalar standalone.js loaded OK

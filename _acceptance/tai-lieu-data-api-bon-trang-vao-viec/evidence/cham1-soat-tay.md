@@ -29,3 +29,15 @@ Lệnh: `bash db/db-thu.sh oneinvest_suite_kk --chay sh -c 'cd data-api && node 
 | đầu nhánh 9726fab3, chạy lại lần 2 | 5/7 qua, 2 trượt: PB14-AC-1 (bảng đường lệch: thêm năm dòng `GET /docs…`), PB14-AC-2 («bộ đếm truy vấn chết: GET /v1/properties … L0: 2, mở: 4») |
 
 Lỗi tái lập được và không có ở gốc nhánh, nên cả hai ca đỏ đều do thay đổi của nhánh.
+
+## Vòng 2 tại 453ed0f3 — E10 chạy tay trên M5
+
+Lệnh `node scripts/data-api-docs-ten-nguon.mjs` (không đặt biến PB29_DB_*), rc 0. Đầu ra trọn vẹn, đúng 3 dòng:
+
+    chiều đỏ: tên cài vào /openapi.json bị bắt
+    chiều đỏ S03: 3/3 dạng bị bắt
+    ĐẠT tên nguồn: 0/41 tên
+
+Bộ dò `findSourceNames` của kho chạy trên đầu ra: 0 tên nguồn. Không dòng nào ngoài ba dòng trên.
+Ghi chú (trùng mục hội đồng vòng 2): ba dạng cài đều chứa nguyên tên S03, nên «3/3» luôn đạt khi bộ quét bắt được tên trần —
+dòng này không chứng thêm gì ngoài chiều đỏ tên trần.
