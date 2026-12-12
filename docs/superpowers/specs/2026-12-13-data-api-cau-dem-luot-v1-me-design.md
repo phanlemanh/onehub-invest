@@ -23,8 +23,11 @@ Chỉ sửa chữ, không đổi hành vi mã. Câu mới, cùng nghĩa ở hai 
 > layer, that layer in your agreement, and calls still below your daily cap — whatever its result after that (404 and 410
 > included, also for unknown or retired paths).
 
-Phần «không đếm» giữ nguyên: lời gọi bị từ chối trước điểm ấy (401, 403, 429, 503 trước hạn mức), `/v1/me`, và các đường
-không đọc khoá (`/health`, `/openapi.json`, `/docs`).
+Phần «không đếm» nói rõ nhóm bị từ chối trước HOẶC TẠI bước hạn mức (giám sát sửa quy tắc 13/12 sau khi phiên chấm soát
+`quota.ts`): 429 `DAILY_QUOTA_EXCEEDED` khi chạm trần và 503 `USAGE_UNAVAILABLE` khi bộ đếm hỏng phát ra ngay tại bước hạn mức
+và đều không đếm; viết «trước điểm ấy» thì 503 lọt khỏi danh sách. Cộng `/v1/me` và các đường không đọc khoá (`/health`,
+`/openapi.json`, `/docs`). Câu mới thêm «before or at the quota check» và gọi tên hai mã ấy; ca PB35-AC-5 kiểm cả hai qua
+`/v1/me`, có chiều đỏ.
 
 Phép kiểm máy, cùng tệp `data-api/test/v1-me.test.ts`:
 

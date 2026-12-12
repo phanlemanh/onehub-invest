@@ -723,6 +723,46 @@ test("PB35-AC-3 đường lạ 404 và đường đã gỡ 410 được đếm, 
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
+/**
+ * Lời gọi bị từ chối TẠI bước hạn mức không đếm (PB35, quota.ts): chạm trần → 429 DAILY_QUOTA_EXCEEDED, bộ đếm hỏng → 503
+ * USAGE_UNAVAILABLE. `appQ` là app thử dùng cho hai lời gọi bị từ chối; /v1/me luôn đọc qua `app` (quota thật).
+ */
+async function kiemTuChoiTaiHanMuc(o: { appTran: Hono; app503: Hono }): Promise<string[]> {
+  const loi: string[] = [];
+  const k = await taoKhoa({ dailyCallQuota: 1 });
+  xoaDem();
+  const m1 = await goi(app, "/v1/markets", k.khoa);
+  if (m1.status !== 200) loi.push(`PB35 lượt đầu /v1/markets: ${m1.status} ≠ 200`);
+  const tran = await goi(o.appTran, "/v1/markets", k.khoa);
+  if (tran.status !== 429 || tran.than?.error?.code !== "DAILY_QUOTA_EXCEEDED") loi.push(`PB35 chạm trần: ${tran.status} ≠ 429 DAILY_QUOTA_EXCEEDED`);
+  const sauTran = (await goi(app, "/v1/me", k.khoa)).than?.data?.usage?.calls;
+  if (sauTran !== 1) loi.push(`PB35 lời gọi chạm trần bị đếm: calls ${sauTran} ≠ 1`);
+  const k2 = await taoKhoa({ dailyCallQuota: 10 });
+  xoaDem();
+  const hong = await goi(o.app503, "/v1/markets", k2.khoa);
+  if (hong.status !== 503 || hong.than?.error?.code !== "USAGE_UNAVAILABLE") loi.push(`PB35 bộ đếm hỏng: ${hong.status} ≠ 503 USAGE_UNAVAILABLE`);
+  const sau503 = (await goi(app, "/v1/me", k2.khoa)).than?.data?.usage?.calls;
+  if (sau503 !== 0) loi.push(`PB35 lời gọi 503 bị đếm: calls ${sau503} ≠ 0`);
+  return loi;
+}
+test("PB35-AC-5 lời gọi bị từ chối tại bước hạn mức (429, 503) không đếm", async () => {
+  const loi: string[] = [];
+  const dbHong = async () => ({ connect: async () => { throw Object.assign(new Error("canceling statement"), { code: "57014" }); } }) as any;
+  loi.push(...(await kiemTuChoiTaiHanMuc({ appTran: app, app503: dungApp({ quotaMw: q.taoQuota(dbHong) as any }) })));
+  // Chiều đỏ 1: bản quota bỏ qua trần (trần coi như 1000) → lời gọi thứ hai được phục vụ và đếm.
+  const boTran = createMiddleware(async (c, next) => {
+    const k = (c as any).get("apiKey");
+    if (k) (c as any).set("apiKey", { ...k, dailyCallQuota: 1000 });
+    return (q.quota as any)(c, next);
+  });
+  // Chiều đỏ 2: bản quota mở cửa khi đếm hỏng (đếm bằng pool thật, phục vụ 200) — chính là quota thật của app.
+  const doLoi = await kiemTuChoiTaiHanMuc({ appTran: dungApp({ quotaMw: boTran }), app503: app });
+  for (const ghim of ["PB35 lời gọi chạm trần bị đếm: calls 2 ≠ 1", "PB35 lời gọi 503 bị đếm: calls 1 ≠ 0"]) {
+    if (!doLoi.includes(ghim)) loi.push(`PB35 chiều đỏ không bắt «${ghim}»: ${doLoi.join(" | ")}`);
+  }
+  assert.equal(loi.length, 0, loi.join(" | "));
+});
+
 /** resetsAt và day so với mốc viết tay cho ba `now` cố định quanh nửa đêm giờ VN (không tính lại bằng công thức của handler). */
 function kiemMocNgay(d: any, mong: { day: string; resetsAt: string }, nhan: string): string[] {
   const loi: string[] = [];
@@ -833,10 +873,10 @@ function kiemTaiLieuMe(doc: any): string[] {
 }
 /** Câu chuẩn của mô tả usage.calls (PB35, Cổng Phạm vi 13/12). Đổi câu là đổi hợp đồng, không sửa lặng ở đây. */
 const CAU_CALLS_OPENAPI =
-  "Requests counted today, all your keys together. A request counts once it has passed every check (a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below dailyCalls), whatever its result after that, 404 and 410 included, also for unknown or retired paths. Not counted: any request refused before that point (for example every request made with no active agreement), this endpoint, and the endpoints that never read a key (/health, /openapi.json, /docs).";
+  "Requests counted today, all your keys together. A request counts once it has passed every check (a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below dailyCalls), whatever its result after that, 404 and 410 included, also for unknown or retired paths. Not counted: any request refused before or at the quota check (for example every request made with no active agreement, a 429 DAILY_QUOTA_EXCEEDED once the cap is reached, or a 503 USAGE_UNAVAILABLE when usage cannot be counted), this endpoint, and the endpoints that never read a key (/health, /openapi.json, /docs).";
 /** Câu chuẩn của README mục /v1/me (khoảng trắng gộp một). Cùng nghĩa với CAU_CALLS_OPENAPI. */
 const CAU_CALLS_README =
-  "What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below your daily cap — whatever its result after that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before that point (for example every request made while the key has no active agreement), `/v1/me` itself, and the endpoints that never read a key (`/health`, `/openapi.json`, `/docs`).";
+  "What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, for a route that carries a data layer, that layer in your agreement, and calls still below your daily cap — whatever its result after that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before or at the quota check (for example every request made while the key has no active agreement, a `429 DAILY_QUOTA_EXCEEDED` once the cap is reached, or a `503 USAGE_UNAVAILABLE` when usage cannot be counted), `/v1/me` itself, and the endpoints that never read a key (`/health`, `/openapi.json`, `/docs`).";
 /** Soát mục /v1/me của README: câu đếm usage.calls bằng đúng câu chuẩn (PB35). */
 function kiemReadmeCalls(readme: string): string[] {
   const loi: string[] = [];

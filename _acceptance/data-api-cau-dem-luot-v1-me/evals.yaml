@@ -6,7 +6,7 @@ evals:
     executor: test
     cmd: config:executors.test.pb28_me
     paths: [data-api/src/contract/openapi.ts, data-api/test/v1-me.test.ts]
-    expected: "exit 0; ca «PB28-AC-7 bảng lớp và tài liệu» xanh: mô tả usage.calls trong /openapi.json của appMacDinh bằng ĐÚNG câu chuẩn CAU_CALLS_OPENAPI viết trước trong test (so nguyên chuỗi — mọi vế: khoá hợp lệ, thoả thuận, đường mang lớp thì lớp có trong thoả thuận, dưới trần, bất kể kết quả, 404 và 410, đường lạ và đường đã gỡ, danh sách không đếm), không thì thông điệp ghim «PB35 mô tả usage.calls lệch câu chuẩn»; kèm hai khẳng định cụm «unknown or retired paths» có mặt và vế cũ «the route's data layer in that agreement» vắng. Chiều đỏ cùng fixture (bản sao tài liệu): câu cũ nguyên văn → hàm soát trả đủ ba thông điệp «PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm», «PB28 mô tả usage.calls buộc lớp của đường cho mọi ca», «PB35 mô tả usage.calls lệch câu chuẩn»; câu chuẩn rơi vế «this endpoint» → hàm soát trả đúng một thông điệp «PB35 mô tả usage.calls lệch câu chuẩn»"
+    expected: "exit 0; ca «PB28-AC-7 bảng lớp và tài liệu» xanh: mô tả usage.calls trong /openapi.json của appMacDinh bằng ĐÚNG câu chuẩn CAU_CALLS_OPENAPI viết trước trong test (so nguyên chuỗi — mọi vế: khoá hợp lệ, thoả thuận, đường mang lớp thì lớp có trong thoả thuận, dưới trần, bất kể kết quả, 404 và 410, đường lạ và đường đã gỡ, danh sách không đếm), không thì thông điệp ghim «PB35 mô tả usage.calls lệch câu chuẩn»; kèm hai khẳng định cụm «unknown or retired paths» có mặt và vế cũ «the route's data layer in that agreement» vắng. Chiều đỏ cùng fixture (bản sao tài liệu): câu cũ nguyên văn → hàm soát trả đủ ba thông điệp «PB28 mô tả usage.calls không nêu đường lạ, đường đã gỡ vẫn đếm», «PB28 mô tả usage.calls buộc lớp của đường cho mọi ca», «PB35 mô tả usage.calls lệch câu chuẩn»; câu chuẩn rơi vế «this endpoint» → hàm soát trả đúng một thông điệp «PB35 mô tả usage.calls lệch câu chuẩn». Câu chuẩn nêu nhóm không đếm là lời gọi bị từ chối trước HOẶC TẠI bước hạn mức, gọi tên 429 DAILY_QUOTA_EXCEEDED và 503 USAGE_UNAVAILABLE"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -42,4 +42,11 @@ evals:
     cmd: config:executors.script.pb35_pham_vi
     paths: [data-api/**]
     expected: "exit 0; script dừng mã 2 với «PB35 phạm vi: gốc so chưa chứa PB28» khi merge-base với origin/main chưa có data-api/src/routes/me.ts (điều kiện trước: chạy sau khi PB28 gộp và nhánh cắt từ main). Rồi liệt tệp đổi so với merge-base: không tệp nào dưới data-api/src/ ngoài data-api/src/contract/openapi.ts; trong openapi.ts mọi dòng đổi của diff -U0 nằm trên dòng mang khoá «calls: {» và câu «Requests counted today» (chuỗi mô tả usage.calls), không đếm cứng số dòng. Chiều đỏ cùng fixture: --tep-them data-api/src/middleware/quota.ts → exit 1 với thông điệp ghim «PB35 phạm vi: tệp ngoài vùng data-api/src/middleware/quota.ts»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/middleware/quota.ts, data-api/src/app.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB35-AC-5 lời gọi bị từ chối tại bước hạn mức (429, 503) không đếm» xanh trên DB thử: khoá trần 1 (taoKhachVaKhoa) gọi /v1/markets 200 rồi lần hai 429 code DAILY_QUOTA_EXCEEDED, /v1/me thấy calls 1; khoá trần 10 gọi /v1/markets qua app dựng với taoQuota(db ném lỗi 57014) → 503 code USAGE_UNAVAILABLE, /v1/me (quota thật) thấy calls 0. Chiều đỏ cùng fixture: quota bỏ qua trần (dailyCallQuota coi như 1000) → thông điệp ghim «PB35 lời gọi chạm trần bị đếm: calls 2 ≠ 1»; quota mở cửa khi đếm hỏng (quota thật thay bản db hỏng) → «PB35 lời gọi 503 bị đếm: calls 1 ≠ 0»; thiếu thông điệp nào thì ca báo «PB35 chiều đỏ không bắt …»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

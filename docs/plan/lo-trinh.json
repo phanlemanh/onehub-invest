@@ -9943,12 +9943,12 @@
       ],
       "hang": "T2",
       "vai": "Lập trình viên của khách API",
-      "tieu_chi": 4,
+      "tieu_chi": 5,
       "dung_tren": [
         "PB28"
       ],
       "cau_giao": "Mô tả usage.calls của /v1/me nói đúng lời gọi nào được đếm, kể cả đường lạ 404 và đường đã gỡ 410, có phép kiểm máy",
-      "bat_khi": "Mô tả usage.calls ở /openapi.json và mục /v1/me của README cùng nói: đếm lời gọi có khoá đã qua kiểm khoá, thoả thuận, lớp (khi đường mang lớp) và còn dưới trần, bất kể kết quả, kể cả đường lạ 404 và đường đã gỡ 410; test đỏ khi mô tả còn câu cũ; trên DB thử khoá hợp lệ gọi đường lạ → 404 và calls của /v1/me tăng 1, gọi đường đã gỡ → 410 và calls tăng 1; hành vi mã không đổi",
+      "bat_khi": "Mô tả usage.calls ở /openapi.json và mục /v1/me của README cùng nói: đếm lời gọi có khoá đã qua kiểm khoá, thoả thuận, lớp (khi đường mang lớp) và còn dưới trần, bất kể kết quả, kể cả đường lạ 404 và đường đã gỡ 410, và không đếm lời gọi bị từ chối trước hoặc tại bước hạn mức (429 DAILY_QUOTA_EXCEEDED, 503 USAGE_UNAVAILABLE); test đỏ khi mô tả còn câu cũ; trên DB thử khoá hợp lệ gọi đường lạ → 404 và calls của /v1/me tăng 1, gọi đường đã gỡ → 410 và calls tăng 1; chạm trần → 429 và bộ đếm hỏng → 503, calls không tăng; hành vi mã không đổi",
       "vi_sao": "Mục Ngoài-4 của PB28: soát tay vòng 4 thấy câu «lớp của đường có trong thoả thuận» sai cho hai ca mã vẫn đếm (PB15-N3); Mạnh chọn «mở hợp đồng mới» khi ký PB28 ngày 13/12.",
       "ghi_chu": "Chỉ sửa chữ, không đổi hành vi. data-api đi sang kho công khai qua /sync-public: không tên nguồn thật, không chuỗi kết nối. Không chạm data-api/src/docs/** (PB30).",
       "vung": [

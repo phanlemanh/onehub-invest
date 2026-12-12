@@ -211,8 +211,9 @@ Vietnam time; `…Remaining` is the cap minus usage, never below 0. Every agreem
 
 What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, for a route
 that carries a data layer, that layer in your agreement, and calls still below your daily cap — whatever its result after
-that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before that point
-(for example every request made while the key has no active agreement), `/v1/me` itself, and the endpoints that never
+that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before or at the
+quota check (for example every request made while the key has no active agreement, a `429 DAILY_QUOTA_EXCEEDED` once the
+cap is reached, or a `503 USAGE_UNAVAILABLE` when usage cannot be counted), `/v1/me` itself, and the endpoints that never
 read a key (`/health`, `/openapi.json`, `/docs`).
 
 ```json
