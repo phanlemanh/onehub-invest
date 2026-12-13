@@ -19,10 +19,10 @@
 // Needs: node ≥ 20, curl, the Vercel CLI (VERCEL_BIN, else `vercel` on PATH, else `npx --yes vercel@59.11.7`).
 // No network calls to Vercel: the project settings are written locally (.vercel/project.json), nothing is deployed.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -65,12 +65,29 @@ else {
   }
 }
 const vercelJsonGoc = readFileSync(join(GOC, "vercel.json"), "utf8");
-// Phiên bản kỳ vọng đọc từ nguồn (src/app.ts), không ghi cứng: /health phải trả đúng nó.
-const API_VERSION = readFileSync(join(GOC, "src/app.ts"), "utf8").match(/export const API_VERSION = "([^"]+)"/)?.[1];
-if (!API_VERSION) {
-  console.error("kiem-vercel-build: không đọc được API_VERSION trong src/app.ts");
-  process.exit(1);
+// Phiên bản kỳ vọng đọc từ nguồn, không ghi cứng: /health phải trả đúng nó. Tìm khai báo `export const API_VERSION = "…"`
+// DUY NHẤT trong cả src/ chứ không trỏ một tệp, vì hằng đã dời tệp một lần (PB27: app.ts → contract/openapi.ts) và lần đó
+// làm lệnh này gãy lặng; không có hay có hai khai báo thì đỏ, gọi tên tệp (PB30, việc GS giao 12/12).
+function docApiVersion() {
+  const thay = [];
+  const di = (thuMuc) => {
+    for (const e of readdirSync(thuMuc, { withFileTypes: true })) {
+      const p = join(thuMuc, e.name);
+      if (e.isDirectory()) di(p);
+      else if (/\.ts$/.test(e.name)) {
+        for (const m of readFileSync(p, "utf8").matchAll(/^export const API_VERSION = "([^"]+)"/gm)) thay.push({ tep: relative(GOC, p), v: m[1] });
+      }
+    }
+  };
+  di(join(GOC, "src"));
+  if (thay.length !== 1) {
+    console.error(`kiem-vercel-build: cần đúng một khai báo export const API_VERSION trong src/, thấy ${thay.length}${thay.length ? ": " + thay.map((t) => t.tep).join(", ") : ""}`);
+    process.exit(1);
+  }
+  ghi(`API_VERSION ${thay[0].v} (đọc từ ${thay[0].tep})`);
+  return thay[0].v;
 }
+const API_VERSION = docApiVersion();
 
 function dung(vercelJson, framework) {
   writeFileSync(join(ban, "vercel.json"), vercelJson);

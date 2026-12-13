@@ -14,6 +14,7 @@ import { DATA_LAYERS, ROUTE_LAYERS } from "../contract/route-layers.js";
 import { LAYER_NOT_GRANTED } from "../middleware/layer-grant.js";
 import { DAILY_QUOTA_EXCEEDED } from "../middleware/quota.js";
 import { khung, thoat, trangTraCuu } from "./khung.js";
+import { TRANG_THAM_CHIEU } from "./tham-chieu.js";
 
 /** Khoá đặt chỗ trong mọi ví dụ — không bao giờ một khoá đúng khuôn. */
 export const KHOA_MAU = "YOUR_API_KEY";
@@ -160,7 +161,8 @@ phục vụ trả đầu <code>X-RateLimit-Limit</code> và <code>X-RateLimit-Re
 <tbody>
 ${hangMa}
 </tbody>
-</table>`;
+</table>
+<p>Bảng trên là các mã của tầng khoá, lớp và hạn mức. Danh sách đầy đủ mọi mã lỗi API trả ở <a href="/docs/errors">Mã lỗi</a>.</p>`;
   return khung("/docs/authentication", "Xác thực", than, version);
 }
 
@@ -178,6 +180,11 @@ export function ganTrangDocs(app: Hono, version: string): void {
   app.get("/docs/quickstart", (c) => c.html(trangBatDauNhanh(gocLoiGoi(c.req.url), version)));
   app.get("/docs/authentication", (c) => c.html(trangXacThuc(gocLoiGoi(c.req.url), version)));
   app.get("/docs/reference", (c) => c.html(trangTraCuu(version)));
-  // Đường tài liệu không có → 404 như mọi đường lạ, không 401: người gõ nhầm địa chỉ trang không nhận lỗi «khoá sai».
-  app.get("/docs/*", (c) => c.json({ error: { code: "NOT_FOUND", message: "Endpoint not found" } }, 404));
+  // PB30 (lối 1): năm trang tham chiếu đi qua đường hứng này, CHỈ từ danh sách cho phép `TRANG_THAM_CHIEU`; tra theo `c.req.path`
+  // (không tham số truy vấn). Đường tài liệu khác → 404 như mọi đường lạ, không 401: người gõ nhầm địa chỉ không nhận lỗi «khoá sai».
+  app.get("/docs/*", (c) => {
+    const dung = TRANG_THAM_CHIEU.get(c.req.path);
+    if (!dung) return c.json({ error: { code: "NOT_FOUND", message: "Endpoint not found" } }, 404);
+    return c.html(dung(gocLoiGoi(c.req.url), version));
+  });
 }
