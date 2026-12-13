@@ -5,7 +5,7 @@ slug: tai-lieu-data-api-tham-chieu-chinh-sach
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-13
 design_doc: docs/superpowers/specs/2026-12-12-tai-lieu-data-api-tham-chieu-chinh-sach-design.md

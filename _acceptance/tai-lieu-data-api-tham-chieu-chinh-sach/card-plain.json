@@ -1,32 +1,95 @@
 {
-  "feature_plain": "Thêm năm trang vào tài liệu nhà phát triển ở /docs để đối tác tự tra: lớp dữ liệu và hạn mức, mọi mã lỗi API trả, nhật ký phiên bản, điều khoản dùng dữ liệu, và trạng thái máy chủ — không phải hỏi người phụ trách.",
+  "feature_plain": "Lập trình viên của khách API đọc ở /docs năm trang tham chiếu — Lớp dữ liệu và hạn mức, Mã lỗi, Nhật ký thay đổi, Điều khoản, Trạng thái — và tra được mọi mã lỗi API trả, kèm việc nên làm.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ mở được năm trang mới không cần khoá, chung thanh điều hướng chín mục; địa chỉ tài liệu lạ vẫn báo không tìm thấy."},
-    {"id": "AC-2", "p": "Sẽ không bắt khoá, không trừ lượt gọi, không chạm cơ sở dữ liệu khi mở năm trang, kể cả khi địa chỉ có tham số lạ."},
-    {"id": "AC-3", "p": "Sẽ liệt đủ mọi mã lỗi mà API thật trả, đúng mã HTTP; thêm mã lỗi mới mà quên ghi lên trang thì bài kiểm báo đỏ."},
-    {"id": "AC-4", "p": "Sẽ nói đúng bốn lớp dữ liệu và hai trần mỗi ngày (lượt gọi, tin có liên hệ) theo tổ chức, kèm tên đầu trả lời mang số — không in con số trần."},
-    {"id": "AC-5", "p": "Sẽ chỉ dẫn khách dùng đường /v1/me để tự xem lớp, trần, lượt đã dùng khi đường ấy đã có thật (sau PB28)."},
-    {"id": "AC-6", "p": "Sẽ hiện nhật ký phiên bản, mục mới nhất đúng phiên bản API đang chạy, mỗi mục trỏ một thay đổi có thật."},
-    {"id": "AC-7", "p": "Sẽ đăng đúng nguyên văn năm đoạn điều khoản anh duyệt, gồm luật dùng số người bán, và không hứa mức sẵn sàng hay bồi thường."},
-    {"id": "AC-8", "p": "Sẽ cho trang Trạng thái hỏi chính máy chủ đang trả lời và hiện kết quả thật cùng phiên bản; hỏi hỏng thì hiện lỗi kèm nút Thử lại."},
-    {"id": "AC-9", "p": "Sẽ không có tên nguồn thật, từ cấm hay khoá thật nào trên cả chín trang tài liệu."},
-    {"id": "AC-10", "p": "Sẽ không làm vỡ phần API đã có và không đụng các tệp PB28 đang sửa."},
-    {"id": "AC-11", "p": "Sẽ để người chấm đọc chữ năm trang cạnh mã thật: đúng điều mã làm, tiếng Việt, không hứa điều chưa có."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ mở được năm trang mới không cần khoá, chung thanh điều hướng chín mục; địa chỉ tài liệu lạ vẫn báo không tìm thấy."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ không bắt khoá, không trừ lượt gọi, không chạm cơ sở dữ liệu khi mở năm trang, kể cả khi địa chỉ có tham số lạ."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ liệt đủ mọi mã lỗi mà API thật trả, đúng mã HTTP; thêm mã lỗi mới mà quên ghi lên trang thì bài kiểm báo đỏ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ nói đúng bốn lớp dữ liệu và hai trần mỗi ngày (lượt gọi, tin có liên hệ) theo tổ chức, kèm tên đầu trả lời mang số — không in con số trần."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ chỉ dẫn khách dùng đường /v1/me để tự xem lớp, trần, lượt đã dùng khi đường ấy đã có thật (sau PB28)."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ hiện nhật ký phiên bản, mục mới nhất đúng phiên bản API đang chạy, mỗi mục trỏ một thay đổi có thật."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ đăng đúng nguyên văn năm đoạn điều khoản anh duyệt, gồm luật dùng số người bán, và không hứa mức sẵn sàng hay bồi thường."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ cho trang Trạng thái hỏi chính máy chủ đang trả lời và hiện kết quả thật cùng phiên bản; hỏi hỏng thì hiện lỗi kèm nút Thử lại."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ không có tên nguồn thật, từ cấm hay khoá thật nào trên cả chín trang tài liệu."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ không làm vỡ phần API đã có và không đụng các tệp PB28 đang sửa."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ để người chấm đọc chữ năm trang cạnh mã thật: đúng điều mã làm, tiếng Việt, không hứa điều chưa có."
+    }
   ],
   "wont_do": [
-    {"id": "OOS-1", "p": "Sẽ KHÔNG triển khai lên vnre.io, đặt địa chỉ công khai, đẩy sang kho công khai hay cấp khoá thật — mỗi việc cần lời riêng của anh."},
-    {"id": "OOS-2", "p": "Sẽ KHÔNG có lịch sử trạng thái, tỉ lệ sống hay cảnh báo; máy chủ báo sống chưa kiểm cơ sở dữ liệu."},
-    {"id": "OOS-3", "p": "Sẽ KHÔNG có thử gọi trên trang, bộ thư viện, bảng điều khiển khách hay khoá thử — các hàng sau."},
-    {"id": "OOS-4", "p": "Sẽ KHÔNG có bản tiếng Anh của năm trang."}
+    {
+      "id": "OOS-1",
+      "p": "Sẽ KHÔNG triển khai lên vnre.io, đặt địa chỉ công khai, đẩy sang kho công khai hay cấp khoá thật — mỗi việc cần lời riêng của anh."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Sẽ KHÔNG có lịch sử trạng thái, tỉ lệ sống hay cảnh báo; máy chủ báo sống chưa kiểm cơ sở dữ liệu."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Sẽ KHÔNG có thử gọi trên trang, bộ thư viện, bảng điều khiển khách hay khoá thử — các hàng sau."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Sẽ KHÔNG có bản tiếng Anh của năm trang."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Đã phủ: năm trang × bốn kiểu mở (không khoá, khoá sai, tham số lạ, địa chỉ lạ) × bảy nguồn mà chữ trang phải khớp (mã lỗi trong mã, bảng lớp, tên đầu hạn mức, phiên bản, bản mô tả API, trạng thái máy chủ, chữ anh duyệt) × hai cách nhìn (máy đọc HTML, màn trình duyệt). Mỗi nguồn có một tiêu chí riêng (AC-3 tới AC-8)."}
+    {
+      "i": 0,
+      "p": "Đã phủ: năm trang × bốn kiểu mở (không khoá, khoá sai, tham số lạ, địa chỉ lạ) × bảy nguồn mà chữ trang phải khớp (mã lỗi trong mã, bảng lớp, tên đầu hạn mức, phiên bản, bản mô tả API, trạng thái máy chủ, chữ anh duyệt) × hai cách nhìn (máy đọc HTML, màn trình duyệt). Mỗi nguồn có một tiêu chí riêng (AC-3 tới AC-8)."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Đổi bộ quét tên nguồn thật đã ký của PB29 lẽ ra phải hỏi anh — đã chuyển thành câu Hỏi-4, và thêm điều kiện mọi trang đang phục vụ đều nằm trong danh sách bộ quét đọc."},
-    {"i": 1, "p": "Phép đo dẫn tới /v1/me có thể xanh khi PB28 chưa vào — đã thêm điều kiện: chỉ chấm sau khi PB28 vào main, và trang phải thật sự nhắc /v1/me."},
-    {"i": 2, "p": "Mã HTTP của từng mã lỗi có thể bị ghi tay sai cả hai bên — đã đổi sang rút mã HTTP từ chính chỗ phát lỗi trong mã, bắt cả mã viết bằng nháy đơn."},
-    {"i": 3, "p": "Chữ điều khoản có thể bị sửa cả ở trang lẫn bản đối chiếu — đã đổi sang so trang với đúng khối chữ anh duyệt."},
-    {"i": 4, "p": "Người chấm thiếu tệp để đối chiếu nghĩa mã lỗi, và nhật ký phiên bản chưa ai đo — đã thêm tệp cho người chấm và buộc mỗi mục nhật ký trỏ một thay đổi có thật."}
+    {
+      "i": 0,
+      "p": "Đổi bộ quét tên nguồn thật đã ký của PB29 lẽ ra phải hỏi anh — đã chuyển thành câu Hỏi-4, và thêm điều kiện mọi trang đang phục vụ đều nằm trong danh sách bộ quét đọc."
+    },
+    {
+      "i": 1,
+      "p": "Phép đo dẫn tới /v1/me có thể xanh khi PB28 chưa vào — đã thêm điều kiện: chỉ chấm sau khi PB28 vào main, và trang phải thật sự nhắc /v1/me."
+    },
+    {
+      "i": 2,
+      "p": "Mã HTTP của từng mã lỗi có thể bị ghi tay sai cả hai bên — đã đổi sang rút mã HTTP từ chính chỗ phát lỗi trong mã, bắt cả mã viết bằng nháy đơn."
+    },
+    {
+      "i": 3,
+      "p": "Chữ điều khoản có thể bị sửa cả ở trang lẫn bản đối chiếu — đã đổi sang so trang với đúng khối chữ anh duyệt."
+    },
+    {
+      "i": 4,
+      "p": "Người chấm thiếu tệp để đối chiếu nghĩa mã lỗi, và nhật ký phiên bản chưa ai đo — đã thêm tệp cho người chấm và buộc mỗi mục nhật ký trỏ một thay đổi có thật."
+    }
   ]
 }
