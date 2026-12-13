@@ -1092,6 +1092,31 @@ _Avoid_: đăng nhập API, auth
 - Slug URL: `reference` (dưới docs)
 _Avoid_: API reference, sandbox
 
+**Lớp dữ liệu và hạn mức** (trang tài liệu): Trang tài liệu giải bốn lớp dữ liệu L0–L3 và đường thuộc mỗi lớp (rút từ bảng lớp của data-api), trần lượt gọi và trần tin có liên hệ mỗi ngày theo tổ chức, năm đầu trả lời mang số trần, giờ đếm lại theo giờ Việt Nam; không ghi con số trần (PB30).
+- Code: `trangLopVaHanMuc` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
+- Slug URL: `layers-and-quotas` (dưới docs)
+_Avoid_: gói cước, rate limit
+
+**Mã lỗi** (trang tài liệu): Trang tài liệu liệt mọi mã lỗi data-api trả, kèm mã HTTP, ý nghĩa và việc nên làm; tập mã đối chiếu với chỗ phát trong mã nguồn bằng test (PB30).
+- Code: `trangMaLoi`, `MA_LOI_DAY_DU` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
+- Slug URL: `errors` (dưới docs)
+_Avoid_: bảng lỗi, error codes
+
+**Nhật ký thay đổi** (trang tài liệu): Trang tài liệu ghi các phiên bản của data-api, mới nhất trước; mục đầu là phiên bản đang chạy, mỗi mục trỏ commit đặt phiên bản ấy (PB30).
+- Code: `trangNhatKy`, `NHAT_KY` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
+- Slug URL: `changelog` (dưới docs)
+_Avoid_: release notes, lịch sử phiên bản
+
+**Điều khoản** (trang tài liệu): Trang tài liệu nêu điều khoản và chính sách dữ liệu cho khách API — phạm vi dùng, liên hệ người bán lớp L3, hạn mức, khoá, nguồn dữ liệu — đúng năm đoạn Mạnh duyệt ở Cổng Phạm vi PB30; không hứa thời gian hoạt động hay bồi thường.
+- Code: `trangDieuKhoan` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
+- Slug URL: `terms` (dưới docs)
+_Avoid_: hợp đồng, SLA, chính sách bảo mật
+
+**Trạng thái** (trang tài liệu): Trang tài liệu hỏi `/health` của chính bản API đang mở và hiện trạng thái, phiên bản, giờ đọc; lỗi thì có nút Thử lại. Không kiểm từng nguồn dữ liệu, không lưu lịch sử (PB30).
+- Code: `trangTrangThai` (`data-api/src/docs/tham-chieu.ts`) · RESO: —
+- Slug URL: `status` (dưới docs)
+_Avoid_: status page, uptime
+
 **Thông tin khoá của tôi**: Đường `/v1/me` của data-api: khách gọi bằng chính khoá của mình và nhận lớp dữ liệu được mở, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày, lượt đã dùng hôm nay, hạn của khoá. Không trả khoá, băm khoá hay dữ liệu của khách khác. Thay cho bảng điều khiển khách ở giai đoạn 1 (mục 76 câu 2).
 - Code: `GET /v1/me` · RESO: —
 _Avoid_: dashboard khách, trang tài khoản
