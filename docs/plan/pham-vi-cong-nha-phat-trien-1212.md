@@ -25,5 +25,6 @@ nguon: onehub-invest-tri-thuc:wiki/dot/cong-nha-phat-trien-1212.md#38c3958ffeb40
 - `PB33` — bảng điều khiển có đăng nhập cho khách (Khoá của tôi, Lượt dùng, Gói và thoả thuận) — giai đoạn 2
 - `PB34` — đợt 3 của cổng nhà phát triển: thử gọi trên trang, SDK, báo tin đổi và rút, thanh toán
 - `PB36` — đổi tên thành VNRE Data API ở mọi chỗ khách đọc, tiền tố khoá vnre_live_ / vnre_test_ thay ohk_, đường đẩy trỏ kho vnre-data-api — xong khi: /docs, /openapi.json, README không còn «onehub» hay «ohk_», khoá mới đúng khuôn, khoá ohk_ bị từ chối (lời Mạnh 13/12)
+- `PB37` — đổi không gian tên mã nhà urn:onehub:upi: sang không gian tên của VNRE trên mọi toà, trước khi cấp khoá thật đầu tiên — xong khi: /v1/properties, README, DB máy thu và cloud không còn urn:onehub:upi:, có sao lưu và cách lùi (Hỏi-1 của PB36, Mạnh duyệt 13/12)
 ```
 <!-- PHAM-VI-MA>>> -->

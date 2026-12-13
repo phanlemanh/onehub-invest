@@ -298,7 +298,8 @@
         "PB30",
         "PB35",
         "PB31",
-        "PB36"
+        "PB36",
+        "PB37"
       ],
       "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán."
     },
@@ -9996,6 +9997,37 @@
         "tools/sync-public.sh",
         "scripts/data-api-ten-nguon.mjs",
         "CONTEXT.md"
+      ]
+    },
+    {
+      "ma": "PB37",
+      "slug": "data-api-doi-khong-gian-ma-nha",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB37"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB36"
+      ],
+      "cau_giao": "Lập trình viên của khách API nhận mã nhà (universalPropertyId) trong không gian tên của VNRE thay cho urn:onehub:upi:, và việc đổi xong TRƯỚC khi cấp khoá thật đầu tiên cho đối tác, để không đối tác nào lưu mã cũ",
+      "bat_khi": "Mọi kết quả /v1/properties và README trả mã nhà trong không gian tên mới của VNRE; không còn dòng toà nào mang urn:onehub:upi: trên DB máy thu và cloud; ràng buộc khuôn UPI của DB, bộ đúc mã của pipeline, app và test theo khuôn mới; danh sách miễn urn:onehub:upi: trong test của PB36 được gỡ và test vẫn xanh; có cách lùi và sao lưu trước khi ghi lại dữ liệu",
+      "vi_sao": "Hỏi-1 của PB36, Mạnh duyệt 13/12 08:40Z: PB36 giữ urn:onehub:upi: và mở hàng riêng đổi trước khi cấp khoá thật đầu tiên. Đổi mã nhà là đổi định danh đã phát cho mọi toà; đối tác lưu mã ấy nên đổi sau khi cấp khoá thật là phá khách. Lời Mạnh 13/12: «không còn danh tính onehub».",
+      "ghi_chu": "Hạng T3: đổi định danh đã phát, migration (db/migrations), ghi lại dữ liệu trên DB máy thu và cloud (ghi cloud cần lời riêng của Mạnh). Chưa mở vòng, chưa hợp đồng — GS gọi mới mở. Dạng chính xác của không gian tên mới chốt ở S1 của hàng.",
+      "vung": [
+        "db/migrations",
+        "pipeline/lib",
+        "pipeline/scripts",
+        "pipeline/tests",
+        "data-api/db",
+        "data-api/seed.sql",
+        "data-api/README.md",
+        "data-api/test",
+        "app/tests",
+        "agent/tests"
       ]
     },
     {
