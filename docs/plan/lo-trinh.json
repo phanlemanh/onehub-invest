@@ -299,7 +299,8 @@
         "PB35",
         "PB31",
         "PB36",
-        "PB37"
+        "PB37",
+        "PB38"
       ],
       "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán."
     },
@@ -10028,6 +10029,35 @@
         "data-api/test",
         "app/tests",
         "agent/tests"
+      ]
+    },
+    {
+      "ma": "PB38",
+      "slug": "data-api-trien-khai-ban-mau",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB38"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB31",
+        "PB36"
+      ],
+      "cau_giao": "Lập trình viên của khách API gọi bản mẫu của VNRE Data API ở một địa chỉ riêng (ví dụ sandbox.vnre.io) bằng khoá thử vnre_test_ và nhận dữ liệu mẫu, chạy trên một project Vercel riêng với DB Postgres riêng dựng từ data-api/db/schema.sql và data-api/seed.sql, DATA_API_ENVIRONMENT=test, không chạm dữ liệu thật",
+      "bat_khi": "Địa chỉ bản mẫu trả /health ok và /v1/* trả dữ liệu mẫu với khoá vnre_test_; khoá vnre_live_ bị từ chối ở bản mẫu; DB bản mẫu chỉ có bảng và dòng từ schema.sql + seed.sql, không có đường nào tới DB máy thu hay Supabase dữ liệu thật; trang /docs của bản mẫu mang tên VNRE",
+      "vi_sao": "Hỏi-1 của PB31: Mạnh gõ ở phiên P3 lúc 09:55Z 13/12 «Hỏi-1: (a) project Vercel riêng + DB Postgres riêng cho bản mẫu» (GS chuyển nguyên văn, đã soát). Mục 76 câu (3): đối tác nhận khoá trên dữ liệu mẫu trước. Đứng trên PB36 để bản mẫu mang tên VNRE từ đầu.",
+      "ghi_chu": "Hạng T3: tạo hạ tầng cloud mới, tiền, tên miền. MỖI bước cần lời riêng của Mạnh khi tới: (1) tạo project Vercel; (2) tạo DB Postgres cloud cho bản mẫu; (3) gắn tên miền; (4) cấp khoá thử thật đầu tiên. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở.",
+      "vung": [
+        "data-api/db",
+        "data-api/seed.sql",
+        "data-api/scripts",
+        "data-api/src/index.ts",
+        "data-api/vercel.json",
+        "data-api/README.md",
+        "data-api/test"
       ]
     },
     {

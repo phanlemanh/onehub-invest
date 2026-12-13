@@ -1540,6 +1540,10 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hàng** (đợt `cong-nha-phat-trien-1212`, `docs/plan/pham-vi-cong-nha-phat-trien-1212.md`): PB27 `/openapi.json` in địa chỉ
       công khai · PB28 đường `/v1/me` · PB29 khung tài liệu và bốn trang vào việc · PB30 năm trang tham chiếu và chính sách ·
       PB31 khoá thử trên dữ liệu mẫu; chờ điều kiện: PB32 cấp khoá thử trên Ops, PB33 bảng điều khiển khách, PB34 đợt 3.
+    - **Nơi chạy bản mẫu** (Hỏi-1 của PB31; Mạnh gõ ở phiên P3 lúc 09:55Z 13/12, nguyên văn «Hỏi-1: (a) project Vercel riêng + DB
+      Postgres riêng cho bản mẫu»): bản mẫu chạy trên một project Vercel riêng (ví dụ `sandbox.vnre.io`) với DB Postgres riêng dựng từ
+      `data-api/db/schema.sql` + `data-api/seed.sql`, `DATA_API_ENVIRONMENT=test`. Hàng PB38 triển khai bản mẫu (sau PB31, PB36).
+      Lời này KHÔNG phủ: tạo project, tạo DB cloud, gắn tên miền, cấp khoá thử thật đầu tiên — mỗi bước cần lời riêng của Mạnh.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
