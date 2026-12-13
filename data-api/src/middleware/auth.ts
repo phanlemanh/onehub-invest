@@ -19,7 +19,8 @@ import { bamKhoa } from "../lib/khoa-khach.js";
 export const MISCONFIGURED_MESSAGE =
   "Authentication is misconfigured: DATA_API_AUTH=off is allowed only with NODE_ENV=development or NODE_ENV=test (never on " +
   "Vercel), DATA_API_AUTH accepts only 'db' or 'off', and DATA_API_KEYS is no longer supported (API keys live in the api_keys " +
-  "table — create one with `npm run khoa:tao`).";
+  "table — create one with `npm run khoa:tao`). With key checks on, DATA_API_ENVIRONMENT must be set to exactly 'test' (this " +
+  "deployment serves the sample data in seed.sql) or 'live' (real data).";
 /** Giữ tên cũ cho mã đang nhập hằng này (PB3). */
 export const MISSING_KEYS_MESSAGE = MISCONFIGURED_MESSAGE;
 
@@ -33,14 +34,28 @@ export const KHOA_DEM_TOI_DA = 1_000;
 
 export type AuthMode = "open" | "db" | "misconfigured";
 
+/**
+ * Bản chạy tự khai (PB31): `test` = bản mẫu trên dữ liệu `seed.sql`, chỉ nhận khoá thử; `live` = bản thật, chỉ nhận khoá thật.
+ * Đúng hai giá trị, phân biệt hoa thường, không cắt khoảng trắng — mọi giá trị khác (vắng, rỗng, «TEST», « live ») là `null`.
+ */
+export type MoiTruongBan = "test" | "live";
+export function moiTruongBan(env: NodeJS.ProcessEnv = process.env): MoiTruongBan | null {
+  const v = env.DATA_API_ENVIRONMENT;
+  return v === "test" || v === "live" ? v : null;
+}
+
 export function authMode(env: NodeJS.ProcessEnv = process.env): AuthMode {
   const moiTruongMo = (env.NODE_ENV === "development" || env.NODE_ENV === "test") && !env.VERCEL;
   if ((env.DATA_API_KEYS ?? "").trim() !== "") return "misconfigured";
   const v = env.DATA_API_AUTH;
-  if (v === undefined || v === "") return moiTruongMo ? "open" : "db";
-  if (v === "db") return "db";
-  if (v === "off") return moiTruongMo ? "open" : "misconfigured";
-  return "misconfigured";
+  let mode: AuthMode;
+  if (v === undefined || v === "") mode = moiTruongMo ? "open" : "db";
+  else if (v === "db") mode = "db";
+  else if (v === "off") mode = moiTruongMo ? "open" : "misconfigured";
+  else mode = "misconfigured";
+  // Chế độ tra DB mà bản không khai rõ là mẫu hay thật → đóng (PB31, giữ fail-closed của PB3, PB14).
+  if (mode === "db" && moiTruongBan(env) === null) return "misconfigured";
+  return mode;
 }
 
 /** Khoá đã xác thực, gắn vào ngữ cảnh Hono (`c.get("apiKey")`) cho lớp (PB14), hạn mức (PB15), liên hệ người bán (PB18). */

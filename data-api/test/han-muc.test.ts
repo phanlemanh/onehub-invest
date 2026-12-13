@@ -21,6 +21,8 @@ if (!tenDb.includes("_suite_")) {
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
+// PB31: bản chạy tự khai — chế độ tra DB đòi DATA_API_ENVIRONMENT; các ca cũ chạy như bản thật.
+process.env.DATA_API_ENVIRONMENT = "live";
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
