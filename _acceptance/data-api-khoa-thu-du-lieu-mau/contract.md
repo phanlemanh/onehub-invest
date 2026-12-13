@@ -117,3 +117,5 @@ tiền tố, gọi sai chế độ bị từ chối bằng lỗi riêng).
 - Bản thật đang chạy trên Vercel chưa có `DATA_API_ENVIRONMENT`. Mã data-api chỉ tới Vercel qua `/sync-public` (chỉ anh gọi),
   nên gộp PB31 vào `main` không triển khai gì; lượt `/sync-public` kế phải đi sau khi đặt `DATA_API_ENVIRONMENT=live` trên
   Vercel Production (Hỏi-4), không thì mọi đường dữ liệu 503 (đóng mặc định, đúng AC-5).
+- 13/12: `DATA_API_ENVIRONMENT=live` ĐÃ đặt trên Vercel Production (phiên giám sát làm theo lời Mạnh qua Vercel CLI); vế «đặt biến»
+  của dòng trên và của mục Out of scope đã xong. Lượt `/sync-public` hay triển khai data-api kế vẫn cần lời riêng của Mạnh.
