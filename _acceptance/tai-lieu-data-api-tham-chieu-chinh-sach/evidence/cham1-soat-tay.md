@@ -44,3 +44,83 @@ khối `DUNG`). Trên macOS, ghi ra pipe là bất đồng bộ trong Node; dòn
 nên `JSON.parse` của tiến trình cha hỏng. Bản PB29 (bốn trang) nhỏ hơn bộ đệm nên xanh trên M5 hôm 12/12; trên Linux (CI) ghi
 pipe đồng bộ nên có thể xanh. Bên sửa kiểm bằng cách thay `process.exit(0)` bằng thoát sau khi `write` gọi lại, hoặc ghi ra tệp tạm.
 Baseline của E11 ghi `red` vì bản ở base 049e228b chưa có `TRANG_DOCS` (eval mới), không phải bằng chứng môi trường.
+
+---
+
+# Soát tay M5 chấm-1 — PB30 vòng 2 tại 65497412
+
+Đọc mã độc lập, không import probe. Đầu 654974124f88543298971f98b39899eb40c561e3 chứa d0b88aa5 (hồ sơ vòng 1); merge-base với
+origin/main vẫn 049e228b. Bảy tệp đổi so vòng 1: tham-chieu.ts, docs-tham-chieu.test.ts, data-api-docs-ten-nguon.mjs, evals.yaml,
+decisions.jsonl, bản thiết kế, LO-TRINH.html. Khoá gói năm module không đổi.
+
+## (1) E11 chạy lại bằng đúng lệnh executor, trên DB M5
+
+`node scripts/data-api-docs-ten-nguon.mjs`: thoát 0. Đầu ra (0 tên nguồn trong đầu ra, đếm bằng findSourceNames):
+«tự kiểm đầu ra lớn: 614408 byte đọc trọn» · «chiều đỏ: tệp cụt bị bắt» · «quét 9 trang + /openapi.json» · «chiều đỏ: tên cài vào
+/openapi.json bị bắt» · «chiều đỏ S03: 3/3 dạng bị bắt» · «ĐẠT tên nguồn: 0/41 tên». Chỉ cờ và số đếm.
+Tệp tạm: thư mục `docs-ten-nguon-*` nằm dưới `os.tmpdir()` (/var/folders/…), NGOÀI kho; `git status` sạch sau lượt.
+**Lỗ dọn (thấp):** mỗi lượt để lại ĐÚNG MỘT thư mục tạm — của chiều đỏ tệp cụt. `chayConGhiTep` dọn trong `finally`, nhưng nhánh
+lỗi gọi `hong()` → `process.exit(2)`, và `process.exit` không chạy `finally`. Đo: trước lượt tay 1 thư mục (của lượt Workflow),
+sau lượt 2; cả hai chứa `ra.json` 1488 byte chữ đệm «ạ…» (không phải chữ trang). Nhánh thật cũng vậy: nếu đọc trang hỏng, tệp
+chín trang (có thể mang tên nguồn nếu trang lộ) nằm lại ở thư mục tạm của máy. Đã xoá hai thư mục của lượt mình.
+Sửa gợi ý: `hong` ném lỗi thay vì exit trong hàm, hoặc `rmSync` trước `hong`.
+
+## (2) Trang Mã lỗi: tập mã = tập mã trong mã nguồn
+
+Đếm độc lập bằng grep trên data-api/src (trừ src/docs/), chuỗi IN HOA trong nháy: 16 mã có gạch dưới (AMBIGUOUS_BUILDING,
+AMBIGUOUS_PROJECT, AMBIGUOUS_UNIT, AUTH_NOT_CONFIGURED, AUTH_UNAVAILABLE, BAD_REQUEST, DAILY_QUOTA_EXCEEDED, DIRECTORY_UNAVAILABLE,
+HIDDEN_SOURCES_NOT_CONFIGURED, INTERNAL_ERROR, LAYER_NOT_GRANTED, LISTING_KEY_NOT_CONFIGURED, NOT_FOUND, ROUTE_LAYER_NOT_DECLARED,
+SOURCE_CODE_NOT_ACCEPTED, USAGE_UNAVAILABLE) + 3 mã một chữ (GONE, MERGED, UNAUTHORIZED) = **19**; loại tay các chuỗi không phải mã
+lỗi (ACCOUNT_ROUTES, DATA_API_AUTH, DATA_API_KEYS, MEDIA_PUBLIC_BASE_URL, NODE_ENV, PUBLIC_URL, ROUTE_LAYERS, SOURCE_HIDDEN, BEGIN,
+COMMIT, ROLLBACK). `MA_LOI_DAY_DU` có 19 dòng, đúng tập ấy; HTTP từng mã khớp chỗ phát (MERGED 404 ở properties.ts:340, :359).
+Chiều đỏ gỡ MERGED (test dòng 283–284) tự kiểm được: nếu `replace` không gỡ được dòng thì trang giữ MERGED, hàm soát không báo
+thiếu, và ca đỏ «PB30 chiều đỏ MERGED không đỏ» — không thể xanh lặng.
+
+## (3) Bốn dòng «việc nên làm» viết lại
+
+- AMBIGUOUS_UNIT «API chưa có cách gỡ: báo OneHub…»: đúng — lookup trả 400 không kèm khoá (properties.ts:329), API không liệt kê
+  căn (CLAUDE.md data-api: «không liệt kê căn»); đường `/:upi/units/:unitKey` cần unitKey mà khách không có.
+- AMBIGUOUS_BUILDING «lấy buildingKey ở GET /v1/properties?project=… rồi building=<buildingKey>»: đúng — phần tử toà mang
+  `buildingKey` (properties.ts:174), lookup nhận `building` khuôn `bld_` là khoá (dòng 308).
+- SOURCE_CODE_NOT_ACCEPTED: đúng — chặn cả project, building, unitNumber ở lookup (dòng 299–300), project ở danh sách (dòng 281).
+- LISTING_KEY_NOT_CONFIGURED: đúng — danh sách chỉ 503 khi có loại thuê ngắn hạn (listings.ts:287–289), đường một tin luôn 503
+  khi thiếu secret (dòng 362).
+
+## (4) X-Contact-Remaining
+
+Khớp lien-he.ts:73–103: `X-Contact-Limit` khi khoá có L3 và thoả thuận có trần (dòng 75, 102); `X-Contact-Remaining` chỉ khi
+`can.length > 0` (tin không phải rent_st có khối liên hệ) và `giaLienHe` không lỗi. Chi tiết nhỏ không đổi kết luận: «mang tên
+hoặc số» — số phải đúng khuôn E.164 mới tính (khoiLienHe dòng 63).
+
+## (5) Câu đếm
+
+Nay: «bị từ chối trước hoặc tại bước hạn mức (401, 403, 429 DAILY_QUOTA_EXCEEDED, 503 kể cả USAGE_UNAVAILABLE)». Sửa đúng ý vòng 1.
+Một chỗ chữ còn lỏng (thấp): vế `503` không còn tự giới hạn; 503 do route phát SAU bước hạn mức (DIRECTORY_UNAVAILABLE,
+HIDDEN_SOURCES_NOT_CONFIGURED, LISTING_KEY_NOT_CONFIGURED) VẪN được đếm theo vế «bất kể kết quả». Đọc nhanh có thể hiểu «mọi 503
+không đếm». Câu chặt: «503 phát trước hoặc tại bước hạn mức (gồm USAGE_UNAVAILABLE)».
+
+## (6) Phép đo mới so phép đo đã duyệt — CHẶT hơn, không lỏng chỗ nào
+
+So word-diff evals.yaml d0b88aa5 → 65497412:
+- E3: thôi loại MERGED (tập rút lớn hơn), lấy HTTP theo lời phát thay cửa sổ bốn dòng, đối chứng dương thêm MERGED, hai chiều đỏ
+  mới (gỡ MERGED; PB30_GAN 418 với 404 ở câu sau). Chặt hơn; không vế cũ nào bị bỏ.
+- E4: quan hệ đường ↔ dòng của lớp thay cho «có trên trang»; bắt số trần mọi độ dài trước «lượt/tin/lời gọi» (cũ: ≥ 3 chữ số trước
+  «lượt/tin») cộng số ≥ 2 chữ số sau «trần/hạn mức»; hai chiều đỏ mới. Chặt hơn (tập bắt cũ ⊂ tập bắt mới).
+- E6: thêm điều kiện commit ĐẶT phiên bản, thêm chiều đỏ commit cùng ngày. Chặt hơn.
+- E11: thêm tự kiểm 200 K ký tự và chiều đỏ tệp cụt. Chặt hơn.
+Sổ có đủ ba dòng revisit để thành ba dòng Treo: d-20261212T230013Z-21 (kiem-vercel-build, hồ sơ data-api-co-ban-chay),
+d-20261213T000341Z-22 (công cụ đo E10 của PB29), d-20261213T000341Z-23 (đổi chữ E3, E4, E6).
+
+## E14 — đối chiếu tay câu X-Contact-Limit (hội đồng vòng 2)
+
+Đúng như hội đồng: `X-Contact-Limit` chỉ đặt trong `ganLienHe` (lien-he.ts:102). Các lối trả trước bước ấy không có đầu này:
+listings.ts:309, :311, :324 (trả `data: []` sớm ở chế độ giá tốt), :369 (404 một tin). Câu trang «có ở mọi lời gọi tin rao của
+khoá» (tham-chieu.ts:75) nói rộng hơn mã.
+
+## Suite agent BLOCKED
+
+Tác tử chấm chạy `node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'`, quá trần 30′ (ps etime 30:52), tự dừng tác vụ
+nền; tệp nền chỉ còn «[killed]», không có log. Suite agent KHÔNG mới vào vòng 2: suite-neu-doi kéo nó vì
+`scripts/data-api-docs-ten-nguon.mjs` (vùng `scripts/**`), tệp này đổi từ vòng 1, và vòng 1 suite agent thoát 0. Tải M5 thấp suốt
+lượt (1-phút 1,9–2,1 lúc khởi, 1,1–1,4 lúc kết). Lượt chạy lại tách phiên (log ~/.local/share/onehub/cham/pb30-r2-agent.log) chỉ để
+đo thời gian thật cho trần vòng 3 — KHÔNG nâng verdict vòng 2.

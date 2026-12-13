@@ -1,19 +1,17 @@
 ---
 schema_version: 2
 feature_slug: tai-lieu-data-api-tham-chieu-chinh-sach
-verdict: REJECT
-failed_evals: ["E11"]
-reason:
+verdict: BLOCKED
+failed_evals: []
+reason: "Lệnh `node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'` chạy trong worktree /Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-pb30 đã qua 30 phút (ps etime 30:52) mà chưa in dòng __EXIT=. Tiến trình vẫn đang chạy (pid 76014, con npm test/tsx tests/*.test.ts trên DB oneinvest_suite_agent), không bị công cụ giết. Không khai long_running cho lệnh này nên dùng trần mặc định 30 phút; cần khai long_running trong evals.yaml cho eval agent nếu muốn chờ lâu hơn. Không sửa code, không git checkout/stash, không chạy lại."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7873cb30828ea5656dcd9b30ebf6264c087e27d1
+verified_commit: 654974124f88543298971f98b39899eb40c561e3
 human_signoff:
 ---
 
 # Evidence Report: tai-lieu-data-api-tham-chieu-chinh-sach
-
-Round 1. E11 đỏ: bộ quét tên nguồn không đọc được đầu ra dựng trang. Hội đồng E14 đề xuất FAIL, người quyết ở Cổng 2.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -27,207 +25,217 @@ Round 1. E11 đỏ: bộ quét tên nguồn không đọc được đầu ra d�
 | E8 | AC-8 | test | PASS |
 | E9 | AC-8 | ui-check | PASS |
 | E10 | AC-9 | test | PASS |
-| E11 | AC-9 | script | FAIL |
+| E11 | AC-9 | script | PASS |
 | E12 | AC-10 | test | PASS |
 | E13 | AC-10 | script | PASS |
-| E14 | AC-11 | judgment | FAIL (đề xuất của hội đồng, chờ người) |
+| E14 | AC-11 | judgment | chưa chốt — hội đồng đề xuất FAIL, chờ người ở Cổng 2 |
+
+Round 2 bị BLOCKED: suite `agent` không in xong dòng kết thúc trong trần 30 phút mặc định. Mọi eval máy khác đều xanh.
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E1-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
     cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/docs-tham-chieu.test.ts
-    duration_ms 926.586875 (chạy chung một lượt cho E1-E8 và E10)
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E2-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-2 xanh.
+    cùng lệnh với E1 (một lượt chạy phủ E1-E8, E10)
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E3
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E3-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-3 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E4
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E4-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-4 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E5
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E5-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-5 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E6
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E6-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-6 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E7
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E7-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-7 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E8
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E8-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-8 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E9
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E9-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E9-r2
   exit_code: 0
   baseline: n-a
   verifier: config:design.ui_check
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   screenshot: evidence/E9-status.png
   observed: |
-    E9-status.png (1280): thanh nav chín mục, «Trạng thái» in đậm có gạch chân. Nội dung ghi «Trạng thái: ok · phiên bản 0.2.0 · lúc 06:24:48 13/12/2026», khớp thân /health. Không có nút «Thử lại».
-    E9-status-loi.png: sau khi chặn /health, màn hiện «Không hỏi được máy chủ (mã 503).» và nút «Thử lại». Khớp Expected.
-    E9-status-loi-thulai.png: bấm «Thử lại» khi vẫn chặn, vẫn hiện thông báo lỗi và nút.
-    E9-layers.png: nav chín mục, «Lớp dữ liệu và hạn mức» được đánh dấu. Bảng bốn lớp L0–L3 và các đường nằm trọn khung, đọc được.
-    E9-errors.png: «Mã lỗi» được đánh dấu. Bảng HTTP / code / Ý nghĩa / Nên làm đọc rõ, không vỡ khung (scrollWidth 1280).
-    E9-changelog.png: «Nhật ký thay đổi» được đánh dấu. Hiện mục 0.2.0 và 0.1.0.
-    E9-terms.png: «Điều khoản» được đánh dấu. Có năm đoạn điều khoản.
-    Cả năm trang cùng một thanh điều hướng chín mục.
-  network_observed: app-fail
+    E9-status.png: thanh nav 9 muc, 'Trang thai' duoc gach chan xanh va in dam; than trang 'Trang thai: ok · phien ban 0.2.0 · luc 07:08:31 13/12/2026', khop /health. E9-status-loi.png: cung nav (Trang thai duoc danh dau), dong 'Khong hoi duoc may chu (Failed to fetch).' va nut 'Thu lai' ben duoi; dung Expected. E9-layers.png: nav 9 muc, 'Lop du lieu va han muc' duoc danh dau; bang 4 lop L0-L3 vua khung. E9-errors.png: nav 9 muc, 'Ma loi' duoc danh dau; bang 4 cot HTTP/code/Y nghia/Nen lam doc ro, khong vo khung o 1280px. E9-changelog.png: nav 9 muc, 'Nhat ky thay doi' duoc danh dau; muc 0.2.0 va 0.1.0 hien dung. E9-terms.png: nav 9 muc, 'Dieu khoan' duoc danh dau; noi dung dieu khoan doc duoc. Tat ca khop Expected.
+  network_observed: n-a (driver)
   output: |
-    Đã tắt server :3472 do verifier khởi động. Giá trị app-fail do hai yêu cầu /health bị chặn ở app-origin, chính bước 4 cố ý gây ra; expected của eval khai đúng tình huống lỗi này nên không làm eval đỏ.
+    PASS khong tran ngang: scrollWidth = clientWidth = 1280 o 4 trang; bang ma loi doc duoc, khong vo khung.
+    Frame da luu (evidence/): E9-status.png, E9-status-loi.png, E9-layers.png, E9-errors.png, E9-changelog.png, E9-terms.png.
 
 - eval: E10
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E10-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E10-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb30_docs
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    Cùng lượt chạy test/docs-tham-chieu.test.ts với E1, ca PB30-AC-9 xanh.
+    cùng lệnh với E1
+    ℹ duration_ms 2780.826084
+    __EXIT=0
 
 - eval: E11
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E11-r1
-  exit_code: 2
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E11-r2
+  exit_code: 0
   baseline: red
   verifier: config:executors.script.pb29_ten_nguon
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
     node scripts/data-api-docs-ten-nguon.mjs
-    data-api-docs-ten-nguon: đầu ra dựng trang không đọc được
+    ĐẠT tên nguồn: 0/41 tên
+    __EXIT=0
 
 - eval: E12
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E12-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E12-r2
   exit_code: 0
   baseline: red
   verifier: config:executors.test.dapi_khoa_toan
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
-    bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'
-    duration_ms 543328.328917
+    bash db/db-thu.sh oneinvest_suite_dapi --chay sh -c 'cd data-api && node --import tsx --test ... test/*.test.ts'
+    ℹ duration_ms 420245.312459
+    __EXIT=0
 
 - eval: E13
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E13-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E13-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb30_pham_vi
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
   output: |
+    bash _acceptance/tai-lieu-data-api-tham-chieu-chinh-sach/probes/pham-vi.sh
     ĐẠT phạm vi (gốc 049e228b633aea0424439c1f915016456eace86c)
-
-### Judgment (đề xuất, chờ người)
+    __EXIT=0
 
 - eval: E14
-  judged_by: hội đồng ba góc nhìn (fresh context)
-  judge_proposal: FAIL
-  rationale: Cả ba góc nhìn thấy trang Mã lỗi thiếu mã MERGED (HTTP 404) mà properties.ts trả, trong khi trang hứa «danh sách đầy đủ mọi mã lỗi». Việc nên làm của AMBIGUOUS_UNIT bảo dùng unitKey mà khách không lấy được từ lỗi đó.
-  votes:
-    - domain-correctness: FAIL — Lớp, trần theo tổ chức, giờ đếm lại 0 giờ UTC+7, năm tên đầu và /v1/me không bị đếm đều khớp mã. Trang Mã lỗi thiếu MERGED (properties.ts:340 và :359) dù pages.ts:165 hứa danh sách đầy đủ. Mục «nên làm» của AMBIGUOUS_UNIT (tham-chieu.ts:102) bảo dùng unitKey nhưng khách không có cách lấy khoá ấy khi lookup đã mơ hồ. Tiếng Việt đúng giọng pages.ts, không câu nào hứa bảng điều khiển, khoá tự cấp, khoá thử, lịch sử trạng thái, thử gọi hay mức sẵn sàng.
-    - operational-feasibility: FAIL — MA_LOI_DAY_DU (tham-chieu.ts:97-116) không có MERGED (404), trong khi tham-chieu.ts:94 khẳng định bảng chứa «mọi mã lỗi». Nghĩa của NOT_FOUND không dạy khách xử lý bản ghi đã gộp. Các mục còn lại khớp mã (quota.ts, lien-he.ts, route-layers.ts). Không câu nào hứa bảng điều khiển, khoá tự cấp, lịch sử trạng thái hay thử gọi.
-    - spec-alignment: FAIL — MERGED thiếu; AMBIGUOUS_UNIT khuyên dùng unitKey không làm theo được (properties.ts:329 chỉ trả 400 không kèm khoá); SOURCE_CODE_NOT_ACCEPTED (tham-chieu.ts:99) chỉ nhắc dự án trong khi properties.ts:299-300 cũng chặn ở building và unitNumber. Hai điểm chưa ghi rõ: X-Contact-Remaining không phải lúc nào cũng có (lien-he.ts:103), và lời khuyên của LISTING_KEY_NOT_CONFIGURED không áp cho GET /v1/listings/:listingKey (listings.ts:362). Cột «Mô tả» vẫn tiếng Anh vì lấy từ DATA_LAYERS.
+  judged_by: judge-panel (domain-correctness, operational-feasibility, spec-alignment; fresh context)
+  verdict: đề xuất FAIL, chờ người chốt
+  rationale: Ba judge cùng chỉ ra tham-chieu.ts:75 viết X-Contact-Limit «có ở mọi lời gọi tin rao của khoá» trong khi mã không đặt đầu này ở các lối trả sớm (listings.ts:309, 311, 324, 369 và các nhánh 400 ở :262-276), vì chỉ ganLienHe (lien-he.ts:102) đặt đầu. Còn các chỗ nói quá về nhóm 503 không bị đếm và «gọi lại sau» cho lỗi cấu hình.
   required_evidence:
-    - Dòng MERGED (HTTP 404, có trường mergedInto) trong MA_LOI_DAY_DU ở data-api/src/docs/tham-chieu.ts, ý nghĩa và việc nên làm khớp properties.ts:340 và :359; hoặc đoạn trong tệp đầu vào nói rõ lý do không ghi và sửa câu «danh sách đầy đủ» ở pages.ts:165.
-    - Mục «nên làm» của AMBIGUOUS_UNIT ở tham-chieu.ts:102 sửa thành điều khách làm được, và viec của SOURCE_CODE_NOT_ACCEPTED (dòng 99) nhắc cả building và unitNumber.
-    - Kết quả quét mọi chuỗi code trong data-api/src/** (gồm loi(c, status, "CODE") trong properties.ts và listings.ts) đối chiếu MA_LOI_DAY_DU, không còn mã thiếu.
-    - Đọc data-api/src/middleware/route-layer.ts, app.ts và data-api/src/routes/me.ts để chốt các câu về đường không có, GONE và /v1/me mà năm tệp đầu vào không phủ.
+    - Sửa tham-chieu.ts:75 thành «có ở mọi lời gọi tin rao thành công có chạy bước gắn liên hệ», hoặc sửa listings.ts đặt X-Contact-Limit ở ba lối trả rỗng sớm; rồi chạy lại bước chấm câu hỏi trên hai tệp đã sửa.
+    - Đưa data-api/src/routes/me.ts và data-api/src/middleware/route-layer.ts vào Input để kiểm câu về /v1/me và câu «đường không có (404) cũng được đếm».
+    - Đưa data-api/src/app.ts và data-api/src/contract/openapi.ts vào Input để kiểm dòng GONE (tra đường thay thế ở Tra cứu API).
   human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
-  exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  verified_at: 2026-12-13T00:04:50Z
+  ghi_chu: không chạy xong — hơn 30 phút chưa có dòng kết thúc, tiến trình còn chạy; đây là lý do BLOCKED, không phải lỗi code.
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-lint-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_a-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_b-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_that-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_lint_rules-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-12T23:21:42Z
+  verified_at: 2026-12-13T00:04:50Z
 
 ## Known limits
 
@@ -235,16 +243,17 @@ Round 1. E11 đỏ: bộ quét tên nguồn không đọc được đầu ra d�
 
 ## Analyst
 
-none — mọi eval feature deu red tren baseline (co phan biet), trừ các eval mới không đo được baseline ở mục dưới.
+none — mọi eval feature deu red tren baseline (co phan biet) hoặc không đo được baseline (xem dưới); không eval nào xanh ở cả hai phía.
 
-Baseline khong do:
+Baseline khong do
 - cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/docs-tham-chieu.test.ts: bo qua baseline: tep data-api/test/docs-tham-chieu.test.ts co o cay dang kiem nhung chua co o merge-base 049e228b633aea0424439c1f915016456eace86c — eval moi, chay tren code cu khong phan biet gi
 - bash _acceptance/tai-lieu-data-api-tham-chieu-chinh-sach/probes/pham-vi.sh: bo qua baseline: tep _acceptance/tai-lieu-data-api-tham-chieu-chinh-sach/probes/pham-vi.sh co o cay dang kiem nhung chua co o merge-base 049e228b633aea0424439c1f915016456eace86c — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạy một lần, tất định).
+none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạy một lần, deterministic).
 
 ## Iterations
 
-Round 1: E11 failed — bộ quét tên nguồn (node scripts/data-api-docs-ten-nguon.mjs) báo «đầu ra dựng trang không đọc được» nên không quét được chín trang và /openapi.json; hội đồng E14 đề xuất FAIL vì trang Mã lỗi thiếu MERGED và lời khuyên AMBIGUOUS_UNIT không làm theo được. Returned to implementation.
+Round 1: S4 vòng 1 bị REJECT tại 7873cb30 (M5 chấm-1); sửa ở 654974124 (MERGED, đầu liên hệ, câu đếm, bộ quét đọc trọn). Returned to implementation.
+Round 2: BLOCKED — suite agent chạy quá 30 phút chưa xong; mọi eval máy E1-E13 xanh; E14 hội đồng đề xuất FAIL chờ người. Cần khai long_running cho eval agent rồi chạy lại.
