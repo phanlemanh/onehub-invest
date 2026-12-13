@@ -45,6 +45,7 @@ npm run dev
 | `DATABASE_URL` | *(see setup below)* | PostgreSQL connection string |
 | `PORT` | `3001` | API port |
 | `DATA_API_AUTH` | *(unset)* | `db` = check API keys against the `api_keys` table · `off` = no auth (only with `NODE_ENV=development` / `NODE_ENV=test`, never on Vercel) · unset = no auth in development/test, `db` everywhere else — see [Authentication](#authentication) |
+| `DATA_API_ENVIRONMENT` | *(unset)* | **Required whenever keys are checked.** `test` = this deployment serves the sample data (`db/schema.sql` + `seed.sql`) and accepts only test keys (`ohk_test_…`) · `live` = real data, only live keys (`ohk_…`). Exactly `test` or `live`; unset or anything else → `503 AUTH_NOT_CONFIGURED` and the Node server refuses to start — see [Test keys and the sandbox](#test-keys-and-the-sandbox) |
 | `DATA_API_KEYS` | — | **Removed.** API keys live in the database. Setting it makes the API refuse to serve (`503 AUTH_NOT_CONFIGURED`). |
 | `LISTING_KEY_SECRET` | *(empty)* | Secret for the `listingKey` of short-term rentals (HMAC-SHA256). **Required** outside `NODE_ENV=development` / `NODE_ENV=test`: without it the server refuses to start and short-term listings answer `503 LISTING_KEY_NOT_CONFIGURED` |
 | `PUBLIC_URL` | *(empty)* | Public base URL printed as `servers` in `/openapi.json` (e.g. `https://vnre.io`). Only an `https` URL without credentials, query or fragment is accepted; a trailing slash is dropped. Empty or invalid: `NODE_ENV=development` / `NODE_ENV=test` print `http://localhost:<PORT>`, production omits `servers` (clients then use the address the document was served from). |
@@ -202,6 +203,24 @@ curl -H "X-API-Key: $YOUR_API_KEY" http://localhost:3001/v1/markets
 
 Revoking a key, disabling a client or closing an agreement takes effect within 30 seconds (lookup cache).
 
+### Test keys and the sandbox
+
+New partners get a **test key** first. It works only on a deployment that declares `DATA_API_ENVIRONMENT=test` and runs on
+the sample database built from `db/schema.sql` + `seed.sql`; live keys work only on `DATA_API_ENVIRONMENT=live`.
+
+```bash
+DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com --thu   # prints ohk_test_… once
+```
+
+| Situation | Answer |
+|---|---|
+| Test key (`ohk_test_…`) on the live deployment, or live key (`ohk_…`) on the sandbox | `401 KEY_ENVIRONMENT_MISMATCH` — the message names the deployment to use; not counted against your quota |
+| Sandbox not on the sample database, or live deployment pointed at the sample database | `503 DATASET_MISMATCH` on every data route; the Node server refuses to start |
+| Keys checked but `DATA_API_ENVIRONMENT` unset or not exactly `test`/`live` | `503 AUTH_NOT_CONFIGURED`, `/health` `503` |
+
+The sample database carries a one-row marker table, `data_api_dataset` (row `test`); a database built from the real
+migrations never has it. `GET /v1/me` says which kind of key you are using in `data.environment` (`test` or `live`).
+
 ### Your key: `GET /v1/me`
 
 Needs a key like every data endpoint (same `401` rules), but carries no data layer and **does not count against your
@@ -219,6 +238,7 @@ read a key (`/health`, `/openapi.json`, `/docs`).
 ```json
 {
   "data": {
+    "environment": "live",
     "layers": ["L0", "L1", "L2"],
     "quota": { "dailyCalls": 1000, "dailyContactListings": 50 },
     "usage": {
@@ -288,12 +308,16 @@ Key tables:
 2. Set `DATABASE_URL` environment variable
 3. Deploy this repo
 4. Apply `db/schema.sql`, then `seed.sql`
+5. Set `DATA_API_ENVIRONMENT=test` (this database is sample data) and create a test key with `npm run khoa:tao -- … --thu`
 
 ### Vercel
 
 `vercel.json` pins the **Hono** framework preset: Vercel builds `src/app.ts` (its default export is the Hono app) into
 one function behind a catch-all route, so `/health`, `/openapi.json` and `/v1/*` are served at the domain root. Set
-`DATABASE_URL` for the Production environment; leave `DATA_API_AUTH` unset (keys are checked against `api_keys`).
+`DATABASE_URL` and `DATA_API_ENVIRONMENT=live` for the Production environment (set the variable **before** deploying a version
+that requires it, or every data route answers `503`); leave `DATA_API_AUTH` unset (keys are checked against `api_keys`). A
+sandbox deployment sets `DATA_API_ENVIRONMENT=test` and points `DATABASE_URL` at a database built from `db/schema.sql` +
+`seed.sql`.
 
 Before pushing a change to `vercel.json` or the entry files, build it on your machine the way Vercel will — no deploy,
 no network call to Vercel:

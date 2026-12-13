@@ -225,11 +225,25 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
     }),
     components: {
       securitySchemes: {
-        bearerAuth: { type: "http", scheme: "bearer", description: "Authorization: Bearer <API key>" },
-        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header" },
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          description:
+            "Authorization: Bearer <API key>. Live keys (ohk_…) work only on the live deployment; test keys (ohk_test_…) work only on the sandbox deployment, which serves sample data.",
+        },
+        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header (live ohk_… or test ohk_test_…)" },
       },
       responses: {
-        Unauthorized: { description: "UNAUTHORIZED — invalid or missing API key", content: thanLoi },
+        Unauthorized: {
+          description:
+            "UNAUTHORIZED — invalid or missing API key; KEY_ENVIRONMENT_MISMATCH — a test key (ohk_test_…) sent to the live deployment, or a live key sent to the sandbox",
+          content: thanLoi,
+        },
+        DatasetMismatch: {
+          description:
+            "503 DATASET_MISMATCH — the deployment and its database do not match (a sandbox not on the sample database, or a live deployment pointed at it); no data is served",
+          content: thanLoi,
+        },
         LayerNotGranted: { description: "LAYER_NOT_GRANTED — the key's agreement does not include this data layer", content: thanLoi },
         RateLimited: {
           description: "Daily request quota reached; retry after the given number of seconds",

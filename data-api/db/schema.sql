@@ -717,3 +717,6 @@ CREATE TABLE IF NOT EXISTS data_api_dataset (
   CONSTRAINT data_api_dataset_pkey PRIMARY KEY (environment),
   CONSTRAINT data_api_dataset_environment_check CHECK (environment = 'test')
 );
+-- Dòng dấu chèn ngay ở đây: docker-compose chỉ chạy schema.sql lúc khởi tạo (không chạy seed.sql), mà bản compose khai
+-- DATA_API_ENVIRONMENT=test — thiếu dòng thì bản mẫu không khởi động. seed.sql chèn lại, không trùng.
+INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;
