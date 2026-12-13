@@ -1,40 +1,4 @@
 {
-  "feature_plain": "Lập trình viên của khách API thấy sản phẩm tên VNRE Data API ở mọi chỗ mình đọc, và nhận khoá mang họ vnre_ thay cho ohk_ — không còn dấu vết OneHub.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ hiện tên VNRE Data API ở tiêu đề, đầu trang và chân trang mọi trang tài liệu /docs; câu nói độ dài khoá đúng khuôn mới; rào chống dán khoá thật lên trang bắt được cả hai họ khoá mới."},
-    {"id": "AC-2", "p": "Sẽ ghi tên VNRE Data API trong tài liệu máy đọc /openapi.json, không còn chữ OneHub ở đâu trong đó."},
-    {"id": "AC-4", "p": "Sẽ cấp khoá thật dạng vnre_live_… và khoá thử dạng vnre_test_…, từ cả lệnh cấp khoá lẫn trang Khách API trên Ops; tiền tố lưu để owner nhận diện dài 16 ký tự."},
-    {"id": "AC-5", "p": "Sẽ trả 401 cho mọi khoá họ cũ ohk_; trước khi gộp máy đếm khoá ohk_ còn hiệu lực trên máy thu và cloud phải bằng 0, khác 0 thì dừng."},
-    {"id": "AC-6", "p": "Sẽ giữ nguyên mọi hành vi khác của API: đường, mã lỗi, tên đầu header không đổi; máy soát từng dòng mã đổi."},
-    {"id": "AC-7", "p": "Sẽ đẩy bản công khai vào kho mới phanlemanh/vnre-data-api."},
-    {"id": "AC-9", "p": "Sẽ thêm mục VNRE Data API vào từ điển sản phẩm, sửa mục Khoá khách, Khoá thử theo họ mới; ảnh chụp đầu trang tài liệu cho anh nhìn tên mới."}
-  ],
-  "wont_do": [
-    {"id": "AC-3", "p": "Sẽ KHÔNG để chữ onehub hay ohk_ ở bất kỳ tệp nào đi ra kho công khai (README, chú thích mã, test, dữ liệu mẫu), trừ đúng chuỗi được miễn có lý do."},
-    {"id": "AC-8", "p": "Sẽ KHÔNG chạm tên nội bộ: DB, container, migration, role, chữ của cổng Invest và Ops."},
-    {"id": "AC-10", "p": "Sẽ KHÔNG để lịch sử commit của kho công khai mang chữ OneHub, khoá cũ hay lời commit nội bộ — chỉ khi anh chọn ghi đè ở Hỏi-3."},
-    {"id": "OOS-1", "p": "Không đổi mã nhà urn:onehub:upi trong hàng này — theo Hỏi-1, khuyến nghị tách hàng riêng."},
-    {"id": "OOS-2", "p": "Không đổi tên monorepo, DB, container, role, chữ app Invest và Ops."},
-    {"id": "OOS-3", "p": "Không đổi tên kho GitHub, project Vercel, tên miền — giám sát đã làm 13/12."},
-    {"id": "OOS-4", "p": "Không tự chạy đồng bộ công khai, đẩy ép hay triển khai lên vnre.io — mỗi việc cần lời riêng của anh."}
-  ],
-  "coverage_plain": [
-    {"i": 0, "p": "Chỗ khách đọc: trang tài liệu (AC-1), tài liệu máy đọc (AC-2), mọi tệp ra kho công khai (AC-3), đường đẩy (AC-7) — đủ khi đếm máy từ 53 chỗ về 0."},
-    {"i": 1, "p": "Loại khoá: khoá thật mới, khoá thử mới (AC-4); khoá thật và khoá thử họ cũ (AC-5)."},
-    {"i": 2, "p": "Bên cấp khoá: lệnh cấp khoá và trang Khách API trên Ops (AC-4)."},
-    {"i": 3, "p": "Không đổi gì khác: hành vi API (AC-6), tên nội bộ (AC-8)."},
-    {"i": 4, "p": "Mã nhà urn:onehub:upi: giữ có tên miễn hay tách hàng riêng — anh chọn ở Hỏi-1."},
-    {"i": 5, "p": "Lịch sử kho công khai: anh chọn ở Hỏi-3 (AC-10)."},
-    {"i": 6, "p": "Con số trong chữ: độ dài khoá và độ dài tiền tố lưu (AC-1, AC-3, AC-9)."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Bỏ sót lịch sử kho công khai: kho hiện có 77 commit, bản cũ của tệp và lời commit còn chữ OneHub, khoá ohk_, mã việc và tên người ký — đã thành Hỏi-3 và AC-10."},
-    {"i": 1, "p": "Test phải mang chữ họ khoá cũ để thử từ chối — đã đặt luật ghép chữ lúc chạy, cấm miễn cả tệp."},
-    {"i": 2, "p": "Câu nói độ dài khoá (47 → 53 ký tự) và tiền tố lưu (12 → 16) chưa có phép đo — đã thêm."},
-    {"i": 3, "p": "Rào chống dán khoá thật lên trang tài liệu đang khớp họ cũ chép tay — đã buộc lấy từ khuôn khoá, chiều đỏ với hai họ mới."},
-    {"i": 4, "p": "«Chưa có khoá ohk_ nào đang dùng» chưa có phép đếm — đã thêm phép đếm trên máy thu và cloud trước khi gộp."},
-    {"i": 5, "p": "Chưa nói miễn chữ ở mức chuỗi hay cả dòng — đã chốt cắt đúng chuỗi rồi quét lại."},
-    {"i": 6, "p": "Phép đo cấp khoá chỉ gọi hàm, chưa chạy lệnh thật, chưa tách hai loại khoá — đã sửa."},
-    {"i": 7, "p": "Soát phạm vi coi mọi đổi chuỗi là đổi chữ — đã chỉ nhận chuỗi cũ mang tên OneHub, chiều đỏ với chuỗi đường route."}
-  ]
+  "feature_plain": "Lập trình viên của khách API thấy tên VNRE Data API ở mọi chỗ mình đọc (trang tài liệu, mô tả API máy đọc, README, kho công khai) và nhận khoá mang họ vnre_live_ / vnre_test_; khoá họ cũ bị từ chối ngay.",
+  "analyst_plain": "Hai ca đo được trên bản trước khi đổi (khoá họ cũ bị từ chối, trang Khách API trên Ops cấp khoá họ mới) đều đỏ trên bản cũ và xanh trên bản mới, tức phép đo phân biệt được. Các ca còn lại là phép đo mới viết cho việc này nên không có bản cũ để so."
 }
