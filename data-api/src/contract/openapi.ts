@@ -136,15 +136,20 @@ const SCHEMA_LOI = {
 const thanLoi = { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
 
 const soHoacNull = (mo: string) => ({ type: ["integer", "null"], minimum: 0, description: mo });
-/** Thân `/v1/me` (PB28) — đúng 11 đường lá, khớp `routes/me.ts` (test v1-me.test.ts ca PB28-AC-5, PB28-AC-7). */
+/** Thân `/v1/me` (PB28, PB31) — đúng 12 đường lá, khớp `routes/me.ts` (test v1-me.test.ts ca PB28-AC-5, PB28-AC-7). */
 const SCHEMA_ME = {
   type: "object",
   required: ["data"],
   properties: {
     data: {
       type: "object",
-      required: ["layers", "quota", "usage", "key"],
+      required: ["environment", "layers", "quota", "usage", "key"],
       properties: {
+        environment: {
+          type: "string",
+          enum: ["test", "live"],
+          description: "test = this is a test key (ohk_test_…) on the sandbox deployment, which serves sample data only; live = a live key on live data",
+        },
         layers: {
           type: "array",
           items: { type: "string", enum: ["L0", "L1", "L2", "L3"] },
