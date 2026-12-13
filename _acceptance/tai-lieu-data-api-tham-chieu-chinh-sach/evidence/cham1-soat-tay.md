@@ -156,3 +156,14 @@ agent»; container dừng từ 03:14:09Z). Lượt chấm này không gõ lệnh
 Hệ quả: pipeline_a, pipeline_b, DC-AC-1 không dựng được DB (BLOCKED, chưa chạy ca nào); app_ui đỏ 2 ca DTD-2, DTD-3 với
 «Connection terminated unexpectedly» — mất kết nối DB giữa chừng, trùng lúc Colima dừng, chưa phải kết luận về mã. Em không
 bật lại Colima (đổi dịch vụ nền cần báo GS trước).
+
+## Vòng 4 — tại 888cc5005b9713af3512fa207865b1eae56f5162 (cây mã bằng 584f11ba; M5 chấm-1, 13/12)
+
+- Bàn đo gỡ: GS lùi hạn ba lô (lời Mạnh «Giữ lại, lùi hạn»), chép lại DB máy thu sang M5 07:27Z. Trước lượt: bản chép
+  0/3 lô dang-ghi quá hạn. DB lượt suite agent (dựng từ mẫu mới) đếm lúc 07:34:52Z: 0 lô quá hạn.
+- Đường kit: lượt chấm vòng 4 có mốc mang sang 584f11ba — E1–E13 và hội đồng E14 mang từ vòng 3 (vật không đổi, chỉ
+  ảnh E9 trong evidence/ đổi), chín suite chạy lại trọn.
+- Suite agent: exit 0, chạy 391 s (07:33:32Z → 07:40:03Z, đo bằng bộ canh ngoài theo tiến trình) — trần thật khi bàn đo
+  sạch, so với 5535 s chưa xong ở vòng 2.
+- Chín suite đều exit 0: agent, app, app_ui, pipeline_a, pipeline_b, pipeline_that, ui_lint_rules, portal_static, DC-AC-1.
+  Colima chạy suốt lượt (bộ canh không thấy socket mất).
