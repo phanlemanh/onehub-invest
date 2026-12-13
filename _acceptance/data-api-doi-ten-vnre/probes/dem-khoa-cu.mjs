@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// PB36 (data-api-doi-ten-vnre) E13 — AC-5 trước khi gộp: số khoá còn hiệu lực (chưa thu hồi, chưa hết hạn) có key_prefix họ
+// khoá cũ, trên DB máy thu và trên cloud, phải bằng 0. Chỉ ĐỌC; không in khoá, không in tên khách.
+//   node dem-khoa-cu.mjs --in-sql                          in câu SQL (giám sát chạy phần cloud qua Management API, chỉ đọc)
+//   node dem-khoa-cu.mjs [--may-thu] [--cloud <n> --gio-cloud <ISO>]   (lệnh của E13; vắng cờ thì là --may-thu)
+//        số cloud lấy từ cờ, hoặc từ biến PB36_CLOUD_KHOA_CU và PB36_CLOUD_GIO giám sát đặt sau khi chạy câu --in-sql
+//        đếm trên DB máy thu (docker exec one-invest-db, chỉ đọc) rồi đặt cạnh số cloud giám sát đã đếm; thoát 0 khi cả hai = 0
+//   node dem-khoa-cu.mjs --tu-kiem                         chiều đỏ của luật quyết (không chạm DB)
+import { execFileSync } from "node:child_process";
+
+const HO_CU = "oh" + "k_";
+export const SQL =
+  "SELECT count(*)::int AS n FROM api_keys WHERE key_prefix LIKE '" + HO_CU.replace("_", "\\_") + "%' " +
+  "AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > now())";
+
+/** Luật quyết: 0 khi cả hai số là số nguyên 0; 1 khi một bên khác 0; 2 khi thiếu số. */
+export function quyet(mayThu, cloud) {
+  if (!Number.isInteger(mayThu) || !Number.isInteger(cloud)) return 2;
+  return mayThu === 0 && cloud === 0 ? 0 : 1;
+}
+
+const a = process.argv.slice(2);
+const lay = (co) => { const i = a.indexOf(co); return i >= 0 ? a[i + 1] : undefined; };
+
+if (a.includes("--in-sql")) {
+  console.log(SQL + ";");
+  process.exit(0);
+}
+if (a.includes("--tu-kiem")) {
+  const ca = [[0, 0, 0], [1, 0, 1], [0, 3, 1], [Number.NaN, 0, 2], [0, undefined, 2]];
+  const sai = ca.filter(([m, c, mong]) => quyet(m, c) !== mong);
+  if (sai.length) { console.error(`AC-5 luật quyết sai ở ${sai.length} ca`); process.exit(1); }
+  console.log(`AC-5 luật quyết đúng ${ca.length}/${ca.length} ca (khác 0 thì dừng gộp, thiếu số thì không quyết)`);
+  process.exit(0);
+}
+const gioMayThu = new Date().toISOString();
+const out = execFileSync(
+  "docker",
+  ["exec", "one-invest-db", "psql", "-U", "oneinvest", "-d", "oneinvest", "-tAc", `BEGIN READ ONLY; ${SQL}; COMMIT;`],
+  { encoding: "utf8" },
+);
+const mayThu = Number(out.split("\n").map((s) => s.trim()).find((s) => /^\d+$/.test(s)));
+const soCloud = lay("--cloud") ?? process.env.PB36_CLOUD_KHOA_CU;
+const cloud = soCloud === undefined || soCloud === "" ? undefined : Number(soCloud);
+const gioCloud = lay("--gio-cloud") ?? process.env.PB36_CLOUD_GIO ?? "không ghi";
+console.log(`AC-5 khoá họ cũ còn hiệu lực: máy thu ${Number.isInteger(mayThu) ? mayThu : "không đọc được"} (${gioMayThu}) · cloud ${cloud ?? "chưa có số"} (${gioCloud})`);
+const kq = quyet(mayThu, cloud);
+if (kq === 1) console.error("AC-5 còn khoá họ cũ hiệu lực — dừng gộp, báo giám sát");
+if (kq === 2) console.error("AC-5 thiếu số — chưa quyết được");
+process.exit(kq);
