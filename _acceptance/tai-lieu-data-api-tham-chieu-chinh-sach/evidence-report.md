@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 888cc5005b9713af3512fa207865b1eae56f5162
-human_signoff:
+human_signoff: Mạnh 2026-12-13
 ---
 
 # Evidence Report: tai-lieu-data-api-tham-chieu-chinh-sach
@@ -116,7 +116,7 @@ Round 4. Mọi eval tính năng mang từ round 3 (delta không chạm paths c�
 
 - eval: E9
   run_id: minted-tai-lieu-data-api-tham-chieu-chinh-sach-E9-r3
-  verifier: config:executors.ui-check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-13T02:33:43Z
   carried_from_round: 3
   screenshot: evidence/E9-status.png

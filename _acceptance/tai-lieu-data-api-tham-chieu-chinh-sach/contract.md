@@ -5,7 +5,7 @@ slug: tai-lieu-data-api-tham-chieu-chinh-sach
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-13
 design_doc: docs/superpowers/specs/2026-12-12-tai-lieu-data-api-tham-chieu-chinh-sach-design.md
@@ -93,3 +93,11 @@ ca của design doc — sổ quyết định ghi dòng bỏ quét hình thái.
   mini).
 - Lớp bộ đếm truy vấn không có đối chứng dương (PB29 Ngoài-4) được vá ở AC-2 của hàng này cho năm trang mới; ca đã ký của PB29
   giữ nguyên.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-13:
+  - Ngoài-1: Trang Trạng thái vẫn hiện đúng trạng thái, phiên bản và nút Thử lại khi lỗi theo ảnh chụp. Chỉ có bản ghi lưu vết mạng đi kèm quá sơ sài để người sau tự kiểm lại.
+  - Ngoài-2: Báo cáo ghi mạng sạch nhưng tệp lưu vết không cho thấy trang Trạng thái có gọi kiểm tra sức khoẻ hay không. Trang hiện ra đúng như ảnh chụp, nên người dùng không thấy lỗi.
+  - Ngoài-3: Bản ghi mạng báo không có lỗi nhưng không chứng tỏ công cụ đã bắt đúng lúc đang mở trang Trạng thái. Người dùng vẫn thấy trang chạy đúng như ảnh chụp.
+  - Ngoài-4: Khi bản data-api được đẩy sang kho công khai, hai bài kiểm tra tài liệu sẽ báo đỏ vì thiếu tệp và lịch sử chỉ có ở kho chính. Người dùng cuối không bị ảnh hưởng, chỉ người chạy kiểm tra ở kho công khai thấy lỗi.
+  - Ngoài-7: Một phép kiểm tra tên các đầu hạn mức đang so một danh sách nội bộ chứ không phải chữ trên trang. Trang vẫn được kiểm riêng nên khách đọc tài liệu không bị sai thông tin.
+  - Ngoài-8: Bộ kiểm tra chữ cấm chỉ được thử bắt lỗi với một từ trong bảy phép, nên nếu một phép kia hỏng thì có thể không ai biết. Hiện trang không chứa chữ cấm nào.
+  - Ngoài-9: Bộ kiểm tra lời hứa quá mức trên trang điều khoản có một mẫu bắt số 99 chưa được thử riêng. Trang hiện không hứa điều gì như vậy nên khách không bị ảnh hưởng.
