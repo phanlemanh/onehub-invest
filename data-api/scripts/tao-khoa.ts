@@ -1,9 +1,10 @@
 /**
  * npm run khoa:tao -- --org "<tên tổ chức>" --kind internal|partner --by <người tạo> [--layers L0,L1,L2,L3]
- *                     [--quota-goi <n>] [--quota-lien-he <n>] [--het-han <ISO>]
+ *                     [--quota-goi <n>] [--quota-lien-he <n>] [--het-han <ISO>] [--thu]
  *
  * Tạo một khách API, thoả thuận và một khoá trên DB của DATABASE_URL (PB14). Khoá in ra stdout ĐÚNG MỘT LẦN — DB chỉ giữ
- * băm, không lấy lại được. Mọi dòng khác ra stderr. Dùng cho bản tự dựng từ kho công khai (không có trang Ops) và cho test.
+ * băm, không lấy lại được. Mọi dòng khác ra stderr. `--thu` (PB31): khoá thử `ohk_test_…`, chỉ gọi được bản chạy
+ * `DATA_API_ENVIRONMENT=test` trên dữ liệu mẫu. Dùng cho bản tự dựng từ kho công khai (không có trang Ops) và cho test.
  */
 import pg from "pg";
 
@@ -30,6 +31,7 @@ const so = (k: string) => {
   return Number(v);
 };
 const hetHan = opt("--het-han");
+const thu = a.includes("--thu");
 if (!process.env.DATABASE_URL) dung("thiếu DATABASE_URL");
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -43,8 +45,9 @@ try {
     dailyCallQuota: so("--quota-goi"),
     dailyContactQuota: so("--quota-lien-he"),
     expiresAt: hetHan ? new Date(hetHan) : null,
+    thu,
   });
-  console.error(`khoa:tao: khách ${r.clientId} · thoả thuận ${r.agreementId} · khoá ${r.keyId} — khoá in dưới đây một lần, không lấy lại được`);
+  console.error(`khoa:tao: khách ${r.clientId} · thoả thuận ${r.agreementId} · ${thu ? "khoá thử" : "khoá"} ${r.keyId} — khoá in dưới đây một lần, không lấy lại được`);
   process.stdout.write(`${r.khoa}\n`);
 } catch (e) {
   dung(`ghi DB lỗi (${(e as { code?: string }).code ?? "?"})`);

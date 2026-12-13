@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
+process.env.DATA_API_ENVIRONMENT = "live"; // PB31: chế độ db bắt bản chạy khai loại
 process.env.DATABASE_URL = "postgres://127.0.0.1:1/pb30"; // cổng chết — trang nào chạm DB là lộ ngay
 
 const { pool } = await import("../src/db/client.js");

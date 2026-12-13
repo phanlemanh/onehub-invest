@@ -27,6 +27,8 @@ if (!tenDb.includes("_suite_")) {
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
+// PB31: bản chạy tự khai — chế độ tra DB đòi DATA_API_ENVIRONMENT; các ca cũ chạy như bản thật.
+process.env.DATA_API_ENVIRONMENT = "live";
 
 const { pool } = await import("../src/db/client.js");
 const { default: appMacDinh } = await import("../src/app.js");
@@ -174,8 +176,9 @@ function soMe(co: unknown, mong: unknown): string[] {
   return loi;
 }
 
-/** Danh sách 11 đường lá viết trước (AC-5). Đường lá = đường chấm tới mọi giá trị không phải đối tượng; mảng là một lá. */
+/** Danh sách 12 đường lá viết trước (AC-5; PB31 thêm data.environment). Đường lá = đường chấm tới mọi giá trị không phải đối tượng; mảng là một lá. */
 const DUONG_LA = [
+  "data.environment",
   "data.layers",
   "data.quota.dailyCalls",
   "data.quota.dailyContactListings",
@@ -235,6 +238,7 @@ test("PB28-AC-1 khoá còn dùng thấy đủ lớp, trần, lượt, còn lại
   const han = (await queryGoc("SELECT expires_at FROM api_keys WHERE id = $1", [k.keyId])).rows[0].expires_at as Date;
   // Đối tượng mong đợi viết trước; resetsAt = now + giây tới nửa đêm VN, làm tròn về 00:00 VN (giây chẵn).
   const mong = {
+    environment: "live",
     layers: ["L0", "L1", "L2"],
     quota: { dailyCalls: 5, dailyContactListings: 0 },
     usage: {
@@ -562,7 +566,7 @@ test("PB28-AC-5 không lộ khoá, băm, mã hay dữ liệu của khách khác"
     k.clientId, k.orgName, "PB28 Người Gọi", "goi@pb28.test", k.agreementId,
     khac.clientId, khac.orgName, "PB28 Người Khác", "khac@pb28.test", khac.agreementId,
   ];
-  assert.equal(DUONG_LA.length, 11, "PB28 danh sách đường lá viết trước phải đúng 11");
+  assert.equal(DUONG_LA.length, 12, "PB28 danh sách đường lá viết trước phải đúng 12 (PB31 thêm environment)");
   assert.deepEqual(soatLo(x.than, biMat), [], "PB28 /v1/me lộ hay lệch danh sách");
   // Chiều đỏ trên cùng thân thật.
   const cay = (f: (t: any) => void) => {
@@ -837,7 +841,7 @@ function laSchema(sc: any, goc = ""): string[] {
   }
   return [goc];
 }
-/** Soát `/v1/me` trong tài liệu: đòi khoá (kế thừa toàn cục), phản hồi đúng {200, 401, 503}, schema Me đúng 11 đường lá. */
+/** Soát `/v1/me` trong tài liệu: đòi khoá (kế thừa toàn cục), phản hồi đúng {200, 401, 503}, schema Me đúng 12 đường lá (PB31). */
 function kiemTaiLieuMe(doc: any): string[] {
   const loi: string[] = [];
   const op = doc.paths?.["/v1/me"]?.get;
@@ -851,7 +855,7 @@ function kiemTaiLieuMe(doc: any): string[] {
   if (op.responses?.["401"]?.$ref !== "#/components/responses/Unauthorized") loi.push("PB28 /v1/me 401 không dùng Unauthorized");
   if (op.responses?.["200"]?.content?.["application/json"]?.schema?.$ref !== "#/components/schemas/Me") loi.push("PB28 /v1/me 200 không trỏ schema Me");
   const la = laSchema(doc.components?.schemas?.Me);
-  if (la.length !== 11) loi.push(`PB28 schema Me có ${la.length} đường lá ≠ 11`);
+  if (la.length !== 12) loi.push(`PB28 schema Me có ${la.length} đường lá ≠ 12`);
   for (const d of DUONG_LA) if (!la.includes(d)) loi.push(`PB28 schema Me thiếu: ${d}`);
   for (const d of la) if (!DUONG_LA.includes(d)) loi.push(`PB28 schema Me thừa: ${d}`);
   if (/\bS\d{2}\b/.test(JSON.stringify(op) + JSON.stringify(doc.components?.schemas?.Me))) loi.push("PB28 /v1/me mô tả mang mã nguồn");

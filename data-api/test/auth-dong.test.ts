@@ -36,6 +36,8 @@ function datEnv(e: EnvCa) {
   }
 }
 datEnv({ NODE_ENV: "test" });
+// PB31: bản chạy tự khai — chế độ tra DB đòi DATA_API_ENVIRONMENT; các ca cũ chạy như bản thật.
+process.env.DATA_API_ENVIRONMENT = "live";
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -240,7 +242,7 @@ function congTrong(): Promise<number> {
 }
 
 function khoiDong(ten: string, envCa: EnvCa & { LISTING_KEY_SECRET?: string }, port: number, dbUrl = process.env.DATABASE_URL) {
-  const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, DATABASE_URL: dbUrl, PORT: String(port) };
+  const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, DATABASE_URL: dbUrl, PORT: String(port), DATA_API_ENVIRONMENT: "live" }; // PB31
   for (const [k, v] of Object.entries(envCa)) if (v !== undefined) env[k] = v;
   const con = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { cwd: DAPI, env, stdio: ["ignore", "pipe", "pipe"] });
   conSong.add(con);

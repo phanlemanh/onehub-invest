@@ -130,12 +130,14 @@ const loiVaoHono = () => {
     if (sai) hong("goc", sai);
     else {
       ghi("ĐẠT goc: vercel build thoát 0, một lối vào Hono src/app.js, route bắt mọi đường");
-      // Phục vụ hàm đã dựng trong tiến trình này, môi trường như Vercel production (VERCEL=1, không DATA_API_AUTH).
+      // Phục vụ hàm đã dựng trong tiến trình này, môi trường như Vercel production (VERCEL=1, không DATA_API_AUTH,
+      // DATA_API_ENVIRONMENT=live như PB31 đòi).
       process.env.VERCEL = "1";
       process.env.DATABASE_URL = "postgres://127.0.0.1:9/khong_co"; // pool nạp lười; không đường nào ở đây chạm DB thật
       delete process.env.DATA_API_AUTH;
       delete process.env.DATA_API_KEYS;
       delete process.env.NODE_ENV;
+      process.env.DATA_API_ENVIRONMENT = "live"; // PB31: bản thật trên Vercel phải tự khai; vắng là cấu hình sai (503)
       const app = (await import(pathToFileURL(join(ban, ".vercel/output/functions/index.func/src/app.js")).href)).default;
       const sv = createServer(async (req, res) => {
         const r2 = await app.fetch(new Request(`http://127.0.0.1${req.url}`, { method: req.method, headers: req.headers }));

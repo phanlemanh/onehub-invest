@@ -24,6 +24,8 @@ if (!tenDb.includes("_suite_")) {
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
+// PB31: bản chạy tự khai — chế độ tra DB đòi DATA_API_ENVIRONMENT; các ca cũ chạy như bản thật.
+process.env.DATA_API_ENVIRONMENT = "live";
 
 const DAPI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { pool } = await import("../src/db/client.js");
@@ -352,7 +354,7 @@ test("PB14-AC-5 kho khoá hỏng thì đóng", async () => {
     cwd: DAPI,
     encoding: "utf8",
     timeout: 60_000,
-    env: { PATH: process.env.PATH, NODE_ENV: "test", DATA_API_AUTH: "db", DATABASE_URL: "postgres://127.0.0.1:1/pb14", PB14_KHOA: k.khoa },
+    env: { PATH: process.env.PATH, NODE_ENV: "test", DATA_API_AUTH: "db", DATA_API_ENVIRONMENT: "live", DATABASE_URL: "postgres://127.0.0.1:1/pb14", PB14_KHOA: k.khoa },
   });
   gom.push({ noi: "stdout con-db-chet", vanBan: r.stdout ?? "" }, { noi: "stderr con-db-chet", vanBan: r.stderr ?? "" });
   const dong = (r.stdout ?? "").split("\n").filter((l) => l.startsWith("{")).pop();

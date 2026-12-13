@@ -21,6 +21,8 @@ delete process.env.DATA_API_KEYS;
 delete process.env.LISTING_KEY_SECRET;
 process.env.NODE_ENV = "test";
 process.env.DATA_API_AUTH = "db";
+// PB31: bản chạy tự khai — chế độ tra DB đòi DATA_API_ENVIRONMENT; các ca cũ chạy như bản thật.
+process.env.DATA_API_ENVIRONMENT = "live";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // Cột cấm thứ ba mang tên nền tảng nhắn tin của S03: tên rút lúc chạy từ db/migrations qua bộ đọc tầng A (ngoài data-api/),

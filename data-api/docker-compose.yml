@@ -28,6 +28,9 @@ services:
       PORT: 3001
       # API keys live in the api_keys table (create one: npm run khoa:tao, see README); the API refuses to start without them.
       DATA_API_AUTH: db
+      # This compose file builds the sample database (db/schema.sql + seed.sql): it is a sandbox, so only test keys
+      # (npm run khoa:tao -- … --thu) work against it.
+      DATA_API_ENVIRONMENT: test
     depends_on:
       db:
         condition: service_healthy

@@ -155,6 +155,7 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
     // Thiếu khoá ở chế độ tra DB: auth chặn (401) trước khi tra bảng lớp. PB14: khoá nằm ở api_keys, không còn DATA_API_KEYS;
     // gửi không khoá để ca không phụ thuộc DB thử có bảng khoá hay chưa (--chay chép DB chung, chưa áp 141).
     process.env.DATA_API_AUTH = "db";
+    process.env.DATA_API_ENVIRONMENT = "live"; // PB31: chế độ tra DB đòi bản tự khai
     try {
       for (const d of CAY_GOI) {
         const r = await a.request(d);
