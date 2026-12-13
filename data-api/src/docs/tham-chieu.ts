@@ -61,18 +61,23 @@ khi khoá có L3, mỗi tin rao trả về kèm khối liên hệ người bán;
 </ul>
 <p>Hết trần thì máy chủ trả <code>429</code> <code>DAILY_QUOTA_EXCEEDED</code> kèm đầu <code>Retry-After</code> (số giây tới lúc
 đếm lại) và <code>X-RateLimit-Remaining: 0</code>.</p>
-<p><strong>Lời gọi nào được đếm.</strong> Được đếm: lời gọi có khoá tới một đường dữ liệu, đã qua bước kiểm khoá, thoả thuận và lớp,
-và còn dưới trần — bất kể kết quả trả về; đường không có (<code>404</code>) và đường đã gỡ (<code>410</code>) cũng được đếm dù
-không thuộc lớp nào. Không được đếm: lời gọi bị từ chối trước hoặc tại bước hạn mức (<code>401</code>, <code>403</code>, <code>429</code>
-<code>DAILY_QUOTA_EXCEEDED</code>, <code>503</code> kể cả <code>USAGE_UNAVAILABLE</code>), lời gọi <code>GET /v1/me</code>, và các đường không cần khoá (<code>/health</code>,
-<code>/openapi.json</code>, <code>/docs</code>).</p>
+<p><strong>Lời gọi nào được đếm.</strong> Được đếm: lời gọi đã qua mọi bước kiểm — khoá hợp lệ, thoả thuận còn hiệu lực, lớp của
+đường nằm trong thoả thuận (với đường mang lớp), và lượt gọi còn dưới trần — bất kể kết quả sau đó, kể cả <code>404</code> và
+<code>410</code>, kể cả đường không có hay đã gỡ. Lỗi máy chủ trả sau bước này (ví dụ <code>503</code>
+<code>DIRECTORY_UNAVAILABLE</code>, <code>500</code> <code>INTERNAL_ERROR</code>) cũng đã tính lượt. Không được đếm: lời gọi bị
+từ chối trước hoặc tại bước hạn mức (ví dụ mọi lời gọi khi không có thoả thuận còn hiệu lực, <code>429</code>
+<code>DAILY_QUOTA_EXCEEDED</code> khi đã hết trần, hay <code>503</code> <code>USAGE_UNAVAILABLE</code> khi không đếm được lượt),
+lời gọi <code>GET /v1/me</code>, và các đường không đọc khoá (<code>/health</code>, <code>/openapi.json</code>,
+<code>/docs</code>).</p>
 
 <h2>Trần tin có liên hệ mỗi ngày</h2>
 <p>Với khoá có lớp L3, thoả thuận đặt thêm trần số tin rao kèm khối liên hệ người bán được trả mỗi ngày, cộng mọi khoá của tổ
 chức. Tin thuê ngắn hạn không kèm khối liên hệ. Với khoá ấy, lời gọi tin rao (<code>/v1/listings</code> và
 <code>/v1/listings/&lt;listingKey&gt;</code>) trả:</p>
 <ul>
-<li><code>X-Contact-Limit</code> — trần tin có liên hệ trong ngày, có ở mọi lời gọi tin rao của khoá;</li>
+<li><code>X-Contact-Limit</code> — trần tin có liên hệ trong ngày, có ở lời gọi tin rao đi qua bước gắn liên hệ: thường là mọi
+lời gọi trả <code>200</code>. Lời gọi lỗi, và vài lối lọc trả danh sách rỗng ngay (ví dụ lọc căn giá tốt chỉ với loại thuê ngắn
+hạn), không mang đầu này;</li>
 <li><code>X-Contact-Remaining</code> — số tin có liên hệ còn lại trong ngày, CHỈ có khi kết quả có ít nhất một tin (không phải
 thuê ngắn hạn) mang tên hoặc số người bán, và bộ đếm đọc được. Kết quả không có tin nào như vậy, hoặc bộ đếm tạm lỗi, thì đầu này
 vắng — đọc số còn lại ở <code>GET /v1/me</code>.</li>
@@ -107,16 +112,16 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ OneHub." },
   { code: "NOT_FOUND", status: 404, nghia: "Đường hoặc bản ghi không có.", viec: "Kiểm lại địa chỉ và mã bản ghi." },
   { code: "MERGED", status: 404, nghia: "Toà hoặc căn đã gộp vào một bản ghi khác của danh bạ; thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
-  { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Bỏ đường này; tra đường thay thế ở Tra cứu API." },
+  { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Đọc <code>message</code>: nó nêu đường thay thế khi có (ví dụ <code>/v1/deals</code> → <code>/v1/listings?minBelowMedianPct=</code>, <code>/v1/asset-stats</code> → <code>/v1/price-stats</code>); không có thì bỏ đường này. Lời gọi đã tính lượt." },
   { code: "DAILY_QUOTA_EXCEEDED", status: 429, nghia: "Đã hết trần lượt gọi trong ngày của tổ chức bạn.", viec: "Chờ số giây ở đầu <code>Retry-After</code> rồi gọi lại." },
-  { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Gọi lại sau; lặp lại thì báo OneHub kèm giờ gọi." },
+  { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Lời gọi đã tính lượt. Thử lại một lần; lặp lại thì báo OneHub kèm giờ gọi, đừng gọi lặp." },
   { code: "AUTH_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần khoá; lỗi phía máy chủ, không do khoá của bạn.", viec: "Báo OneHub." },
   { code: "AUTH_UNAVAILABLE", status: 503, nghia: "Kho khoá tạm thời không tới được nên chưa kiểm được khoá.", viec: "Gọi lại sau ít phút." },
   { code: "USAGE_UNAVAILABLE", status: 503, nghia: "Bộ đếm lượt dùng tạm thời không tới được; máy chủ không phục vụ khi chưa đếm được.", viec: "Gọi lại sau ít phút." },
   { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo OneHub." },
-  { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Gọi lại sau; kéo dài thì báo OneHub." },
-  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Báo OneHub. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
-  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà tạm thời chưa sẵn sàng.", viec: "Gọi lại sau." },
+  { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Lỗi cấu hình phía máy chủ, lời gọi đã tính lượt: báo OneHub, đừng gọi lặp tới khi được báo đã sửa." },
+  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Lời gọi đã tính lượt; báo OneHub. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
+  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà chưa có trên bản API này.", viec: "Lời gọi đã tính lượt: báo OneHub, đừng gọi lặp tới khi được báo danh bạ đã lên." },
 ];
 
 export function trangMaLoi(_goc: string, version: string): string {
@@ -126,7 +131,10 @@ export function trangMaLoi(_goc: string, version: string): string {
   const than = `<h1>Mã lỗi</h1>
 <p>Lỗi trả JSON dạng <code>{"error": {"code": "…", "message": "…"}}</code>. Dựa vào <code>code</code> để xử lý; <code>message</code>
 là câu giải thích cho người đọc và có thể đổi chữ.</p>
-<p>Mã <code>5xx</code> là lỗi phía máy chủ: lời gọi của bạn đúng, gọi lại sau thường qua.</p>
+<p>Mã <code>5xx</code> là lỗi phía máy chủ, không do lời gọi của bạn. Mã trả trước hoặc tại bước hạn mức
+(<code>AUTH_NOT_CONFIGURED</code>, <code>AUTH_UNAVAILABLE</code>, <code>ROUTE_LAYER_NOT_DECLARED</code>,
+<code>USAGE_UNAVAILABLE</code>) không tính lượt; mã trả sau bước ấy đã tính lượt — xem
+<a href="/docs/layers-and-quotas">Lớp dữ liệu và hạn mức</a>.</p>
 <table>
 <thead><tr><th>HTTP</th><th>code</th><th>Ý nghĩa</th><th>Nên làm</th></tr></thead>
 <tbody>

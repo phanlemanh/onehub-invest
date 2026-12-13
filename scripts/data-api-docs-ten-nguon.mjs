@@ -31,18 +31,19 @@ const CAU_SO = `SELECT coalesce(json_agg(to_jsonb(s)), '[]'::json)::text AS j FR
 // (≈64 KB) — chín trang + /openapi.json là ~72 KB, vòng 1 PB30 đỏ đúng vì thế. Ghi tệp đồng bộ rồi mới thoát.
 /** Chạy `ma` (mô-đun ES, có tsx) trong tiến trình con; con ghi JSON vào tệp `process.env.RA_TEP`; trả object hoặc gọi `hong`. */
 function chayConGhiTep(ma, cwd, envCon) {
+  // Dọn thư mục tạm TRƯỚC khi báo lỗi: `hong` gọi process.exit, khối finally sẽ không chạy (vòng 2, mục ngoài hợp đồng).
   const thuMuc = mkdtempSync(path.join(tmpdir(), "docs-ten-nguon-"));
   const tep = path.join(thuMuc, "ra.json");
-  try {
-    const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", ma], {
-      cwd, env: { ...envCon, RA_TEP: tep }, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
-    });
-    if (r.status !== 0) hong(`không dựng được trang (${r.status}): ${(r.stderr || "").split("\n").slice(-3).join(" ")}`);
-    if (!existsSync(tep)) hong("đầu ra dựng trang thiếu tệp");
-    try { return JSON.parse(readFileSync(tep, "utf8")); } catch { hong("đầu ra dựng trang không đọc được"); }
-  } finally {
-    rmSync(thuMuc, { recursive: true, force: true });
-  }
+  let ra, loiCon = null;
+  const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", ma], {
+    cwd, env: { ...envCon, RA_TEP: tep }, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+  });
+  if (r.status !== 0) loiCon = `không dựng được trang (${r.status}): ${(r.stderr || "").split("\n").slice(-3).join(" ")}`;
+  else if (!existsSync(tep)) loiCon = "đầu ra dựng trang thiếu tệp";
+  else try { ra = JSON.parse(readFileSync(tep, "utf8")); } catch { loiCon = "đầu ra dựng trang không đọc được"; }
+  rmSync(thuMuc, { recursive: true, force: true });
+  if (loiCon) hong(loiCon);
+  return ra;
 }
 const DUNG = `
 import { writeFileSync } from "node:fs";

@@ -311,8 +311,10 @@ test("PB30-AC-4 lớp và hạn mức", async () => {
   loi.push(...soatLop(html));
   const chu = chuTran(html);
   const ma = readFileSync(join(DATA_API, "src/middleware/quota.ts"), "utf8") + readFileSync(join(DATA_API, "src/lib/lien-he.ts"), "utf8");
-  if (DAU_HAN_MUC.length !== 5) loi.push(`PB30 đầu hạn mức không đủ năm: ${DAU_HAN_MUC.length}`);
-  for (const dau of DAU_HAN_MUC) {
+  // Danh sách viết trước, không lấy từ hằng của chính mô-đun đang kiểm (vòng 2, mục ngoài hợp đồng mức thấp).
+  const DAU_VIET_TRUOC = ["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After", "X-Contact-Limit", "X-Contact-Remaining"];
+  if (JSON.stringify([...DAU_HAN_MUC]) !== JSON.stringify(DAU_VIET_TRUOC)) loi.push(`PB30 đầu hạn mức lệch danh sách viết trước: ${DAU_HAN_MUC.join(", ")}`);
+  for (const dau of DAU_VIET_TRUOC) {
     if (!chu.includes(dau)) loi.push(`PB30 đầu hạn mức thiếu trên trang: ${dau}`);
     if (!ma.includes(`"${dau}"`)) loi.push(`PB30 đầu hạn mức không có trong mã: ${dau}`);
   }
@@ -329,6 +331,58 @@ test("PB30-AC-4 lớp và hạn mức", async () => {
   const dongL2 = /<tr><td><strong>L2<\/strong>[\s\S]*?<\/tr>/.exec(html)?.[0] ?? "";
   const doi = html.replace(dongL1, dongL1.replace(`<code>${d1}</code>`, "")).replace(dongL2, dongL2.replace("</td></tr>", `<br><code>${d1}</code></td></tr>`));
   if (!soatLop(doi).includes(`PB30 đường của lớp thiếu: ${d1} ở L1`)) loi.push("PB30 chiều đỏ đường sai lớp không đỏ");
+  assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── AC-4 (vòng 3): câu «lời gọi nào được đếm» cùng nghĩa với câu chuẩn PB35 trong /openapi.json ──────────────────────
+/** Mã HTTP, tên mã lỗi (VIẾT_HOA_GẠCH) và đường (/…) nêu trong một đoạn chữ. */
+function moc(t: string): Set<string> {
+  return new Set([...t.matchAll(/\b[45]\d\d\b|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|(?<![\w.])\/[a-z][\w./-]*[\w]/g)].map((m) => m[0]));
+}
+/**
+ * So đoạn trên trang với mô tả `usage.calls` của /v1/me (câu chuẩn PB35, đọc từ spec, không chép tay), tách hai vế «được đếm» /
+ * «không được đếm»: vế không đếm của trang nêu ĐÚNG các mốc của spec (spec nói «this endpoint» ⇔ trang nêu /v1/me); vế đếm của
+ * trang chứa mọi mốc vế đếm của spec; không tên mã hay đường nào đứng ở vế đếm bên này mà ở vế không đếm bên kia.
+ */
+function soatCauDem(doan: string, chuan: string): string[] {
+  const loi: string[] = [];
+  const [specDem, specKhong = ""] = chuan.split(/Not counted:/);
+  const [trangDem, trangKhong = ""] = doan.split(/Không được đếm:/);
+  const mSpecDem = moc(specDem), mSpecKhong = moc(specKhong), mTrangDem = moc(trangDem), mTrangKhong = moc(trangKhong);
+  if (/this endpoint/.test(specKhong)) mSpecKhong.add("/v1/me");
+  for (const x of mSpecKhong) if (!mTrangKhong.has(x)) loi.push(`PB30 câu đếm thiếu vế không đếm: ${x}`);
+  for (const x of mTrangKhong) if (!mSpecKhong.has(x)) loi.push(`PB30 câu đếm thừa vế không đếm: ${x}`);
+  for (const x of mSpecDem) if (!mTrangDem.has(x)) loi.push(`PB30 câu đếm thiếu vế đếm: ${x}`);
+  for (const x of mTrangDem) if (!/^\d/.test(x) && mSpecKhong.has(x)) loi.push(`PB30 câu đếm ngược nghĩa: ${x}`);
+  return loi;
+}
+
+test("PB30-AC-4 câu đếm khớp câu chuẩn PB35", async () => {
+  const loi: string[] = [];
+  const spec = (await (await app.request("/openapi.json")).json()) as any;
+  const tim = (o: any): string | undefined => {
+    if (!o || typeof o !== "object") return undefined;
+    if (o.calls?.description && /Not counted:/.test(o.calls.description)) return o.calls.description;
+    for (const v of Object.values(o)) { const r = tim(v); if (r) return r; }
+    return undefined;
+  };
+  const chuan = tim(spec.paths?.["/v1/me"]) ?? tim(spec.components);
+  if (!chuan) loi.push("PB30 không thấy câu chuẩn PB35 trong /openapi.json");
+  const { html } = await lay("/docs/layers-and-quotas");
+  const doan = chuTran(/<p><strong>Lời gọi nào được đếm\.<\/strong>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "");
+  if (!doan) loi.push("PB30 trang thiếu đoạn lời gọi nào được đếm");
+  if (chuan && doan) {
+    loi.push(...soatCauDem(doan, chuan));
+    // Chiều đỏ 1: chữ vòng 2 (gom «401, 403, 503» vào vế không đếm) → thừa mốc.
+    const vong2 = "Được đếm: … 404 … 410 … Không được đếm: bị từ chối trước hoặc tại bước hạn mức (401, 403, 429 DAILY_QUOTA_EXCEEDED, 503 kể cả USAGE_UNAVAILABLE), GET /v1/me, /health, /openapi.json, /docs.";
+    if (!soatCauDem(vong2, chuan).includes("PB30 câu đếm thừa vế không đếm: 401")) loi.push("PB30 chiều đỏ câu đếm vòng 2 không đỏ");
+    // Chiều đỏ 2: chuyển DIRECTORY_UNAVAILABLE sang vế không đếm → thừa; bỏ USAGE_UNAVAILABLE khỏi vế không đếm → thiếu.
+    const [dem, khong] = doan.split(/Không được đếm:/);
+    if (!soatCauDem(`${dem}Không được đếm:${khong} DIRECTORY_UNAVAILABLE`, chuan).includes("PB30 câu đếm thừa vế không đếm: DIRECTORY_UNAVAILABLE")) loi.push("PB30 chiều đỏ câu đếm thừa không đỏ");
+    if (!soatCauDem(`${dem}Không được đếm:${khong.split("USAGE_UNAVAILABLE").join("")}`, chuan).includes("PB30 câu đếm thiếu vế không đếm: USAGE_UNAVAILABLE")) loi.push("PB30 chiều đỏ câu đếm thiếu không đỏ");
+    // Chiều đỏ 3: nêu 429 DAILY_QUOTA_EXCEEDED ở vế đếm → ngược nghĩa.
+    if (!soatCauDem(`${dem} DAILY_QUOTA_EXCEEDED Không được đếm:${khong}`, chuan).includes("PB30 câu đếm ngược nghĩa: DAILY_QUOTA_EXCEEDED")) loi.push("PB30 chiều đỏ câu đếm ngược không đỏ");
+  }
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -451,6 +505,9 @@ test("PB30-AC-7 điều khoản", async () => {
   const { html } = await lay("/docs/terms");
   loi.push(...soatDieuKhoan(html, duyet));
   // Chiều đỏ: sửa một chữ trong đoạn L3 của bản sao trang.
+  for (const hua of ["OneHub cam kết thời gian hoạt động 99,9%.", "OneHub bồi thường khi gián đoạn.", "Có SLA."]) {
+    if (!soatDieuKhoan(html.replace("</main>", `<p>${hua}</p></main>`), duyet).some((x) => x.startsWith("PB30 điều khoản hứa"))) loi.push(`PB30 chiều đỏ cụm hứa không đỏ: ${hua}`);
+  }
   const sua = html.replace("không bán hay chia sẻ số", "không bán số");
   if (!soatDieuKhoan(sua, duyet).includes("PB30 điều khoản lệch lời duyệt: Liên hệ người bán (lớp L3).")) loi.push("PB30 chiều đỏ điều khoản không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
