@@ -4,7 +4,7 @@
 //   node dem-khoa-cu.mjs --in-sql                          in câu SQL (giám sát chạy phần cloud qua Management API, chỉ đọc)
 //   node dem-khoa-cu.mjs [--may-thu] [--cloud <n> --gio-cloud <ISO>]   (lệnh của E13; vắng cờ thì là --may-thu)
 //        số cloud lấy từ cờ, hoặc từ biến PB36_CLOUD_KHOA_CU và PB36_CLOUD_GIO giám sát đặt sau khi chạy câu --in-sql
-//        đếm trên DB máy thu (docker exec one-invest-db, chỉ đọc) rồi đặt cạnh số cloud giám sát đã đếm; thoát 0 khi cả hai = 0
+//        đếm trên DB máy thu (docker exec one-invest-db qua TCP 127.0.0.1 — socket bị peer auth, chỉ đọc) rồi đặt cạnh số cloud giám sát đã đếm; thoát 0 khi cả hai = 0
 //   node dem-khoa-cu.mjs --tu-kiem                         chiều đỏ của luật quyết (không chạm DB)
 import { execFileSync } from "node:child_process";
 
@@ -36,7 +36,7 @@ if (a.includes("--tu-kiem")) {
 const gioMayThu = new Date().toISOString();
 const out = execFileSync(
   "docker",
-  ["exec", "one-invest-db", "psql", "-U", "oneinvest", "-d", "oneinvest", "-tAc", `BEGIN READ ONLY; ${SQL}; COMMIT;`],
+  ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-h", "127.0.0.1", "-U", "oneinvest", "-d", "oneinvest", "-tAc", `BEGIN READ ONLY; ${SQL}; COMMIT;`],
   { encoding: "utf8" },
 );
 const mayThu = Number(out.split("\n").map((s) => s.trim()).find((s) => /^\d+$/.test(s)));
