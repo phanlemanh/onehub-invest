@@ -24,5 +24,6 @@ nguon: onehub-invest-tri-thuc:wiki/dot/cong-nha-phat-trien-1212.md#38c3958ffeb40
 - `PB32` — cấp khoá thử từ trang Khách API trên Ops — chờ chốt nơi chạy bản mẫu
 - `PB33` — bảng điều khiển có đăng nhập cho khách (Khoá của tôi, Lượt dùng, Gói và thoả thuận) — giai đoạn 2
 - `PB34` — đợt 3 của cổng nhà phát triển: thử gọi trên trang, SDK, báo tin đổi và rút, thanh toán
+- `PB36` — đổi tên thành VNRE Data API ở mọi chỗ khách đọc, tiền tố khoá vnre_live_ / vnre_test_ thay ohk_, đường đẩy trỏ kho vnre-data-api — xong khi: /docs, /openapi.json, README không còn «onehub» hay «ohk_», khoá mới đúng khuôn, khoá ohk_ bị từ chối (lời Mạnh 13/12)
 ```
 <!-- PHAM-VI-MA>>> -->
