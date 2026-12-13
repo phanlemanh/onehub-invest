@@ -7,13 +7,30 @@ import { createHash, randomBytes } from "node:crypto";
  * - Khoá: `ohk_` + 43 ký tự base64url của 32 byte ngẫu nhiên (47 ký tự).
  * - `key_prefix` (lưu DB để owner nhận diện, không đủ để dùng): 12 ký tự đầu.
  * - `key_hash` (lưu DB): sha256 hex thường của khoá đầy đủ. DB không bao giờ giữ khoá thô.
+ * - Khoá thử (PB31): `ohk_test_` + 43 ký tự (52 ký tự), `key_prefix` 16 ký tự đầu. Chỉ gọi được bản chạy khai
+ *   `DATA_API_ENVIRONMENT=test` (bản mẫu); khoá họ `ohk_` khác là khoá thật, chỉ gọi được bản `live`.
  */
 export const TIEN_TO_KHOA = "ohk_";
+export const TIEN_TO_KHOA_THU = "ohk_test_";
 export const DO_DAI_TIEN_TO_LUU = 12;
-export const KHUON_KHOA = /^ohk_[A-Za-z0-9_-]{43}$/;
+export const DO_DAI_TIEN_TO_LUU_THU = 16;
+export const KHUON_KHOA_THAT = /^ohk_[A-Za-z0-9_-]{43}$/;
+export const KHUON_KHOA_THU = /^ohk_test_[A-Za-z0-9_-]{43}$/;
+/** Khuôn hợp lệ của mọi khoá máy sinh — khoá thật hoặc khoá thử. */
+export const KHUON_KHOA = /^ohk_(?:test_)?[A-Za-z0-9_-]{43}$/;
 
-export function taoKhoa(): string {
-  return TIEN_TO_KHOA + randomBytes(32).toString("base64url");
+export function taoKhoa(thu = false): string {
+  return (thu ? TIEN_TO_KHOA_THU : TIEN_TO_KHOA) + randomBytes(32).toString("base64url");
+}
+
+/**
+ * Loại khoá đọc từ tiền tố, không chạm DB (PB31): `test` = họ `ohk_test_`, `live` = họ `ohk_` khác, `null` = không mang họ
+ * `ohk_` (chuỗi lạ — để bước tra DB trả 401 như trước PB31). Không kiểm khuôn đủ: khoá sai khuôn vẫn mang loại theo tiền tố.
+ */
+export function loaiKhoa(khoa: string): "test" | "live" | null {
+  if (khoa.startsWith(TIEN_TO_KHOA_THU)) return "test";
+  if (khoa.startsWith(TIEN_TO_KHOA)) return "live";
+  return null;
 }
 
 export function bamKhoa(khoa: string): string {
@@ -21,7 +38,7 @@ export function bamKhoa(khoa: string): string {
 }
 
 export function tienToKhoa(khoa: string): string {
-  return khoa.slice(0, DO_DAI_TIEN_TO_LUU);
+  return khoa.slice(0, khoa.startsWith(TIEN_TO_KHOA_THU) ? DO_DAI_TIEN_TO_LUU_THU : DO_DAI_TIEN_TO_LUU);
 }
 
 /** Hạn mức mặc định theo loại khách (ROADMAP §3 mục 65 câu 5, 8 — chỉnh sau một tuần đo). */
@@ -40,6 +57,8 @@ export interface TaoKhachVaKhoa {
   dailyCallQuota?: number;
   dailyContactQuota?: number;
   expiresAt?: Date | null;
+  /** Khoá thử (PB31): `ohk_test_…`, chỉ gọi được bản mẫu. */
+  thu?: boolean;
 }
 
 type GhiDb = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }> };
@@ -50,7 +69,7 @@ type GhiDb = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Recor
  */
 export async function taoKhachVaKhoa(db: GhiDb, o: TaoKhachVaKhoa) {
   const mac = HAN_MUC_MAC_DINH[o.kind];
-  const khoa = taoKhoa();
+  const khoa = taoKhoa(o.thu === true);
   await db.query("BEGIN");
   try {
     const c = await db.query(

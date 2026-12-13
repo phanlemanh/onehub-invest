@@ -136,15 +136,20 @@ const SCHEMA_LOI = {
 const thanLoi = { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
 
 const soHoacNull = (mo: string) => ({ type: ["integer", "null"], minimum: 0, description: mo });
-/** Thân `/v1/me` (PB28) — đúng 11 đường lá, khớp `routes/me.ts` (test v1-me.test.ts ca PB28-AC-5, PB28-AC-7). */
+/** Thân `/v1/me` (PB28, PB31) — đúng 12 đường lá, khớp `routes/me.ts` (test v1-me.test.ts ca PB28-AC-5, PB28-AC-7). */
 const SCHEMA_ME = {
   type: "object",
   required: ["data"],
   properties: {
     data: {
       type: "object",
-      required: ["layers", "quota", "usage", "key"],
+      required: ["environment", "layers", "quota", "usage", "key"],
       properties: {
+        environment: {
+          type: "string",
+          enum: ["test", "live"],
+          description: "test = this is a test key (ohk_test_…) on the sandbox deployment, which serves sample data only; live = a live key on live data",
+        },
         layers: {
           type: "array",
           items: { type: "string", enum: ["L0", "L1", "L2", "L3"] },
@@ -220,11 +225,25 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
     }),
     components: {
       securitySchemes: {
-        bearerAuth: { type: "http", scheme: "bearer", description: "Authorization: Bearer <API key>" },
-        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header" },
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          description:
+            "Authorization: Bearer <API key>. Live keys (ohk_…) work only on the live deployment; test keys (ohk_test_…) work only on the sandbox deployment, which serves sample data.",
+        },
+        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header (live ohk_… or test ohk_test_…)" },
       },
       responses: {
-        Unauthorized: { description: "UNAUTHORIZED — invalid or missing API key", content: thanLoi },
+        Unauthorized: {
+          description:
+            "UNAUTHORIZED — invalid or missing API key; KEY_ENVIRONMENT_MISMATCH — a test key (ohk_test_…) sent to the live deployment, or a live key sent to the sandbox",
+          content: thanLoi,
+        },
+        DatasetMismatch: {
+          description:
+            "503 DATASET_MISMATCH — the deployment and its database do not match (a sandbox not on the sample database, or a live deployment pointed at it); no data is served",
+          content: thanLoi,
+        },
         LayerNotGranted: { description: "LAYER_NOT_GRANTED — the key's agreement does not include this data layer", content: thanLoi },
         RateLimited: {
           description: "Daily request quota reached; retry after the given number of seconds",

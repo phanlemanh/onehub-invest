@@ -709,3 +709,14 @@ CREATE TABLE IF NOT EXISTS api_usage_daily (
   CONSTRAINT api_usage_daily_calls_check CHECK (calls >= 0),
   CONSTRAINT api_usage_daily_contact_listings_check CHECK (contact_listings >= 0)
 );
+
+-- Dấu DB mẫu (PB31): bảng một dòng, chỉ có ở lược đồ mẫu này — DB thật dựng từ migration không bao giờ có nó. `seed.sql` chèn
+-- dòng 'test'. Bản chạy DATA_API_ENVIRONMENT=test đòi dòng này; bản live gặp nó thì đóng (503 DATASET_MISMATCH).
+CREATE TABLE IF NOT EXISTS data_api_dataset (
+  environment text NOT NULL,
+  CONSTRAINT data_api_dataset_pkey PRIMARY KEY (environment),
+  CONSTRAINT data_api_dataset_environment_check CHECK (environment = 'test')
+);
+-- Dòng dấu chèn ngay ở đây: docker-compose chỉ chạy schema.sql lúc khởi tạo (không chạy seed.sql), mà bản compose khai
+-- DATA_API_ENVIRONMENT=test — thiếu dòng thì bản mẫu không khởi động. seed.sql chèn lại, không trùng.
+INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;

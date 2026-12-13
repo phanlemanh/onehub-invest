@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { Pool } from "pg";
 
-import { UNAUTHORIZED_MESSAGE, type ApiKeyContext } from "../middleware/auth.js";
+import { moiTruongBan, UNAUTHORIZED_MESSAGE, type ApiKeyContext, type MoiTruongBan } from "../middleware/auth.js";
 import { giayToiNuaDemVN, ngayVN, USAGE_UNAVAILABLE } from "../middleware/quota.js";
 
 /**
@@ -13,7 +13,9 @@ import { giayToiNuaDemVN, ngayVN, USAGE_UNAVAILABLE } from "../middleware/quota.
  * - Hai câu đọc theo mã: tổng lượt hôm nay của KHÁCH (mọi khoá, như trần PB15 và hạn mức liên hệ PB18) và `expires_at` của
  *   chính khoá theo mã khoá đã xác thực.
  * - Không ăn vào hạn mức lượt gọi (Hỏi-1): middleware `quota` bỏ qua đường thuộc `ACCOUNT_ROUTES` (contract/route-layers.ts).
- * - Thân trả về là MỘT object literal đúng 11 đường lá; không bao giờ có khoá, băm, tiền tố, mã khoá, mã khách, mã thoả
+ * - `environment` (PB31): `test` ở bản mẫu, `live` ở bản thật — đọc từ DATA_API_ENVIRONMENT; auth đã chặn khoá khác loại, nên
+ *   đây cũng là loại của khoá đang gọi.
+ * - Thân trả về là MỘT object literal đúng 12 đường lá; không bao giờ có khoá, băm, tiền tố, mã khoá, mã khách, mã thoả
  *   thuận, tên tổ chức, người liên hệ hay gì của khách khác (AC-5).
  */
 
@@ -30,7 +32,11 @@ type Querier = Pick<Pool, "query">;
 /** Số còn lại: trần − đã dùng, kẹp về 0 (trần bị hạ giữa ngày dưới số đã dùng không cho số âm); không có trần → null. */
 export const conLai = (tran: number | null, daDung: number): number | null => (tran == null ? null : Math.max(0, tran - daDung));
 
-export function taoMeRoute(layDb: () => Promise<Querier>, now: () => number = Date.now): Hono {
+export function taoMeRoute(
+  layDb: () => Promise<Querier>,
+  now: () => number = Date.now,
+  moiTruong: () => MoiTruongBan | null = moiTruongBan,
+): Hono {
   const r = new Hono<{ Variables: { apiKey: ApiKeyContext } }>();
   r.get("/", async (c) => {
     const k = c.get("apiKey");
@@ -56,6 +62,7 @@ export function taoMeRoute(layDb: () => Promise<Querier>, now: () => number = Da
     const resetsAt = new Date(Math.floor((t + giayToiNuaDemVN(t) * 1000) / 1000) * 1000).toISOString();
     return c.json({
       data: {
+        environment: moiTruong(),
         layers: [...k.layers],
         quota: { dailyCalls: k.dailyCallQuota, dailyContactListings: k.dailyContactQuota },
         usage: {

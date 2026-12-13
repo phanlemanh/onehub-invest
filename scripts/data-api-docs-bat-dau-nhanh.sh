@@ -31,10 +31,11 @@ mkdir -p /tmp/d
 cd "$ROOT/data-api" && tar --exclude=./node_modules -cf - . | tar -xf - -C /tmp/d
 cd /tmp/d
 npm ci --silent --no-audit --no-fund >/dev/null 2>&1 || { echo "data-api-docs-bat-dau-nhanh: npm ci lỗi" >&2; exit 2; }
-KHOA="$(npx tsx scripts/tao-khoa.ts --org "PB29 bat dau nhanh" --kind internal --by pb29-e7 --layers L0 2>/dev/null)" \
+# PB31: DB mẫu mang dấu bản mẫu (data_api_dataset = test) → khoá thử (--thu) và bản khai DATA_API_ENVIRONMENT=test.
+KHOA="$(npx tsx scripts/tao-khoa.ts --org "PB29 bat dau nhanh" --kind internal --by pb29-e7 --layers L0 --thu 2>/dev/null)" \
   || { echo "data-api-docs-bat-dau-nhanh: tạo khoá thử lỗi" >&2; exit 2; }
 [ -n "$KHOA" ] || { echo "data-api-docs-bat-dau-nhanh: khoá thử rỗng" >&2; exit 2; }
-NODE_ENV=test DATA_API_AUTH=db PORT=3477 LISTING_KEY_SECRET=pb29-thu npx tsx src/index.ts >/tmp/may-chu.log 2>&1 &
+NODE_ENV=test DATA_API_AUTH=db DATA_API_ENVIRONMENT=test PORT=3477 LISTING_KEY_SECRET=pb29-thu npx tsx src/index.ts >/tmp/may-chu.log 2>&1 &
 for _ in $(seq 1 60); do curl -sf http://localhost:3477/health >/dev/null 2>&1 && break; sleep 1; done
 curl -sf http://localhost:3477/health >/dev/null || { echo "data-api-docs-bat-dau-nhanh: máy chủ không lên" >&2; tail -5 /tmp/may-chu.log >&2; exit 2; }
 PB29_KHOA="$KHOA" node --input-type=module -e "$PB29_JS"
