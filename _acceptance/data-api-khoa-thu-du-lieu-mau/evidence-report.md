@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 27a51341cae32234a5ead89751edd14afb23926b
+verified_commit: c989b2202ee6996ea176f3243f267def30ec8fdf
 human_signoff: Mạnh 2026-12-13
 ---
 
@@ -175,3 +175,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất
 ## Iterations
 
 Round 2: E1–E9 và các lệnh suite đều xanh, verdict PASS; lịch sử round trước không được cung cấp cho vòng này.
+
+### Re-pin lần 1 — 2026-12-13, do main đổi sau ký: PB30 gộp + sửa tích hợp
+run_id: repin-20261213T091556Z-88701
+sha: c989b2202ee6996ea176f3243f267def30ec8fdf · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
