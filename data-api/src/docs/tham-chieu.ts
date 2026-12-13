@@ -53,26 +53,29 @@ ${hangLop}
 khi khoá có L3, mỗi tin rao trả về kèm khối liên hệ người bán; khi không có, tin rao trả về không có khối ấy.</p>
 
 <h2>Trần lượt gọi mỗi ngày</h2>
-<p>Thoả thuận có thể đặt trần số lời gọi được phục vụ mỗi ngày, cộng mọi khoá của tổ chức. Khi có trần, mỗi lời gọi được phục
-vụ trả hai đầu:</p>
+<p>Thoả thuận có thể đặt trần số lời gọi được phục vụ mỗi ngày, cộng mọi khoá của tổ chức. Khi có trần, mỗi lời gọi được đếm
+(xem dưới) trả hai đầu:</p>
 <ul>
 <li><code>X-RateLimit-Limit</code> — trần trong ngày;</li>
 <li><code>X-RateLimit-Remaining</code> — số lời gọi còn lại trong ngày.</li>
 </ul>
 <p>Hết trần thì máy chủ trả <code>429</code> <code>DAILY_QUOTA_EXCEEDED</code> kèm đầu <code>Retry-After</code> (số giây tới lúc
-đếm lại).</p>
+đếm lại) và <code>X-RateLimit-Remaining: 0</code>.</p>
 <p><strong>Lời gọi nào được đếm.</strong> Được đếm: lời gọi có khoá tới một đường dữ liệu, đã qua bước kiểm khoá, thoả thuận và lớp,
 và còn dưới trần — bất kể kết quả trả về; đường không có (<code>404</code>) và đường đã gỡ (<code>410</code>) cũng được đếm dù
-không thuộc lớp nào. Không được đếm: lời gọi bị từ chối trước bước hạn mức (<code>401</code>, <code>403</code>, <code>429</code>,
-<code>503</code> trả trước bước hạn mức), lời gọi <code>GET /v1/me</code>, và các đường không cần khoá (<code>/health</code>,
+không thuộc lớp nào. Không được đếm: lời gọi bị từ chối trước hoặc tại bước hạn mức (<code>401</code>, <code>403</code>, <code>429</code>
+<code>DAILY_QUOTA_EXCEEDED</code>, <code>503</code> kể cả <code>USAGE_UNAVAILABLE</code>), lời gọi <code>GET /v1/me</code>, và các đường không cần khoá (<code>/health</code>,
 <code>/openapi.json</code>, <code>/docs</code>).</p>
 
 <h2>Trần tin có liên hệ mỗi ngày</h2>
 <p>Với khoá có lớp L3, thoả thuận đặt thêm trần số tin rao kèm khối liên hệ người bán được trả mỗi ngày, cộng mọi khoá của tổ
-chức. Tin thuê ngắn hạn không kèm khối liên hệ. Lời gọi tin rao trả hai đầu:</p>
+chức. Tin thuê ngắn hạn không kèm khối liên hệ. Với khoá ấy, lời gọi tin rao (<code>/v1/listings</code> và
+<code>/v1/listings/&lt;listingKey&gt;</code>) trả:</p>
 <ul>
-<li><code>X-Contact-Limit</code> — trần tin có liên hệ trong ngày;</li>
-<li><code>X-Contact-Remaining</code> — số tin có liên hệ còn lại trong ngày.</li>
+<li><code>X-Contact-Limit</code> — trần tin có liên hệ trong ngày, có ở mọi lời gọi tin rao của khoá;</li>
+<li><code>X-Contact-Remaining</code> — số tin có liên hệ còn lại trong ngày, CHỈ có khi kết quả có ít nhất một tin (không phải
+thuê ngắn hạn) mang tên hoặc số người bán, và bộ đếm đọc được. Kết quả không có tin nào như vậy, hoặc bộ đếm tạm lỗi, thì đầu này
+vắng — đọc số còn lại ở <code>GET /v1/me</code>.</li>
 </ul>
 <p>Hết trần này, hoặc bộ đếm tạm lỗi, thì tin rao vẫn được trả, chỉ không kèm khối liên hệ.</p>
 
@@ -96,13 +99,14 @@ lượt đã dùng hôm nay, số còn lại, giờ đếm lại và hạn của
  */
 export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: string; viec: string }[] = [
   { code: "BAD_REQUEST", status: 400, nghia: "Tham số truy vấn sai dạng hoặc thiếu.", viec: "Đọc <code>message</code>, sửa tham số rồi gọi lại." },
-  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Tham số tìm nhà nhận một mã nguồn thay vì id nút hay tên dự án.", viec: "Dùng id nút hoặc tên dự án." },
-  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Dùng id nút của dự án." },
-  { code: "AMBIGUOUS_BUILDING", status: 400, nghia: "Tên toà khớp nhiều toà trong dự án.", viec: "Dùng mã toà <code>buildingKey</code> thay cho tên." },
-  { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong toà.", viec: "Dùng khoá căn <code>unitKey</code> qua đường căn của toà." },
+  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà (<code>project</code>, <code>building</code> hay <code>unitNumber</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
+  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Gọi lại với id nút của dự án thay cho tên." },
+  { code: "AMBIGUOUS_BUILDING", status: 400, nghia: "Tên toà khớp nhiều toà trong dự án.", viec: "Lấy <code>buildingKey</code> của toà ở <code>GET /v1/properties?project=…</code> rồi gọi lại với <code>building=&lt;buildingKey&gt;</code>." },
+  { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong cùng toà ở danh bạ nên API không chọn thay.", viec: "API chưa có cách gỡ: báo OneHub kèm dự án, toà và số căn đã gửi để danh bạ được làm rõ." },
   { code: "UNAUTHORIZED", status: 401, nghia: "Thiếu khoá, khoá sai, khoá đã thu hồi hoặc hết hạn.", viec: "Kiểm đầu <code>Authorization: Bearer …</code> hoặc <code>X-API-Key</code>; khoá bị thu hồi thì xin khoá mới." },
   { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ OneHub." },
   { code: "NOT_FOUND", status: 404, nghia: "Đường hoặc bản ghi không có.", viec: "Kiểm lại địa chỉ và mã bản ghi." },
+  { code: "MERGED", status: 404, nghia: "Toà hoặc căn đã gộp vào một bản ghi khác của danh bạ; thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
   { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Bỏ đường này; tra đường thay thế ở Tra cứu API." },
   { code: "DAILY_QUOTA_EXCEEDED", status: 429, nghia: "Đã hết trần lượt gọi trong ngày của tổ chức bạn.", viec: "Chờ số giây ở đầu <code>Retry-After</code> rồi gọi lại." },
   { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Gọi lại sau; lặp lại thì báo OneHub kèm giờ gọi." },
@@ -111,7 +115,7 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "USAGE_UNAVAILABLE", status: 503, nghia: "Bộ đếm lượt dùng tạm thời không tới được; máy chủ không phục vụ khi chưa đếm được.", viec: "Gọi lại sau ít phút." },
   { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo OneHub." },
   { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Gọi lại sau; kéo dài thì báo OneHub." },
-  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin cho tin thuê ngắn hạn.", viec: "Báo OneHub; trong lúc chờ, lọc bỏ loại thuê ngắn hạn." },
+  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Báo OneHub. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
   { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà tạm thời chưa sẵn sàng.", viec: "Gọi lại sau." },
 ];
 

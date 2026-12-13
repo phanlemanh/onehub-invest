@@ -38,7 +38,8 @@ const DAY = dirname(fileURLToPath(import.meta.url)); // data-api/test
 const DATA_API = resolve(DAY, "..");
 const GOC_KHO = resolve(DATA_API, "..");
 const TRANG_MOI = [...TRANG_THAM_CHIEU.keys()];
-const TRANG_PB29 = ["/docs", "/docs/quickstart", "/docs/authentication", "/docs/reference"];
+/** Trang có đường riêng trong router (PB29): đọc từ `app.routes`, không ghi tay — đường hứng `/docs/*` không tính. */
+const TRANG_PB29 = [...new Set(app.routes.filter((r) => r.method === "GET" && /^\/docs(\/[^*]*)?$/.test(r.path)).map((r) => r.path))];
 
 function boThoat(s: string): string {
   return s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -132,8 +133,11 @@ test("PB30-AC-2 không qua khoá", async () => {
 });
 
 // ── AC-3 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Bốn chuỗi cùng khuôn mã mà không phải mã lỗi (danh sách đóng — design doc §Mã lỗi). */
-const KHONG_PHAI_LOI = new Set(["BEGIN", "COMMIT", "ROLLBACK", "MERGED"]);
+/**
+ * Ba chuỗi cùng khuôn mã mà không phải mã lỗi (câu SQL). Design doc từng xếp `MERGED` vào đây — sai: properties.ts phát nó
+ * (404, kèm `mergedInto`); vòng 1 (E14) bắt, dòng sổ revisit sau Cổng Phạm vi ghi việc đổi.
+ */
+const KHONG_PHAI_LOI = new Set(["BEGIN", "COMMIT", "ROLLBACK"]);
 const KHUON_MA = /(["'`])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[A-Z]{4,})\1/g;
 const KHUON_HTTP = /\b([45]\d\d)\b/g;
 
@@ -161,9 +165,32 @@ function rutMaLoi(nguon: ReadonlyMap<string, string>): Map<string, Set<number>> 
   const dong = [...nguon].map(([tep, s]) => ({ tep, ds: s.split("\n") }));
   const CHO_PHAT = /\bcode\b|\bloi\(/;
   const DUNG_HANG = (ten: string) => new RegExp(`(\\bcode\\s*:\\s*|\\.\\.\\.|\\berror\\s*:\\s*)${ten}\\b`);
-  const cuaSo = (ds: string[], i: number) => {
+  /**
+   * Mã HTTP của CÙNG lời phát chứa chuỗi ở (dòng i, cột cot): `loi(c, NNN, …)` → NNN đứng trước mã; `c.json(…, NNN)` → số
+   * ĐẦU TIÊN sau mã, chỉ tới hết câu lệnh (dòng kết bằng `;`, tối đa bốn dòng). Số khác trong cửa sổ không được tính.
+   */
+  const cuaSo = (ds: string[], i: number, cot = 0) => {
     const http = new Set<number>();
-    for (const l of ds.slice(i, i + 4)) for (const m of l.matchAll(KHUON_HTTP)) http.add(Number(m[1]));
+    const truoc = /\bloi\(\s*c\s*,\s*(\d{3})\s*,\s*$/.exec(ds[i].slice(0, cot));
+    if (truoc) return http.add(Number(truoc[1])), http;
+    for (let j = i; j < Math.min(ds.length, i + 4); j++) {
+      const l = j === i ? ds[j].slice(cot) : ds[j];
+      const m = /\b([45]\d\d)\b/.exec(l);
+      if (m) return http.add(Number(m[1])), http;
+      if (/;\s*(\/\/.*)?$/.test(l)) break;
+    }
+    // Mã gán vào biến cục bộ (`const error = { code: "…" };`, `const code = … "…";`) rồi biến ấy đi vào lời phát ở vài dòng
+    // sau: theo biến, lấy số đầu tiên sau tên biến trên dòng phát.
+    const bien = /\bconst\s+([a-z]\w*)\s*=/.exec(ds[i])?.[1];
+    if (bien) {
+      const re = new RegExp(`\\b${bien}\\b`);
+      for (let j = i + 1; j < Math.min(ds.length, i + 5); j++) {
+        const k = ds[j].search(re);
+        if (k < 0) continue;
+        const m = /\b([45]\d\d)\b/.exec(ds[j].slice(k));
+        if (m) http.add(Number(m[1]));
+      }
+    }
     return http;
   };
   /** Tên hằng mà dòng i là giá trị của nó: cùng dòng `const TEN = "…"`, hoặc dòng i nằm trong `const TEN = {` chưa đóng. */
@@ -192,13 +219,13 @@ function rutMaLoi(nguon: ReadonlyMap<string, string>): Map<string, Set<number>> 
             d2.ds.forEach((l2, k) => {
               if (!re.test(l2)) return;
               laMa = true;
-              for (const h of cuaSo(d2.ds, k)) tap.add(h);
+              for (const h of cuaSo(d2.ds, k, l2.search(re))) tap.add(h);
             });
           }
         }
         if (CHO_PHAT.test(l) && !ten) {
           laMa = true;
-          for (const h of cuaSo(ds, i)) tap.add(h);
+          for (const h of cuaSo(ds, i, m.index ?? 0)) tap.add(h);
         }
         if (!laMa) continue;
         const cu = kq.get(code) ?? new Set<number>();
@@ -240,7 +267,7 @@ test("PB30-AC-3 mã lỗi", async () => {
   const rut = rutMaLoi(nguon);
   // Đối chứng dương của bộ rút: đủ cỡ đã đếm ở design doc và có ba mã 503 PB29 ghi Known limits.
   if (rut.size < 18) loi.push(`PB30 bộ rút mã thiếu: ${rut.size} < 18`);
-  for (const c of ["AUTH_UNAVAILABLE", "USAGE_UNAVAILABLE", "ROUTE_LAYER_NOT_DECLARED"]) if (!rut.has(c)) loi.push(`PB30 bộ rút mã thiếu: ${c}`);
+  for (const c of ["AUTH_UNAVAILABLE", "USAGE_UNAVAILABLE", "ROUTE_LAYER_NOT_DECLARED", "MERGED"]) if (!rut.has(c)) loi.push(`PB30 bộ rút mã thiếu: ${c}`);
   const trang = await lay("/docs/errors");
   loi.push(...soatMaLoi(rut, trang.html));
   if (bangTrang(trang.html).length !== MA_LOI_DAY_DU.length) loi.push("PB30 bảng trang lệch MA_LOI_DAY_DU");
@@ -252,6 +279,14 @@ test("PB30-AC-3 mã lỗi", async () => {
   for (const c of ["PB30_MA_THU", "PB30_MA_NHAY_DON"]) if (!doMa.includes(`PB30 trang mã lỗi thiếu: ${c}`)) loi.push(`PB30 chiều đỏ mã mới không đỏ: ${c}`);
   const doHttp = soatMaLoi(rut, trang.html.replace('<tr data-code="GONE"><td><code>410</code>', '<tr data-code="GONE"><td><code>404</code>'));
   if (!doHttp.includes("PB30 mã HTTP lệch: GONE")) loi.push("PB30 chiều đỏ HTTP không đỏ");
+  // Chiều đỏ: bỏ dòng MERGED khỏi bản sao trang → thiếu MERGED.
+  const boMerged = trang.html.replace(/<tr data-code="MERGED">[\s\S]*?<\/tr>\n?/, "");
+  if (!soatMaLoi(rut, boMerged).includes("PB30 trang mã lỗi thiếu: MERGED")) loi.push("PB30 chiều đỏ MERGED không đỏ");
+  // Chiều đỏ ghép đúng lời phát: số HTTP khác đứng gần (câu lệnh sau) không được tính cho mã.
+  const ganSai = new Map(nguon);
+  ganSai.set("src/routes/__gan.ts", `export const x = (c: any) => c.json({ error: { code: "PB30_GAN" } }, 418);\nconst khac = 404;\n`);
+  const trangGan = trang.html.replace("</tbody>", '<tr data-code="PB30_GAN"><td><code>404</code></td><td></td><td></td></tr>\n</tbody>');
+  if (!soatMaLoi(rutMaLoi(ganSai), trangGan).includes("PB30 mã HTTP lệch: PB30_GAN")) loi.push("PB30 chiều đỏ ghép lời phát không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -260,10 +295,12 @@ function soatLop(html: string): string[] {
   const loi: string[] = [];
   const chu = chuTran(html);
   for (const [lop, mo] of Object.entries(DATA_LAYERS)) if (!chu.includes(mo)) loi.push(`PB30 lớp thiếu: ${lop}`);
+  // Mỗi đường phải nằm ĐÚNG dòng của lớp nó (so trong ô <code> của dòng, không so cả trang: đường này có thể là tiền tố đường kia).
+  const dong = new Map([...html.matchAll(/<tr><td><strong>(L\d)<\/strong>[\s\S]*?<\/tr>/g)].map((m) => [m[1], new Set([...m[0].matchAll(/<code>([^<]+)<\/code>/g)].map((x) => boThoat(x[1])))]));
   for (const [k, lop] of Object.entries(ROUTE_LAYERS)) {
     if (lop === "none") continue;
     const duong = k.replace(/^GET /, "");
-    if (!chu.includes(duong)) loi.push(`PB30 đường của lớp thiếu: ${duong}`);
+    if (!dong.get(lop)?.has(duong)) loi.push(`PB30 đường của lớp thiếu: ${duong} ở ${lop}`);
   }
   return loi;
 }
@@ -279,9 +316,19 @@ test("PB30-AC-4 lớp và hạn mức", async () => {
     if (!chu.includes(dau)) loi.push(`PB30 đầu hạn mức thiếu trên trang: ${dau}`);
     if (!ma.includes(`"${dau}"`)) loi.push(`PB30 đầu hạn mức không có trong mã: ${dau}`);
   }
-  if (/\d{3,}\s*(lượt|tin)/i.test(chu)) loi.push("PB30 trang in con số trần");
+  const soTran = (t: string) => /\d[\d.,]*\s*(lượt|tin|lời gọi)|(trần|hạn mức)[^.\d]{0,20}?\b(?![1-5]\d\d\b)\d{2,}/i.test(t);
+  if (soTran(chu)) loi.push("PB30 trang in con số trần");
+  // Chiều đỏ hai dạng: số trước chữ, số sau chữ «trần».
+  if (!soTran(chu + " Mỗi ngày 1.000 lượt.") || !soTran(chu + " Trần mặc định là 5000.")) loi.push("PB30 chiều đỏ con số trần không đỏ");
   // Chiều đỏ: bỏ mô tả lớp L1 khỏi bản sao trang.
   if (!soatLop(html.split(DATA_LAYERS.L1).join("")).includes("PB30 lớp thiếu: L1")) loi.push("PB30 chiều đỏ lớp không đỏ");
+  // Chiều đỏ quan hệ đường ↔ lớp: chuyển một đường của L1 sang dòng L2 trong bản sao.
+  const [k1] = Object.entries(ROUTE_LAYERS).find(([, l]) => l === "L1") ?? [""];
+  const d1 = k1.replace(/^GET /, "");
+  const dongL1 = /<tr><td><strong>L1<\/strong>[\s\S]*?<\/tr>/.exec(html)?.[0] ?? "";
+  const dongL2 = /<tr><td><strong>L2<\/strong>[\s\S]*?<\/tr>/.exec(html)?.[0] ?? "";
+  const doi = html.replace(dongL1, dongL1.replace(`<code>${d1}</code>`, "")).replace(dongL2, dongL2.replace("</td></tr>", `<br><code>${d1}</code></td></tr>`));
+  if (!soatLop(doi).includes(`PB30 đường của lớp thiếu: ${d1} ở L1`)) loi.push("PB30 chiều đỏ đường sai lớp không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -327,13 +374,26 @@ function ngayCommitVN(sha: string): string | null {
   }
 }
 
+/** Commit ĐẶT phiên bản: chuỗi `"<v>"` có trong data-api/src ở cây commit và KHÔNG có ở cha thứ nhất. */
+function datPhienBan(sha: string, v: string): boolean {
+  const co = (rev: string) => {
+    try {
+      execFileSync("git", ["grep", "-q", "-F", `"${v}"`, rev, "--", "data-api/src"], { cwd: GOC_KHO, stdio: "ignore" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  return co(sha) && !co(`${sha}^1`);
+}
+
 function soatNhatKy(nk: readonly { version: string; ngay: string; commit: string }[], phienBan: string): string[] {
   const loi: string[] = [];
   if (nk[0]?.version !== phienBan) loi.push(`PB30 nhật ký thiếu phiên bản: ${phienBan}`);
   const ds = nk.map((m) => m.version);
   if (new Set(ds).size !== ds.length) loi.push("PB30 nhật ký trùng phiên bản");
   for (let i = 1; i < nk.length; i++) if (!(nk[i - 1].ngay > nk[i].ngay)) loi.push(`PB30 nhật ký sai thứ tự: ${nk[i].version}`);
-  for (const m of nk) if (ngayCommitVN(m.commit) !== m.ngay) loi.push(`PB30 nhật ký trỏ commit sai: ${m.version}`);
+  for (const m of nk) if (ngayCommitVN(m.commit) !== m.ngay || !datPhienBan(m.commit, m.version)) loi.push(`PB30 nhật ký trỏ commit sai: ${m.version}`);
   return loi;
 }
 
@@ -345,6 +405,10 @@ test("PB30-AC-6 nhật ký", async () => {
   if (!soatNhatKy(NHAT_KY, "9.9.9").includes("PB30 nhật ký thiếu phiên bản: 9.9.9")) loi.push("PB30 chiều đỏ phiên bản không đỏ");
   const lech = NHAT_KY.map((m, i) => (i === 0 ? { ...m, ngay: "2026-01-01" } : m));
   if (!soatNhatKy(lech, API_VERSION).includes(`PB30 nhật ký trỏ commit sai: ${NHAT_KY[0].version}`)) loi.push("PB30 chiều đỏ commit không đỏ");
+  // Chiều đỏ quan hệ: commit cùng ngày nhưng không đặt phiên bản (HT20 0d071008, 28/11, sau PB2) → đỏ.
+  const cungNgay = NHAT_KY.map((m, i) => (i === 0 ? { ...m, commit: "0d0710089" } : m));
+  if (ngayCommitVN("0d0710089") !== NHAT_KY[0].ngay) loi.push("PB30 fixture chiều đỏ commit cùng ngày lệch ngày");
+  if (!soatNhatKy(cungNgay, API_VERSION).includes(`PB30 nhật ký trỏ commit sai: ${NHAT_KY[0].version}`)) loi.push("PB30 chiều đỏ commit cùng ngày không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 

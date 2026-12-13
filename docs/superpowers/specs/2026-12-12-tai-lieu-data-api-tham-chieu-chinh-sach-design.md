@@ -86,8 +86,9 @@ Bảng phủ ca — đếm từ `data-api/src/**` (trừ `src/docs/`) tại 3129
 | GONE | 410 | deals, asset-stats, markets insights | khách bỏ đường đã gỡ |
 | INTERNAL_ERROR | 500 | middleware/error-handler.ts | khách thử lại, báo OneHub nếu lặp |
 
-Bốn chuỗi cùng khuôn mà không phải mã lỗi, loại bằng danh sách đóng: `BEGIN`, `COMMIT`, `ROLLBACK` (câu SQL), `MERGED` (trạng thái
-toà). Test dựng tập mã từ mã nguồn trừ danh sách ấy rồi so BẰNG với tập mã trên trang: thêm một mã lỗi mới mà trang thiếu → đỏ,
+Ba chuỗi cùng khuôn mà không phải mã lỗi, loại bằng danh sách đóng: `BEGIN`, `COMMIT`, `ROLLBACK` (câu SQL). (Bản duyệt ở Cổng
+Phạm vi xếp cả `MERGED` vào đây — sai: `properties.ts` phát `MERGED` 404 kèm `mergedInto`; vòng 1 S4 bắt, vòng 2 đưa nó vào trang
+Mã lỗi, dòng sổ revisit ghi việc đổi.) Test dựng tập mã từ mã nguồn trừ danh sách ấy rồi so BẰNG với tập mã trên trang: thêm một mã lỗi mới mà trang thiếu → đỏ,
 có tên mã. Lời hàng lộ trình ghi `RATE_LIMITED`; mã thật là `DAILY_QUOTA_EXCEEDED` → Hỏi-2, đề xuất theo mã.
 
 Trang Xác thực (PB29) thêm một dòng dẫn sang trang Mã lỗi; bảng bốn mã của nó giữ nguyên.

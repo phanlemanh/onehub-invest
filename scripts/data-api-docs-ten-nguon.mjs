@@ -15,6 +15,8 @@
  */
 import { sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
 import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,11 +26,26 @@ const hong = (m) => { console.error(`data-api-docs-ten-nguon: ${m}`); process.ex
 const COT = ["real_name", "domain", "domains", "url", "base_url", "source_ids"];
 const CAU_SO = `SELECT coalesce(json_agg(to_jsonb(s)), '[]'::json)::text AS j FROM source_registry s`;
 
-// 1. Dựng các trang qua app thật, ở DB chết để chắc trang không đọc DB nào. Bộ ghi nhật ký của app cũng in ra stdout,
-// nên trang đi sau một mốc riêng.
-const MOC = "@@PB29-TRANG@@";
+// 1. Dựng các trang qua app thật, ở DB chết để chắc trang không đọc DB nào. Tiến trình con ghi kết quả ra TỆP trong thư mục tạm
+// của lượt, không ra stdout: ghi pipe trên macOS là bất đồng bộ, `process.exit` ngay sau `write` cắt mất phần vượt bộ đệm pipe
+// (≈64 KB) — chín trang + /openapi.json là ~72 KB, vòng 1 PB30 đỏ đúng vì thế. Ghi tệp đồng bộ rồi mới thoát.
+/** Chạy `ma` (mô-đun ES, có tsx) trong tiến trình con; con ghi JSON vào tệp `process.env.RA_TEP`; trả object hoặc gọi `hong`. */
+function chayConGhiTep(ma, cwd, envCon) {
+  const thuMuc = mkdtempSync(path.join(tmpdir(), "docs-ten-nguon-"));
+  const tep = path.join(thuMuc, "ra.json");
+  try {
+    const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", ma], {
+      cwd, env: { ...envCon, RA_TEP: tep }, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+    });
+    if (r.status !== 0) hong(`không dựng được trang (${r.status}): ${(r.stderr || "").split("\n").slice(-3).join(" ")}`);
+    if (!existsSync(tep)) hong("đầu ra dựng trang thiếu tệp");
+    try { return JSON.parse(readFileSync(tep, "utf8")); } catch { hong("đầu ra dựng trang không đọc được"); }
+  } finally {
+    rmSync(thuMuc, { recursive: true, force: true });
+  }
+}
 const DUNG = `
-const MOC = ${JSON.stringify(MOC)};
+import { writeFileSync } from "node:fs";
 const { default: app } = await import("./src/app.ts");
 // PB30 (Hỏi-4): danh sách trang đọc từ thanh điều hướng TRANG_DOCS, không ghi tay — trang mới vào điều hướng là vào bộ quét.
 const { TRANG_DOCS } = await import("./src/docs/khung.ts");
@@ -38,19 +55,29 @@ for (const d of [...TRANG_DOCS.map((t) => t.duong), "/openapi.json"]) {
   if (r.status !== 200) { console.error("trang " + d + " " + r.status); process.exit(3); }
   ra[d] = await r.text();
 }
-process.stdout.write("\\n" + MOC + JSON.stringify(ra) + "\\n");
+writeFileSync(process.env.RA_TEP, JSON.stringify(ra));
 process.exit(0);
 `;
 const env = { ...process.env, NODE_ENV: "test", DATA_API_AUTH: "off", DATABASE_URL: "postgres://127.0.0.1:1/pb29" };
 delete env.DATA_API_KEYS;
-const r = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", DUNG], {
-  cwd: path.join(ROOT, "data-api"), env, encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
-});
-if (r.status !== 0) hong(`không dựng được trang (${r.status}): ${(r.stderr || "").split("\n").slice(-3).join(" ")}`);
-const viTri = r.stdout.lastIndexOf(MOC);
-if (viTri < 0) hong("đầu ra dựng trang thiếu mốc");
-let trang;
-try { trang = JSON.parse(r.stdout.slice(viTri + MOC.length).split("\n")[0]); } catch { hong("đầu ra dựng trang không đọc được"); }
+
+if (process.argv.includes("--tu-kiem-tep-cut")) {
+  chayConGhiTep(`import { writeFileSync } from "node:fs"; writeFileSync(process.env.RA_TEP, JSON.stringify({ x: "ạ".repeat(1000) }).slice(0, 500)); process.exit(0);`, path.join(ROOT, "data-api"), env);
+  process.exit(0);
+}
+// Tự kiểm đường đọc (PB30 vòng 2), cùng hàm với lượt thật: đầu ra 200 KB (gấp ba bộ đệm pipe) phải đọc trọn từng byte; chiều đỏ —
+// con ghi tệp cụt thì đường đọc phải báo «không đọc được», không lặng lẽ quét nửa trang.
+{
+  const LON = 200 * 1024;
+  const t = chayConGhiTep(`import { writeFileSync } from "node:fs"; writeFileSync(process.env.RA_TEP, JSON.stringify({ x: "ạ".repeat(${LON}) })); process.exit(0);`, path.join(ROOT, "data-api"), env);
+  if (t?.x?.length !== LON) hong(`tự kiểm đầu ra lớn hỏng: nhận ${t?.x?.length ?? 0}/${LON} ký tự`);
+  console.log(`tự kiểm đầu ra lớn: ${Buffer.byteLength(JSON.stringify(t))} byte đọc trọn`);
+  const cut = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--tu-kiem-tep-cut"], { encoding: "utf8", env });
+  if (cut.status !== 2 || !cut.stderr.includes("đầu ra dựng trang không đọc được")) hong(`chiều đỏ tệp cụt không đỏ (thoát ${cut.status})`);
+  console.log("chiều đỏ: tệp cụt bị bắt");
+}
+
+const trang = chayConGhiTep(DUNG, path.join(ROOT, "data-api"), env);
 console.log(`quét ${Object.keys(trang).length - 1} trang + /openapi.json`);
 
 // 2. Đọc sổ nguồn — cả dòng thành JSON, giữ cột tên thật và tên miền nếu có. Không in giá trị nào.
