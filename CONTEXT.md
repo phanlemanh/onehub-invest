@@ -1054,16 +1054,20 @@ _Avoid_: collection unit, source group
 - Slug URL: `group-cards`
 _Avoid_: card nhóm, group card
 
+**VNRE Data API**: Tên sản phẩm của API dữ liệu (`data-api`) mà khách API thấy: trang `vnre.io/docs`, tiêu đề `/openapi.json`, README và kho công khai `phanlemanh/vnre-data-api`, khoá họ `vnre_`. Bên trong kho vẫn gọi `data-api`; role DB `onehub_data_api` và mã nhà `urn:onehub:upi:` chưa đổi (PB37). Mạnh chốt 13/12 «không còn danh tính onehub» ở chỗ khách đọc (hàng PB36).
+- Code: `vnre-data-api` (tên gói, kho công khai, project Vercel) · RESO: —
+_Avoid_: OneHub Data API, onehub-data-api
+
 **Khách API**: Một tổ chức gọi API dữ liệu (`data-api`) bằng khoá của mình — nội bộ hay đối tác. Mỗi khách có một thoả thuận đang hiệu lực (lớp dữ liệu L0–L3, hạn mức lượt gọi và hạn mức tin có liên hệ mỗi ngày) và một hay vài khoá khách. Owner tạo khách, cấp, xoay khoá, sửa thoả thuận; admin xem, thu hồi, tắt khách (ROADMAP §3 mục 65). Tài khoản khách API không thuộc tầng A, sống trên cloud.
 - Code: `ApiClient (api_clients: org_name, kind internal|partner, status active|disabled; api_agreements: layers, daily_call_quota, daily_contact_quota, valid_from, valid_to)` · RESO: —
 - Slug URL: `api-clients`
 _Avoid_: API client
 
-**Khoá khách**: Chuỗi bí mật `ohk_…` một khách API gửi kèm mỗi lời gọi (`Authorization: Bearer` hay `X-API-Key`). Máy sinh 256 bit, chỉ hiện một lần lúc cấp; DB chỉ giữ băm SHA-256 và 12 ký tự đầu. Thu hồi, quá hạn hay khách bị tắt thì hết tác dụng trong 30 giây. Xoay = cấp khoá mới, khoá cũ hết hạn sau 24 giờ.
+**Khoá khách**: Chuỗi bí mật `vnre_live_…` (khoá thật; khoá thử là `vnre_test_…`) một khách API gửi kèm mỗi lời gọi (`Authorization: Bearer` hay `X-API-Key`). Máy sinh 256 bit, chỉ hiện một lần lúc cấp; DB chỉ giữ băm SHA-256 và 16 ký tự đầu. Chuỗi không mang họ `vnre_live_` hay `vnre_test_` không phải khoá (401). Thu hồi, quá hạn hay khách bị tắt thì hết tác dụng trong 30 giây. Xoay = cấp khoá mới, khoá cũ hết hạn sau 24 giờ.
 - Code: `ApiKey (api_keys: key_prefix, key_hash, expires_at, revoked_at, revoked_by)` · RESO: —
 _Avoid_: API key
 
-**Khoá thử**: Khoá khách chỉ gọi được bản data-api chạy trên dữ liệu mẫu (`data-api/seed.sql`), không gọi được bản dữ liệu thật; khoá dữ liệu thật không gọi được bản mẫu. Đối tác mới nhận khoá thử trước, tích hợp xong trên dữ liệu mẫu rồi mới nhận khoá dữ liệu thật (ROADMAP §3 mục 76 câu 3). Nơi chạy bản mẫu chờ lời riêng của Mạnh.
+**Khoá thử**: Khoá khách họ `vnre_test_…` chỉ gọi được bản data-api chạy trên dữ liệu mẫu (`data-api/seed.sql`), không gọi được bản dữ liệu thật; khoá dữ liệu thật không gọi được bản mẫu. Đối tác mới nhận khoá thử trước, tích hợp xong trên dữ liệu mẫu rồi mới nhận khoá dữ liệu thật (ROADMAP §3 mục 76 câu 3). Nơi chạy bản mẫu: project Vercel riêng với DB Postgres riêng (Mạnh chốt 13/12 09:55Z, hàng PB38); tạo hạ tầng chờ lời riêng của Mạnh từng bước.
 - Code: `sandbox` (môi trường của khoá; tên cột chốt ở hàng PB31) · RESO: —
 _Avoid_: khoá test, khoá dùng thử
 
