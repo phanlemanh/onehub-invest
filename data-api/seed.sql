@@ -194,4 +194,6 @@ INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence
 SELECT 'Property', 'S03:pb8-bai-1', 'universal_property_id', 'urn:onehub:upi:1:VN:VN-HN:bld_01JD0000000000000000000001', 'observed',
    'e1_rule', 'ghep-toa-cot', now()
 WHERE NOT EXISTS (SELECT 1 FROM field_assertions f WHERE f.subject_key = 'S03:pb8-bai-1' AND f.field = 'universal_property_id');
+-- Dấu DB mẫu (PB31): DB này là dữ liệu mẫu — chỉ bản DATA_API_ENVIRONMENT=test phục vụ nó, chỉ khoá thử ohk_test_… gọi được.
+INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;
 COMMIT;

@@ -1,7 +1,7 @@
 import { createMiddleware } from "hono/factory";
 import type { Pool } from "pg";
 
-import { bamKhoa } from "../lib/khoa-khach.js";
+import { bamKhoa, loaiKhoa } from "../lib/khoa-khach.js";
 
 /**
  * Xác thực khoá khách API — tra từ DB (PB14), đóng mặc định (PB3).
@@ -27,6 +27,15 @@ export const MISSING_KEYS_MESSAGE = MISCONFIGURED_MESSAGE;
 export const KEY_STORE_MISSING_MESSAGE = "API key store is not set up: refusing to serve data.";
 export const KEY_STORE_UNAVAILABLE_MESSAGE = "API key store is unavailable: refusing to serve data.";
 export const UNAUTHORIZED_MESSAGE = "Invalid or missing API key";
+/** PB31: khoá sai loại — lời nói rõ phải dùng bản nào (mã KEY_ENVIRONMENT_MISMATCH, 401). */
+export const TEST_KEY_ON_LIVE_MESSAGE =
+  "This is a test key (ohk_test_…): it works only on the sandbox deployment that serves sample data, not on live data.";
+export const LIVE_KEY_ON_TEST_MESSAGE =
+  "This is a live key: it works only on the live deployment. Use a test key (ohk_test_…) on the sandbox deployment.";
+/** PB31: bản chạy và DB không cùng loại (mã DATASET_MISMATCH, 503). */
+export const DATASET_MISMATCH_MESSAGE =
+  "Deployment and database do not match: DATA_API_ENVIRONMENT=test needs the sample database (data-api/db/schema.sql + " +
+  "seed.sql) and DATA_API_ENVIRONMENT=live must not point at it. Refusing to serve data.";
 
 /** Hạn đệm kết quả tra khoá (ms). Thu hồi, tắt khách, đổi thoả thuận có hiệu lực chậm nhất sau chừng này — trần 60 s (PB14). */
 export const KHOA_DEM_MS = 30_000;
@@ -116,6 +125,38 @@ export async function traKhoa(db: Querier, keyHash: string): Promise<ApiKeyConte
   };
 }
 
+/**
+ * Dấu DB (PB31): lược đồ mẫu `data-api/db/schema.sql` có bảng một dòng `data_api_dataset`, `seed.sql` chèn dòng `test`. DB thật
+ * dựng từ migration không có bảng này. Trả `test` khi có dòng `test`, `live` khi bảng vắng (42P01) hay rỗng; lỗi khác →
+ * KeyStoreError AUTH_UNAVAILABLE.
+ */
+export async function docDauDb(db: Querier): Promise<"test" | "live"> {
+  try {
+    const r = await db.query("SELECT environment FROM data_api_dataset LIMIT 1");
+    return r.rows[0]?.environment === "test" ? "test" : "live";
+  } catch (e) {
+    if ((e as { code?: string }).code === "42P01") return "live";
+    throw new KeyStoreError("AUTH_UNAVAILABLE");
+  }
+}
+
+/** Đệm dấu DB suốt đời tiến trình — chỉ nhớ kết quả KHỚP với bản chạy, lệch hay lỗi thì lời gọi sau đọc lại. */
+export function taoDemDauDb() {
+  let khop: "test" | "live" | null = null;
+  return {
+    async kiem(layDb: () => Promise<Querier>, ban: "test" | "live"): Promise<boolean> {
+      if (khop === ban) return true;
+      const dau = await docDauDb(await layDb());
+      if (dau !== ban) return false;
+      khop = dau;
+      return true;
+    },
+    xoa() {
+      khop = null;
+    },
+  };
+}
+
 /** Đệm theo băm khoá, hạn `ttlMs`, tối đa `toiDa` mục (đầy thì bỏ mục cũ nhất). Đệm cả «không dùng được»; không đệm lỗi. */
 export function taoDemKhoa(ttlMs = KHOA_DEM_MS, toiDa = KHOA_DEM_TOI_DA, now: () => number = Date.now) {
   const dem = new Map<string, { het: number; v: ApiKeyContext | null }>();
@@ -154,7 +195,7 @@ function docKhoa(authHeader: string, xApiKey: string): string {
 /**
  * Dựng middleware xác thực. `layDb` trả pool (nạp lười — chế độ mở và cấu hình sai không chạm DB), `dem` đệm tra khoá.
  */
-export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa()) {
+export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa(), dauDb = taoDemDauDb()) {
   return createMiddleware<{ Variables: { apiKey: ApiKeyContext } }>(async (c, next) => {
     const path = c.req.path;
     // Tài liệu tĩnh, không mang dữ liệu: luôn phục vụ.
@@ -170,6 +211,24 @@ export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa()) {
 
     const khoa = docKhoa(c.req.header("authorization") ?? "", c.req.header("x-api-key") ?? "");
     if (!khoa) return c.json({ error: { code: "UNAUTHORIZED", message: UNAUTHORIZED_MESSAGE } }, 401);
+
+    // PB31 — thứ tự: tiền tố khoá (không chạm DB, đứng TRƯỚC đệm khoá) → dấu DB → băm và tra khoá. Chuỗi không mang họ ohk_
+    // đi tiếp như trước PB31 (tra DB → 401 UNAUTHORIZED); authMode đã bảo đảm bản tự khai ở chế độ db.
+    const ban = moiTruongBan() as MoiTruongBan;
+    const loai = loaiKhoa(khoa);
+    if (loai !== null && loai !== ban) {
+      const message = loai === "test" ? TEST_KEY_ON_LIVE_MESSAGE : LIVE_KEY_ON_TEST_MESSAGE;
+      return c.json({ error: { code: "KEY_ENVIRONMENT_MISMATCH", message } }, 401);
+    }
+    if (loai !== null) {
+      let khop: boolean;
+      try {
+        khop = await dauDb.kiem(layDb, ban);
+      } catch {
+        return c.json({ error: { code: "AUTH_UNAVAILABLE", message: KEY_STORE_UNAVAILABLE_MESSAGE } }, 503);
+      }
+      if (!khop) return c.json({ error: { code: "DATASET_MISMATCH", message: DATASET_MISMATCH_MESSAGE } }, 503);
+    }
 
     const h = bamKhoa(khoa);
     let k = dem.lay(h);
@@ -190,4 +249,5 @@ export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa()) {
 }
 
 export const demKhoaMacDinh = taoDemKhoa();
-export const auth = taoAuth(async () => (await import("../db/client.js")).pool, demKhoaMacDinh);
+export const demDauDbMacDinh = taoDemDauDb();
+export const auth = taoAuth(async () => (await import("../db/client.js")).pool, demKhoaMacDinh, demDauDbMacDinh);
