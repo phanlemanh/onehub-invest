@@ -29,9 +29,10 @@ after(async () => {
 });
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-/** Họ khoá cũ, ghép lúc chạy. */
+/** Họ khoá cũ và tên cũ, ghép lúc chạy (tệp này cũng đi ra kho công khai). */
 const CU = "oh" + "k_";
-const TEN_CU = new RegExp(`onehub|${CU}`, "i");
+const TEN_CU_CHU = "One" + "Hub";
+const TEN_CU = new RegExp(`${TEN_CU_CHU}|${CU}`, "i");
 const TEN = "VNRE Data API";
 
 /** Danh sách miễn của AC-3 — mỗi mục một chuỗi và một lý do. Cấm mục theo đường tệp và cấm mục họ khoá cũ. */
@@ -122,7 +123,7 @@ test("PB36-AC-1 trang /docs mang tên VNRE Data API", async () => {
     if (coKhoaTrenTrang(html[d])) loi.push(`PB36 khuôn khoá trên trang: ${d}`);
   }
   // Chiều đỏ cùng fixture: tên cũ cấy vào một trang.
-  const coTenCu = html["/docs"].replace("</main>", "OneHub</main>");
+  const coTenCu = html["/docs"].replace("</main>", `${TEN_CU_CHU}</main>`);
   if (!soatTrangVnre("/docs", coTenCu).includes("PB36 tên cũ trên trang: /docs")) loi.push("PB36 hàm soát không bắt tên cũ");
   // Rào của PB29 dựng từ KHUON_KHOA, không chép tay; chiều đỏ: rào bắt cả hai họ mới cấy vào một trang.
   const nguonPb29 = readFileSync(join(GOC, "data-api/test/docs.test.ts"), "utf8");
@@ -146,7 +147,7 @@ test("PB36-AC-2 openapi mang tên VNRE Data API", async () => {
   const spec = (await (await app.request("/openapi.json")).json()) as any;
   const loi = soatOpenapi(spec);
   const cu = structuredClone(spec);
-  cu.info.title = "OneHub Data API";
+  cu.info.title = `${TEN_CU_CHU} Data API`;
   if (!soatOpenapi(cu).includes("PB36 tên cũ trong openapi: info.title")) loi.push("PB36 hàm soát không bắt tiêu đề cũ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
@@ -187,8 +188,8 @@ test("PB36-AC-3 tệp ra kho công khai sạch tên cũ", () => {
   const red = (m: Map<string, string>, can: string, ten: string) => {
     if (!quetTep(m).loi.includes(can)) loi.push(`PB36 hàm quét không bắt: ${ten}`);
   };
-  red(new Map([["data-api/tam.md", "dòng một\nchạy onehub ở đây"]]), "PB36 tên cũ: data-api/tam.md:2", "tệp chép tạm có tên cũ");
-  red(new Map([["data-api/tam.sql", "-- urn:onehub:upi:1:VN: của OneHub"]]), "PB36 tên cũ: data-api/tam.sql:1", "dòng có cả miễn và tên cũ");
+  red(new Map([["data-api/tam.md", `dòng một\nchạy ${TEN_CU_CHU.toLowerCase()} ở đây`]]), "PB36 tên cũ: data-api/tam.md:2", "tệp chép tạm có tên cũ");
+  red(new Map([["data-api/tam.sql", `-- urn:onehub:upi:1:VN: của ${TEN_CU_CHU}`]]), "PB36 tên cũ: data-api/tam.sql:1", "dòng có cả miễn và tên cũ");
   red(new Map([["data-api/test/tam.test.ts", `const k = "${CU}abc";`]]), "PB36 tên cũ: data-api/test/tam.test.ts:1", "test viết liền họ cũ");
   red(new Map([["data-api/README.md", "The key (`vnre_live_…`, 47 characters) is printed once."]]),
     "PB36 độ dài khoá sai: data-api/README.md «47 characters»", "README giữ 47 characters");

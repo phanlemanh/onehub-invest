@@ -3,13 +3,13 @@
  * `_acceptance/data-api-property-danh-ba-nha`). Route dựng phần tử từ đây, `/openapi.json` sinh schema từ đây, test so mọi
  * khoá trả về với đây.
  *
- * «Property» của OneHub là danh bạ nhà (toà, căn — định danh UPI), KHÔNG phải resource `Property` của RESO (resource đó là
+ * «Property» của VNRE là danh bạ nhà (toà, căn — định danh UPI), KHÔNG phải resource `Property` của RESO (resource đó là
  * một tin rao). Tên trường bên trong theo RESO Data Dictionary 2.1: `Building.*` cho toà, `Property.*` cho trường căn mà DD
  * chỉ có ở Property (UnitNumber, UnitFloorLocation, …). Thêm khoá: tra DD 2.1 trước; không có tương đương mới là extension,
  * và extension phải có mục trong `pipeline/mappings.yaml` (`api_extensions`, đủ sáu điều kiện ADR-0011 Qđ 3).
  *
  * Cố ý KHÔNG có: `UniversalPropertySubId` và khoá trục (kho dựng SubId = <khoá trục>:<tầng> — phát ra thì khách lặp tầng dò
- * được cả cột căn), mã căn hay mã dự án của nguồn, `OriginatingSystemName` (căn là của OneHub, nguồn chỉ là bằng chứng).
+ * được cả cột căn), mã căn hay mã dự án của nguồn, `OriginatingSystemName` (căn là của VNRE, nguồn chỉ là bằng chứng).
  */
 
 export type KhoaHopDong = {

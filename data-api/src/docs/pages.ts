@@ -61,7 +61,7 @@ export function trangTongQuan(goc: string, version: string): string {
     })
     .join("\n");
   const than = `<h1>Tổng quan</h1>
-<p>OneHub Data API trả dữ liệu bất động sản Việt Nam dưới dạng JSON qua HTTPS: danh sách thị trường và khu vực, tin rao bán và
+<p>VNRE Data API trả dữ liệu bất động sản Việt Nam dưới dạng JSON qua HTTPS: danh sách thị trường và khu vực, tin rao bán và
 cho thuê theo khung RESO Data Dictionary 2.1, thống kê giá theo khu vực, độ phủ dữ liệu, và danh bạ nhà (toà, căn).</p>
 
 <h2>Địa chỉ gốc</h2>
@@ -102,8 +102,8 @@ export function trangBatDauNhanh(goc: string, version: string): string {
 <p>Ba bước để gọi lời gọi đầu tiên.</p>
 
 <h2>1. Nhận khoá</h2>
-<p>Khoá do OneHub cấp cho tổ chức của bạn theo thoả thuận dữ liệu. Liên hệ người phụ trách tài khoản của bạn ở OneHub để nhận
-khoá. Khoá có tiền tố <code>ohk_</code> và chỉ hiện một lần lúc cấp — hãy lưu nó ở nơi an toàn. Trong các ví dụ dưới đây, thay
+<p>Khoá do VNRE cấp cho tổ chức của bạn theo thoả thuận dữ liệu. Liên hệ người phụ trách tài khoản của bạn ở VNRE để nhận
+khoá. Khoá có tiền tố <code>vnre_live_</code> (khoá thật) hoặc <code>vnre_test_</code> (khoá thử) và chỉ hiện một lần lúc cấp — hãy lưu nó ở nơi an toàn. Trong các ví dụ dưới đây, thay
 <code>${KHOA_MAU}</code> bằng khoá của bạn.</p>
 
 <h2>2. Kiểm máy chủ</h2>
@@ -133,7 +133,7 @@ export function trangXacThuc(goc: string, version: string): string {
     (m) => `<tr><td><code>${m.status}</code></td><td><code>${thoat(m.code)}</code></td><td>${m.nghia}</td></tr>`,
   ).join("\n");
   const than = `<h1>Xác thực</h1>
-<p>Mọi đường dữ liệu (<code>/v1/…</code>) cần khoá. Khoá có tiền tố <code>ohk_</code>, do OneHub cấp theo thoả thuận với tổ chức
+<p>Mọi đường dữ liệu (<code>/v1/…</code>) cần khoá. Khoá có tiền tố <code>vnre_live_</code> (khoá thật) hoặc <code>vnre_test_</code> (khoá thử), do VNRE cấp theo thoả thuận với tổ chức
 của bạn.</p>
 
 <h2>Gửi khoá</h2>
@@ -146,7 +146,7 @@ thì đọc đầu <code>X-API-Key</code>.</p>
 <ul>
 <li>Gọi API từ máy chủ của bạn; không đặt khoá trong mã chạy ở trình duyệt hay ứng dụng di động.</li>
 <li>Không đưa khoá vào kho mã nguồn; đọc nó từ biến môi trường.</li>
-<li>Nghi khoá bị lộ thì báo người phụ trách tài khoản ở OneHub để thu hồi và cấp khoá mới.</li>
+<li>Nghi khoá bị lộ thì báo người phụ trách tài khoản ở VNRE để thu hồi và cấp khoá mới.</li>
 </ul>
 
 <h2>Lượt gọi mỗi ngày</h2>

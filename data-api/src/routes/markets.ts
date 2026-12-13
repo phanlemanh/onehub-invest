@@ -3,7 +3,7 @@ import { pool } from "../db/client.js";
 import { giaiMaKhuVuc } from "../lib/ma-thi-truong.js";
 
 /**
- * /v1/markets — thị trường (tỉnh/thành) và tiểu vùng, chỉ số tự có của OneHub.
+ * /v1/markets — thị trường (tỉnh/thành) và tiểu vùng, chỉ số tự có của VNRE.
  *
  * HT20 (`_acceptance/data-api-markets-khong-doc-s02`, Mạnh ký 27/11): không đường nào đọc bảng của S02 hay bảng nối khu
  * nguồn — S02 chỉ để hiệu chuẩn, chỉ hiện ở cổng Ops (AGENTS.md luật 5). Điểm thị trường, chỉ số tiểu vùng và chuỗi tháng của

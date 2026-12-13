@@ -63,15 +63,15 @@ export function khung(duong: DuongDocs, tieuDe: string, than: string, version: s
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${thoat(tieuDe)} — OneHub Data API</title>
+<title>${thoat(tieuDe)} — VNRE Data API</title>
 <style>${CSS}</style>${opts.dau ?? ""}
 </head>
 <body>
-<header class="dau"><span class="ten">OneHub Data API — Tài liệu</span><nav aria-label="Tài liệu"><ul>${muc}</ul></nav></header>
+<header class="dau"><span class="ten">VNRE Data API — Tài liệu</span><nav aria-label="Tài liệu"><ul>${muc}</ul></nav></header>
 <main class="${opts.rong ? "rong" : "noi-dung"}">
 ${than}
 </main>
-<footer class="chan">OneHub Data API · phiên bản ${thoat(version)}</footer>
+<footer class="chan">VNRE Data API · phiên bản ${thoat(version)}</footer>
 </body>
 </html>
 `;
