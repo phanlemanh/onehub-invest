@@ -124,3 +124,35 @@ nền; tệp nền chỉ còn «[killed]», không có log. Suite agent KHÔNG m
 `scripts/data-api-docs-ten-nguon.mjs` (vùng `scripts/**`), tệp này đổi từ vòng 1, và vòng 1 suite agent thoát 0. Tải M5 thấp suốt
 lượt (1-phút 1,9–2,1 lúc khởi, 1,1–1,4 lúc kết). Lượt chạy lại tách phiên (log ~/.local/share/onehub/cham/pb30-r2-agent.log) chỉ để
 đo thời gian thật cho trần vòng 3 — KHÔNG nâng verdict vòng 2.
+
+## Vòng 3 — tại 584f11ba1767c9c3bed38bdd5a3f8c18bdfe4b2a (M5 chấm-1, 13/12)
+
+Soát tay phần U1 sửa sau vòng 2 (d0b88aa5…48bfdf48 → 584f11ba), không thay phán quyết máy:
+
+1. Câu đếm «Lời gọi nào được đếm» (tham-chieu.ts) đối chiếu câu chuẩn PB35 ở mô tả `usage.calls` của `/v1/me`
+   (openapi.ts:167): hai vế khớp ý từng mốc — được đếm sau mọi bước kiểm (khoá, thoả thuận, lớp, còn dưới trần), kể cả
+   404, 410, đường lạ hay đã gỡ; không đếm: bị từ chối trước hoặc tại bước hạn mức (không thoả thuận, 429
+   DAILY_QUOTA_EXCEEDED, 503 USAGE_UNAVAILABLE), chính `/v1/me`, đường không đọc khoá. Lỗi vòng 2 (503 sau bước hạn mức bị
+   ghi là không đếm) đã sửa: trang nay nói DIRECTORY_UNAVAILABLE, INTERNAL_ERROR đã tính lượt.
+2. Đoạn 5xx trang Mã lỗi: bốn mã ghi «không tính lượt» (AUTH_NOT_CONFIGURED, AUTH_UNAVAILABLE, ROUTE_LAYER_NOT_DECLARED,
+   USAGE_UNAVAILABLE) đều phát ở middleware đứng trước hoặc tại `quota` theo thứ tự app.ts:37–43
+   (auth → routeLayer → layerGrant → quota); HIDDEN_SOURCES_NOT_CONFIGURED, LISTING_KEY_NOT_CONFIGURED, DIRECTORY_UNAVAILABLE
+   phát trong route, sau quota — trang ghi «đã tính lượt»: khớp.
+3. X-Contact-Limit nay ghi có điều kiện (lời gọi qua bước gắn liên hệ, lời gọi lỗi và lối trả rỗng sớm không mang đầu):
+   khớp điều tay vòng 2 thấy ở listings.ts (trả sớm, 404, 400 không qua ganLienHe). Lỗi E14 vòng 2 đã sửa.
+4. GONE: hai ví dụ đường thay thế khớp nguyên chuỗi deals.ts:7 và asset-stats.ts:6.
+5. Bộ quét tên nguồn: thư mục tạm nay dọn TRƯỚC khi báo lỗi (mục ngoài hợp đồng vòng 2 đã sửa). Sau lượt chấm, 0 thư mục
+   `docs-ten-nguon-*` còn trong thư mục tạm của máy; không tệp lạ trong cây.
+6. Sổ: thêm dòng revisit d-20261213T010643Z-24 cho hai phép đo đổi chữ (E4 thêm ca so câu chuẩn PB35) — chặt hơn, không
+   lỏng hơn: thêm chiều đỏ, không bớt mốc cũ.
+
+Bàn đo (nguyên nhân có tên, theo GS): suite agent BLOCKED vì «bàn đo: ba lô ghi tạm quá hạn trong dữ liệu chép, mỗi lời
+gọi xet_han_ghi_tam ~606 s». Số đo vòng 2 (chạy riêng, trần 90′): 5535 s chưa xong, 171 ca xanh, 0 đỏ do mã, mỗi ca
+tests/enrich-db.test.ts đi đường làm giàu ≈ 606–608 s. Vòng 3 chạy đúng trần 30′ (02:35:39Z → 03:05:41Z), không chạy lại;
+sau lượt không còn tiến trình mồ côi, không còn DB `oneinvest_suite_agent_*`.
+
+Môi trường: Colima trên M5 nhận SIGINT và dừng lúc 03:14:20Z (log host agent: «Received SIGINT, shutting down the host
+agent»; container dừng từ 03:14:09Z). Lượt chấm này không gõ lệnh dừng nào (soát mọi lệnh Bash của 24 tác tử chấm).
+Hệ quả: pipeline_a, pipeline_b, DC-AC-1 không dựng được DB (BLOCKED, chưa chạy ca nào); app_ui đỏ 2 ca DTD-2, DTD-3 với
+«Connection terminated unexpectedly» — mất kết nối DB giữa chừng, trùng lúc Colima dừng, chưa phải kết luận về mã. Em không
+bật lại Colima (đổi dịch vụ nền cần báo GS trước).

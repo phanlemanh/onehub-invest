@@ -1,2 +1,6 @@
-app-origin :3472 requests: GET /health 200 (lan 1); GET /health 503 x2 (chan co chu y bang route, buoc 4)
-console: favicon.ico 404 (static, note-only)
+### Result
+
+Note: 1 static request not shown, run with --static option to see it.
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
