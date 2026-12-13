@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 27a51341cae32234a5ead89751edd14afb23926b
-human_signoff:
+human_signoff: Mạnh 2026-12-13
 ---
 
 # Evidence Report: data-api-khoa-thu-du-lieu-mau

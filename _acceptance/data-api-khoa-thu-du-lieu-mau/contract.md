@@ -5,7 +5,7 @@ slug: data-api-khoa-thu-du-lieu-mau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-13
 design_doc: docs/superpowers/specs/2026-12-13-data-api-khoa-thu-du-lieu-mau-design.md
@@ -119,3 +119,9 @@ tiền tố, gọi sai chế độ bị từ chối bằng lỗi riêng).
   Vercel Production (Hỏi-4), không thì mọi đường dữ liệu 503 (đóng mặc định, đúng AC-5).
 - 13/12: `DATA_API_ENVIRONMENT=live` ĐÃ đặt trên Vercel Production (phiên giám sát làm theo lời Mạnh qua Vercel CLI); vế «đặt biến»
   của dòng trên và của mục Out of scope đã xong. Lượt `/sync-public` hay triển khai data-api kế vẫn cần lời riêng của Mạnh.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-13:
+  - Ngoài-1: Trang Khách API trên Ops còn sinh khoá theo khuôn cũ, chưa cấp được khoá thử (PB36 ôm bản chép khuôn khoá).
+  - Ngoài-2: Tài liệu /openapi.json khai lỗi 503 DATASET_MISMATCH nhưng chưa gắn vào đường gọi nào.
+  - Ngoài-3: Ai chạy bản Docker mẫu từ trước PB31 rồi cập nhật thì dịch vụ API tắt khi khởi động, phải dựng lại dữ liệu mẫu.
+  - Ngoài-4: Mục Authentication của README còn dạy tạo khoá thật để gọi bản Docker mẫu, nên lời gọi bị 401.
+  - Ngoài-6: Bài kiểm tài liệu chỉ kiểm mô tả lỗi 503 có mặt, không kiểm nó được gắn vào đường gọi.
