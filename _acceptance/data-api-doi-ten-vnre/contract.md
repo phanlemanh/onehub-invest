@@ -34,9 +34,12 @@ Duyệt hợp đồng bây giờ; S2 trở đi chạy trên `main` có cả hai.
 Given data-api dựng mọi trang trong `TRANG_DOCS` (kể cả các trang PB30 thêm),
 When đọc HTML của từng trang,
 Then tiêu đề `<title>`, đầu trang và chân trang nói «VNRE Data API», và HTML không chứa `onehub` hay `ohk_` (không phân biệt hoa
-thường) ngoài danh sách miễn của AC-3. Chiều đỏ: cài «OneHub» vào chữ một trang thì phép kiểm đỏ, gọi tên trang.
+thường) ngoài danh sách miễn của AC-3; mọi câu nói độ dài khoá hay số ký tự tiền tố bằng đúng số của khuôn mới; rào chống lộ khoá của
+PB29 trên trang lấy khuôn từ `KHUON_KHOA` của `khoa-khach.ts` (không chép tay) và bắt được cả khoá `vnre_live_` lẫn `vnre_test_`.
+Chiều đỏ: cài «OneHub» vào chữ một trang thì phép kiểm đỏ, gọi tên trang; cấy một khoá `vnre_live_` + 43 và một khoá `vnre_test_` +
+43 vào HTML một trang thì rào đỏ cả hai.
 
-### AC-2 — /openapi.json mang tên VNRE Data API
+### AC-2 — tài liệu /openapi.json mang tên VNRE Data API
 Given tài liệu `/openapi.json` mà data-api dựng,
 When đọc `info.title` và toàn bộ chuỗi JSON,
 Then `info.title` là «VNRE Data API», và chuỗi JSON không chứa `onehub` hay `ohk_` (không phân biệt hoa thường) ngoài danh sách miễn
@@ -47,14 +50,18 @@ Given mọi tệp git theo dõi dưới `data-api/` (README, `CLAUDE.md`, `packa
 `docker-compose.yml`, `.env.example`, mã nguồn kể cả chú thích, test),
 When quét chữ không phân biệt hoa thường,
 Then không còn `onehub` hay `ohk_`, trừ đúng danh sách miễn viết trong test — mỗi mục một chuỗi và một lý do (theo Hỏi-1: chuỗi
-`urn:onehub:upi:` nếu giữ mã nhà); `package.json` tên `vnre-data-api`; README hướng dẫn `git clone` từ
-`github.com/phanlemanh/vnre-data-api`. Chiều đỏ: một tệp chép tạm có «onehub» thì đỏ, gọi tên tệp và dòng; mục miễn không còn khớp
-chỗ nào cũng đỏ (miễn thừa).
+`urn:onehub:upi:` nếu giữ mã nhà); miễn là CẮT đúng chuỗi miễn khỏi dòng rồi quét phần còn lại, không bỏ cả dòng; danh sách miễn
+cấm mục theo đường tệp và cấm mục `ohk_` — test cần chuỗi họ cũ (khoá cũ để thử bị từ chối, chiều đỏ) thì ghép lúc chạy; mọi câu
+nói độ dài khoá (README, chú thích, `CONTEXT.md`) bằng `taoKhoa().length` và tiền tố lưu 16 ký tự; `package.json` tên
+`vnre-data-api`; README hướng dẫn `git clone` từ `github.com/phanlemanh/vnre-data-api`. Chiều đỏ: một tệp chép tạm có «onehub» thì
+đỏ, gọi tên tệp và dòng; một dòng có cả `urn:onehub:upi:` lẫn «OneHub» thì đỏ; một tệp test có `ohk_` viết liền thì đỏ; còn «47
+characters» thì đỏ; mục miễn không còn khớp chỗ nào cũng đỏ (miễn thừa).
 
 ### AC-4 — khoá mới cấp mang họ vnre_
 Given lệnh `npm run khoa:tao` của data-api và trang Khách API trên Ops (bản chép `app/src/lib/khoa-khach.ts`),
 When cấp một khoá thật và một khoá thử,
-Then khoá thật khớp `^vnre_live_[A-Za-z0-9_-]{43}$`, khoá thử khớp `^vnre_test_[A-Za-z0-9_-]{43}$`; `api_keys.key_prefix` là 16 ký tự
+Then khoá thật khớp `^vnre_live_[A-Za-z0-9_-]{43}$`, khoá thử khớp `^vnre_test_[A-Za-z0-9_-]{43}$` (mỗi loại một ca, ở mỗi bên cấp
+khoá cấp được loại ấy — lệnh `khoa:tao` chạy thật trên DB thử, không chỉ gọi hàm); `api_keys.key_prefix` là 16 ký tự
 đầu của khoá; DB chỉ giữ băm SHA-256 của khoá đầy đủ; hai bản khuôn khoá (data-api, app) cho cùng băm và cùng tiền tố với cùng
 một khoá. Chiều đỏ: khuôn cũ `ohk_` thì đỏ; app lệch data-api thì đỏ.
 
@@ -62,14 +69,15 @@ một khoá. Chiều đỏ: khuôn cũ `ohk_` thì đỏ; app lệch data-api th
 Given DB thử có dòng `api_keys` hợp lệ (băm khớp, chưa thu hồi, thoả thuận còn hiệu lực) cho một khoá `ohk_…` và một khoá `ohk_test_…`,
 When gọi một đường dữ liệu bằng từng khoá ấy,
 Then trả 401 `UNAUTHORIZED`, không tính lượt; khoá `vnre_live_` và `vnre_test_` hợp lệ đi đúng luật bản thật / bản mẫu của PB31.
-Chiều đỏ: middleware còn nhận họ `ohk_` thì đỏ.
+Trước khi gộp, số khoá còn hiệu lực có `key_prefix` họ `ohk_` trên DB máy thu và trên cloud (đọc, không ghi) bằng 0, kèm giờ đếm;
+khác 0 thì dừng gộp và báo. Chiều đỏ: middleware còn nhận họ `ohk_` thì đỏ.
 
 ### AC-6 — không đổi hành vi nào khác
 Given diff của PB36 so với `main` lúc cắt nhánh,
 When soát tệp dưới `data-api/src`,
-Then ngoài chữ (chuỗi hiển thị, chú thích), chỉ đổi hằng khuôn khoá của `src/lib/khoa-khach.ts` và họ khoá ở middleware; bộ test
-data-api và bộ test app chạm khách API xanh với đúng thay đổi tiền tố trong chuỗi khoá mẫu. Chiều đỏ: probe gọi tên tệp đổi ngoài
-danh sách.
+Then ngoài chú thích và chuỗi mà bản cũ khớp `/onehub|ohk_/i`, chỉ đổi hằng khuôn khoá của `src/lib/khoa-khach.ts` và họ khoá ở
+middleware; chuỗi khác (đường route, mã lỗi, tên đầu header) không đổi; bộ test data-api và bộ test app chạm khách API xanh với đúng
+thay đổi tiền tố trong chuỗi khoá mẫu. Chiều đỏ: probe gọi tên tệp:dòng đổi ngoài danh sách, kể cả một chuỗi đường route bị sửa.
 
 ### AC-7 — đường đẩy trỏ kho mới
 Given `tools/sync-public.sh` và chú thích `scripts/data-api-ten-nguon.mjs`,
@@ -88,8 +96,16 @@ tệp nội bộ bị chạm.
 Given `CONTEXT.md` và trang `/docs` đang chạy,
 When đọc thuật ngữ và nhìn đầu trang,
 Then `CONTEXT.md` có thuật ngữ «VNRE Data API» (nhãn · code · định nghĩa · `_Avoid_`: OneHub Data API, onehub-data-api) và thuật
-ngữ «Khoá khách», «Khoá thử» nói họ `vnre_live_` / `vnre_test_`; ảnh chụp đầu trang `/docs` và `/docs/authentication` ở 1280 px hiện
+ngữ «Khoá khách», «Khoá thử» nói họ `vnre_live_` / `vnre_test_` và tiền tố lưu 16 ký tự; ảnh chụp đầu trang `/docs` và `/docs/authentication` ở 1280 px hiện
 «VNRE Data API» và tiền tố `vnre_`.
+
+### AC-10 — kho công khai không mang lịch sử cũ (theo Hỏi-3)
+Given Hỏi-3 chọn ghi đè lịch sử kho công khai,
+When dựng nhánh sẽ đẩy sang `phanlemanh/vnre-data-api` bằng `tools/sync-public.sh` (chạy khô, không đẩy),
+Then `git log -p` của nhánh ấy không khớp `/onehub|ohk_/i` ngoài danh sách miễn của AC-3, lời commit không mang mã việc nội bộ hay tên
+người ký; lần đồng bộ sau chỉ thêm commit ảnh chụp lên đầu nhánh công khai, không kéo lại lịch sử monorepo. Việc ghi đè thật (đẩy
+ép) chỉ chạy khi Mạnh có lời riêng, sau khi sao lưu kho cũ thành kho riêng. Hỏi-3 chọn giữ lịch sử → AC này bỏ, ghi vào Out of
+scope. Chiều đỏ: chạy khô bằng lệnh subtree cũ thì đỏ, gọi số chỗ khớp.
 
 ## Coverage
 
@@ -101,6 +117,8 @@ Không chạy quét hình thái: bài liệt kê chỗ chữ, đã đếm bằng
 - Bên cấp khoá: lệnh `khoa:tao` · trang Khách API trên Ops (AC-4). Thước: mọi chỗ gọi `taoKhoa` trong `data-api/` và `app/`.
 - Hành vi giữ nguyên: AC-6; tên nội bộ giữ nguyên: AC-8.
 - Mã nhà UPI: theo Hỏi-1 — giữ (miễn có tên trong AC-3) hay tách hàng riêng.
+- Lịch sử kho công khai: theo Hỏi-3 (AC-10).
+- Số trong chữ: độ dài khoá, độ dài tiền tố lưu (AC-1, AC-3, AC-9).
 
 ## Out of scope
 
@@ -108,7 +126,7 @@ Không chạy quét hình thái: bài liệt kê chỗ chữ, đã đếm bằng
   khuyến nghị hàng riêng trước khi cấp khoá thật đầu tiên.
 - Đổi tên monorepo, DB, container, role, chữ app Invest và Ops.
 - Đổi tên kho GitHub, project Vercel, tên miền — giám sát đã làm 13/12, ngoài mã.
-- Chạy `/sync-public` và triển khai lên vnre.io: lời riêng của Mạnh.
+- Chạy `/sync-public`, đẩy ép kho công khai và triển khai lên vnre.io: lời riêng của Mạnh.
 
 ## Đường đo
 
@@ -118,5 +136,6 @@ Không chạy quét hình thái: bài liệt kê chỗ chữ, đã đếm bằng
 
 ## Notes
 
+- Gap-probe 13/12 (`gap-probe.md`): 1 P0, 4 P1, 3 P2, đều đã sửa vào hợp đồng và phép đo; P0 thành Hỏi-3 và AC-10.
 - Rủi ro (đường T3): đổi họ khoá là đổi phần kiểm khoá; khoá `ohk_` nào đã cấp lúc gộp sẽ thôi chạy (Hỏi-2). DB máy thu 12/12:
   `api_keys` 0 dòng; cloud: giám sát báo 0 khoá thật — S4 đếm lại trước khi gộp.
