@@ -193,9 +193,15 @@ function docKhoa(authHeader: string, xApiKey: string): string {
 }
 
 /**
- * Dựng middleware xác thực. `layDb` trả pool (nạp lười — chế độ mở và cấu hình sai không chạm DB), `dem` đệm tra khoá.
+ * Dựng middleware xác thực. `layDb` trả pool (nạp lười — chế độ mở và cấu hình sai không chạm DB), `dem` đệm tra khoá,
+ * `dauDb` đệm dấu DB, `loai` đọc loại khoá từ tiền tố (PB31; test thay bản hỏng cho chiều đỏ).
  */
-export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa(), dauDb = taoDemDauDb()) {
+export function taoAuth(
+  layDb: () => Promise<Querier>,
+  dem = taoDemKhoa(),
+  dauDb: Pick<ReturnType<typeof taoDemDauDb>, "kiem"> = taoDemDauDb(),
+  loai: (khoa: string) => "test" | "live" | null = loaiKhoa,
+) {
   return createMiddleware<{ Variables: { apiKey: ApiKeyContext } }>(async (c, next) => {
     const path = c.req.path;
     // Tài liệu tĩnh, không mang dữ liệu: luôn phục vụ.
@@ -213,22 +219,22 @@ export function taoAuth(layDb: () => Promise<Querier>, dem = taoDemKhoa(), dauDb
     if (!khoa) return c.json({ error: { code: "UNAUTHORIZED", message: UNAUTHORIZED_MESSAGE } }, 401);
 
     // PB31 — thứ tự: tiền tố khoá (không chạm DB, đứng TRƯỚC đệm khoá) → dấu DB → băm và tra khoá. Chuỗi không mang họ ohk_
-    // đi tiếp như trước PB31 (tra DB → 401 UNAUTHORIZED); authMode đã bảo đảm bản tự khai ở chế độ db.
+    // không bao giờ là khoá (mọi khoá sinh bằng taoKhoa) → 401 UNAUTHORIZED như trước PB31, nhưng không đọc DB: DB lỗi thì
+    // chuỗi lạ vẫn 401, không 503 (AC-4). authMode đã bảo đảm bản tự khai ở chế độ db.
     const ban = moiTruongBan() as MoiTruongBan;
-    const loai = loaiKhoa(khoa);
-    if (loai !== null && loai !== ban) {
-      const message = loai === "test" ? TEST_KEY_ON_LIVE_MESSAGE : LIVE_KEY_ON_TEST_MESSAGE;
+    const loaiCuaKhoa = loai(khoa);
+    if (loaiCuaKhoa === null) return c.json({ error: { code: "UNAUTHORIZED", message: UNAUTHORIZED_MESSAGE } }, 401);
+    if (loaiCuaKhoa !== null && loaiCuaKhoa !== ban) {
+      const message = loaiCuaKhoa === "test" ? TEST_KEY_ON_LIVE_MESSAGE : LIVE_KEY_ON_TEST_MESSAGE;
       return c.json({ error: { code: "KEY_ENVIRONMENT_MISMATCH", message } }, 401);
     }
-    if (loai !== null) {
-      let khop: boolean;
-      try {
-        khop = await dauDb.kiem(layDb, ban);
-      } catch {
-        return c.json({ error: { code: "AUTH_UNAVAILABLE", message: KEY_STORE_UNAVAILABLE_MESSAGE } }, 503);
-      }
-      if (!khop) return c.json({ error: { code: "DATASET_MISMATCH", message: DATASET_MISMATCH_MESSAGE } }, 503);
+    let khop: boolean;
+    try {
+      khop = await dauDb.kiem(layDb, ban);
+    } catch {
+      return c.json({ error: { code: "AUTH_UNAVAILABLE", message: KEY_STORE_UNAVAILABLE_MESSAGE } }, 503);
     }
+    if (!khop) return c.json({ error: { code: "DATASET_MISMATCH", message: DATASET_MISMATCH_MESSAGE } }, 503);
 
     const h = bamKhoa(khoa);
     let k = dem.lay(h);
