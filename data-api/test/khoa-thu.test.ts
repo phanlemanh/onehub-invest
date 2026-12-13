@@ -500,7 +500,7 @@ test("PB31-AC-8 khoa:tao --thu", async () => {
     const bam = createHash("sha256").update(khoa).digest("hex");
     const row = (await luot.query("SELECT key_prefix FROM api_keys WHERE key_hash = $1", [bam])).rows[0];
     if (!row) loi.push("PB31 khoa:tao: key_hash không phải sha256 của khoá in ra");
-    else if (row.key_prefix !== khoa.slice(0, thu ? 16 : 12)) loi.push(`PB31 khoa:tao key_prefix lệch: ${row.key_prefix}`);
+    else if (row.key_prefix !== khoa.slice(0, 16)) loi.push(`PB31 khoa:tao key_prefix lệch: ${row.key_prefix}`);
     const tho = (await luot.query("SELECT count(*)::int AS n FROM api_keys k WHERE row_to_json(k)::text LIKE '%' || $1 || '%'", [khoa])).rows[0].n;
     if (tho !== 0) loi.push("PB31 khoa:tao lưu khoá thô");
     return loi;
