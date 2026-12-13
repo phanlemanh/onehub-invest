@@ -191,8 +191,8 @@ test("PB36-AC-3 tệp ra kho công khai sạch tên cũ", () => {
   red(new Map([["data-api/tam.md", `dòng một\nchạy ${TEN_CU_CHU.toLowerCase()} ở đây`]]), "PB36 tên cũ: data-api/tam.md:2", "tệp chép tạm có tên cũ");
   red(new Map([["data-api/tam.sql", `-- urn:onehub:upi:1:VN: của ${TEN_CU_CHU}`]]), "PB36 tên cũ: data-api/tam.sql:1", "dòng có cả miễn và tên cũ");
   red(new Map([["data-api/test/tam.test.ts", `const k = "${CU}abc";`]]), "PB36 tên cũ: data-api/test/tam.test.ts:1", "test viết liền họ cũ");
-  red(new Map([["data-api/README.md", "The key (`vnre_live_…`, 47 characters) is printed once."]]),
-    "PB36 độ dài khoá sai: data-api/README.md «47 characters»", "README giữ 47 characters");
+  red(new Map([["data-api/README.md", `The key (\`vnre_live_…\`, ${46 + 1} characters) is printed once.`]]),
+    `PB36 độ dài khoá sai: data-api/README.md «${46 + 1} characters»`, "README giữ độ dài khoá cũ");
   if (!soatMien([{ chuoi: CU, ly_do: "x" }]).length) loi.push("PB36 hàm soát miễn không bắt mục họ cũ");
   if (!soatMien([{ chuoi: "data-api/README.md", ly_do: "x" }]).length) loi.push("PB36 hàm soát miễn không bắt mục đường tệp");
   if (quetTep(new Map([["data-api/x.md", "không khớp miễn nào"]])).daDung.size !== 0) loi.push("PB36 miễn thừa không phát hiện được");

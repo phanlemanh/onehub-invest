@@ -1,7 +1,7 @@
 # data-api/ — API công khai (Hono)
 
-Mảnh này được `tools/sync-public.sh` đẩy NGUYÊN NỘI DUNG (git subtree) sang repo
-public `onehub-data-api`. Mọi thứ trong thư mục này coi như công khai.
+Mảnh này được `tools/sync-public.sh` đẩy NGUYÊN NỘI DUNG (một commit ảnh chụp mỗi lần đồng bộ, PB36) sang repo
+public `vnre-data-api` — sản phẩm mang tên «VNRE Data API». Mọi thứ trong thư mục này coi như công khai.
 
 ## Cấu trúc
 
@@ -13,7 +13,7 @@ src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property 
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
 src/middleware/       auth.ts (PB14: khoá khách tra từ api_keys — băm SHA-256, thu hồi, hạn, khách tắt, thoả thuận; đệm 30 s; DATA_API_AUTH vắng|db|off; DATA_API_KEYS đã bỏ — đặt là 503; kho khoá thiếu → 503, index.ts không khởi động), layer-grant.ts (403 LAYER_NOT_GRANTED theo thoả thuận), route-layer.ts, error-handler.ts
-src/lib/khoa-khach.ts khuôn khoá ohk_ DUY NHẤT (taoKhoa, bamKhoa, tienToKhoa, taoKhachVaKhoa) — lệnh npm run khoa:tao, test và trang Ops (PB16) cùng theo
+src/lib/khoa-khach.ts khuôn khoá vnre_live_/vnre_test_ DUY NHẤT (taoKhoa, bamKhoa, tienToKhoa, taoKhachVaKhoa) — lệnh npm run khoa:tao, test và trang Ops (PB16) cùng theo
 src/db/client.ts      pg pool từ DATABASE_URL
 db/schema.sql         lược đồ mẫu DUY NHẤT (PB2 AC-9): dựng mọi bảng/view route đọc trên DB rỗng; thêm bảng/cột route mới đọc thì thêm vào đây
 seed.sql              dữ liệu mẫu cho người dùng repo public — không chèn dòng nào vào bảng S02
