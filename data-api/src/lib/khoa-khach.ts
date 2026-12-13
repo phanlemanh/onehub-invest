@@ -4,28 +4,28 @@ import { createHash, randomBytes } from "node:crypto";
  * Khuôn khoá của khách API (PB14, theo PB13 Hỏi-4: SHA-256 trần của khoá máy sinh 256 bit). Nguồn DUY NHẤT của khuôn: lệnh
  * `khoa:tao`, middleware `auth` và trang Ops (PB16) cùng theo các hàm này.
  *
- * - Khoá: `ohk_` + 43 ký tự base64url của 32 byte ngẫu nhiên (47 ký tự).
- * - `key_prefix` (lưu DB để owner nhận diện, không đủ để dùng): 12 ký tự đầu.
+ * - Khoá thật: `vnre_live_` + 43 ký tự base64url của 32 byte ngẫu nhiên (53 ký tự).
+ * - `key_prefix` (lưu DB để owner nhận diện, không đủ để dùng): 16 ký tự đầu, cho cả khoá thật lẫn khoá thử.
  * - `key_hash` (lưu DB): sha256 hex thường của khoá đầy đủ. DB không bao giờ giữ khoá thô.
- * - Khoá thử (PB31): `ohk_test_` + 43 ký tự (52 ký tự), `key_prefix` 16 ký tự đầu. Chỉ gọi được bản chạy khai
- *   `DATA_API_ENVIRONMENT=test` (bản mẫu); khoá họ `ohk_` khác là khoá thật, chỉ gọi được bản `live`.
+ * - Khoá thử (PB31): `vnre_test_` + 43 ký tự (53 ký tự). Chỉ gọi được bản chạy khai `DATA_API_ENVIRONMENT=test`
+ *   (bản mẫu); khoá thật `vnre_live_` chỉ gọi được bản `live`. Chuỗi không mang một trong hai họ ấy không phải khoá (PB36).
  */
-export const TIEN_TO_KHOA = "ohk_";
-export const TIEN_TO_KHOA_THU = "ohk_test_";
-export const DO_DAI_TIEN_TO_LUU = 12;
+export const TIEN_TO_KHOA = "vnre_live_";
+export const TIEN_TO_KHOA_THU = "vnre_test_";
+export const DO_DAI_TIEN_TO_LUU = 16;
 export const DO_DAI_TIEN_TO_LUU_THU = 16;
-export const KHUON_KHOA_THAT = /^ohk_[A-Za-z0-9_-]{43}$/;
-export const KHUON_KHOA_THU = /^ohk_test_[A-Za-z0-9_-]{43}$/;
+export const KHUON_KHOA_THAT = /^vnre_live_[A-Za-z0-9_-]{43}$/;
+export const KHUON_KHOA_THU = /^vnre_test_[A-Za-z0-9_-]{43}$/;
 /** Khuôn hợp lệ của mọi khoá máy sinh — khoá thật hoặc khoá thử. */
-export const KHUON_KHOA = /^ohk_(?:test_)?[A-Za-z0-9_-]{43}$/;
+export const KHUON_KHOA = /^vnre_(?:live|test)_[A-Za-z0-9_-]{43}$/;
 
 export function taoKhoa(thu = false): string {
   return (thu ? TIEN_TO_KHOA_THU : TIEN_TO_KHOA) + randomBytes(32).toString("base64url");
 }
 
 /**
- * Loại khoá đọc từ tiền tố, không chạm DB (PB31): `test` = họ `ohk_test_`, `live` = họ `ohk_` khác, `null` = không mang họ
- * `ohk_` (chuỗi lạ — để bước tra DB trả 401 như trước PB31). Không kiểm khuôn đủ: khoá sai khuôn vẫn mang loại theo tiền tố.
+ * Loại khoá đọc từ tiền tố, không chạm DB (PB31): `test` = họ `vnre_test_`, `live` = họ `vnre_live_`, `null` = không mang họ
+ * nào (chuỗi lạ, kể cả khoá họ cũ trước PB36 — middleware trả 401). Không kiểm khuôn đủ: khoá sai khuôn vẫn mang loại theo tiền tố.
  */
 export function loaiKhoa(khoa: string): "test" | "live" | null {
   if (khoa.startsWith(TIEN_TO_KHOA_THU)) return "test";
@@ -57,7 +57,7 @@ export interface TaoKhachVaKhoa {
   dailyCallQuota?: number;
   dailyContactQuota?: number;
   expiresAt?: Date | null;
-  /** Khoá thử (PB31): `ohk_test_…`, chỉ gọi được bản mẫu. */
+  /** Khoá thử (PB31): `vnre_test_…`, chỉ gọi được bản mẫu. */
   thu?: boolean;
 }
 

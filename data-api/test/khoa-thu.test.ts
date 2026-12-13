@@ -243,16 +243,25 @@ test("PB31-AC-3 khoá thử gọi bản thật", async () => {
 });
 
 // ── AC-4 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-test("PB31-AC-4 chuỗi không họ ohk_", () => {
+test("PB31-AC-4 chuỗi không họ vnre_", () => {
   const kiem = (ten: string, kq: Kq[]): string[] =>
     kq.filter((x) => x.status !== 401 || ma(x) !== "UNAUTHORIZED").map((x) => `PB31 chuỗi lạ thành sai loại: ${ma(x) ?? x.status} (${ten})`);
-  const goi = [{ p: "/v1/markets", h: bearer("abc") }, { p: "/v1/markets", h: { "x-api-key": "abc" } }];
+  // PB36: chuỗi gần giống họ mới và khoá họ cũ trước PB36 (ghép lúc chạy) cũng là chuỗi lạ — 401 UNAUTHORIZED, không đọc DB.
+  const hoCu = "oh" + "k_";
+  const goi = [
+    { p: "/v1/markets", h: bearer("abc") },
+    { p: "/v1/markets", h: { "x-api-key": "abc" } },
+    { p: "/v1/markets", h: bearer("vnre_") },
+    { p: "/v1/markets", h: bearer("VNRE_LIVE_" + "A".repeat(43)) },
+    { p: "/v1/markets", h: bearer(hoCu + "test_" + "A".repeat(43)) },
+    { p: "/v1/markets", h: bearer(hoCu + "A".repeat(43)) },
+  ];
   assert.deepEqual([...kiem("live", chayCon("luot", "live", goi)), ...kiem("test", chayCon("mau", "test", goi))], []);
   // Đối chứng: chuỗi mang họ thử mà sai khuôn vẫn qua tra DB rồi 401 ở bản mẫu, sai loại ở bản thật.
-  const ohkLa = chayCon("mau", "test", [{ p: "/v1/markets", h: bearer("ohk_test_abc") }]);
-  assert.deepEqual([ohkLa[0].status, ma(ohkLa[0])], [401, "UNAUTHORIZED"]);
-  const ohkLaThat = chayCon("luot", "live", [{ p: "/v1/markets", h: bearer("ohk_test_abc") }]);
-  assert.deepEqual([ohkLaThat[0].status, ma(ohkLaThat[0])], [401, "KEY_ENVIRONMENT_MISMATCH"]);
+  const thuLa = chayCon("mau", "test", [{ p: "/v1/markets", h: bearer("vnre_test_abc") }]);
+  assert.deepEqual([thuLa[0].status, ma(thuLa[0])], [401, "UNAUTHORIZED"]);
+  const thuLaThat = chayCon("luot", "live", [{ p: "/v1/markets", h: bearer("vnre_test_abc") }]);
+  assert.deepEqual([thuLaThat[0].status, ma(thuLaThat[0])], [401, "KEY_ENVIRONMENT_MISMATCH"]);
 
   const do_ = kiem("test", chayCon("mau", "test", goi.slice(0, 1), "chuoi-la-that"));
   assert.ok(do_.some((l) => l.startsWith("PB31 chuỗi lạ thành sai loại: KEY_ENVIRONMENT_MISMATCH")), do_.join(" | "));

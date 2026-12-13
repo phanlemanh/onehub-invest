@@ -105,7 +105,7 @@ Trang Xác thực (PB29) thêm một dòng dẫn sang trang Mã lỗi; bảng b�
 
 Chữ trang là cam kết pháp lý với đối tác: Mạnh duyệt NGUYÊN VĂN ở Cổng Phạm vi. Bản nháp (máy soạn theo khuyến nghị):
 
-> **Phạm vi dùng.** Dữ liệu chỉ dùng trong sản phẩm hay quy trình nội bộ của tổ chức bạn, theo thoả thuận đã ký với OneHub.
+> **Phạm vi dùng.** Dữ liệu chỉ dùng trong sản phẩm hay quy trình nội bộ của tổ chức bạn, theo thoả thuận đã ký với VNRE.
 > Không bán lại, không cho thuê lại, không công bố lại dưới dạng bộ dữ liệu.
 >
 > **Liên hệ người bán (lớp L3).** Tên và số điện thoại người bán chỉ dùng để liên hệ về đúng tin rao đó. Không gom số thành danh
@@ -114,10 +114,10 @@ Chữ trang là cam kết pháp lý với đối tác: Mạnh duyệt NGUYÊN V�
 >
 > **Hạn mức.** Không vượt trần bằng cách chia lời gọi qua nhiều khoá hay nhiều tổ chức.
 >
-> **Khoá.** Khoá thuộc tổ chức được cấp; không chia sẻ cho bên khác. OneHub có thể thu hồi khoá khi dữ liệu bị dùng sai điều
+> **Khoá.** Khoá thuộc tổ chức được cấp; không chia sẻ cho bên khác. VNRE có thể thu hồi khoá khi dữ liệu bị dùng sai điều
 > khoản.
 >
-> **Nguồn dữ liệu.** Dữ liệu được OneHub tổng hợp và chuẩn hoá; tài liệu không nêu tên nguồn gốc.
+> **Nguồn dữ liệu.** Dữ liệu được VNRE tổng hợp và chuẩn hoá; tài liệu không nêu tên nguồn gốc.
 
 Trang không nêu tên nguồn thật (luật 6, E10), không hứa mức sẵn sàng hay bồi thường.
 

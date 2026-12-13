@@ -9,7 +9,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -186,7 +186,8 @@ test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", asyn
   if (hang.length !== 1) loi.push("PB14 khoá hợp lệ bị chặn: không thấy dòng băm của khoá");
   else {
     if (!/^[0-9a-f]{64}$/.test(hang[0].key_hash)) loi.push("PB14 khoá thô trong DB: api_keys.key_hash");
-    if (hang[0].key_prefix !== khoa.slice(0, 12)) loi.push("PB14 khoá thô trong DB: api_keys.key_prefix");
+    // PB36: tiền tố lưu 16 ký tự đầu (khoá họ vnre_live_).
+    if (hang[0].key_prefix !== khoa.slice(0, 16)) loi.push("PB14 khoá thô trong DB: api_keys.key_prefix");
   }
   for (const bang of ["api_clients", "api_agreements", "api_keys", "api_usage_daily"]) {
     const cot = await sql(
@@ -194,7 +195,7 @@ test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", asyn
       [bang],
     );
     for (const { column_name } of cot) {
-      const n = await sql(`SELECT count(*)::int n FROM ${bang} WHERE ${column_name} LIKE '%' || $1 || '%'`, [khoa.slice(12)]);
+      const n = await sql(`SELECT count(*)::int n FROM ${bang} WHERE ${column_name} LIKE '%' || $1 || '%'`, [khoa.slice(16)]);
       if (n[0].n > 0) loi.push(`PB14 khoá thô trong DB: ${bang}.${column_name}`);
     }
   }
@@ -411,5 +412,73 @@ test("PB14-AC-7 không lộ khoá; khuôn khoá", async () => {
   const truoc = gom.length;
   console.error(`đối chứng PB14 AC-7 ${canh}`);
   if (!gom.slice(truoc).some((g) => g.vanBan.includes(canh))) loi.push("PB14 bộ gom console không bắt được chuỗi canh cấy");
+  assert.equal([...new Set(loi)].length, 0, [...new Set(loi)].join(" | "));
+});
+
+// ── PB36 (`_acceptance/data-api-doi-ten-vnre`) AC-5: khoá họ cũ bị từ chối dù DB có dòng hợp lệ ─────────────────────────────
+/** Họ khoá cũ trước PB36, ghép lúc chạy để tệp không mang chuỗi liền. */
+const HO_CU = "oh" + "k_";
+
+/** Soát một lượt gọi bằng khoá họ cũ: phải 401 UNAUTHORIZED và không tăng lượt. */
+function soatHoCu(ten: string, status: number, code: unknown, luotTang: number): string[] {
+  const loi: string[] = [];
+  if (status !== 401 || code !== "UNAUTHORIZED") loi.push(`PB36 khoá họ cũ lọt: ${ten} ${status} ${String(code)}`);
+  if (luotTang !== 0) loi.push(`PB36 khoá họ cũ tính lượt: ${ten} +${luotTang}`);
+  return loi;
+}
+
+test("PB36-AC-5 khoá họ cũ bị từ chối", async () => {
+  xoaDem();
+  const loi: string[] = [];
+  // Khách, thoả thuận hiệu lực và một khoá vnre_live_ hợp lệ — bằng bên viết thật.
+  const moi = await taoKhoa({ layers: ["L0"] });
+  const cu: [string, string][] = [
+    ["khoá thật họ cũ", HO_CU + randomBytes(32).toString("base64url")],
+    ["khoá thử họ cũ", HO_CU + "test_" + randomBytes(32).toString("base64url")],
+  ];
+  const idCu: string[] = [];
+  for (const [, k] of cu) {
+    const r = await sql(
+      "INSERT INTO api_keys (client_id, key_prefix, key_hash, created_by) VALUES ($1, $2, $3, $4) RETURNING id",
+      [moi.clientId, k.slice(0, 16), kk.bamKhoa(k), NGUOI],
+    );
+    idCu.push(String(r[0].id));
+  }
+  const luot = async (id: string) =>
+    (await sql("SELECT coalesce(sum(calls), 0)::int n FROM api_usage_daily WHERE key_id = $1", [id]))[0].n as number;
+  for (const [i, [ten, k]] of cu.entries()) {
+    const truoc = await luot(idCu[i]);
+    const x = await goi("/v1/markets", k);
+    loi.push(...soatHoCu(ten, x.status, ma(x.than), (await luot(idCu[i])) - truoc));
+  }
+  // Họ mới hợp lệ đi đúng luật PB31 ở bản thật: khoá thật qua, khoá thử sai bản.
+  const that = await goi("/v1/markets", moi.khoa);
+  if (that.status !== 200) loi.push(`PB36 khoá vnre_live_ hợp lệ bị chặn: ${that.status} ${ma(that.than)}`);
+  const thu = await taoKhoa({ layers: ["L0"], thu: true });
+  const xThu = await goi("/v1/markets", thu.khoa);
+  if (xThu.status !== 401 || ma(xThu.than) !== "KEY_ENVIRONMENT_MISMATCH") loi.push(`PB36 khoá vnre_test_ ở bản thật: ${xThu.status} ${ma(xThu.than)}`);
+
+  // Lệnh khoa:tao chạy thật trên DB thử: đúng một khoá mỗi loại, đúng họ mới.
+  for (const [co, khuon] of [[[], /^vnre_live_[A-Za-z0-9_-]{43}$/], [["--thu"], /^vnre_test_[A-Za-z0-9_-]{43}$/]] as const) {
+    const r = spawnSync(process.execPath, ["--import", "tsx", "scripts/tao-khoa.ts", "--org", `PB36 AC-5 ${co.join("") || "that"}`, "--kind", "partner", "--by", NGUOI, ...co], {
+      cwd: DAPI, encoding: "utf8", env: { ...process.env },
+    });
+    const dong = r.stdout.split("\n").filter(Boolean);
+    gom.push({ noi: "stderr khoa:tao", vanBan: r.stderr });
+    dong.forEach((d) => khoaDaDung.add(d));
+    if (r.status !== 0 || dong.length !== 1 || !khuon.test(dong[0])) loi.push(`PB36 khoa:tao ${co.join(" ") || "(khoá thật)"} sai: thoát ${r.status}, ${dong.length} dòng`);
+  }
+
+  // Chiều đỏ: bản sao middleware còn nhận họ cũ (coi như khoá thật) thì ca đỏ với thông điệp ghim.
+  const hong = authMod.taoAuth(async () => pool, authMod.taoDemKhoa(), { kiem: async () => true }, (k) =>
+    k.startsWith(HO_CU) ? "live" : kk.loaiKhoa(k),
+  );
+  const a = new Hono();
+  a.use("/v1/*", hong);
+  a.get("/v1/markets", (c) => c.json({ ok: true }));
+  const xHong = await a.request("/v1/markets", { headers: { authorization: `Bearer ${cu[0][1]}` } });
+  const thanHong = await xHong.json().catch(() => null);
+  if (!soatHoCu("khoá thật họ cũ", xHong.status, thanHong?.error?.code, 0).includes(`PB36 khoá họ cũ lọt: khoá thật họ cũ ${xHong.status} ${String(thanHong?.error?.code)}`))
+    loi.push("PB36 hàm soát không bắt middleware còn nhận họ cũ");
   assert.equal([...new Set(loi)].length, 0, [...new Set(loi)].join(" | "));
 });

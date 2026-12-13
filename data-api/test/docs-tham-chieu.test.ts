@@ -119,7 +119,7 @@ test("PB30-AC-2 không qua khoá", async () => {
   const truoc = soTruyVan;
   for (const d of TRANG_MOI) {
     const tron = await lay(d);
-    const r = await lay(d, { headers: { Authorization: "Bearer ohk_sai" } });
+    const r = await lay(d, { headers: { Authorization: "Bearer vnre_live_sai" } });
     if (r.status !== 200) loi.push(`PB30 trang qua khoá: ${d} ${r.status}`);
     for (const dau of ["X-RateLimit-Limit", "X-RateLimit-Remaining"]) if (r.headers.has(dau)) loi.push(`PB30 trang qua khoá: ${d} ${dau}`);
     const thamSo = await lay(`${d}?x=1&version=9`);
@@ -128,7 +128,7 @@ test("PB30-AC-2 không qua khoá", async () => {
   if (soTruyVan !== truoc) loi.push(`PB30 trang qua khoá: ${soTruyVan - truoc} truy vấn`);
   // Đối chứng dương cùng lượt: khoá lạ trên đường dữ liệu làm tầng khoá tra kho khoá → bộ đếm phải tăng.
   const truocDuong = soTruyVan;
-  await lay("/v1/markets", { headers: { Authorization: `Bearer ohk_doi_chung_${Date.now()}` } });
+  await lay("/v1/markets", { headers: { Authorization: `Bearer vnre_live_doi_chung_${Date.now()}` } });
   if (soTruyVan <= truocDuong) loi.push("PB30 bộ đếm truy vấn không đếm");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
@@ -506,7 +506,7 @@ test("PB30-AC-7 điều khoản", async () => {
   const { html } = await lay("/docs/terms");
   loi.push(...soatDieuKhoan(html, duyet));
   // Chiều đỏ: sửa một chữ trong đoạn L3 của bản sao trang.
-  for (const hua of ["OneHub cam kết thời gian hoạt động 99,9%.", "OneHub bồi thường khi gián đoạn.", "Có SLA."]) {
+  for (const hua of ["VNRE cam kết thời gian hoạt động 99,9%.", "VNRE bồi thường khi gián đoạn.", "Có SLA."]) {
     if (!soatDieuKhoan(html.replace("</main>", `<p>${hua}</p></main>`), duyet).some((x) => x.startsWith("PB30 điều khoản hứa"))) loi.push(`PB30 chiều đỏ cụm hứa không đỏ: ${hua}`);
   }
   const sua = html.replace("không bán hay chia sẻ số", "không bán số");
@@ -552,7 +552,7 @@ const TU_CAM: [string, RegExp][] = [
   ["S02", /\bS02\b/],
   ["S08", /\bS08\b/],
 ];
-const KHUON_KHOA = /ohk_[A-Za-z0-9]/;
+const KHUON_KHOA = /vnre_(?:live|test)_[A-Za-z0-9]/;
 
 function soatChuCam(duong: string, html: string): string[] {
   const loi: string[] = [];
