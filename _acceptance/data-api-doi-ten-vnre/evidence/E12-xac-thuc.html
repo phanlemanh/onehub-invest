@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xác thực — VNRE Data API</title>
+<style>
+:root{color-scheme:light dark;--chu:#1f2328;--nhat:#59636e;--vien:#d1d9e0;--nen:#ffffff;--nen-ma:#f6f8fa;--nhan:#0969da}
+@media (prefers-color-scheme:dark){:root{--chu:#e6edf3;--nhat:#9198a1;--vien:#3d444d;--nen:#0d1117;--nen-ma:#151b23;--nhan:#4493f8}}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--chu);background:var(--nen)}
+.dau,.dau *,.noi-dung,.noi-dung *,.chan{box-sizing:border-box}
+.dau{border-bottom:1px solid var(--vien);padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.dau .ten{font-weight:600}
+.dau ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.dau a{color:var(--nhat);text-decoration:none;padding:2px 0;border-bottom:2px solid transparent}
+.dau a:hover{color:var(--chu)}
+.dau a[aria-current="page"]{color:var(--chu);border-bottom-color:var(--nhan);font-weight:600}
+.noi-dung{max-width:880px;margin:0 auto;padding:24px}
+.rong{max-width:none;margin:0;padding:0}
+.noi-dung h1{font-size:28px;line-height:1.3;margin:8px 0 16px}
+.noi-dung h2{font-size:20px;margin:32px 0 8px}
+.noi-dung a{color:var(--nhan)}
+.noi-dung code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--nen-ma);padding:1px 4px;border-radius:4px}
+.noi-dung pre{background:var(--nen-ma);border:1px solid var(--vien);border-radius:6px;padding:12px 16px;overflow-x:auto}
+.noi-dung pre code{background:none;padding:0}
+.noi-dung table{border-collapse:collapse;width:100%;margin:8px 0}
+.noi-dung th,.noi-dung td{border:1px solid var(--vien);padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}
+.noi-dung th{background:var(--nen-ma)}
+.chan{border-top:1px solid var(--vien);color:var(--nhat);font-size:14px;padding:12px 24px;margin-top:32px}
+</style>
+</head>
+<body>
+<header class="dau"><span class="ten">VNRE Data API — Tài liệu</span><nav aria-label="Tài liệu"><ul><li><a href="/docs">Tổng quan</a></li><li><a href="/docs/quickstart">Bắt đầu nhanh</a></li><li><a href="/docs/authentication" aria-current="page">Xác thực</a></li><li><a href="/docs/reference">Tra cứu API</a></li><li><a href="/docs/layers-and-quotas">Lớp dữ liệu và hạn mức</a></li><li><a href="/docs/errors">Mã lỗi</a></li><li><a href="/docs/changelog">Nhật ký thay đổi</a></li><li><a href="/docs/terms">Điều khoản</a></li><li><a href="/docs/status">Trạng thái</a></li></ul></nav></header>
+<main class="noi-dung">
+<h1>Xác thực</h1>
+<p>Mọi đường dữ liệu (<code>/v1/…</code>) cần khoá. Khoá có tiền tố <code>vnre_live_</code> (khoá thật) hoặc <code>vnre_test_</code> (khoá thử), do VNRE cấp theo thoả thuận với tổ chức
+của bạn.</p>
+
+<h2>Gửi khoá</h2>
+<p>Gửi khoá theo một trong hai cách. Có đầu <code>Authorization</code> dạng <code>Bearer</code> thì máy chủ dùng đầu ấy; không có
+thì đọc đầu <code>X-API-Key</code>.</p>
+<pre><code>curl &quot;http://localhost:3473/v1/markets&quot; \
+  -H &quot;Authorization: Bearer YOUR_API_KEY&quot;</code></pre>
+<pre><code>curl &quot;http://localhost:3473/v1/markets&quot; \
+  -H &quot;X-API-Key: YOUR_API_KEY&quot;</code></pre>
+
+<h2>Giữ khoá bí mật</h2>
+<ul>
+<li>Gọi API từ máy chủ của bạn; không đặt khoá trong mã chạy ở trình duyệt hay ứng dụng di động.</li>
+<li>Không đưa khoá vào kho mã nguồn; đọc nó từ biến môi trường.</li>
+<li>Nghi khoá bị lộ thì báo người phụ trách tài khoản ở VNRE để thu hồi và cấp khoá mới.</li>
+</ul>
+
+<h2>Lượt gọi mỗi ngày</h2>
+<p>Thoả thuận có thể đặt trần lượt gọi mỗi ngày cho tổ chức của bạn (cộng mọi khoá của tổ chức). Khi có trần, mỗi lời gọi được
+phục vụ trả đầu <code>X-RateLimit-Limit</code> và <code>X-RateLimit-Remaining</code>; hết lượt thì nhận <code>429</code> kèm
+<code>Retry-After</code>. Lượt đếm lại từ 0 giờ, giờ Việt Nam.</p>
+
+<h2>Mã lỗi</h2>
+<p>Lỗi trả JSON dạng <code>{"error": {"code": "…", "message": "…"}}</code>.</p>
+<table>
+<thead><tr><th>HTTP</th><th>code</th><th>Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td><code>401</code></td><td><code>UNAUTHORIZED</code></td><td>Thiếu khoá, khoá sai, khoá đã thu hồi hoặc hết hạn.</td></tr>
+<tr><td><code>403</code></td><td><code>LAYER_NOT_GRANTED</code></td><td>Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.</td></tr>
+<tr><td><code>429</code></td><td><code>DAILY_QUOTA_EXCEEDED</code></td><td>Đã hết lượt gọi trong ngày của tổ chức bạn; đầu <code>Retry-After</code> cho số giây tới 0 giờ (giờ Việt Nam).</td></tr>
+<tr><td><code>503</code></td><td><code>AUTH_NOT_CONFIGURED</code></td><td>Máy chủ chưa cấu hình xong phần khoá; lỗi phía máy chủ, không phải do khoá của bạn.</td></tr>
+</tbody>
+</table>
+<p>Bảng trên là các mã của tầng khoá, lớp và hạn mức. Danh sách đầy đủ mọi mã lỗi API trả ở <a href="/docs/errors">Mã lỗi</a>.</p>
+</main>
+<footer class="chan">VNRE Data API · phiên bản 0.2.0</footer>
+</body>
+</html>
+200
