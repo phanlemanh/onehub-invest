@@ -5,9 +5,9 @@ slug: data-api-doi-ten-vnre
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-13T08:40:10Z
 design_doc: docs/superpowers/specs/2026-12-13-data-api-doi-ten-vnre-design.md
 ---
 
