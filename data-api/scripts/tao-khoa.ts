@@ -3,7 +3,7 @@
  *                     [--quota-goi <n>] [--quota-lien-he <n>] [--het-han <ISO>] [--thu]
  *
  * Tạo một khách API, thoả thuận và một khoá trên DB của DATABASE_URL (PB14). Khoá in ra stdout ĐÚNG MỘT LẦN — DB chỉ giữ
- * băm, không lấy lại được. Mọi dòng khác ra stderr. `--thu` (PB31): khoá thử `ohk_test_…`, chỉ gọi được bản chạy
+ * băm, không lấy lại được. Mọi dòng khác ra stderr. `--thu` (PB31): khoá thử `vnre_test_…`, chỉ gọi được bản chạy
  * `DATA_API_ENVIRONMENT=test` trên dữ liệu mẫu. Dùng cho bản tự dựng từ kho công khai (không có trang Ops) và cho test.
  */
 import pg from "pg";

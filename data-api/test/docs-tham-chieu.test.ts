@@ -28,6 +28,7 @@ const connectGoc = pool.connect.bind(pool);
 const app = (await import("../src/app.js")).default;
 const { API_VERSION } = await import("../src/app.js");
 const { DATA_LAYERS, ROUTE_LAYERS } = await import("../src/contract/route-layers.js");
+const kk = await import("../src/lib/khoa-khach.js");
 const { TRANG_DOCS } = await import("../src/docs/khung.js");
 const { TRANG_THAM_CHIEU, MA_LOI_DAY_DU, NHAT_KY, DAU_HAN_MUC } = await import("../src/docs/tham-chieu.js");
 
@@ -119,7 +120,7 @@ test("PB30-AC-2 không qua khoá", async () => {
   const truoc = soTruyVan;
   for (const d of TRANG_MOI) {
     const tron = await lay(d);
-    const r = await lay(d, { headers: { Authorization: "Bearer ohk_sai" } });
+    const r = await lay(d, { headers: { Authorization: "Bearer vnre_live_sai" } });
     if (r.status !== 200) loi.push(`PB30 trang qua khoá: ${d} ${r.status}`);
     for (const dau of ["X-RateLimit-Limit", "X-RateLimit-Remaining"]) if (r.headers.has(dau)) loi.push(`PB30 trang qua khoá: ${d} ${dau}`);
     const thamSo = await lay(`${d}?x=1&version=9`);
@@ -128,7 +129,7 @@ test("PB30-AC-2 không qua khoá", async () => {
   if (soTruyVan !== truoc) loi.push(`PB30 trang qua khoá: ${soTruyVan - truoc} truy vấn`);
   // Đối chứng dương cùng lượt: khoá lạ trên đường dữ liệu làm tầng khoá tra kho khoá → bộ đếm phải tăng.
   const truocDuong = soTruyVan;
-  await lay("/v1/markets", { headers: { Authorization: `Bearer ohk_doi_chung_${Date.now()}` } });
+  await lay("/v1/markets", { headers: { Authorization: `Bearer vnre_live_doi_chung_${Date.now()}` } });
   if (soTruyVan <= truocDuong) loi.push("PB30 bộ đếm truy vấn không đếm");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
@@ -506,7 +507,7 @@ test("PB30-AC-7 điều khoản", async () => {
   const { html } = await lay("/docs/terms");
   loi.push(...soatDieuKhoan(html, duyet));
   // Chiều đỏ: sửa một chữ trong đoạn L3 của bản sao trang.
-  for (const hua of ["OneHub cam kết thời gian hoạt động 99,9%.", "OneHub bồi thường khi gián đoạn.", "Có SLA."]) {
+  for (const hua of ["VNRE cam kết thời gian hoạt động 99,9%.", "VNRE bồi thường khi gián đoạn.", "Có SLA."]) {
     if (!soatDieuKhoan(html.replace("</main>", `<p>${hua}</p></main>`), duyet).some((x) => x.startsWith("PB30 điều khoản hứa"))) loi.push(`PB30 chiều đỏ cụm hứa không đỏ: ${hua}`);
   }
   const sua = html.replace("không bán hay chia sẻ số", "không bán số");
@@ -552,7 +553,8 @@ const TU_CAM: [string, RegExp][] = [
   ["S02", /\bS02\b/],
   ["S08", /\bS08\b/],
 ];
-const KHUON_KHOA = /ohk_[A-Za-z0-9]/;
+// PB36 (Trong-4): rào dựng từ KHUON_KHOA của khoa-khach.ts (bỏ neo ^…$) như docs.test.ts — không chép tay khuôn.
+const KHUON_KHOA = new RegExp(kk.KHUON_KHOA.source.slice(1, -1));
 
 function soatChuCam(duong: string, html: string): string[] {
   const loi: string[] = [];
@@ -569,5 +571,10 @@ test("PB30-AC-9 chữ cấm", async () => {
   // Chiều đỏ: cài «S08» vào bản sao trang.
   const sao = (await lay("/docs/errors")).html.replace("<h1>Mã lỗi</h1>", "<h1>Mã lỗi S08</h1>");
   if (!soatChuCam("/docs/errors", sao).includes("PB30 chữ cấm: S08 ở /docs/errors")) loi.push("PB30 chiều đỏ chữ cấm không đỏ");
+  // Chiều đỏ của rào khoá: cấy một khoá thật và một khoá thử họ mới vào bản sao trang.
+  for (const [loai, khoa] of [["thật", kk.taoKhoa()], ["thử", kk.taoKhoa(true)]] as const) {
+    const saoKhoa = (await lay("/docs/errors")).html.replace("<h1>Mã lỗi</h1>", `<h1>Mã lỗi</h1><p>${khoa}</p>`);
+    if (!soatChuCam("/docs/errors", saoKhoa).includes("PB30 khuôn khoá trên trang: /docs/errors")) loi.push(`PB30 chiều đỏ rào khoá ${loai} không đỏ`);
+  }
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });

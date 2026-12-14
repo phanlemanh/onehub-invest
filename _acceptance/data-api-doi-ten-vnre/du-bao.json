@@ -1,0 +1,35 @@
+{
+  "ngay_tinh": "2026-12-13",
+  "hang": {
+    "ma": "PB36",
+    "gio_may": [
+      1.78,
+      17.14
+    ],
+    "phan_tram": 7.07
+  },
+  "moc": {
+    "ten": "MSA-sau — phần sau của MSA",
+    "bat_dau": "2026-12-31",
+    "hoan_tat": "2027-01-01",
+    "gio_may": [
+      8.760000000000002,
+      47.13
+    ],
+    "gio_cho": 7.0649999999999995,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "API1",
+      "PB18",
+      "HT44",
+      "PB27",
+      "PB28",
+      "PB29",
+      "PB30",
+      "PB35",
+      "PB31",
+      "PB36"
+    ]
+  }
+}

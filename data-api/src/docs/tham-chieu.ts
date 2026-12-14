@@ -107,23 +107,23 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà (<code>project</code>, <code>building</code> hay <code>unitNumber</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
   { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Gọi lại với id nút của dự án thay cho tên." },
   { code: "AMBIGUOUS_BUILDING", status: 400, nghia: "Tên toà khớp nhiều toà trong dự án.", viec: "Lấy <code>buildingKey</code> của toà ở <code>GET /v1/properties?project=…</code> rồi gọi lại với <code>building=&lt;buildingKey&gt;</code>." },
-  { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong cùng toà ở danh bạ nên API không chọn thay.", viec: "API chưa có cách gỡ: báo OneHub kèm dự án, toà và số căn đã gửi để danh bạ được làm rõ." },
+  { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong cùng toà ở danh bạ nên API không chọn thay.", viec: "API chưa có cách gỡ: báo VNRE kèm dự án, toà và số căn đã gửi để danh bạ được làm rõ." },
   { code: "UNAUTHORIZED", status: 401, nghia: "Thiếu khoá, khoá sai, khoá đã thu hồi hoặc hết hạn.", viec: "Kiểm đầu <code>Authorization: Bearer …</code> hoặc <code>X-API-Key</code>; khoá bị thu hồi thì xin khoá mới." },
   { code: "KEY_ENVIRONMENT_MISMATCH", status: 401, nghia: "Khoá thử gọi bản thật, hoặc khoá thật gọi bản mẫu.", viec: "Dùng khoá thử với bản mẫu và khoá thật với bản thật; <code>GET /v1/me</code> trả <code>environment</code> của bản đang gọi." },
-  { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ OneHub." },
+  { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ VNRE." },
   { code: "NOT_FOUND", status: 404, nghia: "Đường hoặc bản ghi không có.", viec: "Kiểm lại địa chỉ và mã bản ghi." },
   { code: "MERGED", status: 404, nghia: "Toà hoặc căn đã gộp vào một bản ghi khác của danh bạ; thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
   { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Đọc <code>message</code>: nó nêu đường thay thế khi có (ví dụ <code>/v1/deals</code> → <code>/v1/listings?minBelowMedianPct=</code>, <code>/v1/asset-stats</code> → <code>/v1/price-stats</code>); không có thì bỏ đường này. Lời gọi đã tính lượt." },
   { code: "DAILY_QUOTA_EXCEEDED", status: 429, nghia: "Đã hết trần lượt gọi trong ngày của tổ chức bạn.", viec: "Chờ số giây ở đầu <code>Retry-After</code> rồi gọi lại." },
-  { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Lời gọi đã tính lượt. Thử lại một lần; lặp lại thì báo OneHub kèm giờ gọi, đừng gọi lặp." },
-  { code: "AUTH_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần khoá; lỗi phía máy chủ, không do khoá của bạn.", viec: "Báo OneHub." },
-  { code: "DATASET_MISMATCH", status: 503, nghia: "Bản API đang trỏ nhầm kho dữ liệu (bản mẫu trỏ dữ liệu thật hoặc ngược lại) nên máy chủ đóng.", viec: "Lỗi cấu hình phía máy chủ, không do khoá của bạn: báo OneHub." },
+  { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Lời gọi đã tính lượt. Thử lại một lần; lặp lại thì báo VNRE kèm giờ gọi, đừng gọi lặp." },
+  { code: "AUTH_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần khoá; lỗi phía máy chủ, không do khoá của bạn.", viec: "Báo VNRE." },
+  { code: "DATASET_MISMATCH", status: 503, nghia: "Bản API đang trỏ nhầm kho dữ liệu (bản mẫu trỏ dữ liệu thật hoặc ngược lại) nên máy chủ đóng.", viec: "Lỗi cấu hình phía máy chủ, không do khoá của bạn: báo VNRE." },
   { code: "AUTH_UNAVAILABLE", status: 503, nghia: "Kho khoá tạm thời không tới được nên chưa kiểm được khoá.", viec: "Gọi lại sau ít phút." },
   { code: "USAGE_UNAVAILABLE", status: 503, nghia: "Bộ đếm lượt dùng tạm thời không tới được; máy chủ không phục vụ khi chưa đếm được.", viec: "Gọi lại sau ít phút." },
-  { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo OneHub." },
-  { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Lỗi cấu hình phía máy chủ, lời gọi đã tính lượt: báo OneHub, đừng gọi lặp tới khi được báo đã sửa." },
-  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Lời gọi đã tính lượt; báo OneHub. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
-  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà chưa có trên bản API này.", viec: "Lời gọi đã tính lượt: báo OneHub, đừng gọi lặp tới khi được báo danh bạ đã lên." },
+  { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo VNRE." },
+  { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Lỗi cấu hình phía máy chủ, lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo đã sửa." },
+  { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Lời gọi đã tính lượt; báo VNRE. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
+  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà chưa có trên bản API này.", viec: "Lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo danh bạ đã lên." },
 ];
 
 export function trangMaLoi(_goc: string, version: string): string {
@@ -193,7 +193,7 @@ ${muc}`;
 const DIEU_KHOAN: readonly [string, string][] = [
   [
     "Phạm vi dùng.",
-    "Dữ liệu chỉ dùng trong sản phẩm hay quy trình nội bộ của tổ chức bạn, theo thoả thuận đã ký với OneHub. Không bán lại, không cho thuê lại, không công bố lại dưới dạng bộ dữ liệu.",
+    "Dữ liệu chỉ dùng trong sản phẩm hay quy trình nội bộ của tổ chức bạn, theo thoả thuận đã ký với VNRE. Không bán lại, không cho thuê lại, không công bố lại dưới dạng bộ dữ liệu.",
   ],
   [
     "Liên hệ người bán (lớp L3).",
@@ -202,9 +202,9 @@ const DIEU_KHOAN: readonly [string, string][] = [
   ["Hạn mức.", "Không vượt trần bằng cách chia lời gọi qua nhiều khoá hay nhiều tổ chức."],
   [
     "Khoá.",
-    "Khoá thuộc tổ chức được cấp; không chia sẻ cho bên khác. OneHub có thể thu hồi khoá khi dữ liệu bị dùng sai điều khoản.",
+    "Khoá thuộc tổ chức được cấp; không chia sẻ cho bên khác. VNRE có thể thu hồi khoá khi dữ liệu bị dùng sai điều khoản.",
   ],
-  ["Nguồn dữ liệu.", "Dữ liệu được OneHub tổng hợp và chuẩn hoá; tài liệu không nêu tên nguồn gốc."],
+  ["Nguồn dữ liệu.", "Dữ liệu được VNRE tổng hợp và chuẩn hoá; tài liệu không nêu tên nguồn gốc."],
 ];
 
 export function trangDieuKhoan(_goc: string, version: string): string {

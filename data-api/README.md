@@ -1,4 +1,4 @@
-# onehub-data-api
+# VNRE Data API
 
 Real estate data API for Vietnam — markets, listings (RESO Data Dictionary 2.1), price statistics.
 
@@ -9,8 +9,8 @@ Built with [Hono](https://hono.dev) + TypeScript + PostgreSQL/PostGIS.
 ### Option 1: Docker (recommended)
 
 ```bash
-git clone https://github.com/phanlemanh/onehub-data-api.git
-cd onehub-data-api
+git clone https://github.com/phanlemanh/vnre-data-api.git
+cd vnre-data-api
 docker compose up -d
 # API runs on http://localhost:3001
 curl http://localhost:3001/health
@@ -19,13 +19,13 @@ curl http://localhost:3001/health
 ### Option 2: Local development
 
 ```bash
-git clone https://github.com/phanlemanh/onehub-data-api.git
-cd onehub-data-api
+git clone https://github.com/phanlemanh/vnre-data-api.git
+cd vnre-data-api
 npm install
 
 # Start PostgreSQL with PostGIS (or use your own)
-docker run -d --name onehub-db \
-  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=onehub \
+docker run -d --name vnre-db \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vnre \
   -p 5432:5432 postgis/postgis:16-3.4
 
 # Apply the sample schema (one file, idempotent)
@@ -45,7 +45,7 @@ npm run dev
 | `DATABASE_URL` | *(see setup below)* | PostgreSQL connection string |
 | `PORT` | `3001` | API port |
 | `DATA_API_AUTH` | *(unset)* | `db` = check API keys against the `api_keys` table · `off` = no auth (only with `NODE_ENV=development` / `NODE_ENV=test`, never on Vercel) · unset = no auth in development/test, `db` everywhere else — see [Authentication](#authentication) |
-| `DATA_API_ENVIRONMENT` | *(unset)* | **Required whenever keys are checked.** `test` = this deployment serves the sample data (`db/schema.sql` + `seed.sql`) and accepts only test keys (`ohk_test_…`) · `live` = real data, only live keys (`ohk_…`). Exactly `test` or `live`; unset or anything else → `503 AUTH_NOT_CONFIGURED` and the Node server refuses to start — see [Test keys and the sandbox](#test-keys-and-the-sandbox) |
+| `DATA_API_ENVIRONMENT` | *(unset)* | **Required whenever keys are checked.** `test` = this deployment serves the sample data (`db/schema.sql` + `seed.sql`) and accepts only test keys (`vnre_test_…`) · `live` = real data, only live keys (`vnre_live_…`). Exactly `test` or `live`; unset or anything else → `503 AUTH_NOT_CONFIGURED` and the Node server refuses to start — see [Test keys and the sandbox](#test-keys-and-the-sandbox) |
 | `DATA_API_KEYS` | — | **Removed.** API keys live in the database. Setting it makes the API refuse to serve (`503 AUTH_NOT_CONFIGURED`). |
 | `LISTING_KEY_SECRET` | *(empty)* | Secret for the `listingKey` of short-term rentals (HMAC-SHA256). **Required** outside `NODE_ENV=development` / `NODE_ENV=test`: without it the server refuses to start and short-term listings answer `503 LISTING_KEY_NOT_CONFIGURED` |
 | `PUBLIC_URL` | *(empty)* | Public base URL printed as `servers` in `/openapi.json` (e.g. `https://vnre.io`). Only an `https` URL without credentials, query or fragment is accepted; a trailing slash is dropped. Empty or invalid: `NODE_ENV=development` / `NODE_ENV=test` print `http://localhost:<PORT>`, production omits `servers` (clients then use the address the document was served from). |
@@ -143,7 +143,7 @@ reads or returns calibration-source data — those stay in the internal operatio
 
 ## Property — danh bạ nhà (building directory)
 
-**«Property» here is OneHub's building directory, NOT the RESO `Property` resource.** In RESO Data Dictionary 2.1 the
+**«Property» here is VNRE's building directory, NOT the RESO `Property` resource.** In RESO Data Dictionary 2.1 the
 `Property` resource is a listing (that is `/v1/listings`); a physical building is identified by `UniversalPropertyId` plus
 the `Building` resource. Field names inside follow DD 2.1 (`Building.*`; `Property.UnitFloorLocation`, `LivingArea`, …).
 The single key list is `src/contract/property.ts`; `/openapi.json` publishes it as `PropertyBuilding`, `PropertyUnit`,
@@ -186,7 +186,7 @@ key with:
 DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com [--layers L0,L1,L2,L3] [--het-han 2027-01-01T00:00:00Z]
 ```
 
-The key (`ohk_…`, 47 characters) is printed once on stdout. Then include it in requests:
+The key (`vnre_live_…`, 53 characters; the database keeps only its SHA-256 hash and its first 16 characters) is printed once on stdout. Then include it in requests:
 
 ```bash
 curl -H "Authorization: Bearer $YOUR_API_KEY" http://localhost:3001/v1/markets
@@ -209,12 +209,12 @@ New partners get a **test key** first. It works only on a deployment that declar
 the sample database built from `db/schema.sql` + `seed.sql`; live keys work only on `DATA_API_ENVIRONMENT=live`.
 
 ```bash
-DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com --thu   # prints ohk_test_… once
+DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com --thu   # prints vnre_test_… once
 ```
 
 | Situation | Answer |
 |---|---|
-| Test key (`ohk_test_…`) on the live deployment, or live key (`ohk_…`) on the sandbox | `401 KEY_ENVIRONMENT_MISMATCH` — the message names the deployment to use; not counted against your quota |
+| Test key (`vnre_test_…`) on the live deployment, or live key (`vnre_live_…`) on the sandbox | `401 KEY_ENVIRONMENT_MISMATCH` — the message names the deployment to use; not counted against your quota |
 | Sandbox not on the sample database, or live deployment pointed at the sample database | `503 DATASET_MISMATCH` on every data route; the Node server refuses to start |
 | Keys checked but `DATA_API_ENVIRONMENT` unset or not exactly `test`/`live` | `503 AUTH_NOT_CONFIGURED`, `/health` `503` |
 
@@ -335,7 +335,7 @@ bash scripts/kiem-ban-chay.sh https://<your-domain> <API_VERSION>   # /health 20
 Roll back production to the previous deployment that worked:
 
 ```bash
-vercel ls onehub-data-api                         # find the previous deployment with status Ready
+vercel ls vnre-data-api                           # find the previous deployment with status Ready
 vercel rollback <previous-deployment-url> --yes   # production domain points to it again (no rebuild)
 bash scripts/kiem-ban-chay.sh https://<your-domain>
 vercel promote <fixed-deployment-url> --yes       # later: undo the rollback once a fixed build is Ready
@@ -346,16 +346,12 @@ After `vercel rollback`, new pushes still build but do not take the production d
 ### Docker
 
 ```bash
-docker build -t onehub-data-api .
+docker build -t vnre-data-api .
 docker run -p 3001:3001 \
   -e DATABASE_URL=postgres://... \
-  onehub-data-api
+  vnre-data-api
 ```
 
 ## License
 
 [MIT](LICENSE)
-
-## Related
-
-- [onehub-invest-app](https://github.com/phanlemanh/onehub-invest-app) — Next.js frontend that consumes this API

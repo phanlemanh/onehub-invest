@@ -148,7 +148,7 @@ const SCHEMA_ME = {
         environment: {
           type: "string",
           enum: ["test", "live"],
-          description: "test = this is a test key (ohk_test_…) on the sandbox deployment, which serves sample data only; live = a live key on live data",
+          description: "test = this is a test key (vnre_test_…) on the sandbox deployment, which serves sample data only; live = a live key on live data",
         },
         layers: {
           type: "array",
@@ -192,7 +192,7 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
   return {
     openapi: "3.1.0",
     info: {
-      title: "OneHub Data API",
+      title: "VNRE Data API",
       description: "Real estate data API for Vietnam",
       version: API_VERSION,
       license: { name: "MIT", identifier: "MIT" },
@@ -229,14 +229,14 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
           type: "http",
           scheme: "bearer",
           description:
-            "Authorization: Bearer <API key>. Live keys (ohk_…) work only on the live deployment; test keys (ohk_test_…) work only on the sandbox deployment, which serves sample data.",
+            "Authorization: Bearer <API key>. Live keys (vnre_live_…) work only on the live deployment; test keys (vnre_test_…) work only on the sandbox deployment, which serves sample data.",
         },
-        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header (live ohk_… or test ohk_test_…)" },
+        apiKeyAuth: { type: "apiKey", in: "header", name: "X-API-Key", description: "The same API key in the X-API-Key header (live vnre_live_… or test vnre_test_…)" },
       },
       responses: {
         Unauthorized: {
           description:
-            "UNAUTHORIZED — invalid or missing API key; KEY_ENVIRONMENT_MISMATCH — a test key (ohk_test_…) sent to the live deployment, or a live key sent to the sandbox",
+            "UNAUTHORIZED — invalid or missing API key; KEY_ENVIRONMENT_MISMATCH — a test key (vnre_test_…) sent to the live deployment, or a live key sent to the sandbox",
           content: thanLoi,
         },
         DatasetMismatch: {

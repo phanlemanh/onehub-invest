@@ -297,7 +297,10 @@
         "PB29",
         "PB30",
         "PB35",
-        "PB31"
+        "PB31",
+        "PB36",
+        "PB37",
+        "PB38"
       ],
       "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán."
     },
@@ -9955,6 +9958,109 @@
         "data-api/src/contract/openapi.ts",
         "data-api/README.md",
         "data-api/test/v1-me.test.ts"
+      ]
+    },
+    {
+      "ma": "PB36",
+      "slug": "data-api-doi-ten-vnre",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB36"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB30",
+        "PB31"
+      ],
+      "cau_giao": "Lập trình viên của khách API thấy sản phẩm mang tên VNRE Data API ở mọi chỗ khách đọc — trang /docs, /openapi.json, README, kho công khai — và nhận khoá tiền tố vnre_live_ (khoá thật) hay vnre_test_ (khoá thử), không còn danh tính OneHub",
+      "bat_khi": "Test quét mọi trang /docs*, /openapi.json và README dựng ra không còn chuỗi «onehub» hay «ohk_» (không phân biệt hoa thường), có chiều đỏ; lệnh cấp khoá và trang Khách API trên Ops in khoá khớp ^vnre_live_[A-Za-z0-9_-]{43}$ hay ^vnre_test_[A-Za-z0-9_-]{43}$, key_prefix 16 ký tự; khoá ohk_ bị từ chối 401; đường đẩy công khai trỏ phanlemanh/vnre-data-api",
+      "vi_sao": "Lời Mạnh 13/12 ở phiên giám sát: «đổi tên thành vnre data api không còn danh tính onehub mà là sản phẩm của vnre»; tên hiển thị «VNRE Data API»; tiền tố khoá ohk_ → vnre_ ngay (khoá thật vnre_live_, khoá thử vnre_test_); đổi cả tên kho công khai. Phải xong trước khi cấp khoá thật đầu tiên cho đối tác.",
+      "ghi_chu": "Hạng T3 vì chạm tools/sync-public.sh và luật nhận họ khoá ở middleware (sau PB31). Viết mã sau khi PB30 và PB31 gộp main (đè chữ /docs của PB30, khuôn khoá và README của PB31). Phần ngoài mã đã xong 13/12: kho GitHub phanlemanh/vnre-data-api, project Vercel vnre-data-api. Giữ tên DB, container, volume nội bộ và monorepo onehub-invest.",
+      "vung": [
+        "data-api/src/docs",
+        "data-api/src/contract",
+        "data-api/src/lib/khoa-khach.ts",
+        "data-api/db",
+        "data-api/.env.example",
+        "data-api/src/lib/ma-thi-truong.ts",
+        "data-api/src/middleware",
+        "data-api/src/routes/markets.ts",
+        "data-api/src/index.ts",
+        "data-api/scripts",
+        "data-api/test",
+        "data-api/README.md",
+        "data-api/CLAUDE.md",
+        "data-api/package.json",
+        "data-api/seed.sql",
+        "data-api/docker-compose.yml",
+        "app/src/lib/khoa-khach.ts",
+        "app/tests/khach-api-ops.test.tsx",
+        "tools/sync-public.sh",
+        "scripts/data-api-ten-nguon.mjs",
+        "CONTEXT.md"
+      ]
+    },
+    {
+      "ma": "PB37",
+      "slug": "data-api-doi-khong-gian-ma-nha",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB37"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB36"
+      ],
+      "cau_giao": "Lập trình viên của khách API nhận mã nhà (universalPropertyId) trong không gian tên của VNRE thay cho urn:onehub:upi:, và việc đổi xong TRƯỚC khi cấp khoá thật đầu tiên cho đối tác, để không đối tác nào lưu mã cũ",
+      "bat_khi": "Mọi kết quả /v1/properties và README trả mã nhà trong không gian tên mới của VNRE; không còn dòng toà nào mang urn:onehub:upi: trên DB máy thu và cloud; ràng buộc khuôn UPI của DB, bộ đúc mã của pipeline, app và test theo khuôn mới; danh sách miễn urn:onehub:upi: trong test của PB36 được gỡ và test vẫn xanh; có cách lùi và sao lưu trước khi ghi lại dữ liệu",
+      "vi_sao": "Hỏi-1 của PB36, Mạnh duyệt 13/12 08:40Z: PB36 giữ urn:onehub:upi: và mở hàng riêng đổi trước khi cấp khoá thật đầu tiên. Đổi mã nhà là đổi định danh đã phát cho mọi toà; đối tác lưu mã ấy nên đổi sau khi cấp khoá thật là phá khách. Lời Mạnh 13/12: «không còn danh tính onehub».",
+      "ghi_chu": "Hạng T3: đổi định danh đã phát, migration (db/migrations), ghi lại dữ liệu trên DB máy thu và cloud (ghi cloud cần lời riêng của Mạnh). Chưa mở vòng, chưa hợp đồng — GS gọi mới mở. Dạng chính xác của không gian tên mới chốt ở S1 của hàng.",
+      "vung": [
+        "db/migrations",
+        "pipeline/lib",
+        "pipeline/scripts",
+        "pipeline/tests",
+        "data-api/db",
+        "data-api/seed.sql",
+        "data-api/README.md",
+        "data-api/test",
+        "app/tests",
+        "agent/tests"
+      ]
+    },
+    {
+      "ma": "PB38",
+      "slug": "data-api-trien-khai-ban-mau",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB38"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB31",
+        "PB36"
+      ],
+      "cau_giao": "Lập trình viên của khách API gọi bản mẫu của VNRE Data API ở một địa chỉ riêng (ví dụ sandbox.vnre.io) bằng khoá thử vnre_test_ và nhận dữ liệu mẫu, chạy trên một project Vercel riêng với DB Postgres riêng dựng từ data-api/db/schema.sql và data-api/seed.sql, DATA_API_ENVIRONMENT=test, không chạm dữ liệu thật",
+      "bat_khi": "Địa chỉ bản mẫu trả /health ok và /v1/* trả dữ liệu mẫu với khoá vnre_test_; khoá vnre_live_ bị từ chối ở bản mẫu; DB bản mẫu chỉ có bảng và dòng từ schema.sql + seed.sql, không có đường nào tới DB máy thu hay Supabase dữ liệu thật; trang /docs của bản mẫu mang tên VNRE",
+      "vi_sao": "Hỏi-1 của PB31: Mạnh gõ ở phiên P3 lúc 09:55Z 13/12 «Hỏi-1: (a) project Vercel riêng + DB Postgres riêng cho bản mẫu» (GS chuyển nguyên văn, đã soát). Mục 76 câu (3): đối tác nhận khoá trên dữ liệu mẫu trước. Đứng trên PB36 để bản mẫu mang tên VNRE từ đầu.",
+      "ghi_chu": "Hạng T3: tạo hạ tầng cloud mới, tiền, tên miền. MỖI bước cần lời riêng của Mạnh khi tới: (1) tạo project Vercel; (2) tạo DB Postgres cloud cho bản mẫu; (3) gắn tên miền; (4) cấp khoá thử thật đầu tiên. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở.",
+      "vung": [
+        "data-api/db",
+        "data-api/seed.sql",
+        "data-api/scripts",
+        "data-api/src/index.ts",
+        "data-api/vercel.json",
+        "data-api/README.md",
+        "data-api/test"
       ]
     },
     {

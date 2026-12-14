@@ -29,6 +29,7 @@ const { LAYER_NOT_GRANTED } = await import("../src/middleware/layer-grant.js");
 const { DAILY_QUOTA_EXCEEDED } = await import("../src/middleware/quota.js");
 const { auth } = await import("../src/middleware/auth.js");
 const { ganTrangDocs, trangBatDauNhanh } = await import("../src/docs/pages.js");
+const kk = await import("../src/lib/khoa-khach.js");
 const { Hono } = await import("hono");
 
 after(async () => {
@@ -89,7 +90,7 @@ test("PB29-AC-2 không qua khoá", async () => {
   const loi: string[] = [];
   const truoc = soTruyVan;
   for (const d of TRANG) {
-    const r = await app.request(d, { headers: { Authorization: "Bearer ohk_sai" } });
+    const r = await app.request(d, { headers: { Authorization: "Bearer vnre_live_sai" } });
     await r.text();
     if (r.status !== 200) loi.push(`PB29 trang qua khoá: ${d} ${r.status}`);
     for (const dau of ["X-RateLimit-Limit", "X-RateLimit-Remaining"]) if (r.headers.has(dau)) loi.push(`PB29 trang qua khoá: ${d} ${dau}`);
@@ -268,7 +269,8 @@ const TU_CAM: [string, RegExp][] = [
   ["S02", /\bS02\b/g],
   ["S08", /\bS08\b/g],
 ];
-const KHUON_KHOA = /ohk_[A-Za-z0-9_-]{20,}/g;
+// PB36: rào dựng từ KHUON_KHOA của khoa-khach.ts (bỏ neo ^…$), không chép tay khuôn.
+const KHUON_KHOA = new RegExp(kk.KHUON_KHOA.source.slice(1, -1), "g");
 
 /** Quét toàn văn một trang (cả thẻ), sau khi loại đúng các chuỗi mô tả lớp của DATA_LAYERS. */
 export function quetChu(duong: string, html: string): string[] {
@@ -297,7 +299,7 @@ test("PB29-AC-8 chữ cấm", async () => {
   if (!quetChu("/docs", html["/docs"].replace("</main>", "giới tính</main>")).includes("PB29 chữ cấm: giới tính ở /docs")) loi.push("PB29 hàm quét không bắt từ cấm");
   const specCam = spec.replace('"description":"', '"description":"S08 ');
   if (specCam === spec || !quetChu("/openapi.json (trang Tra cứu)", specCam).includes("PB29 chữ cấm: S08 ở /openapi.json (trang Tra cứu)")) loi.push("PB29 hàm quét không bắt từ cấm trong /openapi.json");
-  const coKhoa = html["/docs/quickstart"].replace("Bearer YOUR_API_KEY", `Bearer ohk_${"a1B2".repeat(6)}`);
+  const coKhoa = html["/docs/quickstart"].replace("Bearer YOUR_API_KEY", `Bearer ${kk.taoKhoa()}`);
   if (!quetChu("/docs/quickstart", coKhoa).includes("PB29 khuôn khoá trên trang: /docs/quickstart")) loi.push("PB29 hàm quét không bắt khuôn khoá");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });

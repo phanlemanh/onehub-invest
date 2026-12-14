@@ -49,16 +49,16 @@ const { taoMeRoute } = await import("../src/routes/me.js");
 
 const ban = () => authMod.moiTruongBan() as "test" | "live";
 const pha = ca.pha ?? null;
-// Bản hỏng của hàm loại khoá: «khớp» = khoá họ ohk_ luôn cùng loại với bản · «ngược» = đảo test↔live · «chuỗi lạ là thật» =
-// mọi chuỗi không mang ohk_test_ coi là khoá thật.
+// Bản hỏng của hàm loại khoá: «khớp» = khoá họ vnre_ luôn cùng loại với bản · «ngược» = đảo test↔live · «chuỗi lạ là thật» =
+// mọi chuỗi không mang vnre_test_ coi là khoá thật.
 const nguoc = (k: string): "test" | "live" | null => {
   const l = kk.loaiKhoa(k);
   return l === null ? null : l === "test" ? "live" : "test";
 };
 const loai: (k: string) => "test" | "live" | null =
-  pha === "tien-to-khop" ? (k) => (k.startsWith("ohk_") ? ban() : null)
+  pha === "tien-to-khop" ? (k) => (k.startsWith("vnre_") ? ban() : null)
   : pha === "tien-to-nguoc" ? nguoc
-  : pha === "chuoi-la-that" ? (k) => (k.startsWith("ohk_test_") ? "test" : "live")
+  : pha === "chuoi-la-that" ? (k) => (k.startsWith("vnre_test_") ? "test" : "live")
   : kk.loaiKhoa;
 const dauDb = pha === "dau-khop" ? { kiem: async () => true } : authMod.taoDemDauDb();
 const layDb = async () => pool;

@@ -29,9 +29,9 @@ export const KEY_STORE_UNAVAILABLE_MESSAGE = "API key store is unavailable: refu
 export const UNAUTHORIZED_MESSAGE = "Invalid or missing API key";
 /** PB31: khoá sai loại — lời nói rõ phải dùng bản nào (mã KEY_ENVIRONMENT_MISMATCH, 401). */
 export const TEST_KEY_ON_LIVE_MESSAGE =
-  "This is a test key (ohk_test_…): it works only on the sandbox deployment that serves sample data, not on live data.";
+  "This is a test key (vnre_test_…): it works only on the sandbox deployment that serves sample data, not on live data.";
 export const LIVE_KEY_ON_TEST_MESSAGE =
-  "This is a live key: it works only on the live deployment. Use a test key (ohk_test_…) on the sandbox deployment.";
+  "This is a live key: it works only on the live deployment. Use a test key (vnre_test_…) on the sandbox deployment.";
 /** PB31: bản chạy và DB không cùng loại (mã DATASET_MISMATCH, 503). */
 export const DATASET_MISMATCH_MESSAGE =
   "Deployment and database do not match: DATA_API_ENVIRONMENT=test needs the sample database (data-api/db/schema.sql + " +
@@ -218,9 +218,10 @@ export function taoAuth(
     const khoa = docKhoa(c.req.header("authorization") ?? "", c.req.header("x-api-key") ?? "");
     if (!khoa) return c.json({ error: { code: "UNAUTHORIZED", message: UNAUTHORIZED_MESSAGE } }, 401);
 
-    // PB31 — thứ tự: tiền tố khoá (không chạm DB, đứng TRƯỚC đệm khoá) → dấu DB → băm và tra khoá. Chuỗi không mang họ ohk_
-    // không bao giờ là khoá (mọi khoá sinh bằng taoKhoa) → 401 UNAUTHORIZED như trước PB31, nhưng không đọc DB: DB lỗi thì
-    // chuỗi lạ vẫn 401, không 503 (AC-4). authMode đã bảo đảm bản tự khai ở chế độ db.
+    // PB31 — thứ tự: tiền tố khoá (không chạm DB, đứng TRƯỚC đệm khoá) → dấu DB → băm và tra khoá. Chuỗi không mang họ
+    // vnre_live_ hay vnre_test_ (kể cả khoá họ cũ trước PB36) không bao giờ là khoá (mọi khoá sinh bằng taoKhoa) → 401
+    // UNAUTHORIZED như trước PB31, nhưng không đọc DB: DB lỗi thì chuỗi lạ vẫn 401, không 503 (AC-4). authMode đã bảo đảm bản
+    // tự khai ở chế độ db.
     const ban = moiTruongBan() as MoiTruongBan;
     const loaiCuaKhoa = loai(khoa);
     if (loaiCuaKhoa === null) return c.json({ error: { code: "UNAUTHORIZED", message: UNAUTHORIZED_MESSAGE } }, 401);
