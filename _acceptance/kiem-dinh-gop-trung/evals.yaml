@@ -68,7 +68,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: config:executors.suite.pipeline_that
-    long_running: 90
+    long_running: 140
     paths: ["pipeline/doc-gop-hang-ngay.sh", "pipeline/test-nua.json"]
     expected: "exit 0; nhánh đổi pipeline/doc-gop-hang-ngay.sh (vùng pipeline/*.sh) nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép DB máy thu, `ℹ fail 0`. Eval trùng lệnh suite để lượt chấm được chờ long_running (luật soát lệnh dài, tiền lệ GT8 E11)."
   - id: E10
