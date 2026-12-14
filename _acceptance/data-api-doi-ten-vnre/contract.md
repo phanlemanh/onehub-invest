@@ -139,3 +139,5 @@ Không chạy quét hình thái: bài liệt kê chỗ chữ, đã đếm bằng
 - Gap-probe 13/12 (`gap-probe.md`): 1 P0, 4 P1, 3 P2, đều đã sửa vào hợp đồng và phép đo; P0 thành Hỏi-3 và AC-10.
 - Rủi ro (đường T3): đổi họ khoá là đổi phần kiểm khoá; khoá `ohk_` nào đã cấp lúc gộp sẽ thôi chạy (Hỏi-2). DB máy thu 12/12:
   `api_keys` 0 dòng; cloud: giám sát báo 0 khoá thật — S4 đếm lại trước khi gộp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-3: ai đã dựng bản thử data-api bằng docker compose trước khi đổi tên DB sẽ phải dựng lại từ đầu (volume cũ không có DB vnre).
