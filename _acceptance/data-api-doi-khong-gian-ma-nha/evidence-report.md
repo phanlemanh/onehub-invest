@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6d1e50075fafa5d1e765b74ec87b9683f8a456e2
+verified_commit: a9e3738e5fd844928a0d6eafc642a70d62261eda
 human_signoff: Mạnh 2026-12-14
 ---
 
@@ -180,3 +180,7 @@ Round 4 (vượt trần, Mạnh đồng ý 14/12): sửa docs/ops/cap-khoa-doi-t
 ### Re-pin lần 1 — 2026-12-14, do main đi tiếp (GT4 #770, PB39 #771) chạm paths E6, E9 — ghim lại tại 6d1e5007
 run_id: repin-20261214T141027Z-31116
 sha: 6d1e50075fafa5d1e765b74ec87b9683f8a456e2 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-12-14, do Auto-fix CKNG-1 (a9e3738e) chạm paths E9 — ghim lại tại a9e3738e
+run_id: repin-20261214T155346Z-53031
+sha: a9e3738e5fd844928a0d6eafc642a70d62261eda · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
