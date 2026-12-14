@@ -5,9 +5,9 @@ slug: data-api-trien-khai-ban-mau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
-approved_by: Mạnh
-approved_at: 2026-12-14
+status: draft
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-14-data-api-trien-khai-ban-mau-design.md
 ---
 
@@ -93,6 +93,13 @@ có dòng dấu `data_api_dataset = 'test'`); **DB thật** = DB dựng từ `db
   liệu thiết kế, `_acceptance/config.yaml` và tệp sinh của lộ trình; không đổi `data-api/src/**`, `data-api/api/**`, `vercel.json`,
   `db/schema.sql`, `seed.sql`, `README.md`.
 
+### AC-10: Lệnh dựng và lệnh soát chạy thật khi gọi qua đường tắt
+- **Given** DB mẫu dựng bằng AC-1 và một thư mục tạm có đường tắt (symlink) trỏ thư mục `data-api/scripts/`
+- **When** chạy `node <đường tắt>/kiem-db-ban-mau.mjs` và `node <đường tắt>/dung-db-ban-mau.mjs` (không cờ)
+- **Then** lệnh soát in từng ô ĐẠT và thoát 0 như khi chạy qua đường thật; lệnh dựng in kế hoạch như khi chạy qua đường thật;
+  không lệnh nào thoát 0 với đầu ra rỗng. Chiều đỏ: bản sao lệnh mang rào cũ (so `import.meta.url` với đường chưa giải đường tắt)
+  chạy qua đường tắt thì in rỗng, và ca đo đỏ gọi tên lệnh.
+
 ## Coverage
 
 Quét hình thái preset test-matrix, chân sản phẩm `[SUY-TỪ-REPO: data-api/src/middleware/auth.ts]` (rào PB31),
@@ -106,6 +113,7 @@ Quét hình thái preset test-matrix, chân sản phẩm `[SUY-TỪ-REPO: data-a
 - Ô kiểm sau triển khai: sáu ô × có/không khoá thử × bản mẫu đúng / bản `test` trỏ DB thật / bản live / bản mở (AC-5, AC-8).
 - Đường tới DB thật: lúc chạy (AC-6, rào PB31) · trong mã (AC-6, quét tĩnh) · trong tài liệu (AC-7).
 - Bước cloud: DB · project Vercel · tên miền · khoá thử đầu tiên × lời riêng × cách lùi (AC-7, AC-8).
+- Đường gọi lệnh: đường thật · đường tắt (AC-10; thêm ở Cổng Bằng chứng vòng 1, Ngoài-1).
 - Ranh với PB37 và bản live (AC-9).
 - Số trên DB máy thu: không đọc — vòng không chạm dữ liệu thật; mọi ô dựng trên cụm dùng một lần.
 
@@ -131,3 +139,9 @@ Quét hình thái preset test-matrix, chân sản phẩm `[SUY-TỪ-REPO: data-a
   chấm và lượt ký riêng; tới lúc đó hàng PB38 chưa xong (Hỏi-5).
 
 - Lệnh, khoá và DB mẫu đều nằm trong kho công khai qua `/sync-public`: tệp mới không chứa tên nguồn thật, máy chủ hay khoá thật.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-2: ô /v1/markets của lệnh kiểm sau triển khai chưa có ca đỏ cho danh sách thị trường trống hay có mã lạ.
+  - Ngoài-3: phép thử chống lộ thông tin kết nối của lệnh dựng mới đối chứng đỏ cho mật khẩu, chưa cho tên máy chủ.
+  - Ngoài-4: bộ đếm câu dữ liệu của AC-6 đối chứng bằng tổng ba đường, chưa chứng minh thấy được từng đường riêng.
+  - Ngoài-5: tính chỉ đọc của lệnh soát đo trên hàm mở kết nối, chưa đo qua chính lệnh.

@@ -1,71 +1,68 @@
 {
- "feature_plain": "Đối tác có một địa chỉ bản mẫu riêng (đề xuất sandbox.vnre.io): gọi bằng khoá thử vnre_test_ là nhận dữ liệu mẫu, không bao giờ chạm dữ liệu thật.",
- "will_do": [
-  {
-   "id": "AC-2",
-   "p": "Sẽ KHÔNG ghi gì khi lệnh dựng được trỏ vào một DB dữ liệu thật — nó dừng và nói rõ lý do."
-  },
-  {
-   "id": "AC-3",
-   "p": "Sẽ có lệnh soát chỉ đọc nói DB bản mẫu chỉ có bảng và dòng của dữ liệu mẫu, lệch ô nào thì gọi tên ô đó."
-  },
-  {
-   "id": "AC-4",
-   "p": "Sẽ giữ bảng số dòng kỳ vọng khớp với tệp dữ liệu mẫu; ai sửa dữ liệu mẫu mà quên cập nhật thì test đỏ và chỉ lệnh sửa."
-  },
-  {
-   "id": "AC-5",
-   "p": "Sẽ có lệnh kiểm sau triển khai sáu ô: sống, trang tài liệu mang tên VNRE, khoá thử nhận dữ liệu mẫu, khoá thật bị từ chối, không khoá bị từ chối."
-  },
-  {
-   "id": "AC-6",
-   "p": "Sẽ chặn mọi đường từ bản mẫu tới DB thật: trỏ nhầm thì từ chối phục vụ, và trong mã không có địa chỉ DB nào."
-  },
-  {
-   "id": "AC-7",
-   "p": "Sẽ có hướng dẫn từng bước cho phần cloud, mỗi bước cloud dừng xin lời anh và có cách lùi."
-  },
-  {
-   "id": "AC-8",
-   "p": "Sẽ chỉ coi việc xong khi địa chỉ bản mẫu thật và DB cloud của nó qua hai lệnh kiểm."
-  },
-  {
-   "id": "AC-9",
-   "p": "Sẽ chỉ thêm tệp mới; không đụng mã đang chạy, cấu hình Vercel, dữ liệu mẫu hay README mà PB37 đang sửa."
-  }
- ],
- "wont_do": [
-  {
-   "id": "AC-1",
-   "p": "Lệnh dựng DB mẫu mặc định chỉ chạy thử; chỉ ghi khi DB trống, chạy lại trên DB mẫu thì không ghi đè."
-  },
-  {
-   "id": "OOS-1",
-   "p": "Chưa ghi địa chỉ bản mẫu vào README hay trang tài liệu — làm sau khi tên miền có."
-  },
-  {
-   "id": "OOS-2",
-   "p": "Chưa cấp khoá thử từ trang Ops — việc riêng."
-  },
-  {
-   "id": "OOS-3",
-   "p": "Không thêm dữ liệu mẫu ngoài tệp mẫu hiện có."
-  },
-  {
-   "id": "OOS-4",
-   "p": "Chưa có theo dõi, cảnh báo, hạn mức riêng cho bản mẫu."
-  },
-  {
-   "id": "OOS-5",
-   "p": "Không đổi biến hay cấu hình của bản API đang chạy."
-  }
- ],
- "scope_plain": "Vòng này làm phần trong kho; bốn việc cloud chờ lời riêng của anh từng bước.",
- "decisions": [
-  {
-   "id": "E8",
-   "q": "Hướng dẫn phần cloud đã đủ để người chưa làm lần nào làm theo chưa?",
-   "why": "Ba giám khảo cùng nói «chưa chắc»: bước 6 đổi thư mục làm lệnh kiểm sau đó chạy sai chỗ, chưa ghi điều kiện cài đặt (npm, psql), chưa nói ai bấm trên Vercel và ai sửa tên miền. Máy khuyên trả lại để sửa hướng dẫn, rồi chấm lại vòng 2."
-  }
- ]
+  "feature_plain": "Đối tác có một địa chỉ bản mẫu riêng (đề xuất sandbox.vnre.io): gọi bằng khoá thử vnre_test_ là nhận dữ liệu mẫu, không bao giờ chạm dữ liệu thật.",
+  "will_do": [
+    {
+      "id": "AC-2",
+      "p": "Sẽ KHÔNG ghi gì khi lệnh dựng được trỏ vào một DB dữ liệu thật — nó dừng và nói rõ lý do."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ có lệnh soát chỉ đọc nói DB bản mẫu chỉ có bảng và dòng của dữ liệu mẫu, lệch ô nào thì gọi tên ô đó."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ giữ bảng số dòng kỳ vọng khớp với tệp dữ liệu mẫu; ai sửa dữ liệu mẫu mà quên cập nhật thì test đỏ và chỉ lệnh sửa."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ có lệnh kiểm sau triển khai sáu ô: sống, trang tài liệu mang tên VNRE, khoá thử nhận dữ liệu mẫu, khoá thật bị từ chối, không khoá bị từ chối."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ chặn mọi đường từ bản mẫu tới DB thật: trỏ nhầm thì từ chối phục vụ, và trong mã không có địa chỉ DB nào."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ có hướng dẫn từng bước cho phần cloud, mỗi bước cloud dừng xin lời anh và có cách lùi."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ chỉ coi việc xong khi địa chỉ bản mẫu thật và DB cloud của nó qua hai lệnh kiểm."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ chỉ thêm tệp mới; không đụng mã đang chạy, cấu hình Vercel, dữ liệu mẫu hay README mà PB37 đang sửa."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ cho lệnh dựng và lệnh soát DB mẫu chạy thật khi gọi qua đường tắt (symlink), không còn báo xong mà không làm gì."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-1",
+      "p": "Lệnh dựng DB mẫu mặc định chỉ chạy thử; chỉ ghi khi DB trống, chạy lại trên DB mẫu thì không ghi đè."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Chưa ghi địa chỉ bản mẫu vào README hay trang tài liệu — làm sau khi tên miền có."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Chưa cấp khoá thử từ trang Ops — việc riêng."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không thêm dữ liệu mẫu ngoài tệp mẫu hiện có."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Chưa có theo dõi, cảnh báo, hạn mức riêng cho bản mẫu."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không đổi biến hay cấu hình của bản API đang chạy."
+    }
+  ],
+  "scope_plain": "Vòng này làm phần trong kho; bốn việc cloud chờ lời riêng của anh từng bước."
 }
