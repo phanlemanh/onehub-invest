@@ -1,0 +1,30 @@
+NOTICE:  database "oneinvest_gt2_chan_e6" does not exist, skipping
+  DB thử oneinvest_gt2_chan_e6 dựng từ oneinvest_suite_gt2r5
+  ANALYZE oneinvest_gt2_chan_e6: 5s
+  kho ảnh tạm: 200 lần đăng · 397 bài có media_files · 354 tệp
+  doc-anh @ gt2-ban-tam.9TcZGI: 364968 khoá
+  doc-anh @ cham2-gt2: 364968 khoá
+== thước gốc
+  số khoá so: 360061 (tap: 53) · lệch: 6 · bỏ vì có album: 4907 · lệch đầu: tap:0025a97b58c4188ddfd3c89ec2d66498
+  lệch (tối đa 5): tap:0025a97b58c4188ddfd3c89ec2d66498, tap:0047a1fad4ca979e64379a1980642e6b, tap:0052a448ad263b13020e1c0e185e69d8, tap:00a500e00434c9722c661ef784cabe14, tap:00b150f3a3fccb72300306b178d0fb3a
+/private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/43362432-be13-47b2-86c8-ee11f6c661f0/scratchpad/gt2r5/e6/tr-4.json: 53 bài
+/private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/43362432-be13-47b2-86c8-ee11f6c661f0/scratchpad/gt2r5/e6/sa-4.json: 53 bài
+== trần 4
+0025a97b58c4188ddfd3c89ec2d66498: trước 3 ảnh [ghep,ghep,ghep] · sau 3 ảnh [ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 3
+0047a1fad4ca979e64379a1980642e6b: trước 2 ảnh [ghep,ghep] · sau 2 ảnh [ghep,ghep] · cùng tập, khác thứ tự · chung 2
+0052a448ad263b13020e1c0e185e69d8: trước 4 ảnh [ghep,ghep,ghep,ghep] · sau 4 ảnh [ghep,ghep,ghep,ghep] · khác tập · chung 3
+00a500e00434c9722c661ef784cabe14: trước 4 ảnh [ghep,ghep,ghep,ghep] · sau 4 ảnh [ghep,ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 4
+00b150f3a3fccb72300306b178d0fb3a: trước 4 ảnh [ghep,ghep,ghep,ghep] · sau 4 ảnh [ghep,ghep,ghep,ghep] · khác tập · chung 3
+00cc968209a8ea67ce08e17b37f325bf: trước 4 ảnh [ghep,ghep,ghep,ghep] · sau 4 ảnh [ghep,ghep,ghep,ghep] · khác tập · chung 1
+so 53 · lệch 6 · chỉ thứ tự 3 · khác tập 3
+/private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/43362432-be13-47b2-86c8-ee11f6c661f0/scratchpad/gt2r5/e6/tr-1000.json: 53 bài
+/private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/43362432-be13-47b2-86c8-ee11f6c661f0/scratchpad/gt2r5/e6/sa-1000.json: 53 bài
+== trần 1000
+0025a97b58c4188ddfd3c89ec2d66498: trước 3 ảnh [ghep,ghep,ghep] · sau 3 ảnh [ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 3
+0047a1fad4ca979e64379a1980642e6b: trước 2 ảnh [ghep,ghep] · sau 2 ảnh [ghep,ghep] · cùng tập, khác thứ tự · chung 2
+0052a448ad263b13020e1c0e185e69d8: trước 5 ảnh [ghep,ghep,ghep,ghep,ghep] · sau 5 ảnh [ghep,ghep,ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 5
+00a500e00434c9722c661ef784cabe14: trước 4 ảnh [ghep,ghep,ghep,ghep] · sau 4 ảnh [ghep,ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 4
+00b150f3a3fccb72300306b178d0fb3a: trước 5 ảnh [ghep,ghep,ghep,ghep,ghep] · sau 5 ảnh [ghep,ghep,ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 5
+00cc968209a8ea67ce08e17b37f325bf: trước 7 ảnh [ghep,ghep,ghep,ghep,ghep,ghep,ghep] · sau 7 ảnh [ghep,ghep,ghep,ghep,ghep,ghep,ghep] · cùng tập, khác thứ tự · chung 7
+so 53 · lệch 6 · chỉ thứ tự 6 · khác tập 0
+CHẨN ĐOÁN XONG

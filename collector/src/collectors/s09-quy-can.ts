@@ -32,12 +32,14 @@ const TRA_LAI = [5000, 15000, 30000];
 
 const ngu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type KetQua = { j: Record<string, unknown> | null; status: number; loi?: string };
+type KetQua = { j: Record<string, unknown> | null; status: number; loi?: string; soGui: number };
 
-/** GỌI MỘT LỜI — ném {CHAN} khi 403/429; thử lại 3 lần cho mạng/5xx rồi trả loi. */
+/** GỌI MỘT LỜI — ném {CHAN} khi 403/429; thử lại cho mạng/5xx NHƯNG KHÔNG BAO GIỜ
+ *  gửi quá nganSach (0312-23 lần 2: goiMotLan biết ngân sách còn lại — trần là
+ *  số lần gửi tối đa, cả lời thử lại). soGui = số lần gửi HTTP thật. */
 async function goiMotLan(
   ch: string, duong: string, than: string, signal: AbortSignal,
-  ctx: CollectContext,
+  ctx: CollectContext, nganSach: number,
 ): Promise<KetQua> {
   for (let lucThu = 0; ; lucThu++) {
     try {
@@ -53,13 +55,19 @@ async function goiMotLan(
       }
       let j: Record<string, unknown> | null = null;
       try { j = JSON.parse(text) as Record<string, unknown>; } catch { /* payload lạ → j null */ }
-      return { j, status: r.status };
+      // 0312-23 lần 3: 5xx là lời HỎNG — ghi loi tường minh (trước đây meta.loi null),
+      // collect đếm vào failed + nêu dự án hỏng trong notes
+      if (r.status >= 500) return { j: null, status: r.status, loi: `HTTP ${r.status}`, soGui: lucThu + 1 };
+      return { j, status: r.status, soGui: lucThu + 1 };
     } catch (e) {
       const chan = (e as { CHAN?: number })?.CHAN;
       if (chan) throw e;
-      if (lucThu < TRA_LAI.length) { await ngu(TRA_LAI[lucThu]); continue; }
-      ctx.log(`endpoint kênh S09 lỗi mạng: ${String((e as Error)?.message ?? e)}`);
-      return { j: null, status: 0, loi: String((e as Error)?.message ?? e) };
+      // hết ngân sách thì không thử lại nữa — tổng gửi không vượt trần
+      if (lucThu + 1 >= nganSach || lucThu >= TRA_LAI.length) {
+        ctx.log(`endpoint kênh S09 lỗi mạng: ${String((e as Error)?.message ?? e)} (đã gửi ${lucThu + 1}/${nganSach} theo ngân sách)`);
+        return { j: null, status: 0, loi: String((e as Error)?.message ?? e), soGui: lucThu + 1 };
+      }
+      await ngu(TRA_LAI[lucThu]);
     }
   }
 }
@@ -122,16 +130,26 @@ export const s09QuyCan: Collector = {
     let soLoi = 0, soLuoc = 0;
     const tinh = { duAnCoCan: 0, tongCanNguon: 0, tongCanNhan: 0 };
     let biChan: number | null = null;
+    let catTran: string | null = null; // 0312-23 lần 2: dự án chưa thu/thu dở khi cắt vì trần
 
-    for (const d of duAn) {
+    for (let viTri = 0; viTri < duAn.length; viTri++) {
+      const d = duAn[viTri];
       let trang = 0, daLay = 0, tong = 0;
+      try {
       while (true) {
-        if (gioiHan && soLuoc >= gioiHan) break;
+        const nganSachCon = gioiHan ? gioiHan - soLuoc : Number.MAX_SAFE_INTEGER;
+        if (nganSachCon <= 0) break;
         beatKhoa(ctx.paths.stateDir);
         await ctx.rateLimit.take();
         const r = await goiMotLan(ch, `${ep}?page=${trang}&size=${SIZE}`,
-          mau.replace("<id>", JSON.stringify(d.id)), AbortSignal.timeout(20_000), ctx);
-        soLuoc++;
+          mau.replace("<id>", JSON.stringify(d.id)), AbortSignal.timeout(20_000), ctx, nganSachCon);
+        soLuoc += r.soGui; // trần đếm cả lời thử lại — goiMotLan tự chặn theo ngân sách
+        if (r.loi) {
+          // 0312-23 lần 3: lời hỏng (5xx/mạng hết thử lại) phải ĐẾM vào failed
+          // và nêu dự án hỏng trong notes — không được im lặng như lượt lành
+          soLoi++;
+          loiNguon.push(`dự án ${d.id} hỏng: ${r.loi} (trang ${trang})`);
+        }
         const ds = hom(r.j);
         tong = Number((r.j?.meta as { total?: number } | undefined)?.total ?? 0);
         items.push({
@@ -144,9 +162,36 @@ export const s09QuyCan: Collector = {
         trang++;
         await ngu(NHAP_MS);
       }
+      } catch (e) {
+        const chan = (e as { CHAN?: number })?.CHAN;
+        if (!chan) throw e;
+        // 403/429: NÉM KÈM phần đã thu + coverage notes nêu rõ phần chưa thu —
+        // lượt dừng không được mất items, phần cắt không bị hiểu là hết căn
+        biChan = chan;
+        const chuaThu = duAn.slice(viTri + 1).map((x) => x.id);
+        const cat = [`chưa thu (bị chặn tại đây): ${chuaThu.join(", ") || "(không còn)"}`,
+          `dự án đang thu dở: ${d.id} trang ${trang} nhận ${daLay}/${tong}`];
+        const coverage = {
+          discovered: items.length, captured: items.length, failed: soLoi,
+          methods: { "ep-danh-muc-can": soLuoc } as Record<string, number>,
+          notes: [
+            `quỹ căn ${duAn.length} dự án (danh sách TSV) · nhịp ${NHAP_MS}ms · trang từ 0 · payload nguyên văn`,
+            ...loiNguon, `bị chặn HTTP ${chan}`, ...cat,
+          ],
+        };
+        throw Object.assign(new Error(`CHAN-${chan}: endpoint kênh S09 (giữ ${items.length} item đã thu)`),
+          { items, coverage });
+      }
       if (tong > 0) { tinh.duAnCoCan++; tinh.tongCanNguon += tong; }
       tinh.tongCanNhan += daLay;
-      if (gioiHan && soLuoc >= gioiHan) { ctx.log(`đủ trần ${gioiHan} lời — dừng`); break; }
+      if (gioiHan && soLuoc >= gioiHan) {
+        // cắt vì trần phải KHAI RÕ dự án chưa thu/thu dở — không hiểu nhầm là hết căn
+        const chuaThu = duAn.slice(viTri + 1).map((x) => x.id);
+        catTran = `CẮT vì trần ${gioiHan} lời (${soLuoc} lần gửi): chưa thu [${chuaThu.join(", ") || "(không còn)"}]` +
+          ` · ${d.id} thu được ${daLay}/${tong || "?"} căn trang ${trang}`;
+        ctx.log(catTran);
+        break;
+      }
     }
     const coverage = {
       discovered: items.length, captured: items.length, failed: soLoi,
@@ -154,9 +199,10 @@ export const s09QuyCan: Collector = {
       notes: [
         `quỹ căn ${duAn.length} dự án (danh sách TSV) · nhịp ${NHAP_MS}ms · trang từ 0 · payload nguyên văn`,
         ...loiNguon, ...(biChan ? [`bị chặn HTTP ${biChan}`] : []),
+        ...(catTran ? [catTran] : []),
       ],
     };
-    void loiNguon; void biChan;
+    void biChan;
     return { items, coverage };
     } finally { traKhoa(ctx.paths.stateDir); }
   },

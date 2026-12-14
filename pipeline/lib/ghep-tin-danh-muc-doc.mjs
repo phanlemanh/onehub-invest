@@ -10,19 +10,53 @@ export const PROMPT_VERSION_DOC = "dg3-s03-v3";
 export const THU_TU_NGUON = Object.freeze(["A", "B", "C", "F", "D", "G"]);
 /** Lý do của tin chưa gắn, lấy lý do đứng trước khi các bài khác nhau. */
 const THU_TU_LY_DO = Object.freeze(["mo-ho", "ngoai-danh-ba", "chu-model-khac", "bai-nhieu-can", "chu-nhieu-toa", "chu-nhieu-vung", "model-nhieu-toa",
-  "model-nhieu-vung", "trich-khong-co-ten", "chi-luat", "nguon-tat", "khong-neu"]);
+  "model-nhieu-vung", "du-an-con", "trich-khong-co-ten", "chi-luat", "nguon-tat", "khong-neu"]);
+
+/**
+ * Dự án mà luật gắn xét tin (DA75): hai khu của mẫu nhãn PL35 cộng Smart City. KHU_SLUG giữ hai khu vì mẫu nhãn cần đúng hai.
+ */
+export const DU_AN_GAN = Object.freeze([KHU_SLUG.op1, KHU_SLUG.gp, "vinhomes-smart-city"]);
+/**
+ * Hệ dự án (DA75): dự án con nằm trong dự án cha mà danh bạ chưa nối cha (0/344 dự án có cha, DA38 sẽ đúc). Danh bạ của cha nhận
+ * dự án con như một vùng con. Dự án con đã có `parent_id` trỏ cha thì tự vào cây, không cần dòng ở đây.
+ * Masteri Waterfront trong OP1: lời Mạnh 18/11 «Mở rộng hệ sang OP1» (ghi_chu DA38). Lumière Evergreen trong Smart City: Mạnh duyệt
+ * Hỏi-1 ở Cổng Phạm vi DA75 (30/11).
+ */
+export const HE_DU_AN_CON = Object.freeze({
+  [KHU_SLUG.op1]: Object.freeze(["s09-masteri-waterfront-d6e2befe"]),
+  "vinhomes-smart-city": Object.freeze(["s09-lumiere-evergreen-e5a58aa1"]),
+});
+
+/**
+ * Danh bạ một dự án từ dòng đã đọc (hàm thuần). Nút có `parent_id` trong `conIds` là dự án con khai trong hệ: treo thẳng dưới dự án.
+ * Dự án con không là đích mức vùng: trigger của `field_assertions` chỉ nhận nút phân khu, một dòng sai làm lùi cả lượt gắn.
+ * @param {string} id @param {{id: string, parent_id: string|null, name: string, aliases: string[]|null, nghi: boolean, node_type?: string}[]} nut
+ * @param {{key: string, upi: string, vung: string, ten: string[]|null}[]} toa @param {Set<string>} [conIds]
+ */
+export function danhBaDuAn(id, nut, toa, conIds = new Set()) {
+  const cha = (n) => (n.parent_id === id || conIds.has(n.id) ? null : n.parent_id);
+  return dungDanhBa({
+    toa: toa.map((b) => ({ key: b.key, upi: b.upi, vung_id: b.vung === id ? null : b.vung, ten: b.ten ?? [] })),
+    // Nút đã nghỉ không còn nhận tên nhưng vẫn ở trong cây, để toà và vùng con dưới nó đi lên được nút giữ lại.
+    vung: nut.map((n) => ({ id: n.id, cha_id: cha(n), ten: n.nghi ? [] : [n.name, ...(n.aliases ?? [])].filter(Boolean),
+      dich: !(n.node_type === "project" || conIds.has(n.id)) })),
+  });
+}
 
 /** Danh bạ của các dự án trong phạm vi, khoá là id nút dự án dạng chuỗi. */
-async function docDanhBa(c) {
-  const { rows: duAn } = await c.query(`SELECT id::text AS id FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1)`, [Object.values(KHU_SLUG)]);
+async function docDanhBa(c, { duAnGan = DU_AN_GAN, heDuAn = HE_DU_AN_CON } = {}) {
+  const { rows: duAn } = await c.query(`SELECT id::text AS id, slug FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1)`, [[...duAnGan]]);
   const ra = new Map();
-  for (const { id } of duAn) {
+  for (const { id, slug } of duAn) {
+    const { rows: con } = await c.query(
+      `SELECT id::text FROM asset_nodes WHERE node_type = 'project' AND slug = ANY ($1) AND id <> $2::bigint`, [[...(heDuAn[slug] ?? [])], id]);
+    const conIds = new Set(con.map((r) => r.id));
     const { rows: nut } = await c.query(
       `WITH RECURSIVE con AS (
-         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, 1 AS sau FROM asset_nodes n WHERE n.parent_id = $1::bigint
+         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, n.node_type, 1 AS sau FROM asset_nodes n WHERE n.parent_id = $1::bigint OR n.id = ANY ($2::bigint[])
          UNION ALL
-         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, con.sau + 1 FROM asset_nodes n JOIN con ON n.parent_id = con.id WHERE con.sau < 16)
-       SELECT id::text, parent_id::text, name, aliases, COALESCE((meta ->> 'nghi')::boolean, false) AS nghi FROM con`, [id]);
+         SELECT n.id, n.parent_id, n.name, n.aliases, n.meta, n.node_type, con.sau + 1 FROM asset_nodes n JOIN con ON n.parent_id = con.id WHERE con.sau < 16)
+       SELECT DISTINCT id::text, parent_id::text, name, aliases, node_type::text AS node_type, COALESCE((meta ->> 'nghi')::boolean, false) AS nghi FROM con`, [id, [...conIds]]);
     const { rows: toa } = await c.query(
       // Nút vùng hiệu lực của toà lấy từ v_toa_nut_vung (DA36): nhiều toà có cột gốc gắn thẳng vào dự án nhưng thật ra thuộc một phân khu, cụm.
       `SELECT b.building_key AS key, b.upi, v.region_node_id::text AS vung,
@@ -30,11 +64,7 @@ async function docDanhBa(c) {
          FROM buildings b JOIN v_toa_nut_vung v USING (building_key) LEFT JOIN registry_aliases a ON a.object_key = b.building_key
         WHERE b.status = 'active' AND v.region_node_id = ANY ($1::bigint[])
         GROUP BY 1, 2, 3`, [[id, ...nut.map((n) => n.id)]]);
-    ra.set(id, dungDanhBa({
-      toa: toa.map((b) => ({ key: b.key, upi: b.upi, vung_id: b.vung === id ? null : b.vung, ten: b.ten ?? [] })),
-      // Nút đã nghỉ không còn nhận tên nhưng vẫn ở trong cây, để toà và vùng con dưới nó đi lên được nút giữ lại.
-      vung: nut.map((n) => ({ id: n.id, cha_id: n.parent_id === id ? null : n.parent_id, ten: n.nghi ? [] : [n.name, ...(n.aliases ?? [])].filter(Boolean) })),
-    }));
+    ra.set(id, danhBaDuAn(id, nut, toa, conIds));
   }
   return ra;
 }
@@ -44,8 +74,8 @@ async function docDanhBa(c) {
  * @param {import("pg").Client} c
  * @returns {Promise<{ tin: object[], bai: Map<string, {cot: string[], chu: string|null, banDoc: object|null}>, danhBa: Map<string, object> }>}
  */
-export async function docDauVao(c, { offerIds = null } = {}) {
-  const danhBa = await docDanhBa(c);
+export async function docDauVao(c, { offerIds = null, duAnGan, heDuAn } = {}) {
+  const danhBa = await docDanhBa(c, { duAnGan, heDuAn });
   const { rows: tin } = await c.query(
     `SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an
        FROM sale_offers o LEFT JOIN offer_project p USING (offer_id)

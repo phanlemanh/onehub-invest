@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Bản API công khai (data-api) dựng được và chạy được trên Vercel; có lệnh dựng thử tại máy, lệnh kiểm bản đang chạy và lệnh quay về bản trước.",
+  "analyst_plain": "Mọi phép đo của hợp đồng đều xanh trên lượt ghim lại ở máy M5, cả tám bộ kiểm hồi quy cũng xanh. Ở vòng chấm trước trên Mac mini có một ca test phần agent đỏ vì lỗi của chính test đó có sẵn trên nhánh chính (đang sửa ở PR #729); hàng này không đụng phần agent. Phần triển khai thật lên Vercel và khoá khách thật chưa đo, vì cần làm sau khi gộp và cần lời riêng của anh."
+}

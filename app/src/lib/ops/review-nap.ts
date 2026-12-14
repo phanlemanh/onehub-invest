@@ -5,6 +5,7 @@
  */
 import type { User } from "@/lib/auth";
 import { pool } from "@/lib/db";
+import { ganTenToa } from "./review-can-lech";
 import { loadReviewContext } from "./review-context";
 import { KHONG_DONG_BANG_SQL } from "./review-dong-bang";
 import { loadReviewMedia, stripEvidenceImages } from "./review-media";
@@ -20,6 +21,6 @@ export async function loadReviewQueue(user: User) {
   const items = rows.map((r) => toReviewItem(r, stripEvidenceImages(r.evidence)));
   // Ảnh tin: ảnh đã tải cho vai Vận hành, URL gốc chỉ admin (PL3); một truy vấn cho cả hàng duyệt.
   // Toàn văn + căn cứ từng trường (PL3): một truy vấn.
-  const [media, context] = await Promise.all([loadReviewMedia(rows, user), loadReviewContext(rows)]);
-  return { items, media, context };
+  const [media, context, coTen] = await Promise.all([loadReviewMedia(rows, user), loadReviewContext(rows), ganTenToa(items)]);
+  return { items: coTen, media, context };
 }

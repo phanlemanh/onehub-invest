@@ -1,0 +1,28 @@
+{
+  "feature_plain": "Tin căn hộ S03 của nhóm có quy ước toà đã đo đạt sẽ được gắn toà theo bí danh nhóm hay dùng, nên ô «Định vị toà» trên màn tăng; chữ bài luôn thắng, tắt quy ước thì toà rút theo. Toà do GCQ2 suy ra sẽ lên cloud qua offer_registry_link; số dòng ước chờ lượt đo trên M5, Mạnh chưa nói được thì không áp.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ quyết ghi hay không ghi toà cho từng bài theo một bảng ca viết trước: chỉ ghi khi quy ước toà của nhóm đã đạt, bài chưa tự nêu toà, toà còn hoạt động và thuộc dự án của nhóm; mỗi ca không ghi có lý do riêng."},
+    {"id": "AC-2", "p": "Sẽ ghi mỗi tin hợp lệ đúng một dòng «toà suy ra từ quy ước» kèm mã thẻ, phiên bản, băm; chạy lại không sinh dòng mới, không lộ khoá hay tên nhóm."},
+    {"id": "AC-3", "p": "Sẽ rút toà khi quy ước tắt, lên phiên bản mới chưa đo, hay thẻ nhóm bị bác/nghỉ; bật lại thì ra đúng như lần đầu."},
+    {"id": "AC-5", "p": "Sẽ nhường chữ bài: bài nêu toà sau đó thì toà quy ước rút; nếu lỡ có cả hai, màn vẫn hiện toà của chữ bài, không báo xung đột."},
+    {"id": "AC-7", "p": "Sẽ chạy trong lượt nạp đêm ngay sau bước ghép toà, máy thiếu bảng hay lỗi thì báo một dòng và không làm hỏng lượt."},
+    {"id": "AC-8", "p": "Sẽ có bộ rà chặn mọi thay đổi ra ngoài vùng: không ghi cột chuẩn, thẻ, quy ước, nhãn; không đổi mã đường lên cloud (dữ liệu toà suy ra vẫn theo đường có sẵn lên cloud); không thêm tên nguồn thật."},
+    {"id": "AC-9", "p": "Sẽ đo trên bản chép dữ liệu thật: số tin S03 gắn toà trước/sau (từ 3.648), chạy lại không đổi, tắt về số cũ, 0 ca quy ước đè chữ bài; có nhóm đạt mà số không tăng, hay 0 nhóm đạt, thì đỏ."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Sẽ KHÔNG đổi một dòng nào của tin thuộc nhóm chưa bật hay chưa có quy ước."},
+    {"id": "AC-6", "p": "Sẽ cho màn nhận toà chỉ đến từ quy ước (tin chưa có toà nào khác), không nhận toà đã nghỉ; máy chưa áp thay đổi thì màn giữ như cũ."},
+    {"id": "OOS-1", "p": "KHÔNG làm lại dự án, phân khu từ nhóm — thẻ địa chỉ nhóm (TG2) đã ghi."},
+    {"id": "OOS-2", "p": "KHÔNG đổi giá số trơn theo quy ước — cần trục phát biểu giá riêng."},
+    {"id": "OOS-3", "p": "KHÔNG che tầng theo quy ước — chưa có nhãn tầng để đo."},
+    {"id": "OOS-4", "p": "KHÔNG làm màn xem quy ước hay nhãn «suy ra từ quy ước» trên Ops/Invest."},
+    {"id": "OOS-5", "p": "KHÔNG áp lên máy thu trong vòng này — áp sau khi gộp, theo lời ký Cổng Bằng chứng."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Ngưỡng bật: «đạt» của GCQ1 chỉ bằng 95% khi nhóm có khoảng 30 nhãn; nhóm nhiều nhãn có thể bật ở 85–87% — đẩy thành Hỏi-2, hợp đồng viết theo lối thêm điều kiện 95%."},
+    {"i": 1, "p": "Dự án từ thẻ nhóm (TG2) đang đi ngoài ngưỡng nên tin nhóm chưa bật vẫn có bậc Định vị nhờ dự án — đẩy thành Hỏi-3; lời «không tính B2» nay ghi rõ chỉ phủ phần toà."},
+    {"i": 2, "p": "Bài thử dựng quy ước bằng tay có thể lệch mã GCQ1 thật — đã sửa: bài thử phải nạp, đo bằng chính lệnh của GCQ1."},
+    {"i": 3, "p": "Thiếu ca thẻ bị bác/nghỉ và toà thuộc dự án khác — đã thêm vào AC-3 và AC-1."},
+    {"i": 4, "p": "Thước dữ liệu thật không có điều kiện đạt dù đây là con số của mốc — đã thêm: có nhóm đạt mà số không tăng, hay 0 nhóm đạt, thì đỏ."}
+  ]
+}

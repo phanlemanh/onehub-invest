@@ -1,0 +1,55 @@
+# Review findings: lop-bai-dang-chung (round 7)
+
+## Trong hợp đồng
+
+(không có) — mục trong hợp đồng của vòng 6 (E10, E11: do-lan-dang đòi cả album cho tin GT9 đúc từ bài chỉ có ảnh, `pipeline/do-lan-dang.mjs:47`) đã đóng: bản sửa 2cbd06862, E10 và E11 vòng 7 xanh (transform thiếu 0), lệnh soát 30/30 ảnh thuộc tin GT9 bài-chỉ-ảnh.
+
+## Ngoài hợp đồng — người quyết ở Gate 2
+
+Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): ca mới về tin GT9 tự dựng lần đăng không chữ thay vì lấy từ lanDang và kemAlbum**
+  Người dùng thấy gì: Một ca kiểm tra về tin dựng từ bài chỉ có ảnh dùng dữ liệu viết tay thay vì dữ liệu do bước ghép thật tạo ra. Nếu bước ghép sau này đổi cách đặt khoá, ca kiểm tra vẫn xanh và có thể không báo lệch ảnh trên màn cho người dùng.
+  Căn cứ: Hiện chỉ là rủi ro kiểm tra yếu đi chứ không làm sai dữ liệu hay màn hình của người dùng, và số liệu hiện tại vẫn khớp nên ghi lại hạn chế là đủ.
+  file: `pipeline/tests/do-lan-dang.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **pipeline/CLAUDE.md chưa cập nhật cho lớp lần đăng: hai dòng ghi sai luật, thiếu lệnh đo mới (r6)**
+  Người dùng thấy gì: Tài liệu hướng dẫn của module vẫn mô tả cách ghép ảnh cũ và chưa nhắc lệnh đo mới. Người hay agent đọc tài liệu có thể hiểu sai cách hệ thống đang ghép ảnh vào tin.
+  Căn cứ: Chỉ làm sai lệch người đọc tài liệu, không ảnh hưởng dữ liệu hay màn hình của người dùng, và sửa lại sau chỉ tốn vài dòng chữ.
+  file: `pipeline/CLAUDE.md`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2: fixture album_meta viết tay đúng khuôn bên đọc, không đi qua bộ nạp GT0 (r6 · tệp đã đổi)**
+  Người dùng thấy gì: Một phép thử về cách đếm ảnh cùng album dùng dữ liệu tự viết, nên nếu cách nguồn ghi mã album đổi thì phép thử này vẫn báo xanh dù số đếm có thể sai.
+  Căn cứ: Chỉ làm một phép thử kém nhạy, các phép thử khác đã dùng dữ liệu thật; không làm mất hay lộ dữ liệu và bổ sung sau rất rẻ.
+  file: `pipeline/tests/do-lan-dang.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 3: probe E11 chỉ kiểm có chuỗi «chưa đủ mẫu» hoặc «Wilson 95%», không kiểm quan hệ với số thẻ n (r6)**
+  Người dùng thấy gì: Bước kiểm báo cáo số trước và sau chỉ xem có in một trong hai dạng kết quả, chưa kiểm in đúng dạng theo số thẻ. Nếu ngưỡng 30 thẻ bị đảo, báo cáo có thể in sai kiểu mà vẫn qua.
+  Căn cứ: Chỉ ảnh hưởng cách đọc con số trong báo cáo nội bộ, không mất dữ liệu, và có thể vá sau với chi phí thấp.
+  file: `_acceptance/lop-bai-dang-chung/probes/so-truoc-sau.sh`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 4: «0 lần gọi ganBaiAnh» là assert âm đứng một mình, không có đối chứng dương (r6)**
+  Người dùng thấy gì: Bước kiểm xác nhận bộ biến đổi ảnh không còn dùng cách ghép cũ chỉ đếm chữ trong mã, nên có thể báo đạt dù mã vẫn dùng cách ghép cũ qua đường khác.
+  Căn cứ: Không ảnh hưởng người dùng trực tiếp, kết quả ghép ảnh thực tế vẫn được so riêng, và vá lại rẻ.
+  file: `_acceptance/lop-bai-dang-chung/probes/ba-noi-truoc-sau.sh`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 6: seed E9 lặng lẽ rơi về collector/dist của checkout chính ở đường dẫn cố định (r6)**
+  Người dùng thấy gì: Khi chấm màn gắn nhãn, dữ liệu thử có thể được dựng bằng bản bộ ghi của thư mục chính thay vì bản đang kiểm mà không báo ra. Kết luận chấm có thể dựa trên bản mã khác bản đang xét.
+  Căn cứ: Chỉ xảy ra ở môi trường chấm nội bộ, không chạm dữ liệu thật hay người dùng; thường hai bản giống nhau nên rủi ro thấp và sửa sau rẻ.
+  file: `pipeline/scripts/gt2-ui-seed.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+## Chưa adversarial-verify (refuter chết)
+
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

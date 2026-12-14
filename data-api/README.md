@@ -44,9 +44,11 @@ npm run dev
 |---|---|---|
 | `DATABASE_URL` | *(see setup below)* | PostgreSQL connection string |
 | `PORT` | `3001` | API port |
-| `DATA_API_KEYS` | *(empty)* | Comma-separated API keys. **Required** outside `NODE_ENV=development` / `NODE_ENV=test` — see [Authentication](#authentication) |
+| `DATA_API_AUTH` | *(unset)* | `db` = check API keys against the `api_keys` table · `off` = no auth (only with `NODE_ENV=development` / `NODE_ENV=test`, never on Vercel) · unset = no auth in development/test, `db` everywhere else — see [Authentication](#authentication) |
+| `DATA_API_ENVIRONMENT` | *(unset)* | **Required whenever keys are checked.** `test` = this deployment serves the sample data (`db/schema.sql` + `seed.sql`) and accepts only test keys (`ohk_test_…`) · `live` = real data, only live keys (`ohk_…`). Exactly `test` or `live`; unset or anything else → `503 AUTH_NOT_CONFIGURED` and the Node server refuses to start — see [Test keys and the sandbox](#test-keys-and-the-sandbox) |
+| `DATA_API_KEYS` | — | **Removed.** API keys live in the database. Setting it makes the API refuse to serve (`503 AUTH_NOT_CONFIGURED`). |
 | `LISTING_KEY_SECRET` | *(empty)* | Secret for the `listingKey` of short-term rentals (HMAC-SHA256). **Required** outside `NODE_ENV=development` / `NODE_ENV=test`: without it the server refuses to start and short-term listings answer `503 LISTING_KEY_NOT_CONFIGURED` |
-| `PUBLIC_URL` | *(empty)* | Public URL for OpenAPI servers list |
+| `PUBLIC_URL` | *(empty)* | Public base URL printed as `servers` in `/openapi.json` (e.g. `https://vnre.io`). Only an `https` URL without credentials, query or fragment is accepted; a trailing slash is dropped. Empty or invalid: `NODE_ENV=development` / `NODE_ENV=test` print `http://localhost:<PORT>`, production omits `servers` (clients then use the address the document was served from). |
 
 ## API Endpoints
 
@@ -66,6 +68,7 @@ npm run dev
 | GET | `/v1/properties/lookup?project=&building=&unitNumber=` | Property: look up ONE unit you already know by project + building + unit number |
 | GET | `/v1/properties/:universalPropertyId` | Property: one building |
 | GET | `/v1/properties/:universalPropertyId/units/:unitKey` | Property: one unit |
+| GET | `/v1/me` | Your API key: data layers, daily caps, usage today, key expiry — does not count against your quota |
 | GET | `/v1/deals` | **410 Gone** — merged into `/v1/listings?minBelowMedianPct=` |
 | GET | `/v1/asset-stats` | **410 Gone** — renamed `/v1/price-stats` |
 
@@ -117,6 +120,14 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `belowMedianPct`, `comparableMedianPricePerArea`, `priceRank` | extension (good-price comparison) | `discountPct`, `medianPerm2`, `rank` (deals) |
 
 Extensions are declared with their DD lookup in `pipeline/mappings.yaml` (`api_extensions.listing`) of the main repo.
+
+`listAgent` (RESO `Property.ListAgent` → `Member`) — **only for API keys whose agreement includes layer `L3`**, and only
+within the client's daily quota of listings with contact (`daily_contact_quota`; internal 20,000, partner 2,000 by default).
+Over the quota the listing is still returned, without `listAgent`; keys without `L3` never see the key at all. Sub-keys:
+`memberFullName`, `memberPreferredPhone` (E.164, `null` when the source number is malformed) and `phoneBasis` (extension:
+`posted` — the number printed on the listing, `linked` — a number matched from another listing of the same seller).
+Responses to `L3` keys carry `X-Contact-Limit` and `X-Contact-Remaining`. Date of birth, gender and messaging-account ids are
+never returned.
 `priceRank` (when the price-rank table is available) keeps the sub-keys `level`, `node`, `n`, `median`, `p20`,
 `percentile`, `label`, `needsVerification`, `metric`, `bedroomsGroup`, `reason`. `meta`: `total`, `limit`, `offset`.
 
@@ -167,28 +178,95 @@ return `503 DIRECTORY_UNAVAILABLE` — today the directory lives only on the col
 
 ## Authentication
 
-Set `DATA_API_KEYS` env with comma-separated keys:
+API keys live in the database (tables `api_clients`, `api_agreements`, `api_keys`, `api_usage_daily` — see `db/schema.sql`).
+Only the SHA-256 of a key is stored; the key itself is shown once, when it is created. Create a client, its agreement and a
+key with:
 
 ```bash
-DATA_API_KEYS=your-api-key-1,your-api-key-2
+DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com [--layers L0,L1,L2,L3] [--het-han 2027-01-01T00:00:00Z]
 ```
 
-Then include in requests:
+The key (`ohk_…`, 47 characters) is printed once on stdout. Then include it in requests:
 
 ```bash
 curl -H "Authorization: Bearer $YOUR_API_KEY" http://localhost:3001/v1/markets
 # or
-curl -H "X-API-Key: your-api-key" http://localhost:3001/v1/markets
+curl -H "X-API-Key: $YOUR_API_KEY" http://localhost:3001/v1/markets
 ```
 
-The API is **closed by default** when no keys are set:
-
-| Environment | `DATA_API_KEYS` empty |
+| Situation | Answer |
 |---|---|
-| `NODE_ENV=development` or `NODE_ENV=test`, not on Vercel | No auth (local development and tests). `npm run dev` sets `NODE_ENV=development` for you. |
-| Anything else — `NODE_ENV=production`, `NODE_ENV` unset, any other value, any Vercel deployment | Every data route answers `503` with `{"error":{"code":"AUTH_NOT_CONFIGURED",…}}`, `/health` answers `503` with `"status":"misconfigured"`, and the Node server (`npm start`, Docker) refuses to start. |
+| No key, unknown key, revoked key (`revoked_at`), expired key (`expires_at`), client `disabled` | `401 UNAUTHORIZED` — one message for every reason |
+| Key whose current agreement does not include the endpoint's data layer (or no current agreement) | `403 LAYER_NOT_GRANTED` |
+| Key tables missing | `503 AUTH_NOT_CONFIGURED` |
+| Database unreachable | `503 AUTH_UNAVAILABLE` |
 
-`/openapi.json` is always served. When keys are set, `/health` and `/openapi.json` need no key and every other route answers `401` without a valid key.
+Revoking a key, disabling a client or closing an agreement takes effect within 30 seconds (lookup cache).
+
+### Test keys and the sandbox
+
+New partners get a **test key** first. It works only on a deployment that declares `DATA_API_ENVIRONMENT=test` and runs on
+the sample database built from `db/schema.sql` + `seed.sql`; live keys work only on `DATA_API_ENVIRONMENT=live`.
+
+```bash
+DATABASE_URL=... npm run khoa:tao -- --org "Acme" --kind partner --by you@example.com --thu   # prints ohk_test_… once
+```
+
+| Situation | Answer |
+|---|---|
+| Test key (`ohk_test_…`) on the live deployment, or live key (`ohk_…`) on the sandbox | `401 KEY_ENVIRONMENT_MISMATCH` — the message names the deployment to use; not counted against your quota |
+| Sandbox not on the sample database, or live deployment pointed at the sample database | `503 DATASET_MISMATCH` on every data route; the Node server refuses to start |
+| Keys checked but `DATA_API_ENVIRONMENT` unset or not exactly `test`/`live` | `503 AUTH_NOT_CONFIGURED`, `/health` `503` |
+
+The sample database carries a one-row marker table, `data_api_dataset` (row `test`); a database built from the real
+migrations never has it. `GET /v1/me` says which kind of key you are using in `data.environment` (`test` or `live`).
+
+### Your key: `GET /v1/me`
+
+Needs a key like every data endpoint (same `401` rules), but carries no data layer and **does not count against your
+daily quota** — it still answers when you have hit the cap. Usage is counted per customer, all keys together, for today in
+Vietnam time; `…Remaining` is the cap minus usage, never below 0. Every agreement sets both daily caps, so `quota` and
+`…Remaining` are `null` only when the key has no active agreement — `layers` is then empty and data requests are refused.
+
+What `usage.calls` counts: a request counts once it has passed every check — a valid key, an active agreement, for a route
+that carries a data layer, that layer in your agreement, and calls still below your daily cap — whatever its result after
+that (`404` and `410` included, also for unknown or retired paths). Not counted: any request refused before or at the
+quota check (for example every request made while the key has no active agreement, a `429 DAILY_QUOTA_EXCEEDED` once the
+cap is reached, or a `503 USAGE_UNAVAILABLE` when usage cannot be counted), `/v1/me` itself, and the endpoints that never
+read a key (`/health`, `/openapi.json`, `/docs`).
+
+```json
+{
+  "data": {
+    "environment": "live",
+    "layers": ["L0", "L1", "L2"],
+    "quota": { "dailyCalls": 1000, "dailyContactListings": 50 },
+    "usage": {
+      "day": "2026-12-12",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "calls": 120,
+      "contactListings": 3,
+      "callsRemaining": 880,
+      "contactListingsRemaining": 47,
+      "resetsAt": "2026-12-12T17:00:00.000Z"
+    },
+    "key": { "expiresAt": null }
+  }
+}
+```
+
+The answer never contains the key, its hash or prefix, or any internal id. If the usage counter cannot be read the answer
+is `503` with `{"error":{"code":"USAGE_UNAVAILABLE",…}}`.
+
+The API is **closed by default**:
+
+| Environment | `DATA_API_AUTH` |
+|---|---|
+| `NODE_ENV=development` or `NODE_ENV=test`, not on Vercel | unset or `off` → no auth (local development and tests); `db` → keys required |
+| Anything else — `NODE_ENV=production`, `NODE_ENV` unset, any other value, any Vercel deployment | unset or `db` → keys required, and the Node server refuses to start without the key tables; `off` → misconfigured |
+| Any environment | `DATA_API_AUTH` other than `db`/`off`, or `DATA_API_KEYS` set → every data route answers `503` with `{"error":{"code":"AUTH_NOT_CONFIGURED",…}}`, `/health` answers `503` with `"status":"misconfigured"`, and the Node server refuses to start |
+
+`/openapi.json` is always served; `/health` needs no key.
 
 ## Data layers
 
@@ -202,7 +280,7 @@ carries `x-data-layers` with the four layer descriptions.
 | `L1` | Aggregated market data | `/v1/price-stats`, `/v1/coverage` |
 | `L2` | Individual listings | `/v1/listings`, `/v1/listings/{listingKey}` |
 | `L3` | Seller contact fields inside a listing — field-level, never a route | — |
-| `none` | No data | `/health`, `/openapi.json`, the endpoints that answer `410 GONE` |
+| `none` | No data | `/health`, `/openapi.json`, the endpoints that answer `410 GONE`, and `/v1/me` (key required, see above) |
 
 Closed by default: an endpoint mounted in the app but missing from the table answers
 `503` with `{"error":{"code":"ROUTE_LAYER_NOT_DECLARED",…}}` and its handler never runs. The check runs after
@@ -230,6 +308,40 @@ Key tables:
 2. Set `DATABASE_URL` environment variable
 3. Deploy this repo
 4. Apply `db/schema.sql`, then `seed.sql`
+5. Set `DATA_API_ENVIRONMENT=test` (this database is sample data) and create a test key with `npm run khoa:tao -- … --thu`
+
+### Vercel
+
+`vercel.json` pins the **Hono** framework preset: Vercel builds `src/app.ts` (its default export is the Hono app) into
+one function behind a catch-all route, so `/health`, `/openapi.json` and `/v1/*` are served at the domain root. Set
+`DATABASE_URL` and `DATA_API_ENVIRONMENT=live` for the Production environment (set the variable **before** deploying a version
+that requires it, or every data route answers `503`); leave `DATA_API_AUTH` unset (keys are checked against `api_keys`). A
+sandbox deployment sets `DATA_API_ENVIRONMENT=test` and points `DATABASE_URL` at a database built from `db/schema.sql` +
+`seed.sql`.
+
+Before pushing a change to `vercel.json` or the entry files, build it on your machine the way Vercel will — no deploy,
+no network call to Vercel:
+
+```bash
+node scripts/kiem-vercel-build.mjs        # vercel build in a temp copy, then /health 200 and 401 without a key
+```
+
+After a deployment, and after a rollback, check the live URL:
+
+```bash
+bash scripts/kiem-ban-chay.sh https://<your-domain> <API_VERSION>   # /health 200 with version (= API_VERSION) · /v1/markets without key → 401
+```
+
+Roll back production to the previous deployment that worked:
+
+```bash
+vercel ls onehub-data-api                         # find the previous deployment with status Ready
+vercel rollback <previous-deployment-url> --yes   # production domain points to it again (no rebuild)
+bash scripts/kiem-ban-chay.sh https://<your-domain>
+vercel promote <fixed-deployment-url> --yes       # later: undo the rollback once a fixed build is Ready
+```
+
+After `vercel rollback`, new pushes still build but do not take the production domain until you run `vercel promote`.
 
 ### Docker
 

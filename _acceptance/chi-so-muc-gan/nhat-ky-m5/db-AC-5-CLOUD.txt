@@ -1,0 +1,12 @@
+bat-dau 2026-12-03T11:45:05Z tai { 3.49 3.49 5.03 } :: bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-5-CLOUD
+db-thu: cụm dùng một lần one-invest-db-thu-41669 cổng 127.0.0.1:34091 — dựng cụm + migration 6 s
+✔ DA14-AC-5-CLOUD câu đọc của sync-cloud mang dòng do1-muc-gan nguyên vẹn; s03-moc-ngay bị loại (đối chứng) (125.007125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.287666
+__EXIT=0 7s

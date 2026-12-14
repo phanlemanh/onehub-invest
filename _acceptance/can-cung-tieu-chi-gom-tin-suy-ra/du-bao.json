@@ -1,0 +1,33 @@
+{
+  "ngay_tinh": "2026-12-01",
+  "hang": {
+    "ma": "CG22",
+    "gio_may": [
+      0.7,
+      5.64
+    ],
+    "phan_tram": 2.32
+  },
+  "moc": {
+    "ten": "MS5a — căn giá tốt cấp dự án lên Invest",
+    "bat_dau": "2026-12-01",
+    "hoan_tat": "2026-12-02",
+    "gio_may": [
+      15.119999999999997,
+      63.1
+    ],
+    "gio_cho": 8.61,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "VT0",
+      "CG7",
+      "HG1",
+      "VT1",
+      "PL37",
+      "CG16",
+      "CG19",
+      "CG22"
+    ]
+  }
+}

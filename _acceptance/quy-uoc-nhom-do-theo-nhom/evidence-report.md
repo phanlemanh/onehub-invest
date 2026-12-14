@@ -7,7 +7,7 @@ reason:
 verified_by: phiên chấm M5 (M5.MS5c), chạy tuần tự trên M5 theo lời GS 02/12 (không qua s4-args/Workflow)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cf0232b3985c8b658b4963d66daccac69b8a7e29
+verified_commit: 73d87fdf5bf5df153be1820c553ddc4cd95aefc0
 human_signoff: Mạnh 2026-12-02
 ---
 
@@ -279,3 +279,7 @@ sha: 02b8131f2e2c623c5a6b4ea19c9522561959e253 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-03, do evidence cũ sau khi gộp main
 run_id: repin-20261203T133934Z-86547
 sha: cf0232b3985c8b658b4963d66daccac69b8a7e29 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-03, do evidence cũ sau khi gộp main
+run_id: repin-20261203T222638Z-46741
+sha: 73d87fdf5bf5df153be1820c553ddc4cd95aefc0 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

@@ -160,6 +160,9 @@ async function dungMayThu(schema: string, extra: () => Promise<void> = async () 
   await makeOpsSchema(admin, schema)
   await makeFlowSchema(admin, schema, { fresh: false })
   await admin.query(`INSERT INTO "${schema}".offer_project (offer_id, source, project_node_id, status) VALUES ('o1', 'S03', 1, 'mot_du_an')`)
+  // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+  await admin.query(`INSERT INTO "${schema}".offer_building (offer_id, status, muc) VALUES ('o1', 'gan', 'vung')`)
+  await admin.query(`INSERT INTO "${schema}".offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o1', 'toa', 40)`)
   await admin.query(`INSERT INTO "${schema}".offer_price_rank (offer_id, kind, cap, hang_pct, run_id) VALUES ('o1', 'sale', 'toa', 40, 'sm')`)
   for (const m of CU) await chenMoc(schema, m)
   await extra()
@@ -380,6 +383,9 @@ async function dungBonNgay(): Promise<DataFlow> {
     async () => {
       await duAn("o2")
       await admin.query(`UPDATE ${s}.offer_price_rank SET cap = 'toa' WHERE offer_id = 'o4'`)
+      // CG11: hạng cấp toà đọc bảng riêng 147 (tin gắn vùng để «Khớp toà» giữ 0 như số viết trước).
+      await admin.query(`INSERT INTO ${s}.offer_building (offer_id, status, muc) VALUES ('o4', 'gan', 'vung')`)
+      await admin.query(`INSERT INTO ${s}.offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ('o4', 'toa', 40)`)
     },
     async () => void (await duAn("o4")),
     async () => void (await hang("o2", "du_an")),
@@ -413,7 +419,7 @@ test("SM1-AC-7 đầu-cuối bốn ngày: mức đổi từng ô, cờ đúng ô
     "Khớp trục": { doi: "Không đổi so với hôm trước", dungYen: true },
     "Gắn căn": { doi: "Không đổi so với hôm trước", dungYen: true },
     "Có hạng cấp dự án": { doi: "+1 so với hôm trước", dungYen: true },
-    "Có hạng cấp toà": { doi: "Không đổi so với hôm trước", dungYen: false },
+    "Có hạng cấp phân khu, toà": { doi: "Không đổi so với hôm trước", dungYen: false },
   })
 })
 
@@ -427,7 +433,7 @@ const DF_MOT_NGAY = df([m("2026-11-18", 6890, 5432)])
 const DF_DU_NGAY = df([m("2026-11-16", 6800, 5400), m("2026-11-17", 6880, 5422), m("2026-11-18", 6890, 5432)])
 const DF_DUNG_YEN = df([m("2026-11-15", 6800, 5432), m("2026-11-16", 6850, 5432), m("2026-11-17", 6880, 5432), m("2026-11-18", 6890, 5440)])
 // ON26: sáu ô — Khớp trục, Gắn căn đứng sau Khớp toà.
-const NHAN_O = ["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp toà"]
+const NHAN_O = ["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"]
 
 type Vung = VungMod["MilestoneTrend"]
 async function dung(flow: DataFlow, Comp?: Vung, windowDays = 7) {
@@ -539,7 +545,7 @@ function loiO26(mod: TileMod): string[] {
   const out: string[] = []
   const o = mod.milestoneTiles(CHUOI26, 3)
   const nhan = o.map((t) => t.label)
-  if (JSON.stringify(nhan) !== JSON.stringify(["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp toà"])) out.push(`thứ tự ô: ${nhan.join(", ")}`)
+  if (JSON.stringify(nhan) !== JSON.stringify(["Có dự án", "Khớp toà", "Khớp trục", "Gắn căn", "Có hạng cấp dự án", "Có hạng cấp phân khu, toà"])) out.push(`thứ tự ô: ${nhan.join(", ")}`)
   for (const [key, ten, mong] of [["stack_linked", "Khớp trục", 550], ["unit_linked", "Gắn căn", 57]] as const) {
     const t = o.find((x) => x.key === key)
     if (!t) { out.push(`${ten}: vắng ô`); continue }

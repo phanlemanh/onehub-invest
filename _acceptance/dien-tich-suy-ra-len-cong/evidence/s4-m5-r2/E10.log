@@ -1,0 +1,29 @@
+$ grep -q 'Diện tích · suy ra' CONTEXT.md && node --test app/eslint-plugin-onehub-ui/tests/route-slugs.test.mjs
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T03:31:50Z · tải 8.91/11.31 · 10:31  up 11 days, 15:35, 2 users, load averages: 8.91 11.31 9.57
+▶ slug URL của cây route thật
+  ✔ mọi đoạn tĩnh nằm trong CONTEXT.md hoặc ngoại lệ còn hạn; slug cũ có redirect (4.938917ms)
+✔ slug URL của cây route thật (5.30675ms)
+▶ checkRouteSlugs
+  ✔ route tiếng Anh có trong CONTEXT.md: xanh (0.131292ms)
+  ✔ route tiếng Việt MỚI: đỏ, nêu đúng đoạn (0.088375ms)
+  ✔ đoạn không phải ASCII kebab: đỏ (0.049375ms)
+  ✔ ngoại lệ quá hạn: đỏ; đúng ngày hạn: chưa đỏ (0.047167ms)
+  ✔ đã đổi route nhưng thiếu redirect: đỏ (0.044167ms)
+  ✔ đã đổi route, có redirect vĩnh viễn: chỉ còn nhắc xoá ngoại lệ (0.133333ms)
+  ✔ redirect tạm (permanent: false) không tính (0.067875ms)
+  ✔ slug cũ đã đổi, đã xoá ngoại lệ, còn redirect 301: xanh (0.0495ms)
+  ✔ ngoại lệ trỏ slug đích chưa có trong CONTEXT.md: đỏ (0.06675ms)
+✔ checkRouteSlugs (0.870625ms)
+▶ parseContextSlugs
+  ✔ đọc Slug URL và Slug cũ, bỏ chữ ngoài backtick (0.093166ms)
+✔ parseContextSlugs (0.129958ms)
+ℹ tests 11
+ℹ suites 3
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.633625
+# xong 2026-12-05T03:31:50Z · tải lúc xong 8.91/11.31 · 10:31  up 11 days, 15:35, 2 users, load averages: 8.91 11.31 9.57
+__EXIT=0 · 0s

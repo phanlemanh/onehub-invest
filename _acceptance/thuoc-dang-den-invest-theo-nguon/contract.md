@@ -58,8 +58,8 @@ design_doc: docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-d
   một dòng lý do. Không bao giờ in bảng rỗng rồi thoát 0.
 - AC-9: Given DB máy thu thật, When chạy lệnh mặc định, Then:
   - lệnh mặc định in số cho cả S03 và S06 của ít nhất 5 ngày trọn, trong dưới 120 s;
-  - `--ngay 2026-11-26`: p50 «đăng → hiện» và số tin n của mỗi nguồn lệch không quá 10% so với số nền ở design §3 (S03 796′ n 111, S06
-    514′ n 3.452), và `thiếu mốc` ≤ 1% n;
+  - `--ngay 2026-11-26`: p50 «đăng → hiện» và số tin n của mỗi nguồn lệch không quá 10% so với số nền (S03 70,2′ n 99, chụp lại 06/12 theo
+    định nghĩa mốc mới của lời Mạnh 05/12; S06 514′ n 3.452 ở design §3), và `thiếu mốc` ≤ 1% n;
   - biên 10% vì tin cũ nghỉ dần làm tập tin của một ngày đã qua co lại; số nền có hiệu lực tới 07/12, quá hạn thì chụp lại số nền lúc
     chấm bằng câu nền đã ghi và so với nó.
 

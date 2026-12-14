@@ -1,0 +1,45 @@
+schema_version: 1
+feature_slug: s06-dung-som
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; các ca '0312-19 nguongCaptcha' và 'nguongCaptcha-đỏ' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; bốn ca 'vòng 2 hai luồng' và các ca 'vòng 2 bản hỏng' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; ca 'vòng 2 không chặn' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: cd pipeline && HOME="$(mktemp -d)" node --test scripts/thu-so-s06.test.mjs
+    paths: ["pipeline/thu-so-s06.mjs", "pipeline/scripts/thu-so-s06.test.mjs"]
+    expected: "exit 0; hai ca 'chỉ-chạy-qua-wrapper' pass; 0 fail"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: HOME="$(mktemp -d)" node --test scripts/thu-so-s06-run.test.mjs
+    paths: ["scripts/thu-so-s06-run.sh", "scripts/thu-so-s06-run.test.mjs"]
+    expected: "exit 0; các ca W1–W12 pass; 0 fail, 0 skipped trên macOS"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/s06-dung-som/probes/soat-ten.sh
+    paths: ["pipeline/**", "scripts/**", "_acceptance/s06-dung-som/**"]
+    expected: "exit 0; '0 trúng', 'SOAT TEN OK'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

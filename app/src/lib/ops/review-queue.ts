@@ -36,6 +36,8 @@ export type ReviewItem = {
   /** Lý do người duyệt ghi khi quyết (PL3); null/vắng khi chưa quyết hay quyết trước PL3. */
   decision_note?: string | null;
   created_at: string | null;
+  /** Thẻ Căn lệch (DA43): tên toà và khu đọc từ danh bạ lúc nạp (`ganTenToa`); loại khác vắng. */
+  buildings?: { name: string | null; project: string | null }[];
 };
 
 /** Vế độ tự tin trong căn cứ LLM: basisOf (agent/src/enrich/run.ts) ghi «LLM <model> · tự tin NN% · trace …». */
@@ -120,6 +122,7 @@ export const REVIEW_TYPE_LABEL: Record<Exclude<ReviewKind, "other">, string> = {
   agent_output: "Bổ sung tin",
   nguoi: "Người",
   gom: "Gom tin",
+  can_lech: "Căn lệch",
 };
 
 /** Nhãn loại của một thẻ; loại chưa có giao diện → null (badge hiện mã nguyên văn). */
@@ -140,6 +143,7 @@ export const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
   { value: "agent_output", label: "Bổ sung tin" },
   { value: "nguoi", label: "Người" },
   { value: "gom", label: "Gom tin" },
+  { value: "can_lech", label: "Căn lệch" },
   { value: "other", label: "Loại khác" },
 ];
 

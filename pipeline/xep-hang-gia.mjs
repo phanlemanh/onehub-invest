@@ -24,6 +24,8 @@ export const SQL_421 = readFileSync(new URL("./sql/421_project_area_band.sql", i
 export const SQL_423 = readFileSync(new URL("./sql/423_project_source_baseline.sql", import.meta.url), "utf8");
 /** Khoảng giá/m² suy ra cho tin thiếu m² (425, CG16) — chạy sau 422, 421, 423 khi DB có view offer_project, bảng 106 và bảng 121. */
 export const SQL_425 = readFileSync(new URL("./sql/425_khoang_gia_suy_ra.sql", import.meta.url), "utf8");
+/** CG11: hạng giá cấp toà, lùi phân khu → offer_price_rank_toa (147), sau 422 trong cùng giao dịch. */
+export const SQL_424 = readFileSync(new URL("./sql/424_offer-price-rank-toa.sql", import.meta.url), "utf8");
 
 /** Công tắc nhãn «Giá tốt · suy ra» (CG16, Hỏi-3): bật khi kiểm ngược gắn ít nhất MAU_TOI_THIEU tin và đúng từ NGUONG_KIEM_NGUOC. */
 export const NGUONG_KIEM_NGUOC = 0.9;
@@ -66,21 +68,25 @@ export function lyDoPhiLy(r) {
  * 422, 421, 423 — chỉ khi có view và bảng 106 (không thì bảng để rỗng); chưa áp 121 thì in một dòng và bỏ. `boDo121` chỉ cho ca
  * đột biến (ghi mà không dò bảng). 425 chỉ đọc hạng, dải, tin: không đổi offer_price_rank, project_area_band, area_m2.
  * Cùng câu 425 kiểm ngược nhãn và ghi một dòng inferred_label_backtest; `nguongKiemNguoc` chỉ cho ca đột biến của phép đo.
+ * CG11: có view offer_building (117) và bảng offer_price_rank_toa (147) — dò theo search_path — thì xoá trọn rồi ghi hạng cấp
+ * toà/phân khu (424, `sql424` cho ca đột biến) sau cùng; thiếu một trong hai thì in đúng một dòng và bỏ, offer_price_rank y như
+ * trước. `tenViewToa` chỉ cho ca đột biến (dò tên khác).
  * @param {import("pg").Client} c
  * @param {{ runId?: string, savepoint?: boolean, sql?: string, sauXoa?: () => Promise<void>, log?: (s: string) => void,
  *   tenView?: string, boDo106?: boolean, sql423?: string, boDo107?: boolean, sql425?: string, boDo121?: boolean,
- *   nguongKiemNguoc?: number }} [opts]
+ *   nguongKiemNguoc?: number, sql424?: string, tenViewToa?: string }} [opts]
  * @returns {Promise<{ chuaAp104: boolean, runId: string | null, tong: number, capDuAn: boolean, dai: number | null,
- *   matBang: number | null, khoangSuyRa: number | null, nhanSuyRa: number | null,
+ *   matBang: number | null, khoangSuyRa: number | null, nhanSuyRa: number | null, toa: number | null,
  *   kiemNguoc: { nMau: number, nGan: number, nDung: number, doDungPct: number | null, bat: boolean } | null,
  *   theoKind: Record<string, { nhan: number, chiSo: number, khongCham: Record<string, number> }> }>}
  */
 export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint = false, sql, sauXoa, log = console.log,
-  tenView = "offer_project", boDo106 = false, sql423, boDo107 = false, sql425, boDo121 = false, nguongKiemNguoc = NGUONG_KIEM_NGUOC } = {}) {
+  tenView = "offer_project", boDo106 = false, sql423, boDo107 = false, sql425, boDo121 = false, nguongKiemNguoc = NGUONG_KIEM_NGUOC,
+  sql424, tenViewToa = "offer_building" } = {}) {
   if (!(await c.query("SELECT to_regclass('offer_price_rank') AS t")).rows[0].t) {
     log("xep-hang-gia: chưa áp 104 — bỏ qua, không ghi");
     return { chuaAp104: true, runId: null, tong: 0, capDuAn: false, dai: null, matBang: null, khoangSuyRa: null, nhanSuyRa: null,
-      kiemNguoc: null, theoKind: {} };
+      toa: null, kiemNguoc: null, theoKind: {} };
   }
   const coView = Boolean((await c.query("SELECT to_regclass($1) AS t", [tenView])).rows[0].t);
   const co106 = boDo106 || Boolean((await c.query("SELECT to_regclass('project_area_band') AS t")).rows[0].t);
@@ -90,6 +96,10 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
   if (!co107) log("xep-hang-gia: chưa áp 107 — bỏ mặt bằng hai nguồn");
   const co121 = boDo121 || Boolean((await c.query("SELECT to_regclass('offer_inferred_price_range') AS t")).rows[0].t);
   if (!co121) log("xep-hang-gia: chưa áp 121 — bỏ khoảng giá suy ra");
+  const coToa = Boolean((await c.query("SELECT to_regclass($1) AS t", [tenViewToa])).rows[0].t);
+  const co147 = Boolean((await c.query("SELECT to_regclass('offer_price_rank_toa') AS t")).rows[0].t);
+  if (!coToa) log("xep-hang-gia: chưa có offer_building — bỏ hạng cấp toà");
+  else if (!co147) log("xep-hang-gia: chưa áp 147 — bỏ hạng cấp toà");
   const cau = sql ?? (coView ? SQL_420_DU_AN : SQL_420);
   const [mo, xong, lui] = savepoint
     ? ["SAVEPOINT xep_hang_gia", "RELEASE SAVEPOINT xep_hang_gia", "ROLLBACK TO SAVEPOINT xep_hang_gia"]
@@ -137,6 +147,11 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
         }
       }
     }
+    let toa = null;
+    if (coToa && co147) {
+      await c.query(`DELETE FROM offer_price_rank_toa`);
+      toa = (await c.query(sql424 ?? SQL_424, [runId, JSON.stringify(phiLy)])).rowCount;
+    }
     const dem = await c.query(`
       SELECT kind,
              count(*) FILTER (WHERE nhan IS NOT NULL)::int AS nhan,
@@ -154,14 +169,14 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
       theoKind[r.kind] = { nhan: r.nhan, chiSo: r.chi_so, khongCham: r.khong_cham };
       tong += r.nhan + r.chi_so + Object.values(r.khong_cham).reduce((a, b) => a + Number(b), 0);
     }
-    log(`xep-hang-gia: ${tong} tin (run ${runId})${dai === null ? "" : ` · dải m² ${dai} nhóm`}${matBang === null ? "" : ` · mặt bằng hai nguồn ${matBang} nhóm`}${khoangSuyRa === null ? "" : ` · khoảng giá suy ra ${khoangSuyRa} tin, nhãn ${nhanSuyRa}`}`);
+    log(`xep-hang-gia: ${tong} tin (run ${runId})${dai === null ? "" : ` · dải m² ${dai} nhóm`}${matBang === null ? "" : ` · mặt bằng hai nguồn ${matBang} nhóm`}${khoangSuyRa === null ? "" : ` · khoảng giá suy ra ${khoangSuyRa} tin, nhãn ${nhanSuyRa}`}${toa === null ? "" : ` · cấp toà/phân khu ${toa} tin`}`);
     if (kiemNguoc) {
       log(`  kiểm ngược suy ra: gắn ${kiemNguoc.nGan}, đúng ${kiemNguoc.nDung} (${kiemNguoc.doDungPct ?? "—"}%) — nhãn ${kiemNguoc.bat ? "bật" : "tắt"}`);
     }
     for (const [k, v] of Object.entries(theoKind)) {
       log(`  ${k}: có nhãn ${v.nhan} · chỉ số ${v.chiSo} · không chấm ${JSON.stringify(v.khongCham)}`);
     }
-    return { chuaAp104: false, runId, tong, capDuAn: coView, dai, matBang, khoangSuyRa, nhanSuyRa, kiemNguoc, theoKind };
+    return { chuaAp104: false, runId, tong, capDuAn: coView, dai, matBang, khoangSuyRa, nhanSuyRa, toa, kiemNguoc, theoKind };
   } catch (e) {
     await c.query(lui).catch(() => {});
     throw e;

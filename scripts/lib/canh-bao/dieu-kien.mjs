@@ -17,6 +17,9 @@ export const NGUONG = Object.freeze({
   hoiLuotLien: 2,
 });
 
+/** Khoá điều kiện khi khoá lượt của chính bộ đẩy hỏng (VH1c canh-bao-day-khong-cam AC-2). */
+export const KHOA_LUOT_HONG = "khoa-luot-hong";
+
 /** Khuôn dòng chuẩn lỗi xác thực của một nguồn (VH1 định nghĩa, làn thu phát ở VHZ4): mã S + hai chữ số, giờ ISO UTC. */
 export const KHUON_AUTH_FAIL = /AUTH FAIL \[(S\d{2})\] (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)/;
 
@@ -37,6 +40,7 @@ export function laGioNgayVN(d) {
  * @property {Map<string, {moi: boolean, okSau: boolean}>} jobFail
  * @property {{goi: number, loi: number}|null} aiCalls
  * @property {string[]} vang
+ * @property {{loi: string|null}} [khoaLuot]  lỗi mở khoá lượt khác «đã có lượt khác» (mã hệ thống), null khi lấy được khoá
  */
 
 /**
@@ -96,6 +100,10 @@ export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null 
     if (jobBat.includes(job)) ra.set(khoa, { nguon: null, tinHieu: ["JOB-FAIL"] });
     else if (v.moi) warn.push(`WARN canh-bao: JOB FAIL mới của job «${job}» — job chưa bật cảnh báo (chờ VH5), chỉ ghi nhật ký`);
   }
+
+  // khoa-luot-hong — khoá lượt không mở được vì lỗi khác «đã có lượt khác» (VH1c). Nhường lượt không bao giờ tới đây.
+  const loiKhoa = t.khoaLuot?.loi ?? null;
+  if (loiKhoa) ra.set(KHOA_LUOT_HONG, { nguon: null, tinHieu: ["KHOA-LUOT"], ma: loiKhoa });
 
   // Khoá có nguồn vắng: không xét được, KHÔNG coi là hồi (so-viec giữ nguyên trạng thái, không đóng issue).
   const vang = new Set(t.vang ?? []);

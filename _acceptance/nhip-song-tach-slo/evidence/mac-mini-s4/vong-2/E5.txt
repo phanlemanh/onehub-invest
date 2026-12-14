@@ -1,0 +1,9 @@
+✔ VH2-AC-5 bốn ca không đo được: khối liveness có error và measured_at, khối khác như đối chứng (8090.33475ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8195.997125
