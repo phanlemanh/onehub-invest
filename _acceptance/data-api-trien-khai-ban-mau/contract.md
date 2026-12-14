@@ -56,7 +56,7 @@ có dòng dấu `data_api_dataset = 'test'`); **DB thật** = DB dựng từ `db
   `khoa:tao --thu` đặt vào `VNRE_TEST_KEY`
 - **When** chạy `bash data-api/scripts/kiem-ban-mau.sh <url>`
 - **Then** sáu ô ĐẠT (`/health` ok · `/docs` có «VNRE Data API», không «onehub» · `/v1/me` 200 `environment: test` · `/v1/markets`
-  200, mã thị trường không rỗng và thuộc mã mẫu · khoá `vnre_live_` ngẫu nhiên 401 `KEY_ENVIRONMENT_MISMATCH` · không khoá 401),
+  200, mã thị trường không rỗng và thuộc mã thị trường của `seed.sql` · khoá `vnre_live_` ngẫu nhiên 401 `KEY_ENVIRONMENT_MISMATCH` · không khoá 401),
   thoát 0, đầu ra không chứa khoá; thiếu `VNRE_TEST_KEY` → bốn dòng ĐẠT cho bốn ô không cần khoá, gọi tên hai ô bỏ, thoát 0. Chiều đỏ, mỗi ca thoát 1 và
   gọi tên ô: bản `test` trỏ DB thật (DB lượt) · bản `live` trỏ DB lượt (khoá thử bị từ chối) · bản mở cửa không khoá.
 

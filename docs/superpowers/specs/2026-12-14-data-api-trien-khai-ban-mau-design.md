@@ -38,7 +38,7 @@ chuỗi mã nhà ở các tệp ấy; không đổi biến hay cấu hình của
    không đếm câu INSERT bằng tay). Test đỏ khi `schema.sql`/`seed.sql` đổi mà tệp kỳ vọng chưa sinh lại, lời ghim nêu lệnh sinh.
 4. **`data-api/scripts/kiem-ban-mau.sh <url>`** — lệnh kiểm sau triển khai; khoá thử đọc từ biến `VNRE_TEST_KEY` (không qua đối
    số, không in ra). Sáu ô: `/health` 200 `ok`; `/docs` chứa «VNRE Data API» và không chứa «onehub»; `/v1/me` khoá thử → 200
-   `environment: test`; `/v1/markets` khoá thử → 200, mọi mã thị trường thuộc mã mẫu của tệp kỳ vọng và không rỗng; một khoá
+   `environment: test`; `/v1/markets` khoá thử → 200, mọi mã thị trường thuộc danh sách mã thị trường `seed.sql` của tệp kỳ vọng và không rỗng; một khoá
    `vnre_live_` dựng ngẫu nhiên → 401 `KEY_ENVIRONMENT_MISMATCH`; không khoá → 401. Thiếu `VNRE_TEST_KEY` → chỉ chạy ô 1, 2, 5,
    6 (bốn dòng ĐẠT) và gọi tên hai ô bỏ (`/v1/me`, `/v1/markets`) (dùng được trước khi cấp khoá thử đầu tiên).
 5. **`data-api/test/ban-mau.test.ts`** — trên cụm dùng một lần của `db/db-thu.sh --chay-trong` (DB lượt dựng từ migration đóng
