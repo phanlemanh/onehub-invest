@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: data-api-day-cong-khai-tu-main
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb39_nguon_main
+    paths: [tools/sync-public.sh, scripts/sync-public-nguon-main.test.mjs]
+    expected: "exit 0; ca «PB39-AC-1 chạy khô từ nhánh chưa gộp dựng cây main» xanh: `git rev-parse refs/sync-public/chay-kho^{tree}` bằng `git --git-dir=<origin> rev-parse main:data-api` (main trên origin, không phải origin/main cục bộ đã cũ), lời commit có API_VERSION của main, stdout có sha40 main và dòng cảnh báo nêu `feat/chua-gop`; ca «PB39-AC-1 đứng main mới không cảnh báo» xanh; ca «PB39-AC-1 origin không tới được thì dừng» xanh: exit ≠ 0, ref không tồn tại, stderr có lời lỗi của git fetch (khớp /fatal: .*origin|does not appear to be a git repository/). Chiều đỏ ở AC-3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb39_nguon_main
+    paths: [tools/sync-public.sh, scripts/sync-public-nguon-main.test.mjs]
+    expected: "exit 0; ca «PB39-AC-2 đẩy thường tới hai kho giả chỉ nhận cây main» xanh: kho data-api giả có main^{tree} bằng <main>:data-api, main^ bằng đầu cũ; danh sách tệp và nội dung kho app giả bằng cây kỳ vọng dựng trong test từ git ls-tree/git show của <main>:app phủ bởi <main>:tools/public-overlay/app rồi bỏ *.env* (không chép tay); đối chứng dương: <main> có app/.env.example và một tệp *.env* trong overlay, và cả hai vắng ở kho app giả; không chuỗi CHUA_GOP (nhánh và cây làm việc mang nó ở app/ và overlay); lời commit app có sha ngắn của main; nhật ký shim gh/curl/ssh rỗng; git for-each-ref và git config --list --local của kho thật giống hệt trước/sau. Chiều đỏ ở AC-3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb39_nguon_main
+    paths: [tools/sync-public.sh, scripts/sync-public-nguon-main.test.mjs]
+    expected: "exit 0; ca «PB39-AC-3 đột biến đường lọt làm thước đỏ» xanh: bảy bản sao đột biến, mỗi bản làm ca của nó đỏ với thông điệp ghim riêng: cây từ HEAD → «PB39 cây data-api khác main»; API_VERSION từ cây làm việc → «PB39 API_VERSION khác main»; app từ cây làm việc → «PB39 kho app lệch cây main»; overlay từ cây làm việc → «PB39 kho app lệch cây main» kèm tên tệp overlay; bỏ lọc *.env* → «PB39 lọc .env hỏng»; fetch lỗi rơi về HEAD → «PB39 fetch lỗi mà không dừng»; MAIN từ origin/main cục bộ → «PB39 cây data-api khác main» (main trên origin mới hơn); đột biến không áp → «PB39 đột biến không áp: <tên>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.pb39_ban_cu_do
+    paths: [tools/sync-public.sh, scripts/sync-public-nguon-main.test.mjs, _acceptance/data-api-day-cong-khai-tu-main/probes/ban-cu-do.sh]
+    expected: "exit 0; probe chạy cùng tệp test với SYNC_PUBLIC_SH trỏ bản `git show eb330d4cc5f3227129d3a0e4b14d211866ccafe6:tools/sync-public.sh` và thấy test thoát khác 0 với dòng «PB39 cây data-api khác main» của ca PB39-AC-1 (không chỉ bất kỳ dòng PB39 nào), nhật ký shim rỗng, rồi chạy với bản hiện tại và thấy thoát 0; in hai mã thoát. Chiều đỏ: bản cũ mà test thoát 0 → probe thoát 1 «PB39 bản PB36 không đỏ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
