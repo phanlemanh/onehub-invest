@@ -5,9 +5,9 @@ slug: data-api-trien-khai-ban-mau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-14
 design_doc: docs/superpowers/specs/2026-12-14-data-api-trien-khai-ban-mau-design.md
 ---
 
