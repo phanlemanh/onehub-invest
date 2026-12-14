@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 859c4950eca476ba1e2932b5681a7c339eed5020
+verified_commit: a96711d27e779c3336f0547af0953707437b71a2
 human_signoff: Mạnh 2026-12-15
 ---
 
@@ -210,3 +210,7 @@ none — every multi-run eval is uniform
 
 Round 1: các eval E1 đến E7, E10, E11 chạy lần đầu và đạt; E12 chưa có (AC-10 thêm sau khi duyệt lại ở Cổng Phạm vi).
 Round 2: thêm E12 cho AC-10 (chạy qua đường tắt) và chạy lại E1 đến E4, E6, E7, E11; E5 và E10 mang sang từ round 1 vì delta không chạm paths của chúng. Verdict PENDING-JUDGMENT vì E8 còn chờ người chốt ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-14, do lấy main 8d217bb42 vào nhánh; E8 không khai paths nên hồ sơ cũ
+run_id: repin-20261214T225215Z-79457
+sha: a96711d27e779c3336f0547af0953707437b71a2 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
