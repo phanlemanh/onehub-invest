@@ -5,9 +5,9 @@ slug: data-api-day-cong-khai-tu-main
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-14T09:31:27Z
 design_doc: docs/superpowers/specs/2026-12-14-data-api-day-cong-khai-tu-main-design.md
 ---
 

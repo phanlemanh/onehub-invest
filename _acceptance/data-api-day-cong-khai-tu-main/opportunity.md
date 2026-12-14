@@ -3,10 +3,10 @@ schema_version: 1
 slug: data-api-day-cong-khai-tu-main
 feature: Người vận hành chạy tools/sync-public.sh từ bất kỳ nhánh hay worktree nào thì kho công khai vnre-data-api và onehub-invest-app chỉ nhận cây của origin/main vừa fetch, kèm sha main in rõ trước khi đẩy — không bao giờ nhận mã chưa gộp
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build   # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-14T09:31:27Z # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
