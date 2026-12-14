@@ -60,5 +60,12 @@
    "p": "Không đổi biến hay cấu hình của bản API đang chạy."
   }
  ],
- "scope_plain": "Vòng này làm phần trong kho; bốn việc cloud chờ lời riêng của anh từng bước."
+ "scope_plain": "Vòng này làm phần trong kho; bốn việc cloud chờ lời riêng của anh từng bước.",
+ "decisions": [
+  {
+   "id": "E8",
+   "q": "Hướng dẫn phần cloud đã đủ để người chưa làm lần nào làm theo chưa?",
+   "why": "Ba giám khảo cùng nói «chưa chắc»: bước 6 đổi thư mục làm lệnh kiểm sau đó chạy sai chỗ, chưa ghi điều kiện cài đặt (npm, psql), chưa nói ai bấm trên Vercel và ai sửa tên miền. Máy khuyên trả lại để sửa hướng dẫn, rồi chấm lại vòng 2."
+  }
+ ]
 }
