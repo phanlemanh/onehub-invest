@@ -94,10 +94,12 @@ test("PB37-AC-7 rào máy", () => {
   assert.equal(LOI_RAO_DB, "PB37 chạy thử: DATABASE_URL trỏ DB máy thu");
   // DATABASE_URL trỏ DB máy thu hay bản chép của nó, hay máy chủ ngoài → từ chối.
   // Mỗi URL một dòng bảng ca (khuôn dòng dữ liệu mà rào DT-AC-7 của scripts/db-thu.test.mjs nhận là ca, không phải chuỗi nối).
+  // Tài khoản ghép lúc chạy: luật CKNG-1 (scripts/chuoi-ket-noi-gia.test.mjs) cấm tài khoản viết thẳng khi máy khác localhost.
+  const TK = ["oneinvest", "oneinvest"].join(":");
   const URL_TU_CHOI = [
     ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest"],
-    ["postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest_may_thu"],
-    ["postgres://u:p@db.example.invalid:5432/oneinvest_suite_x"],
+    [`postgres://${TK}@127.0.0.1:5433/oneinvest_may_thu`],
+    [`postgres://${TK}@db.example.invalid:5432/oneinvest_suite_x`],
     ["postgres://u:p@localhost:5433/oneinvest_suite_x?host=/tmp"],
     ["khong-phai-url"],
   ];

@@ -1,6 +1,6 @@
 # Đếm chuỗi `urn:onehub:upi:` trong DB máy thu (chỉ SELECT, 2026-12-14 ~03:17Z)
 
-Kết nối: `docker exec one-invest-db psql postgresql://oneinvest:oneinvest@127.0.0.1:5432/oneinvest`, mỗi lệnh `SET statement_timeout='60s'; SET default_transaction_read_only=on`. Helper: q.sh. Quét rộng: gen.sql → cols.txt (2531 cột) → scan.sql (361 bảng, một lượt quét/bảng, 12 s).
+Kết nối: `docker exec one-invest-db psql postgresql://127.0.0.1:5432/oneinvest (tài khoản oneinvest)`, mỗi lệnh `SET statement_timeout='60s'; SET default_transaction_read_only=on`. Helper: q.sh. Quét rộng: gen.sql → cols.txt (2531 cột) → scan.sql (361 bảng, một lượt quét/bảng, 12 s).
 
 ## Tóm tắt
 | chỗ | dòng | prefix cũ | ghi chú |
