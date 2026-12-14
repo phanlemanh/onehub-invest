@@ -1,4 +1,3 @@
 {
-  "feature_plain": "Lập trình viên của khách API thấy tên VNRE Data API ở mọi chỗ mình đọc (trang tài liệu, mô tả API máy đọc, README, kho công khai) và nhận khoá mang họ vnre_live_ / vnre_test_; khoá họ cũ bị từ chối ngay.",
-  "analyst_plain": "Hai ca đo được trên bản trước khi đổi (khoá họ cũ bị từ chối, trang Khách API trên Ops cấp khoá họ mới) đều đỏ trên bản cũ và xanh trên bản mới, tức phép đo phân biệt được. Các ca còn lại là phép đo mới viết cho việc này nên không có bản cũ để so."
+  "feature_plain": "Lập trình viên của đối tác thấy API mang tên «VNRE Data API» ở trang tài liệu, bản mô tả API, README và kho công khai, và nhận khoá bắt đầu bằng vnre_live_ (khoá thật) hay vnre_test_ (khoá thử); khoá kiểu cũ ohk_ bị từ chối."
 }
