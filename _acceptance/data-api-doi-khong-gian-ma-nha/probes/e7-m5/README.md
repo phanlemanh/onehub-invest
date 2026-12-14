@@ -14,3 +14,11 @@ Kỳ vọng của E7: 0 · 1 (thông điệp «PB37 lùi lệch băm: sale_offer
 
 Cây S4 chấm: commit chứa tệp này, cha là 90f41875. Hai cây chỉ khác trong `_acceptance/` (lệnh kiểm:
 `git diff --name-only 90f41875eb64c960219f8e0357074883e41db729 HEAD | grep -v '^_acceptance/'` in rỗng).
+
+## Round 2 của S4
+
+Từ 90f41875 tới cây round 2, ngoài `_acceptance/` chỉ đổi `data-api/test/khong-gian-upi.test.ts` và `data-api/test/pb37-con.ts`
+(nhát sửa E4 của round 1). `paths` của E7 — `db/migrations/**`, `pipeline/scripts/doi-khong-gian-upi-thu.mjs`, tệp lùi — không
+đổi, nên lượt r2 ở trên vẫn là bằng chứng M5 của đúng cây mà E7 đo. Lệnh kiểm:
+`git diff --name-only 90f41875eb64c960219f8e0357074883e41db729 HEAD -- db/migrations pipeline/scripts/doi-khong-gian-upi-thu.mjs _acceptance/data-api-doi-khong-gian-ma-nha/lui`
+in rỗng.
