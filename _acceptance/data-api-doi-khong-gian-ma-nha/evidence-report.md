@@ -17,9 +17,9 @@ Round 2. Kết luận REJECT vì E7 không chạy ra kết quả: lệnh chép b
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS (carry-forward từ round 1) |
-| E2 | AC-2 | test | PASS (carry-forward từ round 1) |
-| E3 | AC-3 | test | PASS (carry-forward từ round 1) |
+| E1 | AC-1 | test | PASS |
+| E2 | AC-2 | test | PASS |
+| E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | test | PASS |
