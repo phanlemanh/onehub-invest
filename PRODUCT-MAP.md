@@ -11,8 +11,8 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>320 việc"]
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GB --> DG["Đã giao<br/>321 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>199 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -66,10 +66,6 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-
-## Đang làm
-
-- Lập trình viên của khách API nhận mã nhà (universalPropertyId) trong không gian tên của VNRE thay cho urn:onehub:upi:, và việc đổi xong TRƯỚC khi cấp khoá thật đầu tiên cho đối tác, để không đối tác nào lưu mã cũ (`data-api-doi-khong-gian-ma-nha`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -335,6 +331,7 @@ flowchart TD
 - Trang Danh bạ trên Ops đặt mỗi toà dưới phân khu hiệu lực (cụm S09, rồi phân khu S09, rồi cột gốc) đọc từ view v_toa_nut_vung, và hiện cả gốc lẫn hiệu lực khi hai giá trị khác nhau (`danh-ba-toa-theo-phan-khu-hieu-luc`) — đã giao — máy thông, cửa veto còn mở
 - Mỗi đường của data-api thuộc đúng một lớp dữ liệu khai ở một bảng trong data-api/src/contract/; đường chưa khai lớp thì đóng (503), bảng in vào /openapi.json (PB12) (`data-api-bang-duong-lop`)
 - data-api có bản deploy chạy được trên Vercel — sửa vercel.json (bỏ runtime thiếu phiên bản, ghim preset Hono), lệnh dựng thử tại máy, lệnh kiểm bản chạy và lệnh lùi (AH2) (`data-api-co-ban-chay`)
+- Lập trình viên của khách API nhận mã nhà (universalPropertyId) trong không gian tên của VNRE thay cho urn:onehub:upi:, và việc đổi xong TRƯỚC khi cấp khoá thật đầu tiên cho đối tác, để không đối tác nào lưu mã cũ (`data-api-doi-khong-gian-ma-nha`)
 - Lược đồ mẫu của data-api bản công khai không còn tên nguồn thật ngoài tên bảng/cột đã biết — chú thích, dữ liệu mẫu source_registry và tên tệp dưới data-api/db dùng mã S0x (`data-api-don-ten-nguon`)
 - data-api đóng ba đường trả dữ liệu trái luật (HT19) — deals thôi trả nội dung bài S03, coverage và listings/:id thôi đọc bảng S02 (`data-api-dong-ba-route-lo`)
 - data-api đóng khi thiếu khoá (PB3) — môi trường không khai rõ là dev/test mà danh sách khoá API rỗng thì từ chối mọi lời gọi dữ liệu và bản Node không khởi động (`data-api-dong-khi-thieu-khoa`)

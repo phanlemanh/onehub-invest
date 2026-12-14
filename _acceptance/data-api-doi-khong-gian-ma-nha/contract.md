@@ -5,7 +5,7 @@ slug: data-api-doi-khong-gian-ma-nha
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-14T10:33:55Z
 design_doc: docs/superpowers/specs/2026-12-14-data-api-doi-khong-gian-ma-nha-design.md
@@ -135,3 +135,9 @@ Trục (bảng phủ ca đếm từ DB máy thu, không quét bằng skill — x
 - PR nhắm `main`, chỉ mở sau khi PB36 (PR #768) gộp; lấy nhánh PB36 bằng merge, không rebase.
 - Known limits dự kiến: tệp lùi `lui-088.sql` của hồ sơ `nap-s16-vao-danh-ba` dựng lại khuôn cũ — sau PB37 lùi 088 phải lùi PB37 trước.
 - Áp phải sau khi bộ đúc mới nằm trên main và ngoài khung chạy đêm: lượt nạp đang chạy với UPI cũ sẽ bị trigger INSERT từ chối.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-2 (vòng 3): bài kiểm khoá họ cũ trên cloud của PB36 đọc số 0 ghi sẵn trong tệp, không đếm lại trên cloud; cần đếm lại tay trên cloud trước khi áp.
+  - Ngoài-3 (vòng 2): khai báo tệp mà bài kiểm mã nhà trên API (E4) theo dõi thiếu tệp phụ trợ `data-api/test/pb37-con.ts`; sửa tệp đó về sau không làm bằng chứng hoá cũ.
+  - Ngoài-4 (vòng 2): cùng lỗ trên, ghi ở lăng kính thứ hai.
+  - Ngoài-5 (vòng 2): chiều đỏ trên DB mẫu chỉ thử bộ quét bắt mã cũ ở danh sách; chi tiết toà và chi tiết căn chỉ có ca chiều xanh.
+  - Ngoài-6 (vòng 1): bước đồng bộ kho công khai dựng ảnh chụp data-api từ bản đang đứng (HEAD) chứ không từ main; người chạy phải đứng ở main (sửa ở hàng PB39).
