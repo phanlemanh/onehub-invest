@@ -154,6 +154,7 @@ executors:
     dapi_bdl: "bash db/db-thu.sh oneinvest_suite_dapi_bdl --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/bang-duong-lop.test.ts'"   # data-api-bang-duong-lop E1, E2, E3 — bảng đường → lớp
     pb29_docs: "cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/docs.test.ts"   # tai-lieu-data-api-bon-trang-vao-viec E1–E3, E5, E6, E8, E9 — trang /docs, không DB
     pb36_ten: "cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts"   # data-api-doi-ten-vnre E1–E4 — tên VNRE trên /docs, /openapi.json, mọi tệp data-api; khuôn khoá vnre_; không DB
+    pb39_nguon_main: "node --test --test-reporter=spec --test-concurrency=1 scripts/sync-public-nguon-main.test.mjs"   # data-api-day-cong-khai-tu-main E1–E3 — sync-public đẩy cây origin/main; kho bare cục bộ, GIT_ALLOW_PROTOCOL=file, không DB, không mạng
     pb30_docs: "cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/docs-tham-chieu.test.ts"   # tai-lieu-data-api-tham-chieu-chinh-sach E1–E8, E10 — năm trang tham chiếu /docs, không DB
     dapi_tvt: "bash db/db-thu.sh oneinvest_suite_dapi_tvt --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/truong-vi-tri.test.ts'"   # data-api-truong-vi-tri E1–E5 — sáu trường vị trí, lược đồ vai cloud
     dapi_tvt_all: "bash db/db-thu.sh oneinvest_suite_dapi_tvtall --chay sh -c 'cd data-api && npm run typecheck && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-truong-vi-tri E7 — mọi test data-api
@@ -583,6 +584,7 @@ executors:
     pb36_tu_vung: "node _acceptance/data-api-doi-ten-vnre/probes/tu-vung.mjs"   # data-api-doi-ten-vnre E11 — CONTEXT.md có VNRE Data API, họ khoá vnre_
     pb36_dem_khoa_cu: "node _acceptance/data-api-doi-ten-vnre/probes/dem-khoa-cu.mjs"   # data-api-doi-ten-vnre E13 — 0 khoá họ ohk_ còn hiệu lực trên DB máy thu và cloud trước khi gộp (chỉ đọc)
     pb36_lich_su: "node _acceptance/data-api-doi-ten-vnre/probes/lich-su.mjs"   # data-api-doi-ten-vnre E14 — chạy khô sync-public: nhánh công khai không mang lịch sử cũ (theo Hỏi-3)
+    pb39_ban_cu_do: "bash _acceptance/data-api-day-cong-khai-tu-main/probes/ban-cu-do.sh"   # data-api-day-cong-khai-tu-main E4 — cùng tệp test đỏ trên sync-public.sh của PB36 (eb330d4cc), xanh trên bản hiện tại
     pb27_ranh_gioi: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/ranh-gioi.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E8 — không đổi middleware, routes, db
     pb27_readme: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/readme-lo-trinh.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E9 — README và lộ trình khớp mã
     vh15_vh1b_khong_lui: "node _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs"   # canh-bao-day-node-on-dinh E8 — so tập ca, skip, số assert với origin/main
