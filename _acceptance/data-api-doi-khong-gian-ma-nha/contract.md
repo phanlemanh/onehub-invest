@@ -5,7 +5,7 @@ slug: data-api-doi-khong-gian-ma-nha
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-14T03:39:09Z
 design_doc: docs/superpowers/specs/2026-12-14-data-api-doi-khong-gian-ma-nha-design.md
