@@ -5,7 +5,7 @@ slug: data-api-doi-ten-vnre
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, ui]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-13T08:40:10Z
 design_doc: docs/superpowers/specs/2026-12-13-data-api-doi-ten-vnre-design.md
@@ -141,3 +141,8 @@ Không chạy quét hình thái: bài liệt kê chỗ chữ, đã đếm bằng
   `api_keys` 0 dòng; cloud: giám sát báo 0 khoá thật — S4 đếm lại trước khi gộp.
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
   - Ngoài-3: ai đã dựng bản thử data-api bằng docker compose trước khi đổi tên DB sẽ phải dựng lại từ đầu (volume cũ không có DB vnre).
+  - Ngoài-1 (vòng 3): ai tải kho công khai về rồi tự chạy bộ kiểm thử sẽ thấy hai ca đổi tên báo đỏ dù sản phẩm không lỗi; khách dùng API không bị ảnh hưởng.
+  - Ngoài-3 (vòng 3): hướng dẫn lệnh đồng bộ kho công khai và AGENTS.md vẫn tả đường đẩy cũ sang onehub-data-api; làm theo hướng dẫn cũ có thể giữ lại lịch sử mang tên OneHub trên kho công khai.
+  - Ngoài-4 (vòng 3): rào chống lộ khoá trên trang tài liệu mới được kiểm gián tiếp, chưa thử thẳng với khoá thử mới.
+  - Ngoài-5 (vòng 3): tài liệu có thể ghi sai độ dài khoá bằng một con số hợp lệ khác mà kiểm thử không bắt.
+  - Treo-2 (vòng 3): bước đồng bộ kho công khai dựng ảnh chụp từ bản đang đứng (HEAD) chứ không từ main; người chạy phải đứng ở main (sửa ở hàng PB39).

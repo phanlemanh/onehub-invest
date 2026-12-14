@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f35c141c06c2349885cebd554b8b237c235728b7
-human_signoff:
+verified_commit: 906e2705713a2e2baa192908fb193c6c7fd55b21
+human_signoff: Mạnh 2026-12-14
 ---
 
 # Evidence Report: data-api-doi-ten-vnre
@@ -27,178 +27,197 @@ human_signoff:
 | E10 | AC-8 | script | PASS |
 | E11 | AC-9 | script | PASS |
 | E12 | AC-9 | ui-check | PASS |
+| E13 | AC-5 | script | PASS |
+| E14 | AC-10 | script | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-data-api-doi-ten-vnre-E1-r1
+  run_id: minted-data-api-doi-ten-vnre-E1-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb36_ten
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts
-    ℹ duration_ms 247.69075
+    ℹ duration_ms 1654.478541
 
 - eval: E2
-  run_id: minted-data-api-doi-ten-vnre-E2-r1
+  run_id: minted-data-api-doi-ten-vnre-E2-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb36_ten
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts
-    ℹ duration_ms 247.69075
+    ℹ duration_ms 1654.478541
 
 - eval: E3
-  run_id: minted-data-api-doi-ten-vnre-E3-r1
+  run_id: minted-data-api-doi-ten-vnre-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb36_ten
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts
-    ℹ duration_ms 247.69075
+    ℹ duration_ms 1654.478541
 
 - eval: E4
-  run_id: minted-data-api-doi-ten-vnre-E4-r1
+  run_id: minted-data-api-doi-ten-vnre-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.pb36_ten
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts
-    ℹ duration_ms 247.69075
+    ℹ duration_ms 1654.478541
 
 - eval: E5
-  run_id: minted-data-api-doi-ten-vnre-E5-r1
+  run_id: r3-l2-1-20261214093937
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.test.pb16
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     node _acceptance/ops-khach-api/probes/bay-ca.mjs
     bay-ca: 7/7 đúng tên, skipped 0
 
 - eval: E6
-  run_id: minted-data-api-doi-ten-vnre-E6-r1
+  run_id: minted-data-api-doi-ten-vnre-E6-r3
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.test.pb14
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     bash db/db-thu.sh oneinvest_suite_pb14 --chay-trong sh -c 'cd data-api && node --import tsx --test ... test/khoa-khach.test.ts test/auth-dong.test.ts'
-    ℹ duration_ms 46712.057834
+    ℹ duration_ms 47117.25275
 
 - eval: E7
-  run_id: minted-data-api-doi-ten-vnre-E7-r1
+  run_id: minted-data-api-doi-ten-vnre-E7-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb36_pham_vi
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs
-    chiều đỏ: bắt đủ 3/3 lời (dòng logic, chuỗi route, tệp db/)
+    chiều đỏ: bắt đủ 4/4 lời (dòng logic, chuỗi route, dòng xoá thuần, tệp db/)
 
 - eval: E8
-  run_id: minted-data-api-doi-ten-vnre-E8-r1
+  run_id: minted-data-api-doi-ten-vnre-E8-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.data_api
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     cd data-api && npm run typecheck
-    (không có lỗi kiểu)
+    (typecheck sạch, không có lỗi)
 
 - eval: E9
-  run_id: minted-data-api-doi-ten-vnre-E9-r1
+  run_id: minted-data-api-doi-ten-vnre-E9-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb36_duong_day
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     AC-7 đường đẩy trỏ https://github.com/phanlemanh/vnre-data-api.git: 2 lệnh đẩy, 0 địa chỉ cũ dưới tools/ và scripts/; chiều đỏ bắt được bản chép cũ
 
 - eval: E10
-  run_id: minted-data-api-doi-ten-vnre-E10-r1
+  run_id: minted-data-api-doi-ten-vnre-E10-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb36_pham_vi
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
-    node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs
-    chiều đỏ: bắt đủ 3/3 lời (dòng logic, chuỗi route, tệp db/)
+    node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs (cùng lệnh E7, phần AC-8)
+    chiều đỏ: bắt đủ 4/4 lời (dòng logic, chuỗi route, dòng xoá thuần, tệp db/)
 
 - eval: E11
-  run_id: minted-data-api-doi-ten-vnre-E11-r1
+  run_id: minted-data-api-doi-ten-vnre-E11-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.pb36_tu_vung
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
   output: |
     AC-9 CONTEXT.md: VNRE Data API (Code, _Avoid_ tên cũ), Khoá khách vnre_live_ · 16 ký tự đầu, Khoá thử vnre_test_; chiều đỏ bắt bản chép họ cũ
 
 - eval: E12
-  run_id: minted-data-api-doi-ten-vnre-E12-r1
+  run_id: minted-data-api-doi-ten-vnre-E12-r3
   exit_code: 0
   baseline: n-a
-  verifier: ui-check:E12
-  verified_at: 2026-12-13T20:33:55Z
+  verifier: scripts/ui-capture.sh
+  verified_at: 2026-12-14T09:39:37Z
   screenshot: evidence/E12-tong-quan.png
   observed: |
-    E12-tong-quan.png: thanh đầu «VNRE Data API — Tài liệu», tiêu đề trang «Tổng quan», chân trang «VNRE Data API · phiên bản 0.2.0»; không thấy «OneHub». E12-xac-thuc.png: câu «Khoá có tiền tố vnre_live_ (khoá thật) hoặc vnre_test_ (khoá thử), do VNRE cấp…», đầu trang «VNRE Data API — Tài liệu», chân trang «VNRE Data API · phiên bản 0.2.0»; không thấy «OneHub». Khớp Expected.
+    E12-tong-quan.png (1280x1252): đầu trang thanh nav hiện «VNRE Data API — Tài liệu», tiêu đề «Tổng quan», đoạn đầu «VNRE Data API trả dữ liệu bất động sản Việt Nam…», chân trang «VNRE Data API · phiên bản 0.2.0» (khớp API_VERSION = 0.2.0). Không thấy «OneHub». E12-xac-thuc.png (1280x1323): nav «VNRE Data API — Tài liệu», câu «Khoá có tiền tố vnre_live_ (khoá thật) hoặc vnre_test_ (khoá thử), do VNRE cấp…», chân trang «VNRE Data API · phiên bản 0.2.0». Không thấy «OneHub». Khớp Expected. Ghi chú: ngoại lệ môi trường — chạy lệnh bản chạy đúng như steps thì thoát vì thiếu DATABASE_URL (import db/client.ts), nên thêm DATABASE_URL giả (không kết nối thật) mới lên được; không sửa code.
   network_observed: n-a (driver)
   output: |
-    PASS grep -ci onehub = 0 trong cả hai HTML.
-    Frame lưu bằng scripts/ui-capture.sh: E12-tong-quan.png, E12-xac-thuc.png; HTML đã assert: E12-tong-quan.html, E12-xac-thuc.html (thư mục evidence).
-    Server đã tắt (cổng 3473 trống).
+    PASS chân trang 0.2.0 = API_VERSION trong data-api/src/contract/openapi.ts.
+    Frame đã lưu: evidence/E12-tong-quan.png, E12-xac-thuc.png, E12-step1.png (= tong-quan), E12-step2.png (= xac-thuc).
+
+- eval: E13
+  run_id: minted-data-api-doi-ten-vnre-E13-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.script.pb36_dem_khoa_cu
+  verified_at: 2026-12-14T09:39:37Z
+  output: |
+    AC-5 khoá họ cũ còn hiệu lực: máy thu 0 (2026-12-14T09:41:17.420Z) · cloud 0 (2026-12-14T07:28:41Z)
+
+- eval: E14
+  run_id: minted-data-api-doi-ten-vnre-E14-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.script.pb36_lich_su
+  verified_at: 2026-12-14T09:39:37Z
+  output: |
+    AC-10 chiều đỏ: lịch sử kiểu cũ có 179 dòng khớp trong 40 commit gần nhất chạm data-api/
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-lint-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-test_a-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-test_b-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-test_that-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-test_that-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-test_lint_rules-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-data-api-doi-ten-vnre-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-data-api-doi-ten-vnre-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
   exit_code: 0
-  verified_at: 2026-12-13T20:33:55Z
+  verified_at: 2026-12-14T09:39:37Z
 
 ## Known limits
 
@@ -206,19 +225,16 @@ human_signoff:
 
 ## Analyst
 
-none — moi eval feature deu red tren baseline (co phan biet) là nói cho các eval đo được baseline (E5, E6); các eval còn lại không đo được baseline, xem bên dưới. Không có eval nào xanh ở cả HEAD lẫn baseline.
+carried tu round 1 — baseline khong do lai round nay
 
-Baseline khong do:
-- cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ten-vnre.test.ts: bo qua baseline: tep data-api/test/ten-vnre.test.ts co o cay dang kiem nhung chua co o merge-base ca870d716cf60bbbbdfc4554fc06033f65648e27 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs: bo qua baseline: tep _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs co o cay dang kiem nhung chua co o merge-base ca870d716cf60bbbbdfc4554fc06033f65648e27 — eval moi, chay tren code cu khong phan biet gi
-- cd data-api && npm run typecheck: lenh/script khong ton tai o cho dung (command not found) — HA TANG CHAM, khong phai san pham do
-- node _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs: bo qua baseline: tep _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs co o cay dang kiem nhung chua co o merge-base ca870d716cf60bbbbdfc4554fc06033f65648e27 — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/data-api-doi-ten-vnre/probes/tu-vung.mjs: bo qua baseline: tep _acceptance/data-api-doi-ten-vnre/probes/tu-vung.mjs co o cay dang kiem nhung chua co o merge-base ca870d716cf60bbbbdfc4554fc06033f65648e27 — eval moi, chay tren code cu khong phan biet gi
+Eval không-phân-biệt: không có.
 
 ## Variance
 
-none — every multi-run eval is uniform
+none — mọi eval chạy một lần, xác định, kết quả đồng đều.
 
 ## Iterations
 
-Round 1: mọi eval xanh; không có eval thất bại. Không có mục phán xét cần người chốt.
+Round 1: Cổng Bằng chứng trả lại — sửa năm chỗ đo và Ngoài-2, quay về triển khai.
+Round 2: S4 chấm bị từ chối do hạ tầng (thiếu node_modules, thiếu số cloud E13), không phải lỗi tính năng; sửa E13 nạp DB máy thu và số cloud từ tệp khai.
+Round 3: mọi eval E1–E14 và các lệnh suite đều qua tại commit 906e2705713a2e2baa192908fb193c6c7fd55b21.
