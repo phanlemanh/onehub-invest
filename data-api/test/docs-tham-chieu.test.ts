@@ -28,6 +28,7 @@ const connectGoc = pool.connect.bind(pool);
 const app = (await import("../src/app.js")).default;
 const { API_VERSION } = await import("../src/app.js");
 const { DATA_LAYERS, ROUTE_LAYERS } = await import("../src/contract/route-layers.js");
+const kk = await import("../src/lib/khoa-khach.js");
 const { TRANG_DOCS } = await import("../src/docs/khung.js");
 const { TRANG_THAM_CHIEU, MA_LOI_DAY_DU, NHAT_KY, DAU_HAN_MUC } = await import("../src/docs/tham-chieu.js");
 
@@ -552,7 +553,8 @@ const TU_CAM: [string, RegExp][] = [
   ["S02", /\bS02\b/],
   ["S08", /\bS08\b/],
 ];
-const KHUON_KHOA = /vnre_(?:live|test)_[A-Za-z0-9]/;
+// PB36 (Trong-4): rào dựng từ KHUON_KHOA của khoa-khach.ts (bỏ neo ^…$) như docs.test.ts — không chép tay khuôn.
+const KHUON_KHOA = new RegExp(kk.KHUON_KHOA.source.slice(1, -1));
 
 function soatChuCam(duong: string, html: string): string[] {
   const loi: string[] = [];
@@ -569,5 +571,10 @@ test("PB30-AC-9 chữ cấm", async () => {
   // Chiều đỏ: cài «S08» vào bản sao trang.
   const sao = (await lay("/docs/errors")).html.replace("<h1>Mã lỗi</h1>", "<h1>Mã lỗi S08</h1>");
   if (!soatChuCam("/docs/errors", sao).includes("PB30 chữ cấm: S08 ở /docs/errors")) loi.push("PB30 chiều đỏ chữ cấm không đỏ");
+  // Chiều đỏ của rào khoá: cấy một khoá thật và một khoá thử họ mới vào bản sao trang.
+  for (const [loai, khoa] of [["thật", kk.taoKhoa()], ["thử", kk.taoKhoa(true)]] as const) {
+    const saoKhoa = (await lay("/docs/errors")).html.replace("<h1>Mã lỗi</h1>", `<h1>Mã lỗi</h1><p>${khoa}</p>`);
+    if (!soatChuCam("/docs/errors", saoKhoa).includes("PB30 khuôn khoá trên trang: /docs/errors")) loi.push(`PB30 chiều đỏ rào khoá ${loai} không đỏ`);
+  }
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });

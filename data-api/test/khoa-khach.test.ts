@@ -431,7 +431,8 @@ test("PB36-AC-5 khoá họ cũ bị từ chối", async () => {
   xoaDem();
   const loi: string[] = [];
   // Khách, thoả thuận hiệu lực và một khoá vnre_live_ hợp lệ — bằng bên viết thật.
-  const moi = await taoKhoa({ layers: ["L0"] });
+  // Hạn mức đặt rõ: middleware đếm lượt chỉ ghi api_usage_daily khi thoả thuận có daily_call_quota.
+  const moi = await taoKhoa({ layers: ["L0"], dailyCallQuota: 1000 });
   const cu: [string, string][] = [
     ["khoá thật họ cũ", HO_CU + randomBytes(32).toString("base64url")],
     ["khoá thử họ cũ", HO_CU + "test_" + randomBytes(32).toString("base64url")],
@@ -452,8 +453,13 @@ test("PB36-AC-5 khoá họ cũ bị từ chối", async () => {
     loi.push(...soatHoCu(ten, x.status, ma(x.than), (await luot(idCu[i])) - truoc));
   }
   // Họ mới hợp lệ đi đúng luật PB31 ở bản thật: khoá thật qua, khoá thử sai bản.
+  // Đối chứng dương cho phép đếm lượt (Trong-2, Cổng Bằng chứng vòng 1): cùng hàm luot() phải thấy lời gọi hợp lệ tăng đúng 1 —
+  // không thì «khoá họ cũ không tính lượt» ở trên xanh mà không chứng gì.
+  const truocMoi = await luot(moi.keyId);
   const that = await goi("/v1/markets", moi.khoa);
   if (that.status !== 200) loi.push(`PB36 khoá vnre_live_ hợp lệ bị chặn: ${that.status} ${ma(that.than)}`);
+  const tangMoi = (await luot(moi.keyId)) - truocMoi;
+  if (tangMoi !== 1) loi.push(`PB36 đối chứng dương: lượt khoá hợp lệ tăng ${tangMoi}, mong 1`);
   const thu = await taoKhoa({ layers: ["L0"], thu: true });
   const xThu = await goi("/v1/markets", thu.khoa);
   if (xThu.status !== 401 || ma(xThu.than) !== "KEY_ENVIRONMENT_MISMATCH") loi.push(`PB36 khoá vnre_test_ ở bản thật: ${xThu.status} ${ma(xThu.than)}`);
@@ -480,5 +486,8 @@ test("PB36-AC-5 khoá họ cũ bị từ chối", async () => {
   const thanHong = await xHong.json().catch(() => null);
   if (!soatHoCu("khoá thật họ cũ", xHong.status, thanHong?.error?.code, 0).includes(`PB36 khoá họ cũ lọt: khoá thật họ cũ ${xHong.status} ${String(thanHong?.error?.code)}`))
     loi.push("PB36 hàm soát không bắt middleware còn nhận họ cũ");
+  // Chiều đỏ của vế lượt: một lượt họ cũ bị tính (đúng con số đối chứng dương đo được) phải đỏ với thông điệp ghim.
+  if (!soatHoCu("khoá thật họ cũ", 401, "UNAUTHORIZED", tangMoi).includes(`PB36 khoá họ cũ tính lượt: khoá thật họ cũ +${tangMoi}`))
+    loi.push("PB36 hàm soát không bắt lượt họ cũ bị tính");
   assert.equal([...new Set(loi)].length, 0, [...new Set(loi)].join(" | "));
 });

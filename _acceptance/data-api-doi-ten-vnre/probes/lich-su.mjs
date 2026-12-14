@@ -3,7 +3,8 @@
 // Chạy khô tools/sync-public.sh hai lần trên một ref tạm (không fetch, không đẩy): lần một mồ côi, lần hai đúng một commit lên
 // đầu; `git log -p` của ref sạch /onehub|ohk_/i sau khi cắt danh sách miễn của AC-3 (đọc từ data-api/test/ten-vnre.test.ts);
 // lời commit không mang mã việc nội bộ. Chiều đỏ: lịch sử kiểu cũ (log -p của data-api trên monorepo) có chỗ khớp.
-// Thêm: chế độ đẩy thật mà kho không tới được thì thoát ≠ 0, không đẩy gì.
+// Chỉ chạy khô (Ngoài-2, Cổng Bằng chứng vòng 1): probe KHÔNG bao giờ gọi tools/sync-public.sh thiếu cờ --chay-kho — mọi lời gọi
+// đi qua hàm chay() và hàm ấy tự chèn cờ; lời gọi đẩy thật chỉ do người chạy theo luật hỏi của sync-public.
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +30,7 @@ const loi = [];
 if (MIEN.length === 0) loi.push("AC-10 không đọc được danh sách miễn của AC-3");
 const ref = `refs/sync-public/probe-${process.pid}`;
 const chay = (...co) =>
-  spawnSync("bash", ["tools/sync-public.sh", ...co], { cwd: GOC, encoding: "utf8", env: { ...process.env, SYNC_PUBLIC_REF: ref }, timeout: 120_000 });
+  spawnSync("bash", ["tools/sync-public.sh", "--chay-kho", ...co.filter((c) => c !== "--chay-kho")], { cwd: GOC, encoding: "utf8", env: { ...process.env, SYNC_PUBLIC_REF: ref }, timeout: 120_000 });
 try {
   const r1 = chay("--chay-kho", "--lan-dau");
   const r2 = chay("--chay-kho");
@@ -51,17 +52,9 @@ try {
 const cu = demKhop(git("log", "-p", "-n", "40", "HEAD", "--", "data-api"));
 if (cu === 0) loi.push("AC-10 chiều đỏ hỏng: lịch sử cũ của data-api không có chỗ khớp nào");
 
-// Kho không tới được ở chế độ đẩy thật → thoát ≠ 0, không đẩy.
-const chet = spawnSync("bash", ["tools/sync-public.sh"], {
-  cwd: GOC, encoding: "utf8", timeout: 60_000,
-  env: { ...process.env, SYNC_PUBLIC_DATA_API_URL: "https://127.0.0.1:1/khong-co.git", GIT_TERMINAL_PROMPT: "0" },
-});
-if (chet.status === 0) loi.push("AC-10 kho không tới được mà sync-public vẫn thoát 0");
-
 if (loi.length) {
   console.error(loi.join("\n"));
   process.exit(1);
 }
 console.log(`AC-10 nhánh công khai chạy khô: 2 commit (mồ côi + một lên đầu), 0 dòng tên cũ ngoài miễn (${MIEN.join(", ")}), lời commit sạch`);
 console.log(`AC-10 chiều đỏ: lịch sử kiểu cũ có ${cu} dòng khớp trong 40 commit gần nhất chạm data-api/`);
-console.log(`AC-10 kho không tới được: sync-public thoát ${chet.status}, không đẩy`);

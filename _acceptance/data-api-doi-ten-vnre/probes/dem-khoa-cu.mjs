@@ -6,6 +6,10 @@
 //        số cloud lấy từ cờ, hoặc từ biến PB36_CLOUD_KHOA_CU và PB36_CLOUD_GIO giám sát đặt sau khi chạy câu --in-sql
 //        đếm trên DB máy thu (docker exec one-invest-db qua TCP 127.0.0.1 — socket bị peer auth, chỉ đọc) rồi đặt cạnh số cloud giám sát đã đếm; thoát 0 khi cả hai = 0
 //   node dem-khoa-cu.mjs --tu-kiem                         chiều đỏ của luật quyết (không chạm DB)
+// Đối chứng dương (Trong-1… Trong-3, Cổng Bằng chứng vòng 1): trước khi đếm thật, cùng câu SQL chạy trên một BẢNG TẠM cùng tên
+// (pg_temp đứng đầu search_path nên che bảng thật trong phiên ấy) có cấy sáu dòng — họ cũ còn hiệu lực, đã thu hồi, đã hết hạn,
+// hết hạn ngày mai, bẫy dấu gạch dưới, họ mới — rồi ROLLBACK: phải ra đúng 2, và bản bỏ thoát `\_` phải ra 3. Không ghi bảng thật.
+// Vế cloud vẫn là số giám sát đọc qua Management API (chỉ đọc) — cùng câu SQL mà đối chứng này đã chứng.
 import { execFileSync } from "node:child_process";
 
 const HO_CU = "oh" + "k_";
@@ -33,13 +37,39 @@ if (a.includes("--tu-kiem")) {
   console.log(`AC-5 luật quyết đúng ${ca.length}/${ca.length} ca (khác 0 thì dừng gộp, thiếu số thì không quyết)`);
   process.exit(0);
 }
+/** Chạy các câu trong MỘT phiên psql của DB máy thu (mỗi câu một -c, -q bỏ thẻ lệnh); trả các dòng số in ra. */
+function psql(cau) {
+  const out = execFileSync(
+    "docker",
+    ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-h", "127.0.0.1", "-U", "oneinvest", "-d", "oneinvest", "-v", "ON_ERROR_STOP=1", "-qtA", ...cau.flatMap((c) => ["-c", c])],
+    { encoding: "utf8" },
+  );
+  return out.split("\n").map((s) => s.trim()).filter((s) => /^\d+$/.test(s)).map(Number);
+}
+const SQL_KHONG_THOAT = SQL.replace("\\_", "_");
+const CAY = [
+  `('${HO_CU}live_conhieuluc', NULL, NULL)`,
+  `('${HO_CU}test_dathuhoi', now(), NULL)`,
+  `('${HO_CU}live_dahethan', NULL, now() - interval '1 day')`,
+  `('${HO_CU}live_hetngaymai', NULL, now() + interval '1 day')`,
+  `('${HO_CU.slice(0, -1)}Xlive_bay', NULL, NULL)`,
+  "('vnre_live_homoi', NULL, NULL)",
+].join(", ");
+const doiChung = psql([
+  "BEGIN",
+  "CREATE TEMP TABLE api_keys (key_prefix text, revoked_at timestamptz, expires_at timestamptz)",
+  `INSERT INTO api_keys VALUES ${CAY}`,
+  SQL,
+  SQL_KHONG_THOAT,
+  "ROLLBACK",
+]);
+if (doiChung[0] !== 2 || doiChung[1] !== 3) {
+  console.error(`AC-5 đối chứng câu đếm hỏng: bảng tạm cấy 2 khoá họ cũ còn hiệu lực ra ${doiChung[0]}, bản bỏ thoát ra ${doiChung[1]} (mong 2 và 3)`);
+  process.exit(1);
+}
+console.log("AC-5 đối chứng câu đếm: bảng tạm cấy 6 dòng → 2 khoá họ cũ còn hiệu lực (đúng); bản bỏ thoát dấu gạch dưới ra 3 (bị bắt)");
 const gioMayThu = new Date().toISOString();
-const out = execFileSync(
-  "docker",
-  ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-h", "127.0.0.1", "-U", "oneinvest", "-d", "oneinvest", "-tAc", `BEGIN READ ONLY; ${SQL}; COMMIT;`],
-  { encoding: "utf8" },
-);
-const mayThu = Number(out.split("\n").map((s) => s.trim()).find((s) => /^\d+$/.test(s)));
+const mayThu = psql(["BEGIN READ ONLY", SQL, "COMMIT"])[0];
 const soCloud = lay("--cloud") ?? process.env.PB36_CLOUD_KHOA_CU;
 const cloud = soCloud === undefined || soCloud === "" ? undefined : Number(soCloud);
 const gioCloud = lay("--gio-cloud") ?? process.env.PB36_CLOUD_GIO ?? "không ghi";
