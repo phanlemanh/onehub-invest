@@ -5,9 +5,9 @@ slug: data-api-doi-khong-gian-ma-nha
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: implemented
-approved_by: Mạnh
-approved_at: 2026-12-14T03:39:09Z
+status: draft
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-14-data-api-doi-khong-gian-ma-nha-design.md
 ---
 
@@ -75,21 +75,12 @@ chuỗi); 0 ở `units`, `stacks`, `stg_*`, bí danh, mọi schema khác. Cloud:
   mọi test, fixture, itest của pipeline, app, agent, data-api và tài liệu hiện hành (ADR-0013, ADR-0016, `reso-khung-phan-loai.md`,
   `CONTEXT.md`) dùng khuôn mới; mục vùng lịch sử không còn khớp tệp nào thì đỏ «miễn thừa».
 
-### AC-7: Chạy thử và lùi trên bản chép DB máy thu khớp số
-- **Given** bản chép DB máy thu ở M5 (đường nội bộ Mac mini → M5)
-- **When** script chạy thử chép vào một DB tạm, đếm bảng phủ ca, áp `<M>`, đếm lại, chạy tệp lùi, đếm và băm lại
-- **Then** sau áp: 938→0, 79 132→0, 5 424→0 (số tại lúc chép, script in số thật), quét lại mọi cột text, jsonb của mọi bảng ra 0 chỗ
-  khớp, số dòng mọi bảng (kể cả `history_*`) và mỗi view nối không đổi, thời gian
-  giao dịch in ra; sau lùi: băm các dòng bị đổi khớp băm trước áp, hai CHECK cũ trở lại. Script chỉ ghi vào DB tạm, đỏ khi
-  `DATABASE_URL` trỏ DB máy thu. Script ghi số vào `probes/chay-thu.json` và viết bảng số của hồ sơ áp từ chính tệp ấy (giữa hai
-  dấu mốc); bảng trong hồ sơ lệch tệp json thì đỏ.
-
 ### AC-8: Hồ sơ áp đủ năm thứ, kể cả kiểm cloud (judgment)
 - **Given** `_acceptance/data-api-doi-khong-gian-ma-nha/ap-may-thu.md` và tệp lùi
 - **When** người ký Cổng Bằng chứng đọc hồ sơ
 - **Then** có đủ: lệnh áp (migration + một lượt sync-cloud, ngoài khung chạy đêm, từ main; ghi rõ lượt sync định kỳ kế tiếp sẽ tự
-  mang giá trị mới lên cloud, nên lời áp máy thu cũng là lời ghi cloud), số chạy thử của AC-7, sao lưu trước (lệnh,
-  nơi, băm), cách lùi (tệp lùi đã thử ở AC-7, cả cách lùi cloud bằng một lượt sync sau lùi), lệnh kiểm sau đếm 0 tiền tố cũ trên máy
+  mang giá trị mới lên cloud, nên lời áp máy thu cũng là lời ghi cloud), số chạy thử trên bản chép (mục Known limits, nhật ký M5), sao lưu trước (lệnh,
+  nơi, băm), cách lùi (tệp lùi đã thử trên bản chép ở M5, cả cách lùi cloud bằng một lượt sync sau lùi), lệnh kiểm sau đếm 0 tiền tố cũ trên máy
   thu và trên hai bảng cloud `registry_buildings`, `offer_registry_link` với số dòng bằng trước; ghi rõ bước ghi cloud cần lời riêng của
   Mạnh.
 
@@ -103,8 +94,24 @@ Trục (bảng phủ ca đếm từ DB máy thu, không quét bằng skill — x
   AC-1 (một hằng), AC-2 (CHECK chặn khuôn cũ).
 - **Rào giữ nguyên** × {CHECK khuôn · CHECK khớp khoá · trigger chỉ-thêm toà · trigger chỉ-thêm phát biểu · trigger INSERT nối UPI} →
   AC-2, AC-3.
-- **Lùi** × {máy thu · cloud} → AC-7, AC-8.
+- **Lùi** × {máy thu · cloud} → AC-8 (chạy thử và lùi trên bản chép: mục Known limits, không có chốt máy).
 - Ô rỗng có lý do: `units`, `stacks`, SubId, `stg_*`, bí danh — 0 dòng, ngoài phạm vi vì không lưu tiền tố.
+
+## Known limits
+
+- AC-7 ra khỏi hợp đồng này (Mạnh chọn thu phạm vi ở thẻ Cổng Bằng chứng sau lượt chấm 2, 2026-12-14T09:33:43Z, nguyên văn «lối 1»).
+  Lời hứa cũ: trên bản chép DB máy thu ở M5, script chạy thử chép vào một DB tạm, đếm bảng phủ ca, áp 172, đếm lại, chạy tệp lùi, đếm
+  và băm lại; sau áp các cột đổi về 0, quét mọi cột ra 0 chỗ khớp, số dòng mọi bảng không đổi; sau lùi băm khớp trước áp, hai CHECK cũ
+  trở lại; script chỉ ghi vào DB tạm và đỏ khi `DATABASE_URL` trỏ DB máy thu; bảng số của hồ sơ áp do script viết từ
+  `probes/chay-thu.json`. Hồ sơ này ship KHÔNG có bằng chứng máy-chấm cho các điều đó: lệnh chỉ chạy được trên M5, tác tử chấm chạy
+  trên Mac mini và kit không có đường nhận kết quả máy khác (E7 thoát 2 ở rào vai máy cả hai lượt).
+- Bằng chứng người đọc (không phải bằng chứng máy-chấm): hai lượt thật trên M5 đều ra 0 · 1 · 0 — r1 tại 5037223a, r2 tại 90f41875 —
+  nhật ký ở `probes/e7-m5/` (README có bảng r1/r2), số ở `probes/chay-thu.json` và bảng giữa hai mốc `PB37-SO-CHAY-THU` của
+  `ap-may-thu.md`. Lệnh soát cây E7 đo không đổi:
+  `git diff --name-only 90f41875eb64c960219f8e0357074883e41db729 HEAD -- db/migrations pipeline/scripts/doi-khong-gian-upi-thu.mjs _acceptance/data-api-doi-khong-gian-ma-nha/lui`
+  in rỗng. Cây ấy đổi thì chạy lại lượt M5 trước khi áp.
+- Cam kết: lỗi kit «không có đường nhận kết quả máy khác» chuyển cho kit; AC này không trở lại hồ sơ nào cho tới khi kit có đường ấy.
+  Tiêu chí gốc giữ trong lịch sử git của tệp này (trước commit thu phạm vi).
 
 ## Out of scope
 
@@ -118,10 +125,10 @@ Trục (bảng phủ ca đếm từ DB máy thu, không quét bằng skill — x
 
 - «Mọi kết quả /v1/properties và README trả không gian tên mới» — số từ test data-api (E4); AC-4.
 - «Không còn dòng toà nào mang tiền tố cũ trên DB máy thu và cloud» — số từ lệnh kiểm sau áp trong hồ sơ áp (máy thu + hai bảng cloud),
-  số chạy thử từ E7; AC-3, AC-7, AC-8. Đo được sau áp, không trong S4.
+  số chạy thử từ hai lượt trên M5 (mục Known limits); AC-3, AC-8. Đo được sau áp, không trong S4.
 - «Ràng buộc DB, bộ đúc, app và test theo khuôn mới» — E1, E2, E6; AC-1, AC-2, AC-6.
 - «Gỡ miễn của PB36, test vẫn xanh» — E5; AC-5.
-- «Có sao lưu và cách lùi trước khi ghi lại» — E7 (lùi thật trên bản chép), E8; AC-7, AC-8.
+- «Có sao lưu và cách lùi trước khi ghi lại» — E8; AC-8. Lùi thật trên bản chép: nhật ký M5 ở mục Known limits.
 
 ## Notes
 

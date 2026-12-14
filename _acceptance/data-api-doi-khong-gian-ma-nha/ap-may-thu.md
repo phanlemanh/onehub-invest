@@ -158,7 +158,7 @@ thu thật — khe ấy do mục «Khung áp» lo.
 
 ## 2. Số chạy thử
 
-Lượt chạy thử: `node pipeline/scripts/doi-khong-gian-upi-thu.mjs --ban-chep-m5` trên M5 (E7). Script chép bản chép DB máy thu của M5
+Lượt chạy thử: `node pipeline/scripts/doi-khong-gian-upi-thu.mjs --ban-chep-m5` trên M5 (không có chốt máy: mục Known limits của hợp đồng). Script chép bản chép DB máy thu của M5
 (`DB_THU_NGUON=oneinvest_may_thu*`, đường nội bộ Mac mini → M5) vào DB tạm `oneinvest_suite_pb37thu_*` qua `db/db-thu.sh --chay`,
 đếm bảng phủ ca, áp 172 bằng psql, đếm lại và quét mọi cột text, jsonb, mảng của mọi bảng, áp `lui/lui.sql`, đếm và băm lại; DB tạm
 xoá cuối lượt. Script từ chối (exit 2, «PB37 chạy thử: DATABASE_URL trỏ DB máy thu») khi tệp vai máy không phải `may-phat-trien` hay

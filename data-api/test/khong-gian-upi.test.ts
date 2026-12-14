@@ -286,8 +286,15 @@ test("PB37-AC-4 lược đồ schema.sql + seed.sql: mã nhà của dữ liệu 
     await mau.query(`UPDATE buildings SET upi = $1 || substr(upi, length($2) + 1) WHERE upi LIKE $3`, [CU, MOI, `${MOI}%`]);
     const canCu = canSeed.map(([u, k]) => [CU + u.slice(MOI.length), k] as [string, string]);
     const red = diTronMau(duAn, canCu);
-    const canDo = `PB37 mã cũ trong /v1/properties: /v1/properties?project=`;
-    if (!red.loi.some((l) => l.startsWith(canDo))) loi.push(`PB37 DB mẫu: bộ quét không bắt mã cũ ở danh sách:\n${red.loi.join("\n")}`);
+    // Bộ quét phải đỏ ở cả ba nhánh: danh sách, chi tiết từng toà, chi tiết từng căn — mỗi toà, mỗi căn của seed một dòng.
+    const can: [string, string][] = [["danh sách", `PB37 mã cũ trong /v1/properties: /v1/properties?project=`]];
+    for (const u of toaSeed) {
+      const ucu = CU + u.slice(MOI.length);
+      can.push([`chi tiết toà ${ucu}`, `PB37 mã cũ trong /v1/properties: /v1/properties/${encodeURIComponent(ucu)} (`]);
+    }
+    for (const [u, k] of canCu) can.push([`chi tiết căn ${k}`, `PB37 mã cũ trong /v1/properties: /v1/properties/${encodeURIComponent(u)}/units/${encodeURIComponent(k)} (`]);
+    for (const [nhanh, dau] of can)
+      if (!red.loi.some((l) => l.startsWith(dau))) loi.push(`PB37 DB mẫu: bộ quét không bắt mã cũ ở ${nhanh}:\n${red.loi.join("\n")}`);
     console.log(`PB37 DB mẫu chiều đỏ:\n${red.loi.join("\n")}`);
 
     assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
