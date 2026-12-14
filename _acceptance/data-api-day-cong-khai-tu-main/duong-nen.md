@@ -1,3 +1,14 @@
+---
+slug: data-api-day-cong-khai-tu-main
+at: 2026-12-14T08:57:53Z
+sha: eb330d4cc5f3227129d3a0e4b14d211866ccafe6
+nen: do
+cong_cu: xanh
+suite: do
+luoi: do
+engine: bo-qua
+---
+
 # Đường nền hạ tầng — PB39 đẩy công khai chỉ từ main
 
 Máy: M5 (soat-m5, lệnh `soat-m5 soat eb330d4cc5f3227129d3a0e4b14d211866ccafe6 scripts data-api`). Mã lượt `eb330d4cc-20261214T154950`. Bắt đầu 2026-12-14T15:49:50+0700, xong 2026-12-14T15:57:53+0700. Sha `eb330d4cc5f3227129d3a0e4b14d211866ccafe6` là đỉnh nhánh `feat/pb36-doi-ten-vnre-data-api` lúc cắt nhánh PB39, cây trước mọi tệp của vòng. Chọn hai job `scripts` (nơi đặt tệp test mới) và `data-api` (cây được đẩy); vòng không chạm app, pipeline, agent. Nguồn số: JSON `soat-m5 ket-qua`, không chép tay.
@@ -7,10 +18,12 @@ Máy: M5 (soat-m5, lệnh `soat-m5 soat eb330d4cc5f3227129d3a0e4b14d211866ccafe6
 | scripts | 856 | 43 | 18 | 290 |
 | data-api | 132 | 0 | 7 | 182 |
 
-## Dòng đỏ (đỏ sẵn trên nền, không phải lỗi của vòng)
+Chân công cụ: node, bash, git, tar, rsync có trên máy. Chân lưới: `scripts/pre-merge-check.sh . --base <merge-base với origin/main> --no-t1-escape` tại `83b834db6` (cây nền + hồ sơ S1 của vòng). Chân engine: không đo trong lượt này (đường nền chạy tay trên M5 thay `duong-nen.mjs`, vì suite chạm DB không chạy trên Mac mini khi không giữ khoá s4).
 
-Job scripts đỏ 43 ca ở bước `test` (danh sách 45 tên ca), trên cây chưa có mã PB39. Cùng họ ca đỏ với đường nền PB37 (`694024f0a`): test shell của job thu nạp (zalo-import-daily, apify-facebook-daily, chotot), dãy bước đêm, trần nạp. Không ca nào chạm tools/sync-public.sh hay data-api. Ca đỏ:
+## Dòng đỏ
 
+- nen suite: DO SAN executors.suite (job scripts M5) ma 1 — 43 ca đỏ sẵn, cùng họ với đường nền PB37; danh sách bên dưới
+- nen luoi: 1 vi pham co san — VIOLATION [data-api-doi-ten-vnre]: verdict PASS but human_signoff is empty (Gate 2 pending)
 - EC-AC-6 dãy bước: lành → sáu bước (pl34-lich-dem-sau-buoc AC-1), enrich cuối, trong agent/, LIMIT 50; ENRICH_LIMIT ghi đè; nạp hỏng thì không enrich
 - PL34-AC-2 ma trận bốn tổ hợp doc-gop-hang-ngay hỏng: một dòng JOB FAIL, enrich-run vẫn chạy, mã bước hỏng đầu
 - AC-2 apify-facebook-daily
@@ -59,4 +72,4 @@ Job scripts đỏ 43 ca ở bước `test` (danh sách 45 tên ca), trên cây c
 
 ## Dòng vàng
 
-Không có.
+- nen luoi: 1 vi pham cua chinh vong (khong tinh) — VIOLATION [data-api-day-cong-khai-tu-main]: hồ sơ có bằng chứng nhưng status chưa arm cổng — status=draft (hồ sơ đang ở Cổng Phạm vi)
