@@ -159,6 +159,7 @@ executors:
     pb37_api: "bash db/db-thu.sh oneinvest_suite_pb37api --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/properties.test.ts test/khong-gian-upi.test.ts'"   # data-api-doi-khong-gian-ma-nha E4 — /v1/properties trả khuôn mới, mã cũ 404, schema.sql + seed.sql + README
     pb37_rao: "node --test --test-concurrency=1 pipeline/tests/khong-gian-upi-rao.test.mjs"   # data-api-doi-khong-gian-ma-nha E6 — rào kho: urn:onehub:upi chỉ còn ở vùng lịch sử khai trong test, không DB
     pb37_thu: "node pipeline/scripts/doi-khong-gian-upi-thu.mjs --ban-chep-m5"   # data-api-doi-khong-gian-ma-nha E7 — chạy thử + lùi trên DB tạm chép từ bản chép DB máy thu ở M5; chỉ chạy trên M5, đỏ khi DATABASE_URL trỏ DB máy thu
+    pb39_nguon_main: "node --test --test-reporter=spec --test-concurrency=1 scripts/sync-public-nguon-main.test.mjs"   # data-api-day-cong-khai-tu-main E1–E3 — sync-public đẩy cây origin/main; kho bare cục bộ, GIT_ALLOW_PROTOCOL=file, không DB, không mạng
     pb30_docs: "cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/docs-tham-chieu.test.ts"   # tai-lieu-data-api-tham-chieu-chinh-sach E1–E8, E10 — năm trang tham chiếu /docs, không DB
     dapi_tvt: "bash db/db-thu.sh oneinvest_suite_dapi_tvt --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/truong-vi-tri.test.ts'"   # data-api-truong-vi-tri E1–E5 — sáu trường vị trí, lược đồ vai cloud
     dapi_tvt_all: "bash db/db-thu.sh oneinvest_suite_dapi_tvtall --chay sh -c 'cd data-api && npm run typecheck && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-truong-vi-tri E7 — mọi test data-api
@@ -556,6 +557,10 @@ executors:
     vh1c_tra_khoa: "node --test --test-name-pattern 'VH1C-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E6
     vh1c_hoi_quy: "node --test scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E7 — trọn tệp: VH1-AC-* cũ + VH1C-AC-*
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
+    gt4_agent: "cd agent && node --import tsx --test --test-concurrency=1 tests/gom-mu-s03.test.ts"
+    gt4_db: "cd agent && bash ../db/db-thu.sh oneinvest_suite_gt4 --chay-trong node --import tsx --test --test-concurrency=1 tests/gom-mu-s03-db.itest.ts"
+    gt4_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_gt4_app --chay-trong node --import tsx --test --test-concurrency=1 tests/gom-mu-s03-khoi.test.tsx tests/gom-mu-s03-the.test.tsx"
+    gt4_lich: "node --test pipeline/scripts/doc-gop-gom-mu-tuan.test.mjs"
     vng_ham: "node --test pipeline/scripts/label-nhap-ghep-dang.test.mjs"   # va-nhap-ghep-luu-dang-tra-loi E1–E5 (+ chiều đỏ E6) — trần token ra, bảy dạng, sổ ai_calls giả, tệp --ghi-dang (hàm thuần, không DB)
     vng_ai_calls: "bash db/db-thu.sh oneinvest_suite_vng --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs"   # va-nhap-ghep-luu-dang-tra-loi E4b — câu ghi sổ trên bảng ai_calls thật của 052, lược đồ tạm, cụm dùng một lần
     cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
@@ -584,6 +589,7 @@ executors:
     pb36_tu_vung: "node _acceptance/data-api-doi-ten-vnre/probes/tu-vung.mjs"   # data-api-doi-ten-vnre E11 — CONTEXT.md có VNRE Data API, họ khoá vnre_
     pb36_dem_khoa_cu: "node _acceptance/data-api-doi-ten-vnre/probes/dem-khoa-cu.mjs"   # data-api-doi-ten-vnre E13 — 0 khoá họ ohk_ còn hiệu lực trên DB máy thu và cloud trước khi gộp (chỉ đọc)
     pb36_lich_su: "node _acceptance/data-api-doi-ten-vnre/probes/lich-su.mjs"   # data-api-doi-ten-vnre E14 — chạy khô sync-public: nhánh công khai không mang lịch sử cũ (theo Hỏi-3)
+    pb39_ban_cu_do: "bash _acceptance/data-api-day-cong-khai-tu-main/probes/ban-cu-do.sh"   # data-api-day-cong-khai-tu-main E4 — cùng tệp test đỏ trên sync-public.sh của PB36 (eb330d4cc), xanh trên bản hiện tại
     pb27_ranh_gioi: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/ranh-gioi.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E8 — không đổi middleware, routes, db
     pb27_readme: "node _acceptance/openapi-servers-dia-chi-cong-khai/probes/readme-lo-trinh.mjs --tu-kiem"   # openapi-servers-dia-chi-cong-khai E9 — README và lộ trình khớp mã
     vh15_vh1b_khong_lui: "node _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs"   # canh-bao-day-node-on-dinh E8 — so tập ca, skip, số assert với origin/main
@@ -1574,6 +1580,7 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    gt4_nen: "cd agent && node --import tsx scripts/gt4-nhan-nen.ts --kiem"
     vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
     vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh
     gcq1_test: "cd pipeline && node --test tests/quy-uoc-nhom.test.mjs"   # quy-uoc-nhom-do-theo-nhom E3, E5 — hàm thuần apQuyUoc + xét ngưỡng, ma trận viết trước, đột biến đỏ
