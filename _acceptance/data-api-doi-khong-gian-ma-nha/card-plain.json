@@ -96,5 +96,11 @@
       "i": 4,
       "p": "Bài kiểm ghim cứng số thứ tự bước đổi cấu trúc trong khi số chưa được cấp; đã đổi thành «bước ngay trước bước của PB37», đọc số lúc chạy."
     }
+  ],
+  "decisions": [
+    {
+      "id": "E8",
+      "q": "Hồ sơ áp lên DB máy thu có đủ năm thứ để ký kèm lời áp không?"
+    }
   ]
 }
