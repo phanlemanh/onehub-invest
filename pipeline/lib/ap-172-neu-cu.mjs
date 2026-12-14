@@ -31,8 +31,10 @@ export const KHOA_AP_172 = 3_717_200_172;
 const NGUON_CI = readFileSync(join(ROOT, "scripts/ci-db-init.mjs"), "utf8");
 const THAN_TACH = NGUON_CI.match(/^export function tachCau\(sql\) \{\n[\s\S]*?\n\}\n/m);
 if (!THAN_TACH) throw new Error("ap-172-neu-cu: không rút được tachCau từ scripts/ci-db-init.mjs");
-/** @type {{ tachCau: (sql: string) => string[] }} */
-const { tachCau } = await import(`data:text/javascript,${encodeURIComponent(THAN_TACH[0])}`);
+// Nạp lười, không await ở cấp trên cùng: app nạp tệp này qua tsx ở dạng cjs, nơi top-level await không chạy.
+/** @type {Promise<(sql: string) => string[]> | undefined} */
+let tachCauHua;
+const layTachCau = () => (tachCauHua ??= import(`data:text/javascript,${encodeURIComponent(THAN_TACH[0])}`).then((m) => m.tachCau));
 
 /** Đường tệp migration đổi không gian tên, tìm theo tên (không ghim số). */
 export function tep172(thuMuc = DIR_MIG) {
@@ -51,6 +53,7 @@ export async function apMigration(url, tep) {
   const c = new pg.Client({ connectionString: url });
   await c.connect();
   try {
+    const tachCau = await layTachCau();
     for (const q of tachCau(readFileSync(tep, "utf8"))) {
       try {
         await c.query(q);

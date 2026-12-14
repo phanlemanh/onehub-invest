@@ -93,20 +93,22 @@ test("PB37-AC-7 rào máy", () => {
   assert.equal(raoMay({ vai: undefined, databaseUrl: "", dbThuNguon: nguon }), LOI_RAO_DB);
   assert.equal(LOI_RAO_DB, "PB37 chạy thử: DATABASE_URL trỏ DB máy thu");
   // DATABASE_URL trỏ DB máy thu hay bản chép của nó, hay máy chủ ngoài → từ chối.
-  for (const u of [
-    "postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
-    "postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest_may_thu",
-    "postgres://u:p@db.example.invalid:5432/oneinvest_suite_x",
-    "postgres://u:p@localhost:5433/oneinvest_suite_x?host=/tmp",
-    "khong-phai-url",
-  ]) assert.equal(raoMay({ vai: "may-phat-trien", databaseUrl: u, dbThuNguon: nguon }), LOI_RAO_DB, u);
+  // Mỗi URL một dòng bảng ca (khuôn dòng dữ liệu mà rào DT-AC-7 của scripts/db-thu.test.mjs nhận là ca, không phải chuỗi nối).
+  const URL_TU_CHOI = [
+    ["postgres://oneinvest:oneinvest@localhost:5433/oneinvest"],
+    ["postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest_may_thu"],
+    ["postgres://u:p@db.example.invalid:5432/oneinvest_suite_x"],
+    ["postgres://u:p@localhost:5433/oneinvest_suite_x?host=/tmp"],
+    ["khong-phai-url"],
+  ];
+  for (const [u] of URL_TU_CHOI) assert.equal(raoMay({ vai: "may-phat-trien", databaseUrl: u, dbThuNguon: nguon }), LOI_RAO_DB, u);
   // Nguồn chép của db-thu không phải bản chép DB máy thu.
   assert.match(raoMay({ vai: "may-phat-trien", databaseUrl: "", dbThuNguon: "oneinvest" }), /DB_THU_NGUON/);
   assert.match(raoMay({ vai: "may-phat-trien", databaseUrl: "", dbThuNguon: undefined }), /DB_THU_NGUON/);
   // --trong-db chỉ trên DB tạm của lượt.
   assert.equal(raoDbTam({ vai: "may-phat-trien", databaseUrl: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_pb37thu_4242" }), null);
   assert.equal(raoDbTam({ vai: "may-thu", databaseUrl: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_pb37thu_4242" }), LOI_RAO_DB);
-  assert.equal(raoDbTam({ vai: "may-phat-trien", databaseUrl: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" }), LOI_RAO_DB);
+  assert.equal(raoDbTam({ vai: "may-phat-trien", databaseUrl: URL_TU_CHOI[0][0] }), LOI_RAO_DB);
   assert.equal(raoDbTam({ vai: "may-phat-trien", databaseUrl: undefined }), LOI_RAO_DB);
   assert.match(raoDbTam({ vai: "may-phat-trien", databaseUrl: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_khac_1" }),
     /chỉ chạy trên DB tạm oneinvest_suite_pb37thu_\*/);

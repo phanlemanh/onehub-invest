@@ -388,12 +388,11 @@ function banChepM5({ pha }) {
   const { vai, dbThuNguon } = docRaoMay();
   const loiRao = raoMay({ vai, databaseUrl: process.env.DATABASE_URL, dbThuNguon });
   if (loiRao) { console.error(loiRao); return 2; }
-  // db-thu --chay chỉ chép khi DATABASE_URL trống hay trỏ DB chung: bỏ biến của phiên để luôn đi đường chép.
-  const env = { ...process.env };
-  delete env.DATABASE_URL;
-  delete env.TEST_DATABASE_URL_ADMIN;
+  // db-thu --chay chỉ chép bản mới khi DATABASE_URL trống (có biến thì nó chạy thẳng trên DB biến trỏ): đòi phiên không đặt biến,
+  // không tự xoá biến hộ — lượt luôn đi đường chép, và db-thu tự đặt cả DATABASE_URL lẫn TEST_DATABASE_URL_ADMIN cho DB tạm.
+  if (process.env.DATABASE_URL) { console.error("PB37 chạy thử: --ban-chep-m5 cần phiên không đặt DATABASE_URL (lượt luôn chép bản mới)"); return 2; }
   const r = spawnSync("bash", [path.join(GOC, "db/db-thu.sh"), DB_TAM, "--chay", process.execPath, TEP_NAY, "--trong-db",
-    ...(pha ? ["--pha-lui"] : [])], { cwd: GOC, env, stdio: "inherit" });
+    ...(pha ? ["--pha-lui"] : [])], { cwd: GOC, stdio: "inherit" });
   return r.status ?? 1;
 }
 
