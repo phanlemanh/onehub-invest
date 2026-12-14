@@ -34,7 +34,7 @@ let appKhoa: typeof import("../src/lib/khoa-khach")
 // Mã data-api nạp lúc chạy bằng đường dẫn chuỗi, kiểu khai tay: tsc của app (cả bản build Vercel, không có node_modules của
 // data-api) không đi vào data-api/src (khuôn ngoai(...) của gia-tot-du-an-doc.test.tsx).
 const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href)
-type DaKhoa = { KHUON_KHOA: RegExp; bamKhoa: (k: string) => string; tienToKhoa: (k: string) => string }
+type DaKhoa = { KHUON_KHOA: RegExp; KHUON_KHOA_THAT: RegExp; bamKhoa: (k: string) => string; tienToKhoa: (k: string) => string }
 type DaAuth = { traKhoa: (db: unknown, keyHash: string) => Promise<{ layers: string[] } | null> }
 let daKhoa: DaKhoa
 let daAuth: DaAuth
@@ -120,7 +120,8 @@ ca("PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đ
   const el0 = (await ApiClientsContent({ user: user("owner") })) as React.ReactElement<any>
   if (el0.props.mode !== "co" || el0.props.ds.dangHoatDong !== 0) loi.push(`PB16 tạo khách sai: ô đếm trước = ${el0.props.ds?.dangHoatDong}`)
   const k = await taoKhach("internal")
-  if (!appKhoa.KHUON_KHOA.test(k.key) || !daKhoa.KHUON_KHOA.test(k.key)) loi.push("PB16 tạo khách sai: khuôn khoá")
+  // PB36: khoá thật cấp từ Ops khớp ^vnre_live_[A-Za-z0-9_-]{43}$ của CẢ hai bản (app, data-api).
+  if (!appKhoa.KHUON_KHOA.test(k.key) || !daKhoa.KHUON_KHOA_THAT.test(k.key) || !/^vnre_live_[A-Za-z0-9_-]{43}$/.test(k.key)) loi.push("PB16 tạo khách sai: khuôn khoá")
   const el1 = (await ApiClientsContent({ user: user("owner") })) as React.ReactElement<any>
   if (el1.props.ds.dangHoatDong !== 1) loi.push(`PB16 tạo khách sai: ô đếm sau = ${el1.props.ds.dangHoatDong}`)
   const [cl] = await q1("SELECT kind FROM api_clients WHERE id = $1", [k.clientId])
@@ -132,7 +133,7 @@ ca("PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đ
   // Khuôn app ↔ data-api là một: 100 khoá sinh ở app, băm và tiền tố hai bên bằng nhau.
   for (let i = 0; i < 100; i += 1) {
     const x = appKhoa.taoKhoa()
-    if (!daKhoa.KHUON_KHOA.test(x) || appKhoa.bamKhoa(x) !== daKhoa.bamKhoa(x) || appKhoa.tienToKhoa(x) !== daKhoa.tienToKhoa(x)) loi.push("PB16 tạo khách sai: khuôn app lệch data-api")
+    if (!daKhoa.KHUON_KHOA_THAT.test(x) || appKhoa.bamKhoa(x) !== daKhoa.bamKhoa(x) || appKhoa.tienToKhoa(x) !== daKhoa.tienToKhoa(x)) loi.push("PB16 tạo khách sai: khuôn app lệch data-api")
   }
   const p = await taoKhach("partner")
   const [agp] = await q1("SELECT daily_call_quota, daily_contact_quota FROM api_agreements WHERE client_id = $1", [p.clientId])

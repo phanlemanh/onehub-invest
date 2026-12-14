@@ -177,7 +177,7 @@ test("PB14-AC-6 ma trận môi trường 64 ô", async () => {
       }
       // Mọi đường /v1 đều đóng, kể cả khi gửi khoá.
       for (const d of DUONG_V1) {
-        const x = await goi(d, { authorization: "Bearer ohk_khoa-gia-pb14" });
+        const x = await goi(d, { authorization: "Bearer vnre_live_khoa-gia-pb14" });
         if (x.status !== 503) loi.push(`PB14 môi trường sai: ${o.ten} ${d} trả ${x.status}, mong 503`);
       }
     }

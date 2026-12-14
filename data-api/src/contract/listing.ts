@@ -3,8 +3,8 @@
  * `_acceptance/data-api-hop-dong-reso-dd-2-1`). Route dựng phần tử từ đây, `/openapi.json` sinh schema từ đây, test so mọi
  * khoá trả về với đây.
  *
- * Một Listing của OneHub = một bản ghi của resource `Property` trong RESO Data Dictionary 2.1 (RESO gọi tin rao là
- * Property; danh bạ nhà của OneHub là `/v1/properties`, khác nghĩa). Thêm khoá: tra DD 2.1 trước; không có tương đương mới
+ * Một Listing của VNRE = một bản ghi của resource `Property` trong RESO Data Dictionary 2.1 (RESO gọi tin rao là
+ * Property; danh bạ nhà của VNRE là `/v1/properties`, khác nghĩa). Thêm khoá: tra DD 2.1 trước; không có tương đương mới
  * là extension, và extension phải có mục `api_extensions.listing` trong `pipeline/mappings.yaml`.
  */
 

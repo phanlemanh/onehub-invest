@@ -26,7 +26,7 @@ function kiemOpenapi(doc: Doc): string[] {
   const loi: string[] = [];
   const s = doc.components?.securitySchemes ?? {};
   const moTaKhoa = `${s.bearerAuth?.description ?? ""} ${s.apiKeyAuth?.description ?? ""}`;
-  if (!moTaKhoa.includes("ohk_test_") || !/\bohk_…/.test(moTaKhoa)) loi.push("PB31 tài liệu thiếu: hai loại khoá trong securitySchemes");
+  if (!moTaKhoa.includes("vnre_test_") || !/\bvnre_live_…/.test(moTaKhoa)) loi.push("PB31 tài liệu thiếu: hai loại khoá trong securitySchemes");
   const r = doc.components?.responses ?? {};
   if (!String(r.Unauthorized?.description ?? "").includes("KEY_ENVIRONMENT_MISMATCH")) loi.push("PB31 tài liệu thiếu: 401 KEY_ENVIRONMENT_MISMATCH");
   if (!/^503 DATASET_MISMATCH\b/.test(String(r.DatasetMismatch?.description ?? ""))) loi.push("PB31 tài liệu thiếu: 503 DATASET_MISMATCH");
