@@ -227,7 +227,7 @@ async function gieoAc2(ids) {
   for (const [k, st] of [["1", "active"], ["2", "active"], ["3", "merged"]]) {
     const key = `bld_${"0".repeat(25)}${k}`;
     await c.query(`INSERT INTO buildings (building_key, status, region_node_id, upi, iso_region, catalog_tier)
-      VALUES ($1, $2, $3, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [key, st, pk]);
+      VALUES ($1, $2, $3, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [key, st, pk]);
     await c.query(`INSERT INTO v_toa_nut_vung (building_key, region_node_id) VALUES ($1, $2)`, [key, pk]);
   }
   // B: S09 hai bản chụp; view 130 chỉ giữ bản đủ mới nhất.

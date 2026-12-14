@@ -21,6 +21,8 @@ let db;
 before(async () => {
   db = new pg.Client({ connectionString: await taoDbThu(TEN, { hetSo: 110 }) });
   await db.connect();
+  // PB37: DB dừng ở 110 còn CHECK khuôn mã nhà cũ (082/088) — áp 172 để nhận mã nhà của bộ đúc hiện hành (upiToa).
+  apTep(TEN, join(GOC, "db/migrations/172_doi_khong_gian_upi.sql"));
 });
 after(async () => { await db?.end().catch(() => {}); await xoaDbThu(TEN); });
 
@@ -43,7 +45,7 @@ async function fixture() {
   N16B = await nut("subzone", "q37-k2", "Q37 Khu 2", P, { s16_khu_ids: [khoaKhu("qp", "K2")] });
   for (const n of [1, 2, 3, 4]) {
     await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(n), P]);
+                    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(n), P]);
   }
   for (const s of [SNAP_DS, SNAP_KHONG]) {
     await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'vn', 'S16', '{}')`, [s]);
@@ -64,7 +66,7 @@ async function fixture() {
   NCUM = await nut("subzone", "q37-s09a-c1", "Q37 Cụm C1", N09A, { s09_cum: "C1", s09_sector_id: "sec8" });
   for (const n of [6, 7]) {
     await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(n), P]);
+                    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(n), P]);
   }
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('q37-s09a', 'vn', 'S09', '{}')`);
   await db.query(`INSERT INTO stg_s09_item (snapshot_id, source_id, kind, payload) VALUES ('q37-s09a', 'p8', 'du-an', $1)`,
@@ -148,7 +150,7 @@ async function fixture2() {
   NSAN = await nut("subzone", "q37-p2-san", "Q37 Sẵn", P2);
   N09 = await nut("subzone", "q37-p2-s09", "Q37 S09", P2, { s09_sector_ids: ["sec1"] });
   await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                  VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(5), P2]);
+                  VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(5), P2]);
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('q37-s09', 'vn', 'S09', '{}')`);
   await db.query(`INSERT INTO stg_s09_item (snapshot_id, source_id, kind, payload) VALUES ('q37-s09', 'p9', 'du-an', $1)`,
     [{ chiTiet: { meta: { code: "200" }, data: { id: "p9", insight_by_block: [{ id: "b1", block_code: "X1", sector_uuid: "sec1" }] } } }]);
@@ -315,7 +317,7 @@ async function duAnKhongS16(c) {
   for (const n of [1, 2]) {
     const b = `bld_${String(700 + n).padStart(26, "0")}`;
     await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                   VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, k]);
+                   VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, k]);
     await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ten', 'QX1', 'S08')`, [b]);
   }
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('q37-x09', 'vn', 'S09', '{}')`);
@@ -377,7 +379,7 @@ async function namKhu(c) {
   const nut = async (type, slug, parent = null) => (await c.query(`INSERT INTO asset_nodes (node_type, name, slug, parent_id, aliases, area_ids, dd_field, meta)
     VALUES ($1, $2, $2, $3, '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`, [type, slug, parent])).rows[0].id;
   const toa = async (n, r) => c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [`bld_${String(800 + n).padStart(26, "0")}`, r]);
+    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [`bld_${String(800 + n).padStart(26, "0")}`, r]);
   await toa(1, (await c.query("SELECT id FROM asset_nodes WHERE slug = $1", [KHU_B])).rows[0].id);
   await toa(2, await nut("project", "q-khu-c"));
   await toa(3, await nut("subzone", "q-khu-d-pk", await nut("project", "q-khu-d")));
@@ -424,7 +426,7 @@ test("DA37 thẻ luật áp xong: asset_nodes qua bộ soát S16 sạch (khu_id 
   await db.query(`INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id, khu_ten) VALUES ($1, 'q37-qp2', 'KHUDAI0001', 'Khu Dài')`, [SNAP_DS]);
   await db.query(`INSERT INTO stg_s16_toa (snapshot_id, du_an, khu_id, khu_nhan, toa_id, toa_ten) VALUES ($1, 'q37-qp2', 'KHUDAI0001', 'KHUDAI0001', 'TOADAI0001', 'TD1')`, [SNAP_DS]);
   await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                  VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(8), P2]);
+                  VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bk(8), P2]);
   await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', 'q37-qp2/TOADAI0001', 'S16')`, [bk(8)]);
   const the = await dungTheLuat(db, { noi: NOI2 });
   const kq = await apTheLuat(db, { bam: the.bam, nguoi: "thử", noi: NOI2 });

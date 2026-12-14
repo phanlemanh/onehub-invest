@@ -41,7 +41,7 @@ before(async () => {
     VALUES ('project', 'Q DA', 'q-da-ttca', '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`)).rows[0].id
   for (const b of [B1, B2]) {
     await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, nut])
+                    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, nut])
   }
   await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S16')`, [B1, `${DA}/TOA1`])
   // tên nguồn thật giả lập nằm trong tên toà: trang phải che thành mã trước khi rời máy chủ

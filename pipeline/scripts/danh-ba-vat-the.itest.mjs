@@ -89,7 +89,7 @@ test("DBV-AC-1 lược đồ 082: chỉ thêm, khoá đúng khuôn, phát biểu
   const stk = K("stk", 1);
   const unt = K("unt", 1);
   await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                  VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh') ON CONFLICT DO NOTHING`, [bld, khu]);
+                  VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh') ON CONFLICT DO NOTHING`, [bld, khu]);
   await db.query(`INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh') ON CONFLICT DO NOTHING`, [stk, bld]);
   await db.query(`INSERT INTO units (unit_key, building_key, stack_key, floor, sub_id, catalog_tier)
                   VALUES ($1, $2, $3, '7', $3 || ':7', 'xac_minh') ON CONFLICT DO NOTHING`, [unt, bld, stk]);
@@ -99,7 +99,7 @@ test("DBV-AC-1 lược đồ 082: chỉ thêm, khoá đúng khuôn, phát biểu
     ["buildings", `DELETE FROM buildings WHERE building_key = '${bld}'`],
     ["buildings", `TRUNCATE buildings CASCADE`],
     ["buildings", `UPDATE buildings SET building_key = '${K("bld", 2)}' WHERE building_key = '${bld}'`],
-    ["buildings", `UPDATE buildings SET upi = 'urn:onehub:upi:1:VN:VN-SG:${bld}', iso_region = 'VN-SG' WHERE building_key = '${bld}'`],
+    ["buildings", `UPDATE buildings SET upi = 'urn:vnre:upi:1:VN:VN-SG:${bld}', iso_region = 'VN-SG' WHERE building_key = '${bld}'`],
     ["buildings", `UPDATE buildings SET created_at = now() - interval '1 day' WHERE building_key = '${bld}'`],
     ["stacks", `DELETE FROM stacks WHERE stack_key = '${stk}'`],
     ["stacks", `TRUNCATE stacks CASCADE`],
@@ -120,9 +120,9 @@ test("DBV-AC-1 lược đồ 082: chỉ thêm, khoá đúng khuôn, phát biểu
 
   // Khoá sai khuôn, UPI lệch khoá: CHECK từ chối.
   await assert.rejects(db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                                 VALUES ('bld_sai', $1, 'urn:onehub:upi:1:VN:VN-HN:bld_sai', 'VN-HN', 'xac_minh')`, [khu]), /check/i);
+                                 VALUES ('bld_sai', $1, 'urn:vnre:upi:1:VN:VN-HN:bld_sai', 'VN-HN', 'xac_minh')`, [khu]), /check/i);
   await assert.rejects(db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                                 VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $3::text, 'VN-HN', 'xac_minh')`,
+                                 VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $3::text, 'VN-HN', 'xac_minh')`,
                                 [K("bld", 3), khu, K("bld", 4)]), /buildings_upi_khop_khoa/);
 
   // Bí danh mã tại nguồn nhận; trùng (cùng nguồn, cùng giá trị) bị từ chối.
@@ -243,7 +243,7 @@ test("DBV-AC-3 toà, trục, căn từ S08: khoá, UPI theo khu, cha vùng, SubI
     assert.deepEqual(toa.map((t) => t.value), ["q1/Q12", "q2/Q12", "q3/QX1", "q3/QX10", "q4/Q12"], "DBV-AC-3 hai dự án chung khoá");
     for (const t of toa) {
       assert.match(t.building_key, /^bld_[0-9A-HJKMNP-TV-Z]{26}$/);
-      assert.equal(t.upi, `urn:onehub:upi:1:VN:${t.iso_region}:${t.building_key}`);
+      assert.equal(t.upi, `urn:vnre:upi:1:VN:${t.iso_region}:${t.building_key}`);
     }
     const theo = Object.fromEntries(toa.map((t) => [t.value, t]));
     assert.equal(theo["q1/Q12"].iso_region, "VN-HN");

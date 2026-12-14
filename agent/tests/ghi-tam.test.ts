@@ -365,7 +365,7 @@ test("E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì l
     const bld = `bld_${String(1000 + seq).padStart(26, "0")}`;
     const can = `unt_${String(1000 + seq).padStart(26, "0")}`;
     await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-      VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bld, nut]);
+      VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bld, nut]);
     await c.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier) VALUES ($1, $2, '10', $1, 'xac_minh')`, [can, bld]);
     // Khu vực cấp phường có thật của DB (khoá ngoại sale_offers_area_id_fkey; từ 146 tin chỉ đủ lõi khi khu là submarket);
     // DB trống của CI thì gieo một khu trong giao dịch.

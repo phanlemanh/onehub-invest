@@ -47,7 +47,7 @@ const nut = (id: number, type: string, name: string, parent: number | null, meta
     [id, type, name, `tth-${id}`, parent, meta])
 const toa = (key: string, node: number, status = "active", mergedInto: string | null = null) =>
   q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`,
-    [key, status, mergedInto, node, `urn:onehub:upi:1:VN:VN-HN:${key}`])
+    [key, status, mergedInto, node, `urn:vnre:upi:1:VN:VN-HN:${key}`])
 let soCan = 0
 const can = (building: string, floor: string) =>
   q(`INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier) VALUES ($1,'active',$2,NULL,$3,$1,'xac_minh')`,

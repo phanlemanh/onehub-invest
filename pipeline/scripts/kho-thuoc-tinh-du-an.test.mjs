@@ -24,6 +24,9 @@ const PIPE = join(import.meta.dirname, "..");
 const HOSO = join(GOC, "_acceptance/kho-thuoc-tinh-du-an");
 const MIG = process.env.KTT_MIG ?? join(GOC, "db/migrations/171_kho_thuoc_tinh_du_an.sql");
 const SQL171 = readFileSync(MIG, "utf8");
+// PB37: «truoc» dừng ở 170 còn CHECK khuôn mã nhà cũ (082/088) — áp 172 lên «truoc» (nên cả «sau», bản sao của nó) để toà thử
+// mang mã nhà khuôn mới; 172 chỉ đổi ràng buộc và dữ liệu mã nhà, không chạm phần 171 đo.
+const SQL172 = readFileSync(join(GOC, "db/migrations/172_doi_khong_gian_upi.sql"), "utf8");
 const TRUOC = `oneinvest_dbv_ktt_${process.pid}_truoc`, SAU = `oneinvest_dbv_ktt_${process.pid}_sau`;
 
 // ---------- bảng §3 viết tay: trường → [nơi ghi D/P/T, giá trị đúng, các giá trị ngoài miền, các giá trị biên đúng] ----------
@@ -111,7 +114,7 @@ async function nut(x, loai, ten, cha = null, meta = {}) {
 async function toa(x, n, node) {
   await x.query(
     `INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-     VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'mot_loi_khai')`, [bld(n), node]);
+     VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'mot_loi_khai')`, [bld(n), node]);
   return bld(n);
 }
 
@@ -119,6 +122,7 @@ before(async () => {
   if (BO) return;
   if (/:5433\/oneinvest($|\?)/.test(DB_URL)) throw new Error("không chạy trên DB chung — dùng db/db-thu.sh --chay-trong");
   await taoDbThu(TRUOC, { hetSo: 170, thay: null });
+  { const x = await noi(TRUOC); try { await x.query(SQL172); } finally { await x.end(); } }
   await quanTri(`DROP DATABASE IF EXISTS ${SAU} WITH (FORCE)`);
   await quanTri(`CREATE DATABASE ${SAU} TEMPLATE ${TRUOC}`);
   a = await noi(TRUOC);
@@ -272,7 +276,7 @@ const CU = [
   ["Property", "direction_faces", "dong", false], ["Property", "builder_name", "X", false], ["Property", "project_node_id", "@du_an", true],
   ["Property", "project_node_id", "@phan_khu", false], ["Property", "subzone_node_id", "@phan_khu", true], ["Property", "subzone_node_id", "@du_an", false],
   ["Property", "area_id", PHUONG, true], ["Property", "area_id", "khong-co", false],
-  ["Property", "universal_property_id", `urn:onehub:upi:1:VN:VN-HN:${bld(1)}`, true], ["Property", "universal_property_id", "urn:x", false],
+  ["Property", "universal_property_id", `urn:vnre:upi:1:VN:VN-HN:${bld(1)}`, true], ["Property", "universal_property_id", "urn:x", false],
   ["Property", "universal_property_sub_id", "stk_x:1", false], ["Building", "builder_name", "Chủ đầu tư", true], ["Building", "builder_name", "A", true],
   ["Building", "area_id", PHUONG, true], ["Building", "property_type", "apartment", false], ["Building", "living_area", "50", false],
   ["Building", "lot_size_area", "50", false], ["Building", "universal_property_id", "urn:x", false], ["Building", "floor_raw", "2", false],

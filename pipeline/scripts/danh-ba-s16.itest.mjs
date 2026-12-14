@@ -234,7 +234,7 @@ test("DA33-AC-5 toà: khớp một → bí danh; không khớp có căn → đú
   const q34 = await doiTuong(db, `${DA}/t2`);
   const b = await mot(db, "SELECT catalog_tier, upi, region_node_id::int AS r FROM buildings WHERE building_key = $1", [q34]);
   assert.equal(b.catalog_tier, "xac_minh", "DA33-AC-5 bậc toà mới");
-  assert.equal(b.upi, `urn:onehub:upi:1:VN:VN-HN:${q34}`, "DA33-AC-5 UPI toà mới");
+  assert.equal(b.upi, `urn:vnre:upi:1:VN:VN-HN:${q34}`, "DA33-AC-5 UPI toà mới");
   assert.equal(b.r, idPk2, "DA33-AC-5 nút vùng toà mới không phải phân khu trùng tên");
   assert.equal(await doiTuong(db, `${DA}/t3`), undefined, "DA33-AC-5 nhãn gom 0 căn thành toà");
   assert.equal(tk1.khu[KHU_A].toa_0_can, 1, "DA33-AC-5 không đếm toà 0 căn");

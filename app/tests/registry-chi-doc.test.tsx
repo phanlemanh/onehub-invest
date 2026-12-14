@@ -55,7 +55,7 @@ const q = (sql: string, args: unknown[] = []) => sc.query(sql, args)
 const nut = (id: number, type: string, name: string, parent: number | null, tier: string, aliases: string[], areas: string[]) =>
   q(`INSERT INTO asset_nodes (id, node_type, name, slug, parent_id, catalog_tier, aliases, area_ids) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [id, type, name, `tdb-${id}`, parent, tier, aliases, areas])
 const toa = (key: string, node: number, status = "active", mergedInto: string | null = null) =>
-  q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`, [key, status, mergedInto, node, `urn:onehub:upi:1:VN:VN-HN:${key}`])
+  q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`, [key, status, mergedInto, node, `urn:vnre:upi:1:VN:VN-HN:${key}`])
 const can = (n: number, building: string, floor: string, stack: string | null, status = "active") => {
   const key = K("unt", n)
   return q(`INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier) VALUES ($1,$2,$3,$4,$5,$6,'xac_minh')`, [key, status, building, stack, floor, stack ? `${stack}:${floor}` : key]).then(() => key)

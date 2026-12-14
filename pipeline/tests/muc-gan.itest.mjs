@@ -91,7 +91,7 @@ async function donTin() {
   await admin.query(`INSERT INTO asset_nodes (id, node_type, name, slug, parent_id, catalog_tier) OVERRIDING SYSTEM VALUE VALUES
     (900001, 'project', 'Dự án thử', 'dg14-da', NULL, 'mot_loi_khai'), (900002, 'subzone', 'Phân khu thử', 'dg14-pk', 900001, 'mot_loi_khai')`);
   for (const k of [TOA1, TOA2]) await admin.query(`INSERT INTO buildings (building_key, status, region_node_id, upi, iso_region, catalog_tier)
-    VALUES ($1, 'active', 900001, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'mot_loi_khai')`, [k]);
+    VALUES ($1, 'active', 900001, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'mot_loi_khai')`, [k]);
   for (const k of [TRUC1, TRUC2]) await admin.query(`INSERT INTO stacks (stack_key, status, building_key, catalog_tier) VALUES ($1, 'active', $2, 'mot_loi_khai')`, [k, TOA1]);
   await admin.query(`INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier)
     VALUES ($1, 'active', $2, $3, '9', $3 || ':9', 'mot_loi_khai')`, [CAN1, TOA1, TRUC1]);
@@ -99,7 +99,7 @@ async function donTin() {
 const khoaVt = (p, so) => `${p}_${String(so).padStart(26, "0")}`;
 const TOA1 = khoaVt("bld", 1), TOA2 = khoaVt("bld", 2), TRUC1 = khoaVt("stk", 1), TRUC2 = khoaVt("stk", 2), CAN1 = khoaVt("unt", 1);
 const toaMuon = new Map(), canMuon = new Map();   // bài → kết quả luật gắn; ghiGan đưa phát biểu sống về đúng tập này
-const DANH_BA = new Map([["900001", { upi: new Map([TOA1, TOA2].map((k) => [k, `urn:onehub:upi:1:VN:VN-HN:${k}`])) }]]);
+const DANH_BA = new Map([["900001", { upi: new Map([TOA1, TOA2].map((k) => [k, `urn:vnre:upi:1:VN:VN-HN:${k}`])) }]]);
 /** Ghi mọi kết quả gắn đã gom bằng bên ghi thật của luật toà và luật trục căn. */
 async function ghiGanHet() {
   await voi(async (k) => {

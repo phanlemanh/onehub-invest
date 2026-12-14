@@ -133,7 +133,7 @@ async function toaMoi(hau) {
   const key = khoaMoi(hau);
   assert.ok([...key.slice(4)].every((ch) => CROCKFORD.includes(ch)), `khoá thử sai khuôn: ${key}`);
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                 VALUES ($1, $2, 'urn:onehub:upi:1:VN:' || $3 || ':' || $1, $3, 'mot_loi_khai')`, [key, nen.vung.id, nen.vung.iso_region]);
+                 VALUES ($1, $2, 'urn:vnre:upi:1:VN:' || $3 || ':' || $1, $3, 'mot_loi_khai')`, [key, nen.vung.id, nen.vung.iso_region]);
   return key;
 }
 const ten = (key, source, value, firstSeen) => c.query(
