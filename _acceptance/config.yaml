@@ -552,6 +552,10 @@ executors:
     vh1c_tra_khoa: "node --test --test-name-pattern 'VH1C-AC-6 ' scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E6
     vh1c_hoi_quy: "node --test scripts/canh-bao-day.test.mjs"   # canh-bao-day-khong-cam E7 — trọn tệp: VH1-AC-* cũ + VH1C-AC-*
     cdm_thuan: "node --test --test-concurrency=1 scripts/chep-db-sang-m5.test.mjs"
+    gt4_agent: "cd agent && node --import tsx --test --test-concurrency=1 tests/gom-mu-s03.test.ts"
+    gt4_db: "cd agent && bash ../db/db-thu.sh oneinvest_suite_gt4 --chay-trong node --import tsx --test --test-concurrency=1 tests/gom-mu-s03-db.itest.ts"
+    gt4_app: "cd app && bash ../db/db-thu.sh oneinvest_suite_gt4_app --chay-trong node --import tsx --test --test-concurrency=1 tests/gom-mu-s03-khoi.test.tsx tests/gom-mu-s03-the.test.tsx"
+    gt4_lich: "node --test pipeline/scripts/doc-gop-gom-mu-tuan.test.mjs"
     vng_ham: "node --test pipeline/scripts/label-nhap-ghep-dang.test.mjs"   # va-nhap-ghep-luu-dang-tra-loi E1–E5 (+ chiều đỏ E6) — trần token ra, bảy dạng, sổ ai_calls giả, tệp --ghi-dang (hàm thuần, không DB)
     vng_ai_calls: "bash db/db-thu.sh oneinvest_suite_vng --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs"   # va-nhap-ghep-luu-dang-tra-loi E4b — câu ghi sổ trên bảng ai_calls thật của 052, lược đồ tạm, cụm dùng một lần
     cg19_ac1: "cd app && bash ../db/db-thu.sh oneinvest_suite_cg19 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern 'CG19-AC-1 ' tests/deals-cloud-tai-cham.test.tsx"   # deals-cloud-tai-cham E1
@@ -1571,6 +1575,7 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    gt4_nen: "cd agent && node --import tsx scripts/gt4-nhan-nen.ts --kiem"
     vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
     vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh
     gcq1_test: "cd pipeline && node --test tests/quy-uoc-nhom.test.mjs"   # quy-uoc-nhom-do-theo-nhom E3, E5 — hàm thuần apQuyUoc + xét ngưỡng, ma trận viết trước, đột biến đỏ

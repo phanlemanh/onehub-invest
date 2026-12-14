@@ -5,6 +5,7 @@ import { AirdnaMarketsTable, CalibrationEmptyLine, CalibrationTable, TruthfulCov
 import { DoHangNgay, DoHangNgaySkeleton } from "@/components/ops/quality/do-hang-ngay";
 import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
+import { GomMu, GomMuSkeleton } from "@/components/ops/quality/gom-mu";
 import { LamGiau, LamGiauSkeleton } from "@/components/ops/quality/lam-giau";
 import { PageHeader } from "@/components/page/page-header";
 import { RegionError } from "@/components/states/region-error";
@@ -17,6 +18,7 @@ import { dqSection, loadDqChecks } from "@/lib/dq-checks";
 import { getAreaNames, getRulerHealth } from "@/lib/ops-queries";
 import { shortAreaName } from "@/lib/market-names";
 import { pool } from "@/lib/db";
+import { loadGomMu } from "@/lib/ops/quality-gom-mu";
 import { loadLamGiau } from "@/lib/ops/quality-lam-giau";
 import { getAirdnaComparison, getAirdnaMarkets, getTruthfulCoverage } from "@/lib/queries";
 import { sourceLabel } from "@/lib/source-labels";
@@ -45,6 +47,11 @@ async function MucGanKhoi({ nguon, loai, areaNames }: { nguon: string; loai: str
 /** DO3: khối «Làm giàu» tải riêng như khối DO1 — lỗi đọc bảng kiểm chỉ thay vùng này bằng Alert + «Thử lại». */
 async function LamGiauKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<string, string> }) {
   return <LamGiau data={await loadLamGiau(pool)} lat={lat} areaNames={areaNames} />;
+}
+
+/** GT4: khối «Gom tin S03 — thước tuần» tải riêng — lỗi đọc chỉ thay vùng này bằng Alert + «Thử lại». */
+async function GomMuKhoi() {
+  return <GomMu data={await loadGomMu(pool)} />;
 }
 
 /** Props đúng hình trang của Next (bắt buộc, không mặc định): tham số mặc định làm props có thể là undefined và kiểu
@@ -120,6 +127,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       <RegionError what="số đo làm giàu">
         <Suspense fallback={<LamGiauSkeleton />}>
           <LamGiauKhoi lat={lat} areaNames={areaNames} />
+        </Suspense>
+      </RegionError>
+      <RegionError what="thước gom tuần">
+        <Suspense fallback={<GomMuSkeleton />}>
+          <GomMuKhoi />
         </Suspense>
       </RegionError>
       {/* ON9: bản mới nhất của mỗi kiểm theo từng đối tượng (7 ngày) — chữ kiểm/đối tượng/chi tiết theo ON12 */}
