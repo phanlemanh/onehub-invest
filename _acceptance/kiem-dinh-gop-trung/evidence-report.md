@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2a0a4e4a3dc70a0a1e3a4e9bfd28dbd9cb0192f7
-human_signoff:
+human_signoff: Mạnh 2026-12-14
 ---
 
 # Evidence Report: kiem-dinh-gop-trung

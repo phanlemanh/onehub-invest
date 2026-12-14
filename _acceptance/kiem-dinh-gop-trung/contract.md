@@ -5,7 +5,7 @@ slug: kiem-dinh-gop-trung
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [data, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-02
 design_doc: docs/superpowers/specs/2026-12-02-kiem-dinh-gop-trung-design.md
@@ -133,3 +133,16 @@ Trục (quét không gian trong lúc thiết kế; số trong bảng phủ ca c�
 - «Không ghi gì vào tin»: AC-6.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-1: Trên cloud, khi bảng thẻ duyệt có mà chưa có thẻ nào, khối thước tuần hiện số thẻ lệch là 0 thay vì dấu gạch.
+  - Ngoài-2: Lượt ghi tuần không bọc giao dịch; hỏng giữa sổ tuần và thẻ duyệt thì tuần đó coi là xong mà thiếu thẻ, phải dọn tay rồi chạy lại.
+  - Ngoài-3: Thẻ Gom tin vẫn xếp vào «Loại khác» trên bảng nhịp và trong sổ ops_audit.
+  - Ngoài-4: Cùng gốc Ngoài-2 — lỗi giữa hai lần ghi có thể làm mất thẻ của tuần đó vĩnh viễn nếu không dọn tay.
+  - Ngoài-5: Tuần nào lùi đường sang model dự phòng thì dòng kiểm vẫn ghi tên model chính.
+  - Ngoài-6: Phép kiểm che SĐT trên thẻ Gom tin dùng dữ liệu đã che sẵn, nên không bắt được nếu bước che bị bỏ.
+  - Ngoài-7: Phép kiểm khối thước tuần dùng dòng kiểm chép tay theo khuôn bên ghi, không đi vòng ghi rồi đọc.
+  - Ngoài-8: Phép kiểm thư mục nhãn riêng chỉ soát đuôi đường dẫn, không soát nó nằm ngoài checkout chính.
+  - Ngoài-9: Phép kiểm bộ lọc bảng kiểm chung chỉ soát có chứa mã gom mù, không soát quan hệ loại trừ.
+  - Ngoài-10: Hai phép kiểm nút và trang đọc mã nguồn thay vì đầu ra đã dựng.
+  - Ngoài-11: Chạy tay các itest cần DB mà thiếu DATABASE_URL thì rơi về DB chung :5433 của máy.
