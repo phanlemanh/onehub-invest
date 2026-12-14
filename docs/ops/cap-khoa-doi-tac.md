@@ -21,7 +21,7 @@ Soát đủ sáu điều kiện, theo thứ tự. Thiếu một điều kiện t
 | 1 | **PB36 đổi tên VNRE Data API** đã gộp. Từ PB36, khoá mang họ `vnre_live_…` (thật) hoặc `vnre_test_…` (thử), dài 53 ký tự, DB lưu 16 ký tự đầu. Khoá họ cũ `ohk_` bị 401 trước khi data-api đọc DB. | `gh pr view 768 --json state` trả `MERGED` |
 | 2 | App Ops chạy bản có PB36: trang Khách API cấp khoá `vnre_live_…`. | Bản Production của app trên Vercel dựng từ commit gộp PB36 hoặc mới hơn. |
 | 3 | data-api bản PB36 đã lên `vnre.io`. Lần đẩy đầu sang kho công khai `vnre-data-api` (`sync-public --lan-dau`, đẩy ép) cần lời riêng. | `curl -s https://vnre.io/openapi.json \| grep -o '"title":"[^"]*"'` in `VNRE Data API` |
-| 4 | **PB37 đổi không gian tên mã nhà** đã gộp và áp trên DB máy thu và cloud, để không đối tác nào lưu mã `urn:onehub:upi:` cũ. | `/v1/properties` không còn trả `urn:onehub:upi:` |
+| 4 | **PB37 đổi không gian tên mã nhà** đã gộp và áp trên DB máy thu và cloud, để không đối tác nào lưu mã nhà khuôn cũ. | `/v1/properties` chỉ trả mã dạng `urn:vnre:upi:1:VN:…` |
 | 5 | **PB38 triển khai bản mẫu** đang chạy. Đối tác mới dùng dữ liệu mẫu trước (mục 76 câu 3). | `curl -s https://sandbox.vnre.io/health` trả `"status":"ok"` |
 | 6 | Owner đã cho lời riêng «cấp khoá thật đầu tiên». | — |
 
