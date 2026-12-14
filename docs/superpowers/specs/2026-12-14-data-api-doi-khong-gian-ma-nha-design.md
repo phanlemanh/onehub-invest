@@ -49,7 +49,7 @@ Lối khác: `urn:vnre:upi:2:…` (tăng phiên bản để báo khuôn đổi �
 
 1. **Một nguồn cho tiền tố.** `pipeline/lib/danh-ba-vat-the.mjs` xuất hằng `KHONG_GIAN_UPI = "urn:vnre:upi:"`; `upiToa` ghép từ
    hằng ấy. Mọi chỗ gọi (S08, S09, S16) đi qua `upiToa`, không chép chuỗi.
-2. **Một migration (số do giám sát cấp, dự kiến 172)**, một giao dịch:
+2. **Một migration (số 172, giám sát cấp 14/12)**, một giao dịch:
    - DROP hai CHECK cũ;
    - tạm tắt đúng các trigger chỉ-thêm của `buildings` (`buildings_chi_them_dong`) và `field_assertions` (`field_assertions_guard`)
      — `ALTER TABLE … DISABLE TRIGGER <tên>` — đổi tiền tố tại chỗ ở `buildings.upi`, `field_assertions.value` (mọi dòng

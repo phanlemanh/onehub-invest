@@ -22,7 +22,7 @@ Hàng PB37 «đổi không gian tên mã nhà», đợt `cong-nha-phat-trien-121
 Hạng T3: migration mới trong `db/migrations/**`, ghi lại dữ liệu trên DB máy thu, lượt sync làm mới hai bảng cloud.
 
 Khuôn mới (Hỏi-1, chờ Mạnh chốt; hợp đồng viết theo khuyến nghị): `urn:vnre:upi:1:VN:<ISO 3166-2 tỉnh>:bld_<26 ký tự>`. Dưới đây
-«tiền tố mới» = `urn:vnre:upi:`, «tiền tố cũ» = `urn:onehub:upi:`. Số migration do giám sát cấp (dự kiến 172), ký hiệu `<M>`.
+«tiền tố mới» = `urn:vnre:upi:`, «tiền tố cũ» = `urn:onehub:upi:`. Số migration: 172 (giám sát cấp 14/12, ghi ở sổ số migration), ký hiệu `<M>`.
 
 Số đếm trên DB máy thu 14/12 (bảng phủ ca ở design doc): `buildings.upi` 938/938 toà; `field_assertions` (field
 `universal_property_id`) 79 132 dòng (77 674 còn hiệu lực, 1 458 đã rút); `sale_offer_records.field_provenance` 5 424 dòng (5 591
