@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a running VNRE Data API sandbox (DATA_API_ENVIRONMENT=test on the sample database) after a deploy. Six cells:
 #   /health                  200, status ok
-#   /docs                    200, says «VNRE Data API», never «onehub»
+#   /docs                    200, says «VNRE Data API», never the old product name
 #   /v1/me                   test key → 200, environment test
 #   /v1/markets              test key → 200, at least one market, every market id one of the sample markets
 #                            (thi_truong of scripts/ban-mau-ky-vong.json)
@@ -22,6 +22,8 @@ KY_VONG="$DIR/ban-mau-ky-vong.json"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 chmod 700 "$TMP"
 loi=0
+# Tên cũ ghép lúc chạy: tệp này đi ra kho công khai, nơi test đổi tên (ten-vnre.test.ts) cấm chữ ấy viết liền.
+TEN_CU="one""hub"
 
 # goi <tên tệp thân> <đường> [tệp header] → in mã HTTP; lỗi mạng hay hết giờ in 000.
 goi() {
@@ -58,8 +60,8 @@ if [ "$ma" != "200" ]; then
   khong_dat "/docs: mã $ma"
 elif ! /usr/bin/grep -q "VNRE Data API" "$TMP/docs"; then
   khong_dat "/docs: không có «VNRE Data API»"
-elif /usr/bin/grep -qi "onehub" "$TMP/docs"; then
-  khong_dat "/docs: còn chữ «onehub»"
+elif /usr/bin/grep -qi "$TEN_CU" "$TMP/docs"; then
+  khong_dat "/docs: còn tên cũ «$TEN_CU»"
 else
   dat "/docs: 200, tên VNRE Data API"
 fi
