@@ -1,6 +1,6 @@
 {
-  "sha": "5037223a2f590fc5983a8fce65759d075db4015f",
-  "luc": "2026-12-14T05:21:00Z",
+  "sha": "90f41875eb64c960219f8e0357074883e41db729",
+  "luc": "2026-12-14T05:50:48Z",
   "may": "M5",
   "truoc": {
     "cu": {
@@ -74,8 +74,8 @@
     "check_cu_tro_lai": true,
     "trigger_bat": true
   },
-  "giay_giao_dich": 3.6,
-  "giay_lui": 3.7,
+  "giay_giao_dich": 3.9,
+  "giay_lui": 3.4,
   "quet_truoc": [
     {
       "bang": "buildings",

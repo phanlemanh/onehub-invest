@@ -1,0 +1,16 @@
+# E7 chạy thử trên M5 — bằng chứng máy khác cho S4
+
+E7 có rào vai máy: chỉ chạy được trên M5 (`VAI=may-phat-trien`), trên Mac mini thoát 2 «PB37 chạy thử: DATABASE_URL trỏ DB máy
+thu». Kit chưa có đường nhận kết quả máy khác, nên giám sát phán 14/12: chạy lại E7 trên M5 tại đúng cây mà S4 chấm, đặt nhật ký ở
+đây cho tác tử chấm đọc, rồi chấm S4 trên Mac mini. Mọi giờ và mã thoát dưới đây chép từ `chay.log` của từng lượt.
+
+| Lượt | Sha40 (dòng `sha` trong nhật ký) | Bắt đầu | Kết thúc | --ban-chep-m5 | --pha-lui | --soat-ho-so |
+|---|---|---|---|---|---|---|
+| r1 (thư mục này) | 5037223a2f590fc5983a8fce65759d075db4015f (SHA của tệp chạy) | 2026-12-14T05:20:03Z | 2026-12-14T05:21:53Z | 0 | 1 | 0 |
+| r2 (`r2/`) | 90f41875eb64c960219f8e0357074883e41db729 | 2026-12-14T05:49:52Z | 2026-12-14T05:51:41Z | 0 | 1 | 0 |
+
+Kỳ vọng của E7: 0 · 1 (thông điệp «PB37 lùi lệch băm: sale_offer_records.field_provenance») · 0. Cả hai lượt khớp. Số của r2 khớp r1
+ở mọi ô trừ sha, giờ và giây giao dịch; `probes/chay-thu.json` và bảng số của `ap-may-thu.md` là của r2.
+
+Cây S4 chấm: commit chứa tệp này, cha là 90f41875. Hai cây chỉ khác trong `_acceptance/` (lệnh kiểm:
+`git diff --stat 90f41875eb64c960219f8e0357074883e41db729 HEAD -- . ':!_acceptance'` in rỗng).

@@ -171,7 +171,7 @@ Số kỳ vọng theo bảng phủ ca của thiết kế (đếm 14/12 ~03:20Z):
 `offer_registry_link` 31 024, `registry_buildings` 938) không đổi. Số thật là số tại lúc chép, ở bảng dưới.
 
 <!-- PB37-SO-CHAY-THU -->
-Máy viết từ `probes/chay-thu.json`, không sửa tay: sha `5037223a2f590fc5983a8fce65759d075db4015f`, lúc 2026-12-14T05:21:00Z, máy M5, DB tạm `oneinvest_suite_pb37thu_*` chép từ bản chép DB máy thu, xoá cuối lượt. «cũ» = `urn:onehub:upi:`, «mới» = `urn:vnre:upi:`.
+Máy viết từ `probes/chay-thu.json`, không sửa tay: sha `90f41875eb64c960219f8e0357074883e41db729`, lúc 2026-12-14T05:50:48Z, máy M5, DB tạm `oneinvest_suite_pb37thu_*` chép từ bản chép DB máy thu, xoá cuối lượt. «cũ» = `urn:onehub:upi:`, «mới» = `urn:vnre:upi:`.
 
 | Nơi (bảng phủ ca) | Trước · cũ | Trước · mới | Sau áp · cũ | Sau áp · mới | Sau lùi · cũ | Sau lùi · mới |
 |---|---:|---:|---:|---:|---:|---:|
@@ -190,8 +190,8 @@ Máy viết từ `probes/chay-thu.json`, không sửa tay: sha `5037223a2f590fc5
 
 | Phép kiểm | Kết quả |
 |---|---|
-| thời gian giao dịch 172 (giây) | 3.6 |
-| thời gian giao dịch lùi (giây) | 3.7 |
+| thời gian giao dịch 172 (giây) | 3.9 |
+| thời gian giao dịch lùi (giây) | 3.4 |
 | quét mọi cột text, jsonb, mảng trước áp: số ô mang tiền tố cũ | 4 |
 | quét mọi cột text, jsonb, mảng sau áp: số ô mang tiền tố cũ | 0 |
 | hai CHECK khuôn mới sau áp | có |
