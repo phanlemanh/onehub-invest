@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2b2432c903cf49c7570d33fca77c8345e23a40eb
-human_signoff:
+human_signoff: Mạnh 2026-12-14
 ---
 
 # Evidence Report: data-api-day-cong-khai-tu-main

@@ -5,7 +5,7 @@ slug: data-api-day-cong-khai-tu-main
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-14T09:31:27Z
 design_doc: docs/superpowers/specs/2026-12-14-data-api-day-cong-khai-tu-main-design.md
@@ -80,3 +80,9 @@ Bỏ quét bằng skill (entry `descope` «bỏ coverage-scan …» trong `decis
 - Lượt test chỉ dùng kho bare trong thư mục tạm, `HOME` tạm, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`,
   `GIT_ALLOW_PROTOCOL=file`; không DB, không s4.
 - Cập nhật `.claude/skills/sync-public/SKILL.md` cho khớp: nguồn là origin/main, tên kho mới, bỏ ghi chú force push subtree đã cũ.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-1: phép kiểm lịch sử kho công khai của hồ sơ đổi tên (PB36) báo đỏ giả nếu chạy trên nhánh này trước khi bản đổi tên gộp; khách dùng API không bị ảnh hưởng.
+  - Ngoài-2: chấm lại hồ sơ đổi tên (PB36) sau khi gộp thì phép kiểm lịch sử chỉ đo bản main, không đo thay đổi đang xét.
+  - Ngoài-3: kết quả phép kiểm lịch sử kho công khai không nói gì về nhánh đang chấm cho tới khi nhánh ấy gộp vào main.
+  - Ngoài-4: phép kiểm xác nhận bản cũ bị bắt có thể qua nhầm nếu một ca khác in cùng dòng báo lỗi.
+  - Ngoài-5: rào bảo đảm lượt thử không ghi vào kho thật chỉ soi các ghi chép dưới refs/sync-public/, chưa có đối chứng dương.
