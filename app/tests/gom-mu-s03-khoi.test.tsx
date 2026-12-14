@@ -72,6 +72,51 @@ test("E10 bộ đọc chạy câu thật trên DB thử: bản mới nhất mỗ
   }
 })
 
+// Lược đồ cloud: review_queue là bảng tầng A, vắng ở đó (luật 6), còn dòng gt4-gom-mu vẫn sync lên. DB giả bắt chước Postgres:
+// câu nào nhắc review_queue ngoài to_regclass thì ném 42P01, dù CTE rỗng hay không.
+const dbGia = (coBang: boolean) => ({
+  query: async (sql: string) => {
+    if (sql.includes("to_regclass('review_queue')")) return { rows: [{ r: coBang ? "review_queue" : null }] }
+    if (!coBang && sql.includes("review_queue")) throw Object.assign(new Error('relation "review_queue" does not exist'), { code: "42P01" })
+    return { rows: [{ tuan: "2026-W49", entity: "gop-nham", dt: dt("2026-W49", 4, 31), so_the: coBang ? 5 : null, da_duyet: coBang ? 2 : null, cung_can: coBang ? 1 : null }] }
+  },
+})
+
+test("E10 lược đồ thiếu review_queue: khối vẫn hiện số tuần, ba cột thẻ để trống; đối chứng: bỏ kiểm bảng thì ném 42P01", async () => {
+  const d = await loadGomMu(dbGia(false))
+  assert.equal(d.length, 1)
+  assert.equal(d[0].gopNham?.k, 4, "mất số tuần khi thiếu review_queue")
+  assert.deepEqual([d[0].soThe, d[0].daDuyet, d[0].cungCan], [null, null, null])
+  assert.ok(!gomMuSql(false).includes("review_queue"), "câu cho lược đồ thiếu bảng vẫn nhắc review_queue")
+  const html = renderToStaticMarkup(<GomMu data={d} />)
+  assert.ok(html.includes("2026-W49") && html.includes("4/31"), html)
+  assert.ok(html.includes("— / —"), "cột đã duyệt không để trống khi thiếu bảng")
+  // Chiều đỏ cùng DB giả: câu cũ (luôn đọc review_queue) ném 42P01 — DB giả phân biệt được hai bản.
+  const loi = await dbGia(false).query(gomMuSql(true)).then(() => null, (e: { code?: string }) => e)
+  assert.equal(loi?.code, "42P01", "DB giả không bắt được câu đọc review_queue")
+  const coBang = await loadGomMu(dbGia(true))
+  assert.deepEqual([coBang[0].soThe, coBang[0].daDuyet, coBang[0].cungCan], [5, 2, 1])
+})
+
+test("E10 bộ đọc trên DB thử với review_queue bị gỡ (giao dịch ROLLBACK): số tuần còn, cột thẻ null", coDb, async () => {
+  const c = new pg.Client({ connectionString: DB })
+  await c.connect()
+  try {
+    await c.query("BEGIN")
+    await c.query(`DELETE FROM dq_check_results WHERE check_name = 'gt4-gom-mu'`)
+    for (const e of ["gop-nham", "tach-nham"]) {
+      await c.query(`INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES ('2026-12-07', 'gt4-gom-mu', $1, 'pass', $2)`,
+        [e, JSON.stringify(dt("2026-W49", 3, 30))])
+    }
+    await c.query(`ALTER TABLE review_queue RENAME TO review_queue_gt4_tam`)
+    const d = await loadGomMu(c)
+    assert.deepEqual(d.map((x) => [x.tuan, x.gopNham?.k, x.soThe, x.daDuyet, x.cungCan]), [["2026-W49", 3, null, null, null]])
+  } finally {
+    await c.query("ROLLBACK").catch(() => {})
+    await c.end()
+  }
+})
+
 test("E10 bộ đọc ném lỗi → vùng hiện Alert và nút «Thử lại», trang khác vẫn còn; trang thật bọc khối bằng RegionError", async () => {
   const { JSDOM } = await import("jsdom")
   const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3460/ops/quality" })
