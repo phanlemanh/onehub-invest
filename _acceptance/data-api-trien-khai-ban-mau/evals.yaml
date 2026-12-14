@@ -78,3 +78,10 @@ evals:
     paths: [data-api/**]
     expected: "exit 0; npm run typecheck và mọi test data-api xanh trên DB lượt (gồm khoa-thu.test.ts của PB31 và ten-vnre.test.ts của PB36) — tệp mới không làm gãy test cũ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.pb38_duong_tat
+    paths: [data-api/scripts/dung-db-ban-mau.mjs, data-api/scripts/kiem-db-ban-mau.mjs, data-api/test/ban-mau-duong-tat.test.ts]
+    expected: "exit 0; ca «PB38-AC-10 chạy qua đường tắt» xanh trên DB lượt (tên mang _suite_, test tự dựng DB mẫu <lượt>_pb38dt_mau bằng dung-db-ban-mau.mjs --ghi): thư mục tạm có symlink trỏ data-api/scripts; node <symlink>/kiem-db-ban-mau.mjs thoát 0, cùng mã thoát và cùng đầu ra như qua đường thật, số dòng ĐẠT bằng nhau và > 0; node <symlink>/dung-db-ban-mau.mjs không cờ thoát 0, đầu ra không rỗng và giống qua đường thật. Chiều đỏ cùng fixture: bản sao kiem-db-ban-mau.mjs mang rào cũ (so import.meta.url với argv[1] không qua đường thật) — đối chứng dương: qua đường thật bản sao vẫn soát được (ĐẠT > 0); qua symlink bản sao thoát 0 không in gì → đúng một thông điệp ghim «PB38 lệnh im lặng qua đường tắt: kiem-db-ban-mau.mjs»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
