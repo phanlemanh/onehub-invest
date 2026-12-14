@@ -10064,6 +10064,30 @@
       ]
     },
     {
+      "ma": "PB39",
+      "slug": "data-api-day-cong-khai-tu-main",
+      "dot": "cong-nha-phat-trien-1212",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB39"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành kho công khai VNRE Data API",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "PB36"
+      ],
+      "cau_giao": "Người vận hành chạy tools/sync-public.sh từ bất kỳ nhánh hay worktree nào thì kho công khai vnre-data-api và onehub-invest-app chỉ nhận cây của origin/main vừa fetch, kèm sha main in rõ trước khi đẩy — không bao giờ nhận mã chưa gộp",
+      "bat_khi": "Test node trong scripts/ dựng kho bare cục bộ (origin giả, kho công khai giả), đứng trên nhánh có mã chưa gộp và chạy sync-public.sh: cây data-api và app mà kho giả nhận đúng bằng cây của origin/main, API_VERSION trong lời commit đọc từ main; test đỏ trên bản sync-public.sh của PB36 và xanh trên bản sửa; không chạm mạng hay kho GitHub thật",
+      "vi_sao": "Hội đồng chấm của PB37 tìm ra: sync-public.sh bản PB36 dựng ảnh chụp từ HEAD:data-api, và mảnh app rsync app/ từ cây làm việc; chạy từ nhánh chưa gộp thì mã chưa ký lên kho công khai. PB36 xếp vào Known limits. Phải sửa trước lần đẩy ép đầu tiên sang vnre-data-api. GS cấp mã và chốt phạm vi 14/12.",
+      "ghi_chu": "Hạng T3 vì chạm tools/** (t3_paths). Nhánh cắt từ feat/pb36-doi-ten-vnre-data-api theo lời Mạnh qua GS 14/12; PR nhắm main chỉ mở sau khi #768 gộp. Ngoài phạm vi: lần đẩy --lan-dau, đổi tên kho, mọi lần đẩy thật. Tham số URL kho đích chỉ để test; mặc định giữ kho thật.",
+      "vung": [
+        "tools/sync-public.sh",
+        "scripts/sync-public-nguon-main.test.mjs",
+        ".claude/skills/sync-public/SKILL.md"
+      ]
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
