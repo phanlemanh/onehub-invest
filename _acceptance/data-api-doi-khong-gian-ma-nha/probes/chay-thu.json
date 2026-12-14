@@ -1,0 +1,102 @@
+{
+  "sha": "5037223a2f590fc5983a8fce65759d075db4015f",
+  "luc": "2026-12-14T05:21:00Z",
+  "may": "M5",
+  "truoc": {
+    "cu": {
+      "buildings_upi": 938,
+      "fa_value": 77775,
+      "fa_value_key": 77775,
+      "sor_provenance": 5377
+    },
+    "moi": {
+      "buildings_upi": 0,
+      "fa_value": 0,
+      "fa_value_key": 0,
+      "sor_provenance": 0
+    },
+    "view": {
+      "offer_building": 7253,
+      "offer_registry_link": 30745,
+      "registry_buildings": 938
+    },
+    "so_bang": 363,
+    "tong_so_dong": 11702525
+  },
+  "sau": {
+    "cu": {
+      "buildings_upi": 0,
+      "fa_value": 0,
+      "fa_value_key": 0,
+      "sor_provenance": 0
+    },
+    "moi": {
+      "buildings_upi": 938,
+      "fa_value": 77775,
+      "fa_value_key": 77775,
+      "sor_provenance": 5377
+    },
+    "view": {
+      "offer_building": 7253,
+      "offer_registry_link": 30745,
+      "registry_buildings": 938
+    },
+    "so_bang": 363,
+    "tong_so_dong": 11702525,
+    "check_moi": true,
+    "trigger_bat": true
+  },
+  "sau_lui": {
+    "cu": {
+      "buildings_upi": 938,
+      "fa_value": 77775,
+      "fa_value_key": 77775,
+      "sor_provenance": 5377
+    },
+    "moi": {
+      "buildings_upi": 0,
+      "fa_value": 0,
+      "fa_value_key": 0,
+      "sor_provenance": 0
+    },
+    "view": {
+      "offer_building": 7253,
+      "offer_registry_link": 30745,
+      "registry_buildings": 938
+    },
+    "so_bang": 363,
+    "tong_so_dong": 11702525,
+    "bam_khop": {
+      "buildings": true,
+      "field_assertions": true,
+      "sale_offer_records": true
+    },
+    "check_cu_tro_lai": true,
+    "trigger_bat": true
+  },
+  "giay_giao_dich": 3.6,
+  "giay_lui": 3.7,
+  "quet_truoc": [
+    {
+      "bang": "buildings",
+      "cot": "upi",
+      "so": 938
+    },
+    {
+      "bang": "field_assertions",
+      "cot": "value",
+      "so": 77775
+    },
+    {
+      "bang": "field_assertions",
+      "cot": "value_key",
+      "so": 77775
+    },
+    {
+      "bang": "sale_offer_records",
+      "cot": "field_provenance",
+      "so": 5377
+    }
+  ],
+  "quet_sau": []
+}

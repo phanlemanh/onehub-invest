@@ -171,7 +171,33 @@ Số kỳ vọng theo bảng phủ ca của thiết kế (đếm 14/12 ~03:20Z):
 `offer_registry_link` 31 024, `registry_buildings` 938) không đổi. Số thật là số tại lúc chép, ở bảng dưới.
 
 <!-- PB37-SO-CHAY-THU -->
-_Chưa chạy — bảng do `pipeline/scripts/doi-khong-gian-upi-thu.mjs --ban-chep-m5` viết sau lượt chạy thử trên M5._
+Máy viết từ `probes/chay-thu.json`, không sửa tay: sha `5037223a2f590fc5983a8fce65759d075db4015f`, lúc 2026-12-14T05:21:00Z, máy M5, DB tạm `oneinvest_suite_pb37thu_*` chép từ bản chép DB máy thu, xoá cuối lượt. «cũ» = `urn:onehub:upi:`, «mới» = `urn:vnre:upi:`.
+
+| Nơi (bảng phủ ca) | Trước · cũ | Trước · mới | Sau áp · cũ | Sau áp · mới | Sau lùi · cũ | Sau lùi · mới |
+|---|---:|---:|---:|---:|---:|---:|
+| `buildings.upi` | 938 | 0 | 0 | 938 | 938 | 0 |
+| `field_assertions.value` | 77 775 | 0 | 0 | 77 775 | 77 775 | 0 |
+| `field_assertions.value_key` | 77 775 | 0 | 0 | 77 775 | 77 775 | 0 |
+| `sale_offer_records.field_provenance` | 5 377 | 0 | 0 | 5 377 | 5 377 | 0 |
+
+| Số dòng | Trước | Sau áp | Sau lùi |
+|---|---:|---:|---:|
+| view `offer_building` | 7 253 | 7 253 | 7 253 |
+| view `offer_registry_link` | 30 745 | 30 745 | 30 745 |
+| view `registry_buildings` | 938 | 938 | 938 |
+| số bảng thường (kể cả `history_*`) | 363 | 363 | 363 |
+| tổng số dòng mọi bảng | 11 702 525 | 11 702 525 | 11 702 525 |
+
+| Phép kiểm | Kết quả |
+|---|---|
+| thời gian giao dịch 172 (giây) | 3.6 |
+| thời gian giao dịch lùi (giây) | 3.7 |
+| quét mọi cột text, jsonb, mảng trước áp: số ô mang tiền tố cũ | 4 |
+| quét mọi cột text, jsonb, mảng sau áp: số ô mang tiền tố cũ | 0 |
+| hai CHECK khuôn mới sau áp | có |
+| hai rào chỉ-thêm bật sau áp · sau lùi | có · có |
+| băm dòng đổi sau lùi = trước áp (`buildings` · `field_assertions` · `sale_offer_records`) | khớp · khớp · khớp |
+| hai CHECK cũ trở lại sau lùi | có |
 <!-- /PB37-SO-CHAY-THU -->
 
 Số trên máy thu lúc áp có thể lớn hơn số chạy thử một chút (lượt nạp giữa lúc chép và lúc áp). Sau áp, cột «cũ» phải về 0 dù số
