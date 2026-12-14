@@ -1,0 +1,35 @@
+{
+  "feature_plain": "Đối tác gọi API nhận mã nhà mang tên VNRE (urn:vnre:upi:…) thay cho mã mang tên OneHub, và việc đổi xong trước khi cấp khoá thật đầu tiên, nên không đối tác nào kịp lưu mã cũ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đúc mọi mã nhà mới theo khuôn VNRE từ đúng một chỗ khai tiền tố (AC-1 bộ đúc mã nhà), không nơi nào tự chép chuỗi."},
+    {"id": "AC-2", "p": "Sẽ cho kho dữ liệu chỉ nhận mã nhà khuôn mới và từ chối khuôn cũ, trong khi rào «chỉ thêm, không sửa» của toà và phát biểu vẫn còn nguyên sau khi đổi."},
+    {"id": "AC-3", "p": "Sẽ đổi trọn mã cũ ở cả ba nơi đang lưu (938 toà, 79 132 phát biểu, 5 424 gợi ý gắn toà trong tin) mà không mất dòng nào, không đứt mối nối tin–toà; quét lại cả kho dữ liệu ra 0 chỗ còn mã cũ."},
+    {"id": "AC-4", "p": "Sẽ trả mã nhà khuôn VNRE ở mọi kết quả tra nhà của API và trong README; mã cũ gọi vào thì nhận «không tìm thấy» như mọi mã lạ (theo Hỏi-3)."},
+    {"id": "AC-6", "p": "Sẽ chặn mã cũ quay lại kho mã: một bài kiểm đỏ khi chuỗi cũ xuất hiện ngoài các hồ sơ, tài liệu lịch sử đã khai, kể cả trong test, dữ liệu mẫu và tài liệu đang dùng."},
+    {"id": "AC-7", "p": "Sẽ chạy thử việc đổi rồi lùi lại trên bản chép dữ liệu máy thu ở M5, in số trước–sau–sau lùi, và chỉ chấp nhận khi lùi trả đúng từng dòng như cũ."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Chặn mọi chữ «OneHub» còn sót trong phần API: bỏ ngoại lệ mã nhà mà bài kiểm tên VNRE của PB36 (đổi tên VNRE Data API) đang tạm cho phép, bài kiểm vẫn xanh."},
+    {"id": "OOS-1", "p": "KHÔNG đổi tên kho dữ liệu, tài khoản DB, kho mã hay chữ nội bộ của app — PB36 đã chốt giữ nguyên."},
+    {"id": "OOS-2", "p": "KHÔNG sửa các bước đổi cấu trúc dữ liệu đã nằm trên main, kể cả tệp lùi cũ của việc nạp S16 vào danh bạ."},
+    {"id": "OOS-3", "p": "KHÔNG viết lại hồ sơ, kế hoạch, nghiên cứu cũ có nhắc chuỗi cũ — đó là vật lịch sử."},
+    {"id": "OOS-4", "p": "KHÔNG giữ bảng bí danh cho mã cũ trong dữ liệu; chuyển hướng mã cũ sang mã mới chỉ làm nếu anh chọn ở Hỏi-3."},
+    {"id": "OOS-5", "p": "KHÔNG đăng ký tên vnre với tổ chức cấp tên chuẩn, KHÔNG dựng bản mẫu (PB38), KHÔNG cấp khoá thật."}
+  ],
+  "scope_plain": "Năm việc cố ý để ngoài hàng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi nơi đang lưu mã nhà — toà, phát biểu, gợi ý trong tin, các bảng nối, hai bảng trên cloud, lược đồ mẫu của API, bộ đúc, test, tài liệu — đều có tiêu chí canh (AC-1, AC-2, AC-3, AC-4, AC-6, AC-8)."},
+    {"i": 1, "p": "Cả dòng còn hiệu lực lẫn dòng đã rút, cả toà đang dùng lẫn toà đã gộp đều đổi và đều được kiểm (AC-3, AC-4)."},
+    {"i": 2, "p": "Bốn đường ghi mã nhà mới sau khi áp (danh bạ S08, S09, S16, ghép tin vào toà) đều đi qua một bộ đúc, và kho dữ liệu chặn khuôn cũ (AC-1, AC-2)."},
+    {"i": 3, "p": "Năm rào bảo vệ dữ liệu hiện có còn nguyên sau khi đổi (AC-2, AC-3)."},
+    {"i": 4, "p": "Đường lùi có cho cả máy thu lẫn cloud (AC-7, AC-8)."},
+    {"i": 5, "p": "Căn, trục, bản thô từ nguồn và bí danh không lưu tiền tố mã nhà (đếm ra 0) nên không cần đổi."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lý do «cloud không cần đổi cấu trúc» lúc đầu trích chưa đúng chỗ; đã đọc lại cách đồng bộ lên cloud (thay trọn bảng trong một lượt, không sót, không nhân đôi) và hồ sơ áp nay nói rõ: áp ở máy thu thì lượt đồng bộ kế tiếp tự mang lên cloud, nên lời áp máy thu cũng là lời ghi cloud."},
+    {"i": 1, "p": "Máy đã tự chọn «mã cũ trả không tìm thấy» mà bỏ sót lối thứ hai (tự dịch mã cũ sang mã mới rồi chuyển hướng); đã chuyển thành Hỏi-3 để anh chọn."},
+    {"i": 2, "p": "Bảng lịch sử của tin có thể giữ lại mã cũ mà bài kiểm chỉ đếm bốn cột không thấy; đã thêm phép quét cả kho dữ liệu và đòi số dòng mọi bảng, kể cả bảng lịch sử, bằng trước."},
+    {"i": 3, "p": "Bài chấm hồ sơ áp hỏi điều nằm ngoài tệp nó được đọc; đã đưa thêm tệp đổi cấu trúc, tệp số chạy thử và tài liệu thiết kế vào, và máy tự đối chiếu số trong hồ sơ với số chạy thử."},
+    {"i": 4, "p": "Bài kiểm ghim cứng số thứ tự bước đổi cấu trúc trong khi số chưa được cấp; đã đổi thành «bước ngay trước bước của PB37», đọc số lúc chạy."}
+  ]
+}
