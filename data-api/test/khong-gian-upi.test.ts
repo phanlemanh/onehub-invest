@@ -3,15 +3,20 @@
  * `urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`; mã khuôn cũ nhận 404 như mọi mã lạ; README, `db/schema.sql`, `seed.sql` theo
  * khuôn mới, hai CHECK của `schema.sql` bằng đúng chữ của migration 172 (đọc cả hai lúc chạy).
  *
- * Chạy trên DB thử có lược đồ thật (cụm dùng một lần, DB trống từ migration):
+ * Hai lược đồ: ca chính chạy trên DB thử dựng từ migration (cụm dùng một lần) và tự cấy toà để đi các nhánh của route (toà gộp,
+ * căn, mã lạ); ca «lược đồ schema.sql + seed.sql» dựng DB mẫu bằng đúng hai tệp người dùng repo public chạy và đo mã nhà của
+ * dữ liệu mẫu qua route thật trong tiến trình con `test/pb37-con.ts` (AC-4 «Given lược đồ schema.sql + seed.sql»).
+ * Lệnh:
  *   bash db/db-thu.sh oneinvest_suite_pb37api --chay-trong sh -c 'cd data-api && node --import tsx --test --test-concurrency=1 test/properties.test.ts test/khong-gian-upi.test.ts'
  * Tiền tố cũ ghép lúc chạy (`CU`) để chính tệp này sạch tên cũ (rào PB36 `ten-vnre.test.ts`).
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
+import pg from "pg";
 
 const url = process.env.DATABASE_URL ?? "";
 const tenDb = url.split("?")[0].split("/").pop() ?? "";
@@ -218,6 +223,79 @@ test("PB37-AC-4 /v1/properties trả khuôn mới", async () => {
   if (ck.rows[0].n !== 2) loi.push(`PB37 sau ROLLBACK còn ${ck.rows[0].n}/2 CHECK`);
 
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── Lược đồ người dùng repo public chạy: DB mẫu dựng bằng đúng `db/schema.sql` rồi `seed.sql` đọc từ đĩa (cùng khuôn PB31
+//    `khoa-thu.test.ts`). Mã nhà ra từ dữ liệu của seed qua route thật trong một tiến trình con (`test/pb37-con.ts`), không cấy. ──
+const TEN_MAU = `${tenDb}_pb37mau`;
+if (!/^[a-z0-9_]+$/.test(TEN_MAU)) throw new Error("PB37 tên DB lượt lạ");
+const URL_MAU = url.replace(/\/[^/?]+(\?|$)/, `/${TEN_MAU}$1`);
+
+/** Chạy tiến trình con trên DB mẫu, quét mọi thân trả về bằng `quetThan`; trả lỗi, số mã đã soát và mã toà của danh sách. */
+function diTronMau(duAn: number[], can: [string, string][]): { loi: string[]; so: number; toa: string[] } {
+  const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "test", DATABASE_URL: URL_MAU, PB37_CA: JSON.stringify({ duAn, can }) };
+  delete env.DATA_API_KEYS;
+  const r = spawnSync(process.execPath, ["--import", "tsx", "test/pb37-con.ts"], {
+    cwd: join(GOC, "data-api"), encoding: "utf8", timeout: 90_000, env,
+  });
+  const dong = (r.stdout ?? "").split("\n").find((l) => l.startsWith("KQ "));
+  if (!dong) throw new Error(`PB37 tiến trình con không trả kết quả (mã ${r.status}): ${(r.stderr ?? "").slice(-600)}`);
+  const goiRa = JSON.parse(dong.slice(3)) as { duong: string; status: number; than: any }[];
+  const loi: string[] = [];
+  let so = 0;
+  const toa: string[] = [];
+  for (const g of goiRa) {
+    if (g.status !== 200) loi.push(`PB37 DB mẫu: ${g.duong} trả ${g.status}`);
+    const q = quetThan(g.duong, g.than);
+    loi.push(...q.loi);
+    so += q.so;
+    if (g.duong.startsWith("/v1/properties?")) for (const x of g.than.data ?? []) toa.push(String(x.universalPropertyId));
+  }
+  return { loi, so, toa };
+}
+
+test("PB37-AC-4 lược đồ schema.sql + seed.sql: mã nhà của dữ liệu mẫu ra khuôn mới qua route", async () => {
+  const quanTri = new pg.Client({ connectionString: url });
+  await quanTri.connect();
+  await quanTri.query(`DROP DATABASE IF EXISTS ${TEN_MAU} WITH (FORCE)`);
+  await quanTri.query(`CREATE DATABASE ${TEN_MAU}`);
+  const mau = new pg.Client({ connectionString: URL_MAU });
+  try {
+    await mau.connect();
+    await mau.query(doc("data-api/db/schema.sql"));
+    await mau.query(doc("data-api/seed.sql"));
+    const loi: string[] = [];
+    // Đáp án đọc từ chính DB mẫu, không viết tay: mọi toà active của seed và mọi căn của chúng.
+    const toaSeed = (await mau.query(`SELECT upi FROM buildings WHERE status = 'active'`)).rows.map((r) => String(r.upi));
+    const canSeed = (await mau.query(
+      `SELECT b.upi, u.unit_key FROM units u JOIN buildings b ON b.building_key = u.building_key WHERE b.status = 'active' AND u.status = 'active'`,
+    )).rows.map((r) => [String(r.upi), String(r.unit_key)] as [string, string]);
+    const duAn = (await mau.query(`SELECT id FROM asset_nodes WHERE node_type = 'project' ORDER BY id`)).rows.map((r) => Number(r.id));
+    if (toaSeed.length === 0) loi.push("PB37 seed.sql không có toà nào để soát");
+
+    // Chiều xanh: route trả đúng tập toà của seed, mọi mã nhà khớp khuôn mới.
+    const xanh = diTronMau(duAn, canSeed);
+    loi.push(...xanh.loi);
+    if (JSON.stringify(bangTap(xanh.toa)) !== JSON.stringify(bangTap(toaSeed)))
+      loi.push(`PB37 DB mẫu: danh sách ra ${bangTap(xanh.toa).join(", ") || "rỗng"}, seed có ${bangTap(toaSeed).join(", ")}`);
+    if (xanh.so < toaSeed.length * 2 + canSeed.length) loi.push(`PB37 DB mẫu: soát quá ít mã nhà: ${xanh.so}`);
+    console.log(`PB37 DB mẫu: ${duAn.length} dự án, ${toaSeed.length} toà, ${canSeed.length} căn, ${xanh.so} mã nhà đã soát`);
+
+    // Chiều đỏ: cùng DB mẫu, gỡ hai CHECK rồi đổi mã các toà seed sang tiền tố cũ — cùng tiến trình con, cùng bộ quét phải đỏ.
+    await mau.query("ALTER TABLE buildings DROP CONSTRAINT buildings_upi_khuon, DROP CONSTRAINT buildings_upi_khop_khoa");
+    await mau.query(`UPDATE buildings SET upi = $1 || substr(upi, length($2) + 1) WHERE upi LIKE $3`, [CU, MOI, `${MOI}%`]);
+    const canCu = canSeed.map(([u, k]) => [CU + u.slice(MOI.length), k] as [string, string]);
+    const red = diTronMau(duAn, canCu);
+    const canDo = `PB37 mã cũ trong /v1/properties: /v1/properties?project=`;
+    if (!red.loi.some((l) => l.startsWith(canDo))) loi.push(`PB37 DB mẫu: bộ quét không bắt mã cũ ở danh sách:\n${red.loi.join("\n")}`);
+    console.log(`PB37 DB mẫu chiều đỏ:\n${red.loi.join("\n")}`);
+
+    assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+  } finally {
+    await mau.end().catch(() => {});
+    await quanTri.query(`DROP DATABASE IF EXISTS ${TEN_MAU} WITH (FORCE)`).catch(() => {});
+    await quanTri.end();
+  }
 });
 
 function bangTap(a: Iterable<string>) {

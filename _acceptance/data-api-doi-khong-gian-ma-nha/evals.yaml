@@ -57,3 +57,11 @@ evals:
     inputs: [_acceptance/data-api-doi-khong-gian-ma-nha/ap-may-thu.md, _acceptance/data-api-doi-khong-gian-ma-nha/lui/lui.sql, _acceptance/data-api-doi-khong-gian-ma-nha/contract.md, db/migrations/172_doi_khong_gian_upi.sql, _acceptance/data-api-doi-khong-gian-ma-nha/probes/chay-thu.json, docs/superpowers/specs/2026-12-14-data-api-doi-khong-gian-ma-nha-design.md]   # số 172 giám sát cấp 14/12
     question: "Hồ sơ áp ap-may-thu.md có đủ năm thứ mà AC-8 nêu không: (1) lệnh áp gồm migration và một lượt sync-cloud, nói rõ áp từ main sau gộp, ngoài khung chạy đêm, và nói lượt sync định kỳ kế tiếp tự mang giá trị mới lên cloud; (2) số chạy thử từng nơi của bảng phủ ca, trước và sau, khớp probes/chay-thu.json; (3) sao lưu trước: lệnh, nơi lưu, cách ghi băm; (4) cách lùi cho cả máy thu (tệp lui.sql) và cloud (một lượt sync sau lùi), và lui.sql có đảo đúng từng bước đổi dữ liệu của tệp migration (đối chiếu từng câu UPDATE) và dựng lại hai CHECK cũ; (5) lệnh kiểm sau đếm tiền tố cũ = 0 và số dòng bằng trước trên máy thu và trên hai bảng cloud registry_buildings, offer_registry_link; và hồ sơ có ghi bước ghi cloud cần lời riêng của Mạnh không? Thiếu thứ nào thì nêu tên thứ đó."
     evidence_required: [run_id, verdict, panel]
+  - id: E9
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/lib/danh-ba-vat-the.mjs, pipeline/scripts/**, pipeline/tests/**, pipeline/lib/**]
+    expected: "exit 0; suite pipeline_that (30 ca dữ liệu thật trên bản chép DB máy thu) `ℹ fail 0` — đổi khuôn mã nhà ở bộ đúc và fixture không làm đỏ ca nào. Khai ở đây chỉ để lệnh suite có long_running 90 (round 1 chạy quá trần mặc định 30′ của tác tử chấm, BLOCKED hạ tầng), theo khuôn hồ sơ canh-bao-day-kho-rieng-nhan E7; thêm sau Cổng Phạm vi — Mạnh duyệt ở Cổng Bằng chứng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
