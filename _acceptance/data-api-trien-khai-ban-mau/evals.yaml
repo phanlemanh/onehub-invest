@@ -1,0 +1,80 @@
+schema_version: 1
+feature_slug: data-api-trien-khai-ban-mau
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/scripts/dung-db-ban-mau.mjs, data-api/scripts/ban-mau-ky-vong.json, data-api/db/schema.sql, data-api/seed.sql, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-1 dựng DB mẫu trên DB trống» xanh: test tạo DB <lượt>_pb38_trong trên cụm dùng một lần; chạy lệnh không cờ → thoát 0, số bảng public trước = sau = 0 (ngoài bảng phần mở rộng); chạy --ghi → thoát 0, tập bảng public = danh sách bảng của tệp kỳ vọng, số dòng từng bảng = tệp kỳ vọng (đọc bằng SELECT count(*) trên DB, không viết tay), SELECT environment FROM data_api_dataset = 'test'; chạy --ghi lần hai → thoát 0, đầu ra chứa «đã là DB mẫu», số dòng không đổi; stdout+stderr các lượt không chứa giá trị DATABASE_URL, phần mật khẩu hay phần máy chủ của nó (test đặt mật khẩu và máy chủ phân biệt được, ví dụ mật khẩu pb38matkhau). Chiều đỏ cùng fixture: bản sao lệnh bỏ seed.sql → tập số dòng lệch → thông điệp ghim «PB38 DB mẫu lệch kỳ vọng: <bảng>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/scripts/dung-db-ban-mau.mjs, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-2 từ chối DB thật» xanh: trên DB lượt (DATABASE_URL, dựng từ migration) lệnh --ghi thoát 3, stderr chứa «không phải DB trống hay DB mẫu» và số bảng lạ = số bảng public của DB lượt; ảnh trước/sau (danh sách bảng + tổng số dòng mọi bảng public) bằng nhau; bảng data_api_dataset không được tạo. Đối chứng dương: cùng lệnh trên DB trống của E1 thoát 0. Chiều đỏ: bản sao lệnh bỏ rào nội dung → DB lượt có bảng data_api_dataset sau lượt → thông điệp ghim «PB38 lệnh dựng ghi vào DB thật»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/scripts/kiem-db-ban-mau.mjs, data-api/scripts/ban-mau-ky-vong.json, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-3 soát DB mẫu» xanh với ma trận viết trước 5 ô trên DB mẫu của E1 (mỗi ô một bản sao DB tạo bằng CREATE DATABASE … TEMPLATE): lành → thoát 0; thêm bảng lạ_pb38 → thoát 1, lời chứa «lạ_pb38»; dấu đổi thành live → thoát 1, lời chứa «data_api_dataset»; thêm một dòng vào areas → thoát 1, lời chứa «areas»; cấp một khoá thử bằng khoa:tao --thu (bốn bảng khách có dòng) → thoát 0 — đếm đúng 5 ô; lệnh chạy với kết nối mà bộ test bọc thêm một câu INSERT trước khi thoát (cờ phá thử của test) → Postgres trả lỗi 25006 read-only. Chiều đỏ: thông điệp ghim «PB38 soát DB bỏ sót: <ô>» khi ô lệch mà thoát 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/scripts/dung-db-ban-mau.mjs, data-api/scripts/ban-mau-ky-vong.json, data-api/db/schema.sql, data-api/seed.sql, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-4 tệp kỳ vọng khớp nguồn» xanh: dựng DB trống, --ghi, --sinh-ky-vong ra tệp tạm; JSON tạm deepEqual tệp kỳ vọng trong kho. Chiều đỏ cùng fixture: bản sao seed.sql thêm một dòng areas, dựng lại trên DB trống khác → lệch, thông điệp ghim «PB38 tệp kỳ vọng cũ — chạy: node data-api/scripts/dung-db-ban-mau.mjs --sinh-ky-vong»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/scripts/kiem-ban-mau.sh, data-api/scripts/ban-mau-ky-vong.json, data-api/src/**, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-5 kiểm sau triển khai» xanh: test spawn src/index.ts như trên cloud (PORT ngẫu nhiên, NODE_ENV=production, DATA_API_ENVIRONMENT=test, DATA_API_AUTH vắng, DATABASE_URL = DB mẫu của E1), khoá thử cấp bằng npm run khoa:tao -- --thu; kiem-ban-mau.sh thoát 0 với đúng 6 dòng ĐẠT, đầu ra không chứa khoá; không VNRE_TEST_KEY → thoát 0, đúng 4 dòng ĐẠT và một dòng gọi tên hai ô bỏ /v1/me, /v1/markets. Ô /v1/markets soát cả mã HTTP 200 lẫn data không rỗng và mọi mã thuộc mã mẫu của tệp kỳ vọng. Chiều đỏ, mỗi ca một thông điệp ghim: bản test trỏ DB lượt qua máy chủ HTTP bọc app của src/app.ts (bản Node từ chối khởi động nên bọc app trực tiếp), khoá thử cấp trên DB lượt → thoát 1, lời gọi tên ô /v1/markets kèm 503 («PB38 kiểm bỏ sót bản test trỏ DB thật»); bản live trỏ DB lượt với khoá thử → thoát 1, lời gọi tên ô /v1/me («PB38 kiểm bỏ sót bản live»); bản DATA_API_AUTH=off NODE_ENV=test (mở) → thoát 1 gọi tên ô không khoá («PB38 kiểm bỏ sót bản mở»)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb38_ban_mau
+    paths: [data-api/src/**, data-api/api/**, data-api/vercel.json, data-api/scripts/**, data-api/test/ban-mau.test.ts]
+    expected: "exit 0; ca «PB38-AC-6 không đường tới DB thật» xanh: tiến trình con nạp app mặc định của src/app.ts (đúng thứ data-api/api/index.ts bọc bằng hono/vercel) với DATA_API_ENVIRONMENT=test trên DB lượt, khoá thử cấp trên DB lượt, pool của src/db/client.ts bọc đếm câu; /v1/markets, /v1/listings, /v1/properties qua app.fetch đều 503 DATASET_MISMATCH và số câu có tên một bảng dữ liệu (areas, listings, sale_offers, properties, market_metrics) = 0. Đối chứng dương cùng bộ đếm: cùng ba lời gọi ở bản live trên DB lượt với khoá thật → bộ đếm ≥ 1, bằng 0 thì ca đỏ «PB38 bộ đếm câu dữ liệu không đếm được». Bản Node: spawn src/index.ts test trên DB lượt thoát khác 0 trong 10 s, không in «Listening», stderr gọi tên DATASET_MISMATCH hay data_api_dataset. Quét tĩnh (ma trận viết trước, đếm tệp quét > 0): mọi tệp dưới data-api/src, data-api/api, data-api/vercel.json, bốn tệp mới dưới data-api/scripts (dung-db-ban-mau.mjs, kiem-db-ban-mau.mjs, ban-mau-ky-vong.json, kiem-ban-mau.sh) không khớp /postgres(ql)?:\\/\\//, /supabase\\.(co|com)/, /:5433\\b/ — ngoại lệ có tên duy nhất: chú thích «Supabase pooler» ở src/db/client.ts (không phải chuỗi kết nối, không khớp mẫu .co/.com). Chiều đỏ: bản sao src/app.ts cấy «postgres://u:p@h/db» → quét đỏ gọi tên tệp, thông điệp ghim «PB38 chuỗi kết nối trong mã: <tệp>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.test.pb38_huong_dan
+    paths: [docs/ops/ban-mau-data-api.md, _acceptance/data-api-trien-khai-ban-mau/probes/huong-dan.mjs]
+    expected: "exit 0; probe đọc docs/ops/ban-mau-data-api.md: có đủ 6 mục bước (đếm đề mục «## Bước»), bốn bước cloud (DB, Vercel, tên miền, khoá thử đầu tiên) mỗi bước chứa «cần lời riêng của Mạnh» và «Cách lùi»; mọi đường data-api/scripts/… và lệnh npm run … trong khối mã trỏ tệp hay script có thật; có ba tên biến DATABASE_URL, DATA_API_ENVIRONMENT=test, DATA_API_AUTH; có «/sync-public»; không khớp /postgres(ql)?:\\/\\/[^<\\s]*@/ (chuỗi kết nối có mật khẩu) /vnre_(test|live)_[A-Za-z0-9_-]{43}/ (khoá thật) và /[a-z0-9-]+\\.(supabase\\.co|pooler\\.supabase\\.com|neon\\.tech|aws\\.neon\\.tech)\\b/ (tên máy chủ DB thật). Chiều đỏ trên bản sao: xoá «Cách lùi» ở bước tên miền → thoát 1 «PB38 hướng dẫn thiếu cách lùi: tên miền»; cấy khoá dạng vnre_test_ 43 ký tự → thoát 1 «PB38 hướng dẫn chứa khoá»; cấy ep-abc-123.ap-southeast-1.aws.neon.tech → thoát 1 «PB38 hướng dẫn chứa máy chủ DB»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: judgment
+    inputs: [docs/ops/ban-mau-data-api.md, _acceptance/data-api-trien-khai-ban-mau/contract.md]
+    question: "Một người vận hành chưa từng làm bản mẫu đọc docs/ops/ban-mau-data-api.md có làm theo được từng bước tới khi kiem-ban-mau.sh xanh mà không phải đoán (thứ tự, ai làm, lệnh kiểm sau mỗi bước, cách lùi), và mỗi bước cloud có dừng xin lời riêng trước khi làm không? Trả PASS/FAIL/UNCERTAIN kèm bước còn mơ hồ."
+    evidence_required: [verdict, rationale]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.test.pb38_that
+    status: not-run
+    paths: [data-api/scripts/kiem-ban-mau.sh, data-api/scripts/kiem-db-ban-mau.mjs]
+    expected: "exit 0 trên địa chỉ bản mẫu thật và DB cloud của nó: kiem-ban-mau.sh 6 dòng ĐẠT, kiem-db-ban-mau.mjs thoát 0. Địa chỉ, khoá và DB đọc từ biến VNRE_SANDBOX_URL, VNRE_TEST_KEY, DATABASE_URL đặt tay trong phiên, không ghi vào kho; thiếu một biến thì lệnh thoát khác 0 (không tính đạt). Chữ ký Cổng Bằng chứng của vòng không phủ ô này; lượt đo và lượt ký riêng sau triển khai. Chỉ chạy được sau bốn lời riêng của Mạnh (DB, Vercel, tên miền, khoá thử đầu tiên); trước đó ô này khai không-chạy, hàng PB38 chưa xong."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.pb38_pham_vi
+    paths: [_acceptance/data-api-trien-khai-ban-mau/probes/pham-vi.mjs]
+    expected: "exit 0; probe liệt git diff --name-only <merge-base với origin/main>..HEAD trừ tệp của PB36 đã có trên nhánh nền (so với merge-base của feat/pb36-doi-ten-vnre-data-api khi PB36 chưa gộp): mọi tệp khớp danh sách cho phép của AC-9; không tệp nào dưới data-api/src, data-api/api, data-api/vercel.json, data-api/db/schema.sql, data-api/seed.sql, data-api/README.md. Chiều đỏ: probe chạy trên danh sách tệp cấy thêm data-api/seed.sql → thoát 1 «PB38 ngoài phạm vi: data-api/seed.sql»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb38_dapi_all
+    paths: [data-api/**]
+    expected: "exit 0; npm run typecheck và mọi test data-api xanh trên DB lượt (gồm khoa-thu.test.ts của PB31 và ten-vnre.test.ts của PB36) — tệp mới không làm gãy test cũ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
