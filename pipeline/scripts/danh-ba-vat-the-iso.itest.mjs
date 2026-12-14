@@ -13,6 +13,7 @@ import pg from "pg";
 import { SQL_NUT_SUA_XA, buocVatTheDem, dung, napBangIso, suaXaNut } from "../danh-ba-vat-the.mjs";
 import { chuanTen, docDanhBa } from "../lib/dvhc.mjs";
 import { demTheoKhu, isoCuaKhu, khuDaDung, moiKhoa, upiToa } from "../lib/danh-ba-vat-the.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 
 const GOC = join(import.meta.dirname, "../..");
 const SQL_088 = readFileSync(join(GOC, "db/migrations/088_iso_tinh.sql"), "utf8");
@@ -28,6 +29,8 @@ before(async () => {
   c = new pg.Client({ connectionString: URL_LUOT });
   await c.connect();
   if ((await c.query("SELECT current_database() AS db")).rows[0].db === "oneinvest") throw new Error("DA1 itest: từ chối DB dùng chung");
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(URL_LUOT);
 });
 after(async () => { await c?.end(); });
 

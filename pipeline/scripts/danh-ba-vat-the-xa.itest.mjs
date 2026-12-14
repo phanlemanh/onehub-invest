@@ -12,6 +12,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { TEP_XA, dung, napBangXa, suaXaNut } from "../danh-ba-vat-the.mjs";
 import { THONG_DIEP, demTheoKhu, khuDaDung, xaMoiCuaNut } from "../lib/danh-ba-vat-the.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 
 const GOC = join(import.meta.dirname, "../..");
 const LENH = join(GOC, "pipeline/danh-ba-vat-the.mjs");
@@ -36,6 +37,8 @@ before(async () => {
   await c.connect();
   const { rows: [r] } = await c.query("SELECT current_database() AS db");
   if (r.db === "oneinvest") { await c.end(); throw new Error("DV1 itest ghi thật: từ chối DB dùng chung oneinvest"); }
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(URL_LUOT);
 });
 after(async () => { await c?.end(); });
 

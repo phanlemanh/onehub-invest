@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 import { RULE } from "../lib/ghep-tin-truc-can.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 import { coTinAnh, demThang, demTheoMuc, soLech, viewDotBien } from "../scripts/do-gan-tin-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
@@ -26,6 +27,8 @@ const dong = async (sql, p = []) => (await c.query(sql, p)).rows;
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(DB_URL);
   await c.query(readFileSync(MIG, "utf8"));
   // Vật nền lấy từ chính DB lượt: toà có trục có một căn duy nhất ở một tầng (như 131), toà thứ hai, dự án, phân khu, tin S03 và S06.
   const [toa] = await dong(`SELECT b.building_key, b.upi, s.stack_key, u.unit_key, u.floor, u.sub_id

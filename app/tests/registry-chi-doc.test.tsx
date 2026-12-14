@@ -12,6 +12,7 @@ import pg from "pg"
 import { isValidElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
+import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs"
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import type { DanhBa, NutDanhBa } from "../src/lib/ops/registry/doc"
@@ -69,6 +70,9 @@ const phatBieu = (subject: string, nodeId: number) =>
 
 before(async () => {
   await admin.connect()
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — bảng tạm chép CHECK của public, nên tự áp migration đổi
+  // không gian tên vào public trước khi chép khuôn và chèn toà.
+  await ap172NeuCu(localDbUrl())
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.query(`CREATE SCHEMA "${S}"`)
   for (const b of BANG) await admin.query(`CREATE TABLE "${S}".${b} (LIKE public.${b} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING GENERATED)`)

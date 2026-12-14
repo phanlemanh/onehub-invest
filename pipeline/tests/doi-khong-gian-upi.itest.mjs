@@ -17,6 +17,7 @@ import { after, test } from "node:test";
 
 import pg from "pg";
 
+import { ap172NeuCu, apMigration } from "../lib/ap-172-neu-cu.mjs";
 import { ghiGan } from "../lib/ghep-tin-danh-muc-ghi.mjs";
 import { resolveOffers } from "../lib/assert.mjs";
 import { KHONG_GIAN_UPI, upiToa } from "../lib/danh-ba-vat-the.mjs";
@@ -25,6 +26,8 @@ import { bamDongDoi, demBonCot, demSoDong, demView, quetMoiCot } from "../lib/qu
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIR_MIG = join(ROOT, "db/migrations");
 const CI_INIT = join(ROOT, "scripts/ci-db-init.mjs");
+// apMigration (áp tệp như psql -v ON_ERROR_STOP=1, tách câu bằng tachCau của ci-db-init) sống ở lib/ap-172-neu-cu.mjs, dùng chung
+// với ap172NeuCu của các test chèn toà trên DB lượt.
 
 /** Tiền tố cũ — bản cũ của upiToa ghép `urn:<tên cũ>:upi:` + `1:VN:<iso>:<khoá>`; ghép lúc chạy, không viết trơn. */
 const CU = ["urn", "one" + "hub", "upi", ""].join(":");
@@ -43,13 +46,6 @@ if (TEP_M.length !== 1) throw new Error(`doi-khong-gian-upi.itest: cần đúng 
 const M = Number(TEP_M[0].match(/^(\d+)_/)[1]);
 const DUONG_M = join(DIR_MIG, TEP_M[0]);
 const SQL_M = readFileSync(DUONG_M, "utf8");
-
-// tachCau của scripts/ci-db-init.mjs: tệp đó chạy dựng DB ngay ở cấp trên cùng khi được import, nên chỉ rút thân hàm từ mã nguồn
-// (một nguồn duy nhất cho cách tách câu như psql) rồi nạp riêng hàm ấy.
-const NGUON_CI = readFileSync(CI_INIT, "utf8");
-const THAN_TACH = NGUON_CI.match(/^export function tachCau\(sql\) \{\n[\s\S]*?\n\}\n/m);
-if (!THAN_TACH) throw new Error("doi-khong-gian-upi.itest: không rút được tachCau từ scripts/ci-db-init.mjs");
-const { tachCau } = await import(`data:text/javascript,${encodeURIComponent(THAN_TACH[0])}`);
 
 const TAM = mkdtempSync(join(tmpdir(), "pb37-itest-"));
 const dbTao = new Set();
@@ -89,24 +85,6 @@ export async function dungDbDen(soMig, { gom = false } = {}) {
     throw new Error(`doi-khong-gian-upi.itest: ci-db-init lỗi (mã ${r.status}) dựng ${ten}:\n${r.stdout}\n${r.stderr}`);
   }
   return { url, ten, xoa: () => xoaDb(ten) };
-}
-
-/** Áp một tệp migration như psql -v ON_ERROR_STOP=1: từng câu trên một client, câu lỗi đầu tiên dừng và giao dịch lùi. */
-export async function apMigration(url, tep) {
-  const c = new pg.Client({ connectionString: url });
-  await c.connect();
-  try {
-    for (const q of tachCau(readFileSync(tep, "utf8"))) {
-      try {
-        await c.query(q);
-      } catch (e) {
-        await c.query("ROLLBACK").catch(() => {});
-        throw e;
-      }
-    }
-  } finally {
-    await c.end();
-  }
 }
 
 /** Bản chép đột biến của M: bỏ đúng một đoạn (phải khớp đúng một lần), ghi ra thư mục tạm. */
@@ -366,6 +344,27 @@ test("PB37-AC-3 chiều đỏ: thiếu bước đổi và mã cũ ngoài bốn c
     const trung = await quetMoiCot(c, `${CU}%`);
     assert.deepEqual(trung.map((t) => `${t.bang}.${t.cot}`), ["ops_audit.detail"], `(b): bộ quét phải chỉ đúng ops_audit.detail, có ${JSON.stringify(trung)}`);
     assert.throws(() => kiemQuet(trung), /PB37 còn tiền tố cũ: ops_audit\.detail/, "(b): ca quét phải đỏ gọi tên ops_audit.detail");
+  } finally {
+    await c.end();
+    await db.xoa();
+  }
+});
+
+// ───── ap172NeuCu (đường tự áp của các test chèn toà trên DB lượt): hai lượt song song chỉ áp một lần ─────
+test("PB37 ap172NeuCu chạy hai lần song song", async () => {
+  const db = await dungDbDen(M);
+  const c = new pg.Client({ connectionString: db.url });
+  await c.connect();
+  try {
+    const truoc = await dinhNghiaCheck(c);
+    assert.ok(truoc.buildings_upi_khuon?.includes(CU), `DB ở M-1 phải mang CHECK cũ, có ${JSON.stringify(truoc)}`);
+    const kq = await Promise.all([ap172NeuCu(db.url), ap172NeuCu(c)]);
+    assert.deepEqual(kq.map((k) => k.da_ap).sort(), [false, true], `đúng một lượt áp, có ${JSON.stringify(kq)}`);
+    assert.ok(kq.every((k) => typeof k.giay === "number" && k.giay >= 0), `giây phải là số, có ${JSON.stringify(kq)}`);
+    const sau = await dinhNghiaCheck(c);
+    assert.ok(sau.buildings_upi_khuon?.includes(MOI) && sau.buildings_upi_khop_khoa?.includes(MOI), `sau: hai CHECK khuôn mới, có ${JSON.stringify(sau)}`);
+    // Lượt thứ ba: khuôn mới, không làm gì.
+    assert.equal((await ap172NeuCu(db.url)).da_ap, false, "lượt thứ ba trên DB đã khuôn mới không được áp lại");
   } finally {
     await c.end();
     await db.xoa();

@@ -138,9 +138,23 @@ Q "SELECT count(*) FROM buildings WHERE upi LIKE 'urn:onehub:upi:%'"   # vẫn 0
 ## Ca test tự áp 172 trên DB lượt
 
 Các ca test chèn toà qua `upiToa` trên DB lượt chép từ máy thu (còn ở 171) và tự áp 172 vào DB lượt trước khi chèn (Review Focus 1
-của kế hoạch). Phiên chính điền:
+của kế hoạch). Lời phán của giám sát 14/12: một hàm chung `ap172NeuCu` (`pipeline/lib/ap-172-neu-cu.mjs`) — đọc CHECK
+`buildings_upi_khuon` trước; khuôn đã mới thì bỏ qua với mọi tên DB (CI, `--chay-trong`); khuôn còn cũ thì chỉ áp khi tên DB khớp
+`^oneinvest_suite_`, không thì ném; áp dưới `pg_advisory_xact_lock`, kiểm lại CHECK sau khi giữ khoá; in một dòng
+`PB37 ap172NeuCu: <DB> da_ap=<…> <giây> s` ra stderr. Chín ca gọi hàm trước khi chèn toà:
 
-- _(chưa điền)_
+- `agent/tests/ghi-tam.test.ts` — ca E8 AC-8
+- `app/tests/registry-chi-doc.test.tsx` — `before()`
+- `app/tests/registry-toa-hieu-luc.test.tsx` — `before()`
+- `pipeline/tests/gan-tin-len-cloud.itest.mjs` — `before()`
+- `pipeline/tests/trang-du-an.itest.mjs` — `before()`
+- `pipeline/tests/toa-quy-uoc-nhom.itest.mjs` — `before()`
+- `pipeline/scripts/danh-ba-vat-the-dem-khu-thieu-tinh.itest.mjs` — `before()`
+- `pipeline/scripts/danh-ba-vat-the-iso.itest.mjs` — `before()`
+- `pipeline/scripts/danh-ba-vat-the-xa.itest.mjs` — `before()`
+
+Ca tự dựng DB từ migration hay chạy dưới `--chay-trong` không cần gọi (DB đã có 172). Rào này không gỡ khe giữa gộp và áp trên máy
+thu thật — khe ấy do mục «Khung áp» lo.
 
 ## 2. Số chạy thử
 

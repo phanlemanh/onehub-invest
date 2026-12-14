@@ -11,6 +11,7 @@ import pg from "pg";
 import YAML from "yaml";
 
 import { luocDoRieng } from "../lib/luoc-do-rieng.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 
 // CI (GitHub, lệnh chấm M5 trong container) có Postgres riêng dựng từ migration ở :5433, tên `oneinvest`, không đặt DATABASE_URL —
 // db-thu.sh --chay chạy thẳng lệnh khi CI=true. Ngoài CI thì DB chung bị từ chối.
@@ -40,6 +41,8 @@ let dinhNghiaS09; // câu view S09 đọc từ public TRƯỚC khi đặt search
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(DB_URL);
   dinhNghiaS09 = [];
   for (const v of VIEW_S09) dinhNghiaS09.push([v, (await c.query(`SELECT pg_get_viewdef($1::regclass, true) AS d`, [`public.${v}`])).rows[0].d]);
 });

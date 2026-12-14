@@ -16,6 +16,8 @@ import { HAN_DO_BU_NGAY, NAC_GHI_TAM } from "../src/enrich/ghi-tam/lo.js";
 import { routeFields, type Routed } from "../src/enrich/route.js";
 import { congGhiTam, runEnrich, type LlmFn, type ResolveFn } from "../src/enrich/run.js";
 import { dongTongKetLuot } from "../src/enrich/tong-ket.js";
+// @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
+import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs";
 import { insertOffer, withTx } from "./helpers/db.js";
 
 const ctx = (o: Partial<ContextResult> = {}): ContextResult => ({
@@ -356,6 +358,8 @@ test("E6 AC-6 bẫy thứ tự 066: áp 066 sau 129 làm mất bản vá → rú
 
 // ---------- AC-8 ----------
 test("E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì lên; bậc tin không đổi", async () => {
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước giao dịch chèn toà.
+  await ap172NeuCu(process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest");
   await withTx(async (c) => {
     const runId = `enrich-nb10-e8-${seq}`;
     const a = await tin(c);
