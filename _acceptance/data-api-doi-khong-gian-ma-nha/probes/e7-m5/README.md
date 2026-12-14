@@ -13,4 +13,4 @@ Kỳ vọng của E7: 0 · 1 (thông điệp «PB37 lùi lệch băm: sale_offer
 ở mọi ô trừ sha, giờ và giây giao dịch; `probes/chay-thu.json` và bảng số của `ap-may-thu.md` là của r2.
 
 Cây S4 chấm: commit chứa tệp này, cha là 90f41875. Hai cây chỉ khác trong `_acceptance/` (lệnh kiểm:
-`git diff --stat 90f41875eb64c960219f8e0357074883e41db729 HEAD -- . ':!_acceptance'` in rỗng).
+`git diff --name-only 90f41875eb64c960219f8e0357074883e41db729 HEAD | grep -v '^_acceptance/'` in rỗng).
