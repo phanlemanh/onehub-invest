@@ -9,9 +9,9 @@
 // Exit: 0 every cell passes · 1 a cell differs · 2 bad usage or no DATABASE_URL.
 // The session is READ ONLY (SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY): no statement of this check can write.
 // Never prints DATABASE_URL, its password or its host.
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { bangPublic, KY_VONG_MAC_DINH, loiSach } from "./dung-db-ban-mau.mjs";
 
@@ -82,4 +82,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
+// Gọi trực tiếp hay được nhập: so đường THẬT của hai phía. Qua đường tắt (symlink, ví dụ ~/dev/one-invest), argv[1] giữ
+// đường tắt còn import.meta.url đã là đường thật — so thẳng thì lệch và lệnh thoát 0 mà không làm gì (PB38 Ngoài-1, AC-10).
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();
