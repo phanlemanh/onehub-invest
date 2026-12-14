@@ -423,3 +423,5 @@ public|stg_calendar|11288353|minimum_nights|text|skip>5M
 ```
 
 ## Câu lệnh quét rộng: xem scan.sql, gen.sql cùng thư mục
+
+Câu quét nay sống ở pipeline/lib/quet-tien-to-upi.mjs (PB37 Task 2).
