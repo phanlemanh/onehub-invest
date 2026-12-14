@@ -16,9 +16,9 @@
 //
 // Exit: 0 done · 2 bad usage or no DATABASE_URL · 3 refused by the guard · 1 database error.
 // Never prints DATABASE_URL, its password or its host.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -155,4 +155,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
+// Gọi trực tiếp hay được nhập: so đường THẬT của hai phía. Qua đường tắt (symlink, ví dụ ~/dev/one-invest), argv[1] giữ
+// đường tắt còn import.meta.url đã là đường thật — so thẳng thì lệch và lệnh thoát 0 mà không làm gì (PB38 Ngoài-1, AC-10).
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();
