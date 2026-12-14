@@ -5,7 +5,7 @@ slug: data-api-trien-khai-ban-mau
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-14
 design_doc: docs/superpowers/specs/2026-12-14-data-api-trien-khai-ban-mau-design.md
@@ -145,3 +145,8 @@ Quét hình thái preset test-matrix, chân sản phẩm `[SUY-TỪ-REPO: data-a
   - Ngoài-3: phép thử chống lộ thông tin kết nối của lệnh dựng mới đối chứng đỏ cho mật khẩu, chưa cho tên máy chủ.
   - Ngoài-4: bộ đếm câu dữ liệu của AC-6 đối chứng bằng tổng ba đường, chưa chứng minh thấy được từng đường riêng.
   - Ngoài-5: tính chỉ đọc của lệnh soát đo trên hàm mở kết nối, chưa đo qua chính lệnh.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-15:
+  - Ngoài-1: phép đo khoá cũ của hồ sơ đổi tên VNRE (PB36) có thể xanh nhờ con số cloud đã lưu trong kho, không kiểm số ấy cũ hay mới.
+  - Ngoài-2: lệnh dựng và lệnh soát DB mẫu từng im lặng thoát 0 khi chạy qua đường tắt — đã sửa ở AC-10, E12 xanh; ghi để giữ dấu.
+  - Ngoài-3–Ngoài-6: bốn giới hạn chọn ngày 14/12 ở trên (khi đó là Ngoài-2–Ngoài-5), giữ nguyên.
