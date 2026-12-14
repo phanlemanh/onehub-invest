@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e4269a58621cd34e3509b4027e85b06ab2d5dfe3
+verified_commit: 6d1e50075fafa5d1e765b74ec87b9683f8a456e2
 human_signoff: Mạnh 2026-12-14
 ---
 
@@ -176,3 +176,7 @@ Round 1: suite pipeline_that chạy quá trần mặc định 30 phút của tá
 Round 2: REJECT chỉ vì E7 — lệnh chạy thử bản chép M5 từ chối đích trên Mac mini; E4, E5, E6, E9 xanh (E9: 30 ca dữ liệu thật, không ca nào đỏ), E1, E2, E3 giữ từ vòng 1. Sau vòng này Mạnh ký lại Cổng Phạm vi (10:33:55Z): AC-7 ra Known limits, E7 bỏ.
 Round 3: E6 đỏ ở HEAD 013ce086e vì docs/ops/cap-khoa-doi-tac.md dòng 24 (kéo về từ PB36 qua lần lấy main) còn chuỗi tiền tố cũ ngoài VUNG_LICH_SU; suite pipeline_that chạy quá 42 phút chưa xong nên vòng BLOCKED. Cần sửa tài liệu hoặc VUNG_LICH_SU, và khai long_running cho eval pipeline_that rồi chấm lại.
 Round 4 (vượt trần, Mạnh đồng ý 14/12): sửa docs/ops/cap-khoa-doi-tac.md dòng 24 thành phép kiểm dương tại e4269a58; E6 chạy lại xanh, E9 chạy mới với trần 90 phút, xanh sau khoảng 59 phút; chín suite hồi quy xanh; E1, E2, E3 (vòng 1), E4, E5 (vòng 3) mang sang; E8 giữ đề xuất PASS của hội đồng vòng 3. Verdict PENDING-JUDGMENT vì E8 chờ người chốt.
+
+### Re-pin lần 1 — 2026-12-14, do main đi tiếp (GT4 #770, PB39 #771) chạm paths E6, E9 — ghim lại tại 6d1e5007
+run_id: repin-20261214T141027Z-31116
+sha: 6d1e50075fafa5d1e765b74ec87b9683f8a456e2 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
