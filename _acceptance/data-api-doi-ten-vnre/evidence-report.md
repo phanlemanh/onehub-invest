@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 906e2705713a2e2baa192908fb193c6c7fd55b21
-human_signoff:
+human_signoff: Mạnh 2026-12-14
 ---
 
 # Evidence Report: data-api-doi-ten-vnre
