@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PB37 đổi không gian tên mã nhà · chuỗi áp sau gộp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+        </marker>
+      </defs>
+      <rect width="1200" height="560" fill="#f5f5f5"/>
+
+      <!-- ─── ĐẦU HÌNH ─── -->
+      <text x="40" y="44" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.16em">PB37 ĐỔI KHÔNG GIAN TÊN MÃ NHÀ · HỒ SƠ ÁP</text>
+      <text x="40" y="84" fill="#2d3142" font-size="28" font-family="'Instrument Serif', 'Lora', serif">Chuỗi áp sau gộp: năm bước nối tiếp, một nhánh lùi</text>
+
+      <!-- ─── MŨI TÊN (vẽ trước hộp) ─── -->
+      <line x1="232" y1="236" x2="272" y2="236" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="464" y1="236" x2="504" y2="236" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="696" y1="236" x2="736" y2="236" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="928" y1="236" x2="968" y2="236" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- nhánh lùi -->
+      <line x1="1064" y1="336" x2="1064" y2="392" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <rect x="944" y="352" width="112" height="20" rx="2" fill="#f5f5f5"/>
+      <text x="1052" y="367" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.06em">NẾU KIỂM LỆCH</text>
+      <line x1="968" y1="436" x2="928" y2="436" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+      <!-- ─── BƯỚC 1 · SAO LƯU ─── -->
+      <rect x="40" y="136" width="192" height="200" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="56" y="152" width="72" height="20" rx="2" fill="transparent" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+      <text x="92" y="167" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MÁY THU</text>
+      <text x="56" y="204" fill="#2d3142" font-size="17" font-weight="600" font-family="'Geist', sans-serif">1  Sao lưu</text>
+      <text x="56" y="236" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Chép các dòng bị đổi</text>
+      <text x="56" y="258" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">ra tệp, kèm băm.</text>
+
+      <!-- ─── BƯỚC 2 · CHẠY THỬ + LÙI ─── -->
+      <rect x="272" y="136" width="192" height="200" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="288" y="152" width="108" height="20" rx="2" fill="transparent" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+      <text x="342" y="167" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">M5 · BẢN CHÉP</text>
+      <text x="288" y="204" fill="#2d3142" font-size="17" font-weight="600" font-family="'Geist', sans-serif">2  Chạy thử + lùi</text>
+      <text x="288" y="236" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Trên bản chép DB máy</text>
+      <text x="288" y="258" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">thu ở M5, so số (AC-7):</text>
+      <text x="288" y="284" fill="#2d3142" font-size="13" font-family="'Geist Mono', monospace">938 → 0</text>
+      <text x="288" y="304" fill="#2d3142" font-size="13" font-family="'Geist Mono', monospace">79 132 → 0</text>
+      <text x="288" y="324" fill="#2d3142" font-size="13" font-family="'Geist Mono', monospace">5 424 → 0</text>
+
+      <!-- ─── BƯỚC 3 · ÁP MIGRATION ─── -->
+      <rect x="504" y="136" width="192" height="200" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="520" y="152" width="72" height="20" rx="2" fill="transparent" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+      <text x="556" y="167" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MÁY THU</text>
+      <text x="520" y="204" fill="#2d3142" font-size="17" font-weight="600" font-family="'Geist', sans-serif">3  Áp migration</text>
+      <text x="520" y="236" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Lên DB máy thu,</text>
+      <text x="520" y="258" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">từ main,</text>
+      <text x="520" y="280" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">ngoài khung chạy đêm.</text>
+
+      <!-- ─── BƯỚC 4 · SYNC CLOUD (focal) ─── -->
+      <rect x="736" y="136" width="192" height="200" rx="6" fill="#f5f5f5"/>
+      <rect x="736" y="136" width="192" height="200" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="752" y="152" width="56" height="20" rx="2" fill="transparent" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+      <text x="780" y="167" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CLOUD</text>
+      <text x="752" y="204" fill="#2d3142" font-size="17" font-weight="600" font-family="'Geist', sans-serif">4  Sync cloud</text>
+      <text x="752" y="236" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Một lượt làm mới:</text>
+      <text x="752" y="258" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace">registry_buildings</text>
+      <text x="752" y="278" fill="#2d3142" font-size="12" font-family="'Geist Mono', monospace">offer_registry_link</text>
+      <rect x="752" y="296" width="160" height="24" rx="3" fill="#ffffff" stroke="#eb6c36" stroke-width="1"/>
+      <text x="832" y="313" fill="#ba4513" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">cần lời riêng của Mạnh</text>
+
+      <!-- ─── BƯỚC 5 · KIỂM SAU ─── -->
+      <rect x="968" y="136" width="192" height="200" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="984" y="152" width="124" height="20" rx="2" fill="transparent" stroke="rgba(45,49,66,0.4)" stroke-width="0.8"/>
+      <text x="1046" y="167" fill="#4f5d75" font-size="11" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MÁY THU + CLOUD</text>
+      <text x="984" y="204" fill="#2d3142" font-size="17" font-weight="600" font-family="'Geist', sans-serif">5  Kiểm sau</text>
+      <text x="984" y="236" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">0 chuỗi cũ</text>
+      <text x="984" y="258" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">ở máy thu và cloud;</text>
+      <text x="984" y="280" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">số dòng bằng trước.</text>
+
+      <!-- ─── NHÁNH LÙI ─── -->
+      <text x="712" y="440" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.14em">NHÁNH LÙI</text>
+
+      <rect x="968" y="392" width="192" height="88" rx="6" fill="#f5f5f5"/>
+      <rect x="968" y="392" width="192" height="88" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="984" y="420" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Tệp lùi trên máy thu</text>
+      <text x="984" y="444" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Đảo tiền tố, dựng lại</text>
+      <text x="984" y="464" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">CHECK cũ.</text>
+
+      <rect x="736" y="392" width="192" height="88" rx="6" fill="#f5f5f5"/>
+      <rect x="736" y="392" width="192" height="88" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="752" y="420" fill="#2d3142" font-size="15" font-weight="600" font-family="'Geist', sans-serif">Một lượt sync-cloud</text>
+      <text x="752" y="444" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Làm mới hai bảng</text>
+      <text x="752" y="464" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">cloud theo máy thu.</text>
+
+      <!-- ─── CHÚ GIẢI ─── -->
+      <line x1="40" y1="512" x2="1160" y2="512" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="540" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+      <rect x="140" y="528" width="24" height="16" rx="3" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="176" y="540" fill="#4f5d75" font-size="13" font-family="'Geist', sans-serif">bước ghi cloud, cần lời riêng của Mạnh</text>
+      <line x1="472" y1="536" x2="512" y2="536" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="524" y="540" fill="#4f5d75" font-size="13" font-family="'Geist', sans-serif">nhánh lùi</text>
+      <text x="1160" y="540" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.08em">AC-7 · AC-8</text>
+    </svg>
+  </div>
+</body>
+</html>

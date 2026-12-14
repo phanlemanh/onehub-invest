@@ -1,0 +1,59 @@
+schema_version: 1
+feature_slug: data-api-doi-khong-gian-ma-nha
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb37_duc
+    paths: [pipeline/lib/danh-ba-vat-the.mjs, pipeline/lib/danh-ba-vat-the.test.mjs, pipeline/lib/s09-dung.mjs, pipeline/lib/s16-dung.mjs, pipeline/danh-ba-vat-the.mjs]
+    expected: "exit 0; ca «PB37-AC-1 bộ đúc mã nhà» xanh: upiToa('VN-HN','bld_01JD0000000000000000000001') === 'urn:vnre:upi:1:VN:VN-HN:bld_01JD0000000000000000000001'; KHONG_GIAN_UPI === 'urn:vnre:upi:'; ma trận viết trước: ba tỉnh (VN-HN, VN-SG, VN-66) × khoá toà ghép đúng khuôn của CHECK mới (regex chép từ migration <M> đọc lúc chạy, không chép tay); quét mọi tệp .mjs dưới pipeline/ (git ls-files, trừ test, itest, fixture) không có chuỗi tiền tố trơn 'urn:vnre:upi:' hay 'urn:onehub:upi:' ngoài danh-ba-vat-the.mjs. Chiều đỏ cùng ca: bản sao hàm ghép bằng tiền tố cũ → «PB37 bộ đúc sai tiền tố: urn:onehub:upi:»; tệp chép tạm dưới pipeline/lib viết chuỗi trơn → «PB37 tiền tố chép tay: <tệp>:<dòng>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb37_db
+    paths: [db/migrations/**, pipeline/tests/doi-khong-gian-upi.itest.mjs]
+    expected: "exit 0 trên DB của riêng lượt (db-thu.sh, dựng từ mọi migration tới <M>); ca «PB37-AC-2 DB chỉ nhận khuôn mới» xanh, ma trận viết trước bốn dòng: toà khuôn mới vào được; toà khuôn cũ bị từ chối với tên ràng buộc buildings_upi_khuon trong thông điệp lỗi; toà khuôn mới lệch iso_region bị từ chối với buildings_upi_khop_khoa; UPDATE buildings SET upi và UPDATE field_assertions SET value bị từ chối với thông điệp 'chỉ thêm' của trigger (đối chứng dương: UPDATE status của toà vẫn qua). pg_trigger cho thấy buildings_chi_them_dong và field_assertions_guard ở trạng thái bật (tgenabled = 'O'). Chiều đỏ: bản migration chép tạm bỏ câu ENABLE TRIGGER → «PB37 rào chỉ-thêm tắt sau migration: <tên trigger>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb37_db
+    paths: [db/migrations/**, pipeline/tests/doi-khong-gian-upi.itest.mjs]
+    expected: "exit 0; ca «PB37-AC-3 migration đổi trọn dữ liệu» xanh: DB của lượt dừng ở migration ngay trước <M> (số <M> đọc từ tên tệp lúc chạy, không chép tay), fixture dựng bằng đường ghi thật của kho (upiToa bản cũ được chép thành hằng trong test với ghi chú, phát biểu chèn qua trigger INSERT thật, một dòng rút bằng đường rút thật, field_provenance của một bản ghi tin S03 mang hai gợi ý goi_y) rồi áp <M>: đếm LIKE 'urn:onehub:upi:%' = 0 ở buildings.upi, field_assertions.value, field_assertions.value_key, sale_offer_records.field_provenance::text; số dòng mỗi bảng, số dòng đã rút, số dòng của offer_building, offer_registry_link, registry_buildings bằng trước; quét lại mọi cột text, varchar, jsonb, mảng của mọi bảng (cùng câu quét của probes/dem-db-1412.md, nạp từ tệp chung) ra 0 khớp và số dòng mọi bảng, kể cả history_*, bằng trước; mỗi cặp (id, giá trị mới) bằng (id, replace(giá trị cũ, tiền tố cũ, tiền tố mới)); áp lần hai không đổi dòng nào. Chiều đỏ: bản migration chép tạm bỏ bước đổi field_provenance → giao dịch RAISE «PB37 còn tiền tố cũ: sale_offer_records.field_provenance» và DB vẫn ở migration trước <M> (hai CHECK cũ còn); fixture cấy thêm một dòng tiền tố cũ vào một bảng ngoài bốn cột đã kê → ca quét đỏ «PB37 còn tiền tố cũ: <bảng>.<cột>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb37_api
+    paths: [data-api/src/routes/properties.ts, data-api/db/schema.sql, data-api/seed.sql, data-api/README.md, data-api/test/properties.test.ts, data-api/test/khong-gian-upi.test.ts]
+    expected: "exit 0 trên DB của lượt dựng từ data-api/db/schema.sql + seed.sql; ca «PB37-AC-4 /v1/properties trả khuôn mới» xanh: mọi universalPropertyId của GET /v1/properties (mọi trang), GET /v1/properties/:upi, GET /v1/properties/:upi/units/:unitKey, và mergedInto của toà gộp (seed có hoặc test chèn một toà merged) khớp ^urn:vnre:upi:1:VN:VN-[0-9A-Z]{2}:bld_[0-9A-HJKMNP-TV-Z]{26}$; GET với mã urn:onehub:upi:1:VN:VN-HN:bld_01JD0000000000000000000001 trả 404 cùng mã lỗi như một mã lạ bất kỳ; README có dòng khuôn 'urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>'; schema.sql mang hai CHECK khuôn mới (chuỗi CHECK của schema.sql bằng chuỗi CHECK của migration <M>, đọc cả hai lúc chạy). Chiều đỏ: chèn vào DB của lượt một toà khuôn cũ bằng cách tạm gỡ CHECK trong giao dịch test → ca quét đỏ «PB37 mã cũ trong /v1/properties: <đường>»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb36_ten
+    paths: [data-api/**]
+    expected: "exit 0; mọi ca PB36-AC-1…AC-4 của ten-vnre.test.ts xanh; DANH_SACH_MIEN không có mục chuỗi 'urn:onehub:upi:' (assert đọc mảng xuất ra, không grep văn bản test); ca chiều đỏ trước đây dựng trên 'urn:onehub:upi:1:VN:' nay dựng chuỗi tên cũ ghép lúc chạy và vẫn đỏ với thông điệp «PB36 tên cũ: <tệp>:<dòng>». Chiều đỏ: bản chép tạm một tệp data-api có 'urn:onehub:upi:' → «PB36 tên cũ: <tệp>:<dòng>» (không còn miễn)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb37_rao
+    paths: ["**"]
+    expected: "exit 0; ca «PB37-AC-6 rào kho» xanh: danh sách tệp từ git ls-files (không chép tay); mỗi dòng khớp /urn:onehub:upi/ phải nằm trong VUNG_LICH_SU viết trong test (mục = glob + lý do: db/migrations/082_*, 088_*, _acceptance/<hồ sơ khác>/**, docs/superpowers/**, docs/research/**, _acceptance/data-api-doi-khong-gian-ma-nha/**, migration <M> và tệp lùi); cấm mục glob trần '**' hay thư mục mã (pipeline/, app/, agent/, data-api/, docs/adr/, CONTEXT.md); mục không còn khớp tệp nào → «PB37 miễn thừa: <glob>». Chiều đỏ trong cùng ca: tệp chép tạm dưới pipeline/tests có 'urn:onehub:upi:1:VN:' → «PB37 mã cũ ngoài vùng lịch sử: <tệp>:<dòng>»; bản VUNG_LICH_SU thêm mục 'pipeline/**' → «PB37 vùng lịch sử phủ mã: pipeline/**»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.test.pb37_thu
+    long_running: 40
+    paths: [db/migrations/**, pipeline/scripts/doi-khong-gian-upi-thu.mjs, _acceptance/data-api-doi-khong-gian-ma-nha/lui/**]
+    expected: "exit 0 trên M5; script từ chối chạy (exit 2, «PB37 chạy thử: DATABASE_URL trỏ DB máy thu») khi đích là DB máy thu hay cổng 5433 của Mac mini; chép bản chép DB máy thu của M5 vào một DB tạm tên oneinvest_suite_pb37thu_*; in bảng trước/sau/sau-lùi cho đúng các nơi của bảng phủ ca; sau áp: tiền tố cũ = 0 ở cả bốn cột và ở phép quét mọi cột text, jsonb của mọi bảng, số dòng mọi bảng (kể cả history_*) và ba view nối bằng trước, thời gian giao dịch in bằng giây; sau lùi: sha256 của (id, giá trị) các dòng bị đổi bằng sha256 trước áp, hai CHECK cũ trở lại; DB tạm bị xoá cuối lượt; số in ra ghi vào _acceptance/data-api-doi-khong-gian-ma-nha/probes/chay-thu.json và bảng số của ap-may-thu.md (giữa hai dấu mốc) viết từ chính tệp ấy; chạy với --soat-ho-so: bảng trong hồ sơ lệch json → exit 1 «PB37 hồ sơ áp lệch số chạy thử: <ô>». Chiều đỏ: chạy với cờ --pha-lui (tệp lùi bỏ bước field_provenance) → exit 1 «PB37 lùi lệch băm: sale_offer_records.field_provenance»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [_acceptance/data-api-doi-khong-gian-ma-nha/ap-may-thu.md, _acceptance/data-api-doi-khong-gian-ma-nha/lui/lui.sql, _acceptance/data-api-doi-khong-gian-ma-nha/contract.md, db/migrations/172_doi_khong_gian_upi.sql, _acceptance/data-api-doi-khong-gian-ma-nha/probes/chay-thu.json, docs/superpowers/specs/2026-12-14-data-api-doi-khong-gian-ma-nha-design.md]   # số 172 là số dự kiến; giám sát cấp số khác thì S2 sửa đúng đường này và ghi dòng sổ
+    question: "Hồ sơ áp ap-may-thu.md có đủ năm thứ mà AC-8 nêu không: (1) lệnh áp gồm migration và một lượt sync-cloud, nói rõ áp từ main sau gộp, ngoài khung chạy đêm, và nói lượt sync định kỳ kế tiếp tự mang giá trị mới lên cloud; (2) số chạy thử từng nơi của bảng phủ ca, trước và sau, khớp probes/chay-thu.json; (3) sao lưu trước: lệnh, nơi lưu, cách ghi băm; (4) cách lùi cho cả máy thu (tệp lui.sql) và cloud (một lượt sync sau lùi), và lui.sql có đảo đúng từng bước đổi dữ liệu của tệp migration (đối chiếu từng câu UPDATE) và dựng lại hai CHECK cũ; (5) lệnh kiểm sau đếm tiền tố cũ = 0 và số dòng bằng trước trên máy thu và trên hai bảng cloud registry_buildings, offer_registry_link; và hồ sơ có ghi bước ghi cloud cần lời riêng của Mạnh không? Thiếu thứ nào thì nêu tên thứ đó."
+    evidence_required: [run_id, verdict, panel]
