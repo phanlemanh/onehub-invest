@@ -143,7 +143,7 @@ export function kiemChayKho(kho, r, { canhBao = true } = {}) {
 // origin không tới được: dừng, không ref, stderr mang lời lỗi của bước fetch.
 export function kiemFetchLoi(kho, r) {
   const coRef = spawnSync("git", ["rev-parse", "-q", "--verify", "refs/sync-public/chay-kho"], { cwd: kho.lam, env: kho.env }).status === 0;
-  if (r.status === 0 || coRef || !/does not appear to be a git repository|fatal: /.test(r.stderr)) {
+  if (r.status === 0 || coRef || !/fatal: .*origin|does not appear to be a git repository/.test(r.stderr)) {
     return [`PB39 fetch lỗi mà không dừng: thoát ${r.status}, ref ${coRef ? "có" : "không"}`];
   }
   return raMang(kho);
@@ -219,4 +219,37 @@ test("PB39-AC-1 origin không tới được thì dừng", () => {
 test("PB39-AC-2 đẩy thường tới hai kho giả chỉ nhận cây main", () => {
   const kho = dungKhoGia();
   assert.deepEqual(kiemDayKho(kho, chayScript(kho, [])), []);
+});
+
+// AC-3: cài lại từng đường lọt vào bản sao script → thước phải đỏ với đúng thông điệp. Đột biến không áp được (chữ gốc
+// không có đúng một lần) thì ném lỗi thay vì lặng lẽ chạy bản lành.
+export function dotBien(ten, tu, thanh, shPath = SH) {
+  const goc = readFileSync(shPath, "utf8");
+  if (goc.split(tu).length !== 2) throw new Error(`PB39 đột biến không áp: ${ten}`);
+  const dir = mkdtempSync(join(tmpdir(), "pb39-db-"));
+  const ra = join(dir, "sync-public.sh");
+  writeFileSync(ra, goc.replace(tu, () => thanh));
+  return ra;
+}
+
+const DONG_FETCH = `git fetch --quiet origin main || { echo "sync-public: không fetch được origin main — dừng, không dựng, không đẩy gì" >&2; exit 1; }
+MAIN="$(git rev-parse 'FETCH_HEAD^{commit}')"`;
+const DOT_BIEN = [
+  { ten: "cay-tu-head", tu: 'CAY="$(git rev-parse "$MAIN:data-api")"', thanh: 'CAY="$(git rev-parse HEAD:data-api)"', ca: "kho", tin: "PB39 cây data-api khác main" },
+  { ten: "api-version-cay-lam-viec", tu: 'git show "$MAIN:data-api/src/contract/openapi.ts" |', thanh: "cat data-api/src/contract/openapi.ts |", ca: "kho", tin: "PB39 API_VERSION khác main" },
+  { ten: "app-cay-lam-viec", tu: 'git archive "$MAIN" app | tar -x -C "$TMP"', thanh: `rsync -a --exclude '*.env*' app/ "$TMP/app/"`, ca: "day", tin: "PB39 kho app lệch cây main" },
+  { ten: "overlay-cay-lam-viec", tu: 'git archive "$MAIN" tools/public-overlay/app | tar -x -C "$OVL"', thanh: 'mkdir -p "$OVL/tools/public-overlay" && rsync -a tools/public-overlay/app/ "$OVL/tools/public-overlay/app/"', ca: "day", tin: "PB39 kho app lệch cây main: src/lib/db.ts" },
+  { ten: "bo-loc-env", tu: `find "$TMP/app" -name '*.env*' -delete`, thanh: "true", ca: "day", tin: "PB39 lọc .env hỏng" },
+  { ten: "fetch-loi-ve-head", tu: DONG_FETCH, thanh: 'git fetch --quiet origin main || true\nMAIN="$(git rev-parse HEAD)"', ca: "chet", tin: "PB39 fetch lỗi mà không dừng" },
+  { ten: "main-cuc-bo", tu: DONG_FETCH, thanh: `MAIN="$(git rev-parse 'origin/main^{commit}')"`, ca: "kho", tin: "PB39 cây data-api khác main" },
+];
+
+test("PB39-AC-3 đột biến đường lọt làm thước đỏ", async (t) => {
+  for (const d of DOT_BIEN) await t.test(d.ten, () => {
+    const sh = dotBien(d.ten, d.tu, d.thanh);
+    const kho = dungKhoGia({ originChet: d.ca === "chet" });
+    const r = chayScript(kho, d.ca === "day" ? [] : ["--chay-kho"], sh);
+    const loi = d.ca === "day" ? kiemDayKho(kho, r) : d.ca === "chet" ? kiemFetchLoi(kho, r) : kiemChayKho(kho, r);
+    assert.ok(loi.some((l) => l.startsWith(d.tin)), `đột biến ${d.ten} không làm thước đỏ «${d.tin}»: ${JSON.stringify(loi)}`);
+  });
 });
