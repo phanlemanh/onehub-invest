@@ -7,7 +7,8 @@
 //   node scripts/dung-db-ban-mau.mjs --ghi             apply schema.sql + seed.sql
 //   node scripts/dung-db-ban-mau.mjs --sinh-ky-vong [<file>]
 //                                                      write the expected tables/row counts of a built sample database
-//                                                      (default scripts/ban-mau-ky-vong.json) — run on a database built by --ghi
+//                                                      (default scripts/ban-mau-ky-vong.json) — run on a database built by --ghi;
+//                                                      tables with rows are listed by name, empty tables by a hash of the name
 //   --schema <file> / --seed <file>                    other source files (tests only)
 //
 // Content guard, one rule: it writes only when schema `public` has no table outside extension tables (PostGIS
@@ -16,6 +17,7 @@
 //
 // Exit: 0 done · 2 bad usage or no DATABASE_URL · 3 refused by the guard · 1 database error.
 // Never prints DATABASE_URL, its password or its host.
+import { createHash } from "node:crypto";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,15 +68,36 @@ export async function apNguon(client, schemaSql, seedSql) {
   }
 }
 
-/** Kỳ vọng của một DB mẫu đã dựng: mọi bảng → số dòng, mã thị trường mẫu, bốn bảng khách không so số dòng. */
-export async function sinhKyVong(client) {
+/** Băm tên một bảng (16 ký tự hex đầu của SHA-256) — khoá của bảng rỗng trong tệp kỳ vọng. */
+export function bamTenBang(ten) {
+  return createHash("sha256").update(ten).digest("hex").slice(0, 16);
+}
+
+/**
+ * Khuôn bảng của tệp kỳ vọng từ số dòng từng bảng. Bảng có dòng ghi bằng tên → số dòng; bảng rỗng chỉ ghi băm tên
+ * (`bang_rong`, sắp xếp). Tệp này nằm trong cây đẩy ra kho công khai, và vài bảng rỗng của lược đồ mẫu mang tên nguồn
+ * thật: tên ấy chỉ được đứng trong schema.sql, không được thành chữ trong tệp dữ liệu. Lệnh soát băm tên từng bảng đọc
+ * được trong DB để đối chiếu, nên vẫn gọi đúng tên bảng lạ hay bảng lệch.
+ */
+export function khuonBang(dem) {
   const bang = {};
+  const bangRong = [];
+  for (const t of Object.keys(dem).sort()) {
+    if (dem[t] > 0) bang[t] = dem[t];
+    else bangRong.push(bamTenBang(t));
+  }
+  return { bang, bang_rong: bangRong.sort() };
+}
+
+/** Kỳ vọng của một DB mẫu đã dựng: bảng có dòng → số dòng, băm tên bảng rỗng, mã thị trường mẫu, bốn bảng khách không so số dòng. */
+export async function sinhKyVong(client) {
+  const dem = {};
   for (const t of await bangPublic(client)) {
     const r = await client.query(`SELECT count(*)::int AS n FROM public.${pg.escapeIdentifier(t)}`);
-    bang[t] = r.rows[0].n;
+    dem[t] = r.rows[0].n;
   }
   const tt = await client.query("SELECT id FROM areas WHERE region_type = 'market' ORDER BY id");
-  return { bang, thi_truong: tt.rows.map((x) => String(x.id)), bo_qua: [...BANG_KHACH].sort() };
+  return { ...khuonBang(dem), thi_truong: tt.rows.map((x) => String(x.id)), bo_qua: [...BANG_KHACH].sort() };
 }
 
 /** Lời lỗi không mang chuỗi kết nối: chỉ mã và câu của Postgres, bỏ mọi đoạn trông như URL hay máy chủ. */

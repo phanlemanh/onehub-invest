@@ -11,6 +11,7 @@
  */
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
@@ -49,7 +50,7 @@ const dung = (await import("../scripts/dung-db-ban-mau.mjs")) as {
   bangPublic: (c: pg.Client) => Promise<string[]>;
 };
 const soat = (await import("../scripts/kiem-db-ban-mau.mjs")) as { moKetNoiChiDoc: (u: string) => Promise<pg.Client> };
-type KyVong = { bang: Record<string, number>; thi_truong: string[]; bo_qua: string[] };
+type KyVong = { bang: Record<string, number>; bang_rong: string[]; thi_truong: string[]; bo_qua: string[] };
 const TEP_KY_VONG = path.join(DAPI, "scripts/ban-mau-ky-vong.json");
 const KY_VONG = JSON.parse(readFileSync(TEP_KY_VONG, "utf8")) as KyVong;
 
@@ -144,14 +145,24 @@ after(async () => {
 });
 
 // ── AC-1 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** Số dòng của DB so tệp kỳ vọng: bảng thiếu, thừa, lệch số đều gọi tên; bốn bảng khách không so. */
+/** Băm tên bảng như tệp kỳ vọng ghi bảng rỗng — viết lại ở đây, không mượn của lệnh dựng, để thước không tự chấm mình. */
+const bamTen = (t: string): string => createHash("sha256").update(t).digest("hex").slice(0, 16);
+/**
+ * Số dòng của DB so tệp kỳ vọng: bảng có dòng so theo tên, bảng rỗng theo băm tên; bảng thiếu, thừa, lệch số đều gọi
+ * tên (bảng rỗng thiếu gọi bằng băm); bốn bảng khách không so số dòng.
+ */
 function kiemKhopKyVong(dem: Record<string, number>, kv: KyVong): string[] {
   const loi: string[] = [];
   const boQua = new Set(kv.bo_qua);
-  for (const t of new Set([...Object.keys(dem), ...Object.keys(kv.bang)])) {
-    if (boQua.has(t) && t in dem && t in kv.bang) continue;
-    if (dem[t] !== kv.bang[t]) loi.push(`PB38 DB mẫu lệch kỳ vọng: ${t}`);
+  const rong = new Set(kv.bang_rong);
+  const gap = new Set<string>();
+  for (const t of Object.keys(dem)) {
+    const can = t in kv.bang ? kv.bang[t] : rong.has(bamTen(t)) ? 0 : undefined;
+    if (can !== undefined) gap.add(t in kv.bang ? t : bamTen(t));
+    if (can === undefined || (!boQua.has(t) && dem[t] !== can)) loi.push(`PB38 DB mẫu lệch kỳ vọng: ${t}`);
   }
+  for (const t of Object.keys(kv.bang)) if (!gap.has(t)) loi.push(`PB38 DB mẫu lệch kỳ vọng: ${t}`);
+  for (const h of rong) if (!gap.has(h)) loi.push(`PB38 DB mẫu lệch kỳ vọng: băm ${h}`);
   return loi;
 }
 function kiemKhongLoBiMat(kq: Kq[], url: string): string[] {
@@ -262,6 +273,12 @@ test("PB38-AC-3 soát DB mẫu", async () => {
       ma: 1,
       chu: "areas",
     },
+    {
+      ten: "bảng rỗng có dòng",
+      pha: (u) => voi(u, (c) => c.query("INSERT INTO ops_audit (actor, action) VALUES ('pb38', 'pb38.pha')")).then(() => {}),
+      ma: 1,
+      chu: "ops_audit",
+    },
     { ten: "có khoá khách", pha: async (u) => void capKhoa(u, true), ma: 0 },
   ];
   const loi: string[] = [];
@@ -279,7 +296,7 @@ test("PB38-AC-3 soát DB mẫu", async () => {
     if (o.chu && !r.err.includes(o.chu)) loi.push(`PB38 soát DB bỏ sót: ${o.ten} không gọi tên ${o.chu}`);
   }
   assert.deepEqual(loi, []);
-  assert.equal(daChay, 5);
+  assert.equal(daChay, 6);
 
   // Chỉ đọc: kết nối của lệnh soát từ chối mọi câu ghi.
   const c = await soat.moKetNoiChiDoc(urlLanh);

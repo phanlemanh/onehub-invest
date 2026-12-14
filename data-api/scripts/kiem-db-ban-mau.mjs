@@ -13,7 +13,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { bangPublic, KY_VONG_MAC_DINH, loiSach } from "./dung-db-ban-mau.mjs";
+import { bamTenBang, bangPublic, KY_VONG_MAC_DINH, loiSach } from "./dung-db-ban-mau.mjs";
 
 /** Kết nối mà mọi giao dịch đều chỉ đọc — lệnh soát chỉ dùng kết nối này. */
 export async function moKetNoiChiDoc(url) {
@@ -28,12 +28,18 @@ export async function soatDb(client, kv) {
   const dat = [];
   const loi = [];
   const boQua = new Set(kv.bo_qua);
+  const rong = new Set(kv.bang_rong);
   const coThat = await bangPublic(client);
-  const la = coThat.filter((t) => !(t in kv.bang));
+  // Mỗi bảng của DB khớp đúng một ô kỳ vọng: theo tên (bảng có dòng) hay theo băm tên (bảng rỗng).
+  const canDong = (t) => (t in kv.bang ? kv.bang[t] : rong.has(bamTenBang(t)) ? 0 : undefined);
+  const la = coThat.filter((t) => canDong(t) === undefined);
   if (la.length) loi.push(`tập bảng: bảng lạ ${la.join(", ")}`);
   const thieu = Object.keys(kv.bang).filter((t) => !coThat.includes(t));
+  const bamCo = new Set(coThat.map(bamTenBang));
+  const thieuRong = [...rong].filter((h) => !bamCo.has(h));
   if (thieu.length) loi.push(`tập bảng: thiếu ${thieu.join(", ")}`);
-  if (!la.length && !thieu.length) dat.push(`tập bảng: ${coThat.length} bảng`);
+  if (thieuRong.length) loi.push(`tập bảng: thiếu ${thieuRong.length} bảng rỗng (băm ${thieuRong.join(", ")})`);
+  if (!la.length && !thieu.length && !thieuRong.length) dat.push(`tập bảng: ${coThat.length} bảng`);
 
   if (!coThat.includes("data_api_dataset")) loi.push("dấu data_api_dataset: không có bảng");
   else {
@@ -43,8 +49,9 @@ export async function soatDb(client, kv) {
     else loi.push(`dấu data_api_dataset: ${gt.length ? gt.join(", ") : "không dòng nào"}, cần đúng một dòng test`);
   }
 
-  for (const [t, n] of Object.entries(kv.bang)) {
-    if (boQua.has(t) || !coThat.includes(t)) continue;
+  for (const t of coThat) {
+    const n = canDong(t);
+    if (boQua.has(t) || n === undefined) continue;
     const r = await client.query(`SELECT count(*)::int AS n FROM public.${pg.escapeIdentifier(t)}`);
     const co = r.rows[0].n;
     if (co === n) dat.push(`số dòng ${t}: ${co}`);
