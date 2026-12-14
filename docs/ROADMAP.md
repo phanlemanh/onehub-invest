@@ -158,7 +158,7 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   cuối `refresh-bait-gap.mjs` (`buocDem`) trong giao dịch riêng, khoá advisory 55055; tay: `pipeline/dung-nguoi.mjs [--thu]`.
   Thước `pipeline/scripts/nap-lai-nguoi.mjs` (hai lượt, lượt 2 bằng 0, đối chứng bỏ tra bí danh). Chỉ local, không sync cloud.
 - Danh bạ vật thể toà · trục · căn cao tầng (DB1, `_acceptance/danh-ba-toa-truc-can`, migration 082, ADR-0016 §2–§4): ba bảng
-  chỉ-thêm `buildings` (khoá `bld_<ULID>`, UPI `urn:onehub:upi:1:VN:<VN-HN|VN-SG>:<khoá toà>`, cha vùng là khu hoặc phân khu) ·
+  chỉ-thêm `buildings` (khoá `bld_<ULID>`, UPI `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>` (PB37), cha vùng là khu hoặc phân khu) ·
   `stacks` (`stk_`) · `units` (`unt_`, SubId `<khoá trục>:<tầng>`); bí danh `ma_nguon` S08 mang phạm vi dự án S08; tên toà và
   cách viết trên tin (tin có khu theo sổ nhóm) là bí danh tên; chủ đầu tư `Building.BuilderName` (fact/hitl, từ điển local
   `state/danh-ba-vat-the/chu-dau-tu.json`) và phường (inferred/`registry_inherit`, chỉ khi nút vùng có đúng một phường) là
@@ -470,7 +470,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    độ tươi/SLO, job, lockdown, bản ghi 24h, số thẻ chờ (chỉ tổng hợp + mã `S0x`, qua bộ soát tầng A), mỗi khối có mốc
    đo; trang cloud chỉ đọc bảng đó, facts cũ > 45′ báo «máy local không đẩy số». Loại sync bản gọt và tunnel.
 17. **Kiến trúc dữ liệu «tin → căn» theo RESO DD 2.1** (23/10, **ADR-0013**): căn = UPI + `Building`, tin = `Property`;
-   toà = `BuildingName`, phân khu = `ComplexName`, trục = extension `Stack`; UPI kiểu VN `urn:onehub:upi`; phường/xã →
+   toà = `BuildingName`, phân khu = `ComplexName`, trục = extension `Stack`; UPI kiểu VN `urn:vnre:upi` (PB37 14/12); phường/xã →
    `City`; mọi giá trị máy/người ghi `FieldAssertion`; trạng thái chỉ theo bằng chứng. Mọi việc chạm dữ liệu tin/căn
    kiểm 8 câu «Luật cho mọi việc sau» của ADR-0013.
 18. **Ops tự vận hành nguồn kiểu SaaS** (25/10, `docs/research/ops-tu-van-hanh-nguon-saas.md`): đội vận hành làm **từ xa trên cổng Ops ở
@@ -1658,6 +1658,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | P-A3 | Gỡ ảnh/chữ AirDNA khỏi /listing/[id] (luật 5) — chỉ ảnh tự thu, căn chưa thu PDP không ảnh | 🔄 nhánh fix/listing-airdna-photos |
 | P-C | Advisor chat trên app (dựa A6+M4) | ⬜ xa |
 | TR1 | Tin rao trên Invest: người bán lên cloud, API tin rao công khai, trang Bán và Cho thuê — `_acceptance/tin-rao-tren-invest` | 🔨 chờ Cổng Bằng chứng; sau ký: Mạnh bật tường lửa, gộp, chạy catch-up, sync |
+| PB37 | PB37 đổi không gian tên mã nhà: mã nhà (`buildings.upi`, `universalPropertyId` của data-api) sang `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>` — bộ đúc một hằng, migration 172 (đổi tại chỗ, dựng lại hai CHECK), data-api, tệp lùi, script chạy thử, hồ sơ áp, rào kho — `_acceptance/data-api-doi-khong-gian-ma-nha` (T3) | 🔨 đang viết mã, chờ S4; chưa áp máy thu/cloud |
 
 ### Track 5 — Vận hành
 | # | Việc | Trạng thái |
