@@ -5,9 +5,9 @@ slug: cong-anh-khong-giu-du-lieu
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [agent]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-15T21:15:38Z
 design_doc: docs/superpowers/specs/2026-12-15-cong-anh-khong-giu-du-lieu-design.md
 ---
 
@@ -30,7 +30,7 @@ không nằm trong `t3_paths`.
   `providerOptions.gateway.disallowPromptTraining === true`, và `providerOptions` của mỗi model bằng đúng `tuyChonGui(<mã Gateway của
   model>)` của `agent/src/enrich/doc-gop-s03/cau-hinh.ts` (một nguồn cờ với bộ đọc gộp), đồng thời bằng giá trị chữ ghim trong test
   (không đọc từ module); mỗi yêu cầu đi tới Gateway giả với đúng mã model đã ghim, kể cả khi môi trường có `ANTHROPIC_API_KEY`.
-- AC-2: (Hỏi-1 ở Cổng Phạm vi — nháp theo khuyến nghị «chỉ khoá DeepSeek») Given cùng Gateway giả, When cổng ảnh hỏi DeepSeek, Then thân yêu cầu có `providerOptions.gateway.only` bằng `["baseten"]` và
+- AC-2: (Hỏi-1 ở Cổng Phạm vi — Mạnh chốt «chỉ khoá DeepSeek») Given cùng Gateway giả, When cổng ảnh hỏi DeepSeek, Then thân yêu cầu có `providerOptions.gateway.only` bằng `["baseten"]` và
   `reasoning` bằng `"none"`; When hỏi Haiku hay GLM, Then thân không có khoá `only` và không có khoá `reasoning`.
 - AC-3: Given thân yêu cầu đã ghi ở AC-1, AC-2, When bộ kiểm cờ chạy trên bản sao thân bị gỡ từng cờ (`zeroDataRetention`,
   `disallowPromptTraining`, `only` của DeepSeek, `reasoning` của DeepSeek) hay đặt cờ thành `false`, Then bộ kiểm ném lỗi ghim
