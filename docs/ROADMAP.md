@@ -1572,6 +1572,24 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh lúc làm): tạo kho thu mới và chế độ của nó; đổi lịch chạy trên máy
       thu; sửa bảng phân làn; đổi kho chính sang riêng tư và dựng máy chạy CI; cắt việc của chặng 2 vào lộ trình. Không luật an
       toàn nào đổi, không nấc tự chủ nào được nâng.
+78. **Khung năm vòng tự động hoá; cắt việc của chặng 2 vào lộ trình** (15/12; đợt `nen-ba-tang-1512`). Việc: chưa có mã · tên
+    ngắn «quy hoạch nền dữ liệu».
+    - **Lời Mạnh** (gõ ở phiên «Refactor onehub-invest repo», 15/12, sau mục 77): «Soạn bản phạm vi chặng 2, có sổ thực thể»;
+      về cách cắt, «nên bắt đầu từ những deliverable/output từ đó gom các hàng và đặt các mốc»; nêu bốn ý định tự động hoá (bài
+      mới thành tin đã làm giàu tới người dùng API sau 5–10 phút · lô đêm phân loại, nhóm, gộp, xoá · tự gắn nhãn bằng model
+      đối kháng và model lớn phân xử · tự lập lịch thu theo chuẩn đầu ra); rồi «Lấy năm vòng» cho câu «lấy năm vòng này làm
+      khung mốc để cắt lượt cùng chặng 2, hay sửa khung trước?».
+    - **Khung:** năm vòng của một băng chuyền, mỗi vòng một mốc không ngày: MSD1 vòng thu · MSD2 vòng phút · MSD3 vòng đêm ·
+      MSD4 vòng học · MSD5 vòng canh; thêm MSD6 quyền dùng của nguồn một chỗ (mốc nền). Mỗi mốc có người nhận, phép thử nhận
+      hàng và số đo. Sáu số của ADR-0020 vẫn là điều kiện khép chặng 2. Bản mục tiêu: `docs/plan/muc-tieu-tu-dong-hoa-1512.md`;
+      bản phạm vi: `docs/plan/pham-vi-nen-ba-tang-1512.md`.
+    - **Lượt cắt:** 19 hàng `BT`, 9 mục chờ điều kiện. Việc đã có trên lộ trình mà năm vòng cần giữ nguyên mốc; dời là quyền
+      của phiên giám sát. Theo mục 77 điều 6, chỉ BT1, BT2, BT22 (chỉ đọc, chỉ thêm tài liệu) mở vòng trước khi đường găng
+      hiện tại khép.
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh ở cổng của nó): model trọng tài nhận chữ bài (luật 6); nâng bất kỳ
+      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7; job nền mới và đổi lịch trên máy thu; luật rút
+      tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
+      API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 

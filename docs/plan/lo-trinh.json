@@ -336,6 +336,82 @@
         "NG8"
       ],
       "ghi_chu": "Tách từ MSB ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSB khép."
+    },
+    {
+      "ma": "MSD1",
+      "ten": "Vòng thu: mỗi nguồn có lịch và chuẩn đầu ra, lệch thì có người biết; khối thu đứng riêng trong bản chép chỉ có thư mục của nó",
+      "ten_ngan": "MSD1 — vòng thu",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT3",
+        "BT4",
+        "BT12",
+        "BT13",
+        "BT13b",
+        "BT21"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Việc đã có mà vòng này cần, giữ nguyên mốc hiện tại: TV18, HT49, ZC7, TT5, TT6. Chờ điều kiện: BT16, BT17."
+    },
+    {
+      "ma": "MSD2",
+      "ten": "Vòng phút: một bài S03 thành tin đã làm giàu có trên API trong 10 phút",
+      "ten_ngan": "MSD2 — vòng phút",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT22",
+        "BT7",
+        "BT8"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng này bị vòng học chặn: tin chỉ đầy ở ô máy đã được tự áp. Việc đã có, giữ nguyên mốc: TT2. Chờ điều kiện: BT15."
+    },
+    {
+      "ma": "MSD3",
+      "ten": "Vòng đêm: mỗi sáng kho đã gộp, nhóm, rút; lượt đêm tra được bước nào chạy, bao lâu, hỏng ở đâu",
+      "ten_ngan": "MSD3 — vòng đêm",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT5",
+        "BT6"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc đã có, giữ nguyên mốc: GT5, GT6, VH7, VH5. Chờ điều kiện: BT23, BT24."
+    },
+    {
+      "ma": "MSD4",
+      "ten": "Vòng học: nhãn tự sinh, máy phân xử, người soát mẫu, từng ô lên nấc tự áp bằng chữ ký riêng",
+      "ten_ngan": "MSD4 — vòng học",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT9",
+        "BT10"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (15/12: 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100 nhãn. Không nâng nấc nào ở lượt cắt này. Việc đã có, giữ nguyên mốc: NB2, NB5, NB6, NB7, NB3. Chờ điều kiện: BT25 (cần lời về model trọng tài, luật 6)."
+    },
+    {
+      "ma": "MSD5",
+      "ten": "Vòng canh: hỏng thì có người biết, mọi lượt chạy nhìn thấy được trên Ops, máy đề xuất bước xử",
+      "ten_ngan": "MSD5 — vòng canh",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT6b"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: thời gian từ lúc hỏng tới lúc có người biết, theo nguồn (S03 đứt: 35 phút, đã giao ở MSV1); số nguồn có lượt chạy 7 ngày trên Ops (15/12: 0). Việc đã có, giữ nguyên mốc: VH3, VH5. Chờ điều kiện: BT20."
+    },
+    {
+      "ma": "MSD6",
+      "ten": "Quyền dùng của nguồn một chỗ: đổi quyền một nguồn ở sổ nguồn thì cổng, API và đường cloud theo, không sửa mã",
+      "ten_ngan": "MSD6 — quyền dùng của nguồn",
+      "loai": "phat-hanh",
+      "dot": "nen-ba-tang-1512",
+      "hang": [
+        "BT11",
+        "BT11b"
+      ],
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Mốc nền, không phải một vòng: điều kiện để vòng phút tự đưa tin ra API mà không ai soát tay từng đường. Thước: số chỗ khai quyền dùng về 1."
     }
   ],
   "hang": [
@@ -10110,6 +10186,435 @@
         "data-api/db",
         "db/migrations"
       ]
+    },
+    {
+      "ma": "BT1",
+      "slug": "bang-sau-so-cua-nen",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-ba-tang",
+      "phu": [
+        "BT1"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Một lệnh đếm nhập mã chéo giữa các khối theo bảng luật của ADR-0020 (tách nhập mã thật khỏi chuỗi đường dẫn, đếm riêng test) và in sáu số của chặng 2, ở chế độ chỉ đo",
+      "bat_khi": "Trên main: sáu số có mốc nền ghi trong kho, chạy lại ra cùng số; CI in sáu số mà không đỏ; cấy một chỗ nhập mã chéo thì số thứ tư tăng đúng một",
+      "vi_sao": "ADR-0020 đặt sáu số làm điều kiện khép chặng 2 nhưng chưa lệnh nào trên main in được chúng; công cụ đếm mới có ở bản thử kiến trúc 11/12. Mọi hàng sau cần chung một thước.",
+      "vung": [
+        "scripts/ranh-gioi/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc: thước chung của chặng 2. Làm sớm được (mục 77 điều 6: rào chỉ đo)."
+    },
+    {
+      "ma": "BT2",
+      "slug": "so-thuc-the",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-ba-tang",
+      "phu": [
+        "BT2"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Sổ thực thể máy đọc khai các thực thể lõi (nguồn, snapshot, tin, căn, toà, phân khu, dự án, khu vực, người, tổ chức, ảnh, phát biểu), mỗi thực thể có định nghĩa, khoá, bảng giữ, quan hệ, tên RESO, ADR căn cứ và thuật ngữ trong CONTEXT.md",
+      "bat_khi": "Lệnh kiểm đỏ khi sổ nhắc bảng, cột hay khoá không có trong DB dựng từ migration, hoặc thuật ngữ không có trong CONTEXT.md; một quan hệ cấy sai bị bắt có tên; số thực thể có định nghĩa máy đọc từ 0 lên khoảng 12",
+      "vi_sao": "Kho có sổ từ vựng một nguồn và ánh xạ trường sang RESO, nhưng thực thể và quan hệ chỉ nằm trong ADR-0013, ADR-0016 và tài liệu mô hình danh bạ, viết cho người đọc; không gì báo khi mã lệch khỏi mô hình. Mạnh giao 15/12 «có sổ thực thể».",
+      "vung": [
+        "pipeline/so-thuc-the/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc. Sổ chỉ được kiểm, không sinh kiểu hay migration (luật 11); không dời sổ từ vựng đang có. Làm sớm được."
+    },
+    {
+      "ma": "BT3",
+      "slug": "hop-dong-thu-ban-may-kiem",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT3"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Hợp đồng thu có bản máy kiểm: khuôn manifest và bản ghi thô của từng nguồn đang thu, mọi schemaVersion còn hợp lệ, cùng một lệnh kiểm một snapshot",
+      "bat_khi": "Trên máy thu: snapshot thật gần nhất của mọi nguồn đang thu qua bộ kiểm; snapshot cấy lỗi (thiếu trường bắt buộc, sai kiểu, schemaVersion lạ) bị từ chối kèm tên trường",
+      "vi_sao": "Hợp đồng dữ liệu hôm nay là văn bản; schemaVersion kiểm rải ở 62 tệp. ADR-0020 điều 3 đòi hợp đồng thu thành bản máy kiểm trước khi khối thu thành kho riêng.",
+      "vung": [
+        "collector/contract/**",
+        "collector/docs/DATA-CONTRACT.md"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Làn thu: giao qua điều phối liên làn. Ba việc chưa mở sắp tăng phiên bản hợp đồng (ZC7, ZC21, EN3): BT3 đi trước hoặc cùng lúc."
+    },
+    {
+      "ma": "BT4",
+      "slug": "test-hop-dong-hai-phia",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT4"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "BT3"
+      ],
+      "cau_giao": "Test hợp đồng thu chạy ở hai phía và giữ luật chỉ thêm: khối thu chỉ ghi thứ hợp lệ, bước nạp đọc được mọi phiên bản hợp lệ, thay đổi sửa nghĩa trường cũ làm đỏ",
+      "bat_khi": "Hai bộ test xanh trên CI trên snapshot mẫu của từng phiên bản còn hợp lệ; ca sửa nghĩa trường cũ và ca bỏ trường bắt buộc đều đỏ",
+      "vi_sao": "Trong 30 ngày tới 15/12, 19 trên 33 lượt thu vào main kéo theo đường ống; chỗ dính nằm ở khâu tích hợp. Test hai phía cho làn thu tự biết mình còn hợp lệ mà không cần đường ống soát.",
+      "vung": [
+        "collector/src/core/**",
+        "pipeline/lib/hop-dong-thu/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Nửa bên thu ở làn thu, nửa bên nạp ở làn sản phẩm. Số theo dõi của mốc: lượt thu kéo theo đường ống (19 trên 33)."
+    },
+    {
+      "ma": "BT12",
+      "slug": "quyen-thu-qua-hop-dong-doc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT12"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Khối thu hỏi «nguồn này có được thu không» qua một hợp đồng đọc thay vì đọc thẳng bảng của đường ống",
+      "bat_khi": "Khối thu chạy đúng khi DB đường ống vắng, dùng bản quyền thu gần nhất có ghi tuổi; nguồn bị tạm dừng trong sổ nguồn ngừng thu trong không quá một nhịp",
+      "vi_sao": "Đây là điểm hợp đồng thứ hai giữa khối thu và đường ống; còn đọc thẳng bảng thì khối thu không đứng riêng được.",
+      "vung": [
+        "collector/src/config/**",
+        "pipeline/lib/quyen-thu/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Làn thu."
+    },
+    {
+      "ma": "BT13",
+      "slug": "gom-tep-thu-ve-khoi-thu",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT13"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Sáu tệp thu đang nằm trong đường ống về khối thu, mọi chỗ gọi được sửa theo",
+      "bat_khi": "Rào đếm 0 tệp thu ngoài khối thu (hôm nay 6); bộ kiểm đường ống giữ đúng số ca xanh của mốc nền; lệnh chạy hằng ngày chạy thử được trên bản chép",
+      "vi_sao": "ADR-0020 điều 2 đặt điểm cắt «sau snapshot, trước nạp». Bản thử 11/12 đã dời 6 tệp, sửa 23 chỗ gọi, bộ kiểm đường ống giữ 1.460 ca xanh.",
+      "vung": [
+        "collector/src/collectors/**",
+        "pipeline/collect-*.mjs",
+        "pipeline/apify-*.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Làn thu. S1 đo lại số tệp trên main (lượt đếm nhanh 15/12 theo mẫu tên chỉ thấy 5)."
+    },
+    {
+      "ma": "BT13b",
+      "slug": "khoi-thu-tu-dung",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT13b"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "BT13",
+        "BT12",
+        "BT3"
+      ],
+      "cau_giao": "Khối thu cài, test và chạy thử một lượt thu trong bản chép chỉ có thư mục khối thu; bên ngoài gọi khối thu qua các điểm vào đã khai",
+      "bat_khi": "Bản chép riêng cài và test xanh trên CI; lượt thu thử ghi snapshot qua được bộ kiểm của BT3; khối thu không còn gọi hay nhập mã của khối khác (bản thử 11/12: 4 chỗ); mọi chỗ bên ngoài gọi khối thu đi qua danh sách điểm vào (bản thử 11/12: 46 chỗ ở 31 tệp gọi tự do)",
+      "vi_sao": "Số «tệp thu ngoài khối thu» về 0 chưa chứng minh khối thu chạy được một mình. Đây là phép thử nhận hàng của việc tách khối thu.",
+      "vung": [
+        "collector/package.json",
+        "collector/src/cli.ts",
+        "scripts/lib/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Làn thu và làn sản phẩm (chỗ gọi vào nằm ở lệnh chạy và đường ống). Hai số nền đo trên bản thử, S1 đo lại trên main."
+    },
+    {
+      "ma": "BT21",
+      "slug": "chuan-dau-ra-cua-nguon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT21"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "BT3"
+      ],
+      "cau_giao": "Lệnh kiểm chuẩn đầu ra in cho từng nguồn đang thu bốn ô đạt hay không: đúng khuôn theo hợp đồng thu, tươi trong hạn, đủ so với vũ trụ đã khai, trong nhịp và trần đã duyệt; ngưỡng đọc từ sổ nguồn",
+      "bat_khi": "Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu",
+      "vi_sao": "Mạnh nêu 15/12: tự lập lịch thu «với tiêu chuẩn đầu ra đã xác định». Hôm nay chỉ có chuẩn «tươi» là có lệnh kiểm; «đúng khuôn» và «đủ» chưa có.",
+      "vung": [
+        "scripts/chuan-dau-ra/**",
+        "pipeline/sql/470_*"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Nối HT49 (nhịp thu S02 khai sai) và TV18 (lịch thu trên Ops), không gộp."
+    },
+    {
+      "ma": "BT22",
+      "slug": "thuoc-vong-phut",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "BT22"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "TT1",
+        "HT10"
+      ],
+      "cau_giao": "Lệnh đo chỉ đọc in độ trễ từ lúc bài S03 vào máy tới lúc tin đã làm giàu có trên API, chia bốn chặng (thu và nạp, thành tin, model đọc, lên cloud), p50 và p90 theo ngày",
+      "bat_khi": "Trên máy thu: lệnh in đủ bốn chặng cho 7 ngày; tổng bốn chặng khớp độ trễ đầu cuối của cùng tập tin; tin chưa qua bước model đọc được đếm riêng, không rơi khỏi mẫu; đầu ra chỉ mang mã S0x",
+      "vi_sao": "Mạnh nêu 15/12: bài thu được thì «sau 5-10 phút đã có một tin hoàn chỉnh được phân loại làm giàu cung cấp đến người dùng». Thước TT1 đo tới Invest và không tính bước model đọc (lời Mạnh 05/12), nên chưa có số cho đích mới.",
+      "vung": [
+        "scripts/thuoc-vong-phut/**",
+        "pipeline/sql/461_*"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Chỉ đọc, làm sớm được. Đích của vòng (p50 ≤ 10′, p90 ≤ 30′) là đề nghị, chốt ở Cổng Phạm vi của hàng này."
+    },
+    {
+      "ma": "BT7",
+      "slug": "hang-viec-chay-bong-s06",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "BT7"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "BT5"
+      ],
+      "cau_giao": "Hàng việc chạy bóng cho S06: luật xác định đọc sổ lượt chạy, thấy snapshot mới thì ghi «sẽ chạy bước chế biến nào» mà không chạy",
+      "bat_khi": "Trên máy thu, 7 ngày chạy bóng: quyết định của hàng việc khớp 100% thứ tự mà lệnh cũ đã chạy; ca lệch được ghi lý do",
+      "vi_sao": "Trước khi để hàng việc khởi bước chế biến thật (BT8) cần bằng chứng nó quyết đúng như lệnh đang chạy.",
+      "vung": [
+        "pipeline/hang-viec/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Hàng việc nằm trong DB đang có, không thêm hạ tầng (luật 11)."
+    },
+    {
+      "ma": "BT8",
+      "slug": "cat-doi-lenh-hang-ngay-s06",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "BT8"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT7",
+        "BT4"
+      ],
+      "cau_giao": "Lệnh chạy hằng ngày của S06 cắt đôi: bước thu dừng ở «đã ghi snapshot», bước chế biến do hàng việc khởi; có một lệnh chế biến lại một snapshot và một lệnh lùi về lệnh cũ",
+      "bat_khi": "Trên bản chép: cùng snapshot, đường mới và đường cũ ra cùng số tin nạp và chuẩn hoá; chế biến lại một snapshot cũ không gọi bước thu; lệnh lùi đã chạy thử; số lệnh hằng ngày nối thu với chế biến trong một tệp từ 4 xuống 3",
+      "vi_sao": "ADR-0020 điều 3: cắt đôi lệnh chạy hằng ngày là một trong bốn việc chuẩn hoá. Thu hỏng không nên chặn chế biến snapshot đã có, và chế biến lại không nên phải thu lại.",
+      "vung": [
+        "pipeline/hang-viec/**",
+        "scripts/*-daily.sh"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3: đổi cách máy thu chạy. Đổi lịch chạy trên máy thu là bước triển khai riêng, cần lời riêng của Mạnh. Cỡ ở trần mục tiêu."
+    },
+    {
+      "ma": "BT5",
+      "slug": "so-luot-chay-s06",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "BT5"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "ZC29"
+      ],
+      "cau_giao": "Sổ lượt chạy cho S06: mỗi bước của mỗi lượt là một dòng trong DB máy thu (job, nguồn, bước, bắt đầu, kết thúc, mã thoát), nạp từ dòng JOB STEP sẵn có trong log, không thêm lệnh ghi vào job",
+      "bat_khi": "Trên máy thu: 100% dòng JOB STEP của S06 trong 7 ngày có trong sổ; câu «lượt nào hỏng ở bước nào» trả lời bằng một truy vấn; job không đổi một dòng",
+      "vi_sao": "Hôm nay 0% lượt chạy tra được bằng truy vấn: muốn biết đêm qua hỏng ở đâu phải đọc log. Job cố ý không ghi sổ riêng, nên sổ nạp từ dòng JOB STEP đã có.",
+      "vung": [
+        "db/migrations/**",
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Có migration mới (sổ số do điều phối liên làn giữ)."
+    },
+    {
+      "ma": "BT6",
+      "slug": "so-luot-chay-moi-job",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "BT6"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "BT5"
+      ],
+      "cau_giao": "Sổ lượt chạy phủ mọi job đang chạy trên máy thu",
+      "bat_khi": "Trên máy thu: 100% lượt của mọi job trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; job chưa in JOB STEP được liệt tên; số «lượt chạy tra được bằng truy vấn» từ 0% lên 100%",
+      "vi_sao": "Số thứ nhất trong sáu số của ADR-0020. Mở đường cho màn lượt chạy (BT6b) và agent vận hành (BT20).",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "BT6b",
+      "slug": "luot-chay-tren-ops",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "BT6b"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng",
+      "bat_khi": "Trên Ops máy thu: số lượt trên màn khớp sổ lượt chạy; cấy một lượt hỏng ở bước nạp thì màn hiện đúng bước đó; có trạng thái trống, đang tải và lỗi; số nguồn có lượt chạy 7 ngày trên màn từ 0 lên mọi nguồn đang thu",
+      "vi_sao": "Sổ lượt chạy dừng ở DB thì người vận hành không có gì để nhìn. Vòng canh cần mọi lượt chạy nhìn thấy được.",
+      "vung": [
+        "app/src/app/ops/collections/**",
+        "app/src/lib/collections-queries.ts"
+      ],
+      "ghi_chu": "Kề TV18 (lịch thu trên Ops, đang chờ): TV18 là lịch, hàng này là lịch sử lượt chạy; vòng của hàng này quyết gộp hay không. Chỉ mã S0x kèm vai trò (luật 6)."
+    },
+    {
+      "ma": "BT9",
+      "slug": "mot-cua-goi-model",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-hoc",
+      "phu": [
+        "BT9"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Bốn tệp chạy thật trong đường ống gọi model qua bộ chạy chung của agent: model theo cấu hình, trần tiền, ghi sổ lời gọi",
+      "bat_khi": "Rào đếm 0 tệp chạy thật gọi model ngoài cửa (hôm nay 4); mỗi tệp chuyển có so kết quả trước và sau trên cùng mẫu; mỗi lời gọi có một dòng trong ai_calls",
+      "vi_sao": "ADR-0020 điều 1: agent gọi model qua một cửa. Còn tệp gọi ngoài cửa thì không có một chỗ để đặt trần tiền, đổi model hay ghi xuất xứ.",
+      "vung": [
+        "agent/src/runtime/**",
+        "pipeline/lib/ai-calls.mjs",
+        "pipeline/label-*.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Nối MH1, PL31b (sổ cuộc gọi AI, chưa mở), CM.3 (nối Gateway, đang chờ). S1 đo lại số tệp (lượt đếm nhanh 15/12 theo mẫu chỉ thấy 2)."
+    },
+    {
+      "ma": "BT10",
+      "slug": "bang-viec-cua-agent",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-hoc",
+      "phu": [
+        "BT10"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT9",
+        "NB2"
+      ],
+      "cau_giao": "Bảng việc của agent: mỗi việc agent một dòng (đầu vào, đầu ra, model, nấc hiện tại, thước lên nấc, cách lùi), lời gọi qua cửa phải mang mã loại việc, và một lệnh in bảng kèm tiền 30 ngày của từng việc",
+      "bat_khi": "Lời gọi thiếu mã hay mã ngoài bảng bị từ chối; tổng tiền trên bảng khớp sổ cuộc gọi; nấc chỉ đổi qua migration có ghi lời duyệt; không nấc nào được nâng trong hàng này; số loại việc có dòng từ 0 lên mọi loại việc đang gọi model",
+      "vi_sao": "Thang tự chủ nấc 0–4 (mục 61) cần một chỗ ghi mỗi loại việc đang ở nấc nào để Mạnh ký lên nấc từng ô. Hôm nay nấc nằm rải trong mã và hồ sơ.",
+      "vung": [
+        "agent/src/runtime/**",
+        "db/migrations/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3: chạm nấc tự chủ (luật 7). Không nâng nấc nào."
+    },
+    {
+      "ma": "BT11",
+      "slug": "quyen-dung-cua-nguon-mot-cho",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "quyen-nguon",
+      "phu": [
+        "BT11"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Quyền dùng của nguồn thành dữ liệu một chỗ: mỗi nguồn S0x mang quyền (lên cổng, ra API, chỉ hiệu chuẩn, chỉ nội bộ) trong sổ nguồn, trang Nguồn trên Ops hiện quyền đó, cổng và API đọc từ đó",
+      "bat_khi": "Cấy một nguồn «chỉ hiệu chuẩn» vào sổ thì cổng và API không trả nó mà không sửa mã; trang Nguồn hiện đúng quyền của mọi nguồn; các bộ soát tên nguồn hiện có vẫn xanh; số chỗ khai quyền dùng về 1",
+      "vi_sao": "Quyền dùng hôm nay rải ở sổ từ vựng (nguồn không hiển thị), lời luật 5 và mã từng đường. Thêm một nguồn là phải nhớ sửa nhiều chỗ.",
+      "vung": [
+        "app/src/app/ops/sources/**",
+        "app/src/lib/offers-filters.ts",
+        "data-api/src/lib/**",
+        "pipeline/mappings.yaml"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3: chạm bề mặt của luật 5 và luật 6. Nếu cần cột trên cloud thì DDL cloud cần lời riêng của Mạnh. Nối TV19."
+    },
+    {
+      "ma": "BT11b",
+      "slug": "duong-cloud-doc-quyen-dung",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "quyen-nguon",
+      "phu": [
+        "BT11b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "BT11"
+      ],
+      "cau_giao": "Đường lên cloud đọc quyền dùng của nguồn từ sổ nguồn thay vì danh sách trong mã",
+      "bat_khi": "Cấy một nguồn «chỉ nội bộ» thì lượt chạy thử của đường cloud không mang dòng nào của nó; bộ soát đường cloud vẫn xanh",
+      "vi_sao": "Đường cloud là lớp khó đảo thứ hai sau cổng và API, nên tách khỏi BT11 theo luật cắt 3.",
+      "vung": [
+        "pipeline/sync-cloud.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. T3: chạm đường cloud; soát leak gate. Dưới mục tiêu cỡ có chủ ý: tách vì lớp khó đảo."
+    },
+    {
+      "ma": "BT14",
+      "slug": "ranh-gioi-duoc-may-giu",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-ba-tang",
+      "phu": [
+        "BT14"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "BT1",
+        "BT13"
+      ],
+      "cau_giao": "Nhập mã chéo trái bảng luật của ADR-0020 về 0 và rào ranh giới chuyển từ chỉ đo sang chặn",
+      "bat_khi": "Trên main: 20 chỗ nhập mã chéo hôm nay còn 0; cấy một chỗ nhập mã chéo thì CI đỏ kèm tên tệp",
+      "vi_sao": "Số thứ tư trong sáu số của ADR-0020. Hôm nay không chỗ nào trong 20 chỗ nằm ở khối thu, nên việc này chỉ khép chặng 2 và làm sau cùng.",
+      "vung": [
+        "scripts/ranh-gioi/**",
+        ".github/workflows/**"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc. 20 chỗ: đường ống → lệnh 11, cổng → đường ống 3, agent → cổng 2, đường ống → cổng 2, đường ống → API 2."
     }
   ],
   "chan_troi": [
@@ -12038,6 +12543,96 @@
         "PB34"
       ],
       "mo_lai_khi": "Một đối tác tích hợp xong (MSA Pha 1) và có yêu cầu thật"
+    },
+    {
+      "ma": "BT15",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Ba lệnh chạy hằng ngày còn lại (S02, S05, S03) cắt đôi như S06: thu dừng ở «đã ghi snapshot», chế biến do hàng việc khởi",
+      "ly_do": "Chưa có số đo của đường mới trên một nguồn; lệnh của S03 chạm gateway (luật 8)",
+      "phu": [
+        "BT15"
+      ],
+      "mo_lai_khi": "BT8 chạy đủ 7 đêm trên máy thu không phải lùi"
+    },
+    {
+      "ma": "BT16",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Khối thu dời sang kho riêng, giữ lịch sử; máy thu chạy từ bản của kho thu",
+      "ly_do": "ADR-0020 buộc bốn việc chuẩn hoá làm trước; tạo kho và đổi lịch chạy cần lời riêng của Mạnh",
+      "phu": [
+        "BT16"
+      ],
+      "mo_lai_khi": "BT13b giao, BT15 xong và Mạnh cho lời về kho thu mới"
+    },
+    {
+      "ma": "BT17",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Các chỗ kiểm schemaVersion rải ở 62 tệp đọc từ bản máy kiểm, không còn danh sách phiên bản viết tay",
+      "ly_do": "Chưa có bản máy kiểm để đọc",
+      "phu": [
+        "BT17"
+      ],
+      "mo_lai_khi": "BT4 giao"
+    },
+    {
+      "ma": "BT18",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Test của cổng không còn nhập mã đường ống (187 chỗ ở 85 tệp), kiểm qua hợp đồng đọc có phiên bản",
+      "ly_do": "Chưa có hợp đồng đọc có phiên bản giữa đường ống và cổng",
+      "phu": [
+        "BT18"
+      ],
+      "mo_lai_khi": "BT14 giao"
+    },
+    {
+      "ma": "BT19",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Năm tài nguyên API dữ liệu còn nằm trong cổng được đóng, bên ngoài chỉ còn một cửa",
+      "ly_do": "Chưa đo ai còn gọi năm tài nguyên này",
+      "phu": [
+        "BT19"
+      ],
+      "mo_lai_khi": "Có số lượt gọi 30 ngày của từng tài nguyên"
+    },
+    {
+      "ma": "BT20",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Agent vận hành thử đúng một việc «nguồn ngừng thu»: đọc sổ lượt chạy, chẩn đoán, đề xuất bước xử ở nấc 1",
+      "ly_do": "Chưa có sổ lượt chạy để đọc",
+      "phu": [
+        "BT20"
+      ],
+      "mo_lai_khi": "BT6 giao"
+    },
+    {
+      "ma": "BT23",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Lượt đêm rút tin trùng và tin hết hạn khỏi màn và API theo luật xác định, không xoá khỏi kho",
+      "ly_do": "Cổng đã ẩn tin theo số ngày kể từ lần thấy cuối; chưa đo còn bao nhiêu tin đáng rút mà vẫn hiện; luật rút là phán xét sản phẩm",
+      "phu": [
+        "BT23"
+      ],
+      "mo_lai_khi": "GT5 và GT6 giao, có số đo tin đáng rút còn hiện, và Mạnh cho lời về luật rút"
+    },
+    {
+      "ma": "BT24",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Người vận hành mở Ops buổi sáng và thấy báo cáo lượt đêm: mỗi bước ghi bao nhiêu tin mới, gộp, đổi, rút",
+      "ly_do": "Chưa biết sổ lượt chạy và màn lượt chạy đã đủ để người vận hành thôi đọc log chưa",
+      "phu": [
+        "BT24"
+      ],
+      "mo_lai_khi": "BT6b giao mà người vận hành còn phải đọc log mới biết đêm qua đổi gì"
+    },
+    {
+      "ma": "BT25",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Khi hai lần đọc độc lập lệch nhau, một model trọng tài quyết kèm lý do và trích dẫn; ca không chắc lên thẻ người",
+      "ly_do": "Model trọng tài nằm ngoài ba model được nhận chữ bài (luật 6, chốt 06/11); đồng thuận giữa model chưa phải là đúng nên còn cần mẫu người soát",
+      "phu": [
+        "BT25"
+      ],
+      "mo_lai_khi": "Mạnh cho lời về model trọng tài (tên model) và NB7 giao"
     }
   ],
   "da_bac": [
