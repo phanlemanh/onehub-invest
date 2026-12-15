@@ -1,7 +1,7 @@
 # Bản mục tiêu — tự động hoá đường ống tin (15/12/2026)
 
-**NHÁP — chưa qua Cổng Phạm vi.** Mạnh nêu 15/12 ở phiên «Refactor onehub-invest repo» bốn ý định rời nhau và giao «Framing →
-Phân tích → Hoàn thiện cho lộ trình». Việc: chưa có mã · tên ngắn «quy hoạch nền dữ liệu». Bản này đứng trên bản phạm vi
+**Khung đã chốt; từng việc còn qua Cổng Phạm vi của nó.** Mạnh nêu 15/12 ở phiên «Refactor onehub-invest repo» bốn ý định rời
+nhau, giao «Framing → Phân tích → Hoàn thiện cho lộ trình», rồi chốt «Lấy năm vòng» (ROADMAP §3 mục 78). Việc: chưa có mã · tên ngắn «quy hoạch nền dữ liệu». Bản này đứng trên bản phạm vi
 `pham-vi-nen-ba-tang-1512.md`: bản phạm vi là phần nền, bản này là kết quả mà nền phục vụ.
 
 Bốn ý định của Mạnh, viết lại bằng lời của kho:
@@ -59,8 +59,8 @@ Số lấy từ hồ sơ đo gần nhất của kho. Cơ sở dữ liệu máy t
 
 ## 4. Hoàn thiện: năm mốc kết quả
 
-Mỗi vòng là một mốc có pha. Năm mốc nền của bản phạm vi (MSN1–MSN5) thành pha đầu của vòng mà nó phục vụ. Mã mốc `MSD` là đề
-nghị; không mốc nào gắn ngày.
+Mỗi vòng là một mốc có pha. Phần nền của chặng 2 thành pha đầu của vòng mà nó phục vụ. Không mốc nào gắn ngày. Lượt cắt
+`nen-ba-tang-1512` đưa vào lộ trình các việc mới có mã `BT`; việc đã có giữ nguyên mốc hiện tại của nó.
 
 ### MSD1 — Vòng thu: mỗi nguồn có lịch và chuẩn đầu ra, lệch thì có người biết
 
@@ -69,8 +69,8 @@ Chuẩn đầu ra của một nguồn gồm bốn thứ: **đúng khuôn** (qua 
 
 | Pha | Kết quả | Việc |
 |---|---|---|
-| 1 | Khối thu đứng riêng, hợp đồng thu do máy giữ (MSN1) | BT3, BT4, BT12, BT13, BT13b |
-| 2 | Người vận hành thấy lịch và chuẩn đầu ra của từng nguồn trên Ops | TV18, HT49, ZC7; thêm việc «chuẩn đầu ra thành dữ liệu trong sổ nguồn» |
+| 1 | Khối thu đứng riêng, hợp đồng thu do máy giữ | BT3, BT4, BT12, BT13, BT13b |
+| 2 | Chuẩn đầu ra của từng nguồn có bộ kiểm; người vận hành thấy lịch trên Ops | BT21, TV18, HT49, ZC7 |
 | 3 | Lịch thu đuôi tự chạy theo nhịp và trần của nguồn | TT5, TT6 (đang chờ làn thu; job nền mới cần lời riêng) |
 
 Thước: số nguồn đang thu đạt đủ bốn chuẩn trong 7 ngày liền. Hôm nay chưa đo được vì «đúng khuôn» và «đủ» chưa có bộ kiểm.
@@ -79,8 +79,8 @@ Thước: số nguồn đang thu đạt đủ bốn chuẩn trong 7 ngày liền
 
 | Pha | Kết quả | Việc |
 |---|---|---|
-| 1 | Có thước «bài vào máy → tin đã làm giàu có trên API», chia theo bốn chặng | thêm một việc, chỉ đọc; nối thước đang có (TT1) |
-| 2 | Chế biến chạy khi có snapshot mới, không chờ lịch (MSN3 cho S06, rồi S03) | BT7, BT8, BT15 |
+| 1 | Có thước «bài vào máy → tin đã làm giàu có trên API», chia theo bốn chặng | BT22, chỉ đọc; nối thước đang có (TT1) |
+| 2 | Chế biến chạy khi có snapshot mới, không chờ lịch (S06 trước, rồi S03) | BT7, BT8, BT15 |
 | 3 | Bước model đọc chạy liên tục theo lô nhỏ thay cho lượt đêm | TT2, BT9 |
 | 4 | Đạt thước | hạ chặng nạp của làn thu; nâng nấc từng ô theo vòng học |
 
@@ -100,10 +100,10 @@ cần khoảng hai luồng; tiền model mỗi ngày cần một trần do Mạn
 
 | Pha | Kết quả | Việc |
 |---|---|---|
-| 1 | Lượt đêm nhìn thấy được: bước nào chạy, bao lâu, hỏng ở đâu (MSN2) | BT5, BT6, BT6b, VH5 |
+| 1 | Lượt đêm tra được: bước nào chạy, bao lâu, hỏng ở đâu | BT5, BT6, VH5 |
 | 2 | Gộp và nhóm: bài đăng lại và đổi giá không thành dòng mới | GT5, GT6, VH7 |
-| 3 | Rút: tin hết hạn, tin trùng rời màn và API theo luật xác định | thêm một việc; nối đường «tin rút» của API |
-| 4 | Báo cáo sáng: đêm qua gộp, nhóm, rút bao nhiêu; một lệnh lùi cả lượt | thêm một việc |
+| 3 | Rút: tin hết hạn, tin trùng rời màn và API theo luật xác định | BT23 (chờ); nối đường «tin rút» của API |
+| 4 | Báo cáo sáng: đêm qua gộp, nhóm, rút bao nhiêu | BT24 (chờ) |
 
 Thước: dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680); tin quá hạn còn hiện; số đêm trong 7 đêm lượt xong
 trước giờ đã định.
@@ -112,9 +112,9 @@ trước giờ đã định.
 
 | Pha | Kết quả | Việc |
 |---|---|---|
-| 1 | Mỗi nhãn và mỗi lời gọi model có xuất xứ: ai lưu, model nào, nấc nào, loại việc nào (MSN4) | NB2, NB6, BT9, BT10 |
+| 1 | Mỗi nhãn và mỗi lời gọi model có xuất xứ: ai lưu, model nào, nấc nào, loại việc nào | NB2, NB6, BT9, BT10 |
 | 2 | Người gắn nhãn duyệt theo bảng lô, có hệ số bắt lỗi đo bằng thẻ cài | NB5, NB7 |
-| 3 | Hai lần đọc lệch nhau thì model phân xử quyết, kèm lý do và trích dẫn; ca phân xử không chắc lên thẻ người | thêm một việc; cần lời về model phân xử |
+| 3 | Hai lần đọc lệch nhau thì model phân xử quyết, kèm lý do và trích dẫn; ca phân xử không chắc lên thẻ người | BT25 (chờ lời về model phân xử) |
 | 4 | Từng ô lên nấc tự áp khi đạt ngưỡng, mỗi ô một chữ ký | NB3 (ô số phòng ngủ), rồi ô kế |
 
 Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (hôm nay 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100
@@ -132,25 +132,27 @@ Thước: thời gian từ lúc hỏng tới lúc có người biết, theo ngu�
 
 ### Ngoài năm mốc
 
-- **MSN5 quyền dùng của nguồn một chỗ** (BT11, BT11b) là điều kiện để vòng phút tự đưa tin ra API mà không ai soát tay từng
+- **MSD6 quyền dùng của nguồn một chỗ** (BT11, BT11b) là điều kiện để vòng phút tự đưa tin ra API mà không ai soát tay từng
   đường. Giữ là mốc nền riêng.
 - **BT1 bảng sáu số, BT2 sổ thực thể, BT14 ranh giới được máy giữ** giữ như bản phạm vi.
 
 ## 5. Việc mới so với lộ trình
 
-Năm việc chưa có mã, cần cắt thêm:
+Ngoài phần nền của chặng 2, khung năm vòng thêm năm việc. Hai việc cắt được ngay, ba việc chờ điều kiện:
 
-| Việc | Thuộc | Kết quả |
-|---|---|---|
-| Thước «bài vào máy → tin đã làm giàu trên API» theo bốn chặng | MSD2 pha 1 | chỉ đọc; làm được ngay |
-| Chuẩn đầu ra của nguồn thành dữ liệu trong sổ nguồn | MSD1 pha 2 | bốn chuẩn có bộ kiểm, đỏ khi lệch |
-| Rút tin theo luật xác định ở lượt đêm | MSD3 pha 3 | tin hết hạn, tin trùng rời màn và API |
-| Báo cáo sáng và lệnh lùi cả lượt đêm | MSD3 pha 4 | một trang số, một lệnh lùi |
-| Bước phân xử khi hai lần đọc lệch | MSD4 pha 3 | chờ lời về model |
+| Mã | Việc | Thuộc | Trạng thái ở lượt cắt |
+|---|---|---|---|
+| BT22 | Thước «bài vào máy → tin đã làm giàu trên API» theo bốn chặng | MSD2 pha 1 | cắt; chỉ đọc, làm được ngay |
+| BT21 | Chuẩn đầu ra của nguồn thành dữ liệu, có lệnh kiểm bốn ô | MSD1 pha 2 | cắt; đứng trên BT3 |
+| BT23 | Rút tin theo luật xác định ở lượt đêm | MSD3 pha 3 | chờ số đo sau GT5, GT6 và lời về luật rút |
+| BT24 | Báo cáo sáng của lượt đêm | MSD3 pha 4 | chờ BT6b giao |
+| BT25 | Bước phân xử khi hai lần đọc lệch | MSD4 pha 3 | chờ lời về model trọng tài |
+
+Lệnh lùi cả lượt đêm không thành việc riêng: mỗi bước ghi dữ liệu đã phải có cách lùi trong hồ sơ của nó.
 
 ## 6. Thứ tự đề nghị
 
-1. **Làm ngay được, chỉ đọc:** thước của MSD2, bảng sáu số (BT1), sổ thực thể (BT2).
+1. **Làm ngay được, chỉ đọc:** thước của MSD2 (BT22), bảng sáu số (BT1), sổ thực thể (BT2).
 2. **Đợt đầu, song song trên hai làn:** MSD1 pha 1 (làn thu) và MSD3 pha 1 cùng MSD5 pha 2 (làn sản phẩm, chung ba việc sổ lượt chạy).
 3. **Đợt hai:** MSD4 pha 1–2 và MSD2 pha 2. Vòng học đi trước một nhịp vì vòng phút bị nó chặn.
 4. **Đợt ba:** MSD2 pha 3–4, MSD3 pha 2–4, MSD4 pha 3–4.
