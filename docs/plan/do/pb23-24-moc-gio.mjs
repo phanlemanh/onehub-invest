@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // 24-moc-gio.mjs — phép đo của hàng PB23 ca test danh sách tin (lộ trình: «Chạy ca ấy với đồng hồ giả ở 24 mốc giờ trong ngày: cả
-// 24 lượt xanh»), đo trên phần sửa của #637. Giám sát giao 15/12, không mở vòng.
+// 24 lượt xanh»), đo trên phần sửa của #637. Giám sát giao 15/12, không mở vòng. Đặt ngoài thư mục hồ sơ #637 để PR không kéo hồ
+// sơ đã ký ấy vào lượt soát lại; cấy tin dùng probes/cay-moc.mjs của hồ sơ ấy (chỉ chạy, không sửa). M5 đã chạy bản ở aab2db29d
+// (đường cũ _acceptance/data-api-test-khong-troi-theo-gio/probes/24-moc-gio.mjs).
 //
 // Đồng hồ giả = dời dữ liệu: route /v1/listings và tệp test chỉ hỏi giờ qua now() của Postgres (cửa sổ `t.last_seen >= now() - 45
 // ngày`, t.last_seen là sale_offers.last_seen). Dời mọi sale_offers.last_seen và first_seen lùi k giờ trên DB thử tương đương chạy
@@ -8,7 +10,7 @@
 // xoá khi lệnh dừng), dời lùi k giờ, kiểm max(last_seen) giảm đúng k giờ, rồi chạy data-api/test/listings-tham-so.test.ts từ bản
 // chép data-api/ ở thư mục tạm (không ghi cây nguồn).
 //
-//   node _acceptance/data-api-test-khong-troi-theo-gio/probes/24-moc-gio.mjs              chiều xanh: tệp hiện tại, dữ liệu thật
+//   node docs/plan/do/pb23-24-moc-gio.mjs              chiều xanh: tệp hiện tại, dữ liệu thật
 //   … --cay                                                                              chiều xanh, mỗi mốc cấy thêm 1.200 tin sát
 //                                                                                        mốc (cay-moc.mjs) — cùng dữ liệu với chiều đỏ
 //   … --chieu-do                                                                         tệp ở c2365cfd5 (trước #637), luôn kèm --cay
@@ -90,7 +92,7 @@ try {
   symlinkSync(path.join(ROOT, "data-api", "node_modules"), path.join(tam, "node_modules"));
   if (chieuDo) writeFileSync(path.join(tam, TEST), git("show", `${SHA_CU}:data-api/${TEST}`));
   const chayTest = `cd '${tam}' && node --import tsx --test --test-reporter=spec --test-concurrency=1 ${TEST}`;
-  const caySh = cay ? ` && node '${path.join(DAY, "cay-moc.mjs")}' || exit 97` : " || exit 96";
+  const caySh = cay ? ` && node '${path.join(ROOT, "_acceptance", "data-api-test-khong-troi-theo-gio", "probes", "cay-moc.mjs")}' || exit 97` : " || exit 96";
 
   for (const k of MOC) {
     const t0 = Date.now();
