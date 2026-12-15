@@ -168,7 +168,7 @@ Rà bằng công cụ lộ trình của kho trên `main` tại `100a8ab62`.
 |---|---|
 | Việc trên lộ trình | 455: đã giao 306, đang dở 4, chưa bắt đầu 145 |
 | Đã giao nhưng chờ phiên nghiệm thu | 174 (73 cắt từ tháng 10); đã nghiệm thu giá trị: 1 |
-| Mốc có ngày | 8: năm mốc đã giao đủ việc nhưng chưa ghi ngày khép; ba mốc còn việc |
+| Mốc có ngày | 9: sáu mốc đã giao đủ việc (năm chưa ghi ngày khép); ba mốc còn việc |
 | Việc còn lại của ba mốc lõi | 9: MS4 còn 2 (GT5, GT6), MS5b còn 3 (DS2, DN4, DA7), MSB còn 4 (NG2, NG3, NG5, NG7) |
 | Việc còn lại của tám mốc «phần sau» | 42, không mốc nào có ngày |
 | Việc chưa giao không thuộc mốc nào | 98 (78 việc nền; 36 từ đợt nạp bù 29/11) |
@@ -177,9 +177,10 @@ Rà bằng công cụ lộ trình của kho trên `main` tại `100a8ab62`.
 | Chỗ lệch giữa kế hoạch và hồ sơ mà công cụ báo | 63 |
 | Giờ máy ước cho 51 việc còn trong mốc | 126 đến 678 |
 
-**Độ tin của dự báo.** Tám mốc đã khép lệch 3 đến 17 ngày so với dự báo lúc đóng băng. Giờ máy đo thường vượt cận trên của ước
-(ví dụ CG16 ước 1,5–7,7 đo 84,5; PL20 ước 0,5–3,8 đo 136,6). Giờ chờ ước khoảng 5, đo 32 đến 482. Mỗi mốc có 1 đến 5 việc thêm
-sau khi đóng băng. Nhịp «chốt phạm vi tới ký» của kho có trung vị 0 ngày nên không cho ngày: bản này không đặt ngày cho hàng nào.
+**Độ tin của dự báo.** Trong tám mốc đã khép, sáu mốc trễ 3 đến 17 ngày so với dự báo lúc đóng băng, hai mốc sớm 15 và 17 ngày. Giờ máy đo thường vượt cận trên của ước
+(ví dụ CG16 ước 1,5–7,7 đo 84,5; PL20 ước 0,5–3,8 đo 136,6). Giờ chờ ước 5 đến 16, đo 0 đến 482 (sáu trên tám mốc đo từ 32 trở lên). Sáu
+trên tám mốc có 1 đến 5 việc thêm sau khi đóng băng. Nhịp theo hạng mà công cụ đọc ra có trung vị 0 ngày nên không cho ngày: bản
+này không đặt ngày cho hàng nào.
 
 **Cỡ vòng đo trên kho:** vòng dưới 8 tiêu chí chạm trần lượt chấm 14%; vòng 8–10 là 27%; vòng 11–12 là 42%. Vì vậy mười lăm việc
 ở trên giữ từ 6 đến 10 tiêu chí.
@@ -194,7 +195,8 @@ kề: TV18, TV7, ZC7, TT6 (lịch và tín hiệu thu), PL31b, CM.3 (sổ cuộc
    nhìn thấy. Các việc còn lại không gắn mốc.
 3. **BT1 và BT2 mở vòng được ngay** (ADR-0020: phần chỉ thêm tài liệu và rào chỉ đo làm sớm). Mười ba việc còn lại không mở
    vòng trước khi chín việc của ba mốc lõi khép.
-4. **Hỏi sức làn thu trước khi gắn thứ tự** cho BT3, BT12, BT13 và nửa của BT4, BT8: làn thu còn 11 việc chưa giao.
+4. **Hỏi sức làn thu trước khi gắn thứ tự** cho BT3, BT12, BT13 và nửa của BT4, BT8: làn thu còn khoảng 11 việc chưa giao
+   (đếm theo tiền tố mã).
 5. **BT3 đi trước ZC7, ZC21, EN3** hoặc cùng lúc: ba việc này sắp tăng phiên bản hợp đồng; bản máy kiểm chụp phiên bản đang
    chạy, luật «chỉ thêm» áp từ BT4.
 
