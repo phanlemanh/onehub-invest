@@ -54,7 +54,7 @@
 
 ```ts
 test("PB38-AC-1 dựng DB mẫu trên DB trống", async () => {
-  // url = postgres://pb38_nguoi:pb38matkhau@<máy chủ>:<cổng>/<lượt>_pb38_trong
+  // url = DB lượt <lượt>_pb38_trong trên cụm thử, nối bằng người dùng pb38_nguoi (tài khoản không viết ở đây)
   const thu = chayLenh("scripts/dung-db-ban-mau.mjs", [], { DATABASE_URL: url });
   assert.equal(thu.status, 0); assert.deepEqual(await bangPublic(url), []);
   const ghi = chayLenh("scripts/dung-db-ban-mau.mjs", ["--ghi"], { DATABASE_URL: url });
@@ -136,7 +136,7 @@ Thêm ca phụ chạy một lần tay (không commit cờ): trong lượt `--cha
 - Consumes: `<lượt>_pb38_that`, `taoKhoa` qua `src/lib/khoa-khach.ts` (`taoKhachVaKhoa`, `thu: true|false`), `DATASET_MISMATCH_MESSAGE` từ `src/middleware/auth.ts`.
 - Produces: `PB38_CHE_DO=dem`, `PB38_GOI` = JSON `{ p: string; khoa: string }[]`: bọc `pool.query`/`pool.connect` của `src/db/client.ts` TRƯỚC khi nạp `src/app.ts` (khuôn `pb31-con.ts`), gọi `app.fetch(new Request("http://ban-mau" + p, { headers }))`, in một dòng `KQ <json>` — mỗi lời gọi `{ status, ma, soCauDuLieu }`, `soCauDuLieu` = số câu khớp `/\b(areas|listings|sale_offers|properties|market_metrics)\b/`.
 
-- [ ] **Step 1: Viết ca đỏ** — `test("PB38-AC-6 không đường tới DB thật", …)`: (a) `dem` test trên `<lượt>_pb38_that`, khoá thử cấp ở đó, ba đường `/v1/markets`, `/v1/listings`, `/v1/properties` → mọi `status` 503, `ma` `DATASET_MISMATCH`, tổng `soCauDuLieu` = 0; đối chứng dương `dem` live cùng DB, khoá thật → tổng ≥ 1, không thì «PB38 bộ đếm câu dữ liệu không đếm được». (b) `src/index.ts` test trên DB ấy: thoát khác 0 trong 10 s, không `Listening`, stderr chứa `DATASET_MISMATCH_MESSAGE` (thông điệp của mã `DATASET_MISMATCH`). (c) quét tĩnh `quetChuoiKetNoi(tep: string[]): string[]` trên mọi tệp `src/**`, `api/**`, `vercel.json`, bốn tệp mới dưới `scripts/` — `assert.ok(tep.length > 0)`; mẫu `/postgres(ql)?:\/\//`, `/supabase\.(co|com)/`, `/:5433\b/`; kết quả `[]`. Chiều đỏ: bản sao `src/app.ts` trong mkdtemp `.pb38-*` cấy `postgres://u:p@h/db` → `["PB38 chuỗi kết nối trong mã: <tệp>"]`.
+- [ ] **Step 1: Viết ca đỏ** — `test("PB38-AC-6 không đường tới DB thật", …)`: (a) `dem` test trên `<lượt>_pb38_that`, khoá thử cấp ở đó, ba đường `/v1/markets`, `/v1/listings`, `/v1/properties` → mọi `status` 503, `ma` `DATASET_MISMATCH`, tổng `soCauDuLieu` = 0; đối chứng dương `dem` live cùng DB, khoá thật → tổng ≥ 1, không thì «PB38 bộ đếm câu dữ liệu không đếm được». (b) `src/index.ts` test trên DB ấy: thoát khác 0 trong 10 s, không `Listening`, stderr chứa `DATASET_MISMATCH_MESSAGE` (thông điệp của mã `DATASET_MISMATCH`). (c) quét tĩnh `quetChuoiKetNoi(tep: string[]): string[]` trên mọi tệp `src/**`, `api/**`, `vercel.json`, bốn tệp mới dưới `scripts/` — `assert.ok(tep.length > 0)`; mẫu `/postgres(ql)?:\/\//`, `/supabase\.(co|com)/`, `/:5433\b/`; kết quả `[]`. Chiều đỏ: bản sao `src/app.ts` trong mkdtemp `.pb38-*` cấy một chuỗi kết nối có tài khoản (ghép lúc chạy) → `["PB38 chuỗi kết nối trong mã: <tệp>"]`.
 - [ ] **Step 2: Chạy, thấy đỏ** — `--test-name-pattern="AC-6"`.
 - [ ] **Step 3: Viết chế độ `dem`**.
 - [ ] **Step 4: Chạy cả tệp, thấy xanh** — lệnh `config:executors.test.pb38_ban_mau` nguyên văn (`bash db/db-thu.sh oneinvest_suite_pb38 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/ban-mau.test.ts'`), Expected: 6 ca PASS; `cd data-api && npm run typecheck` sạch; `git status --ignored data-api` không còn `.pb38-*`.

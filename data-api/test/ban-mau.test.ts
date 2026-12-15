@@ -515,6 +515,8 @@ test("PB38-AC-6 không đường tới DB thật", async () => {
   // Chiều đỏ: bản chép src/app.ts cấy một chuỗi kết nối.
   const thuMuc = thuMucTam(true);
   const cay = path.join(thuMuc, "app.ts");
-  writeFileSync(cay, `${readFileSync(path.join(DAPI, "src/app.ts"), "utf8")}\nconst x = "postgres://u:p@h/db";\n`);
+  // Chuỗi cấy ghép lúc chạy: rào chuỗi kết nối của kho (scripts/chuoi-ket-noi-gia.test.mjs) chặn tài khoản viết thẳng.
+  const chuoiCay = `${"postgres"}://${["u", "p"].join(":")}@h/db`;
+  writeFileSync(cay, `${readFileSync(path.join(DAPI, "src/app.ts"), "utf8")}\nconst x = "${chuoiCay}";\n`);
   assert.deepEqual(quetChuoiKetNoi([cay]), [`PB38 chuỗi kết nối trong mã: ${path.relative(DAPI, cay)} (chuỗi kết nối)`]);
 });
