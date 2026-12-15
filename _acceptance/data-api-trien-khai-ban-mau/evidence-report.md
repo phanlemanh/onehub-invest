@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a96711d27e779c3336f0547af0953707437b71a2
+verified_commit: fda8961c552293f9d2ce347e88893c3db15ec42b
 human_signoff: Mạnh 2026-12-15
 ---
 
@@ -214,3 +214,7 @@ Round 2: thêm E12 cho AC-10 (chạy qua đường tắt) và chạy lại E1 đ
 ### Re-pin lần 1 — 2026-12-14, do lấy main 8d217bb42 vào nhánh; E8 không khai paths nên hồ sơ cũ
 run_id: repin-20261214T225215Z-79457
 sha: a96711d27e779c3336f0547af0953707437b71a2 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-12-15, do bỏ chuỗi kết nối có tài khoản viết thẳng và ghi bảng rỗng bằng băm (fabc9ef1c, fda8961c5)
+run_id: repin-20261215T002228Z-74622
+sha: fda8961c552293f9d2ce347e88893c3db15ec42b · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
