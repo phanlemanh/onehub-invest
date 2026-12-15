@@ -12,6 +12,7 @@ import pg from "pg";
 import { buocVatTheDem, dung } from "../danh-ba-vat-the.mjs";
 import { khuDaDung, moiKhoa, upiToa } from "../lib/danh-ba-vat-the.mjs";
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 
 const PIPE = join(import.meta.dirname, "..");
 const URL_LUOT = chotDbThu({ ten: "danh-ba-vat-the-dem-khu-thieu-tinh.itest", khiThieu: "tu-choi" });
@@ -22,6 +23,8 @@ before(async () => {
   c = new pg.Client({ connectionString: URL_LUOT });
   await c.connect();
   if (!(await c.query("SELECT to_regclass('public.iso_regions') AS t")).rows[0].t) throw new Error("DA72 itest: DB chưa áp 088");
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(URL_LUOT);
   // Cấy một khu dự án KHÔNG có khu vực (area_ids rỗng) kèm một toà — đúng hình dạng 145 nút khu S09 của lượt dựng DA42.
   let { rows: [n] } = await c.query("SELECT id::int AS id FROM asset_nodes WHERE slug = $1", [SLUG]);
   if (!n) {

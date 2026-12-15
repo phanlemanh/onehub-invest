@@ -35,13 +35,12 @@ const TEN_CU_CHU = "One" + "Hub";
 const TEN_CU = new RegExp(`${TEN_CU_CHU}|${CU}`, "i");
 const TEN = "VNRE Data API";
 
-/** Danh sách miễn của AC-3 — mỗi mục một chuỗi và một lý do. Cấm mục theo đường tệp và cấm mục họ khoá cũ. */
-export const DANH_SACH_MIEN: { chuoi: string; ly_do: string }[] = [
-  {
-    chuoi: "urn:onehub:upi:",
-    ly_do: "Hỏi-1 của PB36: mã nhà đã phát cho mọi toà giữ nguyên ở PB36; đổi không gian mã nhà ở PB37, trước khoá thật đầu tiên",
-  },
-];
+/**
+ * Danh sách miễn của AC-3 — mỗi mục một chuỗi và một lý do. Cấm mục theo đường tệp và cấm mục họ khoá cũ.
+ * PB37 (`_acceptance/data-api-doi-khong-gian-ma-nha` AC-5) đã đổi mã nhà sang `urn:vnre:upi:` và gỡ mục miễn mã nhà cũ: danh
+ * sách nay rỗng; thêm mục mới phải kèm lý do.
+ */
+export const DANH_SACH_MIEN: { chuoi: string; ly_do: string }[] = [];
 
 /** Cắt đúng các chuỗi miễn khỏi một dòng; trả phần còn lại và chuỗi miễn nào đã khớp. */
 export function catMien(dong: string, mien = DANH_SACH_MIEN): { con: string; khop: string[] } {
@@ -179,6 +178,11 @@ test("PB36-AC-3 tệp ra kho công khai sạch tên cũ", () => {
   const { loi, daDung } = quetTep(tep);
   loi.push(...soatMien());
   for (const m of DANH_SACH_MIEN) if (!daDung.has(m.chuoi)) loi.push(`PB36 miễn thừa: ${m.chuoi}`);
+  // PB37 AC-5: mục miễn mã nhà cũ đã gỡ — soát trên mảng xuất ra, chuỗi cũ ghép lúc chạy.
+  const MA_NHA_CU = "urn:" + TEN_CU_CHU.toLowerCase() + ":upi:";
+  if (DANH_SACH_MIEN.some((m) => m.chuoi.toLowerCase() === MA_NHA_CU)) loi.push(`PB37 còn miễn mã nhà cũ: ${MA_NHA_CU}`);
+  if (DANH_SACH_MIEN.some((m) => m.chuoi.toLowerCase().includes(TEN_CU_CHU.toLowerCase())))
+    loi.push("PB37 danh sách miễn còn mục mang tên cũ");
   const pkg = JSON.parse(tep.get("data-api/package.json") ?? "{}");
   if (pkg.name !== "vnre-data-api") loi.push(`PB36 tên gói: ${pkg.name}`);
   const readme = tep.get("data-api/README.md") ?? "";
@@ -189,7 +193,8 @@ test("PB36-AC-3 tệp ra kho công khai sạch tên cũ", () => {
     if (!quetTep(m).loi.includes(can)) loi.push(`PB36 hàm quét không bắt: ${ten}`);
   };
   red(new Map([["data-api/tam.md", `dòng một\nchạy ${TEN_CU_CHU.toLowerCase()} ở đây`]]), "PB36 tên cũ: data-api/tam.md:2", "tệp chép tạm có tên cũ");
-  red(new Map([["data-api/tam.sql", `-- urn:onehub:upi:1:VN: của ${TEN_CU_CHU}`]]), "PB36 tên cũ: data-api/tam.sql:1", "dòng có cả miễn và tên cũ");
+  // PB37 AC-5: mã nhà cũ (chuỗi ghép lúc chạy, đúng chữ thường như mã đã phát) không còn miễn — một dòng chỉ có nó vẫn đỏ.
+  red(new Map([["data-api/tam.sql", `-- urn:${TEN_CU_CHU.toLowerCase()}:upi:1:VN:`]]), "PB36 tên cũ: data-api/tam.sql:1", "mã nhà cũ không còn miễn");
   red(new Map([["data-api/test/tam.test.ts", `const k = "${CU}abc";`]]), "PB36 tên cũ: data-api/test/tam.test.ts:1", "test viết liền họ cũ");
   red(new Map([["data-api/README.md", `The key (\`vnre_live_…\`, ${46 + 1} characters) is printed once.`]]),
     `PB36 độ dài khoá sai: data-api/README.md «${46 + 1} characters»`, "README giữ độ dài khoá cũ");

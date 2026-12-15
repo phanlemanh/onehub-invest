@@ -545,8 +545,8 @@ CREATE TABLE IF NOT EXISTS buildings (
   iso_region     text NOT NULL,
   catalog_tier   text NOT NULL CHECK (catalog_tier IN ('xac_minh', 'suy_ra_manh', 'mot_loi_khai')),
   created_at     timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT buildings_upi_khop_khoa CHECK (upi = 'urn:onehub:upi:1:VN:' || iso_region || ':' || building_key),
-  CONSTRAINT buildings_upi_khuon CHECK (upi ~ '^urn:onehub:upi:1:VN:VN-[0-9A-Z]{2}:bld_[0-9A-HJKMNP-TV-Z]{26}$')
+  CONSTRAINT buildings_upi_khop_khoa CHECK (upi = 'urn:vnre:upi:1:VN:' || iso_region || ':' || building_key),
+  CONSTRAINT buildings_upi_khuon CHECK (upi ~ '^urn:vnre:upi:1:VN:VN-[0-9A-Z]{2}:bld_[0-9A-HJKMNP-TV-Z]{26}$')
 );
 CREATE INDEX IF NOT EXISTS buildings_region_idx ON buildings (region_node_id);
 

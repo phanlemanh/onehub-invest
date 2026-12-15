@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import pg from "pg"
 import { renderToStaticMarkup } from "react-dom/server"
+import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs"
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 
@@ -47,7 +48,7 @@ const nut = (id: number, type: string, name: string, parent: number | null, meta
     [id, type, name, `tth-${id}`, parent, meta])
 const toa = (key: string, node: number, status = "active", mergedInto: string | null = null) =>
   q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`,
-    [key, status, mergedInto, node, `urn:onehub:upi:1:VN:VN-HN:${key}`])
+    [key, status, mergedInto, node, `urn:vnre:upi:1:VN:VN-HN:${key}`])
 let soCan = 0
 const can = (building: string, floor: string) =>
   q(`INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier) VALUES ($1,'active',$2,NULL,$3,$1,'xac_minh')`,
@@ -57,6 +58,9 @@ const biDanh = (key: string, kind: string, value: string, source: string) =>
 
 before(async () => {
   await admin.connect()
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — bảng tạm chép CHECK của public, nên tự áp migration đổi
+  // không gian tên vào public trước khi chép khuôn và chèn toà.
+  await ap172NeuCu(localDbUrl())
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.query(`CREATE SCHEMA "${S}"`)
   for (const b of BANG) await admin.query(`CREATE TABLE "${S}".${b} (LIKE public.${b} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING GENERATED)`)

@@ -22,8 +22,11 @@ export function moiKhoa(tienTo, now = Date.now(), rand = randomBytes) {
   return `${tienTo}_${t}${r}`;
 }
 
+/** Không gian tên UniversalPropertyId (PB37): chỗ DUY NHẤT trong pipeline viết tiền tố này; mọi mã nhà ghép qua upiToa. */
+export const KHONG_GIAN_UPI = "urn:vnre:upi:";
+
 /** UniversalPropertyId neo toà (ADR-0016 §4). */
-export const upiToa = (iso, khoaToa) => `urn:onehub:upi:1:VN:${iso}:${khoaToa}`;
+export const upiToa = (iso, khoaToa) => `${KHONG_GIAN_UPI}1:VN:${iso}:${khoaToa}`;
 
 /** Tên toà để so: bỏ dấu, khoảng, gạch ngang, gạch dưới; viết hoa ("pr 6", "Pr-6" → "PR6"). Giữ dấu chấm ("S2.17"). */
 export function chuanHoaTenToa(s) {

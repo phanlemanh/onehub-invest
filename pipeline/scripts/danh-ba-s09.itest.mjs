@@ -11,10 +11,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GOC, apTep, khoDbThu } from "./db-thu-dbv.mjs";
 import { dung } from "../danh-ba-vat-the.mjs";
+import { upiToa } from "../lib/danh-ba-vat-the.mjs";
 import { CAU_CHEN_S09_ITEM, dongItemS09 } from "../lib/s09-du-an.mjs";
 
 const TEN = `oneinvest_dbv_s09_${process.pid}`;
 const TEN_096 = `${TEN}_096`;
+// PB37: DB dừng ở 096 còn CHECK khuôn mã nhà cũ (082/088) — áp 172 để nhận mã nhà của bộ đúc hiện hành (upiToa).
+const MIG172 = join(GOC, "db/migrations/172_doi_khong_gian_upi.sql");
 const KHU = "q-khu-s09";
 const NOI = Object.freeze({ qp: KHU });
 const K = (n) => `bld_${String(n).padStart(26, "0")}`;
@@ -60,14 +63,16 @@ const log = (s) => nhatKy.push(s);
 before(async () => {
   db = await kho.noi(await kho.tao(TEN));
   db096 = await kho.noi(await kho.tao(TEN_096, { hetSo: 96 }));
+  apTep(TEN_096, MIG172);
   for (const c of [db, db096]) await moiKhu(c);
 }, { timeout: 1_800_000 });
 after(async () => {
   await kho.dong();
 });
 
-/** Khu, một nút phân khu có sẵn (loại building, như GP «The Beverly»), bốn toà S08 tổng hợp kèm bí danh tên. */
-async function moiKhu(c) {
+/** Khu, một nút phân khu có sẵn (loại building, như GP «The Beverly»), bốn toà S08 tổng hợp kèm bí danh tên.
+ * `duc`: bộ đúc mã nhà khớp CHECK của DB (mặc định bộ đúc hiện hành; AC-8b truyền bộ đúc của merge-base cho DB của bản trước hàng). */
+async function moiKhu(c, duc = upiToa) {
   const khu = (await c.query(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta)
     VALUES ('project', 'Q Khu S09', $1, '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`, [KHU])).rows[0].id;
   const co = (await c.query(`INSERT INTO asset_nodes (node_type, name, slug, parent_id, aliases, meta)
@@ -75,7 +80,7 @@ async function moiKhu(c) {
   const toa = [[K(1), khu, "QA1"], [K(2), khu, "QD1"], [K(3), co, "QD1"], [K(4), khu, "QZ1"]];
   for (const [k, r, ten] of toa) {
     await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                   VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [k, r]);
+                   VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`, [k, r, duc("VN-HN", k)]);
     await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ten', $2, 'S08')`, [k, ten]);
   }
   return { khu, co };
@@ -249,8 +254,13 @@ test("DA31-AC-8b bước S08 cho cùng danh bạ như bản trước hàng: chư
     execFileSync("bash", ["-c", `git -C "${GOC}" archive ${base} pipeline | tar -x -C "${goc}"`]);
     symlinkSync(realpathSync(join(GOC, "pipeline/node_modules")), join(goc, "pipeline/node_modules"));
     const { dung: dungCu } = await import(join(goc, "pipeline/danh-ba-vat-the.mjs"));
+    // PB37: bản trước hàng đúc mã nhà theo không gian tên của merge-base — DB của nó chỉ áp 172 khi bộ đúc ấy đã sang khuôn mới.
+    const { upiToa: ducCu } = await import(join(goc, "pipeline/lib/danh-ba-vat-the.mjs"));
+    const cuKhuonMoi = ducCu("VN-HN", "x") === upiToa("VN-HN", "x");
     for (const [i, opts] of [{ hetSo: 96 }, { hetSo: 96 }, {}].entries()) ds.push(await kho8.noi(await kho8.tao(ten[i], opts)));
-    for (const c of ds) { await moiKhu(c); await moiS08(c); }
+    if (cuKhuonMoi) apTep(ten[0], MIG172);
+    apTep(ten[1], MIG172);
+    for (const [i, c] of ds.entries()) { await moiKhu(c, i === 0 ? ducCu : upiToa); await moiS08(c); }
     const o = { khuSlugs: [KHU], isoTheo: () => "VN-HN", log: () => {}, runId: "da31-itest" };
     await dungCu(ds[0], o);
     const tk1 = await dung(ds[1], { ...o, noiS09: NOI });

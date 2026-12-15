@@ -29,9 +29,9 @@ export async function napFixture(c) {
   const toa = [khoa("bld", 1), khoa("bld", 2)];
   for (const b of toa) {
     await q(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-             VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, vung]);
+             VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [b, vung]);
   }
-  const upi = (b) => `urn:onehub:upi:1:VN:VN-HN:${b}`;
+  const upi = (b) => `urn:vnre:upi:1:VN:VN-HN:${b}`;
   // S1, S2 thuộc toà 1; S3 thuộc toà 2.
   const [s1, s2, s3] = [khoa("stk", 1), khoa("stk", 2), khoa("stk", 3)];
   for (const [s, b] of [[s1, toa[0]], [s2, toa[0]], [s3, toa[1]]]) {

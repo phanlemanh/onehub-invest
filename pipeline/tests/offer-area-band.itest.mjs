@@ -31,7 +31,7 @@ async function tin({ pn = 2, a = null, kind = "sale" } = {}) {
   return x;
 }
 async function ganToa(x, toaKey) {
-  toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:onehub:upi:1:VN:VN-HN:${toaKey}`,
+  toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:vnre:upi:1:VN:VN-HN:${toaKey}`,
     evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-toa@1", rule_id: "ghep-toa-cot", evidence: {} });
   await ghiGanToa(c, [...toaRows.values()]);
 }
@@ -52,7 +52,7 @@ before(async () => {
   const { rows: [p] } = await c.query(`INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', 'du-an-gc3', 'du-an-gc3') RETURNING id`);
   const T = khoa("bld");
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
-    [T, p.id, `urn:onehub:upi:1:VN:VN-HN:${T}`]);
+    [T, p.id, `urn:vnre:upi:1:VN:VN-HN:${T}`]);
   for (const a of [50, 52, 55, 56, 58, 60, 70]) await ganToa(await tin({ a }), T);
   for (const ten of ["ok", "thue", "inquiry", "not_listing", "unknown", "offer", "nghi"]) {
     X[ten] = await tin({ kind: ten === "thue" ? "rent_lt" : "sale" });

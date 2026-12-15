@@ -31,7 +31,7 @@ const T1 = khoa("bld", 1), T2 = khoa("bld", 2), T3 = khoa("bld", 3), T9 = khoa("
 const T4 = khoa("bld", 4), T5 = khoa("bld", 5);
 const S1 = khoa("stk", 1);
 const C1 = khoa("unt", 1), C2 = khoa("unt", 2), C3 = khoa("unt", 3), C4 = khoa("unt", 4);
-const upi = (k: string) => `urn:onehub:upi:1:VN:VN-HN:${k}`;
+const upi = (k: string) => `urn:vnre:upi:1:VN:VN-HN:${k}`;
 const PHUONG = `vn-pb6-phuong-cay-${HAT}`;
 const DU_AN = `PB6 Dự Án Cấy Thử ${HAT}`;
 const PHAN_KHU = `PB6 Phân Khu Cấy ${HAT}`;
