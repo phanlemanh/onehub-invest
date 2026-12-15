@@ -8994,7 +8994,7 @@
     },
     {
       "ma": "PB23",
-      "slug": "listings-test-khong-chap-chon-theo-gio",
+      "slug": "data-api-test-khong-troi-theo-gio",
       "dot": "chin-moc-3011",
       "nhom": "be-mat-api",
       "phu": [
@@ -9012,7 +9012,7 @@
       "vung": [
         "data-api/test/listings-tham-so.test.ts"
       ],
-      "ghi_chu": "30/11 (lượt cắt no-cong-3011): ca PB20-AC-2 cùng tệp làm đỏ làn ghim PB12 trên M5; Cổng Phạm vi của PB23 xét cả 18 ô của PB20-AC-2, không chỉ ô «-5 khong-bed»."
+      "ghi_chu": "30/11 (lượt cắt no-cong-3011): ca PB20-AC-2 cùng tệp làm đỏ làn ghim PB12 trên M5; Cổng Phạm vi của PB23 xét cả 18 ô của PB20-AC-2, không chỉ ô «-5 khong-bed». 15/12 (giám sát phán, không mở vòng): phần sửa của hàng là PR #637 (01/12, hồ sơ data-api-test-khong-troi-theo-gio, signed-off) — slug hàng trỏ sang hồ sơ ấy. CI không chạy PB20-AC-1, PB20-AC-2 (scripts/ci-bo-qua.json, DB trống), nên đo bằng probe _acceptance/data-api-test-khong-troi-theo-gio/probes/24-moc-gio.mjs trên M5, sha aab2db29d, đồng hồ giả = dời sale_offers.last_seen lùi k giờ, mỗi mốc một DB lượt. Chiều xanh dữ liệu thật: 24/24 mốc đạt, thoát 0 (03:30:44Z–03:38:30Z); mốc 0…23 đều rc 0, PB20-DB, PB20-AC-1, PB20-AC-2, PB20-AC-3 ✔, lệch giờ đúng k; số tin PB20-DB dời theo mốc 0…23: 2836, 2304, 2019, 1774, 1623, 1339, 1051, 929, 800, 682, 475, 286, 161, 91, 58, 85, 168, 364, 553, 843, 1072, 1249, 1303, 1245. Chiều đỏ (--chieu-do, tệp c2365cfd5 trước #637, cấy 1.200 tin sát mốc): 24/24 mốc PB20-AC-2 ✖ «trọn tập khác trọn tập của 0», rc 1 mỗi mốc, probe thoát 0 (03:38:55Z–03:45:54Z). Chiều xanh cùng dữ liệu cấy (--cay): 24/24 mốc đạt, thoát 0 (03:46:16Z–03:54:16Z), PB20-DB dời 1254–3878 tin mỗi mốc. Nhật ký trọn: ~/.local/share/onehub/cham/pb23-24moc/ trên M5."
     },
     {
       "ma": "HT52",
