@@ -7,7 +7,7 @@ reason:
 verified_by: M5.MSA (cham-tuan-tu.mjs)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 14a408960bc532ad003730612ddfecf59c5f817c
+verified_commit: b18320a09e57e04ef16e74d83df72a0c4cf44604
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -166,3 +166,7 @@ Network truth: không có eval `ui-check`: n-a (driver).
 ### Re-pin lần 1 — 2026-12-15, do ghim lại sau khi sửa chuỗi chép DBM-AC-5 khớp main (M5)
 run_id: repin-20261215T072253Z-97648
 sha: 14a408960bc532ad003730612ddfecf59c5f817c · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-15, do ghim lại sau khi lấy main có PB37 gộp (M5)
+run_id: repin-20261215T152817Z-62877
+sha: b18320a09e57e04ef16e74d83df72a0c4cf44604 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
