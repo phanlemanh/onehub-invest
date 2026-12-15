@@ -1,0 +1,32 @@
+{
+  "feature_plain": "Ảnh tin rao mà cổng ảnh gửi đi hỏi model (ảnh này có phải giấy tờ, có lộ dấu nguồn không) sẽ mang cờ yêu cầu nhà cung cấp không giữ lại ảnh và không dùng ảnh để huấn luyện — đúng như hai đường gửi ảnh, chữ tin rao đang có.",
+  "will_do": [
+    {"id": "AC-2", "p": "Sẽ chỉ cho DeepSeek chạy ở một nhà cung cấp đã chọn (Baseten) và tắt chế độ suy luận dài; Haiku và GLM không bị khoá nhà cung cấp (bản nháp theo khuyến nghị — chờ anh trả lời Hỏi-1)."},
+    {"id": "AC-3", "p": "Sẽ có phép kiểm đỏ gọi đích danh model và cờ bị thiếu khi ai đó lỡ gỡ một cờ — và chứng là bản cổng ảnh hiện nay (chưa có cờ) bị phép kiểm này bắt."},
+    {"id": "AC-4", "p": "Sẽ giữ nguyên mọi hành vi cổng ảnh đã ký ở AC1 (ảnh đầu của tin): chỉ gửi câu hỏi cố định và ảnh, chỉ ba model được phép, tên model ghi sổ không đổi."}
+  ],
+  "wont_do": [
+    {"id": "AC-1", "p": "Chặn mọi lần cổng ảnh gửi ảnh qua Gateway mà thiếu hai cờ không giữ dữ liệu, không huấn luyện — cả ba model đều mang, lấy chung một chỗ với bộ đọc tin, và phép kiểm ghim giá trị cờ để không đổi lặng lẽ."},
+    {"id": "OOS-1", "p": "KHÔNG chạy lượt dựng ảnh thật, không tạo thùng ảnh, không cấu hình vnre.io — đó là hàng PB40 (ảnh tin chạy thật qua API), mỗi bước một lời riêng của anh."},
+    {"id": "OOS-2", "p": "KHÔNG khoá nhà cung cấp cho Haiku hay GLM ở vòng này — trừ khi anh chọn khác ở Hỏi-1."},
+    {"id": "OOS-3", "p": "KHÔNG đụng đường gọi thẳng Anthropic — cổng ảnh luôn đi qua Gateway (đã đọc mã: không có nhánh nào rời Gateway)."},
+    {"id": "OOS-4", "p": "KHÔNG sửa bộ đọc ảnh S03 hay gộp hai chỗ khai cờ cũ làm một."}
+  ],
+  "scope_plain": "Vòng này chỉ vá cờ của cổng ảnh; mọi việc chạy thật nằm ở hàng PB40.",
+  "coverage_plain": [
+    {"i": 0, "p": "Đã liệt kê trọn: ba model × bốn cờ × hai chiều (có cờ thì xanh, thiếu cờ thì đỏ)."},
+    {"i": 1, "p": "Bốn cờ: không giữ dữ liệu, không huấn luyện, khoá nhà cung cấp, tắt suy luận dài."},
+    {"i": 2, "p": "Bảng phủ: hàng là model, cột là cờ."},
+    {"i": 3, "p": "Haiku: hai cờ chính có ca xanh (AC-1) và ca đỏ (AC-3); không khoá nhà cung cấp, không tắt suy luận (AC-2)."},
+    {"i": 4, "p": "DeepSeek: đủ bốn cờ, mỗi cờ có ca xanh và ca đỏ (AC-1, AC-2, AC-3)."},
+    {"i": 5, "p": "GLM: như Haiku."},
+    {"i": 6, "p": "Hồi quy: hành vi cổng ảnh đã ký ở AC1 không đổi (AC-4); đủ khi cả 12 ô bảng có ca."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lý do cũ cho việc «chỉ khoá DeepSeek» chỉ mô tả cách bộ đọc tin đang làm, chưa phải căn cứ cho cổng ảnh. Đã chuyển thành câu hỏi cho anh (Hỏi-1)."},
+    {"i": 1, "p": "Dùng chung chỗ khai cờ với bộ đọc tin thì sau này đổi cờ ở đó sẽ đổi luôn cổng ảnh mà không ai hay. Đã sửa: phép kiểm cổng ảnh ghim giá trị cờ bằng chữ, đổi ở đâu cũng đỏ gọi tên."},
+    {"i": 2, "p": "Chưa có gì chứng cổng ảnh không lén gọi thẳng Anthropic. Đã sửa: phép kiểm chạy cả khi máy có khoá Anthropic, và người chấm đọc thêm tệp chọn model."},
+    {"i": 3, "p": "Cách chạy phép kiểm trên bản cũ chưa rõ, có thể đỏ vì lý do khác. Đã sửa: ghim cách dựng bản cũ ở thư mục tạm, không khoá model thật, và phải đỏ đúng dòng gọi tên cờ."},
+    {"i": 4, "p": "Tên model ghi sổ có thể tự so với chính nó. Đã sửa: ghim ba tên bằng chữ."}
+  ]
+}
