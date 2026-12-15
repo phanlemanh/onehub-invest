@@ -142,13 +142,13 @@ async function gieo(c) {
   const { rows: [p] } = await c.query(`INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', 'du-an-gc3s', 'du-an-gc3s') RETURNING id`);
   const T = khoa("bld");
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
-    [T, p.id, `urn:onehub:upi:1:VN:VN-HN:${T}`]);
+    [T, p.id, `urn:vnre:upi:1:VN:VN-HN:${T}`]);
   const tin = async (a) => {
     const i = ++soTin;
     const x = { offer_id: `gc3s-${i}`, post: `gc3sp${i}` };
     await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, source, property_type, bedrooms, area_m2, post_ids, area_id, price_vnd)
                    VALUES ($1, 'sale', now(), now(), 'S03', 'apartment', 2, $2, ARRAY[$3], 'vn-a', 3000000000)`, [x.offer_id, a, x.post]);
-    toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:onehub:upi:1:VN:VN-HN:${T}`,
+    toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:vnre:upi:1:VN:VN-HN:${T}`,
       evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-toa@1", rule_id: "ghep-toa-cot", evidence: {} });
     return x;
   };

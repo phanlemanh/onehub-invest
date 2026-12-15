@@ -1066,7 +1066,7 @@ _Avoid_: collection unit, source group
 - Slug URL: `group-cards`
 _Avoid_: card nhóm, group card
 
-**VNRE Data API**: Tên sản phẩm của API dữ liệu (`data-api`) mà khách API thấy: trang `vnre.io/docs`, tiêu đề `/openapi.json`, README và kho công khai `phanlemanh/vnre-data-api`, khoá họ `vnre_`. Bên trong kho vẫn gọi `data-api`; role DB `onehub_data_api` và mã nhà `urn:onehub:upi:` chưa đổi (PB37). Mạnh chốt 13/12 «không còn danh tính onehub» ở chỗ khách đọc (hàng PB36).
+**VNRE Data API**: Tên sản phẩm của API dữ liệu (`data-api`) mà khách API thấy: trang `vnre.io/docs`, tiêu đề `/openapi.json`, README và kho công khai `phanlemanh/vnre-data-api`, khoá họ `vnre_`. Bên trong kho vẫn gọi `data-api`; role DB `onehub_data_api` chưa đổi; mã nhà dùng không gian tên `urn:vnre:upi:` từ PB37 (khuôn `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>`). Mạnh chốt 13/12 «không còn danh tính onehub» ở chỗ khách đọc (hàng PB36).
 - Code: `vnre-data-api` (tên gói, kho công khai, project Vercel) · RESO: —
 _Avoid_: OneHub Data API, onehub-data-api
 

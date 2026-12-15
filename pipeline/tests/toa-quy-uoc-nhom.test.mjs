@@ -13,7 +13,7 @@ import { BAM_DA_DUYET, kiemDaDuyet, THONG_DIEP } from "../scripts/toa-quy-uoc-do
 import { docBoDoc } from "../scripts/do-quy-uoc-nhom.mjs";
 import { LY_DO, LY_DO_RUT, METHOD_VERSION, RULE_ID, TI_LE_DIEM_TOI_THIEU, toaTuQuyUoc } from "../lib/toa-quy-uoc-nhom.mjs";
 
-const U = (k) => `urn:onehub:upi:1:VN:VN-HN:bld_${k.padEnd(26, "0")}`;
+const U = (k) => `urn:vnre:upi:1:VN:VN-HN:bld_${k.padEnd(26, "0")}`;
 const toa = (k, chuoiVung, { status = "active", merged_into = null } = {}) => ({ upi: U(k), status, merged_into, chuoiVung });
 // Dự án 1 (vùng 11, 12 con): R2 ở 11, R3 ở 12, N1 nghỉ, M1 đã gộp. Dự án 2: R2 khác (trùng tên — Review Focus 1), Q2.
 const UPI_THEO_TEN = new Map([

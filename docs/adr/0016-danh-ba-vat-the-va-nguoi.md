@@ -107,12 +107,15 @@ và phát biểu theo vật thể.
 
 ### 4. UPI (sửa ADR-0013 §3)
 
-- `UniversalPropertyId = urn:onehub:upi:1:VN:<ISO 3166-2 tỉnh>:<khoá neo>`, khoá neo = khoá **toà**, hoặc khoá **thửa**
+- `UniversalPropertyId = urn:vnre:upi:1:VN:<ISO 3166-2 tỉnh>:<khoá neo>`, khoá neo = khoá **toà**, hoặc khoá **thửa**
   khi vật thể không có toà (đất trống).
 - `UniversalPropertySubId = <khoá trục>:<tầng>` cho căn, `<khoá trục>:*` khi tầng bị che; căn không biết trục dùng
   `<khoá căn>`. Không SubId cho nhà phố nguyên căn và thửa.
 - UPI **đúc một lần** lúc tạo vật thể, không tính lại. Đổi neo (biết thêm thửa) hay gộp → UPI cũ thành bí danh. Khi VN có
   số thửa công khai: chuyển sang UPI thật, giữ UPI cũ làm bí danh (như ADR-0013).
+- **Sửa đổi 14/12/2026 (PB37)**: không gian tên mã nhà là `urn:vnre:upi:` (khuôn `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>`);
+  migration 172 đổi tiền tố tại chỗ cho mọi toà đã đúc, khoá neo và phần sau tiền tố giữ nguyên; mã cũ chưa phát cho đối
+  tác nào nên không giữ làm bí danh.
 
 ### 5. Listing gắn vật thể
 

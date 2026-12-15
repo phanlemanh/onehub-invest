@@ -142,7 +142,7 @@ Sửa 24/11 (ROADMAP §3 mục 63, quyết định 1 và 2) cho cột «Dưới 
   - Khoá mờ `bld_`/`stk_`/`unt_` + ULID, đúc một lần.
   - Vòng đời: hoạt động · gộp · tách · nghỉ; không xoá; khoá cũ giữ làm bí danh.
 - **Họ Vùng**: khu đô thị, phân khu (`asset_nodes`). Không phải vật thể.
-- **UPI** `urn:onehub:upi:1:VN:<tỉnh>:<BuildingKey>`, SubId `<StackKey>:<tầng>`, hoặc `:*` khi tầng bị che.
+- **UPI** `urn:vnre:upi:1:VN:<tỉnh>:<BuildingKey>`, SubId `<StackKey>:<tầng>`, hoặc `:*` khi tầng bị che.
 - **Khung toà làm trước căn**; ô chưa có bằng chứng không đúc khoá.
 - **Dòng danh mục có bậc** (review F2):
   - xác minh (mặt bằng, bảng hàng chủ đầu tư): gắn tin lên B4;
