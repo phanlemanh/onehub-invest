@@ -7,7 +7,7 @@ reason:
 verified_by: M5.MSA (cham-tuan-tu.mjs)
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5a18a3257eafb15da2fe186aeaaf7972b0b92f55
+verified_commit: 14a408960bc532ad003730612ddfecf59c5f817c
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -162,3 +162,7 @@ Network truth: không có eval `ui-check`: n-a (driver).
   - Lỗi gốc (bước dựng lược đồ chặn vòng sự kiện, làm kết nối đỏ ETIMEDOUT) hôm nay không dựng lại được: M5 0/7, Mac mini 0/3. Ca đối chứng AC-1
     cấy ETIMEDOUT, nên chứng được hậu quả (kết nối mở muộn không ai đóng, tiến trình treo), không chứng được nguyên nhân gốc (GS phán 04/12).
   - Suite pipeline_that không chạy ở cả hai vòng vì trên main chưa có lần xanh nào.
+
+### Re-pin lần 1 — 2026-12-15, do ghim lại sau khi sửa chuỗi chép DBM-AC-5 khớp main (M5)
+run_id: repin-20261215T072253Z-97648
+sha: 14a408960bc532ad003730612ddfecf59c5f817c · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
