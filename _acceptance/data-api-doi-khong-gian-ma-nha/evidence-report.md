@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a9e3738e5fd844928a0d6eafc642a70d62261eda
+verified_commit: 3ac5d4c0319c7c9ddcc6d7f698b46c43112fdcb1
 human_signoff: Mạnh 2026-12-14
 ---
 
@@ -184,3 +184,7 @@ sha: 6d1e50075fafa5d1e765b74ec87b9683f8a456e2 · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-14, do Auto-fix CKNG-1 (a9e3738e) chạm paths E9 — ghim lại tại a9e3738e
 run_id: repin-20261214T155346Z-53031
 sha: a9e3738e5fd844928a0d6eafc642a70d62261eda · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 3 — 2026-12-15, do main đi tiếp (PB38 e6915e95 gộp, P4 merge main) — ghim lại tại 3ac5d4c0
+run_id: repin-20261215T012702Z-34660
+sha: 3ac5d4c0319c7c9ddcc6d7f698b46c43112fdcb1 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
