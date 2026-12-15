@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // data-api-ten-nguon.mjs — hồ sơ data-api-don-ten-nguon (PB5): soát tên nguồn thật (tầng A, AGENTS.md luật 6) trong
-// cây `data-api/` — bản công khai qua subtree sang repo onehub-data-api. Mỗi cụm tên được xếp theo chỗ nó đứng:
+// cây `data-api/` — bản công khai, đẩy sang repo vnre-data-api bằng tools/sync-public.sh. Mỗi cụm tên được xếp theo chỗ nó đứng:
 //   chu-thich · chuoi (giá trị dữ liệu) · dinh-danh (tên bảng, cột, chỉ mục) · ten-tep.
 // Tên bảng/cột là khoản nợ «dọn tên nguồn trong lược đồ» (đổi = migration + DDL cloud + mọi bên đọc) — ngoài PB5; chúng
 // chỉ được có mặt khi dạng che bằng mã («S02»_listings) nằm trong DINH_DANH_BIET. Mọi cụm khác là vi phạm.

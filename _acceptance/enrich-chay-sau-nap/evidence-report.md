@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d67c5b9ff812f376b9ae1589dc9bcf757bcc3e2c
+verified_commit: 51891faff57fbce14addb57e0930b1a1720fce99
 human_signoff: Mạnh 2026-10-30
 ---
 
@@ -207,3 +207,7 @@ Round 2: chạy lại E1-E7, E12, E13 và năm lệnh suite trên c20577c9; E8-E
 ### Re-pin lần 1 — 2026-10-30, do gộp main vào nhánh sau chữ ký (gỡ xung đột LO-TRINH/config)
 run_id: repin-20261030T085108Z-72275
 sha: d67c5b9ff812f376b9ae1589dc9bcf757bcc3e2c · suites: 6 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-09, do ghim lại sau HT63 sửa ba phép đo đã ký (#729); lời GS 09/12
+run_id: repin-20261209T013540Z-71276
+sha: 51891faff57fbce14addb57e0930b1a1720fce99 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/9

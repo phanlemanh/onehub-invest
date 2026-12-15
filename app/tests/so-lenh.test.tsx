@@ -233,7 +233,7 @@ test("SL-AC-4 kéo bằng token máy: đúng lệnh, đúng thứ tự; sáu l�
   for (const s of ["submitted", "rejected", "applied"]) await chenLenh(s, { phut: 5 })
   const thuHoiTok = capToken("may-thu-cu", "ops:pull")
   thuHoi("may-thu-cu")
-  const thieuScope = capToken("may-thu-doc", "ops:read")
+  const thieuScope = capToken("may-thu-doc", "ops:dead-man") // token hợp lệ, scope khác ops:pull (VH4 cấm scope ngoài danh sách cho phép)
   const xau: [string, string | undefined][] = [
     ["không header", undefined],
     ["bearer chung", `Bearer ${CHUNG}`],

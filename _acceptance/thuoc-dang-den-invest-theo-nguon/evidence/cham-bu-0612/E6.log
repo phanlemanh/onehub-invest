@@ -1,0 +1,14 @@
+db-thu: cụm dùng một lần one-invest-db-thu-10998 cổng 127.0.0.1:33245 — dựng cụm + migration 8 s
+E6 --ngay 2026-12-03: thoát 1
+E6 --ngay 2026-12-06: thoát 0
+E6 --so-ngay 4: thoát 1
+✔ E6 --json: mảng JSON hợp lệ, đủ trường, mã thoát bằng lần chạy bảng (ca đỏ và ca thoát 0) (590.625333ms)
+✔ E6 chiều đỏ: ca đỏ mà --json thoát 0 → ca đỏ (137.72575ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 790.196833

@@ -1,0 +1,3 @@
+# E8 đối chứng --khong-s06 — sha 5316172b7b464382103afa4e6bb9c4b9df29b013, bắt đầu 2026-12-05T03:42:08Z
+NOTICE:  database "oneinvest_ng0_do_85011" does not exist, skipping
+_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/do-may-thu.sh: line 29: 85015 Terminated: 15          bash "$goc/db/db-thu.sh" "$TEN"

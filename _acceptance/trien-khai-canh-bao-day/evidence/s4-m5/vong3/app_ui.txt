@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:44:07Z · tải 10.99/10.54
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/vh1b-r3-20261204T173256Z/app_ui.log)
+# DC-AC-1 thời gian thật: trung vị 80.133 giây (lần đo: 40.961, 380.654, 80.133) · 3 dòng · khoá trên 90 quan hệ public: AccessShareLock, RowExclusiveLock
+  ✖ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (501906.512417ms)
+✖ DC-AC-1 bảng tính sẵn (519494.620583ms)
+✖ SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường (120000.794042ms)
+✖ failing tests:
+✖ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (501906.512417ms)
+✖ SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường (120000.794042ms)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/s03-len-cong.test.tsx:4:1499
+✖ SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường (120000.794042ms)
+  'test timed out after 120000ms'
+__EXIT=1 · 963s

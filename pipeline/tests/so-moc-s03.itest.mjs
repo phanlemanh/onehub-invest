@@ -32,8 +32,8 @@ const NGAY_D1 = "2026-11-19";
 const LUC_D = "2026-11-18T05:00:00Z"; // 12:00 giờ VN ngày 18/11
 const LUC_D1 = "2026-11-19T05:00:00Z";
 const COT = ["offers_total", "project_linked", "building_linked", "project_ranked", "building_ranked"];
-// ON26: hai khoá mới stack_linked, unit_linked — dòng số mốc có tám khoá.
-const SAU_KHOA = ["building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
+// ON26: hai khoá mới stack_linked, unit_linked. GT8 (#648): thêm ad, basket (rổ hàng, quảng cáo S03 đếm riêng) — dòng số mốc có mười khoá.
+const SAU_KHOA = ["ad", "basket", "building_linked", "building_ranked", "ngay", "offers_total", "project_linked", "project_ranked", "stack_linked", "unit_linked"];
 const BANG_LIKE = ["stg_zalo_posts", "stg_chotot_ads", "stg_abnb_listings", "listings", "areas", "property_offers", "enrichment_proposals"];
 
 /** Đột biến văn bản; khuôn lệch mã nguồn thì ném để phép đo không xanh oan. */
@@ -73,6 +73,8 @@ before(async () => {
   // ON26: «Gắn căn», «Khớp trục» đọc bộ gắn trục, căn PL36 (view offer_unit của 131/138) — bảng bảy cột như view.
   await admin.query(`CREATE TABLE ${S}.offer_unit (offer_id text PRIMARY KEY, status text, muc text, building_key text, stack_key text, floor text,
     unit_key text)`);
+  // CG11: «Có hạng cấp toà» đọc bảng hạng cấp toà/phân khu (147) — ở đây là bảng ba cột đủ cho câu đếm.
+  await admin.query(`CREATE TABLE ${S}.offer_price_rank_toa (offer_id text PRIMARY KEY, cap text, hang_pct numeric)`);
   await admin.query(`SET search_path = ${S}`);
   await admin.query(`CREATE VIEW ${S}.sale_offers AS ${v.def}`);
 });
@@ -81,17 +83,17 @@ after(async () => {
   await admin?.end();
 });
 
-const donSach = () => admin.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit, property_offers, offer_price_rank, dq_check_results, data_flow_snapshot`);
+const donSach = () => admin.query(`TRUNCATE sale_offer_records, offer_project, offer_building, offer_unit, property_offers, offer_price_rank, offer_price_rank_toa, dq_check_results, data_flow_snapshot`);
 
 let dem = 0;
 /** Một tin của ma trận: `duAn` true = một dự án, chuỗi = trạng thái khác; `cap`/`diem` là dòng hạng; `toa` = "status/muc" của dòng
  * offer_building (vd "gan/toa", "xung_dot/"); `blockRaw`/`unitNumber` là chữ toà, mã căn trên tin (ON25). */
 async function tin({ nguon = "S03", kind = "sale", duAn = false, cap, diem = 50, nghi = false, ngayDau = LUC_D, toa, blockRaw = null,
-  unitNumber = null, can } = {}) {
+  unitNumber = null, can, loai = "apartment", hangToa } = {}) {
   const id = `sm1fx-${++dem}`;
   await admin.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, confidence, first_seen, last_seen, n_reposts, post_ids,
       source, field_provenance, offer_status, retired_at)
-    VALUES ($1, $5, 'apartment', 'medium', $2, $2, 1, '{}', $3, '{}', 'active', $4)`, [id, ngayDau, nguon, nghi ? LUC_D : null, kind]);
+    VALUES ($1, $5, $6, 'medium', $2, $2, 1, '{}', $3, '{}', 'active', $4)`, [id, ngayDau, nguon, nghi ? LUC_D : null, kind, loai]);
   if (blockRaw !== null || unitNumber !== null) {
     await admin.query(`UPDATE sale_offer_records SET block_raw = $2, unit_number = $3 WHERE offer_id = $1`, [id, blockRaw, unitNumber]);
   }
@@ -107,6 +109,11 @@ async function tin({ nguon = "S03", kind = "sale", duAn = false, cap, diem = 50,
   if (duAn) {
     await admin.query(`INSERT INTO offer_project (offer_id, source, project_node_id, status, evidence, n_posts, n_posts_with_project)
       VALUES ($1, $2, 1, $3, 'bai', 1, 1)`, [id, nguon, duAn === true ? "mot_du_an" : duAn]);
+  }
+  if (hangToa !== undefined) {
+    // CG11: `hangToa` = "<cap>/<điểm>" của dòng offer_price_rank_toa (vd "toa/40", "phan_khu/60", "/" = dòng lùi không số).
+    const [capToa, diemToa] = hangToa.split("/");
+    await admin.query(`INSERT INTO offer_price_rank_toa (offer_id, cap, hang_pct) VALUES ($1, $2, $3)`, [id, capToa || null, diemToa || null]);
   }
   if (cap !== undefined) {
     await admin.query(`INSERT INTO offer_price_rank (offer_id, kind, cap, hang_pct, run_id) VALUES ($1, $4, $2, $3, 'sm1')`, [id, cap, diem, kind]);
@@ -147,7 +154,7 @@ async function kiemDongMoc(sql) {
   assert.equal(r[0].entity, "S03", `${KIEM}: entity lệch`);
   assert.equal(r[0].status, "pass", `${KIEM}: status lệch`);
   const d = JSON.parse(r[0].detail);
-  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng tám khoá`);
+  assert.deepEqual(Object.keys(d).sort(), SAU_KHOA, `${KIEM}: detail phải đúng mười khoá`);
   assert.equal(d.ngay, NGAY_D, `${KIEM}: ngay lệch`);
   for (const k of COT) assert.equal(typeof d[k], "number", `${KIEM}: ${k} phải là số`);
 }
@@ -177,12 +184,12 @@ function kiemNhan(nhan) {
   assert.equal(nhan.text, "Số mốc S03 theo ngày", `${KIEM}: nhãn lệch`);
 }
 
-test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng tám khoá", { timeout: 120_000 }, async () => {
+test("SM1-AC-1 lượt làm tươi ghi đúng một dòng, entity S03, status pass, detail đúng mười khoá", { timeout: 120_000 }, async () => {
   await kiemDongMoc(SQL600);
 });
 test("SM1-AC-1 đột biến thêm khoá lạ vào detail thì đỏ, thông điệp nêu s03-moc-ngay", { timeout: 120_000 }, async () => {
   const pha = doi(SQL600, `'ngay', (SELECT d FROM today)::text,`, `'ngay', (SELECT d FROM today)::text, 'khoa_la', 1,`);
-  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng tám khoá/);
+  await assert.rejects(() => kiemDongMoc(pha), /s03-moc-ngay: detail phải đúng mười khoá/);
 });
 test("SM1-AC-1 bảng chung /ops/quality không hiện dòng số mốc", { timeout: 120_000 }, async () => {
   await kiemBangChung(docApp(TEP_NHAN, TEP_KIEM).sql);
@@ -206,7 +213,12 @@ test("SM1-AC-1 đột biến bỏ nhãn thì đỏ, thông điệp nêu s03-moc-
     rmSync(tam, { recursive: true, force: true });
   }
 });
-test("SM1-AC-1 nhánh không thêm tệp nào dưới db/migrations", () => {
+// Ca này là lời hứa của riêng hàng SM1 (so-so-tren-man-theo-ngay, đã gộp): nhánh SM1 không thêm migration. Hàng sau có migration
+// theo hợp đồng của chính nó (CG11: 147) chạy cùng tệp này, nên ca chỉ đo trên nhánh của SM1 — nhánh khác bỏ qua có tên (CG11 S4,
+// giám sát phán 01/12: khoanh về đúng nhánh thay vì bỏ qua bằng skip-pattern ở lệnh chấm).
+const NHANH_SM1 = "feat/so-so-tren-man-theo-ngay";
+const nhanhHienTai = () => spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: GOC, encoding: "utf8" }).stdout.trim();
+test("SM1-AC-1 nhánh không thêm tệp nào dưới db/migrations", { skip: nhanhHienTai() !== NHANH_SM1 && `chỉ đo trên nhánh ${NHANH_SM1}` }, () => {
   const git = (...a) => spawnSync("git", a, { cwd: GOC, encoding: "utf8" });
   const goc = git("merge-base", "origin/main", "HEAD");
   assert.equal(goc.status, 0, goc.stderr);
@@ -226,7 +238,8 @@ const MA_TRAN = [
   ["S06 có dự án, hạng du_an", { nguon: "S06", duAn: true, cap: "du_an" }, [0, 0, 0, 0, 0]],
   ["hạng du_an có điểm", { duAn: true, cap: "du_an" }, [1, 1, 0, 1, 0]],
   ["hạng phan_khu có điểm", { duAn: true, cap: "phan_khu" }, [1, 1, 0, 1, 0]],
-  ["hạng toa có điểm", { duAn: true, cap: "toa" }, [1, 1, 0, 1, 1]],
+  // CG11: building_ranked đọc bảng riêng offer_price_rank_toa, không còn đọc cap = 'toa' của offer_price_rank.
+  ["hạng toa có điểm", { duAn: true, cap: "toa" }, [1, 1, 0, 1, 0]],
   ["hạng du_an không điểm", { duAn: true, cap: "du_an", diem: null }, [1, 1, 0, 0, 0]],
   ["hạng toa không điểm", { duAn: true, cap: "toa", diem: null }, [1, 1, 0, 0, 0]],
   ["hạng phuong có điểm, có dự án", { duAn: true, cap: "phuong" }, [1, 1, 0, 0, 0]],
@@ -236,7 +249,7 @@ const MA_TRAN = [
   ["tin bán có dự án, hạng du_an", { kind: "sale", duAn: true, cap: "du_an" }, [1, 1, 0, 1, 0]],
   ["tin thuê dài hạn có dự án, hạng du_an", { kind: "rent_lt", duAn: true, cap: "du_an" }, [1, 1, 0, 1, 0]],
 ];
-const TONG_MA_TRAN = [13, 10, 0, 5, 1];
+const TONG_MA_TRAN = [13, 10, 0, 5, 0];
 
 const soCua = (d) => COT.map((k) => d[k]);
 async function soCuaO(sql, dsTin) {
@@ -707,4 +720,68 @@ test("ON26-AC-4 số mốc stack_linked (trục hoặc căn) và unit_linked (c�
 test("ON26-AC-4 đột biến stack_linked chỉ đếm mức trục thì ô gan/can đỏ, thông điệp nêu stack_linked", { timeout: 180_000 }, async () => {
   await assert.rejects(() => kiemOMocTruc(doi(SQL600, "WHERE status = 'gan' AND muc IN ('truc', 'can')", "WHERE status = 'gan' AND muc = 'truc'")),
     /stack_linked ô «S03 sống gan\/can»: mong 1, thấy 0/);
+});
+
+// ---------- CG11 (gia-tot-cap-toa, AC-5): «Có hạng cấp toà» = tin S03 căn hộ gắn toà/vùng có điểm hạng toà hoặc phân khu ----------
+
+/** Ma trận viết trước: mỗi ô một tin; giá trị là đóng góp vào building_ranked. */
+const O_HANG_TOA = [
+  ["căn hộ gan/toa, hạng toà có điểm", { duAn: true, toa: "gan/toa", hangToa: "toa/40" }, 1],
+  ["căn hộ gan/vung, hạng phân khu có điểm", { duAn: true, toa: "gan/vung", hangToa: "phan_khu/60" }, 1],
+  ["căn hộ gan/toa, dòng lùi không số", { duAn: true, toa: "gan/toa", hangToa: "/" }, 0],
+  ["căn hộ gan/toa, chỉ hạng dự án", { duAn: true, toa: "gan/toa", cap: "du_an" }, 0],
+  ["shophouse gan/toa, hạng toà có điểm", { duAn: true, toa: "gan/toa", hangToa: "toa/40", loai: "shophouse" }, 0],
+  ["căn hộ xung_dot, hạng toà có điểm", { duAn: true, toa: "xung_dot/", hangToa: "toa/40" }, 0],
+];
+async function kiemHangToa(sql = SQL600) {
+  const loi = [];
+  for (const [ten, o, mong] of O_HANG_TOA) {
+    await donSach();
+    await tin(o);
+    await lamTuoi({ sql });
+    const thay = JSON.parse((await dongNgay(NGAY_D))[0].detail).building_ranked;
+    if (thay !== mong) loi.push(`building_ranked ô «${ten}»: mong ${mong}, thấy ${thay}`);
+  }
+  await donSach();
+  for (const [, o] of O_HANG_TOA) await tin(o);
+  await lamTuoi({ sql });
+  const tong = JSON.parse((await dongNgay(NGAY_D))[0].detail).building_ranked;
+  const mongTong = O_HANG_TOA.reduce((a, [, , m]) => a + m, 0);
+  if (tong !== mongTong) loi.push(`building_ranked cả ma trận: mong ${mongTong}, thấy ${tong}`);
+  assert.deepEqual(loi, [], loi.join(" | "));
+}
+test("CG11-AC-5 building_ranked đếm tin S03 căn hộ gắn toà/vùng có điểm hạng toà hoặc phân khu, sáu ô viết trước", { timeout: 180_000 }, async () => {
+  await kiemHangToa();
+});
+/** Đột biến lên dòng THẬT của bộ chạy rồi cấy thẳng vào 600 (thay dòng rỗng), để bộ chạy không thay lại. */
+async function sqlHangToaDoi(tu, thanh) {
+  const { DONG_HANG_TOA_RONG, DONG_HANG_TOA_THAT } = await import("../lib/than-600.mjs");
+  return doi(SQL600, DONG_HANG_TOA_RONG, doi(DONG_HANG_TOA_THAT, tu, thanh));
+}
+test("CG11-AC-5 đột biến chỉ đếm cap = 'toa' thì ô phân khu đỏ", { timeout: 180_000 }, async () => {
+  await assert.rejects(async () => kiemHangToa(await sqlHangToaDoi("WHERE r.hang_pct IS NOT NULL AND b.status = 'gan'", "WHERE r.hang_pct IS NOT NULL AND b.status = 'gan' AND r.cap = 'toa'")),
+    /building_ranked ô «căn hộ gan\/vung, hạng phân khu có điểm»: mong 1, thấy 0/);
+});
+test("CG11-AC-5 đột biến bỏ lọc căn hộ thì ô shophouse đỏ", { timeout: 180_000 }, async () => {
+  await assert.rejects(() => kiemHangToa(doi(SQL600, "FILTER (WHERE m.hang_toa AND o.property_type = 'apartment')", "FILTER (WHERE m.hang_toa)")),
+    /building_ranked ô «shophouse gan\/toa, hạng toà có điểm»: mong 0, thấy 1/);
+});
+test("CG11-AC-5 project_ranked không đổi khi có hay không có bảng 147; DB chưa áp 147 thì building_ranked = 0, không lỗi", { timeout: 120_000 }, async () => {
+  const { DONG_HANG_TOA } = await import("../lib/than-600.mjs");
+  assert.ok(DONG_HANG_TOA.test(SQL600), "CG11-AC-5: 600 không còn dòng rỗng «Có hạng cấp toà» cho bộ chạy thay");
+  const ds = [...O_HANG_TOA.map(([, o]) => o), { duAn: true, cap: "du_an" }, { duAn: true, cap: "phan_khu" }];
+  await donSach();
+  for (const o of ds) await tin(o);
+  await lamTuoi();
+  const co = JSON.parse((await dongNgay(NGAY_D))[0].detail);
+  await admin.query(`ALTER TABLE offer_price_rank_toa RENAME TO offer_price_rank_toa_an`);
+  try {
+    await lamTuoi();
+    const khong = JSON.parse((await dongNgay(NGAY_D))[0].detail);
+    assert.equal(khong.project_ranked, co.project_ranked, "CG11-AC-5: project_ranked phải bằng nhau khi có và không có bảng 147");
+    assert.equal(khong.building_ranked, 0, "CG11-AC-5: chưa áp 147 thì building_ranked = 0");
+    assert.equal(co.building_ranked, 2, "CG11-AC-5: có bảng thì building_ranked = 2 (ô toà + ô phân khu)");
+  } finally {
+    await admin.query(`ALTER TABLE offer_price_rank_toa_an RENAME TO offer_price_rank_toa`);
+  }
 });

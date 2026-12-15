@@ -1,0 +1,37 @@
+[xong] s4_args exit=0
+[cho] E10 /dev/vdb1       295G   62G  222G  22% /mnt/lima-colima · tai 15.80/12.75
+[xong] E10 bat_dau=2026-12-05T03:31:50Z exit=0 giay=0 tai=8.91/11.31
+[xong] E2 bat_dau=2026-12-05T03:31:50Z exit=0 giay=0 tai=8.60/11.20
+[xong] E1 bat_dau=2026-12-05T03:31:50Z exit=0 giay=7 tai=8.60/11.20
+[xong] E2b bat_dau=2026-12-05T03:31:58Z exit=0 giay=8 tai=8.07/11.05
+[xong] gc3_app bat_dau=2026-12-05T03:32:07Z exit=0 giay=736 tai=7.46/10.82
+[xong] pipeline_that bat_dau=2026-12-05T03:44:23Z exit=0 giay=2983 tai=7.61/11.29
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 33.10/17.61
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 40.79/22.75
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 41.07/26.05
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 34.10/26.90
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 30.91/27.20
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 29.12/27.21
+[cho] agent /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 26.84/27.15
+[cho] agent /dev/vdb1       295G   65G  218G  23% /mnt/lima-colima · tai 20.70/25.42
+[cho] agent /dev/vdb1       295G   66G  218G  24% /mnt/lima-colima · tai 17.38/23.53
+[cho] agent /dev/vdb1       295G   66G  218G  24% /mnt/lima-colima · tai 14.42/21.56
+[cho] agent /dev/vdb1       295G   63G  221G  23% /mnt/lima-colima · tai 12.11/19.64
+[cho] agent /dev/vdb1       295G   66G  217G  24% /mnt/lima-colima · tai 11.20/17.90
+[cho] agent /dev/vdb1       295G   66G  217G  24% /mnt/lima-colima · tai 11.56/16.64
+[cho] agent /dev/vdb1       295G   66G  217G  24% /mnt/lima-colima · tai 8.25/14.75
+[xong] agent bat_dau=2026-12-05T04:48:16Z exit=0 giay=364 tai=8.26/13.51
+[cho] app /dev/vdb1       295G   62G  221G  22% /mnt/lima-colima · tai 11.62/14.74
+[xong] app bat_dau=2026-12-05T04:55:21Z exit=0 giay=21 tai=7.64/13.04
+[xong] ui_lint_rules bat_dau=2026-12-05T04:55:42Z exit=0 giay=0 tai=6.88/12.51
+[xong] portal_static bat_dau=2026-12-05T04:55:43Z exit=0 giay=0 tai=6.88/12.51
+[xong] pipeline_a bat_dau=2026-12-05T04:55:43Z exit=1 giay=839 tai=6.88/12.51
+[cho] pipeline_b /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 18.53/12.03
+[cho] pipeline_b /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 17.18/12.90
+[cho] pipeline_b /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 15.32/13.15
+[cho] pipeline_b /dev/vdb1       295G   69G  214G  25% /mnt/lima-colima · tai 14.30/13.24
+[xong] pipeline_b bat_dau=2026-12-05T05:13:45Z exit=0 giay=132 tai=9.92/12.38
+[xong] app_ui bat_dau=2026-12-05T05:15:57Z exit=1 giay=660 tai=6.41/9.99
+cay: 0
+[dia-sau] /dev/vdb1       295G   70G  214G  25% /mnt/lima-colima
+XONG 2026-12-05T05:26:58Z

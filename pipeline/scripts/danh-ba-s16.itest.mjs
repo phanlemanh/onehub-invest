@@ -364,7 +364,7 @@ test("DA33-AC-7 chiều đỏ: bỏ tra bí danh S16 trong bước S08 thì mã 
   await moiDuLieu(c, { s08: false });
   await chay(c);
   await moiDuLieu(c, { s16: false });
-  await banDotBien([{ tep: "pipeline/danh-ba-vat-the.mjs", thay: [["phanKhuTheoKhu, s16TheoKhu });", "phanKhuTheoKhu, s16TheoKhu: new Map() });"]] }],
+  await banDotBien([{ tep: "pipeline/danh-ba-vat-the.mjs", thay: [["phanKhuTheoKhu, s16TheoKhu, s09TheoKhu });", "phanKhuTheoKhu, s16TheoKhu: new Map(), s09TheoKhu });"]] }],
     (m) => chayVoi(m, c));
   assert.equal((await theoMa(c, "Q12-11-01")).so_can, 2, "đối chứng thứ tự: đột biến không làm mã chung thành hai căn");
 });

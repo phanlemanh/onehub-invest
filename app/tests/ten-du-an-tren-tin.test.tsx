@@ -308,7 +308,7 @@ test("VT0-AC-6 thứ tự, tổng, công tắc, Badge không đổi; khoá của
   for (const id of ["offer_x_da_duong", "offer_x_da"]) assert.match(chu(the(thuong, id)), /Giá tốt/, `${id}: mất Badge Giá tốt`)
   const { rows, total } = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale")), true)
   assert.equal(total, 4, "tổng chế độ thường")
-  const khoaCu = ["offerId", "kind", "propertyType", "priceVnd", "areaM2", "pricePerm2", "bedrooms", "bathrooms", "stories", "frontageLength",
+  const khoaCu = ["offerId", "kind", "propertyType", "priceVnd", "areaM2", "areaBand", "pricePerm2", "bedrooms", "bathrooms", "stories", "frontageLength",
     "ward", "street", "sellerName", "sellerManyNames", "hasPhone", "phoneInferred", "unverified", "updatedAt", "firstSeenDays", "deal", "projectName"]
   for (const r of rows) assert.deepEqual(Object.keys(r).sort(), [...khoaCu, "marketName"].sort(), `${r.offerId}: khoá dòng`)
   const api = await offers.getPublicOffers(TT, parseOfferFilters(new URLSearchParams("kind=sale")))

@@ -1,0 +1,129 @@
+{
+  "feature_plain": "Người vận hành mở một toà trên trang Căn giá tốt và thấy căn nào rẻ trong chính toà đó (so với căn cùng loại, cùng số phòng ngủ); toà chưa đủ căn thì so ở phân khu và trang nói vì sao; lọc được theo dải tầng.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ xếp hạng giá mỗi tin của một toà đủ 10 căn trong chính toà đó, mỗi căn một phiếu, và gắn nhãn «Giá tốt» khi nằm trong 20% rẻ nhất và rẻ hơn trung vị từ 5%."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ cho tin của toà chưa đủ 10 căn lùi sang so trong phân khu (gồm mọi căn của phân khu), và ghi lý do lùi; phân khu cũng chưa đủ thì giữ hạng cấp dự án như hôm nay."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ ghi tầng của tin (từ danh bạ căn, không thì từ tin rao khi là số) để lọc, mà không chia nhóm so sánh theo tầng."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chạy bước chấm đêm an toàn ở máy chưa có bảng mới, chạy lại cho cùng kết quả, và giữ nguyên hạng cấp dự án đang dùng."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ đếm ô «Có hạng cấp toà» của mốc MS3 gồm cả toà và phân khu, chỉ trên đúng tập tin căn hộ S03 đã gắn toà hay phân khu."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ hiện trên trang một căn câu «So với N căn cùng toà …» kèm «Giá tốt», hoặc câu lùi nêu phân khu hay dự án."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ cho trang Căn giá tốt lọc theo một toà, một phân khu và dải tầng, mỗi căn một dòng, và nói số căn bị ẩn vì chưa rõ tầng."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ đo trên bản chép dữ liệu thật: số tin có hạng cấp toà hoặc phân khu đạt từ 50% số tin S03 căn hộ đã gắn toà hay phân khu."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ chụp màn chạy thật: danh sách toà, lọc tầng, câu so sánh, câu lùi và các trạng thái trống, ở cả sáng và tối."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-8",
+      "p": "Sẽ KHÔNG chạm đường lên cloud, hai API căn giá tốt hay các bảng hạng cấp dự án đang chạy; máy rà và đỏ nếu bị chạm."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Chưa đưa hạng cấp toà lên cloud và cổng Invest (cần lời riêng của anh cho thay đổi trên cloud)."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đổi bảng hạng cấp dự án và các nơi đang đọc nó (lối A, GS đã loại)."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Chưa nối tin S06, S01 vào toà và chưa suy tầng từ mã căn (việc của PL36)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Chưa làm hướng, view, nội thất (CG12) và đo độ đúng của nhãn (CG13)."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Áp lên dữ liệu máy thu chỉ làm sau khi gộp, theo lời áp ở Cổng Bằng chứng."
+    }
+  ],
+  "scope_plain": "Những phần cố ý để sau, mỗi phần có hàng hay lời riêng:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Cấp và cỡ nhóm: toà đủ căn, toà thiếu mà phân khu đủ, cả hai thiếu — AC-1, AC-2 (ma trận viết trước, phép tính độc lập, đột biến phải đỏ)."
+    },
+    {
+      "i": 1,
+      "p": "Nguồn vị trí của tin: gắn toà, gắn phân khu, nút lạ, xung đột, chưa gắn — AC-2, AC-9."
+    },
+    {
+      "i": 2,
+      "p": "Bán và thuê, giá/m² và giá thuê tháng theo phòng ngủ, thiếu diện tích, thiếu loại — AC-1, AC-2."
+    },
+    {
+      "i": 3,
+      "p": "Tầng: từ danh bạ, từ tin dạng số, dạng chữ, không có — AC-3, AC-7, AC-10."
+    },
+    {
+      "i": 4,
+      "p": "Môi trường chạy: máy chưa có bảng, lược đồ khác, chạy lại, tin đổi toà, lỗi giữa chừng — AC-4."
+    },
+    {
+      "i": 5,
+      "p": "Không làm hỏng cái đang chạy: hạng cấp dự án giữ nguyên, các nơi đọc cũ không bị chạm, ca test cũ xanh — AC-4, AC-8, AC-9."
+    },
+    {
+      "i": 6,
+      "p": "Đường đọc: trang một căn, danh sách toà, phân khu, lọc tầng, trạng thái trống, Ops trên cloud — AC-6, AC-7, AC-10."
+    },
+    {
+      "i": 7,
+      "p": "Con số mốc: ô «Có hạng cấp toà» gồm toà và phân khu, ô cấp dự án không đổi — AC-5, AC-9."
+    },
+    {
+      "i": 8,
+      "p": "Ô bỏ có lý do: tin S06, S01 chưa gắn toà; 331 tin gắn nút toà chưa có trong danh bạ chỉ có cấp phân khu."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Tỉ lệ mốc từng đếm cả tin không phải căn hộ ở tử số → đã sửa: tử và mẫu cùng tập, máy in thêm số tin lệch tập (phải bằng 0)."
+    },
+    {
+      "i": 1,
+      "p": "Chưa nói rõ toà đã đủ căn có góp vào nhóm phân khu không → đã chốt: phân khu gom mọi căn, có ca test và đột biến."
+    },
+    {
+      "i": 2,
+      "p": "Ô cơ hội chưa ghi ngưỡng sống/chết → đã điền đề xuất (≥ 50% có hạng, ≤ 3/10 nhãn sai rõ), chờ người chốt."
+    },
+    {
+      "i": 3,
+      "p": "Bước chụp màn thiếu năm trạng thái → đã thêm năm khung chụp."
+    },
+    {
+      "i": 4,
+      "p": "Cách lấy tầng và việc ẩn tin chưa rõ tầng là máy tự chọn → đã chuyển thành câu hỏi Hỏi-3 cho anh."
+    }
+  ],
+  "analyst_plain": "Vòng 4 không đo lại bản trước; mức phân biệt lấy từ vòng 2 (E11 đỏ trên bản trước, các eval khác không đo được ở bản trước vì bảng và trang mới chưa có)."
+}

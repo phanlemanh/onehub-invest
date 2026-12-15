@@ -1,0 +1,79 @@
+{
+ "feature_plain": "Máy báo riêng một điều: kênh S03 còn gửi tin về không. Quá 30 phút ban ngày hay 3 giờ ban đêm không có tin là báo đỏ; mốc 72 giờ về dữ liệu cũ giữ nguyên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ báo đỏ khi ban ngày đủ 30 phút, ban đêm đủ 3 giờ không có tin mới, không sớm một giây."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ đỏ qua 22 giờ nếu kênh đã ngừng từ ban ngày, tới khi có tin mới (tuỳ anh, Hỏi-1)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho cùng kết luận với bộ canh S03 đang chạy ban ngày, và không sửa bộ canh đó."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ in một dòng trong lệnh kiểm độ tươi; kênh ngừng thì lệnh báo lỗi (tuỳ anh, Hỏi-2)."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ nói «không đo được» khi không đọc được dữ liệu, không bao giờ báo nhầm là đang chạy."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ gửi kết quả kèm giờ đo lên phần mềm, và phần mềm đọc lại đúng từng giá trị; chưa màn nào hiện nó."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ thử lại trên 30 ngày thật: đúng ba lần ngừng, không báo nhầm lần nào."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG gửi tên thật của nguồn, đường dẫn máy hay tài khoản; lọt vào là dừng trước khi gửi."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đổi cách tính dữ liệu mới hay cũ, không làm màn lịch; hai việc đó là hàng riêng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi mốc 72 giờ, không làm cho nguồn khác, không vẽ màn, không tự nhắn cho người (VH1 lo)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa bộ canh S03 hay lịch chạy trên máy thu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không chỉnh cho khớp mốc 60 phút ban đêm của VH1; hai phép đo nhìn hai dấu hiệu khác nhau."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Một kiểu chạy lệnh có hai yêu cầu chống nhau; đã ghi rõ từng trường hợp in ở đâu."
+  },
+  {
+   "i": 1,
+   "p": "Phép thử quanh 22 giờ chưa bắt được sai một giây; đã thêm ca."
+  },
+  {
+   "i": 2,
+   "p": "Hai lựa chọn nằm ngoài lời giao; đã đưa thành Hỏi-1 và Hỏi-2 cho anh."
+  },
+  {
+   "i": 3,
+   "p": "Hai bản tính cùng một điều có thể lệch nhau; đã có phép so ở 153 trường hợp. Giờ máy bị sai sang tương lai vẫn che được lúc ngừng, ghi là giới hạn."
+  },
+  {
+   "i": 4,
+   "p": "Số bản thu chưa khớp giữa hai chỗ; đã ghi cách đếm và khoá số."
+  }
+ ],
+ "coverage_plain": [],
+ "decisions_plain": []
+}

@@ -54,6 +54,56 @@
       "tep": "app/tests/registry-s08-luat.test.tsx",
       "ca": "RS8: S08 đã nối đếm hai bảng một lần, tách số nối vào nút ứng viên; chưa nối mang lý do bảng luật; chiều đỏ câu cũ",
       "ly_do": "RS8 chạy trên DB của riêng lượt chép từ máy thu (db/db-thu.sh oneinvest_suite_rs8 --chay); CI không cấp DATABASE_URL cho DB đó"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 S07, S16 co dong, da nap bang tap ban ghi, da noi bang project_links",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links lan project_links",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 S09 theo tap DA42: da nap, da noi doc tu project_links S09; DA3 khong doi dong S09",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 S09 tap cu: ma chi co o v_s09_du_an_moi hien dong rieng, khong cong vao o, ma co o hai tap dem mot lan",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 S10 hien rieng, khong cong vao o; S06, S08 nhu truoc",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 o dung ra tren man bang tong nam nguon, khong cong S10, khong cong S09 tap cu",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 chieu do: cong moi nguon vao o thi ca S10 do",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 chieu do: tinh dong S09 tap cu vao o thi ca tap-cu do",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 danh sach chua noi mang ly do cua dong project_links tung ma (S07, S10, S16)",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
+    },
+    {
+      "tep": "app/tests/registry-nguon-chua-noi.test.tsx",
+      "ca": "BN-AC-8 S07 dem mot lan trong danh sach chua noi",
+      "ly_do": "cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu"
     }
   ],
   "pipeline": [
@@ -234,6 +284,43 @@
       "tep": "agent/tests/context-resolver.test.ts",
       "ca": "AC-9 chỉ kết quả land đổi trên tin thật của DB local",
       "ly_do": "cần tin thật ở DB local (0 tin trên DB trống)"
+    }
+  ],
+  "data-api": [
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-1 ảnh từ bảng ánh xạ",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-2 lưới chặn URL nguồn",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-3 đóng khi thiếu",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/anh-kho-rieng.test.ts",
+      "ca": "PB4-AC-4 hợp đồng khoá ảnh",
+      "ly_do": "cần tin bán, thuê thật và dòng media ở DB thử chép máy thu (DB trống của CI: 0 tin, 0 dòng media) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/dong-ba-route.test.ts",
+      "ca": "DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02",
+      "ly_do": "cần toà có căn ở danh bạ của DB thử chép máy thu (DB trống của CI: 0 toà) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/listings-tham-so.test.ts",
+      "ca": "PB20-AC-1 bedroomsTotal ở biên",
+      "ly_do": "cần dòng bảng hạng giá offer_price_rank và tin thật ở DB thử chép máy thu (DB trống của CI: 0 dòng) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
+    },
+    {
+      "tep": "data-api/test/listings-tham-so.test.ts",
+      "ca": "PB20-AC-2 minBelowMedianPct ở biên",
+      "ly_do": "cần dòng bảng hạng giá offer_price_rank và tin thật ở DB thử chép máy thu (DB trống của CI: 0 dòng) — gỡ ở hàng HT62 (bay-ca-data-api-tu-cay-du-lieu)"
     }
   ],
   "scripts": [

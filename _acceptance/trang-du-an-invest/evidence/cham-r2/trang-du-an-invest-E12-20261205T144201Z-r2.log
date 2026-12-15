@@ -1,0 +1,25 @@
+▶ slug URL của cây route thật
+  ✔ mọi đoạn tĩnh nằm trong CONTEXT.md hoặc ngoại lệ còn hạn; slug cũ có redirect (5.484291ms)
+✔ slug URL của cây route thật (5.836625ms)
+▶ checkRouteSlugs
+  ✔ route tiếng Anh có trong CONTEXT.md: xanh (0.133417ms)
+  ✔ route tiếng Việt MỚI: đỏ, nêu đúng đoạn (0.142625ms)
+  ✔ đoạn không phải ASCII kebab: đỏ (0.068417ms)
+  ✔ ngoại lệ quá hạn: đỏ; đúng ngày hạn: chưa đỏ (0.0545ms)
+  ✔ đã đổi route nhưng thiếu redirect: đỏ (0.048542ms)
+  ✔ đã đổi route, có redirect vĩnh viễn: chỉ còn nhắc xoá ngoại lệ (0.141791ms)
+  ✔ redirect tạm (permanent: false) không tính (0.073709ms)
+  ✔ slug cũ đã đổi, đã xoá ngoại lệ, còn redirect 301: xanh (0.049458ms)
+  ✔ ngoại lệ trỏ slug đích chưa có trong CONTEXT.md: đỏ (0.0655ms)
+✔ checkRouteSlugs (1.021417ms)
+▶ parseContextSlugs
+  ✔ đọc Slug URL và Slug cũ, bỏ chữ ngoài backtick (0.105708ms)
+✔ parseContextSlugs (0.14975ms)
+ℹ tests 11
+ℹ suites 3
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.859791

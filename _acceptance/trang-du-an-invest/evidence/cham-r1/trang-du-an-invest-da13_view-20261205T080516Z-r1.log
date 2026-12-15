@@ -1,0 +1,24 @@
+✔ DA13-E1/ma-tran-muoi-mot-o (98.962042ms)
+# đột biến «bỏ dao_at IS NULL»: lệch ở daoLuat
+✔ DA13-E1/dot-bien: bỏ dao_at IS NULL (144.844541ms)
+# đột biến «nhận ung-vien»: lệch ở ungVien
+✔ DA13-E1/dot-bien: nhận ung-vien (121.815458ms)
+# đột biến «bỏ vế xã»: lệch ở khongXa
+✔ DA13-E1/dot-bien: bỏ vế xã (138.038417ms)
+# đột biến «chỉ nhận nguồn S08»: lệch ở s09Luat, noiTay, s06Luat
+✔ DA13-E1/dot-bien: chỉ nhận nguồn S08 (174.597375ms)
+✔ DA13-E2/ban-chup-moi-nhat-mot-nguon (73.747ms)
+✔ DA13-E2/dot-bien: đọc mọi bản chụp S08 (109.845709ms)
+✔ DA13-E2/dot-bien: cộng hai nguồn quỹ (109.257125ms)
+✔ DA13-E3/huy-hieu-ma-tran (126.502917ms)
+✔ DA13-E3/dot-bien: đảo thứ tự ưu tiên (108.605416ms)
+✔ DA13-E3/anh-xa-yaml-khop-view (0.378833ms)
+✔ DA13-E3/chu-la-duoc-dem (129.219209ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1425.43375

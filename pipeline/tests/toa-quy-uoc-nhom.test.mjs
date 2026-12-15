@@ -146,7 +146,7 @@ test("GCQ2-AC-9 kịch bản đo không dựng nháp rồi nạp: --nhap chỉ �
 test("GCQ2-AC-9 đối chứng nháp: lệnh đọc tệp nháp đỏ đúng thông điệp (thoát 1), tệp không đọc được thoát 2", () => {
   const lenh = join(import.meta.dirname, "../scripts/toa-quy-uoc-do.mjs");
   const chay = (tep) => spawnSync(process.execPath, [lenh, "--doi-chung-nhap", tep], { encoding: "utf8",
-    env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_gia" } });
+    env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_gia" } });
   const tep = join(import.meta.dirname, "fixtures/gcq2-nhap.json");
   const r = chay(tep);
   assert.equal(r.status, 1, r.stderr);

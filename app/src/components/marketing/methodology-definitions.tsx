@@ -91,7 +91,7 @@ export const OFFER_LABELS: Definition[] = [
     id: "gia-tot",
     question: "Nhãn “Giá tốt”, “Chưa xác minh” và “Cần xác minh” trên căn giá tốt",
     answer:
-      "Máy chấm từ tin rao: giá nằm trong 20% thấp nhất của các căn cùng dự án, cùng loại hình, và thấp hơn trung vị nhóm từ 5%; nhóm so sánh có từ 10 căn. Dòng “So với N căn ở … · thấp hơn trung vị X%” cho biết nhóm và mức chênh. Mọi căn giá tốt đều mang “Chưa xác minh” vì đội chưa gọi người bán. Căn rẻ hơn trung vị quá 35% mang thêm “Cần xác minh” và đứng cuối danh sách; rẻ quá 50% thì không mang nhãn. Đây là chỉ số của tin rao, không phải giá giao dịch.",
+      "Máy chấm từ tin rao: giá nằm trong 20% thấp nhất của các căn cùng dự án, cùng loại hình, và thấp hơn trung vị nhóm từ 5%; nhóm so sánh có từ 10 căn. Dòng “So với N căn ở … · thấp hơn trung vị X%” cho biết nhóm và mức chênh; vế “độ tin cậy” theo số căn đem so, ba mức: thấp khi dưới 20 căn, trung bình từ 20 căn, cao từ 50 căn. Mọi căn giá tốt đều mang “Chưa xác minh” vì đội chưa gọi người bán. Căn rẻ hơn trung vị quá 35% mang thêm “Cần xác minh” và đứng cuối danh sách; rẻ quá 50% thì không mang nhãn. Đây là chỉ số của tin rao, không phải giá giao dịch.",
   },
   {
     id: "the-khong-nhan",

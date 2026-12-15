@@ -7,11 +7,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   countDealOffers,
+  getOfferDealProjects,
   getOfferWards,
+  getProjectNames,
   getPublicOffers,
   hasDealRanks,
   hasPublicOffers,
+  OFFER_PROJECT_FALLBACK,
   type ListingKind,
+  type OfferDealProject,
   type OfferFilters,
 } from "@/lib/offers-public"
 import { slugifyName } from "@/lib/queries"
@@ -36,12 +40,19 @@ export async function OffersRegion({
 }) {
   // Bảng hạng vắng (lược đồ chưa áp 104) thì không có công tắc «Chỉ căn giá tốt», trang chạy như trước (ST-offers-no-rank).
   const ranks = await hasDealRanks()
-  const [{ rows, total, withPhone }, wards, coTin, dealCount] = await Promise.all([
+  const deal = ranks && filters.deal
+  const [{ rows, total, withPhone }, wards, coTin, dealCount, dealProjects] = await Promise.all([
     getPublicOffers(marketId, filters, ranks),
     getOfferWards(marketId, filters.kind),
     hasPublicOffers(marketId, filters.kind),
     ranks ? countDealOffers(marketId, filters) : Promise.resolve(null),
+    // Lựa chọn «Dự án» chỉ có trong chế độ giá tốt (CG14 AC-1); chế độ thường không quét bảng hạng thêm lượt nào.
+    deal ? getOfferDealProjects(marketId, filters.kind) : Promise.resolve([] as OfferDealProject[]),
   ])
+  // Mã trên URL không có trong danh sách lựa chọn: lấy tên nút, không tên thì «dự án đã chọn» (AC-5); số 0 vì không có căn.
+  const thieu = deal ? filters.projects.filter((id) => !dealProjects.some((p) => p.id === id)) : []
+  const tenThieu = thieu.length ? await getProjectNames(thieu) : {}
+  const projects = [...dealProjects, ...thieu.map((id) => ({ id, name: tenThieu[id] ?? OFFER_PROJECT_FALLBACK, n: 0 }))]
   // Thị trường chưa có tin nào (không phải do bộ lọc) — khác «bộ lọc ra 0» (copy-vi.md).
   if (!coTin) {
     return (
@@ -67,7 +78,8 @@ export async function OffersRegion({
       total={total}
       withPhone={withPhone}
       dealCount={dealCount}
-      filters={{ ...filters, deal: ranks && filters.deal, hideSuspect: ranks && filters.hideSuspect }}
+      filters={{ ...filters, deal, hideSuspect: ranks && filters.hideSuspect }}
+      projects={projects}
       wards={wards}
       wardHrefs={wardHrefs}
       marketName={marketName}

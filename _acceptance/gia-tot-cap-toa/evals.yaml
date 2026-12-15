@@ -1,0 +1,102 @@
+schema_version: 1
+slug: gia-tot-cap-toa
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_db
+    paths: [db/migrations/147_*, pipeline/sql/424_offer-price-rank-toa.sql, pipeline/xep-hang-gia.mjs, pipeline/scripts/gia-tot-toa*]
+    expected: "Ca CG11-AC-1 trên DB của riêng lượt (view offer_building/offer_project tạm từ thân thật): một toà 12 căn bán căn hộ (2PN 10, 1PN 2; hai tin một căn) + thuê có m² + thuê 2PN thiếu m² ≥10 căn → cap=toa, nut=building_key; n/trung_vi/p20/hang_pct/duoi_trung_vi_pct bằng tính độc lập (lệch ≤ 0,1) trên phiếu theo căn; nhãn gia-tot đúng tập ≤ p20 ∧ ≥5%; 2PN pn_nhom=2; 1PN pn_lui=true; thuê so trong nhóm thuê; thiếu m² thuoc=gia-thang-pn. Đối chứng dương cùng fixture xanh; bốn đột biến (bỏ 5%, nhóm theo dự án, mỗi tin một phiếu, bỏ PN khỏi nhóm giá tháng) đỏ, thông điệp nêu mã tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_db
+    paths: [pipeline/sql/424_offer-price-rank-toa.sql, pipeline/scripts/gia-tot-toa*]
+    expected: "Ca CG11-AC-2: ma trận viết trước 9 ô (toà <10 + phân khu ≥10; cả hai <10; vùng subzone; vùng building không dòng có subzone tổ tiên; toà nút project; xung_dot; không offer_building; thiếu loại; bán thiếu m²) → một assert mỗi ô về cap/nut/ly_do/có-dòng; n nhóm phân khu gom toà + vùng bằng đếm độc lập; ô toà A 12 + toà B 4 cùng phân khu → tin B cap=phan_khu n=16; đối chứng dương toà ≥10 có cap=toa trong cùng fixture; hai đột biến đỏ nêu mã tin: bỏ bước lùi phân khu, chỉ gom tin lùi vào nhóm phân khu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_db
+    paths: [pipeline/sql/424_offer-price-rank-toa.sql, pipeline/scripts/gia-tot-toa*]
+    expected: "Ca CG11-AC-3: ba tin cùng toà: offer_unit gắn có floor → tang = số danh bạ, tang_nguon=danh-ba; floor_raw '15' → 15/tin; floor_raw 'tầng trung' → NULL/NULL; n, trung_vi nhóm không đổi khi thêm tầng; đột biến chia nhóm theo tầng đỏ với thông điệp ghim «tầng không chia nhóm»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_db
+    paths: [db/migrations/147_*, pipeline/xep-hang-gia.mjs, pipeline/sql/424_offer-price-rank-toa.sql, pipeline/scripts/gia-tot-toa*]
+    expected: "Ca CG11-AC-4: không view offer_building → thoát 0, đúng dòng «chưa có offer_building — bỏ hạng cấp toà»; có view chưa 147 → thoát 0, đúng dòng «chưa áp 147 — bỏ hạng cấp toà»; view ở lược đồ khác public trong search_path → có dòng toa (đột biến dò public.offer_building đỏ); offer_price_rank mọi môi trường bằng từng cột kết quả của xep-hang-gia bản main (trừ computed_at, run_id); chạy lần hai offer_price_rank_toa bằng lần một; tin rời toà → dòng đổi; đột biến ném sau DELETE 424 → cả hai bảng giữ dòng cũ; áp 147 hai lần không lỗi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_db
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/tests/so-moc-s03.itest.mjs, pipeline/scripts/gia-tot-toa*]
+    expected: "Ca CG11-AC-5: DB thử có tin S03 hạng toà, hạng phân khu, dòng lùi không số, tin chỉ hạng dự án + tin S03 shophouse có hạng toà + tin xung_dot → building_ranked của 600 = DISTINCT tin S03 căn hộ gan có hang_pct trong offer_price_rank_toa đếm độc lập (shophouse, xung_dot không đếm); project_ranked bằng lượt không bảng mới; không bảng 147 → building_ranked=0 không lỗi; hai đột biến đỏ nêu số mong và số được: chỉ đếm cap=toa; bỏ lọc căn hộ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_doc
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals, app/tests/gia-tot-toa*]
+    expected: "Ca CG11-AC-6 trên DB của riêng lượt qua lib thật: năm tin viết trước → «So với N căn cùng toà <tên toà> (<tên dự án>), cùng loại (căn hộ), cùng 2PN» + «Giá tốt» với N = n của bảng (đột biến N = số tin đỏ); «cùng 2PN, theo giá thuê tháng»; «Toà chưa đủ 10 căn — so với N căn cùng phân khu <tên>»; «Toà và phân khu chưa đủ 10 căn — xem hạng cấp dự án»; tin không dòng → không khối toà; cặp dương/âm mỗi câu; câu cấp dự án CG10 của cùng tin không đổi; lược đồ không bảng 147 → không lỗi, không khối."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_doc
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals, app/tests/gia-tot-toa*]
+    expected: "Ca CG11-AC-7: building=<toà 1> chỉ dòng cap=toa của toà, mỗi căn một dòng (căn 2 tin soTin=2), xếp hang_pct; floor=10-20 → đúng căn tầng 12, 20 + số căn ẩn vì chưa rõ tầng (đột biến giữ tin chưa rõ tầng đỏ); floor=abc → không lọc + cờ không hợp lệ; subzone=<id> chỉ cap=phan_khu của phân khu; toà có thật 0 hạng → rỗng mang tên toà; khoá lạ → rỗng không tên, không ném; lược đồ không bảng → rỗng không ném."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_ranh
+    paths: [pipeline/scripts/gia-tot-toa*, pipeline/sql/4*, app/src/lib/deals.ts, data-api/src, app/src/app/api/v1/deals]
+    expected: "Công cụ rà ranh giới so điểm tách nhánh: không chạm sync-cloud.mjs, data-api/**, app/src/app/api/v1/deals/**, pipeline/sql/420_*, 422_*, 423_*, 425_*; 0 dòng thêm chứa tên nguồn thật; --doi-chung (cây tạm sửa 423 + thêm dòng tên nguồn giả) đỏ đúng hai lỗi; ca CG10 gia-tot-du-an.test.mjs và gia-tot-du-an-doc.test.tsx chạy trong cùng lệnh, xanh không sửa ca."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg11_do
+    paths: [db/migrations/147_*, pipeline/sql/424_offer-price-rank-toa.sql, pipeline/sql/600_data_flow.sql, pipeline/xep-hang-gia.mjs, pipeline/scripts/gia-tot-toa*]
+    expected: "Bản chép DB máy thu, áp 147, chấm hai lần: bảng đếm cấp × bán/thuê × thước × (nhãn · chỉ số · lùi theo lý do) khớp đếm SQL riêng (lech=0); lần hai = lần một; nhan_nhom_duoi_10=0; sai_khoa=0; offer_price_rank bằng bản trước áp; o2 (building_ranked qua chính câu 600) ≥ 50% o1 (tin S03 căn hộ offer_building gan), cùng tập lọc, in o1, o2, tỉ lệ và ngoai_o1 = 0; in mẫu số; ghi do-may-thu.md; thoát khác 0 khi một điều kiện hỏng, nêu điều kiện; hai đối chứng đỏ đúng: --doi-chung-khoa (nhóm theo dự án → sai_khoa > 0), --doi-chung-phieu (mỗi tin một phiếu → lech > 0)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/app/ops/deals]
+    steps:
+      - "Bản chạy: dev server của worktree này trên một cổng riêng (app/node_modules là thư mục thật để Turbopack dựng CSS), DATABASE_URL trỏ DB thử do `bash pipeline/scripts/gia-tot-toa-db.sh ghi-thu` dựng (bản chép máy thu đã áp 147 và chấm); đăng nhập tài khoản ops thử. KHÔNG tạo hay sửa tệp nào trong cây ngoài evidence/. Che email đăng nhập lúc chụp; che SĐT và mặt người."
+      - "Mở /ops/deals?building=<toà OP1 nhiều dòng cap=toa nhất, chọn bằng SQL trên DB thử> ở 1280 sáng → evidence/E10-step1.png (tiêu đề tên toà + dự án, nhãn «Hạng cấp toà», mỗi căn một dòng)"
+      - "Thêm &floor=<dải có ít nhất một căn biết tầng> → evidence/E10-step2.png (chỉ căn trong dải, dòng số căn ẩn vì chưa rõ tầng)"
+      - "Mở trang một căn của một tin nhãn gia-tot cap=toa ở 1280 tối → evidence/E10-step3.png (câu «So với N căn cùng toà …», «Giá tốt», N khớp bảng)"
+      - "Mở trang một căn của một tin cap=phan_khu ly_do=toa-duoi-10 ở 1280 tối → evidence/E10-step4.png (câu lùi nêu phân khu)"
+      - "Mở /ops/deals?building=khong-co-toa ở 1280 sáng → evidence/E10-step5.png (trạng thái trống «Không tìm thấy toà», nút bỏ lọc)"
+      - "Mở /ops/deals?building=<toà có thật 0 dòng cap=toa, chọn bằng SQL> ở 1280 tối → evidence/E10-step6.png (trạng thái «Toà chưa đủ căn để xếp hạng», link lên phân khu và dự án)"
+      - "Mở /ops/deals?building=<toà của bước 1>&floor=<dải không căn nào> ở 1280 sáng → evidence/E10-step7.png (trạng thái trống, nút «Bỏ lọc tầng», số căn ẩn vì chưa rõ tầng)"
+      - "Mở /ops/deals?building=<toà của bước 1>&floor=abc ở 1280 sáng → evidence/E10-step8.png (dòng báo «Dải tầng không hợp lệ», danh sách không lọc)"
+      - "Mở /ops/deals?subzone=<phân khu có nhiều dòng cap=phan_khu nhất> ở 1280 tối → evidence/E10-step9.png (nhãn «Hạng cấp phân khu», mỗi căn một dòng)"
+      - "Mở trang một căn của một tin ly_do=toa-pk-duoi-10 ở 1280 sáng → evidence/E10-step10.png (câu «Toà và phân khu chưa đủ 10 căn — xem hạng cấp dự án»)"
+    expected: "Mười khung trên bản chạy trỏ DB thử của AC-9, CSS thật: danh sách toà, lọc tầng có số căn ẩn, câu cấp toà + «Giá tốt», câu lùi phân khu, trạng thái trống khoá lạ, toà chưa đủ căn có link lên, lọc tầng rỗng có «Bỏ lọc tầng», dải tầng sai có dòng báo, danh sách phân khu, câu lùi về dự án; con số khớp dòng offer_price_rank_toa; đọc được ở sáng và tối."
+    evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/sql/600_data_flow.sql, pipeline/xep-hang-gia.mjs, pipeline/scripts/gia-tot-toa*, db/migrations/147_*]
+    expected: "exit 0; 30 ca dữ liệu thật của bộ pipeline xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ — S4 vòng 2 không chạy được vì suite pipeline_that vượt trần chờ 30 phút mặc định của tác tử chấm (khuôn E9 của api-markets-khong-tra-so-s02)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

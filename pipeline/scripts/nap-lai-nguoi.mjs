@@ -9,6 +9,8 @@
 // 0 gộp khác nguồn, lượt 2 gộp 0; hai đối chứng trong SAVEPOINT: luật lỏng phải sinh người hai SĐT, gộp sai phải bị kiểm đích bắt.
 // cong-tac-gop-nguoi-dem: lượt 0 công tắc tắt (gộp 0, gop_cho = N1 chưa gộp) → bật trong giao dịch → lượt 1 gộp như trên;
 // đối chứng bước đêm ép gộp ở lượt 0 (SAVEPOINT) phải gộp > 0.
+// NG0: N1 và kiểm đích phủ mọi nguồn của luật gộp (NGUON_N1 = NGUON_GOP, có S06: người gửi S06 là tài khoản seller_ref của tin mang
+// số có dấu trực tiếp). soN1, gopSaiDich xuất ra để ca NG0-AC-7 chấm trên fixture.
 // Exit 0 = đạt; 1 = lượt 2 khác 0, số lượt 2 khác lượt 1, đối chứng không ném, sellers thiếu người, hay một kiểm HD13 hỏng;
 // 2 = lỗi / điều kiện dương không đạt (một nguồn có 0 người). `--doi-chung-hong`: đối chứng gọi bộ dựng CÓ tra bí danh
 // (phá thử thước — phải thoát 1).
@@ -18,11 +20,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-import { CONG_TAC_GOP, KHOA_DANH_BA, chotDbThuNguoi, dungNguoi, ghiCongTac, sellersThieuNguoi } from "../lib/danh-ba-nguoi.mjs";
+import { CONG_TAC_GOP, KHOA_DANH_BA, RULE_TRUC_TIEP, chotDbThuNguoi, dungNguoi, ghiCongTac, sellersThieuNguoi } from "../lib/danh-ba-nguoi.mjs";
 import { napPhatBieu } from "../lib/nap-045.mjs";
 import { napSdtE164 } from "../lib/nap-060.mjs";
 import { loadStgPosts } from "../lib/test-posts.mjs";
-import { NGUON as NGUON_N1, KIEU_BI_DANH_SDT, tinhSo } from "../do-danh-ba-sdt.mjs";
+import { NGUON_N1, KIEU_BI_DANH_SDT, SQL_TIN_SD5, tinhSo } from "../do-danh-ba-sdt.mjs";
 import { buocDem } from "../refresh-bait-gap.mjs";
 import { runTransformChotot } from "../transform-chotot.mjs";
 import { runTransformFb } from "../transform-fb.mjs";
@@ -47,11 +49,13 @@ const inDem = (d) => NGUON.map((s) => `${s} nguoi=${d[s].nguoi} bi_danh=${d[s].b
 // ---- HD13: thước gộp theo SĐT ----
 const KENH_N1 = { S03: "zalo", S05: "facebook" };
 
-/** Đầu vào của tinhSo đọc trong giao dịch đang mở (docDuLieu của do-danh-ba-sdt tự BEGIN/COMMIT nên không dùng được ở đây). */
-async function soN1(c, { boQuaGop = false } = {}) {
-  const { rows: tin } = await c.query(`SELECT source, seller_phone, seller_phone_hash, post_ids FROM sale_offers WHERE source = ANY ($1)`, [NGUON_N1]);
+/** Đầu vào của tinhSo đọc trong giao dịch đang mở (docDuLieu của do-danh-ba-sdt tự BEGIN/COMMIT nên không dùng được ở đây).
+ * NG0: tin đọc bằng đúng câu của N1 đêm (SQL_TIN_SD5 — số suy qua người đăng là NULL, có seller_ref và dấu số cho S06); bài chỉ
+ * đọc cho nguồn có kênh bài (S03, S05). */
+export async function soN1(c, { boQuaGop = false } = {}) {
+  const { rows: tin } = await c.query(SQL_TIN_SD5, [NGUON_N1]);
   const bai = {};
-  for (const nguon of NGUON_N1) {
+  for (const nguon of NGUON_N1.filter((s) => KENH_N1[s])) {
     const { posts } = await loadStgPosts(c, KENH_N1[nguon]);
     bai[nguon] = new Map(posts.map((p) => [p.post_id, { sender_id: p.sender_id, text: p.text }]));
   }
@@ -66,8 +70,9 @@ async function soN1(c, { boQuaGop = false } = {}) {
 /**
  * Lần gộp (sự kiện gop sau id mốc) mà đích không phải người tài khoản của đúng một người gửi — người gửi rút thẳng từ tin sống
  * mang SĐT ấy + stg_zalo_posts, không qua bộ dựng. Đích đọc ở parties.merged_into và phải bằng related_keys[1] của sự kiện.
+ * NG0: tin S06 — người gửi là phần số của seller_ref `ct:<số>`, chỉ khi số trên tin mang dấu trực tiếp.
  */
-async function gopSaiDich(c, sauId) {
+export async function gopSaiDich(c, sauId) {
   const { rows } = await c.query(`
     WITH ev AS (
       SELECT e.object_key AS ks, e.related_keys[1] AS ka_ev, p.merged_into AS ka, p.source
@@ -75,12 +80,18 @@ async function gopSaiDich(c, sauId) {
        WHERE e.kind = 'gop' AND e.id > $1 AND p.status = 'merged'),
     so AS (SELECT ev.*, a.value AS so FROM ev JOIN registry_aliases a ON a.object_key = ev.ks AND a.kind = 'sdt' AND a.retired_at IS NULL),
     gui AS (
-      SELECT so.ks, array_agg(DISTINCT z.sender_id) AS nguoi
+      SELECT so.ks, array_agg(DISTINCT g.nguoi) AS nguoi
         FROM so JOIN sale_offer_records o ON o.source = so.source AND o.seller_phone = so.so AND o.retired_at IS NULL
-        CROSS JOIN LATERAL unnest(o.post_ids) AS pid
-        JOIN LATERAL (SELECT sender_id FROM stg_zalo_posts z
-                       WHERE z.post_id = pid AND z.agent_id = CASE so.source WHEN 'S03' THEN 'openclaw-hook' ELSE 'apify-facebook' END
-                       ORDER BY captured_at DESC LIMIT 1) z ON z.sender_id IS NOT NULL
+        CROSS JOIN LATERAL (
+          SELECT z.sender_id AS nguoi FROM unnest(o.post_ids) AS pid
+            JOIN LATERAL (SELECT sender_id FROM stg_zalo_posts z
+                           WHERE z.post_id = pid AND z.agent_id = CASE so.source WHEN 'S03' THEN 'openclaw-hook' ELSE 'apify-facebook' END
+                           ORDER BY captured_at DESC LIMIT 1) z ON z.sender_id IS NOT NULL
+           WHERE so.source <> 'S06'
+          UNION ALL
+          SELECT substring(o.seller_ref FROM '^ct:([0-9]+)$')
+           WHERE so.source = 'S06' AND o.field_provenance->'seller_phone'->>'rule_id' = '${RULE_TRUC_TIEP}'
+             AND o.seller_ref ~ '^ct:[0-9]+$') g
        GROUP BY so.ks)
     SELECT so.ks, so.ka, so.ka_ev, gui.nguoi,
            (SELECT array_agg(a.object_key) FROM registry_aliases a

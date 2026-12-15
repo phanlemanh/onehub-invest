@@ -1,0 +1,17 @@
+VH4 vòng 3 — đối chứng ca SL-AC-4 (app/tests/so-lenh.test.tsx, hồ sơ so-lenh-bo-ap) ở fe126b0cd8921918a9447b1cb84aece6115555dd, M5, 09/12
+
+Ca đo: SL-AC-4 cấp một token scope «ops:read» bằng scripts/cap-token-may.mjs thật (app/tests/so-lenh.test.tsx:236, capToken("may-thu-doc", "ops:read")) để thử lời gọi «token thiếu scope ops:pull» bị từ chối. capToken đòi bộ cấp thoát 0 (dòng 108).
+Nhánh: c9b465b0 (vòng 2) đổi bộ cấp sang danh sách cho phép SCOPE_CHO_PHEP = [ops:pull, ops:dead-man]; «ops:read» bị từ chối, thoát 2.
+
+1) Trên nhánh (lượt tay tay-r3-SLAC4-20261209T113712Z, chạy nhắm --test-name-pattern=SL-AC-4): thoát 1
+     AssertionError [ERR_ASSERTION]: cap-token-may: thiếu hoặc sai --scope (chỉ nhận: ops:pull, ops:dead-man)
+     2 !== 0
+   cùng lỗi trong app_ui trọn tay-r3-APPUI-20261209T104600Z (1411 ca: 1395 qua, 2 đỏ — SL-AC-4 và ON12-AC-5).
+
+2) Đối chứng: bản chép app/src, app/tests, scripts của fe126b0c vào thư mục tạm, chỉ thay scripts/cap-token-may.mjs bằng bản origin/main (8cfbb2cf3; diff với main rỗng), pipeline và db nối về worktree. Cùng lệnh: thoát 0
+   ✔ SL-AC-4 kéo bằng token máy: đúng lệnh, đúng thứ tự; sáu lời gọi xấu không đổi gì (430.448792ms)
+   ℹ pass 1
+   ℹ fail 0
+
+Kết luận: đỏ do nhánh — đúng một tệp khác (scripts/cap-token-may.mjs) làm ca đổi đỏ sang xanh. Vòng 2 không bắt được vì chỉ chạy nhắm VT-AC-8 và hai tệp test scripts, không chạy app_ui trọn.
+Hướng sửa thuộc P3/GS (người chấm không sửa): SL-AC-4 là phép đo đã ký của hồ sơ khác; đổi scope cấy trong test sang một scope cấp được nhưng không phải ops:pull (vd ops:dead-man) giữ nguyên ý ca «token có thật mà thiếu scope» — cần GS phán vì chạm test đã ký.

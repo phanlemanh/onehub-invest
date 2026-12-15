@@ -1,0 +1,17 @@
+
+> one-invest-collector@0.1.0 build
+> tsc -p tsconfig.json && cp -R src/test/fixtures dist/test/
+
+media: 2 hậu tố mặc định + 0 hậu tố thêm từ máy
+media: 2 hậu tố mặc định + 0 hậu tố thêm từ máy
+✔ album-meta: hợp lệ → meta.albumMeta nguyên vẹn; manifest kênh S03 ghi schemaVersion 6 (4.763958ms)
+✔ album-meta: không có albumMeta → item như cũ (meta không có khoá mới) (1.906583ms)
+✔ album-meta: kênh KHÁC S03 (SnapshotWriter mặc định) giữ SNAPSHOT_SCHEMA_VERSION cũ, khác số của kênh S03 (1.167584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.919459

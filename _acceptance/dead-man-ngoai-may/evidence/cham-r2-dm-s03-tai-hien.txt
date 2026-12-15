@@ -1,0 +1,12 @@
+lượt 0 (T+30′, tuổi facts 5′): dm-facts=giu dm-s03=giu
+lượt 1 (T+60′, tuổi facts 5′): dm-facts=giu dm-s03=giu
+lượt 2 (T+90′, tuổi facts 5′): dm-facts=giu dm-s03=mo
+lượt 3 (T+120′, tuổi facts 5′): dm-facts=giu dm-s03=giu
+lượt 4 (T+150′, tuổi facts 35′): dm-facts=giu dm-s03=giu
+lượt 5 (T+180′, tuổi facts 65′): dm-facts=giu dm-s03=giu
+lượt 6 (T+210′, tuổi facts 95′): dm-facts=mo dm-s03=giu
+lượt 7 (T+240′, tuổi facts 125′): dm-facts=giu dm-s03=giu
+lượt 8 (T+270′, tuổi facts 5′): dm-facts=dong dm-s03=giu
+lượt 9 (T+300′, tuổi facts 5′): dm-facts=giu dm-s03=giu
+TỔNG: issue dm-s03 đã mở = 1 cho MỘT chuỗi đứt (S03 không nối lại lần nào)
+đóng issue #2 với lời: «Đã hồi theo lượt dead-man.» (khoá canh-bao-khoa: dm-facts)

@@ -1,0 +1,31 @@
+schema_version: 1
+feature_slug: ms6-ac1-ung-vien
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ms6_db
+    paths: [pipeline/tests/noi-du-an-s06.itest.mjs, pipeline/noi-du-an-s06.mjs, pipeline/noi-du-an-s08-luat.mjs, pipeline/lib/s09-dung.mjs, db/migrations/**]
+    expected: "exit 0; ca MS6-AC-1 xanh; dòng chẩn đoán «nút ứng viên theo nguồn: S06=… S08=… S09=…» không có «không nguồn»; mọi ca khác của tệp xanh như trước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ms6_db
+    paths: [pipeline/tests/noi-du-an-s06.itest.mjs]
+    expected: "Trong MS6-AC-1: cấy nút mot_loi_khai không nguồn thì câu đếm ra 1, cấy thêm nút suy_ra_manh có nguồn S06 thì ra 2; giao dịch ROLLBACK."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ms6_db
+    paths: [pipeline/tests/noi-du-an-s06.itest.mjs, db/migrations/100_ma_du_an_s06_nut.sql]
+    expected: "Trong MS6-AC-1: áp 100 hai lần cùng dấu lược đồ; CHECK object_key, project_links và rào chỉ-thêm giữ như trước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ms6_db
+    paths: [pipeline/tests/noi-du-an-s06.itest.mjs, db/migrations/100_ma_du_an_s06_nut.sql]
+    expected: "Trong MS6-AC-1: bản phá 100 áp NOT VALID không lỗi; INSERT node:<id> mới bị từ chối đúng registry_aliases_object_key_check; dòng chẩn đoán «registry_aliases trước/sau đối chứng: N/N» hai số bằng nhau."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
