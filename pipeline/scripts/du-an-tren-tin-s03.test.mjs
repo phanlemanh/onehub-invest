@@ -13,7 +13,7 @@ import pg from "pg";
 
 import { ASSERTION_FIELD, ASSERTION_METHOD, EVIDENCE_TIER } from "../lib/vocab.generated.mjs";
 import { LOP, LY_DO_RUT, RULE, tinhDuAn } from "../lib/du-an-tren-tin-s03.mjs";
-import { MAY_CHU, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { MAY_CHU, khoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 
 const PIPE = join(import.meta.dirname, "..");
 const LIB = join(PIPE, "lib/du-an-tren-tin-s03.mjs");
@@ -44,11 +44,9 @@ const that = () => import(pathToFileURL(LENH).href);
 // ---------- DB thử: một DB mẫu dựng từ migration, mỗi ca nhân bản một DB (field_assertions chỉ thêm, không xoá được) ----------
 const db = {};
 const moi = [];
+const kho = khoDbThu();
 async function moDb(k, opts) {
-  const url = await taoDbThu(TEN(k), opts);
-  const c = new pg.Client({ connectionString: url });
-  await c.connect();
-  db[k] = c;
+  db[k] = await kho.noi(await kho.tao(TEN(k), opts));
 }
 async function quanTri(sql) {
   const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres` });
@@ -57,13 +55,18 @@ async function quanTri(sql) {
 }
 before(async () => {
   if (BO_DB) return;
-  await Promise.all([taoDbThu(TEN("mau")), moDb("truoc", { hetSo: 95 }), moDb("trong", { hetSo: 44 })]);
-});
+  await kho.tao(TEN("mau"));
+  await moDb("truoc", { hetSo: 95 });
+  await moDb("trong", { hetSo: 44 });
+}, { timeout: 1_800_000 });
 after(async () => {
-  for (const [k, c] of Object.entries(db)) { await c.end().catch(() => {}); await xoaDbThu(TEN(k)); }
-  for (const c of moi) { await c.c.end().catch(() => {}); await xoaDbThu(c.ten); }
-  await xoaDbThu(TEN("mau"));
+  // Đóng mọi kết nối trước, rồi mới xoá DB; một lệnh xoá ném lỗi không được bỏ qua kho.dong() (kết nối còn mở thì tiến trình treo).
+  for (const c of moi) await c.c.end().catch(() => {});
+  const loi = [];
+  await kho.dong().catch((e) => loi.push(e));
+  for (const c of moi) await xoaDbThu(c.ten).catch((e) => loi.push(e));
   for (const d of tam) rmSync(d, { recursive: true, force: true });
+  if (loi.length > 0) { process.exitCode = 1; throw new AggregateError(loi, `after: ${loi.length} lỗi khi dọn DB thử`); }
 });
 let nCa = 0;
 /** DB sạch cho một ca: nhân bản DB mẫu. */

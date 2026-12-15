@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>chưa có"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>321 việc"]
+  GB --> DG["Đã giao<br/>322 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>202 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -350,6 +350,7 @@ flowchart TD
 - Lập trình viên của khách API gọi /v1/me bằng khoá của mình và thấy lớp dữ liệu được mở, hạn mức lượt gọi và tin có liên hệ mỗi ngày, lượt đã dùng hôm nay và hạn của khoá (`data-api-v1-me`)
 - Dấu lược đồ của bản mẫu DB thử phủ constraint, index, trigger, enum, độ dài kiểu, NOT NULL, DEFAULT, RLS, quyền và schema ngoài public, để bản mẫu dựng lại ngay khi migration đổi những thứ đó (`dau-luoc-do-ban-mau`)
 - DB máy thu chỉ nghe nội bộ (127.0.0.1) và chỉnh tham số Postgres (`db-chi-nghe-noi-bo-va-chinh-postgres`)
+- Bài kiểm dựng DB thử không đỏ oan vì mở cùng lúc, và khi đỏ thì tự thoát, không treo máy (`db-thu-khong-treo`)
 - db-thu chép DB thử từ nguồn chọn được (M5 chép từ bản máy thu), và mọi bản chép đều có thống kê trước khi dùng (`db-thu-nguon`)
 - Suite pipeline của lượt chấm chạy trên cụm Postgres dùng một lần (DB trống chuẩn CI), ca dữ liệu thật tách thành suite kích hẹp, sao lưu bỏ DB thử của suite (`db-thu-tach-khoi-cum-that`)
 - Dữ liệu DB local nằm trong volume có tên — sao lưu, khôi phục kiểm được, chuyển và lùi (`db-vao-volume`)

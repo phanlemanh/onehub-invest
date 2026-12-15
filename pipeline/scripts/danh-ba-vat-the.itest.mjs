@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
-import { GOC, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, apTep, khoDbThu, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 import { SQL as SQL_NGUOI } from "../lib/danh-ba-nguoi.mjs";
 
 const TEN = `oneinvest_dbv_${process.pid}`;
@@ -22,16 +22,14 @@ const K = (tienTo, n) => `${tienTo}_${String(n).padStart(26, "0")}`;
 let db;
 let dbTruoc;
 let db082;
+const kho = khoDbThu();
 before(async () => {
-  const [u, uTruoc, u082] = await Promise.all([taoDbThu(TEN), taoDbThu(TEN_TRUOC, { hetSo: 81 }), taoDbThu(TEN_082, { hetSo: 82 })]);
-  db = new pg.Client({ connectionString: u });
-  dbTruoc = new pg.Client({ connectionString: uTruoc });
-  db082 = new pg.Client({ connectionString: u082 });
-  await Promise.all([db.connect(), dbTruoc.connect(), db082.connect()]);
-});
+  db = await kho.noi(await kho.tao(TEN));
+  dbTruoc = await kho.noi(await kho.tao(TEN_TRUOC, { hetSo: 81 }));
+  db082 = await kho.noi(await kho.tao(TEN_082, { hetSo: 82 }));
+}, { timeout: 1_800_000 });
 after(async () => {
-  await Promise.all([db?.end().catch(() => {}), dbTruoc?.end().catch(() => {}), db082?.end().catch(() => {})]);
-  await Promise.all([xoaDbThu(TEN), xoaDbThu(TEN_TRUOC), xoaDbThu(TEN_082)]);
+  await kho.dong();
 });
 
 const bam = (rows) => createHash("sha256").update(JSON.stringify(rows)).digest("hex");
@@ -707,8 +705,8 @@ test("DBM-AC-5 bước đêm chỉ đúc mã mới của khu đã dựng (qua ph
   assert.deepEqual(await soatAC5(demQuaRbg), []);
   const lan = banChep("lan-khu", [["const khuSlugs = await khuDaDung(c);", "const khuSlugs = [\"q-khu-mot\", \"q-khu-hai\"];"]]);
   assert.ok((await soatAC5(demTrucTiep(lan))).includes("DBM-AC-5 đêm lan sang khu chưa dựng"), "DBM-AC-5 thước không bắt được đêm lan khu");
-  const thua = banChep("duc-thua", [["  const tk = await dung(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });",
-    "  const tk = await dung(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });\n  { const s = (await c.query(\"SELECT building_key FROM buildings LIMIT 1\")).rows[0]; if (s) await c.query(\"INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')\", [`stk_${'Z'.repeat(26)}`, s.building_key]); }"]]);
+  const thua = banChep("duc-thua", [["  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log, dem: true });",
+    "  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log, dem: true });\n  { const s = (await c.query(\"SELECT building_key FROM buildings LIMIT 1\")).rows[0]; if (s) await c.query(\"INSERT INTO stacks (stack_key, building_key, catalog_tier) VALUES ($1, $2, 'xac_minh')\", [`stk_${'Z'.repeat(26)}`, s.building_key]); }"]]);
   assert.ok((await soatAC5(demTrucTiep(thua))).some((l) => l.startsWith("DBM-AC-5 tập khoá mới khác kỳ vọng")), "DBM-AC-5 thước không bắt được khoá thừa");
   const boCha = banChep("bo-cha-phan-khu", [["const khuSlugs = await khuDaDung(c);",
     "const khuSlugs = (await c.query(\"SELECT DISTINCT n.slug FROM buildings b JOIN asset_nodes n ON n.id = b.region_node_id WHERE n.node_type = 'project'\")).rows.map((r) => r.slug);"]]);
