@@ -151,7 +151,7 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 
 | Key | DD 2.1 | Meaning |
 |---|---|---|
-| `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:onehub:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
+| `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
 | `buildingKey` | Building.BuildingKey | opaque `bld_…` key |
 | `buildingName` | Building.BuildingName | building name |
 | `complexName` | Building.ComplexName | sub-zone of the project |

@@ -34,7 +34,7 @@ async function nut(loai, ten, cha = null) {
 async function toa(vung) {
   const k = khoa("bld");
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
-    [k, vung, `urn:onehub:upi:1:VN:VN-HN:${k}`]);
+    [k, vung, `urn:vnre:upi:1:VN:VN-HN:${k}`]);
   return k;
 }
 async function truc(toaKey) {
@@ -51,7 +51,7 @@ async function tin({ pn = 2, a = null, kind = "sale", loai = "apartment", source
                  VALUES ($1, $2, now(), now(), $3, $4, $5, $6, ARRAY[$7])`, [offer_id, kind, source, loai, pn, a, post]);
   return { offer_id, post };
 }
-const dongToa = (post, toaKey) => ({ subject_key: `S03:${post}`, field: "universal_property_id", value: `urn:onehub:upi:1:VN:VN-HN:${toaKey}`,
+const dongToa = (post, toaKey) => ({ subject_key: `S03:${post}`, field: "universal_property_id", value: `urn:vnre:upi:1:VN:VN-HN:${toaKey}`,
   evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-toa@1", rule_id: "ghep-toa-cot", evidence: {} });
 const dongTruc = (post, stack) => ({ subject_key: `S03:${post}`, field: "universal_property_sub_id", value: `${stack}:*`,
   evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-can@1", rule_id: "ghep-can-truc", evidence: {} });
