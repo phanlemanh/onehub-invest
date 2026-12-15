@@ -584,6 +584,7 @@ executors:
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
+    ac4_ban_cu_do: "bash _acceptance/cong-anh-khong-giu-du-lieu/probes/ban-cu-do.sh"   # cong-anh-khong-giu-du-lieu E4 — cong-anh.ts của main trước vòng (không cờ) làm test cổng ảnh đỏ gọi tên cờ; dựng ngoài cây, Gateway giả, không DB, không model thật
     pb35_pham_vi: "node _acceptance/data-api-cau-dem-luot-v1-me/probes/pham-vi.mjs"   # data-api-cau-dem-luot-v1-me E6 — hành vi mã không đổi: dưới data-api/src chỉ dòng mô tả usage.calls của openapi.ts
     pb36_pham_vi: "node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs"   # data-api-doi-ten-vnre E7, E10 — dưới data-api/src chỉ đổi chữ + khuôn khoá + họ khoá; không chạm db/, app Invest
     pb36_duong_day: "node _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs"   # data-api-doi-ten-vnre E9 — tools/sync-public.sh trỏ phanlemanh/vnre-data-api

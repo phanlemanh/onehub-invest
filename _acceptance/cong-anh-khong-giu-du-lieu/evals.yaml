@@ -1,0 +1,45 @@
+schema_version: 1
+feature_slug: cong-anh-khong-giu-du-lieu
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/src/enrich/doc-gop-s03/cau-hinh.ts, agent/tests/cong-anh.test.ts]
+    expected: "exit 0; ca «AC4-AC-1 cờ Gateway trên dây theo từng model» xanh: ba yêu cầu tới Gateway giả, header mã model lần lượt anthropic/claude-haiku-5.5, deepseek/deepseek-v4.1-flash-1017, zai/glm-5.3-flash; mỗi thân có providerOptions.gateway.zeroDataRetention === true và disallowPromptTraining === true; deepEqual(thân.providerOptions, tuyChonGui(mã)) cho từng model VÀ deepEqual với literal viết trong test ({gateway:{zeroDataRetention:true,disallowPromptTraining:true}}, DeepSeek thêm only [\"baseten\"]); lời gọi chạy với ANTHROPIC_API_KEY=khoa-gia trong env mà Gateway giả vẫn nhận đủ ba yêu cầu. Chiều đỏ ở E3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh.test.ts]
+    expected: "exit 0; ca «AC4-AC-2 DeepSeek khoá Baseten và tắt lập luận» xanh: thân DeepSeek có providerOptions.gateway.only deepEqual [\"baseten\"] và reasoning === \"none\"; thân Haiku và GLM không có khoá only trong providerOptions.gateway và không có khoá reasoning ở gốc thân. Chiều đỏ ở E3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh.test.ts]
+    expected: "exit 0; ca «AC4-AC-3 bộ kiểm cờ đỏ khi gỡ cờ» xanh: trên bản sao của chính thân đã ghi ở E1/E2, mỗi lần gỡ một cờ (zeroDataRetention, disallowPromptTraining của cả ba model; only và reasoning của DeepSeek) và mỗi lần đặt cờ boolean thành false, bộ kiểm ném lỗi khớp đúng «AC4 <model> thiếu cờ <tên cờ>»; đối chứng dương: thân nguyên không ném."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ac4_ban_cu_do
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh.test.ts, _acceptance/cong-anh-khong-giu-du-lieu/probes/ban-cu-do.sh]
+    expected: "exit 0; probe dựng git worktree tạm ngoài kho (dưới mktemp -d) ở 0c1199a34dae8185a0daac67786a98c14583e7c9 (main trước vòng, cong-anh.ts không cờ), nối agent/node_modules, chỉ chép đè agent/tests/cong-anh.test.ts của HEAD lên, chạy nó với env đã xoá AI_GATEWAY_API_KEY và mọi khoá model (test tự trỏ Gateway giả) và thấy test thoát khác 0 với dòng «AC4 haiku thiếu cờ zeroDataRetention»; rồi chạy với bản hiện tại và thấy thoát 0; in hai mã thoát; test mới không import ký hiệu nào mà bản 0c1199a3 chưa có (chỉ hoiCong, moHinh, MODEL_CONG, TEN_MODEL, GLM_MODEL, DEEPSEEK_MODEL, tuyChonGui); worktree tạm được gỡ; git status --porcelain của kho trước và sau giống nhau. Chiều đỏ: bản cũ mà test thoát 0, hay đỏ mà không có dòng ghim → probe thoát 1 «AC4 bản cũ không đỏ đúng cờ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.act_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh.test.ts, pipeline/lib/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.test.mjs]
+    expected: "exit 0; mọi ca ACT-AC-4 hiện có (thân chỉ câu hỏi cố định + ảnh; chiều đỏ chữ thêm; model lạ bị từ chối trước khi gọi; ba model đúng ba mã; moHinh trỏ đúng mã Gateway) và ca pipeline/lib/anh-cong-khai.test.mjs xanh; TEN_MODEL deepEqual ba chuỗi chữ viết trong test: gateway:anthropic/claude-haiku-5.5, gateway:deepseek/deepseek-v4.1-flash-1017, gateway:zai/glm-5.3-flash (không đọc từ module)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-1
+    executor: judgment
+    inputs: [agent/src/agents/cong-anh.ts, agent/src/runtime/models.ts, agent/src/agents/vlm-anh-s03.ts, agent/src/enrich/doc-gop-s03/cau-hinh.ts, AGENTS.md]
+    question: "Trong cong-anh.ts, mọi lời gọi generateText của cổng ảnh có mang cờ lấy từ tuyChonGui theo mã Gateway của đúng model đang gọi, có reasoning none cho DeepSeek như vlm-anh-s03.ts, và không có đường gọi nào (nhánh lỗi, model tiêm) gửi ảnh tới Gateway mà bỏ cờ không? Trong models.ts và cong-anh.ts, có nhánh môi trường nào làm haiku, deepseek hay glm đi ra khỏi Vercel AI Gateway (ví dụ gọi thẳng Anthropic) để cờ providerOptions.gateway bị bỏ qua không? Cổng ảnh có gửi thêm gì ngoài câu hỏi cố định và ảnh so với điều luật 6 của AGENTS.md cho phép không?"
+    expected: "PASS khi mọi đường gọi tới model thật mang cờ đúng theo mã, DeepSeek có reasoning none, và nội dung gửi chỉ là câu hỏi cố định + ảnh tới một trong ba model luật 6 cho phép."
+    evidence_required: [run_id, verifier, verified_at, output]
