@@ -425,7 +425,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 1. **kind ↔ RESO**: sale≈Residential*; rent_lt≈ResidentialLease+Monthly;
    STR (rent_st)=local extension. BusinessType(109 ngành nghề) ≠ bán-vs-thuê.
 2. **property_type**: apartment|house|land|room(VN ext)|commercial|unknown.
-3. **Monorepo**: private + subtree/overlay public (tools/sync-public).
+3. **Monorepo**: private + subtree/overlay public (tools/sync-public). *(Chữ cũ: kho công khai trên GitHub từ cuối tháng 10;
+   chế độ kho xem mục 77.)*
 4. **Agent = onehub-ai-agent** (thư mục agent/; 2 vai pipeline+advisor).
 5. **KIẾN TRÚC AGENT** — harness "3 tầng + 1 hợp đồng": TS + Vercel AI
    SDK; runtime loop (ReAct + step budget + hooks + trace JSONL); tools
@@ -1545,6 +1546,33 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       `data-api/db/schema.sql` + `data-api/seed.sql`, `DATA_API_ENVIRONMENT=test`. Hàng PB38 triển khai bản mẫu (sau PB31, PB36).
       Lời này KHÔNG phủ: tạo project, tạo DB cloud, gắn tên miền, cấp khoá thử thật đầu tiên — mỗi bước cần lời riêng của Mạnh.
 
+77. **Kiến trúc ba tầng; khối thu thành kho riêng sau khi đầu ra chuẩn hoá** (15/12; ADR-0020). Việc: chưa có mã · tên ngắn
+    «quy hoạch nền dữ liệu».
+    - **Lời Mạnh** (gõ ở phiên «Refactor onehub-invest repo», giờ UTC): khoảng 01:48Z «Chỉ bất động sản trước»; khoảng 02:04Z
+      «Chốt, ghi vào» cho câu «Chốt tách khối thu thành kho riêng, sau khi chuẩn hoá đầu ra?»; khoảng 02:18Z «Theo khuyến nghị»
+      cho bốn câu còn lại. Lý do tách do Mạnh nêu: «thu biến đổi thường xuyên còn các hạng mục còn lại ít thay đổi. Chỉ cần
+      output đầu ra của thu chuẩn hoá thì nên tách biệt.»
+    - **Sáu điều chốt:**
+      - (1) **Ba tầng** thu → đường ống → sản phẩm (API dữ liệu, cổng Invest, cổng Ops), ba phần khung cắt ngang là điều phối,
+        cửa agent, sổ nguồn; kèm luật ranh giới đích: sản phẩm chỉ đọc bảng tính sẵn và không nhập mã của đường ống; agent gọi
+        model qua một cửa và không ghi thẳng bảng chính.
+      - (2) **Điểm cắt của khối thu là «sau snapshot, trước nạp».** Bước nạp thuộc đường ống. Bảng phân làn trong `AGENTS.md`
+        sửa theo khi làm chặng 2, không sớm hơn.
+      - (3) **Khối thu thành kho riêng, sau bốn việc chuẩn hoá đầu ra:** chốt điểm cắt · hợp đồng thu thành bản máy kiểm có test
+        hai phía · hợp đồng chỉ thêm, không sửa nghĩa cũ · cắt đôi lệnh chạy hằng ngày.
+      - (4) **Kho chính giữ công khai tới khi CI chạy được trên máy nhà, rồi về riêng tư.** Trong lúc chờ, tài liệu chiến lược
+        không đẩy lên kho này.
+      - (5) **Phạm vi: chỉ bất động sản trước.**
+      - (6) **Chặng 2 vào lộ trình sau khi đường găng hiện tại khép,** qua cắt lượt; phần chỉ thêm tài liệu và rào chỉ đo được
+        làm sớm hơn.
+    - **Số làm căn cứ** (30 ngày, 15/11–15/12): khối thu chạm 33 trên 223 lượt vào `main` có đổi mã, trong khi các nhánh `zcode/*`
+      có 241 commit trên 51 nhánh; hợp đồng dữ liệu đổi 4 lượt và chưa có bản máy kiểm. Bảng đầy đủ và lệnh đo ở ADR-0020.
+    - **Xong chặng 2 khi sáu số đạt** (ADR-0020): lượt chạy tra được bằng truy vấn · 0 tệp gọi model ngoài cửa agent · 0 tệp thu
+      ngoài khối thu · 0 chỗ nhập mã trái bảng luật · hợp đồng thu có bản máy kiểm · 0 lệnh hằng ngày nối thu với chế biến.
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh lúc làm): tạo kho thu mới và chế độ của nó; đổi lịch chạy trên máy
+      thu; sửa bảng phân làn; đổi kho chính sang riêng tư và dựng máy chạy CI; cắt việc của chặng 2 vào lộ trình. Không luật an
+      toàn nào đổi, không nấc tự chủ nào được nâng.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1727,7 +1755,8 @@ ADR: 0001 stack · 0002 insight-core · 0003 collector · 0004 đa nguồn ·
 0005 AirDNA hiệu chuẩn · 0006→0007 SPL+SOC · 0008 scope VN · 0009
 boundaries · 0010 bán dài hạn · 0011 RESO-first · 0012 onehub-ai-agent ·
 0013 tin → căn RESO · 0014 Ops cloud đọc số tổng hợp · 0015 đường lệnh kéo một chiều ·
-0016 danh bạ vật thể và người · 0017 Quỹ hàng SaaS riêng, kết nối một chiều có thoả thuận.
+0016 danh bạ vật thể và người · 0017 Quỹ hàng SaaS riêng, kết nối một chiều có thoả thuận ·
+0018 nhãn đọc gộp bài ảnh thành tin · 0019 chép nguyên DB sang M5 · 0020 ba tầng, tách khối thu sau khi chuẩn hoá đầu ra.
 Research nền: investment-pipeline-4-stages (north star) ·
 unified-property-pipeline · decision-models-landscape ·
 agent-harness-survey · agent-memory-survey · reso-standards.
