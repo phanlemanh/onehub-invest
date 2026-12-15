@@ -5,7 +5,7 @@ slug: cong-anh-khong-giu-du-lieu
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [agent]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-15T21:15:38Z
 design_doc: docs/superpowers/specs/2026-12-15-cong-anh-khong-giu-du-lieu-design.md
