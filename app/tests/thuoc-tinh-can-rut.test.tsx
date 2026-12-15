@@ -44,7 +44,7 @@ before(async () => {
   const nut = (await db.query(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta)
     VALUES ('project', 'Q RMHA', 'q-rmha', '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`)).rows[0].id
   await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                  VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [B1, nut])
+                  VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [B1, nut])
   await db.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S16')`, [B1, `${DA}/TOA1`])
   for (const [n, ma] of [[1, "QC1"], [2, "QC2"]] as const) {
     await db.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier) VALUES ($1, $2, '10', $1, 'xac_minh')`, [can(n), B1])

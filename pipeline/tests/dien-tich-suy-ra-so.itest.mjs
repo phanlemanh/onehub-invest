@@ -30,7 +30,7 @@ async function tin({ pn = 2, a = null } = {}) {
   const x = { offer_id: `ht64-${i}`, post: `ht64p${i}` };
   await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, source, property_type, bedrooms, area_m2, post_ids)
                  VALUES ($1, 'sale', now(), now(), 'S03', 'apartment', $2, $3, ARRAY[$4])`, [x.offer_id, pn, a, x.post]);
-  toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:onehub:upi:1:VN:VN-HN:${toaKey}`,
+  toaRows.set(x.post, { subject_key: `S03:${x.post}`, field: "universal_property_id", value: `urn:vnre:upi:1:VN:VN-HN:${toaKey}`,
     evidence_tier: "inferred", method: "e1_rule", method_version: "ghep-toa@1", rule_id: "ghep-toa-cot", evidence: {} });
   await ghiGanToa(c, [...toaRows.values()]);
   return x;
@@ -55,7 +55,7 @@ before(async () => {
   const { rows: [p] } = await c.query(`INSERT INTO asset_nodes (node_type, name, slug, parent_id) VALUES ('project', 'du-an-ht64', 'du-an-ht64', NULL) RETURNING id`);
   toaKey = khoa("bld");
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
-    [toaKey, p.id, `urn:onehub:upi:1:VN:VN-HN:${toaKey}`]);
+    [toaKey, p.id, `urn:vnre:upi:1:VN:VN-HN:${toaKey}`]);
   // Toà, 2 PN: 8 tin có số (một tin lệch để tỉ lệ trúng < 1) + 6 tin đích không số → dải toà phát cho 6 tin.
   for (const a of [50, 52, 55, 56, 58, 60, 62, 90]) await tin({ a });
   for (let i = 0; i < 6; i++) await tin({});
