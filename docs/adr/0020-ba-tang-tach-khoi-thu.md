@@ -51,7 +51,8 @@ Hiện trạng đo trên `main` tại `e6915e95a` (15/12):
    | Sản phẩm | hợp đồng đọc | nhập mã của đường ống; đọc bảng nạp thô; ghi bảng của đường ống |
    | Agent | cửa agent | gọi model ngoài cửa; ghi thẳng bảng chính |
 
-   Hai dòng Sản phẩm và Agent là nguyên văn bảng Mạnh chốt; hai dòng Thu và Đường ống suy từ quyết định 3.
+   Hai dòng Sản phẩm và Agent lấy từ bảng Mạnh chốt (chữ «nền» của bảng gốc viết thành «đường ống» cho khớp ba tầng); hai dòng
+   Thu và Đường ống suy từ quyết định 3.
 
 3. **Điểm cắt của khối thu là «sau snapshot, trước nạp».** Đầu ra của khối thu là snapshot bất biến kèm manifest. Bước nạp vào
    cơ sở dữ liệu thuộc đường ống. Bảng phân làn trong `AGENTS.md` sửa theo khi làm chặng 2, không sớm hơn.
