@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 
-import { GOC, MAY_CHU, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, MAY_CHU, apTep, khoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
 import * as lenh from "./phuong-tu-du-an.mjs";
 
 const MIG = join(GOC, "db/migrations/143_phuong_khong_trai_du_an.sql");
@@ -70,6 +70,7 @@ const DOT = {
 
 // ---------- DB thử ----------
 const moi = [];
+const kho = khoDbThu();
 async function quanTri(sql) {
   const c = new pg.Client({ connectionString: `${MAY_CHU}/postgres` });
   await c.connect();
@@ -78,12 +79,16 @@ async function quanTri(sql) {
 const MAU = ["mau", ...Object.keys(DOT)];
 before(async () => {
   if (BO_DB) return;
-  await Promise.all(MAU.map((k) => taoDbThu(TEN(k), k === "mau" ? {} : { thay: DOT[k]() })));
-});
+  for (const k of MAU) await kho.tao(TEN(k), k === "mau" ? {} : { thay: DOT[k]() });
+}, { timeout: 1_800_000 });
 after(async () => {
-  for (const c of moi) { await c.c.end().catch(() => {}); await xoaDbThu(c.ten); }
-  for (const k of MAU) await xoaDbThu(TEN(k));
+  // Đóng mọi kết nối trước, rồi mới xoá DB; một lệnh xoá ném lỗi không được bỏ qua kho.dong() (kết nối còn mở thì tiến trình treo).
+  for (const c of moi) await c.c.end().catch(() => {});
+  const loi = [];
+  await kho.dong().catch((e) => loi.push(e));
+  for (const c of moi) await xoaDbThu(c.ten).catch((e) => loi.push(e));
   for (const d of tam) rmSync(d, { recursive: true, force: true });
+  if (loi.length > 0) { process.exitCode = 1; throw new AggregateError(loi, `after: ${loi.length} lỗi khi dọn DB thử`); }
 });
 let nCa = 0;
 async function xoa(mau = "mau") {

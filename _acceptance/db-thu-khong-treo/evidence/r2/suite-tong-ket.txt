@@ -1,0 +1,79 @@
+# Dòng tổng kết của 8 suite — vòng 2 db-thu-khong-treo, sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55
+
+[tong-ket] 8 lệnh, đỏ 0: -
+
+## 01-executors_suite_agent
+suite-neu-doi: chạy agent — đổi pipeline/scripts/danh-ba-s09.itest.mjs (+10 tệp trong vùng)
+ℹ tests 432
+ℹ suites 0
+ℹ pass 431
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 277953.04725
+__EXIT=0 · 287.7s
+
+## 02-executors_suite_app
+suite-neu-doi: chạy app — đổi app/tests/hang-gia-doc.test.tsx (+11 tệp trong vùng)
+✖ 5 problems (0 errors, 5 warnings)
+__EXIT=0 · 23.5s
+
+## 03-executors_suite_app_ui
+suite-neu-doi: chạy app_ui — đổi app/tests/hang-gia-doc.test.tsx (+11 tệp trong vùng)
+ℹ tests 1406
+ℹ suites 154
+ℹ pass 1392
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 14
+ℹ todo 0
+ℹ duration_ms 577772.248708
+__EXIT=0 · 587.8s
+
+## 04-executors_suite_pipeline_a
+suite-neu-doi: chạy pipeline_a — đổi LO-TRINH.html (+12 tệp trong vùng)
+ℹ tests 495
+ℹ suites 47
+ℹ pass 474
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 21
+ℹ todo 0
+ℹ duration_ms 292707.841042
+__EXIT=0 · 300.9s
+
+## 05-executors_suite_pipeline_b
+suite-neu-doi: chạy pipeline_b — đổi LO-TRINH.html (+12 tệp trong vùng)
+ℹ tests 977
+ℹ suites 9
+ℹ pass 975
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 207909.413375
+__EXIT=0 · 215.8s
+
+## 06-executors_suite_pipeline_that
+ca dữ liệu thật: không kích — chưa có lần xanh nào trên main
+ca dữ liệu thật: không kích — chưa có lần xanh nào trên main
+__EXIT=0 · 0.1s
+
+## 07-executors_suite_ui_lint_rules
+suite-neu-doi: chạy ui_lint_rules — đổi app/tests/hang-gia-doc.test.tsx
+ℹ tests 165
+ℹ suites 50
+ℹ pass 165
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.439708
+__EXIT=0 · 0.5s
+
+## 08-executors_suite_portal_static
+suite-neu-doi: chạy portal_static — đổi app/tests/hang-gia-doc.test.tsx
+portal-compliance: ĐẠT
+__EXIT=0 · 0.5s
+

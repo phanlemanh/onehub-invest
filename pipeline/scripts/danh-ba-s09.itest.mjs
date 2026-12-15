@@ -9,8 +9,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import pg from "pg";
-import { GOC, apTep, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, apTep, khoDbThu } from "./db-thu-dbv.mjs";
 import { dung } from "../danh-ba-vat-the.mjs";
 import { upiToa } from "../lib/danh-ba-vat-the.mjs";
 import { CAU_CHEN_S09_ITEM, dongItemS09 } from "../lib/s09-du-an.mjs";
@@ -58,19 +57,17 @@ const ITEMS = [
 ];
 
 let db, db096;
+const kho = khoDbThu();
 const nhatKy = [];
 const log = (s) => nhatKy.push(s);
 before(async () => {
-  const [u, u096] = await Promise.all([taoDbThu(TEN), taoDbThu(TEN_096, { hetSo: 96 })]);
-  db = new pg.Client({ connectionString: u });
-  db096 = new pg.Client({ connectionString: u096 });
-  await Promise.all([db.connect(), db096.connect()]);
+  db = await kho.noi(await kho.tao(TEN));
+  db096 = await kho.noi(await kho.tao(TEN_096, { hetSo: 96 }));
   apTep(TEN_096, MIG172);
   for (const c of [db, db096]) await moiKhu(c);
-});
+}, { timeout: 1_800_000 });
 after(async () => {
-  await Promise.all([db?.end().catch(() => {}), db096?.end().catch(() => {})]);
-  await Promise.all([xoaDbThu(TEN), xoaDbThu(TEN_096)]);
+  await kho.dong();
 });
 
 /** Khu, một nút phân khu có sẵn (loại building, như GP «The Beverly»), bốn toà S08 tổng hợp kèm bí danh tên.
@@ -251,6 +248,7 @@ test("DA31-AC-8b bước S08 cho cùng danh bạ như bản trước hàng: chư
   const goc = mkdtempSync(join(tmpdir(), "da31-truoc-"));
   const ten = ["cu", "moi096", "moi097"].map((h) => `${TEN}_${h}`);
   const ds = [];
+  const kho8 = khoDbThu();
   try {
     const base = execFileSync("git", ["-C", GOC, "merge-base", "HEAD", "origin/main"], { encoding: "utf8" }).trim();
     execFileSync("bash", ["-c", `git -C "${GOC}" archive ${base} pipeline | tar -x -C "${goc}"`]);
@@ -259,10 +257,9 @@ test("DA31-AC-8b bước S08 cho cùng danh bạ như bản trước hàng: chư
     // PB37: bản trước hàng đúc mã nhà theo không gian tên của merge-base — DB của nó chỉ áp 172 khi bộ đúc ấy đã sang khuôn mới.
     const { upiToa: ducCu } = await import(join(goc, "pipeline/lib/danh-ba-vat-the.mjs"));
     const cuKhuonMoi = ducCu("VN-HN", "x") === upiToa("VN-HN", "x");
-    const urls = await Promise.all([taoDbThu(ten[0], { hetSo: 96 }), taoDbThu(ten[1], { hetSo: 96 }), taoDbThu(ten[2])]);
+    for (const [i, opts] of [{ hetSo: 96 }, { hetSo: 96 }, {}].entries()) ds.push(await kho8.noi(await kho8.tao(ten[i], opts)));
     if (cuKhuonMoi) apTep(ten[0], MIG172);
     apTep(ten[1], MIG172);
-    for (const u of urls) { const c = new pg.Client({ connectionString: u }); await c.connect(); ds.push(c); }
     for (const [i, c] of ds.entries()) { await moiKhu(c, i === 0 ? ducCu : upiToa); await moiS08(c); }
     const o = { khuSlugs: [KHU], isoTheo: () => "VN-HN", log: () => {}, runId: "da31-itest" };
     await dungCu(ds[0], o);
@@ -276,8 +273,7 @@ test("DA31-AC-8b bước S08 cho cùng danh bạ như bản trước hàng: chư
     assert.deepEqual(tk2.s09.bo_qua_khu, [KHU]);
     assert.deepEqual(await anhChuan(ds[2]), cu, "DA31-AC-8b khu không có dòng S09: danh bạ khác bản trước hàng");
   } finally {
-    await Promise.all(ds.map((c) => c.end().catch(() => {})));
-    await Promise.all(ten.map((t) => xoaDbThu(t)));
+    await kho8.dong();
     rmSync(goc, { recursive: true, force: true });
   }
 });
