@@ -99,6 +99,12 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   có enum viết tay ngoài sổ (8 ngoại lệ có lý do ở `enums_lint_allow`); `--check-db` so `ref_lookup`/`ref_field_lookup`
   (migration 043, chỉ local) và CHECK với sổ; `--check-field-targets` khoá tên trường FIELD_TARGET (G3) theo
   `canonical.fields`.
+- Sổ thực thể (BT2, `_acceptance/so-thuc-the`, 16/12): `pipeline/so-thuc-the/so-thuc-the.yaml` khai 12 thực thể lõi (nguồn,
+  snapshot, tin, căn, toà, phân khu, dự án, khu vực, người, tổ chức, ảnh, phát biểu) — định nghĩa một câu, nơi giữ, khoá, 19
+  quan hệ, tên RESO, ADR, thuật ngữ CONTEXT.md. Sổ chỉ được kiểm, không sinh mã: `node pipeline/so-thuc-the/kiem.mjs` đỏ khi
+  sổ nhắc bảng, cột, khoá, giá trị lọc hay khoá ngoại không có trong DB dựng từ migration, hay thuật ngữ, RESO, ADR, trường phát
+  biểu không có; chỉ nhận DB thử `oneinvest_suite_*` (hay CI). Quan hệ khoá ngoại tới dự án, phân khu (chung `asset_nodes`) chỉ
+  kiểm tới bảng. Thuật ngữ mới «Tổ chức»: chưa có khoá, chủ đầu tư là phát biểu `builder_name`.
 - Nạp lại không xoá (PL14, `_acceptance/nap-lai-khong-xoa`, migration 044): `sale_offers`/`listings` là VIEW sống
   (`retired_at IS NULL`) trên bảng bản ghi `sale_offer_records`/`listing_records` — chỗ đọc không đổi, chỉ đường ghi biết
   bảng bản ghi. Tin vắng lượt nghỉ (`het_trong_luot`/`doi_khoa`), listing ngoài phường nghỉ (`ngoai_phuong`); không câu
