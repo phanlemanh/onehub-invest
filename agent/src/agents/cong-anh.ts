@@ -49,14 +49,18 @@ function dongNgoac(raw: string, i: number): number {
 
 /** Object JSON duy nhất trong câu trả lời (AC5). Duyệt từng `{`, cắt tới `}` khớp, gom mọi object parse được (không phải mảng;
  *  object con nằm trong object đã nhận không đếm riêng). Đúng một → trả nó; không có hay từ hai trở lên → null — đóng khi lỗi: model
- *  nhắc lại mẫu ảnh sạch rồi mới trả object có cờ true thì không được lấy object đầu. Pipeline coi null là sai khuôn → loi_model. */
+ *  nhắc lại mẫu ảnh sạch rồi mới trả object có cờ true thì không được lấy object đầu. Pipeline coi null là sai khuôn → loi_model.
+ *  AC-7 (vòng 2): khối mở bằng `{` rồi nháy kép (dạng khoá JSON) mà không đóng hay không parse được → null, không lấy object đọc
+ *  được bên cạnh (thừa phẩy, thiếu ngoặc đóng sau mẫu ảnh sạch). Ngoặc của chữ thường (`{ngoặc}`) vẫn bỏ qua. */
+const DANG_KHOA_JSON = /^\{\s*"/;
 export function docJson(raw: string): unknown {
   const gom: unknown[] = [];
   for (let i = raw.indexOf("{"); i >= 0 && i < raw.length; i = raw.indexOf("{", i + 1)) {
+    const dangJson = DANG_KHOA_JSON.test(raw.slice(i));
     const j = dongNgoac(raw, i);
-    if (j < 0) continue;
+    if (j < 0) { if (dangJson) return null; continue; }
     let v: unknown;
-    try { v = JSON.parse(raw.slice(i, j + 1)); } catch { continue; }
+    try { v = JSON.parse(raw.slice(i, j + 1)); } catch { if (dangJson) return null; continue; }
     if (v === null || typeof v !== "object" || Array.isArray(v)) continue;
     gom.push(v);
     i = j;

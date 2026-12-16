@@ -176,3 +176,60 @@ test("AC5-AC-6 kiemCong → hoiCong → Gateway giả: ảnh sạch rào json ra
   const hai = await xet({ text: 'Mẫu: {"giay_to": false, "lo_nguon": false, "quote": ""}\n{"giay_to": true, "lo_nguon": false, "quote": "sổ hồng"}', finish: "stop" });
   assert.equal(hai.d.ket_qua, "loi_model", "AC5-AC-6 mẫu sạch rồi cờ true không được công khai");
 });
+
+// AC-7 (vòng 2, Ngoài-1 Mạnh chọn «nâng phạm vi sửa ngay» 16/12): khối mở bằng { rồi nháy kép (dạng khoá JSON) mà không parse
+// được thì đóng — không lấy object đọc được bên cạnh. Ngoặc chữ thường vẫn bỏ qua như AC-4.
+const SAU_SACH = 'Mẫu: {"giay_to": false, "lo_nguon": false, "quote": ""}\nKết quả: ';
+const MA_TRAN_HONG: [string, string, unknown][] = [
+  ["thừa phẩy sau mẫu sạch", SAU_SACH + '{"giay_to": true, "lo_nguon": false, "quote": "sổ hồng",}', null],
+  ["thiếu ngoặc đóng sau mẫu sạch", SAU_SACH + '{"giay_to": true, "lo_nguon": false, "quote": "sổ hồng"', null],
+  ["hỏng trước object sạch", '{"giay_to": true, "lo_nguon": false, "quote": "sổ",}\n{"giay_to": false, "lo_nguon": false, "quote": ""}', null],
+  ["hỏng có khoảng trắng sau ngoặc mở", '{ "giay_to": true, }\n{"giay_to": false, "lo_nguon": false, "quote": ""}', null],
+  ["ngoặc chữ thường rồi object", 'Ảnh không có {ngoặc} gì: {"giay_to": false, "lo_nguon": false, "quote": ""}', SACH],
+  ["quote chứa {\" trong chuỗi", '{"giay_to": false, "lo_nguon": false, "quote": "chữ {\\"x"}', { giay_to: false, lo_nguon: false, quote: 'chữ {"x' }],
+];
+function chayMaTranHong(boc: (raw: string) => unknown): string[] {
+  const sai: string[] = [];
+  for (const [ten, raw, can] of MA_TRAN_HONG) {
+    try { assert.deepEqual(boc(raw), can); } catch { sai.push(ten); }
+  }
+  return sai;
+}
+
+test("AC5-AC-7 bộ bóc JSON: khối JSON hỏng cạnh object đọc được thì đóng; ngoặc chữ thường vẫn bỏ qua", () => {
+  const sai = chayMaTranHong(docJson);
+  assert.deepEqual(sai, [], `AC5-AC-7 khối JSON hỏng mà không đóng: ${sai.join(" · ")}`);
+});
+
+test("AC5-AC-7 chiều đỏ: bộ bóc vòng 1 (bỏ qua khối không parse được) mở cổng ở ô thừa phẩy", () => {
+  // Bản chép bộ bóc vòng 1 (42cf60d1): gom mọi object parse được, khối hỏng thì bỏ qua.
+  const bocVong1 = (raw: string): unknown => {
+    const gom: unknown[] = [];
+    for (let i = raw.indexOf("{"); i >= 0 && i < raw.length; i = raw.indexOf("{", i + 1)) {
+      let sau = 0, j = -1, trongChuoi = false;
+      for (let k = i; k < raw.length; k++) {
+        const c = raw[k];
+        if (trongChuoi) { if (c === "\\") k++; else if (c === '"') trongChuoi = false; continue; }
+        if (c === '"') trongChuoi = true; else if (c === "{") sau++; else if (c === "}" && --sau === 0) { j = k; break; }
+      }
+      if (j < 0) continue;
+      let v: unknown;
+      try { v = JSON.parse(raw.slice(i, j + 1)); } catch { continue; }
+      if (v === null || typeof v !== "object" || Array.isArray(v)) continue;
+      gom.push(v);
+      i = j;
+    }
+    return gom.length === 1 ? gom[0] : null;
+  };
+  assert.deepEqual(bocVong1(MA_TRAN_HONG[0][1]), SACH, "AC5-AC-7 bộ bóc vòng 1 không mở ở ô thừa phẩy");
+  assert.ok(chayMaTranHong(bocVong1).includes("thừa phẩy sau mẫu sạch"));
+});
+
+test("AC5-AC-7 kiemCong → hoiCong → Gateway giả: mẫu sạch rồi object cờ true thừa phẩy ra loi_model, không cong_khai", async () => {
+  const webp = Buffer.from("anh-thu-nho-gia-AC5-AC-7");
+  const so: DongSo[] = [];
+  traLoi = { text: MA_TRAN_HONG[0][1], finish: "stop" };
+  const d = await kiemCong(webp, { goiModel: (than: ThanCong) => hoiCong(than, { recordCall: async (x) => { so.push(x as DongSo); } }), model: "haiku", runId: "run-ac5-7" });
+  assert.equal(d.ket_qua, "loi_model", "AC5-AC-7 khối JSON hỏng sau mẫu sạch mà ảnh vẫn công khai");
+  assert.equal(d.quote, CAN_CU_LOI.sai_khuon);
+});
