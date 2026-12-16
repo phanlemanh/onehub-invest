@@ -44,3 +44,12 @@ evals:
     paths: [agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.mjs, agent/tests/cong-anh-khuon.test.ts, agent/tests/cong-anh.test.ts, pipeline/lib/anh-cong-khai.test.mjs]
     expected: "exit 0; ca «AC5-AC-6 …» trong agent/tests/cong-anh-khuon.test.ts import kiemCong, CAN_CU_SACH, CAN_CU_LOI từ pipeline/lib/anh-cong-khai.mjs và gọi kiemCong với goiModel = (than) => hoiCong(than, {recordCall}) không tiêm model: Gateway giả trả \"```json\\n{\\\"giay_to\\\": false, \\\"lo_nguon\\\": false, \\\"quote\\\": \\\"\\\"}\\n```\" finishReason stop → ket_qua cong_khai, quote === CAN_CU_SACH; Gateway giả trả \"{\\\"giay_to\\\": false, \\\"lo_ng\" finishReason length → ket_qua loi_model, quote === CAN_CU_LOI.sai_khuon, sổ một dòng loi het_token_ra. Gateway giả trả object mẫu sạch rồi object giay_to true → loi_model (không bao giờ cong_khai). Ma trận ACT-AC-4 của AC1 vẫn đủ 13 ô, ô «sai khuôn: quote rỗng» đổi thành «sai khuôn: quote rỗng khi có cờ true» và vẫn ra loi_model. Đồng thời mọi ca còn lại của pipeline/lib/anh-cong-khai.test.mjs (ACT-AC-3, ACT-AC-4, AC2) và agent/tests/cong-anh.test.ts (ACT-AC-4, AC4-AC-1, AC4-AC-3, AC4 tiêm, AC4 lỗi) xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    layer: backend-effect
+    paths: [pipeline/lib/anh-cong-khai.mjs]
+    expected: "exit 0; nhánh đổi pipeline/lib/anh-cong-khai.mjs (vùng pipeline/lib/** của suite pipeline_that) nên suite-neu-doi kích pipeline_that (ca dữ liệu thật trên bản chép); `ℹ fail 0` — luật quote rỗng và câu hỏi mới không làm đỏ ca dữ liệu thật nào. Khai ở đây để lượt chấm nhận long_running 180 (giám sát yêu cầu 16/12, khuôn E17 của DN4); thêm sau Cổng Phạm vi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
