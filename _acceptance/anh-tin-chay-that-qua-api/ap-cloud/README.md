@@ -8,8 +8,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 |---|---|---|
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
 | 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
-| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | có lời Mạnh 16/12 (trần 1 USD); chờ khoá s4 |
-| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | chưa tới |
+| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | đã chạy 16/12 06:59Z → 07:09Z theo lời Mạnh (trần 1 USD); tốn 0,030 USD; khoá s4 đã nhả |
+| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | trần đề xuất 3 USD; máy khuyên chờ sửa hàng AC5 trước (xem «Số thật lô thử 3a») |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
@@ -276,6 +276,36 @@ ra từ lô thử.
 **Lưu ý về tỉ lệ.** Lượt E8 (05/12) chỉ 21% tin công khai vì 158/200 tin rơi vào `loi_model` (khuôn trả lời của cổng ảnh — hàng AC5
 `khuon-tra-loi-cong-anh`, ngoài phạm vi PB40). Chưa sửa AC5 thì lô thử nhiều khả năng ra tỉ lệ tương tự, và tin `loi_model` sẽ bị
 gọi lại ở lượt sau (tốn thêm cỡ cùng mức). Lô thử vẫn đáng chạy: rẻ, và cho số giá cùng tỉ lệ hiện tại làm mốc.
+
+### Số thật lô thử 3a
+
+Lời: Mạnh gõ ở phiên giữ việc, 16/12, nguyên văn «Duyệt bước 3a PB40: lô thử 200 tin S03 bằng Haiku, trần 1 USD». Khoá s4 cấp cho
+dãy P2 (đơn mang hồ sơ này), nhả sau lượt. Lệnh: `node --env-file=<gốc kho>/.env pipeline/anh-cong-khai.mjs --ban-chep --mau 200
+--hat 20261216 --nguon S03 --dich thu-muc --model haiku`, bọc `giu-nhip.mjs`, thoát 0, 06:59:26Z → 07:09:26Z. DB lượt
+`oneinvest_suite_act_mau` (bản chép), ảnh ra thư mục tại máy; DB chung, thùng, cloud không đổi.
+
+| Mục | Kế hoạch | Số thật |
+|---|---|---|
+| Tin | 200 S03, hạt 20261216 | 200 |
+| Lời gọi model | 200–600 | 200 (một lời mỗi tin), 200 trả về không lỗi gọi |
+| Token vào / ra | ~1.000–1.500 / ≤200 mỗi lời | tổng 104.379 / 39.415; trung bình 522 / 197 mỗi lời |
+| Chi phí (giá niêm yết 0,10 / 0,50 USD mỗi triệu token) | 0,05–0,15 USD, trần 1 USD | **0,030 USD**, tức 0,00015 USD mỗi tin |
+| Chi phí theo bảng đơn giá `ai_model_prices` | — | không tính được: bảng không có dòng cho `gateway:anthropic/claude-haiku-5.5` |
+| Đối chiếu báo cáo Gateway | có | chưa làm (trang Gateway cần đăng nhập của anh) |
+| Thời gian mỗi lời gọi | — | trung vị 2,06 s, phân vị 90 là 2,34 s; cả lượt 8 phút cho 200 lời gọi |
+| Công khai | khoảng 21% như E8 | 35/200 = **17,5%** |
+| Loại | — | `loi_model` 164, `lo_nguon` 1, `giay_to` 0 |
+| Trang soát | — | 200 mục, số mỗi nhóm khớp số in; công khai khớp ba nguồn đếm (35) |
+
+**Gốc của `loi_model` (hàng AC5).** 167/200 câu trả lời chạm đúng trần 200 token ra (`maxOutputTokens: 200` trong
+`agent/src/agents/cong-anh.ts`), sát số 164 tin `loi_model`: câu trả lời bị cắt nên sai khuôn. Haiku 5.5 bật suy nghĩ mặc định, và
+SDK báo `temperature` không được hỗ trợ, bị bỏ qua. Sổ `ai_calls` không nối lời gọi với tin, nên khớp 167↔164 là theo số đếm, chưa
+theo từng dòng. Sửa là việc mã của hàng AC5 `khuon-tra-loi-cong-anh`, ngoài PB40; giám sát xếp thứ tự.
+
+**Đề xuất trần bước 3b.** Chi phí mỗi tin 0,00015 USD × 14.086 tin S03 trên cloud (cận trên của số tin có ảnh chưa xét) × 1,25 =
+2,65 USD; đề xuất **trần 3 USD**. Máy khuyên chờ AC5 sửa trước khi chạy 3b: chạy ngay thì khoảng 82% tin rơi `loi_model`, chỉ
+khoảng 2.500 tin có ảnh công khai, và lượt sau gọi lại các tin ấy (tốn thêm cỡ 2 USD). Sau khi AC5 sửa, token ra mỗi lời có thể đổi:
+chạy lại một lô thử nhỏ để đo lại trước khi xin lời 3b.
 
 ## Bước 2–6
 
