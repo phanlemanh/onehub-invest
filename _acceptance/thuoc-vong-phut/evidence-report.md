@@ -2,16 +2,18 @@
 schema_version: 2
 feature_slug: thuoc-vong-phut
 verdict: BLOCKED
-failed_evals: ["E8"]
-reason: "Lệnh node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that' chạy quá 30 phút chưa xong (không có dòng kết thúc trong tệp đầu ra nền bjhiyz1a6); kết quả suite chưa biết, chưa xác nhận long_running khai báo cho eval pipeline_that, không phải do công cụ giết. Cần xem tệp đầu ra nền hoặc khai long_running rồi chạy lại."
+failed_evals: []
+reason: [{"cmd":"node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'","reason":"vuot thoi luong khai (long_running) — lenh cho tra __QUA_HAN, chua co dong __EXIT="}]
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3d50868f3c0580d5a0eda0961c4958050651e9d7
+verified_commit: 05045632aa0fecf84ba6c573b86ab9ed1479b65c
 human_signoff:
 ---
 
 # Evidence Report: thuoc-vong-phut
+
+Round 2. Verdict BLOCKED: tám eval E1–E8 xanh, E9 (suite pipeline_that) không có dòng kết thúc trong thời lượng đã khai nên không chấm được. Không có eval nào đỏ.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -22,131 +24,140 @@ human_signoff:
 | E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
 | E7 | AC-7 | script | PASS |
-| E8 | AC-8 | script | FAIL |
+| E8 | AC-8 | script | PASS |
+| E9 | AC-8 | test | BLOCKED |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-thuoc-vong-phut-E1-r1
+  run_id: minted-thuoc-vong-phut-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e1
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 539.912542
+    ℹ duration_ms 722.146083
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-thuoc-vong-phut-E2-r1
+  run_id: minted-thuoc-vong-phut-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e2
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 823.545542
+    ℹ duration_ms 1068.846792
+    __EXIT=0
 
 - eval: E3
-  run_id: minted-thuoc-vong-phut-E3-r1
+  run_id: minted-thuoc-vong-phut-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e3
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 986.041875
+    ℹ duration_ms 597.204292
+    __EXIT=0
 
 - eval: E4
-  run_id: minted-thuoc-vong-phut-E4-r1
+  run_id: minted-thuoc-vong-phut-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e4
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 1180.465708
+    ℹ duration_ms 620.535166
+    __EXIT=0
 
 - eval: E5
-  run_id: minted-thuoc-vong-phut-E5-r1
+  run_id: minted-thuoc-vong-phut-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e5
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 554.234166
+    ℹ duration_ms 615.658542
+    __EXIT=0
 
 - eval: E6
-  run_id: minted-thuoc-vong-phut-E6-r1
+  run_id: minted-thuoc-vong-phut-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e6
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 385.434
+    ℹ duration_ms 465.572792
+    __EXIT=0
 
 - eval: E7
-  run_id: minted-thuoc-vong-phut-E7-r1
+  run_id: minted-thuoc-vong-phut-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e7
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    ℹ duration_ms 967.027709
+    __EXIT=0
 
 - eval: E8
-  run_id: minted-thuoc-vong-phut-E8-r1
-  exit_code: 2
+  run_id: minted-thuoc-vong-phut-E8-r2
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.script.bt22_e8
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
   output: |
-    E8 nhãn: khớp vị từ 461 30612, đọc gộp đếm độc lập 30612 (8 ngày)
-    E8: lệnh đo thoát null
+    E8 ĐẠT
+    __EXIT=0
+
+- eval: E9
+  run_id: minted-thuoc-vong-phut-E9-r2
+  baseline: n-a
+  verifier: config:executors.suite.pipeline_that
+  verified_at: 2026-12-16T05:04:13Z
+  output: |
+    BLOCKED: lệnh vượt thời lượng khai (long_running), chờ trả __QUA_HAN, chưa có dòng kết thúc.
+    Không phải kết quả đỏ của code; cần chạy lại với thời lượng dài hơn.
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-thuoc-vong-phut-SUITE-lint-r1
+  run_id: minted-thuoc-vong-phut-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  exit_code: 1
-  verified_at: 2026-12-16T03:46:09Z
-  note: lệnh suite không gắn eval nào. Ca PB16-AC-7 đỏ vì thiếu gói hono khi nạp data-api/src/middleware/auth.ts trong worktree (ERR_MODULE_NOT_FOUND); ba ca DTD-1, DTD-2, DTD-3 xanh.
+  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  exit_code: 0
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-thuoc-vong-phut-SUITE-test_a-r1
+  run_id: minted-thuoc-vong-phut-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-thuoc-vong-phut-SUITE-test_b-r1
+  run_id: minted-thuoc-vong-phut-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: bjhiyz1a6
-  exit_code: 1
-  verified_at: 2026-12-16T03:46:09Z
-  note: không chạy xong. Quá 30 phút, tệp đầu ra nền rỗng, không có dòng kết thúc; không phải do công cụ giết. Kết quả PASS hay FAIL của suite chưa biết.
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-thuoc-vong-phut-SUITE-test_lint_rules-r1
+  run_id: minted-thuoc-vong-phut-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-thuoc-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-thuoc-vong-phut-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-thuoc-vong-phut-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-16T03:46:09Z
+  verified_at: 2026-12-16T05:04:13Z
 
 ## Known limits
 
@@ -154,7 +165,7 @@ human_signoff:
 
 ## Analyst
 
-none — mọi eval feature đều chưa có baseline so sánh được (eval mới), không có eval nào xanh cả hai phía.
+none — không eval nào được xác nhận xanh ở cả code mới lẫn baseline (baseline không đo được, xem dưới); không có eval không-phân-biệt nào để liệt kê.
 
 Baseline khong do:
 - bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E1 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs: bo qua baseline: tep scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
@@ -165,13 +176,13 @@ Baseline khong do:
 - node --test --test-name-pattern='^E6 ' scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs: bo qua baseline: tep scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
 - bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs: bo qua baseline: tep scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
 - node scripts/thuoc-vong-phut/that.mjs: bo qua baseline: tep scripts/thuoc-vong-phut/that.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
-
-Lệnh đỏ không gắn eval: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test' (một ca đỏ do thiếu gói hono trong worktree, các ca của BT22 không nằm trong đó); lệnh node scripts/thuoc-vong-phut/that.mjs gắn E8.
+- node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that': baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
 
 ## Variance
 
-none — mọi eval chạy một lần, không có eval nhiều lần hay flaky.
+none — mọi eval chạy một lần, không eval nào ngẫu nhiên.
 
 ## Iterations
 
-Round 1: E8 đỏ (lệnh đo thoát mã 2 khi chạy trên DB máy thu, nhãn khớp 30612 bằng đếm độc lập); suite pipeline_that chạy quá 30 phút chưa xong nên verdict BLOCKED; suite app_ui đỏ do thiếu gói hono trong worktree. Chưa có panel judge nào được đề xuất. Trả về phiên bản hiện thực để xử lý.
+Round 1: lượt chấm 1 trên Mac mini BLOCKED — E8 quá 300 s vì câu 461 chạy chậm, suite pipeline_that bị ngắt sau 30′. Trả về triển khai: sửa câu 461 (mốc model đọc một lượt), khai long_running cho E9.
+Round 2: E1–E8 xanh. E9 BLOCKED — lệnh suite pipeline_that vượt thời lượng long_running đã khai, chưa có dòng kết thúc; cần chạy lại với thời lượng dài hơn, không phải sửa code.
