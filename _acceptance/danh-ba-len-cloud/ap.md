@@ -54,7 +54,8 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest --schema-only -t registry_buildings > ~/.oneinvest/dn4-truoc-173.sql
 ```
 
-**Cách lùi.**
+**Cách lùi.** Chỉ lùi 174 (giữ 173): áp lại `db/migrations/173_danh_ba_len_cloud.sql` — 173 cũng chỉ `CREATE OR REPLACE VIEW`,
+cùng bốn cột, nên `registry_code_hashes` về bản chỉ có mã toà và căn. Lùi cả hai:
 
 ```sql
 DROP VIEW IF EXISTS registry_building_listing_counts, registry_code_hashes, registry_units, registry_building_names;
@@ -68,10 +69,13 @@ ALTER DATABASE oneinvest RESET onehub.danh_ba_khoa;
 ```bash
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c \
   "SELECT (SELECT count(*) FROM registry_buildings), (SELECT count(*) FROM registry_units WHERE status = 'active'),
-          (SELECT count(*) FROM registry_code_hashes WHERE code_hmac IS NULL)"
+          (SELECT count(*) FROM registry_code_hashes WHERE code_hmac IS NULL),
+          (SELECT count(*) FROM registry_code_hashes WHERE object_key LIKE 'node:%'),
+          (SELECT count(*) FROM (SELECT 1 FROM registry_code_hashes GROUP BY code_hmac, object_key HAVING count(*) > 1) t)"
 ```
 
-Ba số: bằng dòng `registry_buildings` và `registry_units` của bảng trên (lệch quá 1 % thì dừng), và số thứ ba = 0 (khoá đã có mặt).
+Năm số: hai số đầu bằng dòng `registry_buildings` và `registry_units` của bảng trên (lệch quá 1 % thì dừng); số thứ ba = 0 (khoá đã
+có mặt); số thứ tư > 0 (174 đã áp: có mã của nút dự án, phân khu); số thứ năm = 0 (không khoá chính trùng — bảng cloud sẽ từ chối).
 
 ## Bước 2 — Cloud: DDL bốn bảng (lời riêng của Mạnh)
 
