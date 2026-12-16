@@ -123,7 +123,7 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo VNRE." },
   { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Lỗi cấu hình phía máy chủ, lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo đã sửa." },
   { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Lời gọi đã tính lượt; báo VNRE. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
-  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà chưa có trên bản API này.", viec: "Lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo danh bạ đã lên." },
+  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà (dự án, toà, căn) chưa có hoặc chưa đủ trên bản API này.", viec: "Lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo danh bạ đã lên." },
 ];
 
 export function trangMaLoi(_goc: string, version: string): string {
