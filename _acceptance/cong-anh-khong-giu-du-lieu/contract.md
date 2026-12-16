@@ -68,3 +68,5 @@ Trục **hồi quy** (hành vi AC1 không đổi): AC-4. Thước CE: 12 ô củ
 ## Notes
 
 - Không gọi model thật: mọi lời gọi tới Gateway giả 127.0.0.1; không DB (sổ `ai_calls` tiêm `recordCall` giả).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
+  - Phép thử dòng 51 (lượt chấm r1, ngoài hợp đồng): phép thử «bản cũ phải đỏ» dùng `printf | grep -q` dưới `set -o pipefail`, nên có thể báo nhầm «bản cũ không đỏ» khi kết quả in ra quá dài; chỉ chạy lúc chấm, người dùng không gặp gì.
