@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8766cea614f8ea2f0092fa38794bd756267682b1
+verified_commit: 50ea7aa327d638bcc0764984b71720d545b645b6
 human_signoff: Mạnh 2026-12-16
 ---
 
@@ -158,3 +158,7 @@ none — mọi eval chạy một lần, xác định, không có eval nhiều l�
 ## Iterations
 
 Round 1: mọi eval máy (E1–E5) đạt; E6 là mục judgment chờ người chốt ở Cổng 2 (human_override còn trống), nên verdict là PENDING-JUDGMENT.
+
+### Re-pin lần 1 — 2026-12-16, do hoá cũ do lấy main 143168fb
+run_id: repin-20261216T003924Z-64159
+sha: 50ea7aa327d638bcc0764984b71720d545b645b6 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
