@@ -636,6 +636,13 @@ executors:
     gc2_khong_doi: "bash pipeline/scripts/dien-tich-suy-ra-db.sh khong-doi"   # GC2 AC-3 (E3) — bản chép dùng một lần của DB máy thu (chọn nguồn theo vai máy như VT1), không ghi DB thật; dựng lại thước giá trước/sau
     gc2_thu_nguoc: "bash pipeline/scripts/dien-tich-suy-ra-db.sh thu-nguoc"   # GC2 AC-6 (E6) — cùng bản chép; tách khỏi E3 (vòng 2: một lệnh chung làm E3 đỏ theo E6)
     gc2_vocab: "node --test pipeline/scripts/vocab.test.mjs"   # GC2 AC-9
+    so_thuc_the: "bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node pipeline/so-thuc-the/kiem.mjs"   # BT2 so-thuc-the AC-1 — lệnh kiểm sổ thực thể trên cụm PostGIS dùng một lần, DB trống từ migration
+    so_thuc_the_test: "bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs"   # BT2 AC-2..AC-6 — ma trận cấy sai + đối chứng dương, cùng cụm dùng một lần
+    so_thuc_the_tinh: "node pipeline/so-thuc-the/kiem.mjs --chi-tinh"   # BT2 AC-5, AC-6 — phần không cần DB (CONTEXT.md, docs/adr, mappings.yaml)
+    so_thuc_the_chia_nua: "node --test pipeline/scripts/chia-nua.test.mjs"   # BT2 AC-7 — test mới có trong test-nua.json và npm test
+    so_thuc_the_vocab: "node --test pipeline/scripts/vocab.test.mjs"   # BT2 AC-8 — CONTEXT.md thêm khối «Tổ chức», khối máy sinh từ vựng vẫn khớp
+    so_thuc_the_context: "node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs --context"   # BT2 AC-8 — CONTEXT.md chỉ thêm, liền một khối «Tổ chức» đủ trường
+    so_thuc_the_pham_vi: "node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs --pham-vi"   # BT2 AC-10 — tệp đổi nằm trong danh sách cho phép, không migration, không mã sinh
     ht64_ham: "node --test pipeline/lib/dien-tich-suy-ra-chan.test.mjs"   # HT64 sync-khong-ket-vi-dai E4, E6 — luật ô chặn (A/B/C) + vùng đệm, hàm thuần, không DB
     ht64_sync: "node --test pipeline/sync-cloud-dai.test.mjs pipeline/sync-cloud.test.mjs"   # HT64 E2, E3, E9 — rào tụt nhận sổ dtsr:dai (trọn + tăng dần), hồi quy sync, không DB
     ht64_db: "bash db/db-thu.sh oneinvest_suite_ht64 --chay-trong node --test --test-concurrency=1 pipeline/tests/dien-tich-suy-ra-so.itest.mjs pipeline/tests/dien-tich-suy-ra.itest.mjs"   # HT64 E1, E7, E9 — dòng sổ dtsr:dai + nhật ký lượt + hồi quy GC2, cụm PostGIS dùng một lần

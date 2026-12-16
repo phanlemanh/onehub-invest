@@ -1,0 +1,232 @@
+schema_version: 1
+feature_slug: so-thuc-the
+evals:
+- id: E1
+  criterion: AC-1
+  layer: backend-effect
+  executor: script
+  cmd: config:executors.script.so_thuc_the
+  expected: 'exit 0; trên cụm PostGIS dùng một lần dựng từ migration, dòng cuối «so-thuc-the: 12 thực thể có định nghĩa máy đọc · <n> quan hệ (<k> chỉ kiểm tới bảng) · 0 lệch» với n ≥ 12; danh sách id in
+    ra đúng tập {nguon, snapshot, tin, can, toa, phan_khu, du_an, khu_vuc, nguoi, to_chuc, anh, phat_bieu}. Chiều đỏ cùng sổ (ca AC-2/thieu-loi trong kiem.test.mjs): bỏ mục can → lệnh thoát 1 nêu «so-thuc-the:
+    can: thiếu thực thể lõi» và dòng tổng kết in 11'
+  paths:
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E2
+  criterion: AC-2
+  executor: script
+  cmd: config:executors.script.so_thuc_the_test
+  expected: 'exit 0; ca AC-2/* của kiem.test.mjs: ma trận viết trước (hằng TRUONG_BAT_BUOC × {vắng, chuỗi rỗng}) trên bản sao của CHÍNH sổ thật đọc từ tệp, không dựng sổ tay — trường: thuat_ngu, dinh_nghia,
+    giu, giu.kieu, giu.bang (khi kieu bang), giu.khoa hay giu.ly_do (khi không khoá), quan_he, reso hay ly_do_reso, adr; mỗi ô một ca, mã 1, stderr chứa đúng «so-thuc-the: <id>: thiếu <trường>»; số ca bằng
+    số ô của ma trận (assert đếm); thêm: giu.kieu = bang_khac và quan hệ kieu = khoa_la → «so-thuc-the: <id>: kiểu <giá trị> không cho phép»; id tin lặp → «so-thuc-the: tin: id trùng»; bỏ mục can → «so-thuc-the:
+    can: thiếu thực thể lõi»; đối chứng dương cùng fixture (sổ thật không sửa) mã 0'
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E3
+  criterion: AC-3
+  layer: backend-effect
+  executor: script
+  cmd: config:executors.script.so_thuc_the_test
+  expected: 'exit 0; ca AC-3/* trên DB lượt dựng từ migration: bảng của toa thành buildings_khong_co → «so-thuc-the: toa: bảng buildings_khong_co không có trong DB» · khoá của can thành unit_khoa_sai →
+    «so-thuc-the: can: cột units.unit_khoa_sai không có» · khoá của tin thành area_id (cột có, không PK/UNIQUE) → «so-thuc-the: tin: sale_offer_records.area_id không phải PRIMARY KEY hay UNIQUE» · loc.gia_tri
+    của du_an thành khong_co → «so-thuc-the: du_an: giá trị lọc khong_co không có trong CHECK của asset_nodes.node_type» · tai_lieu của snapshot thành collector/docs/KHONG-CO.md → «so-thuc-the: snapshot:
+    tài liệu collector/docs/KHONG-CO.md không có» · khoá của snapshot thành maKhongCo → «so-thuc-the: snapshot: khoá maKhongCo không có trong collector/docs/DATA-CONTRACT.md»; mỗi ca mã 1, chuỗi ghim nguyên
+    văn; đối chứng dương: sổ thật mã 0 trên cùng DB'
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E4
+  criterion: AC-4
+  layer: backend-effect
+  executor: script
+  cmd: config:executors.script.so_thuc_the_test
+  expected: 'exit 0; ca AC-4/*: quan hệ can.thuoc_toa đổi den thành du_an (khoá ngoại thật của units.building_key trỏ buildings) → «so-thuc-the: can.thuoc_toa: units.building_key không có khoá ngoại tới
+    asset_nodes.id» · den thành thuc_the_khong_co → «so-thuc-the: can.thuoc_toa: đích thuc_the_khong_co không có trong sổ» · qua thành units.cot_khong_co → «so-thuc-the: can.thuoc_toa: cột units.cot_khong_co
+    không có» · du_an.phu_khu_vuc đổi kieu thành khoa_ngoai (area_ids không có khoá ngoại) → đỏ nêu du_an.phu_khu_vuc · quan hệ mang_khoa khai qua units.building_key (không phải mảng) → «so-thuc-the: <id>.<quan
+    hệ>: units.building_key không phải cột mảng»; cột FK trỏ đúng bảng mà khác cột khoá của đích cũng đỏ (bảng tạm trong DB lượt); mỗi ca mã 1; đối chứng dương cùng DB mã 0. Giới hạn ghim (Known limits):
+    toa.thuoc_vung đổi den từ phan_khu sang du_an → mã 0 và dòng tổng kết đếm quan hệ ấy trong «chỉ kiểm tới bảng» — ca test assert đúng hành vi này để thay đổi sau phải sửa test'
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E5
+  criterion: AC-5
+  executor: script
+  cmd: config:executors.script.so_thuc_the_test
+  expected: 'exit 0; ca AC-5/* (chạy với --chi-tinh và cả không cờ): thuat_ngu của toa thành «Toà cao ốc» → «so-thuc-the: toa: thuật ngữ «Toà cao ốc» không có trong CONTEXT.md» · reso của can thành Office
+    → «so-thuc-the: can: RESO Office không có trong dòng RESO của «Căn»» · reso của can thành Property (chuỗi con của UniversalPropertySubId) → cùng thông điệp với Property — so nguyên từ, không chuỗi con
+    · adr của anh thêm ADR-0099 → «so-thuc-the: anh: ADR-0099 không có tệp trong docs/adr» · trường phát biểu của to_chuc thành khong_co_truong → «so-thuc-the: to_chuc.phat_trien: trường khong_co_truong
+    không có trong trục assertion_field»; mỗi ca mã 1; đối chứng dương mã 0. Bộ đọc nhãn CONTEXT.md lấy đúng mọi dòng ^**…**: (assert số nhãn bằng số đếm độc lập bằng regex riêng trong ca)'
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  - CONTEXT.md
+  - pipeline/mappings.yaml
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E5b
+  criterion: AC-5
+  executor: script
+  cmd: config:executors.script.so_thuc_the_tinh
+  expected: exit 0 trên cây thật không DB; dòng cuối nêu «chưa kiểm DB» và đếm 12 thực thể
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/lib.mjs
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  - CONTEXT.md
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E6
+  criterion: AC-6
+  executor: script
+  cmd: config:executors.script.so_thuc_the_test
+  expected: 'exit 0; ca AC-6/*: tiến trình con với DATABASE_URL trỏ cổng đóng (127.0.0.1:1) → mã 2, stderr chứa «không kiểm được DB», stdout không có «0 lệch» · DATABASE_URL đã unset (cùng PGHOST, PGDATABASE
+    unset) → mã 2 «thiếu DATABASE_URL» · DB lượt mà ép tên bị từ chối (tạo DB phụ tên oneinvest_may_thu_thu trên cùng cụm, CI không đặt) → mã 2 «từ chối DB oneinvest_may_thu_thu» · URL cổng đóng thêm --chi-tinh
+    → mã 0, stdout chứa «chưa kiểm DB»; đối chứng dương: URL của DB lượt (oneinvest_suite_*) → mã 0'
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+  layer: backend-effect
+- id: E7
+  criterion: AC-7
+  executor: script
+  cmd: config:executors.script.so_thuc_the_chia_nua
+  expected: 'exit 0; chia-nua.test.mjs xanh với so-thuc-the/kiem.test.mjs có trong đúng một nửa của pipeline/test-nua.json và trong danh sách npm test của pipeline/package.json (hợp hai nửa = tập npm test).
+    Chiều đỏ: bộ canh chia nửa vốn đỏ khi tệp test có ở một chỗ mà thiếu chỗ kia — ca của chính bộ canh'
+  paths:
+  - pipeline/test-nua.json
+  - pipeline/package.json
+  - pipeline/so-thuc-the/kiem.test.mjs
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E7b
+  criterion: AC-7
+  executor: test
+  cmd: config:executors.suite.pipeline_a
+  long_running: 40
+  expected: exit 0; nửa pipeline chứa kiem.test.mjs chạy trên cụm dùng một lần (--chay-trong) và mọi ca so-thuc-the xanh trong lượt (dòng ✔ của từng ca AC-2..AC-6 có trong đầu ra, không ca nào skip)
+  paths:
+  - pipeline/so-thuc-the/kiem.mjs
+  - pipeline/so-thuc-the/kiem.test.mjs
+  - pipeline/test-nua.json
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E8
+  criterion: AC-8
+  executor: script
+  cmd: config:executors.script.so_thuc_the_context
+  expected: 'exit 0; node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs so CONTEXT.md với merge-base của origin/main: mọi dòng đổi là dòng thêm, liền một khúc bắt đầu «**Tổ chức**:», khúc có dòng «- Code:»,
+    dòng RESO chứa BuilderName, dòng «_Avoid_» và chuỗi builder_name. Chiều đỏ (ca trong kiem.test.mjs, chạy hàm trên chuỗi diff mẫu rút từ git diff thật của nhánh rồi sửa một vế): khúc thiếu _Avoid_ →
+    «thiếu _Avoid_» · thêm một dòng vào khối «Danh bạ người» → «dòng thêm ngoài khối Tổ chức» · xoá một dòng → «có dòng bị xoá hay sửa» · hai khối Tổ chức → «khối Tổ chức thêm 2 lần»; đã thấy đỏ trên cây
+    sạch 16/12 («khối Tổ chức thêm 0 lần»)'
+  paths:
+  - CONTEXT.md
+  - pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E8b
+  criterion: AC-8
+  executor: script
+  cmd: config:executors.script.so_thuc_the_vocab
+  expected: exit 0; vocab.test.mjs xanh — khối máy sinh «Từ vựng dữ liệu» của CONTEXT.md vẫn khớp pipeline/mappings.yaml sau khi thêm khối «Tổ chức»
+  paths:
+  - CONTEXT.md
+  - pipeline/mappings.yaml
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
+- id: E9
+  criterion: AC-9
+  executor: judgment
+  inputs:
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  - docs/adr/0013-kien-truc-du-lieu-tin-can-reso.md
+  - docs/adr/0016-danh-ba-vat-the-va-nguoi.md
+  - docs/architecture/mo-hinh-danh-ba-du-an.md
+  question: 'Đọc sổ thực thể và ba tài liệu căn cứ. Mỗi định nghĩa một câu của 12 thực thể có khớp nghĩa trong ADR-0013, ADR-0016 và bảng luật L1–L12 không — đặc biệt: toà là một công trình (nhà nguyên
+    căn trong dự án thấp tầng là toà, khu thấp tầng là phân khu), phân khu cùng chủ đầu tư còn khác chủ đầu tư là dự án con, tin gắn vật thể qua phát biểu ở mức sâu nhất biết được, người thuộc đúng một
+    nguồn, tổ chức hôm nay chưa có khoá riêng? Nêu từng thực thể lệch nghĩa nếu có, kèm câu trích tài liệu căn cứ.'
+  expected: PASS khi 12 định nghĩa khớp nghĩa tài liệu căn cứ
+  paths:
+  - pipeline/so-thuc-the/so-thuc-the.yaml
+  evidence_required:
+  - run_id
+  - verdict
+  - judges
+  - verified_at
+- id: E10
+  criterion: AC-10
+  executor: script
+  cmd: config:executors.script.so_thuc_the_pham_vi
+  expected: 'exit 0; node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs --pham-vi: git diff --name-only từ merge-base của origin/main ⊆ danh sách cho phép của AC-10, 0 tệp dưới db/migrations/, 0 tệp *.generated.*
+    hay *.d.ts mới. Chiều đỏ (ca trong kiem.test.mjs, hàm thuần trên danh sách tệp): thêm db/migrations/173_x.sql → «tệp ngoài phạm vi: db/migrations/173_x.sql»; thêm app/src/lib/so-thuc-the.generated.ts
+    → đỏ nêu tệp; đối chứng dương danh sách thật mã 0'
+  paths:
+  - pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs
+  evidence_required:
+  - run_id
+  - exit_code
+  - verifier
+  - verified_at
+  - output
