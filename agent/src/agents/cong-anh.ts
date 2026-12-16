@@ -1,16 +1,21 @@
 // cong-anh.ts — AC1 anh-tin-cong-khai: lời gọi model của cổng ảnh công khai. CHỈ hỏi hai cờ (giấy tờ, lộ dấu nguồn) trên ảnh thu nhỏ;
 // câu hỏi do pipeline/lib/anh-cong-khai.mjs gửi kèm (một nguồn), agent không thêm chữ bài, khoá tin hay URL. Model chỉ gate (luật 7):
 // kết luận và sổ kiểm do pipeline ghi. Ba model được phép (ADR-0007 sửa đổi 06/11): Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash.
+// AC4 cong-anh-khong-giu-du-lieu: mọi lời gọi mang cờ không giữ dữ liệu, không huấn luyện của bộ đọc gộp (tuyChonGui theo mã Gateway,
+// DeepSeek chỉ qua Baseten) và DeepSeek tắt lập luận như vlm-anh-s03.ts — cờ đặt ở generateText nên cả model tiêm vào cũng nhận.
 import { createGateway, generateText, type LanguageModel } from "ai";
 import { getModel } from "../runtime/models.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 import { DEEPSEEK_MODEL } from "./vlm-anh-s03.js";
+import { tuyChonGui } from "../enrich/doc-gop-s03/cau-hinh.js";
 
 export const VIEC = "cong-anh-cong-khai";
 export const MODEL_CONG = ["haiku", "deepseek", "glm"] as const;
 export type ModelCong = (typeof MODEL_CONG)[number];
 export const GLM_MODEL = "zai/glm-5.3-flash";
-export const TEN_MODEL: Record<ModelCong, string> = { haiku: "gateway:anthropic/claude-haiku-5.5", deepseek: `gateway:${DEEPSEEK_MODEL}`, glm: `gateway:${GLM_MODEL}` };
+/** Tên → mã model trên Vercel AI Gateway; nguồn của cờ gửi (tuyChonGui) và nhãn sổ ai_calls. */
+export const MA_GATEWAY: Record<ModelCong, string> = { haiku: "anthropic/claude-haiku-5.5", deepseek: DEEPSEEK_MODEL, glm: GLM_MODEL };
+export const TEN_MODEL: Record<ModelCong, string> = { haiku: `gateway:${MA_GATEWAY.haiku}`, deepseek: `gateway:${MA_GATEWAY.deepseek}`, glm: `gateway:${MA_GATEWAY.glm}` };
 
 /** Tên → model thật nhận ảnh (xuất để ca AC-4 đo mã model gateway, không chỉ nhãn sổ). */
 export function moHinh(m: ModelCong): LanguageModel {
@@ -44,6 +49,8 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
       temperature: 0,
       maxOutputTokens: 200,
       maxRetries: 0,
+      providerOptions: tuyChonGui(MA_GATEWAY[m]),
+      ...(m === "deepseek" ? { reasoning: "none" as const } : {}),
       abortSignal: AbortSignal.timeout(120_000),
     });
     usage = r.usage;

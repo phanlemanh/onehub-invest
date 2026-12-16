@@ -1,0 +1,7 @@
+{
+  "feature_plain": "Ảnh tin rao mà cổng ảnh gửi đi hỏi model giờ mang cờ yêu cầu nhà cung cấp không giữ lại ảnh và không dùng ảnh để huấn luyện, cả ba model đều mang; riêng DeepSeek còn bị khoá ở một nhà cung cấp — đúng như hai đường gửi ảnh, chữ tin rao đang có.",
+  "decisions": [
+    {"id": "E6", "q": "Mọi lần cổng ảnh gửi ảnh đều mang đủ cờ, không đường nào lọt?", "why": "Ba người chấm đọc mã cổng ảnh độc lập, cả ba đều thấy chỉ có một chỗ gửi, luôn kèm cờ, không có đường gọi thẳng nhà cung cấp hay gọi lại mà bỏ cờ. Họ đề xuất đạt; máy không tự chốt thay anh."}
+  ],
+  "analyst_plain": "Lượt này không đo lại bản trước vòng cho từng tiêu chí; riêng phép kiểm «bản cũ phải đỏ» đã chứng bản cổng ảnh trước vòng bị bắt. Ba bộ kiểm không liên quan (giao diện cổng, đường ống chạy thật, luật giao diện) được bỏ qua vì vòng này không đụng vùng của chúng — đó là bỏ qua, không phải đạt."
+}
