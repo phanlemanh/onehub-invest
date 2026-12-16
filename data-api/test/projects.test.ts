@@ -185,6 +185,29 @@ test("DN4-AC-11/id-thang-ma: mã nguồn trùng chữ với projectId của danh
   assert.equal(ds.status, 200, `DN4-AC-11 ?project=${A} trùng mã nguồn mà bị ${ds.status}`);
 });
 
+test("DN4-AC-11/so-tran: mã dự án số trần 1–4 chữ số không chặn q, projectId; cùng số là mã toà thì vẫn chặn", async () => {
+  // Chọn một số 4 chữ số chưa có dòng băm nào trong bản chiếu (bản chép có mã thật), gắn nó làm mã nút dự án B (khuôn dòng view 174).
+  let so = "";
+  for (let i = 0; i < 50 && !so; i++) {
+    const thu = String(1000 + ((Number(HAT) + i * 7919) % 9000));
+    const { rows } = await pool.query(`SELECT 1 FROM registry_code_hashes WHERE code_hmac = $1`, [hmacMa(thu)]);
+    if (rows.length === 0) so = thu;
+  }
+  assert.ok(so, "DN4-AC-11 tiền đề: không tìm được số 4 chữ số chưa là mã nào");
+  await pool.query(`INSERT INTO registry_code_hashes (code_hmac, unit_code_hmac, object_key, building_key) VALUES ($1, NULL, $2, NULL)`,
+    [hmacMa(so), `node:${B}`]);
+  xoaBoNhoProperty();
+  const q = await goi(`/v1/projects?q=${so}`);
+  assert.equal(q.status, 200, `DN4-AC-11 q=${so} (mã dự án số trần) bị ${q.status} ${q.than.error?.code}`);
+  const id = await goi(`/v1/projects/${so}`);
+  assert.deepEqual([id.status, id.than.error?.code], [404, "NOT_FOUND"], `DN4-AC-11 /v1/projects/${so} phải 404 (không phải mã bị chặn)`);
+  // Đối chứng: cùng số là mã nguồn của một toà → q vẫn 400 (số trần chỉ thoát khỏi mã của nút, không thoát mã toà, căn).
+  await pool.query(`INSERT INTO registry_code_hashes (code_hmac, unit_code_hmac, object_key, building_key) VALUES ($1, NULL, $2, $2)`,
+    [hmacMa(so), toaKey(1)]);
+  const toa = await goi(`/v1/projects?q=${so}`);
+  assert.deepEqual([toa.status, toa.than.error?.code], [400, "SOURCE_CODE_NOT_ACCEPTED"], "DN4-AC-11 đối chứng: số trần là mã toà phải 400");
+});
+
 test("DN4-AC-11/thieu-bang: vắng project_public_profiles → 503", async () => {
   await pool.query(`ALTER TABLE project_public_profiles RENAME TO dn4p_tam`);
   xoaBoNhoProperty();

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
+import { ASSERTION_FIELD, REGISTRY_STATUS } from "../lib/vocab.generated.mjs";
 
 export const VIEW_CHIEU = ["registry_buildings", "registry_building_names", "registry_units", "registry_code_hashes",
   "registry_building_listing_counts"];
@@ -29,7 +30,7 @@ export function sqlDem({ boL4 = false } = {}) {
     registry_buildings: `SELECT count(*)::int AS n FROM (${toa}) t`,
     registry_building_names: `SELECT count(*)::int AS n FROM (SELECT DISTINCT object_key, value FROM registry_aliases
         WHERE kind = 'ten' AND retired_at IS NULL AND object_key IN (${toa})) t`,
-    registry_units: `SELECT count(*)::int AS n FROM units WHERE status IN ('active', 'merged') AND building_key IN (${toa})`,
+    registry_units: `SELECT count(*)::int AS n FROM units WHERE status IN ('${REGISTRY_STATUS.active}', '${REGISTRY_STATUS.merged}') AND building_key IN (${toa})`,
     // Một dòng mỗi (mã chuẩn hoá, vật thể): toà và căn active trong bản chiếu, trục active của toà trong bản chiếu, nút dự án/phân
     // khu (mã bỏ tiền tố du_an/). Viết lại từ bảng gốc, không đọc view (174).
     registry_code_hashes: `SELECT count(*)::int AS n FROM (SELECT DISTINCT a.object_key,
@@ -61,12 +62,13 @@ export async function demLech(c, opts = {}) {
   return { dong, lech };
 }
 
+// Bốn cột thuộc tính căn của bản chiếu, lấy từ sổ từ vựng (trục phát biểu) — không viết tay mã của trục (VL-AC-5).
+export const COT_THUOC_TINH = [ASSERTION_FIELD.living_area, ASSERTION_FIELD.bedrooms, ASSERTION_FIELD.bathrooms, ASSERTION_FIELD.property_type];
 // Luật thắng của route PB6 (data-api/src/routes/properties.ts thuocTinhCan), chạy riêng từng căn.
 export const SQL_THUOC_TINH = `SELECT DISTINCT ON (fa.field) fa.field, fa.value FROM field_assertions fa
   WHERE fa.subject_key = $1 AND fa.resource_name = 'Unit' AND fa.retracted_at IS NULL AND fa.method <> 'registry_inherit'
-    AND fa.field = ANY ('{living_area,bedrooms,bathrooms,property_type}')
+    AND fa.field = ANY ('{${COT_THUOC_TINH.join(",")}}')
   ORDER BY fa.field, CASE fa.evidence_tier WHEN 'fact' THEN 3 WHEN 'observed' THEN 2 ELSE 1 END DESC, fa.observed_at DESC, fa.id DESC`;
-export const COT_THUOC_TINH = ["living_area", "bedrooms", "bathrooms", "property_type"];
 
 /** Mẫu n căn có thuộc tính (thứ tự md5(unit_key || hạt)); trả { mau, lech: ["<cột> lệch ở căn thứ i"] }. */
 export async function soThuocTinh(c, { hat, n = 200 }) {

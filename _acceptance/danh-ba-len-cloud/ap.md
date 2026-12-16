@@ -96,9 +96,11 @@ information_schema.tables WHERE table_schema = 'public' ORDER BY 1`) cùng cách
 
 ```sql
 DROP TABLE IF EXISTS registry_building_names, registry_units, registry_code_hashes, registry_building_listing_counts;
+DROP INDEX IF EXISTS registry_buildings_region_idx;
 ```
 
-Không bảng nào tham chiếu bốn bảng này. `registry_buildings` có từ VT1, tệp DDL không tạo nó — không xoá. Sau khi xoá, lượt sync bỏ
+Không bảng nào tham chiếu bốn bảng này. `registry_buildings` có từ VT1, tệp DDL không tạo nó — không xoá; chỉ gỡ chỉ mục
+`registry_buildings_region_idx` mà tệp DDL thêm vào nó. Sau khi xoá, lượt sync bỏ
 qua bốn bảng (`BANG_TUY_CHON`).
 
 **Lệnh kiểm sau.**
@@ -125,8 +127,9 @@ khi role có mặt).
 
 **Lệnh áp.** Trên máy thu in khoá ra bộ nhớ tạm (không ra màn): `. ~/.oneinvest/danh-ba.env && printf %s "$DANH_BA_HMAC_KEY" | pbcopy`.
 Trong Vercel: project `vnre-data-api` → Settings → Environment Variables → thêm `DANH_BA_HMAC_KEY` (Production), dán. Bản mẫu
-`vnre-data-api-sandbox` cũng cần biến này (một giá trị bất kỳ khác rỗng, KHÔNG dùng khoá máy thu — DB mẫu không có mã nguồn thật):
-`openssl rand -hex 32 | pbcopy`. Xoá bộ nhớ tạm sau khi dán: `printf '' | pbcopy`.
+`vnre-data-api-sandbox` cũng cần biến này, đặt ĐÚNG khoá mẫu công khai `vnre-sample-directory-key` (README data-api; lược đồ mẫu
+`data-api/db/schema.sql` băm mã mẫu bằng chuỗi này khi DB không có GUC khoá) — KHÔNG dùng khoá máy thu. Giá trị khác thì bản mẫu
+vẫn 200 nhưng tra căn luôn rỗng (S4 vòng 2). Xoá bộ nhớ tạm sau khi dán: `printf '' | pbcopy`.
 
 **Số chạy thử.** Biến chỉ có hiệu lực ở lần deploy kế (bước 6). Trên máy, test `DN4-AC-5/khoa-vang` (E6) và `DN4-AC-10/do-503`
 (E12) cho thấy thiếu biến thì hai đường danh bạ trả 503, có biến thì 200.
@@ -182,8 +185,11 @@ data-api thật dựng từ `src/index.ts`. Đích sau deploy: `/v1/properties` 
 node pipeline/scripts/do-danh-ba-cloud.mjs --base https://vnre.io --mau-du-an '<tên một dự án có toà>' \
   --mau-can '<dự án>|<toà>|<số căn đã biết>' --dem-db
 bash data-api/scripts/kiem-ban-mau.sh https://sandbox.vnre.io
+# Bản mẫu tra được căn mẫu của seed.sql (khoá thử của Mạnh trong VNRE_TEST_KEY, không in): phải ra "total":1.
+curl -sS -H "Authorization: Bearer $VNRE_TEST_KEY" \
+  'https://sandbox.vnre.io/v1/properties/lookup?project=PB8%20D%E1%BB%B1%20%C3%A1n%20m%E1%BA%ABu&building=PB8%20To%C3%A0%20A&unitNumber=A-1205'
 ```
 
 Đạt khi: `du-an-tong 200 564` (±1 %), bốn dòng `200`, dòng `so du_an=… toa=913 can=310390` (±1 %), lệnh thoát 0; bản mẫu bốn dòng
-`ĐẠT`. Gặp 503 thì lệnh in `DIRECTORY_UNAVAILABLE` và thoát 1 — xem lại bước 4 (biến) và bước 2 (bảng). Báo số thật cạnh số chạy
+`ĐẠT` và lời gọi tra căn mẫu trả `"total":1` (ra `"total":0` → biến bản mẫu ở bước 4 không phải khoá mẫu công khai). Gặp 503 thì lệnh in `DIRECTORY_UNAVAILABLE` và thoát 1 — xem lại bước 4 (biến) và bước 2 (bảng). Báo số thật cạnh số chạy
 thử ở trên.

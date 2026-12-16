@@ -23,8 +23,8 @@ const urlGoc = process.env.DATABASE_URL!;
 // ── Cấy vào bảng gốc (trước khi chép bản chiếu) ─────────────────────────────────────────────────────────────────────
 const HAT = String(process.pid).replace(/[^0-9]/g, "").padStart(5, "0").slice(-5);
 const khoa = (loai: string, n: number) => `${loai}_01DN4${HAT}${String(n).padStart(16, "0")}`;
-const T1 = khoa("bld", 1);
-const C1 = khoa("unt", 1), C2 = khoa("unt", 2), C3 = khoa("unt", 3);
+const T1 = khoa("bld", 1), T_L4 = khoa("bld", 4);
+const C1 = khoa("unt", 1), C2 = khoa("unt", 2), C3 = khoa("unt", 3), C_L4 = khoa("unt", 4);
 const upi = (k: string) => `urn:vnre:upi:1:VN:VN-HN:${k}`;
 const PHUONG = `vn-dn4-phuong-cay-${HAT}`;
 const DU_AN = `DN4 Dự Án Cấy ${HAT}`;
@@ -36,6 +36,8 @@ const MA = {
   duAnS09: `DN4DUAN${HAT}`,
 };
 const PHAN_CAN = `DN4C-${HAT}-0912`;
+// Mã dự án của nguồn dạng số trần 1–4 chữ số (S4 vòng 2): view 174 đưa vào registry_code_hashes; không được chặn số căn, tên toà.
+const MA_TRAN = String(1000 + (Number(HAT) % 9000));
 const MOI_MA = Object.values(MA);
 
 let duAnId = 0;
@@ -48,6 +50,7 @@ duAnId = Number((await sqlG(
   [DU_AN, `dn4-du-an-${HAT}`, PHUONG])).rows[0].id);
 // Mã nguồn của nút dự án (khoá `node:<id>`) — view 174 đưa vào registry_code_hashes, chặn SOURCE_CODE_NOT_ACCEPTED ở ?project=.
 await sqlG(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S09', now())`, [`node:${duAnId}`, MA.duAnS09]);
+await sqlG(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S08', now())`, [`node:${duAnId}`, `du_an/${MA_TRAN}`]);
 const vung = Number((await sqlG(
   `INSERT INTO asset_nodes (node_type, name, slug, parent_id, catalog_tier, area_ids) VALUES ('subzone', $1, $2, $3, 'xac_minh', ARRAY[$4]) RETURNING id`,
   [`DN4 Phân Khu ${HAT}`, `dn4-pk-${HAT}`, duAnId, PHUONG])).rows[0].id);
@@ -66,13 +69,34 @@ for (const [f, v] of [["living_area", "68.5"], ["bedrooms", "2"], ["bathrooms", 
   await sqlG(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
      VALUES ('Unit', $1, $2, $3, 'fact', 'source_field', now())`, [C1, f, v]);
 }
-// Một tin đang rao và một tin đã nghỉ cùng gắn T1 ở mức toà — chỉ tin đang rao được đếm.
-for (const [id, tt, bai] of [[`dn4-offer-song-${HAT}`, "active", `dn4-post-1-${HAT}`], [`dn4-offer-nghi-${HAT}`, "withdrawn", `dn4-post-2-${HAT}`]]) {
+// Toà L4 cùng phân khu: một căn active nguồn khai «house» → luật L4 (view 173) loại khỏi bản chiếu; route trả 404 (E18).
+await sqlG(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`, [T_L4, vung, upi(T_L4)]);
+await sqlG(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [C_L4, T_L4]);
+await sqlG(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
+   VALUES ('Unit', $1, 'property_type', 'house', 'fact', 'source_field', now())`, [C_L4]);
+// Tin S03 gắn T1 (E10, AC-9) — số đếm rút từ view registry_building_listing_counts dựng bằng writer thật (offer_building). Ba ca âm,
+// mỗi ca có đối chứng dương cùng hình: tin nghỉ ↔ tin đang rao; tin chỉ gắn phân khu (mức vùng) ↔ cùng phân khu + UPI T1; tin hai bài
+// trỏ hai toà (xung_dot) ↔ hai bài cùng trỏ T1.
+type Tin = { id: string; tt: string; bai: [string, [string, string][]][]; dem: boolean; ca?: string };
+const pb = (n: number) => `dn4-post-${n}-${HAT}`;
+const TIN: Tin[] = [
+  { id: `dn4-offer-song-${HAT}`, tt: "active", bai: [[pb(1), [["universal_property_id", upi(T1)]]]], dem: true },
+  { id: `dn4-offer-nghi-${HAT}`, tt: "withdrawn", bai: [[pb(2), [["universal_property_id", upi(T1)]]]], dem: false, ca: "khong-dang-rao" },
+  { id: `dn4-offer-vung-${HAT}`, tt: "active", bai: [[pb(3), [["subzone_node_id", String(vung)]]]], dem: false, ca: "muc-vung" },
+  { id: `dn4-offer-vung-toa-${HAT}`, tt: "active", bai: [[pb(4), [["subzone_node_id", String(vung)], ["universal_property_id", upi(T1)]]]], dem: true },
+  { id: `dn4-offer-xung-${HAT}`, tt: "active", bai: [[pb(5), [["universal_property_id", upi(T1)]]], [pb(6), [["universal_property_id", upi(T_L4)]]]], dem: false, ca: "xung-dot" },
+  { id: `dn4-offer-hai-bai-${HAT}`, tt: "active", bai: [[pb(7), [["universal_property_id", upi(T1)]]], [pb(8), [["universal_property_id", upi(T1)]]]], dem: true },
+];
+for (const t of TIN) {
   await sqlG(`INSERT INTO sale_offer_records (offer_id, kind, area_id, price_vnd, area_m2, price_perm2, confidence, first_seen, last_seen,
        n_reposts, post_ids, source, property_type, offer_status)
-     VALUES ($1, 'sale', $2, 5000000000, 70, 71428571, 'high', now(), now(), 1, ARRAY[$3], 'S03', 'apartment', $4)`, [id, PHUONG, bai, tt]);
-  await sqlG(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, rule_id, observed_at)
-     VALUES ('Property', $1, 'universal_property_id', $2, 'observed', 'parser', 'ghep-toa-cot', now())`, [`S03:${bai}`, upi(T1)]);
+     VALUES ($1, 'sale', $2, 5000000000, 70, 71428571, 'high', now(), now(), 1, $3, 'S03', 'apartment', $4)`, [t.id, PHUONG, t.bai.map((b) => b[0]), t.tt]);
+  for (const [bai, phat] of t.bai) {
+    for (const [f, v] of phat) {
+      await sqlG(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, rule_id, observed_at)
+         VALUES ('Property', $1, $2, $3, 'observed', 'parser', 'ghep-toa-cot', now())`, [`S03:${bai}`, f, v]);
+    }
+  }
 }
 await g.end();
 
@@ -83,7 +107,7 @@ const db = await dungDbBanChieu(BANG_PROPERTIES, urlGoc);
 process.env.DATABASE_URL = db.url;
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
-const { xoaBoNhoProperty } = await import("../src/routes/properties.js");
+const { hmacMa, xoaBoNhoProperty } = await import("../src/routes/properties.js");
 const { BUILDING_KEY_NAMES, UNIT_KEY_NAMES, LOOKUP_KEY_NAMES } = await import("../src/contract/property.js");
 
 async function goi(duong: string) {
@@ -135,8 +159,55 @@ test("DN4-AC-5/bon-duong: bốn đường 200, khoá đúng hợp đồng", asyn
   assert.deepEqual(bangTap(Object.keys(l.than.data[0])), bangTap(LOOKUP_KEY_NAMES));
 });
 
-test("DN4-AC-9/so-tin: activeListingCount chỉ đếm tin đang rao", async () => {
-  assert.equal((await goi(toa)).than.data.activeListingCount, 1);
+test("DN4-AC-9/so-tin: activeListingCount = số view registry_building_listing_counts (writer thật); ba ca âm có đối chứng dương", async () => {
+  const m = new pg.Client({ connectionString: urlGoc });
+  await m.connect();
+  try {
+    const { rows: ob } = await m.query(`SELECT offer_id, status, muc, building_key FROM offer_building WHERE offer_id = ANY($1)`, [TIN.map((t) => t.id)]);
+    const theo = new Map(ob.map((r) => [String(r.offer_id), r]));
+    const lech: string[] = [];
+    const vaoT1 = (r: any) => r?.status === "gan" && r?.muc === "toa" && r?.building_key === T1;
+    for (const t of TIN) {
+      const r = theo.get(t.id);
+      const hinh = `${r?.status}/${r?.muc}/${r?.building_key === T1 ? "T1" : r?.building_key}`;
+      // Ca âm phải âm vì đúng lý do của nó (không phải vì fixture không tới được offer_building).
+      if (t.dem && !vaoT1(r)) lech.push(`đối chứng dương ${t.id}: ${hinh} ≠ gan/toa/T1`);
+      if (t.ca === "khong-dang-rao" && !vaoT1(r)) lech.push(`ca tin nghỉ ${t.id} phải vẫn gắn T1 (âm do trạng thái tin): ${hinh}`);
+      if (t.ca === "muc-vung" && r?.muc !== "vung") lech.push(`ca mức vùng ${t.id}: ${hinh}, muc ≠ vung`);
+      if (t.ca === "xung-dot" && r?.status !== "xung_dot") lech.push(`ca xung đột ${t.id}: ${hinh}, status ≠ xung_dot`);
+    }
+    assert.deepEqual(lech, [], `DN4-AC-9 fixture không ra đúng ca:\n${lech.join("\n")}`);
+    const { rows: [v] } = await m.query(`SELECT active_listing_count AS n FROM registry_building_listing_counts WHERE building_key = $1`, [T1]);
+    const mong = TIN.filter((t) => t.dem).length;
+    assert.equal(Number(v?.n), mong, `DN4-AC-9 view đếm ${v?.n} ≠ ${mong} tin đối chứng dương (ca âm lọt vào số hay dương rơi)`);
+    const { rows: cot } = await m.query(`SELECT column_name AS c FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'registry_building_listing_counts'`);
+    assert.ok(!cot.some((r) => r.c === "offer_id"), "DN4-AC-9 view registry_building_listing_counts có cột offer_id");
+    const route = (await goi(toa)).than.data?.activeListingCount;
+    assert.equal(route, Number(v.n), `DN4-AC-9 route trả ${route} ≠ view ${v.n}`);
+  } finally {
+    await m.end();
+  }
+});
+
+test("DN4-AC-8/l4-route: toà L4 (căn nguồn khai house) không có trong bản chiếu, route 404; toà thường cùng phân khu 200", async () => {
+  const { rows } = await pool.query(`SELECT building_key FROM registry_buildings WHERE building_key = ANY($1) ORDER BY 1`, [[T1, T_L4]]);
+  assert.deepEqual(rows.map((r) => r.building_key), [T1], "DN4-AC-8 bản chiếu phải có T1 và không có toà L4");
+  const l4 = await goi(`/v1/properties/${encodeURIComponent(upi(T_L4))}`);
+  assert.deepEqual([l4.status, l4.than.error?.code], [404, "NOT_FOUND"], "DN4-AC-8 toà L4 phải 404 NOT_FOUND");
+  assert.equal((await goi(toa)).status, 200, "DN4-AC-8 đối chứng: toà thường phải 200");
+});
+
+test("DN4-AC-7/so-tran: mã dự án số trần 1–4 chữ số không chặn số căn, tên toà, ô dự án; mã dự án dạng chữ vẫn chặn", async () => {
+  const { rows } = await pool.query(`SELECT object_key FROM registry_code_hashes WHERE code_hmac = $1 ORDER BY 1`, [hmacMa(MA_TRAN)]);
+  assert.deepEqual(rows.map((r) => r.object_key), [`node:${duAnId}`],
+    `DN4-AC-7 tiền đề: mã ${MA_TRAN} phải chỉ có dòng nút dự án cấy (trùng mã toà/căn của dữ liệu thật thì chạy lại với hạt khác)`);
+  for (const d of [`/v1/properties?project=${MA_TRAN}`, traQ(DU_AN, "Tháp A", MA_TRAN), traQ(DU_AN, MA_TRAN, PHAN_CAN)]) {
+    const r = await goi(d);
+    assert.equal(r.status, 200, `DN4-AC-7 ${d} bị ${r.status} ${r.than.error?.code} — số trần chặn nhầm`);
+  }
+  const chu = await goi(`/v1/properties?project=${encodeURIComponent(MA.duAnS09)}`);
+  assert.equal(chu.than.error?.code, "SOURCE_CODE_NOT_ACCEPTED", "DN4-AC-7 đối chứng: mã dự án dạng chữ phải vẫn 400");
 });
 
 test("DN4-AC-7/ma-nguon: mã của từng nguồn làm đầu vào → 400, tên thường không 400", async () => {
@@ -178,7 +249,9 @@ test("DN4-AC-7/khong-chu-ro: không dòng nào của bản chiếu chứa mã đ
   const sha = createHash("sha256").update(MA.toaS16.toUpperCase()).digest("hex");
   const { rows } = await pool.query(`SELECT 1 FROM registry_code_hashes WHERE code_hmac = $1`, [sha]);
   assert.equal(rows.length, 0, "DN4-AC-7 cột băm tính lại được bằng sha256 trơn");
-  assert.ok(MOI_MA.length === 4);
+  // Đối chứng dương cùng bảng: mỗi mã cấy có đúng dòng băm HMAC có khoá — bảng băm rỗng thì hai phép quét trên xanh vô nghĩa.
+  const { rows: co } = await pool.query(`SELECT DISTINCT code_hmac FROM registry_code_hashes WHERE code_hmac = ANY($1)`, [MOI_MA.map(hmacMa)]);
+  assert.equal(co.length, MOI_MA.length, `DN4-AC-7 đối chứng: ${co.length}/${MOI_MA.length} mã cấy có dòng băm HMAC trong bản chiếu`);
 });
 
 test("DN4-AC-5/khoa-vang: thiếu khoá → 503", async () => {

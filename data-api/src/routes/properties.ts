@@ -20,7 +20,7 @@ import { BANG_PROPERTIES } from "../contract/ban-chieu.js";
  *   - DN4 (`_acceptance/danh-ba-len-cloud`): chỉ đọc BẢN CHIẾU — `registry_buildings`, `registry_building_names`, `registry_units`,
  *     `registry_code_hashes`, `registry_building_listing_counts` (máy thu là view của migration 173, cloud là bảng do sync chép) cùng
  *     `asset_nodes`, `areas`. Không đọc `buildings`, `units`, `registry_aliases`, `field_assertions`, `offer_building`: các bảng ấy
- *     không lên cloud. Mã nguồn chỉ có dạng HMAC-SHA256 có khoá (`DANH_BA_HMAC_KEY`, cùng khoá GUC `onehub.danh_ba_khoa` ở máy thu);
+ *     không lên cloud. Mã nguồn chỉ có dạng HMAC-SHA256 có khoá (`DANH_BA_HMAC_KEY`, cùng khoá GUC mà view 173 ở máy thu băm);
  *   - thiếu một bảng chiếu hay thiếu khoá → 503 DIRECTORY_UNAVAILABLE.
  */
 export const propertiesRoute = new Hono();
@@ -88,13 +88,26 @@ export async function banChieuCoMat(bang: readonly string[]): Promise<boolean> {
   return co;
 }
 
-/** Đầu vào trùng một mã nguồn còn sống (mọi nguồn, mọi loại vật thể, so sau khi chuẩn hoá) → true. */
-export async function laMaNguon(gtri: string[]): Promise<boolean> {
-  const vao = [...new Set(gtri.map((g) => g.trim()).filter(Boolean))];
-  if (vao.length === 0) return false;
-  const bam = vao.map(hmacMa).filter((h): h is string => h !== null);
+/** Số trần ngắn: mã dự án của nguồn có dạng này (vd «1501») trùng số căn, tên toà, chữ tìm hợp lệ — không soát với mã của nút. */
+const SO_TRAN_NGAN = /^[0-9]{1,4}$/;
+
+/**
+ * Đầu vào trùng một mã nguồn còn sống (so sau khi chuẩn hoá) → true. `gtri` (toà, mã căn) chỉ so với mã của toà, trục, căn; `kemNut`
+ * (ô dự án, chữ tìm dự án, projectId) so thêm với mã của nút dự án, phân khu (view 174, khoá `node:<id>`) — trừ số trần 1–4 chữ số,
+ * vì mã dự án dạng ấy trùng số căn hay tên dự án hợp lệ (S4 vòng 2, ~4% số căn bốn chữ số).
+ */
+export async function laMaNguon(gtri: string[], kemNut: string[] = []): Promise<boolean> {
+  const sach = (a: string[]) => [...new Set(a.map((g) => g.trim()).filter(Boolean))];
+  const bamCua = (a: string[]) => a.map(hmacMa).filter((h): h is string => h !== null);
+  const bam = bamCua(sach([...gtri, ...kemNut]));
   if (bam.length === 0) return false;
-  const { rows } = await pool.query(`SELECT 1 FROM registry_code_hashes WHERE code_hmac = ANY($1) LIMIT 1`, [bam]);
+  const bamNut = bamCua(sach(kemNut).filter((g) => !SO_TRAN_NGAN.test(g)));
+  const { rows } = await pool.query(
+    `SELECT 1 FROM registry_code_hashes
+      WHERE (code_hmac = ANY($1) AND object_key NOT LIKE 'node:%') OR (code_hmac = ANY($2) AND object_key LIKE 'node:%')
+      LIMIT 1`,
+    [bam, bamNut],
+  );
   return rows.length > 0;
 }
 
@@ -253,7 +266,7 @@ propertiesRoute.get("/", async (c) => {
   const project = (c.req.query("project") ?? "").trim();
   if (!project) return loi(c, 400, "BAD_REQUEST", "Cần ?project=<id nút hoặc tên dự án>");
   const nut = await idNutThang(project);
-  if (!nut && (await laMaNguon([project]))) {
+  if (!nut && (await laMaNguon([], [project]))) {
     return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng id nút hoặc tên dự án");
   }
   const limit = Math.min(TRAN_LIMIT, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
@@ -274,7 +287,7 @@ propertiesRoute.get("/lookup", async (c) => {
     return loi(c, 400, "BAD_REQUEST", "Cần đủ ?project=, ?building=, ?unitNumber=");
   }
   const nut = await idNutThang(project);
-  if (await laMaNguon(nut ? [building, unitNumber] : [project, building, unitNumber])) {
+  if (await laMaNguon([building, unitNumber], nut ? [] : [project])) {
     return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án, tên toà và mã căn");
   }
   const rong = () => c.json({ data: [], meta: { total: 0 } });

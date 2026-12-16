@@ -631,8 +631,8 @@ SELECT g.offer_id,
 -- ═════ DN4 (danh-ba-len-cloud): bản chiếu danh bạ mà /v1/properties* và /v1/projects đọc — thân giống
 -- db/migrations/173_danh_ba_len_cloud.sql của kho chính, trừ registry_buildings lấy nút vùng thẳng từ buildings.region_node_id
 -- (lược đồ mẫu không có cây phân khu hiệu lực). Trên bản chạy thật đây là BẢNG do đồng bộ chép; ở lược đồ mẫu là VIEW trên bảng
--- danh bạ ở trên. Mã nguồn chỉ ở dạng HMAC (GUC onehub.danh_ba_khoa; vắng thì code_hmac NULL — route vẫn chạy, chỉ không nhận
--- ra mã nguồn làm đầu vào). Route cần biến DANH_BA_HMAC_KEY (README). ═════
+-- danh bạ ở trên. Mã nguồn chỉ ở dạng HMAC (GUC vnre.danh_ba_khoa; vắng thì khoá mẫu công khai «vnre-sample-directory-key»).
+-- Route cần biến DANH_BA_HMAC_KEY (README) — trên DB mẫu đặt đúng khoá mẫu đó. ═════
 CREATE OR REPLACE VIEW v_toa_l4 AS
 SELECT DISTINCT u.building_key
   FROM units u
@@ -685,7 +685,10 @@ SELECT u.unit_key, u.building_key, u.floor, u.status, u.merged_into,
 ;
 
 CREATE OR REPLACE VIEW registry_code_hashes AS
-WITH k AS (SELECT nullif(current_setting('onehub.danh_ba_khoa', true), '') AS khoa),
+-- Khoá băm: GUC vnre.danh_ba_khoa khi DB đặt nó; DB mẫu không đặt thì dùng khoá mẫu CÔNG KHAI dưới đây (dữ liệu mẫu không có mã
+-- nguồn thật nào để giấu). Bản chạy trên DB mẫu đặt DANH_BA_HMAC_KEY đúng bằng chuỗi này thì /v1/properties/lookup tra được căn mẫu.
+-- Bản thật (cloud) không dùng view này: registry_code_hashes ở đó là BẢNG do máy thu băm bằng khoá bí mật.
+WITH k AS (SELECT coalesce(nullif(current_setting('vnre.danh_ba_khoa', true), ''), 'vnre-sample-directory-key') AS khoa),
      ma AS (
        SELECT a.object_key, a.object_key AS building_key, a.value, true AS co_can
          FROM registry_aliases a

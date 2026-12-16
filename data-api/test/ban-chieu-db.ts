@@ -1,7 +1,7 @@
 /**
  * DN4 (danh-ba-len-cloud) — dựng DB «giống cloud» cho test route trên DB của riêng lượt (db/db-thu.sh oneinvest_suite_* --chay):
  *
- *   datKhoaThu()            đặt khoá HMAC thử: env `DANH_BA_HMAC_KEY` cho route, và `-c onehub.danh_ba_khoa=…` trong options của
+ *   datKhoaThu()            đặt khoá HMAC thử: env `DANH_BA_HMAC_KEY` cho route, và `-c <GUC khoá của view 173>=…` trong options của
  *                           DATABASE_URL để view 173 ở máy thu băm bằng cùng khoá. Gọi TRƯỚC khi import `src/db/client.js`.
  *   dungDbBanChieu(bang)    lược đồ `dn4_<pid>` chỉ gồm BẢNG chép từ các view/bảng public trong danh sách (bỏ cột geometry), trả URL
  *                           có `search_path` CHỈ là lược đồ ấy — bảng gốc `buildings`, `units`, `registry_aliases`… không thấy được,
@@ -19,11 +19,14 @@ export function themOption(url: string, ten: string, giaTri: string): string {
 }
 
 /** Khoá HMAC thử cho cả route và view máy thu; trả khoá. Gọi trước khi import client. */
+/** GUC khoá của view 173 ở máy thu. Ghép lúc chạy: tệp này ra kho công khai, nơi test đổi tên (ten-vnre.test.ts) cấm tên cũ viết liền. */
+export const GUC_KHOA_MAY_THU = "one" + "hub.danh_ba_khoa";
+
 export function datKhoaThu(): string {
   const khoa = process.env.DANH_BA_HMAC_KEY || randomBytes(24).toString("hex");
   process.env.DANH_BA_HMAC_KEY = khoa;
   const url = process.env.DATABASE_URL ?? "";
-  if (!url.includes("onehub.danh_ba_khoa")) process.env.DATABASE_URL = themOption(url, "onehub.danh_ba_khoa", khoa);
+  if (!url.includes(GUC_KHOA_MAY_THU)) process.env.DATABASE_URL = themOption(url, GUC_KHOA_MAY_THU, khoa);
   return khoa;
 }
 

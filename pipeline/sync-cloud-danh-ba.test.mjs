@@ -9,8 +9,10 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 import { apDanhBaCloud } from "./lib/ap-danh-ba-cloud.mjs";
 import { kiemBangDay } from "./lib/s16-soat.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import {
-  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, banChieuVangMayThu, localTypes, soatBanChieu, syncOnce,
+  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, banChieuVangMayThu, leakGate, localTypes, soatBanChieu,
+  syncOnce,
 } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -51,7 +53,8 @@ async function soat(schema) {
 
 /** Cloud GIẢ: catalog cột lấy từ public của DB lượt; câu nạp staging đầu tiên ghi lại rồi ném để dừng lượt. */
 // `quaStage`: nhận MỌI câu nạp (ghi dòng theo bảng vào `theoBang`) và dừng ở câu tráo — đo lượt chép trọn (E4).
-function cloudGia({ quaStage = false } = {}) {
+// `vang`: bảng cloud chưa có (catalog cột không trả) · `cotThem`: { bảng: cột } thêm vào catalog cột cloud.
+function cloudGia({ quaStage = false, vang = [], cotThem = {} } = {}) {
   const staged = [];
   const theoBang = new Map();
   const exec = async (sql) => {
@@ -71,7 +74,9 @@ function cloudGia({ quaStage = false } = {}) {
       const names = [...sql.matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1]);
       const { rows } = await c.query(`SELECT table_name AS t, column_name AS c FROM information_schema.columns
          WHERE table_schema = 'public' AND table_name = ANY($1) ORDER BY table_name, ordinal_position`, [names]);
-      return rows.map((r) => ({ t: RENAME(r.t), c: r.c, gen: false }));
+      const ra = rows.filter((r) => !vang.includes(RENAME(r.t))).map((r) => ({ t: RENAME(r.t), c: r.c, gen: false }));
+      for (const [t, cot] of Object.entries(cotThem)) if (names.includes(t)) ra.push({ t, c: cot, gen: false });
+      return ra;
     }
     if (sql.includes("FROM pg_roles WHERE rolname = 'anon'")) return [{ n: 1 }];
     if (/to_regclass\('public\./.test(sql)) return [{ r: null }];
@@ -81,11 +86,12 @@ function cloudGia({ quaStage = false } = {}) {
 }
 async function chayLuot(schema, opts = {}) {
   const l = await moPhu(schema);
-  const cg = cloudGia(opts);
+  const { che = true, ...gia } = opts;
+  const cg = cloudGia(gia);
   const log = [];
   let loi = null;
   try {
-    await syncOnce({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill: NAM, kieu: "tron", ghiSoBat: false });
+    await syncOnce({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill: NAM, kieu: "tron", ghiSoBat: false, che });
   } catch (e) {
     loi = e;
   } finally {
@@ -184,4 +190,75 @@ test("DN4-AC-3/chep-tron: registry_units, registry_code_hashes gửi đủ mọi
     // Đối chứng cùng dữ liệu: bớt một dòng phía gửi thì phép so phải đỏ.
     assert.notDeepEqual(len.slice(1), may, `DN4-AC-3 ${t} chiều đỏ: bớt một dòng mà phép so vẫn bằng`);
   }
+});
+
+// ───── S4 vòng 2: ca E3, E4 tuyên mà chưa có ─────
+/** Năm bảng chiếu nhỏ (3 dòng mỗi bảng, thứ tự cố định) đọc từ public; `deDe`: { bảng: câu SELECT thay }. */
+async function phuNho(deDe = {}) {
+  const goc = {
+    registry_buildings: "SELECT * FROM public.registry_buildings ORDER BY building_key LIMIT 3",
+    registry_building_names: "SELECT * FROM public.registry_building_names ORDER BY building_key, name LIMIT 3",
+    registry_units: "SELECT * FROM public.registry_units ORDER BY unit_key LIMIT 3",
+    registry_code_hashes: "SELECT * FROM public.registry_code_hashes ORDER BY object_key, code_hmac LIMIT 3",
+    registry_building_listing_counts: "SELECT * FROM public.registry_building_listing_counts ORDER BY building_key LIMIT 3",
+  };
+  return dungPhu({ ...goc, ...deDe });
+}
+
+test("DN4-AC-2/ten-nguon: tên nguồn thật (bộ nạp sổ nguồn của kho) ở building_name → bộ chặn dừng trước khi gửi; bước che thay bằng mã S0x", coDb, async () => {
+  const entries = await docSourceNameEntries(c);
+  const e0 = entries.find((e) => !e.wholeOnly && e.realName.trim().length >= 4) ?? entries[0];
+  assert.ok(e0, "DN4-AC-2 tiền đề: sổ nguồn của DB lượt có tên nguồn");
+  const lanh = await chayLuot(await phuNho(), { che: false });
+  assert.ok(lanh.loi && /DN4-DUNG-O-STAGE/.test(lanh.loi.message), `DN4-AC-2 đối chứng sạch (không cấy, không che) phải tới pha nạp, dừng ở ${lanh.loi?.phase}: ${lanh.loi?.message}`);
+  const phu = await phuNho({
+    registry_buildings: `SELECT building_key, universal_property_id, region_node_id, ${c.escapeLiteral(e0.realName)}::text AS building_name, iso_region,
+        catalog_tier FROM public.registry_buildings ORDER BY building_key LIMIT 1`,
+  });
+  const chan = await chayLuot(phu, { che: false });
+  assert.equal(chan.loi?.phase, "scan", `DN4-AC-2 tên nguồn ở building_name phải dừng ở pha soát, nhận ${chan.loi?.phase}`);
+  assert.match(chan.loi.message, /registry_buildings\.building_name/, "DN4-AC-2 thông điệp phải nêu bảng.cột");
+  assert.ok(!chan.loi.message.toLowerCase().includes(e0.realName.toLowerCase()), "DN4-AC-2 thông điệp không được chứa tên nguồn thật");
+  assert.equal(chan.staged.length, 0, "DN4-AC-2 bị chặn mà vẫn có dòng nạp");
+  const che = await chayLuot(phu, { quaStage: true });
+  assert.ok(che.loi && /DN4-DUNG-O-SWAP/.test(che.loi.message), `DN4-AC-2 có bước che thì lượt tới pha tráo, dừng ở ${che.loi?.phase}: ${che.loi?.message}`);
+  const gui = JSON.stringify(che.theoBang.get("registry_buildings") ?? []);
+  assert.ok(!gui.toLowerCase().includes(e0.realName.toLowerCase()), "DN4-AC-2 dòng gửi lên còn tên nguồn thật");
+  assert.ok(gui.includes(e0.code), `DN4-AC-2 dòng gửi lên phải mang mã ${e0.code} thay cho tên`);
+});
+
+test("DN4-AC-3/bo-qua: cloud thiếu một bảng chiếu → đúng một dòng «bỏ qua» nêu tệp DDL, bảng khác vẫn chép", coDb, async () => {
+  const phu = await phuNho();
+  const r = await chayLuot(phu, { quaStage: true, vang: ["registry_units"] });
+  assert.ok(r.loi && /DN4-DUNG-O-SWAP/.test(r.loi.message), `DN4-AC-3 lượt phải tới pha tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
+  const dong = r.log.filter((l) => /bỏ qua registry_units\b/.test(l));
+  assert.equal(dong.length, 1, `DN4-AC-3 cần đúng một dòng bỏ qua registry_units, có ${dong.length}`);
+  assert.ok(dong[0].includes(CATCHUP), "DN4-AC-3 dòng bỏ qua phải nêu tệp DDL");
+  assert.ok(!r.theoBang.has("registry_units"), "DN4-AC-3 bảng vắng trên cloud mà vẫn có dòng nạp");
+  for (const t of NAM.filter((x) => x !== "registry_units")) {
+    const { rows: [{ n }] } = await c.query(`SELECT count(*)::int AS n FROM ${phu}.${t}`);
+    assert.equal((r.theoBang.get(t) ?? []).length, n, `DN4-AC-3 ${t}: gửi ${(r.theoBang.get(t) ?? []).length} ≠ máy thu ${n}`);
+  }
+});
+
+/** Cloud giả cho leakGate: `bang` = { tên: số dòng } là các bảng đang có ở cloud; mọi soát khác sạch. */
+function cloudLo(bang) {
+  return async (sql) => {
+    if (/table_name LIKE 'stg_%'/.test(sql)) return Object.keys(bang).filter((t) => t.startsWith("stg_")).map((t) => ({ table_name: t }));
+    const reg = sql.match(/to_regclass\('(?:public\.)?([a-z_0-9]+)'\)/);
+    if (reg) return [{ r: reg[1] in bang ? reg[1] : null }];
+    const dem = sql.match(/FROM public\."?([a-z_0-9]+)"?/);
+    if (dem && dem[1] in bang) return [{ n: bang[dem[1]] }];
+    if (/FROM pg_roles WHERE rolname = 'anon'/.test(sql)) return [{ n: 1 }];
+    if (/count\(\*\)/.test(sql)) return [{ n: 0 }];
+    return [];
+  };
+}
+
+test("DN4-AC-3/leak-gate: cloud có một dòng ở registry_aliases, field_assertions, offer_building, stg_x → đúng bốn vi phạm; đối chứng 0", async () => {
+  const BON = ["registry_aliases", "field_assertions", "offer_building", "stg_x"];
+  const lo = await leakGate(cloudLo(Object.fromEntries(BON.map((t) => [t, 1]))));
+  assert.deepEqual([...lo].sort(), BON.map((t) => `${t}=1`).sort(), `DN4-AC-3 leakGate: ${lo.join(", ")}`);
+  const sach = await leakGate(cloudLo(Object.fromEntries(BON.map((t) => [t, 0]))));
+  assert.deepEqual(sach, [], `DN4-AC-3 đối chứng cloud sạch: ${sach.join(", ")}`);
 });

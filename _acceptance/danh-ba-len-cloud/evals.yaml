@@ -19,7 +19,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.dn4_sync
-    expected: "exit 0; cặp cùng fixture: bảng chiếu lành → soát sạch; cấy tên nguồn thật (rút từ bộ nạp tên nguồn của kho, không viết tay) vào building_name → lượt dừng ở pha gate trước khi tráo, thông điệp nêu bảng + cột + mã S0x, không in tên thật; cấy một mã nguồn sống vào building_name → lượt dừng ở pha gate, đối chứng sạch không dừng; cấy cột mới chữ mã vào bảng chiếu cloud giả → kiểm cột đỏ nêu bảng.cột"
+    expected: "exit 0; cặp cùng fixture: bảng chiếu lành → soát sạch; cấy tên nguồn thật (rút từ bộ nạp tên nguồn của kho, không viết tay) vào building_name → bước che thay bằng mã S0x trước khi gửi (dòng gửi không còn tên thật, có mã), tắt bước che → lượt dừng ở pha soát trước khi tráo, thông điệp nêu bảng.cột, không in tên thật, không dòng nạp (ca 'ten-nguon'); cấy một mã nguồn sống vào building_name → lượt dừng trước khi gửi, đối chứng sạch không dừng; thêm cột ngoài danh sách vào bảng chiếu máy thu → kiểm cột đỏ nêu bảng.cột (ca 'cot-la')"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
   - id: E4
     criterion: AC-3
@@ -43,8 +43,8 @@ evals:
     criterion: AC-7
     executor: test
     cmd: config:executors.test.dn4_api
-    expected: "exit 0; trên DB chỉ có bảng chiếu (khoá HMAC thử đặt qua biến môi trường): project/building/unitNumber trùng một mã nguồn sống (mỗi nguồn S08, S09, S16 một ca) → 400 SOURCE_CODE_NOT_ACCEPTED; tên dự án, tên toà, mã căn thường → không 400 (đối chứng dương); /lookup tìm đúng unitKey qua băm phần số căn, hoa thường và khoảng trắng hai đầu không đổi kết quả; quét mọi cột text của ba bảng chiếu: 0 giá trị trùng một mã nguồn đã cấy; thiếu biến khoá → route 503 và cột băm không tính lại được bằng sha256 trơn (ca 'khoa')"
-    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*, data-api/test/ban-chieu-db.ts]
+    expected: "exit 0; trên DB chỉ có bảng chiếu (khoá HMAC thử đặt qua biến môi trường): project/building/unitNumber trùng một mã nguồn sống (mỗi nguồn S08, S09, S16 một ca) → 400 SOURCE_CODE_NOT_ACCEPTED; tên dự án, tên toà, mã căn thường → không 400 (đối chứng dương); /lookup tìm đúng unitKey qua băm phần số căn, hoa thường và khoảng trắng hai đầu không đổi kết quả; quét mọi cột text của ba bảng chiếu: 0 giá trị trùng một mã nguồn đã cấy; thiếu biến khoá → route 503 và cột băm không tính lại được bằng sha256 trơn, đối chứng: mỗi mã cấy có đúng dòng băm HMAC (ca 'khoa'); mã dự án số trần 1–4 chữ số không chặn số căn, tên toà, ô dự án, mã dự án dạng chữ vẫn 400 (ca 'so-tran'); bản mẫu schema.sql + seed.sql không GUC, khoá mẫu README → /lookup ra căn của seed, khoá khác → 0 (ca 'ban-mau-tra-can')"
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*, data-api/test/ban-chieu-db.ts, data-api/db/schema.sql, data-api/README.md, data-api/test/ban-mau-tra-can.test.ts, data-api/test/ban-mau-tra-can-con.ts]
   - id: E8
     criterion: AC-8
     executor: test
@@ -56,13 +56,13 @@ evals:
     criterion: AC-8
     executor: test
     cmd: config:executors.test.dn4_sync
-    expected: "exit 0; cấy thẳng một dòng toà L4 vào bảng chiếu nguồn của sync (bỏ qua view) → soát L4 dừng lượt trước khi tráo, nêu building_key; không cấy → soát sạch; route trên DB thử trả 404 cho UPI của toà L4"
+    expected: "exit 0; cấy thẳng một dòng toà L4 vào bảng chiếu nguồn của sync (bỏ qua view) → soát L4 dừng lượt trước khi tráo, nêu building_key; không cấy → soát sạch (vế route 404 của toà L4 chuyển sang E18, lệnh dn4_api)"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
   - id: E10
     criterion: AC-9
     executor: test
     cmd: config:executors.test.dn4_api
-    expected: "exit 0; trên DB chỉ có bảng chiếu: activeListingCount của mỗi toà = số rút từ view registry_building_listing_counts dựng từ offer_building của cùng fixture (writer thật, không tính tay); tin không đang rao, tin gắn mức dự án, tin status khác 'gan' không được đếm (ba ca âm, mỗi ca có đối chứng dương cùng toà); view không có cột offer_id"
+    expected: "exit 0; trên DB chỉ có bảng chiếu: activeListingCount của mỗi toà = số rút từ view registry_building_listing_counts dựng từ offer_building của cùng fixture (writer thật, không tính tay); tin không đang rao, tin gắn mức vùng (phân khu/dự án, muc='vung'), tin status khác 'gan' (xung_dot) không được đếm (ba ca âm, mỗi ca có đối chứng dương cùng toà, muc/status của từng tin đọc lại từ offer_building); view không có cột offer_id"
     paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, data-api/test/ban-chieu-db.ts]
   - id: E11
     criterion: AC-6
@@ -106,5 +106,11 @@ evals:
     criterion: AC-3
     executor: test
     cmd: config:executors.suite.pipeline_that
-    long_running: 75
+    long_running: 180
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật) không hồi quy khi DN4 đổi sync-cloud.mjs và thêm view 173. Khai riêng để lệnh trùng suite nhận long_running: không khai thì tác tử chấm giết sau 30′ (DN4 S4 vòng 1)"
+  - id: E18
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.dn4_api
+    expected: "exit 0; DB chỉ có bảng chiếu: toà có một căn active nguồn khai property_type=house vắng trong registry_buildings, GET /v1/properties/<UPI toà L4> → 404 NOT_FOUND; đối chứng toà thường cùng phân khu → 200 (ca 'l4-route', thông điệp ghim DN4-AC-8)"
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*, data-api/test/ban-chieu-db.ts]

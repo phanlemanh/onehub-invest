@@ -108,7 +108,7 @@ projectsRoute.use("*", async (c, next) => {
 
 projectsRoute.get("/", async (c) => {
   const q = (c.req.query("q") ?? "").trim();
-  if (q && (await laMaNguon([q]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án");
+  if (q && (await laMaNguon([], [q]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án");
   const limit = Math.min(TRAN_LIMIT, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
   const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
   const g = gapChu(q);
@@ -120,7 +120,7 @@ projectsRoute.get("/:id", async (c) => {
   const id = c.req.param("id").trim();
   // projectId của danh bạ thắng mã nguồn trùng chữ (mã dự án của nguồn có thể là dãy số, view 174): tìm dự án trước, rồi mới soát.
   const d = /^[0-9]{1,18}$/.test(id) ? (await tapDuAn()).find((x) => x.phanTu.projectId === Number(id)) : undefined;
-  if (!d && (await laMaNguon([id]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng projectId");
+  if (!d && (await laMaNguon([], [id]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng projectId");
   if (!d) return loi(c, 404, "NOT_FOUND", "Không có dự án này");
   return c.json({ data: d.phanTu });
 });

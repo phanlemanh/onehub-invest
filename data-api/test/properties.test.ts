@@ -144,7 +144,9 @@ before(async () => {
   await sql(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier, status, merged_into) VALUES ($1, $2, $1, 'xac_minh', 'merged', $3)`, [C4, T1, C1]);
   const ma = [[C1, "S16", `${CANH.duAnNguon}/${CANH.maC1}`], [C3, "S16", `${CANH.duAnNguon}/${CANH.maC3s16}`], [C3, "S08", `99${HAT}/${CANH.maC3s08}`]];
   for (const [k, s, v] of ma) await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, $3, now())`, [k, v, s]);
-  // Thuộc tính: C1 hai phát biểu diện tích — bậc fact thắng observed; C2 loại house → null; C3 không thuộc tính.
+  // Thuộc tính: C1 hai phát biểu diện tích — bậc fact thắng observed; C2 loại commercial → null; C3 không thuộc tính.
+  // DN4: C2 từng là «house» — căn active nguồn khai house làm cả toà T1 thành toà L4 (view 173) và rời bản chiếu, mọi ca của T1
+  // 404 (S4 vòng 2). Căn house chỉ còn ở toà L4, nên ánh xạ house → null không còn đường route nào tới; commercial giữ ca «null».
   const pb = [
     [C1, "living_area", "68.5", "fact", "source_field"],
     [C1, "living_area", "99", "observed", "parser"],
@@ -152,7 +154,7 @@ before(async () => {
     [C1, "bathrooms", "2", "fact", "source_field"],
     [C1, "property_type", "apartment", "fact", "source_field"],
     [C2, "living_area", "120", "fact", "source_field"],
-    [C2, "property_type", "house", "fact", "source_field"],
+    [C2, "property_type", "commercial", "fact", "source_field"],
   ];
   for (const [k, f, v, tier, m] of pb) {
     await sql(
@@ -236,7 +238,7 @@ test("PB6-AC-2 căn theo unitKey", async () => {
   const c2 = (await goi(can(T1, C2))).than.data;
   assert.equal(c2.unitFloorLocation, null);
   assert.equal(c2.livingArea, 120);
-  assert.equal(c2.propertySubType, null, "PB6-AC-2 house phải ra null");
+  assert.equal(c2.propertySubType, null, "PB6-AC-2 commercial phải ra null");
   const c3 = (await goi(can(T1, C3))).than.data;
   assert.equal(c3.livingArea, null);
   assert.equal(c3.livingAreaUnits, null);
