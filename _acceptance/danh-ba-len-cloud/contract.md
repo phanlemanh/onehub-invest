@@ -5,7 +5,7 @@ slug: danh-ba-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli, db]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-danh-ba-len-cloud-design.md
@@ -126,3 +126,14 @@ Trục (liệt kê tay từ bảng phủ ca, không gọi skill quét — sổ `
 - Hỏi-1 đổi số: chọn «S16 không lên cloud» thì AC-1 bỏ 31.210 căn chỉ S16 và mọi thuộc tính (căn tra được 294.367, có thuộc
   tính 0); chọn «mã căn S16 chữ rõ» thì AC-7 đổi phép kiểm 0 cột chữ rõ thành chỉ áp cho mã không phải căn; chọn «băm trơn» thì AC-7 bỏ vế khoá và E7 bỏ ca «băm
   không tính lại được khi thiếu khoá».
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
+  - Ngoài-1: Người chạy bản mẫu theo hướng dẫn khởi động nhanh gặp lỗi «danh bạ chưa sẵn sàng» ở phần tra dự án và toà; chú thích tệp cấu hình nói sai giá trị khoá phải đặt.
+  - Ngoài-2: Một đoạn mã cũ về tên toà không còn dùng vẫn nằm trong kho công khai, và một bài kiểm tra mô tả nó như luật đang chạy.
+  - Ngoài-3: Người thử bản mẫu đặt khoá danh bạ tuỳ ý thì tra căn luôn ra rỗng và việc chặn mã nguồn không chạy, không báo lỗi.
+  - Ngoài-4: Chạy lại phép so với bản API đã ký sau khi gộp thì nó so bản mới với chính nó và luôn xanh.
+  - Ngoài-5: Phép thử cố ý làm sai của phép so chỉ chứng minh bắt được một lệch cấy sẵn, chưa chứng minh bắt được lỗi thật của cách chọn tên toà.
+  - Ngoài-6: Phép thử chặn toà thấp tầng ở lượt đồng bộ dùng dữ liệu dựng tay, nên cách nhận diện toà thấp tầng sai thì nó vẫn xanh.
+  - Ngoài-7: Phép kiểm tốc độ tra cứu dùng câu hỏi chép tay; câu thật của API đổi thì tra cứu có thể chậm đi mà phép kiểm vẫn xanh.
+  - Ngoài-8: Phép thử thay tên nguồn thật bằng mã chỉ kiểm mã có mặt đâu đó, chưa kiểm đúng ô tên toà đã được thay.
+  - AC-6: Phép so với bản API đã ký lấy danh sách toà thấp tầng được phép vắng từ chính dữ liệu đang chấm; một toà thường bị nhận nhầm là thấp tầng sẽ trả «không thấy» mà phép so vẫn xanh.
+  - AC-2: Bước soát trước khi đồng bộ và phép đếm mã nguồn bỏ sót mã dự án viết trần; trước lượt đồng bộ thật đầu tiên đếm một lần trên máy thu (hồ sơ áp bước 5), khác 0 thì không đồng bộ.
