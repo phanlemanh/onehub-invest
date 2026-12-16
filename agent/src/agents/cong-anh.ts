@@ -27,11 +27,41 @@ export function moHinh(m: ModelCong): LanguageModel {
 /** Thân pipeline gửi: đúng ba khoá. */
 export type ThanCong = { model: string; cau_hoi: string; anh_webp_base64: string };
 
-/** Object JSON đầu tiên trong câu trả lời; không có → null (pipeline coi là sai khuôn → loi_model). */
+/** AC5 khuon-tra-loi-cong-anh: trần token ra của mọi lời gọi cổng ảnh (Mạnh chọn ở Cổng Phạm vi 16/12, Hỏi-2). Object đúng khuôn
+ *  dài khoảng 40–60 token; 1024 là đệm khi Gateway không tắt hẳn suy nghĩ. Chặn giá nằm ở lô thử (giá dự tính lượt dựng ≤ 3 USD). */
+export const MAX_TOKEN_RA = 1024;
+
+/** Vị trí `}` khớp với `{` ở `i` theo độ sâu, bỏ qua ngoặc trong chuỗi JSON; không khớp → -1. */
+function dongNgoac(raw: string, i: number): number {
+  let sau = 0;
+  let trongChuoi = false;
+  for (let j = i; j < raw.length; j++) {
+    const c = raw[j];
+    if (trongChuoi) {
+      if (c === "\\") j++;
+      else if (c === '"') trongChuoi = false;
+    } else if (c === '"') trongChuoi = true;
+    else if (c === "{") sau++;
+    else if (c === "}" && --sau === 0) return j;
+  }
+  return -1;
+}
+
+/** Object JSON duy nhất trong câu trả lời (AC5). Duyệt từng `{`, cắt tới `}` khớp, gom mọi object parse được (không phải mảng;
+ *  object con nằm trong object đã nhận không đếm riêng). Đúng một → trả nó; không có hay từ hai trở lên → null — đóng khi lỗi: model
+ *  nhắc lại mẫu ảnh sạch rồi mới trả object có cờ true thì không được lấy object đầu. Pipeline coi null là sai khuôn → loi_model. */
 export function docJson(raw: string): unknown {
-  const m = raw.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+  const gom: unknown[] = [];
+  for (let i = raw.indexOf("{"); i >= 0 && i < raw.length; i = raw.indexOf("{", i + 1)) {
+    const j = dongNgoac(raw, i);
+    if (j < 0) continue;
+    let v: unknown;
+    try { v = JSON.parse(raw.slice(i, j + 1)); } catch { continue; }
+    if (v === null || typeof v !== "object" || Array.isArray(v)) continue;
+    gom.push(v);
+    i = j;
+  }
+  return gom.length === 1 ? gom[0] : null;
 }
 
 /** Hỏi cổng ảnh. Model ngoài ba model được phép → ném trước khi gọi. Lỗi gọi → ném (pipeline ghi loi_model). */
@@ -46,14 +76,18 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
     const r = await generateText({
       model: o.languageModel ?? moHinh(m),
       messages: [{ role: "user", content: [{ type: "text", text: than.cau_hoi }, { type: "file", data: Buffer.from(than.anh_webp_base64, "base64"), mediaType: "image/webp" }] }],
-      temperature: 0,
-      maxOutputTokens: 200,
+      // AC5: Haiku 5.5 không nhận giá trị lấy mẫu khác mặc định và bật suy nghĩ mặc định (ăn hết trần cũ 200) → bỏ temperature,
+      // tắt suy nghĩ (Mạnh chọn ở Cổng Phạm vi 16/12, Hỏi-1). DeepSeek tắt lập luận như vlm-anh-s03.ts; GLM giữ nguyên.
+      ...(m === "haiku" ? {} : { temperature: 0 }),
+      maxOutputTokens: MAX_TOKEN_RA,
       maxRetries: 0,
       providerOptions: tuyChonGui(MA_GATEWAY[m]),
-      ...(m === "deepseek" ? { reasoning: "none" as const } : {}),
+      ...(m === "glm" ? {} : { reasoning: "none" as const }),
       abortSignal: AbortSignal.timeout(120_000),
     });
     usage = r.usage;
+    // AC5: chạm trần → lời trả có thể đã mất đuôi (kể cả object thứ hai) → đóng khi lỗi; sổ ghi lý do để lô thử đếm trực tiếp.
+    if (r.finishReason === "length") { loi = "het_token_ra"; return null; }
     return docJson(r.text);
   } catch (e) {
     loi = tenLop(e);
