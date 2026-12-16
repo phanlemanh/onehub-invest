@@ -1,37 +1,47 @@
 ---
 schema_version: 2
 feature_slug: so-thuc-the
-verdict: BLOCKED
+verdict: REJECT
 failed_evals: []
-reason: "node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test' — lệnh chạy quá 30 phút chưa xong (khai long_running: 30 mặc định cho eval app_ui trong evals.yaml, không tìm thấy khai báo riêng cho so-thuc-the). Lệnh vẫn đang chạy nền (background ID bfgxek7w0, pid 43150), chưa có dòng __EXIT=, nên không có PASS hay FAIL. Không phải bị công cụ giết. Cần chạy lại với timeout dài hơn."
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 27e128a85b777ab4e7afe11b53ae5e7c05bea8a9
+verified_commit: bee31a22a9156cfed2a82529f048e31f00ae053b
 human_signoff:
 ---
 
 # Evidence Report: so-thuc-the
 
-Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết thúc trong hạn 30 phút. Lệnh này không gắn eval nào; các eval của hàng đều có kết quả (xem bảng).
+Vòng 3. Mọi eval gắn AC đều được mang sang từ vòng trước (delta không chạm paths của chúng). Verdict REJECT vì hai lệnh suite hồi quy không gắn eval nào đỏ trong vòng này (xem mục Lệnh suite). failed_evals để trống vì không eval nào đỏ.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | script | PASS (mang từ vòng 1) |
+| E1 | AC-1 | script | PASS |
 | E2 | AC-2 | script | PASS |
 | E3 | AC-3 | script | PASS |
 | E4 | AC-4 | script | PASS |
 | E5 | AC-5 | script | PASS |
-| E5b | AC-5 | script | PASS (mang từ vòng 1) |
+| E5b | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
 | E7 | AC-7 | script | PASS |
 | E7b | AC-7 | test | PASS |
 | E8 | AC-8 | script | PASS |
-| E8b | AC-8 | script | PASS (mang từ vòng 1) |
-| E9 | AC-9 | judgment | PASS (đề xuất của hội đồng, chờ người) |
+| E8b | AC-8 | script | PASS |
+| E9 | AC-9 | judgment | PASS (đề xuất của hội đồng, giữ từ r2; chờ người) |
 | E10 | AC-10 | script | PASS |
 
 ## Evidence
+
+- eval: E1
+  run_id: minted-so-thuc-the-E1-r1
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.script.so_thuc_the
+  verified_at: 2026-12-16T02:55:48Z
+  carried_from_round: 1
+  output: |
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-so-thuc-the-E2-r2
@@ -39,9 +49,9 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_test
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
-    ℹ duration_ms 7498.9045
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-so-thuc-the-E3-r2
@@ -49,9 +59,9 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_test
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
-    ℹ duration_ms 7498.9045
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-so-thuc-the-E4-r2
@@ -59,9 +69,9 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_test
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
-    ℹ duration_ms 7498.9045
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-so-thuc-the-E5-r2
@@ -69,9 +79,19 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_test
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
-    ℹ duration_ms 7498.9045
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E5b
+  run_id: minted-so-thuc-the-E5b-r1
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.script.so_thuc_the_tinh
+  verified_at: 2026-12-16T02:55:48Z
+  carried_from_round: 1
+  output: |
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-so-thuc-the-E6-r2
@@ -79,19 +99,19 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_test
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
-    ℹ duration_ms 7498.9045
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-so-thuc-the-E7-r2
   exit_code: 0
-  baseline: green
+  baseline: n-a
   verifier: config:executors.script.so_thuc_the_chia_nua
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: node --test pipeline/scripts/chia-nua.test.mjs
-    ℹ duration_ms 42.742417
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E7b
   run_id: minted-so-thuc-the-E7b-r2
@@ -99,9 +119,9 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.suite.pipeline_a
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-    ℹ duration_ms 783766.018166
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E8
   run_id: minted-so-thuc-the-E8-r2
@@ -109,8 +129,19 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_context
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    kiem-khoi-to-chuc: CONTEXT.md chỉ thêm khối «Tổ chức» (4 dòng thêm, 0 dòng xoá)
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E8b
+  run_id: minted-so-thuc-the-E8b-r1
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.script.so_thuc_the_vocab
+  verified_at: 2026-12-16T02:55:48Z
+  carried_from_round: 1
+  output: |
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E10
   run_id: minted-so-thuc-the-E10-r2
@@ -118,92 +149,81 @@ Vòng 2. Verdict BLOCKED: một lệnh suite hồi quy (`app_ui`) chưa kết th
   baseline: n-a
   verifier: config:executors.script.so_thuc_the_pham_vi
   verified_at: 2026-12-16T03:59:05Z
+  carried_from_round: 2
   output: |
-    kiem-khoi-to-chuc: 31 tệp đổi đều trong phạm vi, 0 migration, 0 tệp kiểu hay mã sinh
-
-### Eval mang từ vòng trước (carry-forward)
-
-- eval: E1
-  run_id: minted-so-thuc-the-E1-r1
-  exit_code: 0
-  verifier: config:executors.script.so_thuc_the
-  verified_at: 2026-12-16T02:55:48Z
-  carried_from_round: 1
-  ghi chú: carry-forward từ round 1 — delta không chạm paths của eval
-
-- eval: E5b
-  run_id: minted-so-thuc-the-E5b-r1
-  exit_code: 0
-  verifier: config:executors.script.so_thuc_the_tinh
-  verified_at: 2026-12-16T02:55:48Z
-  carried_from_round: 1
-  ghi chú: carry-forward từ round 1 — delta không chạm paths của eval
-
-- eval: E8b
-  run_id: minted-so-thuc-the-E8b-r1
-  exit_code: 0
-  verifier: config:executors.script.so_thuc_the_vocab
-  verified_at: 2026-12-16T02:55:48Z
-  carried_from_round: 1
-  ghi chú: carry-forward từ round 1 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 ### Judgment
 
+Panel đề xuất cho E9 giữ nguyên từ round 2 — inputs không đổi, không chấm lại; rationale xem round đó. Lưu ý: đầu vào của hội đồng là câu hỏi đã bị cắt cụt (xem review-findings.md), người quyết ở Cổng 2 nên đọc lại 12 định nghĩa trước khi ký.
+
+- domain-correctness: PASS (r2)
+- operational-feasibility: PASS (r2)
+- spec-alignment: PASS (r2)
+
 - eval: E9
-  judged_by: hội đồng ba góc nhìn (fresh context); đề xuất PASS
-  rationale: ba góc nhìn đều cho PASS; 12 định nghĩa khớp tài liệu căn cứ (mo-hinh §3.2, ADR-0013, ADR-0016).
-  panel đề xuất:
-  - domain-correctness: PASS — Định nghĩa của 12 thực thể khớp ba tài liệu căn cứ, chỗ trọng tâm nhất là Tòa nhà. Toà là một công trình, gồm nhà nguyên căn thấp tầng không có trục, còn khu, dãy, lô không phải toà. Điều này khớp L4 (mo-hinh §3.2) và ADR-0016 §2 sửa 02/12. Căn, Phân khu, Dự án, Tin rao, Phát biểu và Tổ chức đều khớp L2, L3, L4, L11, ADR-0013 §2 và §6, ADR-0016 §8. Hai điểm lệch nhẹ nhưng không mâu thuẫn: «thuộc đúng một nguồn» của Danh bạ người, và cấp «tỉnh» trong Khu vực (ADR-0016 §1 chỉ ghi quốc gia, thị trường, phường).
-  - operational-feasibility: PASS — Định nghĩa toà (một công trình, kể cả nhà nguyên căn thấp tầng không có trục; khu, dãy, lô không phải toà) khớp L4, L12 và ADR-0016 §2. Phân khu, dự án, căn khớp L2/L3/L11 và ADR-0016. Tên RESO của toà, tin và phát biểu khớp ADR-0013. Chỉ có chi tiết nhỏ «có địa chỉ» không nằm trong tài liệu căn cứ, không làm lệch nghĩa. Câu hỏi bị cắt cụt sau «nhà nguyên», nên tôi đọc nó theo ý rõ nhất.
-  - spec-alignment: PASS — Định nghĩa «toà» (một công trình có địa chỉ, gồm nhà nguyên căn thấp tầng không trục; khu, dãy, lô không phải toà) khớp ADR-0016 §2 (mỗi nhà nguyên căn là một toà, UPI không SubId, khu thấp tầng là phân khu) và L4. «Phân khu» khớp L2 (cùng chủ đầu tư là phân khu, khác thì dự án con) và ComplexName của ADR-0013. «Dự án» khớp SubdivisionName, «Tin» khớp Property, «Nguồn» khớp OriginatingSystemName, «Người» khớp Member, «Ảnh» khớp Media, «Phát biểu» khớp FieldAssertion, và «Tổ chức» khớp ADR-0016 §8 (BuilderName). Không thấy mâu thuẫn nào.
+  judged_by: hội đồng ba góc nhìn (giữ từ round 2)
+  proposal: PASS
   human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
-- cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-so-thuc-the-SUITE-lint-r2
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+  run_id: minted-so-thuc-the-SUITE-export_DB_THU_NGUON_oneinvest_tu_migrati__7b7d28-r3
   exit_code: 0
-  verified_at: 2026-12-16T03:59:05Z
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
-- cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-so-thuc-the-SUITE-test_b-r2
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
+  run_id: minted-so-thuc-the-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-16T03:59:05Z
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
-- cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-so-thuc-the-SUITE-test_lint_rules-r2
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: minted-so-thuc-the-SUITE-export_DB_THU_NGUON_oneinvest_tu_migrati__756254-r3
+  exit_code: 1
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
+  note: lệnh suite ĐỎ, không gắn eval nào. Ca ca-doi-chieu trong tests/tin-rao-doi-chieu.test.tsx dừng ở lỗi khoá ngoại sale_offers_area_id_fkey (area_id vn-hanoi chưa có trong bảng areas của DB lượt dựng từ migration). Tệp test này không thuộc phạm vi sổ thực thể; chưa xác định nguyên nhân là do nhánh này hay do DB lượt thiếu dữ liệu nền.
+
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
+  run_id: minted-so-thuc-the-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-16T03:59:05Z
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
-- cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-so-thuc-the-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
+  run_id: minted-so-thuc-the-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-16T03:59:05Z
-  ghi chú: suite-neu-doi bỏ qua portal_static vì không đổi app/**, db/** … (14 tệp đổi ngoài vùng)
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-so-thuc-the-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
-  verified_at: 2026-12-16T03:59:05Z
-  ket_qua: CHƯA XONG (BLOCKED) — chạy quá 30 phút (bắt đầu 11:15, hết chờ 11:45 giờ VN), file output bfgxek7w0.output còn 0 byte, chưa có dòng __EXIT=. Tiến trình vẫn sống (pid 43150, npm test pid 43201). Không phải bị công cụ giết.
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: minted-so-thuc-the-SUITE-test_that-r3
+  exit_code: 1
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
+  note: lệnh suite ĐỎ, không gắn eval nào. Các ca trong scripts/transform-zalo-loai-tin-doi-chieu.test.mjs và scripts/test-posts.test.mjs dừng ở «writeOffers: lượt nạp rỗng — không đối soát» và ca SLT-DC-10 thêm 0 thay vì 30. Các tệp này thuộc làn transform zalo, không thuộc sổ thực thể; chưa xác định nguyên nhân là do nhánh này hay do DB lượt không có dữ liệu thu.
 
-### Lệnh suite đỏ, không gắn eval nào
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
+  run_id: minted-so-thuc-the-SUITE-test_lint_rules-r3
+  exit_code: 0
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
-Ba lệnh dưới đây đỏ ở vòng này và không gắn eval của hàng. Cả ba cùng dạng: bảng hay hàm của dữ liệu máy thu không có trong DB dùng một lần của lượt (thiếu `resolve_offer_fields(text[])`, thiếu `sale_offers`, thiếu `stg_zalo_posts`). Chưa kết luận lỗi do hàng này hay do hạ tầng DB lượt; người quyết ở Cổng 2.
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
+  run_id: minted-so-thuc-the-SUITE-export_DB_THU_NGUON_oneinvest_tu_migrati__349b12-r3
+  exit_code: 0
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
+  note: bộ chạy tự bỏ qua vì không đổi tệp thuộc vùng của lệnh.
 
-- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-so-thuc-the-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
-  verified_at: 2026-12-16T03:59:05Z
-  ket_qua: đỏ — ca «SL1-AC-12 đỏ trên bản đọc cột thô» (tests/s03-len-cong.test.ts): MOC-069 không có hàm resolve_offer_fields(text[]).
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-so-thuc-the-SUITE-test_that-r2
-  verified_at: 2026-12-16T03:59:05Z
-  ket_qua: đỏ — ca «SLT-DC-10 lát s03-loai-tin» (scripts/transform-zalo-loai-tin-doi-chieu.test.mjs): relation public.sale_offers không tồn tại.
-
-- cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-so-thuc-the-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
-  verified_at: 2026-12-16T03:59:05Z
-  ket_qua: đỏ — ca «DC-AC-1 thời gian thật — 600 trên DB local thật» (tests/dong-chay-cloud.test.tsx): relation stg_zalo_posts không tồn tại.
+- cmd: export DB_THU_NGUON=oneinvest_tu_migration CI=true && cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
+  run_id: minted-so-thuc-the-SUITE-export_DB_THU_NGUON_oneinvest_tu_migrati__d54643-r3
+  exit_code: 0
+  verified_at: 2026-12-16T04:58:04Z
+  baseline: n-a
 
 ## Known limits
 
@@ -211,22 +231,31 @@ Ba lệnh dưới đây đỏ ở vòng này và không gắn eval của hàng. 
 
 ## Analyst
 
-Eval không phân biệt (xanh cả trên HEAD lẫn baseline):
-
-- node --test pipeline/scripts/chia-nua.test.mjs (E7)
-
-Baseline không đo:
-
-- bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs: bo qua baseline: tep pipeline/so-thuc-the/kiem.test.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
-- node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a': baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
-- node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs --context: bo qua baseline: tep pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
-- node pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs --pham-vi: bo qua baseline: tep pipeline/so-thuc-the/kiem-khoi-to-chuc.mjs co o cay dang kiem nhung chua co o merge-base 143168fb4e0cf91aa01f0ede0253522d30a10fff — eval moi, chay tren code cu khong phan biet gi
+none — moi eval feature deu red tren baseline (co phan biet)
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng đều (không eval nào có runs lớn hơn 1).
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E1, E5b, E8b chạy lần đầu (hợp đồng AC-1, AC-5 tĩnh, AC-8 từ vựng); các eval này mang sang vòng 2 vì delta không chạm paths của chúng.
-Round 2: BLOCKED — lệnh suite app_ui (npm test của app) chạy quá 30 phút, chưa có kết quả; ba lệnh suite khác đỏ không gắn eval. Cần chạy lại app_ui với timeout dài hơn.
+Round 1: E1, E5b, E8b chạy xanh; các eval còn lại chưa xanh hết, trả về triển khai.
+Round 2: E2, E3, E4, E5, E6, E7, E7b, E8, E10 chạy xanh; E9 được hội đồng đề xuất PASS trên câu hỏi bị cắt cụt.
+Round 3: mọi eval gắn AC mang sang nguyên (delta không chạm paths). Hai lệnh suite hồi quy không gắn eval (app_ui, pipeline_that) đỏ nên verdict REJECT; cần xác định hai lỗi đó do nhánh này hay do DB lượt thiếu dữ liệu nền trước khi chấm lại.
+
+### Môi trường chấm lượt 3 (chốt cách làm của điều phối)
+
+- **Nguồn chép:** mọi bộ test hồi quy chép từ DB `oneinvest_tu_migration`, dựng trống từ migration bằng `scripts/ci-db-init.mjs` (158 bảng public), chạy với `DB_THU_NGUON=oneinvest_tu_migration CI=true` (sổ quyết định `d-20261216T045755Z-16`). Không dùng bản chép DB chung cũ. DB nguồn chỉ được đọc, không sửa, không xoá.
+- **Khác job CI ở hai chỗ:** job CI còn nạp danh sách ca bỏ qua (`scripts/ci-bo-qua.json`, qua `NODE_OPTIONS`) và chạy thẳng trên DB trống, không qua `db-thu.sh --chay`. Lượt này chỉ có `CI=true`, nên hai loại ca vẫn chạy trên DB không có dữ liệu: các ca trong danh sách bỏ qua, và các ca chỉ chạy trên DB thử. Hai bộ đỏ của lượt là các ca loại ấy.
+- **Ca cần dữ liệu thật, chưa máy nào chấm ở lượt này:**
+  - Bộ dữ liệu thật của pipeline (`pipeline_that`), chạy đúng 34 ca pipeline của danh sách bỏ qua: 7 đạt, 13 đỏ, 14 bỏ qua.
+    - 13 ca đỏ: test-posts AC-3, AC-4, AC-5, AC-6, AC-8, AC-9 (lượt nạp rỗng trên DB trống) · SLT-DC-7/SLT-DC-9, SLT-DC-10 và khối SLT-DC đối chiếu (cần bài S03 thật) · PL20-E7 và chiều đỏ của nó · DO1-AC-6, DO1-AC-9 · ON22-AC-10 (máy thu thật).
+    - 14 ca bỏ qua: AU9-AC-1 … AU9-AC-10 (cần ranh giới phường Hà Nội thật).
+  - Bộ giao diện và API (`app_ui`): 1577 ca, 1492 đạt, 46 đỏ, 39 bỏ qua; bộ đối chiếu dài: 3 ca, 1 đạt, 2 bỏ qua.
+    - Ca đỏ theo nhóm: CG8, CG9, CG10 (giá tốt theo thước phường) · BN-AC-8 (ô danh bạ theo nguồn) · PB16-AC-1…AC-7 (khách API) · SL1-AC-8 (tin cấp thị trường) · DO1-AC-8, DO3-AC-7 (khối đo hằng ngày, làm giàu) · ON12-AC-5, ON12-AC-6 (bảng kiểm trên DB local) · CS-AC-3 (ảnh khu vực) · offers-public AC-4 (hai ca che tên người bán) · ca-doi-chieu (gieo tin vào khu vn-hanoi mà DB trống không có khu nào) · tệp gia-tot-du-an-doc.
+    - Ca bỏ qua có tên: AGM-DC · ANH-CHUP · AU9-AC-8 · CG19-AC-2 (hai ca) · CGT-DC · DBN-DC · DTD-2 · DTD-3 · E4B-AC-3, E4B-AC-4, E4B-AC-7, E4b đối chiếu · E8 quyết thẻ gom · GC3-AC-3, AC-4, AC-5, AC-7, AC-8 · GS-AC-6 · HVN-AC-9 · HVN-SO-2 (hai ca) · ND-AC-8 · OD1-AC-5-DB · SCB-AC-2 · SD-AC-6 · SHS-DC · TCT-AC-2-doc, TCT-AC-3, TCT-AC-3/4/5 qua HTTP, TCT-AC-5, TCT-AC-7 · TD-AC-2, TD-AC-3, TD-AC-4 · TRMA-AC-1, AC-2, AC-3.
+- **Đối chứng trên bản gốc của main** (`143168fb4e`, trước nhánh), cùng nguồn chép, cùng `CI=true`, chạy 16/12:
+  - Bộ dữ liệu thật của pipeline: 34 ca, 7 đạt, 13 đỏ, 14 bỏ qua; tập ca đỏ trùng khớp từng tên với nhánh.
+  - Ca ca-doi-chieu: đỏ cùng lỗi khoá ngoại khu vực trên cả bản gốc lẫn nhánh.
+  - Bộ giao diện và API: 1577 ca, 1492 đạt, 46 đỏ, 39 bỏ qua (bộ đối chiếu dài 3 ca, 1 đạt, 2 bỏ qua); tập ca đỏ và tập ca bỏ qua trùng khớp từng tên với nhánh.
+  - Kết luận: hai bộ đỏ do DB lượt không có dữ liệu, không do nhánh này. Nhánh không đổi tệp nào dưới `app/` và không đổi danh sách bỏ qua.

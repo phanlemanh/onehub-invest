@@ -96,3 +96,38 @@ wall: 3013s
 - **claude-haiku-5-5**: 13 agent · 47 calls · out 30,974 · in 94 · cache_read 1,082,857 · cache_create 389,450
 - **claude-sonnet-5-5**: 7 agent · 20 calls · out 23,619 · in 40 · cache_read 545,979 · cache_create 357,981
 
+### S4 round 3 — wf_15e57d43-17e (15 agent, 50,003 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 29 | 14,794 | 60 | 2,288,416 | 210 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 6,448 | 4 | 41,902 | 37 |
+| review:conventions | claude-opus-5-5 | 13 | 4,678 | 26 | 449,539 | 48 |
+| review:measurement | claude-opus-5-5 | 10 | 4,093 | 20 | 368,288 | 41 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 5 | 3,782 | 10 | 95,404 | 728 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 3,142 | 4 | 29,081 | 242 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 2,715 | 4 | 25,546 | 153 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 2,447 | 4 | 29,081 | 14 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 1,936 | 4 | 29,073 | 125 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 1,735 | 4 | 29,084 | 8 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 1,399 | 4 | 29,083 | 21 |
+| triage | claude-sonnet-5-5 | 2 | 1,023 | 4 | 27,178 | 9 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 864 | 4 | 29,083 | 6 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 616 | 4 | 29,124 | 6 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 331 | 4 | 24,255 | 4 |
+
+
+wall: 1354s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 23,565 | 3,106,243 | 211 | 05:00:14 | 05:03:45 |
+| machine | 9 | 18,636 | 324,559 | 1304 | 05:00:14 | 05:21:58 |
+| triage | 1 | 1,023 | 27,178 | 9 | 05:21:58 | 05:22:07 |
+| capture | 1 | 331 | 24,255 | 4 | 05:22:08 | 05:22:12 |
+| synthesize | 1 | 6,448 | 41,902 | 37 | 05:22:12 | 05:22:49 |
+
+- **claude-opus-5-5**: 3 agent · 52 calls · out 23,565 · in 106 · cache_read 3,106,243 · cache_create 202,407
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 7,802 · in 12 · cache_read 93,335 · cache_create 117,120
+- **claude-haiku-5-5**: 9 agent · 21 calls · out 18,636 · in 42 · cache_read 324,559 · cache_create 275,962
+
