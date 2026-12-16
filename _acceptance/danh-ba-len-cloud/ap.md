@@ -147,6 +147,20 @@ vẫn 200 nhưng tra căn luôn rỗng (S4 vòng 2). Xoá bộ nhớ tạm sau k
 Trước đó chạy khô trên máy thu (không gọi cloud) để thấy bước soát bản chiếu qua: lane `danh-ba-cloud-db.sh dem` đã chạy cùng bước
 soát trên bản chép.
 
+**Soát mã dự án trần trước lượt này** (Mạnh chốt ở Cổng Bằng chứng 16/12: AC-2 ghi Known limits, đếm trước sync thật). Bước soát
+bản chiếu của `sync-cloud` và phép đếm E14 so chữ rõ với mã nguồn còn tiền tố `du_an/`, nên bỏ sót mã dự án viết trần. Chạy câu
+chỉ đọc dưới trên DB máy thu sau bước 1; mọi dòng phải ra 0. Khác 0 → không chạy lượt sync, báo Mạnh (không in giá trị).
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 <<'SQL'
+WITH m AS MATERIALIZED (SELECT DISTINCT upper(btrim(regexp_replace(value, '^du_an/', '', 'i'))) AS ma FROM registry_aliases
+  WHERE kind = 'ma_nguon' AND retired_at IS NULL AND value ~* '^du_an/')
+SELECT 'registry_buildings.building_name' AS cot, count(*) AS n FROM registry_buildings v JOIN m ON m.ma = upper(btrim(v.building_name))
+UNION ALL SELECT 'registry_building_names.name', count(*) FROM registry_building_names v JOIN m ON m.ma = upper(btrim(v.name))
+UNION ALL SELECT 'registry_units.floor', count(*) FROM registry_units v JOIN m ON m.ma = upper(btrim(v.floor));
+SQL
+```
+
 **Số chạy thử.** Bảng ở bước 1. Nhật ký lượt (`pipeline/logs/cloud-sync.log`) in một dòng mỗi bảng; số dòng mỗi bảng chiếu phải bằng
 lệnh kiểm sau của bước 1 chạy cùng giờ (lệch quá 1 % thì dừng, báo GS).
 
