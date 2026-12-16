@@ -108,5 +108,12 @@
    "i": 4,
    "p": "Băm trơn của mã căn ngắn dò ngược được — đã đổi khuyến nghị sang băm có khoá."
   }
+ ],
+ "decisions": [
+  {
+   "id": "E13",
+   "q": "Hồ sơ áp đủ năm thứ để anh cho áp từng bước chưa?",
+   "why": "Ba người chấm đều đề xuất đạt: hồ sơ có lệnh áp, số chạy thử, sao lưu trước, cách lùi và lệnh kiểm sau cho từng bước lên cloud."
+  }
  ]
 }
