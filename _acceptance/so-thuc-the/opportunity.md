@@ -3,10 +3,10 @@ schema_version: 1
 slug: so-thuc-the
 feature: Sổ thực thể máy đọc khai các thực thể lõi (nguồn, snapshot, tin, căn, toà, phân khu, dự án, khu vực, người, tổ chức, ảnh, phát biểu), mỗi thực thể có định nghĩa, khoá, bảng giữ, quan hệ, tên RESO, ADR căn cứ và thuật ngữ trong CONTEXT.md
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Manh Phan
+decided_at: 2026-12-16T02:42:26Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -34,3 +34,5 @@ Vì sao: Kho có sổ từ vựng một nguồn và ánh xạ trường sang RES
 ## Ghi chú cổng
 
 Cổng Đáng chưa có lời của Mạnh. Phiên giữ việc gom Cổng Đáng cùng Cổng Phạm vi vào một lần trình (một dòng trả lời cho cả hai), vì lời giao của giám sát đặt đích ở Cổng Phạm vi và hàng chỉ thêm tài liệu cùng một lệnh kiểm. `decision` để trống tới khi Mạnh trả lời.
+
+Mạnh trả lời 2026-12-16, nguyên văn: «BT2 Cổng Đáng: build ; /acceptance-gate:approve so-thuc-the duyệt».
