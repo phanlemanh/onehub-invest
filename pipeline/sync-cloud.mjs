@@ -71,6 +71,11 @@ export const FILL = [
   "sellers",
   "asset_nodes",
   "registry_buildings",
+  // DN4 (173): bản chiếu danh bạ cho /v1/properties — máy thu là view, cloud là bảng; mã nguồn chỉ ở dạng HMAC.
+  "registry_building_names",
+  "registry_units",
+  "registry_code_hashes",
+  "registry_building_listing_counts",
   "properties",
   "property_offers",
   "area_sources",
@@ -361,7 +366,79 @@ export const BANG_TUY_CHON = new Map([
   // DA13: chờ DDL cloud (lời 1 của Mạnh, _acceptance/trang-du-an-invest/ap.md); trước lượt áp, sync bỏ qua với một dòng.
   ["project_public_profiles", "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql"],
   ["media_public", "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql"],
+  // DN4: bốn bảng chiếu danh bạ chờ DDL cloud (lời riêng của Mạnh, _acceptance/danh-ba-len-cloud/ap.md).
+  ["registry_building_names", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
+  ["registry_units", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
+  ["registry_code_hashes", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
+  ["registry_building_listing_counts", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
 ]);
+
+// ── DN4: bản chiếu danh bạ ────────────────────────────────────────────────────────────────────────────────────────────
+/** Cột được phép của năm bảng chiếu (migration 173). Cột ngoài danh sách → soát bản chiếu dừng lượt (AC-2). */
+export const COT_BAN_CHIEU = Object.freeze({
+  registry_buildings: ["building_key", "universal_property_id", "region_node_id", "building_name", "iso_region", "catalog_tier"],
+  registry_building_names: ["building_key", "name"],
+  registry_units: ["unit_key", "building_key", "floor", "status", "merged_into", "living_area", "bedrooms", "bathrooms", "property_type"],
+  registry_code_hashes: ["code_hmac", "unit_code_hmac", "object_key", "building_key"],
+  registry_building_listing_counts: ["building_key", "active_listing_count"],
+});
+/** Bảng chiếu MỚI của DN4: máy thu chưa áp 173 thì lượt bỏ qua với một dòng (registry_buildings của 148 vẫn chép như cũ). */
+export const BAN_CHIEU_MOI = Object.freeze(["registry_building_names", "registry_units", "registry_code_hashes", "registry_building_listing_counts"]);
+/** Cột chữ tự do của bản chiếu — nơi mã nguồn chữ rõ có thể lọt (khoá bld_/unt_ là ULID của kho, băm là hex). */
+export const COT_CHU_BAN_CHIEU = Object.freeze({
+  registry_buildings: ["building_name"],
+  registry_building_names: ["name"],
+  registry_units: ["floor"],
+});
+
+/** Bảng chiếu mới chưa có ở máy thu (chưa áp 173) trong danh sách đẩy. */
+export async function banChieuVangMayThu(local, fill = FILL) {
+  const can = BAN_CHIEU_MOI.filter((t) => fill.includes(t));
+  if (!can.length || !local) return [];
+  const { rows } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NULL`, [can]);
+  return rows.map((r) => r.t);
+}
+
+/**
+ * Soát bản chiếu trước khi gửi (DN4 AC-2, AC-8), chạy trong snapshot đọc của lượt. Dừng (PhaseError «ban-chieu») khi: cột ngoài
+ * COT_BAN_CHIEU; code_hmac NULL (máy thu thiếu khoá onehub.danh_ba_khoa); cột chữ tự do trùng một mã nguồn sống đã chuẩn hoá;
+ * toà L4 có mặt trong registry_buildings. Thông điệp nêu bảng.cột và số dòng, không bao giờ nêu giá trị.
+ */
+export async function soatBanChieu(local, fill = FILL) {
+  const bang = Object.keys(COT_BAN_CHIEU).filter((t) => fill.includes(t));
+  if (!bang.length) return;
+  const { rows: cot } = await local.query(
+    `SELECT table_name AS t, column_name AS c FROM information_schema.columns
+      WHERE table_name = ANY ($1) AND table_schema = ANY (current_schemas(false)) ORDER BY 1, ordinal_position`, [bang]);
+  const la = cot.filter((r) => !COT_BAN_CHIEU[r.t].includes(r.c)).map((r) => `${r.t}.${r.c}`);
+  if (la.length) throw new PhaseError("ban-chieu", `bản chiếu có cột ngoài danh sách cho phép: ${[...new Set(la)].join(", ")} — dừng trước khi gửi`);
+  if (bang.includes("registry_code_hashes")) {
+    const { rows: [{ n }] } = await local.query("SELECT count(*)::int AS n FROM registry_code_hashes WHERE code_hmac IS NULL");
+    if (n > 0) throw new PhaseError("ban-chieu", `registry_code_hashes.code_hmac: ${n} dòng NULL — máy thu thiếu khoá onehub.danh_ba_khoa, dừng trước khi gửi`);
+  }
+  // Bảng chiếu rỗng thì không có chữ nào để lọt — bỏ qua bảng ấy (lược đồ thử của bộ khác chỉ có bảng rỗng, không có registry_aliases).
+  // Bảng có dòng mà máy thu không có registry_aliases thì câu dưới lỗi và lượt dừng: không soát được thì không gửi.
+  const coDong = [];
+  for (const t of Object.keys(COT_CHU_BAN_CHIEU).filter((x) => bang.includes(x))) {
+    const { rows: [{ co }] } = await local.query(`SELECT EXISTS (SELECT 1 FROM ${q(t)}) AS co`);
+    if (co) coDong.push(t);
+  }
+  const chu = Object.entries(COT_CHU_BAN_CHIEU).filter(([t]) => coDong.includes(t)).flatMap(([t, cs]) => cs.map((c) => [t, c]));
+  if (chu.length) {
+    const { rows } = await local.query(`WITH m AS MATERIALIZED (SELECT DISTINCT upper(btrim(value)) AS ma FROM registry_aliases
+        WHERE kind = 'ma_nguon' AND retired_at IS NULL)
+      ${chu.map(([t, c]) => `SELECT ${lit(`${t}.${c}`)} AS cot, count(*)::int AS n FROM ${q(t)} v JOIN m ON m.ma = upper(btrim(v.${q(c)}))`).join(" UNION ALL ")}`);
+    const trung = rows.filter((r) => r.n > 0);
+    if (trung.length) throw new PhaseError("ban-chieu", `mã nguồn ở chữ rõ trong bản chiếu: ${trung.map((r) => `${r.cot} ${r.n} dòng`).join(", ")} — dừng trước khi gửi`);
+  }
+  if (bang.includes("registry_buildings")) {
+    const { rows: [{ co }] } = await local.query("SELECT to_regclass('v_toa_l4') IS NOT NULL AS co");
+    if (co) {
+      const { rows: [{ n }] } = await local.query("SELECT count(*)::int AS n FROM registry_buildings rb JOIN v_toa_l4 l USING (building_key)");
+      if (n > 0) throw new PhaseError("ban-chieu", `registry_buildings: ${n} toà vi phạm luật L4 (khu thấp tầng) — dừng trước khi gửi`);
+    }
+  }
+}
 
 // Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
 // của cổng ảnh, chỉ máy thu (Hỏi-5 Mạnh 02/12). Chặn lúc nạp mô-đun.
@@ -1201,6 +1278,18 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   const cloudOf = new Map(fill.map((t) => [t, RENAME(t)]));
   let cloudNames = [...cloudOf.values()];
   let arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  // DN4: máy thu chưa áp 173 → bỏ qua bảng chiếu mới với một dòng (không tráo bảng rỗng). Chạy trong pha catalog (lời gọi máy thu
+  // đầu tiên của lượt nằm sau lời gọi catalog cloud đầu tiên — HT10-AC-6, CG9-AC-8); lượt kho đối chiếu không có pha catalog.
+  const boVangMayThu = async () => {
+    const vang = await banChieuVangMayThu(local, fill);
+    if (!vang.length) return;
+    log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
+    fill = fill.filter((t) => !vang.includes(t));
+    const vangCloud = vang.map((t) => cloudOf.get(t));
+    cloudNames = cloudNames.filter((t) => !vangCloud.includes(t));
+    arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  };
+  if (kho) await boVangMayThu();
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
@@ -1211,6 +1300,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     if (!reg?.r || !reg?.s) {
       throw new Error("cloud chưa có sync_stage — Mạnh áp migration 038 trước (docs/ops/cloud-sync-atomic.md)");
     }
+    await boVangMayThu();
     const kieu = await exec(kieuBangSql(cloudNames));
     const chan = dichKhongPhaiBang(kieu);
     if (chan.length) {
@@ -1333,6 +1423,8 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     }
     // DA33 AC-9: token S16 đọc trong cùng snapshot; soát trên dòng sắp gửi sau bước so sổ (HT10).
     s16Tok = await tokenS16(local);
+    // DN4 AC-2, AC-8: soát bản chiếu trong cùng snapshot với dòng vừa đọc.
+    await soatBanChieu(local, fill);
     await local.query("COMMIT");
   } catch (e) {
     await local.query("ROLLBACK").catch(() => {});

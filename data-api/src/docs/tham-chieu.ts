@@ -104,15 +104,15 @@ lượt đã dùng hôm nay, số còn lại, giờ đếm lại và hạn của
  */
 export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: string; viec: string }[] = [
   { code: "BAD_REQUEST", status: 400, nghia: "Tham số truy vấn sai dạng hoặc thiếu.", viec: "Đọc <code>message</code>, sửa tham số rồi gọi lại." },
-  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà (<code>project</code>, <code>building</code> hay <code>unitNumber</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
-  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Gọi lại với id nút của dự án thay cho tên." },
+  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà hay dự án (<code>project</code>, <code>building</code>, <code>unitNumber</code>, <code>q</code> hay <code>projectId</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
+  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Tìm dự án ở <code>GET /v1/projects?q=…</code> rồi gọi lại với <code>projectId</code> thay cho tên." },
   { code: "AMBIGUOUS_BUILDING", status: 400, nghia: "Tên toà khớp nhiều toà trong dự án.", viec: "Lấy <code>buildingKey</code> của toà ở <code>GET /v1/properties?project=…</code> rồi gọi lại với <code>building=&lt;buildingKey&gt;</code>." },
   { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong cùng toà ở danh bạ nên API không chọn thay.", viec: "API chưa có cách gỡ: báo VNRE kèm dự án, toà và số căn đã gửi để danh bạ được làm rõ." },
   { code: "UNAUTHORIZED", status: 401, nghia: "Thiếu khoá, khoá sai, khoá đã thu hồi hoặc hết hạn.", viec: "Kiểm đầu <code>Authorization: Bearer …</code> hoặc <code>X-API-Key</code>; khoá bị thu hồi thì xin khoá mới." },
   { code: "KEY_ENVIRONMENT_MISMATCH", status: 401, nghia: "Khoá thử gọi bản thật, hoặc khoá thật gọi bản mẫu.", viec: "Dùng khoá thử với bản mẫu và khoá thật với bản thật; <code>GET /v1/me</code> trả <code>environment</code> của bản đang gọi." },
   { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ VNRE." },
   { code: "NOT_FOUND", status: 404, nghia: "Đường hoặc bản ghi không có.", viec: "Kiểm lại địa chỉ và mã bản ghi." },
-  { code: "MERGED", status: 404, nghia: "Toà hoặc căn đã gộp vào một bản ghi khác của danh bạ; thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
+  { code: "MERGED", status: 404, nghia: "Căn đã gộp vào một căn khác của danh bạ (toà đã gộp không còn trong danh bạ và trả <code>NOT_FOUND</code>); thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
   { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Đọc <code>message</code>: nó nêu đường thay thế khi có (ví dụ <code>/v1/deals</code> → <code>/v1/listings?minBelowMedianPct=</code>, <code>/v1/asset-stats</code> → <code>/v1/price-stats</code>); không có thì bỏ đường này. Lời gọi đã tính lượt." },
   { code: "DAILY_QUOTA_EXCEEDED", status: 429, nghia: "Đã hết trần lượt gọi trong ngày của tổ chức bạn.", viec: "Chờ số giây ở đầu <code>Retry-After</code> rồi gọi lại." },
   { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Lời gọi đã tính lượt. Thử lại một lần; lặp lại thì báo VNRE kèm giờ gọi, đừng gọi lặp." },
@@ -123,7 +123,7 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "ROUTE_LAYER_NOT_DECLARED", status: 503, nghia: "Đường chưa được gán lớp dữ liệu nên máy chủ đóng đường ấy.", viec: "Báo VNRE." },
   { code: "HIDDEN_SOURCES_NOT_CONFIGURED", status: 503, nghia: "Danh sách tin rao tạm đóng vì cấu hình lọc nguồn chưa đọc được.", viec: "Lỗi cấu hình phía máy chủ, lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo đã sửa." },
   { code: "LISTING_KEY_NOT_CONFIGURED", status: 503, nghia: "Máy chủ chưa cấu hình xong phần mã tin (<code>listingKey</code>).", viec: "Lời gọi đã tính lượt; báo VNRE. Trong lúc chờ: danh sách tin vẫn gọi được nếu lọc bỏ loại thuê ngắn hạn; đường một tin <code>/v1/listings/&lt;listingKey&gt;</code> đóng tới khi sửa xong." },
-  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà chưa có trên bản API này.", viec: "Lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo danh bạ đã lên." },
+  { code: "DIRECTORY_UNAVAILABLE", status: 503, nghia: "Danh bạ nhà (dự án, toà, căn) chưa có hoặc chưa đủ trên bản API này.", viec: "Lời gọi đã tính lượt: báo VNRE, đừng gọi lặp tới khi được báo danh bạ đã lên." },
 ];
 
 export function trangMaLoi(_goc: string, version: string): string {
