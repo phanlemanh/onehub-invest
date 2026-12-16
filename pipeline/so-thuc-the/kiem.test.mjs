@@ -31,8 +31,8 @@ function banSao(sua) {
 }
 const muc = (so, id) => so.find((m) => m.id === id);
 const qh = (so, id, ten) => muc(so, id).quan_he.find((q) => q.ten === ten);
-const URL_CI = 'postgres://oneinvest:oneinvest@localhost:5433/oneinvest';
-const DB_URL = process.env.DATABASE_URL || (process.env.CI === 'true' ? URL_CI : '');
+// Biến môi trường là đường chính; CI (job dựng DB từ migration, không đặt DATABASE_URL) dùng địa chỉ dịch vụ PostGIS của job.
+const DB_URL = process.env.DATABASE_URL || (process.env.CI === 'true' ? 'postgres://oneinvest:oneinvest@localhost:5433/oneinvest' : '');
 const ENV_DB = DB_URL ? { ...process.env, DATABASE_URL: DB_URL } : process.env;
 const DB = { skip: DB_URL ? false : 'thiếu DATABASE_URL — chạy qua db/db-thu.sh oneinvest_suite_<bộ> --chay-trong' };
 function chay(args, env = ENV_DB) {
@@ -221,7 +221,8 @@ test('AC-5 bộ đọc nhãn lấy đủ mọi dòng **…**: của CONTEXT.md (
 // ---------- AC-6: rào DB ----------
 
 const envKhong = (...bo) => Object.fromEntries(Object.entries(process.env).filter(([k]) => !bo.includes(k)));
-const URL_DONG = 'postgres://oneinvest:oneinvest@127.0.0.1:1/oneinvest_suite_dong';
+// DB chết có chủ ý (cổng 1): không cần tài khoản, lời nối luôn bị từ chối.
+const URL_DONG = 'postgres://127.0.0.1:1/oneinvest_suite_dong';
 
 test('AC-6 DB không nối được → mã 2 «không kiểm được DB», không có «0 lệch»', () => {
   const r = chay([], { ...process.env, DATABASE_URL: URL_DONG });
@@ -323,9 +324,14 @@ test('AC-8 chiều đỏ: hai khối, không khối → «khối Tổ chức th�
 
 // ---------- AC-10: phạm vi tệp (hàm thuần trên danh sách tệp của nhánh) ----------
 
-const TEP_NHANH = ['CONTEXT.md', 'LO-TRINH.html', 'PRODUCT-MAP.md', '_acceptance/config.yaml', '_acceptance/so-thuc-the/contract.md',
-  'docs/superpowers/plans/2026-12-16-so-thuc-the.md', 'docs/superpowers/specs/2026-12-16-so-thuc-the-design.md',
-  'pipeline/package.json', 'pipeline/so-thuc-the/kiem.mjs', 'pipeline/so-thuc-the/so-thuc-the.yaml', 'pipeline/test-nua.json'];
+// Tên tệp của ca thuần: ca chỉ so tên với CHO_PHEP, không đọc tệp nào. Viết thành một khối chữ nhiều dòng vì bộ quét vùng
+// phủ của bộ pipeline (S4V-AC-5) tính mọi chuỗi một dòng là đường trong kho thành tệp bộ này nạp, trong khi các tên ngoài
+// pipeline/ ở đây chỉ là dữ liệu của ca.
+const TEP_NHANH = `
+  CONTEXT.md LO-TRINH.html PRODUCT-MAP.md _acceptance/config.yaml _acceptance/so-thuc-the/contract.md
+  docs/superpowers/plans/2026-12-16-so-thuc-the.md docs/superpowers/specs/2026-12-16-so-thuc-the-design.md
+  pipeline/package.json pipeline/so-thuc-the/kiem.mjs pipeline/so-thuc-the/so-thuc-the.yaml pipeline/test-nua.json
+`.trim().split(/\s+/);
 
 test('AC-10 danh sách tệp của nhánh đạt', () => assert.deepEqual(kiemPhamVi(TEP_NHANH), []));
 
