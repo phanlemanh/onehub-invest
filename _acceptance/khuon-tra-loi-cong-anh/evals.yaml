@@ -53,3 +53,11 @@ evals:
     paths: [pipeline/lib/anh-cong-khai.mjs]
     expected: "exit 0; nhánh đổi pipeline/lib/anh-cong-khai.mjs (vùng pipeline/lib/** của suite pipeline_that) nên suite-neu-doi kích pipeline_that (ca dữ liệu thật trên bản chép); `ℹ fail 0` — luật quote rỗng và câu hỏi mới không làm đỏ ca dữ liệu thật nào. Khai ở đây để lượt chấm nhận long_running 180 (giám sát yêu cầu 16/12, khuôn E17 của DN4); thêm sau Cổng Phạm vi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    layer: backend-effect
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-khuon.test.ts, pipeline/lib/anh-cong-khai.mjs]
+    expected: "exit 0; ca «AC5-AC-7 …» xanh trên ma trận viết trước, mỗi ô một assert: mẫu sạch rồi object cờ true thừa dấu phẩy cuối; mẫu sạch rồi object cờ true thiếu ngoặc đóng; khối JSON hỏng trước object sạch → docJson trả null; chữ thường có {ngoặc} rồi object → vẫn trả object (ô của AC-4 giữ nguyên). Cùng Gateway giả: kiemCong → hoiCong với lời trả «mẫu sạch rồi object cờ true thừa phẩy», finishReason stop → loi_model, không cong_khai. Chiều đỏ: bộ bóc của vòng 1 (bỏ qua khối không parse được, chép làm hàm trong test) chạy trên cùng ma trận phải trả object mẫu sạch ở ô thừa phẩy — ca ghim «AC5-AC-7 bộ bóc vòng 1 không mở ở ô thừa phẩy» nếu nó lại đóng (thước mù); và ca chính ghim «AC5-AC-7 khối JSON hỏng mà không đóng» khi docJson trả object."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

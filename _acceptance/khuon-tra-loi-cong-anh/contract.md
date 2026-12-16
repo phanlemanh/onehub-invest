@@ -5,9 +5,9 @@ slug: khuon-tra-loi-cong-anh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [agent, pipeline]
-status: verified
-approved_by: Mạnh
-approved_at: 2026-12-16
+status: draft
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-16-khuon-tra-loi-cong-anh-design.md
 ---
 
@@ -45,6 +45,11 @@ trong khi bộ đọc đòi `quote` khác rỗng (Ngoài-4 của AC1, Mạnh ch�
   `hoiCong` thật của agent (không tiêm model), Then kết quả `cong_khai` với căn cứ `CAN_CU_SACH`; và When Gateway giả trả lời bị cắt
   (`finishReason` `length`, JSON dở), Then kết quả `loi_model` với căn cứ sai khuôn và sổ ghi `het_token_ra`. Mọi ca ACT-AC-4 (AC1)
   và AC4-AC-* (AC4) còn lại vẫn xanh.
+- AC-7: (vòng 2, Ngoài-1 Mạnh chọn «nâng phạm vi sửa ngay» ở Cổng Bằng chứng 16/12) Given lời trả có một object parse được và một
+  khối khác mở bằng ngoặc nhọn rồi nháy kép (dạng khoá JSON) mà không parse được — thừa dấu phẩy, thiếu ngoặc đóng, đứng trước hay
+  sau object parse được, kể cả khi object parse được là mẫu ảnh sạch — When `docJson` bóc, Then trả `null` (đóng khi lỗi); và When
+  `kiemCong` gọi `hoiCong` với Gateway giả trả lời trả ấy (finishReason `stop`), Then kết quả `loi_model`, không bao giờ `cong_khai`.
+  Ngoặc nhọn của chữ thường (không có nháy kép ngay sau ngoặc mở, như «{ngoặc}», «{không phải json}») vẫn bỏ qua như AC-4.
 
 ## Coverage
 
@@ -58,8 +63,9 @@ Bỏ skill quét không gian (sổ: «bỏ coverage-scan»); không gian liệt 
 | dạng lời trả | trần · rào · chữ trước · chữ sau có ngoặc · quote có ngoặc · nhiều dòng · hai object (→ null) · mẫu sạch rồi object cờ true (→ null) · không object · mảng · cắt dở | AC-4 |
 | finishReason × lời trả | stop+object · length+JSON dở · length+object trọn | AC-5 |
 | lớp | pipeline `kiemCong` → agent `hoiCong` → Gateway giả | AC-6 |
+| khối JSON hỏng × vị trí | thừa phẩy sau mẫu sạch · thiếu ngoặc đóng sau mẫu sạch · hỏng trước object · ngoặc chữ thường (vẫn bỏ qua) | AC-7 |
 
-Thước CE: mỗi ô của sáu trục có ít nhất một ca; ô đỏ (quote rỗng có cờ true, JSON cắt dở, length) đều có ca.
+Thước CE: mỗi ô của bảy trục có ít nhất một ca; ô đỏ (quote rỗng có cờ true, JSON cắt dở, length) đều có ca.
 
 ## Đường đo
 
@@ -87,3 +93,5 @@ Thước CE: mỗi ô của sáu trục có ít nhất một ca; ô đỏ (quote
   cùng một làn (re-pin), để lưới trước-gộp không báo cũ.
 - Hai phép đo đã ký phải sửa cùng vòng: vế Haiku của ca `AC4-AC-2` (AC4 — Hỏi-1 ở Cổng Phạm vi) và ô «sai khuôn: quote rỗng»
   của ma trận ACT-AC-4 (AC1 — đúng việc câu giao của hàng đòi, đổi thành «quote rỗng khi có cờ true»).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
+  - Ngoài-2: mẫu ảnh sạch trong test viết tay, không rút từ câu hỏi gửi model — đổi tên khoá trong câu hỏi mà quên bộ đọc thì test vẫn xanh, lệch chỉ lộ ở số đo lô thử.
