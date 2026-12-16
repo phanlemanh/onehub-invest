@@ -34,12 +34,12 @@ Nếu kho khoá trên cloud thiếu, `vnre.io` trả 503 `AUTH_NOT_CONFIGURED` c
 | 1. PB36 | PR #768 gộp 14/12. |
 | 2. App Ops | Bản Production trên Vercel (project `onehub-invest`) dựng từ commit gộp #779, có cả #768 và #772. Trang Khách API cấp khoá `vnre_live_…`. |
 | 3. `vnre.io` | `/openapi.json` in `"title":"VNRE Data API"`. |
-| 4. PB37 | PR #772 gộp 15/12, áp máy thu và cloud. Trên cloud, `registry_buildings` có 938 mã, cả 938 đúng khuôn `urn:vnre:upi:1:VN:`, 0 mã khuôn `urn:onehub:`. `/v1/properties` trên `vnre.io` trả 503 `DIRECTORY_UNAVAILABLE`: cloud chưa có bảng `buildings`, `units`, nên API chưa trả mã nhà nào. |
+| 4. PB37 | PR #772 gộp 15/12, áp máy thu và cloud. Trên cloud, `registry_buildings` có 938 mã, cả 938 đúng khuôn `urn:vnre:upi:1:VN:`, 0 mã khuôn `urn:onehub:`. `/v1/properties` trên `vnre.io` trả 503 `DIRECTORY_UNAVAILABLE` (đo bằng khoá thật): cloud chưa có bảng `buildings`, `units`, nên API chưa trả mã nhà nào. |
 | 5. PB38 | `sandbox.vnre.io/health` trả `{"status":"ok","version":"0.2.0"}`. |
 | 6. Lời owner | Owner gõ ngày 16/12, ở phiên giữ việc. |
 | Vai owner trên cloud | Trước 16/12 cloud không có tài khoản `owner` nào, chỉ một `admin`, nên trang Khách API chỉ hiện «Chỉ Chủ sở hữu thêm khách và cấp khoá.» và không có nút «Thêm khách». Ngày 16/12, theo lời riêng của owner, tài khoản ấy được nâng lên `owner` (một câu `UPDATE users` qua Management API). |
 | Khách đầu tiên | Một khách loại «Nội bộ»: L0–L3, 50.000 lượt mỗi ngày, 20.000 tin có liên hệ mỗi ngày (mặc định của loại «Nội bộ»; «Đối tác» là 5.000 và 2.000). |
-| Đo bằng khoá thật | `/v1/me` 200, `environment: live`. `/v1/listings?limit=200` 200, trả 200 tin, `media` khác null 0 tin (0%), chờ PB40. Trên trang ấy 0 tin mang khối liên hệ, 0 tin có tên dự án. |
+| Đo bằng khoá thật | `/v1/me` 200, `environment: live`. `/v1/listings?limit=200` 200, trả 200 tin, `media` khác null 0 tin (0%), chờ PB40; trang ấy 0 tin mang khối liên hệ. `kind=sale` và `kind=rent_lt` (mỗi loại 200 tin): `media` khác null 0%, cả 200 tin mang khối liên hệ `listAgent`, 17 và 29 tin có tên dự án. `/v1/properties?project=1` trả 503 `DIRECTORY_UNAVAILABLE`, 0 mã nhà. Sau hai lượt đo, `/v1/me` ghi 4 lượt gọi, 400 tin có liên hệ. |
 | PB32 (nút cấp khoá thử trên Ops) | Chờ điều kiện. |
 
 ---
