@@ -43,6 +43,7 @@ executors:
   test:
     bdt_ham: "node --test pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs"   # bi-danh-toa-con-thieu AC-1..AC-4 — hàm thuần luật gắn
     tg1_unit: "node --test pipeline/tests/the-dia-chi-nhom.test.mjs"   # the-dia-chi-nhom-s03 E2 — hàm dựng nháp, ma trận 16 ô
+    pb40_buoc1_thuan: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.test.mjs"   # anh-tin-chay-that-qua-api E1 — câu áp = hai tệp đã ký nguyên văn, chặn lệch byte; bộ so kiểm-sau, ma trận 8 chỗ phá; không DB, không mạng
     tg1_db: "bash db/db-thu.sh oneinvest_suite_tg1 --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom.itest.mjs"   # the-dia-chi-nhom-s03 E1, E3 — áp 108, lệnh dựng nháp năm lớp
     tg1_lui: "bash db/db-thu.sh oneinvest_suite_tg1l --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom-lui.itest.mjs"   # the-dia-chi-nhom-s03 E9 — hồ sơ áp năm tệp + tệp lùi
     sll_ham: "node --test pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs"   # sao-luu-lui-gan-toa AC-1, AC-2 — hàm thuần và mã thoát, không DB
@@ -590,6 +591,13 @@ executors:
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
     ac4_ban_cu_do: "bash _acceptance/cong-anh-khong-giu-du-lieu/probes/ban-cu-do.sh"   # cong-anh-khong-giu-du-lieu E4 — cong-anh.ts của main trước vòng (không cờ) làm test cổng ảnh đỏ gọi tên cờ; dựng ngoài cây, Gateway giả, không DB, không model thật
+    pb40_chay_thu: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.mjs chay-thu-docker"   # anh-tin-chay-that-qua-api E2 — câu áp bước 1 trên Postgres 17 tạm (container riêng, không cổng, xoá sau lượt), 13 ca; không DB :5433, không cloud
+    pb40_kiem_sau_1: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.mjs kiem-sau --bo-qua-so-dong"   # anh-tin-chay-that-qua-api E3 — đọc cloud trong giao dịch READ ONLY, đối chiếu bảng, cột, ràng buộc, quyền; cần ~/.oneinvest/cloud.env (chỉ Mac mini)
+    pb40_kiem_thung: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs kiem-sau"   # anh-tin-chay-that-qua-api E4 — thùng ảnh công khai: chỉ đọc API Storage (viết ở S3)
+    pb40_do_anh_may_thu: "node pipeline/scripts/do-anh-cong-khai.mjs"   # anh-tin-chay-that-qua-api E5 — đo media_public máy thu sau lượt dựng (chỉ đọc; DATABASE_URL máy thu)
+    pb40_kiem_sync: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs kiem-sau"   # anh-tin-chay-that-qua-api E6 — media_public cloud so máy thu, chỉ đọc (viết ở S3)
+    pb40_do_api: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs do"   # anh-tin-chay-that-qua-api E7 — tỉ lệ tin có media qua /v1/listings trên vnre.io, chỉ đọc (viết ở S3)
+    pb40_chi_phi: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs chi-phi"   # anh-tin-chay-that-qua-api E11 — chi phí thật của lô thử, lượt đủ so trần đã ký lời; đọc nguồn sự thật, không README (viết ở S3)
     pb35_pham_vi: "node _acceptance/data-api-cau-dem-luot-v1-me/probes/pham-vi.mjs"   # data-api-cau-dem-luot-v1-me E6 — hành vi mã không đổi: dưới data-api/src chỉ dòng mô tả usage.calls của openapi.ts
     pb36_pham_vi: "node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs"   # data-api-doi-ten-vnre E7, E10 — dưới data-api/src chỉ đổi chữ + khuôn khoá + họ khoá; không chạm db/, app Invest
     pb36_duong_day: "node _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs"   # data-api-doi-ten-vnre E9 — tools/sync-public.sh trỏ phanlemanh/vnre-data-api
