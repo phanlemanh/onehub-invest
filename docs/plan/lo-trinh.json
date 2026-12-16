@@ -3398,6 +3398,33 @@
       "ghi_chu": "Hạng T3: đổi đường dữ liệu lên cloud; DDL cloud xin Mạnh duyệt. Viết lại 08/11 theo mục 38: thông tin dự án công khai, bỏ phép bắt «0 giá trị chỉ có từ S08»; giữ leakGate cho stg_* và bộ soát tên nguồn ở cửa ra; sửa lý do trong sync-pii.test.mjs. Bộ quét DBV-AC-11 quét kho git công khai, không phải cloud, nên giữ. Sửa 09/11 (mục 40): thêm phát biểu dự án (DA15) và tin sơ cấp (DA17). Đặt lại lộ trình 15/11: phạm vi đầu chỉ cần cho trang dự án trên Invest; phần lưới căn (DN3) và tin sơ cấp S08 (DA17) đã hoãn, không còn là điều kiện. Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71, LC13): cỡ 9 lên 10. 25 «toà» thấp tầng cỡ khu không lên cloud trước khi DA12 tách. DDL và ghi cloud vẫn cần lời riêng của Mạnh."
     },
     {
+      "ma": "DN8",
+      "slug": "danh-ba-len-cloud-sua-dong-bo",
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "DN4"
+      ],
+      "phu": [
+        "DN4"
+      ],
+      "dot": "danh-ba-nha-0311",
+      "nhom": "l10-invest",
+      "cau_giao": "Bốn bảng chiếu danh bạ tính sẵn trên máy thu, làm tươi theo tuổi trong job cloud-sync, sync không đọc view chiếu chậm hay bảng chưa làm tươi, bộ soát chữ rõ không đếm nhầm số tầng, và một lượt sync trọn có năm bảng chiếu đo trên bản chép M5 dưới trần 1.500 s",
+      "bat_khi": "Một lượt sync trọn có năm bảng chiếu dưới trần 1.500 s (đo trên bản chép M5, sau áp đọc cloud-sync.log); sync bỏ qua có tên khi bảng chiếu là view hay chưa làm tươi; đếm chặn trước lượt sync thật bằng sync-cloud --kho ra 0",
+      "vi_sao": "Áp DN4 ngày 16/12: hai lượt sync quá trần ở pha đọc (1.521 s, 1.518 s) vì năm view chiếu tính lúc đọc; phép đếm mã dự án viết trần ra 107.180 ở cột tầng vì 805/814 mã dự án là chuỗi số. Mạnh gõ «Mở vòng sửa» 16/12 21:34Z.",
+      "vung": [
+        "db/migrations",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lam-tuoi-ban-chieu.mjs",
+        "pipeline/scripts",
+        "pipeline/tests",
+        "scripts/cloud-sync.sh"
+      ],
+      "ghi_chu": "Vòng sửa của DN4 (#784, #786 đã gộp). Migration 175 (176 nếu tách). Áp lên máy thu, lượt sync thật, khoá Vercel, deploy: lời riêng của Mạnh theo ap.md của hồ sơ."
+    },
+    {
       "ma": "GC1",
       "slug": "doc-so-m2-bi-sot",
       "hang": "T2",
