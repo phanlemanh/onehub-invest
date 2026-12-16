@@ -14,7 +14,22 @@ case "$che_do" in
       'cd pipeline && node scripts/dem-danh-ba-cloud.mjs && node scripts/dem-danh-ba-cloud.mjs --doi-chung && node scripts/dem-danh-ba-cloud.mjs --cay'
     ;;
   dung)
-    exec bash pipeline/scripts/so-route-danh-ba.sh
+    # Bản route cũ: data-api của origin/main chép ra thư mục tạm, dùng chung node_modules của data-api/ (symlink).
+    git fetch -q origin main || true
+    TAM="$(mktemp -d "${TMPDIR:-/tmp}/dn4-route-cu.XXXXXX")"
+    trap 'rm -rf "$TAM"' EXIT
+    git archive origin/main data-api | tar -x -C "$TAM"
+    ln -s "$ROOT/data-api/node_modules" "$TAM/data-api/node_modules"
+    export DN4_ROUTE_CU="$TAM/data-api"
+    # Chạy xanh, rồi chiều đỏ (--cay-lech) phải thoát 1 và gọi đúng khoá bị cấy. Cả hai trên cùng một DB lượt.
+    bash db/db-thu.sh oneinvest_suite_dn4d --chay sh -c '
+      cd data-api || exit 2
+      node --import tsx ../pipeline/scripts/so-route-danh-ba.mjs --cu "$DN4_ROUTE_CU" --moi . || exit 1
+      ra="$(node --import tsx ../pipeline/scripts/so-route-danh-ba.mjs --cu "$DN4_ROUTE_CU" --moi . --cay-lech 2>&1)" && {
+        echo "so-route-danh-ba: chiều đỏ --cay-lech lại thoát 0" >&2; exit 1; }
+      printf "%s\n" "$ra" | grep -q "CHẶN toa unitCount" || {
+        printf "%s\n" "$ra" >&2; echo "so-route-danh-ba: chiều đỏ không gọi tên khoá bị cấy (toa unitCount)" >&2; exit 1; }
+      echo "so-route-danh-ba: chiều đỏ --cay-lech đỏ đúng khoá"'
     ;;
   *)
     echo "danh-ba-cloud-db: chế độ không biết «$che_do» (dem | dung)" >&2
