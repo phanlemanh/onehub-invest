@@ -25,8 +25,8 @@ WITH ung_vien AS (
   WHERE o.source = 'S03' AND o.kind IN ($3, $4)
     AND o.first_seen >= ($1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
 ),
-moc AS (
-  SELECT u.offer_id, u.len_api, p.m0, p.m1, fa.m2, nh.m3l, ma.m3a
+moc0 AS (
+  SELECT u.offer_id, u.len_api, u.chu_the, p.m0, p.m1, fa.m2, nh.m3l
   FROM ung_vien u
   CROSS JOIN LATERAL (
     SELECT min(z.posted_at) AS m0,
@@ -42,15 +42,28 @@ moc AS (
     WHERE s.source_code = 'S03' AND s.post_id = ANY(u.post_ids) AND s.prompt_version = $5 AND s.json_ok
       AND s.probabilities->>'nguon' = 'doc-gop'
   ) nh ON true
-  LEFT JOIN LATERAL (
-    SELECT min(f.created_at) AS m3a FROM field_assertions f
-    WHERE nh.m3l IS NOT NULL AND f.created_at >= nh.m3l AND f.subject_key = ANY(u.chu_the)
-      AND (f.method = $6 OR f.rule_id = ANY($7::text[]))
-  ) ma ON true
+  WHERE (p.m0 AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date
+),
+-- m3a: nối băm một lượt với phát biểu model của bài S03, không LATERAL theo từng tin. Vị từ giữ nguyên bản trước (không lọc
+-- retracted_at), nên chỉ mục một phần field_assertions_subject_idx không dùng được: dạng LATERAL quét tuần tự field_assertions
+-- cho mỗi tin, E8 quá 300 s trên máy thu (lượt chấm 1, 16/12); dạng này một lượt quét, câu xong ~1,2 s.
+ma AS (
+  SELECT m.offer_id, min(f.created_at) AS m3a
+  FROM moc0 m
+  CROSS JOIN LATERAL unnest(m.chu_the) AS ct(sk)
+  JOIN (
+    SELECT f.subject_key, f.created_at FROM field_assertions f
+    WHERE f.subject_key LIKE 'S03:%' AND (f.method = $6 OR f.rule_id = ANY($7::text[]))
+  ) f ON f.subject_key = ct.sk
+  WHERE m.m3l IS NOT NULL AND f.created_at >= m.m3l
+  GROUP BY m.offer_id
+),
+moc AS (
+  SELECT m.offer_id, m.len_api, m.m0, m.m1, m.m2, m.m3l, ma.m3a
+  FROM moc0 m LEFT JOIN ma ON ma.offer_id = m.offer_id
 )
 SELECT offer_id, len_api, to_char((m0 AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD') AS ngay, m0, m1, m2, m3l, m3a
 FROM moc
-WHERE (m0 AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN $1::date AND $2::date
 ORDER BY m0, offer_id;
 -- @cau moc-transform — $1 date ngày vào máy đầu (VN).
 -- Giờ mọi phát biểu S03 từ ba ngày trước cửa sổ: dấu các lượt transform đã chạy. Tin có nhãn mà không có phát biểu model sau
