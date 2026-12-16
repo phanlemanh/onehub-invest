@@ -644,7 +644,7 @@ test("E7 bảng, JSON và ca lỗi không lộ mã tin, người bán, chữ bà
     THUOC_VONG_PHUT_LUC: w.T("2026-11-30T12:00:00Z").toISOString(),
     SUPABASE_MGMT_TOKEN: "",
     SUPABASE_URL: "http://127.0.0.1:1",
-    CLOUD_DB_URL: "postgres://x:x@127.0.0.1:1/x",
+    CLOUD_DB_URL: "postgres://127.0.0.1:1/x",
   };
   const ngay = w.D("2026-11-28T01:00:00Z");
   const bang = chayCli(["--ngay", ngay], env);
@@ -679,7 +679,7 @@ function kiemNapKhongChay(tep) {
   const homTam = mkdtempSync(path.join(tmpdir(), "bt22-nap-"));
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(tep).href)});`], {
     encoding: "utf8",
-    env: { PATH: process.env.PATH, HOME: homTam, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x" },
+    env: { PATH: process.env.PATH, HOME: homTam, DATABASE_URL: "postgres://127.0.0.1:1/x" },
     timeout: 30_000,
   });
   rmSync(homTam, { recursive: true, force: true });

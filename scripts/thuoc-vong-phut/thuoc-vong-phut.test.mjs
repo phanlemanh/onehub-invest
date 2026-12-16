@@ -148,9 +148,9 @@ function kiemKhongDoDuoc(r, ca) {
 }
 
 const CA_LOI = {
-  "DB cổng chết": [[], { DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_suite_bt22", CLOUD_SYNC_LOG: LOG_TT1 }],
-  "nhật ký sync vắng": [[], { DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", CLOUD_SYNC_LOG: path.join(TAM, "khong-co.log") }],
-  "nhật ký chỉ SYNC FAIL": [[], { DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", CLOUD_SYNC_LOG: LOG_FAIL }],
+  "DB cổng chết": [[], { DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_suite_bt22", CLOUD_SYNC_LOG: LOG_TT1 }],
+  "nhật ký sync vắng": [[], { DATABASE_URL: "postgres://127.0.0.1:1/x", CLOUD_SYNC_LOG: path.join(TAM, "khong-co.log") }],
+  "nhật ký chỉ SYNC FAIL": [[], { DATABASE_URL: "postgres://127.0.0.1:1/x", CLOUD_SYNC_LOG: LOG_FAIL }],
   "cờ lạ": [["--khong-co"], { CLOUD_SYNC_LOG: LOG_TT1 }],
 };
 
