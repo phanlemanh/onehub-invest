@@ -6,7 +6,7 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 
 | Bước | Việc | Trạng thái |
 |---|---|---|
-| 1 | DDL `media_public` + quyền `sync_swap` trên cloud | hồ sơ đủ, chờ lời Mạnh |
+| 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
 | 2 | Thùng ảnh công khai trên Supabase Storage | chưa tới |
 | 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | chưa tới |
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | chưa tới |
@@ -132,7 +132,28 @@ dừng, báo, không tự sửa; lượt sync đỏ vì quyền thì chạy các
 
 ### Số thật sau áp
 
-Chưa áp.
+Lời: Mạnh gõ `/acceptance-gate:approve anh-tin-chay-that-qua-api duyệt` ở phiên giữ việc, 16/12 (Hỏi-1 = có). Áp từ nhánh
+`claude/pb40-anh-tin-chay-that-qua-api-d8fea3` sau commit duyệt `547c28917`, giữa hai lượt sync (lượt trước xong 03:28:53Z, không
+lượt nào đang chạy).
+
+| Mục | Chạy thử (Postgres 17 tạm, 13 ca) | Cloud thật sau áp |
+|---|---|---|
+| Lệnh áp | một giao dịch, COMMIT | `buoc-1.mjs ap --da-co-loi-manh` thoát 0, 03:40:57Z → 03:40:59Z |
+| Sao lưu trước | ảnh chụp danh mục | `~/onehub-backups/cloud/truoc-pb40-buoc1-ap-20261216T034058Z.json` + bản sao lưu vật lý Supabase 15/12 20:38:24Z |
+| Bảng, tên trùng | có bảng, 3 tên | có bảng; `media_public`, `media_public_mot_anh`, `media_public_pkey` |
+| Cột | 8 | 8, đều NOT NULL |
+| Ràng buộc | 8 | 8 (6 CHECK + khoá chính + UNIQUE) |
+| RLS | tắt | tắt |
+| Quyền | service_role DELETE,INSERT,SELECT,UPDATE · sync_swap DELETE,INSERT,SELECT · anon, authenticated không | y hệt |
+| Trigger DDL | không có trigger lạ | 6 trigger cũ, không trigger lạ |
+| Số dòng | 0 | 0 |
+| `kiem-sau` | đạt | đạt (thoát 0) |
+
+Lượt sync kế (run `20261216034900-f1ca6e`, 03:49:00Z → 03:59:04Z): 27 bảng (trước áp 26), dòng `media_public: 0` thay cho
+«bỏ qua media_public», 1.428.904 dòng, leak gate PASS, kết cục `xong` qua pooler. Cảnh báo «swap chậm 119,3 s (ngưỡng 75 s)» có từ
+trước áp: hai lượt trước 115,9 s và 114,2 s. `kiem-sau` chạy lại sau lượt này: đạt, 0 dòng.
+
+Bảng trên cloud rỗng là đúng: máy thu chưa có ảnh công khai nào được dựng cho S03; bước 3 sẽ điền.
 
 ## Bước 2–6
 
