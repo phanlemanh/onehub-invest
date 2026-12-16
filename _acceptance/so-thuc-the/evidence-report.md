@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9a268e4e2591ee43e5eaceb04b77c06c68e01515
+verified_commit: fb75a4d37513b8f53fec5edabf7b959ae8beee22
 human_signoff: Manh Phan 2026-12-16
 ---
 
@@ -237,3 +237,7 @@ Round 4: E1 đến E8 và E10 chạy lại ở commit 9a268e4e25; E5b, E7b, E8b 
 - **Kết quả hai bộ:** job app 1558 ca, 1482 đạt, 0 đỏ, 76 tự bỏ qua; bộ đối chiếu dài 3 ca, 1 đạt, 2 bỏ qua. Job pipeline 1738 ca, 1573 đạt, 0 đỏ, 165 tự bỏ qua.
 - **Ca chưa máy nào chấm trên dữ liệu thật:** 34 ca pipeline và 21 ca giao diện của danh sách bỏ qua CI, cộng các ca tự bỏ qua vì CI không có DB thử hay dữ liệu máy thu. Tên từng ca và lý do ở `evidence/r4-ca-chua-cham.md`.
 - **Tệp tiêu chí:** mười chuỗi dài viết lại thành khối, chữ giữ nguyên (`fa370d96a0`). Hội đồng chấm lại E9 với câu hỏi đủ 497 ký tự.
+
+### Re-pin lần 1 — 2026-12-16, do BT2 sổ thực thể ghim lại trên đầu nhánh fb75a4d3 sau khi lấy main (sửa main đỏ)
+run_id: repin-20261216T142132Z-52426
+sha: fb75a4d37513b8f53fec5edabf7b959ae8beee22 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9
