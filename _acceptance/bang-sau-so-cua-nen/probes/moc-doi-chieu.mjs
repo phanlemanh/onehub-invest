@@ -14,7 +14,7 @@ const SO = path.join(DAY, "../decisions.jsonl");
 const docJ = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 function doiChieu(moc, duKien, so) {
-  const lyDo = so.filter((d) => /moc-lech:\d/.test(d.decision ?? ""));
+  const lyDo = so.filter((d) => /moc-lech:(\d|sha)/.test(d.decision ?? ""));
   const coLyDo = (n, muc) => lyDo.some((d) => d.decision.includes(`moc-lech:${n}`) && d.decision.includes(muc));
   const lech = [];
   const ds = { 2: moc.chi_tiet.so_2, 3: moc.chi_tiet.so_3, 4: moc.chi_tiet.so_4.map((x) => `${x.tep} → ${x.dich}`), 6: moc.chi_tiet.so_6 };
