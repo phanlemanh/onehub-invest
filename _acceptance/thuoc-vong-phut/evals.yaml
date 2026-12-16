@@ -57,3 +57,10 @@ evals:
     expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc, với nhật ký sync thật: có dòng cho 7 ngày trọn của S03, mỗi dòng có đủ bốn chặng (số hoặc «chưa tới»), xong dưới 120 s; mọi ngày số tin lệch tổng = 0 và tổng bốn nhóm = n; mọi ngày trọn in p50 chặng model đọc là số ≥ 60′ hoặc «chưa tới» (bước đọc còn chạy ở lượt 00:00; số dưới 60′ khi lịch chưa đổi là dấu tin chưa đọc bị cắt khỏi mẫu); đầu ra không có mã nguồn nào ngoài S03 (so với mọi mã S0x). mọi ngày trọn từ D-3 trở về trước có nhóm xong > 0; số nhãn khớp vị từ của 461 bằng số nhãn đọc gộp (prompt_version = PROMPT_VERSION nhập từ prompt.ts, json_ok) đếm độc lập. Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»; vị từ nhãn đổi cho trượt hết → eval đỏ ghim «không nhãn nào khớp»"
     paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*, agent/src/enrich/doc-gop-s03/prompt.ts]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật) không hồi quy. Khai riêng để lệnh trùng suite nhận long_running: không khai thì tác tử chấm ngắt sau 30′ (BT22 lượt chấm 1, 16/12); lệnh và kỳ vọng của suite giữ nguyên"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
