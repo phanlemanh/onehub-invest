@@ -628,6 +628,101 @@ SELECT g.offer_id,
   FROM gom g
   LEFT JOIN buildings b ON cardinality(g.upis) = 1 AND b.upi = g.upis[1];
 
+-- ═════ DN4 (danh-ba-len-cloud): bản chiếu danh bạ mà /v1/properties* và /v1/projects đọc — thân giống
+-- db/migrations/173_danh_ba_len_cloud.sql của kho chính, trừ registry_buildings lấy nút vùng thẳng từ buildings.region_node_id
+-- (lược đồ mẫu không có cây phân khu hiệu lực). Trên bản chạy thật đây là BẢNG do đồng bộ chép; ở lược đồ mẫu là VIEW trên bảng
+-- danh bạ ở trên. Mã nguồn chỉ ở dạng HMAC (GUC onehub.danh_ba_khoa; vắng thì code_hmac NULL — route vẫn chạy, chỉ không nhận
+-- ra mã nguồn làm đầu vào). Route cần biến DANH_BA_HMAC_KEY (README). ═════
+CREATE OR REPLACE VIEW v_toa_l4 AS
+SELECT DISTINCT u.building_key
+  FROM units u
+  JOIN field_assertions fa
+    ON fa.subject_key = u.unit_key AND fa.resource_name = 'Unit' AND fa.field = 'property_type'
+   AND fa.value = 'house' AND fa.retracted_at IS NULL
+ WHERE u.status = 'active'
+;
+
+CREATE OR REPLACE VIEW registry_buildings AS
+SELECT b.building_key, b.upi AS universal_property_id, b.region_node_id, t.value AS building_name, b.iso_region, b.catalog_tier
+  FROM buildings b
+  LEFT JOIN LATERAL (
+    SELECT a.value FROM registry_aliases a
+     WHERE a.object_key = b.building_key AND a.kind = 'ten' AND a.retired_at IS NULL
+       AND a.source = ANY (ARRAY['S09', 'S08', 'S16', 'S03'])
+     ORDER BY array_position(ARRAY['S09', 'S08', 'S16', 'S03'], a.source), a.first_seen, a.id
+     LIMIT 1) t ON true
+ WHERE b.status = 'active'
+   AND NOT EXISTS (SELECT 1 FROM v_toa_l4 l WHERE l.building_key = b.building_key)
+;
+
+CREATE OR REPLACE VIEW registry_building_names AS
+SELECT DISTINCT a.object_key AS building_key, a.value AS name
+  FROM registry_aliases a
+  JOIN registry_buildings rb ON rb.building_key = a.object_key
+ WHERE a.kind = 'ten' AND a.retired_at IS NULL
+;
+
+CREATE OR REPLACE VIEW registry_units AS
+SELECT u.unit_key, u.building_key, u.floor, u.status, u.merged_into,
+       tt.living_area, tt.bedrooms, tt.bathrooms, tt.property_type
+  FROM units u
+  JOIN registry_buildings rb ON rb.building_key = u.building_key
+  LEFT JOIN LATERAL (
+    SELECT max(w.value) FILTER (WHERE w.field = 'living_area')   AS living_area,
+           max(w.value) FILTER (WHERE w.field = 'bedrooms')      AS bedrooms,
+           max(w.value) FILTER (WHERE w.field = 'bathrooms')     AS bathrooms,
+           max(w.value) FILTER (WHERE w.field = 'property_type') AS property_type
+      FROM (
+        SELECT DISTINCT ON (fa.field) fa.field, fa.value
+          FROM field_assertions fa
+         WHERE fa.subject_key = u.unit_key AND fa.resource_name = 'Unit' AND fa.retracted_at IS NULL
+           AND fa.method <> 'registry_inherit'
+           AND fa.field IN ('living_area', 'bedrooms', 'bathrooms', 'property_type')
+         ORDER BY fa.field,
+                  CASE fa.evidence_tier WHEN 'fact' THEN 3 WHEN 'observed' THEN 2 ELSE 1 END DESC,
+                  fa.observed_at DESC, fa.id DESC) w) tt ON true
+ WHERE u.status IN ('active', 'merged')
+;
+
+CREATE OR REPLACE VIEW registry_code_hashes AS
+WITH k AS (SELECT nullif(current_setting('onehub.danh_ba_khoa', true), '') AS khoa),
+     ma AS (
+       SELECT a.object_key, a.object_key AS building_key, a.value
+         FROM registry_aliases a
+         JOIN registry_buildings rb ON rb.building_key = a.object_key
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+       UNION ALL
+       SELECT a.object_key, ru.building_key, a.value
+         FROM registry_aliases a
+         JOIN registry_units ru ON ru.unit_key = a.object_key AND ru.status = 'active'
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$')
+SELECT encode(hmac(upper(btrim(ma.value)), k.khoa, 'sha256'), 'hex') AS code_hmac,
+       CASE WHEN btrim(split_part(ma.value, '/', 2)) <> ''
+            THEN encode(hmac(upper(btrim(split_part(ma.value, '/', 2))), k.khoa, 'sha256'), 'hex') END AS unit_code_hmac,
+       ma.object_key, ma.building_key
+  FROM ma CROSS JOIN k
+;
+
+CREATE OR REPLACE VIEW registry_building_listing_counts AS
+SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS active_listing_count
+  FROM offer_building ob
+  JOIN sale_offers o ON o.offer_id = ob.offer_id
+  JOIN registry_buildings rb ON rb.building_key = ob.building_key
+ WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active'
+ GROUP BY ob.building_key
+;
+
+-- Hồ sơ dự án công khai (/v1/projects): trên bản chạy thật là bảng do đồng bộ chép từ view 164 của kho chính. Lược đồ mẫu không
+-- có nguồn hồ sơ nên view rỗng cùng cột — dự án của dữ liệu mẫu lên /v1/projects nhờ có toà, trường hồ sơ null.
+CREATE OR REPLACE VIEW project_public_profiles AS
+SELECT NULL::bigint AS project_node_id, NULL::text AS slug, NULL::text AS name, NULL::text AS market_area_id,
+       NULL::text AS ward_area_id, NULL::integer AS subzone_count, NULL::text AS investor, NULL::text AS legal_status,
+       NULL::text AS project_scale, NULL::text AS development_status, NULL::text AS sales_status, NULL::text AS status_badge,
+       NULL::integer AS building_count, NULL::numeric AS cdt_price_min_vnd, NULL::numeric AS cdt_price_max_vnd,
+       NULL::date AS cdt_price_as_of, NULL::integer AS inventory_total, NULL::integer AS inventory_available,
+       NULL::date AS inventory_as_of, NULL::text[] AS eligibility_basis
+ WHERE false;
+
 -- ═════ PB13: bốn bảng khách API (khách, thoả thuận, khoá băm, lượt dùng mỗi ngày) — cột, ràng buộc, chỉ mục giống hệt
 -- db/migrations/141_khach_api.sql của kho chính; không role, không quyền, không RLS, không khối Supabase (bản công khai). Bảng
 -- rỗng: seed.sql không chèn dòng nào. ═════

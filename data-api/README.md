@@ -48,6 +48,7 @@ npm run dev
 | `DATA_API_ENVIRONMENT` | *(unset)* | **Required whenever keys are checked.** `test` = this deployment serves the sample data (`db/schema.sql` + `seed.sql`) and accepts only test keys (`vnre_test_…`) · `live` = real data, only live keys (`vnre_live_…`). Exactly `test` or `live`; unset or anything else → `503 AUTH_NOT_CONFIGURED` and the Node server refuses to start — see [Test keys and the sandbox](#test-keys-and-the-sandbox) |
 | `DATA_API_KEYS` | — | **Removed.** API keys live in the database. Setting it makes the API refuse to serve (`503 AUTH_NOT_CONFIGURED`). |
 | `LISTING_KEY_SECRET` | *(empty)* | Secret for the `listingKey` of short-term rentals (HMAC-SHA256). **Required** outside `NODE_ENV=development` / `NODE_ENV=test`: without it the server refuses to start and short-term listings answer `503 LISTING_KEY_NOT_CONFIGURED` |
+| `DANH_BA_HMAC_KEY` | *(empty)* | Secret key for the building directory (`/v1/properties`, `/v1/projects`): the API hashes a value it receives (HMAC-SHA256) to recognise — and refuse with `400 SOURCE_CODE_NOT_ACCEPTED` — the internal code of a data source. Any non-empty value works with the sample database. Unset → both directory routes answer `503 DIRECTORY_UNAVAILABLE` |
 | `PUBLIC_URL` | *(empty)* | Public base URL printed as `servers` in `/openapi.json` (e.g. `https://vnre.io`). Only an `https` URL without credentials, query or fragment is accepted; a trailing slash is dropped. Empty or invalid: `NODE_ENV=development` / `NODE_ENV=test` print `http://localhost:<PORT>`, production omits `servers` (clients then use the address the document was served from). |
 
 ## API Endpoints
@@ -68,6 +69,8 @@ npm run dev
 | GET | `/v1/properties/lookup?project=&building=&unitNumber=` | Property: look up ONE unit you already know by project + building + unit number |
 | GET | `/v1/properties/:universalPropertyId` | Property: one building |
 | GET | `/v1/properties/:universalPropertyId/units/:unitKey` | Property: one unit |
+| GET | `/v1/projects?q=` | Projects (project directory): search by name — accents and case ignored; `buildingCount` equals the `meta.total` of `/v1/properties?project=<projectId>` |
+| GET | `/v1/projects/:projectId` | One project — developer, legal status, scale, developer price and inventory when published (null otherwise) |
 | GET | `/v1/me` | Your API key: data layers, daily caps, usage today, key expiry — does not count against your quota |
 | GET | `/v1/deals` | **410 Gone** — merged into `/v1/listings?minBelowMedianPct=` |
 | GET | `/v1/asset-stats` | **410 Gone** — renamed `/v1/price-stats` |
@@ -276,7 +279,7 @@ carries `x-data-layers` with the four layer descriptions.
 
 | Layer | Meaning | Endpoints |
 |---|---|---|
-| `L0` | Catalog | `/v1/markets`, `/v1/markets/{id}`, `/v1/markets/{id}/submarkets`, `/v1/properties/**` |
+| `L0` | Catalog | `/v1/markets`, `/v1/markets/{id}`, `/v1/markets/{id}/submarkets`, `/v1/properties/**`, `/v1/projects/**` |
 | `L1` | Aggregated market data | `/v1/price-stats`, `/v1/coverage` |
 | `L2` | Individual listings | `/v1/listings`, `/v1/listings/{listingKey}` |
 | `L3` | Seller contact fields inside a listing — field-level, never a route | — |

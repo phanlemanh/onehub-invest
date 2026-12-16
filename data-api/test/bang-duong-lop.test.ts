@@ -48,6 +48,9 @@ const MONG: Record<string, string> = {
   "GET /v1/properties/lookup": "L0",
   "GET /v1/properties/:upi": "L0",
   "GET /v1/properties/:upi/units/:unitKey": "L0",
+  // DN4 (danh-ba-len-cloud, Mạnh duyệt Gate 1.5 16/12): danh bạ dự án là danh mục, cùng lớp L0 với danh bạ nhà.
+  "GET /v1/projects": "L0",
+  "GET /v1/projects/:id": "L0",
   "GET /v1/price-stats": "L1",
   "GET /v1/coverage": "L1",
   "GET /v1/listings": "L2",
@@ -74,6 +77,8 @@ const GOI: Record<string, [string, number]> = {
   "GET /v1/properties/lookup": ["/v1/properties/lookup?project=pb12-khong-co&building=A&unitNumber=1", 200],
   "GET /v1/properties/:upi": ["/v1/properties/upi-khong-co", 404],
   "GET /v1/properties/:upi/units/:unitKey": ["/v1/properties/upi-khong-co/units/k-khong-co", 404],
+  "GET /v1/projects": ["/v1/projects?q=pb12-khong-co", 200],
+  "GET /v1/projects/:id": ["/v1/projects/0", 404],
   "GET /v1/price-stats": ["/v1/price-stats?market=vn-pb12-khong-co", 404],
   "GET /v1/coverage": ["/v1/coverage", 200],
   "GET /v1/listings": ["/v1/listings?limit=1", 200],
@@ -132,8 +137,8 @@ test("PB12-AC-1 mỗi route xử lý có đúng một lớp", () => {
     if (lop !== undefined && lop !== mong) loi.push(`PB12 lớp sai: ${k} ${lop} ≠ ${mong}`);
     so++;
   }
-  assert.equal(so, 22, "PB12 ma trận AC-1 thiếu ô");
-  assert.equal(mount.length, 22, `PB12 số route xử lý đổi: ${mount.length} ≠ 22\n${loi.join("\n")}`);
+  assert.equal(so, 24, "PB12 ma trận AC-1 thiếu ô");
+  assert.equal(mount.length, 24, `PB12 số route xử lý đổi: ${mount.length} ≠ 24\n${loi.join("\n")}`);
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -169,7 +174,7 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
       delete process.env.DATA_API_AUTH;
     }
   }
-  // Đối chứng: 22 đường đã khai không bị đóng; đường không khớp route nào vẫn 404.
+  // Đối chứng: 24 đường đã khai không bị đóng; đường không khớp route nào vẫn 404.
   for (const [k, [d]] of Object.entries(GOI)) {
     const r = await app.request(d);
     const than = await r.text();
@@ -178,7 +183,7 @@ test("PB12-AC-2 đường chưa khai lớp thì đóng", async () => {
   const nf = await app.request("/v1/khong-co");
   const nfThan = (await nf.json()) as any;
   if (nf.status !== 404 || nfThan?.error?.code !== "NOT_FOUND") loi.push(`PB12 đường không có không còn 404: ${nf.status}`);
-  assert.equal(Object.keys(GOI).length, 22, "PB12 đối chứng AC-2 thiếu ô");
+  assert.equal(Object.keys(GOI).length, 24, "PB12 đối chứng AC-2 thiếu ô");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 

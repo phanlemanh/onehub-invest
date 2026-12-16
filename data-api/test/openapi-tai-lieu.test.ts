@@ -137,6 +137,7 @@ const MA_TRAN_AC3: Record<string, string[]> = {
   "/v1/price-stats": ["area", "market"],
   "/v1/properties": ["project", "limit", "offset"],
   "/v1/properties/lookup": ["project", "building", "unitNumber"],
+  "/v1/projects": ["q", "limit", "offset"],
 };
 
 function kiemThamSoTruyVan(doc: Doc): string[] {
@@ -226,14 +227,14 @@ test("PB27-AC-3 tham số truy vấn", async () => {
   const doc = await docQuaApp({});
   let so = 0;
   for (const ds of Object.values(MA_TRAN_AC3)) so += ds.length;
-  assert.equal(so, 18, "PB27 số ô AC-3 đổi");
+  assert.equal(so, 21, "PB27 số ô AC-3 đổi"); // 18 + q, limit, offset của /v1/projects (DN4)
   const nguonApp = readFileSync(path.join(GOC, "src/app.ts"), "utf8");
   const tep = docNguonRoute();
   assert.ok(Object.keys(tep).length >= 7, "PB27 quét thiếu tệp route");
   const q = quetRoute(nguonApp, tep, Object.keys(doc.paths));
   assert.deepEqual([...kiemThamSoTruyVan(doc), ...kiemQuet(doc, q)], []);
-  // Đối chứng dương: bộ quét ra đúng 5 path có đọc tham số.
-  assert.equal([...q.doc.values()].filter((s) => s.size).length, 5, "PB27 bộ quét không thấy đủ 5 path có tham số");
+  // Đối chứng dương: bộ quét ra đúng 6 path có đọc tham số (5 + /v1/projects của DN4).
+  assert.equal([...q.doc.values()].filter((s) => s.size).length, 6, "PB27 bộ quét không thấy đủ 6 path có tham số");
   // Chiều đỏ trên cùng bản tài liệu.
   const hong = chep(doc);
   hong.paths["/v1/listings"].get.parameters = hong.paths["/v1/listings"].get.parameters.filter((x: any) => x.name !== "limit");
@@ -262,8 +263,8 @@ function kiemDuongDan(doc: Doc): string[] {
 
 test("PB27-AC-4 tham số đường dẫn", async () => {
   const doc = await docQuaApp({});
-  assert.equal(Object.keys(doc.paths).length, 13, "PB27 số path đổi"); // 12 + /v1/me (PB28)
-  assert.equal(Object.keys(doc.paths).filter((p) => p.includes("{")).length, 5, "PB27 số path có tham số đường dẫn đổi");
+  assert.equal(Object.keys(doc.paths).length, 15, "PB27 số path đổi"); // 12 + /v1/me (PB28) + hai đường /v1/projects (DN4)
+  assert.equal(Object.keys(doc.paths).filter((p) => p.includes("{")).length, 6, "PB27 số path có tham số đường dẫn đổi");
   assert.deepEqual(kiemDuongDan(doc), []);
   const hong = chep(doc);
   hong.paths["/v1/markets/{id}"].get.parameters = [];
@@ -313,6 +314,8 @@ const DA_KHAI: Record<string, string[]> = {
   "/v1/properties/lookup": ["200"],
   "/v1/properties/{universalPropertyId}": ["200"],
   "/v1/properties/{universalPropertyId}/units/{unitKey}": ["200"],
+  "/v1/projects": ["200"],
+  "/v1/projects/{projectId}": ["200", "404"],
   "/v1/me": ["200", "503"],
 };
 /** Đường tài khoản (PB28): lớp none nhưng đòi khoá — khai 401, không 403, không 429. */
@@ -341,7 +344,7 @@ function kiemLoi(doc: Doc): string[] {
     duLieu++;
     for (const [m, ref] of Object.entries(REF)) if (r[m]?.$ref !== ref) lech.push(`PB27 thiếu phản hồi: ${p} ${m}`);
   }
-  if (duLieu !== 11) lech.push(`PB27 số đường dữ liệu ${duLieu} ≠ 11`);
+  if (duLieu !== 13) lech.push(`PB27 số đường dữ liệu ${duLieu} ≠ 13`);
   const rl = doc.components?.responses?.RateLimited?.headers ?? {};
   for (const h of ["Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining"]) if (!rl[h]) lech.push(`PB27 RateLimited thiếu header: ${h}`);
   for (const ten of ["Unauthorized", "LayerNotGranted", "RateLimited"]) {
@@ -354,7 +357,7 @@ function kiemLoi(doc: Doc): string[] {
 
 test("PB27-AC-6 phản hồi lỗi", async () => {
   const doc = await docQuaApp({});
-  assert.equal(Object.keys(DA_KHAI).length, 13, "PB27 số ô ma trận phản hồi đã khai đổi"); // 12 + /v1/me (PB28)
+  assert.equal(Object.keys(DA_KHAI).length, 15, "PB27 số ô ma trận phản hồi đã khai đổi"); // 12 + /v1/me (PB28) + hai đường /v1/projects (DN4)
   assert.deepEqual(kiemLoi(doc), []);
   const hong = chep(doc);
   delete hong.paths["/v1/coverage"].get.responses["429"];

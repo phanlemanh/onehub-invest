@@ -6,6 +6,7 @@
 import { KIND } from "../routes/listings.js";
 import { schemaListing } from "./listing.js";
 import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./property.js";
+import { PROJECT_KEYS } from "./project.js";
 import { ACCOUNT_ROUTES, DATA_LAYERS, chuanHoaDuong, lopCuaPathOpenapi } from "./route-layers.js";
 
 export const API_VERSION = "0.2.0";
@@ -73,6 +74,11 @@ export const THAM_SO_TRUY_VAN: Readonly<Record<string, readonly ThamSo[]>> = {
     { name: "building", in: "query", required: true, description: "Building name", schema: chuoi },
     { name: "unitNumber", in: "query", required: true, description: "Unit number", schema: chuoi },
   ],
+  "/v1/projects": [
+    { name: "q", in: "query", description: "Project name or alias to search (accents and case ignored, substring match)", schema: chuoi },
+    LIMIT(100),
+    OFFSET,
+  ],
 };
 
 const MO_TA_DUONG_DAN: Record<string, string> = {
@@ -80,6 +86,7 @@ const MO_TA_DUONG_DAN: Record<string, string> = {
   listingKey: "Opaque listing key",
   universalPropertyId: "UniversalPropertyId of the building",
   unitKey: "Opaque unit key",
+  projectId: "Project node id (projectId of GET /v1/projects)",
 };
 
 /** Tham số đường dẫn sinh từ khuôn path (`{x}` → in: path, required). */
@@ -213,6 +220,8 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
       "/v1/properties/lookup": { get: { summary: "Property: look up ONE unit by ?project=&building=&unitNumber= the caller already knows", responses: { 200: { description: "Zero or one unit" } } } },
       "/v1/properties/{universalPropertyId}": { get: { summary: "Property: one building by UniversalPropertyId", responses: { 200: { description: "Building" } } } },
       "/v1/properties/{universalPropertyId}/units/{unitKey}": { get: { summary: "Property: one unit by its opaque unitKey", responses: { 200: { description: "Unit" } } } },
+      "/v1/projects": { get: { summary: "Projects (danh bạ dự án): search by name — ?q=; buildingCount equals meta.total of /v1/properties?project=<projectId>", responses: { 200: { description: "Project list", content: { "application/json": { schema: { type: "object", properties: { data: { type: "array", items: { $ref: "#/components/schemas/Project" } } } } } } } } } },
+      "/v1/projects/{projectId}": { get: { summary: "One project by projectId; profile fields are null when the project has only buildings", responses: { 200: { description: "Project", content: { "application/json": { schema: { type: "object", properties: { data: { $ref: "#/components/schemas/Project" } } } } } }, 404: { description: "Not found" } } } },
       "/v1/me": {
         get: {
           summary: "Your API key: data layers, daily caps, usage today across all your keys, and key expiry. Does not count against your daily quota",
@@ -260,6 +269,8 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
         Me: SCHEMA_ME,
         // Sinh từ data-api/src/contract/property.ts — nguồn duy nhất của khoá phần tử Property.
         PropertyBuilding: schemaTu(BUILDING_KEYS),
+        // Sinh từ data-api/src/contract/project.ts — nguồn duy nhất của khoá phần tử dự án (DN4).
+        Project: schemaTu(PROJECT_KEYS),
         PropertyUnit: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS]),
         PropertyUnitLookup: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS, ...LOOKUP_EXTRA_KEYS]),
         // Sinh từ data-api/src/contract/listing.ts — nguồn duy nhất của khoá phần tử Listing.

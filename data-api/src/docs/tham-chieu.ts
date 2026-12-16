@@ -104,8 +104,8 @@ lượt đã dùng hôm nay, số còn lại, giờ đếm lại và hạn của
  */
 export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: string; viec: string }[] = [
   { code: "BAD_REQUEST", status: 400, nghia: "Tham số truy vấn sai dạng hoặc thiếu.", viec: "Đọc <code>message</code>, sửa tham số rồi gọi lại." },
-  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà (<code>project</code>, <code>building</code> hay <code>unitNumber</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
-  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Gọi lại với id nút của dự án thay cho tên." },
+  { code: "SOURCE_CODE_NOT_ACCEPTED", status: 400, nghia: "Một tham số tìm nhà hay dự án (<code>project</code>, <code>building</code>, <code>unitNumber</code>, <code>q</code> hay <code>projectId</code>) là mã của nguồn dữ liệu; API không nhận mã nguồn.", viec: "Dùng id nút hoặc tên dự án, tên toà hoặc <code>buildingKey</code>, và số căn như ghi trên căn." },
+  { code: "AMBIGUOUS_PROJECT", status: 400, nghia: "Tên dự án khớp nhiều dự án.", viec: "Tìm dự án ở <code>GET /v1/projects?q=…</code> rồi gọi lại với <code>projectId</code> thay cho tên." },
   { code: "AMBIGUOUS_BUILDING", status: 400, nghia: "Tên toà khớp nhiều toà trong dự án.", viec: "Lấy <code>buildingKey</code> của toà ở <code>GET /v1/properties?project=…</code> rồi gọi lại với <code>building=&lt;buildingKey&gt;</code>." },
   { code: "AMBIGUOUS_UNIT", status: 400, nghia: "Số căn khớp nhiều căn trong cùng toà ở danh bạ nên API không chọn thay.", viec: "API chưa có cách gỡ: báo VNRE kèm dự án, toà và số căn đã gửi để danh bạ được làm rõ." },
   { code: "UNAUTHORIZED", status: 401, nghia: "Thiếu khoá, khoá sai, khoá đã thu hồi hoặc hết hạn.", viec: "Kiểm đầu <code>Authorization: Bearer …</code> hoặc <code>X-API-Key</code>; khoá bị thu hồi thì xin khoá mới." },

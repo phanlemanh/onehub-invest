@@ -31,6 +31,8 @@ services:
       # This compose file builds the sample database (db/schema.sql + seed.sql): it is a sandbox, so only test keys
       # (npm run khoa:tao -- … --thu) work against it.
       DATA_API_ENVIRONMENT: test
+      # Secret key of the building directory (/v1/properties, /v1/projects); unset → those routes answer 503.
+      DANH_BA_HMAC_KEY: ${DANH_BA_HMAC_KEY:?set_directory_key}
     depends_on:
       db:
         condition: service_healthy

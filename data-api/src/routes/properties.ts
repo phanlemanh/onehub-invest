@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { pool } from "../db/client.js";
 import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
+import { BANG_PROPERTIES } from "../contract/ban-chieu.js";
 
 /**
  * GET /v1/properties… — Property (danh bạ nhà): toà và căn của danh bạ vật thể (ADR-0016), PB6.
@@ -44,22 +45,21 @@ export function gapChu(s: string): string {
 }
 
 // ── Bộ nhớ đệm: chỉ những thứ rẻ để giữ và đắt để tính lại mỗi lần gọi ─────────────────────────────────────────────
-/** Bảng /v1/properties đọc — vắng một bảng thì 503. */
-export const BANG_PROPERTIES = [
-  "registry_buildings",
-  "registry_building_names",
-  "registry_units",
-  "registry_code_hashes",
-  "registry_building_listing_counts",
-  "asset_nodes",
-  "areas",
-] as const;
+/** Bảng /v1/properties đọc — vắng một bảng thì 503 (danh sách ở `contract/ban-chieu.ts`). */
+export { BANG_PROPERTIES };
 
 const coBang = new Map<string, number>();
+const boXoa: (() => void)[] = [];
 
-/** Xoá bộ nhớ đệm (test dùng sau khi cấy dữ liệu). */
+/** Đường khác dùng chung bộ nhớ của danh bạ (vd /v1/projects) đăng ký hàm xoá ở đây. */
+export function dangKyXoaBoNho(f: () => void) {
+  boXoa.push(f);
+}
+
+/** Xoá bộ nhớ đệm của danh bạ (test dùng sau khi cấy dữ liệu). */
 export function xoaBoNhoProperty() {
   coBang.clear();
+  for (const f of boXoa) f();
 }
 
 /** Chuẩn hoá như upper(btrim(x)) của Postgres (view 173): chỉ bỏ dấu cách hai đầu, không bỏ tab hay xuống dòng. */

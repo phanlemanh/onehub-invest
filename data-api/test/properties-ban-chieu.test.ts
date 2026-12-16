@@ -74,7 +74,8 @@ for (const [id, tt, bai] of [[`dn4-offer-song-${HAT}`, "active", `dn4-post-1-${H
 await g.end();
 
 // ── Chép bản chiếu, rồi mới import client với search_path chỉ là lược đồ thử ─────────────────────────────────────────
-const { BANG_PROPERTIES } = await import("../src/routes/properties.js");
+// Danh sách bảng lấy từ tệp hợp đồng KHÔNG import client — import routes/properties.js ở đây sẽ mở pool trên URL gốc.
+const { BANG_PROPERTIES } = await import("../src/contract/ban-chieu.js");
 const db = await dungDbBanChieu(BANG_PROPERTIES, urlGoc);
 process.env.DATABASE_URL = db.url;
 const { pool } = await import("../src/db/client.js");
