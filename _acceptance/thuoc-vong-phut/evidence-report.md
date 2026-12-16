@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c6bfa41e11ecb14b9df7de75fa144255c0cb8cf3
+verified_commit: 7fc9b9776935feed819f33f32e5b01808c784fce
 human_signoff:
 ---
 
@@ -187,3 +187,7 @@ none — mọi eval nhiều lần chạy đều đồng đều (mọi eval chạ
 
 Round 1: lượt chấm đầu bị tác tử chấm ngắt ở suite pipeline_that (E9, quá 30′), chưa có kết luận cho eval này; trả về triển khai để khai long_running và nâng trần chờ.
 Round 2: E1–E9 đạt, mọi lệnh suite đạt; không eval nào cần người phán.
+
+### Re-pin lần 1 — 2026-12-16, do lấy main dbe5f0a18: chỉ agent/cong-anh, docs, tệp sinh; E9 không paths
+run_id: repin-20261216T112254Z-91179
+sha: 7fc9b9776935feed819f33f32e5b01808c784fce · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
