@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 50ea7aa327d638bcc0764984b71720d545b645b6
+verified_commit: 42cf60d1fbc1fba10ec765cadadcc2fb6313131c
 human_signoff: Mạnh 2026-12-16
 ---
 
@@ -162,3 +162,7 @@ Round 1: mọi eval máy (E1–E5) đạt; E6 là mục judgment chờ người 
 ### Re-pin lần 1 — 2026-12-16, do hoá cũ do lấy main 143168fb
 run_id: repin-20261216T003924Z-64159
 sha: 50ea7aa327d638bcc0764984b71720d545b645b6 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
+
+### Re-pin lần 2 — 2026-12-16, do AC5 khuôn trả lời cổng ảnh đổi một ca của AC1 (ô ma trận quote rỗng) và AC4 (vế Haiku AC4-AC-2)
+run_id: repin-20261216T130129Z-19992
+sha: 42cf60d1fbc1fba10ec765cadadcc2fb6313131c · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
