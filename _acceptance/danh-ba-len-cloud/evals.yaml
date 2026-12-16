@@ -71,7 +71,7 @@ evals:
     criterion: AC-10
     executor: test
     cmd: config:executors.test.dn4_do
-    expected: "exit 0; do-danh-ba-cloud.mjs chạy với data-api máy thu và fixture: in số toà, số căn của bảng chiếu và mã HTTP của ba lời gọi mẫu (list theo dự án, một toà, lookup); data-api trả 503 → lệnh in 503 và exit 1 (chiều đỏ, thông điệp ghim 'DIRECTORY_UNAVAILABLE')"
+    expected: "exit 0; do-danh-ba-cloud.mjs chạy với data-api máy thu và fixture: in số dự án, số toà, số căn của bảng chiếu và mã HTTP của bốn lời gọi mẫu (tìm dự án, list toà theo dự án, một toà, lookup); data-api trả 503 → lệnh in 503 và exit 1 (chiều đỏ, thông điệp ghim 'DIRECTORY_UNAVAILABLE')"
     paths: [pipeline/scripts/do-danh-ba-cloud.mjs, pipeline/scripts/do-danh-ba-cloud.test.mjs]
   - id: E13
     criterion: AC-10
@@ -85,3 +85,15 @@ evals:
     cmd: config:executors.test.dn4_dem
     expected: "exit 0; trên bản chép DB máy thu sau migration: mọi cột text của bốn view chiếu (đã chuẩn hoá hoa, bỏ khoảng trắng hai đầu) đối chiếu với toàn bộ mã nguồn sống rút từ registry_aliases (424.324 ngày 16/12) → 0 trùng; có trùng thì exit 1 in số trùng theo bảng.cột (không in giá trị)"
     paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+  - id: E15
+    criterion: AC-11
+    executor: test
+    cmd: config:executors.test.dn4_du_an
+    expected: "exit 0; DB thử chỉ có bảng chiếu + asset_nodes, areas, project_public_profiles (assert to_regclass của buildings, units, registry_aliases, field_assertions là NULL): /v1/projects?q= gập dấu và hoa thường tìm ra dự án theo tên và theo bí danh; phân trang limit/offset đúng meta.total; /v1/projects/<mã> trả 200 với trường hồ sơ khi có hồ sơ, null khi chỉ có toà; dự án không hồ sơ và không toà → 404; mã nguồn làm đầu vào → 400 SOURCE_CODE_NOT_ACCEPTED; chiều đỏ: thân trả lời không chứa khoá aliases, meta, nguon, eligibility_basis (assert trên JSON.stringify)"
+    paths: [data-api/src/routes/projects.ts, data-api/src/app.ts, data-api/src/contract/openapi.ts, data-api/test/projects.test.ts]
+  - id: E16
+    criterion: AC-12
+    executor: test
+    cmd: config:executors.test.dn4_du_an
+    expected: "exit 0; cùng DB thử có ≥ 3 dự án (có hồ sơ + có toà, chỉ có toà, chỉ có hồ sơ): với mọi dự án của /v1/projects, buildingCount bằng meta.total của /v1/properties?project=<mã>; mọi dự án có toà trong registry_buildings đều có mặt trong /v1/projects; chiều đỏ: cấy một toà dưới phân khu của dự án → buildingCount tăng đúng 1 ở cả hai đường"
+    paths: [data-api/src/routes/projects.ts, data-api/src/routes/properties.ts, data-api/test/projects.test.ts]

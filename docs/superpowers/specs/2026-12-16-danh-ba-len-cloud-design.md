@@ -40,13 +40,29 @@ một đường đọc, test trên máy thu chạy đúng đường cloud chạy
   được. Băm trơn thì dò ngược được bằng từ điển vì mã ngắn và cách chuẩn hoá nằm trên kho công khai.
 - `503 DIRECTORY_UNAVAILABLE` đổi điều kiện: đủ ba bảng chiếu + `asset_nodes`, `areas`, `offer_registry_link`.
 
+## Danh bạ dự án: `/v1/projects` (Mạnh sửa ở Cổng Phạm vi, 16/12)
+
+Lát đầu chỉ có toà và căn thì đối tác phải biết sẵn mã hay tên dự án. Mạnh gõ «sửa: thêm danh bạ dự án (/v1/projects) vào lát đầu
+DN4». Dữ liệu dự án đã nằm trên cloud: `asset_nodes` (660 dự án, 82 phân khu) và `project_public_profiles` (417 hồ sơ, DA13 áp 11/12).
+Phần này chỉ là mã data-api cộng deploy, không thêm DDL cloud hay bảng sync.
+
+- Đường: `GET /v1/projects?q=&limit=&offset=` (tìm theo tên và bí danh, gập dấu, hoa thường; liệt kê có trang) và `GET
+  /v1/projects/:id` (một dự án theo mã nút).
+- Tập dự án: 417 có hồ sơ công khai ∪ 147 chỉ có toà trong bản chiếu = 564 trên DB máy thu 16/12. 162 dự án có toà nhưng chỉ 15
+  có hồ sơ; chỉ liệt kê dự án có hồ sơ thì 147 dự án có toà không tìm được.
+- Trường trả: mã, tên, slug, phường, `buildingCount` (đếm từ `registry_buildings` qua nút vùng hiệu lực, cùng cách `/v1/properties`),
+  và trường hồ sơ khi có (chủ đầu tư, pháp lý, quy mô, trạng thái, số phân khu, giá chủ đầu tư, quỹ căn kèm ngày). Không trả bí
+  danh, `meta`, nguồn, `eligibility_basis`. Bí danh chỉ dùng để tìm.
+- Mức đầy của hồ sơ thấp: chủ đầu tư 58/417, pháp lý 78, quy mô 62, giá chủ đầu tư 91. Đối tác thấy nhiều ô null — đó là dữ liệu
+  thật hôm nay, không phải lỗi; tài liệu tra cứu ghi rõ.
+
 ## Hai câu chỉ Mạnh quyết (Hỏi trên thẻ)
 
 - **Hỏi-1 — dữ liệu S16 lên cloud.** 100 % thuộc tính căn (70.073 căn ngoài toà L4) và 31.210 căn chỉ có mã S16 đến từ S16. Mạnh đã
   cho mở S16 qua API ở dạng tra từng căn (PB6 Hỏi-3, ký 27/11), nhưng PB6 ghi rõ đồng bộ cloud cần lời riêng, và ROADMAP §3 (Q-C,
   17/11) ghi «mã căn lấy bằng đăng nhập vẫn không lên cloud». Khuyến nghị: thuộc tính lên ở chữ rõ, mã căn S16 chỉ lên ở dạng băm có
   khoá (HMAC). Lối khác: băm trơn (rẻ hơn, dò ngược được 109.918 mã S16) · mã chữ rõ · S16 không lên (294.367 căn, 0 thuộc tính).
-- **Hỏi-2 — lát đầu.** Chỉ phần `/v1/properties` cần. Trang Danh bạ trên Ops cloud, phát biểu thuộc tính dự án (DA15), trục, tin sơ
+- **Hỏi-2 — lát đầu.** `/v1/projects` và phần `/v1/properties` cần. Trang Danh bạ trên Ops cloud, phát biểu thuộc tính dự án (DA15), trục, tin sơ
   cấp tách lát sau.
 
 ## Việc cần lời riêng của Mạnh lúc áp (không phải ở Cổng Phạm vi)
@@ -59,7 +75,8 @@ lệnh kiểm sau.
 
 `db/migrations/173_danh_ba_len_cloud.sql` (view; số giám sát cấp 16/12) · `pipeline/sync-cloud.mjs` (FILL, BANG_TUY_CHON, cột cho phép, soát L4 —
 giám sát phán 16/12: tệp thuộc DN4, PB40 chỉ chạy sync, không sửa mã) · test cạnh `sync-cloud` · `docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql`
-· `data-api/src/routes/properties.ts`, `data-api/src/lib/ten-toa.ts`, test data-api · `data-api/src/docs/tham-chieu.ts` (câu 503) ·
+· `data-api/src/routes/properties.ts`, `data-api/src/routes/projects.ts` (mới), `data-api/src/app.ts`, `data-api/src/contract/openapi.ts`,
+`data-api/src/lib/ten-toa.ts`, test data-api · `data-api/src/docs/tham-chieu.ts` (câu 503) ·
 `_acceptance/config.yaml` (khoá `dn4_*`).
 
 ## Ngoài lát này

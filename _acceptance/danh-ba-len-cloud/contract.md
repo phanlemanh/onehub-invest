@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: Bản chiếu Danh bạ lên cloud — lát đầu là phần /v1/properties cần, để đối tác tra toà và căn theo mã nhà trên vnre.io
+feature: Bản chiếu Danh bạ lên cloud — lát đầu là danh bạ dự án (/v1/projects) và phần /v1/properties cần, để đối tác tìm dự án rồi tra toà và căn theo mã nhà trên vnre.io
 slug: danh-ba-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
@@ -16,13 +16,19 @@ design_doc: docs/superpowers/specs/2026-12-16-danh-ba-len-cloud-design.md
 Đo bằng khoá API thật cấp 16/12: `/v1/properties` trên `vnre.io` trả 503 `DIRECTORY_UNAVAILABLE`, vì route đòi `buildings`, `units`,
 `registry_aliases`, `field_assertions`, `asset_nodes` mà cloud chỉ có `asset_nodes` và bảng chiếu `registry_buildings`. Ba bảng gốc
 `registry_aliases`, `field_assertions`, `offer_building` bị leakGate cấm trên cloud (VT1 AC-6) và luật ấy giữ nguyên. Lát này dựng
-bảng chiếu theo khuôn VT1 (máy thu là VIEW, cloud là BẢNG) và đổi route đọc bảng chiếu ở mọi nơi. DDL cloud, lượt sync thật đầu và
+bảng chiếu theo khuôn VT1 (máy thu là VIEW, cloud là BẢNG) và đổi route đọc bảng chiếu ở mọi nơi. Theo lời sửa của Mạnh ở Cổng Phạm vi
+(16/12), lát này thêm đường `/v1/projects` đọc `asset_nodes` và `project_public_profiles` đã có trên cloud (DA13 áp 11/12), để đối tác
+tìm được dự án trước khi tra toà, căn. DDL cloud, lượt sync thật đầu và
 deploy là lời riêng của Mạnh lúc áp (`ap.md`). Thiết kế: `design_doc`.
 
 ## Bảng phủ ca (đếm 16/12 trên DB máy thu `oneinvest`, chỉ đọc)
 
 | Ô | Số đếm | Ai đọc đầu ra này phía sau | AC |
 |---|---|---|---|
+| Dự án trong danh bạ | 660 nút dự án, 82 phân khu; 0 tên trùng | đối tác qua `/v1/projects` | AC-11 |
+| Dự án có hồ sơ công khai (DA13) | 417, đã trên cloud; có chủ đầu tư 58, pháp lý 78, quy mô 62, giá chủ đầu tư 91, quỹ căn 91 | đối tác (trường hồ sơ) | AC-11 |
+| Dự án có toà ngoài L4 | 162; trong đó có hồ sơ 15, không hồ sơ 147 | đối tác (tìm dự án → toà) | AC-11, AC-12 |
+| Dự án lên `/v1/projects` | 564 = 417 có hồ sơ ∪ 147 chỉ có toà | đối tác | AC-11 |
 | Toà active | 938 (VN-HN 640, VN-SG 194, VN-66 80, tỉnh khác 24) | API `/v1/properties` | AC-1, AC-5 |
 | Toà vi phạm L4 (chứa căn nguồn khai thấp tầng) | 25 toà, 15.187 căn; 0 tin gắn | không ai — ở lại máy thu tới DA12 | AC-8 |
 | Toà lên cloud sau lọc L4 | 913; 865 nằm dưới dự án (162 dự án), 48 không dưới dự án | đối tác qua `?project=` và `/<UPI>` | AC-1, AC-10 |
@@ -71,14 +77,21 @@ deploy là lời riêng của Mạnh lúc áp (`ap.md`). Thiết kế: `design_d
 - AC-9 (số tin theo toà): Given view chiếu `registry_building_listing_counts` (khoá toà, số đếm — luật PB6 đã ký: tin `active` gắn toà qua
   `offer_building`, `muc = toa`, `status = gan`), When route dựng `activeListingCount` trên DB chỉ có bảng chiếu, Then số bằng số
   tính từ `offer_building` trên cùng fixture; tin không đang rao, tin gắn mức dự án không được đếm; view không có cột `offer_id`.
+- AC-11 (danh bạ dự án): Given DB thử chỉ có bảng chiếu cùng `asset_nodes`, `areas`, `project_public_profiles`, When gọi
+  `/v1/projects?q=<tên>` (gập dấu, hoa thường, gồm bí danh để tìm), `/v1/projects?limit&offset` và `/v1/projects/<mã dự án>`, Then trả
+  đúng tập dự án có hồ sơ công khai hoặc có toà trong bản chiếu (564 trên DB máy thu 16/12), mỗi dự án mang tên, phường, các trường hồ
+  sơ (null khi không có hồ sơ) và số toà; không trả bí danh, `meta`, nguồn hay `eligibility_basis`; mã nguồn làm đầu vào → 400
+  `SOURCE_CODE_NOT_ACCEPTED`; dự án ngoài tập → 404.
+- AC-12 (dự án khớp toà): Given cùng DB, When so mỗi dự án của `/v1/projects` với `/v1/properties?project=<mã>`, Then `buildingCount`
+  bằng `meta.total` của `/v1/properties` cho cùng dự án ở mọi dự án trong tập, và mọi dự án có toà đều tìm được qua `/v1/projects`.
 - AC-10 (hồ sơ áp và đường đo, judgment): Given `ap.md`, When người ký đọc, Then có đủ năm thứ (lệnh áp, số chạy thử, sao lưu
   trước, cách lùi, lệnh kiểm sau) cho DDL cloud, lượt sync đầu và deploy; và lệnh đo `pipeline/scripts/do-danh-ba-cloud.mjs` chạy
-  được trên data-api máy thu, in số toà, số căn trên cloud và mã HTTP của ba lời gọi mẫu.
+  được trên data-api máy thu, in số dự án, số toà, số căn trên cloud và mã HTTP của bốn lời gọi mẫu (tìm dự án, toà theo dự án, một toà, tra căn).
 
 ## Coverage
 
 Trục (liệt kê tay từ bảng phủ ca, không gọi skill quét — sổ `bỏ coverage-scan`):
-- Đối tượng: toà · căn · mã nguồn · thuộc tính căn · số tin theo toà · nút vùng → AC-1, AC-6, AC-7, AC-9.
+- Đối tượng: dự án (AC-11, AC-12) · toà · căn · mã nguồn · thuộc tính căn · số tin theo toà · nút vùng → AC-1, AC-6, AC-7, AC-9.
 - Chặng: view máy thu → soát trước khi gửi → sync → DDL cloud → route → lời gọi trên vnre.io → AC-1, AC-2/AC-8, AC-3, AC-4, AC-5,
   AC-10.
 - Ca: bình thường · bảng chiếu vắng · cấy tên nguồn thật · cấy cột mã chữ rõ · cấy toà L4 · mã nguồn làm đầu vào · căn gộp → AC-5,
@@ -90,6 +103,7 @@ Trục (liệt kê tay từ bảng phủ ca, không gọi skill quét — sổ `
 
 | Thước (ô cơ hội) | Số từ đâu | AC bảo đảm |
 |---|---|---|
+| `/v1/projects` trên vnre.io: chưa có đường → 200, 564 dự án | cùng lệnh đo, đếm `meta.total` | AC-10, AC-11 |
 | `/v1/properties` trên vnre.io: 503 → 200 | `pipeline/scripts/do-danh-ba-cloud.mjs` gọi ba đường bằng khoá thật sau lượt áp | AC-10, AC-5 |
 | Số mã nhà trả về: toà 0 → 913, căn tra được 0 → 310.390 | cùng lệnh, đếm bảng chiếu trên cloud | AC-10, AC-1 |
 | Cấy tên nguồn thật → bộ soát đỏ | test sync | AC-2 |
