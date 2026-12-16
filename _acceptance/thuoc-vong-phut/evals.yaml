@@ -61,6 +61,6 @@ evals:
     criterion: AC-8
     executor: test
     cmd: config:executors.suite.pipeline_that
-    long_running: 75
+    long_running: 180
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật) không hồi quy. Khai riêng để lệnh trùng suite nhận long_running: không khai thì tác tử chấm ngắt sau 30′ (BT22 lượt chấm 1, 16/12); lệnh và kỳ vọng của suite giữ nguyên"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
