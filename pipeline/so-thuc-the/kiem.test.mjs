@@ -1,6 +1,8 @@
 // kiem.test.mjs — hàng BT2 «sổ thực thể» (hồ sơ _acceptance/so-thuc-the, AC-1…AC-8, AC-10).
 // Mọi ca cấy sai chạy trên bản sao của CHÍNH sổ thật (một lỗi mỗi ca), cùng fixture với ca đối chứng dương; thông điệp ghim
-// nguyên văn tên thực thể và tên quan hệ. Ca có DB chạy trên DB lượt mà db/db-thu.sh trỏ sẵn (DATABASE_URL), không DB chung.
+// nguyên văn tên thực thể và tên quan hệ. Ca có DB chạy trên DB lượt mà db/db-thu.sh trỏ sẵn (DATABASE_URL); job pipeline của CI không đặt DATABASE_URL
+// nên trong CI ca có DB dùng DB của CI dựng từ migration ở localhost:5433 (cùng mặc định với scripts/ci-db-init.mjs); ngoài CI
+// mà thiếu URL thì ca có DB bỏ qua có lời, không đỏ.
 //   bash db/db-thu.sh oneinvest_suite_so_thuc_the --chay-trong node --test --test-concurrency=1 pipeline/so-thuc-the/kiem.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,11 +31,14 @@ function banSao(sua) {
 }
 const muc = (so, id) => so.find((m) => m.id === id);
 const qh = (so, id, ten) => muc(so, id).quan_he.find((q) => q.ten === ten);
-function chay(args, env = process.env) {
+const URL_CI = 'postgres://oneinvest:oneinvest@localhost:5433/oneinvest';
+const DB_URL = process.env.DATABASE_URL || (process.env.CI === 'true' ? URL_CI : '');
+const ENV_DB = DB_URL ? { ...process.env, DATABASE_URL: DB_URL } : process.env;
+const DB = { skip: DB_URL ? false : 'thiếu DATABASE_URL — chạy qua db/db-thu.sh oneinvest_suite_<bộ> --chay-trong' };
+function chay(args, env = ENV_DB) {
   const r = spawnSync(process.execPath, [KIEM, ...args], { env, encoding: 'utf8' });
   return { ma: r.status, out: r.stdout, err: r.stderr };
 }
-const canDb = () => assert.ok(process.env.DATABASE_URL, 'ca này cần DATABASE_URL của DB lượt — chạy qua db/db-thu.sh');
 function do1(r, chuoi) {
   assert.equal(r.ma, 1, `mã ${r.ma}, chờ 1\n${r.out}${r.err}`);
   assert.ok(r.err.includes(chuoi), `thiếu «${chuoi}» trong:\n${r.err}`);
@@ -42,8 +47,7 @@ const dongCuoi = (out) => out.trimEnd().split('\n').at(-1);
 
 // ---------- AC-1: sổ thật, đối chứng dương ----------
 
-test('AC-1 sổ thật trên DB lượt: mã 0, đúng 12 thực thể lõi, dòng tổng kết 0 lệch', () => {
-  canDb();
+test('AC-1 sổ thật trên DB lượt: mã 0, đúng 12 thực thể lõi, dòng tổng kết 0 lệch', DB, () => {
   const r = chay([]);
   assert.equal(r.ma, 0, r.err);
   assert.match(dongCuoi(r.out), /^so-thuc-the: 12 thực thể có định nghĩa máy đọc · (\d+) quan hệ \(2 chỉ kiểm tới bảng\) · 0 lệch$/);
@@ -52,14 +56,12 @@ test('AC-1 sổ thật trên DB lượt: mã 0, đúng 12 thực thể lõi, dò
   assert.deepEqual([...ids].sort(), [...LOI].sort());
 });
 
-test('AC-1 bản sao không sửa của sổ thật (fixture của mọi ca cấy sai) cũng mã 0', () => {
-  canDb();
+test('AC-1 bản sao không sửa của sổ thật (fixture của mọi ca cấy sai) cũng mã 0', DB, () => {
   const r = chay(['--so', banSao(() => {})]);
   assert.equal(r.ma, 0, r.err);
 });
 
-test('AC-1 chiều đỏ: bỏ mục can → mã 1 «can: thiếu thực thể lõi», dòng tổng kết đếm 11', () => {
-  canDb();
+test('AC-1 chiều đỏ: bỏ mục can → mã 1 «can: thiếu thực thể lõi», dòng tổng kết đếm 11', DB, () => {
   const r = chay(['--so', banSao((so) => so.splice(so.findIndex((m) => m.id === 'can'), 1))]);
   do1(r, 'so-thuc-the: can: thiếu thực thể lõi');
   assert.match(dongCuoi(r.out), /^so-thuc-the: 11 thực thể có định nghĩa máy đọc · /);
@@ -139,7 +141,7 @@ const CA_AC3 = [
     'so-thuc-the: snapshot: khoá maKhongCo không có trong collector/docs/DATA-CONTRACT.md'],
 ];
 for (const [ten, sua, chuoi] of CA_AC3) {
-  test(`AC-3/${ten} → mã 1`, () => { canDb(); do1(chay(['--so', banSao(sua)]), chuoi); });
+  test(`AC-3/${ten} → mã 1`, DB, () => { do1(chay(['--so', banSao(sua)]), chuoi); });
 }
 
 // ---------- AC-4: quan hệ ----------
@@ -157,13 +159,12 @@ const CA_AC4 = [
     'so-thuc-the: can.thuoc_toa: units.building_key không phải cột mảng'],
 ];
 for (const [ten, sua, chuoi] of CA_AC4) {
-  test(`AC-4/${ten} → mã 1`, () => { canDb(); do1(chay(['--so', banSao(sua)]), chuoi); });
+  test(`AC-4/${ten} → mã 1`, DB, () => { do1(chay(['--so', banSao(sua)]), chuoi); });
 }
 
-test('AC-4 khoá ngoại tới đúng bảng mà khác cột khoá của đích → mã 1 (bảng thử trong DB lượt)', async () => {
-  canDb();
+test('AC-4 khoá ngoại tới đúng bảng mà khác cột khoá của đích → mã 1 (bảng thử trong DB lượt)', DB, async () => {
   const bang = `so_thuc_the_thu_${process.pid}`;
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   try {
     await c.query(`CREATE TABLE ${bang} (ref_upi text REFERENCES buildings(upi), ref_key text REFERENCES buildings(building_key))`);
@@ -178,8 +179,7 @@ test('AC-4 khoá ngoại tới đúng bảng mà khác cột khoá của đích 
   }
 });
 
-test('AC-4 giới hạn ghim (Known limits): toà «thuộc» dự án thay phân khu vẫn mã 0, đếm trong «chỉ kiểm tới bảng»', () => {
-  canDb();
+test('AC-4 giới hạn ghim (Known limits): toà «thuộc» dự án thay phân khu vẫn mã 0, đếm trong «chỉ kiểm tới bảng»', DB, () => {
   const r = chay(['--so', banSao((so) => { qh(so, 'toa', 'thuoc_vung').den = 'du_an'; })]);
   assert.equal(r.ma, 0, r.err);
   assert.match(dongCuoi(r.out), /\(2 chỉ kiểm tới bảng\) · 0 lệch$/);
@@ -201,7 +201,7 @@ const CA_AC5 = [
 ];
 for (const [ten, sua, chuoi] of CA_AC5) {
   test(`AC-5/${ten} → mã 1 với --chi-tinh`, () => do1(chay(['--chi-tinh', '--so', banSao(sua)]), chuoi));
-  test(`AC-5/${ten} → mã 1 trên DB lượt`, () => { canDb(); do1(chay(['--so', banSao(sua)]), chuoi); });
+  test(`AC-5/${ten} → mã 1 trên DB lượt`, DB, () => { do1(chay(['--so', banSao(sua)]), chuoi); });
 }
 
 test('AC-5 bộ đọc nhãn lấy đủ mọi dòng **…**: của CONTEXT.md (đếm độc lập)', () => {
@@ -237,15 +237,14 @@ test('AC-6 DATABASE_URL vắng (PGHOST, PGDATABASE cũng vắng) → mã 2 «thi
   assert.doesNotMatch(r.out, /0 lệch/);
 });
 
-test('AC-6 DB nối được mà tên bị rào (ngoài CI) → mã 2 «từ chối DB oneinvest_may_thu_thu…»', async () => {
-  canDb();
+test('AC-6 DB nối được mà tên bị rào (ngoài CI) → mã 2 «từ chối DB oneinvest_may_thu_thu…»', DB, async () => {
   const ten = `oneinvest_may_thu_thu_${process.pid}`;
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   try {
     await c.query(`DROP DATABASE IF EXISTS ${ten}`);
     await c.query(`CREATE DATABASE ${ten}`);
-    const url = new URL(process.env.DATABASE_URL);
+    const url = new URL(DB_URL);
     url.pathname = `/${ten}`;
     const r = chay([], { ...envKhong('CI'), DATABASE_URL: url.toString() });
     assert.equal(r.ma, 2, r.out + r.err);
@@ -271,8 +270,7 @@ test('AC-6 --chi-tinh với DB không nối được → mã 0, in «chưa kiể
   assert.match(dongCuoi(r.out), /· 0 lệch · chưa kiểm DB$/);
 });
 
-test('AC-6 đối chứng dương: DB lượt (oneinvest_suite_* hay CI) → mã 0', () => {
-  canDb();
+test('AC-6 đối chứng dương: DB lượt (oneinvest_suite_* hay CI) → mã 0', DB, () => {
   assert.equal(chay([]).ma, 0);
 });
 

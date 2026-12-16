@@ -6,6 +6,7 @@
 // So trên các commit (`<merge-base>..HEAD`), không trên cây làm việc. Mã thoát: 0 đạt · 1 lệch · 2 không chạy được git.
 // Hàm thuần `kiemKhoiToChuc`, `kiemPhamVi` cho test chạy trên chuỗi diff và danh sách tệp.
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { GOC } from './lib.mjs';
 
@@ -75,7 +76,8 @@ function git(...a) {
   return execFileSync('git', ['-C', GOC, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Lối vào so theo realpath: gọi qua symlink (~/dev/one-invest) vẫn chạy (pipeline/scripts/entrypoint-symlink.test.mjs).
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const che = process.argv[2];
   if (che !== '--context' && che !== '--pham-vi') {
     console.error('kiem-khoi-to-chuc: dùng --context hoặc --pham-vi');
