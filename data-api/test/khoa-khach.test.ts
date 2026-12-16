@@ -79,7 +79,7 @@ async function goi(duong: string, khoa?: string, loi: "bearer" | "x-api-key" = "
 const ma = (than: any) => than?.error?.code;
 const THAN_401 = '{"error":{"code":"UNAUTHORIZED","message":"Invalid or missing API key"}}';
 
-// ── Bảng viết trước: lớp của 16 đường (độc lập với bảng trong mã) + lời gọi đại diện ─────────────────────────────────
+// ── Bảng viết trước: lớp của 18 đường (độc lập với bảng trong mã) + lời gọi đại diện ─────────────────────────────────
 const MONG: Record<string, [string, string]> = {
   "GET /health": ["none", "/health"],
   "GET /openapi.json": ["none", "/openapi.json"],
@@ -93,6 +93,9 @@ const MONG: Record<string, [string, string]> = {
   "GET /v1/properties/lookup": ["L0", "/v1/properties/lookup?project=pb14-khong-co&building=A&unitNumber=1"],
   "GET /v1/properties/:upi": ["L0", "/v1/properties/upi-khong-co"],
   "GET /v1/properties/:upi/units/:unitKey": ["L0", "/v1/properties/upi-khong-co/units/k-khong-co"],
+  // DN4: danh bạ dự án (/v1/projects), lớp L0.
+  "GET /v1/projects": ["L0", "/v1/projects?q=pb14-khong-co"],
+  "GET /v1/projects/:id": ["L0", "/v1/projects/0"],
   "GET /v1/price-stats": ["L1", "/v1/price-stats?market=vn-pb14-khong-co"],
   "GET /v1/coverage": ["L1", "/v1/coverage"],
   "GET /v1/listings": ["L2", "/v1/listings?limit=1"],
@@ -144,7 +147,7 @@ const laDuongTaiLieu = (k: string) => DUONG_TAI_LIEU.has(k);
  * Đường tài khoản (PB28, hồ sơ data-api-v1-me): `/v1/me` kể về CHÍNH khoá đang gọi, nên chế độ mở (đối chứng của ma trận này)
  * trả 401 theo thiết kế — không so được với mã ở chế độ mở. Ma trận khoá riêng của nó nằm ở test/v1-me.test.ts ca PB28-AC-4
  * (không khoá, khoá lạ, thu hồi, hết hạn, khách bị tắt → 401 y như đường dữ liệu, so từng ô với /v1/markets). So nguyên chuỗi,
- * một phần tử — không lọc theo tiền tố. Số ô 16/32/96 không đổi.
+ * một phần tử — không lọc theo tiền tố. Số ô 18/36/108 (16/32/96 trước DN4 thêm hai đường /v1/projects).
  */
 const DUONG_TAI_KHOAN = new Set(["GET /v1/me"]);
 
@@ -180,7 +183,7 @@ test("PB14-AC-1 khoá hợp lệ qua mọi đường, DB chỉ giữ băm", asyn
       }
     }
   }
-  assert.equal(soO, 32);
+  assert.equal(soO, 36);
   // DB chỉ có băm + tiền tố: soát mọi cột text của bốn bảng.
   const hang = await sql("SELECT key_prefix, key_hash FROM api_keys WHERE key_hash = $1", [kk.bamKhoa(khoa)]);
   if (hang.length !== 1) loi.push("PB14 khoá hợp lệ bị chặn: không thấy dòng băm của khoá");
@@ -237,7 +240,7 @@ test("PB14-AC-2 ma trận lớp 6 × 16", async () => {
       }
     }
   }
-  assert.equal(soO, 96);
+  assert.equal(soO, 108);
   assert.equal(loi.length, 0, loi.join(" | "));
 });
 
