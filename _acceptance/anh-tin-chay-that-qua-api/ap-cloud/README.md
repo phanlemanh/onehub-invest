@@ -7,8 +7,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | Bước | Việc | Trạng thái |
 |---|---|---|
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
-| 2 | Thùng ảnh công khai trên Supabase Storage | chưa tới |
-| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | chưa tới |
+| 2 | Thùng ảnh công khai trên Supabase Storage | hồ sơ đủ, chờ lời Mạnh |
+| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | kế hoạch đủ, chờ lời Mạnh (lời riêng, tách bước 2) |
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | chưa tới |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
@@ -154,6 +154,106 @@ Lượt sync kế (run `20261216034900-f1ca6e`, 03:49:00Z → 03:59:04Z): 27 b�
 trước áp: hai lượt trước 115,9 s và 114,2 s. `kiem-sau` chạy lại sau lượt này: đạt, 0 dòng.
 
 Bảng trên cloud rỗng là đúng: máy thu chưa có ảnh công khai nào được dựng cho S03; bước 3 sẽ điền.
+
+## Bước 2 — thùng ảnh công khai `anh-tin`
+
+Lệnh: `_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs`. Test thuần: `buoc-2.test.mjs` (4 ca, lời gọi giả).
+
+**Thùng.** Tên `anh-tin` trên Supabase Storage của project cloud; `public = true` (đọc ẩn danh qua
+`/storage/v1/object/public/anh-tin/<khoá>`); `allowed_mime_types = ["image/webp"]`; `file_size_limit = 524288` (512 KiB — ảnh thu
+nhỏ AC1 cạnh dài 480 px, WebP 75, trung bình 15,1 KB ở lượt E8). **Ghi:** `storage.objects` bật RLS, 0 chính sách → anon,
+authenticated không ghi được; chỉ khoá `service_role` (vượt RLS) ghi được. Lệnh áp không thêm chính sách nào.
+
+**Đường tạo là API Storage, không phải SQL.** Đo chỉ đọc 16/12 thấy trigger `protect_bucket_control_insert` và
+`protect_buckets_delete` trên `storage.buckets`, `protect_objects_delete` trên `storage.objects`: Supabase chặn ghi, xoá thẳng hai
+bảng ấy bằng SQL. Tạo và lùi đi qua `POST/DELETE /storage/v1/bucket` bằng khoá `service_role`.
+
+**Khoá ghi.** Lượt dựng bước 3 cần ba biến `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET_ANH` (`pipeline/lib/day-anh.mjs`).
+Lệnh áp lấy khoá `service_role` qua Management API (token đã có trong `~/.oneinvest/cloud.env`) và ghi thẳng vào tệp riêng
+`~/.oneinvest/anh-cong-khai.env`, quyền 600, tạo mới (không ghi đè). Khoá không in, không vào kho, kênh hay chat. Không sửa
+`~/.oneinvest/cloud.env` mà sync đang đọc. Lượt dựng nạp tệp này: `set -a; . ~/.oneinvest/anh-cong-khai.env; set +a`.
+
+### 1. Lệnh áp
+
+```bash
+node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs ap --da-co-loi-manh
+```
+
+Thứ tự: đọc cloud chỉ đọc + ảnh chụp → dừng nếu đã có thùng `anh-tin`, RLS `storage.objects` tắt, hay có chính sách Storage nào →
+ghi tệp khoá (bỏ qua nếu tệp đã có) → `POST /storage/v1/bucket`. Thiếu cờ thì thoát 2, không gọi gì.
+
+### 2. Số chạy thử
+
+Theo lời giao của giám sát, chạy thử bước này là đọc chỉ đọc, không ghi thử lên cloud (Storage không có bản dựng tại máy để chạy
+ROLLBACK như bước 1).
+
+| Mục | Số đo 16/12 04:04Z (`do-truoc`, giao dịch READ ONLY) |
+|---|---|
+| Thùng hiện có | 0 |
+| Tệp trong Storage | 0 |
+| RLS `storage.objects` / `storage.buckets` | bật / bật |
+| Chính sách Storage | 0 |
+| Quyền bảng của anon trên `storage.objects` | DELETE, INSERT, SELECT, UPDATE (RLS chặn vì 0 chính sách) |
+| Trigger Storage | 11, gồm hai trigger chặn ghi và xoá thẳng bằng SQL nói trên |
+| Kết luận `do-truoc` | thoát 0: «áp được: chưa có thùng anh-tin, RLS bật, 0 chính sách Storage» |
+
+Test thuần `buoc-2.test.mjs` 4/4: kỳ vọng thùng (9 chỗ phá, mỗi chỗ gọi đúng tên khoá), rào trước áp, tệp khoá, đường lệnh (thiếu
+lời → 2 và 0 lời gọi; có thùng hay có chính sách → dừng trước khi lấy khoá; ca dương đúng thứ tự; khoá không lọt ra log). Phá thử
+rào «đã có thùng» → 2 ca đỏ; trả nguyên → 4/4.
+
+### 3. Sao lưu trước
+
+Ảnh chụp danh sách thùng, chính sách, trigger Storage: `~/onehub-backups/cloud/truoc-pb40-buoc2-20261216T040411Z.json`; lệnh áp
+chụp lại ngay trước khi ghi (`truoc-pb40-buoc2-ap-<UTC>.json`). Không có dữ liệu Storage nào để sao lưu (0 thùng, 0 tệp).
+
+### 4. Cách lùi
+
+```bash
+node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs lui --da-co-loi-manh
+```
+
+Làm rỗng thùng (`POST /storage/v1/bucket/anh-tin/empty`), xoá thùng (`DELETE /storage/v1/bucket/anh-tin`), xoá tệp khoá. Trước
+bước 3b thùng rỗng nên lùi không mất gì. Sau 3b, lùi làm mọi URL ảnh trả 404 (data-api vẫn chạy, chỉ thiếu ảnh) — khi đó lùi bước 5
+trước. Lùi cũng cần lời riêng.
+
+### 5. Lệnh kiểm sau
+
+```bash
+node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs kiem-sau
+```
+
+Bảy ca: thùng đúng bốn khoá (public, chỉ webp, trần 512 KiB, rỗng) và Storage vẫn 0 chính sách; tệp khoá quyền 600 đủ ba biến; đẩy
+tệp thử bằng **chính bộ đẩy của bước 3** (`taoDich` đích `supabase`); đọc ẩn danh tệp thử 200 `image/webp`; ghi bằng khoá anon bị
+từ chối và không để lại tệp; tệp `image/png` bị từ chối kể cả bằng khoá ghi; xoá tệp thử, thùng rỗng lại.
+
+**Rủi ro đã biết:** bộ đẩy của AC1 chỉ gửi `Authorization: Bearer`, không gửi `apikey`. Nếu cổng Supabase đòi `apikey` thì ca đẩy
+tệp thử đỏ: dừng, báo, không tự sửa — thêm header vào `pipeline/lib/day-anh.mjs` là việc mã riêng, giám sát xếp thứ tự.
+
+### Số thật sau áp
+
+Chưa áp.
+
+## Bước 3a — lô thử đo giá (kế hoạch, lời riêng)
+
+| Mục | Kế hoạch |
+|---|---|
+| Lệnh | `node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261216 --nguon S03 --dich thu-muc --model haiku` |
+| Ở đâu | Mac mini, dưới khoá s4 của đợt (xin qua lõi đợt; khoá đang do một hàng khác giữ tới khoảng 06:06Z 16/12, nên chờ lượt) |
+| Ghi gì | DB lượt bản chép (`db/db-thu.sh`), thư mục ảnh tại máy. Không DB chung, không thùng, không cloud |
+| Cỡ lô | 200 tin S03 có ảnh, hạt mới `20261216` (khác hạt E8 để có mẫu mới) |
+| Model | Haiku 5.5 qua Vercel AI Gateway (`anthropic/claude-haiku-5.5`), đúng model của lượt E8 |
+| Ước tiền | Giá niêm yết 0,10 USD / triệu token vào, 0,50 USD / triệu token ra. Mỗi lời gọi một ảnh 480 px (khoảng 230 token) + lời hỏi, tối đa 200 token ra → dưới 0,0003 USD mỗi lời gọi. Lượt E8 gọi đúng 1 lời mỗi tin → khoảng 0,05 USD; tệ nhất 3 lời mỗi tin → khoảng 0,15 USD |
+| Trần lô thử đề xuất | **1 USD** (gấp khoảng 6 lần mức tệ nhất, phủ phí gateway) |
+| Nguồn số thật | Sổ `ai_calls` của DB lượt (`viec = 'cong-anh-cong-khai'`: token vào, ra, độ trễ) × đơn giá `ai_model_prices`; đối chiếu báo cáo Gateway cùng khung giờ. Không chép tay |
+| Ra hồ sơ | số tin, số lời gọi, chi phí thật và chi phí mỗi tin, thời gian mỗi lời gọi, tỉ lệ công khai từng ô S03 (bán, thuê ngắn hạn), phân bố lý do loại; đề xuất trần lượt đủ = chi phí mỗi tin × số tin S03 có ảnh chưa xét × 1,25 |
+
+**Cỡ lượt đủ (để hình dung, chưa xin).** Cloud có 14.086 tin S03 (8.023 thuê ngắn hạn, 6.063 bán; đọc chỉ đọc 16/12) — trần trên
+của số tin có ảnh. Theo giá trên, lượt đủ khoảng 3,5 USD nếu 1 lời mỗi tin, tối đa khoảng 11 USD nếu 3 lời mỗi tin. Số chính xác
+ra từ lô thử.
+
+**Lưu ý về tỉ lệ.** Lượt E8 (05/12) chỉ 21% tin công khai vì 158/200 tin rơi vào `loi_model` (khuôn trả lời của cổng ảnh — hàng AC5
+`khuon-tra-loi-cong-anh`, ngoài phạm vi PB40). Chưa sửa AC5 thì lô thử nhiều khả năng ra tỉ lệ tương tự, và tin `loi_model` sẽ bị
+gọi lại ở lượt sau (tốn thêm cỡ cùng mức). Lô thử vẫn đáng chạy: rẻ, và cho số giá cùng tỉ lệ hiện tại làm mốc.
 
 ## Bước 2–6
 
