@@ -108,6 +108,19 @@ export function cauMocTin(cau, loc) {
   return cau.replace("/*LOC_SYNC*/", dk);
 }
 
+/**
+ * Vị từ nhãn của câu moc-tin, rút nguyên văn (phần WHERE của câu nhãn), bỏ vế nối tin và đổi $5 thành $1 — để thước máy thu (E8)
+ * đếm trên toàn bảng nhãn đúng vị từ lệnh dùng, không chép tay.
+ */
+export function viTuNhan461(cau = docCau()["moc-tin"]) {
+  const m = /FROM silver_labels s\s+WHERE ([\s\S]*?)\) nh ON true/.exec(cau);
+  if (!m) throw new Error("461: không thấy câu nhãn");
+  const vt = m[1].replace(/\s+/g, " ").trim();
+  const noi = "s.post_id = ANY(u.post_ids) AND ";
+  if (!vt.includes(noi) || vt.split("$5").length !== 2) throw new Error("461: câu nhãn đổi khuôn");
+  return vt.replace(noi, "").replace("$5", "$1");
+}
+
 // ---------- mốc của một tin ----------
 
 const ms = (x) => (x == null ? null : new Date(x).getTime());

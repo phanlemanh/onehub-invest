@@ -26,6 +26,7 @@ import {
   phanVi,
   raNgoai,
   tongNgay,
+  viTuNhan461,
 } from "./thuoc-vong-phut.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -215,4 +216,10 @@ test("lõi: 461 có đúng hai câu, vị từ sync gắn đúng một chỗ", (
   assert.match(cauMocTin(cau["moc-tin"], ' WHERE "offer_id" NOT IN (SELECT 1)'), /coalesce\(\("offer_id" NOT IN \(SELECT 1\)\), false\)/);
   assert.match(cauMocTin(cau["moc-tin"], ""), /coalesce\(\(true\), false\)/);
   assert.throws(() => cauMocTin("SELECT 1", ""), /LOC_SYNC/);
+});
+
+test("lõi: vị từ nhãn rút từ 461 cho thước máy thu — đủ bốn điều kiện đọc gộp, không còn vế nối tin", () => {
+  const vt = viTuNhan461();
+  assert.equal(vt, "s.source_code = 'S03' AND s.prompt_version = $1 AND s.json_ok AND s.probabilities->>'nguon' = 'doc-gop'");
+  assert.throws(() => viTuNhan461("SELECT 1"), /không thấy câu nhãn/);
 });
