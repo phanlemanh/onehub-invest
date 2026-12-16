@@ -18,7 +18,7 @@ after(() => rmSync(SCRATCH, { recursive: true, force: true }));
 const TEP = "scripts/cloud-sync.sh";
 const NOW = 1_800_000_000;
 const DU = [
-  "ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts",
+  "ha-bung-het-han", "sync-cloud", "lam-tuoi-ban-chieu", "refresh-data-flow", "push-ops-facts",
   "trang-thai-chao", "bac-du-lieu --write", "do-danh-ba-sdt --write", "do-the-duyet --write",
   "mau-soat-cuon-chieu", "do-hang-ngay --write", "do-lam-giau --write",
 ];
@@ -77,7 +77,7 @@ function kiemO(root, o) {
   const r = chay(root, { dau: o.dau });
   if (r.code !== 0) return `thoát ${r.code}: ${r.stderr}`;
   if (o.ky === "mot") {
-    if (JSON.stringify(r.nhan) !== JSON.stringify(["sync-cloud"])) return "dấu tươi mà vẫn chạy bước phụ";
+    if (JSON.stringify(r.nhan) !== JSON.stringify(["sync-cloud", "lam-tuoi-ban-chieu"])) return "dấu tươi mà vẫn chạy bước phụ";
     if (!/bước phụ: chạy lúc/.test(r.stdout)) return "thiếu dòng báo bỏ bước phụ";
     if (readFileSync(dauPhu(root), "utf8").trim() !== String(o.dau)) return "lượt chỉ sync mà ghi lại dấu";
   } else {
@@ -106,7 +106,7 @@ test("HT10-AC-9/nhip: ma trận dấu bước phụ — vắng · tươi · sát
 test("HT10-AC-9/nhip: hai lượt liền (nhịp 2′) — lượt đầu chạy đủ, lượt sau chỉ sync-cloud; CLOUD_SYNC_PHU_TUOI_GIAY đổi ngưỡng", () => {
   const root = cay("hai-luot");
   assert.deepEqual(chay(root).nhan, DU);
-  assert.deepEqual(chay(root).nhan, ["sync-cloud"]);
+  assert.deepEqual(chay(root).nhan, ["sync-cloud", "lam-tuoi-ban-chieu"]);
   assert.deepEqual(chay(root, { env: { CLOUD_SYNC_PHU_TUOI_GIAY: "0" } }).nhan, DU, "ngưỡng 0 → mọi lượt chạy đủ (nhịp 15′ như hôm nay)");
 });
 
@@ -119,5 +119,5 @@ test("HT10-AC-9/nhip: bước hỏng → mã hỏng đầu tiên, bước sau v�
   const b = cay("hong-sync");
   const s = chay(b, { dau: NOW - 30, env: { FAIL_STEPS: "sync-cloud:4" } });
   assert.equal(s.code, 4);
-  assert.deepEqual(s.nhan, ["sync-cloud"]);
+  assert.deepEqual(s.nhan, ["sync-cloud", "lam-tuoi-ban-chieu"]);
 });
