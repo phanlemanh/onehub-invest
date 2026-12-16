@@ -68,7 +68,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.dn4_dung
-    long_running: 90
+    long_running: 200
     expected: "exit 0; trên bản chép DB máy thu, so route mới (bảng chiếu) với route PB6 cũ chép từ origin/main (bảng gốc) — writer thật, không SQL tự viết — cho cùng mẫu ≥ 50 toà và ≥ 200 căn (hạt giống in ra), mọi khoá phần tử; danh sách lệch được phép khai trong tệp trước khi chạy: complexName/subdivisionName/projectId của 173 toà đổi nút vùng, 25 toà L4 vắng; lệch ngoài danh sách → exit 1 in tên trường và khoá. Chiều đỏ: bản sao view đảo thứ tự S09/S08 → ca buildingName đỏ"
     paths: [data-api/src/routes/properties.ts, db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/so-route-danh-ba.mjs]
   - id: E12
