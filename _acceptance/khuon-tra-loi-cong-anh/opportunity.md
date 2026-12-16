@@ -3,10 +3,10 @@ schema_version: 1
 slug: khuon-tra-loi-cong-anh
 feature: "Câu hỏi và bộ đọc khuôn của cổng ảnh khớp nhau: ảnh sạch trả căn cứ rỗng không còn bị tính sai khuôn, nên tỉ lệ tin có ảnh công khai không bị ép xuống"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build        # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-16T08:38:32Z     # ISO UTC — câu «duyệt» ở thẻ Cổng Phạm vi gộp Cổng Đáng
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

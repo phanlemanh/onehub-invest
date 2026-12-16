@@ -5,9 +5,9 @@ slug: khuon-tra-loi-cong-anh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [agent, pipeline]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-khuon-tra-loi-cong-anh-design.md
 ---
 
