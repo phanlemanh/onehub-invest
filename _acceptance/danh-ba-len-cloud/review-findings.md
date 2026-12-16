@@ -1,108 +1,87 @@
-# Review findings: danh-ba-len-cloud (round 1)
-
 ## Trong hợp đồng
 
-- **registry_code_hashes không chứa mã nguồn của nút dự án và trục, nên chặn SOURCE_CODE_NOT_ACCEPTED âm thầm mất ở ?project= và ?q=**
-  file: `db/migrations/173_danh_ba_len_cloud.sql:76`
-  severity: medium
+- **Hình 5 (ma trận không khớp số phần tử): assert số mã cứng 4 trong khi MA có 5 phần tử, ca khong-chu-ro luôn đỏ**
+  file: `data-api/test/properties-ban-chieu.test.ts:181`
+  severity: high
   AC: AC-7
-  source: bugs
-  detail: View registry_code_hashes chỉ UNION hai nhánh: mã của toà (JOIN registry_buildings) và mã của căn active (JOIN registry_units). Mã ma_nguon của nút dự án (object_key 'node:…', đếm trên DB local: S06 341, S08 159, S09 170) và của trục (stk_: S08 412, S16 3.051) không vào bảng này. laMaNguon cũ trong data-api/src/routes/properties.ts dò registry_aliases cho MỌI vật thể. laMaNguon mới chỉ tra `registry_code_hashes WHERE code_hmac = ANY($1)`, nên gửi mã dự án của nguồn vào /v1/properties?project=, /v1/properties/lookup?project= hay /v1/projects?q= giờ nhận 200 (rỗng) thay vì 400. Như vậy là trái AC-7, AC-11 và trái chính bảng mã lỗi vừa sửa trong src/docs/tham-chieu.ts (nêu cả `q`, `projectId`). Docstring của laMaNguon vẫn ghi «mọi loại vật thể». Test data-api/test/projects.test.ts:76 tự chèn tay một dòng `prj_…` vào registry_code_hashes, mà view thật không bao giờ sinh ra dòng như vậy, nên test xanh và che chỗ hổng. Cách sửa: thêm nhánh mã nút dự án (và mã trục) vào view, hoặc dựng một bảng băm riêng cho mã dự án.
-  rationale: AC-7 đòi gửi project trùng mã nguồn sống thì trả 400 SOURCE_CODE_NOT_ACCEPTED (AC-11 cũng vậy), mà mã nút dự án không có trong bảng băm.
+  detail: `const MA = { toaS16, toaS09, canS16, canS08, duAnS09 }` (dòng 31-37) có 5 khoá, nên `MOI_MA = Object.values(MA)` dài 5. Dòng 181 `assert.ok(MOI_MA.length === 4)` vì thế luôn sai. Ca DN4-AC-7/khong-chu-ro sẽ đỏ dù hai phép quét trước đó đúng hay sai. Số ô của ma trận viết tay không bằng số phần tử thật (mã dự án S09 của 174 thêm sau, ô đếm không được sửa theo). Thêm nữa, assert.ok không có thông điệp ghim, nên lúc đỏ không biết là do ma trận hay do lộ mã. E7 (đi chung lệnh dn4_api) vì vậy không thể xanh, mà cũng không đo được điều nó tuyên.
+  rationale: Ca kiểm AC-7 (0 cột bảng chiếu chứa mã chữ rõ) luôn đỏ nên không thể chứng minh AC-7.
+  source: measurement
+
+- **Hình 5 (tuyên lớp, chỉ có điểm-case): E3, E4, E9 tuyên các ca mà dn4_sync không có**
+  file: `pipeline/sync-cloud-danh-ba.test.mjs:143`
+  severity: high
+  AC: AC-3
+  detail: evals.yaml gắn E3, E4, E9 vào lệnh dn4_sync, tức chỉ chạy pipeline/sync-cloud-danh-ba.test.mjs, và evidence-report ghi PASS chỉ dựa vào __EXIT=0. Tệp này KHÔNG có: (E3) ca cấy tên nguồn thật rút từ bộ nạp tên nguồn vào building_name; ca 'cấy cột mới chữ mã vào bảng chiếu cloud giả' (cot-la chỉ cấy ở máy thu). (E4) ca 'cloud thiếu một bảng → một dòng «bỏ qua» nêu tệp DDL, bảng khác vẫn chép' (may-thu-chua-ap chỉ đo phía máy thu qua stub `gia`); ca 'cấy 1 dòng vào registry_aliases, field_assertions, offer_building, stg_x → leakGate trả đúng bốn vi phạm' cùng đối chứng 0 vi phạm (không lời gọi leakGate nào). (E9) ca 'route trả 404 cho UPI toà L4'. Lời hứa nói nhiều lớp ca có ma trận, nhưng phép đo chỉ có vài điểm. Exit 0 của lệnh không chứng minh các ô đó.
+  rationale: AC-3 yêu cầu bỏ qua bảng thiếu kèm một dòng và leakGate đỏ với bốn bảng cấm; test không có các ca ấy.
+  source: measurement
+
+- **Hình 5 + hình 3: E10 tuyên ba ca âm có đối chứng và quan hệ với view, test chỉ có một hằng số viết tay**
+  file: `data-api/test/properties-ban-chieu.test.ts:138`
+  severity: medium
+  AC: AC-9
+  detail: E10 hứa: activeListingCount của MỖI toà = số rút từ view registry_building_listing_counts dựng bằng writer thật, và ba ca âm (tin không đang rao, tin gắn mức dự án, tin status khác 'gan'), mỗi ca kèm đối chứng dương. Test chỉ có `assert.equal((await goi(toa)).than.data.activeListingCount, 1)`. Số 1 là hằng tính tay, không rút từ view. Chỉ có ca tin withdrawn, không có ca gắn mức dự án hay status ≠ 'gan'. Lời hứa vừa là quan hệ giá trị vừa là ma trận ba ô, nhưng phép đo chỉ là một điểm.
+  rationale: AC-9 nêu rõ tin gắn mức dự án và tin không đang rao không được đếm, và số phải bằng số tính từ offer_building; test chỉ có hằng số và một ca withdrawn.
+  source: measurement
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Tệp test mới pipeline/scripts/do-danh-ba-cloud.test.mjs chưa được xếp vào test-nua.json, nên CN-1 của bộ test pipeline đỏ**
-  Người dùng thấy gì: Bộ kiểm tra tự động của phần xử lý dữ liệu báo đỏ vì một tệp kiểm tra mới chưa được xếp vào nhóm chạy. Người dùng cuối không thấy gì, nhưng kiểm tra tự động trước khi gộp sẽ bị chặn.
-  Căn cứ: Chỉ làm đỏ kiểm tra nội bộ, không ảnh hưởng dữ liệu hay người dùng, và sửa rất rẻ bằng cách xếp tệp vào một nhóm.
-  file: `pipeline/scripts/do-danh-ba-cloud.test.mjs`
-  severity: high
+- **Bộ soát chữ rõ của sync không phủ dạng mã mà migration 174 đưa vào registry_code_hashes**
+  Người dùng thấy gì: Một tên toà hay tầng tình cờ trùng đúng mã nội bộ của dự án vẫn có thể lên cloud dưới dạng chữ thường. Khả năng xảy ra rất thấp.
+  Căn cứ: Hậu quả nhẹ vì phải trùng ngẫu nhiên, nhưng nếu xảy ra thì một mã nội bộ lộ ra và không rút lại được sau khi đã lên cloud.
+  file: `pipeline/sync-cloud.mjs`
+  severity: low
   Đề xuất: known-limits
 
-- **/v1/projects lọc phường theo region_type='submarket', còn /v1/properties (vừa viết lại cho bản chiếu) vẫn lọc 'ward' — loại không có trong areas, nên city luôn null trên dữ liệu thật**
-  Người dùng thấy gì: Khi tra toà hay căn, tên phường luôn để trống, còn khi tìm dự án thì lại có tên phường. Đối tác thấy hai đường của cùng một danh bạ cho thông tin lệch nhau.
-  Căn cứ: Thiếu một thông tin hiển thị chứ không sai số liệu, đối tác vẫn tra được toà và căn; sửa sau không mất dữ liệu.
+- **Mã dự án trần (số 1–4 chữ số) trong registry_code_hashes làm route chặn nhầm số căn, tên toà và q hợp lệ bằng 400 SOURCE_CODE_NOT_ACCEPTED**
+  Người dùng thấy gì: Đối tác tra một số căn hoặc tìm dự án theo con số có thể bị báo nhầm là đã gửi mã nguồn và không ra kết quả, dù số đó hợp lệ. Khoảng 4% số căn bốn chữ số có thể bị ảnh hưởng.
+  Căn cứ: Hậu quả vừa vì đối tác tra đúng mà không ra căn và thông báo gây hiểu lầm. Đối tác có thể thử lại bằng cách khác, nhưng sửa sau tốn kém hơn vì phải đổi cách nhận diện mã.
   file: `data-api/src/routes/properties.ts`
   severity: medium
-  Đề xuất: new-contract
-
-- **Toà gộp không còn trả 404 MERGED, nhưng tài liệu công khai vẫn hứa «Toà hoặc căn đã gộp → MERGED + mergedInto»**
-  Người dùng thấy gì: Tài liệu công khai nói toà đã gộp sẽ trả thông báo «đã gộp» kèm nơi gộp tới, nhưng thực tế nay chỉ báo không tìm thấy. Hiện chưa có toà gộp nào nên chưa ai gặp.
-  Căn cứ: Hiện không có toà gộp nào nên chưa ai bị ảnh hưởng, chỉ là chữ trong tài liệu lệch và sửa sau rẻ.
-  file: `data-api/src/docs/tham-chieu.ts`
-  severity: low
   Đề xuất: known-limits
 
-- **docker-compose bắt buộc DANH_BA_HMAC_KEY bằng `:?` nhưng chú thích, README và .env.example nói vắng biến thì chỉ trả 503**
-  Người dùng thấy gì: Ai chạy bản mẫu công khai theo hướng dẫn nhanh sẽ bị dừng ngay vì thiếu một khoá cấu hình, dù tài liệu nói thiếu khoá thì chỉ hai đường danh bạ báo chưa sẵn sàng.
-  Căn cứ: Người dùng bản mẫu tự gỡ được bằng cách đặt khoá, không mất dữ liệu; chỉ gây vấp lúc khởi động lần đầu.
-  file: `data-api/docker-compose.yml`
-  severity: low
-  Đề xuất: known-limits
-
-- **do-danh-ba-cloud.mjs thoát 0 khi lời gọi hỏng mà không phải 503 (401, 404, 500, không tìm ra dự án, thiếu DATABASE_URL)**
-  Người dùng thấy gì: Lệnh kiểm sau khi triển khai có thể báo thành công dù đường truy cập thật trên mạng đang lỗi, nên người vận hành phải tự đọc số in ra.
-  Căn cứ: Người kiểm vẫn thấy mã lỗi in trên màn nên không bị che khuất, chỉ thiếu tín hiệu tự động; sửa sau rẻ.
-  file: `pipeline/scripts/do-danh-ba-cloud.mjs`
+- **Lược đồ mẫu không có GUC khoá: code_hmac và unit_code_hmac đều NULL, /v1/properties/lookup luôn trả rỗng mà không báo lỗi**
+  Người dùng thấy gì: Bản dùng thử của API không có khoá nên tra căn luôn trả rỗng mà không báo lỗi. Bản dùng thật trên vnre.io không bị ảnh hưởng.
+  Căn cứ: Chỉ ảnh hưởng người chạy bản mẫu, không lộ hay mất dữ liệu thật, nhưng dễ gây hiểu lầm là tra căn hỏng và sửa sau rẻ.
+  file: `data-api/db/schema.sql`
   severity: medium
   Đề xuất: known-limits
 
-- **city của toà luôn null vì lọc areas.region_type = 'ward', giá trị này không tồn tại; /v1/projects lại lọc 'submarket'**
-  Người dùng thấy gì: Tên phường của mọi toà và căn trả về luôn trống, trong khi tìm theo dự án lại có tên phường. Đối tác thấy thông tin thiếu và lệch giữa hai đường.
-  Căn cứ: Chỉ thiếu thông tin hiển thị, không sai số liệu hay lộ dữ liệu; sửa sau không mất gì.
-  file: `data-api/src/routes/properties.ts`
-  severity: low
-  Đề xuất: new-contract
-
-- **View registry_code_hashes không bảo đảm duy nhất theo khoá chính cloud (code_hmac, object_key); trùng một dòng là hỏng cả lượt sync**
-  Người dùng thấy gì: Nếu sau này dữ liệu có hai mã trùng nhau cho cùng một căn, lượt đồng bộ lên cloud sẽ dừng giữa chừng. Hôm nay chưa có trường hợp nào như vậy.
-  Căn cứ: Chưa xảy ra với dữ liệu thật, khi xảy ra thì lượt đồng bộ dừng chứ không ghi sai, và chạy lại sau khi sửa là xong.
-  file: `db/migrations/173_danh_ba_len_cloud.sql`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 5 (tuyên quét lớp nhưng chỉ cần một điểm): ca HMAC bỏ qua mọi dòng lệch, chỉ đòi khop > 0**
-  Người dùng thấy gì: Phép kiểm tra mã đã băm chỉ cần một dòng đúng là qua, nên nếu băm sai ở phần còn lại thì kiểm tra vẫn xanh. Người dùng có thể tra nhầm căn mà không ai phát hiện sớm.
-  Căn cứ: Rủi ro chỉ xuất hiện nếu băm sai thật, và có thể phát hiện khi đo trên dữ liệu thật; siết bài kiểm sau rẻ.
-  file: `pipeline/tests/danh-ba-len-cloud.itest.mjs`
-  severity: high
-  Đề xuất: known-limits
-
-- **Hình dạng 5 (tuyên ma trận nhưng chỉ có tổng gộp): E1 khai ma trận chín ô và ca 'luat-thang', test chỉ so năm tổng với bản chép luật**
-  Người dùng thấy gì: Bài kiểm chỉ so tổng số, không thử từng tình huống mâu thuẫn, nên một lỗi chọn sai thuộc tính căn có thể lọt qua. Người dùng có thể thấy diện tích hay số phòng sai ở một số căn.
-  Căn cứ: Lỗi nếu có chỉ ở thuộc tính một số căn và sửa lại bằng cách tính lại bản chiếu; không mất dữ liệu gốc.
-  file: `pipeline/tests/danh-ba-len-cloud.itest.mjs`
-  severity: high
-  Đề xuất: known-limits
-
-- **Hình dạng 3 (assert «có mặt» thay cho quan hệ): E4 hứa số dòng cloud = số view, test chỉ assert staged.length > 0**
-  Người dùng thấy gì: Bài kiểm đồng bộ chỉ xác nhận có dữ liệu được chuẩn bị, không xác nhận số dòng trên cloud bằng số dòng ở máy thu. Nếu thiếu dòng thì phải đo lại sau khi đồng bộ thật.
-  Căn cứ: Đo số dòng thật sau lượt đồng bộ đầu sẽ lộ ngay chênh lệch, và đồng bộ chạy lại được nên không mất dữ liệu.
-  file: `pipeline/sync-cloud-danh-ba.test.mjs`
-  severity: high
-  Đề xuất: known-limits
-
-- **Hình dạng 5 (tuyên lớp, chỉ có một điểm và hằng số viết tay): E10 khai ba ca âm có đối chứng và số rút từ view, test chỉ có một ca so với hằng 1**
-  Người dùng thấy gì: Số tin đang rao của mỗi toà chỉ được thử trên một trường hợp, nên tin gắn mức dự án hay tin chưa gắn có thể bị đếm nhầm mà không ai phát hiện. Đối tác có thể thấy số tin lệch.
-  Căn cứ: Chỉ làm lệch một con số hiển thị, tự đúng lại khi tính lại; sửa sau rẻ.
+- **Hình 4 (âm tính một mình): ca 'khoa' chỉ assert sha256 trơn KHÔNG khớp, không có đối chứng HMAC khớp**
+  Người dùng thấy gì: Phép kiểm việc mã được băm có khoá có thể báo xanh dù bảng băm rỗng, nên một lỗi băm có thể lọt qua mà không ai biết.
+  Căn cứ: Không ảnh hưởng người dùng trực tiếp, chỉ giảm độ tin của phép kiểm, và bổ sung đối chứng sau này rẻ.
   file: `data-api/test/properties-ban-chieu.test.ts`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): ca L4 của sync tự dựng bảng v_toa_l4 thay vì cấy một toà L4 thật**
-  Người dùng thấy gì: Bài kiểm chặn toà nhà thấp tầng dùng dữ liệu dựng sẵn thay vì toà thấp tầng thật, nên nếu cách nhận diện toà thấp tầng hỏng thì bài kiểm vẫn xanh. Toà thấp tầng có thể lên cloud nhầm.
-  Căn cứ: Hiện chỉ có 25 toà như vậy và đã đếm được trước khi gửi, nên lộ ra khi đo số toà trên cloud; gỡ bỏ được ở lượt sau.
+- **Hình 2 (fixture viết tay đúng khuôn bên đọc): ca l4-sync thay v_toa_l4 bằng bảng tay thay vì cấy toà L4 thật**
+  Người dùng thấy gì: Phép kiểm chặn toà thấp tầng lên cloud dùng danh sách viết tay, nên chưa chứng minh đường từ dữ liệu thật tới bộ chặn.
+  Căn cứ: Rủi ro là lọt toà thấp tầng lên cloud nếu view hỏng, nhưng hiện 0 tin gắn nên hậu quả nhẹ và sửa sau rẻ.
   file: `pipeline/sync-cloud-danh-ba.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): ca may-thu-chua-ap giả client trả sẵn danh sách bảng vắng**
-  Người dùng thấy gì: Bài kiểm trường hợp máy thu chưa áp bảng mới dùng dữ liệu giả, nên không chứng minh việc nhận ra bảng vắng chạy đúng thật. Nếu sai, lượt đồng bộ sẽ báo lỗi chứ không ghi sai.
-  Căn cứ: Hậu quả nhẹ vì lỗi chỉ làm lượt đồng bộ dừng hay bỏ qua và chạy lại được; chi phí dựng bài kiểm thật cao hơn nhiều.
+- **Hình 3 (quan hệ thay bằng tập tự suy): E11 rút danh sách lệch được phép từ chính view của migration đang kiểm, không ghim số khai trước**
+  Người dùng thấy gì: Phép so sánh dữ liệu mới với cũ có thể bỏ sót lệch nếu cách chọn toà ngoại lệ sai, nên một số toà lệch có thể bị coi là hợp lệ.
+  Căn cứ: Lệch dữ liệu có thể đến tay đối tác mà không bị bắt, nhưng phạm vi nhỏ và có thể đo lại sau khi áp.
+  file: `pipeline/scripts/so-route-danh-ba.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 2 (fixture viết tay đúng khuôn bên đọc): dòng mã dự án trong projects.test băm bằng hmacMa của chính route**
+  Người dùng thấy gì: Việc chặn mã nguồn khi tìm dự án chưa được kiểm với băm thật do hệ thống sinh, nên có thể lệch mà không ai thấy.
+  Căn cứ: Nếu lệch thì mã nguồn có thể lọt qua ô tìm dự án, nhưng đối tác không tự gặp lỗi và sửa sau rẻ.
+  file: `data-api/test/projects.test.ts`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình 4 (đối chứng không thể đỏ): 'chiều đỏ' của chep-tron chỉ so mảng tự cắt với chính nó**
+  Người dùng thấy gì: Một phép kiểm phụ không bao giờ đỏ nên không bảo vệ gì thêm, nhưng người dùng không bị ảnh hưởng.
+  Căn cứ: Không có hậu quả với người dùng, phép kiểm chính vẫn có, và sửa không đáng công.
   file: `pipeline/sync-cloud-danh-ba.test.mjs`
   severity: low
   Đề xuất: wont-fix
 
-⚠ Cụm ngoài vùng phủ: 2/14 lỗi rơi vào file không bộ đo nào phủ (data-api/src/docs/tham-chieu.ts, data-api/docker-compose.yml) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
