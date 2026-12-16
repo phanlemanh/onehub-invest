@@ -8,6 +8,8 @@
 
 **Tech Stack:** PostgreSQL 16 + pgcrypto (view), Node `.mjs` (`pipeline/sync-cloud.mjs`, `node:test`), data-api Hono + `pg` (TypeScript strict, `node --import tsx --test`).
 
+**Duyệt:** Gate 1.5 — Mạnh 16/12 («duyệt kế hoạch, cho nới paths»).
+
 **Spec:** `docs/superpowers/specs/2026-12-16-danh-ba-len-cloud-design.md` · hợp đồng `_acceptance/danh-ba-len-cloud/contract.md` (12 AC, đã duyệt 16/12) · evals `_acceptance/danh-ba-len-cloud/evals.yaml` (E1–E16) · lệnh chấm: khoá `dn4_*` trong `_acceptance/config.yaml`.
 
 ## Global Constraints

@@ -12,7 +12,7 @@ evals:
     executor: test
     cmd: config:executors.test.dn4_dem
     expected: "exit 0; trên bản chép DB máy thu: registry_buildings = toà active ngoài L4 (913 ngày 16/12), registry_units = căn active ngoài toà L4 + căn gộp (310.392), registry_code_hashes = mã sống của vật thể trong bản chiếu; thuộc tính khớp luật thắng trên mẫu 200 căn rút ngẫu nhiên có hạt giống in ra. Chiều đỏ: số tính độc lập bằng SQL trên bảng gốc, lệch một dòng → exit 1 in tên view và hai số"
-    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/dem-danh-ba-cloud.mjs]
   - id: E3
     criterion: AC-2
     executor: test
@@ -36,13 +36,13 @@ evals:
     executor: test
     cmd: config:executors.test.dn4_api
     expected: "exit 0; DB thử chỉ có bảng chiếu + asset_nodes, areas, offer_registry_link (assert to_regclass của năm bảng gốc là NULL trước khi gọi): bốn đường trả 200, khoá đúng BUILDING_KEY_NAMES/UNIT_KEY_NAMES/LOOKUP_KEY_NAMES; xoá lần lượt từng bảng chiếu → 503 DIRECTORY_UNAVAILABLE (một ca mỗi bảng); bộ test PB6 properties.test.ts, dong-ba-route.test.ts vẫn xanh"
-    paths: [data-api/src/routes/properties.ts, data-api/src/lib/ten-toa.ts, data-api/test/properties-ban-chieu.test.ts, data-api/test/properties.test.ts]
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/ten-toa.ts, data-api/test/properties-ban-chieu.test.ts, data-api/test/properties.test.ts, data-api/test/ban-chieu-db.ts]
   - id: E7
     criterion: AC-7
     executor: test
     cmd: config:executors.test.dn4_api
     expected: "exit 0; trên DB chỉ có bảng chiếu (khoá HMAC thử đặt qua biến môi trường): project/building/unitNumber trùng một mã nguồn sống (mỗi nguồn S08, S09, S16 một ca) → 400 SOURCE_CODE_NOT_ACCEPTED; tên dự án, tên toà, mã căn thường → không 400 (đối chứng dương); /lookup tìm đúng unitKey qua băm phần số căn, hoa thường và khoảng trắng hai đầu không đổi kết quả; quét mọi cột text của ba bảng chiếu: 0 giá trị trùng một mã nguồn đã cấy; thiếu biến khoá → route 503 và cột băm không tính lại được bằng sha256 trơn (ca 'khoa')"
-    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*]
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*, data-api/test/ban-chieu-db.ts]
   - id: E8
     criterion: AC-8
     executor: test
@@ -60,13 +60,13 @@ evals:
     executor: test
     cmd: config:executors.test.dn4_api
     expected: "exit 0; trên DB chỉ có bảng chiếu: activeListingCount của mỗi toà = số rút từ view registry_building_listing_counts dựng từ offer_building của cùng fixture (writer thật, không tính tay); tin không đang rao, tin gắn mức dự án, tin status khác 'gan' không được đếm (ba ca âm, mỗi ca có đối chứng dương cùng toà); view không có cột offer_id"
-    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts]
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, data-api/test/ban-chieu-db.ts]
   - id: E11
     criterion: AC-6
     executor: test
     cmd: config:executors.test.dn4_dung
     expected: "exit 0; trên bản chép DB máy thu, so route mới (bảng chiếu) với route PB6 cũ chép từ origin/main (bảng gốc) — writer thật, không SQL tự viết — cho cùng mẫu ≥ 50 toà và ≥ 200 căn (hạt giống in ra), mọi khoá phần tử; danh sách lệch được phép khai trong tệp trước khi chạy: complexName/subdivisionName/projectId của 173 toà đổi nút vùng, 25 toà L4 vắng; lệch ngoài danh sách → exit 1 in tên trường và khoá. Chiều đỏ: bản sao view đảo thứ tự S09/S08 → ca buildingName đỏ"
-    paths: [data-api/src/routes/properties.ts, db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+    paths: [data-api/src/routes/properties.ts, db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/so-route-danh-ba.mjs]
   - id: E12
     criterion: AC-10
     executor: test
@@ -84,16 +84,16 @@ evals:
     executor: test
     cmd: config:executors.test.dn4_dem
     expected: "exit 0; trên bản chép DB máy thu sau migration: mọi cột text của bốn view chiếu (đã chuẩn hoá hoa, bỏ khoảng trắng hai đầu) đối chiếu với toàn bộ mã nguồn sống rút từ registry_aliases (424.324 ngày 16/12) → 0 trùng; có trùng thì exit 1 in số trùng theo bảng.cột (không in giá trị)"
-    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/dem-danh-ba-cloud.mjs]
   - id: E15
     criterion: AC-11
     executor: test
     cmd: config:executors.test.dn4_du_an
     expected: "exit 0; DB thử chỉ có bảng chiếu + asset_nodes, areas, project_public_profiles (assert to_regclass của buildings, units, registry_aliases, field_assertions là NULL): /v1/projects?q= gập dấu và hoa thường tìm ra dự án theo tên và theo bí danh; phân trang limit/offset đúng meta.total; /v1/projects/<mã> trả 200 với trường hồ sơ khi có hồ sơ, null khi chỉ có toà; dự án không hồ sơ và không toà → 404; mã nguồn làm đầu vào → 400 SOURCE_CODE_NOT_ACCEPTED; chiều đỏ: thân trả lời không chứa khoá aliases, meta, nguon, eligibility_basis (assert trên JSON.stringify)"
-    paths: [data-api/src/routes/projects.ts, data-api/src/app.ts, data-api/src/contract/openapi.ts, data-api/test/projects.test.ts]
+    paths: [data-api/src/routes/projects.ts, data-api/src/app.ts, data-api/src/contract/openapi.ts, data-api/test/projects.test.ts, data-api/src/contract/project.ts, data-api/src/contract/route-layers.ts, data-api/test/ban-chieu-db.ts]
   - id: E16
     criterion: AC-12
     executor: test
     cmd: config:executors.test.dn4_du_an
     expected: "exit 0; cùng DB thử có ≥ 3 dự án (có hồ sơ + có toà, chỉ có toà, chỉ có hồ sơ): với mọi dự án của /v1/projects, buildingCount bằng meta.total của /v1/properties?project=<mã>; mọi dự án có toà trong registry_buildings đều có mặt trong /v1/projects; chiều đỏ: cấy một toà dưới phân khu của dự án → buildingCount tăng đúng 1 ở cả hai đường"
-    paths: [data-api/src/routes/projects.ts, data-api/src/routes/properties.ts, data-api/test/projects.test.ts]
+    paths: [data-api/src/routes/projects.ts, data-api/src/routes/properties.ts, data-api/test/projects.test.ts, data-api/src/contract/project.ts, data-api/src/contract/route-layers.ts, data-api/test/ban-chieu-db.ts]
