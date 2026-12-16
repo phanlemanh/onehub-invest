@@ -5,7 +5,7 @@ slug: bang-sau-so-cua-nen
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: machine-cleared
 approved_by: Manh Phan
 approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-bang-sau-so-cua-nen-design.md
@@ -68,3 +68,9 @@ tách nhập động, `require`, nhập chỉ kiểu và tệp test. Ô «nhập
 - Danh sách tệp thu và dấu hiệu gọi model khai tay trong `luat.json`: thứ chưa khai thì không thấy.
 - Số 6 đọc chữ của tệp mà lịch chạy, không lần theo tệp con nó gọi.
 - Lượt CI thật của bước sáu số chỉ có sau khi PR mở (máy mở PR sẵn sàng trước thẻ Cổng Bằng chứng); E9 chạy bước ấy trên máy với tóm tắt tạm. Mã lượt CI thật ghi vào gói Cổng Bằng chứng.
+- Ngoài-1 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Trong bản tóm tắt của CI và phần so với mốc, tên số được in không dấu («so 4» thay vì «số 4»). Số liệu vẫn đúng, chỉ là chữ khó nhìn hơn. — `scripts/ranh-gioi/sau-so.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Tập lệnh đếm ca của hồ sơ nghiệm thu có thể báo xanh cho một ca bị bỏ qua. Hiện chưa có ca nào bị bỏ qua nên số báo vẫn đúng. — `_acceptance/bang-sau-so-cua-nen/probes/ca.sh`
+- Ngoài-3 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Nếu một tệp mà lịch chạy bị xoá hay hỏng liên kết, số 6 sẽ giảm đi mà không có cảnh báo, trông như vấn đề đã được sửa. Chỉ xảy ra khi cây làm việc lệch với danh sách tệp của git. — `scripts/ranh-gioi/sau-so.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Nếu luật «ghi mốc cần chỉ gốc» bị hỏng sau này, bài test có thể ghi đè tệp mốc nền thật rồi mới báo đỏ. Hiện bài test đang xanh nên chưa xảy ra. — `scripts/ranh-gioi.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Bài test cho trường hợp nhập mã hợp lệ chưa chứng minh được là thước đã nhận ra đúng tệp đích. Nếu phần nhận đường hỏng riêng ở đó, bài test vẫn xanh. — `scripts/ranh-gioi.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Nếu sau này bảng sáu số trong ADR đổi thứ tự, bài test vẫn xanh dù lệnh in lệch thứ tự so với tài liệu. Hiện hai bên đang khớp. — `scripts/ranh-gioi.test.mjs`
