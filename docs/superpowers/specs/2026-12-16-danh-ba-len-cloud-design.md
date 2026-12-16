@@ -57,8 +57,8 @@ lệnh kiểm sau.
 
 ## Vùng chạm
 
-`db/migrations/<số GS cấp>_danh_ba_len_cloud.sql` (view) · `pipeline/sync-cloud.mjs` (FILL, BANG_TUY_CHON, cột cho phép, soát L4 —
-báo GS trước khi sửa vì phiên PB40 vận hành sync) · test cạnh `sync-cloud` · `docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql`
+`db/migrations/173_danh_ba_len_cloud.sql` (view; số giám sát cấp 16/12) · `pipeline/sync-cloud.mjs` (FILL, BANG_TUY_CHON, cột cho phép, soát L4 —
+giám sát phán 16/12: tệp thuộc DN4, PB40 chỉ chạy sync, không sửa mã) · test cạnh `sync-cloud` · `docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql`
 · `data-api/src/routes/properties.ts`, `data-api/src/lib/ten-toa.ts`, test data-api · `data-api/src/docs/tham-chieu.ts` (câu 503) ·
 `_acceptance/config.yaml` (khoá `dn4_*`).
 
