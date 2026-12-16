@@ -51,7 +51,7 @@ Phục vụ E1, E2 (AC-1, AC-2). `independent: false` (Việc 2–5 dựa vào n
 - Produces (JS, `pipeline/lib/ap-danh-ba-cloud.mjs`):
   - `MIG_DANH_BA_CLOUD = ["173_…", "174_…", "175_ban_chieu_tinh_san.sql"]`
   - `apDanhBaCloud(url, { khoa } = {}) → Promise<string>`: áp 172 (nếu cần), 173 + 174 chỉ khi `to_regclass('danh_ba_chieu_phien')` vắng, rồi 175; có `khoa` thì gọi `lamTuoiNeuLechKhoa`.
-  - `lamTuoiNeuLechKhoa(client, khoa) → Promise<boolean>`: đặt GUC phiên, so `khoa_kiem` của phiên với dấu tính trong JS (`createHmac('sha256', 'dn8-khoa-kiem')`… — cùng phép với SQL), lệch hoặc rỗng thì gọi hàm; trả `true` khi đã làm tươi.
+  - `lamTuoiNeuLechKhoa(client, khoa) → Promise<boolean>`: đặt GUC phiên, so `khoa_kiem` của phiên với dấu tính trong JS (`createHmac('sha256', khoa).update('dn8-khoa-kiem')` — cùng phép với `hmac('dn8-khoa-kiem', khoá, 'sha256')` của pgcrypto), lệch hoặc rỗng thì gọi hàm; trả `true` khi đã làm tươi.
 
 - [ ] **Bước 1: Viết test hỏng** — `pipeline/tests/ban-chieu-tinh-san.itest.mjs`, khuôn `danh-ba-len-cloud.itest.mjs` (khoá thử `randomBytes(24)`, từ chối DB không phải `oneinvest_suite_*`, ca đổi dữ liệu trong `BEGIN … ROLLBACK` hoặc dựng lại). Tên ca đúng chuỗi của evals:
   - `DN8-AC-1/khop-view`: sau `apDanhBaCloud(DB, { khoa })`, với mỗi cặp (bảng, view tính): `SELECT count(*) FROM (TABLE t EXCEPT ALL TABLE v) x` và chiều ngược đều 0; thông điệp `DN8-AC-1 <bảng> thừa <a> thiếu <b>`.
@@ -165,7 +165,7 @@ Phục vụ E7, E8, E9 (AC-7). `independent: false` (cần Việc 1).
 - Không sửa `data-api/db/schema.sql` (bản mẫu giữ view; cloud thật đã là bảng). `scripts/data-api-ten-nguon.test.mjs` chỉ sửa nếu đỏ.
 
 **Interfaces:**
-- Consumes: `apDanhBaCloud(url, { khoa })`, `lamTuoiNeuLechKhoa(client, khoa)` (Việc 1). Bên TS không import được `.mjs` của pipeline: chép phép dấu khoá (`createHmac("sha256", "dn8-khoa-kiem").update(khoa)` — CÙNG thứ tự tham số với `hmac('dn8-khoa-kiem', khoá, 'sha256')` của pgcrypto, tức khoá HMAC là chuỗi hằng, dữ liệu là khoá thử) kèm một dòng chú thích trỏ 175.
+- Consumes: `apDanhBaCloud(url, { khoa })`, `lamTuoiNeuLechKhoa(client, khoa)` (Việc 1). Bên TS không import được `.mjs` của pipeline: chép phép dấu khoá (`createHmac("sha256", khoa).update("dn8-khoa-kiem")` — pgcrypto `hmac(dữ liệu, khoá, kiểu)`: dữ liệu là chuỗi hằng, khoá HMAC là khoá thử) kèm một dòng chú thích trỏ 175.
 
 - [ ] **Bước 1: Chạy bốn bộ trên DB lượt có 175 để thấy chỗ đỏ** — `dn4_view`, `dn4_sync`, `dn4_api`, `dn4_do` (lệnh trong `_acceptance/config.yaml`), và `node --test scripts/data-api-ten-nguon.test.mjs`. Ghi lại ca nào đỏ.
 - [ ] **Bước 2: Sửa từng chỗ** theo danh sách Files; không đổi khẳng định của ca DN4 nào — chỉ đổi cách dựng dữ liệu.
