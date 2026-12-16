@@ -27,15 +27,20 @@ Soát đủ sáu điều kiện, theo thứ tự. Thiếu một điều kiện t
 
 Nếu kho khoá trên cloud thiếu, `vnre.io` trả 503 `AUTH_NOT_CONFIGURED` cho mọi khoá, còn trang Ops hiện «Kho khách API chưa dựng ở đây».
 
-**Ảnh chụp 14/12/2026** (đổi sau ngày này thì soát lại):
+**Ảnh chụp 16/12/2026** (đổi sau ngày này thì soát lại). Khoá thật đầu tiên đã cấp ngày này, owner tự bấm trên Ops cloud:
 
 | Việc | Trạng thái |
 |---|---|
-| PB36 | PR #768 còn mở, hồ sơ `implemented`. `vnre.io` vẫn in «OneHub Data API 0.2.0». |
-| PB37 | Hồ sơ `draft`, chờ Cổng Phạm vi. |
-| PB38 | Chưa bắt đầu. `sandbox.vnre.io` trả 404 `DEPLOYMENT_NOT_FOUND`. |
+| 1. PB36 | PR #768 gộp 14/12. |
+| 2. App Ops | Bản Production trên Vercel (project `onehub-invest`) dựng từ commit gộp #779, có cả #768 và #772. Trang Khách API cấp khoá `vnre_live_…`. |
+| 3. `vnre.io` | `/openapi.json` in `"title":"VNRE Data API"`. |
+| 4. PB37 | PR #772 gộp 15/12, áp máy thu và cloud. Trên cloud, `registry_buildings` có 938 mã, cả 938 đúng khuôn `urn:vnre:upi:1:VN:`, 0 mã khuôn `urn:onehub:`. `/v1/properties` trên `vnre.io` trả 503 `DIRECTORY_UNAVAILABLE`: cloud chưa có bảng `buildings`, `units`, nên API chưa trả mã nhà nào. |
+| 5. PB38 | `sandbox.vnre.io/health` trả `{"status":"ok","version":"0.2.0"}`. |
+| 6. Lời owner | Owner gõ ngày 16/12, ở phiên giữ việc. |
+| Vai owner trên cloud | Trước 16/12 cloud không có tài khoản `owner` nào, chỉ một `admin`, nên trang Khách API chỉ hiện «Chỉ Chủ sở hữu thêm khách và cấp khoá.» và không có nút «Thêm khách». Ngày 16/12, theo lời riêng của owner, tài khoản ấy được nâng lên `owner` (một câu `UPDATE users` qua Management API). |
+| Khách đầu tiên | Một khách loại «Nội bộ»: L0–L3, 50.000 lượt mỗi ngày, 20.000 tin có liên hệ mỗi ngày (mặc định của loại «Nội bộ»; «Đối tác» là 5.000 và 2.000). |
+| Đo bằng khoá thật | `/v1/me` 200, `environment: live`. `/v1/listings?limit=200` 200, trả 200 tin, `media` khác null 0 tin (0%), chờ PB40. Trên trang ấy 0 tin mang khối liên hệ, 0 tin có tên dự án. |
 | PB32 (nút cấp khoá thử trên Ops) | Chờ điều kiện. |
-| Kho khoá cloud | Có. Khoá giả trả 401, không phải 503. Khoá thử gọi `vnre.io` trả 401 `KEY_ENVIRONMENT_MISMATCH`. |
 
 ---
 
@@ -59,6 +64,8 @@ Làm ở **trang Khách API trên Ops cloud**: `/ops/api-clients`, nhóm «Quả
 - Lệnh `npm run khoa:tao` không ghi người liên hệ. Lệnh này để cho bản tự dựng, cho test và cho bản mẫu (bước 2b), không dùng để ghi khách thật lên Supabase.
 
 Nếu trang hiện «Kho khách API chưa dựng ở đây», dừng lại và báo giám sát.
+
+Nếu trang hiện «Chỉ Chủ sở hữu thêm khách và cấp khoá.» và không có nút «Thêm khách», tài khoản đang đăng nhập chưa ở vai `owner` (góc tài khoản ghi «Quản trị»). Nâng vai là ghi DB cloud, cần lời riêng của owner. App đọc vai từ DB mỗi lượt tải trang, nên tải lại trang là thấy nút.
 
 ---
 
