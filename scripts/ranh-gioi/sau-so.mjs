@@ -434,7 +434,15 @@ export function soMoc(kq, moc) {
     them[k] = [...b].flatMap(([x, n]) => Array(Math.max(0, n - (a.get(x) ?? 0))).fill(x));
     bot[k] = [...a].flatMap(([x, n]) => Array(Math.max(0, n - (b.get(x) ?? 0))).fill(x));
   }
-  return { moc_sha: moc.sha, so, them, bot };
+  // Mốc mang băm bảng luật: khác băm thì hai bên đo theo hai định nghĩa — chênh lệch không chỉ do mã đổi.
+  const luat_khac = Boolean(moc.luat_bam) && moc.luat_bam !== kq.luat_bam;
+  return { moc_sha: moc.sha, moc_luat_bam: moc.luat_bam ?? null, luat_bam: kq.luat_bam, luat_khac, so, them, bot };
+}
+
+/** Câu cảnh báo khi bảng luật lúc đo khác bảng luật của mốc nền; null khi cùng bảng. */
+export function canhBaoLuatKhac(chenh) {
+  if (!chenh?.luat_khac) return null;
+  return `bảng luật đã đổi so với mốc nền (mốc ${chenh.moc_luat_bam.slice(0, 8)}, nay ${chenh.luat_bam.slice(0, 8)}): chênh lệch gồm cả phần do đổi định nghĩa số đo, không chỉ do mã đổi`;
 }
 
 const chenhChu = ({ truoc, sau }) =>
@@ -442,6 +450,8 @@ const chenhChu = ({ truoc, sau }) =>
 
 export function inChenh(chenh) {
   const dong = [`So mốc nền (cây ${chenh.moc_sha ? chenh.moc_sha.slice(0, 9) : "?"}):`];
+  const cb = canhBaoLuatKhac(chenh);
+  if (cb) dong.push(`  Cảnh báo: ${cb}`);
   for (const s of chenh.so) dong.push(`  số ${s.so}: ${s.truoc ?? "—"} → ${s.sau ?? "—"} (${chenhChu(s)})`);
   for (const k of Object.keys(DS)) {
     for (const x of chenh.them[k]) dong.push(`  + ${k.replace("_", " ")}: ${x}`);
@@ -456,6 +466,7 @@ export function inTomTatCi(kq, chenh) {
     "",
     `Cây \`${kq.sha ? kq.sha.slice(0, 9) : "?"}\` · mốc nền \`${chenh?.moc_sha ? chenh.moc_sha.slice(0, 9) : "chưa có"}\``,
     "",
+    ...(canhBaoLuatKhac(chenh) ? [`> Cảnh báo: ${canhBaoLuatKhac(chenh)}`, ""] : []),
     "| # | Số | Mốc | Bây giờ | Chênh | Đích |",
     "|---|---|---|---|---|---|",
     ...kq.so.map((h, i) => {
@@ -473,6 +484,13 @@ export function inTomTatCi(kq, chenh) {
 
 // ---------- lệnh ----------
 
+/** Giá trị của cờ ở vị trí i; thiếu (hết đối số hoặc gặp cờ khác) thì thước hỏng, không rơi về mặc định. */
+function giaTriCo(argv, i, co) {
+  const v = argv[i];
+  if (v === undefined || v.startsWith("--")) throw new LoiThuoc(`${co} thiếu giá trị`);
+  return v;
+}
+
 function docCo(argv) {
   const co = { json: false, ci: false, soMoc: false, ghiMoc: false, chiTiet: null, goc: null, luat: null };
   for (let i = 0; i < argv.length; i++) {
@@ -481,11 +499,13 @@ function docCo(argv) {
     else if (a === "--ci") co.ci = true;
     else if (a === "--so-moc") co.soMoc = true;
     else if (a === "--ghi-moc") co.ghiMoc = true;
-    else if (a === "--chi-tiet") co.chiTiet = argv[++i];
-    else if (a === "--goc") co.goc = argv[++i];
-    else if (a === "--luat") co.luat = argv[++i];
+    else if (a === "--chi-tiet") co.chiTiet = giaTriCo(argv, ++i, a);
+    else if (a === "--goc") co.goc = giaTriCo(argv, ++i, a);
+    else if (a === "--luat") co.luat = giaTriCo(argv, ++i, a);
     else throw new LoiThuoc(`cờ lạ: ${a}`);
   }
+  // Mốc nền đo trên main: ghi mốc mà không nêu cây thì sẽ ghi số đo của nhánh đang đứng.
+  if (co.ghiMoc && co.goc === null) throw new LoiThuoc("--ghi-moc cần --goc <worktree ở sha của main>: mốc nền không đo trên nhánh đang đứng");
   if (co.chiTiet !== null && !["2", "3", "4", "6", "test"].includes(co.chiTiet)) throw new LoiThuoc(`--chi-tiet nhận 2, 3, 4, 6 hoặc test, không nhận «${co.chiTiet}»`);
   return co;
 }
@@ -532,6 +552,7 @@ function chay(co) {
   const moc = co.soMoc || co.ci ? napMoc() : null;
   const chenh = moc ? soMoc(kq, moc) : null;
   if (co.soMoc || co.ci) console.log(chenh ? inChenh(chenh) : "Chưa có mốc nền (scripts/ranh-gioi/moc-nen.json).");
+  if (co.ci && canhBaoLuatKhac(chenh)) console.log(`::warning title=Sáu số của nền::${canhBaoLuatKhac(chenh)}`);
   if (co.ci && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, inTomTatCi(kq, chenh));
 }
 

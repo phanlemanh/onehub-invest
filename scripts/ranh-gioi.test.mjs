@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 
-import { doSauSo, docNhap, inBang, napLuat, napTs } from "./ranh-gioi/sau-so.mjs";
+import { canhBaoLuatKhac, doSauSo, docNhap, inBang, inChenh, inTomTatCi, napLuat, napTs, soMoc } from "./ranh-gioi/sau-so.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LENH = path.join(REPO, "scripts/ranh-gioi/sau-so.mjs");
@@ -358,4 +358,52 @@ test("BT1-AC-8 cây thật: thoát 0 với đủ sáu số, --ci ghi tóm tắt 
   const ci = chayLenh(["--ci"], { GITHUB_STEP_SUMMARY: tomTat });
   assert.equal(ci.status, 0);
   assert.equal(readFileSync(tomTat, "utf8").split("\n").filter((d) => /^\| [1-6] \|/.test(d)).length, 6);
+});
+
+// ---------- ngoài hợp đồng, từ lượt soát của lượt chấm 1: so mốc, cờ thiếu giá trị ----------
+// Tên ca không mở bằng «BT1-AC-» để không đổi số ca mà probes/ca.sh đếm theo từng tiêu chí.
+
+const NHAP_TRAI = { "pipeline/p.mjs": 'import { x } from "../app/x.ts";\nexport const p = x;\n' };
+
+test("BT1-soat cột chênh của tóm tắt CI: cấy một nhập trái luật thì số 4 chênh +1 và mục mới gọi tên tệp", () => {
+  const moc = doMau();
+  const kq = doMau(NHAP_TRAI);
+  const chenh = soMoc(kq, moc);
+  const dong4 = inTomTatCi(kq, chenh).split("\n").find((d) => d.startsWith("| 4 |")).split(" | ");
+  assert.deepEqual([dong4[2], dong4[3], dong4[4]], [String(so(moc, 4)), String(so(moc, 4) + 1), "+1"], "Mốc · Bây giờ · Chênh của số 4");
+  assert.match(inTomTatCi(kq, chenh), /- mới ở so 4: `pipeline\/p\.mjs → app\/x\.ts`/);
+  const cung = inTomTatCi(moc, soMoc(moc, moc)).split("\n").find((d) => d.startsWith("| 4 |")).split(" | ");
+  assert.equal(cung[4], "0", "cùng cây thì chênh 0");
+});
+
+test("BT1-soat bảng luật khác mốc nền: chênh lệch mang cảnh báo đổi định nghĩa; cùng bảng thì không", () => {
+  const moc = doMau();
+  const kq = doMau(NHAP_TRAI);
+  assert.equal(canhBaoLuatKhac(soMoc(kq, moc)), null, "cùng bảng luật: không cảnh báo");
+  assert.doesNotMatch(inChenh(soMoc(kq, moc)), /bảng luật đã đổi/);
+  const chenh = soMoc(kq, { ...moc, luat_bam: "0".repeat(64) });
+  assert.match(canhBaoLuatKhac(chenh), /^bảng luật đã đổi so với mốc nền \(mốc 00000000, nay [0-9a-f]{8}\)/);
+  assert.match(inChenh(chenh), /Cảnh báo: bảng luật đã đổi/);
+  assert.match(inTomTatCi(kq, chenh), /^> Cảnh báo: bảng luật đã đổi/m);
+  const khacLuat = structuredClone(luat);
+  khacLuat._ghi_chu = `${khacLuat._ghi_chu} (bản sửa của phép thử)`;
+  const ci = chayLenh(["--ci", "--luat", tepTam("luat.json", JSON.stringify(khacLuat))], { GITHUB_STEP_SUMMARY: tepTam("t.md", "") });
+  assert.equal(ci.status, 0);
+  assert.match(ci.stdout, /^::warning title=Sáu số của nền::bảng luật đã đổi so với mốc nền/m, "CI gọi tên khi bảng luật khác mốc");
+});
+
+test("BT1-soat cờ thiếu giá trị và --ghi-moc không --goc: thước hỏng, không rơi về mặc định", () => {
+  for (const [args, loi] of [
+    [["--goc"], /--goc thiếu giá trị/],
+    [["--luat", "--json"], /--luat thiếu giá trị/],
+    [["--chi-tiet"], /--chi-tiet thiếu giá trị/],
+    [["--ghi-moc"], /--ghi-moc cần --goc/],
+  ]) {
+    const r = chayLenh(args);
+    assert.equal(r.status, 2, `${args.join(" ")} phải thoát 2`);
+    assert.match(r.stderr, loi);
+  }
+  const moc = readFileSync(path.join(REPO, "scripts/ranh-gioi/moc-nen.json"), "utf8");
+  chayLenh(["--ghi-moc"]);
+  assert.equal(readFileSync(path.join(REPO, "scripts/ranh-gioi/moc-nen.json"), "utf8"), moc, "mốc nền không bị ghi đè");
 });

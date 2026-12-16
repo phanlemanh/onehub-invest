@@ -17,11 +17,20 @@ const job = yaml.load(readFileSync(path.join(GOC, ".github/workflows/ci-test.yml
 const buoc = job.steps.map((s, i) => ({ ...s, i }));
 const do_ = buoc.filter((s) => /sau-so\.mjs\s+--ci\b/.test(s.run ?? ""));
 const cai = buoc.find((s) => /cd app && npm ci/.test(s.run ?? ""));
-const hong = (m) => { console.log(`LỆCH ${m}`); process.exit(1); };
+class Lech extends Error {}
+// ném, không process.exit: thoát giữa try thì finally không chạy và worktree tạm còn đăng ký trong kho chung
+const hong = (m) => { throw new Lech(m); };
+try {
 if (do_.length !== 1) hong(`job scripts có ${do_.length} bước gọi sau-so.mjs --ci, cần đúng 1`);
 if (!cai) hong("job scripts không có bước cài phụ thuộc «cd app && npm ci»");
 if (do_[0].i < cai.i) hong(`bước «${do_[0].name}» đứng trước bước cài phụ thuộc`);
 if (do_[0]["continue-on-error"] !== undefined || do_[0].if !== undefined) hong(`bước «${do_[0].name}» mang continue-on-error hay if:`);
+
+} catch (e) {
+  if (!(e instanceof Lech)) throw e;
+  console.log(`LỆCH ${e.message}`);
+  process.exit(1);
+}
 
 const tam = mkdtempSync(path.join(tmpdir(), "bt1-ci-"));
 const wt = path.join(tam, "wt");
@@ -45,6 +54,10 @@ try {
   if (r2.status !== 0) hong(`bước trên bản cấy vi phạm thoát ${r2.status} — chỉ đo phải thoát 0`);
   if (!(so4(t2) > so4(t1))) hong(`số 4 trong tóm tắt không tăng khi cấy vi phạm (${so4(t1)} → ${so4(t2)})`);
   console.log(`ĐẠT không đỏ khi số xấu: cấy một nhập mã trái luật, bước vẫn thoát 0, số 4 trong tóm tắt ${so4(t1)} → ${so4(t2)}`);
+} catch (e) {
+  if (!(e instanceof Lech)) throw e;
+  console.log(`LỆCH ${e.message}`);
+  process.exitCode = 1;
 } finally {
   spawnSync("git", ["worktree", "remove", "--force", wt], { cwd: GOC });
   rmSync(tam, { recursive: true, force: true });
