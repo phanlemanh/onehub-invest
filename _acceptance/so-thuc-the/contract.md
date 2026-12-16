@@ -5,7 +5,7 @@ slug: so-thuc-the
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Manh Phan
 approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-so-thuc-the-design.md
@@ -108,3 +108,18 @@ Lệnh kiểm: một lượt đọc `information_schema` + `pg_constraint` (dư�
 - Tệp ngoài vùng `pipeline/so-thuc-the/**` mà hàng chạm: `CONTEXT.md` (khối «Tổ chức»), `pipeline/test-nua.json`,
   `pipeline/package.json` (danh sách `npm test`), `_acceptance/config.yaml` (bảy khoá `executors.script.so_thuc_the*`).
 - Phản biện context sạch 16/12: 0 P0, 3 P1, 2 P2 — đã sửa vào hợp đồng và bộ chấm (`gap-probe.md`).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
+  - Ngoài-1: Một dòng mô tả trong bộ chấm gọi sai tên ca thử, nên hồ sơ nghiệm thu có thể ghi phần kiểm chiều đỏ là không xác minh được; tính năng không đổi.
+  - Ngoài-3: Ở lượt chấm 2 và 3, hội đồng và người ký đọc câu hỏi phần định nghĩa bị cắt dở; lượt 4 đã chấm lại trên câu đủ, nhưng hai lượt trước vẫn nằm trong hồ sơ với câu cắt.
+  - Ngoài-4: Chạy bộ thử bằng tay với cờ CI bật mà quên chỉ DB riêng thì bộ thử nối vào kho dữ liệu thật của máy và tạo rồi xoá bảng, DB tạm ở đó; lệnh test chuẩn không bị.
+  - Ngoài-5: Cùng đường chạy tay ấy, máy thu có thể bị khoá bảng ngắn trong lúc bộ thử dựng và xoá; người dùng cuối không thấy gì.
+  - Ngoài-6: Bộ thử chạy mà không có kho dữ liệu thì 25 ca kiểm kho bị bỏ qua mà vẫn báo xanh.
+  - Ngoài-7: Bộ thử chạy DDL trên DB mà biến môi trường trỏ tới, không có rào theo tên DB, nên trỏ nhầm vào kho máy thu có thể tạm khoá một bảng quan trọng.
+  - Ngoài-9: Gọi bộ kiểm khối thuật ngữ qua đường dẫn tắt thì nó báo xanh mà không kiểm gì.
+  - Ngoài-10: Khi một tệp tài liệu hỏng hay mất, lệnh kiểm báo như thể sổ bị lệch thay vì báo hạ tầng lỗi.
+  - Ngoài-11: Thẻ Cổng Phạm vi nói không có từ vựng mới, trong khi hàng thêm thuật ngữ «Tổ chức» vào sổ từ vựng.
+  - Ngoài-12: Phần kiểm khoá của thực thể giữ ở tệp chưa có ca thử, nên làm hỏng nó sau này thì bài thử vẫn xanh.
+  - Ngoài-13: Bài thử chưa chứng minh kho thử hợp lệ luôn được nhận khi chạy ngoài CI, nên một lỗi chặn nhầm có thể lọt.
+  - Ngoài-14: Hồ sơ nói mọi kiểu tham chiếu được thử ở bốn trạng thái, nhưng một số kiểu chưa có ca thử.
+  - Ngoài-15: Một sổ đúng cú pháp nhưng sai hình dạng có thể làm lệnh kiểm chết bằng lỗi khó hiểu mà bài thử không bắt.
+  - Ngoài-17: Hai ca thử dùng dữ liệu tự dựng thay vì dữ liệu thật từ git như hồ sơ ghi, nên một số lỗi định dạng thực tế có thể lọt.
