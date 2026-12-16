@@ -3,10 +3,10 @@ schema_version: 1
 slug: thuoc-vong-phut
 feature: Lệnh đo chỉ đọc in độ trễ từ lúc bài S03 vào máy tới lúc tin đã làm giàu có trên API, chia bốn chặng (thu và nạp, thành tin, model đọc, lên cloud), p50 và p90 theo ngày
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Manh Phan
+decided_at: 2026-12-16T03:07:47Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -30,3 +30,9 @@ Vì sao: Mạnh nêu 15/12: bài thu được thì «sau 5-10 phút đã có m�
 - Kết quả nào là SỐNG: [đề xuất] Trên máy thu: lệnh in đủ bốn chặng cho 7 ngày; tổng bốn chặng khớp độ trễ đầu cuối của cùng tập tin; tin chưa qua bước model đọc được đếm riêng, không rơi khỏi mẫu; đầu ra chỉ mang mã S0x
 - Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên máy thu: lệnh in đủ bốn chặng cho 7 ngày; tổng bốn chặng khớp độ trễ đầu cuối của cùng tập tin; tin chưa qua bước model đọc được đếm riêng, không rơi khỏi mẫu; đầu ra chỉ mang mã S0x» khi hết timebox
 - Timebox: …
+
+## Ghi chú cổng
+
+Cổng Đáng gom cùng Cổng Phạm vi vào một lần trình (sổ quyết định dòng 2): máy mở vòng tới Cổng Phạm vi, `decision` để trống tới khi Mạnh trả lời. Khuyến nghị đã trình: build.
+
+Mạnh gõ ở phiên điều phối 2026-12-16, nguyên văn: «Duyệt cả ba theo khuyến nghị». Phiên điều phối chuyển lời này tới phiên giữ việc lúc 03:07Z và ghi rõ nó phủ ô Cổng Đáng còn trống của hồ sơ này; Cổng Phạm vi đã ký trước đó bằng `/acceptance-gate:approve thuoc-vong-phut duyệt`.
