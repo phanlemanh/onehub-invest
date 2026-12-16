@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: cong-anh-khong-giu-du-lieu
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8766cea614f8ea2f0092fa38794bd756267682b1
-human_signoff:
+human_signoff: Mạnh 2026-12-16
 ---
 
 # Evidence Report: cong-anh-khong-giu-du-lieu
@@ -90,7 +90,7 @@ human_signoff:
     - spec-alignment: PASS — một lời gọi generateText (hoiCong) luôn mang providerOptions: tuyChonGui(MA_GATEWAY[m]) và thêm reasoning "none" khi m là deepseek. Không có lời gọi thứ hai bỏ cờ. moHinh đi qua createGateway cho cả deepseek và glm; không có nhánh môi trường nào gọi thẳng Anthropic. Cổng ảnh gửi đúng cau_hoi cố định và một ảnh webp thu nhỏ, nằm trong điều luật 6 cho phép trên ba model được duyệt. Sổ ai_calls đặt trace là null và không ghi nội dung.
   required_evidence:
     - (judge không nêu bằng-chứng-thiếu)
-  human_override:  # chi nguoi ghi
+  human_override: Đạt — Mạnh 2026-12-16
 
 ### Lệnh suite (hồi quy)
 
