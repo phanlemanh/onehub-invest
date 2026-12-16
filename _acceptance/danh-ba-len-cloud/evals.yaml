@@ -1,0 +1,87 @@
+schema_version: 1
+slug: danh-ba-len-cloud
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dn4_view
+    expected: "exit 0; ma trận view trên DB thử: mỗi ô (toà thường, toà L4, căn active, căn gộp, căn chỉ S16, căn S09+S16, mã toà, mã căn, mã dự án) có một assert số dòng; luật thắng thuộc tính (fact > observed > khác, rồi mới nhất) đo trên cặp phát biểu cố ý mâu thuẫn. Chiều đỏ: bản sao view bỏ điều kiện retracted_at → ca 'luat-thang' đỏ với thông điệp ghim tên ca"
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/tests/danh-ba-len-cloud.itest.mjs]
+  - id: E2
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dn4_dem
+    expected: "exit 0; trên bản chép DB máy thu: registry_buildings = toà active ngoài L4 (913 ngày 16/12), registry_units = căn active ngoài toà L4 + căn gộp (310.392), registry_code_hashes = mã sống của vật thể trong bản chiếu; thuộc tính khớp luật thắng trên mẫu 200 căn rút ngẫu nhiên có hạt giống in ra. Chiều đỏ: số tính độc lập bằng SQL trên bảng gốc, lệch một dòng → exit 1 in tên view và hai số"
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dn4_sync
+    expected: "exit 0; cặp cùng fixture: bảng chiếu lành → soát sạch; cấy tên nguồn thật (rút từ bộ nạp tên nguồn của kho, không viết tay) vào building_name → lượt dừng ở pha gate trước khi tráo, thông điệp nêu bảng + cột + mã S0x, không in tên thật; cấy một mã nguồn sống vào building_name → lượt dừng ở pha gate, đối chứng sạch không dừng; cấy cột mới chữ mã vào bảng chiếu cloud giả → kiểm cột đỏ nêu bảng.cột"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dn4_sync
+    expected: "exit 0; một lượt với cloud giả chép trọn registry_units, registry_code_hashes (số dòng cloud = số view); cloud thiếu một bảng → một dòng «bỏ qua» nêu tệp DDL, bảng khác vẫn chép; cấy 1 dòng vào registry_aliases, field_assertions, offer_building, stg_x trên cloud giả → leakGate trả đúng bốn vi phạm (đối chứng: cloud giả sạch → 0 vi phạm)"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.dn4_ddl
+    expected: "exit 0; áp tệp DDL + tệp grant hai lần không lỗi; tập cột (tên, kiểu) mỗi bảng = tập cột view máy thu rút bằng information_schema, không viết tay; has_table_privilege anon/authenticated = false; mỗi câu route chạy EXPLAIN trên bảng chiếu có Index Scan. Chiều đỏ: bỏ một cột khỏi bản sao DDL → ca 'cot-khop' đỏ nêu cột"
+    paths: [docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql, docs/ops/cloud-grant-2026-12-16-danh-ba-api-sync-swap.sql, pipeline/tests/danh-ba-len-cloud-ddl.itest.mjs]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.dn4_api
+    expected: "exit 0; DB thử chỉ có bảng chiếu + asset_nodes, areas, offer_registry_link (assert to_regclass của năm bảng gốc là NULL trước khi gọi): bốn đường trả 200, khoá đúng BUILDING_KEY_NAMES/UNIT_KEY_NAMES/LOOKUP_KEY_NAMES; xoá lần lượt từng bảng chiếu → 503 DIRECTORY_UNAVAILABLE (một ca mỗi bảng); bộ test PB6 properties.test.ts, dong-ba-route.test.ts vẫn xanh"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/ten-toa.ts, data-api/test/properties-ban-chieu.test.ts, data-api/test/properties.test.ts]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.dn4_api
+    expected: "exit 0; trên DB chỉ có bảng chiếu (khoá HMAC thử đặt qua biến môi trường): project/building/unitNumber trùng một mã nguồn sống (mỗi nguồn S08, S09, S16 một ca) → 400 SOURCE_CODE_NOT_ACCEPTED; tên dự án, tên toà, mã căn thường → không 400 (đối chứng dương); /lookup tìm đúng unitKey qua băm phần số căn, hoa thường và khoảng trắng hai đầu không đổi kết quả; quét mọi cột text của ba bảng chiếu: 0 giá trị trùng một mã nguồn đã cấy; thiếu biến khoá → route 503 và cột băm không tính lại được bằng sha256 trơn (ca 'khoa')"
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts, db/migrations/*danh_ba_len_cloud*]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.dn4_view
+    expected: "exit 0; cặp cùng fixture: toà cao tầng lành → có trong hai view; cùng toà thêm một căn khai property_type=house → toà và mọi căn của nó vắng trong registry_buildings, registry_units, thông điệp ca ghim 'L4'"
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/tests/danh-ba-len-cloud.itest.mjs]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.dn4_sync
+    expected: "exit 0; cấy thẳng một dòng toà L4 vào bảng chiếu nguồn của sync (bỏ qua view) → soát L4 dừng lượt trước khi tráo, nêu building_key; không cấy → soát sạch; route trên DB thử trả 404 cho UPI của toà L4"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.dn4_api
+    expected: "exit 0; trên DB chỉ có bảng chiếu: activeListingCount của mỗi toà = số rút từ view registry_building_listing_counts dựng từ offer_building của cùng fixture (writer thật, không tính tay); tin không đang rao, tin gắn mức dự án, tin status khác 'gan' không được đếm (ba ca âm, mỗi ca có đối chứng dương cùng toà); view không có cột offer_id"
+    paths: [data-api/src/routes/properties.ts, data-api/test/properties-ban-chieu.test.ts]
+  - id: E11
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.dn4_dung
+    expected: "exit 0; trên bản chép DB máy thu, so route mới (bảng chiếu) với route PB6 cũ chép từ origin/main (bảng gốc) — writer thật, không SQL tự viết — cho cùng mẫu ≥ 50 toà và ≥ 200 căn (hạt giống in ra), mọi khoá phần tử; danh sách lệch được phép khai trong tệp trước khi chạy: complexName/subdivisionName/projectId của 173 toà đổi nút vùng, 25 toà L4 vắng; lệch ngoài danh sách → exit 1 in tên trường và khoá. Chiều đỏ: bản sao view đảo thứ tự S09/S08 → ca buildingName đỏ"
+    paths: [data-api/src/routes/properties.ts, db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.dn4_do
+    expected: "exit 0; do-danh-ba-cloud.mjs chạy với data-api máy thu và fixture: in số toà, số căn của bảng chiếu và mã HTTP của ba lời gọi mẫu (list theo dự án, một toà, lookup); data-api trả 503 → lệnh in 503 và exit 1 (chiều đỏ, thông điệp ghim 'DIRECTORY_UNAVAILABLE')"
+    paths: [pipeline/scripts/do-danh-ba-cloud.mjs, pipeline/scripts/do-danh-ba-cloud.test.mjs]
+  - id: E13
+    criterion: AC-10
+    executor: judgment
+    inputs: [_acceptance/danh-ba-len-cloud/ap.md, docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql]
+    question: "Tệp ap.md có đủ năm thứ cho từng việc cần lời riêng (DDL cloud, lượt sync đầu, deploy data-api): lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau — và cách lùi trong ap.md có khớp các bảng mà tệp DDL tạo không?"
+    expected: "PASS khi mỗi việc có đủ năm mục và cách lùi nêu đúng tên mọi bảng tệp DDL tạo"
+  - id: E14
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dn4_dem
+    expected: "exit 0; trên bản chép DB máy thu sau migration: mọi cột text của bốn view chiếu (đã chuẩn hoá hoa, bỏ khoảng trắng hai đầu) đối chiếu với toàn bộ mã nguồn sống rút từ registry_aliases (424.324 ngày 16/12) → 0 trùng; có trùng thì exit 1 in số trùng theo bảng.cột (không in giá trị)"
+    paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh]

@@ -1,0 +1,35 @@
+{
+  "feature_plain": "Đối tác gọi vnre.io tra được toà và căn theo mã nhà: hôm nay trả lỗi 503, sau lát này trả 913 toà và 310.390 căn, không mang mã hay tên nguồn ở dạng đọc được.",
+  "scope_plain": "Lát đầu chỉ làm phần tra toà, căn qua API; các phần khác của DN4 (danh bạ trên cloud) để lát sau.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ dựng trên máy thu bản chiếu toà, căn và mã nhà, với số dòng đúng như tính từ dữ liệu gốc."},
+    {"id": "AC-3", "p": "Sẽ đưa bản chiếu lên cloud mỗi lượt đồng bộ; cloud chưa có bảng thì lượt bỏ qua đúng bảng đó và báo một dòng."},
+    {"id": "AC-4", "p": "Sẽ có sẵn tệp tạo bảng trên cloud, áp hai lần không lỗi, người ngoài không đọc được."},
+    {"id": "AC-5", "p": "Sẽ cho API trả đủ bốn kiểu tra (toà theo dự án, một toà, một căn, tra căn theo mã) chỉ từ bản chiếu."},
+    {"id": "AC-6", "p": "Sẽ trả đúng như bản API máy thu Mạnh đã ký, trừ phân khu của 173 toà (theo phân khu hiệu lực) và 25 toà thấp tầng bị loại."},
+    {"id": "AC-7", "p": "Sẽ từ chối khi khách nhập mã của nguồn, và vẫn tra được căn theo mã căn khách biết."},
+    {"id": "AC-8", "p": "Sẽ giữ 25 «toà» thực chất là khu thấp tầng ở lại máy thu; cấy một toà như vậy thì lượt đồng bộ dừng."},
+    {"id": "AC-9", "p": "Sẽ đếm số tin đang rao theo toà đúng luật bản đã ký."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Chặn mọi mã nguồn và tên nguồn thật ở dạng đọc được lên cloud: cấy vào là lượt đồng bộ dừng trước khi ghi."},
+    {"id": "OOS-1", "p": "KHÔNG làm trang Danh bạ trên Ops cloud, thuộc tính dự án, trục, tin sơ cấp trong lát này."},
+    {"id": "OOS-2", "p": "KHÔNG đưa bảng gốc của danh bạ lên cloud và không nới rào chặn rò dữ liệu."},
+    {"id": "OOS-3", "p": "KHÔNG làm toà đã gộp (0 toà hôm nay) và không cho liệt kê căn trong một toà."},
+    {"id": "OOS-4", "p": "KHÔNG tự tạo bảng trên cloud, đồng bộ thật hay triển khai trong vòng này: mỗi việc chờ lời riêng của Mạnh."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Đã phủ mọi thứ API trả: toà, căn, mã nguồn, thuộc tính căn, số tin, phân khu (AC-1, AC-6, AC-7, AC-9)."},
+    {"i": 1, "p": "Đã phủ mọi chặng từ máy thu tới lời gọi trên vnre.io, mỗi chặng có một tiêu chí."},
+    {"i": 2, "p": "Đã phủ các ca hỏng: thiếu bảng, cấy tên nguồn, cấy mã, cấy toà thấp tầng, khách nhập mã nguồn, căn đã gộp."},
+    {"i": 3, "p": "Đã phủ bốn nguồn tạo nên danh bạ; riêng S16 chờ Mạnh quyết ở Hỏi-1."},
+    {"i": 4, "p": "Chưa có ca toà đã gộp vì hôm nay không có toà nào như vậy."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Số tin theo toà suýt đổi cách đếm so với bản đã ký mà không hỏi anh — đã sửa: giữ đúng cách đếm cũ."},
+    {"i": 1, "p": "Phép kiểm «đúng dữ liệu» suýt chỉ so với chính câu máy tự viết — đã sửa: so với bản API cũ đang chạy."},
+    {"i": 2, "p": "Chưa có phép quét dữ liệu thật tìm mã nguồn lọt vào tên toà — đã thêm phép quét và ca cấy mã."},
+    {"i": 3, "p": "Trang dự án Invest cũng đọc danh sách toà bị lọc — hoãn: 4 dự án bớt một phần toà, không dự án nào mất hết."},
+    {"i": 4, "p": "Băm trơn của mã căn ngắn dò ngược được — đã đổi khuyến nghị sang băm có khoá."}
+  ]
+}
