@@ -193,6 +193,11 @@ export function oPhanVi(p) {
   return tron1(p.so);
 }
 
+/** Bốn chặng (ms) của một tin đã có mốc kẹp: hiệu hai mốc kẹp liền nhau, chặng chưa tới là null. */
+export function changTin(t) {
+  return [1, 2, 3, 4].map((j) => (t.moc[j] == null || t.moc[j - 1] == null ? null : t.moc[j] - t.moc[j - 1]));
+}
+
 /** Tuổi (phút) của tin chưa tới ở chặng j (1..4; 0 = đầu cuối): giờ chạy trừ mốc kẹp liền trước, vắng thì mốc gần nhất đã có. */
 function tuoi(moc, j, luc) {
   for (let k = j === 0 ? 0 : j - 1; k >= 0; k--) if (moc[k] != null) return (luc - moc[k]) / PHUT;
@@ -205,15 +210,16 @@ function tuoi(moc, j, luc) {
  * Gộp các tin của một ngày vào máy. `tins` = [{moc, tho, kep, nhom}], `luc` = giờ chạy (ms).
  * Chặng j (1..4) = moc[j] − moc[j−1]; đầu cuối = M4 − M0 tính từ mốc thô, độc lập với kẹp.
  */
-export function tongNgay(ngay, tins, luc, khongLenApi = 0) {
+export function tongNgay(ngay, tins, luc, khongLenApi = 0, tinhChang = changTin) {
+  const cac = tins.map(tinhChang);
   const chang = CHANG.map((ten, i) => {
     const j = i + 1;
     const daToi = [];
     const chuaToi = [];
-    for (const t of tins) {
-      if (t.moc[j] != null) daToi.push((t.moc[j] - t.moc[j - 1]) / PHUT);
+    tins.forEach((t, x) => {
+      if (cac[x][i] != null) daToi.push(cac[x][i] / PHUT);
       else chuaToi.push(tuoi(t.moc, j, luc));
-    }
+    });
     return {
       ten,
       p50: oPhanVi(phanVi(daToi, chuaToi, 0.5)),
@@ -233,11 +239,10 @@ export function tongNgay(ngay, tins, luc, khongLenApi = 0) {
   const tongChang = [0, 0, 0, 0];
   for (const t of xong) {
     let s = 0;
-    for (let j = 1; j <= 4; j++) {
-      const d = t.moc[j] - t.moc[j - 1];
+    tinhChang(t).forEach((d, i) => {
       s += d;
-      tongChang[j - 1] += d;
-    }
+      tongChang[i] += d;
+    });
     const dc = t.tho[4] - t.tho[0];
     tongDauCuoi += dc;
     if (s !== dc) lech++;
@@ -341,9 +346,11 @@ export async function trongChiDoc(client, fn) {
   }
 }
 
-/** Đo trên một client đã nối. Trả {dongs, rows} — rows (mốc thô, có offer_id) chỉ cho test, không bao giờ in. */
-export async function doVongPhut(client, { ngays, luot, luc, homNay, promptVersion, hangSo }) {
-  const cau = docCau();
+/**
+ * Đo trên một client đã nối. Trả {dongs, rows, gioTransform} — rows (mốc thô, có offer_id) và gioTransform chỉ cho test, không
+ * bao giờ in. `cau` chỉ test truyền (bản câu đã sửa cho chiều đỏ); lệnh luôn đọc tệp 461.
+ */
+export async function doVongPhut(client, { ngays, luot, luc, homNay, promptVersion, hangSo, cau = docCau() }) {
   return trongChiDoc(client, async (c) => {
     const { rows: [bang] } = await c.query("SELECT to_regclass('silver_labels') IS NOT NULL AS co");
     if (!bang?.co) throw new KhongDoDuoc("không có bảng nhãn silver_labels");
@@ -355,7 +362,7 @@ export async function doVongPhut(client, { ngays, luot, luc, homNay, promptVersi
     ]);
     const { rows: [g] } = await c.query(cau["moc-transform"], [tu]);
     const gioTransform = (g?.gio ?? []).map(Number);
-    return { rows, dongs: dungBang(rows, { ngays, luot, gioTransform, luc: luc.getTime(), homNay }) };
+    return { rows, gioTransform, dongs: dungBang(rows, { ngays, luot, gioTransform, luc: luc.getTime(), homNay }) };
   });
 }
 
