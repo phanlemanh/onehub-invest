@@ -5,7 +5,9 @@ slug: danh-ba-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli, db]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-danh-ba-len-cloud-design.md
 ---
 
