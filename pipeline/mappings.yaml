@@ -1183,6 +1183,104 @@ api_extensions:
       land: "Unimproved Land"
       unknown: null      # «chưa biết» không gửi ra API (ADR-0013 §8)
       "": null
+  project:  # DN4 danh-ba-len-cloud — danh bạ dự án /v1/projects; dự án = nút project của danh bạ (ADR-0013 §2: SubdivisionName)
+    dd_version: "2.1"
+    checked_on: "2026-12-16"
+    keys:
+      projectId:
+        dd: null
+        rationale: "id nút dự án của kho (asset_nodes) — cùng khoá với ?project= của /v1/properties; DD có SubdivisionName (tên) nhưng không có khoá dự án"
+        migration: "không cột mới — dựng từ asset_nodes.id"
+        check: "không có — asset_nodes.id là khoá chính bigint"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      slug:
+        dd: null
+        rationale: "slug nút dự án như trang dự án của cổng Invest — DD không có định danh URL của dự án"
+        migration: "không cột mới — asset_nodes.slug"
+        check: "không có — chữ ASCII kebab-case do bộ dựng danh bạ sinh"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      buildingCount:
+        dd: null
+        rationale: "số toà của dự án trong danh bạ VNRE (bằng meta.total của /v1/properties?project=) — khác NumberOfBuildings của DD (số toà chủ đầu tư công bố, resource Property)"
+        migration: "không cột mới — đếm registry_buildings theo nút dự án hoặc phân khu con"
+        check: "không có — số đếm, luôn ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-12"
+      subzoneCount:
+        dd: null
+        rationale: "số phân khu của dự án — DD không có cấp phân khu đếm được"
+        migration: "không cột mới — dựng từ project_public_profiles.subzone_count"
+        check: "không có — số đếm, null khi không hồ sơ"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      legalStatus:
+        dd: null
+        rationale: "pháp lý công bố (vd «Sở hữu lâu dài») — DD 2.1 không có trường pháp lý dự án; đặc trưng VN"
+        migration: "không cột mới — dựng từ project_public_profiles.legal_status (S08, chữ tự do)"
+        check: "không có — chữ tự do, null khi không công bố"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      projectScale:
+        dd: null
+        rationale: "quy mô dự án công bố (diện tích, chữ tự do) — DD không có trường quy mô cộng đồng dạng chữ"
+        migration: "không cột mới — dựng từ project_public_profiles.project_scale"
+        check: "không có — chữ tự do"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      salesStatus:
+        dd: null
+        rationale: "tình trạng mở bán của dự án (OnSale) — DD không có trạng thái bán ở mức dự án"
+        migration: "không cột mới — dựng từ project_public_profiles.sales_status"
+        check: "view 164 chỉ sinh OnSale hoặc null"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      builderPriceMinVnd:
+        dd: null
+        rationale: "giá chủ đầu tư thấp nhất (đồng) — DD không có khoảng giá chủ đầu tư; công khai theo lời Mạnh 08/11"
+        migration: "không cột mới — dựng từ project_public_profiles.cdt_price_min_vnd"
+        check: "không có — numeric ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      builderPriceMaxVnd:
+        dd: null
+        rationale: "giá chủ đầu tư cao nhất (đồng)"
+        migration: "không cột mới — dựng từ project_public_profiles.cdt_price_max_vnd"
+        check: "không có — numeric ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      builderPriceAsOf:
+        dd: null
+        rationale: "ngày của giá chủ đầu tư (YYYY-MM-DD)"
+        migration: "không cột mới — dựng từ project_public_profiles.cdt_price_as_of"
+        check: "kiểu date"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      inventoryTotal:
+        dd: null
+        rationale: "tổng số căn của quỹ căn chủ đầu tư — DD không có quỹ căn"
+        migration: "không cột mới — dựng từ project_public_profiles.inventory_total"
+        check: "không có — số đếm ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      inventoryAvailable:
+        dd: null
+        rationale: "số căn còn trong quỹ căn chủ đầu tư"
+        migration: "không cột mới — dựng từ project_public_profiles.inventory_available"
+        check: "không có — số đếm ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+      inventoryAsOf:
+        dd: null
+        rationale: "ngày của số quỹ căn (YYYY-MM-DD)"
+        migration: "không cột mới — dựng từ project_public_profiles.inventory_as_of"
+        check: "kiểu date"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts DN4-AC-11"
+    local_values:
+      city: "tên phường/xã — địa chỉ VN từ 07/2025 chỉ còn phường/xã + tỉnh (ADR-0013 §4)"
+      developmentStatus: "chữ tự do của nguồn (vd Complete), chưa đổi sang lookup DevelopmentStatus của DD"
   # --------------------------------------------------------------------------
   # EXTENSION CỦA API — khoá phần tử Listing của data-api không có field DD 2.1 tương đương (danh sách khoá:
   # data-api/src/contract/listing.ts, resource "extension"). Mỗi mục đủ sáu điều kiện ADR-0011 Quyết định 3:

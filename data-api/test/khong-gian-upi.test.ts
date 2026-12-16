@@ -25,6 +25,9 @@ if (!tenDb.includes("_suite_")) {
 }
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
+// DN4: route đọc bản chiếu (view 173) — khoá HMAC thử cho route và view, đặt trước khi import client.
+const { datKhoaThu } = await import("./ban-chieu-db.js");
+datKhoaThu();
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -129,8 +132,9 @@ async function diTron(): Promise<{ loi: string[]; so: number; toa: string[] }> {
   quet(dc, c.than);
   const dg = `/v1/properties/${encodeURIComponent(upiMoi(T9))}`;
   const g = await goi(dg);
-  if (g.status !== 404 || g.than.error?.code !== "MERGED" || typeof g.than.error?.mergedInto !== "string")
-    loi.push(`PB37 toà gộp không báo MERGED kèm mergedInto: ${dg} ${g.status} ${g.than.error?.code ?? "-"}`);
+  // DN4 (danh-ba-len-cloud, ngoài phạm vi «toà merged trên cloud»): bản chiếu chỉ có toà active, toà gộp → 404 NOT_FOUND.
+  if (g.status !== 404 || g.than.error?.code !== "NOT_FOUND")
+    loi.push(`PB37 toà gộp (ngoài bản chiếu DN4) không 404 NOT_FOUND: ${dg} ${g.status} ${g.than.error?.code ?? "-"}`);
   quet(dg, g.than);
   return { loi, so, toa };
 }
@@ -143,11 +147,11 @@ export function rutCheck(van: string, ten: string): string | null {
 test("PB37-AC-4 /v1/properties trả khuôn mới", async () => {
   const loi: string[] = [];
 
-  // 1. Mọi mã nhà trả ra khớp khuôn mới (không rỗng: 2 toà × (danh sách + chi tiết) + căn + toà gộp (+ mergedInto)).
+  // 1. Mọi mã nhà trả ra khớp khuôn mới (không rỗng: 2 toà × (danh sách + chi tiết) + căn; toà gộp ngoài bản chiếu DN4).
   const tron = await diTron();
   loi.push(...tron.loi);
   assert.deepEqual(bangTap(tron.toa), bangTap([upiMoi(T1), upiMoi(T2)]), "PB37 danh sách không ra đúng hai toà cấy");
-  if (tron.so < 6) loi.push(`PB37 soát quá ít mã nhà: ${tron.so}`);
+  if (tron.so < 5) loi.push(`PB37 soát quá ít mã nhà: ${tron.so}`);
   console.log(`PB37 số mã nhà đã soát: ${tron.so}`);
 
   // 2. Mã khuôn cũ nhận 404 như mọi mã lạ khuôn mới — cùng status, cùng thân lỗi, ở chi tiết toà và chi tiết căn.
