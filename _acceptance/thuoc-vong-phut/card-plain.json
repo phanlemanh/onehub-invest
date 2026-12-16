@@ -1,0 +1,33 @@
+{
+"feature_plain": "Một lệnh chỉ đọc chạy trên máy thu, in mỗi ngày một bài S03 mất bao lâu từ lúc vào máy tới lúc thành tin đã làm giàu trên API, chia bốn chặng, kèm p50 và p90.",
+"will_do": [
+ {"id":"AC-1","p":"Sẽ in một bảng cho mỗi ngày vào máy (giờ VN): số tin, p50 và p90 của bốn chặng và của cả đường đi."},
+ {"id":"AC-2","p":"Sẽ đặt năm mốc cho mỗi tin theo một luật cố định: vào máy, đóng lượt thu, thành tin, model đọc xong, lên cloud xong."},
+ {"id":"AC-3","p":"Sẽ cộng bốn chặng ra đúng độ trễ cả đường đi của cùng tập tin, và in dòng kiểm tổng đó."},
+ {"id":"AC-4","p":"Sẽ giữ tin chưa xong trong mẫu và đếm riêng ba nhóm: chưa thành tin, chưa được model đọc, chờ lên cloud."},
+ {"id":"AC-5","p":"Sẽ chỉ đo đúng những tin S03 mà đường lên cloud thật sự đẩy lên API; tin chỉ có ảnh được đếm riêng là không lên API."},
+ {"id":"AC-6","p":"Sẽ phán từng ngày trọn so với đích anh chốt ở cổng này; ngày vượt đích hoặc còn tin chưa tới thì báo đỏ."},
+ {"id":"AC-7","p":"Sẽ KHÔNG ghi gì vào DB, không chạm cloud, không chạy lượt đẩy dữ liệu; đầu ra chỉ có mã nguồn S0x, không tên nguồn thật."},
+ {"id":"AC-8","p":"Sẽ chạy trên DB máy thu thật và in đủ bốn chặng cho 7 ngày, có ít nhất một ngày có tin đã xong cả đường."}
+],
+"scope_plain": "Những việc dưới đây cố ý để ngoài vòng này:",
+"wont_do": [
+ {"id":"OOS-1","p":"Không gắn lịch chạy hằng ngày, không đẩy số lên trang vận hành: thêm việc nền mới cần lời riêng của anh."},
+ {"id":"OOS-2","p":"Không thêm cột giờ nạp vào bảng nạp của bộ thu: đó là lối khác của Hỏi-2, thành việc riêng nếu anh chọn."},
+ {"id":"OOS-3","p":"Không đo S06 hay nguồn khác."},
+ {"id":"OOS-4","p":"Không làm nhanh chặng nào; vòng này chỉ đo."},
+ {"id":"OOS-5","p":"Không đo thời gian chờ người duyệt."},
+ {"id":"OOS-6","p":"Không sửa thước đo cũ đến Invest (TT1); vòng này dùng lại nó."}
+],
+"coverage_plain": [
+ {"i":0,"p":"Các trục phủ ca là năm mốc và cách mỗi bảng nối với nhau; số đếm từng ô phải đo trên máy thu (đã soạn sẵn câu đếm chỉ đọc), không ô nào điền bằng dữ liệu viết tay."},
+ {"i":1,"p":"Không chạy bước quét hình thái: các trục rút thẳng từ năm mốc, sổ quyết định ghi lý do."}
+],
+"gap_probe_plain": [
+ {"i":0,"p":"Mốc «model đọc xong» ban đầu không phân biệt được tin model đọc mà không đổi gì với tin đã đọc nhưng chưa được áp vào tin. Đã sửa: mốc lấy lúc phát biểu của model có trên tin, không có thì lúc lượt làm tin kế tiếp chạy, chưa có thì xếp «chưa đọc»; giờ ghi sớm hơn lúc lưu hẳn tối đa một lượt làm tin, đã khai trong thiết kế."},
+ {"i":1,"p":"Phép thử trên máy thu ban đầu chấp nhận cả trường hợp mọi ngày đều «chưa tới», và dữ liệu thử cấy nhãn đọc bằng tay. Đã sửa: phép thử đòi ít nhất một ngày có tin xong và số nhãn đọc khớp; dữ liệu thử ghi nhãn qua đúng đường ghi của bộ đọc."},
+ {"i":2,"p":"Lệnh mượn luật lọc tin từ chương trình đẩy dữ liệu lên cloud mà chưa có gì bảo đảm việc mượn không vô tình chạy lượt đẩy. Đã sửa: thêm phép kiểm nạp luật lọc không mở kết nối cloud, không ghi nhật ký đẩy."},
+ {"i":3,"p":"Hợp đồng chưa ghi cả hai lối của Hỏi-2 trong khi dữ liệu thử đã theo lối khuyến nghị. Đã sửa: tiêu chí AC-2 ghi đủ hai lối và lối khác đổi gì."},
+ {"i":4,"p":"Chưa định nghĩa tin chưa tới đã chờ bao lâu ở từng chặng, và giờ chạy không cố định được khi thử. Đã sửa: tuổi tính từ mốc liền trước tới giờ chạy, giờ chạy cố định được khi thử, thêm ca quanh nửa đêm."}
+]
+}

@@ -1,0 +1,59 @@
+schema_version: 1
+feature_slug: thuoc-vong-phut
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.bt22_e1
+    expected: "exit 0; DB thử dựng từ migration (db-thu --chay-trong), cấy tin S03 qua hai ngày vào máy (giờ VN) với đủ năm mốc: bài stg_zalo_posts (posted_at, captured_at), dữ kiện trường, nhãn đọc gộp silver_labels, phát biểu e2_llm sau nhãn; một tin gộp từ hai bài; đoạn nhật ký sync là đoạn cắt từ log thật đã ghim của TT1 rồi dời giờ (không soạn tay); n, p50, p90 của bốn chặng và đầu cuối mỗi ngày bằng đáp án tính tay ghi trong test. Chiều đỏ: cùng bộ đồ thử, dời posted_at của bài sớm nhất trong tin hai bài 10 phút → ca đỏ ghim tên «chặng 1 p50 <ngày>»"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.bt22_e2
+    expected: "exit 0; trên cùng DB thử, với mọi tin đạt cả mẫu BT22 lẫn VISIBLE của TT1: mốc vào máy và thành tin của 461 bằng dang và san_sang của 460 từng tin (chạy chính tệp 460 với tham số TT1, so tập (tin, mốc)); nhãn cấy qua bộ ghi thật (câu ghi nhãn của agent/src/enrich nạp bằng tsx, prompt_version = PROMPT_VERSION nhập từ prompt.ts), không soạn dòng tay; ma trận mốc model đọc viết trước: {nhãn đọc gộp có/không} × {phát biểu model sau nhãn có/không/chỉ trước nhãn} × {lượt transform sau nhãn có/chưa} × {nhãn prompt khác, JSON hỏng, nguồn khác} — mỗi ca một assert giờ M3 hoặc nhóm «chưa đọc», kèm ca «nhãn có, không phát biểu, chưa lượt transform sau nhãn» → chưa đọc; mốc API = lượt đầu có bat_dau ≥ M3, kể cả ca bằng giây, SYNC FAIL bỏ. Chiều đỏ: bản SQL tính nhãn prompt khác → ca đỏ ghim «nhãn khác đọc gộp»; M2 lấy max thay min → ca đỏ ghim «lệch TT1 san_sang»"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*, pipeline/sql/460_thuoc-do-tre.sql, scripts/thuoc-dang-den-invest.mjs, agent/src/enrich/doc-gop-s03/**, agent/src/enrich/doc-toan-bo.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.bt22_e3
+    expected: "exit 0; trên DB thử có tin đúng thứ tự và tin đảo thứ tự ở chặng 2 và chặng 3: mọi tin đã xong có tổng bốn chặng = đầu cuối tính từ mốc thô (lệch 0); dòng in trung bình đầu cuối = tổng trung bình bốn chặng (± 0,1′); số tin bị kẹp đúng từng chặng. Chiều đỏ: bỏ kẹp ở chặng 3 (lấy mốc thô) → ca đỏ ghim «lệch tổng» với số tin lệch = số tin đảo đã cấy"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.bt22_e4
+    expected: "exit 0; trên DB thử cấy một tin thiếu mốc thành tin, một tin chưa có nhãn, một tin đã đọc mà chưa có lượt sync sau, cùng các tin đã xong: bốn nhóm đếm đúng, tổng bằng n; n gồm cả tin chưa xong; giờ chạy cố định bằng THUOC_VONG_PHUT_LUC; phân vị: ma trận viết trước {chặng 1, 2, 3, 4, đầu cuối} × {tỉ lệ chưa tới 0 %, 40 %, 60 %, 100 %} × {p50, p90} — mỗi ô một assert số hoặc chuỗi «> X′ (chưa tới)» với X = giờ chạy trừ mốc đã kẹp liền trước, nhỏ nhất trên các tin chưa tới. Chiều đỏ: lọc bỏ tin chưa đọc khỏi mẫu → ca đỏ ghim «rơi khỏi mẫu» (n giảm, p50 ra số thay vì chưa tới)"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.bt22_e5
+    expected: "exit 0; trên DB thử cấy tin S03 sale, rent_lt, rent_st, tin S03 chỉ-ảnh (có trong s03_image_offer_ids), tin S06: tập mã tin của mẫu bằng tập mà IMAGE_ONLY_ROWS.sale_offers nhập từ pipeline/sync-cloud.mjs cộng điều kiện source = S03, kind sale/rent_lt trả về trên cùng DB (so tập); số «không lên API» = số tin chỉ-ảnh đã cấy. Chiều đỏ: bản sao sync-cloud.mjs đổi vị từ IMAGE_ONLY_ROWS.sale_offers → ca đỏ ghim «vị từ sync-cloud»"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.bt22_e6
+    expected: "exit 0; ma trận phán viết trước {p50 đạt/vượt/chưa tới} × {p90 đạt/vượt/chưa tới} × {trọn ngày, hôm nay, rỗng} = 27 ca, mỗi ca một assert nhãn + mã thoát gộp; biên bằng đích là xanh; ca giờ chạy 23:59 và 00:01 giờ VN (THUOC_VONG_PHUT_LUC) nhận đúng hôm nay; --json trên cùng dữ liệu JSON.parse được, đủ trường, cùng mã thoát (thử cả ca đỏ); bốn ca CLI lỗi (DATABASE_URL cổng chết, CLOUD_SYNC_LOG vắng, log chỉ SYNC FAIL, cờ lạ) mỗi ca thoát 2, đúng một dòng stderr, stdout rỗng. Chiều đỏ: ô hôm nay vượt đích mà mã thoát ra 1 → ca đỏ ghim «dở ngày không tính»; log rỗng mà thoát 0 → ca đỏ ghim «không đo được»"
+    paths: [scripts/thuoc-vong-phut/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.bt22_e7
+    expected: "exit 0; bộ đồ thử cấy offer_id, post_id, tên và SĐT người bán, chữ bài có dấu, tên nhóm; stdout + stderr của bảng, JSON và ca lỗi không chứa chuỗi nào trong số đó, mã nguồn duy nhất là S03; trong giao dịch đo SHOW transaction_read_only = on và một câu INSERT qua cùng hàm chạy báo lỗi read-only; chạy lệnh với biến kết nối cloud trỏ cổng chết và CLOUD_SYNC_LOG là bản chép: bản chép giữ nguyên kích thước, băm và mtime, không lời nối cloud nào. Chiều đỏ: in thêm offer_id → ca đỏ ghim «lộ mã tin»; bản sao sync-cloud.mjs chạy thân ở cấp module → ca đỏ ghim «nạp vị từ chạy sync»"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.bt22_e8
+    expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc, với nhật ký sync thật: có dòng cho 7 ngày trọn của S03, mỗi dòng có đủ bốn chặng (số hoặc «chưa tới»), xong dưới 120 s; mọi ngày số tin lệch tổng = 0 và tổng bốn nhóm = n; mọi ngày trọn in p50 chặng model đọc là số ≥ 60′ hoặc «chưa tới» (bước đọc còn chạy ở lượt 00:00; số dưới 60′ khi lịch chưa đổi là dấu tin chưa đọc bị cắt khỏi mẫu); đầu ra không có mã nguồn nào ngoài S03 (so với mọi mã S0x). mọi ngày trọn từ D-3 trở về trước có nhóm xong > 0; số nhãn khớp vị từ của 461 bằng số nhãn đọc gộp (prompt_version = PROMPT_VERSION nhập từ prompt.ts, json_ok) đếm độc lập. Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»; vị từ nhãn đổi cho trượt hết → eval đỏ ghim «không nhãn nào khớp»"
+    paths: [scripts/thuoc-vong-phut/**, pipeline/sql/461_*, agent/src/enrich/doc-gop-s03/prompt.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
