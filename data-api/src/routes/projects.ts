@@ -118,9 +118,9 @@ projectsRoute.get("/", async (c) => {
 
 projectsRoute.get("/:id", async (c) => {
   const id = c.req.param("id").trim();
-  if (await laMaNguon([id])) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng projectId");
-  if (!/^[0-9]{1,18}$/.test(id)) return loi(c, 404, "NOT_FOUND", "Không có dự án này");
-  const d = (await tapDuAn()).find((x) => x.phanTu.projectId === Number(id));
+  // projectId của danh bạ thắng mã nguồn trùng chữ (mã dự án của nguồn có thể là dãy số, view 174): tìm dự án trước, rồi mới soát.
+  const d = /^[0-9]{1,18}$/.test(id) ? (await tapDuAn()).find((x) => x.phanTu.projectId === Number(id)) : undefined;
+  if (!d && (await laMaNguon([id]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng projectId");
   if (!d) return loi(c, 404, "NOT_FOUND", "Không có dự án này");
   return c.json({ data: d.phanTu });
 });

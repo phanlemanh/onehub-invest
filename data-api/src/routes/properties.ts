@@ -131,7 +131,8 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   const tenPhuong = new Map<string, string>();
   if (moiKhu.length) {
     const { rows } = await pool.query(
-      `SELECT id, name FROM areas WHERE id = ANY($1) AND region_type = 'ward'`,
+      // Phường/xã: `submarket` trong dữ liệu thật (3.321 dòng, 16/12), `ward` ở dữ liệu thử cũ của PB6 — nhận cả hai.
+      `SELECT id, name FROM areas WHERE id = ANY($1) AND region_type IN ('submarket', 'ward')`,
       [moiKhu],
     );
     for (const r of rows) tenPhuong.set(String(r.id), String(r.name));
@@ -238,13 +239,26 @@ export async function toaCuaDuAn(duAnId: number): Promise<string[]> {
   return rows.map((r) => String(r.building_key));
 }
 
+/**
+ * Id nút dự án của chính danh bạ thắng mã nguồn trùng chữ: mã dự án của nguồn có thể là một dãy số trùng id nút (view 174 đưa mã
+ * dự án vào registry_code_hashes). Trả nút khi `vao` là id nút dự án có thật, không thì null — khi đó mới soát mã nguồn.
+ */
+async function idNutThang(vao: string): Promise<{ id: number } | null> {
+  if (!/^[0-9]{1,18}$/.test(vao)) return null;
+  const d = await duAnTheo(vao);
+  return d && d !== "mo-ho" ? d : null;
+}
+
 propertiesRoute.get("/", async (c) => {
   const project = (c.req.query("project") ?? "").trim();
   if (!project) return loi(c, 400, "BAD_REQUEST", "Cần ?project=<id nút hoặc tên dự án>");
-  if (await laMaNguon([project])) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng id nút hoặc tên dự án");
+  const nut = await idNutThang(project);
+  if (!nut && (await laMaNguon([project]))) {
+    return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng id nút hoặc tên dự án");
+  }
   const limit = Math.min(TRAN_LIMIT, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
   const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
-  const duAn = await duAnTheo(project);
+  const duAn = nut ?? (await duAnTheo(project));
   if (duAn === "mo-ho") return loi(c, 400, "AMBIGUOUS_PROJECT", "Tên dự án khớp nhiều dự án — dùng id nút");
   const keys = duAn ? await toaCuaDuAn(duAn.id) : [];
   const trang = keys.slice(offset, offset + limit);
@@ -259,11 +273,12 @@ propertiesRoute.get("/lookup", async (c) => {
   if (!project || !building || !unitNumber.trim()) {
     return loi(c, 400, "BAD_REQUEST", "Cần đủ ?project=, ?building=, ?unitNumber=");
   }
-  if (await laMaNguon([project, building, unitNumber])) {
+  const nut = await idNutThang(project);
+  if (await laMaNguon(nut ? [building, unitNumber] : [project, building, unitNumber])) {
     return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án, tên toà và mã căn");
   }
   const rong = () => c.json({ data: [], meta: { total: 0 } });
-  const duAn = await duAnTheo(project);
+  const duAn = nut ?? (await duAnTheo(project));
   if (duAn === "mo-ho") return loi(c, 400, "AMBIGUOUS_PROJECT", "Tên dự án khớp nhiều dự án — dùng id nút");
   if (!duAn) return rong();
   const toaDuAn = await toaCuaDuAn(duAn.id);

@@ -687,17 +687,27 @@ SELECT u.unit_key, u.building_key, u.floor, u.status, u.merged_into,
 CREATE OR REPLACE VIEW registry_code_hashes AS
 WITH k AS (SELECT nullif(current_setting('onehub.danh_ba_khoa', true), '') AS khoa),
      ma AS (
-       SELECT a.object_key, a.object_key AS building_key, a.value
+       SELECT a.object_key, a.object_key AS building_key, a.value, true AS co_can
          FROM registry_aliases a
          JOIN registry_buildings rb ON rb.building_key = a.object_key
         WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
        UNION ALL
-       SELECT a.object_key, ru.building_key, a.value
+       SELECT a.object_key, ru.building_key, a.value, true
          FROM registry_aliases a
          JOIN registry_units ru ON ru.unit_key = a.object_key AND ru.status = 'active'
-        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$')
-SELECT encode(hmac(upper(btrim(ma.value)), k.khoa, 'sha256'), 'hex') AS code_hmac,
-       CASE WHEN btrim(split_part(ma.value, '/', 2)) <> ''
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+       UNION ALL
+       -- Mã của nút dự án, phân khu (`du_an/<mã>`, khoá `node:<id>`) — migration 174. Lược đồ mẫu không có bảng trục nên không có
+       -- nhánh mã trục của bản máy thu.
+       SELECT a.object_key, NULL::text, regexp_replace(btrim(a.value), '^du_an/', '', 'i'), false
+         FROM registry_aliases a
+         JOIN asset_nodes n ON a.object_key = 'node:' || n.id
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+          AND n.node_type IN ('project', 'subzone')
+          AND btrim(regexp_replace(btrim(a.value), '^du_an/', '', 'i')) <> '')
+SELECT DISTINCT
+       encode(hmac(upper(btrim(ma.value)), k.khoa, 'sha256'), 'hex') AS code_hmac,
+       CASE WHEN ma.co_can AND btrim(split_part(ma.value, '/', 2)) <> ''
             THEN encode(hmac(upper(btrim(split_part(ma.value, '/', 2))), k.khoa, 'sha256'), 'hex') END AS unit_code_hmac,
        ma.object_key, ma.building_key
   FROM ma CROSS JOIN k

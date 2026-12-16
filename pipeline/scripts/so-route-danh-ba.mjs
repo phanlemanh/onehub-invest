@@ -12,16 +12,17 @@
 //   1. toà đổi nút vùng (v_toa_nut_vung.region_node_id khác buildings.region_node_id): khoá complexName, subdivisionName, projectId,
 //      city; toà vào/ra danh sách ?project= của dự án cũ/mới; /lookup theo dự án cũ trả rỗng ở bản mới.
 //   2. toà L4 (v_toa_l4): bản mới 404 NOT_FOUND ở chi tiết toà và chi tiết căn, vắng khỏi danh sách, /lookup rỗng.
+//   3. (vòng 2, ghi sổ trước lượt chấm) city: route cũ null vì lọc phường bằng `ward`; route mới có tên phường `submarket`.
 // Lệch khác: in «<loại đường> <khoá>» (không giá trị, không đường dẫn — đường tra căn mang mã nguồn), thoát 1.
 // Chỉ in số đếm và tên khoá.
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import pg from "pg";
 
-import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
 
 export const KHOA_DOI_NUT = ["complexName", "subdivisionName", "projectId", "city"];
 
@@ -40,7 +41,10 @@ export function soTraLoi(cu, moi, boQua = new Set()) {
     const y = b[i] ?? {};
     for (const k of new Set([...Object.keys(x ?? {}), ...Object.keys(y)])) {
       if (JSON.stringify(x?.[k] ?? null) !== JSON.stringify(y[k] ?? null) || !(k in (x ?? {})) || !(k in y)) {
-        lech.push({ khoa: k, duocPhep: boQua.has(k) });
+        // Lệch thứ ba được phép (khai ở sổ quyết định vòng 2, trước lượt chấm): route cũ lọc phường bằng `ward` — loại không có trong
+        // areas — nên city luôn null; route mới đọc `submarket`. Chỉ nhận chiều null → có tên, không nhận đổi tên này sang tên khác.
+        const suaCity = k === "city" && (x?.[k] ?? null) === null && typeof y[k] === "string" && y[k] !== "";
+        lech.push({ khoa: k, duocPhep: boQua.has(k) || suaCity, city: suaCity });
       }
     }
   });
@@ -81,10 +85,9 @@ async function main() {
   delete process.env.DATA_API_KEYS;
   delete process.env.DATA_API_AUTH;
 
-  await ap172NeuCu(url0);
+  await apDanhBaCloud(url0);
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
-  await c.query(readFileSync(new URL("../../db/migrations/173_danh_ba_len_cloud.sql", import.meta.url), "utf8"));
   const hat = process.env.DN4_HAT || randomBytes(4).toString("hex");
   console.log(`so-route-danh-ba: hạt giống DN4_HAT=${hat}`);
 
@@ -139,7 +142,7 @@ async function main() {
     return r;
   };
 
-  const dem = { toa: 0, can: 0, du_an: 0, tra_can: 0, phep_doi_nut: 0, phep_l4: 0 };
+  const dem = { toa: 0, can: 0, du_an: 0, tra_can: 0, phep_doi_nut: 0, phep_l4: 0, phep_city: 0 };
   const chan = new Map();
   const ghiChan = (loai, khoa) => chan.set(`${loai} ${khoa}`, (chan.get(`${loai} ${khoa}`) ?? 0) + 1);
   const xet = (loai, key, cuR, moiR) => {
@@ -148,7 +151,8 @@ async function main() {
       return;
     }
     for (const x of soTraLoi(cuR, moiR, doiNut.has(key) ? new Set(KHOA_DOI_NUT) : new Set())) {
-      if (x.duocPhep) dem.phep_doi_nut++;
+      if (x.city) dem.phep_city++;
+      else if (x.duocPhep) dem.phep_doi_nut++;
       else ghiChan(loai, x.khoa);
     }
   };
@@ -231,7 +235,7 @@ async function main() {
 
   const soChan = [...chan.values()].reduce((s, n) => s + n, 0);
   console.log(`so-route-danh-ba: mẫu ${dem.toa} toà (L4 trong mẫu: ${toaMau.filter((t) => t.la_l4).length}), ${dem.can} căn, ${dem.du_an} dự án, ${dem.tra_can} lời tra căn`);
-  console.log(`so-route-danh-ba: lệch được phép — đổi nút vùng ${dem.phep_doi_nut}, toà L4 ${dem.phep_l4}; lệch chặn ${soChan}`);
+  console.log(`so-route-danh-ba: lệch được phép — đổi nút vùng ${dem.phep_doi_nut}, toà L4 ${dem.phep_l4}, city null → tên phường ${dem.phep_city}; lệch chặn ${soChan}`);
   for (const [k, n] of chan) console.log(`  CHẶN ${k} ×${n}`);
   if (dem.toa < 50 || dem.can < 200) {
     console.error(`so-route-danh-ba: mẫu thiếu (${dem.toa} toà, ${dem.can} căn; cần ≥ 50, ≥ 200)`);
@@ -244,7 +248,7 @@ async function main() {
   process.exit(soChan > 0 ? 1 : 0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
     console.error(`so-route-danh-ba: lỗi — ${e?.message ?? e}`);
     process.exit(1);

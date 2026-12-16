@@ -10,9 +10,10 @@
 //   --mau-can    một căn đã biết để tra (/v1/properties/lookup); có mà tra ra 0 căn thì thoát 1.
 //   --dem-db     đếm thêm trên DATABASE_URL (chỉ đọc): toà của registry_buildings, căn active của registry_units.
 //
-// Mỗi đường in một dòng `<tên> <HTTP> <meta.total|->`. Gặp 503 thì in mã lỗi (DIRECTORY_UNAVAILABLE…) và thoát 1. Không in khoá,
-// không in giá trị mã căn.
-import { pathToFileURL } from "node:url";
+// Mỗi đường in một dòng `<tên> <HTTP> <meta.total|->`. Thoát 1 khi: một lời gọi không trả 200 (in kèm mã lỗi, vd DIRECTORY_UNAVAILABLE),
+// lời gọi hỏng mạng, không có dự án nào có toà, căn mẫu tra rỗng, hay `--dem-db` mà thiếu DATABASE_URL. Không in khoá, không in mã căn.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 function thamSo(argv) {
   const lay = (ten, macDinh) => {
@@ -34,11 +35,18 @@ export async function doDanhBa({ base, khoa, mauDuAn, mauCan, demDb = false, dbU
   let ma = 0;
   const goc = String(base).replace(/\/+$/, "");
   const goi = async (ten, duong) => {
-    const r = await fetchFn(`${goc}${duong}`, { headers: khoa ? { Authorization: `Bearer ${khoa}` } : {} });
+    let r;
+    try {
+      r = await fetchFn(`${goc}${duong}`, { headers: khoa ? { Authorization: `Bearer ${khoa}` } : {} });
+    } catch (e) {
+      dong.push(`${ten} loi-mang ${e?.cause?.code ?? e?.name ?? "?"}`);
+      ma = 1;
+      return { status: 0, than: null };
+    }
     const than = await r.json().catch(() => null);
     const tong = than?.meta?.total ?? "-";
     dong.push(`${ten} ${r.status} ${tong}${r.status !== 200 && than?.error?.code ? ` ${than.error.code}` : ""}`);
-    if (r.status === 503) ma = 1;
+    if (r.status !== 200) ma = 1;
     return { status: r.status, than };
   };
 
@@ -51,10 +59,16 @@ export async function doDanhBa({ base, khoa, mauDuAn, mauCan, demDb = false, dbU
   if (duAn) {
     const ds = await goi("toa-theo-du-an", `/v1/properties?project=${duAn.projectId}&limit=1`);
     toaDau = ds.than?.data?.[0] ?? null;
-  } else dong.push("toa-theo-du-an bỏ qua — không có dự án có toà");
+  } else {
+    dong.push("toa-theo-du-an: không có dự án nào có toà");
+    ma = 1;
+  }
   // 3. Một toà.
   if (toaDau) await goi("mot-toa", `/v1/properties/${encodeURIComponent(toaDau.universalPropertyId)}`);
-  else dong.push("mot-toa bỏ qua — không có toà");
+  else {
+    dong.push("mot-toa: không có toà");
+    ma = 1;
+  }
   // 4. Tra căn.
   if (mauCan) {
     const [p, b, u] = String(mauCan).split("|");
@@ -66,6 +80,10 @@ export async function doDanhBa({ base, khoa, mauDuAn, mauCan, demDb = false, dbU
   } else dong.push("tra-can bỏ qua — không có --mau-can");
 
   const so = [`du_an=${tatCa.than?.meta?.total ?? "-"}`];
+  if (demDb && !dbUrl) {
+    dong.push("dem-db: thiếu DATABASE_URL");
+    ma = 1;
+  }
   if (demDb && dbUrl) {
     const { default: pg } = await import("pg");
     const c = new pg.Client({ connectionString: dbUrl });
@@ -80,7 +98,6 @@ export async function doDanhBa({ base, khoa, mauDuAn, mauCan, demDb = false, dbU
     }
   }
   dong.push(`so ${so.join(" ")}`);
-  if (dong.some((d) => / 503 /.test(d))) ma = 1;
   return { ma, dong };
 }
 
@@ -102,7 +119,7 @@ async function main() {
   process.exit(ma);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
     console.error(`do-danh-ba-cloud: lỗi — ${e?.message ?? e}`);
     process.exit(1);

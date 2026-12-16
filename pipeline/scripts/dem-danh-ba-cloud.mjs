@@ -6,12 +6,12 @@
 //   --doi-chung   chiều đỏ của phép đếm: so với luật bỏ lọc L4 → phải thấy lệch; thấy thì thoát 0, không thấy thì thoát 1
 //   --cay         chiều đỏ của phép quét: trong giao dịch cấy một mã sống làm tên phụ của một toà → phải thấy trùng (ROLLBACK)
 import { createHmac, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
-import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
 
 export const VIEW_CHIEU = ["registry_buildings", "registry_building_names", "registry_units", "registry_code_hashes",
   "registry_building_listing_counts"];
@@ -30,10 +30,17 @@ export function sqlDem({ boL4 = false } = {}) {
     registry_building_names: `SELECT count(*)::int AS n FROM (SELECT DISTINCT object_key, value FROM registry_aliases
         WHERE kind = 'ten' AND retired_at IS NULL AND object_key IN (${toa})) t`,
     registry_units: `SELECT count(*)::int AS n FROM units WHERE status IN ('active', 'merged') AND building_key IN (${toa})`,
-    registry_code_hashes: `SELECT count(*)::int AS n FROM registry_aliases a
+    // Một dòng mỗi (mã chuẩn hoá, vật thể): toà và căn active trong bản chiếu, trục active của toà trong bản chiếu, nút dự án/phân
+    // khu (mã bỏ tiền tố du_an/). Viết lại từ bảng gốc, không đọc view (174).
+    registry_code_hashes: `SELECT count(*)::int AS n FROM (SELECT DISTINCT a.object_key,
+          upper(btrim(CASE WHEN a.object_key LIKE 'node:%' THEN regexp_replace(btrim(a.value), '^du_an/', '', 'i') ELSE a.value END)) AS ma
+        FROM registry_aliases a
         WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
           AND (a.object_key IN (${toa})
-               OR a.object_key IN (SELECT unit_key FROM units WHERE status = 'active' AND building_key IN (${toa})))`,
+               OR a.object_key IN (SELECT unit_key FROM units WHERE status = 'active' AND building_key IN (${toa}))
+               OR a.object_key IN (SELECT stack_key FROM stacks WHERE status = 'active' AND building_key IN (${toa}))
+               OR (a.object_key IN (SELECT 'node:' || id FROM asset_nodes WHERE node_type IN ('project', 'subzone'))
+                   AND btrim(regexp_replace(btrim(a.value), '^du_an/', '', 'i')) <> ''))) x`,
     registry_building_listing_counts: `SELECT count(DISTINCT ob.building_key)::int AS n FROM offer_building ob
         JOIN sale_offers o ON o.offer_id = ob.offer_id
        WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active' AND ob.building_key IN (${toa})`,
@@ -100,11 +107,10 @@ async function main() {
     console.error("dem-danh-ba-cloud: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_* (chạy qua danh-ba-cloud-db.sh dem)");
     process.exit(2);
   }
-  await ap172NeuCu(url);
+  await apDanhBaCloud(url);
   const c = new pg.Client({ connectionString: url });
   await c.connect();
   try {
-    await c.query(readFileSync(new URL("../../db/migrations/173_danh_ba_len_cloud.sql", import.meta.url), "utf8"));
     await c.query("SELECT set_config('onehub.danh_ba_khoa', $1, false)", [randomBytes(24).toString("hex")]);
 
     if (args.has("--doi-chung")) {
@@ -150,4 +156,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e.message); process.exit(1); });

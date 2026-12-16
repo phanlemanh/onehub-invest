@@ -33,6 +33,7 @@ const MA = {
   toaS09: `DN4S09TOA${HAT}`,
   canS16: `DN4DA${HAT}/DN4C-${HAT}-0912`,
   canS08: `99${HAT}/DN4C-${HAT}-1501`,
+  duAnS09: `DN4DUAN${HAT}`,
 };
 const PHAN_CAN = `DN4C-${HAT}-0912`;
 const MOI_MA = Object.values(MA);
@@ -41,10 +42,12 @@ let duAnId = 0;
 const g = new pg.Client({ connectionString: urlGoc });
 await g.connect();
 const sqlG = (q: string, p: unknown[] = []) => g.query(q, p);
-await sqlG(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'ward', $2, 'vn')`, [PHUONG, `DN4 Phường ${HAT}`]);
+await sqlG(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'submarket', $2, 'vn')`, [PHUONG, `DN4 Phường ${HAT}`]);
 duAnId = Number((await sqlG(
   `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
   [DU_AN, `dn4-du-an-${HAT}`, PHUONG])).rows[0].id);
+// Mã nguồn của nút dự án (khoá `node:<id>`) — view 174 đưa vào registry_code_hashes, chặn SOURCE_CODE_NOT_ACCEPTED ở ?project=.
+await sqlG(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S09', now())`, [`node:${duAnId}`, MA.duAnS09]);
 const vung = Number((await sqlG(
   `INSERT INTO asset_nodes (node_type, name, slug, parent_id, catalog_tier, area_ids) VALUES ('subzone', $1, $2, $3, 'xac_minh', ARRAY[$4]) RETURNING id`,
   [`DN4 Phân Khu ${HAT}`, `dn4-pk-${HAT}`, duAnId, PHUONG])).rows[0].id);
@@ -113,6 +116,8 @@ test("DN4-AC-5/bon-duong: bốn đường 200, khoá đúng hợp đồng", asyn
   assert.equal(t.status, 200, `DN4-AC-5 toà ${t.status} ${JSON.stringify(t.than)}`);
   assert.deepEqual(bangTap(Object.keys(t.than.data)), bangTap(BUILDING_KEY_NAMES));
   assert.equal(t.than.data.buildingName, "Tháp A");
+  // Phường trong DB thật là `submarket` (không có dòng `ward` nào) — city của toà lấy tên phường của nút.
+  assert.equal(t.than.data.city, `DN4 Phường ${HAT}`, "DN4-AC-5 city phải là tên phường submarket của nút toà");
   assert.equal(t.than.data.unitCount, 2, "DN4-AC-5 unitCount chỉ đếm căn active");
   const ds = await goi(`/v1/properties?project=${duAnId}`);
   assert.equal(ds.status, 200);

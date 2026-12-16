@@ -394,7 +394,7 @@ export const COT_CHU_BAN_CHIEU = Object.freeze({
 /** Bảng chiếu mới chưa có ở máy thu (chưa áp 173) trong danh sách đẩy. */
 export async function banChieuVangMayThu(local, fill = FILL) {
   const can = BAN_CHIEU_MOI.filter((t) => fill.includes(t));
-  if (!can.length) return [];
+  if (!can.length || !local) return [];
   const { rows } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NULL`, [can]);
   return rows.map((r) => r.t);
 }
@@ -416,7 +416,14 @@ export async function soatBanChieu(local, fill = FILL) {
     const { rows: [{ n }] } = await local.query("SELECT count(*)::int AS n FROM registry_code_hashes WHERE code_hmac IS NULL");
     if (n > 0) throw new PhaseError("ban-chieu", `registry_code_hashes.code_hmac: ${n} dòng NULL — máy thu thiếu khoá onehub.danh_ba_khoa, dừng trước khi gửi`);
   }
-  const chu = Object.entries(COT_CHU_BAN_CHIEU).filter(([t]) => bang.includes(t)).flatMap(([t, cs]) => cs.map((c) => [t, c]));
+  // Bảng chiếu rỗng thì không có chữ nào để lọt — bỏ qua bảng ấy (lược đồ thử của bộ khác chỉ có bảng rỗng, không có registry_aliases).
+  // Bảng có dòng mà máy thu không có registry_aliases thì câu dưới lỗi và lượt dừng: không soát được thì không gửi.
+  const coDong = [];
+  for (const t of Object.keys(COT_CHU_BAN_CHIEU).filter((x) => bang.includes(x))) {
+    const { rows: [{ co }] } = await local.query(`SELECT EXISTS (SELECT 1 FROM ${q(t)}) AS co`);
+    if (co) coDong.push(t);
+  }
+  const chu = Object.entries(COT_CHU_BAN_CHIEU).filter(([t]) => coDong.includes(t)).flatMap(([t, cs]) => cs.map((c) => [t, c]));
   if (chu.length) {
     const { rows } = await local.query(`WITH m AS MATERIALIZED (SELECT DISTINCT upper(btrim(value)) AS ma FROM registry_aliases
         WHERE kind = 'ma_nguon' AND retired_at IS NULL)
@@ -1268,15 +1275,21 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // DA33 AC-9: bảng stg S16 / bảng vật thể danh bạ không bao giờ trong danh sách đẩy.
   const cam = kiemBangDay(fill);
   if (cam) throw new PhaseError("scan", `bảng ${cam} không được lên cloud (mã đăng nhập S16 / danh bạ vật thể) — dừng trước khi gửi`);
-  // DN4: máy thu chưa áp 173 → bỏ qua bảng chiếu mới với một dòng, trước khi dựng danh sách bảng cloud (không tráo bảng rỗng).
-  const vangMayThu = await banChieuVangMayThu(local, fill);
-  if (vangMayThu.length) {
-    log(`  bỏ qua ${vangMayThu.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
-    fill = fill.filter((t) => !vangMayThu.includes(t));
-  }
   const cloudOf = new Map(fill.map((t) => [t, RENAME(t)]));
   let cloudNames = [...cloudOf.values()];
   let arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  // DN4: máy thu chưa áp 173 → bỏ qua bảng chiếu mới với một dòng (không tráo bảng rỗng). Chạy trong pha catalog (lời gọi máy thu
+  // đầu tiên của lượt nằm sau lời gọi catalog cloud đầu tiên — HT10-AC-6, CG9-AC-8); lượt kho đối chiếu không có pha catalog.
+  const boVangMayThu = async () => {
+    const vang = await banChieuVangMayThu(local, fill);
+    if (!vang.length) return;
+    log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
+    fill = fill.filter((t) => !vang.includes(t));
+    const vangCloud = vang.map((t) => cloudOf.get(t));
+    cloudNames = cloudNames.filter((t) => !vangCloud.includes(t));
+    arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  };
+  if (kho) await boVangMayThu();
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
@@ -1287,6 +1300,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     if (!reg?.r || !reg?.s) {
       throw new Error("cloud chưa có sync_stage — Mạnh áp migration 038 trước (docs/ops/cloud-sync-atomic.md)");
     }
+    await boVangMayThu();
     const kieu = await exec(kieuBangSql(cloudNames));
     const chan = dichKhongPhaiBang(kieu);
     if (chan.length) {

@@ -5,12 +5,14 @@ evals:
     criterion: AC-1
     executor: test
     cmd: config:executors.test.dn4_view
+    long_running: 90
     expected: "exit 0; ma trận view trên DB thử: mỗi ô (toà thường, toà L4, căn active, căn gộp, căn chỉ S16, căn S09+S16, mã toà, mã căn, mã dự án) có một assert số dòng; luật thắng thuộc tính (fact > observed > khác, rồi mới nhất) đo trên cặp phát biểu cố ý mâu thuẫn. Chiều đỏ: bản sao view bỏ điều kiện retracted_at → ca 'luat-thang' đỏ với thông điệp ghim tên ca"
     paths: [db/migrations/*danh_ba_len_cloud*, pipeline/tests/danh-ba-len-cloud.itest.mjs]
   - id: E2
     criterion: AC-1
     executor: test
     cmd: config:executors.test.dn4_dem
+    long_running: 90
     expected: "exit 0; trên bản chép DB máy thu: registry_buildings = toà active ngoài L4 (913 ngày 16/12), registry_units = căn active ngoài toà L4 + căn gộp (310.392), registry_code_hashes = mã sống của vật thể trong bản chiếu; thuộc tính khớp luật thắng trên mẫu 200 căn rút ngẫu nhiên có hạt giống in ra. Chiều đỏ: số tính độc lập bằng SQL trên bảng gốc, lệch một dòng → exit 1 in tên view và hai số"
     paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/dem-danh-ba-cloud.mjs]
   - id: E3
@@ -47,6 +49,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: config:executors.test.dn4_view
+    long_running: 90
     expected: "exit 0; cặp cùng fixture: toà cao tầng lành → có trong hai view; cùng toà thêm một căn khai property_type=house → toà và mọi căn của nó vắng trong registry_buildings, registry_units, thông điệp ca ghim 'L4'"
     paths: [db/migrations/*danh_ba_len_cloud*, pipeline/tests/danh-ba-len-cloud.itest.mjs]
   - id: E9
@@ -65,6 +68,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.dn4_dung
+    long_running: 90
     expected: "exit 0; trên bản chép DB máy thu, so route mới (bảng chiếu) với route PB6 cũ chép từ origin/main (bảng gốc) — writer thật, không SQL tự viết — cho cùng mẫu ≥ 50 toà và ≥ 200 căn (hạt giống in ra), mọi khoá phần tử; danh sách lệch được phép khai trong tệp trước khi chạy: complexName/subdivisionName/projectId của 173 toà đổi nút vùng, 25 toà L4 vắng; lệch ngoài danh sách → exit 1 in tên trường và khoá. Chiều đỏ: bản sao view đảo thứ tự S09/S08 → ca buildingName đỏ"
     paths: [data-api/src/routes/properties.ts, db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/so-route-danh-ba.mjs]
   - id: E12
@@ -83,6 +87,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.dn4_dem
+    long_running: 90
     expected: "exit 0; trên bản chép DB máy thu sau migration: mọi cột text của bốn view chiếu (đã chuẩn hoá hoa, bỏ khoảng trắng hai đầu) đối chiếu với toàn bộ mã nguồn sống rút từ registry_aliases (424.324 ngày 16/12) → 0 trùng; có trùng thì exit 1 in số trùng theo bảng.cột (không in giá trị)"
     paths: [db/migrations/*danh_ba_len_cloud*, pipeline/scripts/danh-ba-cloud-db.sh, pipeline/scripts/dem-danh-ba-cloud.mjs]
   - id: E15
@@ -97,3 +102,9 @@ evals:
     cmd: config:executors.test.dn4_du_an
     expected: "exit 0; cùng DB thử có ≥ 3 dự án (có hồ sơ + có toà, chỉ có toà, chỉ có hồ sơ): với mọi dự án của /v1/projects, buildingCount bằng meta.total của /v1/properties?project=<mã>; mọi dự án có toà trong registry_buildings đều có mặt trong /v1/projects; chiều đỏ: cấy một toà dưới phân khu của dự án → buildingCount tăng đúng 1 ở cả hai đường"
     paths: [data-api/src/routes/projects.ts, data-api/src/routes/properties.ts, data-api/test/projects.test.ts, data-api/src/contract/project.ts, data-api/src/contract/route-layers.ts, data-api/test/ban-chieu-db.ts]
+  - id: E17
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật) không hồi quy khi DN4 đổi sync-cloud.mjs và thêm view 173. Khai riêng để lệnh trùng suite nhận long_running: không khai thì tác tử chấm giết sau 30′ (DN4 S4 vòng 1)"

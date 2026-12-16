@@ -74,8 +74,9 @@ await pool.query(
   [A, `dn4p-a-${HAT}`, TEN.A, PHUONG, C, `dn4p-c-${HAT}`, TEN.C],
 );
 await pool.query(
+  // Đúng khuôn dòng view 174 sinh cho mã nút dự án: object_key `node:<id>`, building_key NULL (view thật đo ở E1 ô «mã dự án»).
   `INSERT INTO registry_code_hashes (code_hmac, unit_code_hmac, object_key, building_key) VALUES ($1, NULL, $2, NULL)`,
-  [hmacMa(MA_NGUON), `prj_dn4p_${HAT}`],
+  [hmacMa(MA_NGUON), `node:${A}`],
 );
 
 async function goi(duong: string) {
@@ -165,6 +166,23 @@ test("DN4-AC-11/ma-nguon: mã nguồn làm q hay mã dự án → 400", async ()
     const r = await goi(duong);
     assert.deepEqual([r.status, r.than.error?.code], [400, "SOURCE_CODE_NOT_ACCEPTED"], `DN4-AC-11 ${duong} phải 400`);
   }
+});
+
+test("DN4-AC-11/id-thang-ma: mã nguồn trùng chữ với projectId của danh bạ → dự án vẫn trả 200; số không phải dự án → 400", async () => {
+  // Mã dự án của nguồn là dãy số trùng id nút A (view 174 đưa mã nút vào registry_code_hashes), và một dãy số không là dự án nào.
+  const SO_LA = String(goc + 99);
+  await pool.query(
+    `INSERT INTO registry_code_hashes (code_hmac, unit_code_hmac, object_key, building_key) VALUES ($1, NULL, $2, NULL), ($3, NULL, $2, NULL)`,
+    [hmacMa(String(A)), `node:${B}`, hmacMa(SO_LA)],
+  );
+  xoaBoNhoProperty();
+  const r = await motDuAn(A);
+  assert.equal(r.status, 200, `DN4-AC-11 projectId ${A} trùng mã nguồn mà bị ${r.status} ${r.than.error?.code}`);
+  assert.equal(r.than.data.projectId, A);
+  const la = await goi(`/v1/projects/${SO_LA}`);
+  assert.deepEqual([la.status, la.than.error?.code], [400, "SOURCE_CODE_NOT_ACCEPTED"], "DN4-AC-11 mã số không phải dự án phải 400");
+  const ds = await goi(`/v1/properties?project=${A}`);
+  assert.equal(ds.status, 200, `DN4-AC-11 ?project=${A} trùng mã nguồn mà bị ${ds.status}`);
 });
 
 test("DN4-AC-11/thieu-bang: vắng project_public_profiles → 503", async () => {

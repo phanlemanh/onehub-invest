@@ -6,13 +6,13 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
+import { doDanhBa } from "./do-danh-ba-cloud.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const url0 = process.env.DATABASE_URL ?? "";
@@ -67,9 +67,8 @@ const c = LUOT ? new pg.Client({ connectionString: urlCoKhoa(url0) }) : null;
 
 before(async () => {
   if (!LUOT) return;
-  await ap172NeuCu(url0);
+  await apDanhBaCloud(url0);
   await c.connect();
-  await c.query(readFileSync(new URL("../../db/migrations/173_danh_ba_len_cloud.sql", import.meta.url), "utf8"));
   await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'submarket', $2, 'vn')`, [PHUONG, `DN4O Phường ${HAT}`]);
   const duAnId = Number((await c.query(
     `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
@@ -106,4 +105,19 @@ test("DN4-AC-10/do-503: data-api không có danh bạ → in DIRECTORY_UNAVAILAB
   const r = chayDo(base, ["--mau-du-an", DU_AN]);
   assert.equal(r.ma, 1, `DN4-AC-10 503 phải thoát 1:\n${r.ra}`);
   assert.match(r.ra, /DIRECTORY_UNAVAILABLE/, `DN4-AC-10 thiếu mã DIRECTORY_UNAVAILABLE:\n${r.ra}`);
+});
+
+// Không cần DB: lời gọi hỏng mà không phải 503 cũng làm lệnh thoát 1 (finding vòng 1). fetch giả trả theo đường.
+test("DN4-AC-10/do-ma-thoat: 401, 404, 500, lỗi mạng, không dự án có toà, thiếu DATABASE_URL → thoát 1; đủ 200 → thoát 0", async () => {
+  const du = { data: [{ projectId: 7, buildingCount: 1, universalPropertyId: "u1" }], meta: { total: 1 } };
+  const fetchTheo = (ma, { boToa = false } = {}) => async (url) => {
+    if (ma === "mang") throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } });
+    const than = boToa && url.includes("/v1/projects") ? { data: [{ projectId: 7, buildingCount: 0 }], meta: { total: 1 } } : du;
+    return { status: ma, json: async () => (ma === 200 ? than : { error: { code: `E${ma}` } }) };
+  };
+  const chay = (f, them = {}) => doDanhBa({ base: "http://gia", fetchFn: f, ...them });
+  assert.equal((await chay(fetchTheo(200))).ma, 0, "DN4-AC-10 đủ 200 phải thoát 0");
+  for (const m of [401, 404, 500, "mang"]) assert.equal((await chay(fetchTheo(m))).ma, 1, `DN4-AC-10 ${m} phải thoát 1`);
+  assert.equal((await chay(fetchTheo(200, { boToa: true }))).ma, 1, "DN4-AC-10 không dự án có toà phải thoát 1");
+  assert.equal((await chay(fetchTheo(200), { demDb: true, dbUrl: undefined })).ma, 1, "DN4-AC-10 --dem-db thiếu DATABASE_URL phải thoát 1");
 });

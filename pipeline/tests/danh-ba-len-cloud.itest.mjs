@@ -4,17 +4,15 @@
 // BEGIN … ROLLBACK. Số đếm so với câu viết lại luật trên bảng gốc, không gọi lại view. Thông điệp ghim «DN4-AC-n …».
 import { strict as assert } from "node:assert";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
 import { VIEW_CHIEU as VIEW, demLech, hmacMa, soThuocTinh } from "../scripts/dem-danh-ba-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("danh-ba-len-cloud.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
-const MIG = process.env.DN4_MIG_173 || new URL("../../db/migrations/173_danh_ba_len_cloud.sql", import.meta.url);
 const KHOA = randomBytes(24).toString("hex");
 
 let c;
@@ -27,8 +25,7 @@ async function ca(fn) {
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  await ap172NeuCu(DB_URL);
-  await c.query(readFileSync(MIG, "utf8"));
+  await apDanhBaCloud(DB_URL);
   await c.query("SELECT set_config('onehub.danh_ba_khoa', $1, false)", [KHOA]);
 });
 after(async () => { await c?.end(); });
@@ -49,6 +46,91 @@ test("DN4-AC-1/khong-trung-khoa: không khoá chính nào lặp", async () => {
   }
 });
 
+// Ma trận chín ô (E1): mỗi ô một assert số dòng trên fixture cấy trong giao dịch — toà thường, toà L4, căn active, căn gộp, căn chỉ
+// S16, căn S09+S16, mã toà, mã căn, mã dự án. Khoá ULID hợp lệ, UPI theo khuôn 172.
+const HAT = String(process.pid % 100000).padStart(5, "0");
+const khoaUlid = (loai, n) => `${loai}_01DN4M${HAT}${String(n).padStart(15, "0")}`;
+async function cayMaTran() {
+  const T = khoaUlid("bld", 1), TL4 = khoaUlid("bld", 2);
+  const [U_S16, U_HAI, U_GOP, U_L4] = [1, 2, 3, 4].map((n) => khoaUlid("unt", n));
+  const [{ id: nut }] = await dong(`INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids)
+      VALUES ('project', $1, $2, 'xac_minh', '{}') RETURNING id`, [`DN4M dự án ${HAT}`, `dn4m-du-an-${HAT}`]);
+  for (const b of [T, TL4]) {
+    await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
+      [b, nut, `urn:vnre:upi:1:VN:VN-HN:${b}`]);
+  }
+  for (const [u, b] of [[U_S16, T], [U_HAI, T], [U_L4, TL4]]) {
+    await c.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier) VALUES ($1, $2, '9', $1, 'xac_minh')`, [u, b]);
+  }
+  await c.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier, status, merged_into)
+      VALUES ($1, $2, '9', $1, 'xac_minh', 'merged', $3)`, [U_GOP, T, U_S16]);
+  const ma = [[T, "S09", `DN4M${HAT}/T`], [U_S16, "S16", `DN4M${HAT}/A-0901`], [U_HAI, "S09", `DN4M${HAT}/A-0902`],
+    [U_HAI, "S16", `DN4MB${HAT}/A-0902`], [U_GOP, "S16", `DN4M${HAT}/A-0903`], [TL4, "S09", `DN4M${HAT}/L4`],
+    [U_L4, "S16", `DN4M${HAT}/L-0101`],
+    // Mã nút dự án đúng khuôn bộ nối (`du_an/<mã>`), hai nguồn cùng một mã → một dòng (DISTINCT của 174).
+    [`node:${nut}`, "S09", `du_an/DN4M${HAT}`], [`node:${nut}`, "S16", ` du_an/dn4m${HAT}`]];
+  for (const [o, src, v] of ma) {
+    await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, $3, now())`, [o, v, src]);
+  }
+  await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+      VALUES ('Unit', $1, 'property_type', 'house', 'fact', 'source_field', 'dn4-test@1', 'dn4:l4-test', '{"ma":"dn4"}', now())`, [U_L4]);
+  return { T, TL4, U_S16, U_HAI, U_GOP, U_L4, nut };
+}
+
+test("DN4-AC-1/ma-tran: chín ô, mỗi ô một số dòng", async () => {
+  await ca(async () => {
+    const k = await cayMaTran();
+    const n = async (sql, p) => (await dong(sql, p))[0].n;
+    const o = {
+      "toà thường": [await n("SELECT count(*)::int AS n FROM registry_buildings WHERE building_key = $1", [k.T]), 1],
+      "toà L4": [await n("SELECT count(*)::int AS n FROM registry_buildings WHERE building_key = $1", [k.TL4]), 0],
+      "căn active": [await n("SELECT count(*)::int AS n FROM registry_units WHERE unit_key = ANY ($1) AND status = 'active'", [[k.U_S16, k.U_HAI, k.U_L4]]), 2],
+      "căn gộp": [await n("SELECT count(*)::int AS n FROM registry_units WHERE unit_key = $1 AND status = 'merged' AND merged_into = $2", [k.U_GOP, k.U_S16]), 1],
+      "căn chỉ S16": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1", [k.U_S16]), 1],
+      "căn S09+S16": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1", [k.U_HAI]), 2],
+      "mã toà": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = ANY ($1)", [[k.T, k.TL4]]), 1],
+      "mã căn": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = ANY ($1)", [[k.U_S16, k.U_HAI, k.U_GOP, k.U_L4]]), 3],
+      "mã dự án": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1 AND code_hmac = $2 AND unit_code_hmac IS NULL AND building_key IS NULL",
+        [`node:${k.nut}`, hmacMa(`DN4M${HAT}`, KHOA)]), 1],
+    };
+    const lech = Object.entries(o).filter(([, [a, b]]) => a !== b).map(([ten, [a, b]]) => `${ten}: ${a} ≠ ${b}`);
+    assert.equal(Object.keys(o).length, 9);
+    assert.deepEqual(lech, [], `DN4-AC-1/ma-tran ${lech.join("; ")}`);
+  });
+});
+
+// Luật thắng thuộc tính (E1): fact > observed > khác, rồi mới nhất, phát biểu đã rút không tính. Chiều đỏ: bản sao view bỏ điều kiện
+// retracted_at → ca 'luat-thang' đỏ.
+async function soLuatThang(view, u) {
+  const [r] = await dong(`SELECT bedrooms, living_area, bathrooms FROM ${view} WHERE unit_key = $1`, [u]);
+  const mong = { bedrooms: "2", living_area: "60", bathrooms: "1" };
+  return Object.entries(mong).filter(([f, v]) => r?.[f] !== v).map(([f, v]) => `luat-thang ${f}: ${r?.[f]} ≠ ${v}`);
+}
+test("DN4-AC-1/luat-thang: cặp phát biểu mâu thuẫn ra đúng giá trị thắng; bản bỏ retracted_at đỏ", async () => {
+  await ca(async () => {
+    const k = await cayMaTran();
+    const u = k.U_HAI;
+    const fa = async (field, value, tier, method, tuoi) => (await dong(`INSERT INTO field_assertions
+        (resource_name, subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
+        VALUES ('Unit', $1, $2, $3, $4, $5, 'dn4-test@1', 'dn4:luat-thang', '{"ma":"dn4"}', now() - ($6 || ' days')::interval)
+        RETURNING id`, [u, field, value, tier, method, String(tuoi)]))[0].id;
+    await fa("bedrooms", "2", "fact", "source_field", 30);      // fact cũ thắng observed mới
+    await fa("bedrooms", "3", "observed", "parser", 1);
+    const rut = await fa("bedrooms", "4", "fact", "source_field", 0); // fact mới nhất nhưng đã rút
+    await c.query("UPDATE field_assertions SET retracted_at = now(), retract_reason = 'dn4-test' WHERE id = $1", [rut]);
+    await fa("living_area", "50", "observed", "parser", 10);   // cùng bậc: mới nhất thắng
+    await fa("living_area", "60", "observed", "parser", 2);
+    await fa("bathrooms", "1", "observed", "parser", 5);       // observed thắng bậc thấp hơn (inferred)
+    await fa("bathrooms", "3", "inferred", "e1_rule", 0);
+    assert.deepEqual(await soLuatThang("registry_units", u), [], "DN4-AC-1/luat-thang view thật");
+    const than = (await dong("SELECT pg_get_viewdef('registry_units'::regclass, true) AS d"))[0].d;
+    assert.match(than, /retracted_at IS NULL/, "DN4-AC-1/luat-thang tiền đề: thân view có điều kiện retracted_at");
+    await c.query(`CREATE TEMP VIEW registry_units_bo_rut AS ${than.replace(/\s+AND\s+fa\.retracted_at IS NULL/, "")}`);
+    const do_ = await soLuatThang("registry_units_bo_rut", u);
+    assert.ok(do_.some((x) => x.startsWith("luat-thang bedrooms")), `DN4-AC-1/luat-thang chiều đỏ phải lệch bedrooms, nhận ${do_.join("; ")}`);
+  });
+});
+
 test("DN4-AC-1/thuoc-tinh: 200 căn mẫu có bốn thuộc tính theo đúng luật thắng của route PB6", async () => {
   const { mau, lech } = await soThuocTinh(c, { hat: "dn4-itest" });
   assert.equal(mau, 200, `DN4-AC-1 tiền đề: cần 200 căn có thuộc tính, có ${mau}`);
@@ -56,18 +138,33 @@ test("DN4-AC-1/thuoc-tinh: 200 căn mẫu có bốn thuộc tính theo đúng lu
 });
 
 test("DN4-AC-1/hmac: băm của view bằng HMAC-SHA256 tính trong Node với cùng khoá", async () => {
-  const mau = await dong(`SELECT a.value, h.code_hmac, h.unit_code_hmac FROM registry_code_hashes h
+  // Rút 300 dòng VIEW trước rồi mới nối bí danh — LIMIT sau JOIN có thể cắt mất bí danh khớp của một dòng.
+  const mau = await dong(`SELECT a.value, h.code_hmac, h.unit_code_hmac, h.object_key
+     FROM (SELECT * FROM registry_code_hashes ORDER BY md5(object_key || code_hmac) LIMIT 300) h
      JOIN registry_aliases a ON a.object_key = h.object_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
-      AND a.source ~ '^S[0-9]{2}$' ORDER BY md5(h.object_key) LIMIT 300`);
-  assert.ok(mau.length > 0, "DN4-AC-1 tiền đề: có mã nguồn trong bản chiếu");
-  let khop = 0;
+      AND a.source ~ '^S[0-9]{2}$'`);
+  assert.ok(mau.length >= 100, `DN4-AC-1 tiền đề: cần ≥ 100 mã nguồn trong bản chiếu, có ${mau.length}`);
+  // Mỗi dòng của view phải có ít nhất một bí danh cho ra code_hmac của nó (một object có thể có nhiều mã — JOIN theo object_key nhân
+  // dòng, nên gom theo dòng view rồi mới xét; hai nguồn cùng một mã chữ cho cùng băm), và unit_code_hmac khớp phần sau «/» của mã đó.
+  const theoDong = new Map();
+  // Dòng của nút dự án (khoá `node:`, 174): mã lưu `du_an/<mã>`, băm phần sau tiền tố, không có phần căn.
+  const laNut = (r) => r.object_key.startsWith("node:");
+  const maBam = (r) => (laNut(r) ? r.value.replace(/^ +/, "").replace(/^du_an\//i, "") : r.value);
   for (const r of mau) {
-    if (hmacMa(r.value, KHOA) !== r.code_hmac) continue;
-    khop++;
-    const phan = r.value.split("/")[1] ?? "";
-    assert.equal(r.unit_code_hmac, phan.replace(/^ +| +$/g, "") ? hmacMa(phan, KHOA) : null, "DN4-AC-1 unit_code_hmac lệch");
+    const k = `${r.code_hmac}|${r.object_key}`;
+    if (!theoDong.has(k)) theoDong.set(k, { r, khop: [] });
+    if (hmacMa(maBam(r), KHOA) === r.code_hmac) theoDong.get(k).khop.push(r.value);
   }
-  assert.ok(khop > 0, "DN4-AC-1 không dòng nào khớp HMAC tính trong Node");
+  const sai = [];
+  for (const { r, khop } of theoDong.values()) {
+    if (!khop.length) { sai.push("code_hmac không mã nào khớp"); continue; }
+    const phan = laNut(r) ? "" : (khop[0].split("/")[1] ?? "").replace(/^ +| +$/g, "");
+    if (r.unit_code_hmac !== (phan ? hmacMa(phan, KHOA) : null)) sai.push("unit_code_hmac lệch");
+  }
+  assert.deepEqual(sai, [], `DN4-AC-1/hmac ${sai.length}/${theoDong.size} dòng lệch HMAC tính trong Node`);
+  // Chiều đỏ cùng mẫu: khoá khác → không dòng nào khớp.
+  const khoaKhac = randomBytes(24).toString("hex");
+  assert.equal(mau.filter((r) => hmacMa(maBam(r), khoaKhac) === r.code_hmac).length, 0, "DN4-AC-1/hmac chiều đỏ: khoá khác vẫn khớp");
 });
 
 test("DN4-AC-1/khoa-vang: không đặt khoá thì code_hmac NULL (sync sẽ dừng)", async () => {

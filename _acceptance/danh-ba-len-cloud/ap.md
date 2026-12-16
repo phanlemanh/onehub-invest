@@ -5,7 +5,7 @@ cách lùi, lệnh kiểm sau. Lệch số thì dừng và báo, không tự s�
 
 | Bước | Việc | Lời cần có |
 |---|---|---|
-| 1 | Máy thu: khoá danh bạ + migration 173 | chữ ký Cổng Bằng chứng (áp lên DB máy thu) |
+| 1 | Máy thu: khoá danh bạ + migration 173, 174 | chữ ký Cổng Bằng chứng (áp lên DB máy thu) |
 | 2 | Cloud: DDL bốn bảng | **lời riêng của Mạnh** — DDL cloud |
 | 3 | Cloud: quyền `sync_swap` trên bốn bảng | **lời riêng của Mạnh** — quyền role trên cloud |
 | 4 | Vercel: biến `DANH_BA_HMAC_KEY` cho data-api (bản live, bản mẫu) | **lời riêng của Mạnh** — Mạnh bấm (phiên Claude không giữ đăng nhập Vercel) |
@@ -21,9 +21,10 @@ Thứ tự là bắt buộc ở hai chỗ:
 
 Bước 2, 3 làm khi đã có bước 1 hay chưa đều được: trước bước 2, `sync-cloud` bỏ qua bốn bảng với một dòng `bỏ qua` (`BANG_TUY_CHON`).
 
-## Bước 1 — Máy thu: khoá danh bạ + migration 173
+## Bước 1 — Máy thu: khoá danh bạ + migration 173, 174
 
-**Lệnh áp.** Sinh khoá một lần trên máy thu, cất ở tệp 600 ngoài kho, đặt GUC cho DB rồi áp 173 (không in khoá ra màn):
+**Lệnh áp.** Sinh khoá một lần trên máy thu, cất ở tệp 600 ngoài kho, đặt GUC cho DB rồi áp 173 và 174 (174 thêm mã nguồn của nút dự án, phân khu, trục vào
+`registry_code_hashes`; không in khoá ra màn):
 
 ```bash
 umask 077; test -f ~/.oneinvest/danh-ba.env || printf 'DANH_BA_HMAC_KEY=%s\n' "$(openssl rand -hex 32)" > ~/.oneinvest/danh-ba.env
@@ -32,6 +33,7 @@ umask 077; test -f ~/.oneinvest/danh-ba.env || printf 'DANH_BA_HMAC_KEY=%s\n' "$
 printf "ALTER DATABASE oneinvest SET onehub.danh_ba_khoa = '%s';\n" "$DANH_BA_HMAC_KEY" | \
   docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -q
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/173_danh_ba_len_cloud.sql
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/174_ma_du_an_truc_len_cloud.sql
 ```
 
 **Số chạy thử.** Đếm 16/12 trên DB máy thu (bảng phủ ca của `contract.md`), số chính xác của lượt chạy thử do lane
@@ -41,12 +43,12 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 |---|---:|
 | `registry_buildings` | 913 (938 active − 25 toà L4) |
 | `registry_units` | 310.390 active + 2 gộp |
-| `registry_code_hashes` | mã sống của 913 toà và 310.390 căn (≤ 424.324 mã sống mọi vật thể) |
+| `registry_code_hashes` | một dòng mỗi (mã, vật thể) của 913 toà, 310.390 căn, trục của các toà ấy và nút dự án, phân khu (≤ 424.324 mã sống mọi vật thể) |
 | `registry_building_names` | ≥ 913 (31 toà có từ hai tên) |
 | `registry_building_listing_counts` | 151 toà (5.442 tin gắn toà) |
 | trùng mã chữ rõ trong cột chữ | 0 |
 
-**Sao lưu trước.** 173 chỉ tạo và thay view, không đổi dữ liệu. Ghi lại định nghĩa `registry_buildings` (bản 148) trước khi thay:
+**Sao lưu trước.** 173, 174 chỉ tạo và thay view, không đổi dữ liệu. Ghi lại định nghĩa `registry_buildings` (bản 148) trước khi thay:
 
 ```bash
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest --schema-only -t registry_buildings > ~/.oneinvest/dn4-truoc-173.sql

@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS registry_code_hashes (
   code_hmac       text NOT NULL CHECK (code_hmac ~ '^[0-9a-f]{64}$'),
   unit_code_hmac  text CHECK (unit_code_hmac IS NULL OR unit_code_hmac ~ '^[0-9a-f]{64}$'),
   object_key      text NOT NULL,
-  building_key    text NOT NULL,
+  building_key    text,           -- NULL ở dòng mã của nút dự án, phân khu (view 174)
   PRIMARY KEY (code_hmac, object_key)
 );
 

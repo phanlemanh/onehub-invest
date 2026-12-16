@@ -5,10 +5,9 @@
 // từ catalog máy thu, ghi lại câu nạp đầu rồi dừng. Không ca nào gọi cloud thật; thông điệp không in mã hay khoá.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import pg from "pg";
-import { ap172NeuCu } from "./lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "./lib/ap-danh-ba-cloud.mjs";
 import { kiemBangDay } from "./lib/s16-soat.mjs";
 import {
   BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, banChieuVangMayThu, localTypes, soatBanChieu, syncOnce,
@@ -16,7 +15,6 @@ import {
 
 const DB = process.env.DATABASE_URL;
 const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua db/db-thu.sh oneinvest_suite_dn4s --chay" };
-const MIG = readFileSync(new URL("../db/migrations/173_danh_ba_len_cloud.sql", import.meta.url), "utf8");
 const CATCHUP = "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql";
 const NAM = ["registry_buildings", ...BAN_CHIEU_MOI];
 const KHOA = randomBytes(24).toString("hex");
@@ -25,10 +23,9 @@ let c;
 before(async () => {
   if (!DB) return;
   if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB)) throw new Error("DATABASE_URL phải là DB của riêng lượt oneinvest_suite_* (db/db-thu.sh --chay)");
-  await ap172NeuCu(DB);
+  await apDanhBaCloud(DB);
   c = new pg.Client({ connectionString: DB, types: localTypes });
   await c.connect();
-  await c.query(MIG);
 });
 after(async () => { await c?.end(); });
 
@@ -53,14 +50,21 @@ async function soat(schema) {
 }
 
 /** Cloud GIẢ: catalog cột lấy từ public của DB lượt; câu nạp staging đầu tiên ghi lại rồi ném để dừng lượt. */
-function cloudGia() {
+// `quaStage`: nhận MỌI câu nạp (ghi dòng theo bảng vào `theoBang`) và dừng ở câu tráo — đo lượt chép trọn (E4).
+function cloudGia({ quaStage = false } = {}) {
   const staged = [];
+  const theoBang = new Map();
   const exec = async (sql) => {
     if (/INSERT INTO sync_stage\.rows/.test(sql)) {
       const m = sql.match(/(\$sync_[A-Za-z0-9]+\$)([\s\S]*)\1::jsonb/);
-      staged.push(...JSON.parse(m[2]));
+      const dong = JSON.parse(m[2]);
+      staged.push(...dong);
+      const tbl = sql.match(/SELECT '[^']*', '([^']+)', x FROM/)[1];
+      theoBang.set(tbl, [...(theoBang.get(tbl) ?? []), ...dong]);
+      if (quaStage) return [];
       throw new Error("DN4-DUNG-O-STAGE");
     }
+    if (quaStage && /sync_stage\.swaps/.test(sql) && /INSERT INTO sync_stage\.swaps/.test(sql)) throw new Error("DN4-DUNG-O-SWAP");
     if (sql.includes("to_regclass('sync_stage.rows')")) return [{ r: "sync_stage.rows", s: "sync_stage.swaps" }];
     if (sql.includes("SELECT c.relname AS t, c.relkind::text AS kind")) return [...sql.matchAll(/'([a-z0-9_]+)'/g)].map((x) => ({ t: x[1], kind: "r" }));
     if (sql.includes("is_generated")) {
@@ -73,11 +77,11 @@ function cloudGia() {
     if (/to_regclass\('public\./.test(sql)) return [{ r: null }];
     return [];
   };
-  return { exec, staged };
+  return { exec, staged, theoBang };
 }
-async function chayLuot(schema) {
+async function chayLuot(schema, opts = {}) {
   const l = await moPhu(schema);
-  const cg = cloudGia();
+  const cg = cloudGia(opts);
   const log = [];
   let loi = null;
   try {
@@ -87,7 +91,7 @@ async function chayLuot(schema) {
   } finally {
     await l.end();
   }
-  return { loi, staged: cg.staged, log };
+  return { loi, staged: cg.staged, theoBang: cg.theoBang, log };
 }
 
 // ───── AC-2 (E3): danh sách bảng ─────
@@ -157,4 +161,27 @@ test("DN4-AC-2/luot: lượt sync với bản chiếu lành tới pha nạp; b�
   const hong = await chayLuot(await dungPhu({ registry_code_hashes: "SELECT NULL::text AS code_hmac, unit_code_hmac, object_key, building_key FROM public.registry_code_hashes LIMIT 1" }));
   assert.equal(hong.loi?.phase, "ban-chieu", `DN4-AC-2 lượt hỏng phải dừng ở ban-chieu, nhận ${hong.loi?.phase}`);
   assert.equal(hong.staged.length, 0, "DN4-AC-2 lượt hỏng không được nạp dòng nào");
+});
+
+// ───── AC-3 (E4): chép trọn — số dòng gửi lên cloud = số dòng bảng chiếu máy thu, đúng tập khoá ─────
+test("DN4-AC-3/chep-tron: registry_units, registry_code_hashes gửi đủ mọi dòng, đúng tập khoá; đối chứng bớt một dòng thì lệch", coDb, async () => {
+  const phu = await dungPhu({
+    registry_buildings: "SELECT * FROM public.registry_buildings ORDER BY md5(building_key) LIMIT 40",
+    registry_building_names: "SELECT * FROM public.registry_building_names ORDER BY md5(building_key || name) LIMIT 40",
+    registry_units: "SELECT * FROM public.registry_units ORDER BY md5(unit_key) LIMIT 700",
+    registry_code_hashes: "SELECT * FROM public.registry_code_hashes ORDER BY md5(object_key || code_hmac) LIMIT 900",
+    registry_building_listing_counts: "SELECT * FROM public.registry_building_listing_counts ORDER BY building_key LIMIT 40",
+  });
+  const r = await chayLuot(phu, { quaStage: true });
+  assert.ok(r.loi && /DN4-DUNG-O-SWAP/.test(r.loi.message), `DN4-AC-3 lượt phải nạp xong và tới pha tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
+  for (const [t, khoa] of [["registry_units", ["unit_key"]], ["registry_code_hashes", ["code_hmac", "object_key"]]]) {
+    const { rows } = await c.query(`SELECT ${khoa.join(" || '|' || ")} AS k FROM ${phu}.${t}`);
+    const may = rows.map((x) => x.k).sort();
+    const len = (r.theoBang.get(RENAME(t)) ?? []).map((x) => khoa.map((k) => x[k]).join("|")).sort();
+    assert.ok(may.length >= 100, `DN4-AC-3 tiền đề: ${t} cần ≥ 100 dòng, có ${may.length}`);
+    assert.equal(len.length, may.length, `DN4-AC-3 ${t}: gửi ${len.length} dòng ≠ máy thu ${may.length}`);
+    assert.deepEqual(len, may, `DN4-AC-3 ${t}: tập khoá gửi lên khác tập khoá máy thu`);
+    // Đối chứng cùng dữ liệu: bớt một dòng phía gửi thì phép so phải đỏ.
+    assert.notDeepEqual(len.slice(1), may, `DN4-AC-3 ${t} chiều đỏ: bớt một dòng mà phép so vẫn bằng`);
+  }
 });

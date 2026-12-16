@@ -8,12 +8,11 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
+import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("danh-ba-len-cloud-ddl.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const doc = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
-const MIG = doc("db/migrations/173_danh_ba_len_cloud.sql");
 const VT1 = doc("docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql");
 const DDL = doc("docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql");
 const GRANT = doc("docs/ops/cloud-grant-2026-12-16-danh-ba-api-sync-swap.sql");
@@ -32,10 +31,9 @@ function soCot(view, bang) {
 
 let c;
 before(async () => {
-  await ap172NeuCu(DB_URL);
+  await apDanhBaCloud(DB_URL);
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  await c.query(MIG);
 });
 after(async () => { await c?.end(); });
 
