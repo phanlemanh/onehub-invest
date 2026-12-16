@@ -1,14 +1,28 @@
-# Review findings: so-thuc-the (round 3)
+# Review findings: so-thuc-the (round 4)
 
 ## Trong hợp đồng
 
-Không có finding nào.
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Câu hỏi E9 (AC-9) và tiêu chí của 9 eval bị cắt cụt khi chuyển sang lượt chấm: hội đồng chấm PASS trên câu hỏi dở dang, và bản PASS đó được giữ nguyên sang vòng 3**
+- **Kỳ vọng E1 (giờ bộ chấm đã đọc đủ câu) trỏ tới ca «AC-2/thieu-loi» trong kiem.test.mjs, nhưng ca này không tồn tại**
+  Người dùng thấy gì: Một dòng mô tả trong bộ chấm gọi sai tên ca thử, nên bộ chấm có thể ghi phần kiểm chiều đỏ là không xác minh được. Tính năng cho người dùng không đổi, chỉ hồ sơ nghiệm thu có thể bị đọc nhầm.
+  Căn cứ: Hậu quả nhẹ: không mất hay lộ dữ liệu, chỉ là hồ sơ có thể ghi thiếu một ý, và sửa lại một câu chữ sau này rất rẻ.
+  file: `_acceptance/so-thuc-the/evals.yaml`
+  severity: low
+  Đề xuất: known-limits
+
+- **s4-args-r3 gắn tiền tố môi trường vào lệnh của E7b dù E7b chỉ mang sang, nên run-log ghi lượt r2 dưới một lệnh chưa từng chạy, và lỗi lan sang carriedEvals của lượt 4**
+  Người dùng thấy gì: Sổ bằng chứng ghi một lượt chấm cũ kèm lệnh có thêm thiết lập môi trường mà lượt đó chưa từng dùng. Kết quả đạt hay không không đổi, chỉ người đọc hồ sơ có thể hiểu sai môi trường đã chấm.
+  Căn cứ: Hậu quả nhẹ: kết quả chấm vẫn đúng, không ảnh hưởng người dùng, còn sửa sổ chỉ-thêm đòi hỏi dòng đính chính và công sức vượt xa lợi ích.
+  file: `_acceptance/so-thuc-the/s4-args-r3.json`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Câu hỏi E9 (AC-9) và tiêu chí của 9 eval bị cắt cụt khi chuyển sang lượt chấm: hội đồng chấm PASS trên câu hỏi dở dang, và bản PASS đó được giữ nguyên sang vòng 3 (r3)**
   Người dùng thấy gì: Hội đồng chấm phần đánh giá định nghĩa của sổ thực thể đã đọc một câu hỏi bị cắt dở, nên kết quả đạt có thể chưa soát hết các điểm cần soát. Người ký phiếu nghiệm thu cũng đọc tiêu chí bị cắt bớt, và bản chấm cũ có thể bị giữ lại thay vì chấm lại.
   Căn cứ: Sổ thực thể và lệnh kiểm vẫn chạy đúng, chỉ độ tin cậy của một lần chấm bằng mắt người bị giảm, và người ký có thể tự đọc lại định nghĩa trước khi ký nên không mất hay lộ dữ liệu.
   file: `_acceptance/so-thuc-the/s4-args-r2.json`
@@ -64,7 +78,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-- **Thẻ Cổng Phạm vi ghi «không thêm/sửa term nào trong CONTEXT.md» trong khi hàng thêm thuật ngữ «Tổ chức» (r1)**
+- **Thẻ Cổng Phạm vi ghi «không thêm/sửa term nào trong CONTEXT.md» trong khi hàng thêm thuật ngữ «Tổ chức» (r1 · tệp đã đổi)**
   Người dùng thấy gì: Thẻ trình người ký nói không có từ vựng mới, trong khi thực tế có thêm một thuật ngữ, nên người ký có thể xem thiếu chỗ này.
   Căn cứ: Cổng Phạm vi đã duyệt và thuật ngữ nằm rõ trong hợp đồng; chỉ là ghi chú cũ, không ảnh hưởng người dùng cuối.
   file: `_acceptance/so-thuc-the/card.html`
@@ -113,8 +127,4 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-## Chưa adversarial-verify (refuter chết)
-
-Không có mục nào.
-
-Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
+⚠ Cụm ngoài vùng phủ: 2/2 lỗi rơi vào file không bộ đo nào phủ (_acceptance/so-thuc-the/evals.yaml, _acceptance/so-thuc-the/s4-args-r3.json) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.

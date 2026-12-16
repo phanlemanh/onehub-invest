@@ -131,3 +131,49 @@ wall: 1354s
 - **claude-sonnet-5-5**: 3 agent · 6 calls · out 7,802 · in 12 · cache_read 93,335 · cache_create 117,120
 - **claude-haiku-5-5**: 9 agent · 21 calls · out 18,636 · in 42 · cache_read 324,559 · cache_create 275,962
 
+### S4 round 4 — wf_b5c30bb7-14b (24 agent, 90,278 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 35 | 25,552 | 72 | 3,130,306 | 242 |
+| review:conventions | claude-opus-5-5 | 29 | 15,662 | 58 | 2,042,635 | 160 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 7,520 | 4 | 43,200 | 43 |
+| review:measurement | claude-opus-5-5 | 13 | 5,967 | 26 | 616,116 | 60 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 5,312 | 6 | 70,573 | 32 |
+| judge:E9:spec-alignment | claude-sonnet-5-5 | 3 | 4,345 | 6 | 96,055 | 35 |
+| judge:E9:domain-correctness | claude-sonnet-5-5 | 3 | 3,417 | 6 | 92,263 | 27 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 9 | 3,218 | 18 | 225,267 | 1131 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 3,039 | 4 | 29,184 | 236 |
+| judge:E9:operational-feasibility | claude-sonnet-5-5 | 3 | 2,917 | 6 | 96,059 | 24 |
+| machine:bash db/db-thu.sh oneinvest_suite_so_thu | claude-haiku-5-5 | 2 | 2,300 | 4 | 29,183 | 24 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 3 | 1,783 | 6 | 33,414 | 701 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 1,238 | 4 | 29,186 | 21 |
+| triage | claude-sonnet-5-5 | 2 | 1,229 | 4 | 27,567 | 10 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 969 | 4 | 29,186 | 7 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 866 | 4 | 3,526 | 352 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 859 | 4 | 29,227 | 9 |
+| machine:node pipeline/so-thuc-the/kiem-khoi-to-c | claude-haiku-5-5 | 2 | 758 | 4 | 29,149 | 6 |
+| machine:bash db/db-thu.sh oneinvest_suite_so_thu | claude-haiku-5-5 | 2 | 708 | 4 | 29,169 | 15 |
+| machine:node pipeline/so-thuc-the/kiem-khoi-to-c | claude-haiku-5-5 | 2 | 618 | 4 | 29,153 | 5 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 600 | 4 | 29,187 | 6 |
+| machine:export DB_THU_NGUON=oneinvest_tu_migrati | claude-haiku-5-5 | 2 | 579 | 4 | 25,649 | 140 |
+| machine:node --test pipeline/scripts/chia-nua.te | claude-haiku-5-5 | 2 | 489 | 4 | 29,133 | 5 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 333 | 4 | 24,358 | 4 |
+
+
+wall: 2663s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 47,181 | 5,789,057 | 243 | 07:38:47 | 07:42:51 |
+| baseline | 1 | 5,312 | 70,573 | 32 | 07:38:47 | 07:39:19 |
+| judge | 3 | 10,679 | 284,377 | 36 | 07:38:47 | 07:39:23 |
+| machine | 14 | 18,024 | 579,613 | 2605 | 07:38:47 | 08:22:12 |
+| triage | 1 | 1,229 | 27,567 | 10 | 08:22:12 | 08:22:22 |
+| capture | 1 | 333 | 24,358 | 4 | 08:22:22 | 08:22:26 |
+| synthesize | 1 | 7,520 | 43,200 | 43 | 08:22:27 | 08:23:10 |
+
+- **claude-opus-5-5**: 3 agent · 77 calls · out 47,181 · in 156 · cache_read 5,789,057 · cache_create 336,771
+- **claude-sonnet-5-5**: 7 agent · 18 calls · out 25,073 · in 36 · cache_read 450,075 · cache_create 409,588
+- **claude-haiku-5-5**: 14 agent · 36 calls · out 18,024 · in 72 · cache_read 579,613 · cache_create 460,237
+
