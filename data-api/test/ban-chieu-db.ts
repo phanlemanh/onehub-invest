@@ -30,6 +30,17 @@ export function datKhoaThu(): string {
   return khoa;
 }
 
+/**
+ * DN8 (migration 175 ở máy thu): bốn tên chiếu thành bảng tĩnh băm bằng khoá của lần làm tươi; luật tính nằm ở view `v_chieu_*`.
+ * Chép từ view tính để mã băm theo khoá thử của lượt (đặt trong options của URL).
+ */
+const VIEW_TINH: Readonly<Record<string, string>> = {
+  registry_building_names: "v_chieu_building_names",
+  registry_units: "v_chieu_units",
+  registry_code_hashes: "v_chieu_code_hashes",
+  registry_building_listing_counts: "v_chieu_listing_counts",
+};
+
 /** Lược đồ `dn4_<pid>` chứa bảng chép từ `bang`; URL trỏ lược đồ ấy; `don` xoá lược đồ. */
 export async function dungDbBanChieu(
   bang: readonly string[],
@@ -44,15 +55,17 @@ export async function dungDbBanChieu(
     await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await c.query(`CREATE SCHEMA ${schema}`);
     for (const t of bang) {
+      const tinh = VIEW_TINH[t];
+      const nguon = tinh && (await c.query("SELECT to_regclass($1) IS NOT NULL AS co", [`public.${tinh}`])).rows[0].co ? tinh : t;
       const { rows } = await c.query(
         `SELECT column_name FROM information_schema.columns
           WHERE table_schema = 'public' AND table_name = $1 AND udt_name NOT IN ('geometry', 'geography')
           ORDER BY ordinal_position`,
-        [t],
+        [nguon],
       );
       if (rows.length === 0) throw new Error(`dungDbBanChieu: public.${t} không có — áp migration 173 trước`);
       const cot = rows.map((r) => `"${String(r.column_name)}"`).join(", ");
-      await c.query(`CREATE TABLE ${schema}.${t} AS SELECT ${cot} FROM public.${t}`);
+      await c.query(`CREATE TABLE ${schema}.${t} AS SELECT ${cot} FROM public.${nguon}`);
     }
   } finally {
     await c.end();
