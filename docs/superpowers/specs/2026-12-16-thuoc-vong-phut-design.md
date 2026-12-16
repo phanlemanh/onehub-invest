@@ -96,7 +96,7 @@ Máy soạn bản này không có DB máy thu; ô số đo trên Mac mini ngày 
 | mốc M2 | có · vắng | 2 090 · 0 | nhóm `chưa thành tin` | AC-4 |
 | nhãn đọc gộp | có · vắng (bài đường apify · bài trong ngày chưa tới lượt · bỏ sót) | 2 058 · vắng 32 = 0 · 17 · 15 (theo thứ tự ba giá trị vắng ở cột trước) | nhóm `chưa đọc`; chặng 3 | AC-2, AC-4 |
 | phát biểu do model sau L | có · không | 146 · 1 912 | M3 = A hay L | AC-2 |
-| lượt sync sau M3 | có · chưa · chỉ `SYNC FAIL` | chưa đo được: lệnh đo 7 ngày quá 300 s trên DB máy thu (E8, 16/12) | nhóm `chờ lên cloud` | AC-2, AC-4 |
+| lượt sync sau M3 | có · chưa · chỉ `SYNC FAIL` | 2 058 · 0 · không tách (lệnh đo bỏ dòng `SYNC FAIL`); đếm từ nhóm `xong` và `chờ lên cloud` của lệnh đo trên máy thu sau khi sửa 461 (16/12) | nhóm `chờ lên cloud` | AC-2, AC-4 |
 | thứ tự mốc | đúng · đảo ở chặng k | 2 090 · đảo chặng 2: 0 · đảo chặng 3: 0 | dòng `đảo thứ tự` | AC-3 |
 | tin chỉ-ảnh | có · không | 720 · 2 090 | số `không lên API`, ngoài mẫu | AC-5 |
 | loại tin | sale · rent_lt · khác | 1 324 · 1 486 · 0 | mẫu | AC-5 |
