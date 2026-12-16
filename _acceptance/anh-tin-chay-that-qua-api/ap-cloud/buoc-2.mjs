@@ -122,7 +122,11 @@ const tepEnvThat = {
   xoa: () => { if (existsSync(TEP_ENV)) unlinkSync(TEP_ENV); },
 };
 async function webpThu() {
-  const sharp = createRequire(join(ROOT, "pipeline/package.json"))("sharp");
+  // Worktree không có node_modules riêng: mượn của checkout chính khi thiếu (cùng lệ với script ở scripts/).
+  const goc = [join(ROOT, "pipeline/package.json"), join(homedir(), "dev/onehub-invest/pipeline/package.json")];
+  let sharp;
+  for (const g of goc) { try { sharp = createRequire(g)("sharp"); break; } catch { /* thử gốc kế */ } }
+  if (!sharp) throw new Error("không nạp được sharp (pipeline/node_modules)");
   return sharp({ create: { width: 240, height: 180, channels: 3, background: { r: 40, g: 120, b: 200 } } }).webp({ quality: 75 }).toBuffer();
 }
 async function dayThat(env, khoa, buf) {
@@ -212,8 +216,13 @@ export async function chay(argv, d = {}) {
     ghi("tệp image/png bị từ chối kể cả bằng khoá ghi", !p.ok, `${p.status}`);
     if (p.ok) await http(`${URL_GOC}/storage/v1/object/${THUNG}/pb40-kiem.png`, { method: "DELETE", headers: hdr(k) });
     const x = await http(`${URL_GOC}/storage/v1/object/${THUNG}/${KHOA_THU}`, { method: "DELETE", headers: hdr(k) });
-    const x2 = await http(pub + KHOA_THU);
-    ghi("xoá tệp thử, đọc lại không còn", x.ok && !x2.ok, `xoá ${x.status}, đọc lại ${x2.status}`);
+    // CDN của Supabase giữ bản đệm tới khi nó tự xoá (đo 16/12 05:01Z: còn HIT ở giây 60, hết ở giây 90): đọc lại mỗi 10 giây,
+    // tối đa 120 giây. Số giây ghi ra là thời gian một ảnh đã xoá còn đọc được qua đường công khai.
+    const t0 = Date.now();
+    let x2 = await http(pub + KHOA_THU);
+    while (x2.ok && Date.now() - t0 < 120_000) { await new Promise((r) => setTimeout(r, 10_000)); x2 = await http(pub + KHOA_THU); }
+    ghi("xoá tệp thử, đọc lại không còn (chờ CDN tối đa 120 giây)", x.ok && !x2.ok,
+      `xoá ${x.status}, đọc lại ${x2.status} sau ${Math.round((Date.now() - t0) / 1000)} giây`);
     const sau = await doc();
     ghi("thùng rỗng lại", Number(sau.so_object_thung) === 0, `${sau.so_object_thung} tệp`);
     const doN = ket.filter((v) => !v).length;

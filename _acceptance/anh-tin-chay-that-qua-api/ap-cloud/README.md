@@ -7,8 +7,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | Bước | Việc | Trạng thái |
 |---|---|---|
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
-| 2 | Thùng ảnh công khai trên Supabase Storage | hồ sơ đủ, chờ lời Mạnh |
-| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | kế hoạch đủ, chờ lời Mạnh (lời riêng, tách bước 2) |
+| 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
+| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | có lời Mạnh 16/12 (trần 1 USD); chờ khoá s4 |
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | chưa tới |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
@@ -231,7 +231,29 @@ tệp thử đỏ: dừng, báo, không tự sửa — thêm header vào `pipeli
 
 ### Số thật sau áp
 
-Chưa áp.
+Lời: Mạnh gõ ở phiên giữ việc, 16/12, nguyên văn «Duyệt bước 2 PB40: tạo thùng anh-tin công khai, máy lấy khoá ghi qua Management API
+vào tệp riêng trên Mac mini».
+
+| Mục | Chạy thử (đọc chỉ đọc + test thuần) | Cloud thật sau áp |
+|---|---|---|
+| Lệnh áp | — | `buoc-2.mjs ap --da-co-loi-manh` thoát 0, 05:00:11Z → 05:00:13Z |
+| Sao lưu trước | ảnh chụp 04:04Z: 0 thùng, 0 tệp | `~/onehub-backups/cloud/truoc-pb40-buoc2-ap-20261216T050012Z.json` |
+| Tệp khoá | — | `~/.oneinvest/anh-cong-khai.env`, quyền 600, đủ ba biến; khoá không in |
+| Thùng | chưa có | `anh-tin`, public, chỉ `image/webp`, trần 524288 byte, rỗng |
+| RLS, chính sách Storage | bật, 0 | bật, 0 |
+| Đẩy tệp thử bằng bộ đẩy của bước 3 | — | đạt (rủi ro thiếu header `apikey` đã loại) |
+| Đọc ẩn danh | — | 200 `image/webp` |
+| Ghi bằng khoá anon | — | 400, không để lại tệp |
+| Tệp `image/png` bằng khoá ghi | — | 400 |
+| Xoá tệp thử | — | xoá 200; đường công khai còn trả bản đệm CDN, hết sau 65 giây |
+| `kiem-sau` | test thuần 4/4 | đạt 8/8 (thoát 0, 05:02:55Z) |
+
+Hai sửa lệnh kiểm trong lượt này, không đổi thùng: (1) worktree không có `pipeline/node_modules`, lệnh mượn `sharp` của checkout
+chính; (2) lượt đầu đỏ ca «xoá rồi đọc lại» vì đọc ngay sau khi xoá, CDN còn bản đệm (đo tay: 05:01:11Z còn HIT, 05:01:41Z đã 400).
+Ca ấy nay đọc lại mỗi 10 giây, tối đa 120 giây, và ghi số giây.
+
+**Phát hiện cho hàng AC3 `xet-lai-anh-roi-tin`:** ảnh đã xoá khỏi thùng còn đọc được qua CDN khoảng một phút, và bộ đẩy đặt
+`Cache-Control: max-age=31536000` nên trình duyệt hay bộ đệm phía khách có thể giữ lâu hơn. Gỡ một ảnh lỡ công khai không tức thì.
 
 ## Bước 3a — lô thử đo giá (kế hoạch, lời riêng)
 
