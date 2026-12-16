@@ -14,7 +14,7 @@
 // không phải nút nhập nên không vào số 4. Bảng luật: luat.json cạnh tệp này. Hồ sơ: _acceptance/bang-sau-so-cua-nen/.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -535,7 +535,8 @@ function chay(co) {
   if (co.ci && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, inTomTatCi(kq, chenh));
 }
 
-const laLenhChinh = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// launchd gọi qua symlink ~/dev/one-invest: so bằng đường thật (luật của pipeline/scripts/entrypoint-symlink.test.mjs)
+const laLenhChinh = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (laLenhChinh) {
   const argv = process.argv.slice(2);
   const ci = argv.includes("--ci");
