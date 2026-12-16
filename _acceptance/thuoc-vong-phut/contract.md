@@ -5,7 +5,7 @@ slug: thuoc-vong-phut
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Manh Phan
 approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-thuoc-vong-phut-design.md
@@ -114,3 +114,10 @@ Source input: hàng BT22 của `docs/plan/lo-trinh.json`; `docs/plan/muc-tieu-tu
 - Mốc có trên API lấy giờ bắt đầu lượt sync như TT1; tin sẵn vài giây sau lúc lượt bắt đầu chờ thêm một nhịp.
 - `cloud_sync_ledger` của HT10 ghi lượt ghi cuối, không phải lượt đầu, nên không dùng làm mốc.
 - Giờ phân xử áp vào cột tin nằm trong cùng lượt transform với phát biểu model, không tách được.
+- Ngoài-1 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Sau khi ship, nếu ai đó đổi cách chọn lượt đồng bộ hay cách nhận biết tin chỉ có ảnh, lệnh đo độ trễ có thể sai mà không có cảnh báo tự động nào. — `scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Khi phép thử trên máy thật không đọc được một tệp cấu hình, nó báo nhầm là kết quả đỏ thay vì báo không đo được, có thể làm người chấm hiểu sai nguyên nhân. — `scripts/thuoc-vong-phut/that.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Khi phép thử trên máy thật gặp lỗi chưa đo được, nó có thể báo là đỏ thay vì chờ máy, làm người chấm tưởng điều kiện dữ liệu hỏng. — `scripts/thuoc-vong-phut/that.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Một số con số trong bảng phủ ca có thể lệch nhẹ so với số lệnh đo thật in ra, nên người đọc bảng có thể hiểu sai độ phủ. — `_acceptance/thuoc-vong-phut/bang-phu-ca.sql`
+- Ngoài-5 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Nếu sau này phần kiểm nhật ký đồng bộ bị hỏng, bài thử có thể vẫn báo xanh vì lỗi do nguyên nhân khác che mất. — `scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Hai tình huống hiếm về thứ tự bài đọc và lượt xử lý chưa có bài thử riêng, nên nếu lệnh phân nhóm sai ở đó thì chưa bị phát hiện. — `scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Con số tuổi của tin chưa tới có thể sai nếu chọn nhầm mốc, và bài thử hiện tại sẽ không bắt được lỗi đó. — `scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs`
