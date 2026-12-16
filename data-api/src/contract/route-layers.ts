@@ -41,6 +41,8 @@ export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /v1/properties/lookup": "L0",
   "GET /v1/properties/:upi": "L0",
   "GET /v1/properties/:upi/units/:unitKey": "L0",
+  "GET /v1/projects": "L0",
+  "GET /v1/projects/:id": "L0",
   "GET /v1/price-stats": "L1",
   "GET /v1/coverage": "L1",
   "GET /v1/listings": "L2",
