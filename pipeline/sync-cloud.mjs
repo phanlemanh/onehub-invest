@@ -399,12 +399,48 @@ export async function banChieuVangMayThu(local, fill = FILL) {
   return rows.map((r) => r.t);
 }
 
+// ── DN8: bản chiếu tính sẵn (migration 175) ─────────────────────────────────────────────────────────────────────────────
+/** Bản chiếu cũ hơn ngưỡng này thì lượt in thêm một dòng cảnh báo (bước làm tươi của cloud-sync đã hỏng nhiều lượt). */
+export const TUOI_CANH_BAO_GIAY = 48 * 3600;
+
+/**
+ * Trạng thái bốn bảng chiếu ở máy thu, đọc theo registry_units (search_path của phiên):
+ *   view          — còn là view tính của 173 (chưa áp 175): tính lúc đọc quá trần 1.500 s, KHÔNG đọc;
+ *   chua-lam-tuoi — bảng của 175 nhưng danh_ba_chieu_phien rỗng: bảng còn rỗng, không tráo bảng rỗng lên cloud;
+ *   rong          — lần làm tươi cuối ra 0 căn: không tráo bản chiếu rỗng (cloud giữ dòng cũ);
+ *   tuoi          — đọc và gửi như bảng FILL thường; `tuoiGiay` để cảnh báo bản chiếu cũ.
+ * `vang` khi registry_units chưa có (chưa áp 173 — dòng bỏ qua của DN4 lo).
+ */
+export async function trangThaiBanChieu(local) {
+  const { rows: [r] } = await local.query(
+    `SELECT (SELECT c.relkind::text FROM pg_class c WHERE c.oid = to_regclass('registry_units')) AS kind,
+            to_regclass('danh_ba_chieu_phien') IS NOT NULL AS co_phien`);
+  if (!r.kind) return { kieu: "vang", lamLuc: null, tuoiGiay: null };
+  if (r.kind === "v") return { kieu: "view", lamLuc: null, tuoiGiay: null };
+  if (!r.co_phien) return { kieu: "chua-lam-tuoi", lamLuc: null, tuoiGiay: null };
+  const { rows: [p] } = await local.query(
+    `SELECT lam_luc, extract(epoch FROM now() - lam_luc)::float8 AS tuoi, (so_dong->>'registry_units')::bigint AS can
+       FROM danh_ba_chieu_phien`);
+  if (!p) return { kieu: "chua-lam-tuoi", lamLuc: null, tuoiGiay: null };
+  if (Number(p.can) === 0) return { kieu: "rong", lamLuc: p.lam_luc, tuoiGiay: p.tuoi };
+  return { kieu: "tuoi", lamLuc: p.lam_luc, tuoiGiay: p.tuoi };
+}
+
+/** Dòng nhật ký «bỏ qua» theo trạng thái bản chiếu (một dòng cho cả bốn bảng). */
+export const LY_DO_BO_BAN_CHIEU = Object.freeze({
+  view: "máy thu chưa áp db/migrations/175 (view chiếu tính lúc đọc quá trần)",
+  "chua-lam-tuoi": "bản chiếu chưa làm tươi (chạy pipeline/lam-tuoi-ban-chieu.mjs)",
+  rong: "bản chiếu rỗng (lần làm tươi cuối ra 0 căn)",
+});
+
 /**
  * Soát bản chiếu trước khi gửi (DN4 AC-2, AC-8), chạy trong snapshot đọc của lượt. Dừng (PhaseError «ban-chieu») khi: cột ngoài
  * COT_BAN_CHIEU; code_hmac NULL (máy thu thiếu khoá onehub.danh_ba_khoa); cột chữ tự do trùng một mã nguồn sống đã chuẩn hoá;
  * toà L4 có mặt trong registry_buildings. Thông điệp nêu bảng.cột và số dòng, không bao giờ nêu giá trị.
  */
-export async function soatBanChieu(local, fill = FILL) {
+// `mienTang`: luật miễn ở registry_units.floor — "hep" (luật thật, Hỏi-1); "moi-so" và "khong" chỉ để test dựng chiều đỏ.
+export async function soatBanChieu(local, fill = FILL, { mienTang = "hep" } = {}) {
+  if (!(mienTang in MIEN_TANG)) throw new Error(`soatBanChieu: mienTang không biết «${mienTang}»`);
   const bang = Object.keys(COT_BAN_CHIEU).filter((t) => fill.includes(t));
   if (!bang.length) return;
   const { rows: cot } = await local.query(
@@ -425,12 +461,23 @@ export async function soatBanChieu(local, fill = FILL) {
   }
   const chu = Object.entries(COT_CHU_BAN_CHIEU).filter(([t]) => coDong.includes(t)).flatMap(([t, cs]) => cs.map((c) => [t, c]));
   if (chu.length) {
-    const { rows } = await local.query(`WITH m AS MATERIALIZED (SELECT DISTINCT upper(btrim(value)) AS ma FROM registry_aliases
-        WHERE kind = 'ma_nguon' AND retired_at IS NULL)
-      ${chu.map(([t, c]) => `SELECT ${lit(`${t}.${c}`)} AS cot, count(*)::int AS n FROM ${q(t)} v JOIN m ON m.ma = upper(btrim(v.${q(c)}))`).join(" UNION ALL ")}`);
+    // DN8: tập so gồm cả dạng bỏ tiền tố «du_an/» (đúng chuỗi khách gõ — cùng luật 174), để tên toà và bí danh bắt được mã dự án viết
+    // trần. Riêng registry_units.floor (Hỏi-1, Mạnh 17/12): miễn mã toàn chữ số dài ≤ N, N = số chữ số của tầng số lớn nhất KHÔNG
+    // trùng mã sống (tính trên mọi giá trị thì một mã dài cấy vào cột tầng tự đẩy N lên và tự miễn chính nó). Mã số dài hơn N và mọi
+    // mã có chữ cái vẫn chặn.
+    const { rows } = await local.query(`WITH m AS MATERIALIZED (
+        SELECT DISTINCT upper(btrim(x)) AS ma FROM registry_aliases a
+          CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
+         WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(x) <> ''),
+      ${coTang(chu) ? `nt AS (SELECT coalesce(max(length(f::numeric::text)), 0) AS n FROM (SELECT DISTINCT btrim(floor) AS f FROM registry_units
+          WHERE btrim(floor) ~ '^[0-9]{1,9}$') x WHERE upper(f) NOT IN (SELECT ma FROM m)),` : ""}
+      _ AS (SELECT 1)
+      ${chu.map(([t, c]) => `SELECT ${lit(`${t}.${c}`)} AS cot, count(*)::int AS n FROM ${q(t)} v JOIN m ON m.ma = upper(btrim(v.${q(c)}))${
+        t === "registry_units" && c === "floor" ? MIEN_TANG[mienTang] : ""}`).join(" UNION ALL ")}`);
     const trung = rows.filter((r) => r.n > 0);
     if (trung.length) throw new PhaseError("ban-chieu", `mã nguồn ở chữ rõ trong bản chiếu: ${trung.map((r) => `${r.cot} ${r.n} dòng`).join(", ")} — dừng trước khi gửi`);
   }
+  await soDongKhopPhien(local, bang);
   if (bang.includes("registry_buildings")) {
     const { rows: [{ co }] } = await local.query("SELECT to_regclass('v_toa_l4') IS NOT NULL AS co");
     if (co) {
@@ -438,6 +485,39 @@ export async function soatBanChieu(local, fill = FILL) {
       if (n > 0) throw new PhaseError("ban-chieu", `registry_buildings: ${n} toà vi phạm luật L4 (khu thấp tầng) — dừng trước khi gửi`);
     }
   }
+}
+
+const coTang = (chu) => chu.some(([t, c]) => t === "registry_units" && c === "floor");
+const MIEN_TANG = Object.freeze({
+  hep: ` WHERE NOT (btrim(v.floor) ~ '^[0-9]+$' AND length(btrim(v.floor)) <= (SELECT n FROM nt))`,
+  "moi-so": ` WHERE NOT (btrim(v.floor) ~ '^[0-9]+$')`,
+  khong: "",
+});
+
+/**
+ * DN8: trong snapshot đọc của lượt, số dòng mỗi bảng chiếu phải bằng số lần làm tươi cuối ghi ở danh_ba_chieu_phien. Lệch nghĩa là
+ * bản chiếu bị đổi tên giữa lúc mở snapshot và lúc đọc bảng (bảng mới tạo sau snapshot đọc ra 0 dòng) — gửi đi là xoá trắng cloud.
+ * Chỉ áp khi bảng phiên cùng lược đồ với registry_units (lược đồ phủ của test không có bảng phiên thì bỏ qua).
+ */
+async function soDongKhopPhien(local, bang) {
+  const can = BAN_CHIEU_MOI.filter((t) => bang.includes(t));
+  if (!can.length) return;
+  // Bảng chiếu vừa đổi tên có dòng pg_class tạo SAU snapshot của lượt nên câu đọc pg_class không thấy nó; to_regclass đi theo catalog
+  // hiện hành. Vì thế so lược đồ bằng to_regclass: registry_units (tên trần) phải là registry_units trong lược đồ của bảng phiên.
+  const { rows: [r] } = await local.query(
+    `SELECT to_regclass(format('%I.registry_units', n.nspname)) = to_regclass('registry_units') AS ap
+       FROM pg_class p JOIN pg_namespace n ON n.oid = p.relnamespace
+      WHERE p.oid = to_regclass('danh_ba_chieu_phien')`);
+  if (!r?.ap) return;
+  const { rows: [ph] } = await local.query("SELECT so_dong FROM danh_ba_chieu_phien");
+  if (!ph) return;
+  const lech = [];
+  for (const t of can) {
+    const { rows: [{ n }] } = await local.query(`SELECT count(*)::int AS n FROM ${q(t)}`);
+    const ghi = Number(ph.so_dong?.[t]);
+    if (Number.isFinite(ghi) && ghi !== n) lech.push(`${t} đọc ${n} dòng, lần làm tươi ghi ${ghi}`);
+  }
+  if (lech.length) throw new PhaseError("ban-chieu", `bản chiếu đổi giữa lượt: ${lech.join("; ")} — dừng trước khi gửi, lượt kế đọc lại`);
 }
 
 // Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
@@ -1280,14 +1360,28 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   let arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
   // DN4: máy thu chưa áp 173 → bỏ qua bảng chiếu mới với một dòng (không tráo bảng rỗng). Chạy trong pha catalog (lời gọi máy thu
   // đầu tiên của lượt nằm sau lời gọi catalog cloud đầu tiên — HT10-AC-6, CG9-AC-8); lượt kho đối chiếu không có pha catalog.
+  const boKhoiFill = (bo) => {
+    fill = fill.filter((t) => !bo.includes(t));
+    const boCloud = bo.map((t) => cloudOf.get(t));
+    cloudNames = cloudNames.filter((t) => !boCloud.includes(t));
+    arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+  };
   const boVangMayThu = async () => {
     const vang = await banChieuVangMayThu(local, fill);
-    if (!vang.length) return;
-    log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
-    fill = fill.filter((t) => !vang.includes(t));
-    const vangCloud = vang.map((t) => cloudOf.get(t));
-    cloudNames = cloudNames.filter((t) => !vangCloud.includes(t));
-    arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
+    if (vang.length) {
+      log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
+      boKhoiFill(vang);
+    }
+    // DN8: bản chiếu còn là view (chưa áp 175), chưa làm tươi hay rỗng → bỏ cả bốn bảng với một dòng, cloud giữ dòng cũ.
+    const con = BAN_CHIEU_MOI.filter((t) => fill.includes(t));
+    if (!con.length || !local) return;
+    const tt = await trangThaiBanChieu(local);
+    if (LY_DO_BO_BAN_CHIEU[tt.kieu]) {
+      log(`  bỏ qua bốn bảng chiếu (${con.join(", ")}) — ${LY_DO_BO_BAN_CHIEU[tt.kieu]}`);
+      boKhoiFill(con);
+    } else if (tt.kieu === "tuoi" && tt.tuoiGiay > TUOI_CANH_BAO_GIAY) {
+      log(`  cảnh báo: bản chiếu cũ ${(tt.tuoiGiay / 3600).toFixed(1)} giờ (quá ${TUOI_CANH_BAO_GIAY / 3600} giờ) — xem bước lam-tuoi-ban-chieu của cloud-sync`);
+    }
   };
   if (kho) await boVangMayThu();
 
