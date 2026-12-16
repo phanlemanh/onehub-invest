@@ -85,20 +85,21 @@ không phải báo động; vòng này không gắn nó vào lịch hay kênh b�
 
 ## 5. Bảng phủ ca (S1)
 
-Máy soạn bản này không có DB máy thu (không chạy `docker compose up`, không chép DB). Mọi ô số dưới đây **chờ đo trên máy thu**;
-câu đếm chỉ đọc ở `_acceptance/thuoc-vong-phut/bang-phu-ca.sql` (chạy trong giao dịch READ ONLY, chỉ in số đếm, không in mã). Việc
-đo đưa vào hồ sơ Cổng Phạm vi: phiên giám sát chạy trên Mac mini rồi điền ô trước lượt chấm S4.
+Máy soạn bản này không có DB máy thu; ô số đo trên Mac mini ngày 2026-12-16 khoảng 10:45 giờ VN, bằng câu đếm chỉ đọc
+`_acceptance/thuoc-vong-phut/bang-phu-ca.sql` (giao dịch READ ONLY, chỉ in số đếm, không in mã; chạy 1,3 s). Cửa sổ: 7 ngày trọn
+09–15/12 giờ VN, tin S03 có bài sớm nhất vào máy trong cửa sổ: 2 810 tin, trong đó 720 tin chỉ-ảnh. Các chiều từ «số bài» tới
+«thứ tự mốc» đếm trên 2 090 tin không chỉ-ảnh; «phát biểu do model sau L» đếm trên 2 058 tin có nhãn.
 
 | Chiều | Giá trị | Số tin 7 ngày (DB máy thu) | Ai đọc đầu ra này phía sau | AC |
 |---|---|---|---|---|
-| số bài của tin | 1 · ≥ 2 | chờ đo trên máy thu | người đọc thước; chặng 1 lấy bài sớm nhất | AC-1, AC-2 |
-| mốc M2 | có · vắng | chờ đo trên máy thu | nhóm `chưa thành tin` | AC-4 |
-| nhãn đọc gộp | có · vắng (bài đường apify · bài trong ngày chưa tới lượt · bỏ sót) | chờ đo trên máy thu | nhóm `chưa đọc`; chặng 3 | AC-2, AC-4 |
-| phát biểu do model sau L | có · không | chờ đo trên máy thu | M3 = A hay L | AC-2 |
-| lượt sync sau M3 | có · chưa · chỉ `SYNC FAIL` | chờ đo trên máy thu (đọc log) | nhóm `chờ lên cloud` | AC-2, AC-4 |
-| thứ tự mốc | đúng · đảo ở chặng k | chờ đo trên máy thu | dòng `đảo thứ tự` | AC-3 |
-| tin chỉ-ảnh | có · không | chờ đo trên máy thu | số `không lên API`, ngoài mẫu | AC-5 |
-| loại tin | sale · rent_lt · khác | chờ đo trên máy thu | mẫu | AC-5 |
+| số bài của tin | 1 · ≥ 2 | 611 · 1 479 | người đọc thước; chặng 1 lấy bài sớm nhất | AC-1, AC-2 |
+| mốc M2 | có · vắng | 2 090 · 0 | nhóm `chưa thành tin` | AC-4 |
+| nhãn đọc gộp | có · vắng (bài đường apify · bài trong ngày chưa tới lượt · bỏ sót) | 2 058 · vắng 32 = 0 · 17 · 15 (theo thứ tự ba giá trị vắng ở cột trước) | nhóm `chưa đọc`; chặng 3 | AC-2, AC-4 |
+| phát biểu do model sau L | có · không | 146 · 1 912 | M3 = A hay L | AC-2 |
+| lượt sync sau M3 | có · chưa · chỉ `SYNC FAIL` | chưa đo được: lệnh đo 7 ngày quá 300 s trên DB máy thu (E8, 16/12) | nhóm `chờ lên cloud` | AC-2, AC-4 |
+| thứ tự mốc | đúng · đảo ở chặng k | 2 090 · đảo chặng 2: 0 · đảo chặng 3: 0 | dòng `đảo thứ tự` | AC-3 |
+| tin chỉ-ảnh | có · không | 720 · 2 090 | số `không lên API`, ngoài mẫu | AC-5 |
+| loại tin | sale · rent_lt · khác | 1 324 · 1 486 · 0 | mẫu | AC-5 |
 | ngày | trọn · hôm nay · rỗng | — (lịch) | phán, mã thoát | AC-6 |
 | đầu ra | bảng · JSON · lỗi | — | máy đọc ở hàng sau (BT7, BT8, TT2) | AC-6, AC-7 |
 
