@@ -98,7 +98,7 @@ Field `Building` dùng cho danh mục Ocean Park 1: `BuildingKey`, `BuildingName
 UPI chuẩn là URN `urn:reso:upi:<ver>:<Country>:<Subdivision>:<ParcelNumber>[:sub:…]`, cần số thửa. VN không có số
 thửa công khai, nên đề xuất (R3) một sơ đồ **riêng của mình theo dáng UPI**, ghi vào đúng hai field chuẩn:
 
-- `UniversalPropertyId` = `urn:onehub:upi:1:VN:<ISO 3166-2 tỉnh>:<BuildingKey>` — mức toà.
+- `UniversalPropertyId` = `urn:vnre:upi:1:VN:<ISO 3166-2 tỉnh>:<BuildingKey>` — mức toà.
 - `UniversalPropertySubId` = `<StackKey>:<tầng>` khi biết tầng; `<StackKey>:*` khi tầng bị che (mức **trục**).
 - Không dùng namespace `urn:reso:` (của RESO, đăng ký IANA). Khi VN có số thửa chuẩn thì chuyển sang UPI thật,
   giữ khoá cũ làm alias.
@@ -168,7 +168,7 @@ SingleFamilyResidence · Duplex · MultiFamily · UnimprovedLand · Office · Re
 | `DataLevel` (B0–B5) và `CapabilityLevel` (N0–N4) | không có | FRAMING §3.4 | CHECK enum; DQ theo dõi phân bố | đề xuất (PL16) |
 | `ListingIntent` (offer · inquiry · not_listing) | gần nhất `SavedSearch` (tiêu chí người mua) | Kev/parser/bench lệch định nghĩa (L07) | CHECK enum | đề xuất (PL5, PL6) |
 | phòng trọ (`room`) | không có | VN | đã có CHECK 025, mappings.yaml | **đã khai** (cần VALIDATE CHECK) |
-| UPI kiểu VN (`urn:onehub:upi`) | UPI cần số thửa | VN không công bố số thửa | đúc một lần khi dựng toà (ADR-0016 §4 thay «sinh xác định»), neo toà hoặc thửa | **đã khai** (082 `buildings.upi`) |
+| UPI kiểu VN (`urn:vnre:upi`) | UPI cần số thửa | VN không công bố số thửa | đúc một lần khi dựng toà (ADR-0016 §4 thay «sinh xác định»), neo toà hoặc thửa | **đã khai** (082 `buildings.upi`) |
 
 Mỗi extension khi làm phải đủ: tra DD (ghi ngày tra), lý do VN, migration, CHECK/bảng tra, dòng mappings.yaml,
 DQ check — đúng sáu điều kiện ADR-0011.
@@ -179,7 +179,7 @@ DQ check — đúng sáu điều kiện ADR-0011.
 |---|---|---|
 | **R1** | Sửa `CONTEXT.md`: «Căn nhà» ↔ RESO **UPI + Building**, «Tin rao» ↔ RESO **Property** | Có — đúng nghĩa DD; tránh đặt nhầm field căn vào bản ghi tin |
 | **R2** | Sửa ADR-0011 danh pháp: Toà = `BuildingName` (không phải `ComplexName`); Phân khu = `ComplexName` của `Building` 2.1 (bỏ extension) | Có — `ComplexName` không có ở DD 2.0, và ở 2.1 nó là tầng trên toà |
-| **R3** | Định danh căn kiểu UPI riêng (`urn:onehub:upi:…`) ghi vào `UniversalPropertyId` / `UniversalPropertySubId` | Có — dùng đúng field chuẩn, không mượn namespace của RESO |
+| **R3** | Định danh căn kiểu UPI riêng (`urn:vnre:upi:…`) ghi vào `UniversalPropertyId` / `UniversalPropertySubId` | Có — dùng đúng field chuẩn, không mượn namespace của RESO |
 | **R4** | Phường/xã → `City`; tỉnh → `StateOrProvince` / `CountrySubdivision`; khu thị trường → `MLSAreaMajor/Minor` | Có — khớp địa chỉ VN hai cấp từ 07/2025 |
 | **R5** | Lấy **DD 2.1** làm bản tra chuẩn (có `Building`, `CurrentPrice`, `SalePricePerArea`, `UnitFloorLocation`, `CountrySubdivision`) | Có — 2.1 đã phát hành; ghi bản cho từng field trong mappings.yaml |
 

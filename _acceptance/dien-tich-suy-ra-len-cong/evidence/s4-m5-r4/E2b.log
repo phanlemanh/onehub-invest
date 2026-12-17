@@ -1,0 +1,15 @@
+$ bash db/db-thu.sh oneinvest_suite_gc3s --chay-trong node --test --test-concurrency=1 pipeline/tests/offer-area-band-sync.itest.mjs
+# sha 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65 · bắt đầu 2026-12-05T14:02:52Z · tải 5.91/7.22 · 21:02  up 12 days,  2:06, 2 users, load averages: 5.91 7.22 7.76
+db-thu: cụm dùng một lần one-invest-db-thu-50359 cổng 127.0.0.1:33061 — dựng cụm + migration 9 s
+✔ GC3-AC-0 chạy trong cụm dùng một lần (537.883375ms)
+✔ GC3-AC-2/sync: cloud bằng view; tin nghỉ rời; bảng vắng bỏ qua có cảnh báo; anon không đọc được (1917.566917ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2548.507625
+# xong 2026-12-05T14:03:04Z · tải lúc xong 6.33/7.25 · 21:03  up 12 days,  2:06, 2 users, load averages: 6.33 7.25 7.76
+__EXIT=0 · 12s

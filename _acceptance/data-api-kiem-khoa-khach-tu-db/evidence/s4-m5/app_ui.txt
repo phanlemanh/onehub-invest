@@ -1,0 +1,15 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T15:54:22Z · tải 12.63
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/pb14-r1-20261204T151451Z/app_ui.log)
+✔ AC-3 should-NOT-fire: tham số cố ra khỏi vùng cho phép không bao giờ trả byte đích (2.86125ms)
+✔ AC-4 chế độ path cũ: OpenClaw media 200, openclaw.json 403, ảnh gốc snapshots 403 (1.605416ms)
+✔ AC-6 tên QR: ảnh QR đăng nhập Zalo → 403 cả khi admin, kể cả qua symlink tên vô hại; ảnh thường vẫn 200 (1.149709ms)
+ℹ tests 1350
+ℹ suites 154
+ℹ pass 1338
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 12
+ℹ todo 0
+ℹ duration_ms 704520.590334
+__EXIT=0 · 714s

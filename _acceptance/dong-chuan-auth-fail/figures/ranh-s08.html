@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-1 ranh báo AUTH FAIL S08</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1040px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · dong-chuan-auth-fail · ranh-s08</p>
+    <h1>Hỏi-1: ranh báo AUTH FAIL của S08 khi envelope lỗi</h1>
+    <p class="sub">Một lượt thu S08, hai làn chồng dọc · làn tô cam là làn khuyến nghị · AC-2, AC-6</p>
+
+    <svg viewBox="0 0 1000 696" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Trục: các lời gọi trong một lượt ============ -->
+      <text x="470" y="24" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">LỜI GỌI ĐẦU</text>
+      <line x1="408" y1="32" x2="532" y2="32" stroke="#bfc0c0" stroke-width="1"/>
+      <text x="750" y="24" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">GIỮA LƯỢT · ĐÃ NHẬN DỮ LIỆU</text>
+      <line x1="548" y1="32" x2="952" y2="32" stroke="#bfc0c0" stroke-width="1"/>
+
+      <text x="470" y="52" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Danh mục · trang 1</text>
+      <text x="610" y="52" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Danh mục · trang 2…</text>
+      <text x="750" y="52" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chi tiết dự án</text>
+      <text x="890" y="52" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Quỹ căn</text>
+
+      <text x="264" y="72" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">THỨ TỰ LỜI GỌI</text>
+      <line x1="400" y1="68" x2="956" y2="68" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="470" y1="64" x2="470" y2="72" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="610" y1="64" x2="610" y2="72" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="750" y1="64" x2="750" y2="72" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="890" y1="64" x2="890" y2="72" stroke="#4f5d75" stroke-width="1"/>
+
+      <!-- ============ Khung làn (nền) ============ -->
+      <!-- Làn A: khung nhấn duy nhất -->
+      <rect x="24" y="88" width="952" height="232" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <!-- Làn B -->
+      <rect x="24" y="336" width="952" height="232" rx="8" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+
+      <!-- vạch chia cột nhãn làn -->
+      <line x1="248" y1="104" x2="248" y2="304" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <line x1="248" y1="352" x2="248" y2="552" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+      <!-- ============ Làn A — nhãn ============ -->
+      <text x="40" y="112" fill="#ba4513" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LÀN A · KHUYẾN NGHỊ</text>
+      <text x="40" y="140" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Báo ở mọi envelope lỗi</text>
+      <text x="40" y="156" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">và 401 — tối đa 1 dòng</text>
+      <text x="40" y="172" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">mỗi lượt</text>
+      <text x="40" y="236" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">GIÁ</text>
+      <text x="40" y="256" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Báo nhầm tối đa</text>
+      <text x="40" y="272" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">1 issue mỗi tuần</text>
+
+      <!-- ============ Làn B — nhãn ============ -->
+      <text x="40" y="360" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LÀN B</text>
+      <text x="40" y="388" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Chỉ báo envelope lỗi</text>
+      <text x="40" y="404" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">ở lời gọi đầu</text>
+      <text x="40" y="484" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">GIÁ</text>
+      <text x="40" y="504" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">Token hết hạn giữa lượt</text>
+      <text x="40" y="520" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">→ im tới SLO tuần</text>
+
+      <!-- ============ Nhãn hàng (cả hai làn) ============ -->
+      <text x="264" y="140" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Envelope lỗi</text>
+      <text x="264" y="152" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">code ≠ 1</text>
+      <text x="264" y="204" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">HTTP 401</text>
+      <text x="264" y="216" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">mọi lời gọi</text>
+      <text x="264" y="268" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">HTTP 403 / 429</text>
+      <text x="264" y="280" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">bị chặn</text>
+
+      <text x="264" y="388" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Envelope lỗi</text>
+      <text x="264" y="400" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">code ≠ 1</text>
+      <text x="264" y="452" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">HTTP 401</text>
+      <text x="264" y="464" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">mọi lời gọi</text>
+      <text x="264" y="516" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">HTTP 403 / 429</text>
+      <text x="264" y="528" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">bị chặn</text>
+
+      <!-- ============ Làn A — các ô ============ -->
+      <!-- envelope lỗi, lời gọi đầu: báo -->
+      <rect x="408" y="128" width="124" height="28" rx="4" fill="#f5f5f5"/>
+      <rect x="408" y="128" width="124" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="470" y="146" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">báo</text>
+      <!-- envelope lỗi, giữa lượt: báo -->
+      <rect x="548" y="128" width="404" height="28" rx="4" fill="#f5f5f5"/>
+      <rect x="548" y="128" width="404" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="750" y="146" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">báo · vẫn 1 dòng mỗi lượt</text>
+      <text x="548" y="180" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Lora', serif">envelope lỗi vì lý do khác token cũng báo → báo nhầm</text>
+      <!-- 401: báo -->
+      <rect x="408" y="192" width="544" height="28" rx="4" fill="#f5f5f5"/>
+      <rect x="408" y="192" width="544" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="680" y="210" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">báo · ở mọi lời gọi</text>
+      <!-- 403/429: không báo -->
+      <rect x="408" y="256" width="544" height="28" rx="4" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="680" y="274" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">không báo · bị chặn, dòng CHAN khác</text>
+
+      <!-- ============ Làn B — các ô ============ -->
+      <!-- envelope lỗi, lời gọi đầu: báo -->
+      <rect x="408" y="376" width="124" height="28" rx="4" fill="#f5f5f5"/>
+      <rect x="408" y="376" width="124" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="470" y="394" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">báo</text>
+      <!-- envelope lỗi, giữa lượt: im -->
+      <rect x="548" y="376" width="404" height="28" rx="4" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="750" y="394" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">im · tới khi SLO tuần báo cũ</text>
+      <text x="548" y="428" fill="#4f5d75" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Lora', serif">token hết hạn giữa lượt rơi vào ô này</text>
+      <!-- 401: báo -->
+      <rect x="408" y="440" width="544" height="28" rx="4" fill="#f5f5f5"/>
+      <rect x="408" y="440" width="544" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="680" y="458" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">báo · ở mọi lời gọi</text>
+      <!-- 403/429: không báo -->
+      <rect x="408" y="504" width="544" height="28" rx="4" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="680" y="522" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">không báo · bị chặn, dòng CHAN khác</text>
+
+      <!-- ============ Chân hình ============ -->
+      <text x="500" y="596" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">Hai làn chỉ khác ở ô envelope lỗi giữa lượt; 401 luôn báo, 403/429 luôn không báo.</text>
+      <text x="500" y="616" fill="#4f5d75" font-size="12" font-family="'Geist', sans-serif" text-anchor="middle">Chọn B thì ca envelope giữa lượt của AC-2 đổi từ 1 dòng thành 0 dòng.</text>
+
+      <!-- ============ Chú giải ============ -->
+      <line x1="24" y1="636" x2="976" y2="636" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="24" y="660" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+
+      <rect x="24" y="668" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="56" y="678" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">In 1 dòng AUTH FAIL [S08]</text>
+
+      <rect x="220" y="668" width="24" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="252" y="678" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Không in dòng</text>
+
+      <rect x="380" y="668" width="24" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="412" y="678" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Làn khuyến nghị</text>
+    </svg>
+  </div>
+</body>
+</html>

@@ -18,6 +18,7 @@ import { ghiLienLacHoSo } from "./lib/lien-lac-ho-so.mjs";
 import { ganSdtQuaNguoi } from "./lib/gan-sdt-qua-nguoi.mjs";
 import { implausibleReason } from "./lib/deal-plausibility.mjs";
 import { buocVatTheDem } from "./danh-ba-vat-the.mjs";
+import { buocTongHopNguoi } from "./lib/tong-hop-nguoi.mjs";
 
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -159,21 +160,32 @@ export async function buocDem(c, { savepoint = false, runId, dung = dungNguoi } 
   }
 }
 
-async function main() {
-  const c = new pg.Client({ connectionString: DB_URL });
-  await c.connect();
+/**
+ * Job đêm. Các bước tiêm được chỉ để test (NG1-AC-8): `client` có sẵn thì không mở/đóng kết nối.
+ */
+export async function main({ client, dem = buocDem, tongHop = buocTongHopNguoi, vatThe = buocVatTheDem } = {}) {
+  const c = client ?? new pg.Client({ connectionString: DB_URL });
+  if (!client) await c.connect();
   try {
-    await buocDem(c);
+    await dem(c);
+    // NG1 tong-hop-theo-nguoi: bảng tổng hợp theo Người tính lại trọn, giao dịch riêng SAU khi danh bạ Người đã commit — lỗi
+    // ở đây không lùi Người, job đỏ gọi tên bước. Chưa áp 151 thì bước in CHUA-AP-151 và không ghi.
+    try {
+      await tongHop(c);
+    } catch (e) {
+      console.error(`tong-hop-nguoi: ${e.message}`);
+      process.exitCode = 1;
+    }
     // DB1b: danh bạ vật thể giữ tươi khu đã dựng tay, giao dịch riêng SAU khi bait gap + danh bạ Người đã commit — lỗi ở đây
     // không lùi Người, nhưng job vẫn đỏ gọi tên bước. Chưa áp 082 / chưa dựng lần đầu thì bước tự bỏ qua một dòng.
     try {
-      await buocVatTheDem(c);
+      await vatThe(c);
     } catch (e) {
       console.error(`danh-ba-vat-the: ${e.message}`);
       process.exitCode = 1;
     }
   } finally {
-    await c.end();
+    if (!client) await c.end();
   }
 }
 

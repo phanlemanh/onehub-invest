@@ -1,0 +1,20 @@
+[xong] s4_args exit=0
+[xong] E8c bat_dau=2026-12-05T05:47:58Z exit=0 giay=1 tai=8.26/7.66
+[xong] E1-7 bat_dau=2026-12-05T05:47:59Z exit=0 giay=13 tai=8.26/7.66
+[xong] E9 bat_dau=2026-12-05T05:48:12Z exit=1 giay=13 tai=9.30/7.92
+[xong] E8b bat_dau=2026-12-05T05:48:25Z exit=0 giay=27 tai=11.01/8.37
+[cho] E8 /dev/vdb1       295G   67G  217G  24% /mnt/lima-colima · tai 13.70/9.24
+[xong] E8 bat_dau=2026-12-05T05:49:53Z exit=1 giay=69 tai=10.05/9.06
+[xong] agent bat_dau=2026-12-05T05:51:02Z exit=0 giay=346 tai=7.83/8.64
+[cho] app /dev/vdb1       295G   60G  224G  21% /mnt/lima-colima · tai 15.60/13.68
+[cho] app /dev/vdb1       295G   56G  227G  20% /mnt/lima-colima · tai 12.35/13.19
+[xong] app bat_dau=2026-12-05T05:58:49Z exit=0 giay=26 tai=6.10/11.23
+[xong] ui_lint_rules bat_dau=2026-12-05T05:59:15Z exit=0 giay=1 tai=7.68/11.17
+[xong] portal_static bat_dau=2026-12-05T05:59:16Z exit=0 giay=1 tai=8.11/11.20
+[xong] pipeline_a bat_dau=2026-12-05T05:59:17Z exit=0 giay=780 tai=8.11/11.20
+[xong] pipeline_b bat_dau=2026-12-05T06:12:18Z exit=0 giay=133 tai=6.96/8.33
+[xong] pipeline_that bat_dau=2026-12-05T06:14:31Z exit=0 giay=3839 tai=5.38/7.38
+[xong] app_ui bat_dau=2026-12-05T07:18:31Z exit=1 giay=716 tai=8.09/10.44
+cay: 0
+[dia-sau] /dev/vdb1       295G   71G  212G  25% /mnt/lima-colima
+XONG 2026-12-05T07:30:28Z

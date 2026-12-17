@@ -19,11 +19,19 @@ snapshots/
       manifest.json
 ```
 
-## manifest.json (schemaVersion 5)
+## manifest.json — phiên bản hiện hành
+
+> Số cao nhất đã khai: **16** (S09, bộ nạp riêng); `import-airbnb.mjs` nhận `SUPPORTED_SCHEMA_VERSIONS` (1–11 lúc gộp 01/12). Kênh tin
+> S03 ghi **6** (`RawItem.meta.albumMeta`, ma-album-s03 — khoá album không đổi số); nguồn hồ sơ S03 `s03-ho-so` ghi **7**
+> (link-nguoi-ban-s03); kênh khác giữ số của mình. Chi tiết từng số ở mục «Lịch sử phiên bản» cuối tệp — một nơi duy nhất.
+> Bộ nạp phải chịu được DB chưa có cột `album_meta` (077; bỏ trường + cảnh báo một lần) và chưa có bảng hồ sơ (080; không đánh dấu
+> snapshot hồ sơ đã nạp).
+
+## manifest.json (schemaVersion 5) — lịch sử
 
 ```jsonc
 {
-  "schemaVersion": 5,               // 1–5 đều hợp lệ; collector ghi 5 khi kênh đó
+  "schemaVersion": 5,               // 1–7 đều hợp lệ (xem «Lịch sử phiên bản»); collector ghi 5 khi kênh đó
                                      // bắt đầu đính RawItem.seller (v5) — mỗi kênh
                                      // bật theo vòng thu số riêng, không bật đồng loạt
   "snapshotId": "hanoi__airbnb-listing__20261017T101500",

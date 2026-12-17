@@ -1,0 +1,48 @@
+schema_version: 1
+feature_slug: canh-bao-day-kho-rieng-nhan
+# Ca «VH17-AC-n» ở scripts/canh-bao-day/kho-nhan.test.mjs: gh giả ghi sổ lời gọi và biến môi trường, gốc kho và HOME tạm, đồng hồ
+# giả. Không gọi GitHub thật, không đọc token thật, không chạm launchd thật, không chạm Zalo/OpenClaw.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vh17_dich
+    paths: [scripts/lib/canh-bao/gui.mjs, scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-boc.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/canh-bao-day/kho-nhan.test.mjs]
+    expected: "exit 0; '✔ VH17-AC-1 đầu-cuối: mọi lời gọi gh mang kho nhận, 0 lời gọi onehub-coord, 1 issue mở ≤ 35′ sau cấy, đóng sau hai lượt hồi' (in số lời gọi đã soát và số phút đo); '✔ VH17-AC-1 đổi kho giữa sự cố: trạng thái sinh bằng bộ đẩy thật với hằng cũ, hai lượt thoát 4, rồi 1 issue mở ở kho nhận trong lượt đầu có token đúng, log có «đổi kho», 0 lời gọi onehub-coord'; '✔ chiều đỏ VH17-AC-1: hằng cũ thì ca đỏ gọi «onehub-coord»'; '✔ chiều đỏ VH17-AC-1: bỏ nhánh lệch kho thì ca đổi kho đỏ gọi «đổi kho»'; should-NOT-fire: '✖ VH17-AC-1'"
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vh17_cam
+    paths: [scripts/lib/canh-bao/gui.mjs, scripts/canh-bao-day.mjs, scripts/canh-bao-day/kho-nhan.test.mjs]
+    expected: "exit 0; ma trận 'VH17-AC-2 cấm' viết trước: --kho phanlemanh/onehub-coord, PhanLeManh/OneHub-Coord, taoBoGui cùng hai tên → thoát 4 hay LoiGui, dòng «kho điều phối bị cấm», 0 lời gọi gh, băm trạng thái không đổi; đối chứng kho nhận và kho riêng tư khác gửi được; '✔ chiều đỏ VH17-AC-2: bỏ phép cấm thì ca đỏ gọi «kho điều phối bị cấm»'; should-NOT-fire: '✖ VH17-AC-2'"
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vh17_kiem_quyen
+    paths: [scripts/lib/canh-bao/gui.mjs, scripts/canh-bao-day.mjs, scripts/canh-bao-day/kho-nhan.test.mjs]
+    expected: "exit 0; gh giả phát khuôn gh api --include (thành công thoát 0, dòng trạng thái đầu stdout, stderr rỗng; khuôn 401 và lỗi kết nối chép từ gh thật với GH_TOKEN giả); ma trận 'VH17-AC-3 kiem-quyen' viết trước, mỗi ô một assert ok: (404,404,404,204) và (404,403,403,204) → 0 «kiem-quyen: ĐẠT»; lời gọi 1 trả 200 → 6 «đọc được kho điều phối»; lời gọi 2 trả 204 → 6 «ghi được kho điều phối»; lời gọi 3 trả 201 → 6 «ghi được nội dung kho điều phối»; lời gọi 4 trả 404 → 6 «không gửi được kho nhận»; lỗi kết nối ở từng lời gọi → 6 «không kiểm được»; '✔ VH17-AC-3 bốn lời gọi đúng đích, dispatch event_type kiem-quyen, không ghi trạng thái, 0 gói canh-bao'; ma trận 'VH17-AC-3 kiem-thu-hoi': 401 → 0 «token đã thu hồi», 200 → 6 «token cũ còn sống», lỗi kết nối → 6 «không kiểm được»; '✔ chiều đỏ VH17-AC-3: đọc mã từ stderr thì ô ĐẠT đỏ gọi «kiem-quyen: ĐẠT»'; '✔ chiều đỏ VH17-AC-3: lỗi kết nối coi như từ chối thì ca đỏ gọi «không kiểm được»'; should-NOT-fire: '✖ VH17-AC-3'"
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vh17_boc
+    paths: [scripts/canh-bao-day/cai-boc.mjs, scripts/canh-bao-day/cai-workflow.yml, scripts/canh-bao-day.mjs, scripts/canh-bao-day/kho-nhan.test.mjs]
+    expected: "exit 0; '✔ VH17-AC-4 bọc --kiem-quyen và --kiem-thu-hoi: gh nhận GH_TOKEN của tệp, mã thoát 0 và 6 chuyển nguyên'; '✔ VH17-AC-4 sentinel không có trong stdout, stderr, log ở mọi ca'; '✔ VH17-AC-4 workflow chỉ kích types [canh-bao]'; '✔ chiều đỏ VH17-AC-4: thêm kiem-quyen vào types thì ca đỏ gọi «kiem-quyen»'; should-NOT-fire: '✖ VH17-AC-4'"
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vh17_quet
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/**, scripts/lib/canh-bao/**, docs/ops/canh-bao-day.md]
+    expected: "exit 0; '✔ VH17-AC-5 onehub-coord chỉ còn ở KHO_CAM, tệp test và mục «Đổi kho» của runbook' (in danh sách tệp đã quét và số chỗ khớp từng tệp); '✔ VH17-AC-5 mặc định đích (KHO_MAC_DINH, taoBoGui, luot) là kho nhận'; '✔ chiều đỏ VH17-AC-5: bản sao cây thêm kho = onehub-coord vào canh-bao-day.mjs thì ca đỏ gọi tên tệp và dòng'; should-NOT-fire: '✖ VH17-AC-5'"
+  - id: E6
+    criterion: AC-6
+    executor: judgment
+    inputs: [_acceptance/canh-bao-day-kho-rieng-nhan/ho-so-ap.md, docs/ops/canh-bao-day.md]
+    question: "Đọc hai tệp. Hồ sơ áp có đủ năm thứ không: lệnh áp theo đúng thứ tự (tạo kho nhận → đẩy workflow lên kho nhận → tạo token mới chỉ trên kho nhận và ghi số kho đã chọn bằng 1 → gộp và kéo main khi Mạnh sẵn sàng → giữ token cũ ở tệp riêng 0600 rồi thay tệp token → --kiem-quyen ĐẠT → diễn tập sự cố thật qua kho nhận ≤ 35′ → thu hồi token cũ rồi --kiem-thu-hoi trên tệp token cũ trả 401 rồi xoá tệp ấy → gỡ workflow cũ khỏi kho điều phối → --kiem-quyen lần hai ĐẠT), số chạy thử, trạng thái trước, cách lùi, lệnh kiểm sau? Có câu nói khoảng hở giữa kéo main và thay tệp token (lượt gửi lỗi thoát 4, cảnh báo trễ không mất) không? Runbook có nói đích gửi là kho nhận, token chỉ chọn kho nhận với Contents đọc-ghi, Issues chỉ đọc, Metadata chỉ đọc, không? Có câu nào bảo agent tạo, đọc, in hay cầm token không?"
+    expected: "PASS khi hồ sơ áp đủ năm thứ và đủ các bước theo thứ tự, có câu khoảng hở, runbook đủ ba ý và không câu nào giao token cho agent; FAIL nêu tệp và chỗ thiếu"
+  - id: E7
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/**, scripts/lib/canh-bao/**]
+    expected: "exit 0; suite pipeline_that (ca dữ liệu thật trên bản chép) chạy vì nhánh đổi scripts/**, `ℹ fail 0` — đổi đích cảnh báo không làm đỏ ca nào. Khai ở đây chỉ để lệnh suite có long_running 90 (số đo M5 49–59′ cộng 25% cộng biên vòng cuối), theo GS phán 06/12: vòng 3 chấm trên M5."

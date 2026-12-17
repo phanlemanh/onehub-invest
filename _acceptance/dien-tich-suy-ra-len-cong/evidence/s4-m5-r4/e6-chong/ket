@@ -1,0 +1,56 @@
+[cho] tai 11.70/15.07 cong3456 0
+[cho] tai 9.23/14.07 cong3456 0
+[cho] tai 10.16/13.90 cong3456 0
+[cho] tai 11.57/13.84 cong3456 0
+[cho] tai 11.99/13.75 cong3456 0
+[cho] tai 14.59/14.22 cong3456 0
+[cho] tai 17.27/14.85 cong3456 0
+[cho] tai 18.27/15.44 cong3456 0
+[cho] tai 16.98/15.37 cong3456 0
+[cho] tai 15.40/15.17 cong3456 0
+[cho] tai 14.83/15.06 cong3456 0
+[cho] tai 13.77/14.77 cong3456 0
+[cho] tai 13.38/14.60 cong3456 0
+[cho] tai 12.23/14.20 cong3456 0
+[cho] tai 9.28/13.35 cong3456 0
+[cho] tai 10.22/13.08 cong3456 0
+[cho] tai 9.43/12.72 cong3456 0
+[cho] tai 8.46/12.06 cong3456 0
+[cho] tai 10.44/12.27 cong3456 0
+[cho] tai 9.70/11.85 cong3456 0
+[cho] tai 9.15/11.59 cong3456 0
+[cho] tai 8.88/11.19 cong3456 0
+[cho] tai 8.16/10.87 cong3456 0
+[cho] tai 7.91/10.45 cong3456 0
+[cho] tai 9.36/10.61 cong3456 0
+[cho] tai 11.59/11.03 cong3456 0
+[cho] tai 11.57/11.06 cong3456 0
+[cho] tai 11.48/11.12 cong3456 0
+[cho] tai 11.65/11.18 cong3456 0
+[cho] tai 11.37/11.16 cong3456 0
+[cho] tai 11.05/11.10 cong3456 0
+[cho] tai 10.82/11.04 cong3456 0
+[cho] tai 10.87/11.03 cong3456 0
+[cho] tai 10.90/11.01 cong3456 0
+[cho] tai 10.90/11.02 cong3456 0
+[cho] tai 7.33/10.09 cong3456 0
+[cho] tai 6.23/9.66 cong3456 0
+[cho] tai 4.86/8.87 cong3456 0
+[cho] tai 4.47/8.52 cong3456 0
+[cho] tai 3.92/7.88 cong3456 0
+[cho] tai 4.06/7.66 cong3456 0
+[cho] tai 3.91/7.16 cong3456 0
+[cho] tai 4.51/7.09 cong3456 0
+[bat-dau] e6 2026-12-05T17:11:46Z tai 3.62/6.54
+[bat-dau] e6 2026-12-05T17:12:08Z tai 4.59/6.57
+[dung] exit=2
+[do-soat] exit=1
+gc3-ui-db: đã xoá oneinvest_suite_gc3ui_e6
+[dung] exit=5
+[do-soat] exit=1
+NOTICE:  database "oneinvest_suite_gc3ui_e6" does not exist, skipping
+cay: 0
+gc3-ui-db: đã xoá oneinvest_suite_gc3ui_e6
+[xong] e6 bat_dau=2026-12-05T17:11:46Z giay=26 tai_luc_xong=4.70/6.56
+cay: 0
+[xong] e6 bat_dau=2026-12-05T17:12:08Z giay=4 tai_luc_xong=4.70/6.56

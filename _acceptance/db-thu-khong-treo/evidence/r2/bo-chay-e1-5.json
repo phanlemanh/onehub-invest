@@ -1,0 +1,79 @@
+{
+  "slug": "db-thu-khong-treo",
+  "sha": "5a18a3257eafb15da2fe186aeaaf7972b0b92f55",
+  "bat_dau": "2026-12-04T07:54:08.575Z",
+  "nguong_tai": 8,
+  "lenh": [
+    {
+      "nhan": "EVAL:sh 1 4",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 1 4",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 1 4",
+      "evals": [
+        "E1"
+      ],
+      "exit": 0,
+      "giay": 15.178,
+      "tai_dau": 2.41259765625,
+      "cho_phut": 0,
+      "log": "01-bash__acceptance_db_thu_khong_treo_probes_dtt_sh_1_4.log",
+      "ts": "2026-12-04T07:54:08.576Z"
+    },
+    {
+      "nhan": "EVAL:sh 2 4",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 2 4",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 2 4",
+      "evals": [
+        "E2"
+      ],
+      "exit": 0,
+      "giay": 26.938,
+      "tai_dau": 2.30224609375,
+      "cho_phut": 0,
+      "log": "02-bash__acceptance_db_thu_khong_treo_probes_dtt_sh_2_4.log",
+      "ts": "2026-12-04T07:54:23.755Z"
+    },
+    {
+      "nhan": "EVAL:sh 3 4",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 4",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 3 4",
+      "evals": [
+        "E3"
+      ],
+      "exit": 0,
+      "giay": 13.652,
+      "tai_dau": 3.181640625,
+      "cho_phut": 0,
+      "log": "03-bash__acceptance_db_thu_khong_treo_probes_dtt_sh_3_4.log",
+      "ts": "2026-12-04T07:54:50.693Z"
+    },
+    {
+      "nhan": "EVAL:sh 4 2",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 4 2",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 4 2",
+      "evals": [
+        "E4"
+      ],
+      "exit": 0,
+      "giay": 34.038,
+      "tai_dau": 3.1162109375,
+      "cho_phut": 0,
+      "log": "04-bash__acceptance_db_thu_khong_treo_probes_dtt_sh_4_2.log",
+      "ts": "2026-12-04T07:55:04.345Z"
+    },
+    {
+      "nhan": "EVAL:sh 5 1",
+      "khoa": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 5 1",
+      "cmd": "bash _acceptance/db-thu-khong-treo/probes/dtt.sh 5 1",
+      "evals": [
+        "E5"
+      ],
+      "exit": 0,
+      "giay": 0.127,
+      "tai_dau": 3.001953125,
+      "cho_phut": 0,
+      "log": "05-bash__acceptance_db_thu_khong_treo_probes_dtt_sh_5_1.log",
+      "ts": "2026-12-04T07:55:38.383Z"
+    }
+  ],
+  "ket_thuc": "2026-12-04T07:55:38.511Z"
+}

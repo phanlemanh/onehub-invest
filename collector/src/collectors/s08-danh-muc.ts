@@ -13,9 +13,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { ghiAuthFail } from "../core/auth-fail.js";
 import type { Collector, RawItem } from "../core/types.js";
 
-const TOKEN_FILE = process.env.S08_TOKEN_FILE ?? join(homedir(), ".oneinvest/s08-token.json");
+// TOKEN_FILE đọc TẠI THỜI ĐIỂM collect (như apiBase) — env cắm thử đặt sau
+// import vẫn tác dụng (test mỗi ca một tệp token riêng).
+const tepToken = () => process.env.S08_TOKEN_FILE ?? join(homedir(), ".oneinvest/s08-token.json");
 // API_BASE đọc TẠI THỜI ĐIỂM collect (không phải lúc module-load) để cấu hình
 // runtime/test sau import vẫn tác dụng.
 const apiBase = () => process.env.S08_API_BASE ?? ""; // tầng A — mang TRỌN tiền tố, cấu hình local
@@ -84,6 +87,7 @@ export async function fetchPage(
   projectId: string,
   state: "notSold" | "sold",
   page: number,
+  onAuthFail?: () => void,
 ): Promise<{ units: S08Unit[]; total: number }> {
   const url =
     `${base}/${epUnits()}/` +
@@ -92,9 +96,11 @@ export async function fetchPage(
     headers: { accept: "application/json", authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!r.ok) throw new Error(`S08 API ${r.status} (project ${projectId} state ${state} page ${page})`);
+  // dong-chuan-auth-fail: HTTP 401 (chỉ 401 — 403/429/5xx không in) và envelope
+  // code≠1 (Hỏi-1 A: mọi lời gọi) báo lỗi xác thực qua callback của lượt.
+  if (!r.ok) { if (r.status === 401) onAuthFail?.(); throw new Error(`S08 API ${r.status} (project ${projectId} state ${state} page ${page})`); }
   const j = (await r.json()) as { code?: number; data?: S08Unit[]; total_records?: number };
-  if (j.code !== 1 || !Array.isArray(j.data)) throw new Error(`S08 API trả code=${j.code} — token hết hạn?`);
+  if (j.code !== 1 || !Array.isArray(j.data)) { onAuthFail?.(); throw new Error(`S08 API trả code=${j.code} — token hết hạn?`); }
   // total_records nằm ở bản ghi đầu (đo 23/10); trang trống → 0
   return { units: j.data, total: Number(j.total_records ?? j.data[0]?.total_records ?? j.data.length) };
 }
@@ -104,6 +110,7 @@ export async function fetchProjectCatalog(
   base: string,
   token: string,
   onPage: (page: { id: string; type: string; raw: Record<string, unknown> }[]) => Promise<void>,
+  onAuthFail?: () => void,
 ): Promise<number> {
   let page = 1;
   let total = 0;
@@ -112,12 +119,12 @@ export async function fetchProjectCatalog(
       `${base}/${epCatalog()}/?limit=${PAGE_LIMIT}&page=${page}`,
       { headers: { accept: "application/json", authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) },
     );
-    if (!r.ok) throw new Error(`S08 catalog ${r.status} (page ${page})`);
+    if (!r.ok) { if (r.status === 401) onAuthFail?.(); throw new Error(`S08 catalog ${r.status} (page ${page})`); }
     const j = (await r.json()) as { code?: number; data?: { project_id: string | number; project_type?: string }[] };
     // 2610-22(1): envelope lỗi (code≠1 — vd token hết hạn) PHẢI NÉM như
     // fetchPage — trước đây break im lặng thành "0 khu đô thị, failed 0".
     // code=1 + trang rỗng/mảng hỏng mới là hết danh mục.
-    if (j.code !== 1) throw new Error(`S08 catalog code=${j.code} (page ${page}) — token hết hạn?`);
+    if (j.code !== 1) { onAuthFail?.(); throw new Error(`S08 catalog code=${j.code} (page ${page}) — token hết hạn?`); }
     if (!Array.isArray(j.data) || j.data.length === 0) break;
     await onPage(j.data.map((d) => ({ id: String(d.project_id), type: d.project_type ?? "unknown", raw: d as Record<string, unknown> })));
     total += j.data.length;
@@ -132,14 +139,15 @@ export async function fetchProjectDetail(
   base: string,
   token: string,
   projectId: string,
+  onAuthFail?: () => void,
 ): Promise<Record<string, unknown>> {
   const r = await fetch(`${base}/${epDetail()}/?project_id=${projectId}`, {
     headers: { accept: "application/json", authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!r.ok) throw new Error(`S08 detail ${r.status} (project ${projectId})`);
+  if (!r.ok) { if (r.status === 401) onAuthFail?.(); throw new Error(`S08 detail ${r.status} (project ${projectId})`); }
   const j = (await r.json()) as { code?: number; data?: Record<string, unknown> };
-  if (j.code !== 1 || !j.data) throw new Error(`S08 detail code=${j.code}`);
+  if (j.code !== 1 || !j.data) { onAuthFail?.(); throw new Error(`S08 detail code=${j.code}`); }
   return j.data;
 }
 
@@ -152,10 +160,25 @@ export const s08DanhMuc: Collector = {
     const API_BASE = apiBase();
     if (!API_BASE) throw new Error("thiếu env S08_API_BASE (tầng A — cấu hình local, không default trong code)");
     checkEndpoints();
-    const { access_token: token } = JSON.parse(await readFile(TOKEN_FILE, "utf8")) as {
-      access_token: string;
+    // dong-chuan-auth-fail: cờ "đã báo" cấp LƯỢT (closure của collect — không biến
+    // module, hai lượt cùng tiến trình vẫn mỗi lượt đúng một dòng); ghiAuthFail
+    // tự chặn lặp bằng cờ này, mọi nhánh hỏng xác thực gọi qua đây.
+    let daBao = false;
+    const baoAuthFail = () => {
+      if (daBao) return;
+      daBao = true;
+      ghiAuthFail("S08");
     };
-    if (!token) throw new Error(`không có access_token trong ${TOKEN_FILE} — đăng nhập tay rồi trích lại`);
+    let token = "";
+    try {
+      ({ access_token: token } = JSON.parse(await readFile(tepToken(), "utf8")) as {
+        access_token: string;
+      });
+    } catch (e) {
+      baoAuthFail(); // tệp token vắng/không đọc được cũng là hỏng xác thực
+      throw e;
+    }
+    if (!token) { baoAuthFail(); throw new Error(`không có access_token trong ${tepToken()} — đăng nhập tay rồi trích lại`); }
 
     const items: RawItem[] = [];
     const methods: Record<string, number> = {};
@@ -200,7 +223,7 @@ export const s08DanhMuc: Collector = {
           });
         }
         methods.projectCatalog = (methods.projectCatalog ?? 0) + page.length;
-      });
+      }, baoAuthFail);
       log(`danh mục: ${n} dự án từ endpoint danh mục (S08_PROJECTS=all)`);
     } else {
       projects = PROJECTS_ARG.split(",").map((x) => x.trim()).filter(Boolean).map((x) => {
@@ -214,7 +237,7 @@ export const s08DanhMuc: Collector = {
       await rateLimit.take();
       let detail: Record<string, unknown> | null = null;
       try {
-        detail = await fetchProjectDetail(API_BASE, token, p.id);
+        detail = await fetchProjectDetail(API_BASE, token, p.id, baoAuthFail);
         const dType = detail.project_type;
         if (typeof dType === "string") p.type = dType;
       } catch (e) {
@@ -242,7 +265,7 @@ export const s08DanhMuc: Collector = {
         let got = 0;
         while (got < total) {
           await rateLimit.take();
-          const { units, total: t } = await fetchPage(API_BASE, token, p.id, state, page);
+          const { units, total: t } = await fetchPage(API_BASE, token, p.id, state, page, baoAuthFail);
           total = t;
           const raw = toRawItems(units, { projectId: p.id, projectType: p.type, state, fetchedAt: startedAt });
           items.push(...raw);

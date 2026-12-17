@@ -1,0 +1,27 @@
+[xong] pb16 bat_dau=2026-12-04T20:19:42Z exit=0 giay=9 tai=6.14/10.54
+[xong] ui_lint_rules_e9 bat_dau=2026-12-04T20:19:51Z exit=0 giay=0 tai=5.66/10.29
+[xong] pb16_be_mat bat_dau=2026-12-04T20:19:51Z exit=0 giay=1 tai=5.66/10.29
+[xong] app_e9c bat_dau=2026-12-04T20:19:52Z exit=0 giay=20 tai=5.66/10.29
+[xong] pb16_pha bat_dau=2026-12-04T20:20:12Z exit=0 giay=79 tai=5.40/9.93
+[xong] agent bat_dau=2026-12-04T20:21:31Z exit=0 giay=292 tai=5.86/8.96
+[xong] pipeline_a bat_dau=2026-12-04T20:26:24Z exit=0 giay=518 tai=9.94/8.29
+[cho] pipeline_b /dev/vdb1       295G   83G  201G  30% /mnt/lima-colima · tai 17.80/16.60
+[cho] pipeline_b /dev/vdb1       295G   78G  205G  28% /mnt/lima-colima · tai 15.88/16.36
+[cho] pipeline_b /dev/vdb1       295G   75G  208G  27% /mnt/lima-colima · tai 10.61/14.85
+[xong] pipeline_b bat_dau=2026-12-04T20:38:04Z exit=0 giay=139 tai=7.74/13.25
+[xong] pipeline_that bat_dau=2026-12-04T20:40:24Z exit=0 giay=2942 tai=5.85/10.46
+[cho] portal_static /dev/vdb1       295G   70G  213G  25% /mnt/lima-colima · tai 17.53/15.34
+[cho] portal_static /dev/vdb1       295G   70G  213G  25% /mnt/lima-colima · tai 12.71/14.36
+[cho] portal_static /dev/vdb1       295G   66G  217G  24% /mnt/lima-colima · tai 12.03/13.84
+[xong] portal_static bat_dau=2026-12-04T21:32:28Z exit=0 giay=0 tai=9.49/12.77
+[cho-ui] co app_ui khac dang chay · tai 9.49/12.77
+[cho-ui] co app_ui khac dang chay · tai 8.83/12.02
+[cho-ui] co app_ui khac dang chay · tai 7.02/10.95
+[cho-ui] co app_ui khac dang chay · tai 6.72/10.11
+[cho-ui] co app_ui khac dang chay · tai 11.50/10.83
+[cho-ui] co app_ui khac dang chay · tai 15.45/11.97
+[cho-ui] co app_ui khac dang chay · tai 20.09/13.80
+[cho] app_ui /dev/vdb1       295G   63G  220G  23% /mnt/lima-colima · tai 18.23/14.36
+[xong] app_ui bat_dau=2026-12-04T21:40:29Z exit=0 giay=550 tai=8.57/12.31
+[dia-sau] /dev/vdb1       295G   67G  217G  24% /mnt/lima-colima
+XONG 2026-12-04T21:49:39Z

@@ -1,0 +1,23 @@
+bat-dau 2026-12-03T11:44:32Z tai { 2.64 3.36 5.05 } :: bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-1
+db-thu: cụm dùng một lần one-invest-db-thu-40831 cổng 127.0.0.1:34088 — dựng cụm + migration 7 s
+✔ DA14-AC-1 ma trận đi qua view thật: mỗi tin đúng hình dạng máy thu (xung đột muc NULL, căn và trục có dòng toà) (102.459791ms)
+✔ DA14-AC-1 xung đột ở trục (hai trục một toà): tin giữ mức toà, không lên trục (69.62275ms)
+✔ DA14-AC-1 gỡ một phát biểu toà của tin xung đột thì tin lên mức toà (đối chứng: luật đọc phát biểu sống) (72.234209ms)
+✔ DA14-AC-1 ma trận mười một tin: mỗi tin đang rao đúng một ô ở mức sâu nhất (85.119333ms)
+✔ DA14-AC-1 đột biến dem-xung-dot đỏ, thông điệp nêu tên mức (92.044625ms)
+✔ DA14-AC-1 đột biến tinh-la-phuong đỏ, thông điệp nêu tên mức (94.22875ms)
+✔ DA14-AC-1 đột biến dem-tin-nghi đỏ, thông điệp nêu tên mức (83.226958ms)
+✔ DA14-AC-1 chưa có offer_unit: câu đếm chạy được, mức của nó rỗng, tin rơi về mức kế (36.903667ms)
+✔ DA14-AC-1 chưa có offer_building: câu đếm chạy được, mức của nó rỗng, tin rơi về mức kế (39.886625ms)
+✔ DA14-AC-1 chưa có offer_project: câu đếm chạy được, mức của nó rỗng, tin rơi về mức kế (38.50625ms)
+✔ DA14-AC-1 tin S05 có ô của nguồn S05 (60.063541ms)
+✔ DA14-AC-1 tin hai dự án (xung đột) không tính là mức dự án; tin vừa gắn toà vừa có dự án ở mức toà; loại rỗng thành unknown (64.8085ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 929.267333
+__EXIT=0 8s

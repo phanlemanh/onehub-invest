@@ -14,7 +14,7 @@ export const OFFER_LABEL_HELP = {
   },
   deal: {
     title: "Giá tốt",
-    body: "Máy chấm từ tin rao: giá nằm trong 20% thấp nhất của các căn cùng dự án, cùng loại hình và thấp hơn trung vị nhóm từ 5%. Nhóm so sánh có từ 10 căn.",
+    body: "Máy chấm từ tin rao: giá nằm trong 20% thấp nhất của các căn cùng dự án, cùng loại hình và thấp hơn trung vị nhóm từ 5%. Nhóm so sánh có từ 10 căn. Độ tin cậy theo số căn đem so: thấp khi dưới 20 căn, trung bình từ 20 căn, cao từ 50 căn.",
     note: "Đây là chỉ số của tin rao, không phải giá giao dịch.",
     anchor: "gia-tot",
   },

@@ -1,0 +1,18 @@
+$ node --import ~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs --input-type=module -e 'await import("./scripts/chep-db-sang-m5.mjs"); console.log("nap: khong nem")'
+# sha f181dc3edcef277d2a9070bf309d444d7d0396f0 · bắt đầu 2026-12-04T22:51:27Z · tải 4.95/6.47
+# gia-lap: os.userInfo nem ENOENT
+file://~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs:2
+os.userInfo = () => { const e = new Error("uv_os_get_passwd returned ENOENT (no such file or directory)"); e.code = "ENOENT"; throw e; };
+                                ^
+
+Error: uv_os_get_passwd returned ENOENT (no such file or directory)
+    at os.userInfo (file://~/.local/share/onehub/ht58-r1-20261204T225126Z/gia-lap-thieu-passwd.mjs:2:33)
+    at file://~/dev/onehub-invest/.claude/worktrees/cham-ht58-main/scripts/chep-db-sang-m5.mjs:29:23
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async file://~/dev/onehub-invest/.claude/worktrees/cham-ht58-main/[eval1]:1:1 {
+  code: 'ENOENT'
+}
+
+Node.js v24.21.0
+__EXIT=1 · 0s

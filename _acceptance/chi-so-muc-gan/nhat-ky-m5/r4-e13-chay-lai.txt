@@ -1,0 +1,19 @@
+06:10:04
+db-thu: cụm dùng một lần one-invest-db-thu-90724 cổng 127.0.0.1:34224 — dựng cụm + migration 7 s
+✔ DA14-AC-2 46% (4 điểm) qua lượt thật: không cảnh báo, status pass (1383.672458ms)
+✔ DA14-AC-2 đột biến luon-warn đỏ ở chiều pass (1390.506959ms)
+✔ DA14-AC-2 đột biến luon-pass đỏ ở chiều warn (1365.676416ms)
+✔ DA14-AC-2 lượt do-hang-ngay thật với bảy ngày lịch sử 50% và D−8 100%: dòng D warn, tb7 50, so_ngay 7 (1391.164625ms)
+✔ DA14-AC-2 đột biến lich-su-theo-checked-at đỏ, thông điệp nêu tb7 (1372.136541ms)
+✔ DA14-AC-2 lượt 17:30Z ngày D−1 ghi vào ngày VN D; dòng D−1 giữ nguyên id (1382.838292ms)
+✔ DA14-AC-2 lệnh thật `do-hang-ngay.mjs --write` lúc 17:30Z ghi vào ngày VN kế tiếp (152.404375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8529.080584
+__EXIT=0
+06:10:20

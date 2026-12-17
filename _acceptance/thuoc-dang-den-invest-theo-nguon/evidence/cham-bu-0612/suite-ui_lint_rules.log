@@ -1,0 +1,1 @@
+suite-neu-doi: bỏ qua ui_lint_rules: không đổi app/**, db/**, CONTEXT.md, .claude/skills/onehub-ui/** (3 tệp đổi ngoài vùng)

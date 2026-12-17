@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-2 số 2 và số 6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1040px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · BT1 bảng sáu số của nền · Hỏi-2</p>
+    <h1>Hỏi-2: số 2 và số 6 đếm những gì</h1>
+    <p class="sub">AC-5 · AC-6 · ba cách đếm cạnh nhau, đo trên main 16/12 · mỗi ô là một mục được đếm</p>
+
+    <svg viewBox="0 0 1000 456" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Số 2 ============ -->
+<rect x="32" y="32" width="460" height="352" rx="8" fill="rgba(45,49,66,0.03)" stroke="#bfc0c0" stroke-width="1"/>
+<text x="48" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">SỐ 2 · AC-5</text>
+<text x="48" y="84" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Tệp gọi model ngoài cửa agent</text>
+<line x1="48" y1="100" x2="476" y2="100" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="48" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">ADR ghi</text>
+<text x="48" y="168" fill="#2d3142" font-size="28" font-weight="600" font-family="'Geist', sans-serif">4</text>
+<rect x="176" y="120" width="68" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="248" y="120" width="68" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="320" y="120" width="68" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="392" y="120" width="68" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="176" y="168" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">ADR không ghi cách đếm</text>
+<line x1="48" y1="196" x2="476" y2="196" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="48" y="220" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Định nghĩa máy</text>
+<text x="48" y="256" fill="#ba4513" font-size="28" font-weight="600" font-family="'Geist', sans-serif">2</text>
+<rect x="176" y="208" width="68" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="210" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">nhãn ghép</text>
+<rect x="248" y="208" width="68" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="282" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">đo chạy tay</text>
+<text x="176" y="256" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">tệp đọc nhãn ghép của đường ống</text>
+<text x="176" y="270" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">công cụ đo trích xuất chạy tay</text>
+<line x1="48" y1="284" x2="476" y2="284" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="48" y="308" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Thu hẹp</text>
+<text x="48" y="344" fill="#2d3142" font-size="28" font-weight="600" font-family="'Geist', sans-serif">1</text>
+<rect x="176" y="296" width="68" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="210" y="314" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">nhãn ghép</text>
+<rect x="248" y="296" width="68" height="28" rx="4" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="282" y="314" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist', sans-serif" text-anchor="middle">đo chạy tay</text>
+<text x="176" y="344" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">bỏ công cụ chạy tay</text>
+
+      <!-- ============ Số 6 ============ -->
+<rect x="508" y="32" width="460" height="352" rx="8" fill="rgba(45,49,66,0.03)" stroke="#bfc0c0" stroke-width="1"/>
+<text x="524" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">SỐ 6 · AC-6</text>
+<text x="524" y="84" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Lệnh theo lịch nối thu với chế biến</text>
+<line x1="524" y1="100" x2="952" y2="100" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="524" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">ADR ghi</text>
+<text x="524" y="168" fill="#2d3142" font-size="28" font-weight="600" font-family="'Geist', sans-serif">4</text>
+<rect x="652" y="120" width="56" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="712" y="120" width="56" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="772" y="120" width="56" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="832" y="120" width="56" height="28" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="652" y="168" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">ADR không ghi cách đếm</text>
+<line x1="524" y1="196" x2="952" y2="196" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="524" y="220" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Định nghĩa máy</text>
+<text x="524" y="256" fill="#ba4513" font-size="28" font-weight="600" font-family="'Geist', sans-serif">5</text>
+<rect x="652" y="208" width="56" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="680" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S02 ngày</text>
+<rect x="712" y="208" width="56" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="740" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S05 ngày</text>
+<rect x="772" y="208" width="56" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="800" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S06 ngày</text>
+<rect x="832" y="208" width="56" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="860" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S08 tuần</text>
+<rect x="892" y="208" width="56" height="28" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="920" y="226" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S06 đuôi</text>
+<text x="652" y="256" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">hằng ngày S02, S05, S06 · tuần S08</text>
+<text x="652" y="270" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">đuôi S06 chạy mỗi ~42′</text>
+<line x1="524" y1="284" x2="952" y2="284" stroke="rgba(45,49,66,0.08)" stroke-width="0.8"/>
+<text x="524" y="308" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Thu hẹp</text>
+<text x="524" y="344" fill="#2d3142" font-size="28" font-weight="600" font-family="'Geist', sans-serif">3</text>
+<rect x="652" y="296" width="56" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="680" y="314" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S02 ngày</text>
+<rect x="712" y="296" width="56" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="740" y="314" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S05 ngày</text>
+<rect x="772" y="296" width="56" height="28" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="800" y="314" fill="#2d3142" font-size="9" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">S06 ngày</text>
+<rect x="832" y="296" width="56" height="28" rx="4" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="860" y="314" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist', sans-serif" text-anchor="middle">S08 tuần</text>
+<rect x="892" y="296" width="56" height="28" rx="4" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="920" y="314" fill="#4f5d75" font-size="9" font-weight="400" font-family="'Geist', sans-serif" text-anchor="middle">S06 đuôi</text>
+<text x="652" y="344" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">chỉ giữ lịch hằng ngày</text>
+
+      <!-- ============ Chú giải ============ -->
+<line x1="32" y1="408" x2="968" y2="408" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+<text x="32" y="436" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+<rect x="128" y="424" width="24" height="16" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="160" y="436" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Một mục ADR đếm, không ghi là gì</text>
+<rect x="360" y="424" width="24" height="16" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="392" y="436" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Một mục theo định nghĩa máy (bản thiết kế chọn)</text>
+<rect x="672" y="424" width="24" height="16" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="704" y="436" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Thu hẹp: giữ lại</text>
+<rect x="816" y="424" width="24" height="16" rx="4" fill="transparent" stroke="rgba(45,49,66,0.25)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="848" y="436" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Thu hẹp: bỏ</text>
+    </svg>
+  </div>
+</body>
+</html>

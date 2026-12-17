@@ -23,6 +23,9 @@ import { loadPendingUnitMatches } from "@/lib/ops/review-cho-ghep";
 // Đường tuyệt đối: các ca test chép trang ra thư mục khác vẫn nạp được action.
 import { layCanCungTieuChi } from "@/app/ops/deals/actions";
 import { InfoIcon } from "lucide-react";
+// CG11: chế độ toà / phân khu / dải tầng — dòng riêng để không đổi các dòng import mà ca test nguồn thay nguyên văn.
+import { DealsToaContent, tenToaPhanKhu } from "@/app/ops/deals/hang-toa";
+import { parseFloor } from "@/lib/deals-chi-tiet";
 
 /** Câu định nghĩa nhãn «Giá tốt · suy ra» (CONTEXT.md, CG16) trên mô tả trang. */
 const CAU_SUY_RA = "Tin thiếu m² mang «Giá tốt · suy ra» khi cả đầu đắt của Khoảng giá/m² (giá chia dải m² dự án × số phòng ngủ) vẫn đạt ngưỡng giá tốt của dự án; đứng sau căn có hạng thật.";
@@ -152,6 +155,31 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   const tenDuAn = project ? (await getDuAn(project))?.ten ?? null : null;
   const thamSo = docThamSoDeal(sp);
   const duAnLa = Boolean(project && !tenDuAn);
+  // CG11: ?building=<khoá toà> | ?subzone=<id phân khu>, kèm &floor=a-b — thắng chế độ dự án và danh sách theo trang.
+  const building = typeof sp.building === "string" && sp.building ? sp.building : null;
+  const subzone = !building && typeof sp.subzone === "string" && sp.subzone ? sp.subzone : null;
+  if (building || subzone) {
+    const floor = parseFloor(sp.floor);
+    const ten = await tenToaPhanKhu(building, subzone);
+    const tieuDe = ten ? `${building ? "Toà" : "Phân khu"} ${ten.ten}${ten.tenDuAn ? ` · ${ten.tenDuAn}` : ""}` : null;
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          crumbs={[{ label: "Vận hành", href: "/ops" }, { label: "Căn giá tốt", href: "/ops/deals" }, { label: building ? "Theo toà" : "Theo phân khu" }]}
+          title={tieuDe ? `Căn giá tốt · ${tieuDe}` : "Căn giá tốt"}
+          stats={[`${NGAY_TOI_DA} ngày gần nhất`]}
+          description={`Căn rẻ trong chính ${building ? "toà" : "phân khu"}: so với căn cùng ${building ? "toà" : "phân khu"}, cùng loại (và cùng số phòng ngủ khi đủ căn). Tầng chỉ để lọc, không chia nhóm so sánh.`}
+        />
+        <RegionError what="danh sách căn">
+          {/* Khoá riêng: ca CG3-AC-7 đột biến khung tải của danh sách theo trang bằng chuỗi «fallback={<DealsSkeleton />}» — phải duy nhất. */}
+          <Suspense key="toa" fallback={<DealsSkeleton />}>
+            <DealsToaContent xemNoiDung={xemNoiDung} building={building} subzone={subzone}
+              floor={floor === "sai" ? null : floor} floorSai={floor === "sai"} />
+          </Suspense>
+        </RegionError>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader

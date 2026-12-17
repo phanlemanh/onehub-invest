@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // do-danh-ba-sdt.mjs — SD5 `do-danh-ba-sdt`: đo trục SĐT của danh bạ Người (audit docs/research/audit-bang-nguoi-sdt-3010.md
 // §0 N1–N5, câu đo §7) theo nguồn S03, S05; N6 «mỗi số một người» (hồ sơ sd3-lam-chat-do-danh-ba, Ngoài-14 của SD3).
+// NG0: N1 phủ mọi nguồn của luật gộp (NGUON_GOP, có S06: tài khoản từ seller_ref, số chỉ khi dấu trực tiếp). N1 của S06 chỉ in
+// ra stdout (dòng «danh-ba-sdt:n1 S06 …»), chưa ghi dq_check_results — dòng ghi giữ 11 dòng mà bên đọc ops đang ghim.
 //   node pipeline/do-danh-ba-sdt.mjs           in bảng năm số
 //   node pipeline/do-danh-ba-sdt.mjs --write   ghi dq_check_results, một dòng mỗi (kiểm, đối tượng) mỗi ngày giờ máy thu
 // Đọc trong giao dịch chỉ đọc. Ghi: một giao dịch xoá dòng cùng kiểm + đối tượng của ngày hôm nay rồi chèn. Chỉ số đếm lên
@@ -9,11 +11,15 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { extractPhones } from "./transform-zalo.mjs";
-import { RULE_QUA_NGUOI, TIN_VAO_DANH_BA } from "./lib/danh-ba-nguoi.mjs";
+import { NGUON_GOP, RULE_QUA_NGUOI, RULE_TRUC_TIEP, TIN_VAO_DANH_BA } from "./lib/danh-ba-nguoi.mjs";
 import { loadStgPosts } from "./lib/test-posts.mjs";
 import { ALIAS_KIND } from "./lib/vocab.generated.mjs";
 
 export const NGUON = Object.freeze(["S03", "S05"]);
+/** NG0: nguồn của N1 = nguồn của luật gộp; N1 đếm cặp đủ luật gộp mà chưa gộp, nên nguồn theo đúng hằng của luật. */
+export const NGUON_N1 = NGUON_GOP;
+/** Tài khoản S06 trên tin: phần số của seller_ref `ct:<số>` (cùng luật rutDinhDanh). */
+const TAI_KHOAN_S06 = /^ct:([0-9]+)$/;
 const KENH = Object.freeze({ S03: "zalo", S05: "facebook" });
 /** Bí danh SĐT: dạng băm hôm nay, dạng số gốc sau SD3 (Hỏi-A). */
 export const KIEU_BI_DANH_SDT = Object.freeze([ALIAS_KIND.sdt_bam, ALIAS_KIND.sdt]);
@@ -34,8 +40,9 @@ export const SQL_N3 = `SELECT (SELECT count(*) FROM sellers)::int AS sellers,
 const SO_KHONG_SUY = (cot) =>
   `CASE WHEN field_provenance->'seller_phone'->>'rule_id' = '${RULE_QUA_NGUOI}' THEN NULL ELSE ${cot} END AS ${cot}`;
 
-/** Tin sống của S03, S05 cho năm số đo; số suy qua người đăng đọc ra NULL. */
-export const SQL_TIN_SD5 = `SELECT source, ${SO_KHONG_SUY("seller_phone")}, ${SO_KHONG_SUY("seller_phone_hash")}, post_ids
+/** Tin sống của các nguồn N1 cho năm số đo; số suy qua người đăng đọc ra NULL. `seller_ref` và dấu số (`rule_sdt`) cho N1 S06. */
+export const SQL_TIN_SD5 = `SELECT source, ${SO_KHONG_SUY("seller_phone")}, ${SO_KHONG_SUY("seller_phone_hash")}, post_ids, seller_ref,
+                                   field_provenance->'seller_phone'->>'rule_id' AS rule_sdt
                               FROM sale_offers WHERE source = ANY ($1)`;
 
 /** Bộ dò rộng của audit §7: chữ số xen tối đa 3 ký tự tách, nhận «o» thay «0», gom về 10 số đầu di động, trả dạng E.164. */
@@ -52,8 +59,45 @@ export function doRong(text) {
 }
 
 /**
+ * Người gửi của một tin cho N1: S06 → tài khoản seller_ref khi số mang dấu trực tiếp (số khác không vào danh bạ); nguồn khác →
+ * người gửi các bài của tin.
+ */
+function nguoiGuiN1(t, baiNguon) {
+  if (t.source === "S06") {
+    const m = TAI_KHOAN_S06.exec(t.seller_ref ?? "");
+    return m && t.rule_sdt === RULE_TRUC_TIEP ? [m[1]] : [];
+  }
+  return (t.post_ids ?? []).map((pid) => baiNguon.get(pid)?.sender_id).filter(Boolean);
+}
+
+/** N1 của một nguồn — SĐT ↔ người gửi trên tin sống; cặp 1–1 mà người theo SĐT chưa gộp và chưa tách. */
+function demN1(tinNguon, baiNguon, biDanhNguon, daGop, daTach) {
+  const nguoiCuaSdt = new Map();
+  const sdtCuaNguoi = new Map();
+  const sdtGoc = new Map(); // khoá băm → số gốc (để khớp bí danh `sdt` sau SD3)
+  for (const t of tinNguon) {
+    if (!t.seller_phone_hash) continue;
+    sdtGoc.set(t.seller_phone_hash, t.seller_phone);
+    for (const s of nguoiGuiN1(t, baiNguon)) {
+      if (!nguoiCuaSdt.has(t.seller_phone_hash)) nguoiCuaSdt.set(t.seller_phone_hash, new Set());
+      nguoiCuaSdt.get(t.seller_phone_hash).add(s);
+      if (!sdtCuaNguoi.has(s)) sdtCuaNguoi.set(s, new Set());
+      sdtCuaNguoi.get(s).add(t.seller_phone_hash);
+    }
+  }
+  const capMotMot = [...nguoiCuaSdt].filter(([, ng]) => ng.size === 1 && sdtCuaNguoi.get([...ng][0]).size === 1).map(([h]) => h);
+  const nguoiTheoGiaTri = new Map(biDanhNguon.map((b) => [b.value, b.object_key]));
+  const nguoiCuaCap = (h) => nguoiTheoGiaTri.get(h) ?? nguoiTheoGiaTri.get(sdtGoc.get(h));
+  const chuaGop = capMotMot.filter((h) => {
+    const k = nguoiCuaCap(h);
+    return k != null && !daGop.has(k) && !daTach.has(k);
+  });
+  return { n1: { so: chuaGop.length, tong: capMotMot.length }, n1Tach: capMotMot.filter((h) => daTach.has(nguoiCuaCap(h))).length };
+}
+
+/**
  * Năm số theo nguồn — hàm thuần. Đầu vào:
- * - `tin`: tin sống `{source, seller_phone, seller_phone_hash, post_ids}`;
+ * - `tin`: tin sống `{source, seller_phone, seller_phone_hash, post_ids, seller_ref?, rule_sdt?}`;
  * - `bai`: Map post_id → `{sender_id, text}` của nguồn;
  * - `biDanh`: bí danh SĐT còn hiệu lực `{object_key, kind, value, source}`;
  * - `daGop`: Set party_key đã `merged`; `coVai`: Set party_key có vai chưa rút;
@@ -62,6 +106,7 @@ export function doRong(text) {
  * - `sellers`, `sdtTrenTin`: hai số đếm của N3;
  * - `banGhiSdt`: `{ <nguồn>: Set }` SĐT trên mọi bản ghi tin của nguồn, kể cả tin đã nghỉ (N6).
  * Bí danh mang `retired_at` khác null không được tính ở kiểm nào.
+ * NG0: nguồn trong NGUON_N1 mà ngoài NGUON (S06) chỉ có `n1`, `n1Tach`.
  */
 export function tinhSo({ tin, bai, biDanh, daGop, daTach = new Set(), coVai, sellers, sdtTrenTin, banGhiSdt = {} }) {
   const kq = {};
@@ -71,29 +116,7 @@ export function tinhSo({ tin, bai, biDanh, daGop, daTach = new Set(), coVai, sel
     const biDanhNguon = biDanh.filter((b) => b.source === nguon && KIEU_BI_DANH_SDT.includes(b.kind) && !b.retired_at);
 
     // N1 — SĐT ↔ người gửi trên tin sống; cặp 1–1 mà người theo SĐT chưa gộp và chưa tách.
-    const nguoiCuaSdt = new Map();
-    const sdtCuaNguoi = new Map();
-    const sdtGoc = new Map(); // khoá băm → số gốc (để khớp bí danh `sdt` sau SD3)
-    for (const t of tinNguon) {
-      if (!t.seller_phone_hash) continue;
-      sdtGoc.set(t.seller_phone_hash, t.seller_phone);
-      for (const pid of t.post_ids ?? []) {
-        const s = baiNguon.get(pid)?.sender_id;
-        if (!s) continue;
-        if (!nguoiCuaSdt.has(t.seller_phone_hash)) nguoiCuaSdt.set(t.seller_phone_hash, new Set());
-        nguoiCuaSdt.get(t.seller_phone_hash).add(s);
-        if (!sdtCuaNguoi.has(s)) sdtCuaNguoi.set(s, new Set());
-        sdtCuaNguoi.get(s).add(t.seller_phone_hash);
-      }
-    }
-    const capMotMot = [...nguoiCuaSdt].filter(([, ng]) => ng.size === 1 && sdtCuaNguoi.get([...ng][0]).size === 1).map(([h]) => h);
-    const nguoiTheoGiaTri = new Map(biDanhNguon.map((b) => [b.value, b.object_key]));
-    const nguoiCuaCap = (h) => nguoiTheoGiaTri.get(h) ?? nguoiTheoGiaTri.get(sdtGoc.get(h));
-    const chuaGop = capMotMot.filter((h) => {
-      const k = nguoiCuaCap(h);
-      return k != null && !daGop.has(k) && !daTach.has(k);
-    });
-    const capDaTach = capMotMot.filter((h) => daTach.has(nguoiCuaCap(h))).length;
+    const { n1, n1Tach: capDaTach } = demN1(tinNguon, baiNguon, biDanhNguon, daGop, daTach);
 
     // N2 — người theo SĐT không có vai chưa rút.
     const nguoiSdt = new Set(biDanhNguon.map((b) => b.object_key));
@@ -138,13 +161,18 @@ export function tinhSo({ tin, bai, biDanh, daGop, daTach = new Set(), coVai, sel
     };
 
     kq[nguon] = {
-      n1: { so: chuaGop.length, tong: capMotMot.length },
+      n1,
       n1Tach: capDaTach, // chỉ in ra stdout (inBang) — detail N1 giữ khuôn mà dq-labels đọc
       n2: { so: khongVai.length, tong: nguoiSdt.size },
       n4: { nhieu, rong, tong: tinNguon.length },
       n5: { so: sot, tong: coSo },
       n6,
     };
+  }
+  // NG0: nguồn chỉ có N1 (S06).
+  for (const nguon of NGUON_N1.filter((s) => !NGUON.includes(s))) {
+    const biDanhNguon = biDanh.filter((b) => b.source === nguon && KIEU_BI_DANH_SDT.includes(b.kind) && !b.retired_at);
+    kq[nguon] = demN1(tin.filter((t) => t.source === nguon), bai[nguon] ?? new Map(), biDanhNguon, daGop, daTach);
   }
   kq.sellers = { n3: { sellers, sdt_tren_tin: sdtTrenTin } };
   return kq;
@@ -178,11 +206,14 @@ export function veDong(kq) {
   return dong;
 }
 
-/** Dòng in của bước đêm: 11 dòng ghi, rồi mỗi nguồn một dòng số cặp một–một đứng ngoài N1 vì người đã tách (không ghi). */
+/** Dòng in của bước đêm: 11 dòng ghi, rồi mỗi nguồn một dòng số cặp một–một đứng ngoài N1 vì người đã tách (không ghi); NG0: rồi
+ * N1 của nguồn chỉ có N1 (S06, không ghi), cùng khuôn dòng ghi. */
 export function inBang(kq) {
   return [
     ...veDong(kq).map((d) => `${d.check_name} ${d.entity} ${d.status} ${d.detail}`),
     ...NGUON.map((nguon) => `danh-ba-sdt:n1 ${nguon} cap_da_tach=${kq[nguon].n1Tach}`),
+    ...NGUON_N1.filter((s) => !NGUON.includes(s) && kq[s])
+      .map((nguon) => `danh-ba-sdt:n1 ${nguon} ${xepTrangThai("n1", kq[nguon].n1)} ${veDetail(kq[nguon].n1)}`),
   ];
 }
 
@@ -190,7 +221,7 @@ export function inBang(kq) {
 export async function docDuLieu(client) {
   await client.query("BEGIN TRANSACTION READ ONLY");
   try {
-    const { rows: tin } = await client.query(SQL_TIN_SD5, [NGUON]);
+    const { rows: tin } = await client.query(SQL_TIN_SD5, [NGUON_N1]);
     const bai = {};
     for (const nguon of NGUON) {
       const { posts } = await loadStgPosts(client, KENH[nguon]);
@@ -198,7 +229,7 @@ export async function docDuLieu(client) {
     }
     const { rows: biDanh } = await client.query(
       `SELECT object_key, kind, value, source, retired_at FROM registry_aliases
-       WHERE retired_at IS NULL AND kind = ANY ($1) AND source = ANY ($2)`, [KIEU_BI_DANH_SDT, NGUON]);
+       WHERE retired_at IS NULL AND kind = ANY ($1) AND source = ANY ($2)`, [KIEU_BI_DANH_SDT, NGUON_N1]);
     const { rows: banGhi } = await client.query(
       `SELECT source, array_agg(DISTINCT seller_phone) AS so FROM sale_offer_records
        WHERE source = ANY ($1) AND seller_phone IS NOT NULL

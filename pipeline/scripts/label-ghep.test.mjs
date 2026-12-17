@@ -8,9 +8,23 @@ import { join } from "node:path";
 
 import { ganBaiAnh, laChiAnh, soChuGan } from "../lib/gop-anh.mjs";
 import { laDbThu } from "../label-ghep.mjs";
-import { ghepChoMau } from "../lib/ghep-mau.mjs";
+import { ghepChoMau, LUAT_GHEP } from "../lib/ghep-mau.mjs";
 
 const LIB = join(import.meta.dirname, "../lib");
+// GT2 (lop-bai-dang-chung): ghepChoMau đọc lớp lần đăng (lan-dang.mjs) — bản sao đột biến chép đủ ba tệp, đột biến đặt ở tệp giữ luật.
+async function banDotBien(d, ten, doi = {}) {
+  for (const f of ["gop-anh.mjs", "lan-dang.mjs", "ghep-mau.mjs"]) {
+    const goc = readFileSync(join(LIB, f), "utf8");
+    const [tu, sang] = doi[f] ?? [];
+    if (tu !== undefined) assert.ok(goc.includes(tu), `đột biến phải trúng đúng dòng trong ${f}`);
+    writeFileSync(join(d, f), tu === undefined ? goc : goc.replace(tu, sang));
+  }
+  const dich = join(d, `${ten}.mjs`);
+  copyFileSync(join(d, "ghep-mau.mjs"), dich);
+  return import(dich);
+}
+// Khuôn ghep sau GT2: bốn khoá cũ giữ nguyên giá trị, thêm cach / so_anh_album / luat / luc (bài không album).
+const moi = (o) => o && { ...o, cach: o.chu_ref ? "suy-ra" : null, so_anh_album: 0, luat: LUAT_GHEP, luc: null };
 const t = (giay) => new Date(Date.UTC(2026, 10, 5, 3, 0, giay)).toISOString();
 const bai = (post_id, text, giay, sender_id = "n1", conversation_id = "g1") => ({ post_id, text, posted_at: t(giay), sender_id, conversation_id });
 const U = "https://cdn.example.test/a.jpg";
@@ -45,7 +59,7 @@ const MA_TRAN = [
   ["bai khong con trong stg la null", "9", null],
 ];
 for (const [ten, item, ky] of MA_TRAN) {
-  test(`GHEP-AC-1 ${ten}`, () => assert.deepEqual(G.get(item), ky));
+  test(`GHEP-AC-1 ${ten}`, () => assert.deepEqual(G.get(item), moi(ky)));
 }
 
 test("GHEP-AC-1 ma tran du moi dong mau", () => assert.equal(MA_TRAN.length, ITEMS.length));
@@ -68,9 +82,7 @@ test("GHEP-AC-1 cum lech that: moi bai khac so tin chu gan, co cua cum la so lon
   assert.equal(G.get("3").so_chu_gan, 2);
   const d = mkdtempSync(join(tmpdir(), "ghep-"));
   try {
-    writeFileSync(join(d, "gop-anh.mjs"), readFileSync(join(LIB, "gop-anh.mjs"), "utf8"));
-    writeFileSync(join(d, "ghep-mau.mjs"), readFileSync(join(LIB, "ghep-mau.mjs"), "utf8").replace("Math.max(...ds.map(chuGan))", "chuGan(ds[0])"));
-    const m = await import(join(d, "ghep-mau.mjs"));
+    const m = await banDotBien(d, "bo-max", { "lan-dang.mjs": ["const so = Math.max(...ds.map((id) => {", "const so = Math.max(...ds.slice(0, 1).map((id) => {"] });
     assert.equal(m.ghepChoMau(ITEMS, POSTS).get("3").so_chu_gan, 1, "bỏ số lớn nhất thì dòng đại diện mất cờ");
   } finally {
     rmSync(d, { recursive: true, force: true });
@@ -92,9 +104,7 @@ test("GHEP-AC-1 cach 119 giay do khi doi cua so sang 60: doi chung ban sao dot b
   assert.equal(ghepChoMau(it, moc).get("1").chu_ref, "TX");
   const d = mkdtempSync(join(tmpdir(), "ghep-"));
   try {
-    writeFileSync(join(d, "gop-anh.mjs"), readFileSync(join(LIB, "gop-anh.mjs"), "utf8").replace("CUA_SO_GIAY = 120", "CUA_SO_GIAY = 60"));
-    copyFileSync(join(LIB, "ghep-mau.mjs"), join(d, "ghep-mau.mjs"));
-    const m = await import(join(d, "ghep-mau.mjs"));
+    const m = await banDotBien(d, "cua-so-60", { "gop-anh.mjs": ["CUA_SO_GIAY = 120", "CUA_SO_GIAY = 60"] });
     assert.equal(m.ghepChoMau(it, moc).get("1").chu_ref, null, "đột biến cửa sổ phải đổi kết quả");
   } finally {
     rmSync(d, { recursive: true, force: true });
@@ -105,18 +115,15 @@ test("GHEP-AC-3 anh_refs theo thoi gian khi nguoc thu tu ma: doi chung ban sao d
   const moc = [bai("T", "Bán", 0, "m"), bai("A9", U, 5, "m"), bai("A5", U, 6, "m"), bai("A1", U, 7, "m")];
   const it = [{ item_id: "1", ref_id: "A5" }];
   assert.deepEqual(ghepChoMau(it, moc).get("1").anh_refs, ["A9", "A5", "A1"]);
-  const SAP = "const ds = [...(cum.get(chuId) ?? [])].sort((x, y) => giay(theoId.get(x).posted_at) - giay(theoId.get(y).posted_at) || x.localeCompare(y));";
-  const goc = readFileSync(join(LIB, "ghep-mau.mjs"), "utf8");
-  assert.ok(goc.includes(SAP), "đột biến phải trúng đúng dòng sắp");
+  // GT2: dòng sắp ảnh của cụm nay nằm trong lớp lần đăng (lan-dang.mjs).
+  const SAP = "ds.sort((x, y) => giay(theoId.get(x).posted_at) - giay(theoId.get(y).posted_at) || x.localeCompare(y));";
   const d = mkdtempSync(join(tmpdir(), "ghep-sap-"));
   try {
-    copyFileSync(join(LIB, "gop-anh.mjs"), join(d, "gop-anh.mjs"));
     for (const [ten, thay, thu] of [
-      ["theo-ma.mjs", "const ds = [...(cum.get(chuId) ?? [])].sort((x, y) => x.localeCompare(y));", [...moc]],
-      ["bo-sap.mjs", "const ds = [...(cum.get(chuId) ?? [])];", [moc[0], moc[3], moc[1], moc[2]]],
+      ["theo-ma", "ds.sort((x, y) => x.localeCompare(y));", [...moc]],
+      ["bo-sap", ";", [moc[0], moc[3], moc[1], moc[2]]],
     ]) {
-      writeFileSync(join(d, ten), goc.replace(SAP, thay));
-      const m = await import(join(d, ten));
+      const m = await banDotBien(mkdtempSync(join(d, `${ten}-`)), ten, { "lan-dang.mjs": [SAP, thay] });
       assert.notDeepEqual(m.ghepChoMau(it, thu).get("1").anh_refs, ["A9", "A5", "A1"], `đột biến ${ten} phải đổi kết quả`);
       assert.deepEqual(ghepChoMau(it, thu).get("1").anh_refs, ["A9", "A5", "A1"], "bản thật không phụ thuộc thứ tự đầu vào");
     }

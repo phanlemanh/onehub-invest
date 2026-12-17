@@ -1,0 +1,14 @@
+$ bash _acceptance/db-thu-khong-treo/probes/dtt.sh 4 2
+# sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55 · bắt đầu 2026-12-04T07:55:04.345Z · tải 3.12
+✔ DTT-AC-4 before() hết giờ khi đang mở dở (lúc dựng, lúc nối): after() huỷ, đóng kết nối mở muộn, xoá DB (3528.199416ms)
+✔ DTT-AC-4 đối chứng đỏ: kho không huỷ và không nhớ kết nối thì cùng ca hết giờ bị bắt (lúc dựng, lúc nối) (30413.302709ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33991.5065
+
+__EXIT=0 · 34.0s

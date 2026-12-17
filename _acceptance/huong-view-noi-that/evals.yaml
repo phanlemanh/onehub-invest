@@ -1,0 +1,132 @@
+schema_version: 1
+feature_slug: huong-view-noi-that
+# Mỗi eval test đọc ca mang tiền tố «HVN-AC-n» của nó trong TAP; ca skip là chưa đạt. Executor khai ở _acceptance/config.yaml
+# (khối hvn_*): hvn_thuan hàm thuần không DB · hvn_db DB của riêng lượt (db-thu.sh, áp mọi migration kể cả 169 TS1 và 170)
+# Làm lại 07/12 trên nền TS1 (169): hướng, nội thất, pháp lý là cột của 169; 170 chỉ thêm view. Chỗ đổi so lời đã ký ghi ở decisions.jsonl; Mạnh đồng ý cả 8 ngày 08/12. · hvn_app
+# route và thanh lọc thật trên lược đồ tạm · hvn_sync ma trận CLOUD_ALLOW không DB · hvn_do bản chép máy thu vào DB của lượt.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.hvn_db
+    paths: [db/migrations/170_*.sql, _acceptance/huong-view-noi-that/ap-may-thu/170-lui.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    expected: "exit 0; ca 'HVN-AC-1 áp 170 hai lần: trường view mở, cột view, sale_offers mang bốn cột cuối (ba của 169 + view), băm định nghĩa bằng nhau' ok; 'HVN-AC-1 trigger miền từ chối view=lake,sea, view=river,lake, view=lake,lake — thông điệp nêu trường và giá trị' ok; 'HVN-AC-1 nhận view=lake,river; cột view chiếu từ giá trị thắng' ok; 'HVN-AC-1 tệp lùi về đúng schema trước 170' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.hvn_thuan
+    paths: [pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-trung-s06.test.mjs]
+    # Làm lại 07/12: bộ đọc trường nguồn S06 là của TS1 (169, docDacTrungS06 đọc CHỮ nguồn, năm mã nội thất, chín mã pháp lý);
+    # eval đo bằng các ca của TS1 trong cùng tệp test. Lời AC-2 đổi theo, Mạnh đồng ý 08/12.
+    expected: "exit 0; ca 'bảng «Giá trị viết trước» đọc đủ 8 hướng, 9 pháp lý, 5 nội thất' ok; 'căn hộ chỉ có hướng cửa thì không phát biểu hướng' ok; 'căn hộ có cả hướng cửa và ban công: lấy ban công' ok; 'ban công ngoài 1–8 không phát biểu' ok; 'nội thất mã 3: tin bán «Hoàn thiện cơ bản» và tin thuê «Nhà trống» ra hai mã khác nhau' ok; 'chiều đỏ: bộ đọc theo mã số làm sai ca mã 3 nội thất và ca pháp lý mã 4' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.hvn_thuan
+    paths: [pipeline/lib/dac-diem-chu.mjs, pipeline/lib/dac-diem-chu.test.mjs]
+    expected: "exit 0; ma trận 'HVN-AC-3 câu chữ bài' viết trước, mỗi câu một assert ok (tám mã view, other, hai view sắp xếp, hai câu phủ định, nội thất mơ hồ, ba câu pháp lý, ban công Đông Nam, chữ hoa và không dấu); evidence.trich ≤ 120 ký tự chứa chỗ khớp; 'HVN-AC-3 chiều đỏ: bỏ luật phủ định thì câu không có view đỏ, nêu câu' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.hvn_db
+    layer: backend-effect
+    paths: [pipeline/transform-chotot.mjs, pipeline/transform-zalo.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/169_*.sql, db/migrations/170_*.sql, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    expected: "exit 0; ca 'HVN-AC-4 transform S06 + S03 + phân xử: bốn cột (ba của 169 + view) đúng giá trị thắng' ok (payload mẫu rút từ khuôn bên ghi thật, không viết tay); 'HVN-AC-4 nguồn lệch chữ: cột theo trường nguồn, lower_disagree' ok; 'HVN-AC-4 chạy lại không thêm phát biểu' ok; 'HVN-AC-4 chiều đỏ: tắt trigger chiếu cột view thì nêu cột view trống' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.hvn_app
+    layer: backend-effect
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/tests/deals-dac-diem.test.tsx]
+    expected: "exit 0; ma trận 'HVN-AC-5 lọc theo trang' viết trước (bốn tham số × có/thiếu × tổ hợp kind, vị trí, loại hình) mỗi ô một assert ok, tổng và trang đúng; 'HVN-AC-5 mã sai bị bỏ qua' ok; 'HVN-AC-5 round-trip urlThamSoDeal' ok; 'HVN-AC-5 chiều đỏ: bỏ điều kiện view thì nêu tham số view' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.hvn_app
+    paths: [app/src/lib/deals.ts, app/src/components/ops/deals-grid.tsx, app/tests/deals-dac-diem.test.tsx]
+    expected: "exit 0; ca 'HVN-AC-6 số phủ x/y và theo giá trị bằng câu đếm độc lập trong phạm vi' ok (x/y: lệch 0); 'HVN-AC-6 đang ẩn N = y − x' ok; thanh lọc dựng thật trong jsdom hiện «Có giá trị x / y tin» đúng số; 'HVN-AC-6 chiều đỏ: đếm toàn bảng thì nêu phạm vi' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6b
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.hvn_so_can
+    paths: [app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deals-grid.tsx, app/tests/deals-so-can.test.tsx, app/tests/deals-so-can-cloud.test.tsx]
+    expected: "exit 0; ca 'HVN-SO-1 số cạnh lựa chọn bằng số căn danh sách hiện: 12 tổ hợp × 4 tab × nền lọc, lệch 0' ok; 'HVN-SO-1 chiều đỏ: đếm theo tin đại diện của căn thì lệch' ok; 'HVN-SO-1 chiều đỏ: bỏ chiều tab thì lệch ở tab khác «Tất cả»' ok; 'HVN-SO-2 hai câu đếm số căn đọc property_offers đúng một lượt trên lược đồ giống cloud' ok; 'HVN-SO-2 chiều đỏ: chép lại câu con cũ vào tập tin thì cả bốn câu bị gọi tên' ok; tests 5, skipped 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.hvn_app
+    paths: [app/src/lib/deals.ts, app/src/components/ops/deals-grid.tsx, app/tests/deals-dac-diem.test.tsx]
+    expected: "exit 0; ca 'HVN-AC-7 cloud thiếu bốn cột: rơi câu cloud, coDacDiem false, ẩn bốn ô, hiện dòng chỉ ở máy thu' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7b
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.hvn_sync
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, docs/ops/cloud-schema-catchup-*-huong-view.sql]
+    expected: "exit 0; ca 'HVN-AC-7 CLOUD_ALLOW.sale_offers có đủ bốn cột lọc' ok; 'HVN-AC-7 tệp catch-up chỉ ADD COLUMN IF NOT EXISTS cột view' ok; 'HVN-AC-7 chiều đỏ: field_provenance trong CLOUD_ALLOW thì ca cột cấm đỏ' ok; các ca sync-cloud cũ vẫn ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/ops/deals-grid.tsx, app/src/lib/deals.ts, app/src/lib/deals-chi-tiet.ts, "app/src/app/ops/deals/**"]
+    steps:
+      - "Bản chạy: dev server cổng riêng (3462) chạy mã app đúng HEAD của worktree đang chấm trên M5, DATABASE_URL trỏ DB của lượt oneinvest_suite_hvndo mà E9 dựng (bản chép máy thu + 169 + 170 + transform + phân xử). Kiểm trước: sale_offers có bốn cột direction_faces, furnished, documents_available, view — thiếu thì E8 BLOCKED (không tính FAIL); ghi tên DB, sha, số cột vào observed. Đăng nhập tài khoản ops thử. Ghi sha và cổng vào observed. KHÔNG tạo hay sửa tệp nào ngoài _acceptance/huong-view-noi-that/evidence/. Trước khi chụp che ảnh tin, tiêu đề, chữ bài, tên người bán, SĐT, email đăng nhập."
+      - "Mở /ops/deals?kind=sale ở 1280 px sáng, chọn Loại hình «Căn hộ» → evidence/E8-step1.png (bốn ô Hướng, View, Nội thất, Pháp lý cạnh Loại hình, mỗi ô có «Có giá trị x / y tin»)"
+      - "Chọn Nội thất «Đủ nội thất» → evidence/E8-step2.png (URL có furnished=furnished; dòng «Đang ẩn N tin chưa có nội thất»; số tổng đổi)"
+      - "Thêm View «Hồ» → evidence/E8-step3.png (URL có view=lake; mỗi dòng mở ra có view chứa hồ — mở sheet một dòng kiểm; sheet có đủ bốn dòng Hướng, View, Nội thất, Pháp lý, chưa có giá trị thì hiện «chưa có»). Ở bước 2 và 3 ghi vào observed: số cạnh lựa chọn vừa chọn trước khi chọn, và số căn danh sách hiện sau khi chọn (hai số phải bằng nhau); làm thêm một lần ở tab «Đủ để gọi»"
+      - "Cùng màn chế độ tối → evidence/E8-step4.png; khổ 390 px → evidence/E8-step5.png (không cuộn ngang: scrollWidth ≤ clientWidth; trong [data-deals-bo-loc] đếm số toạ độ top khác nhau (làm tròn 4 px) của các ô chọn và bộ chọn tab: tối đa ba dòng — dòng chữ số phủ, «Đang ẩn», «Xoá bộ lọc» không đếm; chữ «Có giá trị x / y tin» trong mỗi ô và chữ trong ô chọn đọc đủ, scrollWidth ≤ clientWidth). Rồi chọn một vị trí có tên dài trên 20 ký tự: vẫn tối đa ba dòng, tên ở ô Vị trí cắt bằng «…», mở ô Vị trí thấy dòng «Đang chọn: <đủ tên>» → evidence/E8-step5b.png"
+      - "Bấm «Xoá bộ lọc» → evidence/E8-step6.png (URL không còn direction, view, furnished, legal)"
+    expected: "Bảy khung: bốn ô có số phủ, lọc thu hẹp đúng, dòng «Đang ẩn» hiện khi lọc, đọc được ở sáng, tối, 390 px (thanh lọc ≤ 3 dòng ô chọn, chữ ô không cắt trừ tên vị trí dài có «…» và mở ra đủ tên), Xoá bộ lọc xoá cả bốn; khung còn đọc được ảnh tin, tên, SĐT hay chữ bài thì E8 FAIL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, screenshot]
+
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.hvn_do
+    layer: backend-effect
+    paths: [pipeline/scripts/do-phu-dac-diem.mjs, pipeline/lib/dac-trung-s06.mjs, pipeline/lib/dac-diem-chu.mjs, db/migrations/169_*.sql, db/migrations/170_*.sql, app/src/lib/deals.ts, app/tests/deals-dac-diem-that.test.tsx]
+    expected: "exit 0; dòng 'HVN-AC-9 căn hộ bán S06: nội thất <x>% ≥ 50' và 'pháp lý <y>% ≥ 40' (không có lối chưa đo); bốn dòng 'HVN-AC-9 <trường> <x>% ≥ 20' cho căn hộ bán S06, hai dòng (view, nội thất) cho tin bán S03 — dưới ngưỡng thì lệnh thoát 1; hai dòng 'HVN-AC-9 tin bán S03: hướng|pháp lý <x>% — giới hạn đã biết, không xét ngưỡng' (lối (a) Mạnh 02/12); bảng nguồn × loại × kind với cột 'lệch' toàn 0; ca 'HVN-AC-9 số phủ bộ lọc thật' (tests/deals-dac-diem-that.test.tsx, hàm đếm phủ của deals.ts trên DB của lượt, mọi tổ hợp kind × loại hình) lệch 0; dòng cuối 'DB chung không đổi' (băm field_assertions của oneinvest_may_thu trước/sau bằng nhau); DB của lượt oneinvest_suite_hvndo giữ lại cho E8"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-10
+    executor: judgment
+    inputs: [pipeline/mappings.yaml, CONTEXT.md, app/src/lib/deals-chi-tiet.ts, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
+    paths: [pipeline/mappings.yaml, CONTEXT.md, app/src/lib/deals-chi-tiet.ts, docs/superpowers/specs/2026-12-02-huong-view-noi-that-design.md]
+    # Làm lại 07/12: trục legal_status bỏ (GS phán — pháp lý đọc documents_available của TS1, nguồn duy nhất theo RESO DD); câu hỏi
+    # đổi theo. Lời AC-10 đổi theo, Mạnh đồng ý 08/12.
+    question: "Trong pipeline/mappings.yaml, mã view của assertion_field (dd_lookup View) và cột sale_offers.view có khai đúng, và sổ KHÔNG còn trục hay cột trùng nghĩa với furnished, documents_available của TS1 (169) không? Bảng gom năm chữ nội thất về ba mức lọc (MUC_NOI_THAT ở app/src/lib/deals-chi-tiet.ts) có khớp ghi chú Furnished của mappings không? CONTEXT.md có ghi tham số lọc furnished, legal ở /ops/deals trên hai thuật ngữ Nội thất, Pháp lý của TS1 không?"
+    evidence_required: [run_id, verdict, verifier, verified_at]
+
+  - id: E10b
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.vocab_check
+    paths: [pipeline/mappings.yaml, pipeline/lib/vocab.generated.mjs, app/src/lib/vocab.generated.ts, agent/src/vocab.generated.ts]
+    expected: "exit 0 — tệp sinh khớp sổ mappings.yaml sau khi thêm mã view vào assertion_field và cột view"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10c
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.hvn_db
+    paths: [db/migrations/170_*.sql, pipeline/mappings.yaml, pipeline/scripts/huong-view-noi-that.itest.mjs]
+    expected: "exit 0; ca 'HVN-AC-10 vocab --check-db khớp CHECK và trigger miền của 170 trên DB của lượt' ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

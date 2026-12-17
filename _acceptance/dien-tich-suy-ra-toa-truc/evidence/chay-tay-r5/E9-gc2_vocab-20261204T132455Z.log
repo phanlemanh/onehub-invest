@@ -1,0 +1,24 @@
+✔ VB-AC-1 sổ thật: đủ 27 trục, đúng code + nhãn từng byte (16.952583ms)
+✔ VB-AC-1 sai khuôn (a) thiếu label_vi: ném, nêu trục và code (22.144125ms)
+✔ VB-AC-1 sai khuôn (b) code trùng: ném, nêu trục và code (19.083125ms)
+✔ VB-AC-1 sai khuôn (c) code sai khuôn: ném, nêu trục và code (14.408458ms)
+✔ VB-AC-1 sai khuôn (d) local thiếu rationale: ném, nêu trục và code (12.444875ms)
+✔ VB-AC-1 sai khuôn (e) vừa dd_lookup vừa local: ném, nêu trục và code (13.096292ms)
+✔ VB-AC-1 sai khuôn (f) một cột ở hai trục: ném, nêu trục và code (12.610042ms)
+✔ VB-AC-1 sai khuôn (g) nhãn NFD: ném, nêu trục và code (11.916709ms)
+✔ VB-AC-2 --write hai lần ra cùng byte, nạp lại bằng sổ, CONTEXT.md ngoài mốc không đổi (182.992708ms)
+✔ VB-AC-2 thiếu mốc VOCAB: --write thoát 1, CONTEXT.md không đổi (54.116458ms)
+✔ VB-AC-3 --check: sạch thoát 0; sửa tay từng đích hoặc sửa sổ chưa --write thì thoát 1, nêu tệp (394.516083ms)
+✔ PB7-VB nguồn ẩn: sổ thật S02, S08 có căn cứ; bốn đích mang SOURCE_HIDDEN; sửa tay đích hay sổ chưa --write thì --check đỏ (334.213208ms)
+✔ PB7-VB nguồn ẩn: mục thiếu căn cứ, mã sai khuôn, mã trùng → sổ ném có tên (39.712833ms)
+✔ VB-AC-9 --check-field-targets: khớp 0 · tên ngoài sổ 1 · tệp vắng 0 · khuôn lạ 1 · không ghi collector/ (275.498042ms)
+✔ TN081-AC-8 năm trục nhãn mới khớp RESO DD 2.1 và nhánh Hỏi-2 (16.05225ms)
+✔ GC2-AC-9 trục living_area_source: field DD LivingAreaSource, lookup Estimated, không extension (5.259ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1481.040125

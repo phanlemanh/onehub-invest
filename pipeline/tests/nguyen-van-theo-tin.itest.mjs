@@ -19,14 +19,15 @@ const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("nguyen-van-theo-tin.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 
 let c;
-// DB của riêng lượt chép từ DB máy thu, chưa có migration chưa gộp: tự áp 148 (view gắn VT1, khi vắng) và 159 (hai cột PL37). Cả hai
+// DB của riêng lượt chép từ DB máy thu, chưa có migration chưa gộp: tự áp 148 (view gắn VT1, khi vắng) và 159 (hai cột PL37, khi vắng). Cả hai
 // chạy lại an toàn (CREATE OR REPLACE VIEW, ADD COLUMN IF NOT EXISTS).
 const MIG = (f) => readFileSync(new URL(`../../db/migrations/${f}`, import.meta.url), "utf8");
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   if (!(await c.query(`SELECT to_regclass('offer_registry_link') IS NOT NULL AS co`)).rows[0].co) await c.query(MIG("148_gan_tin_len_cloud.sql"));
-  await c.query(MIG("159_nguyen_van_theo_tin.sql"));
+  // Chỉ khi thiếu cột: sau 169 (TS1) và 170 (CG12) view mang thêm cột, thân view của 159 sẽ bị từ chối.
+  if (!(await c.query(`SELECT count(*)::int AS n FROM pg_attribute WHERE attrelid = 'sale_offers'::regclass AND attname = 'building_name_post' AND NOT attisdropped`)).rows[0].n) await c.query(MIG("159_nguyen_van_theo_tin.sql"));
 });
 after(async () => { await c?.end(); await poolApp.end().catch(() => {}); });
 async function ca(fn) { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } }

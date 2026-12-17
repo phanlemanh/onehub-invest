@@ -1,0 +1,25 @@
+$ cd app && bash ../db/db-thu.sh oneinvest_suite_gc3a --chay env ONEHUB_SUITE_CHUNG=1 GC3_APP=1 node --import tsx --test --test-concurrency=1 tests/dien-tich-suy-ra-cong.test.tsx
+# DATABASE_URL db=oneinvest_suite_gc3a_93694
+# sha 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65 · bắt đầu 2026-12-05T14:12:41Z · tải 4.44/5.17 · 21:12  up 12 days,  2:16, 2 users, load averages: 4.44 5.17 6.39
+ghim cửa sổ 30 ngày: dời 259 tin sát mép
+GC3-AC-3 sale: trước 32149 · sau 32424 · thêm 275 · đếm độc lập 275
+GC3-AC-3 rent_lt: trước 63256 · sau 64783 · thêm 1527 · đếm độc lập 1527
+✔ GC3-AC-3 tin thêm = đếm độc lập; bảng vắng → bằng trước từng offer_id; chiều đỏ bỏ điều kiện m² (15347.500875ms)
+GC3-AC-4 inquiry: giao 0
+GC3-AC-4 not_listing: giao 0
+GC3-AC-4 unknown: giao 0
+✔ GC3-AC-4 tin thêm không có nhãn inquiry/not_listing/unknown; chỉ S03 bán/thuê; đối chứng dương từng nhãn (34148.897583ms)
+✔ GC3-AC-5 lọc m² và sắp giá/m²: tin có m² bằng trước; tin dải ngoài lọc, đứng cuối khi sắp (3406.270167ms)
+✔ GC3-AC-7 toPublicOffer tin dải: areaM2 null, areaBand; DEAL_GROUP tách tin dải; comps rỗng; tin có m² không đổi (33509.09175ms)
+GC3-AC-8: S03 10781 · complete SQL 3636 · levelOf ≥ B1 3636 · tin dải 1802
+✔ GC3-AC-8 tin dải là B0; câu complete của Dòng chảy dữ liệu khớp levelOf trên S03 (27.0225ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86577.17225
+# xong 2026-12-05T14:14:08Z · tải lúc xong 5.03/5.08 · 21:14  up 12 days,  2:17, 2 users, load averages: 5.03 5.08 6.23
+__EXIT=0 · 87s

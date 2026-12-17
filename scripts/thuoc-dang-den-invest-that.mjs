@@ -20,7 +20,8 @@ const LENH = path.join(DIR, "thuoc-dang-den-invest.mjs");
 const TRAN_GIAY = 120;
 const NGAY_NEN = "2026-11-26";
 const NEN_HET_HAN = "2026-12-07";
-export const SO_NEN = Object.freeze({ S03: { p50: 796, n: 111 }, S06: { p50: 514, n: 3452 } });
+// S03 chụp lại 06/12 theo định nghĩa mốc «hiện» mới (bỏ nhãn đọc gộp, lời Mạnh 05/12, sổ d-20261205T110030Z-21); S06 giữ design §3.
+export const SO_NEN = Object.freeze({ S03: { p50: 70.2, n: 99 }, S06: { p50: 514, n: 3452 } });
 const BIEN = 0.1;
 
 const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";

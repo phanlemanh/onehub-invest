@@ -1,0 +1,16 @@
+✔ bảng «Giá trị viết trước» đủ 8 hướng, 5 nội thất, 9 pháp lý (0.854625ms)
+✔ mọi mã của bảng đi qua offerFacts ra đúng chữ cột «Hiện» (3.966ms)
+✔ bốn dòng mang nhãn «… · theo tin đăng», đúng thứ tự sau Tầng (0.310958ms)
+✔ tin thiếu từng trường bỏ đúng dòng ấy, giữ ba dòng kia (0.506584ms)
+✔ không dòng nào in «chưa có» hay mã thô; mã lạ không thành dòng (2.416333ms)
+✔ ca nối E1 → E4: mã do bộ đọc sinh từ dòng thô thật ra đúng chữ nguồn (nội thất, pháp lý) hay nhãn hướng (20.601083ms)
+✔ chiều đỏ: bản phá bỏ hậu tố nhãn nguồn bị gọi tên dòng (0.244958ms)
+✔ chiều đỏ: bản phá thiếu một mã trong bảng nhãn bị gọi tên mã (1.4005ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2179.542209

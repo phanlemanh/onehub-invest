@@ -1,0 +1,26 @@
+E8 DB cổng chết: thuoc-dang-den-invest: không nối được DB (ECONNREFUSED)
+E8 nhật ký sync vắng: thuoc-dang-den-invest: không đọc được nhật ký sync: tệp vắng (khong-co.log)
+E8 log chỉ có SYNC FAIL: thuoc-dang-den-invest: nhật ký sync không có dòng «sync xong» nào có giờ
+E8 log rỗng: thuoc-dang-den-invest: nhật ký sync không có dòng «sync xong» nào có giờ
+E8 cờ lạ: thuoc-dang-den-invest: cờ sai: --bay
+E8 --ngay sai dạng: thuoc-dang-den-invest: cờ sai: --ngay cần YYYY-MM-DD
+E8 --so-ngay không phải số: thuoc-dang-den-invest: cờ sai: --so-ngay cần số nguyên 0–60
+E8 --ngay cùng --so-ngay: thuoc-dang-den-invest: cờ sai: --ngay và --so-ngay không dùng cùng nhau
+✔ E8 DB cổng chết → thoát 2, một dòng lý do, stdout rỗng (59.20225ms)
+✔ E8 nhật ký sync vắng → thoát 2, một dòng lý do, stdout rỗng (38.721959ms)
+✔ E8 log chỉ có SYNC FAIL → thoát 2, một dòng lý do, stdout rỗng (34.729583ms)
+✔ E8 log rỗng → thoát 2, một dòng lý do, stdout rỗng (36.455458ms)
+✔ E8 cờ lạ → thoát 2, một dòng lý do, stdout rỗng (35.548958ms)
+✔ E8 --ngay sai dạng → thoát 2, một dòng lý do, stdout rỗng (35.962542ms)
+✔ E8 --so-ngay không phải số → thoát 2, một dòng lý do, stdout rỗng (36.851417ms)
+✔ E8 --ngay cùng --so-ngay → thoát 2, một dòng lý do, stdout rỗng (36.25875ms)
+✔ E8 --json không cứu được lỗi: vẫn thoát 2 (52.304834ms)
+✔ E8 chiều đỏ: log rỗng mà thoát 0 thì phép kiểm đỏ (0.178666ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 419.457083

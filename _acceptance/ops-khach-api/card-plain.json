@@ -1,0 +1,35 @@
+{
+ "feature_plain": "Trang Ops «Khách API» cho owner tạo khách, cấp khoá (khoá hiện đúng một lần), xoay, thu hồi khoá, chỉnh lớp dữ liệu và hạn mức mỗi ngày, xem lượt dùng hôm nay; admin chỉ xem, thu hồi và tắt khách. Mọi thao tác ghi nhật ký. Không cần sửa biến môi trường hay triển khai lại. Trên máy chủ chưa có bốn bảng khách (áp cần lời riêng của anh) thì trang chỉ báo «chưa dựng».",
+ "will_do": [
+  {"id": "AC-1", "p": "Owner tạo khách nội bộ đầu tiên: ô «Khách API đang hoạt động» 0 → 1, khoá đúng khuôn của API dữ liệu; khách đối tác nhận mặc định 5.000 / 2.000; khách chỉ còn khoá quá hạn hay đã thu hồi hết không được đếm; tên rỗng hay loại lạ bị từ chối."},
+  {"id": "AC-2", "p": "Khoá thật chỉ xuất hiện đúng một lần, trong kết quả của lần tạo, cấp hay xoay; trang, nhật ký, log không bao giờ có; mỗi thao tác ghi đúng một dòng nhật ký."},
+  {"id": "AC-4", "p": "Admin thu hồi khoá: API dữ liệu từ chối khoá đó; owner xoay khoá: khoá mới ngay, khoá cũ còn dùng 24 giờ (Hỏi-1); xoay hỏng giữa chừng thì không thay đổi gì; không thu hồi nhầm khoá của khách khác."},
+  {"id": "AC-5", "p": "Owner sửa thoả thuận (lớp, hai hạn mức): thoả thuận cũ đóng, mới có hiệu lực, API dữ liệu đọc lớp mới; đầu vào sai bị từ chối, không đổi gì."},
+  {"id": "AC-6", "p": "Bảng cho thấy lượt gọi hôm nay theo giờ VN trên trần và số tin có liên hệ; tắt khách thì mọi khoá hết tác dụng, bật lại thì dùng lại được."},
+  {"id": "AC-7", "p": "Nơi chưa có bốn bảng khách: trang báo «Kho khách API chưa dựng ở đây», không nút ghi; mọi thao tác trả 503."},
+  {"id": "AC-8", "p": "Ảnh chụp trang ở các trạng thái (đang tải, lỗi, chưa dựng, rỗng, có khách, các hộp, khổ máy tính và điện thoại, vai admin) cho thấy đúng nút theo quyền và khoá mới hiện một lần."},
+  {"id": "AC-9", "p": "Từ vựng «Khách API», «Khoá khách» và đường dẫn api-clients có trong CONTEXT.md; sổ bề mặt API khớp; typecheck, lint xanh; bảy kiểu phá đều đỏ đúng chỗ."}
+ ],
+ "wont_do": [
+  {"id": "AC-3", "p": "Chặn mọi vai không đủ quyền: 5 vai × 8 thao tác = 40 ô — viewer, ops không thấy trang; admin chỉ xem, thu hồi, tắt; chỉ owner cấp, xoay, sửa thoả thuận, thêm khách, bật lại; khoá chung OPS_API_TOKEN không làm được thao tác ghi nào."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Không chạy quét hình thái: năm vai × tám thao tác và trạng thái theo lược đồ là tập đóng."},
+  {"i": 1, "p": "Tạo khách, ô đếm — AC-1."},
+  {"i": 2, "p": "Khoá hiện một lần, nhật ký — AC-2."},
+  {"i": 3, "p": "Ma trận quyền 40 ô — AC-3."},
+  {"i": 4, "p": "Thu hồi, xoay — AC-4."},
+  {"i": 5, "p": "Thoả thuận, đầu vào sai — AC-5."},
+  {"i": 6, "p": "Lượt dùng, tắt/bật — AC-6."},
+  {"i": 7, "p": "Nơi chưa dựng kho — AC-7."},
+  {"i": 8, "p": "Màn nhìn thấy — AC-8."},
+  {"i": 9, "p": "Từ vựng, đường dẫn, sổ API, kiểu phá — AC-9."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Xoay khoá cắt ngay hay cho ân hạn là việc anh quyết — nay là Hỏi-1, khuyến nghị ân hạn 24 giờ."},
+  {"i": 1, "p": "Một số trạng thái chưa có ca đo (khoá quá hạn, đối tác, khoá của khách khác) — đã thêm."},
+  {"i": 2, "p": "Nhật ký và khoá-một-lần mới đo ở một thao tác — nay đo đủ bảy thao tác và ba lời gọi trả khoá."},
+  {"i": 3, "p": "Thiếu ảnh trạng thái đang tải, lỗi, chưa dựng; ngưỡng «0 → 1 trên máy thu» ghi «chưa đo» nếu 141 chưa áp."},
+  {"i": 4, "p": "Khoá chung bị từ chối chưa có đối chứng — đã thêm đối chứng và kiểu phá."}
+ ]
+}

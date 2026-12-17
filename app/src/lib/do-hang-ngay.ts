@@ -102,3 +102,71 @@ export function tenCachDoc(k: string): string {
   const model = rest.slice(0, -1).join(":").replace(/^gateway:/, "").split("/").at(-1) ?? ""
   return `${loai === "doc-gop" ? "Đọc gộp" : "Đọc chữ"} · ${model} · ${pv}`
 }
+
+// ---- Mức gắn (DA14 chi-so-muc-gan) ----
+// Dòng `do1-muc-gan` do pipeline/do-hang-ngay.mjs (lib/muc-gan.mjs) tính sẵn: ô nhỏ nhất nguồn × vùng × loại nhà, dòng gộp, cảnh
+// báo. App chỉ chọn dòng theo nguồn và loại, không cộng số.
+
+/** Tám ô theo thứ tự sâu → nông; sáu ô đầu là sáu mức gắn (CONTEXT.md «Mức gắn»). */
+export const MUC_GAN = ["can", "truc", "toa", "phan_khu", "du_an", "phuong", "chi_tinh", "khong_kv"] as const
+export type MaMucGan = (typeof MUC_GAN)[number]
+export const NHAN_MUC_GAN: Record<MaMucGan, string> = {
+  can: "Căn", truc: "Trục", toa: "Toà", phan_khu: "Phân khu", du_an: "Dự án", phuong: "Phường",
+  chi_tinh: "Chỉ tới tỉnh", khong_kv: "Chưa có khu vực",
+}
+export const NGUON_MUC_GAN = ["S03", "S05", "S06"] as const
+export const TAT = "*"
+
+export type OMucGan = { nguon: string; vung: string; loai: string; tong: number; n: number[] }
+export type CanhBaoMucGan = { nguon: string; vung: string; loai: string; muc: MaMucGan; hom_nay: number; tb7: number; giam: number; so_ngay: number }
+export type MucGan = {
+  status: string
+  checkedAt: string
+  ngay: string
+  o: OMucGan[]
+  gop: OMucGan[]
+  canh_bao: CanhBaoMucGan[]
+  /** Dòng có nhưng chi tiết bị ẩn hay hỏng: không có số để hiện, khác với «không có tin». */
+  khong_doc_duoc?: boolean
+  bo_qua?: Record<string, number>
+  so_ngay_ls?: number
+  nguong?: { diem: number; tin_toi_thieu: number; ngay_toi_thieu: number; cua_so: number }
+}
+
+export function mucGanSql(): string {
+  return `SELECT check_name, entity, status, detail, checked_at::text FROM dq_check_results
+    WHERE check_name = 'do1-muc-gan' ORDER BY checked_at DESC, id DESC LIMIT 1`
+}
+
+/** Dòng mới nhất → đối tượng cho khung; không có dòng → null (trạng thái trống). */
+export function gomMucGan(rows: Raw[]): MucGan | null {
+  const r = rows[0]
+  if (!r) return null
+  const d = docJson(r.detail) as Partial<MucGan>
+  return { status: r.status, checkedAt: r.checked_at, ngay: d.ngay ?? "", o: d.o ?? [], gop: d.gop ?? [], canh_bao: d.canh_bao ?? [],
+    bo_qua: d.bo_qua, so_ngay_ls: d.so_ngay_ls, nguong: d.nguong, khong_doc_duoc: !Array.isArray(d.gop) || !Array.isArray(d.o) }
+}
+
+/** Số ô (nguồn × vùng × loại) có cảnh báo: một ô tụt nhiều mức vẫn là một ô. */
+export const demOTut = (canhBao: CanhBaoMucGan[]): number => new Set(canhBao.map((c) => `${c.nguon}|${c.vung}|${c.loai}`)).size
+
+export async function loadMucGan(db: Queryable): Promise<MucGan | null> {
+  return gomMucGan(await cheDetail(db, (await db.query(mucGanSql())).rows as Raw[]))
+}
+
+/** Nguồn trong URL `?muc-gan=`; sai hay vắng → S03. Loại `?muc-gan-loai=`; vắng → tất cả. */
+export const nguonMucGan = (v: string | undefined | null): string => (NGUON_MUC_GAN.some((n) => n === v) ? (v as string) : "S03")
+export const loaiMucGan = (v: string | undefined | null): string => (v && /^[a-z_]{1,32}$/.test(v) ? v : TAT)
+
+/** Dòng bảng của (nguồn, loại): dòng «Cả nước» rồi từng vùng theo thứ tự pipeline đã xếp (số tin giảm). */
+export function dongMucGan(data: MucGan, nguon: string, loai: string): { ca: OMucGan | null; vung: OMucGan[] } {
+  const ca = data.gop.find((c) => c.nguon === nguon && c.vung === TAT && c.loai === loai) ?? null
+  const vung = loai === TAT
+    ? data.gop.filter((c) => c.nguon === nguon && c.vung !== TAT && c.loai === TAT)
+    : data.o.filter((c) => c.nguon === nguon && c.loai === loai)
+  return { ca, vung }
+}
+
+/** Loại nhà có tin trong nguồn (theo dòng gộp nguồn × loại). */
+export const loaiCoTin = (data: MucGan, nguon: string): string[] =>
+  data.gop.filter((c) => c.nguon === nguon && c.vung === TAT && c.loai !== TAT).map((c) => c.loai)

@@ -1,0 +1,155 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T05:15:57Z · tải 6.41/9.99 · 12:15  up 11 days, 17:19, 2 users, load averages: 6.41 9.99 11.19
+suite-neu-doi: chạy app_ui — đổi CONTEXT.md (+31 tệp trong vùng)
+… (cắt phần giữa; chuỗi actual/expected dài cắt ở 400 ký tự)
+ℹ tests 1440
+ℹ pass 1417
+ℹ fail 4
+ℹ skipped 19
+ℹ duration_ms 650359.251875
+✖ failing tests:
+
+test at tests/can-gia-tot-invest.test.tsx:6:21532
+✖ CG7-AC-5 đột biến: bỏ m² khỏi khoá gom, hay bỏ ưu tiên tin hợp lệ khi chọn đại diện, đều đỏ (14.359042ms)
+  AssertionError [ERR_ASSERTION]: đột biến không áp được
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import { pool } from "./db";\nimport type { QueryResult } from "pg";\nimport { VN_TZ } from "./format";\nimport { giaiMaKhuVuc } from "./ma-thi-truong";\nimport { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "./mask-source-names";\nimport {\n  OFFER_DEAL_MAX_PCT,\n  OFFER_DEAL_SUSPECT_PCT,\n  OFFER_HIDDEN_SOURCES,\n  OFFER_MANY_NAMES,\n  OFFER_MAX_FRONTAGE_M,\
+    expected: 'import { pool } from "./db";\nimport type { QueryResult } from "pg";\nimport { VN_TZ } from "./format";\nimport { giaiMaKhuVuc } from "./ma-thi-truong";\nimport { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "./mask-source-names";\nimport {\n  OFFER_DEAL_MAX_PCT,\n  OFFER_DEAL_SUSPECT_PCT,\n  OFFER_HIDDEN_SOURCES,\n  OFFER_MANY_NAMES,\n  OFFER_MAX_FRONTAGE_M
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/so-ghep-nhan.test.tsx:2:5699
+✖ SG-AC-7 hai route thật đúng năm ô; hai ô thiếu thông tin trả true, HTTP 200 (333.039791ms)
+  AssertionError [ERR_ASSERTION]: ô ghep đổi khoá danh sách
+  + actual - expected
+  
+    [
+  +   'areaBand',
+      'areaM2',
+      'bathrooms',
+      'bedrooms',
+      'firstSeenDays',
+      'frontageLength',
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'areaBand',      'areaM2',
+      'bathrooms',     'bedrooms',
+      'firstSeenDays', 'frontageLength',
+      'hasPhone',      'kind',
+      'offerId',       'phoneInferred',
+      'pricePerm2',    'priceVnd',
+      'propertyType',  'sellerManyNames',
+      'sellerName',    'stories',
+      'street',        'unverified',
+      'updatedAt',     'ward'
+    ],
+    expected: [
+      'areaM2',          'bathrooms',
+      'bedrooms',        'firstSeenDays',
+      'frontageLength',  'hasPhone',
+      'kind',            'offerId',
+      'phoneInferred',   'pricePerm2',
+      'priceVnd',        'propertyType',
+      'sellerManyNames', 'sellerName',
+      'stories',         'street',
+      'unverified',      'updatedAt',
+      'ward'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/ten-du-an-tren-tin.test.tsx:8:13490
+✖ VT0-AC-6 thứ tự, tổng, công tắc, Badge không đổi; khoá của dòng thêm đúng marketName; không mã nguồn trong HTML (222.77075ms)
+  AssertionError [ERR_ASSERTION]: offer_x_da_duong: khoá dòng
+  + actual - expected
+  
+    [
+  +   'areaBand',
+      'areaM2',
+      'bathrooms',
+      'bedrooms',
+      'deal',
+      'firstSeenDays',
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'areaBand',        'areaM2',
+      'bathrooms',       'bedrooms',
+      'deal',            'firstSeenDays',
+      'frontageLength',  'hasPhone',
+      'kind',            'marketName',
+      'offerId',         'phoneInferred',
+      'pricePerm2',      'priceVnd',
+      'projectName',     'propertyType',
+      'sellerManyNames', 'sellerName',
+      'stories',         'street',
+      'unverified',      'updatedAt',
+      'ward'
+    ],
+    expected: [
+      'areaM2',        'bathrooms',
+      'bedrooms',      'deal',
+      'firstSeenDays', 'frontageLength',
+      'hasPhone',      'kind',
+      'marketName',    'offerId',
+      'phoneInferred', 'pricePerm2',
+      'priceVnd',      'projectName',
+      'propertyType',  'sellerManyNames',
+      'sellerName',    'stories',
+      'street',        'unverified',
+      'updatedAt',     'ward'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/tin-rao-cong-khai.test.tsx:2:10150
+✖ E4 đúng mười bảy trường; không lộ số, mã nguồn, tài khoản, liên kết; trần tầng và mặt tiền (16.887792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'areaBand',
+      'areaM2',
+      'bathrooms',
+      'bedrooms',
+      'firstSeenDays',
+      'frontageLength',
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'areaBand',      'areaM2',
+      'bathrooms',     'bedrooms',
+      'firstSeenDays', 'frontageLength',
+      'hasPhone',      'kind',
+      'offerId',       'phoneInferred',
+      'pricePerm2',    'priceVnd',
+      'propertyType',  'sellerManyNames',
+      'sellerName',    'stories',
+      'street',        'unverified',
+      'updatedAt',     'ward'
+    ],
+    expected: [
+      'areaM2',          'bathrooms',
+      'bedrooms',        'firstSeenDays',
+      'frontageLength',  'hasPhone',
+      'kind',            'offerId',
+      'phoneInferred',   'pricePerm2',
+      'priceVnd',        'propertyType',
+      'sellerManyNames', 'sellerName',
+      'stories',         'street',
+      'unverified',      'updatedAt',
+      'ward'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+# xong 2026-12-05T05:26:57Z · tải lúc xong 15.69/17.49 · 12:26  up 11 days, 17:30, 2 users, load averages: 15.69 17.49 14.82
+__EXIT=1 · 660s

@@ -1,0 +1,6 @@
+$ bash _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/chung-goc.sh --thu-pha
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:09:42Z · tải 7.74/7.20
+# chung-goc: lần đo 24.5, 198.4, 31.7 · trung vị 31.7 · gốc sai: lần hai 198.4 s so lần một 24.5 s
+gốc sai: lần hai 198.4 s so lần một 24.5 s
+# xong 2026-12-05T01:09:42Z · tải lúc xong 7.74/7.20
+__EXIT=1 · 0s

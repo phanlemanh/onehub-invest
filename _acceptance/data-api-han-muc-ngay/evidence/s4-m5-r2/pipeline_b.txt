@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T19:13:39Z · tải 6.88/8.70
+suite-neu-doi: chạy pipeline_b — đổi LO-TRINH.html (+9 tệp trong vùng)
+
+> test:b
+> bash ../db/db-thu.sh oneinvest_suite_pipeline_b --chay-trong node chay-nua.mjs b
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+✔ S16-1: nạp trọn snapshot đúng khuôn → bốn bảng đúng số dòng, snapshot source S16; nạp lại → 0 dòng mới (128.36725ms)
+S16 nạp: item 3/3, khu 0/0, toà 0/0, căn 0/0 (tổng 3/3; đọc 5 items); bỏ 1 thiếu-source-id, 1 kind-lạ, 1 csv-lỗi, 1 jsonl-lỗi
+✔ S16-2 ca đỏ: thiếu sourceId / kind lạ / csv số cột lệch / jsonl hỏng → bỏ có đếm đúng bốn lý do (12.893916ms)
+✔ S16-3 chặn cho phép (khuôn S09-3): URL biến thể trỏ DB không phải suite, không --may-thu → rc 2 TRƯỚC khi kết nối (109.408833ms)
+✔ S16-4 đối chứng dương chốt chặn (khuôn S09-4): cùng URL kèm --may-thu → qua chốt, lỗi là lỗi kết nối (135.446416ms)
+ℹ tests 911
+ℹ suites 9
+ℹ pass 909
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 140216.353125
+__EXIT=0 · 149s

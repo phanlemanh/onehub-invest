@@ -1,0 +1,26 @@
+tin rời tập hiện trong lúc đo: 21
+ô | cấp×chiều: loader / đếm độc lập
+vn-hanoi|sale | du_an|cao: 692/692 · du_an|ngang: 16/16 · du_an|thap: 377/377 · phuong|cao: 1301/1301 · phuong|ngang: 70/70 · phuong|thap: 1487/1487
+  đối chứng bỏ trần lệch ở vn-hanoi|sale: du_an|cao, phuong|cao
+vn-hanoi|rent_lt | du_an|cao: 169/169 · du_an|ngang: 7/7 · du_an|thap: 108/108 · phuong|cao: 1157/1157 · phuong|ngang: 124/124 · phuong|thap: 1330/1330
+  đối chứng bỏ trần lệch ở vn-hanoi|rent_lt: phuong|cao, du_an|cao
+vn-hcmc|sale | du_an|cao: 884/884 · du_an|ngang: 79/79 · du_an|thap: 562/562 · phuong|cao: 8068/8068 · phuong|ngang: 333/333 · phuong|thap: 9263/9263
+  đối chứng bỏ trần lệch ở vn-hcmc|sale: phuong|cao, du_an|cao
+vn-hcmc|rent_lt | du_an|cao: 2240/2240 · du_an|ngang: 195/195 · du_an|thap: 1404/1404 · phuong|cao: 17417/17417 · phuong|ngang: 1236/1236 · phuong|thap: 21254/21254
+  đối chứng bỏ trần lệch ở vn-hcmc|rent_lt: phuong|cao, du_an|cao
+vn-da-nang|sale | du_an|cao: 41/41 · du_an|ngang: 2/2 · du_an|thap: 19/19 · phuong|cao: 701/701 · phuong|ngang: 32/32 · phuong|thap: 849/849
+  đối chứng bỏ trần lệch ở vn-da-nang|sale: du_an|cao, phuong|cao
+vn-da-nang|rent_lt | du_an|cao: 132/132 · du_an|ngang: 17/17 · du_an|thap: 87/87 · phuong|cao: 1209/1209 · phuong|ngang: 141/141 · phuong|thap: 1753/1753
+  đối chứng bỏ trần lệch ở vn-da-nang|rent_lt: phuong|cao, du_an|cao
+vn-hai-phong|sale | phuong|cao: 17/17 · phuong|ngang: 4/4 · phuong|thap: 26/26
+  đối chứng bỏ trần lệch ở vn-hai-phong|sale: phuong|cao
+vn-hai-phong|rent_lt | (không tin)
+vn-hung-yen|sale | du_an|cao: 2/2
+vn-hung-yen|rent_lt | (không tin)
+(khác)|* | (không tin)
+TỔNG 74805 · du_an|cao 4160 · du_an|ngang 316 · du_an|thap 2557 · phuong|cao 29870 · phuong|ngang 1940 · phuong|thap 35962
+tập sale: loader 31214 (trước) / 31214 (sau) · câu đếm 31214
+  đối chứng tập sale: câu đếm bỏ cửa sổ 30 ngày (68999) bị bắt (đúng kỳ vọng)
+tập rent_lt: loader 61658 (trước) / 61658 (sau) · câu đếm 61658
+  đối chứng tập rent_lt: câu đếm bỏ cửa sổ 30 ngày (98790) bị bắt (đúng kỳ vọng)
+đối chứng đỏ: kỳ vọng bỏ trần lệch 7 ô qua cùng bộ so (đúng kỳ vọng)

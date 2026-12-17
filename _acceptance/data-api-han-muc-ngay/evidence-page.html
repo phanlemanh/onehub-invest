@@ -1,0 +1,124 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồ sơ · data-api-han-muc-ngay</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--bd:#e6e4de;--ink:#1f1f1d;--mut:#6c6a64;--hint:#9a988f}
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:30px 0 10px;letter-spacing:.02em}
+.sub{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.pass{background:#E1F5EE;color:#085041}.pend{background:#FAEEDA;color:#633806}.rej{background:#FAECE7;color:#712B13}.neutral{background:#f1efe8;color:#444441}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.meta b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600;font-size:12px}
+td a{color:#185FA5;text-decoration:none}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.eval{scroll-margin-top:14px}.eval h3{font-size:14px;margin:0 0 4px}.eval .crit{font-size:13px;color:var(--mut);margin:0 0 8px}
+pre.out{background:#1f1f1d;color:#e8e6df;border-radius:8px;padding:11px 13px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0}
+.kv{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.kv b{color:var(--ink)}
+.shot img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}
+.slide{position:relative}.slide .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s}.slide .frame:first-child{position:relative}.slide .frame.on{opacity:1}
+.slidebar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.btn{font-size:12px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer}
+.ov{background:#FAEEDA;color:#633806;border-radius:7px;padding:6px 10px;font-size:12px;display:inline-block}
+.ovok{background:#E1F5EE;color:#085041}
+.note{font-size:13px;color:var(--mut)}.flag{font-size:13px;border-radius:8px;padding:8px 11px;margin:6px 0}
+.fred{background:#FAECE7;color:#712B13}.fok{background:#E1F5EE;color:#085041}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--bd);font-size:12px;color:var(--hint)}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0;font-size:14px}ul.ck input{margin-right:8px}
+.tl{border-left:2px solid var(--bd);padding-left:14px;margin:0}.tl li{font-size:13px;margin:0 0 6px;list-style:none}
+.dai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.o{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.o .hoi{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:.02em}
+.o .tra{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vang{color:var(--hint);font-style:italic}
+.chu-kho{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}.chu-kho b{color:var(--ink)}
+details.muc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:0 14px}
+details.muc>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+details.muc[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+details.muc .noi{padding:0 0 12px;font-size:13px}
+.loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
+.tl li[hidden]{display:none}
+@media (max-width:720px){.dai{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Mỗi khoá khách có hạn mức lượt gọi theo ngày giờ VN, đếm nguyên tử trong Postgres theo khách; vượt trần nhận 429 kèm Retry-After tới 0h giờ VN; mọi phản hồi có khoá mang X-RateLimit-Limit/Remaining; đếm hỏng thì đóng 503 (PB15)</h1><div class="sub">Trang hồ sơ · <span class="mono">data-api-han-muc-ngay</span> · tier T2</div>
+<section class="dai" aria-label="Hồ sơ trong một phút"><div class="o" data-o="da_giao" data-nguon="contract.md"><div class="hoi">Đã giao gì</div><div class="tra">Mỗi khoá khách có hạn mức lượt gọi theo ngày giờ VN, đếm nguyên tử trong Postgres theo khách; vượt trần nhận 429 kèm Retry-After tới 0h giờ VN; mọi phản hồi có khoá mang X-RateLimit-Limit/Remaining; đếm hỏng thì đóng 503 (PB15)</div></div><div class="o" data-o="vi_sao" data-nguon="opportunity.md"><div class="hoi">Vì sao</div><div class="tra">Mỗi khoá khách có hạn mức lượt gọi theo ngày; vượt trần thì nhận 429 và biết khi nào gọi lại</div></div><div class="o" data-o="trang_thai" data-nguon="contract.md"><div class="hoi">Trạng thái</div><div class="tra">Đang làm</div></div><div class="o" data-o="ngay" data-nguon="contract.md"><div class="hoi">Ngày</div><div class="tra">2026-12-02</div></div><div class="o" data-o="production" data-nguon="decisions.jsonl"><div class="hoi">Đã lên production chưa</div><div class="tra">chưa ghi quan sát production</div></div><div class="o" data-o="do_gi" data-nguon="opportunity.md"><div class="hoi">Sẽ đo gì, khi nào</div><div class="tra">Mỗi khoá khách có bị chặn đúng lúc ở trần lượt gọi mỗi ngày (giờ VN), với số đếm đúng khi data-api chạy nhiều bản song song? — hạn 09/12 (hạn mốc MSA); sau PB14</div></div><div class="o" data-o="ket_qua" data-nguon="uat-session.md"><div class="hoi">Kết quả</div><div class="tra">chưa đo</div></div><div class="o" data-o="chua_lam" data-nguon="contract.md"><div class="hoi">Chưa làm gì</div><div class="tra">3 mục để ngoài phạm vi · 1 giới hạn đã biết</div></div><div class="o" data-o="ai_quyet" data-nguon="contract.md"><div class="hoi">Ai quyết</div><div class="tra">Cổng Đáng: Mạnh · Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</div></div></section>
+<div class="chu-kho" data-chu-kho><span data-k="tieu_chi">Tiêu chí <b>6</b></span><span data-k="phep_do">Phép đo <b>8</b></span><span data-k="luot_cham">Lượt chấm <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="token">Token <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="quyet_dinh_may">Quyết định máy <b>14</b></span><span data-k="quyet_dinh_nguoi">người <b>1</b></span><span data-k="ma">Mã <b>d998784</b></span></div>
+<details class="muc" id="vi-sao"><summary>Vì sao làm</summary><div class="noi"><p>Mỗi khoá khách có hạn mức lượt gọi theo ngày; vượt trần thì nhận 429 và biết khi nào gọi lại</p></div></details>
+<details class="muc" id="da-hua"><summary>Đã hứa</summary><div class="noi"><ol class="hua"><li data-ac="AC-1"><b>AC-1</b> — Given DB thử dựng từ migration (có 141), một khoá có thoả thuận `{L0}` trần `daily_call_quota = 5`, When gọi `/v1/markets`</li><li data-ac="AC-2"><b>AC-2</b> — Given cùng DB, When gọi bằng khoá trần 5 rồi gọi không khoá ở chế độ mở, `/health`, `/openapi.json`, và gọi bằng khoá thiếu</li><li data-ac="AC-3"><b>AC-3</b> — Given cùng DB, When (a) 20 lời gọi đồng thời bằng một khoá trần 10, (b) một khách có hai khoá, trần 5, gọi tuần tự khoá</li><li data-ac="AC-4"><b>AC-4</b> — Given middleware dựng với đồng hồ giả, When gọi tới trần lúc 23:59:59 giờ VN rồi gọi lúc 00:00:00 ngày kế, Then lúc</li><li data-ac="AC-5"><b>AC-5</b> — Given cùng DB, When (a) đổi tên `api_usage_daily` (đổi lại trong `finally`) rồi gọi bằng khoá hợp lệ đã đệm, (b) middleware hạn</li><li data-ac="AC-6"><b>AC-6</b> — Given cây sau hàng, When (a) chạy mọi test data-api (`test/*.test.ts`) trên cụm dùng một lần có 141 và typecheck, (b) chạy</li></ol></div></details>
+<details class="muc" id="thiet-ke"><summary>Thiết kế</summary><div class="noi"><p class="mono" data-design-doc>docs/superpowers/specs/2026-12-02-data-api-han-muc-ngay-design.md</p></div></details>
+<details class="muc" id="quyet-dinh"><summary>Quyết định</summary><div class="noi"><div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả 15</button><button class="btn" data-loc="may" aria-pressed="false">Máy 14</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người 1</button></div><ol class="tl" data-dong-thoi-gian><li data-loai="may" data-id="d-20261202T040614Z-1"><b>2026-12-02</b> · Máy · approach · S1 — Đã tra tri thức: Mỗi khoá khách có hạn mức lượt gọi theo ngày; vượt trần thì nhận 429 và biết khi nào gọi lại<div class="note">Kho đã khai tri_thuc — bước thiết kế tra trang trước khi chọn.</div></li><li data-loai="may" data-id="d-20261202T040614Z-2"><b>2026-12-02</b> · Máy · descope · S1 — bỏ coverage-scan — các chiều là tập đóng của lược đồ 141 và luật mục 65 (lượt so với trần, số khoá của khách, đồng thời, ranh ngày, kết cục lời gọi, kho đếm, không khoá), liệt ở design §3; đổi lại không có bằng chứng độ phủ<div class="note">Mọi giá trị đọc được từ PK (key_id, day), hạn mức ở thoả thuận theo khách (PB13 Hỏi-3) và bắt-khi của hàng.</div></li><li data-loai="may" data-id="d-20261202T040614Z-3"><b>2026-12-02</b> · Máy · descope · S1 — bỏ đặc-tả-UX — hàng API không có màn<div class="note">surfaces: [api]; trang xem lượt dùng là PB16.</div></li><li data-loai="may" data-id="d-20261202T040614Z-4"><b>2026-12-02</b> · Máy · approach · S1 — Trần áp lên tổng lượt hôm nay của mọi khoá của khách, ghi theo khoá vào api_usage_daily; hai khoá cùng giây có thể vượt trần tối đa (số khoá − 1) lượt.<div class="note">Hạn mức nằm ở thoả thuận theo khách, khoá thừa hưởng; nếu áp theo khoá thì xoay khoá nhân đôi hạn mức.</div></li><li data-loai="may" data-id="d-20261202T040614Z-5"><b>2026-12-02</b> · Máy · approach · S1 — Chỉ đếm lượt được phục vụ: lời gọi 401, 403, 503 của xác thực không đếm, lời gọi 429 không tăng calls; calls luôn ≤ trần.<div class="note">Bắt-khi đòi lượt thứ 6 nhận 429 với trần 5 và X-RateLimit-Remaining trên mọi phản hồi; Remaining = trần − lượt đã phục vụ chỉ đúng khi 429 không đếm.</div></li><li data-loai="may" data-id="d-20261202T040614Z-6"><b>2026-12-02</b> · Máy · approach · S1 — Câu đếm lỗi (bảng thiếu, DB không tới) thì đóng 503 USAGE_UNAVAILABLE, không cho qua.<div class="note">Mục 65: hạn mức là lớp chặn lấy số hàng loạt, phải có trước khi mở L2, L3 cho đối tác.</div></li><li data-loai="may" data-id="d-20261202T041108Z-7"><b>2026-12-02</b> · Máy · descope · S1 — bỏ coverage-scan — các chiều liệt ở design §3 gồm cả trạng thái hạn mức (có trần · rỗng · trần &lt; số đã dùng) và đồng thời hai khoá; đổi lại không có bằng chứng độ phủ<div class="note">Gap-probe P0: bảng cũ thiếu hạn mức rỗng và hạ trần giữa ngày; nay §3 có, AC-2 và AC-3 (c) đo.</div></li><li data-loai="may" data-id="d-20261202T041108Z-8"><b>2026-12-02</b> · Máy · approach · S1 — Trần áp lên tổng lượt hôm nay của mọi khoá của khách, chính xác cả khi nhiều khoá gọi đồng thời nhờ khoá tư vấn theo khách trong giao dịch đếm.<div class="note">Mục 65 câu 5 đặt hạn mức theo khách (nội bộ, đối tác thử), không theo khoá; gap-probe P1: đếm không khoá khách thì hai khoá đồng thời vượt gấp đôi.</div></li><li data-loai="may" data-id="d-20261202T041108Z-9"><b>2026-12-02</b> · Máy · approach · S1 — Hỏi-1: lời gọi 429 có tăng calls không — khuyến nghị không (calls = lượt đã phục vụ, luôn ≤ trần).<div class="note">Gap-probe P0: bắt-khi «khớp số lời gọi» đọc theo chữ là đếm cả 429, câu trích cũ không quyết; Ops cần biết lượt dội vượt trần là nghĩa sản phẩm.</div></li><li data-loai="may" data-id="d-20261202T041108Z-10"><b>2026-12-02</b> · Máy · approach · S1 — Câu đếm lỗi thì đóng 503 USAGE_UNAVAILABLE, không cho qua.<div class="note">Mở khi đếm hỏng là cửa không giới hạn cho khoá đã cấp — chính điều hạn mức sinh ra để chặn trước khi mở L2, L3 cho đối tác.</div></li><li data-loai="may" data-id="d-20261202T095258Z-11"><b>2026-12-02</b> · Máy · approach · gate1 — Hỏi-1 chốt theo khuyến nghị: lời gọi bị 429 không tăng calls; calls là số lượt đã phục vụ. Lời Mạnh: «duyệt».<div class="note">Mạnh duyệt phạm vi bằng «/acceptance-gate:approve data-api-han-muc-ngay duyệt» sau khi đọc khuyến nghị Hỏi-1.</div></li><li data-loai="nguoi" data-id="d-20261202T095258Z-12"><b>2026-12-02</b> · Người · seal · gate1 — </li><li data-loai="may" data-id="d-20261202T172025Z-13"><b>2026-12-02</b> · Máy · fix · S4-r1 — Lượt chấm vòng 1 chạy khi hợp đồng còn approved, chuyển implemented trễ ở commit evidence; số vòng tính là 1 theo GS.<div class="note">Phiên chấm quên chuyển trạng thái trước S4.</div></li><li data-loai="may" data-id="d-20261202T175337Z-14"><b>2026-12-02</b> · Máy · fix · S4-r1 — bo-khoa-khach chỉ bỏ khoá tư vấn (bỏ độ trễ cấy); AC-3 (c) thêm ca giữ khoá ở giao dịch khác để đỏ chắc chắn; pb15_all chạy trên cụm có dữ liệu thật và 141.<div class="note">GS phán 03/12; bảy ca đỏ vòng 1 đã chứng là thiếu dữ liệu.</div></li><li data-loai="may" data-id="d-20261202T175337Z-15"><b>2026-12-02</b> · Máy · approach · S4-r1 — Ngoài hợp đồng, sửa gọn theo GS: lời gọi chờ khoá tối đa 2 giây rồi trả 503 USAGE_UNAVAILABLE (ca PB15-N1). Chưa hết hẳn: trong tối đa 2 giây ấy một khách gọi dồn vẫn chiếm được cả năm kết nối.<div class="note">Trước đó lời gọi chờ khoá không có trần.</div></li></ol></div></details>
+<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">
+<div class="card" style="margin-top:12px"><span class="badge pass">PASS</span>
+<div class="meta"><span>Verified by: <b>phiên M5.MSA (chạy lệnh máy trên M5) + soát mã ngữ cảnh mới (tác tử riêng, chỉ đọc hợp đồng, evals, thiết kế, diff)</b></span><span>Human signoff: <b>CHƯA ký</b></span><span>enforcement: <b>strict</b></span></div></div>
+<h2>Các eval</h2><div class="card" style="padding:4px 8px"><table><thead><tr><th>Eval</th><th>Tiêu chí</th><th>Loại</th><th>Verdict</th><th>run_id</th><th>verified_at</th></tr></thead><tbody>
+<tr><td><a href="#E1">E1</a></td><td>AC-1</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15-r2</td><td class="mono">2026-12-04T18:33:48Z</td></tr>
+<tr><td><a href="#E2">E2</a></td><td>AC-2</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15-r2</td><td class="mono">2026-12-04T18:33:48Z</td></tr>
+<tr><td><a href="#E3">E3</a></td><td>AC-3</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15-r2</td><td class="mono">2026-12-04T18:33:48Z</td></tr>
+<tr><td><a href="#E4">E4</a></td><td>AC-4</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15-r2</td><td class="mono">2026-12-04T18:33:48Z</td></tr>
+<tr><td><a href="#E5">E5</a></td><td>AC-5</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15-r2</td><td class="mono">2026-12-04T18:33:48Z</td></tr>
+<tr><td><a href="#E6">E6</a></td><td>AC-6</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15_all-r2</td><td class="mono">2026-12-04T18:48:54Z</td></tr>
+<tr><td><a href="#E6b">E6b</a></td><td>AC-6</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-data_api-r2</td><td class="mono">2026-12-04T18:33:49Z</td></tr>
+<tr><td><a href="#E6c">E6c</a></td><td>AC-6</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">m5-data-api-han-muc-ngay-pb15_pha-r2</td><td class="mono">2026-12-04T18:35:05Z</td></tr>
+</tbody></table></div>
+<h2>Chi tiết từng eval</h2>
+<div class="card eval" id="E1"><h3><span class="badge pass">PASS</span> &nbsp;E1 · test</h3><p class="crit">AC-1: Given DB thử dựng từ migration (có 141), một khoá có thoả thuận `{L0}` trần `daily_call_quota = 5`, When gọi `/v1/markets`</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.pb15</b></span><span>verified_at <b>2026-12-04T18:33:48Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ PB15-AC-1 trần 5, lượt 6 → 429
+ℹ tests 8 · pass 8 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15.txt)</pre>
+</div>
+<div class="card eval" id="E2"><h3><span class="badge pass">PASS</span> &nbsp;E2 · test</h3><p class="crit">AC-2: Given cùng DB, When gọi bằng khoá trần 5 rồi gọi không khoá ở chế độ mở, `/health`, `/openapi.json`, và gọi bằng khoá thiếu</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.pb15</b></span><span>verified_at <b>2026-12-04T18:33:48Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ PB15-AC-2 header hạn mức
+ℹ tests 8 · pass 8 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15.txt)</pre>
+</div>
+<div class="card eval" id="E3"><h3><span class="badge pass">PASS</span> &nbsp;E3 · test</h3><p class="crit">AC-3: Given cùng DB, When (a) 20 lời gọi đồng thời bằng một khoá trần 10, (b) một khách có hai khoá, trần 5, gọi tuần tự khoá</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.pb15</b></span><span>verified_at <b>2026-12-04T18:33:48Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ PB15-AC-3 đồng thời và trần theo khách
+ℹ tests 8 · pass 8 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15.txt)</pre>
+</div>
+<div class="card eval" id="E4"><h3><span class="badge pass">PASS</span> &nbsp;E4 · test</h3><p class="crit">AC-4: Given middleware dựng với đồng hồ giả, When gọi tới trần lúc 23:59:59 giờ VN rồi gọi lúc 00:00:00 ngày kế, Then lúc</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.pb15</b></span><span>verified_at <b>2026-12-04T18:33:48Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ PB15-AC-4 ranh ngày giờ VN
+ℹ tests 8 · pass 8 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15.txt)</pre>
+</div>
+<div class="card eval" id="E5"><h3><span class="badge pass">PASS</span> &nbsp;E5 · test</h3><p class="crit">AC-5: Given cùng DB, When (a) đổi tên `api_usage_daily` (đổi lại trong `finally`) rồi gọi bằng khoá hợp lệ đã đệm, (b) middleware hạn</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.pb15</b></span><span>verified_at <b>2026-12-04T18:33:48Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ PB15-AC-5 đếm hỏng thì đóng
+ℹ tests 8 · pass 8 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15.txt)</pre>
+</div>
+<div class="card eval" id="E6"><h3><span class="badge pass">PASS</span> &nbsp;E6 · script</h3><p class="crit">AC-6: Given cây sau hàng, When (a) chạy mọi test data-api (`test/*.test.ts`) trên cụm dùng một lần có 141 và typecheck, (b) chạy</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15_all-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.pb15_all</b></span><span>verified_at <b>2026-12-04T18:48:54Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">mọi test data-api trên cụm có dữ liệu và 141: ℹ tests 72 · pass 72 · fail 0 · skipped 0
+(log: evidence/s4-m5-r2/pb15_all.txt)</pre>
+</div>
+<div class="card eval" id="E6b"><h3><span class="badge pass">PASS</span> &nbsp;E6b · test</h3><p class="crit">AC-6: Given cây sau hàng, When (a) chạy mọi test data-api (`test/*.test.ts`) trên cụm dùng một lần có 141 và typecheck, (b) chạy</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-data_api-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.data_api</b></span><span>verified_at <b>2026-12-04T18:33:49Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">tsc -p tsconfig.json --noEmit — mã 0
+(log: evidence/s4-m5-r2/data_api.txt)</pre>
+</div>
+<div class="card eval" id="E6c"><h3><span class="badge pass">PASS</span> &nbsp;E6c · script</h3><p class="crit">AC-6: Given cây sau hàng, When (a) chạy mọi test data-api (`test/*.test.ts`) trên cụm dùng một lần có 141 và typecheck, (b) chạy</p>
+<div class="kv"><span>run_id <b>m5-data-api-han-muc-ngay-pb15_pha-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.script.pb15_pha</b></span><span>verified_at <b>2026-12-04T18:35:05Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">goc xanh; bo-tran, doc-roi-ghi, bo-khoa-khach, mo-khi-loi, gio-utc, bo-header, dem-ca-429 đều đỏ đúng ca
+pha: đủ 8 ô; cây nguồn không đổi
+(log: evidence/s4-m5-r2/pb15_pha.txt)</pre>
+</div>
+<h2>Eval không phân biệt (Analyst)</h2><div class="flag fred">Baseline không đo ở lượt này.</div>
+<h2>Vòng verify</h2><ul class="tl"><li>Round 1: REJECT @cc968485b. E6 đỏ 7/69 ca (chạy trên cụm rỗng).</li><li>Round 2: PASS @d998784e8. E6 chạy trên cụm có dữ liệu, 72/72; mọi eval và suite mã 0.</li></ul>
+</div></details>
+<details class="muc" id="tai-nguyen"><summary>Tài nguyên</summary><div class="noi"><span class="vang">chưa có — usage-report.md</span></div></details>
+<details class="muc" id="gioi-han"><summary>Giới hạn và ngoài hợp đồng</summary><div class="noi"><ul data-gioi-han><li data-loai="ngoai">Hạn mức tin có liên hệ `contact_listings` và khối `listAgent` (PB18); trang xem lượt dùng `/ops/api-clients` (PB16).</li><li data-loai="ngoai">Chỉnh con số hạn mức sau một tuần đo (mục 65 câu 5) — việc vận hành; đổi role đăng nhập (AH2); áp cloud (lời riêng của Mạnh).</li><li data-loai="ngoai">Cập nhật `docs/ROADMAP.md` §2, §4 — GS làm lúc gộp.</li><li data-loai="gioi-han">Bốn mục mức thấp trong hợp đồng (phép đo hẹp hơn chữ AC-2, AC-3, AC-4): xem `review-findings.md` mục «Trong hợp đồng». Mục đáng để người đọc: chữ AC-2 «mọi phản hồi của lời gọi có khoá hợp lệ» có thể hiểu là cả lời gọi 403 thiếu lớp; mã hiện không gắn header hạn mức cho 403 và 503, đúng với thiết kế §2.3.</li></ul></div></details>
+<details class="muc" id="giao"><summary>Giao</summary><div class="noi"><div class="kv" data-giao><span>Mã đã chấm <b class="mono">d998784e86a5648aab597e870897d5550132506c</b></span><span>Ngày ký <b>—</b></span><span>Cổng Đáng: Mạnh · Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</span><span data-pr>chưa gộp</span></div><p class="note">chưa ghi quan sát production</p></div></details>
+<details class="muc" id="gia-tri"><summary>Giá trị</summary><div class="noi"><ul data-gia-tri-nguong><li data-nguong>Câu hỏi phép đo trả lời: Mỗi khoá khách có bị chặn đúng lúc ở trần lượt gọi mỗi ngày (giờ VN), với số đếm đúng khi data-api chạy nhiều bản song song? — <b>chưa đo</b></li><li data-nguong>Kết quả nào là SỐNG: trần 5 trên DB thử: lượt 1–5 → 200, lượt 6 → 429 kèm Retry-After tới 00:00 giờ VN; mọi phản hồi có khoá mang X-RateLimit-Limit/Remaining đúng; api_usage_daily.calls khớp số lời gọi kể cả khi 20 lời gọi đồng thời; lỗi ghi bảng đếm → không mở cửa vô hạn — <b>chưa đo</b></li><li data-nguong>Kết quả nào là CHẾT: lượt vượt trần vẫn 200, số đếm lệch dưới tải đồng thời, hay Retry-After sai múi giờ khi hết timebox — <b>chưa đo</b></li><li data-nguong>Timebox: 09/12 (hạn mốc MSA); sau PB14 — <b>chưa đo</b></li></ul></div></details>
+<div class="foot">Trang trình bày · KHÔNG quyết — <span class="mono">evidence-report.md</span> + hook là nguồn-sự-thật. Sinh từ run đã verify; ảnh/output gắn run_id.</div>
+<script>
+document.querySelectorAll('[data-loc]').forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-loc');document.querySelectorAll('[data-loc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('[data-dong-thoi-gian] li').forEach(function(li){li.hidden=!(v==='tat-ca'||li.getAttribute('data-loai')===v);});});});
+document.querySelectorAll('.slide').forEach(function(s){var fr=s.querySelectorAll('.frame');if(fr.length<2)return;var i=0;fr[0].classList.add('on');var adv=function(){fr[i].classList.remove('on');i=(i+1)%fr.length;fr[i].classList.add('on');};s._t=setInterval(adv,1600);var bar=s.nextElementSibling,b=bar?bar.querySelector('[data-toggle]'):null;if(b)b.addEventListener('click',function(){if(s._t){clearInterval(s._t);s._t=null;b.textContent='▶ Chạy';}else{s._t=setInterval(adv,1600);b.textContent='⏸ Tạm dừng';}});});
+</script>
+</div></body></html>

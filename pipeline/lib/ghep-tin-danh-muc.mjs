@@ -21,8 +21,14 @@ const MAU_NHIEU_CAN = new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:${LUONG}) (?:[2-9]|[1
 export const chuNhieuCan = (chu) => MAU_NHIEU_CAN.test(String(chu ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " "));
 const boDot = (s) => s.replace(/\./g, "");
 const boDau = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "D").toUpperCase();
-/** Chữ để dò tên: giữ chữ, số, dấu chấm; có khoảng trắng hai đầu. */
-const chuDo = (s) => ` ${boDau(s).replace(/[^A-Z0-9.]+/g, " ")} `;
+/**
+ * Đơn vị diện tích, thể tích viết giống tên toà (DA75): «75 m2», «75,5m2», «3 m3», «50tr/m2». Số đứng trước có 1–3 chữ số (kèm phần
+ * thập phân, kể cả viết lặp «43m m2») hoặc dấu «/» thì là đơn vị; số bốn chữ số trở lên là mã căn («căn 1508 M2» vẫn là toà M2 của Masteri Waterfront).
+ */
+const DON_VI = /(?:(?<![0-9])[0-9]{1,3}(?:[.,][0-9]+)? ?(?:M )?|\/ ?)M[23](?![A-Z0-9])/g;
+export const boDonVi = (s) => s.replace(DON_VI, (m) => m.replace(/M[23]$/, " "));
+/** Chữ để dò tên: bỏ đơn vị giống tên toà, giữ chữ, số, dấu chấm; có khoảng trắng hai đầu. */
+const chuDo = (s) => ` ${boDonVi(boDau(s)).replace(/[^A-Z0-9.]+/g, " ")} `;
 /** Chữ gọn để kiểm tên trong đoạn trích: chỉ giữ chữ và số. */
 const gon = (s) => boDau(s).replace(/[^A-Z0-9]/g, "");
 const thoat = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -45,11 +51,12 @@ function mauTen(ten, { duoiMaCan = false, boThe = false } = {}) {
 /**
  * Bảng tên của một dự án. Tên dưới 2 ký tự sau chuẩn hoá bị loại (khớp nhầm chữ thường trong bài).
  * @param {{ toa: {key: string, upi: string, vung_id: string|number|null, ten: string[]}[],
- *           vung: {id: string|number, cha_id: string|number|null, ten: string[]}[] }} vao
+ *           vung: {id: string|number, cha_id: string|number|null, ten: string[], dich?: boolean}[] }} vao `dich: false` là nút ở trong cây
+ *           để toà đi lên được nhưng không nhận phát biểu mức vùng (dự án con: DB chỉ nhận nút phân khu, DA75)
  */
 export function dungDanhBa({ toa, vung }) {
   const d = { tenToa: new Map(), tenToaBoDot: new Map(), tenVung: new Map(), mauToa: [], mauVung: [], tenGon: new Map(),
-    upi: new Map(), vungCuaToa: new Map(), cha: new Map() };
+    upi: new Map(), vungCuaToa: new Map(), cha: new Map(), khongDich: new Set() };
   const dungDuoc = (t) => chuan(t).length >= 2;
   // Tên trùng đúng một toà và đúng một vùng được hiểu là vùng: người đăng ghi «S1» là nói cả phân khu, gắn mức vùng không khẳng định sai toà.
   // Bỏ tên ấy khỏi toà ngay từ đây để ô tên toà, chữ bài và bản đọc cho cùng kết quả dù danh bạ còn hay đã gỡ dòng toà trùng tên.
@@ -73,6 +80,7 @@ export function dungDanhBa({ toa, vung }) {
     d.mauVung.push({ k: v.id, re: ten.map((t) => mauTen(t, { boThe: boThe(t, v.id) })).filter(Boolean) });
     d.tenGon.set(v.id, ten.map(gon).filter((g) => g.length >= 2));
     d.cha.set(v.id, v.cha_id ?? null);
+    if (v.dich === false) d.khongDich.add(v.id);
   }
   return d;
 }
@@ -170,6 +178,7 @@ function xetChuModel({ luat, model, muc, nguonChung, nguonModel, banDoc, d }) {
  */
 export function xetBai({ cot = [], chu = null, banDoc = null }, d, { nguonBat = NGUON_BAT } = {}) {
   const kq = xetTheoThuTu(cot, chu, banDoc, d);
+  if (kq.muc === "vung" && d.khongDich.has(kq.k)) return { ly_do: "du-an-con" };
   return kq.rule_id && !nguonBat.includes(kq.rule_id) ? { ly_do: "nguon-tat" } : kq;
 }
 

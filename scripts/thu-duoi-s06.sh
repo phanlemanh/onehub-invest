@@ -2,8 +2,10 @@
 # thu-duoi-s06.sh — wrapper launchd cho «thu đuôi» S06 (claudedp-2511-29, theo
 # đề xuất TRẢ claudedp-2511-24): mỗi nhịp 3–5 phút chạy bộ thu đuôi từng vùng,
 # rồi chọn-nạp TỐI ĐA 1 snapshot/vùng — snapshot mới nhất mà stg chưa có
-# snapshot_id. Transform KHÔNG chạy ở đây: stg tích luỹ, chuỗi ngày biến đổi
-# hết (transform-chotot đọc đủ stg mỗi lượt).
+# snapshot_id. Transform lượt nhỏ --phan-moi chạy ở CUỐI lượt (0412-5, ap.md 1c);
+# thoát sớm GIỮA vòng khi ĐÃ nạp ít nhất một vùng cũng gọi transform trước khi
+# thoát, giữ mã thoát cũ (ZC30, claudedp-0512-14) — tin vùng đã nạp không chờ tới
+# lượt đầy đủ; chưa nạp vùng nào thì thoát thẳng như cũ.
 #
 # Ranh giới (GIAO 2511-29):
 #   - snapshot đuôi ghi vào GỐC RIÊNG state/thu-duoi-s06/ — KHÔNG BAO GIỜ ghi
@@ -115,6 +117,19 @@ dung_thu() {
 }
 trap 'dung_thu; exit 1' TERM INT
 
+# ZC30 (claudedp-0512-14, Ngoài-1 hồ sơ s03-liet-ke): các lối thoát GIỮA vòng vùng
+# (quá hạn chờ, bị chặn nguồn, tra stg lỗi) từng nhảy qua khối transform ở cuối —
+# tin của vùng đã nạp phải chờ tới lượt đầy đủ. thoat_som <mã>: ĐÃ nạp ít nhất một
+# vùng (DA_NAP=1) → chạy transform lượt nhỏ trước rồi thoát với MÃ CŨ (transform
+# hỏng không đè mã khác 0); chưa nạp vùng nào → thoát thẳng như cũ.
+thoat_som() {
+  if [ "${DA_NAP:-0}" = "1" ]; then
+    node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \
+      || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"
+  fi
+  exit "$1"
+}
+
 # 1a) 2611-27 (3): dấu dừng hẳn còn nguyên → không gọi nguồn lượt này, chỉ in dòng gỡ dấu;
 #     dấu chỉ NGƯỜI gỡ bằng tay (rm) — hết hạn nghỉ cũng không tự chạy lại.
 if [ -f "$DUNG_HAN" ]; then
@@ -182,6 +197,7 @@ CITIES="$CHAY"
 [ -z "$CITIES" ] && exit 0
 
 RC=0
+DA_NAP=0 # ZC30: đã nạp thành công ít nhất một vùng trong vòng này → thoát sớm vẫn gọi transform
 for CITY in $CITIES; do
   # 6) thu đuôi vùng này — mã thoát giữ nguyên trạng của bộ thu; mã ≠0 dừng
   #    cả vòng, snapshot đã thu để cho vòng nạp sau (5 phút nữa)
@@ -193,7 +209,7 @@ for CITY in $CITIES; do
     if [ $(( $(date +%s) - BD_THU )) -ge "$HAN_THU_GIAY" ]; then
       PID_DUNG="$PID_THU"; dung_thu; wait "$PID_DUNG" 2>/dev/null; PID_THU=""
       echo "$(date -u +%FT%TZ) quá hạn chờ bộ thu vùng $CITY sau $HAN_THU_GIAY giây — đã dừng tiến trình $PID_DUNG"
-      exit 7
+      thoat_som 7
     fi
     sleep 1
   done
@@ -213,13 +229,13 @@ for CITY in $CITIES; do
            if ! dung_lan_hai_tat && [ "$CU_S" -gt 0 ] && [ $(( BAY - CU_S )) -lt 86400 ]; then
              printf '{"lanTruoc":"%s","lanHai":"%s"}' "$(iso_tu_epoch "$CU_S")" "$GIO_CHAN" > "$DUNG_HAN"
              echo "$(date -u +%FT%TZ) DỪNG HẲN: nguồn chặn lần hai trong 24 giờ — không gọi nguồn ở các lượt sau; gỡ dấu bằng tay để chạy lại: rm $DUNG_HAN"
-             exit "$RC" # lượt này bị chặn thật — giữ mã 3
+             thoat_som "$RC" # lượt này bị chặn thật — giữ mã 3
            fi
            HET_MOI="$(iso_tu_epoch "$(( BAY + NGHI_SAU_CHAN_PHUT * 60 ))")" \
              && printf '{"hetLuc":"%s"}' "$HET_MOI" > "$BI_CHAN" \
              || echo "⚠️ không tính được giờ hết nghỉ trên date của máy này — không ghi mốc nghỉ, vòng kế chạy lại như thường" >&2
          fi
-         exit "$RC"; }
+         thoat_som "$RC"; }
 
   # 7) chọn-nạp: duyệt snapshot mới nhất → cũ, nạp TỐI ĐA 1 snapshot/vùng/vòng
   #    — snapshot đầu tiên (tính từ mới nhất) mà sổ nạp CHƯA có snapshot_id VÀ đọc được.
@@ -297,7 +313,7 @@ for CITY in $CITIES; do
     process.exit = thoatGoc;
     if (boQuaMoi) console.log("BO-QUA-MOI");
     if (chon) console.log(`${muc}/${chon}`);
-  ' "$CITY" "$GOC")" || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; exit 1; }
+  ' "$CITY" "$GOC")" || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; thoat_som 1; }
 
   # tách kết quả: dòng cờ → thoát 1 cuối vòng; dòng đường dẫn (nếu có) → nạp; không có → không gọi bộ nạp
   SNAP=""
@@ -313,8 +329,16 @@ EOF_KQ
 
   if [ -n "$SNAP" ]; then
     echo "$(date -u +%FT%TZ) nạp snapshot đuôi $SNAP"
-    node "$ROOT/pipeline/import-chotot.mjs" "$SNAP" \
-      || { RC=1; echo "❌ nạp $SNAP lỗi — vùng khác vẫn thử, thoát 1 cuối vòng"; }
+    if node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then
+      DA_NAP=1 # ZC30: vùng này đã có tin lên stg — thoát sớm sau đó vẫn gọi transform
+    else
+      RC=1; echo "❌ nạp $SNAP lỗi — vùng khác vẫn thử, thoát 1 cuối vòng"
+    fi
   fi
 done
+# 0412-5 (PL38, ap.md mục 1c): tin đuôi lên canonical trong cùng nhịp — bộ transform
+# lượt nhỏ --phan-moi. Hỏng: RC 0 → 1, RC khác 0 giữ nguyên (lượt vẫn báo lỗi gốc).
+if ! node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi; then
+  [ "$RC" = "0" ] && RC=1
+fi
 exit "$RC"

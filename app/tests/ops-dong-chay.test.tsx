@@ -283,6 +283,7 @@ describe("DF-AC-3 SQL khớp levelOf", () => {
     cell("x-area-null", { area: null }),
     cell("x-area-0", { area: 0 }),
     cell("x-ward-null", { ward: null }),
+    cell("x-ward-tinh", { ward: "vn-hanoi" }),   // DF7 (DA14): khu chỉ tới tỉnh/thành không tính là có phường
     cell("x-du-gan", {}, true),
     cell("x-du-2", {}),
     cell("x-thieu-gan", { type: "unknown" }, true),
@@ -294,10 +295,12 @@ describe("DF-AC-3 SQL khớp levelOf", () => {
     const sch = `${S}_mt`
     await makeSchema(sch, MA_TRAN, 0)
     try {
+      // DF7 (DA14): đoạn COMPLETE tra khu cấp phường trong `areas` — trỏ đúng bảng của lược đồ tạm; levelOf nhận tên phường như phiếu tin.
       const { rows } = await admin.query(
-        `SELECT o.offer_id, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area, o.area_id,
+        `SELECT o.offer_id, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area,
+                (SELECT a.name FROM "${sch}".areas a WHERE a.id = o.area_id AND a.region_type = 'submarket') AS area_id,
                 EXISTS (SELECT 1 FROM "${sch}".property_offers p WHERE p.offer_id = o.offer_id) AS linked,
-                (${COMPLETE_SQL}) AS sql_du
+                (${COMPLETE_SQL.replaceAll("FROM areas", `FROM "${sch}".areas`)}) AS sql_du
          FROM "${sch}".sale_offers o ORDER BY 1`,
       )
       const lech = rows
@@ -310,9 +313,9 @@ describe("DF-AC-3 SQL khớp levelOf", () => {
       assert.deepEqual(rows.filter((r) => r.sql_du).map((r) => r.offer_id), ["x-du", "x-du-2", "x-du-gan"], "đủ trường: đúng ba ô đủ, không ô thiếu nào")
       // Chiều đỏ: bỏ lần lượt từng vế của COMPLETE_SQL → ma trận phải bắt từng đột biến. `kind` là NOT NULL của bảng nên
       // vế «loại tin» không có dòng nào để phá — không đưa vào danh sách đột biến (giới hạn khai trong evals E3).
-      const VE = ["o.property_type <> 'unknown'", "o.price_vnd > 0", "o.area_m2 > 0", "o.area_id IS NOT NULL"]
+      const VE = ["o.property_type <> 'unknown'", "o.price_vnd > 0", "o.area_m2 > 0", "o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket')"]
       for (const ve of VE) {
-        const sai = COMPLETE_SQL.replace(ve, "true")
+        const sai = COMPLETE_SQL.replaceAll("FROM areas", `FROM "${sch}".areas`).replace(ve.replace("FROM areas", `FROM "${sch}".areas`), "true")
         assert.notEqual(sai, COMPLETE_SQL, `đột biến phải bỏ được vế ${ve}`)
         const n = (await admin.query(`SELECT count(*) FILTER (WHERE ${sai})::int n FROM "${sch}".sale_offers o`)).rows[0].n
         assert.notEqual(n, 3, `đột biến bỏ vế «${ve}» phải đỏ`)
@@ -325,7 +328,8 @@ describe("DF-AC-3 SQL khớp levelOf", () => {
     const COMPLETE_SQL = fragment("COMPLETE")
     const { levelOf } = await import("../src/lib/data-level")
     const { rows } = await admin.query(
-      `SELECT o.source, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area, o.area_id, (${COMPLETE_SQL}) AS sql_du
+      `SELECT o.source, o.kind, o.property_type, o.price_vnd::float8 AS price, o.area_m2::float8 AS area,
+              (SELECT a.name FROM public.areas a WHERE a.id = o.area_id AND a.region_type = 'submarket') AS area_id, (${COMPLETE_SQL}) AS sql_du
        FROM public.sale_offers o`,
     )
     const by = new Map<string, { sql: number; ts: number }>()

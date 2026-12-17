@@ -1,0 +1,20 @@
+db-thu: cụm dùng một lần one-invest-db-thu-77940 cổng 127.0.0.1:33153 — dựng cụm + migration 7 s
+✔ view sale_offers giữ cột cũ đúng tên, đúng thứ tự; ba cột mới ở cuối (14.097917ms)
+✔ chạy migration lần hai không đổi gì (12.7385ms)
+✔ field_assertions nhận đủ 5 mã furnished của bảng (8.935084ms)
+✔ chiều đỏ: furnished ngoài miền «3» bị từ chối (7.777375ms)
+✔ chiều đỏ: furnished ngoài miền «khac» bị từ chối (8.004792ms)
+✔ chiều đỏ: furnished ngoài miền «noi_that_cao_cap_x» bị từ chối (7.239708ms)
+✔ field_assertions nhận đủ 9 mã documents_available của bảng (7.996459ms)
+✔ chiều đỏ: documents_available ngoài miền «3» bị từ chối (7.34925ms)
+✔ chiều đỏ: documents_available ngoài miền «khac» bị từ chối (7.228583ms)
+✔ chiều đỏ: documents_available ngoài miền «da_co_so_x» bị từ chối (6.720084ms)
+✔ resolve_offer_fields đưa ba trường đã phân xử lên ba cột mới, kèm nguồn trong field_provenance (15.298ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.841709

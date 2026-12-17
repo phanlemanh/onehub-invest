@@ -9,9 +9,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { napNhanhBai } from "./lib/nhanh-bai-s03.mjs";
-import { canKhiCoView, dinhViKhiCoView, toaKhiCoView } from "./lib/than-600.mjs";
+import { canKhiCoView, dinhViKhiCoView, hangToaKhiCoBang, toaKhiCoView } from "./lib/than-600.mjs";
 
-export { DONG_DINH_VI, DONG_GAN_CAN, DONG_KHOP_TOA, DONG_KHOP_TRUC, canKhiCoView, dinhViKhiCoView, toaKhiCoView } from "./lib/than-600.mjs";
+export { DONG_DINH_VI, DONG_GAN_CAN, DONG_HANG_TOA, DONG_KHOP_TOA, DONG_KHOP_TRUC, canKhiCoView, dinhViKhiCoView, hangToaKhiCoBang, toaKhiCoView } from "./lib/than-600.mjs";
 
 const LOCAL_URL = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
@@ -23,7 +23,7 @@ const LOCAL_URL = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
  */
 export async function chayLamTuoi(c, sql) {
   const dem = await napNhanhBai(c);
-  await c.query(await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, sql))));
+  await c.query(await hangToaKhiCoBang(c, await canKhiCoView(c, await toaKhiCoView(c, await dinhViKhiCoView(c, sql)))));
   return dem;
 }
 

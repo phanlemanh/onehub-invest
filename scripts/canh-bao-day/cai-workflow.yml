@@ -1,0 +1,30 @@
+# VH1b — workflow của kho riêng tư nhận cảnh báo đẩy từ máy thu (bộ đẩy VH1, repository_dispatch loại canh-bao).
+# `node scripts/canh-bao-day/cai.mjs xuat-workflow --dich <bản sao kho riêng tư>` chép tệp này thành .github/workflows/canh-bao.yml
+# và cai-xu-ly.mjs thành .github/canh-bao/xu-ly.mjs. Mở, nhắc, đóng issue nhãn canh-bao bằng github-actions[bot].
+# Quyền tối thiểu: chỉ issues ghi, contents đọc; chỉ GITHUB_TOKEN của chính lượt chạy. Mỗi khoá một hàng chờ (concurrency).
+name: canh-bao
+on:
+  repository_dispatch:
+    types: [canh-bao]
+permissions:
+  issues: write
+  contents: read
+concurrency:
+  group: canh-bao-${{ github.event.client_payload.khoa }}
+  cancel-in-progress: false
+jobs:
+  xu-ly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/canh-bao
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Mở, nhắc, đóng issue canh-bao
+        run: node .github/canh-bao/xu-ly.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

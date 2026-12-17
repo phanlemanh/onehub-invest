@@ -1,0 +1,39 @@
+// day-anh.mjs — AC1: bộ đẩy ảnh thu nhỏ công khai, hai đích sau một giao diện `day(objectKey, webp)`.
+//   thu-muc  — thư mục cục bộ (test, chạy thử, mẫu soát ở máy thu).
+//   supabase — Supabase Storage, thùng công khai (Hỏi-1 Mạnh 02/12: «có, … lượt đầu chỉ S03, sau Cổng Bằng chứng»). Chỉ chạy khi đủ
+//              biến môi trường; thiếu thì ném lỗi NÊU TÊN biến, không in giá trị. Đặt thùng, khoá là việc ngoài kho.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const BIEN_SUPABASE = Object.freeze(["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_BUCKET_ANH"]);
+const KHUON_KHOA = /^[A-Za-z0-9_-]{8,128}\.webp$/;
+
+/**
+ * @param {{loai: "thu-muc", thuMuc: string} | {loai: "supabase", env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} o
+ * @returns {{loai: string, day: (objectKey: string, webp: Buffer) => Promise<void>}}
+ */
+export function taoDich(o) {
+  const kiemKhoa = (k) => { if (!KHUON_KHOA.test(k)) throw new Error(`day-anh: object_key sai khuôn «${k}»`); };
+  if (o.loai === "thu-muc") {
+    mkdirSync(o.thuMuc, { recursive: true });
+    return { loai: "thu-muc", day: async (k, webp) => { kiemKhoa(k); writeFileSync(join(o.thuMuc, k), webp); } };
+  }
+  if (o.loai === "supabase") {
+    const env = o.env ?? process.env;
+    const thieu = BIEN_SUPABASE.filter((b) => !env[b]);
+    if (thieu.length) throw new Error(`day-anh: đích supabase thiếu biến môi trường ${thieu.join(", ")}`);
+    const goi = o.fetchImpl ?? fetch;
+    return {
+      loai: "supabase",
+      day: async (k, webp) => {
+        kiemKhoa(k);
+        const r = await goi(`${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_BUCKET_ANH}/${k}`, {
+          method: "POST", body: webp,
+          headers: { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "image/webp", "x-upsert": "true", "Cache-Control": "max-age=31536000" },
+        });
+        if (!r.ok) throw new Error(`day-anh: supabase trả ${r.status}`);
+      },
+    };
+  }
+  throw new Error(`day-anh: đích lạ «${o.loai}» (thu-muc | supabase)`);
+}

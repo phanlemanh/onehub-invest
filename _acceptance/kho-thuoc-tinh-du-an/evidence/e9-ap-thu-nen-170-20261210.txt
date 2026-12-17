@@ -1,0 +1,61 @@
+== 2026-12-10T03:22:47Z bắt đầu · sha ddd32dd1c4cdd0549e3f9b637a6f9c1667a1e07b · tải { 4.76 5.74 4.90 }
+NOTICE:  database "oneinvest_ktt_nguon170" does not exist, skipping
+== 2026-12-10T03:24:11Z áp 170 (main 150a2ff1) vào oneinvest_ktt_nguon170
+NOTICE:  trigger "field_assertions_gia_tri_170" for relation "field_assertions" does not exist, skipping
+NOTICE:  constraint "sale_offer_records_view_chk" of relation "sale_offer_records" does not exist, skipping
+NOTICE:  trigger "sale_offer_records_chieu_view_170" for relation "sale_offer_records" does not exist, skipping
+co 170: 1
+== 2026-12-10T03:24:12Z chạy probe ap-thu-ban-chep.sh (nguồn oneinvest_ktt_nguon170)
+NOTICE:  database "oneinvest_ktt_ban_chep" does not exist, skipping
+trước khi áp: phát biểu 3269582:10c8b67c452e4e56c27c0f2fcba64379 · nút đang dùng 738
+NOTICE:  trigger "field_assertions_node_162" for relation "field_assertions" does not exist, skipping
+NOTICE:  trigger "asset_nodes_meta_162" for relation "asset_nodes" does not exist, skipping
+NOTICE:  relation "field_assertions_node_source_uq" already exists, skipping
+dấu lược đồ sau lần áp hai = eb1dcf8e6f1d41392c9a7e94df3fb8ad
+phát biểu cũ (số:băm) = 3269582:10c8b67c452e4e56c27c0f2fcba64379
+meta khác legal_note = 43eb4a499aeacb4086eec80a59a2ea64
+nút còn legal_note = 0
+phát biểu nút = 0
+dòng v_project_attributes = 738
+phat_bieu_nut=0
+legal_note=0
+audit_legal_note=1
+nut_dang_dung=738
+dong_view=738
+o_co_gia_tri=0
+truong_trong_so=48
+ma_bay_truc=28
+bam_phat_bieu_cu=10c8b67c452e4e56c27c0f2fcba64379
+kế thừa (chỉ đếm): {"ghi":0,"rut":0,"lech":0,"mauThuan":0,"daGhi":false}
+kế thừa --ghi: {"ghi":0,"rut":0,"lech":0,"mauThuan":0,"daGhi":true}
+dòng kế thừa = 0
+chiều đỏ: sửa một dòng thì băm khác
+lùi lần một: dấu lược đồ = 9efdeabd523a730b28b382fe07c7a992
+lùi lần một: meta = b4a3586c8d90003d8230bef357555be1
+lùi lần một: ref_lookup = c92bff6adaed954e1281275143641fa2
+lùi lần một: phát biểu cũ = 3269582:10c8b67c452e4e56c27c0f2fcba64379
+NOTICE:  trigger "asset_nodes_meta_162" for relation "asset_nodes" does not exist, skipping
+NOTICE:  function asset_nodes_meta_162() does not exist, skipping
+NOTICE:  view "v_project_attributes" does not exist, skipping
+NOTICE:  view "v_node_attributes" does not exist, skipping
+NOTICE:  function assertion_compare_key(text,text) does not exist, skipping
+NOTICE:  index "field_assertions_node_source_uq" does not exist, skipping
+NOTICE:  trigger "field_assertions_node_162" for relation "field_assertions" does not exist, skipping
+NOTICE:  function field_assertions_node_162() does not exist, skipping
+lùi chạy lại: dấu lược đồ = 9efdeabd523a730b28b382fe07c7a992
+NOTICE:  trigger "field_assertions_node_162" for relation "field_assertions" does not exist, skipping
+NOTICE:  trigger "asset_nodes_meta_162" for relation "asset_nodes" does not exist, skipping
+lùi lần hai: cấy dòng Building street_raw = 1
+NOTICE:  lùi 171: đã có dòng nút hay trường mới — giữ ba CHECK và ref_lookup
+lùi lần hai: dòng Building trường mới sống = 0
+lùi lần hai: dòng nút sống = 0
+lùi lần hai: dòng nút đã rút = 1
+lùi lần hai: ref_lookup giữ = 205
+lùi lần hai: meta = b4a3586c8d90003d8230bef357555be1
+lùi lần hai: phát biểu cũ = 3269582:10c8b67c452e4e56c27c0f2fcba64379
+NOTICE:  trigger "field_assertions_node_162" for relation "field_assertions" does not exist, skipping
+NOTICE:  trigger "asset_nodes_meta_162" for relation "asset_nodes" does not exist, skipping
+áp lại sau khi lùi: dòng v_project_attributes = 738
+ap-thu-ban-chep: xanh
+== 2026-12-10T03:26:23Z __EXIT=0
+đã xoá oneinvest_ktt_nguon170
