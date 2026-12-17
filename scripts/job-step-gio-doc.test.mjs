@@ -184,7 +184,7 @@ const DUOC_DOI = new Set([
 ]);
 const duocDoi = (f) => DUOC_DOI.has(f) || f.startsWith("_acceptance/job-step-gio-dong-ho/")
   || /^_acceptance\/(?:job-step-ghi-thoi-luong|s03-tran-thoi-gian-luot-nap)\/(?:evals\.yaml|run-log\.jsonl|evidence-report\.md)$/.test(f)
-  || /^docs\/superpowers\/specs\/[0-9-]+job-step-gio-dong-ho-design\.md$/.test(f) || f.startsWith("docs/plan/");
+  || /^docs\/superpowers\/(specs\/[0-9-]+job-step-gio-dong-ho-design|plans\/[0-9-]+job-step-gio-dong-ho)\.md$/.test(f) || f.startsWith("docs/plan/");
 
 // So với mốc tách nhánh (merge-base), không với đỉnh origin/main: main đi tiếp không làm ca này đỏ oan.
 const GOC = () => execFileSync("git", ["-C", REPO, "merge-base", "origin/main", "HEAD"], { encoding: "utf8" }).trim();
