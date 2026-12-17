@@ -158,6 +158,8 @@ test("JSG-AC-4 chiều đỏ và ô dương của lưới quét", () => {
   assert.deepEqual(doc("const K = /giây \\d+ nhanh [01]$/;"), ["x.sh:1"]);
   assert.deepEqual(doc("x = /nhanh \\d+$/"), ["x.sh:1"]);
   assert.deepEqual(doc("x = /giây (\\d+) nhanh (\\d+)$/"), ["x.sh:1"]);
+  assert.deepEqual(doc("const K = /nhanh \\d$/;"), ["x.sh:1"]);
+  assert.deepEqual(doc("const cot = l.split(\" \").pop(); // cột nhanh của dòng JOB STEP"), ["x.sh:1"]);
   // họ token: lấy token cuối của dòng ghim làm cột nhanh
   assert.deepEqual(doc("awk '/^JOB STEP / { if ($NF == \"0\") n++ }'"), ["x.sh:1"]);
   assert.deepEqual(doc("const cot = l.split(\" \").at(-1); // cột nhanh của dòng JOB STEP"), ["x.sh:1"]);
@@ -186,16 +188,31 @@ const duocDoi = (f) => DUOC_DOI.has(f) || f.startsWith("_acceptance/job-step-gio
   || /^_acceptance\/(?:job-step-ghi-thoi-luong|s03-tran-thoi-gian-luot-nap)\/(?:evals\.yaml|run-log\.jsonl|evidence-report\.md)$/.test(f)
   || /^docs\/superpowers\/(specs\/[0-9-]+job-step-gio-dong-ho-design|plans\/[0-9-]+job-step-gio-dong-ho)\.md$/.test(f) || f.startsWith("docs/plan/");
 
-// So với mốc tách nhánh (merge-base), không với đỉnh origin/main: main đi tiếp không làm ca này đỏ oan.
-const GOC = () => execFileSync("git", ["-C", REPO, "merge-base", "origin/main", "HEAD"], { encoding: "utf8" }).trim();
+// Khoảng diff của vòng (lệ khoangVong() của scripts/dong-bang-khong-ghi.test.mjs): vòng chưa vào nhánh chính →
+// merge-base..cây làm việc (main đi tiếp không làm ca này đỏ oan); đã vào → đúng commit đưa vòng vào nhánh chính
+// (cha thứ nhất..nó). KHÔNG so merge-base trên mọi PR sau: tệp này chạy trong CI của mọi PR, và PR sau đổi tệp ngoài
+// DUOC_DOI là việc hợp lệ (S4-r1 review ZC29).
+const DAU = "nhanh $nhanh luc $(date -u";
+const git = (...a) => execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const nhanhChinh = () => ["origin/main", "main"].find((r) => { try { git("rev-parse", "--verify", "-q", `${r}^{commit}`); return true; } catch { return false; } });
+export function khoangVong(main = nhanhChinh()) {
+  let daVao = false;
+  try { daVao = git("show", `${main}:scripts/lib/job-step.sh`).includes(DAU); } catch { daVao = false; }
+  if (!daVao) return { tu: git("merge-base", main, "HEAD").trim(), den: null };
+  const L = git("log", "--first-parent", "--reverse", "--format=%H", "-S", DAU, main, "--", "scripts/lib/job-step.sh").trim().split("\n")[0];
+  if (!L) throw new Error(`JSG-AC-6 không tìm thấy commit đưa vòng vào ${main}`);
+  return { tu: `${L}^1`, den: L };
+}
+const KHOANG = khoangVong();
+const khoangArgs = (k = KHOANG) => [k.tu, ...(k.den ? [k.den] : [])];
 function diffMain(...duong) {
-  return execFileSync("git", ["-C", REPO, "diff", "-U0", GOC(), "--", ...duong], { encoding: "utf8" });
+  return git("diff", "-U0", ...khoangArgs(), "--", ...duong);
 }
 /** Dòng thêm/bớt KHÔNG phải chú thích của một diff -U0. */
 const dongMa = (d) => d.split("\n").filter((l) => /^[+-](?![+-])/.test(l) && !/^[+-]\s*(#|\/\/)/.test(l) && l.slice(1).trim() !== "");
 
 test("JSG-AC-6 phạm vi: chỉ tệp đã kê đổi; job-step.sh đổi đúng dòng echo; tệp bọc và plist không đổi", () => {
-  const doi = execFileSync("git", ["-C", REPO, "diff", "--name-only", GOC()], { encoding: "utf8" }).split("\n").filter(Boolean);
+  const doi = git("diff", "--name-only", ...khoangArgs()).split("\n").filter(Boolean);
   const ngoai = doi.filter((f) => !duocDoi(f));
   assert.deepEqual(ngoai, [], "JSG-AC-6 vòng đổi tệp ngoài phạm vi");
   const ma = dongMa(diffMain("scripts/lib/job-step.sh"));
@@ -209,6 +226,19 @@ test("JSG-AC-6 phạm vi: chỉ tệp đã kê đổi; job-step.sh đổi đúng
   const dem = dongMa(diffMain("_acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.sh"));
   for (const l of dem) assert.match(l, /nhanh 0(?:\( luc \[\^ \]\+\)\?)?\$\//, `JSG-AC-6 bộ đo lượt đêm đổi ngoài đuôi neo: ${l}`);
   assert.ok(dem.length === 0 || dem.length === 4, `JSG-AC-6 bộ đo lượt đêm đổi ${dem.length} dòng, đợi 4 (hai bớt, hai thêm)`);
+});
+
+test("JSG-AC-6 khoảng vòng: sau khi vòng vào nhánh chính, ca chỉ xét commit đưa vòng vào, không xét PR sau", () => {
+  // Giả nhánh chính = HEAD (đã có dòng echo mới): khoảng phải là đúng commit đầu tiên trên cha-thứ-nhất mang dấu,
+  // không phải merge-base..cây — thì một PR sau đổi README không lọt vào khoảng.
+  const k = khoangVong("HEAD");
+  assert.ok(k.den, "đối chứng: HEAD có dòng echo mới thì phải nhận là vòng đã vào");
+  assert.ok(git("show", `${k.den}:scripts/lib/job-step.sh`).includes(DAU), "commit đưa vòng vào phải mang dấu");
+  assert.ok(!git("show", `${k.tu}:scripts/lib/job-step.sh`).includes(DAU), "cha của nó chưa mang dấu");
+  const doi = git("diff", "--name-only", ...khoangArgs(k)).split("\n").filter(Boolean);
+  assert.ok(doi.includes("scripts/lib/job-step.sh"), "khoảng phải thấy tệp vòng đổi");
+  // Chiều ngược: ref chưa có dấu (cha của commit đưa vòng vào) → khoảng là merge-base..cây, như trước khi gộp.
+  assert.equal(khoangVong(k.tu).den, null);
 });
 
 test("JSG-AC-6 chiều đỏ: bộ lọc dòng mã bắt một dòng mã lạ trong job-step.sh", () => {
