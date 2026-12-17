@@ -1,9 +1,9 @@
 ---
 schema_version: 2
 feature_slug: doc-json-khoa-khong-nhay
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` chạy quá 30 phút chưa xong (eval pipeline_that khai long_running: 30 trong evals.yaml; không xác định được giá trị khai riêng nên dùng ngưỡng vàng mặc định 30 phút). Tiến trình vẫn sống lúc dừng chờ, chưa có mã thoát, không phải bị công cụ giết (killedByTool=false). Cách xử lý: chạy lại với timeout công cụ dài hơn, không phải sửa code."
+reason: "Vòng 2 ở 2a5159d5. Lượt kit wf_f378936c-c90: E1–E7 xanh, 8/9 lệnh suite xanh; pipeline_that quá mốc chờ 30′ của workflow (BLOCKED, không phải đỏ). GS cấp khe M5: pipeline_that chạy riêng ngoài kit (nohup + setsid, trần 90′) ở đầu nhánh 2041b45a7 — chỉ khác 2a5159d5 ở tệp _acceptance, mã không đổi — thoát 0, 37/37 ca qua, 3947 s (run_id tay-r2-THAT-20261217T112249Z, dòng suite-tay trong run-log). Không phát hiện trong hợp đồng; một mục ngoài hợp đồng đề xuất known-limits ở review-findings.md. Không nới ngưỡng nào."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
@@ -125,9 +125,20 @@ Round 2. Nội dung thay trọn round cũ; lịch sử round nằm ở mục Ite
   verified_at: 2026-12-17T10:15:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-doc-json-khoa-khong-nhay-SUITE-test_that-r2
-  trạng thái: CHƯA CÓ MÃ THOÁT — lệnh chạy quá 30 phút (ngưỡng long_running mặc định) khi dừng chờ; tiến trình còn sống, không bị công cụ giết, không chạy lại. Tệp đầu ra tạm còn trống. Đây là lý do BLOCKED.
-  verified_at: 2026-12-17T10:15:10Z
+  run_id: tay-r2-THAT-20261217T112249Z
+  exit_code: 0
+  verifier: config:executors.suite.pipeline_that
+  verified_at: 2026-12-17T12:28:36Z
+  status: PASS — chạy tay trên M5 ngoài lượt kit (GS cấp khe 17/12), ở 2041b45a7 (chỉ khác 2a5159d5 ở tệp _acceptance), nohup + setsid, trần 90′, 11:22:49Z → 12:28:36Z, 3947 s, tải trước 2.91 3.57 3.80, tải sau 3.28 3.58 3.57; suite-neu-doi chạy thật (đổi pipeline/lib/anh-cong-khai-khuon.test.mjs), DB lượt oneinvest_suite_pipeline_that qua db-thu.sh. Lượt kit minted-doc-json-khoa-khong-nhay-SUITE-test_that-r2 quá mốc chờ 30′, chưa có mã thoát — thay bằng lượt này.
+  output: |
+    ✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (841545.088916ms)
+    ℹ tests 37
+    ℹ suites 2
+    ℹ pass 37
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ duration_ms 3934237.369916
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-doc-json-khoa-khong-nhay-SUITE-test_lint_rules-r2
@@ -163,4 +174,4 @@ none — mọi eval chạy một lần, xác định, không có pass_rate lẫn
 ## Iterations
 
 Round 1: lịch sử không được truyền vào lượt soạn này; xem run-log.jsonl và bản report round trước.
-Round 2: E1–E7 xanh, mọi suite chạy được đều xanh; BLOCKED vì suite pipeline_that quá 30 phút chưa có mã thoát. Cần chạy lại pipeline_that với timeout công cụ dài hơn.
+Round 2: E1–E7 xanh, mọi suite chạy được đều xanh; lượt kit BLOCKED vì suite pipeline_that quá 30 phút chưa có mã thoát. Chạy tay pipeline_that trên M5 ngoài kit (tay-r2-THAT-20261217T112249Z): thoát 0, 37/37 ca qua → verdict PASS.

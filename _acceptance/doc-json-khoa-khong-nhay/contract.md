@@ -5,7 +5,7 @@ slug: doc-json-khoa-khong-nhay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [agent, pipeline]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-17
 design_doc: docs/superpowers/specs/2026-12-17-doc-json-khoa-khong-nhay-design.md
