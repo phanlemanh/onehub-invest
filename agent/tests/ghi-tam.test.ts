@@ -234,6 +234,39 @@ test("E6 AC-6 xét hạn không cần lượt: xet_han_ghi_tam rút lô quá h�
   });
 });
 
+// Sửa 17/12: ba lô thật của DB máy thu quá hạn 16/12 làm mỗi ca gọi runEnrich rút 2 289 đề xuất (khoảng 12 phút) và dừng ô.
+// withTx trung lập lô, ô CÓ SẴN trước khi chạy ca; ca này gieo một lô quá hạn và một ô dừng như dữ liệu có sẵn.
+test("E6 AC-6 không theo ngày: lô quá hạn và ô dừng có sẵn trong DB không bị ca thường rút hay đọc; gieo trong ca thì vẫn rút", async () => {
+  const ma = `t-qua-han-co-san-${process.pid}`;
+  const gieo = async (c: pg.Client) => {
+    await c.query(
+      `INSERT INTO ghi_tam_lo (ma, field, nguon_luot, doc_lap, ghi_boi, model, nac, han_do_bu)
+       VALUES ($1, 'property_type', 'co-san', true, 'test:co-san', NULL, 1, current_date - 1)`, [ma]);
+    await c.query(
+      `INSERT INTO ghi_tam_o (field, dung, ly_do) VALUES ('block_raw', true, 'test:co-san')
+       ON CONFLICT (field) DO UPDATE SET dung = true`);
+  };
+  const luot = (c: pg.Client, runId: string) => async () =>
+    chay(c, runId, [await tin(c)], llmPrompt(kq({ property_type: "apartment", building: "LBV" })), resolveWith({ propertyType: "apartment" }));
+
+  await withTx(async (c) => {
+    const r = await luot(c, `enrich-ngay-${seq}`)();
+    assert.deepEqual(r.ghiTam.hetHan, [], "TEST-NGAY lượt của ca rút lô có sẵn");
+    assert.equal(r.ghiTam.loiXetHan, null);
+    assert.equal((await lo(c, ma)).trang_thai, "dang-ghi", "TEST-NGAY lô có sẵn bị đổi");
+    assert.deepEqual([...r.ghiTam.oDung], [], "TEST-NGAY ô có sẵn vẫn dừng trong ca");
+  }, { gieoTruoc: gieo });
+
+  // Chiều đỏ: cùng lô, ô gieo SAU bước trung lập thì lượt rút đúng lô ấy và ô dừng — thước bắt được; và chỉ lô ấy, nên mọi
+  // lô có sẵn khác đã được đẩy hạn.
+  await withTx(async (c) => {
+    await gieo(c);
+    const r = await luot(c, `enrich-ngay-do-${seq}`)();
+    assert.deepEqual(r.ghiTam.hetHan.map((h) => h.ma), [ma], "TEST-NGAY chiều đỏ không rút lô gieo trong ca");
+    assert.deepEqual([...r.ghiTam.oDung].sort(), ["block_raw", "property_type"], "TEST-NGAY chiều đỏ ô không dừng");
+  });
+});
+
 test("E6 AC-6 lượt đọc toàn bộ: lô loại hình quá hạn chưa rút thì không ghi tạm loại hình, đề xuất lên thẻ", async () => {
   await withTx(async (c) => {
     await c.query(await readFile(join(import.meta.dirname, "../../db/migrations/065_silver_labels.sql"), "utf8"));
