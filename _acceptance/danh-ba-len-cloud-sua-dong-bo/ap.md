@@ -5,7 +5,7 @@ Chạy SAU khi PR gộp, từ checkout chính ở `main` (có `sync-cloud.mjs` b
 Lệch số thì dừng và báo, không tự sửa cho khớp. Mọi lệnh chạm DB máy thu chạy khi giám sát giữ khoá máy thu cho lượt áp.
 
 Số chạy thử lấy từ `evidence/do-sync-m5.txt` (run `20261217031327-7d3ac9`, bản chép DB máy thu trên M5, 17/12 03:15Z); số nào lấy
-chỗ khác thì ghi nguồn ngay cạnh (bảng phủ ca của `contract.md`, tờ áp DN4, câu dò chỉ đọc trên bản chép M5). Hồ sơ DN4 đã
+chỗ khác thì ghi nguồn ngay cạnh: tờ áp DN4 `_acceptance/danh-ba-len-cloud/ap.md` (số toà, số dự án), hoặc câu dò chỉ đọc trên bản chép M5 (ghi rõ «không nằm trong tệp đo»). Dòng nào chỉ là bối cảnh, không phải số chạy thử, thì ghi «bối cảnh». Hồ sơ DN4 đã
 ký giữ nguyên; tờ áp cũ `_acceptance/danh-ba-len-cloud/ap.md` không sửa.
 
 ## Lời nào còn phủ, lời nào cần mới
@@ -56,8 +56,8 @@ bốn bảng giữ bản cũ, chạy lại dòng cuối.
 | `registry_units` | 310.392 (310.390 active + 2 gộp) |
 | `registry_code_hashes` | 409.110 |
 | `registry_building_listing_counts` | 150 |
-| `registry_buildings` (view, không đổi bởi 175) | 913 (bảng phủ ca của `contract.md`) |
-| làm tươi | 627,3 s trên M5 (S3), 663,2 s (S4); ước **13,84 phút** (× hệ số máy 1,32) và **14,16 phút** (× 1,28) trên máy thu |
+| `registry_buildings` (view, không đổi bởi 175) | 913 (không nằm trong tệp đo; tờ áp DN4, bảng số chạy thử: «913 (938 active − 25 toà L4)») |
+| làm tươi | 627,3 s trên M5; ước **13,84 phút** trên máy thu (× hệ số máy 1,32) |
 
 **Sao lưu trước.** 173, 174, 175 chỉ tạo view, bảng chiếu, hàm, bảng phiên; không đổi dòng của bảng nào có sẵn. Ghi định nghĩa
 `registry_buildings` (bản 148, 173 thay nó) và xác nhận năm tên mới còn vắng:
@@ -130,8 +130,8 @@ lượt launchd nào đang chạy.
 
 | Thước | Dự kiến |
 |---|---|
-| Tổng một lượt (ước) | **817,0 s ≤ 1.500 s** (S4 đo lại: 815,7 s, `evidence/do-sync-m5-s4.txt`): phần máy thu 137,1 s (đọc, so, che, soát 104 s × 1,32) + phần cloud 679,9 s (2.062.523 dòng × 303 µs + 55 s, suất từ tám lượt thật 16/12 19:25Z–22:52Z) |
-| Lượt hiện nay (bảng phủ ca của `contract.md`, tám lượt 16/12) | 580,8–624,5 s, khoảng 1,44 triệu dòng, 27 bảng; lượt A của M5: 1.341.922 dòng |
+| Tổng một lượt (ước) | **817,0 s ≤ 1.500 s**: phần máy thu 137,1 s (đọc, so, che, soát 104 s × 1,32) + phần cloud 679,9 s (2.062.523 dòng × 303 µs + 55 s, suất từ tám lượt thật 16/12 19:25Z–22:52Z) |
+| Lượt hiện nay (bối cảnh, không phải số chạy thử; tám lượt 16/12 có run id ở dòng `he-so-may` của tệp đo) | lượt A của M5 (27 bảng, như lượt thật): 1.341.922 dòng |
 | Số dòng bốn bảng trên cloud | bằng `so_dong` của bước 1 (949 · 310.392 · 409.110 · 150 trên M5) |
 
 **Sao lưu trước.** Bốn bảng cloud rỗng từ 16/12. Chụp số dòng trước qua Management API (cùng khoá `~/.oneinvest/cloud.env`, không in
@@ -161,7 +161,7 @@ Vercel → project `vnre-data-api` → Settings → Environment Variables → `D
 giá trị — phải trùng khoá trong tệp, vì bước 1 có thể đã sinh khoá mới). Bản mẫu `vnre-data-api-sandbox` đặt ĐÚNG khoá mẫu công
 khai `vnre-sample-directory-key` (README data-api), KHÔNG dùng khoá máy thu. Xoá bộ nhớ tạm sau khi dán: `printf '' | pbcopy`.
 
-**Số chạy thử.** Biến chỉ có hiệu lực ở lần deploy kế (bước 5). Test `DN4-AC-5/khoa-vang` và `DN4-AC-10/do-503` (bộ `dn4_api`,
+**Số chạy thử.** Bước này không có dòng trong `evidence/do-sync-m5.txt`: nó không đổi dữ liệu, chỉ đặt một biến môi trường, nên lệnh đo sync không đo được nó. Biến chỉ có hiệu lực ở lần deploy kế (bước 5). Test `DN4-AC-5/khoa-vang` và `DN4-AC-10/do-503` (bộ `dn4_api`,
 `dn4_do`, xanh trên bản chép M5 ở `32960740f`, phiên chấm M5 báo 17/12): thiếu biến thì hai đường danh bạ trả 503, có biến thì 200.
 
 **Sao lưu trước.** Ghi tên các biến hiện có của hai project (chỉ tên, không giá trị) vào ghi chú phiên áp.
@@ -177,8 +177,8 @@ dán khoá mới, Redeploy.
 **Lệnh áp.** Mạnh gọi `/sync-public` (đẩy `data-api/` sang kho công khai `vnre-data-api`); Vercel dựng hai project từ nhánh `main`
 của kho công khai. Vòng này không đổi mã `data-api/src` (chỉ test), nên bản dựng là bản của DN4.
 
-**Số chạy thử.** Bộ `dn4_api` (route trên DB chỉ có bảng chiếu, bộ PB6) và `dn4_do` (lệnh đo dưới chạy trên một data-api thật dựng
-từ `src/index.ts`) xanh trên bản chép M5 ở `32960740f`. Đích sau deploy (số dự án, toà theo tờ áp DN4 và bảng phủ ca):
+**Số chạy thử.** Bước này không có dòng trong `evidence/do-sync-m5.txt`: deploy không đổi dữ liệu, chỉ đổi bản dựng. Số đích lấy từ tờ áp DN4 (đoạn «Đích sau deploy»: 564 dự án, 913 toà). Bộ `dn4_api` (route trên DB chỉ có bảng chiếu, bộ PB6) và `dn4_do` (lệnh đo dưới chạy trên một data-api thật dựng
+từ `src/index.ts`) xanh trên bản chép M5 ở `32960740f`. Đích sau deploy (số dự án, toà theo tờ áp DN4):
 `/v1/properties` 503 → 200; `/v1/projects` → 200, khoảng 564 dự án; khoảng 913 toà; tra căn mẫu ra 1.
 
 **Sao lưu trước.** Ghi mã deployment đang chạy của `vnre-data-api` (Vercel → Deployments, dòng «Current») vào ghi chú phiên áp.
@@ -199,7 +199,7 @@ số chạy thử.
 
 ## Known limits
 
-- **Làm tươi quá 10 phút.** Ước 13,84–14,16 phút trên máy thu (S3: 627,3 s trên M5 × 1,32; S4: 663,2 s × 1,28). Bước làm tươi chạy sau lượt sync trong cùng tác
+- **Làm tươi quá 10 phút.** Ước 13,84 phút trên máy thu (627,3 s trên M5 × 1,32). Bước làm tươi chạy sau lượt sync trong cùng tác
   vụ `cloud-sync`, mỗi 20 giờ một lần, nên tác vụ ấy dài thêm khoảng 14 phút; lượt sync không chờ nó. Lỗi hay quá trần 30 phút
   chỉ in `JOB WARN [cloud-sync] bước lam-tuoi-ban-chieu`, mã thoát của tác vụ giữ mã của lượt sync.
 - **Bản chiếu trên cloud chậm tới khoảng 20 giờ** so với danh bạ máy thu (ngưỡng `CLOUD_SYNC_CHIEU_TUOI_GIAY` 72.000 s); quá 48 giờ
