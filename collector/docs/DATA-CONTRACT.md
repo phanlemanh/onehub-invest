@@ -3,6 +3,27 @@
 Hai repo không chia sẻ code. Collector cam kết các hình dạng sau; one-invest
 pipeline (giai đoạn validate/ingest) chỉ nhận theo hợp đồng này.
 
+## Bản máy kiểm (BT3, claudedp-1712-4)
+
+Hợp đồng thu có **bản máy kiểm** trong `collector/contract/` — máy đọc được,
+dùng để kiểm một snapshot thật theo đúng khuôn khai ở đây, chỉ đọc:
+
+- `contract/hop-dong.mjs` — bảng nguồn đang thu: `schemaVersion` hợp lệ từng
+  nguồn, danh sách `kind`, trường `meta` bắt buộc theo kind (mọi schemaVersion
+  còn hợp lệ; nguồn `s07-danh-muc` NGỪNG theo lệnh 04/12 nên không có trong bảng).
+- `contract/kiem.mjs` — bộ kiểm một snapshot: `node contract/kiem.mjs
+  <đường-thư-mục-snapshot>` — đối chiếu manifest (schemaVersion, trường bắt
+  buộc, sha256 từng tệp) và từng item (trường bắt buộc, kind, meta theo kind),
+  in ĐẠT/LỆCH gọi tên cụ thể; exit 0 khi đạt, 1 khi lệch. Chỉ đọc.
+- `contract/contract.test.mjs` — test: bảng nguồn đối chiếu schemaVersion đếm
+  từ snapshot thật trên máy thu; snapshot gần nhất từng nguồn qua bộ kiểm;
+  ca cấy lỗi (thiếu trường, sai kiểu, schemaVersion lạ) bị từ chối kèm tên
+  trường. `node --test contract/contract.test.mjs`.
+
+Snapshot 0 item (vd lượt hết việc) hợp lệ về hình dạng: không có tệp `items-*`
+trong `manifest.files` là bình thường. Snapshot có `manifest.error` vẫn hợp lệ
+về hình dạng (Quy tắc tiêu thụ mục 5).
+
 ## Raw snapshot layout (bất biến sau khi ghi)
 
 ```
