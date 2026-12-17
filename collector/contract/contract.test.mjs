@@ -6,7 +6,7 @@
 //     (đỏ trước xanh sau). Chỉ đọc mọi snapshot; không đụng DB.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, cpSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, cpSync, existsSync, chmodSync } from "node:fs";
 import { join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -47,9 +47,16 @@ function snapshotGanNhat(nguon) {
 
 /** Bản chép snapshot trong thư mục tạm; sửa(m, items, tepItems) trả {m, i} — caller tự ghi. */
 function banChep(snapshotNguon) {
-  const tam = join(tmpdir(), `bt3-cai-${Math.random().toString(36).slice(2)}`);
+  // thư mục tạm GIỮ TÊN SNAPSHOT GỐC (`vn__<nguồn>__<mốc>`) — bộ kiểm lấy tên
+  // nguồn từ TÊN THƯ MỚC (claudedp-1712-4 mở lại điểm 1); thư mục tạm sai khuôn
+  // thì bộ kiểm không chạy được phần sâu
+  const tamCha = join(tmpdir(), `bt3-cai-${Math.random().toString(36).slice(2)}`);
+  mkdirSync(tamCha, { recursive: true });
+  const tam = join(tamCha, basename(snapshotNguon));
   cpSync(snapshotNguon, tam, { recursive: true });
-  const don = () => rmSync(tam, { recursive: true, force: true });
+  // snapshot ở thư mục chờ/thigh thường là chỉ-đọc — bản chép phải ghi được để cấy lỗi
+  for (const t of readdirSync(tam)) { try { chmodSync(join(tam, t), 0o644); } catch { /* thư mục con bỏ qua */ } }
+  const don = () => rmSync(tamCha, { recursive: true, force: true });
   return { tam, don };
 }
 
@@ -145,6 +152,54 @@ for (const [tenCa, sua, kyVong] of CAC_CA) {
     } finally { don(); }
   });
 }
+
+// 1712-4 mở lại lần 2: ba ca mới — city lệch bảng, metaEnum S08, payloadBatBuoc S09
+if (CO_SNAP_10) test("(3c) cấy city 'hcm' khác bảng ('vn') → từ chối gọi tên city", () => {
+  const { tam, don } = banChep(SNAP_10);
+  try {
+    const m = docManifest(tam); m.city = "hcm";
+    writeFileSync(join(tam, "manifest.json"), JSON.stringify(m));
+    const r = kiem(tam);
+    assert.notEqual(r.thoat, 0, "city lệch bảng phải từ chối");
+    assert.ok(r.stdout.includes("city"), `phải gọi tên city:\n${r.stdout.slice(0, 400)}`);
+  } finally { don(); }
+});
+
+const SNAP_S08 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
+  .filter((t) => t.startsWith("vn__s08-danh-muc__")).sort().pop() ?? "");
+
+if (SNAP_S08 && existsSync(join(SNAP_S08, "manifest.json"))) test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", () => {
+  const { tam, don } = banChep(SNAP_S08);
+  try {
+    const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
+    const items = JSON.parse(gunzipSync(readFileSync(join(tam, tepTen))).toString("utf8"));
+    const vi = items.findIndex((it) => it.meta?.state !== undefined && it.kind === "inventory_unit");
+    assert.ok(vi >= 0, "phải có item inventory_unit trong snapshot S08");
+    items[vi].meta.state = "da-ban-x";
+    ghiLai(tam, items, tepTen);
+    const r = kiem(tam);
+    assert.notEqual(r.thoat, 0, "meta.state lạ phải từ chối");
+    assert.ok(r.stdout.includes("meta.state"), `phải gọi meta.state:\n${r.stdout.slice(0, 400)}`);
+  } finally { don(); }
+});
+
+const SNAP_S09 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
+  .filter((t) => t.startsWith("vn__s09-danh-ba__")).sort().pop() ?? "");
+
+if (SNAP_S09 && existsSync(join(SNAP_S09, "manifest.json"))) test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloadBatBuoc", () => {
+  const { tam, don } = banChep(SNAP_S09);
+  try {
+    const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
+    const items = JSON.parse(gunzipSync(readFileSync(join(tam, tepTen))).toString("utf8"));
+    const vi = items.findIndex((it) => it.kind === "can-cao-tang");
+    assert.ok(vi >= 0, "phải có item can-cao-tang trong snapshot S09 gần nhất");
+    items[vi].payload = { code: 200 }; // bỏ data
+    ghiLai(tam, items, tepTen);
+    const r = kiem(tam);
+    assert.notEqual(r.thoat, 0, "payload thiếu data phải từ chối");
+    assert.ok(r.stdout.includes("payload"), `phải gọi payload:\n${r.stdout.slice(0, 400)}`);
+  } finally { don(); }
+});
 
 test("(3b) đối chứng không-red: snapshot nguyên bản qua bộ kiểm vẫn thoát 0", () => {
   if (!CO_SNAP_10) return;

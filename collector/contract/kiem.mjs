@@ -19,8 +19,15 @@ if (!duong || !existsSync(join(duong, "manifest.json"))) {
 }
 
 const manifest = JSON.parse(readFileSync(join(duong, "manifest.json"), "utf8"));
-const nguon = manifest.source;
+// 1712-4 mở lại (1): tên nguồn lấy từ TÊN THƯ MỚC snapshot (khuôn
+// '<city>__<nguồn>__<mốc>') rồi SO với manifest.source — gán nguon từ
+// manifest.source thì phép so là so với chính nó, không bao giờ bắt lệch.
+const tenThuMuc = basename(duong);
+const phanTachTen = tenThuMuc.split("__");
+const nguonTuTen = phanTachTen.length >= 2 ? phanTachTen[1] : null;
+const nguon = nguonTuTen;
 const khai = HOP_DONG.nguon[nguon];
+const cityKhai = phanTachTen[0];
 const lech = [];
 const dung = (nhom, ghiChu) => console.log(`ĐẠT  [${nhom}] ${ghiChu}`);
 
@@ -39,7 +46,10 @@ if (!khai) {
     if (giaTri === undefined) lech.push(`manifest: thiếu trường bắt buộc '${truong}'`);
     else if (!khopKieu(giaTri, kieu)) lech.push(`manifest: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
   }
-  if (manifest.source !== nguon) lech.push(`manifest: source '${manifest.source}' không khớp tên thư mục '${nguon}'`);
+  if (manifest.source !== nguon)
+    lech.push(`manifest: source '${manifest.source}' không khớp tên nguồn từ tên thư mục '${nguonTuTen}'`);
+  if (khai && manifest.city !== cityKhai)
+    lech.push(`manifest: city '${manifest.city}' không khớp city khai trong bảng máy kiểm ('${cityKhai}')`);
   if (!khai.schemaVersions.includes(manifest.schemaVersion))
     lech.push(`manifest: schemaVersion ${manifest.schemaVersion} không nằm trong danh sách hợp lệ [${khai.schemaVersions.join(", ")}] của nguồn`);
   for (const f of manifest.files ?? []) {
@@ -92,6 +102,26 @@ if (khai) {
 let demMetaDung = 0, demMetaTong = 0;
 if (khai) {
   for (const [i, it] of items.entries()) {
+    // 1712-4 mở lại (3): hợp đồng HỨA kiểm metaEnum S08 (metaEnum) và
+    // payloadBatBuoc S09 (payload phải có {code, data[data]}) — kiểm thật
+    const enumKhai = khai.metaEnum?.[it.kind];
+    if (enumKhai) {
+      for (const [truong, danhSach] of Object.entries(enumKhai)) {
+        const giaTri = it.meta?.[truong];
+        if (giaTri !== undefined && !danhSach.includes(giaTri))
+          lech.push(`item #${i} (${it.sourceId ?? "?"}): meta.${truong}='${giaTri}' không thuộc giá trị hợp lệ [${danhSach.join(", ")}] của kind '${it.kind}'`);
+      }
+    }
+    const payloadKhai = khai.payloadBatBuoc?.chung;
+    if (payloadKhai) {
+      for (const truong of payloadKhai) {
+        const giaTri = it.payload?.[truong];
+        if (giaTri === undefined)
+          lech.push(`item #${i} (${it.sourceId ?? "?"}): payload thiếu trường bắt buộc '${truong}' theo payloadBatBuoc của nguồn`);
+        else if (truong === "data" && !Array.isArray(giaTri))
+          lech.push(`item #${i} (${it.sourceId ?? "?"}): payload.${truong} phải là mảng`);
+      }
+    }
     const bang = khai.metaBatBuoc[it.kind];
     if (!bang) continue; // kind không khai meta bắt buộc riêng — nhóm chung đã kiểm
     demMetaTong++;
