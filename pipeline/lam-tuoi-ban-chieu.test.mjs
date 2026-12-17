@@ -96,7 +96,7 @@ test("DN8-AC-4/dang-chay: lượt khác đang giữ khoá → bỏ qua, không l
 
 test("DN8-AC-4/doi-so: thiếu hay sai --neu-cu → thoát 2, không chạm DB", () => {
   for (const a of [[], ["--neu-cu"], ["--neu-cu", "20h"], ["--neu-cu", "-1"]]) {
-    const r = spawnSync(process.execPath, [CLI, ...a], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x@127.0.0.1:1/x" } });
+    const r = spawnSync(process.execPath, [CLI, ...a], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/x" } });
     assert.equal(r.status, 2, `DN8-AC-4 đối số ${JSON.stringify(a)} thoát ${r.status}`);
   }
 });
