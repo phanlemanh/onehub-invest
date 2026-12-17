@@ -62,6 +62,10 @@ Số lấy từ hồ sơ đo gần nhất của kho. Cơ sở dữ liệu máy t
 Mỗi vòng là một mốc có pha. Phần nền của chặng 2 thành pha đầu của vòng mà nó phục vụ. Không mốc nào gắn ngày. Lượt cắt
 `nen-ba-tang-1512` đưa vào lộ trình các việc mới có mã `BT`; việc đã có giữ nguyên mốc hiện tại của nó.
 
+**Sửa 17/12 (ROADMAP §3 mục 79):** việc đã có mà năm vòng cần nay dời vào mốc MSD của vòng đó, trừ GT5, GT6 (ở lại MS4) và
+PB40, AC5 (đang dở). Các câu «việc đã có, giữ nguyên mốc» ở dưới là hiện trạng lúc cắt 15/12; bản rà:
+`ra-sau-moc-msd-1712.md`.
+
 ### MSD1 — Vòng thu: mỗi nguồn có lịch và chuẩn đầu ra, lệch thì có người biết
 
 Chuẩn đầu ra của một nguồn gồm bốn thứ: **đúng khuôn** (qua bộ kiểm hợp đồng), **tươi** (trong hạn độ tươi của nguồn), **đủ**
