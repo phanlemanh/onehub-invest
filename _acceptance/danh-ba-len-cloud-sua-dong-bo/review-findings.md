@@ -41,4 +41,11 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
+- **COMMENT của bốn bảng chiếu mất sau lần làm tươi đầu tiên (mang từ vòng 1, bằng chứng 2aa648a7; review vòng 2 không tìm lại, giám sát giao giữ trước người ký)**
+  Người dùng thấy gì: Chú thích mô tả bốn bảng danh bạ trong cơ sở dữ liệu sẽ biến mất sau lần làm tươi đầu tiên. Người dùng cuối không thấy gì, chỉ người vận hành đọc cơ sở dữ liệu mới thiếu mô tả.
+  Căn cứ: Hậu quả rất nhẹ: không mất dữ liệu, không ảnh hưởng người dùng cuối, và ghi mô tả ở chỗ khác là việc rẻ.
+  file: `db/migrations/175_ban_chieu_tinh_san.sql`
+  severity: low
+  Đề xuất: known-limits
+
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

@@ -1,31 +1,7 @@
 {
-  "feature_plain": "Sửa hai chỗ làm lượt áp DN4 ngày 16/12 phải lùi: danh bạ lên cloud được tính sẵn trên máy thu để lượt đồng bộ không quá 25 phút, và bộ soát mã nguồn thôi coi số tầng là mã dự án — để lần áp lại đưa được toà, căn lên API cho đối tác.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ giữ bốn bảng danh bạ (tên toà, căn, mã băm, số tin theo toà) tính sẵn trên máy thu, khớp từng dòng với cách tính hiện nay."},
-    {"id": "AC-2", "p": "Sẽ làm tươi bằng cách dựng bản mới bên cạnh rồi đổi chỗ trong vài giây — người đang đọc không bị khoá; thiếu khoá băm thì từ chối, không đổi gì."},
-    {"id": "AC-4", "p": "Sẽ tự làm tươi trong job đồng bộ khi bản chiếu cũ hơn 20 giờ, chạy SAU lượt đồng bộ; làm tươi hỏng chỉ ghi cảnh báo, không làm hỏng lượt đồng bộ."},
-    {"id": "AC-5", "p": "Sẽ cho qua số tầng trùng một mã dự án ngắn toàn chữ số, nhưng vẫn chặn mã số dài hơn số tầng thật, mã có chữ cái, và mã dự án viết trần trong tên toà."},
-    {"id": "AC-6", "p": "Sẽ đo trên bản chép ở M5 một lượt đồng bộ đủ năm bảng danh bạ, ghi số phút làm tươi và tổng ước dưới trần 25 phút, trước khi xin áp lại."}
+  "feature_plain": "Danh bạ dự án, toà, căn lên cloud nhanh trở lại: máy thu tính sẵn bốn bảng chiếu, làm tươi theo tuổi, lượt đồng bộ đo được dưới trần 25 phút.",
+  "decisions": [
+    {"id": "E10", "q": "Hồ sơ áp có đủ năm thứ cho từng bước, số khớp tệp đo?", "why": "Ba người chấm đều đề xuất Đạt: năm bước đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm; số bước 1–3 khớp lượt đo trên M5; bước 4–5 ghi rõ không có số trong tệp đo và trích tờ áp DN4."}
   ],
-  "wont_do": [
-    {"id": "AC-3", "p": "Sẽ KHÔNG đọc bản tính chậm hay bản chưa làm tươi khi đồng bộ: bỏ qua bốn bảng ấy kèm một dòng nêu lý do, cloud giữ dữ liệu cũ."},
-    {"id": "AC-7", "p": "Sẽ KHÔNG làm đỏ các bộ kiểm DN4 đã ký (danh bạ, đồng bộ, API)."},
-    {"id": "OOS-1", "p": "Chưa gửi bốn bảng chỉ khi có bản mới, chưa viết lại phép tính cho nhanh."},
-    {"id": "OOS-2", "p": "Không đổi bảng toà của VT1, không làm tươi theo từng lượt nạp, không thêm lịch chạy nền mới."},
-    {"id": "OOS-3", "p": "Không đổi cấu trúc trên cloud — bốn bảng và quyền đã có từ 16/12."},
-    {"id": "OOS-4", "p": "Không tự áp lên máy thu, đồng bộ thật, đặt khoá Vercel hay deploy — mỗi việc cần lời riêng của anh theo ap.md."}
-  ],
-  "coverage_plain": [
-    {"i": 0, "p": "Mọi trạng thái của máy thu (chưa áp, áp dở, chưa làm tươi, đã làm tươi, làm tươi quá cũ) đều có cách xử lý đo được — AC-3, AC-4."},
-    {"i": 1, "p": "Cả đường đi từ cách tính tới lượt đồng bộ và bộ soát đều có phép đo — AC-1, AC-2, AC-3, AC-5, AC-6."},
-    {"i": 2, "p": "Các ca lỗi (thiếu khoá băm, đọc giữa lúc làm tươi, làm tươi hỏng, số tầng trùng mã, mã lẫn vào tầng hay tên toà) đều có ca kiểm hai chiều — AC-2, AC-5."},
-    {"i": 3, "p": "Thời gian làm tươi và một lượt đồng bộ trọn đo trên dữ liệu thật ở M5 — AC-6."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Việc bỏ mọi mã số khỏi phép soát cột tầng là nới cổng chặn mã nguồn — đã chuyển thành câu hỏi cho anh (Hỏi-1), khuyên chỉ miễn mã ngắn bằng số tầng thật, có ca kiểm mã số dài phải bị chặn."},
-    {"i": 1, "p": "Phép kiểm «không khoá người đọc» có thứ tự sai nên không bao giờ đỏ — đã viết lại: đọc chen giữa lúc làm tươi phải ra bản cũ trong 2 giây, và bản làm tươi kiểu cũ phải đỏ."},
-    {"i": 2, "p": "Lối giữ danh bạ sống mỗi lượt (viết lại phép tính cho nhanh) chưa được nêu — đã đưa vào Hỏi-2 làm lối khác kèm giá."},
-    {"i": 3, "p": "Người chấm hồ sơ áp không có số đo thật của M5 để đối chiếu — đã cho phép đo ghi tệp số, hồ sơ áp phải chép đúng số từ tệp ấy."},
-    {"i": 4, "p": "Hệ số quy đổi tốc độ M5 sang máy thu là số cố định — đã đổi thành số đo được từ tám lượt đồng bộ thật, lấy số lớn hơn."}
-  ]
+  "scope_plain": "Những việc cắt ra khỏi vòng này đã ghi ở Cổng Phạm vi; ba việc chạy thật (sync, khoá Vercel, deploy) vẫn chờ lời riêng của anh."
 }

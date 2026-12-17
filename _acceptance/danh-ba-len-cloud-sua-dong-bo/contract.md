@@ -5,7 +5,7 @@ slug: danh-ba-len-cloud-sua-dong-bo
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-17
 design_doc: docs/superpowers/specs/2026-12-17-danh-ba-len-cloud-sua-dong-bo-design.md
