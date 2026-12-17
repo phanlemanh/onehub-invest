@@ -7,7 +7,7 @@ reason: "Mọi eval máy và tám suite xanh ở e766bea1 trên M5; E8 xanh trê
 verified_by: phiên chấm M5 (M5.AC1), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS 08/12 (cổng tải 1′ < 9, < 3 làn); E8 phiên U2 trên Mac mini dưới s4; giám khảo cham-doc ngữ cảnh mới cho E8b, E9; soát mã bằng tác tử ngữ cảnh mới ở aee5d1b4
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 42cf60d1fbc1fba10ec765cadadcc2fb6313131c
+verified_commit: df18ec9ecbac3bcd1286c5686ff6a78360902797
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -295,3 +295,7 @@ sha: 2c7ae966564c8d1e2377932d9a6cf16a0b2732ee · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 3 — 2026-12-16, do AC5 khuôn trả lời cổng ảnh đổi một ca của AC1 (ô ma trận quote rỗng) và AC4 (vế Haiku AC4-AC-2)
 run_id: repin-20261216T130129Z-19992
 sha: 42cf60d1fbc1fba10ec765cadadcc2fb6313131c · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
+
+### Re-pin lần 4 — 2026-12-17, do AC5 khuôn trả lời cổng ảnh vòng 2 đổi cong-anh.ts (khối JSON hỏng cạnh object đọc được thì đóng)
+run_id: repin-20261216T231601Z-39243
+sha: df18ec9ecbac3bcd1286c5686ff6a78360902797 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
