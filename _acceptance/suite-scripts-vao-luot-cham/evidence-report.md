@@ -127,6 +127,8 @@ human_signoff:
 
 ## Known limits
 
+- E7 (AC-7): lệnh đã chuyển sang khoá config `executors.test.sstl_scripts_ci` — nguyên byte chuỗi anh duyệt sáng 17/12 («Duyệt đổi E7»), phép đo không đổi, chỉ đổi chỗ viết vì kit 2.37.0 không bỏ nháy kép của cmd nội dòng (lượt ghim 17/12 thoát 127). Ghi ở decisions d-20261217T144516Z-45.
+
 ## Ngoài hợp đồng
 
 ## Analyst
