@@ -14,7 +14,15 @@ HEAD_SHA=$(git -C "$GOC" rev-parse HEAD)
 TAM=$(mktemp -d); WT="$TAM/wt"
 trap 'git -C "$GOC" worktree remove --force "$WT" >/dev/null 2>&1; rm -rf "$TAM"' EXIT
 git -C "$GOC" worktree add -q --detach "$WT" "$SHA" || { echo "tai-hien: ĐỎ — không dựng được worktree $SHA"; exit 1; }
-bash "$GOC/scripts/dung-worktree-cham.sh" "$WT" --khong-tsc >/dev/null 2>&1
+DUNG=$(bash "$GOC/scripts/dung-worktree-cham.sh" "$WT" --khong-tsc 2>&1)
+# Lock của đỉnh cũ lệch checkout chính → dung-worktree-cham không nối node_modules (thoát 3); không cài thì lệnh
+# của HEAD không nạp được gói từ cây cũ và thoát 2 trước khi chạy test (lượt ghim 16/12, Mạnh chọn «npm ci khi lock
+# lệch»). Cài vào chính worktree tạm, không chạm checkout chính.
+for d in $(printf '%s\n' "$DUNG" | sed -n 's/^  lock lệch: \([^ ]*\) .*/\1/p'); do
+  (cd "$WT/$d" && npm ci --no-audit --no-fund --loglevel=error >/dev/null 2>&1) \
+    || { echo "tai-hien: ĐỎ — #$1 ($SHA): npm ci ở $d của worktree tạm thất bại"; exit 1; }
+  echo "tai-hien: lock lệch ở $d — đã npm ci trong worktree tạm"
+done
 OUT=$(node "$GOC/scripts/suite-neu-doi.mjs" --chay-scripts --root "$WT" 2>&1); RC=$?
 echo "== #$1 · đỉnh $SHA · lệnh @${HEAD_SHA:0:9} · thoát $RC"
 echo "$OUT" | tail -1

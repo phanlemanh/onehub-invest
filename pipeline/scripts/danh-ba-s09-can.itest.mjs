@@ -279,7 +279,7 @@ test("AC-4 chiều đỏ: đúc nhầm một toà mới cho toà chưa nối th�
   writeFileSync(join(LIB, ten), ma.replace(cho, `let co = coSan.get(toaId) ?? null;
     if (!co && toaId === "q43-t4-chua-noi") {
       const k = taoKhoa("bld");
-      await c.query("INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) SELECT $1::text, region_node_id, 'urn:onehub:upi:1:VN:' || iso_region || ':' || $1::text, iso_region, 'mot_loi_khai' FROM buildings LIMIT 1", [k]);
+      await c.query("INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) SELECT $1::text, region_node_id, 'urn:vnre:upi:1:VN:' || iso_region || ':' || $1::text, iso_region, 'mot_loi_khai' FROM buildings LIMIT 1", [k]);
       co = { bk: k, coNguonKhac: false, truc: new Map(), theoKhoa: new Map(), khongTruc: new Map(), daCo: new Map(), chiS09: new Set() };
     }`));
   let hong;

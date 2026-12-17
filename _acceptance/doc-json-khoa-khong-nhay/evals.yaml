@@ -1,0 +1,54 @@
+schema_version: 1
+feature_slug: doc-json-khoa-khong-nhay
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ac6_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-ac6.test.ts]
+    expected: "exit 0; ca «AC6-AC-1 …» xanh trên ma trận viết trước, mỗi ô một assert, số assert bằng số ô: mẫu sạch rồi {giay_to: true, lo_nguon: false, quote: \"cmnd\",} (thừa phẩy); {giay_to: true, … hỏng rồi mẫu sạch; mẫu sạch rồi {\\n  giay_to: true … hỏng; mẫu sạch rồi {_giay_to: true, $x: 1,}; mẫu sạch rồi {giấy_tờ: true, lo_nguồn: false,} (khoá có dấu) → docJson trả null. Chiều đỏ trên cùng ma trận: bộ đọc vòng 2 của AC5 (chỉ nhận nháy kép, chép làm hàm trong test) trả object mẫu sạch ở ô «mẫu sạch rồi khoá trần thừa phẩy» và ô «khoá có dấu» — ca ghim «AC6-AC-1 bộ đọc AC5 không mở ở ô khoá trần» nếu nó lại đóng (thước mù); ca chính ghim «AC6-AC-1 khối khoá trần hỏng mà không đóng» khi docJson trả object. Bản chép bộ đọc AC5 qua đối chứng trong cùng ca: chạy trên ma trận AC5-AC-4 và AC5-AC-7 (chép nguyên vào tệp test, 21 ô: 15 ô AC5-AC-4 và 6 ô AC5-AC-7) phải ra đúng kết quả AC5 ở mọi ô, số assert bằng số ô, ghim «AC6 bản chép bộ đọc AC5 lệch»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ac6_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-ac6.test.ts]
+    expected: "exit 0; ca «AC6-AC-2 …» xanh trên ma trận viết trước: mẫu sạch rồi {'giay_to': true, 'quote': 'cmnd',}; {'giay_to': true, 'quote': 'a}b'} rồi mẫu sạch; {'giay_to': true hỏng rồi mẫu sạch → null. Chiều đỏ: bộ đọc vòng 2 của AC5 trả object mẫu sạch ở ô nháy đơn đầu — ghim «AC6-AC-2 bộ đọc AC5 không mở ở ô nháy đơn»; ca chính ghim «AC6-AC-2 khối nháy đơn hỏng mà không đóng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ac6_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-ac6.test.ts]
+    expected: "exit 0; ca «AC6-AC-3 …» xanh: mẫu sạch rồi {`giay_to`: true, `quote`: \"cmnd\"} (khoá backtick) → null; mẫu sạch rồi {1: 2, \"giay_to\": true,} (khoá số đứng đầu) → null, thông điệp ghim «AC6-AC-3 khối mang tên khoá khuôn mà không đóng»; {giay_to: false, lo_nguon: false, quote: \"\"} một mình → null; {'giay_to': false, 'lo_nguon': false, 'quote': ''} một mình → null; đối chứng dương cùng ca: {\"giay_to\": false, \"lo_nguon\": false, \"quote\": \"\"} một mình → object deepEqual. Thông điệp ghim «AC6-AC-3 bộ đọc nhận khuôn lỏng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ac6_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-ac6.test.ts]
+    expected: "exit 0; ca «AC6-AC-4 …» xanh: «xem {ngoặc} » + object; «{không phải json} » + object; «{lưu ý: xem ảnh} » + object; object + « {ngoặc}» → trả object deepEqual (mỗi ô một assert, thông điệp ghim «AC6-AC-4 ngoặc chữ thường bị đóng nhầm»). Ca AC5-AC-4 và AC5-AC-7 của agent/tests/cong-anh-khuon.test.ts chạy trong E6 giữ nguyên kỳ vọng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ac6_thuan
+    layer: backend-effect
+    paths: [agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.mjs, agent/tests/cong-anh-ac6.test.ts]
+    expected: "exit 0; ca «AC6-AC-5 …» trong agent/tests/cong-anh-ac6.test.ts import kiemCong, CAN_CU_LOI từ pipeline/lib/anh-cong-khai.mjs, gọi kiemCong với goiModel = (than) => hoiCong(than, {recordCall}) không tiêm model, AI_GATEWAY_BASE_URL trỏ Gateway giả 127.0.0.1: lời trả «mẫu sạch rồi khối khoá trần cờ true thừa phẩy» finishReason stop → ket_qua loi_model, quote === CAN_CU_LOI.sai_khuon; lời trả «khối nháy đơn cờ true hỏng rồi mẫu sạch» → loi_model. Đối chứng dương cùng Gateway giả: chỉ mẫu sạch JSON → cong_khai. Thông điệp ghim «AC6-AC-5 khoá không nháy mà cổng mở»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    layer: backend-effect
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh.test.ts, agent/tests/cong-anh-khuon.test.ts, pipeline/lib/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai.test.mjs, pipeline/lib/anh-cong-khai-khuon.test.mjs]
+    expected: "exit 0; mọi ca của pipeline/lib/anh-cong-khai.test.mjs, pipeline/lib/anh-cong-khai-khuon.test.mjs, agent/tests/cong-anh.test.ts, agent/tests/cong-anh-khuon.test.ts xanh (`ℹ fail 0` ở cả hai lệnh node --test; output in tên bốn tệp). Phần «không tệp nào đổi» đo ở E7."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ac6_test_cu_khong_doi
+    paths: [agent/tests/cong-anh.test.ts, agent/tests/cong-anh-khuon.test.ts, pipeline/lib/anh-cong-khai.test.mjs, pipeline/lib/anh-cong-khai-khuon.test.mjs]
+    expected: "exit 0; git diff --exit-code từ đầu nhánh AC5 91de1e894864c9345ce58b1874d8bee204d5085b tới HEAD trên đúng bốn tệp test cổng ảnh không in dòng nào — vòng không sửa kỳ vọng ca cũ. Chiều đỏ (soát tay ở S3, ghi trong sổ): sửa một ký tự ở agent/tests/cong-anh-khuon.test.ts trên cây làm việc → lệnh thoát 1 và in tên tệp. Giới hạn: lấy main sau khi #787 gộp mà main có PR khác đổi bốn tệp này thì E7 đỏ dù vòng không sửa — đọc diff trước khi kết luận."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

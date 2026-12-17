@@ -1,0 +1,20 @@
+$ cd app && bash ../db/db-thu.sh oneinvest_suite_app --chay env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-concurrency=1 tests/doi-chieu-dem-dai.test.tsx
+# DATABASE_URL db=oneinvest_suite_gc3r_dtd
+# sha 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65 · bắt đầu 2026-12-05T17:20:35Z · tải 5.19/5.71 ·  0:20  up 12 days,  5:24, 2 users, load averages: 5.19 5.71 7.59
+✔ DTD-1 câu đếm: bản không dải giữ nguyên chữ cũ, bản có dải đọc offer_area_band (0.339834ms)
+vn-hanoi sale: tin chỉ có dải 72
+vn-hanoi rent_lt: tin chỉ có dải 190
+vn-hcmc sale: tin chỉ có dải 203
+vn-hcmc rent_lt: tin chỉ có dải 1330
+✔ DTD-2 DB có dải: đếm mặc định khớp đường công khai; câu đếm bỏ dải đỏ đúng bằng số tin chỉ có dải (3683.305167ms)
+✔ DTD-3 trong ảnh chụp của thước đường đọc chạy trên client thước; ngoài ảnh chụp tắt JIT trên client riêng; bản phá gỡ rào đỏ (1379.459542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6059.744666
+# xong 2026-12-05T17:20:41Z · tải lúc xong 5.69/5.80 ·  0:20  up 12 days,  5:24, 2 users, load averages: 5.69 5.80 7.60
+__EXIT=0 · 6s

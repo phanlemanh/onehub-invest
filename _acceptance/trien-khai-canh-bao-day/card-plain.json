@@ -1,0 +1,2 @@
+{"feature_plain":"Máy thu tự gửi cảnh báo mỗi 5 phút: khi S03 đứng, Postgres tắt, model hỏng hay job lỗi, một issue mở ở kho riêng tư điều phối, nhắc lại khi còn đỏ và tự đóng khi hồi.",
+"decisions":[{"id":"E7","q":"Hồ sơ áp và runbook đủ để ZV cài, diễn tập, gỡ an toàn không?","why":"Máy đọc đủ 13/13 ý: năm thứ của hồ sơ áp, bốn bước diễn tập, tạm dừng job thật, runbook token không giao token cho agent."}]}

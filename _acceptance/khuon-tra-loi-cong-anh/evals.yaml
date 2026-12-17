@@ -1,0 +1,63 @@
+schema_version: 1
+feature_slug: khuon-tra-loi-cong-anh
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai-khuon.test.mjs, pipeline/lib/anh-cong-khai.test.mjs]
+    expected: "exit 0; ca «AC5-AC-1 …» xanh trên ma trận viết trước bảy ô (false,false,\"\") và (false,false,\"   \") → cong_khai với quote === CAN_CU_SACH; (true,false,\"\"), (false,true,\"\"), (true,true,\" \") → loi_model với quote === CAN_CU_LOI.sai_khuon; (false,false,\"phòng\") → cong_khai với quote \"phòng\"; thiếu khoá quote → loi_model; số assert bằng số ô. CAN_CU_SACH so với chữ ghim trong test «không thấy giấy tờ hay dấu nguồn». Chiều đỏ trên cùng ma trận: bản sao mô-đun dưới thư mục tạm với phép kiểm quote rỗng gốc (đòi quote khác rỗng mọi lúc) làm ô ảnh sạch ra «AC5-AC-1 ảnh sạch quote rỗng: loi_model, cần cong_khai»; bản sao bỏ phép kiểm quote rỗng làm ô có cờ true ra «AC5-AC-1 cờ true quote rỗng: giay_to, cần loi_model»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    paths: [pipeline/lib/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai-khuon.test.mjs]
+    expected: "exit 0; ca «AC5-AC-2 …» xanh: CAU_HOI_CONG chứa nguyên văn chuỗi ghim trong test «hai cờ đều false thì quote là chuỗi rỗng \"\"» và «không thêm chữ nào ngoài object»; object mẫu ảnh sạch dựng đúng như dòng dạy ({\"giay_to\": false, \"lo_nguon\": false, \"quote\": \"\"}) qua kiemCong ra cong_khai. Chiều đỏ: chuỗi CAU_HOI_CONG cũ (bản AC1, chép làm hằng trong test) không chứa dòng luật → ca đối chứng khẳng định bộ kiểm trả «AC5-AC-2 câu hỏi thiếu luật quote rỗng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-khuon.test.ts, agent/tests/cong-anh.test.ts, agent/src/enrich/doc-gop-s03/cau-hinh.ts]
+    expected: "exit 0; ca «AC5-AC-3 …» xanh: Gateway giả 127.0.0.1 nhận ba yêu cầu (hoiCong không tiêm model, AI_GATEWAY_BASE_URL trỏ Gateway giả, khoá «khoa-gia»); thân Haiku: reasoning === \"none\", không có khoá temperature, maxOutputTokens === 1024; thân DeepSeek: reasoning === \"none\", temperature === 0, maxOutputTokens === 1024; thân GLM: không có khoá reasoning, temperature === 0, maxOutputTokens === 1024; providerOptions mỗi thân deepEqual literal cờ AC4 viết trong test (DeepSeek thêm only [\"baseten\"]). Các giá trị so với chữ ghim trong test, không đọc từ module. Chiều đỏ: bộ kiểm tham số chạy trên bản sao thân Haiku có thêm temperature 0 → «AC5-AC-3 haiku còn temperature»; bản sao bỏ reasoning → «AC5-AC-3 haiku thiếu reasoning none»; bản sao maxOutputTokens 200 → «AC5-AC-3 haiku trần token 200, cần 1024». Ca AC4-AC-2 của tệp cũ xanh với vế Haiku đổi thành reasoning === \"none\" (Hỏi-1)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-khuon.test.ts]
+    expected: "exit 0; ca «AC5-AC-4 …» xanh trên ma trận viết trước, mỗi ô một assert, số assert bằng số ô: object trần; rào ```json…```; rào ``` không nhãn; chữ trước object; chữ sau object có {ngoặc}; quote chứa } và {; object trên nhiều dòng; chữ trước có {không phải json} rồi mới tới object → trả object deepEqual mong đợi; hai object liền nhau; object mẫu ảnh sạch rồi object {giay_to: true…} → null (ghim «AC5-AC-4 nhiều object mà không đóng»); không có object; chỉ có mảng [false,false]; JSON cắt dở ({\"giay_to\": false, \"lo_ng); chuỗi rỗng → null. Chiều đỏ: bộ bóc cũ (regex \\{[\\s\\S]*\\}, chép làm hàm trong test) chạy trên cùng ma trận phải sai ít nhất ô «chữ sau object có {ngoặc}» và ô «chữ trước có {không phải json}» — ca ghim thông điệp «AC5-AC-4 bộ bóc cũ không sai ô …» nếu bộ bóc cũ lại đúng (thước mù)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-khuon.test.ts]
+    expected: "exit 0; ca «AC5-AC-5 …» xanh: Gateway giả trả finishReason {unified: \"length\"} với chữ JSON dở → hoiCong không ném, trả null, recordCall nhận đúng một dòng {ok: false, loi: \"het_token_ra\"}; finishReason length với một object trọn rồi đuôi chữ bị cắt → cũng trả null và cùng dòng sổ; Gateway giả trả finishReason stop với object đúng → một dòng {ok: true, loi: null}. Cặp hai chiều trên cùng Gateway giả, cùng ảnh, cùng câu hỏi; thông điệp ghim «AC5-AC-5 hết token mà sổ ghi ok:true»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    layer: backend-effect
+    paths: [agent/src/agents/cong-anh.ts, pipeline/lib/anh-cong-khai.mjs, agent/tests/cong-anh-khuon.test.ts, agent/tests/cong-anh.test.ts, pipeline/lib/anh-cong-khai.test.mjs]
+    expected: "exit 0; ca «AC5-AC-6 …» trong agent/tests/cong-anh-khuon.test.ts import kiemCong, CAN_CU_SACH, CAN_CU_LOI từ pipeline/lib/anh-cong-khai.mjs và gọi kiemCong với goiModel = (than) => hoiCong(than, {recordCall}) không tiêm model: Gateway giả trả \"```json\\n{\\\"giay_to\\\": false, \\\"lo_nguon\\\": false, \\\"quote\\\": \\\"\\\"}\\n```\" finishReason stop → ket_qua cong_khai, quote === CAN_CU_SACH; Gateway giả trả \"{\\\"giay_to\\\": false, \\\"lo_ng\" finishReason length → ket_qua loi_model, quote === CAN_CU_LOI.sai_khuon, sổ một dòng loi het_token_ra. Gateway giả trả object mẫu sạch rồi object giay_to true → loi_model (không bao giờ cong_khai). Ma trận ACT-AC-4 của AC1 vẫn đủ 13 ô, ô «sai khuôn: quote rỗng» đổi thành «sai khuôn: quote rỗng khi có cờ true» và vẫn ra loi_model. Đồng thời mọi ca còn lại của pipeline/lib/anh-cong-khai.test.mjs (ACT-AC-3, ACT-AC-4, AC2) và agent/tests/cong-anh.test.ts (ACT-AC-4, AC4-AC-1, AC4-AC-3, AC4 tiêm, AC4 lỗi) xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    layer: backend-effect
+    paths: [pipeline/lib/anh-cong-khai.mjs]
+    expected: "exit 0; nhánh đổi pipeline/lib/anh-cong-khai.mjs (vùng pipeline/lib/** của suite pipeline_that) nên suite-neu-doi kích pipeline_that (ca dữ liệu thật trên bản chép); `ℹ fail 0` — luật quote rỗng và câu hỏi mới không làm đỏ ca dữ liệu thật nào. Khai ở đây để lượt chấm nhận long_running 180 (giám sát yêu cầu 16/12, khuôn E17 của DN4); thêm sau Cổng Phạm vi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.ac5_thuan
+    layer: backend-effect
+    paths: [agent/src/agents/cong-anh.ts, agent/tests/cong-anh-khuon.test.ts, pipeline/lib/anh-cong-khai.mjs]
+    expected: "exit 0; ca «AC5-AC-7 …» xanh trên ma trận viết trước, mỗi ô một assert: mẫu sạch rồi object cờ true thừa dấu phẩy cuối; mẫu sạch rồi object cờ true thiếu ngoặc đóng; khối JSON hỏng trước object sạch → docJson trả null; chữ thường có {ngoặc} rồi object → vẫn trả object (ô của AC-4 giữ nguyên). Cùng Gateway giả: kiemCong → hoiCong với lời trả «mẫu sạch rồi object cờ true thừa phẩy», finishReason stop → loi_model, không cong_khai. Chiều đỏ: bộ bóc của vòng 1 (bỏ qua khối không parse được, chép làm hàm trong test) chạy trên cùng ma trận phải trả object mẫu sạch ở ô thừa phẩy — ca ghim «AC5-AC-7 bộ bóc vòng 1 không mở ở ô thừa phẩy» nếu nó lại đóng (thước mù); và ca chính ghim «AC5-AC-7 khối JSON hỏng mà không đóng» khi docJson trả object."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

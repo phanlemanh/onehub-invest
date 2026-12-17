@@ -13,7 +13,17 @@ const AC = process.argv[2];
 if (!/^AC-\d+$/.test(AC ?? "")) { console.error("dùng: dot-bien.mjs AC-n"); process.exit(2); }
 const E = `E${AC.slice(3)}`;
 
-/** [AC, tên, [[tệp tương đối gốc kho, chuỗi tìm (đúng một lần), chuỗi thay], …], thông điệp ghim] */
+/** Đầu khối DO vá unit_data_level() — đúng một lần trong 129 và một lần trong lui-129.sql. */
+const DAU_KHOI_UDL = "DO $va$\nDECLARE\n  d text := pg_get_functiondef('unit_data_level()'::regprocedure);";
+/** Khối lùi unit_data_level() chép nguyên văn từ probes/lui-129.sql (từ đầu khối tới «END $va$;»). */
+function khoiLuiUdl() {
+  const s = readFileSync(join(import.meta.dirname, "lui-129.sql"), "utf8");
+  const i = s.indexOf(DAU_KHOI_UDL), j = s.indexOf("END $va$;", i);
+  if (i < 0 || j < 0 || s.indexOf(DAU_KHOI_UDL, i + 1) >= 0) throw new Error("lui-129.sql: không thấy đúng một khối lùi unit_data_level()");
+  return s.slice(i, j + "END $va$;".length);
+}
+
+/** [AC, tên, [[tệp tương đối gốc kho, chuỗi tìm (đúng một lần), chuỗi thay hoặc hàm trả chuỗi thay], …], thông điệp ghim] */
 const DB = [
   ["AC-1", "trả lại dòng loại hình của luật", [["agent/src/agents/enrich-text.ts",
     "  // NB10 AC-1: không đưa loại hình",
@@ -64,8 +74,12 @@ const DB = [
   ["AC-7", "đạt mà không thôi cờ", [["db/migrations/129_ghi_tam_lo.sql",
     "UPDATE enrichment_proposals SET ghi_tam = false WHERE lo_id = p_ma AND ghi_tam;", "PERFORM 1;"]],
     /AC-7 lô đạt mà giá trị còn cờ hoặc bị rút/],
+  // HT63: DB đã áp 129 thì khối vá unit_data_level() thấy dấu «129 (NB10 AC-8)» và bỏ qua — đột biến chỉ trong tệp 129 không
+  // vào được hàm đang chạy (thước xanh giả). Bản đột biến chèn khối LÙI của chính probes/lui-129.sql (vá ngược, chỉ khi có dấu)
+  // ngay trước khối vá: DB đã áp → lùi rồi vá bằng thân đột biến; DB chưa áp → khối lùi tự bỏ qua. Mã thật không đổi.
   ["AC-8", "bỏ điều kiện ghi tạm ở B3", [["db/migrations/129_ghi_tam_lo.sql",
-    "AND ep.status = 'applied' AND ep.ghi_tam)", "AND ep.status = 'applied' AND ep.ghi_tam AND false)"]],
+    "AND ep.status = 'applied' AND ep.ghi_tam)$q$;", "AND ep.status = 'applied' AND ep.ghi_tam AND false)$q$;"],
+    ["db/migrations/129_ghi_tam_lo.sql", DAU_KHOI_UDL, () => `${khoiLuiUdl()}\n\n${DAU_KHOI_UDL}`]],
     /AC-8 căn lên bậc nhờ loại hình ghi tạm/],
   ["AC-9", "áp corroborated khi ô dừng", [["agent/src/enrich/run.ts",
     ': o.oDung.has(r.field) ? "o-dung" : null;', ': null;']], /AC-9 áp corroborated khi ô dừng/],

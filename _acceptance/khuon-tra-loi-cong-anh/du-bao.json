@@ -1,0 +1,30 @@
+{
+  "ngay_tinh": "2026-12-16",
+  "hang": {
+    "ma": "AC5",
+    "gio_may": [
+      0.7,
+      6.51
+    ],
+    "phan_tram": 2.82
+  },
+  "moc": {
+    "ten": "MS5c-sau — phần sau của MS5c",
+    "bat_dau": "2026-12-25",
+    "hoan_tat": "2026-12-27",
+    "gio_may": [
+      10.2,
+      54.62
+    ],
+    "gio_cho": 9.6,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "SV2",
+      "CG12m",
+      "AC2",
+      "AC3",
+      "AC5"
+    ]
+  }
+}

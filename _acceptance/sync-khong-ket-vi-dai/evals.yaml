@@ -1,0 +1,126 @@
+schema_version: 1
+feature_slug: sync-khong-ket-vi-dai
+evals:
+  - id: E1
+    criterion: AC-1
+    layer: backend-effect
+    executor: script
+    cmd: config:executors.script.ht64_db
+    expected: "exit 0; ca HT64-AC-1/* trên cụm dùng một lần: cấy tin S03 căn hộ qua đường ghi thật của pipeline (như ca GC2-AC-1), chạy ghiDai write → đúng một dòng ops_audit mới action 'dtsr:dai', detail.remaining = count(*) của view offer_area_band đọc bằng câu độc lập sau lượt, detail.chan mỗi phần tử có o, ly_do ∈ {duoi-nguong, vung-dem, ca-loai}, trung, n; detail.bang có đủ ô của bảng thử ngược; detail.luat là tên luật đang dùng. Lượt write: false → 0 dòng mới (đối chứng). Chiều đỏ cùng fixture: ghi remaining bằng số đếm TRƯỚC giao dịch → ca nêu «remaining lệch view sau commit»"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/tests/dien-tich-suy-ra-so.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.script.ht64_sync
+    expected: "exit 0; ca HT64-AC-2/* là ma trận viết trước trên shrinkVerdict (hàm thuần), cloud 2.948: (1) local 460, sổ dtsr:dai 2 giờ trước remaining 460 → ok, reason nêu dtsr:dai; (2) local 450 remaining 460 → ok (≥ 90 %); (3) local 400 remaining 460 → dừng, thông điệp «local tụt offer_area_band»; (4) không sổ → dừng; (5) sổ 25 giờ trước → dừng; (6) bảng sale_offers local 100 cloud 1.000 có sổ dtsr:dai → dừng (sổ không miễn trừ bảng khác); (7) local 1.600 (≥ 50 %) không sổ → ok; (8) hai dòng sổ: cũ 20 giờ remaining 460, mới 1 giờ remaining 2.948, local 420 → dừng (chỉ dòng mới nhất được dùng). Tám ca, tám assert, mỗi ca dừng ghim chuỗi thông điệp. Chiều đỏ: bỏ khai offer_area_band khỏi SHRINK_AUDIT trên bản sao hàm → ca (1) đỏ nêu «dtsr:dai»"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-dai.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.script.ht64_sync
+    expected: "exit 0; ca HT64-AC-3/*: hàm chặn xoá của đường tăng dần (tách khỏi thân lượt ở S3, cùng chỗ gọi) với offer_area_band, sổ khoá 2.948, xoá 2.488: có sổ dtsr:dai khớp → đi tiếp; không sổ → ném PhaseError «xoá offer_area_band: … không tráo»; bảng khác xoá > 50 % có sổ dtsr:dai → vẫn ném. Chiều đỏ: hàm bỏ đọc sổ → ca «có sổ» đỏ"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-dai.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.script.ht64_ham
+    expected: "exit 0; ca HT64-AC-4/*: hàm phán ô chặn nhận bảng thử ngược + ô chặn của lượt trước; chuỗi sáu lượt một ô đủ mẫu 79,2 · 80,6 · 79,8 · 80,9 · 81,5 · 82,1 % với h chốt ở Hỏi-2 → ma trận bốn hàng viết trước: h = 1 → đổi một lần ở lượt 5; h = 2 → một lần ở lượt 6 (lượt 2, 4, 5 lý do vung-dem); h = 3 → không đổi; không đệm → ba lần (lượt 2, 3, 4) — đối chứng dương: thước bắt được lật. Hằng h đang chạy = lối Hỏi-2 chọn (một assert). Ô chưa bị chặn ở 80,5 % → phát. Chiều đỏ: bỏ vùng đệm → ca «đổi đúng một lần» đỏ nêu số lần đổi"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/lib/dien-tich-suy-ra-chan.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    layer: backend-effect
+    executor: script
+    cmd: config:executors.script.gc2_thu_nguoc
+    long_running: 30
+    expected: "exit 0; dien-tich-suy-ra-db.sh thu-nguoc trên bản chép DB máy thu chạy luật sau vòng (lối Hỏi-1 + vùng đệm), in bảng thử ngược và ô bị chặn kèm lý do; --kiem-phat thoát 0 — mọi ô đang phát ≥ 80 %. Chiều đỏ có sẵn của GC2 E6: ghi --khong-chan → --kiem-phat thoát 1 nêu ô dưới ngưỡng"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.script.ht64_ham
+    expected: "exit 0; ca HT64-AC-6/*: ma trận viết trước cho cả ba luật A, B, C trên bảng 11/12 (thuê trục 0/2, toà 149/192, phân khu 174/216; bán trục 411/456, toà 971/1.137, phân khu 500/570): A → {thuê:truc, thuê:toa, thuê:phan_khu}; B → {thuê:toa}; C → {thuê:truc, thuê:toa, thuê:phan_khu}; bán ∅ ở cả ba. Bảng đổi thuê trục 2/2: A → {thuê:toa}; B → {thuê:toa}; C → ba ô thuê, lý do ca-loai 325/410. Sáu tập, so bằng (deepStrictEqual), mỗi assert ghim tên luật + bảng. Hằng luật đang chạy = lối Hỏi-1 chọn (một assert). Chiều đỏ: đổi luật đang chạy sang lối khác → assert hằng đỏ nêu tên luật"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/lib/dien-tich-suy-ra-chan.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ht64_db
+    expected: "exit 0; ca HT64-AC-7/*: buocDienTichSuyRa trên cụm dùng một lần với một ô bị chặn → dòng nhật ký (log bắt được) nêu tên luật, ô kind:muc, lý do, trúng/thử, và «còn N dòng offer_area_band» với N = count view; không ô nào bị chặn → dòng «không ô nào bị chặn» kèm N. Chiều đỏ: bỏ số dòng khỏi dòng nhật ký → ca đỏ nêu «thiếu số dòng còn lại»"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/tests/dien-tich-suy-ra-so.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    layer: backend-effect
+    executor: script
+    cmd: config:executors.script.ht64_man
+    long_running: 45
+    expected: "exit 0; dien-tich-suy-ra-db.sh dem-man trên bản chép DB máy thu: ghi dải theo luật đang chạy (ghiDai write trên bản chép), rồi node pipeline/scripts/dien-tich-suy-ra.mjs --dem-man, in «thuê dài hạn S03 trên danh sách công khai: có số X · có dải Y · tổng X+Y» theo vế VISIBLE của app/src/lib/offers-public.ts (hằng giá, ngày, nguồn ẩn đọc từ cùng nguồn với cổng, không chép tay); chiều đỏ trong cùng lệnh: ghi dải với --khong-chan trên bản chép để Y > 0 (lệnh thoát 1 nếu Y vẫn 0), rồi câu đếm bỏ vế dải → Y = 0, lệnh thoát 1 nếu không ra 0. Số đo trước áp (11/12 14:42 giờ VN, script chỉ đọc): 714 · 0"
+    paths: [pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh, app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-2
+    layer: backend-effect
+    executor: script
+    cmd: config:executors.script.ht64_db
+    expected: "exit 0; ca HT64-AC-2/dau-cuoi trên cụm dùng một lần, không dòng sổ viết tay: cấy tin S03 qua đường ghi thật, ghiDai write lần một (dải đủ), rồi đổi mẫu cho một ô rơi dưới ngưỡng và ghiDai write lần hai (view co dưới 50 %) → câu tải sổ của sync (hàm sync dùng, tách ở S3) đọc đúng dòng dtsr:dai mới nhất, shrinkVerdict với cloud = số view lần một, local = số view lần hai → ok. Đối chứng cùng fixture: xoá dòng sổ lần hai → dừng nêu «local tụt offer_area_band»"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/tests/dien-tich-suy-ra-so.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-4
+    layer: backend-effect
+    executor: script
+    cmd: config:executors.script.ht64_db
+    expected: "exit 0; ca HT64-AC-4/dau-cuoi trên cụm dùng một lần: ghiDai write lượt một với một ô dưới 80 % → dòng sổ chan có ô ấy; đổi mẫu cho ô lên giữa 80 % và 80 % + h, ghiDai lượt hai → ô vẫn bị chặn lý do vung-dem (đọc từ dòng sổ thật lượt một, không truyền tay), view không có dải của ô; lượt ba lên ≥ 80 % + h → ô phát. Chiều đỏ: xoá dòng sổ lượt một trước lượt hai → ô phát ở lượt hai"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/tests/dien-tich-suy-ra-so.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ht64_sync
+    expected: "exit 0; toàn bộ pipeline/sync-cloud.test.mjs giữ xanh — kể cả «SD3 SHRINK_AUDIT thôi khai sellers» và ma trận chặn tụt bảng khác với SHRINK_MIN 0,5"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.gc2_test
+    expected: "exit 0; toàn bộ ca GC2 (dien-tich-suy-ra.itest.mjs) xanh, kể cả GC2-AC-4 (vòng đời phát biểu) và GC2-AC-6/nguong"
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sql/430_dien_tich_suy_ra.sql, pipeline/tests/dien-tich-suy-ra.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; nửa a bộ pipeline xanh trên nhánh, ca cũ của sync và dải suy ra không đỏ. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; nửa b bộ pipeline xanh trên nhánh. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — rào sổ và vùng đệm không làm đỏ ca nào dùng dữ liệu thật. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.agent
+    long_running: 40
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/dien-tich-suy-ra.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh]
+    expected: "exit 0; bộ test agent xanh (vùng agent gồm pipeline/**). Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (khuôn E7 của GC2, E9 của api-markets): suite-neu-doi kích suite này vì vùng HT64 chạm pipeline/lib/** và pipeline/*.mjs."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

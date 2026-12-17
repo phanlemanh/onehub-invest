@@ -1,0 +1,134 @@
+schema_version: 1
+feature_slug: so-nhom-tieu-de-mo-ta
+# Ca «ON19-AC-n». Ca DB ở pipeline/scripts/so-nhom-tieu-de.itest.mjs, ca route ở app/tests/so-nhom-tieu-de.test.tsx — cả hai
+# chạy trên cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong: DB trống dựng từ migration, gồm 142 của cây đang chấm).
+# Mỗi phép đo mới có cặp hai chiều trên cùng fixture: vật lành xanh, bản phá đỏ với thông điệp ghim tên ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.on19_db
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/scripts/so-nhom-tieu-de.itest.mjs]
+    expected: "exit 0; ca 'ON19-AC-1': lược đồ tạm dựng ở khuôn trước 142 với 4 đơn vị (S03 nhom, S05 nhom, S06 vung, S02 market) — chụp mọi cột cũ; chạy nguyên tệp 142 hai lần: information_schema có title, description (text, NULL) và meta_version (integer NOT NULL default 0); mọi dòng cũ title/description NULL, meta_version 0; mọi cột cũ và số dòng deepEqual ảnh chụp trước; bảng collection_unit_meta_history có; danh sách cột của view source_groups deepEqual trước migration; ảnh chụp sau lần 2 deepEqual sau lần 1. Đối chứng đỏ: bản sao 142 bỏ IF NOT EXISTS ở một ADD COLUMN thì lần chạy thứ hai ném, ca đỏ nêu 'ON19-AC-1'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.on19_db
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/scripts/so-nhom-tieu-de.itest.mjs]
+    expected: "exit 0; ca 'ON19-AC-2': UPDATE original_name sang chữ khác và sang NULL đều ném, thông điệp chứa 'collection_units_khoa_ten_goc', dòng deepEqual trước; dòng có original_name NULL thì đặt giá trị được; UPDATE name, note, title trên cùng dòng chạy và đổi đúng cột. Đối chứng đỏ: bản sao 142 bỏ trigger khoá tên gốc thì ca đỏ nêu 'ON19-AC-2 khoá tên gốc'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2b
+    criterion: AC-2
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_on19s --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/so-nhom-doi-chung.mjs
+    long_running: 30
+    paths: [db/migrations/048_so_nhom_mot_noi.sql, db/migrations/142_*.sql, pipeline/scripts/so-nhom.itest.mjs, pipeline/scripts/so-nhom-fixture.mjs, _acceptance/so-nhom-tieu-de-mo-ta/probes/so-nhom-doi-chung.mjs]
+    expected: "exit 0, in 'SO-NHOM DOI CHUNG OK'; hồi quy bộ ca SN-AC-* của PL12 đo bằng đối chứng (GS phán 01/12: ba ca SN-AC-1/2/10 đỏ sẵn trên main): tập ca đỏ trên nhánh — lược đồ tạm mang 142 áp sau 047 + 048 — là tập con của tập ca đỏ trên nền merge-base với main, cùng lệnh, tệp test không sửa (hồi quy: sync-don-vi, khai-so-nhom không đụng original_name). Đối chứng đỏ: bản nhánh bỏ cột note sau 142 phải sinh ca đỏ mới và probe gọi tên nó"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2c
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.so_nhom_app
+    paths: [app/src/lib/so-don-vi.ts, app/src/app/api/v1/ops/source-groups/route.ts, app/tests/so-nhom.test.tsx]
+    expected: "exit 0; mọi ca SN-AC-8, SN-AC-8b, SN-AC-9 của PL12 xanh (set-meta, đọc sổ, quyền không đổi)"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2d
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.on19_db
+    paths: [app/src/app/api/v1/ops/source-groups/route.ts, app/src/lib/che-do-thu.ts, app/src/lib/so-don-vi.ts, app/src/lib/so-nhom-tieu-de.ts, pipeline/don-nhom-hai-lan.mjs, pipeline/ha-bung-het-han.mjs, pipeline/khai-so-nhom.mjs, pipeline/sync-don-vi.mjs, scripts/s06-vung-moi/acceptance.mjs, pipeline/scripts/so-nhom-tieu-de.itest.mjs]
+    expected: "exit 0; ca 'ON19-AC-2 bên ghi': git grep -l các câu INSERT INTO/UPDATE collection_units|source_groups (ngoài test, _acceptance, docs, db/migrations) trên đỉnh nhánh deepEqual danh sách viết trước 9 tệp (8 tệp main + so-nhom-tieu-de.ts) — tệp lạ hay thiếu thì đỏ nêu tên; với từng tệp một assert: không câu SQL nào chứa original_name trong mệnh đề SET hay DO UPDATE SET (số assert = 9). Đối chứng đỏ: bản sao một tệp chèn 'SET original_name = $1' thì ca đỏ nêu tên tệp đó"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.on19_db
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/scripts/so-nhom-tieu-de.itest.mjs]
+    expected: "exit 0; ca 'ON19-AC-3': history có 2 dòng; UPDATE, DELETE, TRUNCATE đều ném thông điệp chứa tên trigger chỉ-thêm, count(*) vẫn 2; ma trận CHECK viết trước 6 phần tử (tiêu đề '' · ' a' · 121 ký tự · mô tả '' · 'a ' · 2001 ký tự) đều ném 23514 nêu đúng tên collection_units_title_chk / collection_units_description_chk, số assert = 6; tiêu đề 120 ký tự, mô tả 2000 ký tự ghi được (đối chứng dương). Đối chứng đỏ: bản sao 142 bỏ trigger TRUNCATE thì ca đỏ nêu 'ON19-AC-3 truncate'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.on19_app
+    layer: backend-effect
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/lib/so-don-vi.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/src/lib/api-surface.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    expected: "exit 0; ca 'ON19-AC-4' gọi POST thật của route với phiên vai ops: lần 1 {title A, description D, expectedVersion 0} → 200 version 1; lần 2 {title B, description D, expectedVersion 1} → 200 version 2; SELECT sổ: title B, meta_version 2, original_name deepEqual trước; ops_audit có đúng 2 dòng action 'unit.update_meta' detail.thao_tac 'set-title', dòng 2 from.title A to.title B; GET ?history=<mã> → 2 phần tử theo version giảm dần, [0].before.title = A, [1].before.title null, actor 'user:<id>'; ma trận loại đơn vị viết trước 3 phần tử (S03 nhom · S06 vung · S02 market) theo lối Hỏi-2 đã chọn ở Cổng Phạm vi (khuyến nghị: cả ba 200, version tăng; lối «chỉ nhóm»: vung, market 400 và sổ không đổi), số assert = 3. Đối chứng đỏ: bản thư viện bỏ INSERT history thì ca đỏ nêu 'ON19-AC-4 bản trước'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.on19_app
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    expected: "exit 0; ca 'ON19-AC-5' ma trận viết trước 8 phần tử → mã: version cũ 409 (body mang title, description, meta_version hiện tại) · tiêu đề 121 ký tự 400 · mô tả 2001 ký tự 400 · unitCode 'S03-N999' 404 · giá trị trùng 200 unchanged:true · thiếu expectedVersion 400 · expectedVersion -1 400 · thiếu unitCode 400; sau mỗi phần tử meta_version, count history, count audit deepEqual trước (số assert = 8 × 3); ca phụ: title '   ' → 200, sổ title NULL, thêm đúng một phiên bản; khoảng trắng hai đầu được cắt trước khi lưu. Đối chứng đỏ: bản thư viện bỏ so sánh expectedVersion thì phần tử 409 đỏ nêu 'ON19-AC-5 lệch phiên bản'; bản coi thiếu expectedVersion là bỏ qua bước so thì phần tử 'thiếu expectedVersion' đỏ nêu tên phần tử"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.on19_app
+    layer: backend-effect
+    paths: [app/src/lib/ops-access.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/src/lib/api-surface.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    expected: "exit 0; ca 'ON19-AC-6': không cookie → 401; phiên vai ngay dưới mức tối thiểu của unit.title_edit → 403; Authorization Bearer OPS_API_TOKEN → 403; vai đúng mức → 200 (đối chứng dương); sau ba ca từ chối sổ, history, audit deepEqual trước; QUYEN_OPS['unit.title_edit'].bearer === false. Đối chứng đỏ: bản route gọi kiemQuyen(req, 'ops.read') cho set-title thì ca bearer đỏ nêu 'ON19-AC-6 bearer'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6b
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.quyen_bon_vai
+    paths: [app/src/lib/ops-access.ts, app/tests/quyen-bon-vai.test.tsx]
+    expected: "exit 0; ma trận bốn vai liệt mọi khoá của QUYEN_OPS (gồm unit.title_edit) — khoá không có hàng ma trận thì đỏ nêu tên khoá"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.on19_app
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/lib/mask-source-names.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    expected: "exit 0; ca 'ON19-AC-7': fixture source_registry có real_name giả 'Nguonthu Demo' mã S0X; tiêu đề chứa 'nguonthu demo' (khác hoa thường, có dấu cách) → 400, body.error chứa 'S0X' và KHÔNG chứa 'nguonthu' (không phân biệt hoa thường); mô tả chứa tên → 400 như vậy; sổ, history, audit deepEqual trước; tiêu đề 'Nhóm Ocean Park căn hộ' (không khớp) → 200 (đối chứng dương). Đối chứng đỏ: bản thư viện bỏ bước findSourceNames thì ca đỏ nêu 'ON19-AC-7 tầng A'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.on19_app
+    layer: backend-effect
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/lib/so-don-vi.ts, app/tests/so-nhom-tieu-de.test.tsx]
+    expected: "exit 0; ca 'ON19-AC-8': làm hỏng lần INSERT ops_audit trong giao dịch (khuôn của so-nhom.test.tsx: trigger tạm trên lược đồ ca ném ở ops_audit) → set-title trả 500; sổ title, meta_version và count history deepEqual trước; gỡ trigger tạm rồi gọi lại → 200 (đối chứng dương); docSoDonVi trả mọi đơn vị kèm khoá title, description, meta_version đúng giá trị DB. Đối chứng đỏ: bản thư viện COMMIT trước INSERT audit thì ca đỏ nêu 'ON19-AC-8 cuốn lại'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.on19_ap
+    paths: [_acceptance/so-nhom-tieu-de-mo-ta/ap-may-thu.md, _acceptance/so-nhom-tieu-de-mo-ta/probes/ap.mjs, pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs]
+    expected: "exit 0, in 'ON19-AP OK'; probe đọc NGUYÊN VĂN mảng CLOUD_ALLOW của sync-cloud.mjs (rút bằng import, không regex chữ) và nội dung push-ops-facts.mjs: không phần tử/chuỗi nào chứa 'collection_unit_meta_history' hay 'collection_units'; ap-may-thu.md có đủ năm mục tiêu đề viết trước (Lệnh áp · Số chạy thử · Sao lưu trước · Cách lùi · Lệnh kiểm sau), khối lệnh của mục Lệnh áp nhắc đúng một tệp migration và là 142_*; thân mục Số chạy thử có ít nhất một con số đếm cạnh một khối lệnh; Cách lùi và Lệnh kiểm sau mỗi mục có ít nhất một khối lệnh không rỗng; Sao lưu trước có lệnh pg_dump. Đối chứng đỏ: probe chạy trên bản sao hồ sơ bỏ mục 'Cách lùi' thì thoát 1 in 'thiếu mục: Cách lùi'; bản sao giữ tiêu đề mà xoá thân 'Số chạy thử' thì thoát 1 in 'mục rỗng: Số chạy thử'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # GS phán 30/11: E10 chỉ để mang long_running cho lệnh suite pipeline_that — migration 142 kéo suite này vào lượt chấm, chuỗi
+  # cmd phải bằng đúng chuỗi suite của _acceptance/config.yaml để kit gộp một lần chạy; paths phủ diff mã của nhánh để không bị carry.
+  - id: E10
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/**, app/src/**, app/tests/**]
+    expected: "exit 0: suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh sau migration 142 — bên ghi sổ sẵn có không đổi hành vi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # Probe đột biến của Task 1 và Task 2 (MEASURE-BIRTH): mỗi đột biến khai trong expected của E1–E3 và E4–E8 phải làm đúng ca đỏ.
+  - id: E11
+    criterion: AC-1
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_on19p --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-db.mjs
+    long_running: 40
+    layer: backend-effect
+    paths: [db/migrations/142_*.sql, pipeline/scripts/so-nhom-tieu-de.itest.mjs, _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-db.mjs]
+    expected: "exit 0, in 'DOT BIEN DB OK'; bản lành của mọi ca ON19-AC-1..3 xanh trước; mỗi đột biến (bỏ IF NOT EXISTS một ADD COLUMN · bỏ trigger khoá tên gốc · bỏ trigger TRUNCATE · bên ghi chèn SET original_name · tệp ghi sổ lạ) áp được đúng một chỗ và làm ca của nó đỏ với thông điệp chứa chuỗi ghim"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-5
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_on19m --chay-trong node _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-app.mjs
+    long_running: 40
+    layer: backend-effect
+    paths: [app/src/lib/so-nhom-tieu-de.ts, app/src/app/api/v1/ops/source-groups/title/route.ts, app/tests/so-nhom-tieu-de.test.tsx, _acceptance/so-nhom-tieu-de-mo-ta/probes/dot-bien-app.mjs]
+    expected: "exit 0, in 'DOT BIEN APP OK'; bản lành của so-nhom-tieu-de.test.tsx xanh trước; mỗi đột biến (bỏ INSERT lịch sử · bỏ so expectedVersion · coi thiếu expectedVersion là bỏ qua · route dùng ops.read · route bỏ cổng kiemQuyen · bỏ findSourceNames · COMMIT trước INSERT audit) áp được đúng một chỗ và làm ca của nó đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

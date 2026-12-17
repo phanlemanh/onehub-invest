@@ -1,0 +1,17 @@
+▲ Next.js 16.4.2 (Turbopack)
+- Local:         http://localhost:3488
+- Network:       http://169.254.48.236:3488
+✓ Ready in 204ms
+✓ Running next.config.ts took 772ms
+
+○ Compiling /listing/[id] ...
+ GET /listing/offer_00015f83bf04e086 200 in 11.5s (next.js: 312ms, application-code: 11.1s)
+ GET /listing/offer_00015f83bf04e086 200 in 11.9s (next.js: 3ms, application-code: 11.9s)
+ GET /listing/offer_00015f83bf04e086 200 in 12.3s (next.js: 4ms, application-code: 12.3s)
+ GET /listing/offer_000437157149b976 200 in 12.9s (next.js: 2ms, application-code: 12.9s)
+ GET /listing/offer_000437157149b976 200 in 12.4s (next.js: 2ms, application-code: 12.4s)
+ GET /listing/offer_002f4757fa760554 200 in 12.8s (next.js: 1.7ms, application-code: 12.8s)
+ GET /listing/offer_002f4757fa760554 200 in 12.4s (next.js: 2ms, application-code: 12.3s)
+ GET /listing/offer_000437157149b976 200 in 11.9s (next.js: 1.6ms, application-code: 11.9s)
+ GET /listing/offer_000437157149b976 200 in 11.9s (next.js: 1.7ms, application-code: 11.9s)
+[?25h

@@ -1,0 +1,38 @@
+{
+  "ngay_tinh": "2026-12-04",
+  "hang": {
+    "ma": "VHZ4",
+    "gio_may": [
+      0.7,
+      6.02
+    ],
+    "phan_tram": 2.59
+  },
+  "moc": {
+    "ten": "MSV1-sau — phần sau của MSV1",
+    "bat_dau": "2026-12-21",
+    "hoan_tat": "2026-12-26",
+    "gio_may": [
+      27.9,
+      127.05999999999999
+    ],
+    "gio_cho": 22.49,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "VH5",
+      "VH8",
+      "VHZ4",
+      "VHZ2",
+      "VHZ3",
+      "VH3",
+      "VH6",
+      "VH7",
+      "HT49",
+      "HT27",
+      "ZC7",
+      "TVN1",
+      "FR1"
+    ]
+  }
+}

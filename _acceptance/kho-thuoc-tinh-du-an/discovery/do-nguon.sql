@@ -1,0 +1,11 @@
+select source,status,count(*),count(distinct asset_node_id) from project_links group by 1,2;
+select 's08',status,count(*),count(distinct asset_node_id) from s08_project_links group by 2;
+select 's10',status,count(*),count(distinct asset_node_id) from s10_project_links group by 2;
+with c as(select * from stg_s08_project where snapshot_id=(select snapshot_id from stg_s08_project order by fetched_at desc nulls last limit 1)) select 'S08',count(*),count(nullif(project_address,'')),count(nullif(investor,'')),count(nullif(ownership_type_raw,'')),count(nullif(total_area_raw,'')),count(nullif(progress_raw,'')),count(point_lat) from c;
+with c as(select distinct on(pj_id) * from stg_s07_project order by pj_id,captured_at desc) select 'S07',count(*),count(nullif(unparsed_address,'')),count(nullif(builder_name_raw,'')),count(nullif(legal_raw,'')),count(nullif(land_area_raw,'')),count(nullif(number_of_units_raw,'')),count(nullif(number_of_buildings_total_raw,'')),count(nullif(development_status_raw,'')),count(latitude) from c;
+select development_status_raw,count(distinct pj_id) from stg_s07_project group by 1 order by 2 desc limit 8;
+select kind,count(*) from stg_s09_danh_ba group by 1;
+select kind,k,count(*) from stg_s09_danh_ba,jsonb_object_keys(payload) k where kind ~ 'proj|du_an|sector' group by 1,2 order by 1,3 desc limit 70;
+select count(*) filter(where status='active'), count(*) from buildings;
+select n.node_type,count(*) from buildings b join asset_nodes n on n.id=b.region_node_id where b.status='active' group by 1;
+select node_type,count(*) filter(where cardinality(area_ids)=1),count(*) filter(where cardinality(area_ids)>1),count(*) filter(where meta?'diem') from asset_nodes group by 1;

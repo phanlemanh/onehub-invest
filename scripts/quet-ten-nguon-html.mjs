@@ -16,15 +16,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** Các trang công khai đo được của cổng Invest; `/listing/:mau` là một listing thật lấy từ ô thuê ngắn hạn. */
 const O_NGAN_HAN = "/vn/hanoi/listings/rent?term=short";
 const MAU_LISTING = "/listing/:mau";
+/** Trang dự án (DA13): một dự án có hồ sơ công khai, slug đọc từ `project_public_profiles`; thị trường sai thì trang tự 308 về đúng chỗ. */
+const MAU_DU_AN = "/vn/hanoi/projects/:du-an";
+const O_BAN = "/vn/hanoi/listings/sale";
 export const TRANG = [
   "/",
   "/vn",
   "/vn/hanoi",
   "/vn/hanoi/map",
-  "/vn/hanoi/listings/sale",
+  O_BAN,
   "/vn/hanoi/listings/rent",
   O_NGAN_HAN,
   MAU_LISTING,
+  MAU_DU_AN,
   "/yield?area=vn-hanoi",
   "/compare?areas=vn-hanoi,vn-hcmc",
   "/register",
@@ -152,12 +156,26 @@ async function docDb(log) {
       const entries = [...seeds, ...them.filter((t) => !seeds.some((s) => s.code === t.code && s.realName === t.realName))];
       const ds = (await c.query("SELECT id, name FROM listings WHERE name IS NOT NULL ORDER BY id")).rows.filter((r) => findSourceNames(r.name, entries).length);
       log(`sổ tên: ${[...new Set(entries.map((e) => e.code))].sort().join(" ")} (migration + source_registry local) · ${ds.length} tiêu đề listing mang tên`);
-      return { entries, listings: ds };
+      return { entries, listings: ds, duAn: await layDuAnDb(c) };
     });
   } catch {
     log(`sổ tên: ${[...new Set(seeds.map((e) => e.code))].sort().join(" ")} (chỉ migration, không đọc được DB) · không miễn tiêu đề nào`);
     return { entries: seeds, listings: [] };
   }
+}
+
+/** Slug một dự án có trang, ưu tiên dự án có chữ chủ đầu tư (ca có chữ tự do nhất); DB chưa có hồ sơ thì null. */
+async function layDuAnDb(c) {
+  const co = (await c.query("SELECT to_regclass('project_public_profiles') IS NOT NULL AS co")).rows[0]?.co;
+  if (!co) return null;
+  return (await c.query("SELECT slug FROM project_public_profiles ORDER BY (investor IS NULL), slug LIMIT 1")).rows[0]?.slug ?? null;
+}
+
+/** Slug dự án cho `/vn/hanoi/projects/:du-an`: từ DB, không có thì từ liên kết dự án đầu tiên trên trang Bán. */
+async function layMauDuAn(base, duAn) {
+  if (duAn) return duAn;
+  const html = await (await fetch(base + O_BAN)).text();
+  return /\/projects\/([a-z0-9-]+)/.exec(html)?.[1] ?? null;
 }
 
 /** Mã một listing cho `/listing/:mau`: ưu tiên listing có tiêu đề mang tên, là ca khó của ngoại lệ; không có thì lấy từ ô thuê ngắn hạn. */
@@ -167,9 +185,9 @@ async function layMauListing(base, listings) {
   return /\/listing\/([A-Za-z0-9_-]+)/.exec(html)?.[1] ?? null;
 }
 
-export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, listings: dsKhai, log = console.log }) {
+export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, listings: dsKhai, duAn: duAnKhai = null, log = console.log }) {
   const base = goc.replace(/\/$/, "");
-  const { entries, listings } = soKhai ? { entries: soKhai, listings: dsKhai ?? [] } : await docDb(log);
+  const { entries, listings, duAn } = soKhai ? { entries: soKhai, listings: dsKhai ?? [], duAn: duAnKhai } : await docDb(log);
   const tieuDeDb = listings.map((l) => l.name);
   let conTen = 0;
   let khongDo = 0;
@@ -181,7 +199,13 @@ export async function quetTrang({ base: goc, trang = TRANG, entries: soKhai, lis
         log(`KHONG-DO ${p}: không lấy được mã listing mẫu`);
         continue;
       }
-      const res = await fetch(base + (mau ? `/listing/${mau}` : p), { redirect: "follow" });
+      const duAnMau = p === MAU_DU_AN ? await layMauDuAn(base, duAn) : null;
+      if (p === MAU_DU_AN && !duAnMau) {
+        khongDo++;
+        log(`KHONG-DO ${p}: không lấy được slug dự án mẫu`);
+        continue;
+      }
+      const res = await fetch(base + (mau ? `/listing/${mau}` : duAnMau ? `/vn/hanoi/projects/${duAnMau}` : p), { redirect: "follow" });
       const html = await res.text();
       const loi = loiDoDuoc(res.status, res.headers.get("content-type"), html);
       if (loi) {

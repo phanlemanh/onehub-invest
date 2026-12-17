@@ -45,14 +45,14 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   return { viec, trangThaiMoi: moi };
 }
 
-/** Tệp trạng thái hỏng JSON → coi như trống + warn (không chết lượt). */
+/** Tệp trạng thái hỏng JSON → coi như trống + warn (không chết lượt). `kho` (VH17): kho đích lúc ghi; tệp ghi trước VH17 → null. */
 export function docTrangThai(tep) {
-  if (!existsSync(tep)) return { trangThai: { dieuKien: {}, vach: {} } };
+  if (!existsSync(tep)) return { trangThai: { dieuKien: {}, vach: {}, kho: null } };
   try {
     const x = JSON.parse(readFileSync(tep, "utf8"));
-    return { trangThai: { dieuKien: x.dieuKien ?? {}, vach: x.vach ?? {} } };
+    return { trangThai: { dieuKien: x.dieuKien ?? {}, vach: x.vach ?? {}, kho: typeof x.kho === "string" ? x.kho : null } };
   } catch {
-    return { trangThai: { dieuKien: {}, vach: {} }, warn: `WARN canh-bao: tệp trạng thái ${tep} hỏng — coi như trống, khử trùng dựa vào issue đang mở` };
+    return { trangThai: { dieuKien: {}, vach: {}, kho: null }, warn: `WARN canh-bao: tệp trạng thái ${tep} hỏng — coi như trống, khử trùng dựa vào issue đang mở` };
   }
 }
 

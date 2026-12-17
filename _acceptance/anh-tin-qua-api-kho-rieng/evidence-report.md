@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9da9500fe1f1f435bebd0c40e74f20cbcead23ae
+verified_commit: 9eea113395e9fd5a43af5262ee9de8882933ebf6
 human_signoff: Mạnh 2026-11-30
 ---
 
@@ -167,3 +167,7 @@ Round 2: E1, E2, E3, E4, E5, E6, E6b, E7 đều đạt; các lệnh suite hồi 
 ### Re-pin lần 1 — 2026-11-30, do ghim lại bằng làn eval
 run_id: repin-20261130T165828Z-94942
 sha: 9da9500fe1f1f435bebd0c40e74f20cbcead23ae · suites: 8 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-09, do test PB4 không xoá bảng media_public thật (va chạm AC1 migration 157, lộ ở HT61; GS phán 09/12); ghim lại sau khi lấy main có #737 (thước E4b bộ lọc hẹp)
+run_id: repin-20261209T035648Z-66866
+sha: 9eea113395e9fd5a43af5262ee9de8882933ebf6 · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng

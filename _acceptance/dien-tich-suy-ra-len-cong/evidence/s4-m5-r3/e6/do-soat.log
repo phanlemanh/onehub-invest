@@ -1,0 +1,65 @@
+    do     | count 
+-----------+-------
+ dong_view |  2457
+
+          do          | count 
+----------------------+-------
+ loai_chi_vi_nhan_loi |     0
+
+         do          | loi | tong 
+---------------------+-----+------
+ nhan_unknown_co_loi |   6 |  106
+
+         do         | count 
+--------------------+-------
+ dai_area_m2_bang_0 |     0
+
+                                                                                             QUERY PLAN                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=201512.72..201512.73 rows=1 width=8) (actual time=257.841..257.844 rows=1 loops=1)
+   Buffers: shared hit=508496
+   ->  Unique  (cost=201512.70..201512.71 rows=1 width=163) (actual time=255.746..257.742 rows=2457 loops=1)
+         Buffers: shared hit=508496
+         ->  Sort  (cost=201512.70..201512.71 rows=1 width=163) (actual time=255.745..256.472 rows=27609 loops=1)
+               Sort Key: sale_offer_records.offer_id, f.id
+               Sort Method: quicksort  Memory: 2063kB
+               Buffers: shared hit=508496
+               ->  Nested Loop  (cost=0.98..201512.69 rows=1 width=163) (actual time=7.638..245.517 rows=27609 loops=1)
+                     Buffers: shared hit=508496
+                     ->  Nested Loop  (cost=0.42..201370.36 rows=31 width=55) (actual time=7.245..111.598 rows=64521 loops=1)
+                           Buffers: shared hit=222803
+                           ->  Index Scan using sale_offer_records_osk_idx on sale_offer_records  (cost=0.42..201369.74 rows=31 width=48) (actual time=7.242..101.919 rows=6339 loops=1)
+                                 Index Cond: (source = 'S03'::text)
+                                 Filter: ((retired_at IS NULL) AND (COALESCE(area_m2, '0'::numeric) = '0'::numeric) AND (NOT EXISTS(SubPlan 1)))
+                                 Rows Removed by Filter: 6107
+                                 Buffers: shared hit=221508
+                                 SubPlan 1
+                                   ->  Nested Loop  (cost=0.42..44.58 rows=3 width=0) (actual time=0.013..0.013 rows=0 loops=6472)
+                                         Buffers: shared hit=209117
+                                         ->  Function Scan on unnest q  (cost=0.00..0.10 rows=10 width=32) (actual time=0.001..0.001 rows=10 loops=6472)
+                                               Buffers: shared hit=1326
+                                         ->  Index Only Scan using silver_labels_post_intent_idx on silver_labels s  (cost=0.42..4.44 rows=1 width=33) (actual time=0.001..0.001 rows=0 loops=64790)
+                                               Index Cond: (post_id = q.post_id)
+                                               Filter: (listing_intent IS DISTINCT FROM 'offer'::text)
+                                               Rows Removed by Filter: 0
+                                               Heap Fetches: 13420
+                                               Buffers: shared hit=207791
+                           ->  Function Scan on unnest p  (cost=0.00..0.01 rows=1 width=32) (actual time=0.001..0.001 rows=10 loops=6339)
+                                 Buffers: shared hit=1295
+                     ->  Index Scan using field_assertions_subject_idx on field_assertions f  (cost=0.56..4.58 rows=1 width=33) (actual time=0.002..0.002 rows=0 loops=64521)
+                           Index Cond: ((subject_key = ('S03:'::text || p.post_id)) AND (field = 'living_area'::text))
+                           Filter: ((value_low IS NOT NULL) AND (rule_id = ANY ('{dtsr-truc,dtsr-toa,dtsr-phan-khu}'::text[])))
+                           Buffers: shared hit=285693
+ Planning Time: 0.191 ms
+ JIT:
+   Functions: 25
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.513 ms (Deform 0.262 ms), Inlining 0.000 ms, Optimization 0.357 ms, Emission 6.886 ms, Total 7.756 ms
+ Execution Time: 258.427 ms
+
+        offer_id        |  kind   |      last_seen_utc      | roi_cua_so_truoc_03h00m30 
+------------------------+---------+-------------------------+---------------------------
+ offer_003643db38db8f26 | sale    | 2026-11-08 03:24:05.289 | f
+ offer_0043dad4b2b7a162 | rent_lt | 2026-11-15 11:48:30.897 | f
+ offer_006372fbcc3935d7 | rent_lt | 2026-11-15 13:37:49.859 | f
+

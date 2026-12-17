@@ -292,11 +292,16 @@ test("API1-AC-5 lớp L2", async () => {
   const soatLienHe = (ten: string, khoa: readonly string[]) => khoa.filter((k) => LIEN_HE.test(k)).map((k) => `${ten}:${k}`);
   const d = theoKhoa((await goi(`/v1/listings?kind=sale&market=${TT}&limit=200`)).than.data, A);
   assert.ok(d, "API1 thiếu tin A");
+  // PB18 (GS phán lối A, 05/12): schema openapi khai khối `listAgent` chỉ khoá lớp L3 nhận — miễn ĐÚNG khoá đó ở nguồn openapi,
+  // mọi khoá liên hệ khác vẫn bị cấm. Lúc chạy, khoá thiếu L3 không nhận khối: ca PB18-AC-2 (lien-he-nguoi-ban.test.ts) giữ.
+  const MIEN_L3 = "listAgent";
   const nguon: [string, readonly string[]][] = [
     ["LISTING_KEYS", LISTING_KEYS.map((x) => x.key)],
-    ["openapi", Object.keys(doc.components?.schemas?.Listing?.properties ?? {})],
+    ["openapi", Object.keys(doc.components?.schemas?.Listing?.properties ?? {}).filter((k) => k !== MIEN_L3)],
     ["phần tử", Object.keys(d)],
   ];
+  assert.match(String(doc.components?.schemas?.Listing?.properties?.[MIEN_L3]?.description ?? ""), /L3/,
+    "API1 khối listAgent trong openapi không ghi rõ chỉ lớp L3");
   assert.deepEqual(nguon.flatMap(([t, k]) => soatLienHe(t, k)), [], "API1 Listing (L2) mang khoá liên hệ người bán");
   // Đối chứng dương: một khoá liên hệ cấy vào bản chép của từng nguồn bị gọi tên.
   assert.deepEqual(nguon.flatMap(([t, k]) => soatLienHe(t, [...k, "sellerPhone"])), nguon.map(([t]) => `${t}:sellerPhone`));

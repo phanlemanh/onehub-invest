@@ -1,0 +1,32 @@
+$ node _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/bang-phu.mjs
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:09:41Z · tải 7.74/7.20
+bai-nhan-tru-bai-chi-anh E8 · executors.test.df4_app · cd app && bash ../db/db-thu.sh oneinvest_suite_df4app --chay node --import tsx --test --test-concurrency=1 tests/data-flow-bai-chi-anh.test.tsx
+bai-nhan-tru-bai-chi-anh E9 · executors.test.df4_cu · cd app && bash ../db/db-thu.sh oneinvest_suite_df4cu --chay node --import tsx --test --test-concurrency=1 tests/ops-dong-chay.test.tsx tests/dong-chay-cloud.test.tsx tests/df0-chang-theo-ngay.test.tsx tests/df0-dem-de-xuat.test.tsx tests/dong-chay-so-cu.test.tsx
+can-cung-tieu-chi-gom-tin-suy-ra E9 · executors.suite.app_ui · node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+dc-ac-1-tach-khoi-bo-chung E1 · executors.test.scb_bo_ca · cd app && node --import tsx --test tests/suite-chung-bo-ca.test.tsx
+dc-ac-1-tach-khoi-bo-chung E2 · executors.script.dc1_bo_trong_chung · bash _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/bo-trong-chung.sh
+dc-ac-1-tach-khoi-bo-chung E5 · executors.script.dc1_chung_goc · bash _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/chung-goc.sh
+dc-ac-1-tach-khoi-bo-chung E6 · executors.script.dc1_khong_doi · node _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/khong-doi.mjs
+dc-ac-1-tach-khoi-bo-chung E7 · executors.script.dc1_bang_phu · node _acceptance/dc-ac-1-tach-khoi-bo-chung/probes/bang-phu.mjs
+dong-chay-len-cloud E1 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E2 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E3 · executors.test.dong_chay · cd app && node --import tsx --test tests/ops-dong-chay.test.tsx tests/data-level.test.tsx
+dong-chay-len-cloud E4 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E5 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E6 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E7 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E8 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E9 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-len-cloud E10 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+dong-chay-so-cu-may-thu E4 · executors.test.dong_chay_cloud · cd app && node --import tsx --test tests/dong-chay-cloud.test.tsx
+gan-can-dinh-danh-duy-nhat E9 · executors.test.ggc_app · cd app && node --import tsx --test tests/gan-can-dinh-danh.test.tsx
+ops-gan-can-s03-doc-offer-unit E5 · bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/app-moc.sh · bash _acceptance/ops-gan-can-s03-doc-offer-unit/probes/app-moc.sh
+phat-bieu-db-do-tren-main E7 · executors.script.dc_tu_don · cd app && node --import tsx scripts/dc-tu-don.ts
+phat-bieu-db-do-tren-main E9 · executors.test.app_ui · cd app && npm test
+viewer-khong-thay-the-duyet E6 · executors.test.viewer_the_duyet · cd app && node --import tsx --test tests/viewer-the-duyet.test.tsx
+# cảnh báo: buoc-chup-khong-in-ten-that: evals.yaml không đọc được (unknown escape sequence (11:164)), không nhắc ca
+# cảnh báo: enrich-qua-de-xuat: evals.yaml không đọc được (bad indentation of a mapping entry (24:337)), không nhắc ca
+# cảnh báo: thuoc-song-song-dem-theo-ten-ca: evals.yaml không đọc được (bad indentation of a mapping entry (9:206)), không nhắc ca
+# bang-phu: 9 hồ sơ, 24 eval (trừ hồ sơ này: 8 hồ sơ, 19 eval); vi phạm 0
+# xong 2026-12-05T01:09:41Z · tải lúc xong 7.74/7.20
+__EXIT=0 · 0s

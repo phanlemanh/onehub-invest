@@ -68,7 +68,7 @@ metadata; hai trục địa lý `area` ∥ `asset_nodes`).
   list_id, id Airbnb) · `ListingKey` = khoá nội bộ, **không suy từ nội dung có thể đổi** (giá, diện tích, phường).
   `SourceSystemName/Key` = hệ đã chuyển bản ghi tới mình.
 - **Căn**: sơ đồ riêng theo dáng UPI, ghi vào đúng hai field chuẩn:
-  `UniversalPropertyId = urn:onehub:upi:1:VN:<ISO 3166-2 tỉnh>:<BuildingKey>` ·
+  `UniversalPropertyId = urn:vnre:upi:1:VN:<ISO 3166-2 tỉnh>:<BuildingKey>` ·
   `UniversalPropertySubId = <StackKey>:<tầng>`, hoặc `<StackKey>:*` khi tầng bị che (mức trục).
   Không dùng namespace `urn:reso:`. Khi VN có số thửa chuẩn thì chuyển sang UPI thật, giữ khoá cũ làm alias.
   *(Sửa bởi ADR-0016 §4: khoá neo là toà, hoặc thửa khi không có toà; UPI đúc một lần, không tính lại.)*
@@ -129,7 +129,7 @@ thêm `dd_version` cho từng field. Cách tra: bản JSON máy đọc của RES
 | `DataLevel` (B0–B5), `CapabilityLevel` (N0–N4) | Thang bậc FRAMING §3.4 |
 | `ListingIntent` (offer · inquiry · not_listing) | Yêu cầu (bên mua: tìm mua/thuê) không phải `Property`; gần nhất `SavedSearch` |
 | `room` (phòng trọ) | Đã khai từ 025 |
-| UPI kiểu VN (`urn:onehub:upi`) | UPI chuẩn cần số thửa công khai |
+| UPI kiểu VN (`urn:vnre:upi`) | UPI chuẩn cần số thửa công khai |
 | Cấp vùng ngoài hai tên của DD: dự án cha (`project` có nút con loại `project`), phân khu đứng trên cụm; phân khu trên tin (`subzone_node_id`) | DD 2.1 chỉ có `SubdivisionName` và `Building.ComplexName`, không có cha–con; `Property` không có `ComplexName` (tra 02/12, mục 71) |
 
 Extension mới ngoài danh sách này phải được thêm vào đây cùng PR với migration của nó.

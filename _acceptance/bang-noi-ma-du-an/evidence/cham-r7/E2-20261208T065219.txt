@@ -1,0 +1,20 @@
+✔ BN-AC-2 ma-tran-14-o (0.979916ms)
+✔ BN-AC-2 nut-chi-co-tinh-ra-T-khong-ra-K3 (0.06425ms)
+✔ BN-AC-2 bi-danh-ngan-khong-tinh-trung (0.079875ms)
+✔ BN-AC-6 noi-san-thang-khac-noi-san-chi-ghi (0.05975ms)
+✔ BN-AC-3 bam-doi-khi-ket-cuc-doi (0.624375ms)
+✔ BN-AC-2 k2-bien-300m: 150 m ra K2; 301 m, 350 m khong ra K2 (0.094958ms)
+✔ BN-AC-2 chieu-do: nang nguong K2 len 400 m thi o 350 m do (1.38525ms)
+✔ BN-AC-2 chieu-do: bo dieu kien cung tinh thi o khac-tinh do (1.049ms)
+✔ BN-AC-2 chieu-do: bo khop loc bo nut ung vien thi o nut-ung-vien-nguon-khac va o K2 nut S08 do (0.808542ms)
+✔ BN-AC-2 t-xac-minh-quan-cu: Quận 2, Quận 9 cũ khớp TP Thủ Đức; quận khác không khớp (0.113959ms)
+✔ BN-AC-2 t-xac-minh-chi-nut-xac-minh: nút ứng viên không cần quận hay chủ đầu tư (0.045208ms)
+✔ BN-AC-2 chieu-do: bo chot T vao nut xac minh thi o T-xac-minh-khac-quan-khac-cdt do (0.616209ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.554459

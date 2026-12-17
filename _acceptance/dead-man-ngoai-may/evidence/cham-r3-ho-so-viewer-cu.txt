@@ -1,0 +1,8 @@
+# VH4 chấm r3 — hồ sơ nào có app/tests/viewer-the-duyet.test.tsx trong evals, và tệp ấy đã đổi trên main sau lần ghim chưa (đo 2026-12-09T10:15:24Z, origin/main 812ff8b9f)
+# config: risk_tiers.stale_scope = paths
+dong-bang-stage-b-resolve | signed-off | ghim edb10cc3c | eval có tệp trong paths: 1 | commit đổi tệp trên main sau ghim: 5
+the-duyet-du-can-cu | signed-off | ghim 9403e44b0 | eval có tệp trong paths: 1 | commit đổi tệp trên main sau ghim: 9
+the-duyet-hien-nguoi-dang | signed-off | ghim 7725e86cc | eval có tệp trong paths: 0 | commit đổi tệp trên main sau ghim: 9
+the-duyet-nguoi-nhieu-nhieu | signed-off | ghim fdfc21d2d | eval có tệp trong paths: 0 | commit đổi tệp trên main sau ghim: 9
+tin-rao-tren-invest | signed-off | ghim 39e71ac0e | eval có tệp trong paths: 1 | commit đổi tệp trên main sau ghim: 9
+viewer-khong-thay-the-duyet | signed-off | ghim f1971a7f4 | eval có tệp trong paths: 8 | commit đổi tệp trên main sau ghim: 13

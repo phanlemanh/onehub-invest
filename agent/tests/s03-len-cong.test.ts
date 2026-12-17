@@ -12,7 +12,7 @@ import type { ContextResult } from "../src/agents/context-resolver.js";
 import { chonTin, quyetTin } from "../src/enrich/doc-toan-bo.js";
 import { runEnrich, type LlmFn } from "../src/enrich/run.js";
 import { queryPair } from "../src/tools/native.js";
-import { insertOffer, insertProposal } from "./helpers/db.js";
+import { insertOffer, insertProposal, trungLapGhiTam } from "./helpers/db.js";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 const DB_THU = /\/oneinvest_[a-z0-9_]+$/.test(DB_URL);
@@ -31,6 +31,8 @@ async function withTx<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
     await c.query(MIG_069);
     await c.query(`INSERT INTO ops_audit (actor, action, detail) VALUES ('test:agent', 'phat-bieu:cat-chuyen', '{}'::jsonb)`);
     await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('t_sl1', 'test', 'S03', '{}') ON CONFLICT (snapshot_id) DO NOTHING`);
+    // HT65: lô ghi tạm, ô dừng có sẵn trong DB không làm runEnrich của ca rút lô (theo ngày) — như helpers/db.ts withTx.
+    await trungLapGhiTam(c);
     return await fn(c);
   } finally {
     await c.query("ROLLBACK").catch(() => {});

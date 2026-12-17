@@ -1,0 +1,120 @@
+{
+ "feature_plain": "Dự án và phân khu có chỗ ghi thông tin như chủ đầu tư, địa chỉ, pháp lý, quy mô, mỗi giá trị kèm nguồn. Áp xong vẫn chưa có giá trị nào: hàng sau mới đổ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho ghi 27 loại thông tin vào đúng chỗ: dự án, phân khu hay toà."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ từ chối thông tin lạ, giá trị sai, dự án đã nghỉ, hay lời thiếu nguồn, và nói rõ sai ở đâu."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ giữ nguyên cách ghi của tin, toà, căn như hôm nay."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chọn giá trị theo luật: người quyết thì thắng; hai nguồn khác nhau thì để trống và gắn cờ lệch."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ truyền chủ đầu tư từ dự án hay phân khu gần nhất xuống toà, không đè giá trị toà đã có."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ tự rút giá trị đã truyền khi gốc đổi, lệch hay bị rút."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ gỡ ghi chú pháp lý cũ của Ecopark (bản cũ vẫn lưu trong sổ kiểm toán) và chặn ghi thẳng kiểu đó về sau."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ khai đủ tên chuẩn RESO, và kiểm mỗi đêm xem có thông tin lạ lọt vào không."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-9",
+   "p": "Sẽ KHÔNG đổi dữ liệu cũ khi áp lên máy thu, trừ ghi chú Ecopark; chạy thử trên bản chép trước và lùi lại được."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG đổ giá trị từ nguồn nào ở hàng này (DA16, DA11 làm)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG đưa gì lên cloud hay cổng Invest."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG truyền địa chỉ, toạ độ xuống tin."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG chuyển toạ độ đang có của 146 dự án, và chưa đặt lịch chạy. Để DA16 (Hỏi-1)."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG mở thông tin cấp căn, tin, nhà thấp tầng, và các loại chưa có dữ liệu (Hỏi-2)."
+  }
+ ],
+ "scope_plain": "Ba câu hỏi, đều có khuyến nghị; gõ «duyệt» là theo cả ba. Hỏi-1: toạ độ của 146 dự án để DA16 chuyển. Hỏi-2: cắt mười loại thông tin đã có chỗ khác hoặc chưa có dữ liệu. Hỏi-3: kéo DA16 vào mốc MS5b, để 154 dự án, phân khu có chủ đầu tư và 200 toà nhận theo; không kéo thì mốc đóng với 0 chủ đầu tư.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã thử mọi cặp «loại thông tin và nơi ghi», mọi trạng thái dự án, mọi kiểu nguồn lệch nhau, mọi đường từ toà lên dự án, mọi kiểu thay đổi về sau. Số ca đếm từ dữ liệu máy thu ngày 04/12."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Luật cũ chặn diện tích trên 10 ha, nên dự án lớn không ghi được. Đã sửa."
+  },
+  {
+   "i": 1,
+   "p": "Hai nguồn nói cùng giá trị thì lời thứ hai bị mất. Đã bắt buộc ghi rõ nguồn."
+  },
+  {
+   "i": 2,
+   "p": "Một bài kiểm cũ chắc chắn đỏ khi thêm thông tin mới. Đã nêu đích danh phần được sửa."
+  },
+  {
+   "i": 3,
+   "p": "Một nguồn tự đổi giá trị bị coi là hai nguồn lệch. Đã sửa luật."
+  },
+  {
+   "i": 4,
+   "p": "Chưa nói rõ thế nào là «cùng giá trị», ví dụ 100 với 100.0. Đã ghi rõ."
+  },
+  {
+   "i": 5,
+   "p": "Thiếu ba trường hợp phải rút chủ đầu tư đã truyền. Đã thêm."
+  },
+  {
+   "i": 6,
+   "p": "Cách lùi thiếu bước. Đã viết đủ và kiểm được."
+  },
+  {
+   "i": 7,
+   "p": "Kiểm mỗi đêm chưa bắt giá trị sai. Đã thêm."
+  },
+  {
+   "i": 8,
+   "p": "Số loại thông tin ghi sai. Đã sửa thành 27."
+  },
+  {
+   "i": 9,
+   "p": "Cắt bớt thông tin mà không hỏi anh. Đã đưa thành Hỏi-2."
+  },
+  {
+   "i": 10,
+   "p": "Chạy lại bước cũ bị lỗi ở Ecopark. Đã xử."
+  },
+  {
+   "i": 11,
+   "p": "Người không bỏ được giấy tờ mà nguồn ghi sai. Đã sửa."
+  }
+ ]
+}

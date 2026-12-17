@@ -7,9 +7,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import pg from "pg";
 import YAML from "yaml";
-import { GOC, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
+import { GOC, khoDbThu } from "./db-thu-dbv.mjs";
 
 const MIG = join(GOC, "db/migrations/096_truong_du_an_tren_tin.sql");
 const GOC_TEN = `oneinvest_dbv_tdt_${process.pid}`;
@@ -35,27 +34,25 @@ const DOT = {
   m3: ["m3", "'floor_raw', 'floor_band', 'project_node_id'", "'floor_band', 'project_node_id'"],
 };
 
+const kho = khoDbThu();
 const db = {};      // tên → { ten, c }
 async function moDb(khoa, opts) {
   const ten = `${GOC_TEN}_${khoa}`;
-  const url = await taoDbThu(ten, opts);
-  const c = new pg.Client({ connectionString: url });
-  await c.connect();
+  const url = await kho.tao(ten, opts);
+  const c = await kho.noi(url);
   db[khoa] = { ten, url, c };
 }
 
 before(async () => {
-  await Promise.all([
-    moDb("chinh", { hetSo: 96 }), // ghim ở 096: migration sau (113) định nghĩa lại cùng CHECK và trigger
-    moDb("day_du"), // đủ mọi migration: sổ từ vựng hiện hành so với DB (AC-5)
-    moDb("truoc", { hetSo: 95 }),
-    ...Object.entries(DOT).map(([k, [ten, cu, moi]]) => moDb(k, { thay: ban096Dot(ten, cu, moi), hetSo: 96 })),
-  ]);
+  await moDb("chinh", { hetSo: 96 }); // ghim ở 096: migration sau (113) định nghĩa lại cùng CHECK và trigger
+  await moDb("day_du"); // đủ mọi migration: sổ từ vựng hiện hành so với DB (AC-5)
+  await moDb("truoc", { hetSo: 95 });
+  for (const [k, [ten, cu, moi]] of Object.entries(DOT)) await moDb(k, { thay: ban096Dot(ten, cu, moi), hetSo: 96 });
   for (const { c } of Object.values(db)) await datNut(c);
-});
+}, { timeout: 1_800_000 });
 
 after(async () => {
-  for (const { ten, c } of Object.values(db)) { await c.end().catch(() => {}); await xoaDbThu(ten); }
+  await kho.dong();
   rmSync(TMP, { recursive: true, force: true });
 });
 
