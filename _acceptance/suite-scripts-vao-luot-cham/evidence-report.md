@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0d30befbb685565eed7b49ffb6ef8e20b0c05064
+verified_commit: e2d7037f4275d515978f2cc3f99cf69c73c8aa18
 human_signoff:
 ---
 
@@ -150,3 +150,7 @@ none — mọi eval chạy một lượt, xác định; không eval nào có pas
 
 Round 5: E1–E7 đều đạt trên 0d30befbb685565eed7b49ffb6ef8e20b0c05064, bảy lệnh suite xanh; lịch sử các round trước nằm trong run-log.jsonl.
 
+
+### Re-pin lần 1 — 2026-12-17, do BT1 bảng sáu số của nền thêm bước chỉ đo vào job scripts và một dòng miễn vào ma trận
+run_id: repin-20261217T145150Z-48666
+sha: e2d7037f4275d515978f2cc3f99cf69c73c8aa18 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
