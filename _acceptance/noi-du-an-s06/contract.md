@@ -110,5 +110,6 @@ Căn cứ: ROADMAP §3 mục 39 (máy đề xuất, người duyệt, cặp cùn
 - Phụ thuộc: DA32 đã gộp và đã áp. DS2 không chặn DA7 và ngược lại.
 - Khoá executor `da7_*` thêm vào `_acceptance/config.yaml` ở S3; mọi ca chạm DB dùng `db/db-thu.sh`.
 - Hồ sơ áp `ap.md` (năm phần) viết ở S3; số chạy thử lấy từ AC-7.
+- Áp lên máy thu kéo theo ghi lên cloud (136 nút đúc mới đi theo đường danh bạ): cần lời riêng của Mạnh cho phần cloud, tách khỏi chữ ký Cổng Bằng chứng; `ap.md` và thẻ Cổng Bằng chứng nêu riêng lời này (giám sát phán 18/12).
 - Known limits dự kiến: 2 mã nối nút xác minh cấp tỉnh (Hỏi-4).
-- Đường nền chưa chạy lúc trình Cổng Phạm vi (Mac mini không giữ s4; chờ giám sát xếp M5).
+- Đường nền chưa chạy lúc trình Cổng Phạm vi (Mac mini không giữ s4; giám sát đã xếp trên M5 sau đường nền NG2).
