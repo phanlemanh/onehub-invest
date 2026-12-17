@@ -79,12 +79,12 @@ Chỗ deliverable chưa có hàng đỡ:
 
 ## 3. Hàng tồn còn giá trị, gom vào mốc
 
-**Đã làm trong PR:** 41 hàng vào sáu mốc MSD: 12 hàng lõi mà mục 78 để ở mốc cũ hay không mốc; 25 hàng gom ở bảng dưới;
+**Đã làm trong PR:** 41 hàng vào sáu mốc MSD: 11 hàng lõi mà mục 78 để ở mốc cũ hay không mốc; 26 hàng gom ở bảng dưới;
 VHZ2 tự khởi động lại gateway và VHZ3 tự nối lại kênh S03 theo MSV1-sau sang MSD5 (làn thu, vẫn cần lời riêng về gateway);
 2 hàng đã giao, GT4 kiểm định gộp trùng và VHZ4 đóng chuẩn khi đăng nhập hỏng, đi theo mốc cũ của chúng. PB40 và AC5 đang
 dở nên giữ mốc hiện tại. Các mục chờ ở danh sách cuối mục này chưa thành hàng.
 
-24 hàng đang nằm rải ở các mốc «phần sau» hoặc không mốc, ước thêm 177–406 giờ máy. Chữ **buộc** là hàng mà thước của mốc
+26 hàng đang nằm rải ở các mốc «phần sau» hoặc không mốc (20 hàng T2, 6 hàng T3), ước thêm 197–452 giờ máy. Chữ **buộc** là hàng mà thước của mốc
 cần; còn lại nên đi cùng pha nhưng không chặn việc khép mốc.
 
 | Mốc | Hàng gom | Vì sao |
@@ -138,7 +138,11 @@ Mục chờ đáng kéo lại gần mốc (chưa thành hàng, cần cắt lư�
 
 **Đã làm trong PR:** đóng DAZ1 và DAZ2 (S09 đã thu và nạp: DB máy thu có 34.362 dòng danh bạ S09 từ 13 bản thu), đổi mã mục
 chờ NH2 thành NH5. Lượt đối chiếu 17/12 (sau lời «Đối chiếu tiếp») xét từng dòng còn lại trên main và DB máy thu, chỉ đọc; cột giữa ghi kết quả.
-Đóng thêm sáu hàng: ON1, TV0, CI1, CI3, DA10, PB11. Sáu hàng khác nhận số đo vào `ghi_chu`, câu giao không đổi.
+Đóng thêm năm hàng: ON1, TV0, CI1, CI3, PB11. Bảy hàng khác nhận số đo vào `ghi_chu`, câu giao không đổi.
+
+Bốn hàng T1 vừa đóng còn hồ sơ ghi draft (kit không có trạng thái đóng cho hồ sơ T1 ngoài cổng). Trang lộ trình vì thế đổi
+bốn cảnh báo «đang làm mà chưa thuộc mốc nào» thành bốn cảnh báo «hồ sơ đang mở mà không thuộc việc nào»; tổng số chỗ cần
+sửa trên trang vẫn 63. Ô tiến độ đổi từ «4 đang làm» về 0, đúng với thực tế.
 
 | Hàng | Đề nghị | Căn cứ |
 |---|---|---|
@@ -148,7 +152,7 @@ chờ NH2 thành NH5. Lượt đối chiếu 17/12 (sau lời «Đối chiếu t
 | ON20 tiêu đề chuẩn hoá của nhóm · ON21 agent đọc ngữ cảnh nhóm | **giữ, còn việc** (đề nghị «đóng» ban đầu sai) | ON19 mới giao phần lưu tiêu đề, mô tả; hồ sơ ON19 để lại cho ON20 màn sửa, nút «Gợi ý», quy ước tiêu đề. ON21 đứng sau ON20 |
 | PL10b thu danh mục Grand Park | **giữ, ghi số đo**; Cổng Phạm vi xét đổi thành hàng bí danh | bài S03 30 ngày: 31 toà được nhắc từ 20 lần đều đã có trục; còn 11 mã toà (786 tin) chưa khớp toà nào, là việc bí danh, không còn là việc thu |
 | DAZ1 thu thử S09 hai dự án · DAZ2 thu S09 hai nấc | **đã đóng trong PR**, làn thu mở lại nếu còn nấc chưa thu | bộ thu, bộ nạp S09 ở main; hàng đứng trên DAZ1 đã giao |
-| DA10 toà S09 vào danh bạ | **đã đóng (lượt đối chiếu 17/12)** | DA42 (đã ký) đưa dự án, toà, tầng S09 vào danh bạ; 833/938 toà mang bí danh S09; ba số quyết định là để chọn nấc thu S09, nay S09 đã thu toàn bộ |
+| DA10 toà S09 vào danh bạ | **giữ, ghi số đo; đề nghị đóng** | DA42 (đã ký) đã đưa toà S09 vào danh bạ; 833/938 toà mang bí danh S09, 0 nhóm toà trùng UPI; ba số quyết định là để chọn nấc thu S09, nay đã thu 221 dự án ở nhiều tỉnh. Hàng có hồ sơ Cổng Đáng còn mở (Mạnh chọn build 09/11) nên để giám sát đóng cùng hồ sơ |
 | PX2 danh bạ mở 150 dự án | **giữ, ghi số đo**; gộp với DA39 hay không để Cổng Phạm vi | S08 nay 193 dự án, 167 đã nối, 26 chưa. DA39 nút ứng viên từ S08, S09: hai thẻ luật đã áp, mã chưa nối S08 26, S09 35, đã dưới ngưỡng ước; còn nút cho mã chưa khớp và năm cặp nút trùng |
 | DA8 cha, loại cho nút dự án · DA38 dự án con S08 hậu tố · DA59 khu dựng theo cụm toà | **giữ, ghi số đo**; viết lại câu giao ở Cổng Phạm vi | DB máy thu còn 3 nút loại toà trong cây, 0 dự án có cha: chưa giao phần nào. Lời 10/12 «là cụm» làm câu giao của DA38 phải viết lại |
 | HT43 probe bản cũ mốc cố định · PB11 probe E9 so mốc cố định | **đã gộp PB11 vào HT43 (lượt đối chiếu 17/12)** | probe của PB2 và ít nhất chín hồ sơ khác còn gọi merge-base động |

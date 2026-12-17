@@ -1610,10 +1610,10 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       trên main (KH-KV3, NN10, HD12, OH2, DF7, RM2, GD11); TV18, ON17 ghi lại là «chưa giao, cắt thành hàng của MSD1» vì
       hồ sơ của VH2 ghi hai việc này là hàng riêng; chín mục chờ khác trỏ điều kiện mở về hàng của MSD; 17 mục «MS5
       đạt» ghi lại theo MS5a, MS5b, MS5c; mục chờ trùng mã NH2 đổi thành NH5.
-    - **Đối chiếu tiếp** (Mạnh gõ «Đối chiếu tiếp», 17/12): đóng thêm sáu hàng có căn cứ trên main và DB máy thu — ON1, TV0,
-      CI1, CI3 (đã gộp từ tháng 10–11, hồ sơ T1 còn ghi draft), DA10 (DA42 đã giao, S09 đã thu toàn bộ), PB11 (gộp vào HT43) —
-      và năm mục chờ CG4, CGP1, YC2, TV14, PL26. DA39, PX2, PL10b, DA8, DA38, ON20 nhận số đo 17/12 vào ghi chú; SH8, DA27
-      ghi «AH2 đã giao, điều kiện mở đã đạt».
+    - **Đối chiếu tiếp** (Mạnh gõ «Đối chiếu tiếp», 17/12): đóng thêm năm hàng có căn cứ trên main và DB máy thu — ON1, TV0,
+      CI1, CI3 (đã gộp từ tháng 10–11, hồ sơ T1 còn ghi draft), PB11 (gộp vào HT43) — và năm mục chờ CG4, CGP1, YC2, TV14,
+      PL26. DA10, DA39, PX2, PL10b, DA8, DA38, ON20 nhận số đo 17/12 vào ghi chú (DA10: đề nghị đóng, chờ giám sát đóng cùng
+      hồ sơ Cổng Đáng); SH8, DA27 ghi «AH2 đã giao, điều kiện mở đã đạt».
     - **Không đổi:** hạn của các mốc có ngày, hạng và câu giao của mọi hàng, luật an toàn. Sáu mốc MSD vẫn không gắn
       ngày; khoảng ngày trong bản rà là ước theo giờ máy đo từ 24/11, không phải hạn.
     - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
