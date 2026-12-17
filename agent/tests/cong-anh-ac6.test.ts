@@ -126,6 +126,8 @@ test("AC6-AC-3 khối hỏng mang tên khoá khuôn đóng; khuôn lỏng một 
   const ten: [string, string, unknown][] = [
     ["khoá backtick", MAU + '{`giay_to`: true, `quote`: "cmnd"}', null],
     ["khoá số đứng đầu", MAU + '{1: 2, "giay_to": true,}', null],
+    // S4-r1 (M5, cong-anh.ts:64): khối backtick đã đóng mà có " lẻ trong giá trị — bộ đếm ngoặc chỉ theo nháy kép nên trả -1.
+    ["khoá backtick có nháy kép lẻ rồi mẫu sạch", '{`giay_to`: true, `lo_nguon`: false, `quote`: `chữ "Sổ đỏ`}\n' + SACH_JSON, null],
   ];
   const saiTen = lech(docJson, ten);
   assert.deepEqual(saiTen, [], `AC6-AC-3 khối mang tên khoá khuôn mà không đóng: ${saiTen.join(" · ")}`);

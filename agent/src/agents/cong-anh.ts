@@ -62,7 +62,13 @@ export function docJson(raw: string): unknown {
   for (let i = raw.indexOf("{"); i >= 0 && i < raw.length; i = raw.indexOf("{", i + 1)) {
     const dangJson = DANG_KHOA_JSON.test(raw.slice(i));
     const j = dongNgoac(raw, i);
-    if (j < 0) { if (dangJson) return null; continue; }
+    // Không đóng được: dạng khoá → null; mang tên khoá khuôn trong đoạn tới ngoặc mở kế → null (S4-r1: khối backtick có `"` lẻ
+    // làm bộ đếm ngoặc trả -1 dù đã đóng). Chỉ xét tới ngoặc mở kế, để mẫu sạch đứng sau không kéo ngoặc chữ thường vào đóng.
+    if (j < 0) {
+      const ke = raw.indexOf("{", i + 1);
+      if (dangJson || TEN_KHOA_KHUON.test(raw.slice(i, ke < 0 ? raw.length : ke))) return null;
+      continue;
+    }
     let v: unknown;
     try { v = JSON.parse(raw.slice(i, j + 1)); } catch { if (dangJson || TEN_KHOA_KHUON.test(raw.slice(i, j + 1))) return null; continue; }
     if (v === null || typeof v !== "object" || Array.isArray(v)) continue;
