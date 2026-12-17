@@ -1,0 +1,37 @@
+{
+ "feature_plain": "Giám sát và các phiên làm chặng 2 có một lệnh in sáu con số đo tiến độ tách nền thành ba tầng, kèm mốc gốc đo trên main; CI in sáu số ở mỗi PR nhưng không chặn PR nào.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ in đúng sáu dòng theo tên và thứ tự của ADR-0020 (giá trị, đích, đo được hay chưa), có bản JSON cùng số, và không sửa gì trong kho."},
+  {"id":"AC-2","p":"Sẽ ghi mốc gốc đo trên main kèm danh sách từng tệp; chạy lại ở đúng bản ấy ra đúng số, và mốc phải khớp danh sách đo trước viết từ lúc thiết kế, lệch chỗ nào phải có lý do ghi sổ."},
+  {"id":"AC-7","p":"Sẽ nói thật số 1 (lượt chạy tra được) và số 5 (hợp đồng máy kiểm): chưa có sổ thì in 0% kèm lý do, có sổ mà cần DB máy thu thì in «chưa đo ở đây», thiếu hợp đồng thì gọi tên thứ thiếu."},
+  {"id":"AC-8","p":"Sẽ có một bước CI in sáu số và chênh so mốc vào bản tóm tắt, luôn xanh kể cả khi số xấu đi hay thước hỏng (khi đó in cảnh báo); test của thước chạy trong bước test bắt buộc sẵn có."}
+ ],
+ "wont_do": [
+  {"id":"AC-3","p":"Chặn đếm nhầm ở số 4 (nhập mã chéo trái luật): mỗi dạng nhập mã thật cấy thêm thì số tăng đúng một; nhập trong tệp test hay chỉ nhập kiểu thì đếm riêng; đường dẫn nằm trong chuỗi, chú thích hay cạnh được phép thì không tính."},
+  {"id":"AC-4","p":"Chặn bảng luật lệch ADR: mỗi khối thuộc đúng một tầng, năm cặp khối mà ADR cấm nhập mã đều không có trong bảng cho phép, và thư mục mã lạ chưa khai thì lệnh gọi tên nó."},
+  {"id":"AC-5","p":"Chặn đếm sai số 2 (tệp gọi model ngoài cửa agent): tệp chạy thật ngoài agent có dấu hiệu gọi model thì tăng một; nằm trong chú thích, trong agent hay trong test thì không tính."},
+  {"id":"AC-6","p":"Chặn đếm sai số 3 (tệp thu còn ngoài khối thu) và số 6 (lệnh theo lịch nối thu với chế biến): dời một tệp thu vào khối thu thì giảm một; lịch chạy chép từ tệp lịch thật vừa thu vừa chế biến thì tăng một, chỉ thu thì không."},
+  {"id":"OOS-1","p":"Không chặn PR theo số — việc đó là BT14 chuyển rào sang chặn."},
+  {"id":"OOS-2","p":"Không đếm đường dẫn viết trong chuỗi hay lệnh gọi chéo khối — để BT13b."},
+  {"id":"OOS-3","p":"Không tính tỉ lệ lượt chạy bằng truy vấn DB — BT5, BT6 thêm khi có sổ lượt chạy."},
+  {"id":"OOS-4","p":"Không kiểm hợp đồng thu có phủ đủ mọi nguồn đang thu — việc của BT3."},
+  {"id":"OOS-5","p":"Không sửa mã thu, lệnh hằng ngày hay lịch chạy máy — làn ZCode."},
+  {"id":"OOS-6","p":"Không sửa số «hôm nay» trong ADR-0020; số đo lại ghi vào ROADMAP khi gộp."}
+ ],
+ "scope_plain": "Vòng này chỉ đo và in; mọi việc chặn, đếm sâu hơn hay sửa mã thu để cho hàng sau.",
+ "coverage_plain": [
+  {"i":0,"p":"Sáu số đều có tiêu chí riêng: số 1 và 5 ở AC-7, số 2 ở AC-5, số 3 và 6 ở AC-6, số 4 ở AC-3 và AC-4; thước so là bảng sáu số của ADR-0020."},
+  {"i":1,"p":"Số 4 thử đủ các kiểu nhập mã thật lẫn các kiểu chỉ trông giống (chuỗi, chú thích, ghép đường dẫn) ở AC-3; thước so là các dạng mà bản thử từng đếm nhầm."},
+  {"i":2,"p":"Vị trí tệp thử đủ: chạy thật, test, tên có chữ test mà không phải test, trong agent, ngoài khối, khối lạ (AC-3, AC-4, AC-5); thước so là danh sách thư mục cấp một của main 16/12."},
+  {"i":3,"p":"Môi trường thử đủ: máy local, worktree, CI và khi thước hỏng (AC-1, AC-8); thước so là job CI hiện có và luật kiểm CI của kho."},
+  {"i":4,"p":"Mốc gốc thử chạy lại ở đúng bản đã đo và hai lượt trên cùng cây phải ra y hệt (AC-2)."},
+  {"i":5,"p":"Giả định: không có lối tắt đường dẫn nào trỏ chéo khối (đo 16/12 chỉ app có một lối tắt trỏ vào chính nó); lối tắt chéo khối thêm sau sẽ không được đếm."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Mốc gốc lúc đầu chỉ so với chính nó, và lịch chạy thử viết tay theo đúng khuôn bộ đọc — đã sửa: mốc phải khớp danh sách đo độc lập viết từ lúc thiết kế, lịch chạy thử chép từ hai tệp lịch thật."},
+  {"i":1,"p":"Chưa nói thế nào là tệp test — đã sửa: khai rõ mẫu thư mục và đuôi tên, mỗi mẫu một ca thử, thêm ca tên có chữ test mà không phải test."},
+  {"i":2,"p":"Tiêu chí bảng luật nói bốn dòng cấm mà chỉ kể ba cạnh — đã sửa: chép ra đúng năm cặp khối từ ba dòng ADR có nói tới nhập mã; dòng Agent đo ở số 2."},
+  {"i":3,"p":"Bộ đọc định dùng lúc đầu không tách được nhập chỉ kiểu — đã sửa: đổi sang bộ đọc cây cú pháp đầy đủ, thêm ca thử cho hai kiểu nhập còn thiếu."},
+  {"i":4,"p":"Phép thử CI chỉ giả lập trên máy có sẵn phụ thuộc — đã sửa: đòi bước cài phụ thuộc đứng trước bước sáu số; còn hoãn: mã lượt CI thật ghi ở gói Cổng Bằng chứng."}
+ ]
+}

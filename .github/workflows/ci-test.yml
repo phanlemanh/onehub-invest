@@ -177,3 +177,7 @@ jobs:
         run: |
           opts="$(node scripts/lib/ci-can-du-lieu.mjs scripts)"
           NODE_OPTIONS="$opts" node --test scripts/*.test.mjs
+      # BT1 bảng sáu số của nền (ADR-0020): CHỈ ĐO — in sáu số và chênh so mốc nền vào tóm tắt job, không chặn PR.
+      # Lệnh tự giữ «không đỏ» bằng --ci (thước hỏng → ::warning); test của thước nằm trong bước test ở trên.
+      - name: sáu số của nền (chỉ đo)
+        run: node scripts/ranh-gioi/sau-so.mjs --ci
