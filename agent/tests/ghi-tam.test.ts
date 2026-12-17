@@ -236,7 +236,7 @@ test("E6 AC-6 xét hạn không cần lượt: xet_han_ghi_tam rút lô quá h�
 
 // Sửa 17/12: ba lô thật của DB máy thu quá hạn 16/12 làm mỗi ca gọi runEnrich rút 2 289 đề xuất (khoảng 12 phút) và dừng ô.
 // withTx trung lập lô, ô CÓ SẴN trước khi chạy ca; ca này gieo một lô quá hạn và một ô dừng như dữ liệu có sẵn.
-test("E6 không theo ngày: lô quá hạn và ô dừng có sẵn trong DB không bị ca thường rút hay đọc; gieo trong ca thì vẫn rút", async () => {
+test("E6 AC-6 không theo ngày: lô quá hạn và ô dừng có sẵn trong DB không bị ca thường rút hay đọc; gieo trong ca thì vẫn rút", async () => {
   const ma = `t-qua-han-co-san-${process.pid}`;
   const gieo = async (c: pg.Client) => {
     await c.query(
