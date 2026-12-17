@@ -62,3 +62,42 @@ Ngày «thấy sớm nhất, muộn nhất» đọc từ `first_seen`, `last_see
 - Dự án theo người: đọc từ bảng NG1 khi có. Hôm nay dùng số của hợp đồng NG1 (đếm 01/12).
 - Trang đích khi bấm một tin: `/listing/[id]` (Invest, chỉ tin hiển thị được) hay `/ops/deals/[offerId]` (Ops). S1 chọn và ghi
   lý do.
+
+## Đếm lại sau NG0 (trước Cổng Phạm vi)
+
+- Lúc đếm `2026-12-17T22:18:46Z` (giờ DB, `now()`), chỉ đọc, mỗi lượt `BEGIN READ ONLY`, `statement_timeout` 20 giây.
+- NG0 vào main ở `b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c` (PR 706) lúc `2026-12-05T17:53:15Z`. Mốc đếm muộn hơn: được trình.
+- Bảng NG1 đã có trên máy thu: `party_activity_stats` đủ dòng cho mọi người cuối (2.191 · 37 · 47.167), `as_of` 18/12, một lượt;
+  `party_activity_weeks` 87.467 dòng cho 48.497 người.
+- Chuỗi gộp: 0 chuỗi nhiều bậc; 0 vai sống nằm trên khoá đã gộp; khoá đã gộp giữ bí danh `sdt` (17.692), `ten` (2),
+  `tai_khoan_nguon` (1).
+
+| Vùng | Chiều × giá trị | S03 | S05 | S06 | Đổi so với 04/12 |
+|---|---|---|---|---|---|
+| Toàn bộ | người cuối | 2.191 | 37 | 47.167 | S06 giảm vì NG0 gộp người mang số |
+| | đã gộp | 6 | 0 | 17.687 | S06 mới |
+| | môi giới (NG1 active + unknown ≥ 5) | 459 | 0 | 7.370 | |
+| | 0 tin | 883 | 13 | 2 | S06 từ 13.737 xuống 2 |
+| | trên 200 tin | 11 | 0 | 9 | |
+| 1 Thẻ đầu (bí danh trên người và mọi khoá gộp vào người) | có tên | 1.485 | 32 | 47.164 | |
+| | có SĐT | 893 | 21 | 17.689 | chỉ đọc bí danh của chính người: S06 còn 2 |
+| | môi giới có SĐT | 5 | 0 | 6.752 | thước mốc MSB |
+| | có tài khoản nguồn | 1.299 | 16 | 47.165 | |
+| | không bí danh nào | 1 | 0 | 0 | |
+| | NG1 `contact_level` xac_minh · suy_ra · khong | 893 · 952 · 346 | 21 · 16 · 0 | 17.689 · 21 · 29.457 | |
+| 4 Danh sách tin | vai sống · đã rút | 16.937 · 6 | 30 · 0 | 208.714 · 0 | |
+| | vai nối được tin | 100 % | 100 % | 100 % | |
+| | tin sống · nghỉ | 15.508 · 1.861 | 30 · 28 | 208.714 · 0 | |
+| 3 Vùng hoạt động | tin có phường | 16.446 | 26 | 205.056 | |
+| | tin có toạ độ | 0 | 0 | 208.633 | |
+| | người có tin sống · 0 · 1 · nhiều phường | 1.184 · 125 · 996 · 63 | 24 · 13 · 10 · 1 | 47.165 · 1.253 · 33.488 · 12.424 | |
+| | người nhiều vai nhất · câu phân rã | | | 12.504 vai · 108–113 ms | từ 9.161 vai, 133 ms |
+| 6 Chân dung | tin bán · thuê dài hạn | 7.521 · 9.848 | 48 · 10 | 82.799 · 125.915 | |
+| | loại nhà chưa biết · thiếu giá (trên vai) | 2.866 · 31 | 57 · 2 | 0 · 0 | |
+| 7 Bằng chứng | `source_field` · `fact` | 16.869 | 22 | 208.714 | |
+| | `parser` · `observed` | 68 | 8 | 0 | |
+| S05 riêng | người có tin sống · nhiều nhất · từ 3 tin | 24 · 3 tin · 2 người | | | không đổi |
+
+Điều số mới đổi cho thiết kế: sau NG0, số của người S06 nằm ở bí danh của khoá người mang số đã gộp vào họ, không ở chính
+người. Thẻ liên hệ chỉ đọc bí danh của chính người thì 17.687 người S06 (6.752 môi giới) hiện «chưa biết» ở ô số, trong khi
+hàng số NG1 ghi họ `xac_minh`. Thẻ liên hệ và bảng bí danh phải đọc theo chuỗi gộp như NG1 (`430_party_activity_stats.sql`).

@@ -16,20 +16,23 @@ khoá băm. Chỉ đọc, chỉ ở máy thu (cloud là NG5).
 Thân trang tách thành `PersonBody` dùng chung (như `DealBody` của /ops/deals): NG3 đặt nó vào sheet xem nhanh của danh sách.
 NG2 không dựng sheet.
 
-## Số đếm (trước NG0)
+## Số đếm (sau NG0)
 
-Bảng phủ ca đầy đủ: `_acceptance/ho-so-360-nguoi/discovery/BANG-PHU-CA.md`. Đếm chỉ đọc trên DB máy thu lúc
-`2026-12-04T21:13:08Z`, **trước khi NG0 (gộp người đăng và người mang số S06) vào main**. NG0 đổi mạnh các số «0 tin», «có
-SĐT» của S06; phải đếm lại sau khi NG0 vào main, trước khi trình Cổng Phạm vi (phán GS 05/12).
+Bảng phủ ca đầy đủ: `_acceptance/ho-so-360-nguoi/discovery/BANG-PHU-CA.md` (bản 04/12 trước NG0 và bản đếm lại). Đếm lại chỉ
+đọc trên DB máy thu lúc `2026-12-17T22:18:46Z`, sau khi NG0 vào main (`b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`,
+`2026-12-05T17:53:15Z`) và sau lượt NG1 trên máy thu (`as_of` 18/12).
 
 Điều số đếm quyết định cho thiết kế:
 - Vai sống nối được tin 100 % ở cả ba nguồn → danh sách tin không cần ca «không nối được».
-- S03, S05: 0 tin có toạ độ; S06: 168.570 / 168.636 → bản đồ phải đi theo phường, không theo điểm (Hỏi-1).
-- Người có tin mà 0 phường: S03 115 / 1.126, S06 1.060 / 39.972 → vùng hoạt động cần lời «chưa biết» thật.
-- S05: 0 người từ 5 tin → câu «một môi giới bất kỳ của S05» không có ai (Hỏi-2).
-- 6 người S03 đã gộp → khoá cũ cần một lối (Hỏi-3).
-- Bảng NG1 (`party_activity_stats`, `party_activity_weeks`) chưa có trên máy thu → mọi ô đọc NG1 phải có trạng thái «chưa có
-  số tổng hợp».
+- S03, S05: 0 tin có toạ độ; S06: 208.633 / 208.714 → bản đồ phải đi theo phường, không theo điểm (Hỏi-1).
+- Người có tin sống mà 0 phường: S03 125 / 1.184, S06 1.253 / 47.165 → vùng hoạt động cần lời «chưa biết» thật.
+- S05: 0 người từ 5 tin, 24 người có tin sống, nhiều nhất 3 tin → câu «một môi giới bất kỳ của S05» không có ai (Hỏi-2).
+- Người đã gộp: 6 người S03 và 17.687 người S06 (NG0 gộp người mang số vào người đăng) → khoá cũ cần một lối (Hỏi-3).
+- **Số của người S06 nằm ở khoá đã gộp.** 17.687 người S06 (6.752 môi giới) chỉ có số ở bí danh của khoá người mang số đã gộp
+  vào họ; đọc bí danh của chính người thì S06 chỉ còn 2 người có số. NG1 tính `contact_level` theo chuỗi gộp (17.689
+  `xac_minh`). Thẻ liên hệ và bảng bí danh đọc theo cùng chuỗi ấy (mục 1 và 7 dưới).
+- Bảng NG1 đã có đủ dòng cho mọi người cuối; trạng thái «Chưa có số tổng hợp» vẫn giữ cho DB thiếu bảng hay người chưa có dòng.
+- Người nhiều vai nhất: 12.504 vai; câu phân rã 108–113 ms, dưới trần 1.000 ms của E14.
 
 ## Thiết kế
 
@@ -46,7 +49,8 @@ SĐT» của S06; phải đếm lại sau khi NG0 vào main, trước khi trình
 
 ### Tám vùng của trang (bảy của đề xuất trừ «Người liên quan»)
 
-1. **Thẻ liên hệ** — tên chính (bí danh `ten` sống mới nhất) và các tên khác; nhãn «Có thể là môi giới · suy luận»; mã nguồn
+1. **Thẻ liên hệ** — đọc bí danh theo chuỗi gộp như NG1 (`430_party_activity_stats.sql`: người cuối cùng mọi khoá có
+   `merged_into` dẫn về nó, mọi bậc). Tên chính (bí danh `ten` sống mới nhất) và các tên khác; nhãn «Có thể là môi giới · suy luận»; mã nguồn
    S0x; các số đang dùng kèm căn cứ (`party_contacts.rule_id`: «trên tin», «trong bài»; số chỉ có ở bí danh: «trong danh bạ»),
    nút gọi `tel:` cho vai được xem số (luật hiện có `telHref`); tài khoản kênh chat (`chat_profile`) dạng chữ, không link;
    lần đầu, lần cuối thấy (NG1 `first_seen`, `last_seen`); điểm tiềm năng và lời giải thích dựng từ `potential_evidence`.
@@ -66,7 +70,8 @@ SĐT» của S06; phải đếm lại sau khi NG0 vào main, trước khi trình
 6. **Chân dung** — bán hay thuê, khoảng giá p25–p75 theo loại (NG1), khu chính và dự án chính (NG1), phân bố loại nhà trên
    tin sống (đếm lúc đọc); loại nhà `unknown` gom thành «chưa biết». Gợi ý mở lời một câu dựng từ các số trên, ví dụ
    «Chủ yếu thuê căn hộ, 8–12 triệu, ở phường A».
-7. **Bằng chứng** — bảng bí danh hiện có (giữ nguyên luật hiển thị), bảng phát biểu liên lạc (`party_contacts`: loại, căn cứ,
+7. **Bằng chứng** — bảng bí danh hiện có (giữ nguyên luật hiển thị), thêm bí danh của các khoá đã gộp vào người, mỗi dòng ấy
+   ghi «gộp từ <mã người>»; bảng phát biểu liên lạc (`party_contacts`: loại, căn cứ,
    lớp bằng chứng, ghi lúc, đã rút), số vai đã rút, sự kiện gộp/tách.
 8. Người liên quan — ngoài phạm vi (sau gộp liên nguồn).
 
@@ -167,17 +172,17 @@ khả dĩ nên không tra mẫu.
 
 ## Hỏi (chỉ người có — trình ở Cổng Phạm vi)
 
-Thiết kế viết theo khuyến nghị. Mỗi câu ghi phần đổi nếu Mạnh chọn khác. Số đếm trước NG0, đếm lại trước khi trình.
+Thiết kế viết theo khuyến nghị. Mỗi câu ghi phần đổi nếu Mạnh chọn khác. Số đếm lại sau NG0 lúc `2026-12-17T22:18:46Z`.
 
-- **Hỏi-1** Bản đồ vùng hoạt động: **khuyên tô phường theo số tin cho cả ba nguồn**. Căn cứ: S03 0 / 10.994 tin sống có toạ độ,
-  S05 0 / 30, S06 168.570 / 168.636; 335 / 339 phường đang dùng có hình. Lối khác: điểm tin cho S06, S03 và S05 chỉ có bảng
+- **Hỏi-1** Bản đồ vùng hoạt động: **khuyên tô phường theo số tin cho cả ba nguồn**. Căn cứ: S03 0 / 15.508 tin sống có toạ độ,
+  S05 0 / 30, S06 208.633 / 208.714; 335 / 339 phường đang dùng có hình (đếm 04/12). Lối khác: điểm tin cho S06, S03 và S05 chỉ có bảng
   phường — S03 là nguồn lõi mà không có bản đồ. Nếu chọn lối khác: vùng hoạt động dùng `ListingsMap` cho S06 (thêm một khuôn
   bản đồ), AC-3 thêm vế điểm tin, S03 và S05 bỏ bản đồ.
 - **Hỏi-2** Lời ngưỡng «một môi giới bất kỳ của S03, S05, S06» của ô cơ hội: S05 có 24 người có tin sống, người nhiều nhất 3
-  tin, 0 người từ 5 tin (đếm `2026-12-05T03:58:40Z`). **Đề nghị thay lời cho S05: «người nhiều tin nhất của S05»**; S03, S06
+  tin, 0 người từ 5 tin (đếm lại `2026-12-17T22:18:46Z`, sau NG0: không đổi). **Đề nghị thay lời cho S05: «người nhiều tin nhất của S05»**; S03, S06
   giữ «môi giới». Lối khác: giữ lời — S05 không có ai để mở, ngưỡng ấy thành chưa đạt ở Cổng Giá trị. Hợp đồng không tự đổi lời
   trước cổng; AC-9 đo S05 theo lời Mạnh chốt.
-- **Hỏi-3** Người đã gộp (6 người S03 hôm nay; khoảng 13,7 nghìn sau NG0): **khuyên hiện thẻ «Đã gộp vào …» + liên kết, giữ
+- **Hỏi-3** Người đã gộp (6 người S03 và 17.687 người S06 sau NG0, đếm 17/12): **khuyên hiện thẻ «Đã gộp vào …» + liên kết, giữ
   vùng Bằng chứng của khoá cũ** để xem vết gộp khi cần tách lại (HD13). Lối khác: chuyển thẳng sang người cuối. Nếu chọn lối
   khác: trang trả chuyển hướng 308, vùng Bằng chứng của khoá cũ không còn chỗ xem, AC-7 đổi vế người đã gộp.
 - **Hỏi-5** Cột thêm: **khuyên thêm giá/m² vào danh sách tin** (tính từ giá và m² của dòng), hoãn hạng giá, ảnh, số lần đăng
@@ -187,7 +192,7 @@ Thiết kế viết theo khuyến nghị. Mỗi câu ghi phần đổi nếu M�
 ## Đã phán (không trình)
 
 - Hỏi-4 (GS phán 05/12): phân rã phường, dự án, loại nhà đếm bằng một câu SQL phía máy chủ trong `app/src/lib/ops`, chỉ trên tin
-  của người đang mở; không mở lại NG1. Đo S1: 133 ms trên người nhiều vai nhất (9.161 vai), câu quét song song
+  của người đang mở; không mở lại NG1. Đo S1: 133 ms trên người nhiều vai nhất (9.161 vai, 05/12); đo lại sau NG0: 108–113 ms trên 12.504 vai (17/12), câu quét song song
   `sale_offer_records` vì nối theo biểu thức `source || ':' || originating_system_key`. E14 giữ ngưỡng 1.000 ms; vượt thì dừng,
   báo GS xét bảng ở NG1.
 

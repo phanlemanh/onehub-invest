@@ -23,10 +23,12 @@ chỉ ở máy thu. Ô đổi trên màn thật: trang một người từ 2 vù
 ## Criteria
 
 ### AC-1 — Thẻ liên hệ
-Given một người có tên, số, tài khoản kênh chat và dòng NG1,
+Given một người có tên, số, tài khoản kênh chat và dòng NG1, và một người khác chỉ có số ở bí danh của khoá người mang số đã
+gộp vào mình (khuôn NG0),
 When vai Vận hành mở hồ sơ,
 Then thẻ đầu có tên chính và tên khác, mã nguồn S0x, nhãn «Có thể là môi giới · suy luận» khi từ 5 tin sống, mỗi số đang
-dùng kèm căn cứ («trên tin», «trong bài», «trong danh bạ») và liên kết gọi đúng số, tài khoản kênh chat dạng chữ không liên
+dùng kèm căn cứ («trên tin», «trong bài», «trong danh bạ») và liên kết gọi đúng số — số, tên, tài khoản đọc theo chuỗi gộp như
+NG1 (người cuối cùng mọi khoá gộp vào người, mọi bậc), nên người thứ hai thấy số của mình với căn cứ «trong danh bạ», tài khoản kênh chat dạng chữ không liên
 kết, lần đầu và lần cuối thấy, điểm tiềm năng kèm lời giải thích dựng từ `potential_evidence`; thiếu thứ nào thì ô đó ghi
 «chưa biết».
 
@@ -68,7 +70,8 @@ khoảng giá thuê.
 ### AC-7 — Bằng chứng, người đã gộp, vai, chỗ chạy
 Given người có bí danh nghỉ, phát biểu liên lạc đã rút, một người `merged`, và năm vai người dùng,
 When mở hồ sơ,
-Then vùng Bằng chứng có bảng bí danh (luật hiển thị cũ) và bảng phát biểu liên lạc (căn cứ, lớp bằng chứng, đã rút); khoá
+Then vùng Bằng chứng có bảng bí danh (luật hiển thị cũ, gồm cả bí danh của khoá đã gộp vào người, mỗi dòng ấy ghi khoá gộp
+từ đâu) và bảng phát biểu liên lạc (căn cứ, lớp bằng chứng, đã rút); khoá
 người đã gộp hiện thẻ «Đã gộp vào …» có liên kết sang người cuối, chỉ kèm vùng Bằng chứng; vai Người xem không thấy giá trị
 bí danh, số, tài khoản ở mọi vùng; khách và user không thấy trang; cloud và DB thiếu bảng hiện «Chỉ ở máy thu» với 0 truy
 vấn; khoá sai trả 404.
@@ -82,37 +85,38 @@ các vùng như trong trang.
 
 ### AC-9 — Mở người thật của ba nguồn (cross-layer)
 Given bản chép DB máy thu sau NG0 và NG1,
-When mở hồ sơ môi giới nhiều tin nhất của S03, của S06, người S05 theo lời ngưỡng Mạnh chốt ở Hỏi-2, và một người S06 có tin
-mà 0 phường,
-Then mỗi hồ sơ có đủ bảy vùng; vùng nào cột NG1 tương ứng khác NULL thì không ghi «chưa biết» hay «Chưa có số tổng hợp»; số
+When mở hồ sơ môi giới nhiều tin nhất của S03, của S06, người S05 theo lời ngưỡng Mạnh chốt ở Hỏi-2, một người S06 có tin
+mà 0 phường, và môi giới S06 nhiều tin nhất có NG1 `contact_level = xac_minh`,
+Then mỗi hồ sơ có đủ bảy vùng; người có NG1 `xac_minh` thấy ít nhất một số trên thẻ liên hệ, không ghi «chưa biết» ở ô số; vùng nào cột NG1 tương ứng khác NULL thì không ghi «chưa biết» hay «Chưa có số tổng hợp»; số
 đang rao trên hàng số (NG1 active + unknown) bằng số dòng của danh sách lọc «đang rao»; mọi tin đang rao ở trang 1 mở được
 qua bên đọc của `/ops/deals`; không khoá tin nào trong HTML; giao diện đọc được ở sáng, tối và 390 px không cuộn ngang.
 
 ## Coverage
 
-Số đếm chỉ đọc trên DB máy thu lúc `2026-12-04T21:13:08Z`, **trước NG0**; số S05 của Hỏi-2 đếm lại lúc
-`2026-12-05T03:58:40Z`, cũng trước NG0. Trước khi trình Cổng Phạm vi phải đếm lại toàn bảng sau khi NG0 vào main, ghi mốc đếm
-và sha NG0 ở đây; mốc đếm sớm hơn lúc NG0 vào main thì không trình. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`. Ai đọc phía sau: Ops trên trang này; NG3 đặt `PersonBody` vào sheet;
-NG7 thêm nhật ký cuộc gọi vào hồ sơ.
+Số đếm chỉ đọc trên DB máy thu lúc `2026-12-17T22:18:46Z`, **sau NG0** (`b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, PR 706, vào
+main `2026-12-05T17:53:15Z`) và sau khi NG1 chạy trên máy thu (`as_of` 18/12). Bản trước NG0 (04/12) giữ ở
+`discovery/BANG-PHU-CA.md` để so. Ai đọc phía sau: Ops trên trang này; NG3 đặt `PersonBody` vào sheet; NG7 thêm nhật ký cuộc
+gọi vào hồ sơ.
 
 | Trục | Giá trị (S03 · S05 · S06) | Phủ ở |
 |---|---|---|
-| Trạng thái người | cuối 1.853 · 37 · 53.709 · đã gộp 6 · 0 · 0 | AC-7 |
-| Số tin | 0 tin 727 · 13 · 13.737 · môi giới 410 · 0 · 6.467 · trên 200 tin 5 · 0 · 3 | AC-4, AC-8, AC-9 |
+| Trạng thái người | cuối 2.191 · 37 · 47.167 · đã gộp 6 · 0 · 17.687; chuỗi nhiều bậc 0 | AC-7 |
+| Số tin | 0 tin 883 · 13 · 2 · môi giới 459 · 0 · 7.370 · trên 200 tin 11 · 0 · 9 | AC-4, AC-8, AC-9 |
 | S05 riêng | người có tin sống 24 · nhiều nhất 3 tin · từ 3 tin 2 người | AC-9 (Hỏi-2) |
-| Cỡ phân rã | người nhiều vai nhất 9.161 vai, câu phân rã 133 ms | AC-3 |
-| Liên hệ | có tên 1.303 · 32 · 39.971 · có số 734 · 21 · 13.737 · không bí danh 1 · 0 · 0 | AC-1 |
-| Số tổng hợp NG1 | có · vắng (hôm nay vắng cả ba) | AC-2, AC-6 |
-| Phường | người có tin 0 phường 115 · 13 · 1.060 · một phường 946 · 10 · 28.179 · nhiều 65 · 1 · 10.733 | AC-3 |
-| Toạ độ tin | 0 · 0 · 168.570 | AC-3 (bản đồ theo phường, Hỏi-1) |
-| Trạng thái tin | sống 10.994 · 30 · 168.636 · nghỉ 1.837 · 28 · 0 · vai rút 6 · 0 · 0 | AC-4 |
-| Loại nhà, giá | `unknown` trên vai 1.274 · 28 · 0 · thiếu giá 26 · 2 · 0 | AC-4, AC-6 |
-| Lớp bằng chứng vai | fact 12.331 · 22 · 168.636 · observed 68 · 8 · 0 | AC-7 |
+| Cỡ phân rã | người nhiều vai nhất 12.504 vai, câu phân rã 108–113 ms | AC-3 |
+| Liên hệ (theo chuỗi gộp) | có tên 1.485 · 32 · 47.164 · có số 893 · 21 · 17.689 · môi giới có số 5 · 0 · 6.752 · không bí danh 1 · 0 · 0 | AC-1, AC-9 |
+| Số chỉ ở khoá đã gộp | S06 17.687 người (đọc bí danh của chính người thì còn 2) | AC-1, AC-7 |
+| Số tổng hợp NG1 | có đủ dòng cho mọi người cuối · vắng (DB thiếu bảng) | AC-2, AC-6 |
+| Phường | người có tin sống 0 phường 125 · 13 · 1.253 · một phường 996 · 10 · 33.488 · nhiều 63 · 1 · 12.424 | AC-3 |
+| Toạ độ tin | 0 · 0 · 208.633 | AC-3 (bản đồ theo phường, Hỏi-1) |
+| Trạng thái tin | sống 15.508 · 30 · 208.714 · nghỉ 1.861 · 28 · 0 · vai rút 6 · 0 · 0 | AC-4 |
+| Loại nhà, giá | `unknown` trên vai 2.866 · 57 · 0 · thiếu giá 31 · 2 · 0 | AC-4, AC-6 |
+| Lớp bằng chứng vai | fact 16.869 · 22 · 208.714 · observed 68 · 8 · 0 | AC-7 |
 | Vai người xem | khách · user · viewer · ops · admin | AC-7 |
 | Chỗ chạy | máy thu · cloud · DB thiếu bảng | AC-7 |
 | Khổ, sắc | 1280 sáng · 1280 tối · 390 sáng | AC-9 |
 
-Ô bỏ: người liên quan và số dùng chung (15 số, 30 người) — ngoài phạm vi, vì cần gộp liên nguồn. Zalo — NG4.
+Ô bỏ: người liên quan và số dùng chung — ngoài phạm vi, vì cần gộp liên nguồn. Zalo — NG4.
 
 ## Đường đo
 
@@ -134,4 +138,6 @@ NG7 thêm nhật ký cuộc gọi vào hồ sơ.
 - Hỏi-1, Hỏi-2, Hỏi-3, Hỏi-5 trình ở Cổng Phạm vi (design doc mục «Hỏi»); thiết kế viết theo khuyến nghị. Hỏi-2 là lời ngưỡng
   của ô cơ hội: hợp đồng không tự đổi lời trước cổng. Hỏi-4 GS phán 05/12 (sổ, E14).
 - «Đang rao» trên trang = tin `retired_at IS NULL` (NG1 `n_offers_active` + `n_offers_unknown`), cùng nghĩa với lọc của danh sách.
-- Bảng NG1 chưa có trên máy thu ở lúc soạn; AC-9 chỉ đo được sau khi NG0, NG1 vào main và lượt tổng hợp chạy.
+- Bảng NG1 đã có trên máy thu từ lượt 18/12; AC-9 đo trên bản chép DB máy thu có cả NG0 và NG1.
+- Sau NG0, số của người S06 nằm ở bí danh của khoá người mang số đã gộp vào họ. Thẻ liên hệ và bảng bí danh đọc theo chuỗi
+  gộp như NG1 (`pipeline/sql/430_party_activity_stats.sql`), không chỉ bí danh của chính người.
