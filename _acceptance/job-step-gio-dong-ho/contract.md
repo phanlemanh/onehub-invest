@@ -5,7 +5,7 @@ slug: job-step-gio-dong-ho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-17-job-step-gio-dong-ho-design.md
 approved_by: Mạnh
 approved_at: 2026-12-17
@@ -82,3 +82,11 @@ Quét hình thái preset test-matrix; bảng trục, Core, Later, Never ở desi
 
 Mã của ZV, dựng hồ sơ và sửa tích hợp bởi LL. Thứ tự sau ký: thêm `status: not-run` + `superseded_by:
 job-step-gio-dong-ho#AC-1` vào ô E5 của `_acceptance/job-step-ghi-thoi-luong/evals.yaml`, rồi ghim lại hai hồ sơ đã ký.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-1: Lời mô tả kỳ vọng của E10 và E6 trong hồ sơ lệch cách kiểm thật ở HEAD; chỉ người chấm có thể hiểu nhầm.
+  - Ngoài-2: Ca JSG-AC-6 chỉ xem chuỗi đuôi neo có mặt ở dòng đổi của bộ đo lượt đêm, không so dòng bớt với dòng thêm.
+  - Ngoài-3: Ca JSG-AC-6 khẳng định tệp bọc và plist không đổi mà không có đối chứng dương cho cùng khoảng diff.
+  - Ngoài-4: Ca JSG-AC-1 nhận bộ ghi bằng mẫu không gồm `print`, nên chỗ in dòng giờ viết kiểu khác có thể lọt.
+  - Ngoài-5: Lưới JSG-AC-4 chỉ biết một danh sách cú pháp cố định; bộ đọc viết kiểu lạ có thể đọc nhầm cột mà không bị báo.
+  - Ngoài-6: Ca ZC29-GIO-2 so mã, giây và cột lượt nhanh trên một dòng mẫu cả ba đều bằng 0, nên không phân biệt được chúng.
