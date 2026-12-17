@@ -51,8 +51,12 @@ function dongNgoac(raw: string, i: number): number {
  *  object con nằm trong object đã nhận không đếm riêng). Đúng một → trả nó; không có hay từ hai trở lên → null — đóng khi lỗi: model
  *  nhắc lại mẫu ảnh sạch rồi mới trả object có cờ true thì không được lấy object đầu. Pipeline coi null là sai khuôn → loi_model.
  *  AC-7 (vòng 2): khối mở bằng `{` rồi nháy kép (dạng khoá JSON) mà không đóng hay không parse được → null, không lấy object đọc
- *  được bên cạnh (thừa phẩy, thiếu ngoặc đóng sau mẫu ảnh sạch). Ngoặc của chữ thường (`{ngoặc}`) vẫn bỏ qua. */
-const DANG_KHOA_JSON = /^\{\s*"/;
+ *  được bên cạnh (thừa phẩy, thiếu ngoặc đóng sau mẫu ảnh sạch). Ngoặc của chữ thường (`{ngoặc}`) vẫn bỏ qua.
+ *  AC6 doc-json-khoa-khong-nhay (Hỏi-1 lối c, Mạnh duyệt 17/12): dạng khoá gồm cả nháy đơn và định danh chữ (kể cả có dấu) nối `:`;
+ *  khối đã đóng ngoặc mà parse lỗi còn đóng khi chứa tên khoá của khuôn (`giay_to`, `lo_nguon`) — khoá backtick, khoá số. Khuôn
+ *  lỏng (JSON5) không được nhận. `{lưu ý: …}` vẫn bỏ qua vì định danh gặp khoảng trắng trước `:`. */
+const DANG_KHOA_JSON = /^\{\s*(?:"|'|[\p{L}_$][\p{L}\p{M}\p{N}_$]*\s*:)/u;
+const TEN_KHOA_KHUON = /giay_to|lo_nguon/;
 export function docJson(raw: string): unknown {
   const gom: unknown[] = [];
   for (let i = raw.indexOf("{"); i >= 0 && i < raw.length; i = raw.indexOf("{", i + 1)) {
@@ -60,7 +64,7 @@ export function docJson(raw: string): unknown {
     const j = dongNgoac(raw, i);
     if (j < 0) { if (dangJson) return null; continue; }
     let v: unknown;
-    try { v = JSON.parse(raw.slice(i, j + 1)); } catch { if (dangJson) return null; continue; }
+    try { v = JSON.parse(raw.slice(i, j + 1)); } catch { if (dangJson || TEN_KHOA_KHUON.test(raw.slice(i, j + 1))) return null; continue; }
     if (v === null || typeof v !== "object" || Array.isArray(v)) continue;
     gom.push(v);
     i = j;
