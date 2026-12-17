@@ -57,7 +57,7 @@ bốn bảng giữ bản cũ, chạy lại dòng cuối.
 | `registry_code_hashes` | 409.110 |
 | `registry_building_listing_counts` | 150 |
 | `registry_buildings` (view, không đổi bởi 175) | 913 (bảng phủ ca của `contract.md`) |
-| làm tươi | 627,3 s trên M5; ước **13,84 phút** trên máy thu (× hệ số máy 1,32) |
+| làm tươi | 627,3 s trên M5 (S3), 663,2 s (S4); ước **13,84 phút** (× hệ số máy 1,32) và **14,16 phút** (× 1,28) trên máy thu |
 
 **Sao lưu trước.** 173, 174, 175 chỉ tạo view, bảng chiếu, hàm, bảng phiên; không đổi dòng của bảng nào có sẵn. Ghi định nghĩa
 `registry_buildings` (bản 148, 173 thay nó) và xác nhận năm tên mới còn vắng:
@@ -130,7 +130,7 @@ lượt launchd nào đang chạy.
 
 | Thước | Dự kiến |
 |---|---|
-| Tổng một lượt (ước) | **817,0 s ≤ 1.500 s**: phần máy thu 137,1 s (đọc, so, che, soát 104 s × 1,32) + phần cloud 679,9 s (2.062.523 dòng × 303 µs + 55 s, suất từ tám lượt thật 16/12 19:25Z–22:52Z) |
+| Tổng một lượt (ước) | **817,0 s ≤ 1.500 s** (S4 đo lại: 815,7 s, `evidence/do-sync-m5-s4.txt`): phần máy thu 137,1 s (đọc, so, che, soát 104 s × 1,32) + phần cloud 679,9 s (2.062.523 dòng × 303 µs + 55 s, suất từ tám lượt thật 16/12 19:25Z–22:52Z) |
 | Lượt hiện nay (bảng phủ ca của `contract.md`, tám lượt 16/12) | 580,8–624,5 s, khoảng 1,44 triệu dòng, 27 bảng; lượt A của M5: 1.341.922 dòng |
 | Số dòng bốn bảng trên cloud | bằng `so_dong` của bước 1 (949 · 310.392 · 409.110 · 150 trên M5) |
 
@@ -199,7 +199,7 @@ số chạy thử.
 
 ## Known limits
 
-- **Làm tươi quá 10 phút.** Ước 13,84 phút trên máy thu (627,3 s trên M5 × 1,32). Bước làm tươi chạy sau lượt sync trong cùng tác
+- **Làm tươi quá 10 phút.** Ước 13,84–14,16 phút trên máy thu (S3: 627,3 s trên M5 × 1,32; S4: 663,2 s × 1,28). Bước làm tươi chạy sau lượt sync trong cùng tác
   vụ `cloud-sync`, mỗi 20 giờ một lần, nên tác vụ ấy dài thêm khoảng 14 phút; lượt sync không chờ nó. Lỗi hay quá trần 30 phút
   chỉ in `JOB WARN [cloud-sync] bước lam-tuoi-ban-chieu`, mã thoát của tác vụ giữ mã của lượt sync.
 - **Bản chiếu trên cloud chậm tới khoảng 20 giờ** so với danh bạ máy thu (ngưỡng `CLOUD_SYNC_CHIEU_TUOI_GIAY` 72.000 s); quá 48 giờ
