@@ -5,7 +5,7 @@ slug: khuon-tra-loi-cong-anh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [agent, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-17
 design_doc: docs/superpowers/specs/2026-12-16-khuon-tra-loi-cong-anh-design.md
@@ -95,3 +95,5 @@ Thước CE: mỗi ô của bảy trục có ít nhất một ca; ô đỏ (quot
   của ma trận ACT-AC-4 (AC1 — đúng việc câu giao của hàng đòi, đổi thành «quote rỗng khi có cờ true»).
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
   - Ngoài-2: mẫu ảnh sạch trong test viết tay, không rút từ câu hỏi gửi model — đổi tên khoá trong câu hỏi mà quên bộ đọc thì test vẫn xanh, lệch chỉ lộ ở số đo lô thử.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-17:
+  - Ngoài-3: mẫu ảnh sạch của test AC-2 vẫn viết tay (cùng giới hạn đã chọn ở vòng 1) — đổi tên khoá trong câu hỏi mà quên bộ đọc thì test vẫn xanh, chỉ lộ ở số đo lô thử.
