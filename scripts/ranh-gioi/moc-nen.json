@@ -1,0 +1,198 @@
+{
+ "_ghi_chu": "Mốc nền của BT1 bảng sáu số của nền: sáu số đo trên main bằng `sau-so.mjs --goc <worktree ở sha> --ghi-moc`. Chạy lại ở đúng sha ra đúng các số và danh sách này. Không sửa tay.",
+ "sha": "f0b26e96b1419b7209b98207f449e0f9c4d792c1",
+ "luat_bam": "cc702cd78d85f4c6c580c8b778d8e4e478e1e40a88c1144e1656a11ed1e6dda1",
+ "so": [
+  {
+   "so": 1,
+   "ten": "Lượt chạy tra được bằng truy vấn (nguồn, bước, kết quả, thời lượng)",
+   "gia_tri": "0%",
+   "dich": "100% lượt của nguồn đã chuyển",
+   "trang_thai": "chưa có",
+   "ly_do": "chưa có sổ lượt chạy"
+  },
+  {
+   "so": 2,
+   "ten": "Tệp chạy thật gọi model ngoài cửa agent",
+   "gia_tri": 2,
+   "dich": "0",
+   "trang_thai": "đo được"
+  },
+  {
+   "so": 3,
+   "ten": "Tệp thu nằm ngoài khối thu",
+   "gia_tri": 6,
+   "dich": "0",
+   "trang_thai": "đo được"
+  },
+  {
+   "so": 4,
+   "ten": "Nhập mã thật giữa các khối trái bảng luật",
+   "gia_tri": 20,
+   "dich": "0, bảng luật chốt trước",
+   "trang_thai": "đo được"
+  },
+  {
+   "so": 5,
+   "ten": "Hợp đồng thu có bản máy kiểm và test ở cả hai phía",
+   "gia_tri": "chưa có",
+   "dich": "có, cho mọi nguồn đang thu",
+   "trang_thai": "chưa có",
+   "ly_do": "chưa khai bản máy kiểm; chưa khai test bên thu; chưa khai test bên nạp"
+  },
+  {
+   "so": 6,
+   "ten": "Lệnh hằng ngày nối bước thu với bước chế biến trong cùng một tệp",
+   "gia_tri": 5,
+   "dich": "0",
+   "trang_thai": "đo được"
+  }
+ ],
+ "chi_tiet": {
+  "so_2": [
+   "pipeline/label-nhap-ghep.mjs",
+   "pipeline/scripts/bench-extraction.mjs"
+  ],
+  "so_3": [
+   "pipeline/airdna-rotate.mjs",
+   "pipeline/apify-facebook-collector.mjs",
+   "pipeline/backfill-fb-media.mjs",
+   "pipeline/collect-chotot.mjs",
+   "pipeline/collect-s06-duoi.mjs",
+   "pipeline/thu-so-s06.mjs"
+  ],
+  "so_4": [
+   {
+    "tep": "agent/scripts/doc-gop-3-model-s03.ts",
+    "dong": 19,
+    "dich": "app/src/lib/labels-anh.ts",
+    "canh": "agent→app"
+   },
+   {
+    "tep": "agent/src/enrich/doc-gop-s03/the.ts",
+    "dong": 5,
+    "dich": "app/src/lib/labels-anh.ts",
+    "canh": "agent→app"
+   },
+   {
+    "tep": "app/scripts/dc-tu-don.ts",
+    "dong": 12,
+    "dich": "pipeline/scripts/capture-ops-facts.mjs",
+    "canh": "app→pipeline"
+   },
+   {
+    "tep": "app/scripts/media-roundtrip.ts",
+    "dong": 8,
+    "dich": "pipeline/media-rows.mjs",
+    "canh": "app→pipeline"
+   },
+   {
+    "tep": "app/scripts/media-roundtrip.ts",
+    "dong": 9,
+    "dich": "pipeline/transform-media.mjs",
+    "canh": "app→pipeline"
+   },
+   {
+    "tep": "pipeline/chay-nua.mjs",
+    "dong": 11,
+    "dich": "scripts/lib/ci-can-du-lieu.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/chay-that.mjs",
+    "dong": 12,
+    "dich": "scripts/lib/ci-can-du-lieu.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/chay-that.mjs",
+    "dong": 13,
+    "dich": "scripts/lib/vai-may.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/push-ops-facts.mjs",
+    "dong": 21,
+    "dich": "scripts/lib/freshness.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/push-ops-facts.mjs",
+    "dong": 22,
+    "dich": "scripts/lib/nhip-song.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/push-ops-facts.mjs",
+    "dong": 23,
+    "dich": "scripts/lib/ops-local.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/scripts/do-can-gia-cung-loai.mjs",
+    "dong": 13,
+    "dich": "app/src/lib/db.ts",
+    "canh": "pipeline→app"
+   },
+   {
+    "tep": "pipeline/scripts/do-can-gia-cung-loai.mjs",
+    "dong": 14,
+    "dich": "app/src/app/api/v1/deals/route.ts",
+    "canh": "pipeline→app"
+   },
+   {
+    "tep": "pipeline/scripts/do-can-gia-cung-loai.mjs",
+    "dong": 15,
+    "dich": "data-api/src/db/client.ts",
+    "canh": "pipeline→data-api"
+   },
+   {
+    "tep": "pipeline/scripts/do-can-gia-cung-loai.mjs",
+    "dong": 16,
+    "dich": "data-api/src/routes/deals.ts",
+    "canh": "pipeline→data-api"
+   },
+   {
+    "tep": "pipeline/scripts/do-gan-tin-cloud.mjs",
+    "dong": 198,
+    "dich": "scripts/do-ten-nguon-cloud.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/scripts/ops-facts-fixture.mjs",
+    "dong": 38,
+    "dich": "scripts/lib/so-nguon-122.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/scripts/vong-doi-fixture.mjs",
+    "dong": 8,
+    "dich": "scripts/lib/so-nguon-122.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/sync-cloud.mjs",
+    "dong": 1639,
+    "dich": "scripts/do-ten-nguon-cloud.mjs",
+    "canh": "pipeline→scripts"
+   },
+   {
+    "tep": "pipeline/sync-don-vi.mjs",
+    "dong": 19,
+    "dich": "scripts/lib/ops-local.mjs",
+    "canh": "pipeline→scripts"
+   }
+  ],
+  "so_4_test": 229,
+  "so_4_chi_kieu": 0,
+  "so_6": [
+   "scripts/airdna-daily.sh",
+   "scripts/apify-facebook-daily.sh",
+   "scripts/chotot-daily.sh",
+   "scripts/s08-danh-muc/s08-weekly.sh",
+   "scripts/thu-duoi-s06.sh"
+  ]
+ },
+ "khoi_la": [],
+ "canh_bao": []
+}

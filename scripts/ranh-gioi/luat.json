@@ -1,0 +1,61 @@
+{
+  "_ghi_chu": "Bảng luật của BT1 bảng sáu số của nền (ADR-0020). Khối là thư mục cấp một; khối ở cột trái được nhập mã của các khối ở cột phải, mọi cạnh khác là trái luật. Bảng cho phép là bảng của bản thử kiến trúc 11/12 (ADR-0020 ghi nó là nguồn của bảng luật); Mạnh chốt dùng nó ở Cổng Phạm vi 16/12. Đổi tệp này là đổi định nghĩa của số đo: mốc nền mang băm của nó.",
+  "khoi": ["app", "pipeline", "collector", "agent", "data-api", "db", "scripts", "lib", "tools"],
+  "tang": {
+    "collector": "thu",
+    "pipeline": "đường ống",
+    "app": "sản phẩm",
+    "data-api": "sản phẩm",
+    "agent": "khung: cửa agent",
+    "scripts": "khung: điều phối",
+    "db": "khung: sổ migration",
+    "lib": "khung: bản chép của kit",
+    "tools": "khung: công cụ"
+  },
+  "duoc_phep": {
+    "collector": [],
+    "pipeline": ["db", "lib"],
+    "agent": ["pipeline", "db", "lib"],
+    "data-api": ["db"],
+    "app": ["db", "lib"],
+    "scripts": ["pipeline", "agent", "app", "data-api", "db", "lib", "tools"],
+    "db": [],
+    "lib": [],
+    "tools": ["app", "data-api", "lib"]
+  },
+  "ngoai_khoi": {
+    "_acceptance": "hồ sơ nghiệm thu: phép thử của từng vòng, không phải mã sản phẩm",
+    "docs": "tài liệu: tệp mã mẫu đi kèm bài viết"
+  },
+  "mau_test": {
+    "thu_muc": ["test", "tests", "__tests__", "__mocks__", "fixtures", "e2e"],
+    "duoi": [".test.", ".spec.", ".itest."]
+  },
+  "goi_model": {
+    "goi": ["@anthropic-ai/sdk", "openai", "ai"],
+    "tien_to_goi": ["@ai-sdk/"],
+    "chuoi": ["/chat/completions", "/v1/messages", "api.anthropic.com", "ai-gateway.vercel.sh"]
+  },
+  "tep_thu": [
+    "airdna-rotate.mjs",
+    "apify-facebook-collector.mjs",
+    "backfill-fb-media.mjs",
+    "collect-chotot.mjs",
+    "collect-s06-duoi.mjs",
+    "thu-so-s06.mjs"
+  ],
+  "buoc_thu": ["cli.js collect", "npm run collect"],
+  "khong_phai_che_bien": {
+    "pipeline/lib/vong-doi.mjs": "cổng vòng đời nguồn: chỉ hỏi nguồn còn được thu không, không chế biến dữ liệu"
+  },
+  "so_luot_chay": { "bang": null },
+  "hop_dong_thu": { "ban_may_kiem": [], "test_ben_thu": [], "test_ben_nap": [] },
+  "sau_so": [
+    { "so": 1, "ten": "Lượt chạy tra được bằng truy vấn (nguồn, bước, kết quả, thời lượng)", "dich": "100% lượt của nguồn đã chuyển" },
+    { "so": 2, "ten": "Tệp chạy thật gọi model ngoài cửa agent", "dich": "0" },
+    { "so": 3, "ten": "Tệp thu nằm ngoài khối thu", "dich": "0" },
+    { "so": 4, "ten": "Nhập mã thật giữa các khối trái bảng luật", "dich": "0, bảng luật chốt trước" },
+    { "so": 5, "ten": "Hợp đồng thu có bản máy kiểm và test ở cả hai phía", "dich": "có, cho mọi nguồn đang thu" },
+    { "so": 6, "ten": "Lệnh hằng ngày nối bước thu với bước chế biến trong cùng một tệp", "dich": "0" }
+  ]
+}

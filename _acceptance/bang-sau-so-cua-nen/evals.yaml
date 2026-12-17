@@ -1,0 +1,72 @@
+schema_version: 1
+feature_slug: bang-sau-so-cua-nen
+# Ca test mang tên «BT1-AC-<n> …»; mỗi eval test đòi đúng số ca khai (bọc bởi probes/ca.sh: mẫu tên khớp 0 ca là đỏ).
+# Mỗi phép đo có cặp hai chiều trên cùng một kho mẫu: vật lành → số như kỳ vọng; cấy hay phá → số đổi đúng lượng, thông điệp ghim tên ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 1 3
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 3 ca BT1-AC-1 xanh: sáu dòng đúng thứ tự và tên ADR-0020 (đối chứng: bảng tên bị đảo thứ tự thì ca đỏ gọi tên dòng); --json cùng giá trị với bảng chữ; trạng thái git trước và sau lượt chạy như nhau."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    long_running: 3
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/moc-lai.sh && node _acceptance/bang-sau-so-cua-nen/probes/moc-doi-chieu.mjs
+    paths: [scripts/ranh-gioi/**, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, in «ĐẠT mốc lặp lại» (worktree tạm ở sha của moc-nen.json, lệnh của HEAD, sáu số và bốn danh sách trùng từng mục) và «ĐẠT cùng byte» (hai lượt --json trên HEAD so bằng cmp); đối chứng đỏ trong cùng lượt: bản sao mốc bị đổi một mục thì bộ so in «LỆCH số 4» và mã khác 0. moc-doi-chieu.mjs in «ĐẠT đối chiếu dự kiến» khi moc-nen.json khớp probes/moc-du-kien.json (viết ở S1, trước mã) hoặc mỗi mục lệch có dòng sổ «moc-lech:<số>»; đối chứng đỏ trong cùng lượt: bản sao mốc thêm một mục không có dòng sổ thì in «LỆCH không lý do: số N · <mục>» và mã khác 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 3 8
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 8 ca BT1-AC-3 xanh trên kho mẫu: bốn dạng nhập trái luật mỗi dạng +1 số 4 kèm tệp:dòng → đích; require qua biến do createRequire tạo +1; nhập trong test (mỗi mẫu thư mục và đuôi khai trong luat.json một ca) +1 số đếm trong test, số 4 giữ; import type và export type … from +1 số chỉ kiểu, số 4 giữ; tệp chạy thật tên chứa «test» mà không khớp mẫu vẫn +1 số 4; năm dạng chuỗi/chú thích/template/path.join/createRequire giữ số 4; cạnh được phép giữ số 4; bản phá (bộ đọc thay bằng regex theo dòng như bản thử) làm ca chuỗi đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    long_running: 3
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/cay-that.sh
+    paths: [scripts/ranh-gioi/**, pipeline/**, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, in «ĐẠT số 4: N → N+1» trên worktree tạm ở HEAD sau khi thêm một dòng import trái luật (pipeline → app) vào một tệp đường ống có trong kho, chi tiết mới đúng một mục trỏ tệp ấy; đối chứng: thêm cùng đường dẫn ở dạng chuỗi thì in «ĐẠT số 4 giữ N»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 4 3
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 3 ca BT1-AC-4 xanh: mỗi khối một tầng; mọi cạnh bị bốn dòng «không được» của ADR-0020 cấm vắng khỏi bảng cho phép (ca ghim đúng năm cặp collector→pipeline, pipeline→app, pipeline→data-api, app→pipeline, data-api→pipeline — mỗi cặp cấy vào bảng cho phép thì ca đỏ gọi tên cặp và dòng ADR của nó; bảng cặp viết trong test, không rút từ luat.json); thư mục cấp một có mã chưa khai in «khối lạ», kho không có nó thì không in."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 5 2
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 2 ca BT1-AC-5 xanh: tệp ngoài agent/ nhập gói SDK hoặc mang chuỗi điểm gọi model +1 số 2, tên tệp trong chi tiết; cùng dấu hiệu trong chú thích, trong agent/, trong test giữ số 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 6 3
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 3 ca BT1-AC-6 xanh: dời tệp thu vào collector/ −1 số 3; tên khai mà vắng thì cảnh báo gọi tên, không đếm; lịch mới — chép từ hai tệp lịch thật của kho (một dạng __ROOT__/, một dạng đường tuyệt đối) chỉ đổi tên tệp lệnh — chạy tệp vừa thu vừa đường ống +1 số 6; chỉ thu, hoặc thu trong chú thích, giữ số 6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 7 2
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0, đúng 2 ca BT1-AC-7 xanh: số 1 ở ba thế (chưa khai → 0% «chưa có sổ lượt chạy»; khai không migration → 0%; có migration → không phần trăm, «cần DB máy thu, chưa đo ở đây»); số 5 ở ba thế (danh sách rỗng, đường vắng → «chưa có» gọi tên; đủ → «có»)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    long_running: 3
+    cmd: node _acceptance/bang-sau-so-cua-nen/probes/ci-buoc.mjs && node scripts/check-ci-test.mjs && bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 8 3
+    paths: [scripts/ranh-gioi/**, scripts/ranh-gioi.test.mjs, .github/workflows/ci-test.yml, scripts/check-ci-test.mjs, _acceptance/bang-sau-so-cua-nen/probes/**]
+    expected: "exit 0: ci-buoc.mjs in «ĐẠT bước chỉ đo» (job scripts có đúng một bước gọi sau-so.mjs --ci, đứng sau bước cài phụ thuộc có «cd app && npm ci», chạy bước ấy với GITHUB_STEP_SUMMARY tạm: thoát 0, tóm tắt có sáu dòng) và «ĐẠT không đỏ khi số xấu» (bản chép cấy vi phạm: vẫn thoát 0, số 4 trong tóm tắt tăng); check-ci-test.mjs xanh; đúng 3 ca BT1-AC-8 xanh (thước hỏng: --ci thoát 0 với ::warning gọi tên lỗi, không --ci thoát 2 gọi tên lỗi; ca chạy cây thật đủ sáu số)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
