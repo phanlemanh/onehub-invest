@@ -1,29 +1,43 @@
 ## Trong hợp đồng
 
-- **khong-gian-upi.test.ts chưa sửa theo 175: CI data-api sẽ đỏ (căn cấy C1 trả 404)**
-  AC: AC-7
-  file: `data-api/test/khong-gian-upi.test.ts:70`
-  severity: high
-  source: conventions
-  detail: Job `data-api` của CI dựng DB bằng scripts/ci-db-init.mjs, áp mọi tệp trong db/migrations gồm cả 175. Sau 175, `registry_units`, `registry_building_names`, `registry_code_hashes`, `registry_building_listing_counts` là bảng tạo WITH NO DATA và chưa ai gọi lam_tuoi_ban_chieu(). Test cấy toà và căn vào bảng gốc `buildings`/`units` (dòng 63-70) rồi gọi `/v1/properties/<upi>/units/C1`. Route ở data-api/src/routes/properties.ts:337-343 đọc `FROM registry_units WHERE unit_key = $1`; bảng tĩnh không có C1 nên trả 404 và test ghi «PB37 căn không 200». Trước 175 đây là view tính lúc đọc. Diff chỉ sửa properties.test.ts và dong-ba-route.test.ts (thêm lamTuoiTheoToa); tệp này bị bỏ sót, cũng không có trong scripts/ci-bo-qua.json. Lượt chấm E8 trên M5 chỉ chạy bốn tệp (properties-ban-chieu, properties, dong-ba-route, ban-mau-tra-can) nên không bắt được. Cần gọi `lamTuoiTheoToa(sql, [T1, T2, T9], ['node:'+duAnId])` sau khi cấy, cùng khuôn properties.test.ts.
-  rationale: AC-7 đòi bộ test DN4 và test data-api xanh sau đổi, test đọc bản chiếu phải gọi lam_tuoi_ban_chieu() sau khi cấy; tệp này không làm vậy nên đỏ.
-
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): E7 nói ma trận DN4 chạy trên bảng đã làm tươi, nhưng itest chỉ đọc view tính v_chieu_* và không gọi lam_tuoi_ban_chieu()**
-  AC: AC-7
-  file: `pipeline/tests/danh-ba-len-cloud.itest.mjs:31`
-  severity: medium
-  source: measurement
-  detail: Theo evals.yaml, E7 hứa «ma trận view DN4 (luật thắng, L4, mã) xanh sau 175 — test gọi lam_tuoi_ban_chieu() sau khi áp migration». Trong itest, before() gọi `apDanhBaCloud(DB_URL)` không truyền `{ khoa }`, nên không có lượt làm tươi; cả tệp không gọi lam_tuoi_ban_chieu() ở đâu. Dòng `R = await tenTinh(c)` chuyển mọi phép đo sang view tính, tức thân luật: các ca khong-trung-khoa, ma-tran (căn active, căn gộp, mã toà, mã căn, mã dự án), luat-thang, hmac, khoa-vang, l4 và so-tin đều đọc `${R.registry_units}`, `${R.registry_code_hashes}`… mà sau 175 các tên này là v_chieu_units, v_chieu_code_hashes, v_chieu_listing_counts. Ca DN4-AC-9 so cột trên `table_name = '${R.registry_building_listing_counts}'`, tức view v_chieu_listing_counts, không phải bảng registry_building_listing_counts được gửi lên cloud. Vậy E7 đo định nghĩa luật, không đo bốn bảng chiếu tĩnh mà sync-cloud chép và data-api đọc. Mối nối bảng tĩnh = view chỉ dựa vào một ca khop-view của E1, chạy trên dữ liệu bản chép, không có các ca biên đã cấy của ma trận E7 (L4, căn gộp, mã dự án).
-  rationale: AC-7 nêu rõ test đọc bản chiếu phải gọi lam_tuoi_ban_chieu() sau khi áp migration thay vì đọc view, mà itest không làm vậy.
+Không có finding nào map được vào AC.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **COMMENT của bốn bảng chiếu mất sau lần làm tươi đầu tiên**
-  Người dùng thấy gì: Chú thích mô tả bốn bảng danh bạ trong cơ sở dữ liệu sẽ biến mất sau lần làm tươi đầu tiên. Người dùng cuối không thấy gì, chỉ người vận hành đọc cơ sở dữ liệu mới thiếu mô tả.
-  Căn cứ: Hậu quả rất nhẹ: không mất dữ liệu, không ảnh hưởng người dùng cuối, và ghi mô tả ở chỗ khác là việc rẻ.
-  file: `db/migrations/175_ban_chieu_tinh_san.sql`
+- **Bước làm tươi bản chiếu không lùi sau khi hỏng: mỗi lượt cloud-sync lại dựng trọn ~14 phút**
+  Người dùng thấy gì: Nếu bước làm tươi bản chiếu cứ hỏng, mỗi lượt đồng bộ danh bạ lại tốn thêm 14 đến 30 phút làm lại từ đầu. Việc đồng bộ chậm dần và nhịp báo sống giãn ra cho tới khi lỗi được gỡ.
+  Căn cứ: Chỉ xảy ra khi làm tươi hỏng kéo dài, có cảnh báo hiện ra, không mất hay lộ dữ liệu, và gỡ lỗi là hết; sửa thêm dấu lần thử là việc nhỏ có thể làm sau.
+  file: `scripts/cloud-sync.sh`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture không đi qua bên ghi): ma trận và luật thắng trên «bảng chiếu sau làm tươi» được điền bằng hàm phụ của test, không bằng lam_tuoi_ban_chieu()**
+  Người dùng thấy gì: Một số bài thử về luật thắng và ma trận số đếm của danh bạ chạy trên bản sao dựng bằng hàm phụ, không qua đường làm tươi thật. Nếu đường làm tươi thật sai ở các ca hiếm, bài thử có thể vẫn xanh.
+  Căn cứ: Đường làm tươi thật vẫn được so khớp với bản tính lại ở bài thử khác, nên rủi ro là sót lỗi ca hiếm chứ không phải số sai chắc chắn; không ảnh hưởng người dùng cho tới khi có lỗi thật.
+  file: `pipeline/tests/danh-ba-len-cloud.itest.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): «tám lượt thật» chép tay từ log, test chỉ soát khuôn**
+  Người dùng thấy gì: Số liệu tám lượt đồng bộ thật để ước thời gian được chép tay vào một tệp, chưa có bước đối chiếu với log gốc. Nếu chép sai, ước tính thời gian đồng bộ có thể lệch mà không ai thấy.
+  Căn cứ: Chỉ làm lệch con số ước thời gian trong hồ sơ nghiệm thu chứ không đụng dữ liệu người dùng; người ký có thể đối chiếu lại log bất cứ lúc nào.
+  file: `pipeline/scripts/do-sync-ban-chieu.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên lớp, đo một điểm): «in số dòng bốn bảng» nhưng regex chỉ ghim registry_units**
+  Người dùng thấy gì: Bài thử chỉ kiểm dòng báo số dòng của một trong bốn bảng danh bạ. Nếu dòng báo thiếu ba bảng còn lại thì người vận hành chỉ thấy báo cáo kém đầy đủ.
+  Căn cứ: Hậu quả chỉ là dòng báo cáo nội bộ thiếu thông tin, không ảnh hưởng dữ liệu hay người dùng, và chi phí chặt lại bài thử rất nhỏ nên ghi vết là đủ.
+  file: `pipeline/lam-tuoi-ban-chieu.test.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 5 (tuyên lớp, đo một điểm): «bốn bảng giữ bản cũ» nhưng chỉ soát oid của registry_units**
+  Người dùng thấy gì: Bài thử về việc làm tươi hỏng giữa chừng chỉ kiểm một trong bốn bảng danh bạ còn giữ bản cũ. Nếu ba bảng kia bị đổi dở dang khi lỗi, bài thử sẽ không phát hiện.
+  Căn cứ: Việc đổi tên bốn bảng nằm trong một giao dịch nên lỗi một phần ít xảy ra, và nếu có thì chạy lại làm tươi là khôi phục; rủi ro là sót lỗi chứ không mất dữ liệu.
+  file: `pipeline/tests/ban-chieu-tinh-san.itest.mjs`
   severity: low
   Đề xuất: known-limits
 
