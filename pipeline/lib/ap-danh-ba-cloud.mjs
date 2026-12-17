@@ -33,6 +33,31 @@ export async function lamTuoiNeuLechKhoa(client, khoa) {
   return true;
 }
 
+/** Bảng chiếu tĩnh (175) → view tính cùng luật. Cả bốn có cột building_key (mã nút dự án: building_key NULL, khoá `node:<id>`). */
+export const CHIEU_TINH = [
+  ["registry_building_names", "v_chieu_building_names"],
+  ["registry_units", "v_chieu_units"],
+  ["registry_code_hashes", "v_chieu_code_hashes"],
+  ["registry_building_listing_counts", "v_chieu_listing_counts"],
+];
+
+/**
+ * Làm tươi bản chiếu CHỈ cho dòng của các toà `toa` và đối tượng `doiTuong` (khoá `node:<id>`…) — dùng cho test cấy dữ liệu trên DB
+ * lượt chép DB máy thu, nơi lam_tuoi_ban_chieu() trọn mất ~10 phút. Xoá rồi chèn lại từ view tính, nên chạy lại được; dòng của toà
+ * khác không đụng. GUC khoá phải có trên phiên `client`. DB chưa áp 175 (bốn tên còn là view) → không làm gì, trả false.
+ */
+export async function lamTuoiTheoToa(client, toa, doiTuong = []) {
+  const { rows: [{ co }] } = await client.query("SELECT to_regclass('public.v_chieu_units') IS NOT NULL AS co");
+  if (!co) return false;
+  for (const [bang, view] of CHIEU_TINH) {
+    const dk = bang === "registry_code_hashes" ? "building_key = ANY($1) OR object_key = ANY($2)" : "building_key = ANY($1)";
+    const tham = bang === "registry_code_hashes" ? [toa, doiTuong] : [toa];
+    await client.query(`DELETE FROM public.${bang} WHERE ${dk}`, tham);
+    await client.query(`INSERT INTO public.${bang} SELECT * FROM public.${view} WHERE ${dk} ON CONFLICT DO NOTHING`, tham);
+  }
+  return true;
+}
+
 /** Áp 172 (nếu cần), 173 + 174 (nếu 175 chưa có), 175 lên DB `url`; có `khoa` thì làm tươi khi lệch khoá. Trả tên DB. */
 export async function apDanhBaCloud(url, { khoa } = {}) {
   await ap172NeuCu(url);

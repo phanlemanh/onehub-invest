@@ -16,7 +16,7 @@ if (!tenDb.includes("_suite_")) throw new Error(`DN4 từ chối chạy: DATABAS
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 
-const { datKhoaThu, dungDbBanChieu } = await import("./ban-chieu-db.js");
+const { datKhoaThu, dungDbBanChieu, tenTinh } = await import("./ban-chieu-db.js");
 datKhoaThu();
 const urlGoc = process.env.DATABASE_URL!;
 
@@ -177,11 +177,13 @@ test("DN4-AC-9/so-tin: activeListingCount = số view registry_building_listing_
       if (t.ca === "xung-dot" && r?.status !== "xung_dot") lech.push(`ca xung đột ${t.id}: ${hinh}, status ≠ xung_dot`);
     }
     assert.deepEqual(lech, [], `DN4-AC-9 fixture không ra đúng ca:\n${lech.join("\n")}`);
-    const { rows: [v] } = await m.query(`SELECT active_listing_count AS n FROM registry_building_listing_counts WHERE building_key = $1`, [T1]);
+    // DN8: sau 175 luật đếm nằm ở view tính v_chieu_listing_counts; bảng cùng tên chỉ có dòng sau lần làm tươi.
+    const vDem = await tenTinh((q, p) => m.query(q, p as unknown[]), "registry_building_listing_counts");
+    const { rows: [v] } = await m.query(`SELECT active_listing_count AS n FROM ${vDem} WHERE building_key = $1`, [T1]);
     const mong = TIN.filter((t) => t.dem).length;
     assert.equal(Number(v?.n), mong, `DN4-AC-9 view đếm ${v?.n} ≠ ${mong} tin đối chứng dương (ca âm lọt vào số hay dương rơi)`);
     const { rows: cot } = await m.query(`SELECT column_name AS c FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = 'registry_building_listing_counts'`);
+       WHERE table_schema = 'public' AND table_name = $1`, [vDem]);
     assert.ok(!cot.some((r) => r.c === "offer_id"), "DN4-AC-9 view registry_building_listing_counts có cột offer_id");
     const route = (await goi(toa)).than.data?.activeListingCount;
     assert.equal(route, Number(v.n), `DN4-AC-9 route trả ${route} ≠ view ${v.n}`);

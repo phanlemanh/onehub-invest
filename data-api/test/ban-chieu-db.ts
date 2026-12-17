@@ -41,6 +41,32 @@ const VIEW_TINH: Readonly<Record<string, string>> = {
   registry_building_listing_counts: "v_chieu_listing_counts",
 };
 
+type ChayQ = (q: string, p?: unknown[]) => Promise<{ rows: Record<string, any>[] }>;
+
+/** Tên đọc luật tính của một bảng chiếu: view `v_chieu_*` khi DB đã áp 175, không thì chính tên ấy (view 173). */
+export async function tenTinh(q: ChayQ, bang: string): Promise<string> {
+  const tinh = VIEW_TINH[bang];
+  if (!tinh) return bang;
+  return (await q("SELECT to_regclass($1) IS NOT NULL AS co", [`public.${tinh}`])).rows[0].co ? tinh : bang;
+}
+
+/**
+ * DN8: sau 175 bốn bảng chiếu tĩnh không tự thấy dòng test vừa cấy vào bảng gốc. Làm tươi CHỈ dòng của các toà `toa` và đối tượng
+ * `doiTuong` (khoá `node:<id>`…) từ view tính — lam_tuoi_ban_chieu() trọn trên bản chép DB máy thu mất ~10 phút. Xoá rồi chèn lại,
+ * chạy lại được; DB chưa áp 175 thì không làm gì, trả false. GUC khoá phải có trên phiên (datKhoaThu đặt trong URL).
+ */
+export async function lamTuoiTheoToa(q: ChayQ, toa: readonly string[], doiTuong: readonly string[] = []): Promise<boolean> {
+  if (!(await q("SELECT to_regclass('public.v_chieu_units') IS NOT NULL AS co")).rows[0].co) return false;
+  for (const [bang, view] of Object.entries(VIEW_TINH)) {
+    const ma = bang === "registry_code_hashes";
+    const dk = ma ? "building_key = ANY($1) OR object_key = ANY($2)" : "building_key = ANY($1)";
+    const tham = ma ? [toa, doiTuong] : [toa];
+    await q(`DELETE FROM public.${bang} WHERE ${dk}`, tham);
+    await q(`INSERT INTO public.${bang} SELECT * FROM public.${view} WHERE ${dk} ON CONFLICT DO NOTHING`, tham);
+  }
+  return true;
+}
+
 /** Lược đồ `dn4_<pid>` chứa bảng chép từ `bang`; URL trỏ lược đồ ấy; `don` xoá lược đồ. */
 export async function dungDbBanChieu(
   bang: readonly string[],
