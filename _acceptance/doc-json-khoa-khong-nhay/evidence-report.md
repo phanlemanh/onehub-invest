@@ -7,7 +7,7 @@ reason: "Vòng 2 ở 2a5159d5. Lượt kit wf_f378936c-c90: E1–E7 xanh, 8/9 l�
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2a5159d544700db21a8a6fd8f06463b5218d86e7
+verified_commit: 07ae6255451333dbdf3211ab8f6fddc798003878
 human_signoff: Mạnh 2026-12-17
 ---
 
@@ -175,3 +175,7 @@ none — mọi eval chạy một lần, xác định, không có pass_rate lẫn
 
 Round 1: lịch sử không được truyền vào lượt soạn này; xem run-log.jsonl và bản report round trước.
 Round 2: E1–E7 xanh, mọi suite chạy được đều xanh; lượt kit BLOCKED vì suite pipeline_that quá 30 phút chưa có mã thoát. Chạy tay pipeline_that trên M5 ngoài kit (tay-r2-THAT-20261217T112249Z): thoát 0, 37/37 ca qua → verdict PASS.
+
+### Re-pin lần 1 — 2026-12-17, do AC6 đổi cong-anh.ts trong paths ba hồ sơ cổng ảnh
+run_id: repin-20261217T194803Z-49737
+sha: 07ae6255451333dbdf3211ab8f6fddc798003878 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
