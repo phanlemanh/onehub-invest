@@ -40,3 +40,42 @@ wall: 5125s
 - **claude-sonnet-5-5**: 5 agent · 11 calls · out 15,452 · in 22 · cache_read 260,865 · cache_create 250,053
 - **claude-haiku-5-5**: 12 agent · 51 calls · out 22,215 · in 102 · cache_read 1,590,304 · cache_create 644,368
 
+
+### S4 vòng 2 — wf_f378936c-c90 — wf_f378936c-c90 (18 agent, 47,946 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 14 | 10,927 | 30 | 861,480 | 108 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 18 | 7,622 | 36 | 791,868 | 1824 |
+| review:measurement | claude-opus-5-5 | 8 | 6,667 | 18 | 472,749 | 64 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 5,072 | 4 | 48,823 | 29 |
+| review:conventions | claude-opus-5-5 | 11 | 4,562 | 24 | 628,216 | 46 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 3,101 | 4 | 41,823 | 235 |
+| machine:node --test pipeline/lib/anh-cong-khai.t | claude-haiku-5-5 | 2 | 2,281 | 4 | 41,876 | 11 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,112 | 4 | 41,824 | 7 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,092 | 4 | 41,826 | 19 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 900 | 4 | 41,866 | 46 |
+| triage | claude-sonnet-5-5 | 2 | 680 | 4 | 39,613 | 7 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 666 | 4 | 0 | 343 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 649 | 4 | 41,828 | 6 |
+| machine:git diff --exit-code --stat 91de1e894864 | claude-haiku-5-5 | 2 | 642 | 4 | 41,900 | 5 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 613 | 4 | 3,527 | 599 |
+| machine:cd agent && node --import tsx --test tes | claude-haiku-5-5 | 2 | 539 | 4 | 41,805 | 6 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 2 | 507 | 4 | 3,527 | 585 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 314 | 4 | 37,016 | 6 |
+
+
+wall: 3709s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 12 | 19,724 | 1,133,670 | 3666 | 10:15:44 | 11:16:51 |
+| review | 3 | 22,156 | 1,962,445 | 110 | 10:15:44 | 10:17:34 |
+| triage | 1 | 680 | 39,613 | 7 | 11:16:51 | 11:16:57 |
+| capture | 1 | 314 | 37,016 | 6 | 11:16:57 | 11:17:03 |
+| synthesize | 1 | 5,072 | 48,823 | 29 | 11:17:04 | 11:17:33 |
+
+- **claude-opus-5-5**: 3 agent · 33 calls · out 22,156 · in 72 · cache_read 1,962,445 · cache_create 254,740
+- **claude-haiku-5-5**: 12 agent · 40 calls · out 19,724 · in 80 · cache_read 1,133,670 · cache_create 648,195
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 6,066 · in 12 · cache_read 125,452 · cache_create 148,503
+
