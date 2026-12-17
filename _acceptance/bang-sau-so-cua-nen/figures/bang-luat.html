@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-1 bảng luật ranh giới</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1040px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · BT1 bảng sáu số của nền · Hỏi-1</p>
+    <h1>Hỏi-1: chỗ nhập mã nào giữa các khối tính là trái luật</h1>
+    <p class="sub">AC-3 · AC-4 · đo trên main 16/12 · mũi tên đi từ khối nhập mã tới khối bị nhập</p>
+
+    <svg viewBox="0 0 1000 712" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2d3142"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-faint" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a5a7ad"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Tên tầng ADR-0020 ============ -->
+      <text x="40" y="216" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">TẦNG THU</text>
+      <text x="360" y="216" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">TẦNG ĐƯỜNG ỐNG</text>
+      <text x="760" y="216" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">TẦNG SẢN PHẨM</text>
+
+      <!-- ============ Cạnh (vẽ trước khối) ============ -->
+      <!-- Được phép: agent → đường ống -->
+      <line x1="500" y1="136" x2="500" y2="232" stroke="#a5a7ad" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-faint)"/>
+      <rect x="508" y="176" width="64" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="540" y="188" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ĐƯỢC PHÉP</text>
+
+      <!-- Chỉ bảng cho phép cấm: agent → cổng (2) -->
+      <line x1="860" y1="136" x2="860" y2="232" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <rect x="868" y="176" width="48" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="892" y="188" fill="#ba4513" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">2 CHỖ</text>
+
+      <!-- ADR cấm: đường ống → cổng (2) -->
+      <line x1="560" y1="248" x2="760" y2="248" stroke="#2d3142" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+      <rect x="636" y="226" width="48" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="660" y="238" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">2 CHỖ</text>
+
+      <!-- ADR cấm: cổng → đường ống (3) -->
+      <line x1="760" y1="280" x2="560" y2="280" stroke="#2d3142" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+      <rect x="636" y="258" width="48" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="660" y="270" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">3 CHỖ</text>
+
+      <!-- ADR cấm: đường ống → API (2) -->
+      <line x1="560" y1="360" x2="760" y2="360" stroke="#2d3142" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+      <rect x="636" y="338" width="48" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="660" y="350" fill="#2d3142" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">2 CHỖ</text>
+
+      <!-- Chỉ bảng cho phép cấm: đường ống → lệnh (10) -->
+      <line x1="432" y1="392" x2="432" y2="472" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <rect x="368" y="424" width="56" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="396" y="436" fill="#ba4513" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">10 CHỖ</text>
+
+      <!-- Được phép: lệnh → đường ống -->
+      <line x1="488" y1="472" x2="488" y2="392" stroke="#a5a7ad" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-faint)"/>
+      <rect x="496" y="424" width="64" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="528" y="436" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ĐƯỢC PHÉP</text>
+
+      <!-- ============ Khung cắt ngang: cửa agent ============ -->
+      <rect x="40" y="80" width="920" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="80" width="920" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="56" y="92" width="48" height="16" rx="2" fill="transparent" stroke="rgba(79,93,117,0.5)" stroke-width="0.8"/>
+      <text x="80" y="104" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">KHUNG</text>
+      <text x="120" y="104" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Cửa agent</text>
+      <text x="120" y="124" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace">agent/</text>
+
+      <!-- ============ Tầng thu ============ -->
+      <rect x="40" y="232" width="160" height="160" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="120" y="300" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Khối thu</text>
+      <text x="120" y="320" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">collector/</text>
+      <text x="120" y="352" fill="#636b80" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">không có chỗ trái luật</text>
+
+      <!-- ============ Tầng đường ống ============ -->
+      <rect x="360" y="232" width="200" height="160" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="460" y="308" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đường ống</text>
+      <text x="460" y="328" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">pipeline/</text>
+
+      <!-- ============ Tầng sản phẩm ============ -->
+      <rect x="760" y="232" width="200" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="860" y="260" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Cổng</text>
+      <text x="860" y="280" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">app/</text>
+
+      <rect x="760" y="328" width="200" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="860" y="356" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">API</text>
+      <text x="860" y="376" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">data-api/</text>
+
+      <!-- ============ Khung cắt ngang: lệnh, điều phối ============ -->
+      <rect x="40" y="472" width="920" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="472" width="920" height="56" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="56" y="484" width="48" height="16" rx="2" fill="transparent" stroke="rgba(79,93,117,0.5)" stroke-width="0.8"/>
+      <text x="80" y="496" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">KHUNG</text>
+      <text x="120" y="496" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Lệnh, điều phối</text>
+      <text x="120" y="516" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace">scripts/</text>
+
+      <!-- ============ Khung cắt ngang: sổ migration, bản chép kit ============ -->
+      <rect x="40" y="560" width="920" height="40" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="56" y="572" width="48" height="16" rx="2" fill="transparent" stroke="rgba(79,93,117,0.5)" stroke-width="0.8"/>
+      <text x="80" y="584" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">KHUNG</text>
+      <text x="120" y="585" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Sổ migration · bản chép của kit</text>
+      <text x="340" y="585" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace">db/ · lib/</text>
+      <text x="944" y="585" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="end">không có chỗ trái luật</text>
+
+      <!-- ============ Chú giải ============ -->
+      <line x1="40" y1="628" x2="960" y2="628" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="656" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+
+      <line x1="132" y1="652" x2="164" y2="652" stroke="#2d3142" stroke-width="1.4" marker-end="url(#arrow-ink)"/>
+      <text x="176" y="656" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">ADR cấm tường minh · 3 cạnh, 7 chỗ</text>
+
+      <line x1="408" y1="652" x2="440" y2="652" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="452" y="656" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Chỉ bảng cho phép cấm · 2 cạnh, 12 chỗ</text>
+
+      <line x1="708" y1="652" x2="740" y2="652" stroke="#a5a7ad" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-faint)"/>
+      <text x="752" y="656" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif">Được phép theo cả hai cách</text>
+
+      <text x="40" y="692" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Bảng cho phép: số 4 = 19 · Chỉ ba dòng ADR cấm nhập mã: số 4 = 7</text>
+      <text x="960" y="692" fill="#636b80" font-size="10" font-family="'Geist', sans-serif" text-anchor="end">mũi tên: khối nhập mã → khối bị nhập · main 16/12</text>
+    </svg>
+  </div>
+</body>
+</html>

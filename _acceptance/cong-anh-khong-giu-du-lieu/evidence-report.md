@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: df18ec9ecbac3bcd1286c5686ff6a78360902797
+verified_commit: 541943c1981eba37f859c4811c5fe762f4757ec6
 human_signoff: Mạnh 2026-12-16
 ---
 
@@ -170,3 +170,7 @@ sha: 42cf60d1fbc1fba10ec765cadadcc2fb6313131c · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 3 — 2026-12-17, do AC5 khuôn trả lời cổng ảnh vòng 2 đổi cong-anh.ts (khối JSON hỏng cạnh object đọc được thì đóng)
 run_id: repin-20261216T231601Z-39243
 sha: df18ec9ecbac3bcd1286c5686ff6a78360902797 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
+
+### Re-pin lần 4 — 2026-12-17, do main 7d1ff09da (BT1) làm cũ
+run_id: repin-20261217T174741Z-90959
+sha: 541943c1981eba37f859c4811c5fe762f4757ec6 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
