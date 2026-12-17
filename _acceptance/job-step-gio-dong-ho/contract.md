@@ -4,7 +4,7 @@ feature: Dòng JOB STEP của lượt nạp ghi thêm giờ đồng hồ (trư�
 slug: job-step-gio-dong-ho
 owner: phanlemanh@gmail.com
 risk_tier: T2
-surfaces: [pipeline]
+surfaces: [cli]
 status: draft
 design_doc: docs/superpowers/specs/2026-12-17-job-step-gio-dong-ho-design.md
 approved_by:
