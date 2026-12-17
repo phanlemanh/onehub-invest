@@ -137,22 +137,23 @@ Mục chờ đáng kéo lại gần mốc (chưa thành hàng, cần cắt lư�
 ### 4.2 Hàng trên lộ trình đề nghị đóng, gộp hay dời
 
 **Đã làm trong PR:** đóng DAZ1 và DAZ2 (S09 đã thu và nạp: DB máy thu có 34.362 dòng danh bạ S09 từ 13 bản thu), đổi mã mục
-chờ NH2 thành NH5. Các dòng còn lại của bảng **chưa làm**, chờ giám sát phán vì cần đối chiếu màn hay hỏi làn thu.
+chờ NH2 thành NH5. Lượt đối chiếu 17/12 (sau lời «Đối chiếu tiếp») xét từng dòng còn lại trên main và DB máy thu, chỉ đọc; cột giữa ghi kết quả.
+Đóng thêm sáu hàng: ON1, TV0, CI1, CI3, DA10, PB11. Sáu hàng khác nhận số đo vào `ghi_chu`, câu giao không đổi.
 
 | Hàng | Đề nghị | Căn cứ |
 |---|---|---|
-| ON1 tài liệu khớp chốt 23–24/10 · TV0 đường lệnh kéo một chiều | đóng sau một lượt đối chiếu | nháp từ tháng 10; ADR-0015 và các sửa đổi luật 6 đã có trên `main` |
-| CI1 /ops/quality khai props đúng kiểu · CI3 layout và data-flow khai props | chạy một lệnh typecheck trên cây không có `.next` rồi đóng hoặc làm | nháp từ 13–14/11, chưa ai mở |
+| ON1 tài liệu khớp chốt 23–24/10 · TV0 đường lệnh kéo một chiều | **đã đóng (lượt đối chiếu 17/12)** | ON1: hai commit 24/10 đã chép đủ, đối chiếu từng điều kiện trên main. TV0: PR #124 gộp 26/10, ADR-0015 ghi accepted |
+| CI1 /ops/quality khai props đúng kiểu · CI3 layout và data-flow khai props | **đã đóng (lượt đối chiếu 17/12)** | PR #438 (13/11) và PR #543 (25/11) đã gộp; đo 17/12 trên cây không có `.next`: `npx tsc --noEmit` thoát 0, 0 lỗi |
 | HT40 audit-all thôi soát cổng Kev | làm luôn, T1 | `scripts/audit-all.sh` còn một dòng soát cổng 8009 |
-| ON20 tiêu đề chuẩn hoá của nhóm · ON21 agent đọc ngữ cảnh nhóm | đóng | thẻ địa chỉ nhóm và quy ước nhóm (đã gộp) thay; phần còn lại là TG3 thẻ địa chỉ lấy tên nhóm |
-| PL10b thu danh mục Grand Park | đóng | danh mục toà, trục, căn đã đến từ S08, S09, S16 |
+| ON20 tiêu đề chuẩn hoá của nhóm · ON21 agent đọc ngữ cảnh nhóm | **giữ, còn việc** (đề nghị «đóng» ban đầu sai) | ON19 mới giao phần lưu tiêu đề, mô tả; hồ sơ ON19 để lại cho ON20 màn sửa, nút «Gợi ý», quy ước tiêu đề. ON21 đứng sau ON20 |
+| PL10b thu danh mục Grand Park | **giữ, ghi số đo**; Cổng Phạm vi xét đổi thành hàng bí danh | bài S03 30 ngày: 31 toà được nhắc từ 20 lần đều đã có trục; còn 11 mã toà (786 tin) chưa khớp toà nào, là việc bí danh, không còn là việc thu |
 | DAZ1 thu thử S09 hai dự án · DAZ2 thu S09 hai nấc | **đã đóng trong PR**, làn thu mở lại nếu còn nấc chưa thu | bộ thu, bộ nạp S09 ở main; hàng đứng trên DAZ1 đã giao |
-| DA10 toà S09 vào danh bạ | xét đóng | các hàng nối S09 sau đó đã gộp; chưa đối chiếu ba số quyết định |
-| PX2 danh bạ mở 150 dự án | gộp vào DA39 nút ứng viên từ S08, S09 | cùng đích, DA39 theo mô hình nhiều nguồn mới hơn |
-| DA8 cha, loại cho nút dự án · DA38 dự án con S08 hậu tố · DA59 khu dựng theo cụm toà | gộp thành một hàng viết lại | lời 10/12 «là cụm» và bảng luật L1–L12 đổi cách xếp dự án con |
-| HT43 probe bản cũ mốc cố định · PB11 probe E9 so mốc cố định | gộp một hàng | cùng một sửa |
-| ZC12 kho riêng giấy tờ người mua | chuyển sang mục chờ | đứng trên bộ lọc tư liệu đang ở mục chờ |
-| ZC14 bộ thu S01 không vòng mãi | chuyển sang mục chờ | nhánh thuê ngắn hạn đang ngoài đích |
+| DA10 toà S09 vào danh bạ | **đã đóng (lượt đối chiếu 17/12)** | DA42 (đã ký) đưa dự án, toà, tầng S09 vào danh bạ; 833/938 toà mang bí danh S09; ba số quyết định là để chọn nấc thu S09, nay S09 đã thu toàn bộ |
+| PX2 danh bạ mở 150 dự án | **giữ, ghi số đo**; gộp với DA39 hay không để Cổng Phạm vi | S08 nay 193 dự án, 167 đã nối, 26 chưa. DA39 nút ứng viên từ S08, S09: hai thẻ luật đã áp, mã chưa nối S08 26, S09 35, đã dưới ngưỡng ước; còn nút cho mã chưa khớp và năm cặp nút trùng |
+| DA8 cha, loại cho nút dự án · DA38 dự án con S08 hậu tố · DA59 khu dựng theo cụm toà | **giữ, ghi số đo**; viết lại câu giao ở Cổng Phạm vi | DB máy thu còn 3 nút loại toà trong cây, 0 dự án có cha: chưa giao phần nào. Lời 10/12 «là cụm» làm câu giao của DA38 phải viết lại |
+| HT43 probe bản cũ mốc cố định · PB11 probe E9 so mốc cố định | **đã gộp PB11 vào HT43 (lượt đối chiếu 17/12)** | probe của PB2 và ít nhất chín hồ sơ khác còn gọi merge-base động |
+| ZC12 kho riêng giấy tờ người mua | giữ nguyên | lời Mạnh 18/11 thêm hàng này; không có căn cứ mới để dời |
+| ZC14 bộ thu S01 không vòng mãi | chưa đối chiếu, hỏi làn thu | mã bộ thu thuộc làn thu; không có commit nào mang mã hàng |
 | NH2 đánh dấu ảnh không tải được | **đã làm trong PR**: mục chờ trùng mã đổi thành NH5 | mã NH2 trùng một mục chờ của đợt 23/10 |
 
 ### 4.3 Mục chờ (201 mục)
@@ -170,7 +171,8 @@ TV18, ON17, PL21, C2, C2b, OD3, OD4, OD6, OD7, PL31, UH4 theo mốc MSD; 17 mụ
 - **17 mục có điều kiện «MS5 đạt»:** mốc MS5 đã tách thành MS5a, MS5b, MS5c, cần ghi lại theo mốc thật.
 - **11 mục «không mở riêng» mà hàng đi cùng đã gộp.** Hồ sơ của hàng đi cùng ghi gánh OH2, DF7, RM2, GD11: đã đóng. Hồ sơ
   của VH2 ghi «ON17 và TV18: hàng riêng» (GS phán 03/12): hai mục này chưa hề được giao, điều kiện mở đã sửa thành «cắt
-  thành hàng của MSD1». CG4, CGP1, PL26, TV14, YC2: hồ sơ hàng đi cùng không nhắc mã, cần đối chiếu màn rồi mới đóng.
+  thành hàng của MSD1». Lượt đối chiếu 17/12 đóng nốt CG4, CGP1, TV14, YC2 (hàng đi cùng đều đã ký và câu giao phủ đúng việc)
+  và PL26 (nhãn «Chưa rõ loại hình» đã có trên màn; vế «dùng thước cả phường» bị bác ở Hỏi-2 của CG8).
 - **Điều kiện đã xảy ra:** SH8 MCP server và DA27 API đọc danh bạ dự án chờ «data-api có bản chạy» (đã có); NN10 thước
   nghiệm thu S03 lên cổng chờ quyết PR #307 (PR đã đóng); HD14 tải lại ảnh tin S05 ghi lý do «S05 ngừng thu» (đã có quyết
   định thu lại bằng đường khác 20/11).
