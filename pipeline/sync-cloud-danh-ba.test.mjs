@@ -352,12 +352,29 @@ test("DN8-RF/doi-giua-luot: bảng chiếu đổi tên sau khi mở snapshot đ�
 });
 
 // ───── AC-5 (E5): soát cột tầng ─────
-/** Lược đồ phủ cho soát cột tầng: ba mã sống (một mã dự án 2 chữ số, một mã dự án 4 chữ số, một mã căn có chữ), toà, tên và căn cố định. */
-async function phuTang({ tang = [], ten = "Toà Một" } = {}) {
-  const can = [["u1", "45"], ["u2", "3"], ["u3", "12"], ...tang.map((f, i) => [`ux${i}`, f])];
+/**
+ * N kỳ vọng tính độc lập trong JS: số chữ số của tầng số lớn nhất ở bảng gốc `units` (public của DB lượt) không trùng `ma` (mã đã chuẩn
+ * hoá). Bản chép thật: N = 2 (M5 17/12).
+ */
+async function nKyVong(ma) {
+  const { rows } = await c.query(String.raw`SELECT DISTINCT btrim(floor) AS f FROM public.units WHERE btrim(floor) ~ '^[0-9]{1,9}$'`);
+  const bo = new Set(ma.map((x) => x.toUpperCase()));
+  return rows.filter((r) => !bo.has(r.f)).reduce((n, r) => Math.max(n, String(Number(r.f)).length), 0);
+}
+let MA_DAI = null; // mã số dài hơn N đúng một chữ số — dựng theo N của DB lượt để ca «tang-so-dai» không phụ thuộc dữ liệu
+async function maDai() {
+  if (!MA_DAI) MA_DAI = "7".repeat((await nKyVong(["12", "AB12/C3"])) + 1);
+  return MA_DAI;
+}
+/** Lược đồ phủ cho soát cột tầng: ba mã sống (mã dự án «12», mã dự án số dài hơn N một chữ số, mã căn có chữ), toà, tên, căn cố định.
+ *  `tangGoc`: tầng của ba căn nền; `units`: thêm bảng `units` vào lược đồ phủ (che bảng gốc public) với đúng các tầng ấy. */
+async function phuTang({ tang = [], ten = "Toà Một", tangGoc = ["45", "3", "12"], units = false } = {}) {
+  const can = [...tangGoc.map((f, i) => [`u${i + 1}`, f]), ...tang.map((f, i) => [`ux${i}`, f])];
+  const dai = await maDai();
   return dungPhu({
-    registry_aliases: `SELECT * FROM (VALUES ('ma_nguon', 'du_an/12', NULL::timestamptz), ('ma_nguon', 'du_an/4321', NULL::timestamptz),
+    registry_aliases: `SELECT * FROM (VALUES ('ma_nguon', 'du_an/12', NULL::timestamptz), ('ma_nguon', 'du_an/${dai}', NULL::timestamptz),
         ('ma_nguon', 'AB12/C3', NULL::timestamptz)) v(kind, value, retired_at)`,
+    ...(units ? { units: `SELECT * FROM (VALUES ${can.map(([u, f]) => `(${c.escapeLiteral(u)}, ${c.escapeLiteral(f)})`).join(", ")}) v(unit_key, floor)` } : {}),
     registry_buildings: `SELECT 'dn8_b1'::text AS building_key, NULL::text AS universal_property_id, NULL::int AS region_node_id,
         ${c.escapeLiteral(ten)}::text AS building_name, NULL::text AS iso_region, NULL::text AS catalog_tier`,
     registry_building_names: `SELECT 'dn8_b1'::text AS building_key, ${c.escapeLiteral(ten)}::text AS name`,
@@ -367,9 +384,10 @@ async function phuTang({ tang = [], ten = "Toà Một" } = {}) {
   });
 }
 
-test("DN8-AC-5/tang-so-ngan · tang-so-dai · tang-ma-chu: miễn hẹp ở cột tầng (N = 2 từ tầng 45)", coDb, async () => {
+test("DN8-AC-5/tang-so-ngan · tang-so-dai · tang-ma-chu: miễn hẹp ở cột tầng (N tính trên units của máy thu)", coDb, async () => {
+  assert.ok((await nKyVong(["12", "AB12/C3"])) >= 2, "DN8-AC-5 tiền đề: units của DB lượt có tầng số 2 chữ số không trùng mã");
   assert.equal(await soat(await phuTang()), null, "DN8-AC-5 tang-so-ngan: mã dự án 2 chữ số ở cột tầng phải qua");
-  for (const [ten, f] of [["tang-so-dai", "4321"], ["tang-ma-chu", "AB12/C3"]]) {
+  for (const [ten, f] of [["tang-so-dai", await maDai()], ["tang-ma-chu", "AB12/C3"]]) {
     const e = await soat(await phuTang({ tang: [f] }));
     assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 ${ten}: phải chặn, nhận ${e?.phase} ${e?.message}`);
     assert.match(e.message, /registry_units\.floor 1 dòng/, `DN8-AC-5 ${ten}: thông điệp`);
@@ -377,16 +395,25 @@ test("DN8-AC-5/tang-so-ngan · tang-so-dai · tang-ma-chu: miễn hẹp ở cộ
   }
 });
 
+test("DN8-AC-5/lat-nho: lát bảng chiếu chỉ có tầng 3 và tầng 12 trùng mã → vẫn qua (N theo units); units chỉ có hai tầng ấy → chặn", coDb, async () => {
+  // M5 S4 17/12: N tính trên lát 3 căn tụt về 1 và chặn oan tầng 2 chữ số trùng mã ở 5 ca dn4_sync. Chiều đỏ cùng fixture: lược đồ phủ
+  // che cả `units` bằng đúng hai tầng ấy → N = 1 → tầng 12 trùng mã phải bị chặn.
+  assert.equal(await soat(await phuTang({ tangGoc: ["3", "12"] })), null, "DN8-AC-5 lát nhỏ mà tầng 12 trùng mã bị chặn — N đang tính theo lát");
+  const e = await soat(await phuTang({ tangGoc: ["3", "12"], units: true }));
+  assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 chiều đỏ: units chỉ có tầng 3, 12 thì N = 1 và tầng 12 phải bị chặn, nhận ${e?.phase} ${e?.message}`);
+  assert.match(e.message, /registry_units\.floor 1 dòng/);
+});
+
 test("DN8-AC-5/ma-du-an-tran: mã dự án bỏ tiền tố du_an/ ở tên toà và bí danh → chặn, nêu đúng bảng.cột", coDb, async () => {
-  const e = await soat(await phuTang({ ten: "4321" }));
+  const e = await soat(await phuTang({ ten: await maDai() }));
   assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 ma-du-an-tran: phải chặn, nhận ${e?.phase} ${e?.message}`);
   assert.match(e.message, /registry_buildings\.building_name 1 dòng/);
   assert.match(e.message, /registry_building_names\.name 1 dòng/);
-  assert.ok(!e.message.includes("4321"), "DN8-AC-5 thông điệp không được chứa mã");
+  assert.ok(!e.message.includes(await maDai()), "DN8-AC-5 thông điệp không được chứa mã");
 });
 
 test("DN8-AC-5/do-mien: miễn mọi mã số thì tang-so-dai lọt; bỏ hẳn miễn thì tang-so-ngan bị chặn (hai chiều đỏ)", coDb, async () => {
-  assert.equal(await soat(await phuTang({ tang: ["4321"] }), { mienTang: "moi-so" }), null,
+  assert.equal(await soat(await phuTang({ tang: [await maDai()] }), { mienTang: "moi-so" }), null,
     "DN8-AC-5 chiều đỏ: miễn mọi mã số phải để mã 4 chữ số lọt (nếu không, ca tang-so-dai không phân biệt gì)");
   const e = await soat(await phuTang(), { mienTang: "khong" });
   assert.equal(e?.phase, "ban-chieu", "DN8-AC-5 chiều đỏ: bỏ hẳn miễn thì mã 2 chữ số ở cột tầng phải bị chặn");

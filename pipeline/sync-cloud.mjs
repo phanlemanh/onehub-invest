@@ -464,12 +464,13 @@ export async function soatBanChieu(local, fill = FILL, { mienTang = "hep" } = {}
     // DN8: tập so gồm cả dạng bỏ tiền tố «du_an/» (đúng chuỗi khách gõ — cùng luật 174), để tên toà và bí danh bắt được mã dự án viết
     // trần. Riêng registry_units.floor (Hỏi-1, Mạnh 17/12): miễn mã toàn chữ số dài ≤ N, N = số chữ số của tầng số lớn nhất KHÔNG
     // trùng mã sống (tính trên mọi giá trị thì một mã dài cấy vào cột tầng tự đẩy N lên và tự miễn chính nó). Mã số dài hơn N và mọi
-    // mã có chữ cái vẫn chặn.
+    // mã có chữ cái vẫn chặn. N tính trên bảng gốc `units` của máy thu, không trên lát bảng chiếu đang đọc: lát nhỏ (3 căn ở tầng một
+    // chữ số) làm N tụt và chặn oan tầng hai chữ số trùng mã (M5 S4 17/12, dn4_sync 5 ca; bản chép thật N = 2, 107.180 căn trùng mã).
     const { rows } = await local.query(`WITH m AS MATERIALIZED (
         SELECT DISTINCT upper(btrim(x)) AS ma FROM registry_aliases a
           CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
          WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(x) <> ''),
-      ${coTang(chu) ? `nt AS (SELECT coalesce(max(length(f::numeric::text)), 0) AS n FROM (SELECT DISTINCT btrim(floor) AS f FROM registry_units
+      ${coTang(chu) ? `nt AS (SELECT coalesce(max(length(f::numeric::text)), 0) AS n FROM (SELECT DISTINCT btrim(floor) AS f FROM units
           WHERE btrim(floor) ~ '^[0-9]{1,9}$') x WHERE upper(f) NOT IN (SELECT ma FROM m)),` : ""}
       _ AS (SELECT 1)
       ${chu.map(([t, c]) => `SELECT ${lit(`${t}.${c}`)} AS cot, count(*)::int AS n FROM ${q(t)} v JOIN m ON m.ma = upper(btrim(v.${q(c)}))${
