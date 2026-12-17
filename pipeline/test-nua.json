@@ -5,6 +5,7 @@
     "Tệp test mới: xếp vào nửa nhẹ hơn. Đo lại thời lượng: THOI_LUONG_TEP=<tệp> npm run test:a (xem chay-nua.mjs)."
   ],
   "a": [
+    "so-thuc-the/kiem.test.mjs",
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/chia-nua.test.mjs",
@@ -86,6 +87,7 @@
     "scripts/cong-tac-that.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
+    "scripts/do-danh-ba-cloud.test.mjs",
     "scripts/db-thu-khong-treo.test.mjs",
     "scripts/gop-nguoi-s06.test.mjs",
     "scripts/deals-phi-ly.test.mjs",

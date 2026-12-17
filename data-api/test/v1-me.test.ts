@@ -409,6 +409,8 @@ test("PB28-AC-3 /v1/me không ăn vào hạn mức, vẫn trả khi chạm trầ
     "GET /v1/properties/lookup": "/v1/properties/lookup?project=pb28-khong-co&building=A&unitNumber=1",
     "GET /v1/properties/:upi": "/v1/properties/upi-khong-co",
     "GET /v1/properties/:upi/units/:unitKey": "/v1/properties/upi-khong-co/units/k-khong-co",
+    "GET /v1/projects": "/v1/projects?q=pb28-khong-co",
+    "GET /v1/projects/:id": "/v1/projects/0",
     "GET /v1/price-stats": "/v1/price-stats?market=vn-pb28-khong-co",
     "GET /v1/coverage": "/v1/coverage",
     "GET /v1/listings": "/v1/listings?limit=1",

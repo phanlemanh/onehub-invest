@@ -1,0 +1,230 @@
+# so-thuc-the.yaml — sổ thực thể máy đọc (hàng BT2, đợt nen-ba-tang-1512).
+# Mười hai thực thể lõi: định nghĩa một câu, nơi giữ, khoá, quan hệ, tên RESO, ADR căn cứ và thuật ngữ CONTEXT.md.
+# Sổ CHỈ được kiểm (`node pipeline/so-thuc-the/kiem.mjs`), không sinh kiểu, migration hay tài liệu (luật 11).
+# Sổ không chép từ vựng: `thuat_ngu` trỏ đúng một nhãn in đậm của CONTEXT.md; nghĩa đầy đủ vẫn ở đó.
+# Khuôn một mục và luật kiểm: docs/superpowers/specs/2026-12-16-so-thuc-the-design.md.
+#   giu.kieu   bang (bảng DB, khoá là PRIMARY KEY hay UNIQUE) · tep (tệp theo tài liệu) · phat_bieu (chưa có khoá riêng)
+#   quan_he    khai một lần, ở phía «nhiều»; kieu khoa_ngoai · ma_nguon · khoa_van_ban · mang_khoa · phat_bieu · tep
+# Nguồn chỉ gọi bằng mã S0x (ADR-0007).
+
+- id: nguon
+  thuat_ngu: Nguồn
+  dinh_nghia: Nơi dữ liệu đến, luôn gọi bằng mã S0x trong danh mục nguồn; tên thật là tầng A và không rời máy local.
+  giu:
+    kieu: bang
+    bang: source_registry
+    khoa: code
+  quan_he: []
+  reso: OriginatingSystemName
+  adr: [ADR-0005, ADR-0007]
+
+- id: snapshot
+  thuat_ngu: Snapshot
+  dinh_nghia: Một lượt thu thô của collector cho một nguồn — thư mục manifest cùng các tệp item — bất biến, chỉ ghi mới, mọi diễn giải nằm ở pipeline.
+  giu:
+    kieu: tep
+    tai_lieu: collector/docs/DATA-CONTRACT.md
+    khoa: snapshotId
+  quan_he:
+    - ten: tu_nguon
+      den: nguon
+      kieu: tep
+      qua: source
+      ghi_chu: trường source của manifest; snapshot không vào DB nên quan hệ chỉ khai trong tài liệu
+  reso: null
+  ly_do_reso: RESO không có resource cho bản ghi thô trước chuẩn hoá; CONTEXT.md ghi RESO «—».
+  adr: [ADR-0003, ADR-0007]
+
+- id: tin
+  thuat_ngu: Tin rao
+  dinh_nghia: Một lời chào bán hay cho thuê dài hạn đã chuẩn hoá từ một nguồn, khoá theo id gốc tại nguồn; tin là lời chào về một vật thể, không phải chính vật thể.
+  giu:
+    kieu: bang
+    bang: sale_offer_records
+    view: sale_offers
+    khoa: offer_id
+  quan_he:
+    - ten: thuoc_khu_vuc
+      den: khu_vuc
+      kieu: khoa_ngoai
+      qua: sale_offer_records.area_id
+    - ten: tu_nguon
+      den: nguon
+      kieu: ma_nguon
+      qua: sale_offer_records.source
+    - ten: gan_toa
+      den: toa
+      kieu: phat_bieu
+      qua: universal_property_id
+      ghi_chu: UPI của toà đang hoạt động (ADR-0016 §5)
+    - ten: gan_can
+      den: can
+      kieu: phat_bieu
+      qua: universal_property_sub_id
+      ghi_chu: khoá trục:tầng, hay khoá trục:* khi chỉ biết tới trục (ADR-0016 §4) — tin gắn ở mức sâu nhất biết được
+    - ten: thuoc_du_an
+      den: du_an
+      kieu: phat_bieu
+      qua: project_node_id
+    - ten: thuoc_phan_khu
+      den: phan_khu
+      kieu: phat_bieu
+      qua: subzone_node_id
+  reso: Property
+  adr: [ADR-0013]
+
+- id: can
+  thuat_ngu: Căn
+  dinh_nghia: Phần con bán hay thuê được trong một toà (căn hộ, shophouse chân đế), cấp unit của danh bạ vật thể, con của trục khi biết trục.
+  giu:
+    kieu: bang
+    bang: units
+    khoa: unit_key
+  quan_he:
+    - ten: thuoc_toa
+      den: toa
+      kieu: khoa_ngoai
+      qua: units.building_key
+  reso: UniversalPropertySubId
+  adr: [ADR-0016]
+
+- id: toa
+  thuat_ngu: Tòa nhà
+  dinh_nghia: Một công trình có địa chỉ — toà chung cư, nhà phố, hay một nhà nguyên căn trong dự án thấp tầng (không có trục); khu, dãy, lô không phải toà.
+  giu:
+    kieu: bang
+    bang: buildings
+    khoa: building_key
+  quan_he:
+    - ten: thuoc_vung
+      den: phan_khu
+      kieu: khoa_ngoai
+      qua: buildings.region_node_id
+      ghi_chu: nút vùng sâu nhất biết được — phân khu, hay chính dự án khi dự án không chia phân khu; khoá ngoại chỉ kiểm tới bảng asset_nodes
+  reso: Building
+  adr: [ADR-0013, ADR-0016]
+
+- id: phan_khu
+  thuat_ngu: Phân khu
+  dinh_nghia: Một phần hay phase của dự án do cùng chủ đầu tư phát triển, kể cả khu thấp tầng chủ đầu tư công bố; khác chủ đầu tư hay mở bán riêng thì là dự án con.
+  giu:
+    kieu: bang
+    bang: asset_nodes
+    khoa: id
+    loc:
+      cot: node_type
+      gia_tri: subzone
+  quan_he:
+    - ten: thuoc_du_an
+      den: du_an
+      kieu: khoa_ngoai
+      qua: asset_nodes.parent_id
+  reso: ComplexName
+  adr: [ADR-0011, ADR-0016]
+
+- id: du_an
+  thuat_ngu: Dự án
+  dinh_nghia: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán, đặt song song với cây khu vực; phần khác chủ đầu tư là dự án con trỏ dự án cha.
+  giu:
+    kieu: bang
+    bang: asset_nodes
+    khoa: id
+    loc:
+      cot: node_type
+      gia_tri: project
+  quan_he:
+    - ten: phu_khu_vuc
+      den: khu_vuc
+      kieu: mang_khoa
+      qua: asset_nodes.area_ids
+  reso: SubdivisionName
+  adr: [ADR-0011, ADR-0016]
+
+- id: khu_vuc
+  thuat_ngu: Khu vực
+  dinh_nghia: Một nút của cây địa lý — quốc gia, thị trường, tỉnh hay phường — khoá bằng mã khu vực.
+  giu:
+    kieu: bang
+    bang: areas
+    khoa: id
+  quan_he:
+    - ten: thuoc_khu_vuc_cha
+      den: khu_vuc
+      kieu: khoa_ngoai
+      qua: areas.parent_id
+  reso: City
+  adr: [ADR-0011]
+
+- id: nguoi
+  thuat_ngu: Danh bạ người
+  dinh_nghia: Một người đăng tin, mỗi người một khoá mờ cấp một lần và thuộc đúng một nguồn; định danh tại nguồn là bí danh, quan hệ với tin là vai trò.
+  giu:
+    kieu: bang
+    bang: parties
+    khoa: party_key
+  quan_he:
+    - ten: tu_nguon
+      den: nguon
+      kieu: ma_nguon
+      qua: parties.source
+    - ten: dang_tin
+      den: tin
+      kieu: khoa_van_ban
+      qua: party_roles.subject_key
+      ghi_chu: vai trò nguoi_dang nối người với khoá tin dạng S0x:…
+  reso: Member
+  adr: [ADR-0016]
+
+- id: to_chuc
+  thuat_ngu: Tổ chức
+  dinh_nghia: Một pháp nhân trên thị trường như chủ đầu tư hay sàn; hôm nay chưa có khoá riêng, chủ đầu tư là phát biểu tên chủ đầu tư trên toà, phân khu, dự án.
+  giu:
+    kieu: phat_bieu
+    truong: builder_name
+    ly_do: ADR-0016 §8 giữ chủ đầu tư là Building.BuilderName và chỉ dựng thực thể tổ chức khi cần; chưa có bảng hay khoá.
+  quan_he:
+    - ten: phat_trien
+      den: toa
+      kieu: phat_bieu
+      qua: builder_name
+  reso: BuilderName
+  adr: [ADR-0016]
+
+- id: anh
+  thuat_ngu: Ảnh tin
+  dinh_nghia: Một ảnh của một tin rao, một dòng mỗi ảnh — đã tải vào kho thô hay chỉ còn đường dẫn gốc.
+  giu:
+    kieu: bang
+    bang: media
+    khoa: media_key
+  quan_he:
+    - ten: cua_tin
+      den: tin
+      kieu: khoa_ngoai
+      qua: media.resource_record_key
+    - ten: tu_nguon
+      den: nguon
+      kieu: ma_nguon
+      qua: media.originating_system_name
+  reso: Media
+  adr: [ADR-0007, ADR-0015]
+
+- id: phat_bieu
+  thuat_ngu: Phát biểu
+  dinh_nghia: Một lời khai về một trường của một tin hay một vật thể trong danh bạ — giá trị, lớp căn cứ, phương pháp, bằng chứng, ai và khi nào — chỉ thêm, rút thì ghi lúc rút và lý do.
+  giu:
+    kieu: bang
+    bang: field_assertions
+    khoa: id
+  quan_he:
+    - ten: noi_ve_tin
+      den: tin
+      kieu: khoa_van_ban
+      qua: field_assertions.subject_key
+    - ten: noi_ve_toa
+      den: toa
+      kieu: khoa_van_ban
+      qua: field_assertions.subject_key
+      ghi_chu: subject_key là khoá tin S0x:…, khoá bld_/stk_/unt_ hay node:<id> tuỳ resource_name
+  reso: FieldAssertion
+  adr: [ADR-0013]

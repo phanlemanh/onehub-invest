@@ -6,10 +6,12 @@ public `vnre-data-api` — sản phẩm mang tên «VNRE Data API». Mọi thứ
 ## Cấu trúc
 
 ```
-src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties; /v1/deals, /v1/asset-stats trả 410
+src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties, /v1/projects; /v1/deals, /v1/asset-stats trả 410
 src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
+src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4)
+src/contract/ban-chieu.ts bảng danh bạ route đọc trên cloud (bản chiếu registry_*, DN4) — vắng một bảng thì 503 DIRECTORY_UNAVAILABLE; không import client
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
 src/middleware/       auth.ts (PB14: khoá khách tra từ api_keys — băm SHA-256, thu hồi, hạn, khách tắt, thoả thuận; đệm 30 s; DATA_API_AUTH vắng|db|off; DATA_API_KEYS đã bỏ — đặt là 503; kho khoá thiếu → 503, index.ts không khởi động), layer-grant.ts (403 LAYER_NOT_GRANTED theo thoả thuận), route-layer.ts, error-handler.ts

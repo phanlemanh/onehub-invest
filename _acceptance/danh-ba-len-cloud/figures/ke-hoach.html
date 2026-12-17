@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DN4 danh bạ lên cloud — kế hoạch thi công (Gate 1.5)</title>
+<style>
+body{font:14px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:24px;color:#1f2328;background:#fff;max-width:980px}
+h1{font-size:18px;margin:0 0 4px} h2{font-size:15px;margin:24px 0 8px} p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f6f8fa} code{font-size:12px;background:#f6f8fa;padding:1px 4px;border-radius:4px}
+.box{fill:#fff;stroke:#57606a;stroke-width:1.5} .may{fill:#ddf4ff;stroke:#0969da} .api{fill:#dafbe1;stroke:#1a7f37} .nguoi{fill:#fff8c5;stroke:#9a6700}
+svg text{font:13px -apple-system,system-ui,sans-serif;fill:#1f2328} .nho{font-size:11px;fill:#57606a}
+.q{border:1px solid #d4a72c;background:#fff8c5;padding:10px 12px;border-radius:6px;margin-top:12px}
+</style>
+<h1>DN4 danh bạ lên cloud — kế hoạch thi công</h1>
+<p>Bảy bước. Bước 1 làm trước vì mọi bước sau dùng tên bảng của nó. Bước 2, 3, 4 làm song song được. Không bước nào tự chạy lên cloud: tạo bảng, đồng bộ thật và triển khai đều chờ lời riêng của anh, ghi ở bước 7.</p>
+<svg viewBox="0 0 940 260" width="100%" role="img" aria-label="Thứ tự bảy bước">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#57606a"/></marker></defs>
+<rect class="box may" x="10" y="100" width="150" height="60" rx="8"/><text x="85" y="125" text-anchor="middle">1. Bản chiếu</text><text x="85" y="143" text-anchor="middle" class="nho">trên máy thu</text>
+<rect class="box may" x="220" y="10" width="170" height="56" rx="8"/><text x="305" y="34" text-anchor="middle">2. Đồng bộ chở bản chiếu</text><text x="305" y="52" text-anchor="middle" class="nho">soát mã, tên nguồn</text>
+<rect class="box may" x="220" y="102" width="170" height="56" rx="8"/><text x="305" y="126" text-anchor="middle">3. Tệp tạo bảng cloud</text><text x="305" y="144" text-anchor="middle" class="nho">chưa áp</text>
+<rect class="box api" x="220" y="194" width="170" height="56" rx="8"/><text x="305" y="218" text-anchor="middle">4. Tra toà, căn</text><text x="305" y="236" text-anchor="middle" class="nho">đọc bản chiếu</text>
+<rect class="box api" x="450" y="150" width="170" height="56" rx="8"/><text x="535" y="174" text-anchor="middle">5. Tìm dự án</text><text x="535" y="192" text-anchor="middle" class="nho">đường mới</text>
+<rect class="box api" x="450" y="214" width="170" height="40" rx="8"/><text x="535" y="239" text-anchor="middle">6. So với bản cũ</text>
+<rect class="box nguoi" x="690" y="100" width="230" height="60" rx="8"/><text x="805" y="125" text-anchor="middle">7. Lệnh đo + hồ sơ áp</text><text x="805" y="143" text-anchor="middle" class="nho">việc lên cloud chờ lời anh</text>
+<path d="M160 120 L220 40" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M160 130 L220 130" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M160 140 L220 220" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M390 215 L450 180" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M390 228 L450 234" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M390 130 L690 130" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M620 178 L690 145" stroke="#57606a" fill="none" marker-end="url(#m)"/>
+<path d="M390 38 L690 112" stroke="#57606a" fill="none" marker-end="url(#m)" stroke-dasharray="4 3"/>
+</svg>
+<p class="nho">Xanh dương: chạy trên máy thu. Xanh lá: API của đối tác. Vàng: chỗ cần lời anh.</p>
+<h2>Người dùng thấy gì khác</h2>
+<table>
+<tr><th>Người dùng thấy gì khác</th><th>Đụng đâu</th><th>Phục vụ tiêu chí</th></tr>
+<tr><td>Máy thu có sẵn bản danh bạ rút gọn, không mang mã nguồn đọc được và không mang 25 khu thấp tầng</td><td><code>db/migrations/173_danh_ba_len_cloud.sql</code></td><td>AC-1 (đếm đúng bản chiếu), AC-8 (luật thấp tầng)</td></tr>
+<tr><td>Đồng bộ chở bản danh bạ lên cloud, dừng khi lọt mã nguồn hay thiếu khoá băm</td><td><code>pipeline/sync-cloud.mjs</code></td><td>AC-2 (không chữ rõ), AC-3 (đồng bộ)</td></tr>
+<tr><td>Có sẵn tệp tạo bảng cloud, người ngoài không đọc được</td><td><code>docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql</code></td><td>AC-4 (tạo bảng cloud)</td></tr>
+<tr><td>Đối tác tra toà, căn mà cloud chỉ cần bản danh bạ rút gọn</td><td><code>data-api/src/routes/properties.ts</code></td><td>AC-5 (đọc bản chiếu), AC-7 (chặn mã nguồn), AC-9 (số tin theo toà)</td></tr>
+<tr><td>Đối tác tìm được dự án theo tên rồi đi tiếp sang toà</td><td><code>data-api/src/routes/projects.ts</code></td><td>AC-11 (tìm dự án), AC-12 (số toà khớp)</td></tr>
+<tr><td>Kết quả tra trên dữ liệu thật giống bản đã ký, trừ các lệch đã khai</td><td><code>pipeline/scripts/so-route-danh-ba.mjs</code></td><td>AC-6 (đúng dữ liệu)</td></tr>
+<tr><td>Anh có một lệnh đo trên vnre.io và một hồ sơ áp đủ năm thứ</td><td><code>pipeline/scripts/do-danh-ba-cloud.mjs</code>, <code>ap.md</code></td><td>AC-10 (hồ sơ áp, lệnh đo)</td></tr>
+</table>
+<h2>Ba lựa chọn em đã quyết khi lập kế hoạch</h2>
+<table>
+<tr><th>Lựa chọn</th><th>Vì sao</th></tr>
+<tr><td>Thêm một bảng tên phụ của toà</td><td>31 toà có từ hai tên; thiếu bảng này thì tra căn theo tên phụ hỏng so với bản đã ký</td></tr>
+<tr><td>Khoá băm ở máy thu đặt trong cấu hình cơ sở dữ liệu, không ghi vào mã</td><td>Kho công khai; khoá vắng thì đồng bộ dừng, không gửi bảng băm rỗng</td></tr>
+<tr><td>Tên nguồn thật lọt vào tên toà: thay bằng mã S0x như các bảng đã lên cloud; tắt chế độ thay thì dừng</td><td>Giữ đúng cách bảng toà đang chạy; một tên toà lỗi không chặn cả lượt đồng bộ</td></tr>
+</table>
+<div class="q"><b>Một việc cần anh duyệt cùng kế hoạch:</b> nới danh sách tệp mà tám phép chấm coi là «đã chạm» để gồm các tệp mới (vd tệp khai khoá của dự án). Phép chấm chỉ chạy lại nhiều hơn; lệnh, kỳ vọng và chiều đỏ không đổi.</div>
