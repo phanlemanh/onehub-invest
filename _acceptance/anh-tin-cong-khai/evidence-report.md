@@ -7,7 +7,7 @@ reason: "Mọi eval máy và tám suite xanh ở e766bea1 trên M5; E8 xanh trê
 verified_by: phiên chấm M5 (M5.AC1), làn tay tuần tự cham-tuan-tu.mjs trên M5 theo lời GS 08/12 (cổng tải 1′ < 9, < 3 làn); E8 phiên U2 trên Mac mini dưới s4; giám khảo cham-doc ngữ cảnh mới cho E8b, E9; soát mã bằng tác tử ngữ cảnh mới ở aee5d1b4
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 541943c1981eba37f859c4811c5fe762f4757ec6
+verified_commit: 07ae6255451333dbdf3211ab8f6fddc798003878
 human_signoff: Mạnh 2026-12-08
 ---
 
@@ -303,3 +303,7 @@ sha: df18ec9ecbac3bcd1286c5686ff6a78360902797 · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 5 — 2026-12-17, do main 7d1ff09da (BT1) làm cũ
 run_id: repin-20261217T174741Z-90959
 sha: 541943c1981eba37f859c4811c5fe762f4757ec6 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)
+
+### Re-pin lần 6 — 2026-12-17, do AC6 đổi cong-anh.ts trong paths ba hồ sơ cổng ảnh
+run_id: repin-20261217T194803Z-49737
+sha: 07ae6255451333dbdf3211ab8f6fddc798003878 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E8b (E8b không khai paths), E9 (E9 không khai paths)

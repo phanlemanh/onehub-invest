@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d2ab4e188cbb2ccb3fb3f30d3c4f7500c30215ff
+verified_commit: 07ae6255451333dbdf3211ab8f6fddc798003878
 human_signoff: Mạnh 2026-12-17
 ---
 
@@ -166,3 +166,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 2: mọi eval E1–E8 và các lệnh suite xanh; nội dung thay trọn round cũ.
+
+### Re-pin lần 1 — 2026-12-17, do AC6 đổi cong-anh.ts trong paths ba hồ sơ cổng ảnh
+run_id: repin-20261217T194803Z-49737
+sha: 07ae6255451333dbdf3211ab8f6fddc798003878 · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng

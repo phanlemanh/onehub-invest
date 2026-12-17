@@ -164,7 +164,8 @@
         "CG12m",
         "AC2",
         "AC3",
-        "AC5"
+        "AC5",
+        "AC6"
       ],
       "ghi_chu": "Tách từ MS5c ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5c khép."
     },
@@ -3018,6 +3019,29 @@
         "pipeline/lib/anh-cong-khai.test.mjs"
       ],
       "ghi_chu": "T2: không sai dữ liệu, không lộ gì (cổng đóng khi lỗi), nhưng chặn đích tỉ lệ tin có ảnh. Ngưỡng loi_model chốt ở Cổng Phạm vi. GS cấp mã 10/12."
+    },
+    {
+      "dot": "ac1-ngoai-0812",
+      "nhom": "l10-invest",
+      "vai": "nen",
+      "dung_tren": [
+        "AC5"
+      ],
+      "ma": "AC6",
+      "slug": "doc-json-khoa-khong-nhay",
+      "phu": [
+        "AC6"
+      ],
+      "hang": "T2",
+      "tieu_chi": 6,
+      "cau_giao": "Bộ đọc JSON của cổng ảnh đóng khi gặp khối hỏng viết khoá không có nháy kép (khoá trần, nháy đơn), để ảnh model đã đánh dấu giấy tờ không ra công khai nhờ một object mẫu ảnh sạch đứng cạnh",
+      "bat_khi": "docJson trả null khi lời trả có khối khoá trần hay nháy đơn không parse được cạnh object sạch, và khi chỉ có object khuôn lỏng; ngoặc chữ thường vẫn bỏ qua; kiemCong qua Gateway giả ra loi_model; test cổng ảnh AC1, AC4, AC5 giữ xanh",
+      "vi_sao": "Ngoài-1 và Ngoài-2 ở Cổng Bằng chứng vòng 2 của AC5 (review-findings, agent/src/agents/cong-anh.ts): khối hỏng viết khoá không nháy kép bị bỏ qua như ngoặc chữ thường, object mẫu sạch bên cạnh được trả, ảnh giấy tờ có thể ra công khai. Mạnh chọn «mở hợp đồng mới» ở Cổng Bằng chứng 17/12 (sổ d-20261217T011717Z-23, -24).",
+      "vung": [
+        "agent/src/agents/cong-anh.ts",
+        "agent/tests/cong-anh-ac6.test.ts"
+      ],
+      "ghi_chu": "T2: cổng đóng khi lỗi, không sai dữ liệu; vá đường mở hiếm nhưng nặng (ảnh giấy tờ công khai). Trước lượt dựng thật của PB40. GS cấp mã 17/12."
     },
     {
       "dot": "can-gia-tot-0311",

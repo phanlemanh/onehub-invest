@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 541943c1981eba37f859c4811c5fe762f4757ec6
+verified_commit: 07ae6255451333dbdf3211ab8f6fddc798003878
 human_signoff: Mạnh 2026-12-16
 ---
 
@@ -174,3 +174,7 @@ sha: df18ec9ecbac3bcd1286c5686ff6a78360902797 · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 4 — 2026-12-17, do main 7d1ff09da (BT1) làm cũ
 run_id: repin-20261217T174741Z-90959
 sha: 541943c1981eba37f859c4811c5fe762f4757ec6 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
+
+### Re-pin lần 5 — 2026-12-17, do AC6 đổi cong-anh.ts trong paths ba hồ sơ cổng ảnh
+run_id: repin-20261217T194803Z-49737
+sha: 07ae6255451333dbdf3211ab8f6fddc798003878 · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E6 (E6 không khai paths)
