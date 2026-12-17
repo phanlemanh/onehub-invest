@@ -5,7 +5,7 @@ slug: danh-ba-len-cloud-sua-dong-bo
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-17
 design_doc: docs/superpowers/specs/2026-12-17-danh-ba-len-cloud-sua-dong-bo-design.md
@@ -94,3 +94,9 @@ Trục (liệt kê tay từ hai chỗ hỏng lúc áp — sổ `bỏ coverage-sc
 ## Notes
 
 - Hồ sơ DN4 (`danh-ba-len-cloud`) đã ký và gộp; `ap.md` cũ không sửa. Vòng này không chồng lên #784, #786.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-1: Nếu bước làm tươi bản chiếu cứ hỏng, mỗi lượt đồng bộ danh bạ lại tốn thêm 14 đến 30 phút làm lại từ đầu cho tới khi lỗi được gỡ.
+  - Ngoài-2: Bài thử ma trận số đếm và luật thắng chạy trên bảng chiếu dựng bằng hàm phụ của test, không qua đường làm tươi thật, nên lỗi ca hiếm của đường thật có thể lọt.
+  - Ngoài-3: Số tám lượt đồng bộ thật dùng để ước thời gian được chép tay từ nhật ký, chưa có bước đối chiếu tự động.
+  - Ngoài-5: Bài thử làm tươi hỏng giữa chừng chỉ soát một trong bốn bảng chiếu còn giữ bản cũ.
+  - Ngoài-6: Chú thích mô tả của bốn bảng chiếu trong cơ sở dữ liệu mất sau lần làm tươi đầu tiên; người dùng cuối không thấy khác.
