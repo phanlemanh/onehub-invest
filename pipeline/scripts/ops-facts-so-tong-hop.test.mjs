@@ -25,7 +25,8 @@ const name = (code) => SEEDS.find((s) => s.code === code).realName;
 // {measured_at, …} của ON22. DF1 (dong-chay-len-cloud) thêm khối thứ tám `dataFlow`: measured_at là computed_at CŨ NHẤT
 // của bảng tính sẵn data_flow_snapshot — có thể trước lượt chạy (làm tươi ở bước cloud-sync trước), không được sau.
 // PL29 (so-cuoc-goi-ai) thêm khối thứ chín `aiCalls`: sổ cuộc gọi AI 30 ngày (bảng 052, áp lên lược đồ tạm như 051).
-const BLOCKS = ["freshness", "jobs", "lockdown", "records24h", "reviewQueue", "luong7", "s03", "dataFlow", "aiCalls"];
+// VH2 (nhip-song-tach-slo) thêm khối thứ mười `liveness`: nhịp sống S03 đọc từ thư mục bản thu (gốc tạm của captureOpsFacts).
+const BLOCKS = ["freshness", "jobs", "lockdown", "records24h", "reviewQueue", "luong7", "s03", "dataFlow", "aiCalls", "liveness"];
 const OLD_KEYS = ["pushedAt", "funnel", "health", "jobs", "sourceRuns", "rotation", "zaloGroups", "zaloFlow", "zaloAccounts"];
 const S = `on22_pipe_${process.pid}`;
 const LOGS = () => ({
@@ -221,11 +222,13 @@ describe("ON22-AC-7 khối không đo được", () => {
     ["dataFlow", { omit: ["data_flow_snapshot"] }, ["dataFlow"]],
     // PL29: máy thu chưa áp 052 → chỉ khối aiCalls lỗi.
     ["aiCalls", { omit: ["ai_calls"] }, ["aiCalls"]],
+    // VH2: không có thư mục bản thu → chỉ khối liveness lỗi.
+    ["liveness", { noBanThu: true }, ["liveness"]],
   ];
   /** Cấu hình OpenClaw tối thiểu + nhật ký cổng rỗng ở HOME tạm để khối s03 đo được (ON4) — ca `noCfg` bỏ cả hai. */
   const CFG_HOME = { ".openclaw/openclaw.json": JSON.stringify({ channels: { zalouser: { groups: {} } } }), ".openclaw/logs/oneinvest-zalo-pipe.log": "" };
   const errored = (payload) => BLOCKS.filter((b) => payload.blocks[b].error !== undefined);
-  const DATA = { freshness: "rows", jobs: "items", records24h: "bySource", reviewQueue: "byType", s03: "groups", dataFlow: "windows", aiCalls: "nhom" };
+  const DATA = { freshness: "rows", jobs: "items", records24h: "bySource", reviewQueue: "byType", s03: "groups", dataFlow: "windows", aiCalls: "nhom", liveness: "items" };
   const caseRun = async ([block, how], script) => {
     let schema = S;
     if (how.omit) {
@@ -235,7 +238,7 @@ describe("ON22-AC-7 khối không đo được", () => {
       if (!how.omit.includes("data_flow_snapshot")) await withFlow(schema);
       if (!how.omit.includes("ai_calls")) await withAiCalls(schema);
     }
-    return captureOpsFacts({ script, logs: LOGS(), home: how.noCfg ? {} : CFG_HOME, ...(how.launchctl === null ? { launchctl: null } : {}), env: { DATABASE_URL: schemaUrl(schema) } });
+    return captureOpsFacts({ script, logs: LOGS(), home: how.noCfg ? {} : CFG_HOME, ...(how.launchctl === null ? { launchctl: null } : {}), ...(how.noBanThu ? { banThu: false } : {}), env: { DATABASE_URL: schemaUrl(schema) } });
   };
   test("ON22-AC-7 ma trận khối không đo được → {measured_at, error}, khối khác vẫn đo, bản tin vẫn gửi", async () => {
     for (const c of MATRIX) {

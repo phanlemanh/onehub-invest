@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Ảnh đầu tin rao lên cloud không còn hỏng và lượt đồng bộ không còn lùi chỉ vì khoá ngẫu nhiên của ảnh tình cờ trùng vài chữ với tên nguồn — mà tên nguồn ở mọi chỗ khác vẫn bị che như cũ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ sinh lại khoá ảnh và tên tệp ảnh cho tới khi không còn trùng tên nguồn nào (bộ sinh trong lệnh dựng ảnh)."},
+    {"id": "AC-2", "p": "Sẽ dừng lệnh dựng ảnh có tên khi không có danh sách tên nguồn, hoặc sinh mãi vẫn trùng — không bao giờ ghi một khoá trùng."},
+    {"id": "AC-3", "p": "Sẽ dùng danh sách tên nguồn đọc thẳng từ máy thu khi dựng ảnh, và giữ nguyên khoá ảnh qua đồng bộ kể cả khi danh sách tên nguồn thêm tên sau này (thử trọn đường trên DB riêng của lượt)."},
+    {"id": "AC-4", "p": "Sẽ để nguyên khoá ảnh và tên tệp ảnh đúng khuôn máy sinh khi chúng chỉ trùng một đoạn ngắn (tối đa 5 ký tự) với tên nguồn — không còn bị thay chữ thành mã nguồn."},
+    {"id": "AC-5", "p": "Sẽ cho lượt đồng bộ đi qua bộ chặn với khoá ảnh như vậy, và giá trị gửi lên cloud giống hệt giá trị ở máy thu (thử bằng lượt đồng bộ khô, không gọi cloud)."},
+    {"id": "AC-7", "p": "Sẽ chỉ sửa đúng ba tệp đã giao và phần che tên nguồn của bộ đồng bộ — phép kiểm máy đỏ nếu chạm chỗ khác."},
+    {"id": "AC-8", "p": "Sẽ đo trên danh sách tên nguồn thật (bản chép trên máy M5): 200.000 khoá sinh mới trùng 0 lần, bước che sửa 0 khoá, còn cách che cũ thì sửa thấy được."},
+    {"id": "AC-9", "p": "Sẽ chứng minh cả kho chỉ có đúng một chỗ ghi khoá ảnh (lệnh dựng ảnh)."}
+  ],
+  "wont_do": [
+    {"id": "AC-6", "p": "Sẽ KHÔNG nới chỗ nào khác: tên nguồn trong mã tin, khoá sai khuôn, đuôi tệp khác, cột cùng tên ở bảng khác vẫn bị che; khoá đúng khuôn mà trùng đoạn dài từ 6 ký tự (tên nguồn trọn, tên miền) thì bộ chặn dừng lượt, không dòng nào rời máy."},
+    {"id": "OOS-1", "p": "KHÔNG ghi cloud, không đổi cấu trúc bảng trên cloud, không chạy đồng bộ thật, không đẩy ảnh lên thùng — đó là bước cloud của AC1 ảnh đầu tin rao, cần lời riêng của anh."},
+    {"id": "OOS-2", "p": "KHÔNG mở chỗ chừa cho bảng khác — hôm nay không bảng nào khác có khoá ngẫu nhiên do máy sinh."},
+    {"id": "OOS-3", "p": "KHÔNG đổi bộ dò tên nguồn, danh sách tên nguồn, phép soát cloud sau đồng bộ hay danh sách cột được lên cloud."},
+    {"id": "OOS-4", "p": "KHÔNG làm AC3 xét lại ảnh rời tin, AC4 cổng ảnh không giữ dữ liệu, AC5 khuôn trả lời cổng ảnh — ba việc riêng, chưa mở."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Bốn chặng đều có tiêu chí: dựng ảnh (AC-1, AC-2, AC-3), bước che (AC-4, AC-6), bộ chặn (AC-5, AC-6), lượt đồng bộ khô (AC-5)."},
+    {"i": 1, "p": "Từng ô được thử: khoá ảnh, tên tệp ảnh, ô chữ khác của bảng ảnh, cột cùng tên ở bảng khác, khoá lồng trong dữ liệu (AC-4, AC-6)."},
+    {"i": 2, "p": "Ba dạng giá trị: đúng khuôn có trùng, đúng khuôn sạch, sai khuôn có trùng (AC-4, AC-6)."},
+    {"i": 3, "p": "Đoạn trùng dài 3, 4, 5 ký tự thì giữ nguyên; từ 6 ký tự thì dừng lượt; thử ở đầu, giữa, cuối, hoa thường lẫn (AC-1, AC-4, AC-6)."},
+    {"i": 4, "p": "Danh sách tên nguồn rỗng, có sẵn, hoặc thêm tên sau khi khoá đã sinh — ca cuối thử trọn đường trên DB (AC-2, AC-3, AC-4, AC-5)."},
+    {"i": 5, "p": "Chỉ một chỗ ghi khoá ảnh, và phép kiểm đỏ khi có chỗ thứ hai (AC-9)."},
+    {"i": 6, "p": "Không có ca «khoá đúng khuôn do người gõ» vì chỉ máy ghi hai ô này (AC-9 đo); nếu có chỗ ghi lọt, ngưỡng 5 ký tự vẫn chặn tên nguồn trọn và tên miền."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Thiếu nặng: bản đầu chừa mọi khoá đúng khuôn bất kể đoạn trùng dài bao nhiêu, nên một tên nguồn trọn đệm đủ độ dài sẽ lọt lên cloud. Đã sửa: chỉ chừa đoạn trùng tối đa 5 ký tự, dài hơn thì dừng lượt; vẫn để anh chốt ở câu hỏi 1."},
+    {"i": 1, "p": "Chưa nói phép soát cloud sau đồng bộ có đỏ với khoá đã chừa không. Đã sửa: thiết kế ghi rõ phép soát ấy không đọc giá trị ô, và phép kiểm ranh giới giữ nguyên nó."},
+    {"i": 2, "p": "Dữ liệu thử viết tay, chưa đi đường thật từ lệnh dựng qua câu đọc của đồng bộ. Đã sửa: thêm ca đi trọn đường trên DB riêng của lượt, có thêm tên nguồn sau khi khoá đã sinh."},
+    {"i": 3, "p": "Tiền đề «chỉ một chỗ ghi khoá ảnh» chưa được đo. Đã sửa: thêm tiêu chí quét cả kho (AC-9)."},
+    {"i": 4, "p": "Ô cơ hội chưa có hạn chót. Đã sửa: hạn là 3 lượt chấm trên M5, mỗi vế ngưỡng trỏ tới phép đo."}
+  ]
+}

@@ -1,0 +1,30 @@
+db-thu: cụm dùng một lần one-invest-db-thu-50915 cổng 127.0.0.1:33176 — dựng cụm + migration 7 s
+✔ KD-AC-1 ma trận 10 ô đi hết đường thật tới danh-ba-sdt:n3 (136.649958ms)
+✔ KD-AC-1 dấu sinh từ bộ gán thật, và hai câu thiếu vế cho đỏ giả trên cùng ô (75.097166ms)
+✔ KD-AC-2 sau khi dựng danh bạ n3 xanh dù có số chỉ trên tin ghép, số mới chưa có bí danh thì đỏ, dựng lại thì xanh (99.618ms)
+✔ KD-AC-3 ma trận bốn migration × hai trạng thái view (61.196917ms)
+✔ KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không và view còn cột (63.011708ms)
+✔ KD khoá: view sellers chỉ kéo bảng đã khoá từ đầu, bỏ một bảng khỏi danh sách thì phép đo gọi tên nó (78.672667ms)
+✔ SG-AC-1 ma trận 12 ô: S06 chỉ số có dấu trực tiếp sinh bí danh, S03 và S05 không đổi (115.137209ms)
+✔ SG-AC-1 chiều đỏ: chỉ loại dấu ghép thì đỏ ở ô mất dấu (79.3015ms)
+✔ SG-AC-2a tin chuyển ẩn số: rút số ghép, danh bạ không đổi (87.910167ms)
+✔ SG-AC-2b tài khoản có thêm số thứ hai: chỉ thêm đúng cặp của số trực tiếp mới (100.009625ms)
+✔ SG-AC-3 sellers và sellersThieuNguoi: số có tin trực tiếp hiện, số chỉ trên tin ghép không hiện, không báo thiếu (104.418542ms)
+✔ SG-AC-4 070 áp hai lần: cột cuối đúng năm ô, cột cũ và bảng không đổi, qua phân xử vẫn đúng (92.84425ms)
+✔ SG-AC-4 chiều đỏ: view chỉ nhận dấu ghép thì sai ở ô mất dấu (80.298875ms)
+✔ SG-AC-5 qua transform thật: chưa có cột thì không ghi số ghép, số trực tiếp vẫn ghi, báo tên; bị ghi đè thì lại báo (116.0815ms)
+✔ SG-AC-9 bất biến: bộ số đạt thì sạch, mỗi đột biến đỏ đúng khoá (0.278ms)
+✔ SG-AC-9 lệnh từ chối DB dùng chung và thoát 2 trước khi nối DB (52.103417ms)
+✔ SG-AC-9 phần đo chạy thật: dữ liệu đạt trả 0, chạy lại không có bí danh mới thì bất biến sai và trả 1 (97.60825ms)
+✔ fixture không ghi đè hàm phân xử của public: 068 áp lên bản riêng (70.046375ms)
+✔ SG-AC-9 mọi giá trị in đi qua chặn số: mang dạng số thì veDong ném, số đếm thì không (1.161875ms)
+✔ SG-AC-9 trên fixture: nhánh chặn số ghép, bỏ nhánh thì ra số, dòng in không có số (91.033167ms)
+✔ SG-AC-10 kiểm DQ so-chua-xac-minh: skip khi chưa có cột, pass có số trực tiếp, fail khi dấu mất hàng loạt (84.793416ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1816.553792

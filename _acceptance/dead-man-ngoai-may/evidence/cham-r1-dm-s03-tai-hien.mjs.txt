@@ -1,0 +1,46 @@
+// VH4 chấm r1 — tái hiện phát hiện «dm-s03 bị đóng «Đã hồi» khi facts cũ rồi mở lại bản trùng». gh giả + route giả chép từ scripts/dead-man.test.mjs.
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path";
+import { chayLuot } from "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cham1-vh4/scripts/dead-man.mjs";
+const GH_GIA = `#!/usr/bin/env node
+const fs = require("fs"), path = require("path");
+const D = process.env.FAKE_GH_DIR;
+const kb = JSON.parse(fs.readFileSync(path.join(D, "kich-ban.json"), "utf8"));
+const a = process.argv.slice(2);
+let stdin = "";
+try { stdin = fs.readFileSync(0, "utf8"); } catch {}
+fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify({ argv: a, stdin }) + "\\n");
+const ISS = path.join(D, "issues.json");
+const issues = fs.existsSync(ISS) ? JSON.parse(fs.readFileSync(ISS, "utf8")) : [];
+if (kb.thoat) { process.stderr.write(kb.stderr || "loi gia"); process.exit(kb.thoat); }
+if (a[0] === "repo" && a[1] === "view") { process.stdout.write(String(kb.isPrivate !== false) + "\\n"); process.exit(0); }
+if (a[0] === "issue" && a[1] === "list") {
+  process.stdout.write(JSON.stringify(issues.filter((i) => i.open).map((i) => ({ number: i.number, body: i.body })))); process.exit(0);
+}
+if (a[0] === "issue" && a[1] === "create") {
+  issues.push({ number: issues.length + 1, body: stdin, open: true, argv: a });
+  fs.writeFileSync(ISS, JSON.stringify(issues)); process.exit(0);
+}
+if (a[0] === "issue" && a[1] === "close") {
+  for (const i of issues) if (i.number === Number(a[2])) i.open = false;
+  fs.writeFileSync(ISS, JSON.stringify(issues)); process.exit(0);
+}
+process.stderr.write("gh gia: lenh la " + a.join(" ")); process.exit(9);
+`;
+const sv = http.createServer((req, res) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(tt)); });
+let tt = null; await new Promise((r) => sv.listen(0, "127.0.0.1", r)); const url = `http://127.0.0.1:${sv.address().port}/x`;
+const d = mkdtempSync(path.join(os.tmpdir(), "vh4c-")); writeFileSync(path.join(d, "gh"), GH_GIA); chmodSync(path.join(d, "gh"), 0o755); writeFileSync(path.join(d, "kich-ban.json"), "{}");
+const env = { ...process.env, FAKE_GH_DIR: d }; const gio = (t, p) => new Date(t.getTime() + p * 60000);
+const T = new Date("2026-12-04T00:00:00Z"); const DOWN = T; // S03 đứt từ T, không nối lại suốt kịch bản
+// lượt i ở T+30(i+1)′. Lượt 0–3: facts tươi (đẩy 5′ trước). Lượt 4–7: máy thu chết, đẩy cuối ở T+115′. Lượt 8–9: đẩy lại, S03 vẫn đứt từ T.
+for (let i = 0; i < 10; i++) {
+  const b = gio(T, 30 * (i + 1)); const pushed = i >= 4 && i <= 7 ? gio(T, 115) : gio(b, -5);
+  tt = { pushed_at: pushed.toISOString(), s03: { connected: false, down_since: DOWN.toISOString() } };
+  const k = await chayLuot({ url, token: "dm-thu-token-0123456789abcdef", ghBin: path.join(d, "gh"), bayGio: b, ghEnv: env, ghi: () => {} });
+  console.log(`lượt ${i} (T+${30 * (i + 1)}′, tuổi facts ${Math.round((b - pushed) / 60000)}′): ` + k.viec.map((v) => `${v.khoa}=${v.viec}`).join(" "));
+}
+const iss = JSON.parse(readFileSync(path.join(d, "issues.json"), "utf8"));
+const goi = readFileSync(path.join(d, "goi.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+const s03 = iss.filter((i) => i.body.startsWith("canh-bao-khoa: dm-s03\n"));
+console.log(`TỔNG: issue dm-s03 đã mở = ${s03.length} cho MỘT chuỗi đứt (S03 không nối lại lần nào)`);
+for (const g of goi.filter((g) => g.argv[1] === "close")) console.log(`đóng issue #${g.argv[2]} với lời: «${g.argv[g.argv.indexOf("--comment") + 1]}» (khoá ${iss.find((i) => i.number === Number(g.argv[2])).body.split("\n")[0]})`);
+sv.close(); process.exit(s03.length === 1 ? 0 : 1);

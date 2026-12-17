@@ -12,6 +12,7 @@ import pg from "pg"
 import { isValidElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
+import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs"
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import type { DanhBa, NutDanhBa } from "../src/lib/ops/registry/doc"
@@ -55,7 +56,7 @@ const q = (sql: string, args: unknown[] = []) => sc.query(sql, args)
 const nut = (id: number, type: string, name: string, parent: number | null, tier: string, aliases: string[], areas: string[]) =>
   q(`INSERT INTO asset_nodes (id, node_type, name, slug, parent_id, catalog_tier, aliases, area_ids) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [id, type, name, `tdb-${id}`, parent, tier, aliases, areas])
 const toa = (key: string, node: number, status = "active", mergedInto: string | null = null) =>
-  q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`, [key, status, mergedInto, node, `urn:onehub:upi:1:VN:VN-HN:${key}`])
+  q(`INSERT INTO buildings (building_key, status, merged_into, region_node_id, upi, iso_region, catalog_tier) VALUES ($1,$2,$3,$4,$5,'VN-HN','xac_minh')`, [key, status, mergedInto, node, `urn:vnre:upi:1:VN:VN-HN:${key}`])
 const can = (n: number, building: string, floor: string, stack: string | null, status = "active") => {
   const key = K("unt", n)
   return q(`INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier) VALUES ($1,$2,$3,$4,$5,$6,'xac_minh')`, [key, status, building, stack, floor, stack ? `${stack}:${floor}` : key]).then(() => key)
@@ -69,6 +70,9 @@ const phatBieu = (subject: string, nodeId: number) =>
 
 before(async () => {
   await admin.connect()
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — bảng tạm chép CHECK của public, nên tự áp migration đổi
+  // không gian tên vào public trước khi chép khuôn và chèn toà.
+  await ap172NeuCu(localDbUrl())
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.query(`CREATE SCHEMA "${S}"`)
   for (const b of BANG) await admin.query(`CREATE TABLE "${S}".${b} (LIKE public.${b} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING GENERATED)`)
@@ -301,12 +305,15 @@ test("TDB-AC-3 dải số đầu trang và danh mục đã nạp chưa nối the
     { duAn: 3, duAnXacMinh: 2, phanKhu: 3, toa: 3, toaCoCan: 2, truc: 1, can: 5, toaBiDanhS09: 1 },
   )
   assert.deepEqual(tong.danhMuc, [
-    { source: "S06", daNap: 3, daNoi: 2, chuaNoi: 1, noiUngVien: 0 },
-    { source: "S08", daNap: 4, daNoi: 1, chuaNoi: 3, noiUngVien: 0 },
-    { source: "S09", daNap: 2, daNoi: 0, chuaNoi: 2, noiUngVien: 0 },
+    { source: "S06", daNap: 3, daNoi: 2, chuaNoi: 1, noiUngVien: 0, tinhVaoO: true, lyDoRieng: null },
+    { source: "S08", daNap: 4, daNoi: 1, chuaNoi: 3, noiUngVien: 0, tinhVaoO: true, lyDoRieng: null },
+    // DA3 (Hỏi-3, Mạnh duyệt 28/11): dòng S09 cộng vào ô là tập DA42 (v_s09_db_du_an); lược đồ thử này chỉ có view cũ
+    // v_s09_du_an_moi, nên hai dự án S09 ra dòng riêng «chưa có ở danh bạ S09 mới», không cộng vào ô.
+    { source: "S09", daNap: 2, daNoi: 0, chuaNoi: 2, noiUngVien: 0, tinhVaoO: false, lyDoRieng: "chưa có ở danh bạ S09 mới" },
   ])
   const html = await htmlDanhBa()
   assert.match(html, /S08 3\/4/)
+  assert.match(html, /S09 2\/2 chưa có ở danh bạ S09 mới/)
   assert.match(html, /S09 đã cấp tên 1 toà/)
   const dot = await banChep<DocMod>("src/lib/ops/registry/doc.ts", [["FROM (SELECT DISTINCT project_id FROM stg_s08_project) p", "FROM (SELECT project_id FROM stg_s08_project) p"]])
   const s08 = (await dot.docDanhBa(sc)).tong.danhMuc.find((x) => x.source === "S08")

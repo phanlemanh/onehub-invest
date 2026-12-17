@@ -1,0 +1,15 @@
+db-thu: cụm dùng một lần one-invest-db-thu-10666 cổng 127.0.0.1:33243 — dựng cụm + migration 8 s
+E3: 12 tin hiện được, 10 tin vi phạm bị loại
+✔ E3 tập tin lệnh đo bằng đúng tập VISIBLE của app trên cùng DB (50.406167ms)
+✔ E3 điều kiện kind: CHECK của bảng chặn mọi giá trị ngoài sale, rent_lt (1.066042ms)
+✔ E3 hằng số lệnh dùng bằng giá trị trong offers-filters.ts (0.229583ms)
+✔ E3 chiều đỏ: SQL bỏ điều kiện area_id → ca đỏ «area_id» (3.598583ms)
+✔ E3 chiều đỏ: bản sao offers-filters.ts đổi OFFER_SALE_MIN_VND → ca đỏ gọi tên hằng số (5.289209ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.566208

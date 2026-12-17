@@ -1,0 +1,25 @@
+schema_version: 1
+feature_slug: sua-loc-ca-cg16-chua-ap-121
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg16loc_db
+    paths: [pipeline/scripts/khoang-gia-suy-ra.test.mjs, pipeline/xep-hang-gia.mjs]
+    expected: "exit 0; «ℹ pass 1», «ℹ fail 0»; ca «CG16-AC-1 chưa áp 121: bỏ 425 với một dòng log, hạng như cũ» xanh trên DB lượt oneinvest_suite_cg16loc; chiều đỏ của ca giữ nguyên thông điệp «CG16-AC-1 log chưa áp 121 lệch» / «CG16-AC-1 chưa áp 121 mà khoangSuyRa khác null» / «CG16-AC-1 chưa áp 121 mà offer_price_rank đổi»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.cg16loc_loc
+    paths: [pipeline/scripts/khoang-gia-suy-ra.test.mjs, _acceptance/sua-loc-ca-cg16-chua-ap-121/probes/loc.mjs]
+    expected: "exit 0; in «lọc ra 1 dòng» cho cả hai runId chứa 121, «đối chứng bản cũ /121/: lọt dòng tổng kết (đỏ như CI)», «biểu thức trong tệp: /chưa áp 121/», «ĐẠT lọc chưa áp 121»; chiều đỏ cùng fixture: dòng lọc trong tệp là /121/ thì thoát 1 với «KHÔNG ĐẠT: lọc lọt dòng tổng kết với runId <id>»; bỏ dòng «chưa áp 121» mà lọc vẫn bằng kỳ vọng thì «KHÔNG ĐẠT: bỏ dòng «chưa áp 121» mà lọc vẫn bằng kỳ vọng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.cg16loc_pham_vi
+    paths: ["**"]
+    expected: "exit 0; «tệp test: bỏ 1 dòng, thêm 1 dòng», «lưới trước-merge: không báo hồ sơ khoang-gia-m2-suy-ra», «ĐẠT phạm vi»; chiều đỏ: tệp ngoài phạm vi → «KHÔNG ĐẠT phạm vi: tệp ngoài phạm vi <tệp>»; tệp test đổi khác một dòng lọc → «KHÔNG ĐẠT phạm vi: tệp test phải đổi đúng một dòng lọc thành /chưa áp 121/»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

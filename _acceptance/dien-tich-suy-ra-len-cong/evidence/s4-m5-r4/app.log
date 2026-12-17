@@ -1,0 +1,27 @@
+$ node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
+# sha 7ca6df3d944e5c1cf9ef474572ce56acc3eacf65 · bắt đầu 2026-12-05T16:23:52Z · tải 7.04/6.40 · 23:23  up 12 days,  4:27, 2 users, load averages: 7.04 6.40 7.86
+suite-neu-doi: chạy app — đổi CONTEXT.md (+40 tệp trong vùng)
+
+> src@0.1.0 lint
+> eslint && node eslint-plugin-onehub-ui/check-bare-disables.mjs
+
+
+<cay-cham>/app/src/components/user-event-beacon.tsx
+  51:6  warning  React Hook useEffect has missing dependencies: 'kind' and 'payload'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+<cay-cham>/app/src/hooks/use-file-upload.ts
+  266:5  warning  React Hook useCallback has a missing dependency: 'onError'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+<cay-cham>/app/tests/gia-tot-du-an-doc.test.tsx
+  239:19  warning  '_bo' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<cay-cham>/app/tests/khu-trung-anh.test.tsx
+  12:10  warning  'chuKhongLink' is defined but never used  @typescript-eslint/no-unused-vars
+
+<cay-cham>/app/tests/ops-duyet-hop-hang-muc.test.tsx
+  76:5  warning  'lamMoi' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+# xong 2026-12-05T16:24:06Z · tải lúc xong 7.00/6.43 · 23:24  up 12 days,  4:27, 2 users, load averages: 7.00 6.43 7.85
+__EXIT=0 · 14s

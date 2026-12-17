@@ -1,0 +1,109 @@
+schema_version: 1
+feature_slug: tai-lieu-data-api-tham-chieu-chinh-sach
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-1 năm trang» xanh: DATA_API_AUTH=db, DATABASE_URL cổng chết; năm đường không khoá → 200 text/html, <nav> chứa đủ chín href của TRANG_DOCS và đúng một aria-current=\"page\" trỏ chính trang; /docs/khong-co → 404 NOT_FOUND; chiều đỏ cùng fixture: thêm một đường vào bản sao danh sách cho phép mà không có hàm dựng → hàm soát trả «PB30 danh sách cho phép có mục không trang: <đường>»; bỏ một href khỏi nav → «PB30 điều hướng thiếu: <trang> <href>»; tập đường dưới /docs trả 200 (bốn đường PB29 + danh sách cho phép) BẰNG tập href của TRANG_DOCS — lệch thì «PB30 trang ngoài điều hướng: <đường>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-2 không qua khoá» xanh: năm trang với Authorization: Bearer ohk_sai → 200, không đầu X-RateLimit-Limit/Remaining; ?x=1 → HTML trùng byte với lời gọi không tham số; bộ đếm truy vấn không đổi qua năm trang; đối chứng dương cùng lượt: một đường dữ liệu chạm pool làm bộ đếm tăng ≥ 1 — không tăng thì «PB30 bộ đếm truy vấn không đếm»; trang chạm DB → «PB30 trang qua khoá: <n> truy vấn»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/**, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-3 mã lỗi» xanh: bộ rút đọc data-api/src/** (trừ src/docs/), khớp chuỗi mã trong cả ba loại nháy, giải hằng xuất (vd DAILY_QUOTA_EXCEEDED = \"…\") về chỗ dùng hằng, và lấy cặp (code, HTTP) từ CÙNG lời phát (c.json(…, status) hay loi(c, status, code, …)); mã phát với nhiều HTTP thì giữ đủ; không bảng code→HTTP viết tay trong test; trừ BEGIN, COMMIT, ROLLBACK (vòng 2: MERGED là mã lỗi 404 của properties.ts, không loại); mã HTTP lấy đúng lời phát: số trong loi(c, NNN, …) hoặc số đầu tiên sau mã tới hết câu lệnh, mã gán vào biến cục bộ thì theo biến tới lời phát; tập rút có ≥ 18 mã và chứa AUTH_UNAVAILABLE, USAGE_UNAVAILABLE, ROUTE_LAYER_NOT_DECLARED, MERGED (đối chứng dương của bộ rút); tập mã trên /docs/errors BẰNG tập ấy, mỗi mã một dòng; mã HTTP mỗi dòng bằng mã HTTP ở chỗ phát; /docs/authentication có href=\"/docs/errors\"; chiều đỏ: cài mã PB30_MA_THU (nháy kép) và PB30_MA_NHAY_DON (nháy đơn) vào bản sao nguồn → «PB30 trang mã lỗi thiếu: PB30_MA_THU», «PB30 trang mã lỗi thiếu: PB30_MA_NHAY_DON»; đổi HTTP một dòng trong bản sao trang → «PB30 mã HTTP lệch: <code>»; bỏ dòng MERGED khỏi bản sao trang → «PB30 trang mã lỗi thiếu: MERGED»; bản sao nguồn phát PB30_GAN với 418 và có số 404 ở câu lệnh sau, trang ghi 404 → «PB30 mã HTTP lệch: PB30_GAN»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/src/contract/route-layers.ts, data-api/src/contract/openapi.ts, data-api/src/middleware/quota.ts, data-api/src/lib/lien-he.ts, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-4 lớp và hạn mức» xanh: /docs/layers-and-quotas có đủ bốn mô tả của DATA_LAYERS nguyên văn và mọi đường của ROUTE_LAYERS nằm đúng dòng bảng của lớp nó (vòng 2: so theo dòng, không theo cả trang); mỗi tên đầu X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After, X-Contact-Limit, X-Contact-Remaining có trên trang VÀ có trong quota.ts hoặc lien-he.ts (đọc tệp nguồn); không con số trần nào (số đứng trước «lượt», «tin», «lời gọi», hay số ≥ 2 chữ số không phải mã HTTP đứng sau «trần», «hạn mức»); chiều đỏ: bỏ một mô tả lớp khỏi bản sao trang → «PB30 lớp thiếu: <lớp>»; chuyển một đường L1 sang dòng L2 trong bản sao → «PB30 đường của lớp thiếu: <đường> ở L1»; cài «1.000 lượt» hay «Trần mặc định là 5000» vào bản sao chữ → bị bắt; ca «PB30-AC-4 câu đếm khớp câu chuẩn PB35» (vòng 3): đoạn «Lời gọi nào được đếm» so mốc (mã HTTP, tên mã, đường) theo hai vế với mô tả usage.calls của /v1/me đọc từ /openapi.json — vế không đếm bằng nhau (spec «this endpoint» ⇔ trang /v1/me), vế đếm chứa mốc của spec, không tên mã nào ngược vế; chiều đỏ: chữ vòng 2 → «PB30 câu đếm thừa vế không đếm: 401»; DIRECTORY_UNAVAILABLE sang vế không đếm → thừa; bỏ USAGE_UNAVAILABLE → thiếu; DAILY_QUOTA_EXCEEDED ở vế đếm → «PB30 câu đếm ngược nghĩa»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/src/contract/openapi.ts, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-5 trỏ /v1/me» xanh: tiền điều kiện — paths của /openapi.json cùng app có /v1/me, không có thì ca đỏ «PB30 chấm trước PB28» (lượt chấm chỉ chạy sau khi PB28 vào main); vế dương — /docs/layers-and-quotas chứa /v1/me và câu dẫn xem lớp, trần, lượt đã dùng; quan hệ (trang có chữ /v1/me) ⇔ (paths của /openapi.json cùng app có /v1/me); chiều đỏ cả hai phía trên bản sao: bỏ /v1/me khỏi bản sao spec khi trang có nhắc → «PB30 trang nhắc đường không có: /v1/me»; thêm /v1/me vào bản sao spec khi trang không nhắc → «PB30 trang thiếu /v1/me»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/src/contract/openapi.ts, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-6 nhật ký» xanh: mục đầu của nhật ký = API_VERSION; ngày giảm dần; phiên bản không trùng; mỗi mục có commit mà git cat-file -e nhận và ngày commit (giờ VN) bằng ngày của mục, và commit ĐẶT phiên bản (chuỗi \"<phiên bản>\" có trong data-api/src ở cây commit, không có ở cha thứ nhất) — lệch thì «PB30 nhật ký trỏ commit sai: <phiên bản>»; trang /docs/changelog hiện API_VERSION; chiều đỏ: hàm soát với phiên bản giả 9.9.9 → «PB30 nhật ký thiếu phiên bản: 9.9.9»; trỏ mục đầu tới commit cùng ngày không đặt phiên bản (0d0710089) → «PB30 nhật ký trỏ commit sai: <phiên bản>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/test/docs-tham-chieu.test.ts, docs/superpowers/specs/2026-12-12-tai-lieu-data-api-tham-chieu-chinh-sach-design.md]
+    expected: "exit 0; ca «PB30-AC-7 điều khoản» xanh: test đọc năm đoạn từ khối trích «> **…**» ở design doc §Điều khoản (khối ấy mang lời Mạnh duyệt ở Cổng Phạm vi; không hằng chép tay trong mã), chuẩn hoá khoảng trắng, mỗi câu có trên /docs/terms sau khi bỏ thẻ HTML; đếm đúng năm đoạn (đối chứng dương của bộ đọc khối); 0 lần các cụm hứa («cam kết thời gian hoạt động», «bồi thường», «SLA», «99»); chiều đỏ: sửa một chữ trong câu L3 của bản sao trang → «PB30 điều khoản lệch lời duyệt: <đầu câu>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    layer: backend-effect
+    paths: [data-api/src/docs/**, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-8 trạng thái» xanh: HTML /docs/status có đúng một khối script nội tuyến, gọi fetch(\"/health\") (đường tương đối), không chuỗi http:// hay https:// nào trong khối script; có nút «Thử lại»; /health của cùng app trả 200 {status:\"ok\", version: API_VERSION}; chiều đỏ: thay \"/health\" bằng địa chỉ tuyệt đối trong bản sao → «PB30 trạng thái gọi địa chỉ tuyệt đối»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: [data-api/src/docs/**]
+    steps:
+      - "Bản chạy: từ gốc worktree đang kiểm, chạy data-api ở cổng riêng :3472 — `cd data-api && NODE_ENV=development DATA_API_AUTH=off PORT=3472 LISTING_KEY_SECRET=thu npx tsx src/index.ts` (không cần DB cho trang). KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Đọc http://localhost:3472/health, ghi thân vào observed."
+      - "Mở http://localhost:3472/docs/status ở 1280 px, chờ 2 giây; ghi chữ trạng thái và phiên bản hiện trên màn; chụp → evidence/E9-status.png."
+      - "Chặn lời gọi /health (đổi đường fetch trong DevTools hoặc chặn yêu cầu) rồi bấm «Thử lại»; ghi chữ hiện ra; chụp → evidence/E9-status-loi.png."
+      - "Mở /docs/layers-and-quotas, /docs/errors, /docs/changelog, /docs/terms ở 1280 px; chụp từng trang → evidence/E9-layers.png, E9-errors.png, E9-changelog.png, E9-terms.png."
+    expected: "trạng thái và phiên bản trên màn bằng đúng thân /health của bản chạy; khi lời gọi hỏng, màn hiện trạng thái lỗi và nút «Thử lại»; năm trang cùng một thanh điều hướng chín mục, mục đang xem được đánh dấu; bảng mã lỗi đọc được, không vỡ khung ở 1280 px."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.pb30_docs
+    paths: [data-api/src/docs/**, data-api/test/docs-tham-chieu.test.ts]
+    expected: "exit 0; ca «PB30-AC-9 chữ cấm» xanh: chữ năm trang mới (cả thẻ) 0 lần từ cấm (ngày sinh, giới tính, birth, gender, S02, S08) và 0 chuỗi khuôn ohk_[A-Za-z0-9]; chiều đỏ: cài «S08» vào bản sao trang → «PB30 chữ cấm: S08 ở <trang>»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb29_ten_nguon
+    paths: [data-api/src/docs/**, data-api/src/contract/**, scripts/data-api-docs-ten-nguon.mjs]
+    expected: "exit 0; danh sách trang đọc từ TRANG_DOCS (in «tự kiểm đầu ra lớn: <n> byte đọc trọn» (con ghi 200 K ký tự qua cùng đường đọc tệp tạm — vòng 2, sửa lỗi cắt pipe ≈64 KB), «chiều đỏ: tệp cụt bị bắt», rồi «quét 9 trang + /openapi.json») — AC-1 bảo đảm TRANG_DOCS bằng tập trang đang phục vụ, tên lấy từ source_registry và seed (chỉ in số đếm); 0 tên nguồn thật trên chín trang và /openapi.json; in «chiều đỏ: tên cài vào /openapi.json bị bắt» và «chiều đỏ S03: 3/3 dạng bị bắt»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.dapi_khoa_toan
+    paths: [data-api/src/**, data-api/test/**]
+    expected: "exit 0; mọi test data-api xanh, gồm docs.test.ts (PB29, không sửa ca nào), bang-duong-lop và khoa-khach không đổi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.pb30_pham_vi
+    paths: [data-api/src/app.ts, data-api/src/contract/route-layers.ts, data-api/src/contract/openapi.ts, data-api/test/bang-duong-lop.test.ts, data-api/test/khoa-khach.test.ts, _acceptance/tai-lieu-data-api-tham-chieu-chinh-sach/probes/pham-vi.sh]
+    expected: "exit 0; git diff --name-only $(git merge-base HEAD origin/main) HEAD không chứa năm tệp của PB28; in «ĐẠT phạm vi»; chiều đỏ: thử với danh sách giả có app.ts → «PB30 chạm tệp của PB28: data-api/src/app.ts»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-11
+    executor: judgment
+    inputs: [data-api/src/docs/tham-chieu.ts, data-api/src/docs/pages.ts, data-api/src/docs/khung.ts, data-api/src/contract/route-layers.ts, data-api/src/middleware/quota.ts, data-api/src/middleware/layer-grant.ts, data-api/src/middleware/error-handler.ts, data-api/src/middleware/auth.ts, data-api/src/lib/lien-he.ts, data-api/src/lib/nguon-an.ts, data-api/src/routes/properties.ts, data-api/src/routes/listings.ts, data-api/src/routes/me.ts, data-api/src/middleware/route-layer.ts, data-api/src/app.ts, data-api/src/contract/openapi.ts]
+    paths: [data-api/src/docs/**, data-api/src/middleware/**, data-api/src/lib/**, data-api/src/routes/**, data-api/src/app.ts, data-api/src/contract/openapi.ts]
+    question: "Đọc data-api/src/docs/tham-chieu.ts cạnh các tệp đầu vào khác. Trả lời từng mục, mỗi mục kèm trích tệp:dòng làm căn cứ: (1) mỗi trang trong năm trang có nói đúng điều mã đang làm không (lớp, trần theo tổ chức và giờ đếm lại, tên đầu, ý nghĩa từng mã lỗi); (2) có viết tiếng Việt như ba trang viết tay trong pages.ts không; (3) có câu nào hứa điều mã chưa làm (bảng điều khiển khách, khoá tự cấp, khoá thử, lịch sử trạng thái, thử gọi trên trang, mức sẵn sàng) không; (4) việc nên làm ghi cho mỗi mã lỗi có đúng với nghĩa của mã không?"
+    expected: "PASS khi năm trang đúng với mã, đúng ngôn ngữ đã chốt và không có câu hứa điều mã chưa làm"
+    evidence_required: [run_id, verifier, verified_at, output]

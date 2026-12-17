@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 import { RULE } from "../lib/ghep-tin-truc-can.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 import { coTinAnh, demThang, demTheoMuc, soLech, viewDotBien } from "../scripts/do-gan-tin-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
@@ -26,6 +27,8 @@ const dong = async (sql, p = []) => (await c.query(sql, p)).rows;
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(DB_URL);
   await c.query(readFileSync(MIG, "utf8"));
   // Vật nền lấy từ chính DB lượt: toà có trục có một căn duy nhất ở một tầng (như 131), toà thứ hai, dự án, phân khu, tin S03 và S06.
   const [toa] = await dong(`SELECT b.building_key, b.upi, s.stack_key, u.unit_key, u.floor, u.sub_id
@@ -133,7 +136,7 @@ async function toaMoi(hau) {
   const key = khoaMoi(hau);
   assert.ok([...key.slice(4)].every((ch) => CROCKFORD.includes(ch)), `khoá thử sai khuôn: ${key}`);
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                 VALUES ($1, $2, 'urn:onehub:upi:1:VN:' || $3 || ':' || $1, $3, 'mot_loi_khai')`, [key, nen.vung.id, nen.vung.iso_region]);
+                 VALUES ($1, $2, 'urn:vnre:upi:1:VN:' || $3 || ':' || $1, $3, 'mot_loi_khai')`, [key, nen.vung.id, nen.vung.iso_region]);
   return key;
 }
 const ten = (key, source, value, firstSeen) => c.query(

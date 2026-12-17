@@ -1,0 +1,315 @@
+# BT2 sổ thực thể — ca chưa máy nào chấm ở lượt 4
+
+Lượt 4 (sha 9a268e4e25) chạy bộ giao diện và bộ pipeline bằng `scripts/ci-test-local.mjs` (job app, job pipeline của `.github/workflows/ci-test.yml`, DB dựng trống từ migration, CI=true). Các ca dưới đây KHÔNG được chấm trên dữ liệu thật ở lượt này. Đây là danh sách để người ký biết phần nào chưa có bằng chứng máy, không phải danh sách lỗi.
+
+## Bộ pipeline: 34 ca trong danh sách bỏ qua của CI (scripts/ci-bo-qua.json)
+
+Không chạy: bị lọc theo tên ở job CI.
+
+- AC-3 transform S05 dùng cùng bộ lọc — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- AC-4 rút offer giả qua đối soát — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- AC-5 lượt sạch và lượt toàn thử — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- AC-6 bait gap tính lại — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- AC-8 thước dư lượng bắt được tin giả — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- AC-9 stg không đổi — cần tin nạp thật ở DB local (lượt nạp rỗng trên DB trống)
+- DP-AC-2 loaiTinPhiLy — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- DP-AC-2 refreshBaitGap giữ registry người bán — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- DP-AC-2 tập toàn tin hợp lý không ghi audit — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái — chạy launchctl của máy thu (chỉ có trên macOS)
+- cài thật: ghi plist vào LaunchAgents của HOME giả, plutil sạch, chmod 600, chỉ IN lệnh launchctl — cần plutil (công cụ chỉ có trên macOS) — runner CI là Ubuntu
+- AU9-AC-1 chỉ ranh giới cấp 6 thành phường — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-1 ranh giới cấp 4 bao Hà Nội không vào areas — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-2 phường cấp 6 nằm ngoài polygon market bị bỏ, in tên — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-2 market chưa có polygon → không chốt, in cảnh báo — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-3 dọn khu vực lạc — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-3 khu vực lạc có saved_markets thì giữ — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-3 khu vực lạc có properties thì giữ; market_asset_stats là cache thì xoá cùng khu vực — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-4 chạy lần hai không đổi gì — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-9 snapshot mất tag admin_level → dừng, không xoá gì — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-9 snapshot còn dưới một nửa số phường → dừng, không xoá gì — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-5 DQ area_con_ngoai_cha fail khi có con ngoài cha — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-5 DQ area_con_ngoai_cha pass trên dữ liệu sạch — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-10 không cờ: khu vực lạc và metrics còn nguyên, listing vẫn gán lại — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- AU9-AC-10 có cờ: khu vực lạc bị xoá — cần ranh giới cấp phường thật của Hà Nội (stg_osm_boundaries ở DB local) — DB CI dựng từ migration không có
+- 2610-5: tạo thư mục pipeline/logs (khuôn install-*.sh) + sed lỗi không đè plist cũ — chạy install-collector-api.sh thật, cần plutil (công cụ chỉ có trên macOS) — runner CI là Ubuntu
+- SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction — cần bài S03 thật ở stg_zalo_posts (DB máy thu) — DB CI dựng từ migration không có, lượt nạp rỗng
+- SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 — cần bài S03 thật ở stg_zalo_posts (DB máy thu) — DB CI dựng từ migration không có, lượt nạp rỗng
+- SS-AC-6 plist neo node bằng __NODE__, không còn /usr/bin/env — cần plutil của macOS, chỉ chạy ở máy thu; lượt chấm S4 vòng 2 xanh; sẽ viết lại phép đọc plist không phụ thuộc plutil ở hàng nối
+- SS-AC-7 chạy đúng dòng cài của runtime-map vào thư mục tạm: node tuyệt đối chạy dưới PATH launchd — cần plutil của macOS, chỉ chạy ở máy thu; lượt chấm S4 vòng 2 xanh; sẽ viết lại phép đọc plist không phụ thuộc plutil ở hàng nối
+- PL20-E7 ghi khác giá trị cùng bộ: dòng ghep-toa giữ sống, dòng không rule bị rút — cần dữ liệu thật (nút phân khu, phường, tin) — CI bỏ qua ngầm vì không đặt DATABASE_URL; trên DB trống có DATABASE_URL thì đỏ (HT9 S4 r1)
+- chiều đỏ PL20-E7: bản phá bỏ điều kiện chừa → dòng ghep-toa bị rút, đỏ — cần dữ liệu thật (nút phân khu, phường, tin) — CI bỏ qua ngầm vì không đặt DATABASE_URL; trên DB trống có DATABASE_URL thì đỏ (HT9 S4 r1)
+- DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng — cần dữ liệu thật (nút phân khu, phường, tin) — CI bỏ qua ngầm vì không đặt DATABASE_URL; trên DB trống có DATABASE_URL thì đỏ (HT9 S4 r1)
+- DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer — cần dữ liệu thật (nút phân khu, phường, tin) — CI bỏ qua ngầm vì không đặt DATABASE_URL; trên DB trống có DATABASE_URL thì đỏ (HT9 S4 r1)
+
+## Bộ giao diện: 21 ca trong danh sách bỏ qua của CI (scripts/ci-bo-qua.json)
+
+Không chạy: bị lọc theo tên ở job CI.
+
+- CS-AC-3 ảnh: getAreaThumbnails trả ≤3 ứng viên https, ảnh đầu không trùng giữa các khu vực; khu vực không ảnh thì vắng — cần ảnh listing thật ở DB local (ứng viên ảnh khu vực)
+- DP-AC-3 trang đọc bait_gap_pct — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- DP-AC-4 sắp trước khi cắt — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- DP-AC-4 tin sát trần đứng sau — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- DP-AC-5 bản cloud — cần thước P2 thật (v_ruler_p2_area rỗng trên DB trống)
+- ON12-AC-5 bảng kiểm chất lượng trên DB local diễn giải đủ — cần dữ liệu thật ở DB local (kiểm chất lượng 7 ngày, thị trường S02)
+- ON12-AC-6 mọi thị trường S02 trên DB local có tên Việt — cần dữ liệu thật ở DB local (kiểm chất lượng 7 ngày, thị trường S02)
+- AU9-AC-8 Finder Hà Nội: trước khi áp có khu vực vượt bbox, sau khi áp mọi khu vực trong bbox vn-hanoi — cần polygon vn-hanoi + dữ liệu Hà Nội thật (DB local) — DB CI dựng từ migration không có
+- DF-AC-3 DB thật — đủ trường lõi theo nguồn = levelOf — cần tin rao thật ở DB local (đối chứng đòi sale_offers có tin; DB CI dựng từ migration rỗng)
+- CGT-DC đối chiếu DB máy thu chỉ đọc — cần DB máy thu thật (DB trống của CI không có căn nào để đối chiếu); vẫn đo ở máy
+- RS8: S08 đã nối đếm hai bảng một lần, tách số nối vào nút ứng viên; chưa nối mang lý do bảng luật; chiều đỏ câu cũ — RS8 chạy trên DB của riêng lượt chép từ máy thu (db/db-thu.sh oneinvest_suite_rs8 --chay); CI không cấp DATABASE_URL cho DB đó
+- BN-AC-8 S07, S16 co dong, da nap bang tap ban ghi, da noi bang project_links — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 du an noi o hai noi dem mot lan: ma S10 noi o ca s10_project_links lan project_links — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 S09 theo tap DA42: da nap, da noi doc tu project_links S09; DA3 khong doi dong S09 — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 S09 tap cu: ma chi co o v_s09_du_an_moi hien dong rieng, khong cong vao o, ma co o hai tap dem mot lan — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 S10 hien rieng, khong cong vao o; S06, S08 nhu truoc — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 o dung ra tren man bang tong nam nguon, khong cong S10, khong cong S09 tap cu — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 chieu do: cong moi nguon vao o thi ca S10 do — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 chieu do: tinh dong S09 tap cu vao o thi ca tap-cu do — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 danh sach chua noi mang ly do cua dong project_links tung ma (S07, S10, S16) — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+- BN-AC-8 S07 dem mot lan trong danh sach chua noi — cần bản chép DB máy thu (bảng tập bản ghi S07, S09, S10, S16 có dòng; apThe nối thật) — DB CI dựng từ migration rỗng; vẫn chạy ở máy qua db-thu
+
+## Bộ giao diện: 76 ca tự bỏ qua trong job CI (lý do sau dấu #)
+
+- ANH-CHUP ghi xen giữa không lọt vào lời đọc qua pool khi giữ ảnh chụp; đối chứng không giữ thì đỏ # CI không có DB của lượt
+- AGM-DC dải ảnh S06 cho vai ops không chứa tên máy gốc; khoá 32 hex và URL https trên toàn bảng media # cần DB máy thu có bảng media thật — CI chỉ có lược đồ
+- AC-4 offers-public khai cờ: người bán mang tên miền hay cụm tên về NULL, tên mang thương hiệu giữ nguyên # cần DATABASE_URL trỏ DB thử
+- AC-4 offers-public đối chứng cờ false: tên mang thương hiệu bị che như cũ # cần DATABASE_URL trỏ DB thử
+- AC-4 collections-queries khai cờ: dòng log che cụm tên và tên miền, giữ tên mang thương hiệu # cần DATABASE_URL trỏ DB thử
+- AC-4 collections-queries đối chứng cờ false: thương hiệu bị che như cũ # cần DATABASE_URL trỏ DB thử
+- DBN-DC trang khớp danh bạ thật ở máy thu; không lộ tên nguồn; không ghi # cần DB máy thu có danh bạ thật do bộ dựng DB2b ghi — CI chỉ có lược đồ
+- SHS-DC mọi người có số hiện số ở vai xem được, tìm theo số ra đúng người, vai Người xem 0 số; không ghi # cần DB máy thu có danh bạ thật do bộ dựng DB2b ghi — CI chỉ có lược đồ
+- CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược đồ không chỉ mục, giống cloud) # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- CG19-AC-2 danh sách, số tin của căn và crumb trang một căn giống hệt bản trước và kỳ vọng viết trước # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng buộc 098): khoá là căn nhỏ nhất; đột biến min→max đỏ # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- HVN-AC-9 số phủ bộ lọc thật: soPhuDacDiem bằng câu đếm độc lập ở mọi tổ hợp kind × loại hình # chỉ chạy dưới lệnh đo E9 (thiếu HVN_DB)
+- HVN-SO-2 hai câu đếm số căn đọc property_offers đúng một lượt trên lược đồ giống cloud # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- HVN-SO-2 chiều đỏ: chép lại câu con cũ vào tập tin thì cả bốn câu bị gọi tên # không có DATABASE_URL — ca cần cụm DB của lượt (db/db-thu.sh --chay-trong)
+- GC3-AC-3 tin thêm = đếm độc lập; bảng vắng → bằng trước từng offer_id; chiều đỏ bỏ điều kiện m² # chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)
+- GC3-AC-4 tin thêm không có nhãn inquiry/not_listing/unknown; chỉ S03 bán/thuê; đối chứng dương từng nhãn # chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)
+- GC3-AC-5 lọc m² và sắp giá/m²: tin có m² bằng trước; tin dải ngoài lọc, đứng cuối khi sắp # chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)
+- GC3-AC-7 toPublicOffer tin dải: areaM2 null, areaBand; DEAL_GROUP tách tin dải; comps rỗng; tin có m² không đổi # chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)
+- GC3-AC-8 tin dải là B0; câu complete của Dòng chảy dữ liệu khớp levelOf trên S03 # chỉ chạy qua executor gc3_app (db-thu oneinvest_suite_gc3a --chay)
+- SCC-4: lược đồ tạm trên DB thử — detail cấy tên nguồn đọc qua loadDo1 thật không còn token # thiếu DATABASE_URL (DB thử)
+- DO1-AC-2 màn mẫu soát điền sẵn nháp máy của cách đọc hiện, ô giao người trống, lưu không đổi draft # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO1-RT rút → điền sẵn → lưu qua bộ ghi của route → đọc lại bằng bộ đọc của do-hang-ngay → giữ nháp 100%; sửa một ô thì đúng ô đó # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO1-AC-8 khối Đo hằng ngày: bảng, lập mốc, cảnh báo soát, lát có hai ô chưa gắn, trống, bảng chung không lặp do1 # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-7 khối Làm giàu: mỗi đường một hàng, chưa chạy, không có đường người rút, lập mốc, kiểm ngược, lát, bảng chung, nhãn # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DTD-2 DB có dải: đếm mặc định khớp đường công khai; câu đếm bỏ dải đỏ đúng bằng số tin chỉ có dải # CI không có dữ liệu thu
+- DTD-3 trong ảnh chụp của thước đường đọc chạy trên client thước; ngoài ảnh chụp tắt JIT trên client riêng; bản phá gỡ rào đỏ # CI không có dữ liệu thu
+- E10 bộ đọc chạy câu thật trên DB thử: bản mới nhất mỗi tuần, đếm thẻ theo trạng thái # thiếu DATABASE_URL — chạy qua lệnh executor gt4_app (DB thử của lượt)
+- E10 bộ đọc trên DB thử với review_queue bị gỡ (giao dịch ROLLBACK): số tuần còn, cột thẻ null # thiếu DATABASE_URL — chạy qua lệnh executor gt4_app (DB thử của lượt)
+- E8 quyết thẻ gom: ba trạng thái chỉ đổi thẻ và audit, không bảng dữ liệu nào đổi # chỉ chạy trên cụm oneinvest_suite_gt4_app (--chay-trong)
+- PB16-AC-1 tạo khách nội bộ đầu tiên, ô đếm, mặc định, đầu vào sai # cần DATABASE_URL trỏ DB thử
+- PB16-AC-2 khoá hiện một lần, audit bảy hành động # cần DATABASE_URL trỏ DB thử
+- PB16-AC-3 vai × hành động 5 × 8 # cần DATABASE_URL trỏ DB thử
+- PB16-AC-4 thu hồi, xoay, khoá của khách khác # cần DATABASE_URL trỏ DB thử
+- PB16-AC-5 sửa thoả thuận và đầu vào sai # cần DATABASE_URL trỏ DB thử
+- PB16-AC-6 lượt dùng hôm nay, tắt và bật khách # cần DATABASE_URL trỏ DB thử
+- PB16-AC-7 kho chưa dựng # cần DATABASE_URL trỏ DB thử
+- DA14-AC-6 tám mức của app đúng thứ tự bên ghi ghi trong detail.muc, mỗi mức một nhãn # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 khung dựng từ dòng do1-muc-gan của mucGan thật: phần trăm, số tin, cảnh báo đúng ô, một huy hiệu # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 đột biến đổi mẫu số phần trăm làm ca đỏ # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 đột biến đổi nội dung hai cột, đổi hai dòng vùng, đổi nhãn cột đều đỏ # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 bảy trạng thái của đặc tả UX # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 một ô tụt ở nhiều mức vẫn đếm một ô, trên Alert lẫn huy hiệu; đếm theo mục thì ra bốn # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 bấm Tabs thật: ghi ?muc-gan= và ?muc-gan-loai= qua router, giữ tham số khác # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 báo chưa đủ ngày: 2 ngày hiện, 3 ngày và 7 ngày không; dòng thật có 7 ngày # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 cảnh báo của S06 căn hộ không lọt sang nguồn S03 hay loại Nhà riêng # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-6 nút trong trạng thái trống bấm được: loại trống về Tất cả loại, nguồn trống về S03 # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DA14-AC-7 phiếu tin: tin chỉ tới tỉnh có ward rỗng và market là tỉnh; levelOf xếp B0; tin khu cấp phường lên B1 # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- OD1-AC-5-DB probe: thẻ chờ ở DB của lượt không mang điểm tới trình duyệt # cần bản chép DB máy thu — CI chỉ có lược đồ
+- SL1-AC-8 đường đọc công khai: unverified, không mã nguồn, cấp thị trường, lọc phường # cần DATABASE_URL trỏ DB thử
+- SL1-AC-8 đỏ trên bản route lộ mã nguồn: tên khoá # cần DATABASE_URL trỏ DB thử
+- SL1-AC-8 đỏ trên bản route lộ mã nguồn: giá trị dưới tên khác # cần DATABASE_URL trỏ DB thử
+- SL1-AC-8 vùng tin rao: thẻ cấp thị trường không có liên kết phường, thẻ có phường có # cần DATABASE_URL trỏ DB thử
+- SL1-AC-8 thị trường chỉ có tin cấp thị trường vẫn hiện tin, không báo đang thu thập # cần DATABASE_URL trỏ DB thử
+- SD-AC-6 chip Căn giá tốt có số tin người bán # cần DB máy thu có tin thật và thước phường — CI chỉ có lược đồ
+- SCB-AC-2 trần có tên của hai tệp bằng bản ở gốc vòng # CI kho chép nông, không có commit gốc vòng
+- TD-AC-2 probe: mọi cặp lớp × phương pháp đang sống ở field_assertions có nhãn # cần DB máy thu có dữ liệu thật (phát biểu, thẻ chờ, bài gốc) — CI chỉ có lược đồ
+- TD-AC-3 probe: thẻ chờ có bài gốc ở stg → loader trả toàn văn (100%); căn cứ khớp field_provenance # cần DB máy thu có dữ liệu thật (phát biểu, thẻ chờ, bài gốc) — CI chỉ có lược đồ
+- TD-AC-4 probe DB local thật: ảnh local_file của tin trên thẻ chờ = số ảnh vai ops nhận # cần DB máy thu có dữ liệu thật (phát biểu, thẻ chờ, bài gốc) — CI chỉ có lược đồ
+- ND-AC-8 DB máy thu # cần DB máy thu có danh bạ thật — CI chỉ có lược đồ
+- GS-AC-6 probe DB máy thu: tập thẻ có Alert bên A bằng tập Tin A rời kho # cần DB máy thu có thẻ ghép căn thật — CI chỉ có lược đồ
+- TRMA-AC-1 ghi chen giữa hai phép đếm: cùng ảnh chụp thì không lệch; cách đọc cũ lệch đúng 1 # cần DATABASE_URL trỏ DB thử
+- TRMA-AC-2 lệch thật một dòng vẫn đỏ, thông điệp ghim # cần DATABASE_URL trỏ DB thử
+- TRMA-AC-3 giao dịch chỉ đọc và ngắn: ghi bị từ chối; xong hay ném đều trả pool và ra khỏi giao dịch # cần DATABASE_URL trỏ DB thử
+- E4b đối chiếu DB máy thu # CI không có dữ liệu thu
+- E4B-AC-4 cùng kết quả như bản trước vòng ở 20 tổ hợp viết trước; bản phá đếm trong trang đỏ LECH CAU CU # CI không có dữ liệu thu, kho chép nông
+- E4B-AC-3 biên: mỗi sort bản mới dưới 700 ms, đo xen kẽ với bản trước vòng # CI không có dữ liệu thu, kho chép nông
+- E4B-AC-7 khối đo thời gian của E4b giống hệt bản trước vòng; bản phá đổi trần đỏ TRAN BI NOI # CI không có dữ liệu thu, kho chép nông
+- ca-doi-chieu: thước nạp qua hàm chung khớp sản phẩm trên dòng khai khớp nguyên cụm; token trần thì lệch # cần DATABASE_URL trỏ DB thử
+- TCT-AC-2-doc mỗi trường đọc về đúng, chỉ đọc cột được lên cloud # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+- TCT-AC-5 truy vấn: mọi ca không hiện đều null, khớp getOfferPhone # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+- TCT-AC-7 tin cùng tiêu chí đúng ma trận # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+- TCT-AC-3 sáu trạng thái ô liên hệ giống trên thẻ # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+- TCT-AC-3, TCT-AC-4, TCT-AC-5 qua phản hồi HTTP thật # cần DATABASE_URL trỏ DB thử oneinvest_<việc>
+
+## Bộ pipeline: 165 ca tự bỏ qua trong job CI (lý do sau dấu #)
+
+- DB thật: phiên mở ra là CHỈ ĐỌC — mọi câu ghi (kể cả vào stg) đều bị Postgres từ chối (phép đo không nạp DB) # SKIP
+- DB thật: tra stg theo list_id — id có trong bảng trả về dạng số, id lạ không, hỏi rỗng thì không chạy câu nào # SKIP
+- DB thật: lượt quét đủ cùng ngày = id trong stg của đúng vùng × mục, đăng trong cửa sổ, theo giờ đăng gốc # SKIP
+- DB thật: kiểm lượt quét đủ đã nạp xong — trả số dòng stg và số item manifest của lượt mới nhất, xong khi đạt 99% # SKIP
+- DB thật: tập lượt quét đủ lấy giờ đăng = orig_list_time nếu có, nếu không thì list_time — ba tình huống chọn độc lập # SKIP
+- DO1-AC-1 rút 20 bài ngày D, gạt bài thử, khử trùng, gồm bài không thành tin, chụp nháp mọi cách đọc, chạy lại 0 dòng # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO1-AC-1-GOI gọi đọc gộp đúng bài thiếu, một lần, trước khi chụp, dừng ở trần # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO1-AC-10 so cặp trên cùng bài 4 tuần: gọi đúng bài thiếu, cặp đủ hai bên, ý nghĩa, dừng ở trần # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-NAP 086 nạp trong giao dịch, chạy lại không lỗi, ROLLBACK thì mất # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-1 bốn dòng do3-thay-doi mỗi ngày: đường đang chạy pass, chưa chạy skip không số 0, chạy lại thay dòng, tự soát # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-1-THAT câu đọc giá trị sống trên DB máy thu (chỉ đọc): hai đường đang chạy có giá trị # CI: không có DB máy thu
+- DO3-CHUA-AP DB chưa áp 086: chua_ap '086', 0 dòng dq # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-2 ảnh chụp và dòng đổi: lập mốc, thêm/đổi/máy rút, người rút không vào máy rút, gộp bốn lượt cùng ngày # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-2 đường đã lập mốc mà mất hết giá trị: máy rút, chạy lại cùng ngày giữ nguyên, ngày sau không «chưa chạy», giá trị quay lại là «thêm» # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-3 người sửa = nhãn ngày D khác giá trị + ghi đè hitl ngày D khác giá trị; không đường nào có lối người rút; bộ đếm rút đo trên sổ thử # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-4 nhịp tuần qua bộ ghi: lỗi tiêm không để dòng, lượt sau ghi đúng một dòng, lượt nữa không thêm; không gọi model # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-5 đường đang chạy chưa có hàm kiểm ngược ghi skip «chưa có kiểm ngược», không số 0 # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-6 lát của DO1 trên detail thật: thị trường, phường 30 ô + khác, hai ô chưa gắn tách nhau, dự án, tổng ô = tổng chung # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DO3-AC-8 detail do3-* không mang SĐT, băm SĐT, người đăng, chữ bài, labeler, tên nguồn thật; bảng ảnh chụp không vào FILL; có rò thì dừng # thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)
+- DAT-AC-1 nhóm đúng một dự án sinh phát biểu, nhóm nhiều/không/lệch và bài ngoài tin không sinh # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-1 chiều đỏ: bỏ điều kiện đúng-một-dự-án # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-2 tên bài: chỉ nhãn chu_bai có trích đã kiểm, khớp đúng một nút, nhãn mới nhất # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-2 chiều đỏ: bỏ lọc căn cứ nhãn # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-3 tin mâu thuẫn không ghi, đưa vào bảng; tin hai nguồn cùng dự án có hai dòng # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-3 chiều đỏ: bỏ luật mâu thuẫn # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-4 xét lại khi sổ nhóm hay danh bạ đổi; chạy lại không đổi gì # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-4 chiều đỏ: bỏ bước rút phần thừa (tệp lệnh) # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-5 không đụng phát biểu của phương pháp khác, nhường tầng cao # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-5 chiều đỏ: bỏ kiểm tầng cao # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-6 chạy thử không đổi tập dòng sống; lỗi giữa chừng không để lại thay đổi # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-6 chiều đỏ: bỏ ROLLBACK (tệp lệnh) → ghi dở # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-6 lệnh thật: mã thoát 0/2/1, stdout, stderr # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-7 bảng đếm khớp truy vấn độc lập; tin có dự án = tin có dòng sống sau --ghi # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-7 chiều đỏ: tin có dự án gồm cả tin mâu thuẫn # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-7b chạy thử trên DB của lượt (bản sao dữ liệu thật): nguồn nhóm ra tin, gặp đủ hai dạng khoá # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-1 chiều đỏ: bỏ luật «mọi dòng sổ cùng một dự án» → nhóm đăng ký hai lần lệch vẫn ghi # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-3 chiều đỏ: tin có bài chung với tin mâu thuẫn rơi im lặng # thiếu DATABASE_URL — chạy qua npm test
+- DAT-AC-6 chiều đỏ: lệnh thật trả 1 thay vì 2 khi DB thiếu # thiếu DATABASE_URL — chạy qua npm test
+- KTT-AC-1 ghi được đủ 70 ô, đọc lại đúng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-1 mọi biên đúng, nút building cũ, phân khu dưới phân khu, dự án 4.200.000 m² # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 ô không được phép bị từ chối, thông báo gọi tên trường # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 giá trị ngoài miền bị từ chối # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 nút nghỉ bị từ chối # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 sai loại nút bị từ chối # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 khoá nút sai dạng hay nút không có bị từ chối # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 phát biểu nút từ nguồn mà thiếu mã nguồn bị từ chối # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-2 giấy tờ theo resource: nút bảy mã dự án, tin chín mã của 169 # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-3 phát biểu kiểu cũ: trước và sau migration cùng kết quả # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-3 áp lần hai không lỗi, không đổi lược đồ # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 một nguồn # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 hai nguồn cùng giá trị # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 nguồn tự thắng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 người quyết # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 hai người khác nhau # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 lớp suy luận # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 lớp cao thắng lớp thấp # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 số 100 và 100.0 # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 diện tích dưới 1 m² # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 diện tích lệch # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 tỉ lệ 32.5 và 32.50 # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 ngày cùng tháng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 ngày khác tháng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 giấy tờ gom hợp # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 giấy tờ có người quyết # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 lời đã rút, nút nghỉ không có dòng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 hai nguồn cùng giá trị là hai dòng sống, rút một còn giá trị # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 một nguồn một giá trị: ghi giá trị mới khi chưa rút thì từ chối, rút rồi ghi thì không lệch # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: đủ cặp # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: cùng giá trị sau làm tròn 4 số lẻ # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: lệch một bên thì cả cặp lệch # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: thiếu một bên thì cả cặp trống # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: hai nửa của hai nguồn thì trống # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 toạ độ: người quyết một bên thì trống # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-4 v_project_attributes: một dòng mỗi nút đang dùng, cột khớp bảng §3, giấy tờ gom hợp # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-5 bảy ca toà: nút gần nhất, không leo qua dự án, không qua nút lệch, không đè toà có giá trị # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 chạy lại 0 dòng mới; kế thừa không thành căn cứ của nút # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 giá trị đổi: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 toà đổi nút: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 nút nghỉ: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 nút thành lệch: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 phát biểu gốc rút: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 toà có chủ đầu tư riêng: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 toà gộp: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 toà nghỉ: dòng cũ rút kèm lý do # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-6 hai lượt --ghi cùng lúc không nhân dòng # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 Ecopark mất legal_note, ops_audit giữ giá trị cũ, meta nút khác không đổi # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 legal_note khác giá trị đã biết: migration dừng, giá trị còn nguyên # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 rào: khoá trùng tên trường không ghi được vào meta # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 rào: nút mang khoá cấm từ trước sửa được khoá khác, không sửa được khoá cấm # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 rào: meta không phải object không làm nổ # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-7 chạy lại 026 không lỗi, Ecopark vẫn không có legal_note # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-8 bản trích DD 2.1 rút đúng từ dd-2.1.json gốc # CI không có dd-2.1.json gốc ở research-local — đối chiếu bản trích chạy ở làn ghim M5
+- KTT-AC-8 DB thử khớp sổ; mã trong trigger bằng mã trong sổ # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- KTT-AC-8 kiểm đêm đỏ khi trường ngoài sổ, sai nơi, giá trị ngoài miền # thiếu DATABASE_URL — chạy qua db/db-thu.sh
+- MCS-AC-4: transform không phát biểu từ cờ, thay rác bằng mã thật (nhóm A), giữ rác chỉ có cờ (nhóm B), toà 20/20 # thiếu DATABASE_URL — chạy qua npm test
+- MCS-AC-5: lệnh dọn chạy thử chỉ đếm; --ghi rút đúng rác S06, giữ sạch và ngoài diện, phân xử lại cột # thiếu DATABASE_URL — chạy qua npm test
+- MCS-RF-1: DB chưa có field_assertions — lệnh dọn dừng có tên # thiếu DATABASE_URL — chạy qua npm test
+- MCS-AC-6: bảng nghĩa pty_project_type theo category, tỉ lệ trên số tin của giá trị # thiếu DATABASE_URL — chạy qua npm test
+- PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084» # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084 # không có bản chép thật của DB máy thu (CI dựng từ migration)
+- PX1-AC-1 chiều đỏ: một byte lệch → bộ nạp thoát 2, 0 dòng ghi # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-2 đủ 3.321 xã dưới đúng 34 tỉnh, mã duy nhất # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-2 chiều đỏ: thiếu thị trường, tên thị trường lệch → dừng có tên, không ghi # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-3 giữ id cũ, gắn mã phường OSM, chèn xã thiếu đúng khuôn # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-3 chiều đỏ: hai phường OSM cùng tên một xã → dừng có tên # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-4 10.033 bí danh, 441 tách, đích nằm trong danh bạ # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-5 084 áp hai lần không đổi lược đồ # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-7-db bộ đọc tên thật sau bộ nạp thật: S06, S03 khai và chưa khai # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-6 reassign (lượt thường) không xoá xã danh bạ, vẫn xoá khu không mã # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-6 reassign (--xoa-khu-vuc-lac) không xoá xã danh bạ, vẫn xoá khu không mã # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-6 chiều đỏ: xã chèn mới mất mã thì reassign xoá nó (điều kiện admin_code là thứ giữ nó lại) # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- PX1-AC-5 bộ nạp thật hai lần: lần hai doi=0, nội dung bằng hệt # DB oneinvest không có 34 thị trường thật (CI dựng từ migration)
+- AC-2 chiều đỏ: hàm nhãn trả null cho mọi bài → thước DUOI NGUONG # không có tập audit ở research-local
+- AC-2 đối chứng: nhanBaiS03 qua ngưỡng trên 198 bản đồng thuận # không có tập audit ở research-local
+- AC-2 chiều đỏ: băm lệch → thoát 2 gọi tên tệp # không có tập audit ở research-local
+- PKT-AC-1 tin S03 phường trái tỉnh, một phường kế thừa → cột là phường kế thừa, nhãn trai-tinh-du-an # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-1 chiều đỏ: thân 102 / hàm mới chạy sau 102 / không giữ nhãn # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-1 thứ tự: lời gọi hàm mới đứng trước lời gọi 102 # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-2 trái tỉnh không đúng một kế thừa → tỉnh dự án nếu trọn một tỉnh, còn lại trống # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-3 tin không trái tỉnh giống hệt thân 102 # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-4 phân xử lại không đổi; gỡ dự án hay dự án đổi tỉnh trả cột về G # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-5 kiểm s03-phuong-trai-du-an: fail trước, pass sau, một dòng, nhãn Ops # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-6 đột biến thân 102 đỏ ở AC-1, quy tỉnh bằng mã phường đỏ ở AC-3 # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-7 áp 143, 145 lần hai, áp lại 099 rồi 102 sau đó: thân hai hàm không đổi, luật còn đúng # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-8 tệp lùi 145-lui.sql rồi 143-lui.sql: cột về G, thân resolve_offer_fields bằng bản không có 143, áp lại được # thiếu DATABASE_URL — chạy qua npm test
+- PKT-AC-8 goc của nhãn đã bị dọn khỏi areas: tệp lùi không vỡ khoá ngoại, cột không mang goc # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-1 nút một phường sinh phát biểu kế thừa; nút nhiều phường, chỉ tỉnh, trống và bài không dự án không sinh # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-1 chiều đỏ: bỏ điều kiện đúng-một-phường # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-2 bài hai dự án khác nhau không nhận phường; hai dòng cùng dự án nhận một # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-2 chiều đỏ: bỏ luật mâu thuẫn # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-3 ma trận cột × phường kế thừa sau phân xử; phường nguồn không bị đổi # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-3 qua bộ ghi tin writeOffers (bộ ghi S03 dùng): cột tỉnh nhận W1 # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-3 chiều đỏ: 102 bỏ điều kiện «cột không phải phường» # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-3 chiều đỏ: bộ ghi đổi khoá chủ thể — phát biểu không tới cột # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-4 gỡ dự án, nút đổi phường: rút có lý do, cột về giá trị gốc, chạy lại không đổi # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-4 chiều đỏ: tệp lệnh bỏ bước rút # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-4 chiều đỏ: 102 coi mọi cột phường là giữ nguyên # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-5 chuỗi S03 → phân xử → reassign-areas → phân xử giữ phường kế thừa và NULL của khu lạc # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-5 chiều đỏ: bước ghi tin bỏ lời gọi phân xử # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-5 phường kế thừa bị reassign-areas dọn: phân xử không vỡ, tin giữ NULL # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-5 chiều đỏ: 102 bỏ điều kiện phường còn trong areas # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-6 đếm độc lập: tin có phường sau = trước + K, tin vốn có phường không đổi # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-7 áp lại 099 rồi 102 không đổi thân hai hàm; thân hàm khác bản dựng tới 098 # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-8 chạy thử không đổi gì; thiếu 096/099 thoát 2; lỗi giữa chừng không để lại dòng # thiếu DATABASE_URL — chạy qua npm test
+- PTD-AC-8 chiều đỏ: bỏ ROLLBACK # thiếu DATABASE_URL — chạy qua npm test
+- PCT-AC-2 chuỗi không tự chạy lượt ghi đầu; đã áp thì bài mới nhận phường # thiếu DATABASE_URL — chạy qua npm test
+- PCT-AC-2 chiều đỏ: bỏ chốt lượt đầu # thiếu DATABASE_URL — chạy qua npm test
+- view sale_offers giữ cột cũ đúng tên, đúng thứ tự; ba cột mới ở cuối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chạy migration lần hai không đổi gì # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- field_assertions nhận đủ 5 mã furnished của bảng # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: furnished ngoài miền «3» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: furnished ngoài miền «khac» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: furnished ngoài miền «noi_that_cao_cap_x» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- field_assertions nhận đủ 9 mã documents_available của bảng # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: documents_available ngoài miền «3» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: documents_available ngoài miền «khac» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: documents_available ngoài miền «da_co_so_x» bị từ chối # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- resolve_offer_fields đưa ba trường đã phân xử lên ba cột mới, kèm nguồn trong field_provenance # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- trước và sau 169: cột cũ của tin S03, S05, S06 không đổi; ba cột mới chỉ có ở S06 # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin # cần DATABASE_URL trỏ DB của lượt (db/db-thu.sh oneinvest_suite_* --chay-trong)
+- D3-5: UP mà post 202 cuối cũ hơn 24 giờ → có dòng alert silent-gate # silent-gate dùng date -j (BSD) — chỉ đo trên máy thu

@@ -1,0 +1,82 @@
+schema_version: 1
+feature_slug: thuoc-s09-s07-nguon-kho
+# Ca «NK5-AC-n» ở scripts/check-freshness.test.mjs: lược đồ cấy (sổ trước 149 → áp CHÍNH tệp 149 → CLI và bản app đọc) và một ca
+# trên bản chép dữ liệu thật của DB lượt (db/db-thu.sh --chay). Không chạm DB máy thu.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-1 S09 stg_tables thêm stg_s09_danh_ba, áp lần hai không đổi ô nào, mã khác giữ nguyên'; '✔ chiều đỏ NK5-AC-1: bỏ điều kiện chưa có bảng thì áp hai lần lặp'; should-NOT-fire: '✖ NK5-AC-1'"
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-2 S09/vn tuổi 103 fresh sau 149, 428 stale trước 149 — CLI và app'; should-NOT-fire: '✖ NK5-AC-2'"
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-3 source_ids cộng nguồn bản thu của chính bảng nạp, giữ id cũ, không lặp, mã khác không đổi'; '✔ NK5-AC-3 nguồn có ở bảng nạp của hai mã không được cộng, NOTICE chỉ nêu mã'; hai ca '✔ NK5-AC-3 mã ngoài ba mã đã có nguồn (…) thì S09 không nhận'; '✔ chiều đỏ NK5-AC-3: bỏ lọc stg_tables thì ca gọi S16 và số đếm'; '✔ chiều đỏ NK5-AC-3: bỏ chặn dùng chung thì ca gọi hai mã'; should-NOT-fire: '✖ NK5-AC-3'"
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-4 149 chỉ có chuỗi trong danh sách cho phép'; '✔ NK5-AC-4 toàn văn 149 (kể cả chú thích) không chứa giá trị nào của sổ'; '✔ chiều đỏ NK5-AC-4: cấy chuỗi lạ thì ca gọi tên chuỗi'; '✔ chiều đỏ NK5-AC-4: chú thích mang một giá trị sổ thì ca gọi số dòng, không in giá trị'; should-NOT-fire: '✖ NK5-AC-4'"
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-5 S07 active nhịp 48: 47 giờ fresh, 49 giờ stale kèm dòng CLI, trước 149 không có hàng — CLI và app'; should-NOT-fire: '✖ NK5-AC-5'"
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-6 S07 paused hay active giữ nguyên trạng thái, lý do, nhịp'; '✔ NK5-AC-6 lược đồ không có source_registry: 149 không lỗi, không tạo bảng'; should-NOT-fire: '✖ NK5-AC-6'"
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [db/migrations/149_*, scripts/lib/freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi'; hai ca '✔ chiều đỏ NK5-AC-7: …' — KHÔNG có dòng bỏ qua «NK5-AC-7: DB không có bản thu S09» (DB lượt mang dữ liệu máy thu); should-NOT-fire: '✖ NK5-AC-7'"
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 90
+    paths: [db/migrations/149_*]
+    expected: "exit 0; nửa A bộ test pipeline không hồi quy khi thêm 149, 0 fail. Khai riêng để lệnh trùng chuỗi suite nhận long_running 90 (không khai thì tác tử chấm giết suite sau 30 phút)."
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 90
+    paths: [db/migrations/149_*]
+    expected: "exit 0; nửa B bộ test pipeline không hồi quy khi thêm 149, 0 fail. Khai riêng để lệnh trùng chuỗi suite nhận long_running 90 (không khai thì tác tử chấm giết suite sau 30 phút)."
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 90
+    paths: [db/migrations/149_*]
+    expected: "exit 0; 30 ca dữ liệu thật không hồi quy khi thêm 149, 0 fail. Khai riêng để lệnh trùng chuỗi suite nhận long_running 90 (không khai thì tác tử chấm giết suite sau 30 phút)."
+  - id: E11
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [db/migrations/149_*]
+    expected: "exit 0; bộ test app không hồi quy khi thêm 149, 0 fail. Khai riêng để lệnh trùng chuỗi suite nhận long_running 90 (không khai thì tác tử chấm giết suite sau 30 phút)."

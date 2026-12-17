@@ -1,0 +1,260 @@
+ca dữ liệu thật: chạy trong lượt này
+suite-neu-doi: chạy pipeline_that — đổi db/migrations/077_stg_s03_album_meta.sql (+4 tệp trong vùng)
+
+> test:that
+> bash ../db/db-thu.sh oneinvest_suite_pipeline_that --chay node chay-that.mjs
+
+chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
+chay-that: bỏ qua (chỉ máy thu) — pipeline/scripts/ops-facts-so-tong-hop.test.mjs — ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái — chạy push-ops-facts thật trên log, ~/.oneinvest, cấu hình OpenClaw, launchctl có job thật của máy thu — máy phát triển không có và luật cấm chạy push-ops-facts thật ở đó
+▶ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK)
+  ✔ PL20-E7 ghi khác giá trị cùng bộ: dòng ghep-toa giữ sống, dòng không rule bị rút (12.519584ms)
+  ✔ chiều đỏ PL20-E7: bản phá bỏ điều kiện chừa → dòng ghep-toa bị rút, đỏ (6.541083ms)
+✔ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK) (40.938667ms)
+✔ DP-AC-2 loaiTinPhiLy (87.572875ms)
+✔ DP-AC-2 tập toàn tin hợp lý không ghi audit (67.946292ms)
+ruler: apartment=1 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 9 offers P1
+không chấm: chua-ro-loai=0 thieu-thuoc-cung-loai=0
+sellers (view): 1 người bán
+loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoai-khoang":1}
+  broker: ? — 4 tin, gap giữa 25%, đa kênh=false
+✔ DP-AC-2 refreshBaitGap giữ registry người bán (71.480625ms)
+✔ DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng (740118.863125ms)
+✔ DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer (97019.54825ms)
+✔ cài thật: ghi plist vào LaunchAgents của HOME giả, plutil sạch, chmod 600, chỉ IN lệnh launchctl (52.475708ms)
+✔ 2610-5: tạo thư mục pipeline/logs (khuôn install-*.sh) + sed lỗi không đè plist cũ (57.47125ms)
+✔ SS-AC-6 plist neo node bằng __NODE__, không còn /usr/bin/env (6.794208ms)
+✔ SS-AC-7 chạy đúng dòng cài của runtime-map vào thư mục tạm: node tuyệt đối chạy dưới PATH launchd (48.333542ms)
+✔ AU9-AC-1 chỉ ranh giới cấp 6 thành phường (760.066125ms)
+✔ AU9-AC-1 ranh giới cấp 4 bao Hà Nội không vào areas (871.905291ms)
+✔ AU9-AC-2 phường cấp 6 nằm ngoài polygon market bị bỏ, in tên (839.499041ms)
+✔ AU9-AC-2 market chưa có polygon → không chốt, in cảnh báo (891.371917ms)
+✔ AU9-AC-3 dọn khu vực lạc (1060.744167ms)
+✔ AU9-AC-3 khu vực lạc có saved_markets thì giữ (1058.945791ms)
+✔ AU9-AC-3 khu vực lạc có properties thì giữ; market_asset_stats là cache thì xoá cùng khu vực (2140.073291ms)
+✔ AU9-AC-4 chạy lần hai không đổi gì (1868.359ms)
+✔ AU9-AC-9 snapshot mất tag admin_level → dừng, không xoá gì (376.193334ms)
+✔ AU9-AC-9 snapshot còn dưới một nửa số phường → dừng, không xoá gì (372.427333ms)
+✔ AU9-AC-5 DQ area_con_ngoai_cha fail khi có con ngoài cha (60.998541ms)
+✔ AU9-AC-5 DQ area_con_ngoai_cha pass trên dữ liệu sạch (1033.616875ms)
+✔ AU9-AC-10 không cờ: khu vực lạc và metrics còn nguyên, listing vẫn gán lại (1019.805125ms)
+✔ AU9-AC-10 có cờ: khu vực lạc bị xoá (990.104583ms)
+posts: 270259 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
+parse: 624 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62887,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9222 unique offers (từ 110437 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99531 phát biểu, rút 12540
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 11 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1924 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":912,"merged":1,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9222 (SĐT: 599 người bán)
+posts: 270258 (gạt 1266 post thử {"agent":1,"group":3,"noi-dung":2,"snapshot-source":1260})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 1
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1923 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":1,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+✔ AC-4 rút offer giả qua đối soát (215866.519708ms)
+posts: 270258 (gạt 0 post thử {})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 12540
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 11 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1924 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":912,"merged":1,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+posts: 270258 (gạt 1 post thử {"group":1})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 0
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1923 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+posts: 0 (gạt 270259 post thử {"group":270259})
+parse: 0 high, 0 medium, 0 fail — coverage NaN%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":0,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 0 unique offers (từ 0 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 0 phát biểu, rút 99535
+thẻ nhóm: 43 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+✔ AC-5 lượt sạch và lượt toàn thử (231151.924166ms)
+posts: 270258 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 12540
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 11 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1924 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":912,"merged":1,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+FB posts: 100 (gạt 0 post thử {})
+parse: 21 high, 36 medium, 19 fail — coverage 21.0%
+dedup: 30 unique offers
+tin nhiều SĐT: 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
+S05 offers ghi: 30 (SĐT: 21 người bán)
+✔ AC-9 stg không đổi (133841.836125ms)
+FB posts: 100 (gạt 1 post thử {"group":1})
+parse: 21 high, 36 medium, 19 fail — coverage 21.0%
+dedup: 30 unique offers
+tin nhiều SĐT: 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
+S05 offers ghi: 30 (SĐT: 21 người bán)
+FB posts: 101 (gạt 0 post thử {})
+parse: 22 high, 36 medium, 19 fail — coverage 21.8%
+dedup: 31 unique offers
+tin nhiều SĐT: 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
+S05 offers ghi: 31 (SĐT: 22 người bán)
+✔ AC-3 transform S05 dùng cùng bộ lọc (550.279916ms)
+posts: 270259 (gạt 1266 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1261})
+parse: 624 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62887,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9222 unique offers (từ 110437 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99531 phát biểu, rút 12540
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 11 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1924 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":912,"merged":1,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9222 (SĐT: 599 người bán)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2175 offers P1
+không chấm: chua-ro-loai=271 thieu-thuoc-cung-loai=249
+sellers (view): 13831 người bán
+loại tin phi lý: 11 tin {"thieu-dien-tich":4,"phong-qua-nho":2,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+  broker: Ngọc Vân — 1 tin, gap giữa 94.8%, đa kênh=false
+posts: 270260 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
+parse: 625 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62888,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9223 unique offers (từ 110438 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99532 phát biểu, rút 0
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1923 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9223 (SĐT: 600 người bán)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2176 offers P1
+không chấm: chua-ro-loai=271 thieu-thuoc-cung-loai=249
+sellers (view): 13831 người bán
+loại tin phi lý: 11 tin {"thieu-dien-tich":4,"phong-qua-nho":2,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+  broker: Ngọc Vân — 1 tin, gap giữa 94.8%, đa kênh=false
+✔ AC-6 bait gap tính lại (273031.217666ms)
+posts: 270258 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 12540
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 11 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1924 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 1
+đối soát: {"kept":0,"links":0,"moved":0,"stale":912,"merged":1,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2174 offers P1
+không chấm: chua-ro-loai=271 thieu-thuoc-cung-loai=249
+sellers (view): 13831 người bán
+loại tin phi lý: 11 tin {"phong-qua-nho":2,"dien-tich-ngoai-khoang":4,"thieu-dien-tich":4,"phong-ngu-ngoai-khoang":1}
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+  broker: Ngọc Vân — 1 tin, gap giữa 94.8%, đa kênh=false
+posts: 270259 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
+parse: 624 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62887,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9222 unique offers (từ 110437 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99531 phát biểu, rút 0
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1923 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9222 (SĐT: 599 người bán)
+posts: 270258 (gạt 1266 post thử {"agent":1,"group":3,"noi-dung":2,"snapshot-source":1260})
+parse: 623 high, 109813 medium, 142611 fail — coverage 0.2%
+giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":5,"thue-tren-100-trieu":272}
+loại tin theo nguồn: {"chu-bai":62886,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29397,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+bài không thành tin (GT8): rổ 13559 · quảng cáo 219
+dedup: 9221 unique offers (từ 110436 tin có giá)
+tin nhiều SĐT: 69
+loại hình: 99530 phát biểu, rút 1
+thẻ nhóm: 43 thẻ đã duyệt, 217690 phát biểu {"the":105850,"chu_bai":228,"bo":4042}, hoà giải tin {"chuBaiThang":17,"chuBaiBatDong":0,"theBatDong":6,"theGiuHienTai":6,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (38 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 14635 phát biểu, rút 0
+gán số qua người đăng: đổi 1923 · gán 1923 (so_tren_tin=1762 so_trong_bai=161) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":1,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 9221 (SĐT: 598 người bán)
+ruler: apartment=161 phường, commercial=42 phường, house=227 phường, land=182 phường (phường × loại, n≥5)
+bait_gap_pct: cập nhật 2174 offers P1
+không chấm: chua-ro-loai=271 thieu-thuoc-cung-loai=249
+sellers (view): 13831 người bán
+loại tin phi lý: 11 tin {"thieu-dien-tich":4,"phong-qua-nho":2,"dien-tich-ngoai-khoang":4,"phong-ngu-ngoai-khoang":1}
+  broker: ? — 1 tin, gap giữa 98.8%, đa kênh=false
+  broker: Lục Văn Xuân — 1 tin, gap giữa 98.3%, đa kênh=false
+  broker: Ngọc Vân — 1 tin, gap giữa 94.8%, đa kênh=false
+✔ AC-8 thước dư lượng bắt được tin giả (444528.162125ms)
+SLT-DC-KHOA lưới máy chủ (ca 7/9): trần 900 s → transaction_timeout 930s
+SLT-DC-9 tắt {"ban":2592,"ban_duoi_300tr":30} · bật {"ban":3697,"ban_duoi_300tr":30} · nguồn {"chu-bai":62887,"tin-hieu-chu":12848,"don-vi-gia":35568,"the-nhom":2106,"boi-canh-nhom":217,"yeu-cau":29405,"bo":113214,"ro":13559,"quang-cao":219,"gia-tu-1-ty":244}
+SLT-DC-9 thuê từ 1 tỷ (trước lọc giá phi lý): tắt 3 · bật 3
+▶ SLT-DC đối chiếu trên DB máy thu (ROLLBACK)
+  ▶ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction
+    ✔ SLT-DC-9 tin bán S03 tăng ≥ 30%, thuê ≥ 1 tỷ và bán < 300 triệu không tăng (2.729584ms)
+    ✔ SLT-DC-9 tập Yêu cầu mẫu không bài nào thành tin (104.115666ms)
+SLT-DC-7 nhóm ≥ 2 bài 6734 · lệch 0
+    ✔ SLT-DC-7 nhóm gộp không lẫn bài khác PN hay khác DT (2475.883625ms)
+SLT-DC-9 tin chỉ gồm bài suy loại: còn sống 0 · bản ghi (gồm đã rút) 4717
+    ✔ SLT-DC-9 chạy lại với suy loại tắt: tin chỉ gồm bài suy loại đều bị rút (15642.08325ms)
+  ✔ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (601967.921666ms)
+SLT-DC-KHOA lưới máy chủ (ca 10): trần 120 s → transaction_timeout 150s
+SLT-DC-10 lần một 30 · lần hai 0 · --thu 0 · tầng {"chu-bai":{"co":5670,"chon":10},"moi-nhan":{"co":5350,"chon":10},"van-bo":{"co":72530,"chon":10}}
+  ✔ SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 (61927.201291ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (663895.764083ms)
+ℹ tests 37
+ℹ suites 2
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2814478.541583

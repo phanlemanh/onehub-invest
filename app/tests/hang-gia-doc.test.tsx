@@ -31,12 +31,16 @@ const nap = async () => ({
   LISTING_KEY_NAMES: (await ngoai("../../data-api/src/contract/listing.ts")).LISTING_KEY_NAMES as string[],
 });
 let m: Awaited<ReturnType<typeof nap>>;
-type Db = { c: pg.Client; dong: () => Promise<void> };
+type Db = { c: pg.Client };
+let kho: { dong: () => Promise<void> } | undefined;
 const db: Record<string, Db> = {};
 const TEN = (k: string) => `oneinvest_dbv_cg9doc_${process.pid}_${k}`;
 before(async () => {
   m = await nap();
-  const [co, rong, khong] = await Promise.all([m.fx.moDb(TEN("co")), m.fx.moDb(TEN("rong")), m.fx.moDb(TEN("khong"), { hetSo: 103 })]);
+  kho = m.fx.khoDbThu();
+  const co = await m.fx.moDb(kho, TEN("co"));
+  const rong = await m.fx.moDb(kho, TEN("rong"));
+  const khong = await m.fx.moDb(kho, TEN("khong"), { hetSo: 103 });
   Object.assign(db, { co, rong, khong });
   await m.fx.fixtureDoc(co.c);
   await m.xep(co.c, { log: () => {} });
@@ -46,7 +50,7 @@ before(async () => {
   await m.fx.fixtureCg8(khong.c);
 });
 after(async () => {
-  for (const d of Object.values(db)) await d.dong();
+  await kho?.dong();
 });
 
 /** Trong fn, pool của app và của data-api chạy câu trên client cho trước. */

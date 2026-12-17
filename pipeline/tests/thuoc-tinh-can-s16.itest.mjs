@@ -37,7 +37,7 @@ before(async () => {
   const nut = (await q(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta)
     VALUES ('project', 'Q DA', 'q-da-ttc', '{}', '{}', 'SubdivisionName', '{}') RETURNING id::int AS id`))[0].id;
   await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                  VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [BLD, nut]);
+                  VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [BLD, nut]);
   // QA1–QA3 bí danh sống; QA4 bí danh đã nghỉ; QA5 không có căn; QA6 có căn nhưng mã ở hai toà trong snapshot
   // QA7: có căn, một dòng trong bảng nạp, nhưng mơ hồ toà theo v_s16_can (hai toà, mã không mang tiền tố toà nào)
   for (const [n, ma, tang, nghi] of [[1, "QA1", "10", false], [2, "QA2", "11", false], [3, "QA3", "12", false], [4, "QA4", "13", true], [6, "QA6", "14", false], [7, "QA7", "15", false]]) {

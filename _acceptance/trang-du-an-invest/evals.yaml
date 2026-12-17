@@ -1,0 +1,158 @@
+schema_version: 1
+slug: trang-du-an-invest
+# Khuôn VT1 (gan-tin-len-cloud): view dựng bằng chính migration của hàng trên lược đồ cấy (round-trip), tập ca viết trước, mỗi ô
+# một assert; đột biến trên bản sao câu view. Ca app mang tiền tố «DA13-AC-<n> », một lệnh chạy cả tệp.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.da13_view
+    paths: ["db/migrations/*project_public_profiles*", pipeline/tests/trang-du-an.itest.mjs]
+    expected: "Mười một dự án viết trước, mỗi ô một dự án (S08 thẻ luật · S09 thẻ luật · noi-tay · s08_project_links noi · S06 thẻ luật · S09 ung-vien · thẻ luật đã đảo · không xã · không tin không quỹ · chỉ quỹ · chỉ tin): tập project_node_id của view bằng đúng danh sách viết tay theo biến thể chốt ở Hỏi-2 (mỗi ô một assert), không dự án nào hai dòng, eligibility_basis đúng vế (a). Đối chứng dương: dự án đủ ba vế có dòng. Đột biến trên bản sao câu view (bỏ điều kiện dao_at IS NULL; nhận ung-vien; bỏ vế xã; chỉ nhận nguồn S08) đỏ, thông điệp nêu dự án lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.da13_view
+    paths: ["db/migrations/*project_public_profiles*", pipeline/tests/trang-du-an.itest.mjs]
+    expected: "Một dự án hai bản chụp S08 (cũ: chủ đầu tư A, 10 căn; mới: chủ đầu tư B, 6 căn, 4 notSold, một căn thiếu giá), một dự án S09 hai bản chụp, một dự án có quỹ cả S08 (bản cũ hơn) lẫn S09 (bản mới hơn), một dự án có giá S16: investor = B, inventory_total = 6, inventory_available = 4, khoảng giá chỉ trên căn có giá của bản mới, chuỗi rỗng và «KHÁC» thành NULL, giá S16 không vào, as_of = ngày bản mới; dự án hai nguồn có đúng một dòng, quỹ, giá và as_of trọn của S09, không cộng — mỗi trường một assert. Đột biến đọc mọi bản chụp, và đột biến cộng hai nguồn quỹ, đều đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.da13_view
+    paths: ["db/migrations/*project_public_profiles*", pipeline/mappings.yaml, pipeline/tests/trang-du-an.itest.mjs]
+    expected: "Ma trận quỹ còn căn {S08 notSold, S09 AVAILABLE, hết căn, không quỹ} × tiến độ {Đã bàn giao, Nhận sổ hồng ngay, Đã hoàn thiện, Đang thi công, rỗng, chữ lạ}: status_badge đúng bảng viết tay (mỗi ô một assert); mọi chữ tiến độ trong ánh xạ của mappings.yaml khớp câu view; chữ lạ cho NULL và được đếm. Đột biến đảo thứ tự ưu tiên đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: [app/src/lib/projects-public.ts, "app/src/app/(app)/[country]/[market]/projects/**", "app/src/components/project/**", "app/tests/trang-du-an-invest*"]
+    expected: "HTML dựng thật trên lược đồ tạm cho hai dự án viết trước (đủ trường; thiếu mọi trường CĐT, không toà): dự án đủ có tên, «{phường}, {thị trường}», huy hiệu đúng, bốn ô số đúng giá trị viết tay, năm dòng Thông tin dự án, danh sách toà, dòng nguồn có ngày; dự án thiếu có năm ô «Chưa có thông tin», khối Toà trống có chữ, không dòng nguồn — mỗi ô một assert."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: [app/src/lib/projects-public.ts, "app/src/app/(app)/[country]/[market]/projects/**", "app/tests/trang-du-an-invest*"]
+    expected: "Năm URL viết trước: dự án đạt → 200; dự án không đạt, phân khu, slug lạ, slug '%2e%2e' → notFound (mỗi ca một assert); dự án đạt ở thị trường sai → redirect 308 tới URL đúng; trang 200 có meta robots noindex. Đột biến bỏ kiểm thị trường đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, "app/src/components/project/**", "app/tests/trang-du-an-invest*"]
+    expected: "Dự án viết trước có 30 tin bán (gắn ở mức du_an, phan_khu, toa, can — cấy vào bảng gắn gốc offer_project, offer_building, offer_unit để view 148 tự dựng nơi gắn, không chèn thẳng project_node_id), 3 tin thuê, 2 tin S02 và 1 tin S08 gắn dự án: kind=sale trang 1 có 24 thẻ, trang 2 có 6, tổng 30; kind=rent tổng 3; tập mã bằng đúng danh sách viết tay, không tin S02/S08; đổi kind về trang 1. Đối chứng dương: trang Bán của thị trường vẫn thấy cả 33 tin hiện công khai. Đột biến bỏ lọc nguồn công khai đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: [app/src/lib/projects-public.ts, "app/src/app/(app)/[country]/[market]/projects/**", "app/src/components/project/**", "app/tests/trang-du-an-invest*"]
+    expected: "Dự án cấy tên nguồn giả (đọc từ source_registry của lược đồ tạm) và SĐT vào tin, mã S0x vào ô ghi chú: HTML và payload RSC của trang dự án và trang 404 không chứa tên nguồn, mã S0x, SĐT, URL bài gốc. Đối chứng dương: HTML có tên dự án và giá trị của tin cấy (màn đã dựng đúng tin cấy dò)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.test.cn_quet
+    paths: [scripts/quet-ten-nguon-html.mjs, scripts/quet-ten-nguon-html.test.mjs]
+    expected: "Thước tên nguồn trên HTML có trang dự án trong TRANG; ca cấy tên nguồn vào ô chủ đầu tư của trang dự án đỏ đúng tên trang."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: ["app/src/app/(app)/[country]/[market]/projects/**", "app/src/components/project/**"]
+    steps:
+      - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Mở trang dự án đủ trường nhất (nhiều trường CĐT nhất trong bảng hồ sơ) ở 1280 px sáng → evidence/E9-step1.png"
+      - "Mở một dự án thiếu mọi trường CĐT → evidence/E9-step2.png"
+      - "Trên dự án đủ: chuyển tab Cho thuê; nếu trống chụp trạng thái trống → evidence/E9-step3.png; sang trang 2 của tab Bán nếu có → evidence/E9-step4.png"
+      - "Cùng trang ở 390 px tối → evidence/E9-step5.png; ghi scrollWidth và clientWidth"
+      - "Mở slug không đạt → evidence/E9-step6.png"
+    expected: "Đầu trang có tên, phường, thị trường, huy hiệu; bốn ô số; Thông tin dự án năm dòng, ô thiếu ghi «Chưa có thông tin»; Toà; lưới tin; trạng thái trống có nút sang loại kia; 390 px không cuộn ngang, chữ số không bị cắt, đọc được ở tối; 404 có nút về thị trường."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E10
+    criterion: AC-8
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: ["app/src/components/project/**", "app/tests/trang-du-an-invest*"]
+    expected: "Vùng tin dựng ba trạng thái: đang tải có Skeleton đúng bố cục lưới; lỗi loader có «Không tải được tin» và nút «Thử lại»; trống có nút sang loại kia — mỗi trạng thái một assert."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.design.da13_gate
+    paths: ["app/src/components/project/**", "app/src/app/(app)/[country]/[market]/projects/**"]
+    expected: "exit 0; design gate trên từng tệp giao diện của hàng, verdict PASS, không P0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.ui_route_slugs
+    paths: [CONTEXT.md, "app/src/app/**", "app/eslint-plugin-onehub-ui/**"]
+    expected: "Thước slug URL xanh với route projects mới; đỏ khi bỏ projects khỏi Slug URL của CONTEXT.md (đối chứng chạy trên bản sao)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.suite.app
+    paths: ["app/src/**", "app/tests/**", .claude/skills/onehub-ui/routes.md]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui, bản đồ route và test slug URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-10
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.da13_sync
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-trang-du-an.test.mjs]
+    expected: "Sync với cloud giả: project_public_profiles có trong FILL và chép đủ cột; ô chữ cấy tên nguồn bị che; diff FILL của hàng so với main không thêm project_links, s08_project_links hay stg_* nào (bảng nối thuộc DN4, không đo vắng trên cloud); cấy một cột tên nguồn vào view thì bộ soát rò đỏ đúng tên cột. Đối chứng dương: một lượt sạch có đúng số dòng của view."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-10
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.script.da13_ddl
+    paths: ["db/migrations/*project_public_profiles*", "docs/ops/cloud-schema-catchup-*-trang-du-an.sql", _acceptance/trang-du-an-invest/ap.md]
+    expected: "Tệp DDL cloud tạo bảng cùng cột, cùng kiểu với view (so bằng information_schema trên hai lược đồ tạm); áp DDL rồi SET ROLE sang role đọc của app (anon, authenticated như sale_offers) đọc được dòng cấy — RLS bật thì có policy đọc; ap.md có đủ năm mục: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau (gồm đọc bảng bằng role của app)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E16
+    criterion: AC-11
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.da13_app
+    paths: [app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-body.tsx, app/src/lib/offers-public.ts, "app/tests/trang-du-an-invest*"]
+    expected: "Hai tin cùng có tên dự án: dự án có dòng hồ sơ → tên là thẻ a trỏ /vn/<thị trường>/projects/<slug> ở thẻ và Trang tin; dự án không có dòng → chữ thường, không thẻ a (mỗi màn một assert)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E17
+    criterion: AC-12
+    executor: script
+    layer: backend-effect
+    long_running: true
+    cmd: config:executors.script.da13_dem
+    paths: ["db/migrations/*project_public_profiles*", app/src/lib/projects-public.ts, "_acceptance/trang-du-an-invest/probes/**"]
+    expected: "Trên bản chép DB máy thu ở M5, READ ONLY: số dòng view = probes/dem-du-an-dat.sql (lệch 0) và trong ±5% của đích Hỏi-2, số dự án theo từng nguồn vế (a) in cạnh Coverage; SELECT DISTINCT tiến độ S08 và trạng thái bán S09 thật đều có trong ánh xạ (chữ lạ = 0, in danh sách khi đỏ); với mọi dự án, tổng tin qua loader thật = probes/dem-tin-du-an.sql (lệch 0); in dự án lệch đầu tiên khi đỏ. Hai câu đếm tự viết từ đặc tả (không đọc view, view 148, lib app); đối chứng đột biến: loader bỏ tin gắn mức toà thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E18
+    criterion: AC-12
+    executor: script
+    status: not-run
+    cmd: config:executors.script.da13_cloud
+    paths: ["_acceptance/trang-du-an-invest/probes/**"]
+    expected: "Sau gộp, áp DDL theo lời Mạnh và triển khai: số dòng bảng trên cloud = số trên máy thu cùng lượt sync; mở ba trang dự án thật không đăng nhập thấy đúng tổng tin; chỉ đọc cloud."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E19
+    criterion: AC-4
+    executor: judgment
+    paths: ["app/src/components/project/**", "app/src/app/(app)/[country]/[market]/projects/**"]
+    expected: "Người đọc ảnh E9: trang trả lời được «dự án này của ai, pháp lý gì, giá chủ đầu tư bao nhiêu, còn bao nhiêu căn, có tin nào đang rao» trong một màn; chữ không có thuật ngữ nội bộ («thẻ luật», «nút», «S0x»)."
+    evidence_required: [run_id, verifier, verified_at, rationale]

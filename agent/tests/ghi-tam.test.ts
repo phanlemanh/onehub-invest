@@ -16,6 +16,8 @@ import { HAN_DO_BU_NGAY, NAC_GHI_TAM } from "../src/enrich/ghi-tam/lo.js";
 import { routeFields, type Routed } from "../src/enrich/route.js";
 import { congGhiTam, runEnrich, type LlmFn, type ResolveFn } from "../src/enrich/run.js";
 import { dongTongKetLuot } from "../src/enrich/tong-ket.js";
+// @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
+import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs";
 import { insertOffer, withTx } from "./helpers/db.js";
 
 const ctx = (o: Partial<ContextResult> = {}): ContextResult => ({
@@ -356,6 +358,8 @@ test("E6 AC-6 bẫy thứ tự 066: áp 066 sau 129 làm mất bản vá → rú
 
 // ---------- AC-8 ----------
 test("E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì lên; bậc tin không đổi", async () => {
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước giao dịch chèn toà.
+  await ap172NeuCu(process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest");
   await withTx(async (c) => {
     const runId = `enrich-nb10-e8-${seq}`;
     const a = await tin(c);
@@ -365,10 +369,11 @@ test("E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì l
     const bld = `bld_${String(1000 + seq).padStart(26, "0")}`;
     const can = `unt_${String(1000 + seq).padStart(26, "0")}`;
     await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-      VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bld, nut]);
+      VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [bld, nut]);
     await c.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier) VALUES ($1, $2, '10', $1, 'xac_minh')`, [can, bld]);
-    // Khu vực có thật của DB (khoá ngoại sale_offers_area_id_fkey); DB trống của CI thì gieo một khu trong giao dịch.
-    const { rows: [kv] } = await c.query(`SELECT id FROM areas ORDER BY id LIMIT 1`);
+    // Khu vực cấp phường có thật của DB (khoá ngoại sale_offers_area_id_fkey; từ 146 tin chỉ đủ lõi khi khu là submarket);
+    // DB trống của CI thì gieo một khu trong giao dịch.
+    const { rows: [kv] } = await c.query(`SELECT id FROM areas WHERE region_type = 'submarket' ORDER BY id LIMIT 1`);
     const khu = kv?.id ?? (await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-nb10-thu', 'submarket', 'NB10 thử', 'VN') RETURNING id`)).rows[0].id;
     await c.query(`UPDATE sale_offer_records SET price_vnd = 3000000000, area_m2 = 70, area_id = $2, kind = 'sale' WHERE offer_id = $1`, [a, khu]);
     await c.query(`CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS

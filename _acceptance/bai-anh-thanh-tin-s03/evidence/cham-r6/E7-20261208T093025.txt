@@ -1,0 +1,14 @@
+✔ GT9-AC-7 tắt rồi bật lại: tin đọc từ ảnh nghỉ rồi sống lại đúng mã, tin chữ giữ nguyên (58311.81675ms)
+✔ GT9-AC-7 from_date theo ngày Việt Nam: biên 16:59Z và 17:00Z (52593.7285ms)
+✔ GT9-AC-7 lỗi đọc nhãn khi công tắc bật: lượt lành đổi kho, lượt lỗi dừng và hoàn lại, không tin nào đổi, lỗi nêu điểm hỏng (54384.190041ms)
+✔ GT9-AC-7 lỗi đọc băm khi công tắc bật: lượt lành đổi kho, lượt lỗi dừng và hoàn lại, không tin nào đổi, lỗi nêu điểm hỏng (54230.396375ms)
+✔ GT9-AC-7 lỗi ghi sổ khi công tắc bật: lượt lành đổi kho, lượt lỗi dừng và hoàn lại, không tin nào đổi, lỗi nêu điểm hỏng (56735.803375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276439.403
+db.sh: XANH GT9-AC-7 — 5 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

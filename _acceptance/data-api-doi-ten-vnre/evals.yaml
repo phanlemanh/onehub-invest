@@ -1,0 +1,106 @@
+schema_version: 1
+feature_slug: data-api-doi-ten-vnre
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb36_ten
+    paths: [data-api/src/docs/**, data-api/test/ten-vnre.test.ts]
+    expected: "exit 0; ca «PB36-AC-1 trang /docs mang tên VNRE Data API» xanh: dựng mọi trang của TRANG_DOCS (danh sách đọc từ app.routes, không chép tay), mỗi trang có «VNRE Data API» trong <title>, đầu trang và chân trang, và HTML không khớp /onehub|ohk_/i ngoài danh sách miễn của AC-3. Mọi số độ dài khoá trên trang bằng taoKhoa().length; rào chống lộ khoá của docs.test.ts (PB29) dựng từ KHUON_KHOA của khoa-khach.ts. Chiều đỏ trong cùng ca: chèn «OneHub» vào bản sao HTML một trang → «PB36 tên cũ trên trang: <đường>»; cấy vnre_live_+43 và vnre_test_+43 vào bản sao một trang → rào đỏ cả hai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb36_ten
+    paths: [data-api/src/contract/**, data-api/test/ten-vnre.test.ts]
+    expected: "exit 0; ca «PB36-AC-2 openapi mang tên VNRE Data API» xanh: info.title === «VNRE Data API», JSON.stringify của /openapi.json không khớp /onehub|ohk_/i ngoài danh sách miễn. Chiều đỏ: bản sao spec với info.title «OneHub Data API» → «PB36 tên cũ trong openapi: info.title»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb36_ten
+    paths: [data-api/**]
+    expected: "exit 0; ca «PB36-AC-3 tệp ra kho công khai sạch tên cũ» xanh: đọc danh sách tệp bằng `git ls-files data-api` (không chép tay), quét từng dòng với /onehub|ohk_/i; mỗi chỗ khớp phải nằm trong DANH_SACH_MIEN viết trong test (chuỗi + lý do, theo Hỏi-1) — miễn CẮT đúng chuỗi khỏi dòng rồi quét lại phần còn lại; danh sách cấm mục là đường tệp và cấm mục `ohk_`; chuỗi họ cũ trong test ghép lúc chạy; mọi số độ dài khoá trong README, chú thích bằng taoKhoa().length, không còn «47 characters» hay «12 ký tự đầu»; package.json name «vnre-data-api»; README có «git clone https://github.com/phanlemanh/vnre-data-api.git». Chiều đỏ: tệp chép tạm có «onehub» → «PB36 tên cũ: <tệp>:<dòng>»; mục miễn không còn khớp chỗ nào → «PB36 miễn thừa: <chuỗi>»; một dòng có cả urn:onehub:upi: lẫn «OneHub» → đỏ; bản chép một tệp test có `ohk_` viết liền → đỏ; bản chép README giữ «47 characters» → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb36_ten
+    paths: [data-api/src/lib/khoa-khach.ts, data-api/scripts/**, data-api/test/ten-vnre.test.ts]
+    expected: "exit 0; ca «PB36-AC-4 khoá mới mang họ vnre_» xanh: 50 khoá thật sinh bằng hàm của khoa-khach.ts khớp ^vnre_live_[A-Za-z0-9_-]{43}$, 50 khoá thử khớp ^vnre_test_[A-Za-z0-9_-]{43}$; tienToKhoa trả đúng 16 ký tự đầu; bamKhoa là sha256 hex của khoá đầy đủ. Chiều đỏ: hằng khuôn cũ /^ohk_[A-Za-z0-9_-]{43}$/ không khớp khoá mới → thông điệp ghim; khuôn khoá thật khớp nhầm khoá thử → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb16
+    long_running: 45
+    paths: [app/src/lib/khoa-khach.ts, app/src/lib/khach-api.ts, app/tests/khach-api-ops.test.tsx, data-api/src/lib/khoa-khach.ts]
+    expected: "exit 0 trên cụm dùng một lần (chạy trên M5); ca PB16 cấp khách và khoá từ trang Khách API: khoá thật khớp ^vnre_live_[A-Za-z0-9_-]{43}$ của CẢ hai bản (app, data-api), và nếu sau PB31 trang Ops cấp được khoá thử thì một ca riêng đòi ^vnre_test_[A-Za-z0-9_-]{43}$; cùng băm và cùng tiền tố 16 ký tự với cùng khoá; DB không giữ khoá thô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb14
+    long_running: 45
+    paths: [data-api/src/middleware/**, data-api/src/lib/khoa-khach.ts, data-api/test/khoa-khach.test.ts, data-api/test/auth-dong.test.ts]
+    expected: "exit 0 trên DB thử (chạy trên M5); ca «PB36-AC-5 khoá họ cũ bị từ chối» xanh: khoá `ohk_` và `ohk_test_` có dòng api_keys hợp lệ (băm khớp, chưa thu hồi, thoả thuận còn hiệu lực) gọi đường dữ liệu → 401 UNAUTHORIZED, api_usage_daily không tăng; khoá vnre_live_ và vnre_test_ hợp lệ đi đúng luật bản thật / bản mẫu của PB31; một ca chạy thật `npm run khoa:tao` trên DB thử, stdout có đúng một khoá khớp ^vnre_live_[A-Za-z0-9_-]{43}$ (và cờ khoá thử của PB31 cho ^vnre_test_…$). Chiều đỏ: bản sao middleware còn nhận họ ohk_ → ca đỏ với thông điệp ghim."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.pb36_pham_vi
+    paths: [data-api/**, app/**, db/**, tools/**, scripts/**]
+    expected: "exit 0; probe so diff với gốc cắt nhánh: dưới data-api/src chỉ nhận dòng đổi là chú thích, hoặc dòng mà mọi chuỗi bị đổi có bản cũ khớp /onehub|ohk_/i, cộng hằng khuôn khoá của src/lib/khoa-khach.ts và họ khoá ở middleware — mọi dòng đổi khác (kể cả chuỗi đường route, mã lỗi, tên đầu header) là lỗi gọi tên tệp:dòng; không chạm db/**, role onehub_data_api, app/src/app/**, app/src/components/** (AC-8). Chiều đỏ: probe tự chạy trên bản chép có một dòng đổi logic, một chuỗi đường route bị sửa và một tệp db/ bị chạm → đỏ ba lời."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.data_api
+    paths: [data-api/**]
+    expected: "exit 0; typecheck data-api sạch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.pb36_duong_day
+    paths: [tools/**, scripts/**]
+    expected: "exit 0; tools/sync-public.sh có đúng hai lệnh đẩy data-api và cả hai trỏ https://github.com/phanlemanh/vnre-data-api.git; `git grep -n onehub-data-api -- tools scripts` rỗng. Chiều đỏ: probe chạy trên bản chép mang địa chỉ cũ → đỏ gọi tên tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.pb36_pham_vi
+    paths: [db/**, app/**]
+    expected: "Cùng lệnh E7: phần AC-8 của probe in «AC-8 tên nội bộ giữ nguyên: 0 tệp chạm» và exit 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.pb36_tu_vung
+    paths: [CONTEXT.md]
+    expected: "exit 0; CONTEXT.md có mục **VNRE Data API** với dòng Code và _Avoid_ nêu «OneHub Data API», «onehub-data-api»; mục **Khoá khách** và **Khoá thử** nêu `vnre_live_` và `vnre_test_`, không còn `ohk_`. Chiều đỏ: bản chép giữ «ohk_…» ở Khoá khách → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: ui-check
+    layer: ui-observed
+    paths: [data-api/src/docs/**]
+    steps:
+      - "Bản chạy: từ gốc worktree đang kiểm, `cd data-api && NODE_ENV=development DATA_API_AUTH=off PORT=3473 LISTING_KEY_SECRET=thu npx tsx src/index.ts` (trang không cần DB). Không dùng cổng 3001, 3456."
+      - "Mở http://localhost:3473/docs ở 1280 px; ghi chữ đầu trang, tiêu đề tab và chân trang; chụp → evidence/E12-tong-quan.png."
+      - "Mở http://localhost:3473/docs/authentication ở 1280 px; ghi câu nói tiền tố khoá; chụp → evidence/E12-xac-thuc.png."
+    expected: "Đầu trang và tiêu đề tab hiện «VNRE Data API»; chân trang «VNRE Data API · phiên bản <API_VERSION>»; trang Xác thực nói khoá có tiền tố vnre_live_ (khoá thật) và vnre_test_ (khoá thử); không thấy «OneHub» ở đâu trên hai màn."
+    evidence_required: [run_id, verifier, verified_at, output, screenshots]
+  - id: E13
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.pb36_dem_khoa_cu
+    expected: "exit 0 trước khi gộp; probe đếm khoá còn hiệu lực (chưa thu hồi, chưa hết hạn) có key_prefix họ ohk_ trên DB máy thu (docker exec, chỉ đọc) và trên cloud (Management API, chỉ đọc, giám sát chạy), in hai số và giờ đếm UTC; cả hai bằng 0. Khác 0 → exit 1, dừng gộp, báo giám sát. Không in khoá, không in tên khách."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.pb36_lich_su
+    paths: [tools/sync-public.sh, data-api/**]
+    expected: "Theo Hỏi-3. Chọn ghi đè: exit 0; probe chạy khô tools/sync-public.sh (không đẩy) dựng nhánh công khai, `git log -p` của nhánh ấy không khớp /onehub|ohk_/i ngoài danh sách miễn của AC-3, lời commit không khớp /PB\\d+|Gate|signoff|Mạnh/; chạy hai lần liên tiếp thì lần hai chỉ thêm một commit lên đầu. Chiều đỏ: chạy khô bằng lệnh subtree cũ → đỏ, in số chỗ khớp. Chọn giữ lịch sử: ô này khai status: not-run kèm dòng sổ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

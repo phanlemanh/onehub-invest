@@ -8,6 +8,7 @@
 //   node scripts/ci-test-local.mjs                 năm job trên bản sạch (AC-6)
 //   node scripts/ci-test-local.mjs --cay           ma trận cấy lỗi 5×5 (AC-7)
 //   node scripts/ci-test-local.mjs --agent-types   agent cài sạch tsc + chiều đỏ thiếu @types/json-schema (AC-5)
+//   node scripts/ci-test-local.mjs --cay-test data-api   HT61 AC-4: lỗi logic kiểu đúng → job đỏ ở bước test, gọi tên ca
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,6 +32,18 @@ export const CAY = {
   agent: { tep: "agent/src/runtime/models.ts", loai: "lỗi kiểu TS", buoc: "typecheck", sua: (s) => `${s}\nexport const __ciCay: number = "lỗi cấy";\n` },
   "data-api": { tep: "data-api/src/index.ts", loai: "lỗi kiểu TS", buoc: "typecheck", sua: (s) => `${s}\nexport const __ciCay: number = "lỗi cấy";\n` },
   scripts: { tep: "scripts/lib/ops-visible-strings.mjs", loai: "gọi hàm không tồn tại (createSourceFil)", buoc: "test", sua: (s) => s.replace("ts.createSourceFile(file,", "ts.createSourceFil(file,") },
+};
+
+/** HT61 (ci-chay-test-data-api AC-4): lỗi LOGIC kiểu đúng — typecheck vẫn qua, bước test phải đỏ và gọi tên `ca`. Ca được
+ *  chọn trong các ca chạy trên DB trống của CI (không thuộc khoá data-api của scripts/ci-bo-qua.json). Ca này PB3 đặt tên
+ *  «PB3-AC-1b …», PB14 (auth-dong.test.ts) đổi thành «PB14-AC-6b …» — tên ở đây phải theo tên ca hiện có. Bảng CAY 5×5 giữ nguyên. */
+export const CAY_TEST = {
+  "data-api": {
+    tep: "data-api/src/middleware/auth.ts",
+    loai: "NODE_ENV so không phân biệt hoa thường (TEST mở cửa)",
+    ca: "PB14-AC-6b NODE_ENV viết hoa hay có khoảng trắng không phải môi trường mở",
+    sua: (s) => s.replace('(env.NODE_ENV === "development" || env.NODE_ENV === "test")', '(env.NODE_ENV === "development" || env.NODE_ENV?.toLowerCase() === "test")'),
+  },
 };
 
 const sh = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28, ...opts });
@@ -131,7 +144,7 @@ const check = (ok, msg) => {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const wf = yaml.load(readFileSync(WF, "utf8"));
   mkdirSync(WORK, { recursive: true });
-  const mode = process.argv.includes("--cay") ? "cay" : process.argv.includes("--agent-types") ? "types" : "sach";
+  const mode = process.argv.includes("--cay") ? "cay" : process.argv.includes("--cay-test") ? "cay-test" : process.argv.includes("--agent-types") ? "types" : "sach";
   const chiJob = process.argv.includes("--job") ? process.argv[process.argv.indexOf("--job") + 1] : null;
 
   if (mode === "sach") {
@@ -163,6 +176,40 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     const red = chayJob({ ...chi, steps: [cai, { name: "gỡ @types/json-schema", run: "rm -rf node_modules/@types/json-schema", wd: "agent" }, tc] }, "agent", repo);
     const ts7016 = /TS7016/.test(red.log);
     check(red.code !== 0 && ts7016, red.code !== 0 && ts7016 ? "chiều đỏ: bản cây thiếu @types/json-schema → TS7016" : `chiều đỏ: thiếu @types/json-schema KHÔNG báo TS7016 (exit ${red.code})`);
+  }
+
+  if (mode === "cay-test") {
+    const job = process.argv[process.argv.indexOf("--cay-test") + 1];
+    const c = CAY_TEST[job];
+    if (!c) {
+      console.log(`FAIL --cay-test: không có mục cấy cho job «${job}» (có: ${Object.keys(CAY_TEST).join(", ")})`);
+      process.exit(1);
+    }
+    const cfg = cauHinh(wf, job);
+    // Đối chứng: bản sạch không cấy phải xanh (cũng là bản gốc đã cài phụ thuộc cho bản cấy).
+    const base = path.join(WORK, `cay-test-${job}-base`);
+    const head = clone(base);
+    console.log(`cấy lỗi logic job ${job} trên ${head}: ${c.loai} · ${c.tep} · ca phải đỏ «${c.ca}»`);
+    const sach = chayJob(cfg, job, base);
+    writeFileSync(path.join(WORK, `cay-test-${job}-sach.log`), sach.log);
+    check(sach.code === 0, `đối chứng không cấy: job ${job} exit ${sach.code}${sach.buocDo ? ` (đỏ ở bước «${sach.buocDo}»)` : ""} · test ${sach.pass ?? "—"}/${sach.tests ?? "—"}`);
+    const repo = path.join(WORK, `cay-test-${job}`);
+    rmSync(repo, { recursive: true, force: true });
+    execFileSync("cp", ["-cR", base, repo]);
+    const f = path.join(repo, c.tep);
+    const truoc = readFileSync(f, "utf8");
+    const sau = c.sua(truoc);
+    if (sau === truoc) {
+      check(false, `cấy ${job}: mẫu sửa không khớp ${c.tep}`);
+    } else {
+      writeFileSync(f, sau);
+      const r = chayJob(cfg, job, repo, { boCaiDat: true });
+      writeFileSync(path.join(WORK, `cay-test-${job}.log`), r.log);
+      const doTen = r.log.split("\n").filter((l) => /^\s*✖ /.test(l)).map((l) => l.trim());
+      const coCa = doTen.some((l) => l.includes(c.ca));
+      check(r.code !== 0 && r.buocDo === "test", `bản cấy: job ${job} ${r.code === 0 ? "xanh" : `đỏ@${r.buocDo}`} (muốn đỏ@test — typecheck phải qua) · fail ${r.fail ?? "—"}`);
+      check(coCa, coCa ? `bản cấy: nhật ký gọi tên ca đỏ «${c.ca}»` : `bản cấy: không thấy dòng ✖ cho «${c.ca}» (dòng ✖: ${doTen.slice(0, 5).join(" | ") || "—"})`);
+    }
   }
 
   if (mode === "cay") {

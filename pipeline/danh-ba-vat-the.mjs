@@ -6,7 +6,7 @@
 // `oneinvest`) chỉ với --db-that, và lần dựng đầu (chưa có toà) còn đòi --sao-luu <tệp pg_dump không rỗng>; máy chủ ngoài
 // máy này luôn bị từ chối — đọc máy chủ từ connectionParameters của pg (tính cả ?host=, PGHOST). Không in mã S08 ra stdout.
 // Bước đêm: buocVatTheDem(c), gọi từ refresh-bait-gap.mjs — chỉ giữ tươi khu đã có toà, không bao giờ dựng lần đầu.
-//   node pipeline/danh-ba-vat-the.mjs --db <url> [--db-that] [--sao-luu <tệp>] [--tu-dien <tệp json>] [--khu <slug,slug>]
+//   node pipeline/danh-ba-vat-the.mjs --db <url> [--db-that] [--sao-luu <tệp>] [--tu-dien <tệp json>] [--khu <slug,slug>] [--s09-can-lan-dau]
 // DV1 (nut-du-an-tro-xa-moi): --sua-xa [--tep <tệp>] [--thu] ghi mã xã hiện hành cho mọi nút dự án từ tệp xã của nút
 // (xã cũ có nguồn → area_aliases của PX1, tra theo mã), rút phường kế thừa của toà không còn đúng; cùng rào đích.
 //   node pipeline/danh-ba-vat-the.mjs --sua-xa --db <url> [--db-that] [--tep pipeline/data/xa-nut-du-an.json] [--thu]
@@ -23,6 +23,7 @@ import { basename } from "node:path";
 import { khoaNhomThat } from "./lib/eval-labels.mjs";
 import { NOI_KHU_S09 } from "./lib/s09-du-an.mjs";
 import { buocS09, buocS09DanhBa } from "./lib/s09-dung.mjs";
+import { buocS09Can, napS09TheoKhu } from "./lib/s09-can-dung.mjs";
 import { NOI_DU_AN_S16 } from "./lib/s16-danh-muc.mjs";
 import { buocS16, ganLechS16, napS16TheoKhu } from "./lib/s16-dung.mjs";
 
@@ -68,7 +69,7 @@ export async function napBangIso(c) {
  */
 export async function dung(c, {
   khuSlugs = KHU_MAC_DINH, tuDien = { giaTri: new Map(), ban: null, tep: null }, runId = `dbv-${Date.now()}`, log = console.log, isoTheo = null,
-  noiS09 = NOI_KHU_S09, noiS16 = NOI_DU_AN_S16,
+  noiS09 = NOI_KHU_S09, noiS16 = NOI_DU_AN_S16, s09CanLanDau = false, dem = false,
 } = {}) {
   if (!Array.isArray(khuSlugs) || khuSlugs.length === 0) throw new LoiGoi("danh sách khu rỗng — không dựng gì");
   await c.query("BEGIN");
@@ -133,7 +134,9 @@ export async function dung(c, {
     // DA33 §5.5: toà, trục, căn S16 đã có của khu — bước S08 gắn bí danh vào chúng thay vì đúc; lệch toà → căn S08 gộp vào căn
     // S16 sau khi ghi (DA37 Q-B).
     const s16TheoKhu = await napS16TheoKhu(c, khuIds);
-    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu, s16TheoKhu });
+    // DA43 AC-8: S08 đến sau toà chỉ có S09 → dùng lại toà, trục, căn S09 (không đọc view căn).
+    const s09TheoKhu = await napS09TheoKhu(c, khuIds);
+    const kh = keHoachDung({ dongS08: s08, biDanh, phanKhuTheoKhu, s16TheoKhu, s09TheoKhu });
 
     // Ghi: toà → trục → căn → bí danh.
     const toaMoi = kh.toa.filter((t) => t.moi);
@@ -237,6 +240,8 @@ export async function dung(c, {
     const s09_goi1 = await buocS09DanhBa(c, { noi: noiS09, noiS16, log });
     // DA33: toà, căn S16 của khu đã nối (sau S08, S09; cùng giao dịch). Chưa áp 103 → bỏ qua có lý do.
     const s16 = await buocS16(c, { khu, isoKhu, noi: noiS16, log });
+    // DA43: căn cao tầng S09 dưới toà DA42 đã ghi bí danh — SAU S16 (S16 thắng cấu trúc; căn S16 có sẵn nhận bí danh trước).
+    const s09_can = await buocS09Can(c, { log, lanDau: s09CanLanDau, dem });
     await c.query("COMMIT");
 
     const theoKhu = {};
@@ -266,6 +271,7 @@ export async function dung(c, {
       s09,
       s09_goi1,
       s16,
+      s09_can,
       s08_lech_s16: ganLech.choNghi, s08_gop_vao_s16: ganLech.gop,
     };
   } catch (e) {
@@ -291,7 +297,7 @@ export async function buocVatTheDem(c, { log = console.log, dungFn = dung } = {}
     log("danh-ba-vat-the: bỏ qua — chưa dựng lần đầu (lần đầu là lệnh tay --db-that --sao-luu)");
     return { bo_qua: "chua-dung-lan-dau" };
   }
-  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log });
+  const tk = await dungFn(c, { khuSlugs, runId: `dbv-dem-${Date.now()}`, log, dem: true });
   log(`danh-ba-vat-the: đêm ${JSON.stringify({ khu: khuSlugs.length, khoa_moi: tk.khoa_moi })}`);
   if (tk.s16?.moc) log(`S16: khoá mới ${tk.s16.khoa_moi}, mốc ${tk.s16.moc}`);
   return tk;
@@ -425,7 +431,12 @@ async function main() {
         throw new LoiGoi("lần dựng đầu trên DB không phải DB thử — khai --sao-luu <tệp pg_dump không rỗng> đã làm trước");
       }
     }
-    const tk = await dung(c, { khuSlugs, tuDien });
+    // DA43: lần dựng đầu bước căn S09 (hàng trăm nghìn căn) là lệnh tay; trên DB thật cũng đòi bản sao lưu như lần dựng đầu danh bạ.
+    const s09CanLanDau = process.argv.includes("--s09-can-lan-dau");
+    if (s09CanLanDau && kq.loai === "that" && !(arg("--sao-luu", null) && tepSaoLuuDung(arg("--sao-luu", null)))) {
+      throw new LoiGoi("--s09-can-lan-dau trên DB không phải DB thử — khai --sao-luu <tệp pg_dump không rỗng> đã làm trước");
+    }
+    const tk = await dung(c, { khuSlugs, tuDien, s09CanLanDau });
     console.log(`tong_ket ${JSON.stringify(tk)}`);
   } finally {
     await c.end();

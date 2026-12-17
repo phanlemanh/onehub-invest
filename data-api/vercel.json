@@ -1,9 +1,5 @@
 {
-  "functions": {
-    "api/[...route].ts": {
-      "runtime": "@vercel/node@5"
-    }
-  },
+  "framework": "hono",
   "headers": [
     {
       "source": "/(.*)",

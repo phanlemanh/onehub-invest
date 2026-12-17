@@ -1,0 +1,56 @@
+✔ phiên bản luật (0.358667ms)
+✔ xetNhan: mỗi lý do chặn một ca (0.877625ms)
+✔ xetNhan: bốn ca đối chứng vẫn thành tin (0.079083ms)
+✔ xetNhan: khoảng giá đúng 10% vẫn nhận, giá max rỗng hoặc nhỏ hơn không tính (0.045292ms)
+✔ xetNhan: giá chuỗi hoặc số lẻ là thiếu giá (Review Focus 3) (0.051084ms)
+✔ xetNhan: tài liệu tin lấy đúng ô, SĐT về E.164, toà vào ma (0.443334ms)
+✔ chonNhanChoBai: nhãn riêng thắng nhãn qua băm (0.074917ms)
+✔ chonNhanChoBai: qua băm, hai nhãn cùng nội dung không xung đột, khác nội dung là xung đột (0.054292ms)
+✔ chonNhanChoBai: nhãn cùng nội dung trên bộ ảnh quy về label_id nhỏ nhất, khác mã toà vẫn một căn (E10 30/11) (0.061792ms)
+✔ trungTinChu: cùng người, cùng loại, giá lệch trong 2%, số phòng không mâu thuẫn (0.128375ms)
+✔ xetBaiAnh: bài đủ điều kiện thành một dòng parsed, sổ ghi accepted (0.355333ms)
+✔ xetBaiAnh: bài có chữ, bài đã ghép vào tin chữ có giá, bài không nhãn đều không xét (0.120333ms)
+✔ xetBaiAnh: năm bài cùng tệp của hai người, một bài mang nhãn → cùng nhãn, người đăng bài sớm nhất (AC-4) (0.159125ms)
+✔ xetBaiAnh: tệp mang hai nhãn khác nhau → nhan-xung-dot; bài có nhãn riêng vẫn dùng nhãn riêng (0.112291ms)
+✔ xetBaiAnh: thiếu cả người đăng lẫn SĐT → thieu-nguoi-dang; có SĐT trong nhãn thì nhận (Review Focus 2) (0.104917ms)
+✔ xetBaiAnh: trùng tin chữ cùng người → trung-tin-chu, không vào danh sách (0.055667ms)
+✔ xetBaiAnh: cùng khoá gom với một bài chữ cũng là trung-tin-chu (0.048625ms)
+✔ GT9-AC-5 ô neo-khac-nguoi: người neo A, bài ảnh của B, B có tin chữ cùng căn → bài B trung-tin-chu, bài A vẫn thành tin (0.356375ms)
+✔ GT9-AC-5 đột biến bỏ vế so người đăng thật trên bản sao lib: ô neo-khac-nguoi đổi (1.102792ms)
+✔ xetBaiAnh: media_files hỏng hay thiếu sha → bài chỉ dùng nhãn riêng (Review Focus 4) (0.044ms)
+✔ xetBaiAnh: from_date tính theo ngày Việt Nam, biên 16:59Z và 17:00Z (0.744208ms)
+✔ xetBaiAnh: mỗi lý do chặn được đếm, bài chặn có dòng sổ rejected (0.072583ms)
+✔ GT9-AC-3 ma trận viết trước: mỗi ô chặn ghi đúng lý do, bốn ô đối chứng thành tin, số assert bằng số ô (0.600167ms)
+▶ GT9-AC-3 gỡ từng luật chặn trên bản sao lib: đúng các ô mang mã đó đổi kết quả, ô khác giữ nguyên
+  ✔ GT9-AC-3 bỏ luật nhan-loi (1.093584ms)
+  ✔ GT9-AC-3 bỏ luật khong-phai-tin-rao (0.916584ms)
+  ✔ GT9-AC-3 bỏ luật thieu-loai (1.259458ms)
+  ✔ GT9-AC-3 bỏ luật thieu-gia (0.876709ms)
+  ✔ GT9-AC-3 bỏ luật gia-phi-ly (0.842625ms)
+  ✔ GT9-AC-3 bỏ luật khoang-gia-rong (0.781958ms)
+  ✔ GT9-AC-3 bỏ luật nghi-tien-giam (0.807792ms)
+  ✔ GT9-AC-3 bỏ luật nghi-bang-tinh (0.845959ms)
+  ✔ GT9-AC-3 bỏ luật nhieu-can (0.818583ms)
+  ✔ GT9-AC-3 bỏ luật nhan-xung-dot (0.808833ms)
+✔ GT9-AC-3 gỡ từng luật chặn trên bản sao lib: đúng các ô mang mã đó đổi kết quả, ô khác giữ nguyên (9.451417ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.136333
+(node:23123) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ GT9-AC-3 ma trận viết trước qua transform: ô chặn không thành tin và sổ ghi đúng lý do, bốn ô đối chứng thành tin (52803.368958ms)
+✔ GT9-AC-3 gỡ từng luật chặn trên bản sao lib, chạy qua transform: đúng các ô mang mã đó đổi kết quả (514771.393792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 567668.961542
+db.sh: XANH GT9-AC-3 — 26 ca đạt, 0 ca hỏng (pipeline/lib/bai-anh-thanh-tin.test.mjs + pipeline/tests/bai-anh-thanh-tin.itest.mjs)

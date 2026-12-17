@@ -39,11 +39,25 @@ export function danhSachAnh(media: unknown, mediaFiles: unknown, snapshotBai: st
   return [...tep, ...con.map((url): NguonAnh => ({ kind: "url", url }))]
 }
 
-/** Một dòng của cột `eval_label_items.ghep`, do pipeline/label-ghep.mjs ghi bằng luật PL28. App không tính ghép, chỉ đọc. */
-export type Ghep = { chu_ref: string | null; anh_refs: string[]; so_chu_gan: number; trung_voi: string | null }
+/**
+ * Một dòng của cột `eval_label_items.ghep`, do pipeline/label-ghep.mjs ghi từ lớp lần đăng (pipeline/lib/lan-dang.mjs). App không tính
+ * ghép, chỉ đọc. Lát ghi trước lớp lần đăng không có `cach`, `so_anh_album`, `luat`: đọc thành null, 0, null.
+ */
+export type Ghep = {
+  chu_ref: string | null
+  anh_refs: string[]
+  so_chu_gan: number
+  trung_voi: string | null
+  cach: "suy-ra" | "album" | null
+  so_anh_album: number
+  luat: string | null
+}
 
-/** Thông tin ghép xuống trình duyệt: không có mã bài. */
-export type GhepHien = { suyRa: boolean; soChuGan: number; khongChu: boolean }
+/**
+ * Thông tin ghép xuống trình duyệt: không có mã bài. `soAnhAlbum` chỉ có mặt khi lần đăng mang mã album (`cach` album, ít nhất một
+ * ảnh); lát cũ và lần đăng suy theo giờ không có trường này, nên thẻ cũ giữ nguyên khuôn.
+ */
+export type GhepHien = { suyRa: boolean; soChuGan: number; khongChu: boolean; soAnhAlbum?: number }
 
 export function docGhep(v: unknown): Ghep | null {
   const g = banGhi(v)
@@ -53,11 +67,21 @@ export function docGhep(v: unknown): Ghep | null {
     anh_refs: g.anh_refs.filter((x): x is string => typeof x === "string"),
     so_chu_gan: typeof g.so_chu_gan === "number" ? g.so_chu_gan : 0,
     trung_voi: typeof g.trung_voi === "string" ? g.trung_voi : null,
+    cach: g.cach === "album" || g.cach === "suy-ra" ? g.cach : null,
+    so_anh_album: typeof g.so_anh_album === "number" && g.so_anh_album > 0 ? g.so_anh_album : 0,
+    luat: typeof g.luat === "string" ? g.luat : null,
   }
 }
 
 export const ghepHien = (g: Ghep | null): GhepHien | null =>
-  g ? { suyRa: Boolean(g.chu_ref) && g.anh_refs.length > 0, soChuGan: g.so_chu_gan, khongChu: !g.chu_ref } : null
+  g
+    ? {
+        suyRa: Boolean(g.chu_ref) && g.anh_refs.length > 0,
+        soChuGan: g.so_chu_gan,
+        khongChu: !g.chu_ref,
+        ...(g.cach === "album" && g.so_anh_album > 0 ? { soAnhAlbum: g.so_anh_album } : {}),
+      }
+    : null
 
 /** Các bài của một dòng mẫu theo thứ tự hiện: tin chữ trước, rồi ảnh của cụm. */
 export const refsCuaDong = (refId: string, g: Ghep | null): string[] =>

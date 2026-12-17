@@ -8,6 +8,7 @@ import { HouseIcon, ImageIcon, MapPinIcon, PhoneIcon, RadioTowerIcon } from "luc
 
 import { DATA_GRID_VI } from "@/components/insight/insight-grid"
 import { FILTER_LABELS_VI, FILTER_OPERATORS_VI } from "@/components/listing/listings-filter-bar"
+import { Alert, AlertDescription } from "@/components/reui/alert"
 import { Badge } from "@/components/reui/badge"
 import { DataGrid, dataGridFeatures, type DataGridFeatures } from "@/components/reui/data-grid/data-grid"
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header"
@@ -31,9 +32,10 @@ import { createFilterQuery, flattenFilterConditions } from "@/components/reui/fi
 import type { FilterField, FilterQuery } from "@/components/reui/filters/filters-types"
 import { Frame, FrameFooter, FrameHeader, FramePanel } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
+import { Field, FieldDescription } from "@/components/ui/field"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { chuGiaM2, chuKhoangGiaM2, CO_TRANG_DEAL, type DealHang, type KindDeal, LOAI_LOC, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
+import { chuGiaM2, chuKhoangGiaM2, CO_TRANG_DEAL, type DacDiemTrang, type DealHang, type KindDeal, LOAI_LOC, LOC_DAC_DIEM, MA_DAC_DIEM, NHAN_DAC_DIEM, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
 import { fmtCompact, fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -277,17 +279,83 @@ const sangNut = (n: NutViTri): CascaderNode => ({
  * Thanh lọc của danh sách đọc ở máy chủ: Bán hay Cho thuê, vị trí trên cây, loại hình. Mọi điều kiện nằm trên URL.
  * `cay` null khi truy vấn danh sách lỗi: cây đọc cùng lượt nên ô vị trí tắt, các điều kiện còn lại vẫn đổi được.
  */
-function DealsBoLoc({ thamSo, cay, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[] | null; onDoi: (p: Partial<ThamSoDeal>) => void }) {
+/** Nhãn giữa câu: chữ thường, trừ «View» (thuật ngữ giữ nguyên trong CONTEXT.md). */
+const chuThuong = (nhan: string) => (nhan === "View" ? nhan : nhan.toLowerCase())
+
+/** CG12: «Xoá bộ lọc» trả mọi ô về rỗng, gồm bốn ô đặc điểm. */
+const XOA_LOC: Partial<ThamSoDeal> = { location: null, project: null, type: null, direction: null, view: null, furnished: null, legal: null, page: 1 }
+
+/**
+ * Bốn ô lọc đặc điểm (CG12), số phủ nằm trong từng ô (design §7, ST-deals-loc-phu). `dacDiem` vắng (khung lỗi chưa đọc được trang) → không vẽ ô, tham số vẫn
+ * giữ trên URL; `co` false (DB chưa có bốn cột — cloud trước khi áp DDL) → một dòng báo thay cho bốn ô.
+ */
+function DealsBoLocDacDiem({ thamSo, dacDiem, onDoi }: { thamSo: ThamSoDeal; dacDiem?: DacDiemTrang; onDoi: (p: Partial<ThamSoDeal>) => void }) {
+  if (!dacDiem) return null
+  if (!dacDiem.co) {
+    return (
+      <div className="w-full">
+        <Alert variant="info">
+          <AlertDescription>Lọc theo hướng, tầm nhìn, nội thất, pháp lý chỉ có ở máy thu cho tới khi máy chủ có cột.</AlertDescription>
+        </Alert>
+      </div>
+    )
+  }
+  const phu = dacDiem.phu
+  return (
+    <>
+      <div className="grid w-full grid-cols-[minmax(0,0.975fr)_minmax(0,1.025fr)] gap-x-1 gap-y-2 sm:contents">
+        {LOC_DAC_DIEM.map(({ thamSo: k, truc, nhan }) => {
+          const items = [
+            { value: TAT_CA, label: `Mọi ${chuThuong(nhan)}` },
+            ...MA_DAC_DIEM[truc].map((v) => ({ value: v, label: `${NHAN_DAC_DIEM[truc][v] ?? v} (${fmtInt(dacDiem.soCan?.[truc][v] ?? phu?.[truc].theoGiaTri[v] ?? 0)})` })),
+          ]
+          const moTa = `deals-phu-${k}`
+          return (
+            <Field key={k} className="gap-1 sm:w-auto" data-deals-o={k}>
+              <Select value={thamSo[k] ?? TAT_CA} items={items} onValueChange={(v) => onDoi({ [k]: v === TAT_CA ? null : String(v), page: 1 })}>
+                <SelectTrigger size="sm" aria-label={nhan} aria-describedby={phu ? moTa : undefined}>
+                  {/* Ô chỉ hiện nhãn: nhãn kèm số căn bị cắt ở màn 390 px; số căn nằm ở từng lựa chọn. */}
+                  <SelectValue>{(v: string) => v === TAT_CA ? `Mọi ${chuThuong(nhan)}` : NHAN_DAC_DIEM[truc][v] ?? v}</SelectValue>
+                </SelectTrigger>
+                <SelectContent align="start" alignItemWithTrigger={false}>
+                  <SelectGroup>
+                    {items.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              {phu && (
+                <FieldDescription id={moTa} className="text-xs tabular-nums">
+                  {`Có giá trị ${fmtInt(phu[truc].x)} / ${fmtInt(phu[truc].y)} tin`}
+                </FieldDescription>
+              )}
+            </Field>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/** Các dòng «Đang ẩn N tin chưa có <đặc điểm>» của những ô đang lọc. */
+function dongDangAn(thamSo: ThamSoDeal, dacDiem?: DacDiemTrang): { k: string; chu: string }[] {
+  const phu = dacDiem?.co ? dacDiem.phu : null
+  if (!phu) return []
+  return LOC_DAC_DIEM.filter(({ thamSo: k }) => thamSo[k])
+    .map(({ thamSo: k, truc, nhan }) => ({ k, chu: `Đang ẩn ${fmtInt(phu[truc].y - phu[truc].x)} tin chưa có ${chuThuong(nhan)}` }))
+}
+
+function DealsBoLoc({ thamSo, cay, dacDiem, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[] | null; dacDiem?: DacDiemTrang; onDoi: (p: Partial<ThamSoDeal>) => void }) {
   const items = useMemo(() => (cay ?? []).map(sangNut), [cay])
   const moTaViTri = useId()
   const viTri = thamSo.project ? `project:${thamSo.project}` : thamSo.location ? `area:${thamSo.location}` : ""
-  const coLoc = Boolean(viTri || thamSo.type)
+  const coLoc = Boolean(viTri || thamSo.type || LOC_DAC_DIEM.some(({ thamSo: k }) => thamSo[k]))
+  const dangAn = dongDangAn(thamSo, dacDiem)
   const chonViTri = (v: string) => {
     const [loai, ma] = v.split(":")
     onDoi({ location: loai === "area" ? ma : null, project: loai === "project" ? ma : null, page: 1 })
   }
   return (
-    <div className="flex flex-wrap items-center gap-2" data-deals-bo-loc="">
+    <div className="flex flex-wrap items-start gap-x-1 gap-y-2 sm:gap-x-2" data-deals-bo-loc="">
       <Tabs value={thamSo.kind} onValueChange={(v) => onDoi({ kind: v as KindDeal, location: null, project: null, page: 1 })}>
         <TabsList>
           <TabsTrigger value="sale">Bán</TabsTrigger>
@@ -302,7 +370,8 @@ function DealsBoLoc({ thamSo, cay, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[
         searchScope="global"
         labels={CHU_CAY}
       >
-        <CascaderTrigger aria-label="Chọn vị trí" render={<Button variant="outline" size="sm" />}>
+        {/* 390 px: tên dài cắt bằng «…» để hàng đầu giữ một dòng (AC-8); mở ô thấy đủ tên. */}
+        <CascaderTrigger aria-label="Chọn vị trí" className="max-sm:max-w-[5.9rem]" render={<Button variant="outline" size="sm" />}>
           <CascaderValue placeholder="Mọi vị trí" display="leaf" />
         </CascaderTrigger>
         <CascaderContent className="w-80">
@@ -310,6 +379,11 @@ function DealsBoLoc({ thamSo, cay, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[
             <CascaderNav>
               <CascaderInput />
             </CascaderNav>
+            {viTri ? (
+              <p data-deals-vi-tri-du className="text-muted-foreground px-3 pt-2 text-xs">
+                Đang chọn: <CascaderValue className="text-foreground inline text-clip whitespace-normal">{(chon) => chon[0]?.label}</CascaderValue>
+              </p>
+            ) : null}
             <CascaderBreadcrumb />
             <CascaderEmpty />
             <CascaderList>
@@ -329,15 +403,25 @@ function DealsBoLoc({ thamSo, cay, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[
         items={O_LOAI}
         onValueChange={(v) => onDoi({ type: v === TAT_CA ? null : String(v), page: 1 })}
       >
-        <SelectTrigger size="sm" aria-label="Loại hình"><SelectValue /></SelectTrigger>
+        <SelectTrigger size="sm" aria-label="Loại hình">
+          <SelectValue>
+            {(v: string) => v === TAT_CA
+              ? <><span className="sm:hidden">Mọi loại</span><span className="max-sm:hidden">Mọi loại hình</span></>
+              : O_LOAI.find((o) => o.value === v)?.label ?? v}
+          </SelectValue>
+        </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false}>
           <SelectGroup>
             {O_LOAI.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
           </SelectGroup>
         </SelectContent>
       </Select>
+      <DealsBoLocDacDiem thamSo={thamSo} dacDiem={dacDiem} onDoi={onDoi} />
       {coLoc && (
-        <Button variant="ghost" size="sm" onClick={() => onDoi({ location: null, project: null, type: null, page: 1 })}>Xoá bộ lọc</Button>
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+          <Button variant="ghost" size="sm" onClick={() => onDoi(XOA_LOC)}>Xoá bộ lọc</Button>
+          {dangAn.map(({ k, chu }) => <p key={k} className="text-muted-foreground text-xs tabular-nums">{chu}</p>)}
+        </div>
       )}
     </div>
   )
@@ -347,8 +431,8 @@ function DealsBoLoc({ thamSo, cay, onDoi }: { thamSo: ThamSoDeal; cay: NutViTri[
  * Thanh lọc đứng cạnh khung lỗi của danh sách. Khung lỗi chỉ tự hết khi đổi đường dẫn gốc, không hết khi đổi tham số,
  * nên đổi điều kiện ở đây tải lại cả trang để đọc lại danh sách theo điều kiện mới.
  */
-export function DealsBoLocKhiLoi({ thamSo, di = (url) => window.location.assign(url) }: { thamSo: ThamSoDeal; di?: (url: string) => void }) {
-  return <DealsBoLoc thamSo={thamSo} cay={null} onDoi={(p) => di(urlThamSoDeal({ ...thamSo, ...p }))} />
+export function DealsBoLocKhiLoi({ thamSo, dacDiem, di = (url) => window.location.assign(url) }: { thamSo: ThamSoDeal; dacDiem?: DacDiemTrang; di?: (url: string) => void }) {
+  return <DealsBoLoc thamSo={thamSo} cay={null} dacDiem={dacDiem} onDoi={(p) => di(urlThamSoDeal({ ...thamSo, ...p }))} />
 }
 
 type DealsGridProps = {
@@ -384,7 +468,11 @@ export function DealsGridTrang(props: DealsGridProps) {
 }
 
 export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, mayThu, choGhep = KHONG_CHO_GHEP, xacMinh, trang, onDoi, dangChuyen = false, taiCung, onMoNgoai }: DealsGridProps) {
-  const rows = useMemo<DealHangGhep[]>(() => tho.map((d) => (choGhep[d.offerId] ? { ...d, choGhep: choGhep[d.offerId] } : d)), [tho, choGhep])
+  const dacDiemTin = trang?.dacDiemTin
+  const rows = useMemo<DealHangGhep[]>(() => tho.map((d) => {
+    const ghep = choGhep[d.offerId], dacDiem = dacDiemTin?.[d.offerId]
+    return ghep || dacDiem ? { ...d, ...(ghep ? { choGhep: ghep } : {}), ...(dacDiem ? { dacDiem } : {}) } : d
+  }), [tho, choGhep, dacDiemTin])
   // Căn của tab «Cần xác minh» khi đếm trên toàn tập; sheet mở được cả căn chỉ có ở tab này.
   const xmRows = useMemo<DealHangGhep[] | null>(() => xacMinh?.rows ?? null, [xacMinh])
   const moDuoc = useMemo(() => (xmRows ? [...rows, ...xmRows.filter((x) => !rows.some((d) => d.offerId === x.offerId))] : rows), [rows, xmRows])
@@ -434,7 +522,7 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
   })
   const tabHien: Tab = trang ? trang.thamSo.tab : tab
   const demHien = trang ? trang.dem : dem
-  const coLocMay = Boolean(trang && (trang.thamSo.location || trang.thamSo.project || trang.thamSo.type))
+  const coLocMay = Boolean(trang && (trang.thamSo.location || trang.thamSo.project || trang.thamSo.type || LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k])))
 
   // Thứ tự chuyển căn trong sheet: đúng thứ tự đang thấy (lọc + sắp), không chỉ trang hiện tại.
   const thuTu = table.getSortedRowModel().rows.map((r) => r.original)
@@ -483,8 +571,8 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
                 </>
               ) : coLocMay ? (
                 <>
-                  <span>Không có căn nào khớp bộ lọc.</span>
-                  <Button variant="outline" size="sm" onClick={() => onDoi?.({ location: null, project: null, type: null, page: 1 })}>Xoá bộ lọc</Button>
+                  <span>{LOC_DAC_DIEM.some(({ thamSo: k }) => trang.thamSo[k]) ? "Không căn nào khớp hướng, tầm nhìn, nội thất, pháp lý đã chọn." : "Không có căn nào khớp bộ lọc."}</span>
+                  <Button variant="outline" size="sm" onClick={() => onDoi?.(XOA_LOC)}>Xoá bộ lọc</Button>
                 </>
               ) : (
                 <>
@@ -506,7 +594,7 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
       >
         <Frame variant="default" spacing="sm" className="w-full">
           <FrameHeader data-truong-loc={fields.map((f) => f.id).join(" ")} className="flex flex-row flex-wrap items-center justify-between gap-3">
-            {trang && onDoi && <div className="w-full"><DealsBoLoc thamSo={trang.thamSo} cay={trang.cay} onDoi={onDoi} /></div>}
+            {trang && onDoi && <div className="w-full"><DealsBoLoc thamSo={trang.thamSo} cay={trang.cay} dacDiem={trang.dacDiem} onDoi={onDoi} /></div>}
             <Tabs
               className="max-w-full min-w-0"
               value={tabHien}

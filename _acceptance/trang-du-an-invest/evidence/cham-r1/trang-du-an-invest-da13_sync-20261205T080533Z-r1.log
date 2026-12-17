@@ -1,0 +1,13 @@
+✔ DA13-E14/trong-fill (17.781583ms)
+✔ DA13-E14/fill-so-voi-main (14.248292ms)
+✔ DA13-E14/luot-sach (17311.052583ms)
+✔ DA13-E14/cloud-thieu-bang (2489.542792ms)
+✔ DA13-E14/che-va-soat-ro (8538.48125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28448.444625

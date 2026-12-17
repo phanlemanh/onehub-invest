@@ -26,7 +26,7 @@ if [ -z "$NGUON" ]; then
 fi
 NGUON="${NGUON:-oneinvest}"
 [[ "$NGUON" =~ ^oneinvest(_[a-z0-9_]+)?$ ]] && [[ ! "$NGUON" =~ ^oneinvest_suite_ ]] \
-  || { echo "db-thu: nguồn chép phải là oneinvest hoặc oneinvest_<…> (không phải DB thử oneinvest_suite_*), có «$NGUON»"; exit 2; }
+  || { echo "db-thu: nguồn chép phải là oneinvest hoặc oneinvest_<…> (không phải DB thử oneinvest_suite_*), có «${NGUON}»"; exit 2; }
 DOC_CHUNG=(docker exec -i -e PGPASSWORD=oneinvest -e "PGOPTIONS=-c default_transaction_read_only=on" one-invest-db
   psql -U oneinvest -h localhost -q -At -v ON_ERROR_STOP=1 -d "$NGUON")
 DAU_TEP="$(dirname "$0")/dau-luoc-do.sql"
@@ -40,10 +40,10 @@ fi
 TEN="${1:?thiếu tên DB thử}"
 [[ "$TEN" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "db-thu: tên phải dạng oneinvest_<dãy>_<việc> (không được là oneinvest)"; exit 2; }
 # Đích trùng nguồn thì dropdb/createdb xoá chính bản chép nguồn (M5: bản máy thu nhiều GB, chỉ có lại ở lượt đẩy kế).
-[ "$TEN" != "$NGUON" ] || { echo "db-thu: đích trùng nguồn chép «$NGUON» — không xoá nguồn"; exit 2; }
+[ "$TEN" != "$NGUON" ] || { echo "db-thu: đích trùng nguồn chép «${NGUON}» — không xoá nguồn"; exit 2; }
 # Bản chép DB máy thu (oneinvest_may_thu*) chỉ đường đẩy bản chép tạo: db-thu không dựng, không xoá nó, kể cả khi tệp vai máy chưa khai
 # DB_THU_NGUON (nguồn rơi về oneinvest, chặn trùng nguồn ở trên không bắt được).
-[[ ! "$TEN" =~ ^oneinvest_may_thu ]] || { echo "db-thu: «$TEN» là bản chép DB máy thu — db-thu không dựng, không xoá"; exit 2; }
+[[ ! "$TEN" =~ ^oneinvest_may_thu ]] || { echo "db-thu: «${TEN}» là bản chép DB máy thu — db-thu không dựng, không xoá"; exit 2; }
 
 # --chay-trong <lệnh…>: cụm PostGIS DÙNG MỘT LẦN cho lượt (hồ sơ db-thu-tach-khoi-cum-that). Container riêng, tên theo pid,
 # cổng ngẫu nhiên chỉ nghe 127.0.0.1, DB trống dựng từ migration như CI (scripts/ci-db-init.mjs), lệnh chạy với CI=true nên
