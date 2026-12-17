@@ -1596,6 +1596,24 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7; job nền mới và đổi lịch trên máy thu; luật rút
       tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
       API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
+79. **Gom hàng tồn vào sáu mốc MSD; giải ba mốc «phần sau»; dọn mục chờ** (17/12). Việc: chưa có mã · tên ngắn «gom hàng
+    vào sáu mốc MSD».
+    - **Lời Mạnh** (gõ ở phiên rà sáu mốc, 17/12): «Từ MSD1 -> MSD6 Kiểm tra lại deliverable của từng mốc phân tích thời
+      gian của máy từ đó xác định thời gian hoàn thành. Đứng từ các cột mốc này rà soát lại những hạng mục tồn hoặc đang
+      dang dở nhưng vẫn còn giá trị đóng góp cho mốc thì gom lại để có một kế hoạch hoàn chỉnh. Những dãy/mã nào lỗi thời
+      thì đề xuất dọn.»; sau bản rà, chọn «Làm PR lộ trình». Bản rà: `docs/plan/ra-sau-moc-msd-1712.md`.
+    - **Gom (sửa câu «giữ nguyên mốc» của mục 78):** 41 hàng vào sáu mốc. MSD1 14 hàng · MSD2 6 · MSD3 10 · MSD4 9 ·
+      MSD5 11 · MSD6 7. GT5, GT6 ở lại MS4; PB40, AC5 đang dở ở lại mốc của chúng.
+    - **Giải mốc (sửa mục 72):** MSV1-sau, MSV2-sau, MS4-sau không còn; hàng của chúng sang MSD1, MSD2, MSD3, MSD5. TT4 về
+      hàng chưa có mốc, chờ trả lời câu «kéo hay đẩy» của bản mục tiêu.
+    - **Dọn:** đóng DAZ1, DAZ2 (S09 đã thu và nạp ngoài hồ sơ của hàng) và bảy mục chờ có căn cứ trong hồ sơ đã ký hay
+      trên main (KH-KV3, NN10, HD12, OH2, DF7, RM2, GD11); TV18, ON17 ghi lại là «chưa giao, cắt thành hàng của MSD1» vì
+      hồ sơ của VH2 ghi hai việc này là hàng riêng; chín mục chờ khác trỏ điều kiện mở về hàng của MSD; 17 mục «MS5
+      đạt» ghi lại theo MS5a, MS5b, MS5c; mục chờ trùng mã NH2 đổi thành NH5.
+    - **Không đổi:** hạn của các mốc có ngày, hạng và câu giao của mọi hàng, luật an toàn. Sáu mốc MSD vẫn không gắn
+      ngày; khoảng ngày trong bản rà là ước theo giờ máy đo từ 24/11, không phải hạn.
+    - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
+      nhánh, worktree; đóng đợt đang chạy.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1618,6 +1636,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 >
 > **Từ 06/12 (mục 74):** MS3 khép (đạt 77,8%). TT2 sang MSV2-sau. MSA đổi đích thành «một đối tác tích hợp xong»:
 > Pha 1 09/12 (tích hợp được), Pha 2 13/12 (đồng bộ tăng dần); AH2 (bản chạy của data-api) vào MSA làm hàng của Pha 1.
+>
+> **Từ 17/12 (mục 79):** hàng tồn gom vào sáu mốc MSD1–MSD6 (41 hàng); ba mốc MSV1-sau, MSV2-sau, MS4-sau giải vào MSD. Bản
+> rà giờ máy và ngày ước: `docs/plan/ra-sau-moc-msd-1712.md`.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
