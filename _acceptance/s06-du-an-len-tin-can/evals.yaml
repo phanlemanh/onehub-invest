@@ -36,7 +36,7 @@ evals:
     executor: script
     cmd: config:executors.script.ds2_kho
     expected: "exit 0 trên M5, bản chép DB máy thu: một lượt resolve thật công tắc tắt (mốc, project_node không đổi), bật công tắc, hai lượt, rồi hoàn tác. Số căn có project_node = câu đếm độc lập (probes/dem-du-an-can.sql); tỉ lệ tin S06 căn hộ sống có dự án ≥ 30%; băm năm cột khác sau lượt bật = sau lượt mốc; lượt hai 0 ô; sau hoàn tác 0 căn có project_node. In thời gian bước, xung đột, số theo catalog_tier"
-    long_running: true
+    long_running: 150   # phút tối đa: bản chép DB máy thu, mốc + bật + hai lượt + hoàn tác
     paths: [pipeline/lib/du-an-can.mjs, pipeline/resolve-properties.mjs, pipeline/scripts/do-du-an-can.mjs, _acceptance/s06-du-an-len-tin-can/probes/dem-du-an-can.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
