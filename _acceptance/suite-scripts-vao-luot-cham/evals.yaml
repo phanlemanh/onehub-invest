@@ -43,6 +43,6 @@ evals:
   - id: E7
     criterion: AC-7
     executor: test
-    cmd: config:executors.test.scripts
+    cmd: "bash db/db-thu.sh oneinvest_suite_scripts --chay env CI=true bash -c 'NODE_OPTIONS=\"$(node scripts/lib/ci-can-du-lieu.mjs scripts)\" node --test scripts/*.test.mjs'"
     long_running: 60
-    expected: "node --test scripts/*.test.mjs thoát 0."
+    expected: "node --test scripts/*.test.mjs thoát 0 khi chạy như job scripts trên CI: CI=true, NODE_OPTIONS là đầu ra của ci-can-du-lieu.mjs scripts (các ca trong scripts/ci-bo-qua.json bỏ qua), trên DB của riêng lượt. CI đặt sau db-thu.sh để lượt vẫn chép DB riêng (Mạnh duyệt đổi phép đo 17/12)."
