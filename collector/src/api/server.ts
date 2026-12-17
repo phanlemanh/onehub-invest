@@ -7,6 +7,7 @@ import { SnapshotWriter, HO_SO_SCHEMA_VERSION, KENH_TIN_SCHEMA_VERSION } from ".
 // U1(9): hằng schemaVersion hai kênh S03 khai ở core/storage.ts — server không
 // khai lại giá trị, chỉ re-export cho người dùng cũ của API này.
 export { HO_SO_SCHEMA_VERSION, KENH_TIN_SCHEMA_VERSION } from "../core/storage.js";
+import { ghiLanThu, NGUON_THEO_AGENT } from "../core/lan-thu.js";
 import { DEFAULTS as MEDIA_DEFAULTS, fetchMessageMedia, parseHostSuffixes, type MediaFetchOptions } from "../core/media-fetch.js";
 import type { RawItem } from "../core/types.js";
 
@@ -110,6 +111,9 @@ export async function createAgentServer(opts: AgentServerOptions) {
   let flushAbort: AbortController | null = null;
   let duplicatesTotal = 0;
   let acceptedTotal = 0;
+  /** ZC7: hàng đợi ghi mốc lần thu per nguồn — cùng nguồn ghi tuần tự,
+   *  khác nguồn song song; test đợi qua lanThuXong(). */
+  const lanThuChain: Record<string, Promise<void>> = {};
 
   // Dedup sống qua restart (review I3): nạp id đã thấy từ stateDir
   const stateFile = opts.stateDir ? join(opts.stateDir, "agent-seen.json") : null;
@@ -203,8 +207,11 @@ export async function createAgentServer(opts: AgentServerOptions) {
       return { status: 400, body: { error: "body phải là JSON object" } };
     }
     const b = body as Partial<AgentReportBody>;
-    if (!b.agent_id || !b.group || !Array.isArray(b.messages) || b.messages.length === 0) {
-      return { status: 400, body: { error: "cần agent_id, group, messages (không rỗng)" } };
+    // ZC7 (claudedp-1712-6): messages CÓ THỂ RỖNG — lô rỗng là beat «lượt thu
+    // không có bài mới» từ nguồn (hook Zalo xả spool rỗng): không buffer gì,
+    // chỉ ghi mốc lần thu gần nhất. Lô rỗng thiếu agent_id/group vẫn 400.
+    if (!b.agent_id || !b.group || !Array.isArray(b.messages)) {
+      return { status: 400, body: { error: "cần agent_id, group, messages (mảng, có thể rỗng để beat lượt-rỗng)" } };
     }
     for (const m of b.messages) {
       if (!m || typeof m.text !== "string" || typeof m.ts !== "string") {
@@ -282,6 +289,23 @@ export async function createAgentServer(opts: AgentServerOptions) {
     }
     acceptedTotal += accepted;
     duplicatesTotal += duplicates;
+    // ZC7 (claudedp-1712-6): mốc lần thu gần nhất của nguồn — ghi cho MỌI lô
+    // hợp lệ, kể cả lô toàn tin trùng (lượt thu không có bài mới vẫn là một
+    // lượt thu). Fire-and-forget qua hàng đợi tuần tự per nguồn (mốc cùng
+    // nguồn không đảo thứ tự); agent_id lạ → không thuộc nguồn theo dõi, bỏ.
+    // Lỗi ghi chỉ ra log — tín hiệu hỏng không được che mất tin.
+    const nguonZc7 = NGUON_THEO_AGENT[b.agent_id];
+    if (nguonZc7 && opts.stateDir) {
+      lanThuChain[nguonZc7] = (lanThuChain[nguonZc7] ?? Promise.resolve())
+        .then(async () => {
+          await ghiLanThu(opts.stateDir!, nguonZc7, { tinMoi: accepted, tinTrung: duplicates, snapshotId: null });
+        })
+        .catch((err: unknown) => {
+          (opts.log ?? console.log)(
+            `lan-thu: ghi mốc nguồn ${nguonZc7} hỏng — ${err instanceof Error ? err.message : String(err)}`,
+          );
+        });
+    }
     return { status: 202, body: { accepted, duplicates } };
   }
 
@@ -493,7 +517,7 @@ export async function createAgentServer(opts: AgentServerOptions) {
     return json(r.status, r.body);
   }
 
-  return { ingest, flush, handle, stats: () => ({ accepted: acceptedTotal, duplicates: duplicatesTotal, buffered: buffer.length }), ingestHoSo: handleHoSo };
+  return { ingest, flush, handle, stats: () => ({ accepted: acceptedTotal, duplicates: duplicatesTotal, buffered: buffer.length }), ingestHoSo: handleHoSo, /** ZC7: đợi mọi mốc lần thu đang ghi (test dùng). */ lanThuXong: async () => { await Promise.all(Object.values(lanThuChain)); } };
 }
 
 export type AgentServer = ReturnType<typeof createAgentServer>;

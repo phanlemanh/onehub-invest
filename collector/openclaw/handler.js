@@ -70,6 +70,25 @@ async function postOne(key, group, message) {
   }
 }
 
+// ZC7 (claudedp-1712-6): beat «lượt thu không có bài mới» — khi xả spool mà
+// KHÔNG có tin nào (spool rỗng/chưa có thư mục) vẫn POST một lô rỗng để
+// collector ghi mốc lần thu gần nhất của nguồn. CHỈ POST tới collector API
+// tại máy (API = 127.0.0.1:9210) — tuyệt đối KHÔNG gửi gì vào nhóm hay hội
+// thoại Zalo (luật 8); không đổi cấu hình gateway/OpenClaw đang chạy.
+async function beatLanThuRong(key) {
+  try {
+    const r = await fetch(`${API}/agent-report`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({ agent_id: "openclaw-hook", group: "lan-thu-beat", messages: [] }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    await log(`lan-thu beat ${r.status}`); // một dòng mỗi lượt beat rỗng
+  } catch {
+    // collector không lên — im lặng như phần còn lại của hook
+  }
+}
+
 /**
  * Xả spool (vòng 3 claudedp-2310-5; 2410-23 claudedp):
  * - DỪNG ở file hỏng ĐẦU TIÊN (collector treo → mỗi file hết 8s; chờ tuần tự
@@ -88,10 +107,17 @@ const REJECT_4XX = new Set([400, 413, 422]);
 const SPOOL_REJECTED = join(SPOOL_DIR, "rejected");
 async function drainSpool(key) {
   let files = [];
+  let spoolRong = false;
   try {
     files = (await readdir(SPOOL_DIR)).filter((f) => f.endsWith(".json")).sort();
+    spoolRong = files.length === 0;
   } catch {
-    return; // chưa có spool
+    spoolRong = true; // chưa có spool
+  }
+  // ZC7: spool rỗng = lượt thu không có bài mới — beat để collector ghi mốc
+  if (spoolRong) {
+    await beatLanThuRong(key);
+    return;
   }
   const batDau = Date.now();
   const giuLai = new Set(); // log 'spool-held <status>' một dòng mỗi lượt

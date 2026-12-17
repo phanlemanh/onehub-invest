@@ -66,7 +66,14 @@ test("ZC6 vòng 3: khuôn log cũ ' post 202 '; drain dừng ở file hỏng đ�
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
       const bodyTxt = Buffer.concat(chunks).toString();
-      const which = (JSON.parse(bodyTxt) as { messages: Msg[] }).messages[0].text;
+      const lô = JSON.parse(bodyTxt) as { messages: Msg[] };
+      // ZC7: beat lượt-rỗng (messages rỗng) — trả 202 như server thật, không đọc tin
+      if (lô.messages.length === 0) {
+        res.writeHead(202, { "content-type": "application/json" });
+        res.end(JSON.stringify({ accepted: 0, duplicates: 0 }));
+        return;
+      }
+      const which = lô.messages[0].text;
       if (which === "spB") {
         res.writeHead(400, { "content-type": "application/json" });
         res.end(JSON.stringify({ error: "bad" }));
@@ -215,7 +222,14 @@ test("2410-23: 401 giữ lại spool (log 'spool-held <status>' MỘT dòng mỗ
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
-      const which = (JSON.parse(Buffer.concat(chunks).toString()) as { messages: Msg[] }).messages[0].text;
+      const lô = JSON.parse(Buffer.concat(chunks).toString()) as { messages: Msg[] };
+      // ZC7: beat lượt-rỗng — trả 202 như server thật
+      if (lô.messages.length === 0) {
+        res.writeHead(202, { "content-type": "application/json" });
+        res.end(JSON.stringify({ accepted: 0, duplicates: 0 }));
+        return;
+      }
+      const which = lô.messages[0].text;
       if (mode === "held" && which.startsWith("held")) {
         res.writeHead(401, { "content-type": "application/json" });
         res.end(JSON.stringify({ error: "unauthorized" }));
