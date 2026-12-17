@@ -127,8 +127,6 @@ human_signoff:
 
 ## Known limits
 
-- E7 (AC-7): lệnh đã chuyển sang khoá config `executors.test.sstl_scripts_ci` — nguyên byte chuỗi anh duyệt sáng 17/12 («Duyệt đổi E7»), phép đo không đổi, chỉ đổi chỗ viết vì kit 2.37.0 không bỏ nháy kép của cmd nội dòng (lượt ghim 17/12 thoát 127). Ghi ở decisions d-20261217T144516Z-45.
-
 ## Ngoài hợp đồng
 
 ## Analyst
@@ -149,6 +147,8 @@ none — mọi eval chạy một lượt, xác định; không eval nào có pas
 ## Iterations
 
 Round 5: E1–E7 đều đạt trên 0d30befbb685565eed7b49ffb6ef8e20b0c05064, bảy lệnh suite xanh; lịch sử các round trước nằm trong run-log.jsonl.
+
+- E7 (AC-7): lệnh đã chuyển sang khoá config `executors.test.sstl_scripts_ci` — nguyên byte chuỗi anh duyệt sáng 17/12 («Duyệt đổi E7»), phép đo không đổi, chỉ đổi chỗ viết vì kit 2.37.0 không bỏ nháy kép của cmd nội dòng (lượt ghim 17/12 thoát 127). Ghi ở decisions d-20261217T144516Z-45.
 
 
 ### Re-pin lần 1 — 2026-12-17, do BT1 bảng sáu số của nền thêm bước chỉ đo vào job scripts và một dòng miễn vào ma trận
