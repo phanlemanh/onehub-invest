@@ -158,6 +158,7 @@
     "scripts/dong-the-bo-sung-tin.test.mjs",
     "import-s09-danh-ba.test.mjs",
     "scripts/dien-tich-suy-ra-db.test.mjs",
-    "scripts/muc-gan.test.mjs"
+    "scripts/muc-gan.test.mjs",
+    "scripts/do-sync-ban-chieu.test.mjs"
   ]
 }
