@@ -1,0 +1,38 @@
+$ node --test --test-name-pattern 'VH1b-AC-4 ' scripts/canh-bao-day/cai.test.mjs
+# sha 19c188b25560e4655306f6160eee7d066f5090f9 · bắt đầu 2026-12-04T14:21:22Z · tải 8.95
+▶ VH1b-AC-4 bộ xử lý workflow
+  ▶ VH1b-AC-4 việc × issue
+    ✔ mo × có issue mở → issue comment (0.758166ms)
+    ✔ mo × không có issue mở → issue create (0.137375ms)
+    ✔ nhac × có issue mở → issue comment (0.099833ms)
+    ✔ nhac × không có issue mở → issue create (0.051916ms)
+    ✔ dong × có issue mở → issue comment + issue close (0.061042ms)
+    ✔ dong × không có issue mở → không làm gì (0.053458ms)
+    ✔ issue mở của khoá KHÁC không được dùng: mo tạo issue mới (0.079583ms)
+    ✔ hai gói mo cùng khoá liền nhau → đúng 1 issue (0.081709ms)
+    ✔ nhac khi issue đã đóng tay → tạo issue mới (0.072041ms)
+    ✔ chiều đỏ VH1b-AC-4: bản chép bỏ tra issue mở thì ca hai gói gọi «1 issue» (29.648291ms)
+  ✔ VH1b-AC-4 việc × issue (31.461208ms)
+  ▶ VH1b-AC-4 gói lệch khuôn
+    ✔ lệch: event_type khác canh-bao → thoát 1, 0 lời gọi gh (29.270375ms)
+    ✔ lệch: thiếu client_payload → thoát 1, 0 lời gọi gh (29.025375ms)
+    ✔ lệch: v khác 1 → thoát 1, 0 lời gọi gh (28.472625ms)
+    ✔ lệch: khoá lệch khuôn → thoát 1, 0 lời gọi gh (28.947875ms)
+    ✔ lệch: việc ngoài mo/nhac/dong → thoát 1, 0 lời gọi gh (34.838166ms)
+    ✔ lệch: trạng thái ngoài do/hoi → thoát 1, 0 lời gọi gh (31.814584ms)
+    ✔ lệch: nguồn khác null và khác Sdd → thoát 1, 0 lời gọi gh (29.628416ms)
+    ✔ lệch: tieu_de không phải chuỗi → thoát 1, 0 lời gọi gh (30.842375ms)
+    ✔ lệch: than không phải chuỗi → thoát 1, 0 lời gọi gh (29.930667ms)
+    ✔ lệch: than không mở đầu bằng dòng khoá → thoát 1, 0 lời gọi gh (30.447125ms)
+    ✔ docGoiTin và bộ đọc workflow cùng kết quả từng ca (10 lệch + 6 hợp lệ) (0.633042ms)
+  ✔ VH1b-AC-4 gói lệch khuôn (304.271667ms)
+✔ VH1b-AC-4 bộ xử lý workflow (335.898583ms)
+ℹ tests 21
+ℹ suites 3
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 394.357833
+__EXIT=0 · 0s

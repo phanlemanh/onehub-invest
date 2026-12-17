@@ -1,0 +1,12 @@
+▶ VH1b-AC-1 plist
+  ✔ VH1b-AC-1 plist qua plutil -lint, mỗi khoá đúng ma trận, không sentinel (10.4125ms)
+  ✔ chiều đỏ VH1b-AC-1: StartInterval 600 thì ca đỏ gọi «StartInterval» (21.157708ms)
+✔ VH1b-AC-1 plist (31.9865ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.783459

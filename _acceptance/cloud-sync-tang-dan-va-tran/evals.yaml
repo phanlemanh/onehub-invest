@@ -1,0 +1,98 @@
+schema_version: 1
+feature_slug: cloud-sync-tang-dan-va-tran
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_test
+    long_running: 40
+    expected: "exit 0; ca HT10-AC-1/* trong cụm PostGIS dùng một lần (bộ đồ thử HT47: DB lượt = máy thu, DB «cloud» nắn theo catalog ghim): lượt trọn rồi đổi đúng N dòng (thêm, sửa, cho nghỉ) → staging nhận đúng N dòng và đúng số khoá xoá, sau tráo băm theo khoá của mọi bảng FILL hai phía bằng nhau; lượt tăng dần thứ hai trên dữ liệu không đổi nạp 0 dòng. Chiều đỏ: bỏ dòng sửa khỏi tập đổi (đột biến so băm) thì ca «sửa» đỏ nêu bảng và khoá lệch"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs, db/migrations/*cloud_sync_ledger*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_test
+    expected: "exit 0; ca HT10-AC-2/*: tin nghỉ có dòng con property_offers, offer_price_rank → con rời «cloud» cùng cha, không lỗi khoá ngoại; bảng giữ-chỗ (theo catalog) đi ON CONFLICT DO UPDATE, dòng đang bị bảng ngoài FILL tham chiếu vẫn còn. Chiều đỏ: đảo thứ tự xoá (cha trước con) thì ca đỏ với lỗi khoá ngoại"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_che
+    expected: "exit 0; (a) node --test pipeline/lib/che-nguoi-ban.test.mjs: bộ ca biên viết tay (biến thể ≥ 4 ký tự giữa chữ, biến thể ngắn đứng riêng và dính chữ, cụm nhiều từ nối bằng gạch ngang, gạch dưới, khoảng trắng đôi, chữ có dấu) cho cùng quyết định NULL với maskedSourceExpr chạy trên Postgres; (b) --doi-chieu trên DB máy thu, BEGIN READ ONLY: 168.590 tin, tập dòng bị che hai cột bằng nhau hai phía (0 lệch), in số tên, số SĐT bị che. Chiều đỏ: bỏ luật «đứng riêng một từ» cho biến thể ngắn thì ca biên đỏ nêu giá trị mẫu"
+    paths: [pipeline/lib/che-nguoi-ban.mjs, pipeline/lib/che-nguoi-ban.test.mjs, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_test
+    expected: "exit 0; ca HT10-AC-4/*: tráo xong → sổ mang băm mới; tráo ném lỗi (móc thử) → sổ không đổi một dòng (băm cả sổ trước, sau); đứt kết nối sau khi gửi câu tráo → sổ hỏng, lượt kế chạy kiểu tron; sổ rỗng → lượt kiểu tron. Chiều đỏ: ghi sổ trước tráo thì ca «tráo lỗi» đỏ"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_test
+    expected: "exit 0; ca HT10-AC-5/*: giờ đối soát (tiêm đồng hồ 03:00 giờ VN, lượt đầu trong ngày) và cờ --tron chạy đường tráo trọn; một dòng «cloud» sửa tay giữa hai lượt được kéo về bằng máy thu sau lượt trọn, sổ dựng lại; lượt thứ hai trong cùng ngày sau 03:00 là tang-dan"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_test
+    expected: "exit 0; ca HT10-AC-6/*: trần nhỏ (biến môi trường) vượt ở pha đọc → SYNC FAIL [tran] nêu pha, thoát 1, sync_stage.rows của lượt 0 dòng, cloud-sync-swap.json ket_cuc qua-tran; móc thử giữ giao dịch tráo quá phần trần còn lại → Postgres lùi, «cloud» bằng bản trước (băm), sổ không đổi; thân tráo K câu ngắn, mỗi câu dưới phần trần còn lại, tổng vượt → lùi, ket_cuc qua-tran; đối chứng dương: cùng K câu tổng dưới trần → COMMIT. Chiều đỏ: bỏ khối DO (gửi nhiều câu rời) thì ca K câu đỏ vì COMMIT"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_chan
+    expected: "exit 0; (a) node --test pipeline/sync-cloud.test.mjs pipeline/scripts/sync-cloud-pii.test.mjs pipeline/scripts/soat-tang-a.test.mjs xanh (hồi quy bộ chặn); (b) ca HT10-AC-7/* trong cụm thử: dòng đổi cấy tên nguồn → dừng trước khi gửi, 0 dòng staging; mã S16 trong dòng đổi → dừng; cột ngoài CLOUD_ALLOW trên «cloud» → dừng; anon đọc được → dừng; xoá > 50 % số dòng sổ của một bảng → dừng chặn tụt; leak gate chạy sau tráo tăng dần (đếm lời gọi)"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs, pipeline/sync-cloud.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht10_tt1
+    expected: "exit 0; node --test scripts/thuoc-dang-den-invest.test.mjs xanh, có ca mới đọc đoạn log trộn dòng «sync xong … kieu tang-dan» và «kieu tron» với dòng cũ: số lượt đọc được bằng số dòng sync xong có giờ, SYNC FAIL [tran] không được tính; ca HT10-AC-8 trong sync-cloud.test.mjs ghim khuôn dòng runMain in ra. Chiều đỏ: đổi phần đầu dòng (bỏ «(run …)») thì ca TT1 đỏ"
+    paths: [pipeline/sync-cloud.mjs, scripts/thuoc-dang-den-invest.test.mjs, pipeline/sync-cloud.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ht10_nhip
+    expected: "exit 0; node --test scripts/cloud-sync-nhip.test.mjs: cloud-sync.sh với node giả ghi thứ tự gọi — dấu bước phụ mới hơn 15′ → chỉ sync-cloud chạy; dấu cũ, vắng hay không phải số → bốn bước phụ + khối đo chạy; một bước hỏng → mã thoát là mã hỏng đầu tiên, các bước sau vẫn chạy; scripts/job-exit.test.mjs và scripts/cloud-sync-do.test.mjs vẫn xanh"
+    paths: [scripts/cloud-sync.sh, scripts/cloud-sync-nhip.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.ht10_kho
+    expected: "exit 0 trên DB máy thu, chỉ đọc, không một lời gọi cloud: lượt khô trọn (--kho --do-toc) dựng sổ tạm trong thư mục tạm (không ghi bảng sổ thật) xong ≤ 120 s; lượt khô tăng dần ngay sau trên sổ ấy xong ≤ 60 s, in số dòng đổi theo bảng và thời lượng từng pha; tính lại trọn offer_price_rank chỉ đổi computed_at, run_id không làm tăng số dòng đổi; thoát 1 khi vượt một trong hai ngưỡng, nêu pha"
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/che-nguoi-ban.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ht10_do_nhip
+    expected: "exit 0; node --test scripts/do-nhip-cloud-sync.test.mjs trên đoạn log THẬT cắt từ pipeline/logs/cloud-sync.log (không soạn tay, như ca của TT1) cộng dòng kieu tang-dan sinh bằng runMain thật: số lượt, p50/p90 thời lượng và khoảng cách, SYNC FAIL theo pha khớp đếm grep độc lập; đoạn log hôm nay (lượt trọn ~37′ một lượt) → thoát 1 nêu p50 khoảng cách; đoạn lượt tăng dần cách 2′ → thoát 0. Đối chứng hai chiều trên cùng bộ đếm"
+    paths: [scripts/do-nhip-cloud-sync.mjs, scripts/do-nhip-cloud-sync.test.mjs, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/lib/che-nguoi-ban.mjs, pipeline/lib/dong-json.mjs]
+    expected: "exit 0; nhánh đổi tệp pipeline trong vùng nên suite-neu-doi kích pipeline_that; mọi ca dữ liệu thật của ci-bo-qua chạy trên bản chép, `ℹ fail 0` — lượt tăng dần, sổ băm và che JS không làm đỏ ca nào dùng dữ liệu thật. Eval trỏ đúng chuỗi lệnh suite để vòng chấm nhận long_running (suite 49–59′ quá trần chờ 30′ của tác tử chấm)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

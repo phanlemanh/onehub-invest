@@ -42,6 +42,17 @@ const MONG = {
   S17: { family: "stock", cadence_hours: null, status: "draft", real_name: null, source_ids: [] },
 };
 
+/** Bảng mong đợi của sổ hiện hành: MONG (122), mã 140 chạm lấy nhịp của 140, rồi 149 (NK5) khi sổ đã áp — nhận biết bằng bảng
+ * danh bạ của S09; 149 đòi S09 đúng hai bảng, S07 nhịp 48 khi đang thu. */
+export function mongHienHanh(rows, da140) {
+  const mong = Object.fromEntries(Object.entries(MONG).map(([k, v]) => [k, da140[k] ? { ...v, cadence_hours: da140[k].cadence_hours } : v]));
+  if (rows.find((r) => r.code === "S09")?.stg_tables?.includes("stg_s09_danh_ba")) {
+    mong.S09 = { ...mong.S09, stg_tables: ["stg_s09_item", "stg_s09_danh_ba"] };
+    if (rows.find((r) => r.code === "S07")?.status === "active") mong.S07 = { ...mong.S07, cadence_hours: 48 };
+  }
+  return mong;
+}
+
 /** Hai cột tầng A của sổ nguồn (ADR-0007): trên bản chép máy thu chúng mang giá trị thật, không so với bảng mong đợi. */
 export const COT_TANG_A = ["real_name", "source_ids"];
 
@@ -124,6 +135,14 @@ describe("NK-AC-1 migration 122", () => {
     await c?.end();
     c = null;
   });
+  /** Nhịp của 140 khi DB lượt đã có cột slo_hours, ngược lại rỗng. */
+  const doc140NeuCo = async () => {
+    const { rows: [{ co140 }] } = await c.query(
+      `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+                        AND table_name = 'source_registry' AND column_name = 'slo_hours') AS co140`,
+    );
+    return co140 ? boDoc.nhip140() : {};
+  };
 
   test("NK-AC-1 năm cột, CHECK và giá trị từng mã đúng bảng viết trước", async (t) => {
     if (needDb(t)) return;
@@ -145,12 +164,8 @@ describe("NK-AC-1 migration 122", () => {
     );
     const rows = (await c.query(SO)).rows;
     // HT48: bản chép từ máy thu đã áp 140 thì nhịp S02 là của 140 (24) — mã 140 chạm lấy nhịp của 140, còn lại của 122.
-    const { rows: [{ co140 }] } = await c.query(
-      `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
-                        AND table_name = 'source_registry' AND column_name = 'slo_hours') AS co140`,
-    );
-    const da140 = co140 ? boDoc.nhip140() : {};
-    const mong = Object.fromEntries(Object.entries(MONG).map(([k, v]) => [k, da140[k] ? { ...v, cadence_hours: da140[k].cadence_hours } : v]));
+    const da140 = await doc140NeuCo();
+    const mong = mongHienHanh(rows, da140);
     const boTangA = coTangA(rows);
     if (boTangA) t.diagnostic(`bản chép máy thu: bỏ so tầng A — ${Object.entries(oBoSo(rows, mong)).map(([ma, n]) => `${ma} ${n} ô`).join(", ")}`);
     else t.diagnostic("DB lượt không có giá trị tầng A: so đủ mọi cột");
@@ -162,7 +177,7 @@ describe("NK-AC-1 migration 122", () => {
     assert.deepEqual(rows.map((r) => r.code).filter((x) => !truoc.includes(x)).sort(), ["S09", "S17"].filter((x) => !truoc.includes(x)));
     // Bộ đọc test (so-nguon-122.mjs) ra cùng nhịp với sổ thật sau áp — test khác đọc nhịp qua nó.
     const doc = nhip122();
-    for (const r of rows) if (doc[r.code] && !da140[r.code]) assert.equal(doc[r.code].cadence_hours, r.cadence_hours, `${r.code}: bộ đọc 122 lệch sổ`);
+    for (const r of rows) if (doc[r.code] && !da140[r.code] && mong[r.code].cadence_hours === MONG[r.code].cadence_hours) assert.equal(doc[r.code].cadence_hours, r.cadence_hours, `${r.code}: bộ đọc 122 lệch sổ`);
     assert.deepEqual(cadenceMap122(), { S01: 192, S02: 840, S03: 72, S05: 96, S06: 36, S08: 192, S09: 192, S10: 192, S11: 192, S16: 192 });
   });
 
@@ -203,18 +218,26 @@ describe("NK-AC-1 migration 122", () => {
   test("chiều đỏ NK-AC-1: bảng mong đợi lệch một nhịp thì ca đỏ gọi tên mã", async (t) => {
     if (needDb(t)) return;
     const rows = (await c.query(SO)).rows;
-    const lech = { ...MONG, S06: { ...MONG.S06, cadence_hours: 12 } };
+    const mong = mongHienHanh(rows, await doc140NeuCo());
+    const lech = { ...mong, S06: { ...mong.S06, cadence_hours: 12 } };
     const boTangA = coTangA(rows);
     assert.deepEqual(soVoiMong(rows, lech, { boTangA }), ["S06: cadence_hours lệch bảng mong đợi"]);
+    // Dựng lại lỗi cũ: so với bảng 122 trần khi sổ đã áp 140 thì S02 phải đỏ; sổ tụt về nhịp cũ 840 thì bảng hiện hành cũng bắt.
+    if (Object.keys(await doc140NeuCo()).length) {
+      const tho = { ...MONG, S09: mong.S09, S07: mong.S07 };
+      assert.deepEqual(soVoiMong(rows, tho, { boTangA }), ["S02: cadence_hours lệch bảng mong đợi"]);
+      const tut = rows.map((r) => (r.code === "S02" ? { ...r, cadence_hours: 840 } : r));
+      assert.deepEqual(soVoiMong(tut, mong, { boTangA }), ["S02: cadence_hours lệch bảng mong đợi"]);
+    }
     // HT48: trên bản chép máy thu, đổi một cột KHÔNG thuộc tầng A của S09 thì ca vẫn đỏ gọi tên.
     const dotS09 = rows.map((r) => (r.code === "S09" ? { ...r, status: r.status === "active" ? "draft" : "active" } : r));
-    assert.deepEqual(soVoiMong(dotS09, MONG, { boTangA: true }).filter((x) => x.startsWith("S09")), ["S09: status lệch bảng mong đợi"]);
+    assert.deepEqual(soVoiMong(dotS09, mong, { boTangA: true }).filter((x) => x.startsWith("S09")), ["S09: status lệch bảng mong đợi"]);
     // Bộ đọc 122 trên bản đột biến (S05 96 → 12) ra số đột biến — bộ đọc thật sự đọc tệp, không trả hằng.
     const dot = doc122().replace("('S05', 'flow',  96)", "('S05', 'flow',  12)");
     assert.notEqual(dot, doc122(), "đột biến không đổi gì");
     assert.equal(cadenceMap122(dot).S05, 12);
     // Thiếu dòng S09 thì đỏ gọi tên.
-    assert.deepEqual(soVoiMong(rows.filter((r) => r.code !== "S09"), MONG, { boTangA }), ["S09: không có dòng"]);
+    assert.deepEqual(soVoiMong(rows.filter((r) => r.code !== "S09"), mong, { boTangA }), ["S09: không có dòng"]);
   });
 });
 

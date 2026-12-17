@@ -6,6 +6,12 @@
  * Bảng `media_public` là bảng GIẢ LẬP theo khuôn design §2.1 (Hỏi-1): test tự dựng, tự dọn; lược đồ mẫu và migration không
  * đổi. Mỗi ca gom mọi ô lệch rồi fail một lần; thông điệp ghim «PB4 …» để probe chiều đỏ (pha.mjs) đọc. Thông điệp không
  * bao giờ in host nguồn.
+ *
+ * Từ migration 157 (AC1 anh-tin-cong-khai) DB có bảng `media_public` THẬT, có khoá ngoại `media_anh_kiem_public_fk` trỏ vào —
+ * test không DROP/CREATE nó nữa (HT61 lần đầu chạy ca này trên CI và vấp «cannot drop table media_public», 09/12). Bảng giả
+ * nằm trong schema riêng `pb4_thu`, đứng trước `public` trong search_path (PGOPTIONS, đặt TRƯỚC khi nạp client) nên che bảng
+ * thật. Riêng ô «bảng vắng» (AC-3 a) dời bảng thật sang schema `pb4_cat` bằng ALTER … SET SCHEMA (GS phán 09/12) —
+ * không xoá dòng, không bỏ ràng buộc, khoá ngoại trỏ theo bảng nên giữ nguyên — rồi after() dời về `public`, xoá hai schema.
  */
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -20,6 +26,8 @@ delete process.env.DATA_API_KEYS;
 delete process.env.LISTING_KEY_SECRET;
 process.env.NODE_ENV = "test";
 const ENV_GOC = process.env.MEDIA_PUBLIC_BASE_URL;
+// Bảng giả ở schema riêng đứng trước public — phải đặt trước khi nạp client (pg đọc PGOPTIONS lúc mở kết nối).
+process.env.PGOPTIONS = `${process.env.PGOPTIONS ?? ""} -c search_path=pb4_thu,public`.trim();
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -57,20 +65,39 @@ const loiChon: string[] = [];
 type DongAnh = { media_key: string; nguon: string; khoa: string; order: number; object_key: string; w: number | null; h: number | null };
 const HOP: DongAnh[] = [];
 
+/** Dời bảng thật (migration 157) ra khỏi search_path / về chỗ cũ — không xoá dòng, không bỏ ràng buộc. */
+async function giauBangThat() {
+  // Rào lần hai, ngay trước lệnh dời: chỉ DB của riêng lượt (rào đầu tệp chặn từ DATABASE_URL, rào này hỏi chính DB).
+  const { rows: db } = await pool.query(`SELECT current_database() AS d`);
+  if (!/^oneinvest_suite_[a-z0-9_]+$/.test(String(db[0]?.d))) {
+    throw new Error(`PB4 từ chối dời bảng media_public: DB «${String(db[0]?.d)}» không phải DB lượt oneinvest_suite_*`);
+  }
+  const { rows } = await pool.query(`SELECT to_regclass('public.media_public') IS NOT NULL AS co`);
+  if (!rows[0]?.co) return;
+  await pool.query(`CREATE SCHEMA IF NOT EXISTS pb4_cat`);
+  await pool.query(`ALTER TABLE public.media_public SET SCHEMA pb4_cat`);
+}
+async function traBangThat() {
+  const { rows } = await pool.query(`SELECT to_regclass('pb4_cat.media_public') IS NOT NULL AS co`);
+  if (rows[0]?.co) await pool.query(`ALTER TABLE pb4_cat.media_public SET SCHEMA public`);
+  await pool.query(`DROP SCHEMA IF EXISTS pb4_cat`);
+}
 async function dungBang(dong: DongAnh[]) {
-  await pool.query(`DROP TABLE IF EXISTS media_public`);
-  await pool.query(`CREATE TABLE media_public (
+  await pool.query(`CREATE SCHEMA IF NOT EXISTS pb4_thu`);
+  await pool.query(`DROP TABLE IF EXISTS pb4_thu.media_public`);
+  await pool.query(`CREATE TABLE pb4_thu.media_public (
     media_key text PRIMARY KEY, originating_system_name text NOT NULL, resource_record_key text NOT NULL,
     media_order int, object_key text NOT NULL, image_width int, image_height int)`);
   for (const d of dong) {
     await pool.query(
-      `INSERT INTO media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
+      `INSERT INTO pb4_thu.media_public (media_key, originating_system_name, resource_record_key, media_order, object_key, image_width, image_height)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [d.media_key, d.nguon, d.khoa, d.order, d.object_key, d.w, d.h],
     );
   }
 }
-const boBang = () => pool.query(`DROP TABLE IF EXISTS media_public`);
+/** Bỏ bảng giả (dọn giữa các ca). Ô «bảng vắng» (AC-3 a) gọi thêm giauBangThat(). */
+const boBang = () => pool.query(`DROP TABLE IF EXISTS pb4_thu.media_public`);
 function datGoc(v: string | undefined) {
   if (v === undefined) delete process.env.MEDIA_PUBLIC_BASE_URL;
   else process.env.MEDIA_PUBLIC_BASE_URL = v;
@@ -119,9 +146,17 @@ before(async () => {
 });
 
 after(async () => {
-  await boBang();
-  datGoc(ENV_GOC);
-  await pool.end();
+  // Chạy cả khi ca đỏ; dời bảng thật về public kể cả khi bỏ schema giả lỗi (dời về chịu được bảng đã ở public).
+  try {
+    await pool.query(`DROP SCHEMA IF EXISTS pb4_thu CASCADE`);
+  } finally {
+    try {
+      await traBangThat();
+    } finally {
+      datGoc(ENV_GOC);
+      await pool.end();
+    }
+  }
 });
 
 /** Mảng ảnh kỳ vọng của một tin theo các dòng hợp lệ và một gốc. */
@@ -321,7 +356,10 @@ test("PB4-AC-3 đóng khi thiếu", async () => {
   for (const o of O) {
     so++;
     if (o.bang) await dungBang(HOP);
-    else await boBang();
+    else {
+      await boBang();
+      await giauBangThat(); // ô a: bảng thật (157) cũng phải vắng — dời về ở after()
+    }
     datGoc(o.goc);
     for (const x of await anhBonTin()) {
       if (x.status !== 200 || x.media !== null) {

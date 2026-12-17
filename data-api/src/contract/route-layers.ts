@@ -24,9 +24,16 @@ export const DATA_LAYERS = {
 export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /health": "none",
   "GET /openapi.json": "none",
+  "GET /docs": "none",
+  "GET /docs/quickstart": "none",
+  "GET /docs/authentication": "none",
+  "GET /docs/reference": "none",
+  "GET /docs/*": "none",
   "GET /v1/markets/:id/insights": "none",
   "ALL /v1/deals/*": "none",
   "ALL /v1/asset-stats/*": "none",
+  // PB28: đường tài khoản (xem ACCOUNT_ROUTES dưới) — không mang dữ liệu BĐS, vẫn đòi khoá.
+  "GET /v1/me": "none",
   "GET /v1/markets": "L0",
   "GET /v1/markets/:id": "L0",
   "GET /v1/markets/:id/submarkets": "L0",
@@ -34,11 +41,21 @@ export const ROUTE_LAYERS: Readonly<Record<string, DataLayer>> = {
   "GET /v1/properties/lookup": "L0",
   "GET /v1/properties/:upi": "L0",
   "GET /v1/properties/:upi/units/:unitKey": "L0",
+  "GET /v1/projects": "L0",
+  "GET /v1/projects/:id": "L0",
   "GET /v1/price-stats": "L1",
   "GET /v1/coverage": "L1",
   "GET /v1/listings": "L2",
   "GET /v1/listings/:listingKey": "L2",
 };
+
+/**
+ * Đường tài khoản (PB28, hồ sơ data-api-v1-me): đường về CHÍNH khoá đang gọi, không mang dữ liệu BĐS — lớp `none` nhưng vẫn
+ * đòi khoá, và KHÔNG ăn vào hạn mức lượt gọi (Hỏi-1, Mạnh duyệt 12/12). Nguồn DUY NHẤT của ngoại lệ ấy: middleware `quota`
+ * so nguyên khoá route (`routeKey` do `routeLayer` ghi) với tập này — không so chuỗi đường dẫn — và `/openapi.json` đọc nó
+ * để giữ yêu cầu khoá. Mọi phần tử phải có lớp `none` trong `ROUTE_LAYERS` (test v1-me.test.ts).
+ */
+export const ACCOUNT_ROUTES: ReadonlySet<string> = new Set(["GET /v1/me"]);
 
 /** Thân trả về khi một đường chưa khai lớp (thông điệp ghim — không nêu đường, không nêu khoá). */
 export const ROUTE_LAYER_NOT_DECLARED = {

@@ -1,0 +1,15 @@
+$ node --test --test-name-pattern 'VH1b-AC-1 ' scripts/canh-bao-day/cai.test.mjs
+# sha 19c188b25560e4655306f6160eee7d066f5090f9 · bắt đầu 2026-12-04T14:21:20Z · tải 9.03
+▶ VH1b-AC-1 plist
+  ✔ VH1b-AC-1 plist qua plutil -lint, mỗi khoá đúng ma trận, không sentinel (11.801083ms)
+  ✔ chiều đỏ VH1b-AC-1: StartInterval 600 thì ca đỏ gọi «StartInterval» (23.849375ms)
+✔ VH1b-AC-1 plist (36.103125ms)
+ℹ tests 2
+ℹ suites 1
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.02475
+__EXIT=0 · 0s

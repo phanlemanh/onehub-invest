@@ -1,7 +1,7 @@
 import { pool } from "../db/client.js";
 
 /**
- * Mã thị trường cũ → mã mới. Migration 064 của onehub-invest đổi 32 thị trường cấp tỉnh từ mã dài
+ * Mã thị trường cũ → mã mới. Migration 064 của kho dữ liệu nguồn đổi 32 thị trường cấp tỉnh từ mã dài
  * `vn-(thanh-pho|tinh)-<x>` sang `vn-<x>`; lời gọi mang mã dài vẫn trả như gọi bằng mã mới.
  * Bản chép của `app/src/lib/ma-thi-truong.ts` — gói này đứng riêng nên không import chéo.
  */

@@ -61,7 +61,7 @@ evals:
     criterion: AC-9
     executor: script
     cmd: config:executors.script.tt1_e9
-    expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc: có số S03 và S06 ở ≥ 5 ngày trọn, xong dưới 120 s; lượt hai --ngay 2026-11-26: p50 và n của S03 trong 796′/111 ± 10%, S06 trong 514′/3.452 ± 10%, thiếu mốc ≤ 1% n (số nền hiệu lực tới 07/12; quá hạn thì so với câu nền chạy lại lúc chấm). Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»"
+    expected: "exit 0 (eval tự phán, không theo mã thoát của lệnh đo vì số thật đang đỏ); chạy lệnh mặc định trên DB máy thu, chỉ đọc: có số S03 và S06 ở ≥ 5 ngày trọn, xong dưới 120 s; lượt hai --ngay 2026-11-26: p50 và n của S03 trong 70,2′/99 ± 10% (chụp lại 06/12 theo định nghĩa mốc mới, sổ d-20261205T110030Z-21), S06 trong 514′/3.452 ± 10%, thiếu mốc ≤ 1% n (số nền hiệu lực tới 07/12; quá hạn thì so với câu nền chạy lại lúc chấm). Buộc DB máy thu (Mac mini). Chiều đỏ: chạy với --so-ngay 0 → eval đỏ ghim «thiếu ngày trọn»"
     paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10

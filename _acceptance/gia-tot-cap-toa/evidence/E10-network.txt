@@ -1,0 +1,12 @@
+=== requests ===
+### Result
+44. [GET] http://localhost:3471/api/zalo-media?snapshot=hanoi__zalo-agent__2026-12-01T022742134&file=media%2F5e61c77565a6a340.jpg => [404] Not Found
+
+Note: 43 static requests not shown, run with --static option to see them.
+
+=== console (error) ===
+### Result
+Total messages: 4 (Errors: 1, Warnings: 1)
+Returning 1 messages for level "error"
+
+[ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3471/api/zalo-media?snapshot=hanoi__zalo-agent__2026-12-01T022742134&file=media%2F5e61c77565a6a340.jpg:0

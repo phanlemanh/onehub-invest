@@ -200,6 +200,22 @@ vi phạm nguyên tắc dưới → dời về đúng nhà trước khi merge.
 | B — Mã (`S01`…) | internal | API/MCP `/api/v1/*` + mọi trang `/ops/**` |
 | A — Tên thật | secret | `/ops/sources` (role admin) + máy local — không rời máy chủ |
 
+### Mặt 3 — TÀI LIỆU NHÀ PHÁT TRIỂN của data-api (`vnre.io/docs`, 2026-12-12)
+
+- **Quyết định**: ROADMAP §3 mục 76 (Mạnh chốt 12/12 00:15:58Z «Theo khuyến nghị»); sửa đổi luật 9 của `AGENTS.md`.
+- **Khán giả**: lập trình viên của khách API (đối tác, nội bộ) — đọc cách tích hợp, không đọc dữ liệu.
+- **Phạm vi hẹp**: CHỈ trang tài liệu TĨNH, công khai, không đăng nhập, không gọi DB lúc phục vụ. Trang tra cứu sinh từ
+  `/openapi.json` (Scalar hoặc Redoc) để không lệch mã. Không phải cổng thứ ba của `app/`: không route nào trong `app/`, không
+  dùng shell, nav hay thành phần của Invest/Ops.
+- **Nơi ở**: trong `data-api/`, chung project Vercel của data-api; tên miền `vnre.io`, đường `/docs/**`. Vì `data-api/` được đẩy
+  nguyên sang kho công khai, mọi chữ trên trang theo luật của `data-api/CLAUDE.md`: nguồn chỉ gọi bằng mã `S0x`, không tên nguồn
+  thật, không ví dụ chứa ngày sinh, giới tính, mã tài khoản Zalo, tin S02, S08.
+- **Đợt 1** (chín trang): Tổng quan · Bắt đầu nhanh · Xác thực · Tra cứu API · Lớp dữ liệu và hạn mức · Mã lỗi · Nhật ký thay đổi
+  và phiên bản · Điều khoản và chính sách dữ liệu · Trạng thái. Khách tự xem lớp, hạn mức, lượt dùng hôm nay bằng đường API
+  `/v1/me` (khoá của chính mình), không bằng trang có đăng nhập.
+- **Chưa thuộc mặt này**: bảng điều khiển có đăng nhập cho khách (Khoá của tôi, Lượt dùng, Gói và thoả thuận) — giai đoạn 2,
+  cần quyết cách đăng nhập. Cấp khoá vẫn chỉ ở `/ops/api-clients` (owner, mục 65 câu 3).
+
 ### Cổng 3 — ADMIN (dự phòng, CHƯA dựng)
 
 Chỉ tách khi có ≥2 role thật (ví dụ ops người vs sysadmin). Khi đó gom các trang
@@ -217,7 +233,8 @@ accounts/keys/billing từ Ops ra `/admin/**`. Ghi nhận ở đây để tránh
    cho collection (`/ops/collections`), số ít cho detail (`/listing/abc`).
 3. **Auth**: `/ops/**` = middleware auth + (sau này) role `ops`. Mọi thứ dưới
    `/vn/**`, `/listing/**` mặc định công khai. Không route nội bộ nào được nằm
-   ngoài `/ops`.
+   ngoài `/ops`. Ngoại lệ có tên duy nhất ngoài `app/`: mặt tài liệu tĩnh của data-api ở `vnre.io/docs` (Mặt 3, ROADMAP §3
+   mục 76) — công khai, không đăng nhập, không trang nội bộ.
 4. **Nav tách riêng**: Invest Portal không hiển thị link Ops trong nav chính
    (chỉ footer dạng "Nội bộ"). Ops nav không trỏ về trang marketing.
 5. **Đặt tên hiển thị**: code/URL tiếng Anh; UI tiếng Việt theo `CONTEXT.md`
@@ -269,3 +286,4 @@ accounts/keys/billing từ Ops ra `/admin/**`. Ghi nhận ở đây để tránh
 | Theo dõi/điều hành thu thập & agent | Ops | `/ops/…` |
 | Xem trước component ReUI | Ops | `/ops/design` |
 | Thêm API cho agent/máy | (không phải GUI) | `/api/v1/…` — chuẩn hoá bởi ADR-0007/DCA (OpenAPI + RBAC scope) |
+| Viết tài liệu cho lập trình viên của khách API | Mặt 3 — tài liệu data-api | `vnre.io/docs/…` (tệp tĩnh trong `data-api/`) |

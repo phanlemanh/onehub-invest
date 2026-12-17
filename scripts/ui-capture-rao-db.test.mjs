@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
-const DB_THU = "postgres://u:p@127.0.0.1:59999/oneinvest_suite_x";
+const DB_THU = "postgres://127.0.0.1:59999/oneinvest_suite_x";
 const OPS = "http://localhost:3999/ops/review";
 const LOI_VAO = ["ui-capture.sh", "ui-capture-login.mjs"];
 const doc = (ten) => readFileSync(path.join(SCRIPTS, ten), "utf8");

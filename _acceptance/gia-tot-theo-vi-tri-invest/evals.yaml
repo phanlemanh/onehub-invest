@@ -1,0 +1,129 @@
+schema_version: 1
+slug: gia-tot-theo-vi-tri-invest
+# Mọi ca của app/tests/gia-tot-theo-vi-tri-invest.test.tsx mang tiền tố «CG14-AC-<n> »; một lệnh chạy cả tệp.
+# Fixture: dòng hạng CHÈN THẲNG vào offer_price_rank của lược đồ tạm để ghim từng ô ma trận (bên ghi 422 không đổi ở hàng này, CG10 đo
+# nó); bên đọc đo thật loader → HTML; tập tin và chuỗi kỳ vọng viết tay trước, mỗi ô ma trận một assert. Bản đột biến ghi ra app/tests/_cg14-mut/.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offers-region.tsx, app/src/components/listing/offer-filter-query.ts, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Lược đồ tạm có ba dự án có tin giá tốt (một nút không tên) và một dự án chỉ có tin không nhãn: getOfferDealProjects trả đúng danh sách viết tay (hai dự án có tên, sắp theo tên, số tin trước gom đúng từng dự án); HTML chế độ giá tốt có trường «Dự án» với hai lựa chọn và mô tả «{N} căn giá tốt»; HTML chế độ thường không có trường «Dự án». Đối chứng dương: dự án không tên có tin giá tốt thật trong fixture. Đối chứng đỏ: bản sao loader bỏ điều kiện tên nút thì ca đỏ, thông điệp nêu mã nút."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offer-filter-query.ts, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Ma trận viết trước: {một dự án · hai dự án · mã lạ «abc» · mã âm · mã có thật không có tin giá tốt · mã của thị trường khác} × không lọc khác, và một dự án × mỗi bộ lọc phường, loại hình, giá, diện tích, phòng ngủ, có số, ẩn cần xác minh (một ô mỗi bộ), cộng ô giá + diện tích + hai dự án: thứ tự mã tin, tổng và số trên công tắc bằng danh sách viết tay từng ô. Người bán có tin giá tốt ở hai dự án: project=A, project=B, project=A,B mỗi ô bằng danh sách viết tay (lọc trước gom). Tham số trang về 1 khi đổi dự án (queryFromOfferFilters). Đối chứng đỏ: (a) bản sao whereOf bỏ điều kiện dự án thì ô một dự án đỏ; (b) bản sao đánh lệch chỉ số tham số dự án thì ô giá + diện tích đỏ; thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/lib/offers-public.ts, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Trong một dự án có tin «Cần xác minh», hai tin cùng mức dưới trung vị và mức khác nhau: thứ tự ở «Giá tốt nhất» và ở từng kiểu sắp còn lại bằng danh sách viết tay (cần xác minh cuối; mức giảm dần; cùng mức mã tăng dần). Đối chứng đỏ: bản sao đảo chiều mức thì ca đỏ nêu kiểu sắp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/**, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Chế độ thường với và không có project=<id>: ảnh chụp thẻ (mã, thứ tự, tổng, công tắc, tập Badge, dòng vị trí) giống nhau từng phần tử và bằng danh sách viết tay chụp trên main trước hàng; bật deal=1 với cùng URL thì lọc dự án áp. Đối chứng đỏ: bản sao whereOf áp dự án cả khi deal tắt thì ca đỏ nêu mã tin bị mất."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: ui-observed
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/components/listing/offers-region.tsx, app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offer-filter-query.ts, app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Dự án rỗng sau lọc giá: HTML có «Chưa có căn giá tốt ở {tên dự án}» và nút «Xem mọi dự án» trỏ URL không có project; hai dự án rỗng: «ở các dự án đã chọn»; mã có thật không có tin giá tốt: tên lấy từ nút; mã nút không tên: «ở dự án đã chọn»; không ô nào có «undefined» hay «ở  » (tên rỗng), mỗi ô một assert; thị trường không có tin giá tốt: chữ trống của CG7, không có trường «Dự án». Đối chứng dương: dự án có tin thì không có chữ trống; cùng phép quét «undefined» bắt được khi chèn vào HTML thử."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/components/listing/offer-deal.tsx, app/src/components/listing/offer-body.tsx, app/src/components/listing/offer-card.tsx, app/src/components/listing/offer-label-help.tsx, app/src/components/marketing/methodology-definitions.tsx, app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Ma trận viết trước n ∈ {10, 19, 20, 49, 50, 312} → «thấp, thấp, trung bình, trung bình, cao, cao»: HTML thẻ và Trang tin có đúng dòng «So với {n} căn ở {dự án} · thấp hơn trung vị {X}% · độ tin cậy {mức}» viết tay; phần tử không nằm trong Badge, không lớp success/warning/destructive; tin không giá tốt không có «độ tin cậy»; popover «Giá tốt» và trang Phương pháp #gia-tot có câu về độ tin cậy. Đối chứng đỏ: bản sao hàm mức dời ngưỡng 50 → 51 thì ô n = 50 đỏ nêu n."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    cmd: config:executors.test.cg14_app
+    paths: [app/src/lib/offers-public.ts, app/src/components/listing/**, app/src/components/marketing/methodology-definitions.tsx, app/tests/gia-tot-theo-vi-tri-invest*]
+    expected: "Fixture có SĐT, seller_phone_hash, seller_ref, nguồn S06 và tên nguồn thật giả lập trong source_registry tạm: HTML và props tuần tự hoá của trang Bán, Cho thuê (thường, deal=1, deal=1&project) và Trang tin không chứa giá trị nào trong số đó, không chứa run_id; phần tử danh sách dự án chỉ có ba khoá id, name, n; HTML danh sách, Trang tin, popover «Giá tốt» và trang Phương pháp không có chữ «thước». Đối chứng dương: cùng phép quét tìm thấy SĐT và «thước» khi chèn vào một chuỗi HTML thử."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/components/listing/**]
+    steps:
+      - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Trang Bán TP.HCM 1280 px sáng, bật Chỉ căn giá tốt, chọn một dự án có ≥ 3 căn → evidence/E8-step1.png; chép nguyên văn chip «Dự án» và dòng lý do thẻ đầu"
+      - "Cùng trang 390 px tối → evidence/E8-step2.png; ghi scrollWidth và clientWidth"
+      - "Chọn thêm bộ lọc giá làm rỗng → evidence/E8-step3.png; bấm «Xem mọi dự án» và ghi URL sau bấm"
+      - "Trang tin của thẻ đầu ở bước 1 → evidence/E8-step4.png; chép dòng lý do"
+    expected: "Chip và dòng lý do đọc được, số không cắt; 390 px không cuộn ngang (scrollWidth = clientWidth); trạng thái trống có nút, bấm về danh sách không có project; Trang tin có vế độ tin cậy."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg14_dem_may_thu
+    long_running: 45
+    paths: [app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, app/src/components/listing/offer-deal.tsx, _acceptance/gia-tot-theo-vi-tri-invest/probes/**, _acceptance/can-gia-tot-tren-invest/probes/dem-gia-tot.sql]
+    expected: "Trên bản chép DB máy thu ở M5 (READ ONLY): mỗi thị trường × Bán, Cho thuê, danh sách dự án của loader bằng tập nut của câu đếm độc lập probes/dem-du-an.sql (hai chiều, nêu nút thừa hoặc thiếu); mỗi dự án, số tin loader trả khi lọc dự án ở chế độ giá tốt (trước gom, theo trường n của lựa chọn) và số dòng sau gom bằng câu đếm; tổng các dự án bằng số tin giá tốt trước gom của ô; mức độ tin cậy trên dòng loader bằng mức tính từ n của dòng hạng ở mọi tin; tổng toàn ô bằng cột tin_gia_tot của câu đếm CG7 _acceptance/can-gia-tot-tren-invest/probes/dem-gia-tot.sql (một định nghĩa); in bảng ô, số dự án, tổng. Exit 0 chỉ khi lệch 0 mọi dự án, mọi ô. Đối chứng đỏ trong cùng lệnh, qua cùng bộ so: câu đếm bỏ điều kiện tên nút thì probe báo lệch, thông điệp nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.cg14_dem_cloud
+    status: not-run
+    paths: [app/src/lib/offers-public.ts, _acceptance/gia-tot-theo-vi-tri-invest/probes/**]
+    expected: "Chạy SAU khi PR gộp và Vercel triển khai: chạy chính probe E9 trỏ DB cloud qua chuỗi kết nối chỉ đọc; số dự án chọn được (nút riêng, gộp năm thị trường × Bán, Cho thuê) ≥ 200 và lệch 0 với câu đếm; ghi số vào hồ sơ áp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.suite.app
+    paths: [app/src/**, app/tests/**]
+    expected: "Typecheck và lint của app sạch, gồm luật onehub-ui và test slug URL."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.design.cg14_gate
+    paths: [app/src/components/listing/offer-deal.tsx, app/src/components/listing/offers-explorer.tsx, app/src/components/listing/offers-region.tsx, app/src/components/listing/offers-filter-sheet.tsx]
+    expected: "exit 0; design gate trên bốn tệp giao diện của vòng (gồm tấm lọc di động offers-filter-sheet.tsx), mỗi lần PASS, không P0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/components/listing/**]
+    expected: "exit 0; sàn thiết kế M1 không báo hex thô mới trên tệp giao diện vòng chạm."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.cg14_tu_vung
+    paths: [CONTEXT.md, app/src/components/listing/**, app/src/lib/offers-filters.ts, app/src/app/(marketing)/methodology/**, app/src/components/marketing/methodology-definitions.tsx]
+    expected: "CONTEXT.md có mục «Độ tin cậy» mang nghĩa trên căn giá tốt (ba mức, ngưỡng 20 và 50) và nhãn «Dự án» của bộ lọc; mọi chữ «độ tin cậy cao/trung bình/thấp» và «Xem mọi dự án» trong mã giao diện lấy từ hằng một chỗ. Đối chứng đỏ: bản sao CONTEXT.md bỏ đoạn nghĩa mới thì lệnh đỏ nêu thuật ngữ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 90
+    paths: [app/src/**, app/tests/**]
+    expected: "Bộ test app xanh trên DB thử, gồm can-gia-tot-invest (CG7 không đổi), hang-gia-tren-trang-tin, ten-du-an-tren-tin và gia-tot-theo-vi-tri-invest."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

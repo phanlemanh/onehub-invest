@@ -1,0 +1,114 @@
+$ bash db/db-thu.sh oneinvest_suite_pb18 --chay-trong sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/lien-he-nguoi-ban.test.ts'
+# sha 964c32be2a3ea224b2461970a7c6776858bafc42 · bắt đầu 2026-12-05T07:32:18Z · tải 8.08/17.81 · 14:32  up 11 days, 19:35, 2 users, load averages: 8.08 17.81 17.49
+db-thu: cụm dùng một lần one-invest-db-thu-14355 cổng 127.0.0.1:32973 — dựng cụm + migration 8 s
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 26ms
+<-- GET /v1/listings/pb18-14705-a1
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 13ms
+<-- GET /v1/listings/pb18-14705-a2
+--> GET /v1/listings/pb18-14705-a2 [32m200[0m 11ms
+<-- GET /v1/listings/pb18-14705-a3
+--> GET /v1/listings/pb18-14705-a3 [32m200[0m 11ms
+<-- GET /v1/listings/pb18-14705-a4
+--> GET /v1/listings/pb18-14705-a4 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a5
+--> GET /v1/listings/pb18-14705-a5 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-b1-so-lech
+--> GET /v1/listings/pb18-14705-b1-so-lech [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-b2-chi-ten
+--> GET /v1/listings/pb18-14705-b2-chi-ten [32m200[0m 11ms
+<-- GET /v1/listings/pb18-14705-b3-khong
+--> GET /v1/listings/pb18-14705-b3-khong [32m200[0m 8ms
+✔ PB18-AC-1 khoá L3 nhận listAgent ở hai đường (161.564875ms)
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 9ms
+<-- GET /v1/listings/pb18-14705-a1
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 8ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 4ms
+<-- GET /v1/listings/pb18-14705-a1
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 5ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 11ms
+✔ PB18-AC-2 thiếu L3 hay chế độ mở không nhận (45.289625ms)
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5 [32m200[0m 10ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a1
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 9ms
+<-- GET /v1/listings/pb18-14705-a2
+--> GET /v1/listings/pb18-14705-a2 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a3
+--> GET /v1/listings/pb18-14705-a3 [32m200[0m 10ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5 [32m200[0m 12ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3 [32m200[0m 11ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=5 [32m200[0m 12ms
+<-- GET /v1/markets
+--> GET /v1/markets [32m200[0m 158ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3 [32m200[0m 464ms
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3 [32m200[0m 767ms
+<-- GET /v1/markets
+--> GET /v1/markets [32m200[0m 155ms
+<-- GET /v1/markets
+--> GET /v1/markets [32m200[0m 156ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3 [32m200[0m 465ms
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&kind=sale&limit=3 [32m200[0m 768ms
+✔ PB18-AC-3 hạn mức tin có liên hệ (2120.595584ms)
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 12ms
+✔ PB18-AC-4 phoneBasis và dạng liên hệ (17.137167ms)
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 11ms
+<-- GET /v1/listings/pb18-14705-a1
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a2
+--> GET /v1/listings/pb18-14705-a2 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a3
+--> GET /v1/listings/pb18-14705-a3 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a4
+--> GET /v1/listings/pb18-14705-a4 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a5
+--> GET /v1/listings/pb18-14705-a5 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-b1-so-lech
+--> GET /v1/listings/pb18-14705-b1-so-lech [32m200[0m 9ms
+<-- GET /v1/listings/pb18-14705-b2-chi-ten
+--> GET /v1/listings/pb18-14705-b2-chi-ten [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-b3-khong
+--> GET /v1/listings/pb18-14705-b3-khong [32m200[0m 8ms
+<-- GET /v1/listings/pb18-14705-z-s02
+--> GET /v1/listings/pb18-14705-z-s02 [33m404[0m 5ms
+<-- GET /v1/listings/pb18-14705-z-s08
+--> GET /v1/listings/pb18-14705-z-s08 [33m404[0m 5ms
+✔ PB18-AC-5 trường cấm và tin ẩn (107.667042ms)
+<-- GET /v1/markets
+--> GET /v1/markets [32m200[0m 5ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+[lien-he] không giành được hạn mức tin có liên hệ — trả tin không khối
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 10ms
+<-- GET /v1/listings/pb18-14705-a1
+[lien-he] không giành được hạn mức tin có liên hệ — trả tin không khối
+--> GET /v1/listings/pb18-14705-a1 [32m200[0m 10ms
+<-- GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200
+--> GET /v1/listings?area=vn-pb1814705-phuong-1&limit=200 [32m200[0m 10ms
+<-- GET /openapi.json
+--> GET /openapi.json [32m200[0m 1ms
+✔ PB18-AC-6 lỗi đếm thì không lộ (42.902459ms)
+✔ PB18-AC-7 hợp đồng (4.376542ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2650.358959
+# xong 2026-12-05T07:32:29Z · tải lúc xong 8.07/17.49 · 14:32  up 11 days, 19:36, 2 users, load averages: 8.07 17.49 17.38
+__EXIT=0 · 11s

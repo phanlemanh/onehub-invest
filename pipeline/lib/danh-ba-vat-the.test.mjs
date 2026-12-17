@@ -15,7 +15,7 @@ const dong = (p, ma, khu = 1, iso = "VN-HN", subdivision = null) => ({ project_i
 test("khoá vật thể đúng khuôn ULID Crockford, UPI neo toà", () => {
   for (const t of ["bld", "stk", "unt"]) assert.match(moiKhoa(t), new RegExp(`^${t}_[0-9A-HJKMNP-TV-Z]{26}$`));
   assert.throws(() => moiKhoa("pty"), /tiền tố vật thể lạ/);
-  assert.equal(upiToa("VN-SG", "bld_X"), "urn:onehub:upi:1:VN:VN-SG:bld_X");
+  assert.equal(upiToa("VN-SG", "bld_X"), "urn:vnre:upi:1:VN:VN-SG:bld_X");
 });
 
 test("chuẩn hoá tên toà: chữ thường, khoảng, gạch, dấu", () => {
@@ -339,4 +339,85 @@ test("DA1-AC-8 tài liệu ghi 088 và iso_regions; bản ở gốc vòng chưa 
   assert.ok(kiem(doc("pipeline/CLAUDE.md"), doc("docs/ROADMAP.md")), "DA1-AC-8 tài liệu chưa ghi 088");
   const cu = (p) => execFileSync("git", ["show", `${GOC_VONG_DA1}:${p}`], { cwd: GOC_DV1, encoding: "utf8", maxBuffer: 64 << 20 });
   assert.equal(kiem(cu("pipeline/CLAUDE.md"), cu("docs/ROADMAP.md")), false, "DA1-AC-8 tài liệu chưa ghi 088 (đối chứng gốc vòng)");
+});
+
+// ---- PB37 data-api-doi-khong-gian-ma-nha (E1): bộ đúc mã nhà ghép từ một hằng; khuôn khớp CHECK của 172. Không DB. ----
+// Chuỗi tiền tố cũ không viết trơn ở đây: ghép lúc chạy (Global Constraints của kế hoạch PB37).
+import { readdirSync } from "node:fs";
+import { KHONG_GIAN_UPI } from "./danh-ba-vat-the.mjs";
+
+const PB37_MOI = "urn:vnre:upi:";
+const PB37_CU = ["urn", "one" + "hub", "upi", ""].join(":");
+const PB37_TEP_HANG = "pipeline/lib/danh-ba-vat-the.mjs";
+const PB37_ISO = ["VN-HN", "VN-SG", "VN-66"];
+const PB37_KHOA = ["bld_01JD0000000000000000000001", "bld_0123456789ABCDEFGHJKMNPQRS", "bld_ZZZZZZZZZZZZZZZZZZZZZZZZZZ", moiKhoa("bld")];
+
+/** Bộ kiểm bộ đúc (thuần): mỗi ô ISO × khoá phải ra đúng `<MOI>1:VN:<iso>:<khoá>`; có khuôn thì khuôn phải khớp. */
+function pb37KiemBoDuc(duc, khuon = null) {
+  const loi = [];
+  for (const iso of PB37_ISO) for (const k of PB37_KHOA) {
+    const u = duc(iso, k);
+    const tienTo = u.slice(0, Math.max(0, u.indexOf("1:VN:")));
+    if (tienTo !== PB37_MOI) loi.push(`PB37 bộ đúc sai tiền tố: ${tienTo}`);
+    else if (u !== `${PB37_MOI}1:VN:${iso}:${k}`) loi.push(`PB37 bộ đúc sai khuôn: ${u}`);
+    if (khuon && !khuon.test(u)) loi.push(`PB37 bộ đúc lệch CHECK 172: ${u}`);
+  }
+  return [...new Set(loi)];
+}
+
+/** Bộ kiểm tiền tố chép tay (thuần): Map<tệp, nội dung>. Chuỗi cũ cấm mọi tệp; chuỗi mới chỉ được ở tệp giữ hằng. */
+function pb37KiemChepTay(tep) {
+  const loi = [];
+  for (const [duong, noiDung] of tep) {
+    noiDung.split("\n").forEach((dong, i) => {
+      if (dong.includes(PB37_CU) || (dong.includes(PB37_MOI) && duong !== PB37_TEP_HANG)) loi.push(`PB37 tiền tố chép tay: ${duong}:${i + 1}`);
+    });
+  }
+  return loi;
+}
+
+/** Tệp .mjs của pipeline theo git, trừ test, itest, fixture. */
+function pb37TepPipeline() {
+  const ds = execFileSync("git", ["ls-files", "pipeline/*.mjs"], { cwd: GOC_DV1, encoding: "utf8", maxBuffer: 64 << 20 })
+    .split("\n").filter(Boolean)
+    .filter((p) => !p.endsWith(".test.mjs") && !p.endsWith(".itest.mjs") && !p.includes("fixture"));
+  return new Map(ds.map((p) => [p, readFileSync(join(GOC_DV1, p), "utf8")]));
+}
+
+/** Khuôn CHECK `buildings_upi_khuon` rút lúc chạy từ db/migrations/172_*.sql (thiếu tệp → đỏ, không skip). */
+function pb37KhuonTu172(thu = join(GOC_DV1, "db/migrations")) {
+  const tep = readdirSync(thu).filter((f) => /^172_.*\.sql$/.test(f));
+  if (tep.length === 0) throw new Error("PB37 chưa có migration 172");
+  assert.equal(tep.length, 1, `PB37 hai tệp migration 172: ${tep.join(", ")}`);
+  const sql = readFileSync(join(thu, tep[0]), "utf8");
+  const khop = [...sql.matchAll(/buildings_upi_khuon\s+CHECK\s*\(\s*upi\s*~\s*'(.+?)'\s*\)/gs)];
+  if (khop.length === 0) throw new Error(`PB37 migration 172 không có CHECK buildings_upi_khuon: ${tep[0]}`);
+  return new RegExp(khop.at(-1)[1]);
+}
+
+test("PB37-AC-1 bộ đúc mã nhà", () => {
+  assert.equal(KHONG_GIAN_UPI, PB37_MOI, "PB37 hằng không gian tên");
+  assert.equal(upiToa("VN-HN", "bld_01JD0000000000000000000001"), "urn:vnre:upi:1:VN:VN-HN:bld_01JD0000000000000000000001");
+  assert.deepEqual(pb37KiemBoDuc(upiToa), [], "PB37 bộ đúc thật");
+  const tep = pb37TepPipeline();
+  assert.ok(tep.has(PB37_TEP_HANG) && tep.size > 100, `PB37 quét git ls-files ra ${tep.size} tệp`);
+  assert.deepEqual(pb37KiemChepTay(tep), [], "PB37 quét tệp pipeline");
+  // Chiều đỏ: bộ đúc tiền tố cũ; tệp giả chép tay chuỗi mới, chuỗi cũ; tệp giữ hằng chứa chuỗi cũ.
+  const ducCu = (i, k) => PB37_CU + "1:VN:" + i + ":" + k;
+  assert.deepEqual(pb37KiemBoDuc(ducCu), [`PB37 bộ đúc sai tiền tố: ${PB37_CU}`]);
+  assert.deepEqual(pb37KiemChepTay(new Map([["pipeline/lib/tam.mjs", `const U = "${PB37_MOI}1:VN:";\nconst x = 1;`]])),
+    ["PB37 tiền tố chép tay: pipeline/lib/tam.mjs:1"]);
+  assert.deepEqual(pb37KiemChepTay(new Map([["pipeline/lib/tam.mjs", `// x\nconst U = "${PB37_CU}";`]])),
+    ["PB37 tiền tố chép tay: pipeline/lib/tam.mjs:2"]);
+  assert.deepEqual(pb37KiemChepTay(new Map([[PB37_TEP_HANG, `export const K = "${PB37_MOI}";\nconst C = "${PB37_CU}";`]])),
+    [`PB37 tiền tố chép tay: ${PB37_TEP_HANG}:2`]);
+});
+
+test("PB37-AC-1 khuôn khớp CHECK của 172", () => {
+  const khuon = pb37KhuonTu172();
+  assert.deepEqual(pb37KiemBoDuc(upiToa, khuon), [], "PB37 bộ đúc thật qua CHECK 172");
+  // Chiều đỏ: thư mục không có 172 → đỏ đúng thông điệp; tiền tố cũ không qua CHECK 172.
+  assert.throws(() => pb37KhuonTu172(join(GOC_DV1, "pipeline/lib")), /^Error: PB37 chưa có migration 172$/);
+  assert.ok(pb37KiemBoDuc((i, k) => PB37_CU + "1:VN:" + i + ":" + k, khuon).some((l) => l.startsWith("PB37 bộ đúc lệch CHECK 172: ")),
+    "PB37 CHECK 172 còn nhận tiền tố cũ");
 });

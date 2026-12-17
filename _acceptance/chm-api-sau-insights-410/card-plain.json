@@ -1,0 +1,4 @@
+{
+ "feature_plain": "Bộ kiểm chuyển mã thị trường chạy xanh lại trên main: API insights đã gỡ thì phép đo chờ 410 cho cả mã ngắn lẫn mã dài, tám đường API còn lại vẫn bắt lỗi đổi mã như cũ.",
+ "analyst_plain": "Không so được với bản trước hàng: trước hàng bộ kiểm đỏ sẵn ở ô insights (đó là lý do mở hàng). Bằng chứng phân biệt là các chiều đỏ chạy cùng lượt: cho insights trả 200 thì ô đỏ, bỏ đổi mã ở từng tệp route thì tám ô đỏ, cấy tệp hồ sơ đã ký hay danh sách ghim sai thì lệnh dừng."
+}

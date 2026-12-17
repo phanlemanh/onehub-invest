@@ -1,0 +1,40 @@
+db-thu: cụm dùng một lần one-invest-db-thu-55435 cổng 127.0.0.1:33262 — dựng cụm + migration 7 s
+✔ trước và sau 169: cột cũ của tin S03, S05, S06 không đổi; ba cột mới chỉ có ở S06 (39.695209ms)
+✔ chiều đỏ: bản phá cho tin S03 nhận phát biểu nội thất của S06 thì soát gọi tên tin (20.405542ms)
+✖ nhánh không sửa bộ đọc hay transform của S03, S05 (22.008458ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.614625
+
+✖ failing tests:
+
+test at pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs:150:1
+✖ nhánh không sửa bộ đọc hay transform của S03, S05 (22.008458ms)
+  AssertionError [ERR_ASSERTION]: nhánh sửa tệp của nguồn khác: pipeline/do-anh-roi-s03.mjs
+  + actual - expected
+  
+  + [
+  +   'pipeline/do-anh-roi-s03.mjs'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/manhphan/dev/onehub-invest/.claude/worktrees/cham-ts1-e3/pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs:155:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'pipeline/do-anh-roi-s03.mjs' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

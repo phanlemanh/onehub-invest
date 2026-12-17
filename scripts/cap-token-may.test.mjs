@@ -177,3 +177,35 @@ test("SS-AC-8b mgmtExec thật với fetchImpl giả: header Bearer từ cloud.e
     assert.equal(d.req[0].auth, "Bearer undefined");
   });
 });
+
+test("VH4 scope có gạch ngang (ops:dead-man): cấp qua mgmt, token đúng một dòng stdout cho ống gh secret set; scope ngoài danh sách cho phép thoát 2", async () => {
+  const { chay } = await import(pathToFileURL(TEP).href);
+  const h = homeTam(null);
+  try {
+    const g = execGia([{ name: "dead-man-gha" }]);
+    const out = ghiLai();
+    const err = ghiLai();
+    const ma = await chay({ argv: ["--name", "dead-man-gha", "--scope", "ops:dead-man", "--qua-mgmt"], home: h, exec: g.exec, out, err });
+    assert.equal(ma, 0, err.s);
+    assert.match(out.s, /^om_[0-9a-f]{64}\n$/, "stdout phải là đúng một dòng token");
+    assert.ok(!TOKEN_RE.test(err.s), "token lộ ra stderr");
+    assert.ok(g.cau[0].includes("'ops:dead-man'"), "câu SQL thiếu scope ops:dead-man");
+    // Danh sách cho phép tường minh (GS phán 09/12): scope gạch ngang lạ và scope chữ thường lạ đều bị từ chối.
+    for (const sai of ["ops:", "Ops:pull", "ops:dead-", "ops:-man", "ops:dead_man", "ops", "ops:pull-all", "admin:xoa-du-lieu", "ops:dead-mann", "ops:push"]) {
+      const e = ghiLai();
+      const m = await chay({ argv: ["--name", "dead-man-gha", "--scope", sai, "--qua-mgmt"], home: h, exec: execGia([]).exec, out: ghiLai(), err: e });
+      assert.equal(m, 2, `scope «${sai}» phải bị từ chối`);
+      assert.match(e.s, /sai --scope/);
+    }
+  } finally {
+    rmSync(h, { recursive: true, force: true });
+  }
+});
+
+test("VH4 danh sách scope cho phép khớp đúng các cửa kiemTokenMay trong app/src", async () => {
+  const { SCOPE_CHO_PHEP } = await import(pathToFileURL(TEP).href);
+  const out = spawnSync("grep", ["-rhoE", 'kiemTokenMay\\(req, "[^"]+"\\)', path.join(DIR, "..", "app", "src")], { encoding: "utf8" }).stdout;
+  const cua = new Set([...out.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+  assert.ok(cua.size > 0, "không đọc được cửa kiemTokenMay nào");
+  assert.deepEqual([...SCOPE_CHO_PHEP].sort(), [...cua].sort());
+});

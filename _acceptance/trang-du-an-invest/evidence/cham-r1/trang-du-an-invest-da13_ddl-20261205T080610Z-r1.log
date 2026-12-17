@@ -1,0 +1,16 @@
+✔ DA13-E15/ap-hai-lan (17.757916ms)
+✔ DA13-E15/chi-mot-bang (7.066083ms)
+✔ DA13-E15/cot-khop-view (13.808417ms)
+✔ DA13-E15/cot-khop-view-chieu-do (9.694084ms)
+✔ DA13-E15/khong-fk (4.661041ms)
+✔ DA13-E15/role-app-doc-anon-khong (12.648459ms)
+✔ DA13-E15/quyen-sync-swap (0.172541ms)
+✔ DA13-E15/ap-md-nam-muc (0.149458ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.912291

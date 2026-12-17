@@ -9,7 +9,11 @@
 // khu đọc từ danh bạ — không nhận, không đọc phát biểu hay kết quả gắn của PL20. Mỗi ô kèm câu trích nguyên văn; câu trích
 // không có trong chữ bài thì ô đó để trống. Bài đã có nhãn người: không đổi draft. Lệnh không ghi eval_labels (Luật 7: nháp
 // chờ người duyệt). Bài đã có nháp thì bỏ qua, trừ khi --lam-lai. --thu: gọi tác tử, in, không ghi.
-import { readFileSync, realpathSync } from "node:fs";
+// va-nhap-ghep-luu-dang-tra-loi (01/12): trần token ra MAX_TOKEN_RA (Haiku 5.5 nghĩ trước khi trả, max_tokens tính cả thinking —
+// trần 600 cũ cắt JSON giữa chừng); mỗi lời gọi xếp một trong bảy dạng trả lời (dangTraLoi), đếm theo dạng, ghi một dòng sổ
+// ai_calls (052; --thu không ghi) và — khi có --ghi-dang <tệp.jsonl> — một dòng dạng trả lời kèm đầu/cuối chữ khi không đọc được.
+import { execFileSync } from "node:child_process";
+import { appendFileSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +23,13 @@ import { khuCuaNhom } from "./lib/eval-labels.mjs";
 import { docDanhBaKhu, KHU_SLUG } from "./lib/mau-hai-khu.mjs";
 
 export const CACH_DOC = "ghep";
+/** Trần token ra mỗi lời gọi, hai đường — bằng MAX_TOKEN_RA của đọc gộp S03 (agent/src/enrich/doc-gop-s03/doc.ts), cùng model,
+ * cùng luật giữ thinking mặc định. max_tokens của Haiku 5.5 tính cả token thinking. */
+export const MAX_TOKEN_RA = 8000;
+/** Bảy dạng trả lời của model, theo thứ tự ưu tiên khi xếp (dangTraLoi). Lỗi gọi (không có trả lời) đếm riêng là `loi-goi`. */
+export const DANG = Object.freeze(["tu-choi", "object", "cat-max-tokens", "rong", "mang", "khong-ngoac", "json-hong"]);
+/** Khoá siêu dữ liệu lời gọi gắn lên kết quả (không liệt kê được — không đổi object trả về) và lên lỗi của tác tử. */
+export const META = Symbol.for("label-nhap-ghep.meta");
 export const O_GHEP = Object.freeze(["building", "stack", "unit_number"]);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -99,16 +110,16 @@ export function tuyChonGui(gateway) {
 }
 
 /** Tác tử thật: một lời gọi Gateway (API kiểu OpenAI), không giữ dữ liệu, không dùng huấn luyện. */
-export function tacTuGateway({ model = modelMacDinh(), fetchFn = fetch } = {}) {
+export function tacTuGateway({ model = modelMacDinh(), fetchFn = fetch, maxTokens = MAX_TOKEN_RA } = {}) {
   if (!MODEL_DUYET.includes(model)) throw new Error(`label-nhap-ghep: model «${model}» ngoài ba mã đã duyệt`);
   const base = process.env.AI_GATEWAY_BASE_URL || "https://ai-gateway.vercel.sh/v1";
-  return async ({ chu, toa, truc }) => {
+  const goi = async ({ chu, toa, truc }) => {
     if (!process.env.AI_GATEWAY_API_KEY) throw new Error("label-nhap-ghep: thiếu AI_GATEWAY_API_KEY — chạy với --env-file=.env");
     const res = await fetchFn(`${base.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY}` },
       body: JSON.stringify({
-        model, max_tokens: 600, temperature: 0,
+        model, max_tokens: maxTokens, temperature: 0,
         messages: [
           { role: "system", content: HUONG_DAN },
           { role: "user", content: `Danh sách toà: ${toa.join(", ") || "(trống)"}\nTrục đã biết: ${truc.join(", ") || "(trống)"}\n\nBài:\n${chu}` },
@@ -124,20 +135,52 @@ export function tacTuGateway({ model = modelMacDinh(), fetchFn = fetch } = {}) {
       if (laKhoaSai(res.status)) throw new LoiKhoa("Gateway", res.status, kieu);
       throw new Error(`label-nhap-ghep: Gateway trả ${res.status}`);
     }
-    return docTraLoi((await res.json())?.choices?.[0]?.message?.content ?? "");
+    const j = await res.json();
+    const ch = j?.choices?.[0];
+    return docTraLoi(ch?.message?.content ?? "", {
+      model, stop: ch?.finish_reason ?? null, in: j?.usage?.prompt_tokens ?? null, out: j?.usage?.completion_tokens ?? null,
+    });
   };
+  goi.model = model; // ghi sổ ai_calls cả khi lời gọi lỗi không có trả lời
+  return goi;
 }
 
-/** Chữ model trả về → object JSON; không đọc được là LỖI (đếm vào loi, không ghi nháp rỗng — nháp rỗng làm lần sau bỏ qua bài). */
-function docTraLoi(raw) {
-  {
-    const s = String(raw).replace(/```(?:json)?/g, "");
-    const a = s.indexOf("{"), b = s.lastIndexOf("}");
-    let o = null;
-    try { o = a >= 0 && b > a ? JSON.parse(s.slice(a, b + 1)) : null; } catch { o = null; }
-    if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("label-nhap-ghep: trả lời của model không phải object JSON");
-    return o;
-  }
+/**
+ * Xếp dạng trả lời: `tu-choi` (stop refusal / content_filter) · `object` (đọc được object JSON) · `cat-max-tokens` (stop
+ * max_tokens / length) · `rong` (không chữ) · `mang` (JSON mảng) · `khong-ngoac` (không có «{») · `json-hong` (còn lại).
+ * @param {{ text?: string|null, stop?: string|null }} t
+ * @returns {{ dang: string, o: object|null }}
+ */
+export function dangTraLoi({ text, stop } = {}) {
+  if (stop === "refusal" || stop === "content_filter") return { dang: "tu-choi", o: null };
+  const s = String(text ?? "").replace(/```(?:json)?/g, "");
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  let o = null;
+  try { o = a >= 0 && b > a ? JSON.parse(s.slice(a, b + 1)) : null; } catch { o = null; }
+  if (o && typeof o === "object" && !Array.isArray(o)) return { dang: "object", o };
+  if (stop === "max_tokens" || stop === "length") return { dang: "cat-max-tokens", o: null };
+  if (!s.trim()) return { dang: "rong", o: null };
+  const m = s.indexOf("["), n = s.lastIndexOf("]");
+  let arr = null;
+  try { arr = m >= 0 && n > m ? JSON.parse(s.slice(m, n + 1)) : null; } catch { arr = null; }
+  if (Array.isArray(arr)) return { dang: "mang", o: null };
+  if (a < 0) return { dang: "khong-ngoac", o: null };
+  return { dang: "json-hong", o: null };
+}
+
+/** Lỗi trả lời không đọc được — mang dạng, để đếm và để ghi sổ. */
+export class LoiDang extends Error {
+  constructor(dang) { super(`label-nhap-ghep: trả lời của model không phải object JSON (dạng: ${dang})`); this.dang = dang; }
+}
+
+/** Chữ model trả về → object JSON; không đọc được là LỖI (đếm vào loi, không ghi nháp rỗng — nháp rỗng làm lần sau bỏ qua bài).
+ * Siêu dữ liệu `meta` (model, stop, token, chữ) gắn lên kết quả hay lỗi qua khoá META. */
+function docTraLoi(raw, meta) {
+  const { dang, o } = dangTraLoi({ text: raw, stop: meta.stop });
+  const m = { ...meta, dang, text: String(raw ?? "") };
+  if (dang !== "object") { const e = new LoiDang(dang); e[META] = m; throw e; }
+  Object.defineProperty(o, META, { value: m, enumerable: false });
+  return o;
 }
 
 /** SDK chính chủ @anthropic-ai/sdk, mượn từ agent/node_modules (pipeline không mang phụ thuộc này). */
@@ -148,16 +191,16 @@ export function napSdkAnthropic(root = ROOT) {
 
 /** Tác tử thật đường anthropic: một lời gọi API Anthropic (SDK chính chủ). Khoá ANTHROPIC_API_KEY đọc lúc gọi, truyền tường minh
  * (không rơi về hồ sơ đăng nhập trên đĩa). Không gửi temperature (Haiku 5.5 trả 400 với giá trị lấy mẫu khác mặc định). */
-export function tacTuAnthropic({ model = modelMacDinh(), taoClient } = {}) {
+export function tacTuAnthropic({ model = modelMacDinh(), taoClient, maxTokens = MAX_TOKEN_RA } = {}) {
   const ma = DUONG_ANTHROPIC[model];
   if (!ma) throw new Error(`label-nhap-ghep: model «${model}» không có đường anthropic`);
-  return async ({ chu, toa, truc }) => {
+  const goi = async ({ chu, toa, truc }) => {
     if (!process.env.ANTHROPIC_API_KEY) throw new Error("label-nhap-ghep: thiếu ANTHROPIC_API_KEY — chạy với --env-file=.env");
     const client = taoClient ? taoClient() : new (napSdkAnthropic())({ apiKey: process.env.ANTHROPIC_API_KEY, authToken: null, maxRetries: 2, timeout: 120_000 });
     let r;
     try {
       r = await client.messages.create({
-        model: ma, max_tokens: 600, system: HUONG_DAN,
+        model: ma, max_tokens: maxTokens, system: HUONG_DAN,
         messages: [{ role: "user", content: `Danh sách toà: ${toa.join(", ") || "(trống)"}\nTrục đã biết: ${truc.join(", ") || "(trống)"}\n\nBài:\n${chu}` }],
       });
     } catch (e) {
@@ -166,8 +209,12 @@ export function tacTuAnthropic({ model = modelMacDinh(), taoClient } = {}) {
       if (laKhoaSai(e?.status)) throw new LoiKhoa("Anthropic", e.status, kieu);
       throw new Error(`label-nhap-ghep: Anthropic trả ${e?.status ?? e?.name ?? "lỗi"}${kieu ? ` ${kieu}` : ""}`);
     }
-    return docTraLoi((r.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(""));
+    return docTraLoi((r.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(""), {
+      model, stop: r.stop_reason ?? null, in: r.usage?.input_tokens ?? null, out: r.usage?.output_tokens ?? null,
+    });
   };
+  goi.model = model;
+  return goi;
 }
 
 const KHOA_DUONG = Object.freeze({ gateway: "AI_GATEWAY_API_KEY", anthropic: "ANTHROPIC_API_KEY" });
@@ -180,7 +227,7 @@ export function tacTuMacDinh(root = ROOT, { log = console.error, tao = { anthrop
   if (!ds.length) ds.push(duong[0]); // không đường nào có khoá: lời gọi tự báo thiếu khoá
   if (ds[0] !== duong[0]) log(`JOB WARN [label-nhap-ghep] chuyen-duong: ${model} ${duong[0]} -> ${ds[0]} (thieu-khoa ${KHOA_DUONG[duong[0]]})`);
   const tacTu = new Map(ds.map((d) => [d, tao[d]({ model })]));
-  return async (vao) => {
+  const goi = async (vao) => {
     for (;;) {
       try {
         return await tacTu.get(ds[0])(vao);
@@ -191,6 +238,30 @@ export function tacTuMacDinh(root = ROOT, { log = console.error, tao = { anthrop
       }
     }
   };
+  goi.model = model;
+  return goi;
+}
+
+/** Câu ghi sổ cuộc gọi (052). Chỉ số và tên — không chữ bài, prompt hay đầu ra (luật của 052). */
+export const SQL_AI_CALL = `INSERT INTO ai_calls (khach, viec, model, input_tokens, output_tokens, latency_ms, ok, loi, trace)
+  VALUES ('pipeline', 'label-nhap-ghep', $1, $2, $3, $4, $5, $6, $7)`;
+/** @param {import("pg").Client} c @param {{ model: string, in: number|null, out: number|null, ms: number, ok: boolean, loi: string|null, trace: string }} r */
+export const ghiAiCall = (c, r) =>
+  c.query(SQL_AI_CALL, [r.model, r.in ?? null, r.out ?? null, Math.max(0, Math.round(r.ms)), r.ok, r.loi ? String(r.loi).slice(0, 80) : null, r.trace]);
+
+/** Một dòng «dạng trả lời: …» theo thứ tự DANG rồi `loi-goi`; dạng 0 lời gọi không in. */
+export function dongDang(dem) {
+  const thu = [...DANG, "loi-goi"];
+  const ds = thu.filter((d) => dem?.[d]).map((d) => `${d} ${dem[d]}`);
+  return `dạng trả lời: ${ds.length ? ds.join(" · ") : "(không lời gọi)"}`;
+}
+
+/** Dòng tệp --ghi-dang cho một lời gọi; chữ đầu/cuối chỉ khi không đọc được và có chữ. */
+export function dongGhiDang(item_id, dang, meta) {
+  const text = meta?.text ?? "";
+  const d = { item_id, dang, ghi_draft: dang === "object", stop: meta?.stop ?? null, in: meta?.in ?? null, out: meta?.out ?? null, ky_tu: text.length };
+  if (dang !== "object" && text) { d.dau = text.slice(0, 160); d.cuoi = text.slice(-160); }
+  return d;
 }
 
 /**
@@ -199,7 +270,7 @@ export function tacTuMacDinh(root = ROOT, { log = console.error, tao = { anthrop
  * @param {import("pg").Client} c
  * @param {{ lat: string, tacTu: (vao: {chu: string, toa: string[], truc: string[]}) => Promise<object|null>, gioiHan?: number, lamLai?: boolean, thu?: boolean }} o
  */
-export async function nhapLat(c, { lat, tacTu, gioiHan = Infinity, lamLai = false, thu = false }) {
+export async function nhapLat(c, { lat, tacTu, gioiHan = Infinity, lamLai = false, thu = false, ghiDang = null, log = console.error, dauDang = {} }) {
   const danhBa = {};
   for (const [khu, slug] of Object.entries(KHU_SLUG)) {
     const d = await docDanhBaKhu(c, slug);
@@ -213,7 +284,9 @@ export async function nhapLat(c, { lat, tacTu, gioiHan = Infinity, lamLai = fals
        JOIN LATERAL (SELECT text, group_name FROM stg_zalo_posts WHERE post_id = i.ref_id ORDER BY captured_at DESC LIMIT 1) p ON true
       WHERE i.lat = $1 AND (i.ghep->>'trung_voi') IS NULL
       ORDER BY i.item_id`, [lat]);
-  const kq = { lat, tong: rows.length, bo_co_nguoi: 0, bo_co_nhap: 0, bo_khu: 0, goi: 0, ghi: 0, o_bo_trich: 0, loi: 0, mau: [] };
+  const kq = { lat, tong: rows.length, bo_co_nguoi: 0, bo_co_nhap: 0, bo_khu: 0, goi: 0, ghi: 0, o_bo_trich: 0, loi: 0, mau: [], dang: {} };
+  let soBat = !thu; // --thu không ghi sổ ai_calls
+  if (ghiDang) writeFileSync(ghiDang, JSON.stringify({ dau: true, ...dauDang, max_token_ra: MAX_TOKEN_RA, model: tacTu.model ?? null, lat, thu, at: new Date().toISOString() }) + "\n");
   for (const r of rows) {
     if (r.co_nguoi) { kq.bo_co_nguoi++; continue; }
     if (r.co_nhap && !lamLai) { kq.bo_co_nhap++; continue; }
@@ -221,8 +294,23 @@ export async function nhapLat(c, { lat, tacTu, gioiHan = Infinity, lamLai = fals
     if (!khu) { kq.bo_khu++; continue; }
     if (kq.goi >= gioiHan) break;
     kq.goi++;
-    let traLoi;
-    try { traLoi = await tacTu({ chu: r.text ?? "", ...danhBa[khu] }); } catch (e) {
+    let traLoi, loi = null;
+    const t0 = Date.now();
+    try { traLoi = await tacTu({ chu: r.text ?? "", ...danhBa[khu] }); } catch (e) { loi = e; }
+    const meta = (loi ? loi[META] : traLoi?.[META]) ?? null;
+    const dang = loi ? (loi.dang ?? "loi-goi") : (meta?.dang ?? "object");
+    kq.dang[dang] = (kq.dang[dang] ?? 0) + 1;
+    if (ghiDang) appendFileSync(ghiDang, JSON.stringify(dongGhiDang(r.item_id, dang, meta)) + "\n");
+    if (soBat) {
+      try {
+        await ghiAiCall(c, {
+          model: meta?.model ?? tacTu.model ?? "khong-ro", in: meta?.in, out: meta?.out, ms: Date.now() - t0, ok: !loi,
+          loi: !loi ? null : loi.dang ? `dang:${loi.dang}` : (loi.lop_dung ?? "goi"), trace: `${lat}/${r.item_id}`,
+        });
+      } catch (e) { soBat = false; log(`JOB WARN [label-nhap-ghep] ai_calls: không ghi được sổ (${e?.code ?? e?.message ?? e}) — tắt sổ, lát chạy tiếp`); }
+    }
+    if (loi) {
+      const e = loi;
       kq.loi++; kq.loi_cuoi = String(e.message ?? e);
       if (e?.het_tien) { kq.het_tien = true; break; } // hết tiền: mọi lời gọi sau cũng hỏng — dừng cả lát
       if (e?.lop_dung === "khoa") { kq.khoa_sai = true; break; } // khoá sai, hết đường: dừng cả lát, không bắn tiếp
@@ -249,11 +337,18 @@ function docCo(argv) {
     else if (a === "--thu") co.thu = true;
     else if (a === "--lat") co.lat = argv[++i];
     else if (a === "--gioi-han") co.gioiHan = Number(argv[++i]);
+    else if (a === "--ghi-dang") co.ghiDang = argv[++i];
     else throw new Error(`label-nhap-ghep: cờ lạ «${a}»`);
   }
   if (!co.lat) throw new Error("label-nhap-ghep: thiếu --lat");
+  if (co.ghiDang !== undefined && !co.ghiDang) throw new Error("label-nhap-ghep: --ghi-dang cần đường tệp");
   if (co.gioiHan !== undefined && !(Number.isInteger(co.gioiHan) && co.gioiHan > 0)) throw new Error("label-nhap-ghep: --gioi-han phải là số nguyên dương");
   return co;
+}
+
+/** Sha của mã đang chạy (dòng đầu tệp --ghi-dang, nối số đo với một bản mã); không đọc được thì null. */
+function shaMa() {
+  try { return execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return null; }
 }
 
 async function main() {
@@ -261,9 +356,10 @@ async function main() {
   const c = new pg.Client({ connectionString: DATABASE_URL });
   await c.connect();
   try {
-    const kq = await nhapLat(c, { ...co, tacTu: tacTuMacDinh() });
+    const kq = await nhapLat(c, { ...co, tacTu: tacTuMacDinh(), dauDang: { sha: shaMa() } });
     console.log(`label-nhap-ghep: lát ${kq.lat} · ${kq.tong} bài · gọi ${kq.goi} · ghi ${kq.ghi}${co.thu ? " (--thu: không ghi)" : ""}`);
     console.log(`bỏ: có nhãn người ${kq.bo_co_nguoi} · đã có nháp ${kq.bo_co_nhap} · nhóm không khớp khu ${kq.bo_khu} · ô bỏ vì câu trích không có trong bài ${kq.o_bo_trich} · lỗi gọi ${kq.loi}`);
+    console.log(dongDang(kq.dang));
     for (const m of kq.mau) console.log(`mẫu item ${m.item_id}: ${JSON.stringify(m.o)}${m.bo.length ? ` · bỏ ${m.bo.join(",")}` : ""}`);
     if (kq.het_tien) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error("JOB FAIL [label-nhap-ghep] het-tien"); process.exitCode = 4; }
     else if (kq.khoa_sai) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error("JOB FAIL [label-nhap-ghep] khoa"); process.exitCode = 1; }

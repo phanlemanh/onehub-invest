@@ -1,0 +1,16 @@
+$ cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
+# sha 7e805a4c9124f328c7d98651436aa5cff33b29f0 · bắt đầu 2026-12-05T01:18:37Z · tải 4.77/9.19
+# DC-AC-1 thời gian thật: trung vị 19.626 giây (lần đo: 19.775, 19.626) · 3 dòng · khoá trên 90 quan hệ public: AccessShareLock, RowExclusiveLock
+▶ DC-AC-1 bảng tính sẵn
+  ✔ DC-AC-1 thời gian thật — 600 trên DB local thật trong giao dịch ROLLBACK (39434.825583ms)
+✔ DC-AC-1 bảng tính sẵn (40463.381625ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41008.604958
+# xong 2026-12-05T01:19:28Z · tải lúc xong 3.89/8.26
+__EXIT=0 · 51s

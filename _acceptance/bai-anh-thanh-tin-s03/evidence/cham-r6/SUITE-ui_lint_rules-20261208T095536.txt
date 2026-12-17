@@ -1,0 +1,295 @@
+suite-neu-doi: chạy ui_lint_rules — đổi db/migrations/119_s03_image_reads.sql
+
+> src@0.1.0 test:lint-rules
+> node --test "eslint-plugin-onehub-ui/tests/*.test.mjs"
+
+▶ findBareDisables
+  ✔ hợp lệ: disable có luật onehub-ui kèm lý do (0.775041ms)
+  ✔ hợp lệ: luật ngoài plugin không cần lý do (0.145666ms)
+  ✔ hợp lệ: eslint-enable và chú thích thường (0.061042ms)
+  ✔ hợp lệ: directive nêu luật onehub-ui/require-disable-reason có lý do (0.197709ms)
+  ✔ (a) bắt eslint-disable-next-line trần (0.139042ms)
+  ✔ (a) bắt eslint-disable-line trần (0.052791ms)
+  ✔ (a) bắt /* eslint-disable */ trần, kể cả có lý do (phải nêu luật) (0.044625ms)
+  ✔ (b) bắt directive nêu require-disable-reason mà thiếu lý do (0.137375ms)
+  ✔ (b) dấu -- nhưng không có chữ, hoặc danh sách lẫn luật khác (0.115833ms)
+✔ findBareDisables (2.367ms)
+▶ quét src/ và CLI
+  ✔ scanSrc chỉ báo file ngoài vendor (0.896542ms)
+  ✔ CLI: thoát 1 và in file:dòng khi có vi phạm; thoát 0, không in gì khi sạch (80.388792ms)
+✔ quét src/ và CLI (81.398333ms)
+▶ compareBaselines
+  ✔ báo luật có tổng tăng (0.702917ms)
+  ✔ đổi tên khoá file, giữ số đếm: không báo (0.09125ms)
+  ✔ giảm: không báo (0.058542ms)
+  ✔ luật mới xuất hiện ở head: báo (0.07675ms)
+  ✔ head rỗng: không báo (0.056666ms)
+✔ compareBaselines (1.514417ms)
+▶ CLI
+  ✔ tăng: exit 1 và in dòng tiếng Việt (36.063458ms)
+  ✔ không đổi hoặc giảm: exit 0 (67.975333ms)
+  ✔ thiếu file base (lần đầu): exit 0 kèm ghi chú (47.61425ms)
+  ✔ file head bị xoá: exit 0 (24.12475ms)
+✔ CLI (176.032667ms)
+▶ plugin onehub-ui
+  ✔ có tên và đủ mười luật hợp đồng (0.340375ms)
+  ✔ mỗi luật có meta chuẩn (0.370625ms)
+✔ plugin onehub-ui (1.197834ms)
+▶ no-arbitrary-text-size
+  ▶ valid
+    ✔ const c = "text-xs text-sm"; (12.6385ms)
+    ✔ const c = "text-[var(--x)]"; (3.276334ms)
+    ✔ const c = `text-${size}`; (1.252041ms)
+  ✔ valid (17.602166ms)
+  ▶ invalid
+    ✔ const c = "text-[10px]"; (1.784666ms)
+    ✔ const a = <p className="md:text-[0.7rem] font-bold" />; (1.661292ms)
+    ✔ const c = cn("text-[1.2em]"); (0.999666ms)
+  ✔ invalid (4.609375ms)
+✔ no-arbitrary-text-size (22.429875ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ arbitrarySize chứa "text-xs" (0.090667ms)
+✔ lời nhắn chứa từ khoá thay thế (0.169916ms)
+▶ no-aschild
+  ▶ valid
+    ✔ const a = <Button render={<Link href="/x" />} />; (13.159625ms)
+    ✔ const a = <div as={x} />; (3.249625ms)
+  ✔ valid (16.826833ms)
+  ▶ invalid
+    ✔ const a = <DialogTrigger asChild/>; (1.619333ms)
+    ✔ const a = <Button asChild><a href='/x'/></Button>; (1.078917ms)
+  ✔ invalid (2.819666ms)
+✔ no-aschild (19.861417ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ asChild chứa "render" (0.091791ms)
+✔ lời nhắn chứa từ khoá thay thế (0.153875ms)
+▶ no-banned-motion
+  ▶ valid
+    ✔ const c = "duration-200"; (14.472375ms)
+    ✔ const c = "transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]"; (1.282916ms)
+    ✔ const c = "duration-0 duration-100 duration-300 duration-500"; (0.694541ms)
+    ✔ import { motion } from "motion/react"; (0.854125ms)
+    ✔ const c = `duration-${n}`; (1.086334ms)
+    ✔ const a = <div onHover={f} />; (0.911ms)
+  ✔ valid (19.865208ms)
+  ▶ invalid
+    ✔ const c = "transition-all duration-300"; (1.374875ms)
+    ✔ const c = "animate-bounce"; (0.725875ms)
+    ✔ const c = "ease-in-out"; (0.731917ms)
+    ✔ const c = "hover:ease-out"; (0.843125ms)
+    ✔ const c = "duration-700"; (0.572167ms)
+    ✔ const c = "md:duration-1000"; (0.62725ms)
+    ✔ const c = "duration-[250ms]"; (0.578208ms)
+    ✔ const c = "hover:duration-[0.4s]"; (0.4585ms)
+    ✔ import { motion } from "framer-motion"; (0.527792ms)
+    ✔ const a = <div whileHover={{ scale: 1.1 }} />; (0.970208ms)
+    ✔ const a = <div whileTap={{}} whileFocus={{}} />; (0.622125ms)
+  ✔ invalid (8.331875ms)
+✔ no-banned-motion (28.406834ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ transitionAll chứa "transition-colors" (0.080542ms)
+  ✔ bounce chứa "motion/react" (0.02275ms)
+  ✔ ease chứa "transition-colors" (0.018167ms)
+  ✔ duration chứa "duration-200" (0.02975ms)
+  ✔ framer chứa "motion/react" (0.019333ms)
+  ✔ whileProp chứa "motion/react" (0.018125ms)
+✔ lời nhắn chứa từ khoá thay thế (0.275ms)
+▶ no-emoji-icons
+  ▶ valid
+    ✔ const a = <p>Xong</p>; (14.402916ms)
+    ✔ setMsg("Đã lưu — 3 căn hộ"); (1.551083ms)
+    ✔ import x from "./ok"; (0.932958ms)
+    ✔ const a = <Check className='size-4' />; (0.828334ms)
+  ✔ valid (18.169875ms)
+  ▶ invalid
+    ✔ const a = <p>✅ Xong</p>; (1.461459ms)
+    ✔ setMsg("❌ lỗi"); (0.816125ms)
+    ✔ const s = `🔥 ${n}`; (0.982208ms)
+    ✔ const a = <Tab label="⚠️ Cảnh báo" />; (0.784917ms)
+  ✔ invalid (4.231667ms)
+✔ no-emoji-icons (22.628708ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ emoji chứa "lucide" (0.083583ms)
+✔ lời nhắn chứa từ khoá thay thế (0.148167ms)
+▶ no-hardcoded-color
+  ▶ valid
+    ✔ const x = "var(--color-violet-500)"; (10.968125ms)
+    ✔ const a = <div style={{ color: "var(--color-violet-500)" }} />; (4.79875ms)
+    ✔ const a = <div className="bg-primary" />; (0.892041ms)
+    ✔ const label = "Căn hộ #123abc"; (0.7575ms)
+    ✔ const meta = { title: "#fff" }; (0.780542ms)
+  ✔ valid (18.658959ms)
+  ▶ invalid
+    ✔ const a = <div className="bg-[#2563eb]"/>; (1.394542ms)
+    ✔ const a = <div style={{ color: "#fff" }} />; (0.849458ms)
+    ✔ const a = <div style={{ width: 1, background: "rgba(0,0,0,.5)" }} />; (0.859625ms)
+    ✔ const a = <div style={s ? { x: "hsl(1 2% 3%)" } : undefined} />; (1.181375ms)
+    ✔ const c = cn("p-2", cond && "text-[#abc]"); (1.084667ms)
+    ✔ const c = cva(["a", { b: "oklch(0.5 0.1 200)" }]); (0.724666ms)
+    ✔ const o = { fill: "#ff0000" }; (0.614708ms)
+    ✔ const o = { borderColor: cond ? "#000" : "#111" }; (0.632458ms)
+    ✔ const o = { stroke: `rgb(1,2,3)` }; (0.898375ms)
+    ✔ const x = "w-[#fff]"; (0.496542ms)
+  ✔ invalid (9.038833ms)
+✔ no-hardcoded-color (27.889417ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ hardcodedColor chứa "token" (0.052792ms)
+✔ lời nhắn chứa từ khoá thay thế (0.097041ms)
+▶ no-native-dialogs
+  ▶ valid
+    ✔ toast('x'); (11.692583ms)
+    ✔ const a = <AlertDialog />; (4.341ms)
+    ✔ const c = 'fixed bottom-0 inset-x-0'; (0.837709ms)
+    ✔ foo.confirm('x'); (0.68425ms)
+    ✔ const confirm = () => true; confirm('x'); (1.153792ms)
+    ✔ function confirm(m) { return m; } confirm('x'); (1.119625ms)
+    ✔ function f(confirm) { return confirm(); } (0.727209ms)
+    ✔ import { confirm } from './dialogs'; confirm('x'); (0.919708ms)
+  ✔ valid (22.05525ms)
+  ▶ invalid
+    ✔ window.confirm("x"); (1.314583ms)
+    ✔ confirm("x"); (0.818167ms)
+    ✔ function a() { const confirm = 1; } confirm("x"); (0.904583ms)
+    ✔ function f(confirm) { return window.confirm("x"); } (0.692167ms)
+    ✔ alert("x"); (0.516292ms)
+    ✔ const ok = prompt("x"); (0.544708ms)
+    ✔ const c = "fixed inset-0 bg-black/50"; (0.502125ms)
+    ✔ const a = <div className="fixed inset-0 z-50" />; (0.734ms)
+  ✔ invalid (6.278083ms)
+✔ no-native-dialogs (28.549459ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ nativeDialog chứa "AlertDialog" (0.054542ms)
+  ✔ rawOverlay chứa "AlertDialog" (0.018542ms)
+✔ lời nhắn chứa từ khoá thay thế (0.121667ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ nativeDialog chứa "sonner" (0.041542ms)
+✔ lời nhắn chứa từ khoá thay thế (0.068875ms)
+▶ no-raw-controls
+  ▶ valid
+    ✔ const a = <Select />; (11.025958ms)
+    ✔ const a = <Input />; (3.544833ms)
+    ✔ const a = <Button render={<Link href="/x" />} />; (1.364625ms)
+    ✔ const a = <input type="hidden" name="next" value="/ops" />; (0.94ms)
+    ✔ const a = <input type='hidden' />; (0.793375ms)
+  ✔ valid (18.18475ms)
+  ▶ invalid
+    ✔ const a = <select/>; (1.38975ms)
+    ✔ const a = <input/>; (0.936833ms)
+    ✔ const a = <input type="text" />; (0.817084ms)
+    ✔ const a = <input type={t} />; (0.942375ms)
+    ✔ const a = <input type={"hidden"} />; (1.804958ms)
+    ✔ const a = <textarea/>; (0.677791ms)
+    ✔ const a = <button>x</button>; (2.852416ms)
+  ✔ invalid (9.706625ms)
+✔ no-raw-controls (28.08025ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ rawControl chứa "{{primitive}}" (0.167875ms)
+✔ lời nhắn chứa từ khoá thay thế (0.226917ms)
+▶ no-raw-palette
+  ▶ valid
+    ✔ const a = <Badge variant="success-light">Đã duyệt</Badge>; (12.31775ms)
+    ✔ const c = "text-violet-600 dark:text-violet-400"; (4.150875ms)
+    ✔ const c = `text-${tone}-600`; (1.174459ms)
+    ✔ const c = "duration-200"; (0.635916ms)
+    ✔ const c = "var(--color-violet-500)"; (0.665709ms)
+    ✔ const c = "text-foreground bg-muted"; (0.5705ms)
+    ✔ const c = "dark:text-slate-400"; (0.674125ms)
+  ✔ valid (20.708625ms)
+  ▶ invalid
+    ✔ const a = <span className="text-emerald-600">active</span>; (1.434375ms)
+    ✔ const c = cn("bg-blue-500"); (0.947541ms)
+    ✔ const c = "hover:bg-red-50 text-red-600"; (0.806833ms)
+    ✔ const c = `bg-blue-500 ${x}`; (0.7495ms)
+    ✔ const c = "bg-blue-500 text-blue-700 border-blue-200"; (0.585625ms)
+    ✔ const failed = "text-red-600 dark:text-red-400"; (0.540833ms)
+  ✔ invalid (5.273333ms)
+✔ no-raw-palette (26.17875ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ state chứa "Badge variant" (0.081292ms)
+  ✔ noDarkPair chứa "dark:" (0.025459ms)
+✔ lời nhắn chứa từ khoá thay thế (0.171459ms)
+▶ no-raw-table
+  ▶ valid
+    ✔ const a = <DataGrid table={t} />; (13.182083ms)
+    ✔ const a = <Table />; (3.898ms)
+  ✔ valid (17.494917ms)
+  ▶ invalid
+    ✔ const a = <table><tbody/></table>; (1.569ms)
+  ✔ invalid (1.655125ms)
+✔ no-raw-table (19.347833ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ rawTable chứa "data-grid" (0.06675ms)
+✔ lời nhắn chứa từ khoá thay thế (0.128666ms)
+▶ require-disable-reason
+  ▶ valid
+    ✔ // eslint-disable-next-line onehub-ui/no-raw-table -- bảng in hoá đơn, data-grid không in được
+const a = 1; (6.928292ms)
+    ✔ // eslint-disable-next-line react-hooks/purity
+const a = 1; (0.910458ms)
+    ✔ /* eslint-disable react-hooks/purity, no-console */
+const a = 1; (0.494667ms)
+    ✔ const a = 1; // eslint-disable-line onehub-ui/no-emoji-icons -- emoji là nội dung người dùng nhập (1.7535ms)
+    ✔ /* eslint-disable onehub-ui/no-raw-palette -- màu thương hiệu đối tác */
+const a = 1; (0.524166ms)
+    ✔ // eslint-disable-next-line -- tắt mọi luật vì file sinh tự động
+const a = 1; (0.645917ms)
+    ✔ /* eslint-enable onehub-ui/no-raw-palette */
+const a = 1; (0.709041ms)
+    ✔ /* eslint-enable */
+const a = 1; (0.652416ms)
+    ✔ // onehub-ui/no-raw-table là luật cấm bảng thô
+const a = 1; (0.600459ms)
+  ✔ valid (13.848667ms)
+  ▶ invalid
+    ✔ // eslint-disable-next-line onehub-ui/no-raw-table
+const a = 1; (1.327791ms)
+    ✔ /* eslint-disable onehub-ui/no-raw-palette */
+const a = 1; (0.563417ms)
+    ✔ /* eslint-disable */
+const a = 1; (0.409125ms)
+    ✔ const a = 1; // eslint-disable-line
+ (0.353667ms)
+    ✔ // eslint-disable-next-line react-hooks/purity, onehub-ui/no-raw-table
+const a = 1; (0.325667ms)
+    ✔ // eslint-disable-next-line onehub-ui/no-raw-table --
+const a = 1; (0.3515ms)
+    ✔ /* eslint-disable onehub-ui/no-raw-table --   */
+const a = 1; (0.296333ms)
+    ✔ // eslint-disable-next-line onehub-ui/no-raw-table
+// eslint-disable-next-line onehub-ui/no-aschild
+const a = 1; (0.295958ms)
+  ✔ invalid (4.175583ms)
+✔ require-disable-reason (18.231167ms)
+▶ lời nhắn chứa từ khoá thay thế
+  ✔ missingReason chứa "-- <lý do>" (0.096416ms)
+✔ lời nhắn chứa từ khoá thay thế (0.134541ms)
+▶ slug URL của cây route thật
+  ✔ mọi đoạn tĩnh nằm trong CONTEXT.md hoặc ngoại lệ còn hạn; slug cũ có redirect (8.636958ms)
+✔ slug URL của cây route thật (9.169959ms)
+▶ checkRouteSlugs
+  ✔ route tiếng Anh có trong CONTEXT.md: xanh (0.22075ms)
+  ✔ route tiếng Việt MỚI: đỏ, nêu đúng đoạn (0.1625ms)
+  ✔ đoạn không phải ASCII kebab: đỏ (0.086916ms)
+  ✔ ngoại lệ quá hạn: đỏ; đúng ngày hạn: chưa đỏ (0.075083ms)
+  ✔ đã đổi route nhưng thiếu redirect: đỏ (0.064083ms)
+  ✔ đã đổi route, có redirect vĩnh viễn: chỉ còn nhắc xoá ngoại lệ (0.291541ms)
+  ✔ redirect tạm (permanent: false) không tính (0.238ms)
+  ✔ slug cũ đã đổi, đã xoá ngoại lệ, còn redirect 301: xanh (0.247375ms)
+  ✔ ngoại lệ trỏ slug đích chưa có trong CONTEXT.md: đỏ (0.144ms)
+✔ checkRouteSlugs (1.902584ms)
+▶ parseContextSlugs
+  ✔ đọc Slug URL và Slug cũ, bỏ chữ ngoài backtick (0.174334ms)
+✔ parseContextSlugs (0.241125ms)
+▶ routes.md của skill onehub-ui
+  ✔ mọi route có cột Block đích: tên block trong backtick, `chờ (…)`, hoặc `—` cho redirect (1.8465ms)
+  ✔ mọi route có cột Slug đích: `giữ` hoặc đường dẫn tiếng Anh trong backtick (0.3775ms)
+  ✔ phủ đúng mọi page.tsx dưới app/src/app (không thiếu, không thừa, không trùng) (5.827333ms)
+✔ routes.md của skill onehub-ui (8.722458ms)
+ℹ tests 165
+ℹ suites 50
+ℹ pass 165
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.984042

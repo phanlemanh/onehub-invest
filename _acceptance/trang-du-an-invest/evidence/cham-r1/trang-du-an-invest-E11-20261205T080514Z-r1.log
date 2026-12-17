@@ -1,0 +1,64 @@
+{
+  "run_id": "design-gate-20f5a277b6",
+  "verifier": "scripts/design-gate.mjs (vendored Impeccable detector)",
+  "verified_at": "2026-12-05T08:05:14.938Z",
+  "target": "app/src/components/project/project-body.tsx",
+  "fail_on": [
+    "P0"
+  ],
+  "mode": "dom",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "p0_count": 0,
+  "blocking": [],
+  "hits": [],
+  "findings": []
+}
+{
+  "run_id": "design-gate-0fa19baf26",
+  "verifier": "scripts/design-gate.mjs (vendored Impeccable detector)",
+  "verified_at": "2026-12-05T08:05:15.412Z",
+  "target": "app/src/components/project/project-kind-toggle.tsx",
+  "fail_on": [
+    "P0"
+  ],
+  "mode": "dom",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "p0_count": 0,
+  "blocking": [],
+  "hits": [],
+  "findings": []
+}
+{
+  "run_id": "design-gate-95e83c6cc1",
+  "verifier": "scripts/design-gate.mjs (vendored Impeccable detector)",
+  "verified_at": "2026-12-05T08:05:15.719Z",
+  "target": "app/src/components/project/project-offers.tsx",
+  "fail_on": [
+    "P0"
+  ],
+  "mode": "dom",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "p0_count": 0,
+  "blocking": [],
+  "hits": [],
+  "findings": []
+}
+{
+  "run_id": "design-gate-697deb9dd8",
+  "verifier": "scripts/design-gate.mjs (vendored Impeccable detector)",
+  "verified_at": "2026-12-05T08:05:16.043Z",
+  "target": "app/src/app/(app)/[country]/[market]/projects/[projectSlug]/page.tsx",
+  "fail_on": [
+    "P0"
+  ],
+  "mode": "dom",
+  "verdict": "PASS",
+  "exit_code": 0,
+  "p0_count": 0,
+  "blocking": [],
+  "hits": [],
+  "findings": []
+}

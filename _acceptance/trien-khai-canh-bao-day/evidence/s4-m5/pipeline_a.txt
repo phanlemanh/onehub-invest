@@ -1,0 +1,792 @@
+$ node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
+# sha 19c188b25560e4655306f6160eee7d066f5090f9 · bắt đầu 2026-12-04T14:21:28Z · tải 8.79
+suite-neu-doi: chạy pipeline_a — đổi LO-TRINH.html (+6 tệp trong vùng)
+
+> test:a
+> bash ../db/db-thu.sh oneinvest_suite_pipeline_a --chay-trong node chay-nua.mjs a
+
+db-thu: cụm dùng một lần one-invest-db-thu-81900 cổng 127.0.0.1:32773 — dựng cụm + migration 8 s
+chay-nua: bỏ qua 13 ca của ci-bo-qua.json có tệp trong nửa a (CI=true)
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-3 transform S05 dùng cùng bộ lọc
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-4 rút offer giả qua đối soát
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-5 lượt sạch và lượt toàn thử
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-6 bait gap tính lại
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-8 thước dư lượng bắt được tin giả
+chay-nua: bỏ qua — pipeline/scripts/test-posts.test.mjs — AC-9 stg không đổi
+chay-nua: bỏ qua — pipeline/scripts/ops-facts-so-tong-hop.test.mjs — ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái
+chay-nua: bỏ qua — pipeline/scripts/install-collector-api.test.mjs — cài thật: ghi plist vào LaunchAgents của HOME giả, plutil sạch, chmod 600, chỉ IN lệnh launchctl
+chay-nua: bỏ qua — pipeline/scripts/install-collector-api.test.mjs — 2610-5: tạo thư mục pipeline/logs (khuôn install-*.sh) + sed lỗi không đè plist cũ
+chay-nua: bỏ qua — pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs — SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction
+chay-nua: bỏ qua — pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs — SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0
+chay-nua: bỏ qua — pipeline/scripts/assert-rut-thay.test.mjs — PL20-E7 ghi khác giá trị cùng bộ: dòng ghep-toa giữ sống, dòng không rule bị rút
+chay-nua: bỏ qua — pipeline/scripts/assert-rut-thay.test.mjs — chiều đỏ PL20-E7: bản phá bỏ điều kiện chừa → dòng ghep-toa bị rút, đỏ
+▶ TR-AC-1 câu rút mới tương đương câu cũ (ca biên, ROLLBACK)
+  ✔ TR-AC-1 bảy ca biên: tập id rút trùng câu cũ; mảng rỗng không chạy câu nào (80.974166ms)
+  ✔ TR-AC-1 đối chứng dương: ca một rút đúng 1 dòng (bedrooms=4 parser), ca «chỉ ở bảng» rút 0 (20.175708ms)
+  ✔ chiều đỏ TR-AC-1: bản phá `<> ALL` → `= ANY` (rút nhầm dòng khớp) → đỏ ghim «TR-AC-1 tập rút lệch câu cũ» (13.5495ms)
+  ✔ chiều đỏ TR-AC-1: bản phá bỏ điều kiện phương pháp (rút sang bộ khác) → đỏ ghim «TR-AC-1 tập rút lệch câu cũ» (11.108083ms)
+✔ TR-AC-1 câu rút mới tương đương câu cũ (ca biên, ROLLBACK) (133.624083ms)
+▶ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK)
+  ✔ PL20-E7 mọi rule_id của bước gắn mang tiền tố ghep-toa- (khớp mẫu trong SQL_RUT_THAY) (0.146ms)
+✔ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK) (0.251584ms)
+TR-AC-3 n=10: ép nested loop 0.00 s · ép hash 0.00 s
+▶ TR-AC-3 không bậc hai ở mọi kế hoạch (ROLLBACK)
+  ✔ TR-AC-3 n=10: ép nested loop và ép hash đều không Anti Join, dưới 30 s, rút đúng 5% (9.459834ms)
+TR-AC-3 n=1000: ép nested loop 0.00 s · ép hash 0.00 s
+  ✔ TR-AC-3 n=1000: ép nested loop và ép hash đều không Anti Join, dưới 30 s, rút đúng 5% (46.093041ms)
+TR-AC-3 n=200000: ép nested loop 0.61 s · ép hash 0.53 s
+  ✔ TR-AC-3 n=200000: ép nested loop và ép hash đều không Anti Join, dưới 30 s, rút đúng 5% (6877.040042ms)
+  ✔ chiều đỏ TR-AC-3: câu cũ ép nested loop ở n=200000 → đỏ ghim «TR-AC-3 kế hoạch có Anti Join» (3608.337625ms)
+✔ TR-AC-3 không bậc hai ở mọi kế hoạch (ROLLBACK) (10541.278458ms)
+▶ TR-RAO rào DB thử
+  ✔ TR-RAO chiều đỏ: DATABASE_URL trỏ DB «oneinvest» (cổng chết) → tệp từ chối, thoát 2, không mở kết nối nào (45.448833ms)
+✔ TR-RAO rào DB thử (45.542167ms)
+✔ CN-1 hợp hai nửa bằng đúng tập tệp npm test chạy, không sót, không trùng (5.878083ms)
+✔ CN-2 mỗi nửa chạy qua db-thu.sh --chay trên DB thử tên riêng, khác DB của npm test (0.20175ms)
+✔ manifest THIẾU finishedAt → từ chối: exit 1, KHÔNG sinh dòng NULL, không ghi snapshot (81.689292ms)
+✔ dòng NULL CÓ SẴN vẫn cập nhật được bằng snapshot có mốc (không đóng băng ngược) (72.25575ms)
+✔ DND-AC-1 bốn bản SQL bài thử khớp testMarker từng dòng (33.675583ms)
+✔ DND-AC-4 câu đếm độc lập của test-data-residue đếm tin sinh từ bài nội dung thử (18.151292ms)
+✔ CHOT-1 tenDbThu quy mọi cách viết về tên DB (0.743084ms)
+✔ CHOT-2 ma trận: 5 URL bị từ chối, 2 URL suite được nhận, thiếu URL bị từ chối (0.180666ms)
+✔ CHOT-3 tệp test S08 thật thoát 2 trước khi nối DB với mọi URL bị từ chối, không lộ URL (168.969458ms)
+✔ RV-1 MAU_DB_THU nhận DB trống bước scripts (oneinvest_ci_scripts_<pid>), vẫn từ chối DB chung và tên gần giống (0.168542ms)
+✔ RV-2 chạy trần tệp trong phạm vi: URL DB chung (cả khi CI=true) → thoát 2, lời từ chối, không nối; thiếu URL → bỏ qua có lời, thoát 0, 0 ca (1589.151584ms)
+✔ RV-3 đột biến bỏ rào (bản chép cạnh bản thật) → không còn lời từ chối, tệp đi tới chỗ thử nối DB — chứng rào là thứ chặn (557.116166ms)
+✔ CG15-HT-1 bảng 107 có trong DB thử; đối chứng bỏ 107 (1286.056708ms)
+✔ CG15-AC-1 nhóm đủ hai bên: đếm phiếu, trung vị từng nguồn, độ lệch; ba đột biến đỏ (7809.981833ms)
+✔ CG15-AC-2 ma trận thiếu bên, nguồn khác, cấp phường, tin loại ra (2146.885958ms)
+✔ CG15-AC-3 thuê m² và thuê giá tháng tách dòng, khoá khớp nhóm hạng; bán và thuê không trộn (5852.549041ms)
+✔ CG15-AC-4 chạy lại giống hệt; lỗi giữa chừng giữ bảng cũ; chưa áp 107; không view; 107 áp hai lần (6250.206708ms)
+✔ YCNS-DO-AC-3 bài mẫu dựng từ đầu ra thật của bộ đọc (8.323417ms)
+✔ YCNS-DO-AC-3 đối chứng dương: hai bộ đọc như nhau thì không lý do nào (0.2145ms)
+✔ YCNS-DO-AC-3 đột biến mat-va-giam bật đúng SO CO NGAN SACH GIAM + MAT NGAN SACH (0.122875ms)
+✔ YCNS-DO-AC-3 đột biến chi-mat bật đúng MAT NGAN SACH (0.089875ms)
+✔ YCNS-DO-AC-3 đột biến thue-100-trieu bật đúng THUE TU 100 TRIEU (0.078291ms)
+✔ YCNS-DO-AC-3 đột biến min-lon-hon-max bật đúng MIN LON HON MAX (0.07075ms)
+✔ YCNS-DO-AC-4 tự kiểm đỏ khi bỏ một nhánh (123.668792ms)
+▶ AC-3 ma trận chín ô «chữ bài × thẻ»: mỗi bài đúng một hoặc không dòng dự án
+  ✔ ô im×mot (0.355875ms)
+  ✔ ô cung×mot (0.043833ms)
+  ✔ ô khac×mot (0.038084ms)
+  ✔ ô im×hai (0.047625ms)
+  ✔ ô cung×hai (0.035042ms)
+  ✔ ô khac×hai (0.033625ms)
+  ✔ ô im×khong (0.029208ms)
+  ✔ ô cung×khong (0.027958ms)
+  ✔ ô khac×khong (0.046375ms)
+✔ AC-3 ma trận chín ô «chữ bài × thẻ»: mỗi bài đúng một hoặc không dòng dự án (1.216333ms)
+▶ AC-4 bốn ô đúng chỗ
+  ✔ ba trường thành phát biểu, đúng lớp, phương pháp, luật, phiên bản, căn cứ ba khoá (0.448625ms)
+  ✔ bán/thuê KHÔNG thành phát biểu — nó đi cột kind qua suyLoai (0.087417ms)
+  ✔ chữ bài đã nêu phường thì thẻ không ghi ô phường cho bài ấy (chữ bài trước) (0.071958ms)
+  ✔ thẻ khác khoá nhóm không lọt vào căn cứ (khoá nhóm là tầng A) (0.040917ms)
+✔ AC-4 bốn ô đúng chỗ (0.732625ms)
+▶ Review Focus và tập bài được đóng dấu
+  ✔ RF3 thẻ đã duyệt mà mọi ô trống: 0 dòng, không ném (0.06625ms)
+  ✔ RF4 chữ bài nêu tên ngoài danh bạ (vắng trong nhanDuAn) thì rơi về thẻ, không mất dự án (0.051375ms)
+  ✔ RF5 bài không có khoá nhóm: 0 dòng, không ném (0.026292ms)
+  ✔ baiDong là đúng tập bài có ít nhất một dòng — phạm vi rút dòng cũ ở bước sau (0.040542ms)
+  ✔ đếm theo nguồn của ô dự án: the · chu_bai · bo (0.043875ms)
+✔ Review Focus và tập bài được đóng dấu (0.281ms)
+▶ AC-8 hoà giải ở mức tin: không tự sinh xung đột
+  ✔ bài đăng lại chéo hai nhóm, thẻ bất đồng, chữ im: không đoán — 0 dòng dự án trong tin (0.083083ms)
+  ✔ một bài chữ nêu dự án khác: chữ bài thắng trên CẢ tin — bài im cùng tin không nhận dự án của thẻ (0.046958ms)
+  ✔ chữ bài trùng dự án thẻ: giữ cả hai nguồn, tin vẫn một dự án (0.032334ms)
+  ✔ hai bài chữ nêu hai dự án khác nhau trong một tin: xung đột thật của chữ — 0 dòng dự án (0.034042ms)
+  ✔ bài khác cùng tin mang dòng dự án của luật khác, khác giá trị, mà hàng này không thay: không đóng dấu dự án cả tin (0.099ms)
+  ✔ dòng của luật khác trên CHÍNH bài được đóng dấu không tính — bước sau rút nó (0.06375ms)
+  ✔ dòng phường và phân khu không bị hoà giải dự án kéo theo — chỉ ô dự án bị bỏ (0.068416ms)
+  ✔ bài không mang mã tin thì xét như một tin riêng (giữ hành vi cũ) (0.05625ms)
+✔ AC-8 hoà giải ở mức tin: không tự sinh xung đột (0.581667ms)
+▶ AC-8 duyệt từng đợt: thẻ bất đồng không được làm tin mất dự án nó đang mang
+  ✔ tin đang mang đúng một dự án nằm trong các thẻ bất đồng: giữ dự án ấy, chỉ bỏ dòng của thẻ khác (0.083875ms)
+  ✔ tin chưa mang dự án nào: vẫn không đoán (0.033042ms)
+  ✔ tin đang mang dự án KHÔNG nằm trong các thẻ: không đoán (0.029208ms)
+  ✔ tin đang mang HAI dự án (đã xung đột sẵn): không đoán (0.026959ms)
+✔ AC-8 duyệt từng đợt: thẻ bất đồng không được làm tin mất dự án nó đang mang (0.224ms)
+✔ AC-1 mười hai lối vào chạy qua symlink (2247.0235ms)
+✔ AC-2 khuôn cũ câm, khuôn mới chạy (80.846833ms)
+✔ AC-3 không còn khuôn cũ (80.9175ms)
+✔ AC-4 nhập như mô-đun không chạy main (182.716791ms)
+✔ VT1-NGUON/VT1_NGUON thắng mọi thứ (10.683875ms)
+✔ VT1-NGUON/M5 có DB bản chép máy thu (12.007083ms)
+✔ VT1-NGUON/M5 thiếu DB bản chép (11.464375ms)
+✔ VT1-NGUON/máy thu (Mac mini) có DB cùng tên vẫn giữ oneinvest (11.825375ms)
+✔ VT1-NGUON/không có tệp vai máy (7.774833ms)
+✔ CG10-HT-1 view offer_project tạm và bảng 106 có trong DB thử; đối chứng bỏ view, bỏ 106 (1047.618125ms)
+✔ CG10-AC-1 cấp dự án gom hai phường: số, nhãn gia-tot, chia/lùi PN, thuê tách bán; ba đột biến đỏ (7954.930584ms)
+✔ CG10-AC-2 ma trận lùi cấp: <5, 5–9 với phường đủ/thiếu, xung đột, không dự án, dự án con, thiếu loại, bán thiếu m², căn ở hai dự án (2167.777291ms)
+✔ CG10-AC-3 thuê thiếu m²: 2PN theo giá tháng nhóm dự án, 1PN 5–9 lùi, thiếu cả hai; đột biến bỏ PN đỏ (4428.643875ms)
+✔ CG10-AC-4 không view: chỉ phường bằng 420; view ngoài public dò thấy; chưa 106 bỏ dải; chạy lại giống hệt; tin rời dự án về phường (13293.788625ms)
+✔ CG10-AC-5 dải m²: 2PN 12 mẫu ra p10/p50/p90, 1PN 7 mẫu không dòng, ngoài khoảng loại; không chảy vào giá; lỗi giữa chừng giữ cũ; 106 hai lần (9669.386834ms)
+✔ CG10-AC-8 sync-cloud (không sửa) chọn đúng các dòng cap=du_an của tin sống; project_area_band không trong FILL (2800.641333ms)
+✔ GTA-AC-7 bước đêm: hôm qua thoát 4 (hết tiền) → bỏ hôm kia, thoát 4, dòng JOB FAIL het-tien; thoát 3 giữ hành vi cũ (1211.358958ms)
+✔ GTA-AC-7 mau-soat: con doc-gop thoát 4 → lỗi het_tien, main in JOB FAIL [cloud-sync] … het-tien và thoát 4; thoát 3 là chạm trần như cũ (697.545208ms)
+✔ GTA-AC-8 nháp PL35 đường anthropic: POST /v1/messages model claude-haiku-5-5 khoá từ ANTHROPIC_API_KEY; thiếu khoá gọi tên biến; 402 bài đầu → dừng lát (75.328625ms)
+✔ GTA-AC-8 nháp PL35 đường anthropic: 400 «credit balance is too low» cũng là hết tiền, lát dừng ở bài đầu (2.819667ms)
+✔ GTA-AC-8 nháp PL35 qua Gateway: 402 insufficient_funds cũng là hết tiền (0.75475ms)
+✔ GTA-AC-8 nháp PL35 tự lùi: Anthropic hết tiền → dòng chuyen-duong, bài đó và các bài sau qua Gateway; thiếu khoá Anthropic → lùi từ đầu (3.365791ms)
+✔ GTA-AC-8 nháp PL35 khoá sai 401: tự lùi sang Gateway (bảng tự lùi); một đường thì dừng lát sau 1 lời gọi (4.171167ms)
+✔ CG9-AC-1 ngưỡng nhóm 12 · 7 · 4 và điều kiện nhãn; đột biến bỏ 5% và hạ ngưỡng 10 đỏ (6264.784375ms)
+✔ CG9-AC-2 căn ba tin một phiếu (tin thấy sau cùng), tin hai căn một phiếu, S03 chung nhóm; đột biến mỗi tin một phiếu đỏ (4180.387167ms)
+✔ CG9-AC-3 ma trận 12 ô: chia PN, lùi PN, không PN, sáu lý do không chấm, cần xác minh (2655.211958ms)
+✔ CG9-AC-4 thuê: có m² so giá/m² trong nhóm thuê; thiếu m² so giá tháng cùng PN; 1PN dưới 5; thiếu cả hai; ngoài khoảng; đột biến bỏ kind đỏ (3369.009208ms)
+✔ CG9-AC-5 chạy lại giống hệt; lỗi sau khi xoá giữ bảng cũ; một dòng mỗi tin; tin nghỉ rời bảng; 104 áp hai lần; CHECK cap (8477.388667ms)
+✔ CG9-AC-5 hai lượt chạy chồng xếp hàng theo khoá, không dòng trùng (6422.528042ms)
+✔ CG9-AC-11 ba job đêm có đúng một bước xep-hang-gia sau bước định vị; đột biến bỏ bước hay đặt trước đỏ (2.666834ms)
+✔ CG9-AC-11 DB chưa áp 104: thoát êm, đúng dòng «chưa áp 104», không ghi; DB có 104: run_id mới (5913.6385ms)
+✔ schemaVersion: cả hai importer chấp nhận {1..5} — v4 và v5 cùng lúc (0.802417ms)
+✔ readSnapshot: manifest v5 + item có seller đọc qua (giữ seller trong payload) (6.694333ms)
+✔ readSnapshot: v12 chưa khai bị từ chối rõ ràng (2.494417ms)
+manifest ok: hanoi__chotot-ads__2026-12-04T142408616 — 1 items
+✅ 1 ads → stg_chotot_ads
+manifest ok: hanoi__chotot-ads__2026-12-04T142409717 — 1 items
+✅ 1 ads → stg_chotot_ads
+✔ đA: nạp v5 có số rồi nạp bản thường MỚI HƠN — phone còn nguyên, mô tả lấy bản mới (1150.562458ms)
+manifest ok: hanoi__chotot-ads__2026-12-04T142409766 — 1 items
+✅ 1 ads → stg_chotot_ads
+manifest ok: hanoi__chotot-ads__2026-12-04T142410869 — 1 items
+✅ 1 ads → stg_chotot_ads (lượt lấy số: chỉ cập nhật seller)
+manifest ok: hanoi__chotot-ads__2026-12-04T142411972 — 1 items
+✅ 1 ads → stg_chotot_ads (lượt lấy số: chỉ cập nhật seller)
+✔ đB: lượt lấy số (hienSo) không đổi captured_at/payload, chỉ thêm seller; không đè tên, không xoá số (2242.63625ms)
+✔ --dry: in plist đã thế __ROOT__ + cặp lệnh triển khai, KHÔNG ghi tệp nào (29.401625ms)
+✔ kiểm trước chặn: dist cũ hơn src / thiếu khoá / node không có — exit ≠0, không ghi (47.834ms)
+✔ CG16-HT-1 migration 121 áp hai lần sạch, đủ cột, không đổi bảng cũ (7955.387542ms)
+✔ CG16-AC-1 ma trận 17 tin: có dòng, khoảng, dat_nguong, nhãn, lý do (3221.803375ms)
+✔ CG16-AC-1 đột biến (a)…(e) đỏ (17712.537334ms)
+✔ CG16-AC-1 dải hỏng p10 = 0: không chia cho 0, tin không có dòng (2841.395917ms)
+✔ CG16-AC-1 chưa áp 121: bỏ 425 với một dòng log, hạng như cũ (5454.495958ms)
+✔ CG16-AC-2 hạng không đổi (10676.810292ms)
+✔ CG16-AC-2 đột biến: 425 ghi area_m2, 422 đọc dải chia giá — đỏ (22902.938584ms)
+✔ CG16-AC-3 ba mẫu kiểm ngược (13378.341334ms)
+✔ CG16-AC-3 đột biến so >= 0.89 đỏ ở mẫu 89% (5522.095416ms)
+✔ CG16-AC-7 FILL: offer_inferred_price_range và inferred_label_backtest không trong FILL của sync-cloud (4.378875ms)
+✔ KT-1 khớp đủ mọi phần tử (1.130208ms)
+✔ KT-1 khớp đúng sàn phần tử chung (0.067708ms)
+✔ KT-1 khớp đúng sàn một nửa (0.04675ms)
+✔ KT-1 bằng chứng trùng lặp cùng một nút (0.042166ms)
+✔ KT-1 rẽ hai nút (0.073709ms)
+✔ KT-1 nút nhận từ hai bản ghi (0.044708ms)
+✔ KT-1 dưới sàn phần tử chung (0.042791ms)
+✔ KT-1 dưới sàn một nửa (0.049875ms)
+✔ KT-2 không có bằng chứng thì trả null (0.06675ms)
+✔ KT-3 sàn phần tử chung là 3 (0.076375ms)
+✔ KT-4 đếm bản ghi theo nút: một bản ghi lặp một nút chỉ tính một lần (0.072125ms)
+✔ KT-5 phép đo nút trùng nơi bắt đúng bản ghi nằm sai nút, bỏ qua ca đúng và ca chỉ cảnh báo (0.109708ms)
+✔ KT-6 hai bản ghi cùng trỏ một nút không bị coi là trùng nơi (0.047167ms)
+✔ KD-AC-1 ma trận 10 ô đi hết đường thật tới danh-ba-sdt:n3 (223.684958ms)
+✔ KD-AC-1 dấu sinh từ bộ gán thật, và hai câu thiếu vế cho đỏ giả trên cùng ô (116.847041ms)
+✔ KD-AC-2 sau khi dựng danh bạ n3 xanh dù có số chỉ trên tin ghép, số mới chưa có bí danh thì đỏ, dựng lại thì xanh (160.079042ms)
+✔ KD-AC-3 ma trận bốn migration × hai trạng thái view (90.62375ms)
+✔ KD-AC-3 chạy thẳng câu view báo lỗi, đi qua sqlNapLai thì không và view còn cột (89.161916ms)
+✔ KD khoá: view sellers chỉ kéo bảng đã khoá từ đầu, bỏ một bảng khỏi danh sách thì phép đo gọi tên nó (95.189833ms)
+✔ SL-AC-5 kiemLenh .mjs đúng từng ô của ma trận viết trước (32 ô + 3 ô payload) (2.345042ms)
+✔ SL-AC-5 danh sách loại và khoá cấm bằng đúng văn bản ADR-0015 §4, §7 (0.930167ms)
+✔ SL-AC-5b bản TS trả giống hệt bản .mjs trên mọi ô; danh sách hai bản bằng nhau (45.791458ms)
+✔ SL-AC-5 đối chứng đỏ: đột biến chỉ khớp khoá cấm từ gốc payload thì đúng 11 ô độ sâu 3 lệch (2.679625ms)
+✔ SS-AC-1 kiemLenh .mjs: resume_when số, đúng/sai, đối tượng, mảng bị chặn; vắng, null, chuỗi nhận (9 ô) (1.984375ms)
+✔ SS-AC-2 bản TS và bản .mjs trả giống hệt nhau trên 44 ô (9 ô resume_when + 35 ô SL-AC-5) (10.495792ms)
+✔ LDR bản chép rỗng mang đủ ràng buộc, chỉ mục, cột sinh, dãy riêng và search_path trỏ vào nó (73.852917ms)
+✔ LDR từ chối view (11.541208ms)
+✔ LDR hai phiên dựng song song không chờ nhau, không giữ khoá 33033, rollback không để lại gì (94.694792ms)
+✔ LDR chuỗi ca DDL giữ khoá liền nhau: phiên đọc xếp hàng 33033 rồi vào được, không hết lượt thử, không giữ lại 33033 (1524.882708ms)
+✔ LDR xếp hàng bị lock_timeout cắt: giao dịch không hỏng, thử lại tới khi vào được (1046.984083ms)
+✔ MCS-AC-1: mã căn chỉ từ unitnumber thật, không bao giờ từ cờ unitnumber_display (12.328833ms)
+✔ MCS-AC-2: số nhà chỉ từ street_number thật, bỏ số toàn chữ số 0, giữ «1» (1.317666ms)
+✔ MCS-AC-3: block của nguồn thành block_raw, chữ đã chuẩn hoá; rỗng không thành phát biểu (0.996292ms)
+(node:84961) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+stg có giá+DT: 20
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +123 (rút 3) · phân xử 20 tin, đổi 20
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 20 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+stg có giá+DT: 20
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +123 (rút 0) · phân xử 20 tin, đổi 20
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 20 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+stg có giá+DT: 20
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +123 (rút 3) · phân xử 20 tin, đổi 20
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 20 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+✔ MCS-AC-4: transform không phát biểu từ cờ, thay rác bằng mã thật (nhóm A), giữ rác chỉ có cờ (nhóm B), toà 20/20 (348.80675ms)
+stg có giá+DT: 11
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +59 (rút 0) · phân xử 11 tin, đổi 11
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 11 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+stg có giá+DT: 11
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +59 (rút 0) · phân xử 11 tin, đổi 11
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 11 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+stg có giá+DT: 11
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +59 (rút 0) · phân xử 11 tin, đổi 11
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 0 high / 11 medium / 0 skip — phường: 0 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 0.0%)
+✔ MCS-AC-5: lệnh dọn chạy thử chỉ đếm; --ghi rút đúng rác S06, giữ sạch và ngoài diện, phân xử lại cột (291.454583ms)
+✔ MCS-RF-1: DB chưa có field_assertions — lệnh dọn dừng có tên (2.598ms)
+✔ MCS-AC-6: bảng nghĩa pty_project_type theo category, tỉ lệ trên số tin của giá trị (76.249292ms)
+▶ AC-10 khoảng Wilson 95%
+  ✔ không ca lạc nào trên 100 bài vẫn cho cận trên 3,70% — không phải 0 (0.50425ms)
+  ✔ bốn ca lạc trên 100 bài ĐẠT ngưỡng 10%, năm ca thì TRƯỢT (0.121625ms)
+  ✔ mẫu nhỏ bị phạt đúng: 0 ca lạc trên 20 bài cho cận trên 16,1%, quá ngưỡng (0.082125ms)
+  ✔ cỡ mẫu 0 không trả số giả (0.225583ms)
+✔ AC-10 khoảng Wilson 95% (1.741041ms)
+▶ AC-10 rút mẫu có hạt giống
+  ✔ cùng hạt giống cho cùng mẫu, khác hạt giống cho mẫu khác (3.091542ms)
+  ✔ mẫu không lặp bài, và không im lặng trả thiếu khi kho nhỏ hơn cỡ mẫu (0.616833ms)
+✔ AC-10 rút mẫu có hạt giống (3.808542ms)
+▶ AC-10 đọc bảng đã điền — chỉ dòng nhãn thật mới được tính
+  ✔ đếm đúng cỡ mẫu và số ca lạc trên bảng hợp lệ (0.272708ms)
+  ✔ bảng ngưỡng của tệp bằng chứng KHÔNG bị đếm thành bài lạc (0.19725ms)
+  ✔ dòng nhãn thiếu post_id bị bỏ qua, đúng như chú thích nói (0.064834ms)
+  ✔ cỡ mẫu phải là số nguyên dương, không nhận NaN hay 0 (0.153542ms)
+✔ AC-10 đọc bảng đã điền — chỉ dòng nhãn thật mới được tính (0.855709ms)
+▶ AC-10 mẫu rút lại được
+  ✔ kho lớn lên thì cùng hạt giống KHÔNG còn cho cùng mẫu — nên hồ sơ phải ghi danh sách mã bài (1.600959ms)
+✔ AC-10 mẫu rút lại được (1.64075ms)
+▶ AC-10 mẫu v2 — khung rút và định nghĩa khai trước (lối A, GS 17/11)
+  ✔ khung «bài trong tin»: chỉ giữ bài nằm trong một tin đang rao — đúng tập bài sẽ bị đóng dấu (0.110083ms)
+  ✔ định nghĩa «trong hệ VGP»: bài MCP hay LBV trong nhóm VGP không lạc; dự án khác vẫn lạc (0.051334ms)
+✔ AC-10 mẫu v2 — khung rút và định nghĩa khai trước (lối A, GS 17/11) (0.2115ms)
+▶ AC-10 mẫu v2 — đọc tệp nhãn người duyệt lưu từ trang duyệt
+  ✔ chỉ dòng người đã bấm mới tính; «đúng nháp» lấy nháp, «sửa» lấy giá trị người chọn (0.21075ms)
+  ✔ tệp thiếu tên người duyệt hay giờ thì không nhận — nhãn người phải có người (0.087792ms)
+  ✔ tệp của mẫu khác hay hạt giống khác thì không nhận (0.053917ms)
+  ✔ lựa chọn lạ thì không nhận, không đoán (0.051375ms)
+  ✔ tệp bỏ hẳn một mã bài của mẫu thì không nhận, gọi tên mã thiếu (0.06325ms)
+  ✔ tệp có mã bài ngoài mẫu thì không nhận, gọi tên mã lạ (0.068042ms)
+  ✔ tệp trùng một mã bài thì không nhận — trùng là thổi cỡ mẫu (0.055625ms)
+  ✔ ô nháp ngoài «lac» / «khong» thì không nhận — «đúng nháp» trên nháp hỏng không được đếm thành «không lạc» (0.094334ms)
+  ✔ thiếu hạt giống hay danh sách mã khoá thì không đọc — không có đường bỏ qua phép đối chiếu (0.074125ms)
+  ✔ tệp đủ, đúng danh sách, đã duyệt hết thì đọc ra n bằng cỡ mẫu khai trước (0.033083ms)
+✔ AC-10 mẫu v2 — đọc tệp nhãn người duyệt lưu từ trang duyệt (0.899084ms)
+▶ AC-10 mẫu v2 — đọc danh sách mã bài đã khoá từ hồ sơ
+  ✔ lấy khối mã ngay dưới mục «Đã rút», bỏ dòng trống (0.136917ms)
+  ✔ hồ sơ không có mục «Đã rút» hay khối mã rỗng thì báo lỗi, không trả danh sách rỗng (0.114875ms)
+  ✔ hồ sơ v2 thật khoá đúng 100 mã, không trùng (0.620792ms)
+✔ AC-10 mẫu v2 — đọc danh sách mã bài đã khoá từ hồ sơ (0.924666ms)
+▶ AC-10 --tinh-duyet ở dòng lệnh — mã thoát của từng nhánh
+  ✔ đủ 100 dòng, đã duyệt hết, 0 lạc → thoát 0, in ĐẠT và cỡ mẫu 100 (45.487125ms)
+  ✔ còn một dòng chưa bấm → thoát 1, KHÔNG in «ĐẠT» (47.342625ms)
+  ✔ hồ sơ có số mã khoá khác cỡ mẫu khai trước → thoát 1, không tính trên mẫu bị cắt (51.117333ms)
+  ✔ --seed khác hạt giống khai trong hồ sơ → thoát 1 (48.599208ms)
+  ✔ tệp bỏ hẳn một dòng → thoát 1, gọi tên mã thiếu (49.084875ms)
+  ✔ tệp trùng dòng → thoát 1 (49.367333ms)
+  ✔ thiếu --mau hay --seed → thoát 2, không tính (95.574458ms)
+  ✔ năm bài lạc trên 100 → thoát 1, CHƯA ĐẠT (51.219167ms)
+✔ AC-10 --tinh-duyet ở dòng lệnh — mã thoát của từng nhánh (438.13ms)
+▶ AC-10 đọc phần khai trước của hồ sơ mẫu
+  ✔ hồ sơ v2 thật: hạt giống, n = 100, 100 mã (0.816291ms)
+  ✔ thiếu dòng hạt giống hay cỡ mẫu thì báo lỗi (0.080667ms)
+✔ AC-10 đọc phần khai trước của hồ sơ mẫu (0.962292ms)
+﹣ PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084» (16.67025ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+﹣ PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi (9.75ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+﹣ PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném (8.764583ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+﹣ PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném (9.239708ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+﹣ PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính (9.408167ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+﹣ PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084 (9.17825ms) # không có bản chép thật của DB máy thu (CI dựng từ migration)
+✔ PX1-AC-1 NGUON.json khai đủ băm, băm thật khớp (22.590292ms)
+﹣ PX1-AC-1 chiều đỏ: một byte lệch → bộ nạp thoát 2, 0 dòng ghi (0.250833ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-2 đủ 3.321 xã dưới đúng 34 tỉnh, mã duy nhất (0.181083ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-2 chiều đỏ: thiếu thị trường, tên thị trường lệch → dừng có tên, không ghi (0.073ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-3 giữ id cũ, gắn mã phường OSM, chèn xã thiếu đúng khuôn (0.104708ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-3 chiều đỏ: hai phường OSM cùng tên một xã → dừng có tên (0.07125ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-4 10.033 bí danh, 441 tách, đích nằm trong danh bạ (0.071167ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-5 084 áp hai lần không đổi lược đồ (0.0645ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-7-db bộ đọc tên thật sau bộ nạp thật: S06, S03 khai và chưa khai (0.215958ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-6 reassign (lượt thường) không xoá xã danh bạ, vẫn xoá khu không mã (0.140334ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-6 reassign (--xoa-khu-vuc-lac) không xoá xã danh bạ, vẫn xoá khu không mã (0.05675ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-6 chiều đỏ: xã chèn mới mất mã thì reassign xoá nó (điều kiện admin_code là thứ giữ nó lại) (0.099834ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+﹣ PX1-AC-5 bộ nạp thật hai lần: lần hai doi=0, nội dung bằng hệt (0.09425ms) # DB oneinvest_suite_pipeline_a không có 34 thị trường thật (CI dựng từ migration)
+✔ NLF-1 danh sách FK đọc từ lược đồ có media_offer_fk và đủ sáu FK đời 039, không có khoá tự trỏ (16.893209ms)
+✔ NLF-2 đối chứng 039 (FK đọc từ lược đồ) xoá tin còn ảnh không vướng FK, ảnh đi theo (23.232292ms)
+✔ chiều đỏ NLF-2: danh sách cứng sáu FK đời 039 → xoá tin còn ảnh vướng media_offer_fk (18.423209ms)
+transform-zalo: DB chưa có bảng thẻ địa chỉ nhóm (migration 108 + 109), bỏ bước đóng dấu thẻ ở lượt này
+transform-zalo: DB chưa áp migration 095, bỏ phát biểu tầng ở lượt này
+transform-zalo: DB chưa có bảng thẻ địa chỉ nhóm (migration 108 + 109), bỏ bước đóng dấu thẻ ở lượt này
+transform-zalo: DB chưa áp migration 095, bỏ phát biểu tầng ở lượt này
+✔ AC-1 ma trận: số ca bằng số phần tử, mỗi nhãn có mặt (0.559458ms)
+✔ AC-1 ca mot-can-thuong → null (16.581958ms)
+✔ AC-1 ca ro-dong-liet-ke → ro (0.457459ms)
+✔ AC-1 ca ro-khong-gach-dau-dong → ro (0.313ms)
+✔ AC-1 ca quang-cao-khoang → quang-cao (0.281416ms)
+✔ AC-1 ca tim-thue → tim (9.933291ms)
+✔ AC-1 ca bai-tim-co-chu-ban → tim (0.5365ms)
+✔ AC-1 ca mot-can-hai-gia-cu-moi → null (0.074042ms)
+✔ AC-1 ca mot-can-gia-m2-canh-tong-gia → null (0.093416ms)
+✔ AC-1 ca bang-gia-co-dong-liet-ke → quang-cao (0.115958ms)
+✔ AC-1 chữ đọc NFKC: chữ kiểu Unicode cho cùng nhãn (0.135083ms)
+✔ AC-1 chiều đỏ: đảo thứ tự rổ trước quảng cáo → ca bảng giá đỏ gọi tên (0.35575ms)
+✔ AC-1 chiều đỏ: bỏ luật quảng cáo → ca quảng cáo đỏ gọi tên (0.126041ms)
+✔ AC-1 chiều đỏ: bỏ luật tìm → ca bài tìm có chữ bán đỏ gọi tên (0.134958ms)
+✔ AC-1 cụm giá: phần lẻ «3 tỷ 250» không nuốt diện tích hay số phòng (S4 r1, phát hiện t3) (0.0465ms)
+✔ AC-1 đối chứng: hàm gốc không lệch ca nào (0.438875ms)
+﹣ AC-2 chiều đỏ: hàm nhãn trả null cho mọi bài → thước DUOI NGUONG (0.034542ms) # không có tập audit ở research-local
+﹣ AC-2 đối chứng: nhanBaiS03 qua ngưỡng trên 198 bản đồng thuận (0.018959ms) # không có tập audit ở research-local
+﹣ AC-2 chiều đỏ: băm lệch → thoát 2 gọi tên tệp (0.017416ms) # không có tập audit ở research-local
+✔ AC-3 lô năm bài: chỉ bài một căn thành tin; rổ, quảng cáo đếm riêng; bài tìm về Yêu cầu (25.426791ms)
+✔ AC-3 chiều đỏ: tắt bước nhãn (nhanBai trả null) → rổ thành tin (3.106375ms)
+✔ AC-4 thước DB: nhánh sạch, rời đều mang nhãn → không rào (0.348416ms)
+✔ AC-4 chiều đỏ: nhánh còn tin toàn rổ (sống, VISIBLE, hạng giá) → CON TIN RO (0.16625ms)
+✔ AC-5 chiều đỏ: tin rời không bài nào mang nhãn → ROI KHONG NHAN (0.057792ms)
+✔ AC-4 đối chứng rỗng: nền không có tin tìm → DOI CHUNG RONG (0.053458ms)
+✔ AC-4 tin gom một căn + rổ: không toàn rổ; nhãn tin theo ưu tiên (0.052042ms)
+✔ AC-4 rào DB: chỉ nhận DB oneinvest_<…> (0.325125ms)
+✔ NS8-1: ma trận mười lăm ca + nhóm đúc + nhóm đã đúc (DA65) — mỗi ca đúng ngả (6.08575ms)
+✔ NS8-1 chiều đỏ «bo-rang-buoc-cung-tinh»: ca trung-ten-khac-tinh đỏ (2.592375ms)
+✔ NS8-1 chiều đỏ «chua-ten-thanh-noi»: ca chi-chua-ten đỏ (2.872459ms)
+✔ NS8-1 chiều đỏ «bo-xet-nut-khong-tinh»: ca trung-nut-khong-tinh đỏ (2.229958ms)
+✔ NS8-1 chiều đỏ «bo-nguong-8-ky-tu»: ca bi-danh-7-ky-tu đỏ (2.039625ms)
+✔ NS8-1 chiều đỏ «bo-bo-hau-to-tt»: ca tt-tmdv-ve-nut-goc đỏ (2.587417ms)
+✔ NS8-1 chiều đỏ «nhan-nut-duc-s08»: ca nut-duc-s08-khong-la-ung-vien đỏ (2.088708ms)
+✔ NS8-1 chiều đỏ «bo-nhom-da-duc»: ca nhom-da-duc-mot-nut, nhom-da-duc-hai-nut đỏ (2.68875ms)
+✔ NS8-1 chiều đỏ «nhom-hai-nut-lay-nut-dau»: ca nhom-da-duc-hai-nut đỏ (2.196833ms)
+✔ NS8-1 băm: đổi nút đích, nhóm đúc hay lý do thì băm đổi; thứ tự không đổi băm (0.553625ms)
+▶ ON22-AC-1 năm khối
+  ✔ ON22-AC-1 bản tin có đúng năm khối, mỗi khối measured_at trong khoảng chạy, khoá cũ còn đủ (896.6025ms)
+  ✔ ON22-AC-1 bản sao bỏ measured_at một khối → ca bắt, nêu tên khối (887.577875ms)
+✔ ON22-AC-1 năm khối (1860.284167ms)
+▶ ON22-AC-2 độ tươi một định nghĩa
+  ✔ ON22-AC-2 khối freshness bằng từng hàng check-freshness --json cùng now (909.3995ms)
+  ✔ ON22-AC-2 bản sao đổi SLO một mã → phép so bắt đúng mã (902.865125ms)
+✔ ON22-AC-2 độ tươi một định nghĩa (1812.545042ms)
+▶ ON22-AC-4 thẻ chờ duyệt
+  ✔ ON22-AC-4 reviewQueue = số thẻ pending theo item_type, chỉ ba khoá (879.777584ms)
+  ✔ ON22-AC-4 bản sao đẩy tiêu đề thẻ → bắt (895.901333ms)
+✔ ON22-AC-4 thẻ chờ duyệt (1776.169375ms)
+▶ ON22-AC-6 job launchd
+  ✔ ON22-AC-6 khối jobs khớp bản chụp launchctl 23/10: mỗi nhãn của pipeline/cron có mặt, lastExit, pid, nhãn che S0x (882.133708ms)
+  ✔ ON22-AC-6 bản liệt viết trước: đúng các nhãn cron có mặt, pid số, mã thoát, lastLogAt null khi tệp log vắng, nhãn ngoài cron bị loại (890.843708ms)
+  ✔ ON22-AC-6 bản sao mất bộ lọc nhãn cron → bắt (891.000916ms)
+  ✔ ON22-AC-6 launchctl không chạy → error, 0 hàng (876.272417ms)
+✔ ON22-AC-6 job launchd (3540.690042ms)
+▶ ON22-AC-7 khối không đo được
+  ✔ ON22-AC-7 ma trận khối không đo được → {measured_at, error}, khối khác vẫn đo, bản tin vẫn gửi (6455.293584ms)
+  ✔ ON22-AC-7 bản sao lỗi dây chuyền (độ tươi hỏng kéo khối khác) → bắt (947.998084ms)
+  ✔ ON22-AC-7 bản sao thay lỗi bằng 0 → bắt (939.216292ms)
+✔ ON22-AC-7 khối không đo được (8342.873083ms)
+▶ ON22-AC-8 bộ soát tầng A trên năm khối
+  ✔ ON22-AC-8 ma trận cấy tên vào năm khối → mỗi bản thoát ≠0, 0 POST, dòng chặn nêu blocks.<khối> viết trước (8863.777584ms)
+✔ ON22-AC-8 bộ soát tầng A trên năm khối (8863.938625ms)
+✔ ON22-AC-10 máy thu thật (0.166ms)
+✔ PB-AC-5 quét cây thật: không câu nào ghi thẳng năm cột vào bảng tin ngoài bộ phân xử (120.511167ms)
+✔ PB-AC-5 ma trận đối chứng: sáu dạng ghi thẳng viết trước đều đỏ, nêu tệp:dòng (0.584708ms)
+✔ PB-AC-5 ENRICH_COLS: write-offers.mjs không còn xuất danh sách cột đóng băng (0.548291ms)
+✔ PB-AC-6 chỗ gọi: tập chỗ gọi đúng ma trận viết trước; người truyền actor 'hitl:', máy không (578.215708ms)
+✔ PB-AC-6 đối chứng: ma trận đổi vai route decide sang máy thì bộ kiểm vai đỏ, nêu tệp route (986.215ms)
+✔ PB-AC-10 cloud: nguồn gốc và bảng phát biểu không vào tập đồng bộ (0.191416ms)
+✔ PB-AC-8 bộ so mốc: chỉ miễn đúng mục khai trước; mỗi biến thể đổi MỘT chiều (nguồn · trường · trước · sau) đều là lệch (0.338ms)
+✔ TT-AC-1 dưới tải sinh-xoá tệp ẩn: hai bộ quét qua lớp bọc không ném, đủ tệp thường; gọi thẳng thì gặp ENOENT (436.948333ms)
+✔ TT-AC-2 lớp bọc không nuốt lỗi thật: ENOENT tệp thường và lỗi khác ném ngay, tệp ẩn ném sau đúng trần; bản lỏng đỏ (0.90075ms)
+✔ TT-AC-3 mọi lời gọi quét cây thật trong tệp này đi qua lớp bọc; bỏ bọc một chỗ thì bộ soát nêu dòng (0.404834ms)
+✔ PKT-AC-1 tin S03 phường trái tỉnh, một phường kế thừa → cột là phường kế thừa, nhãn trai-tinh-du-an (8962.785ms)
+✔ PKT-AC-1 chiều đỏ: thân 102 / hàm mới chạy sau 102 / không giữ nhãn (230.769542ms)
+✔ PKT-AC-1 thứ tự: lời gọi hàm mới đứng trước lời gọi 102 (202.964917ms)
+✔ PKT-AC-2 trái tỉnh không đúng một kế thừa → tỉnh dự án nếu trọn một tỉnh, còn lại trống (279.273708ms)
+✔ PKT-AC-3 tin không trái tỉnh giống hệt thân 102 (355.7355ms)
+✔ PKT-AC-4 phân xử lại không đổi; gỡ dự án hay dự án đổi tỉnh trả cột về G (532.376875ms)
+✔ PKT-AC-5 kiểm s03-phuong-trai-du-an: fail trước, pass sau, một dòng, nhãn Ops (1555.448ms)
+✔ PKT-AC-6 đột biến thân 102 đỏ ở AC-1, quy tỉnh bằng mã phường đỏ ở AC-3 (495.43075ms)
+(node:86603) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ PKT-AC-7 áp 143, 145 lần hai, áp lại 099 rồi 102 sau đó: thân hai hàm không đổi, luật còn đúng (439.352333ms)
+✔ PKT-AC-8 tệp lùi 145-lui.sql rồi 143-lui.sql: cột về G, thân resolve_offer_fields bằng bản không có 143, áp lại được (1082.716667ms)
+✔ PKT-AC-8 goc của nhãn đã bị dọn khỏi areas: tệp lùi không vỡ khoá ngoại, cột không mang goc (590.450208ms)
+✔ PTD-AC-1 nút một phường sinh phát biểu kế thừa; nút nhiều phường, chỉ tỉnh, trống và bài không dự án không sinh (6717.004334ms)
+✔ PTD-AC-1 chiều đỏ: bỏ điều kiện đúng-một-phường (150.740291ms)
+✔ PTD-AC-2 bài hai dự án khác nhau không nhận phường; hai dòng cùng dự án nhận một (105.247292ms)
+✔ PTD-AC-2 chiều đỏ: bỏ luật mâu thuẫn (137.618541ms)
+✔ PTD-AC-3 ma trận cột × phường kế thừa sau phân xử; phường nguồn không bị đổi (134.324292ms)
+✔ PTD-AC-3 qua bộ ghi tin writeOffers (bộ ghi S03 dùng): cột tỉnh nhận W1 (131.859625ms)
+✔ PTD-AC-3 chiều đỏ: 102 bỏ điều kiện «cột không phải phường» (135.994125ms)
+✔ PTD-AC-3 chiều đỏ: bộ ghi đổi khoá chủ thể — phát biểu không tới cột (155.337958ms)
+✔ PTD-AC-4 gỡ dự án, nút đổi phường: rút có lý do, cột về giá trị gốc, chạy lại không đổi (133.037916ms)
+✔ PTD-AC-4 chiều đỏ: tệp lệnh bỏ bước rút (172.690875ms)
+✔ PTD-AC-4 chiều đỏ: 102 coi mọi cột phường là giữ nguyên (134.876959ms)
+posts: 1 (gạt 0 post thử {})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+posts: 1 (gạt 0 post thử {})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+✔ PTD-AC-5 chuỗi S03 → phân xử → reassign-areas → phân xử giữ phường kế thừa và NULL của khu lạc (308.54ms)
+posts: 1 (gạt 0 post thử {})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+posts: 1 (gạt 0 post thử {})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+✔ PTD-AC-5 chiều đỏ: bước ghi tin bỏ lời gọi phân xử (223.9465ms)
+✔ PTD-AC-5 phường kế thừa bị reassign-areas dọn: phân xử không vỡ, tin giữ NULL (138.692834ms)
+✔ PTD-AC-5 chiều đỏ: 102 bỏ điều kiện phường còn trong areas (149.228292ms)
+✔ PTD-AC-6 đếm độc lập: tin có phường sau = trước + K, tin vốn có phường không đổi (145.877792ms)
+✔ PTD-AC-7 áp lại 099 rồi 102 không đổi thân hai hàm; thân hàm khác bản dựng tới 098 (264.913ms)
+✔ PTD-AC-8 chạy thử không đổi gì; thiếu 096/099 thoát 2; lỗi giữa chừng không để lại dòng (491.137041ms)
+✔ PTD-AC-8 chiều đỏ: bỏ ROLLBACK (307.634417ms)
+✔ PCT-AC-2 chuỗi không tự chạy lượt ghi đầu; đã áp thì bài mới nhận phường (343.216834ms)
+✔ PCT-AC-2 chiều đỏ: bỏ chốt lượt đầu (217.99425ms)
+✔ AC-10 chỉ import tệp: 0 lời gọi tới máy chủ thu, thoát 0 (66.80575ms)
+✔ AC-10 chiều đỏ: bản sao gọi main() không chốt → đỏ ghim «AC-10 import đã gửi bản tin» (880.168542ms)
+✔ AC-10 đối chứng: chạy tệp làm lệnh chính → đúng 1 lời gọi (887.797542ms)
+✔ AC-10 chạy khô --kho → 0 lời gọi (881.883958ms)
+✔ AC-10 chạy qua symlink như launchd (~/dev/one-invest) → vẫn là lệnh chính, đúng 1 lời gọi (883.468625ms)
+✔ E8 tệp của hàng hôm nay: 0 câu đọc thẳng stg_zalo_posts (2.752709ms)
+✔ chiều đỏ E8: cấy một câu FROM / JOIN stg_zalo_posts vào bản sao thì bắt đúng dòng (0.325458ms)
+✔ chú thích nhắc tên bảng không tính (0.071375ms)
+✔ RB-AC-8 cây thật: refreshBaitGap chỉ gọi trong buocDem hay sau BEGIN, buocDem ngoài test không truyền savepoint (69.940417ms)
+✔ RB-AC-8 đối chứng dương: tệp gọi thẳng refreshBaitGap ngoài giao dịch bị gọi tên, tệp gọi sau BEGIN thì không (1.787417ms)
+✔ E5 AC-5 chạy thử không cần người; rút cần --nguoi hitl: và --ly-do (0.728ms)
+✔ E7 AC-7 kết quả đo bù chỉ nhận dat|khong-dat và người; --het-han không cần người; đúng một lệnh (0.184375ms)
+✔ đủ phần: bí danh + gộp vào căn S16 bằng tổng (0.5565ms)
+✔ đỏ khi bỏ phần gộp (thước trước DA37) (0.070083ms)
+✔ biDanh: phần khác 0 được cộng vào tổng (0.057834ms)
+✔ biDanh: tổng thiếu một thì đỏ (0.056875ms)
+✔ biDanh: tổng thừa một thì đỏ (0.051084ms)
+✔ gop: phần khác 0 được cộng vào tổng (0.0385ms)
+✔ gop: tổng thiếu một thì đỏ (0.0475ms)
+✔ gop: tổng thừa một thì đỏ (0.039959ms)
+✔ lech: phần khác 0 được cộng vào tổng (0.071541ms)
+✔ lech: tổng thiếu một thì đỏ (0.091292ms)
+✔ lech: tổng thừa một thì đỏ (0.047291ms)
+✔ moHo: phần khác 0 được cộng vào tổng (0.044958ms)
+✔ moHo: tổng thiếu một thì đỏ (0.034792ms)
+✔ moHo: tổng thừa một thì đỏ (0.025167ms)
+✔ toaThe: phần khác 0 được cộng vào tổng (0.025333ms)
+✔ toaThe: tổng thiếu một thì đỏ (0.026458ms)
+✔ toaThe: tổng thừa một thì đỏ (0.070375ms)
+▶ NT2-AC-6 một bộ soát
+  ✔ NT2-AC-6 bảng ca ON7 qua scanSourceNames và guardValues → cùng kết quả từng ca (2.291375ms)
+✔ NT2-AC-6 một bộ soát (2.8175ms)
+▶ che-ten AC-2: bộ soát bảng người bán soát từng giá trị đã giải JSON
+  ✔ cụm khai cờ trong cột ngoài nhóm người bán bị chặn (dài 18) (3.303583ms)
+  ✔ cụm khai cờ trong cột ngoài nhóm người bán bị chặn (dài 18) (0.27975ms)
+  ✔ cụm khai cờ trong cột ngoài nhóm người bán bị chặn (dài 20) (1.85175ms)
+  ✔ đối chứng: tên mang thương hiệu đi qua (0.139125ms)
+✔ che-ten AC-2: bộ soát bảng người bán soát từng giá trị đã giải JSON (5.773875ms)
+▶ che-ten AC-4: guardValues với dòng khai khớp nguyên cụm (tải giả)
+  ✔ tên dự án mang thương hiệu: 0 chỗ trúng khi khai cờ, ≥ 1 khi không khai (0.179584ms)
+  ✔ cụm tên hay tên miền bị bắt ở cả hai trạng thái cờ (dài 17) (0.102958ms)
+  ✔ cụm tên hay tên miền bị bắt ở cả hai trạng thái cờ (dài 25) (0.10775ms)
+  ✔ cụm tên hay tên miền bị bắt ở cả hai trạng thái cờ (dài 12) (0.091709ms)
+✔ che-ten AC-4: guardValues với dòng khai khớp nguyên cụm (tải giả) (0.646125ms)
+▶ NT2-AC-1…AC-5 push-ops-facts qua bộ soát
+  ✔ NT2-AC-1 bản tin lành → thoát 0, máy chủ thu nhận đúng một POST (888.268792ms)
+  ✔ NT2-AC-2 bản sao bỏ bộ che → thoát ≠0, 0 POST, dòng FACTS CHẶN [tầng A] jobs[0].lastLine S02, không in tên (889.103084ms)
+  ✔ NT2-AC-3 ma trận viết trước: mỗi khoá cấp một + một chuỗi lồng sâu + trường anh em cạnh đường miễn → mỗi bản thoát ≠0, 0 POST, dòng chặn nêu đúng đường JSON viết trước (10658.649417ms)
+  ✔ NT2-AC-3 tên trong zaloGroups[0].name (tầng C) → không chặn (883.781084ms)
+  ✔ NT2-AC-4 cấu hình tài khoản có tên → bản tin gửi zaloAccounts[i].name null (890.984333ms)
+  ✔ NT2-AC-4 bản sao gửi tên tài khoản → chặn, nêu zaloAccounts[0].name (887.117708ms)
+  ✔ NT2-AC-5 không đọc được source_registry → chặn, 0 POST, dòng nói không có danh sách tên (887.17225ms)
+✔ NT2-AC-1…AC-5 push-ops-facts qua bộ soát (15985.764417ms)
+▶ DD-AC-6 bản tin không mang mã nhóm (dinh-danh-tai-khoan-thu-theo-vai, Hỏi-1 = A)
+  ✔ DD-AC-6 bản tin gửi soNhomBat, enabledGroups rỗng (891.924167ms)
+  ✔ DD-AC-6 bản sao gửi cùng một số nhóm cho mọi tài khoản → bảng tài khoản đỏ (891.850375ms)
+  ✔ DD-AC-6 bản sao gửi mã nhóm → chặn, nêu zaloAccounts[0].enabledGroups (889.272708ms)
+✔ DD-AC-6 bản tin không mang mã nhóm (dinh-danh-tai-khoan-thu-theo-vai, Hỏi-1 = A) (2673.46325ms)
+▶ NT2-AC-10 bản tin thật, chế độ khô
+  ✔ NT2-AC-10 bản tin dựng từ log và cấu hình thật (chế độ khô, không gửi) → 0 chỗ trúng (898.256667ms)
+  ✔ NT2-AC-10 chiều đỏ: chế độ khô với bản sao cấy tên → thoát ≠0, chỉ in đường JSON + mã S0x (897.172917ms)
+✔ NT2-AC-10 bản tin thật, chế độ khô (1795.827666ms)
+▶ che-ten AC-4 chỗ đọc qua hàm nạp chung
+  ✔ AC-4 sáu chỗ đọc không còn tự đọc real_name/source_ids từ source_registry; mỗi chỗ gọi hàm nạp chung (3.211125ms)
+  ✔ AC-4 chiều đỏ: chèn câu tự đọc sổ vào bản sao → đỏ ghim «AC-4 chỗ đọc tự dựng danh sách che» (43) (1.056083ms)
+  ✔ AC-4 chiều đỏ: chèn câu tự đọc sổ vào bản sao → đỏ ghim «AC-4 chỗ đọc tự dựng danh sách che» (44) (1.1655ms)
+  ✔ AC-4 chiều đỏ: chèn câu tự đọc sổ vào bản sao → đỏ ghim «AC-4 chỗ đọc tự dựng danh sách che» (29) (0.887375ms)
+  ✔ AC-4 chiều đỏ: chèn câu tự đọc sổ vào bản sao → đỏ ghim «AC-4 chỗ đọc tự dựng danh sách che» (40) (0.948958ms)
+✔ che-ten AC-4 chỗ đọc qua hàm nạp chung (7.529542ms)
+▶ che-ten AC-4: bộ soát bảng không hẹp hơn bản trên main (S4 vòng 3, lời Mạnh 19/11 sửa ngay)
+  ✔ mọi mẫu cấy bản trên main chặn thì bản mới cũng chặn (13.5685ms)
+  ✔ khoá đỉnh: cụm hai từ, tên miền, cụm xuống dòng đều bị chặn (0.590459ms)
+  ✔ khoá lồng jsonb: cụm hai từ, tên miền, cụm xuống dòng đều bị chặn (0.8835ms)
+  ✔ khoá trong mảng: cụm hai từ, tên miền, cụm xuống dòng đều bị chặn (0.765041ms)
+  ✔ đối chứng: khoá mang thương hiệu (dòng khai cờ) và khoá thường đi qua (0.248209ms)
+✔ che-ten AC-4: bộ soát bảng không hẹp hơn bản trên main (S4 vòng 3, lời Mạnh 19/11 sửa ngay) (16.21575ms)
+✔ PL35-AC-3 nhóm op1 (0.582958ms)
+✔ PL35-AC-3 nhóm op1-vhop (0.113833ms)
+✔ PL35-AC-3 nhóm gp (0.084542ms)
+✔ PL35-AC-3 nhóm gp-vhgp (0.044916ms)
+✔ PL35-AC-3 nhóm khop-hai (0.0485ms)
+✔ PL35-AC-3 nhóm khong-khop (0.044625ms)
+✔ PL35-AC-3 nhóm ocp2 (0.040584ms)
+✔ PL35-AC-4 ô toa-khop (0.443375ms)
+✔ PL35-AC-4 ô truc-khop (0.240459ms)
+✔ PL35-AC-4 ô toa-ngoai-danh-ba (0.173958ms)
+✔ PL35-AC-4 ô khong-neu-toa (0.068458ms)
+✔ PL35-AC-4 ô toa-mo-ho (0.049125ms)
+✔ PL35-AC-4 ranh từ: S10.01 không khớp tên S10.010, QA1 không khớp QA12; tên nhiều từ khớp (0.090459ms)
+✔ PL35-AC-4 đổi danh bạ đầu vào thì ô đổi theo (bộ phân tầng chỉ dựa danh bạ truyền vào) (0.079625ms)
+✔ PL35 tầng: trục GP gộp vào toà GP; năm tầng, bốn tầng bắt buộc (0.326875ms)
+✔ PL35 Wilson: đúng hết 73 ca → cận dưới ≥ 0,95; 72 ca → dưới 0,95 (0.062667ms)
+✔ PL35 chọn mẫu thuần: mỗi tầng min(cỡ, số bài khác nhau), tầng thiếu mang nhãn bắt buộc / cho PL36 (3.255ms)
+✔ PL35 lọc loại nhà bằng chữ: nêu loại khác và không dấu hiệu căn hộ → loại; còn lại giữ (1.179208ms)
+✔ PL35-AC-4 mã căn của toà có trong danh bạ mà trục chưa có → toa; toà không có tên không khớp con số (0.106833ms)
+✔ PL35 tác tử Gateway: trả lời không phải JSON → ném lỗi; DeepSeek ghim nhà cung cấp; model ngoài danh sách → lỗi (11.20525ms)
+✔ PL35 MODEL_DUYET, DUONG_ANTHROPIC và luật DeepSeek của pipeline khớp agent/src/enrich/doc-gop-s03/cau-hinh.ts (0.429208ms)
+✔ AC-1 ma trận dấu (1.471834ms)
+✔ AC-1 chiều đỏ: luật nhóm lỏng bị ma trận bắt (0.158792ms)
+posts: 1 (gạt 1 post thử {"snapshot-source":1})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+posts: 1 (gạt 2 post thử {"snapshot-source":1,"group":1})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":1,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 1 unique offers (từ 1 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 1 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 1 (SĐT: 1 người bán)
+posts: 2 (gạt 1 post thử {"group":1})
+parse: 0 high, 2 medium, 0 fail — coverage 0.0%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":2,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 2 unique offers (từ 2 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 2 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 2 (SĐT: 2 người bán)
+✔ AC-2 transform S03 từ chối post thử (201.548875ms)
+✔ AC-3 quét quan hệ: chỉ loadStgPosts đưa stg vào canonical (41.48875ms)
+✔ AC-4 không câu DELETE FROM sale_offers mới (175.289625ms)
+✔ hook-nap-va-dat-bien-thi-thay-nguon (53.511375ms)
+✔ khong-import-hook-thi-khong-thay-du-co-bien (31.89375ms)
+✔ import-hook-ma-thieu-bien-thi-khong-thay (32.384625ms)
+✔ npm-script-khong-nap-hook (0.584166ms)
+✔ tài khoản đã có số ở tin KHÁC tin mới nhất không vào việc (83.121083ms)
+✔ đối chứng: tài khoản chưa có số vào việc đúng một lần dù có nhiều tin (76.694708ms)
+✔ tin ẩn số không vào việc (72.769459ms)
+✔ mặc định không lấy mẫu; --mau N tường minh mới thêm tin thứ hai (144.490041ms)
+✔ pha 2 đã bỏ: thoát khác 0, không chạy (45.974375ms)
+✔ --threads lớn hơn 2: thoát 1; 2 luồng vẫn qua được bước kiểm (86.044791ms)
+✔ thiếu S06_WEB_BASE: thoát khác 0, không có miền mặc định (43.785917ms)
+✔ mã thu và tài liệu mới không chứa URL ngoài máy (miền nguồn chỉ ở env) (3.118209ms)
+✔ TRG-AC-1 docPhuongHopLe chỉ trả phường hợp lệ (60.209792ms)
+✔ TRG-AC-1 gỡ dấu lac thì khu vực trở lại (48.466667ms)
+posts: 3 (gạt 0 post thử {})
+parse: 2 high, 1 medium, 0 fail — coverage 66.7%
+giá phi lý (không thành offer): {"thue-tu-1-ty":0,"ban-tren-100-ty":0,"thue-tren-100-trieu":0}
+loại tin theo nguồn: {"chu-bai":3,"tin-hieu-chu":0,"don-vi-gia":0,"the-nhom":0,"boi-canh-nhom":0,"yeu-cau":0,"bo":0}
+bài không thành tin (GT8): rổ 0 · quảng cáo 0
+dedup: 3 unique offers (từ 3 tin có giá)
+tin nhiều SĐT: 0
+loại hình: 3 phát biểu, rút 0
+thẻ nhóm: 0 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
+tầng: 0 phát biểu, rút 0
+gán số qua người đăng: đổi 0 · gán 0 (0) · rút 0 · bỏ dấu 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
+offers ghi: 3 (SĐT: 3 người bán)
+✔ TRG-AC-2 transform-zalo không gán khu vực lạc (135.402375ms)
+FB posts: 4 (gạt 0 post thử {})
+parse: 2 high, 2 medium, 0 fail — coverage 50.0%
+dedup: 4 unique offers
+tin nhiều SĐT: 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
+S05 offers ghi: 4 (SĐT: 4 người bán)
+✔ TRG-AC-3 transform-fb không gán khu vực lạc (Hà Nội, TP.HCM) (75.098584ms)
+stg có giá+DT: 2
+ô chữ mang tên nguồn: bỏ ghi street_raw 0 · block_raw 0 · phuong_raw 0 · district_raw 0 · rút 0 chủ thể (trần 50)
+phát biểu S06: +2 (rút 0) · phân xử 2 tin, đổi 2
+SĐT S06: đổi 0 tin (trực tiếp 0, ghép 0, rút 0) · khôi phục 0 · không rõ gốc 0 · tài khoản từ 2 số 0 · số sai dạng 0
+P2 offers: 1 high / 1 medium / 0 skip — phường: 1 ward_v3 + 0 text-match + 0 bí danh xã cũ (match 50.0%)
+✔ TRG-AC-4 transform-chotot không gán khu vực lạc (74.624583ms)
+FB posts: 1 (gạt 0 post thử {})
+parse: 0 high, 1 medium, 0 fail — coverage 0.0%
+dedup: 1 unique offers
+tin nhiều SĐT: 0
+đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
+S05 offers ghi: 1 (SĐT: 1 người bán)
+✔ TRG-AC-5 transform-fb không gán khu vực airbnb-discovery (60.872291ms)
+✔ TRG-AC-6 ganPhuongTheoToaDo bỏ qua khu vực lạc (51.16725ms)
+✔ TRG-AC-7 tập tệp khớp mẫu bằng đúng ma trận viết trước (39.471666ms)
+✔ TRG-AC-7 tệp dùng bộ chung không còn câu chọn riêng (15.842333ms)
+✔ TRG-AC-7 bản sao thêm câu chọn riêng → báo tên tệp (18.445125ms)
+✔ TRG-AC-7 tệp mới khớp mẫu ngoài ma trận → báo tệp (17.741375ms)
+▶ SLT-AC-10 lát nhãn phân tầng (thuần)
+  ✔ SLT-AC-10 60 bài 20/20/20, n=12 → 4/4/4 ở năm seed; cùng seed cùng kết quả, seed khác khác (10.549334ms)
+  ✔ chiều đỏ SLT-AC-10: bản đột biến bỏ phân tầng (một kho chung) → đỏ ghim «SLT-AC-10 mẫu không phân tầng» (3.496041ms)
+✔ SLT-AC-10 lát nhãn phân tầng (thuần) (14.588792ms)
+▶ SLT-AC-9 sàn giá bán (thuần)
+  ✔ SLT-AC-9 bài suy ra bán mà giá < 300 triệu giữ rỗng (nhóm bán, tín hiệu chữ) (40.29075ms)
+  ✔ chiều đỏ SLT-AC-9: bản đột biến bỏ sàn giá → ô «5.000.000» đỏ ghim «SLT-AC-9 bán dưới 300 triệu» (7.126875ms)
+✔ SLT-AC-9 sàn giá bán (thuần) (47.636125ms)
+SLT-DC-KHOA hết trần thật: 33033 rảnh sau 0.0 s
+▶ SLT-DC-KHOA ca hết trần nhả khoá 33033
+  ✔ SLT-DC-KHOA hết trần thật (node:test tự huỷ, v24.21.0) → 33033 rảnh trong 8 s (2342.296291ms)
+  ✔ chiều đỏ SLT-DC-KHOA hết trần thật: không truyền signal → 33033 vẫn bị giữ (10470.371375ms)
+SLT-DC-KHOA lưới máy chủ (bản không khai trần): trần 900 s → transaction_timeout 0
+  ✔ chiều đỏ SLT-DC-KHOA lưới máy chủ: giao dịch mở không khai trần → kiemLuoi đỏ ghim «SLT-DC-KHOA lưới máy chủ lệch» (1651.945083ms)
+  ✔ SLT-DC-KHOA huỷ signal của ca → khoá 33033 rảnh trong 5 s, câu đang chạy bị cắt (40.960875ms)
+  ✔ chiều đỏ SLT-DC-KHOA: không truyền signal (như trước hồ sơ) → đỏ ghim «SLT-DC-KHOA 33033 vẫn bị giữ» (7040.491042ms)
+✔ SLT-DC-KHOA ca hết trần nhả khoá 33033 (21546.624458ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (0.392334ms)
+▶ SLT-AC-1 tín hiệu bán → sale
+  ✔ SLT-AC-1 ma trận 9 ô viết tay + 2 ô đối chứng giá thuê (41.9665ms)
+  ✔ SLT-AC-1 «3400 tỷ thu về» là 3,4 tỷ (nhóm nghìn) (0.520125ms)
+  ✔ chiều đỏ SLT-AC-1 thiếu tín hiệu bán: bỏ «thu về» khỏi danh sách → ô «Giá: 4,000 thu về» đỏ (7.575875ms)
+✔ SLT-AC-1 tín hiệu bán → sale (50.580583ms)
+▶ SLT-AC-2 giá triệu / tháng / pass → rent_lt
+  ✔ SLT-AC-2 ma trận 7 ô viết tay + ô đối chứng giá theo m² (9.520125ms)
+  ✔ chiều đỏ SLT-AC-2 giá theo m2 thành thuê: bản đột biến coi giá theo m² là thuê → ô 45tr/m2 đỏ (4.722416ms)
+  ✔ SLT-AC-2 nhóm thuê mà giá từ 1 tỷ hay theo m² → không thành thuê (giữ rỗng) (0.125916ms)
+  ✔ chiều đỏ SLT-AC-2 nhóm thuê giá tỷ: bản đột biến bỏ chặn giá ở bối cảnh nhóm → ô «3.800.000.000» đỏ (4.43725ms)
+  ✔ SLT-AC-2 «tháng» không sau giá (bàn giao, nhận nhà) trong bài bán → không thành thuê (0.141875ms)
+  ✔ chiều đỏ SLT-AC-2 tháng thành thuê: bản đột biến coi «tháng» trần là thuê, bỏ chặn giá m²/tỷ → hai ô đỏ (4.362833ms)
+✔ SLT-AC-2 giá triệu / tháng / pass → rent_lt (23.55525ms)
+▶ SLT-AC-3 mục đích nhóm
+  ✔ SLT-AC-3 ma trận 5 nhóm × bài giá không đơn vị (0.533666ms)
+  ✔ chiều đỏ SLT-AC-3 ngưỡng tỉ lệ: hạ ngưỡng 20 bài xuống 1 → nhóm 19 bài đỏ (4.210167ms)
+✔ SLT-AC-3 mục đích nhóm (4.8055ms)
+▶ SLT-AC-4 Yêu cầu không thành tin rao
+  ✔ SLT-AC-4 ma trận 8 ô viết tay + đối chứng «có khách cọc» (0.243958ms)
+  ✔ chiều đỏ SLT-AC-4 Yêu cầu lọt thành tin rao: xét tín hiệu bán trước Yêu cầu → ô «Kháh xem liền» đỏ (4.174ms)
+✔ SLT-AC-4 Yêu cầu không thành tin rao (4.466333ms)
+▶ SLT-AC-5 không thêm tin rác
+  ✔ SLT-AC-5 ma trận 5 ô viết tay (0.515208ms)
+  ✔ chiều đỏ SLT-AC-5 CN thành bán: thêm CN trần vào tín hiệu bán và xét trước giá → ô «CN 2PN 14tr» đỏ (4.999041ms)
+✔ SLT-AC-5 không thêm tin rác (5.566958ms)
+▶ SLT-AC-6 bài đã có loại giữ nguyên
+  ✔ SLT-AC-6 hai bài parsePost đã gán loại → nguồn chu-bai, loại không đổi (0.110667ms)
+  ✔ chiều đỏ SLT-AC-6 đổi loại đã có: suy loại chạy cả khi kind có sẵn → ô «Cho thuê … 3 tỷ» đỏ (4.48175ms)
+✔ SLT-AC-6 bài đã có loại giữ nguyên (4.650625ms)
+▶ SLT-AC-7 repostKey tách căn khác
+  ✔ SLT-AC-7 cùng phường khác PN / DT / giá → khác khoá; cùng mọi trường → cùng khoá (0.134959ms)
+✔ SLT-AC-7 repostKey tách căn khác (0.172ms)
+▶ SLT-AC-8 đếm theo nguồn
+  ✔ SLT-AC-8 bộ bài viết tay → đúng số từng nguồn, tổng = số bài (1.241459ms)
+✔ SLT-AC-8 đếm theo nguồn (1.30375ms)
+▶ CV-AC-1/2 «<số> năm/nữ» không phải phòng ngủ, viết tắt thật giữ nguyên
+  ✔ CV-AC-1 năm ô «<số> năm/nữ/nét» có giá → không dấu hiệu BĐS, không thành tin; bản cũ khớp (đối chứng dương) (5.640084ms)
+  ✔ chiều đỏ CV-AC-1: bản chép đặt lại ranh giới từ cũ → ô «Cho vay … 1 năm» đỏ (6.261084ms)
+  ✔ CV-AC-2 tám ô viết tắt: dấu hiệu BĐS và loại bằng bản cũ (5.800083ms)
+  ✔ chiều đỏ CV-AC-2: bản đột biến lookahead dương (chỉ chữ số, + hay khoảng trắng sau) → ô «căn 2n, giá 14tr» đỏ (12.024125ms)
+✔ CV-AC-1/2 «<số> năm/nữ» không phải phòng ngủ, viết tắt thật giữ nguyên (29.888166ms)
+▶ TN ô bán/thuê của thẻ nhóm chen trước nhánh boi-canh-nhom
+  ✔ TN-1 bảy ô «nhóm × thẻ»: thẻ thắng bối cảnh, chữ bài thắng thẻ, trượt cửa thì rơi xuống (0.340209ms)
+  ✔ TN-2 «the-nhom» là một nguồn khai báo, nằm giữa don-vi-gia và boi-canh-nhom (0.04725ms)
+  ✔ TN-3 bài rơi-xuống giữ nguyên pr; bài thẻ thắng được điền giá y như nhánh cũ vẫn điền (0.098667ms)
+  ✔ chiều đỏ TN-1c: bản đột biến dời khối thẻ LÊN TRƯỚC don-vi-gia và tin-hieu-chu → hai ô chữ bài đỏ (4.600375ms)
+  ✔ chiều đỏ TN-1: bản đột biến cho nhánh thẻ BỎ thay vì rơi xuống → hai ô trượt cửa đỏ (4.346667ms)
+  ✔ chiều đỏ TN-1b: bản đột biến cho thẻ THAY nhánh cũ (bỏ nhánh boi-canh-nhom) → ô không-thẻ mất kind (4.32025ms)
+✔ TN ô bán/thuê của thẻ nhóm chen trước nhánh boi-canh-nhom (13.874625ms)
+✔ TDT-AC-1 ba trường ở Property ghi được với đủ chín cặp lớp/phương pháp (5827.958084ms)
+✔ TDT-AC-2 ma trận ca sai bị từ chối có tên trường, số dòng không tăng (35.053833ms)
+✔ TDT-AC-1, AC-2 trên DB đủ migration (sau 113): hành vi DA2 giữ nguyên — 36 ca đúng ghi được, 17 ca sai bị từ chối đúng tên (38.326167ms)
+✔ TDT-RF-1 id quá lớn so với bigint bị từ chối có tên trường (0.660875ms)
+✔ TDT-AC-3 luật đúng trước hàng này vẫn đúng (9.172958ms)
+✔ TDT-AC-4 áp 096 lần hai không lỗi, dấu lược đồ không đổi (4.993292ms)
+✔ TDT-AC-5 sổ từ vựng khai ba trường, khớp DB thử (474.56825ms)
+✔ TV39-AC-1 CONTEXT có thuật ngữ Dự án thay Khu đô thị, Phân khu theo chủ đầu tư (1.371084ms)
+✔ TV39-AC-1 đối chứng: chèn lại khối Khu đô thị hay tránh dự án con ở Phân khu → đỏ (0.843791ms)
+✔ TV39-AC-2 sáu thuật ngữ mới đủ mục bắt buộc (0.614375ms)
+✔ TV39-AC-2 đối chứng: bỏ khối Tin sơ cấp hay bỏ huy hiệu Đã bàn giao → đỏ gọi tên (0.871167ms)
+✔ TV39-AC-3 khối Bẫy tên RESO có đúng bốn bẫy (0.16275ms)
+✔ TV39-AC-3 đối chứng: bỏ bẫy YearBuilt hay thêm bẫy thứ năm → đỏ (0.221625ms)
+✔ TV39-AC-4 ba ADR mang dấu sửa đổi mục 39 ở năm mục (0.364334ms)
+✔ TV39-AC-4 đối chứng: 0016 §7 mất dấu, 0011 giữ nhãn Khu đô thị → đỏ gọi tên (0.249375ms)
+✔ TV39-AC-5 mappings.yaml khai đúng ba dòng và bỏ nhãn chỉ nội bộ của S08 (1.030958ms)
+✔ TV39-AC-5 đối chứng: mỗi ô đưa giá trị cũ về → đỏ gọi tên ô (2.374167ms)
+✔ TV39-AC-6 vocab --check xanh, --write không đổi tệp sinh, khu đô thị chỉ ở nghĩa quy mô (319.259167ms)
+✔ TV39-AC-6 đối chứng: thêm dòng «Khu đô thị Ocean Park» → đỏ gọi tên tệp và dòng (1.294667ms)
+✔ VB-AC-1 sổ thật: đủ 26 trục, đúng code + nhãn từng byte (22.711833ms)
+✔ VB-AC-1 sai khuôn (a) thiếu label_vi: ném, nêu trục và code (31.710833ms)
+✔ VB-AC-1 sai khuôn (b) code trùng: ném, nêu trục và code (26.822791ms)
+✔ VB-AC-1 sai khuôn (c) code sai khuôn: ném, nêu trục và code (19.926292ms)
+✔ VB-AC-1 sai khuôn (d) local thiếu rationale: ném, nêu trục và code (18.938625ms)
+✔ VB-AC-1 sai khuôn (e) vừa dd_lookup vừa local: ném, nêu trục và code (19.485458ms)
+✔ VB-AC-1 sai khuôn (f) một cột ở hai trục: ném, nêu trục và code (20.158834ms)
+✔ VB-AC-1 sai khuôn (g) nhãn NFD: ném, nêu trục và code (18.325458ms)
+✔ VB-AC-2 --write hai lần ra cùng byte, nạp lại bằng sổ, CONTEXT.md ngoài mốc không đổi (258.92475ms)
+✔ VB-AC-2 thiếu mốc VOCAB: --write thoát 1, CONTEXT.md không đổi (81.5285ms)
+✔ VB-AC-3 --check: sạch thoát 0; sửa tay từng đích hoặc sửa sổ chưa --write thì thoát 1, nêu tệp (568.790083ms)
+✔ PB7-VB nguồn ẩn: sổ thật S02, S08 có căn cứ; bốn đích mang SOURCE_HIDDEN; sửa tay đích hay sổ chưa --write thì --check đỏ (481.487959ms)
+✔ PB7-VB nguồn ẩn: mục thiếu căn cứ, mã sai khuôn, mã trùng → sổ ném có tên (59.540917ms)
+✔ VB-AC-9 --check-field-targets: khớp 0 · tên ngoài sổ 1 · tệp vắng 0 · khuôn lạ 1 · không ghi collector/ (399.721791ms)
+✔ TN081-AC-8 năm trục nhãn mới khớp RESO DD 2.1 và nhánh Hỏi-2 (16.867375ms)
+✔ YCNS bảng ca: tổng ghim và mỗi mã có ít nhất hai ca; xoá một ca Ngoài-7 thì đỏ (1.091792ms)
+✔ YCNS-KLR khoảng có phần lẻ viết rời (yc1-khoang-le-va-doi-chung-do AC-1) (12.018583ms)
+✔ YCNS bảng ca cũ của YC1 giữ nguyên; đổi đích một ca cũ thì đỏ (0.312917ms)
+✔ YCNS-AC-1 phần lẻ viết liền (2.032708ms)
+✔ YCNS-AC-2 phần lẻ viết rời và sáu chữ chặn (29.577542ms)
+✔ YCNS-AC-3 khoảng đầu dưới thiếu đơn vị (1.96ms)
+✔ YCNS-AC-4 không bao giờ min lớn hơn max (mọi ca của ma trận) (1.370417ms)
+✔ YCNS-AC-5 tc và tài chính theo dịch vụ (1.14925ms)
+✔ YCNS-AC-6 quay đầu (1.129167ms)
+✔ YCNS-AC-8 ngoài khối ngân sách giữ nguyên (0.212ms)
+✔ YCNS hồi quy lượt đo: ngày không thành phần lẻ, số trơn nhường số kế bên (5.47025ms)
+✔ S08-1 có 094 (áp CHÍNH migration 094 — 1311-1a): catalog+detail → 2 dự án, nạp lại → 0 (212.124584ms)
+✔ S08-2 chiều đỏ: CÓ catalog, thiếu 094 → CHUA-AP-094, KHÔNG đánh dấu snapshot (82.7705ms)
+✔ S08-3 đối chứng DƯƠNG (1311-2): CHỈ căn, thiếu 094 → vẫn nạp stg_s08_inventory + CÓ đánh dấu (92.881875ms)
+ℹ tests 495
+ℹ suites 47
+ℹ pass 474
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 21
+ℹ todo 0
+ℹ duration_ms 395918.512625
+__EXIT=0 · 404s

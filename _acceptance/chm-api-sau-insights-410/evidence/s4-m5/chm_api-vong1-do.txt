@@ -1,0 +1,44 @@
+$ node scripts/chuyen-huong-ma-thi-truong/acceptance.mjs api
+# sha 146ea9624d94120d35f2a06e6e5c63e988d06a6f · bắt đầu 2026-12-04T13:34:22Z · tải 2.88
+dựng lại trước 064 trên bản gốc: 32 mã dài từ danh sách ghim, mã ngắn 0; gỡ dòng con: areas.parent_id 3027
+phường thử: vn-hanoi-gia-lam (Gia Lâm), tin cấp thị trường offer_0283ef01360eefd1; gốc hàng bb01bfec8d
+  [truoc] /v1/markets/:id: 1 phần tử
+  [truoc] /v1/markets/:id/submarkets: 1 phần tử
+  [truoc] /v1/listings?market: 200 phần tử
+  [truoc] /v1/listings?area: 200 phần tử
+  [truoc] /v1/price-stats?market: 4 phần tử
+  [truoc] /v1/price-stats?area: 2 phần tử
+  [truoc] /v1/listings?minBelowMedianPct&market: 100 phần tử
+  [truoc] /v1/listings?minBelowMedianPct&area: 100 phần tử
+  [truoc] ok   truoc: 9/9 ô, 32 mã dài → data.id = mã dài
+  [truoc] ✔ CHM-AC-8 data-api — ma trận 9 ô (truoc) (6830.54875ms)
+  [truoc] ✖ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (truoc) (43.228958ms)
+  [truoc] ℹ pass 1
+  [truoc] ℹ fail 1
+  [truoc] ✖ failing tests:
+  [truoc] ✖ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (truoc) (43.228958ms)
+FAIL api trên DB truoc (itest thoát 1)
+  AssertionError [ERR_ASSERTION]: /v1/markets/:id/insights mã không đích khác gốc hàng (HTTP)
+    actual: 410,
+    expected: 200,
+  [sau] /v1/markets/:id: 1 phần tử
+  [sau] /v1/markets/:id/submarkets: 1 phần tử
+  [sau] /v1/listings?market: 200 phần tử
+  [sau] /v1/listings?area: 200 phần tử
+  [sau] /v1/price-stats?market: 4 phần tử
+  [sau] /v1/price-stats?area: 2 phần tử
+  [sau] /v1/listings?minBelowMedianPct&market: 100 phần tử
+  [sau] /v1/listings?minBelowMedianPct&area: 100 phần tử
+  [sau] ok   sau: 9/9 ô, 32 mã dài → data.id = mã ngắn, đột biến từng tệp route bị bắt
+  [sau] ✔ CHM-AC-7 data-api — ma trận 9 ô (sau) (11208.471ms)
+  [sau] ✖ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (sau) (56.922542ms)
+  [sau] ℹ pass 1
+  [sau] ℹ fail 1
+  [sau] ✖ failing tests:
+  [sau] ✖ CHM-AC-8 data-api mã không đích, mã thường không tra thêm (sau) (56.922542ms)
+FAIL api trên DB sau (itest thoát 1)
+  AssertionError [ERR_ASSERTION]: /v1/markets/:id/insights mã không đích khác gốc hàng (HTTP)
+    actual: 410,
+    expected: 200,
+API FAIL (2 mục)
+__EXIT=1 · 104s

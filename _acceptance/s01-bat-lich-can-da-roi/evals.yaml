@@ -1,0 +1,93 @@
+# s01-bat-lich-can-da-roi (ZC28) — map AC → eval. Lệnh là config: ref (_acceptance/config.yaml, executors.test.zc28_*).
+# paths hẹp: tệp hàng đổi + probe của chính eval. E2b/E4 đọc bản thô thật nên chỉ chạy trên máy thu (bản thô không rời máy).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.zc28_collector
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-lich.test.ts]
+    expected: "exit 0; '✔ isCalendarResponseUrl: nhận mọi truy vấn lịch của nguồn, kể cả tên mới'; '✔ isCalendarResponseUrl: không nhận truy vấn khác dù URL có chữ lịch'; 'ℹ fail 0'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.zc28_nap_lich
+    paths: [pipeline/lib/s01-lich.mjs, pipeline/import-airbnb.mjs, pipeline/tests/import-s01-lich.test.mjs]
+    expected: "exit 0; 'ℹ pass 4', 'ℹ fail 0'; gồm '✔ calendarMonthsOf: vẫn đọc được khi nguồn đặt lịch dưới khoá node khác (tên truy vấn mới)'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2b
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.test.zc28_ban_tho
+    paths: [pipeline/lib/s01-lich.mjs, _acceptance/s01-bat-lich-can-da-roi/probes/ban-tho.mjs]
+    expected: "exit 0; 'AC-2 22/11: so dem ban moi = khoa cu (khong hoi quy)' (đo S1 29/11: 11680 = 11680); 'AC-2 22/11: moi can 365 dem' (32/32); cuối 'BAN-THO OK'; should-NOT-fire: 'HOI QUY DEM', 'THIEU DEM', 'BAN-THO DO'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.zc28_collector
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-hang-doi-id.test.ts]
+    expected: "exit 0; '✔ classifyPage: 403, 429 và trang thử thách là «chan» dù có bắt được nguồn'; '✔ classifyPage: bắt được nguồn là «song»; 404/410 là «daRoi»; còn lại là «trong»'; '✔ classifyPage: trang 200 nhưng JSON nhúng chứa lỗi «Permission denied» hoặc chuyển /404 là «daRoi»'; '✔ collectBatch (tệp ID): gặp 403 thì dừng ngay, giữ căn đã thu, không tính lỗi'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.test.zc28_ban_tho
+    paths: [collector/src/collectors/airbnb-listing.ts, _acceptance/s01-bat-lich-can-da-roi/probes/ban-tho.mjs]
+    expected: "exit 0; 'AC-4 nac 1: 30 da roi / 70 song (dung)'; 'AC-4 22/11: 0/32 bi nhan nham la da roi (dung)'; cuối 'BAN-THO OK'; should-NOT-fire: 'PHAN LOAI LECH', 'NHAN NHAM DA ROI'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.zc28_collector
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-hang-doi-id.test.ts]
+    expected: "exit 0; '✔ batchSizeFor: theo tệp ID mặc định thử đủ số ID trong tệp — danh sách đưa vào là phạm vi đã chọn'; '✔ batchSizeFor: hàng đợi cũ mặc định 25 căn, biến môi trường ghi đè'; '✔ parseIdList: dòng không phải mã số thì từ chối kèm số dòng — dừng trước khi gọi nguồn'; '✔ collectBatch (hàng đợi cũ): 200 trống và 404 đều tính là lỗi, không nạp lại, chạy hết lượt'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.test.zc28_dot_bien
+    paths: [collector/src/collectors/airbnb-listing.ts, pipeline/lib/s01-lich.mjs, _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs]
+    expected: "exit 0; 'ban that: 3 tep test ZC28 xanh'; 'DOT BIEN BI BAT bo-ten-moi: do dung ca «kể cả tên mới»'; 'DOT BIEN BI BAT khoa-cung: do dung ca «khoá node khác»'; 'DOT BIEN BI BAT bo-da-roi: do dung ca «Permission denied»'; cuối 'DOT-BIEN-ZC28 OK'; should-NOT-fire: 'DOT BIEN SONG', 'KHONG TIM THAY CHO PHA', 'DO SAI CA', 'BAN THAT DO'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: "đo sau gộp — lệnh SQL ở contract.md §Đường đo, trên snapshot của lượt đo thật"
+    status: not-run
+    paths: [_acceptance/s01-bat-lich-can-da-roi/contract.md]
+    expected: "co_lich / (can - da_roi) ≥ 90% (Mạnh chốt ở Cổng Phạm vi 29/11); da_roi đếm riêng. Hiện tại 0/70. Chạy sau gộp, ngoài khoá s4 và khung DA56."
+    evidence_required: [run_id, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.test.zc28_pham_vi
+    paths: [_acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs]
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'pipeline/package.json: chi dong test'; 'tu kiem: db/migrations/999_gia.sql → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI <', 'PACKAGE DOI NGOAI DONG TEST', 'TU KIEM HONG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9a
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.zc28_collector
+    paths: [collector/src/collectors/airbnb-listing.ts]
+    expected: "exit 0; 'ℹ fail 0'; số ca 'ℹ tests' ≥ 205 (đo S1 29/11 trên 22405c8f0: 205; bản sửa claudedp-0812-4 thêm 7 ca); should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.zc28_pipeline
+    status: not-run
+    long_running: 120
+    paths: [pipeline/import-airbnb.mjs, pipeline/package.json]
+    expected: "Tập ca trượt trên nhánh = tập ca trượt trên origin/main cùng DB lượt (đối chứng); không ca mới trượt. Cần khoá s4. Lần chạy của s02 trên f58edd60a 29/11 trượt ≥ 12 ca nhóm PTD/PCT/TDT (migration 096–113), chưa đối chứng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9c
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    status: not-run
+    long_running: 90
+    paths: [pipeline/import-airbnb.mjs, pipeline/package.json, pipeline/test-nua.json]
+    expected: "exit 0 hoặc tập ca trượt bằng tập ca trượt trên origin/main cùng DB lượt; không ca mới trượt. Eval trùng chuỗi lệnh suite pipeline_that chỉ để khai long_running (lượt chấm 1 chạy quá 30 phút, BLOCKED)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

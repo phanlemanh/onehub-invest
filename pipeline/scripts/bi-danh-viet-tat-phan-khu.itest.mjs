@@ -22,6 +22,8 @@ before(async () => {
   await db.connect();
   apTep(TEN, join(GOC, "db/migrations/111_v_toa_nut_vung_s16.sql"));
   apTep(TEN, join(GOC, "db/migrations/114_v_toa_nut_vung_s16_bam.sql"));
+  // PB37: DB dừng ở 110 còn CHECK khuôn mã nhà cũ (082/088) — áp 172 để nhận mã nhà của bộ đúc hiện hành (upiToa).
+  apTep(TEN, join(GOC, "db/migrations/172_doi_khong_gian_upi.sql"));
   await db.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'vn', 'S16', '{}')", [SNAP]);
   await db.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('bdv-s03', 'vn', 'S03', '{}')");
   RULE16 = (await db.query(`INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by)
@@ -169,7 +171,7 @@ async function capDa46(ma) {
   for (const k of khoi) {
     const key = `bld_${String(++soToa).padStart(26, "0")}`;
     await db.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [key, d.P]);
+                    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [key, d.P]);
     await db.query("INSERT INTO stg_s16_toa (snapshot_id, du_an, khu_id, khu_nhan, toa_id, toa_ten) VALUES ($1, $2, 'K1', 'K1', $3, $3)", [SNAP, duAnS16, `T${soToa}`]);
     await db.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S16')", [key, `${duAnS16}/T${soToa}`]);
     await db.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S09')", [key, `p${ma}/${k.id}`]);

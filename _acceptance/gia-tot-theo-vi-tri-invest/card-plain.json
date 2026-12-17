@@ -1,0 +1,111 @@
+{
+ "feature_plain": "Nhà đầu tư bật «Chỉ căn giá tốt», chọn dự án mình quan tâm và thấy ngay các căn giá tốt của dự án ấy xếp theo mức rẻ, mỗi căn ghi so với bao nhiêu căn và phép so chắc tới đâu.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ thêm ô chọn «Dự án» khi bật «Chỉ căn giá tốt», liệt đúng các dự án đang có căn giá tốt kèm số căn; tắt chế độ giá tốt thì ô này ẩn."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ lọc danh sách theo một hay vài dự án, các bộ lọc khác vẫn áp, số trên công tắc và tổng khớp danh sách; mã dự án sai trên đường dẫn bị bỏ qua."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ giữ đúng thứ tự «Giá tốt nhất» của CG7 trong dự án đã chọn: rẻ hơn trung vị nhiều nhất trước, tin cần xác minh đứng cuối."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ để danh sách thường y như trước, kể cả khi đường dẫn còn mang dự án; bật lại giá tốt thì lọc dự án áp lại."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ báo «Chưa có căn giá tốt ở {dự án}» kèm nút «Xem mọi dự án» khi dự án không còn căn nào, không bao giờ hiện tên rỗng."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ nối vào dòng lý do «· độ tin cậy cao / trung bình / thấp» theo số căn đem so (từ 50 · 20–49 · 10–19), chữ thường không màu."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ hiện ô chọn dự án và dòng lý do đọc được ở điện thoại 390 px nền tối và máy tính 1280 px nền sáng, không cuộn ngang."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đếm trên bản chép dữ liệu máy thu: từng dự án, số căn trang trả về bằng phép đếm độc lập, lệch 0."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đếm lại trên cloud sau khi lên: ít nhất 200 dự án chọn được, khớp phép đếm độc lập — bước này chạy sau triển khai."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ qua kiểm kiểu, lint, cổng thiết kế, sàn thiết kế, và ghi nghĩa mới của «Độ tin cậy» vào từ điển cùng lúc với chữ mới."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-7",
+   "p": "Chặn mọi số điện thoại, mã người bán, tên hay mã nguồn và mã lượt chạy lọt vào trang; danh sách dự án chỉ mang mã, tên, số căn."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không làm dấu «Đã xác minh» — chưa có dữ liệu gọi xác minh nào để hiện."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không lọc dự án ở danh sách thường — chờ hàng VT1 đưa tên dự án cho mọi tin."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không làm tầng, diện tích suy ra, hướng, view, nội thất, pháp lý, ảnh — là các hàng riêng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi cách chấm hạng, data-api, đồng bộ lên cloud hay cấu trúc bảng trên cloud."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đo độ tin cậy theo độ phân tán giá — lối khác của Hỏi-2."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Phủ mọi thị trường theo số dự án có căn giá tốt hôm nay (TP.HCM 172 · 116, Đà Nẵng 9 · 7, Hà Nội 3 · 2, Hưng Yên 1, Hải Phòng 0) — AC-1, AC-5, AC-9."
+  },
+  {
+   "i": 1,
+   "p": "Phủ mọi cách chọn dự án: một, nhiều, mã sai, mã có thật mà hết căn, mã thị trường khác, rỗng sau lọc, tắt giá tốt — AC-2, AC-4, AC-5."
+  },
+  {
+   "i": 2,
+   "p": "Phủ bảy bộ lọc khác, mỗi bộ ghép với dự án, thêm một ô ghép nhiều bộ — AC-2."
+  },
+  {
+   "i": 3,
+   "p": "Phủ người bán rao ở hai dự án: chọn dự án nào thấy căn của dự án ấy — AC-2."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Lý do bỏ bước quét độ phủ chưa có căn cứ trong luật kho — đã chuyển thành câu hỏi Hỏi-5 cho anh, và ma trận kiểm được mở đủ bảy bộ lọc."
+  },
+  {
+   "i": 1,
+   "p": "Hai con số nền (2.866 và 1.960 căn) lệch nhau — đã khai một cách đếm duy nhất (cách đếm của CG7) và giải thích con số lúc mở ô là đếm thô."
+  },
+  {
+   "i": 2,
+   "p": "Bài kiểm chưa ghép dự án với giá, diện tích, loại hình, có số — đã mở đủ, kèm phép phá thử đánh lệch tham số."
+  },
+  {
+   "i": 3,
+   "p": "Đường dẫn cũ trỏ dự án đã hết căn có thể hiện tên rỗng — đã khai tên lấy từ danh bạ hoặc «dự án đã chọn», có bài kiểm riêng."
+  },
+  {
+   "i": 4,
+   "p": "Chưa ghi lọc dự án chạy trước hay sau gom tin cùng người bán, và chưa quét chữ «thước» — đã ghi lọc trước gom, thêm hai bài kiểm."
+  }
+ ]
+}
