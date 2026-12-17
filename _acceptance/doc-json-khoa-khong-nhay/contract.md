@@ -5,7 +5,7 @@ slug: doc-json-khoa-khong-nhay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [agent, pipeline]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-17
 design_doc: docs/superpowers/specs/2026-12-17-doc-json-khoa-khong-nhay-design.md
@@ -73,3 +73,5 @@ Thước CE: mỗi ô của bảy trục có ít nhất một ca; ô đóng (AC-
 - Chữ dạng `{note: …}`, `{ý: …}` trong lời trả sẽ đóng (`loi_model`) — chấp nhận theo luật đóng khi lỗi của cổng ảnh.
 - Hỏi-1 ở Cổng Phạm vi: dạng khoá nào còn để mở (a: chỉ ASCII và nháy đơn · b: thêm khoá có dấu · c: thêm khối hỏng mang tên khoá
   khuôn). Bản nháp theo c; chọn a hay b thì bỏ ô tương ứng ở AC-1, AC-3.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-17:
+  - Ngoài-1: Phép kiểm của AC5 không nối câu hỏi gửi model với bộ đọc kết quả; nếu hai bên lệch thì ảnh sạch bị giữ lại (không lộ) tới khi số đo lô thử báo.

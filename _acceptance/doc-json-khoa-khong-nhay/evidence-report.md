@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 2a5159d544700db21a8a6fd8f06463b5218d86e7
-human_signoff:
+human_signoff: Mạnh 2026-12-17
 ---
 
 # Evidence Report: doc-json-khoa-khong-nhay
