@@ -7,6 +7,7 @@
     "run: kiểm cú pháp .mjs": "tuong-duong: nguyên văn run của job, bash -e như runner Linux khi job không khai shell",
     "run: dựng DB trống từ migration": "tuong-duong: nguyên văn run của job, DATABASE_URL trỏ DB trống oneinvest_ci_scripts_<pid>",
     "run: test": "tuong-duong: nguyên văn run của job (NODE_OPTIONS từ ci-can-du-lieu.mjs scripts, node --test scripts/*.test.mjs), CI=true",
+    "run: sáu số của nền (chỉ đo)": "mien: bước chỉ đo của BT1 bảng sáu số của nền, luôn thoát 0 nên không đổi kết cục job; thước được chấm bằng scripts/ranh-gioi.test.mjs trong bước test",
     "services.postgres.image": "tuong-duong: kartoza/postgis:17-3.5 — ảnh của container one-invest-db",
     "services.postgres.env": "mien: DB trống dựng bằng createdb trong cùng server, cùng người dùng oneinvest"
   }
