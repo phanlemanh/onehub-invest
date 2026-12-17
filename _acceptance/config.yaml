@@ -62,6 +62,7 @@ executors:
     act_db: "bash db/db-thu.sh oneinvest_suite_act --chay node --test --test-concurrency=1 pipeline/scripts/anh-cong-khai.itest.mjs"   # anh-tin-cong-khai E1, E2, E5, E7 — migration, chọn ảnh, đẩy thư mục, đo trên DB của riêng lượt
     act_sync: "node --test pipeline/sync-cloud.test.mjs"   # anh-tin-cong-khai E6 — media_public lên cloud, media/media_anh_kiem không, không DB
     ac5_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs pipeline/lib/anh-cong-khai-khuon.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts tests/cong-anh-khuon.test.ts"   # khuon-tra-loi-cong-anh E1–E6 — bộ đọc khuôn, câu hỏi, tham số lời gọi trên Gateway giả 127.0.0.1, bộ bóc lời trả, sổ hết token, xuyên lớp pipeline→agent; không DB, không model thật
+    ac6_thuan: "cd agent && node --import tsx --test tests/cong-anh-ac6.test.ts"   # doc-json-khoa-khong-nhay E1–E5 — bộ đọc JSON cổng ảnh đóng ở khối khoá trần, nháy đơn; xuyên lớp pipeline→agent trên Gateway giả 127.0.0.1; không DB, không model thật
     ac2_thuan: "node --test pipeline/tests/che-chua-khoa-anh.test.mjs"   # che-nguon-chua-khoa-anh E1, E2, E4–E6 — sinh lại khoá, bước che và bộ chặn chừa khoá, syncOnce khô với DB giả; không DB, không cloud
     dv7_db: "bash db/db-thu.sh oneinvest_suite_dv7 --chay node --test --test-concurrency=1 pipeline/tests/offer-project.itest.mjs"   # du-an-cua-tin-len-dinh-vi E1–E5 — áp 105 rồi fixture chín lớp trên DB của riêng lượt
     dv7_lui: "bash db/db-thu.sh oneinvest_suite_dv7l --chay node --test --test-concurrency=1 pipeline/tests/offer-project-lui.itest.mjs"   # du-an-cua-tin-len-dinh-vi E10 — hồ sơ áp năm tệp + tệp lùi chạy thật
@@ -599,6 +600,7 @@ executors:
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
   script:
     ac4_ban_cu_do: "bash _acceptance/cong-anh-khong-giu-du-lieu/probes/ban-cu-do.sh"   # cong-anh-khong-giu-du-lieu E4 — cong-anh.ts của main trước vòng (không cờ) làm test cổng ảnh đỏ gọi tên cờ; dựng ngoài cây, Gateway giả, không DB, không model thật
+    ac6_test_cu_khong_doi: "git diff --exit-code --stat 91de1e894864c9345ce58b1874d8bee204d5085b -- agent/tests/cong-anh.test.ts agent/tests/cong-anh-khuon.test.ts pipeline/lib/anh-cong-khai.test.mjs pipeline/lib/anh-cong-khai-khuon.test.mjs"   # doc-json-khoa-khong-nhay E7 — bốn tệp test cổng ảnh AC1, AC4, AC5 không đổi so với đầu nhánh AC5; không DB
     pb35_pham_vi: "node _acceptance/data-api-cau-dem-luot-v1-me/probes/pham-vi.mjs"   # data-api-cau-dem-luot-v1-me E6 — hành vi mã không đổi: dưới data-api/src chỉ dòng mô tả usage.calls của openapi.ts
     pb36_pham_vi: "node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs"   # data-api-doi-ten-vnre E7, E10 — dưới data-api/src chỉ đổi chữ + khuôn khoá + họ khoá; không chạm db/, app Invest
     pb36_duong_day: "node _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs"   # data-api-doi-ten-vnre E9 — tools/sync-public.sh trỏ phanlemanh/vnre-data-api
