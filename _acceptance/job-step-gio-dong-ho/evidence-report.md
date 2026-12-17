@@ -3,7 +3,7 @@ schema_version: 2
 feature_slug: job-step-gio-dong-ho
 verdict: PASS
 failed_evals: []
-reason:
+reason: "Vòng 2 ở 93b21228. Lượt kit wf_55a1d1d4-750: E1, E4, E6, E10 chạy lại xanh, E2, E3, E5, E7, E8, E9 mang từ vòng 1, 8 lệnh suite xanh; pipeline_that tách khỏi lượt kit vì luôn vượt mốc chờ 30′ và chạy riêng trên M5 (LL.ZC29 đồng ý; nohup + setsid, trần 90′) ở a18cbc60 — chỉ khác 93b21228 ở tệp _acceptance, mã không đổi — thoát 0, 37/37 ca qua, 3895 s (run_id tay-r2-THAT-20261217T155224Z, dòng suite-tay trong run-log). Không phát hiện trong hợp đồng; sáu mục ngoài hợp đồng đề xuất known-limits ở review-findings.md. Không nới ngưỡng nào."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
@@ -164,6 +164,22 @@ human_signoff:
   exit_code: 0
   verified_at: 2026-12-17T15:20:54Z
 
+- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: tay-r2-THAT-20261217T155224Z
+  exit_code: 0
+  verifier: config:executors.suite.pipeline_that
+  verified_at: 2026-12-17T16:57:19Z
+  status: PASS — chạy tay trên M5 ngoài lượt kit (LL.ZC29 đồng ý, khe GS cấp cho ZC29), ở a18cbc60 (chỉ khác 93b21228 ở tệp _acceptance), nohup + setsid, trần 90′, 15:52:24Z → 16:57:19Z, 3895 s, tải trước 2.79 3.51 3.75, tải sau 1.54 2.14 2.79; suite-neu-doi chạy thật (đổi scripts/lib/job-step.sh), DB lượt oneinvest_suite_pipeline_that qua db-thu.sh. Lượt kit vòng 2 không mang lệnh này vì nó luôn vượt mốc chờ 30′ của workflow.
+  output: |
+    ✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (768919.696667ms)
+    ℹ tests 37
+    ℹ suites 2
+    ℹ pass 37
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    ℹ duration_ms 3885855.050042
+
 ## Known limits
 
 ## Ngoài hợp đồng
@@ -182,4 +198,4 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: lượt chạy máy của E8 ghi kết quả đỏ; E8 được chạy tay lại (tay-r1-E8) và xanh; các eval còn lại của round 1 xanh.
-Round 2: chạy lại E1, E4, E6, E10 (jsg_doc) và các lệnh suite, tất cả xanh; E2, E3, E5, E7, E8, E9 mang từ round 1 vì delta không chạm paths của chúng.
+Round 2: chạy lại E1, E4, E6, E10 (jsg_doc) và các lệnh suite, tất cả xanh; E2, E3, E5, E7, E8, E9 mang từ round 1 vì delta không chạm paths của chúng. Suite pipeline_that chạy tay trên M5 ngoài kit (tay-r2-THAT-20261217T155224Z): thoát 0, 37/37 ca qua → verdict PASS.
