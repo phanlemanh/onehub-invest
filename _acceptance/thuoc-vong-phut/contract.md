@@ -5,7 +5,7 @@ slug: thuoc-vong-phut
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: machine-cleared
+status: signed-off
 approved_by: Manh Phan
 approved_at: 2026-12-16
 design_doc: docs/superpowers/specs/2026-12-16-thuoc-vong-phut-design.md
@@ -122,3 +122,13 @@ Source input: hàng BT22 của `docs/plan/lo-trinh.json`; `docs/plan/muc-tieu-tu
 - Ngoài-6 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Hai tình huống hiếm về thứ tự bài đọc và lượt xử lý chưa có bài thử riêng, nên nếu lệnh phân nhóm sai ở đó thì chưa bị phát hiện. — `scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs`
 - Ngoài-7 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Con số tuổi của tin chưa tới có thể sai nếu chọn nhầm mốc, và bài thử hiện tại sẽ không bắt được lỗi đó. — `scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs`
 - Ngoài-8 (giám sát 2026-12-16, known-limits): E9 (chạy suite `pipeline_that`) không khai `paths`, nên bộ soát trước gộp coi hồ sơ là cũ mỗi khi bất kỳ tệp nào ngoài `_acceptance/` đổi, kể cả tệp không liên quan. Đây là gốc của lượt ghim lại sau khi lấy main dbe5f0a18 (khoảng 130′ trên Mac mini). Muốn bỏ thì khai `paths` cho E9 ở một vòng sau; đổi eval đã ký cần duyệt ở Cổng Bằng chứng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-1: Đổi cách chọn lượt đồng bộ hay cách nhận biết tin chỉ có ảnh có thể làm lệnh đo sai mà không có cảnh báo tự động, vì test BT22 nằm ngoài glob CI và `paths` của eval không phủ mô-đun lõi nhập.
+  - Ngoài-2: Phép thử trên máy thật không đọc được tệp cấu hình thì báo đỏ thay vì «không đo được».
+  - Ngoài-3: Lỗi «không đo được» nằm ngoài khối try của phép thử máy thật thoát mã đỏ thay vì mã chờ máy.
+  - Ngoài-4: Bảng phủ ca đếm mốc model đọc bằng vị từ khác lệnh đo, nên vài số trong bảng có thể lệch nhẹ.
+  - Ngoài-5: Bốn ca lỗi dòng lệnh của E6 không ghim lý do, nên phần kiểm nhật ký đồng bộ hỏng thì bài thử vẫn có thể xanh.
+  - Ngoài-6: Hai tình huống hiếm về thứ tự bài đọc và lượt xử lý chưa có bài thử riêng trong ma trận của E2.
+  - Ngoài-7: Đồ thử E4 không phân biệt mốc kẹp liền trước với mốc khác, nên tuổi tin chưa tới sai mốc thì không bị bắt.
+  - Ngoài-8: E9 không khai `paths`, nên mỗi lần main đổi hồ sơ lại cũ và phải ghim lại trên Mac mini trước khi gộp.
+  - E8: phép thử máy thật xét thiếu chặng cả dòng ngày dở có n 0 (`scripts/thuoc-vong-phut/that.mjs`), nên lượt ghim chạy sau 00:00 giờ VN khi ngày mới chưa có tin sẽ đỏ dù mã đúng; Mạnh chọn sửa ở vòng sau (sổ d-20261217T085550Z-26).

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 1bbc33513c917fe223e0d4e7d5dc8e036e58c5d3
-human_signoff:
+human_signoff: Mạnh 2026-12-18
 ---
 
 # Evidence Report: thuoc-vong-phut
@@ -162,6 +162,12 @@ Vòng 2. Nội dung thay trọn bản vòng 1; lịch sử vòng nằm ở mục
   verified_at: 2026-12-16T07:29:43Z
 
 ## Known limits
+
+Chọn ở Cổng Bằng chứng 2026-12-18; bản đầy đủ ở mục Notes của hợp đồng.
+
+- Ngoài-1 đến Ngoài-7: bảy mục ngoài hợp đồng ghi Known limits (test ngoài glob CI, mã thoát phép thử máy thật, bảng phủ ca, độ nhạy E6, ma trận E2, mốc kẹp E4).
+- Ngoài-8: E9 không khai `paths`, mỗi lần main đổi hồ sơ lại cũ và phải ghim lại trên Mac mini trước khi gộp.
+- E8: phép thử máy thật xét thiếu chặng cả dòng ngày dở có n 0; lượt ghim sau 00:00 giờ VN khi ngày mới chưa có tin sẽ đỏ dù mã đúng; sửa ở vòng sau.
 
 ## Ngoài hợp đồng
 
