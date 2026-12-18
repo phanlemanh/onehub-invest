@@ -12,5 +12,12 @@
     "loi": "Duyệt bước 3b PB40: lượt đủ ảnh công khai S03 lên thùng anh-tin, trần 1,5 USD, phủ cả sync chép media_public lên cloud",
     "at": "2026-12-18",
     "ghi_chu": "Mạnh gõ ở phiên giữ việc PB40. Chạy theo khe s4 6 lô (giám sát chốt 18/12); lời phủ bước 4 (sync), không phủ bước 5, 6."
+  },
+  {
+    "buoc": "3b",
+    "tran_usd": 1.5,
+    "loi": "Chạy nốt bước 3b PB40: nhận ô thuê khoảng 77% dưới ngưỡng 79,4%, xét nốt 1.647 tin, trần 1,5 USD giữ nguyên",
+    "at": "2026-12-18",
+    "ghi_chu": "Mạnh gõ ở phiên giữ việc PB40 sau thẻ the-buoc-3b-lech.html; trần không đổi, cửa sổ tiền vẫn tính từ giờ đầu khe 1."
   }
 ]
