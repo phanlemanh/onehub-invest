@@ -12,10 +12,10 @@ const TD = dungTuDien([
 ]);
 let n = 0;
 /** Một bài đã đọc. Mặc định: đủ mọi trường của khoá (pn, dt, phân khu Origami, mã S1006). */
-function bai({ sender = "u1", text = "Bán căn Origami S1006 2pn 69m2 giá 3,2 tỷ full đồ", ngay = 1, kind = "sale", gia = 3.2e9, pn = 2, dt = 69, phones = [], dangBai, unit = null, phuong = null } = {}) {
+function bai({ sender = "u1", text = "Bán căn Origami S1006 2pn 69m2 giá 3,2 tỷ full đồ", ngay = 1, kind = "sale", gia = 3.2e9, pn = 2, dt = 69, phones = [], unit = null, phuong = null, silver } = {}) {
   n++;
-  return { kind, priceVnd: gia, pricePerm2Vnd: null, bedrooms: pn, areaM2: dt, unit, phones, dangBai, phuong,
-    post: { post_id: `p${String(n).padStart(4, "0")}`, posted_at: new Date(Date.UTC(2026, 10, ngay, 8)).toISOString(), sender_id: sender, text } };
+  return { kind, priceVnd: gia, pricePerm2Vnd: null, bedrooms: pn, areaM2: dt, unit, phones, phuong,
+    post: { post_id: `p${String(n).padStart(4, "0")}`, posted_at: new Date(Date.UTC(2026, 10, ngay, 8)).toISOString(), sender_id: sender, text, ...(silver ? { silver_labels: silver } : {}) } };
 }
 const gom = (ds, o = {}) => gomHaiTang(ds, { tuDien: TD, gatSo, ...o });
 const soTin = (ds, o) => gom(ds, o).length;
@@ -175,10 +175,15 @@ test("GT5-AC-5 hai phân khu khác, cả hai không rỗng, mọi trường khá
 test("GT5-AC-5 nhánh thiếu trường cũng không nhập khác phân khu", () =>
   assert.equal(soTin([bai({ text: "Bán ori S1006 2pn 69m2 giá 3,2 tỷ full" }), bai({ text: "Bán rb S1006 2pn giá 3,2 tỷ full", dt: null })], { nguongChu: 0 }), 2));
 
-// ---- AC-8: dạng bài ----
-test("GT5-AC-8 bài rổ hàng không gộp với bài khác", () => assert.equal(soTin([bai(), bai({ dangBai: "ro_hang" })]), 2));
-test("GT5-AC-8 nhãn mot_can và nhãn vắng gom như thường", () => assert.equal(soTin([bai({ dangBai: "mot_can" }), bai()]), 1));
-test("GT5-AC-8 hai bài rổ cùng chữ vẫn hai tin", () => assert.equal(soTin([bai({ dangBai: "ro_hang" }), bai({ dangBai: "ro_hang" })]), 2));
+// ---- AC-8: model không vào khoá. Phần «bài rổ hàng, quảng cáo, bài tìm không vào tin» đo trên đầu ra thật của lượt nạp
+// (probes/dang-bai.mjs trên bản chép): transform loại các bài ấy trước bước gom, hàm gom không đọc nhãn dạng bài.
+const dauTin = (r) => r.map((t) => t.items.map((i) => i.post.post_id).join(",")).join(" | ");
+test("GT5-AC-8 bài có và không có bản đọc model ra cùng tin", () => {
+  n = 0; const tron = [bai(), bai({ ngay: 2 }), bai({ sender: "u2" }), bai({ text: "Bán căn Origami S1006 2pn 75m2 giá 3,2 tỷ", dt: 75 })];
+  n = 0; const coModel = [bai({ silver: { kind: "rent" } }), bai({ ngay: 2, silver: { kind: "sale", bedrooms: 3 } }), bai({ sender: "u2", silver: { area_m2: 75 } }),
+    bai({ text: "Bán căn Origami S1006 2pn 75m2 giá 3,2 tỷ", dt: 75, silver: { area_m2: 69 } })];
+  assert.equal(dauTin(gom(coModel)), dauTin(gom(tron)), "bản đọc model làm đổi tin");
+});
 
 // ---- Bất biến thứ tự ----
 test("GT5 thứ tự đầu vào không đổi tập tin (20 lần đảo, seed cố định)", () => {

@@ -14,7 +14,8 @@
 //   đủ hơn (mọi trường tin thiếu có cũng có ở ứng viên và bằng nhau, ứng viên có thêm ít nhất một trường) và chữ giống từ `nguongChu`.
 //   Không bắc cầu: chỉ nhập vào tin dựng từ khoá đầy đủ hơn ở tầng hai, mỗi tin thiếu nhập vào nhiều nhất một tin, nên không làm hai
 //   tin đầy đủ chung một tin. Hai tập phân khu khác nhau, cả hai không rỗng, không bao giờ chung tin.
-// Dạng bài (GT8): `pr.dangBai` có mặt và khác "mot_can" thì bài thành tin riêng.
+// Dạng bài (GT8): transform đọc nhãn `nhanBaiS03` trước bước gom và loại bài rổ hàng, bảng giá quảng cáo, bài tìm khỏi mảng bài
+//   đã đọc; hàm gom không đọc nhãn dạng bài nào (vòng 5: trường `dangBai` cũ không bộ ghi nào sinh, đã gỡ).
 import { normText } from "./norm-text.mjs";
 import { maMoi } from "./gom-tin-ma.mjs";
 import { tapPhanKhu } from "./gom-tin-phan-khu.mjs";
@@ -60,7 +61,7 @@ const giaCua = (pr) => pr.priceVnd ?? pr.pricePerm2Vnd ?? null;
 /**
  * Gom bài đã đọc thành tin.
  * @param {Array<object>} baiDaDoc phần tử `{ ...pr, post }` như mảng `parsed` của transform-zalo bước 4 (đã bỏ bài confidence low);
- *   cần `kind`, `priceVnd`|`pricePerm2Vnd`, `bedrooms`, `areaM2`, `unit`, `phones`, `dangBai?`, và `post.{post_id, posted_at, sender_id, text}`.
+ *   cần `kind`, `priceVnd`|`pricePerm2Vnd`, `bedrooms`, `areaM2`, `unit`, `phones`, và `post.{post_id, posted_at, sender_id, text}`.
  * @param {{ tuDien: Array<{cum: string, khoa: string}>, gatSo: (t: string) => string, cuaSoNgay?: number, nguongChu?: number }} opts — `nguongChu` mặc định 0,3 (Hỏi-6 B), dùng cho cả hai luật nhập
  * @returns {Array<{ items: object[], banChu: number }>} mỗi tin: các bài sắp theo posted_at rồi post_id; thứ tự tin theo bài neo.
  */
@@ -68,9 +69,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
   if (typeof gatSo !== "function") throw new Error("gomHaiTang: thiếu gatSo");
   // ---- Tầng một: bản chữ ----
   const banChu = new Map(); // khoá tầng một → bản chữ
-  const rieng = []; // bài dạng khác mot_can: mỗi bài một tin
   for (const it of [...baiDaDoc].sort(sapBai)) {
-    if (it.dangBai != null && it.dangBai !== "mot_can") { rieng.push({ items: [it], banChu: 1 }); continue; }
     const chuGat = gatSo(it.post.text ?? "");
     const chu = normText(chuGat);
     const nguoi = nguoiDang(it, it.post);
@@ -147,7 +146,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
     dich.items.push(...t.ban.flatMap((b) => b.items));
     dich.banChu += t.ban.length;
   }
-  ra.push(...gop.values(), ...rieng);
+  ra.push(...gop.values());
   for (const t of ra) t.items.sort(sapBai);
   return ra.sort((a, b) => sapBai(a.items[0], b.items[0]));
 }

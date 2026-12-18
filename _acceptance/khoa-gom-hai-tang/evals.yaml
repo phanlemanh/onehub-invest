@@ -81,12 +81,17 @@ evals:
 
   - id: E8
     criterion: AC-8
-    executor: test
-    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
-    paths: ["pipeline/lib/gom-tin*.mjs"]
+    executor: script
+    cmd: node _acceptance/khoa-gom-hai-tang/probes/dang-bai.mjs
+    long_running: 30
+    layer: backend-effect
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
     expected: >
-      Ba ô dạng bài: vắng và mot_can gom như thường (đối chứng dương), dạng khác đứng riêng. Hàm khoá không nhận tham số bản đọc model: test gọi
-      khoá với bài có và không có silver_labels ra cùng kết quả. Chiều đỏ: bản đột biến gom cả bài dạng khác thì ô đó đỏ, thông điệp ghim dạng bài.
+      Sửa sau vòng 5 (chờ Mạnh duyệt đổi phép đo). Trên DB lượt từ bản chép, nhãn dạng bài do bộ ghi thật sinh (nhanBaiS03 trên chữ đọc
+      docBaiS03; GT8 không có nhãn mot_can, nhãn rỗng là bài một căn): đếm bài theo nhãn, bài rổ hàng và quảng cáo > 0 (đối chứng dương);
+      lượt nạp bật gom trong ROLLBACK cho 0 bài có nhãn khác rỗng nằm trong tin. Chiều đỏ: lượt đột biến tiêm nhanBai luôn trả rỗng phải có
+      bài rổ hay quảng cáo lọt vào tin, không lọt thì thoát 1 «thước mù». Model không vào khoá: test hàm thuần (ham-gom.sh) gom cùng bộ bài
+      có và không có silver_labels ra cùng tin.
 
   - id: E9
     criterion: AC-9

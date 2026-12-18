@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GT5 E2, E3, E4, E6, E8: chạy test hàm thuần (bộ tìm mã, tập phân khu, gom hai tầng) rồi CHÍN bản đột biến của gom-tin-hai-tang.mjs —
+# GT5 E2, E3, E4, E6: chạy test hàm thuần (bộ tìm mã, tập phân khu, gom hai tầng) rồi TÁM bản đột biến của gom-tin-hai-tang.mjs —
 # mỗi bản phải làm đỏ đúng ô của nó (thông điệp ghim tên ô); bản nào lọt → «thước mù», thoát 1. Tệp gốc được chép lại và băm kiểm
 # sau mỗi đột biến (trap EXIT), không để lại thay đổi trong cây.
 set -uo pipefail
@@ -32,7 +32,6 @@ dot_bien "lối B: mẫu bỏ tập trường thiếu" '...TRUONG.map((k) => gt(
 dot_bien "lối B: bỏ cửa sổ 7 ngày" 'if (ganNhau(nhom[i], nhom[j]) && giongCap' 'if (giongCap' "GT5-AC-4 B ngoài cửa sổ"
 dot_bien "luật nhập: bỏ cửa sổ 7 ngày" 'khop(t, u) && ganNhau(t, u) && giongCap' 'khop(t, u) && giongCap' "GT5-AC-4 ma trận thiếu diện tích · 1 ứng viên · ngoài cửa sổ · chữ giống"
 dot_bien "luật nhập: bỏ ngưỡng chữ" 'ganNhau(t, u) && giongCap(t, u) >= nguongChu);' 'ganNhau(t, u));' "GT5-AC-4 ma trận thiếu số phòng · 1 ứng viên · trong cửa sổ · chữ khác"
-dot_bien "bỏ chặn dạng bài" 'if (it.dangBai != null && it.dangBai !== "mot_can")' 'if (false)' "GT5-AC-8 bài rổ hàng"
 rm -f /tmp/gt5-ham.$$ /tmp/gt5-dot.$$
 [ $RC = 0 ] && echo "XANH: ham-gom" || echo "ĐỎ: ham-gom"
 exit $RC

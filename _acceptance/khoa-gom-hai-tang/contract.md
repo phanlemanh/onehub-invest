@@ -97,6 +97,8 @@ Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm
 - Màn xem tin gồm bài nào (GT7) và thước Haiku hằng tuần (GT4).
 - Sửa danh bạ hay thêm bí danh vào danh bạ: GT5 chỉ đọc.
 - Bật công tắc trên máy thu: chỉ sau khi PL20 chấm AC-8 và GT8 đã gộp, theo hồ sơ áp riêng.
+- Sửa diện tích, giá/m², độ tin cậy của tin gộp (vòng 5, mục ngoài hợp đồng mức cao; máy khuyên sửa trong GT6, chờ anh chọn ở thẻ vòng 6):
+  không bật công tắc trên máy thu trước khi bản sửa ấy gộp.
 
 ## Notes
 

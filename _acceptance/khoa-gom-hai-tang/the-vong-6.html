@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GT5 khoá gom hai tầng — vòng 6</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1d1b;--mut:#5e5e58;--line:#dcdcd6;--card:#fff;--do:#b42318;--xanh:#1f7a3f;--vang:#9a6700;--nhan:#eef3fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
+.the{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hoi{background:var(--nhan)}
+.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.do{color:var(--do);font-weight:600}.xanh{color:var(--xanh);font-weight:600}.vang{color:var(--vang);font-weight:600}
+.cuon{overflow-x:auto}
+code{font-size:13px}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>GT5 khoá gom hai tầng — ba câu trước vòng 6</h1>
+<p class="mut">Cổng Bằng chứng · dãy U1 · 18/12 · vòng 5 bị trả lại ở <code>cca24780</code>; mọi phép đo máy khác đều xanh</p>
+</header>
+
+<section class="the">
+<h2>Chuyện gì đã xảy ra</h2>
+<p>Vòng 5 chấm xanh mọi phép đo máy, nhưng hội đồng trả lại vì một tiêu chí chưa được chứng minh: <b>AC-8 «bài rổ hàng, bảng giá quảng cáo,
+bài tìm không gộp vào tin»</b>. Phép đo của nó gắn tay một trường mà đường nạp thật không bao giờ sinh ra. Lời hứa vẫn đúng trên dữ liệu
+thật, vì đường nạp đã loại các bài ấy trước bước gom, nhưng phép đo không chứng được điều đó. Vòng 5 cũng tìm thêm một lỗi mức cao nằm
+ngoài hợp đồng: tin gộp lấy diện tích từ bài đầu, nên có thể mất diện tích dù bài sau có ghi.</p>
+<p>Vòng 5 đã vượt trần ba vòng và chạy nhờ lời riêng của anh, nên vòng 6 cũng cần lời của anh.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 1 · Cho chấm vòng 6?</h2>
+<p><b>Máy khuyên: có.</b> Bản sửa đã nằm sẵn trên nhánh: gỡ đoạn mã chết đọc trường gắn tay, thay phép đo AC-8 (câu 2). Phần còn lại của
+hồ sơ không đổi. Nếu không chấm thì GT5 dừng ở đây, chưa gộp được.</p>
+<p class="mut">Giá: khoảng 2 giờ máy M5, chạy cả bộ suite như vòng 5. Sổ: d-20261218T053616Z-57.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 2 · Đổi phép đo AC-8 (E8)?</h2>
+<p><b>Máy khuyên: đổi sang đo trên đầu ra thật, có chiều đỏ.</b></p>
+<div class="cuon"><table>
+<tr><th></th><th>Phép đo đã ký (bị trả lại)</th><th>Phép đo đề xuất</th></tr>
+<tr><td>Đo gì</td><td>Test hàm gom với trường dạng bài gắn tay</td><td>Chạy một lượt nạp thật, bật gom, trên bản chép DB máy thu, rồi xem bài nào nằm trong tin</td></tr>
+<tr><td>Nhãn dạng bài lấy từ đâu</td><td>Viết tay trong test</td><td>Chính bộ gắn nhãn của GT8 mà đường nạp dùng</td></tr>
+<tr><td>Đạt khi</td><td>Bài gắn «rổ hàng» đứng riêng</td><td>0 bài rổ hàng, quảng cáo hay bài tìm nằm trong tin; bản chép phải có ít nhất một bài như thế (đối chứng)</td></tr>
+<tr><td>Chiều đỏ</td><td>Đột biến bỏ chặn trong hàm gom</td><td>Lượt thứ hai tắt bộ gắn nhãn: phải có bài rổ hàng hay quảng cáo lọt vào tin, không lọt thì phép đo tự báo «mù»</td></tr>
+<tr><td>Model không vào khoá</td><td colspan="2">Giữ ở test hàm: cùng bộ bài, có và không có bản đọc của model, phải ra cùng các tin</td></tr>
+</table></div>
+<p class="mut">Ô «nhãn một căn» bỏ: GT8 không có nhãn ấy, bài một căn là bài không nhãn. Sổ: d-20261218T053616Z-56.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 3 · Sửa lỗi mất diện tích ở đâu?</h2>
+<p><b>Máy khuyên: sửa trong GT6 đổi giá cùng căn.</b> GT5 ghi giới hạn đã biết: <b>không bật công tắc gom hai tầng trên máy thu trước khi
+bản sửa của GT6 gộp.</b></p>
+<p>Số tin bị ảnh hưởng nếu bật gom hôm nay, đếm trên bản chép DB máy thu ở M5: <b>__SO_TIN__</b></p>
+<div class="cuon"><table>
+<tr><th>Lối</th><th>Làm gì</th><th>Được</th><th>Mất</th></tr>
+<tr><td><b>A · GT6</b> (khuyên)</td><td>GT6 viết lại đúng chỗ chọn giá của tin gộp; thêm luật diện tích, giá/m² lấy từ bài mới nhất có ghi</td><td>Sửa một lần ở đúng chỗ; GT5 không thêm vòng</td><td>Gom hai tầng chưa bật được tới khi GT6 gộp</td></tr>
+<tr><td>B · GT5</td><td>Thêm một tiêu chí vào GT5, sửa rồi chấm</td><td>Bật gom sớm hơn</td><td>Thêm phạm vi và có thể thêm một vòng; GT6 sửa lại cùng chỗ</td></tr>
+</table></div>
+<p class="mut">Công tắc hiện đang tắt trên máy thu, nên hôm nay không tin nào bị mất diện tích. Sổ: d-20261218T053616Z-58.</p>
+</section>
+
+<section class="the">
+<h2>Sáu mục còn lại của vòng 5 — chỉ báo, không sửa</h2>
+<div class="cuon"><table>
+<tr><th>Mục</th><th>Mức</th><th>Máy xếp</th></tr>
+<tr><td>Bảng đổi khoá tin ghi ra đĩa trước khi lượt nạp chốt; lượt bị hoàn tác để lại bảng sai (hai mục)</td><td>thấp</td><td>giới hạn đã biết</td></tr>
+<tr><td>Dữ liệu thử trong test dựng tay, không rút từ bài thật</td><td>vừa</td><td>giới hạn đã biết</td></tr>
+<tr><td>Test AC-5 kiểm chữ câu SQL thay vì kiểm kết quả</td><td>vừa</td><td>giới hạn đã biết</td></tr>
+<tr><td>Test che tên đọc mã nguồn thay vì chạy hàm</td><td>vừa</td><td>giới hạn đã biết</td></tr>
+<tr><td>Bật công tắc mà thiếu bảng danh bạ thì chưa báo lỗi rõ</td><td>thấp</td><td>không sửa: máy thu đã có đủ bảng</td></tr>
+</table></div>
+<p class="mut">Ba mục «vừa» là chỗ test nhanh có thể lọt lỗi; phép đo trên bản chép vẫn bắt. Sổ: d-20261218T053616Z-59.</p>
+</section>
+
+<section class="the">
+<h2>Trả lời</h2>
+<p>Dán dòng dưới ở phiên này, sửa ô nào anh nghĩ khác:</p>
+<pre><code>GT5 khoá gom hai tầng: vòng 6 có · E8 đổi sang đo đầu ra thật · diện tích sửa ở GT6</code></pre>
+<p class="mut">Có lời rồi: máy ghi lời anh vào sổ, báo giám sát xếp vòng 6 lên M5. Nhánh <code>feat/khoa-gom-hai-tang</code> ở __SHA__.</p>
+</section>
+</main>
+</body>
+</html>
