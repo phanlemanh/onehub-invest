@@ -11,8 +11,10 @@ D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs; H=_acceptance/khoa-gom-hai-ta
 . _acceptance/khoa-gom-hai-tang/probes/dung-thu.sh  # dung_thu: nguồn chép theo GT5_NGUON (M5: oneinvest_may_thu)
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 SNAP="${GT5_SNAP:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/collector/snapshots}"
-F=pipeline/lib/gom-tin-hai-tang.mjs; RA="$(mktemp -d)"; cp "$F" "$RA/goc.mjs"
-tra_lai() { cp "$RA/goc.mjs" "$F"; for t in oneinvest_gt5_ct1 oneinvest_gt5_ct2 oneinvest_gt5_ct3 oneinvest_gt5_ct4; do node $D xoa $t >/dev/null 2>&1 || true; done; }
+. _acceptance/khoa-gom-hai-tang/probes/cay-rieng.sh  # chiều đỏ cấy đột biến trong cây riêng (S4 vòng 4)
+cay_rieng CAY || exit 2
+F=$CAY/pipeline/lib/gom-tin-hai-tang.mjs; RA="$(mktemp -d)"; cp "$F" "$RA/goc.mjs"
+tra_lai() { cay_rieng_go "$CAY"; for t in oneinvest_gt5_ct1 oneinvest_gt5_ct2 oneinvest_gt5_ct3 oneinvest_gt5_ct4; do node $D xoa $t >/dev/null 2>&1 || true; done; }
 trap tra_lai EXIT
 RC=0
 ke_snap() { [ -d "$SNAP" ] || return 0; find "$SNAP" -type f -print0 | xargs -0 stat -f '%N %z' | sort; }
@@ -25,8 +27,8 @@ ke_hoach() {
   echo "  câu đang chạy: $(printf '%s' "$q" | tr -s ' \n' ' ' | cut -c1-400)"
   [ -n "$q" ] && printf 'EXPLAIN (GENERIC_PLAN) %s' "$q" | PSQ -d "$1" 2>&1 | head -80
 }
-nap() { local db=$1 nhan=$2; local t0=$SECONDS p
-  DATABASE_URL="$(U "$db")" node pipeline/transform-zalo.mjs > "$RA/$nhan.txt" 2>&1 & p=$!
+nap() { local db=$1 nhan=$2 tz=${3:-pipeline/transform-zalo.mjs}; local t0=$SECONDS p
+  DATABASE_URL="$(U "$db")" node "$tz" > "$RA/$nhan.txt" 2>&1 & p=$!
   while kill -0 "$p" 2>/dev/null; do
     if [ $((SECONDS - t0)) -ge "$TRAN_LAT" ]; then
       echo "ĐỎ: $nhan quá ${TRAN_LAT}s trên $db (bàn đo) — kế hoạch câu đang chạy:"; ke_hoach "$db"; kill -TERM "$p" 2>/dev/null; wait "$p" 2>/dev/null; exit 2
@@ -69,8 +71,8 @@ python3 - "$F" <<'PY' || { echo "ĐỎ: không cấy được đột biến kho�
 import sys; p=sys.argv[1]; t=open(p).read(); a="doGiong(x.chu, y.chu)"; assert a in t; open(p,"w").write(t.replace(a,"Math.random()",1))
 PY
 node $D nhan oneinvest_gt5_ct1 oneinvest_gt5_ct2 >/dev/null
-nap oneinvest_gt5_ct2 dot1; DATABASE_URL="$(U oneinvest_gt5_ct2)" node $D chup "$RA/d1.json"
-nap oneinvest_gt5_ct2 dot2; DATABASE_URL="$(U oneinvest_gt5_ct2)" node $D chup "$RA/d2.json"; cp "$RA/goc.mjs" "$F"
+nap oneinvest_gt5_ct2 dot1 "$CAY/pipeline/transform-zalo.mjs"; DATABASE_URL="$(U oneinvest_gt5_ct2)" node $D chup "$RA/d1.json"
+nap oneinvest_gt5_ct2 dot2 "$CAY/pipeline/transform-zalo.mjs"; DATABASE_URL="$(U oneinvest_gt5_ct2)" node $D chup "$RA/d2.json"; cp "$RA/goc.mjs" "$F"
 if node $D so-sanh "$RA/d1.json" "$RA/d2.json" bang > "$RA/do.txt"; then cat "$RA/do.txt"; echo "ĐỎ: thước mù — khoá không tất định mà lượt hai không đổi"; RC=1
 else grep ĐỎ "$RA/do.txt" | sed 's/^ĐỎ/đạt (đột biến bị bắt)/'; fi
 ke_snap > "$RA/snap1.txt"

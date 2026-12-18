@@ -3,10 +3,12 @@
 # mỗi bản phải làm đỏ đúng ô của nó (thông điệp ghim tên ô); bản nào lọt → «thước mù», thoát 1. Tệp gốc được chép lại và băm kiểm
 # sau mỗi đột biến (trap EXIT), không để lại thay đổi trong cây.
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT/pipeline"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
+. _acceptance/khoa-gom-hai-tang/probes/cay-rieng.sh  # đột biến cấy trong cây riêng, không chạm cây chung (S4 vòng 4)
+cay_rieng CAY || exit 2; cd "$CAY/pipeline"
 F=lib/gom-tin-hai-tang.mjs; BAK="$(mktemp)"; cp "$F" "$BAK"; H0="$(shasum -a 256 "$F" | cut -d' ' -f1)"
 tra_lai() { cp "$BAK" "$F"; [ "$(shasum -a 256 "$F" | cut -d' ' -f1)" = "$H0" ] || { echo "ĐỎ: không trả lại được $F"; exit 3; }; }
-trap 'tra_lai; rm -f "$BAK"' EXIT
+trap 'tra_lai; rm -f "$BAK"; cd "$ROOT"; cay_rieng_go "$CAY"' EXIT
 RC=0
 echo "== test hàm thuần"
 if node --test scripts/gom-tin-ma.test.mjs scripts/gom-tin-phan-khu.test.mjs scripts/gom-tin-hai-tang.test.mjs > /tmp/gt5-ham.$$ 2>&1; then
@@ -22,7 +24,7 @@ PY
   if grep -E "^✖ " /tmp/gt5-dot.$$ | grep -qF -- "$4"; then echo "đạt: đột biến «$1» bị bắt ở ô «$4»"
   else echo "ĐỎ: thước mù — đột biến «$1» không làm đỏ ô «$4»"; grep -E "^✖ " /tmp/gt5-dot.$$ | head -3; RC=1; fi
 }
-dot_bien "gộp khác người cùng chữ" 'const k1 = nguoi ? `${nguoi}|${chu}` : `bai:${it.post.post_id}`;' 'const k1 = chu;' "GT5-AC-2 ô 4"
+dot_bien "gộp khác người cùng chữ" 'const k1 = !nguoi ? `bai:${it.post.post_id}` : chu.trim() ? `${nguoi}|${chu}` : `${nguoi}|bai:${it.post.post_id}`;' 'const k1 = chu.trim() ? chu : `bai:${it.post.post_id}`;' "GT5-AC-2 ô 4"
 dot_bien "bỏ người khỏi khoá tầng hai" '? [b.nguoi, gt(b.f.loai)' '? ["*", gt(b.f.loai)' "GT5-AC-3 [đủ phường + diện tích] khác đúng trường người"
 dot_bien "ô trống bằng ô trống ở tầng hai (lỗi mẫu một)" 'const k2 = du(b.f) ? [' 'const k2 = true ? [' "GT5-AC-4 hai bản chữ cùng thiếu trường"
 dot_bien "cho bắc cầu (nhập khi có từ một ứng viên)" 'if (ung.length === 1) t.vao = ung[0];' 'if (ung.length >= 1) t.vao = ung[0];' "GT5-AC-4 ma trận thiếu diện tích · 2 ứng viên · trong cửa sổ · chữ giống"
