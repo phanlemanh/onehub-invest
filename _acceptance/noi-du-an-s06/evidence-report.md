@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0c2f2a0359df23e3c3edcae8ac21d434edec67b4
+verified_commit: 6362d251362ed38bc2dc8973c0ba3c11e6b69321
 human_signoff: Mạnh 2026-12-18
 ---
 
@@ -189,3 +189,7 @@ Round 2: E2-E8 va E10 deu passed, E1 carry-forward tu round 1 — delta khong ch
 ### Re-pin lần 1 — 2026-12-18, do hoá cũ do lấy main f24e65c83 (E10 không paths)
 run_id: repin-20261218T120958Z-44317
 sha: 0c2f2a0359df23e3c3edcae8ac21d434edec67b4 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9 · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/9
+
+### Re-pin lần 2 — 2026-12-18, do hoá cũ do lấy main b5d49245c có DS2 (E10 không paths)
+run_id: repin-20261218T153246Z-47841
+sha: 6362d251362ed38bc2dc8973c0ba3c11e6b69321 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9 · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 4/9
