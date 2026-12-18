@@ -11,6 +11,7 @@ import { hrefLoc, LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/peopl
 import type { SourceNameEntry } from "@/lib/mask-source-names"
 import { getSourceNameEntries } from "@/lib/source-roles"
 
+import { LocDuAn, LocDuAnCho } from "./people-filters"
 import { hangMoiGioi, hangNguoi } from "./people-rows"
 import type { HangMoiGioi } from "./people-text"
 import { PersonBody } from "./person-body"
@@ -59,15 +60,15 @@ export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi |
 
 /**
  * Đường NG3. Vai Người xem: không lọc liên hệ, không chữ tìm (`chuanHoaLoc` đã bỏ), hàng số đếm trên toàn danh bạ không theo
- * lọc. Mục lọc khu, dự án đọc riêng: lỗi thì ô ấy tắt, trang vẫn dựng.
+ * lọc. Mục lọc khu đọc riêng: lỗi thì ô ấy tắt, trang vẫn dựng. Mục lọc dự án là vùng riêng có khung chờ (câu chậm, AC-3 Known
+ * limits): khung trang, hàng số và bảng không đợi nó.
  */
 async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
   const locC = await chuanHoaLoc(loc, xem)
   const boTim = !xem && loc.q.trim() !== ""
-  const [tong, khu, duAn, entries] = await Promise.all([
+  const [tong, khu, entries] = await Promise.all([
     danhBaTongQuan(),
     layVung(() => mucLocKhu()),
-    layVung(() => mucLocDuAn()),
     xem ? getSourceNameEntries() : Promise.resolve([]),
   ])
   const locSo: LocChuan = xem ? locC : { ...LOC_TRONG, loaiKhu: null }
@@ -80,7 +81,11 @@ async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
       coLienHe={xem}
       theoKhu={xem && locTheoKhu(locC)}
       mucKhu={khu.ok ? khu.data : null}
-      mucDuAn={duAn.ok ? duAn.data : null}
+      oDuAn={
+        <Suspense fallback={<LocDuAnCho />}>
+          <VungLocDuAn loc={locC} />
+        </Suspense>
+      }
       hangSo={
         <Suspense fallback={<HangSoSkeleton />}>
           <VungHangSo loc={locSo} toanBo={!xem} />
@@ -93,6 +98,12 @@ async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
       }
     />
   )
+}
+
+/** Ô lọc dự án (AC-8): đọc riêng, lỗi thì «Thử lại» trong ô; các ô khác và bảng không mất. */
+export async function VungLocDuAn({ loc }: { loc: LocMoiGioi }) {
+  const v = await layVung(() => mucLocDuAn())
+  return <LocDuAn loc={loc} mucDuAn={v.ok ? v.data : null} />
 }
 
 /** Vùng hàng số (AC-1, AC-8): đọc riêng, lỗi thì «Thử lại» tại chỗ, bảng không mất. */

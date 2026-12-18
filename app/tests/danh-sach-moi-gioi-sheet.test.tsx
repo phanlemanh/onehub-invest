@@ -42,6 +42,8 @@ const nap = async () => ({
   PeopleSheet: (await import("../src/components/ops/people/people-sheet")).PeopleSheet,
   DanhSachMoiGioi: (await import("../src/components/ops/people/people-view")).DanhSachMoiGioi,
   LOC_TRONG: (await import("../src/lib/ops/people-loc-url")).LOC_TRONG,
+  PeopleFilters: (await import("../src/components/ops/people/people-filters")).PeopleFilters,
+  LocDuAn: (await import("../src/components/ops/people/people-filters")).LocDuAn,
 })
 let m: Awaited<ReturnType<typeof nap>>
 before(async () => {
@@ -157,5 +159,37 @@ test("DSM-AC-8 sheet: hồ sơ ném lỗi → «Thử lại» trong sheet, bản
   } finally {
     console.error = goc
     await do_()
+  }
+})
+
+test("DSM-AC-8 ô lọc dự án: mục lọc lỗi → «Thử lại» ngay trong ô, các ô lọc khác vẫn dùng được", async () => {
+  const loc = { ...m.LOC_TRONG, source: "S03" }
+  const { day, do_ } = await dung(
+    <m.PeopleFilters loc={loc} sources={["S03", "S05"]} mucKhu={null} oDuAn={<m.LocDuAn loc={loc} mucDuAn={null} />} coTim coLienHe />,
+  )
+  try {
+    const o = document.querySelector<HTMLButtonElement>("[data-people-loc-du-an-loi]")
+    assert.ok(o, "DSM-AC-8 ô dự án lỗi không báo lỗi tại chỗ")
+    assert.match(o.textContent ?? "", /Không tải được dự án/, "DSM-AC-8 ô dự án lỗi không báo lỗi tại chỗ")
+    assert.match(o.textContent ?? "", /Thử lại/, "DSM-AC-8 ô dự án lỗi thiếu «Thử lại»")
+    assert.equal(o.disabled, false, "DSM-AC-8 «Thử lại» của ô dự án bị tắt")
+    for (const nhan of ["Nguồn", "Hoạt động", "Liên hệ"])
+      assert.ok(document.querySelector(`[data-people-filters] [aria-label="${nhan}"]`), `DSM-AC-8 lỗi ô dự án làm mất ô lọc ${nhan}`)
+    const xoa = [...document.querySelectorAll("button")].find((b) => b.textContent === "Xoá bộ lọc")
+    assert.ok(xoa, "DSM-AC-8 lỗi ô dự án làm mất «Xoá bộ lọc»")
+    await act(async () => xoa.click())
+    assert.deepEqual(day, ["/ops/people"], "DSM-AC-8 lỗi ô dự án làm hỏng các ô lọc khác")
+  } finally {
+    await do_()
+  }
+  // Mục lọc đọc được: ô là bộ chọn dự án, không báo lỗi.
+  const tot = await dung(
+    <m.PeopleFilters loc={loc} sources={["S03"]} mucKhu={null} oDuAn={<m.LocDuAn loc={loc} mucDuAn={[{ id: "16", ten: "Dự án A", soNguoi: 3 }]} />} coTim coLienHe />,
+  )
+  try {
+    assert.equal(document.querySelector("[data-people-loc-du-an-loi]"), null, "DSM-AC-8 ô dự án báo lỗi khi mục lọc đọc được")
+    assert.match(document.querySelector("[data-people-filters]")?.textContent ?? "", /Mọi dự án/, "DSM-AC-8 ô dự án không hiện bộ chọn")
+  } finally {
+    await tot.do_()
   }
 })

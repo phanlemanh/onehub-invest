@@ -57,7 +57,8 @@ export type PeopleProps =
       /** Đang xếp theo «Điểm theo khu» (lọc khu hay dự án, vai Vận hành). */
       theoKhu: boolean
       mucKhu: MucKhu | null
-      mucDuAn: { id: string; ten: string; soNguoi: number }[] | null
+      /** Ô lọc dự án: vùng máy chủ riêng có khung chờ (câu mục lọc dự án chậm, AC-3 Known limits). */
+      oDuAn: ReactNode
       hangSo: ReactNode
       danhSach: ReactNode
     }
@@ -198,7 +199,7 @@ function statsCua(tong: TongQuan): string[] {
 
 /** Trang theo đường NG3: đầu trang, vùng hàng số, rồi Frame «Người» có bộ lọc và vùng danh sách. */
 function MoiGioiView(props: Extract<PeopleProps, { mode: "moi-gioi" }>) {
-  const { tong, loc, coTim, coLienHe, theoKhu, mucKhu, mucDuAn, hangSo, danhSach } = props
+  const { tong, loc, coTim, coLienHe, theoKhu, mucKhu, oDuAn, hangSo, danhSach } = props
   return (
     <div className="flex flex-col gap-6">
       <PageHeader crumbs={CRUMBS} title="Danh bạ người" stats={statsCua(tong)} description={DESCRIPTION} />
@@ -230,7 +231,7 @@ function MoiGioiView(props: Extract<PeopleProps, { mode: "moi-gioi" }>) {
                 loc={loc}
                 sources={tong.theoNguon.map((n) => n.source)}
                 mucKhu={mucKhu}
-                mucDuAn={mucDuAn}
+                oDuAn={oDuAn}
                 coTim={coTim}
                 coLienHe={coLienHe}
               />
