@@ -62,7 +62,10 @@ export async function VungLienHe({ partyKey, source, xem, entries }: { partyKey:
         </Dong>
         <Dong nhan="Lần đầu thấy">{ng1?.firstSeen ? <span className="tabular-nums">{fmtVnDate(ng1.firstSeen)}</span> : <ChuaBiet />}</Dong>
         <Dong nhan="Lần cuối thấy">{ng1?.lastSeen ? <span className="tabular-nums">{fmtVnDate(ng1.lastSeen)}</span> : <ChuaBiet />}</Dong>
-        <Dong nhan="Điểm tiềm năng">{diem ? <span data-ho-so-diem="">{diem}</span> : <ChuaBiet />}</Dong>
+        <div className="flex flex-col gap-1 text-sm" data-ho-so-dong="Điểm tiềm năng">
+          <dt className="text-muted-foreground">Điểm tiềm năng</dt>
+          <dd className="text-pretty">{diem ? <span data-ho-so-diem="">{diem}</span> : <ChuaBiet />}</dd>
+        </div>
       </dl>
     </VungKhung>
   )

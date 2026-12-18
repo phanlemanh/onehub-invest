@@ -1,7 +1,8 @@
 import { StatTiles } from "@/components/page/stat-tiles"
-import { fmtInt, fmtVnDate } from "@/lib/format"
+import { fmtInt } from "@/lib/format"
 import { CHUA_BIET, CHUA_CO_NG1, docNg1, layVung, type Ng1 } from "@/lib/ops/people-ho-so"
 
+import { ngayLich } from "./people-text"
 import { TIEU_DE_VUNG, VungHong, VungKhung, VungTrong } from "./person-vung"
 
 const so = (v: number | null) => (v == null ? CHUA_BIET : fmtInt(v))
@@ -32,7 +33,7 @@ export async function VungHangSo({ partyKey }: { partyKey: string }) {
       </VungKhung>
     )
   }
-  const footer = ng.data.asOf ? `Tổng hợp ngày ${fmtVnDate(ng.data.asOf)}` : "Tổng hợp theo người (NG1)"
+  const footer = ng.data.asOf ? `Tổng hợp ngày ${ngayLich(ng.data.asOf)}` : "Tổng hợp theo người (NG1)"
   return (
     <section className="flex min-w-0 flex-col gap-3" data-ho-so-vung="hang-so" aria-labelledby="ho-so-hang-so">
       <h2 id="ho-so-hang-so" className="text-sm font-semibold tracking-tight">{TIEU_DE_VUNG["hang-so"]}</h2>

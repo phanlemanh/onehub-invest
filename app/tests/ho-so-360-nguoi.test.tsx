@@ -460,7 +460,8 @@ test("HS-AC-5 lịch sử: tuần NG1 khớp bảng tuần, sự kiện mới nh
   const { docLichSu } = await import("../src/lib/ops/people-ho-so")
   const ls = await docLichSu(P.A, null, sc)
   assert.deepEqual(ls.map((e) => e.at), [...ls.map((e) => e.at)].sort().reverse(), "HS-AC-5 thứ tự")
-  assert.match(chu(h), /11\/11\/2026/, "HS-AC-5 giờ Việt Nam: gộp lúc 17:00Z ngày 10/11 là ngày 11/11")
+  assert.match(chu(h), /2026-11-11 00:00 \(GMT\+7\)/, "HS-AC-5 giờ Việt Nam: gộp lúc 17:00Z ngày 10/11 là ngày 11/11")
+  assert.doesNotMatch(chu(h), /Tuần từ —/, "HS-AC-5 tuần mất ngày")
   const dot = await banDot("  for (const e of ev.rows) {", "  for (const e of [] as typeof ev.rows) {")
   const thieu = await dot.docLichSu(P.A, null, sc)
   assert.throws(() => assert.ok(thieu.some((e) => e.loai === "gop"), "HS-AC-5 thiếu sự kiện gộp"), /HS-AC-5 thiếu sự kiện gộp/)
@@ -591,7 +592,7 @@ test("HS-AC-8 vùng lỗi có Thử lại mà vùng khác còn, khung chờ từ
   assert.ok(chu(khong).includes("Không có tin ở trạng thái này") && chu(khong).includes("Xem tất cả") && khong.includes(`href="/ops/people/${P.D}#danh-sach-tin"`))
   // PersonBody dựng ngoài trang cho cùng các vùng như trong trang (bỏ thuộc tính mã do React sinh).
   const { PersonBody } = await import("../src/components/ops/people/person-body")
-  const sach = (x: string) => x.replace(/\s(id|for|aria-[a-z]+|data-base-ui[\w-]*)="[^"]*"/g, "").replace(/<!--[\s\S]*?-->/g, "")
+  const sach = (x: string) => x.replace(/\s(id|for|data-id|aria-[a-z]+|data-base-ui[\w-]*)="[^"]*"/g, "").replace(/<!--[\s\S]*?-->/g, "")
   const { getSourceNameEntries } = await import("../src/lib/source-roles")
   const entries = await getSourceNameEntries()
   assert.ok(entries.length > 0)
