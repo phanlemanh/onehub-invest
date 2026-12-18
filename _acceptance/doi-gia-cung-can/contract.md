@@ -36,8 +36,11 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   tầng, When gom, Then theo luật chốt ở Hỏi-2 (khuyến nghị: chỉ cùng tầng ra một tin, khác tầng và thiếu tầng ra hai tin); một assert mỗi ô.
   Chiều đỏ: bản đột biến bỏ điều kiện tầng thì ô khác tầng đỏ, thông điệp ghim tên ô.
 - **AC-4** (giá hiện hành) Given tin hợp nhất có bài giá A rồi giá B, bài đăng lại giá A sau cùng, và hai bài cùng giờ đăng khác giá, When
-  dựng tin, Then `price_vnd` = giá của bài mới nhất (hoà giờ thì post_id lớn hơn), `price_perm2` tính lại từ giá ấy và diện tích. Chiều đỏ:
-  bản đột biến lấy giá bài đầu thì ca A → B đỏ, thông điệp ghim giá mong và giá thấy.
+  dựng tin, Then `price_vnd` = giá của bài mới nhất (hoà giờ thì post_id lớn hơn), `price_perm2` tính lại từ giá ấy và diện tích. Diện tích
+  của tin gộp (khi gom hai tầng bật, kể cả GT6 tắt) = diện tích của bài mới nhất có ghi diện tích; độ tin cậy tính lại từ các trường của
+  tin sau khi gộp, không lấy của bài đầu (ô: bài đầu thiếu diện tích, bài sau có — lỗi GT5 vòng 5, Mạnh chọn sửa ở GT6 ngày 18/12). Chiều
+  đỏ: bản đột biến lấy giá bài đầu thì ca A → B đỏ; bản đột biến lấy diện tích bài đầu thì ô bài đầu thiếu diện tích đỏ; thông điệp ghim
+  giá trị mong và giá trị thấy.
 - **AC-5** (lịch sử giá, cross-layer) Given tin hợp nhất trên DB thử: nạp chuỗi giá A · A · B, rồi bài giá A tới
   ở lượt sau, When chạy lượt nạp, rồi nạp lại, Then `history_transactional` có đúng hai dòng `price_change` cho tin (A→B, B→A), mỗi dòng
   mang post_id và posted_at của bài mang giá mới; bài đăng lại cùng giá không sinh dòng; nạp lại không thêm dòng; trigger 059 không sinh
@@ -54,7 +57,8 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
   GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
   với GT5 bật phải nằm trong khoảng 100–200, lệch thì lệnh thoát 1); mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
-  GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp.
+  GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp. Cùng lượt in số tin gộp từ hai bài trở lên mà diện tích
+  trống dù có bài ghi diện tích: phải 0 (bản chép 13/12 với GT5 bật, trước GT6: 4 trên 11.529).
 - **AC-9** (không phá bậc dữ liệu và lượt nạp) Given bản chép DB máy thu, When áp migration rồi chạy lượt nạp bật hai lần, Then lượt hai không
   đổi tập bài mỗi tin, giá, hay số dòng lịch sử; mỗi tin S03 có số dòng `price_change` bằng đúng số lần giá đổi trong chuỗi bài (đếm bằng
   SQL độc lập); `price_vnd` bằng giá bài mới nhất; căn lên bậc B5 chỉ vì có từ hai mốc giá

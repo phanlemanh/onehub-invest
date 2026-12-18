@@ -67,6 +67,13 @@ với hai giá sẽ bị gộp nhầm nếu chỉ dựa trục và diện tích.
 - Ba cột và cột khoá bài ở lại máy thu: `CLOUD_ALLOW` của `sync-cloud.mjs` không thêm gì. Lên cloud và hiện trên Căn giá tốt là hàng sau,
   cần lời riêng của Mạnh cho DDL cloud (Hỏi-3).
 
+**Diện tích và độ tin cậy của tin gộp** (thêm 18/12, Mạnh chọn sửa ở GT6 lỗi ngoài hợp đồng mức cao của GT5 vòng 5): khi gom hai tầng
+bật, tin lấy diện tích, giá/m², độ tin cậy từ bài đầu theo thứ tự đọc, nên tin mất diện tích khi bài đầu không ghi mà bài sau có. Trên
+bản chép 13/12 có 4 trong 11.529 tin gộp từ hai bài trở lên bị vậy, cả 4 mất luôn giá/m²; không tin nào có các bài ghi diện tích khác nhau
+(khoá tầng hai đã đòi diện tích bằng nhau). Luật: diện tích = của bài mới nhất có ghi; giá/m² tính lại từ giá hiện hành và diện tích ấy;
+độ tin cậy tính lại bằng `mucTinCay` trên trường của tin. Luật này chạy theo công tắc gom hai tầng của GT5, không theo công tắc GT6, để GT5
+bật được ngay khi GT6 gộp. GT5 ghi giới hạn: không bật công tắc gom hai tầng trên máy thu trước khi bản sửa này gộp.
+
 ### 2.4 Nối tin cũ
 
 Tin hợp nhất thừa kế `offer_id` của tin cũ có chung nhiều bài nhất (`assignOfferIds`, PL14). Tin cũ còn lại nghỉ với `superseded_by` trỏ
