@@ -793,7 +793,8 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
     bat(text)
     return (goc as (...a: unknown[]) => unknown)(text, ...rest)
   }
-  ;(pool as unknown as { connect: unknown }).connect = async () => {
+  // pg-pool tự gọi this.connect(cb) bên trong pool.query: đường có callback đi thẳng về hàm gốc (câu ấy đã qua bẫy pool.query).
+  const noiBat = async () => {
     const k = await gocNoi()
     const kGoc = k.query.bind(k)
     const nhaGoc = k.release.bind(k)
@@ -808,6 +809,8 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
     }
     return k
   }
+  ;(pool as unknown as { connect: unknown }).connect = (cb?: unknown) =>
+    typeof cb === "function" ? (gocNoi as unknown as (c: unknown) => unknown)(cb) : noiBat()
   try {
     process.env.VERCEL = "1"
     assert.match(await quaPage(ADMIN, { source: "S03" }), /Chỉ ở máy thu/)

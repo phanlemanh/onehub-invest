@@ -29,7 +29,12 @@ const LUONG_TIM = 8
  * renderToStaticMarkup đồng bộ không chịu phần treo).
  */
 async function htmlCua(el: ReactNode): Promise<string> {
-  const { prelude } = await prerender(el, { progressiveChunkSize: Infinity })
+  // Bộ lọc và sheet của trang là thành phần client gọi useRouter: dựng dưới router giả (không điều hướng gì).
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+  const router = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
+  const { prelude } = await prerender(<AppRouterContext.Provider value={router as never}>{el}</AppRouterContext.Provider>, {
+    progressiveChunkSize: Infinity,
+  })
   let h = ""
   for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) h += new TextDecoder().decode(c)
   return h
