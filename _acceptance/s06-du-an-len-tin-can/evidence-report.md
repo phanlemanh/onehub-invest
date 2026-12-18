@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 11b73008873a299c806ed051b57ca384147c9321
-human_signoff:
+human_signoff: Mạnh 2026-12-18
 ---
 
 # Evidence Report: s06-du-an-len-tin-can

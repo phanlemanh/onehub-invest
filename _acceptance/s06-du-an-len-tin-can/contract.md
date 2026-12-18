@@ -5,7 +5,7 @@ slug: s06-du-an-len-tin-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-05
 design_doc: _acceptance/s06-du-an-len-tin-can/design.md
@@ -101,3 +101,7 @@ dự án qua `offer_project` (16.004/47.043 = 34,0% ngày 05/12) và dự án c�
 - Khoá executor `ds2_*` thêm vào `_acceptance/config.yaml` ở S3.
 - Hồ sơ áp `ap.md` (năm phần) viết ở S3; số chạy thử lấy từ AC-5.
 - Đường nền chưa chạy lúc trình Cổng Phạm vi.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-2: Lệnh đối chiếu số căn hai phía máy thu và cloud chỉ chạy khi máy có tệp khoá cloud; khoá đặt trong biến môi trường không được dùng.
+  - Ngoài-3: Bài thử chiều đỏ của luật chọn dự án chỉ ghim một trong hai ô đỏ đã hứa; ô còn lại chỉ được kiểm ở ca xuôi.
+  - Ngoài-4: Ca đối chứng của bọc cảnh báo lỗi xanh cả khi tiến trình dừng vì lý do khác, nên chưa ghim đúng nguyên nhân.
