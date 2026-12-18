@@ -5,7 +5,7 @@ slug: ho-so-360-nguoi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-18
 design_doc: docs/superpowers/specs/2026-12-05-ho-so-360-nguoi-design.md
@@ -133,6 +133,19 @@ gọi vào hồ sơ.
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-1: Phép kiểm tự động về giờ Việt Nam trong Ops chưa quét tệp mới của hồ sơ người.
+  - Ngoài-2: Một số chữ hiện trên trang hồ sơ người (như dòng «Chưa có số tổng hợp») không được bộ kiểm tra chữ cấm và chữ tiếng Anh quét tới.
+  - Ngoài-3: Trang hồ sơ người dùng cách đặt tên tham số lọc và chia trang khác trang danh sách bên cạnh.
+  - Ngoài-4: Nếu phần số tổng hợp bị lỗi khi đọc, thẻ liên hệ ghi «chưa biết» cho ngày thấy đầu, thấy cuối và điểm tiềm năng thay vì báo lỗi.
+  - Ngoài-5: Lượt kiểm trên dữ liệu thật có thể báo đạt dù một vùng của hồ sơ đang hiện lỗi.
+  - Ngoài-6: Dữ liệu thử dựng tay làm hai loại mã tin trùng nhau nên không bắt được lỗi nếu hồ sơ nối nhầm tin của người.
+  - Ngoài-7: Lượt kiểm có thể vẫn đạt khi một vùng lỗi làm các vùng khác biến mất hẳn khỏi hồ sơ.
+  - Ngoài-8: Việc mỗi vùng có khung chờ riêng được kiểm bằng cách đọc chữ trong mã, không bằng trang dựng thật.
+  - Ngoài-9: Một số ô của hàng số (như mới 30 ngày, số dự án) chưa được kiểm đầy đủ, và hai ô có cùng giá trị nên đảo nhầm sẽ không bị bắt.
+  - Ngoài-10: Lượt kiểm chưa chứng minh vai vận hành thấy đủ tên và số, nên việc ẩn số với vai Người xem có thể chưa được thử chặt.
+  - Ngoài-11: Phép thử kiểm lỗi một vùng làm mất vùng khác chưa đo đúng điều đó, nên một thay đổi sau này gộp các vùng lại có thể lọt.
+  - Ngoài-12: Lượt kiểm trên dữ liệu thật lấy danh sách vùng từ chính mã giao diện nên nếu một vùng bị gỡ đi, lượt kiểm vẫn báo đủ bảy vùng.
 - Ca DBN-AC-4 của hồ sơ đã ký `danh-ba-nguoi-tren-ops` kiểm khoá tin `S03:e1…e4` có trên trang. Câu giao NG2 bỏ cột khoá băm,
   nên vế ấy đổi thành dòng tin và liên kết `/ops/deals/<offer_id>`; vế vai rút và chiều đỏ giữ nghĩa (E13 chạy lại cả bộ cũ).
 - Hỏi-1, Hỏi-2, Hỏi-3, Hỏi-5 trình ở Cổng Phạm vi (design doc mục «Hỏi»); thiết kế viết theo khuyến nghị. Hỏi-2 là lời ngưỡng

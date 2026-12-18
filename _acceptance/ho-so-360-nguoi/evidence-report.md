@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 27bc230f461143834a21a3e56a8d99f67aa93efe
-human_signoff:
+human_signoff: Mạnh 2026-12-18
 ---
 
 # Evidence Report: ho-so-360-nguoi
@@ -125,7 +125,7 @@ human_signoff:
   run_id: e10-verify-20261218T043000Z
   exit_code: 0
   baseline: n-a
-  verifier: ui-check
+  verifier: config:executors.design.ui_check
   verified_at: 2026-12-18T03:31:21Z
   carried_from_round: 2
   # carry-forward tu round 2 — delta khong cham paths cua eval
