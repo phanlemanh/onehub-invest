@@ -842,7 +842,11 @@ async function viewQua(role: string, sp: Record<string, string>, noiDung?: Conte
   g.__DSM_NGUOI = user(role)
   const el = timPhanTu(await mod.default({ searchParams: Promise.resolve(sp) }), PeopleContent)
   assert.ok(el, "DSM page không trao PeopleContent")
-  return (await (noiDung ?? PeopleContent)(el.props as never)) as El
+  // PeopleContent trả phần tử MoiGioiContent (đường NG1, async) — gọi tiếp tới PeopleView.
+  let v = (await (noiDung ?? PeopleContent)(el.props as never)) as El
+  while (typeof v.type === "function" && v.type.name === "MoiGioiContent") v = (await goi(v)) as El
+  assert.equal(typeof v.type === "function" && v.type.name, "PeopleView", "DSM page không đi tới PeopleView")
+  return v
 }
 /** PeopleSheet mà vùng danh sách dựng cho `?person=`; null khi không mở. */
 async function sheetQua(role: string, sp: Record<string, string>, noiDung?: ContentMod["PeopleContent"]): Promise<El | null> {
