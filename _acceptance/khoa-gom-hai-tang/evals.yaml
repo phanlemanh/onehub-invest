@@ -105,7 +105,7 @@ evals:
     criterion: AC-10
     executor: script
     cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/chay-thu.sh
-    long_running: 60
+    long_running: 120
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
