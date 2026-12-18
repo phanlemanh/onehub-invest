@@ -83,3 +83,40 @@ wall: 6587s
 - **claude-haiku-5-5**: 12 agent · 74 calls · out 29,185 · in 148 · cache_read 3,047,483 · cache_create 657,511
 - **claude-sonnet-5-5**: 4 agent · 8 calls · out 11,023 · in 16 · cache_read 164,290 · cache_create 212,434
 
+### S4 vòng 3 — wf_4edc00df-d92 (16 agent, 76,304 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 46 | 47,626 | 92 | 3,236,560 | 4490 |
+| synthesize:report | claude-sonnet-5-5 | 4 | 4,501 | 8 | 174,115 | 27 |
+| review:conventions | claude-opus-5-5 | 8 | 4,356 | 16 | 369,750 | 45 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 2,921 | 6 | 89,449 | 38 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 4 | 2,740 | 8 | 93,979 | 756 |
+| review:bugs | claude-opus-5-5 | 6 | 2,569 | 12 | 250,013 | 26 |
+| review:measurement | claude-opus-5-5 | 4 | 1,970 | 8 | 142,885 | 20 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 4 | 1,882 | 8 | 94,306 | 658 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,565 | 4 | 41,912 | 23 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 3 | 1,477 | 6 | 84,959 | 60 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,066 | 4 | 41,914 | 7 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 1,038 | 4 | 7,054 | 408 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 980 | 4 | 41,910 | 7 |
+| triage | claude-sonnet-5-5 | 2 | 654 | 4 | 39,455 | 7 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 635 | 4 | 41,909 | 236 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 324 | 4 | 37,104 | 5 |
+
+
+wall: 6688s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| baseline | 1 | 2,921 | 89,449 | 38 | 07:19:20 | 07:19:58 |
+| machine | 9 | 59,009 | 3,684,503 | 6647 | 07:19:20 | 09:10:07 |
+| review | 3 | 8,895 | 762,648 | 45 | 07:19:20 | 07:20:05 |
+| triage | 1 | 654 | 39,455 | 7 | 09:10:08 | 09:10:14 |
+| capture | 1 | 324 | 37,104 | 5 | 09:10:15 | 09:10:20 |
+| synthesize | 1 | 4,501 | 174,115 | 27 | 09:10:21 | 09:10:48 |
+
+- **claude-haiku-5-5**: 9 agent · 67 calls · out 59,009 · in 134 · cache_read 3,684,503 · cache_create 531,330
+- **claude-sonnet-5-5**: 4 agent · 11 calls · out 8,400 · in 22 · cache_read 340,123 · cache_create 200,473
+- **claude-opus-5-5**: 3 agent · 18 calls · out 8,895 · in 36 · cache_read 762,648 · cache_create 180,720
+
