@@ -68,3 +68,12 @@ evals:
     expected: "Sau gộp, theo ap.md: sau lời Mạnh áp thẻ lượt hai và tờ quyết người điền, soat-noi-s06.mjs trên DB máy thu thoát 0, 0 mã chưa người quyết"
     paths: [pipeline/scripts/soat-noi-s06.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    # long_running: chỉ khai thời lượng cho lệnh suite pipeline_that (71–74′ đo trên M5 18/12, dư cho lúc tải cao và cho lượt baseline). Không đổi điều đo
+    # của AC nào; không có eval trỏ tới thì kit cấp 0 phút cho lệnh suite (cmdPhut) và vòng 1 BLOCKED. Thêm sau Cổng Phạm vi, cùng lệ DS2 giám sát cho phép 18/12.
+    long_running: 120
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu) không hồi quy khi nhánh đổi pipeline/**. Khai riêng để lệnh trùng suite nhận long_running"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
