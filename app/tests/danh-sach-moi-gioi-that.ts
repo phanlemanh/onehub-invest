@@ -322,7 +322,10 @@ async function main() {
     ["(6) xếp điểm × tỉ lệ lọc phường, trang 2", async () => m.danhSachMoiGioi({ ...(await locChuan(m, { area: pNhieuTin })), page: 2 }, true)],
     ["(6) xếp điểm × tỉ lệ lọc thị trường, trang 2", async () => m.danhSachMoiGioi({ ...(await locChuan(m, { area: tNhieuTin })), page: 2 }, true)],
   ]
-  let cham = false
+  // Mạnh chốt 18/12 «Ghi giới hạn»: trần 1.000 ms giữ nguyên; mục lọc dự án là giới hạn đã biết (gốc: view offer_project đọc
+  // payload thô S06 — chờ hàng tính sẵn dự án của tin). Chỉ nó chậm → thoát 4; câu nào khác chậm → thoát 1 như cũ.
+  const MUC_DU_AN = "(5) mục lọc dự án"
+  const cham: string[] = []
   for (const [nhan, fn] of cau) {
     const ms: number[] = []
     for (let i = 0; i < 3; i++) {
@@ -333,11 +336,14 @@ async function main() {
     const tv = [...ms].sort((a, b) => a - b)[1]
     const co500 = tv > CANH_MS ? " · DSM-AC-3 vượt 500 ms — mở hàng tính sẵn người × khu (Known limits)" : ""
     console.log(`(E14) ${nhan}: trung vị ${tv.toFixed(0)} ms (${ms.map((x) => x.toFixed(0)).join(", ")})${co500}`)
-    if (tv > TRAN_MS) cham = true
+    if (tv > TRAN_MS) cham.push(nhan)
   }
   await pool.end().catch(() => {})
   await db.end()
-  if (cham) dung(1, "DSM-AC-3 câu lọc chậm — báo GS")
+  if (cham.some((n) => n !== MUC_DU_AN)) dung(1, "DSM-AC-3 câu lọc chậm — báo GS")
+  if (cham.length) {
+    dung(4, "DSM-AC-3 chỉ mục lọc dự án vượt trần — giới hạn đã biết, chờ hàng tính sẵn dự án của tin")
+  }
   rmSync(CHEP, { recursive: true, force: true })
   console.log(co("--chi-e14") ? "DSM-AC-3 đạt" : "DSM-AC-9 đạt")
 }
