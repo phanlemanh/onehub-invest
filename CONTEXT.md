@@ -136,7 +136,7 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
-- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (từ 5 tin còn sống).
+- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (ngưỡng ở mục **Môi giới**).
 _Avoid_: hồ sơ người bán
 
 **Hồ sơ người**: Trang một người trên `/ops/people/[partyKey]` (máy thu): bảy vùng — thẻ liên hệ, hàng số, vùng hoạt động, danh sách tin, lịch sử, chân dung, bằng chứng. Mọi số đọc theo chuỗi gộp (người cuối cùng mọi khoá đã gộp vào nó); người đã gộp chỉ hiện thẻ «Đã gộp vào …» và bằng chứng. Hàng số, chân dung, biểu đồ tuần đọc bảng tổng hợp theo người (NG1), không tự đếm.
@@ -151,6 +151,11 @@ _Avoid_: địa bàn, khu vực hoạt động
 **Chân dung**: Vùng của hồ sơ người tóm cách người ấy rao: tỉ lệ bán/thuê, khoảng giá p25–p75 của NG1, khu và dự án chính, phân bố loại nhà đếm trên tin đang rao, kèm một câu gợi ý mở lời. Là mô tả, không phải đánh giá.
 - Code: `VungChanDung`, `cauGoiY` · vùng `chan-dung`
 _Avoid_: persona, phân khúc
+
+**Môi giới**: Người của danh bạ đang có từ 5 tin sống trở lên — tin còn rao cộng tin trạng thái chưa rõ, đếm bằng NG1 trên chuỗi gộp; trang danh sách cũ (chưa có NG1) đếm tin còn sống, cùng ngưỡng. Là suy luận chỉ hiển thị, không ghi vai vào cột (ADR-0016 §8), không khẳng định người ấy hành nghề. Nhãn UI: ô «Môi giới» của hàng số, công tắc «Chỉ môi giới», «Danh sách môi giới» và nhãn «Có thể là môi giới · suy luận» trên `/ops/people`.
+- Code: `NGUONG_MOI_GIOI` (`app/src/lib/ops/people.ts`) · `LA_MOI_GIOI` (`app/src/lib/ops/people-loc.ts`) · lọc `brokers` · hồ sơ `danh-sach-moi-gioi`
+- Slug URL: — (tham số `brokers=1` dưới `people`)
+_Avoid_: broker, đầu chủ, môi giới chuyên nghiệp
 
 **Điểm tiềm năng**: Số 0–1 của NG1 (`potential_score`) xếp người theo độ đáng liên hệ — tin mới 30 ngày, số tuần có tin mới trong 13 tuần, mức liên hệ; hiện trên thẻ liên hệ kèm lời giải các vế (`potential_evidence`). Chỉ để xếp, không phải nhãn vai.
 - Code: `party_activity_stats.potential_score` (migration 151) · `loiGiaiDiem`
