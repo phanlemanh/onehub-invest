@@ -28,7 +28,8 @@ export function PeopleSheet({
 }: {
   partyKey: string
   ten: string | null
-  source: string
+  /** `null` khi chưa đọc được hồ sơ (thân sheet là lỗi tại chỗ). */
+  source: string | null
   /** Vị trí trong trang đang thấy; −1 khi người mở bằng link không nằm trong trang. */
   viTri: number
   tong: number
@@ -59,7 +60,7 @@ export function PeopleSheet({
             <div className="flex min-w-0 flex-col gap-0.5">
               <SheetTitle translate="no">{ten ?? partyKey}</SheetTitle>
               <SheetDescription className="font-mono text-xs">
-                {source} · {partyKey}
+                {source ? `${source} · ${partyKey}` : partyKey}
               </SheetDescription>
             </div>
             <div className="flex shrink-0 items-center gap-1">

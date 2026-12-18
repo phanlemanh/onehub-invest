@@ -176,6 +176,13 @@ async function SheetNguoi({
   const hang = i >= 0 ? rows[i] : null
   const dau = hang ? null : await layVung(() => hoSoDau(partyKey))
   const source = hang?.source ?? (dau?.ok && dau.data && !dau.data.nguoiCuoi ? dau.data.source : null)
+  // Đọc hồ sơ lỗi: sheet vẫn mở, thân là lỗi tại chỗ có «Thử lại» — không biến mất lặng lẽ. Khoá không có hay đã gộp: không mở.
+  if (!source && dau && !dau.ok)
+    return (
+      <PeopleSheet partyKey={partyKey} ten={null} source={null} viTri={-1} tong={rows.length} truoc={null} sau={null} dong={hrefLoc(loc, { person: null })}>
+        <VungLoi what="hồ sơ người" />
+      </PeopleSheet>
+    )
   if (!source) return null
   const toi = (j: number) => (j >= 0 && j < rows.length ? hrefLoc(loc, { person: rows[j].partyKey }) : null)
   return (

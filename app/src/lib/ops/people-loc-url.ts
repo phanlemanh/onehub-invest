@@ -46,7 +46,14 @@ export const LOC_TRONG: LocMoiGioi = {
   person: null,
 }
 
-export function parseLocMoiGioi(sp: Record<string, string | undefined>): LocMoiGioi {
+/** Tham số trang nhận từ Next: khoá lặp (`?q=a&q=b`) đến dưới dạng mảng. */
+export type ThamSoTrang = Record<string, string | string[] | undefined>
+
+/** Khoá lặp lấy giá trị đầu, như `URLSearchParams.get`. */
+const dau = (v: string | string[] | undefined): string | undefined => (Array.isArray(v) ? v[0] : v)
+
+export function parseLocMoiGioi(thamSo: ThamSoTrang): LocMoiGioi {
+  const sp = Object.fromEntries(Object.entries(thamSo).map(([k, v]) => [k, dau(v)])) as Record<string, string | undefined>
   const page = sp.page && /^\d+$/.test(sp.page) ? Number(sp.page) : 1
   return {
     source: sp.source && MA_NGUON.test(sp.source) ? sp.source : null,

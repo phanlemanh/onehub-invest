@@ -309,6 +309,11 @@ test("DSM-AC-2 lọc liên hệ, chỉ môi giới, ẩn người 0 tin, tham s�
   assert.deepEqual(await tap(m, { ...parseLocMoiGioi({ contact: "xyz", brokers: "abc" }), source: "S03" }), macDinh, "DSM-AC-2 tham số lạ không bỏ lọc")
   assert.deepEqual(await tap(m, { source: "S03", area: "vn-khong-co-that", project: "987654321" }), macDinh, "DSM-AC-2 khu, dự án không có thật không bỏ lọc")
   await kiemNguoiRong(m)
+  // Tham số lặp trên URL đi qua page thật: trang dựng, không ném lỗi trước ranh lỗi.
+  const h = await quaPage(ADMIN, { source: ["S03", "S05"], q: ["", "b"], contact: ["none", "verified"] }).catch((e: unknown) => {
+    throw new Error(`DSM-AC-2 tham số lặp làm sập trang: ${String(e)}`)
+  })
+  assert.ok(vungCua(h, "danh-sach"), "DSM-AC-2 tham số lặp làm mất danh sách")
 })
 
 test("DSM-AC-2 chiều đỏ: bỏ điều kiện ẩn người 0 tin", async () => {
@@ -584,7 +589,7 @@ function timPhanTu(node: ReactNode, loai: unknown): ReactElement<Record<string, 
   return timPhanTu((node.props as { children?: ReactNode }).children, loai)
 }
 /** Page thật (gate + đọc tham số), rồi nội dung async mà page đã trao — `noiDung` cho phép thay bằng bản chép. */
-async function quaPage(role: string | null, sp: Record<string, string> = {}, noiDung?: ContentMod["PeopleContent"]) {
+async function quaPage(role: string | null, sp: Record<string, string | string[]> = {}, noiDung?: ContentMod["PeopleContent"]) {
   const mod = await banChep<PageMod>("src/app/ops/people/page.tsx", [STUB])
   const { PeopleContent } = await import("../src/components/ops/people/people-content")
   g.__DSM_NGUOI = user(role)
@@ -739,7 +744,12 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
   assert.notDeepEqual(maTrenTrang(v), maTrenTrang(await quaPage(ADMIN, { source: "S07" })), "DSM-AC-7 fixture: thứ tự tin sống phải khác thứ tự điểm")
   const vS03 = await quaPage("viewer", { source: "S03" })
   for (const s of ["số xác minh", "số suy ra", "chưa có số"]) assert.ok(!vungCua(vS03, "danh-sach").includes(s), `DSM-AC-7 viewer thấy «${s}» ở hàng`)
-  for (const s of BI_DANH_TRAN) assert.ok(!vS03.includes(s) && !v.includes(s), "DSM-AC-7 viewer thấy bí danh")
+  // So trên chữ đã bỏ thẻ và mọi dấu cách, chấm, gạch: trang in số có dấu cách nên dò chuỗi liền thì phép kiểm trượt.
+  const tron = (h: string) => chu(h).replace(/[\s.\-()]/g, "")
+  for (const s of BI_DANH_TRAN) assert.ok(!tron(vS03).includes(tron(s)) && !tron(v).includes(tron(s)), "DSM-AC-7 viewer thấy bí danh")
+  // Đối chứng: vai Vận hành cùng trang thấy ít nhất một bí danh, để phép dò ở trên không đúng vì rỗng.
+  const aS03 = await quaPage(ADMIN, { source: "S03" })
+  assert.ok(BI_DANH_TRAN.some((s) => tron(aS03).includes(tron(s))), "DSM-AC-7 đối chứng: vai Vận hành phải thấy bí danh")
   const vTim = await quaPage("viewer", { source: "S03", q: "0911000001" })
   assert.deepEqual(maTrenTrang(vTim), maTrenTrang(vS03), "DSM-AC-7 viewer dò được bằng chữ tìm")
   assert.ok(vTim.includes(BO_TIM), "DSM-AC-7 viewer gửi ?q= mà không có dòng báo")

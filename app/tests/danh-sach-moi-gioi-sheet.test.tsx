@@ -173,6 +173,8 @@ test("DSM-AC-8 ô lọc dự án: mục lọc lỗi → «Thử lại» ngay tro
     assert.match(o.textContent ?? "", /Không tải được dự án/, "DSM-AC-8 ô dự án lỗi không báo lỗi tại chỗ")
     assert.match(o.textContent ?? "", /Thử lại/, "DSM-AC-8 ô dự án lỗi thiếu «Thử lại»")
     assert.equal(o.disabled, false, "DSM-AC-8 «Thử lại» của ô dự án bị tắt")
+    const k = document.querySelector<HTMLButtonElement>("[data-people-loc-khu-loi]")
+    assert.ok(k && /Thử lại/.test(k.textContent ?? "") && !k.disabled, "DSM-AC-8 ô Khu lỗi thiếu «Thử lại» tại chỗ")
     for (const nhan of ["Nguồn", "Hoạt động", "Liên hệ"])
       assert.ok(document.querySelector(`[data-people-filters] [aria-label="${nhan}"]`), `DSM-AC-8 lỗi ô dự án làm mất ô lọc ${nhan}`)
     const xoa = [...document.querySelectorAll("button")].find((b) => b.textContent === "Xoá bộ lọc")
@@ -192,4 +194,57 @@ test("DSM-AC-8 ô lọc dự án: mục lọc lỗi → «Thử lại» ngay tro
   } finally {
     await tot.do_()
   }
+})
+
+const MUC_KHU = {
+  thiTruong: [{ id: "vn-hcmc", ten: "TP. Hồ Chí Minh", soNguoi: 9, phuong: [{ id: "vn-hcmc-p1", ten: "Phường Một", soNguoi: 4 }] }],
+  chuaBietKhu: 2,
+}
+
+/** Bấm như con trỏ thật: đủ chuỗi sự kiện mà bộ chọn lắng nghe (cùng cách tests/deals-loc-xep-hang-bam.test.tsx). */
+async function bam(el: Element) {
+  await act(async () => {
+    for (const [ten, Lop] of [
+      ["pointerdown", PointerEvent],
+      ["mousedown", MouseEvent],
+      ["pointerup", PointerEvent],
+      ["mouseup", MouseEvent],
+      ["click", MouseEvent],
+    ] as const)
+      el.dispatchEvent(new (Lop as typeof MouseEvent)(ten, { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" } as MouseEventInit))
+  })
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 30))
+  })
+}
+
+test("DSM-AC-3 ô Khu: bấm một thị trường (nút có phường con) chọn được thị trường ấy, bấm phường chọn phường", async () => {
+  const chon = async (ten: string, tim?: string) => {
+    const x = await dung(<m.PeopleFilters loc={m.LOC_TRONG} sources={["S03"]} mucKhu={MUC_KHU} oDuAn={null} coTim coLienHe />)
+    try {
+      const nut = document.querySelector('[data-people-filters] [aria-label="Khu"]')
+      assert.ok(nut, "DSM-AC-3 thiếu ô Khu")
+      await bam(nut)
+      const hang = (chu: string) => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((n) => n.textContent?.startsWith(chu))
+      if (tim) {
+        const o = document.querySelector<HTMLInputElement>('[data-slot="cascader-input"]')
+        assert.ok(o, "DSM-AC-3 ô Khu thiếu ô tìm")
+        await act(async () => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(o, tim)
+          o.dispatchEvent(new Event("input", { bubbles: true }))
+        })
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, 30))
+        })
+      }
+      const h = hang(ten)
+      assert.ok(h, `DSM-AC-3 ô Khu không có mục ${ten}`)
+      await bam(h)
+      return x.day
+    } finally {
+      await x.do_()
+    }
+  }
+  assert.deepEqual(await chon("TP. Hồ Chí Minh"), ["/ops/people?area=vn-hcmc"], "DSM-AC-3 không chọn được thị trường trong ô Khu")
+  assert.deepEqual(await chon("Phường Một", "Phường Một"), ["/ops/people?area=vn-hcmc-p1"], "DSM-AC-3 không chọn được phường trong ô Khu")
 })

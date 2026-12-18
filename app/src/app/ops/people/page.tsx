@@ -6,7 +6,7 @@ import { PeopleSkeleton } from "@/components/ops/people/people-skeleton"
 import { RegionError } from "@/components/states/region-error"
 import { getSessionUser } from "@/lib/auth"
 import { canAccessOps } from "@/lib/ops-access"
-import { parseLocMoiGioi } from "@/lib/ops/people-loc-url"
+import { parseLocMoiGioi, type ThamSoTrang } from "@/lib/ops/people-loc-url"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Danh bạ người" }
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Danh bạ người" }
 export default async function PeoplePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>
+  searchParams: Promise<ThamSoTrang>
 }) {
   const user = await getSessionUser()
   if (!user || !canAccessOps(user)) {

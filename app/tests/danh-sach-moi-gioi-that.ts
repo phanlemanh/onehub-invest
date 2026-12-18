@@ -8,7 +8,7 @@
 // people.ts hay mã NG1, không đọc party_activity_* để đếm. Hai chỗ đọc party_activity_stats có chủ đích: max(as_of) (mốc «tin mới
 // 30 ngày» và chốt NG1 cũ hơn tin) và potential_score ở vế (f) — điểm là đầu vào pipeline, không phải phép tính của vòng này.
 //
-// Cờ: --chi-dem (in năm số không lọc rồi thoát, cho E10) · --tran-ms <n> (trần trung vị mỗi câu, mặc định 1000) ·
+// Cờ: --chi-dem (in năm số không lọc rồi thoát, cho E10) · --chi-e9 (chỉ vế E9, AC-9) · --chi-e14 (chỉ đo thời gian E14, AC-3) · --tran-ms <n> (trần trung vị mỗi câu, mặc định 1000) ·
 // --doi-chung, --doi-chung-khu, --doi-chung-xep (chạy bản chép đột biến của bên đọc, phải thoát 1) · --goc-url <url> (DB máy thu,
 // chỉ để in số dòng cạnh bản chép). Đầu ra chỉ là con số và mã khu, không tên, không số điện thoại.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -185,90 +185,101 @@ async function main() {
   const m = await napBenDoc()
   const { pool } = await import("../src/lib/db")
 
-  // (a) năm ô không lọc
-  const tongTrang = await m.hangSo(await locChuan(m, {}))
-  console.log(`(a) năm ô không lọc · trang ${JSON.stringify(tongTrang)} · độc lập ${JSON.stringify(tongDoc)}`)
-  const ktO = (trang: HangSo, doc: HangSo, nhan: string) => {
-    const lech = lechO(trang, doc)
-    if (lech.includes("xacMinh") || lech.includes("suyRa")) dung(1, `DSM-AC-9 ô Sẵn sàng gọi lệch đếm độc lập (${nhan}: ${lech.join(", ")})`)
-    if (lech.length) dung(1, `DSM-AC-9 hàng số lệch đếm độc lập (${nhan}: ${lech.join(", ")})`)
-  }
-  ktO(tongTrang, tongDoc, "không lọc")
+  // E9 (AC-9) và E14 (AC-3) là hai lệnh riêng (--chi-e9, --chi-e14) để mã thoát của câu chậm không gán sang AC-9; chạy trần làm cả hai.
+  if (!co("--chi-e14")) {
+    // (a) năm ô không lọc
+    const tongTrang = await m.hangSo(await locChuan(m, {}))
+    console.log(`(a) năm ô không lọc · trang ${JSON.stringify(tongTrang)} · độc lập ${JSON.stringify(tongDoc)}`)
+    const ktO = (trang: HangSo, doc: HangSo, nhan: string) => {
+      const lech = lechO(trang, doc)
+      if (lech.includes("xacMinh") || lech.includes("suyRa")) dung(1, `DSM-AC-9 ô Sẵn sàng gọi lệch đếm độc lập (${nhan}: ${lech.join(", ")})`)
+      if (lech.length) dung(1, `DSM-AC-9 hàng số lệch đếm độc lập (${nhan}: ${lech.join(", ")})`)
+    }
+    ktO(tongTrang, tongDoc, "không lọc")
 
-  // (b) mốc gốc
-  console.log(`(b) Sẵn sàng gọi · số xác minh ${tongDoc.xacMinh} · mốc gốc ${MOC_GOC_XAC_MINH} · số suy ra ${tongDoc.suyRa}`)
+    // (b) mốc gốc
+    console.log(`(b) Sẵn sàng gọi · số xác minh ${tongDoc.xacMinh} · mốc gốc ${MOC_GOC_XAC_MINH} · số suy ra ${tongDoc.suyRa}`)
 
-  // (c) trang 1 mặc định không có người 0 tin
-  const trang1 = (await m.danhSachMoiGioi(await locChuan(m, {}), true)).rows
-  const khongTin = trang1.filter((r) => {
-    const n = nguoi.get(r.partyKey)
-    return !n || n.song + n.nghi === 0
-  }).length
-  console.log(`(c) trang 1 mặc định ${trang1.length} người · người 0 tin ${khongTin}`)
-  if (khongTin) dung(1, "DSM-AC-9 trang mặc định có người 0 tin")
+    // (c) trang 1 mặc định không có người 0 tin
+    const trang1 = (await m.danhSachMoiGioi(await locChuan(m, {}), true)).rows
+    const khongTin = trang1.filter((r) => {
+      const n = nguoi.get(r.partyKey)
+      return !n || n.song + n.nghi === 0
+    }).length
+    console.log(`(c) trang 1 mặc định ${trang1.length} người · người 0 tin ${khongTin}`)
+    if (khongTin) dung(1, "DSM-AC-9 trang mặc định có người 0 tin")
 
-  // (d) phường nhiều môi giới nhất: toàn tập lọc = người có ≥ 1 tin sống ở phường
-  const mgTheoPhuong = new Map<string, Set<string>>()
-  for (const t of tinSong)
-    if (t.loai === "submarket" && t.area && (nguoi.get(t.k)?.song ?? 0) >= NGUONG)
-      mgTheoPhuong.set(t.area, (mgTheoPhuong.get(t.area) ?? new Set()).add(t.k))
-  const phuong = [...mgTheoPhuong.entries()].sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1))[0]?.[0]
-  if (!phuong) dung(2, "DSM-AC-9 bản chép không có phường nào có môi giới")
-  const tapDoc = new Set(tinSong.filter((t) => oPhuong(t, phuong)).map((t) => t.k))
-  const tapTrang = await toanTap(m, { area: phuong })
-  const thieu = [...tapDoc].filter((k) => !tapTrang.includes(k)).length
-  const thua = tapTrang.filter((k) => !tapDoc.has(k)).length
-  console.log(`(d) phường ${phuong} · tập trang ${tapTrang.length} · độc lập ${tapDoc.size} · sót ${thieu} · thừa ${thua}`)
-  if (thieu) dung(1, "DSM-AC-9 lọc phường sót người")
-  if (thua || tapTrang.length !== tapDoc.size) dung(1, "DSM-AC-9 lọc phường có người không rao ở phường")
-  const oPhuongDoc = namO([...tapDoc].map((k) => nguoi.get(k)).filter((n): n is NguoiDem => !!n))
-  const oPhuongTrang = await m.hangSo(await locChuan(m, { area: phuong }))
-  console.log(`(a) năm ô lọc phường ${phuong} · trang ${JSON.stringify(oPhuongTrang)} · độc lập ${JSON.stringify(oPhuongDoc)}`)
-  ktO(oPhuongTrang, oPhuongDoc, `phường ${phuong}`)
+    // (d) phường nhiều môi giới nhất: toàn tập lọc = người có ≥ 1 tin sống ở phường
+    const mgTheoPhuong = new Map<string, Set<string>>()
+    for (const t of tinSong)
+      if (t.loai === "submarket" && t.area && (nguoi.get(t.k)?.song ?? 0) >= NGUONG)
+        mgTheoPhuong.set(t.area, (mgTheoPhuong.get(t.area) ?? new Set()).add(t.k))
+    const phuong = [...mgTheoPhuong.entries()].sort((a, b) => b[1].size - a[1].size || (a[0] < b[0] ? -1 : 1))[0]?.[0]
+    if (!phuong) dung(2, "DSM-AC-9 bản chép không có phường nào có môi giới")
+    const tapDoc = new Set(tinSong.filter((t) => oPhuong(t, phuong)).map((t) => t.k))
+    const tapTrang = await toanTap(m, { area: phuong })
+    const thieu = [...tapDoc].filter((k) => !tapTrang.includes(k)).length
+    const thua = tapTrang.filter((k) => !tapDoc.has(k)).length
+    console.log(`(d) phường ${phuong} · tập trang ${tapTrang.length} · độc lập ${tapDoc.size} · sót ${thieu} · thừa ${thua}`)
+    if (thieu) dung(1, "DSM-AC-9 lọc phường sót người")
+    if (thua || tapTrang.length !== tapDoc.size) dung(1, "DSM-AC-9 lọc phường có người không rao ở phường")
+    const oPhuongDoc = namO([...tapDoc].map((k) => nguoi.get(k)).filter((n): n is NguoiDem => !!n))
+    const oPhuongTrang = await m.hangSo(await locChuan(m, { area: phuong }))
+    console.log(`(a) năm ô lọc phường ${phuong} · trang ${JSON.stringify(oPhuongTrang)} · độc lập ${JSON.stringify(oPhuongDoc)}`)
+    ktO(oPhuongTrang, oPhuongDoc, `phường ${phuong}`)
 
-  // (f) thứ tự 100 người đầu của lọc phường = điểm × tỉ lệ tin sống ở phường, hoà theo khoá, người chưa có NG1 cuối
-  const { rows: diem } = await db.query<{ k: string; d: string }>(
-    `SELECT party_key AS k, potential_score::text AS d FROM party_activity_stats WHERE party_key = ANY($1)`,
-    [[...tapDoc]],
-  )
-  const diemOf = new Map(diem.map((r) => [r.k, Number(r.d)]))
-  const tinCua = new Map<string, { trong: number; tong: number }>()
-  for (const t of tinSong) {
-    if (!tapDoc.has(t.k)) continue
-    const x = tinCua.get(t.k) ?? { trong: 0, tong: 0 }
-    x.tong++
-    if (oPhuong(t, phuong)) x.trong++
-    tinCua.set(t.k, x)
-  }
-  // So phân số đúng bằng nhân chéo số nguyên (điểm ba chữ số thập phân), để hai điểm bằng nhau không lệch vì làm tròn số thực.
-  const kyVong = [...tapDoc]
-    .map((k) => {
-      const x = tinCua.get(k) ?? { trong: 0, tong: 1 }
-      return { k, ng1: diemOf.has(k), tu: Math.round((diemOf.get(k) ?? 0) * 1000) * x.trong, mau: x.tong }
-    })
-    .sort((a, b) => Number(b.ng1) - Number(a.ng1) || b.tu * a.mau - a.tu * b.mau || (a.k < b.k ? -1 : 1))
-    .slice(0, 100)
-    .map((h) => h.k)
-  const dau100 = tapTrang.slice(0, 100)
-  const khop = dau100.filter((k, i) => kyVong[i] === k).length
-  console.log(`(f) thứ tự 100 người đầu lọc phường ${phuong}: khớp ${khop}/${kyVong.length} vị trí`)
-  if (khop !== kyVong.length || dau100.length !== kyVong.length) dung(1, "DSM-AC-9 thứ tự lọc khu lệch tính độc lập")
-
-  // (e) sheet: hồ sơ người đầu danh sách «Sẵn sàng gọi · số xác minh»
-  const xm = (await m.danhSachMoiGioi(await locChuan(m, { contact: "verified", brokers: true }), true)).rows[0]
-  if (!xm) console.log("(e) không có môi giới số xác minh — bỏ dựng hồ sơ")
-  else {
-    const { PersonBody } = await import("../src/components/ops/people/person-body")
-    const loi: unknown[] = []
-    const { prelude } = await prerender(
-      React.createElement(PersonBody, { partyKey: xm.partyKey, source: xm.source, xem: true, entries: [], loc: { tt: "tat-ca", trang: 1 } }),
-      { onError: (e) => void loi.push(e), progressiveChunkSize: Infinity },
+    // (f) thứ tự 100 người đầu của lọc phường = điểm × tỉ lệ tin sống ở phường, hoà theo khoá, người chưa có NG1 cuối
+    const { rows: diem } = await db.query<{ k: string; d: string }>(
+      `SELECT party_key AS k, potential_score::text AS d FROM party_activity_stats WHERE party_key = ANY($1)`,
+      [[...tapDoc]],
     )
-    let h = ""
-    for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) h += new TextDecoder().decode(c)
-    const vungLoi = (h.match(/data-ho-so-loi/g) ?? []).length
-    console.log(`(e) hồ sơ người đầu mức xác minh: ${h.length} byte · lỗi dựng ${loi.length} · vùng lỗi ${vungLoi}`)
-    if (loi.length || vungLoi || !h.includes(`data-ho-so-than="${xm.partyKey}"`)) dung(1, "DSM-AC-9 hồ sơ người mức xác minh dựng lỗi")
+    const diemOf = new Map(diem.map((r) => [r.k, Number(r.d)]))
+    const tinCua = new Map<string, { trong: number; tong: number }>()
+    for (const t of tinSong) {
+      if (!tapDoc.has(t.k)) continue
+      const x = tinCua.get(t.k) ?? { trong: 0, tong: 0 }
+      x.tong++
+      if (oPhuong(t, phuong)) x.trong++
+      tinCua.set(t.k, x)
+    }
+    // So phân số đúng bằng nhân chéo số nguyên (điểm ba chữ số thập phân), để hai điểm bằng nhau không lệch vì làm tròn số thực.
+    const kyVong = [...tapDoc]
+      .map((k) => {
+        const x = tinCua.get(k) ?? { trong: 0, tong: 1 }
+        return { k, ng1: diemOf.has(k), tu: Math.round((diemOf.get(k) ?? 0) * 1000) * x.trong, mau: x.tong }
+      })
+      .sort((a, b) => Number(b.ng1) - Number(a.ng1) || b.tu * a.mau - a.tu * b.mau || (a.k < b.k ? -1 : 1))
+      .slice(0, 100)
+      .map((h) => h.k)
+    const dau100 = tapTrang.slice(0, 100)
+    const khop = dau100.filter((k, i) => kyVong[i] === k).length
+    console.log(`(f) thứ tự 100 người đầu lọc phường ${phuong}: khớp ${khop}/${kyVong.length} vị trí`)
+    if (khop !== kyVong.length || dau100.length !== kyVong.length) dung(1, "DSM-AC-9 thứ tự lọc khu lệch tính độc lập")
+
+    // (e) sheet: hồ sơ người đầu danh sách «Sẵn sàng gọi · số xác minh»
+    const xm = (await m.danhSachMoiGioi(await locChuan(m, { contact: "verified", brokers: true }), true)).rows[0]
+    if (!xm) console.log("(e) không có môi giới số xác minh — bỏ dựng hồ sơ")
+    else {
+      const { PersonBody } = await import("../src/components/ops/people/person-body")
+      const loi: unknown[] = []
+      const { prelude } = await prerender(
+        React.createElement(PersonBody, { partyKey: xm.partyKey, source: xm.source, xem: true, entries: [], loc: { tt: "tat-ca", trang: 1 } }),
+        { onError: (e) => void loi.push(e), progressiveChunkSize: Infinity },
+      )
+      let h = ""
+      for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) h += new TextDecoder().decode(c)
+      const vungLoi = (h.match(/data-ho-so-loi/g) ?? []).length
+      console.log(`(e) hồ sơ người đầu mức xác minh: ${h.length} byte · lỗi dựng ${loi.length} · vùng lỗi ${vungLoi}`)
+      if (loi.length || vungLoi || !h.includes(`data-ho-so-than="${xm.partyKey}"`)) dung(1, "DSM-AC-9 hồ sơ người mức xác minh dựng lỗi")
+    }
+
+    if (co("--chi-e9")) {
+      await pool.end().catch(() => {})
+      await db.end()
+      rmSync(CHEP, { recursive: true, force: true })
+      console.log("DSM-AC-9 đạt")
+      process.exit(0)
+    }
   }
 
   // ---------- E14: thời gian các câu thật ----------
@@ -328,7 +339,7 @@ async function main() {
   await db.end()
   if (cham) dung(1, "DSM-AC-3 câu lọc chậm — báo GS")
   rmSync(CHEP, { recursive: true, force: true })
-  console.log("DSM-AC-9 đạt")
+  console.log(co("--chi-e14") ? "DSM-AC-3 đạt" : "DSM-AC-9 đạt")
 }
 
 main().catch((e) => {

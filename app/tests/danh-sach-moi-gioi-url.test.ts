@@ -7,6 +7,14 @@ import { LOC_TRONG, hrefLoc, locTheoKhu, parseLocMoiGioi } from "../src/lib/ops/
 
 const KHOA = `pty_${"0".repeat(25)}1`
 
+test("DSM-AC-2 tham số lặp trên URL (?q=a&q=b) lấy giá trị đầu, không làm sập trang", () => {
+  const l = parseLocMoiGioi({ q: [" a ", "b"], source: ["S03", "S05"], area: ["vn-hanoi-x", "vn-hanoi-y"], page: ["2", "9"] })
+  assert.equal(l.q, "a", "DSM-AC-2 tham số lặp làm sai chữ tìm")
+  assert.equal(l.source, "S03", "DSM-AC-2 tham số lặp làm sai nguồn")
+  assert.equal(l.area, "vn-hanoi-x", "DSM-AC-2 tham số lặp làm sai khu")
+  assert.equal(l.page, 2, "DSM-AC-2 tham số lặp làm sai trang")
+})
+
 test("DSM-URL giá trị lạ bỏ lọc ấy, giá trị đúng giữ", () => {
   assert.deepEqual(parseLocMoiGioi({}), LOC_TRONG, "DSM-URL không tham số phải là lọc trống")
   assert.deepEqual(

@@ -88,6 +88,8 @@ function ChonCay({
       value={value}
       onValueChange={(v: string) => onChon(v === TAT_CA || v === "" ? null : v)}
       searchScope="global"
+      // Thị trường (nút có phường con) chọn được như phường: lọc thị trường là lọc hợp lệ (AC-3).
+      selectable="any"
       labels={labels}
     >
       {/* 390 px: tên dài cắt bằng «…» để hàng lọc không đẩy trang (khuôn /ops/deals). */}
@@ -188,9 +190,7 @@ export function PeopleFilters({
         {khu ? (
           <ChonCay items={khu} value={loc.area ?? ""} labels={CHU_KHU} nhan="Khu" rong="Mọi khu" onChon={(v) => di({ area: v })} />
         ) : (
-          <Button variant="outline" size="sm" disabled>
-            Mọi khu
-          </Button>
+          <OLoi what="khu" />
         )}
         {oDuAn}
         <ChonMot nhan="Hoạt động" value={loc.activity ? "active" : TAT_CA} items={O_HOAT_DONG} onChon={(v) => di({ activity: v === "active" })} />
@@ -247,13 +247,7 @@ export function LocDuAn({ loc, mucDuAn }: { loc: LocMoiGioi; mucDuAn: { id: stri
         : null,
     [mucDuAn],
   )
-  if (!items)
-    return (
-      <Button variant="outline" size="sm" onClick={() => window.location.reload()} data-people-loc-du-an-loi="">
-        <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
-        Không tải được dự án · Thử lại
-      </Button>
-    )
+  if (!items) return <OLoi what="dự án" />
   return (
     <ChonCay
       items={items}
@@ -269,4 +263,20 @@ export function LocDuAn({ loc, mucDuAn }: { loc: LocMoiGioi; mucDuAn: { id: stri
 /** Khung chờ của ô lọc dự án, cùng chỗ với ô thật. */
 export function LocDuAnCho() {
   return <Skeleton className="h-7 w-28" data-people-loc-du-an-cho="" aria-label="Đang tải mục lọc dự án" />
+}
+
+/** Ô lọc không đọc được mục lọc: báo lỗi tại chỗ, «Thử lại» tải lại trang; các ô khác và bảng không mất. */
+function OLoi({ what }: { what: "khu" | "dự án" }) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => window.location.reload()}
+      data-people-loc-du-an-loi={what === "dự án" ? "" : undefined}
+      data-people-loc-khu-loi={what === "khu" ? "" : undefined}
+    >
+      <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
+      Không tải được {what} · Thử lại
+    </Button>
+  )
 }
