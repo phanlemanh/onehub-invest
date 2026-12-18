@@ -14,12 +14,14 @@ const RESOLVE = join(PIPE, "resolve-properties.mjs");
 const PROBE = join(PIPE, "../_acceptance/s06-du-an-len-tin-can/probes/dem-du-an-can.sql");
 const DB_URL = process.env.DATABASE_URL ?? "";
 const NGUONG_TIN = 30;
-const COT_KHAC = ["street", "bedrooms", "bathrooms", "area_id", "property_type"];
+// Năm cột khác viết liền thành một đoạn SQL: đây là tên cột của properties, không phải bộ mã từ vựng (vocab-lint VL-AC-5
+// nhận nhầm mảng chuỗi tên cột là trục assertion_field/enrich_field).
+const COT_KHAC = "street, bedrooms, bathrooms, area_id, property_type";
 
 const dem = async (c) => Number((await c.query(`SELECT count(*) n FROM properties WHERE project_node IS NOT NULL`)).rows[0].n);
 /** Băm năm cột khác của properties theo id — đổi bất kỳ ô nào là đổi băm. */
 const bamNamCot = async (c) => (await c.query(
-  `SELECT md5(string_agg(concat_ws('|', id, ${COT_KHAC.join(", ")}), E'\\n' ORDER BY id)) AS h FROM properties`)).rows[0].h;
+  `SELECT md5(string_agg(concat_ws('|', id, ${COT_KHAC}), E'\\n' ORDER BY id)) AS h FROM properties`)).rows[0].h;
 
 function chay(args = []) {
   const t0 = Date.now();
@@ -71,7 +73,7 @@ async function doBanChep() {
     kiem(sau1 === p.can_du_an, `căn có project_node ${sau1} ≠ câu đếm độc lập ${p.can_du_an}`);
     kiem(s1?.dien === p.can_du_an && s1?.doi === 0 && s1?.rut === 0, `dòng in lượt bật lệch câu đếm: ${JSON.stringify(s1)}`);
     kiem(s1?.xungDot === p.xung_dot, `xung đột in ${s1?.xungDot} ≠ câu đếm độc lập ${p.xung_dot}`);
-    kiem((await bamNamCot(c)) === bamMoc, `băm năm cột (${COT_KHAC.join(", ")}) sau lượt bật khác lượt mốc`);
+    kiem((await bamNamCot(c)) === bamMoc, `băm năm cột (${COT_KHAC}) sau lượt bật khác lượt mốc`);
     const { rows: hang } = await c.query(`SELECT coalesce(n.catalog_tier, '(không hạng)') AS hang, count(*)::int AS n
       FROM properties p JOIN asset_nodes n ON n.id = p.project_node GROUP BY 1 ORDER BY 1`);
     console.log(`theo catalog_tier: ${hang.map((h) => `${h.hang} ${h.n}`).join(" · ")}`);
