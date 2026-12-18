@@ -24,6 +24,8 @@ const CA = new Set((i >= 0 ? process.argv[i + 1] : "1,2,3").split(","))
 async function main() {
   const db = new pg.Client({ connectionString: u.toString() })
   await db.connect()
+  // Bên đọc tắt JIT cho danh sách và mục lọc (khongJit); probe đo cùng điều kiện, trừ khi gọi --jit.
+  if (!process.argv.includes("--jit")) await db.query("SET jit = off")
   const m = await import("../src/lib/ops/people-loc")
   const { LOC_TRONG } = await import("../src/lib/ops/people-loc-url")
   const { pool } = await import("../src/lib/db")

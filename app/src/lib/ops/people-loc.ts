@@ -66,6 +66,28 @@ export type MucKhu = {
   chuaBietKhu: number
 }
 
+/**
+ * Chạy `fn` với JIT của Postgres tắt (SET LOCAL trong một giao dịch chỉ đọc). Các câu danh sách và mục lọc có cost lớn nên vượt ngưỡng
+ * JIT, mà phần dịch tốn tới 730 ms trên câu chạy thật chỉ khoảng 280 ms (E14 trên bản chép DB máy thu, 18/12). Người gọi truyền `q`
+ * riêng (test, probe) thì chạy thẳng trên `q`.
+ */
+async function khongJit<T>(q: Q, fn: (q: Q) => Promise<T>): Promise<T> {
+  if (q !== pool) return fn(q)
+  const k = await pool.connect()
+  try {
+    await k.query("BEGIN READ ONLY")
+    await k.query("SET LOCAL jit = off")
+    const kq = await fn(k)
+    await k.query("COMMIT")
+    return kq
+  } catch (e) {
+    await k.query("ROLLBACK").catch(() => {})
+    throw e
+  } finally {
+    k.release()
+  }
+}
+
 /** Bảng NG1 có ở DB này không — không có thì trang đi đường cũ (`danhSachNguoi`). */
 export async function coNg1(q: Q = pool): Promise<boolean> {
   const { rows } = await q.query<{ ok: boolean }>(`SELECT to_regclass('party_activity_stats') IS NOT NULL AS ok`)
@@ -109,21 +131,17 @@ function thamSo(c: Cau, v: unknown): string {
   return `$${c.params.length}`
 }
 
-/** Vị từ phạm vi đã lọc trên một bản ghi tin (bí danh `o`: cần `offer_id`, `area_id`). `true` khi không lọc trục ấy. */
-function viTuPhamVi(c: Cau, loc: LocChuan): { khu: string; duAn: string } {
+/**
+ * Vị từ phạm vi đã lọc trên một bản ghi tin (bí danh `o`: cần `offer_id`, `area_id`). `true` khi không lọc trục ấy. Lọc dự án đọc
+ * qua CTE `tin_du_an` (dựng ở `dungCau`); `duAnId` là tham số mã dự án.
+ */
+function viTuPhamVi(c: Cau, loc: LocChuan): { khu: string; duAn: string; duAnId: string | null } {
   let khu = "true"
   if (loc.loaiKhu === "phuong") khu = `o.area_id = ${thamSo(c, loc.area)}`
   if (loc.loaiKhu === "thi_truong")
     khu = `o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket' AND parent_id = ${thamSo(c, loc.area)})`
-  // offer_project là view đệ quy (mig 105): đọc MỘT lần cho dự án đã lọc (CTE `tin_du_an`), không gọi lại theo từng tin.
-  let duAn = "true"
-  if (loc.project) {
-    c.cte.push(`tin_du_an AS MATERIALIZED (
-  SELECT op.offer_id FROM offer_project op WHERE op.status = 'mot_du_an' AND op.project_node_id = ${thamSo(c, loc.project)}::bigint
-)`)
-    duAn = "o.offer_id IN (SELECT offer_id FROM tin_du_an)"
-  }
-  return { khu, duAn }
+  const duAnId = loc.project ? thamSo(c, loc.project) : null
+  return { khu, duAn: duAnId ? "o.offer_id IN (SELECT offer_id FROM tin_du_an)" : "true", duAnId }
 }
 
 /**
@@ -161,26 +179,39 @@ function dungCau(loc: LocChuan, o: { boLienHe?: boolean; boRong?: boolean } = {}
 )`)
     c.where.push("p.party_key IN (SELECT party_key FROM chua_biet_khu)")
   } else if (locTheoKhu(loc)) {
-    const { khu, duAn } = viTuPhamVi(c, loc)
+    const { khu, duAn, duAnId } = viTuPhamVi(c, loc)
+    const coKhu = khu !== "true"
     c.theoKhu = true
-    // Ứng viên đi từ tin trong phạm vi lên người cuối; tỉ lệ đếm trên mọi tin sống của ứng viên.
-    c.cte.push(
-      CTE_CHUOI,
-      `ung_vien AS (
+    // Ứng viên đi từ tin trong phạm vi lên người cuối; tỉ lệ đếm trên mọi tin sống của ứng viên. Có lọc khu: ứng viên là người có
+    // tin sống trong khu (rộng hơn khi cùng lọc dự án — `pv.trong > 0` lọc lại), để view offer_project (đệ quy, mig 105) chỉ đọc
+    // tin của ứng viên qua `offer_id = ANY (ARRAY(...))` — vị từ trên cột nhóm của view nên đẩy xuống được. Không lọc khu: đọc dự
+    // án một lần cho mọi tin. Cả hai cách: view đọc MỘT lần (CTE `tin_du_an`), không gọi lại theo từng tin.
+    const ungVien = `ung_vien AS (
   SELECT DISTINCT ch.final_key AS party_key
     FROM sale_offer_records o
     JOIN party_roles r ON r.subject_key = o.source || ':' || o.originating_system_key AND r.retracted_at IS NULL
     JOIN chuoi ch ON ch.party_key = r.party_key
-   WHERE ${TIN_SONG_O} AND ${khu} AND ${duAn}
-)`,
-      `tin_ung_vien AS (
+   WHERE ${TIN_SONG_O} AND ${khu}${coKhu ? "" : ` AND ${duAn}`}
+)`
+    const tinUngVien = `tin_ung_vien AS (
   SELECT DISTINCT u.party_key, o.offer_id, o.area_id
     FROM ung_vien u
     JOIN chuoi ch ON ch.final_key = u.party_key
     JOIN party_roles r ON r.party_key = ch.party_key AND r.retracted_at IS NULL
     JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
    WHERE ${TIN_SONG_O}
-)`,
+)`
+    const tinDuAn = duAnId
+      ? `tin_du_an AS MATERIALIZED (
+  SELECT op.offer_id FROM offer_project op
+   WHERE op.status = 'mot_du_an' AND op.project_node_id = ${duAnId}::bigint${coKhu ? "\n     AND op.offer_id = ANY (ARRAY(SELECT offer_id FROM tin_ung_vien))" : ""}
+)`
+      : null
+    c.cte.push(CTE_CHUOI)
+    if (tinDuAn && !coKhu) c.cte.push(tinDuAn)
+    c.cte.push(ungVien, tinUngVien)
+    if (tinDuAn && coKhu) c.cte.push(tinDuAn)
+    c.cte.push(
       // trong_khu, trong_du_an: tỉ lệ từng trục, để soát rằng lọc khu cùng dự án dùng MỘT tỉ lệ (trong), không nhân hai lần.
       `pham_vi AS (
   SELECT o.party_key,
@@ -247,6 +278,10 @@ const num = (v: string | number | null): number | null => (v === null ? null : N
  * điểm tiềm năng; vai Người xem theo tin sống; hoà thì `party_key`.
  */
 export async function danhSachMoiGioi(loc: LocChuan, xem: boolean, q: Q = pool): Promise<DanhSachMoiGioi> {
+  return khongJit(q, (k) => docDanhSach(loc, xem, k))
+}
+
+async function docDanhSach(loc: LocChuan, xem: boolean, q: Q): Promise<DanhSachMoiGioi> {
   const c = dungCau(loc)
   const theoKhu = xem && c.theoKhu
   const khoa = !xem ? TIN_SONG_NG1 : theoKhu ? XEP_DIEM_THEO_KHU : "s.potential_score"
@@ -380,6 +415,10 @@ tin_song AS (
 
 /** Mục lọc khu: thị trường → phường, mỗi mục kèm số người có tin sống ở đó; cuối cùng số người chưa biết khu. */
 export async function mucLocKhu(q: Q = pool): Promise<MucKhu> {
+  return khongJit(q, docMucKhu)
+}
+
+async function docMucKhu(q: Q): Promise<MucKhu> {
   const { rows } = await q.query<{ market_id: string; market: string; ward_id: string | null; ward: string | null; n: number }>(
     `WITH RECURSIVE ${CTE_TIN_SONG_TOAN_BO},
      theo_phuong AS (
@@ -409,6 +448,10 @@ export async function mucLocKhu(q: Q = pool): Promise<MucKhu> {
 
 /** Mục lọc dự án: dự án có người có tin sống thuộc dự án, kèm số người; nhiều người trước. */
 export async function mucLocDuAn(q: Q = pool): Promise<{ id: string; ten: string; soNguoi: number }[]> {
+  return khongJit(q, docMucDuAn)
+}
+
+async function docMucDuAn(q: Q): Promise<{ id: string; ten: string; soNguoi: number }[]> {
   const { rows } = await q.query<{ id: string; ten: string; so_nguoi: number }>(
     `WITH RECURSIVE ${CTE_TIN_SONG_TOAN_BO}
      SELECT n.id::text AS id, n.name AS ten, count(DISTINCT t.party_key)::int AS so_nguoi
