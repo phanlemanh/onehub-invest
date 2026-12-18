@@ -1,7 +1,7 @@
 {
   "db": "oneinvest",
   "tu": "2026-12-18T06:26:17.586Z",
-  "con_tro": "offer_d8e2d747541eadbf",
+  "con_tro": "offer_ffff2a98801699ba",
   "lo": [
     {
       "luc": "2026-12-18T06:43:25.122Z",
@@ -164,8 +164,44 @@
       "loi_model": 0,
       "day_loi": 0,
       "goi_model": 461
+    },
+    {
+      "luc": "2026-12-18T15:46:16.257Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 376,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 422
+    },
+    {
+      "luc": "2026-12-18T16:00:11.062Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 363,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 444
+    },
+    {
+      "luc": "2026-12-18T16:14:23.644Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 372,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 444
+    },
+    {
+      "luc": "2026-12-18T16:17:53.529Z",
+      "o_trong_gb": 51.4,
+      "tin": 150,
+      "cong_khai": 111,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 122
     }
   ],
   "run_id": "pb40-3b-2026-12-18T06:26:17.586Z",
-  "den": "2026-12-18T11:01:05.352Z"
+  "den": "2026-12-18T16:17:53.539Z"
 }
