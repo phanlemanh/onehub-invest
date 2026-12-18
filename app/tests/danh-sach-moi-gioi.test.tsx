@@ -3,20 +3,25 @@
 // Dòng NG1 dựng bằng bước tổng hợp thật (buocTongHopNguoi) trên tin cấy; ca duy nhất ghi tay là hai người cùng điểm của DSM-AC-5
 // (UPDATE, khai trong ca). Bốn nhóm người tách theo nguồn để mỗi ca đọc tập của mình: S03 năm ô và lọc (AC-1, AC-2), S06 khu
 // (AC-3), S05 dự án và hoạt động (AC-4), S07 thứ tự (AC-5). Chiều đỏ: bản chép people-loc.ts đổi đúng một chỗ, thông điệp ghim.
+// Trang (AC-1 phần ô, AC-2, AC-5, AC-6 phần bảng, AC-7) dựng bằng prerender của react-dom/static qua page thật (bản chép thay
+// getSessionUser); chiều đỏ của thành phần là bản chép tệp component đổi đúng một chỗ.
 // Bộ này chạm DB: chạy trên DB lượt M5 (luật kho), không trên DB chung của máy thu.
 import "./danh-sach-moi-gioi-url.test"
+import React, { isValidElement, type ReactElement, type ReactNode } from "react"
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import pg from "pg"
+import { prerender } from "react-dom/static"
 
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import { buocTongHopNguoi } from "../../pipeline/lib/tong-hop-nguoi.mjs"
 import { LOC_TRONG, type LocMoiGioi } from "../src/lib/ops/people-loc-url"
+import type { User } from "../src/lib/auth"
 
 const S = `dsm_${process.pid}`
 process.env.DATABASE_URL = schemaUrl(S) // pool của app đọc lúc import — đặt TRƯỚC mọi import động
@@ -43,6 +48,8 @@ const E3 = { A: K(21), B: K(22), C: K(23), D: K(24), G: K(25), G2: K(26) } as co
 const E4 = { P1: K(31), P2: K(32), P3: K(33), P4: K(34) } as const
 // S07 — thứ tự theo điểm và «Điểm theo khu».
 const E5 = { R1: K(41), R2: K(42), R3: K(43), R5: K(44), R6: K(45), R7: K(46) } as const
+// S08 — 101 người một tin sống, không khu, không dự án: phân trang 100 + 1 (AC-6).
+const E6 = Array.from({ length: 101 }, (_, i) => K(100 + i))
 
 const KHU = { M1: "vn-thu-m1", M2: "vn-thu-m2", X: "vn-thu-x", Y: "vn-thu-y", Z: "vn-thu-z" } as const
 let DU_AN = { P: "", Q: "" }
@@ -156,6 +163,12 @@ before(async () => {
   await tin(E5.R5, "S07")
   await tin(E5.R6, "S07")
 
+  // AC-6 (S08).
+  for (const k of E6) {
+    await nguoi(k, "S08")
+    await tin(k, "S08")
+  }
+
   await buocTongHopNguoi(sc, { asOf: AS_OF, runId: "dsm-thu", log: () => {} })
   // Ghi tay duy nhất (DSM-AC-5): R5, R6 cùng điểm 0,5 để đo luật hoà theo partyKey.
   await sc.query(`UPDATE party_activity_stats SET potential_score = 0.5 WHERE party_key = ANY($1)`, [[E5.R5, E5.R6]])
@@ -173,6 +186,7 @@ after(async () => {
   await admin.end().catch(() => {})
   const { pool } = await import("../src/lib/db")
   await pool.end().catch(() => {})
+  rmSync(join(APP, "tests", `.dsm-cu-${process.pid}`), { recursive: true, force: true })
 })
 
 const that = (): Promise<LocMod> => import("../src/lib/ops/people-loc")
@@ -478,4 +492,323 @@ test("DSM-AC-5 chiều đỏ: bỏ thừa số tỉ lệ, nhân hai tỉ lệ kh
     ),
     /DSM-AC-5 tổ hợp lọc nhân trọng số hai lần/,
   )
+})
+
+// ---------- Trang: dựng, page thật, bản chép thành phần ----------
+
+/** Đường mà bộ lọc, sheet đã đẩy qua router giả (thay router của App Router khi dựng ngoài Next). */
+const daDay: string[] = []
+const ROUTER_GIA = { refresh() {}, push: (u: string) => void daDay.push(u), replace() {}, back() {}, forward() {}, prefetch() {} }
+/** prerender đợi mọi vùng async; trả HTML (progressiveChunkSize vô hạn: vùng lớn không bị tách ra cuối trang). Bọc router giả. */
+async function dung(el: ReactNode): Promise<string> {
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+  const boc = <AppRouterContext.Provider value={ROUTER_GIA as never}>{el}</AppRouterContext.Provider>
+  const { prelude } = await prerender(boc, { onError: () => {}, progressiveChunkSize: Infinity })
+  let s = ""
+  const dec = new TextDecoder()
+  for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) s += dec.decode(c, { stream: true })
+  return s + dec.decode()
+}
+/** Chữ trơn: bỏ thẻ và dấu ngăn chữ của React. */
+const chu = (h: string) => h.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ")
+/** HTML của vùng mang `data-people-vung="<ma>"` tới hết trang (vùng danh sách đứng cuối Frame). */
+const vungCua = (h: string, ma: string) => {
+  const i = h.indexOf(`data-people-vung="${ma}"`)
+  return i < 0 ? "" : h.slice(i)
+}
+/** Mã người theo thứ tự hàng trên trang (liên kết mở sheet). */
+const maTrenTrang = (h: string) => [...h.matchAll(/data-people-mo="(pty_[0-9A-Z]+)"/g)].map((m) => m[1])
+/** HTML của hàng người `k`: từ liên kết của nó tới liên kết hàng kế. */
+function hangCua(h: string, k: string): string {
+  const i = h.indexOf(`data-people-mo="${k}"`)
+  if (i < 0) return ""
+  const j = h.indexOf("data-people-mo=", i + 20)
+  return h.slice(i, j < 0 ? undefined : j)
+}
+const O_SO = ["Môi giới", "Đang hoạt động", "Sẵn sàng gọi · số xác minh", "Sẵn sàng gọi · số suy ra", "Chưa có số"] as const
+/** Năm số của hàng số, đọc theo tiêu đề ô trên chữ trơn. */
+function namO(h: string): number[] {
+  const t = chu(vungCua(h, "hang-so"))
+  return O_SO.map((o) => {
+    const m = t.match(new RegExp(`${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} (\\d[\\d.]*)`))
+    assert.ok(m, `DSM thiếu ô «${o}»`)
+    return Number(m[1].replace(/\./g, ""))
+  })
+}
+
+const user = (role: string | null): User | null =>
+  role ? ({ id: `usr_${role}`, email: `${role}@local.test`, plan: "free", role } as User) : null
+
+/** Bản chép một tệp của app vào app/tests/.dsm-cu-<pid>/ (để «@/» còn giải), đổi các chỗ trong `doi`. */
+let soBanChep = 0
+function chepTep(rel: string, doi: [string, string][]): string {
+  let src = readFileSync(join(APP, rel), "utf8")
+  for (const [tu, thanh] of doi) {
+    assert.ok(src.includes(tu), `bản chép không áp được: ${tu}`)
+    src = src.replace(tu, () => thanh)
+  }
+  const thuMuc = join(APP, "tests", `.dsm-cu-${process.pid}`)
+  mkdirSync(thuMuc, { recursive: true })
+  src = src.replace(/from "\.\/([\w-]+)"/g, (_m, ten: string) => {
+    const p = join(APP, dirname(rel), ten)
+    let duoi = ".tsx"
+    try {
+      readFileSync(`${p}.tsx`)
+    } catch {
+      duoi = ".ts"
+    }
+    return `from "${pathToFileURL(p).href}${duoi}"`
+  })
+  const f = join(thuMuc, `ban-${++soBanChep}.tsx`)
+  writeFileSync(f, src.startsWith(`"use client"`) ? src.replace(`"use client"`, `"use client"\nimport React from "react"`) : `import React from "react"\n${src}`)
+  return f
+}
+const banChep = <T,>(rel: string, doi: [string, string][]): Promise<T> => import(pathToFileURL(chepTep(rel, doi)).href) as Promise<T>
+
+type PageMod = { default: (p: unknown) => Promise<ReactNode> }
+type ContentMod = typeof import("../src/components/ops/people/people-content")
+const g = globalThis as unknown as { __DSM_NGUOI: User | null }
+const STUB: [string, string] = [
+  `import { getSessionUser } from "@/lib/auth"`,
+  `const getSessionUser = async () => (globalThis as unknown as { __DSM_NGUOI: unknown }).__DSM_NGUOI as never`,
+]
+function timPhanTu(node: ReactNode, loai: unknown): ReactElement<Record<string, unknown>> | null {
+  if (!isValidElement(node)) {
+    if (Array.isArray(node)) for (const c of node) {
+      const r = timPhanTu(c, loai)
+      if (r) return r
+    }
+    return null
+  }
+  if (node.type === loai) return node as ReactElement<Record<string, unknown>>
+  return timPhanTu((node.props as { children?: ReactNode }).children, loai)
+}
+/** Page thật (gate + đọc tham số), rồi nội dung async mà page đã trao — `noiDung` cho phép thay bằng bản chép. */
+async function quaPage(role: string | null, sp: Record<string, string> = {}, noiDung?: ContentMod["PeopleContent"]) {
+  const mod = await banChep<PageMod>("src/app/ops/people/page.tsx", [STUB])
+  const { PeopleContent } = await import("../src/components/ops/people/people-content")
+  g.__DSM_NGUOI = user(role)
+  const cay = await mod.default({ searchParams: Promise.resolve(sp) })
+  const el = timPhanTu(cay, PeopleContent)
+  if (!el) return dung(cay)
+  return dung(await (noiDung ?? PeopleContent)(el.props as never))
+}
+const ADMIN = "admin"
+
+// ---------- DSM-AC-1 phần thành phần ----------
+
+async function kiemOTuNhan(PeopleStats: (p: { so: import("../src/lib/ops/people-loc").HangSo; toanBo: boolean }) => ReactNode) {
+  // Năm số cố ý không khớp nhau: môi giới nhỏ hơn tổng ba ô liên hệ.
+  const so = { moiGioi: 3, dangHoatDong: 9, xacMinh: 4, suyRa: 5, chuaCoSo: 6 }
+  const h = `<div data-people-vung="hang-so">${await dung(<PeopleStats so={so} toanBo={false} />)}</div>`
+  assert.deepEqual(namO(h), [3, 9, 4, 5, 6], "DSM-AC-1 component tự tính số")
+}
+
+test("DSM-AC-1 hàng số hiện đúng năm số nhận được; trang đọc đúng năm ô theo lọc", async () => {
+  const { PeopleStats } = await import("../src/components/ops/people/people-stats")
+  await kiemOTuNhan(PeopleStats)
+  assert.deepEqual(namO(await quaPage(ADMIN, { source: "S03" })), [7, 5, 2, 4, 1], "DSM-AC-1 trang lệch năm ô ghim")
+  assert.deepEqual(namO(await quaPage(ADMIN, { source: "S03", area: KHU.X })), [3, 3, 1, 1, 1], "DSM-AC-1 trang không đếm lại theo phường")
+  assert.deepEqual(namO(await quaPage(ADMIN, { source: "S03", contact: "none" })), [7, 5, 2, 4, 1], "DSM-AC-1 lọc liên hệ làm đổi năm ô")
+  const dot = await banChep<typeof import("../src/components/ops/people/people-stats")>("src/components/ops/people/people-stats.tsx", [
+    ["value: fmtInt(so.moiGioi)", "value: fmtInt(so.xacMinh + so.suyRa + so.chuaCoSo)"],
+  ])
+  await assert.rejects(kiemOTuNhan(dot.PeopleStats), /DSM-AC-1 component tự tính số/)
+})
+
+// ---------- DSM-AC-2 qua page thật ----------
+
+test("DSM-AC-2 qua page thật: lọc liên hệ, chỉ môi giới, người 0 tin, tham số lạ, khu và dự án không có thật", async () => {
+  const { V1, V2, I1, I2, I3, I4, K1, T1, T2, E0, L1 } = E1
+  const tapTrang = async (sp: Record<string, string>) => sx(maTrenTrang(await quaPage(ADMIN, { source: "S03", ...sp })))
+  const macDinh = sx([V1, V2, I1, I2, I3, I4, K1, T1, T2, L1])
+  assert.deepEqual(await tapTrang({}), macDinh, "DSM-AC-2 trang: tập mặc định sai")
+  assert.ok(!(await tapTrang({})).includes(E0), "DSM-AC-2 người 0 tin hiện mặc định")
+  assert.deepEqual(await tapTrang({ empty: "show" }), sx([...macDinh, E0]), "DSM-AC-2 trang: «hiện cả người 0 tin» không hiện")
+  assert.deepEqual(await tapTrang({ contact: "verified" }), sx([V1, V2, T1]), "DSM-AC-2 trang: lọc số xác minh sai tập")
+  assert.deepEqual(await tapTrang({ contact: "inferred" }), sx([I1, I2, I3, I4, T2]), "DSM-AC-2 trang: lọc số suy ra sai tập")
+  assert.deepEqual(await tapTrang({ contact: "none" }), sx([K1]), "DSM-AC-2 trang: lọc chưa có số sai tập")
+  assert.deepEqual(await tapTrang({ brokers: "1" }), sx([V1, V2, I1, I2, I3, I4, K1]), "DSM-AC-2 trang: chỉ môi giới sai tập")
+  assert.deepEqual(await tapTrang({ contact: "xyz", brokers: "abc" }), macDinh, "DSM-AC-2 trang: tham số lạ không bỏ lọc")
+  assert.deepEqual(await tapTrang({ area: "vn-khong-co-that", project: "987654321" }), macDinh, "DSM-AC-2 trang: khu, dự án không có thật")
+  assert.deepEqual(await tapTrang({ project: "abc" }), macDinh, "DSM-AC-2 trang: ?project=abc không bỏ lọc")
+})
+
+// ---------- DSM-AC-5 phần trang ----------
+
+async function kiemGiuThuTu(PeopleMoiGioiTable: typeof import("../src/components/ops/people/people-moi-gioi-table").PeopleMoiGioiTable) {
+  const m = await that()
+  const { hangMoiGioi } = await import("../src/components/ops/people/people-rows")
+  const ds = await m.danhSachMoiGioi(await locChuan(m, { source: "S07" }), true)
+  // Thứ tự cố ý ngược điểm.
+  const nguoc = [...ds.rows].reverse().map((r) => hangMoiGioi(r, [], true))
+  const h = await dung(<PeopleMoiGioiTable rows={nguoc} coDiem hrefNguoi={(k) => `/ops/people?person=${k}`} />)
+  assert.deepEqual(maTrenTrang(h), nguoc.map((r) => r.partyKey), "DSM-AC-5 component tự xếp lại")
+}
+
+test("DSM-AC-5 trang: thứ tự của máy chủ, nhãn «Xếp theo điểm theo khu», lời giải hai thành phần", async () => {
+  const m = await that()
+  const { XEP_THEO_KHU } = await import("../src/components/ops/people/people-text")
+  const khongLoc = await quaPage(ADMIN, { source: "S07" })
+  assert.deepEqual(maTrenTrang(khongLoc), await maNguoi(m, { source: "S07" }), "DSM-AC-5 trang lệch thứ tự máy chủ")
+  assert.ok(!khongLoc.includes(XEP_THEO_KHU), "DSM-AC-5 không lọc mà có nhãn xếp theo khu")
+  const theoX = await quaPage(ADMIN, { source: "S07", area: KHU.X })
+  assert.deepEqual(maTrenTrang(theoX), await thuTuKyVong({ khu: KHU.X }), "DSM-AC-5 trang lọc khu lệch thứ tự kỳ vọng")
+  assert.ok(theoX.includes(XEP_THEO_KHU), "DSM-AC-5 lọc khu thiếu nhãn «Xếp theo điểm theo khu»")
+  assert.ok((await quaPage(ADMIN, { source: "S07", project: DU_AN.P })).includes(XEP_THEO_KHU), "DSM-AC-5 lọc dự án thiếu nhãn")
+  assert.ok(!(await quaPage(ADMIN, { source: "S07", area: "unknown" })).includes(XEP_THEO_KHU), "DSM-AC-5 chưa biết khu không theo khu")
+  const loi = chu(hangCua(khongLoc, E5.R1))
+  assert.match(loi, /hoạt động \d/, "DSM-AC-5 lời giải thiếu thành phần hoạt động")
+  assert.match(loi, /liên hệ \d/, "DSM-AC-5 lời giải thiếu thành phần liên hệ")
+  const ctx = readFileSync(join(ROOT, "CONTEXT.md"), "utf8")
+  assert.ok(ctx.includes("Điểm theo khu"), "DSM-AC-5 CONTEXT.md thiếu thuật ngữ «Điểm theo khu»")
+  const { PeopleMoiGioiTable } = await import("../src/components/ops/people/people-moi-gioi-table")
+  await kiemGiuThuTu(PeopleMoiGioiTable)
+  const dot = await banChep<typeof import("../src/components/ops/people/people-moi-gioi-table")>(
+    "src/components/ops/people/people-moi-gioi-table.tsx",
+    [["data: rows,", "data: [...rows].sort((a, b) => (b.diem ?? -1) - (a.diem ?? -1)),"]],
+  )
+  await assert.rejects(kiemGiuThuTu(dot.PeopleMoiGioiTable), /DSM-AC-5 component tự xếp lại/)
+})
+
+// ---------- DSM-AC-6 phần bảng ----------
+
+const COT_DAY_DU = ["Người", "Số chính", "Nguồn", "Khu chính", "Dự án chính", "Tin sống", "Tin mới 30 ngày", "Lần cuối thấy", "Điểm tiềm năng"]
+const cotCua = (h: string) => [...vungCua(h, "danh-sach").matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((x) => chu(x[1]).trim()).filter(Boolean)
+
+test("DSM-AC-6 bảng: 100 người mỗi trang, chín cột, «chưa biết», nhãn số đúng người", async () => {
+  const t1 = await quaPage(ADMIN, { source: "S08" })
+  const t2 = await quaPage(ADMIN, { source: "S08", page: "2" })
+  assert.equal(maTrenTrang(t1).length, 100, "DSM-AC-6 trang 1 phải có 100 hàng")
+  assert.equal(maTrenTrang(t2).length, 1, "DSM-AC-6 trang 2 phải có 1 hàng")
+  assert.deepEqual(sx([...maTrenTrang(t1), ...maTrenTrang(t2)]), sx(E6), "DSM-AC-6 hai trang không phủ đúng 101 người")
+  assert.deepEqual(cotCua(t1), COT_DAY_DU, "DSM-AC-6 bảng phải đủ chín cột")
+  const h0 = chu(hangCua(t1, maTrenTrang(t1)[0]))
+  assert.ok((h0.match(/chưa biết/g) ?? []).length >= 2, "DSM-AC-6 người thiếu khu chính, dự án chính phải ghi «chưa biết»")
+  const s03 = await quaPage(ADMIN, { source: "S03" })
+  assert.match(hangCua(s03, E1.V1), /data-people-muc-so="xac_minh"/, "DSM-AC-6 V1 thiếu nhãn số xác minh")
+  assert.match(hangCua(s03, E1.I1), /data-people-muc-so="suy_ra"/, "DSM-AC-6 I1 thiếu nhãn số suy ra")
+  assert.doesNotMatch(hangCua(s03, E1.K1), /data-people-muc-so=/, "DSM-AC-6 K1 không có số mà có nhãn số")
+  assert.match(chu(hangCua(s03, E1.K1)), /chưa có số/, "DSM-AC-6 K1 thiếu nhãn «chưa có số»")
+  assert.match(hangCua(s03, E1.V1), new RegExp(`href="/ops/people\\?source=S03&amp;person=${E1.V1}"`), "DSM-AC-6 tên không trỏ ?person=")
+})
+
+// ---------- DSM-AC-7: vai, chỗ chạy, chưa có NG1 ----------
+
+/** Thứ tự kỳ vọng cho vai Người xem: tin sống NG1 giảm dần, người chưa có dòng NG1 cuối, hoà theo khoá. */
+async function thuTuTinSong(source: string): Promise<string[]> {
+  const { rows } = await sc.query<{ party_key: string; n: number | null }>(
+    `SELECT p.party_key, (s.n_offers_active + s.n_offers_unknown)::int AS n
+       FROM parties p LEFT JOIN party_activity_stats s ON s.party_key = p.party_key
+      WHERE p.source = $1 AND p.status = 'active'
+        AND (s.party_key IS NULL OR s.n_offers_active + s.n_offers_unknown + s.n_offers_retired > 0)`,
+    [source],
+  )
+  return rows
+    .sort((a, b) => Number(a.n === null) - Number(b.n === null) || (b.n ?? 0) - (a.n ?? 0) || (a.party_key < b.party_key ? -1 : 1))
+    .map((r) => r.party_key)
+}
+const BI_DANH_TRAN = ["911000001", "911000002", "911000008", "911000011", "911000041", "Không Tin Nào"]
+
+async function kiemViewerKhongDiem(noiDung?: ContentMod["PeopleContent"]) {
+  const h = await quaPage("viewer", { source: "S07" }, noiDung)
+  assert.ok(!cotCua(h).includes("Điểm tiềm năng"), "DSM-AC-7 viewer thấy điểm tiềm năng")
+}
+async function kiemViewerKhongMuc(hang: typeof import("../src/components/ops/people/people-rows").hangMoiGioi) {
+  const m = await that()
+  const { PeopleMoiGioiTable } = await import("../src/components/ops/people/people-moi-gioi-table")
+  const ds = await m.danhSachMoiGioi(await locChuan(m, { source: "S03" }, false), false)
+  const h = await dung(<PeopleMoiGioiTable rows={ds.rows.map((r) => hang(r, [], false))} coDiem={false} hrefNguoi={(k) => k} />)
+  for (const s of ["số xác minh", "số suy ra", "chưa có số"]) assert.ok(!h.includes(s), "DSM-AC-7 viewer thấy ai có số")
+}
+async function kiemViewerKhongTim(m: LocMod) {
+  assert.deepEqual(await tap(m, { source: "S03", q: "0911000001" }, false), await tap(m, { source: "S03" }, false), "DSM-AC-7 viewer dò được bằng chữ tìm")
+}
+
+test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai khớp", async () => {
+  const { BO_TIM, CHUA_CO_NG1, chuaAiKhop } = await import("../src/components/ops/people/people-text")
+  for (const role of [null, "user"]) {
+    const h = await quaPage(role, { source: "S03" })
+    assert.ok(h.includes("Cần đăng nhập ops.") && !h.includes("pty_"), `DSM-AC-7 ${role ?? "khách"} thấy trang`)
+  }
+  // Người xem.
+  const v = await quaPage("viewer", { source: "S07" })
+  assert.ok(!v.includes(`aria-label="Liên hệ"`), "DSM-AC-7 viewer có lọc liên hệ")
+  await kiemViewerKhongDiem()
+  assert.deepEqual(maTrenTrang(v), await thuTuTinSong("S07"), "DSM-AC-7 viewer không xếp theo tin sống")
+  assert.notDeepEqual(maTrenTrang(v), maTrenTrang(await quaPage(ADMIN, { source: "S07" })), "DSM-AC-7 fixture: thứ tự tin sống phải khác thứ tự điểm")
+  const vS03 = await quaPage("viewer", { source: "S03" })
+  for (const s of ["số xác minh", "số suy ra", "chưa có số"]) assert.ok(!vungCua(vS03, "danh-sach").includes(s), `DSM-AC-7 viewer thấy «${s}» ở hàng`)
+  for (const s of BI_DANH_TRAN) assert.ok(!vS03.includes(s) && !v.includes(s), "DSM-AC-7 viewer thấy bí danh")
+  const vTim = await quaPage("viewer", { source: "S03", q: "0911000001" })
+  assert.deepEqual(maTrenTrang(vTim), maTrenTrang(vS03), "DSM-AC-7 viewer dò được bằng chữ tìm")
+  assert.ok(vTim.includes(BO_TIM), "DSM-AC-7 viewer gửi ?q= mà không có dòng báo")
+  assert.deepEqual(sx(maTrenTrang(await quaPage("viewer", { source: "S06" }))), sx([E3.A, E3.B, E3.C, E3.D, E3.G]), "DSM-AC-7 viewer ?source=S06 sai tập")
+  const m = await that()
+  const toanBo = Object.values(await m.hangSo({ ...LOC_TRONG, loaiKhu: null }))
+  assert.deepEqual(namO(await quaPage("viewer", { area: KHU.Y })), toanBo, "DSM-AC-7 viewer: năm ô theo lọc khu")
+  assert.deepEqual(namO(await quaPage("viewer", { source: "S03", contact: "none" })), toanBo, "DSM-AC-7 viewer: năm ô theo lọc")
+  assert.deepEqual(
+    sx(maTrenTrang(await quaPage("viewer", { source: "S03", contact: "none" }))),
+    sx(maTrenTrang(vS03)),
+    "DSM-AC-7 viewer gửi ?contact= mà tập đổi",
+  )
+  // Người chưa có dòng NG1: có hàng, ô NG1 «chưa biết».
+  assert.match(chu(hangCua(await quaPage(ADMIN, { source: "S07" }), E5.R7)), /chưa biết/, "DSM-AC-7 người chưa có NG1 thiếu «chưa biết»")
+  // Vận hành, quản trị.
+  for (const role of ["ops", "admin"]) {
+    const h = await quaPage(role, { source: "S07" })
+    assert.ok(h.includes(`aria-label="Liên hệ"`) && cotCua(h).includes("Điểm tiềm năng"), `DSM-AC-7 ${role} thiếu lọc liên hệ hay cột điểm`)
+  }
+  // S05 không ai khớp (Hỏi-4).
+  assert.ok(chu(await quaPage(ADMIN, { source: "S05", brokers: "1" })).includes(chuaAiKhop("S05")), "DSM-AC-7 S05 không ai khớp thiếu lời Hỏi-4")
+  // Cloud và DB thiếu parties: «Chỉ ở máy thu», 0 truy vấn tới danh bạ và NG1.
+  const { pool } = await import("../src/lib/db")
+  const goc = pool.query.bind(pool)
+  let soTruyVan = 0
+  ;(pool as unknown as { query: unknown }).query = (text: string, ...rest: unknown[]) => {
+    if (typeof text === "string" && /\b(parties|party_roles|registry_aliases|party_activity_\w+)\b/.test(text) && !/to_regclass/.test(text)) soTruyVan++
+    return (goc as (...a: unknown[]) => unknown)(text, ...rest)
+  }
+  try {
+    process.env.VERCEL = "1"
+    assert.match(await quaPage(ADMIN, { source: "S03" }), /Chỉ ở máy thu/)
+    delete process.env.VERCEL
+    await sc.query(`ALTER TABLE parties RENAME TO parties_vang`)
+    try {
+      assert.match(await quaPage(ADMIN, { source: "S03" }), /Chỉ ở máy thu/)
+    } finally {
+      await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)
+    }
+    assert.equal(soTruyVan, 0, "DSM-AC-7 cloud hay DB thiếu bảng vẫn truy vấn")
+  } finally {
+    delete process.env.VERCEL
+    ;(pool as unknown as { query: unknown }).query = goc
+  }
+  // DB chưa có bảng NG1: Alert, danh sách như trước vòng (cùng thứ tự với danhSachNguoi).
+  await sc.query(`ALTER TABLE party_activity_stats RENAME TO party_activity_stats_vang`)
+  try {
+    const h = await quaPage(ADMIN, { source: "S03" })
+    assert.ok(h.includes(CHUA_CO_NG1), "DSM-AC-7 chưa có NG1 thiếu Alert")
+    const { danhSachNguoi } = await import("../src/lib/ops/people")
+    const cu = await danhSachNguoi({ source: "S03", q: "", page: 1, uuTienSo: true })
+    const tren = [...h.matchAll(/href="\/ops\/people\/(pty_[0-9A-Z]+)"/g)].map((x) => x[1])
+    assert.deepEqual(tren, cu.rows.map((r) => r.partyKey), "DSM-AC-7 chưa có NG1: danh sách khác trước vòng")
+  } finally {
+    await sc.query(`ALTER TABLE party_activity_stats_vang RENAME TO party_activity_stats`)
+  }
+  // Chiều đỏ 1: bật cột điểm cho viewer.
+  const dot1 = await banChep<ContentMod>("src/components/ops/people/people-content.tsx", [["coDiem={xem}", "coDiem={true}"]])
+  await assert.rejects(kiemViewerKhongDiem(dot1.PeopleContent), /DSM-AC-7 viewer thấy điểm tiềm năng/)
+  // Chiều đỏ 2: bật nhãn mức liên hệ cho viewer.
+  const { hangMoiGioi } = await import("../src/components/ops/people/people-rows")
+  await kiemViewerKhongMuc(hangMoiGioi)
+  const dot2 = await banChep<typeof import("../src/components/ops/people/people-rows")>("src/components/ops/people/people-rows.ts", [
+    ["    an: !xem,\n    ten: hien(\"ten\", r.ten),\n    sdt:", "    an: false,\n    ten: hien(\"ten\", r.ten),\n    sdt:"],
+    ["mucLienHe: xem ? r.mucLienHe : null", "mucLienHe: r.mucLienHe"],
+  ])
+  await assert.rejects(kiemViewerKhongMuc(dot2.hangMoiGioi), /DSM-AC-7 viewer thấy ai có số/)
+  // Chiều đỏ 3: giữ ?q= cho viewer trên đường NG1.
+  await kiemViewerKhongTim(m)
+  await assert.rejects(kiemViewerKhongTim(await banDot([['q: xem ? loc.q : ""', "q: loc.q"]])), /DSM-AC-7 viewer dò được bằng chữ tìm/)
 })

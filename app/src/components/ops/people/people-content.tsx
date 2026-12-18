@@ -1,23 +1,38 @@
+import { Suspense } from "react"
+
+import { FramePanel } from "@/components/reui/frame"
 import type { User } from "@/lib/auth"
 import { localOnlyTable } from "@/lib/ops-queries"
 import { xemNoiDungTin } from "@/lib/ops-access"
 import { danhBaTongQuan, danhSachNguoi, type LocNguoi } from "@/lib/ops/people"
+import { layVung } from "@/lib/ops/people-ho-so"
+import { chuanHoaLoc, coNg1, danhSachMoiGioi, hangSo, mucLocDuAn, mucLocKhu, type LocChuan } from "@/lib/ops/people-loc"
+import { LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
+import type { SourceNameEntry } from "@/lib/mask-source-names"
 import { getSourceNameEntries } from "@/lib/source-roles"
 
-import { hangNguoi } from "./people-rows"
-import { PeopleView } from "./people-view"
+import { hangMoiGioi, hangNguoi } from "./people-rows"
+import { DanhSachSkeleton, HangSoSkeleton } from "./people-skeleton"
+import { PeopleStats } from "./people-stats"
+import { DanhSachMoiGioi, PeopleView } from "./people-view"
+import { VungLoi } from "./person-vung-loi"
 
 /**
  * Nội dung /ops/people. Trên cloud (VERCEL=1) hoặc DB không có bảng parties: KHÔNG truy vấn danh bạ (Hỏi-3 của DB2b —
  * bốn bảng chỉ ở máy thu). Bí danh che theo vai và bộ che tên nguồn ngay ở máy chủ. Lỗi truy vấn ném lên RegionError.
  * Vai không xem được bí danh: bỏ chữ tìm ?q= trước khi truy vấn — lọc trên giá trị thô là đường dò bí danh đã che
  * (che-tim-bi-danh-viewer, Hỏi-1); lọc nguồn và phân trang giữ nguyên.
+ *
+ * Có bảng NG1 → danh sách môi giới (`danh-sach-moi-gioi`, NG3): hàng số và danh sách là hai vùng tự đọc, tự bắt lỗi. Chưa có
+ * bảng NG1 → danh sách như trước vòng NG3, kèm Alert «Chưa có số tổng hợp».
  */
-export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi }) {
+export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi | LocMoiGioi }) {
   if (process.env.VERCEL === "1" || (await localOnlyTable("parties"))) return <PeopleView mode="cloud" />
   const xem = xemNoiDungTin(user)
+  if (await coNg1()) return <MoiGioiContent xem={xem} loc={{ ...LOC_TRONG, ...loc }} />
   const boTim = !xem && loc.q.trim() !== ""
-  const locDung = xem ? { ...loc, uuTienSo: true } : { ...loc, q: "" }
+  const goc: LocNguoi = { source: loc.source, q: loc.q.slice(0, 100), page: loc.page }
+  const locDung = xem ? { ...goc, uuTienSo: true } : { ...goc, q: "" }
   const [tong, ds, entries] = await Promise.all([
     danhBaTongQuan(),
     danhSachNguoi(locDung),
@@ -26,6 +41,7 @@ export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi }
   return (
     <PeopleView
       mode="local"
+      chuaCoNg1
       tong={tong}
       loc={{ ...locDung, page: ds.page }}
       coTim={xem}
@@ -34,6 +50,88 @@ export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi }
       total={ds.total}
       page={ds.page}
       pages={ds.pages}
+    />
+  )
+}
+
+/**
+ * Đường NG3. Vai Người xem: không lọc liên hệ, không chữ tìm (`chuanHoaLoc` đã bỏ), hàng số đếm trên toàn danh bạ không theo
+ * lọc. Mục lọc khu, dự án đọc riêng: lỗi thì ô ấy tắt, trang vẫn dựng.
+ */
+async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
+  const locC = await chuanHoaLoc(loc, xem)
+  const boTim = !xem && loc.q.trim() !== ""
+  const [tong, khu, duAn, entries] = await Promise.all([
+    danhBaTongQuan(),
+    layVung(() => mucLocKhu()),
+    layVung(() => mucLocDuAn()),
+    xem ? getSourceNameEntries() : Promise.resolve([]),
+  ])
+  const locSo: LocChuan = xem ? locC : { ...LOC_TRONG, loaiKhu: null }
+  return (
+    <PeopleView
+      mode="moi-gioi"
+      tong={tong}
+      loc={locC}
+      coTim={xem}
+      coLienHe={xem}
+      theoKhu={xem && locTheoKhu(locC)}
+      mucKhu={khu.ok ? khu.data : null}
+      mucDuAn={duAn.ok ? duAn.data : null}
+      hangSo={
+        <Suspense fallback={<HangSoSkeleton />}>
+          <VungHangSo loc={locSo} toanBo={!xem} />
+        </Suspense>
+      }
+      danhSach={
+        <Suspense fallback={<DanhSachSkeleton />}>
+          <VungDanhSach loc={locC} xem={xem} entries={entries} boTim={boTim} />
+        </Suspense>
+      }
+    />
+  )
+}
+
+/** Vùng hàng số (AC-1, AC-8): đọc riêng, lỗi thì «Thử lại» tại chỗ, bảng không mất. */
+export async function VungHangSo({ loc, toanBo }: { loc: LocChuan; toanBo: boolean }) {
+  const v = await layVung(() => hangSo(loc))
+  return (
+    <div data-people-vung="hang-so">
+      {v.ok ? <PeopleStats so={v.data} toanBo={toanBo} /> : <VungLoi what="hàng số" />}
+    </div>
+  )
+}
+
+/** Vùng danh sách (AC-5, AC-6, AC-8): đọc riêng, áp quyền xem ở máy chủ, lỗi thì «Thử lại» trong Frame. */
+export async function VungDanhSach({
+  loc,
+  xem,
+  entries,
+  boTim,
+}: {
+  loc: LocChuan
+  xem: boolean
+  entries: SourceNameEntry[]
+  boTim: boolean
+}) {
+  const v = await layVung(() => danhSachMoiGioi(loc, xem))
+  if (!v.ok) {
+    return (
+      <FramePanel data-people-vung="danh-sach">
+        <VungLoi what="danh sách người" />
+      </FramePanel>
+    )
+  }
+  const ds = v.data
+  return (
+    <DanhSachMoiGioi
+      rows={ds.rows.map((r) => hangMoiGioi(r, entries, xem))}
+      total={ds.total}
+      page={ds.page}
+      pages={ds.pages}
+      loc={{ ...loc, page: ds.page }}
+      coDiem={xem}
+      boTim={boTim}
     />
   )
 }
