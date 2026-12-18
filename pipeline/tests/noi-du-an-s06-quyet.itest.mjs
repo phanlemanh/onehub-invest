@@ -466,34 +466,41 @@ const bamThe = (main) => {
 async function luongAc5(ca, main) {
   const loi = [];
   const t = toQuyet(main);
-  const f = dien(ca, t.to, QUYET_AC3(ca));
+  // rong4: tờ nối vào nút thẻ luật đúc cho mã khác (mã duc) — đảo tờ không được để lượt thẻ kế tự nối lại (finding vòng 1).
+  const beta = (await dongLink(ca.ma("duc")))?.node_id;
+  if (beta == null) return ["DA7-AC-5/ap-to: mã duc chưa có nút thẻ luật đúc"];
+  const f = dien(ca, t.to, { ...QUYET_AC3(ca), rong4: `noi:${beta}` });
   const r = apTo(main, f);
   if (r.ma !== 0) return [`DA7-AC-5/ap-to: ${r.err}`];
   const ruleTo = (await dongLink(ca.ma("rong1")))?.rule_id;
-  const NGUOI = ["rong1", "rong2", "kx1", "rong3"];
+  const NGUOI = ["rong1", "rong2", "kx1", "rong3", "rong4"];
   const kq = await theoKetCuc(main);
   for (const k of NGUOI) if (kq[ca.ma(k)]?.status !== "giu") loi.push(`DA7-AC-5/the-giu: ${k} ra ${JSON.stringify(kq[ca.ma(k)])}`);
   const anh = async () => JSON.stringify(await Promise.all(NGUOI.map(async (k) => [await dongLink(ca.ma(k)), await biDanhSong(ca.ma(k))])));
   const truoc = await anh();
   const md = chay(main, ["--the", join(TAM, "the-giu.md")]);
-  if (!/\| Giữ quyết người \| 4 \|/.test(readFileSync(join(TAM, "the-giu.md"), "utf8"))) loi.push(`DA7-AC-5/the-giu: thẻ không có dòng «Giữ quyết người | 4» (${md.err})`);
+  if (!/\| Giữ quyết người \| 5 \|/.test(readFileSync(join(TAM, "the-giu.md"), "utf8"))) loi.push(`DA7-AC-5/the-giu: thẻ không có dòng «Giữ quyết người | 5» (${md.err})`);
   theAp(main);
   if ((await anh()) !== truoc) loi.push(`DA7-AC-5/giu: áp thẻ đổi dòng hay bí danh của mã người quyết — rong3 ${JSON.stringify(await dongLink(ca.ma("rong3")))}`);
   // Đảo tờ.
   const d = chay(main, ["--dao", String(ruleTo), "--nguoi", "thu"]);
   if (d.ma !== 0) return [...loi, `DA7-AC-5/dao: --dao thoát ${d.ma}: ${d.err}`];
-  for (const k of ["rong1", "rong2", "kx1"]) {
+  for (const k of ["rong1", "rong2", "kx1", "rong4"]) {
     const l = await dongLink(ca.ma(k));
     if (!(l?.status === "chua_noi" && l.ly_do === "dao-luat")) loi.push(`DA7-AC-5/dao: ${k} ${JSON.stringify(l)}`);
     if ((await biDanhSong(ca.ma(k))).length) loi.push(`DA7-AC-5/dao: ${k} còn bí danh sống`);
   }
   // Thẻ sau đảo xếp lại theo luật máy (nút tờ đúc không còn là «nút ứng viên của chính mã»).
   const kq2 = await theoKetCuc(main);
-  const KY_VONG = { rong1: "chua_noi:khong-ten", rong2: "chua_noi:khong-ten", kx1: "chua_noi:khong-xa", rong3: "chua_noi:khong-ten" };
+  const KY_VONG = { rong1: "chua_noi:khong-ten", rong2: "chua_noi:khong-ten", kx1: "chua_noi:khong-xa", rong3: "chua_noi:khong-ten",
+    rong4: "chua_noi:khong-ten" };
   for (const [k, v] of Object.entries(KY_VONG)) {
     const x = kq2[ca.ma(k)];
     if (`${x?.status}:${x?.ly_do}` !== v) loi.push(`DA7-AC-5/xep-lai: ${k} ra ${JSON.stringify(x)} ≠ ${v}`);
   }
+  // Mã mà nút được đúc cho vẫn giữ nút của mình.
+  const xd = kq2[ca.ma("duc")];
+  if (!(xd?.status === "duc" && xd.node_id === beta)) loi.push(`DA7-AC-5/xep-lai: duc ra ${JSON.stringify(xd)} ≠ duc:${beta}`);
   return loi;
 }
 
@@ -511,6 +518,13 @@ test("DA7-AC-5 vòng đời: thẻ không tờ cùng băm DA32; thẻ sau tờ g
   await voiBanSao({ lop: [[GIU, ""]] }, async (s) => {
     const l = await luongAc5(ca2, s.main);
     assert.ok(l.some((x) => x.startsWith("DA7-AC-5/giu") && x.includes("khong-ten")), `chiều đỏ: ca giu vẫn xanh (${l.join(" | ") || "xanh"})`);
+  });
+  // Chiều đỏ: bản sao bỏ điều kiện «nút đúc cho chính mã» → sau đảo tờ, thẻ nối lại rong4 vào nút của mã duc.
+  const ca3 = await dungCa();
+  await dungMay(ca3);
+  await voiBanSao({ main: [[" && l.nut_cua_ma === m.ma", ""]] }, async (s) => {
+    const l = await luongAc5(ca3, s.main);
+    assert.ok(l.some((x) => x.startsWith("DA7-AC-5/xep-lai: rong4") && x.includes('"duc"')), `chiều đỏ: ca rong4 vẫn xanh (${l.join(" | ") || "xanh"})`);
   });
 });
 

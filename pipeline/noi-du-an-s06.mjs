@@ -67,11 +67,15 @@ export async function docNut(client) {
      WHERE n.node_type = 'project'`)).rows;
 }
 
-// Dòng project_links của mã kèm căn cứ, dấu đảo của luật trỏ tới (DA7: nhận ra quyết người) và căn cứ của luật đã đúc nút.
+// Dòng project_links của mã kèm căn cứ, dấu đảo của luật trỏ tới (DA7: nhận ra quyết người), căn cứ của luật đã đúc nút, và
+// mã mà nút được đúc cho (nut_cua_ma: bí danh đầu tiên của nút — bước đúc ghi bí danh của mã ngay sau khi đúc, cùng giao dịch).
 export async function docLink(client) {
   const { rows } = await client.query(`
     SELECT pl.source_project_id AS ma, pl.asset_node_id::int AS node_id, pl.status, pl.ly_do, pl.rule_id::int AS rule_id,
-           n.catalog_tier, r.can_cu AS luat_can_cu, r.dao_at IS NOT NULL AS luat_dao, rn.can_cu AS nut_can_cu
+           n.catalog_tier, r.can_cu AS luat_can_cu, r.dao_at IS NOT NULL AS luat_dao, rn.can_cu AS nut_can_cu,
+           (SELECT substring(a.value FROM 7) FROM registry_aliases a
+             WHERE a.source = $1 AND a.kind = 'ma_nguon' AND a.object_key = 'node:' || pl.asset_node_id AND a.value LIKE 'du\\_an/%'
+             ORDER BY a.id LIMIT 1) AS nut_cua_ma
       FROM project_links pl LEFT JOIN asset_nodes n ON n.id = pl.asset_node_id
       LEFT JOIN project_link_rules r ON r.id = pl.rule_id
       LEFT JOIN project_link_rules rn ON rn.id::text = n.meta ->> 'rule_id'
@@ -94,10 +98,11 @@ export async function dungTheLuat(client) {
   const tenNut = new Map(nut.map((n) => [n.id, n.name]));
   const ds = ma.map((m) => {
     const l = link.get(m.ma);
-    // Nút ứng viên «của chính mã» chỉ tính nút thẻ luật đúc; nút tờ quyết đúc bỏ cùng tờ khi đảo (DA7 AC-5).
+    // Nút ứng viên «của chính mã» chỉ tính nút thẻ luật đúc CHO mã này; nút tờ quyết đúc bỏ cùng tờ khi đảo, và tờ nối mã vào nút
+    // thẻ luật đúc cho mã khác thì đảo tờ không để lượt thẻ kế tự nối lại (DA7 AC-5, finding vòng 1).
     const daNoi = l ? {
       asset_node_id: l.node_id,
-      laUngVien: l.node_id != null && l.catalog_tier === "mot_loi_khai" && l.nut_can_cu !== CAN_CU_NGUOI,
+      laUngVien: l.node_id != null && l.catalog_tier === "mot_loi_khai" && l.nut_can_cu !== CAN_CU_NGUOI && l.nut_cua_ma === m.ma,
       nguoiQuyet: laNguoiQuyet(l),
     } : null;
     const kq = phanLop(m, nut, daNoi);
