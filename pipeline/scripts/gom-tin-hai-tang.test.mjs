@@ -128,6 +128,26 @@ test("GT5-AC-4 hai bản chữ cùng thiếu trường («?» = «?») không t�
   assert.equal(soTin([a, b]), 2); // chữ giống ≈ 0,12, dưới ngưỡng của luật cùng thiếu
 });
 
+// ---- AC-2, bài chữ rỗng (S4 vòng 3, hội đồng): bài chỉ có ảnh (GT9) hay chỉ có SĐT, link không cùng bản chữ với bài nào ----
+const anh = (o = {}) => bai({ text: "", pn: null, dt: null, ...o });
+test("GT5-AC-2 hai bài chữ rỗng cùng người, khác loại và giá → 2 tin", () =>
+  assert.equal(soTin([anh(), anh({ kind: "rent_lt", gia: 11e6, ngay: 2 })]), 2));
+test("GT5-AC-2 hai bài chữ rỗng cùng người, cùng loại, giá, cùng thiếu trường, gần ngày → 2 tin (chữ rỗng không giống chữ rỗng)", () =>
+  assert.equal(soTin([anh(), anh({ ngay: 2 })]), 2));
+test("GT5-AC-2 năm bài ảnh của một người → 5 tin, không dồn một tin", () =>
+  assert.equal(soTin([1, 2, 3, 4, 5].map((ngay) => anh({ ngay, gia: ngay * 1e9 }))), 5));
+test("GT5-AC-2 bài chữ chỉ có SĐT và link (rỗng sau gạt) cùng người → 2 tin", () =>
+  assert.equal(soTin([bai({ text: "0912345678 https://x.vn/a", pn: null, dt: null }), bai({ text: "0987654321 https://x.vn/b", pn: null, dt: null, ngay: 2 })]), 2));
+test("GT5-AC-4 bài chữ rỗng không nhập vào tin đầy đủ của cùng người", () =>
+  assert.equal(soTin([bai(), anh({ pn: 2, ngay: 2 })], { nguongChu: 0.01 }), 2));
+test("GT5 độ giống của chữ rỗng là 0", () => {
+  assert.equal(doGiong("", ""), 0);
+  assert.equal(doGiong("ban can 2pn", ""), 0);
+  assert.equal(doGiong("ban can 2pn", "ban can 2pn"), 1);
+});
+test("GT5-AC-2 chữ có nội dung vẫn gom như cũ cạnh bài ảnh cùng người", () =>
+  assert.equal(soTin([bai(), bai({ ngay: 2 }), anh({ ngay: 3 })]), 2));
+
 // ---- AC-4 (Hỏi-6 lối B, Mạnh «GT5 chọn B» 20/11): bản chữ cùng người, cùng thiếu ĐÚNG các trường, trường có mặt khớp ----
 const thue = (o = {}) => bai({ text: "Cho thuê căn 2pn full đồ view hồ giá 11tr nhà mới", kind: "rent_lt", gia: 11e6, dt: null, ...o });
 const thue2 = (o = {}) => thue({ text: "Cho thuê căn 2pn full đồ view hồ giá 11tr nhà mới tinh", ...o });

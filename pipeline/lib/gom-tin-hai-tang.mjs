@@ -2,7 +2,9 @@
 // Spec: docs/superpowers/specs/2026-11-19-khoa-gom-hai-tang-design.md §2. Mạnh duyệt Cổng Phạm vi + Gate 1.5 ngày 20/11.
 //
 // Tầng một — bản chữ: bài cùng người đăng và cùng chữ chuẩn hoá (normText sau gatSo) là một bản chữ. Người đăng = sender_id, không có
-//   thì SĐT trong bài; không có cả hai thì mỗi bài một bản chữ.
+//   thì SĐT trong bài; không có cả hai thì mỗi bài một bản chữ. Bài chữ rỗng sau chuẩn hoá (bài chỉ có ảnh của GT9, bài chỉ có
+//   SĐT hay link) là bản chữ riêng của chính nó: chữ rỗng không phải «cùng chữ» (S4 vòng 3, hội đồng: mọi bài ảnh của một người
+//   dồn thành một tin), và độ giống của chữ rỗng với bất kỳ chữ nào là 0, nên luật gom theo chữ không nhập nó vào đâu.
 // Tầng hai — tin: bản chữ ĐỦ bốn trường (số phòng, diện tích, phân khu, mã) chung tin khi khoá bằng nhau trên người · loại · giá ·
 //   số phòng · diện tích · tập phân khu · tập mã. Bản chữ thiếu trường không khớp khoá với ai (ô trống không bằng ô trống).
 // Gom bản chữ cùng thiếu (Hỏi-6 lối B, Mạnh «GT5 chọn B» 20/11): bản chữ thiếu trường gom với nhau khi cùng người, cùng loại, cùng
@@ -45,6 +47,7 @@ function bo3(chu) {
 
 /** Độ giống Jaccard trên 3-gram từ, 0..1. */
 export function doGiong(a, b) {
+  if (!a.trim() || !b.trim()) return 0; // chữ rỗng không giống chữ nào, kể cả chữ rỗng khác
   const A = bo3(a), B = bo3(b);
   let chung = 0;
   for (const x of A) if (B.has(x)) chung++;
@@ -71,7 +74,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
     const chuGat = gatSo(it.post.text ?? "");
     const chu = normText(chuGat);
     const nguoi = nguoiDang(it, it.post);
-    const k1 = nguoi ? `${nguoi}|${chu}` : `bai:${it.post.post_id}`;
+    const k1 = !nguoi ? `bai:${it.post.post_id}` : chu.trim() ? `${nguoi}|${chu}` : `${nguoi}|bai:${it.post.post_id}`;
     let b = banChu.get(k1);
     if (!b) {
       const ma = [...new Set([...maMoi(chuGat), ...(it.unit ? [String(it.unit).toUpperCase()] : [])])].sort();
