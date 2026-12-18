@@ -1,0 +1,117 @@
+schema_version: 1
+slug: doi-gia-cung-can
+
+# Lệnh đo nằm ở probes/ của hồ sơ: _acceptance/config.yaml là tệp bảo vệ, không sửa (cùng nếp GT5).
+# Test đơn vị chạy trên fixture rút từ bài thật của bản chép DB máy thu (round-trip qua bộ đọc thật); không fixture viết tay đúng khuôn bên đọc.
+# Lệnh chạm DB chỉ chạy trên M5 (DB lượt từ bản chép) hoặc dưới khoá s4.
+
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/doi-gia-cung-can/probes/cong-tac.sh
+    long_running: 90
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/lib/lich-su-gia*.mjs"]
+    expected: >
+      Trên DB lượt từ bản chép, hai tầng bật: đường chuẩn là băm tập post_ids mỗi offer_id, giá và đếm history_transactional chạy từ cây GT5 trên
+      main (ghi sha); GT6 vắng, tắt, và bật khi hai tầng tắt đều bằng đường chuẩn trên mọi tin (in số tin); cả hai bật cho số tin khác (đối
+      chứng dương). Chiều đỏ: bản đột biến đọc dòng công tắc cũ nhất làm ca đỏ, thông điệp ghim mã dòng công tắc.
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/doi-gia-cung-can/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Ma trận viết trước: năm ô khác đúng giá theo lớp mã (toa-can, toa-so-dai, lớp chốt ở Hỏi-1, toa, không mã) và sáu ô khác giá cộng một
+      trường; số assert bằng số ô; bài rút từ bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/doi-gia-cung-can/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Ba ô trục cộng diện tích (cùng tầng, khác tầng, thiếu tầng), một assert mỗi ô theo luật Hỏi-2. Chiều đỏ: bản đột biến bỏ điều kiện tầng
+      thì ô khác tầng đỏ, thông điệp ghim tên ô.
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh
+    paths: ["pipeline/lib/lich-su-gia*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: >
+      Bốn ô giá hiện hành (A→B, A→B→A, hoà giờ đăng, một bài), giá và price_perm2 so giá trị mong. Chiều đỏ: bản đột biến lấy giá bài đầu thì ô
+      A→B đỏ, thông điệp ghim giá mong và giá thấy.
+
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/doi-gia-cung-can/probes/lich-su-db.sh
+    long_running: 30
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      DB thử đã áp migration, tin dựng từ bài thật, hai pha: nạp A·A·B, rồi thêm bài A và nạp tiếp (giá của tin đã có đổi ở lượt sau, đường
+      thật của máy thu); đúng hai dòng price_change, dòng B→A mang post_id và posted_at của bài cuối; nạp lại lần ba không thêm dòng. Thêm một
+      tin S06 trên cùng DB: đổi price_vnd khi không đặt biến phiên ra đúng một dòng, đặt biến bat ra 0 dòng. Chiều đỏ: bản đột biến bỏ
+      SET LOCAL thì ba dòng ở pha hai, lệnh thoát 1, thông điệp ghim số dòng; lần chạy đỏ được ghi làm bằng chứng.
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh
+    paths: ["pipeline/lib/lich-su-gia*.mjs"]
+    expected: >
+      Bốn ô tín hiệu (chưa đổi, giảm một lần, tăng một lần, đổi hai lần), ba trường mỗi ô, một assert mỗi trường. Chiều đỏ: bản đột biến lấy giá
+      bài đầu làm previous_list_price thì ô đổi hai lần đỏ.
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/doi-gia-cung-can/probes/duong-noi.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/lib/offer-key.mjs"]
+    expected: >
+      Trên DB lượt từ bản chép: bật hai công tắc, chạy lượt nạp; mọi offer_id cũ hoặc còn sống hoặc nghỉ với superseded_by trỏ tin sống (in số
+      tin giữ, nghỉ có nối, mất nối = 0); tắt GT6 lại, chạy lượt nạp, vẫn 0 mất nối. Chiều đỏ: xoá superseded_by của một tin nghỉ ở bản sao thì
+      thoát 1, thông điệp ghim offer_id.
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/doi-gia-cung-can/probes/chi-so.sh
+    long_running: 90
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Lệnh đếm viết bằng SQL và hàm đọc riêng, không gọi gomHaiTang. Cùng lệnh đếm số cặp (người, loại, mã căn đầy đủ) có từ hai tin sống
+      chỉ khác giá, tách theo độ đủ trường: GT6 tắt in số nền phần đủ trường, nằm trong khoảng ghi ở hợp đồng (lệch thì thoát 1); GT6 bật
+      phần ấy về 0; mỗi cặp còn lại in kèm lý do; in số tin S03 đang sống trước và sau. Chiều đỏ: chạy phần kiểm với GT6 tắt thì thoát 1,
+      thông điệp ghim số cặp.
+
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/doi-gia-cung-can/probes/hai-luot.sh
+    long_running: 120
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/*.mjs", "db/migrations/176_*.sql", "db/migrations/lui/176_*.sql"]
+    expected: >
+      Trên DB lượt từ bản chép: áp migration, chạy lượt nạp bật hai lần; lượt hai không đổi băm tập bài, giá, số dòng lịch sử. Với mọi tin S03
+      đang sống, đếm bằng SQL độc lập: số dòng price_change bằng đúng số lần giá đổi trong chuỗi bài xếp theo posted_at rồi post_id (in số tin
+      có đổi giá, phải > 0, và số tin lệch, phải 0); price_vnd bằng giá bài mới nhất; previous_list_price khác NULL khi và chỉ khi tin có
+      đổi giá; view sale_offers có đủ ba cột mới; 0 dòng lượt bật ghi với khoá bài NULL; mọi căn B5 nhờ lịch sử giá có hai mốc giá khác
+      nhau; áp tệp lùi thì pg_dump --schema-only bằng trước khi áp. Chiều đỏ: ở bản sao, chèn một dòng trùng (tin, bài) hay xoá một dòng
+      price_change thì thoát 1, thông điệp ghim offer_id.
+
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: cd pipeline && node --test scripts/vocab.test.mjs scripts/doi-gia-reso.test.mjs
+    paths: ["pipeline/mappings.yaml", "pipeline/lib/vocab.generated.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      Bốn trường khai đúng tên chuẩn DD 2.1 và không mang cờ trường VN riêng; cột migration khớp khai. Chiều đỏ: đổi tên chuẩn một trường trong
+      bản sao mappings thì test đỏ, thông điệp ghim tên trường.

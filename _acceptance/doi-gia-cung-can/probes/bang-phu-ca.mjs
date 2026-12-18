@@ -109,6 +109,12 @@ for (const { lop, tin: a } of theoCap.values()) {
   cong(`A_ly_do:${lyDo(a)}`);
   cong(`A_so_tin:${Math.min(a.length, 4)}${a.length >= 4 ? "+" : ""}`);
   if (lyDo(a) === "gia") cong(`A_chi_gia_huong:${huong(a)}`);
+  // Tách cặp chỉ khác giá theo độ đủ trường (gap-probe P1): «có» = mọi tin của cặp có trường ấy.
+  if (lyDo(a) === "gia") {
+    const co = (f) => a.every(f);
+    const dt = co((t) => t.area_m2 != null), pn = co((t) => t.bedrooms != null), pk = co((t) => t.pk.length > 0);
+    cong(`A_chi_gia_tach:${dt && pn && pk ? "du-bon" : dt && pn ? "thieu-pk" : dt || pn ? "thieu-dt-hoac-pn" : "thieu-ca-dt-pn"}`);
+  }
   const t = a.map((x) => new Date(x.first_seen).getTime()).sort((x, y) => x - y);
   for (let i = 1; i < t.length; i++) ngayGiua.push((t[i] - t[i - 1]) / 86_400_000);
 }
