@@ -371,6 +371,7 @@ executors:
     tdn_dau_cuoi: "cd app && bash ../db/db-thu.sh oneinvest_suite_tdndc --chay node --import tsx --test tests/tam-dung-dau-cuoi.test.tsx"   # tam-dung-nguon-tu-cloud (TV4b): route → kéo → apLenh → ingest → isRunnable, trên DB thử
     tdn_ui: "cd app && node --import tsx --test tests/tam-dung-nguon-ui.test.tsx"   # tam-dung-nguon-tu-cloud (TV4b): hộp thoại và cột Thao tác dựng thật (jsdom)
     ms6_lop: "node --test pipeline/tests/noi-du-an-s06-lop.test.mjs"   # ma-du-an-s06-thanh-nut (DA32) E2: hàm thuần phân lớp mã dự án S06 và thẻ luật — không DB
+    da7_de_xuat: "node --test pipeline/tests/noi-du-an-s06-quyet.test.mjs"   # noi-du-an-s06 (DA7) E1 — hàm đề xuất thuần, tám ca DA7-AC-1 + chiều đỏ bỏ điều kiện cùng tỉnh; không DB
     ms6_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ms6 --chay node --test --test-concurrency=1 tests/noi-du-an-s06.itest.mjs"   # ma-du-an-s06-thanh-nut (DA32) E1, E3–E8, E10: migration 100 + lệnh dựng/áp/đảo trên fixture, bộ dự án S03 bỏ nút ứng viên; DB của riêng lượt, tự áp 100
     ms6_agent: "cd agent && bash ../db/db-thu.sh oneinvest_suite_ms6a --chay node --import tsx --test tests/context-resolver-ung-vien.test.ts"   # ma-du-an-s06-thanh-nut (DA32) E11: context-resolver bỏ nút mot_loi_khai; DB của riêng lượt
     ops_apply_plist: "cd pipeline && node --test scripts/ops-apply-plist.test.mjs"   # so-lenh-sua-sau-tv4: plist ops-apply neo node tuyệt đối, dòng cài trong runtime-map chạy được dưới PATH của launchd
@@ -743,6 +744,10 @@ executors:
     dv7_that_hieu_nang: "node pipeline/scripts/offer-project-that.mjs --hieu-nang"   # du-an-cua-tin-len-dinh-vi E7 — DB máy thu, giao dịch lùi, tải < 14
     dv7_that_chay_thu: "mkdir -p .acceptance-runs/du-an-cua-tin-len-dinh-vi && node pipeline/scripts/offer-project-that.mjs --chay-thu --ghi .acceptance-runs/du-an-cua-tin-len-dinh-vi/so-chay-thu.md"   # du-an-cua-tin-len-dinh-vi E9 — áp 105 + 600 trong một giao dịch lùi
     ms6_that: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ms6t --chay node scripts/noi-du-an-s06-that.mjs"   # ma-du-an-s06-thanh-nut (DA32) E9: thẻ luật S06 trên bản chép DB máy thu — dựng, áp, ba câu kiểm, view khớp đếm độc lập
+    da7_db: "bash db/db-thu.sh oneinvest_suite_da7 --chay-trong node --test --test-concurrency=1 pipeline/tests/noi-du-an-s06-quyet.itest.mjs"   # noi-du-an-s06 (DA7) E2–E6 — tờ quyết, áp tờ, mười rào, vòng đời thẻ, lệnh soát bằng tiến trình con trên cụm dùng một lần
+    da7_ranh_gioi: "node pipeline/scripts/noi-s06-ranh-gioi.mjs && { node pipeline/scripts/noi-s06-ranh-gioi.mjs --doi-chung; test $? -eq 1; }"   # noi-du-an-s06 (DA7) E8 — bản thật xanh, bốn bản phá trên cây tạm đỏ đúng luật (--doi-chung thoát 1)
+    da7_kho: "bash db/db-thu.sh oneinvest_da7_do && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_da7_do node pipeline/scripts/do-noi-s06.mjs"   # noi-du-an-s06 (DA7) E7 — bản chép DB máy thu: thẻ lượt hai, tờ quyết điền theo đề xuất, áp, soát; so probe độc lập
+    da7_soat_that: "node pipeline/scripts/soat-noi-s06.mjs --doi-nguoi-quyet"   # noi-du-an-s06 (DA7) E9 — sau gộp, sau lời Mạnh áp thẻ lượt hai và tờ quyết; DB máy thu, chỉ đọc (ap.md)
     itnl_giu_rb: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_rb --chay node --test --test-concurrency=1 scripts/nap-lai-giu-rang-buoc.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
     itnl_s06_duong: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_ds --chay node --test --test-concurrency=1 scripts/s06-duong.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
     itnl_sdt: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_sdt --chay node --test --test-concurrency=1 scripts/sdt-trong-duong.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
