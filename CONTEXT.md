@@ -179,7 +179,7 @@ _Avoid_: không liên hệ được
 **Đang hoạt động**: Người có ít nhất một tin mới trong 30 ngày tính tới ngày tổng hợp (`n_offers_new_30d ≥ 1` của NG1). Là ô thứ hai của hàng số và lọc «Đang hoạt động» (`?activity=active`).
 - Code: `party_activity_stats.n_offers_new_30d` · `people-loc.ts`
 - Slug URL: — (tham số `activity=active` dưới `people`)
-_Avoid_: còn sống, active
+_Avoid_: người còn sống, active (chữ «còn sống» dành cho tin, không cho người)
 
 **Tổ chức**: Một pháp nhân trên thị trường — chủ đầu tư, sàn phân phối. Hôm nay chưa có bảng và chưa có khoá riêng: chủ đầu tư là phát biểu `builder_name` (nhãn «Chủ đầu tư») trên toà, phân khu, dự án; ADR-0016 §8 ghi chủ đầu tư trước mắt là `Building.BuilderName`, thành `parties` khi cần thực thể tổ chức. Sổ thực thể (`pipeline/so-thuc-the/so-thuc-the.yaml`) khai nó với nơi giữ «phát biểu».
 - Code: chưa có — phát biểu `builder_name` · RESO: Building.BuilderName (DD 2.1)

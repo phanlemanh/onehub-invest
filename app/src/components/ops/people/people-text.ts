@@ -69,7 +69,9 @@ export function chuaAiKhop(source: string): string {
   return `${source} chưa có ai khớp`
 }
 
-/** Điểm ba chữ số thập phân, dấu phẩy kiểu Việt. */
+const DIEM = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+
+/** Điểm ba chữ số thập phân, dấu phẩy kiểu Việt (định dạng số, không phải ngày giờ — không cần múi). */
 export function chuDiem(v: number): string {
-  return v.toLocaleString("vi-VN", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+  return DIEM.format(v)
 }
