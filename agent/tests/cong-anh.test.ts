@@ -160,8 +160,10 @@ test("AC4-AC-2 DeepSeek khoá Baseten và tắt lập luận", async () => {
   assert.equal(kq.deepseek.json.reasoning, "none", "AC4-AC-2 deepseek: reasoning khác none");
   for (const m of ["haiku", "glm"] as const) {
     assert.ok(!("only" in kq[m].json.providerOptions.gateway), `AC4-AC-2 ${m}: không được khoá nhà cung cấp`);
-    assert.ok(!("reasoning" in kq[m].json), `AC4-AC-2 ${m}: không được có reasoning`);
   }
+  // AC5 khuon-tra-loi-cong-anh (Mạnh chọn ở Cổng Phạm vi 16/12, Hỏi-1): Haiku tắt suy nghĩ; GLM vẫn không có reasoning.
+  assert.equal(kq.haiku.json.reasoning, "none", "AC4-AC-2 haiku: reasoning khác none");
+  assert.ok(!("reasoning" in kq.glm.json), "AC4-AC-2 glm: không được có reasoning");
 });
 
 test("AC4-AC-3 bộ kiểm cờ đỏ khi gỡ cờ", async () => {

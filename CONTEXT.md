@@ -139,6 +139,10 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 - Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (từ 5 tin còn sống).
 _Avoid_: hồ sơ người bán
 
+**Tổ chức**: Một pháp nhân trên thị trường — chủ đầu tư, sàn phân phối. Hôm nay chưa có bảng và chưa có khoá riêng: chủ đầu tư là phát biểu `builder_name` (nhãn «Chủ đầu tư») trên toà, phân khu, dự án; ADR-0016 §8 ghi chủ đầu tư trước mắt là `Building.BuilderName`, thành `parties` khi cần thực thể tổ chức. Sổ thực thể (`pipeline/so-thuc-the/so-thuc-the.yaml`) khai nó với nơi giữ «phát biểu».
+- Code: chưa có — phát biểu `builder_name` · RESO: Building.BuilderName (DD 2.1)
+_Avoid_: công ty, doanh nghiệp
+
 **Bí danh**: Một định danh của thực thể danh bạ tại một nguồn — tài khoản tại nguồn, SĐT số gốc hay tên hiển thị. Bí danh tài khoản và SĐT thuộc đúng một người sống của nguồn ấy; SĐT luôn là người riêng, không gắn vào người tài khoản (DB2b, Hỏi-4). Từ SD3 SĐT lưu số gốc dạng `+84…` (bí danh `sdt`); bí danh «SĐT băm» đời trước nghỉ. Trên `/ops/people` ở máy thu, số gốc hiện tách nhóm và gọi được cho vai Vận hành trở lên; vai Người xem không thấy và không tìm được theo số (Hỏi-B).
 - Code: `registry_alias` · RESO: không có
 _Avoid_: alias (trên UI)
