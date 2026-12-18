@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 11b73008873a299c806ed051b57ca384147c9321
+verified_commit: 306bd5d72815ae9413f53b275f394532553a80ae
 human_signoff: Mạnh 2026-12-18
 ---
 
@@ -160,3 +160,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval đề
 Round 1: lượt đầu, chi tiết ở các vòng cũ của hồ sơ.
 Round 2: E1–E6, E8 chạy và đạt; run_id r2 ghi trong run-log.
 Round 3: E9 (suite pipeline_that) và các lệnh suite hồi quy chạy lại, đều đạt; E1–E6, E8 mang từ vòng 2 vì delta không chạm paths của chúng.
+
+### Re-pin lần 1 — 2026-12-18, do hoá cũ do lấy main f24e65c83 (E9 không paths)
+run_id: repin-20261218T120958Z-37298
+sha: 306bd5d72815ae9413f53b275f394532553a80ae · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E7 · AC không có chốt máy: AC-7
