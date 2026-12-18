@@ -8,10 +8,17 @@
 //                                         «offer_id đổi»); in số treo và số rời kho, thoát 1 ghim id treo. S4 vòng 3: hai bài có chữ rời mọi
 //                                         tin khi lát sau thêm bài vào nhóm, lượt toàn bộ cũng vậy — bản cũ đếm nhầm là treo.
 //   bang-doi <tệp.tsv> <truoc.json> <sau.json>  bảng đổi theo bài khớp hai bản chụp (mọi bài đổi tin có một dòng, không dòng thừa)
-//   nhan <nguồn> <đích>                   CREATE DATABASE <đích> TEMPLATE <nguồn> (cả hai oneinvest_gt5_*)
-//   xoa <tên>                             DROP DATABASE oneinvest_gt5_* nếu có
+//   nhan <nguồn> <đích>                   CREATE DATABASE <đích> TEMPLATE <nguồn> (cả hai oneinvest_gt5_*); kiểm chỗ trống trước (du-cho)
+//   xoa [--cho <giây>] <tên>              DROP DATABASE oneinvest_gt5_* nếu có; --cho: DB không nhận kết nối thì thử lại mỗi 15 giây tới hạn
+//   doi-ten <cũ> <mới>                    ALTER DATABASE … RENAME (cả hai oneinvest_gt5_*) — ca cuối dùng chính bản chép, không nhân thêm
+//   du-cho <DB nguồn>                     ổ dữ liệu Postgres (docker exec GT5_CONTAINER, mặc định one-invest-db) phải còn ≥ 2 lần cỡ DB
+//                                         nguồn, không thì thoát 2 — sự cố 18/12: E9 chép bốn bản 7G cùng lúc, ổ colima đầy, DB máy thu sập
+//   ghi-so <tên> · quet                   sổ DB thử (GT5_SO_DB, mặc định ~/.local/share/onehub/gt5-db-thu/<tên> chứa pid chủ GT5_CHU_PID):
+//                                         nhan/doi-ten/ghi-so ghi, xoa gạch; quet xoá DB của chủ đã thoát — lối dọn khi trap EXIT mất kết nối
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +34,35 @@ const ket = async (fn, url = URL_) => {
   await c.connect();
   try { return await fn(c); } finally { await c.end(); }
 };
+const QUAN_TRI = URL_.replace(/\/[^/?]+(\?|$)/, "/postgres$1") || "postgres://oneinvest:oneinvest@localhost:5433/postgres";
+const SO = process.env.GT5_SO_DB ?? join(homedir(), ".local/share/onehub/gt5-db-thu");
+const CHU = process.env.GT5_CHU_PID ?? String(process.ppid);
+const soGhi = (t) => { mkdirSync(SO, { recursive: true }); writeFileSync(join(SO, t), `${CHU}\n`); };
+const soGach = (t) => rmSync(join(SO, t), { force: true });
+const conSong = (pid) => { try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === "EPERM"; } };
+const gb = (n) => `${(Number(n) / 2 ** 30).toFixed(1)}G`;
+const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+async function duCho(nguon) {
+  const co = await ket(async (c) => (await c.query("SELECT pg_database_size($1)::bigint AS n", [nguon])).rows[0]?.n, QUAN_TRI);
+  let trong = NaN;
+  try {
+    trong = Number(execFileSync("docker", ["exec", process.env.GT5_CONTAINER ?? "one-invest-db", "df", "-B1", "--output=avail", "/var/lib/postgresql"],
+      { encoding: "utf8" }).trim().split("\n").pop());
+  } catch { /* đo không được → dừng dưới đây */ }
+  if (!Number.isFinite(trong) || co == null) { console.error(`ĐỎ: không đo được chỗ trống ổ DB hay cỡ ${nguon} — dừng, không chép`); process.exit(2); }
+  if (trong < 2 * Number(co)) { console.error(`ĐỎ: ổ DB còn ${gb(trong)}, dưới 2 lần cỡ ${nguon} (${gb(co)}) — dừng, không chép`); process.exit(2); }
+  console.log(`chỗ trống: ổ DB còn ${gb(trong)} · ${nguon} ${gb(co)}`);
+}
+async function xoaDb(ten, choGiay) {
+  const han = Date.now() + choGiay * 1000;
+  for (;;) {
+    try { await ket(async (c) => c.query(`DROP DATABASE IF EXISTS ${ten} WITH (FORCE)`), QUAN_TRI); soGach(ten); return true; }
+    catch (e) {
+      if (Date.now() >= han) { console.error(`ĐỎ: chưa xoá được DB thử ${ten} (${e.message}) — còn trong sổ ${SO}, lượt probe kế tự dọn (quet)`); return false; }
+      await ngu(15_000);
+    }
+  }
+}
 const docJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const bam = (o) => createHash("sha256").update(JSON.stringify(Object.entries(o).sort())).digest("hex").slice(0, 16);
 
@@ -82,14 +118,30 @@ if (lenh === "chup") {
   console.log(`bảng đổi: ${dong.length} dòng · bài đổi tin theo hai bản chụp ${doi.length} · thiếu ${thieu.length} · sai ${sai.length}`);
   if (thieu.length || sai.length) { console.log(`ĐỎ: bảng đổi lệch, post_id: ${[...thieu, ...sai].slice(0, 5).join(", ")}`); process.exit(1); }
   console.log("đạt: bảng đổi theo bài khớp hai bản chụp");
-} else if (lenh === "nhan" || lenh === "xoa") {
-  for (const t of a) if (!laThu(t)) { console.error(`ĐỎ: chỉ nhận DB oneinvest_gt5_* (${t})`); process.exit(2); }
-  const quanTri = URL_.replace(/\/[^/?]+(\?|$)/, "/postgres$1") || "postgres://oneinvest:oneinvest@localhost:5433/postgres";
+} else if (lenh === "xoa") {
+  const cho = a[0] === "--cho" ? Number(a[1]) : 0; const ten = a[0] === "--cho" ? a[2] : a[0];
+  if (!laThu(ten ?? "") || !Number.isFinite(cho)) { console.error(`ĐỎ: chỉ nhận DB oneinvest_gt5_* (${ten})`); process.exit(2); }
+  if (!(await xoaDb(ten, cho))) process.exit(1);
+  console.log(`xoá ${ten}`);
+} else if (lenh === "nhan" || lenh === "doi-ten") {
+  for (const t of a.slice(0, 2)) if (!laThu(t ?? "")) { console.error(`ĐỎ: chỉ nhận DB oneinvest_gt5_* (${t})`); process.exit(2); }
+  if (lenh === "nhan") await duCho(a[0]);
   await ket(async (c) => {
-    if (lenh === "xoa") await c.query(`DROP DATABASE IF EXISTS ${a[0]} WITH (FORCE)`);
-    else { await c.query(`DROP DATABASE IF EXISTS ${a[1]} WITH (FORCE)`); await c.query(`CREATE DATABASE ${a[1]} TEMPLATE ${a[0]}`); }
-  }, quanTri);
-  console.log(lenh === "xoa" ? `xoá ${a[0]}` : `nhân ${a[0]} → ${a[1]}`);
+    await c.query(`DROP DATABASE IF EXISTS ${a[1]} WITH (FORCE)`);
+    await c.query(lenh === "nhan" ? `CREATE DATABASE ${a[1]} TEMPLATE ${a[0]}` : `ALTER DATABASE ${a[0]} RENAME TO ${a[1]}`);
+  }, QUAN_TRI);
+  soGhi(a[1]); if (lenh === "doi-ten") soGach(a[0]);
+  console.log(lenh === "nhan" ? `nhân ${a[0]} → ${a[1]}` : `đổi tên ${a[0]} → ${a[1]}`);
+} else if (lenh === "du-cho") {
+  await duCho(a[0]);
+} else if (lenh === "ghi-so") {
+  if (!laThu(a[0] ?? "")) { console.error(`ĐỎ: chỉ nhận DB oneinvest_gt5_* (${a[0]})`); process.exit(2); }
+  soGhi(a[0]);
+} else if (lenh === "quet") {
+  let ten = []; try { ten = readdirSync(SO).filter(laThu); } catch { /* chưa có sổ */ }
+  const mo = ten.filter((t) => !conSong(readFileSync(join(SO, t), "utf8").trim()));
+  let xong = 0; for (const t of mo) if (await xoaDb(t, 0)) xong++;
+  if (mo.length) console.log(`quét sổ DB thử: ${mo.length} DB của chủ đã thoát · xoá ${xong}`);
 } else {
-  console.error("lệnh: chup | so-sanh | cong-tac | treo | bang-doi | nhan | xoa"); process.exit(2);
+  console.error("lệnh: chup | so-sanh | cong-tac | treo | bang-doi | nhan | xoa | doi-ten | du-cho | ghi-so | quet"); process.exit(2);
 }

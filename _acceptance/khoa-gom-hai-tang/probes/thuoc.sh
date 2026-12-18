@@ -14,7 +14,7 @@ U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 node --test _acceptance/khoa-gom-hai-tang/probes/gt5-quet-ten.test.mjs > /dev/null 2>&1 || { echo "ĐỎ: ca thuần quét tên (gt5-quet-ten.test.mjs) đỏ"; exit 1; }
 [ -f "$MAU/payload.json" ] && [ -f "$AUD/sample_tach.csv" ] || { echo "ĐỎ: không thấy mẫu giữ riêng hay nhãn audit ở research-local của máy thu"; exit 2; }
 export GT5_HAU="${GT5_HAU:-$$}"; BAT=oneinvest_gt5_bat_$GT5_HAU
-RA="$(mktemp -d)"; trap 'node $D xoa $BAT >/dev/null 2>&1 || true; rm -rf "$RA/mau3"' EXIT  # mau3 mang tên nguồn thật cấy vào
+RA="$(mktemp -d)"; trap 'node $D xoa --cho 300 $BAT >/dev/null || true; rm -rf "$RA/mau3"' EXIT; trap 'exit 130' INT TERM  # mau3 mang tên nguồn thật cấy vào
 GT5_GIU=1 GT5_RA="$RA" bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh > "$RA/cong-tac.txt" 2>&1 || { tail -20 "$RA/cong-tac.txt"; echo "ĐỎ: cong-tac.sh không xanh, không chấm được"; exit 2; }
 TN=(); [ "${GT5_TACH_NHOM:-0}" = 1 ] && TN=(--tach-nhom)  # mẫu ba: GT5_TACH_NHOM=1 bật thước tách nhóm ≤ 35% (Hỏi-6 B)
 CHAM() { DATABASE_URL="$(U $BAT)" node $K --mau "$1" --audit "$AUD" --truoc "$RA/s1.json" --sau "$RA/s4.json" ${TN[@]+"${TN[@]}"} "${@:2}"; }
