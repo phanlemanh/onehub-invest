@@ -9,7 +9,7 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
 | 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
 | 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | lần một 16/12 (0,030 USD, 17,5% vì lỗi AC5); lần hai sau AC5 18/12 01:26Z → 01:35Z (0,018 USD, **75,5%**); trần 1 USD theo lời Mạnh; khoá s4 đã nhả |
-| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | hồ sơ đủ, chờ lời Mạnh; trần đề xuất **1,5 USD** (công thức 1,18 USD) theo số lô thử lần hai |
+| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | Mạnh duyệt 18/12, trần 1,5 USD; 3 khe 06:26Z → 11:01Z, 9.000 tin, 6.601 ảnh công khai, 0,7009 USD; **dừng** vì ô thuê 76,7% dưới ngưỡng 79,4% — chờ lời Mạnh (thẻ `the-buoc-3b-lech.html`) |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
