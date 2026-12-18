@@ -5,5 +5,12 @@
     "loi": "Duyệt bước 3a PB40: lô thử 200 tin S03 bằng Haiku, trần 1 USD",
     "at": "2026-12-16",
     "ghi_chu": "Mạnh gõ ở phiên giữ việc PB40. Lô chạy lại sau AC5 (18/12) nằm trong lời này theo lời «Theo khuyến nghị, chờ AC5 sửa trước» (khuyến nghị: sửa xong thì chạy lại một lô thử nhỏ để đo lại)."
+  },
+  {
+    "buoc": "3b",
+    "tran_usd": 1.5,
+    "loi": "Duyệt bước 3b PB40: lượt đủ ảnh công khai S03 lên thùng anh-tin, trần 1,5 USD, phủ cả sync chép media_public lên cloud",
+    "at": "2026-12-18",
+    "ghi_chu": "Mạnh gõ ở phiên giữ việc PB40. Chạy theo khe s4 6 lô (giám sát chốt 18/12); lời phủ bước 4 (sync), không phủ bước 5, 6."
   }
 ]
