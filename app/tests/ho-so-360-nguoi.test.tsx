@@ -335,7 +335,10 @@ test("HS-AC-1 thẻ liên hệ: tên chính mới nhất, ba số đúng căn c�
   assert.ok(e.includes(`href="tel:${SO.ng0}"`) && chu(e).includes("trong danh bạ"), "HS-AC-1 mất số của khoá đã gộp")
   assert.match(chu(vung(await trang(ADMIN, P.F), "lien-he")), /Số điện thoại chưa biết/, "HS-AC-1 đối chứng chưa gộp có số")
   // Chiều đỏ 1: đảo căn cứ hai số.
-  const dao = await banDot(`so_tren_tin: "trên tin",\n  so_trong_bai: "trong bài",`, `so_tren_tin: "trong bài",\n  so_trong_bai: "trên tin",`)
+  const dao = await banDot(
+    `[CONTACT_RULE.so_tren_tin]: "trên tin",\n  [CONTACT_RULE.so_trong_bai]: "trong bài",`,
+    `[CONTACT_RULE.so_tren_tin]: "trong bài",\n  [CONTACT_RULE.so_trong_bai]: "trên tin",`,
+  )
   const lh = await dao.docLienHe(P.A, sc)
   assert.throws(() => assert.equal(lh.so.find((s) => s.value === SO.tin)?.canCu, "trên tin", "HS-AC-1 căn cứ số sai"), /HS-AC-1 căn cứ số sai/)
   // Chiều đỏ 2: chỉ đọc bí danh của chính người.
