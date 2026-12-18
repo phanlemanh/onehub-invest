@@ -1,0 +1,67 @@
+schema_version: 1
+feature_slug: data-api-v1-me
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/src/app.ts, data-api/src/middleware/auth.ts, data-api/src/middleware/quota.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-1 đủ lớp, trần, lượt, hạn» xanh trên DB thử: khách tạo bằng taoKhachVaKhoa (layers L0,L1,L2, trần 5, trần liên hệ 0), expires_at = now()+3 ngày, 3 lượt phục vụ thật qua /v1/markets trước đó; /v1/me qua Bearer và qua X-API-Key đều 200 và data bằng ĐÚNG đối tượng mong đợi viết trước (deepEqual, gồm day = ngayVN(now), resetsAt = ISO của now + giayToiNuaDemVN(now) giây làm tròn về 00:00 VN, expiresAt = ISO đọc lại từ DB); khoá không hạn → expiresAt null. Chiều đỏ cùng fixture: đối tượng mong đợi đổi calls 3 → 2 thì hàm so trả thông điệp ghim «PB28 /v1/me lệch: usage.calls 3 ≠ 2»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-2 lượt theo khách» xanh: hàng api_usage_daily chèn bằng hai câu ghi thật của PB15 (demLuot) và PB18 (giaLienHe) cho A1 (2 lượt, 1 tin), A2 (1 lượt, 2 tin), B (7 lượt); hàng hôm qua của A1 (9 lượt) chèn qua demLuot với ngày ngayVN(now − 86400000); khách A tạo bằng taoKhachVaKhoa với layers L0–L3, trần lượt 10, trần liên hệ 10; /v1/me bằng A2 → calls 3, contactListings 3, layers [L0,L1,L2,L3], callsRemaining 7, contactListingsRemaining 7, và calls, contactListings bằng câu đối chiếu SUM theo client_id, day của chính bảng. Chiều đỏ: bản handler đếm theo key_id (thay bộ đọc trong test) cho calls 1 → thông điệp ghim «PB28 lượt không theo khách: 1 ≠ 3»; bản cộng mọi khách cho calls 10 → «PB28 lượt lẫn khách khác: 10 ≠ 3»; bản viết cứng contactListingsRemaining 0 → «PB28 còn lại tin có liên hệ lệch: 0 ≠ 7»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/src/middleware/quota.ts, data-api/src/app.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-3 không ăn hạn mức» xanh: trần 5, 5 lượt thật qua /v1/markets; 10 lời gọi /v1/me đều 200, usage.calls 5, callsRemaining 0; SUM(calls) của khách trước = sau = 5; /v1/markets kế tiếp 429 DAILY_QUOTA_EXCEEDED. Ô vượt trần: khách trần 5 có 8 lượt chèn qua demLuot với trần 10 rồi thoả thuận đổi trần 5 (đóng thoả thuận cũ, mở thoả thuận mới bằng câu ghi của taoKhachVaKhoa) → callsRemaining 0, contactListingsRemaining 0 (trần liên hệ 2, đã dùng 3). Chiều đỏ bản trừ không kẹp → «PB28 còn lại âm: -3». Chiều đỏ: app dựng với quota không miễn /v1/me (taoQuota gốc của PB15 không danh sách miễn) → lời gọi /v1/me thứ nhất 429, thông điệp ghim «PB28 /v1/me bị tính hạn mức: 429»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/src/middleware/auth.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-4 khoá không dùng được» xanh. Đối chứng dương trước: một khoá còn dùng gọi /v1/me trên cùng pool bọc → số câu đọc api_usage_daily ≥ 1, không thì thông điệp ghim «PB28 pool bọc không đếm được lời đọc». Rồi ma trận viết trước 6 ô (không khoá, khoá lạ ohk_ đúng khuôn, thu hồi revoked_at, hết hạn expires_at quá khứ, khách status disabled, chế độ mở không khoá): mỗi ô 401 code UNAUTHORIZED, số câu đọc api_usage_daily của handler đếm qua pool bọc = 0; số ô assert = 6. Chiều đỏ: ô chế độ mở với handler trả 200 khi không có apiKey → «PB28 chế độ mở trả 200 không khoá»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-5 không lộ» xanh: tập đường lá của phản hồi (đường chấm tới mọi giá trị không phải đối tượng, mảng là một lá) bằng ĐÚNG 11 đường viết trước của AC-5, assert số phần tử = 11; quét đệ quy mọi giá trị chuỗi không chứa (so chứa, không phân biệt hoa thường) khoá thô, key_hash, key_prefix, api_keys.id của cả ba khoá, api_clients.id, org_name, contact_name, contact_email của hai khách, api_agreements.id. Chiều đỏ cùng fixture: bản phản hồi cấy thêm data.key.prefix = key_prefix → «PB28 lộ: data.key.prefix»; cấy data.clientId → «PB28 khoá ngoài danh sách: data.clientId»; bỏ data.key.expiresAt → «PB28 thiếu đường: data.key.expiresAt»; cấy giá trị org_name của khách kia vào data.usage.timeZone → «PB28 lộ: data.usage.timeZone»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/src/middleware/quota.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-6 không thoả thuận» xanh trên hai ô viết trước: (a) khách có thoả thuận valid_to = now() − 1 ngày, (b) khách có thoả thuận valid_from = now() + 1 ngày; mỗi ô 2 lượt chèn qua demLuot; /v1/me → layers [], quota hai null, usage.calls 2, callsRemaining null, contactListingsRemaining null. Chiều đỏ: bản handler điền 0 thay null → «PB28 trần không thoả thuận phải null: 0»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/contract/route-layers.ts, data-api/src/contract/openapi.ts, data-api/test/v1-me.test.ts, data-api/test/bang-duong-lop.test.ts, data-api/test/openapi-tai-lieu.test.ts]
+    expected: "exit 0; ca «PB28-AC-7 bảng lớp và tài liệu» xanh: ROUTE_LAYERS['GET /v1/me'] = none và chỉ một khoá chứa /v1/me; taoTaiLieuOpenapi có paths['/v1/me'].get, không có khoá security (kế thừa toàn cục), responses đúng tập {200, 401, 503}, schema components.schemas.Me có tập đường lá bằng đúng 11 đường của AC-5 (assert số phần tử = 11); bảng đường README có chuỗi /v1/me. Chiều đỏ: bản tài liệu gắn security [] cho /v1/me → «PB28 /v1/me không đòi khoá trong tài liệu»; thêm 429 → «PB28 /v1/me khai 429»; bỏ /v1/me khỏi tài liệu → «PB28 /v1/me vắng khỏi tài liệu»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.pb28_me
+    paths: [data-api/src/routes/me.ts, data-api/test/v1-me.test.ts]
+    expected: "exit 0; ca «PB28-AC-8 đọc hỏng thì đóng» xanh: hàm đọc của route được tiêm một db ném lỗi có code 57014 rồi 42P01 (hai ô viết trước); mỗi ô 503 code USAGE_UNAVAILABLE, thân không chứa «57014», «42P01», «canceling», «relation». Chiều đỏ: bản handler nuốt lỗi trả calls 0 → «PB28 đọc hỏng trả 200»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb28_dapi_all
+    paths: ["data-api/**"]
+    long_running: 40
+    expected: "exit 0; typecheck data-api sạch và MỌI test data-api (test/*.test.ts) xanh trên DB thử — gồm khoa-khach (PB14), han-muc (PB15: lời gọi 404, 410 vẫn đếm đúng bảng), lien-he-nguoi-ban (PB18), bang-duong-lop (PB12, ma trận có thêm GET /v1/me), openapi-tai-lieu (PB27). Chiều đỏ là chính các ca đỏ của từng tệp test."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

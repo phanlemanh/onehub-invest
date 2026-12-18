@@ -1,0 +1,4 @@
+{
+  "feature_plain": "Máy M5 đẩy mã lên GitHub được: 13 dòng địa chỉ cơ sở dữ liệu giả trong bộ test không còn bị bộ quét khoá của M5 chặn nhầm, test vẫn bắt lỗi như cũ, và CI báo đỏ nếu dòng loại này quay lại.",
+  "scope_plain": "Bốn việc để ngoài như đã duyệt ở Cổng Phạm vi: không viết lại lịch sử git, không sửa bộ quét của M5, không sửa các dòng giả mà M5 không báo, không đụng chuỗi kết nối của loại cơ sở dữ liệu khác."
+}

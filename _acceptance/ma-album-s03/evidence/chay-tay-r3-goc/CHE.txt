@@ -1,0 +1,2 @@
+Log thô của lượt gốc (chay-tay-r3-goc, 03:06Z–04:31Z, không có run-log) và lần chạy lại (chay-tay-r3-lai, 10:49Z–14:28Z) của GT0 vòng 3 trên M5.
+Đã che trước khi đưa vào kho: tên nguồn thật thay bằng <tên-nguồn>; chuỗi kết nối rút thành <localhost:5433/<DB>>. Ngoài hai phép che này log giữ nguyên.

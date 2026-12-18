@@ -53,10 +53,10 @@ export function kiemVung(root) {
   if (chong.length) throw new Error(`vừa vùng giao diện vừa vendor: ${chong.join(", ")}`);
 }
 
-// Danh sách viết trước (đo 29/10 trên main 8977b9b7): 13 thư mục giao diện của app.
-const GIAO_DIEN = ["auth", "charts", "compare", "finder", "insight", "listing", "marketing", "ops", "page", "saved", "shell", "states", "yield"];
+// Danh sách viết trước (đo 29/10 trên main 8977b9b7): 13 thư mục giao diện của app; 05/12 thêm `project` (DA13 trang dự án).
+const GIAO_DIEN = ["auth", "charts", "compare", "finder", "insight", "listing", "marketing", "ops", "page", "project", "saved", "shell", "states", "yield"];
 
-test("NDF-AC-1 surface_globs là danh sách dương: app/src/app, tệp thẳng trong components, 13 thư mục giao diện", () => {
+test("NDF-AC-1 surface_globs là danh sách dương: app/src/app, tệp thẳng trong components, 14 thư mục giao diện", () => {
   const globs = docGlobs(doc(REPO, CFG));
   assert.deepEqual(globs, ["app/src/app/**", `${COMP}/*.tsx`, ...GIAO_DIEN.map((d) => `${COMP}/${d}/**`)]);
   assert.ok(!globs.includes(`${COMP}/**`), "còn glob bao trùm app/src/components/**");

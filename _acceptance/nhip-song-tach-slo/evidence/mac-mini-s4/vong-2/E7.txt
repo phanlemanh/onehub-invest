@@ -1,0 +1,9 @@
+✔ VH2-AC-7 khối liveness: 0 chỗ chặn, khoá đóng, không tên thư mục; cấy tên nguồn thì lượt dừng trước khi gửi (3161.336125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3264.838875

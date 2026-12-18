@@ -1,0 +1,21 @@
+NOTICE:  database "oneinvest_suite_da3_e10in_63009" does not exist, skipping
+  DB thử oneinvest_suite_da3_e10in_63009 dựng từ oneinvest_may_thu
+dau-cuoi mã 1 (E9 đỏ vì bộ đo S1; thẻ vẫn ghi the-S07.md)
+e10: 344 cặp (chung 174) → /private/tmp/claude-503/-Users-manhphan-dev-onehub-invest/43362432-be13-47b2-86c8-ee11f6c661f0/scratchpad/da3r7/e10in/e10-cap-noi-S07.md
+the-S07 ngả:
+| K2 | 26 |
+| K3 | 64 |
+| T | 254 |
+| khong-khop | 5719 |
+| khong-tinh | 7 |
+| nhieu-nut | 1 |
+| t-xac-minh-thieu-can-cu | 3 |
+| K2 | ứng viên | S08 | 26 |
+| K3 | đã xác minh | — | 3 |
+| K3 | ứng viên | S06 | 49 |
+| K3 | ứng viên | S08 | 12 |
+| T | đã xác minh | — | 6 |
+| T | ứng viên | S06 | 196 |
+| T | ứng viên | S08 | 52 |
+e10 tổng:
+Tổng 344 cặp: T 254 · K3 64 · K2 26. Tên ngắn hoặc chung chung (xếp đầu): 174.

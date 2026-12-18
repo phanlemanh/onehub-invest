@@ -1,0 +1,32 @@
+{
+  "ngay_tinh": "2026-12-05",
+  "hang": {
+    "ma": "GT2",
+    "gio_may": [
+      1.61,
+      12.3
+    ],
+    "phan_tram": 3.63
+  },
+  "moc": {
+    "ten": "MS4 — một căn một dòng 10/12",
+    "bat_dau": "2026-12-09",
+    "hoan_tat": "2026-12-11",
+    "gio_may": [
+      11.940000000000001,
+      57.2
+    ],
+    "gio_cho": 8.32,
+    "gio_cho_do": true,
+    "muc_tieu": "2026-12-10",
+    "hang": [
+      "GT8",
+      "GT5",
+      "GT6",
+      "GT0",
+      "GCQ1",
+      "GT2",
+      "HD2"
+    ]
+  }
+}

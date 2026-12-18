@@ -1,0 +1,43 @@
+[hg1-e8 2026-12-06T12:19:50.038Z +0s] DB oneinvest_suite_hg1e8c_36978 · trần loader 300 s/câu · trần câu đếm 900 s/câu
+[hg1-e8 2026-12-06T12:19:50.038Z +0s] bắt đầu: tổng loader trước (getPublicOffers × 2 loại tin)
+[hg1-e8 2026-12-06T12:19:50.622Z +1s] xong: tổng loader trước (getPublicOffers × 2 loại tin) · 0.6 s
+[hg1-e8 2026-12-06T12:19:50.625Z +1s] bắt đầu: câu đếm độc lập dem-hang.sql
+[hg1-e8 2026-12-06T12:19:51.071Z +1s] xong: câu đếm độc lập dem-hang.sql · 0.4 s
+[hg1-e8 2026-12-06T12:19:51.071Z +1s] câu đếm trả 92678 tin
+[hg1-e8 2026-12-06T12:19:51.071Z +1s] bắt đầu: tổng loader sau (getPublicOffers × 2 loại tin)
+[hg1-e8 2026-12-06T12:19:51.552Z +2s] xong: tổng loader sau (getPublicOffers × 2 loại tin) · 0.5 s
+[hg1-e8 2026-12-06T12:19:51.552Z +2s] bắt đầu: đối chứng tập: câu đếm bỏ cửa sổ 30 ngày
+[hg1-e8 2026-12-06T12:19:51.670Z +2s] xong: đối chứng tập: câu đếm bỏ cửa sổ 30 ngày · 0.1 s
+[hg1-e8 2026-12-06T12:19:51.670Z +2s] bắt đầu: đọc Trang tin qua loader cho 92678 tin (getPublicOffer, 8 luồng)
+[hg1-e8 2026-12-06T12:20:51.670Z +62s]   tiến độ 2123/92678 tin · 35.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:21:51.671Z +122s]   tiến độ 5643/92678 tin · 47.0 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:22:51.674Z +182s]   tiến độ 9397/92678 tin · 52.2 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:23:51.676Z +242s]   tiến độ 13418/92678 tin · 55.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:24:51.681Z +302s]   tiến độ 17250/92678 tin · 57.5 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:25:51.681Z +362s]   tiến độ 21193/92678 tin · 58.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:26:51.684Z +422s]   tiến độ 25154/92678 tin · 59.9 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:27:51.684Z +482s]   tiến độ 29102/92678 tin · 60.6 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:28:51.688Z +542s]   tiến độ 33147/92678 tin · 61.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:29:51.690Z +602s]   tiến độ 37422/92678 tin · 62.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:30:51.690Z +662s]   tiến độ 41578/92678 tin · 63.0 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:31:51.691Z +722s]   tiến độ 45738/92678 tin · 63.5 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:32:51.691Z +782s]   tiến độ 50007/92678 tin · 64.1 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:33:51.694Z +842s]   tiến độ 54126/92678 tin · 64.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:34:51.697Z +902s]   tiến độ 58324/92678 tin · 64.8 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:35:51.698Z +962s]   tiến độ 62627/92678 tin · 65.2 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:36:51.700Z +1022s]   tiến độ 66753/92678 tin · 65.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:37:51.700Z +1082s]   tiến độ 71000/92678 tin · 65.7 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:38:51.700Z +1142s]   tiến độ 75292/92678 tin · 66.0 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:39:51.702Z +1202s]   tiến độ 79413/92678 tin · 66.2 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:40:51.704Z +1262s]   tiến độ 83616/92678 tin · 66.4 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:41:51.706Z +1322s]   tiến độ 87787/92678 tin · 66.5 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:42:51.707Z +1382s]   tiến độ 91913/92678 tin · 66.6 tin/s · 0 lần gọi quá 10 s
+[hg1-e8 2026-12-06T12:43:02.840Z +1393s] xong: đọc Trang tin qua loader cho 92678 tin (getPublicOffer, 8 luồng) · 1391.2 s
+[hg1-e8 2026-12-06T12:43:02.884Z +1393s] ghi ảnh đo ra /Users/manhphan/hg1-e8c/anh-do.json
+LỆCH TỔNG SO SỐ GHIM ±3% (Known limit, cửa sổ 30 ngày theo now()):
+du_an|thap: 2556 lệch quá 3% số ghim 04/12 (2844) — xét bản chép mới
+du_an|ngang: 313 lệch quá 3% số ghim 04/12 (346) — xét bản chép mới
+du_an|cao: 4154 lệch quá 3% số ghim 04/12 (4548) — xét bản chép mới
+phuong|thap: 35879 lệch quá 3% số ghim 04/12 (37838) — xét bản chép mới
+phuong|ngang: 1936 lệch quá 3% số ghim 04/12 (2034) — xét bản chép mới
+phuong|cao: 29800 lệch quá 3% số ghim 04/12 (31562) — xét bản chép mới

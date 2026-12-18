@@ -187,7 +187,11 @@ CREATE TABLE IF NOT EXISTS sale_offers (
   last_seen   timestamptz NOT NULL,
   n_reposts   int NOT NULL DEFAULT 1,
   post_ids    text[] NOT NULL DEFAULT '{}',
-  source      text NOT NULL DEFAULT 'mock' -- 'mock' | 'S03'
+  source      text NOT NULL DEFAULT 'mock', -- 'mock' | 'S03'
+  -- Liên hệ người bán (tầng C, như cloud): chỉ ra API trong khối listAgent của khoá lớp L3 (PB18).
+  seller_name           text,
+  seller_phone          text,                -- E.164 (+84…)
+  seller_phone_inferred boolean              -- true: số ghép từ tin khác của cùng người
 );
 CREATE INDEX IF NOT EXISTS sale_offers_area_idx ON sale_offers(area_id, kind);
 
@@ -541,8 +545,8 @@ CREATE TABLE IF NOT EXISTS buildings (
   iso_region     text NOT NULL,
   catalog_tier   text NOT NULL CHECK (catalog_tier IN ('xac_minh', 'suy_ra_manh', 'mot_loi_khai')),
   created_at     timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT buildings_upi_khop_khoa CHECK (upi = 'urn:onehub:upi:1:VN:' || iso_region || ':' || building_key),
-  CONSTRAINT buildings_upi_khuon CHECK (upi ~ '^urn:onehub:upi:1:VN:VN-[0-9A-Z]{2}:bld_[0-9A-HJKMNP-TV-Z]{26}$')
+  CONSTRAINT buildings_upi_khop_khoa CHECK (upi = 'urn:vnre:upi:1:VN:' || iso_region || ':' || building_key),
+  CONSTRAINT buildings_upi_khuon CHECK (upi ~ '^urn:vnre:upi:1:VN:VN-[0-9A-Z]{2}:bld_[0-9A-HJKMNP-TV-Z]{26}$')
 );
 CREATE INDEX IF NOT EXISTS buildings_region_idx ON buildings (region_node_id);
 
@@ -623,3 +627,204 @@ SELECT g.offer_id,
        g.n_posts
   FROM gom g
   LEFT JOIN buildings b ON cardinality(g.upis) = 1 AND b.upi = g.upis[1];
+
+-- ═════ DN4 (danh-ba-len-cloud): bản chiếu danh bạ mà /v1/properties* và /v1/projects đọc — thân giống
+-- db/migrations/173_danh_ba_len_cloud.sql của kho chính, trừ registry_buildings lấy nút vùng thẳng từ buildings.region_node_id
+-- (lược đồ mẫu không có cây phân khu hiệu lực). Trên bản chạy thật đây là BẢNG do đồng bộ chép; ở lược đồ mẫu là VIEW trên bảng
+-- danh bạ ở trên. Mã nguồn chỉ ở dạng HMAC (GUC vnre.danh_ba_khoa; vắng thì khoá mẫu công khai «vnre-sample-directory-key»).
+-- Route cần biến DANH_BA_HMAC_KEY (README) — trên DB mẫu đặt đúng khoá mẫu đó. ═════
+CREATE OR REPLACE VIEW v_toa_l4 AS
+SELECT DISTINCT u.building_key
+  FROM units u
+  JOIN field_assertions fa
+    ON fa.subject_key = u.unit_key AND fa.resource_name = 'Unit' AND fa.field = 'property_type'
+   AND fa.value = 'house' AND fa.retracted_at IS NULL
+ WHERE u.status = 'active'
+;
+
+CREATE OR REPLACE VIEW registry_buildings AS
+SELECT b.building_key, b.upi AS universal_property_id, b.region_node_id, t.value AS building_name, b.iso_region, b.catalog_tier
+  FROM buildings b
+  LEFT JOIN LATERAL (
+    SELECT a.value FROM registry_aliases a
+     WHERE a.object_key = b.building_key AND a.kind = 'ten' AND a.retired_at IS NULL
+       AND a.source = ANY (ARRAY['S09', 'S08', 'S16', 'S03'])
+     ORDER BY array_position(ARRAY['S09', 'S08', 'S16', 'S03'], a.source), a.first_seen, a.id
+     LIMIT 1) t ON true
+ WHERE b.status = 'active'
+   AND NOT EXISTS (SELECT 1 FROM v_toa_l4 l WHERE l.building_key = b.building_key)
+;
+
+CREATE OR REPLACE VIEW registry_building_names AS
+SELECT DISTINCT a.object_key AS building_key, a.value AS name
+  FROM registry_aliases a
+  JOIN registry_buildings rb ON rb.building_key = a.object_key
+ WHERE a.kind = 'ten' AND a.retired_at IS NULL
+;
+
+CREATE OR REPLACE VIEW registry_units AS
+SELECT u.unit_key, u.building_key, u.floor, u.status, u.merged_into,
+       tt.living_area, tt.bedrooms, tt.bathrooms, tt.property_type
+  FROM units u
+  JOIN registry_buildings rb ON rb.building_key = u.building_key
+  LEFT JOIN LATERAL (
+    SELECT max(w.value) FILTER (WHERE w.field = 'living_area')   AS living_area,
+           max(w.value) FILTER (WHERE w.field = 'bedrooms')      AS bedrooms,
+           max(w.value) FILTER (WHERE w.field = 'bathrooms')     AS bathrooms,
+           max(w.value) FILTER (WHERE w.field = 'property_type') AS property_type
+      FROM (
+        SELECT DISTINCT ON (fa.field) fa.field, fa.value
+          FROM field_assertions fa
+         WHERE fa.subject_key = u.unit_key AND fa.resource_name = 'Unit' AND fa.retracted_at IS NULL
+           AND fa.method <> 'registry_inherit'
+           AND fa.field IN ('living_area', 'bedrooms', 'bathrooms', 'property_type')
+         ORDER BY fa.field,
+                  CASE fa.evidence_tier WHEN 'fact' THEN 3 WHEN 'observed' THEN 2 ELSE 1 END DESC,
+                  fa.observed_at DESC, fa.id DESC) w) tt ON true
+ WHERE u.status IN ('active', 'merged')
+;
+
+CREATE OR REPLACE VIEW registry_code_hashes AS
+-- Khoá băm: GUC vnre.danh_ba_khoa khi DB đặt nó; DB mẫu không đặt thì dùng khoá mẫu CÔNG KHAI dưới đây (dữ liệu mẫu không có mã
+-- nguồn thật nào để giấu). Bản chạy trên DB mẫu đặt DANH_BA_HMAC_KEY đúng bằng chuỗi này thì /v1/properties/lookup tra được căn mẫu.
+-- Bản thật (cloud) không dùng view này: registry_code_hashes ở đó là BẢNG do máy thu băm bằng khoá bí mật.
+WITH k AS (SELECT coalesce(nullif(current_setting('vnre.danh_ba_khoa', true), ''), 'vnre-sample-directory-key') AS khoa),
+     ma AS (
+       SELECT a.object_key, a.object_key AS building_key, a.value, true AS co_can
+         FROM registry_aliases a
+         JOIN registry_buildings rb ON rb.building_key = a.object_key
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+       UNION ALL
+       SELECT a.object_key, ru.building_key, a.value, true
+         FROM registry_aliases a
+         JOIN registry_units ru ON ru.unit_key = a.object_key AND ru.status = 'active'
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+       UNION ALL
+       -- Mã của nút dự án, phân khu (`du_an/<mã>`, khoá `node:<id>`) — migration 174. Lược đồ mẫu không có bảng trục nên không có
+       -- nhánh mã trục của bản máy thu.
+       SELECT a.object_key, NULL::text, regexp_replace(btrim(a.value), '^du_an/', '', 'i'), false
+         FROM registry_aliases a
+         JOIN asset_nodes n ON a.object_key = 'node:' || n.id
+        WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.source ~ '^S[0-9]{2}$'
+          AND n.node_type IN ('project', 'subzone')
+          AND btrim(regexp_replace(btrim(a.value), '^du_an/', '', 'i')) <> '')
+SELECT DISTINCT
+       encode(hmac(upper(btrim(ma.value)), k.khoa, 'sha256'), 'hex') AS code_hmac,
+       CASE WHEN ma.co_can AND btrim(split_part(ma.value, '/', 2)) <> ''
+            THEN encode(hmac(upper(btrim(split_part(ma.value, '/', 2))), k.khoa, 'sha256'), 'hex') END AS unit_code_hmac,
+       ma.object_key, ma.building_key
+  FROM ma CROSS JOIN k
+;
+
+CREATE OR REPLACE VIEW registry_building_listing_counts AS
+SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS active_listing_count
+  FROM offer_building ob
+  JOIN sale_offers o ON o.offer_id = ob.offer_id
+  JOIN registry_buildings rb ON rb.building_key = ob.building_key
+ WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active'
+ GROUP BY ob.building_key
+;
+
+-- Hồ sơ dự án công khai (/v1/projects): trên bản chạy thật là bảng do đồng bộ chép từ view 164 của kho chính. Lược đồ mẫu không
+-- có nguồn hồ sơ nên view rỗng cùng cột — dự án của dữ liệu mẫu lên /v1/projects nhờ có toà, trường hồ sơ null.
+CREATE OR REPLACE VIEW project_public_profiles AS
+SELECT NULL::bigint AS project_node_id, NULL::text AS slug, NULL::text AS name, NULL::text AS market_area_id,
+       NULL::text AS ward_area_id, NULL::integer AS subzone_count, NULL::text AS investor, NULL::text AS legal_status,
+       NULL::text AS project_scale, NULL::text AS development_status, NULL::text AS sales_status, NULL::text AS status_badge,
+       NULL::integer AS building_count, NULL::numeric AS cdt_price_min_vnd, NULL::numeric AS cdt_price_max_vnd,
+       NULL::date AS cdt_price_as_of, NULL::integer AS inventory_total, NULL::integer AS inventory_available,
+       NULL::date AS inventory_as_of, NULL::text[] AS eligibility_basis
+ WHERE false;
+
+-- ═════ PB13: bốn bảng khách API (khách, thoả thuận, khoá băm, lượt dùng mỗi ngày) — cột, ràng buộc, chỉ mục giống hệt
+-- db/migrations/141_khach_api.sql của kho chính; không role, không quyền, không RLS, không khối Supabase (bản công khai). Bảng
+-- rỗng: seed.sql không chèn dòng nào. ═════
+-- Lớp dữ liệu của thoả thuận: không trùng phần tử (CHECK không nhận truy vấn con nên đi qua hàm bất biến).
+CREATE OR REPLACE FUNCTION api_layers_khong_trung(ls text[]) RETURNS boolean
+  LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT count(*) = count(DISTINCT x) FROM unnest(ls) AS x $$;
+
+-- Khách. status = disabled là chỗ «owner tắt được từng khách» (mục 65 câu 7).
+CREATE TABLE IF NOT EXISTS api_clients (
+  id            uuid        NOT NULL DEFAULT gen_random_uuid(),
+  org_name      text        NOT NULL,
+  contact_name  text,
+  contact_email text,
+  kind          text        NOT NULL,
+  status        text        NOT NULL DEFAULT 'active',
+  notes         text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  created_by    text        NOT NULL,
+  CONSTRAINT api_clients_pkey PRIMARY KEY (id),
+  CONSTRAINT api_clients_org_name_check CHECK (length(btrim(org_name)) > 0),
+  CONSTRAINT api_clients_kind_check CHECK (kind IN ('internal', 'partner')),
+  CONSTRAINT api_clients_status_check CHECK (status IN ('active', 'disabled'))
+);
+
+-- Thoả thuận (Hỏi-1: mỗi lần đổi điều khoản là một dòng mới, dòng cũ đóng bằng valid_to; Hỏi-3: lớp và hai hạn mức ở đây,
+-- khoá của khách thừa hưởng).
+CREATE TABLE IF NOT EXISTS api_agreements (
+  id                  uuid        NOT NULL DEFAULT gen_random_uuid(),
+  client_id           uuid        NOT NULL,
+  layers              text[]      NOT NULL,
+  daily_call_quota    integer     NOT NULL,
+  daily_contact_quota integer     NOT NULL,
+  valid_from          timestamptz NOT NULL DEFAULT now(),
+  valid_to            timestamptz,
+  document_ref        text,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  created_by          text        NOT NULL,
+  CONSTRAINT api_agreements_pkey PRIMARY KEY (id),
+  CONSTRAINT api_agreements_client_id_fkey FOREIGN KEY (client_id) REFERENCES api_clients (id) ON DELETE RESTRICT,
+  CONSTRAINT api_agreements_layers_nonempty_check CHECK (cardinality(layers) > 0),
+  CONSTRAINT api_agreements_layers_known_check CHECK (layers <@ ARRAY['L0', 'L1', 'L2', 'L3']::text[]),
+  CONSTRAINT api_agreements_layers_distinct_check CHECK (api_layers_khong_trung(layers)),
+  CONSTRAINT api_agreements_daily_call_quota_check CHECK (daily_call_quota > 0),
+  CONSTRAINT api_agreements_daily_contact_quota_check CHECK (daily_contact_quota >= 0),
+  CONSTRAINT api_agreements_valid_range_check CHECK (valid_to IS NULL OR valid_to > valid_from)
+);
+-- Mỗi khách đúng một thoả thuận đang hiệu lực.
+CREATE UNIQUE INDEX IF NOT EXISTS api_agreements_one_active_idx ON api_agreements (client_id) WHERE valid_to IS NULL;
+
+-- Khoá băm (Hỏi-4: SHA-256 hex của khoá đầy đủ do máy sinh 256 bit ngẫu nhiên; Hỏi-2: expires_at trống = không hạn).
+-- Thu hồi = điền revoked_at, không xoá dòng (lượt dùng cũ vẫn trỏ được).
+CREATE TABLE IF NOT EXISTS api_keys (
+  id         uuid        NOT NULL DEFAULT gen_random_uuid(),
+  client_id  uuid        NOT NULL,
+  key_prefix text        NOT NULL,
+  key_hash   text        NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by text        NOT NULL,
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  revoked_by text,
+  CONSTRAINT api_keys_pkey PRIMARY KEY (id),
+  CONSTRAINT api_keys_client_id_fkey FOREIGN KEY (client_id) REFERENCES api_clients (id) ON DELETE RESTRICT,
+  CONSTRAINT api_keys_key_hash_key UNIQUE (key_hash),
+  CONSTRAINT api_keys_key_hash_check CHECK (key_hash ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT api_keys_key_prefix_check CHECK (length(key_prefix) BETWEEN 8 AND 16),
+  CONSTRAINT api_keys_revoked_by_check CHECK (revoked_at IS NULL OR (revoked_by IS NOT NULL AND length(btrim(revoked_by)) > 0))
+);
+
+-- Lượt dùng theo ngày (giờ Việt Nam — PB15 chốt cách tính). PB15 ghi bằng INSERT … ON CONFLICT (key_id, day) DO UPDATE.
+CREATE TABLE IF NOT EXISTS api_usage_daily (
+  key_id           uuid        NOT NULL,
+  day              date        NOT NULL,
+  calls            integer     NOT NULL DEFAULT 0,
+  contact_listings integer     NOT NULL DEFAULT 0,
+  updated_at       timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT api_usage_daily_pkey PRIMARY KEY (key_id, day),
+  CONSTRAINT api_usage_daily_key_id_fkey FOREIGN KEY (key_id) REFERENCES api_keys (id) ON DELETE RESTRICT,
+  CONSTRAINT api_usage_daily_calls_check CHECK (calls >= 0),
+  CONSTRAINT api_usage_daily_contact_listings_check CHECK (contact_listings >= 0)
+);
+
+-- Dấu DB mẫu (PB31): bảng một dòng, chỉ có ở lược đồ mẫu này — DB thật dựng từ migration không bao giờ có nó. `seed.sql` chèn
+-- dòng 'test'. Bản chạy DATA_API_ENVIRONMENT=test đòi dòng này; bản live gặp nó thì đóng (503 DATASET_MISMATCH).
+CREATE TABLE IF NOT EXISTS data_api_dataset (
+  environment text NOT NULL,
+  CONSTRAINT data_api_dataset_pkey PRIMARY KEY (environment),
+  CONSTRAINT data_api_dataset_environment_check CHECK (environment = 'test')
+);
+-- Dòng dấu chèn ngay ở đây: docker-compose chỉ chạy schema.sql lúc khởi tạo (không chạy seed.sql), mà bản compose khai
+-- DATA_API_ENVIRONMENT=test — thiếu dòng thì bản mẫu không khởi động. seed.sql chèn lại, không trùng.
+INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;

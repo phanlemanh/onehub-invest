@@ -1,0 +1,162 @@
+=== GT0 r3 chạy lại 2026-12-05T10:49:39Z sha 2d15236f53f391d4ea2ce17fc83523b0ed888042
+E4 bắt đầu 2026-12-05T10:49:39Z tải {{ 5.18 4.37 4.67 }}
+E4 xong mã 0 sau 1s 2026-12-05T10:49:40Z tải {{ 5.08 4.37 4.66 }} run_id ma-album-s03-E4-20261205T104939Z-r3-chay-lai
+E6 bắt đầu 2026-12-05T10:49:40Z tải {{ 5.08 4.37 4.66 }}
+E6 xong mã 0 sau 0s 2026-12-05T10:49:40Z tải {{ 5.08 4.37 4.66 }} run_id ma-album-s03-E6-20261205T104940Z-r3-chay-lai
+E7 bắt đầu 2026-12-05T10:49:40Z tải {{ 5.08 4.37 4.66 }}
+E7 xong mã 0 sau 9s 2026-12-05T10:49:49Z tải {{ 4.91 4.35 4.65 }} run_id ma-album-s03-E7-20261205T104940Z-r3-chay-lai
+E8 bắt đầu 2026-12-05T10:49:49Z tải {{ 4.91 4.35 4.65 }}
+E8 xong mã 0 sau 5s 2026-12-05T10:49:54Z tải {{ 4.91 4.35 4.65 }} run_id ma-album-s03-E8-20261205T104949Z-r3-chay-lai
+E5 bắt đầu 2026-12-05T10:49:54Z tải {{ 4.91 4.35 4.65 }}
+E5 xong mã 0 sau 620s 2026-12-05T11:00:14Z tải {{ 4.83 5.62 5.30 }} run_id ma-album-s03-E5-20261205T104954Z-r3-chay-lai
+đã xoá oneinvest_album_s03
+E12a bắt đầu 2026-12-05T11:00:19Z tải {{ 4.69 5.58 5.29 }}
+E12a xong mã 0 sau 326s 2026-12-05T11:05:45Z tải {{ 4.66 4.12 4.59 }} run_id ma-album-s03-E12a-20261205T110019Z-r3-chay-lai
+E12b bắt đầu 2026-12-05T11:05:45Z tải {{ 4.66 4.12 4.59 }}
+E12b xong mã 0 sau 151s 2026-12-05T11:08:16Z tải {{ 5.06 4.63 4.73 }} run_id ma-album-s03-E12b-20261205T110545Z-r3-chay-lai
+E12d bắt đầu 2026-12-05T11:08:16Z tải {{ 5.06 4.63 4.73 }}
+E12d xong mã 1 sau 718s 2026-12-05T11:20:14Z tải {{ 23.16 18.22 12.38 }} run_id ma-album-s03-E12d-20261205T110816Z-r3-chay-lai
+ĐỎ E12d — dừng làn, báo GS
+=== GT0 phần sau (phán GS) 2026-12-05T11:21:41Z
+11:21:41 chờ khe yên tải 14.21
+11:22:41 chờ khe yên tải 11.00
+11:23:41 chờ khe yên tải 10.29
+11:24:41 chờ khe yên tải 14.82
+11:25:41 chờ khe yên tải 19.29
+11:26:41 chờ khe yên tải 24.51
+11:27:41 chờ khe yên tải 20.69
+11:28:41 chờ khe yên tải 18.40
+11:29:42 chờ khe yên tải 17.12
+11:30:42 chờ khe yên tải 17.57
+11:31:42 chờ khe yên tải 16.73
+11:32:42 chờ khe yên tải 13.28
+11:33:42 chờ khe yên tải 11.67
+11:34:42 chờ khe yên tải 10.51
+11:35:42 chờ khe yên tải 11.89
+11:36:42 chờ khe yên tải 18.62
+11:37:42 chờ khe yên tải 24.53
+11:38:42 chờ khe yên tải 27.19
+11:39:42 chờ khe yên tải 33.08
+11:40:43 chờ khe yên tải 37.52
+11:41:43 chờ khe yên tải 33.47
+11:42:43 chờ khe yên tải 37.02
+11:43:43 chờ khe yên tải 29.74
+11:44:43 chờ khe yên tải 23.13
+11:45:43 chờ khe yên tải 13.83
+11:46:43 chờ khe yên tải 13.10
+11:47:43 chờ khe yên tải 9.65
+11:48:43 chờ khe yên tải 8.42
+11:49:43 chờ khe yên tải 12.11
+11:50:43 chờ khe yên tải 12.74
+11:51:43 chờ khe yên tải 14.38
+11:52:43 chờ khe yên tải 14.11
+11:53:43 chờ khe yên tải 13.13
+11:54:43 chờ khe yên tải 10.96
+11:55:43 chờ khe yên tải 9.60
+11:56:43 chờ khe yên tải 9.29
+11:57:44 chờ khe yên tải 8.71
+11:58:44 chờ khe yên tải 8.67
+11:59:44 chờ khe yên tải 9.65
+12:00:44 chờ khe yên tải 9.57
+12:01:44 chờ khe yên tải 9.54
+12:02:44 chờ khe yên tải 9.15
+12:03:44 chờ khe yên tải 9.24
+12:04:44 chờ khe yên tải 9.42
+12:05:44 chờ khe yên tải 9.65
+12:06:44 chờ khe yên tải 7.43
+12:07:44 chờ khe yên tải 5.39
+12:08:44 chờ khe yên tải 8.35
+12:09:44 chờ khe yên tải 9.25
+12:10:44 chờ khe yên tải 8.34
+12:11:44 chờ khe yên tải 7.86
+12:12:44 chờ khe yên tải 6.08
+12:13:44 chờ khe yên tải 12.06
+12:14:44 chờ khe yên tải 18.02
+12:15:45 chờ khe yên tải 20.29
+12:16:45 chờ khe yên tải 18.90
+12:17:45 chờ khe yên tải 15.68
+12:18:45 chờ khe yên tải 13.59
+12:19:45 chờ khe yên tải 9.36
+12:20:45 chờ khe yên tải 5.44
+12:21:45 chờ khe yên tải 9.64
+12:22:45 chờ khe yên tải 8.36
+12:23:45 chờ khe yên tải 9.99
+12:24:45 chờ khe yên tải 8.31
+12:25:45 chờ khe yên tải 6.06
+12:26:45 chờ khe yên tải 6.42
+12:27:45 chờ khe yên tải 7.83
+12:28:45 chờ khe yên tải 6.49
+12:29:45 chờ khe yên tải 5.73
+12:30:45 chờ khe yên tải 4.96
+12:31:45 chờ khe yên tải 5.75
+12:32:45 chờ khe yên tải 6.03
+12:33:45 chờ khe yên tải 6.57
+12:34:46 chờ khe yên tải 7.31
+12:35:46 chờ khe yên tải 7.22
+12:36:46 chờ khe yên tải 7.06
+12:37:46 chờ khe yên tải 6.40
+12:38:46 chờ khe yên tải 8.10
+12:39:46 chờ khe yên tải 16.73
+12:40:46 chờ khe yên tải 14.32
+12:41:46 chờ khe yên tải 11.31
+12:42:46 chờ khe yên tải 9.44
+12:43:46 chờ khe yên tải 8.93
+12:44:46 chờ khe yên tải 13.00
+12:45:46 chờ khe yên tải 23.77
+12:46:46 chờ khe yên tải 27.48
+12:47:46 chờ khe yên tải 31.63
+12:48:46 chờ khe yên tải 35.61
+12:49:47 chờ khe yên tải 26.59
+12:50:47 chờ khe yên tải 40.22
+12:51:47 chờ khe yên tải 34.76
+12:52:47 chờ khe yên tải 25.78
+12:53:47 chờ khe yên tải 20.18
+12:54:47 chờ khe yên tải 15.52
+12:55:47 chờ khe yên tải 11.80
+12:56:47 chờ khe yên tải 18.73
+12:57:47 chờ khe yên tải 14.06
+12:58:47 chờ khe yên tải 11.17
+12:59:47 chờ khe yên tải 8.49
+13:00:47 chờ khe yên tải 11.47
+13:01:47 chờ khe yên tải 13.85
+13:02:47 chờ khe yên tải 15.50
+13:03:47 chờ khe yên tải 19.06
+13:04:48 chờ khe yên tải 22.79
+13:05:48 chờ khe yên tải 21.85
+13:06:48 chờ khe yên tải 18.71
+13:07:48 chờ khe yên tải 16.36
+13:08:48 chờ khe yên tải 13.10
+13:09:48 chờ khe yên tải 7.00
+13:10:48 khe yên: tải 4.44, không app_ui/pipeline_that/probe khác
+E12d bắt đầu 2026-12-05T13:10:48Z tải {{ 4.44 12.17 15.03 }}
+E12d xong mã 1 sau 531s 2026-12-05T13:19:39Z tải {{ 12.73 12.61 13.67 }} run_id ma-album-s03-E12d-20261205T131048Z-r3-chay-lai
+13:19:39 chờ khe yên tải 12.73
+13:20:40 chờ khe yên tải 6.45
+13:21:40 khe yên: tải 4.48, không app_ui/pipeline_that/probe khác
+E12d-ON12-nen-main bắt đầu 2026-12-05T13:21:40Z tải {{ 4.48 9.47 12.28 }}
+E12d-ON12-nen-main xong mã 1 sau 81s 2026-12-05T13:23:01Z tải {{ 3.22 7.90 11.43 }} run_id ma-album-s03-E12d-ON12-nen-main-20261205T132140Z-r3-chay-lai
+kết quả E12d=1 main-ON12=1
+13:23:01 chờ khe yên tải 3.22
+13:24:01 chờ khe yên tải 3.80
+13:25:01 chờ khe yên tải 4.69
+13:26:02 chờ khe yên tải 4.12
+13:27:02 chờ khe yên tải 3.08
+13:28:02 chờ khe yên tải 11.95
+13:29:02 chờ khe yên tải 7.93
+13:30:02 chờ khe yên tải 8.75
+13:31:02 chờ khe yên tải 5.88
+13:32:02 chờ khe yên tải 4.24
+13:33:02 chờ khe yên tải 4.92
+13:34:02 chờ khe yên tải 3.71
+13:35:02 chờ khe yên tải 3.65
+13:36:02 chờ khe yên tải 3.13
+13:37:02 chờ khe yên tải 2.58
+13:38:02 chờ khe yên tải 2.04
+13:39:02 chờ khe yên tải 2.42
+13:40:02 chờ khe yên tải 4.27
+13:40:12 dừng chay2.sh lúc đang chờ khe E12c (chưa chạy) — chuyển sang chay3.sh: E12c theo luật thường (tải<6, ≤2 pipeline_that), GS không đòi khe một mình cho E12c
+=== GT0 E12c (chay3) 2026-12-05T13:40:18Z
+13:40:18 khe E12c: tải 4.92, pipeline_that khác < 2
+E12c bắt đầu 2026-12-05T13:40:18Z tải {{ 4.92 4.20 6.60 }}
+E12c xong mã 0 sau 2885s 2026-12-05T14:28:23Z tải {{ 10.48 10.96 8.64 }} run_id ma-album-s03-E12c-20261205T134018Z-r3-chay-lai
+HẾT phần sau 2026-12-05T14:28:23Z

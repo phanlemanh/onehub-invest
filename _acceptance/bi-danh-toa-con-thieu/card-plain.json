@@ -1,0 +1,11 @@
+{
+  "feature_plain": "Tin căn hộ S03 ghi tên toà mà danh bạ đã có toà nhưng thiếu tên gọi khác (Smart City, H2 của Ocean Park 1) nay gắn được đúng toà.",
+  "decisions": [
+    {
+      "id": "E4",
+      "q": "Năm tin mới trong mẫu 30 tin có gắn đúng toà không?",
+      "why": "25 tin trùng mẫu 30/11 anh đã chấm đúng cả 30, toà gắn không đổi. Còn năm tin mới (toà A1, A2, SA2, M2, H2), xem chữ bài ở tệp mẫu trên máy thu. Sai không quá 3 trong 5 tin thì vẫn đạt ngưỡng 27/30."
+    }
+  ],
+  "analyst_plain": "Không so được với mã cũ: các phép đo của việc này viết mới cùng việc, chạy trên mã cũ không cho biết gì."
+}

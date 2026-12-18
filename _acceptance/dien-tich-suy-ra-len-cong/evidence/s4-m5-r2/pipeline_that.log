@@ -1,0 +1,13 @@
+$ node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T03:44:23Z · tải 7.61/11.29 · 10:44  up 11 days, 15:48, 2 users, load averages: 7.61 11.29 10.77
+ca dữ liệu thật: chạy trong lượt này
+… (cắt phần giữa; nhật ký trọn ở thư mục lượt trên M5)
+ℹ tests 37
+ℹ suites 2
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 2969468.448375
+# xong 2026-12-05T04:34:06Z · tải lúc xong 33.10/17.61 · 11:34  up 11 days, 16:37, 2 users, load averages: 33.10 17.61 12.28
+__EXIT=0 · 2983s

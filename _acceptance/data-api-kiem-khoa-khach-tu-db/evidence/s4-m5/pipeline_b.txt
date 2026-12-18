@@ -1,0 +1,15 @@
+$ node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T16:12:22Z · tải 7.31
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/pb14-r1-20261204T151451Z/pipeline_b.log)
+✔ S16-2 ca đỏ: thiếu sourceId / kind lạ / csv số cột lệch / jsonl hỏng → bỏ có đếm đúng bốn lý do (13.087584ms)
+✔ S16-3 chặn cho phép (khuôn S09-3): URL biến thể trỏ DB không phải suite, không --may-thu → rc 2 TRƯỚC khi kết nối (130.297917ms)
+✔ S16-4 đối chứng dương chốt chặn (khuôn S09-4): cùng URL kèm --may-thu → qua chốt, lỗi là lỗi kết nối (156.642416ms)
+ℹ tests 911
+ℹ suites 9
+ℹ pass 909
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 138595.9525
+__EXIT=0 · 147s

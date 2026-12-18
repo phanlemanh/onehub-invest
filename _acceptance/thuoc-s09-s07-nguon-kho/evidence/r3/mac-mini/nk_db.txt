@@ -1,0 +1,226 @@
+# bắt đầu 2026-12-04T18:00:28Z sha 9936d1250738d767659bee619c7f0697c62f8003 máy Mac-mini
+(node:68133) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://~/dev/onehub-invest/.claude/worktrees/thuoc-s09-s07/app/src/lib/freshness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to ~/dev/onehub-invest/.claude/worktrees/thuoc-s09-s07/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ AC-1 S01
+  ✔ AC-1 S01 gộp max hai source_id → fresh (44.923917ms)
+  ✔ AC-1 chiều đỏ: snapshot mới 9 ngày → S01/<tp> stale (30.562625ms)
+✔ AC-1 S01 (90.233166ms)
+▶ AC-2 S02
+  ✔ AC-2 S02 đọc airdna_markets → một hàng S02/vn fresh, không none (31.932625ms)
+  ✔ AC-2 chiều đỏ: captured_at 36 ngày → stale (30.893125ms)
+✔ AC-2 S02 (63.048125ms)
+▶ AC-3 S03/S05
+  ✔ AC-3 S03/S05 tách theo agent_id, mock cũ không làm S03 quá hạn (30.59425ms)
+  ✔ AC-3 chiều đỏ: S05 97 giờ → stale, S03 vẫn fresh (27.779041ms)
+✔ AC-3 S03/S05 (58.61025ms)
+✔ AC-4 S06 theo thành phố của snapshot: hanoi fresh, hcmc stale (30.262666ms)
+▶ AC-5 SLO
+  ✔ AC-5 S04 completed không đo, mã thiếu SLO → no-slo (28.126084ms)
+  ✔ AC-5 bảng SLO đúng từng giá trị giờ (0.245417ms)
+✔ AC-5 SLO (28.530875ms)
+▶ KSL S10, S11 có SLO
+  ✔ KSL-AC-2 bản thu S11 mới không làm S10 tươi; S10 mới không làm S11 tươi (55.606958ms)
+  ✔ KSL-AC-3 chưa có bản thu → none «chưa có dữ liệu», không còn no-slo (27.023916ms)
+✔ KSL S10, S11 có SLO (82.794083ms)
+▶ AC-6 thành phố
+  ✔ AC-6 không ghép chéo thành phố, mã không dữ liệu → đúng một none (26.26325ms)
+  ✔ AC-6 chiều đỏ: bỏ S01/hcmc → không sinh none (27.266292ms)
+✔ AC-6 thành phố (53.725ms)
+▶ AC-7 CLI
+  ✔ AC-7 CLI mọi hàng fresh → thoát 0 (100.975792ms)
+  ✔ AC-7 CLI S05 97 giờ → thoát 1, dòng ghi 97 giờ / SLO 96, --json cùng hàng ageHours 97 sloHours 96 stale (165.017875ms)
+  ✔ AC-7 CLI none/no-slo → thoát 1 (105.33325ms)
+  ✔ AC-7 webhook nhận đúng một body có S05/hanoi (114.9195ms)
+  ✔ AC-7 chuỗi canh có trong registry, vắng trong stdout/stderr/--json/webhook (205.217792ms)
+✔ AC-7 CLI (692.784541ms)
+✔ AC-8 DB hiện tại (chẩn đoán, không chặn) (874.494584ms)
+ℹ live: thoát json=1 chữ=1 · lỗi: S02/vn stale last=2026-12-03T12:12:31.726Z, S09/vn stale last=2026-11-13T12:09:08.194Z · chấm lúc 2026-12-04T18:00:43.268Z
+▶ GT-AC-1 S06 importer thật
+  ✔ GT-AC-1 importer thật nạp lại snapshot S06 cũ → stale, last = finishedAt (149.584167ms)
+  ✔ GT-AC-1 đối chứng: importer thật nạp snapshot thu 10 giờ → fresh (148.555ms)
+✔ GT-AC-1 S06 importer thật (298.377708ms)
+▶ GT-AC-2 S03/S05 nạp lại
+  ✔ GT-AC-2 S03/S05 nạp lại snapshot cũ → stale, last = collected_at (35.828042ms)
+  ✔ GT-AC-2 đối chứng: snapshot thu trong SLO → fresh (28.402875ms)
+✔ GT-AC-2 S03/S05 nạp lại (64.421834ms)
+▶ GT-AC-3 S03/S05 không kéo nhau
+  ✔ GT-AC-3 S03 cũ + S05 mới → S03 stale, S05 fresh (28.423333ms)
+  ✔ GT-AC-3 chiều ngược: S03 mới + S05 cũ → S03 fresh, S05 stale (26.472583ms)
+✔ GT-AC-3 S03/S05 không kéo nhau (55.092041ms)
+▶ GT-AC-4 ma trận biên SLO
+  ✔ GT-AC-4 S01 tuổi = SLO → fresh (27.198125ms)
+  ✔ GT-AC-4 S01 tuổi = SLO+1 → stale (28.879125ms)
+  ✔ GT-AC-4 S02 tuổi = SLO → fresh (29.657208ms)
+  ✔ GT-AC-4 S02 tuổi = SLO+1 → stale (28.529458ms)
+  ✔ GT-AC-4 S03 tuổi = SLO → fresh (28.683625ms)
+  ✔ GT-AC-4 S03 tuổi = SLO+1 → stale (26.458833ms)
+  ✔ GT-AC-4 S05 tuổi = SLO → fresh (28.378125ms)
+  ✔ GT-AC-4 S05 tuổi = SLO+1 → stale (26.52425ms)
+  ✔ GT-AC-4 S06 tuổi = SLO → fresh (27.619625ms)
+  ✔ GT-AC-4 S06 tuổi = SLO+1 → stale (26.617167ms)
+  ✔ GT-AC-4 S08 tuổi = SLO → fresh (28.157333ms)
+  ✔ GT-AC-4 S08 tuổi = SLO+1 → stale (27.678417ms)
+  ✔ GT-AC-4 S10 tuổi = SLO → fresh (29.950292ms)
+  ✔ GT-AC-4 S10 tuổi = SLO+1 → stale (28.084208ms)
+  ✔ GT-AC-4 S11 tuổi = SLO → fresh (29.105958ms)
+  ✔ GT-AC-4 S11 tuổi = SLO+1 → stale (27.099417ms)
+  ✔ GT-AC-4 ma trận biên đủ 16 ca (0.155958ms)
+✔ GT-AC-4 ma trận biên SLO (449.539291ms)
+✔ GT-AC-5 S01 hanoi fresh + hcmc stale cùng lúc, S04 completed quá hạn vẫn không đo (25.5375ms)
+▶ GT-AC-8 ma trận mã → cột thời gian
+  ✔ GT-AC-8 TIME_SOURCE bằng ma trận viết trước, đủ mọi mã có SLO (0.110791ms)
+  ✔ GT-AC-8 SQL từng probe lấy max(đúng cột) (0.259958ms)
+  ✔ GT-AC-8 bản sao đổi probe S06 về captured_at → bị bắt, nêu S06 (0.8305ms)
+✔ GT-AC-8 ma trận mã → cột thời gian (1.290709ms)
+✔ GT-AC-6 DB hiện tại (chẩn đoán, không chặn) (633.183583ms)
+ℹ gt-live: thoát json=1 chữ=1 · lỗi: S02/vn stale last=2026-12-03T12:12:31.726Z, S09/vn stale last=2026-11-13T12:09:08.194Z · S03 nạp=2026-12-04T08:29:54.440Z thu=2026-12-04T08:29:54.440Z lệch-snapshot=0 · S05 nạp=— thu=— lệch-snapshot=0 · S06 nạp=2026-12-04T09:39:14.953Z thu=2026-12-04T09:39:14.953Z lệch-snapshot=0 · chấm lúc 2026-12-04T18:00:44.796Z
+▶ C12 sao lưu ngoài máy (sao-luu-ma-hoa-b2 AC-7)
+  ✔ C12 SLO là 36 giờ (0.112625ms)
+  ✔ C12a 35 giờ → ok (0.857167ms)
+  ✔ C12b 37 giờ → quá hạn, xấu (0.404958ms)
+  ✔ C12c lượt cuối lỗi → xấu dù bản tốt cuối còn mới (0.257ms)
+  ✔ C12d chưa có tệp, chưa bật → chua-bat, không xấu (0.092416ms)
+  ✔ C12e chưa có tệp mà đã bật → xấu (0.143917ms)
+  ✔ C12e2 tệp trạng thái hỏng → loi, xấu (0.414167ms)
+  ✔ C12f lan_ok_cuoi ở tương lai (đồng hồ lùi) → ok, tuổi 0 (0.20175ms)
+  ✔ C12 CLI: nguồn đều tươi, sao lưu 37 giờ → thoát 1, stderr nêu dòng sao lưu; 35 giờ → thoát 0 (164.629375ms)
+✔ C12 sao lưu ngoài máy (sao-luu-ma-hoa-b2 AC-7) (167.352541ms)
+▶ NK-AC-2 nhịp đọc từ sổ
+  ✔ NK-AC-2 bảng mong đợi từng hàng (S01 hanoi, S02, S03, S06, S08, S10) khớp CLI và app (54.135625ms)
+  ✔ NK-AC-2 S05, S11 paused không có hàng; đổi sang active thì có hàng (thông điệp gọi tên mã) (114.843084ms)
+  ✔ NK-AC-2 sửa cadence_hours một mã: CLI và app cùng đổi (54.179375ms)
+  ✔ NK-AC-2 sổ thiếu cột: hai bản ném lỗi gọi tên migration 122 (39.536209ms)
+  ✔ chiều đỏ NK-AC-2: bản phá đọc hằng cũ thì ca đổi nhịp đỏ (66.75525ms)
+✔ NK-AC-2 nhịp đọc từ sổ (329.774917ms)
+▶ NK-AC-3 nguồn kho đo qua bảng nạp
+  ✔ NK-AC-3 S16 đo qua stg_tables: tuổi từ snapshot có dòng stg_s16_can_chi_tiet, source ngoài source_ids (55.167583ms)
+  ✔ NK-AC-3 S09 có hàng, tuổi từ stg_s09_item (50.011584ms)
+  ✔ NK-AC-3 snapshot chỉ có dòng ở bảng ngoài stg_tables không được tính (45.876417ms)
+  ✔ NK-AC-3 tên bảng sai khuôn hay không có thật: hàng chưa có dữ liệu kèm lý do, không chạy SQL mang tên đó (45.61875ms)
+  ✔ chiều đỏ NK-AC-3: bỏ lọc stg_tables thì ca bảng ngoài đỏ (45.299916ms)
+✔ NK-AC-3 nguồn kho đo qua bảng nạp (242.272666ms)
+▶ NK-AC-4 thị trường có lịch
+  ✔ NK-AC-4 S01 measured_markets {hanoi}: chỉ hàng hanoi ở CLI và app (55.559917ms)
+  ✔ NK-AC-4 measured_markets NULL: mọi thành phố có dữ liệu như trước (66.628542ms)
+  ✔ chiều đỏ NK-AC-4: bỏ lọc thị trường thì hcmc, vn hiện lại (49.743708ms)
+✔ NK-AC-4 thị trường có lịch (172.167667ms)
+▶ HT48-AC-2 nhịp S02
+  ✔ HT48-AC-2 nhịp S02: 35/36 fresh, 37 lỡ nhịp, cả hai đỏ — ma trận viết trước (62.556708ms)
+  ✔ HT48-AC-2 một thị trường: mới nhất = cũ nhất, một hàng (14.831375ms)
+  ✔ HT48-AC-2 chiều đỏ: bỏ ân hạn thì ô 35 đỏ (57.910375ms)
+✔ HT48-AC-2 nhịp S02 (135.497375ms)
+▶ HT48-AC-3 SLO vòng quay S02
+  ✔ HT48-AC-3 SLO vòng quay S02: 191/192 fresh, 193 quá hạn, describe đúng câu (57.844833ms)
+  ✔ HT48-AC-3 thị trường captured_at NULL không thành cũ nhất (14.973416ms)
+  ✔ HT48-AC-3 chiều đỏ: câu đo chỉ max() thì ô 193 đỏ, thông điệp nêu oldestAgeHours (44.312125ms)
+✔ HT48-AC-3 SLO vòng quay S02 (117.359625ms)
+▶ HT48-AC-4 mã một ngưỡng
+  ✔ HT48-AC-4 mã một ngưỡng: bản mới bằng bản merge-base từng hàng (69.243125ms)
+  ✔ HT48-AC-4 chiều đỏ: S06 slo_hours = 1 thì lệch, ca nêu S06 (112.294417ms)
+✔ HT48-AC-4 mã một ngưỡng (181.724542ms)
+▶ HT48-AC-4 đối chứng bản mới hỏng
+  ✔ HT48-AC-4 chiều đỏ: bản mới đổi tuổi S06 thì ca nêu S06 (66.764167ms)
+✔ HT48-AC-4 đối chứng bản mới hỏng (66.888208ms)
+▶ HT48-AC-6 sổ thiếu cột
+  ✔ HT48-AC-6 thiếu slo_hours (42703 và dòng thiếu khoá) → lỗi nêu migration 140, hai bản (35.035542ms)
+  ✔ HT48-AC-6 thiếu cadence_hours vẫn ra lỗi 122 (0.283625ms)
+✔ HT48-AC-6 sổ thiếu cột (35.416667ms)
+▶ HT48-AC-7 CLI S02 lỡ nhịp
+  ✔ HT48-AC-7 CLI thật S02 37 giờ: thoát 1, dòng lỡ nhịp, --json stale cùng reason, webhook một body, chuỗi canh vắng (155.707375ms)
+  ✔ HT48-AC-7 chiều đỏ: 36 giờ thoát 0, webhook không nhận (87.200917ms)
+✔ HT48-AC-7 CLI S02 lỡ nhịp (243.439ms)
+▶ HT48-AC-10 không tới DB
+  ✔ HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống (83.312792ms)
+  ✔ HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con» (44.907ms)
+✔ HT48-AC-10 không tới DB (128.35725ms)
+▶ NK5-AC-1 S09 khai bảng danh bạ
+  ✔ NK5-AC-1 S09 stg_tables thêm stg_s09_danh_ba, áp lần hai không đổi ô nào, mã khác giữ nguyên (87.781167ms)
+  ✔ chiều đỏ NK5-AC-1: bỏ điều kiện chưa có bảng thì áp hai lần lặp (66.351417ms)
+✔ NK5-AC-1 S09 khai bảng danh bạ (154.338666ms)
+▶ NK5-AC-2 S09 tuổi theo bản thu mới nhất
+  ✔ NK5-AC-2 S09/vn tuổi 103 fresh sau 149, 428 stale trước 149 — CLI và app (118.532833ms)
+✔ NK5-AC-2 S09 tuổi theo bản thu mới nhất (118.647125ms)
+▶ NK5-AC-3 source_ids khớp bản thu
+  ✔ NK5-AC-3 source_ids cộng nguồn bản thu của chính bảng nạp, giữ id cũ, không lặp, mã khác không đổi (59.08875ms)
+  ✔ NK5-AC-3 nguồn có ở bảng nạp của hai mã không được cộng, NOTICE chỉ nêu mã (60.543958ms)
+  ✔ NK5-AC-3 mã ngoài ba mã đã có nguồn (source_ids của S08) thì S09 không nhận (61.247792ms)
+  ✔ NK5-AC-3 mã ngoài ba mã đã có nguồn (bảng nạp của S10) thì S09 không nhận (61.472584ms)
+  ✔ chiều đỏ NK5-AC-3: bỏ lọc stg_tables thì ca gọi S16 và số đếm (59.421208ms)
+  ✔ chiều đỏ NK5-AC-3: bỏ chặn dùng chung thì ca gọi hai mã (57.9565ms)
+✔ NK5-AC-3 source_ids khớp bản thu (360.069291ms)
+▶ NK5-AC-4 149 không mang tên nguồn
+  ✔ NK5-AC-4 149 chỉ có chuỗi trong danh sách cho phép (0.345917ms)
+  ✔ chiều đỏ NK5-AC-4: cấy chuỗi lạ thì ca gọi tên chuỗi (0.090708ms)
+  ✔ NK5-AC-4 toàn văn 149 (kể cả chú thích) không chứa giá trị nào của sổ (12.738792ms)
+  ✔ chiều đỏ NK5-AC-4: chú thích mang một giá trị sổ thì ca gọi số dòng, không in giá trị (11.756584ms)
+✔ NK5-AC-4 149 không mang tên nguồn (25.109166ms)
+▶ NK5-AC-5 S07 vào đo, nhịp 48
+  ✔ NK5-AC-5 S07 active nhịp 48: 47 giờ fresh, 49 giờ stale kèm dòng CLI, trước 149 không có hàng — CLI và app (173.580792ms)
+✔ NK5-AC-5 S07 vào đo, nhịp 48 (173.700042ms)
+▶ NK5-AC-6 chặn đúng chỗ
+  ✔ NK5-AC-6 S07 paused hay active giữ nguyên trạng thái, lý do, nhịp (190.581708ms)
+  ✔ NK5-AC-6 lược đồ không có source_registry: 149 không lỗi, không tạo bảng (3.77575ms)
+✔ NK5-AC-6 chặn đúng chỗ (194.500417ms)
+▶ NK5-AC-7 dữ liệu thật
+  ✔ NK5-AC-7 dữ liệu thật: sổ chép áp 149 khớp đo độc lập trên bản thu thật, public không bị ghi (903.071541ms)
+  ✔ chiều đỏ NK5-AC-7: bản 149 ghi nhầm vào public thì ca gọi «sổ public bị ghi» (418.844042ms)
+  ✔ chiều đỏ NK5-AC-7: bản 149 không đưa S07 vào thu thì ca gọi S07 (785.544541ms)
+✔ NK5-AC-7 dữ liệu thật (2107.661208ms)
+(node:74068) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://~/dev/onehub-invest/.claude/worktrees/thuoc-s09-s07/app/src/lib/freshness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to ~/dev/onehub-invest/.claude/worktrees/thuoc-s09-s07/app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ KSL-AC-6 tóm tắt /ops tính S10, S11 vào mẫu số
+  ✔ S10, S11 chưa có dữ liệu → đếm vào tổng, không vào số đạt (5.508917ms)
+  ✔ S10, S11 tươi → đủ (0.228042ms)
+✔ KSL-AC-6 tóm tắt /ops tính S10, S11 vào mẫu số (6.170916ms)
+▶ định nghĩa độ tươi app ↔ CLI (AU6)
+  ✔ SL-AC-1 hằng + SQL hai bản bằng nhau (0.416375ms)
+  ✔ SL-AC-1 readFreshness hai bản ra cùng hàng trên client giả (ma trận 5 mã × 3 + mã không SLO) (2.830875ms)
+  ✔ SL-AC-1 bản sao TS đổi SLO S03 → ca đỏ nêu S03 (4.840916ms)
+✔ định nghĩa độ tươi app ↔ CLI (AU6) (8.228583ms)
+▶ NK-AC-2 một nguồn nhịp
+  ✔ NK-AC-2 hai bản không còn hằng nhịp: nhịp đọc từ cadence_hours (0.234416ms)
+  ✔ chiều đỏ NK-AC-2: cấy lại hằng nhịp vào bản app thì bắt, gọi tên tệp (0.088ms)
+✔ NK-AC-2 một nguồn nhịp (0.413042ms)
+▶ ON17 gộp nhãn thành phố vn-<tp> vào <tp>
+  ✔ lấy lần thu mới nhất mỗi nơi; nhãn quốc gia giữ nguyên (0.075041ms)
+  ✔ bản app và bản CLI cho cùng kết quả (0.049459ms)
+✔ ON17 gộp nhãn thành phố vn-<tp> vào <tp> (0.184917ms)
+▶ HT48-AC-5 hai bản độ tươi khớp ở hai ngưỡng
+  ✔ HT48-AC-5 hai bản cùng hàng, cùng reason, cùng hằng SQL S02 và REGISTRY_SQL (1.531625ms)
+  ✔ HT48-AC-5 chiều đỏ: ân hạn lệch một bản thì parity đỏ, nêu tên hằng (3.87ms)
+✔ HT48-AC-5 hai bản độ tươi khớp ở hai ngưỡng (5.46775ms)
+▶ NK-AC-1 migration 122
+  ✔ NK-AC-1 năm cột, CHECK và giá trị từng mã đúng bảng viết trước (9.286833ms)
+  ℹ bản chép máy thu: bỏ so tầng A — S09 2 ô, S17 2 ô
+  ✔ NK-AC-1 áp 122 lần hai: không ô nào đổi, match_whole giữ (5.65125ms)
+  ✔ chiều đỏ NK-AC-1: family ngoài flow|stock bị CHECK chặn (2.44875ms)
+  ✔ chiều đỏ NK-AC-1: bảng mong đợi lệch một nhịp thì ca đỏ gọi tên mã (4.286375ms)
+✔ NK-AC-1 migration 122 (42.627833ms)
+✔ HT48 NK-AC-1 tầng A: bản chép máy thu bỏ so đúng hai cột, DB lượt giữ độ chặt #522 (0.34875ms)
+▶ NK ap122NeuThieu
+  ✔ NK ap122NeuThieu: DB thiếu cột mà không phải DB thử thì ném lỗi gọi tên DB; đã có cột thì không làm gì; DB thử thì áp chính tệp 122 (0.622208ms)
+  ✔ chiều đỏ ap122NeuThieu: gỡ rào tên DB thì ca từ chối đỏ (1.522916ms)
+✔ NK ap122NeuThieu (2.244542ms)
+✔ NK ap122NeuThieu: đã có cột trên DB tên lạ (oneinvest, postgres) → không làm gì, 0 câu DDL (0.081083ms)
+✔ chiều đỏ ap122NeuThieu: đảo thứ tự (rào tên trước kiểm cột) thì ca «đã có cột» đỏ (0.754459ms)
+✔ NK ap122VaoSchema: từ chối public và tên rỗng, 0 câu SQL (0.227666ms)
+▶ HT48-AC-1 migration 140
+  ✔ HT48-AC-1 áp 140 hai lần: S02 24/192, dòng khác giữ nguyên, lần hai không đổi băm (7.020584ms)
+  ✔ HT48-AC-1 chiều đỏ: slo_hours = 0 bị ràng buộc từ chối (1.368875ms)
+  ✔ HT48-AC-1 áp lại không ghi đè ô đã đổi (2.414791ms)
+✔ HT48-AC-1 migration 140 (23.179375ms)
+✔ HT48 ap122NeuThieu nâng 140: DB thử thiếu slo_hours thì áp chính tệp 140; DB tên lạ thì ném; đủ hai cột thì phép không (0.359458ms)
+✔ chiều đỏ HT48 ap122NeuThieu: bỏ nhánh 140 thì ca nâng 140 đỏ (0.946667ms)
+ℹ tests 129
+ℹ suites 38
+ℹ pass 129
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8792.918584
+# kết thúc 2026-12-04T18:00:50Z exit 0

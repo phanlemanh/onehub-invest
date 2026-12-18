@@ -1,8 +1,9 @@
+import { createHmac } from "node:crypto";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { pool } from "../db/client.js";
-import { CAU_TEN_TOA, chonTenToa } from "../lib/ten-toa.js";
-import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
+import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
+import { BANG_PROPERTIES } from "../contract/ban-chieu.js";
 
 /**
  * GET /v1/properties… — Property (danh bạ nhà): toà và căn của danh bạ vật thể (ADR-0016), PB6.
@@ -16,9 +17,11 @@ import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_ASSERTION_FIELDS, UNIT_KEY_
  *   - không trả mã căn, mã dự án, mã toà của nguồn; `unitNumber` chỉ nhắc lại chuỗi khách nhập ở /lookup;
  *   - không trả UniversalPropertySubId hay khoá trục (dò tầng ra cả cột căn); căn chỉ mang `unitKey` mờ;
  *   - mã nguồn làm đầu vào → 400 SOURCE_CODE_NOT_ACCEPTED (API không thành chỗ đổi mã nguồn sang UPI);
- *   - không đọc view `v_unit_thuoc_tinh` (864 ms/căn) và `offer_building` (501 ms/toà) lúc request: thuộc tính đọc thẳng
- *     `field_assertions` theo chỉ mục, số tin đang rao gom một câu cho mọi toà, giữ trong bộ nhớ 10 phút;
- *   - danh bạ chưa có ở DB (cloud hôm nay) → 503 DIRECTORY_UNAVAILABLE.
+ *   - DN4 (`_acceptance/danh-ba-len-cloud`): chỉ đọc BẢN CHIẾU — `registry_buildings`, `registry_building_names`, `registry_units`,
+ *     `registry_code_hashes`, `registry_building_listing_counts` (máy thu là view của migration 173, cloud là bảng do sync chép) cùng
+ *     `asset_nodes`, `areas`. Không đọc `buildings`, `units`, `registry_aliases`, `field_assertions`, `offer_building`: các bảng ấy
+ *     không lên cloud. Mã nguồn chỉ có dạng HMAC-SHA256 có khoá (`DANH_BA_HMAC_KEY`, cùng khoá GUC mà view 173 ở máy thu băm);
+ *   - thiếu một bảng chiếu hay thiếu khoá → 503 DIRECTORY_UNAVAILABLE.
  */
 export const propertiesRoute = new Hono();
 
@@ -42,74 +45,68 @@ export function gapChu(s: string): string {
 }
 
 // ── Bộ nhớ đệm: chỉ những thứ rẻ để giữ và đắt để tính lại mỗi lần gọi ─────────────────────────────────────────────
-let coDanhBaLuc = 0;
-let coDanhBa = false;
-let soTin: Map<string, number> | null = null;
-let soTinLuc = 0;
-let nguonMa: string[] | null = null;
-let nguonMaLuc = 0;
+/** Bảng /v1/properties đọc — vắng một bảng thì 503 (danh sách ở `contract/ban-chieu.ts`). */
+export { BANG_PROPERTIES };
 
-/** Xoá bộ nhớ đệm (test dùng sau khi cấy dữ liệu). */
+const coBang = new Map<string, number>();
+const boXoa: (() => void)[] = [];
+
+/** Đường khác dùng chung bộ nhớ của danh bạ (vd /v1/projects) đăng ký hàm xoá ở đây. */
+export function dangKyXoaBoNho(f: () => void) {
+  boXoa.push(f);
+}
+
+/** Xoá bộ nhớ đệm của danh bạ (test dùng sau khi cấy dữ liệu). */
 export function xoaBoNhoProperty() {
-  coDanhBaLuc = 0;
-  soTin = null;
-  soTinLuc = 0;
-  nguonMa = null;
-  nguonMaLuc = 0;
+  coBang.clear();
+  for (const f of boXoa) f();
 }
 
-async function danhBaCoMat(): Promise<boolean> {
-  if (coDanhBa && Date.now() - coDanhBaLuc < LAM_TUOI_MS) return true;
-  const { rows } = await pool.query(
-    `SELECT to_regclass('public.buildings') IS NOT NULL AND to_regclass('public.units') IS NOT NULL
-        AND to_regclass('public.registry_aliases') IS NOT NULL AND to_regclass('public.field_assertions') IS NOT NULL
-        AND to_regclass('public.asset_nodes') IS NOT NULL AS co`,
-  );
-  coDanhBa = rows[0]?.co === true;
-  coDanhBaLuc = Date.now();
-  return coDanhBa;
+/** Chuẩn hoá như upper(btrim(x)) của Postgres (view 173): chỉ bỏ dấu cách hai đầu, không bỏ tab hay xuống dòng. */
+const chuanHoaMa = (x: string) => x.replace(/^ +| +$/g, "").toUpperCase();
+
+/** HMAC-SHA256 hex của mã đã chuẩn hoá bằng khoá `DANH_BA_HMAC_KEY`; null khi khoá vắng. */
+export function hmacMa(x: string): string | null {
+  const khoa = process.env.DANH_BA_HMAC_KEY;
+  if (!khoa) return null;
+  return createHmac("sha256", khoa).update(chuanHoaMa(x), "utf8").digest("hex");
 }
 
-/** Số tin đang rao gắn mỗi toà — một câu cho mọi toà, làm tươi 10 phút. */
-async function bangSoTin(): Promise<Map<string, number>> {
-  if (soTin && Date.now() - soTinLuc < LAM_TUOI_MS) return soTin;
+/** Mọi bảng trong danh sách có mặt (theo search_path) và khoá HMAC có mặt; kết quả có mặt nhớ 10 phút. */
+export async function banChieuCoMat(bang: readonly string[]): Promise<boolean> {
+  if (!process.env.DANH_BA_HMAC_KEY) return false;
+  const k = bang.join(",");
+  const luc = coBang.get(k);
+  if (luc !== undefined && Date.now() - luc < LAM_TUOI_MS) return true;
   const { rows } = await pool.query(
-    `SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS n
-       FROM offer_building ob JOIN sale_offers o ON o.offer_id = ob.offer_id
-      WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active'
-      GROUP BY ob.building_key`,
+    `SELECT bool_and(to_regclass(t) IS NOT NULL) AS co FROM unnest($1::text[]) t`,
+    [[...bang]],
   );
-  soTin = new Map(rows.map((r) => [String(r.building_key), Number(r.n)]));
-  soTinLuc = Date.now();
-  return soTin;
+  const co = rows[0]?.co === true;
+  if (co) coBang.set(k, Date.now());
+  else coBang.delete(k);
+  return co;
 }
+
+/** Số trần ngắn: mã dự án của nguồn có dạng này (vd «1501») trùng số căn, tên toà, chữ tìm hợp lệ — không soát với mã của nút. */
+const SO_TRAN_NGAN = /^[0-9]{1,4}$/;
 
 /**
- * Các nguồn có bí danh mã nguồn — dùng để đi chỉ mục (source, kind, value). Đọc từ chính `registry_aliases` (bảng
- * danhBaCoMat() đã đòi có mặt), KHÔNG đọc `source_registry`: bảng tầng A ấy vắng hoặc 0 dòng ở cloud (PB17).
- * Danh sách đổi theo dữ liệu nạp, nên không giữ kết quả rỗng và làm tươi 10 phút như các bộ nhớ khác của tệp.
+ * Đầu vào trùng một mã nguồn còn sống (so sau khi chuẩn hoá) → true. `gtri` (toà, mã căn) chỉ so với mã của toà, trục, căn; `kemNut`
+ * (ô dự án, chữ tìm dự án, projectId) so thêm với mã của nút dự án, phân khu (view 174, khoá `node:<id>`) — trừ số trần 1–4 chữ số,
+ * vì mã dự án dạng ấy trùng số căn hay tên dự án hợp lệ (S4 vòng 2, ~4% số căn bốn chữ số).
  */
-async function cacNguonMa(): Promise<string[]> {
-  if (nguonMa && Date.now() - nguonMaLuc < LAM_TUOI_MS) return nguonMa;
+export async function laMaNguon(gtri: string[], kemNut: string[] = []): Promise<boolean> {
+  const sach = (a: string[]) => [...new Set(a.map((g) => g.trim()).filter(Boolean))];
+  const bamCua = (a: string[]) => a.map(hmacMa).filter((h): h is string => h !== null);
+  const bam = bamCua(sach([...gtri, ...kemNut]));
+  if (bam.length === 0) return false;
+  const bamNut = bamCua(sach(kemNut).filter((g) => !SO_TRAN_NGAN.test(g)));
   const { rows } = await pool.query(
-    `SELECT DISTINCT source FROM registry_aliases WHERE kind = 'ma_nguon' AND source ~ '^S[0-9]{2}$' ORDER BY source`,
-  );
-  const ds = rows.map((r) => String(r.source));
-  nguonMa = ds.length > 0 ? ds : null;
-  nguonMaLuc = Date.now();
-  return ds;
-}
-
-/** Đầu vào trùng nguyên văn một mã nguồn còn sống (mọi nguồn, mọi loại vật thể) → true. */
-async function laMaNguon(gtri: string[]): Promise<boolean> {
-  const vao = [...new Set(gtri.map((g) => g.trim()).filter(Boolean))];
-  if (vao.length === 0) return false;
-  const nguon = await cacNguonMa();
-  const { rows } = await pool.query(
-    `SELECT 1 FROM registry_aliases
-      WHERE source = ANY($1) AND kind = 'ma_nguon' AND retired_at IS NULL AND (value = ANY($2) OR upper(value) = ANY($3))
+    `SELECT 1 FROM registry_code_hashes
+      WHERE (code_hmac = ANY($1) AND object_key NOT LIKE 'node:%') OR (code_hmac = ANY($2) AND object_key LIKE 'node:%')
       LIMIT 1`,
-    [nguon, vao, vao.map((v) => v.toUpperCase())],
+    [bam, bamNut],
   );
   return rows.length > 0;
 }
@@ -119,38 +116,36 @@ async function laMaNguon(gtri: string[]): Promise<boolean> {
 async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   const ra = new Map<string, Json>();
   if (keys.length === 0) return ra;
-  const [toa, ten, dem, tin] = await Promise.all([
+  const [toa, dem, tinQ] = await Promise.all([
     pool.query(
-      `SELECT b.building_key, b.upi, b.catalog_tier, b.iso_region,
+      `SELECT b.building_key, b.universal_property_id AS upi, b.building_name, b.catalog_tier, b.iso_region,
               n.id AS n_id, n.node_type, n.name AS n_name, n.area_ids,
               p.id AS p_id, p.node_type AS p_type, p.name AS p_name
-         FROM buildings b
+         FROM registry_buildings b
          JOIN asset_nodes n ON n.id = b.region_node_id
          LEFT JOIN asset_nodes p ON p.id = n.parent_id
-        WHERE b.building_key = ANY($1) AND b.status = 'active'`,
+        WHERE b.building_key = ANY($1)`,
       [keys],
     ),
-    pool.query(CAU_TEN_TOA, [keys]),
     pool.query(
-      `SELECT building_key, count(*)::int AS n FROM units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
+      `SELECT building_key, count(*)::int AS n FROM registry_units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
       [keys],
     ),
-    bangSoTin(),
+    pool.query(
+      `SELECT building_key, active_listing_count AS n FROM registry_building_listing_counts WHERE building_key = ANY($1)`,
+      [keys],
+    ),
   ]);
-  const tenCua = new Map<string, Dong[]>();
-  for (const r of ten.rows) {
-    const k = String(r.object_key);
-    if (!tenCua.has(k)) tenCua.set(k, []);
-    tenCua.get(k)!.push(r);
-  }
   const demCua = new Map(dem.rows.map((r) => [String(r.building_key), Number(r.n)]));
+  const tin = new Map(tinQ.rows.map((r) => [String(r.building_key), Number(r.n)]));
 
   // Phường: nút toà nằm trong đúng một phường thì lấy tên phường.
   const moiKhu = [...new Set(toa.rows.flatMap((r) => (Array.isArray(r.area_ids) ? (r.area_ids as string[]) : [])))];
   const tenPhuong = new Map<string, string>();
   if (moiKhu.length) {
     const { rows } = await pool.query(
-      `SELECT id, name FROM areas WHERE id = ANY($1) AND region_type = 'ward'`,
+      // Phường/xã: `submarket` trong dữ liệu thật (3.321 dòng, 16/12), `ward` ở dữ liệu thử cũ của PB6 — nhận cả hai.
+      `SELECT id, name FROM areas WHERE id = ANY($1) AND region_type IN ('submarket', 'ward')`,
       [moiKhu],
     );
     for (const r of rows) tenPhuong.set(String(r.id), String(r.name));
@@ -158,8 +153,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
 
   for (const r of toa.rows) {
     const k = String(r.building_key);
-    const tens = tenCua.get(k) ?? [];
-    const buildingName = chonTenToa(tens);
+    const buildingName = r.building_name == null ? null : String(r.building_name);
     // Dự án / phân khu theo ADR-0013 §2: dự án → SubdivisionName, phân khu → ComplexName.
     let du_an: { id: number; name: string } | null = null;
     let complexName: string | null = null;
@@ -196,61 +190,44 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   return ra;
 }
 
-/** Thuộc tính một căn: cùng luật thắng của v_unit_thuoc_tinh, đọc thẳng theo chỉ mục (subject_key, field). */
-async function thuocTinhCan(unitKey: string): Promise<Json> {
-  const { rows } = await pool.query(
-    `SELECT DISTINCT ON (fa.field) fa.field, fa.value
-       FROM field_assertions fa
-      WHERE fa.subject_key = $1 AND fa.resource_name = 'Unit' AND fa.retracted_at IS NULL
-        AND fa.method <> 'registry_inherit'
-        AND fa.field = ANY ($2)
-      ORDER BY fa.field,
-               CASE fa.evidence_tier WHEN 'fact' THEN 3 WHEN 'observed' THEN 2 ELSE 1 END DESC,
-               fa.observed_at DESC, fa.id DESC`,
-    [unitKey, UNIT_ASSERTION_FIELDS],
-  );
-  const f = new Map(rows.map((r) => [String(r.field), String(r.value)]));
+/** Thuộc tính một căn từ các cột của `registry_units` (view 173 đã chọn giá trị thắng theo luật của PB6). */
+function thuocTinhCan(u: Dong): Json {
   const so = (key: string) => {
-    const v = f.get(truongCua(key));
-    return v !== undefined && Number.isFinite(Number(v)) ? Number(v) : null;
+    const v = u[truongCua(key)];
+    return v != null && Number.isFinite(Number(v)) ? Number(v) : null;
   };
   const livingArea = so("livingArea");
-  const loai = f.get(truongCua("propertySubType"));
+  const loai = u[truongCua("propertySubType")];
   return {
     livingArea,
     livingAreaUnits: livingArea === null ? null : "Square Meters",
     bedroomsTotal: so("bedroomsTotal"),
     bathroomsTotalInteger: so("bathroomsTotalInteger"),
     // Giá trị nội bộ không có dòng đổi → null: giá trị local không bao giờ ra API.
-    propertySubType: loai !== undefined && loai in PROPERTY_SUB_TYPE ? PROPERTY_SUB_TYPE[loai] : null,
+    propertySubType: typeof loai === "string" && loai in PROPERTY_SUB_TYPE ? PROPERTY_SUB_TYPE[loai] : null,
   };
 }
 
-async function phanTuCan(u: Dong, toa: Json): Promise<Json> {
-  const tt = await thuocTinhCan(String(u.unit_key));
+function phanTuCan(u: Dong, toa: Json): Json {
+  const tt = thuocTinhCan(u);
   const v: Json = { ...toa, unitKey: String(u.unit_key), unitFloorLocation: u.floor ? String(u.floor) : null, ...tt };
   return Object.fromEntries(UNIT_KEY_NAMES.map((n) => [n, v[n] ?? null]));
 }
 
-/** Toà theo UPI: active → khoá; merged → khoá đích; khác → null. */
-async function toaTheoUpi(upi: string) {
-  const { rows } = await pool.query(
-    `SELECT b.building_key, b.status, m.upi AS merged_upi
-       FROM buildings b LEFT JOIN buildings m ON m.building_key = b.merged_into
-      WHERE b.upi = $1`,
-    [upi],
-  );
-  return rows[0] as { building_key: string; status: string; merged_upi: string | null } | undefined;
+/** Toà theo UPI trong bản chiếu (chỉ toà active; toà gộp ngoài lát DN4 — OOS-3 → không có). */
+async function toaTheoUpi(upi: string): Promise<string | null> {
+  const { rows } = await pool.query(`SELECT building_key FROM registry_buildings WHERE universal_property_id = $1`, [upi]);
+  return rows[0] ? String(rows[0].building_key) : null;
 }
 
 // ── Đường ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 propertiesRoute.use("*", async (c, next) => {
-  if (!(await danhBaCoMat())) return loi(c, 503, "DIRECTORY_UNAVAILABLE", "danh bạ chưa lên cloud");
+  if (!(await banChieuCoMat(BANG_PROPERTIES))) return loi(c, 503, "DIRECTORY_UNAVAILABLE", "danh bạ chưa lên cloud");
   await next();
 });
 
 /** Dự án theo id nút hoặc tên (gập chữ, gồm bí danh của nút). */
-async function duAnTheo(vao: string): Promise<{ id: number } | "mo-ho" | null> {
+export async function duAnTheo(vao: string): Promise<{ id: number } | "mo-ho" | null> {
   if (/^[0-9]+$/.test(vao)) {
     const { rows } = await pool.query(`SELECT id FROM asset_nodes WHERE id = $1 AND node_type = 'project'`, [Number(vao)]);
     return rows[0] ? { id: Number(rows[0].id) } : null;
@@ -264,24 +241,37 @@ async function duAnTheo(vao: string): Promise<{ id: number } | "mo-ho" | null> {
   return khop[0] ? { id: Number(khop[0].id) } : null;
 }
 
-/** building_key active của một dự án (nút dự án hoặc phân khu con trực tiếp). */
-async function toaCuaDuAn(duAnId: number): Promise<string[]> {
+/** building_key của một dự án trong bản chiếu (nút hiệu lực là dự án hoặc phân khu con trực tiếp). */
+export async function toaCuaDuAn(duAnId: number): Promise<string[]> {
   const { rows } = await pool.query(
-    `SELECT b.building_key FROM buildings b JOIN asset_nodes n ON n.id = b.region_node_id
-      WHERE b.status = 'active' AND (n.id = $1 OR (n.node_type = 'subzone' AND n.parent_id = $1))
+    `SELECT b.building_key FROM registry_buildings b JOIN asset_nodes n ON n.id = b.region_node_id
+      WHERE n.id = $1 OR (n.node_type = 'subzone' AND n.parent_id = $1)
       ORDER BY b.building_key`,
     [duAnId],
   );
   return rows.map((r) => String(r.building_key));
 }
 
+/**
+ * Id nút dự án của chính danh bạ thắng mã nguồn trùng chữ: mã dự án của nguồn có thể là một dãy số trùng id nút (view 174 đưa mã
+ * dự án vào registry_code_hashes). Trả nút khi `vao` là id nút dự án có thật, không thì null — khi đó mới soát mã nguồn.
+ */
+async function idNutThang(vao: string): Promise<{ id: number } | null> {
+  if (!/^[0-9]{1,18}$/.test(vao)) return null;
+  const d = await duAnTheo(vao);
+  return d && d !== "mo-ho" ? d : null;
+}
+
 propertiesRoute.get("/", async (c) => {
   const project = (c.req.query("project") ?? "").trim();
   if (!project) return loi(c, 400, "BAD_REQUEST", "Cần ?project=<id nút hoặc tên dự án>");
-  if (await laMaNguon([project])) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng id nút hoặc tên dự án");
+  const nut = await idNutThang(project);
+  if (!nut && (await laMaNguon([], [project]))) {
+    return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng id nút hoặc tên dự án");
+  }
   const limit = Math.min(TRAN_LIMIT, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
   const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
-  const duAn = await duAnTheo(project);
+  const duAn = nut ?? (await duAnTheo(project));
   if (duAn === "mo-ho") return loi(c, 400, "AMBIGUOUS_PROJECT", "Tên dự án khớp nhiều dự án — dùng id nút");
   const keys = duAn ? await toaCuaDuAn(duAn.id) : [];
   const trang = keys.slice(offset, offset + limit);
@@ -296,11 +286,12 @@ propertiesRoute.get("/lookup", async (c) => {
   if (!project || !building || !unitNumber.trim()) {
     return loi(c, 400, "BAD_REQUEST", "Cần đủ ?project=, ?building=, ?unitNumber=");
   }
-  if (await laMaNguon([project, building, unitNumber])) {
+  const nut = await idNutThang(project);
+  if (await laMaNguon([building, unitNumber], nut ? [] : [project])) {
     return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án, tên toà và mã căn");
   }
   const rong = () => c.json({ data: [], meta: { total: 0 } });
-  const duAn = await duAnTheo(project);
+  const duAn = nut ?? (await duAnTheo(project));
   if (duAn === "mo-ho") return loi(c, 400, "AMBIGUOUS_PROJECT", "Tên dự án khớp nhiều dự án — dùng id nút");
   if (!duAn) return rong();
   const toaDuAn = await toaCuaDuAn(duAn.id);
@@ -308,39 +299,32 @@ propertiesRoute.get("/lookup", async (c) => {
   if (/^bld_/.test(building)) toa = toaDuAn.filter((k) => k === building);
   else {
     const { rows } = await pool.query(
-      `SELECT DISTINCT object_key, value FROM registry_aliases
-        WHERE kind = 'ten' AND retired_at IS NULL AND object_key = ANY($1)`,
+      `SELECT building_key, name FROM registry_building_names WHERE building_key = ANY($1)`,
       [toaDuAn],
     );
     const g = gapChu(building);
-    toa = [...new Set(rows.filter((r) => gapChu(String(r.value)) === g).map((r) => String(r.object_key)))];
+    toa = [...new Set(rows.filter((r) => gapChu(String(r.name)) === g).map((r) => String(r.building_key)))];
   }
   if (toa.length > 1) return loi(c, 400, "AMBIGUOUS_BUILDING", "Tên toà khớp nhiều toà trong dự án — dùng buildingKey");
   if (toa.length === 0) return rong();
-  const nguon = await cacNguonMa();
   const { rows: can } = await pool.query(
-    `SELECT DISTINCT u.unit_key, u.floor
-       FROM units u JOIN registry_aliases r ON r.object_key = u.unit_key
-      WHERE u.building_key = $1 AND u.status = 'active'
-        AND r.source = ANY($2) AND r.kind = 'ma_nguon' AND r.retired_at IS NULL
-        AND upper(btrim(split_part(r.value, '/', 2))) = $3`,
-    [toa[0], nguon, unitNumber.trim().toUpperCase()],
+    `SELECT DISTINCT u.unit_key, u.floor, u.living_area, u.bedrooms, u.bathrooms, u.property_type
+       FROM registry_units u JOIN registry_code_hashes h ON h.object_key = u.unit_key
+      WHERE u.building_key = $1 AND u.status = 'active' AND h.unit_code_hmac = $2`,
+    [toa[0], hmacMa(unitNumber.trim())],
   );
   if (can.length > 1) return loi(c, 400, "AMBIGUOUS_UNIT", "Mã căn khớp nhiều căn trong toà");
   if (can.length === 0) return rong();
   const pt = (await phanTuToa(toa)).get(toa[0]);
   if (!pt) return rong();
-  return c.json({ data: [{ ...(await phanTuCan(can[0], pt)), unitNumber }], meta: { total: 1 } });
+  return c.json({ data: [{ ...phanTuCan(can[0], pt), unitNumber }], meta: { total: 1 } });
 });
 
 propertiesRoute.get("/:upi", async (c) => {
   const upi = c.req.param("upi");
   const b = await toaTheoUpi(upi);
-  if (b?.status === "merged") {
-    return loi(c, 404, "MERGED", "Toà đã gộp vào bản ghi khác", { mergedInto: b.merged_upi });
-  }
-  if (!b || b.status !== "active") return loi(c, 404, "NOT_FOUND", "Không có toà này");
-  const pt = (await phanTuToa([b.building_key])).get(b.building_key);
+  if (!b) return loi(c, 404, "NOT_FOUND", "Không có toà này");
+  const pt = (await phanTuToa([b])).get(b);
   if (!pt) return loi(c, 404, "NOT_FOUND", "Không có toà này");
   return c.json({ data: pt });
 });
@@ -351,14 +335,15 @@ propertiesRoute.get("/:upi/units/:unitKey", async (c) => {
   const b = await toaTheoUpi(upi);
   if (!b) return loi(c, 404, "NOT_FOUND", "Không có toà này");
   const { rows } = await pool.query(
-    `SELECT unit_key, building_key, floor, status, merged_into FROM units WHERE unit_key = $1`,
+    `SELECT unit_key, building_key, floor, status, merged_into, living_area, bedrooms, bathrooms, property_type
+       FROM registry_units WHERE unit_key = $1`,
     [unitKey],
   );
   const u = rows[0];
-  if (!u || String(u.building_key) !== b.building_key) return loi(c, 404, "NOT_FOUND", "Không có căn này");
+  if (!u || String(u.building_key) !== b) return loi(c, 404, "NOT_FOUND", "Không có căn này");
   if (u.status === "merged") return loi(c, 404, "MERGED", "Căn đã gộp vào bản ghi khác", { mergedInto: u.merged_into });
-  if (u.status !== "active" || b.status !== "active") return loi(c, 404, "NOT_FOUND", "Không có căn này");
-  const pt = (await phanTuToa([b.building_key])).get(b.building_key);
+  if (u.status !== "active") return loi(c, 404, "NOT_FOUND", "Không có căn này");
+  const pt = (await phanTuToa([b])).get(b);
   if (!pt) return loi(c, 404, "NOT_FOUND", "Không có căn này");
-  return c.json({ data: await phanTuCan(u, pt) });
+  return c.json({ data: phanTuCan(u, pt) });
 });

@@ -1,0 +1,7 @@
+{
+  "feature_plain": "Ảnh của một bài S03 nhiều ảnh giữ được mã album từ lúc tin về tới bảng nạp, để biết ảnh nào cùng một bài và đếm được ảnh bị rơi.",
+  "decisions": [
+    {"id": "E11", "q": "Tài liệu vận hành đủ để người khác cài, canh và lùi bản vá?", "why": "Hai trang hướng dẫn (bản đồ vận hành, sổ tay cài móc) nay ghi số đo, thứ tự cài, cách lùi, ai canh, và nhắc chạy lại phép thử mỗi lần nâng runtime; bản vá nằm trong kho và áp ra đúng mã đã thử (E10 đạt trên Mac mini)."}
+  ],
+  "analyst_plain": ""
+}

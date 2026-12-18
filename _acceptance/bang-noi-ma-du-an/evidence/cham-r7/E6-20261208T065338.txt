@@ -1,0 +1,23 @@
+NOTICE:  database "oneinvest_suite_da3_e6_29140" does not exist, skipping
+  DB thử oneinvest_suite_da3_e6_29140 dựng từ oneinvest_may_thu
+✔ BN-AC-6 noi-san-thang-s08-tu-choi-s08-liet-6-ca (2380.218583ms)
+(node:29241) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ BN-AC-6 s09-do-da42-noi: ba duong ghi S09 deu bi tu choi, khong ghi gi; doi chung S07 van ap (8165.799625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10633.465541
+✔ BN-AC-6 noi-san-thang-khac-noi-san-chi-ghi (0.672459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.215125

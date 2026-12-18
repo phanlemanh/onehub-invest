@@ -1,0 +1,44 @@
+{
+"feature_plain": "Đội làm dữ liệu có một bảng khai 12 thực thể lõi (tin, căn, toà, dự án, người…) mà máy đọc được, kèm một lệnh tự báo đỏ khi bảng khai nói khác cơ sở dữ liệu hay từ điển sản phẩm.",
+"will_do": [
+ {"id":"AC-1","p":"Sẽ khai đủ 12 thực thể lõi; lệnh kiểm chạy xanh và in dòng tổng kết «12 thực thể»."},
+ {"id":"AC-2","p":"Sẽ báo đỏ khi bảng khai thiếu một ô bắt buộc, ghi sai loại nơi giữ, trùng tên, hay thiếu một trong 12 thực thể lõi."},
+ {"id":"AC-3","p":"Sẽ báo đỏ, gọi đúng tên thực thể, khi bảng khai nhắc một bảng, cột hay khoá không có trong cơ sở dữ liệu dựng mới."},
+ {"id":"AC-6","p":"Sẽ dừng rõ ràng khi không nối được cơ sở dữ liệu, và chỉ chạy trên cơ sở dữ liệu thử dùng một lần."},
+ {"id":"AC-7","p":"Sẽ chạy trong bộ kiểm hằng ngày của phần xử lý dữ liệu, nên mỗi thay đổi lược đồ sau này đều đi qua nó."},
+ {"id":"AC-8","p":"Sẽ thêm đúng một thuật ngữ mới «Tổ chức» vào từ điển sản phẩm, không sửa thuật ngữ nào đang có."},
+ {"id":"AC-10","p":"Sẽ chỉ đụng vùng của việc này: không thêm thay đổi lược đồ, không sinh mã từ bảng khai."}
+],
+"wont_do": [
+ {"id":"AC-4","p":"Chặn bảng khai ghi một quan hệ mà cơ sở dữ liệu không có (ví dụ «căn thuộc toà» trỏ sai bảng) — lệnh gọi đúng tên quan hệ hỏng."},
+ {"id":"AC-5","p":"Chặn bảng khai dùng thuật ngữ không có trong từ điển sản phẩm, tên chuẩn RESO sai, hay căn cứ ADR không tồn tại."},
+ {"id":"OOS-1","p":"KHÔNG sinh kiểu dữ liệu, thay đổi lược đồ hay tài liệu từ bảng khai — đo trước khi dựng."},
+ {"id":"OOS-2","p":"KHÔNG chép hay dời từ điển sản phẩm — bảng khai chỉ trỏ tới thuật ngữ đã có."},
+ {"id":"OOS-3","p":"KHÔNG khai trục, thửa, cụm hay người dùng app trong lượt này."},
+ {"id":"OOS-4","p":"KHÔNG kiểm dữ liệu thật (dòng mồ côi, giá trị) — chỉ kiểm hình dạng lược đồ."}
+],
+"scope_plain": "Lượt này chỉ dựng bảng khai và lệnh kiểm; mọi thứ sinh ra từ bảng khai để vòng sau, khi đã có số chứng minh cần.",
+"coverage_plain": [
+ {"i":0,"p":"Cách quét: liệt mọi loại chỗ bảng khai có thể nói sai, rồi chọn ca đại diện cho từng loại."},
+ {"i":1,"p":"Căn cứ trong kho: bản phạm vi đợt nền ba tầng, các thay đổi lược đồ đã có, và từ điển sản phẩm."},
+ {"i":2,"p":"Đối chiếu ngành: dbt (công cụ kiểm lược đồ phổ biến) cũng khai khoá, quan hệ bằng tay rồi so với kho thật — cùng hình với lệnh này."},
+ {"i":3,"p":"Vì vậy ba loại kiểm của dbt (duy nhất, không rỗng, quan hệ) là thước cho «đã đủ loại kiểm chưa»."},
+ {"i":4,"p":"Bảng dưới: mỗi trục là một chiều có thể sai, kèm thước và tiêu chí phủ nó."},
+ {"i":5,"p":"Chỗ trỏ vào cơ sở dữ liệu — bảng, cột, khoá, giá trị lọc, khoá ngoại, cột danh sách — phủ bởi AC-3 (bảng/cột/khoá) và AC-4 (quan hệ)."},
+ {"i":6,"p":"Chỗ trỏ vào chữ — thuật ngữ, tên RESO, ADR, thực thể đích, trường phát biểu, tài liệu tệp — phủ bởi AC-4 và AC-5 (từ điển và chuẩn)."},
+ {"i":7,"p":"Mỗi chỗ trỏ được thử ở bốn trạng thái: đúng, không có, có mà sai vai, bỏ trống — phủ bởi AC-2 tới AC-5."},
+ {"i":8,"p":"Năm kiểu nơi giữ thực thể (bảng, bảng + view, bảng lọc theo cột, tệp, phát biểu) đều có ít nhất một thực thể, phủ bởi AC-1 và AC-3."},
+ {"i":9,"p":"Môi trường chạy: có cơ sở dữ liệu thử, không có, chỉ kiểm tĩnh, và trong CI — phủ bởi AC-6 và AC-7."},
+ {"i":10,"p":"Để sau: trục, thửa, cụm; đếm dữ liệu mồ côi thật; trang đọc cho người."},
+ {"i":11,"p":"Không bao giờ: sinh kiểu hay lược đồ từ bảng khai; kiểm trên cơ sở dữ liệu chung hay máy thu."},
+ {"i":12,"p":"[GIẢ ĐỊNH — anh gạch nếu sai] «Tổ chức» (chủ đầu tư, sàn) vẫn vào bảng khai dù hôm nay chưa có bảng riêng;"},
+ {"i":13,"p":"nơi giữ khai là phát biểu «tên chủ đầu tư» trên toà, thay vì bỏ thực thể này ra."}
+],
+"gap_probe_plain": [
+ {"i":0,"p":"Ca cấy lỗi chưa thử đủ mọi ô bắt buộc, ô rỗng, cột danh sách và tài liệu tệp — đã thêm đủ ca đỏ."},
+ {"i":1,"p":"Lời «không chạy trên cơ sở dữ liệu chung» chưa có phép đo thật — đã thêm rào theo tên cơ sở dữ liệu và ca đỏ."},
+ {"i":2,"p":"Phần chấm bằng người đọc hỏi cả điều nó không có tài liệu để xem — đã tách ra một tiêu chí máy kiểm (AC-10)."},
+ {"i":3,"p":"Phép đo thuật ngữ mới chỉ xem có dòng thêm, chưa xem nội dung — đã viết lại để kiểm cả khối «Tổ chức»."},
+ {"i":4,"p":"Hai thực thể cùng nằm một bảng (dự án, phân khu) chưa phân biệt được khi kiểm quan hệ — nhận là giới hạn đã biết, có ca ghim hành vi."}
+]
+}

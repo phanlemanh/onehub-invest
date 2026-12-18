@@ -1,0 +1,39 @@
+{
+  "feature_plain": "Tin căn hộ S03 không ghi m² mà đã biết thuộc trục, toà hay phân khu sẽ có một khoảng diện tích suy ra (ví dụ 51–64 m²), dựng từ các tin cùng chỗ, cùng số phòng ngủ có ghi số; diện tích, giá/m² và thước giá của tin không đổi. Đây là đầu vào để GC3 hiện dải trên Invest.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ ghi cho mỗi tin đủ điều kiện một khoảng diện tích «suy ra» (phân vị 10–90 của các tin có số cùng chỗ, cùng số phòng ngủ), ở mức sâu nhất đủ 5 tin mẫu: trục, rồi toà, rồi phân khu."},
+    {"id": "AC-2", "p": "Sẽ KHÔNG ghi khoảng cho tin đã có m², tin không phải căn hộ, tin chưa gắn chỗ, tin thiếu số phòng ngủ hay nhóm dưới 5 mẫu; mẫu không bao giờ lấy từ danh mục hay nguồn khác S03."},
+    {"id": "AC-3", "p": "Sẽ giữ nguyên diện tích, giá/m², thước giá và các bảng khoảng giá hiện có — đo bằng băm trước và sau trên bản chép DB máy thu, có chạy cả bộ phân xử."},
+    {"id": "AC-4", "p": "Sẽ tự cập nhật: khoảng đổi, tin có số mới, tin rời chỗ hay tin nghỉ thì rút khoảng cũ (ghi lý do), chạy lại trên dữ liệu không đổi thì không thêm dòng nào."},
+    {"id": "AC-5", "p": "Sẽ thêm cột cận dưới cho phát biểu (migration 154) với luật chặn: chỉ cho diện tích suy ra, cận dưới phải nhỏ hơn hay bằng cận trên khi so theo số."},
+    {"id": "AC-6", "p": "Sẽ có lệnh thử ngược: giấu số của từng tin có số, xem khoảng dựng lại có chứa số thật không, báo theo bán/thuê và theo mức, đỏ khi dưới ngưỡng anh chốt."},
+    {"id": "AC-7", "p": "Sẽ mở một thẻ ở /ops khi diện tích danh bạ của toà × số phòng nằm ngoài khoảng (theo lối anh chọn ở Hỏi-4)."},
+    {"id": "AC-8", "p": "Sẽ chạy tự động sau bước gắn trục trong lượt nạp S03; lỗi chỉ cảnh báo, lượt nạp vẫn xong."},
+    {"id": "AC-9", "p": "Sẽ khai nhãn nguồn «Estimated» bằng field chuẩn RESO LivingAreaSource có sẵn — không tạo extension mới."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG hiện khoảng trên Invest, không lọc, không đồng bộ cloud ở hàng này — việc của GC3."},
+    {"id": "OOS-2", "p": "KHÔNG làm khoảng mức dự án (CG16 đã có cho khoảng giá/m²)."},
+    {"id": "OOS-3", "p": "KHÔNG làm cho nhà, đất, phòng hay nguồn khác S03; không tách thông thuỷ / tim tường trong mẫu."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi số dưới đây đếm trên DB máy thu ngày 02/12, chỉ đọc."},
+    {"i": 1, "p": "Bảng: trục · giá trị · số (bán · thuê) · ai dùng phía sau · tiêu chí."},
+    {"i": 2, "p": "Mức gắn của tin thiếu m²: trục 23·23, toà 242·1.813, phân khu 276·1.002, chưa gắn 619·2.182 (AC-1, AC-2)."},
+    {"i": 3, "p": "Tin sẽ nhận khoảng: bán 221 (trục 1, toà 89, phân khu 131), thuê 946 (trục 1, toà 496, phân khu 449); thiếu mẫu 310·1.876 (AC-1, AC-2)."},
+    {"i": 4, "p": "Thử ngược với khoảng p10–p90: bán trúng 88 %, thuê 82 %, toà thuê 80 %, phân khu 85/84 % (AC-6)."},
+    {"i": 5, "p": "Có m² hay không: tin có m² không bị đụng, đo bằng băm (AC-2, AC-3)."},
+    {"i": 6, "p": "Số phòng ngủ có ở 6.050/6.180 tin thiếu m²; số WC chưa tin nào có (AC-1)."},
+    {"i": 7, "p": "Bán và thuê đo trúng riêng (AC-6)."},
+    {"i": 8, "p": "Vòng đời: mới, giữ, khoảng đổi, tin có số, rời chỗ, tin nghỉ — mỗi ca có test (AC-4)."},
+    {"i": 9, "p": "Đối chiếu danh mục: trong khoảng, ngoài khoảng, dưới 3 căn (AC-7)."},
+    {"i": 10, "p": "Chỗ chạy: lệnh tay, lượt nạp, lượt nạp lỗi (AC-8)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Ngưỡng 80 % và kiểu khoảng p10–p90 là một cặp, trình riêng thì anh ký hai số không đi được với nhau — đã đo thật (bán 88 %, thuê 82 %), gộp thành Hỏi-1, phán thêm theo từng mức."},
+    {"i": 1, "p": "Đổi đối chiếu từ S08 sang danh bạ căn là đổi một vế ngưỡng của ô — đã đưa thành Hỏi-4 cho anh chọn."},
+    {"i": 2, "p": "Phép đo «không đổi giá» chưa chạy bộ phân xử nên có thể xanh oan — đã thêm bước chạy bộ phân xử trước khi băm, kèm chiều đỏ."},
+    {"i": 3, "p": "Luật chặn so cận dưới/cận trên có thể so theo chữ (95 > 105) — đã ghi so theo số và thêm ca bắt lỗi ấy."},
+    {"i": 4, "p": "Luật lấy mẫu theo mức còn mơ hồ, thiếu ca lên phân khu và ca tin nghỉ — đã ghi luật, đếm lại số, thêm ca test."}
+  ]
+}

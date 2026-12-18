@@ -287,7 +287,11 @@ function demNhomLech(nhom, chuCua) {
 // của ca: khoá 33033 không bị giữ quá trần (hồ sơ slt-dc-cham-va-giu-khoa-33033).
 // 24/11, máy thu mới (chậm hơn máy cũ ~1,5 lần): chạy riêng tệp ca 7/9 426,6 s và 415,4 s, trong pipeline_a dưới tải vượt 480 s
 // → nới trần ca 7/9 lên 900 s (GS, sổ quyết định NK1 so-nguon-kho-khai-bao). Ca 10 và các ca trần 2 s/60 s giữ nguyên.
-const TRAN_79 = 900_000;
+// 10/12, đo trên nhật ký sẵn có: Mac mini ca 7/9 đứng ở 79–98 % trần 900 s từ 30/11 (662–886 s), chạm trần mọi lượt ngày 10/12
+// (HT45 hai lượt, LNK, HT63); lượt 13:16Z xong hai lượt transform đầu thì hết trần, ước cần ~1250 s ở 391k bài; M5 336–391 s.
+// → nới trần ca 7/9 lên 1800 s (≈ 1,4 lần số đo; transaction_timeout theo cùng: trần + 30 s). GS phán 10/12 trong HT63 (#739),
+// đổi phép đo đã ký của hồ sơ khác — chờ Mạnh duyệt ở Cổng Bằng chứng (sổ test-suite-db-thu).
+const TRAN_79 = 1_800_000;
 const TRAN_10 = 120_000;
 
 describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {

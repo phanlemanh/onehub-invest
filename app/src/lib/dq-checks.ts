@@ -13,10 +13,10 @@ export type DqCheckRow = {
   checked_at: string;
 };
 
-/** Điều kiện SQL bỏ các dòng có khối riêng: `do1-*` (DO1 đo hằng ngày), `do3-*` (DO3 làm giàu) và `s03-moc-ngay` (SM1, vẽ ở
- * /ops/data-flow) — bảng chung không lặp JSON thô của chúng. Nguồn DUY NHẤT: bảng và ca ON12-AC-5 cùng đọc hằng này. */
+/** Điều kiện SQL bỏ các dòng có khối riêng: `do1-*` (DO1 đo hằng ngày), `do3-*` (DO3 làm giàu), `gt4-gom-mu` (GT4 thước gom
+ * tuần) và `s03-moc-ngay` (SM1, vẽ ở /ops/data-flow) — bảng chung không lặp JSON thô của chúng. Nguồn DUY NHẤT: bảng và ca ON12-AC-5 cùng đọc hằng này. */
 export const DQ_SHARED_TABLE_FILTER_SQL =
-  "check_name NOT LIKE 'do1-%' AND check_name NOT LIKE 'do3-%' AND check_name <> 's03-moc-ngay'";
+  "check_name NOT LIKE 'do1-%' AND check_name NOT LIKE 'do3-%' AND check_name <> 'gt4-gom-mu' AND check_name <> 's03-moc-ngay'";
 
 /** Câu SQL của bảng — test chạy ĐÚNG câu này trên fixture. */
 export function dqLatestSql(): string {

@@ -1,0 +1,10 @@
+✔ GT9-AC-2 công tắc bật: đúng một tin mang ô của nhãn, người đăng của bài, độ tin medium; chạy lại giữ nguyên (53554.424459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53643.0275
+db.sh: XANH GT9-AC-2 — 1 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

@@ -1,0 +1,28 @@
+{
+  "ngay_tinh": "2026-12-16",
+  "hang": {
+    "ma": "BT22",
+    "gio_may": [
+      0.7,
+      6.51
+    ],
+    "phan_tram": 2.82
+  },
+  "moc": {
+    "ten": "MSD2 — vòng phút",
+    "bat_dau": "2027-01-09",
+    "hoan_tat": "2027-01-10",
+    "gio_may": [
+      7.55,
+      36.32
+    ],
+    "gio_cho": 7.199999999999999,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "BT22",
+      "BT7",
+      "BT8"
+    ]
+  }
+}

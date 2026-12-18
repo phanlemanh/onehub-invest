@@ -54,6 +54,29 @@ export function fmtInt(v: number | null): string {
   return new Intl.NumberFormat(LOCALE).format(Math.round(v));
 }
 
+// ---------- Diện tích · suy ra (GC2/GC3, CG16) — thuật ngữ ở CONTEXT.md ----------
+
+/** Dải diện tích suy ra: «≈ 51–64 m² · suy ra» (hai đầu làm tròn m²). */
+export function chuDienTichSuyRa(d: { low: number; high: number }): string {
+  return `≈ ${Math.round(d.low)}–${Math.round(d.high)} m² · suy ra`;
+}
+
+/** Mức của dải trên trang tin: dải dựng từ tin có số cùng trục, toà hay phân khu × số phòng ngủ. */
+export const MUC_DAI_VI = { truc: "theo trục", toa: "theo toà", phan_khu: "theo phân khu" } as const;
+
+/** Khoảng giá/m² từ giá và dải m²: giá ÷ cận trên … giá ÷ cận dưới. */
+export function khoangGiaM2TuDai(priceVnd: number, d: { low: number; high: number }): { low: number; high: number } {
+  return { low: priceVnd / d.high, high: priceVnd / d.low };
+}
+
+/** Một đầu của Khoảng giá/m²: tròn triệu «tr»; dưới một triệu (giá thuê) «nghìn». */
+const dauKhoang = (v: number, nghin: boolean): string => (nghin ? fmtInt(v / 1e3) : fmtInt(v / 1e6));
+/** Khoảng giá/m² suy ra: «45–60 tr/m² · suy ra»; đầu đắt dưới một triệu thì cả khoảng ghi «nghìn/m²». */
+export function chuKhoangGiaM2(k: { low: number; high: number }): string {
+  const nghin = k.high < 1e6;
+  return `${dauKhoang(k.low, nghin)}–${dauKhoang(k.high, nghin)} ${nghin ? "nghìn/m²" : "tr/m²"} · suy ra`;
+}
+
 // ---------- Mốc thời gian theo giờ Việt Nam (ON8) ----------
 // Múi ghi tường minh: máy local, Vercel (UTC) và trình duyệt cho cùng một chuỗi, không phụ thuộc múi máy.
 

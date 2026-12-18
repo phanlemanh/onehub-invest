@@ -57,4 +57,11 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: wont-fix
 
+- **Câu đếm của probe E8 lọc 30 ngày theo now(), nên trên bản chép đứng yên các tổng trượt ra ngoài ±3% số ghim theo giờ đo (r3)**
+  Người dùng thấy gì: Không thấy gì khác trên Trang tin — loader và câu đếm độc lập khớp từng ô. Chỉ phép đo E8 báo đỏ khi đo muộn hơn giờ ghim số: đo cách giờ ghim khoảng 40 giờ thì tổng giảm 5,5%.
+  Căn cứ: Đổi câu đếm (và phép so tập của loader) sang một mốc giờ cố định — giờ đếm số ghim — thì cùng bản chép ra đúng số ghim ở mọi lần đo, không phải ghim lại số mỗi lần chép. Đó là việc riêng có tiêu chí của nó, không sửa trong vòng này (GS phán 06/12 không mở vòng sửa mã).
+  file: `_acceptance/hang-gia-tren-trang-tin/probes/do-may-thu.mts`
+  severity: medium
+  Đề xuất: new-contract
+
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).

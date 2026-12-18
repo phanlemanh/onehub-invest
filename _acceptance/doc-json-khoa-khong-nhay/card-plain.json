@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Cổng ảnh không cho ảnh ra công khai khi model trả kèm một khối JSON hỏng có viết khoá không dùng nháy kép, đứng cạnh một mẫu «ảnh sạch».",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ coi lời trả là sai khuôn khi có khối hỏng viết khoá trần (kể cả khoá tiếng Việt có dấu như giấy_tờ) cạnh mẫu ảnh sạch; ảnh không công khai."},
+    {"id":"AC-2","p":"Sẽ làm như trên với khối viết khoá bằng nháy đơn, kể cả khi trong chuỗi có dấu đóng ngoặc."},
+    {"id":"AC-3","p":"Sẽ coi là sai khuôn khi khối hỏng mang tên khoá của câu hỏi (giay_to, lo_nguon) dù khoá viết kiểu backtick hay số; và không nhận một object viết kiểu lỏng đứng một mình."},
+    {"id":"AC-5","p":"Sẽ chứng minh trọn đường: máy giả trả lời kiểu hỏng → cổng ảnh ghi lỗi model, ảnh không công khai."},
+    {"id":"AC-6","p":"Sẽ giữ nguyên mọi ca test cũ của AC1, AC4, AC5: vẫn xanh, và bốn tệp test ấy không bị sửa."}
+  ],
+  "wont_do": [
+    {"id":"AC-4","p":"Sẽ KHÔNG đóng nhầm chữ thường có ngoặc như {ngoặc}, {phòng khách}, {lưu ý: xem ảnh}."},
+    {"id":"OOS-1","p":"Khối hỏng không có dạng khoá và không nhắc tên khoá của câu hỏi vẫn bị bỏ qua (theo lối c)."},
+    {"id":"OOS-2","p":"Không đổi câu hỏi gửi model, trần token, cờ không giữ dữ liệu."},
+    {"id":"OOS-3","p":"Không chấp nhận object viết kiểu lỏng làm câu trả lời hợp lệ."},
+    {"id":"OOS-4","p":"Lô thử thật và lượt dựng ảnh thật thuộc hàng PB40, không thuộc vòng này."}
+  ],
+  "coverage_plain": [
+    {"i":0,"p":"Không gian ca liệt kê bằng tay, không chạy công cụ quét (bài toán một chiều)."},
+    {"i":2,"p":"Cách viết khoá của khối hỏng: trần, xuống dòng, có _ hay $, có dấu, nháy đơn, nháy đơn chứa ngoặc đóng — AC-1, AC-2."},
+    {"i":3,"p":"Khối hỏng mang tên khoá câu hỏi: khoá backtick, khoá số đứng đầu — AC-3."},
+    {"i":4,"p":"Khối hỏng đứng trước hay sau mẫu sạch — AC-1, AC-2."},
+    {"i":5,"p":"Object kiểu lỏng đứng một mình — AC-3."},
+    {"i":6,"p":"Chữ thường có ngoặc vẫn được bỏ qua, mọi ô cũ của AC5 giữ kết quả — AC-4."},
+    {"i":7,"p":"Trọn đường từ bước pipeline tới máy giả — AC-5."},
+    {"i":8,"p":"Hồi quy: test cổng ảnh AC1, AC4, AC5 xanh và không sửa — AC-6."},
+    {"i":9,"p":"Đủ là mỗi ô có ít nhất một ca; ô đóng và ô mở chạy trên cùng bộ đọc."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"Máy đã tự quyết để mở khoá có dấu, backtick, khoá số mà không hỏi anh, trong khi đây là chuyện ảnh giấy tờ lộ ra công khai. Đã xử: thành câu Hỏi-1 cho anh chọn, bản nháp theo lối c (đóng rộng nhất) và thêm ô khoá có dấu, backtick, khoá số vào phép đo."},
+    {"i":1,"p":"Lời hứa «không ca cũ nào đổi kỳ vọng» chưa có phép đo. Đã xử: thêm E7 kiểm bốn tệp test cũ không đổi, và soát trước cho thấy luật mới không làm đổi ô cũ nào."},
+    {"i":2,"p":"Chiều đỏ dùng bản chép bộ đọc cũ mà không gì buộc bản chép đúng. Đã xử: bản chép phải ra đúng kết quả AC5 trên cả 21 ô ma trận cũ."}
+  ]
+}

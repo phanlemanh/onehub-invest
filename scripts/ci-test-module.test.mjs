@@ -4,7 +4,7 @@
 // sách viết sẵn chỉ khi CI=true. Tên ca mở đầu bằng mã AC để evals bám (AU11-AC-n).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -58,6 +58,11 @@ after(() => {
   rmSync(TMP, { recursive: true, force: true });
 });
 const ready = () => assert.equal(setupErr, null, `dựng PostGIS tạm không được: ${setupErr}`);
+/** Chép các TỆP migration từ `src` sang `dir`. Bỏ qua thư mục con — db/migrations/lui (PB13, bản lùi migration) làm
+ *  copyFileSync đỏ ENOTSUP trên macOS, EISDIR trên Linux; ci-db-init chỉ đọc tệp .sql ở cấp đầu nên bỏ thư mục không đổi phép đo. */
+function chepMigration(src, dir) {
+  for (const e of readdirSync(src, { withFileTypes: true })) if (e.isFile()) copyFileSync(path.join(src, e.name), path.join(dir, e.name));
+}
 
 // Log thật của kartoza/postgis:17-3.5 (12/11), rút gọn, đúng hình `docker logs` trả: stdout (entrypoint) và stderr (postgres) là
 // hai luồng riêng, bước chờ nối stdout rồi stderr. Ba thời điểm: trước tắt, sau mốc mà chưa có sẵn sàng lần hai, sau sẵn sàng lần hai.
@@ -140,12 +145,22 @@ describe("AU11-AC-3 ci-db-init", () => {
     assert.doesNotMatch(r.stdout, /TỪ CHỐI/);
   });
 
+  test("AU11-AC-3 chép migration bỏ qua thư mục con (db/migrations/lui) — không ENOTSUP", () => {
+    const src = path.join(REPO, "db/migrations");
+    assert.ok(statSync(path.join(src, "lui")).isDirectory(), "kho phải có thư mục db/migrations/lui — ca này chứng đúng chỗ vấp");
+    const dir = path.join(TMP, "mig-chep");
+    mkdirSync(dir, { recursive: true });
+    chepMigration(src, dir);
+    const tep = readdirSync(src, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).sort();
+    assert.deepEqual(readdirSync(dir).sort(), tep, "chép đủ mọi tệp cấp đầu, không có mục lui");
+  });
+
   test("AU11-AC-3 migration giả lỗi → thoát ≠ 0 gọi tên tệp", async () => {
     ready();
     await taoDb("ci_gia_loi");
     const dir = path.join(TMP, "mig-gia-loi");
     mkdirSync(dir, { recursive: true });
-    for (const f of readdirSync(path.join(REPO, "db/migrations"))) copyFileSync(path.join(REPO, "db/migrations", f), path.join(dir, f));
+    chepMigration(path.join(REPO, "db/migrations"), dir);
     writeFileSync(path.join(dir, "999_gia_loi.sql"), "SELECT * FROM bang_khong_ton_tai;\n");
     const r = init("ci_gia_loi", ["--migrations", dir]);
     console.log(`# AU11-AC-3 chiều đỏ migration giả: exit ${r.status} · ${r.stdout.split("\n").find((l) => /999/.test(l))}`);
@@ -176,7 +191,7 @@ describe("AU11-AC-3 ci-db-init", () => {
     await taoDb("ci_ds_cu");
     const dir = path.join(TMP, "mig-ds-cu");
     mkdirSync(dir, { recursive: true });
-    for (const f of readdirSync(path.join(REPO, "db/migrations"))) copyFileSync(path.join(REPO, "db/migrations", f), path.join(dir, f));
+    chepMigration(path.join(REPO, "db/migrations"), dir);
     writeFileSync(path.join(dir, "031_property_master.sql"), "SELECT 1;\n");
     const r = init("ci_ds_cu", ["--migrations", dir]);
     console.log(`# AU11-AC-3 chiều đỏ danh sách cũ: exit ${r.status} · ${r.stdout.split("\n").find((l) => /031/.test(l))}`);

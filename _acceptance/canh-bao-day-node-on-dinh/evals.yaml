@@ -1,0 +1,60 @@
+schema_version: 1
+feature_slug: canh-bao-day-node-on-dinh
+# Ca «VH15-AC-n» ở scripts/canh-bao-day/node-on-dinh.test.mjs: HOME, gốc kho và cây node tạm (node-v1.0.0, node-v2.0.0 là tệp sh bọc
+# node thật), git/launchctl/plutil giả qua boChay. Không chạm ~/Library/LaunchAgents thật, không gọi launchctl thật, không DB, không mạng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.vh15_chon_node
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs]
+    expected: "exit 0; '✔ VH15-AC-1 ve: ProgramArguments[0] = <tạm>/local/bin/node, PATH mở đầu <tạm>/local/bin'; '✔ VH15-AC-1 cai: plist trên đĩa cùng hai giá trị'; '✔ VH15-AC-1 không đoạn nào khớp mẫu số phiên bản'; chiều đỏ trong cùng tệp: '✔ chiều đỏ VH15-AC-1: node = realpath thì ca đỏ gọi «số phiên bản»'; should-NOT-fire: '✖ VH15-AC-1'"
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.vh15_tu_choi
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs]
+    expected: "exit 0; ma trận viết trước 3 dạng đường × 2 lệnh = 6 dòng '✔ VH15-AC-2 <dạng> <lệnh>: thoát 2, câu gọi đường + «số phiên bản» + --node'; '✔ VH15-AC-2 cai từ chối: không tệp plist, 0 lời gọi launchctl'; đối chứng dương: '✔ VH15-AC-2 đường ổn định cùng cây: thoát 0'; should-NOT-fire: '✖ VH15-AC-2'"
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.vh15_co_node
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs]
+    expected: "exit 0; ma trận viết trước 4 dòng '✔ VH15-AC-3 --node <ổn định|số phiên bản|vắng|không chạy được>'; '✔ VH15-AC-3 PATH không có node, không --node: thoát 2, «không tìm thấy node»'; ca ổn định: plist mang đúng đường cờ chỉ; should-NOT-fire: '✖ VH15-AC-3'"
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.vh15_dien_tap
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs]
+    expected: "exit 0; '✔ VH15-AC-4 lượt một: ProgramArguments dưới PATH của plist thoát 0, log 1 dòng'; '✔ VH15-AC-4 đổi symlink sang node-v2.0.0, xoá node-v1.0.0: lượt hai thoát 0, log 2 dòng'; đối chứng đỏ cùng cây, plist sinh bằng vePlist thật với đường đã giải: '✔ VH15-AC-4 plist mang đường đã giải: lượt hai thoát ≠ 0, log vẫn 1 dòng'; should-NOT-fire: '✖ VH15-AC-4'"
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.vh15_kiem
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs]
+    expected: "exit 0; ma trận viết trước 5 dòng '✔ VH15-AC-5 kiem <ổn định|vắng|số phiên bản còn tệp|số phiên bản tệp vắng|plist vắng>' — plist sinh bằng vePlist thật, mỗi dòng ghim câu in (`node: <đường> — ổn định` · `— HỎNG: không chạy được` · `— mang số phiên bản` · `— HỎNG: không chạy được` · `plist: vắng`) và mã (0 · 1 · 1 · 1 · 1); bốn ca thoát 1 in «chạy lại cai»; launchctl print giả luôn báo đã nạp; '✔ VH15-AC-5 bộ đọc = plutil -extract ProgramArguments.0' trên macOS (Linux: ca bỏ qua có lý do 'không có plutil'); should-NOT-fire: '✖ VH15-AC-5'"
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.vh15_cay_node
+    paths: [scripts/canh-bao-day/cai.mjs, scripts/canh-bao-day/node-on-dinh.test.mjs, _acceptance/canh-bao-day-node-on-dinh/probes/cay-node.mjs]
+    expected: "exit 0; dòng 'cay-node: bản không cấy xanh'; bảng 5 vế viết trước (execPath, realpath, bỏ từ chối, kiem bỏ xem node, PATH đã giải), mỗi vế 'đỏ — <câu đỏ chứa «số phiên bản» hoặc «không chạy được»>'; dòng cuối 'cay-node: 5/5 vế đỏ gọi tên, 0 sống'; chiều đỏ: một vế sống hay đỏ không gọi tên → exit 1 và dòng 'SỐNG' hoặc 'ĐỎ KHÔNG TÊN' kèm tên vế"
+  - id: E7
+    criterion: AC-7
+    executor: judgment
+    inputs: [docs/ops/canh-bao-day.md, _acceptance/canh-bao-day-node-on-dinh/ho-so-ap.md]
+    question: "Đọc hai tệp: runbook có mục «Nâng node trên máy thu» nói chạy kiem sau khi nâng và chạy lại cai khi dòng node khác «ổn định» không; hồ sơ áp có đủ năm thứ (lệnh áp từ main qua tin GIAO cho ZV sau lời riêng của Mạnh, chạy thử bằng cai.mjs ve nêu ProgramArguments[0] mong đợi, sao lưu plist cũ, cách lùi, lệnh kiểm sau đọc ProgramArguments[0] trên máy thu và chờ một dòng log mới trong 5′) không; có câu nào bảo agent tự nạp launchd, nâng node hay đọc token không?"
+    expected: "PASS khi runbook có mục ấy với hai ý, hồ sơ đủ năm thứ, và không câu nào giao việc cần lời riêng cho agent tự làm; FAIL nêu tệp và chỗ thiếu"
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.vh15_vh1b_khong_lui
+    paths: [scripts/canh-bao-day/**, scripts/lib/canh-bao/**, _acceptance/canh-bao-day-node-on-dinh/probes/vh1b-khong-lui.mjs]
+    expected: "exit 0; dòng 'vh1b-khong-lui: cơ sở origin/main <sha> · <n> ca'; 'tập tên ca bằng nhau'; '0 skip, 0 todo'; 'không ca nào ít assert hơn cơ sở'; 'node --test cai.test.mjs: fail 0'; chiều đỏ: bản chép đổi tên một ca, đánh skip một ca, hay bớt một assert → exit 1 và dòng nêu tên ca"
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.vh15_launchd_m5
+    long_running: 20
+    paths: [scripts/canh-bao-day/cai.mjs, _acceptance/canh-bao-day-node-on-dinh/probes/launchd-m5.sh]
+    expected: "exit 0 trên M5 (darwin) khi có lời riêng của Mạnh (Hỏi-2): 'launchd-m5: lượt một ghi log'; 'đổi symlink, xoá bản cũ'; 'lượt kế ghi log trong <giây>s (≤ 330)'; 'đã bootout, launchctl print không còn nhãn'; 'thư mục tạm đã xoá'; chiều đỏ cùng lệnh: '--doi-chung-da-giai' (plist mang đường đã giải) → không có dòng log mới sau 330s, script in 'đối chứng đỏ: không dòng mới' và vẫn thoát 0 vì đó là kỳ vọng của đối chứng; máy không phải darwin hay thiếu cờ cho phép → exit 2 'không chạy ở đây'"

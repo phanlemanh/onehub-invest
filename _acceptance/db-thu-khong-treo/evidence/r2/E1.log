@@ -1,0 +1,16 @@
+$ bash _acceptance/db-thu-khong-treo/probes/dtt.sh 1 4
+# sha 5a18a3257eafb15da2fe186aeaaf7972b0b92f55 · bắt đầu 2026-12-04T07:54:08.576Z · tải 2.41
+✔ DTT-AC-1 đối chứng đỏ: bản cũ mở cùng lúc, một DB đỏ ETIMEDOUT (cấy) → kết nối mở muộn không ai đóng, treo (12208.0425ms)
+✔ DTT-AC-1 mở cùng lúc trên bản mới, lần 1: xanh, tự thoát (957.865792ms)
+✔ DTT-AC-1 mở cùng lúc trên bản mới, lần 2: xanh, tự thoát (937.211709ms)
+✔ DTT-AC-1 mở cùng lúc trên bản mới, lần 3: xanh, tự thoát (974.88325ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15130.133958
+
+__EXIT=0 · 15.2s

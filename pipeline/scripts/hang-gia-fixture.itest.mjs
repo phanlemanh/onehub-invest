@@ -1,23 +1,20 @@
 // hang-gia-fixture.itest.mjs — fixture dùng chung của phép đo CG9 bang-hang-gia-m2 cho các ca xuyên lớp (app/tests/hang-gia-doc.test.tsx):
 // DB thử trống dựng từ db/migrations của nhánh (db-thu-dbv.mjs), tin viết trước, không gọi mã của hàng để tính kỳ vọng.
-import pg from "pg";
+import { khoDbThu } from "./db-thu-dbv.mjs";
 
-import { MAY_CHU, taoDbThu, xoaDbThu } from "./db-thu-dbv.mjs";
-
+export { khoDbThu };
 export const M = 1_000_000;
 export const A = (w) => `cg9-${w}`;
 
-/** Mở một DB thử mới (đóng bằng `dong`). `hetSo: 103` = DB chưa có 104. */
-export async function moDb(ten, opts = {}) {
-  const url = await taoDbThu(ten, opts);
-  const c = new pg.Client({ connectionString: url ?? `${MAY_CHU}/${ten}` });
-  await c.connect();
+/** Mở một DB thử mới trong `kho` (đóng bằng `kho.dong()`). `hetSo: 103` = DB chưa có 104. */
+export async function moDb(kho, ten, opts = {}) {
+  const c = await kho.noi(await kho.tao(ten, opts));
   await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ('cg9-tinh', NULL, 'market', 'Tỉnh thử', 'vn')`);
   for (const w of ["a1", "a2", "a3", "a4"]) {
     await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, 'cg9-tinh', 'submarket', $2, 'vn')`,
       [A(w), `Phường ${w}`]);
   }
-  return { c, dong: async () => { await c.end().catch(() => {}); await xoaDbThu(ten); } };
+  return { c };
 }
 
 let nNgay = 0;
