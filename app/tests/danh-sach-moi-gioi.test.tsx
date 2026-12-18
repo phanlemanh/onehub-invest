@@ -7,7 +7,7 @@
 // getSessionUser); chiều đỏ của thành phần là bản chép tệp component đổi đúng một chỗ.
 // Bộ này chạm DB: chạy trên DB lượt M5 (luật kho), không trên DB chung của máy thu.
 import "./danh-sach-moi-gioi-url.test"
-import React, { isValidElement, type ReactElement, type ReactNode } from "react"
+import React, { isValidElement, Suspense, type ReactElement, type ReactNode } from "react"
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -811,4 +811,126 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
   // Chiều đỏ 3: giữ ?q= cho viewer trên đường NG1.
   await kiemViewerKhongTim(m)
   await assert.rejects(kiemViewerKhongTim(await banDot([['q: xem ? loc.q : ""', "q: loc.q"]])), /DSM-AC-7 viewer dò được bằng chữ tìm/)
+})
+
+// ---------- Sheet qua page thật (DSM-AC-6 phần máy chủ), vùng tự bắt lỗi (DSM-AC-8) ----------
+
+type El = ReactElement<Record<string, unknown>>
+/** Tìm phần tử đầu tiên có hàm dựng mang tên `ten`, đi qua children và mọi prop là phần tử (hangSo, danhSach của PeopleView). */
+function timTen(node: unknown, ten: string): El | null {
+  if (Array.isArray(node)) {
+    for (const c of node) {
+      const r = timTen(c, ten)
+      if (r) return r
+    }
+    return null
+  }
+  if (!isValidElement(node)) return null
+  const el = node as El
+  if (typeof el.type === "function" && el.type.name === ten) return el
+  for (const v of Object.values(el.props)) {
+    const r = timTen(v, ten)
+    if (r) return r
+  }
+  return null
+}
+const goi = async (el: El) => (await (el.type as (p: unknown) => unknown)(el.props)) as ReactNode
+/** Phần tử PeopleView mà nội dung (thật hay bản chép) trả cho page thật. */
+async function viewQua(role: string, sp: Record<string, string>, noiDung?: ContentMod["PeopleContent"]): Promise<El> {
+  const mod = await banChep<PageMod>("src/app/ops/people/page.tsx", [STUB])
+  const { PeopleContent } = await import("../src/components/ops/people/people-content")
+  g.__DSM_NGUOI = user(role)
+  const el = timPhanTu(await mod.default({ searchParams: Promise.resolve(sp) }), PeopleContent)
+  assert.ok(el, "DSM page không trao PeopleContent")
+  return (await (noiDung ?? PeopleContent)(el.props as never)) as El
+}
+/** PeopleSheet mà vùng danh sách dựng cho `?person=`; null khi không mở. */
+async function sheetQua(role: string, sp: Record<string, string>, noiDung?: ContentMod["PeopleContent"]): Promise<El | null> {
+  const vds = timTen(await viewQua(role, sp, noiDung), "VungDanhSach")
+  assert.ok(vds, "DSM thiếu vùng danh sách")
+  const sn = timTen(await goi(vds), "SheetNguoi")
+  return sn ? ((await goi(sn)) as El | null) : null
+}
+
+async function kiemSheet(noiDung?: ContentMod["PeopleContent"]) {
+  const thu = maTrenTrang(await quaPage(ADMIN, { source: "S03" }))
+  const href = (k: string) => `/ops/people?source=S03&person=${k}`
+  const s = await sheetQua(ADMIN, { source: "S03", person: thu[1] }, noiDung)
+  assert.ok(s, "DSM-AC-6 ?person= không mở sheet")
+  const than = s.props.children as ReactElement<{ partyKey: string; source: string }>
+  assert.equal(s.props.partyKey, thu[1], "DSM-AC-6 sheet mở sai người")
+  assert.equal(than.props.partyKey, thu[1], "DSM-AC-6 sheet mở sai người")
+  assert.equal(than.props.source, "S03", "DSM-AC-6 sheet sai nguồn")
+  assert.equal(s.props.sau, href(thu[2]), "DSM-AC-6 j không trỏ người kế")
+  assert.equal(s.props.truoc, href(thu[0]), "DSM-AC-6 k không trỏ người trước")
+  assert.equal(s.props.dong, "/ops/people?source=S03", "DSM-AC-6 đóng sheet không về danh sách")
+}
+
+test("DSM-AC-6 sheet qua page thật: đúng người, j, k theo thứ tự trang, biên, người ngoài trang, khoá không có", async () => {
+  await kiemSheet()
+  const thu = maTrenTrang(await quaPage(ADMIN, { source: "S03" }))
+  const dau = await sheetQua(ADMIN, { source: "S03", person: thu[0] })
+  assert.equal(dau?.props.truoc, null, "DSM-AC-6 người đầu trang có «trước»")
+  const cuoi = await sheetQua(ADMIN, { source: "S03", person: thu[thu.length - 1] })
+  assert.equal(cuoi?.props.sau, null, "DSM-AC-6 người cuối trang có «kế»")
+  const ngoai = await sheetQua(ADMIN, { source: "S03", person: E3.A })
+  assert.equal((ngoai?.props.children as ReactElement<{ source: string }> | undefined)?.props.source, "S06", "DSM-AC-6 người ngoài trang sai nguồn")
+  assert.ok(ngoai && ngoai.props.truoc === null && ngoai.props.sau === null, "DSM-AC-6 người ngoài trang có j, k")
+  assert.equal(await sheetQua(ADMIN, { source: "S03", person: K(999) }), null, "DSM-AC-6 khoá không có mà mở sheet")
+  assert.equal(await sheetQua(ADMIN, { source: "S03" }), null, "DSM-AC-6 không có ?person= mà mở sheet")
+  const v = await sheetQua("viewer", { source: "S03", person: thu[1] })
+  assert.equal(v?.props.ten, null, "DSM-AC-6 viewer thấy tên ở đầu sheet")
+  assert.equal((v?.props.children as ReactElement<{ xem: boolean }> | undefined)?.props.xem, false, "DSM-AC-6 viewer nhận hồ sơ có quyền xem")
+  const dot = await banChep<ContentMod>("src/components/ops/people/people-content.tsx", [
+    ["<PersonBody partyKey={partyKey}", "<PersonBody partyKey={rows[0]?.partyKey ?? partyKey}"],
+  ])
+  await assert.rejects(kiemSheet(dot.PeopleContent), /DSM-AC-6 sheet mở sai người/)
+})
+
+/** Câu hàng số ném lỗi trong lúc `fn` chạy (khớp đúng cột cuối của câu `hangSo`). */
+async function voiLoiHangSo<T>(fn: () => Promise<T>): Promise<T> {
+  const { pool } = await import("../src/lib/db")
+  const goc = pool.query.bind(pool)
+  ;(pool as unknown as { query: unknown }).query = (text: unknown, ...rest: unknown[]) => {
+    if (typeof text === "string" && text.includes('AS "chuaCoSo"')) return Promise.reject(new Error("hàng số giả hỏng"))
+    return (goc as (...a: unknown[]) => unknown)(text, ...rest)
+  }
+  try {
+    return await fn()
+  } finally {
+    ;(pool as unknown as { query: unknown }).query = goc
+  }
+}
+async function kiemLoiHangSo(noiDung?: ContentMod["PeopleContent"]) {
+  const lanh = maTrenTrang(await quaPage(ADMIN, { source: "S03" }))
+  const h = await voiLoiHangSo(() => quaPage(ADMIN, { source: "S03" }, noiDung))
+  const so = vungCua(h, "hang-so")
+  assert.ok(so.includes("Không tải được hàng số") && so.includes("Thử lại"), "DSM-AC-8 hàng số lỗi thiếu «Thử lại» tại chỗ")
+  assert.deepEqual(maTrenTrang(h), lanh, "DSM-AC-8 lỗi hàng số làm mất bảng")
+}
+
+test("DSM-AC-8 hai vùng tự bắt lỗi, khung chờ riêng, lọc không khớp, danh bạ rỗng", async () => {
+  const { HangSoSkeleton, DanhSachSkeleton } = await import("../src/components/ops/people/people-skeleton")
+  const view = await viewQua(ADMIN, { source: "S03" })
+  const hs = view.props.hangSo as El
+  const dsv = view.props.danhSach as El
+  assert.ok(hs.type === Suspense && (hs.props.fallback as El).type === HangSoSkeleton, "DSM-AC-8 hàng số thiếu ranh Suspense riêng")
+  assert.ok(dsv.type === Suspense && (dsv.props.fallback as El).type === DanhSachSkeleton, "DSM-AC-8 danh sách thiếu ranh Suspense riêng")
+  await kiemLoiHangSo()
+  const rong = await quaPage(ADMIN, { source: "S05", brokers: "1" })
+  assert.ok(chu(rong).includes("Không có người khớp bộ lọc"), "DSM-AC-8 lọc không khớp thiếu trạng thái rỗng")
+  assert.ok(vungCua(rong, "danh-sach").includes('href="/ops/people"'), "DSM-AC-8 «Xoá lọc» không về /ops/people")
+  const { LENH_DUNG } = await import("../src/components/ops/people/people-text")
+  await sc.query(`ALTER TABLE parties RENAME TO parties_day; CREATE TABLE parties (LIKE parties_day INCLUDING ALL)`)
+  try {
+    const h = await quaPage(ADMIN, {})
+    assert.ok(h.includes(LENH_DUNG) && !/data-people-mo="pty_/.test(h), "DSM-AC-8 danh bạ rỗng thiếu lệnh dựng")
+  } finally {
+    await sc.query(`DROP TABLE parties; ALTER TABLE parties_day RENAME TO parties`)
+  }
+  // Chiều đỏ: bảng đọc chung với hàng số (một ranh lỗi) → lỗi hàng số làm mất bảng.
+  const dot = await banChep<ContentMod>("src/components/ops/people/people-content.tsx", [
+    ["const v = await layVung(() => danhSachMoiGioi(loc, xem))", "const v = await layVung(async () => (await hangSo(loc), danhSachMoiGioi(loc, xem)))"],
+  ])
+  await assert.rejects(kiemLoiHangSo(dot.PeopleContent), /DSM-AC-8 lỗi hàng số làm mất bảng/)
 })

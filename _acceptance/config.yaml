@@ -401,7 +401,7 @@ executors:
     can_gia_tot_ten_invest: "cd app && node --import tsx --test --test-name-pattern=CGB-AC-6 tests/tin-rao-cong-khai.test.tsx"   # can-gia-tot-sua-ba-loi AC-6 — tên trên cổng Invest, lược đồ tạm, route và vùng máy chủ thật
     can_gia_tot_doi_chieu: "cd app && node --import tsx --test tests/can-gia-tot-doi-chieu.test.tsx"   # can-gia-tot-biet-can AC-8 — DB máy thu chỉ đọc
     danh_ba_ops: "cd app && node --import tsx --test tests/danh-ba-nguoi-tren-ops.test.tsx"   # danh-ba-nguoi-tren-ops — /ops/people trên lược đồ tạm có 055, page thật, vai giả
-    ds_moi_gioi: "cd app && node --import tsx --test tests/danh-sach-moi-gioi.test.tsx"   # danh-sach-moi-gioi E1–E8 — /ops/people trên lược đồ tạm có 055, 079, hai bảng NG1, page thật, vai giả
+    ds_moi_gioi: "cd app && node --import tsx --test --test-concurrency=1 tests/danh-sach-moi-gioi.test.tsx tests/danh-sach-moi-gioi-sheet.test.tsx"   # danh-sach-moi-gioi E1–E8 — /ops/people trên lược đồ tạm có 055, 079, hai bảng NG1, page thật, vai giả
     ho_so_360: "cd app && bash ../db/db-thu.sh oneinvest_suite_ng2 --chay node --import tsx --test --test-concurrency=1 tests/ho-so-360-nguoi.test.tsx"   # ho-so-360-nguoi E1–E8 — /ops/people/[partyKey] trên lược đồ tạm có 055, 079, hai bảng NG1, page thật, vai giả; trên DB của riêng lượt
     danh_ba_doi_chieu: "cd app && node --import tsx --test tests/danh-ba-nguoi-doi-chieu.test.tsx"   # danh-ba-nguoi-tren-ops E15 — đối chiếu chỉ-đọc trên DB máy thu :5433 (READ ONLY), chỉ in số
     anh_goc: "cd app && node --import tsx --test tests/anh-goc-qua-may-chu.test.tsx"   # anh-goc-qua-may-chu — ?media= qua máy chủ: bộ lấy ảnh giả, lược đồ tạm có bảng media, ma trận vai và lỗi nguồn

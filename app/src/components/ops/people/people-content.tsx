@@ -5,13 +5,16 @@ import type { User } from "@/lib/auth"
 import { localOnlyTable } from "@/lib/ops-queries"
 import { xemNoiDungTin } from "@/lib/ops-access"
 import { danhBaTongQuan, danhSachNguoi, type LocNguoi } from "@/lib/ops/people"
-import { layVung } from "@/lib/ops/people-ho-so"
+import { hoSoDau, layVung } from "@/lib/ops/people-ho-so"
 import { chuanHoaLoc, coNg1, danhSachMoiGioi, hangSo, mucLocDuAn, mucLocKhu, type LocChuan } from "@/lib/ops/people-loc"
-import { LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
+import { hrefLoc, LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
 import type { SourceNameEntry } from "@/lib/mask-source-names"
 import { getSourceNameEntries } from "@/lib/source-roles"
 
 import { hangMoiGioi, hangNguoi } from "./people-rows"
+import type { HangMoiGioi } from "./people-text"
+import { PersonBody } from "./person-body"
+import { PeopleSheet } from "./people-sheet"
 import { DanhSachSkeleton, HangSoSkeleton } from "./people-skeleton"
 import { PeopleStats } from "./people-stats"
 import { DanhSachMoiGioi, PeopleView } from "./people-view"
@@ -102,7 +105,11 @@ export async function VungHangSo({ loc, toanBo }: { loc: LocChuan; toanBo: boole
   )
 }
 
-/** Vùng danh sách (AC-5, AC-6, AC-8): đọc riêng, áp quyền xem ở máy chủ, lỗi thì «Thử lại» trong Frame. */
+/**
+ * Vùng danh sách (AC-5, AC-6, AC-8): đọc riêng, áp quyền xem ở máy chủ, lỗi thì «Thử lại» trong Frame. `?person=` mở sheet xem
+ * nhanh người ấy cạnh bảng: j, k đi theo thứ tự hàng của trang đang thấy; người mở bằng link không nằm trong trang thì đọc
+ * nguồn từ danh bạ và không có j, k; khoá không có hay đã gộp thì không mở.
+ */
 export async function VungDanhSach({
   loc,
   xem,
@@ -123,15 +130,55 @@ export async function VungDanhSach({
     )
   }
   const ds = v.data
+  const rows = ds.rows.map((r) => hangMoiGioi(r, entries, xem))
+  const locTrang: LocMoiGioi = { ...loc, page: ds.page }
   return (
-    <DanhSachMoiGioi
-      rows={ds.rows.map((r) => hangMoiGioi(r, entries, xem))}
-      total={ds.total}
-      page={ds.page}
-      pages={ds.pages}
-      loc={{ ...loc, page: ds.page }}
-      coDiem={xem}
-      boTim={boTim}
-    />
+    <>
+      <DanhSachMoiGioi
+        rows={rows}
+        total={ds.total}
+        page={ds.page}
+        pages={ds.pages}
+        loc={locTrang}
+        coDiem={xem}
+        boTim={boTim}
+      />
+      {loc.person && <SheetNguoi partyKey={loc.person} rows={rows} loc={locTrang} xem={xem} entries={entries} />}
+    </>
+  )
+}
+
+async function SheetNguoi({
+  partyKey,
+  rows,
+  loc,
+  xem,
+  entries,
+}: {
+  partyKey: string
+  rows: HangMoiGioi[]
+  loc: LocMoiGioi
+  xem: boolean
+  entries: SourceNameEntry[]
+}) {
+  const i = rows.findIndex((r) => r.partyKey === partyKey)
+  const hang = i >= 0 ? rows[i] : null
+  const dau = hang ? null : await layVung(() => hoSoDau(partyKey))
+  const source = hang?.source ?? (dau?.ok && dau.data && !dau.data.nguoiCuoi ? dau.data.source : null)
+  if (!source) return null
+  const toi = (j: number) => (j >= 0 && j < rows.length ? hrefLoc(loc, { person: rows[j].partyKey }) : null)
+  return (
+    <PeopleSheet
+      partyKey={partyKey}
+      ten={hang?.ten ?? null}
+      source={source}
+      viTri={i}
+      tong={rows.length}
+      truoc={i >= 0 ? toi(i - 1) : null}
+      sau={i >= 0 ? toi(i + 1) : null}
+      dong={hrefLoc(loc, { person: null })}
+    >
+      <PersonBody partyKey={partyKey} source={source} xem={xem} entries={entries} loc={{ tt: "tat-ca", trang: 1 }} />
+    </PeopleSheet>
   )
 }
