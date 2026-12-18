@@ -662,6 +662,12 @@ test("DSM-AC-5 trang: thứ tự của máy chủ, nhãn «Xếp theo điểm th
   assert.ok(theoX.includes(XEP_THEO_KHU), "DSM-AC-5 lọc khu thiếu nhãn «Xếp theo điểm theo khu»")
   assert.ok((await quaPage(ADMIN, { source: "S07", project: DU_AN.P })).includes(XEP_THEO_KHU), "DSM-AC-5 lọc dự án thiếu nhãn")
   assert.ok(!(await quaPage(ADMIN, { source: "S07", area: "unknown" })).includes(XEP_THEO_KHU), "DSM-AC-5 chưa biết khu không theo khu")
+  // «Chưa biết khu» cùng dự án: nhãn không nói «theo khu», trang báo đã bỏ lọc dự án, tập và thứ tự như chỉ «Chưa biết khu».
+  const { BO_DU_AN } = await import("../src/components/ops/people/people-text")
+  const cbDa = await quaPage(ADMIN, { source: "S07", area: "unknown", project: DU_AN.P })
+  assert.ok(!cbDa.includes(XEP_THEO_KHU), "DSM-AC-5 chưa biết khu cùng dự án vẫn ghi xếp theo khu")
+  assert.ok(chu(cbDa).includes(BO_DU_AN), "DSM-AC-5 chưa biết khu cùng dự án bỏ lọc dự án mà không báo")
+  assert.deepEqual(maTrenTrang(cbDa), maTrenTrang(await quaPage(ADMIN, { source: "S07", area: "unknown" })), "DSM-AC-5 chưa biết khu cùng dự án sai tập")
   const loi = chu(hangCua(khongLoc, E5.R1))
   assert.match(loi, /hoạt động \d/, "DSM-AC-5 lời giải thiếu thành phần hoạt động")
   assert.match(loi, /liên hệ \d/, "DSM-AC-5 lời giải thiếu thành phần liên hệ")

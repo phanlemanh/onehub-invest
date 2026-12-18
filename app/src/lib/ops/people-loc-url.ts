@@ -90,5 +90,12 @@ export function hrefLoc(loc: LocMoiGioi, doi: Partial<LocMoiGioi> = {}): string 
 
 /** Có lọc khu (phường, thị trường) hay dự án — khi đó thứ tự là «Điểm theo khu». «Chưa biết khu» không tính. */
 export function locTheoKhu(loc: Pick<LocMoiGioi, "area" | "project">): boolean {
-  return (loc.area !== null && loc.area !== KHU_CHUA_BIET) || loc.project !== null
+  // «Chưa biết khu» không đi cùng lọc dự án (`boLocDuAn`): danh sách xếp theo điểm, không theo khu.
+  if (loc.area === KHU_CHUA_BIET) return false
+  return loc.area !== null || loc.project !== null
+}
+
+/** «Chưa biết khu» cùng một dự án: lọc dự án bị bỏ — trang phải nói ra, không bỏ lặng lẽ. */
+export function boLocDuAn(loc: Pick<LocMoiGioi, "area" | "project">): boolean {
+  return loc.area === KHU_CHUA_BIET && loc.project !== null
 }

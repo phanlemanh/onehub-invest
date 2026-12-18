@@ -7,7 +7,7 @@ import { xemNoiDungTin } from "@/lib/ops-access"
 import { danhBaTongQuan, danhSachNguoi, type LocNguoi } from "@/lib/ops/people"
 import { hoSoDau, layVung } from "@/lib/ops/people-ho-so"
 import { chuanHoaLoc, coNg1, danhSachMoiGioi, hangSo, mucLocDuAn, mucLocKhu, type LocChuan } from "@/lib/ops/people-loc"
-import { hrefLoc, LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
+import { boLocDuAn, hrefLoc, LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
 import type { SourceNameEntry } from "@/lib/mask-source-names"
 import { getSourceNameEntries } from "@/lib/source-roles"
 
@@ -93,7 +93,7 @@ async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
       }
       danhSach={
         <Suspense fallback={<DanhSachSkeleton />}>
-          <VungDanhSach loc={locC} xem={xem} entries={entries} boTim={boTim} />
+          <VungDanhSach loc={locC} xem={xem} entries={entries} boTim={boTim} boDuAn={boLocDuAn(loc)} />
         </Suspense>
       }
     />
@@ -126,11 +126,13 @@ export async function VungDanhSach({
   xem,
   entries,
   boTim,
+  boDuAn = false,
 }: {
   loc: LocChuan
   xem: boolean
   entries: SourceNameEntry[]
   boTim: boolean
+  boDuAn?: boolean
 }) {
   const v = await layVung(() => danhSachMoiGioi(loc, xem))
   if (!v.ok) {
@@ -153,6 +155,7 @@ export async function VungDanhSach({
         loc={locTrang}
         coDiem={xem}
         boTim={boTim}
+        boDuAn={boDuAn}
       />
       {loc.person && <SheetNguoi partyKey={loc.person} rows={rows} loc={locTrang} xem={xem} entries={entries} />}
     </>

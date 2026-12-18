@@ -17,6 +17,7 @@ export type HangNguoi = {
 
 export const AN_VOI_VIEWER = "Ẩn với vai Người xem"
 export const LENH_DUNG = "node pipeline/dung-nguoi.mjs"
+export const BO_DU_AN = "Lọc «Chưa biết khu» không đi cùng lọc dự án — danh sách dưới đây bỏ lọc dự án và xếp theo điểm tiềm năng."
 export const BO_TIM = "Tìm theo tên, tài khoản hay SĐT chỉ dành cho vai Vận hành — danh sách dưới đây không lọc theo chữ tìm."
 
 /** Ngày lịch «YYYY-MM-DD» (cột `date` của NG1: không có giờ, không có múi) để hiển thị; không đọc được → «—». */

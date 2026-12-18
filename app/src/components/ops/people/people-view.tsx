@@ -19,7 +19,7 @@ import { hrefLoc, type LocMoiGioi } from "@/lib/ops/people-loc-url"
 import { PeopleFilter } from "./people-filter"
 import { PeopleFilters } from "./people-filters"
 import { PeopleMoiGioiTable } from "./people-moi-gioi-table"
-import { BO_TIM, CHUA_CO_NG1, CHUA_CO_NG1_MO, chuaAiKhop, LENH_DUNG, XEP_THEO_KHU, type HangMoiGioi, type HangNguoi } from "./people-text"
+import { BO_DU_AN, BO_TIM, CHUA_CO_NG1, CHUA_CO_NG1_MO, chuaAiKhop, LENH_DUNG, XEP_THEO_KHU, type HangMoiGioi, type HangNguoi } from "./people-text"
 import { PeopleTable } from "./people-table"
 
 /**
@@ -277,6 +277,7 @@ export function DanhSachMoiGioi({
   loc,
   coDiem,
   boTim,
+  boDuAn = false,
 }: {
   rows: HangMoiGioi[]
   total: number
@@ -285,6 +286,8 @@ export function DanhSachMoiGioi({
   loc: LocMoiGioi
   coDiem: boolean
   boTim: boolean
+  /** «Chưa biết khu» cùng dự án: báo đã bỏ lọc dự án. */
+  boDuAn?: boolean
 }) {
   const hrefNguoi = useCallback((k: string) => hrefLoc({ ...loc, page }, { person: k }), [loc, page])
   return (
@@ -293,6 +296,11 @@ export function DanhSachMoiGioi({
         {boTim && (
           <p className="text-muted-foreground text-sm" data-people-bo-tim="">
             {BO_TIM}
+          </p>
+        )}
+        {boDuAn && (
+          <p className="text-muted-foreground text-sm" data-people-bo-du-an="">
+            {BO_DU_AN}
           </p>
         )}
         {total === 0 ? <LocRongMoiGioi source={loc.source} /> : <PeopleMoiGioiTable rows={rows} coDiem={coDiem} hrefNguoi={hrefNguoi} />}

@@ -108,7 +108,8 @@ export async function chuanHoaLoc(loc: LocMoiGioi, xem: boolean, q: Q = pool): P
     loaiKhu = loai === "submarket" ? "phuong" : loai === "market" ? "thi_truong" : null
     if (!loaiKhu) area = null
   }
-  let project = loc.project
+  // «Chưa biết khu» không đi cùng lọc dự án (boLocDuAn): bỏ dự án ở đây để mọi câu, nhãn và URL theo cùng một lọc.
+  let project = loaiKhu === "chua_biet" ? null : loc.project
   if (project) {
     const { rows } = await q.query(`SELECT 1 FROM asset_nodes WHERE id = $1::bigint`, [project])
     if (!rows.length) project = null

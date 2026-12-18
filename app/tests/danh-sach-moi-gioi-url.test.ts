@@ -47,5 +47,6 @@ test("DSM-URL «Điểm theo khu» chỉ khi lọc khu có thật hay dự án, 
   assert.equal(locTheoKhu({ area: "vn-hanoi-x", project: null }), true)
   assert.equal(locTheoKhu({ area: null, project: "7" }), true)
   assert.equal(locTheoKhu({ area: "unknown", project: null }), false)
+  assert.equal(locTheoKhu({ area: "unknown", project: "7" }), false, "DSM-AC-5 chưa biết khu cùng dự án không xếp theo khu")
   assert.equal(locTheoKhu({ area: null, project: null }), false)
 })
