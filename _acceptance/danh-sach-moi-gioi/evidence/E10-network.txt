@@ -1,0 +1,15 @@
+# playwright-cli khong co lenh network; thay bang log dev server + console trinh duyet
+## dev server: dem ma trang thai
+  10 200
+   2 303
+## dong khac 200
+ POST /login 303 in 42ms (next.js: 0.5ms, application-code: 41ms)
+ POST /login 303 in 35ms (next.js: 0.5ms, application-code: 35ms)
+## console
+[    7230ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people:0
+[    5326ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people?area=vn-hcmc-tan-son-nhi&contact=verified:0
+[   20886ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people?area=vn-hcmc-tan-son-nhi&contact=verified&person=pty_01M65VVSV8CJ5ZBYD9VA87SN5D:0
+[    5502ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people?area=vn-hcmc-tan-son-nhi&contact=inferred:0
+[    5185ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people?area=vn-hcmc-tan-son-nhi&contact=verified:0
+[    5135ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people:0
+[    5458ms] [WARNING] The resource http://localhost:3456/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3456/ops/people:0
