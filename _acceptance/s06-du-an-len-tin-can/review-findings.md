@@ -1,62 +1,38 @@
-# Review findings: s06-du-an-len-tin-can (round 1)
+# Review findings: s06-du-an-len-tin-can (round 2)
 
 ## Trong hợp đồng
 
-- **Ca chiều đỏ AC-8 luôn hỏng: regex của assert.rejects không bao giờ khớp lỗi thật**
-  file: `pipeline/tests/du-an-can.itest.mjs:371`
+- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): E5 xác nhận «lượt hai 0 ô» chỉ bằng dòng stdout mà resolve tự in**
+  AC: AC-5
+  file: `pipeline/scripts/do-du-an-can.mjs:84`
   severity: medium
-  AC: AC-8
-  source: bugs
-  detail: Ca chiều đỏ gọi `assert.rejects(kiemCongTac(tep), /công tắc tắt|DS2-AC-8 công tắc tắt mà đổi ô/)`. Bản sao đột biến bỏ dòng kiểm công tắc, nên lượt đầu in «Stage A: điền dự án N căn · …» thay cho dòng «công tắc tắt». Phép assert đầu tiên bị hỏng là `assert.deepEqual(dongDuAn(r0.out), ["Stage A: dự án căn — công tắc tắt"], r0.out)` (dòng 341). Phép này truyền thông điệp tuỳ chỉnh là `r0.out`, nên `err.message` = toàn bộ stdout của resolve. Trong stdout đó không có dòng nào chứa «công tắc tắt»: dòng ấy chỉ do `dongDuAnCan` in ra khi `tat: true`, và bản đột biến đã bỏ nhánh đó. Thông điệp cũng không chứa «DS2-AC-8 công tắc tắt mà đổi ô», vì assert thứ hai không được chạy tới. Đã thử bằng Node: `assert.rejects` với RegExp so trên `String(err)` = «AssertionError [ERR_ASSERTION]: <stdout>», nên trả về «The input did not match the regular expression». Hệ quả: lệnh executor `ds2_can` (E1 E2 E3 E6 E8) đỏ ở đúng ca phải xanh, dù mã sản phẩm đúng. Cách sửa: đổi regex để khớp dòng «Stage A: điền dự án», hoặc bỏ tham số thông điệp `r0.out` ở dòng 341 để lỗi mang thông điệp mặc định có dấu vết dòng kỳ vọng.
-  rationale: Phép kiểm công tắc của AC-8 là ca đỏ của lệnh chấm ds2_can; ca này luôn đỏ nên AC-8 không có bằng chứng xanh.
-
-- **Assertion âm-tính-một-mình (hình dạng 4) và chiều đỏ không đi qua bộ đọc diff thật (hình dạng 2): thước ranh giới E4**
-  file: `pipeline/scripts/du-an-can-ranh-gioi.mjs:84`
-  severity: medium
-  AC: AC-4
   source: measurement
-  detail: Chiều xanh (dòng 104–110) chỉ kiểm `vp.length === 0`. Không có đối chứng dương nào cho thấy docDiff đã thật sự thấy các câu `UPDATE properties` có sẵn trong pipeline/lib/du-an-can.mjs, cũng không kiểm tepDoi có chứa tệp ấy. Nếu docDiff trả rỗng hay đọc sai đường dẫn, phép quét vẫn «sạch». Chiều đỏ `banPha` (dòng 84–98) không dựng «cây tạm» như AC-4 hứa: nó nối chuỗi viết tay vào `themTheoTep` trong bộ nhớ, đúng khuôn `quet` đọc, rồi gọi thẳng `quet`, bỏ qua `docDiff` (git diff -U0, cắt `+++ b/`, tệp chưa theo dõi). Vì thế lỗi ở tầng đọc diff không bao giờ làm chiều đỏ hỏng: bản phá luôn đỏ, kể cả khi bản thật bị quét rỗng.
-  rationale: AC-4 nêu rõ chiều đỏ phải dựng cây tạm thêm câu ghi bảng cấm rồi phép quét nêu đúng tệp và bảng; bản hiện tại bỏ qua bộ đọc diff nên chưa đúng lời AC.
+  detail: AC-5 và E5 hứa «lượt hai đổi 0 ô». Thước chỉ kiểm điều này bằng `kiem(r2.ma === 0 && s2 && s2.dien + s2.doi + s2.rut === 0, …)`, trong đó `s2` là số mà dienDuAnCan tự đếm (CTE `ghi`) rồi in ra. Thước không chụp project_node hay enrichment_log trước và sau lượt hai để so trên DB. Phép băm ở dòng 85 (`bamNamCot`) chỉ phủ năm cột `street, bedrooms, bathrooms, area_id, property_type`, nên cũng không thấy hai cột mà bộ này ghi. Hệ quả: nếu lượt hai vẫn ghi project_node hay nối thêm mục log mà bộ đếm báo 0, E5 vẫn xanh. Trên bản chép DB máy thu, đây chỉ là lời tự khai của chương trình, không phải đầu ra DB. Ở itest, AC-1 có so `deepEqual(await anh(m.can), sau)`, nhưng E5 thì không có phép tương đương.
+  rationale: AC-5 đòi «lượt hai đổi 0 ô» trên bản chép DB máy thu, mà phép đo chỉ tin con số chương trình tự in, không đối chiếu DB trước và sau, nên chưa chứng minh được yêu cầu này.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **--doi-chung thoát 1 khi diff thật đã có vi phạm, trùng mã thoát của «đối chứng đạt»**
-  Người dùng thấy gì: Khi bộ kiểm ranh giới tự chạy riêng, một lượt không đối chứng được có thể bị đọc nhầm là đạt. Khi chạy theo lệnh chấm chuẩn thì không bị nhầm.
-  Căn cứ: Hậu quả nhẹ vì lệnh chấm chuẩn đã chặn ca này, không mất hay lộ dữ liệu, và sửa sau vẫn rẻ.
-  file: `pipeline/scripts/du-an-can-ranh-gioi.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **--hai-phia (E7) đọc ~/.oneinvest/cloud.env vô điều kiện, bỏ qua token đã có trong biến môi trường**
-  Người dùng thấy gì: Lệnh đo số căn có dự án ở hai phía báo lỗi thiếu tệp khi người chạy chỉ đặt khoá trong môi trường. Người vận hành chỉ cần tạo tệp khoá là chạy được.
-  Căn cứ: Chỉ làm lệnh đo lỗi lúc chạy, người dùng tự gỡ được bằng cách tạo tệp cấu hình, không ảnh hưởng dữ liệu.
+- **haiPhia đọc ~/.oneinvest/cloud.env vô điều kiện nên đường dự phòng SUPABASE_MGMT_TOKEN từ biến môi trường không bao giờ dùng được**
+  Người dùng thấy gì: Trên máy không có tệp khoá cloud, lệnh đối chiếu số căn giữa máy thu và cloud báo lỗi khó hiểu thay vì dùng khoá đã đặt sẵn. Người vận hành chỉ cần đặt tệp khoá đúng chỗ rồi chạy lại.
+  Căn cứ: Chỉ ảnh hưởng một lệnh đo chỉ-đọc chưa chạy, không mất hay lộ dữ liệu, người dùng tự khắc phục được bằng cách đặt tệp khoá và chạy lại.
   file: `pipeline/scripts/do-du-an-can.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Assertion âm-tính-một-mình, thông điệp không ghim (hình dạng 4): chiều đỏ AC-8 không đo «lượt đầu đổi ô»**
-  Người dùng thấy gì: Bài thử có thể coi là đạt dù bản phá không thật sự đổi ô dữ liệu, nên khả năng bắt lỗi công tắc yếu hơn lời hứa.
-  Căn cứ: Chỉ làm bài thử bắt lỗi kém hơn, sản phẩm vẫn đúng và không có dữ liệu nào bị sai hay lộ.
-  file: `pipeline/tests/du-an-can.itest.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Tuyên quét lớp nhưng chỉ có điểm-case (hình dạng 5): chiều đỏ AC-1 chỉ ghim ô đầu tiên hỏng**
-  Người dùng thấy gì: Khi phá luật chọn dự án, bài thử chỉ báo ô hỏng đầu tiên, nên một số ô có thể hỏng mà không ai thấy ngay.
-  Căn cứ: Chỉ giảm độ phủ của bài thử, sản phẩm không sai và không ảnh hưởng người dùng.
-  file: `pipeline/tests/du-an-can.itest.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Assertion âm-tính-một-mình, không đối chứng dương (hình dạng 4): soát tên nguồn AC-6 trống rỗng**
-  Người dùng thấy gì: Phép kiểm che tên nguồn thật khi đưa dữ liệu lên cloud chưa được chứng minh là bắt được lỗi, nên kết quả sạch chưa nói chắc điều gì.
-  Căn cứ: Dữ liệu cấy không chứa tên nguồn nên không có rò rỉ thực tế; chỉ là bằng chứng yếu, bổ sung sau rẻ.
+- **Hình dạng 5 (tuyên quét LỚP nhưng chỉ có điểm-case): chiều đỏ AC-1 tuyên hai ô đỏ nhưng chỉ ghim ô đầu**
+  Người dùng thấy gì: Bài thử cố ý phá luật chọn dự án chỉ chứng minh được một trong hai ô mà mô tả hứa, nên nếu luật hỏng đúng ô còn lại thì bài thử có thể không bắt được.
+  Căn cứ: Chỉ làm bài thử bắt lỗi kém chặt hơn lời hứa, không làm sai dữ liệu của người dùng; các ô còn lại vẫn được kiểm ở ca xuôi, và bổ sung sau rẻ.
   file: `pipeline/tests/du-an-can.itest.mjs`
   severity: low
   Đề xuất: known-limits
 
-## Chưa adversarial-verify (refuter chết)
+- **Hình dạng 4 (assertion âm-tính-một-mình): chiều đỏ AC-3 bỏ bọc JOB WARN không ghim nguyên nhân thoát khác 0**
+  Người dùng thấy gì: Bài thử kiểm tra việc cảnh báo lỗi vẫn hiện có một ca đối chứng chưa chặt: nó xanh cả khi tiến trình dừng vì một lý do khác, nên có thể bỏ sót bản phá sai chỗ.
+  Căn cứ: Chỉ làm một ca đối chứng của bài thử lỏng hơn cần thiết, không ảnh hưởng dữ liệu hay chức năng người dùng thấy, và chức năng chính đã được ca xuôi kiểm riêng.
+  file: `pipeline/tests/du-an-can.itest.mjs`
+  severity: low
+  Đề xuất: known-limits
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
