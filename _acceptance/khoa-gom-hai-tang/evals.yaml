@@ -146,7 +146,7 @@ evals:
     criterion: AC-10
     executor: test
     cmd: config:executors.suite.pipeline_that
-    long_running: 90
+    long_running: 120
     paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
-    expected: "exit 0; nhánh đổi pipeline/lib/gom-tin*.mjs và pipeline/transform-zalo.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0`. Eval bàn đo thêm sau Cổng Phạm vi, không đổi tiêu chí: khai để có long_running 90 theo khuôn HT9 E3a, do1-ac9 E5 (luật GS 26/11, 30/11) — vòng 1 BLOCKED vì suite này quá 90′ khi chưa khai, vòng 2 chạy tay 2241 s."
+    expected: "exit 0; nhánh đổi pipeline/lib/gom-tin*.mjs và pipeline/transform-zalo.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0`. Eval bàn đo thêm sau Cổng Phạm vi, không đổi tiêu chí: khai để có long_running 90 theo khuôn HT9 E3a, do1-ac9 E5 (luật GS 26/11, 30/11) — vòng 1 BLOCKED vì suite này quá 90′ khi chưa khai, vòng 2 chạy tay 2241 s. Trước vòng 6 nâng 90 lên 120 (GS 18/12: suite này cần 71–74′ khi máy tải, đã làm BLOCKED hai hồ sơ khác)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
