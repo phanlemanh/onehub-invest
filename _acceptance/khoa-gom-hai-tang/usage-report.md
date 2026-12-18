@@ -81,3 +81,49 @@ wall: 3965s
 - **claude-opus-5-5**: 3 agent · 39 calls · out 22,691 · in 80 · cache_read 2,919,340 · cache_create 333,044
 - **claude-sonnet-5-5**: 4 agent · 9 calls · out 10,688 · in 18 · cache_read 217,424 · cache_create 205,633
 
+### S4 round 3 — wf_a6acb0d3-d6a (24 agent, 195,478 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 46 | 45,899 | 92 | 3,246,272 | 4383 |
+| machine:GT5_NGUON=oneinvest_may_thu bash _accept | claude-haiku-5-5 | 38 | 37,914 | 76 | 2,405,014 | 3607 |
+| review:bugs | claude-opus-5-5 | 29 | 19,495 | 60 | 5,127,696 | 197 |
+| review:measurement | claude-opus-5-5 | 13 | 11,950 | 26 | 1,601,617 | 113 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 9 | 9,544 | 18 | 388,456 | 700 |
+| synthesize:report | claude-sonnet-5-5 | 4 | 9,374 | 8 | 197,394 | 57 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 9 | 9,202 | 18 | 385,396 | 743 |
+| review:conventions | claude-opus-5-5 | 14 | 8,900 | 28 | 1,669,309 | 88 |
+| machine:GT5_NGUON=oneinvest_may_thu bash _accept | claude-haiku-5-5 | 9 | 8,888 | 18 | 383,972 | 679 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 8,163 | 6 | 108,135 | 138 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 5 | 4,540 | 10 | 182,515 | 256 |
+| triage | claude-sonnet-5-5 | 2 | 4,311 | 4 | 42,904 | 31 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 2,660 | 4 | 7,054 | 350 |
+| machine:GT5_NGUON=oneinvest_may_thu bash _accept | claude-haiku-5-5 | 3 | 2,196 | 6 | 88,672 | 65 |
+| machine:GT5_NGUON=oneinvest_may_thu bash _accept | claude-haiku-5-5 | 3 | 2,068 | 6 | 88,681 | 11 |
+| machine:GT5_NGUON=oneinvest_may_thu bash _accept | claude-haiku-5-5 | 3 | 1,996 | 6 | 88,606 | 64 |
+| refute:phan-khu.json | claude-sonnet-5-5 | 4 | 1,570 | 8 | 124,829 | 16 |
+| refute:gt5-db.mjs | claude-sonnet-5-5 | 5 | 1,330 | 10 | 178,397 | 14 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,241 | 4 | 41,516 | 27 |
+| machine:bash _acceptance/khoa-gom-hai-tang/probe | claude-haiku-5-5 | 2 | 1,206 | 4 | 76,650 | 10 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 943 | 4 | 41,514 | 7 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 891 | 4 | 41,518 | 7 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 881 | 4 | 41,556 | 50 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 316 | 4 | 36,708 | 5 |
+
+
+wall: 6634s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| baseline | 1 | 8,163 | 108,135 | 138 | 22:42:57 | 22:45:15 |
+| machine | 15 | 130,069 | 7,507,392 | 6524 | 22:42:57 | 00:31:41 |
+| review | 3 | 40,345 | 8,398,622 | 197 | 22:42:57 | 22:46:14 |
+| triage | 1 | 4,311 | 42,904 | 31 | 00:31:41 | 00:32:12 |
+| refute | 2 | 2,900 | 303,226 | 18 | 00:32:12 | 00:32:30 |
+| capture | 1 | 316 | 36,708 | 5 | 00:32:30 | 00:32:34 |
+| synthesize | 1 | 9,374 | 197,394 | 57 | 00:32:35 | 00:33:31 |
+
+- **claude-haiku-5-5**: 15 agent · 137 calls · out 130,069 · in 274 · cache_read 7,507,392 · cache_create 754,896
+- **claude-opus-5-5**: 3 agent · 56 calls · out 40,345 · in 114 · cache_read 8,398,622 · cache_create 538,020
+- **claude-sonnet-5-5**: 6 agent · 20 calls · out 25,064 · in 40 · cache_read 688,367 · cache_create 311,374
+
