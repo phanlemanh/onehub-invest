@@ -258,8 +258,8 @@ async function main() {
 
     // (e) sheet: hồ sơ người đầu danh sách «Sẵn sàng gọi · số xác minh»
     const xm = (await m.danhSachMoiGioi(await locChuan(m, { contact: "verified", brokers: true }), true)).rows[0]
-    if (!xm) console.log("(e) không có môi giới số xác minh — bỏ dựng hồ sơ")
-    else {
+    if (!xm) dung(1, "DSM-AC-9 không có môi giới số xác minh để dựng hồ sơ (vế e)")
+    {
       const { PersonBody } = await import("../src/components/ops/people/person-body")
       const loi: unknown[] = []
       const { prelude } = await prerender(

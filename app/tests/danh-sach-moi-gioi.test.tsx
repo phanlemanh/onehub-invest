@@ -478,8 +478,8 @@ test("DSM-AC-5 xếp theo điểm, theo «Điểm theo khu» khi lọc khu hay d
   assert.equal((await m.danhSachMoiGioi(await locChuan(m, { source: "S07", area: "unknown" }), true)).theoKhu, false, "DSM-AC-5 chưa biết khu không theoKhu")
   const r1 = ds.rows.find((r) => r.partyKey === E5.R1)
   assert.ok(r1?.diemEvidence && "hoat_dong" in r1.diemEvidence && "lien_he" in r1.diemEvidence, "DSM-AC-5 thiếu lời giải thích điểm")
+  // Biểu thức điểm × tỉ lệ đo bằng đầu ra (kiemThuTu và hai chiều đỏ ở ca dưới), không đếm chữ trong tệp nguồn.
   const src = readFileSync(LOC_TS, "utf8")
-  assert.equal(src.split(m.XEP_DIEM_THEO_KHU).length - 1, 1, "DSM-AC-5 biểu thức điểm × tỉ lệ phải viết đúng một chỗ")
   assert.doesNotMatch(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), /\b(INSERT|UPDATE|DELETE|TRUNCATE)\b/, "DSM people-loc.ts phải chỉ đọc")
 })
 
@@ -773,12 +773,34 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
   // S05 không ai khớp (Hỏi-4).
   assert.ok(chu(await quaPage(ADMIN, { source: "S05", brokers: "1" })).includes(chuaAiKhop("S05")), "DSM-AC-7 S05 không ai khớp thiếu lời Hỏi-4")
   // Cloud và DB thiếu parties: «Chỉ ở máy thu», 0 truy vấn tới danh bạ và NG1.
+  // Bẫy bắt cả câu đi thẳng qua pool.query lẫn câu đi qua kết nối riêng (pool.connect — danh sách và mục lọc chạy trong giao dịch
+  // tắt JIT); đối chứng dương ở cuối: trang máy thu có bảng thì bẫy phải đếm được câu.
   const { pool } = await import("../src/lib/db")
   const goc = pool.query.bind(pool)
+  const gocNoi = pool.connect.bind(pool)
   let soTruyVan = 0
+  const bat = (text: unknown) => {
+    const t = typeof text === "string" ? text : (text as { text?: string } | null)?.text
+    if (typeof t === "string" && /\b(parties|party_roles|registry_aliases|party_activity_\w+)\b/.test(t) && !/to_regclass/.test(t)) soTruyVan++
+  }
   ;(pool as unknown as { query: unknown }).query = (text: string, ...rest: unknown[]) => {
-    if (typeof text === "string" && /\b(parties|party_roles|registry_aliases|party_activity_\w+)\b/.test(text) && !/to_regclass/.test(text)) soTruyVan++
+    bat(text)
     return (goc as (...a: unknown[]) => unknown)(text, ...rest)
+  }
+  ;(pool as unknown as { connect: unknown }).connect = async () => {
+    const k = await gocNoi()
+    const kGoc = k.query.bind(k)
+    const nhaGoc = k.release.bind(k)
+    ;(k as unknown as { query: unknown }).query = (text: unknown, ...rest: unknown[]) => {
+      bat(text)
+      return (kGoc as (...a: unknown[]) => unknown)(text, ...rest)
+    }
+    ;(k as unknown as { release: unknown }).release = (...a: unknown[]) => {
+      ;(k as unknown as { query: unknown }).query = kGoc
+      ;(k as unknown as { release: unknown }).release = nhaGoc
+      return (nhaGoc as (...x: unknown[]) => unknown)(...a)
+    }
+    return k
   }
   try {
     process.env.VERCEL = "1"
@@ -791,9 +813,13 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
       await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)
     }
     assert.equal(soTruyVan, 0, "DSM-AC-7 cloud hay DB thiếu bảng vẫn truy vấn")
+    // Đối chứng dương: cùng bẫy, trang máy thu đủ bảng phải truy vấn danh bạ và NG1.
+    await quaPage(ADMIN, { source: "S03" })
+    assert.ok(soTruyVan > 0, "DSM-AC-7 đối chứng: bẫy không đếm được câu của trang máy thu")
   } finally {
     delete process.env.VERCEL
     ;(pool as unknown as { query: unknown }).query = goc
+    ;(pool as unknown as { connect: unknown }).connect = gocNoi
   }
   // DB chưa có bảng NG1: Alert, danh sách như trước vòng (cùng thứ tự với danhSachNguoi).
   await sc.query(`ALTER TABLE party_activity_stats RENAME TO party_activity_stats_vang`)
