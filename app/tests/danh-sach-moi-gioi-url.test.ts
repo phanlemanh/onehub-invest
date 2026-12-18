@@ -31,6 +31,11 @@ test("DSM-URL giá trị lạ bỏ lọc ấy, giá trị đúng giữ", () => {
     person: KHOA,
   })
   assert.equal(parseLocMoiGioi({ area: "unknown" }).area, "unknown")
+  // Khoá của Object.prototype không phải giá trị lọc liên hệ: bỏ lọc, không mang hàm hay đối tượng vào lọc.
+  for (const k of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+    assert.equal(parseLocMoiGioi({ contact: k }).contact, null, `DSM-AC-2 ?contact=${k} phải bỏ lọc`)
+    assert.equal(hrefLoc(parseLocMoiGioi({ contact: k })), "/ops/people", `DSM-AC-2 ?contact=${k} không được lên URL`)
+  }
 })
 
 test("DSM-URL đổi lọc về trang 1; mở người giữ trang; lọc tắt không lên URL", () => {

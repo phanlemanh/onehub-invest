@@ -62,7 +62,7 @@ export function parseLocMoiGioi(thamSo: ThamSoTrang): LocMoiGioi {
     area: sp.area && (sp.area === KHU_CHUA_BIET || MA_KHU.test(sp.area)) ? sp.area : null,
     project: sp.project && MA_DU_AN.test(sp.project) ? sp.project : null,
     activity: sp.activity === "active",
-    contact: (sp.contact && LIEN_HE[sp.contact]) || null,
+    contact: (sp.contact && Object.hasOwn(LIEN_HE, sp.contact) && LIEN_HE[sp.contact]) || null,
     brokers: sp.brokers === "1",
     empty: sp.empty === "show",
     person: sp.person && KHOA_NGUOI.test(sp.person) ? sp.person : null,
