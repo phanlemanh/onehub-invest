@@ -13,7 +13,7 @@ thử, sao lưu trước, cách lùi, lệnh kiểm sau. Lệch số thì dừng
 ## Phần cloud — lời riêng của Mạnh, tách khỏi chữ ký Cổng Bằng chứng
 
 Áp lên máy thu **kéo theo ghi lên cloud**: `scripts/cloud-sync.sh` chạy `pipeline/sync-cloud.mjs` mỗi lượt launchd (nhịp 15′), và
-`asset_nodes` nằm trong danh sách bảng gửi. Lượt thẻ hai đúc **136 nút ứng viên mới** (đo 18/12, `design.md`), tờ quyết đúc thêm
+`asset_nodes` nằm trong danh sách bảng gửi. Lượt thẻ hai đúc **136 nút ứng viên mới** (đo 18/12, `design.md`; chạy thử E7 trên bản chép máy thu: 140), tờ quyết đúc thêm
 nút cho mỗi dòng `duc:`; trong khoảng 15′ sau lệnh áp các nút này lên cloud và cổng Invest theo đường danh bạ có sẵn (cặp mã → nút đi
 qua `offer_registry_link`). `project_links`, `registry_aliases` không lên cloud (migration 100).
 
@@ -38,16 +38,16 @@ node noi-du-an-s06.mjs --ap --bam <băm Mạnh gõ> --nguoi <tên người gõ l
 
 Băm lệch (DB đổi giữa lúc dựng và lúc áp) thì lệnh từ chối, không ghi: dựng thẻ lại, xin lời lại với băm mới.
 
-**Số chạy thử.** Lấy từ E7 (`da7_kho`, `do-noi-s06.mjs` trên bản chép DB máy thu) — điền ở S4:
+**Số chạy thử.** Lấy từ E7 (`da7_kho`, `do-noi-s06.mjs`) chạy trên bản chép DB máy thu 18/12 dưới khoá s4, ở đầu nhánh dd42f22e sau bản sửa AC-5, thoát 0 (`evidence/E7-may-thu-20261218T080829Z.txt`, sổ `d-20261218T081114Z-20`):
 
 | Ô | Đo 18/12 (design) | Chạy thử E7 |
 |---|---|---|
-| Mã ≥10 tin trong phạm vi | 501 | điền ở S4 |
-| Mã có trạng thái sau thẻ | 501 | điền ở S4 |
-| Nút đúc mới | 136 | điền ở S4 |
-| Mã `chua_noi` do máy sau thẻ (lên tờ) | 23 | điền ở S4 |
-| Cặp `noi` lệch tỉnh | 0 | điền ở S4 |
-| Thời gian thẻ + áp | — | điền ở S4 |
+| Mã ≥10 tin trong phạm vi | 501 | 505 |
+| Mã có trạng thái sau thẻ | 501 | 505 (464 nối một lời khai · 18 nối xác minh · 17 thiếu tên · 6 thiếu xã) |
+| Nút đúc mới | 136 | 140 (0 thiếu xã cấp phường) |
+| Mã `chua_noi` do máy sau thẻ (lên tờ) | 23 | 23 |
+| Cặp `noi` lệch tỉnh | 0 | 0 |
+| Thời gian thẻ + áp | — | dựng 2,2 giây · áp 2,5 giây |
 
 Lệch với số chạy thử quá phần DB đổi tự nhiên giữa hai lần (mã mới vượt ngưỡng 10 tin) thì dừng và báo.
 
@@ -95,15 +95,15 @@ node noi-du-an-s06.mjs --ap-quyet ../state/noi-s06-to-quyet.json --bam <băm M�
 Một dòng vi phạm thì `--ap-quyet` từ chối cả tờ, nêu từng dòng và tên rào, không ghi dòng nào. Lượt thẻ chạy giữa lúc dựng tờ và lúc
 áp làm đổi lý do máy của mã thì rào `to-cu` chặn: dựng tờ lại. Áp lại đúng tờ đã áp thì in «đã áp, không đổi», thoát 0.
 
-**Số chạy thử.** Lấy từ E7 (tờ điền theo đề xuất đầu không cờ, còn lại `tu-choi:thu`) — điền ở S4:
+**Số chạy thử.** Lấy từ cùng lượt E7 của bước 1 (tờ điền theo đề xuất đầu không cờ, còn lại `tu-choi:thu`):
 
 | Ô | Chạy thử E7 |
 |---|---|
-| Dòng trên tờ (= mã `chua_noi` do máy ≥10 tin) | điền ở S4 |
-| Dòng có đề xuất | điền ở S4 |
-| `noi` · `duc` · `tu-choi` · trống | điền ở S4 |
+| Dòng trên tờ (= mã `chua_noi` do máy ≥10 tin) | 23 (probe đếm độc lập 23) |
+| Dòng có đề xuất | 13 (15 đề xuất) |
+| `noi` · `duc` · `tu-choi` · trống | 10 · 0 · 13 · 0 |
 | Mã chưa người quyết sau áp | 0 |
-| Thời gian dựng tờ + áp | điền ở S4 |
+| Thời gian dựng tờ + áp | dựng 3,2 giây · kiểm 2,1 giây · áp 2,1 giây |
 
 Tờ thật do người điền nên số từng loại sẽ khác bản chạy thử; điều phải khớp là: số dòng trên tờ = số mã `chua_noi` do máy của bước 1, và
 sau áp còn 0 mã chưa người quyết.
