@@ -4,13 +4,21 @@
 //   node noi-du-an-s06.mjs --the <tệp>                         dựng thẻ luật (chỉ đọc), dòng cuối «băm: <hex>»
 //   node noi-du-an-s06.mjs --ap --bam <hex> --nguoi <tên>      áp đúng thẻ đã xem (băm lệch → không ghi gì)
 //   node noi-du-an-s06.mjs --dao <rule_id> --nguoi <tên>       đảo cả loạt: bí danh nghỉ, trạng thái về chua_noi/dao-luat
-// Luật xếp ngả ở lib/noi-du-an-s06-lop.mjs. Áp lên DB máy thu là lời riêng của Mạnh («Áp thẻ luật S06 <băm>»).
-import { realpathSync, writeFileSync } from "node:fs";
+// DA7 noi-du-an-s06 — tờ quyết cho mã thẻ luật để chua_noi (design §2 điểm 2–5):
+//   node noi-du-an-s06.mjs --to-quyet <tệp.json>                dựng tờ (chỉ đọc) + <tệp>.md, dòng cuối «băm tờ trống: <hex>»
+//   node noi-du-an-s06.mjs --kiem-quyet <tệp.json>              rào từng dòng tờ đã điền (không ghi), dòng cuối «băm tờ đã điền: <hex>»
+//   node noi-du-an-s06.mjs --ap-quyet <tệp.json> --bam <hex> --nguoi <tên>   áp đúng tờ đã điền; một rào đỏ → không ghi dòng nào
+// Tệp tờ để ở state/ (gitignored: có mã nguồn). Luật xếp ngả ở lib/noi-du-an-s06-lop.mjs, tờ ở lib/noi-du-an-s06-quyet.mjs.
+// Áp lên DB máy thu là lời riêng của Mạnh («Áp thẻ luật S06 <băm>», «Áp tờ quyết S06 <băm>»).
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
 import { phanLop, dungThe, chuanTen, LY_DO } from "./lib/noi-du-an-s06-lop.mjs";
+import {
+  CAN_CU_NGUOI, TIEN_TO_NGUOI, TIEN_TO_XA, RAO, bamTo, deXuat, docQuyet, dongLoi, dungTo, kiemTo, laNguoiQuyet, vaoTo,
+} from "./lib/noi-du-an-s06-quyet.mjs";
 
 export const NGUON = "S06";
 export const CAN_CU = "S06-ma-nguon";
@@ -59,10 +67,14 @@ export async function docNut(client) {
      WHERE n.node_type = 'project'`)).rows;
 }
 
-async function docLink(client) {
+// Dòng project_links của mã kèm căn cứ, dấu đảo của luật trỏ tới (DA7: nhận ra quyết người) và căn cứ của luật đã đúc nút.
+export async function docLink(client) {
   const { rows } = await client.query(`
-    SELECT pl.source_project_id AS ma, pl.asset_node_id::int AS node_id, pl.status, pl.ly_do, n.catalog_tier
+    SELECT pl.source_project_id AS ma, pl.asset_node_id::int AS node_id, pl.status, pl.ly_do, pl.rule_id::int AS rule_id,
+           n.catalog_tier, r.can_cu AS luat_can_cu, r.dao_at IS NOT NULL AS luat_dao, rn.can_cu AS nut_can_cu
       FROM project_links pl LEFT JOIN asset_nodes n ON n.id = pl.asset_node_id
+      LEFT JOIN project_link_rules r ON r.id = pl.rule_id
+      LEFT JOIN project_link_rules rn ON rn.id::text = n.meta ->> 'rule_id'
      WHERE pl.source = $1`, [NGUON]);
   return new Map(rows.map((r) => [r.ma, r]));
 }
@@ -82,7 +94,12 @@ export async function dungTheLuat(client) {
   const tenNut = new Map(nut.map((n) => [n.id, n.name]));
   const ds = ma.map((m) => {
     const l = link.get(m.ma);
-    const daNoi = l?.node_id != null ? { asset_node_id: l.node_id, laUngVien: l.catalog_tier === "mot_loi_khai" } : null;
+    // Nút ứng viên «của chính mã» chỉ tính nút thẻ luật đúc; nút tờ quyết đúc bỏ cùng tờ khi đảo (DA7 AC-5).
+    const daNoi = l ? {
+      asset_node_id: l.node_id,
+      laUngVien: l.node_id != null && l.catalog_tier === "mot_loi_khai" && l.nut_can_cu !== CAN_CU_NGUOI,
+      nguoiQuyet: laNguoiQuyet(l),
+    } : null;
     const kq = phanLop(m, nut, daNoi);
     return { ma: m.ma, ten: m.ten, tinh: m.tinhTen, xa: m.xaTen, soTin: m.soTin, xaId: m.xaNhieu, kq,
       tenNut: kq.node_id != null ? tenNut.get(kq.node_id) : undefined };
@@ -119,6 +136,7 @@ export async function apTheLuat(client, { bam, nguoi, giaoDich = "rieng", _sauNu
     const link = await docLink(client);
     const biDanh = await docBiDanh(client);
     const dungRoi = (d) => {
+      if (d.kq.status === "giu") return true; // DA7: mã người quyết không đổi
       const l = link.get(d.ma);
       const a = biDanh.get(d.ma);
       if (d.kq.status === "chua_noi") return l?.status === "chua_noi" && l.ly_do === d.kq.ly_do && !a;
@@ -131,6 +149,7 @@ export async function apTheLuat(client, { bam, nguoi, giaoDich = "rieng", _sauNu
       [NGUON, CAN_CU, bam, the.ds.length, String(nguoi).trim()]);
     let daDuc = 0;
     for (const d of the.ds) {
+      if (d.kq.status === "giu") continue; // DA7: dòng và bí danh của mã người quyết giữ nguyên
       const a = biDanh.get(d.ma);
       if (d.kq.status === "chua_noi") {
         if (a) await client.query("UPDATE registry_aliases SET retired_at = now() WHERE id = $1", [a.id]);
@@ -199,6 +218,164 @@ export async function daoTheLuat(client, { ruleId, nguoi, giaoDich = "rieng", _g
   }
 }
 
+// ---- DA7: tờ quyết cho mã thẻ luật để chua_noi (design §2 điểm 2–4) ----
+// Chữ từng tin (tiêu đề + nội dung) của các mã vào tờ — nguồn của đề xuất.
+const SQL_CHU = `
+  SELECT c.payload ->> 'projectid' AS ma, concat_ws(' ', c.subject, c.payload ->> 'subject', c.payload ->> 'body') AS chu
+    FROM sale_offer_records r
+    JOIN stg_chotot_ads c ON c.list_id::text = r.originating_system_key
+   WHERE r.source = 'S06' AND r.property_type = 'apartment' AND r.retired_at IS NULL AND r.superseded_by IS NULL
+     AND c.payload ->> 'projectid' = ANY($1::text[])`;
+const SQL_KHU = `SELECT id, region_type, CASE WHEN region_type = 'market' THEN id ELSE parent_id END AS tinh
+  FROM areas WHERE id = ANY($1::text[])`;
+
+/** Nút dự án (cho đề xuất) và mọi nút có id trong ids (cho rào), kèm cấp và tỉnh của area_ids[1]. */
+async function docNutTo(client, ids = []) {
+  return (await client.query(`
+    SELECT n.id::int AS id, n.name, n.aliases, n.node_type, a.region_type,
+           CASE WHEN a.region_type = 'market' THEN a.id ELSE a.parent_id END AS tinh
+      FROM asset_nodes n LEFT JOIN areas a ON a.id = n.area_ids[1]
+     WHERE n.node_type = 'project' OR n.id = ANY($1::bigint[])`, [ids])).rows;
+}
+
+/** Hàng của tờ: mã ≥10 tin `chua_noi` do máy (vaoTo), kèm dòng project_links. */
+async function docHang(client) {
+  const ma = await docMa(client);
+  const link = await docLink(client);
+  return { ma, link, hang: ma.filter((m) => vaoTo(link.get(m.ma))) };
+}
+
+/** Dựng tờ trên dữ liệu hiện tại (chỉ đọc): { to, markdown, bam } — bam là băm tờ trống. */
+export async function dungToQuyet(client) {
+  const { link, hang } = await docHang(client);
+  const chu = new Map();
+  for (const r of (await client.query(SQL_CHU, [hang.map((m) => m.ma)])).rows) {
+    if (!chu.has(r.ma)) chu.set(r.ma, []);
+    chu.get(r.ma).push(r.chu ?? "");
+  }
+  const nut = (await docNutTo(client)).filter((n) => n.node_type === "project").map((n) => ({ ...n, coXa: n.region_type === "submarket" }));
+  return dungTo(hang.map((m) => ({
+    ma: m.ma, ten: m.ten, tinh: m.tinhTen ?? null, xa: m.xaTen ?? null, xa_id: m.xaNhieu ?? null, so_tin: m.soTin,
+    ly_do_may: link.get(m.ma).ly_do, de_xuat: deXuat({ ten: m.ten, tinh: m.tinh, chu: chu.get(m.ma) ?? [] }, nut),
+  })));
+}
+
+/** Ngữ cảnh rào: mã ≥10 tin, nút và khu được tờ nhắc tới, hàng hiện tại (mã → lý do máy). */
+async function dungNguCanh(client, to) {
+  const { ma, link, hang } = await docHang(client);
+  const qs = (Array.isArray(to?.dong) ? to.dong : []).map((d) => docQuyet(d?.quyet));
+  const idNut = qs.filter((q) => q.loai === "noi").map((q) => q.nodeId);
+  const idKhu = [...new Set([...qs.filter((q) => q.xa).map((q) => q.xa), ...ma.map((m) => m.xaNhieu).filter(Boolean)])];
+  return {
+    ma: new Map(ma.map((m) => [m.ma, m])),
+    nut: new Map((await docNutTo(client, idNut)).map((n) => [n.id, n])),
+    khu: new Map((await client.query(SQL_KHU, [idKhu])).rows.map((r) => [r.id, r])),
+    hang: new Map(hang.map((m) => [m.ma, link.get(m.ma).ly_do])),
+    link,
+  };
+}
+
+/** Rào cả tờ trên DB hiện tại, không ghi: { loi, ketQua, bam } — bam là băm tờ đã điền. */
+export async function kiemQuyet(client, to) {
+  const ctx = await dungNguCanh(client, to);
+  return { ...kiemTo(to, ctx), bam: bamTo(Array.isArray(to?.dong) ? to.dong : []) };
+}
+
+/** Lệnh áp tờ từ chối cả tờ: thông điệp nêu số dòng của tờ, từng dòng vi phạm và tên rào. */
+export class LoiTo extends Error {
+  constructor(soDong, loi) {
+    super([`ap-quyet: từ chối cả tờ — tờ ${soDong} dòng, ${loi.length} vi phạm, 0 dòng ghi`, ...loi.map((l) => `  ${dongLoi(l)}`)].join("\n"));
+    this.loi = loi;
+  }
+}
+
+/** Đọc tệp tờ JSON; hỏng → LoiTo khuon-sai cả tờ. */
+export function docTepTo(tep) {
+  try {
+    return JSON.parse(readFileSync(tep, "utf8"));
+  } catch (e) {
+    throw new LoiTo(0, [{ dong: 0, rao: RAO.khuonSai, chi: `không đọc được tờ JSON (${e.message})` }]);
+  }
+}
+
+/**
+ * Áp tờ đã điền đúng băm (design §2 điểm 2–4). Băm lệch, hay một dòng đỏ rào → LoiTo, không ghi dòng nào. Tờ đã áp (luật
+ * S06-nguoi-duyet cùng băm, chưa đảo) → { khongDoi: true }, không ghi. Ghi: một dòng project_link_rules; mỗi dòng đã điền một
+ * dòng project_links trỏ luật ấy (noi/duc → status noi + bí danh du_an/<mã>; tu-choi → chua_noi, ly_do «nguoi:<lý do>»).
+ */
+export async function apQuyet(client, { to, bam, nguoi, giaoDich = "rieng" }) {
+  if (!/^[0-9a-f]{64}$/.test(String(bam ?? ""))) throw new Error("bam-sai-khuon: cần --bam <64 hex>");
+  if (!String(nguoi ?? "").trim()) throw new Error("thieu-nguoi: cần --nguoi <tên>");
+  if (!Array.isArray(to?.dong)) throw new LoiTo(0, [{ dong: 0, rao: RAO.khuonSai, chi: "tờ không có mảng «dong»" }]);
+  const soDong = to.dong.length;
+  const bamThat = bamTo(to.dong);
+  if (bamThat !== bam) {
+    throw new LoiTo(soDong, [{ dong: 0, rao: RAO.bamLech, chi: `băm tờ đã điền ${bamThat}, băm khai ${bam} — chạy --kiem-quyet rồi xem lại` }]);
+  }
+  await moGiaoDich(client, giaoDich);
+  let ok = false;
+  try {
+    await client.query("LOCK TABLE project_links IN SHARE ROW EXCLUSIVE MODE");
+    const { rows: daAp } = await client.query(
+      `SELECT id::int FROM project_link_rules WHERE source = $1 AND can_cu = $2 AND mau_bam = $3 AND dao_at IS NULL ORDER BY id LIMIT 1`,
+      [NGUON, CAN_CU_NGUOI, bam]);
+    if (daAp.length) { ok = true; return { rule_id: daAp[0].id, khongDoi: true }; }
+    const ctx = await dungNguCanh(client, to);
+    const { loi, ketQua } = kiemTo(to, ctx);
+    if (loi.length) throw new LoiTo(soDong, loi);
+    const dien = ketQua.filter((k) => k.q.loai !== "trong");
+    if (!dien.length) { ok = true; return { rule_id: null, khongDoi: true, trong: soDong }; }
+    const { rows: [luat] } = await client.query(
+      `INSERT INTO project_link_rules (source, can_cu, mau_bam, so_ma, decided_by) VALUES ($1, $2, $3, $4, $5) RETURNING id::int`,
+      [NGUON, CAN_CU_NGUOI, bam, dien.length, String(nguoi).trim()]);
+    const biDanh = await docBiDanh(client);
+    const dem = { noi: 0, duc: 0, "tu-choi": 0 };
+    for (const { dong: so, q } of dien) {
+      const d = to.dong[so - 1];
+      const a = biDanh.get(d.ma);
+      dem[q.loai] += 1;
+      if (q.loai === "tu-choi") {
+        if (a) await client.query("UPDATE registry_aliases SET retired_at = now() WHERE id = $1", [a.id]);
+        await client.query(
+          `INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, ly_do, rule_id)
+           VALUES ($1, $2, $3, 'chua_noi', $4, $5, $6)
+           ON CONFLICT (source, source_project_id) DO UPDATE SET status = 'chua_noi', ly_do = EXCLUDED.ly_do,
+             can_cu = EXCLUDED.can_cu, rule_id = EXCLUDED.rule_id, updated_at = now()`,
+          [NGUON, d.ma, ctx.link.get(d.ma)?.node_id ?? null, CAN_CU_NGUOI, `${TIEN_TO_NGUOI}${q.lyDo}`, luat.id]);
+        continue;
+      }
+      let nodeId = q.nodeId;
+      if (q.loai === "duc") {
+        const xa = q.xa ?? ctx.ma.get(d.ma)?.xaNhieu;
+        const { rows: [n] } = await client.query(
+          `INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, catalog_tier, meta)
+           VALUES ('project', $1, $2, ARRAY[lower($1)], $3, 'mot_loi_khai', $4) RETURNING id::int`,
+          [q.ten, await slugRieng(client, q.ten), [xa], { nguon: NGUON, rule_id: luat.id }]);
+        nodeId = n.id;
+      }
+      const key = `node:${nodeId}`;
+      if (a && a.object_key !== key) await client.query("UPDATE registry_aliases SET retired_at = now() WHERE id = $1", [a.id]);
+      if (!a || a.object_key !== key) {
+        await client.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, $3)`,
+          [key, `du_an/${d.ma}`, NGUON]);
+      }
+      await client.query(
+        `INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, ly_do, rule_id)
+         VALUES ($1, $2, $3, 'noi', $4, $5, $6)
+         ON CONFLICT (source, source_project_id) DO UPDATE SET asset_node_id = EXCLUDED.asset_node_id, status = 'noi',
+           ly_do = EXCLUDED.ly_do, can_cu = EXCLUDED.can_cu, rule_id = EXCLUDED.rule_id, updated_at = now()`,
+        [NGUON, d.ma, nodeId, CAN_CU_NGUOI, q.xa ? `${TIEN_TO_XA}${q.xa}` : null, luat.id]);
+    }
+    ok = true;
+    return { rule_id: luat.id, khongDoi: false, dem, trong: soDong - dien.length };
+  } finally {
+    await dongGiaoDich(client, giaoDich, ok);
+  }
+}
+
+/** Tên tệp Markdown đi kèm tờ JSON. */
+export const tepMd = (tep) => (/\.json$/i.test(tep) ? tep.replace(/\.json$/i, ".md") : `${tep}.md`);
+
 // ---- Ba câu kiểm bất biến (AC-5); dùng lại ở bản chạy trên dữ liệu thật ----
 const SQL_BI_DANH_SONG = `SELECT substring(value FROM 7) AS ma, object_key FROM registry_aliases
   WHERE source = 'S06' AND kind = 'ma_nguon' AND retired_at IS NULL AND value LIKE 'du\\_an/%' AND object_key LIKE 'node:%'`;
@@ -237,7 +414,7 @@ function thamSo(argv) {
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === "--ap") a.ap = true;
-    else if (["--the", "--bam", "--nguoi", "--dao"].includes(k)) a[k.slice(2)] = argv[++i];
+    else if (["--the", "--bam", "--nguoi", "--dao", "--to-quyet", "--kiem-quyet", "--ap-quyet"].includes(k)) a[k.slice(2)] = argv[++i];
     else a._.push(k);
   }
   return a;
@@ -259,8 +436,35 @@ async function main(argv) {
     } else if (a.dao) {
       const kq = await daoTheLuat(client, { ruleId: Number(a.dao), nguoi: a.nguoi });
       console.log(`đã đảo luật ${a.dao}: ${kq.soBiDanh} bí danh nghỉ`);
+    } else if (a["to-quyet"]) {
+      const { to, markdown, bam } = await dungToQuyet(client);
+      writeFileSync(a["to-quyet"], JSON.stringify(to, null, 2) + "\n");
+      writeFileSync(tepMd(a["to-quyet"]), markdown);
+      const tin = to.dong.reduce((s, d) => s + d.so_tin, 0);
+      const dx = to.dong.reduce((s, d) => s + d.de_xuat.length, 0);
+      const coDx = to.dong.filter((d) => d.de_xuat.length).length;
+      console.log(`tờ quyết: ${to.dong.length} mã, ${tin} tin, ${dx} đề xuất (${coDx} mã có đề xuất) → ${a["to-quyet"]}, ${tepMd(a["to-quyet"])}`);
+      console.log(`băm tờ trống: ${bam}`);
+    } else if (a["kiem-quyet"]) {
+      const to = docTepTo(a["kiem-quyet"]);
+      const { loi, ketQua, bam } = await kiemQuyet(client, to);
+      for (const k of ketQua) {
+        const ghi = k.loi.length ? `ĐỎ ${k.loi.map((l) => `${l.rao} — ${l.chi}`).join("; ")}`
+          : k.q.loai === "trong" ? "trống — giữ dòng máy" : `hợp lệ — ${k.q.loai}`;
+        console.log(`dòng ${k.dong}: ${ghi}`);
+      }
+      for (const l of loi.filter((x) => x.dong === 0)) console.log(dongLoi(l));
+      const dien = ketQua.filter((k) => k.q && k.q.loai !== "trong").length;
+      console.log(loi.length ? `kiem-quyet: ${loi.length} vi phạm — lệnh áp sẽ từ chối cả tờ` : `kiem-quyet: hợp lệ, ${dien}/${ketQua.length} dòng đã điền`);
+      console.log(`băm tờ đã điền: ${bam}`);
+      if (loi.length) process.exitCode = 1;
+    } else if (a["ap-quyet"]) {
+      const kq = await apQuyet(client, { to: docTepTo(a["ap-quyet"]), bam: a.bam, nguoi: a.nguoi });
+      if (kq.trong != null && kq.rule_id == null) console.log("tờ không có dòng đã điền — không ghi");
+      else if (kq.khongDoi) console.log("đã áp, không đổi");
+      else console.log(`đã áp tờ: luật ${kq.rule_id} — noi ${kq.dem.noi} · duc ${kq.dem.duc} · tu-choi ${kq.dem["tu-choi"]} · trống ${kq.trong}`);
     } else {
-      console.error("dùng: --the <tệp> | --ap --bam <hex> --nguoi <tên> | --dao <rule_id> --nguoi <tên>");
+      console.error("dùng: --the <tệp> | --ap --bam <hex> --nguoi <tên> | --dao <rule_id> --nguoi <tên> | --to-quyet <tệp> | --kiem-quyet <tệp> | --ap-quyet <tệp> --bam <hex> --nguoi <tên>");
       process.exitCode = 2;
     }
   } finally {
