@@ -9,8 +9,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
 | 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
 | 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | lần một 16/12 (0,030 USD, 17,5% vì lỗi AC5); lần hai sau AC5 18/12 01:26Z → 01:35Z (0,018 USD, **75,5%**); trần 1 USD theo lời Mạnh; khoá s4 đã nhả |
-| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | Mạnh duyệt 18/12, trần 1,5 USD; 3 khe 06:26Z → 11:01Z, 9.000 tin, 6.601 ảnh công khai, 0,7009 USD; **dừng** vì ô thuê 76,7% dưới ngưỡng 79,4% — chờ lời Mạnh (thẻ `the-buoc-3b-lech.html`) |
-| 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
+| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | đã áp 18/12 theo lời Mạnh (trần 1,5 USD; lời chạy nốt nhận ô thuê khoảng 77%): 4 khe 06:26Z → 16:17Z, 10.650 tin, 7.823 ảnh công khai, 0,8164 USD; E5 thuê 76,9% · bán 76,6%; tờ ghép đạt |
+| 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | sync 16:31Z → 16:41Z, leak gate PASS; cloud 7.823 = máy thu 7.823, khoá đúng khuôn, host nguồn 0; **giờ đỏ**: 23,7 phút > 15 (nhịp sync 30 phút) |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
 
@@ -409,7 +409,17 @@ xin khe 4. Thẻ: `the-buoc-3b-lech.html`.
 | Ổ DB còn trống | 51,4 GB ở lô cuối (sàn 8 GB) | — |
 | Còn lại sau con trỏ | 1.647 tin (thuê 924, bán 723); ước 0,14 USD, khoảng 55 phút | — |
 
-Đạt ngưỡng ô thuê cần 862/924 tin thuê còn lại ra ảnh (93%) — chạy nốt không gỡ được lệch. Chưa chạy: tờ ghép AC-5, kiểm sync bước 4.
+Đạt ngưỡng ô thuê cần 862/924 tin thuê còn lại ra ảnh (93%) — chạy nốt không gỡ được lệch.
+
+**Chạy nốt (18/12, lời Mạnh «Chạy nốt bước 3b PB40: nhận ô thuê khoảng 77% dưới ngưỡng 79,4%, xét nốt 1.647 tin, trần 1,5 USD giữ
+nguyên»; sổ quyết định dòng 13).** Khe 4 15:32Z → 16:17Z: 4 lô (500, 500, 500, 150 tin), 1.222 công khai, 0 lỗi, «hết tin».
+
+| Kiểm sau trọn lượt | Số thật | Đạt |
+|---|---|---|
+| E5 (16:18Z, dưới s4, thoát 0) | thuê 4.366 / 5.678 = 76,9%; bán 3.457 / 4.512 = 76,6%; `media_public` 7.823 dòng, khoá đúng khuôn 7.823, host nguồn 0 | bán đạt; thuê dưới 79,4%, Mạnh đã nhận |
+| E11 chi phí (thoát 0) | 3b: 10.160 lời gọi · 0,8164 USD ≤ 1,5; 3a: 226 · 0,0180 ≤ 1 | đạt |
+| AC-5 tờ ghép `--hat 20261218` (30 ảnh, tải 30/30 `200 image/webp` từ thùng công khai) | 0 giấy tờ, hợp đồng; 0 ảnh lộ tên nguồn; 1 ảnh in sẵn SĐT người bán (tầng C, nhưng không qua nút «Xem số») | đạt — điểm SĐT trình Mạnh ở Cổng Bằng chứng |
+| E6 bước 4 `buoc-4.mjs kiem-sau` (thoát 1) | sync 20261218163113 bắt đầu 16:31:13Z, xong 16:41:36Z, leak gate PASS; cloud 7.823 = máy thu 7.823; soát 71 host nguồn: 0 | dữ liệu đạt; **giờ đỏ 23,7 phút > 15** — nhịp sync launchd 30 phút, mỗi lượt khoảng 10 phút, nên trần 15 phút chỉ đạt khi lượt đủ xong ngay trước một lượt sync |
 Lần khởi khe 1 đầu (06:24Z) dừng ở bước sao lưu (`pg_dump` qua socket bị từ chối xác thực peer), không lô nào chạy; sửa sang TCP như
 `scripts/migrate-export.sh`.
 
