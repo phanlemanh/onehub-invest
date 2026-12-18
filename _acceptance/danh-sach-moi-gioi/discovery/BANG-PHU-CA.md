@@ -113,3 +113,34 @@ Ghi chú về khu: 119 tin S03 mang mã cấp thị trường chứ không phả
 - S05 vẫn không có môi giới: Hỏi-4 giữ nguyên.
 - Chưa đếm lại ở lượt này: trung vị, p90 môi giới mỗi phường và số phường 0 môi giới. Các số đó vẫn theo bảng 05/12. Thời gian câu
   lọc phường đo ở E14 trên M5, không đo ở lượt đếm.
+
+## Mốc gốc theo NG1, trước NG0 (18/12)
+
+- Lệnh: `probes/dem-phu-ca.mjs` ở sha `5a5fb83444c101f652910a37ce466258e315153a`, chạy trên M5. DB tạm `oneinvest_suite_ng3moc` khôi
+  phục từ bản dump DB máy thu tạo `2026-12-05 03:23 UTC`; mã thoát 0; DB tạm đã xoá.
+- Dữ liệu trong bản dump chỉ tới lượt nạp 28/11 15:44 giờ VN, trước lúc NG0 vào main. NG1 chạy trên chính DB tạm (`as_of`
+  2026-11-28, 3,5 giây).
+- Bản dump ít dòng hơn bản chép 09/12 từ 13 tới 18% ở bốn bảng lõi, khớp với khoảng 11 ngày nạp thêm.
+- Giới hạn: migration 001 không áp lại được lên schema về sau, và bản dump không có sổ migration. M5 chỉ kiểm đủ chín bảng lệnh đếm
+  cần, rồi lệnh tự áp thêm 151.
+
+| Chiều lọc | Giá trị | S03 | S05 | S06 |
+|---|---|---|---|---|
+| Liên hệ × môi giới | môi giới · số xác minh | 5 | 0 | **0** |
+| | môi giới · số suy ra | 284 | 0 | 4.738 |
+| | môi giới · chưa có số | 59 | 0 | 1.301 |
+| | người thường · số xác minh | 658 | 21 | 13.223 |
+| | người thường · số suy ra | 422 | 16 | 8.494 |
+| | người thường · chưa có số | 244 | 0 | 21.614 |
+| Người 0 tin | có dòng NG1, 0 tin | 653 | 13 | 13.223 |
+| Hoạt động | môi giới có tin mới 30 ngày / môi giới | 344 / 348 | 0 / 0 | 5.733 / 6.039 |
+| Khu chính của môi giới | phường: môi giới · gọi được | 334 · 279 | — | 6.012 · 4.738 |
+| | mã cấp thị trường · không khu | 2 · 12 | — | 0 · 27 |
+| Phường, dự án | có môi giới gọi được | 10 phường · 6 dự án | 0 | 176 phường · 247 dự án |
+| Cỡ lọc | phường nhiều tin sống nhất (`vn-hcmc-long-binh`) | 7.229 tin sống · 1.000 người · 386 môi giới (ba nguồn) | | |
+| Nhiều phường, chưa biết khu | 9.841 · 1.068 (ba nguồn) | | | |
+
+- Mốc gốc ô «Sẵn sàng gọi · số xác minh» theo NG1 là **5** (cả năm ở S03), sau NG0 là **6.402**. Số 2 của bảng 05/12 đếm bằng câu
+  thay thế nên không dùng làm mốc.
+- 13.223 người S06 «số xác minh» đều có 0 tin: đó là người mang số chưa gộp với người đăng. Sau NG0 còn 2 người như vậy. Việc này
+  khớp với lời giải thích ở bảng 05/12.

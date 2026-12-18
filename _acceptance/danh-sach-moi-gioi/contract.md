@@ -19,7 +19,8 @@ Hàng NG3 (mốc MSB 15/12), sau NG1, cạnh NG2. `/ops/people` hôm nay là m�
 tìm. Vòng này thêm hàng số với ô «Sẵn sàng gọi» tách hai mức số (xác minh, suy ra), bộ lọc khu, dự án, hoạt động, liên hệ,
 «chỉ môi giới», ẩn người 0 tin, thứ tự theo điểm tiềm năng và sheet xem nhanh một người (`PersonBody` của NG2). Số đọc từ
 `party_activity_stats` của NG1; lọc khu, dự án theo tin sống của người. Chỉ đọc, chỉ ở máy thu. Ô đổi trên màn thật: «Sẵn sàng
-gọi · số xác minh» từ 2 lên số đo sau NG0; ô «Sẵn sàng gọi · số suy ra» từ không có lên số đo.
+gọi · số xác minh» từ mốc gốc 5 (định nghĩa NG1, dữ liệu tới 28/11) lên số đo sau NG0; ô «Sẵn sàng gọi · số suy ra» từ không có
+lên số đo.
 
 ## Criteria
 
@@ -91,7 +92,7 @@ trong toàn tập lọc phường có tin sống ở phường ấy; sheet mở 
 
 ## Coverage
 
-Số đếm sau NG0 (NG0 vào main ở `b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, 2026-12-06 00:53 giờ VN): đếm theo bảng NG1 trên DB lượt dựng từ bản chép DB máy thu lúc `2026-12-13T07:27:50Z`, NG1 chạy trên chính DB lượt ấy (`as_of` 2026-12-13); lệnh `probes/dem-phu-ca.mjs` ở sha `5a5fb83444c101f652910a37ce466258e315153a`, chạy trên M5 lúc `2026-12-18T05:05Z`. Mốc gốc của ô thước («Sẵn sàng gọi · số xác minh», 2 ở bảng 05/12) đếm bằng câu thay thế, không theo `contact_level` của NG1: trước khi trình, đếm lại mốc gốc theo đúng định nghĩa NG1 trên bản chép trước khi NG0 vào main, ghi số và sha ở đây; ngưỡng «từ 2 lên» của ô cơ hội so với mốc ấy ở Cổng Giá trị. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`. Ai đọc phía sau: Ops chọn người gọi; NG7 giao người phụ trách
+Số đếm sau NG0 (NG0 vào main ở `b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, 2026-12-06 00:53 giờ VN): đếm theo bảng NG1 trên DB lượt dựng từ bản chép DB máy thu lúc `2026-12-13T07:27:50Z`, NG1 chạy trên chính DB lượt ấy (`as_of` 2026-12-13); lệnh `probes/dem-phu-ca.mjs` ở sha `5a5fb83444c101f652910a37ce466258e315153a`, chạy trên M5 lúc `2026-12-18T05:05Z`. Mốc gốc của ô thước («Sẵn sàng gọi · số xác minh»), đếm theo đúng định nghĩa NG1 trước NG0: **5** (S03 5, S05 0, S06 0); mức số suy ra 5.022 (S03 284, S06 4.738). Lệnh cùng sha `5a5fb834`, chạy trên M5 với DB tạm khôi phục từ bản dump DB máy thu tạo 2026-12-05 03:23 UTC. Giới hạn: dữ liệu trong bản dump chỉ tới lượt nạp 28/11 15:44 giờ VN; không áp lại được trọn migration 001–151 lên bản dump, chỉ kiểm đủ chín bảng lệnh đếm cần và áp thêm 151. Số 2 của bảng 05/12 đếm bằng câu thay thế, không dùng làm mốc. Ngưỡng của ô cơ hội so với mốc 5 ở Cổng Giá trị. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`. Ai đọc phía sau: Ops chọn người gọi; NG7 giao người phụ trách
 trên đúng danh sách lọc này; NG6 trao danh sách tiềm năng qua API theo cùng định nghĩa «Sẵn sàng gọi».
 
 | Trục | Giá trị (S03 · S05 · S06) | Phủ ở |
@@ -114,7 +115,7 @@ trên đúng danh sách lọc này; NG6 trao danh sách tiềm năng qua API the
 
 ## Đường đo
 
-- «Ô Sẵn sàng gọi đổi từ 2 lên số đo sau NG0, tách hai mức»: AC-1, AC-9 (E1, E9, E10).
+- «Ô Sẵn sàng gọi đổi từ mốc gốc 5 lên số đo sau NG0, tách hai mức»: AC-1, AC-9 (E1, E9, E10).
 - «Ẩn được người 0 tin»: AC-2, AC-9 (E2, E9).
 - «Lọc khu, dự án, hoạt động, liên hệ»: AC-2, AC-3, AC-4 (E2, E3, E4, E14).
 - «Xếp theo điểm tiềm năng»: AC-5 (E5).
