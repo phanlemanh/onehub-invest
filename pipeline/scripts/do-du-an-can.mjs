@@ -22,6 +22,11 @@ const dem = async (c) => Number((await c.query(`SELECT count(*) n FROM propertie
 /** Băm năm cột khác của properties theo id — đổi bất kỳ ô nào là đổi băm. */
 const bamNamCot = async (c) => (await c.query(
   `SELECT md5(string_agg(concat_ws('|', id, ${COT_KHAC}), E'\\n' ORDER BY id)) AS h FROM properties`)).rows[0].h;
+/** Băm project_node và các mục project_node của enrichment_log theo id — thước đầu ra DB cho «lượt hai đổi 0 ô» (AC-5), không
+ *  tin con số resolve tự in. Chỉ mục field project_node: bước khác của resolve được nối mục riêng của nó vào log mỗi lượt. */
+const bamHaiCot = async (c) => (await c.query(
+  `SELECT md5(string_agg(concat_ws('|', id, project_node,
+    jsonb_path_query_array(coalesce(enrichment_log, '[]'::jsonb), '$[*] ? (@.field == "project_node")')::text), E'\\n' ORDER BY id)) AS h FROM properties`)).rows[0].h;
 
 function chay(args = []) {
   const t0 = Date.now();
@@ -78,11 +83,15 @@ async function doBanChep() {
       FROM properties p JOIN asset_nodes n ON n.id = p.project_node GROUP BY 1 ORDER BY 1`);
     console.log(`theo catalog_tier: ${hang.map((h) => `${h.hang} ${h.n}`).join(" · ")}`);
 
+    const bamSau1 = await bamHaiCot(c);
     const r2 = chay();
     const s2 = so(dongDuAn(r2.out)[0]);
     console.log(`lượt hai: ${r2.giay.toFixed(1)} s · ${dongDuAn(r2.out)[0]}`);
     kiem(r2.ma === 0 && s2 && s2.dien + s2.doi + s2.rut === 0, `lượt hai đổi ô: ${JSON.stringify(s2)}`);
     kiem((await bamNamCot(c)) === bamMoc, "băm năm cột sau lượt hai khác lượt mốc");
+    const bamSau2 = await bamHaiCot(c);
+    console.log(`lượt hai trên DB: băm project_node + enrichment_log ${bamSau2 === bamSau1 ? "không đổi" : "ĐỔI"} so với sau lượt bật`);
+    kiem(bamSau2 === bamSau1, "lượt hai đổi project_node hoặc enrichment_log trên DB (băm hai cột khác sau lượt bật)");
 
     const lui = chay(["--hoan-tac-du-an"]);
     console.log(`hoàn tác: ${lui.giay.toFixed(1)} s · ${lui.out.trim().split("\n").at(-1)}`);
