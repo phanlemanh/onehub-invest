@@ -1,0 +1,481 @@
+// danh-sach-moi-gioi.test.tsx — hồ sơ _acceptance/danh-sach-moi-gioi, ca «DSM-AC-n». Một lược đồ tạm dsm_<pid> có 055, phần 1 của
+// 060 và 151 áp thật; sale_offer_records, areas, asset_nodes chép khuôn public; offer_project tối thiểu. public không được chạm.
+// Dòng NG1 dựng bằng bước tổng hợp thật (buocTongHopNguoi) trên tin cấy; ca duy nhất ghi tay là hai người cùng điểm của DSM-AC-5
+// (UPDATE, khai trong ca). Bốn nhóm người tách theo nguồn để mỗi ca đọc tập của mình: S03 năm ô và lọc (AC-1, AC-2), S06 khu
+// (AC-3), S05 dự án và hoạt động (AC-4), S07 thứ tự (AC-5). Chiều đỏ: bản chép people-loc.ts đổi đúng một chỗ, thông điệp ghim.
+// Bộ này chạm DB: chạy trên DB lượt M5 (luật kho), không trên DB chung của máy thu.
+import "./danh-sach-moi-gioi-url.test"
+import { after, before, test } from "node:test"
+import assert from "node:assert/strict"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import pg from "pg"
+
+import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
+import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
+import { buocTongHopNguoi } from "../../pipeline/lib/tong-hop-nguoi.mjs"
+import { LOC_TRONG, type LocMoiGioi } from "../src/lib/ops/people-loc-url"
+
+const S = `dsm_${process.pid}`
+process.env.DATABASE_URL = schemaUrl(S) // pool của app đọc lúc import — đặt TRƯỚC mọi import động
+
+const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const ROOT = resolve(APP, "..")
+const LOC_TS = join(APP, "src/lib/ops/people-loc.ts")
+const admin = new pg.Client({ connectionString: localDbUrl() })
+const sc = new pg.Client({ connectionString: schemaUrl(S) })
+
+type LocMod = typeof import("../src/lib/ops/people-loc")
+
+const AS_OF = "2026-12-15"
+const MOI = "2026-12-10" // trong 30 ngày
+const CU = "2026-10-01" // ngoài 30 ngày, trong 13 tuần
+const vn = (ngay: string) => `${ngay}T03:00:00Z`
+
+const K = (n: number) => `pty_${String(n).padStart(26, "0")}`
+// S03 — năm ô, lọc liên hệ, môi giới, người 0 tin.
+const E1 = { V1: K(1), V2: K(2), I1: K(3), I2: K(4), I3: K(5), I4: K(6), K1: K(7), T1: K(8), T2: K(9), E0: K(10), L1: K(11) } as const
+// S06 — lọc khu. G2 gộp vào G, mang tin ở phường Y.
+const E3 = { A: K(21), B: K(22), C: K(23), D: K(24), G: K(25), G2: K(26) } as const
+// S05 — lọc dự án, hoạt động.
+const E4 = { P1: K(31), P2: K(32), P3: K(33), P4: K(34) } as const
+// S07 — thứ tự theo điểm và «Điểm theo khu».
+const E5 = { R1: K(41), R2: K(42), R3: K(43), R5: K(44), R6: K(45), R7: K(46) } as const
+
+const KHU = { M1: "vn-thu-m1", M2: "vn-thu-m2", X: "vn-thu-x", Y: "vn-thu-y", Z: "vn-thu-z" } as const
+let DU_AN = { P: "", Q: "" }
+
+const nguoi = (key: string, source: string, status = "active", mergedInto: string | null = null) =>
+  sc.query(`INSERT INTO parties (party_key, status, merged_into, source) VALUES ($1, $2, $3, $4)`, [key, status, mergedInto, source])
+const biDanh = (key: string, kind: string, value: string, source: string) =>
+  sc.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, $2, $3, $4)`, [key, kind, value, source])
+type TinMau = { khu?: string | null; nghi?: boolean; dau?: string; so?: string | null; tt?: string; duAn?: string }
+let soTin = 0
+/** Một tin + vai Người đăng của `key`; khoá nguồn = offer_id nên khoá tin trên vai là `<nguồn>:<offer_id>`. */
+async function tin(key: string, source: string, t: TinMau = {}): Promise<string> {
+  const id = `dsm-${++soTin}`
+  await sc.query(
+    `INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, offer_status, retired_at, retired_reason,
+                                     first_seen, last_seen, source, originating_system_key, seller_phone)
+     VALUES ($1, 'sale', 'apartment', 3000000000, 60, $2, $3, CASE WHEN $4::boolean THEN now() END,
+             CASE WHEN $4::boolean THEN 'het_trong_luot' END, $5, $5, $6, $1, $7)`,
+    [id, t.khu ?? null, t.tt ?? "active", t.nghi ?? false, vn(t.dau ?? CU), source, t.so ?? null],
+  )
+  await sc.query(
+    `INSERT INTO party_roles (party_key, role, subject_key, evidence_tier, method, run_id) VALUES ($1, 'nguoi_dang', $2, 'fact', 'source_field', 'dsm-thu')`,
+    [key, `${source}:${id}`],
+  )
+  if (t.duAn) await sc.query(`INSERT INTO offer_project (offer_id, source, project_node_id, status) VALUES ($1, $2, $3, 'mot_du_an')`, [id, source, t.duAn])
+  return id
+}
+async function nhieuTin(key: string, source: string, n: number, t: TinMau = {}) {
+  for (let i = 0; i < n; i++) await tin(key, source, t)
+}
+const khu = (id: string, ten: string, loai: string, cha: string | null) =>
+  sc.query(`INSERT INTO areas (id, region_type, name, parent_id, country_code) VALUES ($1, $2, $3, $4, 'VN')`, [id, loai, ten, cha])
+const duAn = async (ten: string) =>
+  String((await sc.query(`INSERT INTO asset_nodes (node_type, name, slug) VALUES ('project', $1, $1) RETURNING id`, [ten])).rows[0].id)
+
+before(async () => {
+  await admin.connect()
+  await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
+  await admin.query(`CREATE SCHEMA "${S}"`)
+  await admin.query(`CREATE TABLE "${S}".ref_lookup (LIKE public.ref_lookup INCLUDING ALL)`)
+  await admin.query(`CREATE TABLE "${S}".ref_field_lookup (LIKE public.ref_field_lookup INCLUDING ALL)`)
+  await admin.query(`INSERT INTO "${S}".ref_lookup SELECT * FROM public.ref_lookup WHERE lookup_name IN ('assertion_method', 'evidence_tier')`)
+  await admin.query(`CREATE TABLE "${S}".source_registry (code text PRIMARY KEY, real_name text, source_ids text[])`)
+  for (const b of ["sale_offer_records", "areas", "asset_nodes"]) {
+    await admin.query(`CREATE TABLE "${S}".${b} (LIKE public.${b} INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`)
+  }
+  await admin.query(`CREATE TABLE "${S}".offer_project (offer_id text, source text, project_node_id bigint, status text)`)
+  await sc.connect()
+  await sc.query(readFileSync(join(ROOT, "db/migrations/055_danh_ba_nguoi.sql"), "utf8"))
+  const m060 = readFileSync(join(ROOT, "db/migrations/060_sdt_e164.sql"), "utf8")
+  await sc.query(m060.slice(m060.indexOf("-- ---- 1."), m060.indexOf("-- ---- 2.")))
+  await sc.query(readFileSync(join(ROOT, "db/migrations/151_party_activity_stats.sql"), "utf8"))
+
+  await khu(KHU.M1, "Thị Trường Một", "market", null)
+  await khu(KHU.M2, "Thị Trường Hai", "market", null)
+  await khu(KHU.X, "Phường X", "submarket", KHU.M1)
+  await khu(KHU.Y, "Phường Y", "submarket", KHU.M1)
+  await khu(KHU.Z, "Phường Z", "submarket", KHU.M2)
+  DU_AN = { P: await duAn("Dự Án P"), Q: await duAn("Dự Án Q") }
+
+  // AC-1, AC-2 (S03). Ba người V1, I1, K1 rao trọn ở phường X.
+  for (const k of Object.values(E1)) if (k !== E1.L1) await nguoi(k, "S03")
+  await biDanh(E1.V1, "sdt", "+84911000001", "S03")
+  await nhieuTin(E1.V1, "S03", 4, { khu: KHU.X })
+  await tin(E1.V1, "S03", { khu: KHU.X, dau: MOI })
+  await biDanh(E1.V2, "sdt", "+84911000002", "S03")
+  await nhieuTin(E1.V2, "S03", 5)
+  await nhieuTin(E1.I1, "S03", 4, { khu: KHU.X, so: "0911000003" })
+  await tin(E1.I1, "S03", { khu: KHU.X, dau: MOI, so: "0911000003" })
+  await nhieuTin(E1.I2, "S03", 4, { so: "0911000004" })
+  await tin(E1.I2, "S03", { dau: MOI, so: "0911000004" })
+  await nhieuTin(E1.I3, "S03", 5, { so: "0911000005" })
+  await nhieuTin(E1.I4, "S03", 4, { so: "0911000006" })
+  await tin(E1.I4, "S03", { dau: MOI, so: "0911000006", tt: "unknown" }) // tin trạng thái chưa rõ: môi giới nhờ nó
+  await nhieuTin(E1.K1, "S03", 4, { khu: KHU.X })
+  await tin(E1.K1, "S03", { khu: KHU.X, dau: MOI })
+  await biDanh(E1.T1, "sdt", "+84911000008", "S03")
+  await nhieuTin(E1.T1, "S03", 4)
+  await nhieuTin(E1.T2, "S03", 4, { so: "0911000009" })
+  await biDanh(E1.E0, "ten", "Không Tin Nào", "S03")
+
+  // AC-3 (S06). A khu chính X, một tin ở Y; B chỉ tin nghỉ ở Y; C không phường; D chỉ mã thị trường M2; G rao ở Y qua khoá đã gộp.
+  for (const k of [E3.A, E3.B, E3.C, E3.D, E3.G]) await nguoi(k, "S06")
+  await nguoi(E3.G2, "S06", "merged", E3.G)
+  await nhieuTin(E3.A, "S06", 3, { khu: KHU.X })
+  await tin(E3.A, "S06", { khu: KHU.Y })
+  await tin(E3.B, "S06", { khu: KHU.Y, nghi: true })
+  await nhieuTin(E3.C, "S06", 2)
+  await nhieuTin(E3.D, "S06", 2, { khu: KHU.M2 })
+  await tin(E3.G2, "S06", { khu: KHU.Y })
+
+  // AC-4 (S05). P1 sống ở P và Q; P2 chỉ tin nghỉ ở P; P3 tin mới 10 ngày; P4 tin mới nhất 40 ngày.
+  for (const k of Object.values(E4)) await nguoi(k, "S05")
+  await tin(E4.P1, "S05", { duAn: DU_AN.P })
+  await tin(E4.P1, "S05", { duAn: DU_AN.Q })
+  await tin(E4.P2, "S05", { duAn: DU_AN.P, nghi: true })
+  await tin(E4.P3, "S05", { dau: "2026-12-05" })
+  await tin(E4.P4, "S05", { dau: "2026-11-05" })
+
+  // AC-5 (S07). R1 điểm cao nhất, 1/10 tin ở X; R2 3/6 ở X; R3 rao trọn ở X. Dự án P: R1 3/10, R2 1/6 (tin ấy ở X).
+  for (const k of [E5.R1, E5.R2, E5.R3, E5.R5, E5.R6]) await nguoi(k, "S07")
+  await biDanh(E5.R1, "sdt", "+84911000041", "S07")
+  await tin(E5.R1, "S07", { khu: KHU.X, duAn: DU_AN.P, dau: MOI })
+  await nhieuTin(E5.R1, "S07", 2, { duAn: DU_AN.P, dau: MOI })
+  await nhieuTin(E5.R1, "S07", 2, { dau: MOI })
+  await nhieuTin(E5.R1, "S07", 5, { dau: "2026-12-01" })
+  await tin(E5.R2, "S07", { khu: KHU.X, duAn: DU_AN.P, dau: MOI, so: "0911000042" })
+  await nhieuTin(E5.R2, "S07", 2, { khu: KHU.X, dau: MOI, so: "0911000042" })
+  await nhieuTin(E5.R2, "S07", 3, { dau: MOI, so: "0911000042" })
+  await nhieuTin(E5.R3, "S07", 2, { khu: KHU.X })
+  await tin(E5.R5, "S07")
+  await tin(E5.R6, "S07")
+
+  await buocTongHopNguoi(sc, { asOf: AS_OF, runId: "dsm-thu", log: () => {} })
+  // Ghi tay duy nhất (DSM-AC-5): R5, R6 cùng điểm 0,5 để đo luật hoà theo partyKey.
+  await sc.query(`UPDATE party_activity_stats SET potential_score = 0.5 WHERE party_key = ANY($1)`, [[E5.R5, E5.R6]])
+  // Nạp sau lượt tổng hợp: chưa có dòng NG1.
+  await nguoi(E1.L1, "S03")
+  await biDanh(E1.L1, "sdt", "+84911000011", "S03")
+  await nhieuTin(E1.L1, "S03", 6)
+  await nguoi(E5.R7, "S07")
+  await tin(E5.R7, "S07")
+})
+
+after(async () => {
+  await sc.end().catch(() => {})
+  await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`).catch(() => {})
+  await admin.end().catch(() => {})
+  const { pool } = await import("../src/lib/db")
+  await pool.end().catch(() => {})
+})
+
+const that = (): Promise<LocMod> => import("../src/lib/ops/people-loc")
+
+/** Bản chép people-loc.ts đổi các chỗ trong `doi` (mỗi chỗ phải có), import trỏ về tệp thật — chiều đỏ trên cùng fixture. */
+async function banDot(doi: [string, string][]): Promise<LocMod> {
+  let src = readFileSync(LOC_TS, "utf8")
+  for (const [tu, thanh] of doi) {
+    assert.ok(src.includes(tu), `đột biến không áp được: ${tu}`)
+    src = src.replace(tu, thanh)
+  }
+  src = src
+    .replace(/from "\.\.\/([\w.-]+)"/g, (_m, t: string) => `from "${pathToFileURL(join(APP, `src/lib/${t}.ts`)).href}"`)
+    .replace(/from "\.\/([\w.-]+)"/g, (_m, t: string) => `from "${pathToFileURL(join(APP, `src/lib/ops/${t}.ts`)).href}"`)
+  const f = join(mkdtempSync(join(tmpdir(), "dsm-dot-")), "people-loc.ts")
+  writeFileSync(f, src)
+  return import(pathToFileURL(f).href)
+}
+
+async function locChuan(m: LocMod, l: Partial<LocMoiGioi>, xem = true) {
+  return m.chuanHoaLoc({ ...LOC_TRONG, ...l }, xem)
+}
+/** Mã người theo đúng thứ tự trả về, mọi trang. */
+async function maNguoi(m: LocMod, l: Partial<LocMoiGioi>, xem = true): Promise<string[]> {
+  const ra: string[] = []
+  for (let page = 1; ; page++) {
+    const ds = await m.danhSachMoiGioi(await locChuan(m, { ...l, page }, xem), xem)
+    ra.push(...ds.rows.map((r) => r.partyKey))
+    if (page >= ds.pages) return ra
+  }
+}
+const tap = async (m: LocMod, l: Partial<LocMoiGioi>, xem = true) => [...(await maNguoi(m, l, xem))].sort()
+const sx = (ks: string[]) => [...ks].sort()
+
+// ---------- DSM-AC-1: năm ô ----------
+
+/** Câu đếm độc lập: từ vai, tin, bí danh thô (không đọc cột số của NG1; chỉ biết ai có dòng NG1). */
+async function demDocLap(source: string, ward: string | null) {
+  const { rows } = await sc.query<{ song: number; moi: number; co_so_tin: boolean; co_sdt: boolean; o_phuong: number }>(
+    `SELECT count(o.offer_id) FILTER (WHERE o.retired_at IS NULL)::int AS song,
+            count(o.offer_id) FILTER (WHERE (o.first_seen AT TIME ZONE 'Asia/Ho_Chi_Minh')::date > $2::date - 30)::int AS moi,
+            coalesce(bool_or(nullif(o.seller_phone, '') IS NOT NULL), false) AS co_so_tin,
+            EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = p.party_key AND a.kind = 'sdt' AND a.retired_at IS NULL) AS co_sdt,
+            count(o.offer_id) FILTER (WHERE o.retired_at IS NULL AND o.area_id = $3)::int AS o_phuong
+       FROM parties p
+       LEFT JOIN party_roles r ON r.party_key = p.party_key AND r.retracted_at IS NULL
+       LEFT JOIN sale_offer_records o ON o.source || ':' || o.originating_system_key = r.subject_key
+      WHERE p.source = $1 AND p.status = 'active' AND p.party_key IN (SELECT party_key FROM party_activity_stats)
+      GROUP BY p.party_key`,
+    [source, AS_OF, ward],
+  )
+  const mg = rows.filter((r) => r.song >= 5 && (ward === null || r.o_phuong > 0))
+  const muc = (r: (typeof rows)[number]) => (r.co_sdt ? "xac_minh" : r.co_so_tin ? "suy_ra" : "khong")
+  return {
+    moiGioi: mg.length,
+    dangHoatDong: mg.filter((r) => r.moi >= 1).length,
+    xacMinh: mg.filter((r) => muc(r) === "xac_minh").length,
+    suyRa: mg.filter((r) => muc(r) === "suy_ra").length,
+    chuaCoSo: mg.filter((r) => muc(r) === "khong").length,
+  }
+}
+
+async function kiemNamO(m: LocMod) {
+  const so = await m.hangSo(await locChuan(m, { source: "S03" }))
+  assert.ok(so.moiGioi <= 7 && so.xacMinh <= 2, `DSM-AC-1 người dưới 5 tin vào Sẵn sàng gọi (${JSON.stringify(so)})`)
+  assert.ok(so.moiGioi === 7 && so.suyRa === 4, `DSM-AC-1 tin chưa rõ bị bỏ (${JSON.stringify(so)})`)
+  assert.equal(so.chuaCoSo, 1, `DSM-AC-1 ô chưa có số sai tập (${JSON.stringify(so)})`)
+  assert.deepEqual(so, { moiGioi: 7, dangHoatDong: 5, xacMinh: 2, suyRa: 4, chuaCoSo: 1 }, "DSM-AC-1 năm ô lệch số ghim")
+}
+
+test("DSM-AC-1 năm ô ghim số, khớp câu đếm độc lập, theo lọc phường, không theo lọc liên hệ", async () => {
+  const m = await that()
+  await kiemNamO(m)
+  assert.deepEqual(await m.hangSo(await locChuan(m, { source: "S03" })), await demDocLap("S03", null), "DSM-AC-1 năm ô lệch câu đếm độc lập")
+  const theoX = await m.hangSo(await locChuan(m, { source: "S03", area: KHU.X }))
+  assert.deepEqual(theoX, { moiGioi: 3, dangHoatDong: 3, xacMinh: 1, suyRa: 1, chuaCoSo: 1 }, "DSM-AC-1 năm ô không đếm lại theo phường")
+  assert.deepEqual(theoX, await demDocLap("S03", KHU.X), "DSM-AC-1 năm ô theo phường lệch câu đếm độc lập")
+  for (const contact of ["verified", "inferred", "none"] as const) {
+    assert.deepEqual(
+      await m.hangSo(await locChuan(m, { source: "S03", contact })),
+      { moiGioi: 7, dangHoatDong: 5, xacMinh: 2, suyRa: 4, chuaCoSo: 1 },
+      `DSM-AC-1 lọc liên hệ ${contact} làm đổi năm ô`,
+    )
+  }
+})
+
+test("DSM-AC-1 chiều đỏ: ngưỡng, tin chưa rõ, ô chưa có số", async () => {
+  await assert.rejects(
+    kiemNamO(await banDot([["`${TIN_SONG_NG1} >= ${NGUONG_MOI_GIOI}`", "`${TIN_SONG_NG1} >= 4`"]])),
+    /DSM-AC-1 người dưới 5 tin vào Sẵn sàng gọi/,
+  )
+  await assert.rejects(
+    kiemNamO(await banDot([['const TIN_SONG_NG1 = "(s.n_offers_active + s.n_offers_unknown)"', 'const TIN_SONG_NG1 = "s.n_offers_active"']])),
+    /DSM-AC-1 tin chưa rõ bị bỏ/,
+  )
+  await assert.rejects(
+    kiemNamO(await banDot([["FILTER (WHERE x.mg AND x.contact_level = 'khong')", "FILTER (WHERE x.contact_level = 'khong')"]])),
+    /DSM-AC-1 ô chưa có số sai tập/,
+  )
+})
+
+// ---------- DSM-AC-2: lọc liên hệ, môi giới, người 0 tin ----------
+
+async function kiemNguoiRong(m: LocMod) {
+  assert.ok(!(await tap(m, { source: "S03" })).includes(E1.E0), "DSM-AC-2 người 0 tin hiện mặc định")
+}
+
+test("DSM-AC-2 lọc liên hệ, chỉ môi giới, ẩn người 0 tin, tham số lạ và khu, dự án không có thật bỏ lọc", async () => {
+  const m = await that()
+  const { V1, V2, I1, I2, I3, I4, K1, T1, T2, E0, L1 } = E1
+  assert.deepEqual(await tap(m, { source: "S03", contact: "verified" }), sx([V1, V2, T1]), "DSM-AC-2 lọc số xác minh sai tập")
+  assert.deepEqual(await tap(m, { source: "S03", contact: "inferred" }), sx([I1, I2, I3, I4, T2]), "DSM-AC-2 lọc số suy ra sai tập")
+  assert.deepEqual(await tap(m, { source: "S03", contact: "none" }), sx([K1]), "DSM-AC-2 lọc chưa có số sai tập")
+  assert.deepEqual(await tap(m, { source: "S03", contact: "none", empty: true }), sx([K1, E0]), "DSM-AC-2 hiện cả người 0 tin sai")
+  assert.deepEqual(await tap(m, { source: "S03", brokers: true }), sx([V1, V2, I1, I2, I3, I4, K1]), "DSM-AC-2 chỉ môi giới sai tập")
+  const macDinh = sx([V1, V2, I1, I2, I3, I4, K1, T1, T2, L1])
+  assert.deepEqual(await tap(m, { source: "S03" }), macDinh, "DSM-AC-2 tập mặc định sai (người chưa có dòng NG1 phải còn)")
+  assert.deepEqual(await tap(m, { source: "S03", empty: true }), sx([...macDinh, E0]), "DSM-AC-2 «hiện cả người 0 tin» không hiện")
+  const { parseLocMoiGioi } = await import("../src/lib/ops/people-loc-url")
+  assert.deepEqual(await tap(m, { ...parseLocMoiGioi({ contact: "xyz", brokers: "abc" }), source: "S03" }), macDinh, "DSM-AC-2 tham số lạ không bỏ lọc")
+  assert.deepEqual(await tap(m, { source: "S03", area: "vn-khong-co-that", project: "987654321" }), macDinh, "DSM-AC-2 khu, dự án không có thật không bỏ lọc")
+  await kiemNguoiRong(m)
+})
+
+test("DSM-AC-2 chiều đỏ: bỏ điều kiện ẩn người 0 tin", async () => {
+  await assert.rejects(kiemNguoiRong(await banDot([["if (!loc.empty && !o.boRong) c.where.push(", "if (false) c.where.push("]])), /DSM-AC-2 người 0 tin hiện mặc định/)
+})
+
+// ---------- DSM-AC-3: lọc khu ----------
+
+async function kiemKhu(m: LocMod) {
+  const { A, B, C, D, G } = E3
+  const y = await tap(m, { source: "S06", area: KHU.Y })
+  assert.ok(y.includes(A) && y.includes(G), "DSM-AC-3 người rao ở phường lọc bị sót")
+  assert.ok(!y.includes(B), "DSM-AC-3 tin nghỉ lọt vào lọc khu")
+  assert.deepEqual(y, sx([A, G]), "DSM-AC-3 lọc phường Y sai tập")
+  assert.deepEqual(await tap(m, { source: "S06", area: KHU.M1 }), sx([A, G]), "DSM-AC-3 lọc thị trường sai tập")
+  assert.deepEqual(await tap(m, { source: "S06", area: "unknown" }), sx([C, D]), "DSM-AC-3 lọc chưa biết khu sai tập")
+  assert.ok(!(await tap(m, { source: "S06", area: KHU.M2 })).includes(D), "DSM-AC-3 tin không phường vào lọc thị trường")
+}
+
+/** Câu đếm độc lập cho mục lọc khu: người cuối (đi ngược merged_into) có tin sống ở từng mã khu. */
+async function demKhuDocLap(): Promise<{ theoPhuong: Map<string, Set<string>>; chuaBiet: number }> {
+  const { rows } = await sc.query<{ cuoi: string; area_id: string | null; loai: string | null; cha: string | null }>(
+    `WITH RECURSIVE len (k, cuoi) AS (
+       SELECT party_key, party_key FROM parties WHERE status = 'active'
+       UNION ALL SELECT p.party_key, len.cuoi FROM parties p JOIN len ON p.merged_into = len.k
+     )
+     SELECT DISTINCT len.cuoi, o.area_id, a.region_type AS loai, a.parent_id AS cha
+       FROM len JOIN party_roles r ON r.party_key = len.k AND r.retracted_at IS NULL
+       JOIN sale_offer_records o ON o.source || ':' || o.originating_system_key = r.subject_key AND o.retired_at IS NULL
+       LEFT JOIN areas a ON a.id = o.area_id`,
+  )
+  const theoPhuong = new Map<string, Set<string>>()
+  const coPhuong = new Set<string>()
+  const coTin = new Set<string>()
+  for (const r of rows) {
+    coTin.add(r.cuoi)
+    if (r.loai !== "submarket" || !r.area_id || !r.cha) continue
+    coPhuong.add(r.cuoi)
+    for (const id of [r.area_id, r.cha]) theoPhuong.set(id, (theoPhuong.get(id) ?? new Set()).add(r.cuoi))
+  }
+  return { theoPhuong, chuaBiet: [...coTin].filter((k) => !coPhuong.has(k)).length }
+}
+
+test("DSM-AC-3 lọc phường, thị trường, chưa biết khu; mục lọc ghi số người khớp câu đếm độc lập", async () => {
+  const m = await that()
+  await kiemKhu(m)
+  const muc = await m.mucLocKhu()
+  const dl = await demKhuDocLap()
+  assert.deepEqual(muc.thiTruong.map((t) => t.id), [KHU.M1], "DSM-AC-3 mục thị trường sai (M2 không có người có tin ở phường)")
+  for (const t of muc.thiTruong) {
+    assert.equal(t.soNguoi, dl.theoPhuong.get(t.id)?.size, `DSM-AC-3 số người mục ${t.id} lệch câu đếm độc lập`)
+    assert.equal(t.soNguoi, (await tap(m, { area: t.id, empty: true })).length, `DSM-AC-3 số người mục ${t.id} lệch danh sách lọc`)
+    for (const p of t.phuong) {
+      assert.equal(p.soNguoi, dl.theoPhuong.get(p.id)?.size, `DSM-AC-3 số người mục ${p.id} lệch câu đếm độc lập`)
+      assert.equal(p.soNguoi, (await tap(m, { area: p.id, empty: true })).length, `DSM-AC-3 số người mục ${p.id} lệch danh sách lọc`)
+    }
+  }
+  assert.deepEqual(muc.thiTruong[0]?.phuong.map((p) => p.id), [KHU.X, KHU.Y], "DSM-AC-3 mục phường của M1 sai")
+  assert.equal(muc.chuaBietKhu, dl.chuaBiet, "DSM-AC-3 số người chưa biết khu lệch câu đếm độc lập")
+  assert.equal(muc.chuaBietKhu, (await tap(m, { area: "unknown", empty: true })).length, "DSM-AC-3 số người chưa biết khu lệch danh sách lọc")
+})
+
+test("DSM-AC-3 chiều đỏ: lọc theo khu chính, tin nghỉ lọt", async () => {
+  await assert.rejects(
+    kiemKhu(
+      await banDot([
+        [
+          'c.join.push("JOIN pham_vi pv ON pv.party_key = p.party_key AND pv.trong > 0")',
+          'c.join.push("JOIN pham_vi pv ON pv.party_key = p.party_key AND pv.trong > 0"); if (loc.loaiKhu === "phuong") c.where.push("s.main_area_id = \'" + loc.area + "\'")',
+        ],
+      ]),
+    ),
+    /DSM-AC-3 người rao ở phường lọc bị sót/,
+  )
+  await assert.rejects(kiemKhu(await banDot([['const TIN_SONG_O = "o.retired_at IS NULL"', 'const TIN_SONG_O = "true"']])), /DSM-AC-3 tin nghỉ lọt vào lọc khu/)
+})
+
+// ---------- DSM-AC-4: dự án, hoạt động ----------
+
+async function kiemHoatDong(m: LocMod) {
+  const { rows } = await sc.query<{ party_key: string }>(
+    `SELECT party_key FROM party_activity_stats WHERE source = 'S05' AND n_offers_new_30d >= 1 ORDER BY party_key`,
+  )
+  assert.deepEqual(rows.map((r) => r.party_key), [E4.P3], "DSM-AC-4 fixture: chỉ P3 có tin mới 30 ngày")
+  assert.deepEqual(await tap(m, { source: "S05", activity: true }), [E4.P3], "DSM-AC-4 lọc hoạt động lệch NG1")
+}
+
+test("DSM-AC-4 lọc dự án theo tin sống, lọc hoạt động theo NG1", async () => {
+  const m = await that()
+  assert.deepEqual(await tap(m, { source: "S05", project: DU_AN.P }), [E4.P1], "DSM-AC-4 lọc dự án P sai tập (người chỉ tin nghỉ phải ra)")
+  assert.deepEqual(await tap(m, { source: "S05", project: DU_AN.Q }), [E4.P1], "DSM-AC-4 lọc dự án Q sai tập")
+  await kiemHoatDong(m)
+  const muc = await m.mucLocDuAn()
+  assert.deepEqual(
+    muc.map((d) => [d.id, d.soNguoi]),
+    [[DU_AN.P, 3], [DU_AN.Q, 1]],
+    "DSM-AC-4 mục lọc dự án sai số người (P: P1, R1, R2; Q: P1)",
+  )
+})
+
+test("DSM-AC-4 chiều đỏ: lọc hoạt động đọc tuần hoạt động", async () => {
+  await assert.rejects(
+    kiemHoatDong(await banDot([['c.where.push("s.n_offers_new_30d >= 1")', 'c.where.push("s.active_weeks_13 > 0")']])),
+    /DSM-AC-4 lọc hoạt động lệch NG1/,
+  )
+})
+
+// ---------- DSM-AC-5: thứ tự ----------
+
+const S07 = [E5.R1, E5.R2, E5.R3, E5.R5, E5.R6, E5.R7]
+
+/** Thứ tự kỳ vọng: điểm NG1 đọc lại × tỉ lệ tin sống trong phạm vi đếm độc lập; người chưa có dòng NG1 cuối; hoà theo khoá. */
+async function thuTuKyVong(pv: { khu?: string; duAn?: string } | null): Promise<string[]> {
+  const { rows: diem } = await sc.query<{ party_key: string; potential_score: string }>(
+    `SELECT party_key, potential_score FROM party_activity_stats WHERE party_key = ANY($1)`,
+    [S07],
+  )
+  const { rows: tinS } = await sc.query<{ party_key: string; area_id: string | null; cha: string | null; o_p: boolean }>(
+    `SELECT r.party_key, o.area_id, a.parent_id AS cha,
+            EXISTS (SELECT 1 FROM offer_project op WHERE op.offer_id = o.offer_id AND op.status = 'mot_du_an' AND op.project_node_id = $2::bigint) AS o_p
+       FROM party_roles r JOIN sale_offer_records o ON o.source || ':' || o.originating_system_key = r.subject_key AND o.retired_at IS NULL
+       LEFT JOIN areas a ON a.id = o.area_id
+      WHERE r.retracted_at IS NULL AND r.party_key = ANY($1)`,
+    [S07, pv?.duAn ?? "0"],
+  )
+  const diemOf = new Map(diem.map((d) => [d.party_key, Number(d.potential_score)]))
+  const trong = (t: (typeof tinS)[number]) =>
+    // Chỉ tin có phường (vùng có cha) vào phạm vi khu; tin mang mã thị trường là tin không phường.
+    (!pv?.khu || (t.cha !== null && (t.area_id === pv.khu || t.cha === pv.khu))) && (!pv?.duAn || t.o_p)
+  const hang = S07.map((k) => {
+    const cua = tinS.filter((t) => t.party_key === k)
+    const tile = cua.length ? cua.filter(trong).length / cua.length : 0
+    return { k, ng1: diemOf.has(k), w: (diemOf.get(k) ?? 0) * (pv ? tile : 1), co: !pv || tile > 0 }
+  }).filter((h) => h.co)
+  return hang.sort((a, b) => Number(b.ng1) - Number(a.ng1) || b.w - a.w || (a.k < b.k ? -1 : 1)).map((h) => h.k)
+}
+
+async function kiemThuTu(m: LocMod) {
+  const xep = (l: Partial<LocMoiGioi>) => maNguoi(m, { source: "S07", ...l })
+  assert.deepEqual(await xep({ area: KHU.X }), await thuTuKyVong({ khu: KHU.X }), "DSM-AC-5 thứ tự lọc khu bỏ trọng số")
+  assert.deepEqual(await xep({ area: KHU.M1 }), await thuTuKyVong({ khu: KHU.M1 }), "DSM-AC-5 thứ tự lọc thị trường sai")
+  assert.deepEqual(await xep({ project: DU_AN.P }), await thuTuKyVong({ duAn: DU_AN.P }), "DSM-AC-5 thứ tự lọc dự án sai")
+  assert.deepEqual(
+    await xep({ area: KHU.X, project: DU_AN.P }),
+    await thuTuKyVong({ khu: KHU.X, duAn: DU_AN.P }),
+    "DSM-AC-5 tổ hợp lọc nhân trọng số hai lần",
+  )
+}
+
+test("DSM-AC-5 xếp theo điểm, theo «Điểm theo khu» khi lọc khu hay dự án, hoà theo khoá, người chưa có NG1 cuối", async () => {
+  const m = await that()
+  const khongLoc = await maNguoi(m, { source: "S07" })
+  assert.deepEqual(khongLoc, await thuTuKyVong(null), "DSM-AC-5 thứ tự không lọc sai")
+  assert.deepEqual(khongLoc, [E5.R1, E5.R5, E5.R6, E5.R2, E5.R3, E5.R7], "DSM-AC-5 thứ tự không lọc lệch ghim (hoà R5, R6 theo khoá; R7 cuối)")
+  const theoX = await thuTuKyVong({ khu: KHU.X })
+  assert.notDeepEqual(theoX, khongLoc.filter((k) => theoX.includes(k)), "DSM-AC-5 ca tự kiểm: lọc khu phải đổi thứ tự so với không lọc")
+  await kiemThuTu(m)
+  assert.deepEqual(await maNguoi(m, { source: "S07", area: "unknown" }), [E5.R5, E5.R6, E5.R7], "DSM-AC-5 chưa biết khu phải xếp theo điểm")
+  const ds = await m.danhSachMoiGioi(await locChuan(m, { source: "S07", area: KHU.X }), true)
+  assert.equal(ds.theoKhu, true, "DSM-AC-5 lọc khu phải báo theoKhu")
+  assert.equal((await m.danhSachMoiGioi(await locChuan(m, { source: "S07" }), true)).theoKhu, false, "DSM-AC-5 không lọc không theoKhu")
+  assert.equal((await m.danhSachMoiGioi(await locChuan(m, { source: "S07", area: "unknown" }), true)).theoKhu, false, "DSM-AC-5 chưa biết khu không theoKhu")
+  const r1 = ds.rows.find((r) => r.partyKey === E5.R1)
+  assert.ok(r1?.diemEvidence && "hoat_dong" in r1.diemEvidence && "lien_he" in r1.diemEvidence, "DSM-AC-5 thiếu lời giải thích điểm")
+  const src = readFileSync(LOC_TS, "utf8")
+  assert.equal(src.split(m.XEP_DIEM_THEO_KHU).length - 1, 1, "DSM-AC-5 biểu thức điểm × tỉ lệ phải viết đúng một chỗ")
+  assert.doesNotMatch(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), /\b(INSERT|UPDATE|DELETE|TRUNCATE)\b/, "DSM people-loc.ts phải chỉ đọc")
+})
+
+test("DSM-AC-5 chiều đỏ: bỏ thừa số tỉ lệ, nhân hai tỉ lệ khi lọc khu cùng dự án", async () => {
+  const goc = 'export const XEP_DIEM_THEO_KHU = "s.potential_score * pv.trong::numeric / nullif(pv.tong, 0)"'
+  await assert.rejects(kiemThuTu(await banDot([[goc, 'export const XEP_DIEM_THEO_KHU = "s.potential_score"']])), /DSM-AC-5 thứ tự lọc khu bỏ trọng số/)
+  await assert.rejects(
+    kiemThuTu(
+      await banDot([
+        [
+          goc,
+          'export const XEP_DIEM_THEO_KHU = "s.potential_score * (pv.trong_khu::numeric / nullif(pv.tong, 0)) * (pv.trong_du_an::numeric / nullif(pv.tong, 0))"',
+        ],
+      ]),
+    ),
+    /DSM-AC-5 tổ hợp lọc nhân trọng số hai lần/,
+  )
+})
