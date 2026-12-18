@@ -324,6 +324,13 @@
       "tokensUsed": []
     },
     {
+      "name": "BacBadge",
+      "category": "app",
+      "description": "components/ops/registry/",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
       "name": "BangSo",
       "category": "app",
       "description": "components/ops/labels/",
@@ -376,6 +383,13 @@
       "name": "DiscountBar",
       "category": "app",
       "description": "components/ops/deals-cells.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "DuAnToaGrid",
+      "category": "app",
+      "description": "components/ops/registry/",
       "markup": "",
       "tokensUsed": []
     },
@@ -443,6 +457,13 @@
       "tokensUsed": []
     },
     {
+      "name": "NguonBadges",
+      "category": "app",
+      "description": "components/ops/registry/",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
       "name": "NhomRow",
       "category": "app",
       "description": "components/ops/labels/",
@@ -464,9 +485,44 @@
       "tokensUsed": []
     },
     {
+      "name": "PersonBody",
+      "category": "app",
+      "description": "components/ops/people/person-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "PersonLuoi",
+      "category": "app",
+      "description": "components/ops/people/person-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "PersonTinBang",
+      "category": "app",
+      "description": "components/ops/people/person-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
       "name": "RegionError",
       "category": "app",
       "description": "components/states/region-error.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "RegistryChuaNoi",
+      "category": "app",
+      "description": "components/ops/registry/",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "RegistryGrid",
+      "category": "app",
+      "description": "components/ops/registry/",
       "markup": "",
       "tokensUsed": []
     },
@@ -481,6 +537,13 @@
       "name": "StatTiles",
       "category": "app",
       "description": "components/page/",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "Vung*",
+      "category": "app",
+      "description": "components/ops/people/person-*.tsx",
       "markup": "",
       "tokensUsed": []
     },
