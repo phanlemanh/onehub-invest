@@ -8,7 +8,9 @@
 // khô (syncOnce kho: true — đọc, che, soát, KHÔNG lời gọi cloud nào): lượt A với đúng danh sách bảng của lượt thật (bỏ bốn bảng chiếu
 // mới), lượt B với danh sách đầy đủ. Hệ số máy = max(1,25, pha máy thu trung bình của tám lượt thật / pha máy thu lượt A). Tổng ước =
 // pha máy thu lượt B × hệ số + số dòng × (215 + 88) µs + 55 s (tỉ lệ stage, tráo, phần cố định đo trên lượt thật).
-// In và ghi _acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt (--khong-ghi thì chỉ in). Mọi giá trị in ra là số; không
+// In và ghi .acceptance-runs/danh-ba-len-cloud-sua-dong-bo/do-sync-m5.txt (--khong-ghi thì chỉ in) — tạo phẩm của lượt đo ra .acceptance-runs/,
+// không ghi vào cây _acceptance/ của hồ sơ đã ký (làn ghim lại đỏ «cham-ho-so» khi một eval chạm cây ấy). Tệp đã commit
+// _acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt là bản đo 17/12 mà ap.md chép số, giữ nguyên. Mọi giá trị in ra là số; không
 // in khoá, mã hay tên. Quá trần → thoát 1, dòng cuối có chữ «quá trần».
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
@@ -23,7 +25,7 @@ import { BAN_CHIEU_MOI, FILL, localTypes, syncOnce } from "../sync-cloud.mjs";
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "../..");
 export const TEP_LUOT_THAT = path.join(DIR, "do-sync-ban-chieu.luot-that.json");
-export const TEP_BANG_CHUNG = path.join(ROOT, "_acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt");
+export const TEP_BANG_CHUNG = path.join(ROOT, ".acceptance-runs/danh-ba-len-cloud-sua-dong-bo/do-sync-m5.txt");
 
 /** Tỉ lệ đo trên lượt sync thật (µs mỗi dòng gửi, giây cố định: catalog + gate-pre + so-ghi + gate). */
 export const US_STAGE = 215;
