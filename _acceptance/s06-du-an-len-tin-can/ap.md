@@ -24,16 +24,16 @@ Theo đúng thứ tự; bước nào lệch thì dừng và báo, không tự s�
 
 ## 2. Số chạy thử
 
-Từ E5 (`config:executors.script.ds2_kho`, `pipeline/scripts/do-du-an-can.mjs` trên bản chép DB máy thu ở M5). Điền từ lượt chấm S4:
+Từ E5 (`config:executors.script.ds2_kho`, `pipeline/scripts/do-du-an-can.mjs`). Lượt dưới chạy trên bản chép DB máy thu ngày 18/12 dưới khoá s4, ở đầu nhánh b1380e39, thoát 0 (dòng `tay-r4-E5-20261218T062128Z` của run-log, `evidence/E5-may-thu-20261218T062128Z.txt`):
 
 | Số | Mốc đo 05/12 (thiết kế §1) | Lượt E5 |
 |---|---|---|
-| Căn có `project_node` sau lượt bật | khoảng 10.497 − 77 = 10.420 | _điền ở S4_ |
-| Xung đột | 77 | _điền ở S4_ |
-| Tin S06 căn hộ sống có dự án | 34,0% | _điền ở S4_ |
-| Lượt hai đổi ô | 0 | _điền ở S4_ |
-| Sau hoàn tác | 0 căn | _điền ở S4_ |
-| Thời gian bước (lượt bật) | — | _điền ở S4_ |
+| Căn có `project_node` sau lượt bật | khoảng 10.497 − 77 = 10.420 | 12.103 (khớp câu đếm độc lập 12.103) |
+| Xung đột | 77 | 89 |
+| Tin S06 căn hộ sống có dự án | 34,0% | 32,4% (18.887/58.256) |
+| Lượt hai đổi ô | 0 | 0 (băm project_node + enrichment_log không đổi) |
+| Sau hoàn tác | 0 căn | 0 căn (lùi 12.103 bước, 0 căn sửa tay) |
+| Thời gian bước (lượt bật) | — | 9,3 giây |
 
 ## 3. Sao lưu trước
 
