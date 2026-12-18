@@ -3,7 +3,7 @@
 // bật gom hai tầng. Đo trên ĐẦU RA THẬT của lượt nạp, nhãn do chính bộ ghi thật sinh (`nhanBaiS03` trên chữ đọc `docBaiS03`), không gắn tay.
 //   Lượt thật: transform-zalo bật gom → mọi bài trong tin S03 có nhãn rỗng; số bài rổ + quảng cáo trên bản chép > 0 (đối chứng dương).
 //   Lượt đột biến (chiều đỏ): tiêm `nhanBai` luôn trả rỗng → phải có bài rổ hay quảng cáo lọt vào tin; không lọt thì thước mù, thoát 1.
-// Mỗi lượt chạy trong BEGIN … ROLLBACK trên DB lượt (M5: db/db-thu.sh oneinvest_suite_<x> --chay node <tệp này>).
+// Mỗi lượt chạy trong BEGIN … ROLLBACK trên DB lượt. Lệnh của eval là dang-bai.sh (tự dựng bản chép, M5: GT5_NGUON=oneinvest_may_thu).
 // Từ chối DB không mang tên oneinvest_suite_* / oneinvest_gt5_*. Chỉ in con số.
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

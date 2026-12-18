@@ -4,7 +4,8 @@
 // Tầng một — bản chữ: bài cùng người đăng và cùng chữ chuẩn hoá (normText sau gatSo) là một bản chữ. Người đăng = sender_id, không có
 //   thì SĐT trong bài; không có cả hai thì mỗi bài một bản chữ. Bài chữ rỗng sau chuẩn hoá (bài chỉ có ảnh của GT9, bài chỉ có
 //   SĐT hay link) là bản chữ riêng của chính nó: chữ rỗng không phải «cùng chữ» (S4 vòng 3, hội đồng: mọi bài ảnh của một người
-//   dồn thành một tin), và độ giống của chữ rỗng với bất kỳ chữ nào là 0, nên luật gom theo chữ không nhập nó vào đâu.
+//   dồn thành một tin). Bản chữ rỗng cũng đứng ngoài luật cùng thiếu và luật nhập (S4 vòng 6): trường của nó do model đọc, model
+//   không vào khoá (AC-8) — không dựa vào ngưỡng độ giống chữ.
 // Tầng hai — tin: bản chữ ĐỦ bốn trường (số phòng, diện tích, phân khu, mã) chung tin khi khoá bằng nhau trên người · loại · giá ·
 //   số phòng · diện tích · tập phân khu · tập mã. Bản chữ thiếu trường không khớp khoá với ai (ô trống không bằng ô trống).
 // Gom bản chữ cùng thiếu (Hỏi-6 lối B, Mạnh «GT5 chọn B» 20/11): bản chữ thiếu trường gom với nhau khi cùng người, cùng loại, cùng
@@ -100,13 +101,16 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
     t.ban.push(b);
   }
   // ---- Gom bản chữ cùng thiếu đúng các trường (Hỏi-6 lối B) ----
+  // AC-8 (sửa sau vòng 6): bản chữ rỗng — bài chỉ có ảnh của GT9, mọi trường do model đọc — không vào luật gom nào ngoài chính nó.
+  // Trước đây chỉ ngưỡng độ giống chữ chặn (chữ rỗng giống 0), nên ngưỡng 0 cho hai bài ảnh cùng trường model đọc chung một tin.
+  const chuRong = (t) => t.ban.every((b) => !b.chu.trim());
   const tgBan = (t) => t.ban.flatMap((b) => b.items.map((it) => thoiDiem(it.post)));
   const ganNhau = (a, b) => { const A = tgBan(a), B = tgBan(b); return A.some((x) => B.some((y) => Math.abs(x - y) <= cuaSoNgay * NGAY)); };
   const giongCap = (a, b) => Math.max(...a.ban.flatMap((x) => b.ban.map((y) => doGiong(x.chu, y.chu))));
   {
     const mau = (t) => [t.nguoi, gt(t.f.loai), gt(t.f.gia), ...TRUONG.map((k) => gt(t.f[k]))].join("|");
     const theoMau = new Map();
-    for (const t of tin.values()) if (!du(t.f) && !t.nguoi.startsWith("bai:")) theoMau.set(mau(t), [...(theoMau.get(mau(t)) ?? []), t]);
+    for (const t of tin.values()) if (!du(t.f) && !t.nguoi.startsWith("bai:") && !chuRong(t)) theoMau.set(mau(t), [...(theoMau.get(mau(t)) ?? []), t]);
     for (const nhom of theoMau.values()) {
       if (nhom.length < 2) continue;
       const cha = new Map(nhom.map((t) => [t, t]));
@@ -132,7 +136,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
   const theoNguoi = new Map();
   for (const t of ds) theoNguoi.set(t.nguoi, [...(theoNguoi.get(t.nguoi) ?? []), t]);
   for (const t of ds) {
-    if (soCo(t.f) === TRUONG.length || t.nguoi.startsWith("bai:")) continue;
+    if (soCo(t.f) === TRUONG.length || t.nguoi.startsWith("bai:") || chuRong(t)) continue;
     const ung = (theoNguoi.get(t.nguoi) ?? []).filter((u) => u !== t && khop(t, u) && ganNhau(t, u) && giongCap(t, u) >= nguongChu);
     if (ung.length === 1) t.vao = ung[0];
   }
