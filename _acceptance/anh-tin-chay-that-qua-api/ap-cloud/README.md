@@ -8,8 +8,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 |---|---|---|
 | 1 | DDL `media_public` + quyền `sync_swap` trên cloud | đã áp 16/12 03:40:58Z theo lời Mạnh; kiểm sau đạt; lượt sync kế xanh |
 | 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
-| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | đã chạy 16/12 06:59Z → 07:09Z theo lời Mạnh (trần 1 USD); tốn 0,030 USD; khoá s4 đã nhả |
-| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | trần đề xuất 3 USD; Mạnh chốt 16/12 chờ sửa hàng AC5 trước (xem «Số thật lô thử 3a») |
+| 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | lần một 16/12 (0,030 USD, 17,5% vì lỗi AC5); lần hai sau AC5 18/12 01:26Z → 01:35Z (0,018 USD, **75,5%**); trần 1 USD theo lời Mạnh; khoá s4 đã nhả |
+| 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | hồ sơ đủ, chờ lời Mạnh; trần đề xuất **1,5 USD** (công thức 1,18 USD) theo số lô thử lần hai |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | chưa tới |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
@@ -306,6 +306,89 @@ theo từng dòng. Sửa là việc mã của hàng AC5 `khuon-tra-loi-cong-anh`
 2,65 USD; đề xuất **trần 3 USD**. Máy khuyên chờ AC5 sửa trước khi chạy 3b: chạy ngay thì khoảng 82% tin rơi `loi_model`, chỉ
 khoảng 2.500 tin có ảnh công khai, và lượt sau gọi lại các tin ấy (tốn thêm cỡ 2 USD). Sau khi AC5 sửa, token ra mỗi lời có thể đổi:
 chạy lại một lô thử nhỏ để đo lại trước khi xin lời 3b.
+
+### Số thật lô thử 3a lần hai (sau AC5)
+
+AC5 `khuon-tra-loi-cong-anh` (#787) và AC6 `doc-json-khoa-khong-nhay` (#791) đã gộp; nhánh lấy main bằng merge (44df159e8). Lô chạy
+lại theo lời 3a (trần 1 USD) và lời «Theo khuyến nghị, chờ AC5 sửa trước» (khuyến nghị kèm: sửa xong chạy lại một lô thử nhỏ). Khoá s4
+cấp cho P2 lúc 01:26:44Z, nhả sau lượt. Lệnh như lần một, hạt mới `20261218`; nhật ký
+`~/.local/share/onehub/cham/pb40-3a2-20261218T012644Z.log`. Cửa sổ lượt ở `luot-3a.json`; trần đã ký ở `tran.json`.
+
+| Mục | Lần một (16/12, trần ra 200) | Lần hai (18/12, sau AC5) |
+|---|---|---|
+| Tin | 200 | 200 |
+| Lời gọi model | 200 | 226 (225 tin cần ảnh thứ hai, thứ ba; 1 ảnh dùng lại theo nội dung) |
+| Token vào / ra | 104.379 / 39.415 | 130.922 / 9.827; trung bình ra 43, tối đa 102, 0 lời chạm trần 1024 |
+| Chi phí (giá niêm yết) | 0,030 USD | **0,018 USD** — `buoc-3.mjs chi-phi` thoát 0 (đọc sổ `ai_calls` của DB lượt) |
+| Chi phí mỗi tin | 0,00015 USD | **0,00009 USD** |
+| Thời gian mỗi lời gọi | trung vị 2,06 s | trung vị 1,30 s, phân vị 90 là 1,68 s; cả lượt 6,5 phút |
+| Công khai | 35/200 = 17,5% | **151/200 = 75,5%** |
+| Theo ô S03 | — | thuê (`rent_lt`) 92/113 = **81,4%** · bán (`sale`) 59/87 = **67,8%** |
+| Loại (theo tin) | `loi_model` 164, `lo_nguon` 1 | `lo_nguon` 46, `giay_to` 2, `qua_nho` 1, `loi_model` 0; 7 tin hết ba ảnh |
+| Model gắn (theo ảnh) | giay_to 0 · lo_nguon 1 | giay_to 4 · lo_nguon 72 |
+| Trang soát | 200 mục, khớp | 200 mục, số mỗi nhóm khớp số in; công khai khớp ba nguồn đếm (151) |
+
+Ghi chú nhãn: ô thuê của S03 là `rent_lt` (thuê dài hạn, `CONTEXT.md`). Chữ «thuê ngắn hạn» ở AC-4 và trong các báo cáo trước của
+phiên này là nhầm nhãn; số không đổi. Lệnh đo đếm 225 lời gọi ở lần chạy đầu vì giờ cuối cửa sổ bị cắt phần lẻ của giây (lời gọi cuối
+01:35:08.070); `luot-3a.json` đã đặt giờ cuối 01:35:09Z, lượt chấm chạy lại.
+
+## Bước 3b — lượt đủ ảnh công khai S03 (lời này phủ luôn bước 4)
+
+**Tin chưa xét trên DB chung** (đọc chỉ đọc 18/12 dưới s4): 10.484 tin S03 sống có ảnh, chưa có ảnh công khai — thuê 5.877, bán 4.607.
+
+**Trần.** Công thức AC-4: 0,00009 USD × 10.484 × 1,25 = **1,18 USD**. Đề xuất **trần 1,5 USD**: lệnh dừng TRƯỚC khi lô kế có thể vượt
+trần, nên trần sát công thức dễ cắt lượt ở vài lô cuối nếu mẫu lệch; phần dư 0,3 USD là đệm, không phải ước. Ước thật: khoảng 0,95 USD.
+
+**Thời gian.** 6,5 phút cho 200 tin → khoảng **5,7 giờ** cho 10.484 tin (mỗi lời gọi chạy một tiến trình con của runner agent). Chia
+được theo khe s4: `--toi-da-lo 6` (3.000 tin, khoảng 1,6 giờ) mỗi khe; lượt sau tự nối từ con trỏ trong `luot-3b.json`.
+
+### 1. Lệnh áp
+
+```bash
+set -a; . ~/.oneinvest/anh-cong-khai.env; set +a
+DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest \
+  node <gói dieu-phoi>/scripts/giu-nhip.mjs -- \
+  node --env-file=<gốc kho>/.env _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs chay --da-co-loi-manh --lo 500 [--toi-da-lo 6]
+```
+
+Mac mini, dưới khoá s4. Trước khi chạy, máy ghi dòng trần 3b vào `tran.json` với lời nguyên văn của Mạnh; thiếu dòng ấy lệnh thoát 2
+không chạm gì. Lệnh gọi đúng hàm dựng của AC1 (`dungAnhCongKhai`, nguồn S03, đích `supabase`, model haiku) theo lô 500 tin, mỗi lô
+một giao dịch; sau mỗi lô đọc tiền thật từ `ai_calls` của DB chung từ giờ đầu lượt và dừng khi lô kế có thể vượt trần (thoát 3) hay
+đã vượt (thoát 1). Lô lỗi → lùi giao dịch của lô, con trỏ không đi, thoát 1. Rào trước: thiếu lời, DATABASE_URL không phải
+`oneinvest`, thiếu khoá Gateway → thoát 2.
+
+### 2. Số chạy thử
+
+Lô thử lần hai ở trên: cùng hàm dựng, cùng model, cùng nguồn, trên bản chép DB máy thu, chỉ khác đích (`thu-muc` thay `supabase`) và
+cỡ lô. Đích `supabase` đã chạy thật ở kiểm sau bước 2 (đẩy tệp thử bằng chính bộ đẩy này, đạt). Test thuần `buoc-3.test.mjs` 9/9
+(trần, quyết dừng, theo lô, nối tiếp, lô lỗi, đo chi phí, tờ ghép); phá thử rào «dừng trước trần» → 2 ca đỏ, trả nguyên → xanh.
+
+### 3. Sao lưu trước
+
+```bash
+docker exec one-invest-db pg_dump -U oneinvest -d oneinvest -Fc -t media_public -t media_anh_kiem > ~/onehub-backups/maythu/truoc-pb40-3b-<UTC>.dump
+node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs do-truoc   # ảnh chụp thùng: kỳ vọng 0 tệp
+```
+
+### 4. Cách lùi (cần lời riêng — xoá dữ liệu)
+
+Dừng giữa lượt: ngắt tiến trình; lô đang chạy lùi giao dịch, các lô đã xong giữ nguyên. Lùi trọn: (a) khôi phục hai bảng trên DB chung
+từ bản sao lưu (`pg_restore --clean -t media_public -t media_anh_kiem`); (b) làm rỗng thùng (`POST /storage/v1/bucket/anh-tin/empty`,
+đường của `buoc-2.mjs lui` mà không xoá thùng) — trước 3b thùng rỗng nên làm rỗng là lùi trọn; (c) lượt sync kế chép bảng đã khôi phục
+lên cloud. Ảnh đã xoá còn đọc được qua CDN khoảng một phút (đo ở bước 2). Bước 5 chưa làm thì data-api chưa trả URL ảnh nào.
+
+### 5. Lệnh kiểm sau
+
+| Kiểm | Lệnh | Đạt khi |
+|---|---|---|
+| E5 — ảnh công khai máy thu | `node pipeline/scripts/do-anh-cong-khai.mjs` (dưới s4) | thoát 0; chuỗi mang host nguồn 0; `object_key` đúng khuôn bằng số dòng; thuê ≥ 79,4%, bán ≥ 65,8% (lô thử − 2 điểm) — lệch thì dừng, báo, không tự sửa |
+| E11 — chi phí | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs chi-phi` | thoát 0; chi phí 3a và 3b ≤ trần đã ký |
+| AC-5 — tờ ghép | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs to-ghep --hat 20261218` | 30 ảnh công khai lấy theo hạt: 0 giấy tờ, hợp đồng, 0 ảnh lộ tên nguồn |
+| E6 — bước 4, sync | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs kiem-sau` (sau lượt sync đầu tiên bắt đầu sau lượt đủ) | sync xong ≤ 15 phút sau lượt đủ, leak gate PASS; số dòng cloud = máy thu (tin sống); khoá đúng khuôn; 0 ô mang host nguồn (host đọc lúc chạy, không in). Test thuần `buoc-4.test.mjs` 3/3, phá thử rào host → 2 đỏ |
+
+### Số thật sau áp
+
+Chưa áp.
 
 ## Bước 2–6
 

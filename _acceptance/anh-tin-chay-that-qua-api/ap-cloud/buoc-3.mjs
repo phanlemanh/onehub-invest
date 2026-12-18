@@ -16,7 +16,10 @@
 //   node buoc-3.mjs chay --da-co-loi-manh [--lo 500] [--toi-da-lo K]
 //                                                   lượt đủ 3b (Mac mini, khoá s4, DATABASE_URL = DB chung máy thu); nối tiếp
 //                                                   từ con trỏ của luot-3b.json nếu có
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+//   node buoc-3.mjs to-ghep --hat H [--n 30]         tờ ghép N ảnh công khai lấy theo md5(media_key||hạt) từ DB chung (chỉ đọc),
+//                                                   ghi HTML ngoài kho (~/onehub-anh-cong-khai/to-ghep-<hạt>.html) để soát AC-5
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,6 +82,12 @@ async function moPg(url) {
   return c;
 }
 
+/** HTML tờ ghép: chỉ ảnh qua đường công khai của thùng + số thứ tự + khoá ảnh mờ; không tên, SĐT, chữ bài, tên nguồn. */
+export function htmlToGhep(dong, { goc, hat }) {
+  const o = dong.map((r, i) => `<figure><img src="${goc}/${r.object_key}" loading="lazy" width="240"><figcaption>${i + 1} · ${r.media_key}</figcaption></figure>`).join("\n");
+  return `<!doctype html><meta charset="utf-8"><title>PB40 tờ ghép ${hat}</title><style>body{font:13px system-ui;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fill,240px);gap:8px}figure{margin:0}img{display:block;background:#eee}</style><h1>PB40 tờ ghép ${dong.length} ảnh · hạt ${hat}</h1><p>Soát: 0 ảnh giấy tờ, hợp đồng; 0 ảnh lộ tên nguồn (logo, chữ in của nguồn).</p><main>\n${o}\n</main>`;
+}
+
 /** Đường lệnh; `d` tiêm được cho test (log, pg, hàm dựng, đích, giờ, đọc/ghi tệp). Trả mã thoát. */
 export async function chay(argv, d = {}) {
   const log = d.log ?? console.log;
@@ -118,6 +127,30 @@ export async function chay(argv, d = {}) {
     let ma = 0;
     for (const buoc of ds) ma = Math.max(ma, await chiPhiBuoc(buoc));
     return ma;
+  }
+
+  if (lenh === "to-ghep") {
+    const hat = lay("hat");
+    const n = Number(lay("n") ?? 30);
+    if (!hat || !/^[A-Za-z0-9_-]+$/.test(hat) || !(n > 0)) { log("dùng: to-ghep --hat <chữ, số> [--n 30]"); return 2; }
+    const env = d.env ?? process.env;
+    const goc = `${env.SUPABASE_URL ?? "https://smqpqiigzulwpmrsrhci.supabase.co"}/storage/v1/object/public/${env.SUPABASE_BUCKET_ANH ?? "anh-tin"}`;
+    const c = await moDb(urlDb("oneinvest"));
+    let dong;
+    try {
+      await c.query("BEGIN READ ONLY");
+      dong = (await c.query(`SELECT DISTINCT ON (object_key) media_key, object_key FROM media_public ORDER BY object_key, media_key`)).rows;
+      await c.query("ROLLBACK");
+    } finally { await c.end(); }
+    const { createHash } = await import("node:crypto");
+    const chon = dong.map((r) => ({ ...r, k: createHash("md5").update(r.media_key + hat).digest("hex") })).sort((a, b) => (a.k < b.k ? -1 : 1)).slice(0, n);
+    if (chon.length < n) { log(`to-ghep: chỉ có ${chon.length} ảnh công khai, cần ${n}`); return 1; }
+    const thuMuc = d.thuMuc ?? join(homedir(), "onehub-anh-cong-khai");
+    (d.mkdir ?? mkdirSync)(thuMuc, { recursive: true });
+    const tep = join(thuMuc, `to-ghep-${hat}.html`);
+    (d.ghiTep ?? writeFileSync)(tep, htmlToGhep(chon, { goc, hat }));
+    log(`to-ghep: ${chon.length} ảnh · hạt ${hat} · ${tep}`);
+    return 0;
   }
 
   if (lenh === "chay") {
@@ -172,7 +205,7 @@ export async function chay(argv, d = {}) {
     return ma;
   }
 
-  log("dùng: buoc-3.mjs chi-phi --buoc 3a|3b | chay --da-co-loi-manh [--lo N] [--toi-da-lo K]");
+  log("dùng: buoc-3.mjs chi-phi [--buoc 3a|3b] | chay --da-co-loi-manh [--lo N] [--toi-da-lo K] | to-ghep --hat H [--n 30]");
   return 2;
 }
 

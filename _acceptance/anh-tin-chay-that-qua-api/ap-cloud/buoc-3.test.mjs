@@ -133,3 +133,16 @@ test("chi-phi không --buoc: đo mọi bước có tệp lượt; không tệp n
   assert.equal(await chay(["chi-phi"], { log: () => {}, ...boTep({ [TEP_TRAN]: TRAN }), moPg: mo(dong) }), 1);
   assert.equal(await chay(["chi-phi"], { log: () => {}, ...boTep({ [TEP_TRAN]: [TRAN[1]], [tepLuot("3a")]: l3a, [tepLuot("3b")]: l3b }), moPg: mo(dong) }), 1);
 });
+
+test("to-ghep: chọn theo hạt, ổn định, đủ N; thiếu ảnh → 1; hạt sai khuôn → 2; HTML không chứa gì ngoài khoá mờ", async () => {
+  const dong = Array.from({ length: 40 }, (_, i) => ({ media_key: `m${String(i).padStart(21, "0")}`, object_key: `o${String(i).padStart(21, "0")}.webp` }));
+  const mo = (rows) => async () => ({ query: async (sql) => ({ rows: /media_public/.test(sql) ? rows : [] }), end: async () => {} });
+  const ghi = [];
+  const d = (rows) => ({ log: () => {}, moPg: mo(rows), env: {}, thuMuc: "/khong-ghi", mkdir: () => {}, ghiTep: (t, h) => ghi.push([t, h]) });
+  assert.equal(await chay(["to-ghep", "--hat", "h1"], d(dong)), 0);
+  assert.equal(await chay(["to-ghep", "--hat", "h1"], d([...dong].reverse())), 0);
+  assert.equal(ghi[0][1], ghi[1][1], "cùng hạt → cùng tờ, không phụ thuộc thứ tự đọc");
+  assert.equal((ghi[0][1].match(/<img /g) ?? []).length, 30);
+  assert.equal(await chay(["to-ghep", "--hat", "h1"], d(dong.slice(0, 10))), 1);
+  assert.equal(await chay(["to-ghep", "--hat", "h 1"], d(dong)), 2);
+});
