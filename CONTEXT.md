@@ -165,6 +165,11 @@ _Avoid_: điểm môi giới, lead score
 - Code: hằng `XEP_DIEM_THEO_KHU` (`app/src/lib/ops/people-loc.ts`) · hồ sơ `danh-sach-moi-gioi`
 _Avoid_: điểm khu vực, điểm địa phương
 
+**Chưa biết khu**: Mục cuối của bộ lọc khu trên danh sách môi giới: người có tin sống mà không tin sống nào gắn được phường. Không đi cùng lọc dự án (trang báo đã bỏ lọc dự án) và xếp theo điểm tiềm năng, không theo điểm theo khu.
+- Code: `KHU_CHUA_BIET`, `loaiKhu = "chua_biet"` (`app/src/lib/ops/people-loc-url.ts`, `people-loc.ts`)
+- Slug URL: — (tham số `area=unknown` dưới `people`)
+_Avoid_: khu trống, vô khu
+
 **Sẵn sàng gọi**: Môi giới (từ 5 tin sống, gồm tin trạng thái chưa rõ) có số để gọi, tách hai mức theo căn cứ của số: «số xác minh» và «số suy ra». Là hai ô của hàng số trên `/ops/people`, đếm bằng NG1 ở máy chủ.
 - Code: `hangSo` (`people-loc.ts`) · `PeopleStats`
 _Avoid_: lead nóng, khách sẵn sàng
