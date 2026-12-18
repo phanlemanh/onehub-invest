@@ -339,8 +339,13 @@ phiên này là nhầm nhãn; số không đổi. Lệnh đo đếm 225 lời g�
 **Trần.** Công thức AC-4: 0,00009 USD × 10.484 × 1,25 = **1,18 USD**. Đề xuất **trần 1,5 USD**: lệnh dừng TRƯỚC khi lô kế có thể vượt
 trần, nên trần sát công thức dễ cắt lượt ở vài lô cuối nếu mẫu lệch; phần dư 0,3 USD là đệm, không phải ước. Ước thật: khoảng 0,95 USD.
 
-**Thời gian.** 6,5 phút cho 200 tin → khoảng **5,7 giờ** cho 10.484 tin (mỗi lời gọi chạy một tiến trình con của runner agent). Chia
-được theo khe s4: `--toi-da-lo 6` (3.000 tin, khoảng 1,6 giờ) mỗi khe; lượt sau tự nối từ con trỏ trong `luot-3b.json`.
+**Thời gian.** 6,5 phút cho 200 tin → khoảng **5,7 giờ** cho 10.484 tin (mỗi lời gọi chạy một tiến trình con của runner agent).
+
+**Chia khe (giám sát chốt 18/12).** Nhiều khe, mỗi khe `--toi-da-lo 6` (3.000 tin, khoảng 1,6 giờ); mỗi khe xin s4 riêng, nhả ngay khi
+xong để bước áp của hàng khác chen vào; giữa hai khe, hàng xin s4 trống thì xin khe kế luôn. Khe sau tự nối từ con trỏ trong
+`luot-3b.json` (cùng `run_id`, cửa sổ tiền tính từ giờ đầu khe một). **Rào ổ:** ổ colima chứa DB máy thu còn khoảng 20 GB (đo 18/12:
+`df` trong container `one-invest-db`, 20,9 GB trống). Trước mỗi lô lệnh đọc chỗ trống và ghi vào `luot-3b.json` (`o_trong_gb`); dưới
+8 GB, hay không đọc được, thì dừng ở ranh giới lô (thoát 4), không bắt đầu lô mới.
 
 ### 1. Lệnh áp
 
@@ -354,14 +359,14 @@ DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest \
 Mac mini, dưới khoá s4. Trước khi chạy, máy ghi dòng trần 3b vào `tran.json` với lời nguyên văn của Mạnh; thiếu dòng ấy lệnh thoát 2
 không chạm gì. Lệnh gọi đúng hàm dựng của AC1 (`dungAnhCongKhai`, nguồn S03, đích `supabase`, model haiku) theo lô 500 tin, mỗi lô
 một giao dịch; sau mỗi lô đọc tiền thật từ `ai_calls` của DB chung từ giờ đầu lượt và dừng khi lô kế có thể vượt trần (thoát 3) hay
-đã vượt (thoát 1). Lô lỗi → lùi giao dịch của lô, con trỏ không đi, thoát 1. Rào trước: thiếu lời, DATABASE_URL không phải
+đã vượt (thoát 1); ổ dưới 8 GB → thoát 4. Lô lỗi → lùi giao dịch của lô, con trỏ không đi, thoát 1. Rào trước: thiếu lời, DATABASE_URL không phải
 `oneinvest`, thiếu khoá Gateway → thoát 2.
 
 ### 2. Số chạy thử
 
 Lô thử lần hai ở trên: cùng hàm dựng, cùng model, cùng nguồn, trên bản chép DB máy thu, chỉ khác đích (`thu-muc` thay `supabase`) và
-cỡ lô. Đích `supabase` đã chạy thật ở kiểm sau bước 2 (đẩy tệp thử bằng chính bộ đẩy này, đạt). Test thuần `buoc-3.test.mjs` 9/9
-(trần, quyết dừng, theo lô, nối tiếp, lô lỗi, đo chi phí, tờ ghép); phá thử rào «dừng trước trần» → 2 ca đỏ, trả nguyên → xanh.
+cỡ lô. Đích `supabase` đã chạy thật ở kiểm sau bước 2 (đẩy tệp thử bằng chính bộ đẩy này, đạt). Test thuần `buoc-3.test.mjs` 10/10
+(trần, quyết dừng, theo lô, nối tiếp, lô lỗi, đo chi phí, tờ ghép, rào ổ); phá thử rào «dừng trước trần» → 2 ca đỏ, rào ổ → 1 ca đỏ; trả nguyên → xanh.
 
 ### 3. Sao lưu trước
 

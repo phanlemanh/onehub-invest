@@ -15,9 +15,11 @@
 //                                                   không --buoc → mọi bước đã có tệp lượt
 //   node buoc-3.mjs chay --da-co-loi-manh [--lo 500] [--toi-da-lo K]
 //                                                   lượt đủ 3b (Mac mini, khoá s4, DATABASE_URL = DB chung máy thu); nối tiếp
-//                                                   từ con trỏ của luot-3b.json nếu có
+//                                                   từ con trỏ của luot-3b.json nếu có; trước mỗi lô đọc chỗ trống ổ DB
+//                                                   (`df` trong container one-invest-db), dưới 8 GB → thoát 4 ở ranh giới lô
 //   node buoc-3.mjs to-ghep --hat H [--n 30]         tờ ghép N ảnh công khai lấy theo md5(media_key||hạt) từ DB chung (chỉ đọc),
 //                                                   ghi HTML ngoài kho (~/onehub-anh-cong-khai/to-ghep-<hạt>.html) để soát AC-5
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -31,6 +33,16 @@ export const VIEC = "cong-anh-cong-khai";
 /** Giá niêm yết, USD mỗi triệu token (Haiku 5.5: 0,10 vào, 0,50 ra). */
 export const GIA = { "gateway:anthropic/claude-haiku-5.5": { vao: 0.1, ra: 0.5 } };
 export const DB_DUOC = { "3a": "oneinvest_suite_act_mau", "3b": "oneinvest" };
+/** Sàn chỗ trống ổ chứa DB máy thu (GB): dưới sàn thì dừng ở ranh giới lô (giám sát 18/12: ổ colima mỏng). */
+export const SAN_O_GB = 8;
+
+/** Chỗ trống (GB) từ dòng cuối của `df -Pk`; đọc không ra → null. */
+export function gbTrong(dfText) {
+  const cot = String(dfText).trim().split("\n").at(-1)?.trim().split(/\s+/) ?? [];
+  const kb = Number(cot[3]);
+  return Number.isFinite(kb) && cot.length >= 6 ? kb / 1024 / 1024 : null;
+}
+const docTrongThat = () => gbTrong(execFileSync("docker", ["exec", "one-invest-db", "df", "-Pk", "/var/lib/postgresql"], { encoding: "utf8" }));
 
 /** Chi phí USD từ các dòng gom theo model. Model không có trong GIA → nêu trong `thieuGia` (bên gọi coi là đỏ). */
 export function tinhChiPhi(dong, gia = GIA) {
@@ -174,6 +186,11 @@ export async function chay(argv, d = {}) {
     let ma = 0, tinDaXet = (luot.lo ?? []).reduce((s, x) => s + x.tin, 0);
     try {
       for (let k = 0; k < toiDaLo; k++) {
+        // Rào ổ: đọc trước mỗi lô; không đọc được hay dưới sàn → dừng ở ranh giới lô (thoát 4), không bắt đầu lô mới.
+        let gb;
+        try { gb = (d.docTrong ?? docTrongThat)(); } catch { gb = null; }
+        if (gb === null) { log("chay: không đọc được chỗ trống ổ DB — dừng ở ranh giới lô"); ma = 4; break; }
+        if (gb < SAN_O_GB) { log(`chay: ổ DB còn ${gb.toFixed(1)} GB < ${SAN_O_GB} GB — dừng ở ranh giới lô`); ma = 4; break; }
         const ids = (await c.query(CAU_TIN_KE, [luot.con_tro, lo])).rows.map((r) => r.offer_id);
         if (!ids.length) { log("chay: hết tin"); break; }
         await c.query("BEGIN");
@@ -189,10 +206,10 @@ export async function chay(argv, d = {}) {
         }
         tinDaXet += dem.tin;
         luot.con_tro = ids.at(-1);
-        luot.lo.push({ luc: bayGio(), tin: dem.tin, cong_khai: dem.cong_khai, loi_model: dem.loi_model, day_loi: dem.day_loi, goi_model: dem.goi_model });
+        luot.lo.push({ luc: bayGio(), o_trong_gb: Math.round(gb * 10) / 10, tin: dem.tin, cong_khai: dem.cong_khai, loi_model: dem.loi_model, day_loi: dem.day_loi, goi_model: dem.goi_model });
         ghi(tepLuot("3b"), luot);
         const { usd, thieuGia } = tinhChiPhi((await c.query(CAU_CHI_PHI, [VIEC, luot.tu, null])).rows);
-        log(`chay: lô ${luot.lo.length} · ${dem.tin} tin · công khai ${dem.cong_khai} · loi_model ${dem.loi_model} · đẩy lỗi ${dem.day_loi} · tổng ${usd.toFixed(4)} / ${tran} USD`);
+        log(`chay: lô ${luot.lo.length} · ổ còn ${gb.toFixed(1)} GB · ${dem.tin} tin · công khai ${dem.cong_khai} · loi_model ${dem.loi_model} · đẩy lỗi ${dem.day_loi} · tổng ${usd.toFixed(4)} / ${tran} USD`);
         if (thieuGia.length) { log(`chay: model không có giá: ${thieuGia.join(", ")} — dừng`); ma = 1; break; }
         const q = quyetDinh({ usd, tinDaXet, lo, tran, conTin: ids.length === lo });
         if (q.dung) { log(`chay: ${q.ly_do}`); ma = q.ma; break; }

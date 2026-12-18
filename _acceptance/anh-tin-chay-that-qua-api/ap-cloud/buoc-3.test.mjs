@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { chay, quyetDinh, tinhChiPhi, TEP_TRAN, tepLuot, trancua } from "./buoc-3.mjs";
+import { chay, gbTrong, quyetDinh, tinhChiPhi, TEP_TRAN, tepLuot, trancua } from "./buoc-3.mjs";
 
 const M = "gateway:anthropic/claude-haiku-5.5";
 
@@ -79,7 +79,7 @@ test("chay: theo lô, con trỏ đi tới, dừng trước trần, nối tiếp 
   const t = boTep({ [TEP_TRAN]: TRAN });
   const log = [];
   let gio = 0;
-  const d = { log: (s) => log.push(s), ...t, env: ENV, moPg: db.moPg, bay, dich: { day: async () => {} }, bayGio: () => `2026-12-18T00:00:0${gio++}Z` };
+  const d = { log: (s) => log.push(s), ...t, env: ENV, moPg: db.moPg, bay, docTrong: () => 20, dich: { day: async () => {} }, bayGio: () => `2026-12-18T00:00:0${gio++}Z` };
   // Mỗi lô 3 tin tốn 1 USD; sau lô 2 đã 2 USD, ước lô kế 1 USD → 3 = trần, chưa vượt → lô 3; sau lô 3 đã 3 USD, ước 1 → dừng 3.
   assert.equal(await chay(["chay", "--da-co-loi-manh", "--lo", "3"], d), 3);
   const luot = t.tep.get(tepLuot("3b"));
@@ -101,7 +101,7 @@ test("chay: lô lỗi → lùi giao dịch của lô, con trỏ không đi, tho�
   const db = dbGia({ tin: ["a", "b"], chiPhi: () => [], nem: true });
   const bay = { dungAnhCongKhai: async (_c, o) => ({ tin: o.offerIds.length, cong_khai: 0, loi_model: 0, day_loi: 0, goi_model: 0 }), goiModelQuaAgent: async () => ({}) };
   const t = boTep({ [TEP_TRAN]: TRAN });
-  assert.equal(await chay(["chay", "--da-co-loi-manh"], { log: () => {}, ...t, env: ENV, moPg: db.moPg, bay, dich: {}, bayGio: () => "2026-12-18T00:00:00Z" }), 1);
+  assert.equal(await chay(["chay", "--da-co-loi-manh"], { log: () => {}, ...t, env: ENV, moPg: db.moPg, bay, docTrong: () => 20, dich: {}, bayGio: () => "2026-12-18T00:00:00Z" }), 1);
   assert.ok(db.vet.includes("ROLLBACK"));
   assert.equal(t.tep.get(tepLuot("3b")).con_tro, "");
 });
@@ -145,4 +145,23 @@ test("to-ghep: chọn theo hạt, ổn định, đủ N; thiếu ảnh → 1; h�
   assert.equal((ghi[0][1].match(/<img /g) ?? []).length, 30);
   assert.equal(await chay(["to-ghep", "--hat", "h1"], d(dong.slice(0, 10))), 1);
   assert.equal(await chay(["to-ghep", "--hat", "h 1"], d(dong)), 2);
+});
+
+test("rào ổ: gbTrong đọc df; dưới 8 GB hay không đọc được → dừng trước lô, thoát 4; lô đã xong giữ nguyên", async () => {
+  assert.equal(Math.round(gbTrong("Filesystem 1024-blocks Used Available Capacity Mounted\n/dev/vdb1 123530192 96314880 20907528 83% /var/lib/postgresql") * 10) / 10, 19.9);
+  assert.equal(gbTrong("rác"), null);
+  const tin = ["a", "b", "c", "d"];
+  const db = dbGia({ tin, chiPhi: () => [] });
+  let goi = 0;
+  const bay = { dungAnhCongKhai: async (_c, o) => { goi++; return { tin: o.offerIds.length, cong_khai: 0, loi_model: 0, day_loi: 0, goi_model: 0 }; }, goiModelQuaAgent: async () => ({}) };
+  const o = [20, 7.9];
+  const t = boTep({ [TEP_TRAN]: TRAN });
+  const log = [];
+  assert.equal(await chay(["chay", "--da-co-loi-manh", "--lo", "2"], { log: (s) => log.push(s), ...t, env: ENV, moPg: db.moPg, bay, docTrong: () => o.shift(), dich: {}, bayGio: () => "2026-12-18T00:00:00Z" }), 4);
+  assert.equal(goi, 1, "chỉ lô đầu chạy");
+  assert.match(log.at(-1), /ổ DB còn 7\.9 GB < 8 GB/);
+  assert.equal(t.tep.get(tepLuot("3b")).con_tro, "b");
+  assert.equal(t.tep.get(tepLuot("3b")).lo[0].o_trong_gb, 20);
+  const t2 = boTep({ [TEP_TRAN]: TRAN });
+  assert.equal(await chay(["chay", "--da-co-loi-manh"], { log: () => {}, ...t2, env: ENV, moPg: dbGia({ tin, chiPhi: () => [] }).moPg, bay, docTrong: () => { throw new Error("không có docker"); }, dich: {}, bayGio: () => "x" }), 4);
 });
