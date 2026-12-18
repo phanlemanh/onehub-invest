@@ -19,7 +19,8 @@ Pattern: none — ghép theo khuôn Record detail của /ops/deals/[offerId], kh
 | huy hiệu suy luận, đã nghỉ, đã rút | 4 | reui/badge (variant=outline) | — |
 | trống | 3 | ui/empty | — |
 | đang tải | 3 | ui/skeleton | mỗi vùng một khung |
-| lỗi vùng | 3 | RegionError | mỗi vùng một ranh |
+| lỗi vùng | 5 | reui/alert + ui/button | mỗi vùng tự bắt lỗi đọc rồi hiện Thử lại; RegionError chỉ bắt lỗi phía client (sổ S2) |
+| người đã gộp | 3 | reui/alert | thẻ «Đã gộp vào …» + liên kết người cuối (Hỏi-3) |
 | thân dùng chung | 7 | ds-new: PersonBody | thân một người dùng chung cho trang và sheet NG3, cùng lý do DealBody |
 | ngày sinh, giới tính, ảnh Zalo | 1 | skip | NG4, không thuộc vòng này |
 | màu tô phường | 6 | color.chart-1, color.muted-foreground | qua palette chung của bản đồ |
