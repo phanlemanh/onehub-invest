@@ -11,8 +11,11 @@
 //   nhan <nguồn> <đích>                   CREATE DATABASE <đích> TEMPLATE <nguồn> (cả hai oneinvest_gt5_*); kiểm chỗ trống trước (du-cho)
 //   xoa [--cho <giây>] <tên>              DROP DATABASE oneinvest_gt5_* nếu có; --cho: DB không nhận kết nối thì thử lại mỗi 15 giây tới hạn
 //   doi-ten <cũ> <mới>                    ALTER DATABASE … RENAME (cả hai oneinvest_gt5_*) — ca cuối dùng chính bản chép, không nhân thêm
-//   du-cho <DB nguồn>                     ổ dữ liệu Postgres (docker exec GT5_CONTAINER, mặc định one-invest-db) phải còn ≥ 2 lần cỡ DB
-//                                         nguồn, không thì thoát 2 — sự cố 18/12: E9 chép bốn bản 7G cùng lúc, ổ colima đầy, DB máy thu sập
+//   du-cho [--bo-staging] <DB nguồn>      rào an toàn (không phải phép đo của hợp đồng): ổ dữ liệu Postgres (docker exec GT5_CONTAINER,
+//                                         mặc định one-invest-db) phải còn ≥ 2 × cỡ bản chép + 2G đệm WAL, không thì thoát 2. Cỡ bản chép
+//                                         đo mỗi lần chạy: cỡ DB nguồn, trừ dữ liệu hai bảng staging db/db-thu.sh bỏ khi có --bo-staging
+//                                         (đường chép bằng pg_dump; nhân TEMPLATE chép trọn). Sự cố 18/12: E9 chép bốn bản 7G cùng lúc, ổ
+//                                         colima đầy, DB máy thu sập; giám sát phán ngưỡng theo cỡ bản chép thật cùng đêm
 //   ghi-so <tên> · quet                   sổ DB thử (GT5_SO_DB, mặc định ~/.local/share/onehub/gt5-db-thu/<tên> chứa pid chủ GT5_CHU_PID):
 //                                         nhan/doi-ten/ghi-so ghi, xoa gạch; quet xoá DB của chủ đã thoát — lối dọn khi trap EXIT mất kết nối
 import { createHash } from "node:crypto";
@@ -42,16 +45,28 @@ const soGach = (t) => rmSync(join(SO, t), { force: true });
 const conSong = (pid) => { try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === "EPERM"; } };
 const gb = (n) => `${(Number(n) / 2 ** 30).toFixed(1)}G`;
 const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
-async function duCho(nguon) {
-  const co = await ket(async (c) => (await c.query("SELECT pg_database_size($1)::bigint AS n", [nguon])).rows[0]?.n, QUAN_TRI);
+const BO_STAGING = ["stg_calendar", "stg_abnb_nights"]; // cùng danh sách --exclude-table-data của db/db-thu.sh
+const DEM_WAL = 2 * 2 ** 30;
+async function duCho(nguon, boStaging = false) {
+  const tong = await ket(async (c) => (await c.query("SELECT pg_database_size($1)::bigint AS n", [nguon])).rows[0]?.n, QUAN_TRI);
+  let bo = 0;
+  if (boStaging && tong != null) {
+    const urlNguon = QUAN_TRI.replace(/\/postgres(\?|$)/, `/${nguon}$1`);
+    bo = await ket(async (c) => Number((await c.query(
+      "SELECT COALESCE(sum(pg_total_relation_size(to_regclass(t))), 0)::bigint AS n FROM unnest($1::text[]) t WHERE to_regclass(t) IS NOT NULL",
+      [BO_STAGING])).rows[0].n), urlNguon);
+  }
+  const co = tong == null ? null : Number(tong) - bo;
   let trong = NaN;
   try {
     trong = Number(execFileSync("docker", ["exec", process.env.GT5_CONTAINER ?? "one-invest-db", "df", "-B1", "--output=avail", "/var/lib/postgresql"],
       { encoding: "utf8" }).trim().split("\n").pop());
   } catch { /* đo không được → dừng dưới đây */ }
   if (!Number.isFinite(trong) || co == null) { console.error(`ĐỎ: không đo được chỗ trống ổ DB hay cỡ ${nguon} — dừng, không chép`); process.exit(2); }
-  if (trong < 2 * Number(co)) { console.error(`ĐỎ: ổ DB còn ${gb(trong)}, dưới 2 lần cỡ ${nguon} (${gb(co)}) — dừng, không chép`); process.exit(2); }
-  console.log(`chỗ trống: ổ DB còn ${gb(trong)} · ${nguon} ${gb(co)}`);
+  const can = 2 * co + DEM_WAL;
+  const moTa = `bản chép ${gb(co)} (${nguon} ${gb(tong)}${bo ? `, bỏ staging ${gb(bo)}` : ""}) · cần 2 × bản chép + 2.0G = ${gb(can)}`;
+  if (trong < can) { console.error(`ĐỎ: ổ DB còn ${gb(trong)} · ${moTa} — dừng, không chép`); process.exit(2); }
+  console.log(`chỗ trống: ổ DB còn ${gb(trong)} · ${moTa}`);
 }
 async function xoaDb(ten, choGiay) {
   const han = Date.now() + choGiay * 1000;
@@ -133,7 +148,9 @@ if (lenh === "chup") {
   soGhi(a[1]); if (lenh === "doi-ten") soGach(a[0]);
   console.log(lenh === "nhan" ? `nhân ${a[0]} → ${a[1]}` : `đổi tên ${a[0]} → ${a[1]}`);
 } else if (lenh === "du-cho") {
-  await duCho(a[0]);
+  const bs = a[0] === "--bo-staging"; const ng = bs ? a[1] : a[0];
+  if (!/^oneinvest(_[a-z0-9_]+)?$/.test(ng ?? "")) { console.error(`ĐỎ: DB nguồn phải là oneinvest hay oneinvest_* (${ng})`); process.exit(2); }
+  await duCho(ng, bs);
 } else if (lenh === "ghi-so") {
   if (!laThu(a[0] ?? "")) { console.error(`ĐỎ: chỉ nhận DB oneinvest_gt5_* (${a[0]})`); process.exit(2); }
   soGhi(a[0]);

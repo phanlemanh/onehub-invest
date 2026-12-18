@@ -14,7 +14,7 @@ GT5_DB=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs
 dung_thu() {
   [[ "$1" =~ ^oneinvest_gt5_[a-z0-9_]+$ ]] || { echo "ĐỎ: DB thử phải là oneinvest_gt5_* ($1)"; return 2; }
   node $GT5_DB quet || true
-  node $GT5_DB du-cho "${GT5_NGUON:-oneinvest}" || return 2
+  if [ -z "${GT5_NGUON:-}" ]; then node $GT5_DB du-cho --bo-staging oneinvest || return 2; else node $GT5_DB du-cho "$GT5_NGUON" || return 2; fi
   if [ -z "${GT5_NGUON:-}" ]; then node $GT5_DB ghi-so "$1"; bash db/db-thu.sh "$1" >/dev/null || return; phan_tich "$1"; return; fi
   [[ "$GT5_NGUON" =~ ^oneinvest_(may_thu|suite_[a-z0-9_]+)$ ]] || { echo "ĐỎ: GT5_NGUON chỉ nhận oneinvest_may_thu hay oneinvest_suite_* ($GT5_NGUON)"; return 2; }
   node $GT5_DB ghi-so "$1"
