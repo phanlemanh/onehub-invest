@@ -139,6 +139,23 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 - Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (từ 5 tin còn sống).
 _Avoid_: hồ sơ người bán
 
+**Hồ sơ người**: Trang một người trên `/ops/people/[partyKey]` (máy thu): bảy vùng — thẻ liên hệ, hàng số, vùng hoạt động, danh sách tin, lịch sử, chân dung, bằng chứng. Mọi số đọc theo chuỗi gộp (người cuối cùng mọi khoá đã gộp vào nó); người đã gộp chỉ hiện thẻ «Đã gộp vào …» và bằng chứng. Hàng số, chân dung, biểu đồ tuần đọc bảng tổng hợp theo người (NG1), không tự đếm.
+- Code: `PersonBody` (`app/src/components/ops/people/person-body.tsx`) · bộ đọc `app/src/lib/ops/people-ho-so.ts` · hồ sơ `ho-so-360-nguoi`
+- Slug URL: — (dưới `people`)
+_Avoid_: hồ sơ 360, profile môi giới
+
+**Vùng hoạt động**: Vùng của hồ sơ người cho thấy người ấy đang rao ở đâu: phường và dự án theo số tin đang rao, bản đồ tô phường theo số tin (chỉ phường có hình), dòng «N tin chưa biết phường». Tin đã nghỉ không tính.
+- Code: `docVungHoatDong`, `SQL_PHAN_RA` (`people-ho-so.ts`) · vùng `vung-hoat-dong`
+_Avoid_: địa bàn, khu vực hoạt động
+
+**Chân dung**: Vùng của hồ sơ người tóm cách người ấy rao: tỉ lệ bán/thuê, khoảng giá p25–p75 của NG1, khu và dự án chính, phân bố loại nhà đếm trên tin đang rao, kèm một câu gợi ý mở lời. Là mô tả, không phải đánh giá.
+- Code: `VungChanDung`, `cauGoiY` · vùng `chan-dung`
+_Avoid_: persona, phân khúc
+
+**Điểm tiềm năng**: Số 0–1 của NG1 (`potential_score`) xếp người theo độ đáng liên hệ — tin mới 30 ngày, số tuần có tin mới trong 13 tuần, mức liên hệ; hiện trên thẻ liên hệ kèm lời giải các vế (`potential_evidence`). Chỉ để xếp, không phải nhãn vai.
+- Code: `party_activity_stats.potential_score` (migration 151) · `loiGiaiDiem`
+_Avoid_: điểm môi giới, lead score
+
 **Tổ chức**: Một pháp nhân trên thị trường — chủ đầu tư, sàn phân phối. Hôm nay chưa có bảng và chưa có khoá riêng: chủ đầu tư là phát biểu `builder_name` (nhãn «Chủ đầu tư») trên toà, phân khu, dự án; ADR-0016 §8 ghi chủ đầu tư trước mắt là `Building.BuilderName`, thành `parties` khi cần thực thể tổ chức. Sổ thực thể (`pipeline/so-thuc-the/so-thuc-the.yaml`) khai nó với nơi giữ «phát biểu».
 - Code: chưa có — phát biểu `builder_name` · RESO: Building.BuilderName (DD 2.1)
 _Avoid_: công ty, doanh nghiệp
