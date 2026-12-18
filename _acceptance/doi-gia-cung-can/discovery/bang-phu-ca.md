@@ -68,8 +68,15 @@ Khoảng cách giữa hai tin liền nhau của một cặp, tính theo ngày th
 Audit 09–10/11 đếm 47 ca trên một mẫu. Bản chép 13/12 đếm toàn bộ được 165 cặp chỉ khác giá. Thước của ô cơ hội đổi từ «47 về 0»
 thành «số nền đo bằng cùng lệnh về 0». Lệnh AC-8 đo số nền với GT6 tắt, rồi đo lại với GT6 bật.
 
-Một phần trong 165 cặp có thể thiếu số phòng hay diện tích ở cả hai tin. GT6 chỉ bỏ giá khi bản chữ đủ bốn trường, nên những cặp ấy vẫn
-là hai tin. Lệnh AC-8 in chúng với lý do «thiếu trường». Bảng này chưa tách được bao nhiêu cặp thuộc loại ấy; lượt đo AC-8 sẽ tách.
+Lần đếm thứ hai (DB lượt `oneinvest_suite_gt6dem_48314`, cùng bản chép, cây GT6 `4540b1d67077fdcea6c439d8587cdc82e18f26a0`, 05:12:53Z,
+mọi khoá cũ trùng số lần một) tách 165 cặp chỉ khác giá theo trường có ở mọi tin của cặp:
+
+| Độ đủ trường | Số cặp | Ai đọc đầu ra này phía sau |
+|---|---:|---|
+| Đủ số phòng, diện tích, phân khu | 15 | gộp theo mọi lối của Hỏi-5 |
+| Có số phòng và diện tích, thiếu phân khu | 60 | gộp nếu Hỏi-5 chọn khuyến nghị hay lối «đòi số phòng, diện tích» |
+| Thiếu số phòng hay diện tích | 90 | gộp nếu Hỏi-5 chọn khuyến nghị |
+| Thiếu cả hai | 0 | — |
 
 ## 3. Mục B — cùng mã căn đầy đủ, khác người
 

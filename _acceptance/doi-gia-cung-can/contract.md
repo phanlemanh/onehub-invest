@@ -4,7 +4,7 @@ feature: "Một căn S03 cùng người rao đổi giá vẫn là một tin: gi�
 slug: doi-gia-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
-surfaces: [cli, data]
+surfaces: [cli]
 status: draft
 approved_by:
 approved_at:
@@ -27,10 +27,11 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   vắng, tắt, hay bật mà `gom-tin:hai-tang` tắt, Then băm tập bài mỗi `offer_id`, giá và bảng `history_transactional` bằng đường chuẩn GT5
   trên mọi tin; dòng mới nhất bật (cả hai công tắc bật) thì khoá GT6 có tác dụng (số tin khác, đối chứng dương). Chiều đỏ: bản đột biến
   đọc dòng công tắc cũ nhất làm ca đỏ, thông điệp ghim mã dòng công tắc.
-- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người, đủ bốn trường, rút từ bài thật: khác đúng giá với mã lớp
-  `toa-can` · `toa-so-dai` · lớp đã chốt ở Hỏi-1 · `toa` · không mã; và khác giá cộng khác đúng một trường trong loại · số phòng · diện tích ·
-  phân khu · tập mã · người, When gom, Then ô khác đúng giá có mã căn đầy đủ ra MỘT tin; ô mã `toa`, không mã, và mọi ô khác thêm một trường
-  ra hai tin; một assert mỗi ô. Chiều đỏ: bản đột biến bỏ giá cho cả mã `toa` thì ô ấy đỏ, thông điệp ghim tên ô.
+- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người rút từ bài thật: khác đúng giá với mã lớp `toa-can` ·
+  `toa-so-dai` · lớp đã chốt ở Hỏi-1 · `toa` · không mã; khác giá cộng khác đúng một trường (có ở cả hai bên) trong loại · số phòng · diện
+  tích · phân khu · tập mã · người; và khác giá, mã căn đầy đủ, thiếu một trường ở một bên (phân khu · số phòng · diện tích), When gom, Then
+  ô khác đúng giá có mã căn đầy đủ ra MỘT tin; ô thiếu trường ra theo luật chốt ở Hỏi-5; ô mã `toa`, không mã, và mọi ô khác thêm một
+  trường ra hai tin; một assert mỗi ô. Chiều đỏ: bản đột biến bỏ giá cho cả mã `toa` thì ô ấy đỏ, thông điệp ghim tên ô.
 - **AC-3** (trục cộng diện tích) Given bản chữ cùng người, cùng mã lớp `toa-truc`, cùng diện tích, khác giá: cùng tầng · khác tầng · thiếu
   tầng, When gom, Then theo luật chốt ở Hỏi-2 (khuyến nghị: chỉ cùng tầng ra một tin, khác tầng và thiếu tầng ra hai tin); một assert mỗi ô.
   Chiều đỏ: bản đột biến bỏ điều kiện tầng thì ô khác tầng đỏ, thông điệp ghim tên ô.
@@ -50,8 +51,9 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   đường nối. Tắt `gom-tin:doi-gia` lại thì tin quay về khoá GT5, cũng không mất đường nối. Chiều đỏ: xoá `superseded_by` của một tin nghỉ ở
   bản sao thì lệnh thoát 1, thông điệp ghim `offer_id`.
 - **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp (người,
-  loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin đủ bốn trường và chỉ khác giá giảm từ số nền đo bằng cùng lệnh với GT6 tắt
-  về 0; mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
+  loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
+  GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
+  với GT5 bật phải nằm trong khoảng 100–200, lệch thì lệnh thoát 1); mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
   GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp.
 - **AC-9** (không phá bậc dữ liệu và lượt nạp) Given bản chép DB máy thu, When áp migration rồi chạy lượt nạp bật hai lần, Then lượt hai không
   đổi tập bài mỗi tin, giá, hay số dòng lịch sử; mỗi tin S03 có số dòng `price_change` bằng đúng số lần giá đổi trong chuỗi bài (đếm bằng
@@ -68,7 +70,7 @@ Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm
 
 - **Trục lớp mã** (số tin S03 đang sống): `toa-can` 2.050 · `toa-so-dai` 639 · `toa-hoac-ma-tin` 670 · `ma-tin` 20 · `toa-truc` 731 ·
   `toa` 6.000 · không mã 5.106 — AC-2, AC-3, AC-8.
-- **Trục khác gì ngoài giá** (số cặp mục A): chỉ giá 165 · giá cộng trường khác 380 · không khác giá 57 — AC-2, AC-8.
+- **Trục khác gì ngoài giá** (số cặp mục A): chỉ giá 165 (đủ trường 15, thiếu phân khu 60, thiếu số phòng hay diện tích 90) · giá cộng trường khác 380 · không khác giá 57 — AC-2, AC-8.
 - **Trục tầng (trục cộng diện tích)**: cùng · khác · thiếu; 110 cặp cùng người, trục, diện tích khác giá — AC-3.
 - **Trục chuỗi giá**: không đổi · giảm 123 · tăng 34 · lên xuống 8 · đăng lại cùng giá · hoà giờ đăng — AC-4, AC-5, AC-6.
 - **Trục `offer_id`**: giữ · nghỉ có nối · bật rồi tắt — AC-7.
@@ -79,11 +81,9 @@ Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm
 
 ## Đường đo
 
-| Thước | Số từ đâu | AC bảo đảm |
-|---|---|---|
-| Số mã căn cùng người mà nhiều tin chỉ khác giá về 0, mỗi ca còn lại có lý do (ngưỡng theo Hỏi-4) | lệnh kiểm trên bản chép, GT6 tắt rồi bật (E8) | AC-8 |
-| Mỗi lần đổi giá một dòng lịch sử (giá, ngày, bài) | DB thử hai pha (E5); bản chép, đếm cận trên và cận dưới (E9) | AC-5, AC-9 |
-| Tin cũ nối sang tin hợp nhất, không mất `offer_id` | lệnh kiểm `superseded_by` | AC-7 |
+- Số cặp cùng người, cùng mã căn đầy đủ chỉ khác giá về 0, mỗi cặp còn lại có lý do (ngưỡng theo Hỏi-4) · lệnh kiểm trên bản chép, GT6 tắt rồi bật (E8) · AC-8
+- Mỗi lần đổi giá một dòng lịch sử (giá, ngày, bài) · DB thử hai pha (E5) và bản chép, đếm cận trên lẫn cận dưới (E9) · AC-5, AC-9
+- Tin cũ nối sang tin hợp nhất, không mất mã tin · lệnh kiểm đường nối trên bản chép (E7) · AC-7
 
 ## Out of scope
 

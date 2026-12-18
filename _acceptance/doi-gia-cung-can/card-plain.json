@@ -1,0 +1,40 @@
+{
+  "feature_plain": "Một căn S03 mà cùng một người rao lại với giá mới sẽ còn là một tin: giá mới thành giá hiện hành, giá cũ vào lịch sử giá, và tin mang dấu tăng hay giảm giá.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ chạy sau một công tắc riêng, mặc định tắt; tắt thì kho tin y như sau khoá gom hai tầng (GT5)."},
+    {"id":"AC-2","p":"Sẽ gộp tin cùng người, cùng mã toà + căn mà chỉ khác giá thành một tin; mã chỉ có toà hay không có mã vẫn để riêng theo giá."},
+    {"id":"AC-3","p":"Sẽ gộp tin chỉ có toà + trục cùng diện tích khi bài ghi cùng tầng (theo Hỏi-2)."},
+    {"id":"AC-4","p":"Sẽ lấy giá của bài đăng mới nhất làm giá hiện hành của tin, và tính lại giá trên mét vuông."},
+    {"id":"AC-5","p":"Sẽ ghi mỗi lần đổi giá đúng một dòng lịch sử (giá cũ, giá mới, ngày đăng, bài), kể cả khi bài giá mới tới ở lượt nạp sau."},
+    {"id":"AC-6","p":"Sẽ cho mỗi tin ba thông tin: giá ban đầu, giá ngay trước lần đổi gần nhất, lúc đổi gần nhất."},
+    {"id":"AC-7","p":"Sẽ để tin hợp nhất giữ mã tin cũ có nhiều bài nhất; mọi tin cũ còn lại trỏ sang nó, không mã tin nào mất dấu."},
+    {"id":"AC-8","p":"Sẽ đưa số cặp cùng người, cùng mã căn chỉ khác giá trên bản chép thật về 0; cặp nào còn tách thì in lý do."},
+    {"id":"AC-10","p":"Sẽ đặt tên bốn trường mới theo chuẩn RESO DD 2.1, đã đối chiếu trên trang chuẩn."}
+  ],
+  "wont_do": [
+    {"id":"AC-9","p":"Sẽ KHÔNG làm sai bậc dữ liệu căn (B5) hay để lượt nạp chạy lại sinh thêm dòng lịch sử; gỡ được bằng tệp lùi."},
+    {"id":"OOS-1","p":"Chưa hiện dấu tăng giảm giá trên Căn giá tốt hay cổng Invest, chưa đưa cột mới lên cloud."},
+    {"id":"OOS-2","p":"Không gộp tin không có mã căn đầy đủ dù chỉ khác giá (483 cặp)."},
+    {"id":"OOS-3","p":"Hai môi giới rao cùng một căn vẫn là hai tin; nối nhau ở bước gắn căn."},
+    {"id":"OOS-4","p":"Lịch sử giá của S05, S06 giữ nguyên cách ghi cũ."},
+    {"id":"OOS-5","p":"Chưa bật công tắc trên máy thu; việc bật là hồ sơ áp riêng sau khi GT5 bật."}
+  ],
+  "scope_plain": "Năm phần để ngoài vòng này:",
+  "coverage_plain": [
+    {"i":0,"p":"Mọi dạng mã căn đều có ô thử: toà + căn, toà + trục, chỉ toà, mã tin môi giới, không mã (AC-2, AC-3, AC-8)."},
+    {"i":1,"p":"Ô chỉ khác giá (165 cặp trên bản chép) tách theo độ đủ trường: 15 đủ, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích (AC-2, AC-8)."},
+    {"i":2,"p":"Toà + trục có ô cùng tầng, khác tầng, thiếu tầng (AC-3)."},
+    {"i":3,"p":"Chuỗi giá có ô giảm, tăng, lên rồi xuống, đăng lại cùng giá, hai bài cùng giờ (AC-4, AC-5, AC-6)."},
+    {"i":4,"p":"Mã tin cũ có ô giữ, nghỉ có nối, bật rồi tắt công tắc (AC-7)."},
+    {"i":5,"p":"Công tắc có ô vắng, tắt, bật khi GT5 tắt, bật, chạy hai lần (AC-1, AC-9)."},
+    {"i":6,"p":"Bên đọc phía sau được kiểm: bậc dữ liệu B5, lịch sử giá của S06, gỡ schema, tên RESO (AC-5, AC-9, AC-10)."},
+    {"i":7,"p":"Phần để ngoài có số: 483 cặp không mã căn đầy đủ, 412 mã do nhiều người rao."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"Ngưỡng của ô bị đổi từ «47 về 0» mà chưa ai ký, và hạn 10/12 của ô đã qua: đưa thành Hỏi-4 cho anh quyết."},
+    {"i":1,"p":"Phép đo «về 0» gần như tự đạt nếu chỉ đếm cặp đủ trường; đã đếm tách trên M5 (chỉ 15 trong 165 cặp đủ trường), mở Hỏi-5, và lệnh đếm viết riêng không dùng chung mã gộp."},
+    {"i":2,"p":"Lịch sử giá trên dữ liệu thật mới kiểm thừa dòng, chưa kiểm thiếu: đã thêm kiểm mỗi lần đổi giá có đúng một dòng."},
+    {"i":3,"p":"Phép đo lịch sử giá chưa thử trường hợp bài giá mới tới ở lượt sau: đã chuyển thành hai đợt nạp."},
+    {"i":4,"p":"Chưa kiểm cột mới hiện trên dữ liệu thật và lịch sử giá S06 còn ghi: đã thêm cả hai."}
+  ]
+}

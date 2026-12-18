@@ -19,10 +19,15 @@ khi `price_vnd` của một tin đổi, view `property_price_history`, bậc B5 
 
 ### 2.1 Khoá tầng hai bỏ giá khi có mã căn đầy đủ
 
-Trong `gomHaiTang` (GT5), bản chữ ĐỦ bốn trường (số phòng, diện tích, phân khu, mã) và tập mã có ít nhất một mã «căn đầy đủ» thì khoá
-tầng hai là `người · loại · số phòng · diện tích · tập phân khu · tập mã` — KHÔNG có giá. Bản chữ không có mã căn đầy đủ giữ khoá GT5 nguyên
-văn (có giá). Hai luật gom bản chữ thiếu trường của GT5 giữ nguyên, vẫn so giá: câu giao chỉ phủ tin có mã căn đầy đủ hoặc trục cộng diện
-tích, và bản chữ thiếu trường không có đủ chứng cứ cùng căn.
+Trong `gomHaiTang` (GT5), bản chữ có ít nhất một mã «căn đầy đủ» thì giá ra khỏi khoá. Hai bản chữ như vậy gộp khi cùng người, cùng loại,
+cùng tập mã, và mỗi trường số phòng, diện tích, phân khu hoặc bằng nhau, hoặc thiếu ở một bên; có ở cả hai mà khác thì vẫn là hai tin
+(Hỏi-5). Bản chữ không có mã căn đầy đủ giữ khoá GT5 nguyên văn (có giá), kể cả hai luật gom bản chữ thiếu trường.
+
+Lần đếm thứ hai trên bản chép (bảng phủ ca mục 2) tách 165 cặp chỉ khác giá: 15 cặp đủ ba trường số phòng, diện tích, phân khu; 60 cặp có
+số phòng và diện tích nhưng thiếu phân khu; 90 cặp thiếu số phòng hay diện tích. Bản nháp đầu đòi đủ bốn trường như tầng hai GT5 thì GT6 chỉ
+gộp được 15 cặp. Câu giao chỉ đòi mã căn đầy đủ («Chỉ áp khi có mã căn đầy đủ, hoặc trục cộng diện tích; thiếu thì giữ như GT5»), và mã
+toà + căn đã chỉ đúng một căn trong cùng người. Khuyến nghị (Hỏi-5) là luật «bằng nhau hoặc thiếu một bên», phủ tới 165 cặp. Lối khác:
+đòi số phòng và diện tích (75 cặp), hoặc đủ bốn trường (15 cặp).
 
 «Mã căn đầy đủ» là lớp của mã do bộ tìm mã GT5 (`maMoi`) trả, phân theo dạng chữ (hàm `lopMa`, bảng phủ ca §3):
 

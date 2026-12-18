@@ -25,7 +25,7 @@ evals:
     paths: ["pipeline/lib/gom-tin*.mjs"]
     expected: >
       Ma trận viết trước: năm ô khác đúng giá theo lớp mã (toa-can, toa-so-dai, lớp chốt ở Hỏi-1, toa, không mã) và sáu ô khác giá cộng một
-      trường; số assert bằng số ô; bài rút từ bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
+      trường có ở cả hai bên, ba ô thiếu một trường ở một bên (phân khu, số phòng, diện tích) theo luật Hỏi-5; số assert bằng số ô; bài rút từ bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
 
   - id: E3
     criterion: AC-3
