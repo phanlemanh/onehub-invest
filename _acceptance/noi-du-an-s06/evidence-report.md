@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: bcde75738c3f8787be6c3c0bc3565b95f35566b4
+verified_commit: 0c2f2a0359df23e3c3edcae8ac21d434edec67b4
 human_signoff:
 ---
 
@@ -185,3 +185,7 @@ Round 2: E2-E8 va E10 deu passed, E1 carry-forward tu round 1 — delta khong ch
 
 - E7 (`config:executors.script.da7_kho`) ở vòng 2 chạy trên M5, trên bản chép DB máy thu ngày 13/12 (`oneinvest_may_thu`), thoát 0 (run_id r2-l2-1-20261218081139). Số trên bản chép có thể khác DB máy thu 18/12; lượt chạy trên máy thu là dòng eval-tay `tay-r1-E7-20261218T080829Z` (sha dd42f22e) trong run-log.
 - DB đo `oneinvest_da7_do` do lệnh E7 dựng đã xoá sau lượt chấm.
+
+### Re-pin lần 1 — 2026-12-18, do hoá cũ do lấy main f24e65c83 (E10 không paths)
+run_id: repin-20261218T120958Z-44317
+sha: 0c2f2a0359df23e3c3edcae8ac21d434edec67b4 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · AC không có chốt máy: AC-9 · chập chờn (đỏ lần đầu, đạt khi chạy lại): suite 3/9
