@@ -3,7 +3,10 @@
 //   chup <tệp.json>                       chụp thành phần tin S03 đang sống: offer_id → post_ids đã sắp
 //   so-sanh <a.json> <b.json> bang|khac   so hai bản chụp; bang: thoát 1 ghim offer_id lệch; khac: thoát 1 khi giống hệt
 //   cong-tac bat|tat <lý do>              ghi một dòng ops_audit gom-tin:hai-tang
-//   treo <truoc.json>                     mọi offer_id của bản chụp trước còn sống hoặc nghỉ có superseded_by; in số treo, thoát 1 ghim id
+//   treo <truoc.json>                     mọi offer_id của bản chụp trước còn sống, hoặc nghỉ có superseded_by, hoặc nghỉ mà không bài nào của
+//                                         nó còn trong tin sống (rời kho: không có tin nhận để nối — AC-7 «tin cũ không còn bài nào», AC-10
+//                                         «offer_id đổi»); in số treo và số rời kho, thoát 1 ghim id treo. S4 vòng 3: hai bài có chữ rời mọi
+//                                         tin khi lát sau thêm bài vào nhóm, lượt toàn bộ cũng vậy — bản cũ đếm nhầm là treo.
 //   bang-doi <tệp.tsv> <truoc.json> <sau.json>  bảng đổi theo bài khớp hai bản chụp (mọi bài đổi tin có một dòng, không dòng thừa)
 //   nhan <nguồn> <đích>                   CREATE DATABASE <đích> TEMPLATE <nguồn> (cả hai oneinvest_gt5_*)
 //   xoa <tên>                             DROP DATABASE oneinvest_gt5_* nếu có
@@ -54,13 +57,18 @@ if (lenh === "chup") {
     [JSON.stringify({ bat, ly_do: a[1] ?? "probe" })])).rows[0].id);
   console.log(`công tắc: dòng ${id} bat=${bat}`);
 } else if (lenh === "treo") {
-  const truoc = Object.keys(docJson(a[0]));
-  const r = await ket(async (c) => (await c.query(
-    `SELECT offer_id, retired_at, superseded_by FROM sale_offer_records WHERE offer_id = ANY($1::text[])`, [truoc])).rows);
+  const chupTruoc = docJson(a[0]);
+  const truoc = Object.keys(chupTruoc);
+  const [r, baiSong] = await ket(async (c) => [
+    (await c.query(`SELECT offer_id, retired_at, superseded_by FROM sale_offer_records WHERE offer_id = ANY($1::text[])`, [truoc])).rows,
+    new Set((await c.query(`SELECT unnest(post_ids) AS p FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL`)).rows.map((x) => x.p)),
+  ]);
   const co = new Map(r.map((x) => [x.offer_id, x]));
-  const treo = truoc.filter((k) => !co.has(k) || (co.get(k).retired_at != null && co.get(k).superseded_by == null));
+  const nghiKhongNoi = truoc.filter((k) => co.has(k) && co.get(k).retired_at != null && co.get(k).superseded_by == null);
+  const roiKho = nghiKhongNoi.filter((k) => !(chupTruoc[k] ?? []).some((p) => baiSong.has(String(p))));
+  const treo = [...truoc.filter((k) => !co.has(k)), ...nghiKhongNoi.filter((k) => !roiKho.includes(k))];
   const nghi = r.filter((x) => x.retired_at != null).length;
-  console.log(`đường nối: ${truoc.length} offer_id cũ · ${nghi} nghỉ · ${treo.length} không có đường nối`);
+  console.log(`đường nối: ${truoc.length} offer_id cũ · ${nghi} nghỉ · ${roiKho.length} rời kho (không bài nào còn trong tin sống) · ${treo.length} không có đường nối`);
   if (treo.length) { console.log(`ĐỎ: offer_id cũ không có đường nối: ${treo.slice(0, 5).join(", ")}`); process.exit(1); }
   console.log("đạt: mọi offer_id cũ còn sống hoặc nghỉ có superseded_by");
 } else if (lenh === "bang-doi") {
