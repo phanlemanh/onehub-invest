@@ -1610,6 +1610,14 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    bt22_e1: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E1 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"   # BT22 thuoc-vong-phut — cụm PostGIS dùng một lần, DB trống từ migration
+    bt22_e2: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E2 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e3: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E3 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e4: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E4 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e5: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E5 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e6: "node --test --test-name-pattern='^E6 ' scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs"   # BT22 — phán, JSON, ca lỗi CLI (không DB)
+    bt22_e7: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e8: "node scripts/thuoc-vong-phut/that.mjs"   # BT22 E8 — buộc DB máy thu (Mac mini), chỉ đọc
     gt4_nen: "cd agent && node --import tsx scripts/gt4-nhan-nen.ts --kiem"
     vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
     vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh
