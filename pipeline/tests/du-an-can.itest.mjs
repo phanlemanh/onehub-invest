@@ -368,9 +368,22 @@ test("DS2-AC-8 chưa có công tắc → tắt; bật → chạy; tắt lại �
   assert.equal(chay(["--cong-tac-du-an", "co", "--ly-do", "x"]).ma, 2, "giá trị công tắc lạ phải thoát 2");
 });
 
+// Chiều đỏ đo thẳng điều AC-8 cấm: bản sao bỏ kiểm công tắc thì lượt đầu (chưa có dòng công tắc) in dòng điền và ĐỔI ô.
+// Không dùng assert.rejects với regex trên thông điệp: thông điệp của phép so dòng là stdout của resolve, không mang chữ ghim (S4-r1).
 test("DS2-AC-8 chiều đỏ: bản sao bỏ kiểm công tắc thì lượt đầu đổi ô", { timeout: 300_000 }, async () => {
-  await voiBanSao({ lib: [["if (!(await docCongTacDuAn(q))) return { tat: true };", ""]] },
-    (tep) => assert.rejects(kiemCongTac(tep), /công tắc tắt|DS2-AC-8 công tắc tắt mà đổi ô/));
+  await voiBanSao({ lib: [["if (!(await docCongTacDuAn(q))) return { tat: true };", ""]] }, async (tep) => {
+    const m = await dung({ congTac: null });
+    const goc = await anh(m.can);
+    const r0 = chay([], tep);
+    assert.equal(r0.ma, 0, r0.err);
+    const dong = dongDuAn(r0.out);
+    assert.equal(dong.length, 1, `bản phá phải in đúng một dòng dự án căn:\n${r0.out}`);
+    assert.match(dong[0], /^Stage A: điền dự án [1-9]\d* căn · /, "bản phá vẫn in công tắc tắt hay không điền căn nào");
+    const sau = await anh(m.can);
+    const doi = Object.keys(goc).filter((o) => JSON.stringify(sau[o]) !== JSON.stringify(goc[o]));
+    assert.ok(doi.length > 0, "bản phá bỏ kiểm công tắc mà lượt đầu không đổi ô nào");
+    assert.equal(sau.a.gt, m.N.P1, "bản phá phải điền ô (a) như khi bật công tắc");
+  });
 });
 
 // ── AC-2: hoàn tác lùi mọi mục của bộ này theo thứ tự ngược, dừng ở căn sửa tay ──

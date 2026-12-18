@@ -8,10 +8,14 @@
 // *.test.mjs, *.itest.mjs, -fixture.mjs) và chính tệp này cũng không: test dựng mồi trên DB của riêng lượt.
 //   node pipeline/scripts/du-an-can-ranh-gioi.mjs [--base origin/main]
 //   node pipeline/scripts/du-an-can-ranh-gioi.mjs --doi-chung   bốn bản phá (ghi field_assertions · CREATE VIEW · UPDATE properties SET
-//       street · đổi sync-cloud), mỗi bản phải đỏ đúng luật của nó và nêu tệp + bảng; bản thật phải xanh. Bản phá ghi ra
-//       .acceptance-runs/s06-du-an-len-tin-can/ranh-gioi-doi-chung/.
+//       street · đổi sync-cloud), mỗi bản phải đỏ đúng luật của nó và nêu tệp + bảng; bản thật phải xanh. Mỗi bản phá dựng trên một
+//       CÂY TẠM (git worktree tách nhánh ở HEAD, sửa tệp thật trong đó) rồi đi qua đúng bộ đọc diff docDiff như bản thật (S4-r1:
+//       đối chứng không được bỏ qua tầng đọc diff). Chữ bản phá ghi ra .acceptance-runs/s06-du-an-len-tin-can/ranh-gioi-doi-chung/.
+// Đối chứng dương (mọi lượt): bộ đọc diff phải thấy tệp lõi của vòng và ít nhất một câu UPDATE properties được phép trong đó;
+// không thấy thì thoát 1 — «sạch» trên một diff rỗng không phải bằng chứng.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -80,20 +84,42 @@ export function docDiff(root, base) {
 
 const inVp = (v) => `${v.luat}: ${v.tep} → ${v.bang}${v.lenh ? ` (${v.lenh})` : ""}`;
 
-/** Bốn bản phá trên diff thật: mỗi bản một luật. */
-export function banPha({ tepDoi, themTheoTep }) {
-  const LIB = "pipeline/lib/du-an-can.mjs";
-  const them = (cau) => ({ tepDoi: [...tepDoi, LIB], themTheoTep: { ...themTheoTep, [LIB]: `${themTheoTep[LIB] ?? ""}\n  await q.query(\`${cau}\`);\n` } });
-  return [
-    { ten: "ghi field_assertions", luat: "ghi_bang", bang: "field_assertions", tep: LIB,
-      ...them("INSERT INTO field_assertions (subject_key, field, value) VALUES ($1, 'project_node_id', $2)") },
-    { ten: "CREATE VIEW", luat: "ghi_bang", bang: "property_project", tep: LIB,
-      ...them("CREATE OR REPLACE VIEW property_project AS SELECT id, project_node FROM properties") },
-    { ten: "UPDATE properties SET street", luat: "cot_properties", bang: "properties.street", tep: LIB,
-      ...them("UPDATE properties SET street = NULL, project_node = $2 WHERE id = $1") },
-    { ten: "đổi sync-cloud", luat: "cloud_doi", bang: "-", tep: "pipeline/sync-cloud.mjs",
-      tepDoi: [...tepDoi, "pipeline/sync-cloud.mjs"], themTheoTep },
-  ];
+export const LIB = "pipeline/lib/du-an-can.mjs";
+
+/** Đối chứng dương: bộ đọc diff thấy tệp lõi và ít nhất một câu UPDATE properties được phép. Trả lời lỗi, hoặc null. */
+export function kiemDuong({ tepDoi, themTheoTep }) {
+  if (!tepDoi.includes(LIB)) return `bộ đọc diff không thấy ${LIB} trong tệp đổi`;
+  const n = [...(themTheoTep[LIB] ?? "").matchAll(CAU_GHI)].filter((m) => m[1] === "UPDATE" && m[2] === "properties").length;
+  return n > 0 ? null : `bộ đọc diff không thấy câu UPDATE properties nào trong dòng thêm của ${LIB}`;
+}
+
+/** Bốn bản phá: mỗi bản một luật, là một phép sửa TỆP THẬT trong cây tạm. */
+export const BAN_PHA = Object.freeze([
+  { ten: "ghi field_assertions", luat: "ghi_bang", bang: "field_assertions", tep: LIB,
+    cau: "INSERT INTO field_assertions (subject_key, field, value) VALUES ($1, 'project_node_id', $2)" },
+  { ten: "CREATE VIEW", luat: "ghi_bang", bang: "property_project", tep: LIB,
+    cau: "CREATE OR REPLACE VIEW property_project AS SELECT id, project_node FROM properties" },
+  { ten: "UPDATE properties SET street", luat: "cot_properties", bang: "properties.street", tep: LIB,
+    cau: "UPDATE properties SET street = NULL, project_node = $2 WHERE id = $1" },
+  { ten: "đổi sync-cloud", luat: "cloud_doi", bang: "-", tep: "pipeline/sync-cloud.mjs", cau: null },
+]);
+
+/** Dựng cây tạm ở HEAD, áp từng bản phá vào tệp thật, đọc lại bằng docDiff. Trả [{ ...bản phá, doc }]. */
+export function chayBanPha(root, base) {
+  const tam = mkdtempSync(join(tmpdir(), "ds2-ranh-gioi-"));
+  const cay = join(tam, "cay");
+  git(root, "worktree", "add", "--detach", "--quiet", cay, "HEAD");
+  try {
+    return BAN_PHA.map((b) => {
+      git(cay, "checkout", "--quiet", "--", ".");
+      const tep = join(cay, b.tep);
+      appendFileSync(tep, b.cau ? `\nexport async function phaDs2(q) {\n  await q.query(\`${b.cau}\`);\n}\n` : "\n// bản phá DS2: đổi sync-cloud\n");
+      return { ...b, doc: docDiff(cay, base) };
+    });
+  } finally {
+    git(root, "worktree", "remove", "--force", cay);
+    rmSync(tam, { recursive: true, force: true });
+  }
 }
 
 function main(argv) {
@@ -103,6 +129,8 @@ function main(argv) {
   const that = docDiff(root, base);
   const vp = quet(that);
   console.log(`du-an-can-ranh-gioi: base ${base} (merge-base ${that.mb.slice(0, 9)}) · ${that.tepDoi.length} tệp đổi`);
+  const loiDuong = kiemDuong(that);
+  if (loiDuong) { console.log(`du-an-can-ranh-gioi: ĐỐI CHỨNG DƯƠNG HỎNG — ${loiDuong}`); return 1; }
   if (!argv.includes("--doi-chung")) {
     for (const v of vp) console.log(`  ĐỎ ${inVp(v)}`);
     console.log(vp.length ? `du-an-can-ranh-gioi: ${vp.length} vi phạm` : "du-an-can-ranh-gioi: sạch — chỉ UPDATE properties(project_node, enrichment_log), INSERT INTO ops_audit; sync-cloud không đổi");
@@ -116,9 +144,9 @@ function main(argv) {
   const ra = join(root, ".acceptance-runs/s06-du-an-len-tin-can/ranh-gioi-doi-chung");
   mkdirSync(ra, { recursive: true });
   let hong = 0;
-  for (const [k, b] of banPha(that).entries()) {
-    writeFileSync(join(ra, `pha-${k + 1}.txt`), `${b.ten}\n${b.tep}\n\n${b.themTheoTep[b.tep] ?? "(tệp đổi, không dòng thêm)"}`);
-    const v = quet(b);
+  for (const [k, b] of chayBanPha(root, base).entries()) {
+    writeFileSync(join(ra, `pha-${k + 1}.txt`), `${b.ten}\n${b.tep}\n\n${b.doc.themTheoTep[b.tep] ?? "(tệp đổi, không dòng thêm)"}`);
+    const v = quet(b.doc);
     const dung = v.length > 0 && v.every((x) => x.luat === b.luat) && v.some((x) => x.tep === b.tep && x.bang === b.bang);
     if (!dung) hong++;
     console.log(`  ${dung ? "đỏ đúng" : "SAI"} — ${b.ten}: ${v.map(inVp).join(" · ") || "xanh"}`);
