@@ -115,3 +115,15 @@ evals:
     expected: >
       Bốn trường khai đúng tên chuẩn DD 2.1 và không mang cờ trường VN riêng; cột migration khớp khai. Chiều đỏ: đổi tên chuẩn một trường trong
       bản sao mappings thì test đỏ, thông điệp ghim tên trường.
+
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 120
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: >
+      exit 0; nhánh đổi pipeline/lib/gom-tin*.mjs và pipeline/transform-zalo.mjs (vùng hẹp của suite) nên bộ test pipeline trên dữ liệu thật
+      (bản chép) chạy; «ℹ fail 0». Khai riêng để lượt chấm chờ đủ 120 phút: suite cần 71–74 phút khi máy tải (giám sát 18/12, DS2 vòng 2 và
+      DA7 vòng 1 BLOCKED vì chờ 30 phút). Chiều đỏ là chính các ca của suite.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
