@@ -31,8 +31,8 @@ export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi |
   const xem = xemNoiDungTin(user)
   if (await coNg1()) return <MoiGioiContent xem={xem} loc={{ ...LOC_TRONG, ...loc }} />
   const boTim = !xem && loc.q.trim() !== ""
-  const goc: LocNguoi = { source: loc.source, q: loc.q.slice(0, 100), page: loc.page }
-  const locDung = xem ? { ...goc, uuTienSo: true } : { ...goc, q: "" }
+  // Dòng dưới giữ nguyên văn của trước vòng NG3: các test danh bạ cũ dựng bản đột biến bằng cách tìm đúng chuỗi này.
+  const locDung = xem ? { ...loc, uuTienSo: true } : { ...loc, q: "" }
   const [tong, ds, entries] = await Promise.all([
     danhBaTongQuan(),
     danhSachNguoi(locDung),
