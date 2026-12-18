@@ -5,7 +5,7 @@ slug: noi-du-an-s06
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, db]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-18
 design_doc: _acceptance/noi-du-an-s06/design.md
@@ -115,3 +115,9 @@ Căn cứ: ROADMAP §3 mục 39 (máy đề xuất, người duyệt, cặp cùn
 - Áp lên máy thu kéo theo ghi lên cloud (136 nút đúc mới đi theo đường danh bạ): cần lời riêng của Mạnh cho phần cloud, tách khỏi chữ ký Cổng Bằng chứng; `ap.md` và thẻ Cổng Bằng chứng nêu riêng lời này (giám sát phán 18/12).
 - Known limits dự kiến: 2 mã nối nút xác minh cấp tỉnh (Hỏi-4).
 - Đường nền chưa chạy lúc trình Cổng Phạm vi (Mac mini không giữ s4; giám sát đã xếp trên M5 sau đường nền NG2).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-18:
+  - Ngoài-1: Eval E10 mang nhãn tiêu chí ranh giới ghi bảng nhưng chỉ đo hồi quy bộ test dữ liệu thật; nhãn không đổi điều tiêu chí ấy đo.
+  - Ngoài-3: Một lượt chạy thử đỏ vì thiếu môi trường trên máy thu chỉ có trong tệp bằng chứng, không có dòng riêng ở nhật ký chạy.
+  - Ngoài-4: Nhật ký chạy và sổ chỉ ghi lượt E7 thoát 0; lượt bọc thoát 1 vì cùng lỗi môi trường chỉ đọc được trong tệp bằng chứng.
+  - Ngoài-5: Bài thử «dựng và kiểm tờ không ghi gì» đếm số dòng, nên chưa bắt được trường hợp lệnh sửa dòng cũ mà không thêm dòng.
+  - Ngoài-6: Phép đo cuối không ép tập nút đúc và mã đã nối phải khác rỗng, nên về sau có thể báo đạt khi không có gì để kiểm.
