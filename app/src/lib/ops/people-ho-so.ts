@@ -271,6 +271,9 @@ export function loiGiaiDiem(score: number | null, ev: Record<string, unknown> | 
 // ---- Phân rã trên tin sống: phường, dự án, loại nhà ----
 
 /** Một câu phân rã cho vùng hoạt động và chân dung (E14 đo câu này trên người nhiều vai nhất). */
+// Nhánh dự án lọc view offer_project bằng `offer_id = ANY(ARRAY(…))` thay cho JOIN: điều kiện ấy đẩy được xuống trong view (qua
+// UNION ALL và GROUP BY offer_id), JOIN thì view tính trên mọi tin S03/S05 mỗi lần gọi (đo 18/12 trên DB máy thu: người S06
+// 13.183 vai 1.687 ms → 224 ms, cùng kết quả). E14 chặn trung vị 1.000 ms.
 export const SQL_PHAN_RA = `WITH RECURSIVE ${CHUOI}, ${TIN_CUA},
 song AS (
   SELECT o.offer_id, o.area_id, o.property_type FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id
@@ -280,8 +283,10 @@ SELECT 'phuong' AS truc, s.area_id AS khoa, a.name AS ten, count(*)::int AS so
   FROM song s LEFT JOIN areas a ON a.id = s.area_id GROUP BY s.area_id, a.name
 UNION ALL
 SELECT 'du_an', op.project_node_id::text, n.name, count(*)::int
-  FROM song s JOIN offer_project op ON op.offer_id = s.offer_id AND op.status = 'mot_du_an'
-  LEFT JOIN asset_nodes n ON n.id = op.project_node_id GROUP BY op.project_node_id, n.name
+  FROM offer_project op
+  LEFT JOIN asset_nodes n ON n.id = op.project_node_id
+ WHERE op.offer_id = ANY (ARRAY(SELECT offer_id FROM song)) AND op.status = 'mot_du_an'
+ GROUP BY op.project_node_id, n.name
 UNION ALL
 SELECT 'loai', s.property_type, NULL, count(*)::int FROM song s GROUP BY s.property_type`
 
@@ -391,19 +396,28 @@ export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number
     offer_id: string; song: boolean; kind: string; kind_label: string | null; property_type: string | null; property_label: string | null
     price_vnd: string | null; area_m2: string | null; phuong: string | null; du_an: string | null; first_seen: Date; last_seen: Date
   }>(
-    `WITH RECURSIVE ${CHUOI}, ${TIN_CUA}
-     SELECT o.offer_id, o.retired_at IS NULL AS song, o.kind, lk.label_vi AS kind_label, o.property_type, lp.label_vi AS property_label,
-            o.price_vnd, o.area_m2, a.name AS phuong,
-            (SELECT n.name FROM offer_project op JOIN asset_nodes n ON n.id = op.project_node_id
-              WHERE op.offer_id = o.offer_id AND op.status = 'mot_du_an' LIMIT 1) AS du_an,
-            o.first_seen, o.last_seen
-       FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id
-       LEFT JOIN areas a ON a.id = o.area_id
-       LEFT JOIN ref_lookup lk ON lk.lookup_name = 'kind' AND lk.lookup_value = o.kind
-       LEFT JOIN ref_lookup lp ON lp.lookup_name = 'property_type' AND lp.lookup_value = o.property_type
-      WHERE $2::text = 'tat-ca' OR (($2::text = 'dang-rao') = (o.retired_at IS NULL))
-      ORDER BY o.last_seen DESC, o.offer_id
-      LIMIT $3 OFFSET $4`,
+    // Dự án lọc view offer_project theo đúng 50 mã tin của trang (`= ANY`, đẩy được xuống trong view); gọi view mỗi dòng thì
+    // view tính lại trên mọi tin S03/S05 (đo 18/12: người S06 lớn nhất 1.213 ms).
+    `WITH RECURSIVE ${CHUOI}, ${TIN_CUA},
+     trang AS (
+       SELECT o.offer_id, o.retired_at IS NULL AS song, o.kind, lk.label_vi AS kind_label, o.property_type, lp.label_vi AS property_label,
+              o.price_vnd, o.area_m2, a.name AS phuong, o.first_seen, o.last_seen
+         FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id
+         LEFT JOIN areas a ON a.id = o.area_id
+         LEFT JOIN ref_lookup lk ON lk.lookup_name = 'kind' AND lk.lookup_value = o.kind
+         LEFT JOIN ref_lookup lp ON lp.lookup_name = 'property_type' AND lp.lookup_value = o.property_type
+        WHERE $2::text = 'tat-ca' OR (($2::text = 'dang-rao') = (o.retired_at IS NULL))
+        ORDER BY o.last_seen DESC, o.offer_id
+        LIMIT $3 OFFSET $4
+     ),
+     du_an AS (
+       SELECT DISTINCT ON (op.offer_id) op.offer_id, n.name
+         FROM offer_project op JOIN asset_nodes n ON n.id = op.project_node_id
+        WHERE op.offer_id = ANY (ARRAY(SELECT offer_id FROM trang)) AND op.status = 'mot_du_an'
+        ORDER BY op.offer_id, n.name
+     )
+     SELECT t.*, d.name AS du_an FROM trang t LEFT JOIN du_an d ON d.offer_id = t.offer_id
+      ORDER BY t.last_seen DESC, t.offer_id`,
     [key, loc.tt, TIN_MOI_TRANG, (trang - 1) * TIN_MOI_TRANG],
   )
   return {
