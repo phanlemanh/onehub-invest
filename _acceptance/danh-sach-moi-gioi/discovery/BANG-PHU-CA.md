@@ -69,3 +69,47 @@ Ghi chú về khu: 119 tin S03 mang mã cấp thị trường chứ không phả
 
 - Trọng số khu, dự án của đợt mời: tính lúc lọc, không có số nền.
 - Cách xếp theo điểm tiềm năng: đọc `potential_score` của NG1 khi có trên máy thu.
+
+## Đếm lại sau NG0, theo bảng NG1 (18/12)
+
+- Lệnh: `probes/dem-phu-ca.mjs` ở sha `5a5fb83444c101f652910a37ce466258e315153a`, chạy trên M5 lúc `2026-12-18T05:05Z` (giờ M5
+  báo), qua `db/db-thu.sh` trên DB lượt; DB lượt tự xoá sau lượt, mã thoát 0.
+- Dữ liệu: bản chép DB máy thu lúc `2026-12-13T07:27:50Z`; lượt nạp cuối 2026-12-13 14:14 giờ VN. Bản chép sau lúc NG0 vào
+  main (`b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, 2026-12-06 00:53 giờ VN).
+- NG1 chạy trên chính DB lượt ấy (`as_of` 2026-12-13, 6,2 giây), nên mọi số dưới đây theo đúng định nghĩa NG1: môi giới là
+  `n_offers_active + n_offers_unknown >= 5`; mức liên hệ là `contact_level`.
+- Bảng liên hệ đếm mọi dòng NG1, gồm cả người 0 tin. Người 0 tin đếm riêng ở dòng dưới.
+- Bản thô 73 dòng nằm ở M5, ngoài kho.
+
+| Chiều lọc | Giá trị | S03 | S05 | S06 | Đổi so với 05/12 |
+|---|---|---|---|---|---|
+| Liên hệ × môi giới | môi giới · số xác minh | 5 | 0 | **6.397** | S06 từ 0 lên 6.397: NG0 gộp người đăng với người mang số |
+| | môi giới · số suy ra | 369 | 0 | 5 | S06 từ 5.397 xuống 5 (chuyển sang xác minh) |
+| | môi giới · chưa có số | 58 | 0 | 652 | |
+| | người thường · số xác minh | 832 | 21 | 9.488 | |
+| | người thường · số suy ra | 523 | 16 | 8 | |
+| | người thường · chưa có số | 285 | 0 | 28.074 | |
+| Người 0 tin | có dòng NG1, 0 tin | 827 | 13 | 2 | S06 từ 13.737 xuống 2 (NG0 gộp) |
+| | không có dòng NG1 | 0 | 0 | 0 | |
+| Hoạt động | môi giới có tin mới 30 ngày / môi giới | 416 / 432 | 0 / 0 | 5.997 / 7.054 | |
+| Khu chính của môi giới | phường: môi giới · gọi được | 414 · 360 | — | 7.021 · 6.389 | |
+| | thị trường (mã cấp thị trường): môi giới · gọi được | 2 · 1 | — | — | |
+| | không khu: môi giới · gọi được | 16 · 13 | — | 33 · 13 | |
+| Phường, dự án | phường có môi giới gọi được | 12 | 0 | 206 | S06 từ 189 lên 206 |
+| | dự án có môi giới gọi được | 6 | 0 | 279 | S06 từ 267 lên 279 |
+| Cỡ lọc | phường nhiều tin sống nhất (`vn-hcmc-long-binh`) | 9.815 tin sống · 1.214 người · 485 môi giới (ba nguồn) | | | từ 8.026 tin, 1.086 người |
+| Nhiều phường | người có tin sống ở nhiều phường | 11.858 (ba nguồn) | | | từ 10.733 (chỉ S06) |
+| | người có tin sống mà không phường nào («chưa biết khu») | 1.301 (ba nguồn) | | | định nghĩa của AC-3 |
+
+«Gọi được» là môi giới có số xác minh hoặc số suy ra.
+
+### Điều đổi so với bảng 05/12
+
+- Ô «Sẵn sàng gọi · số xác minh» sau NG0 là **6.402** (S03 5, S06 6.397). Ô «Sẵn sàng gọi · số suy ra» là **374** (S03 369,
+  S06 5).
+- Lực chính đổi từ mức suy ra sang mức xác minh. Lý do: NG0 gộp người đăng tin S06 với người mang số, nên số trên tin thành bí danh
+  `sdt` sống của chính người ấy.
+- Người 0 tin S06 gần như hết (2 người). Lọc «ẩn người 0 tin» chủ yếu còn tác dụng với S03 (827 người) và S05 (13 người).
+- S05 vẫn không có môi giới: Hỏi-4 giữ nguyên.
+- Chưa đếm lại ở lượt này: trung vị, p90 môi giới mỗi phường và số phường 0 môi giới. Các số đó vẫn theo bảng 05/12. Thời gian câu
+  lọc phường đo ở E14 trên M5, không đo ở lượt đếm.

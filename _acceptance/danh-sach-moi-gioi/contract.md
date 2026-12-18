@@ -91,25 +91,21 @@ trong toàn tập lọc phường có tin sống ở phường ấy; sheet mở 
 
 ## Coverage
 
-Số đếm chỉ đọc trên DB máy thu sau mốc `2026-12-04T21:13:08Z`, **trước NG0**; câu lọc phường đo lúc `2026-12-05T04:06:52Z`. Trước
-khi trình Cổng Phạm vi phải đếm lại toàn bảng sau khi NG0 vào main, ghi mốc đếm và sha NG0 ở đây; mốc đếm sớm hơn lúc NG0 vào
-main thì không trình. Mốc gốc của ô thước («Sẵn sàng gọi · số xác minh», 2 ở bảng này) đếm bằng câu thay thế, không theo
-`contact_level` của NG1: trước khi trình, đếm lại mốc gốc theo đúng định nghĩa NG1 trên bản chép trước khi NG0 vào main, ghi số
-và sha ở đây; ngưỡng «từ 2 lên» của ô cơ hội so với mốc ấy ở Cổng Giá trị. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`. Ai đọc phía sau: Ops chọn người gọi; NG7 giao người phụ trách
+Số đếm sau NG0 (NG0 vào main ở `b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, 2026-12-06 00:53 giờ VN): đếm theo bảng NG1 trên DB lượt dựng từ bản chép DB máy thu lúc `2026-12-13T07:27:50Z`, NG1 chạy trên chính DB lượt ấy (`as_of` 2026-12-13); lệnh `probes/dem-phu-ca.mjs` ở sha `5a5fb83444c101f652910a37ce466258e315153a`, chạy trên M5 lúc `2026-12-18T05:05Z`. Mốc gốc của ô thước («Sẵn sàng gọi · số xác minh», 2 ở bảng 05/12) đếm bằng câu thay thế, không theo `contact_level` của NG1: trước khi trình, đếm lại mốc gốc theo đúng định nghĩa NG1 trên bản chép trước khi NG0 vào main, ghi số và sha ở đây; ngưỡng «từ 2 lên» của ô cơ hội so với mốc ấy ở Cổng Giá trị. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`. Ai đọc phía sau: Ops chọn người gọi; NG7 giao người phụ trách
 trên đúng danh sách lọc này; NG6 trao danh sách tiềm năng qua API theo cùng định nghĩa «Sẵn sàng gọi».
 
 | Trục | Giá trị (S03 · S05 · S06) | Phủ ở |
 |---|---|---|
-| Liên hệ × môi giới | môi giới số xác minh 2 · 0 · 0 · số suy ra 340 · 0 · 5.397 · chưa có số 68 · 0 · 1.070 | AC-1, AC-2, AC-9 |
-| Liên hệ × người thường | số xác minh 7 · 8 · 0 · số suy ra 444 · 16 · 8.350 · chưa có số 265 · 0 · 25.155 | AC-1, AC-2 |
-| Người 0 tin | 727 · 13 · 13.737 | AC-2, AC-9 |
-| Hoạt động | môi giới có tin mới 30 ngày 400 / 410 · 0 · 5.960 / 6.467 | AC-4 |
-| Thị trường (khu chính) | TP HCM, Hà Nội, Đà Nẵng, Hưng Yên, Hải Phòng · khu chính không phải phường 123 · 13 · 1.060 (đếm lại theo định nghĩa «chưa biết khu» của AC-3 sau NG0) | AC-3 |
-| Phường | phường có môi giới gọi được 12 · 0 · 189 · môi giới mỗi phường trung vị 3, lớn nhất 323 · 104 / 323 phường 0 môi giới | AC-3, AC-8 |
-| Nhiều phường | 10.733 người S06 có tin ở nhiều phường | AC-3 (Hỏi-1) |
-| Dự án | dự án có môi giới gọi được 6 · 0 · 267 | AC-4 |
-| Cỡ lọc | phường nhiều tin nhất 8.026 tin sống, 1.086 người, câu lọc 29–108 ms | AC-3 |
-| Số tổng hợp NG1 | có · vắng (hôm nay vắng) | AC-7 |
+| Liên hệ × môi giới | môi giới số xác minh 5 · 0 · 6.397 · số suy ra 369 · 0 · 5 · chưa có số 58 · 0 · 652 | AC-1, AC-2, AC-9 |
+| Liên hệ × người thường (gồm người 0 tin) | số xác minh 832 · 21 · 9.488 · số suy ra 523 · 16 · 8 · chưa có số 285 · 0 · 28.074 | AC-1, AC-2 |
+| Người 0 tin | có dòng NG1 827 · 13 · 2 · không có dòng NG1 0 · 0 · 0 | AC-2, AC-9 |
+| Hoạt động | môi giới có tin mới 30 ngày 416 / 432 · 0 / 0 · 5.997 / 7.054 | AC-4 |
+| Khu chính của môi giới | phường 414 · — · 7.021 · mã cấp thị trường 2 · — · — · không khu 16 · — · 33 | AC-3 |
+| Phường | phường có môi giới gọi được 12 · 0 · 206 · môi giới mỗi phường trung vị 3, lớn nhất 323 và 104 / 323 phường 0 môi giới (số 05/12, chưa đếm lại) | AC-3, AC-8 |
+| Nhiều phường, chưa biết khu | 11.858 người có tin sống ở nhiều phường · 1.301 người có tin sống mà không phường nào (ba nguồn) | AC-3 (Hỏi-1) |
+| Dự án | dự án có môi giới gọi được 6 · 0 · 279 | AC-4 |
+| Cỡ lọc | phường nhiều tin nhất 9.815 tin sống, 1.214 người, 485 môi giới; thời gian câu lọc đo ở E14 | AC-3 |
+| Số tổng hợp NG1 | có · vắng (máy thu hôm nay: vắng tới khi lượt NG1 chạy) | AC-7 |
 | Vai người xem | khách · user · viewer · ops · admin | AC-7 |
 | Chỗ chạy | máy thu · cloud · DB thiếu bảng | AC-7 |
 | Khổ, sắc | 1280 sáng · 1280 tối · 390 sáng | AC-9 |
