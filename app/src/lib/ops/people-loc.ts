@@ -115,9 +115,14 @@ function viTuPhamVi(c: Cau, loc: LocChuan): { khu: string; duAn: string } {
   if (loc.loaiKhu === "phuong") khu = `o.area_id = ${thamSo(c, loc.area)}`
   if (loc.loaiKhu === "thi_truong")
     khu = `o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket' AND parent_id = ${thamSo(c, loc.area)})`
-  const duAn = loc.project
-    ? `EXISTS (SELECT 1 FROM offer_project op WHERE op.offer_id = o.offer_id AND op.status = 'mot_du_an' AND op.project_node_id = ${thamSo(c, loc.project)}::bigint)`
-    : "true"
+  // offer_project là view đệ quy (mig 105): đọc MỘT lần cho dự án đã lọc (CTE `tin_du_an`), không gọi lại theo từng tin.
+  let duAn = "true"
+  if (loc.project) {
+    c.cte.push(`tin_du_an AS MATERIALIZED (
+  SELECT op.offer_id FROM offer_project op WHERE op.status = 'mot_du_an' AND op.project_node_id = ${thamSo(c, loc.project)}::bigint
+)`)
+    duAn = "o.offer_id IN (SELECT offer_id FROM tin_du_an)"
+  }
   return { khu, duAn }
 }
 
@@ -243,25 +248,36 @@ const num = (v: string | number | null): number | null => (v === null ? null : N
  */
 export async function danhSachMoiGioi(loc: LocChuan, xem: boolean, q: Q = pool): Promise<DanhSachMoiGioi> {
   const c = dungCau(loc)
-  const { rows: dem } = await q.query<{ n: number }>(cauDay(c, "count(*)::int AS n"), c.params)
-  const total = dem[0]?.n ?? 0
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const page = loc.page > pages ? 1 : loc.page
   const theoKhu = xem && c.theoKhu
   const khoa = !xem ? TIN_SONG_NG1 : theoKhu ? XEP_DIEM_THEO_KHU : "s.potential_score"
-  c.join.unshift("LEFT JOIN areas ka ON ka.id = s.main_area_id", "LEFT JOIN asset_nodes da ON da.id = s.main_project_node_id")
-  const lim = thamSo(c, PAGE_SIZE)
-  const off = thamSo(c, (page - 1) * PAGE_SIZE)
-  const { rows } = await q.query<HangDb>(
-    cauDay(
-      c,
-      `p.party_key, p.source, s.party_key IS NOT NULL AS co_ng1, ${TIN_SONG_NG1} AS tin_song, s.n_offers_new_30d, s.last_seen,
+  const soTham = c.params.length
+  // Một câu cho cả trang lẫn tổng (count(*) OVER ()): chuỗi CTE chỉ dựng một lần. Trang vượt số trang → về trang 1, như trước.
+  const docTrang = async (page: number) => {
+    const d: Cau = { ...c, join: [...c.join], params: c.params.slice(0, soTham) }
+    d.join.unshift("LEFT JOIN areas ka ON ka.id = s.main_area_id", "LEFT JOIN asset_nodes da ON da.id = s.main_project_node_id")
+    const lim = thamSo(d, PAGE_SIZE)
+    const off = thamSo(d, (page - 1) * PAGE_SIZE)
+    return (
+      await q.query<HangDb & { n_tong: number }>(
+        cauDay(
+          d,
+          `p.party_key, p.source, s.party_key IS NOT NULL AS co_ng1, ${TIN_SONG_NG1} AS tin_song, s.n_offers_new_30d, s.last_seen,
        s.contact_level, s.potential_score, s.potential_evidence, ka.name AS khu, da.name AS du_an,
-       ${theoKhu ? XEP_DIEM_THEO_KHU : "NULL::numeric"} AS diem_theo_khu`,
-      `ORDER BY (s.party_key IS NULL), ${khoa} DESC NULLS LAST, p.party_key LIMIT ${lim} OFFSET ${off}`,
-    ),
-    c.params,
-  )
+       ${theoKhu ? XEP_DIEM_THEO_KHU : "NULL::numeric"} AS diem_theo_khu, count(*) OVER ()::int AS n_tong`,
+          `ORDER BY (s.party_key IS NULL), ${khoa} DESC NULLS LAST, p.party_key LIMIT ${lim} OFFSET ${off}`,
+        ),
+        d.params,
+      )
+    ).rows
+  }
+  let page = Math.max(1, loc.page)
+  let rows = await docTrang(page)
+  if (!rows.length && page > 1) {
+    page = 1
+    rows = await docTrang(1)
+  }
+  const total = rows[0]?.n_tong ?? 0
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const lienHe = await docLienHeTrang(rows.map((r) => r.party_key), q)
   return {
     total,
