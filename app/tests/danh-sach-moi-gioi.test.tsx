@@ -908,7 +908,8 @@ async function voiLoiHangSo<T>(fn: () => Promise<T>): Promise<T> {
 async function kiemLoiHangSo(noiDung?: ContentMod["PeopleContent"]) {
   const lanh = maTrenTrang(await quaPage(ADMIN, { source: "S03" }))
   const h = await voiLoiHangSo(() => quaPage(ADMIN, { source: "S03" }, noiDung))
-  const so = vungCua(h, "hang-so")
+  // chu(): JSX «Không tải được {what}» ra hai mẩu chữ ngăn bằng dấu chú thích của React.
+  const so = chu(vungCua(h, "hang-so"))
   assert.ok(so.includes("Không tải được hàng số") && so.includes("Thử lại"), "DSM-AC-8 hàng số lỗi thiếu «Thử lại» tại chỗ")
   assert.deepEqual(maTrenTrang(h), lanh, "DSM-AC-8 lỗi hàng số làm mất bảng")
 }
