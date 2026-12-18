@@ -189,7 +189,7 @@ async function htmlDanhSach(u: User, loc = { source: null as string | null, q: "
 }
 /** Trang hồ sơ (NG2) có vùng là server component async: dựng bằng prerender, đợi mọi vùng. */
 async function dungP(el: ReactNode): Promise<string> {
-  const { prelude } = await prerender(el as ReactElement, { onError: () => {} })
+  const { prelude } = await prerender(el as ReactElement, { onError: () => {}, progressiveChunkSize: Infinity })
   let s = ""
   const dec = new TextDecoder()
   for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) s += dec.decode(c, { stream: true })

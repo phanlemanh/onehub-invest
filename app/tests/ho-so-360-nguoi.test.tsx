@@ -213,9 +213,10 @@ after(async () => {
 
 // ---- Dựng ----
 
-/** prerender đợi mọi vùng async; trả HTML. */
+/** prerender đợi mọi vùng async; trả HTML. progressiveChunkSize vô hạn: không thì vùng lớn hơn ~12,8 KB bị tách ra cuối trang
+ * (khung chờ đứng tại chỗ, nội dung thật ở đoạn ẩn), và phép cắt vùng đọc nhầm khung chờ. */
 async function dung(el: ReactNode): Promise<string> {
-  const { prelude } = await prerender(el as ReactElement, { onError: () => {} })
+  const { prelude } = await prerender(el as ReactElement, { onError: () => {}, progressiveChunkSize: Infinity })
   let s = ""
   const dec = new TextDecoder()
   for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) s += dec.decode(c, { stream: true })
