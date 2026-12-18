@@ -371,7 +371,7 @@ cỡ lô. Đích `supabase` đã chạy thật ở kiểm sau bước 2 (đẩy 
 ### 3. Sao lưu trước
 
 ```bash
-docker exec one-invest-db pg_dump -U oneinvest -d oneinvest -Fc -t media_public -t media_anh_kiem > ~/onehub-backups/maythu/truoc-pb40-3b-<UTC>.dump
+docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest -Fc -t media_public -t media_anh_kiem > ~/onehub-backups/maythu/truoc-pb40-3b-<UTC>.dump
 node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs do-truoc   # ảnh chụp thùng: kỳ vọng 0 tệp
 ```
 
@@ -393,7 +393,25 @@ lên cloud. Ảnh đã xoá còn đọc được qua CDN khoảng một phút (�
 
 ### Số thật sau áp
 
-Chưa áp.
+**Dừng sau khe 3 (18/12), chờ lời Mạnh** — ô thuê dưới ngưỡng, đúng câu «lệch thì dừng, báo, không tự sửa»; giám sát chọn dừng, không
+xin khe 4. Thẻ: `the-buoc-3b-lech.html`.
+
+| Mục | Số thật | Số chạy thử (lô thử sau AC5) |
+|---|---|---|
+| Sao lưu trước | `truoc-pb40-3b-20261218T062616Z.dump`: `media_public` 0, `media_anh_kiem` 0; thùng 0 tệp | — |
+| Khe 1 · 2 · 3 | 06:26–08:01Z · 08:10–09:39Z · 09:40–11:01Z, mỗi khe 6 lô × 500 tin, mã 0 | 200 tin, 8 phút 25 giây |
+| Tin đã đi qua | 9.000 (18 lô); 0 lỗi model, 0 lỗi đẩy | 200; 0 lỗi model |
+| Có ảnh công khai (máy thu = thùng) | 6.601 dòng, khoá đúng khuôn 6.601, chuỗi mang host nguồn 0 | 151 |
+| E5 ô thuê (công khai / đã xét) | 3.687 / 4.805 = **76,7%** — dưới ngưỡng 79,4% | 92 / 113 = 81,4% (95%: 73,3–87,5%) |
+| E5 ô bán | 2.914 / 3.811 = 76,5% — đạt ngưỡng 65,8% | 59 / 87 = 67,8% (95%: 57,4–76,7%) |
+| Ảnh loại (thuê · bán) | lộ dấu nguồn 1.769 · 1.320; giấy tờ 29 · 246; quá nhỏ 1 · 26 | lộ dấu nguồn 72 ảnh |
+| E11 chi phí 3b | 8.728 lời gọi · 0,7009 USD ≤ trần 1,5 (thoát 0) | 226 lời gọi · 0,0180 USD |
+| Ổ DB còn trống | 51,4 GB ở lô cuối (sàn 8 GB) | — |
+| Còn lại sau con trỏ | 1.647 tin (thuê 924, bán 723); ước 0,14 USD, khoảng 55 phút | — |
+
+Đạt ngưỡng ô thuê cần 862/924 tin thuê còn lại ra ảnh (93%) — chạy nốt không gỡ được lệch. Chưa chạy: tờ ghép AC-5, kiểm sync bước 4.
+Lần khởi khe 1 đầu (06:24Z) dừng ở bước sao lưu (`pg_dump` qua socket bị từ chối xác thực peer), không lô nào chạy; sửa sang TCP như
+`scripts/migrate-export.sh`.
 
 ## Bước 2–6
 
