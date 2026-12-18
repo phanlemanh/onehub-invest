@@ -92,6 +92,24 @@ async function doBanChep() {
     const bamSau2 = await bamHaiCot(c);
     console.log(`lượt hai trên DB: băm project_node + enrichment_log ${bamSau2 === bamSau1 ? "không đổi" : "ĐỔI"} so với sau lượt bật`);
     kiem(bamSau2 === bamSau1, "lượt hai đổi project_node hoặc enrichment_log trên DB (băm hai cột khác sau lượt bật)");
+    // Chiều đỏ của thước, trong giao dịch lùi: một căn nhận thêm mục project_node, một căn đổi project_node → băm phải đổi.
+    await c.query("BEGIN");
+    try {
+      const { rowCount: phaLog } = await c.query(`UPDATE properties SET enrichment_log = coalesce(enrichment_log, '[]'::jsonb)
+        || '[{"src":"do-du-an-can-pha","field":"project_node"}]'::jsonb
+        WHERE id = (SELECT min(id) FROM properties WHERE project_node IS NOT NULL)`);
+      const bamPhaLog = await bamHaiCot(c);
+      await c.query("ROLLBACK"); await c.query("BEGIN");
+      const { rowCount: phaNut } = await c.query(`UPDATE properties SET project_node = NULL
+        WHERE id = (SELECT max(id) FROM properties WHERE project_node IS NOT NULL)`);
+      const bamPhaNut = await bamHaiCot(c);
+      console.log(`chiều đỏ thước lượt hai: thêm mục log ${phaLog} căn → băm ${bamPhaLog !== bamSau2 ? "đổi" : "KHÔNG đổi"} · xoá nút ${phaNut} căn → băm ${bamPhaNut !== bamSau2 ? "đổi" : "KHÔNG đổi"}`);
+      kiem(phaLog === 1 && bamPhaLog !== bamSau2, "chiều đỏ: thêm một mục project_node vào log mà băm hai cột không đổi");
+      kiem(phaNut === 1 && bamPhaNut !== bamSau2, "chiều đỏ: xoá project_node một căn mà băm hai cột không đổi");
+    } finally {
+      await c.query("ROLLBACK");
+    }
+    kiem((await bamHaiCot(c)) === bamSau2, "chiều đỏ không lùi sạch: băm hai cột khác sau ROLLBACK");
 
     const lui = chay(["--hoan-tac-du-an"]);
     console.log(`hoàn tác: ${lui.giay.toFixed(1)} s · ${lui.out.trim().split("\n").at(-1)}`);
