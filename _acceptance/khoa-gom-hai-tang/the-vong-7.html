@@ -28,7 +28,7 @@ ul{margin:6px 0;padding-left:20px}
 <main>
 <header>
 <h1>GT5 khoá gom hai tầng — ba câu trước vòng 7</h1>
-<p class="mut">Cổng Bằng chứng · dãy U1 · 18/12 · vòng 6 bị dừng ở <code>57926bca</code>; bản sửa ở <code>fd4c114a</code></p>
+<p class="mut">Cổng Bằng chứng · dãy U1 · 18/12 · vòng 6 bị dừng ở <code>57926bca</code>; bản sửa ở <code>358bc5d7</code>, đã chạy thử xanh trên M5</p>
 </header>
 
 <section class="the">
@@ -51,9 +51,13 @@ riêng ở mọi luật gom. Ở ngưỡng đang dùng (0,3), đầu ra không �
 
 <section class="the hoi">
 <h2>Câu 1 · Cho chấm vòng 7?</h2>
-<p><b>Máy khuyên: có.</b> Bản sửa đã nằm trên nhánh. Test hàm gom chạy xanh trên máy (184 ô). Mười một đột biến, mỗi đột biến làm đỏ
-đúng ô của nó. Phép đo AC-8 trên bản chép chưa chạy ở đâu: máy nhờ giám sát cho M5 chạy riêng nó một lần trước khi vào vòng 7, để
-vòng 7 không dừng lại vì lệnh đo.</p>
+<p><b>Máy khuyên: có.</b> Bản sửa đã nằm trên nhánh, và mọi lệnh đo vừa đổi đã chạy thử xanh trên M5. Lệnh chạy nguyên văn như
+trong hồ sơ, trên bản chép DB máy thu; chưa phải vòng chấm.</p>
+<div class="cuon"><table>
+<tr><th>Lệnh đo</th><th>Kết quả chạy thử</th></tr>
+<tr><td>Test hàm gom kèm 11 đột biến (E2, E3, E4, E6)</td><td class="xanh">Xanh: 184/184 ô đạt, 11/11 đột biến bị bắt đúng ô</td></tr>
+<tr><td>Bài rổ hàng, quảng cáo, bài tìm không vào tin (E8)</td><td class="xanh">Xanh, khoảng 8 phút. Bản chép có 23.894 bài rổ hàng và quảng cáo. Lượt nạp thật: 0 bài như thế trong 21.471 tin. Lượt tắt bộ gắn nhãn: 23.515 bài lọt vào tin, nên phép đo không mù</td></tr>
+</table></div>
 <p class="mut">Giá: khoảng 2 giờ máy M5 cho cả vòng. Nếu không chấm thì GT5 dừng ở đây, chưa gộp được, và GT6 đổi giá cùng căn cũng
 chưa bắt đầu viết mã được.</p>
 </section>
@@ -88,7 +92,7 @@ phép đo khác có thể xoá DB đang dùng, làm vòng chấm hỏng giữa c
 <h2>Trả lời</h2>
 <p>Dán dòng dưới ở phiên này, sửa ô nào anh nghĩ khác:</p>
 <pre><code>GT5 khoá gom hai tầng: vòng 7 có · sửa phép đo vòng 6 duyệt · lệnh đo xoá nhầm DB sửa luôn</code></pre>
-<p class="mut">Có lời rồi: máy ghi lời anh vào sổ, sửa hai dòng lệnh đo nếu anh chọn, rồi báo giám sát xếp vòng 7 lên M5.</p>
+<p class="mut">Có lời rồi: máy ghi lời anh vào sổ, sửa hai dòng lệnh đo nếu anh chọn (chạy thử lại trước khi chấm), rồi báo giám sát xếp vòng 7 lên M5.</p>
 </section>
 </main>
 </body>
