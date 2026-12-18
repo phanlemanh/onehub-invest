@@ -1,6 +1,7 @@
 import { Badge } from "@/components/reui/badge"
 import { Timeline, TimelineContent, TimelineHeader, TimelineItem, TimelineSeparator, TimelineTitle } from "@/components/reui/timeline"
 import { fmtVnDateTime } from "@/lib/format"
+import { LABELS_VI } from "@/lib/vocab.generated"
 import { CHUA_CO_NG1, docLichSu, docNg1, layVung, type LoaiSuKien } from "@/lib/ops/people-ho-so"
 
 import { PersonTuanChart } from "./person-tuan-chart"
@@ -8,9 +9,7 @@ import { VungHong, VungKhung, VungTrong } from "./person-vung"
 
 const NHAN: Record<LoaiSuKien, string> = {
   "tin-dau": "Tin",
-  gop: "Gộp",
-  tach: "Tách",
-  nghi: "Nghỉ",
+  ...LABELS_VI.registry_event_kind,
   "bi-danh-moi": "Bí danh",
   "bi-danh-nghi": "Bí danh",
 }

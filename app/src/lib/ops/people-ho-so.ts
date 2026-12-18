@@ -4,6 +4,7 @@ import type { PoolClient } from "pg"
 import type { ChoroplethArea } from "@/components/finder/choropleth-map"
 
 import { pool } from "../db"
+import { CONTACT_RULE, type RegistryEventKind } from "../vocab.generated"
 
 /**
  * Hồ sơ 360 một người (NG2 `ho-so-360-nguoi`) — mọi câu đọc của /ops/people/[partyKey]. Chỉ SELECT, chỉ ở máy thu.
@@ -199,10 +200,11 @@ export type SoLienHe = { value: string; canCu: string }
 /** `soTinSong`: số khoá tin của vai sống trong chuỗi (thước của nhãn môi giới). */
 export type LienHe = { ten: string[]; so: SoLienHe[]; taiKhoan: string[]; soTinSong: number }
 
+// Khoá là mã luật liên lạc của sổ từ vựng (contact_rule); nhãn ngắn riêng cho thẻ liên hệ, nên không dùng LABELS_VI.
 const CAN_CU: Record<string, string> = {
-  so_tren_tin: "trên tin",
-  so_trong_bai: "trong bài",
-  s03_ho_so_theo_tai_khoan: "hồ sơ theo tài khoản",
+  [CONTACT_RULE.so_tren_tin]: "trên tin",
+  [CONTACT_RULE.so_trong_bai]: "trong bài",
+  [CONTACT_RULE.s03_ho_so_theo_tai_khoan]: "hồ sơ theo tài khoản",
 }
 export const CAN_CU_DANH_BA = "trong danh bạ"
 
@@ -450,7 +452,7 @@ export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number
 
 // ---- Lịch sử hoạt động ----
 
-export type LoaiSuKien = "tin-dau" | "gop" | "tach" | "nghi" | "bi-danh-moi" | "bi-danh-nghi"
+export type LoaiSuKien = "tin-dau" | RegistryEventKind | "bi-danh-moi" | "bi-danh-nghi"
 export type SuKien = { at: string; loai: LoaiSuKien; chu: string }
 
 /** Dòng sự kiện: tin đầu tiên, gộp/tách/nghỉ của danh bạ, bí danh mới hay nghỉ — mới nhất trước. */
