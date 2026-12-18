@@ -592,7 +592,7 @@ test("HS-AC-8 vùng lỗi có Thử lại mà vùng khác còn, khung chờ từ
   assert.ok(chu(khong).includes("Không có tin ở trạng thái này") && chu(khong).includes("Xem tất cả") && khong.includes(`href="/ops/people/${P.D}#danh-sach-tin"`))
   // PersonBody dựng ngoài trang cho cùng các vùng như trong trang (bỏ thuộc tính mã do React sinh).
   const { PersonBody } = await import("../src/components/ops/people/person-body")
-  const sach = (x: string) => x.replace(/\s(id|for|data-id|aria-[a-z]+|data-base-ui[\w-]*)="[^"]*"/g, "").replace(/<!--[\s\S]*?-->/g, "")
+  const sach = (x: string) => x.replace(/_R_[A-Za-z0-9]+_/g, "_R_").replace(/\s(id|for|data-id|aria-[a-z]+|data-base-ui[\w-]*)="[^"]*"/g, "").replace(/<!--[\s\S]*?-->/g, "")
   const { getSourceNameEntries } = await import("../src/lib/source-roles")
   const entries = await getSourceNameEntries()
   assert.ok(entries.length > 0)
