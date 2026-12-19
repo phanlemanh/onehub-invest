@@ -1,0 +1,23 @@
+[co-khoa] 2026-12-18T08:01:29Z {"phien":"P4","slug":"noi-du-an-s06","loai":"s4","worktree":"/Users/manhphan/dev/onehub-invest/.claude/worktrees/ds2-du-an-s06-len-tin","cap_luc":"2026-12-18T08:01:23.046Z","han_thue_den":"2026-12-18T09:31:23.046Z"}
+[bat-dau] 2026-12-18T08:08:29Z tai={ 4.36 4.57 4.44 }
+[o-trong] 52G truoc e7 08:08:29Z
+[het] rc=0 giay=132 2026-12-18T08:10:41Z
+[don-db] rc=0 2026-12-18T08:10:41Z
+nha: đã nhả s4
+[nha] ma=0 2026-12-18T08:10:41Z
+[xong] 2026-12-18T08:10:41Z
+--- e7.out ---
+NOTICE:  database "oneinvest_da7_do" does not exist, skipping
+db-thu: oneinvest_da7_do dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_da7_do
+trước lượt: 505 mã ≥10 tin · (không dòng) 156 · chua_noi/khong-ten 6 · chua_noi/khong-xa 2 · noi/mot_loi_khai 324 · noi/xac_minh 17
+thẻ lượt hai: dựng 2.2 s · áp 2.5 s · đã áp luật 17
+sau thẻ: chua_noi/khong-ten 17 · chua_noi/khong-xa 6 · noi/mot_loi_khai 464 · noi/xac_minh 18
+tờ quyết: 23 mã (probe 23) · theo lý do máy khong-ten 17 · khong-xa 6 · 15 đề xuất, 13 mã có đề xuất, 10 mã nối theo đề xuất đầu · 3.2 s
+áp tờ: kiểm 2.1 s · áp 2.1 s · đã áp tờ: luật 18 — noi 10 · duc 0 · tu-choi 13 · trống 0
+soát: thoát 0 · 4.6 s · soat-noi-s06: mã ≥10 tin 505 · có trạng thái 505 | noi theo hạng nút: mot_loi_khai 472 · xac_minh 20 | chua_noi theo lý do máy: 0 | chua_noi theo lý do người: 13 | mã chưa người quyết: 0 | cặp noi không kiểm được tỉnh: 0 | cặp noi lệch tỉnh: 0 | nút đúc không xã cấp phường: 0 | CẢNH BÁO nut-xac-minh-cap-tinh: 1 nút, 2 mã (Hỏi-4, Known limits — không đỏ) | soat-noi-s06: sạch | 
+sau tờ: chua_noi/nguoi 13 · noi/mot_loi_khai 472 · noi/xac_minh 20
+nút đúc trong lượt: 140 · không xã cấp phường 0
+mã đã nối trước lượt: 341 · đổi nút hay rời trạng thái noi 0 · rời ngưỡng 10 tin 0
+do-noi-s06: khớp
+--- e7.don ---
+db-thu: đã xoá oneinvest_da7_do

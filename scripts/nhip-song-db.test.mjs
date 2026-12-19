@@ -26,12 +26,14 @@ let moc; // { tuoi34, quaHan }: hai mốc --now đặt theo giờ thu S03 mới 
 
 before(async () => {
   if (!DB_URL) return;
-  const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).trim();
+  // Đối chứng neo sha CỐ ĐỊNH: cha thứ nhất của commit đưa VH2 vào nhánh chính (#685 = 20ef485855f6…). Bản trước lấy merge-base
+  // HEAD..origin/main: sau khi VH2 vào main, bản «trước» cũng in dòng nhịp nên ô song chữ lệch (giám sát chốt 18/12).
+  const base = "2de2ce5e8d985d1e69a6a0188f6cbf00c74eecac";
   writeFileSync(DOI_CHUNG, execFileSync("git", ["show", `${base}:scripts/check-freshness.mjs`], { cwd: GOC, encoding: "utf8" }));
   client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
   const r = await chay(DOI_CHUNG, ["--json"], { now: new Date() });
-  assert.ok(r.stdout.trim(), `bản đối chứng (merge-base ${base.slice(0, 9)}) không in gì ra stdout, thoát ${r.code}: ${r.stderr.trim()}`);
+  assert.ok(r.stdout.trim(), `bản đối chứng (trước VH2, ${base.slice(0, 9)}) không in gì ra stdout, thoát ${r.code}: ${r.stderr.trim()}`);
   const s03 = JSON.parse(r.stdout).filter((x) => x.code === "S03" && x.last).map((x) => Date.parse(x.last));
   assert.ok(s03.length > 0, "DB lượt không có hàng S03 có giờ thu — không dựng được ca 34 giờ");
   const last = Math.max(...s03);
