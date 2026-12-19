@@ -1,12 +1,21 @@
 #!/usr/bin/env node
 // GT5 khoa-gom-hai-tang — lệnh con đo trên BẢN CHÉP DB máy thu (DATABASE_URL phải là oneinvest_gt5_*; DB chung bị từ chối).
-//   chup <tệp.json>                       chụp thành phần tin S03 đang sống: offer_id → post_ids đã sắp
+//   chup <tệp.json>                       chụp thành phần tin S03 đang sống: offer_id → post_ids đã sắp; kèm <tệp.json>.ban-ghi.json =
+//                                         mọi bản ghi tin S03 kể cả đã nghỉ (offer_id → [khoá gốc, nghỉ 0|1, post_ids]) — trạng thái
+//                                         trước lượt nạp kế, để `treo` dựng lại luật thừa kế khoá (PL14) độc lập với offer-key.mjs
 //   so-sanh <a.json> <b.json> bang|khac   so hai bản chụp; bang: thoát 1 ghim offer_id lệch; khac: thoát 1 khi giống hệt
 //   cong-tac bat|tat <lý do>              ghi một dòng ops_audit gom-tin:hai-tang
-//   treo <truoc.json>                     mọi offer_id của bản chụp trước còn sống, hoặc nghỉ có superseded_by, hoặc nghỉ mà không bài nào của
-//                                         nó còn trong tin sống (rời kho: không có tin nhận để nối — AC-7 «tin cũ không còn bài nào», AC-10
-//                                         «offer_id đổi»); in số treo và số rời kho, thoát 1 ghim id treo. S4 vòng 3: hai bài có chữ rời mọi
-//                                         tin khi lát sau thêm bài vào nhóm, lượt toàn bộ cũng vậy — bản cũ đếm nhầm là treo.
+//   treo <truoc.json>                     <truoc.json> là bản chụp NGAY TRƯỚC lượt nạp vừa chạy. Đo ba luật của AC-7 (sửa sau vòng 7):
+//                                         (1) mỗi offer_id cũ còn sống; hoặc nghỉ với superseded_by trỏ ĐÚNG tin sống nhận nhiều bài của nó
+//                                         nhất (hoà → offer_id nhỏ nhất, như đối soát 101); hoặc nghỉ không nối khi không bài nào của nó
+//                                         còn trong tin sống (rời kho — S4 vòng 3). (2) Luật thừa kế đa số (PL14), cần <truoc.json>.ban-ghi.json:
+//                                         mỗi cặp (tin sống T, bản ghi khoá mới k) có n bài chung mà T không mang k thì phải có lý do của lối
+//                                         nhận tham lam — T đã nhận một khoá có ≥ n bài chung, hoặc tin sống mang k có ≥ n bài chung với k.
+//                                         Thoát 1 ghim offer_id ở mọi vi phạm.
+//   treo --chuoi <truoc.json>             <truoc.json> cũ hơn lượt trước đó (vd đường chuẩn sau bật rồi tắt): mỗi offer_id cũ còn sống,
+//                                         hoặc chuỗi superseded_by của nó dừng ở một tin sống, hoặc dừng ở một tin nghỉ không nối (tin
+//                                         ấy rời kho ở lượt của nó); trỏ bản ghi không có hay lặp vòng là treo. Chế độ này chỉ đo tính
+//                                         toàn vẹn của chuỗi — đích đa số, rời kho đúng, thừa kế đo chặt ở từng lượt bằng `treo` không cờ.
 //   bang-doi <tệp.tsv> <truoc.json> <sau.json>  bảng đổi theo bài khớp hai bản chụp (mọi bài đổi tin có một dòng, không dòng thừa)
 //   nhan <nguồn> <đích>                   CREATE DATABASE <đích> TEMPLATE <nguồn> (cả hai oneinvest_gt5_*); kiểm chỗ trống trước (du-cho)
 //   xoa [--cho <giây>] <tên>              DROP DATABASE oneinvest_gt5_* nếu có; --cho: DB không nhận kết nối thì thử lại mỗi 15 giây tới hạn
@@ -24,6 +33,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { xetNoi, xetThuaKe } from "./gt5-duong-noi.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const pg = (await import(join(ROOT, "pipeline/node_modules/pg/lib/index.js"))).default;
@@ -90,6 +100,10 @@ if (lenh === "chup") {
     `SELECT offer_id, post_ids FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL ORDER BY offer_id`)).rows);
   const o = Object.fromEntries(tin.map((t) => [t.offer_id, [...t.post_ids].sort()]));
   writeFileSync(a[0], JSON.stringify(o));
+  const banGhi = await ket(async (c) => (await c.query(
+    `SELECT offer_id, originating_system_key, retired_at, post_ids FROM sale_offer_records WHERE source = 'S03'`)).rows);
+  writeFileSync(`${a[0]}.ban-ghi.json`, JSON.stringify(Object.fromEntries(banGhi.map((x) =>
+    [x.offer_id, [x.originating_system_key, x.retired_at == null ? 0 : 1, (x.post_ids ?? []).map(String)]]))));
   console.log(`chụp ${tin.length} tin · ${tin.reduce((s, t) => s + t.post_ids.length, 0)} bài · băm ${bam(o)}`);
 } else if (lenh === "so-sanh") {
   const [A, B] = [docJson(a[0]), docJson(a[1])];
@@ -108,20 +122,34 @@ if (lenh === "chup") {
     [JSON.stringify({ bat, ly_do: a[1] ?? "probe" })])).rows[0].id);
   console.log(`công tắc: dòng ${id} bat=${bat}`);
 } else if (lenh === "treo") {
-  const chupTruoc = docJson(a[0]);
+  const chuoi = a[0] === "--chuoi";
+  const tepTruoc = chuoi ? a[1] : a[0];
+  const chupTruoc = docJson(tepTruoc);
   const truoc = Object.keys(chupTruoc);
-  const [r, baiSong] = await ket(async (c) => [
-    (await c.query(`SELECT offer_id, retired_at, superseded_by FROM sale_offer_records WHERE offer_id = ANY($1::text[])`, [truoc])).rows,
-    new Set((await c.query(`SELECT unnest(post_ids) AS p FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL`)).rows.map((x) => x.p)),
+  const [banGhiNay, songRows] = await ket(async (c) => [
+    (await c.query(`SELECT offer_id, retired_at, superseded_by FROM sale_offer_records WHERE source = 'S03'`)).rows,
+    (await c.query(`SELECT offer_id, post_ids FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL`)).rows,
   ]);
-  const co = new Map(r.map((x) => [x.offer_id, x]));
-  const nghiKhongNoi = truoc.filter((k) => co.has(k) && co.get(k).retired_at != null && co.get(k).superseded_by == null);
-  const roiKho = nghiKhongNoi.filter((k) => !(chupTruoc[k] ?? []).some((p) => baiSong.has(String(p))));
-  const treo = [...truoc.filter((k) => !co.has(k)), ...nghiKhongNoi.filter((k) => !roiKho.includes(k))];
-  const nghi = r.filter((x) => x.retired_at != null).length;
-  console.log(`đường nối: ${truoc.length} offer_id cũ · ${nghi} nghỉ · ${roiKho.length} rời kho (không bài nào còn trong tin sống) · ${treo.length} không có đường nối`);
-  if (treo.length) { console.log(`ĐỎ: offer_id cũ không có đường nối: ${treo.slice(0, 5).join(", ")}`); process.exit(1); }
-  console.log("đạt: mọi offer_id cũ còn sống hoặc nghỉ có superseded_by");
+  const song = new Map(songRows.map((t) => [t.offer_id, (t.post_ids ?? []).map(String)]));
+  const { nghi, treo, saiDich, roiKho } = xetNoi(chupTruoc, banGhiNay, song, chuoi);
+  console.log(`đường nối: ${truoc.length} offer_id cũ · ${nghi} nghỉ · ${roiKho.length} rời kho (không bài nào còn trong tin sống) · ` +
+    `${treo.length} không có đường nối · ${saiDich.length} nối sai đích${chuoi ? " · theo chuỗi" : ""}`);
+  // Luật thừa kế đa số (PL14): dựng lại từ trạng thái bản ghi TRƯỚC lượt, không gọi offer-key.mjs.
+  let thuaKe = [];
+  if (!chuoi) {
+    let bg = null;
+    try { bg = docJson(`${tepTruoc}.ban-ghi.json`); } catch { /* bản chụp đời trước — báo dưới */ }
+    if (!bg) { console.log(`ĐỎ: thiếu ${tepTruoc}.ban-ghi.json — không đo được luật thừa kế đa số`); process.exit(1); }
+    const r = xetThuaKe(bg, song);
+    thuaKe = r.viPham;
+    console.log(`thừa kế đa số: ${r.soKhoa} bản ghi khoá mới trước lượt · ${r.cap} cặp (tin sống, khoá cũ) có bài chung · ${thuaKe.length} vi phạm`);
+  }
+  if (treo.length) console.log(`ĐỎ: offer_id cũ không có đường nối: ${treo.slice(0, 5).join(", ")}`);
+  if (saiDich.length) console.log(`ĐỎ: superseded_by nối sai đích: ${saiDich.slice(0, 5).join(", ")}`);
+  if (thuaKe.length) console.log(`ĐỎ: tin sống không thừa kế khoá đa số: ${thuaKe.slice(0, 5).join(", ")}`);
+  if (treo.length || saiDich.length || thuaKe.length) process.exit(1);
+  console.log(chuoi ? "đạt: mọi offer_id cũ còn sống, rời kho, hoặc chuỗi nối dừng ở tin sống"
+    : "đạt: mọi offer_id cũ còn sống, rời kho, hoặc nối đúng tin nhận nhiều bài nhất; tin sống thừa kế khoá đa số");
 } else if (lenh === "bang-doi") {
   const dong = readFileSync(a[0], "utf8").trim().split("\n").slice(1).filter(Boolean).map((l) => l.split("\t"));
   const tinCua = (o) => { const m = new Map(); for (const [k, ps] of Object.entries(o)) for (const p of ps) m.set(p, k); return m; };
