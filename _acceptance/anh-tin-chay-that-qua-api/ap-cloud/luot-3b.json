@@ -1,0 +1,207 @@
+{
+  "db": "oneinvest",
+  "tu": "2026-12-18T06:26:17.586Z",
+  "con_tro": "offer_ffff2a98801699ba",
+  "lo": [
+    {
+      "luc": "2026-12-18T06:43:25.122Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 350,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 540
+    },
+    {
+      "luc": "2026-12-18T06:58:50.063Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 375,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 516
+    },
+    {
+      "luc": "2026-12-18T07:15:21.870Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 365,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 536
+    },
+    {
+      "luc": "2026-12-18T07:30:15.302Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 383,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 505
+    },
+    {
+      "luc": "2026-12-18T07:46:50.399Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 363,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 522
+    },
+    {
+      "luc": "2026-12-18T08:01:21.392Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 347,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 503
+    },
+    {
+      "luc": "2026-12-18T08:25:31.203Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 371,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 490
+    },
+    {
+      "luc": "2026-12-18T08:40:14.473Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 371,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 473
+    },
+    {
+      "luc": "2026-12-18T08:55:04.817Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 367,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 491
+    },
+    {
+      "luc": "2026-12-18T09:10:10.680Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 377,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 502
+    },
+    {
+      "luc": "2026-12-18T09:24:36.356Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 358,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 486
+    },
+    {
+      "luc": "2026-12-18T09:39:20.675Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 363,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 475
+    },
+    {
+      "luc": "2026-12-18T09:53:55.568Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 370,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 451
+    },
+    {
+      "luc": "2026-12-18T10:08:06.759Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 369,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 461
+    },
+    {
+      "luc": "2026-12-18T10:21:21.621Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 368,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 447
+    },
+    {
+      "luc": "2026-12-18T10:34:50.580Z",
+      "o_trong_gb": 51.5,
+      "tin": 500,
+      "cong_khai": 364,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 445
+    },
+    {
+      "luc": "2026-12-18T10:47:15.648Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 366,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 424
+    },
+    {
+      "luc": "2026-12-18T11:01:05.336Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 374,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 461
+    },
+    {
+      "luc": "2026-12-18T15:46:16.257Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 376,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 422
+    },
+    {
+      "luc": "2026-12-18T16:00:11.062Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 363,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 444
+    },
+    {
+      "luc": "2026-12-18T16:14:23.644Z",
+      "o_trong_gb": 51.4,
+      "tin": 500,
+      "cong_khai": 372,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 444
+    },
+    {
+      "luc": "2026-12-18T16:17:53.529Z",
+      "o_trong_gb": 51.4,
+      "tin": 150,
+      "cong_khai": 111,
+      "loi_model": 0,
+      "day_loi": 0,
+      "goi_model": 122
+    }
+  ],
+  "run_id": "pb40-3b-2026-12-18T06:26:17.586Z",
+  "den": "2026-12-18T16:17:53.539Z"
+}

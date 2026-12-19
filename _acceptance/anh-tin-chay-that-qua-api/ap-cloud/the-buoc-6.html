@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PB40 ảnh tin chạy thật qua API — xin lời bước 6</title>
+<body style="margin:0;padding:24px;font:15px/1.55 -apple-system,system-ui,sans-serif;color:#1a1a1a;max-width:780px">
+<h1 style="font-size:20px;margin:0 0 4px">PB40 ảnh tin chạy thật qua API — bước 6: đo ảnh qua API bằng khoá thật</h1>
+<p style="margin:0 0 16px;color:#555">19/12/2026 · bước 5 xong: vnre.io đã có biến gốc ảnh, bản 0.2.0 đã triển khai lại · bước 6 là bước cuối của PB40</p>
+
+<p>vnre.io đã bật ảnh, nhưng chưa ai thấy ảnh đi ra thật: không có khoá thì API trả 401 trước khi tới tin. Bước 6 gọi
+<code>/v1/listings</code> bằng một khoá thật, đếm tin S03 có ảnh và soát từng đường dẫn ảnh. Đây là con số trên màn của PB40 (AC-8).</p>
+
+<h2 style="font-size:16px">Câu duyệt — gõ nguyên dòng này nếu đồng ý</h2>
+<pre style="background:#f4f4f2;padding:10px 12px;border-radius:6px;white-space:pre-wrap">Duyệt bước 6 PB40: cấp một khoá nội bộ L0–L2 hạn 7 ngày, đo ảnh qua /v1/listings trên vnre.io, đo xong thu hồi khoá</pre>
+
+<h2 style="font-size:16px">Máy sẽ làm gì</h2>
+<ol>
+<li><b>Cấp một khoá mới</b> — ghi ba dòng vào bảng khách API trên cloud (khách «PB40 do anh qua API (noi bo)», thoả thuận, khoá băm).
+Khoá chỉ có lớp <b>L0, L1, L2</b>: không có L3 nên phản hồi <b>không chở tên, số điện thoại người bán</b>. Trần 200 lời gọi mỗi ngày,
+0 tin có liên hệ, tự hết hạn sau 7 ngày. Khoá thô đi thẳng vào một tệp riêng trên Mac mini (quyền 600), không hiện trên màn, nhật ký,
+kho hay chat; DB chỉ giữ băm.</li>
+<li><b>Đo, chỉ đọc</b> — 1 lời gọi <code>/v1/me</code> + 16 trang tin (8 trang bán, 8 trang thuê, mỗi trang 200 tin, rải đều trên toàn tập)
+= <b>17 lời gọi API</b>, cộng 20 lần tải ảnh mẫu từ thùng ảnh. Chạy dưới khoá máy thu của đợt vì nó đọc danh sách tên miền nguồn từ máy thu
+để soát (danh sách này không in ra).</li>
+<li><b>Thu hồi khoá ngay sau khi đo</b> — đánh dấu khoá bị thu hồi, tắt khách, xoá tệp khoá.</li>
+</ol>
+
+<h2 style="font-size:16px">Số dự kiến (tính trước từ cloud, đọc lúc 19/12)</h2>
+<table style="border-collapse:collapse;font-size:14px">
+<tr style="background:#f4f4f2"><th style="text-align:left;padding:4px 8px">Ô</th><th style="padding:4px 8px">Tin hiển thị</th><th style="padding:4px 8px">Tin S03</th><th style="padding:4px 8px">S03 có ảnh</th><th style="padding:4px 8px">Trong mẫu 1.600 tin</th></tr>
+<tr><td style="padding:4px 8px">Bán</td><td style="padding:4px 8px;text-align:right">91.572</td><td style="padding:4px 8px;text-align:right">6.477</td><td style="padding:4px 8px;text-align:right">3.391 (52,4%)</td><td style="padding:4px 8px">~113 tin S03, ~59 có ảnh</td></tr>
+<tr><td style="padding:4px 8px">Thuê</td><td style="padding:4px 8px;text-align:right">137.197</td><td style="padding:4px 8px;text-align:right">8.443</td><td style="padding:4px 8px;text-align:right">4.233 (50,1%)</td><td style="padding:4px 8px">~98 tin S03, ~49 có ảnh</td></tr>
+</table>
+<p>Đạt khi, ở cả hai ô: số tin S03 có ảnh qua API lớn hơn 0 và lệch không quá 5 điểm so với tỉ lệ kỳ vọng tính trên <b>chính các tin ấy</b>
+trên cloud; mọi đường dẫn ảnh bắt đầu bằng gốc thùng; 0 đường dẫn mang tên miền nguồn; tin S05, S06 không có ảnh; 20/20 ảnh mẫu trả về
+200 webp. Sai một điều là đỏ, máy dừng và báo, không tự sửa.</p>
+<p style="color:#555">Tiền: 0. Lệnh đo đã có test thuần 7/7 xanh; phá thử ba chốt (tên miền nguồn, lệch kỳ vọng, ảnh không phải webp)
+đều làm test đỏ.</p>
+
+<h2 style="font-size:16px">Cách lùi</h2>
+<ul>
+<li>Khoá: lệnh thu hồi chạy ngay sau khi đo; quên hay lỗi thì khoá vẫn tự hết hạn sau 7 ngày. Ba dòng ghi trên cloud chỉ là bản ghi khách
+đã tắt, không xoá (xoá là việc riêng).</li>
+<li>Phép đo chỉ đọc, không đổi dữ liệu nào. Đo đỏ thì ảnh đang chạy trên vnre.io lùi theo cách lùi của bước 5: quay vnre.io về bản 15/12
+hoặc gỡ biến rồi triển khai lại.</li>
+<li>Trang lớn ở độ lệch cao có thể chậm, quá giờ thì lệnh đỏ «trả 5xx» và không ghi gì; chạy lại được, vẫn trong trần 200 lời gọi.</li>
+</ul>
+
+<h2 style="font-size:16px">Lối khác</h2>
+<p>Anh tự dùng khoá nội bộ anh đang có: anh gõ khoá vào một biến trong cửa sổ lệnh rồi chạy lệnh đo. Không ghi cloud, nhưng anh phải tự
+gõ lệnh, và khoá ấy có lớp L3 nên phản hồi chở số người bán vào bộ nhớ của lượt đo (lệnh không in, không lưu chúng). Máy khuyên khoá mới L0–L2.</p>
+</body>

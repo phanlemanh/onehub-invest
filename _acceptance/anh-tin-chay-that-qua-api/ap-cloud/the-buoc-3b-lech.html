@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PB40 ảnh tin chạy thật qua API — bước 3b dừng vì ô thuê lệch ngưỡng</title>
+<body style="margin:0;padding:24px;font:15px/1.55 -apple-system,system-ui,sans-serif;color:#1a1a1a;max-width:760px">
+<h1 style="font-size:20px;margin:0 0 4px">PB40 ảnh tin chạy thật qua API — bước 3b dừng giữa chừng</h1>
+<p style="margin:0 0 16px;color:#555">18/12/2026 · lượt đủ đã chạy 3 khe, 9.000 tin, rồi dừng đúng câu anh đã duyệt «lệch thì dừng, báo, không tự sửa»</p>
+
+<h2 style="font-size:16px">Anh quyết một việc</h2>
+<p>Ô <b>thuê</b> ra ảnh công khai <b>76,7%</b>, dưới ngưỡng <b>79,4%</b> (lô thử 81,4% trừ 2 điểm). Ô bán đạt. Chạy nốt 1.647 tin còn lại
+<b>không kéo được</b> ô thuê lên ngưỡng: muốn đạt thì 862 trên 924 tin thuê còn lại (93%) phải ra ảnh, trong khi nhịp thật là 77%.
+Nên câu thật là: <b>nhận ô thuê ở khoảng 77%</b>, rồi chạy nốt hay dừng ở đây?</p>
+
+<h2 style="font-size:16px">Số thật trên DB máy thu (đo lại sau khe 3, lệnh E5, thoát 0)</h2>
+<table style="border-collapse:collapse;width:100%">
+<tr style="text-align:left;border-bottom:1px solid #ccc"><th>Ô</th><th>Đã xét</th><th>Có ảnh công khai</th><th>Tỉ lệ</th><th>Ngưỡng</th><th>Lô thử (95%)</th></tr>
+<tr style="border-bottom:1px solid #eee"><td>Thuê</td><td>4.805</td><td>3.687</td><td><b>76,7%</b> — dưới</td><td>79,4%</td><td>92/113 = 81,4% (73,3–87,5%)</td></tr>
+<tr style="border-bottom:1px solid #eee"><td>Bán</td><td>3.811</td><td>2.914</td><td>76,5% — đạt</td><td>65,8%</td><td>59/87 = 67,8% (57,4–76,7%)</td></tr>
+</table>
+<p style="color:#555">Lô thử ô thuê chỉ 113 tin: khoảng tin cậy 95% rộng từ 73,3% tới 87,5%, và số thật 76,7% nằm trong khoảng ấy. Ngưỡng «lô thử trừ 2
+điểm» chặt hơn độ chính xác của mẫu. Lô thử bốc ngẫu nhiên; lượt đủ đi theo thứ tự mã tin, xét đủ mọi tin.</p>
+
+<h2 style="font-size:16px">Vì sao ảnh bị loại (đếm theo ảnh)</h2>
+<ul>
+<li>Thuê: lộ dấu nguồn 1.769 · giấy tờ 29 · quá nhỏ 1</li>
+<li>Bán: lộ dấu nguồn 1.320 · giấy tờ 246 · quá nhỏ 26</li>
+<li>Lỗi model 0 · lỗi đẩy ảnh 0</li>
+</ul>
+<p>Phần lớn là ảnh in dấu nguồn: cổng ảnh chặn đúng việc. Lệch là ít tin ra ảnh hơn mẫu đoán, không phải lỗi an toàn.</p>
+
+<h2 style="font-size:16px">An toàn và tiền</h2>
+<ul>
+<li>6.601 ảnh công khai trên máy thu và trong thùng; khoá ảnh đúng khuôn 6.601/6.601; chuỗi mang tên miền nguồn 0.</li>
+<li>Tiền thật 0,7009 USD (8.728 lời gọi), trần 1,5 USD. Lô thử 0,018 USD.</li>
+<li>Sao lưu trước khi chạy có sẵn: hai bảng ảnh lúc đó trống, thùng trống — lùi trọn được (lùi là xoá dữ liệu, cần lời riêng).</li>
+<li>Ảnh chưa ra ngoài: data-api chỉ trả ảnh sau bước 5 (cần lời riêng). Lượt đồng bộ kế vẫn chép bảng ảnh lên cloud theo lời bước 3b.</li>
+</ul>
+
+<h2 style="font-size:16px">Hai lối</h2>
+<table style="border-collapse:collapse;width:100%">
+<tr style="text-align:left;border-bottom:1px solid #ccc"><th></th><th>Làm gì</th><th>Đổi lại</th></tr>
+<tr style="border-bottom:1px solid #eee;vertical-align:top"><td><b>A — máy khuyên</b></td><td>Nhận ô thuê khoảng 77%, chạy nốt 1.647 tin (924 thuê, 723 bán) trong một khe khoảng 55 phút</td><td>Thêm khoảng 0,14 USD (tổng khoảng 0,84 trên trần 1,5); mọi tin S03 có ảnh đều được xét; ô thuê cuối khoảng 76,7%, ghi là hạn chế đã biết ở Cổng Bằng chứng</td></tr>
+<tr style="vertical-align:top"><td><b>B</b></td><td>Dừng ở 9.000 tin</td><td>Không tốn thêm; 1.647 tin S03 có ảnh chưa được xét, nên sẽ không có ảnh trên API</td></tr>
+</table>
+<p>Máy khuyên A: chạy nốt không đổi tỉ lệ, chỉ làm cho tập ảnh trọn; dừng ở B để lại 1.647 tin chưa xét chỉ vì thứ tự mã tin.</p>
+
+<p style="margin-top:20px">Trả lời ở phiên PB40 bằng một trong hai dòng:</p>
+<pre style="background:#f4f4f4;padding:10px;white-space:pre-wrap">Chạy nốt bước 3b PB40: nhận ô thuê khoảng 77% dưới ngưỡng 79,4%, xét nốt 1.647 tin, trần 1,5 USD giữ nguyên
+
+Dừng bước 3b PB40 ở 9.000 tin</pre>
+</body>

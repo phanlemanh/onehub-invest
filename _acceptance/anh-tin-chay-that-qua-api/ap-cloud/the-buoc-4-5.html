@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PB40 ảnh tin chạy thật qua API — ba câu trước bước 5</title>
+<body style="margin:0;padding:24px;font:15px/1.55 -apple-system,system-ui,sans-serif;color:#1a1a1a;max-width:780px">
+<h1 style="font-size:20px;margin:0 0 4px">PB40 ảnh tin chạy thật qua API — ba câu trước khi bật ảnh trên API</h1>
+<p style="margin:0 0 16px;color:#555">18/12/2026 · bước 3b xong (10.650 tin, 7.823 ảnh công khai, 0,82 USD trên trần 1,5) · bước 4 đã chép ảnh lên cloud</p>
+
+<p>Ảnh đã nằm trong thùng và trên cloud, nhưng khách API chưa thấy ảnh nào: data-api chỉ trả ảnh sau bước 5. Ba câu dưới đi theo thứ tự —
+<b>câu 2 quyết câu 3</b>.</p>
+
+<h2 style="font-size:16px">Câu 1 — Đồng bộ lên cloud chậm hơn hợp đồng</h2>
+<p>Hợp đồng (AC-6) đòi lượt đồng bộ xong trong 15 phút sau lượt dựng ảnh. Thật: <b>23,7 phút</b> (đồng bộ 16:31 → 16:41Z). Dữ liệu đạt trọn:
+cloud 7.823 dòng = máy thu 7.823, khoá đúng khuôn, 0 dòng mang tên miền nguồn, cổng chặn rò rỉ đạt.</p>
+<p>Đồng bộ chạy theo lịch máy mỗi 30 phút, mỗi lượt khoảng 10 phút, nên cận đúng là <b>khoảng 40 phút</b>; 15 phút chỉ đạt khi trùng giờ.</p>
+<ul>
+<li><b>Nhận là hạn chế đã biết (máy khuyên)</b> — ảnh mới lên cloud trong vòng 40 phút; không tốn gì thêm.</li>
+<li>Mở hàng làm đồng bộ nhanh hơn — chạm mã đồng bộ của làn khác; mở sau 21/12.</li>
+</ul>
+
+<h2 style="font-size:16px">Câu 2 — Ảnh in sẵn số điện thoại người bán</h2>
+<p>Soát hai mẫu ngẫu nhiên: 1/30 ở tờ ghép, rồi <b>4/120</b> ở mẫu bốc thêm để ước cho chắc. Bốn ảnh ấy là poster cho thuê của môi giới
+(ba poster cùng một số) và một ảnh ghép có dòng số ở đầu.
+Ước: <b>khoảng 3% ảnh, tức khoảng 260 trên 7.823</b> (95%: 1,3–8,3%, tức 100–650 ảnh). Số dồn vào vài môi giới, không rải đều.</p>
+<p>Vì sao đáng hỏi: theo luật 6, trên cổng Invest số người bán chỉ ra qua nút «Xem số»; trên API chỉ khoá lớp L3 nhận số, có hạn mức tin có
+liên hệ mỗi ngày và anh tắt được từng khách. Ảnh thu nhỏ đi cho <b>mọi lớp khoá</b>. Bật bước 5 nghĩa là khách L2 thấy số trong khoảng 3%
+ảnh ấy, ngoài hạn mức và ngoài công tắc từng khách.</p>
+<table style="border-collapse:collapse;width:100%">
+<tr style="text-align:left;border-bottom:1px solid #ccc"><th></th><th>Làm gì</th><th>Đổi lại</th></tr>
+<tr style="border-bottom:1px solid #eee;vertical-align:top"><td><b>(a)</b></td><td>Mở hàng lọc ảnh có số điện thoại (cổng ảnh thêm một lý do loại) trước khi bật bước 5</td><td>Giữ đúng luật số người bán; bước 5 chờ hàng lọc — mở sau 21/12 khi hạn mức tuần đặt lại (đang 82%), tức ảnh trên API trễ ít nhất vài ngày</td></tr>
+<tr style="vertical-align:top"><td><b>(b) — máy khuyên</b></td><td>Chấp nhận, ghi hạn chế đã biết; bật bước 5 khi anh duyệt câu 3</td><td>Khoảng 260 ảnh lộ số cho mọi lớp khoá. Số là của chính người bán tự in lên tin rao của họ (tầng C, công khai); việc bàn giao API cho đối tác không chờ</td></tr>
+</table>
+<p style="color:#555">Máy khuyên (b) vì số là thứ người bán tự đăng để được gọi, phần ảnh nhỏ, và bàn giao API đang là việc ưu tiên. Anh coi trọng hạn mức liên
+hệ theo khách hơn thì chọn (a).</p>
+
+<h2 style="font-size:16px">Câu 3 — Bật ảnh trên API (bước 5, ghi lên cloud)</h2>
+<p>Đặt biến <code>MEDIA_PUBLIC_BASE_URL</code> trên project vnre-data-api (gốc https của thùng ảnh công khai) <b>và triển khai lại</b> data-api;
+sau đó <code>/v1/listings</code> trả URL ảnh thu nhỏ. Lùi được: gỡ biến và triển khai lại thì API thôi trả ảnh, không đụng dữ liệu. <b>Chọn 2(a) thì câu này chờ hàng lọc</b>; chọn 2(b) thì gõ lời duyệt ngay
+cùng dòng. Bước 6 (đo tỉ lệ tin có ảnh qua API) vẫn cần lời riêng khi tới.</p>
+
+<p style="margin-top:20px">Trả lời ở phiên PB40 bằng một dòng — dòng máy khuyên:</p>
+<pre style="background:#f4f4f4;padding:10px;white-space:pre-wrap">PB40: câu 1 nhận đồng bộ khoảng 40 phút là hạn chế đã biết; câu 2 (b) chấp nhận ảnh có số điện thoại, ghi hạn chế; câu 3 Duyệt bước 5 PB40: đặt MEDIA_PUBLIC_BASE_URL trên project vnre-data-api và triển khai lại</pre>
+<p>hoặc, nếu chọn lọc trước:</p>
+<pre style="background:#f4f4f4;padding:10px;white-space:pre-wrap">PB40: câu 1 nhận đồng bộ khoảng 40 phút là hạn chế đã biết; câu 2 (a) mở hàng lọc ảnh có số điện thoại, bước 5 chờ hàng lọc</pre>
+</body>

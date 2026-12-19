@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PB40 ảnh tin chạy thật qua API — bước 3b</title>
+<body style="margin:0;padding:24px;font:15px/1.55 system-ui,-apple-system,sans-serif;max-width:820px;color:#1a1a1a">
+<h1 style="font-size:20px;margin:0 0 4px">PB40 ảnh tin chạy thật qua API — bước 3b</h1>
+<p style="margin:0 0 16px;color:#555">Bước 1 và 2 đã xong. Sau khi sửa AC5, lô thử 200 tin cho <b>75,5%</b> tin có ảnh công khai (lần trước 17,5%) và không còn lỗi model. Thẻ này xin một lời.</p>
+
+<h2 style="font-size:17px;margin:20px 0 6px">Việc của anh</h2>
+<p style="margin:0 0 6px"><b>Duyệt lượt đủ: dựng ảnh công khai cho mọi tin S03 còn chưa có ảnh, đẩy lên thùng <code>anh-tin</code>, trần 1,5 USD.</b> Lời này phủ luôn bước 4: lượt đồng bộ kế tự chép bảng ảnh công khai lên cloud. Máy khuyên: duyệt.</p>
+<pre style="background:#f4f4f4;padding:10px 12px;border-radius:6px;white-space:pre-wrap">Duyệt bước 3b PB40: lượt đủ ảnh công khai S03 lên thùng anh-tin, trần 1,5 USD, phủ cả sync chép media_public lên cloud</pre>
+
+<h2 style="font-size:17px;margin:24px 0 6px">Số lô thử (bản chép, 18/12)</h2>
+<table style="border-collapse:collapse;font-size:14px">
+<tr><td style="padding:3px 12px 3px 0">Tin có ảnh công khai</td><td>151/200 = 75,5% · thuê 81,4% · bán 67,8%</td></tr>
+<tr><td style="padding:3px 12px 3px 0">Bị loại</td><td>46 tin lộ dấu nguồn, 2 tin giấy tờ, 1 tin ảnh quá nhỏ · 0 lỗi model</td></tr>
+<tr><td style="padding:3px 12px 3px 0">Tiền</td><td>0,018 USD cho 200 tin, tức 0,00009 USD mỗi tin (đọc từ sổ lời gọi)</td></tr>
+<tr><td style="padding:3px 12px 3px 0">Thời gian</td><td>6,5 phút cho 200 tin</td></tr>
+</table>
+
+<h2 style="font-size:17px;margin:24px 0 6px">Lượt đủ</h2>
+<p style="margin:0 0 6px"><b>Sẽ làm:</b> xét 10.484 tin S03 còn chưa có ảnh công khai (thuê 5.877, bán 4.607). Ảnh qua cổng được đẩy lên thùng; bảng ảnh công khai trên DB máy thu thêm dòng; lượt đồng bộ kế chép bảng ấy lên cloud. Chạy theo lô 500 tin, mỗi lô một giao dịch. Sau mỗi lô, máy đọc tiền thật và dừng trước khi lô kế có thể vượt trần.</p>
+<p style="margin:0 0 6px"><b>Sẽ KHÔNG làm:</b> chưa bật ảnh trên data-api (bước 5 cần lời riêng), không đụng tin S06, không sửa tin.</p>
+<table style="border-collapse:collapse;font-size:14px;margin:6px 0">
+<tr><td style="padding:3px 12px 3px 0">Tiền</td><td>ước khoảng 0,95 USD. Công thức trong hợp đồng cho 1,18 USD; máy đề xuất trần 1,5 USD để vài lô cuối không bị cắt nếu mẫu lệch</td></tr>
+<tr><td style="padding:3px 12px 3px 0">Thời gian</td><td>khoảng 5,7 giờ trên Mac mini dưới khoá s4; chia được thành nhiều khe, lượt sau tự chạy tiếp từ chỗ dừng</td></tr>
+<tr><td style="padding:3px 12px 3px 0;vertical-align:top">Sao lưu trước</td><td>bản sao hai bảng ảnh của DB máy thu; ảnh chụp thùng (đang rỗng)</td></tr>
+<tr><td style="padding:3px 12px 3px 0;vertical-align:top">Cách lùi</td><td>khôi phục hai bảng từ bản sao, làm rỗng thùng, lượt đồng bộ kế chép lại lên cloud. Lùi là xoá dữ liệu nên cần lời riêng</td></tr>
+<tr><td style="padding:3px 12px 3px 0;vertical-align:top">Kiểm sau</td><td>tỉ lệ từng ô không thấp hơn lô thử quá 2 điểm (lệch thì dừng và báo); tiền thật ≤ trần; tờ ghép 30 ảnh ngẫu nhiên không có giấy tờ hay dấu nguồn; lượt đồng bộ xong trong 15 phút, số dòng cloud khớp máy thu, không ô nào mang tên miền nguồn</td></tr>
+</table>
+<p style="margin:6px 0;color:#555">Còn 24,5% tin chưa có ảnh công khai, chủ yếu vì ảnh lộ dấu nguồn (logo, chữ in). Đó là cổng làm đúng việc, không phải lỗi.</p>
+
+<p style="margin:24px 0 0;color:#555;font-size:13px">Hồ sơ đủ: <code>_acceptance/anh-tin-chay-that-qua-api/ap-cloud/README.md</code>, mục «Bước 3b». Bước 5 (bật ảnh trên data-api) và bước 6 (đo qua API) vẫn cần lời riêng khi tới.</p>
+</body>
