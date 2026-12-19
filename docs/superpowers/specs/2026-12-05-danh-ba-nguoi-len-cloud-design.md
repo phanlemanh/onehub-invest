@@ -119,8 +119,9 @@ Vùng của hàng chỉ có `pipeline/sync-cloud.mjs`. Thiết kế chạm thêm
 
 - `db/migrations` (view `party_aliases`; số hỏi LL ở S2, đúng lúc viết tệp);
 - `docs/ops` (tệp DDL cloud);
-- `app/src/lib/ops` (`people.ts` đọc `party_aliases`);
-- `app/src/components/ops/people` (bỏ vế `VERCEL`).
+- `app/src/lib/ops/people*.ts` (đọc `party_aliases`; bản cloud đọc bảng thay thế theo Hỏi-7, cờ «Chỉ ở máy thu» theo vùng đi trong dữ liệu trả về);
+- `app/src/components/ops/people` là vùng NG7 (GS phán 19/12): vế `VERCEL` ở `people-content.tsx`, `person-content.tsx` và nhãn theo vùng cần sửa tệp
+  component — ghi đích danh từng tệp và nhắn GS trước S3 để chia theo tệp với NG7.
 
 ## An toàn tầng A
 

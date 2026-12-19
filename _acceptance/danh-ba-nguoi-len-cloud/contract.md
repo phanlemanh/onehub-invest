@@ -101,7 +101,9 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
 - Thứ tự (GS phán 05/12, lối a): S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0,
   NG1); đẩy cloud một lần, một lời DDL. Hết ngày 09/12 mà NG0–NG3 chưa đủ trong main thì báo GS để chuyển lối b (pipeline trước,
   trang sau, hai lời DDL). Cổng Phạm vi trình sau khi NG0 vào main, cùng lượt NG2, NG3, NG7.
-- Vùng mở thêm ở Cổng Phạm vi: `db/migrations`, `docs/ops`, `app/src/lib/ops` (`people.ts`, `people-ho-so.ts`, `people-loc.ts`),
-  `app/src/components/ops/people`. Vùng `app/src/app/ops/people` cũng là vùng của NG7 (dãy P3): không sửa tệp trang, chỉ lib và
-  components; đụng chung tệp thì báo GS trước.
+- Vùng của hàng (GS phán 19/12): `pipeline/sync-cloud.mjs`, `db/migrations`, `docs/ops`, `app/src/lib/ops/people*.ts`, `pipeline/scripts`,
+  `pipeline/tests`, `app/tests`. `app/src/components/ops/people` và `app/src/app/ops/people` là vùng NG7 (dãy P3): NG5 không sửa; cờ
+  «Chỉ ở máy thu» theo vùng đi trong dữ liệu trả về của `people*.ts`. Nếu cần sửa tệp component nào để hiện nhãn ấy thì ghi đích
+  danh từng tệp vào vùng và nhắn GS trước S3; GS chia theo tệp với kế hoạch NG7. Đã biết chắc hai tệp: vế `VERCEL === "1"` chặn cloud
+  nằm ở `app/src/components/ops/people/people-content.tsx` và `person-content.tsx` — AC-6 buộc sửa đúng hai tệp ấy (đã báo GS 19/12).
 - Số migration: hỏi LL ở S2, đúng lúc viết tệp; trước đó `NNN`.
