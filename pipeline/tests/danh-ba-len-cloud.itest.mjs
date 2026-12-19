@@ -8,14 +8,19 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
-import { VIEW_CHIEU as VIEW, demLech, hmacMa, soThuocTinh } from "../scripts/dem-danh-ba-cloud.mjs";
+import { CHIEU_TINH, apDanhBaCloud, dauKhoa, lamTuoiTheoToa } from "../lib/ap-danh-ba-cloud.mjs";
+import { VIEW_CHIEU as VIEW, demLech, hmacMa, soThuocTinh, tenTinh } from "../scripts/dem-danh-ba-cloud.mjs";
 
 const DB_URL = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) throw new Error("danh-ba-len-cloud.itest: cần DATABASE_URL trỏ DB của riêng lượt oneinvest_suite_*");
 const KHOA = randomBytes(24).toString("hex");
 
 let c;
+let R;
+let co175 = false;
+// Tên đọc của bản chiếu mà sync-cloud chép: bốn bảng tĩnh của 175 (đã làm tươi bằng KHOA ở before) và view registry_buildings.
+const B = { registry_buildings: "registry_buildings", registry_units: "registry_units", registry_building_names: "registry_building_names",
+  registry_code_hashes: "registry_code_hashes", registry_building_listing_counts: "registry_building_listing_counts" };
 const dong = async (sql, p = []) => (await c.query(sql, p)).rows;
 async function ca(fn) {
   await c.query("BEGIN");
@@ -25,8 +30,37 @@ async function ca(fn) {
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
-  await apDanhBaCloud(DB_URL);
+  // DN8: áp 175 rồi gọi lam_tuoi_ban_chieu() bằng khoá thử của lượt — mọi ca đo bên dưới đọc BẢNG đã làm tươi (B), chỉ ca đọc thân
+  // luật (pg_get_viewdef, khoá vắng) đọc view tính (R).
+  await apDanhBaCloud(DB_URL, { khoa: KHOA });
   await c.query("SELECT set_config('onehub.danh_ba_khoa', $1, false)", [KHOA]);
+  R = await tenTinh(c); // sau 175 luật nằm ở view v_chieu_*, bảng cùng tên cũ là bản làm tươi
+  co175 = R.registry_units !== "registry_units";
+});
+/** Sau khi cấy trong giao dịch: làm tươi đúng dòng cấy vào bốn bảng chiếu (không làm gì khi DB chưa có 175). */
+const lamTuoiCay = (toa, doiTuong = []) => lamTuoiTheoToa(c, toa, doiTuong);
+
+test("DN8-AC-7/bang-chieu: sau lam_tuoi_ban_chieu() bốn bảng chiếu bằng view tính dòng theo dòng, dấu khoá là khoá của lượt", async () => {
+  assert.ok(co175, "DN8-AC-7 tiền đề: DB lượt đã áp 175 (bốn tên chiếu là bảng)");
+  const [{ khoa_kiem: dau }] = await dong("SELECT khoa_kiem FROM danh_ba_chieu_phien");
+  assert.equal(dau, dauKhoa(KHOA), "DN8-AC-7 lần làm tươi gần nhất không dùng khoá của lượt — before() chưa gọi lam_tuoi_ban_chieu()");
+  const lech = async () => {
+    const ra = [];
+    for (const [bang, view] of CHIEU_TINH) {
+      const [{ n: thua }] = await dong(`SELECT count(*)::int AS n FROM (SELECT * FROM ${bang} EXCEPT ALL SELECT * FROM ${view}) t`);
+      const [{ n: thieu }] = await dong(`SELECT count(*)::int AS n FROM (SELECT * FROM ${view} EXCEPT ALL SELECT * FROM ${bang}) t`);
+      const [{ n: tong }] = await dong(`SELECT count(*)::int AS n FROM ${bang}`);
+      if (thua || thieu || !tong) ra.push(`${bang}: thừa ${thua} · thiếu ${thieu} · ${tong} dòng`);
+    }
+    return ra;
+  };
+  assert.deepEqual(await lech(), [], "DN8-AC-7 bảng chiếu lệch view tính sau làm tươi");
+  // Chiều đỏ cùng phép đo: bớt một dòng của bảng mã trong giao dịch → phép so phải thấy.
+  await ca(async () => {
+    await c.query("DELETE FROM registry_code_hashes WHERE ctid = (SELECT ctid FROM registry_code_hashes LIMIT 1)");
+    const do_ = await lech();
+    assert.ok(do_.some((x) => x.startsWith("registry_code_hashes: thừa 0 · thiếu 1")), `DN8-AC-7 chiều đỏ không thấy dòng thiếu: ${do_.join("; ")}`);
+  });
 });
 after(async () => { await c?.end(); });
 
@@ -41,7 +75,7 @@ test("DN4-AC-1/khong-trung-khoa: không khoá chính nào lặp", async () => {
   const khoa = { registry_buildings: "building_key", registry_units: "unit_key", registry_building_listing_counts: "building_key",
     registry_building_names: "building_key, name", registry_code_hashes: "code_hmac, object_key" };
   for (const [v, k] of Object.entries(khoa)) {
-    const [{ n }] = await dong(`SELECT count(*)::int AS n FROM (SELECT ${k} FROM ${v} GROUP BY ${k} HAVING count(*) > 1) t`);
+    const [{ n }] = await dong(`SELECT count(*)::int AS n FROM (SELECT ${k} FROM ${B[v]} GROUP BY ${k} HAVING count(*) > 1) t`);
     assert.equal(n, 0, `DN4-AC-1 ${v}: ${n} khoá (${k}) lặp — bảng cloud sẽ từ chối`);
   }
 });
@@ -80,17 +114,18 @@ async function cayMaTran() {
 test("DN4-AC-1/ma-tran: chín ô, mỗi ô một số dòng", async () => {
   await ca(async () => {
     const k = await cayMaTran();
+    await lamTuoiCay([k.T, k.TL4], [`node:${k.nut}`]);
     const n = async (sql, p) => (await dong(sql, p))[0].n;
     const o = {
       "toà thường": [await n("SELECT count(*)::int AS n FROM registry_buildings WHERE building_key = $1", [k.T]), 1],
       "toà L4": [await n("SELECT count(*)::int AS n FROM registry_buildings WHERE building_key = $1", [k.TL4]), 0],
-      "căn active": [await n("SELECT count(*)::int AS n FROM registry_units WHERE unit_key = ANY ($1) AND status = 'active'", [[k.U_S16, k.U_HAI, k.U_L4]]), 2],
-      "căn gộp": [await n("SELECT count(*)::int AS n FROM registry_units WHERE unit_key = $1 AND status = 'merged' AND merged_into = $2", [k.U_GOP, k.U_S16]), 1],
-      "căn chỉ S16": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1", [k.U_S16]), 1],
-      "căn S09+S16": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1", [k.U_HAI]), 2],
-      "mã toà": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = ANY ($1)", [[k.T, k.TL4]]), 1],
-      "mã căn": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = ANY ($1)", [[k.U_S16, k.U_HAI, k.U_GOP, k.U_L4]]), 3],
-      "mã dự án": [await n("SELECT count(*)::int AS n FROM registry_code_hashes WHERE object_key = $1 AND code_hmac = $2 AND unit_code_hmac IS NULL AND building_key IS NULL",
+      "căn active": [await n(`SELECT count(*)::int AS n FROM ${B.registry_units} WHERE unit_key = ANY ($1) AND status = 'active'`, [[k.U_S16, k.U_HAI, k.U_L4]]), 2],
+      "căn gộp": [await n(`SELECT count(*)::int AS n FROM ${B.registry_units} WHERE unit_key = $1 AND status = 'merged' AND merged_into = $2`, [k.U_GOP, k.U_S16]), 1],
+      "căn chỉ S16": [await n(`SELECT count(*)::int AS n FROM ${B.registry_code_hashes} WHERE object_key = $1`, [k.U_S16]), 1],
+      "căn S09+S16": [await n(`SELECT count(*)::int AS n FROM ${B.registry_code_hashes} WHERE object_key = $1`, [k.U_HAI]), 2],
+      "mã toà": [await n(`SELECT count(*)::int AS n FROM ${B.registry_code_hashes} WHERE object_key = ANY ($1)`, [[k.T, k.TL4]]), 1],
+      "mã căn": [await n(`SELECT count(*)::int AS n FROM ${B.registry_code_hashes} WHERE object_key = ANY ($1)`, [[k.U_S16, k.U_HAI, k.U_GOP, k.U_L4]]), 3],
+      "mã dự án": [await n(`SELECT count(*)::int AS n FROM ${B.registry_code_hashes} WHERE object_key = $1 AND code_hmac = $2 AND unit_code_hmac IS NULL AND building_key IS NULL`,
         [`node:${k.nut}`, hmacMa(`DN4M${HAT}`, KHOA)]), 1],
     };
     const lech = Object.entries(o).filter(([, [a, b]]) => a !== b).map(([ten, [a, b]]) => `${ten}: ${a} ≠ ${b}`);
@@ -122,8 +157,10 @@ test("DN4-AC-1/luat-thang: cặp phát biểu mâu thuẫn ra đúng giá trị 
     await fa("living_area", "60", "observed", "parser", 2);
     await fa("bathrooms", "1", "observed", "parser", 5);       // observed thắng bậc thấp hơn (inferred)
     await fa("bathrooms", "3", "inferred", "e1_rule", 0);
-    assert.deepEqual(await soLuatThang("registry_units", u), [], "DN4-AC-1/luat-thang view thật");
-    const than = (await dong("SELECT pg_get_viewdef('registry_units'::regclass, true) AS d"))[0].d;
+    assert.deepEqual(await soLuatThang(R.registry_units, u), [], "DN4-AC-1/luat-thang view thật");
+    await lamTuoiCay([k.T, k.TL4], [`node:${k.nut}`]);
+    assert.deepEqual(await soLuatThang(B.registry_units, u), [], "DN8-AC-7/luat-thang bảng chiếu sau làm tươi");
+    const than = (await dong(`SELECT pg_get_viewdef('${R.registry_units}'::regclass, true) AS d`))[0].d;
     assert.match(than, /retracted_at IS NULL/, "DN4-AC-1/luat-thang tiền đề: thân view có điều kiện retracted_at");
     await c.query(`CREATE TEMP VIEW registry_units_bo_rut AS ${than.replace(/\s+AND\s+fa\.retracted_at IS NULL/, "")}`);
     const do_ = await soLuatThang("registry_units_bo_rut", u);
@@ -140,7 +177,7 @@ test("DN4-AC-1/thuoc-tinh: 200 căn mẫu có bốn thuộc tính theo đúng lu
 test("DN4-AC-1/hmac: băm của view bằng HMAC-SHA256 tính trong Node với cùng khoá", async () => {
   // Rút 300 dòng VIEW trước rồi mới nối bí danh — LIMIT sau JOIN có thể cắt mất bí danh khớp của một dòng.
   const mau = await dong(`SELECT a.value, h.code_hmac, h.unit_code_hmac, h.object_key
-     FROM (SELECT * FROM registry_code_hashes ORDER BY md5(object_key || code_hmac) LIMIT 300) h
+     FROM (SELECT * FROM ${B.registry_code_hashes} ORDER BY md5(object_key || code_hmac) LIMIT 300) h
      JOIN registry_aliases a ON a.object_key = h.object_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
       AND a.source ~ '^S[0-9]{2}$'`);
   assert.ok(mau.length >= 100, `DN4-AC-1 tiền đề: cần ≥ 100 mã nguồn trong bản chiếu, có ${mau.length}`);
@@ -170,7 +207,7 @@ test("DN4-AC-1/hmac: băm của view bằng HMAC-SHA256 tính trong Node với c
 test("DN4-AC-1/khoa-vang: không đặt khoá thì code_hmac NULL (sync sẽ dừng)", async () => {
   await ca(async () => {
     await c.query("SELECT set_config('onehub.danh_ba_khoa', '', true)");
-    const [{ n }] = await dong("SELECT count(*)::int AS n FROM (SELECT 1 FROM registry_code_hashes WHERE code_hmac IS NOT NULL LIMIT 1) t");
+    const [{ n }] = await dong(`SELECT count(*)::int AS n FROM (SELECT 1 FROM ${R.registry_code_hashes} WHERE code_hmac IS NOT NULL LIMIT 1) t`);
     assert.equal(n, 0, "DN4-AC-1 khoá vắng mà view vẫn ra băm");
   });
 });
@@ -184,11 +221,12 @@ test("DN4-AC-8/l4: toà có căn nguồn khai thấp tầng vắng khỏi mọi 
   await ca(async () => {
     await c.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, method_version, rule_id, evidence, observed_at)
       VALUES ('Unit', $1, 'property_type', 'house', 'fact', 'source_field', 'dn4-test@1', 'dn4:l4-test', '{"ma":"dn4"}', now())`, [toa.unit_key]);
+    await lamTuoiCay([toa.building_key]);
     for (const v of ["registry_buildings", "registry_building_names", "registry_code_hashes", "registry_building_listing_counts"]) {
-      const [{ n }] = await dong(`SELECT count(*)::int AS n FROM ${v} WHERE building_key = $1`, [toa.building_key]);
+      const [{ n }] = await dong(`SELECT count(*)::int AS n FROM ${B[v]} WHERE building_key = $1`, [toa.building_key]);
       assert.equal(n, 0, `DN4-AC-8 toà L4 còn ${n} dòng ở ${v}`);
     }
-    const [{ n }] = await dong("SELECT count(*)::int AS n FROM registry_units WHERE building_key = $1", [toa.building_key]);
+    const [{ n }] = await dong(`SELECT count(*)::int AS n FROM ${B.registry_units} WHERE building_key = $1`, [toa.building_key]);
     assert.equal(n, 0, `DN4-AC-8 căn của toà L4 còn ${n} dòng ở registry_units`);
   });
   // Chiều lành cùng fixture: ngoài giao dịch, toà vẫn có mặt.
@@ -197,6 +235,6 @@ test("DN4-AC-8/l4: toà có căn nguồn khai thấp tầng vắng khỏi mọi 
 });
 
 test("DN4-AC-9/so-tin: view không có cột offer_id", async () => {
-  const cot = (await dong(`SELECT column_name FROM information_schema.columns WHERE table_name = 'registry_building_listing_counts'`)).map((r) => r.column_name);
+  const cot = (await dong(`SELECT column_name FROM information_schema.columns WHERE table_name = '${B.registry_building_listing_counts}'`)).map((r) => r.column_name);
   assert.deepEqual(cot.sort(), ["active_listing_count", "building_key"], "DN4-AC-9 cột của view số tin");
 });

@@ -485,6 +485,34 @@
       "tokensUsed": []
     },
     {
+      "name": "PeopleFilters",
+      "category": "app",
+      "description": "components/ops/people/people-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "PeopleMoiGioiTable",
+      "category": "app",
+      "description": "components/ops/people/people-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "PeopleSheet",
+      "category": "app",
+      "description": "components/ops/people/people-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
+      "name": "PeopleStats",
+      "category": "app",
+      "description": "components/ops/people/people-*.tsx",
+      "markup": "",
+      "tokensUsed": []
+    },
+    {
       "name": "PersonBody",
       "category": "app",
       "description": "components/ops/people/person-*.tsx",
