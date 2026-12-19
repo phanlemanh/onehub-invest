@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 369c2096c7e3d9764463e73d621d4e2b870a1aa0
+verified_commit: bb73561e732a45e6f401420ab2aee79dea2dcf5e
 human_signoff: Mạnh 2026-12-19
 ---
 
@@ -211,3 +211,7 @@ none — every multi-run eval is uniform
 
 Round 1: các eval máy E1, E2, E7, E13 xanh; S4 nêu phát hiện, chuyển sang sửa.
 Round 2: E7, E14, E15, E16 chạy lại xanh; E1, E2, E13 mang từ round 1; còn E8 chưa chốt, chờ người ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-19, do hoá cũ do lấy main c0a0d90de (bốn eval judgment không khai paths); GS phán 19/12
+run_id: repin-20261219T131920Z-29731
+sha: bb73561e732a45e6f401420ab2aee79dea2dcf5e · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E3, E4, E5, E6, E11 · ngoài làn máy: E12 (E12 không khai paths), E8 (E8 không khai paths), E9 (E9 không khai paths), E10 (E10 không khai paths) · AC không có chốt máy: AC-4, AC-7
