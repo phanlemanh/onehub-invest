@@ -136,7 +136,7 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
-- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (từ 5 tin còn sống).
+- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (ngưỡng ở mục **Môi giới**).
 _Avoid_: hồ sơ người bán
 
 **Hồ sơ người**: Trang một người trên `/ops/people/[partyKey]` (máy thu): bảy vùng — thẻ liên hệ, hàng số, vùng hoạt động, danh sách tin, lịch sử, chân dung, bằng chứng. Mọi số đọc theo chuỗi gộp (người cuối cùng mọi khoá đã gộp vào nó); người đã gộp chỉ hiện thẻ «Đã gộp vào …» và bằng chứng. Hàng số, chân dung, biểu đồ tuần đọc bảng tổng hợp theo người (NG1), không tự đếm.
@@ -152,9 +152,44 @@ _Avoid_: địa bàn, khu vực hoạt động
 - Code: `VungChanDung`, `cauGoiY` · vùng `chan-dung`
 _Avoid_: persona, phân khúc
 
+**Môi giới**: Người của danh bạ đang có từ 5 tin sống trở lên — tin còn rao cộng tin trạng thái chưa rõ, đếm bằng NG1 trên chuỗi gộp; trang danh sách cũ (chưa có NG1) đếm tin còn sống, cùng ngưỡng. Là suy luận chỉ hiển thị, không ghi vai vào cột (ADR-0016 §8), không khẳng định người ấy hành nghề. Nhãn UI: ô «Môi giới» của hàng số, công tắc «Chỉ môi giới», «Danh sách môi giới» và nhãn «Có thể là môi giới · suy luận» trên `/ops/people`.
+- Code: `NGUONG_MOI_GIOI` (`app/src/lib/ops/people.ts`) · `LA_MOI_GIOI` (`app/src/lib/ops/people-loc.ts`) · lọc `brokers` · hồ sơ `danh-sach-moi-gioi`
+- Slug URL: — (tham số `brokers=1` dưới `people`)
+_Avoid_: broker, đầu chủ, môi giới chuyên nghiệp
+
 **Điểm tiềm năng**: Số 0–1 của NG1 (`potential_score`) xếp người theo độ đáng liên hệ — tin mới 30 ngày, số tuần có tin mới trong 13 tuần, mức liên hệ; hiện trên thẻ liên hệ kèm lời giải các vế (`potential_evidence`). Chỉ để xếp, không phải nhãn vai.
 - Code: `party_activity_stats.potential_score` (migration 151) · `loiGiaiDiem`
 _Avoid_: điểm môi giới, lead score
+
+**Điểm theo khu**: Thứ tự của danh sách môi giới khi lọc khu (phường, thị trường) hay dự án: điểm tiềm năng nhân tỉ lệ tin sống của người nằm trong phạm vi đã lọc; lọc khu cùng dự án dùng một tỉ lệ trên tin thoả cả hai. Nhãn cạnh tiêu đề bảng «Xếp theo điểm theo khu». «Chưa biết khu» xếp theo điểm.
+- Code: hằng `XEP_DIEM_THEO_KHU` (`app/src/lib/ops/people-loc.ts`) · hồ sơ `danh-sach-moi-gioi`
+_Avoid_: điểm khu vực, điểm địa phương
+
+**Chưa biết khu**: Mục cuối của bộ lọc khu trên danh sách môi giới: người có tin sống mà không tin sống nào gắn được phường. Không đi cùng lọc dự án (trang báo đã bỏ lọc dự án) và xếp theo điểm tiềm năng, không theo điểm theo khu.
+- Code: `KHU_CHUA_BIET`, `loaiKhu = "chua_biet"` (`app/src/lib/ops/people-loc-url.ts`, `people-loc.ts`)
+- Slug URL: — (tham số `area=unknown` dưới `people`)
+_Avoid_: khu trống, vô khu
+
+**Sẵn sàng gọi**: Môi giới (từ 5 tin sống, gồm tin trạng thái chưa rõ) có số để gọi, tách hai mức theo căn cứ của số: «số xác minh» và «số suy ra». Là hai ô của hàng số trên `/ops/people`, đếm bằng NG1 ở máy chủ.
+- Code: `hangSo` (`people-loc.ts`) · `PeopleStats`
+_Avoid_: lead nóng, khách sẵn sàng
+
+**Số xác minh**: Mức liên hệ `xac_minh` của NG1: người có bí danh số gốc còn dùng trên chuỗi gộp. Nhãn cạnh số chính ở bảng môi giới và ô «Sẵn sàng gọi · số xác minh».
+- Code: `contact_level = 'xac_minh'` · `NHAN_SO.xac_minh`
+_Avoid_: số chuẩn, số thật
+
+**Số suy ra**: Mức liên hệ `suy_ra` của NG1: chưa có bí danh số gốc nhưng có tin ghi số người bán. Nhãn cạnh số chính và ô «Sẵn sàng gọi · số suy ra».
+- Code: `contact_level = 'suy_ra'` · `NHAN_SO.suy_ra`
+_Avoid_: số đoán, số phụ
+
+**Chưa có số**: Mức liên hệ `khong` của NG1: không bí danh số gốc, không tin nào ghi số. Ô cuối của hàng số đếm môi giới ở mức này.
+- Code: `contact_level = 'khong'` · `CHUA_CO_SO`
+_Avoid_: không liên hệ được
+
+**Đang hoạt động**: Người có ít nhất một tin mới trong 30 ngày tính tới ngày tổng hợp (`n_offers_new_30d ≥ 1` của NG1). Là ô thứ hai của hàng số và lọc «Đang hoạt động» (`?activity=active`).
+- Code: `party_activity_stats.n_offers_new_30d` · `people-loc.ts`
+- Slug URL: — (tham số `activity=active` dưới `people`)
+_Avoid_: người còn sống, active (chữ «còn sống» dành cho tin, không cho người)
 
 **Tổ chức**: Một pháp nhân trên thị trường — chủ đầu tư, sàn phân phối. Hôm nay chưa có bảng và chưa có khoá riêng: chủ đầu tư là phát biểu `builder_name` (nhãn «Chủ đầu tư») trên toà, phân khu, dự án; ADR-0016 §8 ghi chủ đầu tư trước mắt là `Building.BuilderName`, thành `parties` khi cần thực thể tổ chức. Sổ thực thể (`pipeline/so-thuc-the/so-thuc-the.yaml`) khai nó với nơi giữ «phát biểu».
 - Code: chưa có — phát biểu `builder_name` · RESO: Building.BuilderName (DD 2.1)
