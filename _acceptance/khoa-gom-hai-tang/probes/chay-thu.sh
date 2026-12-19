@@ -62,6 +62,7 @@ for d in $NGAY; do
   DATABASE_URL="$(U oneinvest_gt5_ct3)" node $H tra-lat "$d"
   nap oneinvest_gt5_ct3 "lat$LAT"; DATABASE_URL="$(U oneinvest_gt5_ct3)" node $D chup "$RA/l$LAT.json"
   DATABASE_URL="$(U oneinvest_gt5_ct3)" node $D treo "$RA/l$((LAT-1)).json" > "$RA/treo$LAT.txt" || { cat "$RA/treo$LAT.txt"; RC=1; }
+  grep -E "^(đường nối|thừa kế đa số):" "$RA/treo$LAT.txt" | sed "s/^/  lát $LAT · /"  # số đo của mỗi lát lên đầu ra cả khi xanh
 done
 nap oneinvest_gt5_ct4 toanbo; DATABASE_URL="$(U oneinvest_gt5_ct4)" node $D chup "$RA/tb.json"
 node $H thanh-phan "$RA/l$LAT.json" "$RA/tb.json" || RC=1
