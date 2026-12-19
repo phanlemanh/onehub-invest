@@ -12,7 +12,7 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | đã áp 18/12 theo lời Mạnh (trần 1,5 USD; lời chạy nốt nhận ô thuê khoảng 77%): 4 khe 06:26Z → 16:17Z, 10.650 tin, 7.823 ảnh công khai, 0,8164 USD; E5 thuê 76,9% · bán 76,6%; tờ ghép đạt |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | sync 16:31Z → 16:41Z, leak gate PASS; cloud 7.823 = máy thu 7.823, khoá đúng khuôn, host nguồn 0; **giờ đỏ**: 23,7 phút > 15 (nhịp sync 30 phút) — Mạnh nhận cận khoảng 40 phút là hạn chế đã biết (19/12, sổ dòng 14) |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | đã áp 19/12 00:09:54Z theo lời Mạnh; triển khai lại bản đang chạy, bản mới Ready 00:10:25Z, gắn vnre.io; kiểm bản chạy đạt — API trả ảnh đo ở bước 6 |
-| 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
+| 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | lệnh đo đã viết, test thuần 7/7; chờ lời riêng của Mạnh (thẻ `the-buoc-6.html`) |
 
 ## Bước 1 — DDL `media_public` + quyền `sync_swap`
 
@@ -447,3 +447,20 @@ Thẻ: `the-buoc-4-5.html`.
 
 Hạn chế đã biết ghi ở bước này (Mạnh nhận 19/12): đồng bộ ảnh lên cloud chậm tới khoảng 40 phút; khoảng 3,3% ảnh công khai (95%:
 1,3–8,3%, mẫu 4/120) in sẵn số điện thoại người bán và đi cho mọi lớp khoá, ngoài hạn mức liên hệ.
+
+## Bước 6 — đo ảnh qua API bằng khoá thật (kế hoạch, lời riêng)
+
+Lời cần: «Duyệt bước 6 PB40: cấp một khoá nội bộ L0–L2 hạn 7 ngày, đo ảnh qua /v1/listings trên vnre.io, đo xong thu hồi khoá».
+Lệnh: `ap-cloud/buoc-6.mjs` (test thuần `buoc-6.test.mjs`, 7/7; phá thử ba chốt — host nguồn, lệch kỳ vọng, ảnh không webp — đều đỏ).
+
+| Thứ | Nội dung |
+|---|---|
+| Lệnh áp (ghi cloud) | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs cap-khoa --da-co-loi-manh --by <thư điện tử Mạnh>` — gọi `data-api/scripts/tao-khoa.ts` của checkout chính qua pooler phiên: một khách nội bộ, thoả thuận L0,L1,L2, trần 200 lời gọi/ngày, 0 tin có liên hệ, hết hạn sau 7 ngày. Khoá thô từ stdout vào `~/.oneinvest/pb40-do-api.key` (600), không in; mã khách, thoả thuận, khoá ghi vào `luot-6.json` |
+| Lệnh đo (chỉ đọc, dưới s4) | `node …/buoc-6.mjs do` — 1 lời gọi `/v1/me` + 8 trang × 200 tin mỗi ô (sale, rent_lt), vị trí rải theo hạt `pb40-buoc6` trên tổng tin hiển thị đọc từ cloud = 17 lời gọi API; kỳ vọng tính trên CÙNG các tin S03 ấy (dòng `media_public` trên cloud); soát mediaUrl theo gốc thùng và host nguồn đọc lúc chạy từ máy thu; 20 URL mẫu phải 200 `image/webp`. Số ghi vào `luot-6.json` |
+| Số chạy thử | Cloud 19/12: bán 91.572 tin hiển thị, S03 6.477, có ảnh 3.391 (52,4%); thuê 137.197, S03 8.443, có ảnh 4.233 (50,1%). Mẫu 1.600 tin mỗi ô dự kiến ~113 S03 / ~59 có ảnh (bán), ~98 / ~49 (thuê). Đạt: > 0 tin có ảnh, lệch API − kỳ vọng ≤ 5 điểm mỗi ô, 0 URL sai gốc hay mang host nguồn, tin không phải S03 không có ảnh, 20/20 webp |
+| Sao lưu trước | Không có dữ liệu bị sửa: cấp khoá chỉ thêm ba dòng; `luot-6.json` giữ mã để thu hồi |
+| Cách lùi | `node …/buoc-6.mjs thu-hoi --da-co-loi-manh` — `revoked_at` cho khoá, khách `disabled`, xoá tệp khoá; quên thì khoá tự hết hạn sau 7 ngày. Đo đỏ → lùi ảnh trên vnre.io theo cách lùi của bước 5 |
+| Lệnh kiểm sau | `luot-6.json` có `do.loi = 0` và `thu_hoi.thu_hoi = true`; `/v1/me` bằng khoá đã thu hồi trả 401 |
+
+Lối khác (không ghi cloud): Mạnh tự đặt khoá nội bộ đang có vào biến `VNRE_API_KEY` rồi chạy `do`; khoá ấy có L3 nên phản hồi chở liên
+hệ người bán vào bộ nhớ lượt đo (lệnh không in, không lưu). Máy khuyên khoá mới L0–L2.
