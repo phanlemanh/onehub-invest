@@ -52,3 +52,55 @@ Số tài khoản chỉ đếm theo vai, không đọc email (hồ sơ người 
 
 - Số cuộc gọi đội làm được mỗi ngày: chưa có số, cần anh Mạnh hoặc đội vận hành cho.
 - Cỡ bảng sau NG0.
+
+## Đếm lại sau NG0 (19/12, trước Cổng Phạm vi)
+
+- Mốc đếm `2026-12-19T13:12:20Z` (`date -u`), sau lúc NG0 vào main (`b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, 2026-12-06
+  00:53 giờ VN) và sau NG1, NG2, NG3 (main `c0a0d90de`).
+- DB máy thu `oneinvest` :5433, mỗi lượt trong `BEGIN READ ONLY`, `statement_timeout` 20 giây, mọi câu dưới một giây. Bảng NG1
+  `party_activity_stats` có `as_of` 2026-12-19, 50.474 dòng.
+- Định nghĩa theo NG1, như bảng NG3 đếm lại 18/12: môi giới là `n_offers_active + n_offers_unknown >= 5`, người còn
+  `status = 'active'`; «gọi được» là `contact_level` `xac_minh` hay `suy_ra`.
+
+| Chiều | Giá trị | Số | Đổi so với 05/12 |
+|---|---|---|---|
+| Cỡ bảng tiếp cận | môi giới gọi được, ba nguồn | **7.272** (S03 411 · S06 6.861 · S05 0) | từ 5.739 |
+| | mức xác minh · mức suy ra | 6.858 (S03 5 · S06 6.853) · 414 (S03 406 · S06 8) | xác minh từ 2 lên 6.858 (NG0) |
+| Nhóm theo phường | số nhóm · trung vị · p90 · lớn nhất | 212 · 13 · 103 · 324 | từ 192 · 12 · 88 · 270 |
+| Khu chính | phường · mã cấp thị trường · không khu | 7.239 · 2 · 31 | |
+| Nhóm theo dự án | số nhóm · trung vị · p90 · lớn nhất | 351 · 2 · 8 · 315 | từ 269 · 2 · 8 · 265 |
+| | người có dự án chính | 1.646 / 7.272 (5.626 không dự án) | |
+| Người phụ trách | admin · ops · viewer · user | 4 · 1 · 1 · 1 | không đổi |
+| `ops_audit` | dòng · `env` · dòng `outreach.*` | 11.086 · toàn `local` · 0 | từ 8.698 |
+| Bảng tiếp cận | `party_outreach` | chưa có | không đổi |
+
+### Lệch 17 / 18 của bảng 05/12
+
+- Bảng 05/12 đếm «không phường» qua khu chính của câu thay thế (17) và «không thị trường» qua thị trường của tin (18) — hai câu
+  khác nhau, nên tập «không thị trường» không nằm trong tập «không phường». Bảng NG3 18/12 đã ghi câu thay thế ấy không dùng làm
+  mốc.
+- Đếm theo một cột của NG1 (`main_area_id`) thì hai tập lồng đúng: 31 người không khu chính (cũng là không thị trường) cộng 2
+  người khu chính ở mã cấp thị trường thành **33 người không phường**. 31 ⊂ 33.
+- NG7 dùng định nghĩa này cho nhóm «không phường» khi giao theo lọc.
+
+### Số dùng chung (cho Hỏi-3)
+
+«Số của người» là hợp của bí danh `sdt` còn sống (`registry_aliases`, mức xác minh của NG1) và phát biểu `sdt` chưa rút
+(`party_contacts`, mức suy ra: 836 `so_tren_tin`, 155 `so_trong_bai`, đều `observed`). Chỉ người `active`.
+
+| Đếm | Số |
+|---|---|
+| Số dùng chung giữa ≥ 2 người | **787** số, mỗi số đúng 2 người (1.574 người), cả 787 đều S03 |
+| Dùng chung chỉ qua bí danh, hay chỉ qua phát biểu | 0 · 0 |
+| Phía bí danh (số xác minh của người ấy) | 787 người, 0 môi giới |
+| Phía phát biểu (số suy ra trên bài) | 755 người, trong đó **297 môi giới gọi được** (mức suy ra) |
+| Cặp hai môi giới gọi được cùng một số | **0** |
+| S06 | 0 số dùng chung (NG0 đã gộp người đăng với người mang số) |
+
+- Mỗi số dùng chung nối một môi giới S03 mang số trên bài với một người S03 khác giữ đúng số đó làm bí danh — cùng kiểu cặp mà
+  NG0 đã gộp ở S06, chưa gộp ở S03.
+- Hệ quả cho cờ lan theo số (khuyến nghị Hỏi-3): hôm nay cờ trên một môi giới loại thêm đúng 1 người không phải môi giới (ẩn nút
+  gọi trên hồ sơ người ấy), và **loại thêm 0 người** khỏi bảng kéo thả, tập giao và ô «Sẵn sàng gọi». Cờ trên người giữ bí danh
+  thì môi giới mang số ấy trên bài bị loại khỏi danh sách: lan qua số suy ra là đường duy nhất chặn được việc gọi lại người đã từ
+  chối ở 297 môi giới này.
+- Số 15 số / 30 người của bảng NG2 thay bằng bảng này.

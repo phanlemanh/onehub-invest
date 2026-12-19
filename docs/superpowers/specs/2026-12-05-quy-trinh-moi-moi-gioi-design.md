@@ -25,18 +25,22 @@ NG7 thêm năm thứ:
 Mọi thao tác ghi đều ghi `ops_audit` trong cùng giao dịch. Người thật gọi từng người (mục 66 câu 4). Máy không gửi tin nào
 (mục «An toàn gửi tin» dưới).
 
-## Số đếm (trước NG0)
+## Số đếm (sau NG0, 19/12)
 
-Từ `discovery/BANG-PHU-CA.md`. Số đếm chỉ đọc trên DB máy thu sau mốc `2026-12-04T21:13:08Z`.
+Từ `discovery/BANG-PHU-CA.md` mục «Đếm lại sau NG0». Đếm chỉ đọc trên DB máy thu lúc `2026-12-19T13:12:20Z`, sau NG0, NG1,
+NG2, NG3; định nghĩa theo NG1. Số 05/12 (trước NG0) giữ ở bảng ấy để so.
 
-- **Cỡ bảng tiếp cận lúc đầu:** 5.739 môi giới gọi được (S03 342 · S06 5.397 · S05 0). Trong đó 2 người có số xác minh. Sau
-  NG0 số này đổi; S1 đếm lại khi NG0 vào main.
-- **Nhóm theo phường:** 192 nhóm. Mỗi nhóm có trung vị 12 người, p90 88, lớn nhất 270. Có 17 người gọi được không có phường.
-- **Nhóm theo dự án:** 269 nhóm. Mỗi nhóm có trung vị 2 người, p90 8, lớn nhất 265. Có 4.477 / 5.739 người không thuộc dự án
+- **Cỡ bảng tiếp cận lúc đầu:** 7.272 môi giới gọi được (S03 411 · S06 6.861 · S05 0). Mức xác minh 6.858, mức suy ra 414.
+  NG0 đưa mức xác minh từ 2 lên 6.858.
+- **Nhóm theo phường:** 212 nhóm. Mỗi nhóm có trung vị 13 người, p90 103, lớn nhất 324. Có 33 người gọi được không có phường
+  (31 không khu chính, 2 khu chính ở mã cấp thị trường).
+- **Nhóm theo dự án:** 351 nhóm. Mỗi nhóm có trung vị 2 người, p90 8, lớn nhất 315. Có 5.626 / 7.272 người không thuộc dự án
   nào.
 - **Tài khoản Ops trên máy thu:** admin 4 · ops 1 · viewer 1 · user 1. Danh sách người phụ trách vì vậy rất ngắn.
-- **`ops_audit`:** 8.698 dòng, `env` toàn `local`; chưa có dòng tiếp cận nào.
-- **Số dùng chung:** bảng NG2 đếm 15 số dùng chung giữa 30 người (Hỏi-3).
+- **`ops_audit`:** 11.086 dòng, `env` toàn `local`; chưa có dòng tiếp cận nào.
+- **Số dùng chung:** «số của người» là hợp bí danh `sdt` (xác minh) và phát biểu `sdt` (suy ra từ bài). 787 số dùng chung, mỗi
+  số đúng 2 người, cả 787 ở S03: một môi giới mang số trên bài, một người khác giữ đúng số ấy làm bí danh. 297 môi giới gọi được
+  nằm trong các cặp này; không cặp nào gồm hai môi giới gọi được. S06 không còn số dùng chung sau NG0.
 
 ## Thiết kế
 
@@ -294,25 +298,28 @@ Căn cứ:
   kèm lời riêng về DDL.**
   - Căn cứ:
     - mục 66 «ghi lên cloud cần lời riêng về DDL»;
-    - `ops_audit` hôm nay chỉ ở máy thu (`env` toàn `local`, 8.698 dòng);
+    - `ops_audit` hôm nay chỉ ở máy thu (`env` toàn `local`, 11.086 dòng);
     - `/ops/people` trên cloud đang «Chỉ ở máy thu».
   - Hệ quả phải biết khi chọn máy thu: đội vận hành từ xa (vào qua cloud) không ghi được cuộc gọi hay cờ tới khi bản cloud
     xong. Mốc 15/12 ghi «Đội … bắt đầu đợt mời»; nếu đội gọi từ xa thì Cổng Giá trị trước 15/12 có thể không đạt.
   - Nếu chọn cloud: vòng này cần lời riêng về DDL và lượt ghi Supabase. Ghi chú cuộc gọi và cờ phải được xét theo luật tầng
     A, C. Thêm một hàng DDL cloud trước S3.
 - **Hỏi-2. Đơn vị giao việc.** **Khuyên: theo danh sách lọc của NG3.** Chọn từng hàng, hoặc chọn cả tập lọc.
-  - Căn cứ: một lần lọc đã gồm khu lẫn dự án. Nhóm theo dự án lệch (trung vị 2 người, 4.477 / 5.739 người không thuộc dự án
+  - Căn cứ: một lần lọc đã gồm khu lẫn dự án. Nhóm theo dự án lệch (trung vị 2 người, 5.626 / 7.272 người không thuộc dự án
     nào).
-  - Nếu chọn lối khác (giao theo phường hay dự án cố định): thêm màn chọn nhóm, và người không có phường (17) cần nhóm riêng.
+  - Nếu chọn lối khác (giao theo phường hay dự án cố định): thêm màn chọn nhóm, và người không có phường (33) cần nhóm riêng.
 - **Hỏi-3. Cờ «không liên hệ».** **Khuyên:**
   - vai ops đặt, lý do bắt buộc;
   - chỉ admin gỡ, cũng bắt buộc lý do;
   - cờ lan theo số: người khác dùng chung số với người có cờ cũng bị loại khỏi danh sách xuất.
-  - Căn cứ: bảng NG2 đếm 15 số dùng chung giữa 30 người. Gọi theo số thì vẫn gọi trúng người đã từ chối.
-  - Chưa biết: bao nhiêu số dùng chung là số đã xác minh, bao nhiêu là số máy suy ra từ bài. Đếm sau khi NG0 vào main, ghi vào
-    Coverage của hợp đồng, không ước.
-  - Lối khác 1, chỉ lan qua số đã xác minh: số máy suy ra không lan cờ; ít người bị loại oan hơn, nhưng gọi trúng người đã từ
-    chối khi số suy đúng.
+  - Căn cứ (đếm 19/12, sau NG0): 787 số S03 dùng chung, mỗi số nối một môi giới mang số trên bài (mức suy ra) với một người
+    khác giữ đúng số ấy làm bí danh (mức xác minh). 297 môi giới gọi được nằm trong các cặp ấy. Gọi theo số thì vẫn gọi trúng
+    người đã từ chối.
+  - Hôm nay cờ lan theo số loại thêm 0 người khỏi bảng kéo thả, tập giao và «Sẵn sàng gọi» (không cặp nào gồm hai môi giới
+    gọi được); nó chỉ ẩn nút gọi trên hồ sơ người cùng số. Khi người giữ bí danh từ chối, lan theo số là đường duy nhất loại
+    môi giới mang số ấy trên bài.
+  - Lối khác 1, chỉ lan qua số đã xác minh: số máy suy ra không lan cờ. Với dữ liệu hôm nay, cờ trên người giữ bí danh không
+    loại môi giới mang số ấy trên bài (297 môi giới có thể bị gọi lại); ít người bị loại oan hơn khi số suy sai.
   - Lối khác 2, không lan: cờ chỉ gắn người, và E5 bỏ vế số dùng chung.
 - **Hỏi-4. Tên năm trạng thái.** **Khuyên: «Chưa liên hệ», «Đã gọi», «Hẹn gọi lại», «Quan tâm», «Đã tham gia».** «Từ chối»
   không là trạng thái mà là cờ «Không liên hệ».

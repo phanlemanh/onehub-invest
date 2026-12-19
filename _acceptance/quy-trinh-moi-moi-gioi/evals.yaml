@@ -122,6 +122,6 @@ evals:
     criterion: AC-8
     executor: test
     cmd: config:executors.test.qtm_ca_cu
-    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops/**, app/tests/danh-ba-nguoi-tren-ops.test.tsx, app/tests/ho-so-360-nguoi.test.tsx, app/tests/danh-sach-moi-gioi.test.tsx]
-    expected: "exit 0; ba bộ ca cũ chạy nguyên văn trên mã mới: danh-ba-nguoi-tren-ops (DBN, CTV, SHS), ho-so-360-nguoi (HS), danh-sach-moi-gioi (DSM) — fixture cũ không có cờ nên số ghim không đổi"
+    paths: [app/src/app/ops/people/**, app/src/components/ops/people/**, app/src/lib/ops/**, app/tests/danh-ba-nguoi-tren-ops.test.tsx, app/tests/ho-so-360-nguoi.test.tsx, app/tests/danh-sach-moi-gioi.test.tsx, app/tests/danh-sach-moi-gioi-sheet.test.tsx]
+    expected: "exit 0; bốn tệp ca cũ chạy nguyên văn trên mã mới: danh-ba-nguoi-tren-ops (DBN, CTV, SHS), ho-so-360-nguoi (HS), danh-sach-moi-gioi và danh-sach-moi-gioi-sheet (DSM) — fixture cũ không có cờ nên số ghim không đổi"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -85,7 +85,8 @@ Then:
 ### AC-5 — Cờ «không liên hệ» loại người khỏi mọi danh sách xuất và khỏi nút gọi
 Given:
 - người A có cờ;
-- người B dùng chung một số với A;
+- người B dùng chung một số với A («số của người» là hợp bí danh `sdt` còn sống và phát biểu `sdt` chưa rút; cặp
+  thường gặp trên dữ liệu thật là bí danh của A trùng số trên bài của B);
 - người C không liên quan;
 - người A2 mà A đã được gộp vào (`merged_into`);
 
@@ -175,13 +176,10 @@ Then:
 
 ## Coverage
 
-Số đếm chỉ đọc trên DB máy thu sau mốc `2026-12-04T21:13:08Z`, **trước NG0**. Trước khi trình Cổng Phạm vi phải đếm lại ba thứ
-sau khi NG0 vào main, ghi mốc đếm và sha NG0 ở đây:
-1. cỡ bảng tiếp cận;
-2. số người dùng chung số, tách mức số `xac_minh`, `suy_ra` (cho Hỏi-3);
-3. lệch 17 người không phường so với 18 người không thị trường, kèm lời giải thích.
-
-Mốc đếm sớm hơn lúc NG0 vào main thì không trình. Bảng đầy đủ: `discovery/BANG-PHU-CA.md`.
+Số đếm chỉ đọc trên DB máy thu lúc `2026-12-19T13:12:20Z`, sau NG0 (`b721caaeea4a6fd83b9a7c5a08cfa5ff8c30db0c`, gộp
+2026-12-06) và sau NG1, NG2, NG3 (main `c0a0d90de`); định nghĩa theo bảng NG1. Mốc 05/12 (trước NG0) giữ ở bảng đầy đủ để so.
+Lệch 17 / 18 của bảng 05/12 do hai câu khác nhau; theo cột `main_area_id` của NG1 hai tập lồng đúng (31 không khu ⊂ 33 không
+phường). Bảng đầy đủ: `discovery/BANG-PHU-CA.md`.
 
 Ai đọc phía sau:
 - Ops giao và gọi;
@@ -191,16 +189,16 @@ Ai đọc phía sau:
 
 | Trục | Giá trị | Phủ ở |
 |---|---|---|
-| Cỡ bảng tiếp cận | 5.739 người gọi được (S03 342 · S06 5.397 · S05 0); trong đó 2 người số xác minh; đếm lại sau NG0 | AC-2, AC-10 |
-| Nhóm giao theo phường | 192 nhóm · trung vị 12 · p90 88 · lớn nhất 270 · 17 người không phường (18 không thị trường — lệch, giải thích sau NG0) | AC-2, AC-3 (cột > 50) |
-| Nhóm giao theo dự án | 269 nhóm · trung vị 2 · lớn nhất 265 · 4.477 người không dự án | AC-2 (Hỏi-2) |
+| Cỡ bảng tiếp cận | 7.272 người gọi được (S03 411 · S06 6.861 · S05 0); xác minh 6.858 · suy ra 414 | AC-2, AC-10 |
+| Nhóm giao theo phường | 212 nhóm · trung vị 13 · p90 103 · lớn nhất 324 · 33 người không phường (31 không khu chính + 2 khu cấp thị trường) | AC-2, AC-3 (cột > 50) |
+| Nhóm giao theo dự án | 351 nhóm · trung vị 2 · lớn nhất 315 · 5.626 người không dự án | AC-2 (Hỏi-2) |
 | Người phụ trách | admin 4 · ops 1 · viewer 1 · user 1 | AC-2, AC-8 |
 | Trạng thái | năm trạng thái × (có thẻ · cột rỗng · cột > 50) | AC-3 |
 | Kết quả cuộc gọi | nghe máy · không nghe · sai số · từ chối (cùng cờ) | AC-4, AC-5, AC-6 |
-| Cờ | không cờ · cờ trên người · lan qua số dùng chung (15 số / 30 người, bảng NG2) · người đã gộp · đã gỡ | AC-5 |
+| Cờ | không cờ · cờ trên người · lan qua số dùng chung (787 số S03, mỗi số một môi giới mang số trên bài + một người giữ số xác minh; 297 môi giới gọi được; 0 cặp hai môi giới) · người đã gộp · đã gỡ | AC-5 |
 | Ngày giờ | trong tuần · tuần trước · biên Chủ nhật 23:30 giờ Việt Nam · hẹn hôm nay giờ Việt Nam · phiên DB UTC | AC-6 |
 | Thao tác ghi | giao · đổi trạng thái · ghi cuộc gọi · ghi chú · đặt cờ · gỡ cờ × (thành công · audit lỗi · 409) | AC-3, AC-4, AC-7 |
-| `ops_audit` | 8.698 dòng, `env` toàn `local`, 0 dòng `outreach.*` | AC-7, AC-10 |
+| `ops_audit` | 11.086 dòng, `env` toàn `local`, 0 dòng `outreach.*` | AC-7, AC-10 |
 | Vai | khách · user · viewer · ops · admin · owner | AC-8 |
 | Chỗ chạy | máy thu có bảng · máy thu chưa áp · cloud (màn và lệnh ghi) | AC-8 |
 | Đường gửi tin | không có (luật 8) | AC-9 |
@@ -236,7 +234,8 @@ Ai đọc phía sau:
 - Hạng T3: sau Cổng Phạm vi có Cổng 1.5 duyệt kế hoạch.
 - Số migration (GS phán 05/12): hỏi LL ở S2, đúng lúc viết tệp; trước đó để `NNN`, không tự lấy số. Áp lên DB máy thu chỉ sau Cổng Bằng chứng, từ main, khi hồ sơ áp có đủ
   năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi (thử ở E1), lệnh kiểm sau.
-- NG2, NG3 vào main rồi gộp vào nhánh này trước S3. Ba tệp test cũ của E15 có trên nhánh sau lượt gộp ấy.
+- NG2 (#794), NG3 (#798) đã vào main và gộp vào nhánh này 19/12 (merge `032d39f23`). Bốn tệp test cũ của E15 có trên nhánh.
+- Lệnh chấm chạm DB (`qtm_moi`, `qtm_ca_cu`, `qtm_that`) chạy trên DB của riêng lượt qua `db/db-thu.sh … --chay`, cùng khuôn NG2, NG3.
 - Route ghi (GS phán 05/12, lối a): đặt ở `app/src/app/api/v1/ops/outreach/**`, cùng nếp các route dưới `api/v1/ops`. GS đã thêm
   thư mục ấy vào vùng của NG7 trong `hang-viec.json`. Mọi route ghi qua cổng đăng nhập ops như route cạnh nó và ghi người bấm vào
   `ops_audit`. Commit thêm route mang luôn thuật ngữ slug `outreach` trong `CONTEXT.md` (nhãn · code · slug · định nghĩa ·
