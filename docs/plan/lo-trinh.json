@@ -302,7 +302,6 @@
         "BT13",
         "BT13b",
         "BT21",
-        "HT49",
         "ZC7",
         "FR1",
         "NK2",
@@ -311,7 +310,7 @@
         "ZC25",
         "PL40"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ."
     },
     {
       "ma": "MSD2",
@@ -7946,22 +7945,6 @@
       "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: S02 hỏng 30 đêm 29/10–27/11 không cảnh báo vì SLO đang 35 ngày."
     },
     {
-      "ma": "HT49",
-      "slug": "nhip-s02-24-gio",
-      "dot": "nap-bu-2911",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT49"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 3,
-      "dung_tren": [],
-      "cau_giao": "Sổ nguồn khai nhịp thu S02 là 24 giờ thay vì 840 giờ",
-      "bat_khi": "cadence_hours của S02 trong sổ nguồn bằng 24; độ tươi tính theo nhịp mới",
-      "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: cadence_hours của S02 từ 840 về 24."
-    },
-    {
       "ma": "HT5",
       "slug": "kdm-ac-3-luot-nen-dung-ham-phan-xu-hien-hanh",
       "dot": "nap-bu-2911",
@@ -12623,6 +12606,16 @@
       "ly_do": "Đóng 19/12: gộp vào HT57 — hồ sơ chuoi-ket-noi-gia-khong-bi-git-secrets-bat (của HT57) ghi «Gộp HT50 và HT57», AC-3 phủ ca «gỡ bộ ẩn thì ca mật khẩu vẫn đỏ» của HT50; Mạnh ký Cổng Bằng chứng 12/12 (c25e338b2), PR #755 gộp. Slug hồ sơ thuộc HT57 nên hàng không trỏ slug được.",
       "phu": [
         "HT50"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT49",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Sổ nguồn khai nhịp thu S02 là 24 giờ thay vì 840 giờ",
+      "ly_do": "Đóng 19/12: đã giao trong hồ sơ slo-s02-tam-ngay-canh-bao-dem-dau (của HT48, đã ký) — hồ sơ ghi gom HT49; migration 140_source_registry_slo_hours.sql khai S02 nhịp 24 giờ, SLO 192 giờ. Slug hồ sơ thuộc HT48 nên hàng không trỏ slug được. Bỏ khỏi mốc MSD1.",
+      "phu": [
+        "HT49"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
     }
