@@ -58,3 +58,40 @@ lượt đẩy đầu cần lời riêng của anh Mạnh khi tới bước (ROA
 
 - Số dòng hai bảng NG1 và số dòng sau NG0.
 - Cỡ đĩa trên Supabase cho lượt đẩy đầu.
+
+## Đếm lại 19/12 (sau NG0, NG1, NG2, NG3, DN8 vào main)
+
+- Nguồn: DB máy thu `oneinvest` :5433 qua `docker exec one-invest-db`, mốc `2026-12-19T13:12:13Z` (`date -u`), một giao dịch
+  `BEGIN READ ONLY`, `statement_timeout` 15 giây, chỉ `count(*)`. Không dò `evidence` lần này (câu nặng hơn, để lượt khô E7).
+
+| Bảng | 05/12 | 19/12 | Ghi chú |
+|---|---|---|---|
+| `parties` | 55.605 (merged 6) | 68.533: S03 active 2.276 · merged 6; S05 active 37; S06 active 48.161 · merged 18.053 | NG0 gộp người S06 |
+| bí danh Người `ten` | 41.765 | 50.357 | 1 giá trị chứa tên nguồn thật (không đổi) → NULL |
+| bí danh Người `tai_khoan_nguon` | 41.106 | 49.531 (S03 1.356 lọc ra theo Hỏi-6; khác 48.175) | |
+| bí danh Người `sdt` | 14.497 | 19.000 | |
+| bí danh Người `sdt_bam` | 212 nghỉ | 212 nghỉ | Hỏi-1 |
+| `party_roles` | 181.072 | 233.359 | |
+| `party_contacts` | 757 (`sdt`) | 991 (`sdt`, 940 sống) | |
+| `party_activity_stats` (NG1) | chưa có | 50.474, `as_of` 2026-12-19 | |
+| `party_activity_weeks` (NG1) | chưa có | 89.415 | |
+| cột khớp mẫu cấm trong `public` | 0 | 0 | |
+
+Cỡ máy thu kể cả chỉ mục (không phải cỡ cloud; cloud đo ở E7): `registry_aliases` cả bảng 159 MB, `party_roles` 89 MB,
+`party_activity_stats` 54 MB, `party_activity_weeks` 31 MB, `parties` 11 MB. Lượt đẩy đầu khoảng 512 nghìn dòng.
+
+### Lệch mới so với thiết kế 05/12: câu đọc NG2, NG3 trên main
+
+Thiết kế 05/12 giả định bản cloud chỉ cần đổi `registry_aliases` → `party_aliases` trong `people.ts`. Trên main 19/12 câu đọc đã tách
+ba tệp và chạm thêm quan hệ cloud không có:
+
+| Quan hệ | Đọc ở | Trên cloud | Hướng (Hỏi-7) | Ai đọc phía sau |
+|---|---|---|---|---|
+| `registry_aliases` (pty) | `people.ts`, `people-ho-so.ts`, `people-loc.ts` | bị leak gate giữ 0 dòng | `party_aliases` | danh sách, hồ sơ, bộ lọc tên/SĐT |
+| `sale_offer_records` | `people-ho-so.ts` (tin, vùng, lịch sử), `people-loc.ts` (lọc khu, liên hệ) | không có; cloud có bảng `sale_offers` (bỏ tin đọc từ ảnh) | đọc `sale_offers` | hàng số, bảng tin, bộ lọc khu |
+| `offer_project` | `people-ho-so.ts` (dự án), `people-loc.ts` (lọc dự án, mục dự án) | bị leak gate giữ 0 dòng (VT1 AC-6) | `offer_registry_link.project_node_id` (đã lên, đã phân xử) | vùng dự án, bộ lọc dự án |
+| `registry_events` | `people-ho-so.ts` (lịch sử gộp, bằng chứng) | không có, ngoài phạm vi | vùng hiện «Chỉ ở máy thu» | lịch sử gộp |
+| `areas`, `asset_nodes`, `ref_lookup` | cả ba | đã có | giữ | — |
+
+Giới hạn biết trước: `sale_offers` trên cloud bỏ tin S03 đọc từ ảnh (`s03_image_offer_ids`), còn `party_activity_stats` đếm cả tin ấy,
+nên trên cloud hàng số có thể lớn hơn số dòng bảng tin của cùng người. AC-8 so số người, không so số tin, nên không đỏ vì lệch này.

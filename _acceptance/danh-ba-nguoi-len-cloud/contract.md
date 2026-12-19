@@ -14,18 +14,21 @@ design_doc: docs/superpowers/specs/2026-12-05-danh-ba-nguoi-len-cloud-design.md
 ## Context
 
 `/ops/people` và hồ sơ một người chỉ chạy ở máy thu; trên cloud trang trả «Chỉ ở máy thu» vì bốn bảng danh bạ Người không có trên
-Supabase. Đội vận hành vào từ xa qua cloud, mốc 15/12 cần danh bạ trên cloud. Đếm máy thu 05/12: `parties` 55.605, bí danh Người 97.580
-(1 giá trị `ten` chứa tên nguồn thật), `party_roles` 181.072, `party_contacts` 757 (toàn `sdt`); ngày sinh, giới tính, mã Zalo 0 cột.
-Hàng này đưa bốn bảng (sáu sau NG1) lên cloud qua `sync-cloud`, bí danh Người dưới tên riêng `party_aliases` để không nới leak gate, và
-siết bộ soát. DDL cloud và lượt ghi đầu chờ lời riêng của Mạnh.
+Supabase. Đội vận hành vào từ xa qua cloud, mốc MSB 15/12 (đã trễ) cần danh bạ trên cloud. Đếm lại máy thu 19/12 13:12Z sau NG0, NG1
+(chỉ đọc): `parties` 68.533 (merged 18.059), bí danh Người 119.100 (1 giá trị `ten` chứa tên nguồn thật; `tai_khoan_nguon` S03 1.356),
+`party_roles` 233.359, `party_contacts` 991 (toàn `sdt`), `party_activity_stats` 50.474, `party_activity_weeks` 89.415; ngày sinh, giới
+tính, mã Zalo 0 cột. Hàng này đưa sáu bảng lên cloud qua `sync-cloud`, bí danh Người dưới tên riêng `party_aliases` để không nới leak
+gate, siết bộ soát, và cho câu đọc của NG2, NG3 (đã vào main) chạy trên cloud: ở đó chúng còn đọc `sale_offer_records`, `offer_project`,
+`registry_events` — ba thứ cloud không có (`offer_project` còn bị leak gate giữ 0 dòng), nên bản cloud đọc bảng thay thế đã có trên
+cloud (Hỏi-7). DDL cloud và lượt ghi đầu chờ lời riêng của Mạnh.
 
 ## Criteria
 
 - AC-1: Given DB máy thu sau migration mới, When đọc view `party_aliases`, Then số dòng bằng đếm thẳng `registry_aliases` với `object_key`
   dạng `pty_…` và `kind` thuộc `ten`, `tai_khoan_nguon`, `sdt` trên cùng snapshot, trừ `tai_khoan_nguon` của S03 (theo Hỏi-6); view không có
   dòng `sdt_bam` (theo Hỏi-1) và không có dòng của `bld_`, `stk_`, `unt_`, `prc_`; migration không ghi dòng nào vào bảng có sẵn; áp lại không lỗi; dòng đầu tệp ghi lệnh lùi.
-- AC-2: Given `sync-cloud` với cloud giả có sáu bảng, When lượt chạy, Then `parties`, `party_aliases`, `party_roles`, `party_contacts` nằm
-  trong `FILL`; payload mỗi bảng chỉ gồm cột của `CLOUD_ALLOW` (không `run_id`); `party_contacts` chỉ gồm dòng `kind = 'sdt'`; cột mới
+- AC-2: Given `sync-cloud` với cloud giả có sáu bảng, When lượt chạy, Then `parties`, `party_aliases`, `party_roles`, `party_contacts`,
+  `party_activity_stats`, `party_activity_weeks` nằm trong `FILL`; payload mỗi bảng chỉ gồm cột của `CLOUD_ALLOW` (không `run_id`); `party_contacts` chỉ gồm dòng `kind = 'sdt'`; cột mới
   cấy vào bảng máy thu không lên; cloud chưa có bảng Người thì lượt bỏ qua đúng các bảng ấy với một dòng nêu tệp DDL và vẫn chép mọi
   bảng khác; máy thu chưa có view `party_aliases` thì lượt bỏ qua đúng bảng ấy với một dòng nêu migration và vẫn chép mọi bảng khác.
 - AC-3: Given một tên nguồn thật cấy vào `value` của một bí danh `ten` (cả dạng tên miền đầy đủ và một biến thể viết khác) và vào
@@ -40,9 +43,13 @@ siết bộ soát. DDL cloud và lượt ghi đầu chờ lời riêng của M�
   không khoá ngoại, có chỉ mục cho câu đọc của `/ops/people`, có `REVOKE` cho `anon`, `authenticated`, nhãn `ref_lookup` mà trang đọc
   thêm bằng `ON CONFLICT DO NOTHING`, áp lại được; `ap.md` có đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau) cho cả DDL cloud và migration
   máy thu (áp ngay sau gộp, trước lượt sync kế), cộng cỡ bảng kể cả chỉ mục, chỗ trống gói Supabase và ngưỡng dừng.
-- AC-6: Given DB có sáu bảng Người với dòng cấy và `VERCEL=1`, When mở `/ops/people` và `/ops/people/<party_key>`, Then trang hiện danh
-  sách và hồ sơ từ DB (không còn «Chỉ ở máy thu»); vai `ops`, `admin`, `owner` thấy giá trị bí danh; vai Người xem theo Hỏi-2; DB không
-  có bảng `parties` thì vẫn hiện «Chỉ ở máy thu»; câu đọc của `people.ts` dùng `party_aliases` ở cả hai nơi.
+- AC-6: Given DB dựng theo khuôn cloud (sáu bảng Người, `sale_offers` là bảng, `offer_registry_link`, KHÔNG có `sale_offer_records`,
+  `offer_project`, `registry_events`) với dòng cấy và `VERCEL=1`, When mở `/ops/people` (cả bộ lọc dự án, khu, «Sẵn sàng gọi») và
+  `/ops/people/<party_key>` (hàng số, tin, vùng hoạt động, dự án, bằng chứng, lịch sử), Then trang hiện danh sách và hồ sơ từ DB (không
+  còn «Chỉ ở máy thu» ở cấp trang), không câu nào lỗi vì thiếu quan hệ; tin đọc từ `sale_offers`, dự án từ `offer_registry_link` theo
+  Hỏi-7; vùng cần `registry_events` hiện «Chỉ ở máy thu» ở cấp vùng; vai `ops`, `admin`, `owner` thấy giá trị bí danh; vai Người xem theo
+  Hỏi-2; DB không có bảng `parties` thì vẫn hiện «Chỉ ở máy thu»; trên máy thu (không `VERCEL`) mọi câu đọc giữ nguyên kết quả như
+  trước (ca NG2, NG3 có sẵn xanh); `people.ts`, `people-ho-so.ts`, `people-loc.ts` dùng `party_aliases` ở mọi nơi.
 - AC-7: Given bản chép trọn DB máy thu (sau NG0, NG1), When chạy `sync-cloud --kho` (không mạng cloud), Then số dòng mỗi bảng Người trong
   payload bằng đếm thẳng độc lập trên cùng snapshot, bộ soát tên nguồn 0 vi phạm, 0 cột cấm, pha đọc thêm của các bảng Người ≤ 60 giây;
   lượt tăng dần ngay sau không đổi gì gửi 0 dòng Người; sau khi đổi `status` một người sang `merged`, đặt `retracted_at` một liên hệ
@@ -56,14 +63,16 @@ siết bộ soát. DDL cloud và lượt ghi đầu chờ lời riêng của M�
 ## Coverage
 
 Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
-- Bảng: `parties` · `party_aliases` · `party_roles` · `party_contacts` · hai bảng NG1 → AC-2, AC-7, AC-8.
+- Bảng: `parties` · `party_aliases` · `party_roles` · `party_contacts` · `party_activity_stats` · `party_activity_weeks` → AC-2, AC-7, AC-8.
+- Câu đọc NG2, NG3 chạm bảng chỉ ở máy thu: `sale_offer_records` (tin) · `offer_project` (dự án) · `registry_events` (lịch sử, bằng
+  chứng) → AC-6 (Hỏi-7).
 - Loại bí danh: `ten` · `tai_khoan_nguon` · `sdt` · `sdt_bam` · bí danh vật khác → AC-1, AC-2.
 - Loại liên hệ: `sdt` · `chat_profile` → AC-2, AC-4.
 - Trạng thái người: `active` · `merged` · `split` · `retired` → AC-7, AC-8 (đếm theo trạng thái).
 - Lớp: view máy thu → payload → che → soát → cloud bảng → leak gate → trang → đo sau áp → AC-1 … AC-8.
 - Tầng A: tên nguồn trong giá trị · ngày sinh, giới tính · Zalo · hồ sơ người dùng app → AC-3, AC-4.
 - Vai trên cloud: owner · admin · ops · Người xem · chưa đăng nhập → AC-6.
-- Đếm lại sau NG0 và NG1 (bảng phủ ca đếm trước NG0): số dòng `merged`, số dòng hai bảng NG1, cỡ lượt đẩy đầu → AC-7 in số.
+- Đếm lại sau NG0 và NG1: đã đếm 19/12 (bảng phủ ca, mục «Đếm lại 19/12»); lượt khô in lại số trên bản chép cùng snapshot → AC-7.
 - Catalog cloud (đọc ở S2, chỉ đọc): cột nào đã khớp mẫu cấm thì AC-4 đỏ ngay lượt đầu; đếm trước khi gộp, khớp thì dừng và hỏi GS.
 
 ## Đường đo
@@ -85,9 +94,14 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
   chạy sau lời. S1 không soạn lệnh áp cloud (GS 05/12); `ap.md` viết ở S3.
 - Hỏi-5 (Mạnh, luật an toàn): bí danh Người lên dưới `party_aliases` và bộ soát siết thêm trong hàng này.
 - Hỏi-6 (Mạnh, luật an toàn): mã tài khoản S03 (mã tài khoản Zalo, 1.119 dòng) có lên cloud không.
-- Hỏi-1 … Hỏi-6: ở thiết kế, mục «Hỏi».
+- Hỏi-7 (Mạnh, phạm vi): trên cloud, phần hồ sơ và bộ lọc cần dữ liệu chỉ ở máy thu đọc bảng thay thế đã lên cloud (`sale_offers`,
+  `offer_registry_link`), vùng lịch sử gộp ghi «Chỉ ở máy thu»; không đưa `offer_project`, `registry_events`, `sale_offer_records` lên.
+- Hỏi-1 … Hỏi-7: ở thiết kế, mục «Hỏi».
+- 19/12: NG0, NG1, NG2 (#794), NG3 (#798), DN8 (#792) đã vào main — điều kiện lối a đủ; Mạnh mở lại NG5 để khép MSB.
 - Thứ tự (GS phán 05/12, lối a): S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0,
   NG1); đẩy cloud một lần, một lời DDL. Hết ngày 09/12 mà NG0–NG3 chưa đủ trong main thì báo GS để chuyển lối b (pipeline trước,
   trang sau, hai lời DDL). Cổng Phạm vi trình sau khi NG0 vào main, cùng lượt NG2, NG3, NG7.
-- Vùng mở thêm ở Cổng Phạm vi: `db/migrations`, `docs/ops`, `app/src/lib/ops`, `app/src/components/ops/people`.
+- Vùng mở thêm ở Cổng Phạm vi: `db/migrations`, `docs/ops`, `app/src/lib/ops` (`people.ts`, `people-ho-so.ts`, `people-loc.ts`),
+  `app/src/components/ops/people`. Vùng `app/src/app/ops/people` cũng là vùng của NG7 (dãy P3): không sửa tệp trang, chỉ lib và
+  components; đụng chung tệp thì báo GS trước.
 - Số migration: hỏi LL ở S2, đúng lúc viết tệp; trước đó `NNN`.

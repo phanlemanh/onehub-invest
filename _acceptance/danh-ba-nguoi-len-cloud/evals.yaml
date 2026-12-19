@@ -14,7 +14,7 @@ evals:
     criterion: AC-2
     executor: script
     cmd: config:executors.script.ng5_sync
-    expected: "exit 0; cloud giả ghi lại câu SQL: FILL chứa parties, party_aliases, party_roles, party_contacts; CLOUD_ALLOW có mục cho cả bốn; payload mỗi bảng chỉ gồm cột của CLOUD_ALLOW (đọc khoá JSON trong câu stage), không run_id; party_contacts cấy hai dòng sdt và một dòng chat_profile → payload chỉ hai dòng sdt (localReadSql thật có mệnh đề LOCAL_ONLY_ROWS); cấy thêm một cột birth_note vào parties máy thu → không có trong payload; cloud giả thiếu bảng Người → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-danh-ba-nguoi.sql, các bảng khác vẫn có câu stage; máy thu chưa áp migration (không có view party_aliases) → lượt xong exit 0, đúng một dòng cảnh báo nêu migration, các bảng khác vẫn có câu stage; chiều đỏ 1: bỏ mục LOCAL_ONLY_ROWS của party_contacts → «NG5-AC-2 chat_profile lọt payload»; chiều đỏ 2: bỏ mục CLOUD_ALLOW của party_roles → «NG5-AC-2 run_id lọt payload»"
+    expected: "exit 0; cloud giả ghi lại câu SQL: FILL chứa parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks; CLOUD_ALLOW có mục cho cả sáu; payload mỗi bảng chỉ gồm cột của CLOUD_ALLOW (đọc khoá JSON trong câu stage), không run_id; party_contacts cấy hai dòng sdt và một dòng chat_profile → payload chỉ hai dòng sdt (localReadSql thật có mệnh đề LOCAL_ONLY_ROWS); cấy thêm một cột birth_note vào parties máy thu → không có trong payload; cloud giả thiếu bảng Người → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-danh-ba-nguoi.sql, các bảng khác vẫn có câu stage; máy thu chưa áp migration (không có view party_aliases) → lượt xong exit 0, đúng một dòng cảnh báo nêu migration, các bảng khác vẫn có câu stage; chiều đỏ 1: bỏ mục LOCAL_ONLY_ROWS của party_contacts → «NG5-AC-2 chat_profile lọt payload»; chiều đỏ 2: bỏ mục CLOUD_ALLOW của party_roles → «NG5-AC-2 run_id lọt payload»"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -42,8 +42,8 @@ evals:
     criterion: AC-6
     executor: test
     cmd: config:executors.test.ng5_app
-    expected: "exit 0; trên DB thử có sáu bảng Người cấy ba người (một S03 có tên, SĐT, tài khoản; một S06; một merged), VERCEL=1, render máy chủ thật của /ops/people và /ops/people/<party_key>: không có chữ «Chỉ ở máy thu»; ba vai owner, admin, ops thấy giá trị bí danh; vai Người xem theo Hỏi-2 (bản nháp theo khuyến nghị: thấy số đếm và mã, HTML không chứa tên, SĐT, tài khoản cấy); chưa đăng nhập → «Cần đăng nhập ops»; DB không có bảng parties (VERCEL=1) → «Chỉ ở máy thu»; soát tệp: people.ts không còn chuỗi registry_aliases; chiều đỏ: đột biến giữ vế VERCEL → «NG5-AC-6 cloud vẫn chặn danh bạ»"
-    paths: [app/src/lib/ops/people.ts, app/src/components/ops/people/**, app/src/app/ops/people/**, app/tests/danh-ba-nguoi-len-cloud.test.tsx]
+    expected: "exit 0; trên DB thử dựng theo khuôn cloud (sáu bảng Người, sale_offers là bảng, offer_registry_link; không có sale_offer_records, offer_project, registry_events) cấy ba người (một S03 có tên, SĐT, tài khoản; một S06; một merged) kèm tin và gắn dự án, VERCEL=1, render máy chủ thật của /ops/people (không lọc; lọc dự án; lọc khu; lọc Sẵn sàng gọi) và /ops/people/<party_key> (mọi vùng): không có chữ «Chỉ ở máy thu» ở cấp trang, 0 lỗi quan hệ không tồn tại (42P01); số tin và dự án của người cấy bằng số cấy trên sale_offers, offer_registry_link (Hỏi-7); vùng lịch sử gộp hiện «Chỉ ở máy thu»; trên DB khuôn máy thu (không VERCEL) cùng dòng cấy, kết quả các câu đọc bằng trước khi đổi (so với bản sao câu cũ); ba vai owner, admin, ops thấy giá trị bí danh; vai Người xem theo Hỏi-2 (bản nháp theo khuyến nghị: thấy số đếm và mã, HTML không chứa tên, SĐT, tài khoản cấy); chưa đăng nhập → «Cần đăng nhập ops»; DB không có bảng parties (VERCEL=1) → «Chỉ ở máy thu»; soát tệp: people.ts, people-ho-so.ts, people-loc.ts không còn chuỗi registry_aliases; chiều đỏ: đột biến giữ vế VERCEL → «NG5-AC-6 cloud vẫn chặn danh bạ»"
+    paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**, app/tests/danh-ba-nguoi-len-cloud.test.tsx]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -72,7 +72,7 @@ evals:
     criterion: AC-6
     executor: ui-check
     layer: ui-observed
-    paths: [app/src/lib/ops/people.ts, app/src/components/ops/people/**, app/src/app/ops/people/**]
+    paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**]
     steps:
       - "Bản chạy: dev server của worktree ở http://localhost:3456 với DATABASE_URL trỏ bản chép trọn DB máy thu đã áp migration của vòng (DB thử oneinvest_*, ghi tên DB) và VERCEL=1; tạo tài khoản thử theo vai trên chính DB thử (node scripts/dev-ops-account.mjs --vai ops, rồi --vai viewer; DATABASE_URL đặt tường minh) và đăng nhập vai ops qua scripts/ui-capture-login.mjs; mỗi ảnh ghi role đọc từ DB; không lên thì FAIL «bản chạy không lên»"
       - "1280 px sáng: /ops/people → evidence/E10-step1.png; ghi số người trên màn; ngay sau chạy câu đếm của E7 trên cùng DB, ghi số, lệch phải 0"

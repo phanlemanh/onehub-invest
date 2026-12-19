@@ -169,6 +169,13 @@ Vùng của hàng chỉ có `pipeline/sync-cloud.mjs`. Thiết kế chạm thêm
     Zalo, đứng đúng chỗ hai lời vênh nhau ở 1.119 dòng này. Không lên thì hồ sơ người S03 trên cloud vẫn có tên và SĐT.
   - Lối khác: lên như ID người bán tầng C; NG6 phải tự lọc khi trao API.
 
+- **Hỏi-7 (Mạnh, phạm vi; thêm 19/12). Câu đọc NG2, NG3 chạm dữ liệu chỉ ở máy thu.** Trên main 19/12 hồ sơ 360 và danh sách môi giới
+  đọc `sale_offer_records`, `offer_project`, `registry_events`, cloud không có (`offer_project` còn bị leak gate giữ 0 dòng). **Khuyên:**
+  bản cloud đọc `sale_offers` (bảng cloud) cho tin và `offer_registry_link.project_node_id` cho dự án; vùng lịch sử gộp ghi «Chỉ ở máy
+  thu»; không đưa ba quan hệ ấy lên. Lối khác: (b) đưa `offer_project` lên — phải sửa leak gate VT1, ngoài hàng này; (c) bản cloud chỉ
+  hiện danh sách và thẻ đầu, ẩn các vùng tin, dự án — nhanh hơn nhưng hồ sơ 360 trên cloud thiếu. Giới hạn: `sale_offers` cloud bỏ tin
+  đọc từ ảnh, nên số tin trên cloud có thể ít hơn hàng số NG1. Chi tiết: bảng phủ ca mục «Đếm lại 19/12».
+
 ## Máy đã quyết (sổ)
 
 - Đường lượt: HT10 có sẵn (thay Hỏi-3 cũ của bảng phủ ca: «trọn mỗi đêm hay phần đổi»).
