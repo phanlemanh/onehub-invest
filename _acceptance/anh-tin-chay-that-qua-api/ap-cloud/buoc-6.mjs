@@ -16,6 +16,8 @@
 //       5. tải SO_URL_THU URL lấy theo hạt: 200 image/webp.
 //       Thoát 1 khi: một ô có 0 tin S03 có ảnh; lệch API − kỳ vọng quá LECH_TOI_DA điểm; một URL sai gốc, sai host, mang host
 //       nguồn; tin không phải S03 có ảnh; URL thử không 200 webp. Thoát 2 khi thiếu khoá. Số đo ghi vào luot-6.json.
+//   node buoc-6.mjs kiem-ket-qua  CHỈ ĐỌC TỆP — không mạng, không DB, không khoá: đọc luot-6.json đã commit của lượt đo thật,
+//       đối băm với BAM_LUOT_6, kiểm lại mọi ngưỡng của `do` và việc thu hồi khoá. Dùng cho làn chấm sau khi khoá đã thu hồi.
 //   node buoc-6.mjs thu-hoi --da-co-loi-manh
 //       GHI CLOUD: thu hồi khoá đã cấp (revoked_at), tắt khách (status disabled), xoá tệp khoá.
 import { spawnSync } from "node:child_process";
@@ -37,6 +39,8 @@ export const CO_TRANG = 200;
 export const SO_URL_THU = 20;
 export const LECH_TOI_DA = 5;
 export const HAT = "pb40-buoc6";
+/** Băm sha256 của luot-6.json lúc lượt đo thật 19/12 ghi xong (commit 3380d561e) — kiem-ket-qua đỏ khi tệp đổi sau đó. */
+export const BAM_LUOT_6 = "cdc869e0eb918a3dd48e083200d87421818be8adb3b3c7d438418602625ea37d";
 const KIND = ["sale", "rent_lt"];
 const NHAN_MIN = 5;
 const NHAN_CHUNG = new Set(["www", "static", "images", "image", "media", "photos", "photo", "cdn"]);
@@ -227,7 +231,36 @@ export async function chay(argv, d = {}) {
     return loi.length ? 1 : 0;
   }
 
-  inLoi("dùng: cap-khoa --da-co-loi-manh --by <người cấp> | do | thu-hoi --da-co-loi-manh");
+  if (lenh === "kiem-ket-qua") {
+    const tho = docTep(TEP_LUOT);
+    if (tho === null) { inLoi(`thiếu ${TEP_LUOT}`); return 2; }
+    const loi = [];
+    const bam = createHash("sha256").update(tho).digest("hex");
+    if (bam !== (d.bam ?? BAM_LUOT_6)) loi.push(`luot-6.json đổi sau lượt đo (băm ${bam.slice(0, 12)}…, ghim ${(d.bam ?? BAM_LUOT_6).slice(0, 12)}…)`);
+    const l = JSON.parse(tho);
+    const o = l.do ?? {};
+    if (o.moi_truong !== "live") loi.push(`môi trường ${o.moi_truong}, không phải live`);
+    if (!Array.isArray(o.lop) || o.lop.includes("L3")) loi.push("khoá đo có L3 hoặc không ghi lớp");
+    for (const kind of KIND) {
+      const k = o.ket_qua?.[kind];
+      if (!k) { loi.push(`${kind}: không có kết quả`); continue; }
+      log(`kiem-ket-qua: ${kind} · S03 ${k.s03} · có ảnh qua API ${k.co_anh_api} (${k.ty_le_api}%) · kỳ vọng cloud ${k.co_anh_cloud} (${k.ty_le_ky_vong}%) · thiếu ${k.thieu} · thừa ${k.thua} · nguồn khác có ảnh ${k.khac_s03_co_anh}`);
+      if (!(k.co_anh_api > 0)) loi.push(`${kind}: 0 tin S03 có ảnh qua API`);
+      if (Math.abs(k.ty_le_api - k.ty_le_ky_vong) > LECH_TOI_DA) loi.push(`${kind}: lệch API − kỳ vọng ${f1(k.ty_le_api - k.ty_le_ky_vong)} điểm > ${LECH_TOI_DA}`);
+      if (k.khac_s03_co_anh !== 0) loi.push(`${kind}: ${k.khac_s03_co_anh} tin không phải S03 có ảnh`);
+    }
+    const u = o.url_thu ?? {};
+    log(`kiem-ket-qua: URL thử ${u.dat}/${u.tong} trả 200 image/webp · lỗi soát URL (gốc thùng, host nguồn) ${o.loi} · lời gọi API ${o.loi_goi_api} · thu hồi ${l.thu_hoi?.thu_hoi === true ? "đạt" : "CHƯA"}`);
+    if (!(u.tong >= SO_URL_THU && u.dat === u.tong)) loi.push(`URL thử ${u.dat}/${u.tong}`);
+    if (o.loi !== 0) loi.push(`lượt đo ghi ${o.loi} lỗi`);
+    if (!(o.loi_goi_api <= 200)) loi.push(`lời gọi API ${o.loi_goi_api} vượt trần 200`);
+    if (l.thu_hoi?.thu_hoi !== true) loi.push("khoá đo chưa thu hồi");
+    for (const x of loi) log(`ĐỎ  ${x}`);
+    log(`kiem-ket-qua: ${loi.length ? `ĐỎ (${loi.length})` : "ĐẠT"}`);
+    return loi.length ? 1 : 0;
+  }
+
+  inLoi("dùng: cap-khoa --da-co-loi-manh --by <người cấp> | do | thu-hoi --da-co-loi-manh | kiem-ket-qua");
   return 2;
 }
 

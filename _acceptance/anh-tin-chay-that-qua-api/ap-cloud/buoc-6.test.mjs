@@ -2,6 +2,8 @@
 //   node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { chay, chuoiDo, CO_TRANG, GOC_THUNG, soatAnh, SO_TRANG, TEP_KHOA, TEP_LUOT, viTriTrang } from "./buoc-6.mjs";
 
@@ -131,4 +133,37 @@ test("cap-khoa: không lời → 2, không gọi; có lời → khoá vào tệp
   const hong = boTep();
   assert.equal(await chay(["cap-khoa", "--da-co-loi-manh", "--by", "x"], { ...d, ...hong, taoKhoa: () => ({ ma: 1, khoa: "", loi: "ghi DB lỗi" }) }), 1);
   assert.equal(hong.tep.has(TEP_KHOA), false);
+});
+
+test("kiem-ket-qua: tệp kết quả thật đã commit qua, không mạng, không DB", async () => {
+  const log = [];
+  const http = async () => { throw new Error("không được gọi mạng"); };
+  const ma = await chay(["kiem-ket-qua"], { http, host: async () => { throw new Error("không được đọc DB"); }, log: (s) => log.push(s), loi: (s) => log.push(s) });
+  assert.equal(ma, 0, log.join("\n"));
+  assert.match(log.find((s) => s.includes(" sale ")), /có ảnh qua API 58 \(58%\) · kỳ vọng cloud 58 \(58%\)/);
+  assert.equal(log.at(-1), "kiem-ket-qua: ĐẠT");
+});
+
+test("kiem-ket-qua: chiều đỏ — tệp đổi sau lượt đo, lệch kỳ vọng, URL thử hỏng, chưa thu hồi, khoá L3 → thoát 1", async () => {
+  const goc = JSON.parse(readFileSync(TEP_LUOT, "utf8"));
+  const chayVoi = async (sua, bamKhop = true) => {
+    const l = structuredClone(goc); sua(l);
+    const tho = JSON.stringify(l, null, 2) + "\n";
+    const log = [];
+    const ma = await chay(["kiem-ket-qua"], { docTep: () => tho, bam: bamKhop ? createHash("sha256").update(tho).digest("hex") : undefined, log: (s) => log.push(s), loi: (s) => log.push(s) });
+    return { ma, log: log.join("\n") };
+  };
+  assert.equal((await chayVoi(() => {})).ma, 0);
+  const doi = await chayVoi((l) => { l.do.ket_qua.sale.co_anh_api = 99; }, false);
+  assert.equal(doi.ma, 1); assert.match(doi.log, /luot-6.json đổi sau lượt đo/);
+  const lech = await chayVoi((l) => { l.do.ket_qua.rent_lt.ty_le_api = 30; });
+  assert.equal(lech.ma, 1); assert.match(lech.log, /rent_lt: lệch API − kỳ vọng -14\.2 điểm/);
+  const url = await chayVoi((l) => { l.do.url_thu.dat = 19; });
+  assert.equal(url.ma, 1); assert.match(url.log, /URL thử 19\/20/);
+  const th = await chayVoi((l) => { l.thu_hoi.thu_hoi = false; });
+  assert.equal(th.ma, 1); assert.match(th.log, /khoá đo chưa thu hồi/);
+  const l3 = await chayVoi((l) => { l.do.lop.push("L3"); });
+  assert.equal(l3.ma, 1); assert.match(l3.log, /có L3/);
+  const khong = await chayVoi((l) => { l.do.ket_qua.sale.co_anh_api = 0; l.do.ket_qua.sale.ty_le_api = 0; l.do.ket_qua.sale.ty_le_ky_vong = 0; });
+  assert.equal(khong.ma, 1); assert.match(khong.log, /sale: 0 tin S03 có ảnh qua API/);
 });
