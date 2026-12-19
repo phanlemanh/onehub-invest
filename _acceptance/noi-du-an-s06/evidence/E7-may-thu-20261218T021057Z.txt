@@ -1,0 +1,25 @@
+/Users/manhphan/dev/onehub-invest/.acceptance-runs/dieu-phoi-dot0-cam-mau/xin/P4-s4.json
+chờ (chạy nền): until jq -e '.phien=="P4"' /Users/manhphan/dev/onehub-invest/.acceptance-runs/dieu-phoi-dot0-cam-mau/khoa/s4/chu.json >/dev/null 2>&1; do sleep 15; done
+[co-khoa] 2026-12-18T02:10:50Z {"phien":"P4","slug":"noi-du-an-s06","loai":"s4","worktree":"/Users/manhphan/dev/onehub-invest/.claude/worktrees/ds2-du-an-s06-len-tin","cap_luc":"2026-12-18T02:10:31.709Z","han_thue_den":"2026-12-18T03:40:31.709Z"}
+[bat-dau] 2026-12-18T02:10:50Z tai={ 3.56 3.81 3.60 }
+[o-trong] 20G truoc itest 02:10:50Z
+[het-itest] rc=1 giay=7 2026-12-18T02:10:57Z
+[o-trong] 20G truoc kho 02:10:57Z
+[het-kho] rc=0 giay=143 2026-12-18T02:13:20Z
+[don-db] rc=0 2026-12-18T02:13:21Z
+nha: đã nhả s4
+[nha] ma=1 2026-12-18T02:13:21Z
+[xong] 2026-12-18T02:13:21Z
+--- kho.out ---
+NOTICE:  database "oneinvest_da7_do" does not exist, skipping
+db-thu: oneinvest_da7_do dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_da7_do
+trước lượt: 504 mã ≥10 tin · (không dòng) 155 · chua_noi/khong-ten 6 · chua_noi/khong-xa 2 · noi/mot_loi_khai 324 · noi/xac_minh 17
+thẻ lượt hai: dựng 2.3 s · áp 2.7 s · đã áp luật 17
+sau thẻ: chua_noi/khong-ten 17 · chua_noi/khong-xa 6 · noi/mot_loi_khai 463 · noi/xac_minh 18
+tờ quyết: 23 mã (probe 23) · theo lý do máy khong-ten 17 · khong-xa 6 · 15 đề xuất, 13 mã có đề xuất, 10 mã nối theo đề xuất đầu · 3.4 s
+áp tờ: kiểm 2.3 s · áp 2.3 s · đã áp tờ: luật 18 — noi 10 · duc 0 · tu-choi 13 · trống 0
+soát: thoát 0 · 5.5 s · soat-noi-s06: mã ≥10 tin 504 · có trạng thái 504 | noi theo hạng nút: mot_loi_khai 471 · xac_minh 20 | chua_noi theo lý do máy: 0 | chua_noi theo lý do người: 13 | mã chưa người quyết: 0 | cặp noi không kiểm được tỉnh: 0 | cặp noi lệch tỉnh: 0 | nút đúc không xã cấp phường: 0 | CẢNH BÁO nut-xac-minh-cap-tinh: 1 nút, 2 mã (Hỏi-4, Known limits — không đỏ) | soat-noi-s06: sạch | 
+sau tờ: chua_noi/nguoi 13 · noi/mot_loi_khai 471 · noi/xac_minh 20
+nút đúc trong lượt: 139 · không xã cấp phường 0
+mã đã nối trước lượt: 341 · đổi nút hay rời trạng thái noi 0 · rời ngưỡng 10 tin 0
+do-noi-s06: khớp

@@ -1619,6 +1619,21 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
       nhánh, worktree; đóng đợt đang chạy.
 
+80. **Nâng kit lên Delivery Loop 3.9.0 ở ranh giới đợt, phương án (b)** (17/12 và 19/12). Việc: chưa có mã · tên ngắn «nâng
+    kit Delivery Loop 3.9.0» (giám sát cấp mã cho vòng nâng kit khi tới bước 4).
+    - **Lời Mạnh:** 17/12 «Duyệt chuyển ở ranh giới: gộp xong bốn việc, đóng đợt, nâng kit, mở đợt MSD» và «Cho chặn Delivery
+      Loop trong kho tới khi nâng kit»; 19/12 gõ ở phiên phân tích nâng kit «Chốt (b), giao giám sát làm theo bảng bước».
+    - **Bảng bước (b):** 0 chặn nạp hai chợ trong kho bằng `settings.local.json` (đã xong 17/12) · 1 gộp BT22, BT1, AC5, AC6
+      bằng kit 2.37.0 (đã gộp: #785, #790, #787, #791) · 2 DN8 ghim lại rồi gộp trước khi đóng đợt, hoặc mang sang đợt MSD ·
+      3 đóng đợt `dot0-cam-mau` khi khoá trống · 4 vòng nâng kit hạng T3, một hàng, chấm trên M5 · 5 cài sáu gói 3.9.0 phạm vi
+      kho trên Mac mini và M5 trước khi gộp bước 4 · 6 ghim lại các hồ sơ đo ra cũ ở bước 4, một làn · 7 mở đợt MSD với nguồn
+      hàng là sáu mốc MSD1–MSD6 · 8 bật dần các khoá mới, mỗi khoá có số đo trước và sau.
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng khi tới): thẻ đóng đợt; ba cổng của vòng nâng kit, kèm phán việc đổi
+      đường lệnh kiểm trong hồ sơ đã ký có tính là đổi phép đo đã ký không; lệnh cài gói trên hai máy (Mạnh chạy); thẻ khởi
+      tạo đợt MSD; quyền tự gộp và mọi khoá chạm quyền gộp.
+    - **Vì sao:** kit cũ đóng băng ở 2.39 nên ở lại là mất đường vá; bản mới chỉ nâng khi không có đợt đang chạy; kho nạp cả
+      hai bộ kit cùng lúc là cùng loại lỗi HT41.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1766,6 +1781,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V11 | Leak gate kiểm anon: sync cloud dừng đỏ khi anon/authenticated SELECT được quan hệ nào trong `public` (chừa 3 quan hệ PostGIS), kèm lệnh gỡ; `--kiem-anon` soi prod chỉ đọc (AU1, audit P12) — `_acceptance/leak-gate-kiem-anon` | 🔄 đợt 0; merge SAU khi Mạnh áp 037 và `--kiem-anon` trên prod sạch |
 | V25 | Nhịp sống S03 (VH2, D5): thước riêng «kênh còn gửi bản thu không» — ngưỡng 30 phút ban ngày, 3 giờ ban đêm, kênh đứt từ ban ngày thì đêm giữ đỏ; `scripts/lib/nhip-song.mjs`, một dòng «Nhịp sống S03» của `check-freshness` (đứt thì thoát 1, vào WEBHOOK), khối `liveness` của ops facts; SLO 72 giờ giữ nguyên — `_acceptance/nhip-song-tach-slo` (T3) | 🔄 S3 xong, chờ chấm S4 |
 | V26 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
+| V27 | BT22 thước vòng phút: lệnh chỉ đọc `scripts/thuoc-vong-phut/thuoc-vong-phut.mjs` in độ trễ «bài S03 vào máy → tin đã làm giàu có trên API» theo ngày vào máy (giờ VN), bốn chặng (thu · nạp và thành tin · model đọc · lên cloud) p50/p90 cạnh ngân sách 3′·3′·2′·2′, đầu cuối so đích p50 ≤ 10′, p90 ≤ 30′; tin chưa xong ở lại mẫu theo bốn nhóm, phân vị chưa tới in «> X′ (chưa tới)»; mốc kẹp tăng dần, tổng chặng = đầu cuối; mẫu = vị từ `sale_offers` của sync-cloud (nhập, không chép), tin chỉ-ảnh đếm «không lên API»; câu mốc `pipeline/sql/461_thuoc-vong-phut.sql`; dựng trên TT1, không sửa TT1 — `_acceptance/thuoc-vong-phut` (T2) | 🔄 S4 chấm; còn hai ô chờ Mac mini: đếm bảng phủ ca (`bang-phu-ca.sql`) và E8 trên DB máy thu (`scripts/thuoc-vong-phut/that.mjs`) |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

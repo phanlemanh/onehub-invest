@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import pg from "pg"
 import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { prerender } from "react-dom/static"
 
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
@@ -64,6 +65,11 @@ before(async () => {
   await admin.query(`INSERT INTO "${S}".ref_lookup SELECT * FROM public.ref_lookup WHERE lookup_name IN ('assertion_method', 'evidence_tier')`)
   await admin.query(`CREATE TABLE "${S}".source_registry (code text PRIMARY KEY, real_name text, source_ids text[])`)
   await admin.query(`INSERT INTO "${S}".source_registry VALUES ('S07', 'Nguon That Dbn'), ('S03', NULL)`)
+  // Trang hồ sơ (NG2) đọc tin, phường, dự án: bảng chép khuôn public, offer_project cùng cột với view thật.
+  for (const b of ["sale_offer_records", "areas", "asset_nodes"]) {
+    await admin.query(`CREATE TABLE "${S}".${b} (LIKE public.${b} INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`)
+  }
+  await admin.query(`CREATE TABLE "${S}".offer_project (offer_id text, source text, project_node_id bigint, status text)`)
   await sc.connect()
   await sc.query(readFileSync(MIG, "utf8"))
   // Phần 1 của 060: bí danh `sdt` (số gốc), như máy thu. Phần sau của 060 đụng bảng ngoài lược đồ tạm nên không nạp.
@@ -85,7 +91,14 @@ before(async () => {
   for (let i = 1; i <= 3; i++) await vai(P[4], `S03:d${i}`)
   await nguoi("S03", P[5])
   await biDanh(P[5], "tai_khoan_nguon", "acc-p5", "S03")
-  for (let i = 1; i <= 5; i++) await vai(P[5], `S03:e${i}`)
+  for (let i = 1; i <= 5; i++) {
+    await vai(P[5], `S03:e${i}`)
+    await sc.query(
+      `INSERT INTO sale_offer_records (offer_id, kind, offer_status, first_seen, last_seen, source, originating_system_key)
+       VALUES ($1, 'sale', 'active', now(), now(), 'S03', $2)`,
+      [`dbn-e${i}`, `e${i}`],
+    )
+  }
   await sc.query(`UPDATE party_roles SET retracted_at = now(), retract_reason = 'thay-boi-luot' WHERE subject_key = 'S03:e5'`)
   await nguoi("S03", P[6])
   await biDanh(P[6], "ten", "Anh Sáu Mới", "S03")
@@ -174,9 +187,22 @@ async function htmlDanhSach(u: User, loc = { source: null as string | null, q: "
   const { PeopleContent } = await import("../src/components/ops/people/people-content")
   return renderToStaticMarkup(await PeopleContent({ user: u, loc }))
 }
+/** Trang hồ sơ (NG2) có vùng là server component async: dựng bằng prerender, đợi mọi vùng. */
+async function dungP(el: ReactNode): Promise<string> {
+  const { prelude } = await prerender(el as ReactElement, { onError: () => {}, progressiveChunkSize: Infinity })
+  let s = ""
+  const dec = new TextDecoder()
+  for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) s += dec.decode(c, { stream: true })
+  return s + dec.decode()
+}
 async function htmlNguoi(u: User, partyKey: string) {
   const { PersonContent } = await import("../src/components/ops/people/person-content")
-  return renderToStaticMarkup(await PersonContent({ user: u, partyKey }))
+  return dungP(await PersonContent({ user: u, partyKey }))
+}
+/** Bảng bí danh trong vùng Bằng chứng của trang hồ sơ. */
+const bangBiDanh = (h: string) => {
+  const i = h.indexOf(`data-ho-so-bang="bi-danh"`)
+  return i < 0 ? "" : h.slice(i, h.indexOf(`data-ho-so-bang="lien-lac"`, i))
 }
 const ADMIN = user("admin") as User
 
@@ -247,13 +273,15 @@ test("DBN-AC-3 lọc nguồn, tìm khác hoa thường, chia trang 100, trang l�
 })
 
 test("DBN-AC-4 trang một người: bí danh có nhãn, dấu Đã nghỉ, chỉ vai sống, số vai rút; khoá sai → 404", async () => {
+  // NG2: tin sống thành liên kết trang một căn, khoá tin không còn trên trang.
   const p5 = await htmlNguoi(ADMIN, P[5])
-  for (let i = 1; i <= 4; i++) assert.ok(p5.includes(`S03:e${i}`), `DBN-AC-4 thiếu tin sống S03:e${i}`)
-  assert.ok(!p5.includes("S03:e5"), "DBN-AC-4 vai rút lọt")
+  for (let i = 1; i <= 4; i++) assert.ok(p5.includes(`href="/ops/deals/dbn-e${i}"`), `DBN-AC-4 thiếu tin sống dbn-e${i}`)
+  assert.ok(!p5.includes("dbn-e5"), "DBN-AC-4 vai rút lọt")
+  for (let i = 1; i <= 5; i++) assert.ok(!p5.includes(`S03:e${i}`), "DBN-AC-4 khoá tin lộ trên trang")
   assert.match(p5, /1 vai đã rút không tính/)
   assert.match(p5, /Trường có cấu trúc của nguồn/)
   assert.match(p5, /Sự thật/)
-  const p6 = await htmlNguoi(ADMIN, P[6])
+  const p6 = bangBiDanh(await htmlNguoi(ADMIN, P[6]))
   assert.equal(p6.split("Đã nghỉ").length - 1, 1, "DBN-AC-4 dấu Đã nghỉ chỉ ở bí danh nghỉ")
   assert.match(p6, /Tên hiển thị/)
   assert.match(p6, /Tài khoản tại nguồn/)
@@ -298,7 +326,7 @@ async function quaPage(mod: PageMod, loai: unknown, props: unknown, u: User | nu
   const el = timPhanTu(cay, loai)
   if (!el) return renderToStaticMarkup(cay as ReactElement)
   const fn = loai as (p: Record<string, unknown>) => Promise<ReactElement>
-  return renderToStaticMarkup(await fn(el.props))
+  return fn.name === "PersonContent" ? dungP(await fn(el.props)) : renderToStaticMarkup(await fn(el.props))
 }
 const STUB: [string, string] = [
   `import { getSessionUser } from "@/lib/auth"`,
@@ -583,7 +611,8 @@ async function quaPageCay(mod: PageMod, loai: unknown, props: unknown, u: User |
   const cay = await mod.default(props)
   const el = timPhanTu(cay, loai)
   const noiDung = el ? await (loai as (p: Record<string, unknown>) => Promise<ReactElement>)(el.props) : (cay as ReactElement)
-  return { html: renderToStaticMarkup(noiDung), json: JSON.stringify(noiDung) }
+  const html = (loai as { name?: string }).name === "PersonContent" ? await dungP(noiDung) : renderToStaticMarkup(noiDung)
+  return { html, json: JSON.stringify(noiDung) }
 }
 async function trangShs() {
   const { PeopleContent } = await import("../src/components/ops/people/people-content")
@@ -627,7 +656,8 @@ test("SHS-AC-2 trang một người: số còn dùng và số đã nghỉ đều
   voiShs(async () => {
     const t = await trangShs()
     for (const role of ["ops", "admin"]) {
-      const { html } = await t.mot(role, SHS.HN)
+      // NG2: số còn dùng và đã nghỉ nằm ở bảng bí danh của vùng Bằng chứng (thẻ liên hệ chỉ có số còn dùng).
+      const html = bangBiDanh((await t.mot(role, SHS.HN)).html)
       assert.ok(html.includes("0966 666 661") && html.includes("0966 666 662"), "SHS-AC-2 thiếu số")
       assert.ok(html.includes("tel:+84966666661") && html.includes("tel:+84966666662"), "SHS-AC-2 thiếu liên kết")
       assert.equal(html.split("tel:").length - 1, 2, "SHS-AC-2 số liên kết")
