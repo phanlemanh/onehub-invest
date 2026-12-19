@@ -177,6 +177,7 @@ human_signoff:
   run_id: minted-khoa-gom-hai-tang-SUITE-test_that-r8
   verified_at: 2026-12-19T13:03:57Z
   # không có kết quả của suite: verifier tự dừng cây tiến trình sau hơn 30 phút (BLOCKED, xem reason); cần chạy lại
+  # chạy tay sau lượt kit (run_id tay-khoa-gom-hai-tang-pipeline_that-r8): exit 0, tests 37 · pass 37 · fail 0, xem mục Iterations
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-khoa-gom-hai-tang-SUITE-test_lint_rules-r8
@@ -212,3 +213,4 @@ none — mọi eval nhiều lượt chạy đều đồng nhất
 ## Iterations
 
 Round 8: E7, E10 chạy lại và xanh; các eval còn lại mang từ round 7 (delta không chạm paths của chúng). Verdict BLOCKED vì suite pipeline_that quá 30 phút chưa có tổng kết, verifier tự dừng; cần chạy lại khi máy rảnh hoặc khai trần long_running.
+- Suite pipeline_that chạy tay riêng ở cùng mã (giám sát phán 19/12, trần 90 phút, tách phiên, DB lượt riêng `oneinvest_suite_gt5tay`): lệnh `cd pipeline && npm run test:that`, 14:22:32Z–15:26:19Z ngày 19/12, exit 0, tests 37 · pass 37 · fail 0 · skipped 0, duration_ms 3805741. Cây chạy ở 138a08e6dffdb82eb66dfe29344f618663f109de, chỉ khác mã đã chấm ở `_acceptance/`. Tải lúc mở 3,25 / 3,24 / 3,58, lúc xong 2,96 / 3,48 / 3,27. DB thử của lượt tự xoá khi lệnh dừng. Frontmatter giữ verdict BLOCKED như kit ghi; đổi verdict là việc của giám sát.
