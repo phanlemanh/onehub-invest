@@ -48,7 +48,7 @@
     {"i": 14, "p": "Chưa đòi ghi rõ «không đẩy cloud» và chưa kiểm bước đẩy cloud bỏ ba bảng. Đã sửa: tiêu chí thêm vế này; phép thử kiểm dòng đầu tệp và danh sách bảng đẩy cloud."},
     {"i": 15, "p": "Trần tốc độ 1 giây không có căn cứ, lại đo ở cỡ một phường. Đã sửa: đo sau khi giao toàn tập cộng 20 dòng nhật ký giả mỗi người; căn cứ trần là phán của giám sát cho bộ lọc NG3 ngày 05/12; có ca đối chứng với trần cực nhỏ."},
     {"i": 16, "p": "Thiết kế ghi cỡ bảng lúc đầu 5.739 người, mâu thuẫn với «giao mới tạo dòng». Đã sửa: chỗ lưu tạo ra rỗng; phép thử đếm 0 dòng."},
-    {"i": 17, "p": "Bảng phủ ca lệch: 17 người không có phường nhưng 18 người không có thị trường. Đã sửa: hợp đồng ghi sẽ đếm lại hai số sau NG0 và giải thích người lệch; không sửa số cũ."},
+    {"i": 17, "p": "Bảng phủ ca lệch: 17 người không có phường nhưng 18 người không có thị trường. Đã sửa: đếm lại 19/12 sau NG0 — hai số cũ đến từ hai câu khác nhau; đếm theo một cột thì 31 người không khu nằm trong 33 người không phường."},
     {"i": 18, "p": "Tên các bộ thử trong thiết kế và trong phép thử không khớp (một tên thiếu, một tên thừa). Đã sửa: thiết kế liệt đủ năm tên, bỏ tên thừa; cấu hình kho có đủ năm."},
     {"i": 19, "p": "Phép chụp màn chạy sau khi đã giao và đặt cờ nên không rõ so với mốc nào. Đã sửa: phép chạy thật in «mốc trước cờ»; phép chụp so số trong hộp với phép đếm chạy ngay lúc chụp trên cùng dữ liệu."},
     {"i": 20, "p": "Chưa định nghĩa ghi một cuộc gọi kèm trạng thái mới sinh mấy dòng nhật ký, mấy dòng sổ thao tác. Đã sửa: một dòng cuộc gọi, thêm một dòng đổi trạng thái khi trạng thái đổi, một dòng sổ thao tác mỗi lần; tiêu chí và phép thử đếm đúng."},
