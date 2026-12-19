@@ -10,8 +10,8 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 2 | Thùng ảnh công khai trên Supabase Storage | đã áp 16/12 05:00:12Z theo lời Mạnh; kiểm sau đạt 8/8 |
 | 3a | Lô thử đo giá trên bản chép (`--ban-chep --dich thu-muc`, không DB chung, không cloud), Mac mini khoá s4 | lần một 16/12 (0,030 USD, 17,5% vì lỗi AC5); lần hai sau AC5 18/12 01:26Z → 01:35Z (0,018 USD, **75,5%**); trần 1 USD theo lời Mạnh; khoá s4 đã nhả |
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | đã áp 18/12 theo lời Mạnh (trần 1,5 USD; lời chạy nốt nhận ô thuê khoảng 77%): 4 khe 06:26Z → 16:17Z, 10.650 tin, 7.823 ảnh công khai, 0,8164 USD; E5 thuê 76,9% · bán 76,6%; tờ ghép đạt |
-| 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | sync 16:31Z → 16:41Z, leak gate PASS; cloud 7.823 = máy thu 7.823, khoá đúng khuôn, host nguồn 0; **giờ đỏ**: 23,7 phút > 15 (nhịp sync 30 phút) |
-| 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | chưa tới |
+| 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | sync 16:31Z → 16:41Z, leak gate PASS; cloud 7.823 = máy thu 7.823, khoá đúng khuôn, host nguồn 0; **giờ đỏ**: 23,7 phút > 15 (nhịp sync 30 phút) — Mạnh nhận cận khoảng 40 phút là hạn chế đã biết (19/12, sổ dòng 14) |
+| 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | đã áp 19/12 00:09:54Z theo lời Mạnh; triển khai lại bản đang chạy, bản mới Ready 00:10:25Z, gắn vnre.io; kiểm bản chạy đạt — API trả ảnh đo ở bước 6 |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | chưa tới |
 
 ## Bước 1 — DDL `media_public` + quyền `sync_swap`
@@ -428,3 +428,22 @@ Lần khởi khe 1 đầu (06:24Z) dừng ở bước sao lưu (`pg_dump` qua so
 Chưa tới. Mỗi bước thêm mục năm thứ ở đây trước khi trình lời riêng. Ràng buộc đã biết cho bước 3: chạy trên Mac mini dưới khoá
 s4 của đợt, lô thử nhỏ đo giá trước khi đặt trần; số tham chiếu lượt E8 của AC1 (200 tin S03, 05/12): công khai 42/200 = 21,0%,
 loại `loi_model` 158 — khuôn trả lời của cổng ảnh (hàng AC5 `khuon-tra-loi-cong-anh`, chưa mở).
+
+## Bước 5 — số thật sau áp (19/12)
+
+Lời Mạnh ở phiên PB40 (sổ quyết định dòng 14–16): «PB40: câu 1 nhận đồng bộ khoảng 40 phút là hạn chế đã biết; câu 2 (b) chấp nhận
+ảnh có số điện thoại, ghi hạn chế; câu 3 Duyệt bước 5 PB40: đặt MEDIA_PUBLIC_BASE_URL trên project vnre-data-api và triển khai lại».
+Thẻ: `the-buoc-4-5.html`.
+
+| Mục | Số thật |
+|---|---|
+| Trước khi đặt | ảnh chụp tên biến production (không giá trị) `~/onehub-backups/cloud/truoc-pb40-buoc5-20261219T000920Z.json`: 4 tên, chưa có `MEDIA_PUBLIC_BASE_URL`; bản gắn vnre.io dựng 15/12 02:49Z từ kho công khai `2aca8a988f0a` (VNRE Data API 0.2.0), đã có `soAnh` đọc `media_public` |
+| Giá trị | gốc https của thùng `anh-tin` (`…/storage/v1/object/public/anh-tin/`), qua luật `goc()` (https, không query, kết thúc `/`); URL dựng cùng host; ảnh mẫu của tờ ghép mang đúng gốc này, trả `200 image/webp` |
+| Lệnh áp | `vercel env add MEDIA_PUBLIC_BASE_URL production --project vnre-data-api` (giá trị qua stdin) lúc 00:09:54Z → `vercel redeploy <bản gắn vnre.io> --target production` — dựng lại đúng mã đang chạy, không mã mới |
+| Sau áp | danh sách biến 5 tên, có `MEDIA_PUBLIC_BASE_URL` (Production); bản mới Ready 00:10:25Z, gắn vnre.io và www.vnre.io |
+| Kiểm bản chạy | `bash data-api/scripts/kiem-ban-chay.sh https://vnre.io 0.2.0`: `/health` 200 version 0.2.0 · `/v1/markets` không khoá 401 (thoát 0); `/v1/listings` không khoá 401 |
+| Cách lùi | `vercel rollback <bản dựng 15/12>` (không dựng lại), hoặc `vercel env rm MEDIA_PUBLIC_BASE_URL production --project vnre-data-api` rồi triển khai lại; không đụng dữ liệu |
+| Chưa đo | API trả `media` khác null bằng khoá thật — AC-8, bước 6, cần lời riêng |
+
+Hạn chế đã biết ghi ở bước này (Mạnh nhận 19/12): đồng bộ ảnh lên cloud chậm tới khoảng 40 phút; khoảng 3,3% ảnh công khai (95%:
+1,3–8,3%, mẫu 4/120) in sẵn số điện thoại người bán và đi cho mọi lớp khoá, ngoài hạn mức liên hệ.
