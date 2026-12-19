@@ -1,0 +1,60 @@
+{
+  "khoa": {
+    "khach": "092d7fe4-8216-4549-a39f-e09ad96afdce",
+    "thoa_thuan": "e9e37587-b850-4a98-af98-2ad6a63af3a0",
+    "khoa_id": "1fb0d07e-e95a-4176-b70c-6a0aaba03e87",
+    "lop": [
+      "L0",
+      "L1",
+      "L2"
+    ],
+    "het_han": "2026-12-26T03:28:06.019Z",
+    "cap_luc": "2026-12-19T03:28:07.436Z"
+  },
+  "do": {
+    "luc": "2026-12-19T03:29:29.144Z",
+    "lop": [
+      "L0",
+      "L1",
+      "L2"
+    ],
+    "moi_truong": "live",
+    "ket_qua": {
+      "sale": {
+        "tong": 91603,
+        "tin_trang": 1600,
+        "s03": 100,
+        "co_anh_api": 58,
+        "ty_le_api": 58,
+        "co_anh_cloud": 58,
+        "ty_le_ky_vong": 58,
+        "thieu": 0,
+        "thua": 0,
+        "khac_s03_co_anh": 0
+      },
+      "rent_lt": {
+        "tong": 137426,
+        "tin_trang": 1600,
+        "s03": 104,
+        "co_anh_api": 46,
+        "ty_le_api": 44.2,
+        "co_anh_cloud": 46,
+        "ty_le_ky_vong": 44.2,
+        "thieu": 0,
+        "thua": 0,
+        "khac_s03_co_anh": 0
+      }
+    },
+    "url_thu": {
+      "dat": 20,
+      "tong": 20
+    },
+    "loi_goi_api": 17,
+    "loi": 0
+  },
+  "thu_hoi": {
+    "luc": "2026-12-19T03:29:37.900Z",
+    "thu_hoi": true,
+    "khach": "disabled"
+  }
+}

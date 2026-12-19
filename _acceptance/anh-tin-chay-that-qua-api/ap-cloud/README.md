@@ -12,7 +12,7 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 3b | Lượt đủ `--dich supabase` trên DB chung theo trần đã duyệt — lời này phủ luôn bước 4 | đã áp 18/12 theo lời Mạnh (trần 1,5 USD; lời chạy nốt nhận ô thuê khoảng 77%): 4 khe 06:26Z → 16:17Z, 10.650 tin, 7.823 ảnh công khai, 0,8164 USD; E5 thuê 76,9% · bán 76,6%; tờ ghép đạt |
 | 4 | Sync tự chép `media_public` lên cloud trong ≤ 15 phút sau 3b (kiểm sau của 3b) | sync 16:31Z → 16:41Z, leak gate PASS; cloud 7.823 = máy thu 7.823, khoá đúng khuôn, host nguồn 0; **giờ đỏ**: 23,7 phút > 15 (nhịp sync 30 phút) — Mạnh nhận cận khoảng 40 phút là hạn chế đã biết (19/12, sổ dòng 14) |
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | đã áp 19/12 00:09:54Z theo lời Mạnh; triển khai lại bản đang chạy, bản mới Ready 00:10:25Z, gắn vnre.io; kiểm bản chạy đạt — API trả ảnh đo ở bước 6 |
-| 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | lệnh đo đã viết, test thuần 7/7; chờ lời riêng của Mạnh (thẻ `the-buoc-6.html`) |
+| 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | đã đo 19/12 theo lời Mạnh (sổ dòng 17): khoá L0–L2 cấp 03:28Z, đo dưới s4 **ĐẠT** — bán 58/100 tin S03 có ảnh (58,0%) = kỳ vọng 58,0%, thuê 46/104 (44,2%) = kỳ vọng 44,2%; 20/20 webp; host nguồn 0; khoá đã thu hồi, `/v1/me` khoá cũ 401 |
 
 ## Bước 1 — DDL `media_public` + quyền `sync_swap`
 
@@ -464,3 +464,18 @@ Lệnh: `ap-cloud/buoc-6.mjs` (test thuần `buoc-6.test.mjs`, 7/7; phá thử b
 
 Lối khác (không ghi cloud): Mạnh tự đặt khoá nội bộ đang có vào biến `VNRE_API_KEY` rồi chạy `do`; khoá ấy có L3 nên phản hồi chở liên
 hệ người bán vào bộ nhớ lượt đo (lệnh không in, không lưu). Máy khuyên khoá mới L0–L2.
+
+### Bước 6 — số thật (19/12, lời Mạnh sổ dòng 17)
+
+| Thứ | Chạy thử (dự kiến) | Thật |
+|---|---|---|
+| Khoá | nội bộ L0–L2, 200 gọi/ngày, 0 liên hệ, hạn 7 ngày | cấp 03:28:06Z, đọc lại cloud: `internal`, L0,L1,L2, 200, 0, hết hạn 26/12 03:28Z, họ `vnre_live`; khoá thô chỉ ở tệp 600, không in |
+| `/v1/me` | môi trường live | live, lớp L0,L1,L2 |
+| Bán, 1.600 tin | ~113 S03, ~59 có ảnh (52,4%) | 100 S03, **58 có ảnh qua API (58,0%)**, kỳ vọng cloud 58 (58,0%), thiếu 0, thừa 0 |
+| Thuê, 1.600 tin | ~98 S03, ~49 có ảnh (50,1%) | 104 S03, **46 có ảnh qua API (44,2%)**, kỳ vọng cloud 46 (44,2%), thiếu 0, thừa 0 |
+| URL ảnh | mọi URL đúng gốc thùng, 0 host nguồn, 20/20 webp | 0 lỗi gốc, 0 host nguồn (soát 144 chuỗi từ máy thu), tin không phải S03 có ảnh 0, 20/20 trả 200 `image/webp` |
+| Lời gọi API | 17 | 17 |
+| Thu hồi | `revoked_at`, khách disabled, xoá tệp | đạt; tệp khoá đã xoá; `/v1/me` bằng khoá cũ trả 401 |
+
+Chi tiết từng ô ở `luot-6.json`. Khoá s4 giữ 03:28Z → nhả ngay sau lượt đo. Ba dòng khách, thoả thuận, khoá còn trên cloud ở trạng thái
+tắt (không xoá).
