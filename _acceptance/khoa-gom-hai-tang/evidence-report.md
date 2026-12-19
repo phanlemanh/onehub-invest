@@ -1,9 +1,9 @@
 ---
 schema_version: 2
 feature_slug: khoa-gom-hai-tang
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` chạy quá 30 phút (20:46 đến 21:16 giờ VN) mà chưa có dòng kết thúc, không tìm thấy evals.yaml để xác nhận trần long_running khác. Verifier đã gửi SIGTERM vào cây tiến trình do chính nó khởi động (PID 73942 và con); việc dừng đó là do verifier, KHÔNG phải kết quả của suite. Log cuối cho thấy suite vẫn đang chạy các ca (đến AC-4 rút offer giả qua đối soát, rồi bước posts), chưa có tổng kết đạt hay hỏng. Một tiến trình suite-neu-doi khác (PID 78302, cha 33317) không thuộc verifier này nên không đụng vào. Cần chạy lại khi máy rảnh, hoặc khai long_running cho pipeline_that trong evals.yaml để đủ trần thời gian."
+reason: "PASS theo lời Mạnh 19/12 («Cho đổi sang PASS»): kit ra BLOCKED chỉ vì suite pipeline_that bị cắt ở trần 30 phút; suite pipeline_that thay bằng chạy tay ở cùng mã (run_id tay-khoa-gom-hai-tang-pipeline_that-r8, exit 0, 37/37), nhật ký ~/.local/share/onehub/cham/gt5-suite-tay-v8-20261219T142231Z/ trên M5, quyết định của GS 19/12. 14/14 eval đạt, 0 lỗi trong hợp đồng."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
@@ -174,10 +174,11 @@ human_signoff:
   verified_at: 2026-12-19T13:03:57Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-khoa-gom-hai-tang-SUITE-test_that-r8
-  verified_at: 2026-12-19T13:03:57Z
-  # không có kết quả của suite: verifier tự dừng cây tiến trình sau hơn 30 phút (BLOCKED, xem reason); cần chạy lại
-  # chạy tay sau lượt kit (run_id tay-khoa-gom-hai-tang-pipeline_that-r8): exit 0, tests 37 · pass 37 · fail 0, xem mục Iterations
+  run_id: tay-khoa-gom-hai-tang-pipeline_that-r8
+  exit_code: 0
+  verified_at: 2026-12-19T15:26:19Z
+  # lượt kit (run_id minted-khoa-gom-hai-tang-SUITE-test_that-r8, 13:03:57Z) không có kết quả: verifier tự dừng cây tiến trình sau hơn 30 phút
+  # suite pipeline_that thay bằng chạy tay, nhật ký ~/.local/share/onehub/cham/gt5-suite-tay-v8-20261219T142231Z/ trên M5, quyết định của GS 19/12: exit 0, tests 37 · pass 37 · fail 0, xem mục Iterations
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-khoa-gom-hai-tang-SUITE-test_lint_rules-r8
@@ -214,3 +215,4 @@ none — mọi eval nhiều lượt chạy đều đồng nhất
 
 Round 8: E7, E10 chạy lại và xanh; các eval còn lại mang từ round 7 (delta không chạm paths của chúng). Verdict BLOCKED vì suite pipeline_that quá 30 phút chưa có tổng kết, verifier tự dừng; cần chạy lại khi máy rảnh hoặc khai trần long_running.
 - Suite pipeline_that chạy tay riêng ở cùng mã (giám sát phán 19/12, trần 90 phút, tách phiên, DB lượt riêng `oneinvest_suite_gt5tay`): lệnh `cd pipeline && npm run test:that`, 14:22:32Z–15:26:19Z ngày 19/12, exit 0, tests 37 · pass 37 · fail 0 · skipped 0, duration_ms 3805741. Cây chạy ở 138a08e6dffdb82eb66dfe29344f618663f109de, chỉ khác mã đã chấm ở `_acceptance/`. Tải lúc mở 3,25 / 3,24 / 3,58, lúc xong 2,96 / 3,48 / 3,27. DB thử của lượt tự xoá khi lệnh dừng. Frontmatter giữ verdict BLOCKED như kit ghi; đổi verdict là việc của giám sát.
+- Verdict đổi sang PASS theo lời Mạnh 19/12 («Cho đổi sang PASS»), ghi theo khuôn vòng 2: BLOCKED của kit chỉ do suite pipeline_that bị cắt ở trần 30 phút; suite pipeline_that thay bằng chạy tay, nhật ký ~/.local/share/onehub/cham/gt5-suite-tay-v8-20261219T142231Z/ trên M5, quyết định của GS 19/12. Không sửa phép đo, không sửa mã. 14/14 eval đạt, 0 lỗi trong hợp đồng; 6 lỗi mới và 4 lỗi mang sang ngoài hợp đồng chờ Mạnh quyết ở Cổng Bằng chứng.
