@@ -22,7 +22,7 @@
 - Không sửa migration đã commit; số migration mới do GS cấp lúc mở S3 (ghi `<NNN>` trong kế hoạch).
 - Không chạy test chạm DB :5433 trên Mac mini khi không giữ s4; suite chạy trên DB lượt (`db/db-thu.sh … --chay`) hoặc trên M5.
 - DDL cloud và lượt đẩy đầu chỉ chạy sau lời riêng của Mạnh (Hỏi-4), theo `ap.md`, từ `main`, sau khi PR gộp và Cổng Bằng chứng ký.
-- Ba tệp dùng chung với NG7 (`app/src/lib/ops/people-loc.ts`, `app/src/components/ops/people/people-content.tsx`, `person-content.tsx`): NG5 sửa trước, nhát sửa nhỏ (vế `VERCEL`, nguồn dữ liệu cloud); NG7 chỉ chạm ba tệp sau khi NG5 vào main (GS phán 19/12).
+- Ba tệp `app/src/lib/ops/people-loc.ts`, `app/src/components/ops/people/people-content.tsx`, `person-content.tsx` thuộc vùng NG5 (GS 19/12: NG7 tạm không mở, không còn ai tranh); nhát sửa vẫn nhỏ (vế `VERCEL`, nguồn dữ liệu cloud).
 - Chữ UI tiếng Việt, nhãn theo `CONTEXT.md`; component theo luật ReUI (`LocalOnlyAlert` có sẵn, không tự vẽ).
 
 ## Review Focus
@@ -38,7 +38,7 @@
 - `git diff <merge-base cũ>..origin/main -- app/src/lib/ops/people*.ts app/src/components/ops/people pipeline/sync-cloud.mjs` rỗng, hoặc đọc lại từng đoạn đổi và sửa tên hàm trong kế hoạch.
 - Cột của `sale_offers`, `offer_registry_link` trên máy thu khớp mục «Điểm nối» dưới (một câu `information_schema` chỉ đọc, giữ s4 hoặc trên M5).
 - Số migration kế: hỏi GS một dòng, kèm sha.
-- NG7 chưa vào main với ba tệp dùng chung; nếu đã vào thì báo GS trước khi sửa.
+- Có hàng nào khác đã vào main chạm `app/src/lib/ops/people*.ts` hay `app/src/components/ops/people`; có thì đọc lại đoạn đổi trước khi sửa.
 
 ## Điểm nối (đọc 19/12 trên main `e22d855dc` gộp main)
 
@@ -58,7 +58,7 @@
 | 2 Sáu bảng Người trong sync | E2, E3, E8 | 1 (tên view) | false |
 | 3 Bộ soát bốn vế | E4, E8 | 2 (cùng tệp) | false |
 | 4 DDL cloud + `ap.md` | E5 | 2 (`CLOUD_ALLOW`) | false |
-| 5 Câu đọc hai nơi + hai component | E6, E10, E11 | 1 | false (ba tệp chung NG7: sửa trước NG7) |
+| 5 Câu đọc hai nơi + hai component | E6, E10, E11 | 1 | false |
 | 6 Lượt khô và đo hai phía | E7, E9 | 2, 3 | false |
 | 7 Hồi quy + kiểm module | E8 | 1–6 | false |
 
@@ -140,7 +140,7 @@ Task 1 và Task 5 chạy song song được nếu cần; còn lại tuần tự 
 **Files:**
 - Create: `app/src/lib/ops/people-nguon.ts`
 - Modify: `app/src/lib/ops/people.ts`, `app/src/lib/ops/people-ho-so.ts`, `app/src/lib/ops/people-loc.ts`
-- Modify (vùng NG7, GS cho NG5 sửa trước): `app/src/components/ops/people/people-content.tsx:34`, `app/src/components/ops/people/person-content.tsx:16`, và component vẽ vùng nhận cờ `chiMayThu` (tên tệp chốt lúc S3, nhắn GS trước khi sửa)
+- Modify: `app/src/components/ops/people/people-content.tsx:34`, `app/src/components/ops/people/person-content.tsx:16`, và component vẽ vùng nhận cờ `chiMayThu` (tên tệp chốt lúc S3)
 - Test: `app/tests/danh-ba-nguoi-len-cloud.test.tsx`
 
 **Interfaces:**
