@@ -1,1 +1,1 @@
-{"feature_plain":"Khi bật, mỗi tin S03 trên cổng ứng với đúng một căn: bài đăng lại của cùng người về cùng căn gộp thành một tin, còn bài về hai căn khác nhau thì không bị gộp nhầm."}
+{"feature_plain":"Khi đọc tin S03, máy gom các bài cùng một người đăng cùng một nội dung thành một tin, và chỉ nối hai tin khi khớp cả người đăng, loại bán/thuê, số phòng, diện tích, phân khu và mã toà/căn — để một căn không hiện thành nhiều tin trùng."}
