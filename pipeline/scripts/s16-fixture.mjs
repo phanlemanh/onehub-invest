@@ -68,7 +68,7 @@ export async function moiDuLieu(c, { s08 = true, s16 = true } = {}) {
     for (const n of [1, 2]) {
       const k = `bld_${String(900 + n).padStart(26, "0")}`;
       await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-                     VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [k, a]);
+                     VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [k, a]);
       await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ten', 'QD1', 'S08')`, [k]);
     }
   }

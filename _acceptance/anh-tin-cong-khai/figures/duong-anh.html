@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường một ảnh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1440px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub { font-size: 0.875rem; color: var(--color-muted); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1100px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · anh-tin-cong-khai · duong-anh</p>
+    <h1>Đường một ảnh: kho thô → cloud</h1>
+    <p class="sub">AC-2 → AC-8 · năm câu Hỏi gắn đúng chỗ rẽ; dòng đậm trong ô Hỏi là khuyến nghị</p>
+
+    <svg viewBox="0 0 1424 688" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Đường nối ô Hỏi (chấm, không mũi tên) ============ -->
+      <line x1="104" y1="112" x2="104" y2="200" stroke="#636b80" stroke-width="1" stroke-dasharray="2,3"/>
+      <line x1="712" y1="112" x2="712" y2="172" stroke="#636b80" stroke-width="1" stroke-dasharray="2,3"/>
+      <line x1="920" y1="112" x2="920" y2="200" stroke="#636b80" stroke-width="1" stroke-dasharray="2,3"/>
+      <line x1="1320" y1="112" x2="1320" y2="200" stroke="#636b80" stroke-width="1" stroke-dasharray="2,3"/>
+      <line x1="712" y1="480" x2="712" y2="520" stroke="#636b80" stroke-width="1" stroke-dasharray="2,3"/>
+
+      <!-- ============ Mũi tên (vẽ trước nút) ============ -->
+      <line x1="184" y1="252" x2="222" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="384" y1="252" x2="422" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="584" y1="252" x2="622" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Cổng → qua -->
+      <line x1="800" y1="252" x2="838" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="1000" y1="252" x2="1038" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="1200" y1="252" x2="1238" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Cổng → loại → sổ kiểm -->
+      <line x1="712" y1="332" x2="712" y2="398" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Sổ kiểm → ảnh kế (quay lại Chọn ảnh) -->
+      <path d="M 632 440 L 312 440 Q 304 440 304 432 L 304 306" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <!-- media_public → lệnh đo -->
+      <line x1="1120" y1="304" x2="1120" y2="398" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <!-- Sổ kiểm → lệnh đo -->
+      <line x1="792" y1="440" x2="1038" y2="440" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+      <!-- Nhãn mũi tên -->
+      <rect x="804" y="228" width="32" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="820" y="240" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">QUA</text>
+
+      <rect x="720" y="352" width="40" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="740" y="364" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">LOẠI</text>
+
+      <rect x="408" y="416" width="120" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="468" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ẢNH KẾ · ≤ 3/TIN</text>
+
+      <rect x="896" y="416" width="40" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="916" y="428" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ĐỌC</text>
+
+      <rect x="1128" y="344" width="40" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="1148" y="356" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ĐỌC</text>
+
+      <!-- ============ Nút đường chính ============ -->
+      <!-- N1 Kho thô (đầu vào) -->
+      <rect x="24" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="24" y="200" width="160" height="104" rx="6" fill="rgba(79,93,117,0.10)" stroke="#636b80" stroke-width="1"/>
+      <rect x="32" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(99,107,128,0.40)" stroke-width="0.8"/>
+      <text x="50" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">VÀO</text>
+      <text x="104" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ảnh tin trong kho thô</text>
+      <text x="104" y="268" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">S03 có tệp</text>
+      <text x="104" y="284" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">S06 chưa có tệp</text>
+
+      <!-- N2 Chọn ảnh -->
+      <rect x="224" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="224" y="200" width="160" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="232" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="250" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AC-2</text>
+      <text x="304" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chọn ảnh</text>
+      <text x="304" y="268" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">thứ tự nhỏ nhất có tệp</text>
+      <text x="304" y="284" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">xét tối đa 3 ảnh mỗi tin</text>
+
+      <!-- N3 Ảnh thu nhỏ -->
+      <rect x="424" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="424" y="200" width="160" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="432" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="450" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AC-3</text>
+      <text x="504" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ảnh thu nhỏ</text>
+      <text x="504" y="268" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">WebP 480 px</text>
+      <text x="504" y="284" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">xoá EXIF · tên ngẫu nhiên</text>
+
+      <!-- Cổng ảnh (quyết định, tiêu điểm) -->
+      <polygon points="712,172 800,252 712,332 624,252" fill="#f5f5f5"/>
+      <polygon points="712,172 800,252 712,332 624,252" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="696" y="192" width="32" height="16" rx="2" fill="transparent" stroke="rgba(235,108,54,0.50)" stroke-width="0.8"/>
+      <text x="712" y="204" fill="#ba4513" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.04em">AC-4</text>
+      <text x="712" y="230" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Cổng ảnh</text>
+      <text x="712" y="250" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">giấy tờ?</text>
+      <text x="712" y="266" fill="#2d3142" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">lộ dấu nguồn?</text>
+      <text x="712" y="284" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">model chỉ loại</text>
+
+      <!-- N5 Đẩy thùng -->
+      <rect x="840" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="840" y="200" width="160" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="848" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="866" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AC-5</text>
+      <text x="920" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đẩy thùng công khai</text>
+      <text x="920" y="268" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">đẩy xong mới ghi</text>
+      <text x="920" y="284" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">lỗi → xét lại lượt sau</text>
+
+      <!-- N6 media_public (bảng) -->
+      <rect x="1040" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="1040" y="200" width="160" height="104" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="1048" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+      <text x="1066" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AC-1</text>
+      <text x="1120" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bảng ánh xạ</text>
+      <text x="1120" y="264" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">media_public</text>
+      <text x="1120" y="280" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">khoá ngẫu nhiên</text>
+      <text x="1120" y="294" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">không URL nguồn</text>
+
+      <!-- N7 Cloud -->
+      <rect x="1240" y="200" width="160" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="1240" y="200" width="160" height="104" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <rect x="1248" y="208" width="36" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="1266" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AC-6</text>
+      <text x="1320" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Cloud</text>
+      <text x="1320" y="268" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">→ PB4 API</text>
+      <text x="1320" y="284" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">vòng 2: thẻ tin Invest</text>
+
+      <!-- ============ Hàng dưới ============ -->
+      <!-- Sổ kiểm -->
+      <rect x="632" y="400" width="160" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="632" y="400" width="160" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <text x="712" y="428" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Sổ kiểm ảnh</text>
+      <text x="712" y="446" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle">media_anh_kiem</text>
+      <text x="712" y="464" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">ở máy thu, lý do loại</text>
+
+      <!-- Lệnh đo -->
+      <rect x="1040" y="400" width="160" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="1040" y="400" width="160" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="1048" y="408" width="56" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="1076" y="420" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.04em">AC-7 · 8</text>
+      <text x="1120" y="440" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Lệnh đo (chỉ đọc)</text>
+      <text x="1120" y="456" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">do-anh-cong-khai.mjs</text>
+      <text x="1120" y="472" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">tỉ lệ · lý do · 0 host</text>
+
+      <!-- ============ Ô Hỏi (Cổng Phạm vi) ============ -->
+      <!-- Hỏi-2 -->
+      <rect x="24" y="40" width="184" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="24" y="40" width="184" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="36" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.08em">HỎI-2 · TẢI ẢNH S06</text>
+      <text x="36" y="82" fill="#2d3142" font-size="10" font-weight="600" font-family="'Geist', sans-serif">A · giao ZCode, theo nấc</text>
+      <text x="36" y="100" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">B · chỉ S03 (không đạt 80%)</text>
+
+      <!-- Hỏi-3 -->
+      <rect x="620" y="40" width="184" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="620" y="40" width="184" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="632" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.08em">HỎI-3 · ẢNH LỘ DẤU NGUỒN</text>
+      <text x="632" y="82" fill="#2d3142" font-size="10" font-weight="600" font-family="'Geist', sans-serif">A · loại, đo trên mẫu</text>
+      <text x="632" y="100" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">B · che dải chữ</text>
+
+      <!-- Hỏi-1 -->
+      <rect x="828" y="40" width="184" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="828" y="40" width="184" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="840" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.08em">HỎI-1 · THÙNG + DDL CLOUD</text>
+      <text x="840" y="82" fill="#2d3142" font-size="10" font-weight="600" font-family="'Geist', sans-serif">A · Supabase, lượt đầu S03</text>
+      <text x="840" y="100" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">B · thùng ngoài (R2…)</text>
+
+      <!-- Hỏi-4 -->
+      <rect x="1216" y="40" width="184" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="1216" y="40" width="184" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="1228" y="60" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.08em">HỎI-4 · MẶT API</text>
+      <text x="1228" y="82" fill="#2d3142" font-size="10" font-weight="600" font-family="'Geist', sans-serif">A · có, PB4 trả URL ảnh</text>
+      <text x="1228" y="100" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">B · chỉ cổng Invest</text>
+
+      <!-- Hỏi-5 -->
+      <rect x="620" y="520" width="184" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="620" y="520" width="184" height="72" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="632" y="540" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.08em">HỎI-5 · SỔ KIỂM LÊN CLOUD</text>
+      <text x="632" y="562" fill="#2d3142" font-size="10" font-weight="600" font-family="'Geist', sans-serif">A · chỉ máy thu (vòng 1)</text>
+      <text x="632" y="580" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">B · lên cloud cho Ops</text>
+
+      <!-- ============ Chú giải ============ -->
+      <line x1="24" y1="624" x2="1400" y2="624" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="24" y="648" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+
+      <rect x="24" y="660" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="56" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Bước</text>
+
+      <polygon points="128,666 140,660 152,666 140,672" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="160" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Cổng ảnh (chỉ loại)</text>
+
+      <rect x="272" y="660" width="24" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <text x="304" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Bảng</text>
+
+      <rect x="364" y="660" width="24" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#636b80" stroke-width="1"/>
+      <text x="396" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Đầu vào</text>
+
+      <rect x="468" y="660" width="24" height="12" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="500" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Câu hỏi Cổng Phạm vi — dòng đậm là khuyến nghị</text>
+
+      <line x1="764" y1="666" x2="792" y2="666" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="800" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Ảnh đi tiếp</text>
+
+      <line x1="884" y1="666" x2="912" y2="666" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <text x="920" y="670" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Quay lại / chỉ đọc</text>
+    </svg>
+  </div>
+</body>
+</html>

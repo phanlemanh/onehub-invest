@@ -22,6 +22,9 @@ delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 
 delete process.env.LISTING_KEY_SECRET;
+// DN4: /v1/properties đọc bản chiếu (view 173) — khoá HMAC thử cho route và view, đặt trước khi import client.
+const { datKhoaThu, lamTuoiTheoToa, tenTinh } = await import("./ban-chieu-db.js");
+datKhoaThu();
 const { createHmac } = await import("node:crypto");
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -298,15 +301,20 @@ test("DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02"
   // Tên bảng nguồn trong chuỗi nháy đơn đúng bằng định danh đã biết (lưới tên nguồn PB5).
   const tienToS02 = 'airdna_listings'.slice(0, -"listings".length);
   const loi: string[] = [];
+  // DN8: sau 175 registry_units là bảng tĩnh — chọn toà theo luật tính (v_chieu_units), rồi làm tươi dòng của đúng toà ấy.
+  const ru = await tenTinh(sql, "registry_units");
   const { rows } = await sql(
-    `SELECT b.upi, b.building_key, (SELECT u.unit_key FROM units u WHERE u.building_key = b.building_key AND u.status = 'active' LIMIT 1) AS unit_key,
+    // DN4: chọn toà trong bản chiếu (view 173) — toà L4 không có ở đó nên route trả 404 cho nó.
+    `SELECT b.universal_property_id AS upi, b.building_key,
+            (SELECT u.unit_key FROM ${ru} u WHERE u.building_key = b.building_key AND u.status = 'active' LIMIT 1) AS unit_key,
             CASE n.node_type WHEN 'project' THEN n.id ELSE n.parent_id END AS du_an
-       FROM buildings b JOIN asset_nodes n ON n.id = b.region_node_id
-      WHERE b.status = 'active' AND EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active')
+       FROM registry_buildings b JOIN asset_nodes n ON n.id = b.region_node_id
+      WHERE EXISTS (SELECT 1 FROM ${ru} u WHERE u.building_key = b.building_key AND u.status = 'active')
       LIMIT 1`,
   );
   assert.ok(rows[0], "DRL-PB6 DB thử không có toà nào có căn — ca rỗng nghĩa");
   const t = rows[0];
+  await lamTuoiTheoToa(sql, [String(t.building_key)]);
   const U = encodeURIComponent(String(t.upi));
   const cau: string[] = [];
   for (const d of [`/v1/properties/${U}`, `/v1/properties/${U}/units/${t.unit_key}`, `/v1/properties?project=${t.du_an}`,

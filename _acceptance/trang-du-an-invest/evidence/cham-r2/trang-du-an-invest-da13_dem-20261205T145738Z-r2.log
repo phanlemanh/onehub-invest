@@ -1,0 +1,14 @@
+đạt số dòng view = câu đếm độc lập: {"view":417,"dem":417}
+đạt cùng tập nút: {"chi_view":[],"chi_dem":[]}
+đạt trong ±5% của đích Hỏi-2 (417): 417 (lệch 0.0%)
+vế (a) theo căn cứ | câu đếm | Coverage 04/12
+  s08_the_luat | 89 | 154
+  s09_the_luat | 12 | 14
+  s06_the_luat | 333 | 334
+  khac_the_luat | 0 | —
+  noi_tay | 2 | 2
+  s08_links | 2 | 2
+đạt chữ tiến độ S08, trạng thái bán S09 đều có dòng ánh xạ (chữ lạ = 0): 13 chữ tiến độ, 1 chữ trạng thái bán
+đạt tin mỗi dự án qua bộ nạp thật = câu đếm (bán/thuê): 417 dự án, 10106 tin, 2858938 ms
+đạt đối chứng đột biến: bỏ tin gắn mức toà thì lệch: 2/2 dự án có tin gắn mức toà lệch
+đạt mọi mục

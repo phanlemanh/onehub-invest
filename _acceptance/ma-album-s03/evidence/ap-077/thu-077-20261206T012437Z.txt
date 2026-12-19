@@ -1,0 +1,15 @@
+== DB máy thu oneinvest (chỉ đọc) 2026-12-06T01:24:37Z
+cột album_meta có sẵn: 0
+dòng stg_zalo_posts: 345216
+cỡ DB: 9233 MB · cỡ bảng: 259 MB
+mẫu: 48a4e7c736e0e36787f64d3b245ad894 1796453274
+== bản chép oneinvest_suite_ap077_79007
+trước: cột=0 dòng=339344
+áp lần 1: mã 0, 60 ms
+NOTICE:  column "album_meta" of relation "stg_zalo_posts" already exists, skipping
+áp lần 2: mã 0, 53 ms
+sau: jsonb|YES dòng=339344 có_album_meta=0
+chú thích cột: ma-album-s03: khoá album từ extension kênh S03 (group_la
+lùi: mã 0, 57 ms; cột sau lùi=0 dòng=339344
+áp lại sau lùi: mã 0; cột=1
+== xong mã 0, 12 s (gồm chép bản mẫu) 2026-12-06T01:24:49Z

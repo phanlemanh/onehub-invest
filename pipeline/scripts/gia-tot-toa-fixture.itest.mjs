@@ -64,7 +64,7 @@ let nToa = 0;
 /** Một toà danh bạ dưới nút vùng `vung`. Trả { bk, upi }. */
 export async function toa(c, vung) {
   const bk = khoa("bld", ++nToa);
-  const upi = `urn:onehub:upi:1:VN:VN-HN:${bk}`;
+  const upi = `urn:vnre:upi:1:VN:VN-HN:${bk}`;
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
                  VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`, [bk, vung, upi]);
   return { bk, upi };

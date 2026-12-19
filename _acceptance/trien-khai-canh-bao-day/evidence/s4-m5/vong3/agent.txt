@@ -1,0 +1,15 @@
+$ node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:37:06Z · tải 6.97/10.41
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/vh1b-r3-20261204T173256Z/agent.log)
+✔ VLM-AC-6 cờ: thiếu --model hoặc ngoài hai model thì lỗi (qwen không còn được duyệt); tên model ghi sổ phân biệt hai model; model nào cũng có cờ Gateway (0.505209ms)
+✔ VL-AC-5 route bỏ đề xuất property_type 'unknown'; nhận năm loại còn lại (0.687709ms)
+✔ VL-AC-5 prompt enrich-text giữ byte chuỗi enum property_type (0.126375ms)
+ℹ tests 432
+ℹ suites 0
+ℹ pass 431
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 273119.808292
+__EXIT=0 · 281s

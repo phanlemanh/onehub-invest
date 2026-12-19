@@ -1,0 +1,82 @@
+[
+ {
+  "anh": "E8-01-rong-owner-1440.png",
+  "mo_ta": "owner, chưa có khách: lời «Chưa có khách API nào» + nút «Thêm khách»",
+  "luc": "2026-12-04T21:58:58.222Z"
+ },
+ {
+  "anh": "E8-02-dialog-them-khach-1440.png",
+  "mo_ta": "Dialog «Thêm khách» đã điền (dữ liệu giả)",
+  "luc": "2026-12-04T21:59:03.844Z"
+ },
+ {
+  "anh": "E8-03-loi-ghi-1440.png",
+  "mo_ta": "lỗi ghi (bảng audit tạm đổi tên trên cụm; route trả 500 theo console): hộp vẫn mở, chữ đã nhập giữ nguyên; không thấy toast trong ảnh",
+  "luc": "2026-12-04T21:59:08.739Z"
+ },
+ {
+  "anh": "E8-04-dialog-khoa-moi-1440.png",
+  "mo_ta": "Dialog khoá mới: khoá (che trong ảnh), nút «Chép khoá», câu «Khoá chỉ hiện lần này»",
+  "luc": "2026-12-04T21:59:14.193Z"
+ },
+ {
+  "anh": "E8-05-co-khach-1440.png",
+  "mo_ta": "owner, có hai khách: ô đếm, bảng, badge trạng thái, lượt hôm nay",
+  "luc": "2026-12-04T21:59:23.635Z"
+ },
+ {
+  "anh": "E8-06-sheet-owner-1440.png",
+  "mo_ta": "Sheet chi tiết (owner): thoả thuận, khoá, nút cấp, xoay, thu hồi, sửa thoả thuận, tắt khách",
+  "luc": "2026-12-04T21:59:27.069Z"
+ },
+ {
+  "anh": "E8-07-alert-thu-hoi-1440.png",
+  "mo_ta": "AlertDialog «Thu hồi khoá?»",
+  "luc": "2026-12-04T21:59:29.970Z"
+ },
+ {
+  "anh": "E8-08-co-khach-390.png",
+  "mo_ta": "khổ 390, owner, có khách",
+  "luc": "2026-12-04T21:59:39.170Z"
+ },
+ {
+  "anh": "E8-09-sheet-owner-390.png",
+  "mo_ta": "khổ 390, Sheet chi tiết",
+  "luc": "2026-12-04T21:59:42.570Z"
+ },
+ {
+  "anh": "E8-10-dialog-them-khach-390.png",
+  "mo_ta": "khổ 390, Dialog «Thêm khách» (form trắng khi mở lại)",
+  "luc": "2026-12-04T21:59:46.425Z"
+ },
+ {
+  "anh": "E8-11-loi-doc-1440.png",
+  "mo_ta": "lỗi đọc (một cột tạm đổi tên trên cụm): Alert + «Thử lại»",
+  "luc": "2026-12-04T21:59:54.690Z"
+ },
+ {
+  "anh": "E8-12-kho-chua-dung-1440.png",
+  "mo_ta": "kho chưa dựng (một bảng của 141 tạm đổi tên trên cụm): thông báo, không nút ghi",
+  "luc": "2026-12-04T22:00:01.152Z"
+ },
+ {
+  "anh": "E8-13-dang-tai-1440.png",
+  "mo_ta": "đang tải (bảng khách tạm bị khoá trên cụm): Skeleton theo bố cục",
+  "luc": "2026-12-04T22:00:06.098Z"
+ },
+ {
+  "anh": "E8-14-admin-1440.png",
+  "mo_ta": "đăng nhập admin: không nút «Thêm khách»",
+  "luc": "2026-12-04T22:00:15.670Z"
+ },
+ {
+  "anh": "E8-15-sheet-admin-1440.png",
+  "mo_ta": "Sheet chi tiết (admin): có «Thu hồi», «Tắt khách»; không cấp, xoay, sửa thoả thuận",
+  "luc": "2026-12-04T22:00:19.047Z"
+ },
+ {
+  "anh": "E8-16-admin-390.png",
+  "mo_ta": "khổ 390, admin",
+  "luc": "2026-12-04T22:00:25.718Z"
+ }
+]

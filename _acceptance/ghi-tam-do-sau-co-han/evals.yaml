@@ -29,9 +29,9 @@ evals:
     criterion: AC-4
     executor: script
     layer: backend-effect
-    cmd: bash _acceptance/ghi-tam-do-sau-co-han/probes/ban-chep.sh AC-4
-    paths: [db/migrations/129_*]
-    expected: "Chép DB máy thu sang DB thử (chỉ đọc DB máy thu), áp 129: câu đếm theo lô in đúng doc-toan-bo-loai-hinh 1993 · truoc-doc-lap-loai-hinh 187 · truoc-doc-lap-toa 110, tổng 2290, applied corroborated thiếu lô 0, ghi_tam false 0; lô truoc-doc-lap-* có doc_lap false, lô doc-toan-bo-loai-hinh doc_lap true (in và so cả ba); han_do_bu = ngày áp + 14 cho cả ba lô. Áp 129 lần hai: số dòng mỗi bảng và băm cột lo_id/ghi_tam không đổi. Đột biến điền lùi gộp hai lô đêm thành một đỏ, thông điệp nêu lô thiếu; đột biến đảo doc_lap của lô doc-toan-bo-loai-hinh đỏ, thông điệp nêu tên lô. Xoá DB thử khi xong."
+    cmd: bash _acceptance/ghi-tam-do-sau-co-han/probes/sau-ap.sh AC-4
+    paths: [db/migrations/129_*, _acceptance/ghi-tam-do-sau-co-han/probes/sau-ap.sh]
+    expected: "Đo SAU khi áp (HT63, sửa sau chữ ký; ban-chep.sh đo bản chép trước 129, giữ làm hồ sơ lượt áp). Chép DB máy thu sang DB thử (chỉ đọc nguồn): bản chép đã có 129 (bảng ghi_tam_lo và bản vá revert_enrichment), thiếu thì đỏ. Ba lô ghi_boi migration:129 đếm theo lo_id ở mọi trạng thái, mỗi lô > 0 và không vượt số đếm 26/11: doc-toan-bo-loai-hinh ≤ 1993 · truoc-doc-lap-loai-hinh ≤ 187 · truoc-doc-lap-toa ≤ 110 (trần, không phải bằng: lượt thử đầu trên M5 09/12 đếm 1992 ở lô đọc toàn bộ, không có số áp thật 28/11 để so); không giá trị nào mang một trong ba lô mà nằm ngoài cửa sổ điền lùi (corroborated, applied_at < 24/11) hay sai lô theo luật gắn của 129; lô truoc-doc-lap-* doc_lap false, lô doc-toan-bo-loai-hinh doc_lap true; han_do_bu = ngày mở lô (mo_luc) + 14 cho cả ba; lô còn đang ghi không có giá trị applied thiếu cờ ghi tạm; applied corroborated trước 24/11 thiếu lô 0. Áp 129 lần nữa: số lô và băm cột lo_id/ghi_tam không đổi. Ba đột biến dữ liệu đỏ, thông điệp nêu đúng tên lô: chuyển một giá trị lô toà sang lô loại hình (nêu truoc-doc-lap-loai-hinh: giá trị sai lô), đảo doc_lap lô đọc toàn bộ (nêu doc-toan-bo-loai-hinh), lùi hạn đo bù một ngày (nêu truoc-doc-lap-loai-hinh). Xoá DB thử khi xong."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5

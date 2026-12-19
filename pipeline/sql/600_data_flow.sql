@@ -118,6 +118,8 @@ muc AS (
          EXISTS (SELECT 1 FROM gan_can_link l WHERE l.offer_id = o.offer_id) AS unit_linked,
          EXISTS (SELECT 1 FROM truc_link l WHERE l.offer_id = o.offer_id) AS truc_khop,
          EXISTS (SELECT 1 FROM hang_toa_link l WHERE l.offer_id = o.offer_id) AS hang_toa,
+         -- DF7 (gánh ở DA14 chi-so-muc-gan): «có phường» chỉ khi khu cấp phường — tin chỉ tới tỉnh/thành không tính.
+         coalesce(/*<<<CO_PHUONG*/a.region_type = 'submarket'/*CO_PHUONG>>>*/, false) AS co_phuong,
          coalesce(/*<<<LOCATED_PENDING*/nullif(btrim(o.block_raw), '') IS NOT NULL OR o.unit_number ~* 'xx'/*LOCATED_PENDING>>>*/, false) AS ghi_toa,
          coalesce(/*<<<UNIQUE_ID*/(nullif(btrim(o.block_raw), '') IS NOT NULL AND o.unit_number !~* 'xx'
                    AND o.unit_number NOT IN ('0', '1') AND length(o.unit_number) >= 3)
@@ -136,12 +138,13 @@ offers_daily AS (
          count(*) FILTER (WHERE m.dinh_danh AND NOT m.unit_linked) AS unique_id_pending,
          count(*) FILTER (WHERE m.located AND NOT m.unit_linked) AS deep_located,
          count(*) FILTER (WHERE m.clustered AND NOT m.located AND NOT m.unit_linked) AS deep_clustered,
-         count(*) FILTER (WHERE o.area_id IS NOT NULL) AS with_ward,
+         count(*) FILTER (WHERE m.co_phuong) AS with_ward,
          count(*) FILTER (WHERE o.property_type <> 'unknown') AS with_type,
          count(*) FILTER (WHERE o.price_vnd IS NOT NULL AND o.area_m2 IS NOT NULL) AS with_price_area,
          count(*) FILTER (WHERE o.confidence = 'high') AS high_conf,
          count(*) FILTER (WHERE /*<<<COMPLETE*/o.kind IS NOT NULL AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
-                          AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL/*COMPLETE>>>*/) AS complete,
+                          AND o.price_vnd > 0 AND o.area_m2 > 0
+                          AND o.area_id IN (SELECT id FROM areas WHERE region_type = 'submarket')/*COMPLETE>>>*/) AS complete,
          count(*) FILTER (WHERE o.kind = 'sale') AS sale,
          count(*) FILTER (WHERE o.kind = 'rent_lt') AS rent_lt
   FROM sale_offers o JOIN muc m USING (offer_id)

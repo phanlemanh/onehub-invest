@@ -1,0 +1,13 @@
+✔ GT9-AC-5 ma trận trùng tin chữ: bốn ô trùng không sinh tin, tin chữ bằng lượt bỏ móc; bốn ô không trùng thành tin riêng (59382.845625ms)
+(node:29810) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ GT9-AC-5 đột biến luật so trùng trên bản sao lib, chạy qua transform: đúng ô đo cột đó đổi kết quả (302296.742792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361783.438916
+db.sh: XANH GT9-AC-5 — 2 ca đạt, 0 ca hỏng (pipeline/tests/bai-anh-thanh-tin.itest.mjs)

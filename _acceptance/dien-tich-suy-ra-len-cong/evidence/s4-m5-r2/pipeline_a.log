@@ -1,0 +1,30 @@
+$ node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
+# sha 075d8f9d15eff4fb3ff68a248d620e6677a1a5fa · bắt đầu 2026-12-05T04:55:43Z · tải 6.88/12.51 · 11:55  up 11 days, 16:59, 2 users, load averages: 6.88 12.51 14.87
+suite-neu-doi: chạy pipeline_a — đổi CONTEXT.md (+34 tệp trong vùng)
+… (cắt phần giữa)
+ℹ tests 505
+ℹ pass 483
+ℹ fail 1
+ℹ skipped 21
+ℹ duration_ms 716122.126125
+✖ failing tests:
+
+test at scripts/chia-nua.test.mjs:20:1
+✖ CN-1 hợp hai nửa bằng đúng tập tệp npm test chạy, không sót, không trùng (5.597875ms)
+  AssertionError [ERR_ASSERTION]: tệp npm test chạy mà chưa xếp vào nửa nào (thêm vào test-nua.json): scripts/gc3-ui-db.test.mjs
+  + actual - expected
+  
+  + [
+  +   'scripts/gc3-ui-db.test.mjs'
+  + ]
+  - []
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'scripts/gc3-ui-db.test.mjs' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+# xong 2026-12-05T05:09:42Z · tải lúc xong 18.53/12.03 · 12:09  up 11 days, 17:13, 2 users, load averages: 18.53 12.03 11.80
+__EXIT=1 · 839s

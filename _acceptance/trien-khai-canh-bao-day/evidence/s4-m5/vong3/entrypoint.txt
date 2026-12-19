@@ -1,0 +1,15 @@
+$ cd pipeline && node --test scripts/entrypoint-symlink.test.mjs
+# sha 482fb85c031408eca7b4484751d9248aad1b2520 · bắt đầu 2026-12-04T17:37:03Z · tải 6.97/10.41
+✔ AC-1 mười hai lối vào chạy qua symlink (2163.899ms)
+✔ AC-2 khuôn cũ câm, khuôn mới chạy (82.3485ms)
+✔ AC-3 không còn khuôn cũ (165.214625ms)
+✔ AC-4 nhập như mô-đun không chạy main (194.664917ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2653.473042
+__EXIT=0 · 3s

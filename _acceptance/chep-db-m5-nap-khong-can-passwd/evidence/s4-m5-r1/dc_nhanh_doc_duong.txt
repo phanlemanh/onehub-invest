@@ -1,0 +1,4 @@
+$ node --input-type=module -e 'const m = await import("./scripts/chep-db-sang-m5.mjs"); try { m.docCauHinh(); console.log("docCauHinh: khong nem"); } catch (e) { console.log("docCauHinh nem: " + e.message); }'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T22:51:28Z · tải 4.95/6.47
+docCauHinh: khong nem
+__EXIT=0 · 0s

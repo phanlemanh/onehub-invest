@@ -1,0 +1,110 @@
+schema_version: 1
+slug: bai-anh-thanh-tin-s03
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-1
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Cùng fixture chạy bản có móc khi tắt, khi thiếu bảng và bản bỏ móc: tin, cột, phát biểu giống hệt, sổ rỗng. Đột biến cho móc chạy khi tắt thì đỏ, thông điệp nêu offer_id lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-2
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Một bài đủ điều kiện thành đúng một tin với số viết trước; chạy lại giữ mã tin và giá trị. Đột biến đổi giá thấp sang giá cao và đột biến sinh mã mới mỗi lượt đều đỏ, thông điệp nêu tên cột."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-3
+    paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Ma trận viết trước, số assert bằng số ô: mỗi ô chặn ghi đúng lý do, bốn ca đối chứng thành tin. Gỡ từng luật chặn thì đúng ô đó đỏ, thông điệp nêu mã lý do; gỡ luật làm lượt ghi dừng ở ràng buộc DB (vd thieu-loai) thì ô đo trên sổ s03_image_post_reads, và lỗi ràng buộc phải thuộc bài của ô mang luật đó."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-4
+    paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Năm bài cùng tệp thành một tin chứa năm bài, người đăng là người của bài sớm nhất; bài có nhãn riêng dùng nhãn riêng. Đột biến bỏ neo người đăng thì đỏ với số tin 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-5
+    paths: [pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Ca trùng theo người, theo SĐT, ca cùng khoá gom và ca người neo khác người đăng thật (bài ảnh của B trùng tin chữ của chính B) không sinh tin, từng cột tin chữ bằng bản không móc; bốn ca không trùng sinh tin riêng. Đột biến nới ngưỡng 2%, bỏ so số phòng, bỏ so loại tin, bỏ so SĐT, bỏ so người đăng thật đều đỏ, thông điệp nêu tên cột hoặc tên ô; bỏ so khoá gom là đột biến tương đương với lib hiện tại (bài ảnh không có phường nên khoá gom trùng kéo theo trùng tin chữ) — khai trong dot-bien.mjs, không đo."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-6
+    paths: [db/migrations/119_*, pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Mỗi bài một dòng đủ trường, chạy lại không nhân dòng, danh sách cột của sổ không có cột chữ bài, tên, SĐT. Đột biến bỏ khoá chống trùng thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-7
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Tắt công tắc cho nghỉ đúng tin đọc từ ảnh, từng cột tin chữ giữ nguyên; bật lại đúng mã cũ; from_date cắt đúng biên 16:59Z và 17:00Z; tiêm lỗi ở ba điểm thì cả lượt hoàn lại, không tin nào đổi trạng thái, log nêu điểm lỗi. Mỗi điểm lỗi có đối chứng dương trên cùng kho (lượt không lỗi sinh tin và ghi sổ). Đột biến tính ngày theo UTC và đột biến nuốt lỗi rồi trả danh sách rỗng đều đỏ, thông điệp nêu số tin bị cho nghỉ và số tin mới."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/db.sh GT9-AC-8
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, pipeline/tests/bai-anh-thanh-tin*]
+    expected: "Câu đọc thật của sync-cloud trên sale_offers, sellers, property_offers, offer_price_rank không trả dòng của tin đọc từ ảnh, tin chữ vẫn trả. Đột biến bỏ bộ lọc ở một bảng con thì đỏ, thông điệp nêu tên bảng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [AGENTS.md, docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md, docs/ROADMAP.md]
+    paths: [AGENTS.md, docs/adr/0018-nhan-doc-gop-bai-anh-thanh-tin.md, docs/ROADMAP.md]
+    question: "Phần sửa luật 7 trong ba tệp có chỉ mở ngoại lệ cho nhãn đọc gộp của bài chỉ có ảnh S03 đi qua bộ luật xác định, có nêu lời của Mạnh và mức sai đã chấp nhận, và giữ nguyên mọi đường khác của luật 7 không?"
+    evidence_required: [run_id, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu.sh
+    long_running: 45
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/bai-anh-*, _acceptance/bai-anh-thanh-tin-s03/probes/do-may-thu*]
+    expected: "Trên bản chép DB máy thu, chỉ tính bài S03 thu tới mốc captured_at ≤ 2026-12-01T16:04:57Z (mốc dữ liệu vòng 4; Mạnh «GT9 AC-10: A» 08/12): tin mới mỗi ngày 15–18/11 trong 60–95 theo khoá gom hiện hành, ít nhất 3/4 ngày trong khoảng và ngày còn lại lệch không quá 10% ngoài biên kèm lý do ghi trong báo cáo (căn đăng lần đầu từ ngày bật; tin tồn ghi riêng một cột, không tính), tin chữ sống không giảm, không tin chữ nào đổi loại tin, giá, diện tích, số phòng, người đăng, chậm thêm tối đa 10 giây (trung vị 3 lần tắt so với trung vị 3 lần bật), có bảng số ô số giá tổng hợp đổi quá 2%. Đối chứng bỏ bộ chặn phải làm số tin tăng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    layer: backend-effect
+    cmd: node _acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs
+    paths: [pipeline/lib/bai-anh-*, _acceptance/bai-anh-thanh-tin-s03/mau-do-dung.csv, _acceptance/bai-anh-thanh-tin-s03/probes/do-dung.mjs]
+    expected: "Bảng đối chiếu đúng 100 dòng do hạt cố định chọn, mọi dòng đã chấm bốn trường; cận trên Wilson 95% không quá 10%. Đối chứng đổi 11 dòng thành sai thì đỏ, thông điệp nêu cận trên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: node _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs
+    paths: [AGENTS.md, docs/ROADMAP.md, _acceptance/bai-anh-thanh-tin-s03/probes/luat-7.mjs]
+    expected: "Mọi câu của luật 7 trên origin/main còn nguyên từng chữ trong AGENTS.md và ROADMAP, phần thêm chỉ nằm trong khối có dấu mở và đóng. Đối chứng xoá một câu cũ thì đỏ, thông điệp nêu câu đó."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # GS phán 30/11 (sau vòng 1 BLOCKED vì quá 30′): E13 chỉ để mang long_running 75 cho lệnh suite pipeline_that — cmd cùng chuỗi
+  # suite_keys để kit gộp một lần chạy; paths phủ diff mã của nhánh để không bị carry.
+  - id: E13
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 75
+    layer: backend-effect
+    paths: [db/migrations/119_*.sql, pipeline/**, AGENTS.md]
+    expected: "exit 0: suite pipeline_that (30 ca pipeline trên bản chép dữ liệu thật) xanh với công tắc bài ảnh — đường tin chữ và bên ghi sẵn có không đổi hành vi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

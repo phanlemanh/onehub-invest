@@ -1,0 +1,9 @@
+bat-dau 2026-12-03T13:06:28Z tai { 3.12 3.41 3.95 }
+main 38.8 giây · tải 3.7 → 3.9
+nhanh 38.6 giây · tải 3.9 → 3.8
+nhanh 38.9 giây · tải 3.8 → 3.5
+main 39.1 giây · tải 3.5 → 3.3
+main 38.6 giây · tải 3.3 → 3.5
+nhanh 39.2 giây · tải 3.5 → 3.7
+main fb0f05c73 38.8 giây · nhánh 38.9 giây · đổi 0.1 giây (trung vị ba lần) · tải cao nhất 3.9
+__EXIT=0 273s

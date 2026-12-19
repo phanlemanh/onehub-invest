@@ -1,0 +1,40 @@
+// VH4 chấm r1 — soát khuôn scope của cap-token-may.mjs (GS 09/12): cấy scope có gạch ngang khác, xem bị từ chối hay không.
+// Không DB, không mạng: exec giả ghi lại câu SQL; HOME tạm. Chạy cùng bộ scope trên bản nhánh (HEAD), bản gốc nhánh (merge-base) và main.
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const [W] = process.argv.slice(2);
+const BAN = { "HEAD 94dac1ae": "scripts/cap-token-may.mjs", "gốc nhánh e0df2154": "scripts/.cham-vh4-cap-base.mjs", "main": "scripts/.cham-vh4-cap-main.mjs" };
+const SCOPES = [
+  ["ops:dead-man", "scope của hàng"],
+  ["ops:pull", "scope cũ"],
+  ["ops:dead-mans", "cấy: gạch ngang, khác một chữ"],
+  ["ops:dead-man-x", "cấy: thêm đoạn gạch ngang"],
+  ["ops:pull-all", "cấy: gạch ngang trên scope cũ"],
+  ["admin:xoa-du-lieu", "cấy: nhóm khác, gạch ngang"],
+  ["ops:a-b-c-d-e", "cấy: nhiều đoạn"],
+  ["ops:dead-", "sai dạng: gạch cuối"],
+  ["ops:-man", "sai dạng: gạch đầu"],
+  ["ops:dead--man", "sai dạng: hai gạch liền"],
+  ["ops-x:dead", "sai dạng: gạch ở nhóm"],
+  ["ops:dead_man", "sai dạng: gạch dưới"],
+  ["ops:Dead-man", "sai dạng: chữ hoa"],
+  ["ops:dead-man'", "sai dạng: nháy"],
+  ["ops:*", "sai dạng: sao"],
+  ["ops:dead-man,ops:pull-all", "hai scope, một cấy"],
+];
+const ghi = () => { const o = { s: "", write: (x) => (o.s += x) }; return o; };
+for (const [nhan, tep] of Object.entries(BAN)) {
+  const { chay } = await import(pathToFileURL(path.join(W, tep)).href);
+  console.log(`\n== ${nhan} (${tep}) ==`);
+  for (const [sc, mo] of SCOPES) {
+    const h = mkdtempSync(path.join(tmpdir(), "cay-scope-")); mkdirSync(path.join(h, ".oneinvest"));
+    const cau = []; const out = ghi(); const err = ghi();
+    let ma;
+    try { ma = await chay({ argv: ["--name", "cham-vh4", "--scope", sc, "--qua-mgmt"], home: h, exec: async (q) => (cau.push(q), [{ name: "cham-vh4" }]), out, err }); }
+    finally { rmSync(h, { recursive: true, force: true }); }
+    const ketQua = ma === 0 ? "NHẬN (cấp, có câu INSERT)" : `TỪ CHỐI (thoát ${ma})`;
+    console.log(`${sc.padEnd(28)} ${mo.padEnd(34)} → ${ketQua}${cau.length && ma !== 0 ? " ⚠ có câu SQL" : ""}`);
+  }
+}

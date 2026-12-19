@@ -1,0 +1,15 @@
+$ node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
+# sha 9c69dcde24a69db11910de46c43891f8f2c35338 · bắt đầu 2026-12-04T16:07:16Z · tải 12.99
+… (lược phần giữa; log đủ ở M5 ~/.local/share/onehub/pb14-r1-20261204T151451Z/pipeline_a.log)
+✔ S08-1 có 094 (áp CHÍNH migration 094 — 1311-1a): catalog+detail → 2 dự án, nạp lại → 0 (190.639125ms)
+✔ S08-2 chiều đỏ: CÓ catalog, thiếu 094 → CHUA-AP-094, KHÔNG đánh dấu snapshot (76.05625ms)
+✔ S08-3 đối chứng DƯƠNG (1311-2): CHỈ căn, thiếu 094 → vẫn nạp stg_s08_inventory + CÓ đánh dấu (84.161166ms)
+ℹ tests 462
+ℹ suites 47
+ℹ pass 445
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 17
+ℹ todo 0
+ℹ duration_ms 297190.428333
+__EXIT=0 · 306s

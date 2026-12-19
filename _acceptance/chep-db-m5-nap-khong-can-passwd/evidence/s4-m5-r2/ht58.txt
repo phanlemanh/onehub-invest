@@ -1,0 +1,28 @@
+$ node --test --test-concurrency=1 scripts/chep-db-sang-m5-nap.test.mjs scripts/chep-db-sang-m5.test.mjs
+# sha dbde24683ed324713f571134eca9c33d999002da · bắt đầu 2026-12-04T23:22:24Z · tải 4.88/5.52
+✔ HT58-AC-1: os.userInfo ném ENOENT → nạp chep-db-sang-m5.mjs và -kiem.mjs không ném (5.551ms)
+✔ HT58-AC-1-do: bản sao có lại hằng NHA tính lúc nạp → nạp ném ENOENT (thước bắt được lỗi cũ) (1.482667ms)
+✔ HT58-AC-2: thiếu passwd, $HOME có cấu hình → docCauHinh() ném lỗi có tên, không đọc ở $HOME (1.073ms)
+✔ HT58-AC-2-duong: passwd trả nhà A, $HOME là B → docCauHinh() đọc ở A, mở ~ theo A (1.521333ms)
+✔ HT58-AC-2-thieu-tep: thiếu passwd, tệp đã chỉ định không có → {} mà không đụng passwd (0.729291ms)
+✔ HT58-AC-3: cả tiến trình test thiếu passwd → scripts/chep-db-sang-m5.test.mjs 11/11 qua (93.149708ms)
+✔ CDM-AC-1: thiếu từng khoá trong năm khoá → thoát 2 nêu đúng tên khoá, không dump, không ssh (2.63175ms)
+✔ CDM-AC-1: VAI=may-phat-trien → thoát 2 nêu «VAI», không dump, không ssh (0.133333ms)
+✔ CDM-AC-1: địa chỉ M5 không trên giao diện cầu → thoát 3 «cầu Thunderbolt», không dump, không ssh (0.515958ms)
+✔ CDM-AC-1: đối chứng dương — ssh có bốn cờ ép khoá đẩy, không chứa KHOA_DUNG (0.123042ms)
+✔ CDM-AC-1: KHOA_DAY trùng khoá quản trị → thoát 2 (0.046875ms)
+✔ docCauHinh đọc KEY=value, bỏ chú thích, mở ~ (0.393834ms)
+✔ docDoiSo nhận đúng ba dạng (0.084917ms)
+✔ CDM-AC-9: ap.md thiếu từng mục trong năm mục → nêu đúng tên mục (2.210083ms)
+✔ CDM-AC-9: cai với authorized_keys 0 dòng và 2 dòng khoá đẩy → nêu «authorized_keys», tệp giữ băm (1.070166ms)
+✔ CDM-AC-9: cai khi ap.md chưa ký → nêu «chưa ký», 0 lời gọi ssh (0.252084ms)
+✔ CDM-AC-9: đối chứng dương — một dòng khoá đẩy, ap.md đã ký → cai dựng đúng đường command= rút từ dòng (0.541541ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.051416
+__EXIT=0 · 0s

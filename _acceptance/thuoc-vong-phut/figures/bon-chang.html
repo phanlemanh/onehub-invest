@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BT22 thước vòng phút · bốn chặng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1040px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · BT22 thước vòng phút · Hỏi-1 · Hỏi-2</p>
+    <h1>Một tin S03 từ lúc vào máy tới lúc có trên API</h1>
+    <p class="sub">Năm mốc, bốn chặng · số gần nhất cạnh ngân sách đề nghị · AC-1 · AC-2 · AC-3 · AC-6</p>
+
+    <svg viewBox="0 16 1280 428" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="16" width="1280" height="428" fill="#f5f5f5"/>
+
+      <!-- ============ DẢI ĐÍCH (Hỏi-1) — tiêu điểm 1 ============ -->
+      <text x="624" y="44" fill="#ba4513" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">HỎI-1 · ĐÍCH ĐẦU CUỐI M0 → M4</text>
+      <text x="624" y="62" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">p50 ≤ 10′ · p90 ≤ 30′ mỗi ngày — đề nghị, Mạnh chốt</text>
+      <text x="1168" y="62" fill="#636b80" font-size="9" font-family="'Geist', sans-serif" text-anchor="end">số hôm nay: đỏ mọi ngày, vì chặng 3</text>
+      <path d="M80 84 V72 H1168 V84" fill="none" stroke="#eb6c36" stroke-width="1.4"/>
+
+      <!-- ============ ĐƯỜNG THẢ TỪ NHÃN XUỐNG TRỤC ============ -->
+      <line x1="80"   y1="224" x2="80"   y2="244" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <line x1="224"  y1="152" x2="224"  y2="242" stroke="#eb6c36" stroke-width="1"/>
+      <line x1="464"  y1="152" x2="464"  y2="244" stroke="rgba(79,93,117,0.55)" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="464"  y1="252" x2="464"  y2="272" stroke="rgba(79,93,117,0.55)" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="624"  y1="224" x2="624"  y2="244" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <line x1="960"  y1="168" x2="960"  y2="244" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <line x1="1168" y1="224" x2="1168" y2="244" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+
+      <!-- ============ TRỤC ============ -->
+      <line x1="80" y1="248" x2="1168" y2="248" stroke="rgba(79,93,117,0.45)" stroke-width="1"/>
+      <!-- gãy trục ở chặng 3: trục không theo tỉ lệ -->
+      <rect x="788" y="244" width="4" height="8" fill="#f5f5f5"/>
+      <line x1="784" y1="256" x2="788" y2="240" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="792" y1="256" x2="796" y2="240" stroke="#4f5d75" stroke-width="1"/>
+
+      <!-- ============ MỐC ============ -->
+      <!-- M0 vào máy (dưới) -->
+      <circle cx="80" cy="248" r="4" fill="#2d3142"/>
+      <text x="80" y="184" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">M0</text>
+      <text x="80" y="200" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">vào máy</text>
+      <text x="80" y="216" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">bộ thu nhận tin</text>
+
+      <!-- M1 đóng snapshot — ranh khuyến nghị, tiêu điểm 2 -->
+      <circle cx="224" cy="248" r="6" fill="#eb6c36"/>
+      <text x="224" y="112" fill="#ba4513" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">M1 · HỎI-2 KHUYẾN NGHỊ</text>
+      <text x="224" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">đóng snapshot</text>
+      <text x="224" y="144" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">ranh chặng 1/2 · đo được ngay</text>
+
+      <!-- Lối khác Hỏi-2: vào bảng nạp -->
+      <circle cx="464" cy="248" r="4" fill="#f5f5f5" stroke="#636b80" stroke-width="1"/>
+      <text x="464" y="112" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">HỎI-2 LỐI KHÁC</text>
+      <text x="464" y="128" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">vào bảng nạp</text>
+      <text x="464" y="144" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">cần thêm cột giờ nạp — việc riêng</text>
+
+      <!-- M2 thành tin (dưới) -->
+      <circle cx="624" cy="248" r="4" fill="#2d3142"/>
+      <text x="624" y="184" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">M2</text>
+      <text x="624" y="200" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">thành tin</text>
+      <text x="624" y="216" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">dữ kiện trường đầu tiên</text>
+
+      <!-- M3 model đọc xong trên tin (trên, có nhánh) -->
+      <circle cx="960" cy="248" r="4" fill="#2d3142"/>
+      <text x="960" y="112" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">M3</text>
+      <text x="960" y="128" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">model đọc xong trên tin</text>
+      <path d="M868 132 V152 Q868 156 872 156 H876" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <path d="M868 140 H876" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <text x="880" y="144" fill="#2d3142" font-size="9" font-family="'Geist', sans-serif">có phát biểu do model sau nhãn → giờ phát biểu</text>
+      <text x="880" y="160" fill="#2d3142" font-size="9" font-family="'Geist', sans-serif">không có → lượt transform kế sau nhãn</text>
+
+      <!-- M4 có trên API (dưới) -->
+      <circle cx="1168" cy="248" r="4" fill="#2d3142"/>
+      <text x="1168" y="184" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">M4</text>
+      <text x="1168" y="200" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">có trên API</text>
+      <text x="1168" y="216" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">lượt sync xong đầu tiên sau đó</text>
+
+      <!-- ============ CHẶNG (dưới trục) ============ -->
+      <!-- ngoặc chặng -->
+      <path d="M88 264 V272 H216 V264"  fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <path d="M232 264 V272 H616 V264" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <path d="M632 264 V272 H952 V264" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <path d="M968 264 V272 H1160 V264" fill="none" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+
+      <!-- Chặng 1 -->
+      <text x="152" y="292" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CHẶNG 1 · THU</text>
+      <text x="152" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">60 giây</text>
+      <text x="152" y="328" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">nhịp gom của bộ thu</text>
+      <text x="152" y="348" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ngân sách 3′</text>
+
+      <!-- Chặng 2 -->
+      <text x="424" y="292" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CHẶNG 2 · NẠP VÀ THÀNH TIN</text>
+      <text x="344" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">19′</text>
+      <text x="344" y="328" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">p50 chờ lượt nạp</text>
+      <text x="544" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">1,6–3,0′</text>
+      <text x="544" y="328" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">transform</text>
+      <text x="424" y="348" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ngân sách 3′</text>
+
+      <!-- Chặng 3 -->
+      <text x="792" y="292" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CHẶNG 3 · MODEL ĐỌC</text>
+      <text x="792" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">1–3 ngày</text>
+      <text x="792" y="328" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">chờ lượt đêm 00:00</text>
+      <text x="792" y="348" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ngân sách 2′</text>
+
+      <!-- Chặng 4 -->
+      <text x="1064" y="292" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">CHẶNG 4 · LÊN CLOUD</text>
+      <text x="1064" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">1–2′</text>
+      <text x="1064" y="328" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">lượt sync kế tiếp</text>
+      <text x="1064" y="348" fill="#636b80" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ngân sách 2′</text>
+
+      <!-- ============ CHÚ GIẢI ============ -->
+      <line x1="40" y1="376" x2="1240" y2="376" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="396" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+
+      <circle cx="44" cy="416" r="4" fill="#2d3142"/>
+      <text x="56" y="420" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">mốc đo</text>
+
+      <circle cx="124" cy="416" r="6" fill="#eb6c36"/>
+      <text x="136" y="420" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">ranh khuyến nghị (Hỏi-2)</text>
+
+      <circle cx="276" cy="416" r="4" fill="#f5f5f5" stroke="#636b80" stroke-width="1"/>
+      <text x="288" y="420" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">ranh lối khác (Hỏi-2)</text>
+
+      <line x1="408" y1="416" x2="432" y2="416" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="440" y="420" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">đích đề nghị (Hỏi-1)</text>
+
+      <line x1="552" y1="424" x2="556" y2="408" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="560" y1="424" x2="564" y2="408" stroke="#4f5d75" stroke-width="1"/>
+      <text x="572" y="420" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">trục không theo tỉ lệ thời gian</text>
+
+      <text x="1240" y="420" fill="#636b80" font-size="9" font-family="'Geist', sans-serif" text-anchor="end">số ở mỗi chặng = số đo gần nhất · ngân sách chỉ đối chiếu, không phán</text>
+    </svg>
+  </div>
+</body>
+</html>

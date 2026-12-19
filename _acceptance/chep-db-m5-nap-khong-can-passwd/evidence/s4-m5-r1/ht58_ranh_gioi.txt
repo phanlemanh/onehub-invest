@@ -1,0 +1,13 @@
+$ b=$(git merge-base HEAD origin/main); echo "merge-base $b"; git diff --name-only $b HEAD; l=$(git diff --name-only $b HEAD | grep -vE '^(scripts/chep-db-sang-m5\.mjs|scripts/chep-db-sang-m5-nap\.test\.mjs|_acceptance/|PRODUCT-MAP\.md|LO-TRINH\.html)'); if [ -n "$l" ]; then echo "tệp ngoài ranh giới: $l"; exit 1; fi; echo 'ranh giới đúng'; git diff --quiet $b HEAD -- scripts/chep-db-sang-m5.test.mjs && echo 'chep-db-sang-m5.test.mjs không đổi'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T22:51:26Z · tải 4.95/6.47
+merge-base f181dc3edcef277d2a9070bf309d444d7d0396f0
+_acceptance/chep-db-m5-nap-khong-can-passwd/contract.md
+_acceptance/chep-db-m5-nap-khong-can-passwd/decisions.jsonl
+_acceptance/chep-db-m5-nap-khong-can-passwd/design.md
+_acceptance/chep-db-m5-nap-khong-can-passwd/evals.yaml
+_acceptance/config.yaml
+scripts/chep-db-sang-m5-nap.test.mjs
+scripts/chep-db-sang-m5.mjs
+ranh giới đúng
+chep-db-sang-m5.test.mjs không đổi
+__EXIT=0 · 0s

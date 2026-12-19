@@ -148,7 +148,8 @@ function renderTs(reg, { labels }) {
     L.push("/** Nhãn tiếng Việt từng giá trị (label_vi của sổ). */");
     L.push("export const LABELS_VI = {");
     for (const a of reg.axes) {
-      L.push(`  ${a.name}: { ${a.values.map((v) => `${v.code}: ${q(v.label_vi)}`).join(", ")} },`);
+      // Đuôi chú thích = tên trục (term_vi) — dòng nhãn đọc được nghĩa của trục, vd «Khu đô thị» là một cỡ quy mô dự án (TV39, NDT-AC-1).
+      L.push(`  ${a.name}: { ${a.values.map((v) => `${v.code}: ${q(v.label_vi)}`).join(", ")} }, // ${a.term_vi}`);
     }
     L.push("} as const satisfies Record<VocabAxis, Record<string, string>>;", "");
   }

@@ -1,0 +1,21 @@
+$ node --test --test-name-pattern 'VH1b-AC-2 ' scripts/canh-bao-day/cai.test.mjs
+# sha 19c188b25560e4655306f6160eee7d066f5090f9 · bắt đầu 2026-12-04T14:21:20Z · tải 8.95
+▶ VH1b-AC-2 cài, gỡ, từ chối
+  ✔ VH1b-AC-2 cai: plist 0600, chuỗi plutil → bootout → bootstrap gui/<uid> (2.541459ms)
+  ✔ VH1b-AC-2 cai lần hai: cùng băm, cùng chuỗi lời gọi (9.388542ms)
+  ✔ VH1b-AC-2 go: bootout, không plist, không trạng thái, log còn, token còn nguyên băm, một dòng nhắc thu hồi (1.903459ms)
+  ✔ VH1b-AC-2 go --xoa-token: xoá thêm tệp token (0.97225ms)
+  ✔ VH1b-AC-2 từ chối «worktree»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.697666ms)
+  ✔ VH1b-AC-2 từ chối «nhánh»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.984542ms)
+  ✔ VH1b-AC-2 từ chối «token vắng»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.817459ms)
+  ✔ VH1b-AC-2 từ chối «quyền token»: mã khác 0, thông điệp có tên, 0 lời gọi launchctl, không plist (0.67825ms)
+✔ VH1b-AC-2 cài, gỡ, từ chối (18.692291ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.492
+__EXIT=0 · 1s

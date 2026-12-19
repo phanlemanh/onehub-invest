@@ -1,0 +1,120 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồ sơ · s01-bat-lich-can-da-roi</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--bd:#e6e4de;--ink:#1f1f1d;--mut:#6c6a64;--hint:#9a988f}
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:30px 0 10px;letter-spacing:.02em}
+.sub{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.pass{background:#E1F5EE;color:#085041}.pend{background:#FAEEDA;color:#633806}.rej{background:#FAECE7;color:#712B13}.neutral{background:#f1efe8;color:#444441}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.meta b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600;font-size:12px}
+td a{color:#185FA5;text-decoration:none}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.eval{scroll-margin-top:14px}.eval h3{font-size:14px;margin:0 0 4px}.eval .crit{font-size:13px;color:var(--mut);margin:0 0 8px}
+pre.out{background:#1f1f1d;color:#e8e6df;border-radius:8px;padding:11px 13px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0}
+.kv{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.kv b{color:var(--ink)}
+.shot img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}
+.slide{position:relative}.slide .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s}.slide .frame:first-child{position:relative}.slide .frame.on{opacity:1}
+.slidebar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.btn{font-size:12px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer}
+.ov{background:#FAEEDA;color:#633806;border-radius:7px;padding:6px 10px;font-size:12px;display:inline-block}
+.ovok{background:#E1F5EE;color:#085041}
+.note{font-size:13px;color:var(--mut)}.flag{font-size:13px;border-radius:8px;padding:8px 11px;margin:6px 0}
+.fred{background:#FAECE7;color:#712B13}.fok{background:#E1F5EE;color:#085041}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--bd);font-size:12px;color:var(--hint)}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0;font-size:14px}ul.ck input{margin-right:8px}
+.tl{border-left:2px solid var(--bd);padding-left:14px;margin:0}.tl li{font-size:13px;margin:0 0 6px;list-style:none}
+.dai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.o{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.o .hoi{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:.02em}
+.o .tra{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vang{color:var(--hint);font-style:italic}
+.chu-kho{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}.chu-kho b{color:var(--ink)}
+details.muc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:0 14px}
+details.muc>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+details.muc[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+details.muc .noi{padding:0 0 12px;font-size:13px}
+.loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
+.tl li[hidden]{display:none}
+@media (max-width:720px){.dai{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Bộ thu chi tiết S01 bắt lịch theo cả hai tên truy vấn của nguồn và phân loại đúng căn đã rời; lượt theo tệp ID của S02</h1><div class="sub">Trang hồ sơ · <span class="mono">s01-bat-lich-can-da-roi</span> · tier T2</div>
+<section class="dai" aria-label="Hồ sơ trong một phút"><div class="o" data-o="da_giao" data-nguon="contract.md"><div class="hoi">Đã giao gì</div><div class="tra">Bộ thu chi tiết S01 bắt lịch theo cả hai tên truy vấn của nguồn và phân loại đúng căn đã rời; lượt theo tệp ID của S02</div></div><div class="o" data-o="vi_sao" data-nguon="contract.md"><div class="hoi">Vì sao</div><div class="tra">Nấc 1 của lượt thu S01 theo danh sách ID của S02 (claudedp-2911-5, 29/11) chạy 100 căn, 0 lỗi, 0 bị chặn, nhưng 0/100 căn có lịch (22/11: 32/32). Phiên s02 chẩn đoán trong claudedp-2911-8 (6 lượt nạp trang, không bị chặn). Có hai gốc riêng: Lịch · Căn đã rời</div></div><div class="o" data-o="trang_thai" data-nguon="contract.md"><div class="hoi">Trạng thái</div><div class="tra">Đang làm</div></div><div class="o" data-o="ngay" data-nguon="contract.md"><div class="hoi">Ngày</div><div class="tra">2026-11-29</div></div><div class="o" data-o="production" data-nguon="decisions.jsonl"><div class="hoi">Đã lên production chưa</div><div class="tra">chưa ghi quan sát production</div></div><div class="o" data-o="do_gi" data-nguon="opportunity.md"><div class="hoi">Sẽ đo gì, khi nào</div><div class="tra"><span class="vang">chưa có — opportunity.md</span></div></div><div class="o" data-o="ket_qua" data-nguon="uat-session.md"><div class="hoi">Kết quả</div><div class="tra">chưa đo</div></div><div class="o" data-o="chua_lam" data-nguon="contract.md"><div class="hoi">Chưa làm gì</div><div class="tra">5 mục để ngoài phạm vi · 0 giới hạn đã biết</div></div><div class="o" data-o="ai_quyet" data-nguon="contract.md"><div class="hoi">Ai quyết</div><div class="tra">Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</div></div></section>
+<div class="chu-kho" data-chu-kho><span data-k="tieu_chi">Tiêu chí <b>9</b></span><span data-k="phep_do">Phép đo <b>12</b></span><span data-k="luot_cham">Lượt chấm <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="token">Token <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="quyet_dinh_may">Quyết định máy <b>6</b></span><span data-k="quyet_dinh_nguoi">người <b>1</b></span><span data-k="ma">Mã <b>61a97ef</b></span></div>
+<details class="muc" id="vi-sao"><summary>Vì sao làm</summary><div class="noi"><p>Nấc 1 của lượt thu S01 theo danh sách ID của S02 (claudedp-2911-5, 29/11) chạy 100 căn, 0 lỗi, 0 bị chặn, nhưng 0/100 căn có lịch (22/11: 32/32). Phiên s02 chẩn đoán trong claudedp-2911-8 (6 lượt nạp trang, không bị chặn). Có hai gốc riêng:</p><ul><li>Lịch. Nguồn phát lời gọi lịch dưới MỘT trong hai tên truy vấn và chọn tên theo phiên trình duyệt, không theo căn. Cùng một căn gọi tên mới lúc 13:10 và tên cũ lúc 14:45. Từ 18/10, bộ thu chỉ chờ URL chứa tên cũ. Lượt nấc 1 dùng một trình duyệt cho cả 100 căn, nên cả 100 căn rơi vào tên mới và đều trượt lịch. Hai tên có cùng hình dạng phản hồi (data.node.pdpAvailabilityCalendar.calendarMonths, 12 tháng, 365 ngày) và phát sau 1,4–2,7 giây.</li><li>Căn đã rời. Với căn đã rời, nguồn trả trang 200 (một căn trả 410) kèm JSON nhúng lỗi «Permission denied for id …» và redirectUrl về /404. Bộ phân loại cũ chỉ nhìn «có JSON nhúng» nên tính 30 căn này là còn sống. Số còn sống thật của nấc 1 là 70/100.</li></ul></div></details>
+<details class="muc" id="da-hua"><summary>Đã hứa</summary><div class="noi"><ol class="hua"><li data-ac="AC-1"><b>AC-1</b> — Given phản hồi mạng mang tên truy vấn lịch cũ (`PdpAvailabilityCalendar…`) hoặc tên mới</li><li data-ac="AC-2"><b>AC-2</b> — Given payload lịch dưới khoá cũ (`data.node.pdpAvailabilityCalendar`) hoặc dưới khoá node khác, When bộ nạp đọc, Then</li><li data-ac="AC-3"><b>AC-3</b> — Given trang 200 có JSON nhúng chứa lỗi quyền hoặc `redirectUrl` về `/404`, hoặc mã 404/410, When phân loại, Then căn là</li><li data-ac="AC-4"><b>AC-4</b> — Given bản thô của lượt nấc 1 (snapshot `hanoi__airbnb-listing__2026-11-29T042434598`) và hai snapshot 22/11, When chạy bộ</li><li data-ac="AC-5"><b>AC-5</b> — Given lượt theo tệp ID (`S01_LISTING_ID_FILE`), When chạy với quy mô mặc định, Then lượt thử đủ số ID trong tệp; quy mô</li><li data-ac="AC-6"><b>AC-6</b> — Given bản chép bị phá từng phần (bỏ tên mới khỏi bộ lọc · bộ nạp quay về khoá cứng · bỏ nhánh lỗi quyền/`/404` ở bộ</li><li data-ac="AC-7"><b>AC-7</b> — (đường đo, số trên màn) Given lượt đo thật sau khi gộp (≤ 100 căn còn sống từ hàng chờ, một trình duyệt, ngoài khung</li><li data-ac="AC-8"><b>AC-8</b> — Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có</li><li data-ac="AC-9"><b>AC-9</b> — Given mã mới, When chạy `cd collector &amp;&amp; npm run check &amp;&amp; npm test`, Then xanh; và `cd pipeline &amp;&amp; npm test` trên DB lượt</li></ol></div></details>
+<details class="muc" id="thiet-ke"><summary>Thiết kế</summary><div class="noi"><p class="vang">hợp đồng không khai design_doc</p></div></details>
+<details class="muc" id="quyet-dinh"><summary>Quyết định</summary><div class="noi"><div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả 7</button><button class="btn" data-loc="may" aria-pressed="false">Máy 6</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người 1</button></div><ol class="tl" data-dong-thoi-gian><li data-loai="nguoi" data-id=""><b>2026-11-29</b> · Người (Mạnh) · gatescope — approved</li><li data-loai="may" data-id="d-20261207T224905Z-3"><b>2026-12-07</b> · Máy · revisit · S3 — Sửa giờ của dòng d-20261207T224852Z-2: trường at ghi 23:30:00Z là giờ tự đặt; giờ thật lấy từ id của dòng đó, 2026-12-07T22:48:52Z.<div class="note">Luật bằng chứng không tự đặt giờ; sổ append-only nên sửa bằng dòng mới.</div></li><li data-loai="may" data-id="d-20261207T231319Z-4"><b>2026-12-07</b> · Máy · revisit · S3 — AC-8 thêm pipeline/test-nua.json, chỉ dòng xếp tệp test lịch S01 vào nửa bộ test; probe E8 kiểm đúng một dòng thêm đó. Lời Mạnh gõ ở phiên GS, GS chuyển (giờ theo GS: khoảng 23:15Z 07/12), nguyên văn: «ZC28 bắt lịch S01: AC-8 cho thêm pipeline/test-nua.json».<div class="note">Soát M5 @2237a0772 đỏ CN-1 (scripts/chia-nua.test.mjs): tệp test mới vào npm test mà chưa vào test-nua.json; sửa ở ca1a514fc làm E8 đỏ vì tệp ngoài danh sách AC-8 đã ký.</div></li><li data-loai="may" data-id="d-20261207T224852Z-2"><b>2026-12-07</b> · Máy · approach · S3 — S3 là gộp nguyên nhánh làn ZCode zcode/s02-zc28 @0f2964dd9 (bốn commit của phiên s02) vào nhánh hồ sơ rồi lấy main; LL không sửa mã làn ZCode.<div class="note">Hợp đồng Notes: mã do phiên s02 viết, LL dựng nhánh tích hợp; GS giao 07/12 đưa qua cổng T2 trước lượt tuần 13/12.</div></li><li data-loai="may" data-id="d-20261208T060258Z-5"><b>2026-12-08</b> · Máy · revisit · S3 — E7 (AC-7, tỉ lệ căn có lịch ≥ 90%) khai status: not-run trong lượt chấm; đo bằng lệnh SQL ở contract §Đường đo sau khi gộp, sau lượt dựng lại bộ thu và lượt thu S01 ngắn có bằng chứng hai phía.<div class="note">Lượt chấm 1 BLOCKED vì lệnh ghim của E7 là chữ mô tả, không chạy được; AC-7 chỉ đo được trên dữ liệu của lượt thu thật sau gộp, GS phán 08/12 đổi eval sau Cổng Phạm vi phải qua mục Treo.</div></li><li data-loai="may" data-id="d-20261208T060258Z-6"><b>2026-12-08</b> · Máy · revisit · S3 — AC-9: E9b khai long_running 120; thêm E9c trùng chuỗi lệnh suite pipeline_that khai long_running 90; E9a bỏ số ca cố định 205, giữ fail 0 và số ca ≥ 205.<div class="note">Lượt chấm 1 BLOCKED vì E9b và suite pipeline_that chạy quá trần chờ 30 phút; bản sửa claudedp-0812-4 thêm 7 ca test collector nên số 205 không còn đúng.</div></li><li data-loai="may" data-id="d-20261208T105439Z-7"><b>2026-12-08</b> · Máy · revisit · S4-r2 — AC-9: E9b và E9c khai không chạy trên máy thu, thay bằng soát M5 job pipeline (soat-m5, bản clone sạch, DB lượt) trên sha 61a97ef43 đối chứng cùng lệnh trên main b60a472c4; khuôn «tập ca trượt bằng main» giữ nguyên, không đổi ngưỡng.<div class="note">Lượt chấm 2 trên máy thu: E9b quá 120 phút treo ở tests/s08-danh-muc-nap.test.mjs, E9c huỷ ca SLT-DC-7/9 quá 900 s — cả hai đỏ y vậy trên main, không ca nào chạm tệp ZC28 (GS phán 08/12, tiền lệ HT58, DA15). Soát M5: sha 1410/1520 fail 0, main 1406/1515 fail 0, tập ca trượt đều rỗng; sha thêm 5 ca (4 ca nạp lịch S01, 1 ca bỏ qua có điều kiện «cần DATABASE_URL trỏ DB của lượt»).</div></li></ol></div></details>
+<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">
+<div class="card" style="margin-top:12px"><span class="badge pass">PASS</span>
+<div class="meta"><span>Verified by: <b>fresh-context verification subagent</b></span><span>Human signoff: <b>CHƯA ký</b></span><span>enforcement: <b>strict</b></span></div></div>
+<h2>Các eval</h2><div class="card" style="padding:4px 8px"><table><thead><tr><th>Eval</th><th>Tiêu chí</th><th>Loại</th><th>Verdict</th><th>run_id</th><th>verified_at</th></tr></thead><tbody>
+<tr><td><a href="#E1">E1</a></td><td>AC-1</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E1-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E2">E2</a></td><td>AC-2</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E2-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E2b">E2b</a></td><td>AC-2</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E2b-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E3">E3</a></td><td>AC-3</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E3-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E4">E4</a></td><td>AC-4</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E4-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E5">E5</a></td><td>AC-5</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E5-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E6">E6</a></td><td>AC-6</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E6-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E8">E8</a></td><td>AC-8</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E8-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+<tr><td><a href="#E9a">E9a</a></td><td>AC-9</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-bat-lich-can-da-roi-E9a-r2</td><td class="mono">2026-12-08T08:33:44Z</td></tr>
+</tbody></table></div>
+<h2>Chi tiết từng eval</h2>
+<div class="card eval" id="E1"><h3><span class="badge pass">PASS</span> &nbsp;E1 · test</h3><p class="crit">AC-1: Given phản hồi mạng mang tên truy vấn lịch cũ (`PdpAvailabilityCalendar…`) hoặc tên mới</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E1-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_collector</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">cd collector &amp;&amp; npm run check &amp;&amp; npm test
+ℹ duration_ms 75394.585833</pre>
+</div>
+<div class="card eval" id="E2"><h3><span class="badge pass">PASS</span> &nbsp;E2 · test</h3><p class="crit">AC-2: Given payload lịch dưới khoá cũ (`data.node.pdpAvailabilityCalendar`) hoặc dưới khoá node khác, When bộ nạp đọc, Then</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E2-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_nap_lich</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">node --test pipeline/tests/import-s01-lich.test.mjs
+ℹ duration_ms 85.620917</pre>
+</div>
+<div class="card eval" id="E2b"><h3><span class="badge pass">PASS</span> &nbsp;E2b · script</h3><p class="crit">AC-2: Given payload lịch dưới khoá cũ (`data.node.pdpAvailabilityCalendar`) hoặc dưới khoá node khác, When bộ nạp đọc, Then</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E2b-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_ban_tho</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">BAN-THO OK</pre>
+</div>
+<div class="card eval" id="E3"><h3><span class="badge pass">PASS</span> &nbsp;E3 · test</h3><p class="crit">AC-3: Given trang 200 có JSON nhúng chứa lỗi quyền hoặc `redirectUrl` về `/404`, hoặc mã 404/410, When phân loại, Then căn là</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E3-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_collector</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">cùng lượt chạy collector với E1 (npm run check &amp;&amp; npm test)
+ℹ duration_ms 75394.585833</pre>
+</div>
+<div class="card eval" id="E4"><h3><span class="badge pass">PASS</span> &nbsp;E4 · script</h3><p class="crit">AC-4: Given bản thô của lượt nấc 1 (snapshot `hanoi__airbnb-listing__2026-11-29T042434598`) và hai snapshot 22/11, When chạy bộ</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E4-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_ban_tho</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">cùng lượt chạy probe ban-tho.mjs với E2b
+BAN-THO OK</pre>
+</div>
+<div class="card eval" id="E5"><h3><span class="badge pass">PASS</span> &nbsp;E5 · test</h3><p class="crit">AC-5: Given lượt theo tệp ID (`S01_LISTING_ID_FILE`), When chạy với quy mô mặc định, Then lượt thử đủ số ID trong tệp; quy mô</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E5-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_collector</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">cùng lượt chạy collector với E1 (npm run check &amp;&amp; npm test)
+ℹ duration_ms 75394.585833</pre>
+</div>
+<div class="card eval" id="E6"><h3><span class="badge pass">PASS</span> &nbsp;E6 · script</h3><p class="crit">AC-6: Given bản chép bị phá từng phần (bỏ tên mới khỏi bộ lọc · bộ nạp quay về khoá cứng · bỏ nhánh lỗi quyền/`/404` ở bộ</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E6-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_dot_bien</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">DOT-BIEN-ZC28 OK</pre>
+</div>
+<div class="card eval" id="E8"><h3><span class="badge pass">PASS</span> &nbsp;E8 · script</h3><p class="crit">AC-8: Given nhánh so với `origin/main`, When liệt tệp đổi, Then ngoài vật hồ sơ chỉ có</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E8-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_pham_vi</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">PHAM-VI OK</pre>
+</div>
+<div class="card eval" id="E9a"><h3><span class="badge pass">PASS</span> &nbsp;E9a · test</h3><p class="crit">AC-9: Given mã mới, When chạy `cd collector &amp;&amp; npm run check &amp;&amp; npm test`, Then xanh; và `cd pipeline &amp;&amp; npm test` trên DB lượt</p>
+<div class="kv"><span>run_id <b>minted-s01-bat-lich-can-da-roi-E9a-r2</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.zc28_collector</b></span><span>verified_at <b>2026-12-08T08:33:44Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">cùng lượt chạy collector với E1 (npm run check &amp;&amp; npm test)
+ℹ duration_ms 75394.585833</pre>
+</div>
+<h2>Vòng verify</h2><ul class="tl"><li>Round 1: E9c (lệnh trùng chuỗi suite pipeline_that) chạy quá 30 phút, BLOCKED; thêm eval E9c để khai long_running.</li><li>Round 2: E9c vẫn trượt — ca SLT-DC-7/SLT-DC-9 quá hạn 900 giây trên DB máy thu và một ca bị huỷ; E9b (cd pipeline &amp;&amp; npm test) vượt thời lượng khai nên BLOCKED. Các eval AC-1 đến AC-8 và E9a xanh. Trả về để đối chứng tập ca trượt với origin/main cùng DB lượt, rồi chạy lại với thời gian chờ dài hơn.</li><li>Round 2b (08/12, GS phán): E9b, E9c khai không chạy trên máy thu, thay bằng soát M5 job pipeline trên 61a97ef43 đối chứng main b60a472c4 — cả hai fail 0, tập ca trượt bằng nhau (rỗng). Lượt 2 không tính vòng (đỏ do hạ tầng, main đỏ y vậy).</li></ul>
+</div></details>
+<details class="muc" id="tai-nguyen"><summary>Tài nguyên</summary><div class="noi"><span class="vang">chưa có — usage-report.md</span></div></details>
+<details class="muc" id="gioi-han"><summary>Giới hạn và ngoài hợp đồng</summary><div class="noi"><ul data-gioi-han><li data-loai="ngoai">Xoá 30 dòng căn đã rời của snapshot nấc 1 (GS phán không xoá).</li><li data-loai="ngoai">Lọc căn đã rời ở transform: hàng riêng của làn Claude, mở sau khi ZC28 gộp.</li><li data-loai="ngoai">Nấc 2 trở lên của lượt S01 theo ID S02: GS đưa Mạnh riêng.</li><li data-loai="ngoai">Lượt S01 tuần 19:30 VN tối 29/11 chạy mã cũ (lịch ~0, nguyên nhân đã biết).</li><li data-loai="ngoai">Đổi plist, launchd, DATA-CONTRACT.</li></ul></div></details>
+<details class="muc" id="giao"><summary>Giao</summary><div class="noi"><div class="kv" data-giao><span>Mã đã chấm <b class="mono">61a97ef433fb12426eaaf54c90c8bae83d270563</b></span><span>Ngày ký <b>—</b></span><span>Cổng Phạm vi: Mạnh · Cổng Bằng chứng: chưa ký</span><span data-pr>chưa gộp</span></div><p class="note">chưa ghi quan sát production</p></div></details>
+<details class="muc" id="gia-tri"><summary>Giá trị</summary><div class="noi"><span class="vang">chưa có — opportunity.md</span></div></details>
+<div class="foot">Trang trình bày · KHÔNG quyết — <span class="mono">evidence-report.md</span> + hook là nguồn-sự-thật. Sinh từ run đã verify; ảnh/output gắn run_id.</div>
+<script>
+document.querySelectorAll('[data-loc]').forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-loc');document.querySelectorAll('[data-loc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('[data-dong-thoi-gian] li').forEach(function(li){li.hidden=!(v==='tat-ca'||li.getAttribute('data-loai')===v);});});});
+document.querySelectorAll('.slide').forEach(function(s){var fr=s.querySelectorAll('.frame');if(fr.length<2)return;var i=0;fr[0].classList.add('on');var adv=function(){fr[i].classList.remove('on');i=(i+1)%fr.length;fr[i].classList.add('on');};s._t=setInterval(adv,1600);var bar=s.nextElementSibling,b=bar?bar.querySelector('[data-toggle]'):null;if(b)b.addEventListener('click',function(){if(s._t){clearInterval(s._t);s._t=null;b.textContent='▶ Chạy';}else{s._t=setInterval(adv,1600);b.textContent='⏸ Tạm dừng';}});});
+</script>
+</div></body></html>

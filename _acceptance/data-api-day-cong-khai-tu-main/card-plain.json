@@ -1,0 +1,29 @@
+{
+ "feature_plain": "Lệnh đẩy bản công khai của VNRE Data API và app chỉ đưa ra ngoài mã đã gộp vào main, dù người chạy đang đứng ở nhánh nào.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ dựng bản chạy thử từ đúng main mới nhất trên kho, kể cả khi người chạy đang đứng nhánh chưa gộp; báo rõ mã main sẽ đẩy, cảnh báo khi nhánh đang đứng khác main, và dừng nếu không lấy được main."},
+  {"id":"AC-2","p":"Sẽ đẩy cả hai kho công khai (VNRE Data API và app) chỉ bằng nội dung của main: không mang mã chưa gộp, tệp chưa lưu hay tệp cấu hình bí mật; lượt kiểm chạy trên kho giả trong máy, không ra mạng."},
+  {"id":"AC-3","p":"Sẽ có phép kiểm tự chứng mình bắt được lỗi: cài lại từng đường lọt cũ thì phép kiểm báo đỏ đúng tên đường lọt, và bản lệnh cũ của PB36 (đổi tên VNRE Data API) cũng báo đỏ."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"Sẽ KHÔNG đẩy thật lần nào ra kho công khai, kể cả lần đẩy ép đầu tiên — việc đó chờ lời riêng của anh."},
+  {"id":"OOS-2","p":"Sẽ KHÔNG đổi tên kho nào, và không đổi danh sách tệp thay thế cho bản app công khai."},
+  {"id":"OOS-3","p":"Sẽ KHÔNG chặn cứng khi người chạy đứng nhánh khác main (xem Hỏi-1)."},
+  {"id":"OOS-4","p":"Sẽ KHÔNG thêm thiết lập mới để đổi địa chỉ kho app (xem Hỏi-2)."}
+ ],
+ "scope_plain": "Vòng này chỉ sửa nguồn của lệnh đẩy công khai; mọi lần đẩy thật nằm ngoài.",
+ "coverage_plain": [
+  {"i":0,"p":"Cách gọi lệnh: chạy thử (AC-1) và đẩy thường (AC-2) đều được kiểm; đẩy ép lần đầu dùng chung đường lấy nội dung nhưng không chạy trong vòng này."},
+  {"i":1,"p":"Tình trạng máy người chạy: đứng main mới, đứng nhánh chưa gộp, bản main trong máy đã cũ, có tệp chưa lưu, và không tới được kho — mỗi tình trạng có ca kiểm (AC-1, AC-2)."},
+  {"i":2,"p":"Phần được đẩy: mã VNRE Data API cùng số phiên bản, mã app, và bộ tệp thay thế của app kèm luật bỏ tệp bí mật — đều có ca kiểm (AC-1, AC-2)."},
+  {"i":3,"p":"Rào an toàn của chính lượt kiểm: không ra mạng, không ghi vào kho thật — được kiểm ở mọi ca, kể cả lượt chạy bản cũ (AC-2, AC-3)."},
+  {"i":4,"p":"Mỗi đường lọt có một ca chứng phép kiểm biết báo đỏ (AC-3)."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Hai lý do máy ghi cho lựa chọn của mình bị chỉ ra là trích sai chỗ hoặc chưa loại hết lối khác; đã ghi lại hai lý do đúng, và phép kiểm so với danh sách tệp gốc để không lặng lẽ bớt tệp."},
+  {"i":1,"p":"Bộ tệp thay thế của app chưa có ca kiểm khi người chạy sửa nó trên nhánh; đã thêm ca và một đường lọt cài thử riêng."},
+  {"i":2,"p":"Chưa có ca chứng rằng lỗi lấy main bị nuốt hoặc dùng bản main cũ trong máy thì phép kiểm báo đỏ; đã thêm cả hai, và lượt chạy bản cũ phải đỏ đúng vì lọt mã, không phải vì môi trường."},
+  {"i":3,"p":"Luật bỏ tệp bí mật chưa có tệp mẫu để chứng nó chạy; đã thêm tệp mẫu và ca cài thử bỏ luật."},
+  {"i":4,"p":"Lời hứa không ra mạng mới chỉ kiểm có cài đặt, chưa kiểm hành vi; đã thêm bẫy ghi lại mọi lần gọi ra mạng và so trạng thái kho thật trước và sau."}
+ ]
+}

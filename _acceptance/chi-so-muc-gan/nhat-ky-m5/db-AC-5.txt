@@ -1,0 +1,21 @@
+bat-dau 2026-12-03T11:44:56Z tai { 3.23 3.44 5.03 } :: bash _acceptance/chi-so-muc-gan/probes/db.sh DA14-AC-5
+db-thu: cụm dùng một lần one-invest-db-thu-41602 cổng 127.0.0.1:34090 — dựng cụm + migration 7 s
+✔ DA14-AC-5 đột biến xoa-theo-gio (câu trước 03/12) đỏ: lượt D xoá dòng chạy bù D−3 (195.236042ms)
+✔ DA14-AC-5 dòng cũ thiếu ngay: trong ngày D bị thay, ngoài ngày D giữ nguyên; cả năm loại (90.519083ms)
+✔ DA14-AC-5 chạy lại cùng ngày: một dòng, số mới; dòng ngày khác của cả năm loại do1-* giữ nguyên id và detail (178.910375ms)
+✔ DA14-AC-5 đột biến xoá nhầm do1-chuyen-bac đỏ đúng ở do1-chuyen-bac (182.528459ms)
+✔ DA14-AC-5 đột biến xoá nhầm do1-giu-nhap đỏ đúng ở do1-giu-nhap (173.3245ms)
+✔ DA14-AC-5 đột biến xoá nhầm do1-bo-sot đỏ đúng ở do1-bo-sot (173.006125ms)
+✔ DA14-AC-5 đột biến xoá nhầm do1-tin-hieu đỏ đúng ở do1-tin-hieu (182.77475ms)
+✔ DA14-AC-5 đột biến xoá nhầm do1-muc-gan đỏ đúng ở do1-muc-gan (170.429792ms)
+✔ DA14-AC-5 đột biến khong-xoa đỏ: thêm dòng trùng ngày (173.285959ms)
+✔ DA14-AC-5 cấy tên nguồn thật vào mã vùng: lượt dừng LO TEN NGUON, không dòng nào được ghi (52.072209ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1660.365625
+__EXIT=0 9s

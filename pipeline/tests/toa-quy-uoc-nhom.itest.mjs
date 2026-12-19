@@ -10,6 +10,7 @@ import { after, before, test as testGoc } from "node:test";
 import pg from "pg";
 
 import { buocToaQuyUoc, docDauVao, LY_DO_RUT, METHOD_VERSION, RULE_ID } from "../lib/toa-quy-uoc-nhom.mjs";
+import { ap172NeuCu } from "../lib/ap-172-neu-cu.mjs";
 import { buocSauNap } from "../transform-zalo.mjs";
 import {
   chuIm, doThe, dungFixture, ganNhan, ghiPhatBieu, MIG_155, MIG_155_BO_RAO, napMig, napQuyUoc, quyUoc, VIEW_131,
@@ -30,6 +31,8 @@ let c;
 before(async () => {
   c = new pg.Client({ connectionString: DB_URL, ...TRAN_KET_NOI });
   await c.connect();
+  // PB37: DB lượt chép máy thu có thể còn CHECK mã nhà khuôn cũ — tự áp migration đổi không gian tên trước khi chèn toà.
+  await ap172NeuCu(DB_URL);
 });
 after(async () => { await c?.end(); });
 const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } };

@@ -320,10 +320,11 @@ function soPhuongTruoc(a: string | number | null, b: string | number | null): So
 async function apNguongBanChepCu(): Promise<typeof apNguong> {
   const tep = join(import.meta.dirname, "../src/agents/judge-entity.ts");
   const goc = readFileSync(tep, "utf8");
-  const sau = goc
-    .replace(/^ {2}if \(so\) return .*\n/m, "")
-    .replace(/from "\.\.\/(runtime|tools)\//g, (_m, d) => `from "${join(import.meta.dirname, "../src", d)}/`);
-  assert.notEqual(sau.length, goc.length, "PS-AC-2 không thấy dòng nhánh phường số trong judge-entity.ts");
+  // So NỘI DUNG sau đúng bước bỏ dòng, không so độ dài sau cả hai bước: phần chèn đường dẫn tuyệt đối có thể dài bằng dòng bị bỏ
+  // (đỏ oan tuỳ đường dẫn worktree, CG12 đo 05/12).
+  const boDong = goc.replace(/^ {2}if \(so\) return .*\n/m, "");
+  assert.notEqual(boDong, goc, "PS-AC-2 không thấy dòng nhánh phường số trong judge-entity.ts");
+  const sau = boDong.replace(/from "\.\.\/(runtime|tools)\//g, (_m, d) => `from "${join(import.meta.dirname, "../src", d)}/`);
   const f = join(import.meta.dirname, `.kp-cu-${process.pid}.ts`);
   writeFileSync(f, sau);
   try {

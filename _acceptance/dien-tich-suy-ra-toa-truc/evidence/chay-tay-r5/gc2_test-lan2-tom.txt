@@ -1,0 +1,7 @@
+GC2-gc2_test lần 2 bắt đầu 2026-12-04T22:55:46Z tải { 3.67 5.39 6.41 }
+GC2-gc2_test lần 2 xong mã 0 sau 9s tải { 4.03 5.41 6.40 }
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+
+[exited with code 0]

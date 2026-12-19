@@ -243,7 +243,9 @@ const EMPTY_FACTS: FlowFacts = {
 const recordsSql = (withPost: boolean, withProject = false) => `
   SELECT o.offer_id, o.source, o.kind, o.property_type, o.price_vnd, o.area_m2, o.bedrooms, o.confidence,
          o.n_reposts, o.first_seen::text, o.last_seen::text,
-         a.name AS ward, m.name AS market,
+         -- DF7 (DA14 chi-so-muc-gan): «Phường» chỉ khi khu cấp phường; tin chỉ tới tỉnh/thành hiện tỉnh ở «Thị trường», ô phường trống.
+         CASE WHEN a.region_type = 'submarket' THEN a.name END AS ward,
+         CASE WHEN a.region_type = 'market' THEN a.name ELSE m.name END AS market,
          -- Mức nhận diện cùng luật 600_data_flow.sql (đoạn LOCATED_PENDING, UNIQUE_ID). Định vị cấp dự án (DV7): máy thu đã áp
          -- 105 đọc nguồn chung offer_project — cùng nguồn với ô Định vị và bậc B2; cloud không có view nên không tin nào tới.
          -- Gắn căn: chưa có bảng nối (V9). Cloud không có cột unit_number, street_number → đọc qua to_jsonb.

@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Trang Chất lượng dữ liệu trên Ops có thêm khung «Mức gắn»: mỗi ngày thấy bao nhiêu tin gắn tới căn, trục, toà, phân khu, dự án hay chỉ tới phường, theo nguồn, vùng và loại nhà, và được báo khi một ô tụt; ô «Có phường» của Dòng chảy dữ liệu thôi đếm tin chỉ biết tỉnh.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đếm mỗi tin đang rao đúng một lần, ở mức sâu nhất nó gắn được (AC-1, ma trận mười một tin); tin gắn mâu thuẫn không tính là gắn, tin đã nghỉ không đếm."},
+    {"id": "AC-2", "p": "Sẽ báo khi tỉ lệ tin gắn tới một mức trở xuống ở một ô tụt từ 5 điểm so với trung bình 7 ngày trước (AC-2, ngưỡng cảnh báo) — cả trên hàm tính lẫn lượt chạy đêm thật."},
+    {"id": "AC-5", "p": "Sẽ giữ đúng một dòng số mỗi ngày, chạy lại thì thay số, không đụng số ngày khác; số đi lên Ops trên cloud bằng đường đồng bộ sẵn có, chặn tên nguồn thật (AC-5, ghi và đồng bộ)."},
+    {"id": "AC-6", "p": "Sẽ hiện khung «Mức gắn» đủ bảy trạng thái: đang tải, trống có lệnh chạy, lỗi có Thử lại, chưa đủ ngày, có cảnh báo, đủ, và nguồn không có loại đã chọn (AC-6, màn)."},
+    {"id": "AC-8", "p": "Sẽ khớp từng ô với một phép đếm độc lập trên bản chép dữ liệu thật của máy thu, và khung trên màn hiện đúng các số ấy ở sáng, tối, khổ điện thoại (AC-8, đo trên dữ liệu thật)."}
+  ],
+  "wont_do": [
+    {"id": "AC-3", "p": "Sẽ KHÔNG báo đỏ khi tin chỉ đi sâu hơn (toà xuống trục, căn) hay khi cơ cấu nguồn, vùng đổi mà từng ô không tụt (AC-3, lệch cơ cấu)."},
+    {"id": "AC-4", "p": "Sẽ KHÔNG báo ở ô dưới 30 tin hay ô chưa có đủ 3 ngày số trước đó; ô ấy chỉ hiện số kèm lý do (AC-4, ô nhỏ)."},
+    {"id": "AC-7", "p": "Sẽ KHÔNG còn đếm tin chỉ biết tỉnh là «có phường» hay «đủ trường lõi» trên Dòng chảy dữ liệu; phiếu tin không còn ghi tên tỉnh ở dòng Phường (AC-7, phường thật)."},
+    {"id": "OOS-1", "p": "Chưa sửa bậc B1 «đủ trường lõi» của thang bậc dữ liệu theo phường thật — cần đổi cấu trúc dữ liệu, xem Hỏi-1."},
+    {"id": "OOS-2", "p": "Không đưa tin thuê ngắn hạn S01 vào bảng — tin đó không gắn được dự án hay toà, cột phường luôn đầy."},
+    {"id": "OOS-3", "p": "Không dựng lại số các ngày đã qua, không gửi cảnh báo ra tin nhắn hay email."}
+  ],
+  "scope_plain": "Ba việc để ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Độ phủ quét tay theo bốn trục, không chạy công cụ quét — đổi lại không có bằng chứng độ phủ do công cụ sinh."},
+    {"i": 2, "p": "Mọi mức của tin, kể cả gắn mâu thuẫn và tin đã nghỉ, đều có một tin trong ma trận thử (AC-1, AC-7, AC-8)."},
+    {"i": 3, "p": "Mọi kiểu thay đổi — tụt thật, tụt nhẹ, đúng mép, đi sâu hơn, đổi cơ cấu, ô nhỏ, thiếu ngày, ngày ngoài cửa sổ — có ca riêng (AC-2, AC-3, AC-4)."},
+    {"i": 4, "p": "Ghi lần đầu, chạy lại, ngày khác, dòng số khác, rò tên nguồn, lên cloud đều có ca (AC-5)."},
+    {"i": 5, "p": "Màn: bảy trạng thái, lọc nguồn, lọc loại, khổ điện thoại, sáng và tối (AC-6, AC-8)."},
+    {"i": 6, "p": "Để sau: gửi cảnh báo ra ngoài Ops; bậc B1 theo phường thật (Hỏi-1). Không làm: dựng lại số ngày đã qua."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Cảnh báo chỉ được thử trên hàm tính, chưa thử lượt chạy đêm thật đọc lịch sử bảy ngày — đã thêm ca chạy thật có lịch sử cấy sẵn, kể cả lượt chạy gần nửa đêm giờ Việt Nam."},
+    {"i": 1, "p": "Chưa chứng minh số lên được Ops trên cloud — đã thêm ca chạy đúng câu đọc của bước đồng bộ, kiểm số đi nguyên vẹn."},
+    {"i": 2, "p": "Đo trên dữ liệu thật chỉ so tổng theo nguồn — đã đổi sang so từng ô nhỏ và kiểm mỗi vùng là một tỉnh/thành thật."},
+    {"i": 3, "p": "Thử màn trên số viết tay — đã đổi sang số sinh từ bước tính thật, và thêm bước nhìn trạng thái có cảnh báo trên bản chạy."}
+  ]
+}
