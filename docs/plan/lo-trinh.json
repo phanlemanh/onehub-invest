@@ -124,7 +124,6 @@
       "loai": "phat-hanh",
       "dot": "moc-han-b-0212",
       "hang": [
-        "DA10",
         "DA19",
         "DA11",
         "KT1",
@@ -132,7 +131,7 @@
         "DN2",
         "NH2"
       ],
-      "ghi_chu": "Tách từ MS5b ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5b khép."
+      "ghi_chu": "Tách từ MS5b ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5b khép. 19/12: DA10 bỏ khỏi mốc — Mạnh đóng («Đóng cả hai», 14:04:00Z), DA42 đã làm thay."
     },
     {
       "ma": "MS5c",
@@ -302,7 +301,6 @@
         "BT13",
         "BT13b",
         "BT21",
-        "HT49",
         "ZC7",
         "FR1",
         "NK2",
@@ -311,7 +309,7 @@
         "ZC25",
         "PL40"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ."
     },
     {
       "ma": "MSD2",
@@ -4357,33 +4355,6 @@
       ]
     },
     {
-      "dung_tren": [
-        "DB1b",
-        "DA3",
-        "DA7",
-        "DA31"
-      ],
-      "dot": "danh-ba-du-an-0811",
-      "nhom": "l04-danh-ba-toa",
-      "ma": "DA10",
-      "slug": "toa-s09-vao-danh-ba",
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 9,
-      "cau_giao": "Phân khu và toà S09 vào danh bạ không sinh toà trùng, và có ba số quyết định thu S09: phủ trên dự án của S03, phủ trên 282 dự án S06, phân giải mã toà S03",
-      "bat_khi": "0 toà có hai UPI; toà khớp S08 thành bí danh, không khớp thì lên thẻ; có hai số phủ (thước S03: tỉ lệ bài S03 ở nhóm riêng một dự án thuộc dự án có trong S09; thước S06: tỉ lệ 282 dự án S06) và số phân giải (mẫu số: mã toà S03 khác nhau đã chuẩn hoá, bỏ mã cụm). Nấc 1 DAZ2 mở khi phủ thước S03 ≥ 50% và phân giải ≥ 70%; nấc 2 khi thêm phủ thước S06 ≥ 50%; toà S09 khớp nút ứng viên của DA18 thì nút ấy lên tier S09 và mới đúc UPI",
-      "vi_sao": "Mạnh duyệt mốc mở thu S09 ngày 08/11 (mục 39); cùng ngày Mạnh chọn đo cả hai thước, S03 là nguồn quan trọng nhất.",
-      "vung": [
-        "db/migrations",
-        "pipeline/danh-ba-vat-the.mjs",
-        "pipeline/lib/danh-ba-vat-the.mjs"
-      ],
-      "ghi_chu": "Toà chỉ có từ S09 nhận catalog_tier thấp nhất. Số đo sơ bộ 08/11: phủ thước S03 ≈ 99% bài ở nhóm một dự án; phủ thước S06 ≈ 4,6% (S09 là danh mục Hà Nội, 252/282 dự án S06 ở HCM). Không đạt nấc 2: Claude báo liên làn để ZCode tìm đường khác cho HCM, Đà Nẵng. Kế hoạch: DA5 + DO-S09. Sửa 09/11 (mục 40): khớp nút ứng viên từ tin. Sửa 13/11 (no-cat-hang-1311): lát hai khu tách thành DA31; hàng này giữ ba số phủ và phần S09 ngoài hai khu. Đặt lại lộ trình 15/11: bỏ phụ thuộc DA7; phạm vi là dự án của các nhóm S03. 17/12: bỏ DAZ1 khỏi dung_tren (DAZ1 đóng, dữ liệu S09 đã nạp ở máy thu). Đo 17/12 trên DB máy thu: DA42 (nap-s09-toa-tang-vao-danh-ba, đã ký) đã đưa dự án, toà, tầng S09 vào danh bạ; 833/938 toà đang hiệu lực mang bí danh S09, 0 nhóm toà trùng UPI, mã dự án S09 đã nối 186/221. Ba số quyết định là để chọn nấc thu của DAZ2, nay S09 đã thu 221 dự án ở nhiều tỉnh và DAZ2 đã đóng. Đề nghị đóng hàng này; hồ sơ Cổng Đáng toa-s09-vao-danh-ba (Mạnh chọn build 09/11) còn mở nên để giám sát đóng cùng hồ sơ.",
-      "phu": [
-        "DA10"
-      ]
-    },
-    {
       "dung_tren": [],
       "dot": "danh-ba-du-an-0811",
       "nhom": "danh-ba-du-an",
@@ -7889,25 +7860,6 @@
       "ghi_chu": "17/12: gồm cả PB11 (probe E9 của PB2), gộp vào đây vì cùng một lần sửa cách lấy mốc; đo 17/12: 115 hồ sơ có probe gọi merge-base, trong đó có probe của PB2."
     },
     {
-      "ma": "HT45",
-      "slug": "audit-p1-resilience-do-tren-main",
-      "dot": "nap-bu-2911",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT45"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 8,
-      "dung_tren": [],
-      "cau_giao": "Bộ đo audit-p1-resilience chạy trên main, đo được nhánh mồ côi từ 30 phút",
-      "bat_khi": "Lệnh đo chạy trên main thoát 0 và báo đúng nhánh mồ côi cấy sẵn",
-      "vi_sao": "Nạp bù 29/11 — GS cấp mã HT45 28/11 06:36Z cho hàng audit-p1-resilience-do-tren-main (Mạnh duyệt Cổng Phạm vi 27/11).",
-      "vung": [
-        "scripts/audit-p1-resilience/**"
-      ]
-    },
-    {
       "ma": "HT46",
       "slug": "thu-duoi-nhuong-luot-khong-dung-may-that",
       "dot": "nap-bu-2911",
@@ -7963,22 +7915,6 @@
       "cau_giao": "SLO độ tươi của S02 là 8 ngày, đêm đầu thu S02 hỏng thì có cảnh báo ngay",
       "bat_khi": "Cấy một đêm S02 hỏng: check-freshness đỏ và có cảnh báo trong đêm đó",
       "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: S02 hỏng 30 đêm 29/10–27/11 không cảnh báo vì SLO đang 35 ngày."
-    },
-    {
-      "ma": "HT49",
-      "slug": "nhip-s02-24-gio",
-      "dot": "nap-bu-2911",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT49"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 3,
-      "dung_tren": [],
-      "cau_giao": "Sổ nguồn khai nhịp thu S02 là 24 giờ thay vì 840 giờ",
-      "bat_khi": "cadence_hours của S02 trong sổ nguồn bằng 24; độ tươi tính theo nhịp mới",
-      "vi_sao": "Nạp bù 29/11 — GS cấp 29/11: cadence_hours của S02 từ 840 về 24."
     },
     {
       "ma": "HT5",
@@ -9034,25 +8970,6 @@
       ]
     },
     {
-      "ma": "HT50",
-      "slug": "test-swap-khong-bi-git-secrets-bat",
-      "dot": "chin-moc-3011",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT50"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 2,
-      "dung_tren": [],
-      "cau_giao": "Dòng test giả lập lỗi nối có mật khẩu ở pipeline/sync-cloud-swap-pg.test.mjs không còn bị git-secrets của M5 bắt nhầm, ca «mật khẩu không lộ» giữ nguyên sức kiểm",
-      "bat_khi": "git secrets --scan trên tệp test sạch; gỡ bộ ẩn mật khẩu thì ca «mật khẩu lộ ra đầu ra» vẫn đỏ",
-      "vi_sao": "Giám sát cấp 29/11 (nợ sổ): hook git-secrets công ty trên M5 chặn commit chạm tệp này (dòng 458).",
-      "vung": [
-        "pipeline/sync-cloud-swap-pg.test.mjs"
-      ]
-    },
-    {
       "ma": "DA74",
       "slug": "s09-v16-dich-do-lai",
       "dot": "chin-moc-3011",
@@ -9767,7 +9684,7 @@
     },
     {
       "ma": "HT63",
-      "slug": "sua-ba-phep-do-ghi-tam",
+      "slug": "test-suite-db-thu",
       "dot": "hang-nen-0512",
       "nhom": "nen-giu-nha",
       "phu": [
@@ -9789,7 +9706,7 @@
         "_acceptance/test-suite-db-thu/probes/that.sh",
         "_acceptance/test-suite-db-thu/decisions.jsonl"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh."
+      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh. Sửa 19/12: slug trỏ về hồ sơ test-suite-db-thu — các commit HT63 vào hồ sơ này, Mạnh ký Cổng Bằng chứng 12/12 (7729dccb8), PR #739 gộp; slug cũ sua-ba-phep-do-ghi-tam không có hồ sơ."
     },
     {
       "ma": "HT64",
@@ -12059,11 +11976,11 @@
       "ma": "TT3",
       "dot": "tin-tuc-thoi-2411",
       "cau_giao": "Tin vừa nạp vào stg_* được transform thành tin, căn, giá theo lô 2–5′, suốt 24 giờ",
-      "ly_do": "Mạnh gõ «TT3: dừng» ở phiên P4 ngày 2026-12-05, trước S3 (sổ TT3 ghi lúc 10:50:56Z, d-20261205T105056Z-10). Đo lại 05/12: chặng bảng nạp → thành tin đã p50 1,6–3,0′, p90 7,2–17,4′; số nền 19/32′ là chặng nạp của làn thu",
+      "ly_do": "Mạnh đóng 19/12; BT7, BT8 MSD2 nhắm cùng đích. Mạnh gõ «Đóng cả hai» (TT3 và DA10) ở phiên giám sát 2026-12-19T14:04:00Z. Hồ sơ trên nhánh feat/transform-phan-moi-lo-nho (hợp đồng duyệt 05/12, chưa viết mã) không gộp, nhánh xa để nguyên. Trước đó: Mạnh gõ «TT3: dừng» ở phiên P4 ngày 2026-12-05, trước S3 (sổ TT3 ghi lúc 10:50:56Z, d-20261205T105056Z-10). Đo lại 05/12: chặng bảng nạp → thành tin đã p50 1,6–3,0′, p90 7,2–17,4′; số nền 19/32′ là chặng nạp của làn thu",
       "phu": [
         "TT3"
       ],
-      "mo_lai_khi": "Mạnh mở lại ở Cổng Phạm vi, khi chặng nạp của làn thu đã hạ và đuôi p90 của chặng transform thành chỗ chặn mốc S03"
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
     },
     {
       "ma": "HT29",
@@ -12641,6 +12558,46 @@
       "ly_do": "Gộp 17/12 vào HT43: probe E9 của PB2 (data-api-hop-dong-reso-dd-2-1, probes/luoc-do-mau.mjs) là một trong các probe còn so «bản cũ» bằng merge-base động mà HT43 đổi sang mốc cố định. Một hàng, một lần sửa cách lấy mốc.",
       "phu": [
         "PB11"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT45",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Bộ đo audit-p1-resilience chạy trên main, đo được nhánh mồ côi từ 30 phút",
+      "ly_do": "Đóng 19/12: đã giao trong hồ sơ audit-p1-resilience (của ZC3, đã ký) — vòng 4, 5 chấm theo mã HT45 (Mạnh «Cho vòng 5» 30/11), Mạnh ký Cổng Bằng chứng 30/11 (153b506ed), PR #621 gộp nhánh fix/audit-p1-resilience-do-tren-main. Slug hồ sơ thuộc ZC3 nên hàng không trỏ slug được.",
+      "phu": [
+        "HT45"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT50",
+      "dot": "chin-moc-3011",
+      "cau_giao": "Dòng test giả lập lỗi nối có mật khẩu ở pipeline/sync-cloud-swap-pg.test.mjs không còn bị git-secrets của M5 bắt nhầm, ca «mật khẩu không lộ» giữ nguyên sức kiểm",
+      "ly_do": "Đóng 19/12: gộp vào HT57 — hồ sơ chuoi-ket-noi-gia-khong-bi-git-secrets-bat (của HT57) ghi «Gộp HT50 và HT57», AC-3 phủ ca «gỡ bộ ẩn thì ca mật khẩu vẫn đỏ» của HT50; Mạnh ký Cổng Bằng chứng 12/12 (c25e338b2), PR #755 gộp. Slug hồ sơ thuộc HT57 nên hàng không trỏ slug được.",
+      "phu": [
+        "HT50"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT49",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Sổ nguồn khai nhịp thu S02 là 24 giờ thay vì 840 giờ",
+      "ly_do": "Đóng 19/12: đã giao trong hồ sơ slo-s02-tam-ngay-canh-bao-dem-dau (của HT48, đã ký) — hồ sơ ghi gom HT49; migration 140_source_registry_slo_hours.sql khai S02 nhịp 24 giờ, SLO 192 giờ. Slug hồ sơ thuộc HT48 nên hàng không trỏ slug được. Bỏ khỏi mốc MSD1.",
+      "phu": [
+        "HT49"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "DA10",
+      "dot": "danh-ba-du-an-0811",
+      "cau_giao": "Phân khu và toà S09 vào danh bạ không sinh toà trùng, và có ba số quyết định thu S09: phủ trên dự án của S03, phủ trên 282 dự án S06, phân giải mã toà S03",
+      "ly_do": "Mạnh đóng 19/12; DA42 đã làm thay, 833/938 toà mang bí danh S09. Mạnh gõ «Đóng cả hai» (TT3 và DA10) ở phiên giám sát 2026-12-19T14:04:00Z. Hồ sơ Cổng Đáng toa-s09-vao-danh-ba chuyển archived, giữ nguyên decided_by. Bỏ khỏi mốc MS5b-sau.",
+      "phu": [
+        "DA10"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
     }
