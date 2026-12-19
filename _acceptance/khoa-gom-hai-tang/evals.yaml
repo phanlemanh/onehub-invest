@@ -78,7 +78,7 @@ evals:
       Trên bản chép DB máy thu: bật công tắc, chạy lượt nạp, lệnh in 0 offer_id cũ không có đường nối và 0 nối sai đích (mỗi offer_id trước
       lượt còn sống, rời kho, hoặc nghỉ với superseded_by trỏ đúng tin sống nhận nhiều bài của nó nhất, hoà thì offer_id nhỏ nhất), 0 vi phạm
       thừa kế đa số PL14 (dựng lại từ bản ghi trước lượt, không gọi offer-key.mjs), và xuất bảng đổi theo bài. Tắt lại, chạy lượt nạp: lượt tắt
-      đo chặt như trên, chuỗi nối từ đường chuẩn còn nguyên, thành phần tin BẰNG đường chuẩn S1 (cùng offer_id, cùng bài) và khác lượt bật.
+      đo chặt như trên, chuỗi nối từ đường chuẩn còn nguyên, tập thành phần tin BẰNG đường chuẩn S1 (bộ bài của từng tin; mã tin không bắt buộc về mã S1, đã đo đường nối) và khác lượt bật.
       Ca thuần gt5-duong-noi.test.mjs xanh (300 chuỗi ba lượt dựng bằng offer-key.mjs thật, cùng các ca phá). Chiều đỏ trên bản sao: xoá
       superseded_by, trỏ tin sống không chung bài, trỏ tin đã nghỉ — mỗi cách lệnh thoát 1 và ghim offer_id; trạng thái trước lượt có thêm
       khoá cũ chứa trọn bài của một tin sống mà tin ấy không thừa kế — lệnh thoát 1 và ghim tin.

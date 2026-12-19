@@ -3,7 +3,10 @@
 //   chup <tệp.json>                       chụp thành phần tin S03 đang sống: offer_id → post_ids đã sắp; kèm <tệp.json>.ban-ghi.json =
 //                                         mọi bản ghi tin S03 kể cả đã nghỉ (offer_id → [khoá gốc, nghỉ 0|1, post_ids]) — trạng thái
 //                                         trước lượt nạp kế, để `treo` dựng lại luật thừa kế khoá (PL14) độc lập với offer-key.mjs
-//   so-sanh <a.json> <b.json> bang|khac   so hai bản chụp; bang: thoát 1 ghim offer_id lệch; khac: thoát 1 khi giống hệt
+//   so-sanh <a.json> <b.json> bang|khac|thanh-phan
+//                                         so hai bản chụp; bang: thoát 1 ghim offer_id lệch; khac: thoát 1 khi giống hệt;
+//                                         thanh-phan: thoát 1 khi tập thành phần tin (bộ bài của từng tin) khác, bỏ qua offer_id —
+//                                         «tắt lại thì quay về khoá cũ» của AC-7 (khoá = khoá gom; mã tin đo riêng bằng treo)
 //   cong-tac bat|tat <lý do>              ghi một dòng ops_audit gom-tin:hai-tang
 //   treo <truoc.json>                     <truoc.json> là bản chụp NGAY TRƯỚC lượt nạp vừa chạy. Đo ba luật của AC-7 (sửa sau vòng 7):
 //                                         (1) mỗi offer_id cũ còn sống; hoặc nghỉ với superseded_by trỏ ĐÚNG tin sống nhận nhiều bài của nó
@@ -114,7 +117,12 @@ if (lenh === "chup") {
   console.log(`so sánh: ${Object.keys(A).length} tin → ${Object.keys(B).length} tin · offer_id lệch ${lechId.length} · thành phần lệch ${lechTP}`);
   if (a[2] === "bang" && lechId.length) { console.log(`ĐỎ: thành phần tin khác đường chuẩn, offer_id lệch: ${lechId.slice(0, 5).join(", ")}`); process.exit(1); }
   if (a[2] === "khac" && !lechId.length) { console.log("ĐỎ: bật mà thành phần tin giống hệt đường chuẩn (đối chứng dương hỏng)"); process.exit(1); }
-  console.log(a[2] === "bang" ? "đạt: thành phần tin giống hệt" : "đạt: thành phần tin khác (đối chứng dương)");
+  if (a[2] === "thanh-phan" && lechTP) {
+    const mau = [...ta].filter((x) => !tb.has(x)).slice(0, 3).map((x) => `${x.split(",").length} bài`);
+    console.log(`ĐỎ: tập thành phần tin khác đường chuẩn: ${lechTP} thành phần lệch (mẫu bên trước: ${mau.join(", ")})`); process.exit(1);
+  }
+  console.log({ bang: "đạt: thành phần tin giống hệt", thanh_phan: "đạt: tập thành phần tin giống hệt (mã tin đo riêng)" }[a[2].replace("-", "_")]
+    ?? "đạt: thành phần tin khác (đối chứng dương)");
 } else if (lenh === "cong-tac") {
   const bat = a[0] === "bat";
   const id = await ket(async (c) => (await c.query(

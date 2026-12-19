@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GT5 khoá gom hai tầng — vòng 8</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1d1b;--mut:#5e5e58;--line:#dcdcd6;--card:#fff;--do:#b42318;--xanh:#1f7a3f;--vang:#9a6700;--nhan:#eef3fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
+.the{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hoi{background:var(--nhan)}
+.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.do{color:var(--do);font-weight:600}.xanh{color:var(--xanh);font-weight:600}.vang{color:var(--vang);font-weight:600}
+.cuon{overflow-x:auto}
+code{font-size:13px}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>GT5 khoá gom hai tầng — hai câu trước vòng 8</h1>
+<p class="mut">Cổng Bằng chứng · dãy U1 · 19/12 · vòng 7 chấm ở <code>95fbbfe3</code>: REJECT vì phép đo; bản sửa ở <code>9261a0df</code>, chạy thử trên M5: __CHAY_THU__</p>
+</header>
+
+<section class="the">
+<h2>Chuyện gì đã xảy ra</h2>
+<p>Vòng 7 chạy xanh cả 14 phép đo máy và 9 bộ test. Hội đồng vẫn trả về vì phép đo <b>AC-7 «mã tin có đường nối»</b> còn hụt hai chỗ.
+Mã gom không có lỗi nào.</p>
+<ul>
+<li><b>Tin cũ nghỉ phải trỏ đúng tin mới.</b> Phép đo chỉ kiểm có con trỏ hay không. Con trỏ sai tin, hay trỏ vào một tin đã nghỉ, vẫn qua
+xanh. Luật «tin mới giữ mã của tin cũ có nhiều bài chung nhất» thì chưa lệnh nào đo.</li>
+<li><b>Tắt công tắc lại thì tin phải về như cũ.</b> Phép đo chỉ kiểm «khác lúc bật», không so với khoá cũ, và có đỏ cũng không làm lệnh đỏ.</li>
+</ul>
+<p>Vòng 7 đã chạy nhờ lời riêng của anh, nên vòng 8 cũng cần lời của anh.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 1 · Cho chấm vòng 8?</h2>
+<p><b>Máy khuyên: có.</b> Bản sửa đã nằm trên nhánh. Hai lệnh đo dùng phép kiểm đường nối mới đã chạy thử nguyên văn trên M5, trên bản
+chép DB máy thu; chưa phải vòng chấm.</p>
+<div class="cuon"><table>
+<tr><th>Lệnh đo</th><th>Kết quả chạy thử</th></tr>
+<tr><td>Ca thuần của luật đường nối (không DB, Mac mini)</td><td class="xanh">Xanh: 9/9 ca. 300 chuỗi ba lượt nạp giả lập bằng chính bộ gán mã của pipeline đều xanh; cấy hai lỗi vào lượt giả lập, cả hai bị bắt</td></tr>
+<tr><td>Đường nối mã tin (E7)</td><td>__E7__</td></tr>
+<tr><td>Phát lại theo lát ngày (E10)</td><td>__E10__</td></tr>
+</table></div>
+<p class="mut">Giá: khoảng 2 giờ máy M5 cho cả vòng. Nếu không chấm thì GT5 dừng ở đây, chưa gộp được, và GT6 đổi giá cùng căn cũng
+chưa bắt đầu viết mã được.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 2 · Duyệt các sửa trong phép đo đã ký?</h2>
+<p><b>Máy khuyên: duyệt.</b> Tiêu chí AC-7 không đổi; phép đo nay đo đủ điều AC-7 đã hứa.</p>
+<div class="cuon"><table>
+<tr><th>Vế của AC-7</th><th>Bản đã ký</th><th>Bản sửa</th></tr>
+<tr><td>Tin cũ nghỉ trỏ tin nhận nhiều bài của nó nhất</td><td>Chỉ kiểm con trỏ có mặt</td><td>Con trỏ phải tới tin đang sống, và đúng tin nhận nhiều bài nhất (hoà thì mã nhỏ nhất, như bước đối soát của pipeline)</td></tr>
+<tr><td>Tin mới thừa kế mã của tin cũ có nhiều bài chung nhất</td><td>Không đo</td><td>Dựng lại từ bản ghi trước lượt nạp, không gọi mã pipeline: tin không giữ mã cũ phải có lý do của luật thừa kế, không thì đỏ và gọi tên tin</td></tr>
+<tr><td>Tắt lại thì tin quay về khoá cũ, không mất đường nối</td><td>Chỉ so «khác lúc bật», đỏ không làm lệnh đỏ</td><td>Tin sau khi tắt phải gom đúng như kết quả gốc (cùng bộ bài trong từng tin) và khác lúc bật; lượt tắt cũng đo đường nối chặt như lượt bật</td></tr>
+<tr><td>Chiều đỏ</td><td>Xoá con trỏ của một tin nghỉ</td><td>Bốn cách phá, mỗi cách phải đỏ và gọi đúng mã tin: xoá con trỏ, trỏ tin sống không chung bài, trỏ tin đã nghỉ, tin sống không thừa kế mã cũ chứa trọn bài của nó</td></tr>
+<tr><td>Phát lại theo lát ngày (E10)</td><td colspan="2">Không đổi tệp lệnh; mỗi lát dùng phép kiểm đường nối mới ở trên</td></tr>
+</table></div>
+<p><b>Một điều anh nên biết khi duyệt:</b> «khoá cũ» trong hồ sơ là khoá gom, không phải mã tin (thiết kế ghi «Tắt: khoá cũ, thành
+phần tin không đổi»), nên phép đo so cách gom chứ không so mã. Chạy thử cho thấy bật rồi tắt thì tin gom lại đúng như gốc, nhưng 1.155
+trong 13.825 tin (khoảng 8%) mang mã tin khác lúc đầu. Mỗi mã cũ vẫn nối tới đúng tin mới, nên đường dẫn cũ không chết. Đây là luật giữ
+mã có từ trước (PL14), không do GT5 viết. Nếu anh muốn tắt lại phải trả về đúng mã cũ thì đó là việc riêng sửa luật giữ mã; anh sửa ô
+thứ hai thành «sửa phép đo vòng 7 duyệt, trừ vế mã tin».</p>
+<p class="mut">Sổ: d-20261219T030247Z-68, -69, -71. Ngoài hợp đồng có bốn mục (một mục đề xuất ghi giới hạn đã biết, ba mục không sửa); anh quyết ở thẻ Cổng Bằng chứng như thường.</p>
+</section>
+
+<section class="the">
+<h2>Trả lời</h2>
+<p>Dán dòng dưới ở phiên này, sửa ô nào anh nghĩ khác:</p>
+<pre><code>GT5 khoá gom hai tầng: vòng 8 có · sửa phép đo vòng 7 duyệt</code></pre>
+<p class="mut">Có lời rồi: máy ghi lời anh vào sổ, rồi báo giám sát xếp vòng 8 lên M5.</p>
+</section>
+</main>
+</body>
+</html>

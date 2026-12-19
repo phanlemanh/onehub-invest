@@ -2,7 +2,7 @@
 # GT5 E7 (AC-7): offer_id có đường nối. Dùng lại trạng thái cong-tac.sh (GT5_GIU=1): DB oneinvest_gt5_bat_<hậu tố> đã chạy một lượt bật.
 #   lượt bật: mọi offer_id trước lượt còn sống, rời kho, hoặc nghỉ với superseded_by trỏ đúng tin sống nhận nhiều bài nhất; tin
 #   sống thừa kế khoá đa số (PL14); bảng đổi theo bài khớp S1 → S4. Tắt lại: lượt tắt đo chặt như trên, chuỗi nối từ đường chuẩn
-#   còn nguyên, thành phần tin BẰNG đường chuẩn S1 và khác lượt bật. Chiều đỏ trên bản nhân: xoá superseded_by, trỏ tin sống
+#   còn nguyên, tập thành phần tin BẰNG đường chuẩn S1 và khác lượt bật. Chiều đỏ trên bản nhân: xoá superseded_by, trỏ tin sống
 #   không chung bài, trỏ tin nghỉ → treo thoát 1 ghim offer_id; trạng thái trước lượt có khoá cũ chứa trọn bài của một tin sống
 #   mà tin ấy không thừa kế → ghim tin (sửa sau S4 vòng 7: bản trước chỉ đo superseded_by có mặt).
 set -uo pipefail
@@ -62,8 +62,10 @@ DATABASE_URL="$(U $BAT)" node pipeline/transform-zalo.mjs > "$RA/log-tat.txt" 2>
 DATABASE_URL="$(U $BAT)" node $D treo "$RA/s4.json" || RC=1  # s4 = ngay trước lượt tắt, kèm tệp bản ghi
 DATABASE_URL="$(U $BAT)" node $D treo --chuoi "$RA/s3.json" || RC=1
 DATABASE_URL="$(U $BAT)" node $D chup "$RA/s5.json"
-# AC-7 «tắt lại thì tin quay về khoá cũ»: thành phần sau tắt BẰNG đường chuẩn (cùng offer_id, cùng bài), và khác lượt bật.
-node $D so-sanh "$RA/s1.json" "$RA/s5.json" bang || { echo "ĐỎ: tắt lại mà thành phần tin không quay về đường chuẩn"; RC=1; }
+# AC-7 «tắt lại thì tin quay về khoá cũ» (khoá = khoá gom; thiết kế: «Tắt: khoá cũ, thành phần tin không đổi»): tập thành phần tin
+# sau tắt BẰNG đường chuẩn, và khác lượt bật. Mã tin không bắt buộc về mã S1 — luật thừa kế đa số chọn theo bản ghi lúc tắt; mã cũ
+# không mất đường nối đã đo bằng treo ở trên. Dòng «so sánh:» in số offer_id lệch để người đọc thấy.
+node $D so-sanh "$RA/s1.json" "$RA/s5.json" thanh-phan || { echo "ĐỎ: tắt lại mà thành phần tin không quay về đường chuẩn"; RC=1; }
 node $D so-sanh "$RA/s4.json" "$RA/s5.json" khac || { echo "ĐỎ: tắt lại mà thành phần tin vẫn như lượt bật"; RC=1; }
 [ $RC = 0 ] && echo "XANH: duong-noi" || echo "ĐỎ: duong-noi"
 exit $RC
