@@ -1,0 +1,40 @@
+{
+"feature_plain": "Mọi dự án S06 có từ 10 tin căn hộ đang rao đều có kết cục người duyệt: nối vào một dự án trong danh bạ có xã cùng tỉnh, hoặc bị từ chối kèm lý do — để tin và căn của các dự án ấy hiện đúng dự án trên cổng.",
+"scope_plain": "Những việc dưới đây để cho hàng khác, không làm trong lượt này:",
+"will_do": [
+ {"id":"AC-2","p":"Sẽ in một tờ quyết cho các dự án máy không tự nối được, mỗi dòng kèm tối đa ba gợi ý dự án cùng tỉnh, ô quyết để trống, và một dấu băm của tờ."},
+ {"id":"AC-3","p":"Sẽ áp đúng tờ người đã điền (nối, đúc dự án mới, hay từ chối kèm lý do), ghi người, giờ và dấu băm; áp lại cùng tờ không đổi gì."},
+ {"id":"AC-4","p":"Sẽ từ chối cả tờ, không ghi dòng nào, khi một dòng nối sang tỉnh khác, trỏ dự án thiếu xã hay không tồn tại, thiếu lý do từ chối, hay tờ đã cũ."},
+ {"id":"AC-5","p":"Sẽ giữ nguyên quyết của người khi máy chạy lại thẻ luật, và lùi được cả tờ bằng lệnh đảo có sẵn."},
+ {"id":"AC-6","p":"Sẽ có một lệnh soát chỉ đọc báo đủ số dự án có kết cục, và báo đỏ khi còn dự án nối lệch tỉnh hay dự án mới thiếu xã."},
+ {"id":"AC-7","p":"Sẽ chạy trọn đường trên bản chép dữ liệu máy thu: mọi dự án từ 10 tin có kết cục, 0 nối lệch tỉnh, 341 dự án đã nối giữ nguyên."},
+ {"id":"AC-8","p":"Sẽ chỉ ghi vào bốn bảng danh bạ nối dự án; không đụng màn hình, cấu trúc dữ liệu hay đường lên cloud."},
+ {"id":"AC-9","p":"Sẽ chạy lệnh soát trên dữ liệu thật sau khi gộp và sau lời áp của anh (chưa chạy lúc này)."}
+],
+"wont_do": [
+ {"id":"AC-1","p":"Chặn gợi ý sai trên tờ: bỏ dự án khác tỉnh và tên tắt dưới 8 ký tự, tối đa ba gợi ý mỗi dòng."},
+ {"id":"OOS-1","p":"Không làm màn duyệt từng cặp trên trang vận hành và trạng thái «từ chối» riêng — để hàng DA60 (thẻ nối dự án từng cặp)."},
+ {"id":"OOS-2","p":"Không xử lý dự án dưới 10 tin (1.007 dự án) và lời khai dự án từ tin S03 — để hàng DA18."},
+ {"id":"OOS-3","p":"Không gộp các dự án mới đúc trùng tên — để hàng DA62."},
+ {"id":"OOS-4","p":"Không tự nối dự án mới vượt 10 tin sau lượt này — mỗi lượt vẫn cần anh xem mẫu."},
+ {"id":"OOS-5","p":"Không nâng dự án mới đúc lên hạng đã xác minh."}
+],
+"coverage_plain": [
+ {"i":0,"p":"Bảng dưới liệt các chiều đã quét để không sót ca."},
+ {"i":1,"p":"Mọi đường máy xếp một dự án (nối có sẵn, đúc mới, thiếu tên, thiếu xã, lệch tỉnh, nhiều ứng viên, đã đảo) đều có ca thử — AC-2 (tờ quyết), AC-7 (bản chép thật)."},
+ {"i":2,"p":"Gợi ý trên tờ được thử với cùng tỉnh, khác tỉnh, hai dự án, tên tắt, thiếu xã và không khớp — AC-1 (gợi ý đúng)."},
+ {"i":3,"p":"Mọi kiểu quyết của người (nối, đúc, đúc kèm xã, từ chối, để trống) đều được áp thử — AC-3 (áp tờ)."},
+ {"i":4,"p":"Mười kiểu lỗi trên tờ đều phải làm tờ bị từ chối mà không ghi gì — AC-4 (rào an toàn)."},
+ {"i":5,"p":"Chạy lại thẻ luật sau tờ, lùi tờ, và thẻ cũ không đổi — AC-5 (giữ quyết người)."},
+ {"i":6,"p":"Lệnh soát bắt được thiếu kết cục, lệch tỉnh, dự án thiếu xã, chưa người quyết — AC-6, AC-7."},
+ {"i":7,"p":"Thử trên dữ liệu giả, trên bản chép máy thu, rồi trên dữ liệu thật sau gộp — AC-1 đến AC-9."},
+ {"i":8,"p":"Không đụng màn hình, cấu trúc dữ liệu, đường lên cloud — AC-8 (ranh giới)."}
+],
+"gap_probe_plain": [
+ {"i":0,"p":"Máy đã tự nới phạm vi từ 282 dự án (đếm 08/11) lên 501 dự án hôm nay, mà việc áp sẽ đưa 136 dự án mới lên cloud và cổng — không lùi dễ. Đã xử: chuyển thành câu hỏi Hỏi-3 cho anh."},
+ {"i":1,"p":"Hai dự án (527 tin) đang nối vào một dự án đã xác minh nhưng chỉ có cấp tỉnh, không có xã — trái ngưỡng. Đã xử: thành câu hỏi Hỏi-4, lệnh soát in cảnh báo kèm số."},
+ {"i":2,"p":"Dự án không biết tỉnh có thể bị nối sang tỉnh bất kỳ mà rào không bắt. Đã xử: bắt buộc ghi xã khi quyết các dự án này, có ca thử."},
+ {"i":3,"p":"Dấu băm của tờ trống và tờ đã điền dễ nhầm, tờ cũ vẫn áp được, áp lại không nói kết quả. Đã xử: hai dấu băm có tên riêng, lệnh kiểm tờ không ghi, chặn tờ cũ, áp lại báo «không đổi»."},
+ {"i":4,"p":"Phép thử trên bản chép thật chưa đo tờ quyết, dữ liệu thử viết tay. Đã xử: đo đủ tập dự án trên tờ và số chưa người quyết; dữ liệu thử sinh bằng lệnh thật."}
+]
+}

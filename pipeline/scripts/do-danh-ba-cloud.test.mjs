@@ -11,7 +11,7 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { apDanhBaCloud } from "../lib/ap-danh-ba-cloud.mjs";
+import { apDanhBaCloud, lamTuoiTheoToa } from "../lib/ap-danh-ba-cloud.mjs";
 import { doDanhBa } from "./do-danh-ba-cloud.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -78,6 +78,8 @@ before(async () => {
   await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ten', $2, 'S09', now())`, [T1, TEN_TOA]);
   await c.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog_tier) VALUES ($1, $2, '9', $1, 'xac_minh')`, [C1, T1]);
   await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S16', now())`, [C1, MA_CAN]);
+  // DN8: sau 175 bản chiếu là bảng tĩnh — làm tươi dòng của toà, nút vừa cấy (lượt trọn ~10 phút trên bản chép máy thu).
+  await lamTuoiTheoToa(c, [T1], [`node:${duAnId}`]);
 });
 
 after(async () => {

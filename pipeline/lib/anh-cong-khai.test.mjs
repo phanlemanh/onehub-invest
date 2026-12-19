@@ -100,7 +100,9 @@ const MA_TRAN_CONG = [
   ["sai khuôn: cờ là chuỗi", async () => ({ giay_to: "false", lo_nguon: false, quote: "phòng" }), "loi_model"],
   ["sai khuôn: khoá lạ", async () => ({ giay_to: false, lo_nguon: false, quote: "phòng", them: 1 }), "loi_model"],
   ["sai khuôn: thiếu quote", async () => ({ giay_to: false, lo_nguon: false }), "loi_model"],
-  ["sai khuôn: quote rỗng", async () => ({ giay_to: false, lo_nguon: false, quote: "  " }), "loi_model"],
+  // AC5 khuon-tra-loi-cong-anh: ảnh sạch quote rỗng nay là đúng khuôn (tệp anh-cong-khai-khuon.test.mjs); ô giữ phép bắt việc gỡ
+  // kiểm quote rỗng ở ca có cờ true.
+  ["sai khuôn: quote rỗng khi có cờ true", async () => ({ giay_to: true, lo_nguon: false, quote: "  " }), "loi_model"],
   ["sai khuôn: null", async () => null, "loi_model"],
   ["sai khuôn: mảng", async () => [false, false, "phòng"], "loi_model"],
   ["lỗi mạng", async () => { throw new Error("ECONNRESET"); }, "loi_model"],

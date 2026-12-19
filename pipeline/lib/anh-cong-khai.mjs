@@ -25,9 +25,11 @@ export const KET_QUA = MEDIA_CHECK_RESULT;
 export const KET_LUAN = Object.freeze([KET_QUA.giay_to, KET_QUA.lo_nguon, KET_QUA.qua_nho, KET_QUA.loi_doc]);
 /** Câu hỏi cố định của cổng — thân gửi model chỉ có câu này và ảnh thu nhỏ. */
 export const CAU_HOI_CONG = `Ảnh này sẽ hiện công khai trên thẻ một tin rao bất động sản. Chỉ nhìn ảnh, không đoán. Trả đúng một object JSON trên một dòng:
-{"giay_to": true|false, "lo_nguon": true|false, "quote": "<chữ hay vật nhìn thấy làm căn cứ, ≤ 80 ký tự>"}
+{"giay_to": true|false, "lo_nguon": true|false, "quote": "<căn cứ>"}
 giay_to = ảnh là giấy tờ: sổ đỏ, sổ hồng, hợp đồng, giấy tờ tuỳ thân, giấy có chữ ký hay con dấu, ảnh chụp màn hình tin nhắn.
-lo_nguon = ảnh có logo, tên ứng dụng chat, mạng xã hội hay trang rao, hay đường dẫn web.`;
+lo_nguon = ảnh có logo, tên ứng dụng chat, mạng xã hội hay trang rao, hay đường dẫn web.
+quote = chữ hay vật nhìn thấy làm căn cứ cho cờ true (≤ 80 ký tự); hai cờ đều false thì quote là chuỗi rỗng "".
+Trả đúng object ấy, không thêm chữ nào ngoài object.`;
 
 /** AC2 che-nguon-chua-khoa-anh: trần số lần sinh lại khi chuỗi sinh trùng tên nguồn. */
 export const TRAN_SINH = 64;
@@ -111,17 +113,23 @@ export async function thuNho(buf) {
   }
 }
 
-/** Kết quả model đúng khuôn: hai cờ boolean thật và quote chuỗi không rỗng (căn cứ của kết luận — luật 7); mọi khoá lạ, thiếu
- * khoá hay kiểu khác → sai khuôn. `null` làm `Object.keys` ném — `kiemCong` gọi hàm này trong `try`, nên ném cũng là sai
- * khuôn; mảng rơi ở phép khoá (khoá "0") hay phép cờ (mảng rỗng). */
 /** Căn cứ ghi vào `quote` của dòng `loi_model`. */
 export const CAN_CU_LOI = Object.freeze({ sai_khuon: "model trả sai khuôn", goi_loi: "lỗi gọi model" });
+/** AC5 khuon-tra-loi-cong-anh: căn cứ cố định của dòng `cong_khai` khi model trả quote rỗng cho ảnh sạch. */
+export const CAN_CU_SACH = "không thấy giấy tờ hay dấu nguồn";
 
+/** Kết quả model đúng khuôn: hai cờ boolean thật, khoá quote là chuỗi; quote rỗng (hay chỉ khoảng trắng) chỉ đúng khuôn khi hai
+ * cờ đều false (AC5 — câu hỏi dạy ghi "" cho ảnh sạch); có cờ true thì quote phải khác rỗng (căn cứ của kết luận loại — luật 7).
+ * Mọi khoá lạ, thiếu khoá hay kiểu khác → sai khuôn. `null` làm `Object.keys` ném — `kiemCong` gọi hàm này trong `try`, nên ném
+ * cũng là sai khuôn; mảng rơi ở phép khoá (khoá "0") hay phép cờ (mảng rỗng). */
 function dungKhuon(t) {
   return typeof t === "object"
     && Object.keys(t).every((k) => [KET_QUA.giay_to, KET_QUA.lo_nguon, "quote"].includes(k))
-    && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && typeof t.quote === "string" && t.quote.trim() !== "";
+    && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && typeof t.quote === "string"
+    && (t.quote.trim() !== "" || quoteRongHopLe(t));
 }
+/** Quote rỗng hợp lệ khi và chỉ khi hai cờ đều false (bộ test AC5 chiều đỏ thay đúng lời gọi trong dungKhuon). */
+const quoteRongHopLe = (t) => t.giay_to === false && t.lo_nguon === false;
 
 /**
  * Cổng ảnh: hỏi model một câu cố định trên ảnh thu nhỏ. Chỉ «không giấy tờ, không lộ nguồn» ra `cong_khai`; lỗi gọi hay trả sai
@@ -134,7 +142,7 @@ export async function kiemCong(webp, { goiModel, model, runId }) {
   if (!MODEL_DUOC_PHEP.includes(model)) throw new Error(`cổng ảnh: model «${model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
   // Dòng lỗi cũng mang quote làm căn cứ (AC-4 «mỗi dòng có quote», luật 7): chữ cố định nêu loại lỗi, không chép thông điệp lỗi
   // (thông điệp gateway có thể mang địa chỉ).
-  const dong = (ket_qua, tra = null, canCu = null) => ({ ket_qua, lo_nguon: tra ? tra.lo_nguon : null, quote: tra?.quote ? String(tra.quote).slice(0, 200) : canCu, model, run_id: runId });
+  const dong = (ket_qua, tra = null, canCu = null) => ({ ket_qua, lo_nguon: tra ? tra.lo_nguon : null, quote: tra?.quote?.trim() ? String(tra.quote).slice(0, 200) : canCu, model, run_id: runId });
   let tra;
   try {
     tra = await goiModel({ model, cau_hoi: CAU_HOI_CONG, anh_webp_base64: webp.toString("base64") });
@@ -147,5 +155,5 @@ export async function kiemCong(webp, { goiModel, model, runId }) {
   if (!khuon) return dong(KET_QUA.loi_model, null, CAN_CU_LOI.sai_khuon);
   if (tra.giay_to) return dong(KET_QUA.giay_to, tra);
   if (tra.lo_nguon) return dong(KET_QUA.lo_nguon, tra);
-  return dong(KET_QUA.cong_khai, tra);
+  return dong(KET_QUA.cong_khai, tra, CAN_CU_SACH);
 }

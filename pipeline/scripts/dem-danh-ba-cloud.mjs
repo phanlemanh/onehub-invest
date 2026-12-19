@@ -17,6 +17,23 @@ import { ASSERTION_FIELD, REGISTRY_STATUS } from "../lib/vocab.generated.mjs";
 export const VIEW_CHIEU = ["registry_buildings", "registry_building_names", "registry_units", "registry_code_hashes",
   "registry_building_listing_counts"];
 
+/**
+ * DN8 (migration 175): bốn tên chiếu thành BẢNG tĩnh do lam_tuoi_ban_chieu() làm tươi; luật tính nằm ở view v_chieu_*. Phép đo luật
+ * và fixture cấy trong giao dịch đọc view tính (bảng tĩnh không thấy dòng cấy). Bảng tĩnh bằng view tính sau làm tươi: DN8-AC-1.
+ */
+export const VIEW_TINH = Object.freeze({
+  registry_building_names: "v_chieu_building_names",
+  registry_units: "v_chieu_units",
+  registry_code_hashes: "v_chieu_code_hashes",
+  registry_building_listing_counts: "v_chieu_listing_counts",
+});
+/** Tên để đọc luật của từng tên chiếu: view v_chieu_* khi DB đã áp 175, tên cũ khi chưa. */
+export async function tenTinh(c) {
+  const { rows } = await c.query("SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NOT NULL", [Object.values(VIEW_TINH)]);
+  const co = new Set(rows.map((r) => r.t));
+  return Object.fromEntries(VIEW_CHIEU.map((v) => [v, co.has(VIEW_TINH[v]) ? VIEW_TINH[v] : v]));
+}
+
 /** Chuẩn hoá như upper(btrim(x)) của Postgres: chỉ bỏ dấu cách hai đầu. */
 export const chuanHoaMa = (x) => String(x).replace(/^ +| +$/g, "").toUpperCase();
 export const hmacMa = (x, khoa) => createHmac("sha256", khoa).update(chuanHoaMa(x), "utf8").digest("hex");
@@ -51,10 +68,11 @@ export function sqlDem({ boL4 = false } = {}) {
 /** Số dòng năm view và số tính độc lập; trả danh sách lệch «view: a ≠ b». */
 export async function demLech(c, opts = {}) {
   const sql = sqlDem(opts);
+  const ten = await tenTinh(c);
   const dong = [];
   const lech = [];
   for (const v of VIEW_CHIEU) {
-    const { rows: [{ n: view }] } = await c.query(`SELECT count(*)::int AS n FROM ${v}`);
+    const { rows: [{ n: view }] } = await c.query(`SELECT count(*)::int AS n FROM ${ten[v]}`);
     const { rows: [{ n: goc }] } = await c.query(sql[v]);
     dong.push(`${v}: view ${view} · bảng gốc ${goc}`);
     if (view !== goc) lech.push(`${v}: view ${view} ≠ bảng gốc ${goc}`);
@@ -72,7 +90,8 @@ export const SQL_THUOC_TINH = `SELECT DISTINCT ON (fa.field) fa.field, fa.value 
 
 /** Mẫu n căn có thuộc tính (thứ tự md5(unit_key || hạt)); trả { mau, lech: ["<cột> lệch ở căn thứ i"] }. */
 export async function soThuocTinh(c, { hat, n = 200 }) {
-  const { rows: mau } = await c.query(`SELECT ru.unit_key, ${COT_THUOC_TINH.map((x) => `ru.${x}`).join(", ")} FROM registry_units ru
+  const ten = await tenTinh(c);
+  const { rows: mau } = await c.query(`SELECT ru.unit_key, ${COT_THUOC_TINH.map((x) => `ru.${x}`).join(", ")} FROM ${ten.registry_units} ru
       WHERE ru.status = 'active' AND (ru.living_area IS NOT NULL OR ru.bedrooms IS NOT NULL)
       ORDER BY md5(ru.unit_key || $1) LIMIT $2`, [hat, n]);
   const lech = [];
@@ -90,14 +109,16 @@ export async function quetMa(c) {
   await c.query(`INSERT INTO dn4_ma_song SELECT DISTINCT upper(btrim(value)) FROM registry_aliases
       WHERE kind = 'ma_nguon' AND retired_at IS NULL ON CONFLICT DO NOTHING`);
   const { rows: [{ n: soMa }] } = await c.query("SELECT count(*)::int AS n FROM dn4_ma_song");
+  const ten = await tenTinh(c);
+  const goc = new Map(VIEW_CHIEU.map((v) => [ten[v], v]));
   const { rows: cot } = await c.query(`SELECT table_name AS t, column_name AS c FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = ANY ($1) AND data_type IN ('text', 'character varying')
-        AND column_name NOT LIKE '%\\_hmac' ORDER BY 1, 2`, [VIEW_CHIEU]);
+        AND column_name NOT LIKE '%\\_hmac' ORDER BY 1, 2`, [[...goc.keys()]]);
   const trung = [];
   for (const { t, c: col } of cot) {
     const { rows: [{ n }] } = await c.query(
       `SELECT count(*)::int AS n FROM ${t} v JOIN dn4_ma_song m ON m.ma = upper(btrim(v."${col}"))`);
-    if (n > 0) trung.push({ cot: `${t}.${col}`, n });
+    if (n > 0) trung.push({ cot: `${goc.get(t)}.${col}`, n });
   }
   return { soMa, soCot: cot.length, trung };
 }

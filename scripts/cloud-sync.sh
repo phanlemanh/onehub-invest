@@ -26,6 +26,10 @@ if [[ "$luc_phu" =~ ^[0-9]+$ ]] && [ $(( $(date +%s) - luc_phu )) -lt "${CLOUD_S
 fi
 [ "$phu" = 1 ] && job_run cloud-sync ha-bung-het-han node "$ROOT/pipeline/ha-bung-het-han.mjs"
 job_run cloud-sync sync-cloud node "$ROOT/pipeline/sync-cloud.mjs"
+# DN8 `danh-ba-len-cloud-sua-dong-bo`: làm tươi bốn bảng chiếu danh bạ (migration 175) khi bản chiếu cũ hơn
+# CLOUD_SYNC_CHIEU_TUOI_GIAY (mặc định 72000 = 20 giờ); lượt sync kế gửi bản mới. KHÔNG qua job_run: làm tươi lỗi hay quá giờ chỉ in một
+# dòng JOB WARN, mã thoát của tác vụ giữ đúng mã của lượt sync. Chưa áp 175, bản chiếu còn non, hay đang có lượt khác → bỏ qua, thoát 0.
+node "$ROOT/pipeline/lam-tuoi-ban-chieu.mjs" --neu-cu "${CLOUD_SYNC_CHIEU_TUOI_GIAY:-72000}" || echo "JOB WARN [cloud-sync] bước lam-tuoi-ban-chieu mã $?" >&2
 if [ "$phu" = 0 ]; then exit "$JOB_RC"; fi
 # DF1 `dong-chay-len-cloud`: làm tươi bảng số «Dòng chảy dữ liệu» (data_flow_snapshot, chỉ ở máy thu) TRƯỚC khi
 # push-ops-facts chở nó lên thành khối `dataFlow`. Hỏng thì khối mang computed_at cũ → trang cloud báo số cũ (ADR-0014).
