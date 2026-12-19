@@ -5,7 +5,7 @@ slug: khoa-gom-hai-tang
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, data]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-11-20
 design_doc: docs/superpowers/specs/2026-11-19-khoa-gom-hai-tang-design.md
@@ -105,3 +105,11 @@ Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm
 - Lệnh đo nằm ở `_acceptance/khoa-gom-hai-tang/probes/*.sh`: `_acceptance/config.yaml` là tệp bảo vệ, không sửa.
 - PL18, SV2, GT6, GT8 cùng sửa `pipeline/transform-zalo.mjs`: làm tuần tự; GT8 gộp trước GT5.
 - Không migration: công tắc là dòng `ops_audit`, `superseded_by` đã có (migration 044).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-19:
+  - Ngoài-1: Phép kiểm khi tắt công tắc lại có thể báo đạt dù cách gom tin không đổi, chỉ vì mã tin đổi.
+  - Ngoài-2: Người chạy kiểm gõ sai tên chế độ so sánh thì lệnh kiểm vẫn báo xanh.
+  - Ngoài-3: Đối chứng tắt công tắc so theo mã tin, nên chỉ cần mã tin đổi là đạt dù thành phần tin không đổi.
+  - Ngoài-4 (mức cao): Khi hai tin cũ có số bài chung bằng nhau, chưa có phép kiểm nào xác nhận mã tin nào được giữ; người xem có thể thấy mã tin đổi bất ngờ ở ca hoà hiếm.
+  - Ngoài-5: Phép kiểm tắt công tắc có thể xanh dù cách gom không đổi, chỉ đổi mã tin.
+  - Ngoài-6: Phép so thành phần tin khi tắt công tắc chưa có ca thử cho thấy nó biết báo đỏ khi lệch.
+  - Ngoài-7: Một người đăng cùng nội dung vào nhóm bán và nhóm thuê mà bài không ghi rõ bán hay thuê thì hai bài có thể gộp thành một tin.
