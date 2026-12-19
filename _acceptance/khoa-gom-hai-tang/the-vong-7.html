@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GT5 khoá gom hai tầng — vòng 7</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1d1b;--mut:#5e5e58;--line:#dcdcd6;--card:#fff;--do:#b42318;--xanh:#1f7a3f;--vang:#9a6700;--nhan:#eef3fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ecece8;--mut:#a3a39b;--line:#34342f;--card:#1c1c1a;--do:#f97066;--xanh:#5ccf8a;--vang:#e3b341;--nhan:#1e2836}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}
+.the{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.hoi{background:var(--nhan)}
+.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.do{color:var(--do);font-weight:600}.xanh{color:var(--xanh);font-weight:600}.vang{color:var(--vang);font-weight:600}
+.cuon{overflow-x:auto}
+code{font-size:13px}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>GT5 khoá gom hai tầng — ba câu trước vòng 7</h1>
+<p class="mut">Cổng Bằng chứng · dãy U1 · 18/12 · vòng 6 bị dừng ở <code>57926bca</code>; bản sửa ở <code>358bc5d7</code>, đã chạy thử xanh trên M5</p>
+</header>
+
+<section class="the">
+<h2>Chuyện gì đã xảy ra</h2>
+<p>Vòng 6 chạy xanh mười ba phép đo máy và cả chín bộ test, kể cả bộ test pipeline trên dữ liệu thật (đạt trong 120 phút). Phép đo mới
+của <b>AC-8 «bài rổ hàng, quảng cáo, bài tìm không gộp vào tin»</b> thì không đo được gì: lệnh của nó thiếu bước chép DB máy thu, nên
+phép đo từ chối chạy. Lỗi nằm ở lệnh đo, không ở mã gom.</p>
+<p>Hội đồng tìm thêm ba chỗ phép đo yếu trong test hàm gom:</p>
+<ul>
+<li>Bài mẫu gán tay từng trường, nên có ô dựng trên trạng thái mà bộ đọc thật không bao giờ sinh. Ví dụ ô «khác loại tin»: bộ đọc thật
+đổi «cho thuê … 3,2 tỷ» thành tin bán.</li>
+<li>Ô «model không vào khoá» không thể đỏ.</li>
+<li>Lối gom bản chữ cùng thiếu trường mới chỉ có vài ca lẻ, chưa thành ma trận như hồ sơ hứa.</li>
+</ul>
+<p>Em đã sửa cả bốn. Khi sửa ô «model không vào khoá», thước mới bắt được một chỗ thật. Bài chỉ có ảnh (mọi trường do model đọc) trước
+đây chỉ được chặn nhờ ngưỡng độ giống chữ: hạ ngưỡng về 0 thì hai bài ảnh cùng người dồn thành một tin. Mã gom nay chặn hẳn: bài ảnh đứng
+riêng ở mọi luật gom. Ở ngưỡng đang dùng (0,3), đầu ra không đổi tin nào.</p>
+<p>Vòng 6 đã chạy nhờ lời riêng của anh, nên vòng 7 cũng cần lời của anh.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 1 · Cho chấm vòng 7?</h2>
+<p><b>Máy khuyên: có.</b> Bản sửa đã nằm trên nhánh, và mọi lệnh đo vừa đổi đã chạy thử xanh trên M5. Lệnh chạy nguyên văn như
+trong hồ sơ, trên bản chép DB máy thu; chưa phải vòng chấm.</p>
+<div class="cuon"><table>
+<tr><th>Lệnh đo</th><th>Kết quả chạy thử</th></tr>
+<tr><td>Test hàm gom kèm 11 đột biến (E2, E3, E4, E6)</td><td class="xanh">Xanh: 184/184 ô đạt, 11/11 đột biến bị bắt đúng ô</td></tr>
+<tr><td>Bài rổ hàng, quảng cáo, bài tìm không vào tin (E8)</td><td class="xanh">Xanh, khoảng 8 phút. Bản chép có 23.894 bài rổ hàng và quảng cáo. Lượt nạp thật: 0 bài như thế trong 21.471 tin. Lượt tắt bộ gắn nhãn: 23.515 bài lọt vào tin, nên phép đo không mù</td></tr>
+</table></div>
+<p class="mut">Giá: khoảng 2 giờ máy M5 cho cả vòng. Nếu không chấm thì GT5 dừng ở đây, chưa gộp được, và GT6 đổi giá cùng căn cũng
+chưa bắt đầu viết mã được.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 2 · Duyệt các sửa trong phép đo đã ký?</h2>
+<p><b>Máy khuyên: duyệt.</b> Tiêu chí không đổi; chỉ cách đo đổi.</p>
+<div class="cuon"><table>
+<tr><th>Phép đo</th><th>Bản đã ký</th><th>Bản sửa</th></tr>
+<tr><td>AC-8, bài rổ hàng, quảng cáo, bài tìm (E8)</td><td>Gọi phép đo trần, không có bản chép</td><td>Lệnh tự chép DB máy thu rồi đo, như năm phép đo trên bản chép khác; giờ chờ 30 → 60 phút. Cách đo và ngưỡng giữ nguyên</td></tr>
+<tr><td>AC-8, model không vào khoá</td><td>Gắn bản đọc model vào một trường không ai đọc</td><td>Bài ảnh dựng qua đúng đường của GT9: hai bài ảnh trùng mọi trường model đọc, kể cả ở ngưỡng chữ 0, phải ra hai tin; hai đột biến phải đỏ</td></tr>
+<tr><td>AC-2 tới AC-5, bài mẫu của test hàm gom</td><td>Gán tay từng trường</td><td>Đi qua bộ đọc thật; bài mẫu mà đường thật không đưa tới bước gom thì test báo lỗi, không thành ô</td></tr>
+<tr><td>AC-4, lối bản chữ cùng thiếu trường</td><td>Khoảng 12 ca lẻ</td><td>Ma trận 6 tập trường thiếu × 8 biến thể = 48 ô; mỗi ô tự kiểm cặp bài khác đúng một điều</td></tr>
+</table></div>
+<p class="mut">Sổ: d-20261218T102315Z-62 tới -65.</p>
+</section>
+
+<section class="the hoi">
+<h2>Câu 3 · Sửa luôn chỗ lệnh đo có thể xoá nhầm DB thử của nhau?</h2>
+<p><b>Máy khuyên: sửa luôn trước vòng 7.</b> Đây là mục ngoài hợp đồng, mức vừa, hội đồng xếp «giới hạn đã biết». Khi nhiều phép đo
+chạy cùng lúc, hai lệnh đo (đường nối và thước chất lượng) ghi DB thử dưới tên tiến trình con. Tiến trình con thoát thì lượt dọn của
+phép đo khác có thể xoá DB đang dùng, làm vòng chấm hỏng giữa chừng. Người dùng thật không bị ảnh hưởng.</p>
+<div class="cuon"><table>
+<tr><th>Lối</th><th>Làm gì</th><th>Được</th><th>Mất</th></tr>
+<tr><td><b>Sửa luôn</b> (khuyên)</td><td>Thêm một dòng vào mỗi lệnh đo, chỉ trong thư mục hồ sơ GT5</td><td>Vòng 7 khó dừng giữa chừng hơn</td><td>Không có</td></tr>
+<tr><td>Giới hạn đã biết</td><td>Không sửa, ghi vào hồ sơ</td><td>Không đụng gì thêm</td><td>Vòng 7 có thể dừng vì lý do không liên quan mã</td></tr>
+</table></div>
+<p class="mut">Bốn mục ngoài hợp đồng còn lại, đều mức thấp, giữ đề xuất «giới hạn đã biết»; anh quyết ở thẻ Cổng Bằng chứng.</p>
+</section>
+
+<section class="the">
+<h2>Trả lời</h2>
+<p>Dán dòng dưới ở phiên này, sửa ô nào anh nghĩ khác:</p>
+<pre><code>GT5 khoá gom hai tầng: vòng 7 có · sửa phép đo vòng 6 duyệt · lệnh đo xoá nhầm DB sửa luôn</code></pre>
+<p class="mut">Có lời rồi: máy ghi lời anh vào sổ, sửa hai dòng lệnh đo nếu anh chọn (chạy thử lại trước khi chấm), rồi báo giám sát xếp vòng 7 lên M5.</p>
+</section>
+</main>
+</body>
+</html>
