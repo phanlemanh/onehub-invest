@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f767403540ada8dc9132af1cb43772da1b61da44
+verified_commit: cee9c56c7e2259c0a0013332b1baccfc1626cc4b
 human_signoff:
 ---
 
@@ -235,3 +235,7 @@ Round 4: toàn bộ eval đạt; E14 đạt có giới hạn đã khai (mục m�
 ### Re-pin lần 1 — 2026-12-19, do hoá cũ do sửa Ngoài-3 ?page= cực lớn (f7674035, Mạnh chọn Sửa ngay)
 run_id: repin-20261219T001202Z-36246
 sha: f767403540ada8dc9132af1cb43772da1b61da44 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · đạt-có-giới-hạn: E14=4 · ngoài làn máy: E10
+
+### Re-pin lần 2 — 2026-12-19, do evals.yaml đổi paths (Treo-28) sau pin f7674035
+run_id: repin-20261219T045220Z-56123
+sha: cee9c56c7e2259c0a0013332b1baccfc1626cc4b · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · đạt-có-giới-hạn: E14=4 · ngoài làn máy: E10
