@@ -1618,6 +1618,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       ngày; khoảng ngày trong bản rà là ước theo giờ máy đo từ 24/11, không phải hạn.
     - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
       nhánh, worktree; đóng đợt đang chạy.
+    - **Bối cảnh trong kho tri thức** (19/12): trang đợt gom khung năm vòng và hàng của sáu mốc,
+      `onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e`; ghi chú của sáu mốc MSD trỏ về đó.
 
 80. **Nâng kit lên Delivery Loop 3.9.0 ở ranh giới đợt, phương án (b)** (17/12 và 19/12). Việc: chưa có mã · tên ngắn «nâng
     kit Delivery Loop 3.9.0» (giám sát cấp mã cho vòng nâng kit khi tới bước 4).
@@ -1633,6 +1635,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       tạo đợt MSD; quyền tự gộp và mọi khoá chạm quyền gộp.
     - **Vì sao:** kit cũ đóng băng ở 2.39 nên ở lại là mất đường vá; bản mới chỉ nâng khi không có đợt đang chạy; kho nạp cả
       hai bộ kit cùng lúc là cùng loại lỗi HT41.
+    - **Bản phân tích** (17/12, phiên phân tích nâng kit trên Mac mini): trước nằm ngoài kho, từ 19/12 ở kho tri thức,
+      `onehub-invest-tri-thuc:wiki/chu-de/nang-kit-delivery-loop.md#ded061ad3cb65bd3631e4b48de13b4465acae363` (bản thô
+      `raw/2026-12-19-nang-kit-delivery-loop-1712/`).
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
