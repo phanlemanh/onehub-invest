@@ -5,7 +5,7 @@ slug: danh-sach-moi-gioi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-18
 design_doc: docs/superpowers/specs/2026-12-05-danh-sach-moi-gioi-design.md
@@ -133,6 +133,12 @@ trên đúng danh sách lọc này; NG6 trao danh sách tiềm năng qua API the
 - Hỏi-1…Hỏi-7 trình ở Cổng Phạm vi (design doc mục «Hỏi»); thiết kế viết theo khuyến nghị. Hỏi-5 là định nghĩa ô thước của hàng:
   hợp đồng không tự đổi lời trước cổng.
 - Không đổi nghĩa ca cũ: đường «chưa có số tổng hợp» giữ hành vi trước vòng; bộ `danh_ba_ops` chạy nguyên văn (E13).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-19:
+  - AC-3: mục lọc dự án của bộ lọc đọc 1,1–1,8 giây (trần 1 giây); ô dự án tải riêng nên trang và bảng không chờ; chờ hàng tính sẵn dự án của tin (Mạnh «Ghi giới hạn» 18/12).
+  - Ngoài-4: phép quét tên nguồn trên trang danh sách vẫn đạt khi vùng danh sách lỗi (thiếu đối chứng).
+  - Ngoài-5: phép kiểm «chưa biết» đếm cả hàng, không kiểm riêng ô khu chính và dự án chính.
+  - Ngoài-6: phép kiểm lời giải điểm chỉ kiểm nhãn kèm chữ số, không đối chiếu số thật.
+  - Ngoài-7: phép quét tên nguồn trên HTML chỉ có vế âm, không đối chứng rằng trang có hàng.
 - Sheet cần `PersonBody` của NG2 trong main trước S3 của vòng này.
 - Tính lúc mở trang (GS phán 05/12, lối a): lọc khu, dự án, năm ô theo tập lọc và thứ tự điểm × tỉ lệ tính bằng SQL ở máy chủ
   trong `app/src/lib/ops/people-loc.ts`; số gốc đọc từ bảng NG1 tính sẵn ở pipeline, nên giữ luật 10 (React chỉ đọc). Ba điều

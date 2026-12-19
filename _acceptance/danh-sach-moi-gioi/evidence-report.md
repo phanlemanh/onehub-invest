@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: cee9c56c7e2259c0a0013332b1baccfc1626cc4b
-human_signoff:
+human_signoff: Mạnh 2026-12-19
 ---
 
 # Evidence Report: danh-sach-moi-gioi
