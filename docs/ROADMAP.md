@@ -1619,6 +1619,21 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
       nhánh, worktree; đóng đợt đang chạy.
 
+80. **Nâng kit lên Delivery Loop 3.9.0 ở ranh giới đợt, phương án (b)** (17/12 và 19/12). Việc: chưa có mã · tên ngắn «nâng
+    kit Delivery Loop 3.9.0» (giám sát cấp mã cho vòng nâng kit khi tới bước 4).
+    - **Lời Mạnh:** 17/12 «Duyệt chuyển ở ranh giới: gộp xong bốn việc, đóng đợt, nâng kit, mở đợt MSD» và «Cho chặn Delivery
+      Loop trong kho tới khi nâng kit»; 19/12 gõ ở phiên phân tích nâng kit «Chốt (b), giao giám sát làm theo bảng bước».
+    - **Bảng bước (b):** 0 chặn nạp hai chợ trong kho bằng `settings.local.json` (đã xong 17/12) · 1 gộp BT22, BT1, AC5, AC6
+      bằng kit 2.37.0 (đã gộp: #785, #790, #787, #791) · 2 DN8 ghim lại rồi gộp trước khi đóng đợt, hoặc mang sang đợt MSD ·
+      3 đóng đợt `dot0-cam-mau` khi khoá trống · 4 vòng nâng kit hạng T3, một hàng, chấm trên M5 · 5 cài sáu gói 3.9.0 phạm vi
+      kho trên Mac mini và M5 trước khi gộp bước 4 · 6 ghim lại các hồ sơ đo ra cũ ở bước 4, một làn · 7 mở đợt MSD với nguồn
+      hàng là sáu mốc MSD1–MSD6 · 8 bật dần các khoá mới, mỗi khoá có số đo trước và sau.
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng khi tới): thẻ đóng đợt; ba cổng của vòng nâng kit, kèm phán việc đổi
+      đường lệnh kiểm trong hồ sơ đã ký có tính là đổi phép đo đã ký không; lệnh cài gói trên hai máy (Mạnh chạy); thẻ khởi
+      tạo đợt MSD; quyền tự gộp và mọi khoá chạm quyền gộp.
+    - **Vì sao:** kit cũ đóng băng ở 2.39 nên ở lại là mất đường vá; bản mới chỉ nâng khi không có đợt đang chạy; kho nạp cả
+      hai bộ kit cùng lúc là cùng loại lỗi HT41.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
