@@ -156,9 +156,11 @@ const JOBS = {
     script: "scripts/cloud-sync.sh",
     tree: { copy: ["scripts/cloud-sync.sh", "scripts/lib/job-step.sh"] },
     seq: [
-      "ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts", "trang-thai-chao", "bac-du-lieu",
+      "ha-bung-het-han", "sync-cloud", "lam-tuoi-ban-chieu", "refresh-data-flow", "push-ops-facts", "trang-thai-chao", "bac-du-lieu",
       "do-danh-ba-sdt", "do-the-duyet", "mau-soat-cuon-chieu", "do-hang-ngay", "do-lam-giau",
     ],
+    // DN8: bước làm tươi bản chiếu cố ý KHÔNG qua job_run (lỗi chỉ in JOB WARN, không đổi mã thoát) — ca đột biến bỏ job_run không áp.
+    ngoaiJobRun: ["lam-tuoi-ban-chieu"],
   },
   "collector-tuan": {
     // weekly-with-jitter → weekly-collect (set -e, exec) → finalize-hanoi.sh: khúc DB làn Claude nằm ở finalize
@@ -371,7 +373,7 @@ describe("AU13 cloud-sync", () => {
     assert.deepEqual(J.seq.slice(-2), ["do-hang-ngay", "do-lam-giau"], "DO3: đo làm giàu ngay sau đo hằng ngày của DO1");
     assert.ok(r.stderr.split("\n").includes(failLine("cloud-sync", "do-lam-giau", 1)), r.stderr);
   });
-  for (const step of J.seq) {
+  for (const step of J.seq.filter((s) => !J.ngoaiJobRun.includes(s))) {
     test(`AU13 cloud-sync: bản đột biến bỏ job_run ở ${step} → bị bắt`, () => {
       const mut = mutateDropGuard(J.root(), J.script, "cloud-sync", step);
       const goc = readFileSync(path.join(J.root(), J.script), "utf8");

@@ -11,8 +11,8 @@ import { apDanhBaCloud } from "./lib/ap-danh-ba-cloud.mjs";
 import { kiemBangDay } from "./lib/s16-soat.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import {
-  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, banChieuVangMayThu, leakGate, localTypes, soatBanChieu,
-  syncOnce,
+  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, TUOI_CANH_BAO_GIAY, banChieuVangMayThu, leakGate, localTypes, soatBanChieu,
+  syncOnce, trangThaiBanChieu,
 } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -25,7 +25,7 @@ let c;
 before(async () => {
   if (!DB) return;
   if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB)) throw new Error("DATABASE_URL phải là DB của riêng lượt oneinvest_suite_* (db/db-thu.sh --chay)");
-  await apDanhBaCloud(DB);
+  await apDanhBaCloud(DB, { khoa: KHOA }); // DN8: 175 + làm tươi bản chiếu bằng khoá thử của lượt
   c = new pg.Client({ connectionString: DB, types: localTypes });
   await c.connect();
 });
@@ -46,9 +46,9 @@ async function moPhu(schema) {
   await l.connect();
   return l;
 }
-async function soat(schema) {
+async function soat(schema, opts) {
   const l = await moPhu(schema);
-  try { await soatBanChieu(l); return null; } catch (e) { return e; } finally { await l.end(); }
+  try { await soatBanChieu(l, FILL, opts); return null; } catch (e) { return e; } finally { await l.end(); }
 }
 
 /** Cloud GIẢ: catalog cột lấy từ public của DB lượt; câu nạp staging đầu tiên ghi lại rồi ném để dừng lượt. */
@@ -261,4 +261,160 @@ test("DN4-AC-3/leak-gate: cloud có một dòng ở registry_aliases, field_asse
   assert.deepEqual([...lo].sort(), BON.map((t) => `${t}=1`).sort(), `DN4-AC-3 leakGate: ${lo.join(", ")}`);
   const sach = await leakGate(cloudLo(Object.fromEntries(BON.map((t) => [t, 0]))));
   assert.deepEqual(sach, [], `DN4-AC-3 đối chứng cloud sạch: ${sach.join(", ")}`);
+});
+
+// ═════ DN8 sửa đồng bộ danh bạ (danh-ba-len-cloud-sua-dong-bo) ═════
+/** Lược đồ phủ chứa VIEW (không phải bảng) — máy thu đã áp 173 mà chưa áp 175. */
+async function dungPhuView(bang) {
+  const schema = `dn8v${process.pid}_${++soPhu}`;
+  await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE; CREATE SCHEMA ${schema}`);
+  for (const [t, sel] of Object.entries(bang)) await c.query(`CREATE VIEW ${schema}.${t} AS ${sel}`);
+  return schema;
+}
+const BON_NHO = {
+  registry_building_names: "SELECT * FROM public.registry_building_names ORDER BY building_key, name LIMIT 3",
+  registry_units: "SELECT * FROM public.registry_units ORDER BY unit_key LIMIT 3",
+  registry_code_hashes: "SELECT * FROM public.registry_code_hashes ORDER BY object_key, code_hmac LIMIT 3",
+  registry_building_listing_counts: "SELECT * FROM public.registry_building_listing_counts ORDER BY building_key LIMIT 3",
+};
+/** Bảng phiên của lược đồ phủ: `null` = rỗng; còn lại là { giờ lùi, so_dong }. */
+const phien = (p) => p === null
+  ? "SELECT * FROM public.danh_ba_chieu_phien WHERE false"
+  : `SELECT true AS id, now() - interval '${p.lui ?? 0} hours' AS lam_luc, 1::numeric AS giay, ${c.escapeLiteral(JSON.stringify(p.so))}::jsonb AS so_dong,
+      'thu'::text AS khoa_kiem`;
+const SO_BA = Object.fromEntries(BAN_CHIEU_MOI.map((t) => [t, 3]));
+const dongBo = (log) => log.filter((l) => /bỏ qua bốn bảng chiếu/.test(l));
+
+test("DN8-AC-3/view-chua-175: bốn bảng chiếu còn là view → một dòng bỏ qua «chưa áp 175», không gửi chúng, registry_buildings vẫn gửi", coDb, async () => {
+  const s = await dungPhuView({ ...BON_NHO });
+  await c.query(`CREATE TABLE ${s}.registry_buildings AS SELECT * FROM public.registry_buildings ORDER BY building_key LIMIT 3`);
+  const lv = await moPhu(s);
+  try { assert.equal((await trangThaiBanChieu(lv)).kieu, "view", "DN8-AC-3 lược đồ view phải nhận là view"); } finally { await lv.end(); }
+  let r;
+  try { r = await chayLuot(s, { quaStage: true }); } finally {
+    // View phủ đọc bảng chiếu public: để lại thì lượt làm tươi sau không xoá được bảng cũ.
+    await c.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
+  }
+  assert.ok(r.loi && /DN4-DUNG-O-SWAP/.test(r.loi.message), `DN8-AC-3 lượt phải tới pha tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
+  const dong = dongBo(r.log);
+  assert.equal(dong.length, 1, `DN8-AC-3 cần đúng một dòng bỏ qua, có ${dong.length}: ${r.log.join(" | ")}`);
+  assert.match(dong[0], /chưa áp db\/migrations\/175/);
+  for (const t of BAN_CHIEU_MOI) assert.ok(!r.theoBang.has(t), `DN8-AC-3 view chưa 175 mà vẫn gửi ${t}`);
+  assert.equal((r.theoBang.get("registry_buildings") ?? []).length, 3, "DN8-AC-3 registry_buildings phải vẫn gửi");
+  // Đối chứng cùng dữ liệu: là BẢNG đã làm tươi thì registry_units được gửi (kiểm relkind là thứ phân biệt hai ca).
+  const bangLanh = await dungPhu({ ...BON_NHO, danh_ba_chieu_phien: phien({ so: SO_BA }) });
+  const d = await chayLuot(bangLanh, { quaStage: true });
+  assert.equal((d.theoBang.get("registry_units") ?? []).length, 3, `DN8-AC-3 đối chứng: bảng đã làm tươi mà không gửi registry_units: ${d.loi?.message}`);
+});
+
+test("DN8-AC-3/chua-lam-tuoi + rong: bảng phiên rỗng hay ghi 0 căn → một dòng bỏ qua có tên, không tráo bảng rỗng", coDb, async () => {
+  for (const [ten, p, mau] of [["chua-lam-tuoi", null, /bản chiếu chưa làm tươi/], ["rong", { so: { ...SO_BA, registry_units: 0 } }, /bản chiếu rỗng/]]) {
+    const s = await dungPhu({ ...BON_NHO, danh_ba_chieu_phien: phien(p) });
+    const r = await chayLuot(s, { quaStage: true });
+    const dong = dongBo(r.log);
+    assert.equal(dong.length, 1, `DN8-AC-3 ${ten}: cần đúng một dòng bỏ qua, có ${dong.length}`);
+    assert.match(dong[0], mau, `DN8-AC-3 ${ten}: dòng bỏ qua sai lý do`);
+    for (const t of BAN_CHIEU_MOI) assert.ok(!r.theoBang.has(t), `DN8-AC-3 ${ten}: vẫn gửi ${t}`);
+  }
+});
+
+test("DN8-AC-3/da-lam-tuoi + chieu-cu: đã làm tươi → bốn bảng chép trọn; cũ 49 giờ → thêm đúng một dòng cảnh báo", coDb, async () => {
+  for (const [ten, lui, canhBao] of [["da-lam-tuoi", 1, 0], ["chieu-cu", 49, 1]]) {
+    const s = await dungPhu({ ...BON_NHO, danh_ba_chieu_phien: phien({ so: SO_BA, lui }) });
+    const r = await chayLuot(s, { quaStage: true });
+    assert.ok(r.loi && /DN4-DUNG-O-SWAP/.test(r.loi.message), `DN8-AC-3 ${ten}: lượt phải tới pha tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
+    assert.equal(dongBo(r.log).length, 0, `DN8-AC-3 ${ten}: không được bỏ qua`);
+    for (const t of BAN_CHIEU_MOI) assert.equal((r.theoBang.get(t) ?? []).length, 3, `DN8-AC-3 ${ten}: ${t} gửi ${(r.theoBang.get(t) ?? []).length} ≠ 3`);
+    assert.equal(r.log.filter((l) => /cảnh báo: bản chiếu cũ/.test(l)).length, canhBao, `DN8-AC-3 ${ten}: số dòng cảnh báo bản chiếu cũ`);
+  }
+  assert.equal(TUOI_CANH_BAO_GIAY, 48 * 3600);
+});
+
+test("DN8-RF/doi-giua-luot: bảng chiếu đổi tên sau khi mở snapshot đọc → soát dừng «đổi giữa lượt», không gửi bảng rỗng", coDb, async () => {
+  const s = await dungPhu({ ...BON_NHO, danh_ba_chieu_phien: phien({ so: SO_BA }) });
+  const l = await moPhu(s);
+  try {
+    await l.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    await l.query("SELECT 1");
+    // Lượt làm tươi chen giữa (trên lược đồ phủ): bảng mới tạo SAU snapshot, đổi tên vào chỗ bảng cũ.
+    await c.query(`CREATE TABLE ${s}.registry_units_moi AS SELECT * FROM ${s}.registry_units;
+      ALTER TABLE ${s}.registry_units RENAME TO registry_units_cu; ALTER TABLE ${s}.registry_units_moi RENAME TO registry_units`);
+    let loi = null;
+    try { await soatBanChieu(l, FILL); } catch (e) { loi = e; }
+    assert.equal(loi?.phase, "ban-chieu", `DN8-RF bảng đổi giữa lượt phải dừng ở ban-chieu, nhận ${loi?.phase} ${loi?.message}`);
+    assert.match(loi.message, /đổi giữa lượt: registry_units đọc 0 dòng, lần làm tươi ghi 3/);
+  } finally {
+    await l.query("ROLLBACK").catch(() => {});
+    await l.end();
+  }
+  // Đối chứng: cùng lược đồ, snapshot mở SAU khi đổi tên → khớp, soát qua.
+  assert.equal(await soat(s), null, "DN8-RF đối chứng: snapshot mới mà soát vẫn dừng");
+});
+
+// ───── AC-5 (E5): soát cột tầng ─────
+/**
+ * N kỳ vọng tính độc lập trong JS: số chữ số của tầng số lớn nhất ở bảng gốc `units` (public của DB lượt) không trùng `ma` (mã đã chuẩn
+ * hoá). Bản chép thật: N = 2 (M5 17/12).
+ */
+async function nKyVong(ma) {
+  const { rows } = await c.query(String.raw`SELECT DISTINCT btrim(floor) AS f FROM public.units WHERE btrim(floor) ~ '^[0-9]{1,9}$'`);
+  const bo = new Set(ma.map((x) => x.toUpperCase()));
+  return rows.filter((r) => !bo.has(r.f)).reduce((n, r) => Math.max(n, String(Number(r.f)).length), 0);
+}
+let MA_DAI = null; // mã số dài hơn N đúng một chữ số — dựng theo N của DB lượt để ca «tang-so-dai» không phụ thuộc dữ liệu
+async function maDai() {
+  if (!MA_DAI) MA_DAI = "7".repeat((await nKyVong(["12", "AB12/C3"])) + 1);
+  return MA_DAI;
+}
+/** Lược đồ phủ cho soát cột tầng: ba mã sống (mã dự án «12», mã dự án số dài hơn N một chữ số, mã căn có chữ), toà, tên, căn cố định.
+ *  `tangGoc`: tầng của ba căn nền; `units`: thêm bảng `units` vào lược đồ phủ (che bảng gốc public) với đúng các tầng ấy. */
+async function phuTang({ tang = [], ten = "Toà Một", tangGoc = ["45", "3", "12"], units = false } = {}) {
+  const can = [...tangGoc.map((f, i) => [`u${i + 1}`, f]), ...tang.map((f, i) => [`ux${i}`, f])];
+  const dai = await maDai();
+  return dungPhu({
+    registry_aliases: `SELECT * FROM (VALUES ('ma_nguon', 'du_an/12', NULL::timestamptz), ('ma_nguon', 'du_an/${dai}', NULL::timestamptz),
+        ('ma_nguon', 'AB12/C3', NULL::timestamptz)) v(kind, value, retired_at)`,
+    ...(units ? { units: `SELECT * FROM (VALUES ${can.map(([u, f]) => `(${c.escapeLiteral(u)}, ${c.escapeLiteral(f)})`).join(", ")}) v(unit_key, floor)` } : {}),
+    registry_buildings: `SELECT 'dn8_b1'::text AS building_key, NULL::text AS universal_property_id, NULL::int AS region_node_id,
+        ${c.escapeLiteral(ten)}::text AS building_name, NULL::text AS iso_region, NULL::text AS catalog_tier`,
+    registry_building_names: `SELECT 'dn8_b1'::text AS building_key, ${c.escapeLiteral(ten)}::text AS name`,
+    registry_units: `SELECT u AS unit_key, 'dn8_b1'::text AS building_key, f AS floor, 'active'::text AS status, NULL::text AS merged_into,
+        NULL::text AS living_area, NULL::text AS bedrooms, NULL::text AS bathrooms, NULL::text AS property_type
+        FROM (VALUES ${can.map(([u, f]) => `(${c.escapeLiteral(u)}, ${c.escapeLiteral(f)})`).join(", ")}) v(u, f)`,
+  });
+}
+
+test("DN8-AC-5/tang-so-ngan · tang-so-dai · tang-ma-chu: miễn hẹp ở cột tầng (N tính trên units của máy thu)", coDb, async () => {
+  assert.ok((await nKyVong(["12", "AB12/C3"])) >= 2, "DN8-AC-5 tiền đề: units của DB lượt có tầng số 2 chữ số không trùng mã");
+  assert.equal(await soat(await phuTang()), null, "DN8-AC-5 tang-so-ngan: mã dự án 2 chữ số ở cột tầng phải qua");
+  for (const [ten, f] of [["tang-so-dai", await maDai()], ["tang-ma-chu", "AB12/C3"]]) {
+    const e = await soat(await phuTang({ tang: [f] }));
+    assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 ${ten}: phải chặn, nhận ${e?.phase} ${e?.message}`);
+    assert.match(e.message, /registry_units\.floor 1 dòng/, `DN8-AC-5 ${ten}: thông điệp`);
+    assert.ok(!e.message.includes(f), `DN8-AC-5 ${ten}: thông điệp không được chứa giá trị cấy`);
+  }
+});
+
+test("DN8-AC-5/lat-nho: lát bảng chiếu chỉ có tầng 3 và tầng 12 trùng mã → vẫn qua (N theo units); units chỉ có hai tầng ấy → chặn", coDb, async () => {
+  // M5 S4 17/12: N tính trên lát 3 căn tụt về 1 và chặn oan tầng 2 chữ số trùng mã ở 5 ca dn4_sync. Chiều đỏ cùng fixture: lược đồ phủ
+  // che cả `units` bằng đúng hai tầng ấy → N = 1 → tầng 12 trùng mã phải bị chặn.
+  assert.equal(await soat(await phuTang({ tangGoc: ["3", "12"] })), null, "DN8-AC-5 lát nhỏ mà tầng 12 trùng mã bị chặn — N đang tính theo lát");
+  const e = await soat(await phuTang({ tangGoc: ["3", "12"], units: true }));
+  assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 chiều đỏ: units chỉ có tầng 3, 12 thì N = 1 và tầng 12 phải bị chặn, nhận ${e?.phase} ${e?.message}`);
+  assert.match(e.message, /registry_units\.floor 1 dòng/);
+});
+
+test("DN8-AC-5/ma-du-an-tran: mã dự án bỏ tiền tố du_an/ ở tên toà và bí danh → chặn, nêu đúng bảng.cột", coDb, async () => {
+  const e = await soat(await phuTang({ ten: await maDai() }));
+  assert.equal(e?.phase, "ban-chieu", `DN8-AC-5 ma-du-an-tran: phải chặn, nhận ${e?.phase} ${e?.message}`);
+  assert.match(e.message, /registry_buildings\.building_name 1 dòng/);
+  assert.match(e.message, /registry_building_names\.name 1 dòng/);
+  assert.ok(!e.message.includes(await maDai()), "DN8-AC-5 thông điệp không được chứa mã");
+});
+
+test("DN8-AC-5/do-mien: miễn mọi mã số thì tang-so-dai lọt; bỏ hẳn miễn thì tang-so-ngan bị chặn (hai chiều đỏ)", coDb, async () => {
+  assert.equal(await soat(await phuTang({ tang: [await maDai()] }), { mienTang: "moi-so" }), null,
+    "DN8-AC-5 chiều đỏ: miễn mọi mã số phải để mã 4 chữ số lọt (nếu không, ca tang-so-dai không phân biệt gì)");
+  const e = await soat(await phuTang(), { mienTang: "khong" });
+  assert.equal(e?.phase, "ban-chieu", "DN8-AC-5 chiều đỏ: bỏ hẳn miễn thì mã 2 chữ số ở cột tầng phải bị chặn");
 });
