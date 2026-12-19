@@ -27,10 +27,10 @@ cloud (Hỏi-7). DDL cloud và lượt ghi đầu chờ lời riêng của Mạn
 ## Criteria
 
 - AC-1: Given DB máy thu sau migration mới, When đọc view `party_aliases`, Then số dòng bằng đếm thẳng `registry_aliases` với `object_key`
-  dạng `pty_…` và `kind` thuộc `ten`, `tai_khoan_nguon`, `sdt` trên cùng snapshot, trừ `tai_khoan_nguon` của S03 (theo Hỏi-6); view không có
+  dạng `pty_…` và `kind` thuộc `ten`, `tai_khoan_nguon`, `sdt` trên cùng snapshot (gồm cả `tai_khoan_nguon` của S03: theo Hỏi-8 lối c, dòng ấy bị giữ ở bước sync, không ở view); view không có
   dòng `sdt_bam` (theo Hỏi-1) và không có dòng của `bld_`, `stk_`, `unt_`, `prc_`; migration không ghi dòng nào vào bảng có sẵn; áp lại không lỗi; dòng đầu tệp ghi lệnh lùi.
 - AC-2: Given `sync-cloud` với cloud giả có sáu bảng, When lượt chạy, Then `parties`, `party_aliases`, `party_roles`, `party_contacts`,
-  `party_activity_stats`, `party_activity_weeks` nằm trong `FILL`; payload mỗi bảng chỉ gồm cột của `CLOUD_ALLOW` (không `run_id`); `party_contacts` chỉ gồm dòng `kind = 'sdt'`; cột mới
+  `party_activity_stats`, `party_activity_weeks` nằm trong `FILL`; payload mỗi bảng chỉ gồm cột của `CLOUD_ALLOW` (không `run_id`); `party_contacts` chỉ gồm dòng `kind = 'sdt'`; `party_aliases` không có dòng `tai_khoan_nguon` của S03 (Hỏi-6, Hỏi-8 lối c); cột mới
   cấy vào bảng máy thu không lên; cloud chưa có bảng Người thì lượt bỏ qua đúng các bảng ấy với một dòng nêu tệp DDL và vẫn chép mọi
   bảng khác; máy thu chưa có view `party_aliases` thì lượt bỏ qua đúng bảng ấy với một dòng nêu migration và vẫn chép mọi bảng khác.
 - AC-3: Given một tên nguồn thật cấy vào `value` của một bí danh `ten` (cả dạng tên miền đầy đủ và một biến thể viết khác) và vào
@@ -39,7 +39,7 @@ cloud (Hỏi-7). DDL cloud và lượt ghi đầu chờ lời riêng của Mạn
   máy.
 - AC-4: Given cloud giả, When `piiColumnLeaks` và `leakGate` chạy, Then mỗi ca sau ra đúng một vi phạm có tên: cột ngoài `CLOUD_ALLOW` ở
   một bảng Người; cột tên khớp mẫu cấm (ngày sinh, giới tính, mã tài khoản Zalo) ở bất kỳ bảng `public` nào; khoá json cùng mẫu trong
-  `evidence` của một dòng `party_roles` hay `party_contacts`; dòng `party_contacts` có `kind <> 'sdt'`; dòng ở `registry_aliases`; cột hồ
+  `evidence` của một dòng `party_roles` hay `party_contacts`; dòng `party_contacts` có `kind <> 'sdt'`; dòng `party_aliases` có `kind = 'tai_khoan_nguon'` của S03; dòng ở `registry_aliases`; cột hồ
   sơ Zalo (`has_zalo`) và khoá `post_ids` không ra vi phạm; cloud sạch thì 0 vi phạm. Vi phạm ở pha gate thì lượt dừng trước khi gửi.
 - AC-5: Given tệp DDL cloud của hàng, When soát, Then tệp chỉ tạo các bảng Người với cột đúng `CLOUD_ALLOW`, khoá chính như máy thu,
   không khoá ngoại, có chỉ mục cho câu đọc của `/ops/people`, có `REVOKE` cho `anon`, `authenticated`, nhãn `ref_lookup` mà trang đọc
@@ -98,6 +98,9 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
 - Hỏi-6 (Mạnh, luật an toàn): mã tài khoản S03 (mã tài khoản Zalo, 1.119 dòng) có lên cloud không.
 - Hỏi-7 (Mạnh, phạm vi): trên cloud, phần hồ sơ và bộ lọc cần dữ liệu chỉ ở máy thu đọc bảng thay thế đã lên cloud (`sale_offers`,
   `offer_registry_link`), vùng lịch sử gộp ghi «Chỉ ở máy thu»; không đưa `offer_project`, `registry_events`, `sale_offer_records` lên.
+- Hỏi-8 (Mạnh chọn ở Cổng 1.5 ngày 19/12, nguyên văn «duyệt kế hoạch, Hỏi-8 lối c»): mã tài khoản S03 không lên cloud vẫn giữ (Hỏi-6), nhưng
+  view `party_aliases` không lọc nó; bước sync giữ các dòng ấy ở máy thu và leak gate đỏ khi một dòng như vậy có trên cloud. Để máy thu
+  đọc `party_aliases` mà kết quả giữ nguyên (AC-6). Chữ AC-1, AC-2, AC-4 sửa theo lời này.
 - Hỏi-1 … Hỏi-7: ở thiết kế, mục «Hỏi».
 - 19/12: NG0, NG1, NG2 (#794), NG3 (#798), DN8 (#792) đã vào main — điều kiện lối a đủ; Mạnh mở lại NG5 để khép MSB.
 - Thứ tự (GS phán 05/12, lối a): S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0,

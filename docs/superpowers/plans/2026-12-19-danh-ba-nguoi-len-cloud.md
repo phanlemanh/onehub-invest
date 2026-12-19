@@ -27,7 +27,7 @@
 
 ## Review Focus
 
-1. **Máy thu đọc `party_aliases` mà mất mã tài khoản S03.** AC-1 lọc `tai_khoan_nguon` của S03 khỏi view; AC-6 đòi máy thu đọc `party_aliases` mà kết quả không đổi; `app/tests/danh-ba-nguoi-tren-ops.test.tsx` cấy đúng loại bí danh ấy (dòng 81, 86, 93). Hai câu của hợp đồng vênh nhau → Hỏi-8 ở Cổng 1.5. Kế hoạch viết theo khuyến nghị (lối c); Task 1, Task 2, Task 3 đổi theo lời Mạnh.
+1. **Mã tài khoản S03 lọt lên cloud.** Theo Hỏi-8 lối c (Mạnh chọn 19/12), view `party_aliases` giữ dòng `tai_khoan_nguon` S03 để máy thu không mất kết quả (`app/tests/danh-ba-nguoi-tren-ops.test.tsx` dòng 81, 86, 93); chốt chặn nằm ở bước sync (Task 2) và leak gate (Task 3). Ca đỏ ở cả hai task.
 2. **Cloud có `party_roles` mà không nối được sang tin.** `sale_offers` trên cloud hôm nay không có `originating_system_key`, nên `r.subject_key` (`S06:<mã>`) không nối được. Task 2 thêm cột vào `CLOUD_ALLOW.sale_offers`, Task 4 thêm `ALTER TABLE … ADD COLUMN IF NOT EXISTS`; ca E6 nối trên lược đồ khuôn cloud.
 3. **Bộ lọc «Tin đã nghỉ» trên cloud.** `sale_offers` cloud chỉ có tin sống (view PL14), không có `retired_at`. Trên cloud vùng tin với lọc `nghi` trả cờ `chiMayThu` thay vì bảng rỗng; hàng số vẫn từ `party_activity_stats`. Ca E6 ghim.
 4. **Cloud chưa áp DDL, máy thu chưa áp migration.** Lượt sync bỏ qua đúng bảng vắng với một dòng nêu tệp, chép mọi bảng khác; trang hiện «Chỉ ở máy thu» khi DB không có `parties`. Ca E2 và E6 ghim cả hai.
@@ -75,9 +75,9 @@ Task 1 và Task 5 chạy song song được nếu cần; còn lại tuần tự 
 **Interfaces:**
 - Produces: view `party_aliases(id, object_key, kind, value, source, first_seen, retired_at)`.
 
-- [ ] **Step 1: Viết test đỏ** `NG5-AC-1/*` trên lược đồ cấy (`db/db-thu.sh`): cấy bí danh `pty_` ba loại × S03/S05/S06, `sdt_bam`, `bld_`/`stk_`/`unt_`/`prc_`; assert `count(*) FROM party_aliases` bằng câu đếm thẳng `registry_aliases WHERE object_key LIKE 'pty\_%' AND kind IN ('ten','tai_khoan_nguon','sdt')` trừ phần Hỏi-8; 0 dòng `sdt_bam`; 0 dòng khác `pty_`; `pg_stat_user_tables.n_tup_ins` của mọi bảng có sẵn không đổi sau khi áp; áp lần hai không lỗi; dòng đầu tệp khớp `/^-- Lùi: DROP VIEW IF EXISTS party_aliases;/`.
+- [ ] **Step 1: Viết test đỏ** `NG5-AC-1/*` trên lược đồ cấy (`db/db-thu.sh`): cấy bí danh `pty_` ba loại × S03/S05/S06, `sdt_bam`, `bld_`/`stk_`/`unt_`/`prc_`; assert `count(*) FROM party_aliases` bằng câu đếm thẳng `registry_aliases WHERE object_key LIKE 'pty\_%' AND kind IN ('ten','tai_khoan_nguon','sdt')` (gồm `tai_khoan_nguon` S03); 0 dòng `sdt_bam`; 0 dòng khác `pty_`; `pg_stat_user_tables.n_tup_ins` của mọi bảng có sẵn không đổi sau khi áp; áp lần hai không lỗi; dòng đầu tệp khớp `/^-- Lùi: DROP VIEW IF EXISTS party_aliases;/`.
 - [ ] **Step 2: Chạy, thấy đỏ** — `bash db/db-thu.sh oneinvest_suite_ng5v --chay node --test --test-concurrency=1 pipeline/tests/danh-ba-nguoi-len-cloud.itest.mjs` → FAIL «relation party_aliases does not exist».
-- [ ] **Step 3: Viết migration** — `CREATE OR REPLACE VIEW party_aliases AS SELECT id, object_key, kind, value, source, first_seen, retired_at FROM registry_aliases WHERE object_key LIKE 'pty\_%' AND kind IN ('ten','tai_khoan_nguon','sdt')`. Theo Hỏi-8 lối c: view KHÔNG lọc S03; lọc đi ở `LOCAL_ONLY_ROWS` (Task 2). Theo lối a hay b: thêm `AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')`.
+- [ ] **Step 3: Viết migration** — `CREATE OR REPLACE VIEW party_aliases AS SELECT id, object_key, kind, value, source, first_seen, retired_at FROM registry_aliases WHERE object_key LIKE 'pty\_%' AND kind IN ('ten','tai_khoan_nguon','sdt')`. View KHÔNG lọc S03 (Hỏi-8 lối c); lọc đi ở `LOCAL_ONLY_ROWS` (Task 2).
 - [ ] **Step 4: Chạy lại, thấy xanh.**
 - [ ] **Step 5: Commit** `feat(db): NG5 view bí danh Người (danh-ba-nguoi-len-cloud)`.
 
@@ -96,11 +96,11 @@ Task 1 và Task 5 chạy song song được nếu cần; còn lại tuần tự 
   - `NG5-AC-2/payload`: cloud giả có sáu bảng; payload mỗi bảng ⊆ `CLOUD_ALLOW`; cấy cột `x_moi` vào `parties` máy thu → không lên; `party_contacts` cấy một dòng `chat_profile` → không lên.
   - `NG5-AC-2/bo-qua-cloud`: cloud giả thiếu sáu bảng → đúng sáu dòng «bỏ qua … áp <DDL_NGUOI>», `sale_offers` vẫn chép.
   - `NG5-AC-2/bo-qua-may-thu`: máy thu chưa có view `party_aliases` → đúng một dòng nêu migration, năm bảng Người khác vẫn chép.
-  - `NG5-AC-2/s03` (lối c): cấy `tai_khoan_nguon` S03 → không có trong payload `party_aliases`.
+  - `NG5-AC-2/s03`: cấy `tai_khoan_nguon` S03 → không có trong payload `party_aliases`.
   - `NG5-AC-3/ten-nguon`: tên nguồn thật (bộ nạp sổ nguồn của kho, dạng tên miền và một biến thể) cấy vào `value` một bí danh `ten` → gửi `NULL`; cấy vào `evidence` một `party_roles` → ô json mang `S0x`; `che: false` → lượt dừng ở pha soát, thông điệp nêu bảng, cột, không câu nạp nào.
   - `NG5-AC-6/khoa-tin`: payload `sale_offers` có `originating_system_key`.
 - [ ] **Step 2: Chạy, thấy đỏ** — `bash db/db-thu.sh oneinvest_suite_ng5s --chay node --test --test-concurrency=1 pipeline/sync-cloud-danh-ba-nguoi.test.mjs`.
-- [ ] **Step 3: Sửa `sync-cloud.mjs`**. Sáu tên vào `FILL` sau `registry_building_listing_counts`, `parties` đứng trước năm bảng con. `LOCAL_ONLY_ROWS.party_contacts = "kind <> 'sdt'"`. Lối c: `LOCAL_ONLY_ROWS.party_aliases = "kind = 'tai_khoan_nguon' AND source = 'S03'"`. Bí danh `ten` chứa tên nguồn thật → `NULL` bằng cùng biểu thức che `sale_offers.seller_name` (`maskedSourceExpr`/`MASKED_COLS`), thêm `party_aliases: ["value"]` với điều kiện `kind = 'ten'`. Máy thu thiếu view → dùng `banChieuVangMayThu`-kiểu bỏ qua với dòng nêu tệp migration.
+- [ ] **Step 3: Sửa `sync-cloud.mjs`**. Sáu tên vào `FILL` sau `registry_building_listing_counts`, `parties` đứng trước năm bảng con. `LOCAL_ONLY_ROWS.party_contacts = "kind <> 'sdt'"`. `LOCAL_ONLY_ROWS.party_aliases = "kind = 'tai_khoan_nguon' AND source = 'S03'"`. Bí danh `ten` chứa tên nguồn thật → `NULL` bằng cùng biểu thức che `sale_offers.seller_name` (`maskedSourceExpr`/`MASKED_COLS`), thêm `party_aliases: ["value"]` với điều kiện `kind = 'ten'`. Máy thu thiếu view → dùng `banChieuVangMayThu`-kiểu bỏ qua với dòng nêu tệp migration.
 - [ ] **Step 4: Chạy lại, thấy xanh; chạy E8** — `node --test pipeline/sync-cloud.test.mjs pipeline/scripts/sync-cloud-pii.test.mjs pipeline/scripts/soat-tang-a.test.mjs` xanh.
 - [ ] **Step 5: Commit** `feat(pipeline): NG5 sáu bảng Người lên cloud (danh-ba-nguoi-len-cloud)`.
 
@@ -113,9 +113,9 @@ Task 1 và Task 5 chạy song song được nếu cần; còn lại tuần tự 
 **Interfaces:**
 - Produces: `export const MAU_COT_CAM = /(birth|dob|gender|ngay_sinh|gioi_tinh|zalo_(uid|id|user_id|account))/i`; vi phạm dạng chuỗi có tên bảng, cột (và khoá json) như vi phạm có sẵn.
 
-- [ ] **Step 1: Viết test đỏ** `NG5-AC-4/*`, mỗi ca một cloud giả, assert đúng một vi phạm có tên: cột `x_moi` ở `parties` (ngoài `CLOUD_ALLOW`); cột `ngay_sinh` ở một bảng `public` bất kỳ ngoài sáu bảng; khoá `gioi_tinh` trong `evidence` của một dòng `party_roles`; khoá `zalo_uid` trong `evidence` của một dòng `party_contacts`; một dòng `party_contacts` `kind = 'chat_profile'`; một dòng `registry_aliases`; lối c: một dòng `party_aliases` `tai_khoan_nguon` S03. Đối chứng: cột `has_zalo` và khoá `post_ids` → 0 vi phạm; cloud sạch → 0. Ca `pha-gate`: vi phạm ở pha gate → `syncOnce` dừng, 0 câu nạp.
+- [ ] **Step 1: Viết test đỏ** `NG5-AC-4/*`, mỗi ca một cloud giả, assert đúng một vi phạm có tên: cột `x_moi` ở `parties` (ngoài `CLOUD_ALLOW`); cột `ngay_sinh` ở một bảng `public` bất kỳ ngoài sáu bảng; khoá `gioi_tinh` trong `evidence` của một dòng `party_roles`; khoá `zalo_uid` trong `evidence` của một dòng `party_contacts`; một dòng `party_contacts` `kind = 'chat_profile'`; một dòng `registry_aliases`; một dòng `party_aliases` `tai_khoan_nguon` S03. Đối chứng: cột `has_zalo` và khoá `post_ids` → 0 vi phạm; cloud sạch → 0. Ca `pha-gate`: vi phạm ở pha gate → `syncOnce` dừng, 0 câu nạp.
 - [ ] **Step 2: Chạy, thấy đỏ** (lệnh như Task 2).
-- [ ] **Step 3: Sửa `piiColumnLeaks`** (vế 1 phủ sáu bảng, vế 2 quét `information_schema.columns` của `public` theo `MAU_COT_CAM`, vế 3 `jsonb_object_keys` đệ quy một tầng trên `evidence` của `party_roles`, `party_contacts`) và `leakGate` (vế 4 `party_contacts` `kind <> 'sdt'`; lối c vế 5 `party_aliases` S03). Không bỏ kiểm nào có sẵn.
+- [ ] **Step 3: Sửa `piiColumnLeaks`** (vế 1 phủ sáu bảng, vế 2 quét `information_schema.columns` của `public` theo `MAU_COT_CAM`, vế 3 `jsonb_object_keys` đệ quy một tầng trên `evidence` của `party_roles`, `party_contacts`) và `leakGate` (vế 4 `party_contacts` `kind <> 'sdt'`; vế 5 `party_aliases` `tai_khoan_nguon` S03). Không bỏ kiểm nào có sẵn.
 - [ ] **Step 4: Chạy lại, thấy xanh; chạy E8.**
 - [ ] **Step 5: Commit** `feat(pipeline): NG5 bộ soát cột cấm và dòng cấm trên cloud (danh-ba-nguoi-len-cloud)`.
 

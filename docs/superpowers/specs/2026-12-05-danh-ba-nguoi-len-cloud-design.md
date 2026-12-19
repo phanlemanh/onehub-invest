@@ -30,7 +30,7 @@ Ngày sinh, giới tính, mã Zalo: 0 cột ở `public` hôm nay.
 nới leak gate tay, trái AGENTS.md luật 6 («Leak gate chỉ đổi cùng hàng TV9/TV13, không nới tay»). Vì vậy:
 
 - Migration mới ở máy thu tạo **view** `party_aliases`: dòng `registry_aliases` có `object_key LIKE 'pty\_%'` và `kind IN ('ten',
-  'tai_khoan_nguon', 'sdt')`, trừ `tai_khoan_nguon` của S03 (Hỏi-6). Cột: `id`, `object_key`, `kind`, `value`, `source`, `first_seen`,
+  'tai_khoan_nguon', 'sdt')`. `tai_khoan_nguon` của S03 nằm trong view nhưng bước sync giữ nó ở máy thu (Hỏi-6, Hỏi-8 lối c — Mạnh chọn 19/12 ở Cổng 1.5). Cột: `id`, `object_key`, `kind`, `value`, `source`, `first_seen`,
   `retired_at`. `sdt_bam` ở lại (Hỏi-1).
 - Đếm 05/12 (chỉ đọc): `tai_khoan_nguon` của S03 có 1.119 dòng, cả 1.119 là dãy số 16–19 chữ số, tức mã tài khoản Zalo của người
   đăng; S06 40.190 dòng số 2–8 chữ số; S05 16 dòng.
@@ -49,7 +49,7 @@ Thêm vào `FILL` của `pipeline/sync-cloud.mjs`: `parties`, `party_aliases`, `
 | Bảng | Cột lên | Cột ở lại | Dòng ở lại |
 |---|---|---|---|
 | `parties` | `party_key`, `status`, `merged_into`, `source`, `created_at` | — | — |
-| `party_aliases` | `id`, `object_key`, `kind`, `value`, `source`, `first_seen`, `retired_at` | — | do view lọc |
+| `party_aliases` | `id`, `object_key`, `kind`, `value`, `source`, `first_seen`, `retired_at` | — | `tai_khoan_nguon` của S03 (`LOCAL_ONLY_ROWS`, Hỏi-8) |
 | `party_roles` | `id`, `party_key`, `role`, `subject_key`, `evidence_tier`, `method`, `evidence`, `observed_at`, `retracted_at`, `retract_reason` | `run_id` | — |
 | `party_contacts` | `id`, `party_key`, `kind`, `value`, `evidence_tier`, `method`, `rule_id`, `evidence`, `observed_at`, `created_at`, `retracted_at`, `retract_reason` | `run_id` | `kind <> 'sdt'` (`LOCAL_ONLY_ROWS`) |
 | hai bảng NG1 | theo hợp đồng NG1, khai ở S2 sau khi NG1 vào main | — | — |
@@ -128,7 +128,7 @@ Vùng của hàng chỉ có `pipeline/sync-cloud.mjs`. Thiết kế chạm thêm
 | Thứ | Lên cloud? | Cách giữ |
 |---|---|---|
 | Tên, SĐT, ID tài khoản người bán S05, S06 | có (tầng C, lời 23/10, 02/11) | tên chứa tên nguồn thật thành `NULL` |
-| Mã tài khoản S03 (mã tài khoản Zalo, 1.119) | Hỏi-6 (khuyên không) | view lọc |
+| Mã tài khoản S03 (mã tài khoản Zalo, 1.119) | không (Hỏi-6) | `LOCAL_ONLY_ROWS` + leak gate (Hỏi-8 lối c) |
 | Tên nguồn thật | không | bộ che HT26 + soát fail-closed |
 | Ngày sinh, giới tính | không | vế 2 (cột), vế 3 (khoá json), đỏ khi cấy |
 | Mã tài khoản Zalo | không | `chat_profile` ở lại máy; vế 2, vế 3, vế 4 |
