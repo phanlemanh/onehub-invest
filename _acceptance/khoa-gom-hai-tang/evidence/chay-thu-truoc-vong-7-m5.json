@@ -1,0 +1,6 @@
+{"may":"M5","sha":"358bc5d7debde7b7b87706cfd037d297ec5950fc","ghi_ho_so":false,"nguon":"phiên M5 chấm, báo qua tin phiên 18/12",
+ "ham_gom":{"lenh":"bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh","eval":["E2","E3","E4","E6"],"ma_thoat":0,"luc":"2026-12-18T10:25:14Z","giay":5,"test":{"tong":184,"dat":184,"truot":0},"dot_bien_bi_bat":11},
+ "dang_bai":{"lenh":"GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/dang-bai.sh","eval":["E8"],"ma_thoat":0,"tu":"2026-12-18T10:59:52Z","den":"2026-12-18T11:08:09Z",
+  "nhan_tren_ban_chep":{"rong":358558,"tim":42939,"ro":23102,"quang_cao":792},
+  "luot_that":{"bai_trong_tin":175161,"tin":21471,"bai_nhan_khac_rong":0},
+  "luot_dot_bien_bo_nhan":{"bai_trong_tin":197727,"tin":22161,"bai_nhan_khac_rong":23515}}}
