@@ -16,7 +16,7 @@ if (!tenDb.includes("_suite_")) throw new Error(`DN4 từ chối chạy: DATABAS
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 
-const { datKhoaThu, dungDbBanChieu } = await import("./ban-chieu-db.js");
+const { datKhoaThu, dungDbBanChieu, tenTinh } = await import("./ban-chieu-db.js");
 datKhoaThu();
 const urlGoc = process.env.DATABASE_URL!;
 
@@ -36,14 +36,23 @@ const MA = {
   duAnS09: `DN4DUAN${HAT}`,
 };
 const PHAN_CAN = `DN4C-${HAT}-0912`;
-// Mã dự án của nguồn dạng số trần 1–4 chữ số (S4 vòng 2): view 174 đưa vào registry_code_hashes; không được chặn số căn, tên toà.
-const MA_TRAN = String(1000 + (Number(HAT) % 9000));
 const MOI_MA = Object.values(MA);
 
 let duAnId = 0;
 const g = new pg.Client({ connectionString: urlGoc });
 await g.connect();
 const sqlG = (q: string, p: unknown[] = []) => g.query(q, p);
+// Mã dự án của nguồn dạng số trần 1–4 chữ số (S4 vòng 2): view 174 đưa vào registry_code_hashes; không được chặn số căn, tên toà.
+// DN8: bản chép DB máy thu có mã số trần 4 chữ số thật (M5 17/12: hạt 6058 trùng mã một nút dự án), nên mã cấy đi từ hạt và
+// bỏ qua mọi mã nguồn đã có — cả dạng nguyên lẫn dạng bỏ «du_an/», đúng hai dạng bộ băm của 174/175 dùng.
+const { rows: maCo } = await sqlG(`SELECT DISTINCT upper(btrim(x)) AS m FROM registry_aliases a
+   CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
+  WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(x) ~ '^[0-9]{4}$'`);
+const maDaCo = new Set(maCo.map((r) => String(r.m)));
+let soTran = Number(HAT) % 9000;
+for (let i = 0; i < 9000 && maDaCo.has(String(1000 + soTran)); i += 1) soTran = (soTran + 1) % 9000;
+if (maDaCo.has(String(1000 + soTran))) throw new Error("DN4-AC-7 tiền đề: không còn mã số trần 4 chữ số nào chưa dùng trong DB lượt");
+const MA_TRAN = String(1000 + soTran);
 await sqlG(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'submarket', $2, 'vn')`, [PHUONG, `DN4 Phường ${HAT}`]);
 duAnId = Number((await sqlG(
   `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
@@ -177,11 +186,13 @@ test("DN4-AC-9/so-tin: activeListingCount = số view registry_building_listing_
       if (t.ca === "xung-dot" && r?.status !== "xung_dot") lech.push(`ca xung đột ${t.id}: ${hinh}, status ≠ xung_dot`);
     }
     assert.deepEqual(lech, [], `DN4-AC-9 fixture không ra đúng ca:\n${lech.join("\n")}`);
-    const { rows: [v] } = await m.query(`SELECT active_listing_count AS n FROM registry_building_listing_counts WHERE building_key = $1`, [T1]);
+    // DN8: sau 175 luật đếm nằm ở view tính v_chieu_listing_counts; bảng cùng tên chỉ có dòng sau lần làm tươi.
+    const vDem = await tenTinh((q, p) => m.query(q, p as unknown[]), "registry_building_listing_counts");
+    const { rows: [v] } = await m.query(`SELECT active_listing_count AS n FROM ${vDem} WHERE building_key = $1`, [T1]);
     const mong = TIN.filter((t) => t.dem).length;
     assert.equal(Number(v?.n), mong, `DN4-AC-9 view đếm ${v?.n} ≠ ${mong} tin đối chứng dương (ca âm lọt vào số hay dương rơi)`);
     const { rows: cot } = await m.query(`SELECT column_name AS c FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = 'registry_building_listing_counts'`);
+       WHERE table_schema = 'public' AND table_name = $1`, [vDem]);
     assert.ok(!cot.some((r) => r.c === "offer_id"), "DN4-AC-9 view registry_building_listing_counts có cột offer_id");
     const route = (await goi(toa)).than.data?.activeListingCount;
     assert.equal(route, Number(v.n), `DN4-AC-9 route trả ${route} ≠ view ${v.n}`);
@@ -201,7 +212,7 @@ test("DN4-AC-8/l4-route: toà L4 (căn nguồn khai house) không có trong bả
 test("DN4-AC-7/so-tran: mã dự án số trần 1–4 chữ số không chặn số căn, tên toà, ô dự án; mã dự án dạng chữ vẫn chặn", async () => {
   const { rows } = await pool.query(`SELECT object_key FROM registry_code_hashes WHERE code_hmac = $1 ORDER BY 1`, [hmacMa(MA_TRAN)]);
   assert.deepEqual(rows.map((r) => r.object_key), [`node:${duAnId}`],
-    `DN4-AC-7 tiền đề: mã ${MA_TRAN} phải chỉ có dòng nút dự án cấy (trùng mã toà/căn của dữ liệu thật thì chạy lại với hạt khác)`);
+    `DN4-AC-7 tiền đề: mã ${MA_TRAN} phải chỉ có dòng nút dự án cấy (mã cấy đã tránh mọi mã nguồn có sẵn — trùng ở đây là bộ chọn mã lệch bộ băm 175)`);
   for (const d of [`/v1/properties?project=${MA_TRAN}`, traQ(DU_AN, "Tháp A", MA_TRAN), traQ(DU_AN, MA_TRAN, PHAN_CAN)]) {
     const r = await goi(d);
     assert.equal(r.status, 200, `DN4-AC-7 ${d} bị ${r.status} ${r.than.error?.code} — số trần chặn nhầm`);

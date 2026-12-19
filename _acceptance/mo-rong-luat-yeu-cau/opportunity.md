@@ -3,7 +3,7 @@ schema_version: 1
 slug: mo-rong-luat-yeu-cau
 feature: Luật nhận Yêu cầu bắt thêm các bài viết tắt («khách thuê 1pn…», «tìm 2pn…», «cần thuê gấp…») mà không kéo tin rao vào nhánh Yêu cầu; nhánh Yêu cầu trên Sankey DF6 đổi số theo
 owner: phanlemanh@gmail.com
-stage: decided              # discovery | decided | archived
+stage: archived             # discovery | decided | archived
 decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
 decided_by: Mạnh trả lời 5 câu Bảng Yêu cầu 10/11 ở phiên phân tích (PR #396); giám sát đợt dot0-cam-mau ghi ô
 decided_at: 2026-11-10T00:26:09Z     # ISO UTC
@@ -24,3 +24,7 @@ Hàng YC2 trong `docs/plan/lo-trinh.json` (PR #396, bản phạm vi `docs/plan/p
 - Kết quả nào là SỐNG: [đề xuất] Trên nhãn bạc PL30 và một mẫu đọc tay 200 bài: precision của luật mới không thấp hơn luật cũ, recall tăng; số bài chuyển từ tin rao sang Yêu cầu và ngược lại có danh sách kèm câu trích; nhánh Yêu cầu của DF6 khớp đếm SQL
 - Kết quả nào là CHẾT: [đề xuất] không đạt điều kiện bật khi hết timebox
 - Timebox: một vòng
+
+## Đóng hồ sơ
+
+19/12 (giám sát đợt dot0-cam-mau, bản soát docs/plan/ra-soat-hang-loi-thoi-1912.md): Mục chờ YC2 đã đóng 17/12 (ROADMAP §3 mục 79, «Đối chiếu tiếp»): GT8 đã ký. Hồ sơ chỉ có Cổng Đáng, chưa mở vòng; giữ nguyên lời quyết định của Mạnh ở đầu tệp, chỉ đổi giai đoạn sang archived.

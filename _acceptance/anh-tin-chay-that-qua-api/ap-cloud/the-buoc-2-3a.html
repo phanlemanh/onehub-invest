@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PB40 ảnh tin chạy thật qua API — bước 2 và bước 3a</title>
+<body style="margin:0;padding:24px;font:15px/1.55 system-ui,-apple-system,sans-serif;max-width:820px;color:#1a1a1a">
+<h1 style="font-size:20px;margin:0 0 4px">PB40 ảnh tin chạy thật qua API</h1>
+<p style="margin:0 0 16px;color:#555">Bước 1 xong 16/12: bảng <code>media_public</code> đã có trên cloud, kiểm sau đạt, lượt đồng bộ kế xanh. Thẻ này xin hai lời riêng.</p>
+
+<h2 style="font-size:17px;margin:20px 0 6px">Việc của anh</h2>
+<ol style="margin:0 0 8px;padding-left:22px">
+<li><b>Bước 2 — tạo thùng ảnh công khai.</b> Máy khuyên: duyệt.</li>
+<li><b>Bước 3a — lô thử 200 tin S03 để đo giá.</b> Máy khuyên: duyệt, trần 1 USD.</li>
+</ol>
+<p style="margin:4px 0">Mỗi dòng là một lời riêng. Anh có thể gõ cả hai trong một tin, hoặc chỉ một:</p>
+<pre style="background:#f4f4f4;padding:10px 12px;border-radius:6px;white-space:pre-wrap">Duyệt bước 2 PB40: tạo thùng anh-tin công khai, máy lấy khoá ghi qua Management API vào tệp riêng trên Mac mini
+Duyệt bước 3a PB40: lô thử 200 tin S03 bằng Haiku, trần 1 USD</pre>
+
+<h2 style="font-size:17px;margin:24px 0 6px">Bước 2 — thùng ảnh công khai <code>anh-tin</code></h2>
+<p style="margin:0 0 6px"><b>Sẽ làm:</b> tạo thùng <code>anh-tin</code> trên Supabase Storage của project cloud. Ai cũng đọc được ảnh qua đường công khai; thùng chỉ nhận ảnh WebP, mỗi tệp tối đa 512 KiB. Chỉ khoá ghi của máy thu ghi được; người lạ không ghi được.</p>
+<p style="margin:0 0 6px"><b>Khoá ghi:</b> máy lấy khoá <code>service_role</code> qua Management API và ghi thẳng vào một tệp riêng trên Mac mini, quyền 600. Khoá không in, không vào kho, kênh hay chat. Tệp đồng bộ cloud hiện có không bị sửa.</p>
+<p style="margin:0 0 6px"><b>Sẽ KHÔNG làm:</b> chưa đẩy ảnh thật nào, chưa đụng data-api, không thêm chính sách nào vào Storage.</p>
+<table style="border-collapse:collapse;margin:8px 0;font-size:14px">
+<tr><th style="text-align:left;padding:4px 10px 4px 0">Năm thứ</th><th style="text-align:left;padding:4px 0">Có gì</th></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Lệnh áp</td><td><code>buoc-2.mjs ap --da-co-loi-manh</code>. Tự dừng nếu thùng đã có, RLS tắt, hay Storage có chính sách lạ.</td></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Chạy thử</td><td>Đọc chỉ đọc 16/12: 0 thùng, 0 tệp, RLS bật, 0 chính sách. Test thuần 4/4; phá thử một rào thì test đỏ.</td></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Sao lưu trước</td><td>Ảnh chụp danh sách thùng, chính sách, trigger Storage (đã lưu); lệnh áp chụp lại ngay trước khi ghi.</td></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Cách lùi</td><td>Làm rỗng rồi xoá thùng qua API Storage, xoá tệp khoá. Hiện thùng rỗng nên lùi không mất gì.</td></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Kiểm sau</td><td>Bảy ca: thùng đúng cấu hình; đẩy tệp thử bằng chính bộ đẩy của bước 3; người lạ đọc được (200 WebP); người lạ không ghi được; tệp PNG bị từ chối; xoá tệp thử, thùng rỗng lại.</td></tr>
+</table>
+<p style="margin:6px 0;color:#555">Rủi ro đã biết: bộ đẩy ảnh hiện có chỉ gửi một loại header xác thực. Nếu Supabase đòi thêm header thì ca đẩy tệp thử đỏ; máy dừng, báo giám sát, không tự sửa mã.</p>
+<p style="margin:6px 0;color:#555">Lối khác: anh tự dán khoá vào tệp thay cho máy lấy khoá. Máy không chạm khoá, nhưng thêm một lượt tay của anh.</p>
+
+<h2 style="font-size:17px;margin:24px 0 6px">Bước 3a — lô thử đo giá</h2>
+<p style="margin:0 0 6px"><b>Sẽ làm:</b> chạy cổng ảnh trên 200 tin S03 có ảnh (mẫu mới), model Haiku 5.5, trên DB bản chép tại Mac mini dưới khoá s4. Ảnh chỉ ghi ra thư mục tại máy.</p>
+<p style="margin:0 0 6px"><b>Sẽ KHÔNG làm:</b> không ghi DB chung, không đẩy lên thùng, không đụng cloud.</p>
+<table style="border-collapse:collapse;margin:8px 0;font-size:14px">
+<tr><td style="padding:4px 10px 4px 0">Ước tiền</td><td>khoảng 0,05 USD; tệ nhất khoảng 0,15 USD (giá niêm yết Haiku 5.5: 0,10 / 0,50 USD mỗi triệu token vào / ra)</td></tr>
+<tr><td style="padding:4px 10px 4px 0">Trần đề xuất</td><td><b>1 USD</b></td></tr>
+<tr><td style="padding:4px 10px 4px 0">Số thật đọc từ</td><td>sổ lời gọi của lượt × bảng đơn giá, đối chiếu báo cáo Gateway</td></tr>
+<tr><td style="padding:4px 10px 4px 0;vertical-align:top">Ra hồ sơ</td><td>chi phí mỗi tin, thời gian mỗi lời gọi, tỉ lệ công khai từng ô S03, lý do loại; đề xuất trần cho lượt đủ (bước 3b, lời riêng sau)</td></tr>
+</table>
+<p style="margin:6px 0">Cỡ lượt đủ để anh hình dung: cloud có 14.086 tin S03, nên lượt đủ ước khoảng 3,5 USD, tối đa khoảng 11 USD. Số chính xác ra từ lô thử.</p>
+<p style="margin:6px 0;color:#555">Lưu ý: lần đo 05/12 chỉ 21% tin có ảnh công khai vì phần lớn câu trả lời của model sai khuôn (hàng AC5, ngoài PB40). Chưa sửa AC5 thì lô thử nhiều khả năng ra tỉ lệ tương tự. Vẫn đáng chạy vì rẻ và cho mốc giá.</p>
+<p style="margin:6px 0;color:#555">Khoá s4 đang do một hàng khác giữ tới khoảng 13:06 giờ VN; có lời anh thì máy xin lượt và chạy khi tới lượt.</p>
+
+<p style="margin:24px 0 0;color:#555;font-size:13px">Hồ sơ đủ: <code>_acceptance/anh-tin-chay-that-qua-api/ap-cloud/README.md</code>. Bước 3b, 4, 5, 6 vẫn cần lời riêng khi tới.</p>
+</body>

@@ -287,6 +287,7 @@ const MAU: [string, RegExp][] = [
 const MIEN: { tep: string; mau: string; khop: string; ly_do: string }[] = [
   { tep: "src/lib/ops-queries.ts", mau: "giờ/ngày theo máy", khop: ".getDate(", ly_do: "tên tệp log gateway theo ngày giờ MÁY (gateway và watchdog đặt tên bằng date +%Y-%m-%d) — ON2" },
   { tep: "src/lib/collections-queries.ts", mau: "SQL ::date thiếu AT TIME ZONE", khop: "last_seen::date", ly_do: "listings.last_seen là cột kiểu date, không có múi" },
+  { tep: "src/components/ops/people/people-text.ts", mau: "cắt chuỗi mốc", khop: ".slice(0, 10)", ly_do: "ngayLich chỉ nhận cột kiểu date của NG1 (as_of, week_start), không có giờ hay múi" },
 ]
 const LIB_OPS = ["src/lib/ops-queries.ts", "src/lib/collections-queries.ts", "src/lib/freshness.ts", "src/lib/deals.ts"]
 const boComment = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1")
