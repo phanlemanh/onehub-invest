@@ -57,3 +57,20 @@ test("kiem-sau: đạt khi đủ bốn điều; chiều đỏ từng điều", a
   // không đọc được host nào → đỏ, không coi là sạch
   assert.equal(await chay(["kiem-sau"], base({ mayThu: async () => ({ so: 2, host: [] }) })), 1);
 });
+
+test("soatDong: cột chữ dò cả nhãn riêng của host; cột khoá ngẫu nhiên chỉ dò host đầy đủ", () => {
+  const host = ["anh1.nguongia-cdn.example"];
+  assert.match(soatDong([dong(4, { resource_record_key: "offer_NGUONGIA-cdn_1" })], host).join(" "), /resource_record_key mang host nguồn/);
+  assert.deepEqual(soatDong([dong(5, { media_key: "nguongia-cdnAAAAAAAAAAA" })], host).filter((l) => l.includes("host")), []);
+});
+
+test("cay-thu: dòng thật sạch, cấy host và nhãn thì bắt đủ; host rỗng → đỏ; bộ dò bỏ nhãn → đỏ", async () => {
+  const host = ["anh1.nguongia-cdn.example", "www.nguongia.example"];
+  const log = [];
+  assert.equal(await chay(["cay-thu"], { log: (s) => log.push(s), mayThuCay: async () => ({ dong: [dong(1), dong(2)], host }) }), 0, log.join("\n"));
+  assert.match(log.at(-2), /dòng thật 2: báo nhầm bước 4 0, bước 6 0 · cấy (\d+) chỗ, bắt \1/);
+  assert.ok(!log.join("\n").includes("nguongia"));
+  assert.equal(await chay(["cay-thu"], { log: () => {}, mayThuCay: async () => ({ dong: [dong(1)], host: [] }) }), 1);
+  const ban = await chay(["cay-thu"], { log: () => {}, mayThuCay: async () => ({ dong: [dong(1), dong(2, { originating_system_name: "nguongia" })], host }) });
+  assert.equal(ban, 1, "dòng thật mang nhãn host → báo, không coi là sạch");
+});

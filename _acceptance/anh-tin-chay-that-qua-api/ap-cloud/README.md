@@ -14,6 +14,22 @@ thử ở đây và báo giám sát một tin. Lệnh chạy từ gốc kho (wor
 | 5 | `MEDIA_PUBLIC_BASE_URL` cho project vnre-data-api | đã áp 19/12 00:09:54Z theo lời Mạnh; triển khai lại bản đang chạy, bản mới Ready 00:10:25Z, gắn vnre.io; kiểm bản chạy đạt — API trả ảnh đo ở bước 6 |
 | 6 | Đo tỉ lệ tin có ảnh qua `/v1/listings` trên vnre.io | đã đo 19/12 theo lời Mạnh (sổ dòng 17): khoá L0–L2 cấp 03:28Z, đo dưới s4 **ĐẠT** — bán 58/100 tin S03 có ảnh (58,0%) = kỳ vọng 58,0%, thuê 46/104 (44,2%) = kỳ vọng 44,2%; 20/20 webp; host nguồn 0; khoá đã thu hồi, `/v1/me` khoá cũ 401 |
 
+### Lời của Mạnh theo bước — nguyên văn, giờ gõ, giờ áp
+
+Giờ gõ là giờ máy ghi tin của Mạnh trong bản ghi phiên giữ việc PB40 (tệp phiên của worktree này, khoá `timestamp`); giờ áp là giờ
+lệnh áp in ra hoặc giờ ghi trong mục số thật của bước. Mọi lời gõ ở phiên PB40, không chuyển từ phiên khác.
+
+| Bước | Nguyên văn lời | Gõ (UTC) | Áp (UTC) |
+|---|---|---|---|
+| 1 | `/acceptance-gate:approve anh-tin-chay-that-qua-api duyệt` — trả lời Hỏi-1 trên thẻ Cổng Phạm vi (sổ dòng 6: «áp bước 1 (DDL media_public + quyền sync_swap, một giao dịch) lên cloud»), nên phủ cả DDL lẫn quyền `sync_swap` | 16/12 03:39:02Z | 16/12 03:40:58Z |
+| 2 | «Duyệt bước 2 PB40: tạo thùng anh-tin công khai, máy lấy khoá ghi qua Management API vào tệp riêng trên Mac mini» | 16/12 05:00:00Z | 16/12 05:00:12Z |
+| 3a | «Duyệt bước 3a PB40: lô thử 200 tin S03 bằng Haiku, trần 1 USD» (cùng tin với bước 2); lần hai sau AC5 theo «Theo khuyến nghị, chờ AC5 sửa trước» (sổ dòng 12) | 16/12 05:00:00Z · 07:26:51Z | lần một 16/12; lần hai 18/12 01:26Z |
+| 3b | «Duyệt bước 3b PB40: lượt đủ ảnh công khai S03 lên thùng anh-tin, trần 1,5 USD, phủ cả sync chép media_public lên cloud» | 18/12 02:59:43Z | khe 1 18/12 06:26:17Z |
+| 3b nốt | «Chạy nốt bước 3b PB40: nhận ô thuê khoảng 77% dưới ngưỡng 79,4%, xét nốt 1.647 tin, trần 1,5 USD giữ nguyên» (sổ dòng 13) | 18/12 15:30:56Z | khe 4 18/12 15:32Z |
+| 4 | không lời riêng: lời 3b nói «phủ cả sync chép media_public lên cloud» (Hỏi-2, sổ dòng 9); giờ đỏ được nhận bằng câu 1 của lời bước 5 | 18/12 02:59:43Z | sync 18/12 16:31:13Z |
+| 5 | «PB40: câu 1 nhận đồng bộ khoảng 40 phút là hạn chế đã biết; câu 2 (b) chấp nhận ảnh có số điện thoại, ghi hạn chế; câu 3 Duyệt bước 5 PB40: đặt MEDIA_PUBLIC_BASE_URL trên project vnre-data-api và triển khai lại» (sổ dòng 14–16) | 19/12 00:08:00Z | 19/12 00:09:54Z |
+| 6 | «Duyệt bước 6 PB40: cấp một khoá nội bộ L0–L2 hạn 7 ngày, đo ảnh qua /v1/listings trên vnre.io, đo xong thu hồi khoá» (sổ dòng 17) | 19/12 03:27:45Z | khoá cấp 19/12 03:28:06Z |
+
 ## Bước 1 — DDL `media_public` + quyền `sync_swap`
 
 **Câu áp** là MỘT giao dịch: `BEGIN; SET LOCAL lock_timeout = '5s';` + nguyên văn
@@ -132,7 +148,9 @@ dừng, báo, không tự sửa; lượt sync đỏ vì quyền thì chạy các
 
 ### Số thật sau áp
 
-Lời: Mạnh gõ `/acceptance-gate:approve anh-tin-chay-that-qua-api duyệt` ở phiên giữ việc, 16/12 (Hỏi-1 = có). Áp từ nhánh
+Lời: Mạnh gõ `/acceptance-gate:approve anh-tin-chay-that-qua-api duyệt` ở phiên giữ việc, 16/12 03:39:02Z (Hỏi-1 = có). Hỏi-1 trên thẻ
+hỏi đúng việc «áp bước 1 (DDL media_public + quyền sync_swap, một giao dịch) lên cloud» (sổ dòng 6), nên lời phủ cả việc cấp quyền
+`sync_swap` trên cloud, không riêng DDL. Áp từ nhánh
 `claude/pb40-anh-tin-chay-that-qua-api-d8fea3` sau commit duyệt `547c28917`, giữa hai lượt sync (lượt trước xong 03:28:53Z, không
 lượt nào đang chạy).
 
@@ -423,17 +441,40 @@ nguyên»; sổ quyết định dòng 13).** Khe 4 15:32Z → 16:17Z: 4 lô (500
 Lần khởi khe 1 đầu (06:24Z) dừng ở bước sao lưu (`pg_dump` qua socket bị từ chối xác thực peer), không lô nào chạy; sửa sang TCP như
 `scripts/migrate-export.sh`.
 
-## Bước 2–6
+## Bước 4 — sync chép `media_public` lên cloud (gộp vào lời 3b)
 
-Chưa tới. Mỗi bước thêm mục năm thứ ở đây trước khi trình lời riêng. Ràng buộc đã biết cho bước 3: chạy trên Mac mini dưới khoá
-s4 của đợt, lô thử nhỏ đo giá trước khi đặt trần; số tham chiếu lượt E8 của AC1 (200 tin S03, 05/12): công khai 42/200 = 21,0%,
-loại `loi_model` 158 — khuôn trả lời của cổng ảnh (hàng AC5 `khuon-tra-loi-cong-anh`, chưa mở).
+Bước 4 không có lệnh áp riêng: sau bước 1, sync theo lịch launchd tự chép mọi dòng `media_public` lên cloud, nên lời 3b phủ nó (Hỏi-2,
+sổ dòng 9). Năm thứ:
+
+| Thứ | Nội dung |
+|---|---|
+| Lệnh áp | không có — sync launchd hiện có (mỗi 30 phút, mỗi lượt khoảng 10 phút) chép sau lượt 3b; PB40 không sửa mã sync (làn DN4) |
+| Số chạy thử | kỳ vọng: cloud = máy thu 7.823 dòng thuộc tin sống, khoá đúng khuôn, 0 host nguồn, leak gate PASS, ≤ 15 phút sau giờ cuối 3b |
+| Sao lưu trước | bản dump máy thu `truoc-pb40-3b-20261218T062616Z.dump` (bảng rỗng trước 3b); cloud chỉ thêm dòng, chép lại được từ máy thu |
+| Cách lùi | xoá dòng `media_public` trên máy thu, lượt sync kế xoá theo; cần lời riêng (xoá dữ liệu) — xem bước 3b mục 4 |
+| Lệnh kiểm sau | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs kiem-sau` — số thật ở bảng số thật bước 3b (dòng E6): dữ liệu đạt, giờ đỏ 23,7 phút; Mạnh nhận cận khoảng 40 phút là hạn chế (sổ dòng 14) |
+
+Chiều đỏ với host THẬT (AC-6, AC-8 — phát hiện S4 vòng 1): `DATABASE_URL=<DB máy thu> node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs cay-thu`,
+chỉ đọc (một giao dịch READ ONLY), dưới khoá s4, 19/12 05:55Z. Host đọc lúc chạy từ `media.media_url` máy thu, không viết tay, không
+in và không ghi ra tệp nào (tên miền nguồn là tầng A); lệnh chỉ in số: 71 host thật, 144 chuỗi dò (host và nhãn riêng) · 7.823 dòng
+`media_public` thật: báo nhầm bước 4 = 0, bước 6 = 0 · cấy 574 chỗ (mỗi host vào bốn cột và vào mediaUrl, mỗi nhãn vào hai cột chữ
+và vào tên tệp ảnh), bắt 574. Lệnh cần DB máy thu nên không chạy trong làn chấm M5; làn chạy chiều đỏ của nó bằng máy thu giả (E14).
 
 ## Bước 5 — số thật sau áp (19/12)
 
 Lời Mạnh ở phiên PB40 (sổ quyết định dòng 14–16): «PB40: câu 1 nhận đồng bộ khoảng 40 phút là hạn chế đã biết; câu 2 (b) chấp nhận
 ảnh có số điện thoại, ghi hạn chế; câu 3 Duyệt bước 5 PB40: đặt MEDIA_PUBLIC_BASE_URL trên project vnre-data-api và triển khai lại».
 Thẻ: `the-buoc-4-5.html`.
+
+Chạy thử cạnh số thật (chạy thử là điều thẻ `the-buoc-4-5.html` và mục kế hoạch hứa trước khi áp):
+
+| Mục | Chạy thử | Thật |
+|---|---|---|
+| Biến trước khi đặt | 4 tên, chưa có `MEDIA_PUBLIC_BASE_URL` | 4 tên, chưa có |
+| Biến sau khi đặt | 5 tên, có `MEDIA_PUBLIC_BASE_URL` (Production) | 5 tên, có |
+| Mã chạy | dựng lại đúng bản 0.2.0 đang gắn vnre.io, không mã mới | bản mới Ready 00:10:25Z, dựng từ cùng mã 0.2.0 |
+| `kiem-ban-chay.sh` | thoát 0: `/health` 200 version 0.2.0, đường dữ liệu không khoá 401 | thoát 0; `/v1/listings` không khoá cũng 401 |
+| Giá trị qua `goc()` | chấp nhận | chấp nhận; URL dựng cùng host |
 
 | Mục | Số thật |
 |---|---|
@@ -444,6 +485,16 @@ Thẻ: `the-buoc-4-5.html`.
 | Kiểm bản chạy | `bash data-api/scripts/kiem-ban-chay.sh https://vnre.io 0.2.0`: `/health` 200 version 0.2.0 · `/v1/markets` không khoá 401 (thoát 0); `/v1/listings` không khoá 401 |
 | Cách lùi | `vercel rollback <bản dựng 15/12>` (không dựng lại), hoặc `vercel env rm MEDIA_PUBLIC_BASE_URL production --project vnre-data-api` rồi triển khai lại; không đụng dữ liệu |
 | Chưa đo | API trả `media` khác null bằng khoá thật — AC-8, bước 6, cần lời riêng |
+
+### Tờ ghép E12 — căn cứ cho người chấm
+
+`evidence/mau-anh-cong-khai.png` là tờ ghép 30 ảnh công khai của lượt đủ (hạt `20261218`), chụp lại 19/12; dòng kết luận soát sẵn của
+tờ đã bỏ trước khi chụp để người chấm tự đếm. Ô 25 in sẵn số điện thoại người bán ở dải trên cùng: dải ấy đã phủ đen trên ảnh chứng
+(theo lệ che ảnh chứng trên kho công khai). Số điện thoại người bán trên tin rao là tầng C (AGENTS.md luật 6, sửa đổi 23/10), và Mạnh
+đã chấp nhận ảnh thu nhỏ có in số người bán đi ra API là hạn chế đã biết (lời bước 5 câu 2 (b), sổ dòng 15) — đây không phải giấy tờ
+cũng không phải tên nguồn. Theo luật 6, «tên nguồn» là tên hay tên miền, logo của trang rao (tầng A); tên dự án do chủ đầu tư công bố
+(vd chữ in trên ảnh quảng cáo căn) là thông tin công khai (luật 5, sửa đổi 08/11), nhãn chất lượng ảnh như «HD» và chữ quảng cáo của
+người đăng không phải tên nguồn.
 
 Hạn chế đã biết ghi ở bước này (Mạnh nhận 19/12): đồng bộ ảnh lên cloud chậm tới khoảng 40 phút; khoảng 3,3% ảnh công khai (95%:
 1,3–8,3%, mẫu 4/120) in sẵn số điện thoại người bán và đi cho mọi lớp khoá, ngoài hạn mức liên hệ.

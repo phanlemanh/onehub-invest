@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { chay, chuoiDo, CO_TRANG, GOC_THUNG, soatAnh, SO_TRANG, TEP_KHOA, TEP_LUOT, viTriTrang } from "./buoc-6.mjs";
 
-const HOST = ["scontent.nguongia-cdn.example", "www.nguongia.example"];
+const HOST = ["anh1.nguongia-cdn.example", "www.nguongia.example"];
 const KHOA = "vnre_live_KHOAGIA0000000000000000";
 const anh = (k) => [{ mediaKey: k, order: 1, mediaUrl: `${GOC_THUNG}${k}.webp`, mediaCategory: "Photo" }];
 

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chay, docEnvText, MIME, noiDungEnv, soThung, THUNG, TRAN, truocAp, URL_GOC } from "./buoc-2.mjs";
+import { BIEN, chay, docEnvText, MIME, noiDungEnv, soThung, THUNG, TRAN, truocAp, URL_GOC } from "./buoc-2.mjs";
 
 const RONG = { thung: [], so_object: 0, so_object_thung: 0, rls_objects: true, chinh_sach: [], trigger: [] };
 const DUNG = { ...RONG, thung: [{ id: THUNG, public: true, limit: TRAN, mime: MIME }] };
@@ -85,4 +85,28 @@ test("chay ap/lui: thiếu lời thì 2 và không gọi gì; có thùng thì d�
   assert.equal(await chay(["lui", "--da-co-loi-manh"], l.d), 0);
   assert.deepEqual(l.vet, ["doc", "anh", `POST /storage/v1/bucket/${THUNG}/empty`, `DELETE /storage/v1/bucket/${THUNG}`, "xoa-tep"]);
   assert.ok(!l.out.join("\n").includes(l.KHOA));
+});
+
+test("kiem-sau --bo-qua-so-tep: thùng đã có N ảnh thì ca cuối đòi về đúng N, không đòi 0; lệch thì đỏ", async () => {
+  const chayVoi = async (truoc, sau) => {
+    let lan = 0, xoa = false;
+    const sql = async () => [{ r: { ...DUNG, so_object_thung: lan++ === 0 ? truoc : sau } }];
+    const http = async (url, o = {}) => {
+      const m = o.method ?? "GET";
+      if (m === "DELETE") { xoa = true; return { ok: true, status: 200, headers: new Map() }; }
+      if (m === "POST") return { ok: false, status: 400, headers: new Map() };
+      const coTep = url.endsWith("pb40-kiem-thu.webp") && !xoa;
+      return { ok: coTep, status: coTep ? 200 : 404, headers: new Map([["content-type", "image/webp"]]) };
+    };
+    const env = Object.fromEntries(BIEN.map((b) => [b, b === "SUPABASE_BUCKET_ANH" ? THUNG : "x"]));
+    const log = [];
+    const ma = await chay(["kiem-sau", "--bo-qua-so-tep"], { sql, http, khoaApi: async () => "anon", tepEnv: { doc: () => env }, webp: async () => Buffer.from("w"), day: async () => {}, log: (s) => log.push(s) });
+    return { ma, log: log.join("\n") };
+  };
+  const dat = await chayVoi(7823, 7823);
+  assert.equal(dat.ma, 0, dat.log);
+  assert.match(dat.log, /ĐẠT {2}thùng về lại số tệp trước kiểm \(7823\)/);
+  const lech = await chayVoi(7823, 7824);
+  assert.equal(lech.ma, 1);
+  assert.match(lech.log, /ĐỎ {3}thùng về lại số tệp trước kiểm \(7823\) — 7824 tệp/);
 });

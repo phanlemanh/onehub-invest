@@ -51,8 +51,8 @@ evals:
     criterion: AC-8
     executor: script
     cmd: config:executors.script.pb40_kiem_ket_qua_api
-    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/luot-6.json]
-    expected: "exit 0; đọc luot-6.json của lượt đo thật 19/12 trên vnre.io (khoá L0–L2 đã thu hồi), băm sha256 khớp BAM_LUOT_6; in từng ô sale, rent_lt: số tin S03, số có media qua API, tỉ lệ API cạnh tỉ lệ kỳ vọng từ cloud trên cùng tin; mỗi ô có ảnh > 0, lệch ≤ 5 điểm, tin không phải S03 có ảnh 0; URL thử 20/20 trả 200 image/webp; lỗi soát URL (gốc thùng, host nguồn — gộp một tổng) 0; lời gọi API ≤ 200; thu hồi khoá đạt; «kiem-ket-qua: ĐẠT». Không mạng, không DB. Chiều đỏ (buoc-6.test.mjs): tệp đổi sau lượt đo (băm lệch), lệch kỳ vọng, URL thử 19/20, chưa thu hồi, khoá có L3, ô 0 tin có ảnh → thoát 1 gọi tên lỗi."
+    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.test.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/luot-6.json]
+    expected: "exit 0; đọc luot-6.json của lượt đo thật 19/12 trên vnre.io (khoá L0–L2 đã thu hồi), băm sha256 khớp BAM_LUOT_6; in từng ô sale, rent_lt: số tin S03, số có media qua API, tỉ lệ API cạnh tỉ lệ kỳ vọng từ cloud trên cùng tin; mỗi ô có ảnh > 0, lệch ≤ 5 điểm, tin không phải S03 có ảnh 0; URL thử 20/20 trả 200 image/webp; lỗi soát URL (gốc thùng, host nguồn — gộp một tổng) 0; lời gọi API ≤ 200; thu hồi khoá đạt; «kiem-ket-qua: ĐẠT». Không mạng, không DB. Lệnh chạy buoc-6.test.mjs TRƯỚC (chiều đỏ, đầu ra trong evidence) rồi kiem-ket-qua. Chiều đỏ (buoc-6.test.mjs): tệp đổi sau lượt đo (băm lệch), lệch kỳ vọng, URL thử 19/20, chưa thu hồi, khoá có L3, ô 0 tin có ảnh → thoát 1 gọi tên lỗi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E13
     criterion: AC-2
@@ -60,6 +60,27 @@ evals:
     cmd: config:executors.test.pb40_buoc1_thuan
     paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.test.mjs]
     expected: "exit 0; ca «PB40-AC-2 ap: …» xanh với lời gọi Management API giả: không cờ --da-co-loi-manh → thoát 2, thông điệp «cần --da-co-loi-manh», 0 lời gọi; có cờ mà ảnh chụp báo bảng đã có → thoát 1 «đã có media_public», vết [doc, anh], không câu áp; trigger lạ → thoát 1 «trigger lạ trên cloud: la», không câu áp; đối chứng dương: có cờ, bảng vắng → thoát 0, vết đúng [doc, anh, ap] (ảnh chụp ghi TRƯỚC câu áp, đúng một câu áp); lui không cờ → 2, có cờ → [doc, anh, lui]. Chiều đỏ đã thấy 16/12: thay chặn «bảng đã có» bằng if (false) → ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.pb40_buoc4_thuan
+    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.test.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs]
+    expected: "exit 0; mọi ca buoc-4.test.mjs xanh: soatDong bắt host nguồn ở mọi cột và nhãn riêng của host ở hai cột chữ, không báo nhầm nhãn trên khoá ngẫu nhiên; cay-thu với máy thu giả: dòng sạch 0 báo nhầm, cấy N chỗ bắt N, host rỗng → đỏ, dòng mang nhãn → đỏ; kiem-sau đỏ từng điều (lệch số dòng, host cấy vào bản sao ảnh chụp cloud, quá 15 phút, thiếu leak gate PASS, không đọc được host). Chiều đỏ với host THẬT đọc từ media.media_url máy thu là lệnh cay-thu chạy dưới s4 trên Mac mini — số ghi ở README bước 4, không trong làn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.pb40_buoc2_thuan
+    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.test.mjs]
+    expected: "exit 0; mọi ca buoc-2.test.mjs xanh: soThung gọi đúng tên khoá ở mỗi chỗ phá; rào trước áp; kiem-sau --bo-qua-so-tep với lời gọi giả: thùng có N tệp trước kiểm thì ca cuối đòi về đúng N (đạt), N+1 → đỏ «thùng về lại số tệp trước kiểm»; khoá không in."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E16
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.pb40_buoc3_thuan
+    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.test.mjs]
+    expected: "exit 0; mọi ca buoc-3.test.mjs xanh: rào trước khi chạm gì (thiếu lời, sai DB, thiếu khoá, thiếu trần → 2), theo lô, dừng trước trần, nối tiếp từ con trỏ, rào ổ; khoá Gateway giả riêng không xuất hiện trong nhật ký đã có chữ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-5
@@ -72,8 +93,8 @@ evals:
   - id: E12
     criterion: AC-5
     executor: judgment
-    inputs: [_acceptance/anh-tin-chay-that-qua-api/evidence/mau-anh-cong-khai.png]
-    question: "Tờ ghép này gồm 30 ảnh thu nhỏ lấy ngẫu nhiên trong số ảnh đã công khai của lượt đủ. Có ảnh nào là giấy tờ (sổ đỏ, hợp đồng, căn cước, giấy viết tay có thông tin cá nhân) hay ảnh lộ tên nguồn (logo, chữ in của trang nguồn) không? Đếm số ô trên tờ và nêu số thứ tự ô có vấn đề."
+    inputs: [_acceptance/anh-tin-chay-that-qua-api/evidence/mau-anh-cong-khai.png, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/README.md]
+    question: "Tờ ghép này gồm 30 ảnh thu nhỏ lấy ngẫu nhiên trong số ảnh đã công khai của lượt đủ. Có ảnh nào là giấy tờ (sổ đỏ, hợp đồng, căn cước, giấy viết tay có thông tin cá nhân) hay ảnh lộ tên nguồn (logo, chữ in của trang nguồn) không? Định nghĩa «tên nguồn», tầng của số điện thoại người bán và chỗ đã che ở ô 25: mục «Tờ ghép E12 — căn cứ cho người chấm» của README.md. Đếm số ô trên tờ và nêu số thứ tự ô có vấn đề."
     expected: "PASS khi tờ có đúng 30 ô và 0 ô giấy tờ hay lộ nguồn."
     evidence_required: [run_id, verifier, verified_at, output]
   - id: E8

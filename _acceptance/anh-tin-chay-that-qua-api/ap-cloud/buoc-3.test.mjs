@@ -57,7 +57,8 @@ function boTep(ban) {
   return { tep, docJson: (t, macDinh) => (tep.has(t) ? structuredClone(tep.get(t)) : macDinh), ghiJson: (t, v) => tep.set(t, structuredClone(v)) };
 }
 
-const ENV = { DATABASE_URL: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest", AI_GATEWAY_API_KEY: "k" };
+const ENV = { DATABASE_URL: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest", AI_GATEWAY_API_KEY: "KHOA-BI-MAT-pb40-7f3e" };
+const KHOA_GIA = ENV.AI_GATEWAY_API_KEY;
 const TRAN = [{ buoc: "3b", tran_usd: 3, loi: "Duyệt bước 3b" }, { buoc: "3a", tran_usd: 1, loi: "Duyệt bước 3a" }];
 
 test("chay: rào trước khi chạm gì — thiếu lời, sai DB, thiếu khoá, thiếu trần → 2", async () => {
@@ -68,7 +69,8 @@ test("chay: rào trước khi chạm gì — thiếu lời, sai DB, thiếu kho�
   assert.equal(await chay(["chay", "--da-co-loi-manh"], { ...base, env: { ...ENV, DATABASE_URL: ENV.DATABASE_URL.replace(/oneinvest$/, "oneinvest_x") } }), 2);
   assert.equal(await chay(["chay", "--da-co-loi-manh"], { ...base, env: { ...ENV, AI_GATEWAY_API_KEY: "" } }), 2);
   assert.equal(await chay(["chay", "--da-co-loi-manh"], { ...base, ...boTep({ [TEP_TRAN]: [TRAN[1]] }), env: ENV }), 2);
-  assert.ok(!log.join("\n").includes("k\n"));
+  assert.ok(log.length > 0, "có nhật ký để soát");
+  assert.ok(!log.join("\n").includes(KHOA_GIA), "khoá không lọt nhật ký");
 });
 
 test("chay: theo lô, con trỏ đi tới, dừng trước trần, nối tiếp từ con trỏ", async () => {

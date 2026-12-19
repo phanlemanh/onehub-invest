@@ -14,7 +14,7 @@
 //   node buoc-2.mjs do-truoc               chỉ đọc cloud (READ ONLY): thùng, chính sách, trigger Storage; ghi ảnh chụp
 //   node buoc-2.mjs ap --da-co-loi-manh    ghi tệp khoá + tạo thùng (CHỈ sau lời Mạnh gõ ở phiên giữ việc PB40)
 //   node buoc-2.mjs kiem-sau               thùng đúng khoá; đẩy tệp thử bằng chính bộ đẩy của bước 3; đọc ẩn danh 200 webp;
-//                                          ghi ẩn danh bị từ chối; tệp png bị từ chối; xoá tệp thử, thùng rỗng lại
+//                                          ghi ẩn danh bị từ chối; tệp png bị từ chối; xoá tệp thử, thùng về số tệp trước kiểm
 //   node buoc-2.mjs lui --da-co-loi-manh   làm rỗng + xoá thùng qua API Storage, xoá tệp khoá
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
@@ -224,7 +224,9 @@ export async function chay(argv, d = {}) {
     ghi("xoá tệp thử, đọc lại không còn (chờ CDN tối đa 120 giây)", x.ok && !x2.ok,
       `xoá ${x.status}, đọc lại ${x2.status} sau ${Math.round((Date.now() - t0) / 1000)} giây`);
     const sau = await doc();
-    ghi("thùng rỗng lại", Number(sau.so_object_thung) === 0, `${sau.so_object_thung} tệp`);
+    // Thùng về đúng số tệp trước lượt kiểm (0 ở lần áp; sau bước 3b là số ảnh đã đẩy — cờ --bo-qua-so-tep).
+    const truoc = Number(r.so_object_thung);
+    ghi(`thùng về lại số tệp trước kiểm (${truoc})`, Number(sau.so_object_thung) === truoc, `${sau.so_object_thung} tệp`);
     const doN = ket.filter((v) => !v).length;
     log(`\nkiểm sau: ${doN ? "ĐỎ" : "đạt"} (${ket.length - doN}/${ket.length})`);
     return doN ? 1 : 0;

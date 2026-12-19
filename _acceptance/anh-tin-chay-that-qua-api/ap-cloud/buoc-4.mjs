@@ -9,10 +9,16 @@
 //     3. mọi media_key, object_key trên cloud đúng khuôn của sync (22 ký tự, object_key thêm .webp);
 //     4. 0 ô trên cloud chứa host nguồn — danh sách host đọc LÚC CHẠY từ media.media_url của máy thu, không in ra (tên miền nguồn
 //        thật là tầng A); lệch thì in bảng, cột, media_key của dòng.
+//
+//   node buoc-4.mjs cay-thu        CHỈ ĐỌC máy thu (dưới s4): chiều đỏ với host THẬT — dòng media_public thật phải sạch qua bộ dò bước 4
+//     và bước 6; cấy từng host thật vào mỗi cột (và mỗi nhãn riêng vào hai cột chữ), cấy vào mediaUrl, thì cả hai bộ dò phải bắt.
+//     Chỉ in số đếm.
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { chuoiDo, GOC_THUNG, soatAnh } from "./buoc-6.mjs";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIR, "../../..");
@@ -41,14 +47,18 @@ export function luotSyncSau(logText, sau) {
 }
 
 /** Soát các dòng cloud: khuôn khoá + host nguồn. Trả danh sách lỗi (không chứa host). */
+// Cột chữ tự do dò cả nhãn riêng của host (chuoiDo của bước 6); hai cột khoá ngẫu nhiên đã bị khuôn base64url chặn dấu chấm nên chỉ dò
+// host đầy đủ — dò nhãn ngắn trên chuỗi ngẫu nhiên 22 ký tự cho báo nhầm theo xác suất.
+const COT_NHAN = new Set(["originating_system_name", "resource_record_key"]);
 export function soatDong(dong, host) {
   const loi = [];
   const ha = host.map((h) => h.toLowerCase()).filter(Boolean);
+  const nhan = chuoiDo(ha);
   for (const r of dong) {
     for (const [cot, re] of Object.entries(KHUON)) if (!re.test(String(r[cot] ?? ""))) loi.push(`media_public.${cot} sai khuôn ở dòng ${r.media_key}`);
     for (const cot of COT) {
       const v = String(r[cot] ?? "").toLowerCase();
-      if (ha.some((h) => v.includes(h))) loi.push(`media_public.${cot} mang host nguồn ở dòng ${r.media_key}`);
+      if ((COT_NHAN.has(cot) ? nhan : ha).some((h) => v.includes(h))) loi.push(`media_public.${cot} mang host nguồn ở dòng ${r.media_key}`);
     }
   }
   return loi;
@@ -64,6 +74,52 @@ async function mgmt(sql) {
   const body = await res.text();
   if (!res.ok) throw new Error(`mgmt ${res.status}: ${body.slice(0, 200)}`);
   return JSON.parse(body);
+}
+
+/** Máy thu, chỉ đọc: host nguồn thật + các dòng media_public thuộc tin sống (cho cay-thu). */
+async function mayThuCay() {
+  const { createRequire } = await import("node:module");
+  const pg = createRequire(join(ROOT, "pipeline/package.json"))("pg");
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  await c.connect();
+  try {
+    await c.query("BEGIN READ ONLY");
+    const dong = (await c.query(`SELECT ${COT.join(", ")} FROM media_public p WHERE EXISTS (SELECT 1 FROM sale_offers o WHERE o.offer_id = p.resource_record_key)`)).rows;
+    const host = (await c.query(`SELECT DISTINCT lower(substring(media_url FROM '^[a-zA-Z]+://([^/:?#]+)')) AS h FROM media WHERE media_url ~ '^[a-zA-Z]+://'`)).rows.map((r) => r.h).filter(Boolean);
+    await c.query("ROLLBACK");
+    return { dong, host };
+  } finally { await c.end(); }
+}
+
+/** Chiều đỏ với host THẬT (AC-6, AC-8): dòng thật phải sạch; cấy từng host, từng nhãn vào bản sao thì bộ dò bước 4 và bước 6 phải bắt.
+ *  Chỉ in số đếm — host là tầng A. */
+export async function cayThu(d = {}) {
+  const log = d.log ?? console.log;
+  const { dong, host } = await (d.mayThuCay ?? mayThuCay)();
+  const loi = [];
+  if (!host.length || !dong.length) { log(`cay-thu: máy thu thiếu host (${host.length}) hay dòng (${dong.length}) — không đo được`); return 1; }
+  const sach4 = soatDong(dong, host).length;
+  const anhThat = dong.map((r) => ({ listingKey: r.resource_record_key, media: [{ mediaKey: r.media_key, order: 1, mediaUrl: `${GOC_THUNG}${r.object_key}`, mediaCategory: "Photo" }] }));
+  const doHost = chuoiDo(host);
+  const sach6 = anhThat.reduce((n, t) => n + soatAnh(t, GOC_THUNG, doHost).length, 0);
+  if (sach4) loi.push(`bước 4: ${sach4} báo nhầm trên dòng thật sạch`);
+  if (sach6) loi.push(`bước 6: ${sach6} báo nhầm trên ảnh thật sạch`);
+  const goc = dong[0];
+  let cay = 0, bat = 0;
+  const thu = (ok) => { cay++; if (ok) bat++; };
+  for (const h of host) {
+    for (const cot of COT) thu(soatDong([{ ...goc, [cot]: `x-${h}-y` }], host).some((l) => l.includes(`${cot} mang host nguồn`)));
+    thu(soatAnh({ listingKey: "cay", media: [{ mediaUrl: `${GOC_THUNG}x.webp?u=https://${h}/a.jpg` }] }, GOC_THUNG, doHost).some((l) => l.includes("mang host nguồn")));
+  }
+  for (const n of doHost.filter((x) => !x.includes("."))) {
+    for (const cot of COT_NHAN) thu(soatDong([{ ...goc, [cot]: `x-${n}-y` }], host).some((l) => l.includes(`${cot} mang host nguồn`)));
+    thu(soatAnh({ listingKey: "cay", media: [{ mediaUrl: `${GOC_THUNG}${n}.webp` }] }, GOC_THUNG, doHost).some((l) => l.includes("mang host nguồn")));
+  }
+  if (bat !== cay) loi.push(`cấy ${cay} chỗ, bắt ${bat} — sót ${cay - bat}`);
+  log(`cay-thu: ${host.length} host thật, ${doHost.length} chuỗi dò · dòng thật ${dong.length}: báo nhầm bước 4 ${sach4}, bước 6 ${sach6} · cấy ${cay} chỗ, bắt ${bat}`);
+  for (const l of loi) log(`ĐỎ  ${l}`);
+  log(loi.length ? `cay-thu: ĐỎ (${loi.length})` : "cay-thu: đạt");
+  return loi.length ? 1 : 0;
 }
 
 async function mayThu() {
@@ -85,7 +141,8 @@ const docCloud = async () => (await mgmt(`BEGIN READ ONLY;\nSELECT coalesce(json
 /** Đường lệnh; `d` tiêm được cho test. Trả mã thoát. */
 export async function chay(argv, d = {}) {
   const log = d.log ?? console.log;
-  if (argv[0] !== "kiem-sau") { log("dùng: buoc-4.mjs kiem-sau"); return 2; }
+  if (argv[0] === "cay-thu") return cayThu(d);
+  if (argv[0] !== "kiem-sau") { log("dùng: buoc-4.mjs kiem-sau | cay-thu"); return 2; }
   const luot = d.luot ?? (existsSync(join(DIR, "luot-3b.json")) ? JSON.parse(readFileSync(join(DIR, "luot-3b.json"), "utf8")) : null);
   if (!luot?.den) { log("kiem-sau: chưa có luot-3b.json có giờ cuối (lượt đủ chưa xong)"); return 1; }
   const s = luotSyncSau(d.logSync ?? readFileSync(TEP_LOG_SYNC, "utf8"), luot.den);
