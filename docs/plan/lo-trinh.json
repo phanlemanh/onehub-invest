@@ -7889,25 +7889,6 @@
       "ghi_chu": "17/12: gồm cả PB11 (probe E9 của PB2), gộp vào đây vì cùng một lần sửa cách lấy mốc; đo 17/12: 115 hồ sơ có probe gọi merge-base, trong đó có probe của PB2."
     },
     {
-      "ma": "HT45",
-      "slug": "audit-p1-resilience-do-tren-main",
-      "dot": "nap-bu-2911",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT45"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 8,
-      "dung_tren": [],
-      "cau_giao": "Bộ đo audit-p1-resilience chạy trên main, đo được nhánh mồ côi từ 30 phút",
-      "bat_khi": "Lệnh đo chạy trên main thoát 0 và báo đúng nhánh mồ côi cấy sẵn",
-      "vi_sao": "Nạp bù 29/11 — GS cấp mã HT45 28/11 06:36Z cho hàng audit-p1-resilience-do-tren-main (Mạnh duyệt Cổng Phạm vi 27/11).",
-      "vung": [
-        "scripts/audit-p1-resilience/**"
-      ]
-    },
-    {
       "ma": "HT46",
       "slug": "thu-duoi-nhuong-luot-khong-dung-may-that",
       "dot": "nap-bu-2911",
@@ -9034,25 +9015,6 @@
       ]
     },
     {
-      "ma": "HT50",
-      "slug": "test-swap-khong-bi-git-secrets-bat",
-      "dot": "chin-moc-3011",
-      "nhom": "nen-giu-nha",
-      "phu": [
-        "HT50"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 2,
-      "dung_tren": [],
-      "cau_giao": "Dòng test giả lập lỗi nối có mật khẩu ở pipeline/sync-cloud-swap-pg.test.mjs không còn bị git-secrets của M5 bắt nhầm, ca «mật khẩu không lộ» giữ nguyên sức kiểm",
-      "bat_khi": "git secrets --scan trên tệp test sạch; gỡ bộ ẩn mật khẩu thì ca «mật khẩu lộ ra đầu ra» vẫn đỏ",
-      "vi_sao": "Giám sát cấp 29/11 (nợ sổ): hook git-secrets công ty trên M5 chặn commit chạm tệp này (dòng 458).",
-      "vung": [
-        "pipeline/sync-cloud-swap-pg.test.mjs"
-      ]
-    },
-    {
       "ma": "DA74",
       "slug": "s09-v16-dich-do-lai",
       "dot": "chin-moc-3011",
@@ -9767,7 +9729,7 @@
     },
     {
       "ma": "HT63",
-      "slug": "sua-ba-phep-do-ghi-tam",
+      "slug": "test-suite-db-thu",
       "dot": "hang-nen-0512",
       "nhom": "nen-giu-nha",
       "phu": [
@@ -9789,7 +9751,7 @@
         "_acceptance/test-suite-db-thu/probes/that.sh",
         "_acceptance/test-suite-db-thu/decisions.jsonl"
       ],
-      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh."
+      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. Đổi phép đo sau chữ ký có duyệt riêng: Mạnh gõ «Sửa ba phép đo đã ký: đồng ý theo khuyến nghị» ở phiên M5.AC1, 2026-12-08 14:16:46Z, cho khuyến nghị «Sửa ba phép đo đã ký: E4 thôi đo; E8 ép đột biến chạy; E2 sửa khuôn — mở hàng mới, ghim lại #729 rồi gộp». Làm trên nhánh của #729. E4 đổi lối (09/12): khuyến nghị «E4 thôi đo» bị kit chặn (khai không-chạy trên phép đo đã ký cần hồ sơ thay); Mạnh gõ ở phiên N1 «E4: lối B — viết lại thành phép đo sau khi áp 129» → probes/sau-ap.sh. Sửa 19/12: slug trỏ về hồ sơ test-suite-db-thu — các commit HT63 vào hồ sơ này, Mạnh ký Cổng Bằng chứng 12/12 (7729dccb8), PR #739 gộp; slug cũ sua-ba-phep-do-ghi-tam không có hồ sơ."
     },
     {
       "ma": "HT64",
@@ -12641,6 +12603,26 @@
       "ly_do": "Gộp 17/12 vào HT43: probe E9 của PB2 (data-api-hop-dong-reso-dd-2-1, probes/luoc-do-mau.mjs) là một trong các probe còn so «bản cũ» bằng merge-base động mà HT43 đổi sang mốc cố định. Một hàng, một lần sửa cách lấy mốc.",
       "phu": [
         "PB11"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT45",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Bộ đo audit-p1-resilience chạy trên main, đo được nhánh mồ côi từ 30 phút",
+      "ly_do": "Đóng 19/12: đã giao trong hồ sơ audit-p1-resilience (của ZC3, đã ký) — vòng 4, 5 chấm theo mã HT45 (Mạnh «Cho vòng 5» 30/11), Mạnh ký Cổng Bằng chứng 30/11 (153b506ed), PR #621 gộp nhánh fix/audit-p1-resilience-do-tren-main. Slug hồ sơ thuộc ZC3 nên hàng không trỏ slug được.",
+      "phu": [
+        "HT45"
+      ],
+      "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "HT50",
+      "dot": "chin-moc-3011",
+      "cau_giao": "Dòng test giả lập lỗi nối có mật khẩu ở pipeline/sync-cloud-swap-pg.test.mjs không còn bị git-secrets của M5 bắt nhầm, ca «mật khẩu không lộ» giữ nguyên sức kiểm",
+      "ly_do": "Đóng 19/12: gộp vào HT57 — hồ sơ chuoi-ket-noi-gia-khong-bi-git-secrets-bat (của HT57) ghi «Gộp HT50 và HT57», AC-3 phủ ca «gỡ bộ ẩn thì ca mật khẩu vẫn đỏ» của HT50; Mạnh ký Cổng Bằng chứng 12/12 (c25e338b2), PR #755 gộp. Slug hồ sơ thuộc HT57 nên hàng không trỏ slug được.",
+      "phu": [
+        "HT50"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
     }
