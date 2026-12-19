@@ -16,6 +16,9 @@ if (!tenDb.includes("_suite_")) {
 }
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
+// DN4: route đọc bản chiếu (view 173 ở DB thử) — khoá HMAC thử cho route và view, đặt trước khi import client.
+const { datKhoaThu, lamTuoiTheoToa } = await import("./ban-chieu-db.js");
+datKhoaThu();
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -31,7 +34,7 @@ const T1 = khoa("bld", 1), T2 = khoa("bld", 2), T3 = khoa("bld", 3), T9 = khoa("
 const T4 = khoa("bld", 4), T5 = khoa("bld", 5);
 const S1 = khoa("stk", 1);
 const C1 = khoa("unt", 1), C2 = khoa("unt", 2), C3 = khoa("unt", 3), C4 = khoa("unt", 4);
-const upi = (k: string) => `urn:onehub:upi:1:VN:VN-HN:${k}`;
+const upi = (k: string) => `urn:vnre:upi:1:VN:VN-HN:${k}`;
 const PHUONG = `vn-pb6-phuong-cay-${HAT}`;
 const DU_AN = `PB6 Dự Án Cấy Thử ${HAT}`;
 const PHAN_KHU = `PB6 Phân Khu Cấy ${HAT}`;
@@ -141,7 +144,9 @@ before(async () => {
   await sql(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier, status, merged_into) VALUES ($1, $2, $1, 'xac_minh', 'merged', $3)`, [C4, T1, C1]);
   const ma = [[C1, "S16", `${CANH.duAnNguon}/${CANH.maC1}`], [C3, "S16", `${CANH.duAnNguon}/${CANH.maC3s16}`], [C3, "S08", `99${HAT}/${CANH.maC3s08}`]];
   for (const [k, s, v] of ma) await sql(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, $3, now())`, [k, v, s]);
-  // Thuộc tính: C1 hai phát biểu diện tích — bậc fact thắng observed; C2 loại house → null; C3 không thuộc tính.
+  // Thuộc tính: C1 hai phát biểu diện tích — bậc fact thắng observed; C2 loại commercial → null; C3 không thuộc tính.
+  // DN4: C2 từng là «house» — căn active nguồn khai house làm cả toà T1 thành toà L4 (view 173) và rời bản chiếu, mọi ca của T1
+  // 404 (S4 vòng 2). Căn house chỉ còn ở toà L4, nên ánh xạ house → null không còn đường route nào tới; commercial giữ ca «null».
   const pb = [
     [C1, "living_area", "68.5", "fact", "source_field"],
     [C1, "living_area", "99", "observed", "parser"],
@@ -149,7 +154,7 @@ before(async () => {
     [C1, "bathrooms", "2", "fact", "source_field"],
     [C1, "property_type", "apartment", "fact", "source_field"],
     [C2, "living_area", "120", "fact", "source_field"],
-    [C2, "property_type", "house", "fact", "source_field"],
+    [C2, "property_type", "commercial", "fact", "source_field"],
   ];
   for (const [k, f, v, tier, m] of pb) {
     await sql(
@@ -172,6 +177,8 @@ before(async () => {
       [`S03:${bai}`, upi(T1)],
     );
   }
+  // DN8: sau 175 bốn bảng chiếu là bảng tĩnh — làm tươi dòng của các toà, nút vừa cấy (không chạy lượt làm tươi trọn ~10 phút).
+  await lamTuoiTheoToa(sql, [T1, T2, T3, T4, T5, T9], [duAnId, vung, Number(rieng.rows[0].id)].map((n) => `node:${n}`));
   xoaBoNhoProperty();
 });
 
@@ -233,7 +240,7 @@ test("PB6-AC-2 căn theo unitKey", async () => {
   const c2 = (await goi(can(T1, C2))).than.data;
   assert.equal(c2.unitFloorLocation, null);
   assert.equal(c2.livingArea, 120);
-  assert.equal(c2.propertySubType, null, "PB6-AC-2 house phải ra null");
+  assert.equal(c2.propertySubType, null, "PB6-AC-2 commercial phải ra null");
   const c3 = (await goi(can(T1, C3))).than.data;
   assert.equal(c3.livingArea, null);
   assert.equal(c3.livingAreaUnits, null);
@@ -316,10 +323,11 @@ test("PB6-AC-5 không dò được", async () => {
 });
 
 test("PB6-AC-7 gộp", async () => {
+  // DN4 (danh-ba-len-cloud, ngoài phạm vi «toà merged trên cloud», 0 dòng ở máy thu): bản chiếu chỉ có toà active, toà gộp → 404
+  // NOT_FOUND. Căn gộp vẫn có trong bản chiếu nên vẫn MERGED.
   const t = await goi(toa(T9));
   assert.equal(t.status, 404);
-  assert.equal(t.than.error.code, "MERGED", "PB6-AC-7 toà gộp không báo MERGED");
-  assert.equal(t.than.error.mergedInto, upi(T1));
+  assert.equal(t.than.error.code, "NOT_FOUND", "PB6-AC-7 toà gộp (ngoài bản chiếu DN4) phải 404 NOT_FOUND");
   const c = await goi(can(T1, C4));
   assert.equal(c.status, 404);
   assert.equal(c.than.error.code, "MERGED", "PB6-AC-7 căn gộp không báo MERGED");
@@ -327,7 +335,8 @@ test("PB6-AC-7 gộp", async () => {
 });
 
 test("PB6-AC-10 cloud và lỗi", async () => {
-  await sql(`ALTER TABLE buildings RENAME TO buildings_pb6_tam`);
+  // DN4: route đọc bản chiếu — vắng bản chiếu (view registry_buildings) thì 503.
+  await sql(`ALTER VIEW registry_buildings RENAME TO registry_buildings_pb6_tam`);
   xoaBoNhoProperty();
   try {
     for (const d of [toa(T1), can(T1, C1), `/v1/properties?project=${duAnId}`, `/v1/properties/lookup?project=a&building=b&unitNumber=c`]) {
@@ -336,10 +345,11 @@ test("PB6-AC-10 cloud và lỗi", async () => {
       assert.deepEqual(r.than, { error: { code: "DIRECTORY_UNAVAILABLE", message: "danh bạ chưa lên cloud" } });
     }
   } finally {
-    await sql(`ALTER TABLE buildings_pb6_tam RENAME TO buildings`);
+    await sql(`ALTER VIEW registry_buildings_pb6_tam RENAME TO registry_buildings`);
     xoaBoNhoProperty();
   }
-  await sql(`ALTER TABLE areas RENAME TO areas_pb6_tam`);
+  // Lỗi cấy: cột route đọc biến mất (bảng vẫn có, nên không phải 503) → 500, thân không lộ câu SQL.
+  await sql(`ALTER TABLE areas RENAME COLUMN region_type TO region_type_pb6_tam`);
   try {
     const r = await goi(toa(T1));
     assert.equal(r.status, 500, "PB6-AC-10 lỗi cấy không ra 500");
@@ -347,7 +357,7 @@ test("PB6-AC-10 cloud và lỗi", async () => {
       assert.ok(!r.vanBan.includes(chu), `PB6-AC-10 thân lỗi lộ «${chu}»`);
     }
   } finally {
-    await sql(`ALTER TABLE areas_pb6_tam RENAME TO areas`);
+    await sql(`ALTER TABLE areas RENAME COLUMN region_type_pb6_tam TO region_type`);
   }
 });
 
@@ -409,30 +419,35 @@ test("PB17-AC-2 đệm không giữ danh sách rỗng", async () => {
   const ds = LOI_GOI();
   const lietMaToa = ds.find((x) => x[0] === "liet-ma-toa")!;
   const traC1 = ds.find((x) => x[0] === "tra-c1")!;
-  await sql(`ALTER TABLE registry_aliases RENAME TO registry_aliases_pb17_tam`);
+  // DN4: mã nguồn tra trên bản chiếu băm — bảng băm rỗng rồi có dòng, route phải thấy ngay (không giữ kết quả rỗng).
+  // DN8: sau 175 registry_code_hashes là bảng chiếu tĩnh (trước 175 là view) — đổi tên theo đúng loại quan hệ.
+  const kieu = (await sql(`SELECT CASE c.relkind WHEN 'v' THEN 'VIEW' ELSE 'TABLE' END AS k FROM pg_class c WHERE c.oid = to_regclass('registry_code_hashes')`)).rows[0]?.k;
+  assert.ok(kieu, "PB17-AC-2 thiếu registry_code_hashes");
+  await sql(`ALTER ${kieu} registry_code_hashes RENAME TO registry_code_hashes_pb17_tam`);
   try {
-    await sql(`CREATE TABLE registry_aliases (LIKE registry_aliases_pb17_tam INCLUDING ALL)`);
+    await sql(`CREATE TABLE registry_code_hashes AS SELECT * FROM registry_code_hashes_pb17_tam WITH NO DATA`);
     xoaBoNhoProperty();
     const r0 = await goi(lietMaToa[1]);
     if (r0.status !== 200 || r0.than?.meta?.total !== 0) lech.push(`PB17 danh bạ rỗng: liet-ma-toa ${r0.status} total=${r0.than?.meta?.total}`);
-    await sql(`INSERT INTO registry_aliases SELECT * FROM registry_aliases_pb17_tam WHERE object_key LIKE $1`, [`%01PB6${HAT}%`]);
+    await sql(`INSERT INTO registry_code_hashes SELECT * FROM registry_code_hashes_pb17_tam WHERE object_key LIKE $1`, [`%01PB6${HAT}%`]);
     await oLech("PB17 đệm giữ danh sách rỗng", [lietMaToa, traC1], lech);
   } finally {
-    await sql(`DROP TABLE IF EXISTS registry_aliases`);
-    await sql(`ALTER TABLE registry_aliases_pb17_tam RENAME TO registry_aliases`);
+    await sql(`DROP TABLE IF EXISTS registry_code_hashes`);
+    await sql(`ALTER ${kieu} registry_code_hashes_pb17_tam RENAME TO registry_code_hashes`);
     xoaBoNhoProperty();
   }
   assert.deepEqual(lech, [], `PB17-AC-2 ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
 
-test("PB17-AC-3 danh sách từ registry_aliases, không đọc source_registry", async () => {
+test("PB17-AC-3 mã nguồn tra trên bản chiếu băm, không đọc source_registry", async () => {
+  // DN4: không còn danh sách nguồn — mã đầu vào băm rồi tra registry_code_hashes (mọi nguồn S0x, kể cả S19 chỉ có trong test).
   xoaBoNhoProperty();
   const r = await goi(LOI_GOI().find((x) => x[0] === "liet-ma-toa")![1]);
-  const cauDs = r.sql.filter((q) => /registry_aliases/.test(q) && /DISTINCT\s+source/i.test(q) && /kind\s*=\s*'ma_nguon'/.test(q));
-  const doc = cauSql.filter((q) => q.includes("source_registry"));
+  const cauTra = r.sql.filter((q) => /registry_code_hashes/.test(q) && /code_hmac\s*=\s*ANY/i.test(q));
+  const doc = cauSql.filter((q) => q.includes("source_registry") || /\bregistry_aliases\b/.test(q));
   const lech: string[] = [];
-  if (doc.length > 0) lech.push(`PB17 route đọc source_registry: ${doc.length} câu`);
-  if (cauDs.length !== 1) lech.push(`PB17 bộ ghi không thấy câu lấy danh sách (${cauDs.length} câu)`);
+  if (doc.length > 0) lech.push(`PB17 route đọc source_registry hay registry_aliases: ${doc.length} câu`);
+  if (cauTra.length !== 1) lech.push(`PB17 bộ ghi không thấy câu tra mã băm (${cauTra.length} câu)`);
   assert.deepEqual(lech, [], lech.join("\n"));
 });
 

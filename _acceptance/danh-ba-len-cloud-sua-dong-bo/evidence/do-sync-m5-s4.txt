@@ -1,0 +1,15 @@
+run-id: 20261217115758-8a6c4c
+may: may-phat-trien
+gio: 2026-12-17T11:59:44.977Z
+lam-tuoi: 14.16 phút (đo 663.2 s × hệ số máy 1.28; hàm ghi 663.2 s)
+so-dong registry_building_names: 949 (làm tươi ghi 949)
+so-dong registry_units: 310392 (làm tươi ghi 310392)
+so-dong registry_code_hashes: 409110 (làm tươi ghi 409110)
+so-dong registry_building_listing_counts: 150 (làm tươi ghi 150)
+kho bộ chặn: 0
+luot-A (27 bảng, như lượt thật): catalog 0.0s · gate-pre 0.0s · read 15.2s · so 13.1s · che 28.2s · scan 34.2s; 1341922 dòng
+luot-B (31 bảng): catalog 0.0s · gate-pre 0.0s · read 15.2s · so 16.0s · che 34.1s · scan 40.7s; 2062523 dòng
+he-so-may: 1.281 (pha máy thu thật trung bình 116.1 s / lượt A 90.6 s, sàn 1.25; tám lượt: 20261216192511-5a5a6c 20261216195452-cd8af3 20261216202423-d1f7b2 20261216205340-7b5e97 20261216212305-f5fbbc 20261216215318-6020ba 20261216222257-c80a87 20261216225231-b4240f)
+phan-cloud-uoc: 679.9 s (2062523 dòng × 303 µs + 55 s)
+tong-uoc: 815.7 s ≤ 1500
+ghi Known limits: làm tươi 14.16 phút > 10 phút

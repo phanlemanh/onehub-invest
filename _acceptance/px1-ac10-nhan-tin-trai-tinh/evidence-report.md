@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e16bd5663c9087c53919dc5365f6305ac263e25c
+verified_commit: ff56725f1756f0921acf9c1b6be057027fe3ccf3
 human_signoff: Mạnh 2026-12-01
 ---
 
@@ -137,3 +137,7 @@ sha: 1cab75cfe9a36ce6f154d93a43886a05b8422f87 · suites: 8 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-01, do hoá cũ do gộp main d8cd6079d (CG7/ON26)
 run_id: repin-20261201T115835Z-58942
 sha: e16bd5663c9087c53919dc5365f6305ac263e25c · suites: 8 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-09, do ghim lại sau thêm lớp gỡ tin bài ảnh GT9 vào PX1-AC-10 (fix/px1-ac10-go-tin-bai-anh, #738) sau khi lấy main có #729; lượt hai; lời GS 09/12
+run_id: repin-20261209T091827Z-21629
+sha: ff56725f1756f0921acf9c1b6be057027fe3ccf3 · suites: 9 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng

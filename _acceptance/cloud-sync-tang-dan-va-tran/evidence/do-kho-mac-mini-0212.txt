@@ -1,0 +1,9 @@
+bắt đầu đợi 2026-12-02T22:20:01Z
+đợi 40 s
+phiên chỉ đọc: on · sha f7a939b7ca9ef1d968f0a89d21f3b7125abe3723 · Mac-mini · 2026-12-02T22:20:41.981Z
+trọn (tron): 90.5 s · catalog 0.0 · gate-pre 0.0 · read 21.5 · so 12.6 · che 25.4 · scan 31.1 · gửi 1188891 · xoá 0 · tải 3.7/4.4/5.7 → 5.1/4.7/5.7 · không chồng cloud-sync
+tăng dần 1 (tang-dan): 28.4 s · catalog 0.0 · gate-pre 0.0 · read 20.2 · so 7.7 · che 0.3 · scan 0.2 · gửi 26180 · xoá 0 · tải 5.1/4.7/5.7 → 5.3/4.8/5.7 · không chồng cloud-sync
+tăng dần 2 (tang-dan): 28.0 s · catalog 0.0 · gate-pre 0.0 · read 20.0 · so 7.5 · che 0.2 · scan 0.2 · gửi 26180 · xoá 0 · tải 5.3/4.8/5.7 → 5.1/4.8/5.7 · không chồng cloud-sync
+tăng dần 3 (tang-dan): 27.0 s · catalog 0.0 · gate-pre 0.0 · read 19.0 · so 7.5 · che 0.2 · scan 0.2 · gửi 26180 · xoá 0 · tải 5.1/4.8/5.7 → 4.8/4.8/5.7 · không chồng cloud-sync
+tăng dần, ba lượt sạch: 27.0 · 28.0 · 28.4 s (trung vị 28.0)
+thoát 0

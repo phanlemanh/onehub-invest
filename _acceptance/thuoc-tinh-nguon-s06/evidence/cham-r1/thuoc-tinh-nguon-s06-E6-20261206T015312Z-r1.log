@@ -1,0 +1,13 @@
+✔ ba cột mới nằm trong CLOUD_ALLOW.sale_offers, không nằm trong danh sách loại (0.480083ms)
+✔ tệp DDL cloud chỉ có ADD COLUMN IF NOT EXISTS cho đúng ba cột trên public.sale_offers (0.632542ms)
+✔ chiều đỏ: tệp DDL có thêm câu khác ADD COLUMN thì soát in đúng câu ấy (0.193625ms)
+✔ tờ áp cloud đủ năm mục và trích nguyên văn lời Hỏi-2 (0.130667ms)
+✔ diff nhánh không thêm lời gọi DDL hay Management API vào tệp mã (không lệnh cloud nào chạy trong vòng) (188.59ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.863666

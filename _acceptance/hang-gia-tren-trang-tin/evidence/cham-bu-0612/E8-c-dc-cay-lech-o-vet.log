@@ -1,0 +1,10 @@
+[hg1-e8 2026-12-06T12:43:11.812Z +0s] đọc ảnh đo từ tệp (không đọc DB): 92678 tin · đối chứng cay-lech-o
+LỆCH:
+vn-hcmc|sale|du_an|thap: loader 561 ≠ đếm độc lập 562
+LỆCH TỔNG SO SỐ GHIM ±3% (Known limit, cửa sổ 30 ngày theo now()):
+du_an|thap: 2555 lệch quá 3% số ghim 04/12 (2844) — xét bản chép mới
+du_an|ngang: 313 lệch quá 3% số ghim 04/12 (346) — xét bản chép mới
+du_an|cao: 4154 lệch quá 3% số ghim 04/12 (4548) — xét bản chép mới
+phuong|thap: 35879 lệch quá 3% số ghim 04/12 (37838) — xét bản chép mới
+phuong|ngang: 1936 lệch quá 3% số ghim 04/12 (2034) — xét bản chép mới
+phuong|cao: 29800 lệch quá 3% số ghim 04/12 (31562) — xét bản chép mới

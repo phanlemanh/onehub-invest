@@ -1,0 +1,4 @@
+$ node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T23:03:26Z · tải 5.00/4.97
+suite-neu-doi: bỏ qua ui_lint_rules: không đổi app/**, db/**, CONTEXT.md, .claude/skills/onehub-ui/** (2 tệp đổi ngoài vùng)
+__EXIT=0 · 0s

@@ -152,7 +152,8 @@ export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string
 }
 
 // ==== gộp theo bài ====
-export type AnhDoc = { sha256: string; tep: string; mime: string; nguon: string; so_bai_dung_chung: number };
+/** `cach` (GT2 lop-bai-dang-chung): rieng = ảnh của chính bài, suy-ra = ghép theo giờ, album = cùng album của nguồn. */
+export type AnhDoc = { sha256: string; tep: string; mime: string; nguon: string; cach: "rieng" | "suy-ra" | "album"; so_bai_dung_chung: number };
 export type BaiDoc = { post_id: string; text_hash: string; ly_do: string[]; anh: AnhDoc[] };
 const CAP_BAI = ["price_vnd", "property_type", "bedrooms_total", "living_area_m2", "unit_number", "building_name", "subdivision_name"] as const;
 const chuanHoa = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : v);
@@ -169,7 +170,7 @@ export function gopNhan(b: BaiDoc, kqs: KetQuaAnh[], prompt: { sha: string }): {
   const anh = b.anh.map((a, i) => {
     const k = kqs[i];
     const { loai_anh, lo_nguon, quote, truong_la, price_vnd, property_type, bedrooms_total, living_area_m2, unit_number, building_name, subdivision_name, error_kind } = k;
-    const chung = { sha256: a.sha256, nguon: a.nguon, so_bai_dung_chung: a.so_bai_dung_chung };
+    const chung = { sha256: a.sha256, nguon: a.nguon, cach: a.cach, so_bai_dung_chung: a.so_bai_dung_chung };
     return error_kind ? { ...chung, error_kind } : { ...chung, loai_anh, lo_nguon, price_vnd, property_type, bedrooms_total, living_area_m2, unit_number, building_name, subdivision_name, quote, truong_la };
   });
   const quotes = [...new Set(kqs.map((k) => k.quote).filter((q): q is string => !!q))];

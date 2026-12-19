@@ -15,12 +15,16 @@ import { docBiDanhAnToan, docPhuongHopLe, docThiTruongCoXa } from "./lib/osm.mjs
 import { chuanTen } from "./lib/dvhc.mjs";
 import { thiTruongCua } from "./lib/thi-truong.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, EVIDENCE_TIER, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
-import { kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
+import { co170, kiemCatChuyen, resolveOffers, retractRule, subjectKey, writeAssertions } from "./lib/assert.mjs";
 import { rutDuongCoSo as rutDuongCoSoGoc } from "./lib/sdt-trong-chuoi.mjs";
-import { docDacTrungS06 } from "./lib/dac-trung-s06.mjs";
+import { docDacTrungS06, luatRutBoTrong } from "./lib/dac-trung-s06.mjs";
+import { docDacDiemChu } from "./lib/dac-diem-chu.mjs";
 import { ganSdtS06 } from "./gan-sdt-s06.mjs";
 import { findSourceNames } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+
+/** CG12 (huong-view-noi-that): bản bộ luật chữ bài S06 — view, nội thất, pháp lý, hướng ban công (mã nguồn là của TS1, 169). */
+export const DAC_DIEM_VERSION = "transform-chotot@cg12";
 
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
@@ -152,7 +156,7 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
     if (ad.ad_type !== "s" && ad.ad_type !== "u") continue;
     const mk = thiTruongCua(ad.city_code, thiTruongCo);
     const g = ganPhuongS06(ad, { mk, wardMap: byCity.get(mk), biDanh: biDanhCua.get(mk), slugList: slugLists.get(mk) });
-    const dacTrung = docDacTrungS06(ad);
+    const dacTrung = docDacTrungS06(ad, { nhom: Number(ad.category) }); // TS1 (169): nhóm 1010 căn hộ đọc hướng ban công
     cacO.push({ khoa: String(ad.list_id), o: [["phuong_raw", g.phuongRaw], ["district_raw", ad.area_name],
       ...dacTrung.filter((d) => O_CHU_PHAT_BIEU.includes(d.field)).map((d) => [d.field, d.value])] });
     tinhSan.set(ad, { mk, g, dacTrung });
@@ -167,7 +171,14 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
   // do bộ phân xử dựng cuối lượt, không ghi thẳng.
   const phatBieu = [];
   const offerIds = [];
+  // CG12: view, nội thất, pháp lý, hướng ban công từ chữ bài — chỉ khi DB đã áp 170 (trường view; 170 đứng sau 169).
+  const coDacDiem = await co170(client);
+  let nDacDiemChu = 0;
   const khongDuong = [];
+  /** TS1: "trường\trule_id" → chủ thể mà lượt này bộ đọc không còn ra trường đó (khuôn DS1, «nguon-bo-trong»). */
+  const boTrongTs1 = new Map();
+  /** Trường TS1 → chủ thể có ra giá trị ở lượt này (một list_id hai dòng thô thì không rút phát biểu vừa ghi). */
+  const coTs1 = new Map();
   for (const ad of ads) {
     const kind = ad.ad_type === "s" ? KIND.sale : ad.ad_type === "u" ? KIND.rent_lt : null;
     // G-1: property_type theo category Chợ Tốt (migration 025, ADR-0011)
@@ -221,24 +232,51 @@ export async function runTransformChotot(client, { listIds = null } = {}) {
     );
     offerIds.push(offerId);
     const chung = { subject_key: subjectKey("S06", osk), evidence_tier: EVIDENCE_TIER.fact,
-      method: ASSERTION_METHOD.source_field, method_version: "transform-chotot@045", observed_at: seen };
+      method: ASSERTION_METHOD.source_field, method_version: "transform-chotot@169", observed_at: seen };
     if (propertyType) phatBieu.push({ ...chung, field: ENRICH_FIELD.property_type, value: propertyType, rule_id: `category:${ad.category}` });
     if (Number.isInteger(Number(ad.rooms)) && Number(ad.rooms) > 0) {
       phatBieu.push({ ...chung, field: ENRICH_FIELD.bedrooms, value: String(Number(ad.rooms)), rule_id: "rooms" });
     }
-    // HD5 (061): đặc trưng nhà — số nhà, mã căn, mặt tiền, ngang × dài, số tầng, WC, toạ độ; rule_id = khoá nguồn đã đọc.
+    // HD5 (061): đặc trưng nhà — số nhà, mã căn, mặt tiền, ngang × dài, số tầng, WC, toạ độ; TS1 (169): tầng, hướng, nội thất,
+    // pháp lý. rule_id = khoá nguồn đã đọc.
     for (const d of dacTrung) {
       if (O_CHU_PHAT_BIEU.includes(d.field) && mangTenNguon(d.value, tenNguon)) continue; // PL39: đã đếm ở lượt đếm trước
       phatBieu.push({ ...chung, ...d });
     }
+    if (coDacDiem) {
+      for (const d of docDacDiemChu(`${ad.subject ?? payload.subject ?? ""}\n${payload.body ?? ""}`)) {
+        phatBieu.push({ ...chung, evidence_tier: EVIDENCE_TIER.observed, method: ASSERTION_METHOD.e1_rule, method_version: DAC_DIEM_VERSION, ...d });
+        nDacDiemChu++;
+      }
+    }
     if (!dacTrung.some((d) => d.field === ENRICH_FIELD.street_raw)) khongDuong.push(chung.subject_key);
+    for (const d of dacTrung) {
+      if (!coTs1.has(d.field)) coTs1.set(d.field, new Set());
+      coTs1.get(d.field).add(chung.subject_key);
+    }
+    for (const { field, rule_id } of luatRutBoTrong(dacTrung)) {
+      const k = `${field}\t${rule_id}`;
+      if (!boTrongTs1.has(k)) boTrongTs1.set(k, []);
+      boTrongTs1.get(k).push(chung.subject_key);
+    }
   }
+  console.log(coDacDiem ? `đặc điểm S06 từ chữ: ${nDacDiemChu} phát biểu` : "đặc điểm S06 từ chữ: chưa áp 170 — bỏ qua");
   const ghi = await writeAssertions(client, phatBieu, { replaceOwn: true });
   // Phát biểu đường mang số điện thoại, kể cả `legacy`, thì rút rồi phân xử lại, kể cả tin ngoài lượt này. Đứng trước bước dưới để lý do rút đúng là `chua-sdt`.
   const coSo = await rutDuongCoSo(client);
   if (coSo.length) console.log(`đường mang số: rút ${coSo.length} phát biểu`);
   // DS1: nguồn bỏ trống đường thì rút phát biểu của transform; bộ phân xử trả cột về `legacy` hoặc NULL.
   await retractRule(client, khongDuong, ENRICH_FIELD.street_raw, "payload.street_name", "nguon-bo-trong");
+  // TS1 (169), cùng khuôn: tầng, hướng, nội thất, pháp lý mà nguồn bỏ khoá (hay chữ không còn đọc được) thì rút phát biểu cũ của
+  // đúng rule_id bộ đọc ghi — không thì cột chuẩn lệch bản thô hiện tại (E3). Bộ phân xử dưới trả cột về NULL.
+  const rutTs1 = {};
+  for (const [k, keys] of boTrongTs1) {
+    const [field, ruleId] = k.split("\t");
+    const co = coTs1.get(field);
+    const rut = co ? [...new Set(keys)].filter((s) => !co.has(s)) : [...new Set(keys)];
+    rutTs1[field] = (rutTs1[field] ?? 0) + await retractRule(client, rut, field, ruleId, "nguon-bo-trong");
+  }
+  console.log(`TS1 nguồn bỏ trống: rút ${Object.entries(rutTs1).map(([f, n]) => `${f} ${n}`).join(" · ") || "0"}`);
   // PL39: giá trị mang tên nguồn không thành phát biểu; mọi phát biểu sống trúng (cả tin ngoài lượt, cả legacy) rút, rồi phân xử lại.
   const rutTenNguon = await rutPhatBieuTenNguon(client, phatBieuTenNguon);
   for (const k of rutTenNguon) offerIds.push(mintOfferId("S06", k.slice("S06:".length)));

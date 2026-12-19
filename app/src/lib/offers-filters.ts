@@ -1,3 +1,4 @@
+import { fmtInt } from "./format";
 import { KIND, PROPERTY_TYPE, SOURCE_HIDDEN } from "./vocab.generated";
 
 /**
@@ -46,7 +47,7 @@ export const OFFER_DEAL_SUSPECT_PCT = 35;
 export const OFFER_SIMILAR_MAX = 10;
 
 /** Một tin khác trong nhóm gom (cùng người bán, dự án, loại tin, số phòng ngủ, m² làm tròn). */
-export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number; firstSeenDays: number };
+export type OfferSimilar = { offerId: string; priceVnd: number; areaM2: number | null; firstSeenDays: number };
 
 /** Lý do «Giá tốt» của một tin: so với bao nhiêu căn của dự án nào, thấp hơn trung vị bao nhiêu. */
 export type OfferDeal = {
@@ -80,17 +81,28 @@ export type OfferFilters = {
   deal: boolean;
   /** «Ẩn tin cần xác minh» (`?hide_suspect=1`); chỉ có tác dụng khi `deal`. */
   hideSuspect: boolean;
+  /**
+   * Mã nút dự án đã chọn (`?project=<id>,<id>`, CG14). Chỉ lọc khi `deal` bật; chế độ thường bỏ qua nhưng vẫn đọc để bật lại giá
+   * tốt thì lọc áp lại (AC-4).
+   */
+  projects: string[];
   sort: OfferSort;
   limit: number;
   offset: number;
 };
+
+/** Dải diện tích suy ra (GC2/GC3) của tin S03 thiếu m²: p10–p90 tin có số cùng trục, toà hay phân khu × số phòng ngủ. */
+export type OfferAreaBand = { low: number; high: number; muc: "truc" | "toa" | "phan_khu" };
 
 export type PublicOffer = {
   offerId: string;
   kind: string;
   propertyType: string;
   priceVnd: number;
-  areaM2: number;
+  /** null khi tin chỉ có dải suy ra (GC3) — không bao giờ đổi thành 0. */
+  areaM2: number | null;
+  /** Dải diện tích suy ra; null/vắng khi tin có m² hay không có dải. */
+  areaBand?: OfferAreaBand | null;
   pricePerm2: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
@@ -117,6 +129,10 @@ export type PublicOffer = {
    * trên trang Invest (chỗ gọi có bảng hạng), không có trong API danh sách.
    */
   projectName?: string | null;
+  /** Slug trang dự án (DA13) khi dự án của tin có hồ sơ công khai; null thì tên dự án là chữ thường. */
+  projectSlug?: string | null;
+  /** Đường tới trang dự án, theo thị trường của dự án: `/vn/hanoi/projects/<slug>`. */
+  projectHref?: string | null;
   /**
    * Tên đầy đủ của thị trường (tổ tiên `region_type = market` của khu tin) khi tin gắn dưới cấp thị trường (VT0); null khi tin gắn ở
    * chính thị trường hay khu không có thị trường tổ tiên. Chỉ có trên trang Invest, không có trong API danh sách.
@@ -137,10 +153,49 @@ export const OFFER_BLOCK_LABEL = "Toà · theo tin đăng";
 /** Nhãn ô chữ phân khu, cụm đọc từ bài (`subdivision_name_post`, RESO `SubdivisionName`) — chưa đối chiếu Danh bạ (PL37). */
 export const OFFER_SUBZONE_LABEL = "Phân khu · theo tin đăng";
 
+/** TS1: bốn dòng Thông số đọc từ trường người đăng điền trong tin (`floor_raw`, `direction_faces`, `furnished`, `documents_available`). */
+export const OFFER_FLOOR_LABEL = "Tầng · theo tin đăng";
+export const OFFER_DIRECTION_LABEL = "Hướng · theo tin đăng";
+export const OFFER_FURNISHED_LABEL = "Nội thất · theo tin đăng";
+export const OFFER_DOCUMENTS_LABEL = "Pháp lý · theo tin đăng";
+
 /** Tên thị trường dạng ngắn cho dòng vị trí của thẻ: bỏ tiền tố hành chính «Thành phố »/«Tỉnh ». */
 export const marketShortName = (name: string): string => name.replace(/^(Thành phố|Tỉnh)\s+/u, "");
 
 export type OfferWard = { id: string; name: string; n: number };
+
+/** Một lựa chọn của bộ lọc «Dự án» (CG14): mã nút, tên, số tin giá tốt trước gom. Chỉ ba trường này xuống trình duyệt (AC-7). */
+export type OfferDealProject = { id: string; name: string; n: number };
+
+/** Chữ của bộ lọc «Dự án» (CG14) — một chỗ, để test và probe so chuỗi. */
+export const OFFER_PROJECT_LABEL = "Dự án";
+/** Tên thay khi mã dự án trên URL không có nút có tên (AC-5): không bao giờ chuỗi rỗng hay «undefined». */
+export const OFFER_PROJECT_FALLBACK = "dự án đã chọn";
+export const OFFER_PROJECT_ALL = "Xem mọi dự án";
+export const offerProjectCountText = (n: number): string => `${fmtInt(n)} căn giá tốt`;
+
+/**
+ * Độ tin cậy của phép so giá tốt (CG14 AC-6, Hỏi-2): theo số căn của nhóm so cấp dự án (`n` của dòng hạng). Dưới 10 căn không có
+ * nhãn giá tốt (luật 09/11), nên không có mức. Ngưỡng và chữ một chỗ để thẻ, Trang tin, test và probe so cùng chuỗi.
+ */
+export const OFFER_DEAL_CONFIDENCE = [
+  { min: 50, label: "cao" },
+  { min: 20, label: "trung bình" },
+  { min: 10, label: "thấp" },
+] as const;
+export type OfferDealConfidence = (typeof OFFER_DEAL_CONFIDENCE)[number]["label"];
+/** Vế cuối dòng lý do, ví dụ «độ tin cậy cao». */
+export const offerDealConfidenceText = (label: OfferDealConfidence): string => `độ tin cậy ${label}`;
+
+/**
+ * Tiêu đề trạng thái trống khi lọc dự án mà không còn căn giá tốt (AC-5): một dự án ghi tên (danh sách lựa chọn trước, rồi tên
+ * nút), nhiều dự án ghi «các dự án đã chọn», không tên ghi «dự án đã chọn».
+ */
+export function dealProjectEmptyTitle(ids: string[], names: Record<string, string>): string {
+  if (ids.length > 1) return "Chưa có căn giá tốt ở các dự án đã chọn";
+  const ten = names[ids[0] ?? ""]?.trim();
+  return `Chưa có căn giá tốt ở ${ten || OFFER_PROJECT_FALLBACK}`;
+}
 
 // Số quá cỡ (kể cả gõ nhầm thêm số 0) bỏ qua như chữ: Postgres báo lỗi nếu vượt kiểu cột, cả trang đổ theo.
 const positive = (v: string | null, max = Number.MAX_SAFE_INTEGER): number | null => {
@@ -154,6 +209,9 @@ const whole = (v: string | null, max?: number): number | null => {
 };
 const INT4_MAX = 2_147_483_647;
 const list = (v: string | null): string[] => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
+/** Mã nút dự án: số nguyên dương viết thường (không «0», dấu, phần lẻ); bỏ trùng, giữ thứ tự gõ. */
+const PROJECT_ID = /^[1-9]\d*$/;
+const projectIds = (v: string | null): string[] => [...new Set(list(v).filter((x) => PROJECT_ID.test(x)))];
 
 /** Đọc bộ lọc từ query string. Giá trị sai bỏ qua; `limit`, `offset` luôn nằm trong trần. */
 export function parseOfferFilters(q: URLSearchParams): OfferFilters {
@@ -175,6 +233,7 @@ export function parseOfferFilters(q: URLSearchParams): OfferFilters {
     hasPhone: q.get("has_phone") === "1",
     deal,
     hideSuspect: deal && q.get("hide_suspect") === "1",
+    projects: projectIds(q.get("project")),
     // «Giá tốt nhất» chỉ có nghĩa trong chế độ giá tốt; bật chế độ mà không chọn kiểu sắp thì đó là mặc định.
     sort: sort && OFFER_SORTS.includes(sort) && (sort !== "best-deal" || deal) ? sort : deal ? "best-deal" : "newest",
     limit: Math.min(OFFERS_MAX_LIMIT, limit),

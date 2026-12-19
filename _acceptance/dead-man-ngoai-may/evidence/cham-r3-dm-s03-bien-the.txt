@@ -1,0 +1,19 @@
+ĐÚNG connected null lượt 4–7, rồi false (cùng chuỗi đứt), true ở lượt 10
+     dm-s03 theo lượt: giu giu mo giu giu giu giu giu giu giu dong giu
+     issue dm-s03 mở: 1 (mong 1); lượt đóng đầu tiên: 10 (mong 10)
+ĐÚNG false nhưng down_since mới (<60′) lượt 4–7 (chập chờn, không thấy true), rồi false từ T
+     dm-s03 theo lượt: giu giu mo giu giu giu giu giu giu giu dong giu
+     issue dm-s03 mở: 1 (mong 1); lượt đóng đầu tiên: 10 (mong 10)
+ĐÚNG false thiếu down_since lượt 4–7
+     dm-s03 theo lượt: giu giu mo giu giu giu giu giu giu giu dong giu
+     issue dm-s03 mở: 1 (mong 1); lượt đóng đầu tiên: 10 (mong 10)
+ĐÚNG trường s03 vắng hẳn trong thân lượt 4–7
+     dm-s03 theo lượt: giu giu mo giu -[ma 0: dm-doc-hong=mo] -[ma 0: dm-doc-hong=giu] -[ma 0: dm-doc-hong=giu] -[ma 0: dm-doc-hong=giu] giu giu dong giu
+     issue dm-s03 mở: 1 (mong 1); lượt đóng đầu tiên: 10 (mong 10)
+ĐÚNG true ở lượt 5 (hồi thật), đứt lại từ T+180′ (sự cố mới)
+     dm-s03 theo lượt: giu giu mo giu giu dong giu giu mo giu giu giu
+     issue dm-s03 mở: 2 (mong 2); lượt đóng đầu tiên: 5 (mong 5)
+ĐÚNG null suốt từ lượt 4 tới hết (log heartbeat mất hẳn)
+     dm-s03 theo lượt: giu giu mo giu giu giu giu giu giu giu giu giu
+     issue dm-s03 mở: 1 (mong 1); lượt đóng đầu tiên: không đóng (mong không đóng)
+TỔNG: 6/6 kịch bản đúng mong đợi

@@ -1,4 +1,4 @@
--- Seed data for onehub-data-api local development
+-- Seed data for VNRE Data API local development
 -- Creates: 3 markets, 12 submarkets, 60 short-term listings, nights, asset stats, 26 sale / long-term-rent listings,
 -- price ranks. No calibration-source rows (the API never reads or returns them).
 -- Run after the schema: psql $DATABASE_URL -f db/schema.sql && psql $DATABASE_URL -f seed.sql
@@ -170,7 +170,7 @@ INSERT INTO asset_nodes (id, node_type, name, slug, aliases, area_ids, catalog_t
   (900001, 'project', 'PB8 Dự án mẫu', 'pb8-du-an-mau', '{"Du an mau"}', '{vn-hanoi-hoan-kiem}', 'xac_minh')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO buildings (building_key, status, region_node_id, upi, iso_region, catalog_tier) VALUES
-  ('bld_01JD0000000000000000000001', 'active', 900001, 'urn:onehub:upi:1:VN:VN-HN:bld_01JD0000000000000000000001', 'VN-HN', 'xac_minh')
+  ('bld_01JD0000000000000000000001', 'active', 900001, 'urn:vnre:upi:1:VN:VN-HN:bld_01JD0000000000000000000001', 'VN-HN', 'xac_minh')
 ON CONFLICT (building_key) DO NOTHING;
 INSERT INTO units (unit_key, status, building_key, stack_key, floor, sub_id, catalog_tier) VALUES
   ('unt_01JD0000000000000000000001', 'active', 'bld_01JD0000000000000000000001', NULL, '12', 'unt_01JD0000000000000000000001', 'xac_minh')
@@ -191,7 +191,9 @@ INSERT INTO sale_offers (offer_id, area_id, kind, property_type, price_vnd, area
    '{pb8-bai-1}', 'S03', 'active')
 ON CONFLICT (offer_id) DO NOTHING;
 INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, rule_id, observed_at)
-SELECT 'Property', 'S03:pb8-bai-1', 'universal_property_id', 'urn:onehub:upi:1:VN:VN-HN:bld_01JD0000000000000000000001', 'observed',
+SELECT 'Property', 'S03:pb8-bai-1', 'universal_property_id', 'urn:vnre:upi:1:VN:VN-HN:bld_01JD0000000000000000000001', 'observed',
    'e1_rule', 'ghep-toa-cot', now()
 WHERE NOT EXISTS (SELECT 1 FROM field_assertions f WHERE f.subject_key = 'S03:pb8-bai-1' AND f.field = 'universal_property_id');
+-- Dấu DB mẫu (PB31): DB này là dữ liệu mẫu — chỉ bản DATA_API_ENVIRONMENT=test phục vụ nó, chỉ khoá thử vnre_test_… gọi được.
+INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;
 COMMIT;

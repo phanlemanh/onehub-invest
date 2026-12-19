@@ -59,7 +59,7 @@ test("bon-truong-cua-113-van-ghi-duoc", () => ca(async () => {
 }));
 
 test("tu-choi-gia-tri-khong-phai-upi", () => ca(async () => {
-  await assert.rejects(ghi("pl20t-d", UPI, "urn:onehub:upi:1:VN:VN-HN:khong-co"), /universal_property_id/);
+  await assert.rejects(ghi("pl20t-d", UPI, "urn:vnre:upi:1:VN:VN-HN:khong-co"), /universal_property_id/);
 }));
 
 test("tu-choi-upi-cua-toa-ngung-hoat-dong", () => ca(async () => {

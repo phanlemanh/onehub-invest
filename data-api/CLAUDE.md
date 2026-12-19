@@ -1,17 +1,21 @@
 # data-api/ — API công khai (Hono)
 
-Mảnh này được `tools/sync-public.sh` đẩy NGUYÊN NỘI DUNG (git subtree) sang repo
-public `onehub-data-api`. Mọi thứ trong thư mục này coi như công khai.
+Mảnh này được `tools/sync-public.sh` đẩy NGUYÊN NỘI DUNG (một commit ảnh chụp mỗi lần đồng bộ, PB36) sang repo
+public `vnre-data-api` — sản phẩm mang tên «VNRE Data API». Mọi thứ trong thư mục này coi như công khai.
 
 ## Cấu trúc
 
 ```
-src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties; /v1/deals, /v1/asset-stats trả 410
+src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/coverage, /v1/properties, /v1/projects; /v1/deals, /v1/asset-stats trả 410
+src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
+src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4)
+src/contract/ban-chieu.ts bảng danh bạ route đọc trên cloud (bản chiếu registry_*, DN4) — vắng một bảng thì 503 DIRECTORY_UNAVAILABLE; không import client
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
-src/middleware/       auth.ts (Bearer/X-API-Key, DATA_API_KEYS; đóng mặc định — khoá trống chỉ mở khi NODE_ENV=development|test và không VERCEL, nơi khác 503 AUTH_NOT_CONFIGURED và index.ts không khởi động), error-handler.ts
+src/middleware/       auth.ts (PB14: khoá khách tra từ api_keys — băm SHA-256, thu hồi, hạn, khách tắt, thoả thuận; đệm 30 s; DATA_API_AUTH vắng|db|off; DATA_API_KEYS đã bỏ — đặt là 503; kho khoá thiếu → 503, index.ts không khởi động), layer-grant.ts (403 LAYER_NOT_GRANTED theo thoả thuận), route-layer.ts, error-handler.ts
+src/lib/khoa-khach.ts khuôn khoá vnre_live_/vnre_test_ DUY NHẤT (taoKhoa, bamKhoa, tienToKhoa, taoKhachVaKhoa) — lệnh npm run khoa:tao, test và trang Ops (PB16) cùng theo
 src/db/client.ts      pg pool từ DATABASE_URL
 db/schema.sql         lược đồ mẫu DUY NHẤT (PB2 AC-9): dựng mọi bảng/view route đọc trên DB rỗng; thêm bảng/cột route mới đọc thì thêm vào đây
 seed.sql              dữ liệu mẫu cho người dùng repo public — không chèn dòng nào vào bảng S02
@@ -45,7 +49,8 @@ npm run dev           # :3001 (PORT)
   có mục `api_extensions.property` trong `pipeline/mappings.yaml`. Không trả mã căn, mã toà, mã dự án của nguồn
   (`unitNumber` chỉ nhắc lại chuỗi khách nhập ở `/lookup`), không trả `UniversalPropertySubId` hay khoá trục, không liệt
   kê căn. Không đọc `v_unit_thuoc_tinh` hay `offer_building` lúc request (đo 27/11: 864 ms/căn, 501 ms/toà).
-- Đổi shape response → cập nhật `/openapi.json` và `docs/api/openapi.yaml` cùng lúc.
+- Đổi shape response → cập nhật `/openapi.json` (`src/contract/openapi.ts`) cùng lúc. `docs/api/openapi.yaml` của monorepo là đặc tả
+  API Ops của app, không thuộc data-api.
 - **Khoá phần tử Listing chỉ thêm qua `src/contract/listing.ts`** (PB2): tra RESO Data Dictionary 2.1 trước
   (`research-local/reso/dd-2.1.json` của checkout chính); có field tương đương thì dùng đúng tên DD viết camelCase và giá
   trị `StandardName` của lookup; không có mới là extension, và extension phải khai mục `api_extensions.listing` trong
@@ -64,3 +69,7 @@ npm run dev           # :3001 (PORT)
   `none` không dữ liệu; `L3` liên hệ người bán ở mức trường, không phải đường) trong `src/contract/route-layers.ts`. Thêm route
   mới = thêm dòng ở đó; quên thì route trả 503 `ROUTE_LAYER_NOT_DECLARED` (middleware `src/middleware/route-layer.ts`, sau
   `auth`). Không gán lớp ở tệp nào khác. Test: `test/bang-duong-lop.test.ts`.
+- **Liên hệ người bán chỉ trong khối `listAgent`** (PB18, ROADMAP §3 mục 65 câu 6–9): chỉ khoá có lớp L3, trong hạn mức tin có
+  liên hệ mỗi ngày theo khách (`src/lib/lien-he.ts`, khoá tư vấn theo khách); vượt hay đếm lỗi thì tin vẫn trả, không khối. Đọc
+  người bán bằng câu cột tường minh qua điều kiện nguồn hiển thị — không `to_jsonb`, không `SELECT *`. Không bao giờ trả ngày
+  sinh, giới tính, mã tài khoản nhắn tin. Test `test/lien-he-nguoi-ban.test.ts`.

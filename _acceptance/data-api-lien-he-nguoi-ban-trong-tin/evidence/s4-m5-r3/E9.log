@@ -1,0 +1,13 @@
+$ node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs
+# sha d259e1f563e5d8f52af520887dfde11056192ee6 · bắt đầu 2026-12-05T07:58:02Z · tải 5.65/10.63 · 14:58  up 11 days, 20:01, 2 users, load averages: 5.65 10.63 11.45
+{"o":"goc","rc":0,"dat":true}
+{"o":"bo-l3","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-tran","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"doc-sao","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"s02-lot","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"sai-can-cu","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"khong-khoa-khach","rc":1,"ca_do":true,"thieu":[],"dat":true}
+{"o":"bo-tran-chi-tiet","rc":1,"ca_do":true,"thieu":[],"dat":true}
+pha: đủ 8 ô; cây nguồn không đổi
+# xong 2026-12-05T07:59:22Z · tải lúc xong 6.91/9.78 · 14:59  up 11 days, 20:03, 2 users, load averages: 6.91 9.78 11.04
+__EXIT=0 · 80s

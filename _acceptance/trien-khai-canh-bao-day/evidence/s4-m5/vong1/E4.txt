@@ -1,0 +1,35 @@
+▶ VH1b-AC-4 bộ xử lý workflow
+  ▶ VH1b-AC-4 việc × issue
+    ✔ mo × có issue mở → issue comment (0.693208ms)
+    ✔ mo × không có issue mở → issue create (0.121709ms)
+    ✔ nhac × có issue mở → issue comment (0.090542ms)
+    ✔ nhac × không có issue mở → issue create (0.042041ms)
+    ✔ dong × có issue mở → issue comment + issue close (0.049125ms)
+    ✔ dong × không có issue mở → không làm gì (0.041542ms)
+    ✔ issue mở của khoá KHÁC không được dùng: mo tạo issue mới (0.060334ms)
+    ✔ hai gói mo cùng khoá liền nhau → đúng 1 issue (0.065666ms)
+    ✔ nhac khi issue đã đóng tay → tạo issue mới (0.063167ms)
+    ✔ chiều đỏ VH1b-AC-4: bản chép bỏ tra issue mở thì ca hai gói gọi «1 issue» (25.252125ms)
+  ✔ VH1b-AC-4 việc × issue (26.849958ms)
+  ▶ VH1b-AC-4 gói lệch khuôn
+    ✔ lệch: event_type khác canh-bao → thoát 1, 0 lời gọi gh (26.784083ms)
+    ✔ lệch: thiếu client_payload → thoát 1, 0 lời gọi gh (27.087958ms)
+    ✔ lệch: v khác 1 → thoát 1, 0 lời gọi gh (29.6395ms)
+    ✔ lệch: khoá lệch khuôn → thoát 1, 0 lời gọi gh (26.675708ms)
+    ✔ lệch: việc ngoài mo/nhac/dong → thoát 1, 0 lời gọi gh (26.816416ms)
+    ✔ lệch: trạng thái ngoài do/hoi → thoát 1, 0 lời gọi gh (26.738209ms)
+    ✔ lệch: nguồn khác null và khác Sdd → thoát 1, 0 lời gọi gh (27.086125ms)
+    ✔ lệch: tieu_de không phải chuỗi → thoát 1, 0 lời gọi gh (27.630292ms)
+    ✔ lệch: than không phải chuỗi → thoát 1, 0 lời gọi gh (26.983167ms)
+    ✔ lệch: than không mở đầu bằng dòng khoá → thoát 1, 0 lời gọi gh (26.67975ms)
+    ✔ docGoiTin và bộ đọc workflow cùng kết quả từng ca (10 lệch + 6 hợp lệ) (0.988542ms)
+  ✔ VH1b-AC-4 gói lệch khuôn (273.468625ms)
+✔ VH1b-AC-4 bộ xử lý workflow (300.463458ms)
+ℹ tests 21
+ℹ suites 3
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.186333

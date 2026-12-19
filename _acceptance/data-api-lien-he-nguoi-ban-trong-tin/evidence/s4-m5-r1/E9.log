@@ -1,0 +1,19 @@
+$ node _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/pha.mjs
+# sha f28136489d6ef7a8a1d2cd9e8d84367060b021b9 · bắt đầu 2026-12-05T05:48:12Z · tải 9.30/7.92 · 12:48  up 11 days, 17:51, 2 users, load averages: 9.30 7.92 9.97
+{"o":"goc","rc":1,"dat":false}
+db-thu: cụm dùng một lần one-invest-db-thu-28767 cổng 127.0.0.1:32950 — dựng cụm + migration 9 s
+✔ PB18-AC-1 khoá L3 nhận listAgent ở hai đường (263.964625ms)
+✔ PB18-AC-2 thiếu L3 hay chế độ mở không nhận (78.74725ms)
+✔ PB18-AC-3 hạn mức tin có liên hệ (2219.01025ms)
+✔ PB18-AC-4 phoneBasis và dạng liên hệ (21.417583ms)
+✔ PB18-AC-5 trường cấm và tin ẩn (130.942875ms)
+✔ PB18-AC-6 lỗi đếm thì không lộ (58.680542ms)
+✖ PB18-AC-7 hợp đồng (1.295458ms)
+ℹ pass 6
+ℹ fail 1
+✖ failing tests:
+✖ PB18-AC-7 hợp đồng (1.295458ms)
+  Error: ENOENT: no such file or directory, open '<tmp>/pb18-pha-yBSSaT/pipeline/mappings.yaml'
+pha: ô goc sai
+# xong 2026-12-05T05:48:25Z · tải lúc xong 11.01/8.37 · 12:48  up 11 days, 17:52, 2 users, load averages: 11.01 8.37 10.09
+__EXIT=1 · 13s

@@ -11,9 +11,19 @@ export const TIEN_TO_THE = "nguoi:";
 /** Lý do sự kiện gộp theo thẻ: `the-duyet:<review_id> <S0x>`; thước HD13 nhận diện ngoại lệ bằng tiền tố này (Hỏi-4). */
 export const LY_DO_THE = "the-duyet:";
 export const TIN_MAU_TOI_DA = 5;
+/** NG0: nguồn mà thẻ nhiều–nhiều chỉ sinh (và đóng) khi công tắc gộp của nguồn ấy bật — bộ dựng đêm không ghi thẻ S06 nào trước
+ * lượt áp công tắc S06. S03/S05 giữ hành vi HD17 (thẻ sinh cả khi công tắc tắt). */
+export const NGUON_THE_THEO_CONG_TAC = Object.freeze(["S06"]);
+
+/** Mã nguồn trong mã thẻ `nguoi:<S0x>:<băm>`; mã lạ → null. */
+export function nguonCuaMaThe(itemId) {
+  const m = /^nguoi:(S\d{2}):/.exec(itemId ?? "");
+  return m ? m[1] : null;
+}
 
 /**
- * Nhóm liên thông tài khoản ↔ SĐT không một–một trên tin sống S03/S05 (≥ 2 tài khoản hoặc ≥ 2 SĐT), xếp tất định.
+ * Nhóm liên thông tài khoản ↔ SĐT không một–một trên tin sống của mỗi nguồn NGUON_GOP (S03/S05, từ NG0 cả S06; ≥ 2 tài
+ * khoản hoặc ≥ 2 SĐT), xếp tất định.
  * Cạnh lấy đúng như capMotMot của HD13: mỗi tin có SĐT nối SĐT ấy với mọi người gửi của tin.
  */
 export function nhomNhieuNhieu(tins, baiTheoId) {

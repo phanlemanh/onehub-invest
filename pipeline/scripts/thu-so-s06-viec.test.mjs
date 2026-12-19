@@ -1,10 +1,11 @@
 // Danh sách việc của bộ thu số S06 (hop-dong-nguoi-ban-s06): mỗi tài khoản một lần, tin ẩn số không vào việc,
 // không lấy mẫu mặc định, không còn pha 2. Chạy tiến trình thật với --minutes 0: đo xong thoát trước khi mở
 // trình duyệt, không gọi nguồn. Lược đồ riêng do test dựng rồi xoá; tiến trình con đọc qua search_path.
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -12,9 +13,12 @@ import pg from "pg";
 const TEP = join(dirname(fileURLToPath(import.meta.url)), "..", "thu-so-s06.mjs");
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const CO_SO = { phone: "+84900000001" };
+// 0512-10: state của bộ thu mặc định nằm dưới HOME — tiến trình con của test phải đọc state tạm, không phải state thật
+const GOC_TAM = mkdtempSync(join(tmpdir(), "s06-viec-goc-"));
+after(() => rmSync(GOC_TAM, { recursive: true, force: true }));
 
 function chay(thamSo, { url = DB_URL, base = "http://khong-dung.invalid" } = {}) {
-  const env = { ...process.env, DATABASE_URL: url };
+  const env = { ...process.env, DATABASE_URL: url, S06_GOC: GOC_TAM };
   if (base) env.S06_WEB_BASE = base;
   else delete env.S06_WEB_BASE;
   return spawnSync(process.execPath, [TEP, ...thamSo], { env, encoding: "utf8", timeout: 60_000 });

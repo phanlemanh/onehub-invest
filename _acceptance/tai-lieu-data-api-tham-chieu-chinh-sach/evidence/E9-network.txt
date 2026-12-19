@@ -1,0 +1,6 @@
+### Result
+
+Note: 1 static request not shown, run with --static option to see it.
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+

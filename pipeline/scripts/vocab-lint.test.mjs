@@ -162,6 +162,10 @@ const NGOAI_LE = [
   "app/src/components/compare/compare-types.ts|confidence",
   // CG9 bang-hang-gia-m2: data-api (subtree công khai) không có tệp hằng sinh; tham số kind của /v1/deals kiểm hai giá trị tại chỗ.
   "data-api/src/routes/listings.ts|kind",
+  // thuoc-tinh-nguon-s06: mã «furnished» của trục phát biểu trùng chữ với mã của trục nhãn furnished — hai tệp nhãn chuẩn hoá
+  // (bảng nhãn trích xuất, không phải trục phát biểu) bị lint nhận nhầm; lý do ghi ở enums_lint_allow của mappings.yaml.
+  "pipeline/lib/chuan-hoa-nhan.mjs|assertion_field",
+  "app/src/lib/labels-normalize.ts|assertion_field",
   // app/src/lib/source-status-labels.ts|registry_status gỡ ở hàng nhan-trang-thai-nguon-draft: bảng có thêm draft (năm
   // khoá, hai trùng chữ active/retired) nên lint không còn coi là trục registry_status — ngoại lệ thừa thì allowStale đỏ.
 ];

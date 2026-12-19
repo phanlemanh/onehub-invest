@@ -1,0 +1,7 @@
+3D000
+gc3-ui-db: localhost:5433 trả «không nối được», cần oneinvest_suite_gc3ui_e6 — dừng
+ctedly
+FATAL:  terminating connection due to administrator command
+CONTEXT:  COPY stg_abnb_listings, line 893
+invalid socket
+connection to server was lost

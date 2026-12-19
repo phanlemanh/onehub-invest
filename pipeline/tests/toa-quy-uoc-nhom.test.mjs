@@ -13,7 +13,7 @@ import { BAM_DA_DUYET, kiemDaDuyet, THONG_DIEP } from "../scripts/toa-quy-uoc-do
 import { docBoDoc } from "../scripts/do-quy-uoc-nhom.mjs";
 import { LY_DO, LY_DO_RUT, METHOD_VERSION, RULE_ID, TI_LE_DIEM_TOI_THIEU, toaTuQuyUoc } from "../lib/toa-quy-uoc-nhom.mjs";
 
-const U = (k) => `urn:onehub:upi:1:VN:VN-HN:bld_${k.padEnd(26, "0")}`;
+const U = (k) => `urn:vnre:upi:1:VN:VN-HN:bld_${k.padEnd(26, "0")}`;
 const toa = (k, chuoiVung, { status = "active", merged_into = null } = {}) => ({ upi: U(k), status, merged_into, chuoiVung });
 // Dự án 1 (vùng 11, 12 con): R2 ở 11, R3 ở 12, N1 nghỉ, M1 đã gộp. Dự án 2: R2 khác (trùng tên — Review Focus 1), Q2.
 const UPI_THEO_TEN = new Map([
@@ -146,7 +146,7 @@ test("GCQ2-AC-9 kịch bản đo không dựng nháp rồi nạp: --nhap chỉ �
 test("GCQ2-AC-9 đối chứng nháp: lệnh đọc tệp nháp đỏ đúng thông điệp (thoát 1), tệp không đọc được thoát 2", () => {
   const lenh = join(import.meta.dirname, "../scripts/toa-quy-uoc-do.mjs");
   const chay = (tep) => spawnSync(process.execPath, [lenh, "--doi-chung-nhap", tep], { encoding: "utf8",
-    env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_gia" } });
+    env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_gia" } });
   const tep = join(import.meta.dirname, "fixtures/gcq2-nhap.json");
   const r = chay(tep);
   assert.equal(r.status, 1, r.stderr);

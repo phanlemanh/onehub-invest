@@ -1,0 +1,97 @@
+{
+ "feature_plain": "Trang Dòng chảy dữ liệu và số mốc S03 tính nhanh trở lại, còn mọi con số giữ nguyên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho ra đúng danh sách «tin thuộc căn nào» như trước."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ nguyên mọi số trên trang Dòng chảy dữ liệu và số mốc S03."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tính nhanh hơn ít nhất 30%; phần số mốc chỉ chậm thêm tối đa 2 giây và 20%."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ không làm đổi nơi khác đang đọc bảng này."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có hướng dẫn áp lên Mac mini: cách áp, cách lùi, cách kiểm và lúc nào phải lùi."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Chặn việc áp khi cơ sở dữ liệu thiếu bản trước đó; áp lại hay trả về bản cũ đều được."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa câu tính số và không đổi các giới hạn thời gian đã ký."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi dữ liệu, không đụng cloud."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không kiểm lại ba hồ sơ của PR 664 trong việc này; làm sau khi áp xong."
+  }
+ ],
+ "scope_plain": "Việc này chỉ thêm một từ vào định nghĩa bảng tra cứu.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Phủ mọi loại tin gắn toà, trục, căn và tin xung đột (AC-1)."
+  },
+  {
+   "i": 1,
+   "p": "Phủ mọi cách hệ thống tìm ra căn (AC-1)."
+  },
+  {
+   "i": 2,
+   "p": "Phủ mọi nơi đọc bảng này; cloud không đọc trực tiếp (AC-2, AC-4, AC-5)."
+  },
+  {
+   "i": 3,
+   "p": "Phủ cơ sở dữ liệu trống, bản sao dữ liệu thật, thiếu bản trước, áp lại và lùi (AC-1, AC-3, AC-5)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Nói rõ cách đổi qua lại giữa bản cũ và bản mới, để không đo nhầm bản cũ. Đã sửa."
+  },
+  {
+   "i": 1,
+   "p": "Nói rõ «chậm thêm» là so với cái gì. Đã sửa."
+  },
+  {
+   "i": 2,
+   "p": "Đảo thứ tự và bỏ lượt đo lúc máy bận, để tốc độ không bị đo sai. Đã sửa."
+  },
+  {
+   "i": 3,
+   "p": "Bắt buộc số so phải khác 0, để hai bên không giống nhau chỉ vì cùng trống. Đã sửa."
+  },
+  {
+   "i": 4,
+   "p": "Dừng nếu cơ sở dữ liệu thiếu bản trước đó. Đã sửa."
+  },
+  {
+   "i": 5,
+   "p": "Đo đúng chỗ đang chậm trong phép tính thật. Đã sửa."
+  },
+  {
+   "i": 6,
+   "p": "Nêu điều kiện trước khi đo, và lúc nào phải lùi. Đã sửa."
+  },
+  {
+   "i": 7,
+   "p": "Kê đủ những nơi dùng bảng này. Đã sửa."
+  }
+ ],
+ "decisions_plain": []
+}

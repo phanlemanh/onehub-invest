@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type MouseEvent, type ReactNode } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { BedDoubleIcon, BanknoteIcon, HouseIcon, MapPinIcon, RulerIcon } from "lucide-react"
+import { BedDoubleIcon, BanknoteIcon, Building2Icon, HouseIcon, MapPinIcon, RulerIcon } from "lucide-react"
 
 import { Filters } from "@/components/reui/filters/filters"
 import type { FilterField, FilterQuery, FilterValueDisplayContext } from "@/components/reui/filters/filters-types"
@@ -22,8 +22,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { fmtInt } from "@/lib/format"
 import {
+  dealProjectEmptyTitle,
+  OFFER_PROJECT_ALL,
+  OFFER_PROJECT_LABEL,
+  offerProjectCountText,
   OFFERS_MAX_OFFSET,
   OFFERS_PAGE_SIZE,
+  type OfferDealProject,
   type OfferFilters,
   type OfferSort,
   type OfferWard,
@@ -32,7 +37,7 @@ import {
 import { KIND, LABELS_VI, PROPERTY_TYPE } from "@/lib/vocab.generated"
 import { FILTER_LABELS_VI, FILTER_OPERATORS_VI } from "./listings-filter-bar"
 import { OfferCard } from "./offer-card"
-import { OFFER_FIELD, paramsFromOfferQuery, priceUnit, queryFromOfferFilters, toggleDealQuery } from "./offer-filter-query"
+import { applyOfferQuery, OFFER_FIELD, offerFilterKeys, priceUnit, queryFromOfferFilters, toggleDealQuery } from "./offer-filter-query"
 import { OffersFilterSheet } from "./offers-filter-sheet"
 
 /** Thay toàn bộ query bằng bản đã tính. */
@@ -51,9 +56,6 @@ const SORTS: { value: OfferSort; label: string }[] = [
 ]
 
 const ICON = "size-4"
-
-/** Các tham số bộ lọc trên URL; đổi bộ lọc thì về trang đầu. */
-const FILTER_KEYS = ["ward", "type", "price_min", "price_max", "area_min", "area_max", "bedrooms"]
 
 function ops(...values: string[]) {
   return values.map((value) => ({
@@ -81,9 +83,24 @@ export function pageWindow(page: number, pageCount: number): (number | null)[] {
   return keep.flatMap((n, i) => (i > 0 && n - keep[i - 1] > 1 ? [null, n] : [n]))
 }
 
-function offerFields(wards: OfferWard[], kind: OfferFilters["kind"]): FilterField[] {
+/** Trường của thanh lọc; xuất để test đọc lựa chọn «Dự án» (CG14 AC-1). */
+export function offerFields(wards: OfferWard[], kind: OfferFilters["kind"], projects: OfferDealProject[]): FilterField[] {
   const unit = priceUnit(kind).label
+  // «Dự án» (CG14): chỉ khi chế độ giá tốt có ít nhất một dự án có căn giá tốt — bên gọi truyền mảng rỗng ở chế độ thường.
+  const project: FilterField[] = projects.some((p) => p.n > 0)
+    ? [{
+        id: OFFER_FIELD.project,
+        label: OFFER_PROJECT_LABEL,
+        icon: <Building2Icon className={ICON} aria-hidden="true" />,
+        type: "select",
+        searchable: true,
+        operators: ops("is_any_of"),
+        defaultOperator: "is_any_of",
+        options: projects.map((p) => ({ value: p.id, label: p.name, description: offerProjectCountText(p.n) })),
+      }]
+    : []
   return [
+    ...project,
     {
       id: OFFER_FIELD.ward,
       label: "Phường",
@@ -152,6 +169,7 @@ export function OffersExplorer({
   dealCount = null,
   marketName = "",
   toolbarStart = null,
+  projects = [],
 }: {
   rows: PublicOffer[]
   total: number
@@ -163,6 +181,8 @@ export function OffersExplorer({
   wards: OfferWard[]
   /** Đường tới trang Insight của từng phường, tính ở máy chủ. */
   wardHrefs: Record<string, string>
+  /** Lựa chọn «Dự án» của chế độ giá tốt (kể cả mã trên URL không còn căn, n = 0); rỗng ở chế độ thường. */
+  projects?: OfferDealProject[]
   /** Ô đứng đầu hàng công cụ (thời hạn thuê). */
   toolbarStart?: ReactNode
 }) {
@@ -171,7 +191,9 @@ export function OffersExplorer({
   const search = useSearchParams()
   const [pending, startTransition] = useTransition()
   const [query, setQuery] = useState<FilterQuery>(() => queryFromOfferFilters(filters))
-  const fields = useMemo(() => offerFields(wards, filters.kind), [wards, filters.kind])
+  const dealProjects = useMemo(() => (filters.deal ? projects : []), [filters.deal, projects])
+  const fields = useMemo(() => offerFields(wards, filters.kind, dealProjects), [wards, filters.kind, dealProjects])
+  const hasDealProjects = dealProjects.some((p) => p.n > 0)
   const sorts = filters.deal ? [DEAL_SORT, ...SORTS] : SORTS
   const defaultSort: OfferSort = filters.deal ? "best-deal" : "newest"
 
@@ -190,22 +212,24 @@ export function OffersExplorer({
     })
   }
 
+  /** Đổi chip thì về trang đầu; chế độ thường không đụng `project` (CG14 AC-4). */
   function changeQuery(next: FilterQuery) {
     setQuery(next)
-    const applied = paramsFromOfferQuery(next, filters.kind)
-    const current = Object.fromEntries(FILTER_KEYS.flatMap((k) => (search.get(k) ? [[k, search.get(k) as string]] : [])))
-    if (JSON.stringify(Object.entries(applied).sort()) === JSON.stringify(Object.entries(current).sort())) return
-    apply((q) => {
-      for (const k of FILTER_KEYS) q.delete(k)
-      for (const [k, v] of Object.entries(applied)) q.set(k, v)
-    })
+    const r = applyOfferQuery(new URLSearchParams(search.toString()), next, filters.kind, filters.deal)
+    if (r) go((q) => replaceAll(q, r))
   }
 
   function clearAll() {
-    setQuery(queryFromOfferFilters({ ...filters, wards: [], types: [], priceMin: null, priceMax: null, areaMin: null, areaMax: null, bedroomsMin: null }))
+    setQuery(queryFromOfferFilters({ ...filters, wards: [], types: [], priceMin: null, priceMax: null, areaMin: null, areaMax: null, bedroomsMin: null, projects: [] }))
     apply((q) => {
-      for (const k of [...FILTER_KEYS, "has_phone", "hide_suspect"]) q.delete(k)
+      for (const k of [...offerFilterKeys(filters.deal), "has_phone", "hide_suspect"]) q.delete(k)
     })
+  }
+
+  /** Nút bỏ lọc dự án của trạng thái trống: giữ mọi bộ lọc khác. */
+  function allProjects() {
+    setQuery(queryFromOfferFilters({ ...filters, projects: [] }))
+    apply((q) => q.delete("project"))
   }
 
   const reachable = Math.min(total, OFFERS_MAX_OFFSET + OFFERS_PAGE_SIZE)
@@ -246,7 +270,7 @@ export function OffersExplorer({
           />
         </div>
         <div className="lg:hidden">
-          <OffersFilterSheet filters={filters} wards={wards} onQueryChange={changeQuery} />
+          <OffersFilterSheet filters={filters} wards={wards} projects={dealProjects} onQueryChange={changeQuery} />
         </div>
         <div className="flex items-center gap-2">
           <Switch
@@ -263,7 +287,11 @@ export function OffersExplorer({
               size="sm"
               id="offers-deal"
               checked={filters.deal}
-              onCheckedChange={(on) => go((q) => replaceAll(q, toggleDealQuery(q, "deal", on)))}
+              onCheckedChange={(on) => {
+                // Cây chip theo chế độ: tắt giá tốt thì chip «Dự án» rời thanh lọc, bật lại thì về theo `project` còn trên URL.
+                setQuery(queryFromOfferFilters({ ...filters, deal: on }))
+                go((q) => replaceAll(q, toggleDealQuery(q, "deal", on)))
+              }}
             />
             <Label htmlFor="offers-deal" className="tabular-nums">Chỉ căn giá tốt ({fmtInt(dealCount)})</Label>
           </div>
@@ -309,7 +337,15 @@ export function OffersExplorer({
         )}
       </div>
 
-      {rows.length === 0 && filters.deal && !hasFilters(filters) ? (
+      {rows.length === 0 && filters.deal && filters.projects.length > 0 && hasDealProjects ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>{dealProjectEmptyTitle(filters.projects, Object.fromEntries(dealProjects.map((p) => [p.id, p.name])))}</EmptyTitle>
+            <EmptyDescription>Các dự án khác của {marketName} vẫn có căn giá tốt.</EmptyDescription>
+          </EmptyHeader>
+          <Button variant="outline" size="sm" onClick={allProjects}>{OFFER_PROJECT_ALL}</Button>
+        </Empty>
+      ) : rows.length === 0 && filters.deal && !hasFilters(filters) ? (
         <Empty className="border">
           <EmptyHeader>
             <EmptyTitle>Chưa có căn giá tốt ở {marketName}</EmptyTitle>

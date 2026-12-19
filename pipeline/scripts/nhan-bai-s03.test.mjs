@@ -189,6 +189,6 @@ test("AC-4 tin gom một căn + rổ: không toàn rổ; nhãn tin theo ưu tiê
 });
 
 test("AC-4 rào DB: chỉ nhận DB oneinvest_<…>", () => {
-  assert.throws(() => canDbThu("postgres://u@h:1/oneinvest"), (e) => e.maThoat === 2);
-  assert.doesNotThrow(() => canDbThu("postgres://u@h:1/oneinvest_suite_gt8"));
+  assert.throws(() => canDbThu("postgres://h:1/oneinvest"), (e) => e.maThoat === 2);
+  assert.doesNotThrow(() => canDbThu("postgres://h:1/oneinvest_suite_gt8"));
 });

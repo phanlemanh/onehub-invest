@@ -1,0 +1,19 @@
+{
+  "nguon": "audit 09–10/11 (gom bài thành tin S03) — nhãn ở kho riêng research-local/s03-gom-tin-audit-20261109/ của checkout chính máy thu; Mạnh 02/12: kho chỉ giữ băm và số đếm",
+  "tep": {
+    "nhan-gop-80.csv": {
+      "sha256": "dc771e39eee082c0c78853eb6035b8e7994213d1ec31cf4886c6809dc93e4d57",
+      "n": 80,
+      "dem": { "cung": 34, "khac": 20, "ro": 18, "tim": 3, "khong-biet": 5 }
+    },
+    "nhan-tach-40.csv": {
+      "sha256": "4d5640e44c4a4cbc2828b8ffa28106d797637dce14cd6b9364077684a82ba35c",
+      "n": 40,
+      "dem": { "cung": 6, "khac": 20, "khong-biet": 3, "khong-phai-tin": 1, "ro": 10 }
+    }
+  },
+  "ky_vong": {
+    "gop_nham": { "k": 20, "n": 80, "phan_tram": 25, "thap": 17, "cao": 35 },
+    "tach_nham": { "k": 6, "n": 40, "phan_tram": 15, "thap": 7, "cao": 29 }
+  }
+}

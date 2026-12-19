@@ -1,0 +1,11 @@
+{
+  "feature_plain": "Người vận hành thấy dự án của các nguồn danh mục được nối vào đúng dự án có sẵn trong danh bạ, mỗi cặp có căn cứ và đảo lại được; ô «Mã nguồn chưa nối» trên Ops đếm đủ các nguồn.",
+  "decisions": [
+    {
+      "id": "E10",
+      "q": "Bảng 344 cặp nối dự án S07 đã đủ đúng để áp chưa?",
+      "why": "Ba người chấm độc lập đều nói Đạt (chấm ở vòng 7, mang sang vòng 8 vì hai tệp đầu vào cùng băm): 0 cặp sai trong 344. Cặp sai của vòng trước (Ocean Park) đã chuyển sang chờ duyệt theo luật mới: nối chỉ vì trùng tên vào dự án đã xác minh thì phải trùng thêm quận cũ hoặc chủ đầu tư. Ba cặp chưa chắc, mỗi cặp một phiếu nêu: #58 Palm City (chủ đầu tư hai phía khác, địa chỉ khớp), #114 The Reflection West Lake (địa chỉ hai phía khác), #172 The President Park (hai điểm cách dưới 300 m, nghiêng đúng); chi tiết ở ghi chú xác minh E10, mục «Ba cặp để Mạnh xem». Máy khuyên: Đạt, sau khi anh xem #58 và #114."
+    }
+  ],
+  "analyst_plain": "Số mới đổi theo dữ liệu hôm nay: S07 nối 344 cặp thay 347 (K2 26, K3 64, T 254, thiếu căn cứ 3); ô «Mã nguồn chưa nối» 6.161 → 5.808 sau áp, về lại 6.161 sau đảo. Phép đo đầu–cuối vòng 8 ở thư mục cham-r8 (tệp dau-cuoi.md ở gốc bằng chứng là bản lượt cũ, đừng đọc tệp đó). Chạy thử đường lùi trên bản chép DB máy thu: đạt, 353 dòng nối về chưa nối."
+}

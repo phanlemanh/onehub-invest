@@ -1,0 +1,4 @@
+$ node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
+# sha e71c905379ef4026a9369ea0a134effe33fcbc5c · bắt đầu 2026-12-04T23:03:27Z · tải 5.00/4.97
+suite-neu-doi: bỏ qua portal_static: không đổi app/**, db/**, scripts/check-portal-compliance.mjs, scripts/check-ops-tier-a.mjs … (+6) (2 tệp đổi ngoài vùng)
+__EXIT=0 · 0s

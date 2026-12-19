@@ -47,7 +47,31 @@ const MIG_129 = existsSync(TEP_129) ? readFileSync(TEP_129, "utf8") : "";
 
 const MO_CONG = `INSERT INTO ops_audit (actor, action, detail) VALUES ('test:agent', 'phat-bieu:cat-chuyen', '{}'::jsonb)`;
 
-export async function withTx<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
+/** Hạn đẩy ra cho lô có sẵn trong giao dịch test — đủ xa để không ngày chạy nào chạm tới. */
+export const HAN_XA_NGAY = 3650;
+
+/**
+ * NB10: xét hạn lô ghi tạm (xet_han_ghi_tam, gọi ở đầu mọi lượt runEnrich không khô) đọc current_date. Lô THẬT trong DB lượt
+ * (chép từ máy thu) mà quá hạn thì mỗi ca gọi runEnrich rút cả lô và dừng ô — 17/12: ba lô hạn 16/12, 2 289 đề xuất, khoảng
+ * 12 phút mỗi ca, kết quả ca đổi theo ngày. Trong giao dịch test: lô có sẵn đang ghi chưa đo đẩy hạn ra xa, ô có sẵn về chưa
+ * dừng — ca chỉ thấy lô và ô do chính nó dựng. ROLLBACK cuối withTx trả nguyên trạng; không ghi dữ liệu thật.
+ */
+export async function trungLapGhiTam(c: pg.Client): Promise<void> {
+  const { rows: [r] } = await c.query(
+    `SELECT to_regclass('public.ghi_tam_lo') IS NOT NULL AND to_regclass('public.ghi_tam_o') IS NOT NULL AS co`);
+  if (!r.co) return;
+  await c.query(
+    `UPDATE ghi_tam_lo SET han_do_bu = current_date + $1::int
+      WHERE trang_thai = 'dang-ghi' AND ket_qua_do_bu = 'chua-do' AND han_do_bu < current_date + $1::int`, [HAN_XA_NGAY]);
+  await c.query(`UPDATE ghi_tam_o SET dung = false WHERE dung`);
+}
+
+export type WithTxOpts = {
+  /** Chỉ cho ca chứng: chạy trong giao dịch TRƯỚC bước trung lập lô ghi tạm — giả lập dữ liệu đã nằm sẵn trong DB. */
+  gieoTruoc?: (c: pg.Client) => Promise<void>;
+};
+
+export async function withTx<T>(fn: (c: pg.Client) => Promise<T>, opts: WithTxOpts = {}): Promise<T> {
   const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   try {
@@ -62,6 +86,8 @@ export async function withTx<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
     if (m.co && SAU_045_CUA_059) await c.query(SAU_045_CUA_059);
     if (MIG_129) await c.query(MIG_129);
     await c.query(MO_CONG);
+    if (opts.gieoTruoc) await opts.gieoTruoc(c);
+    await trungLapGhiTam(c);
     return await fn(c);
   } finally {
     await c.query("ROLLBACK").catch(() => {});

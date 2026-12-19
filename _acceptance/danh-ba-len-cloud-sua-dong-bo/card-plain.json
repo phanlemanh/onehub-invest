@@ -1,0 +1,7 @@
+{
+  "feature_plain": "Danh bạ dự án, toà, căn lên cloud nhanh trở lại: máy thu tính sẵn bốn bảng chiếu, làm tươi theo tuổi, lượt đồng bộ đo được dưới trần 25 phút.",
+  "decisions": [
+    {"id": "E10", "q": "Hồ sơ áp có đủ năm thứ cho từng bước, số khớp tệp đo?", "why": "Ba người chấm đều đề xuất Đạt: năm bước đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm; số bước 1–3 khớp lượt đo trên M5; bước 4–5 ghi rõ không có số trong tệp đo và trích tờ áp DN4."}
+  ],
+  "scope_plain": "Những việc cắt ra khỏi vòng này đã ghi ở Cổng Phạm vi; ba việc chạy thật (sync, khoá Vercel, deploy) vẫn chờ lời riêng của anh."
+}

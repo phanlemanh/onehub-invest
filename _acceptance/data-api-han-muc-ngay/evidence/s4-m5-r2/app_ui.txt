@@ -1,0 +1,22 @@
+$ node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+# sha d998784e86a5648aab597e870897d5550132506c · bắt đầu 2026-12-04T18:57:04Z · tải 5.45/7.70
+suite-neu-doi: chạy app_ui — đổi data-api/.env.example (+20 tệp trong vùng)
+
+> src@0.1.0 test
+> bash ../db/db-thu.sh oneinvest_suite_app --chay env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-concurrency=8 "tests/*.test.tsx"
+… (lược giữa; dòng ✖ dưới đây nếu có)
+…
+✔ AC-1 should-NOT-fire: cùng snapshot mà file không có trên đĩa → 404 (2.588833ms)
+✔ AC-2 dưới vai Vận hành → 404 ở cả hai chế độ; vai ops chỉ chế độ snapshot (PL3), kể cả file hợp lệ (2.473ms)
+✔ AC-3 should-NOT-fire: tham số cố ra khỏi vùng cho phép không bao giờ trả byte đích (2.488958ms)
+✔ AC-4 chế độ path cũ: OpenClaw media 200, openclaw.json 403, ảnh gốc snapshots 403 (4.1205ms)
+✔ AC-6 tên QR: ảnh QR đăng nhập Zalo → 403 cả khi admin, kể cả qua symlink tên vô hại; ảnh thường vẫn 200 (3.600459ms)
+ℹ tests 1350
+ℹ suites 154
+ℹ pass 1338
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 12
+ℹ todo 0
+ℹ duration_ms 576071.891375
+__EXIT=0 · 586s

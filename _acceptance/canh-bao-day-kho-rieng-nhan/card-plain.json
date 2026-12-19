@@ -1,0 +1,72 @@
+{
+  "feature_plain": "Cảnh báo S03 từ máy thu chuyển sang một kho GitHub riêng chỉ để nhận cảnh báo, nên token trên máy thu lộ ra cũng không ghi được gì vào kho điều phối.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ gửi mọi cảnh báo tới kho nhận mới, mở issue trong 35 phút khi S03 đứt và tự đóng khi hồi — kể cả khi đổi kho đúng lúc sự cố đang mở."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ từ chối gửi khi ai đó trỏ bộ đẩy về kho điều phối, viết hoa hay thường cũng vậy."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ có lệnh kiểm quyền: token không đọc, không gửi, không ghi được kho điều phối nhưng gửi được kho nhận; và lệnh kiểm token cũ đã bị thu hồi."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chạy hai lệnh kiểm qua đúng bọc token mà lịch 5 phút dùng, không in token ra đâu cả."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-5",
+      "p": "Sẽ KHÔNG còn chỗ nào trong mã hay runbook gửi cảnh báo tới kho điều phối, trừ đúng dòng cấm."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không tạo kho, không tạo hay thu hồi token, không đẩy workflow — việc của anh và người vận hành sau gộp."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đụng node ổn định và lượt cài lại lịch — việc của VH15."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không thêm nhắc khi workflow ở kho nhận hỏng mà vẫn nhận tin (đã ghi hạn chế ở VH1b)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không làm báo động ngoài máy (VH4)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Bản đầu chỉ đo «gửi tin vào kho điều phối bị từ chối», chưa đo đúng «ghi nội dung bị từ chối». Đã thêm phép thử tạo nội dung ở kho điều phối, phải bị từ chối."
+    },
+    {
+      "i": 1,
+      "p": "Bản đầu không chứng được token cũ đã bị thu hồi. Đã thêm lệnh kiểm trên tệp token cũ anh giữ riêng, phải báo «đã thu hồi», rồi anh xoá tệp."
+    },
+    {
+      "i": 2,
+      "p": "Bản đầu đọc kết quả GitHub sai chỗ, máy thu thật sẽ báo «không kiểm được» dù token đúng. Đã đổi cách đọc và cho bộ giả phát đúng khuôn của công cụ thật."
+    },
+    {
+      "i": 3,
+      "p": "Đổi kho đúng lúc S03 đang đứt thì sự cố có thể mất issue. Đã cho bộ đẩy nhận ra kho đổi và mở lại issue ở kho nhận ngay lượt đầu."
+    },
+    {
+      "i": 4,
+      "p": "Máy không thấy được token có lỡ chọn thêm kho khác. Hồ sơ áp bắt ghi số kho trên trang token, phải là 1."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "E6",
+      "q": "Hồ sơ áp và hướng dẫn vận hành đủ để anh chuyển kho an toàn không?",
+      "why": "Ba lượt đọc độc lập đều thấy đủ năm thứ, có bước thu hồi token cũ, và không câu nào bảo máy cầm token."
+    }
+  ]
+}
