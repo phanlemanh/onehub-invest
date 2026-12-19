@@ -50,10 +50,9 @@ evals:
   - id: E7
     criterion: AC-8
     executor: script
-    cmd: config:executors.script.pb40_do_api
-    status: not-run
-    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs]
-    expected: "exit 0; in tỉ lệ tin có media khác null trên mẫu trang kind=sale và kind=rent_lt của vnre.io (> 0%), tỉ lệ kỳ vọng từ cloud cạnh nó, số URL lấy mẫu trả 200 image/webp, số mediaUrl khác host gốc = 0, số URL trỏ host nguồn = 0. Viết ở S3 khi bước 6 tới; chiều đỏ: tỉ lệ 0%, một mediaUrl khác host, hay cấy vào bản sao thân trả về một URL mang host nguồn thật (đọc lúc chạy) → thoát 1 gọi tên tin."
+    cmd: config:executors.script.pb40_kiem_ket_qua_api
+    paths: [_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs, _acceptance/anh-tin-chay-that-qua-api/ap-cloud/luot-6.json]
+    expected: "exit 0; đọc luot-6.json của lượt đo thật 19/12 trên vnre.io (khoá L0–L2 đã thu hồi), băm sha256 khớp BAM_LUOT_6; in từng ô sale, rent_lt: số tin S03, số có media qua API, tỉ lệ API cạnh tỉ lệ kỳ vọng từ cloud trên cùng tin; mỗi ô có ảnh > 0, lệch ≤ 5 điểm, tin không phải S03 có ảnh 0; URL thử 20/20 trả 200 image/webp; lỗi soát URL (gốc thùng, host nguồn — gộp một tổng) 0; lời gọi API ≤ 200; thu hồi khoá đạt; «kiem-ket-qua: ĐẠT». Không mạng, không DB. Chiều đỏ (buoc-6.test.mjs): tệp đổi sau lượt đo (băm lệch), lệch kỳ vọng, URL thử 19/20, chưa thu hồi, khoá có L3, ô 0 tin có ảnh → thoát 1 gọi tên lỗi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E13
     criterion: AC-2
