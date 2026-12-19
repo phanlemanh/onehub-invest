@@ -241,4 +241,7 @@ Ai đọc phía sau:
   `ops_audit`. Commit thêm route mang luôn thuật ngữ slug `outreach` trong `CONTEXT.md` (nhãn · code · slug · định nghĩa ·
   _Avoid_), để test `route-slugs` không đỏ. E10 quét thư mục route này cùng lib.
 - Bảng kéo thả dùng `@reui/kanban`, thành phần miễn phí (không phải block Pro). Không cài được ở S3 thì dừng, hỏi GS; không tự vẽ.
+- Chia vùng với NG5 (GS 19/12): ba tệp `app/src/lib/ops/people-loc.ts`, `app/src/components/ops/people/people-content.tsx`,
+  `person-content.tsx` do NG5 sửa trước; NG7 chỉ chạm sau khi NG5 vào main. Kế hoạch (Cổng 1.5) xếp các task ấy xuống cuối,
+  ghi phụ thuộc NG5. Tệp khác dưới `app/src/lib/ops/people*` cần sửa thì hỏi GS trước S3.
 - Không đổi nghĩa ca cũ: `danh_ba_ops`, `ho_so_360`, `ds_moi_gioi` chạy nguyên văn (E15).
