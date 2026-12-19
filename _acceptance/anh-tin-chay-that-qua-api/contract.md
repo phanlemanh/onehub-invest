@@ -5,7 +5,7 @@ slug: anh-tin-chay-that-qua-api
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: implemented
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-16-anh-tin-chay-that-qua-api-design.md
 approved_by: Mạnh
 approved_at: 2026-12-16
@@ -107,3 +107,11 @@ rào giữa các bước: bước 4 không có rào máy riêng — sau bước 
   thiếu quyền thì lượt tráo kế tiếp hỏng «permission denied» (ghi chú đầu tệp quyền). Hai tệp đều là bản AC1 đã ký.
 - data-api trên vnre.io không đổi hành vi sau bước 1: `soAnh()` trả rỗng khi chưa có `MEDIA_PUBLIC_BASE_URL`, trước cả khi
   hỏi bảng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-19:
+  - Ngoài-1: Chiều đỏ với tên miền nguồn thật mới chạy một lần trên máy thu (cấy 574, bắt 574); số chỉ ghi trong hồ sơ áp, chưa có eval chạy lại được.
+  - Ngoài-2: Test cấy tên miền chưa ghim số chỗ cấy, nên ai làm hỏng vòng cấy nhãn thì test vẫn xanh.
+  - Ngoài-3: Lệnh kiểm thùng ảnh của E4 chạy lại khi thùng đã có ảnh sẽ báo đỏ giả, và ghi chú «chỉ đọc» của nó sai vì lệnh có ghi thử.
+  - Ngoài-4: Phép kiểm khoá model không lọt nhật ký chỉ chạy trên các đường dừng sớm, chưa chạy trên đường thật có dùng khoá.
+  - Ngoài-5: Một ảnh chứng trên kho công khai còn số điện thoại người bán đọc được rõ (tầng C, chưa che).
+  - Ngoài-7: Lệnh kiểm lại thùng ảnh vẫn đòi đúng 0 tệp ở ca cuối, nên báo đỏ giả khi thùng đã có ảnh.
+  - Ngoài-8: Phép thử khoá ghi ảnh không lọt nhật ký chỉ có chiều âm, có thể không bắt được khi khoá bị in ra.

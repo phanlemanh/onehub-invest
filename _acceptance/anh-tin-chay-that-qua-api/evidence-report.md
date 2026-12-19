@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: anh-tin-chay-that-qua-api
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 369c2096c7e3d9764463e73d621d4e2b870a1aa0
-human_signoff:
+human_signoff: Mạnh 2026-12-19
 ---
 
 # Evidence Report: anh-tin-chay-that-qua-api
@@ -107,7 +107,7 @@ không chạy theo hồ sơ: E3, E4, E5, E6, E11
     - domain-correctness: PASS — đủ 30 ô, không giấy tờ, không logo nguồn; chỉ ô 25 có dải số đã phủ đen.
     - operational-feasibility: PASS — mặt bằng, sơ đồ, nhãn HD, tên dự án không phải tên nguồn.
     - spec-alignment: PASS — đúng 30 ô, không sổ đỏ, hợp đồng, căn cước; ô 25 là hạn chế đã biết.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-19 — Đạt
 
 - eval: E8
   judged_by: judge panel (fresh context) — de xuat
@@ -120,7 +120,7 @@ không chạy theo hồ sơ: E3, E4, E5, E6, E11
   required_evidence:
     - Một câu trong contract.md (AC-2) nói rõ AC-2 chỉ áp cho bước ghi cloud hoặc DB chung; nếu loại 3a và 4 thì kết quả thành PASS.
     - Nếu AC-2 áp cho mọi bước đã tới, README.md của ap-cloud cần thêm mục «Sao lưu trước», «Cách lùi», «Lệnh kiểm sau» riêng cho bước 3a (hoặc câu nói rõ không có gì để sao lưu).
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-19 — Đạt
 
 - eval: E9
   judged_by: judge panel (fresh context) — de xuat
@@ -130,7 +130,7 @@ không chạy theo hồ sơ: E3, E4, E5, E6, E11
     - domain-correctness: PASS — đủ số liệu, trần duyệt trước lượt, chi phí thật không vượt trần.
     - operational-feasibility: PASS — tỉ lệ công khai thuê 81,4% và bán 67,8%, phân bố lý do loại đủ.
     - spec-alignment: PASS — mọi số câu hỏi đòi đều có trong README bước 3.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-19 — Đạt
 
 - eval: E10
   judged_by: judge panel (fresh context) — de xuat
@@ -140,7 +140,7 @@ không chạy theo hồ sơ: E3, E4, E5, E6, E11
     - domain-correctness: PASS — giá trị khớp quy tắc goc(), không in khoá.
     - operational-feasibility: PASS — giá trị đi qua stdin, có vercel rollback hoặc env rm rồi triển khai lại.
     - spec-alignment: PASS — đủ các ý câu hỏi đòi, khớp anh-kho-rieng.ts.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-19 — Đạt
 
 ### Lệnh suite (hồi quy)
 
