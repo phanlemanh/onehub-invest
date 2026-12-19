@@ -28,7 +28,7 @@ ul{margin:6px 0;padding-left:20px}
 <main>
 <header>
 <h1>GT5 khoá gom hai tầng — hai câu trước vòng 8</h1>
-<p class="mut">Cổng Bằng chứng · dãy U1 · 19/12 · vòng 7 chấm ở <code>95fbbfe3</code>: REJECT vì phép đo; bản sửa ở <code>9261a0df</code>, chạy thử trên M5: __CHAY_THU__</p>
+<p class="mut">Cổng Bằng chứng · dãy U1 · 19/12 · vòng 7 chấm ở <code>95fbbfe3</code>: REJECT vì phép đo; bản sửa cuối ở <code>55aaf14c</code>, mọi lệnh đo đổi đã chạy thử xanh trên M5</p>
 </header>
 
 <section class="the">
@@ -50,8 +50,8 @@ chép DB máy thu; chưa phải vòng chấm.</p>
 <div class="cuon"><table>
 <tr><th>Lệnh đo</th><th>Kết quả chạy thử</th></tr>
 <tr><td>Ca thuần của luật đường nối (không DB, Mac mini)</td><td class="xanh">Xanh: 9/9 ca. 300 chuỗi ba lượt nạp giả lập bằng chính bộ gán mã của pipeline đều xanh; cấy hai lỗi vào lượt giả lập, cả hai bị bắt</td></tr>
-<tr><td>Đường nối mã tin (E7)</td><td>__E7__</td></tr>
-<tr><td>Phát lại theo lát ngày (E10)</td><td><span class="xanh">Xanh, khoảng 55 phút. Hai lượt nạp liền: 21.471 tin, 0 tin đổi. Phát lại 8 lát ngày ra đúng thành phần của lượt toàn bộ; ở mọi lát 0 tin mất đường nối, 0 nối sai đích, 0 vi phạm luật giữ mã; 20 tin nghỉ vì đổi mã giữa lát, đều nối đúng. Chiều đỏ bị bắt__E10B__</span></td></tr>
+<tr><td>Đường nối mã tin (E7)</td><td><span class="xanh">Xanh, khoảng 27 phút. Lượt bật: 13.825 mã cũ, 28 tin nghỉ đều nối đúng tin nhận nhiều bài nhất; 0 vi phạm luật giữ mã trên 21.536 cặp. Bốn cách phá đều bị bắt và gọi đúng mã. Tắt lại: tin gom đúng như gốc, lượt tắt 0 lỗi đường nối, chuỗi nối từ gốc còn nguyên</span></td></tr>
+<tr><td>Phát lại theo lát ngày (E10)</td><td><span class="xanh">Xanh, khoảng 55 phút. Hai lượt nạp liền: 21.471 tin, 0 tin đổi. Phát lại 8 lát ngày ra đúng thành phần của lượt toàn bộ; ở mọi lát 0 tin mất đường nối, 0 nối sai đích, 0 vi phạm luật giữ mã; 20 tin nghỉ vì đổi mã giữa lát, đều nối đúng. Chiều đỏ bị bắt. Chạy lại sau khi thêm dòng in số từng lát: xanh, khoảng 47 phút, số trùng khít</span></td></tr>
 </table></div>
 <p class="mut">Giá: khoảng 2 giờ máy M5 cho cả vòng. Nếu không chấm thì GT5 dừng ở đây, chưa gộp được, và GT6 đổi giá cùng căn cũng
 chưa bắt đầu viết mã được.</p>
