@@ -350,6 +350,16 @@ Ghi chú nhãn: ô thuê của S03 là `rent_lt` (thuê dài hạn, `CONTEXT.md`
 phiên này là nhầm nhãn; số không đổi. Lệnh đo đếm 225 lời gọi ở lần chạy đầu vì giờ cuối cửa sổ bị cắt phần lẻ của giây (lời gọi cuối
 01:35:08.070); `luot-3a.json` đã đặt giờ cuối 01:35:09Z, lượt chấm chạy lại.
 
+### Năm thứ của bước 3a (điền sau S4 vòng 2, theo đúng những gì đã xảy ra)
+
+| Thứ | Bước 3a |
+|---|---|
+| Lệnh áp | `node --env-file=<gốc kho>/.env pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat <hạt> --nguon S03 --dich thu-muc --model haiku`, bọc `giu-nhip.mjs`, dưới khoá s4 (hai lần ở trên) |
+| Số chạy thử | chính lô thử là phép chạy thử của bước 3b; số kế hoạch cạnh số thật ở hai bảng trên |
+| Sao lưu trước | **không có, vì** lô thử không ghi vào chỗ nào cần giữ: nó ghi DB lượt bản chép (`db/db-thu.sh`, lần một `oneinvest_suite_act_mau`) và thư mục ảnh tại máy dưới `~/onehub-anh-cong-khai/`; DB chung máy thu, thùng `anh-tin` và cloud không bị chạm, nên không có trạng thái nào phải chụp trước |
+| Cách lùi | không có dữ liệu chung để lùi. Dọn được: xoá thư mục ảnh của lô thử dưới `~/onehub-anh-cong-khai/` (lần một `mau-3a-20261216/`); DB lượt bản chép giữ theo lệ của kho (không xoá DB `suite_mau`). Tiền model đã chi (0,030 + 0,018 USD) không lùi được |
+| Lệnh kiểm sau | `node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs chi-phi` (E11; lần hai thoát 0, 0,018 USD ≤ trần 1 USD) và trang soát 200 mục (số mỗi nhóm khớp số in, công khai khớp ba nguồn đếm). Không có lệnh riêng kiểm «DB chung, thùng, cloud không đổi»; bằng chứng gián tiếp là bản sao lưu trước 3b (18/12 06:26Z): `media_public` máy thu 0 dòng, `media_anh_kiem` 0 dòng, thùng 0 tệp — sau cả hai lô thử |
+
 ## Bước 3b — lượt đủ ảnh công khai S03 (lời này phủ luôn bước 4)
 
 **Tin chưa xét trên DB chung** (đọc chỉ đọc 18/12 dưới s4): 10.484 tin S03 sống có ảnh, chưa có ảnh công khai — thuê 5.877, bán 4.607.
