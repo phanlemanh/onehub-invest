@@ -7,7 +7,7 @@ reason: "PASS theo lời Mạnh 19/12 («Cho đổi sang PASS»): kit ra BLOCKED
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3a773d181e491750076762c19b7b710bfdb34899
+verified_commit: ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e
 human_signoff: Mạnh 2026-12-19
 ---
 
@@ -216,3 +216,7 @@ none — mọi eval nhiều lượt chạy đều đồng nhất
 Round 8: E7, E10 chạy lại và xanh; các eval còn lại mang từ round 7 (delta không chạm paths của chúng). Verdict BLOCKED vì suite pipeline_that quá 30 phút chưa có tổng kết, verifier tự dừng; cần chạy lại khi máy rảnh hoặc khai trần long_running.
 - Suite pipeline_that chạy tay riêng ở cùng mã (giám sát phán 19/12, trần 90 phút, tách phiên, DB lượt riêng `oneinvest_suite_gt5tay`): lệnh `cd pipeline && npm run test:that`, 14:22:32Z–15:26:19Z ngày 19/12, exit 0, tests 37 · pass 37 · fail 0 · skipped 0, duration_ms 3805741. Cây chạy ở 138a08e6dffdb82eb66dfe29344f618663f109de, chỉ khác mã đã chấm ở `_acceptance/`. Tải lúc mở 3,25 / 3,24 / 3,58, lúc xong 2,96 / 3,48 / 3,27. DB thử của lượt tự xoá khi lệnh dừng. Frontmatter giữ verdict BLOCKED như kit ghi; đổi verdict là việc của giám sát.
 - Verdict đổi sang PASS theo lời Mạnh 19/12 («Cho đổi sang PASS»), ghi theo khuôn vòng 2: BLOCKED của kit chỉ do suite pipeline_that bị cắt ở trần 30 phút; suite pipeline_that thay bằng chạy tay, nhật ký ~/.local/share/onehub/cham/gt5-suite-tay-v8-20261219T142231Z/ trên M5, quyết định của GS 19/12. Không sửa phép đo, không sửa mã. 14/14 eval đạt, 0 lỗi trong hợp đồng; 6 lỗi mới và 4 lỗi mang sang ngoài hợp đồng chờ Mạnh quyết ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-19, do hoá cũ do lấy main 89f032924 (NG3 chạm app/src/**, paths của E11a–c); GS phán 19/12; lượt hai, trần 265′ sau lượt 165′ vượt trần
+run_id: repin-20261219T183055Z-70963
+sha: ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng
