@@ -46,7 +46,7 @@ evals:
     cmd: config:executors.test.dn4_view
     long_running: 90
     expected: "exit 0; ma trận view DN4 (luật thắng, L4, mã) xanh sau 175 — test gọi lam_tuoi_ban_chieu() sau khi áp migration"
-    paths: [db/migrations/*, pipeline/tests/danh-ba-len-cloud.itest.mjs]
+    paths: [db/migrations/*.sql, pipeline/tests/danh-ba-len-cloud.itest.mjs]
   - id: E8
     criterion: AC-7
     executor: test
@@ -63,5 +63,6 @@ evals:
     criterion: AC-8
     executor: judgment
     inputs: [_acceptance/danh-ba-len-cloud-sua-dong-bo/ap.md, _acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt, _acceptance/danh-ba-len-cloud/ap.md, db/migrations/175_ban_chieu_tinh_san.sql]
+    paths: [db/migrations/173_*, db/migrations/174_*, db/migrations/175_*, pipeline/sync-cloud.mjs, pipeline/lam-tuoi-ban-chieu.mjs, pipeline/lib/ap-danh-ba-cloud.mjs, pipeline/scripts/do-sync-ban-chieu.mjs, pipeline/scripts/danh-ba-cloud-db.sh, scripts/cloud-sync.sh, data-api/src/routes/properties.ts]
     question: "ap.md của hồ sơ sửa có đủ năm thứ (lệnh áp, số chạy thử từ M5, sao lưu trước, cách lùi, lệnh kiểm sau) cho từng bước, và mỗi số chạy thử trong ap.md có khớp đúng một dòng của evidence/do-sync-m5.txt (lượt M5 có run id): áp 175 và làm tươi đầu trên máy thu, đếm chặn trước lượt sync thật bằng sync-cloud --kho, lượt sync thật, khoá Vercel, deploy — cách lùi có gỡ đủ mọi đối tượng 175 tạo, và có nêu rõ phần nào lời 16/12 của Mạnh còn phủ, phần nào cần lời mới không?"
     expected: "PASS khi mỗi bước đủ năm mục, mọi số chạy thử khớp tệp đo M5, cách lùi khớp đối tượng của migration 175 và có câu phân định lời cũ, lời mới"
