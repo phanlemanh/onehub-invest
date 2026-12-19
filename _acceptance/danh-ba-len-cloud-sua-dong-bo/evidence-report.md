@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 66bd1a8b0cb8dc24cb07c1d0368506c88932e672
+verified_commit: 953ab5e866155bba2228904141393e710a5eb1f0
 human_signoff: Mạnh 2026-12-18
 ---
 
@@ -154,3 +154,7 @@ none — every multi-run eval is uniform
 
 Round 1: E1 đến E6, E8, E9 chạy và đạt; E7 cần chạy lại sau khi sửa phát hiện AC-7 của S4 vòng 1.
 Round 2: chỉ E7 chạy lại (run tay-r2-E7-20261217T152916Z), các eval còn lại mang từ round 1; E10 do hội đồng đề xuất PASS, chờ người.
+
+### Re-pin lần 1 — 2026-12-19, do sửa E6 ghi ra .acceptance-runs, paths E7 E10 theo lời Mạnh, lấy main 39cd886f
+run_id: repin-20261219T011903Z-32532
+sha: 953ab5e866155bba2228904141393e710a5eb1f0 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 · diff chạm vật đo ngoài làn máy: E10 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-8
