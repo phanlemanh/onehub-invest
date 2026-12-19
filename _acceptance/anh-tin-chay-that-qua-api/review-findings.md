@@ -2,23 +2,27 @@
 
 ## Trong hợp đồng
 
-- **Chiều đỏ với host thật của AC-6 (lệnh cay-thu) không có eval hay executor; bằng chứng chỉ là chữ trong README**
-  file: `_acceptance/anh-tin-chay-that-qua-api/evals.yaml:64`
-  severity: medium
-  AC: AC-6
-  source: conventions
-  detail: AC-6 trong contract.md (dòng 66–69) đòi bộ dò có cặp hai chiều: cấy host nguồn THẬT, đọc lúc chạy từ media.media_url của máy thu, thì phải đỏ. Vòng này thêm `buoc-4.mjs cay-thu` để đáp phát hiện S4 vòng 1. Nhưng config.yaml không có khoá executor nào gọi `cay-thu`, và evals.yaml không có eval nào trỏ tới nó. E14 chỉ chạy buoc-4.test.mjs với máy thu giả, và chính expected của E14 ghi «số ghi ở README bước 4, không trong làn». Vì vậy con số 71 host, 574 chỗ cấy, bắt 574, 0 báo nhầm chỉ nằm ở dạng chữ trong README dòng 457–461, không có dòng run-log hay evidence_required. Cách này lệch mẫu sẵn có của chính hồ sơ: các lệnh chỉ chạy được trên Mac mini (E3, E4, E5, E6) đều có executor `config:executors.script.*` và eval `status: not-run`, còn executor của E11 ghi rõ «đọc nguồn sự thật, không README». Nên thêm một executor (ví dụ `pb40_cay_thu`) và một eval cho AC-6 với `status: not-run`, để số thật đi qua run-log như mọi lệnh chạy ở máy thu khác.
-
-- **Hình dạng 5 (tuyên quét lớp, chỉ điểm-case): ca cay-thu không ghim số chỗ cấy N, nên bỏ cả vòng cấy nhãn hay N=0 vẫn xanh**
-  file: `_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.test.mjs:71`
-  severity: medium
-  AC: AC-6
-  source: measurement
-  detail: Dòng 71 chỉ có `assert.match(log.at(-2), /… cấy (\d+) chỗ, bắt \1/)`, tức chỉ đòi «cấy bao nhiêu thì bắt bấy nhiêu». Test không đặt trước số phần tử của ma trận. Với host giả ['anh1.nguongia-cdn.example','www.nguongia.example'], chuoiDo cho 4 chuỗi dò, trong đó có 2 nhãn không chứa dấu chấm. Theo cayThu trong buoc-4.mjs, số chỗ cấy phải là 2×(4 cột + 1 mediaUrl) + 2×(2 cột nhãn + 1 mediaUrl) = 16. Regex vẫn khớp «cấy 0 chỗ, bắt 0» (vòng host rỗng) và «cấy 10 chỗ, bắt 10» (xoá trọn vòng `for (const n of doHost.filter(...))` cấy nhãn vào COT_NHAN và mediaUrl). Hai đột biến đó đều qua ca này. Ca thứ ba (dòng mang nhãn → 1) chỉ phủ bộ dò nhãn của soatDong trên dòng sạch, không phủ vòng cấy. Thế mà E14 trong evals.yaml hứa «cấy N chỗ bắt N» và mô tả cay-thu là cấy từng host vào mỗi cột, từng nhãn vào hai cột chữ. Lời hứa ấy là một ma trận toàn phần, còn assert chỉ kiểm tự-nhất-quán, không ghim số phần tử (mẫu P105).
+Hai mục AC-6 của vòng 2 (lệnh cay-thu không có eval; test cay-thu không ghim số chỗ cấy) chuyển xuống «Ngoài hợp đồng» theo phán của
+giám sát 19/12: hạn mức tuần 95%, không chạy vòng 3, không đổi evals.yaml hay test (đổi là làm cũ bằng chứng); máy khuyên ghi Known
+limits, người quyết ở Cổng 2. Nguyên văn phát hiện của hội đồng giữ trong `evidence-report.md`.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
+
+- **AC-6: chiều đỏ với host thật (lệnh cay-thu) không có eval hay executor; số chỉ nằm trong chữ README (chuyển từ Trong hợp đồng)**
+  Người dùng thấy gì: Không thấy gì khác. Phép cấy tên miền nguồn thật đã chạy một lần trên máy thu (71 tên miền, cấy 574 chỗ, bắt 574, 0 báo nhầm trên 7.823 dòng) nhưng con số chỉ ghi bằng chữ trong hồ sơ áp, không đi qua sổ chạy như các lệnh máy thu khác.
+  Căn cứ: Bộ dò đã chứng hai chiều trên dữ liệu giả trong làn (E14) và một lần trên host thật; thiếu là đường ghi sổ, không phải bộ dò. Thêm executor và eval not-run sau này rẻ, nhưng đổi evals.yaml lúc này làm cũ bằng chứng.
+  file: `_acceptance/anh-tin-chay-that-qua-api/evals.yaml`
+  severity: medium
+  Đề xuất: known-limits
+
+- **AC-6: test cay-thu không ghim số chỗ cấy (dữ liệu giả phải ra 16), nên cấy 0 chỗ hay bỏ vòng cấy nhãn vẫn xanh (chuyển từ Trong hợp đồng)**
+  Người dùng thấy gì: Không thấy gì khác. Test chỉ đòi «cấy bao nhiêu bắt bấy nhiêu», nên nếu sau này ai đó làm hỏng vòng cấy nhãn thì test không đỏ.
+  Căn cứ: Lần chạy thật trên máy thu ra 574 chỗ đúng ma trận đầy đủ; lỗ chỉ ở phép canh hồi quy. Ghim N=16 là một dòng, nhưng sửa test lúc này làm cũ bằng chứng E14.
+  file: `_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
 
 - **E4 (pb40_kiem_thung) vẫn gọi kiem-sau không kèm --bo-qua-so-tep dù thùng đã có ảnh; ghi chú «chỉ đọc» sai**
   Người dùng thấy gì: Chạy lại lệnh kiểm thùng ảnh sau khi thùng đã có ảnh sẽ báo đỏ giả, và ghi chú nói lệnh chỉ đọc trong khi nó có ghi thử lên kho ảnh. Không ảnh hưởng ảnh hay dữ liệu thật của người dùng.

@@ -1,31 +1,10 @@
 {
-  "feature_plain": "Khách gọi API danh sách tin trên vnre.io sẽ thấy ảnh thu nhỏ của tin S03 (lấy từ kho ảnh riêng của mình, đã qua lọc giấy tờ), thay cho ô ảnh trống ở mọi tin như hôm nay.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ chạy thử bước 1 (tạo bảng ánh xạ ảnh trên cloud) trên một máy chủ dữ liệu tạm cùng phiên bản với cloud, đủ 13 ca: tạo, lặp lại, chặn người lạ đọc ghi, lùi rồi tạo lại."},
-    {"id": "AC-2", "p": "Sẽ tạo bảng ánh xạ ảnh trên cloud chỉ sau lời anh, chụp lại trạng thái cloud trước khi tạo, rồi kiểm bảng đúng khuôn và lượt đồng bộ kế tiếp vẫn chạy trơn."},
-    {"id": "AC-3", "p": "Sẽ tạo thùng ảnh công khai (bước 2) sau lời anh: ai cũng xem được ảnh, chỉ máy thu ghi được, chỉ nhận ảnh webp."},
-    {"id": "AC-4", "p": "Sẽ chạy một lô thử khoảng 200 tin trên bản chép (bước 3a), không đẩy gì lên cloud, để đo tiền model mỗi tin và tỉ lệ tin có ảnh, rồi đề xuất trần chi phí để anh duyệt."},
-    {"id": "AC-5", "p": "Sẽ chạy lượt đủ (bước 3b) trong trần anh đã duyệt; tỉ lệ có ảnh không được thấp hơn lô thử quá 2 điểm, và 30 ảnh lấy ngẫu nhiên không có ảnh giấy tờ hay ảnh lộ tên nguồn."},
-    {"id": "AC-6", "p": "Sẽ kiểm rằng sau lượt đủ, cloud có đúng số dòng ảnh của các tin còn sống, không ô nào chứa địa chỉ hay tên nguồn thật."},
-    {"id": "AC-7", "p": "Sẽ đặt địa chỉ gốc của thùng ảnh cho API vnre.io (bước 5) sau lời anh, có ghi lại danh sách biến cũ để lùi."},
-    {"id": "AC-8", "p": "Sẽ đo trên chính vnre.io tỉ lệ tin có ảnh, từ 0% lên số đo thật, đặt cạnh tỉ lệ kỳ vọng tính từ cloud, và kiểm từng ảnh mẫu mở được."}
+  "feature_plain": "Khách gọi danh sách tin qua vnre.io nay nhận được ảnh thu nhỏ của tin S03: đo thật 58% tin bán và 44% tin thuê S03 có ảnh, đúng bằng số trên cloud.",
+  "decisions": [
+    {"id": "E12", "q": "Tờ 30 ảnh công khai không có giấy tờ hay tên nguồn?", "why": "Hội đồng vòng 2 chấm đạt; ô 25 đã che dải số người bán."},
+    {"id": "E8", "q": "Hồ sơ áp đủ năm thứ và lời anh có trước giờ áp mọi bước?", "why": "Hội đồng chia ba (đạt, chưa chắc, đỏ). Chỗ hở là bước 3a, nay đã điền năm thứ theo sự thật: không có sao lưu vì lô thử chỉ ghi bản chép; anh đọc hồ sơ rồi tự phán."},
+    {"id": "E9", "q": "Mục lô thử ghi đủ số, trần duyệt trước lượt đủ?", "why": "Hội đồng chấm đạt."},
+    {"id": "E10", "q": "Mục bước 5 đủ và không lộ giá trị bí mật nào?", "why": "Hội đồng chấm đạt."}
   ],
-  "wont_do": [
-    {"id": "OOS-1", "p": "Không sửa lỗi khuôn trả lời của bộ lọc ảnh (hàng AC5): lượt thử trước bị loại 158/200 tin vì lỗi này, nên khi chưa sửa thì lượt dựng chỉ ra ảnh cho khoảng 21% tin."},
-    {"id": "OOS-2", "p": "Không xử ảnh rời tin (hàng AC3): ảnh của bài đã gom sang tin khác vẫn có thể đi lên cloud."},
-    {"id": "OOS-3", "p": "Không hiện ảnh trên cổng Invest, không làm ảnh nguồn khác ngoài S03."},
-    {"id": "OOS-4", "p": "Không bật lớp chặn theo dòng cho bảng ảnh: bản đã ký để tắt, người lạ vẫn không đọc ghi được vì quyền đã thu."},
-    {"id": "OOS-5", "p": "Không tự xoá ảnh trên thùng khi lùi — việc đó cần lời riêng."}
-  ],
-  "scope_plain": "Năm việc cố ý để ngoài hàng này:",
-  "coverage_plain": [
-    {"i": 0, "p": "Đã quét sáu bước theo năm loại rủi ro: làm hỏng đồng bộ hay API đang chạy (AC-2, AC-7), lộ dữ liệu (AC-1/2 quyền, AC-3 ghi ẩn danh, AC-5 mẫu 30 ảnh, AC-6/8 địa chỉ nguồn), tiền (AC-4/5 lô thử, trần, chi phí đọc từ số thật), không lùi được, số đo sai (AC-8). Bước 4 không có rào máy riêng nên lời của lượt đủ phủ luôn nó (Hỏi-2)."}
-  ],
-  "gap_probe_plain": [
-    {"i": 0, "p": "Sau khi tạo bảng, đồng bộ cloud sẽ tự đẩy mọi ảnh lên trong vòng 15 phút, nên bước 4 không có cổng riêng như hồ sơ cũ viết. Đã sửa: lô thử chạy trên bản chép, không gì lên cloud; lời của lượt đủ phủ luôn việc đẩy lên (Hỏi-2, có lối khác kèm giá)."},
-    {"i": 1, "p": "Hai lựa chọn máy tự quyết có căn cứ chưa đủ chặt. Đã viết lại căn cứ, và đọc mã sáu bộ kích hoạt tự động trên cloud: không cái nào chạm việc tạo bảng hay cấp quyền; lệnh áp sẽ dừng nếu gặp bộ lạ."},
-    {"i": 2, "p": "Chưa có phép đo cho việc lệnh áp từ chối khi chưa có lời anh. Đã thêm phép đo giả lập: thiếu lời thì không gửi gì lên cloud; đã từng phá thử để thấy nó báo đỏ."},
-    {"i": 3, "p": "Tiền chỉ được kiểm bằng cách đọc hồ sơ do máy tự viết. Đã thêm lệnh đọc chi phí từ số thật của lượt chạy, vượt trần thì báo đỏ (viết khi tới bước 3)."},
-    {"i": 4, "p": "Chưa đo được việc ảnh giấy tờ lọt ra API. Đã thêm mẫu 30 ảnh ngẫu nhiên phải có 0 ảnh giấy tờ, và bộ dò địa chỉ nguồn phải tự đỏ khi cấy một địa chỉ thật."}
-  ]
+  "analyst_plain": "Phần máy xanh hết; chỉ còn các câu chấm bằng mắt chờ anh."
 }
