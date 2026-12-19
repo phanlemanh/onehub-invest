@@ -52,9 +52,14 @@ export type ThamSoTrang = Record<string, string | string[] | undefined>
 /** Khoá lặp lấy giá trị đầu, như `URLSearchParams.get`. */
 const dau = (v: string | string[] | undefined): string | undefined => (Array.isArray(v) ? v[0] : v)
 
+/** Trần số trang nhận từ URL (100 người một trang → 10 triệu người): quá trần thì về trang 1. */
+export const TRANG_TOI_DA = 100_000
+
 export function parseLocMoiGioi(thamSo: ThamSoTrang): LocMoiGioi {
   const sp = Object.fromEntries(Object.entries(thamSo).map(([k, v]) => [k, dau(v)])) as Record<string, string | undefined>
-  const page = sp.page && /^\d+$/.test(sp.page) ? Number(sp.page) : 1
+  // Số trang phi thực tế (quá TRANG_TOI_DA hay vượt số nguyên an toàn) về trang 1 như đường cũ: OFFSET vượt bigint làm câu đọc lỗi.
+  const so = sp.page && /^\d+$/.test(sp.page) ? Number(sp.page) : 1
+  const page = Number.isSafeInteger(so) && so <= TRANG_TOI_DA ? so : 1
   return {
     source: sp.source && MA_NGUON.test(sp.source) ? sp.source : null,
     q: (sp.q ?? "").trim(),

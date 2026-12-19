@@ -31,6 +31,11 @@ test("DSM-URL giá trị lạ bỏ lọc ấy, giá trị đúng giữ", () => {
     person: KHOA,
   })
   assert.equal(parseLocMoiGioi({ area: "unknown" }).area, "unknown")
+  // Số trang phi thực tế (vượt số nguyên an toàn, hay quá trần trang) về trang 1 như đường cũ, không lỗi câu đọc.
+  for (const p of ["99999999999999999999", "9007199254740993", "100001"]) {
+    assert.equal(parseLocMoiGioi({ page: p }).page, 1, `DSM-AC-2 ?page=${p} phải về trang 1`)
+  }
+  assert.equal(parseLocMoiGioi({ page: "100000" }).page, 100000)
   // Khoá của Object.prototype không phải giá trị lọc liên hệ: bỏ lọc, không mang hàm hay đối tượng vào lọc.
   for (const k of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
     assert.equal(parseLocMoiGioi({ contact: k }).contact, null, `DSM-AC-2 ?contact=${k} phải bỏ lọc`)

@@ -637,6 +637,10 @@ test("DSM-AC-2 qua page thật: lọc liên hệ, chỉ môi giới, người 0 
   assert.deepEqual(await tapTrang({ contact: "xyz", brokers: "abc" }), macDinh, "DSM-AC-2 trang: tham số lạ không bỏ lọc")
   assert.deepEqual(await tapTrang({ area: "vn-khong-co-that", project: "987654321" }), macDinh, "DSM-AC-2 trang: khu, dự án không có thật")
   assert.deepEqual(await tapTrang({ project: "abc" }), macDinh, "DSM-AC-2 trang: ?project=abc không bỏ lọc")
+  // Số trang phi thực tế về trang 1 (đường cũ), vùng danh sách không rơi vào lỗi.
+  const trangLon = await quaPage(ADMIN, { source: "S03", page: "99999999999999999999" })
+  assert.doesNotMatch(trangLon, /data-ho-so-loi|Không tải được danh sách/, "DSM-AC-2 trang: ?page= cực lớn làm vùng danh sách lỗi")
+  assert.deepEqual(sx(maTrenTrang(trangLon)), macDinh, "DSM-AC-2 trang: ?page= cực lớn không về trang 1")
 })
 
 // ---------- DSM-AC-5 phần trang ----------
