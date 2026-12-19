@@ -13,6 +13,7 @@ BC="${GT5_BC:-_acceptance/khoa-gom-hai-tang/thuoc-ket-qua.json}"  # mẫu hai: G
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
 node --test _acceptance/khoa-gom-hai-tang/probes/gt5-quet-ten.test.mjs > /dev/null 2>&1 || { echo "ĐỎ: ca thuần quét tên (gt5-quet-ten.test.mjs) đỏ"; exit 1; }
 [ -f "$MAU/payload.json" ] && [ -f "$AUD/sample_tach.csv" ] || { echo "ĐỎ: không thấy mẫu giữ riêng hay nhãn audit ở research-local của máy thu"; exit 2; }
+export GT5_CHU_PID="${GT5_CHU_PID:-$$}"  # DB thử ghi sổ dưới pid của lượt này, không dưới pid cong-tac.sh đã thoát (bộ quét sẽ xoá nhầm)
 export GT5_HAU="${GT5_HAU:-$$}"; BAT=oneinvest_gt5_bat_$GT5_HAU
 RA="$(mktemp -d)"; trap 'node $D xoa --cho 300 $BAT >/dev/null || true; rm -rf "$RA/mau3"' EXIT; trap 'exit 130' INT TERM  # mau3 mang tên nguồn thật cấy vào
 GT5_GIU=1 GT5_RA="$RA" bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh > "$RA/cong-tac.txt" 2>&1 || { tail -20 "$RA/cong-tac.txt"; echo "ĐỎ: cong-tac.sh không xanh, không chấm được"; exit 2; }

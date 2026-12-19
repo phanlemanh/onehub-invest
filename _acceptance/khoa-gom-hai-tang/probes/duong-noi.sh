@@ -6,6 +6,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
 D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs
 RA="$(mktemp -d)"; U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
+export GT5_CHU_PID="${GT5_CHU_PID:-$$}"  # DB thử ghi sổ dưới pid của lượt này, không dưới pid cong-tac.sh đã thoát (bộ quét sẽ xoá nhầm)
 export GT5_HAU="${GT5_HAU:-$$}"; BAT=oneinvest_gt5_bat_$GT5_HAU; DO=oneinvest_gt5_do_$GT5_HAU
 trap 'for t in $BAT $DO; do node $D xoa --cho 300 $t >/dev/null || true; done' EXIT; trap 'exit 130' INT TERM  # xoá có chờ, sót thì sổ DB thử (dung-thu.sh)
 GT5_GIU=1 GT5_RA="$RA" bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh > "$RA/cong-tac.txt" 2>&1 || { tail -20 "$RA/cong-tac.txt"; echo "ĐỎ: cong-tac.sh không xanh, không đo được đường nối"; exit 2; }
