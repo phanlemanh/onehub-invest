@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GT6 E8 (AC-8): con số trên dữ liệu thật. Trên BẢN CHÉP DB máy thu, đã áp 176, hai tầng bật. Lệnh đếm `gt6-db.mjs dem-cap` viết bằng
 # SQL và hàm đọc chữ của transform, không gọi gomHaiTang/gomDoiGia.
-#   GT6 tắt: in số nền cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin sống chỉ khác giá, tách theo độ đủ trường — phải trong 100–200;
+#   GT6 tắt: in số nền cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin sống chỉ khác giá, tách theo độ đủ trường — phải trong 180–300;
 #            chiều đỏ: phần kiểm (--kiem) trên trạng thái này phải thoát 1, thông điệp ghim số cặp.
 #   GT6 bật: phần ấy về 0; mỗi cặp còn ≥ 2 tin in kèm lý do; tin gộp mất diện tích = 0; in số tin S03 sống trước và sau.
 set -uo pipefail

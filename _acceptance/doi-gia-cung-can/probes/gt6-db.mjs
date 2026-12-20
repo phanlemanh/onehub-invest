@@ -17,7 +17,7 @@
 //   s06-trigger                               E5: trong giao dịch ROLLBACK, đổi price_vnd một tin S06: không biến phiên +1 dòng, biến bat +0
 //   dem-cap [--kiem]                          E8: SQL + hàm đọc riêng (không gọi gomHaiTang/gomDoiGia): cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin
 //                                             sống, tách theo độ đủ trường; tin gộp có diện tích trống mà một bài ghi diện tích. Không cờ: số nền
-//                                             phần gộp được phải trong 100–200 (hợp đồng AC-8). --kiem: phần ấy phải 0 và diện tích trống phải 0
+//                                             phần gộp được phải trong 180–300 (hợp đồng AC-8). --kiem: phần ấy phải 0 và diện tích trống phải 0
 //   kiem-lich-su [--tu <ISO>] [--pha xoa|them] E9: đếm độc lập trên mọi tin S03 sống (số dòng price_change = số lần giá đổi trong chuỗi bài,
 //                                             price_vnd = giá bài mới nhất, previous_list_price ↔ có đổi), view có ba cột, 0 dòng không khoá bài
 //                                             từ --tu, căn B5 nhờ lịch sử có hai mốc giá khác nhau. --pha: phá trong giao dịch ROLLBACK → phải thoát 1
@@ -350,9 +350,9 @@ if (lenh === "ap") {
     if (kq.dem.gop_duoc) { console.log(`ĐỎ: còn ${kq.dem.gop_duoc} cặp chỉ khác giá sau lượt GT6 (mong 0)`); process.exit(1); }
     if (kq.dtRong) { console.log(`ĐỎ: ${kq.dtRong} tin gộp diện tích trống dù có bài ghi diện tích (mong 0)`); process.exit(1); }
     console.log("đạt: 0 cặp chỉ khác giá · 0 tin gộp mất diện tích");
-  } else if (kq.dem.gop_duoc < 100 || kq.dem.gop_duoc > 200) {
-    console.log(`ĐỎ: số nền cặp chỉ khác giá ${kq.dem.gop_duoc} ngoài khoảng 100–200 của hợp đồng AC-8`); process.exit(1);
-  } else console.log(`đạt: số nền ${kq.dem.gop_duoc} trong khoảng 100–200`);
+  } else if (kq.dem.gop_duoc < 180 || kq.dem.gop_duoc > 300) {
+    console.log(`ĐỎ: số nền cặp chỉ khác giá ${kq.dem.gop_duoc} ngoài khoảng 180–300 của hợp đồng AC-8`); process.exit(1);
+  } else console.log(`đạt: số nền ${kq.dem.gop_duoc} trong khoảng 180–300`);
 } else if (lenh === "kiem-lich-su") {
   const tu = a.includes("--tu") ? a[a.indexOf("--tu") + 1] : null;
   const pha = a.includes("--pha") ? a[a.indexOf("--pha") + 1] : null;

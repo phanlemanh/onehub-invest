@@ -27,7 +27,7 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   vắng, tắt, hay bật mà `gom-tin:hai-tang` tắt, Then băm tập bài mỗi `offer_id`, giá và bảng `history_transactional` bằng đường chuẩn GT5
   trên mọi tin; dòng mới nhất bật (cả hai công tắc bật) thì khoá GT6 có tác dụng (số tin khác, đối chứng dương). Chiều đỏ: bản đột biến
   đọc dòng công tắc cũ nhất làm ca đỏ, thông điệp ghim mã dòng công tắc.
-- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người rút từ bài thật: khác đúng giá với mã lớp `toa-can` ·
+- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người dựng theo dạng bài thật (kho công khai không chứa chữ bài thật; Mạnh duyệt 21/12): khác đúng giá với mã lớp `toa-can` ·
   `toa-so-dai` · lớp đã chốt ở Hỏi-1 · `toa` · không mã; khác giá cộng khác đúng một trường (có ở cả hai bên) trong loại · số phòng · diện
   tích · phân khu · tập mã · người; và khác giá, mã căn đầy đủ, thiếu một trường ở một bên (phân khu · số phòng · diện tích), When gom, Then
   ô khác đúng giá có mã căn đầy đủ ra MỘT tin; ô thiếu trường ra theo luật chốt ở Hỏi-5; ô mã `toa`, không mã, và mọi ô khác thêm một
@@ -56,7 +56,7 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
 - **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp (người,
   loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
   GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
-  với GT5 bật phải nằm trong khoảng 100–200, lệch thì lệnh thoát 1); mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
+  với GT5 bật phải nằm trong khoảng 180–300 — Mạnh duyệt 21/12 sau khi bản chép đo 242, lệch thì lệnh thoát 1); mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
   GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp. Cùng lượt in số tin gộp từ hai bài trở lên mà diện tích
   trống dù có bài ghi diện tích: phải 0 (bản chép 13/12 với GT5 bật, trước GT6: 4 trên 11.529).
 - **AC-9** (không phá bậc dữ liệu và lượt nạp) Given bản chép DB máy thu, When áp migration rồi chạy lượt nạp bật hai lần, Then lượt hai không

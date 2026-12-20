@@ -2,7 +2,8 @@ schema_version: 1
 slug: doi-gia-cung-can
 
 # Lệnh đo nằm ở probes/ của hồ sơ: _acceptance/config.yaml là tệp bảo vệ, không sửa (cùng nếp GT5).
-# Test đơn vị chạy trên fixture rút từ bài thật của bản chép DB máy thu (round-trip qua bộ đọc thật); không fixture viết tay đúng khuôn bên đọc.
+# Test đơn vị chạy trên fixture có chữ bài dựng theo dạng bài thật (kho công khai không chứa chữ bài thật; Mạnh duyệt 21/12), round-trip qua bộ đọc thật;
+# lớp mã trên bài thật đo ở mức tổng bằng E8 trên bản chép DB máy thu.
 # Lệnh chạm DB chỉ chạy trên M5 (DB lượt từ bản chép) hoặc dưới khoá s4.
 
 evals:
@@ -26,7 +27,7 @@ evals:
     paths: ["pipeline/lib/gom-tin*.mjs"]
     expected: >
       Ma trận viết trước: năm ô khác đúng giá theo lớp mã (toa-can, toa-so-dai, lớp chốt ở Hỏi-1, toa, không mã) và sáu ô khác giá cộng một
-      trường có ở cả hai bên, ba ô thiếu một trường ở một bên (phân khu, số phòng, diện tích) theo luật Hỏi-5; số assert bằng số ô; bài rút từ bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
+      trường có ở cả hai bên, ba ô thiếu một trường ở một bên (phân khu, số phòng, diện tích) theo luật Hỏi-5; số assert bằng số ô; chữ bài dựng theo dạng bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
 
   - id: E3
     criterion: AC-3
@@ -57,7 +58,7 @@ evals:
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "db/migrations/176_*.sql"]
     expected: >
-      DB thử đã áp migration, tin dựng từ bài thật, hai pha: nạp A·A·B, rồi thêm bài A và nạp tiếp (giá của tin đã có đổi ở lượt sau, đường
+      DB thử đã áp migration, tin có chữ bài dựng theo dạng bài thật, hai pha: nạp A·A·B, rồi thêm bài A và nạp tiếp (giá của tin đã có đổi ở lượt sau, đường
       thật của máy thu); đúng hai dòng price_change, dòng B→A mang post_id và posted_at của bài cuối; nạp lại lần ba không thêm dòng. Thêm một
       tin S06 trên cùng DB: đổi price_vnd khi không đặt biến phiên ra đúng một dòng, đặt biến bat ra 0 dòng. Chiều đỏ: bản đột biến bỏ
       SET LOCAL thì ba dòng ở pha hai, lệnh thoát 1, thông điệp ghim số dòng; lần chạy đỏ được ghi làm bằng chứng.
