@@ -41,6 +41,10 @@ Nguồn S01–S07 → collector/ → raw snapshots (bất biến) → pipeline/ 
 app/ không thu dữ liệu; collector/ không phục vụ HTTP cho người dùng; agent/
 không sửa dữ liệu trực tiếp.
 
+**Kiến trúc đích và đợt đang làm** (ADR-0020; ROADMAP §3 mục 77–80): ba tầng thu → đường ống → sản phẩm, khối thu sẽ thành kho
+riêng sau khi đầu ra chuẩn hoá; việc xếp theo năm vòng tự động hoá, mốc MSD1–MSD6. Mục đích, mục tiêu, sản phẩm giao của đợt:
+`docs/plan/BOI-CANH.md` §3, dòng `nen-ba-tang-1512`.
+
 ## Phân làn hai agent: ZCode ↔ Claude Code (chốt 2026-10-22)
 
 Hai agent cùng làm trên máy này. Ranh giới là **DATA-CONTRACT + bảng `stg_*`**, không
@@ -336,7 +340,7 @@ bash scripts/dev-ops-login-check.sh       # đăng nhập đầu-cuối bằng t
 
 ## Tài liệu nền
 
-ROADMAP v4 · ADR 0001–0014 (`docs/adr/`) · `docs/architecture/portals.md` ·
+ROADMAP v4 · ADR 0001–0020 (`docs/adr/`) · `docs/architecture/portals.md` ·
 `docs/architecture/invest-portal-ia.md` · `docs/ops/runtime-map.md` ·
 `docs/research/reso-standards.md` · `docs/research/property-master-record.md` ·
 `docs/product/FRAMING.md` · `docs/architecture/classification-enrich-review.md` (review phân loại + enrich, trạng

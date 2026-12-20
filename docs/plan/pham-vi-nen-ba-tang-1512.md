@@ -1,6 +1,9 @@
 # Bản phạm vi — nền ba tầng và năm vòng tự động (15/12/2026)
 
-**Chờ Cổng Phạm vi.** Mạnh giao soạn 15/12 ở phiên «Refactor onehub-invest repo», nguyên văn «Soạn bản phạm vi chặng 2, có sổ
+**Đã cắt vào lộ trình 15/12** (PR #776); từng hàng qua Cổng Phạm vi của nó. Cập nhật 20/12: BT1, BT2, BT22 đã gộp; từ 17/12 hàng
+cũ được gom vào sáu mốc (ROADMAP §3 mục 79), nên danh sách hàng của mốc lấy ở `lo-trinh.json`; số đo mới ở §9 của bản mục tiêu.
+
+Mạnh giao soạn 15/12 ở phiên «Refactor onehub-invest repo», nguyên văn «Soạn bản phạm vi chặng 2, có sổ
 thực thể»; cùng ngày nêu cách cắt «bắt đầu từ những deliverable/output từ đó gom các hàng và đặt các mốc», nêu bốn ý định tự
 động hoá, và chốt khung «Lấy năm vòng». Căn cứ: ADR-0020, ROADMAP §3 mục 77 và mục 78, bản mục tiêu
 `muc-tieu-tu-dong-hoa-1512.md`. Việc: chưa có mã · tên ngắn «quy hoạch nền dữ liệu».
