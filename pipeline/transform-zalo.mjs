@@ -22,6 +22,7 @@ import { baiAnhThanhBaiDoc } from "./lib/bai-anh-thanh-tin.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
 import { congTacGom } from "./lib/gom-tin.mjs";
+import { mucTinCay } from "./lib/lich-su-gia.mjs";
 import { gomHaiTang } from "./lib/gom-tin-hai-tang.mjs";
 import { docTuDienPhanKhu } from "./lib/gom-tin-phan-khu.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
@@ -883,9 +884,8 @@ export function ganKhuVuc({ khai, ph, maCoThat }) {
   return { areaId: null, phuong: null };
 }
 
-/** Tin chỉ cấp thị trường có `phuong` trống nên không lên high. */
-export const mucTinCay = ({ hasPrice, hasArea, hasPhuong }) =>
-  hasPrice && hasArea && hasPhuong ? CONFIDENCE.high : hasPrice ? CONFIDENCE.medium : CONFIDENCE.low;
+/** Độ tin cậy của tin: sống ở lib/lich-su-gia.mjs (GT6, bộ dựng giá tin dùng chung); xuất lại để bên đọc cũ không đổi. */
+export { mucTinCay };
 
 /**
  * Gộp khu vực khi một tin có thêm bài. Tin có phường giữ nguyên (khoá gom đã chứa phường). Tin chỉ cấp thị trường: nhận mã đầu tiên có,
