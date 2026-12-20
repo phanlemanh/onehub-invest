@@ -52,3 +52,36 @@ export function dungGiaTin(items, { doiGia, hasPhuong }) {
     previousListPrice: cuoi?.previous ?? null, priceChangeTimestamp: cuoi?.posted_at ?? null, lichSu,
   };
 }
+
+/** Câu SQL của bộ ghi (một chỗ để test và probe đọc). */
+export const SQL_LICH_SU = Object.freeze({
+  co176: `SELECT count(*) = 4 AS co FROM information_schema.columns WHERE table_schema = 'public' AND (
+            (table_name = 'sale_offer_records' AND column_name IN ('original_list_price', 'previous_list_price', 'price_change_timestamp'))
+         OR (table_name = 'history_transactional' AND column_name = 'originating_system_history_key'))`,
+  tatTrigger: `SELECT set_config('onehub.gia_tu_bai', 'bat', true)`,
+  them: `INSERT INTO history_transactional (resource_record_key, field_name, previous_value, new_value, change_type,
+                                         modification_timestamp, originating_system_history_key)
+         SELECT x.offer_id, 'ListPrice', x.previous, x.next, 'price_change', x.posted_at, x.post_id
+           FROM unnest($1::text[], $2::text[], $3::text[], $4::timestamptz[], $5::text[]) AS x(offer_id, previous, next, posted_at, post_id)
+         ON CONFLICT (resource_record_key, field_name, originating_system_history_key)
+           WHERE originating_system_history_key IS NOT NULL DO NOTHING`,
+});
+
+/** DB đã áp migration 176 (đủ bốn cột)? */
+export async function co176(client) {
+  return (await client.query(SQL_LICH_SU.co176)).rows[0].co === true;
+}
+
+/**
+ * Ghi lịch sử giá theo bài: mỗi lần đổi một dòng `price_change`, khoá bài = post_id; dòng đã có (cùng tin, trường, bài) giữ nguyên.
+ * @param {import("pg").Client} client
+ * @param {Array<{offer_id: string, lichSu: Array<{post_id: string, posted_at: string, previous: number, next: number}>}>} rows
+ * @returns {Promise<{them: number}>}
+ */
+export async function ghiLichSuGia(client, rows) {
+  const d = rows.flatMap((r) => r.lichSu.map((h) => [r.offer_id, String(h.previous), String(h.next), h.posted_at, h.post_id]));
+  if (!d.length) return { them: 0 };
+  const cot = (i) => d.map((x) => x[i]);
+  const r = await client.query(SQL_LICH_SU.them, [cot(0), cot(1), cot(2), cot(3), cot(4)]);
+  return { them: r.rowCount };
+}
