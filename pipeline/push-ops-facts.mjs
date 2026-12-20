@@ -240,7 +240,7 @@ async function main() {
   const dataFlowBlock = await measure(() => readDataFlow(client));
   // PL29 `so-cuoc-goi-ai`: sổ cuộc gọi AI 30 ngày, chỉ số + tên việc/model/ngày (không nội dung prompt). Bảng ai_calls
   // (052) chưa áp → ném, khối ghi `error` — trang hiện «không đo được», không vẽ 0.
-  const aiCallsBlock = await measure(() => readAiCalls(client, 30));
+  const aiCallsBlock = await measure(() => readAiCalls(client, 30, now));
   await client.end();
   const [lockdownBlock, jobsBlock] = await Promise.all([
     measure(() => readLockdown({ root: ROOT, agentLogDir: process.env.OPENCLAW_LOG_DIR ?? "/tmp/openclaw", now })),

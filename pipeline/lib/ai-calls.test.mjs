@@ -2,7 +2,7 @@
 // (ok · lỗi) × 3 ngày giờ Việt Nam, có lượt sát nửa đêm. Số kỳ vọng tính tay, không suy từ hàm đang kiểm.
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { ngayVN, phanVi, tongHopDong, tomTat } from "./ai-calls.mjs"
+import { AI_CALLS_SQL, AI_CALLS_SQL_MOC, ngayVN, phanVi, readAiCalls, tongHopDong, tomTat } from "./ai-calls.mjs"
 
 const GIA = { "m-dat": { gia_vao: 10000, gia_ra: 40000 }, "m-local": { gia_vao: 0, gia_ra: 0 } } // m-moi: chưa có giá
 const c = (at, viec, model, vao, ra, ms, ok = true) => ({ at, viec, model, input_tokens: vao, output_tokens: ra, latency_ms: ms, ok })
@@ -57,4 +57,27 @@ test("doi chung do: ban dot bien coi model chua co gia la gia 0 → bat", () => 
 
 test("tom tat: cong nhom co gia, dem nhom chua co gia", () => {
   assert.deepEqual(tomTat(KY_VONG), { cuoc: 9, loi: 3, tokenVao: 8500, tokenRa: 1500, chiPhi: 81, nhomChuaCoGia: 1 })
+})
+
+// HT68: hai lần chụp khối aiCalls với cùng mốc OPS_FACTS_NOW phải gửi cùng câu và cùng mốc, không để now() của DB trượt
+// cửa sổ giữa hai lần (VH2-AC-5 của scripts/nhip-song-db.test.mjs đỏ 2/10 lượt vì vậy). Client giả ghi lại câu và tham số.
+const clientGhi = () => { const goi = []; return { goi, query: async (sql, params) => { goi.push({ sql, params }); return { rows: [] } } } }
+test("HT68 co moc: cau gui di la ban $2::timestamptz, khong con now(), tham so [days, moc ISO]", async () => {
+  const cl = clientGhi()
+  await readAiCalls(cl, 30, new Date("2026-12-03T05:00:00Z"))
+  assert.equal(cl.goi.length, 1)
+  assert.equal(cl.goi[0].sql, AI_CALLS_SQL_MOC)
+  assert.ok(!cl.goi[0].sql.includes("now()"), "bản có mốc không được còn now() — cửa sổ sẽ trượt theo giờ DB")
+  assert.match(cl.goi[0].sql, /c\.at >= \$2::timestamptz - make_interval\(days => \$1::int\)/)
+  assert.deepEqual(cl.goi[0].params, [30, "2026-12-03T05:00:00.000Z"])
+})
+test("HT68 khong moc: giu hanh vi cu — dung AI_CALLS_SQL voi now(), tham so [days]", async () => {
+  const cl = clientGhi()
+  const r = await readAiCalls(cl, 30)
+  assert.equal(cl.goi[0].sql, AI_CALLS_SQL)
+  assert.deepEqual(cl.goi[0].params, [30])
+  assert.equal(r.days, 30)
+})
+test("HT68 hai ban chi khac dung cho moc cua cua so", () => {
+  assert.equal(AI_CALLS_SQL_MOC.replace("$2::timestamptz - make_interval", "now() - make_interval"), AI_CALLS_SQL)
 })

@@ -97,9 +97,16 @@ export function tomTat(nhom) {
   }
 }
 
-/** Đọc sổ qua client pg (máy thu): { days, nhom, tong }. */
-export async function readAiCalls(client, days = 30) {
-  const { rows } = await client.query(AI_CALLS_SQL, [days])
+// Bản có mốc (HT68): cửa sổ tính từ tham số $2 thay cho now() của DB, để hai lần chụp cùng mốc OPS_FACTS_NOW ra cùng số.
+// Dựng từ AI_CALLS_SQL chứ không sửa hằng: bản chép nguyên văn trong app phải còn khớp. Thay không trúng thì dừng ngay.
+export const AI_CALLS_SQL_MOC = AI_CALLS_SQL.replace("now() - make_interval", "$2::timestamptz - make_interval")
+if (AI_CALLS_SQL_MOC === AI_CALLS_SQL) throw new Error("ai-calls: không dựng được bản có mốc từ AI_CALLS_SQL")
+
+/** Đọc sổ qua client pg (máy thu): { days, nhom, tong }. `now` vắng → cửa sổ theo now() của DB như cũ; có → theo mốc ấy. */
+export async function readAiCalls(client, days = 30, now = null) {
+  const { rows } = now == null
+    ? await client.query(AI_CALLS_SQL, [days])
+    : await client.query(AI_CALLS_SQL_MOC, [days, new Date(now).toISOString()])
   const nhom = rows.map(dongNhom)
   return { days, nhom, tong: tomTat(nhom) }
 }
