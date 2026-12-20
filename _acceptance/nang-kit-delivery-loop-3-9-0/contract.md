@@ -5,7 +5,7 @@ slug: nang-kit-delivery-loop-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-20
 design_doc: docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md
