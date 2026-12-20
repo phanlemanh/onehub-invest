@@ -5,7 +5,11 @@ slug: mot-cua-goi-model
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+veto_state: mo
+veto_opened_at: 2026-12-20T17:01:00Z
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-20-mot-cua-goi-model-design.md
 lo_trinh_ma: BT9
 ---
