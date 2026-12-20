@@ -267,7 +267,7 @@ describe("HT27-AC-4 không đo được không đổi mã thoát", () => {
   }
   test("HT27-AC-4 tệp vắng, rỗng, chỉ lượt cũ → không đo được, lý do không lộ đường dẫn, mã thoát giữ nguyên", () => kiemKhongDo(that));
   test("HT27-AC-4 chiều đỏ: không đo được làm thoát 1 → ca đỏ", async () => {
-    const mod = await napDotBien([["|| csHong ? 1 : 0", "|| csHong || cloudSync?.status === \"khong-do-duoc\" ? 1 : 0"]]);
+    const mod = await napDotBien([["exitCode: csHong || bad.length", "exitCode: csHong || cloudSync?.status === \"khong-do-duoc\" || bad.length"]]);
     await phaiDo(kiemKhongDo, mod, /ca tệp vắng, không sao lưu: exitCode/);
   });
 });
@@ -311,7 +311,7 @@ describe("HT27-AC-5 runCheck nối thước vào luồng, mã thoát, tin webhoo
     await phaiDo(kiemMaTran, mod, /× json ×/);
   });
   test("HT27-AC-5 chiều đỏ: hỏng không đổi exitCode → ô hong × nguồn tươi đỏ", async () => {
-    await phaiDo(kiemMaTran, await napDotBien([["|| csHong ? 1 : 0", "? 1 : 0"]]), /ô hong × chữ × nguồn tươi: exitCode/);
+    await phaiDo(kiemMaTran, await napDotBien([["exitCode: csHong || bad.length", "exitCode: bad.length"]]), /ô hong × chữ × nguồn tươi: exitCode/);
   });
 });
 

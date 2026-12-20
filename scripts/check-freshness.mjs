@@ -163,7 +163,7 @@ export async function runCheck(client, { now = new Date(), json = false, saoLuu 
   if (nhip) (dut || json ? stderr : stdout).push(dongNhip(nhip));
   const csHong = cloudSync?.status === "hong";
   if (cloudSync) (csHong || json ? stderr : stdout).push(dongCloudSync(cloudSync));
-  return { exitCode: bad.length > 0 || saoLuu?.xau || dut || csHong ? 1 : 0, stdout, stderr, bad, saoLuu };
+  return { exitCode: csHong || bad.length > 0 || saoLuu?.xau || dut ? 1 : 0, stdout, stderr, bad, saoLuu };
 }
 
 function parseArgs(argv) {
