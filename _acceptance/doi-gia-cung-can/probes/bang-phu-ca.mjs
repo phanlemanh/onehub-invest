@@ -30,18 +30,8 @@ const pgDir = [join(ROOT, "pipeline/node_modules/pg/lib/index.js"), join(GT5, "p
 if (!pgDir) { console.error("ĐỎ: không thấy gói pg ở pipeline/node_modules"); process.exit(2); }
 const pg = (await import(pathToFileURL(pgDir).href)).default;
 
-/** Lớp của một mã (định nghĩa «mã căn đầy đủ» chốt ở Cổng Phạm vi theo bảng này). */
-export function lopMa(ma) {
-  const m = /^([A-Z]+)(\d+)(.*)$/.exec(ma);
-  if (!m) return "khac";
-  const [, chu, so, duoi] = m;
-  if (/^XX\d+$/.test(duoi)) return "toa-truc";          // S2xx13: toà + trục, chưa có tầng
-  if (/^[.\-]\d+$/.test(duoi)) return "toa-can";         // S2.03, A-1203: toà + căn
-  if (chu.length >= 2 && so.length >= 4) return chu.length <= 3 ? "toa-hoac-ma-tin" : "ma-tin";
-  if (so.length >= 3) return "toa-so-dai";               // S203, A1205: toà và số căn viết liền (cách tách chưa chắc)
-  return "toa";                                          // S2, B12: chỉ toà
-}
-const DU = new Set(["toa-can", "toa-so-dai", "toa-hoac-ma-tin", "ma-tin"]); // ứng viên «mã căn đầy đủ» (bảng tách theo lớp)
+// Lớp mã và bốn lớp «mã căn đầy đủ»: từ pipeline/lib của cây này (GT6 Task 2 chuyển thân hàm vào lib, không còn bản chép).
+const { lopMa, MA_DAY_DU: DU } = await import(pathToFileURL(join(ROOT, "pipeline/lib/gom-tin-ma.mjs")).href);
 
 const c = new pg.Client({ connectionString: URL_ });
 await c.connect();

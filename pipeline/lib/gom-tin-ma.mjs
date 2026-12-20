@@ -28,3 +28,22 @@ export function maMoi(so, { nhieu = NHIEU } = {}) {
   }
   return [...ra].sort();
 }
+
+/**
+ * GT6 doi-gia-cung-can: lớp của một mã maMoi trả (thiết kế §2.1, bảng phủ ca §3). Thân chuyển nguyên từ probe bảng phủ ca S1.
+ * @param {string} ma mã đã viết HOA
+ * @returns {"toa-can"|"toa-so-dai"|"toa-hoac-ma-tin"|"ma-tin"|"toa-truc"|"toa"|"khac"}
+ */
+export function lopMa(ma) {
+  const m = /^([A-Z]+)(\d+)(.*)$/.exec(ma);
+  if (!m) return "khac";
+  const [, chu, so, duoi] = m;
+  if (/^XX\d+$/.test(duoi)) return "toa-truc";          // S2xx13: toà + trục, chưa có tầng
+  if (/^[.\-]\d+$/.test(duoi)) return "toa-can";         // S2.03, A1-1203: toà + căn
+  if (chu.length >= 2 && so.length >= 4) return chu.length <= 3 ? "toa-hoac-ma-tin" : "ma-tin";
+  if (so.length >= 3) return "toa-so-dai";               // S203, A1205: toà và số căn viết liền
+  return "toa";                                          // S2, B12: chỉ toà
+}
+
+/** Bốn lớp là «mã căn đầy đủ» (Hỏi-1, Mạnh duyệt Cổng Phạm vi 18/12): giá ra khỏi khoá gom khi tin có một mã thuộc các lớp này. */
+export const MA_DAY_DU = Object.freeze(new Set(["toa-can", "toa-so-dai", "toa-hoac-ma-tin", "ma-tin"]));

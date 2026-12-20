@@ -41,3 +41,15 @@ test("GT5-AC-6 chiều đỏ: bỏ danh sách nhiễu thì mọi ô nhiễu có 
   assert.deepEqual(lot, ["t<số> mốc tháng", "m2", "pn", "wc", "coc", "ocp", "gd", "x<số>", "quận Q9", "mốc tháng.năm"], `ô nhiễu lọt khi bỏ NHIEU: ${lot.join(", ")}`);
   assert.ok(NHIEU.length >= 6);
 });
+
+// GT6 doi-gia-cung-can AC-2: lớp mã — bảy dạng mẫu §2.1 của thiết kế, một assert mỗi dạng.
+import { lopMa, MA_DAY_DU } from "../lib/gom-tin-ma.mjs";
+const O_LOP = [
+  ["S2.03", "toa-can"], ["A1-1203", "toa-can"], ["S203", "toa-so-dai"], ["AB1234", "toa-hoac-ma-tin"],
+  ["ABCD12345", "ma-tin"], ["S2XX13", "toa-truc"], ["S2", "toa"], ["1203", "khac"],
+];
+for (const [ma, lop] of O_LOP) test(`GT6-AC-2 lopMa ${ma} → ${lop}`, () => assert.equal(lopMa(ma), lop, `lopMa(${ma})`));
+test("GT6-AC-2 MA_DAY_DU đúng bốn lớp, không có toa, toa-truc", () =>
+  assert.deepEqual([...MA_DAY_DU].sort(), ["ma-tin", "toa-can", "toa-hoac-ma-tin", "toa-so-dai"]));
+test("GT6-AC-2 lopMa nhận đúng mọi mã maMoi trả cho một bài mẫu", () =>
+  assert.deepEqual(maMoi("căn s2.03 và S203, trục s2xx13, toà S2").map(lopMa), ["toa", "toa-can", "toa-so-dai", "toa-truc"]));
