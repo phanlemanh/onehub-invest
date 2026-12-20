@@ -22,7 +22,7 @@ const ok = (msg) => console.log(`  OK  ${msg}`);
 
 /** Thư mục kit acceptance-gate mới nhất trong cache plugin. */
 function kitDir() {
-  const base = join(process.env.HOME ?? "", ".claude/plugins/cache/acceptance-gate-kit/acceptance-gate");
+  const base = join(process.env.HOME ?? "", ".claude/plugins/cache/delivery-loop/acceptance-gate");
   const num = (v) => v.split(".").map(Number);
   const vs = existsSync(base)
     ? readdirSync(base).filter((v) => /^\d+\.\d+\.\d+$/.test(v)).sort((a, b) => {

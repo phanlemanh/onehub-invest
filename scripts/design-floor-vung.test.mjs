@@ -100,7 +100,7 @@ function napKit(t) {
     t.skip("CI không cài acceptance-gate — ca nạp kit chỉ chạy ở máy local");
     return null;
   }
-  const rp = path.join(homedir(), ".claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs");
+  const rp = path.join(homedir(), ".claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs");
   try {
     const out = execFileSync("node", [rp, "--plugin", "acceptance-gate", "--require", "lib/evidence-core.cjs", "--require", "scripts/design-floor-s4.mjs"], { encoding: "utf8" });
     return out.trim().split("\n").pop();
