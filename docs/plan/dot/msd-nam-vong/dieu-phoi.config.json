@@ -35,6 +35,7 @@
     "docs/plan/lo-trinh.json:GT6",
     "docs/plan/lo-trinh.json:VH7",
     "docs/plan/lo-trinh.json:VH5",
+    "docs/plan/lo-trinh.json:VH18",
     "docs/plan/lo-trinh.json:HT27",
     "docs/plan/lo-trinh.json:BT5",
     "docs/plan/lo-trinh.json:BT6",
@@ -44,7 +45,9 @@
     "docs/plan/lo-trinh.json:HT11",
     "docs/plan/lo-trinh.json:HT7",
     "docs/plan/lo-trinh.json:VH3",
-    "docs/plan/lo-trinh.json:NG7"
+    "docs/plan/lo-trinh.json:NG7",
+    "docs/plan/lo-trinh.json:DO2",
+    "docs/plan/lo-trinh.json:BT9"
   ],
   "han_muc": {
     "bao_truoc_pct": 99,
@@ -52,5 +55,58 @@
     "cho_ban_giao_phut": 20,
     "cho_dat_lai_phut": 45
   },
-  "ghim_lai_chi_dau_hang_gop": true
+  "ghim_lai_chi_dau_hang_gop": true,
+  "may_phu": [
+    {
+      "ten": "M5",
+      "ssh": "m5",
+      "kho": "/Users/manhphan/dev/onehub-invest",
+      "lenh_chuan_bi": "bash scripts/dung-worktree-cham.sh . --khong-tsc",
+      "chet_phut": 15,
+      "loai": [
+        "ghim-lai",
+        "duong-nen",
+        "s4"
+      ]
+    },
+    {
+      "ten": "M5-2",
+      "ssh": "m5",
+      "kho": "/Users/manhphan/dev/onehub-invest",
+      "lenh_chuan_bi": "bash scripts/dung-worktree-cham.sh . --khong-tsc",
+      "chet_phut": 15,
+      "loai": [
+        "ghim-lai",
+        "duong-nen",
+        "s4"
+      ],
+      "thu_muc_worktree": "~/dev/worktrees-2.noindex"
+    },
+    {
+      "ten": "M5-3",
+      "ssh": "m5",
+      "kho": "/Users/manhphan/dev/onehub-invest",
+      "lenh_chuan_bi": "bash scripts/dung-worktree-cham.sh . --khong-tsc",
+      "chet_phut": 15,
+      "loai": [
+        "ghim-lai",
+        "duong-nen",
+        "s4"
+      ],
+      "thu_muc_worktree": "~/dev/worktrees-3.noindex"
+    },
+    {
+      "ten": "M5-4",
+      "ssh": "m5",
+      "kho": "/Users/manhphan/dev/onehub-invest",
+      "lenh_chuan_bi": "bash scripts/dung-worktree-cham.sh . --khong-tsc",
+      "chet_phut": 15,
+      "loai": [
+        "ghim-lai",
+        "duong-nen",
+        "s4"
+      ],
+      "thu_muc_worktree": "~/dev/worktrees-4.noindex"
+    }
+  ]
 }
