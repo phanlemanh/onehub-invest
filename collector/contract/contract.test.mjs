@@ -168,7 +168,7 @@ test("(3c) cấy city 'hcm' khác bảng ('vn') → từ chối gọi tên city"
 const SNAP_S08 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
   .filter((t) => t.startsWith("vn__s08-danh-muc__")).sort().pop() ?? "");
 
-test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", { skip: !SNAP_S08 && "không có snapshot S08 trên máy" }, () => {
+test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", { skip: !(SNAP_S08 && existsSync(join(SNAP_S08, "manifest.json"))) && "không có snapshot S08 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_S08);
   try {
     const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
@@ -186,7 +186,7 @@ test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", 
 const SNAP_S09 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
   .filter((t) => t.startsWith("vn__s09-danh-ba__")).sort().pop() ?? "");
 
-test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloadBatBuoc", { skip: !SNAP_S09 && "không có snapshot S09 trên máy" }, () => {
+test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloadBatBuoc", { skip: !(SNAP_S09 && existsSync(join(SNAP_S09, "manifest.json"))) && "không có snapshot S09 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_S09);
   try {
     const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
@@ -202,7 +202,7 @@ test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloa
 });
 
 // 2012-4: ca cấy city lệch bảng — đổi CẢ tên thư mục lẫn manifest sang hcm
-test("(3f) cấy city 'hcm': đổi cả tên thư mục lẫn manifest → từ chối gọi 'city khai trong bảng'", () => {
+test("(3f) cấy city 'hcm': đổi cả tên thư mục lẫn manifest → từ chối gọi 'city khai trong bảng'", { skip: !CO_SNAP_10 && "không có snapshot 10/12 trên máy" }, () => {
   const tamCha = join(tmpdir(), `bt3-hcm-${Math.random().toString(36).slice(2)}`);
   mkdirSync(tamCha, { recursive: true });
   const tam = join(tamCha, basename(SNAP_10).replace(/^vn__/, "hcm__"));
