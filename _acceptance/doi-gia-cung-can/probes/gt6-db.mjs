@@ -358,8 +358,8 @@ if (lenh === "ap") {
   const pha = a.includes("--pha") ? a[a.indexOf("--pha") + 1] : null;
   const { T } = await docBo();
   // `phaTin`: offer_id của tin bị phá (chiều đỏ) — chọn trong các tin có đổi giá mà đếm khớp ở lượt đếm đầu, để phép phá rơi vào ô được đếm.
-  const chay = async (c, phaTin = null) => {
-    let phaId = null;
+  const chay = async (c, phaTin = null, b5Them = null) => {
+    let phaId = b5Them;
     if (phaTin) {
       const r = (await c.query(`SELECT id FROM history_transactional WHERE resource_record_key = $1 AND field_name = 'ListPrice'
                                    AND change_type = 'price_change' AND originating_system_history_key IS NOT NULL ORDER BY id LIMIT 1`, [phaTin])).rows[0];
@@ -397,24 +397,39 @@ if (lenh === "ap") {
       `SELECT count(*) AS n FROM history_transactional h JOIN sale_offer_records r ON r.offer_id = h.resource_record_key AND r.source = 'S03'
         WHERE h.field_name = 'ListPrice' AND h.change_type = 'price_change' AND h.originating_system_history_key IS NULL AND h.modification_timestamp >= $1`,
       [tu])).rows[0].n) : null;
-    // Bậc căn (087 unit_data_level): B5 khi có ≥ 2 dòng giá (new_listing, price_change) hoặc ≥ 2 tin. Xét căn B5 chỉ một tin mà tin ấy
-    // có dòng lịch sử theo bài: các dòng giá của căn phải mang hai mốc giá khác nhau thật.
+    // Bậc căn (087 unit_data_level): B5 khi có ≥ 2 dòng giá (new_listing, price_change) hoặc ≥ 2 tin. Căn B5 chỉ một tin thì B5 đến từ
+    // lịch sử giá: xét mọi căn như vậy của tin S03 (và căn bị phá ở chiều đỏ «b5»), các dòng giá phải mang hai mốc giá khác nhau thật.
     const b5 = (await c.query(
       `SELECT u.unit_key AS property_id,
               (SELECT count(DISTINCT v) FROM history_transactional h
                  CROSS JOIN LATERAL unnest(ARRAY[h.new_value, CASE WHEN h.change_type = 'price_change' THEN h.previous_value END]) v
                 WHERE h.resource_record_key = ANY(u.offer_ids) AND h.change_type IN ('new_listing', 'price_change') AND v IS NOT NULL) AS moc
          FROM unit_data_level() u
-        WHERE u.data_level = 'B5' AND cardinality(u.offer_ids) = 1
-          AND EXISTS (SELECT 1 FROM history_transactional h WHERE h.resource_record_key = ANY(u.offer_ids) AND h.originating_system_history_key IS NOT NULL)`)).rows;
+        WHERE u.data_level = 'B5' AND cardinality(u.offer_ids) = 1 AND (u.source = 'S03' OR u.unit_key = $1)`, [b5Them])).rows;
     return { tin: tin.length, coDoi, ngoai, lech, lechGia, lechTruoc, cot, khongKhoa, b5, phaId, khop };
   };
+  if (pha && !["xoa", "them", "b5"].includes(pha)) { console.error(`ĐỎ: --pha chỉ nhận xoa, them, b5 (${pha})`); process.exit(2); }
   const kq = !pha ? await ket(chay) : await giaoDichLui(async (c) => {
+    if (pha === "b5") {
+      // Đối chứng dương của phép B5: căn B4 một tin, tin đang rao và còn tươi (bậc 4 chỉ vì < 2 dòng giá) nhận thêm một dòng
+      // price_change cùng mốc giá → căn lên B5 mà chỉ có một mốc giá; phép kiểm phải đỏ và ghim mã căn.
+      const r = (await c.query(`SELECT u.unit_key, u.offer_ids[1] AS oid, o.price_vnd::text AS gia FROM unit_data_level() u
+                                  JOIN sale_offers o ON o.offer_id = u.offer_ids[1]
+                                 WHERE u.data_level = 'B4' AND cardinality(u.offer_ids) = 1 AND o.offer_status = 'active'
+                                   AND o.last_seen >= now() - freshness_window() AND o.price_vnd IS NOT NULL
+                                 ORDER BY (u.source = 'S03') DESC, u.unit_key LIMIT 1`)).rows[0];
+      if (!r) return { phaLoi: "không có căn B4 một tin đang rao để phá B5" };
+      await c.query(`INSERT INTO history_transactional (resource_record_key, field_name, previous_value, new_value, change_type, modification_timestamp)
+                     VALUES ($1, 'ListPrice', $2, $2, 'price_change', clock_timestamp())`, [r.oid, r.gia]);
+      const sau = (await c.query("SELECT data_level FROM unit_data_level() WHERE unit_key = $1", [r.unit_key])).rows[0];
+      if (sau?.data_level !== "B5") return { phaLoi: `căn ${r.unit_key} không lên B5 sau khi chèn dòng (${sau?.data_level ?? "vắng"}) — đối chứng không dựng được` };
+      return chay(c, null, r.unit_key);
+    }
     const dau = await chay(c);
     return dau.khop.length ? chay(c, dau.khop[0]) : { phaLoi: "không có tin có đổi giá mà đếm khớp để phá" };
   });
   if (kq.phaLoi) { console.log(`ĐỎ: ${kq.phaLoi}`); process.exit(1); }
-  const b5Sai = kq.b5.filter((r) => Number(r.moc) < 2).map((r) => r.property_id);
+  const b5Sai = kq.b5.filter((r) => Number(r.moc) < 2).map((r) => r.property_id).sort((x, y) => (y === kq.phaId) - (x === kq.phaId));
   console.log(`tin S03 sống ${kq.tin} · có đổi giá ${kq.coDoi} · ngoài phép đếm (bài không có giá trong chữ) ${kq.ngoai} · lệch số dòng ${kq.lech.length} · ` +
     `lệch giá ${kq.lechGia.length} · lệch previous_list_price ${kq.lechTruoc.length} · view đủ cột ${kq.cot}/3 · dòng không khoá bài từ lượt bật ` +
     `${kq.khongKhoa ?? "—"} · căn B5 nhờ lịch sử ${kq.b5.length} (thiếu hai mốc ${b5Sai.length})${pha ? ` · phá «${pha}» ở ${kq.phaId} (đã lùi)` : ""}`);

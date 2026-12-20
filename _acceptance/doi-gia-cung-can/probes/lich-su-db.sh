@@ -39,6 +39,8 @@ dbu $DO cay-bai "$RA/mau-do.json" A 72
 chay_tz $DO "$F2" "$RA/log-do.txt" || { cp "$B2" "$F2"; exit 1; }; cp "$B2" "$F2"
 BC="$ROOT/.acceptance-runs/doi-gia-cung-can"; mkdir -p "$BC"; TEP="$BC/e5-chieu-do-$(date -u +%Y%m%dT%H%M%SZ).txt"
 if dbu $DO dem-ls "$RA/mau-do.json" --mong 2 >"$TEP" 2>&1; then cat "$TEP"; echo "ĐỎ: thước mù — bỏ SET LOCAL mà pha 2 vẫn đúng 2 dòng"; RC=1
-else echo "thoát 1 (mong)" >>"$TEP"; grep "ĐỎ: số dòng" "$TEP" | sed 's/^ĐỎ/đạt (bỏ SET LOCAL bị bắt)/'; echo "  lần chạy đỏ: ${TEP#$ROOT/}"; fi
+elif grep -q "^ĐỎ: số dòng price_change của tin = 3, mong 2" "$TEP"; then echo "thoát 1 (mong)" >>"$TEP"
+  grep "^ĐỎ: số dòng price_change" "$TEP" | sed 's/^ĐỎ/đạt (bỏ SET LOCAL bị bắt)/'; echo "  lần chạy đỏ: ${TEP#$ROOT/}"
+else cat "$TEP"; echo "ĐỎ: chiều đỏ thoát 1 mà không phải vì dòng thứ ba (mong «số dòng price_change của tin = 3»)"; RC=1; fi
 [ $RC = 0 ] && echo "XANH: lich-su-db" || echo "ĐỎ: lich-su-db"
 exit $RC

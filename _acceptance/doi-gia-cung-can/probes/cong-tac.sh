@@ -36,9 +36,13 @@ import sys; p=sys.argv[1]; L=open(p).read().split("\n")
 i=[k for k,l in enumerate(L) if l.startswith("const SQL_DOI_GIA") and "ORDER BY id DESC LIMIT 1" in l]; assert len(i)==1
 L[i[0]]=L[i[0]].replace("ORDER BY id DESC LIMIT 1","ORDER BY id ASC LIMIT 1"); open(p,"w").write("\n".join(L))
 PY
-chay_tz $DA "$F2" "$RA/log-sa.txt" || { cp "$B1" "$F1"; exit 1; }; cp "$B1" "$F1"; dbu $DA chup "$RA/sa.json"
+chay_tz $DA "$F2" "$RA/log-sa.txt" || { cp "$B1" "$F1"; exit 1; }; cp "$B1" "$F1"
+dbu $DA chup "$RA/sa.json" || { echo "ĐỎ: chụp bản đột biến lỗi — chiều đỏ không đo được"; exit 2; }
 if node $D so-sanh "$RA/s1.json" "$RA/sa.json" bang >"$RA/a.txt"; then cat "$RA/a.txt"; echo "ĐỎ: thước mù — đột biến đọc dòng cũ nhất không bị bắt"; RC=1
-else grep "ĐỎ" "$RA/a.txt" | sed "s/^ĐỎ/đạt (đột biến đọc ${CU#*: } thay ${MOI#*: } bị bắt)/"; fi
+elif ! grep -q "^ĐỎ: khác đường chuẩn" "$RA/a.txt" || ! grep -q "^đổi giá (GT6): BẬT" "$RA/log-sa.txt"; then
+  cat "$RA/a.txt"; echo "ĐỎ: chiều đỏ thoát khác 0 mà không vì đột biến (thiếu dòng «khác đường chuẩn» hoặc lượt đột biến không bật GT6)"; RC=1
+else echo "  lượt đột biến: $(grep "^đổi giá (GT6): BẬT" "$RA/log-sa.txt") — đọc ${CU#*: }, không phải dòng mới nhất ${MOI#*: }"
+  grep "^ĐỎ: khác đường chuẩn" "$RA/a.txt" | sed "s/^ĐỎ/đạt (đột biến bị bắt)/"; fi
 node $D xoa $DA >/dev/null || { echo "ĐỎ: không xoá được $DA"; exit 2; }
 echo "== GT6 bật mà hai tầng tắt"
 dbu $BASE cong-tac gom tat "gt6 e1 hai tang tat"; dbu $BASE cong-tac doi-gia bat "bat khi hai tang tat"

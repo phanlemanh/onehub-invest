@@ -22,7 +22,8 @@ chay_tz $BASE "$F2" "$RA/log-tat.txt" || exit 1
 dbu $BASE dem-cap || RC=1
 echo "== chiều đỏ: phần kiểm khi GT6 tắt"
 if dbu $BASE dem-cap --kiem >"$RA/do.txt"; then cat "$RA/do.txt"; echo "ĐỎ: thước mù — GT6 tắt mà phần kiểm vẫn xanh"; RC=1
-else grep "ĐỎ: còn" "$RA/do.txt" | sed 's/^ĐỎ/đạt (chiều đỏ)/'; fi
+elif grep -qE "^ĐỎ: còn [1-9][0-9]* cặp chỉ khác giá" "$RA/do.txt"; then grep -E "^ĐỎ: còn [1-9]" "$RA/do.txt" | sed 's/^ĐỎ/đạt (chiều đỏ)/'
+else cat "$RA/do.txt"; echo "ĐỎ: chiều đỏ thoát 1 mà không vì cặp chỉ khác giá (mong «còn N cặp chỉ khác giá», N > 0)"; RC=1; fi
 echo "== GT6 bật"
 dbu $BASE cong-tac doi-gia bat "gt6 e8 bat"
 chay_tz $BASE "$F2" "$RA/log-bat.txt" || exit 1

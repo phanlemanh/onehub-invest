@@ -30,4 +30,4 @@ dung_thu() {
   echo "  DB thử $1 dựng từ $GT6_NGUON"; phan_tich "$1"
 }
 # chay_tz <db> <tệp transform> <tệp log>: một lượt nạp S03 thật trên DB thử, in giây; lỗi thì in đuôi log và trả 1.
-chay_tz() { local t0=$SECONDS; DATABASE_URL="$(U "$1")" node "$2" > "$3" 2>&1 || { tail -5 "$3"; echo "ĐỎ: transform lỗi trên $1"; return 1; }; echo "  transform $1: $((SECONDS - t0))s"; grep -E "^(gom hai tầng|đổi giá)" "$3" | sed 's/^/    /'; }
+chay_tz() { local t0=$SECONDS; DATABASE_URL="$(U "$1")" node "$2" > "$3" 2>&1 || { tail -5 "$3"; echo "ĐỎ: transform lỗi trên $1"; return 1; }; echo "  transform $1: $((SECONDS - t0))s"; { grep -E "^(gom hai tầng|đổi giá)" "$3" || true; } | sed 's/^/    /'; }
