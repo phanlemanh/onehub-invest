@@ -1,11 +1,11 @@
 ---
 schema_version: 1
-feature: "Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn"
+feature: "Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm bảng hồ sơ đã ký dùng đường kit cũ (ghim lại khi lưới trước-gộp gọi tên)"
 slug: nang-kit-delivery-loop-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-20
 design_doc: docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md
