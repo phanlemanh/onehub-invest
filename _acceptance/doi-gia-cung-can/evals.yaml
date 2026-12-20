@@ -9,6 +9,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/doi-gia-cung-can/probes/cong-tac.sh
     long_running: 90
     layer: backend-effect
@@ -50,6 +51,7 @@ evals:
   - id: E5
     criterion: AC-5
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/doi-gia-cung-can/probes/lich-su-db.sh
     long_running: 30
     layer: backend-effect
@@ -72,6 +74,7 @@ evals:
   - id: E7
     criterion: AC-7
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/doi-gia-cung-can/probes/duong-noi.sh
     long_running: 60
     layer: backend-effect
@@ -84,6 +87,7 @@ evals:
   - id: E8
     criterion: AC-8
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/doi-gia-cung-can/probes/chi-so.sh
     long_running: 90
     layer: backend-effect
@@ -98,6 +102,7 @@ evals:
   - id: E9
     criterion: AC-9
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/doi-gia-cung-can/probes/hai-luot.sh
     long_running: 120
     layer: backend-effect
@@ -122,6 +127,7 @@ evals:
   - id: E11
     criterion: AC-9
     executor: test
+    chay_rieng: true
     cmd: config:executors.suite.pipeline_that
     long_running: 120
     paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
