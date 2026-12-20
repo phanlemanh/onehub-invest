@@ -138,7 +138,7 @@ Bí danh gửi theo loại × nguồn: `ten` S03 1.459 · S05 32 · S06 45.147; 
 
 Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon` của S03, không có `sdt_bam`.
 
-**Lượt khô E7** (`do-danh-ba-nguoi-cloud.mjs --kho`, M5 khe 3, commit d4c541d, 20/12 khoảng 16:50Z, bản chép DB máy thu):
+**Lượt khô E7** (`do-danh-ba-nguoi-cloud.mjs --kho`, M5 khe 3, commit d4c541d, 20/12, nhật ký kết thúc 16:41Z, bản chép DB máy thu):
 
 - Dòng gửi bằng đếm thẳng ở cả sáu bảng: `parties` 62.622 · `party_aliases` 108.021 · `party_roles` 210.141 · `party_contacts` 880 ·
   `party_activity_stats` 46.733 · `party_activity_weeks` 80.870. Người theo nguồn × trạng thái: S03 2.072 đang dùng · 6 đã gộp; S05 37;
