@@ -1,0 +1,44 @@
+## Luật riêng — Đợt MSD «Năm vòng» (msd-nam-vong)
+
+Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-tu-dong-hoa-1512.md`; bản rà `docs/plan/ra-sau-moc-msd-1712.md`
+§2–§3 (đợt 1 của «Kế hoạch gom theo đợt»); trang tri thức `onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md`. Kit Delivery Loop
+3.10.0. Đợt chỉ gồm làn Claude; hàng làn thu (BT3, BT12, BT13, ZC7, ZC25, PL40…) đi qua phiên điều phối liên làn tới ZCode.
+
+| Dãy | Hàng (thứ tự) | Mốc | Ghi chú |
+|---|---|---|---|
+| LL | HT68 → ZC29 | MSD2 | HT68 sửa ca chập chờn rồi mới ghim lại ZC29; ZC29 đứng trên BT5 |
+| N1 | NG5 | MSD6 | đã qua Cổng 1.5; ghi cloud cần lời riêng của Mạnh |
+| U1 | GT6 → VH7 → VH5 | MSD3 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
+| P1 | HT27 → BT5 → BT6 → BT6b | MSD5, MSD3 | BT5 chờ ZC29 gộp |
+| P2 | FR1 → NK2 → HT11 → HT7 → VH3 | MSD1, MSD5 | chuẩn «tươi», «đủ» của vòng thu |
+| P3 | NG7 | MSD6 | nghỉ tới khi Mạnh trả lời ở thẻ khởi tạo |
+
+### Trước S1 (mọi thợ)
+1. Đọc hàng ở `docs/plan/lo-trinh.json` (câu giao, `bat_khi`, `vi_sao`, `vung`), ghi chú mốc MSD của hàng, `AGENTS.md`
+   (luật bất biến, phân làn, «Gọi tên việc») và `.claude/rules/` khớp tệp. Không hỏi lại điều đã chốt ở ROADMAP §3.
+2. Tên phiên `<dãy>.<mã> <tên ngắn> (<trạng thái>)`; tiêu đề PR `<type>(<scope>): <mã> <tên ngắn> (<slug>)`.
+3. Tiếng Việt. Trình duyệt: skill `ego-browser`; không dùng Chrome extension.
+
+### Máy, khoá, DB
+- Test chạm DB :5433 chỉ khi giữ khoá `s4`; không thì DB lượt trên M5 (`scripts/ci-test-local.mjs`). Lệnh dài hơn 60′ khởi
+  bằng `nohup setsid`, nhật ký ở `~/.local/share/onehub/cham/`.
+- `may_phu` (chấm s4 trên M5) chưa bật trong đợt này; `ghim_lai_chi_dau_hang_gop` chưa bật (kit 3.10.0 chưa vá lỗ «dãy vừa gộp»).
+- Cần migration mới → `yeu-cau khac --chan --noi-dung '{"tieu_de":"xin số migration","hang":"<mã>"}'`; không tự lấy số NNN.
+- DB local dùng chung với ZCode và launchd: không TRUNCATE/DROP bảng ngoài hàng mình.
+- SPL: nguồn gọi bằng mã S0x trong PR, commit, kênh. Tầng A không rời máy.
+
+### Làn
+- Tệp làn ZCode (khoá `bao_ve`) không sửa; lỗi tích hợp thật thì `yeu-cau cham-tep --tep …` nêu lý do. `docs/plan/lo-trinh.json`
+  chỉ giám sát sửa.
+- Lỗi của kit Delivery Loop → báo giám sát (`yeu-cau khac`), không tự sửa kit.
+
+### Gộp
+- Thợ không tự gộp trừ khi pha đợt ghi quyền tự merge. Điều kiện: `gh pr checks <số>` xanh TRỌN (kể cả check không bắt
+  buộc) trên merge ref + `bash scripts/pre-merge-check.sh <cây> --base origin/main` sạch + (Mạnh ký HOẶC hồ sơ T2
+  `machine-cleared`). T3 luôn phải Mạnh ký. Hàng có bước áp DB máy thu hay cloud: đọc hồ sơ áp trước khi gộp.
+- Gộp bằng `gh pr merge --merge --match-head-commit <sha>`, rồi `git -C ~/dev/onehub-invest pull --ff-only origin main`.
+- Hồ sơ cũ không ghim lại hàng loạt: chỉ ghim khi lưới trước-gộp của một PR gọi tên.
+
+### Chờ người
+Thợ đứng chờ người thì tự ghi `node <thư mục đợt>/loi/dieu-phoi.mjs yeu-cau can-nguoi --chan --noi-dung '{"tieu_de":"<cần gì>"}'`.
+Giám sát gom mọi quyết định cổng thành một bảng năm cột mỗi lần báo Mạnh.

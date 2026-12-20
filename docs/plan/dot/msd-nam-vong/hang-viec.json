@@ -1,0 +1,161 @@
+{
+  "dot": "msd-nam-vong",
+  "muc_tieu": "Năm vòng tự động hoá bắt đầu chạy: lượt chạy tra được bằng truy vấn, nguồn đo đúng bốn chuẩn, tin đổi giá vẫn là một tin, và danh bạ Người có trên Ops cloud",
+  "day": [
+    {
+      "id": "LL",
+      "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/zc29-job-step-gio"
+    },
+    {
+      "id": "N1",
+      "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/ng5-danh-ba-nguoi-len-cloud"
+    },
+    {
+      "id": "U1",
+      "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/gt6-doi-gia-cung-can"
+    },
+    {
+      "id": "P1",
+      "worktree": "/CHUA-CO-WORKTREE/P1"
+    },
+    {
+      "id": "P2",
+      "worktree": "/CHUA-CO-WORKTREE/P2"
+    },
+    {
+      "id": "P3",
+      "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/ng7-quy-trinh-moi-moi-gioi",
+      "nghi": true
+    }
+  ],
+  "hang": [
+    {
+      "ma": "HT68",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "LL",
+      "uu_tien": 1
+    },
+    {
+      "ma": "ZC29",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "LL",
+      "uu_tien": 2,
+      "sau": [
+        "HT68"
+      ]
+    },
+    {
+      "ma": "NG5",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "N1",
+      "uu_tien": 1
+    },
+    {
+      "ma": "GT6",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "U1",
+      "uu_tien": 1
+    },
+    {
+      "ma": "VH7",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "U1",
+      "uu_tien": 2,
+      "sau": [
+        "GT6"
+      ]
+    },
+    {
+      "ma": "VH5",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "U1",
+      "uu_tien": 3,
+      "sau": [
+        "VH7"
+      ]
+    },
+    {
+      "ma": "HT27",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P1",
+      "uu_tien": 1
+    },
+    {
+      "ma": "BT5",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P1",
+      "uu_tien": 2,
+      "sau": [
+        "HT27",
+        "ZC29"
+      ]
+    },
+    {
+      "ma": "BT6",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P1",
+      "uu_tien": 3,
+      "sau": [
+        "BT5"
+      ]
+    },
+    {
+      "ma": "BT6b",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P1",
+      "uu_tien": 4,
+      "sau": [
+        "BT6"
+      ]
+    },
+    {
+      "ma": "FR1",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P2",
+      "uu_tien": 1
+    },
+    {
+      "ma": "NK2",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P2",
+      "uu_tien": 2,
+      "sau": [
+        "FR1"
+      ]
+    },
+    {
+      "ma": "HT11",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P2",
+      "uu_tien": 3,
+      "sau": [
+        "NK2"
+      ]
+    },
+    {
+      "ma": "HT7",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P2",
+      "uu_tien": 4,
+      "sau": [
+        "HT11"
+      ]
+    },
+    {
+      "ma": "VH3",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P2",
+      "uu_tien": 5,
+      "sau": [
+        "HT7"
+      ]
+    },
+    {
+      "ma": "NG7",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P3",
+      "uu_tien": 1
+    }
+  ],
+  "ngoai_hang_merge": []
+}
