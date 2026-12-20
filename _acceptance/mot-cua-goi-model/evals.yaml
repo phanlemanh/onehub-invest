@@ -83,7 +83,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: config:executors.suite.pipeline_that
-    long_running: 90
+    long_running: 180
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật) không hồi quy khi nháp và bench đổi sang cửa. Khai riêng để lệnh trùng suite nhận long_running: lượt chấm 20/12 trên M5-4 vượt 30 phút mặc định và bị ngắt, không có kết quả"
     paths: [pipeline/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
