@@ -5,7 +5,9 @@ slug: do-mot-can-nha
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, script]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-20-do-mot-can-nha-design.md
 lo_trinh_ma: DO2
 ---
@@ -42,7 +44,7 @@ Thiết kế: `design_doc`. Không migration: dùng bảng có sẵn `eval_label
   `sale_offer_records`, `field_assertions` hay bảng danh bạ nào.
 - **AC-5** — Given tin sống gắn danh bạ và thẻ cặp đã duyệt, When chạy `do-hang-ngay.mjs --write`, Then có một dòng
   `do2-tach-nham` và một dòng `do2-gop-nham` ngày D. Tách nhầm: số cặp nghi tách hôm nay theo luật cùng toà, cùng loại tin,
-  cùng số phòng ngủ, lệch diện tích ≤ 1 m², lệch giá ≤ 3 %, không cùng khoá căn (ngưỡng chờ Hỏi-1 ở Cổng Phạm vi), đếm kèm
+  cùng số phòng ngủ, lệch diện tích ≤ 1 m², lệch giá ≤ 3 %, không cùng khoá căn (ngưỡng Hỏi-1, người chọn ở Cổng Phạm vi 21/12), đếm kèm
   ba phần theo người đăng: `cung_nguoi` (cùng băm SĐT), `khac_nguoi`, `chua_ro_nguoi` (thiếu băm một bên) — tổng ba phần bằng số
   cặp; tỉ lệ «Cùng căn» k/n trên thẻ nghi tách đã duyệt tuần này và tuần trước kèm Wilson, tách theo hai phần cùng, khác người. Hai tin mang đúng thông số của cặp ví dụ
   `offer_3cbed8a9ffbec502` / `offer_33cd107365c787fc` (cùng toà, cùng SĐT, 64,6 m², 2 PN, 3,57 tỷ, chỉ gắn toà) nằm trong
