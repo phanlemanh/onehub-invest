@@ -1,0 +1,394 @@
+#!/usr/bin/env node
+// do-danh-ba-nguoi-cloud.mjs — NG5 danh-ba-nguoi-len-cloud: lệnh đo sáu bảng Người trên đường sync-cloud (E7, E9).
+//
+//   DATABASE_URL=<DB thử oneinvest_*> node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho
+//       Lượt khô trên bản chép trọn DB máy thu, KHÔNG đường nào tới cloud (exec chặn mọi lời gọi): một lượt trọn chỉ trên sáu bảng Người
+//       (đọc + che + soát), so số dòng payload với câu đếm thẳng viết tay (theo bảng; parties theo nguồn × trạng thái; party_aliases
+//       theo kind), soát tên nguồn thô và cột, khoá json cấm (luật 6), giây pha đọc ≤ TRAN_DOC_GIAY; ngay sau, một lượt tăng dần trên sổ
+//       của lượt trọn (giữ trong bộ nhớ, không ghi bảng sổ) phải gửi 0 dòng; rồi đổi ba dòng trên DB thử (một người sang merged, rút
+//       một liên hệ, xoá một vai) → lượt tăng dần kế phải gửi đúng hai dòng và xoá đúng một khoá; khôi phục ba dòng và lượt tăng dần
+//       sau đó gửi 0; nạp tệp DDL cloud vào lược đồ tạm cùng DB, chép payload vào, in pg_total_relation_size từng bảng. DB không phải
+//       oneinvest_* → thoát 2 (lệnh ghi lên DB thử: ba dòng đổi rồi khôi phục, lược đồ tạm rồi xoá).
+//   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia
+//       (E9, chỉ trong lượt áp sau lời riêng của Mạnh) cùng hàm đếm nhóm ở máy thu (REPEATABLE READ READ ONLY) và cloud (mỗi câu là
+//       SELECT trong BEGIN READ ONLY); lệch ≤ số người mới ở máy thu sau giờ tạo mới nhất trên cloud cộng chênh hai lần đọc máy thu;
+//       leakGate của sync-cloud 0 vi phạm.
+//
+// Chỉ in số đếm, không in giá trị ô. Thoát 0 khớp, 1 lệch hay lỗi, 2 sai đích.
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import pg from "pg";
+
+import { MAU_COT_CAM_RE } from "../sync-cloud.mjs";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+
+/** Sáu bảng Người (cùng thứ tự BANG_NGUOI của sync-cloud; chép để phần thuần không đọc DB). */
+export const BANG = Object.freeze(["parties", "party_aliases", "party_roles", "party_contacts", "party_activity_stats", "party_activity_weeks"]);
+export const TRAN_DOC_GIAY = 60;
+
+/** Bí danh Người ở máy thu, viết tay trên bảng khung — KHÔNG đọc view 177, KHÔNG dùng LOCAL_ONLY_ROWS (đếm độc lập). */
+const BI_DANH_MAY_THU = `(SELECT kind, source FROM registry_aliases
+  WHERE object_key LIKE 'pty\\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt') AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03'))`;
+
+/** Câu đếm thẳng mỗi bảng ở máy thu: đúng tập dòng phải lên cloud. */
+export const SQL_DEM_THANG = Object.freeze({
+  parties: "SELECT count(*)::int AS n FROM parties",
+  party_aliases: `SELECT count(*)::int AS n FROM registry_aliases
+    WHERE object_key LIKE 'pty\\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt') AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')`,
+  party_roles: "SELECT count(*)::int AS n FROM party_roles",
+  party_contacts: "SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt'",
+  party_activity_stats: "SELECT count(*)::int AS n FROM party_activity_stats",
+  party_activity_weeks: "SELECT count(*)::int AS n FROM party_activity_weeks",
+});
+
+/** Ca đổi của E7: số dòng gửi / khoá xoá mong đợi theo bảng (bảng vắng = 0). */
+export const DOI_MONG = Object.freeze({ gui: { parties: 1, party_contacts: 1 }, xoa: { party_roles: 1 } });
+
+// ---- Phần thuần ----
+
+/** Đối tượng lồng → khoá phẳng «a.b». */
+export function phang(o, tien = "") {
+  const ra = {};
+  for (const [k, v] of Object.entries(o ?? {})) {
+    const kk = tien ? `${tien}.${k}` : k;
+    if (v && typeof v === "object") Object.assign(ra, phang(v, kk));
+    else ra[kk] = Number(v ?? 0);
+  }
+  return ra;
+}
+
+/** So hai bảng đếm (lồng được): mỗi khoá chênh quá `dungSai` thành một dòng, theo thứ tự khoá. */
+export function soBang(a, b, { dungSai = 0, nhan = null } = {}) {
+  const pa = phang(a), pb = phang(b);
+  const ra = [];
+  for (const k of [...new Set([...Object.keys(pa), ...Object.keys(pb)])].sort()) {
+    const x = pa[k] ?? 0, y = pb[k] ?? 0;
+    if (Math.abs(x - y) > dungSai) ra.push(nhan ? `${k}: ${nhan[0]} ${x} ≠ ${nhan[1]} ${y}` : `${k}: ${x} ≠ ${y}`);
+  }
+  return ra;
+}
+
+/** Đếm dòng payload (chuỗi JSON) theo nhóm. */
+export function demTheo(rows, khoa) {
+  const ra = {};
+  for (const r of rows ?? []) {
+    const k = khoa(JSON.parse(r));
+    ra[k] = (ra[k] ?? 0) + 1;
+  }
+  return ra;
+}
+
+/** Khoá json cấm (luật 6) ở mọi cấp của mọi ô đối tượng: «cột.khoá.khoá». */
+export function khoaJsonCam(rows, tien = "") {
+  const thay = new Set();
+  const di = (v, duong) => {
+    if (!v || typeof v !== "object") return;
+    for (const [k, w] of Object.entries(v)) {
+      const d = duong ? `${duong}.${k}` : k;
+      if (MAU_COT_CAM_RE.test(k)) thay.add(d);
+      di(w, d);
+    }
+  };
+  for (const r of rows ?? []) for (const [c, v] of Object.entries(JSON.parse(r))) {
+    if (MAU_COT_CAM_RE.test(c)) thay.add(tien ? `${tien}.${c}` : c);
+    di(v, tien ? `${tien}.${c}` : c);
+  }
+  return [...thay].sort();
+}
+
+const lay = (o, t) => Number(o?.[t] ?? 0);
+
+/** Ca đổi: lệch so DOI_MONG, mỗi bảng một dòng. */
+export function kiemDoi(doi) {
+  const ra = [];
+  for (const t of BANG) {
+    if (lay(doi.gui, t) !== lay(DOI_MONG.gui, t)) ra.push(`${t} gửi ${lay(doi.gui, t)}, mong ${lay(DOI_MONG.gui, t)}`);
+    if (lay(doi.xoa, t) !== lay(DOI_MONG.xoa, t)) ra.push(`${t} xoá ${lay(doi.xoa, t)}, mong ${lay(DOI_MONG.xoa, t)}`);
+  }
+  return ra;
+}
+
+/** Quyết định của lượt khô: danh sách lỗi có tên (rỗng = xanh). */
+export function kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc }) {
+  const loi = [];
+  for (const t of BANG) if (lay(payload, t) !== lay(thang, t)) loi.push(`${t}: payload ${lay(payload, t)} ≠ đếm thẳng ${lay(thang, t)}`);
+  if (tho) loi.push(`tên nguồn còn trong payload: ${tho}`);
+  if (cotCam.length) loi.push(`cột hay khoá cấm: ${cotCam.join(", ")}`);
+  if (giayDoc > TRAN_DOC_GIAY) loi.push(`pha đọc các bảng Người ${giayDoc.toFixed(1)}s > ${TRAN_DOC_GIAY}s`);
+  const khong = (nhan, r) => {
+    for (const t of BANG) {
+      if (lay(r.gui, t)) loi.push(`${nhan}: ${t} gửi ${lay(r.gui, t)}`);
+      if (lay(r.xoa, t)) loi.push(`${nhan}: ${t} xoá ${lay(r.xoa, t)}`);
+    }
+  };
+  khong("lượt tăng dần ngay sau", tangDan);
+  for (const l of kiemDoi(doi)) loi.push(`ca đổi: ${l}`);
+  khong("sau khôi phục", khoiPhuc);
+  return loi;
+}
+
+export const dongSo = (nhan, a, b) => `${nhan}: payload ${a} · đếm thẳng ${b} · ${a === b ? "khớp" : "LỆCH"}`;
+
+// ---- Hàm đếm nhóm, chạy được ở máy thu lẫn cloud ----
+
+/**
+ * Đếm nhóm của danh bạ Người (E9, cũng in ở E7). `query(sql)` trả mảng dòng. Máy thu: bí danh từ bảng khung (viết tay), liên hệ lọc
+ * kind 'sdt'; cloud: bảng party_aliases, party_contacts như đã nạp.
+ */
+export async function demNhom(query, { cloud }) {
+  const biDanh = cloud ? "party_aliases" : BI_DANH_MAY_THU;
+  const lienHe = cloud ? "party_contacts" : "(SELECT * FROM party_contacts WHERE kind = 'sdt')";
+  const ra = { nguoi: {}, biDanh: {}, taiKhoan: {} };
+  for (const r of await query("SELECT source, status, count(*)::int AS n FROM parties GROUP BY 1, 2")) ra.nguoi[`${r.source}·${r.status}`] = r.n;
+  for (const r of await query(`SELECT kind, count(*)::int AS n FROM ${biDanh} a GROUP BY 1`)) ra.biDanh[r.kind] = r.n;
+  for (const r of await query(`SELECT source, count(*)::int AS n FROM ${biDanh} a WHERE kind = 'tai_khoan_nguon' GROUP BY 1`)) ra.taiKhoan[r.source] = r.n;
+  ra.vai = (await query("SELECT count(*)::int AS n FROM party_roles"))[0].n;
+  ra.lienHe = (await query(`SELECT count(*)::int AS n FROM ${lienHe} c`))[0].n;
+  return ra;
+}
+
+// ---- --kho ----
+
+async function dbThu(client) {
+  const { rows } = await client.query("SELECT current_database() AS d");
+  return /^oneinvest_[a-z0-9_]+$/.test(rows[0].d) ? rows[0].d : null;
+}
+
+async function demThang(client) {
+  const ra = {};
+  await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+  try {
+    for (const [t, sql] of Object.entries(SQL_DEM_THANG)) ra[t] = (await client.query(sql)).rows[0].n;
+    ra.nhom = await demNhom(async (sql) => (await client.query(sql)).rows, { cloud: false });
+    ra.tatCaTaiKhoan = Object.fromEntries((await client.query(
+      `SELECT source, count(*)::int AS n FROM registry_aliases WHERE object_key LIKE 'pty\\_%' AND kind = 'tai_khoan_nguon' GROUP BY 1`,
+    )).rows.map((r) => [r.source, r.n]));
+  } finally {
+    await client.query("ROLLBACK");
+  }
+  return ra;
+}
+
+/** Ba dòng đổi trên DB thử, mỗi dòng giữ bản cũ để khôi phục. Trả { cu } hoặc ném khi DB không đủ dòng để đổi. */
+async function doiBaDong(client) {
+  const cu = {};
+  await client.query("BEGIN");
+  try {
+    const { rows: p } = await client.query(
+      `SELECT a.party_key, b.party_key AS vao FROM parties a JOIN parties b ON b.source = a.source AND b.party_key <> a.party_key
+       WHERE a.status = 'active' AND b.status = 'active' ORDER BY a.party_key, b.party_key LIMIT 1`,
+    );
+    const { rows: c } = await client.query(`SELECT id FROM party_contacts WHERE kind = 'sdt' AND retracted_at IS NULL ORDER BY id LIMIT 1`);
+    const { rows: v } = await client.query("SELECT row_to_json(r)::text AS j, id FROM party_roles r ORDER BY id LIMIT 1");
+    if (!p.length || !c.length || !v.length) throw new Error("DB thử thiếu dòng để đổi (cần hai người active cùng nguồn, một liên hệ SĐT chưa rút, một vai)");
+    cu.party = p[0].party_key;
+    cu.contact = c[0].id;
+    cu.role = v[0].j;
+    await client.query("UPDATE parties SET status = 'merged', merged_into = $2 WHERE party_key = $1", [p[0].party_key, p[0].vao]);
+    await client.query("UPDATE party_contacts SET retracted_at = now(), retract_reason = 'do-ng5-ca-doi' WHERE id = $1", [c[0].id]);
+    await client.query("ALTER TABLE party_roles DISABLE TRIGGER party_roles_chi_them_dong");
+    await client.query("DELETE FROM party_roles WHERE id = $1", [v[0].id]);
+    await client.query("ALTER TABLE party_roles ENABLE TRIGGER party_roles_chi_them_dong");
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  }
+  return cu;
+}
+
+async function khoiPhucBaDong(client, cu) {
+  await client.query("BEGIN");
+  try {
+    await client.query("UPDATE parties SET status = 'active', merged_into = NULL WHERE party_key = $1", [cu.party]);
+    await client.query("ALTER TABLE party_contacts DISABLE TRIGGER party_contacts_chi_them_dong");
+    await client.query("UPDATE party_contacts SET retracted_at = NULL, retract_reason = NULL WHERE id = $1", [cu.contact]);
+    await client.query("ALTER TABLE party_contacts ENABLE TRIGGER party_contacts_chi_them_dong");
+    await client.query("INSERT INTO party_roles OVERRIDING SYSTEM VALUE SELECT * FROM json_populate_record(NULL::party_roles, $1::json)", [cu.role]);
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  }
+}
+
+/** Nạp DDL cloud vào lược đồ tạm, chép payload, đo cỡ từng bảng (kể cả chỉ mục). */
+async function doCo(client, data, { tepDdl }) {
+  const s = `ng5k_${process.pid}`;
+  const ra = {};
+  await client.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
+  await client.query(`CREATE SCHEMA ${s}`);
+  try {
+    await client.query(`CREATE TABLE ${s}.ref_lookup (LIKE public.ref_lookup INCLUDING ALL)`);
+    const coVai = (await client.query(`SELECT count(*)::int AS n FROM pg_roles WHERE rolname IN ('anon', 'authenticated')`)).rows[0].n === 2;
+    const ddl = readFileSync(tepDdl, "utf8");
+    await client.query(`SET search_path TO ${s}`);
+    try {
+      await client.query(coVai ? ddl : ddl.replace(/^REVOKE[^;]*;/gm, ""));
+    } finally {
+      await client.query("RESET search_path");
+    }
+    for (const t of BANG) {
+      const rows = data.get(t) ?? [];
+      for (let i = 0; i < rows.length; i += 5000) {
+        await client.query(`INSERT INTO ${s}.${t} SELECT * FROM json_populate_recordset(NULL::${s}.${t}, $1::json)`, [`[${rows.slice(i, i + 5000).join(",")}]`]);
+      }
+      ra[t] = (await client.query(`SELECT pg_total_relation_size('${s}.${t}')::bigint AS b, (SELECT count(*)::int FROM ${s}.${t}) AS n`)).rows[0];
+    }
+  } finally {
+    await client.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
+  }
+  return ra;
+}
+
+const mb = (b) => (Number(b) / 1048576).toFixed(2);
+const tongBang = (r) => ({ gui: Object.fromEntries(BANG.map((t) => [t, r.soGui?.[t] ?? 0])), xoa: Object.fromEntries(BANG.map((t) => [t, r.soXoa?.[t] ?? 0])) });
+
+export async function chayKho({ client, out = console.log, err = console.error, sync = null, tepDdl = null } = {}) {
+  if (!(await dbThu(client))) {
+    err("do-danh-ba-nguoi-cloud --kho: chỉ chạy trên DB thử oneinvest_* (lệnh đổi ba dòng rồi khôi phục, dựng lược đồ tạm)");
+    return 2;
+  }
+  const sc = sync ?? (await import("../sync-cloud.mjs"));
+  // Bản chép DB máy thu trước lượt áp 177 chưa có view party_aliases: áp tệp migration thật lên DB thử (không bao giờ lên DB khác).
+  if (!(await client.query("SELECT to_regclass('party_aliases') IS NOT NULL AS ok")).rows[0].ok) {
+    await client.query(readFileSync(`${ROOT}${sc.MIGRATION_PARTY_ALIASES}`, "utf8"));
+    out(`DB thử chưa có view party_aliases — đã áp ${sc.MIGRATION_PARTY_ALIASES}`);
+  }
+  const { demThoDuLieu } = await import("../../scripts/do-ten-nguon-cloud.mjs");
+  const { docSourceNameEntries } = await import("../lib/source-name-entries.mjs");
+  const entries = await docSourceNameEntries(client);
+  const lan = (kieu, so) => sc.syncOnce({ local: client, exec: sc.execKho, log: () => {}, kho: true, sourceEntries: entries, fill: [...BANG], kieu, so });
+
+  const a = await lan("tron", { trangThai: "rong", bang: new Map() });
+  const thang = await demThang(client);
+  const so = { trangThai: "tot", tuDien: a.tuDien, tronNgay: null, bang: new Map([...a.bangSo].map(([t, b]) => [t, b.moi])) };
+  const b = await lan("tang-dan", so);
+
+  // Số đếm của payload (đã che, đã soát)
+  const payload = Object.fromEntries(BANG.map((t) => [t, a.soGui[t] ?? 0]));
+  for (const t of BANG) out(dongSo(t, payload[t], thang[t]));
+  const pNguoi = demTheo(a.data.get("parties"), (o) => `${o.source}·${o.status}`);
+  const pBiDanh = demTheo(a.data.get("party_aliases"), (o) => o.kind);
+  const pTaiKhoan = demTheo((a.data.get("party_aliases") ?? []).filter((r) => JSON.parse(r).kind === "tai_khoan_nguon"), (o) => o.source);
+  const lechNhom = soBang({ nguoi: pNguoi, biDanh: pBiDanh, taiKhoan: pTaiKhoan }, { nguoi: thang.nhom.nguoi, biDanh: thang.nhom.biDanh, taiKhoan: thang.nhom.taiKhoan }, { nhan: ["payload", "đếm thẳng"] });
+  for (const [k, n] of Object.entries(pNguoi).sort()) out(`  parties ${k}: payload ${n} · đếm thẳng ${thang.nhom.nguoi[k] ?? 0}`);
+  for (const [k, n] of Object.entries(pBiDanh).sort()) out(`  party_aliases ${k}: payload ${n} · đếm thẳng ${thang.nhom.biDanh[k] ?? 0}`);
+  for (const [k, n] of Object.entries(thang.tatCaTaiKhoan).sort()) out(`  tai_khoan_nguon ${k}: máy thu ${n} · lên cloud ${pTaiKhoan[k] ?? 0}`);
+  out(`người merged: ${Object.entries(thang.nhom.nguoi).filter(([k]) => k.endsWith("·merged")).reduce((s, [, n]) => s + n, 0)} · party_activity_stats ${thang.party_activity_stats} · party_activity_weeks ${thang.party_activity_weeks}`);
+
+  const tho = Object.values(demThoDuLieu(a.data, entries)).reduce((x, y) => x + y, 0);
+  const cotCam = [];
+  for (const t of BANG) {
+    for (const c of a.columns[t] ?? []) if (MAU_COT_CAM_RE.test(c)) cotCam.push(`${t}.${c}`);
+    for (const k of khoaJsonCam(a.data.get(t) ?? [], t)) if (!cotCam.includes(k)) cotCam.push(k);
+  }
+  const giayDoc = (a.timings.read ?? 0) + (a.timings.che ?? 0) + (a.timings.scan ?? 0);
+  let tongByte = 0, tongMe = 0;
+  for (const t of BANG) {
+    const rows = a.data.get(t) ?? [];
+    const byte = rows.reduce((s, r) => s + Buffer.byteLength(r), 0);
+    const me = sc.chunkRows(rows, sc.CHUNK_BYTES).length;
+    tongByte += byte;
+    tongMe += me;
+    out(`  payload ${t}: ${mb(byte)} MB · ${me} mẻ`);
+  }
+  out(`payload sáu bảng: ${mb(tongByte)} MB · ${tongMe} mẻ · tên nguồn thô còn ${tho} · cột/khoá cấm ${cotCam.length}`);
+  out(`pha đọc+che+soát các bảng Người ${giayDoc.toFixed(1)}s (trần ${TRAN_DOC_GIAY}s) · ${Object.entries(a.timings).map(([k, v]) => `${k} ${v.toFixed(1)}s`).join(" · ")}`);
+  const tangDan = tongBang(b);
+  out(`lượt tăng dần ngay sau: gửi ${Object.values(tangDan.gui).reduce((x, y) => x + y, 0)} · xoá ${Object.values(tangDan.xoa).reduce((x, y) => x + y, 0)}`);
+
+  // Ca đổi ba dòng → lượt tăng dần trên cùng sổ → khôi phục → lượt tăng dần phải về 0.
+  const cu = await doiBaDong(client);
+  let doi, khoiPhuc;
+  try {
+    doi = tongBang(await lan("tang-dan", so));
+  } finally {
+    await khoiPhucBaDong(client, cu);
+  }
+  for (const t of BANG) out(`  ca đổi ${t}: gửi ${doi.gui[t]} · xoá ${doi.xoa[t]}`);
+  khoiPhuc = tongBang(await lan("tang-dan", so));
+  out(`sau khôi phục: gửi ${Object.values(khoiPhuc.gui).reduce((x, y) => x + y, 0)} · xoá ${Object.values(khoiPhuc.xoa).reduce((x, y) => x + y, 0)}`);
+
+  const co = await doCo(client, a.data, { tepDdl: tepDdl ?? `${ROOT}${sc.DDL_NGUOI}` });
+  for (const t of BANG) out(`  cỡ trên khuôn cloud ${t}: ${mb(co[t].b)} MB (kể cả chỉ mục) · ${co[t].n} dòng`);
+  out(`cỡ sáu bảng trên khuôn cloud: ${mb(BANG.reduce((s, t) => s + Number(co[t].b), 0))} MB`);
+
+  const loi = kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc });
+  for (const l of lechNhom) loi.push(`nhóm ${l}`);
+  for (const t of BANG) if (co[t].n !== payload[t]) loi.push(`chép vào khuôn cloud ${t}: ${co[t].n} ≠ payload ${payload[t]}`);
+  for (const l of loi) err(`LỆCH ${l}`);
+  if (!loi.length) out("khớp: payload sáu bảng Người = đếm thẳng; 0 tên nguồn; 0 cột cấm; tăng dần 0 → hai dòng đổi + một khoá xoá → 0");
+  return loi.length ? 1 : 0;
+}
+
+// ---- --hai-phia ----
+
+export const cloudQuery = (exec) => async (sql) => exec(`BEGIN READ ONLY; ${sql}`);
+
+export async function chayHaiPhia({ client, cloud, exec, out = console.log, err = console.error, sync = null }) {
+  const sc = sync ?? (await import("../sync-cloud.mjs"));
+  const local = async (sql) => (await client.query(sql)).rows;
+  const docMay = async () => {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    try {
+      return await demNhom(local, { cloud: false });
+    } finally {
+      await client.query("ROLLBACK");
+    }
+  };
+  const may1 = await docMay();
+  const cl = await demNhom(cloud, { cloud: true });
+  const [{ moc }] = await cloud("SELECT max(created_at) AS moc FROM parties");
+  const may2 = await docMay();
+  const [{ n: moi }] = await local(`SELECT count(*)::int AS n FROM parties WHERE created_at > '${new Date(moc ?? 0).toISOString()}'::timestamptz`);
+  const chenh = soBang(may1, may2).length ? Math.max(...Object.entries(phang(may1)).map(([k, v]) => Math.abs(v - (phang(may2)[k] ?? 0)))) : 0;
+  const dungSai = moi + chenh;
+  out(`máy thu: ${JSON.stringify(phang(may2))}`);
+  out(`cloud: ${JSON.stringify(phang(cl))}`);
+  out(`dung sai ${dungSai} (người mới sau giờ tạo mới nhất trên cloud ${moi} · chênh hai lần đọc máy thu ${chenh})`);
+  const lech = soBang(may2, cl, { dungSai, nhan: ["máy thu", "cloud"] });
+  const leaks = await sc.leakGate(exec);
+  out(`leakGate: ${leaks.length} vi phạm`);
+  for (const l of leaks) lech.push(`leakGate: ${l}`);
+  for (const l of lech) err(`LỆCH ${l}`);
+  if (!lech.length) out("khớp: cloud = máy thu cùng giờ trong dung sai; leakGate 0");
+  return lech.length ? 1 : 0;
+}
+
+async function main() {
+  const a = process.argv.slice(2);
+  const { localTypes } = await import("../sync-cloud.mjs");
+  const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+  const client = new pg.Client({ connectionString: url, types: localTypes });
+  await client.connect();
+  try {
+    if (a.includes("--kho")) {
+      process.exitCode = await chayKho({ client });
+      return;
+    }
+    if (a.includes("--hai-phia")) {
+      const { mgmtExec } = await import("../sync-cloud.mjs");
+      const { readFile } = await import("node:fs/promises");
+      const { homedir } = await import("node:os");
+      const env = await readFile(`${homedir()}/.oneinvest/cloud.env`, "utf8");
+      const token = process.env.SUPABASE_MGMT_TOKEN ?? env.match(/SUPABASE_MGMT_TOKEN=(\S+)/)?.[1];
+      if (!token) throw new Error("thiếu SUPABASE_MGMT_TOKEN trong ~/.oneinvest/cloud.env");
+      const exec = mgmtExec(token);
+      process.exitCode = await chayHaiPhia({ client, cloud: cloudQuery(exec), exec });
+      return;
+    }
+    console.error("do-danh-ba-nguoi-cloud: cần --kho hoặc --hai-phia");
+    process.exitCode = 2;
+  } finally {
+    await client.end();
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(`do-danh-ba-nguoi-cloud: lỗi — ${e?.message ?? e}`);
+    process.exit(1);
+  });
+}

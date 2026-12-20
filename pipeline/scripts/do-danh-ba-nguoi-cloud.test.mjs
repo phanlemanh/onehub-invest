@@ -1,0 +1,99 @@
+// NG5 danh-ba-nguoi-len-cloud, phần thuần của lệnh đo E7/E9 (do-danh-ba-nguoi-cloud.mjs): so hai bảng đếm, ngưỡng lệch, quyết định
+// của lượt khô, ca đổi ba dòng, đếm payload theo nhóm, dòng in. Không DB.
+//   node --test pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs
+// Mỗi phép có chiều đỏ trên cùng dữ liệu; thông điệp ghim «NG5-AC-7 …» / «NG5-AC-8 …».
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  BANG,
+  DOI_MONG,
+  SQL_DEM_THANG,
+  TRAN_DOC_GIAY,
+  demTheo,
+  dongSo,
+  khoaJsonCam,
+  kiemDoi,
+  kiemKho,
+  phang,
+  soBang,
+} from "./do-danh-ba-nguoi-cloud.mjs";
+
+const j = (o) => JSON.stringify(o);
+
+test("NG5-AC-7 phang + soBang: lệch theo khoá phẳng, dung sai, khoá chỉ có một phía", () => {
+  const a = { nguoi: { "S03·active": 10, "S06·merged": 2 }, vai: 7 };
+  assert.deepEqual(phang(a), { "nguoi.S03·active": 10, "nguoi.S06·merged": 2, vai: 7 });
+  assert.deepEqual(soBang(a, structuredClone(a)), [])
+  const b = { nguoi: { "S03·active": 12, "S05·active": 1 }, vai: 7 };
+  assert.deepEqual(soBang(a, b), ["nguoi.S03·active: 10 ≠ 12", "nguoi.S05·active: 0 ≠ 1", "nguoi.S06·merged: 2 ≠ 0"]);
+  assert.deepEqual(soBang(a, b, { dungSai: 2 }), [], "dung sai 2 nuốt mọi chênh ≤ 2");
+  assert.deepEqual(soBang(a, b, { dungSai: 1 }), ["nguoi.S03·active: 10 ≠ 12", "nguoi.S06·merged: 2 ≠ 0"]);
+  assert.deepEqual(soBang(a, b, { nhan: ["máy thu", "cloud"] }).at(0), "nguoi.S03·active: máy thu 10 ≠ cloud 12");
+})
+
+test("NG5-AC-7 SQL_DEM_THANG: đủ sáu bảng Người, viết tay độc lập (không đọc view 177, không dùng LOCAL_ONLY_ROWS)", () => {
+  assert.deepEqual(Object.keys(SQL_DEM_THANG).sort(), [...BANG].sort());
+  assert.match(SQL_DEM_THANG.party_aliases, /FROM registry_aliases/, "NG5-AC-7 bí danh phải đếm trên bảng khung");
+  assert.doesNotMatch(SQL_DEM_THANG.party_aliases, /party_aliases/);
+  assert.match(SQL_DEM_THANG.party_aliases, /NOT \(kind = 'tai_khoan_nguon' AND source = 'S03'\)/);
+  assert.match(SQL_DEM_THANG.party_contacts, /kind = 'sdt'/);
+})
+
+test("NG5-AC-7 demTheo: đếm dòng payload theo nhóm (nguồn × trạng thái, kind)", () => {
+  const rows = [j({ source: "S03", status: "active" }), j({ source: "S03", status: "active" }), j({ source: "S06", status: "merged" })];
+  assert.deepEqual(demTheo(rows, (o) => `${o.source}·${o.status}`), { "S03·active": 2, "S06·merged": 1 });
+  assert.deepEqual(demTheo([], (o) => o.kind), {});
+})
+
+test("NG5-AC-7 khoaJsonCam: bắt khoá json cấm lồng sâu (ngày sinh, giới tính), bỏ qua khoá thường", () => {
+  const rows = [j({ id: 1, evidence: { rule: "a", ho_so: { ngay_sinh: "1990-01-01" } } }), j({ id: 2, evidence: { gioi_tinh: "nam" } }), j({ id: 3, evidence: null })];
+  const cam = khoaJsonCam(rows);
+  assert.ok(cam.some((k) => /ngay_sinh/.test(k)) && cam.some((k) => /gioi_tinh/.test(k)), `NG5-AC-7 khoá cấm không bị bắt: ${cam}`);
+  assert.deepEqual(khoaJsonCam([j({ id: 1, evidence: { rule: "so_tren_tin", offer: "x" } })]), []);
+})
+
+const XANH = () => ({
+  payload: Object.fromEntries(BANG.map((t) => [t, 5])),
+  thang: Object.fromEntries(BANG.map((t) => [t, 5])),
+  tho: 0,
+  cotCam: [],
+  giayDoc: 12.5,
+  tangDan: { gui: Object.fromEntries(BANG.map((t) => [t, 0])), xoa: Object.fromEntries(BANG.map((t) => [t, 0])) },
+  doi: { gui: { ...Object.fromEntries(BANG.map((t) => [t, 0])), parties: 1, party_contacts: 1 }, xoa: { ...Object.fromEntries(BANG.map((t) => [t, 0])), party_roles: 1 } },
+  khoiPhuc: { gui: Object.fromEntries(BANG.map((t) => [t, 0])), xoa: Object.fromEntries(BANG.map((t) => [t, 0])) },
+})
+
+test("NG5-AC-7 kiemKho: bản xanh 0 lỗi; mỗi điều kiện hỏng ra đúng một lỗi có tên", () => {
+  assert.deepEqual(kiemKho(XANH()), []);
+  const ca = [
+    [(x) => { x.payload.party_aliases = 4 }, /party_aliases: payload 4 ≠ đếm thẳng 5/],
+    [(x) => { x.tho = 3 }, /tên nguồn còn trong payload: 3/],
+    [(x) => { x.cotCam = ["party_contacts.evidence.ngay_sinh"] }, /cột hay khoá cấm: party_contacts.evidence.ngay_sinh/],
+    [(x) => { x.giayDoc = TRAN_DOC_GIAY + 0.1 }, /pha đọc các bảng Người/],
+    [(x) => { x.tangDan.gui.parties = 2 }, /lượt tăng dần ngay sau: parties gửi 2/],
+    [(x) => { x.tangDan.xoa.party_roles = 1 }, /lượt tăng dần ngay sau: party_roles xoá 1/],
+    [(x) => { x.doi.gui.party_aliases = 1 }, /ca đổi: party_aliases gửi 1, mong 0/],
+    [(x) => { x.doi.xoa.party_roles = 0 }, /ca đổi: party_roles xoá 0, mong 1/],
+    [(x) => { x.khoiPhuc.gui.party_roles = 1 }, /sau khôi phục: party_roles gửi 1/],
+  ];
+  for (const [pha, mau] of ca) {
+    const x = XANH();
+    pha(x);
+    const loi = kiemKho(x);
+    assert.equal(loi.length, 1, `NG5-AC-7 một hỏng ra ${loi.length} lỗi: ${loi.join(" | ")}`);
+    assert.match(loi[0], mau);
+  }
+})
+
+test("NG5-AC-7 kiemDoi + DOI_MONG: đúng hai dòng đổi (người gộp, liên hệ rút) và một khoá xoá (vai)", () => {
+  assert.deepEqual(DOI_MONG, { gui: { parties: 1, party_contacts: 1 }, xoa: { party_roles: 1 } });
+  assert.deepEqual(kiemDoi(XANH().doi), []);
+  const lech = kiemDoi({ gui: { parties: 1, party_contacts: 1, party_roles: 3 }, xoa: { party_roles: 1 } });
+  assert.deepEqual(lech, ["party_roles gửi 3, mong 0"]);
+})
+
+test("NG5-AC-7 dongSo: dòng in hai số cạnh nhau, có dấu khớp/lệch", () => {
+  assert.equal(dongSo("parties", 12, 12), "parties: payload 12 · đếm thẳng 12 · khớp");
+  assert.equal(dongSo("parties", 12, 13), "parties: payload 12 · đếm thẳng 13 · LỆCH");
+})
