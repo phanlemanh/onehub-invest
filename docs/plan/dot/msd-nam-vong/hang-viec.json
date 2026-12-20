@@ -112,22 +112,23 @@
       "ma": "FR1",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 1
+      "uu_tien": 3,
+      "sau": [
+        "HT27",
+        "HT11"
+      ]
     },
     {
       "ma": "NK2",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 2,
-      "sau": [
-        "FR1"
-      ]
+      "uu_tien": 1
     },
     {
       "ma": "HT11",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 3,
+      "uu_tien": 2,
       "sau": [
         "NK2"
       ]
@@ -138,7 +139,7 @@
       "day": "P2",
       "uu_tien": 4,
       "sau": [
-        "HT11"
+        "FR1"
       ]
     },
     {

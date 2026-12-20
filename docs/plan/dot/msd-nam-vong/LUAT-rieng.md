@@ -10,7 +10,7 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
 | N1 | NG5 | MSD6 | đã qua Cổng 1.5; ghi cloud cần lời riêng của Mạnh |
 | U1 | GT6 → VH7 → VH5 | MSD3 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
 | P1 | HT27 → BT5 → BT6 → BT6b | MSD5, MSD3 | BT5 chờ ZC29 gộp |
-| P2 | FR1 → NK2 → HT11 → HT7 → VH3 | MSD1, MSD5 | chuẩn «tươi», «đủ» của vòng thu |
+| P2 | NK2 → HT11 → FR1 → HT7 → VH3 | MSD1, MSD5 | chuẩn «tươi», «đủ» của vòng thu |
 | P3 | NG7 | MSD6 | nghỉ tới khi Mạnh trả lời ở thẻ khởi tạo |
 
 ### Trước S1 (mọi thợ)
