@@ -1,0 +1,131 @@
+{
+  "feature_plain": "Bộ công cụ nghiệm thu của kho chuyển từ bản cũ 2.37.0 sang bộ mới Delivery Loop 3.9.0, mọi lệnh kiểm vẫn đo đúng như cũ, kèm danh sách hồ sơ đã ký cần ghim lại sau khi gộp.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ khai kho dùng chợ gói mới và tắt đích danh sáu gói cũ; mọi cấu hình khác của kho giữ nguyên (settings.json)."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ chép lại nguyên byte các tệp kiểm mà CI dùng từ gói mới, không sửa tay tệp nào."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chứng trên máy chấm đã cài gói mới rằng lệnh kiểm giao diện chạy được và thước lộ trình không báo bản chép lệch."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ sửa sáu script kiểm của kho để trỏ chỗ cài gói mới; hai bộ test liên quan vẫn xanh."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ đổi tên lệnh cũ trong tài liệu đang dùng (AGENTS.md, ROADMAP mục 0); tài liệu lịch sử giữ chữ, liệt vào một danh sách có kiểm."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ xử hai hồ sơ đã ký từng hứa về chợ gói cũ đúng theo lời anh ở Hỏi-2, mỗi hồ sơ ghi một dòng sổ."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ ghi danh sách hồ sơ đã ký cần ghim lại sau gộp, kèm lý do từng hồ sơ và lệnh đo ra danh sách ấy."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-3",
+      "p": "Sẽ KHÔNG đổi nghĩa lệnh kiểm nào: chỉ đổi đoạn đường tới gói, máy chứng bằng phép thay chuỗi trên bản cũ."
+    },
+    {
+      "id": "AC-8",
+      "p": "Chặn gộp khi lưới kiểm trước gộp còn báo vi phạm nào ngoài chính hồ sơ này, hoặc bản đồ sản phẩm lệch."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không đổi tên khoá cấu hình sang tên tiếng Anh của bộ mới."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không bật khoá mới của bộ 3.x — để bước 8."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không ghim lại các hồ sơ trong danh sách — làm một làn sau gộp (bước 6)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không mở đợt MSD — bước 7."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không tự chạy lệnh cài gói trên máy — anh chạy (bước 5)."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không sửa tài liệu lịch sử: các mục ROADMAP đã chốt, tài liệu nghiên cứu, kế hoạch 2.34.0, gói đợt cam mẫu."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Độ phủ tính theo năm chỗ kho đọc bộ công cụ, mỗi chỗ đo ba mặt: nội dung, chạy được, không lan sang chỗ khác."
+    },
+    {
+      "i": 1,
+      "p": "Bảng dưới: mỗi hàng một chỗ, mỗi ô là tiêu chí đo mặt ấy."
+    },
+    {
+      "i": 2,
+      "p": "Cấu hình kho: nội dung ở AC-1 (chợ và gói), chạy được ở AC-10 (kiểm sau khi anh cài), không lan ở AC-1 (phần còn lại trùng cũ)."
+    },
+    {
+      "i": 3,
+      "p": "Tệp kiểm CI chép từ gói: nội dung ở AC-2 (trùng byte), chạy được ở AC-8 (lưới chạy trọn kho), không lan ở AC-2 (khuôn ô cơ hội, tệp cũ bỏ)."
+    },
+    {
+      "i": 4,
+      "p": "Lệnh kiểm trong cấu hình: nội dung ở AC-3 (chỉ đổi đường), chạy được ở AC-4 (chạy thật trên M5), không lan ở AC-3 (phép thay chuỗi)."
+    },
+    {
+      "i": 5,
+      "p": "Script kiểm của kho: nội dung và chạy được ở AC-5 (sáu script, hai bộ test) và AC-4 (thước lộ trình)."
+    },
+    {
+      "i": 6,
+      "p": "Tên lệnh trong tài liệu: nội dung ở AC-6, không lan ở AC-6 (danh sách lịch sử có kiểm)."
+    },
+    {
+      "i": 7,
+      "p": "Hồ sơ đã ký: nội dung ở AC-7 (hai hồ sơ hứa chợ cũ), chạy được ở AC-8, danh sách ghim lại ở AC-9."
+    },
+    {
+      "i": 8,
+      "p": "Điểm «CI không kéo bộ công cụ» đo chung với AC-1."
+    },
+    {
+      "i": 9,
+      "p": "Giả định: kiểm sau khi cài chỉ làm được trên từng máy sau bước 5; anh gửi kết quả trước gộp (AC-10)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Lệnh đo danh sách ghim lại và bảng danh sách cùng do phiên làm viết, tự so với nhau — đã thêm một tập đo độc lập và một bản phá thử."
+    },
+    {
+      "i": 1,
+      "p": "Sửa tiêu chí của một hồ sơ đã ký không có tiêu chí nào canh — đã mở rộng AC-3 phủ mọi tệp tiêu chí bị chạm, mỗi chỗ một dòng sổ."
+    },
+    {
+      "i": 2,
+      "p": "Danh sách tài liệu lịch sử giữ chữ do phiên tự soạn, không bị chặn — đã giới hạn trong bốn vùng lịch sử đã khai."
+    },
+    {
+      "i": 3,
+      "p": "Lưới trước gộp đòi sạch trong khi chính hồ sơ này chưa ký lúc chấm — đã lọc riêng dòng của chính hồ sơ, có ca đỏ thử; phần thử bằng hồ sơ giả để cho bộ công cụ."
+    },
+    {
+      "i": 4,
+      "p": "Điểm «CI không kéo bộ công cụ» chỉ là giả định — đã buộc AC-1 đọc cả dòng đo điểm ấy."
+    }
+  ]
+}

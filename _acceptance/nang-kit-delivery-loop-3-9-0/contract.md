@@ -53,6 +53,16 @@ Trục là năm chỗ kho đọc kit (bảng mục 1 của design doc) × «đo 
 K3 (CI không kéo kit) đo ở AC-1 cùng K1, K2.
 `[GIẢ ĐỊNH]` K6 chỉ đo được sau bước 5 trên từng máy; nó nằm ở AC-10 dưới dạng lệnh kiểm, kết quả Mạnh gửi trước gộp.
 
+## Đường đo
+
+Mỗi thước của ngưỡng trong `opportunity.md` một dòng: số đọc từ đâu · AC nào bảo đảm.
+
+- K1–K5 của `chuyen-kho.mjs` 3.9.0 đạt trên đầu nhánh · dòng K của lệnh `chuyen-kho.mjs --kho .` · AC-1 (K1–K3), AC-5 (K4), AC-6 (K5).
+- Tệp chép CI trùng byte 3.9.0 · phép so từng tệp với khối `INIT-CI-COPY-LIST` · AC-2.
+- `pre-merge-check.sh --base origin/main` sạch · dòng cuối của lưới bản 3.9.0 · AC-8.
+- `product-map.mjs --check` khớp · mã thoát và dòng in của lệnh · AC-8.
+- Danh sách hồ sơ cần ghim lại có trong hồ sơ · `docs/plan/nang-kit-3-9-0.md` khối danh sách bước 6 · AC-9.
+
 ## Out of scope
 
 - Đổi khoá config sang tên tiếng Anh của 3.4.0.
