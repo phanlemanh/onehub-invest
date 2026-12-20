@@ -75,6 +75,16 @@
       ]
     },
     {
+      "ma": "VH18",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "U1",
+      "uu_tien": 4,
+      "sau": [
+        "VH5",
+        "HT27"
+      ]
+    },
+    {
       "ma": "HT27",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P1",
