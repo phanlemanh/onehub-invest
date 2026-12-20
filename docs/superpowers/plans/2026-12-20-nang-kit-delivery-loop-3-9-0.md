@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0, mọi lệnh kiểm đo đúng như cũ, kèm danh sách hồ sơ cần ghim lại ở bước 6.
+**Goal:** Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0, mọi lệnh kiểm đo đúng như cũ, kèm bảng hồ sơ dùng đường kit cũ; bước 6 ghim lại khi lưới gọi tên, không ghim hàng loạt.
 
 **Architecture:** Năm chỗ kho đọc kit (settings, lớp chép CI, lệnh config, script kho, tên lệnh trong tài liệu) đổi theo luật «chép không sửa, đổi đường không đổi nghĩa». Mỗi tiêu chí có một probe trong `_acceptance/nang-kit-delivery-loop-3-9-0/probes/`, gọi qua khoá `executors.script.ht65_*`; probe in dòng `ok   HT65-AC-n …` / `FAIL …` và tự chạy chiều đỏ trên bản sao trong bộ nhớ hay thư mục tạm.
 
@@ -15,8 +15,9 @@
 - Tệp kit chép nguyên byte từ `AG39`, không sửa tay; lỗi kit gửi về kho `delivery-loop`.
 - Lệnh config và script chỉ đổi đoạn đường tới kit; `expected` của hồ sơ đã ký không đổi (Hỏi-1, Mạnh nhận khuyến nghị 20/12).
 - Chuỗi thay ở config: `marketplaces/acceptance-gate-kit/feature-loop/` → `marketplaces/delivery-loop/plugins/feature-loop/`.
-- Hỏi-2 (nhận khuyến nghị): `bat-dieu-phoi-cap-du-an` E1, E2, E3 và `lo-trinh-2310` E1 khai `status: not-run` + `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1`; `check-lo-trinh.sh` bước 1 đổi khoá gói sang `roadmap@delivery-loop`.
-- Hỏi-3 (nhận khuyến nghị): Mạnh cài sáu gói trên Mac mini và M5 sau Task 7, trước lượt chấm S4.
+- Hỏi-2 theo gói north star (Mạnh «Nhận cả gói» 20/12, sổ d-20261220T042906Z-15): `bat-dieu-phoi-cap-du-an` E1–E4 khai `status: not-run` + `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1`; `lo-trinh-2310/evals.yaml` KHÔNG sửa, chỉ thêm dòng sổ `revisit`; `check-lo-trinh.sh` bước 1 đổi khoá gói sang `roadmap@delivery-loop`.
+- Bước 5 chạy cùng lượt Cổng 1.5, trước Task 1 (sổ -18); lệnh ở `docs/plan/nang-kit-3-9-0.md` mục «Bước 5».
+- Bước 6 không ghim lại hàng loạt (sổ -17). Trong PR chỉ ghim lại `can-cung-tieu-chi-gom-tin-suy-ra` và `bat-dieu-phoi-cap-du-an`, một làn trên M5 SAU chữ ký Cổng Bằng chứng (sổ -16).
 - Phán của giám sát 20/12: KHÔNG đổi tên `ngoai_n_tu_dinh_tuyen`, `do_san_tren_nen` và không bật khoá mới nào của 3.x trong vòng này; bảng khoá ghi vào bước 8.
 - Không sửa chữ đã có của tài liệu lịch sử (`docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, `docs/plan/dot/dot0-cam-mau/**`, ROADMAP §3); chỉ được THÊM dòng có ngày.
 - Không chạy test chạm DB :5433 trên Mac mini. Không commit ở checkout chính. Không `--no-verify` trên M5.
@@ -24,8 +25,9 @@
 
 ## Review Focus
 
-1. Gói 3.9.0 chưa có ở máy chấm (M5 trước bước 5) → probe E2, E4 thoát 2/3 với thông điệp nêu bước 5, không in `ok` giả. Pin trong Task 2 và Task 7 bằng ca chạy với `AG39`/`HOME` trỏ thư mục rỗng.
-2. Hồ sơ đã ký có eval trỏ khoá config đổi đường nhưng không nằm trong bảng bước 6 → E9 tập độc lập bắt. Pin ở Task 6.
+1. Gói 3.9.0 vắng ở máy chạy probe (bước 5 hỏng hay máy mới) → probe E2, E4 thoát 2/3 với thông điệp nêu bước 5, không in `ok` giả. Pin trong Task 2 và Task 7 bằng ca chạy với `AG39`/`HOME` trỏ thư mục rỗng.
+2. Hồ sơ đã ký có eval trỏ khoá config đổi đường nhưng không nằm trong bảng «Hồ sơ dùng đường kit cũ» → E9 tập độc lập bắt. Pin ở Task 6.
+6. Con trỏ `superseded_by` chỉ được nhận khi HT65 đã có chữ ký người → lưới lúc chấm S4 báo `bat-dieu-phoi-cap-du-an` (`ho-so-thay-chua-ky`); đó là dòng của chính vòng theo AC-8, không gỡ bằng cách lùi lời hứa. Probe E7 không gọi `recheck-evidence` cho hồ sơ ấy; làn ghim lại sau chữ ký mới chứng chuỗi.
 3. `don-hex-tho.test.mjs` hôm nay tự bỏ ca ghim regex vì máy không còn 2.35.0; sau khi trỏ 3.9.0 ca này CHẠY thật → phải xanh (RE_HEX 3.9.0 trùng chữ). Pin ở Task 4 bằng việc đếm ca `skip` = 0 cho ca regex.
 4. `test-helpers.mjs` đổi `UI` sang `design-floor/dist/ui.mjs` của 3.9.0 → `reuse-plan.test.mjs` có thể khác kết quả. Task 4 chạy trọn `node --test scripts/design-floor/*.test.mjs`; đỏ thì dừng, báo giám sát (không sửa test cho khớp).
 5. Lưới 3.9.0 chặt hơn (luật xét lại C8, `t3_paths`) → Task 7 chạy `pre-merge-check.sh --base origin/main` bản đã chép trước khi đẩy.
@@ -75,7 +77,7 @@
 
 - [ ] **Step 1:** Viết `probes/lenh.mjs` theo `expected` của E3; phép thử thay chuỗi so từng dòng nền (`docTaiCommit(mergeBase(), …)`) sau thay với dòng nhánh, bỏ dòng khoá `ht65_*`; bản phá `doi-nghia`, `sot`.
 - [ ] **Step 2:** Chạy → FAIL «còn chuỗi cũ».
-- [ ] **Step 3:** `perl -pi -e 's#marketplaces/acceptance-gate-kit/feature-loop/#marketplaces/delivery-loop/plugins/feature-loop/#g'` trên hai tệp. Dòng sổ revisit theo khối `DEC-ID-RECIPE`: `type revisit`, `stage S3`, decision «Đổi đường lệnh kiểm sang bố cục Delivery Loop 3.9.0, không đổi phép đo — HT65 nang-kit-delivery-loop-3-9-0, Mạnh duyệt Hỏi-1 ngày 20/12», `revisit: "ghim lại ở bước 6"`.
+- [ ] **Step 3:** `perl -pi -e 's#marketplaces/acceptance-gate-kit/feature-loop/#marketplaces/delivery-loop/plugins/feature-loop/#g'` trên hai tệp. Dòng sổ revisit theo khối `DEC-ID-RECIPE`: `type revisit`, `stage S3`, decision «Đổi đường lệnh kiểm sang bố cục Delivery Loop 3.9.0, không đổi phép đo — HT65 nang-kit-delivery-loop-3-9-0, Mạnh duyệt Hỏi-1 ngày 20/12», `revisit: "ghim lại trong PR HT65, làn trên M5 sau chữ ký Cổng Bằng chứng"`.
 - [ ] **Step 4:** Chạy probe → `N dòng đổi` với N = 32 (+1 ở evals.yaml in riêng).
 - [ ] **Step 5:** Commit `fix(acceptance): HT65 … — lệnh kiểm trỏ bố cục delivery-loop`.
 
@@ -107,33 +109,34 @@
 - [ ] **Step 4:** Chạy probe → exit 0. `node scripts/product-map.mjs --root . --check` khớp (lo-trinh.json đổi thì sinh lại).
 - [ ] **Step 5:** Commit `docs: HT65 … — tên lệnh Delivery Loop trong tài liệu sống`.
 
-### Task 6: hai hồ sơ hứa chợ cũ và danh sách bước 6 (AC-7, AC-9, E7, E9)
+### Task 6: hai hồ sơ hứa chợ cũ và bảng hồ sơ dùng đường cũ (AC-7, AC-9, E7, E9)
 
 **Files:**
-- Modify: `_acceptance/bat-dieu-phoi-cap-du-an/evals.yaml` (E1–E3), `_acceptance/lo-trinh-2310/evals.yaml` (E1) + một dòng `revisit` mỗi `decisions.jsonl`
-- Create: `docs/plan/nang-kit-3-9-0.md` mục «Danh sách bước 6» (bảng `hồ sơ · lý do cũ`, khối ```` ```text ```` mở bằng dòng `LENH-DO-BUOC-6`)
+- Modify: `_acceptance/bat-dieu-phoi-cap-du-an/evals.yaml` (E1–E4) + một dòng `revisit` vào `decisions.jsonl` của nó
+- Modify: `_acceptance/lo-trinh-2310/decisions.jsonl` (một dòng `revisit`; `evals.yaml` giữ nguyên byte)
+- Modify: `docs/plan/nang-kit-3-9-0.md` — thêm mục «Hồ sơ dùng đường kit cũ» (bảng `hồ sơ · lý do`, khối ```` ```text ```` mở bằng dòng `LENH-DO-DUONG-CU`, câu «Bước 6 không ghim lại hàng loạt: hồ sơ trong bảng chỉ ghim lại khi lưới trước-gộp của một PR sau gọi tên nó.»)
 - Create: `probes/thay-the.mjs`, `probes/ghim-lai.mjs`; khoá `ht65_thay_the`, `ht65_ghim_lai`
 
 **Interfaces:**
-- Consumes: `khoaDoiDuong()` (Task 3), danh sách sáu script (Task 4).
+- Consumes: `khoaDoiDuong()` (Task 3), danh sách sáu script (Task 4), `mergeBase()`, `docTaiCommit()` (Task 1).
 
-- [ ] **Step 1:** Viết `probes/thay-the.mjs` theo `expected` của E7 (gọi `node scripts/recheck-evidence.cjs` bản 3.9.0 cho hai hồ sơ). Viết `probes/ghim-lai.mjs` theo `expected` của E9: rút lệnh ở khối `LENH-DO-BUOC-6`, chạy, so tập; tập độc lập = hồ sơ `signed-off|machine-cleared` có eval `cmd: config:<k>` với `k ∈ khoaDoiDuong()` ∪ hồ sơ có `evals.yaml` nền chứa chuỗi cũ ∪ hồ sơ có eval chạy một trong sáu script.
+- [ ] **Step 1:** Viết `probes/thay-the.mjs` theo `expected` của E7: đọc khối eval E1–E4 của `bat-dieu-phoi-cap-du-an` (bộ đọc theo dòng như `lib/workspace-record.cjs`), kiểm bốn thẻ trong design doc, so `lo-trinh-2310/evals.yaml` với `docTaiCommit(mergeBase(), …)`, chạy `config:executors.script.lo_trinh_static` (thoát 0), kiểm dòng sổ `revisit`. Viết `probes/ghim-lai.mjs` theo `expected` của E9: rút lệnh ở khối `LENH-DO-DUONG-CU`, chạy, so tập với bảng và với tập độc lập (hồ sơ `signed-off|machine-cleared` có eval `cmd: config:<k>` với `k ∈ khoaDoiDuong()` ∪ hồ sơ có `evals.yaml` nền chứa chuỗi cũ ∪ hồ sơ có eval chạy một trong sáu script).
 - [ ] **Step 2:** Chạy hai probe → FAIL.
-- [ ] **Step 3:** Thêm `status: not-run` + `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1` cho bốn eval; dòng `revisit` mỗi hồ sơ (khối `DEC-ID-RECIPE`). Viết lệnh đo bước 6 (lưới 3.9.0 `--stale-all` không `--base` trên đầu nhánh trừ tập đo trên `origin/main`, hợp với tập khoá lệnh) và bảng; mỗi dòng ghi lý do (`lệnh config đổi đường`, `script đổi đường`, `paths chạm scripts/** hay lib/**`).
+- [ ] **Step 3:** Thêm `status: not-run` + `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1` cho bốn eval (đúng khuôn `EVAL-THAY-BOI-TEMPLATE`, giữ `cmd`). Dòng `revisit` mỗi hồ sơ theo khối `DEC-ID-RECIPE`; dòng của `lo-trinh-2310` ghi: dòng `ok` của E1 nay in `roadmap@delivery-loop`, nghĩa «gói lộ trình bật ở cấp kho» giữ nguyên, `evals.yaml` không đổi. Viết lệnh đo và bảng; mỗi dòng ghi lý do (`lệnh config đổi đường`, `evals.yaml trỏ thẳng đường cũ`, `script đổi đường`).
 - [ ] **Step 4:** Chạy hai probe → exit 0.
-- [ ] **Step 5:** Commit `docs(plan): HT65 … — hai hồ sơ thay bởi HT65, danh sách ghim lại bước 6`.
+- [ ] **Step 5:** Commit `docs(plan): HT65 … — hai hồ sơ hứa chợ cũ, bảng hồ sơ dùng đường cũ`.
 
 ### Task 7: bước 5, sau gộp, bước 8, lưới và chạy mới (AC-4, AC-8, AC-10, E4, E8, E10)
 
 **Files:**
-- Modify: `docs/plan/nang-kit-3-9-0.md` — thêm mục «Bước 5» (lệnh cài sáu gói ở phạm vi kho cho Mac mini và M5; `kiem-ban-cai.mjs --may --ref v3.9.0`; `chuyen-kho.mjs --phien`; `git -C ~/dev/onehub-invest checkout -- .claude/settings.json` để trả checkout chính về byte; dòng chặn `@delivery-loop` cho worktree chấm M5), «Sau gộp» (gỡ dòng chặn `@delivery-loop` trong `settings.local.json` của checkout chính và mọi worktree, bỏ ép `--ag-root`), «Bước 8» (bảng khoá theo phán GS 20/12: nhóm 1 đổi tên hai khoá ghi hai tên cùng giá trị rồi bỏ tên cũ sau bước 6; nhóm 2 `repin_scope: diff`, `ghim_lai_chi_dau_hang_gop` (lúc mở MSD, sau khi lỗi «dãy vừa gộp» có cách gỡ), `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running`, `pre_push_premerge`, mỗi khoá đo trước và sau; nhóm 3 chưa bật: `may_phu` và mọi khoá chạm quyền gộp cần lời riêng của Mạnh, `suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`), và một dòng: lượt chấm 3.9.0 dừng ở `PENDING-JUDGMENT` khi còn mục mức vừa hay thấp, không có khoá tắt — hồ sơ ghim lại ở bước 6 đổi phán quyết vì lý do này không phải lỗi.
-- Modify: `docs/ROADMAP.md` — THÊM một dòng có ngày dưới mục 80 (không sửa chữ cũ): «20/12 GS phán bước 8 theo bảng ở `docs/plan/nang-kit-3-9-0.md`»; §2 as-built + §4 trạng thái HT65.
+- Modify: `docs/plan/nang-kit-3-9-0.md` — mục «Bước 5» đã có (viết trước Cổng 1.5); thêm «Sau gộp» (Mac mini: gỡ sáu dòng chặn `@delivery-loop` trong `settings.local.json` của checkout chính và mọi worktree còn mang chúng; M5: không gỡ gì, phạm vi kho bật gói; chạy `chuyen-kho.mjs --kho ~/dev/onehub-invest --phien` trên mỗi máy cho K6; bỏ ép `--ag-root`), «Bước 8» (bảng khoá theo phán GS 20/12, xếp theo thước north star của kit — ký→gộp trước, giờ máy sau: 1 `ghim_lai_chi_dau_hang_gop` (lúc mở MSD, sau khi lỗi «dãy vừa gộp» có cách gỡ), 2 `pre_push_premerge`, 3 `tep_chu_ho_so`, 4 `repin_scope: diff`, 5 `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running` (đo trước rồi bật), cuối cùng đổi tên hai khoá (ghi hai tên cùng giá trị rồi bỏ tên cũ); mỗi khoá đo trước và sau; chưa bật: `may_phu` và mọi khoá chạm quyền gộp cần lời riêng của Mạnh, `suites_from_ci` (trái vế «vẫn tin được»), `carry_inputs`, `duong_nen_doc_lai`; mặc-ký để Mạnh quyết riêng, đường mở: gửi hai lỗi so vùng và án lệ máy về kho kit, soạn `governance/autonomy.yaml` cho kho thành một hàng riêng Mạnh ký, kit vá xong thì bật thử cho loại câu ít bị chọn khác), và một dòng: lượt chấm 3.9.0 dừng ở `PENDING-JUDGMENT` khi còn mục mức vừa hay thấp, không có khoá tắt — hồ sơ ghim lại ở bước 6 đổi phán quyết vì lý do này không phải lỗi.
+- Modify: `docs/ROADMAP.md` — THÊM một dòng có ngày dưới mục 80 (không sửa chữ cũ): «20/12 Mạnh nhận gói soát north star: bước 6 không ghim lại hàng loạt (ghim khi lưới gọi tên), bước 5 chạy cùng lượt Cổng 1.5; GS phán bước 8 theo bảng ở `docs/plan/nang-kit-3-9-0.md`»; §2 as-built + §4 trạng thái HT65.
 - Create: `probes/chay-moi.sh`, `probes/luoi.mjs`; khoá `ht65_chay_moi`, `ht65_luoi`
 
 - [ ] **Step 1:** Viết `probes/chay-moi.sh` theo `expected` của E4 (thiếu `resolve-plugin.mjs` bố cục mới → exit 3 «chưa cài chợ delivery-loop trên máy này — bước 5»; bản phá `HOME` rỗng). Viết `probes/luoi.mjs` theo `expected` của E8 (hàm lọc dòng VIOLATION thuần, thử trên chuỗi mẫu).
-- [ ] **Step 2:** Chạy `probes/luoi.mjs` → exit 0. Chạy `probes/chay-moi.sh` trên Mac mini → exit 3 (chưa cài) — đúng kỳ vọng trước bước 5.
+- [ ] **Step 2:** Chạy `probes/luoi.mjs` → exit 0. Chạy `probes/chay-moi.sh` trên Mac mini → exit 0 (bước 5 đã chạy); ca `HOME` rỗng → exit 3.
 - [ ] **Step 3:** Viết ba mục tài liệu và dòng ROADMAP như trên.
-- [ ] **Step 4:** Chạy lại cả chín probe trên Mac mini (trừ chay-moi) → exit 0; `bash scripts/pre-merge-check.sh . --base origin/main` → chỉ dòng chờ ký của chính hồ sơ.
+- [ ] **Step 4:** Chạy lại cả chín probe trên Mac mini → exit 0; `bash scripts/pre-merge-check.sh . --base origin/main` → chỉ dòng của chính vòng: HT65 chờ ký, `can-cung-tieu-chi-gom-tin-suy-ra` cũ vì `evals.yaml` đổi đường, `bat-dieu-phoi-cap-du-an` `ho-so-thay-chua-ky`.
 - [ ] **Step 5:** Commit `docs(plan): HT65 … — bước 5, sau gộp, bảng khoá bước 8`; đẩy nhánh. Contract → `status: implemented`.
 
 ### Ngoài kho, cùng lượt (theo phán GS 20/12)
@@ -142,5 +145,6 @@
 
 ### Sau Task 7 (không phải task viết mã)
 
-- Mạnh chạy bước 5 trên hai máy theo `docs/plan/nang-kit-3-9-0.md`, gửi kết quả `kiem-ban-cai` và `chuyen-kho --phien`.
-- S4 trên M5 (worktree `ht65-cham` kéo đầu nhánh, giữ `settings.local.json` chặn `@delivery-loop`), ép `--ag-root` kit 2.37.0. Known limits của hồ sơ ghi dòng `PENDING-JUDGMENT` ở bước viết bằng chứng.
+- S4 trên M5 (worktree `ht65-cham` kéo đầu nhánh), ép `--ag-root` kit 2.37.0. Known limits của hồ sơ ghi dòng `PENDING-JUDGMENT` ở bước viết bằng chứng.
+- Cổng Bằng chứng (Mạnh ký).
+- Ngay sau chữ ký: một làn ghim lại trên M5 cho hai hồ sơ, `repin-lane.mjs --slug can-cung-tieu-chi-gom-tin-suy-ra --slug bat-dieu-phoi-cap-du-an --reason "HT65 đổi đường kit, hai hồ sơ PR sửa evals.yaml" --tran-phut 140 --write` (lượt ghim cuối của can-cung 109 phút, cộng 25%), chạy nohup + setsid, nhật ký ở `~/.local/share/onehub/cham/`. Xanh thì commit pin, chạy lưới `--base origin/main` → `clean`, mở PR, chờ CI xanh trọn, báo giám sát sha40.

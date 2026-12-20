@@ -51,6 +51,29 @@ Lệnh cài soạn sẵn trong `docs/plan/nang-kit-3-9-0.md` (Hỏi-3).
 trên đầu nhánh (lưới 3.9.0 theo `stale_scope: paths`, cộng hồ sơ có eval dùng khoá lệnh đổi đường). Bước 6 ghim lại các hồ
 sơ ấy một làn trên M5 sau khi gộp; vòng này không ghim lại hồ sơ nào khác ngoài chính nó.
 
+**Sửa sau Cổng Phạm vi (20/12, Mạnh «Nhận cả gói»).** Soát theo north star của kit (đích là gộp được, giờ máy và lượt
+gọi người sau chữ ký tính vào vòng) đổi ba chỗ ở trên:
+
+- Hai hồ sơ hứa chợ cũ: `bat-dieu-phoi-cap-du-an` có bốn eval chạy chung một lệnh (`bdp_settings`), nên thay cả bốn, không
+  chỉ E1–E3. `lo-trinh-2310` có bảy eval chạy chung lệnh `lo_trinh_static`, lệnh ấy vẫn thoát 0 sau khi bước 1 của
+  `check-lo-trinh.sh` đổi khoá gói, nên `evals.yaml` của nó giữ nguyên, chỉ thêm một dòng sổ (dòng `ok` của E1 nay in
+  `roadmap@delivery-loop`, nghĩa «gói lộ trình bật ở cấp kho» giữ nguyên).
+- Bước 6 không ghim lại hàng loạt. 111 hồ sơ (107 đã ký) dùng khoá lệnh đổi đường; lưới 3.9.0 có `--base` chỉ xét lại hồ sơ
+  mà PR chạm. Bảng ở `docs/plan/nang-kit-3-9-0.md` là hồ sơ tra cứu; mỗi hồ sơ trong bảng ghim lại khi lưới trước-gộp của
+  một PR sau gọi tên nó. Riêng hai hồ sơ mà PR này sửa `evals.yaml` (`can-cung-tieu-chi-gom-tin-suy-ra`,
+  `bat-dieu-phoi-cap-du-an`) ghim lại trong PR, một làn trên M5 sau chữ ký Cổng Bằng chứng (con trỏ thay thế chỉ được nhận
+  khi hồ sơ thay đã có chữ ký người).
+- Bước 5 chạy cùng lượt Cổng 1.5, trước khi viết mã.
+
+Bảng eval cũ → tiêu chí mới (bộ đọc của kit đòi hồ sơ thay tự nêu từng thẻ):
+
+| Eval cũ | Lời hứa cũ | Thay bởi |
+|---|---|---|
+| bat-dieu-phoi-cap-du-an/E1 | settings.json = nền 0103d246 + khoá `dieu-phoi@acceptance-gate-kit` | nang-kit-delivery-loop-3-9-0#AC-1 |
+| bat-dieu-phoi-cap-du-an/E2 | gói `dieu-phoi` có trong manifest chợ `acceptance-gate-kit` | nang-kit-delivery-loop-3-9-0#AC-1 |
+| bat-dieu-phoi-cap-du-an/E3 | tệp đổi ngoài hồ sơ ⊆ settings.json, config.yaml | nang-kit-delivery-loop-3-9-0#AC-1 |
+| bat-dieu-phoi-cap-du-an/E4 | bảy bản phá của cùng probe đỏ | nang-kit-delivery-loop-3-9-0#AC-1 |
+
 **Tài liệu lịch sử giữ chữ.** ROADMAP §3 các mục đã chốt, `docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, gói đợt
 `dot0-cam-mau` kể lại việc đã xảy ra bằng tên lệnh lúc ấy; đổi chữ là viết lại lịch sử. Các chỗ này vào danh sách «lịch sử,
 giữ nguyên» của hồ sơ, eval K5 so phần còn lại với danh sách ấy.

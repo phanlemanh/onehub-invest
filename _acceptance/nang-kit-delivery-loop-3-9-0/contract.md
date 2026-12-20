@@ -32,9 +32,9 @@ minh, tránh lỗi bộ giải HT41), chấm trên M5. Không đổi sản phẩ
 - AC-4: Given máy chấm đã cài chợ `delivery-loop` (bước 5), When chạy một lệnh design gate của config (khoá `executors.design.gate` trên một tệp giao diện sạch) và thước kho `check-lo-trinh.sh static` bước 6, Then design gate thoát 0 qua bộ giải ở bố cục mới, và bước «bản chép kit» (bước 6) so với gói 3.9.0 không báo tệp nào lệch.
 - AC-5: Given sáu script của kho từng trỏ kit cũ (`scripts/check-lo-trinh.sh`, `scripts/design-floor-vung.test.mjs`, `scripts/don-hex-tho.test.mjs`, `scripts/ui-standards/acceptance.mjs`, `scripts/glossary/acceptance.mjs`, `scripts/design-floor/test-helpers.mjs`), When quét `scripts/` và chạy `chuyen-kho.mjs`, Then K4 đạt, không tệp nào dưới `scripts/` còn chuỗi `acceptance-gate-kit` ngoài tệp chép của kit, và hai tệp test (`design-floor-vung.test.mjs`, `don-hex-tho.test.mjs`) xanh.
 - AC-6: Given K5 của `chuyen-kho.mjs`, When chạy trên đầu nhánh, Then mọi chỗ còn nhắc tên lệnh hay skill cũ nằm trong danh sách «lịch sử, giữ nguyên» của hồ sơ (`_acceptance/nang-kit-delivery-loop-3-9-0/lich-su-giu-nguyen.txt`, mỗi dòng `tệp:dòng`), mọi dòng danh sách thuộc tập lịch sử đã khai (`docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, `docs/plan/dot/dot0-cam-mau/**`, ROADMAP §3), và `AGENTS.md`, ROADMAP §0, trường `ghi_chu` đầu `docs/plan/lo-trinh.json` dùng tên mới.
-- AC-7: Given hai hồ sơ đã ký hứa nội dung chợ cũ (`bat-dieu-phoi-cap-du-an` E1–E3, `lo-trinh-2310` E1) và lời Mạnh ở Hỏi-2, When đọc `evals.yaml` của chúng, Then các eval ấy được xử lý đúng theo lời Mạnh (khuyến nghị: `status: not-run` cùng `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1`), mỗi hồ sơ có một dòng sổ `revisit` trỏ hồ sơ này, và `recheck-evidence.cjs` của 3.9.0 không báo VIOLATION cho hai hồ sơ.
+- AC-7: Given hai hồ sơ đã ký hứa nội dung chợ cũ (`bat-dieu-phoi-cap-du-an` E1–E4 chạy chung lệnh `bdp_settings`, `lo-trinh-2310` E1–E7 chạy chung lệnh `lo_trinh_static`) và lời Mạnh 20/12 «Nhận cả gói» (dòng sổ d-20261220T042906Z-15), When đọc `evals.yaml` và `decisions.jsonl` của chúng, Then cả bốn eval E1–E4 của `bat-dieu-phoi-cap-du-an` khai `status: not-run` cùng `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1` và design doc của hồ sơ này nêu bốn thẻ `bat-dieu-phoi-cap-du-an/E1`…`/E4`; `evals.yaml` của `lo-trinh-2310` trùng byte merge-base và lệnh `lo_trinh_static` thoát 0 trên đầu nhánh; mỗi hồ sơ có một dòng sổ `revisit` trỏ hồ sơ này.
 - AC-8: Given đầu nhánh, When chạy `bash scripts/pre-merge-check.sh . --base origin/main` (bản 3.9.0 đã chép) và `node scripts/product-map.mjs --root . --check`, Then lưới không in VIOLATION nào ngoài hồ sơ của chính vòng (lúc chấm hồ sơ này chưa ký, nên dòng của nó chỉ được là thiếu chữ ký hay verdict), và bản đồ báo khớp cả hai tệp. Sau chữ ký Cổng Bằng chứng, CI của PR chạy cùng lưới và phải ra `pre-merge-check: clean`.
-- AC-9: Given `docs/plan/nang-kit-3-9-0.md`, When chạy lệnh đo ghi trong mục «Danh sách bước 6», Then tập hồ sơ lệnh in trùng tập hồ sơ trong bảng của mục ấy, và mỗi hồ sơ trong bảng ghi lý do cũ. Lệnh đo là hợp của hai tập: hồ sơ đã ký mà lưới 3.9.0 (không `--base`, `stale_scope: paths`) báo cũ trên đầu nhánh nhưng không báo cũ trên `origin/main`, và hồ sơ đã ký có eval dùng một khoá lệnh đổi đường (AC-3) hay chạy một script đổi đường (AC-5).
+- AC-9: Given `docs/plan/nang-kit-3-9-0.md`, When chạy lệnh đo ghi trong mục «Hồ sơ dùng đường kit cũ», Then tập hồ sơ lệnh in trùng tập hồ sơ trong bảng của mục ấy, mỗi hồ sơ trong bảng ghi lý do, và mục nói rõ bước 6 không ghim lại hàng loạt: hồ sơ trong bảng chỉ ghim lại khi lưới trước-gộp của một PR sau gọi tên nó (lời Mạnh 20/12, dòng sổ d-20261220T042906Z-17). Lệnh đo là tập hồ sơ đã ký có eval dùng một khoá lệnh đổi đường (AC-3) hay chạy một script đổi đường (AC-5).
 - AC-10: Given `docs/plan/nang-kit-3-9-0.md`, When người ký đọc mục «Bước 5» và «Sau gộp», Then có lệnh cài sáu gói cho từng máy (Mac mini, M5) kèm lệnh kiểm `kiem-ban-cai.mjs --may --ref v3.9.0` và `chuyen-kho.mjs --phien`, cách trả `.claude/settings.json` của checkout chính về đúng byte sau lệnh cài, và bước gỡ dòng chặn `@delivery-loop` trong `settings.local.json` sau khi gộp (judgment).
 
 ## Coverage
@@ -48,7 +48,7 @@ Trục là năm chỗ kho đọc kit (bảng mục 1 của design doc) × «đo 
 | lệnh config | AC-3 | AC-4 | AC-3 (phép thử thay chuỗi) |
 | script kho | AC-5 (K4) | AC-5 (hai tệp test), AC-4 (check-lo-trinh bước 6) | — |
 | tên lệnh trong tài liệu | AC-6 (K5) | — | AC-6 (danh sách lịch sử) |
-| hồ sơ đã ký | AC-7 | AC-8 | AC-9 (danh sách bước 6) |
+| hồ sơ đã ký | AC-7 | AC-8 | AC-9 (bảng hồ sơ dùng đường cũ) |
 
 K3 (CI không kéo kit) đo ở AC-1 cùng K1, K2.
 `[GIẢ ĐỊNH]` K6 chỉ đo được sau bước 5 trên từng máy; nó nằm ở AC-10 dưới dạng lệnh kiểm, kết quả Mạnh gửi trước gộp.
@@ -61,13 +61,13 @@ Mỗi thước của ngưỡng trong `opportunity.md` một dòng: số đọc t
 - Tệp chép CI trùng byte 3.9.0 · phép so từng tệp với khối `INIT-CI-COPY-LIST` · AC-2.
 - `pre-merge-check.sh --base origin/main` sạch · dòng cuối của lưới bản 3.9.0 · AC-8.
 - `product-map.mjs --check` khớp · mã thoát và dòng in của lệnh · AC-8.
-- Danh sách hồ sơ cần ghim lại có trong hồ sơ · `docs/plan/nang-kit-3-9-0.md` khối danh sách bước 6 · AC-9.
+- Bảng hồ sơ dùng đường kit cũ có trong hồ sơ · `docs/plan/nang-kit-3-9-0.md` mục «Hồ sơ dùng đường kit cũ» · AC-9.
 
 ## Out of scope
 
 - Đổi khoá config sang tên tiếng Anh của 3.4.0.
 - Bật khoá mới của 3.x (`may_phu`, `repin_scope: diff`, `ghim_lai_chi_dau_hang_gop`, `suites_from_ci`) — bước 8.
-- Ghim lại các hồ sơ ở danh sách bước 6 — bước 6, một làn sau gộp.
+- Ghim lại hàng loạt các hồ sơ trong bảng của AC-9 — bỏ hẳn (lời Mạnh 20/12): mỗi hồ sơ ghim lại khi lưới của PR sau gọi tên nó. Riêng hai hồ sơ mà PR này sửa `evals.yaml` (`can-cung-tieu-chi-gom-tin-suy-ra`, `bat-dieu-phoi-cap-du-an`) ghim lại trong PR, một làn trên M5 sau chữ ký Cổng Bằng chứng.
 - Mở đợt MSD, gói đợt và LUAT của nó — bước 7.
 - Chạy lệnh cài gói trên máy — bước 5, Mạnh chạy.
 - Sửa tài liệu lịch sử (ROADMAP §3 các mục đã chốt, `docs/research/**`, kế hoạch 2.34.0, gói đợt `dot0-cam-mau`).
@@ -95,6 +95,12 @@ Một lượt chấm S4 trên M5, tối đa 3 round. Suite của kho chạy theo
   để AC-4 chạy thật trên M5 (máy chấm cần chợ `delivery-loop`). Worktree chấm vẫn chặn gói `@delivery-loop` bằng
   `settings.local.json` để lượt chấm chạy bằng 2.37.0. Lối khác: chấm trước khi cài, AC-4 khai giới hạn «không đo được ở máy
   chấm» và chỉ đo sau gộp.
+
+## Sửa sau Cổng Phạm vi
+
+- 20/12, Mạnh «Nhận cả gói» (soát theo north star của kit): AC-7 thay cả bốn eval của `bat-dieu-phoi-cap-du-an` và không sửa
+  `lo-trinh-2310`; AC-9 bỏ chiến dịch ghim lại hàng loạt; bước 5 dời lên cùng lượt Cổng 1.5. Bốn dòng sổ
+  d-20261220T042906Z-15 … -18. Hỏi-2 và Hỏi-3 dưới đây giữ nguyên chữ để đọc lại lịch sử.
 
 ## Known limits
 
