@@ -25,9 +25,12 @@ const manifest = JSON.parse(readFileSync(join(duong, "manifest.json"), "utf8"));
 const tenThuMuc = basename(duong);
 const phanTachTen = tenThuMuc.split("__");
 const nguonTuTen = phanTachTen.length >= 2 ? phanTachTen[1] : null;
+const cityTuTen = phanTachTen.length >= 1 ? phanTachTen[0] : null;
 const nguon = nguonTuTen;
 const khai = HOP_DONG.nguon[nguon];
-const cityKhai = phanTachTen[0];
+// 2012-4: city KHAI TRONG BẢNG (khai.city) là chuẩn so — tiền tố tên thư mục
+// chỉ giữ làm phép so phụ
+const cityKhai = khai ? khai.city : null;
 const lech = [];
 const dung = (nhom, ghiChu) => console.log(`ĐẠT  [${nhom}] ${ghiChu}`);
 
@@ -50,6 +53,8 @@ if (!khai) {
     lech.push(`manifest: source '${manifest.source}' không khớp tên nguồn từ tên thư mục '${nguonTuTen}'`);
   if (khai && manifest.city !== cityKhai)
     lech.push(`manifest: city '${manifest.city}' không khớp city khai trong bảng máy kiểm ('${cityKhai}')`);
+  if (khai && cityTuTen && manifest.city !== cityTuTen)
+    lech.push(`manifest: city '${manifest.city}' không khớp tiền tố city của tên thư mục ('${cityTuTen}')`);
   if (!khai.schemaVersions.includes(manifest.schemaVersion))
     lech.push(`manifest: schemaVersion ${manifest.schemaVersion} không nằm trong danh sách hợp lệ [${khai.schemaVersions.join(", ")}] của nguồn`);
   for (const f of manifest.files ?? []) {

@@ -154,7 +154,7 @@ for (const [tenCa, sua, kyVong] of CAC_CA) {
 }
 
 // 1712-4 mở lại lần 2: ba ca mới — city lệch bảng, metaEnum S08, payloadBatBuoc S09
-if (CO_SNAP_10) test("(3c) cấy city 'hcm' khác bảng ('vn') → từ chối gọi tên city", () => {
+test("(3c) cấy city 'hcm' khác bảng ('vn') → từ chối gọi tên city", { skip: !CO_SNAP_10 && "không có snapshot 10/12 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_10);
   try {
     const m = docManifest(tam); m.city = "hcm";
@@ -168,7 +168,7 @@ if (CO_SNAP_10) test("(3c) cấy city 'hcm' khác bảng ('vn') → từ chối 
 const SNAP_S08 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
   .filter((t) => t.startsWith("vn__s08-danh-muc__")).sort().pop() ?? "");
 
-if (SNAP_S08 && existsSync(join(SNAP_S08, "manifest.json"))) test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", () => {
+test("(3d) cấy meta.state lạ vào item S08 → từ chối gọi metaEnum", { skip: !SNAP_S08 && "không có snapshot S08 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_S08);
   try {
     const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
@@ -186,7 +186,7 @@ if (SNAP_S08 && existsSync(join(SNAP_S08, "manifest.json"))) test("(3d) cấy me
 const SNAP_S09 = join(KHO_MAY_THU, "vn", readdirSync(join(KHO_MAY_THU, "vn"))
   .filter((t) => t.startsWith("vn__s09-danh-ba__")).sort().pop() ?? "");
 
-if (SNAP_S09 && existsSync(join(SNAP_S09, "manifest.json"))) test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloadBatBuoc", () => {
+test("(3e) cấy payload thiếu data vào item S09 → từ chối gọi payloadBatBuoc", { skip: !SNAP_S09 && "không có snapshot S09 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_S09);
   try {
     const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
@@ -201,8 +201,22 @@ if (SNAP_S09 && existsSync(join(SNAP_S09, "manifest.json"))) test("(3e) cấy pa
   } finally { don(); }
 });
 
-test("(3b) đối chứng không-red: snapshot nguyên bản qua bộ kiểm vẫn thoát 0", () => {
-  if (!CO_SNAP_10) return;
+// 2012-4: ca cấy city lệch bảng — đổi CẢ tên thư mục lẫn manifest sang hcm
+test("(3f) cấy city 'hcm': đổi cả tên thư mục lẫn manifest → từ chối gọi 'city khai trong bảng'", () => {
+  const tamCha = join(tmpdir(), `bt3-hcm-${Math.random().toString(36).slice(2)}`);
+  mkdirSync(tamCha, { recursive: true });
+  const tam = join(tamCha, basename(SNAP_10).replace(/^vn__/, "hcm__"));
+  cpSync(SNAP_10, tam, { recursive: true });
+  const m = docManifest(tam); m.city = "hcm";
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify(m));
+  try {
+    const r = kiem(tam);
+    assert.notEqual(r.thoat, 0, "city hcm lệch bảng phải từ chối");
+    assert.ok(r.stdout.includes("city khai trong bảng"), `phải gọi 'city khai trong bảng':\n${r.stdout.slice(0, 400)}`);
+  } finally { rmSync(tamCha, { recursive: true, force: true }); }
+});
+
+test("(3b) đối chứng không-red: snapshot nguyên bản qua bộ kiểm vẫn thoát 0", { skip: !CO_SNAP_10 && "không có snapshot 10/12 trên máy" }, () => {
   const { tam, don } = banChep(SNAP_10);
   try {
     const r = kiem(tam);
