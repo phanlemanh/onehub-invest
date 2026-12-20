@@ -1,0 +1,107 @@
+// GT6 doi-gia-cung-can AC-2, AC-3: bước gộp đổi giá chạy sau gom hai tầng. Ma trận viết trước, một assert kết quả mỗi ô.
+// Bài mẫu đi đúng đường của transform bước 2–3 (docBaiS03 → nhanBaiS03 → suyLoaiBaiS03 → giá/m²), như test GT5: không gán tay trường
+// nào bộ gom đọc. Chữ viết ngắn theo dạng bài thật (kho công khai: không chép chữ bài vào test).
+import { test } from "node:test";
+import { strict as assert } from "node:assert";
+import { gomHaiTang, gomDoiGia } from "../lib/gom-tin-hai-tang.mjs";
+import { dungTuDien } from "../lib/gom-tin-phan-khu.mjs";
+import { gatSo, docBaiS03, nhanBaiS03, suyLoaiBaiS03, lyDoGiaPhiLy } from "../transform-zalo.mjs";
+
+const TD = dungTuDien([
+  { du_an: "16", name: "The Origami", aliases: [], bi_danh: ["ori"] },
+  { du_an: "16", name: "The Rainbow", aliases: [], bi_danh: ["rb"] },
+]);
+let n = 0;
+const ngayIso = (ngay) => new Date(Date.UTC(2026, 10, ngay, 8)).toISOString();
+
+function docThat(text) {
+  const { chu, pr } = docBaiS03(text);
+  const nhan = nhanBaiS03(chu);
+  if (nhan) throw new Error(`bài mẫu không tới bước gom (nhãn dạng bài «${nhan}»): ${text}`);
+  suyLoaiBaiS03(pr, chu, {});
+  if (!pr.kind) throw new Error(`bài mẫu không tới bước gom (không ra loại tin): ${text}`);
+  if (lyDoGiaPhiLy(pr)) throw new Error(`bài mẫu không tới bước gom (giá phi lý): ${text}`);
+  if (!pr.pricePerm2Vnd && pr.priceVnd && pr.areaM2) pr.pricePerm2Vnd = Math.round(pr.priceVnd / pr.areaM2);
+  if (pr.priceVnd == null && pr.pricePerm2Vnd == null) throw new Error(`bài mẫu không tới bước gom (không có giá): ${text}`);
+  return pr;
+}
+function bai(text, { sender = "u1", ngay = 1 } = {}) {
+  return { ...docThat(text), post: { post_id: `p${String(++n).padStart(4, "0")}`, posted_at: ngayIso(ngay), sender_id: sender, text } };
+}
+const OPTS = { tuDien: TD, gatSo };
+const gt5 = (ds) => gomHaiTang(ds, OPTS);
+const gt6 = (ds) => gomDoiGia(gomHaiTang(ds, OPTS), OPTS);
+/** Bài một giá A, bài hai giá B (ngày sau); `mau` có chỗ «{gia}». */
+const cap = (mauA, mauB = mauA, oB = {}) => [bai(mauA.replace("{gia}", "3,2 tỷ")), bai(mauB.replace("{gia}", "3,0 tỷ"), { ngay: 5, ...oB })];
+
+// ---- AC-2 năm ô chỉ khác giá theo lớp mã ----
+const O_LOP = [
+  ["toa-can", "Bán căn Origami S1.06 2pn 69m2 giá {gia}", 1],
+  ["toa-so-dai", "Bán căn Origami S1006 2pn 69m2 giá {gia}", 1],
+  ["toa-hoac-ma-tin", "Bán căn Origami mã VH1234 2pn 69m2 giá {gia}", 1],
+  ["toa", "Bán căn Origami toà S10 2pn 69m2 giá {gia}", 2],
+  ["không mã", "Bán căn Origami 2pn 69m2 giá {gia}", 2],
+];
+for (const [o, mau, mong] of O_LOP) {
+  test(`GT6-AC-2 chỉ khác giá, mã ${o} → ${mong} tin`, () => {
+    const ds = cap(mau);
+    assert.equal(gt5(ds).length, 2, `ô ${o}: GT5 phải ra hai tin (giá trong khoá) — bài mẫu không đúng ô`);
+    assert.equal(gt6(ds).length, mong, `GT6-AC-2 ô ${o}: mong ${mong} tin`);
+  });
+}
+
+// ---- AC-2 sáu ô khác giá cộng một trường có ở cả hai bên → 2 tin ----
+const BASE = "Bán căn Origami S1.06 2pn 69m2 giá {gia}";
+const O_THEM = [
+  ["loại", BASE, "Cho thuê căn Origami S1.06 2pn 69m2 giá 15tr", {}],
+  ["số phòng", BASE, "Bán căn Origami S1.06 3pn 69m2 giá {gia}", {}],
+  ["diện tích", BASE, "Bán căn Origami S1.06 2pn 75m2 giá {gia}", {}],
+  ["phân khu", BASE, "Bán căn Rainbow S1.06 2pn 69m2 giá {gia}", {}],
+  ["tập mã", BASE, "Bán căn Origami S1.07 2pn 69m2 giá {gia}", {}],
+  ["người", BASE, BASE, { sender: "u9" }],
+];
+for (const [o, a, b, oB] of O_THEM) {
+  test(`GT6-AC-2 khác giá cộng khác ${o} → 2 tin`, () => assert.equal(gt6(cap(a, b, oB)).length, 2, `GT6-AC-2 ô khác ${o}: mong 2 tin`));
+}
+
+// ---- AC-2 ba ô thiếu một trường ở một bên (Hỏi-5: bằng nhau hoặc thiếu một bên) → 1 tin ----
+const O_THIEU = [
+  ["phân khu", "Bán căn S1.06 2pn 69m2 giá {gia}"],
+  ["số phòng", "Bán căn Origami S1.06 69m2 giá {gia}"],
+  ["diện tích", "Bán căn Origami S1.06 2pn giá {gia}"],
+];
+for (const [o, b] of O_THIEU) {
+  test(`GT6-AC-2 khác giá, thiếu ${o} một bên → 1 tin`, () => {
+    const ds = cap(BASE, b);
+    assert.equal(gt5(ds).length, 2, `ô thiếu ${o}: GT5 phải ra hai tin`);
+    assert.equal(gt6(ds).length, 1, `GT6-AC-2 ô thiếu ${o}: mong 1 tin`);
+  });
+}
+
+// ---- AC-3 trục cộng diện tích (Hỏi-2: chỉ cùng tầng ra một tin) ----
+const TRUC = (tang) => `Bán căn Origami trục S1xx06${tang ? ` tầng ${tang}` : ""} 2pn 69m2 giá {gia}`;
+test("GT6-AC-3 bài mẫu trục đọc ra tầng", () => assert.equal(bai(TRUC(12).replace("{gia}", "3 tỷ")).floor != null, true, "bộ đọc phải ra tầng"));
+test("GT6-AC-3 cùng tầng → 1 tin", () => assert.equal(gt6(cap(TRUC(12))).length, 1, "GT6-AC-3 cùng tầng: mong 1 tin"));
+test("GT6-AC-3 khác tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRUC(15))).length, 2, "GT6-AC-3 khác tầng: mong 2 tin"));
+test("GT6-AC-3 thiếu tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng: mong 2 tin"));
+test("GT6-AC-3 thiếu tầng một bên → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng một bên: mong 2 tin"));
+
+// ---- Review Focus ----
+// Tin vắng diện tích đứng đầu cụm: không lấp trường thì cụm giữ «vắng», nhận cả 69 lẫn 75 (bắc cầu).
+test("GT6 RF-1 ba tin dt vắng, 69, 75 cùng mã → 2 tin (không bắc cầu)", () => {
+  const ds = [bai("Bán căn Origami S1.06 2pn giá 3,2 tỷ"), bai(BASE.replace("{gia}", "3,1 tỷ"), { ngay: 3 }),
+    bai("Bán căn Origami S1.06 2pn 75m2 giá 3,0 tỷ", { ngay: 5 })];
+  assert.equal(gt5(ds).length, 3, "RF-1: GT5 phải ra ba tin");
+  assert.equal(gt6(ds).length, 2, "GT6 RF-1: mong 2 tin");
+});
+test("GT6 RF-5 «s1.06» và «S1.06» khác giá → 1 tin", () =>
+  assert.equal(gt6(cap("Bán căn Origami s1.06 2pn 69m2 giá {gia}", BASE)).length, 1, "GT6 RF-5: mong 1 tin"));
+test("GT6 tin gộp: bài sắp theo ngày, doiGia true, banChu cộng dồn", () => {
+  const [t] = gt6(cap(BASE));
+  assert.deepEqual([t.doiGia, t.banChu, t.items.map((x) => x.priceVnd)], [true, 2, [3.2e9, 3.0e9]]);
+});
+test("GT6 tin không mã đầy đủ giữ nguyên object GT5", () => {
+  const tin = gt5(cap(O_LOP[3][1]));
+  const ra = gomDoiGia(tin, OPTS);
+  assert.ok(ra.every((t) => tin.includes(t) && t.doiGia === false), "tin không đổi phải là chính object GT5");
+});

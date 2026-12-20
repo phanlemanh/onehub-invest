@@ -18,14 +18,14 @@
 // Dạng bài (GT8): transform đọc nhãn `nhanBaiS03` trước bước gom và loại bài rổ hàng, bảng giá quảng cáo, bài tìm khỏi mảng bài
 //   đã đọc; hàm gom không đọc nhãn dạng bài nào (vòng 5: trường `dangBai` cũ không bộ ghi nào sinh, đã gỡ).
 import { normText } from "./norm-text.mjs";
-import { maMoi } from "./gom-tin-ma.mjs";
+import { maMoi, lopMa, MA_DAY_DU } from "./gom-tin-ma.mjs";
 import { tapPhanKhu } from "./gom-tin-phan-khu.mjs";
 
 const NGAY = 86_400_000;
 const TRUONG = ["pn", "dt", "pk", "ma"]; // trường có thể vắng của khoá tầng hai
 
 const thoiDiem = (p) => (p.posted_at == null ? Number.POSITIVE_INFINITY : new Date(p.posted_at).getTime());
-const sapBai = (a, b) => thoiDiem(a.post) - thoiDiem(b.post) || String(a.post.post_id).localeCompare(String(b.post.post_id));
+export const sapBai = (a, b) => thoiDiem(a.post) - thoiDiem(b.post) || String(a.post.post_id).localeCompare(String(b.post.post_id));
 
 /**
  * Người đăng của một bài: `sender:<id>` (chuỗi rỗng coi như vắng) → `phone:<sđt đầu trong bài>` → null.
@@ -152,5 +152,60 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
   }
   ra.push(...gop.values());
   for (const t of ra) t.items.sort(sapBai);
+  return ra.sort((a, b) => sapBai(a.items[0], b.items[0]));
+}
+
+/**
+ * GT6 doi-gia-cung-can: gộp các tin GT5 cùng người, cùng loại, cùng tập mã có mã căn đầy đủ, BỎ giá khỏi điều kiện (thiết kế §2.1–2.2).
+ * Chạy SAU gomHaiTang khi công tắc `gom-tin:doi-gia` bật. Mỗi tin GT5 có hồ sơ tính từ mọi bài của nó:
+ *   - nguoi của bài đầu; loai của bài đầu; ma = hợp mã như tầng một GT5 (maMoi(gatSo(chữ)) ∪ unit viết HOA);
+ *   - pn, dt, pk (tập phân khu) = giá trị có mặt duy nhất của các bài — hai giá trị khác nhau là xung, tin đứng nguyên;
+ *   - tang (it.floor) cùng luật, nhưng tầng xung chỉ làm tầng thành vắng (chỉ lớp trục đọc tầng).
+ * Tin đủ điều kiện: có mã lớp MA_DAY_DU (Hỏi-1), hoặc mã lớp `toa-truc` kèm tầng (Hỏi-2: trục chỉ bỏ giá khi cùng tầng).
+ * Nhóm theo `nguoi|loai|ma`, thêm `|tang` khi chỉ có trục. Trong nhóm gộp tham lam theo bài neo: tin vào cụm đầu tiên mà mỗi trường
+ * pn, dt, pk hoặc vắng một bên hoặc bằng nhau (Hỏi-5); cụm nhận tin thì lấp trường còn thiếu, nên không bắc cầu A~B~C khi A≁C.
+ * @param {Array<{items: object[], banChu: number}>} tinGt5 kết quả gomHaiTang
+ * @param {{ tuDien: Array<{cum: string, khoa: string}>, gatSo: (t: string) => string }} opts
+ * @returns {Array<{items: object[], banChu: number, doiGia: boolean}>} tin không đổi giữ nguyên object (thêm doiGia: false)
+ */
+export function gomDoiGia(tinGt5, { tuDien, gatSo }) {
+  if (typeof gatSo !== "function") throw new Error("gomDoiGia: thiếu gatSo");
+  const motGiaTri = (vs) => { const u = [...new Set(vs.filter((v) => v != null))]; return u.length > 1 ? { xung: true } : { v: u[0] ?? null }; };
+  const hoSo = (t) => {
+    const dau = t.items[0];
+    const nguoi = nguoiDang(dau, dau.post) ?? `bai:${dau.post.post_id}`;
+    const ma = [...new Set(t.items.flatMap((it) => [...maMoi(gatSo(it.post.text ?? "")), ...(it.unit ? [String(it.unit).toUpperCase()] : [])]))].sort();
+    const pn = motGiaTri(t.items.map((it) => it.bedrooms ?? null));
+    const dt = motGiaTri(t.items.map((it) => it.areaM2 ?? null));
+    const pk = motGiaTri(t.items.map((it) => { const x = tapPhanKhu(it.post.text ?? "", tuDien); return x.length ? x.join(",") : null; }));
+    const tang = motGiaTri(t.items.map((it) => it.floor ?? null));
+    const lop = new Set(ma.map(lopMa));
+    const coDu = [...lop].some((l) => MA_DAY_DU.has(l));
+    const truc = !coDu && lop.has("toa-truc") && !tang.xung && tang.v != null;
+    const duDieuKien = (coDu || truc) && !pn.xung && !dt.xung && !pk.xung && !nguoi.startsWith("bai:");
+    return duDieuKien ? { khoa: [nguoi, dau.kind ?? "?", ma.join(","), ...(truc ? [tang.v] : [])].join("|"), f: { pn: pn.v, dt: dt.v, pk: pk.v } } : null;
+  };
+  const nhom = new Map();
+  const ra = [];
+  for (const t of tinGt5) {
+    const h = hoSo(t);
+    if (!h) { t.doiGia = false; ra.push(t); continue; }
+    nhom.set(h.khoa, [...(nhom.get(h.khoa) ?? []), { t, f: h.f }]);
+  }
+  const TRUONG_CUM = ["pn", "dt", "pk"];
+  for (const ds of nhom.values()) {
+    ds.sort((a, b) => sapBai(a.t.items[0], b.t.items[0]));
+    const cum = [];
+    for (const x of ds) {
+      const c = cum.find((c) => TRUONG_CUM.every((k) => c.f[k] == null || x.f[k] == null || c.f[k] === x.f[k]));
+      if (!c) { cum.push({ f: { ...x.f }, tin: [x.t] }); continue; }
+      for (const k of TRUONG_CUM) if (c.f[k] == null) c.f[k] = x.f[k]; // lấp trường: chặn bắc cầu (RF-1)
+      c.tin.push(x.t);
+    }
+    for (const c of cum) {
+      if (c.tin.length === 1) { c.tin[0].doiGia = false; ra.push(c.tin[0]); continue; }
+      ra.push({ items: c.tin.flatMap((t) => t.items).sort(sapBai), banChu: c.tin.reduce((n, t) => n + t.banChu, 0), doiGia: true });
+    }
+  }
   return ra.sort((a, b) => sapBai(a.items[0], b.items[0]));
 }
