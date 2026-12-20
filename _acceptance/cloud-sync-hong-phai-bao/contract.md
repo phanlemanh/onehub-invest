@@ -1,0 +1,118 @@
+---
+schema_version: 1
+feature: Lượt đồng bộ cloud hỏng quá N lần mỗi giờ thì check-freshness đỏ và chủ kho được báo
+slug: cloud-sync-hong-phai-bao
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli]
+status: approved
+approved_by:
+approved_at:
+veto_state: mo
+veto_opened_at: 2026-12-20T15:33:51Z
+design_doc: docs/superpowers/specs/2026-12-20-cloud-sync-hong-phai-bao-design.md
+---
+
+# Acceptance Contract: cloud-sync-hong-phai-bao
+
+## Context
+
+Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 20/12 bước `sync-cloud` của job cloud-sync hỏng 164 lần; với ngưỡng 2 lượt trong 60
+phút thì 12 ngày có lúc đỏ, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
+lên 1 dòng «Đồng bộ cloud»; `bash scripts/audit-all.sh` mục B2 từ 0 lên 1 dòng «Đồng bộ cloud». Hàng chỉ đọc nhật ký ở máy thu:
+không DDL, không ghi dữ liệu, không chạm cloud. Thiết kế: `design_doc`.
+
+«Chủ kho được báo» trong hàng này là: lệnh đỏ (thoát 1), dòng ⚠️ ra stderr, POST tới `WEBHOOK_URL` khi đặt, và dòng ❌ của audit-all —
+mỗi khi lệnh được chạy. Hiện không job nào chạy `check-freshness` theo lịch; báo ĐẨY không cần ai gõ lệnh là hàng VH18 (nối thước này
+vào bộ cảnh báo VH1, sau VH5). Tên thước «Đồng bộ cloud» và mã thoát của `--chi-cloud-sync` là giao diện VH18 đọc.
+
+## Criteria
+
+### AC-1 — N lượt hỏng trong cửa sổ thì đỏ
+Given nhật ký có các lượt `sync-cloud` với giờ `sync bắt đầu` trong 60 phút trước `now`,
+When xét thước đồng bộ cloud với ngưỡng mặc định,
+Then 2 lượt hỏng (mã ≠ 0) → `hong`, dòng `⚠️ Đồng bộ cloud: hỏng — 2/2 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)`; 1 hỏng + 1
+ổn → `on`; 3 hỏng → `hong` với `3/3`; mã hỏng là bất kỳ số khác 0 (1, 2, 137).
+
+### AC-2 — Lượt chết sớm vẫn được đếm
+Given một dòng `JOB STEP [cloud-sync] bước sync-cloud mã 1` không có dòng `sync bắt đầu` đứng trước (lượt chết trước khi in giờ),
+When dựng danh sách lượt,
+Then lượt ấy được đếm, mang giờ của dòng `sync bắt đầu` kế tiếp; là lượt cuối của tệp thì mang giờ sửa tệp; hai lượt chết sớm liền
+nhau cuối tệp cộng một lượt hỏng có giờ trong cửa sổ → `hong`.
+
+### AC-3 — Cửa sổ, ngưỡng và cấu hình sai
+Given lượt hỏng ở mép cửa sổ và các giá trị biến môi trường,
+When xét,
+Then lượt đúng `now − 60′` không tính, `now − 60′ + 1 giây` tính, lượt sau `now` không tính; `CLOUD_SYNC_HONG_N=3` làm 2 hỏng thành
+`on`, `CLOUD_SYNC_HONG_PHUT=120` kéo lượt 90 phút trước vào cửa sổ; giá trị `0`, `-1`, `abc`, `2.5` của một trong hai biến → lệnh
+thoát 1 với dòng nêu tên biến, không rơi về mặc định.
+
+### AC-4 — Không đo được thì nói ra, không đổi mã thoát
+Given tệp nhật ký vắng, hay có tệp nhưng không lượt nào kết thúc trong cửa sổ,
+When xét,
+Then trạng thái `khong-do-duoc`, một dòng `Đồng bộ cloud: không đo được — <lý do>`, lý do không mang đường dẫn tuyệt đối; mã thoát của
+check-freshness bằng mã khi không có thước này.
+
+### AC-5 — check-freshness đỏ và in đúng luồng
+Given `runCheck` nhận kết quả thước đồng bộ cloud,
+When kết quả là `hong`, `on`, `khong-do-duoc`, ở chế độ chữ và `--json`, với nguồn tươi và nguồn quá hạn,
+Then `hong` → `exitCode` 1 và dòng ra stderr; `on`, `khong-do-duoc` → mã thoát không đổi, dòng ra stdout ở chế độ chữ; `--json` → mọi
+dòng ra stderr, stdout là đúng mảng hàng nguồn như khi không có thước; đúng một dòng «Đồng bộ cloud» mỗi lượt chạy; thân tin webhook
+(các dòng stderr) chứa dòng hỏng khi và chỉ khi `hong`, kể cả khi mọi nguồn tươi.
+
+### AC-6 — Chủ kho được báo qua đường báo có sẵn
+Given `node scripts/check-freshness.mjs --chi-cloud-sync` với `WEBHOOK_URL` trỏ máy chủ giả,
+When nhật ký có 2 lượt hỏng trong cửa sổ, rồi nhật ký chỉ có lượt ổn,
+Then ca hỏng thoát 1 và máy chủ nhận đúng một POST mà `text` chứa dòng `⚠️ Đồng bộ cloud: hỏng`; ca ổn thoát 0, không POST; cả hai ca
+không nối DB (`DATABASE_URL` trỏ cổng đóng vẫn chạy).
+
+### AC-7 — Lệnh đầy đủ mang dòng đồng bộ cloud và gửi webhook
+Given lệnh thật `node scripts/check-freshness.mjs` trên DB của riêng lượt, `--schema` trỏ một lược đồ có sổ nguồn rỗng (không nguồn nào
+đỏ), `CLOUD_SYNC_LOG` trỏ nhật ký cấy, `WEBHOOK_URL` trỏ máy chủ giả,
+When nhật ký hỏng, ổn, vắng; chế độ chữ và `--json`,
+Then ca hỏng thoát 1, stderr có dòng hỏng, máy chủ nhận đúng một POST chứa dòng hỏng; ca ổn và vắng thoát 0, dòng ở stdout (chữ), không
+POST; `--json`: stdout parse được thành mảng rỗng, dòng ở stderr.
+
+### AC-8 — audit-all hiện dòng đồng bộ cloud
+Given `scripts/audit-all.sh` chạy trong hộp như bộ test audit-all, `node` là bản giả trả mã và dòng định trước,
+When bản giả trả (0, «ổn»), (1, «hỏng»), (0, «không đo được»), (3, rỗng), hay không có `node` trên PATH,
+Then mục B2 có đúng một dòng «Đồng bộ cloud»: ✅, ❌, ⚠️, ⚠️, ⚠️ theo thứ tự; bản giả nhận cờ `--chi-cloud-sync` và
+`CLOUD_SYNC_LOG` trỏ `pipeline/logs/cloud-sync.log` dưới gốc log; dòng TỔNG KẾT đếm đúng.
+
+### AC-9 — Đường nhật ký mặc định và khuôn dòng thật
+Given một kho git tạm có worktree, và nhật ký cloud-sync thật ở checkout chính của máy thu (chỉ đọc),
+When gọi `duongLogMacDinh` từ worktree tạm, và chạy `--chi-cloud-sync` KHÔNG đặt `CLOUD_SYNC_LOG` từ worktree của hàng,
+Then đường mặc định là `<checkout chính>/pipeline/logs/cloud-sync.log` (không phải của worktree); trên máy thu lệnh đọc đúng tệp
+`pipeline/logs/cloud-sync.log` của checkout chính (đường lấy qua git, không viết cứng), in đúng một dòng «Đồng bộ cloud» không phải
+«không đo được — tệp vắng», chạy dưới 5 giây; bộ dựng lượt tìm thấy ít nhất 100 lượt có giờ trong đuôi đọc, mọi mã là số; số lượt
+hỏng bằng số dòng `JOB FAIL [cloud-sync] bước sync-cloud` trong cùng đuôi.
+
+## Coverage
+
+Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
+- Số lượt hỏng trong cửa sổ: 0 · 1 · N · > N → AC-1.
+- Vị trí thời gian: trong cửa sổ · đúng mép · sau `now` · ngoài cửa sổ → AC-3.
+- Loại lượt: có giờ · chết sớm giữa tệp · chết sớm cuối tệp → AC-2.
+- Nguồn: tệp vắng · có tệp không lượt · có lượt → AC-4, AC-1.
+- Cấu hình: mặc định · hợp lệ · sai khuôn (0, âm, chữ, thập phân) → AC-3.
+- Chế độ lệnh: chữ · `--json` · `--chi-cloud-sync` → AC-5, AC-6, AC-7.
+- Người nhận: mã thoát · stderr/stdout · WEBHOOK · audit-all → AC-5, AC-6, AC-8.
+- Đường nhật ký: đặt tường minh · mặc định từ worktree · khuôn thật → AC-9.
+Ô bỏ: đếm các bước khác của cloud-sync (Out of scope); job không chạy (AC-4 nói ra, không đỏ).
+
+## Đường đo
+
+- Ngưỡng SỐNG «Cấy N lượt hỏng liên tiếp thì check-freshness thoát 1»: số từ AC-6 (lệnh `--chi-cloud-sync`, nhật ký cấy, mã thoát) và AC-7
+  (lệnh đầy đủ trên DB lượt) — AC-1, AC-6, AC-7 bảo đảm.
+
+## Out of scope
+
+- Báo đẩy tới chủ kho không cần ai chạy lệnh: hàng VH18 nối thước vào bộ cảnh báo VH1 (`scripts/lib/canh-bao/`), sau VH5.
+- Job cloud-sync chết hẳn (không lượt nào): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
+- Lịch chạy `check-freshness` tự động (plist launchd mới cần lời riêng của Mạnh).
+- Sửa `scripts/cloud-sync.sh` (t3_paths) hay `pipeline/sync-cloud.mjs`.
+- Đếm bước `push-ops-facts` và các bước phụ (nhịp tim `/ops` có điều kiện `facts-cu` riêng).
+
+## Notes
+
+- Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
