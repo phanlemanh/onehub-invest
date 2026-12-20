@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: bfde6bf2cd50537384936fb92d2990b22a76757b
+verified_commit: c4db7574a24289e414831163c7db4fbf5cc2ce0e
 human_signoff: Mạnh 2026-10-29
 ---
 
@@ -118,3 +118,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, tất �
 ## Iterations
 
 Round 1: E1, E2, E3, E4 đều đạt, sáu lệnh suite hồi quy đều xanh. Không có eval hỏng.
+
+### Re-pin lần 1 — 2026-12-20, do HT65 đổi đường kit, hai hồ sơ PR sửa evals.yaml
+run_id: repin-20261220T064334Z-70489
+sha: c4db7574a24289e414831163c7db4fbf5cc2ce0e · suites: 9 lệnh exit 0 · evals: 0/0 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E1, E2, E3, E4 · thay bởi hồ sơ đã ký: E1→nang-kit-delivery-loop-3-9-0#AC-1, E2→nang-kit-delivery-loop-3-9-0#AC-1, E3→nang-kit-delivery-loop-3-9-0#AC-1, E4→nang-kit-delivery-loop-3-9-0#AC-1 · AC không có chốt máy: AC-1, AC-2, AC-3, AC-4

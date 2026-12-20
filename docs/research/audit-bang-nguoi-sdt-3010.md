@@ -253,7 +253,7 @@ nghỉ bí danh cũ, thêm bí danh mới (055 cho phép), không sửa tại ch
 
 ## 6. Hàng sửa đề xuất
 
-Mọi hàng dưới đây **chưa cắt**. Cắt thật đi qua `/acceptance-gate:cat-luot` sau khi Mạnh duyệt Cổng Đáng. Tầng theo
+Mọi hàng dưới đây **chưa cắt**. Cắt thật đi qua `/acceptance-gate:scope-slice` sau khi Mạnh duyệt Cổng Đáng. Tầng theo
 `_acceptance/config.yaml` (`db/migrations/**`, `pipeline/sync-cloud.mjs` là T3).
 
 ### 6.1 Hàng mới

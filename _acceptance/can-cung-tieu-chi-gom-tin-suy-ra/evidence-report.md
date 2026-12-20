@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1752c743f1750630552906ca4075c80b55fb7151
+verified_commit: c4db7574a24289e414831163c7db4fbf5cc2ce0e
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -222,3 +222,7 @@ Round 5: E1–E9 đều đạt, sáu suite chạy thật và đạt, hai suite b
 ### Re-pin lần 1 — 2026-12-04, do main đổi dq-labels.ts (1f8c6f381) sau chữ ký
 run_id: repin-20261204T110335Z-39887
 sha: 1752c743f1750630552906ca4075c80b55fb7151 · suites: 8 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-20, do HT65 đổi đường kit, hai hồ sơ PR sửa evals.yaml
+run_id: repin-20261220T064334Z-70489
+sha: c4db7574a24289e414831163c7db4fbf5cc2ce0e · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

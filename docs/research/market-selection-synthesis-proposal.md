@@ -1,7 +1,7 @@
 # Chọn thị trường cho OneHub Invest — tổng hợp BiggerPockets + S02, đề xuất năng lực và tính năng
 
 Ngày: 2026-11-03 · Trạng thái: **đề xuất, chờ Mạnh đọc** · Loại: căn cứ (ROADMAP §0) — đầu vào cho một lượt cắt
-(`/acceptance-gate:cat-luot`), **không phải danh sách việc**; không thêm hàng nào vào `docs/plan/lo-trinh.json`.
+(`/acceptance-gate:scope-slice`), **không phải danh sách việc**; không thêm hàng nào vào `docs/plan/lo-trinh.json`.
 
 Đầu vào:
 - `biggerpockets-market-finder-product-analysis.md` (BP)

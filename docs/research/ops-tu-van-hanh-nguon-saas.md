@@ -3,7 +3,7 @@
 > Phiên thảo luận với Mạnh, 25/10/2026. Bốn bước: Framing → Phân tích → Hoàn thiện → Đề xuất.
 > Trạng thái: §1 Framing chốt ý định (Mạnh: «đúng ý định, scope chưa rõ») · §2 Phân tích (audit chỉ đọc, đo trên
 > `main` 9146509–33adaa4) · §3 Hoàn thiện (Mạnh chốt: làm từ xa qua cloud; nội dung/ảnh/thẻ duyệt lên cloud, tên
-> nguồn thật chỉ local) · §4 Đề xuất — Mạnh chốt §4.8 (25/10). Bước kế: đưa hàng TV vào lộ trình bằng `/acceptance-gate:cat-luot`.
+> nguồn thật chỉ local) · §4 Đề xuất — Mạnh chốt §4.8 (25/10). Bước kế: đưa hàng TV vào lộ trình bằng `/acceptance-gate:scope-slice`.
 > Kho công khai: văn xuôi chỉ dùng mã S0x, không tên nguồn thật, không ID nhóm hay ID tài khoản thu. Đường dẫn tệp
 > và tên định danh trong mã giữ nguyên như trong kho; Zalo/OpenClaw là tên hạ tầng của luật 8, đã có trong AGENTS.md.
 
@@ -337,7 +337,7 @@ Kết quả đi lên qua `push-ops-facts` và bộ soát tầng A đã có (`pip
 ## 4. Đề xuất
 
 Lộ trình theo lát cắt nhỏ. Mỗi lát là một hàng đề xuất cho `docs/plan/lo-trinh.json` (tiền tố mới **TV** — «tự vận
-hành»; chưa ghi vào tệp — đưa vào bằng `/acceptance-gate:cat-luot` khi Mạnh chốt). Hàng có sẵn được dùng lại, không
+hành»; chưa ghi vào tệp — đưa vào bằng `/acceptance-gate:scope-slice` khi Mạnh chốt). Hàng có sẵn được dùng lại, không
 nhân bản. Làn theo AGENTS.md: ZCode giữ `collector/`, `collect-*`/`import-*`/`apify-*`, `*-daily.sh`, plist,
 `zalo-*.sh`, DATA-CONTRACT; Claude giữ phần còn lại.
 
@@ -487,7 +487,7 @@ máy thu sau khi #77 merge · chủ tài khoản thu quét QR khi mất phiên.
    mở dãy thứ năm — hàng TV nối vào P2/P3/P4 khi chuỗi hiện tại hết. TVM2: điều kiện ghi là **«xác nhận 037 bằng
    `sync-cloud --kiem-anon` sạch»** (leak gate kiểm anon PASS mọi lượt sync từ 24/10 — AU1), không ghi «chờ Mạnh áp».
    TVM3 giữ như §5.2.
-5. Phiên này chạy `/acceptance-gate:cat-luot` trên chính PR #79 (tài liệu + bản phạm vi + hàng lộ trình cùng một
+5. Phiên này chạy `/acceptance-gate:scope-slice` trên chính PR #79 (tài liệu + bản phạm vi + hàng lộ trình cùng một
    PR); trước khi cắt, gửi các hàng làn ZCode (TV2b, TV3b, TV7, TV14 phần hook, TVN2) cho phiên liên làn xem chỗ giáp
    DATA-CONTRACT/`schemaVersion` (ZC7 đang lấy v5, S08 lấy v4). Merge khi CI xanh và Mạnh ký câu giao đã sửa.
 
