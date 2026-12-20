@@ -6,12 +6,29 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
 
 | Dãy | Hàng (thứ tự) | Mốc | Ghi chú |
 |---|---|---|---|
-| LL | HT68 → ZC29 | MSD2 | HT68 sửa ca chập chờn rồi mới ghim lại ZC29; ZC29 đứng trên BT5 |
-| N1 | NG5 | MSD6 | đã qua Cổng 1.5; ghi cloud cần lời riêng của Mạnh |
-| U1 | GT6 → VH7 → VH5 | MSD3 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
-| P1 | HT27 → BT5 → BT6 → BT6b | MSD5, MSD3 | BT5 chờ ZC29 gộp |
-| P2 | FR1 → NK2 → HT11 → HT7 → VH3 | MSD1, MSD5 | chuẩn «tươi», «đủ» của vòng thu |
-| P3 | NG7 | MSD6 | nghỉ tới khi Mạnh trả lời ở thẻ khởi tạo |
+| LL | HT68 → ZC29 → BT5 → BT6 → BT6b | MSD3, MSD5 | **Đường găng của đợt.** ZC29 là gốc sổ lượt chạy; BT5, BT6, BT6b cần cửa sổ 7 ngày log có giờ |
+| P1 | HT27 → FR1 → HT7 | MSD5, MSD1 | ba hàng cùng chạm check-freshness, đi tuần tự trong một dãy |
+| P2 | NK2 → HT11 → VH3 | MSD1, MSD5 | chuẩn «đủ» của nguồn kho, hết đỏ giả, Ops cloud hiện S03 «Đứt» |
+| U1 | GT6 → VH7 → VH5 → VH18 | MSD3, MSD5 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
+| N1 | NG5 | (MSB) | hàng mang theo của lộ trình cũ, không tính vào thước MSD; ghi cloud cần lời riêng của Mạnh |
+| P3 | NG7 | (MSB) | nghỉ theo thẻ khởi tạo |
+
+**Cấu trúc lại 20/12** (Mạnh gõ «Báo GS tạm dừng để cấu trúc lại các dãy đảm bảo vừa giải quyết được mục đích, mục tiêu vẫn tiếp
+tục các hạng mục trong lộ trình cũ»; căn cứ bản chốt mục đích, mục tiêu, deliverable của đợt). Hàng đang dở không dừng; chỉ
+đổi dãy và thứ tự hàng kế. Không dùng pha `tam-dung` vì pha ấy chặn mọi lượt cấp khoá, kể cả khoá chấm của HT68 trên đường găng.
+
+**Thước xong đợt** (đo trên dữ liệu thật máy thu, không đếm PR gộp):
+
+| # | Thước | Hiện tại | Đích | Hàng |
+|---|---|---|---|---|
+| 1 | Lượt chạy job tra được bằng truy vấn (số 1 của ADR-0020) | 0% | 100% lượt của mọi job, 7 ngày | ZC29 → BT5 → BT6 |
+| 2 | Số nguồn có lượt chạy 7 ngày trên trang Thu thập của Ops | 0 | mọi nguồn đang thu | BT6b |
+| 3 | Số nguồn báo sai trạng thái «tươi»; số nguồn kho chưa có thẻ «đủ» | chưa đếm | 0; 0 | FR1, NK2, HT11, HT7, VH3 |
+| 4 | Đồng bộ cloud hỏng N lượt liền thì check-freshness đỏ và có issue | không | có, tự đóng khi xanh | HT27, VH18, VH5 |
+| 5 | Số mã căn S03 cùng người mà nhiều tin | 47 (audit 09–10/11) | 0, hoặc mỗi ca còn lại có lý do | GT6 (đo sau khi bật công tắc) |
+
+Ngoài đợt, chưa có hàng: mốc MSD4 (vòng học) và chặng «lên cloud» 22–45′ của MSD2. Hàng làn thu cho MSD1 (BT3, BT21, BT13) đi
+qua điều phối liên làn.
 
 ### Trước S1 (mọi thợ)
 1. Đọc hàng ở `docs/plan/lo-trinh.json` (câu giao, `bat_khi`, `vi_sao`, `vung`), ghi chú mốc MSD của hàng, `AGENTS.md`
@@ -28,6 +45,14 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
   merge và không có đơn merge bị từ chối «xin merge trước», kể cả khi muốn ghim lại chính hồ sơ vừa gộp. **Cách gỡ:** dãy
   `xin merge` trước, rồi `xin ghim-lai` (đơn được nhận; bên cấp cho qua hồ sơ đã gộp); ghim xong thì `rut merge` nếu không
   còn PR nào cần gộp. Vẫn kẹt thì `yeu-cau khac --chan` gọi tên lỗ này, giám sát cấp tay.
+- **Máy phụ M5 BẬT** (Mạnh duyệt 20/12 ở thẻ khởi tạo, nguyên văn «bật may_phu (chấm s4 trên M5): có, cả ghim lại, đường nền
+  và s4»): đơn `ghim-lai`, `duong-nen`, `s4` có thể được cấp vào khe phụ; kit tự đẩy commit sang M5 và kéo kết quả về, thợ
+  không đổi lệnh. Với đơn `s4` ở khe phụ, chỉ bộ suite và eval khai `chay_rieng: true` chạy trên M5; eval song song chạy trên
+  Mac mini KHÔNG qua khoá `s4`. Vì vậy **mọi eval chạm DB** (`db-thu.sh`, `DATABASE_URL`, `psql`, `docker exec`,
+  `suite-neu-doi`) **phải khai `chay_rieng: true`** trong `evals.yaml` từ S2; giám sát soát ở thẻ Cổng 1. Khe phụ hỏng thì
+  lượt tự về Mac mini và chờ khoá như trước. Lượt chấm tay trên M5: hỏi giám sát trước, không chạy khi khe phụ có lượt.
+  Commit kết quả của kit trên M5 không qua hook git-secrets (lệnh git tầng thấp): Mạnh chấp nhận 20/12 cho riêng đường này;
+  thợ không tự commit trên M5 bằng cách nào khác.
 - Cần migration mới → `yeu-cau khac --chan --noi-dung '{"tieu_de":"xin số migration","hang":"<mã>"}'`; không tự lấy số NNN.
 - DB local dùng chung với ZCode và launchd: không TRUNCATE/DROP bảng ngoài hàng mình.
 - SPL: nguồn gọi bằng mã S0x trong PR, commit, kênh. Tầng A không rời máy.
