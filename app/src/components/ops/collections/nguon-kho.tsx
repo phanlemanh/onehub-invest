@@ -96,7 +96,7 @@ export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cl
           <Alert variant="destructive" data-nguon-kho-loi="">
             <CircleAlertIcon aria-hidden="true" />
             <AlertTitle>Không đọc được số đo nguồn kho</AlertTitle>
-            <AlertDescription>Thử lại sau giây lát; nếu vẫn lỗi, kiểm job đo giờ ở máy thu.</AlertDescription>
+            <AlertDescription>Thử lại sau giây lát; nếu vẫn lỗi, kiểm tác vụ đo giờ ở máy thu.</AlertDescription>
             <AlertAction>
               <Button variant="outline" size="sm" onClick={() => router.refresh()}>
                 <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
@@ -112,7 +112,7 @@ export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cl
               <EmptyMedia variant="icon"><DatabaseIcon aria-hidden="true" /></EmptyMedia>
               <EmptyTitle>Chưa có số đo nguồn kho</EmptyTitle>
               <EmptyDescription>
-                Job đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: <code className="font-mono text-xs">{LENH_DO}</code>
+                Tác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: <code className="font-mono text-xs">{LENH_DO}</code>
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
