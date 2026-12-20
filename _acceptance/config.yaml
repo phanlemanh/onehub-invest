@@ -1463,6 +1463,15 @@ executors:
     s08_nguon_duy_nhat: "node scripts/s08-danh-muc/acceptance.mjs nguon-duy-nhat"
     s08_scope: "bash _acceptance/thu-danh-muc-ocp1/probes/scope.sh \"$PWD\""
     bdp_settings: "node _acceptance/bat-dieu-phoi-cap-du-an/probes/settings.mjs"
+    ht65_settings: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/settings.mjs"   # HT65 nâng kit Delivery Loop 3.10.0 E1
+    ht65_chep: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/chep.mjs"   # HT65 E2
+    ht65_lenh: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/lenh.mjs"   # HT65 E3
+    ht65_chay_moi: "bash _acceptance/nang-kit-delivery-loop-3-9-0/probes/chay-moi.sh"   # HT65 E4
+    ht65_script: "bash _acceptance/nang-kit-delivery-loop-3-9-0/probes/script.sh"   # HT65 E5
+    ht65_ten_lenh: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/ten-lenh.mjs"   # HT65 E6
+    ht65_thay_the: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/thay-the.mjs"   # HT65 E7
+    ht65_luoi: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/luoi.mjs"   # HT65 E8
+    ht65_ghim_lai: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/ghim-lai.mjs"   # HT65 E9
     media_roundtrip: "cd app && DATABASE_URL=${MEDIA_DB_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p2_media} node --import tsx scripts/media-roundtrip.ts"   # media-canonical-reso E8: bên ghi → bảng media → loader thật trên bản chép DB máy thu; GHI bảng media nên chỉ DB thử
     media_khong_lui: "node _acceptance/media-canonical-reso/probes/khong-lui.mjs"   # media-canonical-reso E12: lưới trước-merge chỉ còn vi phạm đã biết trước chữ ký
     bac_roundtrip: "cd app && DATABASE_URL=${BAC_DB_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p2_bac} node --import tsx scripts/bac-roundtrip.ts"   # de-xuat-thanh-phat-bieu-bac E5/E6/E8/E10: bac-du-lieu --write hai lần trên bản chép DB máy thu, bảng in, kiểm đề xuất, nhãn dq qua bên đọc thật — GHI ảnh chụp nên chỉ DB thử
