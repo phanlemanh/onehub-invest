@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { MAU_COT_CAM_RE } from "../sync-cloud.mjs";
+import { ALIAS_KIND } from "../lib/vocab.generated.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -27,15 +28,18 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const BANG = Object.freeze(["parties", "party_aliases", "party_roles", "party_contacts", "party_activity_stats", "party_activity_weeks"]);
 export const TRAN_DOC_GIAY = 60;
 
+/** Ba loại bí danh lên cloud, dựng từ hằng sinh (lint từ vựng cấm viết tay danh sách mã). */
+const BA_LOAI = [ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ");
+
 /** Bí danh Người ở máy thu, viết tay trên bảng khung — KHÔNG đọc view 177, KHÔNG dùng LOCAL_ONLY_ROWS (đếm độc lập). */
-const BI_DANH_MAY_THU = `(SELECT kind, source FROM registry_aliases
-  WHERE object_key LIKE 'pty\\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt') AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03'))`;
+const BI_DANH_MAY_THU = `(SELECT id, kind, source FROM registry_aliases
+  WHERE object_key LIKE 'pty\\_%' AND kind IN (${BA_LOAI}) AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03'))`;
 
 /** Câu đếm thẳng mỗi bảng ở máy thu: đúng tập dòng phải lên cloud. */
 export const SQL_DEM_THANG = Object.freeze({
   parties: "SELECT count(*)::int AS n FROM parties",
   party_aliases: `SELECT count(*)::int AS n FROM registry_aliases
-    WHERE object_key LIKE 'pty\\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt') AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')`,
+    WHERE object_key LIKE 'pty\\_%' AND kind IN (${BA_LOAI}) AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')`,
   party_roles: "SELECT count(*)::int AS n FROM party_roles",
   party_contacts: "SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt'",
   party_activity_stats: "SELECT count(*)::int AS n FROM party_activity_stats",
@@ -58,13 +62,15 @@ export function phang(o, tien = "") {
   return ra;
 }
 
-/** So hai bảng đếm (lồng được): mỗi khoá chênh quá `dungSai` thành một dòng, theo thứ tự khoá. */
+/** So hai bảng đếm (lồng được): mỗi khoá chênh quá dung sai thành một dòng, theo thứ tự khoá. `dungSai` là một số (chung mọi
+ *  khoá) hoặc một bảng khoá phẳng → số (khoá vắng = 0), để mỗi ô chỉ nhận dung sai tính trên đúng đơn vị của nó (AC-8). */
 export function soBang(a, b, { dungSai = 0, nhan = null } = {}) {
   const pa = phang(a), pb = phang(b);
+  const ds = (k) => (typeof dungSai === "number" ? dungSai : (dungSai[k] ?? 0));
   const ra = [];
   for (const k of [...new Set([...Object.keys(pa), ...Object.keys(pb)])].sort()) {
     const x = pa[k] ?? 0, y = pb[k] ?? 0;
-    if (Math.abs(x - y) > dungSai) ra.push(nhan ? `${k}: ${nhan[0]} ${x} ≠ ${nhan[1]} ${y}` : `${k}: ${x} ≠ ${y}`);
+    if (Math.abs(x - y) > ds(k)) ra.push(nhan ? `${k}: ${nhan[0]} ${x} ≠ ${nhan[1]} ${y}` : `${k}: ${x} ≠ ${y}`);
   }
   return ra;
 }
@@ -187,9 +193,9 @@ async function doiBaDong(client) {
     cu.role = v[0].j;
     await client.query("UPDATE parties SET status = 'merged', merged_into = $2 WHERE party_key = $1", [p[0].party_key, p[0].vao]);
     await client.query("UPDATE party_contacts SET retracted_at = now(), retract_reason = 'do-ng5-ca-doi' WHERE id = $1", [c[0].id]);
-    await client.query("ALTER TABLE party_roles DISABLE TRIGGER party_roles_chi_them_dong");
+    // Bảng chỉ-thêm: tắt trigger trong đúng giao dịch này (session_replication_role, không DDL, tự về khi COMMIT/ROLLBACK).
+    await client.query("SET LOCAL session_replication_role = replica");
     await client.query("DELETE FROM party_roles WHERE id = $1", [v[0].id]);
-    await client.query("ALTER TABLE party_roles ENABLE TRIGGER party_roles_chi_them_dong");
     await client.query("COMMIT");
   } catch (e) {
     await client.query("ROLLBACK");
@@ -202,9 +208,10 @@ async function khoiPhucBaDong(client, cu) {
   await client.query("BEGIN");
   try {
     await client.query("UPDATE parties SET status = 'active', merged_into = NULL WHERE party_key = $1", [cu.party]);
-    await client.query("ALTER TABLE party_contacts DISABLE TRIGGER party_contacts_chi_them_dong");
+    await client.query("SET LOCAL session_replication_role = replica");
     await client.query("UPDATE party_contacts SET retracted_at = NULL, retract_reason = NULL WHERE id = $1", [cu.contact]);
-    await client.query("ALTER TABLE party_contacts ENABLE TRIGGER party_contacts_chi_them_dong");
+    // Chèn lại vai với mọi trigger bật (party_roles_cap_lop), như bản cũ chỉ tắt trigger chỉ-thêm quanh câu sửa.
+    await client.query("SET LOCAL session_replication_role = origin");
     await client.query("INSERT INTO party_roles OVERRIDING SYSTEM VALUE SELECT * FROM json_populate_record(NULL::party_roles, $1::json)", [cu.role]);
     await client.query("COMMIT");
   } catch (e) {
@@ -328,6 +335,34 @@ export async function chayKho({ client, out = console.log, err = console.error, 
 
 // ---- --hai-phia ----
 
+/** Mốc dòng mới nhất trên cloud của từng bảng: giờ tạo người, id lớn nhất của bí danh, vai, liên hệ (id tăng dần ở máy thu). */
+export async function mocCloud(cloud) {
+  const [r] = await cloud(`SELECT (SELECT max(created_at) FROM parties) AS nguoi, (SELECT max(id) FROM party_aliases) AS bi_danh,
+    (SELECT max(id) FROM party_roles) AS vai, (SELECT max(id) FROM party_contacts) AS lien_he`);
+  return { nguoi: r?.nguoi ?? null, biDanh: r?.bi_danh ?? null, vai: r?.vai ?? null, lienHe: r?.lien_he ?? null };
+}
+
+/** Dòng máy thu mới hơn mốc cloud, đếm theo đúng khoá của demNhom (người theo nguồn·trạng thái, bí danh theo kind, tài khoản theo
+ *  nguồn, vai, liên hệ SĐT). Mốc vắng của bảng con (cloud rỗng bảng ấy) → mọi dòng của bảng ấy là mới. */
+export async function dongMoi(local, moc) {
+  const sau = (cot, v) => (v == null ? "TRUE" : `${cot} > ${Number(v)}`);
+  const ra = { nguoi: {}, biDanh: {}, taiKhoan: {} };
+  for (const r of await local(`SELECT source, status, count(*)::int AS n FROM parties WHERE created_at > '${new Date(moc.nguoi).toISOString()}'::timestamptz GROUP BY 1, 2`)) ra.nguoi[`${r.source}·${r.status}`] = r.n;
+  for (const r of await local(`SELECT kind, count(*)::int AS n FROM ${BI_DANH_MAY_THU} a WHERE ${sau("id", moc.biDanh)} GROUP BY 1`)) ra.biDanh[r.kind] = r.n;
+  for (const r of await local(`SELECT source, count(*)::int AS n FROM ${BI_DANH_MAY_THU} a WHERE kind = 'tai_khoan_nguon' AND ${sau("id", moc.biDanh)} GROUP BY 1`)) ra.taiKhoan[r.source] = r.n;
+  ra.vai = (await local(`SELECT count(*)::int AS n FROM party_roles WHERE ${sau("id", moc.vai)}`))[0]?.n ?? 0;
+  ra.lienHe = (await local(`SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt' AND ${sau("id", moc.lienHe)}`))[0]?.n ?? 0;
+  return ra;
+}
+
+/** Dung sai mỗi khoá phẳng = chênh giữa hai lần đọc máy thu (kẹp lần đọc cloud) + dòng mới của đúng khoá ấy. */
+export function dungSaiTungO(may1, may2, moi) {
+  const p1 = phang(may1), p2 = phang(may2), pm = phang(moi);
+  const ra = {};
+  for (const k of new Set([...Object.keys(p1), ...Object.keys(p2), ...Object.keys(pm)])) ra[k] = Math.abs((p1[k] ?? 0) - (p2[k] ?? 0)) + (pm[k] ?? 0);
+  return ra;
+}
+
 export const cloudQuery = (exec) => async (sql) => exec(`BEGIN READ ONLY; ${sql}`);
 
 export async function chayHaiPhia({ client, cloud, exec, out = console.log, err = console.error, sync = null }) {
@@ -343,14 +378,18 @@ export async function chayHaiPhia({ client, cloud, exec, out = console.log, err 
   };
   const may1 = await docMay();
   const cl = await demNhom(cloud, { cloud: true });
-  const [{ moc }] = await cloud("SELECT max(created_at) AS moc FROM parties");
+  const moc = await mocCloud(cloud);
   const may2 = await docMay();
-  const [{ n: moi }] = await local(`SELECT count(*)::int AS n FROM parties WHERE created_at > '${new Date(moc ?? 0).toISOString()}'::timestamptz`);
-  const chenh = soBang(may1, may2).length ? Math.max(...Object.entries(phang(may1)).map(([k, v]) => Math.abs(v - (phang(may2)[k] ?? 0)))) : 0;
-  const dungSai = moi + chenh;
+  if (moc.nguoi == null) {
+    // Cloud chưa có người nào: không lấy mốc 1970 (dung sai thành toàn bộ số người, ô nào cũng «khớp») — bảng Người chưa lên.
+    err("LỆCH cloud: parties chưa có dòng nào — bảng Người chưa lên cloud, không đo hai phía được");
+    return 1;
+  }
+  const moi = await dongMoi(local, moc);
+  const dungSai = dungSaiTungO(may1, may2, moi);
   out(`máy thu: ${JSON.stringify(phang(may2))}`);
   out(`cloud: ${JSON.stringify(phang(cl))}`);
-  out(`dung sai ${dungSai} (người mới sau giờ tạo mới nhất trên cloud ${moi} · chênh hai lần đọc máy thu ${chenh})`);
+  out(`dung sai từng ô (chênh hai lần đọc máy thu + dòng mới của đúng bảng ấy sau dòng mới nhất trên cloud): ${JSON.stringify(dungSai)}`);
   const lech = soBang(may2, cl, { dungSai, nhan: ["máy thu", "cloud"] });
   const leaks = await sc.leakGate(exec);
   out(`leakGate: ${leaks.length} vi phạm`);

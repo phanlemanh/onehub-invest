@@ -50,6 +50,7 @@ import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
 import { kiemBangDay, soatDuLieu, thongDiepS16, tokenS16 } from "./lib/s16-soat.mjs";
+import { ALIAS_KIND } from "./lib/vocab.generated.mjs";
 
 const REF = "smqpqiigzulwpmrsrhci";
 export const MGMT = `https://api.supabase.com/v1/projects/${REF}/database/query`;
@@ -1300,7 +1301,7 @@ export const DONG_CAM_CLOUD = Object.freeze({
   party_contacts: [["kind <> 'sdt'", "liên hệ không phải SĐT"]],
   party_aliases: [
     ["kind = 'tai_khoan_nguon' AND source = 'S03'", "mã tài khoản S03"],
-    ["kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt')", "bí danh ngoài ba loại, như sdt_bam"],
+    [`kind NOT IN (${[ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ")})`, "bí danh ngoài ba loại, như sdt_bam"],
   ],
 });
 

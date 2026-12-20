@@ -3,6 +3,7 @@ import type { PoolClient } from "pg"
 import { pool } from "../db"
 import type { SourceNameEntry } from "../mask-source-names"
 import { getSourceNameEntries } from "../source-roles"
+import { ALIAS_KIND } from "../vocab.generated"
 
 /**
  * Nguồn tin của danh bạ Người (NG5 `danh-ba-nguoi-len-cloud`): cùng một câu đọc chạy ở máy thu và trên cloud. Máy thu có bảng bản
@@ -26,6 +27,8 @@ export async function docNguon(q: Q): Promise<NguonTin> {
 
 /** Cột của quan hệ bí danh Người (cùng cột view 177 và bảng cloud). */
 const COT_BI_DANH = "id, object_key, kind, value, source, first_seen, retired_at"
+/** Ba loại bí danh view 177 mang (tên, tài khoản tại nguồn, SĐT) — dựng từ hằng sinh, không viết tay. */
+const BA_LOAI_VIEW = [ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ")
 
 /**
  * Bí danh của Người, dùng sau FROM/JOIN với bí danh tuỳ ý.
@@ -42,7 +45,7 @@ export function bangBiDanh(n: NguonTin): string {
     ? `(SELECT ${COT_BI_DANH} FROM party_aliases
         UNION ALL
         SELECT ${COT_BI_DANH} FROM registry_aliases
-        WHERE object_key LIKE 'pty\\_%' AND kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt'))`
+        WHERE object_key LIKE 'pty\\_%' AND kind NOT IN (${BA_LOAI_VIEW}))`
     : `(SELECT ${COT_BI_DANH} FROM registry_aliases WHERE object_key LIKE 'pty\\_%')`
 }
 

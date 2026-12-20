@@ -10,7 +10,9 @@ import {
   DOI_MONG,
   SQL_DEM_THANG,
   TRAN_DOC_GIAY,
+  chayHaiPhia,
   demTheo,
+  dungSaiTungO,
   dongSo,
   khoaJsonCam,
   kiemDoi,
@@ -97,3 +99,26 @@ test("NG5-AC-7 dongSo: dòng in hai số cạnh nhau, có dấu khớp/lệch", 
   assert.equal(dongSo("parties", 12, 12), "parties: payload 12 · đếm thẳng 12 · khớp");
   assert.equal(dongSo("parties", 12, 13), "parties: payload 12 · đếm thẳng 13 · LỆCH");
 })
+
+test("NG5-AC-8 dung sai từng ô: người mới chỉ nới ô người, không nuốt bí danh thiếu trên cloud", () => {
+  const may1 = { nguoi: { "S06·active": 100 }, biDanh: { ten: 50 }, taiKhoan: {}, vai: 10, lienHe: 4 };
+  const may2 = { nguoi: { "S06·active": 101 }, biDanh: { ten: 50 }, taiKhoan: {}, vai: 10, lienHe: 4 };
+  const moi = { nguoi: { "S06·active": 5 }, biDanh: {}, taiKhoan: {}, vai: 0, lienHe: 0 };
+  const ds = dungSaiTungO(may1, may2, moi);
+  assert.equal(ds["nguoi.S06·active"], 6, "chênh hai lần đọc 1 + người mới 5");
+  assert.equal(ds["biDanh.ten"], 0, "NG5-AC-8 người mới không được nới ô bí danh");
+  const cl = { nguoi: { "S06·active": 96 }, biDanh: { ten: 47 }, taiKhoan: {}, vai: 10, lienHe: 4 };
+  assert.deepEqual(soBang(may2, cl, { dungSai: ds }), ["biDanh.ten: 50 ≠ 47"], "NG5-AC-8 thiếu ba bí danh phải đỏ dù có năm người mới");
+  // Chiều đỏ của luật cũ: một dung sai chung (5 + 1) nuốt luôn ô bí danh.
+  assert.deepEqual(soBang(may2, cl, { dungSai: 6 }), []);
+});
+
+test("NG5-AC-8 cloud chưa có người: lệnh đỏ, không lấy mốc 1970", async () => {
+  const dem = (sql) => (/^SELECT count\(\*\)::int AS n FROM/.test(sql) ? [{ n: 0 }] : []);
+  const client = { query: async (sql) => ({ rows: dem(sql) }) };
+  const cloud = async (sql) => (/max\(created_at\)/.test(sql) ? [{ nguoi: null, bi_danh: null, vai: null, lien_he: null }] : dem(sql));
+  const loi = [];
+  const rc = await chayHaiPhia({ client, cloud, exec: async () => [], out: () => {}, err: (l) => loi.push(l), sync: { leakGate: async () => [] } });
+  assert.equal(rc, 1, "NG5-AC-8 cloud rỗng mà lệnh xanh");
+  assert.match(loi.join("\n"), /parties chưa có dòng nào/);
+});
