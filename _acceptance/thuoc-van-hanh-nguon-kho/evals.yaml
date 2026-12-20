@@ -1,0 +1,116 @@
+schema_version: 1
+slug: thuoc-van-hanh-nguon-kho
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-1
+    paths: [pipeline/do-lam-giau.mjs, pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "Fixture viết trước năm nguồn họ kho (active có dòng, active 0 dòng, active không khai bảng, draft, completed) qua node pipeline/do-lam-giau.mjs --write thật trên DB của riêng lượt: đúng năm dòng kho-luot-thu ngày VN của lượt (một assert mỗi nguồn); chạy lại cùng ngày sau khi thêm một lần thu: vẫn năm dòng, số mới; dòng kho-luot-thu của ngày khác và mọi dòng do3-* giữ nguyên id và detail. Mép ngày: với đồng hồ tiêm NK2_NOW=2026-12-20T18:30:00Z dòng mang ngày 2026-12-21 (giờ VN), dòng ngày 2026-12-20 giữ nguyên id và detail. Đột biến bỏ điều kiện ngày ở bước xoá, hoặc tính ngày theo UTC, đỏ; thông điệp nêu NK2-AC-1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-2
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "Nguồn ba lần thu trên hai bảng nạp (số dòng khác nhau theo bảng, một snapshot không có dòng airbnb_snapshots): lan_gan.luc = collected_at của snapshot mới nhất, lan_gan.theo_bang và lan_gan.dong, lan_truoc, bien_dong.dong, bien_dong.ti_le, tong_dong đều bằng câu đếm SQL độc lập viết trong test (không gọi 605); snapshot thiếu airbnb_snapshots có luc null và vẫn xếp theo chuỗi. Đột biến đếm một bảng làm ca đỏ nêu tên khoá lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/unit.sh NK2-AC-3
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/scripts/nguon-kho.test.mjs]
+    expected: "Hàm thuần trên ma trận viết trước bảy ca (active·khai·0 dòng → fail nap-0-dong «đã khai 2 bảng nạp, 0 dòng»; active·bảng thiếu → fail bang-thieu nêu tên bảng; active·không khai → warn chua-khai-bang-nap; draft, paused, completed → skip lý do đúng trạng thái; active·có dòng → pass), một assert mỗi ca. Đột biến coi draft là active đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-3
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "Qua bước thật trên DB của riêng lượt: nguồn active khai một bảng không tồn tại có bang_thieu nêu tên bảng và status fail; nguồn active hai bảng rỗng có nap-0-dong; đối chứng cùng fixture: thêm một dòng vào một bảng thì nap-0-dong biến mất."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/unit.sh NK2-AC-4
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/scripts/nguon-kho.test.mjs]
+    expected: "Lần trước 1000 dòng: lần mới 949 → co-rut, fail, lý do «ít hơn lần trước 51 dòng (−5,1%)»; 950 → không co-rut (mép 5%); 1200 → không; một lần thu → không có bien_dong. Đột biến ngưỡng 10% làm ca 949 đỏ, thông điệp nêu ngưỡng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-4
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "Cấy vào DB của riêng lượt một snapshot mới cho nguồn có lần trước 40 dòng với 30 dòng: chạy bước thật → co-rut bật, status fail; đối chứng cùng fixture cấy 40 dòng → không co-rut."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-5
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/do-lam-giau.mjs, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "snapshot_id fixture mang chuỗi tên thật của sổ nguồn: detail mọi dòng không chứa chuỗi snapshot_id nào (quét JSON); cấy tên thật vào tên bảng nạp khai của một nguồn → không dòng kho-luot-thu nào được ghi, stderr có JOB WARN [nguon-kho] LO TEN NGUON; sổ nguồn không real_name nào → không ghi, có JOB WARN. Đột biến bỏ chanLo đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/pham-vi.sh
+    paths: [pipeline/push-ops-facts.mjs, pipeline/sync-cloud.mjs, scripts/cloud-sync.sh, scripts/cloud-sync-do.sh, db/migrations/**]
+    expected: "git diff so với merge-base với origin/main không chạm pipeline/push-ops-facts.mjs, pipeline/sync-cloud.mjs, scripts/cloud-sync.sh, scripts/cloud-sync-do.sh, db/migrations/; đối chứng: cùng kiểm trên một cây tạm sửa sync-cloud.mjs thoát 1 nêu tên tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/db.sh NK2-AC-6
+    paths: [pipeline/do-lam-giau.mjs, pipeline/lib/nguon-kho.mjs, pipeline/tests/nguon-kho.itest.mjs]
+    expected: "Chạy do-lam-giau.mjs --write hai lần trên cùng fixture, lần hai với bước nguồn kho bị ép lỗi (biến môi trường đột biến): mã thoát bằng nhau, dòng do3-* bằng nhau, lần lỗi có đúng một dòng JOB WARN [nguon-kho]; DB thiếu bảng 086 → stdout CHUA-AP-086 và vẫn có dòng kho-luot-thu; không --write → 0 dòng kho-luot-thu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/app.sh NK2-AC-7
+    paths: [app/src/lib/nguon-kho.ts, app/src/components/ops/collections/nguon-kho*, app/src/components/ops/collections/collections-view.tsx, app/src/components/ops/collections/collections-content.tsx, app/tests/nguon-kho*]
+    expected: "Fixture sinh bằng bước nguồn kho thật trên DB của riêng lượt (round-trip từ bên ghi). Dựng khối «Nguồn kho»: một thẻ mỗi nguồn họ kho, thứ tự đỏ → vàng → đạt → mờ; chữ lần thu, dòng nạp, biến động (dấu + phần trăm), tổng dòng đúng số; Badge đỏ kèm câu lý do cho nap-0-dong và co-rut; không dòng nào → Empty kèm lệnh chạy; bên đọc ném lỗi → Alert «Không đọc được số đo nguồn kho» có nút Thử lại. Đột biến đảo thứ tự xếp đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/app.sh NK2-AC-8
+    paths: [app/src/lib/nguon-kho.ts, app/src/lib/collections-api.ts, app/src/components/ops/collections/nguon-kho*, app/src/components/ops/collections/collections-content.tsx, app/src/components/ops/collections/collections-view.tsx, app/tests/nguon-kho*]
+    expected: "Dựng QUA collections-content.tsx (docTrangThuThap, không dựng thẳng thành phần) ở chế độ cloud (freshnessLocalOnly true) trên DB của riêng lượt có dòng kho-luot-thu: khối có mặt trong markup trang (không nằm trong nhánh chỉ-máy-thu), cùng số với chế độ máy thu và dòng «Đo lúc»; GET /api/v1/ops/collections (traThuThap) có khoá nguonKho cùng số; JSON payload không chứa snapshot_id fixture hay real_name của sổ nguồn. Đột biến đưa snapshot_id vào payload đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/may-thu.sh
+    paths: [pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, _acceptance/thuoc-van-hanh-nguon-kho/probes/may-thu*]
+    expected: "Trên bản chép DB máy thu của riêng lượt (db-thu.sh --chay, xoá khi xong): bước nguồn kho --write; số dòng kho-luot-thu = số nguồn family='stock'; probe đọc sổ nguồn bằng câu SQL riêng (không gọi nguon-kho.mjs) dựng tập nguồn active có ít nhất một bảng nạp có thật và khẳng định tập này không rỗng; với mỗi nguồn trong tập, lan_gan.dong và tong_dong lệch 0 so với câu đếm độc lập; tập nguồn mang nap-0-dong bằng đúng tập nguồn active khai bảng có tổng 0 dòng tính độc lập, tập bang-thieu bằng đúng tập bảng khai mà to_regclass rỗng; status của S07 và S10 khẳng định bằng kỳ vọng ghi trong probe TRƯỚC khi chạy bước (tính từ sổ nguồn và câu đếm độc lập, không đoán tay); với mỗi nguồn, tỉ lệ cặp lần thu liên tiếp co quá 5% trên lịch sử bản chép được in, nguồn nào quá nửa số cặp bị co thì probe in cờ «co-rut thường trực» — cờ ấy buộc một dòng sổ quyết định (đổi đơn vị so hoặc giữ, có lý do) trước Cổng Bằng chứng; in bảng mã · trạng thái · lần thu gần nhất · dòng nạp · tổng · cảnh báo ra .acceptance-runs/thuoc-van-hanh-nguon-kho/may-thu.md; đối chứng câu đếm bỏ một bảng phải lệch khác 0 với nguồn hai bảng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "Bản chạy: dựng DB thử bằng bash db/db-thu.sh oneinvest_nk2 (bản chép DB máy thu), chạy DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_nk2 node pipeline/do-lam-giau.mjs --write, rồi ngay sau đó chạy câu đếm độc lập của probes/may-thu.sh trên CHÍNH oneinvest_nk2 ghi bảng đối chiếu ra .acceptance-runs/thuoc-van-hanh-nguon-kho/e13-doi-chieu.md, rồi dev server :3463 của worktree với DATABASE_URL đó. Xoá DB oneinvest_nk2 khi xong. Không tạo hay sửa tệp git theo dõi, trừ ảnh trong evidence/."
+      - "Định danh bản chạy: pid nghe cổng 3463 (lsof), thư mục làm việc của pid, git rev-parse HEAD ở đó bằng sha đang chấm."
+      - "Đăng nhập bằng tài khoản thử tạo bởi DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_nk2 node scripts/dev-ops-account.mjs (DATABASE_URL bắt buộc, không in mật khẩu). Mở /ops/collections ở 1440 px sáng, chụp riêng vùng [data-nguon-kho] → evidence/E13-step1.png; đếm thẻ, đối chiếu bảng trong .acceptance-runs/thuoc-van-hanh-nguon-kho/e13-doi-chieu.md."
+      - "Cùng trang 1440 px tối → evidence/E13-step2.png."
+      - "Khổ 375 px sáng → evidence/E13-step3.png; đo scrollWidth và clientWidth của documentElement."
+    paths: [app/src/components/ops/collections/nguon-kho*, app/src/components/ops/collections/collections-view.tsx]
+    expected: "Khối «Nguồn kho» có đúng số thẻ bằng số nguồn họ kho của bản chép, số trên thẻ khớp e13-doi-chieu.md (sinh từ chính DB đang chạy), thẻ đỏ có câu lý do; đọc được ở sáng, tối, 375 px không tràn ngang; ba ảnh vào evidence."
