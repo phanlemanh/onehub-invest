@@ -1,6 +1,6 @@
 ---
 slug: cloud-sync-hong-phai-bao
-at: 2026-12-20T16:00:00Z
+at: 2026-12-20T15:31:00Z
 verdict: findings
 p0: 2
 p1: 3
