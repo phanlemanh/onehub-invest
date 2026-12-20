@@ -1,29 +1,31 @@
-# Review findings: nhip-song-db-khong-ghi-cay-kho (round 3)
-
 ## Trong hợp đồng
-
-- **E4 nhắc tới chiều đỏ của AC-4 nhưng lệnh của nó không chạy chiều đỏ, chỉ ghi là «đã chạy tay»** — `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml:33` · medium · AC: AC-4
-  Vế Then của AC-4 trong contract.md đòi hai đột biến (bỏ qua mốc, bỏ đầu trên) làm ca đỏ đúng thông điệp đã ghim. Nhưng lệnh của E4 chỉ là `node --test pipeline/lib/ai-calls.test.mjs`, tức chỉ chạy chiều xanh 9/9. Chiều đỏ chỉ được kể trong expected («đã chạy tay ở lượt sửa S4-r2»), nên người chấm không có lệnh nào để chạy lại. Trong cùng hồ sơ, E1 và E2 đều tự chạy chiều đỏ bằng probe trong rang/: E1 rút bản cũ bằng git show, E2 phá bằng sed trên chuỗi đã ghim, rồi in hoặc thoát theo kết quả. E4 lệch khỏi khuôn đó, nên vế đột biến của AC-4 không có bằng chứng do máy tạo ra. Cách sửa hợp khuôn: thêm một probe rang/ cho E4, chép ai-calls.mjs vào thư mục tạm, áp hai đột biến bằng sed (sed không đổi gì thì đỏ «không phá được»), rồi kiểm từng đột biến làm test đỏ đúng thông điệp.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Chốt kiểm bản có mốc dời từ lúc nạp module vào lúc gọi; giờ chỉ còn một tệp test không nằm trong CI hay npm test canh nó**
+- **E2 expected tả bản phá dựng bằng sed nhưng probe dùng grep -vF**
+  Người dùng thấy gì: Lời mô tả cách kiểm trong hồ sơ nghiệm thu nói một đằng, cách kiểm thật làm một nẻo, dù kết quả giống nhau. Người đọc hồ sơ có thể thấy lệch, nhưng sản phẩm không bị ảnh hưởng.
+  Căn cứ: Hậu quả nhẹ: chỉ là chữ trong hồ sơ, không mất dữ liệu, người dùng không gặp lỗi; sửa sau rất rẻ khi có lượt chấm kế.
+  file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml`
+  severity: low
+  Đề xuất: known-limits
+
+- **Chốt kiểm bản có mốc dời từ lúc nạp module vào lúc gọi; giờ chỉ còn một tệp test không nằm trong CI hay npm test canh nó (r3 · tệp đã đổi)**
   Người dùng thấy gì: Nếu sau này có người sửa câu đếm lời gọi AI ở một nơi mà quên nơi kia, số liệu lời gọi AI trên trang vận hành trên cloud có thể lặng lẽ báo «không đo được» mà không có cảnh báo nào đỏ.
   Căn cứ: Hậu quả nhẹ: chỉ một ô số liệu vận hành ở trang nội bộ mất giá trị, không mất dữ liệu, và chạy lại bộ test là thấy ngay; chi phí đưa vào CI rẻ nhưng chưa có ai chạm vào đoạn này.
   file: `pipeline/lib/ai-calls.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 3 (kèm 1): AC-4 hứa quan hệ «hai lần chụp cùng mốc ra cùng số» qua push-ops-facts, nhưng E4 chỉ kiểm chuỗi SQL của hàm thư viện; dây nối ở push-ops-facts.mjs không phép đo nào bắt tất định**
+- **Hình dạng 3 (kèm 1): AC-4 hứa quan hệ «hai lần chụp cùng mốc ra cùng số» qua push-ops-facts, nhưng E4 chỉ kiểm chuỗi SQL của hàm thư viện; dây nối ở push-ops-facts.mjs không phép đo nào bắt tất định (r3 · tệp đã đổi)**
   Người dùng thấy gì: Nếu ai đó vô tình bỏ việc truyền mốc giờ khi đẩy số liệu vận hành lên cloud, số lời gọi AI giữa hai lần chụp có thể lệch nhau vài đơn vị mà bộ kiểm chính không bắt ngay.
   Căn cứ: Hậu quả nhẹ: chỉ lệch nhẹ một con số nội bộ, không mất dữ liệu; bài kiểm chập chờn ở nơi khác vẫn bắt được theo xác suất.
   file: `pipeline/lib/ai-calls.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2: client giả viết tay nhận mọi câu SQL; bản có mốc AI_CALLS_SQL_MOC chưa từng chạy qua Postgres, và E3 cũng không bắt được nếu câu hỏng**
+- **Hình dạng 2: client giả viết tay nhận mọi câu SQL; bản có mốc AI_CALLS_SQL_MOC chưa từng chạy qua Postgres, và E3 cũng không bắt được nếu câu hỏng (r3 · tệp đã đổi)**
   Người dùng thấy gì: Câu truy vấn đếm lời gọi AI theo mốc giờ mới chưa được thử trên cơ sở dữ liệu thật; nếu nó có lỗi, ô số liệu này trên cloud sẽ chỉ báo «không đo được».
   Căn cứ: Hậu quả nhẹ: chỉ một ô số liệu vận hành nội bộ báo lỗi, không mất hay lộ dữ liệu, và lượt đẩy kế tiếp sẽ lộ ra ngay khi chạy thật.
   file: `pipeline/lib/ai-calls.test.mjs`

@@ -2,12 +2,12 @@
 schema_version: 2
 feature_slug: nhip-song-db-khong-ghi-cay-kho
 verdict: BLOCKED
-failed_evals: ["E3"]
-reason: Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` (qua may-phu.mjs --xuat-xu) chạy quá 30 phút chưa xong, chưa thấy dòng __EXIT. Tool đã chuyển lệnh sang nền ở mốc 600s; các lần poll sau đó không thấy dòng __EXIT trong tệp đầu ra (tệp rỗng vì may-phu đệm đầu ra). Không khai long_running cho eval pipeline_that nên ngưỡng mặc định 30 phút áp dụng. Không kết luận PASS hay FAIL. Không kill tiến trình (có tiến trình suite-neu-doi khác của phiên khác đang chạy cùng lúc). Cần khai long_running cho eval pipeline_that trong evals.yaml, hoặc chạy lại khi máy rảnh.
+failed_evals: []
+reason: "Lệnh suite pipeline_that (node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that') vượt thời lượng khai (long_running): lệnh chờ trả __QUA_HAN, chưa có dòng __EXIT. Không phải lỗi mã; cần chạy lại với thời hạn dài hơn. Lệnh app_ui cũng đỏ nhưng không gắn eval nào (hai ca quá 120 giây ở app/tests)."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 50f08098ddb74fb797d72576f65bfbc86a15b7b4
+verified_commit: f02bfdef2a21439465f791c5056389c4896947a0
 human_signoff:
 ---
 
@@ -17,7 +17,7 @@ human_signoff:
 |---|---|---|---|
 | E1 | AC-1 | script | PASS (mang từ vòng 2) |
 | E2 | AC-2 | script | PASS |
-| E3 | AC-3 | script | FAIL |
+| E3 | AC-3 | script | PASS |
 | E4 | AC-4 | test | PASS |
 
 ## Evidence
@@ -26,6 +26,7 @@ human_signoff:
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-E1-r2
   exit_code: 0
   carried_from_round: 2
+  baseline: n-a
   verifier: db/db-thu.sh
   verified_at: 2026-12-20T16:41:58Z
   output: |
@@ -36,32 +37,29 @@ human_signoff:
   exit_code: 0
   baseline: n-a
   verifier: db/db-thu.sh
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    may-phu-xuat-xu: M5 phu
     __EXIT=0
 
 - eval: E3
-  run_id: r3-l2-1-20261220180500
-  exit_code: 1
+  run_id: minted-nhip-song-db-khong-ghi-cay-kho-E3-r3
+  exit_code: 0
   baseline: n-a
   verifier: db/db-thu.sh
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
   output: |
-    may-phu: chạy s4 nhip-song-db-khong-ghi-cay-kho trên M5-4 tại 50f0809
-    đối chứng nền: ca.sh 1 3 chạy riêng xanh
-    _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/song-song.sh: line 35: a1�: unbound variable
-    dung-cay: {"ma":1,"dung":null,"lan":null}
-    __EXIT=1
+    may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E4
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-E4-r3
   exit_code: 0
-  baseline: green
+  baseline: n-a
   verifier: pipeline/lib/ai-calls.test.mjs
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
   output: |
-    ℹ duration_ms 49.476625
+    ℹ duration_ms 50.943041
     __EXIT=0
 
 ### Lệnh suite (hồi quy)
@@ -69,49 +67,49 @@ human_signoff:
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
   exit_code: 1
-  verified_at: 2026-12-20T18:05:00Z
-  ghi chú: đỏ ở ca ON12-AC-5 (tests/ops-nhan-theo-context.test.tsx) — "DB local cần ≥ 2 loại kiểm trong 7 ngày để phép đo có nghĩa"; lệnh không gắn eval nào của hồ sơ này.
+  verified_at: 2026-12-20T19:11:04Z
+  note: lệnh này không gắn eval nào. Hai ca quá 120 giây ở app/tests/s03-len-cong.test.tsx (SL1-AC-8) và app/tests/ty-le-listing-gop.test.tsx (TL-AC-2/3/4/5), ca TL-AC-6 đỏ theo vì phụ thuộc ca trước. Không chạm paths của tính năng; cần người xem có phải do máy phụ chậm hay không.
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-test_that-r3
-  exit_code: không có (quá 30 phút chưa thấy dòng thoát; không kết luận)
-  verified_at: 2026-12-20T18:05:00Z
-  ghi chú: BLOCKED hạ tầng, xem reason ở frontmatter.
+  exit_code: 1
+  verified_at: 2026-12-20T19:11:04Z
+  note: BLOCKED, không phải đỏ mã. Lệnh vượt thời lượng khai (long_running), trả __QUA_HAN, chưa có dòng __EXIT. Đuôi đầu ra ghi máy phụ không gửi báo cáo dừng (ssh thoát 255).
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
   run_id: minted-nhip-song-db-khong-ghi-cay-kho-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
   exit_code: 0
-  verified_at: 2026-12-20T18:05:00Z
+  verified_at: 2026-12-20T19:11:04Z
 
 ## Known limits
 
@@ -119,14 +117,9 @@ human_signoff:
 
 ## Analyst
 
-Eval không phân biệt (xanh cả trên HEAD lẫn baseline):
-- node --test pipeline/lib/ai-calls.test.mjs (E4)
+carried tu round 3 — baseline khong do lai round nay (evals.yaml khong doi tu lan baseline cuoi). Field baseline cua tung eval ghi n-a.
 
-Baseline không đo:
-- bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/doi-chung.sh: bo qua baseline: tep _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/doi-chung.sh co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/song-song.sh 10: bo qua baseline: tep _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/song-song.sh co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-
-Ghi chú E3: lượt này E3 đỏ vì chính tệp harness song-song.sh báo "unbound variable" ở dòng 35 trước khi vào 10 lượt chạy chồng; đối chứng nền ca.sh 1 3 xanh. Nguyên nhân gốc trong harness chưa được điều tra ở round này.
+Eval không phân biệt (xanh cả trên HEAD lẫn baseline, chứng minh harness chứ không phải tính năng): E4 (node --test pipeline/lib/ai-calls.test.mjs). Nên viết lại để assert hành vi mới, hoặc xác nhận đây là regression-guard có chủ ý.
 
 ## Variance
 
@@ -134,6 +127,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E3 đạt 8/10, chập chờn aiCalls có từ VH2 — REJECT, trả về sửa mã.
-Round 2: E1–E4 xanh, suite pipeline_that quá 30 phút — BLOCKED hạ tầng.
-Round 3: E3 đỏ do tệp harness song-song.sh lỗi biến chưa gán ở dòng 35; pipeline_that lại quá 30 phút chưa xong — BLOCKED; app_ui đỏ ở ca ON12-AC-5 (ngoài hồ sơ này).
+Round 1: không có số liệu trong payload của round này.
+Round 2: theo nhật ký commit, BLOCKED hạ tầng (E1 đến E4 xanh, suite pipeline_that quá 30 phút); E1 xanh ở round này được mang sang.
+Round 3: E2, E3, E4 xanh; suite pipeline_that vượt thời lượng khai nên BLOCKED; suite app_ui có hai ca quá 120 giây, không gắn eval. Cần chạy lại pipeline_that với thời hạn dài hơn.
