@@ -152,4 +152,11 @@ node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai
 ```
 
 Đích: đếm người theo nguồn × trạng thái, bí danh theo loại, vai, liên hệ ở hai phía lệch không quá số dòng mới giữa hai lần đọc;
-`leakGate` 0 vi phạm (gồm vế NG5: không cột cấm, không liên hệ khác `sdt`, không mã tài khoản S03, không khoá json cấm).
+`leakGate` 0 vi phạm (gồm vế NG5: không cột cấm, không liên hệ khác `sdt`, không mã tài khoản S03, không bí danh ngoài ba loại như `sdt_bam`, không khoá json cấm).
+
+## Hạn chế đã biết (chép vào Known limits của báo cáo bằng chứng)
+
+- Trên cloud, trang danh bạ Người (NG3) không hiện nhãn «SĐT băm» và số bí danh mỗi người không gồm bí danh SĐT băm. Đây là hệ quả
+  của Hỏi-1 (`sdt_bam` không lên cloud), không phải lỗi. Ở máy thu trang vẫn hiện như trước vòng: `people-nguon.ts` cộng các dòng
+  bí danh Người ngoài ba loại từ bảng khung vào view 177, chỉ khi không ở cloud (GS phán lối a, 20/12). Bộ soát đường cloud đỏ khi
+  bảng `party_aliases` trên cloud có một dòng ngoài ba loại.

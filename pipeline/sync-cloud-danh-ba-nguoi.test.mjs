@@ -314,6 +314,8 @@ for (const [o, cay, mong] of [
     ["dòng chỉ ở máy thu có trên cloud: party_contacts (liên hệ không phải SĐT) = 1"]],
   ["f2 party_aliases mã tài khoản S03", (S) => c.query(`INSERT INTO ${S}.party_aliases (id, object_key, kind, value, source) VALUES (1, '${P2}', 'tai_khoan_nguon', 'x', 'S03')`),
     ["dòng chỉ ở máy thu có trên cloud: party_aliases (mã tài khoản S03) = 1"]],
+  ["f3 party_aliases sdt_bam", (S) => c.query(`INSERT INTO ${S}.party_aliases (id, object_key, kind, value, source) VALUES (1, '${P2}', 'sdt_bam', 'abcdef01', 'S03')`),
+    ["dòng chỉ ở máy thu có trên cloud: party_aliases (bí danh ngoài ba loại, như sdt_bam) = 1"]],
   ["g khoá json cấm ở evidence", async (S) => {
     await c.query(`INSERT INTO ${S}.party_contacts (id, party_key, kind, value, evidence) VALUES (1, '${P1}', 'sdt', '+84590000001', '{"dob": "x"}')`);
     await c.query(`INSERT INTO ${S}.party_roles (id, party_key, evidence) VALUES (1, '${P1}', '{"nguon": {"zalo_uid": "x"}}')`);

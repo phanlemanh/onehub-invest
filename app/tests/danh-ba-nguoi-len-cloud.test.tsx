@@ -385,19 +385,13 @@ async function chayHet(bo: Bo, q: Q) {
 }
 
 /**
- * Kết quả câu cũ → hình của câu mới trên máy thu: hai kiểu trả về mới (lịch sử, danh sách tin mang cờ `chiMayThu: false`), và bỏ đúng
- * bí danh `sdt_bam` (view 177 chỉ chở ten, tai_khoan_nguon, sdt — Hỏi-1; Known limits của hồ sơ). Không đổi gì khác.
+ * Kết quả câu cũ → hình của câu mới trên máy thu: chỉ hai kiểu trả về mới (lịch sử, danh sách tin mang cờ `chiMayThu: false`). Bí danh
+ * `sdt_bam` vẫn có ở máy thu (GS phán lối a 20/12: people-nguon.ts cộng nó vào view 177), nên mọi giá trị khác bằng y nguyên.
  */
 function hinhMoi(cu: Record<string, unknown>): Record<string, unknown> {
   const ra = structuredClone(cu)
-  const thoiBam = new Set([new Date(vn(SDT_BAM.thay)).toISOString(), new Date(vn(SDT_BAM.nghi)).toISOString()])
   for (const k of KHOA) {
-    const mot = ra[`mot${k}`] as { aliases: { kind: string }[] } | null
-    if (mot) mot.aliases = mot.aliases.filter((a) => a.kind !== "sdt_bam")
-    const bc = ra[`bangChung${k}`] as { biDanh: { kind: string }[] }
-    bc.biDanh = bc.biDanh.filter((a) => a.kind !== "sdt_bam")
-    const ls = ra[`lichSu${k}`] as { at: string; loai: string }[]
-    ra[`lichSu${k}`] = { suKien: ls.filter((e) => !(e.loai.startsWith("bi-danh") && thoiBam.has(e.at))), chiMayThu: false }
+    ra[`lichSu${k}`] = { suKien: ra[`lichSu${k}`], chiMayThu: false }
     for (const tt of ["tat-ca", "dang-rao", "da-nghi"]) ra[`tin${k}${tt}`] = { ...(ra[`tin${k}${tt}`] as object), chiMayThu: false }
   }
   return ra
@@ -610,7 +604,7 @@ test("NG5-AC-6/khong-parties: DB không có bảng parties → «Chỉ ở máy 
   }
 })
 
-test("NG5-AC-6/may-thu: trên khuôn máy thu mọi câu đọc ra đúng kết quả của câu trước vòng (chỉ khác bí danh sdt_bam); cả khi chưa áp 177", async () => {
+test("NG5-AC-6/may-thu: trên khuôn máy thu mọi câu đọc ra đúng kết quả của câu trước vòng (kể cả bí danh sdt_bam); cả khi chưa áp 177", async () => {
   const cu = await chayHet(await boCu(), sm)
   const mong = hinhMoi(cu)
   const moi = await chayHet(await boMoi(), sm)
@@ -627,12 +621,28 @@ test("NG5-AC-6/may-thu: trên khuôn máy thu mọi câu đọc ra đúng kết 
   mkdirSync(thuMuc, { recursive: true })
   writeFileSync(
     join(thuMuc, "e6-may-thu.json"),
-    JSON.stringify({ goc: GOC, so_ket_qua: Object.keys(mong).length, bo_sdt_bam: true, khop: true }, null, 2),
+    JSON.stringify({ goc: GOC, so_ket_qua: Object.keys(mong).length, giu_sdt_bam: true, khop: true }, null, 2),
   )
   // Chiều đỏ: vị từ tin sống ở máy thu thành TRUE → tin nghỉ lọt, lệch câu cũ.
   const dot = await boDot([["people-nguon.ts", "return n.cloud ? \"TRUE\" : `${o}.retired_at IS NULL`", "return \"TRUE\""]])
   const lech = await chayHet(dot, sm)
   assert.throws(() => assert.deepEqual(lech, mong, "NG5-AC-6 máy thu lệch câu cũ"), /NG5-AC-6 máy thu lệch câu cũ/)
+})
+
+test("NG5-AC-6/khong-sdt-bam: đường cloud không chở bí danh sdt_bam (Hỏi-1); máy thu vẫn hiện nó", async () => {
+  const ngoai = `kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt')`
+  assert.equal((await sc.query(`SELECT count(*)::int AS n FROM party_aliases WHERE ${ngoai}`)).rows[0].n, 0, "NG5-AC-6 sdt_bam lọt lên cloud")
+  assert.equal((await sm.query(`SELECT count(*)::int AS n FROM party_aliases WHERE ${ngoai}`)).rows[0].n, 0, "NG5-AC-6 view 177 chở sdt_bam")
+  const bo = await boMoi()
+  const kinds = (m: { aliases: { kind: string }[] } | null) => (m?.aliases ?? []).map((a) => a.kind)
+  assert.ok(!kinds(await bo.people.motNguoi(P.A, qc as never)).includes("sdt_bam"), "NG5-AC-6 cloud đọc ra sdt_bam")
+  assert.ok(kinds(await bo.people.motNguoi(P.A, sm as never)).includes("sdt_bam"), "NG5-AC-6 máy thu mất sdt_bam")
+  const { bangBiDanh } = await import("../src/lib/ops/people-nguon")
+  assert.equal(bangBiDanh({ cloud: true, coBiDanh: true }), "party_aliases", "NG5-AC-6 cloud không đọc đúng bảng party_aliases")
+  assert.equal(bangBiDanh({ cloud: true, coBiDanh: false }), "party_aliases", "NG5-AC-6 cloud không đọc đúng bảng party_aliases")
+  // Chiều đỏ: bỏ nhánh cloud → cloud dùng phần cộng của máy thu, đọc registry_aliases (vắng trên cloud) → câu đọc hỏng.
+  const dot = await boDot([["people-nguon.ts", `  if (n.cloud) return "party_aliases"\n`, ""]])
+  await assert.rejects(dot.people.motNguoi(P.A, qc as never), /registry_aliases/, "NG5-AC-6 bản bỏ nhánh cloud vẫn chạy")
 })
 
 test("NG5-AC-6/ten-bang: people.ts, people-ho-so.ts, people-loc.ts không còn chuỗi registry_aliases", () => {

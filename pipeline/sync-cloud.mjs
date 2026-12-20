@@ -1293,10 +1293,15 @@ export const MAU_COT_CAM = "(birth|dob|gender|ngay_sinh|gioi_tinh|zalo_(uid|id|u
 export const MAU_COT_CAM_RE = new RegExp(MAU_COT_CAM, "i");
 /** NG5: cột json của bảng Người được soát khoá cấm từng dòng («bộ soát đường cloud đỏ khi cấy một dòng»). */
 export const COT_JSON_NGUOI = Object.freeze({ party_roles: "evidence", party_contacts: "evidence" });
-/** NG5: dòng phải ở lại máy thu — có trên cloud là vi phạm (gương của LOCAL_ONLY_ROWS, viết lại độc lập). */
+/** NG5: dòng phải ở lại máy thu — có trên cloud là vi phạm (gương của LOCAL_ONLY_ROWS và view 177, viết lại độc lập). Mỗi bảng một
+ * danh sách [điều kiện, tên]. Bí danh ngoài ba loại (hôm nay chỉ `sdt_bam`) không lên cloud theo Hỏi-1; ở máy thu trang Người vẫn đọc
+ * chúng (people-nguon.ts, GS phán lối a 20/12) — luật này bắt ai nối nhầm đường máy thu vào sync. */
 export const DONG_CAM_CLOUD = Object.freeze({
-  party_contacts: ["kind <> 'sdt'", "liên hệ không phải SĐT"],
-  party_aliases: ["kind = 'tai_khoan_nguon' AND source = 'S03'", "mã tài khoản S03"],
+  party_contacts: [["kind <> 'sdt'", "liên hệ không phải SĐT"]],
+  party_aliases: [
+    ["kind = 'tai_khoan_nguon' AND source = 'S03'", "mã tài khoản S03"],
+    ["kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt')", "bí danh ngoài ba loại, như sdt_bam"],
+  ],
 });
 
 /** NG5 AC-4: bốn vế soát tầng A cho danh bạ Người trên cloud. Trả danh sách vi phạm (rỗng = sạch). */
@@ -1307,10 +1312,12 @@ export async function nguoiLeaks(exec) {
   // Lọc lại bằng JS: cùng mẫu, để kết quả không phụ thuộc bên trả lời có áp mệnh đề WHERE hay không.
   for (const { t, c } of cam) if (MAU_COT_CAM_RE.test(c)) leaks.push(`cột cấm lên cloud (luật 6): ${t}.${c}`);
   const co = async (t) => (await exec(`SELECT to_regclass(${lit(`public.${t}`)})::text AS r`))[0]?.r;
-  for (const [t, [dk, ten]] of Object.entries(DONG_CAM_CLOUD)) {
+  for (const [t, luat] of Object.entries(DONG_CAM_CLOUD)) {
     if (!(await co(t))) continue;
-    const [r] = await exec(`SELECT count(*)::int AS n FROM public.${q(t)} WHERE ${dk}`);
-    if (r?.n > 0) leaks.push(`dòng chỉ ở máy thu có trên cloud: ${t} (${ten}) = ${r.n}`);
+    for (const [dk, ten] of luat) {
+      const [r] = await exec(`SELECT count(*)::int AS n FROM public.${q(t)} WHERE ${dk}`);
+      if (r?.n > 0) leaks.push(`dòng chỉ ở máy thu có trên cloud: ${t} (${ten}) = ${r.n}`);
+    }
   }
   for (const [t, cot] of Object.entries(COT_JSON_NGUOI)) {
     if (!(await co(t))) continue;

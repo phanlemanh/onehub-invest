@@ -24,16 +24,26 @@ export async function docNguon(q: Q): Promise<NguonTin> {
   return { cloud: rows[0]?.cloud === true, coBiDanh: rows[0]?.co_bi_danh === true }
 }
 
+/** Cột của quan hệ bí danh Người (cùng cột view 177 và bảng cloud). */
+const COT_BI_DANH = "id, object_key, kind, value, source, first_seen, retired_at"
+
 /**
- * Bí danh của Người, dùng sau FROM/JOIN với bí danh tuỳ ý. Có `party_aliases` → đọc nó. Máy thu chưa áp 177 (khoảng giữa lúc
- * gộp mã và lúc áp migration theo ap.md, hay bản chép DB máy thu cũ dùng chấm test) → đọc bảng khung bí danh với ĐÚNG bộ lọc của
- * view 177, nên kết quả như nhau. Gỡ lối này khi mọi DB máy thu đã có 177 (Known limits của hồ sơ).
+ * Bí danh của Người, dùng sau FROM/JOIN với bí danh tuỳ ý.
+ * - Cloud: bảng `party_aliases` đúng như sync chép — chỉ `ten`, `tai_khoan_nguon`, `sdt`; không bao giờ đọc `registry_aliases`, không
+ *   chở `sdt_bam` (Hỏi-1: bí danh SĐT băm đời trước không lên cloud).
+ * - Máy thu: view `party_aliases` (177) CỘNG các dòng bí danh Người loại khác (hôm nay chỉ `sdt_bam`, 212 dòng đã nghỉ) đọc từ bảng
+ *   khung, nên kết quả câu đọc như trước vòng NG5 (AC-6; GS phán lối a, câu hỏi N1 ngày 20/12): trang NG3 vẫn hiện «SĐT băm».
+ * - Máy thu chưa áp 177 (khoảng giữa lúc gộp mã và lúc áp theo ap.md, hay bản chép DB máy thu cũ dùng chấm test): mọi bí danh Người
+ *   của bảng khung — cùng tập với nhánh trên. Gỡ nhánh này khi mọi DB máy thu đã có 177 (Known limits của hồ sơ).
  */
 export function bangBiDanh(n: NguonTin): string {
+  if (n.cloud) return "party_aliases"
   return n.coBiDanh
-    ? "party_aliases"
-    : `(SELECT id, object_key, kind, value, source, first_seen, retired_at FROM registry_aliases
-        WHERE object_key LIKE 'pty\\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt'))`
+    ? `(SELECT ${COT_BI_DANH} FROM party_aliases
+        UNION ALL
+        SELECT ${COT_BI_DANH} FROM registry_aliases
+        WHERE object_key LIKE 'pty\\_%' AND kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt'))`
+    : `(SELECT ${COT_BI_DANH} FROM registry_aliases WHERE object_key LIKE 'pty\\_%')`
 }
 
 /** Bảng tin để nối vai → tin (khoá `<S0x>:<originating_system_key>`). */
