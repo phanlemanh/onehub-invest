@@ -50,7 +50,7 @@ qua điều phối liên làn.
 - **Hàng chạm ba phần khung của chặng 2** (BT5, BT6 = điều phối; BT9 = cửa agent): trước S1 đọc `docs/plan/BOI-CANH.md` §3 và trang tri
 thức `onehub-invest-tri-thuc:wiki/chu-de/quy-hoach-nen-du-lieu.md`, ghi vào hợp đồng một dòng «đã đọc, áp thế nào»; chỉ dẫn tên trang,
 không chép nội dung sang kho này. Vùng tệp khai bằng tên tệp, không khai cả thư mục dùng chung (`pipeline/scripts`, `pipeline/tests`,
-`app/tests`). M5 có ba khe chấm (phu, phu-2, phu-3).
+`app/tests`). M5 có bốn khe chấm (phu, phu-2, phu-3, phu-4; kit nhận tối đa bốn); lệnh chờ khoá canh đủ bốn khe.
 
 **Máy phụ M5 BẬT** (Mạnh duyệt 20/12 ở thẻ khởi tạo, nguyên văn «bật may_phu (chấm s4 trên M5): có, cả ghim lại, đường nền
   và s4»): đơn `ghim-lai`, `duong-nen`, `s4` có thể được cấp vào khe phụ; kit tự đẩy commit sang M5 và kéo kết quả về, thợ
