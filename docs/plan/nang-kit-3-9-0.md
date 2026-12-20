@@ -190,7 +190,20 @@ trong nhánh của mỗi PR gộp vào main): 232 lượt trên 417 PR = 0,56 l�
 `git log --first-parent --merges --since=2026-10-23 --until=2026-12-20T23:59 --format=%H origin/main`, rồi với mỗi
 merge đếm `git log --format=%s <m>^1..<m>^2 | grep -c '^repin('`. Số sau: đo cùng lệnh trên các PR gộp trong đợt MSD.
 
-Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): `may_phu` (chấm trên máy phụ), mọi khoá chạm quyền gộp,
+**Máy phụ M5 bật 20/12** (lời Mạnh ở thẻ khởi tạo đợt `msd-nam-vong`: «bật may_phu (chấm s4 trên M5): có, cả ghim lại, đường
+nền và s4»): gói đợt khai `may_phu` {M5, `loai`: ghim-lai, duong-nen, s4}, lệnh chuẩn bị `scripts/dung-worktree-cham.sh`.
+Soát trước khi bật: hàm `soatMayPhu` của kit trả `thieu: []` (sau khi thêm `~/.local/bin` vào PATH của phiên ssh trên M5);
+lệnh chuẩn bị chạy thử trên một worktree tạm của M5 thoát 0. **Số trước:** đợt `dot0-cam-mau` từ 24/11 tới 19/12 cấp 460
+lượt khoá `s4`, tất cả trên Mac mini; 0 lượt qua khe phụ (đếm sự kiện `cap` trong `su-kien.jsonl`). **Số sau** đo bằng tỉ lệ
+dòng run-log mang `may_chay` của M5 và số lượt `cap` vào khe `phu`. Giới hạn còn lại: eval song song chạm DB mà không khai
+`chay_rieng` vẫn chạy trên Mac mini không qua khoá (luật đợt buộc khai; đề nghị cho kit ở `phanlemanh/delivery-loop#158`).
+**Commit kết quả trên M5 không qua hook git-secrets — Mạnh chấp nhận** (gõ 20/12 khoảng 15:25Z, nguyên văn «Chấp nhận», trả lời
+câu «Commit kết quả trên M5 không qua hook git-secrets: chấp nhận, hay tắt máy phụ?»). Kit không dùng `--no-verify` và không sửa
+hook; commit kết quả trên M5 tạo bằng `git commit-tree`, nên hook không chạy. Commit ấy chỉ mang `_acceptance/` và tạo phẩm chấm,
+Mac mini kéo về rồi mới đẩy lên GitHub (secret scanning + push protection). Ngoại lệ này chỉ phủ đường máy phụ của kit; mọi
+commit khác trên M5 vẫn qua hook như AGENTS.md ghi.
+
+Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): mọi khoá chạm quyền gộp,
 `suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`) có đường mở: sửa hai lỗi kit còn ở
 3.x (chồng vùng `db/**` với `**/*.sql`; dòng sổ máy mặc-ký mang `stage: gate1`), kho khai `governance/autonomy.yaml`, rồi Mạnh
 ký nấc cho từng ô theo luật 7 (thang nấc 0–4).
