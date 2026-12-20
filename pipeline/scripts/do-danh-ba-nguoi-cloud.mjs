@@ -156,6 +156,24 @@ export async function demNhom(query, { cloud }) {
 
 // ---- --kho ----
 
+/** Rào đích nối, chạy TRƯỚC khi nối: chỉ Postgres trên máy này (localhost, 127.0.0.1, ::1, socket); --kho còn đòi DB tên
+ *  oneinvest_* (DB thử của lượt). Trả lời từ chối hoặc null. Host lấy từ URL, tham số ?host= rồi PGHOST — host nào ngoài máy
+ *  (kể cả *.supabase.co) đều bị từ chối. --hai-phia đọc DB máy thu (local) và chỉ đọc cloud qua Management API. */
+export function kiemDich(url, { kho = false, env = process.env } = {}) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return "DATABASE_URL không đọc được";
+  }
+  const host = decodeURIComponent(u.searchParams.get("host") ?? u.hostname ?? "") || env.PGHOST || "";
+  const local = host === "" || host.startsWith("/") || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(host);
+  if (!local) return `từ chối host ngoài máy này: ${host}`;
+  const db = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  if (kho && !/^oneinvest_[a-z0-9_]+$/.test(db)) return `--kho chỉ chạy trên DB thử oneinvest_*, không phải «${db}»`;
+  return null;
+}
+
 async function dbThu(client) {
   const { rows } = await client.query("SELECT current_database() AS d");
   return /^oneinvest_[a-z0-9_]+$/.test(rows[0].d) ? rows[0].d : null;
@@ -403,6 +421,12 @@ async function main() {
   const a = process.argv.slice(2);
   const { localTypes } = await import("../sync-cloud.mjs");
   const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+  const tuChoi = kiemDich(url, { kho: a.includes("--kho") });
+  if (tuChoi) {
+    console.error(`do-danh-ba-nguoi-cloud: ${tuChoi}`);
+    process.exitCode = 2;
+    return;
+  }
   const client = new pg.Client({ connectionString: url, types: localTypes });
   await client.connect();
   try {

@@ -3,6 +3,7 @@
 //   node --test pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs
 // Mỗi phép có chiều đỏ trên cùng dữ liệu; thông điệp ghim «NG5-AC-7 …» / «NG5-AC-8 …».
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -15,6 +16,7 @@ import {
   dungSaiTungO,
   dongSo,
   khoaJsonCam,
+  kiemDich,
   kiemDoi,
   kiemKho,
   phang,
@@ -121,4 +123,26 @@ test("NG5-AC-8 cloud chưa có người: lệnh đỏ, không lấy mốc 1970",
   const rc = await chayHaiPhia({ client, cloud, exec: async () => [], out: () => {}, err: (l) => loi.push(l), sync: { leakGate: async () => [] } });
   assert.equal(rc, 1, "NG5-AC-8 cloud rỗng mà lệnh xanh");
   assert.match(loi.join("\n"), /parties chưa có dòng nào/);
+});
+
+test("NG5-AC-7 rào đích: chỉ Postgres trên máy này, --kho chỉ DB thử oneinvest_*; host supabase bị từ chối", () => {
+  const env = {};
+  assert.equal(kiemDich("postgres://oneinvest:x@localhost:5433/oneinvest_suite_ng5k", { kho: true, env }), null);
+  assert.equal(kiemDich("postgres://oneinvest:x@127.0.0.1:5433/oneinvest", { env }), null, "--hai-phia đọc DB máy thu local");
+  assert.match(kiemDich("postgres://oneinvest:x@localhost:5433/oneinvest", { kho: true, env }), /DB thử oneinvest_\*/, "NG5-AC-7 --kho nhận DB máy thu");
+  for (const u of ["postgres://postgres:x@db.abcd.supabase.co:5432/postgres", "postgres://u:x@aws-0-ap.pooler.supabase.com:6543/oneinvest_x"]) {
+    assert.match(kiemDich(u, { kho: true, env }), /host ngoài máy/, `NG5-AC-7 host cloud lọt rào: ${u}`);
+    assert.match(kiemDich(u, { env }), /host ngoài máy/);
+  }
+  assert.match(kiemDich("postgres://u:x@localhost/oneinvest_a?host=db.abcd.supabase.co", { kho: true, env }), /host ngoài máy/, "?host= ghi đè");
+  assert.match(kiemDich("postgres:///oneinvest_a", { kho: true, env: { PGHOST: "db.abcd.supabase.co" } }), /host ngoài máy/, "PGHOST");
+});
+
+test("NG5-AC-7 mọi CREATE TABLE trong thước E7 nằm trong lược đồ tạm ng5k_<pid>", () => {
+  const src = readFileSync(new URL("./do-danh-ba-nguoi-cloud.mjs", import.meta.url), "utf8");
+  assert.match(src, /const s = `ng5k_\$\{process\.pid\}`;/, "lược đồ tạm phải là ng5k_<pid>");
+  const cau = [...src.matchAll(/CREATE TABLE[^\n]*/g)].map((m) => m[0]);
+  assert.ok(cau.length >= 1);
+  for (const c of cau) assert.match(c, /^CREATE TABLE \$\{s\}\./, `NG5-AC-7 CREATE TABLE ngoài lược đồ tạm: ${c}`);
+  assert.doesNotMatch(src, /ALTER TABLE|DROP TABLE/, "NG5-AC-7 thước E7 không được ALTER/DROP bảng");
 });
