@@ -1,0 +1,158 @@
+schema_version: 1
+slug: khoa-gom-hai-tang
+
+# Lệnh đo nằm ở probes/*.sh của hồ sơ: _acceptance/config.yaml là tệp bảo vệ, không sửa.
+# Test đơn vị chạy trên fixture rút từ bài thật của bản chép DB máy thu; không fixture viết tay đúng khuôn bên đọc.
+
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Trên bản chép DB máy thu: đường chuẩn là băm tập post_ids mỗi offer_id chạy từ sha main (worktree tạm, ghi sha); công tắc vắng và dòng mới
+      nhất bat=false đều cho băm bằng đường chuẩn trên mọi tin (in số tin); dòng mới nhất bat=true cho khoá hai tầng (số tin khác, đối chứng dương). Chiều đỏ: bản đột biến đọc dòng công tắc cũ
+      nhất, và bản đột biến cho bộ tìm mã mới chạy cả khi tắt, mỗi bản làm ca đỏ, thông điệp ghim mã dòng công tắc hay offer_id lệch.
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Sáu ô tầng một, một assert mỗi ô, bài rút từ bài thật. Chiều đỏ: bản đột biến gộp bài khác người cùng chữ thì ô thứ tư đỏ, thông điệp ghim tên ô.
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Bảy ô khác đúng một trường ra hai tin, ô khớp đủ bảy trường ra một tin (đối chứng dương), lặp ở cả hai nhánh phường và diện tích. Chiều đỏ:
+      bản đột biến bỏ người ở nhánh đủ phường và diện tích thì ô khác người đỏ, thông điệp ghim tên trường.
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Ma trận trường thiếu × số ứng viên × cửa sổ × độ giống, một assert mỗi ô; ô bắc cầu (một bản chữ thiếu trường khớp hai tin đầy đủ) ra
+      hai tin đầy đủ không đổi. Ma trận lối B (Hỏi-6): cùng thiếu đúng các trường × trường có mặt × giá × loại × người × cửa sổ × ngưỡng 0,3.
+      Chiều đỏ: bản đột biến nhận ứng viên đầu tiên khi có hai thì ô hai ứng viên đỏ; bản đột biến bỏ tập trường thiếu khỏi mẫu hay bỏ
+      cửa sổ 7 ngày của lối B thì ô của nó đỏ; thông điệp ghim tên ô.
+
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/phan-khu.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Ma trận đơn vị: tên danh bạ, bí danh, viết tắt, một bên rỗng, cùng tập, khác tập — khác tập không rỗng không chung tin ở mọi nhánh. Danh sách
+      offer_id của 172 tin (12 theo tên, 160 theo viết tắt) đóng băng có băm trước khi viết mã, lệnh kiểm băm; trên bản chép với công tắc bật,
+      một assert mỗi tin: bản chữ của nó nằm ở ít nhất hai tin; bộ đọc trả tập rỗng cho bài nào trong danh sách thì thoát 1, ghim chữ viết tắt. Chiều đỏ:
+      cấy một tin hai phân khu vào bản sao thì lệnh thoát 1, thông điệp ghim offer_id.
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: >
+      Ma trận viết trước, số assert bằng số ô: mã chữ hoa, chữ thường, 1–4 chữ số, ba đuôi căn, mã tin môi giới ra đúng mã viết hoa; tám loại nhiễu
+      ra rỗng; S1006 và s1006 chung tin. Chiều đỏ: bỏ danh sách nhiễu thì ô nhiễu đỏ, thông điệp ghim chuỗi.
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/duong-noi.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/offer-key.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Trên bản chép DB máy thu: bật công tắc, chạy lượt nạp, lệnh in 0 offer_id cũ không có đường nối và 0 nối sai đích (mỗi offer_id trước
+      lượt còn sống, rời kho, hoặc nghỉ với superseded_by trỏ đúng tin sống nhận nhiều bài của nó nhất, hoà thì offer_id nhỏ nhất), 0 vi phạm
+      thừa kế đa số PL14 (dựng lại từ bản ghi trước lượt, không gọi offer-key.mjs), và xuất bảng đổi theo bài. Tắt lại, chạy lượt nạp: lượt tắt
+      đo chặt như trên, chuỗi nối từ đường chuẩn còn nguyên, tập thành phần tin BẰNG đường chuẩn S1 (bộ bài của từng tin; mã tin không bắt buộc về mã S1, đã đo đường nối) và khác lượt bật.
+      Ca thuần gt5-duong-noi.test.mjs xanh (300 chuỗi ba lượt dựng bằng offer-key.mjs thật, cùng các ca phá). Chiều đỏ trên bản sao: xoá
+      superseded_by, trỏ tin sống không chung bài, trỏ tin đã nghỉ — mỗi cách lệnh thoát 1 và ghim offer_id; trạng thái trước lượt có thêm
+      khoá cũ chứa trọn bài của một tin sống mà tin ấy không thừa kế — lệnh thoát 1 và ghim tin.
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/dang-bai.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: >
+      Sửa sau vòng 5 (Mạnh duyệt đổi phép đo), lệnh sửa sau vòng 6 (tự dựng bản chép như E1, E5, E7, E9, E10). Trên DB thử chép từ máy
+      thu, nhãn dạng bài do bộ ghi thật sinh (nhanBaiS03 trên chữ đọc docBaiS03; GT8 không có nhãn mot_can, nhãn rỗng là bài một căn):
+      đếm bài theo nhãn, bài rổ hàng và quảng cáo > 0 (đối chứng dương); lượt nạp bật gom trong ROLLBACK cho 0 bài có nhãn khác rỗng
+      nằm trong tin. Chiều đỏ: lượt đột biến tiêm nhanBai luôn trả rỗng phải có bài rổ hay quảng cáo lọt vào tin, không lọt thì thoát 1
+      «thước mù». Model không vào khoá (sửa sau vòng 6): đường duy nhất trường do model đọc tới bước gom là bài chỉ có ảnh của GT9 (chữ
+      rỗng); test hàm thuần (ham-gom.sh, bài ảnh dựng qua xetBaiAnh thật) khẳng định bài ảnh không chung tin với bài nào kể cả khi mọi
+      trường model đọc trùng và ngưỡng chữ bằng 0; hai đột biến (chữ rỗng thành bản chữ chung, bỏ chặn bản chữ rỗng) phải làm đỏ đúng ô.
+
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/thuoc.sh
+    long_running: 60
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: >
+      Lệnh đọc nhãn thô của mẫu giữ riêng và 40 cặp audit, chạy khoá cũ và khoá mới, in gộp nhầm, tách nhầm trước và sau kèm cận Wilson 95%;
+      đơn vị là tin nhiều bản chữ có nhãn cùng hoặc khác căn, n từ 60, ước lượng điểm; in số ca bị loại vì nhãn bất đồng; đạt khi gộp nhầm
+      dưới 5%, tách nhầm không tăng, n đủ và ca bị loại không quá 20%; trên mẫu ba (GT5_TACH_NHOM=1) thêm thước tách nhóm cùng căn ≤ 35%. Chiều đỏ: sửa một số trong báo cáo hoặc bớt một nhãn thì lệnh thoát 1,
+      thông điệp ghim thước. Khi mẫu giữ riêng dựng bằng model ngoài ba model của luật 6: lệnh quét payload đã gửi in 0 tên nguồn thật
+      (danh sách tên đọc từ source_registry local, rỗng thì đóng chặt); cấy một tên nguồn vào bản sao payload thì thoát 1, thông điệp ghim mã bài.
+
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/chay-thu.sh
+    long_running: 120
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Trên bản chép DB máy thu, công tắc bật, hai lượt nạp: lượt hai 0 tin đổi thành phần; in số tin trước, sau theo khu, số tin chạm lát
+      hai-khu-ghep-b và tệp đóng băng PL20, thời gian bước gom; băm snapshot không đổi (số tệp lớn hơn 0); bài thử bị loại. Phát lại theo lát ngày ra cùng thành phần tin cuối với lượt toàn bộ, mọi offer_id đổi giữa lát có đường nối (cùng lệnh treo của E7: đúng tin nhận nhiều bài nhất, thừa kế đa số),
+      in số lần lật. Chiều đỏ: bản đột biến
+      khoá phụ thuộc thứ tự bài thì lượt hai đổi tin và lệnh thoát 1, thông điệp ghim offer_id.
+  - id: E11a
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 60
+    paths: [pipeline/**, app/src/**, app/tests/**, scripts/**]
+    expected: "exit 0; bộ test giao diện app của kho xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ khi máy tải — theo khuôn ca4a520da của che-ten."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11b
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 60
+    paths: [pipeline/**, app/src/**, app/tests/**, scripts/**]
+    expected: "exit 0; bộ pipeline nửa a của kho xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ khi máy tải — theo khuôn ca4a520da của che-ten."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11c
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.pipeline_b
+    long_running: 60
+    paths: [pipeline/**, app/src/**, app/tests/**, scripts/**]
+    expected: "exit 0; bộ pipeline nửa b của kho xanh trên nhánh. Khai riêng để lượt chấm chờ đủ giờ khi máy tải — theo khuôn ca4a520da của che-ten."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11d
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 120
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: "exit 0; nhánh đổi pipeline/lib/gom-tin*.mjs và pipeline/transform-zalo.mjs (vùng hẹp VUNG_THAT) nên suite pipeline_that (ca dữ liệu thật trên bản chép) chạy; `ℹ fail 0`. Eval bàn đo thêm sau Cổng Phạm vi, không đổi tiêu chí: khai để có long_running 90 theo khuôn HT9 E3a, do1-ac9 E5 (luật GS 26/11, 30/11) — vòng 1 BLOCKED vì suite này quá 90′ khi chưa khai, vòng 2 chạy tay 2241 s. Trước vòng 6 nâng 90 lên 120 (GS 18/12: suite này cần 71–74′ khi máy tải, đã làm BLOCKED hai hồ sơ khác)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

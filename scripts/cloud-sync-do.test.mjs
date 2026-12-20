@@ -68,7 +68,9 @@ function chay(root, tep, env = {}) {
     cwd: root, encoding: "utf8",
     env: { PATH: `${path.join(root, ".shim-bin")}:/usr/bin:/bin`, HOME: path.join(root, ".home"), CALLS: calls, ROOT_TAM: root, FAKE_NOW: String(NOW), ...env },
   });
-  const dong = readFileSync(calls, "utf8").split("\n").filter(Boolean).map((l) => l.split("|"));
+  // DN8 (danh-ba-len-cloud-sua-dong-bo): bước làm tươi bản chiếu chạy mỗi lượt, ngoài job_run và ngoài khối bước đo của hồ sơ này —
+  // bỏ khỏi dãy để nền so sánh (bản trước vòng CD) và ma trận dấu vẫn đo đúng bước đo; thước của nó ở pipeline/lam-tuoi-ban-chieu.test.mjs.
+  const dong = readFileSync(calls, "utf8").split("\n").filter(Boolean).map((l) => l.split("|")).filter((d) => d[0] !== "lam-tuoi-ban-chieu");
   return { code: r.status, stdout: r.stdout, stderr: r.stderr, nhan: dong.map((d) => d[0]), dau: dong.map((d) => d[1]), khoa: dong.map((d) => d[2]) };
 }
 

@@ -17,7 +17,7 @@ if (!tenDb.includes("_suite_")) {
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 // DN4: route đọc bản chiếu (view 173 ở DB thử) — khoá HMAC thử cho route và view, đặt trước khi import client.
-const { datKhoaThu } = await import("./ban-chieu-db.js");
+const { datKhoaThu, lamTuoiTheoToa } = await import("./ban-chieu-db.js");
 datKhoaThu();
 
 const { pool } = await import("../src/db/client.js");
@@ -177,6 +177,8 @@ before(async () => {
       [`S03:${bai}`, upi(T1)],
     );
   }
+  // DN8: sau 175 bốn bảng chiếu là bảng tĩnh — làm tươi dòng của các toà, nút vừa cấy (không chạy lượt làm tươi trọn ~10 phút).
+  await lamTuoiTheoToa(sql, [T1, T2, T3, T4, T5, T9], [duAnId, vung, Number(rieng.rows[0].id)].map((n) => `node:${n}`));
   xoaBoNhoProperty();
 });
 
@@ -418,7 +420,10 @@ test("PB17-AC-2 đệm không giữ danh sách rỗng", async () => {
   const lietMaToa = ds.find((x) => x[0] === "liet-ma-toa")!;
   const traC1 = ds.find((x) => x[0] === "tra-c1")!;
   // DN4: mã nguồn tra trên bản chiếu băm — bảng băm rỗng rồi có dòng, route phải thấy ngay (không giữ kết quả rỗng).
-  await sql(`ALTER VIEW registry_code_hashes RENAME TO registry_code_hashes_pb17_tam`);
+  // DN8: sau 175 registry_code_hashes là bảng chiếu tĩnh (trước 175 là view) — đổi tên theo đúng loại quan hệ.
+  const kieu = (await sql(`SELECT CASE c.relkind WHEN 'v' THEN 'VIEW' ELSE 'TABLE' END AS k FROM pg_class c WHERE c.oid = to_regclass('registry_code_hashes')`)).rows[0]?.k;
+  assert.ok(kieu, "PB17-AC-2 thiếu registry_code_hashes");
+  await sql(`ALTER ${kieu} registry_code_hashes RENAME TO registry_code_hashes_pb17_tam`);
   try {
     await sql(`CREATE TABLE registry_code_hashes AS SELECT * FROM registry_code_hashes_pb17_tam WITH NO DATA`);
     xoaBoNhoProperty();
@@ -428,7 +433,7 @@ test("PB17-AC-2 đệm không giữ danh sách rỗng", async () => {
     await oLech("PB17 đệm giữ danh sách rỗng", [lietMaToa, traC1], lech);
   } finally {
     await sql(`DROP TABLE IF EXISTS registry_code_hashes`);
-    await sql(`ALTER VIEW registry_code_hashes_pb17_tam RENAME TO registry_code_hashes`);
+    await sql(`ALTER ${kieu} registry_code_hashes_pb17_tam RENAME TO registry_code_hashes`);
     xoaBoNhoProperty();
   }
   assert.deepEqual(lech, [], `PB17-AC-2 ${lech.length} ô lệch:\n${lech.join("\n")}`);

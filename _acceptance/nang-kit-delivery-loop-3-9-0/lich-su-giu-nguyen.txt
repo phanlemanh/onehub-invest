@@ -1,0 +1,14 @@
+docs/ROADMAP.md:1400
+docs/plan/nang-kit-2-34-0.md:54
+docs/plan/nang-kit-2-34-0.md:159
+docs/plan/nang-kit-2-34-0.md:161
+docs/research/audit-bang-nguoi-sdt-3010.md:256
+docs/research/audit-hang-duyet-3010.md:315
+docs/research/audit-hang-duyet-3010.md:468
+docs/research/cam-xuc-tin-dang-3110.md:191
+docs/research/market-selection-synthesis-proposal.md:4
+docs/research/ops-tu-van-hanh-nguon-saas.md:6
+docs/research/ops-tu-van-hanh-nguon-saas.md:340
+docs/research/ops-tu-van-hanh-nguon-saas.md:490
+docs/research/s03-boc-tach-cau-truc-3010.md:253
+docs/research/s03-boc-tach-cau-truc-3010.md:431

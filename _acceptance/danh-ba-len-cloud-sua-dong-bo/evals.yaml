@@ -1,0 +1,68 @@
+schema_version: 1
+slug: danh-ba-len-cloud-sua-dong-bo
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.dn4b_bang
+    long_running: 60
+    expected: "exit 0; trên DB thử sau 173, 174, 175 và một lần lam_tuoi_ban_chieu(): mỗi bảng trong bốn bảng chiếu có hiệu hai chiều 0 dòng với view tính v_chieu_* (ca 'khop-view'), cột đúng COT_BAN_CHIEU, khoá chính đúng bảng cloud, registry_buildings còn relkind v; áp 175 lần hai không lỗi, số dòng không đổi (ca 'ap-hai-lan'). Chiều đỏ cùng fixture: xoá một dòng khỏi registry_units sau làm tươi → ca 'khop-view' đỏ với thông điệp ghim tên bảng và hai số"
+    paths: [db/migrations/175_*, db/migrations/*danh_ba_len_cloud*, db/migrations/174_*, pipeline/tests/ban-chieu-tinh-san.itest.mjs]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.dn4b_bang
+    long_running: 60
+    expected: "exit 0; ca 'khoa-vang': gỡ onehub.danh_ba_khoa rồi gọi hàm → lỗi có chữ onehub.danh_ba_khoa, số dòng bốn bảng và lam_luc như trước, không còn bảng _moi; ca 'doc-trong-luc-dung': phiên B gọi hàm với onehub.chieu_cho_truoc_doi_ten = 5 (chờ giữa pha dựng và pha đổi tên), trong lúc B dựng phiên A đọc registry_units với lock_timeout 2s → ra số cũ, không lỗi; B xong → A ở giao dịch mới ra số mới, 0 bảng _moi hay _cu còn lại; ca 'doc-giu-bang': phiên A giữ giao dịch đã đọc registry_units, B gọi hàm → B lỗi có chữ lock timeout trong ≤ 5 s sau pha dựng, bốn bảng giữ bản cũ, A đọc tiếp được. Chiều đỏ cùng fixture: bản hàm thử dùng TRUNCATE trên bảng thật trong pha dựng → ca 'doc-trong-luc-dung' đỏ, thông điệp ghim chữ lock timeout và tên registry_units"
+    paths: [db/migrations/175_*, pipeline/tests/ban-chieu-tinh-san.itest.mjs]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.dn4_sync
+    expected: "exit 0; cloud giả, cùng fixture: bốn bảng chiếu ở máy thu là view → nhật ký có đúng một dòng 'bỏ qua … chưa áp db/migrations/175' và kế hoạch tráo không có bốn bảng ấy, bảng FILL khác vẫn tráo (ca 'view-chua-175'); là bảng, danh_ba_chieu_phien rỗng → một dòng 'chưa làm tươi', không tráo bảng rỗng (ca 'chua-lam-tuoi'); đã làm tươi → bốn bảng chép trọn, số dòng gửi bằng số dòng máy thu (ca 'da-lam-tuoi'); lam_luc lùi 49 giờ → thêm một cảnh báo 'bản chiếu cũ' (ca 'chieu-cu'). Chiều đỏ: bỏ kiểm relkind → ca 'view-chua-175' đỏ vì kế hoạch có registry_units"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.dn4b_lam_tuoi
+    expected: "exit 0; DB thử: chưa áp 175 → thoát 0, một dòng 'bỏ qua … chưa áp 175' (ca 'chua-175'); vừa làm tươi, --neu-cu 72000 → thoát 0, dòng 'còn non', lam_luc không đổi (ca 'con-non'); lam_luc lùi 21 giờ → làm tươi, in số dòng bốn bảng và số giây, lam_luc mới (ca 'da-cu'); chạy scripts/cloud-sync.sh với sync-cloud giả thoát 0 và bước làm tươi giả thoát 1 → job thoát 0 và nhật ký có dòng 'JOB WARN [cloud-sync] bước lam-tuoi-ban-chieu' (ca 'loi-khong-hong-ma'); đối chứng: sync-cloud giả thoát 1 → job thoát 1 (ca 'sync-hong-van-hong'); tĩnh: dòng gọi lam-tuoi-ban-chieu đứng sau dòng job_run sync-cloud, mang ${CLOUD_SYNC_CHIEU_TUOI_GIAY:-72000} (ca 'thu-tu-job'). Chiều đỏ: bản chép tệp gọi bước làm tươi qua job_run → ca 'loi-khong-hong-ma' đỏ nêu mã thoát 1"
+    paths: [pipeline/lam-tuoi-ban-chieu.mjs, pipeline/lam-tuoi-ban-chieu.test.mjs, scripts/cloud-sync.sh, db/migrations/175_*]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.dn4_sync
+    expected: "exit 0; cặp cùng fixture (tầng số lớn nhất của fixture 45 → N = 2): registry_units.floor bằng một mã dự án toàn chữ số 2 chữ số → soát qua (ca 'tang-so-ngan'); cấy mã dự án số 4 chữ số vào floor → PhaseError ban-chieu nêu 'registry_units.floor 1 dòng' (ca 'tang-so-dai'); cấy mã có chữ cái (mã căn sống) vào floor → chặn (ca 'tang-ma-chu'); cấy mã dự án bỏ tiền tố du_an/ vào building_name và vào name → chặn nêu đúng bảng.cột (ca 'ma-du-an-tran'); mọi thông điệp không chứa giá trị cấy. Chiều đỏ: miễn mọi mã số → ca 'tang-so-dai' đỏ; bỏ hẳn miễn → ca 'tang-so-ngan' đỏ"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.dn4b_do
+    long_running: 60
+    expected: "exit 0 trên M5 (bản chép DB máy thu); ghi _acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt và in: 'lam-tuoi: <phút> phút' (đã nhân hệ số máy), số dòng bốn bảng chiếu, 'kho bộ chặn: 0', giây từng pha máy thu, 'he-so-may: <x>' (max 1,25 và tỉ số pha đọc tám lượt thật trên pha đọc cùng bảng ở M5, nêu run id tám lượt), 'tong-uoc: <giây> s ≤ 1500'; rồi chiều đỏ trong cùng lệnh: trần 1 s → lệnh con thoát 1 có chữ 'quá trần', lệnh cha in 'chiều đỏ đỏ đúng'. Số phút làm tươi quá 10 vẫn thoát 0 nhưng in dòng 'ghi Known limits'"
+    paths: [db/migrations/175_*, pipeline/sync-cloud.mjs, pipeline/scripts/do-sync-ban-chieu.mjs, pipeline/scripts/danh-ba-cloud-db.sh]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.dn4_view
+    long_running: 90
+    expected: "exit 0; ma trận view DN4 (luật thắng, L4, mã) xanh sau 175 — test gọi lam_tuoi_ban_chieu() sau khi áp migration"
+    paths: [db/migrations/*.sql, pipeline/tests/danh-ba-len-cloud.itest.mjs]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.dn4_api
+    expected: "exit 0; route /v1/properties trên DB chỉ có bảng chiếu và bộ PB6 xanh — không đổi hành vi route"
+    paths: [data-api/src/**, data-api/test/**, pipeline/scripts/ap-danh-ba-cloud-db.mjs]
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.pb5_ten_nguon
+    expected: "exit 0; bộ quét tên nguồn data-api nhận danh sách đối tượng mới của 175 (bốn view v_chieu_*, bảng danh_ba_chieu_phien, hàm lam_tuoi_ban_chieu)"
+    paths: [scripts/data-api-ten-nguon.test.mjs, scripts/data-api-ten-nguon.mjs, db/migrations/175_*]
+  - id: E10
+    criterion: AC-8
+    executor: judgment
+    inputs: [_acceptance/danh-ba-len-cloud-sua-dong-bo/ap.md, _acceptance/danh-ba-len-cloud-sua-dong-bo/evidence/do-sync-m5.txt, _acceptance/danh-ba-len-cloud/ap.md, db/migrations/175_ban_chieu_tinh_san.sql]
+    paths: [db/migrations/173_*, db/migrations/174_*, db/migrations/175_*, pipeline/sync-cloud.mjs, pipeline/lam-tuoi-ban-chieu.mjs, pipeline/lib/ap-danh-ba-cloud.mjs, pipeline/scripts/do-sync-ban-chieu.mjs, pipeline/scripts/danh-ba-cloud-db.sh, scripts/cloud-sync.sh, data-api/src/routes/properties.ts]
+    question: "ap.md của hồ sơ sửa có đủ năm thứ (lệnh áp, số chạy thử từ M5, sao lưu trước, cách lùi, lệnh kiểm sau) cho từng bước, và mỗi số chạy thử trong ap.md có khớp đúng một dòng của evidence/do-sync-m5.txt (lượt M5 có run id): áp 175 và làm tươi đầu trên máy thu, đếm chặn trước lượt sync thật bằng sync-cloud --kho, lượt sync thật, khoá Vercel, deploy — cách lùi có gỡ đủ mọi đối tượng 175 tạo, và có nêu rõ phần nào lời 16/12 của Mạnh còn phủ, phần nào cần lời mới không?"
+    expected: "PASS khi mỗi bước đủ năm mục, mọi số chạy thử khớp tệp đo M5, cách lùi khớp đối tượng của migration 175 và có câu phân định lời cũ, lời mới"

@@ -60,7 +60,7 @@ evals:
   - id: E8
     criterion: AC-4
     executor: script
-    cmd: node "${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs" --jsdom app app/src/components/ops/deal-similar.tsx
+    cmd: node "${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs" --jsdom app app/src/components/ops/deal-similar.tsx
     paths: [app/src/components/ops/deal-similar.tsx]
     expected: "Cổng thiết kế (a11y, slop, hex thô) trên tệp giao diện duy nhất của vòng thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

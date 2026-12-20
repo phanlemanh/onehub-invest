@@ -250,7 +250,7 @@ song song, vì mọi ngưỡng tự áp đều chờ nó → B5 (danh mục) →
 | **Hỏi-4** | Ghi Yêu cầu (~30% số bài đang bị bỏ) ngay khi có PL5 (B2), hay để sau? | Ngay sau PL5: tín hiệu cầu đang mất mỗi ngày, và raw vẫn giữ nên không mất hẳn |
 | **Hỏi-5** | CĐT ghi ở cấp nào: KĐT hay toà/phân khu? Ví dụ OCP1 và phân khu Masteri có CĐT khác nhau | Ghi ở **toà** (`Building.BuilderName`, RESO DD 2.1), hiển thị cấp gần nhất; KĐT mang CĐT riêng của nó |
 
-Duyệt xong: cắt B1/B3 (hàng mới) và sửa câu giao PL10/PL11/PL13 bằng `/acceptance-gate:cat-luot`, rồi mở `/feature-loop` cho B1.
+Duyệt xong: cắt B1/B3 (hàng mới) và sửa câu giao PL10/PL11/PL13 bằng `/acceptance-gate:scope-slice`, rồi mở `/feature-loop` cho B1.
 
 ---
 
@@ -428,7 +428,7 @@ Căn cứ của §8.2: `research-local/s03-boc-tach-3010/thu-model.jsonl` (61 d�
 > lại lần cuối.
 > Lộ trình kiểm tại `origin/main` `83419002`: 133 hàng, 40 mục chờ, không đổi từ 29/10. Trạng thái suy từ `_acceptance/`.
 > Mục này chỉ là **đề xuất**. Cắt thật (bản phạm vi + trang tri thức + hàng + răng phủ) chạy bằng
-> `/acceptance-gate:cat-luot` sau khi Mạnh gật bảng này.
+> `/acceptance-gate:scope-slice` sau khi Mạnh gật bảng này.
 
 ### 9.1 Ba điều đối chiếu làm đổi đề xuất cũ
 

@@ -1,0 +1,56 @@
+{
+  "nhanh_chinh": "main",
+  "tick_giay": 5,
+  "han_thue_phut": {
+    "s4": 90,
+    "ghim-lai": 40,
+    "duong-nen": 40,
+    "merge": 120
+  },
+  "nhip_cu_phut": 10,
+  "suc_khoe": {
+    "swap_gb": 8,
+    "ap_luc_muc": 4,
+    "rss_gb": 32,
+    "swapin_mb_phut": 50
+  },
+  "s4_tran_gom_phut": 60,
+  "bao_ve": [
+    "db/migrations/**",
+    "collector/**",
+    "pipeline/collect-*",
+    "pipeline/import-*",
+    "pipeline/apify-*",
+    "pipeline/airdna-rotate.mjs",
+    "pipeline/cron/**",
+    "scripts/zalo-*.sh",
+    "scripts/install-*",
+    "_acceptance/config.yaml",
+    "docs/plan/lo-trinh.json"
+  ],
+  "nguon_hang": [
+    "docs/plan/lo-trinh.json:HT68",
+    "docs/plan/lo-trinh.json:ZC29",
+    "docs/plan/lo-trinh.json:NG5",
+    "docs/plan/lo-trinh.json:GT6",
+    "docs/plan/lo-trinh.json:VH7",
+    "docs/plan/lo-trinh.json:VH5",
+    "docs/plan/lo-trinh.json:HT27",
+    "docs/plan/lo-trinh.json:BT5",
+    "docs/plan/lo-trinh.json:BT6",
+    "docs/plan/lo-trinh.json:BT6b",
+    "docs/plan/lo-trinh.json:FR1",
+    "docs/plan/lo-trinh.json:NK2",
+    "docs/plan/lo-trinh.json:HT11",
+    "docs/plan/lo-trinh.json:HT7",
+    "docs/plan/lo-trinh.json:VH3",
+    "docs/plan/lo-trinh.json:NG7"
+  ],
+  "han_muc": {
+    "bao_truoc_pct": 99,
+    "ban_giao_pct": 100,
+    "cho_ban_giao_phut": 20,
+    "cho_dat_lai_phut": 45
+  },
+  "ghim_lai_chi_dau_hang_gop": true
+}

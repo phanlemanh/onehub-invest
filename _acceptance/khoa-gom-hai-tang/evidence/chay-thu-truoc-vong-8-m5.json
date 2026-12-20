@@ -1,0 +1,11 @@
+{"may":"M5","ghi_ho_so":false,"nguon":"phiên M5 chấm, báo qua tin phiên 19/12",
+ "ca_thuan":{"lenh":"node --test _acceptance/khoa-gom-hai-tang/probes/gt5-duong-noi.test.mjs","may":"Mac mini","dat":9,"truot":0},
+ "E7_lan_1":{"sha":"9261a0df34607047decefb728f5cd7b236a38b41","ma_thoat":1,"giay":1871,"do":"vế tắt lại so offer_id: thành phần lệch 0, offer_id lệch 1155/13825 — sửa thước sang so thành phần (d-...-71)"},
+ "E7":{"sha":"bd18ff51f3822612ba22033eac69ff22de9abd7e","lenh":"GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/duong-noi.sh","ma_thoat":0,"tu":"2026-12-19T06:18:52Z","den":"2026-12-19T06:45:49Z","db_thu_sot":0,
+  "bat":{"offer_id_cu":13825,"nghi":28,"roi_kho":0,"khong_noi":0,"sai_dich":0,"thua_ke_ban_ghi":15225,"thua_ke_cap":21536,"thua_ke_vi_pham":0},
+  "chieu_do_bi_bat":4,
+  "tat":{"offer_id_cu":21471,"nghi":7675,"khong_noi":0,"sai_dich":0,"thua_ke_vi_pham":0,"chuoi_nghi":575,"thanh_phan_lech_s1":0,"offer_id_lech_s1":1155}},
+ "E10_lan_1":{"sha":"9261a0df34607047decefb728f5cd7b236a38b41","ma_thoat":0,"giay":3298},
+ "E10":{"sha":"55aaf14c59823a4b217d883e00b56d883914cc4d","lenh":"GT5_NGUON=oneinvest_may_thu bash _acceptance/khoa-gom-hai-tang/probes/chay-thu.sh","ma_thoat":0,"tu":"2026-12-19T06:45:57Z","den":"2026-12-19T07:33:05Z","db_thu_sot":0,
+  "lat":[[13463,0,0,17569,13582],[13567,1,0,17583,13990],[14037,1,0,17669,14429],[14462,1,0,17744,16346],[16398,2,0,19148,17214],[18092,2,2,20345,18816],[19570,12,8,21362,20037],[21097,1,0,22592,21203]],
+  "lat_cot":["offer_id_cu","nghi","roi_kho","thua_ke_ban_ghi","thua_ke_cap"],"moi_lat_loi":0,"nghi_do_lat":20,"thanh_phan_lech_toan_bo":0}}

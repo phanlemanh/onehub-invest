@@ -18,12 +18,12 @@
 |---|---|---|
 | Mục đích, mục tiêu, thước đo | `docs/product/FRAMING.md` | Mạnh duyệt, có nhật ký §9 |
 | Hiến pháp, quyết định đã chốt | §1, §3 của tệp này + `docs/adr/` | phiên làm việc, sau khi Mạnh chốt |
-| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:cat-luot`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
+| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:scope-slice`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
 | Trạng thái từng việc | máy suy từ `_acceptance/<slug>/`, hiện trên `LO-TRINH.html` | không ai ghi tay |
 | As-built + chỉ mục | §2, §4 của tệp này — §4 trỏ mã hàng của lộ trình, không chép danh sách việc | phiên làm xong việc |
 | Căn cứ (audit, review, nghiên cứu) | `docs/audit/`, `docs/architecture/`, `docs/research/` | đầu vào của cắt lượt, không phải danh sách việc |
 | Bối cảnh khi mở vòng một hàng (đọc gì cho hàng nào, quyết định còn chờ chặn hàng nào, việc của người) | `docs/plan/BOI-CANH.md` | phiên cắt lượt; cập nhật khi cắt đợt mới hoặc chốt quyết định |
-| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/tri-thuc:ghi`, kiểm `/tri-thuc:kiem`; tầng A không vào cả kho riêng |
+| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/knowledge:ingest`, kiểm `/knowledge:health`; tầng A không vào cả kho riêng |
 | Giao việc cho ZCode | kênh tin (issue #9) — **mỗi lời giao ghi mã hàng** của lộ trình | điều phối liên làn |
 
 ## 1. Nguyên tắc bất biến (hiến pháp)
@@ -112,6 +112,12 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   xuất enrich, thẻ `enrich:`/`pair:`, `property_offers`, ứng viên ghép đã quyết sang tin kế (`superseded_by`); 6 khoá ngoại
   tới hai bảng là RESTRICT. Khoá S03/S05 «dính» (`pipeline/lib/offer-key.mjs`): nhóm repost thừa kế `offer_id` của tin
   chung nhiều post nhất, nhóm mới băm `'<S0x>|<post neo>'`; `originating_system_key` (RESO) cho S03/S05/S06 và listing.
+- Gom tin S03 hai tầng (GT5, `_acceptance/khoa-gom-hai-tang`, chưa gộp main): bước 4 transform-zalo có công tắc `ops_audit`
+  `gom-tin:hai-tang` (`pipeline/lib/gom-tin.mjs` `congTacGom`, dòng mới nhất thắng, mặc định tắt → `repostKey` nguyên văn). Bật →
+  `lib/gom-tin-hai-tang.mjs` `gomHaiTang`: tầng một gom bài thành bản chữ, tầng hai gom bản chữ cùng người thành tin theo mã toà/căn
+  (`lib/gom-tin-ma.mjs`), phân khu từ danh bạ (`lib/gom-tin-phan-khu.mjs`) và lối B cho bản chữ cùng thiếu đúng các trường
+  (Mạnh «GT5 chọn B», 20/11); lượt bật ghi bảng đổi `pipeline/logs/gom-tin-doi-<ISO>.tsv` (post_id, offer_id cũ, offer_id mới).
+  Bật trên máy thu là việc riêng sau khi gộp (OOS-5).
 - Gộp trùng S03 vừa tay (`_acceptance/s03-gop-trung-dung`, 27/10): khoá gom repost (`repostKey`, transform-zalo bước 4)
   thiếu phường hoặc diện tích thì thêm người đăng (`sender_id` → SĐT → chữ bài chuẩn hoá) — DB local 349 → 586 tin S03,
   nhóm lớn nhất 177 → 115 bài, đối soát không cho nghỉ tin nào. «Luồng 7 ngày qua» đếm «S03 — bài nhận» bằng đúng tập
@@ -1391,7 +1397,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       Đường găng: NG0 → NG1 → (NG2 ∥ NG3) → NG7.
 
 67. **Giám sát là vai điều phối: chịu hiệu quả toàn bộ các phiên và lộ trình, xếp tải cho cả hai máy** (29/11). Bổ sung mục 50,
-    62 và 64. Bối cảnh: đổi tài khoản, phiên giám sát mới nối đợt bằng `/dieu-phoi:tiep-tuc` rồi mở phiên dạng thẻ chờ Mạnh bấm,
+    62 và 64. Bối cảnh: đổi tài khoản, phiên giám sát mới nối đợt bằng `/dispatch:resume` rồi mở phiên dạng thẻ chờ Mạnh bấm,
     hỏi «có mở tiếp không», và để phiên chấm trên M5 đứng không trong khi còn hàng đã viết mã chưa chấm. Mạnh nhắc điều này lần
     thứ mười hai kể từ 30/10 và bảo đưa thành luật.
     - **Lời Mạnh, nguyên văn** (29/11 04:35Z): «Bạn đóng vai trò điều phối, nhiệm vụ của bạn không chỉ dừng lại giám sát mà là
@@ -1618,6 +1624,31 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       ngày; khoảng ngày trong bản rà là ước theo giờ máy đo từ 24/11, không phải hạn.
     - **Lời này KHÔNG phủ:** năm lời riêng của mục 78; đóng các hàng và mục chờ mà bản rà ghi «chờ giám sát phán»; xoá
       nhánh, worktree; đóng đợt đang chạy.
+    - **Bối cảnh trong kho tri thức** (19/12): trang đợt gom khung năm vòng và hàng của sáu mốc,
+      `onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e`; ghi chú của sáu mốc MSD trỏ về đó.
+
+80. **Nâng kit lên Delivery Loop 3.9.0 ở ranh giới đợt, phương án (b)** (17/12 và 19/12). Việc: chưa có mã · tên ngắn «nâng
+    kit Delivery Loop 3.9.0» (giám sát cấp mã cho vòng nâng kit khi tới bước 4).
+    - **Lời Mạnh:** 17/12 «Duyệt chuyển ở ranh giới: gộp xong bốn việc, đóng đợt, nâng kit, mở đợt MSD» và «Cho chặn Delivery
+      Loop trong kho tới khi nâng kit»; 19/12 gõ ở phiên phân tích nâng kit «Chốt (b), giao giám sát làm theo bảng bước».
+    - **Bảng bước (b):** 0 chặn nạp hai chợ trong kho bằng `settings.local.json` (đã xong 17/12) · 1 gộp BT22, BT1, AC5, AC6
+      bằng kit 2.37.0 (đã gộp: #785, #790, #787, #791) · 2 DN8 ghim lại rồi gộp trước khi đóng đợt, hoặc mang sang đợt MSD ·
+      3 đóng đợt `dot0-cam-mau` khi khoá trống · 4 vòng nâng kit hạng T3, một hàng, chấm trên M5 · 5 cài sáu gói 3.9.0 phạm vi
+      kho trên Mac mini và M5 trước khi gộp bước 4 · 6 ghim lại các hồ sơ đo ra cũ ở bước 4, một làn · 7 mở đợt MSD với nguồn
+      hàng là sáu mốc MSD1–MSD6 · 8 bật dần các khoá mới, mỗi khoá có số đo trước và sau.
+    - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng khi tới): thẻ đóng đợt; ba cổng của vòng nâng kit, kèm phán việc đổi
+      đường lệnh kiểm trong hồ sơ đã ký có tính là đổi phép đo đã ký không; lệnh cài gói trên hai máy (Mạnh chạy); thẻ khởi
+      tạo đợt MSD; quyền tự gộp và mọi khoá chạm quyền gộp.
+    - **Vì sao:** kit cũ đóng băng ở 2.39 nên ở lại là mất đường vá; bản mới chỉ nâng khi không có đợt đang chạy; kho nạp cả
+      hai bộ kit cùng lúc là cùng loại lỗi HT41.
+    - **Bản phân tích** (17/12, phiên phân tích nâng kit trên Mac mini): trước nằm ngoài kho, từ 19/12 ở kho tri thức,
+      `onehub-invest-tri-thuc:wiki/chu-de/nang-kit-delivery-loop.md#ded061ad3cb65bd3631e4b48de13b4465acae363` (bản thô
+      `raw/2026-12-19-nang-kit-delivery-loop-1712/`).
+    - **20/12** Mạnh nhận gói soát north star: bước 6 không ghim lại hàng loạt (ghim khi lưới gọi tên), bước 5 chạy cùng lượt
+      Cổng 1.5; đích đổi sang Delivery Loop 3.10.0 (Mạnh «Chốt 3.10.0»); giám sát phán bước 8 theo bảng ở
+      `docs/plan/nang-kit-3-9-0.md`. Vòng nâng kit mang mã HT65, hồ sơ `_acceptance/nang-kit-delivery-loop-3-9-0/`.
+    - **20/12 gộp:** HT65 qua Cổng Bằng chứng, gộp PR #803 (main `1db0262f8`); đợt `dot0-cam-mau` đã đóng trước đó cùng ngày.
+      Bước 7 (mở đợt MSD) và bước 8 (bật dần khoá) do phiên giám sát chạy kit 3.10.0 làm tiếp.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1643,6 +1674,11 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 >
 > **Từ 17/12 (mục 79):** hàng tồn gom vào sáu mốc MSD1–MSD6 (41 hàng); ba mốc MSV1-sau, MSV2-sau, MS4-sau giải vào MSD. Bản
 > rà giờ máy và ngày ước: `docs/plan/ra-sau-moc-msd-1712.md`.
+>
+> **Từ 20/12:** đợt `dot0-cam-mau` đóng (Mạnh duyệt, báo cáo `.acceptance-runs/dieu-phoi-dot0-cam-mau/bao-cao-dong-dot.md`);
+> kho chạy kit Delivery Loop 3.10.0 (HT65, PR #803). Sáu mốc có ngày đã đủ hàng và đóng: MS5a (07/12), MSV2 (05/12), MSV1
+> (11/12), MSA (08/12), MS5c (16/12), MS5b (19/12); MS3 đã khép 06/12. MS4 và MSB chưa đóng vì thước chưa đổi trên màn. GT6
+> sang MSD3, ZC29 sang MSD2, NG5 và NG7 sang MSD6; đợt kế là MSD.
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
@@ -1715,6 +1751,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | DA1 | Danh bạ vật thể dựng toà ở cả 34 tỉnh: bảng ISO trong migration 088, ISO suy từ khu vực, chủ đầu tư `source_field` — `_acceptance/danh-ba-vat-the-toan-quoc` (T3, 088) | 🔶 Mạnh duyệt Cổng Phạm vi và kế hoạch 10/11, đang làm; sau gộp: áp 088 lên máy thu là lời riêng của Mạnh (`pg_dump` trước) |
 | PL20 | Ghép tin S03 vào toà hoặc vùng của Danh bạ (Ocean Park 1, Grand Park): phát biểu `universal_property_id`/`subzone_node_id` trên từng bài theo bốn `rule_id` `ghep-toa-*`, view `offer_building` (một tin một nơi gắn hoặc xung đột), bước gắn cuối mỗi lượt nạp S03 trong giao dịch riêng — `_acceptance/ghep-tin-vao-danh-muc` (T3, 117) | 🔶 vòng S3→S4; bản chép 19/11: 3.448/6.757 = 51,03% tin căn hộ S03 hai khu, xung đột 0,44%, khớp phép đếm độc lập lệch 0,09%; sau gộp: áp 113 → 118 (DA40) → 117 + lượt gắn đầu theo `ho-so-ap.md`; đo lại sau DA46; không lên cloud |
 | DA40 | Thuộc tính căn S16 (diện tích, PN, WC, hướng, loại hình, giá chủ đầu tư) trên Danh bạ Ops máy thu — `_acceptance/thuoc-tinh-can-s16` (T2, 113 + 118) | ✅ gộp PR #491; áp lên máy thu 19/11 15:30–15:52Z, số thật khớp số đối chiếu (+2 căn grand-park, lời Mạnh 02:39Z), nhật ký `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`; việc theo sau: DA48 rút thuộc tính khi căn thành mơ hồ toà |
+| GT5 | Gom tin S03 hai tầng sau công tắc `gom-tin:hai-tang` (mặc định tắt): bản chữ → tin theo mã toà/căn, phân khu, người đăng — `_acceptance/khoa-gom-hai-tang` (T3) | 🔶 S3 xong 04/12, chờ chấm S4 trên M5 |
 | G-3 | Kev-V media gate + VLM collage + LLM judge (≡ A2) | ⬜ |
 | R2-R4 | asset_nodes mở rộng (subzone/building; geo-polygon; dedup căn) | ⬜ |
 
@@ -1767,6 +1804,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V25 | Nhịp sống S03 (VH2, D5): thước riêng «kênh còn gửi bản thu không» — ngưỡng 30 phút ban ngày, 3 giờ ban đêm, kênh đứt từ ban ngày thì đêm giữ đỏ; `scripts/lib/nhip-song.mjs`, một dòng «Nhịp sống S03» của `check-freshness` (đứt thì thoát 1, vào WEBHOOK), khối `liveness` của ops facts; SLO 72 giờ giữ nguyên — `_acceptance/nhip-song-tach-slo` (T3) | 🔄 S3 xong, chờ chấm S4 |
 | V26 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
 | V27 | BT22 thước vòng phút: lệnh chỉ đọc `scripts/thuoc-vong-phut/thuoc-vong-phut.mjs` in độ trễ «bài S03 vào máy → tin đã làm giàu có trên API» theo ngày vào máy (giờ VN), bốn chặng (thu · nạp và thành tin · model đọc · lên cloud) p50/p90 cạnh ngân sách 3′·3′·2′·2′, đầu cuối so đích p50 ≤ 10′, p90 ≤ 30′; tin chưa xong ở lại mẫu theo bốn nhóm, phân vị chưa tới in «> X′ (chưa tới)»; mốc kẹp tăng dần, tổng chặng = đầu cuối; mẫu = vị từ `sale_offers` của sync-cloud (nhập, không chép), tin chỉ-ảnh đếm «không lên API»; câu mốc `pipeline/sql/461_thuoc-vong-phut.sql`; dựng trên TT1, không sửa TT1 — `_acceptance/thuoc-vong-phut` (T2) | 🔄 S4 chấm; còn hai ô chờ Mac mini: đếm bảng phủ ca (`bang-phu-ca.sql`) và E8 trên DB máy thu (`scripts/thuoc-vong-phut/that.mjs`) |
+| V28 | HT65 nâng kit Delivery Loop 3.10.0: kho chạy trên sáu gói `@delivery-loop` (settings.json khai chợ `delivery-loop` ref v3.10.0, tắt đích danh sáu gói cũ), lớp chép CI 3.10.0, 32 khoá lệnh và sáu script trỏ bố cục mới, tên lệnh mới trong tài liệu sống — `_acceptance/nang-kit-delivery-loop-3-9-0` | ✅ Cổng Bằng chứng Mạnh ký; gộp PR #803 (main `1db0262f8`, 20/12). Sau gộp: gỡ dòng chặn `@delivery-loop` và hai dòng kit cũ khỏi `settings.local.json`; `chuyen-kho` K1–K6 ĐẠT trên Mac mini (K5 ĐẠT từ PR tài liệu 20/12). Hồ sơ cũ không ghim lại hàng loạt, chỉ ghim khi lưới trước-gộp gọi tên; bước 8 bật khoá theo `docs/plan/nang-kit-3-9-0.md` |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

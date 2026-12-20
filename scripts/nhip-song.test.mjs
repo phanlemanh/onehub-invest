@@ -179,11 +179,44 @@ while read -r now gio mt; do song_a_snapshot "$now" "$gio" "$mt" "$D/state" "$D/
   assert.equal(r2.status, 0, "06:59:59 và 22:00:00: L6(a) không được ghi WARN");
 });
 
-test("VH2-AC-3 không sửa tệp của làn thu", () => {
-  const base = spawnSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).stdout.trim();
-  const doi = spawnSync("git", ["diff", "--name-only", base, "--", "scripts/lib/s03-song.sh", "scripts/zalo-*"], { cwd: GOC, encoding: "utf8" });
+// Khoảng diff của VH2 neo vào hai sha CỐ ĐỊNH: commit đưa VH2 vào nhánh chính (#685) và cha thứ nhất của nó. Bản trước so
+// merge-base HEAD..origin/main: sau khi VH2 vào main, mọi PR sau chạm scripts/zalo-* đều đỏ oan (ZC29, 18/12). Giám sát
+// chốt 18/12: neo sha cố định, không tính theo merge-base, để không PR nào sau đỏ lại. CI checkout fetch-depth 0 nên hai sha có.
+const VH2_VAO = "20ef485855f6b9cc399b7265ce674da6c45b8756";
+const VH2_TRUOC = "2de2ce5e8d985d1e69a6a0188f6cbf00c74eecac";
+function doiLanThu(cwd = GOC, khoang = [VH2_TRUOC, VH2_VAO]) {
+  const doi = spawnSync("git", ["diff", "--name-only", ...khoang, "--", "scripts/lib/s03-song.sh", "scripts/zalo-*"], { cwd, encoding: "utf8" });
   assert.equal(doi.status, 0, doi.stderr);
-  assert.equal(doi.stdout.trim(), "");
+  return doi.stdout.trim();
+}
+
+test("VH2-AC-3 không sửa tệp của làn thu", () => {
+  const cha = spawnSync("git", ["rev-parse", `${VH2_VAO}^1`], { cwd: GOC, encoding: "utf8" });
+  assert.equal(cha.stdout.trim(), VH2_TRUOC, "VH2_TRUOC phải là cha thứ nhất của commit đưa VH2 vào");
+  assert.equal(doiLanThu(), "");
+});
+
+test("VH2-AC-3 khoảng cố định hai chiều trên kho tạm: commit VH2 sửa zalo-* thì đỏ, PR sau chạm zalo-* thì không", () => {
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const kho = (sua) => {
+    const d = mkdtempSync(join(tmpdir(), "vh2-ac3-")); tam.push(d);
+    const g = (...a) => { const r = spawnSync("git", a, { cwd: d, encoding: "utf8", env }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+    mkdirSync(join(d, "scripts"));
+    g("init", "-q", "-b", "main");
+    writeFileSync(join(d, "scripts/zalo-a.sh"), "a\n"); g("add", "."); g("commit", "-qm", "goc");
+    writeFileSync(join(d, "scripts/nhip-song.test.mjs"), "x\n");
+    if (sua) writeFileSync(join(d, "scripts/zalo-a.sh"), "a2\n");
+    g("add", "."); g("commit", "-qm", "vh2");
+    const khoang = [g("rev-parse", "HEAD^1"), g("rev-parse", "HEAD")];
+    writeFileSync(join(d, "scripts/zalo-b.sh"), "b\n"); g("add", "."); g("commit", "-qm", "pr sau");
+    return { d, khoang, g };
+  };
+  const ban = kho(true);
+  assert.equal(doiLanThu(ban.d, ban.khoang), "scripts/zalo-a.sh", "commit VH2 sửa zalo-* phải đỏ");
+  const sach = kho(false);
+  assert.equal(doiLanThu(sach.d, sach.khoang), "", "PR sau chạm zalo-* không được đỏ khi VH2 sạch");
+  // Đối chứng: khoảng tính tới HEAD (kiểu merge-base cũ) thì PR sau lọt vào — đúng lỗi bản trước.
+  assert.equal(doiLanThu(sach.d, [sach.khoang[0], "HEAD"]), "scripts/zalo-b.sh");
 });
 
 // ---------- AC-8: phát lại 30 ngày thật ----------

@@ -1,0 +1,165 @@
+{
+"feature_plain": "Người vận hành mở hồ sơ của bất kỳ môi giới nào và thấy trên một trang: thẻ liên hệ, vùng hoạt động, danh sách tin bấm được, lịch sử hoạt động, chân dung và bằng chứng.",
+"will_do": [
+{
+"id": "AC-1",
+"p": "Sẽ hiện thẻ liên hệ đầu trang: tên chính và tên khác, mã nguồn S0x, nhãn «Có thể là môi giới · suy luận» khi người có từ 5 tin còn sống, từng số đang dùng kèm căn cứ và bấm gọi được, tài khoản kênh chat dạng chữ, lần đầu và lần cuối thấy, điểm tiềm năng kèm lời giải thích; số, tên, tài khoản lấy cả từ những người mang số đã gộp vào người này (như bảng số tổng hợp NG1), nên môi giới S06 thấy được số của mình; ô nào thiếu ghi «chưa biết»."
+},
+{
+"id": "AC-2",
+"p": "Sẽ hiện hàng số (tin đang rao, mới 30 ngày, đã nghỉ, bán, thuê, số phường, số dự án, số tuần hoạt động trên 13) lấy đúng từ bảng số tổng hợp NG1, trang không tự đếm lại; ô trống ghi «chưa biết», số 0 ghi 0; chưa có bảng tổng hợp thì ghi «Chưa có số tổng hợp» mà trang vẫn mở."
+},
+{
+"id": "AC-3",
+"p": "Sẽ hiện vùng hoạt động: bảng phường và bảng dự án xếp theo số tin còn sống nhiều nhất trước, tin không rõ phường gom một dòng, bản đồ tô các phường của người; người không có phường nào thấy «Chưa biết vùng hoạt động»; với người nhiều tin nhất, phần này tính xong dưới 1 giây trên máy thu."
+},
+{
+"id": "AC-4",
+"p": "Sẽ hiện danh sách tin của người, 50 tin một trang, lọc được «đang rao» và «đã nghỉ»: mỗi dòng có loại, loại nhà, giá, m², giá/m², phường, dự án, trạng thái, lần đầu và lần cuối thấy; tin đang rao bấm mở trang tin bên Ops, tin đã nghỉ không bấm được; tin của vai trò đã rút không hiện; trên trang không còn mã khoá băm của tin."
+},
+{
+"id": "AC-5",
+"p": "Sẽ hiện lịch sử hoạt động: biểu đồ số tin theo tuần lấy từ bảng tổng hợp NG1, và dòng sự kiện (tin đầu tiên, gộp, tách, nghỉ, bí danh mới, bí danh nghỉ) xếp mới nhất trước, mỗi sự kiện một dòng kèm ngày giờ Việt Nam."
+},
+{
+"id": "AC-6",
+"p": "Sẽ hiện chân dung người: tỉ lệ bán/thuê, khoảng giá thường gặp theo bán và thuê, khu và dự án chính, phân bố loại nhà (loại không rõ gom thành «chưa biết»), và một câu gợi ý mở lời dựng từ các số ấy; người chỉ bán thì không có dòng khoảng giá thuê."
+},
+{
+"id": "AC-7",
+"p": "Sẽ hiện vùng Bằng chứng (bảng bí danh, kể cả bí danh của người đã gộp vào kèm ghi gộp từ đâu; bảng liên lạc kèm căn cứ, lớp căn cứ, đã rút); hồ sơ người đã gộp chỉ hiện thẻ «Đã gộp vào …» trỏ sang người cuối kèm vùng Bằng chứng; vai Người xem không thấy bí danh, số, tài khoản; khách và người dùng thường không vào được; trên cloud hay DB thiếu bảng hiện «Chỉ ở máy thu»; mã người sai ra trang không tìm thấy."
+},
+{
+"id": "AC-8",
+"p": "Sẽ để mỗi vùng tải và báo lỗi riêng: vùng lỗi có nút «Thử lại» mà vùng khác vẫn hiện, người chưa có tin thấy «Người này chưa có tin nào», lọc không khớp thấy «Không có tin ở trạng thái này» kèm «Xem tất cả»; phần thân hồ sơ đặt ở chỗ khác vẫn ra giống hệt, để khung xem nhanh (NG3) dùng lại."
+},
+{
+"id": "AC-9",
+"p": "Sẽ mở được hồ sơ người thật trên bản chép DB máy thu — môi giới nhiều tin nhất của S03, của S06, người S05 theo lời ngưỡng anh chốt, một người S06 có tin mà không rõ phường, và môi giới S06 nhiều tin nhất đã xác minh số: mỗi hồ sơ đủ bảy vùng, có số thì không ghi «chưa biết», người đã xác minh số thấy số trên thẻ liên hệ, số đang rao khớp danh sách lọc «đang rao», mọi tin đang rao ở trang 1 mở được, không lộ mã khoá tin, đọc được ở nền sáng, nền tối và màn 390 px không cuộn ngang."
+}
+],
+"wont_do": [
+{
+"id": "OOS-1",
+"p": "KHÔNG làm trong vòng này: Zalo trên hồ sơ (NG4), người liên quan và gộp người liên nguồn, khung xem nhanh trên danh sách (NG3), quy trình mời và nhật ký cuộc gọi (NG7), bản cloud (NG5)."
+},
+{
+"id": "OOS-2",
+"p": "KHÔNG thêm cột hạng giá, ảnh, số lần đăng lại vào danh sách tin, cũng không có tỉ lệ đăng lại hay số phòng ngủ trong chân dung — hoãn sang vòng sau, theo câu hỏi về cột của danh sách tin trên thẻ này."
+},
+{
+"id": "OOS-3",
+"p": "KHÔNG thêm cột hay bảng vào bảng số tổng hợp NG1, và không đổi số của nó."
+}
+],
+"scope_plain": "Những phần dưới đây cố ý để ngoài vòng này.",
+"coverage_plain": [
+{
+"i": 0,
+"p": "Số trong bảng đếm lại trên DB máy thu tối 17/12 (giờ quốc tế), sau khi NG0 (gộp người mang số vào người đăng) vào main ngày 05/12 với mã commit b721caae, và sau khi bảng số tổng hợp NG1 đã chạy trên máy thu (ngày 18/12)."
+},
+{
+"i": 1,
+"p": "Mốc đếm muộn hơn lúc NG0 vào main, nên được trình theo luật đã ghi."
+},
+{
+"i": 2,
+"p": "Bảng đếm cũ (04/12, trước NG0) vẫn giữ để so. Người đọc phía sau: Ops trên trang này, khung xem nhanh NG3 dùng lại phần thân hồ sơ,"
+},
+{
+"i": 3,
+"p": "và NG7 sẽ thêm nhật ký cuộc gọi vào hồ sơ."
+},
+{
+"i": 4,
+"p": "Bảng dưới: mỗi dòng một trục, số theo thứ tự S03 · S05 · S06, cột cuối là tiêu chí phủ trục ấy."
+},
+{
+"i": 5,
+"p": "Người còn hiệu lực 2.191 · 37 · 47.167 và người đã gộp 6 · 0 · 17.687; không chuỗi gộp nào nhiều bậc — AC-7 (người đã gộp); đủ khi hồ sơ người đã gộp trỏ đúng sang người cuối."
+},
+{
+"i": 6,
+"p": "Người 0 tin 883 · 13 · 2, môi giới 459 · 0 · 7.370, người trên 200 tin 11 · 0 · 9 — AC-4 (danh sách tin), AC-8 (trạng thái từng vùng), AC-9 (người thật); đủ khi mỗi cỡ có hồ sơ mở đúng."
+},
+{
+"i": 7,
+"p": "S05 vẫn chỉ 24 người có tin sống, nhiều nhất 3 tin, không ai từ 5 tin — AC-9 đo S05 theo lời ngưỡng anh chốt (Hỏi-2)."
+},
+{
+"i": 8,
+"p": "Người nhiều vai nhất nay 12.504 vai, phần vùng hoạt động tính mất khoảng 110 ms — AC-3 đặt trần 1 giây."
+},
+{
+"i": 9,
+"p": "Tính cả người đã gộp vào: có tên 1.485 · 32 · 47.164, có số 893 · 21 · 17.689, môi giới có số 5 · 0 · 6.752, không bí danh 1 · 0 · 0 — AC-1 (thẻ liên hệ), AC-9; đủ khi người có số thấy số, thiếu thì «chưa biết»."
+},
+{
+"i": 10,
+"p": "Điểm mới sau NG0: 17.687 người S06 chỉ có số nằm ở người mang số đã gộp vào họ; nếu chỉ đọc số của chính người thì S06 còn 2 người có số — AC-1, AC-7 đọc theo chuỗi gộp để không mất số này."
+},
+{
+"i": 11,
+"p": "Bảng số tổng hợp NG1 nay có dòng cho mọi người; trường hợp DB thiếu bảng vẫn giữ — AC-2 (hàng số), AC-6 (chân dung); đủ khi thiếu bảng thì ghi «Chưa có số tổng hợp» mà trang vẫn mở."
+},
+{
+"i": 12,
+"p": "Người có tin sống ở 0 phường 125 · 13 · 1.253, một phường 996 · 10 · 33.488, nhiều phường 63 · 1 · 12.424 — AC-3 (vùng hoạt động); đủ khi số từng phường khớp phép đếm độc lập."
+},
+{
+"i": 13,
+"p": "Chỉ S06 có toạ độ tin (208.633), S03 và S05 không có — AC-3 vẽ bản đồ theo phường cho cả ba nguồn (Hỏi-1)."
+},
+{
+"i": 14,
+"p": "Tin sống 15.508 · 30 · 208.714, đã nghỉ 1.861 · 28 · 0, vai trò đã rút 6 · 0 · 0 — AC-4 (danh sách tin); đủ khi lọc ra đúng tập và tin của vai đã rút không hiện."
+},
+{
+"i": 15,
+"p": "Tin không rõ loại nhà 2.866 · 57 · 0 và thiếu giá 31 · 2 · 0 — AC-4, AC-6; đủ khi các ô ấy ghi «chưa biết»."
+},
+{
+"i": 16,
+"p": "Vai trò ở lớp sự thật và lớp quan sát — AC-7 (vùng Bằng chứng); đủ khi mỗi dòng hiện đúng lớp căn cứ."
+},
+{
+"i": 17,
+"p": "Năm vai: khách, người dùng, Người xem, Vận hành, quản trị — AC-7 (quyền xem); đủ khi Người xem không thấy số, tài khoản và khách, người dùng không vào được."
+},
+{
+"i": 18,
+"p": "Máy thu, cloud, DB thiếu bảng — AC-7 (chỗ chạy); đủ khi ngoài máy thu trang hiện «Chỉ ở máy thu» và không đọc dữ liệu."
+},
+{
+"i": 19,
+"p": "Màn 1280 px nền sáng, nền tối và 390 px nền sáng — AC-9; đủ khi cả ba đọc được, không cuộn ngang."
+},
+{
+"i": 20,
+"p": "Ô bỏ: người liên quan và số dùng chung vì cần gộp người liên nguồn chưa làm; Zalo để hàng NG4."
+}
+],
+"gap_probe_plain": [
+{
+"i": 0,
+"p": "Nặng nhất (P0): một quyết định cắt cùng lúc vùng Người liên quan và sáu cột (hạng giá, giá/m², ảnh, số lần đăng lại, tỉ lệ đăng lại, số phòng ngủ) nhân danh câu giao, nhưng câu giao chỉ quyết việc bỏ Người liên quan, còn giá/m² tính được ngay trên dòng tin — đã sửa: tách thành hai quyết định (bỏ Người liên quan theo câu giao; các cột thành câu hỏi cho anh, máy khuyên thêm giá/m²) và danh sách tin thêm cột giá/m²."
+},
+{
+"i": 1,
+"p": "P1: phép đo dùng dòng số tổng hợp viết tay đúng khuôn trang đọc, không lấy từ bước tổng hợp thật; phép đo người thật chỉ kiểm tiêu đề vùng; phép đo nhìn thấy nhận «chưa biết» là đạt — đã sửa: các phép đo dựng số tổng hợp bằng bước tổng hợp thật của NG1, phép đo người thật thêm đối chứng dương và ca đỏ «vùng hoạt động mất số NG1», AC-9 thêm vế tương ứng."
+},
+{
+"i": 2,
+"p": "P1: phép đo liên kết tin chỉ so chuỗi địa chỉ, không thử mở tin thuê, tin S03, S05 trên trang tin bên Ops — đã sửa: AC-9 thêm vế mở mọi tin đang rao ở trang 1 qua trang tin Ops cho cả ba nguồn."
+},
+{
+"i": 3,
+"p": "P1: bảng phủ ca và tiền đề các câu hỏi dùng số đếm trước NG0 — đã sửa: đếm lại sau NG0 (17/12) và nêu lại các câu hỏi bằng số mới; lần đếm lại lộ ra số điện thoại của môi giới S06 nay nằm ở người mang số đã gộp vào họ, nên thẻ liên hệ và bảng bí danh đổi sang đọc theo chuỗi gộp (AC-1, AC-7, AC-9 thêm vế đo)."
+},
+{
+"i": 4,
+"p": "P2: phép đo so «số đang rao trên trang» với chính cột trang in ra nên luôn bằng — đã sửa: so số đang rao của NG1 (đang rao cộng chưa rõ) với danh sách lọc «đang rao», phải lệch 0; hợp đồng định nghĩa rõ «đang rao»."
+}
+],
+"decisions_plain": []
+}
