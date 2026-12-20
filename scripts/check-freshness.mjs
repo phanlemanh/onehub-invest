@@ -28,12 +28,24 @@
  * thư mục: NHIP_SONG_THU_MUC). Không đổi hàng SLO 72 giờ. Chế độ chữ: sống và không đo được ra stdout, đứt ra stderr. --json: cả ba ra
  * stderr, stdout giữ nguyên mảng. Đứt → thoát 1 và vào tin WEBHOOK; không đo được không đổi mã thoát.
  *
+ * Dòng «Đồng bộ cloud» (hồ sơ cloud-sync-hong-phai-bao, HT27): đếm lượt bước sync-cloud HỎNG trong cửa sổ, đọc đuôi nhật ký job
+ * cloud-sync (pipeline/logs/cloud-sync.log ở checkout chính; CLOUD_SYNC_LOG đổi được). Lượt = dòng «sync bắt đầu <ISO>» rồi dòng
+ * «JOB STEP [cloud-sync] bước sync-cloud mã <n>»; lượt chết trước khi in giờ nhận giờ «sync bắt đầu» kế tiếp, hay giờ sửa tệp khi là
+ * lượt cuối (lệch về phía báo). Từ CLOUD_SYNC_HONG_N (mặc định 2) lượt hỏng trong CLOUD_SYNC_HONG_PHUT (mặc định 60) phút → thoát 1,
+ * dòng ra stderr và vào tin WEBHOOK. Ổn và không đo được ra stdout, không đổi mã thoát; --json: cả ba ra stderr. Giá trị biến sai
+ * → lệnh không chạy được (thoát 1 nêu tên biến). Không sửa scripts/cloud-sync.sh (t3_paths): chỉ đọc dòng nó đã in.
+ * Báo đẩy không cần ai chạy lệnh là hàng VH18 (bộ cảnh báo VH1 đọc tên thước «Đồng bộ cloud» và mã thoát của --chi-cloud-sync).
+ *
  * Cờ: --json (in mảng hàng {code, city, last, ageHours, sloHours, status} ra stdout)
  *     --now <ISO> (mốc tính tuổi; mặc định giờ hiện tại) · --schema <tên> (đặt search_path — để soi/đo)
+ *     --chi-cloud-sync (chỉ dòng «Đồng bộ cloud», không nối DB; thoát 1 khi hỏng — lệnh audit-all.sh gọi)
  */
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { docDuoi } from "./lib/canh-bao/doc-nguon.mjs";
 import { describe, isBad, readFreshness } from "./lib/freshness.mjs";
 import { doNhipS03 } from "./lib/nhip-song.mjs";
 import { docCauHinh, docTrangThaiSaoLuu } from "./lib/sao-luu-ngoai-may.mjs";
@@ -49,8 +61,92 @@ export function dongNhip(n) {
     : `Nhịp sống S03: sống — bản thu mới nhất ${phut(n.ageSeconds)} trước (${nguong})`;
 }
 
+// ---------- Đồng bộ cloud (HT27) ----------
+const RE_BAT_DAU = /^sync bắt đầu (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s*$/;
+const RE_BUOC_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+)\b/;
+export const CLOUD_SYNC_MAC_DINH = Object.freeze({ nguong: 2, cuaSoPhut: 60 });
+
+/** Dựng danh sách lượt {at, ma, chetSom} từ chữ nhật ký. Lượt không có giờ nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì `mtime`. */
+export function dungLuot(text, mtime = null) {
+  const luot = [];
+  let cho = [];
+  let batDau = null;
+  for (const l of text.split("\n")) {
+    const m = l.match(RE_BAT_DAU);
+    if (m) {
+      const t = new Date(m[1]);
+      for (const o of cho) o.at = t;
+      cho = [];
+      batDau = t;
+      continue;
+    }
+    const b = l.match(RE_BUOC_SYNC);
+    if (!b) continue;
+    const lt = { at: batDau, ma: Number(b[1]), chetSom: batDau === null };
+    if (lt.chetSom) cho.push(lt);
+    luot.push(lt);
+    batDau = null;
+  }
+  for (const o of cho) o.at = mtime;
+  return luot;
+}
+
+/** Ngưỡng và cửa sổ từ biến môi trường; vắng/rỗng → mặc định; sai khuôn → ném lỗi nêu tên biến (không rơi về mặc định). */
+export function docCauHinhCloudSync(env = process.env) {
+  const doc = (ten, macDinh) => {
+    const v = env[ten];
+    if (v === undefined || v === "") return macDinh;
+    if (!/^\d+$/.test(v) || Number(v) < 1) throw new Error(`${ten} phải là số nguyên từ 1 trở lên (đang là «${v}»)`);
+    return Number(v);
+  };
+  return { nguong: doc("CLOUD_SYNC_HONG_N", CLOUD_SYNC_MAC_DINH.nguong), cuaSoPhut: doc("CLOUD_SYNC_HONG_PHUT", CLOUD_SYNC_MAC_DINH.cuaSoPhut) };
+}
+
+/** Xét lượt có giờ trong (now − cửa sổ, now]. */
+export function xetCloudSync(luot, { now = new Date(), nguong = CLOUD_SYNC_MAC_DINH.nguong, cuaSoPhut = CLOUD_SYNC_MAC_DINH.cuaSoPhut } = {}) {
+  const tu = now.getTime() - cuaSoPhut * 60_000;
+  const trong = luot.filter((l) => l.at && l.at.getTime() > tu && l.at.getTime() <= now.getTime());
+  if (trong.length === 0)
+    return { status: "khong-do-duoc", reason: `không có lượt sync-cloud nào kết thúc trong ${cuaSoPhut} phút`, nguong, cuaSoPhut };
+  const hong = trong.filter((l) => l.ma !== 0).length;
+  return { status: hong >= nguong ? "hong" : "on", hong, tong: trong.length, nguong, cuaSoPhut };
+}
+
+/** Đường nhật ký mặc định: <checkout chính>/pipeline/logs/cloud-sync.log (git-common-dir của `thuMuc`, như audit-all ON16);
+ *  không suy được thì cây chứa `thuMuc` (thư mục scripts/). */
+export function duongLogMacDinh(thuMuc = path.dirname(fileURLToPath(import.meta.url))) {
+  let goc = path.resolve(thuMuc, "..");
+  const r = spawnSync("git", ["-C", thuMuc, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" });
+  const chung = r.status === 0 ? r.stdout.trim() : "";
+  if (path.basename(chung) === ".git" && existsSync(path.dirname(chung))) goc = path.dirname(chung);
+  return path.join(goc, "pipeline/logs/cloud-sync.log");
+}
+
+/** Đọc nhật ký rồi xét. Lý do không mang đường dẫn tuyệt đối. */
+export function docCloudSync({ now = new Date(), env = process.env, tep } = {}) {
+  const cfg = docCauHinhCloudSync(env);
+  const f = tep ?? (env.CLOUD_SYNC_LOG || duongLogMacDinh());
+  if (!existsSync(f)) return { status: "khong-do-duoc", reason: `không có tệp nhật ký ${path.basename(f)}`, ...cfg };
+  let text;
+  let mtime;
+  try {
+    mtime = statSync(f).mtime;
+    text = docDuoi(f);
+  } catch {
+    return { status: "khong-do-duoc", reason: `không đọc được tệp nhật ký ${path.basename(f)}`, ...cfg };
+  }
+  return xetCloudSync(dungLuot(text, mtime), { now, ...cfg });
+}
+
+/** Một dòng cho kết quả thước đồng bộ cloud — tên thước «Đồng bộ cloud» là giao diện VH18 đọc. */
+export function dongCloudSync(r) {
+  if (r.status === "khong-do-duoc") return `Đồng bộ cloud: không đo được — ${r.reason}`;
+  const so = `${r.hong}/${r.tong} lượt sync-cloud hỏng trong ${r.cuaSoPhut} phút (ngưỡng ${r.nguong})`;
+  return r.status === "hong" ? `⚠️ Đồng bộ cloud: hỏng — ${so}` : `Đồng bộ cloud: ổn — ${so}`;
+}
+
 /** Chạy kiểm trên một client đã kết nối. Trả { exitCode, stdout, stderr, bad }. */
-export async function runCheck(client, { now = new Date(), json = false, saoLuu = null, nhip = null } = {}) {
+export async function runCheck(client, { now = new Date(), json = false, saoLuu = null, nhip = null, cloudSync = null } = {}) {
   const rows = await readFreshness(client, { now });
   const bad = rows.filter(isBad);
   const stdout = [];
@@ -65,13 +161,16 @@ export async function runCheck(client, { now = new Date(), json = false, saoLuu 
   else if (saoLuu && !json) stdout.push(saoLuu.dong);
   const dut = nhip?.status === "dut";
   if (nhip) (dut || json ? stderr : stdout).push(dongNhip(nhip));
-  return { exitCode: bad.length > 0 || saoLuu?.xau || dut ? 1 : 0, stdout, stderr, bad, saoLuu };
+  const csHong = cloudSync?.status === "hong";
+  if (cloudSync) (csHong || json ? stderr : stdout).push(dongCloudSync(cloudSync));
+  return { exitCode: bad.length > 0 || saoLuu?.xau || dut || csHong ? 1 : 0, stdout, stderr, bad, saoLuu };
 }
 
 function parseArgs(argv) {
-  const opt = { json: false, now: new Date(), schema: null };
+  const opt = { json: false, now: new Date(), schema: null, chiCloudSync: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--json") opt.json = true;
+    else if (argv[i] === "--chi-cloud-sync") opt.chiCloudSync = true;
     else if (argv[i] === "--now") opt.now = new Date(argv[++i]);
     else if (argv[i] === "--schema") opt.schema = argv[++i];
     else throw new Error(`cờ lạ: ${argv[i]}`);
@@ -91,6 +190,13 @@ export function moTaLoi(e) {
 
 async function main() {
   const opt = parseArgs(process.argv.slice(2));
+  // Đọc thước đồng bộ cloud TRƯỚC khi nối DB: cấu hình sai thì dừng ngay, chế độ --chi-cloud-sync không cần DB.
+  const cloudSync = docCloudSync({ now: opt.now });
+  if (opt.chiCloudSync) {
+    const dong = dongCloudSync(cloudSync);
+    const hong = cloudSync.status === "hong";
+    return ketThuc({ exitCode: hong ? 1 : 0, stdout: hong ? [] : [dong], stderr: hong ? [dong] : [] });
+  }
   // Root repo không có node_modules — resolve pg từ app/ (CJS interop)
   const require = createRequire(new URL("../app/package.json", import.meta.url));
   const pg = require("pg");
@@ -102,10 +208,15 @@ async function main() {
     if (opt.schema) await client.query(`SET search_path TO "${opt.schema}"`);
     const cfg = docCauHinh();
     const saoLuu = docTrangThaiSaoLuu({ tepTrangThai: cfg.tepTrangThai, tepXacNhan: cfg.tepXacNhan, now: opt.now });
-    result = await runCheck(client, { ...opt, saoLuu, nhip: doNhipS03({ now: opt.now }) });
+    result = await runCheck(client, { ...opt, saoLuu, nhip: doNhipS03({ now: opt.now }), cloudSync });
   } finally {
     await client.end();
   }
+  return ketThuc(result);
+}
+
+/** In kết quả, POST WEBHOOK_URL khi thoát khác 0 (thân tin = các dòng stderr), rồi thoát. */
+async function ketThuc(result) {
   for (const l of result.stdout) console.log(l);
   for (const l of result.stderr) console.error(l);
   if (result.exitCode !== 0 && process.env.WEBHOOK_URL) {
