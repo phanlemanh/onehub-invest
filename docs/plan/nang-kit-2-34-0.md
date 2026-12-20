@@ -51,7 +51,7 @@ tự kiểm sau khi chuyển (mục 3.1, bước kiểm).
 
 | Mảng | Thay đổi | Chạm invest |
 |---|---|---|
-| Lệnh | Gói mới `tri-thuc` (`/tri-thuc:kiem`, `/tri-thuc:ghi`) | Không, vì kho không khai `tri_thuc` |
+| Lệnh | Gói mới `knowledge` (`/knowledge:health`, `/knowledge:ingest`) | Không, vì kho không khai `tri_thuc` |
 | Lệnh `dieu-phoi` | `gop <PR> [--slug] [--xet]` gộp dưới khoá merge bằng `--match-head-commit` · `nha <tn> --ma --ha-tang` · `hieu-chuan` · `hang them … --ranh-gioi <glob,…>` · `tin` (hộp tin trong đợt, 2.33.1) · `dem` in `ky_den_gop` | Có, sau khi nâng lõi đợt |
 | Lệnh bỏ | Không có lệnh nào bị bỏ hay đổi tên | — |
 | Hồ sơ `_acceptance/` | Ảnh chỉ được tính khi tệp có thật dưới `evidence/` của chính hồ sơ (`anh-co-that-trong-ho-so`). Ô cơ hội có thể mang dòng «Nguồn:» (chỉ khi khai `tri_thuc`) | Thẻ Cổng Bằng chứng có thể báo thiếu ảnh ở hồ sơ trỏ ảnh ra ngoài |
@@ -156,9 +156,9 @@ Hai bên đọc chung một định dạng đợt.
 
 Phiên giám sát đứng ở checkout chính, nơi bản ghi project đã lên 2.34.0.
 
-1. **Ngay khi rảnh** (không giữa một lượt gộp): mở phiên giám sát mới bằng `/dieu-phoi:tiep-tuc`, hoặc `/reload-plugins`
+1. **Ngay khi rảnh** (không giữa một lượt gộp): mở phiên giám sát mới bằng `/dispatch:resume`, hoặc `/reload-plugins`
    trong phiên đang chạy. Sau bước này skill `/dieu-phoi:*`, `acceptance-gate` và `feature-loop` của giám sát là
-   2.34.0. Skill `/dieu-phoi:tiep-tuc` của gói mới tự chép lõi 2.34.0 nếu lúc ấy bộ phát lịch đã chết, vì nó gọi
+   2.34.0. Skill `/dispatch:resume` của gói mới tự chép lõi 2.34.0 nếu lúc ấy bộ phát lịch đã chết, vì nó gọi
    CLI qua `${CLAUDE_PLUGIN_ROOT}`. **Kiểm:** dòng «Base directory» của skill `dieu-phoi` phải chứa `/2.34.0/`.
    `dieu-phoi` vẫn bật qua cài đặt user (bản ghi user 2.33.1, bản ghi project 2.34.0), nên chưa chắc phiên nạp bản
    nào. Nếu ra `/2.33.1/` thì mọi việc ở 4.3 vẫn làm được bằng đường gói 2.34.0 viết thẳng.
