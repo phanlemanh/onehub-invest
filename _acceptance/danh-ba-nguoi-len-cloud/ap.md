@@ -17,7 +17,7 @@ bảng một dòng nêu tệp DDL — `BANG_TUY_CHON`). Bản app gộp cùng PR
 (component giữ kiểm `localOnlyTable("parties")`), không lỗi.
 
 **Cỡ và chỗ trống.** Cỡ dự kiến trên cloud, kể cả chỉ mục, ước bằng `pg_total_relation_size` của bảng máy thu nhân tỉ lệ dòng gửi /
-dòng máy thu (cột cuối bảng số chạy thử bước 4): khoảng **149 MB** đo 20/12. Trước bước 2, đọc chỗ trống của gói
+dòng máy thu (cột cuối bảng số chạy thử bước 4): khoảng **149 MB** đo 20/12; đo thật trên khuôn cloud ở lượt khô E7: **125,14 MB**. Trước bước 2, đọc chỗ trống của gói
 Supabase (Dashboard → Settings → Usage, «Database size» so hạn mức gói) và ghi cạnh số dự kiến.
 **Ngưỡng dừng: cỡ dự kiến > nửa chỗ trống thì dừng, hỏi Mạnh** (không áp bước 2).
 
@@ -136,8 +136,20 @@ mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm. Rồi lượt
 Bí danh gửi theo loại × nguồn: `ten` S03 1.459 · S05 32 · S06 45.147; `tai_khoan_nguon` S05 16 · S06 44.622 (S03 1.237 dòng ở lại máy);
 `sdt` S03 839 · S05 21 · S06 15.885. Liên hệ: 880 dòng, đều `sdt` (bản chép chưa có dòng `chat_profile`).
 
-Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon` của S03. Số chính xác của lượt khô ghi vào `evidence-report.md` ở
-Cổng Bằng chứng (E7).
+Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon` của S03, không có `sdt_bam`.
+
+**Lượt khô E7** (`do-danh-ba-nguoi-cloud.mjs --kho`, M5 khe 3, commit d4c541d, 20/12 khoảng 16:50Z, bản chép DB máy thu):
+
+- Dòng gửi bằng đếm thẳng ở cả sáu bảng: `parties` 62.622 · `party_aliases` 108.021 · `party_roles` 210.141 · `party_contacts` 880 ·
+  `party_activity_stats` 46.733 · `party_activity_weeks` 80.870. Người theo nguồn × trạng thái: S03 2.072 đang dùng · 6 đã gộp; S05 37;
+  S06 44.624 đang dùng · 15.883 đã gộp. Bí danh theo loại: `ten` 46.638 · `tai_khoan_nguon` 44.638 · `sdt` 16.745; `tai_khoan_nguon`
+  S03 máy thu 1.237 → lên cloud 0.
+- Payload sáu bảng 148,94 MB, 101 mẻ; tên nguồn thô còn 0; cột hay khoá json cấm 0. Pha đọc, che, soát 10,1 giây (trần 60).
+- Lượt tăng dần ngay sau lượt trọn: gửi 0, xoá 0. Ca đổi ba dòng (một người thành đã gộp, một liên hệ nghỉ, một vai rút): gửi 2, xoá 1
+  khoá; sau khôi phục: 0.
+- Cỡ trên khuôn cloud (bảng dựng bằng tệp DDL, nạp payload, `pg_total_relation_size` kể cả chỉ mục): **125,14 MB** — `parties` 10,16 ·
+  `party_aliases` 24,77 · `party_roles` 52,27 · `party_contacts` 0,45 · `party_activity_stats` 23,17 · `party_activity_weeks` 14,32.
+  Số này thay số ước theo tỉ lệ dòng (148,7 MB) cho ngưỡng dừng của bước 2.
 
 **Sao lưu trước.** Sáu bảng cloud rỗng (bước 2). Chụp số dòng `sale_offers` cloud trước lượt (cột mới chỉ thêm giá trị, không đổi số dòng).
 
