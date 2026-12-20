@@ -74,7 +74,7 @@ function mcpConnected() {
 
 // ---------------------------------------------------------------- E10
 function kitSockets() {
-  const base = join(process.env.HOME ?? "", ".claude/plugins/cache/acceptance-gate-kit/acceptance-gate");
+  const base = join(process.env.HOME ?? "", ".claude/plugins/cache/delivery-loop/acceptance-gate");
   let lib = join(base, "2.32.0/lib/evidence-core.cjs");
   if (!existsSync(lib)) {
     const vs = existsSync(base) ? readdirSync(base).sort() : [];

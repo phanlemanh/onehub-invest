@@ -1,5 +1,5 @@
 // Dùng chung cho test của scripts/design-floor (hồ sơ dung-m2-song-song): gốc kho suy từ vị trí tệp, bản chép kho tạm,
-// đường tới bản gói acceptance-gate 2.35.0, ma trận biến thể viết tay.
+// đường tới bản gói acceptance-gate 3.10.0, ma trận biến thể viết tay.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -9,15 +9,15 @@ import { fileURLToPath } from 'node:url';
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '../..');
 
-/** Gói acceptance-gate mà ý định hàng nêu tên (2.35.0); ghi đè bằng ACCEPTANCE_GATE_KIT. */
+/** Gói acceptance-gate mà ý định hàng nêu tên (3.10.0); ghi đè bằng ACCEPTANCE_GATE_KIT. */
 export const KIT = process.env.ACCEPTANCE_GATE_KIT
-  || path.join(homedir(), '.claude/plugins/cache/acceptance-gate-kit/acceptance-gate/2.35.0');
+  || path.join(homedir(), '.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0');
 /** Bản gói Design OS của kit — cùng biến môi trường mà design-floor-s1.mjs của kit đọc. */
 export const UI = process.env.DESIGN_FLOOR_UI || path.join(KIT, 'design-floor/dist/ui.mjs');
 
 export function requireKitFile(file) {
   if (!existsSync(file)) {
-    throw new Error(`không thấy ${file} — đặt DESIGN_FLOOR_UI / ACCEPTANCE_GATE_KIT trỏ bản acceptance-gate 2.35.0`);
+    throw new Error(`không thấy ${file} — đặt DESIGN_FLOOR_UI / ACCEPTANCE_GATE_KIT trỏ bản acceptance-gate 3.10.0`);
   }
   return file;
 }

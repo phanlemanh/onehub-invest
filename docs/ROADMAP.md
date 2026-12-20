@@ -18,12 +18,12 @@
 |---|---|---|
 | Mục đích, mục tiêu, thước đo | `docs/product/FRAMING.md` | Mạnh duyệt, có nhật ký §9 |
 | Hiến pháp, quyết định đã chốt | §1, §3 của tệp này + `docs/adr/` | phiên làm việc, sau khi Mạnh chốt |
-| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:cat-luot`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
+| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:scope-slice`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
 | Trạng thái từng việc | máy suy từ `_acceptance/<slug>/`, hiện trên `LO-TRINH.html` | không ai ghi tay |
 | As-built + chỉ mục | §2, §4 của tệp này — §4 trỏ mã hàng của lộ trình, không chép danh sách việc | phiên làm xong việc |
 | Căn cứ (audit, review, nghiên cứu) | `docs/audit/`, `docs/architecture/`, `docs/research/` | đầu vào của cắt lượt, không phải danh sách việc |
 | Bối cảnh khi mở vòng một hàng (đọc gì cho hàng nào, quyết định còn chờ chặn hàng nào, việc của người) | `docs/plan/BOI-CANH.md` | phiên cắt lượt; cập nhật khi cắt đợt mới hoặc chốt quyết định |
-| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/tri-thuc:ghi`, kiểm `/tri-thuc:kiem`; tầng A không vào cả kho riêng |
+| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/knowledge:ingest`, kiểm `/knowledge:health`; tầng A không vào cả kho riêng |
 | Giao việc cho ZCode | kênh tin (issue #9) — **mỗi lời giao ghi mã hàng** của lộ trình | điều phối liên làn |
 
 ## 1. Nguyên tắc bất biến (hiến pháp)
@@ -1644,6 +1644,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Bản phân tích** (17/12, phiên phân tích nâng kit trên Mac mini): trước nằm ngoài kho, từ 19/12 ở kho tri thức,
       `onehub-invest-tri-thuc:wiki/chu-de/nang-kit-delivery-loop.md#ded061ad3cb65bd3631e4b48de13b4465acae363` (bản thô
       `raw/2026-12-19-nang-kit-delivery-loop-1712/`).
+    - **20/12** Mạnh nhận gói soát north star: bước 6 không ghim lại hàng loạt (ghim khi lưới gọi tên), bước 5 chạy cùng lượt
+      Cổng 1.5; đích đổi sang Delivery Loop 3.10.0 (Mạnh «Chốt 3.10.0»); giám sát phán bước 8 theo bảng ở
+      `docs/plan/nang-kit-3-9-0.md`. Vòng nâng kit mang mã HT65, hồ sơ `_acceptance/nang-kit-delivery-loop-3-9-0/`.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1794,6 +1797,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V25 | Nhịp sống S03 (VH2, D5): thước riêng «kênh còn gửi bản thu không» — ngưỡng 30 phút ban ngày, 3 giờ ban đêm, kênh đứt từ ban ngày thì đêm giữ đỏ; `scripts/lib/nhip-song.mjs`, một dòng «Nhịp sống S03» của `check-freshness` (đứt thì thoát 1, vào WEBHOOK), khối `liveness` của ops facts; SLO 72 giờ giữ nguyên — `_acceptance/nhip-song-tach-slo` (T3) | 🔄 S3 xong, chờ chấm S4 |
 | V26 | Job dead-man ngoài máy: GitHub Actions 30′ đọc `GET /api/v1/ops/dead-man` (token máy `ops:dead-man`, thân đúng `{pushed_at, s03:{connected, down_since}}`), mở đúng một issue `canh-bao` ở `onehub-coord` khi facts cũ hơn 90′ hay S03 DOWN quá 60′, đọc route hỏng thì `dm-doc-hong`, tự đóng khi hồi; `ops-flow` thêm `health.downSince` — VH4 `_acceptance/dead-man-ngoai-may` (T3) | 🔄 S4 chấm; sau gộp: Mạnh cấp token đọc + token Issues, bật `DEAD_MAN_BAT` (năm việc ở design doc) |
 | V27 | BT22 thước vòng phút: lệnh chỉ đọc `scripts/thuoc-vong-phut/thuoc-vong-phut.mjs` in độ trễ «bài S03 vào máy → tin đã làm giàu có trên API» theo ngày vào máy (giờ VN), bốn chặng (thu · nạp và thành tin · model đọc · lên cloud) p50/p90 cạnh ngân sách 3′·3′·2′·2′, đầu cuối so đích p50 ≤ 10′, p90 ≤ 30′; tin chưa xong ở lại mẫu theo bốn nhóm, phân vị chưa tới in «> X′ (chưa tới)»; mốc kẹp tăng dần, tổng chặng = đầu cuối; mẫu = vị từ `sale_offers` của sync-cloud (nhập, không chép), tin chỉ-ảnh đếm «không lên API»; câu mốc `pipeline/sql/461_thuoc-vong-phut.sql`; dựng trên TT1, không sửa TT1 — `_acceptance/thuoc-vong-phut` (T2) | 🔄 S4 chấm; còn hai ô chờ Mac mini: đếm bảng phủ ca (`bang-phu-ca.sql`) và E8 trên DB máy thu (`scripts/thuoc-vong-phut/that.mjs`) |
+| V28 | HT65 nâng kit Delivery Loop 3.10.0: kho chạy trên sáu gói `@delivery-loop` (settings.json khai chợ `delivery-loop` ref v3.10.0, tắt đích danh sáu gói cũ), lớp chép CI 3.10.0, 32 khoá lệnh và sáu script trỏ bố cục mới, tên lệnh mới trong tài liệu sống — `_acceptance/nang-kit-delivery-loop-3-9-0` | 🔄 chờ chấm trên M5 và Cổng Bằng chứng; sau gộp theo `docs/plan/nang-kit-3-9-0.md` |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

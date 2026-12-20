@@ -56,19 +56,27 @@
     ]
   },
   "extraKnownMarketplaces": {
-    "acceptance-gate-kit": {
+    "delivery-loop": {
       "source": {
         "source": "github",
-        "repo": "phanlemanh/acceptance-gate-kit"
+        "repo": "phanlemanh/delivery-loop",
+        "ref": "v3.10.0"
       }
     }
   },
   "enabledPlugins": {
-    "acceptance-gate@acceptance-gate-kit": true,
-    "feature-loop@acceptance-gate-kit": true,
-    "diagram-design@acceptance-gate-kit": true,
-    "road-map@acceptance-gate-kit": true,
-    "dieu-phoi@acceptance-gate-kit": true,
-    "superpowers@claude-plugins-official": true
+    "acceptance-gate@delivery-loop": true,
+    "feature-loop@delivery-loop": true,
+    "diagram-design@delivery-loop": true,
+    "dispatch@delivery-loop": true,
+    "roadmap@delivery-loop": true,
+    "knowledge@delivery-loop": true,
+    "superpowers@claude-plugins-official": true,
+    "acceptance-gate@acceptance-gate-kit": false,
+    "feature-loop@acceptance-gate-kit": false,
+    "diagram-design@acceptance-gate-kit": false,
+    "dieu-phoi@acceptance-gate-kit": false,
+    "road-map@acceptance-gate-kit": false,
+    "tri-thuc@acceptance-gate-kit": false
   }
 }

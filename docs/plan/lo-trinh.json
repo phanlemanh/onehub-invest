@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ten": "Lộ trình onehub-invest",
-  "ghi_chu": "Thêm việc bằng skill cắt lượt (/acceptance-gate:cat-luot), hoặc viết hàng theo khuôn skills/acceptance/references/lo-trinh-template.json của gói acceptance-gate; mở vòng bằng /feature-loop:feature-loop <mã>.",
+  "ghi_chu": "Thêm việc bằng skill cắt lượt (/acceptance-gate:scope-slice), hoặc viết hàng theo khuôn skills/acceptance/references/lo-trinh-template.json của gói acceptance-gate; mở vòng bằng /feature-loop:feature-loop <mã>.",
   "moc": [
     {
       "ma": "MS1",
@@ -9733,6 +9733,34 @@
         "pipeline/transform-zalo.mjs"
       ],
       "ghi_chu": "Lời Mạnh 11/12 khoảng 06:55Z qua GS: «Sync cloud, mở hàng sửa bền: mở, xếp sau HT50, xét lại cả luật chặn cả loại ở Cổng Phạm vi». Đổi ngưỡng hay luật chặn cả loại là đổi luật đã ký của GC3 (phán A 02/12, ngưỡng Hỏi-1) — quyết ở Cổng Phạm vi. T3 vì chạm pipeline/sync-cloud.mjs. Thứ tự gộp: sau HT50, trước PL35."
+    },
+    {
+      "ma": "HT65",
+      "slug": "nang-kit-delivery-loop-3-9-0",
+      "dot": "nang-kit-2012",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT65"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn",
+      "bat_khi": "chuyen-kho.mjs của kit 3.10.0 đạt K1–K5 trên đầu nhánh; mọi tệp chép trong danh sách chép CI của 3.10.0 mà kho khai trùng byte; pre-merge-check.sh --base origin/main sạch; product-map --check khớp; danh sách --stale-all đo trên nhánh có trong hồ sơ",
+      "vi_sao": "Kit cũ đã lưu trữ và đóng băng ở 2.39, lỗi gặp trên 2.37.0 không còn đường vá; kho nạp cả hai chợ là cùng loại lỗi HT41; các khoá hai máy của đợt MSD (may_phu, repin_scope diff, ghim lại chỉ đầu hàng gộp) chỉ có ở 3.x. Chi phí: settings.json thuộc t3_paths nên là vòng T3.",
+      "vung": [
+        ".claude/settings.json",
+        "_acceptance/config.yaml",
+        "scripts/pre-merge-check.sh",
+        "scripts/*.cjs",
+        "scripts/*.mjs",
+        "lib/*.cjs",
+        "scripts/check-lo-trinh.sh",
+        "skills/acceptance/references/tri-thuc-template.md",
+        "AGENTS.md"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn, không mốc. ROADMAP §3 mục 80 bước 4. Lời Mạnh 17/12 «Duyệt chuyển ở ranh giới…», 19/12 «Chốt (b), giao giám sát làm theo bảng bước». Ba cổng mỗi cổng ký riêng; Cổng Phạm vi phán việc đổi đường lệnh kiểm trong hồ sơ đã ký có tính là đổi phép đo đã ký không. Vòng chạy bằng kit 2.37.0 (ép --ag-root, tránh lỗi bộ giải HT41). Bước 5 (Mạnh cài sáu gói trên Mac mini và M5) phải xong trước khi gộp. Bước 6 (ghim lại hồ sơ cũ) làm sau gộp, một làn."
     },
     {
       "ma": "PB27",
