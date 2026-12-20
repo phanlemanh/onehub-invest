@@ -26,6 +26,14 @@
       "id": "P3",
       "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/ng7-quy-trinh-moi-moi-gioi",
       "nghi": true
+    },
+    {
+      "id": "P4",
+      "worktree": "/CHUA-CO-WORKTREE/P4"
+    },
+    {
+      "id": "P5",
+      "worktree": "/CHUA-CO-WORKTREE/P5"
     }
   ],
   "hang": [
@@ -72,6 +80,16 @@
       "uu_tien": 3,
       "sau": [
         "VH7"
+      ]
+    },
+    {
+      "ma": "VH18",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "U1",
+      "uu_tien": 4,
+      "sau": [
+        "VH5",
+        "HT27"
       ]
     },
     {
@@ -153,6 +171,18 @@
       "ma": "NG7",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P3",
+      "uu_tien": 1
+    },
+    {
+      "ma": "DO2",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P4",
+      "uu_tien": 1
+    },
+    {
+      "ma": "BT9",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P5",
       "uu_tien": 1
     }
   ],
