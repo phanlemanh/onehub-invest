@@ -175,7 +175,8 @@ if (argv.includes("--llm")) {
     let p = {};
     if (!dung) {
       const d = await cua.goi({ system: SYSTEM, input: `Tin: """${it.payload.text}"""`, max_tokens: 800, trace: `bench/${snapId}/${k}`, kieu_ra: "json-object" });
-      if (d.ok) {
+      if (d.ok && d.loi_ra) llmFail++; // cửa đã soát kiểu đầu ra: không phải object JSON (cắt, rỗng, từ chối) là lời hỏng
+      else if (d.ok) {
         const m = String(d.text ?? "").match(/\{[\s\S]*\}/);
         try { p = m ? JSON.parse(m[0]) : {}; } catch { llmFail++; }
       } else {

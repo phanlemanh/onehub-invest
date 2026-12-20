@@ -9,7 +9,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { LanguageModel } from "ai";
 import { runAgent } from "./loop.js";
-import { modelCuaAgent, taoTran, type ModelAgent } from "./model-agent.js";
+import { chiPhiUsd, modelCuaAgent, taoTran, uocTokenVao, type ModelAgent } from "./model-agent.js";
 import { phanLoaiLoi, type LopLoi } from "./loi-nha-cung-cap.js";
 import type { RecordCall } from "./ai-call-log.js";
 
@@ -106,6 +106,9 @@ export function moCua(viec: string, o: MoCuaTuyChon = {}): Cua {
   const tranUsd = o.tranUsd ?? m.tranUsd;
   const raMacDinh = o.maxOutputTokens ?? TRAN_RA_MAC_DINH;
   let chi = 0;
+  // Phần giữ chỗ của các lời đang bay: lời song song phải trừ cả ước tối đa của lời chưa trả, không thì N lời cùng qua phép
+  // kiểm lúc chi còn 0 và tổng chi vượt trần (phản biện S1 của BT9).
+  let giu = 0;
   return {
     viec,
     model: m.gateway,
@@ -114,8 +117,10 @@ export function moCua(viec: string, o: MoCuaTuyChon = {}): Cua {
     async goi(l) {
       const ra = l.maxOutputTokens ?? raMacDinh;
       // Bộ đếm của lượt sống ở `chi`; taoTran chỉ dùng để ước tối đa lời kế theo đúng luật của trần mỗi lượt (AC-5 của MH1).
-      const uoc = taoTran(tranUsd - chi, m.gia, ra);
+      const uoc = taoTran(tranUsd - chi - giu, m.gia, ra);
       if (!uoc.coTheGoi(l.system + l.input)) throw new LoiHetTran(tranUsd, chi);
+      const phanGiu = chiPhiUsd(m.gia, uocTokenVao(l.system + l.input), ra);
+      giu += phanGiu;
       const kieu = l.kieuRa ?? "chu";
       try {
         const r = await runAgent(
@@ -134,6 +139,8 @@ export function moCua(viec: string, o: MoCuaTuyChon = {}): Cua {
         };
       } catch (e) {
         throw ganLop(e);
+      } finally {
+        giu -= phanGiu;
       }
     },
   };

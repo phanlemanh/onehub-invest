@@ -30,8 +30,9 @@ Lối làm (chi tiết ở design doc):
 Đã đọc trang tri thức `onehub-invest-tri-thuc:wiki/chu-de/quy-hoach-nen-du-lieu.md`; áp: cửa và bên gọi không mang tên bảng,
 trường hay luật bất động sản, không dựng lõi chung hay khuôn gói lĩnh vực (AC-9 đo phần đầu).
 
-Tiền model của vòng: lượt so trước/sau (AC-10) ước ≈ 0,02 USD (20 lời nháp + 10 lời bench, Haiku). Test và eval còn lại dùng
-máy chủ giả, không tốn tiền. Vượt 0,10 USD thì dừng, hỏi giám sát.
+Tiền model của vòng: lượt so trước/sau (AC-10) ước ≈ 0,02 USD (20 lời nháp + 10 lời bench, Haiku). Bản sau của mỗi tệp chạy với
+trần cửa 0,05 USD (`--tran-usd 0.05`, cửa tự dừng ở trần); bản trước của nháp (gọi thẳng, 10 lời) không có trần cửa, ước ≈ 0,007 USD.
+Tổng không vượt 0,11 USD kể cả khi mọi lời chạm trần token ra. Test và eval còn lại dùng máy chủ giả, không tốn tiền.
 
 ## Criteria
 
@@ -49,7 +50,8 @@ máy chủ giả, không tốn tiền. Vượt 0,10 USD thì dừng, hỏi giám
 **AC-3** — Trần tiền cộng dồn của lượt
 - Given trần của lượt đã gần cạn (ước token vào + trần token ra của lời kế vượt phần còn lại)
 - When người gọi gửi lời kế
-- Then cửa không gửi, ném lỗi lớp `het-tran`; trần rộng cùng fixture thì gửi.
+- Then cửa không gửi, ném lỗi lớp `het-tran`; trần rộng cùng fixture thì gửi. Lời đang bay (gửi song song, chưa trả) giữ chỗ
+  phần ước tối đa của nó trong trần: ba lời cùng lúc dưới trần chỉ đủ một lời thì một lời gửi, hai lời `het-tran`.
 
 **AC-4** — Lớp lỗi ra khỏi cửa, không chép thân nhà cung cấp
 - Given nhà cung cấp trả 402, 401; việc không khai trong cấu hình
@@ -84,7 +86,8 @@ máy chủ giả, không tốn tiền. Vượt 0,10 USD thì dừng, hỏi giám
 - When chạy không cờ, và chạy với `--llm`
 - Then không cờ: chỉ nhánh regex, không mở cửa; `--llm`: nhánh llm mở cửa việc `bench-extraction`, kiểu `json-object`, dừng
   khi lớp `het-tien`, `khoa`, `het-tran`, `cau-hinh`, `chet`; không còn `OLLAMA_URL`; các chuỗi in mà
-  `app/tests/ops-nhan-theo-context.test.tsx` đọc giữ nguyên.
+  `app/tests/ops-nhan-theo-context.test.tsx` đọc giữ nguyên; đầu ra cửa báo hỏng (`loi_ra`) đếm là lời lỗi. Nối vòng với
+  tiến trình cửa thật và máy chủ giả: mỗi lời một dòng `ai_calls` trên bảng thật.
 
 **AC-9** — Rào ranh giới
 - Given cây của nhánh
@@ -94,10 +97,10 @@ máy chủ giả, không tốn tiền. Vượt 0,10 USD thì dừng, hỏi giám
 
 **AC-10** — So trước và sau trên cùng mẫu
 - Given bản main và bản nhánh của mỗi tệp chuyển, cùng mẫu
-- When chạy lượt so (nháp: 10 bài đầu lát `hai-khu-ghep`, `--thu --ghi-dang`; bench: snapshot mẫu, nhánh regex hai bản +
-  nhánh llm bản sau với `BENCH_LIMIT=10`)
+- When chạy lượt so (nháp: 10 bài đầu lát `hai-khu-ghep` trên DB máy thu, `--lam-lai`, câu ghi nháp bị chặn trong tiến trình;
+  bench: cùng snapshot, nhánh regex hai bản + nhánh llm bản sau với `BENCH_LIMIT=10`, trần cửa 0,05 USD)
 - Then `evidence/so-truoc-sau.md` ghi sha hai bản, phân bố dạng trước/sau, số ô nháp khớp, số F1 regex hai bản giống hệt, số
-  dòng `ai_calls` của lượt sau bằng số lời gọi; bộ soát `probes/so-truoc-sau.mjs --kiem` đọc tệp thô và đỏ khi lệch.
+  dòng `ai_calls` của lượt sau bằng số lời gọi, bench llm ít nhất 8/10 tin ra object; bộ soát `probes/so-truoc-sau.mjs --kiem` đọc tệp thô và đỏ khi lệch.
 
 ## Coverage
 
@@ -124,10 +127,24 @@ Thước CE: mỗi tệp đếm ở thước số 2 lúc mốc có một AC chuy
 - Đổi bảng `ai_calls` (không migration); dạng cột `model`, `loi` theo khuôn `runAgent` có sẵn.
 - Lõi chung hay khuôn gói lĩnh vực cho cửa (trang tri thức «điều không làm lúc này»).
 
+## Hạn chế đã biết
+
+Vòng này sửa ba tệp test đường ống cho khớp cửa (ca gọi thẳng nhà cung cấp dời về `agent/tests/`) mà KHÔNG sửa hồ sơ đã ký trỏ
+tới chúng (giám sát duyệt ở yêu cầu P5-3, 20/12). Các eval dưới đây mô tả cơ chế cũ; sau khi BT9 gộp và ký, một hàng dọn (giám sát
+cấp mã) đánh dấu chúng `status: not-run` kèm `superseded_by: mot-cua-goi-model#AC-6` (AC-7 cho E4b). Chữ ký Cổng Bằng chứng của
+hồ sơ này phủ luôn việc thay ấy.
+
+| Hồ sơ | Eval | Vì sao không còn đúng |
+|---|---|---|
+| va-nhap-ghep-luu-dang-tra-loi | E8 | Lệnh `label-nhap-ghep-hoi-quy.sh` đòi hai tệp test cũ chỉ thêm dòng so với 8d5b77da5; vòng này viết lại ca gọi thẳng thành ca qua cửa → lệnh đỏ ở lần ghim lại kế. |
+| va-nhap-ghep-luu-dang-tra-loi | E4 | Expected «đúng 3 INSERT INTO ai_calls» của đường ống; nay đường ống 0 câu ghi sổ, cửa ghi (VNG-AC-4 mới đo điều ấy). Lệnh vẫn xanh. |
+| va-nhap-ghep-luu-dang-tra-loi | E4b | Expected «lược đồ không bảng → một WARN 42P01» và cột theo `SQL_AI_CALL`; nay bộ ghi của cửa ghi dạng cột `runAgent`, lỗi bảng thiếu không in WARN. Lệnh vẫn xanh. |
+| va-nhap-ghep-luu-dang-tra-loi | E1 | Expected nhắc «fetch giả nhận max_tokens 8000» của đường Gateway và thông điệp đỏ gọi tên «anthropic»/«gateway»; nay trần đi qua đối số cửa, thông điệp gọi tên «loi»/«doi-so». Lệnh vẫn xanh. |
+| goi-thang-anthropic | E8 | Expected «thiếu khoá ném lỗi gọi tên biến», «tự lùi → chuyen-duong, 3 bài qua Gateway»; nay thiếu khoá → lớp cau-hinh dừng lát, tự lùi nằm trong cửa (agent/tests). Lệnh vẫn xanh. |
+
 ## Notes
 
-- Ba hồ sơ đã ký có eval trỏ `pipeline/label-nhap-ghep.mjs` và test của nó (`goi-thang-anthropic`,
-  `tap-nhan-ghep-tin-hai-khu`, `va-nhap-ghep-luu-dang-tra-loi`); `ops-nhan-theo-context` trỏ `bench-extraction.mjs`. Vòng này
-  sửa các test ấy cho khớp cửa (ca gọi thẳng nhà cung cấp dời về `agent/tests/`), không sửa hồ sơ của chúng.
+- `tap-nhan-ghep-tin-hai-khu` (pl35_ham, pl35_db) và `ops-nhan-theo-context` cũng chạy tệp vòng này đổi; expected của chúng vẫn
+  đúng (đã đọc từng eval), không vào bảng trên.
 - Đường nền chạy sau khi mã của vòng đã viết (thứ tự S1 lệch: mã viết trước khi lượt nền được cấp); dòng đỏ của nền phải đọc
   với điều ấy.

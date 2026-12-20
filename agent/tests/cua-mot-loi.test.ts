@@ -104,6 +104,20 @@ test("BT9-E3 trần tiền của lượt: lời kế có thể vượt trần th
   }
 });
 
+test("BT9-E3 song song: lời đang bay giữ chỗ trong trần — trần 0,008 USD, ba lời gửi cùng lúc thì một lời tới nhà cung cấp, hai lời het-tran", async () => {
+  // Đối chứng dương ở ca trần rộng: cùng ba lời song song, trần 1 USD thì cả ba tới nhà cung cấp.
+  for (const [tran, guiDuoc] of [[0.008, 1], [1, 3]] as const) {
+    datLaiDuong();
+    const c = clientGia([{ text: "x", vao: 1000, ra: 600 }]);
+    const so = soGia();
+    const cua = moCua("viec-thu", { taoAnthropic: c.tao, recordCall: so.recordCall, tranUsd: tran, maxOutputTokens: 1000 });
+    const kq = await Promise.allSettled([0, 1, 2].map(() => cua.goi({ system: "s", input: "i" })));
+    assert.equal(c.than.length, guiDuoc, `SONG SONG TRAN ${tran}: SO LOI DA GUI`);
+    const hetTran = kq.filter((k) => k.status === "rejected" && (k.reason as { lop?: string }).lop === "het-tran").length;
+    assert.equal(hetTran, 3 - guiDuoc, `SONG SONG TRAN ${tran}: SO LOI HET TRAN`);
+  }
+});
+
 test("BT9-E4 lớp lỗi ra khỏi cửa: 402 → het-tien, 401 → khoa, việc không khai → cau-hinh; lỗi vẫn có một dòng sổ ok=false", async () => {
   for (const [loi, lop] of [[{ status: 402, type: "billing_error" }, "het-tien"], [{ status: 401, type: "authentication_error" }, "khoa"], [{ status: 500, type: "api_error" }, "may-chu"]] as const) {
     datLaiDuong();

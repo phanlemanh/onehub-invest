@@ -24,14 +24,28 @@ const so = doSo(null);
 console.log(`cây hiện tại: số 2 = ${so[2]} · số 4 = ${so[4]}`);
 if (so[2] !== 0) loi.push(`SO 2 = ${so[2]} != 0`);
 if (!(Number(so[4]) <= SO4_MOC)) loi.push(`SO 4 = ${so[4]} > moc ${SO4_MOC}`);
-for (const t of TEP_CUA) {
-  readFileSync(path.join(ROOT, t), "utf8").split("\n").forEach((d, i) => {
+/** Dòng mã (bỏ chú thích) chứa chữ lĩnh vực → mỗi chỗ một chuỗi «CHU LINH VUC <tệp>:<dòng> «chữ»». */
+const quetChu = (ten, chu) => {
+  const ra = [];
+  chu.split("\n").forEach((d, i) => {
     const ma = d.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "").replace(/\/\*.*?\*\//g, "");
     const m = ma.match(CAM);
-    if (m) loi.push(`CHU LINH VUC ${t}:${i + 1} «${m[0]}»`);
+    if (m) ra.push(`CHU LINH VUC ${ten}:${i + 1} «${m[0]}»`);
   });
-}
+  return ra;
+};
+for (const t of TEP_CUA) loi.push(...quetChu(t, readFileSync(path.join(ROOT, t), "utf8")));
 if (process.argv.includes("--doi-chung")) {
+  // Chiều đỏ của bộ quét chữ: mỗi tệp cửa, cấy một dòng mã mang một chữ cấm vào bản trong bộ nhớ → phải ra đúng một dòng gọi tên
+  // tệp và chữ; cấy cùng chữ trong chú thích → không dòng nào (bộ quét đọc mã, không đọc chú thích).
+  for (const t of TEP_CUA) {
+    const goc = readFileSync(path.join(ROOT, t), "utf8");
+    const cay = quetChu(t, `${goc}\nconst bang = "sale_offer_records";\n`);
+    const tenDong = goc.split("\n").length + 1;
+    if (cay.length !== 1 || cay[0] !== `CHU LINH VUC ${t}:${tenDong} «sale_offer»`) loi.push(`DOI CHUNG CHU: cay vao ${t} khong bi bat dung (${cay.join(" | ") || "0 dong"})`);
+    if (quetChu(t, `${goc}\n// sale_offer_records chỉ trong chú thích\n`).length !== 0) loi.push(`DOI CHUNG CHU: chu thich trong ${t} bi bat nham`);
+  }
+  console.log(`đối chứng chữ: ${TEP_CUA.length} tệp cấy chữ cấm đều bị bắt, chú thích không bị bắt`);
   const tam = mkdtempSync(path.join(tmpdir(), "rao-bt9-"));
   try {
     execFileSync("git", ["worktree", "add", "--detach", tam, MOC_SHA], { cwd: ROOT, stdio: "ignore" });

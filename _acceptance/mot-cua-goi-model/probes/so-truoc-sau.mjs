@@ -20,7 +20,8 @@ const LAT = "hai-khu-ghep";
 const N = 10;
 const BENCH_N = 10;
 const O = ["building", "stack", "unit_number"];
-const NGUONG_O_KHOP = 0.8; // model không tất định: ≥ 80% ô của bài đọc được ở cả hai bản phải cùng v
+const NGUONG_O_KHOP = 0.8;
+const SAN_LLM = 8; // bench llm: ít nhất 8/10 tin ra object JSON đọc được // model không tất định: ≥ 80% ô của bài đọc được ở cả hai bản phải cùng v
 
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim();
 const nhanhSha = () => `${git("rev-parse", "HEAD")}${git("status", "--porcelain", "--", "agent/src", "agent/config", "pipeline/label-nhap-ghep.mjs", "pipeline/lib/cua-agent.mjs", "pipeline/scripts/bench-extraction.mjs") ? "+cay-ban" : ""}`;
@@ -93,11 +94,12 @@ function cheBench(dir) {
     const pg = path.join(ROOT, "pipeline/node_modules/pg");
     const dem = () => Number(execFileSync("node", ["-e", `const pg=require(${JSON.stringify(pg)});const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query("SELECT count(*)::int n FROM ai_calls WHERE viec='bench-extraction'")).then(r=>{console.log(r.rows[0].n);return c.end()})`], { encoding: "utf8" }).trim());
     const truoc = dem();
-    const s = chay(ROOT, ["--llm"], { BENCH_LIMIT: String(BENCH_N) });
+    const s = chay(ROOT, ["--llm", "--tran-usd", "0.05"], { BENCH_LIMIT: String(BENCH_N) });
     ra.llm_sau = s.split("\n").filter((d) => /^llm/.test(d));
-    const m = s.match(/llm lỗi gọi: (\d+)\/(\d+)/);
+    const m = s.match(/llm lỗi gọi: (\d+)\/(\d+)( \(dừng vì ([a-z-]+)\))?/);
     ra.llm_loi = m ? Number(m[1]) : null;
     ra.llm_mau = m ? Number(m[2]) : null;
+    ra.llm_dung = m?.[4] ?? null;
     ra.so_dong_so_llm = dem() - truoc;
   } finally {
     wt.xoa();
@@ -143,8 +145,10 @@ export function kiem(nhap, bench) {
     if (String(bench.nhanh_sha).includes("+cay-ban")) loi.push("BENCH chạy trên cây bẩn");
     if (!bench.regex_truoc || bench.regex_truoc !== bench.regex_sau) loi.push(`BENCH regex lech: «${bench.regex_truoc}» != «${bench.regex_sau}»`);
     if (bench.llm_mau !== bench.bench_n) loi.push(`BENCH llm mau ${bench.llm_mau} != ${bench.bench_n}`);
-    const goi = bench.llm_mau - (bench.llm_loi ?? 0);
-    if (!(bench.so_dong_so_llm >= goi && bench.so_dong_so_llm <= bench.llm_mau)) loi.push(`BENCH dong ai_calls ${bench.so_dong_so_llm} ngoai [${goi}, ${bench.llm_mau}]`);
+    // Lượt llm không dừng giữa chừng thì mỗi tin đúng một lời gửi, mỗi lời đúng một dòng sổ (cả lời lỗi); sàn 8/10 tin ra object.
+    if (bench.llm_dung) loi.push(`BENCH llm dung giua chung vi ${bench.llm_dung}`);
+    if (bench.so_dong_so_llm !== bench.llm_mau) loi.push(`BENCH dong ai_calls ${bench.so_dong_so_llm} != so loi da gui ${bench.llm_mau}`);
+    if (!(bench.llm_loi !== null && bench.llm_loi <= bench.bench_n - SAN_LLM)) loi.push(`BENCH llm loi ${bench.llm_loi}/${bench.llm_mau} vuot san ${SAN_LLM}/${bench.bench_n} object`);
     L.push("## Bench trích xuất (bench-extraction)", "",
       `Snapshot \`${bench.snapshot_root_ten}\`. Trước = \`${bench.moc_sha.slice(0, 9)}\` · sau = \`${String(bench.nhanh_sha).slice(0, 9)}\` · lúc ${bench.at}.`, "",
       `- regex trước: \`${bench.regex_truoc}\``, `- regex sau: \`${bench.regex_sau}\``,
