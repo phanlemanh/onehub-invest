@@ -386,6 +386,7 @@
         "VHZ2",
         "VHZ3",
         "HT27",
+        "VH18",
         "TVN1",
         "VHZ4",
         "HT16",
@@ -526,6 +527,31 @@
         "scripts/lib/freshness.mjs"
       ],
       "ghi_chu": "T3: scripts/cloud-sync.sh (t3_paths). zalo-import-daily.sh chỉ sửa bước transform trở đi (bước thu/nạp là làn thu). Chung scripts/lib/freshness.mjs với VH2 — chạy sau VH2. Không giấu lỗi thật: WARN lặp vẫn vào VH1. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
+    },
+    {
+      "ma": "VH18",
+      "slug": "dong-bo-cloud-day-canh-bao",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "VH18"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "VH1",
+        "VH5",
+        "HT27"
+      ],
+      "cau_giao": "Thước «Đồng bộ cloud» của check-freshness (HT27) đỏ thì bộ đẩy cảnh báo VH1 mở đúng một issue trong kho riêng tư, nhắc lại theo nhịp VH1 và tự đóng khi thước xanh, nên chủ kho được báo mà không cần ai chạy check-freshness",
+      "bat_khi": "Cấy N lượt đồng bộ cloud hỏng liên tiếp trên bản chép log: check-freshness đỏ thước Đồng bộ cloud và một lượt canh-bao-day mở đúng 1 issue (chỉ mã, giờ, tên điều kiện, qua soát tầng A); chạy lại cùng trạng thái không mở issue thứ hai; thước xanh lại thì issue tự đóng; một lượt hỏng lẻ dưới ngưỡng N không mở issue",
+      "vi_sao": "P1 đề nghị 20/12 (việc phụ P1-1 khi làm HT27): HT27 làm check-freshness đỏ nhưng chỉ người chạy lệnh mới thấy. Mạnh gõ 20/12 «Đưa nó vào vòng».",
+      "vung": [
+        "scripts/lib/canh-bao",
+        "scripts/canh-bao-day.mjs"
+      ],
+      "ghi_chu": "Chạy sau VH5 (bật JOB_BAT của VH1) và HT27 (thước Đồng bộ cloud). Không đổi đường gửi tin rời máy của VH1: điều kiện mới đi qua cùng bộ soát tầng A. Lịch chạy canh-bao-day trên máy thu vẫn là bước triển khai VH1b, cần lời riêng của Mạnh."
     },
     {
       "ma": "VH6",
