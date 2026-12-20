@@ -23,13 +23,16 @@ export type TheNguonKho = {
 }
 /** `doLuc` = giờ ghi mới nhất trong các dòng (giờ đo); `the` rỗng = chưa có dòng nào. */
 export type NguonKho = { doLuc: string | null; the: TheNguonKho[] }
-/** Kết quả cho trang: đọc được, hoặc lỗi (vùng hiện Alert + Thử lại). */
-export type NguonKhoKetQua = { ok: true; data: NguonKho } | { ok: false; loi: string }
+/** Kết quả cho trang: đọc được, hoặc lỗi (vùng hiện Alert + Thử lại). Câu lỗi của DB ở lại máy chủ (log), không xuống trình duyệt. */
+export type NguonKhoKetQua = { ok: true; data: NguonKho } | { ok: false }
 
-/** Bản mới nhất mỗi nguồn trong 8 ngày. */
+/** Chỉ các dòng của ngày đo mới nhất (giờ VN) — bước ghi xoá rồi ghi lại trọn ngày, nên đây đúng là lượt đo cuối: nguồn đã rời
+ * họ kho không còn thẻ cũ, và tác vụ đo hỏng lâu ngày vẫn hiện thẻ cũ kèm «Đo lúc» cũ thay vì trông như chưa đo lần nào. */
 export const NGUON_KHO_SQL = `SELECT DISTINCT ON (entity) entity, status, detail, checked_at::text AS checked_at
   FROM dq_check_results
-  WHERE check_name = '${TEN_KIEM_KHO}' AND checked_at > now() - interval '8 days'
+  WHERE check_name = '${TEN_KIEM_KHO}'
+    AND (checked_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (
+      SELECT (max(checked_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date FROM dq_check_results WHERE check_name = '${TEN_KIEM_KHO}')
   ORDER BY entity, checked_at DESC`
 
 type Dong = { entity: string; status: string; detail: string | null; checked_at: string }
@@ -45,14 +48,18 @@ function theoBang(v: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, n]) => [k, so(n)]))
 }
 
-/** Một dòng dq → một thẻ; detail hỏng thì thẻ vẫn có (mã + trạng thái), số về 0. */
+export const CANH_BAO_DETAIL_HONG: CanhBaoKho = { ma: "detail-hong", muc: "do", lyDo: "Không đọc được chi tiết số đo — chạy lại bước đo ở máy thu" }
+
+/** Một dòng dq → một thẻ; detail hỏng hay rỗng thì thẻ vẫn có (mã) nhưng đỏ kèm cảnh báo, không giả «Đạt» với số 0. */
 export function docThe(r: Dong): TheNguonKho {
-  let d: Record<string, unknown> = {}
+  let d: Record<string, unknown> | null = null
   try {
-    d = r.detail ? (JSON.parse(r.detail) as Record<string, unknown>) : {}
+    const v: unknown = r.detail ? JSON.parse(r.detail) : null
+    d = v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null
   } catch {
-    d = {}
+    d = null
   }
+  if (!d) return { ...docThe({ ...r, detail: "{}" }), status: "fail", canhBao: [CANH_BAO_DETAIL_HONG] }
   const gan = d.lan_gan as Record<string, unknown> | null | undefined
   const truoc = d.lan_truoc as Record<string, unknown> | null | undefined
   const bd = d.bien_dong as Record<string, unknown> | null | undefined
@@ -92,6 +99,13 @@ export async function docNguonKhoAnToan(db: Queryable): Promise<NguonKhoKetQua> 
   try {
     return { ok: true, data: await docNguonKho(db) }
   } catch (e) {
-    return { ok: false, loi: e instanceof Error ? e.message : String(e) }
+    console.error("[nguon-kho] không đọc được dq_check_results:", e instanceof Error ? e.message : String(e))
+    return { ok: false }
   }
+}
+
+/** Cho API: lỗi của khối này không kéo cả GET /api/v1/ops/collections thành 500 — khoá nguonKho về null. */
+export async function docNguonKhoHoacNull(db: Queryable): Promise<NguonKho | null> {
+  const kq = await docNguonKhoAnToan(db)
+  return kq.ok ? kq.data : null
 }

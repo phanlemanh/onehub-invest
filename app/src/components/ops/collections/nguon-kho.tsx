@@ -11,7 +11,6 @@ import { Badge, type BadgeProps } from "@/components/reui/badge"
 import { Frame, FramePanel } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
 import { fmtInt, fmtPct, fmtVnDateTime } from "@/lib/format"
 import type { NguonKhoKetQua, TheNguonKho } from "@/lib/nguon-kho"
 import { cn } from "@/lib/utils"
@@ -126,19 +125,3 @@ export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cl
   )
 }
 
-/** Khung chờ cùng bố cục (lưới ba thẻ). */
-export function NguonKhoSkeleton() {
-  return (
-    <Frame spacing="default" className="w-full min-w-0" data-nguon-kho-dang-tai="">
-      <SectionHeader title={TIEU_DE} description={MO_TA} />
-      <div className="grid grid-cols-1 gap-1 md:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <FramePanel key={i} className="flex flex-col gap-3">
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-16 w-full" />
-          </FramePanel>
-        ))}
-      </div>
-    </Frame>
-  )
-}

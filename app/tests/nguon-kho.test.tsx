@@ -29,6 +29,7 @@ type User = import("../src/lib/auth").User
 const NGUOI_OPS = { id: "nk2-ops", email: "nk2-ops@local.test", plan: "free", role: "ops" } as unknown as User
 const ROUTER = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
 const SNAP = ["nk2app-snap-1", "nk2app-snap-2"]
+const TEN_GIA = "nk2-ten-that-gia"
 const THU_TU: Record<TheNguonKho["status"], number> = { fail: 0, warn: 1, pass: 2, skip: 3 }
 
 const admin = new pg.Client({ connectionString: localDbUrl() })
@@ -50,6 +51,8 @@ before(async () => {
     await nguon("K92", "active", ["nk2app_b"]) // nap-0-dong
     await nguon("K93", "active", []) // chưa khai bảng nạp → vàng
     await nguon("K94", "draft", ["nk2app_a"]) // mờ
+    // Một tên nguồn thật giả trong sổ (họ flow, không thành thẻ) — để vế «không chứa tên thật» của AC-8 có cái mà soát.
+    await admin.query("INSERT INTO source_registry (code, real_name, label_vi, status, family) VALUES ('K95', $1, 'K95', 'active', 'flow')", [TEN_GIA])
     for (const [i, n] of [[0, 40], [1, 30]] as const) {
       await admin.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'nk2app', $2, '{}')",
         [SNAP[i], `2026-12-0${i + 1}T00:00:00Z`])
@@ -139,9 +142,28 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   }
   // Lỗi: bên đọc ném → Alert + Thử lại, trang không sập.
   const loi = await m.docNguonKhoAnToan({ query: async () => { throw new Error("mất kết nối") } })
-  assert.equal(loi.ok, false)
+  assert.deepEqual(loi, { ok: false }, "câu lỗi của DB không đi theo kết quả xuống trình duyệt")
   const hl = chu(await veKhoi(loi))
   assert.match(hl, /Không đọc được số đo nguồn kho.*Thử lại/, "lỗi hiện Alert có Thử lại")
+  assert.doesNotMatch(hl, /mất kết nối/, "khối không in câu lỗi của DB")
+  assert.equal(await m.docNguonKhoHoacNull({ query: async () => { throw new Error("mất kết nối") } }), null, "API: lỗi đọc → nguonKho null, không 500")
+
+  // Ngày đo cũ: dòng của một ngày trước lượt đo cuối (nguồn đã rời họ kho) không còn thẻ.
+  await admin.query("INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES (now() - interval '3 days', 'kho-luot-thu', 'K99', 'fail', '{}')")
+  try {
+    const cu = await m.docNguonKho(admin)
+    assert.ok(!cu.the.some((t) => t.code === "K99"), "dòng ngày cũ không thành thẻ")
+    assert.ok(cu.the.some((t) => t.code === "K91"), "lượt đo cuối vẫn đủ thẻ")
+  } finally {
+    await admin.query("DELETE FROM dq_check_results WHERE check_name = 'kho-luot-thu' AND entity = 'K99'")
+  }
+
+  // Chi tiết hỏng: thẻ đỏ kèm cảnh báo, không giả «Đạt» với số 0.
+  for (const detail of ["{hỏng", null, "[]"]) {
+    const t = m.docThe({ entity: "K98", status: "pass", detail, checked_at: new Date().toISOString() })
+    assert.equal(t.status, "fail", `detail ${String(detail)} → đỏ`)
+    assert.deepEqual(t.canhBao.map((c) => c.ma), ["detail-hong"], `detail ${String(detail)} → cảnh báo detail-hong`)
+  }
 })
 
 let veKhoiSyncImpl: ((k: NguonKhoKetQua) => string) | null = null
@@ -199,6 +221,10 @@ test("NK2-AC-8 cloud: trang và GET /api/v1/ops/collections cùng số với má
     assert.deepEqual(j.nguonKho, JSON.parse(JSON.stringify(mayThu)), "khoá nguonKho cùng số với máy thu")
     kiemSach(text, "payload API", { ten: false })
     kiemSach(JSON.stringify(j.nguonKho), "khoá nguonKho")
+    // Chiều đỏ của vế tên thật: sổ có tên thật, và payload mang nó → kiemSach phải ném.
+    assert.ok(tenThat.includes(TEN_GIA), "sổ nguồn của lượt phải có tên thật để soát")
+    const coTen = JSON.stringify({ ...(j.nguonKho as object), ghi_chu: `nguồn ${TEN_GIA}` })
+    assert.throws(() => kiemSach(coTen, "khoá đột biến tên"), /tên nguồn thật/, "đột biến đưa tên thật vào khoá nguonKho phải đỏ")
     // Chiều đỏ: payload mang snapshot_id → kiemSach phải ném.
     const dotBien = JSON.stringify({ ...j, nguonKho: { ...(j.nguonKho as object), snapshot_id: SNAP[0] } })
     assert.throws(() => kiemSach(dotBien, "payload đột biến"), /snapshot_id/, "đột biến đưa snapshot_id vào payload phải đỏ")

@@ -1,34 +1,60 @@
+# Review findings: thuoc-van-hanh-nguon-kho (vòng 2)
+
 ## Trong hợp đồng
 
-- **Biến môi trường NK2_DOT_BIEN mở được mọi nhánh đột biến trên job thật, kể cả tắt soát tầng A và xoá lịch sử** — `pipeline/lib/nguon-kho.mjs:151` · medium · AC: AC-5
-  `buocNguonKho` lấy giá trị mặc định `dotBien = env.NK2_DOT_BIEN`, và `do-lam-giau.mjs` (job cron `cloud-sync do-lam-giau ... --write`) gọi hàm này mà không truyền `dotBien`. Vì vậy bất kỳ giá trị đột biến nào đặt trong môi trường đều lọt vào đường ghi thật: `bo-chan-lo` (dòng 131) bỏ qua `chanLo`, tức tắt soát tên nguồn thật (tầng A), trên những dòng `dq_check_results` mà sync-cloud sẽ đẩy lên cloud; `snapshot-vao-detail` (dòng 87) đưa `snapshot_id` (có thể chứa tên nguồn thật) vào detail; `bo-dieu-kien-ngay` (dòng 138) xoá TOÀN BỘ lịch sử `kho-luot-thu`, không lùi được. Các bộ đo khác trong repo (DO1 `do-hang-ngay.mjs`, DO3 `chanLoDo3`) chỉ nhận `dotBien` qua tham số hàm do test truyền vào; không bộ nào đọc biến môi trường đột biến trong main của job. Trái luật bất biến 6 («Leak gate chỉ đổi cùng hàng TV9/TV13, không nới tay») và luật «xoá dữ liệu cần lời riêng». Test chỉ cần biến môi trường cho ca `loi` (itest dòng 209); các ca còn lại đã truyền `dotBien` qua tham số. Nên chỉ cho biến môi trường nhận đúng `loi`, hoặc chỉ nhận tham số.
-- **Hình dạng 4 (assertion âm tính đứng một mình, không thể đỏ): «sổ rỗng → không ghi» được kiểm SAU ROLLBACK** — `pipeline/tests/nguon-kho.itest.mjs:198` · medium · AC: AC-5
-  Ở ca NK2-AC-5, câu `UPDATE source_registry SET real_name = NULL` và lời gọi `buocNguonKho({ client: c, write: true })` cùng nằm trong `trongGiaoDich`, mà hàm này luôn ROLLBACK ở `finally`. Ngay trước đó `nen()` đã xoá hết dòng `entity LIKE 'K9%'`. Vì vậy dòng 198 `assert.equal((await dongKho()).length, 0, "NK2-AC-5 sổ rỗng: không ghi")` chạy trên trạng thái đã cuộn lại và luôn bằng 0, kể cả khi bước có ghi. Phép kiểm này không có cách nào đỏ. Thêm nữa, E7 hứa «sổ nguồn không real_name nào → không ghi, có JOB WARN», nhưng ca này gọi thẳng `buocNguonKho` chứ không chạy `job()`, nên không ca nào kiểm dòng `JOB WARN [nguon-kho]` cho nhánh sổ rỗng. Vế «không ghi» hiện chỉ suy ra gián tiếp: `assert.rejects` xác nhận bước ném lỗi, còn việc không ghi phải dựa vào thứ tự gọi trong mã. Không có phép đo trực tiếp nào cho vế đó, mà đối chứng thì đặt sau rollback.
+(không có finding nào map được vào AC)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **NguonKhoSkeleton được export nhưng không chỗ nào dùng, vùng dữ liệu không có trạng thái đang tải**
-  Người dùng thấy gì: Khi mở trang Thu thập, khối «Nguồn kho» không hiện khung chờ mà trang chờ đủ dữ liệu rồi mới hiện. Số liệu vẫn đúng, chỉ thiếu hiệu ứng chờ.
-  Căn cứ: Chỉ là thiếu hiệu ứng chờ nhẹ, không mất hay sai dữ liệu, người dùng chỉ chờ thêm một chút; sửa sau rẻ.
-  file: `app/src/components/ops/collections/nguon-kho.tsx`
+- **API GET /api/v1/ops/collections gọi docNguonKho không bọc lỗi, khác trang dùng bản an toàn**
+  Người dùng thấy gì: Nếu việc đọc số nguồn kho gặp lỗi, cả bảng dữ liệu của trang Thu thập qua API sẽ báo lỗi, không riêng khối Nguồn kho. Trang web thì vẫn hiện phần còn lại.
+  Căn cứ: Chỉ xảy ra khi cơ sở dữ liệu lỗi hiếm, người dùng tải lại là hết, và phần trang web chính vẫn dùng được.
+  file: `app/src/lib/collections-api.ts`
   severity: low
   Đề xuất: known-limits
 
-- **Dòng `kho-luot-thu` lọt vào bảng chung «Kiểm chất lượng» của /ops/quality: tên kiểm hiện «Kiểm khác (chưa diễn giải)» và detail hiện JSON thô**
-  Người dùng thấy gì: Trang Kiểm chất lượng hiện thêm các dòng nguồn kho với tên chung chung và chữ thô khó đọc, một số nguồn hiện đỏ và làm tăng số kiểm ở đầu trang.
-  Căn cứ: Không mất dữ liệu nhưng làm trang chất lượng rối và số đếm lệch, người vận hành dễ hiểu nhầm là có lỗi mới; sửa sau rẻ nhưng nên làm sớm.
-  file: `app/src/lib/dq-checks.ts`
+- **Chuỗi lỗi DB thô đi qua prop xuống client component**
+  Người dùng thấy gì: Khi đọc nguồn kho lỗi, câu báo lỗi kỹ thuật của cơ sở dữ liệu có thể nằm trong dữ liệu gửi tới trình duyệt dù màn hình không hiện ra. Chỉ người vận hành đã đăng nhập mới thấy được.
+  Căn cứ: Trang chỉ dành cho người vận hành đăng nhập và câu lỗi không chứa dữ liệu nhạy cảm đã chốt, nên hậu quả nhẹ và sửa sau cũng rẻ.
+  file: `app/src/lib/nguon-kho.ts`
   severity: low
-  Đề xuất: new-contract
+  Đề xuất: known-limits
 
-- **Hình dạng 4 (assertion âm tính chỉ còn vế dương có sẵn): lời hứa «snapshot thiếu giờ có luc null» không được đo**
-  Người dùng thấy gì: Trường hợp lần thu thiếu giờ ghi chưa được kiểm trên DB thật, chỉ kiểm bằng dữ liệu viết tay; thẻ có thể hiện giờ thu trống mà không ai phát hiện sớm.
-  Căn cứ: Là ca hiếm, nếu sai thì chỉ hiện giờ thu trống, không mất dữ liệu; bổ sung phép kiểm sau rẻ.
-  file: `pipeline/tests/nguon-kho.itest.mjs`
+- **NguonKhoSkeleton được export nhưng không nơi nào dùng**
+  Người dùng thấy gì: Khối Nguồn kho không có khung chờ khi đang tải, trang hiện cả khối một lần khi dữ liệu về xong. Người dùng không thấy sai số liệu nào.
+  Căn cứ: Chỉ là chênh lệch về giao diện lúc tải, không mất hay sai dữ liệu, và sửa không đáng công.
+  file: `app/src/components/ops/collections/nguon-kho.tsx`
   severity: low
+  Đề xuất: wont-fix
+
+- **Khối «Nguồn kho» lấy bản mới nhất của từng nguồn trong 8 ngày, không lấy theo lượt đo mới nhất: thẻ cũ còn hiện, và job hỏng lâu thì trông như «chưa đo lần nào»**
+  Người dùng thấy gì: Một nguồn đã rời họ kho vẫn có thể hiện thẻ cũ tới 8 ngày. Nếu bước đo hỏng liên tục thì sau 8 ngày màn hình báo như chưa từng đo, người vận hành không biết là đã hỏng.
+  Căn cứ: Chỉ gây hiểu nhầm về độ mới của số liệu, không mất dữ liệu, và độ tươi đã có chỗ theo dõi khác; sửa nên mở việc riêng nếu cần.
+  file: `app/src/lib/nguon-kho.ts`
+  severity: low
+  Đề xuất: known-limits
+
+- **docThe nuốt lỗi JSON.parse của detail: thẻ vẫn mang trạng thái gốc nhưng mọi số về 0, không có dấu hiệu dữ liệu hỏng**
+  Người dùng thấy gì: Nếu chi tiết của một dòng đo bị hỏng, thẻ vẫn có thể hiện Đạt với toàn số 0 mà không có dấu hiệu dữ liệu lỗi.
+  Căn cứ: Chỉ xảy ra khi dòng đo bị ghi hỏng, hiếm vì do chính bước đo ghi; người dùng thấy số 0 bất thường và chạy lại bước đo là sửa được.
+  file: `app/src/lib/nguon-kho.ts`
+  severity: low
+  Đề xuất: known-limits
+
+- **GET /api/v1/ops/collections gọi docNguonKho không bọc lỗi: lỗi ở khối NK2 làm hỏng cả endpoint**
+  Người dùng thấy gì: Nếu việc đọc số nguồn kho lỗi, cả dữ liệu trang Thu thập lấy qua API trả lỗi thay vì chỉ thiếu khối Nguồn kho.
+  Căn cứ: Ca lỗi hiếm, tải lại là hết, ảnh hưởng chỉ người dùng gọi API vận hành.
+  file: `app/src/lib/collections-api.ts`
+  severity: low
+  Đề xuất: known-limits
+
+- **Assertion âm tính đứng một mình (hình dạng 4): phần «không chứa tên nguồn thật» của NK2-AC-8 không thể đỏ**
+  Người dùng thấy gì: Phép kiểm tự động cho việc khối Nguồn kho không lộ tên nguồn thật hiện chưa có ca nào cấy tên thật vào, nên nếu sau này có lỗi lộ tên thì kiểm vẫn xanh. Sản phẩm hiện chưa bị chứng minh là lộ tên.
+  Căn cứ: Không ảnh hưởng người dùng ngay, nhưng làm giảm độ tin của lời cam kết không lộ tên nguồn thật; bổ sung ca kiểm sau rẻ và không đổi sản phẩm.
+  file: `app/tests/nguon-kho.test.tsx`
+  severity: medium
   Đề xuất: known-limits
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
-
