@@ -132,3 +132,57 @@ for c in $(grep -lE '^status: (signed-off|machine-cleared)' _acceptance/*/contra
 | `trang-du-an-invest` | lệnh config đổi đường |
 | `ui-standards-reui` | script đổi đường |
 | `yield-dong-tien-von-vay` | lệnh config đổi đường |
+
+## Sau gộp
+
+Chạy sau khi PR HT65 gộp vào `main` và checkout chính đã kéo `main` (`.claude/settings.json` của kho bật sáu gói `@delivery-loop`,
+tắt đích danh sáu gói `@acceptance-gate-kit`).
+
+1. **Mac mini — gỡ dòng chặn.** Bỏ sáu dòng `"<gói>@delivery-loop": false` khỏi `~/dev/onehub-invest/.claude/settings.local.json`
+   (dòng chặn đặt ở bước 0 ngày 17/12), và khỏi `.claude/settings.local.json` của mọi worktree còn mang chúng. Lệnh tìm (chỉ đọc):
+
+   ```bash
+   grep -l '@delivery-loop": false' ~/dev/onehub-invest/.claude/settings.local.json ~/dev/onehub-invest/.claude/worktrees/*/.claude/settings.local.json 2>/dev/null
+   ```
+
+   Mỗi tệp lệnh in ra: mở tệp, xoá đúng sáu dòng ấy (giữ các dòng khác). Tệp này bị gitignore, không vào commit nào.
+2. **M5 — không gỡ gì.** Sáu gói cài ở phạm vi người dùng và tắt ở phạm vi người dùng; phạm vi kho của onehub-invest bật lại
+   chúng khi worktree chấm kéo `main` mới. Các kho khác trên M5 vẫn tắt.
+3. **Kiểm trên mỗi máy** — phiên Claude Code mới mở ở checkout chính (Mac mini) hay worktree chấm (M5):
+
+   ```bash
+   node ~/dev/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.10.0 --root ~/dev/delivery-loop
+   ```
+
+   ```bash
+   node ~/.claude/plugins/marketplaces/delivery-loop/migration/chuyen-kho/chuyen-kho.mjs --kho ~/dev/onehub-invest --phien
+   ```
+
+   ```bash
+   ssh -i ~/.ssh/id_ed25519_m5 -o IdentitiesOnly=yes manhphan@10.77.77.2 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; node ~/.claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.10.0 --root ~/.claude/plugins/marketplaces/delivery-loop && node ~/.claude/plugins/marketplaces/delivery-loop/migration/chuyen-kho/chuyen-kho.mjs --kho ~/dev/onehub-invest --phien'
+   ```
+
+   Đạt khi `kiem-ban-cai` in `TỔNG KẾT: ĐẠT` với sáu gói 3.10.0 và `chuyen-kho` in `K6: ĐẠT` (phiên nạp đủ sáu gói mới, không
+   gói cũ nào) cùng `KẾT: ĐẠT`.
+4. **Bỏ ép `--ag-root`.** Vòng sau không còn ép `--ag-root …/acceptance-gate-kit/acceptance-gate/2.37.0` (cách tránh lỗi HT41
+   của kit cũ): `resolve-plugin.mjs` bố cục mới chọn đúng gói 3.10.0.
+5. **Hồ sơ trong bảng «Hồ sơ dùng đường kit cũ»** chỉ ghim lại khi lưới trước-gộp của một PR sau gọi tên chúng (bước 6).
+
+## Bước 8 — bật dần khoá mới
+
+Phán của giám sát 20/12, xếp theo thước north star của kit: số lần gọi người trên mỗi kết quả gộp trước, rồi thời gian
+ký → gộp, rồi giờ máy. Mỗi khoá một PR, có số đo trước và sau; khoá sau chỉ bật khi khoá trước đã có số sau.
+
+| Thứ tự | Khoá | Bật khi | Thước đo |
+|---|---|---|---|
+| 1 | `ghim_lai_chi_dau_hang_gop` | lúc mở đợt MSD, sau khi lỗi «dãy vừa gộp» của kit có cách gỡ | số lượt ghim lại mỗi PR gộp |
+| 2 | `pre_push_premerge` | sau khoá 1 | số PR đỏ lưới trên CI mà máy đã thấy được trước khi đẩy |
+| 3 | `tep_chu_ho_so` | sau khoá 2 | số lượt ghim lại do PR chỉ sửa tệp chữ của hồ sơ |
+| 4 | `repin_scope: diff` | sau khoá 3 | phút mỗi làn ghim lại |
+| 5 | `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running` | đo phút từng suite trước, rồi bật từng khoá | phút ký → gộp, số làn đỏ vì môi trường |
+| cuối | đổi tên hai khoá đổi tên ở 3.x | ghi cả hai tên cùng giá trị, một nhịp sau bỏ tên cũ | lưới không còn báo tên cũ |
+
+Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): `may_phu` (chấm trên máy phụ), mọi khoá chạm quyền gộp,
+`suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`) có đường mở: sửa hai lỗi kit còn ở
+3.x (chồng vùng `db/**` với `**/*.sql`; dòng sổ máy mặc-ký mang `stage: gate1`), kho khai `governance/autonomy.yaml`, rồi Mạnh
+ký nấc cho từng ô theo luật 7 (thang nấc 0–4).
