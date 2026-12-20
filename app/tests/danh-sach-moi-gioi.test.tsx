@@ -99,6 +99,8 @@ before(async () => {
   await admin.query(`CREATE TABLE "${S}".offer_project (offer_id text, source text, project_node_id bigint, status text)`)
   await sc.connect()
   await sc.query(readFileSync(join(ROOT, "db/migrations/055_danh_ba_nguoi.sql"), "utf8"))
+  // NG5: view bí danh Người (177) — câu đọc của people*.ts đọc party_aliases.
+  await sc.query(readFileSync(join(ROOT, "db/migrations/177_party_aliases.sql"), "utf8"))
   const m060 = readFileSync(join(ROOT, "db/migrations/060_sdt_e164.sql"), "utf8")
   await sc.query(m060.slice(m060.indexOf("-- ---- 1."), m060.indexOf("-- ---- 2.")))
   await sc.query(readFileSync(join(ROOT, "db/migrations/151_party_activity_stats.sql"), "utf8"))
@@ -388,7 +390,7 @@ test("DSM-AC-3 chiều đỏ: lọc theo khu chính, tin nghỉ lọt", async ()
     ),
     /DSM-AC-3 người rao ở phường lọc bị sót/,
   )
-  await assert.rejects(kiemKhu(await banDot([['const TIN_SONG_O = "o.retired_at IS NULL"', 'const TIN_SONG_O = "true"']])), /DSM-AC-3 tin nghỉ lọt vào lọc khu/)
+  await assert.rejects(kiemKhu(await banDot([['const TIN_SONG_O = tinSong(n, "o")', 'const TIN_SONG_O = "true"']])), /DSM-AC-3 tin nghỉ lọt vào lọc khu/)
 })
 
 // ---------- DSM-AC-4: dự án, hoạt động ----------
