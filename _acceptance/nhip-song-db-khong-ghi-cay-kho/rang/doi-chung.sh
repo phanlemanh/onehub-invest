@@ -29,7 +29,7 @@ fi
 GHIM='symlinkSync(path.join(GOC, "scripts/lib"), path.join(g, "scripts/lib"));'
 grep -vF "$GHIM" scripts/nhip-song-db.test.mjs > "$PHA_TEP"
 if cmp -s scripts/nhip-song-db.test.mjs "$PHA_TEP"; then
-  echo "LỆCH AC-2: không phá được — không thấy dòng ghim «$GHIM» trong scripts/nhip-song-db.test.mjs" >&2; loi=1
+  echo "LỆCH AC-2: không phá được — không thấy dòng ghim «${GHIM}» trong scripts/nhip-song-db.test.mjs" >&2; loi=1
 else
   node --test --test-concurrency=1 "$PHA_TEP" > "$TMPD/pha.txt" 2>&1
   rcp=$?

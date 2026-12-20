@@ -32,7 +32,7 @@ for i in $(seq 1 "$n"); do
   read -r a1 b1 r1 < "$TMPD/nhip-$i.moc"
   read -r a2 b2 r2 < "$TMPD/bt1-$i.moc"
   giao=0; (( a1 < b2 && a2 < b1 )) && giao=1
-  echo "lượt $i: nhip $r1 [$a1–$b1] · bt1 $r2 [$a2–$b2] · giao nhau $giao"
+  echo "lượt $i: nhip $r1 [${a1}–${b1}] · bt1 $r2 [${a2}–${b2}] · giao nhau $giao"
   if [[ "$r1" -eq 0 && "$r2" -eq 0 && "$giao" -eq 1 ]]; then
     xanh=$((xanh + 1))
   else
