@@ -1,0 +1,72 @@
+---
+schema_version: 1
+feature: Bộ test nhịp sống của check-freshness không đặt tệp tạm nào trong cây làm việc của kho, nên ca BT1-AC-1 (trạng thái git trước và sau như nhau) không đỏ khi hai bộ test của scripts/ chạy chồng nhau
+slug: nhip-song-db-khong-ghi-cay-kho
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli]
+status: approved
+veto_state: mo
+veto_opened_at: 2026-12-20T15:30:07Z
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-20-nhip-song-db-khong-ghi-cay-kho-design.md
+lo_trinh_ma: HT68
+---
+
+# Acceptance Contract: nhip-song-db-khong-ghi-cay-kho
+
+## Context
+
+`scripts/nhip-song-db.test.mjs` ghi bản đối chứng `scripts/.nhip-doi-chung-<pid>.mjs` vào cây kho trong lúc chạy. Ca
+BT1-AC-1 của `scripts/ranh-gioi.test.mjs` so `git status` trước và sau, nên khi hai tệp chạy song song (bước `node --test
+scripts/*.test.mjs` của CI và của lượt ghim) nó thấy tệp lạ và đỏ — lượt ghim lại ZC29 19/12 đỏ ở E8f vì thế. Sửa: bản đối
+chứng sống trong thư mục tạm ngoài kho, nối về `scripts/lib` và `app` của kho bằng symlink. Căn cứ: design doc.
+
+## Criteria
+
+### AC-1 — Cây kho không đổi trong và sau lượt chạy
+Given cây kho sạch và một DB lượt có dữ liệu S03 (để hook `before` của `scripts/nhip-song-db.test.mjs` thật sự dựng bản đối
+chứng),
+When chạy `node --test scripts/nhip-song-db.test.mjs` và chụp cây trước, nhiều lần trong lúc chạy, và sau khi chạy — chụp hai
+lớp: `git status --porcelain --untracked-files=all` và phần `!!` của `git status --porcelain --ignored --untracked-files=all`
+(trừ `.acceptance-runs/` của bộ chạy chấm),
+Then mọi lần chụp bằng lần chụp trước; `.gitignore` không đổi so với `94f294878`; `app/node_modules/pg`, `app/.env` và
+`scripts/lib` còn nguyên (cùng mtime) sau lượt; và cùng phép đo trên bản tệp test của `94f294878` (trước khi sửa) bắt được
+dòng `scripts/.nhip-doi-chung-<pid>.mjs` và gọi tên nó.
+
+### AC-2 — Bản đối chứng vẫn chạy và vẫn đỏ đúng chỗ
+Given cùng DB lượt,
+When chạy `node --test scripts/nhip-song-db.test.mjs`,
+Then sáu ca VH2-AC-4/5/7 của tệp xanh, không ca nào bị bỏ qua (các ca so với bản đối chứng `2de2ce5e` đều chạy, kể cả ca
+«mốc 80 giờ phải có hàng S03 quá hạn ở bản trước»); và bản phá — thư mục tạm thiếu liên kết `scripts/lib` — làm hook
+`before` đỏ với thông điệp «bản đối chứng (trước VH2, 2de2ce5e8) không in gì ra stdout».
+
+### AC-3 — Chạy chồng với BT1-AC-1 mười lượt liền vẫn xanh
+Given cùng DB lượt,
+When chạy song song `node --test scripts/nhip-song-db.test.mjs` và `bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 1 3`,
+khởi cùng lúc, 10 lượt liền,
+Then cả 10 lượt cả hai lệnh đều thoát 0 (10 / 10 xanh), hai khoảng chạy của mỗi lượt giao nhau, hai lệnh cùng một gốc kho,
+và mỗi lượt in mã thoát cùng mốc giờ đầu/cuối của cả hai lệnh; `ca.sh 1 3` chạy riêng một lần trước đó làm đối chứng nền —
+đối chứng nền đỏ là lỗi hạ tầng, không tính là HT68 đỏ.
+
+## Coverage
+
+Bỏ quét không gian AC (morphological-scan): bài toán một chiều, phạm vi do `bat_khi` của hàng HT68 chốt sẵn thành ba vế —
+xem dòng sổ `descope` d-20261220T152819Z-6 «bỏ coverage-scan» (phán đoán của máy rằng ba vế đủ phủ).
+
+## Đường đo
+
+| Thước (từ `opportunity.md`) | Số từ đâu | AC bảo đảm |
+|---|---|---|
+| git status trước, trong, sau lượt như nhau | `rang/khong-ghi-cay.sh` (E1) | AC-1 |
+| bản đối chứng vẫn chạy và vẫn đỏ đúng chỗ | `rang/doi-chung.sh` (E2) | AC-2 |
+| chạy song song với BT1-AC-1 10 lượt: 10 / 10 xanh | `rang/song-song.sh` (E3) | AC-3 |
+
+## Out of scope
+
+- Sửa `scripts/ranh-gioi.test.mjs` (BT1-AC-1 giữ nguyên thước; chỉ là vật đo chéo của AC-3).
+- Soát các bộ test khác của `scripts/` có ghi tệp tạm vào cây hay không — việc riêng nếu lượt CI sau gọi tên.
+- Đổi `scripts/ci-bo-qua.json`: sáu ca VH2 vẫn bỏ qua trong CI như Mạnh chọn 16/12.
+
+## Notes
