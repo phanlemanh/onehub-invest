@@ -47,11 +47,12 @@ function bocClient(c) {
     },
   };
 }
-const oCuaNhap = (d) => Object.fromEntries(O.map((k) => [k, d?.cach_doc?.ghep?.o?.[k]?.v ?? null]));
+// Dạng nháp của draftTuTraLoi: cach_doc[hien].o[ô] là chuỗi; ô vắng = null.
+const oCuaNhap = (d) => Object.fromEntries(O.map((k) => [k, d?.cach_doc?.[d?.hien]?.o?.[k] ?? null]));
 
 async function cheNhap(dir) {
   const pg = (await import(pathToFileURL(path.join(ROOT, "pipeline/node_modules/pg/lib/index.js")))).default;
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
   await c.connect();
   const wt = worktreeMoc();
   const ra = { lat: LAT, n: N, moc_sha: MOC_SHA, nhanh_sha: nhanhSha(), at: new Date().toISOString() };
@@ -136,7 +137,7 @@ export function kiem(nhap, bench) {
       `| Dạng trả lời | ${JSON.stringify(t.dang)} | ${JSON.stringify(s.dang)} |`,
       `| Dòng ai_calls | ${t.so_dong_so} (câu ghi của đường ống, bị chặn) | ${s.so_dong_so} (cửa ghi; ok ${s.so_dong_ok}) |`,
       `| Model ghi sổ | ${t.model.join(", ")} | ${s.model.join(", ")} |`,
-      `| Đã chi | — | ${s.da_chi_usd} USD |`, "",
+      `| Đã chi | — | ${Number(s.da_chi_usd).toFixed(4)} USD |`, "",
       `Ô nháp cùng giá trị trên bài đọc được ở cả hai bản: ${khop}/${tong} (ngưỡng ${NGUONG_O_KHOP * 100}%).`, "");
   }
   if (!bench) loi.push("THIEU so-truoc-sau-bench.json");
