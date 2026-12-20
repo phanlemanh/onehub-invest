@@ -8,42 +8,42 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts"
+    cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts
     paths: [agent/src/runtime/cua.ts, agent/src/runtime/loop.ts, agent/src/runtime/model-agent.ts, agent/tests/cua-mot-loi.test.ts]
     expected: "exit 0; ca 'BT9-E1 …' ok: client Anthropic giả nhận đúng 1 lời, model claude-haiku theo cấu hình thử, max_tokens từ cửa, thân chỉ max_tokens/messages/model/system (không temperature); recordCall giả nhận đúng 1 dòng viec viec-thu, trace = trace người gọi. Chiều đỏ (S3): bỏ traceSo khỏi lời gọi runAgent → ca đỏ ở so trace."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts"
+    cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts
     paths: [agent/src/runtime/cua.ts, agent/src/runtime/loop.ts, agent/tests/cua-mot-loi.test.ts]
     expected: "exit 0; ca 'BT9-E2 …' ok: đầu ra cắt ở max_tokens → dòng sổ ok=false loi dau-ra:cat-max-tokens, đầu ra lành cùng fixture → ok=true loi null; ca 'BT9-E5 …' ok: bảng kiemKieuRa đủ dạng (đạt, cắt max_tokens/length, rỗng, mảng → khong-json-object, refusal/content-filter → tu-choi, kiểu chu không soát nội dung)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts"
+    cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts
     paths: [agent/src/runtime/cua.ts, agent/src/runtime/model-agent.ts, agent/tests/cua-mot-loi.test.ts]
     expected: "exit 0; ca 'BT9-E3 …' ok: trần 0,008 USD gửi 1 lời rồi ném lớp het-tran, không gửi lời thứ hai; trần 1 USD cùng fixture gửi đủ 3; ca 'BT9-E3 song song …' ok: trần 0,008 USD, ba lời gửi cùng lúc → đúng 1 lời tới nhà cung cấp, 2 lời lớp het-tran; trần 1 USD cùng ba lời song song → cả ba gửi. Chiều đỏ (S3): bỏ kiểm coTheGoi → ca đỏ «TRAN 0.008: SO LOI DA GUI»; bỏ phần giữ chỗ lời đang bay → ca song song đỏ «SONG SONG TRAN 0.008: SO LOI DA GUI» (3 != 1)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: test
-    cmd: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"
+    cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts
     paths: [agent/src/runtime/cua.ts, agent/src/runtime/cua-dong.ts, agent/tests/cua-mot-loi.test.ts]
     expected: "exit 0; ca 'BT9-E4 …' ok: 402 → het-tien, 401 → khoa, việc không khai → cau-hinh, mỗi lời lỗi một dòng sổ ok=false; ca 'BT9-E6 …' ok: dòng lỗi 402 qua stdio mang «402», không chứa chữ «THAN NHA CUNG CAP» của lỗi giả. Chiều đỏ (S3): thông điệp lỗi bản đầu (tên lớp + 200 ký tự message) → ca đỏ «LOI CHEP THAN NHA CUNG CAP»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: test
-    cmd: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"
+    cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs
     paths: [agent/src/runtime/cua-dong.ts, pipeline/lib/cua-agent.mjs, pipeline/lib/cua-agent.test.mjs, agent/tests/cua-mot-loi.test.ts]
     expected: "exit 0; 'BT9-E6 …' ok (dòng sẵn sàng, id khớp, dòng hỏng lớp khac, dòng kết da_chi, việc không khai san:false thoát 2); năm ca 'CUA-AGENT …' ok: đối số, nhiều lời song song khớp id, san:false → LoiMoCua cau-hinh, chết giữa lời → lop chet cho lời đang chờ và lời sau (không treo), chết trước sẵn sàng → LoiMoCua chet."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
     executor: test
-    cmd: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"
+    cmd: cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs
     paths: [pipeline/label-nhap-ghep.mjs, pipeline/lib/cua-agent.mjs, agent/src/runtime/cua-dong.ts, agent/src/runtime/cua.ts, agent/config/model-agent.json, pipeline/scripts/label-nhap-ghep-dang.test.mjs, pipeline/scripts/goi-thang-anthropic.test.mjs, pipeline/scripts/tap-nhan-hai-khu.test.mjs]
     expected: "exit 0; VNG-AC-1..6 ok (max_tokens 8000 ở đối số mở cửa và từng lời, khoá lời đúng sáu, kiểu json-object, bảy dạng, đếm dạng, trace <lát>/<item_id>, đường ống 0 câu ai_calls kể cả --thu, tệp --ghi-dang); GTA-AC-8 đầu-cuối ok (tiến trình cửa thật, máy chủ giả nhận POST /v1/messages model claude-haiku-5-5 max_tokens 8000, thiếu khoá → cua_hong cau-hinh, 402 → het_tien sau 1 lời, loi_cuoi không chứa chữ máy chủ giả); GTA-AC-8 bảng lớp ok; PL35 + BT9 ok (việc label-nhap-ghep thuộc danh sách duyệt, label-nhap-ghep.mjs không còn mã model hay địa chỉ nhà cung cấp). Chiều đỏ: bản main không có tacTuCua → ba tệp đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -51,7 +51,7 @@ evals:
     criterion: AC-7
     executor: test
     chay_rieng: true
-    cmd: "bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs"
+    cmd: bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs
     paths: [pipeline/label-nhap-ghep.mjs, pipeline/lib/cua-agent.mjs, agent/src/runtime/cua-dong.ts, agent/src/runtime/cua.ts, agent/src/runtime/loop.ts, agent/src/runtime/ai-call-log.ts, pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs, db/migrations/052_ai_calls.sql]
     expected: "exit 0; ca 'VNG-AC-4b + BT9 …' ok, không skip: lược đồ tạm chạy 052 thật, tiến trình cửa thật ghi đúng 3 dòng ai_calls (khach pipeline, viec label-nhap-ghep, ok [true,false,false], loi thứ hai dau-ra:cat-max-tokens, trace hai-khu-ghep/1..3, token [[300,120],[300,8000],[null,null]]), không chữ bài, không chữ lỗi nhà cung cấp; lược đồ trống → lát chạy hết 3 lời, bảng thật vẫn 3 dòng. Chiều đỏ: bỏ traceSo ở cửa → trace là đường tệp, ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -59,21 +59,21 @@ evals:
     criterion: AC-8
     executor: script
     chay_rieng: true
-    cmd: "bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test tests/ops-nhan-theo-context.test.tsx"
+    cmd: bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test tests/ops-nhan-theo-context.test.tsx
     paths: [pipeline/scripts/bench-extraction.mjs, pipeline/lib/cua-agent.mjs, agent/src/runtime/cua-dong.ts, agent/src/runtime/cua.ts, agent/src/runtime/loop.ts, _acceptance/mot-cua-goi-model/probes/bench-cua.mjs, app/tests/ops-nhan-theo-context.test.tsx]
     expected: "exit 0; bench-cua in «bench-cua: đạt»: không cờ → dòng regex F1, «llm: chưa bật (--llm)», không mở cửa, hai dòng dq_check_results; --llm → cửa giả nhận đối số bench-extraction --max-tokens 800, đúng 2 lời (dừng sau het-tien), mỗi lời kieu_ra json-object trace bench/…, in «dừng vì het-tien» và model của cửa; nguồn bench không còn OLLAMA; ca nối vòng với tiến trình cửa THẬT (agent/src/runtime/cua-dong.ts) và máy chủ Anthropic giả: máy chủ nhận đúng 3 POST /v1/messages model claude-haiku-5-5 x-api-key giả max_tokens 800, bench in «llm lỗi gọi: 1/3» (lời 2 là object hỏng, cửa báo loi_ra), không dừng giữa chừng, bảng ai_calls thật (052) của DB dùng một lần thêm đúng 3 dòng viec bench-extraction trace bench/…. Test app ops-nhan-theo-context ok (chuỗi bench đọc được giữ nguyên). Chiều đỏ: bản main (Ollama, không --llm) → «BENCH CON OLLAMA»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
     executor: script
-    cmd: "node _acceptance/mot-cua-goi-model/probes/rao.mjs --doi-chung"
+    cmd: node _acceptance/mot-cua-goi-model/probes/rao.mjs --doi-chung
     paths: [pipeline/**, agent/src/runtime/cua.ts, agent/src/runtime/cua-dong.ts, scripts/ranh-gioi/**, _acceptance/mot-cua-goi-model/probes/rao.mjs]
     expected: "exit 0; in «cây hiện tại: số 2 = 0 · số 4 = 20» (số 4 ≤ 20), không dòng CHU LINH VUC nào trong cua.ts, cua-dong.ts, cua-agent.mjs — danh sách cấm (regex, không phân biệt hoa thường, trên dòng mã đã bỏ chú thích): sale_offer · listing · stg_ · eval_label · propert · building · unit_number · căn · toà · tòa · phường · S0<số> · ai_calls_; in «đối chứng chữ: 3 tệp cấy chữ cấm đều bị bắt, chú thích không bị bắt»; đối chứng cây mốc af3d7627c in «số 2 = 2»; cuối «rao: đạt». Chiều đỏ: cấy dòng mã const bang = \"sale_offer_records\" vào bản trong bộ nhớ của từng tệp cửa → đúng một dòng CHU LINH VUC gọi tên tệp, số dòng và «sale_offer» (không thì DOI CHUNG CHU đỏ); cây mốc ra số 2 = 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10
     executor: script
-    cmd: "node _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs --kiem _acceptance/mot-cua-goi-model/evidence"
+    cmd: node _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs --kiem _acceptance/mot-cua-goi-model/evidence
     paths: [_acceptance/mot-cua-goi-model/evidence/so-truoc-sau*, _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs]
     expected: "exit 0, «so-truoc-sau: đạt»: tệp thô nháp và bench có moc_sha af3d7627c, sha bản sau không mang +cay-ban; nháp: 10 lời mỗi bản, dòng ai_calls của cửa = số lời, đường ống bản sau 0 câu ghi sổ, object sau ≥ trước − 1, ô khớp ≥ 80%; bench: dòng regex hai bản giống hệt, llm mẫu 10, không dừng giữa chừng, dòng ai_calls của lượt llm bằng đúng số lời đã gửi (10), lỗi llm ≤ 2 (sàn 8/10 tin ra object đọc được); so-truoc-sau.md đúng bằng bảng dựng lại. Chiều đỏ: sửa tay một số trong .md, hay tệp thô lệch → đỏ gọi tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
