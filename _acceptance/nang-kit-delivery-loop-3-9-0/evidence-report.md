@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: nang-kit-delivery-loop-3-9-0
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
-reason: "T3 — mọi eval máy đạt; E10 (judgment) chờ chữ ký trực tiếp của người ở Cổng Bằng chứng"
+reason:
 verified_by: lượt chấm tuần tự trên M5 (cham-tuan-tu.mjs, worktree ht65-cham) cho E1–E9 và chín suite; E10 do một tác tử chấm ngữ cảnh sạch chỉ đọc tệp inputs
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7a1b92ec3890074a032eca30d52411e185d5a54a
-human_signoff:
+human_signoff: Mạnh 2026-12-20
 ---
 
 # Evidence Report: nang-kit-delivery-loop-3-9-0
@@ -24,7 +24,7 @@ human_signoff:
 | E7 | AC-7 | script | PASS |
 | E8 | AC-8 | script | PASS |
 | E9 | AC-9 | script | PASS |
-| E10 | AC-10 | judgment | PASS (chờ người) |
+| E10 | AC-10 | judgment | PASS |
 
 ## Evidence
 
@@ -172,7 +172,7 @@ human_signoff:
     - vế 2: có — «Bước 5» phần «Lệnh kiểm»: kiem-ban-cai.mjs --may --ref v3.10.0 cho hai máy; «Sau gộp» bước 3: chuyen-kho.mjs --kho ~/dev/onehub-invest --phien cho Mac mini và M5 (cùng kiem-ban-cai).
     - vế 3: có — «… thì trả tệp về: git -C ~/dev/onehub-invest restore .claude/settings.json», kèm git diff --exit-code.
     - vế 4: có — «Bỏ sáu dòng "<gói>@delivery-loop": false khỏi … settings.local.json …, và khỏi … của mọi worktree còn mang chúng» + lệnh grep -l.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-20 — Đạt
 
 ### Lệnh suite (hồi quy)
 
@@ -261,4 +261,4 @@ none — mỗi eval chạy một lần
 
 ## Iterations
 
-Round 1: mọi eval máy đạt trên commit 7a1b92ec3890074a032eca30d52411e185d5a54a (M5, 05:08–05:39Z, 18 lệnh, 0 đỏ); E10 judgment PASS, chờ người ký trực tiếp (T3).
+Round 1: mọi eval máy đạt trên commit 7a1b92ec3890074a032eca30d52411e185d5a54a (M5, 05:08–05:39Z, 18 lệnh, 0 đỏ); E10 judgment PASS, Mạnh chấm Đạt ở Cổng Bằng chứng 2026-12-20.
