@@ -4,6 +4,8 @@
 nhau, giao «Framing → Phân tích → Hoàn thiện cho lộ trình», rồi chốt «Lấy năm vòng» (ROADMAP §3 mục 78). Việc: chưa có mã · tên ngắn «quy hoạch nền dữ liệu». Bản này đứng trên bản phạm vi
 `pham-vi-nen-ba-tang-1512.md`: bản phạm vi là phần nền, bản này là kết quả mà nền phục vụ.
 
+**Số ở §2 và §4 là số lúc soạn (15/12).** Số đo sau đó ở §9; hai chỗ lệch nhau thì dùng §9.
+
 Bốn ý định của Mạnh, viết lại bằng lời của kho:
 
 1. Một bài vừa thu được (ví dụ từ S03) thành tin hoàn chỉnh, đã phân loại và làm giàu, tới người dùng API sau 5–10 phút.
@@ -180,3 +182,36 @@ Như bản phạm vi, phần lớn việc chỉ mở sau khi chín việc của 
   riêng, chưa có trên lộ trình.
 - **Sức của làn thu.** MSD1 pha 1 và chặng nạp của MSD2 đều ở làn thu.
 - **Ngưỡng của từng ô ở vòng học** theo bảng cỡ mẫu của mục 61; bản này không đặt số mới.
+
+## 9. Số đo sau khi cắt lượt (cập nhật 20/12)
+
+BT1 bảng sáu số của nền, BT2 sổ thực thể và BT22 thước vòng phút đã gộp. Hai thước cho số mới:
+
+**Vòng phút**, BT22, DB máy thu, bảy ngày trọn 09–15/12 (`_acceptance/thuoc-vong-phut/evidence/do-that.md`). Mỗi ô là khoảng của
+trung vị theo ngày.
+
+| Chặng theo BT22 | p50 | Ngân sách | Số §4 đã dùng |
+|---|---|---|---|
+| Thu | dưới 1′ | 3′ | chặng nạp p50 19′ (05/12) |
+| Nạp và thành tin | 10–11′ | 3′ | thành tin p50 1,6–3,0′ |
+| Model đọc | 870–990′ (14,5–16,5 giờ) | 2′ | «1–3 ngày» |
+| Lên cloud | 22–45′ | 2′ | 1–2′ |
+| **Cả vòng** | **905–1.040′** (15–17 giờ); p90 1.310–1.390′ | đích p50 10′, p90 30′ | chưa đo được |
+
+- BT22 đặt ranh giới chặng khác §4: bước nạp nằm ở chặng hai, không ở chặng một. Không so từng dòng với §4.
+- Cả bảy ngày đều vượt đích. Bước model đọc chiếm gần trọn vòng, nên TT2 (đọc liên tục) quyết mốc MSD2.
+- Ba chặng còn lại cộng lại khoảng 33–56′, vẫn vượt đích 10′. Làm xong TT2 chưa đủ; chặng lên cloud là chỗ kế tiếp.
+
+**Sáu số của ADR-0020**, BT1, đo lại trên `main` `94f294878` ngày 20/12 bằng `node scripts/ranh-gioi/sau-so.mjs`:
+
+| Số | 15/12 (ADR-0020) | 20/12 (thước BT1) | Đích |
+|---|---|---|---|
+| Lượt chạy tra được bằng truy vấn | 0% | 0% | 100% |
+| Tệp chạy thật gọi model ngoài cửa agent | 4 | 2 | 0 |
+| Tệp thu nằm ngoài khối thu | 6 | 6 | 0 |
+| Nhập mã thật trái bảng luật | 20 | 20 | 0 |
+| Hợp đồng thu có bản máy kiểm và test hai phía | chưa có | chưa có | có |
+| Lệnh hằng ngày nối thu với chế biến | 4 | 5 | 0 |
+
+Số thứ hai và thứ sáu đổi vì BT1 định nghĩa lại cách đếm, không phải vì có việc đã làm. Mốc để so trước và sau là
+`scripts/ranh-gioi/moc-nen.json`.
