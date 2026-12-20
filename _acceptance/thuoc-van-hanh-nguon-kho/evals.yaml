@@ -90,7 +90,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/app.sh NK2-AC-8
     paths: [app/src/lib/nguon-kho.ts, app/src/lib/collections-api.ts, app/src/components/ops/collections/nguon-kho*, app/src/components/ops/collections/collections-content.tsx, app/src/components/ops/collections/collections-view.tsx, app/tests/nguon-kho*]
-    expected: "Dựng QUA collections-content.tsx (docTrangThuThap, không dựng thẳng thành phần) ở chế độ cloud (freshnessLocalOnly true) trên DB của riêng lượt có dòng kho-luot-thu: khối có mặt trong markup trang (không nằm trong nhánh chỉ-máy-thu), cùng số với chế độ máy thu và dòng «Đo lúc»; GET /api/v1/ops/collections (traThuThap) có khoá nguonKho cùng số; JSON payload không chứa snapshot_id fixture hay real_name của sổ nguồn. Đột biến đưa snapshot_id vào payload đỏ."
+    expected: "Dựng QUA collections-content.tsx (docTrangThuThap, không dựng thẳng thành phần) ở chế độ cloud (freshnessLocalOnly true) trên DB của riêng lượt có dòng kho-luot-thu: khối có mặt trong markup trang (không nằm trong nhánh chỉ-máy-thu), cùng số với chế độ máy thu và dòng «Đo lúc»; GET /api/v1/ops/collections (traThuThap) có khoá nguonKho cùng số; JSON payload không chứa snapshot_id fixture; khối «Nguồn kho» và khoá nguonKho không chứa real_name của sổ nguồn (markup và tên khoá sẵn có của trang trùng một tên nguồn ngắn — ngoài vùng vòng này). Đột biến đưa snapshot_id vào payload đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-9
