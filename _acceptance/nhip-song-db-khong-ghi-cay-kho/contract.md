@@ -23,6 +23,11 @@ BT1-AC-1 của `scripts/ranh-gioi.test.mjs` so `git status` trước và sau, n�
 scripts/*.test.mjs` của CI và của lượt ghim) nó thấy tệp lạ và đỏ — lượt ghim lại ZC29 19/12 đỏ ở E8f vì thế. Sửa: bản đối
 chứng sống trong thư mục tạm ngoài kho, nối về `scripts/lib` và `app` của kho bằng symlink. Căn cứ: design doc.
 
+Thêm sau niêm (lượt chấm 1, 20/12): AC-3 đỏ 8/10 không do bản đối chứng mà do chập chờn có từ VH2 — ca VH2-AC-5 so hai lần
+chụp `captureOpsFacts` cùng mốc `OPS_FACTS_NOW`, nhưng khối `aiCalls` lọc 30 ngày bằng `now()` của DB nên số trượt giữa hai
+lần. Giám sát đợt MSD phán lối sửa tận gốc (20/12) và mở vùng thêm `pipeline/lib/ai-calls.mjs`, `pipeline/push-ops-facts.mjs`
+— AC-4. Đường đẩy số liệu vận hành lên cloud đổi đúng một chỗ: khối `aiCalls` tính cửa sổ theo mốc của lượt.
+
 ## Criteria
 
 ### AC-1 — Cây kho không đổi trong và sau lượt chạy
@@ -50,6 +55,14 @@ Then cả 10 lượt cả hai lệnh đều thoát 0 (10 / 10 xanh), hai khoản
 và mỗi lượt in mã thoát cùng mốc giờ đầu/cuối của cả hai lệnh; `ca.sh 1 3` chạy riêng một lần trước đó làm đối chứng nền —
 đối chứng nền đỏ là lỗi hạ tầng, không tính là HT68 đỏ.
 
+### AC-4 — Khối aiCalls tính cửa sổ theo mốc của lượt, các lời gọi khác giữ như cũ
+Given `readAiCalls` trong `pipeline/lib/ai-calls.mjs` và một client ghi lại câu SQL cùng tham số,
+When gọi `readAiCalls(client, 30, <mốc>)`, rồi gọi `readAiCalls(client, 30)` không mốc,
+Then lời gọi có mốc gửi câu không còn `now()`, cửa sổ là (mốc − 30 ngày, mốc] — chặn cả đầu dưới lẫn đầu trên bằng tham số
+`$2`, tham số `[30, <mốc ISO>]`; lời gọi không mốc gửi đúng `AI_CALLS_SQL` với `[30]` như trước (chữ `AI_CALLS_SQL` không đổi,
+bản chép trong app vẫn khớp); `pipeline/push-ops-facts.mjs` truyền mốc `now` đang có của lượt, không đổi cửa sổ 30 ngày hay
+cột trả về; và đột biến bỏ qua mốc hoặc bỏ đầu trên làm ca đỏ với đúng thông điệp ghim.
+
 ## Coverage
 
 Bỏ quét không gian AC (morphological-scan): bài toán một chiều, phạm vi do `bat_khi` của hàng HT68 chốt sẵn thành ba vế —
@@ -68,5 +81,6 @@ xem dòng sổ `descope` d-20261220T152819Z-6 «bỏ coverage-scan» (phán đo�
 - Sửa `scripts/ranh-gioi.test.mjs` (BT1-AC-1 giữ nguyên thước; chỉ là vật đo chéo của AC-3).
 - Soát các bộ test khác của `scripts/` có ghi tệp tạm vào cây hay không — việc riêng nếu lượt CI sau gọi tên.
 - Đổi `scripts/ci-bo-qua.json`: sáu ca VH2 vẫn bỏ qua trong CI như Mạnh chọn 16/12.
+- Đổi bản chép `AI_CALLS_SQL` trong `app/src/lib/ai-calls-queries.ts` hay trang `/ops/ai-calls` (vẫn đọc theo giờ hiện tại).
 
 ## Notes

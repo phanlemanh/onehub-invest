@@ -97,13 +97,18 @@ export function tomTat(nhom) {
   }
 }
 
-// Bản có mốc (HT68): cửa sổ tính từ tham số $2 thay cho now() của DB, để hai lần chụp cùng mốc OPS_FACTS_NOW ra cùng số.
-// Dựng từ AI_CALLS_SQL chứ không sửa hằng: bản chép nguyên văn trong app phải còn khớp. Thay không trúng thì dừng ngay.
-export const AI_CALLS_SQL_MOC = AI_CALLS_SQL.replace("now() - make_interval", "$2::timestamptz - make_interval")
-if (AI_CALLS_SQL_MOC === AI_CALLS_SQL) throw new Error("ai-calls: không dựng được bản có mốc từ AI_CALLS_SQL")
+// Bản có mốc (HT68): cửa sổ là (mốc − days, mốc] — cả hai đầu theo tham số $2 thay cho now() của DB, để hai lần chụp cùng mốc
+// OPS_FACTS_NOW ra cùng số kể cả khi có cuộc gọi mới ghi giữa hai lần. Dựng từ AI_CALLS_SQL chứ không sửa hằng: bản chép
+// nguyên văn trong app phải còn khớp. Thay không trúng thì chuỗi rỗng; readAiCalls ném lỗi lúc gọi để measure() của
+// push-ops-facts chỉ đánh lỗi khối aiCalls, không làm chết cả lượt lúc nạp module.
+const CHO_MOC = "where c.at >= now() - make_interval(days => $1::int)"
+export const AI_CALLS_SQL_MOC = AI_CALLS_SQL.includes(CHO_MOC)
+  ? AI_CALLS_SQL.replace(CHO_MOC, "where c.at >= $2::timestamptz - make_interval(days => $1::int) and c.at <= $2::timestamptz")
+  : ""
 
 /** Đọc sổ qua client pg (máy thu): { days, nhom, tong }. `now` vắng → cửa sổ theo now() của DB như cũ; có → theo mốc ấy. */
 export async function readAiCalls(client, days = 30, now = null) {
+  if (now != null && !AI_CALLS_SQL_MOC) throw new Error("ai-calls: không dựng được bản có mốc từ AI_CALLS_SQL")
   const { rows } = now == null
     ? await client.query(AI_CALLS_SQL, [days])
     : await client.query(AI_CALLS_SQL_MOC, [days, new Date(now).toISOString()])

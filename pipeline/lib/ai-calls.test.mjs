@@ -66,9 +66,10 @@ test("HT68 co moc: cau gui di la ban $2::timestamptz, khong con now(), tham so [
   const cl = clientGhi()
   await readAiCalls(cl, 30, new Date("2026-12-03T05:00:00Z"))
   assert.equal(cl.goi.length, 1)
-  assert.equal(cl.goi[0].sql, AI_CALLS_SQL_MOC)
   assert.ok(!cl.goi[0].sql.includes("now()"), "bản có mốc không được còn now() — cửa sổ sẽ trượt theo giờ DB")
-  assert.match(cl.goi[0].sql, /c\.at >= \$2::timestamptz - make_interval\(days => \$1::int\)/)
+  assert.equal(cl.goi[0].sql, AI_CALLS_SQL_MOC)
+  assert.match(cl.goi[0].sql, /c\.at >= \$2::timestamptz - make_interval\(days => \$1::int\) and c\.at <= \$2::timestamptz/,
+    "cửa sổ có mốc phải chặn cả đầu trên ở mốc")
   assert.deepEqual(cl.goi[0].params, [30, "2026-12-03T05:00:00.000Z"])
 })
 test("HT68 khong moc: giu hanh vi cu — dung AI_CALLS_SQL voi now(), tham so [days]", async () => {
@@ -79,5 +80,6 @@ test("HT68 khong moc: giu hanh vi cu — dung AI_CALLS_SQL voi now(), tham so [d
   assert.equal(r.days, 30)
 })
 test("HT68 hai ban chi khac dung cho moc cua cua so", () => {
-  assert.equal(AI_CALLS_SQL_MOC.replace("$2::timestamptz - make_interval", "now() - make_interval"), AI_CALLS_SQL)
+  assert.ok(AI_CALLS_SQL_MOC, "phải dựng được bản có mốc")
+  assert.equal(AI_CALLS_SQL_MOC.replace("$2::timestamptz - make_interval(days => $1::int) and c.at <= $2::timestamptz", "now() - make_interval(days => $1::int)"), AI_CALLS_SQL)
 })
