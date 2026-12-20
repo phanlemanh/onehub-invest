@@ -5,7 +5,7 @@
 > (đọc §1 hiến pháp + §3 quyết định trước khi đề xuất việc mới; KHÔNG hỏi lại
 > điều đã chốt). Làm xong việc: cập nhật ROADMAP §2 as-built + §4 trạng thái.
 > **Việc phát triển sắp làm + mốc: `docs/plan/lo-trinh.json`** (trang `LO-TRINH.html` vẽ tự động; trạng thái máy suy
-> từ `_acceptance/<slug>/`, không ghi tay). Thêm việc bằng `/acceptance-gate:cat-luot`; mở vòng bằng
+> từ `_acceptance/<slug>/`, không ghi tay). Thêm việc bằng `/acceptance-gate:scope-slice`; mở vòng bằng
 > `/feature-loop:feature-loop <mã>`. Bảng «mỗi loại thông tin một chỗ»: ROADMAP §0.
 
 Nền tảng insight đầu tư BĐS Việt Nam (cho thuê ngắn hạn + mua bán). North star:
@@ -85,7 +85,7 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
     Không merge trên máy rồi `git push` lên main — branch protection của `main` từ chối, kể cả
     token admin (chốt 2026-10-23, hồ sơ `narrow-ask-rules`).
     Không nhắn ZCode, không review `zcode/*`.
-- **Giao tiếp Claude ↔ ZCode = luật tin của plugin `dieu-phoi`** (khối LUAT-TIN): khẩu lệnh
+- **Giao tiếp Claude ↔ ZCode = luật tin của plugin `dispatch`** (khối LUAT-TIN): khẩu lệnh
   `GIAO · HỎI · BÁO · NHẬN · XONG · KẸT · TRẢ · HUỶ · MỞ LẠI`, mỗi yêu cầu là một vòng mở có
   mã. Kênh: issue trong repo RIÊNG TƯ `phanlemanh/onehub-coord#1` (từ 23/10; kho này đã công khai, #9 đóng), qua lệnh bọc `~/dev/onehub-coord/bin/tin
   <claude|zcode> …` (mỗi bên giữ kênh ở `~/dev/onehub-coord/<bên>` vì trạng thái kênh gắn với

@@ -18,12 +18,12 @@
 |---|---|---|
 | Mục đích, mục tiêu, thước đo | `docs/product/FRAMING.md` | Mạnh duyệt, có nhật ký §9 |
 | Hiến pháp, quyết định đã chốt | §1, §3 của tệp này + `docs/adr/` | phiên làm việc, sau khi Mạnh chốt |
-| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:cat-luot`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
+| **Việc phát triển sắp làm + mốc** | **`docs/plan/lo-trinh.json`** (trang `LO-TRINH.html`) | thêm bằng cắt lượt (`/acceptance-gate:scope-slice`) từ một bản phạm vi `docs/plan/pham-vi-*.md`; mốc ở khối `moc` |
 | Trạng thái từng việc | máy suy từ `_acceptance/<slug>/`, hiện trên `LO-TRINH.html` | không ai ghi tay |
 | As-built + chỉ mục | §2, §4 của tệp này — §4 trỏ mã hàng của lộ trình, không chép danh sách việc | phiên làm xong việc |
 | Căn cứ (audit, review, nghiên cứu) | `docs/audit/`, `docs/architecture/`, `docs/research/` | đầu vào của cắt lượt, không phải danh sách việc |
 | Bối cảnh khi mở vòng một hàng (đọc gì cho hàng nào, quyết định còn chờ chặn hàng nào, việc của người) | `docs/plan/BOI-CANH.md` | phiên cắt lượt; cập nhật khi cắt đợt mới hoặc chốt quyết định |
-| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/tri-thuc:ghi`, kiểm `/tri-thuc:kiem`; tầng A không vào cả kho riêng |
+| Nguồn của bản phạm vi — nghiên cứu, thảo luận, quyết định đã chưng cất (tầng tri thức, kit 2.34.0) | kho RIÊNG TƯ `phanlemanh/onehub-invest-tri-thuc` (`~/dev/onehub-invest-tri-thuc`, khai `tri_thuc` trong `_acceptance/config.yaml`): `raw/` bất biến + `wiki/nen`, `wiki/dot`; khoá `nguon` của bản phạm vi là đường trỏ băm `onehub-invest-tri-thuc:wiki/dot/<đợt>.md#<băm>` | ghi bằng `/knowledge:ingest`, kiểm `/knowledge:health`; tầng A không vào cả kho riêng |
 | Giao việc cho ZCode | kênh tin (issue #9) — **mỗi lời giao ghi mã hàng** của lộ trình | điều phối liên làn |
 
 ## 1. Nguyên tắc bất biến (hiến pháp)
