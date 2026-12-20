@@ -214,13 +214,16 @@ async function khoiPhucBaDong(client, cu) {
 }
 
 /** Nạp DDL cloud vào lược đồ tạm, chép payload, đo cỡ từng bảng (kể cả chỉ mục). */
-async function doCo(client, data, { tepDdl }) {
+async function doCo(client, data, { tepDdl, sc }) {
   const s = `ng5k_${process.pid}`;
   const ra = {};
   await client.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
   await client.query(`CREATE SCHEMA ${s}`);
   try {
     await client.query(`CREATE TABLE ${s}.ref_lookup (LIKE public.ref_lookup INCLUDING ALL)`);
+    // Tệp DDL thêm cột originating_system_key vào sale_offers của cloud: khuôn cloud cần bảng sale_offers chưa có cột ấy (cùng cách E5).
+    const cotTin = sc.CLOUD_ALLOW.sale_offers.filter((x) => x !== "originating_system_key").map((x) => `"${x}"`).join(", ");
+    await client.query(`CREATE TABLE ${s}.sale_offers AS SELECT ${cotTin} FROM public.sale_offers LIMIT 0`);
     const coVai = (await client.query(`SELECT count(*)::int AS n FROM pg_roles WHERE rolname IN ('anon', 'authenticated')`)).rows[0].n === 2;
     const ddl = readFileSync(tepDdl, "utf8");
     await client.query(`SET search_path TO ${s}`);
@@ -311,7 +314,7 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   khoiPhuc = tongBang(await lan("tang-dan", so));
   out(`sau khôi phục: gửi ${Object.values(khoiPhuc.gui).reduce((x, y) => x + y, 0)} · xoá ${Object.values(khoiPhuc.xoa).reduce((x, y) => x + y, 0)}`);
 
-  const co = await doCo(client, a.data, { tepDdl: tepDdl ?? `${ROOT}${sc.DDL_NGUOI}` });
+  const co = await doCo(client, a.data, { tepDdl: tepDdl ?? `${ROOT}${sc.DDL_NGUOI}`, sc });
   for (const t of BANG) out(`  cỡ trên khuôn cloud ${t}: ${mb(co[t].b)} MB (kể cả chỉ mục) · ${co[t].n} dòng`);
   out(`cỡ sáu bảng trên khuôn cloud: ${mb(BANG.reduce((s, t) => s + Number(co[t].b), 0))} MB`);
 

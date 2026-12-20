@@ -550,9 +550,12 @@ test("NG5-AC-6/vai: owner, admin, ops thấy giá trị bí danh trên cloud; Ng
   process.env.VERCEL = "1"
   try {
     for (const role of ["owner", "admin", "ops"]) {
+      // Bảng môi giới hiện tên và «Số chính»; tài khoản chỉ hiện ở thẻ liên hệ của hồ sơ.
       const h = chu(await ds(role))
-      for (const x of [TEN.a, "acc-b6", "0911 500 001"]) assert.ok(h.includes(x), `NG5-AC-6 ${role} không thấy bí danh ${x} trên cloud`)
+      assert.ok(h.includes(TEN.a), `NG5-AC-6 ${role} không thấy bí danh ${TEN.a} trên cloud`)
+      assert.match(h, /0911\s?500\s?00[1-4]/, `NG5-AC-6 ${role} không thấy số trên cloud`)
       const hb = chu(await mot(role, P.B))
+      assert.ok(hb.includes("acc-b6"), `NG5-AC-6 ${role} không thấy bí danh acc-b6 trên cloud`)
       assert.ok(!hb.includes("Nguon Gia"), "NG5-AC-6 tên mang tên nguồn lọt lên trang")
       assert.ok(chu(await mot(role, P.A)).includes(TEN.a), `NG5-AC-6 ${role} không thấy tên trong hồ sơ`)
     }
@@ -598,7 +601,7 @@ test("NG5-AC-6/khong-parties: DB không có bảng parties → «Chỉ ở máy 
       [`if (await localOnlyTable("parties"))`, `if (false)`],
     ])
     const { LOC_TRONG } = await import("../src/lib/ops/people-loc-url")
-    await dot.PeopleContent({ user: ADMIN, loc: LOC_TRONG }).then((el) => dung(el), () => "")
+    await dot.PeopleContent({ user: ADMIN, loc: LOC_TRONG }).then((el) => dung(el)).catch(() => "")
     assert.throws(() => assert.equal(soTruyVan, 0, "NG5-AC-6 thiếu bảng vẫn truy vấn"), /NG5-AC-6 thiếu bảng vẫn truy vấn/)
   } finally {
     await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)

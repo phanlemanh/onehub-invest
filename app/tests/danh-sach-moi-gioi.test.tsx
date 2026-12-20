@@ -818,16 +818,21 @@ test("DSM-AC-7 vai, chỗ chạy, chưa có số tổng hợp, S05 không ai kh�
   ;(pool as unknown as { connect: unknown }).connect = (cb?: unknown) =>
     typeof cb === "function" ? (gocNoi as unknown as (c: unknown) => unknown)(cb) : noiBat()
   try {
+    // NG5 (AC-6): VERCEL=1 không còn chặn — DB có bảng thì trang đọc danh bạ như máy thu.
     process.env.VERCEL = "1"
-    assert.match(await quaPage(ADMIN, { source: "S03" }), /Chỉ ở máy thu/)
+    soTruyVan = 0
+    const tren = await quaPage(ADMIN, { source: "S03" })
+    assert.doesNotMatch(tren, /Chỉ ở máy thu/, "DSM-AC-7 VERCEL=1 có bảng mà vẫn chặn")
+    assert.ok(soTruyVan > 0, "DSM-AC-7 VERCEL=1 có bảng mà không đọc danh bạ")
     delete process.env.VERCEL
+    soTruyVan = 0
     await sc.query(`ALTER TABLE parties RENAME TO parties_vang`)
     try {
       assert.match(await quaPage(ADMIN, { source: "S03" }), /Chỉ ở máy thu/)
     } finally {
       await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)
     }
-    assert.equal(soTruyVan, 0, "DSM-AC-7 cloud hay DB thiếu bảng vẫn truy vấn")
+    assert.equal(soTruyVan, 0, "DSM-AC-7 DB thiếu bảng vẫn truy vấn")
     // Đối chứng dương: cùng bẫy, trang máy thu đủ bảng phải truy vấn danh bạ và NG1.
     await quaPage(ADMIN, { source: "S03" })
     assert.ok(soTruyVan > 0, "DSM-AC-7 đối chứng: bẫy không đếm được câu của trang máy thu")
