@@ -34,6 +34,8 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
   Mac mini KHÔNG qua khoá `s4`. Vì vậy **mọi eval chạm DB** (`db-thu.sh`, `DATABASE_URL`, `psql`, `docker exec`,
   `suite-neu-doi`) **phải khai `chay_rieng: true`** trong `evals.yaml` từ S2; giám sát soát ở thẻ Cổng 1. Khe phụ hỏng thì
   lượt tự về Mac mini và chờ khoá như trước. Lượt chấm tay trên M5: hỏi giám sát trước, không chạy khi khe phụ có lượt.
+  Commit kết quả của kit trên M5 không qua hook git-secrets (lệnh git tầng thấp): Mạnh chấp nhận 20/12 cho riêng đường này;
+  thợ không tự commit trên M5 bằng cách nào khác.
 - Cần migration mới → `yeu-cau khac --chan --noi-dung '{"tieu_de":"xin số migration","hang":"<mã>"}'`; không tự lấy số NNN.
 - DB local dùng chung với ZCode và launchd: không TRUNCATE/DROP bảng ngoài hàng mình.
 - SPL: nguồn gọi bằng mã S0x trong PR, commit, kênh. Tầng A không rời máy.

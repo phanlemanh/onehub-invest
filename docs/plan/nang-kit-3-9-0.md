@@ -197,6 +197,11 @@ lệnh chuẩn bị chạy thử trên một worktree tạm của M5 thoát 0. *
 lượt khoá `s4`, tất cả trên Mac mini; 0 lượt qua khe phụ (đếm sự kiện `cap` trong `su-kien.jsonl`). **Số sau** đo bằng tỉ lệ
 dòng run-log mang `may_chay` của M5 và số lượt `cap` vào khe `phu`. Giới hạn còn lại: eval song song chạm DB mà không khai
 `chay_rieng` vẫn chạy trên Mac mini không qua khoá (luật đợt buộc khai; đề nghị cho kit ở `phanlemanh/delivery-loop#158`).
+**Commit kết quả trên M5 không qua hook git-secrets — Mạnh chấp nhận** (gõ 20/12 khoảng 15:25Z, nguyên văn «Chấp nhận», trả lời
+câu «Commit kết quả trên M5 không qua hook git-secrets: chấp nhận, hay tắt máy phụ?»). Kit không dùng `--no-verify` và không sửa
+hook; commit kết quả trên M5 tạo bằng `git commit-tree`, nên hook không chạy. Commit ấy chỉ mang `_acceptance/` và tạo phẩm chấm,
+Mac mini kéo về rồi mới đẩy lên GitHub (secret scanning + push protection). Ngoại lệ này chỉ phủ đường máy phụ của kit; mọi
+commit khác trên M5 vẫn qua hook như AGENTS.md ghi.
 
 Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): mọi khoá chạm quyền gộp,
 `suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`) có đường mở: sửa hai lỗi kit còn ở
