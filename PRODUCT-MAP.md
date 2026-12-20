@@ -63,7 +63,7 @@ flowchart TD
 
 ## Đang làm
 
-- Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.9.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn (`nang-kit-delivery-loop-3-9-0`)
+- Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn (`nang-kit-delivery-loop-3-9-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

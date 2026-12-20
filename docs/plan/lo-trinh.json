@@ -9746,8 +9746,8 @@
       "vai": "nen",
       "tieu_chi": 8,
       "dung_tren": [],
-      "cau_giao": "Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.9.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn",
-      "bat_khi": "chuyen-kho.mjs của kit 3.9.0 đạt K1–K5 trên đầu nhánh; mọi tệp chép trong danh sách chép CI của 3.9.0 mà kho khai trùng byte; pre-merge-check.sh --base origin/main sạch; product-map --check khớp; danh sách --stale-all đo trên nhánh có trong hồ sơ",
+      "cau_giao": "Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn",
+      "bat_khi": "chuyen-kho.mjs của kit 3.10.0 đạt K1–K5 trên đầu nhánh; mọi tệp chép trong danh sách chép CI của 3.10.0 mà kho khai trùng byte; pre-merge-check.sh --base origin/main sạch; product-map --check khớp; danh sách --stale-all đo trên nhánh có trong hồ sơ",
       "vi_sao": "Kit cũ đã lưu trữ và đóng băng ở 2.39, lỗi gặp trên 2.37.0 không còn đường vá; kho nạp cả hai chợ là cùng loại lỗi HT41; các khoá hai máy của đợt MSD (may_phu, repin_scope diff, ghim lại chỉ đầu hàng gộp) chỉ có ở 3.x. Chi phí: settings.json thuộc t3_paths nên là vòng T3.",
       "vung": [
         ".claude/settings.json",

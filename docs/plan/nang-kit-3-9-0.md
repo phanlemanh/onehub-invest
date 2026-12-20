@@ -1,4 +1,4 @@
-# HT65 nâng kit Delivery Loop 3.9.0 — các bước ngoài mã
+# HT65 nâng kit Delivery Loop 3.10.0 — các bước ngoài mã
 
 Hồ sơ: `_acceptance/nang-kit-delivery-loop-3-9-0/` · ROADMAP §3 mục 80, bước 4–6 · design doc
 `docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md`.
@@ -18,6 +18,12 @@ kho vẫn chạy 2.37.0 tới khi PR gộp, vì:
 Đo trước (20/12): Mac mini đã có bốn gói 3.9.0 (`acceptance-gate`, `feature-loop`, `diagram-design`, `dispatch`), thiếu
 `roadmap`, `knowledge`. M5 chưa có chợ `delivery-loop`.
 
+Đã chạy (20/12): Mạnh chạy hai khối dưới. Lệnh cài kéo chợ lên bản mới nhất, nên gói mới vào 3.10.0 (phát hành 19/12):
+M5 đủ sáu gói 3.10.0 (`kiem-ban-cai --ref v3.10.0`: ĐẠT 6 bản ghi), Mac mini có `roadmap`, `knowledge` 3.10.0 còn
+`acceptance-gate`, `feature-loop`, `dispatch` ở 3.9.0. Mạnh chốt đích 3.10.0 (dòng sổ d-20261220T043644Z-19); lớp chép CI của kho
+trùng từng byte giữa 3.9.0 và 3.10.0 (khác duy nhất hai tệp `scripts/hop-thu/*` chỉ dùng khi kho khai `tin_hieu`).
+Còn một lệnh trên Mac mini: nâng ba gói ấy (khối «Mac mini — nâng ba gói»).
+
 ### Mac mini (gõ ở Terminal của Mac mini)
 
 ```bash
@@ -28,7 +34,13 @@ claude plugin install roadmap@delivery-loop && claude plugin install knowledge@d
 git -C ~/dev/onehub-invest diff --exit-code .claude/settings.json && echo "settings.json của checkout chính nguyên byte"
 ```
 
-Lệnh trên in gì khác dòng «nguyên byte» thì trả tệp về: `git -C ~/dev/onehub-invest restore .claude/settings.json`.
+### Mac mini — nâng ba gói lên 3.10.0
+
+```bash
+claude plugin update acceptance-gate@delivery-loop && claude plugin update feature-loop@delivery-loop && claude plugin update dispatch@delivery-loop
+```
+
+Lệnh kiểm `settings.json` hay lệnh nâng in gì khác dòng «nguyên byte» thì trả tệp về: `git -C ~/dev/onehub-invest restore .claude/settings.json`.
 
 ### M5 (gõ ở Terminal của Mac mini, chạy qua cầu Thunderbolt bằng khoá quản trị)
 
@@ -39,11 +51,11 @@ ssh -i ~/.ssh/id_ed25519_m5 -o IdentitiesOnly=yes manhphan@10.77.77.2 'export PA
 ### Lệnh kiểm (máy chạy sau khi Mạnh báo xong, chỉ đọc)
 
 ```bash
-node ~/dev/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.9.0 --root ~/dev/delivery-loop
+node ~/dev/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.10.0 --root ~/dev/delivery-loop
 ```
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_m5 -o IdentitiesOnly=yes manhphan@10.77.77.2 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; git -C ~/.claude/plugins/marketplaces/delivery-loop fetch --tags origin && node ~/.claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.9.0 --root ~/.claude/plugins/marketplaces/delivery-loop'
+ssh -i ~/.ssh/id_ed25519_m5 -o IdentitiesOnly=yes manhphan@10.77.77.2 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; git -C ~/.claude/plugins/marketplaces/delivery-loop fetch --tags origin && node ~/.claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref v3.10.0 --root ~/.claude/plugins/marketplaces/delivery-loop'
 ```
 
 Đạt khi dòng cuối mỗi máy là `TỔNG KẾT: ĐẠT …` và có bản ghi cho đủ sáu gói `@delivery-loop`. Bản clone của chợ trên máy là

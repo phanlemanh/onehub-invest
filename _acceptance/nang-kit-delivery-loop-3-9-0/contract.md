@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: "Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.9.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn"
+feature: "Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm danh sách hồ sơ đã ký đo ra cũ để ghim lại một làn"
 slug: nang-kit-delivery-loop-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
@@ -19,23 +19,23 @@ Hàng HT65, đợt `nang-kit-2012`, ROADMAP §3 mục 80 bước 4. Cổng Đán
 việc, đóng đợt, nâng kit, mở đợt MSD» và 19/12 «Chốt (b), giao giám sát làm theo bảng bước». Đợt `dot0-cam-mau` đã đóng
 20/12, không đợt nào đang chạy.
 
-Kho đổi từ `acceptance-gate-kit` 2.37.0 sang sáu gói `@delivery-loop` 3.9.0. Vòng chạy bằng kit 2.37.0 (đường ép tường
+Kho đổi từ `acceptance-gate-kit` 2.37.0 sang sáu gói `@delivery-loop` 3.10.0. Vòng chạy bằng kit 2.37.0 (đường ép tường
 minh, tránh lỗi bộ giải HT41), chấm trên M5. Không đổi sản phẩm, dữ liệu, quyền hay hook.
 
 Đo trước (20/12): lưới trước-gộp của 3.9.0 chạy trên kho thoát 0 `clean`; `chuyen-kho.mjs` báo K1, K2, K4, K5 chưa đạt.
 
 ## Criteria
 
-- AC-1: Given `.claude/settings.json` ở đầu nhánh, When đọc bằng `chuyen-kho.mjs` của kit 3.9.0 và so với bản ở merge-base, Then K1, K2 và K3 đạt (chợ `delivery-loop` khai ở `extraKnownMarketplaces`, sáu gói `@delivery-loop` là `true`, sáu gói `@acceptance-gate-kit` là `false` đích danh, chợ `acceptance-gate-kit` không còn trong `extraKnownMarketplaces`), và bỏ hai khối `extraKnownMarketplaces`, `enabledPlugins` thì phần còn lại (`$schema`, `permissions`, `hooks`) trùng nền từng giá trị.
-- AC-2: Given khối `INIT-CI-COPY-LIST` của `acceptance-gate` 3.9.0, When so từng tệp không mang nhãn `[only-if-declared: tin_hieu]` với tệp cùng đường trong kho, Then mọi tệp có mặt và trùng byte bản 3.9.0; `skills/acceptance/references/opportunity-template.md` trùng byte 3.9.0; không còn `lib/out-of-contract.js`.
+- AC-1: Given `.claude/settings.json` ở đầu nhánh, When đọc bằng `chuyen-kho.mjs` của kit 3.10.0 và so với bản ở merge-base, Then K1, K2 và K3 đạt (chợ `delivery-loop` khai ở `extraKnownMarketplaces`, sáu gói `@delivery-loop` là `true`, sáu gói `@acceptance-gate-kit` là `false` đích danh, chợ `acceptance-gate-kit` không còn trong `extraKnownMarketplaces`), và bỏ hai khối `extraKnownMarketplaces`, `enabledPlugins` thì phần còn lại (`$schema`, `permissions`, `hooks`) trùng nền từng giá trị.
+- AC-2: Given khối `INIT-CI-COPY-LIST` của `acceptance-gate` 3.10.0, When so từng tệp không mang nhãn `[only-if-declared: tin_hieu]` với tệp cùng đường trong kho, Then mọi tệp có mặt và trùng byte bản 3.10.0; `skills/acceptance/references/opportunity-template.md` trùng byte 3.10.0; không còn `lib/out-of-contract.js`.
 - AC-3: Given `_acceptance/config.yaml`, When so với bản ở merge-base, Then không dòng nào còn chuỗi `marketplaces/acceptance-gate-kit` (cả trong `evals.yaml` của mọi hồ sơ), mỗi `evals.yaml` của hồ sơ đã ký mà nhánh chạm (ngoài hai hồ sơ của AC-7) chỉ đổi đúng chuỗi đường và có một dòng sổ `revisit` trỏ hồ sơ này, và thay đúng chuỗi `marketplaces/acceptance-gate-kit/feature-loop/` bằng `marketplaces/delivery-loop/plugins/feature-loop/` trên bản nền cho ra bản nhánh, trừ các khoá `ht65_*` mới của hồ sơ này.
-- AC-4: Given máy chấm đã cài chợ `delivery-loop` (bước 5), When chạy một lệnh design gate của config (khoá `executors.design.gate` trên một tệp giao diện sạch) và thước kho `check-lo-trinh.sh static` bước 6, Then design gate thoát 0 qua bộ giải ở bố cục mới, và bước «bản chép kit» (bước 6) so với gói 3.9.0 không báo tệp nào lệch.
+- AC-4: Given máy chấm đã cài chợ `delivery-loop` (bước 5), When chạy một lệnh design gate của config (khoá `executors.design.gate` trên một tệp giao diện sạch) và thước kho `check-lo-trinh.sh static` bước 6, Then design gate thoát 0 qua bộ giải ở bố cục mới, và bước «bản chép kit» (bước 6) so với gói 3.10.0 không báo tệp nào lệch.
 - AC-5: Given sáu script của kho từng trỏ kit cũ (`scripts/check-lo-trinh.sh`, `scripts/design-floor-vung.test.mjs`, `scripts/don-hex-tho.test.mjs`, `scripts/ui-standards/acceptance.mjs`, `scripts/glossary/acceptance.mjs`, `scripts/design-floor/test-helpers.mjs`), When quét `scripts/` và chạy `chuyen-kho.mjs`, Then K4 đạt, không tệp nào dưới `scripts/` còn chuỗi `acceptance-gate-kit` ngoài tệp chép của kit, và hai tệp test (`design-floor-vung.test.mjs`, `don-hex-tho.test.mjs`) xanh.
 - AC-6: Given K5 của `chuyen-kho.mjs`, When chạy trên đầu nhánh, Then mọi chỗ còn nhắc tên lệnh hay skill cũ nằm trong danh sách «lịch sử, giữ nguyên» của hồ sơ (`_acceptance/nang-kit-delivery-loop-3-9-0/lich-su-giu-nguyen.txt`, mỗi dòng `tệp:dòng`), mọi dòng danh sách thuộc tập lịch sử đã khai (`docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, `docs/plan/dot/dot0-cam-mau/**`, ROADMAP §3), và `AGENTS.md`, ROADMAP §0, trường `ghi_chu` đầu `docs/plan/lo-trinh.json` dùng tên mới.
 - AC-7: Given hai hồ sơ đã ký hứa nội dung chợ cũ (`bat-dieu-phoi-cap-du-an` E1–E4 chạy chung lệnh `bdp_settings`, `lo-trinh-2310` E1–E7 chạy chung lệnh `lo_trinh_static`) và lời Mạnh 20/12 «Nhận cả gói» (dòng sổ d-20261220T042906Z-15), When đọc `evals.yaml` và `decisions.jsonl` của chúng, Then cả bốn eval E1–E4 của `bat-dieu-phoi-cap-du-an` khai `status: not-run` cùng `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1` và design doc của hồ sơ này nêu bốn thẻ `bat-dieu-phoi-cap-du-an/E1`…`/E4`; `evals.yaml` của `lo-trinh-2310` trùng byte merge-base và lệnh `lo_trinh_static` thoát 0 trên đầu nhánh; mỗi hồ sơ có một dòng sổ `revisit` trỏ hồ sơ này.
-- AC-8: Given đầu nhánh, When chạy `bash scripts/pre-merge-check.sh . --base origin/main` (bản 3.9.0 đã chép) và `node scripts/product-map.mjs --root . --check`, Then lưới không in VIOLATION nào ngoài hồ sơ của chính vòng (lúc chấm hồ sơ này chưa ký, nên dòng của nó chỉ được là thiếu chữ ký hay verdict), và bản đồ báo khớp cả hai tệp. Sau chữ ký Cổng Bằng chứng, CI của PR chạy cùng lưới và phải ra `pre-merge-check: clean`.
+- AC-8: Given đầu nhánh, When chạy `bash scripts/pre-merge-check.sh . --base origin/main` (bản 3.10.0 đã chép) và `node scripts/product-map.mjs --root . --check`, Then lưới không in VIOLATION nào ngoài hồ sơ của chính vòng (lúc chấm hồ sơ này chưa ký, nên dòng của nó chỉ được là thiếu chữ ký hay verdict), và bản đồ báo khớp cả hai tệp. Sau chữ ký Cổng Bằng chứng, CI của PR chạy cùng lưới và phải ra `pre-merge-check: clean`.
 - AC-9: Given `docs/plan/nang-kit-3-9-0.md`, When chạy lệnh đo ghi trong mục «Hồ sơ dùng đường kit cũ», Then tập hồ sơ lệnh in trùng tập hồ sơ trong bảng của mục ấy, mỗi hồ sơ trong bảng ghi lý do, và mục nói rõ bước 6 không ghim lại hàng loạt: hồ sơ trong bảng chỉ ghim lại khi lưới trước-gộp của một PR sau gọi tên nó (lời Mạnh 20/12, dòng sổ d-20261220T042906Z-17). Lệnh đo là tập hồ sơ đã ký có eval dùng một khoá lệnh đổi đường (AC-3) hay chạy một script đổi đường (AC-5).
-- AC-10: Given `docs/plan/nang-kit-3-9-0.md`, When người ký đọc mục «Bước 5» và «Sau gộp», Then có lệnh cài sáu gói cho từng máy (Mac mini, M5) kèm lệnh kiểm `kiem-ban-cai.mjs --may --ref v3.9.0` và `chuyen-kho.mjs --phien`, cách trả `.claude/settings.json` của checkout chính về đúng byte sau lệnh cài, và bước gỡ dòng chặn `@delivery-loop` trong `settings.local.json` sau khi gộp (judgment).
+- AC-10: Given `docs/plan/nang-kit-3-9-0.md`, When người ký đọc mục «Bước 5» và «Sau gộp», Then có lệnh cài sáu gói cho từng máy (Mac mini, M5) kèm lệnh kiểm `kiem-ban-cai.mjs --may --ref v3.10.0` và `chuyen-kho.mjs --phien`, cách trả `.claude/settings.json` của checkout chính về đúng byte sau lệnh cài, và bước gỡ dòng chặn `@delivery-loop` trong `settings.local.json` sau khi gộp (judgment).
 
 ## Coverage
 
@@ -57,9 +57,9 @@ K3 (CI không kéo kit) đo ở AC-1 cùng K1, K2.
 
 Mỗi thước của ngưỡng trong `opportunity.md` một dòng: số đọc từ đâu · AC nào bảo đảm.
 
-- K1–K5 của `chuyen-kho.mjs` 3.9.0 đạt trên đầu nhánh · dòng K của lệnh `chuyen-kho.mjs --kho .` · AC-1 (K1–K3), AC-5 (K4), AC-6 (K5).
-- Tệp chép CI trùng byte 3.9.0 · phép so từng tệp với khối `INIT-CI-COPY-LIST` · AC-2.
-- `pre-merge-check.sh --base origin/main` sạch · dòng cuối của lưới bản 3.9.0 · AC-8.
+- K1–K5 của `chuyen-kho.mjs` 3.10.0 đạt trên đầu nhánh · dòng K của lệnh `chuyen-kho.mjs --kho .` · AC-1 (K1–K3), AC-5 (K4), AC-6 (K5).
+- Tệp chép CI trùng byte 3.10.0 · phép so từng tệp với khối `INIT-CI-COPY-LIST` · AC-2.
+- `pre-merge-check.sh --base origin/main` sạch · dòng cuối của lưới bản 3.10.0 · AC-8.
 - `product-map.mjs --check` khớp · mã thoát và dòng in của lệnh · AC-8.
 - Bảng hồ sơ dùng đường kit cũ có trong hồ sơ · `docs/plan/nang-kit-3-9-0.md` mục «Hồ sơ dùng đường kit cũ» · AC-9.
 
@@ -101,6 +101,8 @@ Một lượt chấm S4 trên M5, tối đa 3 round. Suite của kho chạy theo
 - 20/12, Mạnh «Nhận cả gói» (soát theo north star của kit): AC-7 thay cả bốn eval của `bat-dieu-phoi-cap-du-an` và không sửa
   `lo-trinh-2310`; AC-9 bỏ chiến dịch ghim lại hàng loạt; bước 5 dời lên cùng lượt Cổng 1.5. Bốn dòng sổ
   d-20261220T042906Z-15 … -18. Hỏi-2 và Hỏi-3 dưới đây giữ nguyên chữ để đọc lại lịch sử.
+- 20/12, Mạnh «Chốt 3.10.0»: đích đổi từ 3.9.0 sang 3.10.0 (kit phát hành 19/12, lệnh cài lấy bản mới nhất); lớp chép CI
+  của kho trùng byte giữa hai bản. Dòng sổ d-20261220T043644Z-19. Tên hồ sơ giữ `nang-kit-delivery-loop-3-9-0`.
 
 ## Known limits
 

@@ -1,18 +1,18 @@
-# HT65 nâng kit Delivery Loop 3.9.0 — kế hoạch thi công
+# HT65 nâng kit Delivery Loop 3.10.0 — kế hoạch thi công
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Kho chạy trên sáu gói Delivery Loop 3.9.0 thay acceptance-gate-kit 2.37.0, mọi lệnh kiểm đo đúng như cũ, kèm bảng hồ sơ dùng đường kit cũ; bước 6 ghim lại khi lưới gọi tên, không ghim hàng loạt.
+**Goal:** Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0, mọi lệnh kiểm đo đúng như cũ, kèm bảng hồ sơ dùng đường kit cũ; bước 6 ghim lại khi lưới gọi tên, không ghim hàng loạt.
 
 **Architecture:** Năm chỗ kho đọc kit (settings, lớp chép CI, lệnh config, script kho, tên lệnh trong tài liệu) đổi theo luật «chép không sửa, đổi đường không đổi nghĩa». Mỗi tiêu chí có một probe trong `_acceptance/nang-kit-delivery-loop-3-9-0/probes/`, gọi qua khoá `executors.script.ht65_*`; probe in dòng `ok   HT65-AC-n …` / `FAIL …` và tự chạy chiều đỏ trên bản sao trong bộ nhớ hay thư mục tạm.
 
-**Tech Stack:** Node ≥ 20 (`.mjs`, không phụ thuộc ngoài), bash, git; kit 3.9.0 ở `~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.9.0` (biến `AG39`), công cụ `~/.claude/plugins/marketplaces/delivery-loop/migration/chuyen-kho/chuyen-kho.mjs` (biến `CK`).
+**Tech Stack:** Node ≥ 20 (`.mjs`, không phụ thuộc ngoài), bash, git; kit 3.10.0 ở `~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0` (biến `AGK`), công cụ `~/.claude/plugins/marketplaces/delivery-loop/migration/chuyen-kho/chuyen-kho.mjs` (biến `CK`).
 
 **Spec:** `docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md` · hợp đồng `_acceptance/nang-kit-delivery-loop-3-9-0/contract.md` (đã ký 20/12) · `evals.yaml` cùng thư mục.
 
 ## Global Constraints
 
-- Tệp kit chép nguyên byte từ `AG39`, không sửa tay; lỗi kit gửi về kho `delivery-loop`.
+- Tệp kit chép nguyên byte từ `AGK`, không sửa tay; lỗi kit gửi về kho `delivery-loop`.
 - Lệnh config và script chỉ đổi đoạn đường tới kit; `expected` của hồ sơ đã ký không đổi (Hỏi-1, Mạnh nhận khuyến nghị 20/12).
 - Chuỗi thay ở config: `marketplaces/acceptance-gate-kit/feature-loop/` → `marketplaces/delivery-loop/plugins/feature-loop/`.
 - Hỏi-2 theo gói north star (Mạnh «Nhận cả gói» 20/12, sổ d-20261220T042906Z-15): `bat-dieu-phoi-cap-du-an` E1–E4 khai `status: not-run` + `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1`; `lo-trinh-2310/evals.yaml` KHÔNG sửa, chỉ thêm dòng sổ `revisit`; `check-lo-trinh.sh` bước 1 đổi khoá gói sang `roadmap@delivery-loop`.
@@ -25,12 +25,12 @@
 
 ## Review Focus
 
-1. Gói 3.9.0 vắng ở máy chạy probe (bước 5 hỏng hay máy mới) → probe E2, E4 thoát 2/3 với thông điệp nêu bước 5, không in `ok` giả. Pin trong Task 2 và Task 7 bằng ca chạy với `AG39`/`HOME` trỏ thư mục rỗng.
+1. Gói 3.10.0 vắng ở máy chạy probe (bước 5 hỏng hay máy mới) → probe E2, E4 thoát 2/3 với thông điệp nêu bước 5, không in `ok` giả. Pin trong Task 2 và Task 7 bằng ca chạy với `AGK`/`HOME` trỏ thư mục rỗng.
 2. Hồ sơ đã ký có eval trỏ khoá config đổi đường nhưng không nằm trong bảng «Hồ sơ dùng đường kit cũ» → E9 tập độc lập bắt. Pin ở Task 6.
 6. Con trỏ `superseded_by` chỉ được nhận khi HT65 đã có chữ ký người → lưới lúc chấm S4 báo `bat-dieu-phoi-cap-du-an` (`ho-so-thay-chua-ky`); đó là dòng của chính vòng theo AC-8, không gỡ bằng cách lùi lời hứa. Probe E7 không gọi `recheck-evidence` cho hồ sơ ấy; làn ghim lại sau chữ ký mới chứng chuỗi.
-3. `don-hex-tho.test.mjs` hôm nay tự bỏ ca ghim regex vì máy không còn 2.35.0; sau khi trỏ 3.9.0 ca này CHẠY thật → phải xanh (RE_HEX 3.9.0 trùng chữ). Pin ở Task 4 bằng việc đếm ca `skip` = 0 cho ca regex.
-4. `test-helpers.mjs` đổi `UI` sang `design-floor/dist/ui.mjs` của 3.9.0 → `reuse-plan.test.mjs` có thể khác kết quả. Task 4 chạy trọn `node --test scripts/design-floor/*.test.mjs`; đỏ thì dừng, báo giám sát (không sửa test cho khớp).
-5. Lưới 3.9.0 chặt hơn (luật xét lại C8, `t3_paths`) → Task 7 chạy `pre-merge-check.sh --base origin/main` bản đã chép trước khi đẩy.
+3. `don-hex-tho.test.mjs` hôm nay tự bỏ ca ghim regex vì máy không còn 2.35.0; sau khi trỏ 3.10.0 ca này CHẠY thật → phải xanh (RE_HEX 3.10.0 trùng chữ). Pin ở Task 4 bằng việc đếm ca `skip` = 0 cho ca regex.
+4. `test-helpers.mjs` đổi `UI` sang `design-floor/dist/ui.mjs` của 3.10.0 → `reuse-plan.test.mjs` có thể khác kết quả. Task 4 chạy trọn `node --test scripts/design-floor/*.test.mjs`; đỏ thì dừng, báo giám sát (không sửa test cho khớp).
+5. Lưới 3.10.0 chặt hơn (luật xét lại C8, `t3_paths`) → Task 7 chạy `pre-merge-check.sh --base origin/main` bản đã chép trước khi đẩy.
 
 ---
 
@@ -46,24 +46,24 @@
 
 - [ ] **Step 1:** Viết `probes/lib.mjs` và `probes/settings.mjs`. Hàm lõi `kiemSettings(cur, nen): string[]` trả danh sách lỗi; probe gọi nó trên tệp thật rồi trên bốn bản phá theo `expected` của E1 (`feature-loop@delivery-loop=false` → «K1», xoá `dieu-phoi@acceptance-gate-kit` → «K2», thêm một quyền allow → «khác nền ở permissions», giữ chợ cũ → «chợ cũ còn khai»). Dòng K1–K3 rút từ đầu ra `chuyenKho([])` (dòng bắt đầu `K1`, `K2`, `K3` có chữ `ĐẠT`).
 - [ ] **Step 2:** Chạy `node _acceptance/nang-kit-delivery-loop-3-9-0/probes/settings.mjs` → FAIL ở K1, K2 (chưa sửa settings).
-- [ ] **Step 3:** Sửa `.claude/settings.json`: `extraKnownMarketplaces` thay khối `acceptance-gate-kit` bằng `delivery-loop` (nguồn GitHub đúng như `chuyen-kho.mjs --soan` in, bản `v3.9.0`); `enabledPlugins` thêm `acceptance-gate@delivery-loop`, `feature-loop@delivery-loop`, `diagram-design@delivery-loop`, `dispatch@delivery-loop`, `roadmap@delivery-loop`, `knowledge@delivery-loop` = `true`; năm gói `@acceptance-gate-kit` đang bật cộng `tri-thuc@acceptance-gate-kit` = `false`. Không đổi khoá nào khác.
+- [ ] **Step 3:** Sửa `.claude/settings.json`: `extraKnownMarketplaces` thay khối `acceptance-gate-kit` bằng `delivery-loop` (nguồn GitHub đúng như `chuyen-kho.mjs --soan` in, bản `v3.10.0`); `enabledPlugins` thêm `acceptance-gate@delivery-loop`, `feature-loop@delivery-loop`, `diagram-design@delivery-loop`, `dispatch@delivery-loop`, `roadmap@delivery-loop`, `knowledge@delivery-loop` = `true`; năm gói `@acceptance-gate-kit` đang bật cộng `tri-thuc@acceptance-gate-kit` = `false`. Không đổi khoá nào khác.
 - [ ] **Step 4:** Chạy lại probe → exit 0, đủ năm dòng `ok` + bốn dòng bản phá đỏ.
-- [ ] **Step 5:** Commit `feat(kit): HT65 nâng kit Delivery Loop 3.9.0 — settings khai chợ delivery-loop (nang-kit-delivery-loop-3-9-0)`.
+- [ ] **Step 5:** Commit `feat(kit): HT65 nâng kit Delivery Loop 3.10.0 — settings khai chợ delivery-loop (nang-kit-delivery-loop-3-9-0)`.
 
 ### Task 2: lớp chép CI (AC-2, E2)
 
 **Files:**
-- Modify/Create: 32 tệp của khối `INIT-CI-COPY-LIST` (`AG39/commands/acceptance-init.md`) bỏ 9 dòng nhãn `tin_hieu`, cộng `skills/acceptance/references/opportunity-template.md`
+- Modify/Create: 32 tệp của khối `INIT-CI-COPY-LIST` (`AGK/commands/acceptance-init.md`) bỏ 9 dòng nhãn `tin_hieu`, cộng `skills/acceptance/references/opportunity-template.md`
 - Create: `probes/chep.mjs`; khoá `ht65_chep`
 
 **Interfaces:**
 - Produces: `danhSachChep(ag39: string): {tep:string, nhan:string|null}[]` trong `probes/lib.mjs` — đọc khối giữa `<<<INIT-CI-COPY-LIST` và `INIT-CI-COPY-LIST>>>`; Task 6 dùng lại để biết tệp script nào đổi.
 
-- [ ] **Step 1:** Viết `probes/chep.mjs` theo `expected` của E2: `AG39` vắng → exit 2; mỗi tệp in `trung <tệp>`; đếm `33/33`; bản phá trên thư mục tạm (`fs.mkdtempSync`, chép riêng ba tệp liên quan) cho `lech`, `thieu`, `js-cu`.
+- [ ] **Step 1:** Viết `probes/chep.mjs` theo `expected` của E2: `AGK` vắng → exit 2; mỗi tệp in `trung <tệp>`; đếm `33/33`; bản phá trên thư mục tạm (`fs.mkdtempSync`, chép riêng ba tệp liên quan) cho `lech`, `thieu`, `js-cu`.
 - [ ] **Step 2:** Chạy → FAIL (17 lệch, 4 thiếu: `scripts/so-khoa.cjs`, `scripts/doc-ci-trang-thai.cjs`, `lib/ho-goi.cjs`, `scripts/tro-ly-quyet-dinh.cjs`).
-- [ ] **Step 3:** Chép bằng vòng `cp "$AG39/$f" "$f"` trên đúng danh sách probe in (tạo thư mục khi cần). Không tệp nào sửa tay.
-- [ ] **Step 4:** Chạy probe → `ok   HT65-AC-2 33/33 trùng byte 3.9.0`. Chạy `node scripts/product-map.mjs --root .` (bản mới chép) rồi `--check`; tệp sinh đổi thì commit cùng.
-- [ ] **Step 5:** Chạy `bash scripts/pre-merge-check.sh . --base origin/main` → không VIOLATION ngoài hồ sơ của vòng (dòng thiếu chữ ký Cổng 2 được phép). Commit `chore(kit): HT65 … — chép lớp CI từ acceptance-gate 3.9.0`.
+- [ ] **Step 3:** Chép bằng vòng `cp "$AGK/$f" "$f"` trên đúng danh sách probe in (tạo thư mục khi cần). Không tệp nào sửa tay.
+- [ ] **Step 4:** Chạy probe → `ok   HT65-AC-2 33/33 trùng byte 3.10.0`. Chạy `node scripts/product-map.mjs --root .` (bản mới chép) rồi `--check`; tệp sinh đổi thì commit cùng.
+- [ ] **Step 5:** Chạy `bash scripts/pre-merge-check.sh . --base origin/main` → không VIOLATION ngoài hồ sơ của vòng (dòng thiếu chữ ký Cổng 2 được phép). Commit `chore(kit): HT65 … — chép lớp CI từ acceptance-gate 3.10.0`.
 
 ### Task 3: lệnh config và hồ sơ trỏ thẳng đường cũ (AC-3, E3)
 
@@ -77,7 +77,7 @@
 
 - [ ] **Step 1:** Viết `probes/lenh.mjs` theo `expected` của E3; phép thử thay chuỗi so từng dòng nền (`docTaiCommit(mergeBase(), …)`) sau thay với dòng nhánh, bỏ dòng khoá `ht65_*`; bản phá `doi-nghia`, `sot`.
 - [ ] **Step 2:** Chạy → FAIL «còn chuỗi cũ».
-- [ ] **Step 3:** `perl -pi -e 's#marketplaces/acceptance-gate-kit/feature-loop/#marketplaces/delivery-loop/plugins/feature-loop/#g'` trên hai tệp. Dòng sổ revisit theo khối `DEC-ID-RECIPE`: `type revisit`, `stage S3`, decision «Đổi đường lệnh kiểm sang bố cục Delivery Loop 3.9.0, không đổi phép đo — HT65 nang-kit-delivery-loop-3-9-0, Mạnh duyệt Hỏi-1 ngày 20/12», `revisit: "ghim lại trong PR HT65, làn trên M5 sau chữ ký Cổng Bằng chứng"`.
+- [ ] **Step 3:** `perl -pi -e 's#marketplaces/acceptance-gate-kit/feature-loop/#marketplaces/delivery-loop/plugins/feature-loop/#g'` trên hai tệp. Dòng sổ revisit theo khối `DEC-ID-RECIPE`: `type revisit`, `stage S3`, decision «Đổi đường lệnh kiểm sang bố cục Delivery Loop 3.10.0, không đổi phép đo — HT65 nang-kit-delivery-loop-3-9-0, Mạnh duyệt Hỏi-1 ngày 20/12», `revisit: "ghim lại trong PR HT65, làn trên M5 sau chữ ký Cổng Bằng chứng"`.
 - [ ] **Step 4:** Chạy probe → `N dòng đổi` với N = 32 (+1 ở evals.yaml in riêng).
 - [ ] **Step 5:** Commit `fix(acceptance): HT65 … — lệnh kiểm trỏ bố cục delivery-loop`.
 
@@ -90,12 +90,12 @@
 - [ ] **Step 1:** Viết `probes/script.sh` theo `expected` của E5 (dòng K4 từ `chuyen-kho.mjs`, `grep -rl acceptance-gate-kit scripts/` trừ tệp chép, rồi `node --test` hai tệp test; bản phá `chuoi-cu` trên thư mục tạm).
 - [ ] **Step 2:** Chạy → FAIL K4.
 - [ ] **Step 3:** Sửa đường:
-  - `check-lo-trinh.sh`: `KIT_VER="3.9.0"`, `AG` mặc định `$HOME/.claude/plugins/cache/delivery-loop/acceptance-gate/$KIT_VER`; bước 1 đổi bốn chỗ `road-map@acceptance-gate-kit` → `roadmap@delivery-loop` (Hỏi-2).
+  - `check-lo-trinh.sh`: `KIT_VER="3.10.0"`, `AG` mặc định `$HOME/.claude/plugins/cache/delivery-loop/acceptance-gate/$KIT_VER`; bước 1 đổi bốn chỗ `road-map@acceptance-gate-kit` → `roadmap@delivery-loop` (Hỏi-2).
   - `design-floor-vung.test.mjs`: `resolve-plugin.mjs` ở `.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/`.
-  - `don-hex-tho.test.mjs`, `design-floor/test-helpers.mjs`: `.claude/plugins/cache/delivery-loop/acceptance-gate/3.9.0`; chữ chú thích và thông điệp «2.35.0» đổi thành «3.9.0» (RE_HEX 3.9.0 trùng chữ bản 2.35.0, đã so 20/12).
+  - `don-hex-tho.test.mjs`, `design-floor/test-helpers.mjs`: `.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0`; chữ chú thích và thông điệp «2.35.0» đổi thành «3.10.0» (RE_HEX 3.10.0 trùng chữ bản 2.35.0, đã so 20/12).
   - `ui-standards/acceptance.mjs`, `glossary/acceptance.mjs`: `base` = `.claude/plugins/cache/delivery-loop/acceptance-gate`; nhánh ghim `2.32.0` giữ nguyên logic «không có thì lấy bản mới nhất».
 - [ ] **Step 4:** Chạy probe → exit 0. Chạy `node --test scripts/design-floor/*.test.mjs` và `node scripts/ui-standards/acceptance.mjs kit-sockets`, `node scripts/glossary/acceptance.mjs runner` → xanh; ca regex của `don-hex-tho` không còn `skip`. Chạy `bash scripts/check-lo-trinh.sh static` → bước 1 và bước 6 ok.
-- [ ] **Step 5:** Commit `fix(scripts): HT65 … — sáu script trỏ bố cục 3.9.0`.
+- [ ] **Step 5:** Commit `fix(scripts): HT65 … — sáu script trỏ bố cục 3.10.0`.
 
 ### Task 5: tên lệnh trong tài liệu sống (AC-6, E6)
 
@@ -129,7 +129,7 @@
 ### Task 7: bước 5, sau gộp, bước 8, lưới và chạy mới (AC-4, AC-8, AC-10, E4, E8, E10)
 
 **Files:**
-- Modify: `docs/plan/nang-kit-3-9-0.md` — mục «Bước 5» đã có (viết trước Cổng 1.5); thêm «Sau gộp» (Mac mini: gỡ sáu dòng chặn `@delivery-loop` trong `settings.local.json` của checkout chính và mọi worktree còn mang chúng; M5: không gỡ gì, phạm vi kho bật gói; chạy `chuyen-kho.mjs --kho ~/dev/onehub-invest --phien` trên mỗi máy cho K6; bỏ ép `--ag-root`), «Bước 8» (bảng khoá theo phán GS 20/12, xếp theo thước north star của kit — ký→gộp trước, giờ máy sau: 1 `ghim_lai_chi_dau_hang_gop` (lúc mở MSD, sau khi lỗi «dãy vừa gộp» có cách gỡ), 2 `pre_push_premerge`, 3 `tep_chu_ho_so`, 4 `repin_scope: diff`, 5 `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running` (đo trước rồi bật), cuối cùng đổi tên hai khoá (ghi hai tên cùng giá trị rồi bỏ tên cũ); mỗi khoá đo trước và sau; chưa bật: `may_phu` và mọi khoá chạm quyền gộp cần lời riêng của Mạnh, `suites_from_ci` (trái vế «vẫn tin được»), `carry_inputs`, `duong_nen_doc_lai`; mặc-ký để Mạnh quyết riêng, đường mở: gửi hai lỗi so vùng và án lệ máy về kho kit, soạn `governance/autonomy.yaml` cho kho thành một hàng riêng Mạnh ký, kit vá xong thì bật thử cho loại câu ít bị chọn khác), và một dòng: lượt chấm 3.9.0 dừng ở `PENDING-JUDGMENT` khi còn mục mức vừa hay thấp, không có khoá tắt — hồ sơ ghim lại ở bước 6 đổi phán quyết vì lý do này không phải lỗi.
+- Modify: `docs/plan/nang-kit-3-9-0.md` — mục «Bước 5» đã có (viết trước Cổng 1.5); thêm «Sau gộp» (Mac mini: gỡ sáu dòng chặn `@delivery-loop` trong `settings.local.json` của checkout chính và mọi worktree còn mang chúng; M5: không gỡ gì, phạm vi kho bật gói; chạy `chuyen-kho.mjs --kho ~/dev/onehub-invest --phien` trên mỗi máy cho K6; bỏ ép `--ag-root`), «Bước 8» (bảng khoá theo phán GS 20/12, xếp theo thước north star của kit — ký→gộp trước, giờ máy sau: 1 `ghim_lai_chi_dau_hang_gop` (lúc mở MSD, sau khi lỗi «dãy vừa gộp» có cách gỡ), 2 `pre_push_premerge`, 3 `tep_chu_ho_so`, 4 `repin_scope: diff`, 5 `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running` (đo trước rồi bật), cuối cùng đổi tên hai khoá (ghi hai tên cùng giá trị rồi bỏ tên cũ); mỗi khoá đo trước và sau; chưa bật: `may_phu` và mọi khoá chạm quyền gộp cần lời riêng của Mạnh, `suites_from_ci` (trái vế «vẫn tin được»), `carry_inputs`, `duong_nen_doc_lai`; mặc-ký để Mạnh quyết riêng, đường mở: gửi hai lỗi so vùng và án lệ máy về kho kit, soạn `governance/autonomy.yaml` cho kho thành một hàng riêng Mạnh ký, kit vá xong thì bật thử cho loại câu ít bị chọn khác), và một dòng: lượt chấm 3.10.0 dừng ở `PENDING-JUDGMENT` khi còn mục mức vừa hay thấp, không có khoá tắt — hồ sơ ghim lại ở bước 6 đổi phán quyết vì lý do này không phải lỗi.
 - Modify: `docs/ROADMAP.md` — THÊM một dòng có ngày dưới mục 80 (không sửa chữ cũ): «20/12 Mạnh nhận gói soát north star: bước 6 không ghim lại hàng loạt (ghim khi lưới gọi tên), bước 5 chạy cùng lượt Cổng 1.5; GS phán bước 8 theo bảng ở `docs/plan/nang-kit-3-9-0.md`»; §2 as-built + §4 trạng thái HT65.
 - Create: `probes/chay-moi.sh`, `probes/luoi.mjs`; khoá `ht65_chay_moi`, `ht65_luoi`
 
