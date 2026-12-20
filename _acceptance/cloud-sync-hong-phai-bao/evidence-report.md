@@ -3,19 +3,17 @@ schema_version: 2
 feature_slug: cloud-sync-hong-phai-bao
 verdict: BLOCKED
 failed_evals: []
-reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` chạy quá 31 phút vẫn chưa xong (đã khai long_running 30 cho eval trong evals.yaml). Lệnh bị chuyển sang nền sau 600 giây (tool báo «moved to the background», không phải bị giết). Tiến trình may-phu.mjs (pid 28932, bắt đầu 14:12) vẫn còn sống khi hết 31 phút; tệp đầu ra /private/tmp/claude-503/-Users-manhphan-dev-onehub-invest--claude-worktrees-cloud-sync-hong-phai-bao-2a360e/beaf95c1-dcf6-437a-a0b1-55f6ba557900/tasks/b3p4syn0s.output vẫn rỗng (0 byte) suốt thời gian chờ, không có dòng kết thúc. Không suy ra kết quả đạt hay đỏ nào. Không chạy lại, không checkout/stash/reset. Tiến trình còn sống trên máy (cùng lúc có tiến trình may-phu khác của app_ui); cần người kiểm tra tiến trình 28932 và lệnh trên M5 trước khi kết luận."
+reason: "lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` vượt thời lượng khai (long_running) — lệnh trả __QUA_HAN, chưa có dòng __EXIT=; chưa phải lỗi mã, cần chạy lại với thời lượng dài hơn"
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 639472662efe507659d09ce2b1216ff727ea1c03
+verified_commit: f35910e50ec0f5c8a6e96a11fd9f85b097a6a59f
 human_signoff:
 ---
 
 # Evidence Report: cloud-sync-hong-phai-bao
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
-
-Vòng 1. Chín eval của hàng (E1–E9) đều chạy xong và đạt. Báo cáo BLOCKED vì một lệnh suite hồi quy (pipeline_that) không có kết quả sau 31 phút. Ngoài ra lệnh suite app_ui có một ca đỏ (xem mục Lệnh suite).
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -29,6 +27,8 @@ Vòng 1. Chín eval của hàng (E1–E9) đều chạy xong và đạt. Báo c�
 | E8 | AC-8 | test | PASS |
 | E9 | AC-9 | script | PASS |
 
+Verdict tổng BLOCKED: chín eval tính năng đều đạt, nhưng lệnh suite `pipeline_that` (lệnh dài 90 phút) bị tool cắt ở mốc quá hạn, chưa có dòng kết thúc nên không có kết luận. Lệnh suite `app_ui` thoát khác 0 mà không gắn eval nào (xem mục Lệnh suite).
+
 ## Evidence
 
 - eval: E1
@@ -36,139 +36,132 @@ Vòng 1. Chín eval của hàng (E1–E9) đều chạy xong và đạt. Báo c�
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
+  runs: 1
   output: |
-    node --test --test-name-pattern '^HT27-AC-1 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 58.295542
+    ℹ duration_ms 57.024208
 
 - eval: E2
   run_id: minted-cloud-sync-hong-phai-bao-E2-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-2 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 67.264917
+    ℹ duration_ms 57.907875
 
 - eval: E3
   run_id: minted-cloud-sync-hong-phai-bao-E3-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-3 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 332.515125
+    ℹ duration_ms 306.965833
 
 - eval: E4
   run_id: minted-cloud-sync-hong-phai-bao-E4-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-4 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 64.230333
+    ℹ duration_ms 56.328333
 
 - eval: E5
   run_id: minted-cloud-sync-hong-phai-bao-E5-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-5 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 58.411167
+    ℹ duration_ms 56.549042
 
 - eval: E6
   run_id: minted-cloud-sync-hong-phai-bao-E6-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-6 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 234.272791
+    ℹ duration_ms 202.463458
 
 - eval: E7
   run_id: minted-cloud-sync-hong-phai-bao-E7-r1
   exit_code: 0
   baseline: n-a
   verifier: db/db-thu.sh
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    bash db/db-thu.sh oneinvest_suite_ht27 --chay node _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs
-    may-phu-xuat-xu: M5-2 phu-2
+    may-phu-xuat-xu: M5-3 phu-3
 
 - eval: E8
   run_id: minted-cloud-sync-hong-phai-bao-E8-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-8 ' scripts/cloud-sync-hong.test.mjs
-    duration_ms 9092.004125
+    ℹ duration_ms 10719.448625
 
 - eval: E9
   run_id: minted-cloud-sync-hong-phai-bao-E9-r1
   exit_code: 0
   baseline: n-a
   verifier: scripts/cloud-sync-hong.test.mjs
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
   output: |
-    node --test --test-name-pattern '^HT27-AC-9 ' scripts/cloud-sync-hong.test.mjs && node _acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs
-    HT27-AC-9b: đạt
+    ĐẠT lệnh --chi-cloud-sync từ worktree: thoát 0. HT27-AC-9b: đạt. Tests 2 pass, 0 fail.
+    Đuôi nhật ký: 364 lượt, 364 lượt có giờ, lượt hỏng 17 = đếm độc lập 17, chiều đỏ 0 lượt.
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-lint-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
+
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: minted-cloud-sync-hong-phai-bao-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  exit_code: 1
+  verified_at: 2026-12-20T19:22:17Z
+  ghi chú: lệnh này không gắn eval nào và thoát khác 0. Đuôi đầu ra cuối là bộ DTD (3 đạt, 0 hỏng) rồi dòng kết thúc báo lỗi; nguyên nhân chưa xác định từ đuôi, cần xem nhật ký đầy đủ. Hồ sơ đường nền (commit f35910e50) đã ghi app_ui đỏ sẵn trên commit gốc.
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-test_a-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-test_b-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
+
+- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: minted-cloud-sync-hong-phai-bao-SUITE-test_that-r1
+  exit_code: 1
+  verified_at: 2026-12-20T19:22:17Z
+  ghi chú: BLOCKED, không phải kết luận đỏ. Lệnh vượt thời lượng khai (long_running), trả __QUA_HAN, chưa có dòng kết thúc. Đuôi cho thấy máy phụ M5-3 dừng lượt nhưng không gửi báo cáo dừng. Cần chạy lại với thời lượng dài hơn.
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-test_lint_rules-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
   run_id: minted-cloud-sync-hong-phai-bao-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
   exit_code: 0
-  verified_at: 2026-12-20T16:02:31Z
-
-Lệnh suite không đạt hoặc không có kết quả (không gắn eval nào):
-
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-cloud-sync-hong-phai-bao-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  kết quả: đỏ. 1586 ca đạt, 1 ca đỏ, 25 bỏ qua. Ca đỏ là ON12-AC-5 (tests/ops-nhan-theo-context.test.tsx), báo «DB local cần ≥ 2 loại kiểm trong 7 ngày để phép đo có nghĩa» — phụ thuộc dữ liệu DB trên máy chạy, không thuộc tệp nào của hàng này. Cần người xác nhận.
-  verified_at: 2026-12-20T16:02:31Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-cloud-sync-hong-phai-bao-SUITE-test_that-r1
-  kết quả: không có kết quả. Chạy quá 31 phút, tệp đầu ra rỗng, tiến trình may-phu.mjs (pid 28932) còn sống. Đây là lý do BLOCKED.
-  verified_at: 2026-12-20T16:02:31Z
+  verified_at: 2026-12-20T19:22:17Z
 
 ## Known limits
 
@@ -176,23 +169,16 @@ Lệnh suite không đạt hoặc không có kết quả (không gắn eval nào
 
 ## Analyst
 
-none — không eval nào đo được là xanh ở cả hai phía; baseline không đo được cho cả chín eval (xem dưới).
+carried tu round 1 — baseline khong do lai round nay.
 
-Baseline khong do:
-- node --test --test-name-pattern '^HT27-AC-1 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-2 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-3 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-4 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-5 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-6 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- bash db/db-thu.sh oneinvest_suite_ht27 --chay node _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs: bo qua baseline: tep _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-8 ' scripts/cloud-sync-hong.test.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
-- node --test --test-name-pattern '^HT27-AC-9 ' scripts/cloud-sync-hong.test.mjs && node _acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs: bo qua baseline: tep scripts/cloud-sync-hong.test.mjs co o cay dang kiem nhung chua co o merge-base 94f2948783a0ba747c49ccac12808437ea566b38 — eval moi, chay tren code cu khong phan biet gi
+Eval không-phân-biệt: không có. Baseline của mọi eval ghi n-a vì round này không đo lại.
+
+Judge panels: không có panel nào được đề xuất cho round này.
 
 ## Variance
 
-none — mọi eval đều chạy một lần, không có eval nhiều lượt.
+none — mọi eval chạy một lần, không có eval nhiều lần chạy.
 
 ## Iterations
 
-Round 1: BLOCKED — lệnh suite pipeline_that chạy quá 31 phút không có kết quả (tiến trình pid 28932 còn sống); chín eval của hàng đều đạt; lệnh suite app_ui có một ca đỏ ON12-AC-5 phụ thuộc dữ liệu DB. Cần người kiểm tra tiến trình trên M5 rồi chạy lại.
+Round 1: chín eval tính năng E1-E9 đạt. BLOCKED vì lệnh suite pipeline_that vượt thời lượng khai (cần chạy lại với thời lượng dài hơn); lệnh suite app_ui thoát khác 0, không gắn eval, đã đỏ sẵn trên commit gốc theo hồ sơ đường nền.
