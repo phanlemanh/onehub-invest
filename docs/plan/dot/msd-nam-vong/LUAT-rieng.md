@@ -22,7 +22,12 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
 ### Máy, khoá, DB
 - Test chạm DB :5433 chỉ khi giữ khoá `s4`; không thì DB lượt trên M5 (`scripts/ci-test-local.mjs`). Lệnh dài hơn 60′ khởi
   bằng `nohup setsid`, nhật ký ở `~/.local/share/onehub/cham/`.
-- `may_phu` (chấm s4 trên M5) chưa bật trong đợt này; `ghim_lai_chi_dau_hang_gop` chưa bật (kit 3.10.0 chưa vá lỗ «dãy vừa gộp»).
+- `may_phu` (chấm s4 trên M5) chưa bật trong đợt này (cần lời riêng của Mạnh).
+- `ghim_lai_chi_dau_hang_gop` BẬT (bước 8 khoá 1, 20/12): đơn ghim lại chỉ được cấp cho dãy đứng đầu hàng gộp, ngay trước
+  lượt gộp. Kit 3.10.0 còn lỗ «dãy vừa gộp» (CHANGELOG 3.7.0, Ngoài-12/16 của DP10): `xin ghim-lai` của dãy không giữ khoá
+  merge và không có đơn merge bị từ chối «xin merge trước», kể cả khi muốn ghim lại chính hồ sơ vừa gộp. **Cách gỡ:** dãy
+  `xin merge` trước, rồi `xin ghim-lai` (đơn được nhận; bên cấp cho qua hồ sơ đã gộp); ghim xong thì `rut merge` nếu không
+  còn PR nào cần gộp. Vẫn kẹt thì `yeu-cau khac --chan` gọi tên lỗ này, giám sát cấp tay.
 - Cần migration mới → `yeu-cau khac --chan --noi-dung '{"tieu_de":"xin số migration","hang":"<mã>"}'`; không tự lấy số NNN.
 - DB local dùng chung với ZCode và launchd: không TRUNCATE/DROP bảng ngoài hàng mình.
 - SPL: nguồn gọi bằng mã S0x trong PR, commit, kênh. Tầng A không rời máy.
