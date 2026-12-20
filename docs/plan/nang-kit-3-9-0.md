@@ -62,3 +62,73 @@ ssh -i ~/.ssh/id_ed25519_m5 -o IdentitiesOnly=yes manhphan@10.77.77.2 'export PA
 bản nông, không mang thẻ; vì vậy Mac mini kiểm bằng bản clone đầy đủ `~/dev/delivery-loop`, còn M5 lấy thẻ trước khi kiểm.
 Lệnh `chuyen-kho.mjs --phien` (K6: phiên thật nạp đủ sáu gói mới, không gói cũ nào) chỉ đo được khi `.claude/settings.json`
 của kho đã đổi, nên nằm ở «Sau gộp».
+
+## Hồ sơ dùng đường kit cũ
+
+Hồ sơ đã ký (`signed-off` hay `machine-cleared`) có eval chạy một khoá lệnh mà HT65 đổi đường tới gói, chạy một trong sáu
+script HT65 đổi đường (AC-5), hoặc có `evals.yaml` ở merge-base trỏ thẳng đường kit cũ. Lúc ghi (20/12) có 49 hồ sơ.
+
+**Bước 6 không ghim lại hàng loạt: hồ sơ trong bảng chỉ ghim lại khi lưới trước-gộp của một PR sau gọi tên nó.** Lưới
+chỉ xét lại hồ sơ có tệp nằm trong diff của PR; hồ sơ không bị gọi tên thì giữ bằng chứng cũ. PR HT65 tự ghim lại đúng hai
+hồ sơ nó sửa `evals.yaml` (`can-cung-tieu-chi-gom-tin-suy-ra`, `bat-dieu-phoi-cap-du-an`), một làn M5 sau chữ ký Cổng Bằng chứng.
+
+Lệnh đo (chạy ở gốc kho, chỉ đọc; in mỗi dòng một hồ sơ):
+
+```text
+LENH-DO-DUONG-CU
+B=$(git merge-base HEAD origin/main)
+RE=$(grep -E '^ +[a-z0-9_]+:.*(delivery-loop/plugins/feature-loop|check-lo-trinh\.sh|design-floor-vung\.test|don-hex-tho\.test|ui-standards/acceptance|glossary/acceptance|scripts/design-floor/)' _acceptance/config.yaml | sed -E 's/^ +([a-z0-9_]+):.*/\1/' | sort -u | paste -sd'|' -)
+for c in $(grep -lE '^status: (signed-off|machine-cleared)' _acceptance/*/contract.md); do d=$(dirname "$c"); { grep -qE "cmd: +config:[a-z_.]+\.($RE) *$" "$d/evals.yaml" 2>/dev/null || git show "$B:$d/evals.yaml" 2>/dev/null | grep -q 'marketplaces/acceptance-gate-kit'; } && basename "$d"; done | sort
+```
+
+| Hồ sơ | Lý do |
+|---|---|
+| `anh-tren-the-gan-nhan` | lệnh config đổi đường |
+| `can-cung-tieu-chi-gom-tin-suy-ra` | evals.yaml trỏ thẳng đường cũ |
+| `can-cung-tieu-chi-toan-tap` | lệnh config đổi đường |
+| `can-gia-tot-loc-xep-hang` | lệnh config đổi đường |
+| `can-gia-tot-tren-invest` | lệnh config đổi đường |
+| `che-tim-bi-danh-viewer` | lệnh config đổi đường |
+| `compare-saved-trang-thai` | lệnh config đổi đường |
+| `danh-ba-nguoi-tren-ops` | lệnh config đổi đường |
+| `danh-sach-moi-gioi` | lệnh config đổi đường |
+| `don-clone-tam-design-floor` | script đổi đường |
+| `don-hex-tho` | lệnh config đổi đường, script đổi đường |
+| `dung-m2-song-song` | script đổi đường |
+| `gan-can-dinh-danh-duy-nhat` | lệnh config đổi đường |
+| `gan-nhan-theo-nhom-s03` | lệnh config đổi đường |
+| `ghep-anh-tren-the-gan-nhan` | lệnh config đổi đường |
+| `gia-tot-theo-vi-tri-invest` | lệnh config đổi đường |
+| `glossary-context` | script đổi đường |
+| `hang-gia-tren-trang-tin` | lệnh config đổi đường |
+| `ho-so-360-nguoi` | lệnh config đổi đường |
+| `khoang-gia-m2-suy-ra` | lệnh config đổi đường |
+| `lat-khai-o-can-gan` | lệnh config đổi đường |
+| `lb-ac-1-map-files-mot-nguon` | script đổi đường |
+| `listing-airdna-photos` | lệnh config đổi đường |
+| `listing-detail-product-detail-5` | lệnh config đổi đường |
+| `lo-trinh-2310` | script đổi đường |
+| `m2-ac10-so-cap-co-dinh` | script đổi đường |
+| `man-gan-nhan-mu` | lệnh config đổi đường |
+| `media-canonical-reso` | lệnh config đổi đường |
+| `nhan-du-an-thay-khu-do-thi-ops` | lệnh config đổi đường |
+| `nhan-gia-va-luu-loi-mang` | lệnh config đổi đường |
+| `noi-design-floor` | lệnh config đổi đường, script đổi đường |
+| `ops-duyet-hop-hang-muc` | lệnh config đổi đường |
+| `ops-duyet-nhip-va-chu` | lệnh config đổi đường |
+| `ops-review-khung-hang-cho` | lệnh config đổi đường |
+| `people-hien-so-goc` | lệnh config đổi đường |
+| `portal-deals-airdna` | lệnh config đổi đường |
+| `review-card-photos` | lệnh config đổi đường |
+| `so-cuoc-goi-ai` | lệnh config đổi đường |
+| `ten-du-an-tren-tin` | lệnh config đổi đường |
+| `thang-bac-moi-b0-b5` | lệnh config đổi đường |
+| `the-duyet-du-can-cu` | lệnh config đổi đường |
+| `the-duyet-hien-nguoi-dang` | lệnh config đổi đường |
+| `the-so-doc-gia-tri-song` | lệnh config đổi đường |
+| `trang-chi-tiet-tin` | lệnh config đổi đường |
+| `trang-chu-methodology` | lệnh config đổi đường |
+| `trang-danh-ba-chi-doc` | lệnh config đổi đường |
+| `trang-du-an-invest` | lệnh config đổi đường |
+| `ui-standards-reui` | script đổi đường |
+| `yield-dong-tien-von-vay` | lệnh config đổi đường |
