@@ -28,6 +28,12 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
   merge và không có đơn merge bị từ chối «xin merge trước», kể cả khi muốn ghim lại chính hồ sơ vừa gộp. **Cách gỡ:** dãy
   `xin merge` trước, rồi `xin ghim-lai` (đơn được nhận; bên cấp cho qua hồ sơ đã gộp); ghim xong thì `rut merge` nếu không
   còn PR nào cần gộp. Vẫn kẹt thì `yeu-cau khac --chan` gọi tên lỗ này, giám sát cấp tay.
+- **Máy phụ M5 BẬT** (Mạnh duyệt 20/12 ở thẻ khởi tạo, nguyên văn «bật may_phu (chấm s4 trên M5): có, cả ghim lại, đường nền
+  và s4»): đơn `ghim-lai`, `duong-nen`, `s4` có thể được cấp vào khe phụ; kit tự đẩy commit sang M5 và kéo kết quả về, thợ
+  không đổi lệnh. Với đơn `s4` ở khe phụ, chỉ bộ suite và eval khai `chay_rieng: true` chạy trên M5; eval song song chạy trên
+  Mac mini KHÔNG qua khoá `s4`. Vì vậy **mọi eval chạm DB** (`db-thu.sh`, `DATABASE_URL`, `psql`, `docker exec`,
+  `suite-neu-doi`) **phải khai `chay_rieng: true`** trong `evals.yaml` từ S2; giám sát soát ở thẻ Cổng 1. Khe phụ hỏng thì
+  lượt tự về Mac mini và chờ khoá như trước. Lượt chấm tay trên M5: hỏi giám sát trước, không chạy khi khe phụ có lượt.
 - Cần migration mới → `yeu-cau khac --chan --noi-dung '{"tieu_de":"xin số migration","hang":"<mã>"}'`; không tự lấy số NNN.
 - DB local dùng chung với ZCode và launchd: không TRUNCATE/DROP bảng ngoài hàng mình.
 - SPL: nguồn gọi bằng mã S0x trong PR, commit, kênh. Tầng A không rời máy.

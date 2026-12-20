@@ -52,5 +52,17 @@
     "cho_ban_giao_phut": 20,
     "cho_dat_lai_phut": 45
   },
-  "ghim_lai_chi_dau_hang_gop": true
+  "ghim_lai_chi_dau_hang_gop": true,
+  "may_phu": {
+    "ten": "M5",
+    "ssh": "m5",
+    "kho": "/Users/manhphan/dev/onehub-invest",
+    "lenh_chuan_bi": "bash scripts/dung-worktree-cham.sh . --khong-tsc",
+    "chet_phut": 15,
+    "loai": [
+      "ghim-lai",
+      "duong-nen",
+      "s4"
+    ]
+  }
 }
