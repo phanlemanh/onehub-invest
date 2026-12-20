@@ -11,7 +11,10 @@ import { buocNguonKho } from "../../../pipeline/lib/nguon-kho.mjs";
 
 const GOC = join(import.meta.dirname, "..", "..", "..");
 const URL_ = process.env.DATABASE_URL ?? "";
-if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(URL_)) { console.error("may-thu: DATABASE_URL phải là bản chép oneinvest_suite_*"); process.exit(2); }
+// E13 chạy cùng câu đếm trên DB thử oneinvest_nk2 của bản chạy ui-check, ghi bảng ra tệp NK2_RA (chỉ tên tệp, mặc định may-thu.md).
+if (!/\/oneinvest_(suite_[a-z0-9_]+|nk2)$/.test(URL_)) { console.error("may-thu: DATABASE_URL phải là bản chép oneinvest_suite_* hoặc oneinvest_nk2"); process.exit(2); }
+const RA = process.env.NK2_RA ?? "may-thu.md";
+if (!/^[a-z0-9-]+\.md$/.test(RA)) { console.error("may-thu: NK2_RA phải là tên tệp .md"); process.exit(2); }
 const CO_RUT_PHAN_TRAM = 5; // viết cứng: không mượn hằng của mã đang đo
 
 const c = new pg.Client({ connectionString: URL_ });
@@ -123,7 +126,7 @@ const md = [
   "",
 ].join("\n");
 mkdirSync(join(GOC, ".acceptance-runs/thuoc-van-hanh-nguon-kho"), { recursive: true });
-writeFileSync(join(GOC, ".acceptance-runs/thuoc-van-hanh-nguon-kho/may-thu.md"), md);
+writeFileSync(join(GOC, ".acceptance-runs/thuoc-van-hanh-nguon-kho", RA), md);
 console.log(md);
 await c.end();
 process.exit(loi.length ? 1 : 0);
