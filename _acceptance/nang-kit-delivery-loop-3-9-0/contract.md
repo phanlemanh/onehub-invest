@@ -5,9 +5,9 @@ slug: nang-kit-delivery-loop-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-20
 design_doc: docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md
 ---
 
@@ -31,7 +31,7 @@ minh, tránh lỗi bộ giải HT41), chấm trên M5. Không đổi sản phẩ
 - AC-3: Given `_acceptance/config.yaml`, When so với bản ở merge-base, Then không dòng nào còn chuỗi `marketplaces/acceptance-gate-kit` (cả trong `evals.yaml` của mọi hồ sơ), mỗi `evals.yaml` của hồ sơ đã ký mà nhánh chạm (ngoài hai hồ sơ của AC-7) chỉ đổi đúng chuỗi đường và có một dòng sổ `revisit` trỏ hồ sơ này, và thay đúng chuỗi `marketplaces/acceptance-gate-kit/feature-loop/` bằng `marketplaces/delivery-loop/plugins/feature-loop/` trên bản nền cho ra bản nhánh, trừ các khoá `ht65_*` mới của hồ sơ này.
 - AC-4: Given máy chấm đã cài chợ `delivery-loop` (bước 5), When chạy một lệnh design gate của config (khoá `executors.design.gate` trên một tệp giao diện sạch) và thước kho `check-lo-trinh.sh static` bước 6, Then design gate thoát 0 qua bộ giải ở bố cục mới, và bước «bản chép kit» (bước 6) so với gói 3.9.0 không báo tệp nào lệch.
 - AC-5: Given sáu script của kho từng trỏ kit cũ (`scripts/check-lo-trinh.sh`, `scripts/design-floor-vung.test.mjs`, `scripts/don-hex-tho.test.mjs`, `scripts/ui-standards/acceptance.mjs`, `scripts/glossary/acceptance.mjs`, `scripts/design-floor/test-helpers.mjs`), When quét `scripts/` và chạy `chuyen-kho.mjs`, Then K4 đạt, không tệp nào dưới `scripts/` còn chuỗi `acceptance-gate-kit` ngoài tệp chép của kit, và hai tệp test (`design-floor-vung.test.mjs`, `don-hex-tho.test.mjs`) xanh.
-- AC-6: Given K5 của `chuyen-kho.mjs`, When chạy trên đầu nhánh, Then mọi chỗ còn nhắc tên lệnh hay skill cũ nằm trong danh sách «lịch sử, giữ nguyên» của hồ sơ (`_acceptance/nang-kit-delivery-loop-3-9-0/lich-su-giu-nguyen.txt`, mỗi dòng `tệp:dòng`), mọi dòng danh sách thuộc tập lịch sử đã khai (`docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, `docs/plan/dot/dot0-cam-mau/**`, ROADMAP §3), và `AGENTS.md`, ROADMAP §0, ghi chú đầu `docs/plan/lo-trinh.json` dùng tên mới.
+- AC-6: Given K5 của `chuyen-kho.mjs`, When chạy trên đầu nhánh, Then mọi chỗ còn nhắc tên lệnh hay skill cũ nằm trong danh sách «lịch sử, giữ nguyên» của hồ sơ (`_acceptance/nang-kit-delivery-loop-3-9-0/lich-su-giu-nguyen.txt`, mỗi dòng `tệp:dòng`), mọi dòng danh sách thuộc tập lịch sử đã khai (`docs/research/**`, `docs/plan/nang-kit-2-34-0.md`, `docs/plan/dot/dot0-cam-mau/**`, ROADMAP §3), và `AGENTS.md`, ROADMAP §0, trường `ghi_chu` đầu `docs/plan/lo-trinh.json` dùng tên mới.
 - AC-7: Given hai hồ sơ đã ký hứa nội dung chợ cũ (`bat-dieu-phoi-cap-du-an` E1–E3, `lo-trinh-2310` E1) và lời Mạnh ở Hỏi-2, When đọc `evals.yaml` của chúng, Then các eval ấy được xử lý đúng theo lời Mạnh (khuyến nghị: `status: not-run` cùng `superseded_by: nang-kit-delivery-loop-3-9-0#AC-1`), mỗi hồ sơ có một dòng sổ `revisit` trỏ hồ sơ này, và `recheck-evidence.cjs` của 3.9.0 không báo VIOLATION cho hai hồ sơ.
 - AC-8: Given đầu nhánh, When chạy `bash scripts/pre-merge-check.sh . --base origin/main` (bản 3.9.0 đã chép) và `node scripts/product-map.mjs --root . --check`, Then lưới không in VIOLATION nào ngoài hồ sơ của chính vòng (lúc chấm hồ sơ này chưa ký, nên dòng của nó chỉ được là thiếu chữ ký hay verdict), và bản đồ báo khớp cả hai tệp. Sau chữ ký Cổng Bằng chứng, CI của PR chạy cùng lưới và phải ra `pre-merge-check: clean`.
 - AC-9: Given `docs/plan/nang-kit-3-9-0.md`, When chạy lệnh đo ghi trong mục «Danh sách bước 6», Then tập hồ sơ lệnh in trùng tập hồ sơ trong bảng của mục ấy, và mỗi hồ sơ trong bảng ghi lý do cũ. Lệnh đo là hợp của hai tập: hồ sơ đã ký mà lưới 3.9.0 (không `--base`, `stale_scope: paths`) báo cũ trên đầu nhánh nhưng không báo cũ trên `origin/main`, và hồ sơ đã ký có eval dùng một khoá lệnh đổi đường (AC-3) hay chạy một script đổi đường (AC-5).
