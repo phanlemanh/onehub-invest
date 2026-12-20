@@ -1,6 +1,6 @@
 {
   "dot": "msd-nam-vong",
-  "muc_tieu": "Năm vòng tự động hoá bắt đầu chạy: lượt chạy tra được bằng truy vấn, nguồn đo đúng bốn chuẩn, tin đổi giá vẫn là một tin, và danh bạ Người có trên Ops cloud",
+  "muc_tieu": "Năm vòng bắt đầu chạy trên dữ liệu thật: mọi lượt chạy job tra được bằng truy vấn và thấy được trên Ops, nguồn đo đúng chuẩn «tươi» và «đủ», đồng bộ cloud hỏng thì có người biết, tin đổi giá vẫn là một tin; mang theo danh bạ Người lên Ops cloud của lộ trình cũ",
   "day": [
     {
       "id": "LL",
@@ -26,6 +26,14 @@
       "id": "P3",
       "worktree": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/ng7-quy-trinh-moi-moi-gioi",
       "nghi": true
+    },
+    {
+      "id": "P4",
+      "worktree": "/CHUA-CO-WORKTREE/P4"
+    },
+    {
+      "id": "P5",
+      "worktree": "/CHUA-CO-WORKTREE/P5"
     }
   ],
   "hang": [
@@ -93,18 +101,17 @@
     {
       "ma": "BT5",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 2,
+      "day": "LL",
+      "uu_tien": 3,
       "sau": [
-        "HT27",
         "ZC29"
       ]
     },
     {
       "ma": "BT6",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 3,
+      "day": "LL",
+      "uu_tien": 4,
       "sau": [
         "BT5"
       ]
@@ -112,8 +119,8 @@
     {
       "ma": "BT6b",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 4,
+      "day": "LL",
+      "uu_tien": 5,
       "sau": [
         "BT6"
       ]
@@ -121,23 +128,23 @@
     {
       "ma": "FR1",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P2",
-      "uu_tien": 1
+      "day": "P1",
+      "uu_tien": 2,
+      "sau": [
+        "HT27"
+      ]
     },
     {
       "ma": "NK2",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 2,
-      "sau": [
-        "FR1"
-      ]
+      "uu_tien": 1
     },
     {
       "ma": "HT11",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 3,
+      "uu_tien": 2,
       "sau": [
         "NK2"
       ]
@@ -145,25 +152,37 @@
     {
       "ma": "HT7",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P2",
-      "uu_tien": 4,
+      "day": "P1",
+      "uu_tien": 3,
       "sau": [
-        "HT11"
+        "FR1"
       ]
     },
     {
       "ma": "VH3",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 5,
+      "uu_tien": 3,
       "sau": [
-        "HT7"
+        "HT11"
       ]
     },
     {
       "ma": "NG7",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P3",
+      "uu_tien": 1
+    },
+    {
+      "ma": "DO2",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P4",
+      "uu_tien": 1
+    },
+    {
+      "ma": "BT9",
+      "tep": "docs/plan/lo-trinh.json",
+      "day": "P5",
       "uu_tien": 1
     }
   ],
