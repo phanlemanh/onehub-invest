@@ -182,6 +182,14 @@ ký → gộp, rồi giờ máy. Mỗi khoá một PR, có số đo trước và
 | 5 | `suites_after_evals`, `eval_blank_env`, `chay_rieng`, `suite_long_running` | đo phút từng suite trước, rồi bật từng khoá | phút ký → gộp, số làn đỏ vì môi trường |
 | cuối | đổi tên hai khoá đổi tên ở 3.x | ghi cả hai tên cùng giá trị, một nhịp sau bỏ tên cũ | lưới không còn báo tên cũ |
 
+**Khoá 1 bật 20/12** (lời Mạnh «Bật các khoá bước 8 theo bảng», chuyển qua phiên HT65; giám sát phán): ghi trong gói đợt
+`docs/plan/dot/msd-nam-vong/dieu-phoi.config.json` và thư mục đợt đang nháp. Lỗ «dãy vừa gộp» chưa được kit vá ở 3.10.0
+(`lich.mjs`: bên cấp `xetGhimDauHang` cho qua hồ sơ đã gộp, bên xin `xetXinGhimLai` không xét); cách gỡ tay khai ở
+`LUAT-rieng.md` của đợt: xin merge trước rồi xin ghim lại. **Số trước** (đợt dot0-cam-mau, 23/10–20/12, commit `repin(`
+trong nhánh của mỗi PR gộp vào main): 232 lượt trên 417 PR = 0,56 lượt mỗi PR; 143 PR có ít nhất một lượt. Lệnh đo:
+`git log --first-parent --merges --since=2026-10-23 --until=2026-12-20T23:59 --format=%H origin/main`, rồi với mỗi
+merge đếm `git log --format=%s <m>^1..<m>^2 | grep -c '^repin('`. Số sau: đo cùng lệnh trên các PR gộp trong đợt MSD.
+
 Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): `may_phu` (chấm trên máy phụ), mọi khoá chạm quyền gộp,
 `suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`) có đường mở: sửa hai lỗi kit còn ở
 3.x (chồng vùng `db/**` với `**/*.sql`; dòng sổ máy mặc-ký mang `stage: gate1`), kho khai `governance/autonomy.yaml`, rồi Mạnh

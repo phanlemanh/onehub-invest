@@ -51,5 +51,6 @@
     "ban_giao_pct": 100,
     "cho_ban_giao_phut": 20,
     "cho_dat_lai_phut": 45
-  }
+  },
+  "ghim_lai_chi_dau_hang_gop": true
 }
