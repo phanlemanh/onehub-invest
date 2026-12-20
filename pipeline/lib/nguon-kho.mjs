@@ -72,7 +72,7 @@ export function tinhThe(nguon, lanThu = [], bangThieu = [], { dotBien } = {}) {
   const bienDong = gan && truoc ? { dong: gan.dong - truoc.dong, ti_le: truoc.dong ? Math.round(((gan.dong - truoc.dong) / truoc.dong) * 10000) / 10000 : null } : null;
 
   const canhBao = [];
-  const active = dotBien === "draft-la-active" ? nguon.status !== "retired" : nguon.status === "active";
+  const active = nguon.status === "active" || (dotBien === "draft-la-active" && nguon.status === "draft");
   if (active) {
     if (!bangKhai.length) canhBao.push({ ma: "chua-khai-bang-nap", muc: "vang", ly_do: "chưa khai bảng nạp trong sổ nguồn" });
     if (bangThieu.length) canhBao.push({ ma: "bang-thieu", muc: "do", ly_do: `bảng nạp không có trong DB: ${bangThieu.join(", ")}` });
@@ -126,9 +126,9 @@ export async function tinhNguonKho(client, { dotBien } = {}) {
 
 /** Soát tầng A: sổ tên nguồn rỗng → dừng; một chuỗi (khoá hay giá trị) trúng tên thật → ném `LO TEN NGUON`. */
 export async function chanLoNguonKho(client, the, { dotBien } = {}) {
+  if (dotBien === "bo-chan-lo") return;
   const so = await docSourceNameEntries(client);
   if (!so.length) throw new Error("LO TEN NGUON: source_registry không có tên nào để soát — không ghi");
-  if (dotBien === "bo-chan-lo") return;
   const cam = so.map((e) => ({ nhan: "TEN NGUON", chuoi: e.realName, wholeOnly: e.wholeOnly }));
   for (const t of the) chanLo(t.detail, cam);
 }
@@ -144,11 +144,16 @@ export async function ghiNguonKho(client, the, { now, ngay, dotBien }) {
   }
 }
 
+/** Đột biến nhận từ môi trường: chỉ «loi», còn lại bỏ. */
+export const dotBienMoiTruong = (env) => (env.NK2_DOT_BIEN === "loi" ? "loi" : undefined);
+
 /**
  * Bước đầy đủ. `client` có → chạy trong giao dịch của người gọi (test); vắng → client + giao dịch riêng, khoá tư vấn
  * `hashtext('nguon-kho')`, `write` thì COMMIT, không thì ROLLBACK. Lỗi ném ra — người gọi trong job đổi thành JOB WARN.
+ * Đột biến của thước chỉ đi qua tham số `dotBien` (test truyền); biến môi trường NK2_DOT_BIEN chỉ nhận đúng «loi» (ép lỗi
+ * để thước AC-6 chạy job thật) — mọi giá trị khác bị bỏ, để job thật không bao giờ tắt chanLo hay xoá lịch sử.
  */
-export async function buocNguonKho({ client = null, write = false, env = process.env, now = dongHo(env), dotBien = env.NK2_DOT_BIEN } = {}) {
+export async function buocNguonKho({ client = null, write = false, env = process.env, now = dongHo(env), dotBien = dotBienMoiTruong(env) } = {}) {
   if (dotBien === "loi") throw new Error("đột biến NK2_DOT_BIEN=loi — ép lỗi bước nguồn kho");
   const ngay = ngayDo(now, { dotBien });
   const rieng = !client;

@@ -1,7 +1,7 @@
 // nguon-kho.test.mjs — NK2 thước vận hành nguồn kho, ca thuần (không DB): _acceptance/thuoc-van-hanh-nguon-kho E3 (AC-3), E5 (AC-4).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gomLanThu, ngayDo, tinhThe, xepThe } from "../lib/nguon-kho.mjs";
+import { dotBienMoiTruong, gomLanThu, ngayDo, tinhThe, xepThe } from "../lib/nguon-kho.mjs";
 
 const lan = (dong, luc, bang = "stg_a") => ({ snapshot_id: `snap-${luc}`, luc, theo_bang: { [bang]: dong }, dong });
 const nguon = (status, stg_tables = ["stg_a", "stg_b"]) => ({ code: "K91", status, stg_tables });
@@ -69,4 +69,8 @@ test("NK2-AC-7 xếp thẻ đỏ → vàng → đạt → mờ, rồi theo mã",
 test("NK2-AC-1 ngày của dòng là ngày giờ VN: 18:30Z ngày 20 → ngày 21; đột biến UTC → ngày 20", () => {
   const t = new Date("2026-12-20T18:30:00Z");
   assert.deepEqual([ngayDo(t), ngayDo(t, { dotBien: "ngay-utc" })], ["2026-12-21", "2026-12-20"]);
+});
+test("NK2-AC-5 biến môi trường chỉ mở đột biến «loi»; mọi đột biến khác của thước không lọt vào job thật", () => {
+  const ca = ["loi", "bo-chan-lo", "snapshot-vao-detail", "bo-dieu-kien-ngay", "ngay-utc", "draft-la-active", "nguong-10", undefined];
+  assert.deepEqual(ca.map((v) => dotBienMoiTruong({ NK2_DOT_BIEN: v })), ["loi", undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
 });

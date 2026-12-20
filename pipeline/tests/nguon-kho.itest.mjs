@@ -129,8 +129,10 @@ test("NK2-AC-2 ba lần thu trên hai bảng: lần gần, lần trước, biế
     const { rows: [bo] } = await c.query("SELECT count(*)::int AS n FROM nk2_t_a");
     assert.notEqual(bo.n, d.tong_dong, "NK2-AC-2 đối chứng: đếm thiếu một bảng phải lệch (khoá tong_dong)");
     // Snapshot thiếu giờ: có mặt trong số lần thu, luc null, không thành lần gần.
-    const { rows: [n0] } = await c.query("SELECT count(*)::int AS n FROM nk2_t_a WHERE snapshot_id = 'nk2-s0-khong-gio'");
-    assert.ok(n0.n > 0 && d.lan_gan.luc !== null, "NK2-AC-2 snapshot thiếu giờ không chiếm lần gần");
+    // Lần thiếu giờ được đếm (lan_thu 3, dòng của nó vào tong_dong) mà không thành lần gần hay lần trước: cả hai mang giờ
+    // của hai snapshot có airbnb_snapshots — xếp nó là mới nhất thì lan_gan.luc thành null và ca này đỏ.
+    const { rows: [gio] } = await c.query("SELECT array_agg(collected_at ORDER BY collected_at DESC) AS g FROM airbnb_snapshots WHERE source = 'nk2-thu'");
+    assert.deepEqual([d.lan_gan.luc, d.lan_truoc.luc], gio.g.map((x) => new Date(x).toISOString()), "NK2-AC-2 lần thiếu giờ không chiếm lần gần, lần trước");
   });
 });
 
@@ -188,14 +190,25 @@ test("NK2-AC-5 snapshot_id mang tên thật không vào detail; tên thật tron
     await buocNguonKho({ client: c, write: true, dotBien: "bo-chan-lo" });
     assert.equal((await dongKho()).length, 1, "NK2-AC-5 đột biến bỏ chanLo phải ghi được (ca chặn ở trên bắt đột biến)");
   });
-  // Sổ nguồn không tên nào → dừng, không ghi.
+  // Sổ nguồn không tên nào → job thật dừng, in JOB WARN, không ghi. Sổ rỗng được COMMIT (job chạy tiến trình riêng) rồi
+  // trả lại tên từ bảng tạm của phiên này; đối chứng cùng sổ rỗng mà bỏ chanLo thì ghi được — phép đếm 0 ở trên đỏ được.
   await nen();
   await nguon("K91", "active", ["nk2_t_a"]);
-  await trongGiaoDich(async () => {
+  await lanThu("nk2-s1", "2026-12-01T00:00:00Z", { nk2_t_a: 2 });
+  await c.query("CREATE TEMP TABLE nk2_so_luu AS SELECT code, real_name, source_ids FROM source_registry");
+  try {
     await c.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}'");
-    await assert.rejects(buocNguonKho({ client: c, write: true }), /LO TEN NGUON/, "NK2-AC-5 sổ rỗng phải dừng");
-  });
-  assert.equal((await dongKho()).length, 0, "NK2-AC-5 sổ rỗng: không ghi");
+    const rong = job();
+    assert.match(rong.stderr, /JOB WARN \[nguon-kho\].*LO TEN NGUON/, `NK2-AC-5 sổ rỗng: stderr phải có JOB WARN [nguon-kho]: ${rong.stderr}`);
+    assert.equal((await dongKho()).length, 0, "NK2-AC-5 sổ rỗng: không dòng kho-luot-thu nào được ghi");
+    await trongGiaoDich(async () => {
+      await buocNguonKho({ client: c, write: true, dotBien: "bo-chan-lo" });
+      assert.equal((await dongKho()).length, 1, "NK2-AC-5 đối chứng sổ rỗng: bỏ chanLo thì ghi được");
+    });
+  } finally {
+    await c.query("UPDATE source_registry s SET real_name = l.real_name, source_ids = l.source_ids FROM nk2_so_luu l WHERE l.code = s.code");
+    await c.query("DROP TABLE nk2_so_luu");
+  }
 });
 
 test("NK2-AC-6 bước lỗi chỉ JOB WARN: mã thoát và dòng do3-* như lượt lành; DB thiếu 086 vẫn đo; không --write không ghi", async () => {
