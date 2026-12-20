@@ -1,0 +1,155 @@
+# Tờ áp — NG5 danh bạ Người lên cloud
+
+Chạy SAU khi PR gộp, từ checkout chính ở `main`, theo đúng thứ tự dưới. Mỗi bước có năm thứ: lệnh áp, số chạy thử, sao lưu trước,
+cách lùi, lệnh kiểm sau. Lệch số thì dừng và báo, không tự sửa cho khớp. Không in tên người, SĐT hay tên nguồn thật ở bước nào — chỉ số
+đếm và mã S0x.
+
+| Bước | Việc | Lời cần có |
+|---|---|---|
+| 1 | Máy thu: migration 177 (view `party_aliases`) | chữ ký Cổng Bằng chứng (áp lên DB máy thu) |
+| 2 | Cloud: DDL sáu bảng Người + cột `sale_offers.originating_system_key` + nhãn `ref_lookup` | **lời riêng của Mạnh** — DDL cloud |
+| 3 | Cloud: quyền `sync_swap` trên sáu bảng | **lời riêng của Mạnh** — quyền role trên cloud |
+| 4 | Lượt sync thật đầu tiên chở sáu bảng Người | **lời riêng của Mạnh** — ghi dữ liệu cloud (lượt đẩy đầu) |
+
+Thứ tự: bước 1 trước bước 4 (máy thu chưa có view thì lượt sync bỏ qua `party_aliases` với một dòng nêu
+`db/migrations/177_party_aliases.sql`, năm bảng kia vẫn lên). Bước 2, 3 trước bước 4 (chưa có bảng cloud thì sync bỏ qua sáu bảng, mỗi
+bảng một dòng nêu tệp DDL — `BANG_TUY_CHON`). Bản app gộp cùng PR này: trước bước 2, `/ops/people` trên cloud vẫn hiện «Chỉ ở máy thu»
+(component giữ kiểm `localOnlyTable("parties")`), không lỗi.
+
+**Cỡ và chỗ trống.** Cỡ dự kiến trên cloud, kể cả chỉ mục, ước bằng `pg_total_relation_size` của bảng máy thu nhân tỉ lệ dòng gửi /
+dòng máy thu (cột cuối bảng số chạy thử bước 4): khoảng **149 MB** đo 20/12. Trước bước 2, đọc chỗ trống của gói
+Supabase (Dashboard → Settings → Usage, «Database size» so hạn mức gói) và ghi cạnh số dự kiến.
+**Ngưỡng dừng: cỡ dự kiến > nửa chỗ trống thì dừng, hỏi Mạnh** (không áp bước 2).
+
+## Bước 1 — Máy thu: migration 177
+
+**Lệnh áp.**
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/177_party_aliases.sql
+```
+
+**Số chạy thử.** E1 (`pipeline/tests/danh-ba-nguoi-len-cloud.itest.mjs`) áp tệp hai lần trên DB lượt chép DB máy thu: danh mục lược đồ
+và băm nội dung bốn bảng danh bạ không đổi; view ra đúng 7 cột; ma trận 80 ô (5 loại khoá × 4 loại bí danh × S03/S06 × sống/nghỉ)
+chỉ giữ ô `pty_` × (`ten`, `tai_khoan_nguon`, `sdt`); tệp lùi đưa danh mục về như trước. Số dòng view trên bản chép: bảng ở bước 4.
+
+**Sao lưu trước.** 177 chỉ tạo một view, không đổi dữ liệu. Ghi lại danh mục view hiện có:
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c \
+  "SELECT count(*) FROM pg_views WHERE schemaname = 'public'" > ~/.oneinvest/ng5-truoc-177.txt
+```
+
+**Cách lùi.** Áp tệp lùi (một dòng `DROP VIEW IF EXISTS party_aliases;`):
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/lui/177_party_aliases.sql
+```
+
+**Lệnh kiểm sau.**
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c \
+  "SELECT (SELECT count(*) FROM pg_views WHERE schemaname = 'public'),
+          (SELECT count(*) FROM party_aliases),
+          (SELECT count(*) FROM party_aliases WHERE object_key NOT LIKE 'pty\_%' OR kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt'))"
+```
+
+Ba số: số view bằng số đã ghi cộng 1; số dòng view bằng dòng «party_aliases (máy thu, mọi dòng)» của bảng bước 4 (lệch quá 1 % thì
+dừng); số thứ ba = 0.
+
+## Bước 2 — Cloud: DDL sáu bảng (lời riêng của Mạnh)
+
+**Lệnh áp** — tệp `docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql` (`DDL_NGUOI`) qua Management API, khoá ở
+`~/.oneinvest/cloud.env`, không in khoá:
+
+```bash
+node -e 'import("./pipeline/sync-cloud.mjs").then(async (m) => { const fs = await import("node:fs"); const t = fs.readFileSync(process.env.HOME + "/.oneinvest/cloud.env", "utf8").match(/SUPABASE_MGMT_TOKEN=(.*)/)[1].trim(); await m.mgmtExec(t)(fs.readFileSync(m.DDL_NGUOI, "utf8")); console.log("đã áp"); })'
+```
+
+**Số chạy thử.** E5 (`pipeline/tests/danh-ba-nguoi-ddl.itest.mjs`) áp tệp hai lần liền trên lược đồ thử giả cloud: cột sáu bảng bằng
+đúng `CLOUD_ALLOW`, kiểu như máy thu, khoá chính như máy thu, không khoá ngoại, anon/authenticated không đọc được, năm câu đọc đi qua
+chỉ mục, mọi nhãn `ref_lookup` mà `people*.ts` đọc có mặt, áp lại không nhân nhãn và không tạo quan hệ mới.
+
+**Sao lưu trước.** Sáu bảng chưa có trên cloud. Chụp cùng cách gọi, lưu ở scratchpad của phiên áp:
+
+```sql
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN
+  ('parties', 'party_aliases', 'party_roles', 'party_contacts', 'party_activity_stats', 'party_activity_weeks');   -- phải rỗng
+SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'sale_offers'
+  AND column_name = 'originating_system_key';                                                                      -- phải rỗng
+SELECT lookup_name, count(*) FROM ref_lookup WHERE lookup_name IN ('registry_status', 'alias_kind', 'assertion_method',
+  'evidence_tier', 'registry_event_kind', 'contact_kind') GROUP BY 1 ORDER BY 1;                                   -- ghi lại
+```
+
+**Cách lùi.** Dòng đầu tệp DDL:
+
+```sql
+DROP TABLE IF EXISTS parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks;
+DROP INDEX IF EXISTS sale_offers_nguon_khoa_idx;
+ALTER TABLE sale_offers DROP COLUMN IF EXISTS originating_system_key;
+```
+
+Nhãn `ref_lookup` thêm mới (so số đã ghi ở «Sao lưu trước») để lại — vô hại, không bảng nào khác đọc chúng. Sau khi xoá, lượt sync bỏ qua
+sáu bảng (`BANG_TUY_CHON`); `sale_offers` lên như trước (sync chỉ gửi cột cloud có).
+
+**Lệnh kiểm sau.**
+
+```bash
+node pipeline/sync-cloud.mjs --kiem-anon      # anon/authenticated không đọc được bảng nào mới
+```
+
+Cùng Management API: sáu bảng có mặt, `sale_offers.originating_system_key` có mặt, đếm nhãn sáu tên = 24 dòng.
+
+## Bước 3 — Cloud: quyền `sync_swap` (lời riêng của Mạnh)
+
+**Lệnh áp:** như bước 2, tệp `docs/ops/cloud-grant-2026-12-20-danh-ba-nguoi-sync-swap.sql` (SELECT, INSERT, DELETE trên sáu bảng, khi
+role có mặt).
+
+**Số chạy thử.** E5 áp tệp hai lần liền không lỗi; cùng khuôn DN4 (`docs/ops/cloud-grant-2026-12-16-danh-ba-api-sync-swap.sql`).
+
+**Sao lưu trước.** `SELECT table_name, privilege_type FROM information_schema.role_table_grants WHERE grantee = 'sync_swap' AND
+table_name IN ('parties', 'party_aliases', 'party_roles', 'party_contacts', 'party_activity_stats', 'party_activity_weeks')` — phải rỗng.
+
+**Cách lùi.** `REVOKE ALL ON parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks FROM sync_swap;`
+
+**Lệnh kiểm sau.** Cùng câu ở «Sao lưu trước»: đúng 18 dòng (sáu bảng × SELECT, INSERT, DELETE), không UPDATE.
+
+## Bước 4 — Lượt sync thật đầu tiên (lời riêng của Mạnh)
+
+**Lệnh áp.** Chạy khô trước trên máy thu (không gọi cloud): `node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho` (E7) — số dòng gửi
+mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm. Rồi lượt `cloud-sync` kế của launchd tự chép sáu bảng; chạy tay thì
+`node pipeline/sync-cloud.mjs`.
+
+**Số chạy thử.** Đếm trên bản chép DB máy thu ở M5 (DB lượt `db/db-thu.sh`, 20/12), sau khi áp 177:
+
+| Bảng | Dòng gửi | Dòng máy thu | `pg_total_relation_size` máy thu | Cỡ cloud ước (theo tỉ lệ dòng) |
+|---|---:|---:|---:|---:|
+| `parties` | 62.622 | 62.622 | 8,6 MB | 8,6 MB |
+| `party_aliases` (máy thu: `registry_aliases`, mọi dòng) | 108.021 | 534.768 | 138,8 MB | 28,1 MB |
+| `party_roles` | 210.141 | 210.141 | 73,2 MB | 73,2 MB |
+| `party_contacts` | 880 | 880 | 0,6 MB | 0,6 MB |
+| `party_activity_stats` | 46.733 | 46.733 | 23,9 MB | 23,9 MB |
+| `party_activity_weeks` | 80.870 | 80.870 | 14,3 MB | 14,3 MB |
+| **Cộng** | **509.267** | | | **≈ 148,7 MB** |
+
+Bí danh gửi theo loại × nguồn: `ten` S03 1.459 · S05 32 · S06 45.147; `tai_khoan_nguon` S05 16 · S06 44.622 (S03 1.237 dòng ở lại máy);
+`sdt` S03 839 · S05 21 · S06 15.885. Liên hệ: 880 dòng, đều `sdt` (bản chép chưa có dòng `chat_profile`).
+
+Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon` của S03. Số chính xác của lượt khô ghi vào `evidence-report.md` ở
+Cổng Bằng chứng (E7).
+
+**Sao lưu trước.** Sáu bảng cloud rỗng (bước 2). Chụp số dòng `sale_offers` cloud trước lượt (cột mới chỉ thêm giá trị, không đổi số dòng).
+
+**Cách lùi.** Cloud: `TRUNCATE parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks;` rồi bỏ sáu
+tên khỏi `FILL` (PR lùi) — nếu không, lượt kế chép lại. Dừng gấp không cần PR: lùi bước 2 (sync bỏ qua bảng vắng).
+
+**Lệnh kiểm sau.**
+
+```bash
+node pipeline/sync-cloud.mjs --kiem-anon
+node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai phía cùng giờ, leakGate 0
+```
+
+Đích: đếm người theo nguồn × trạng thái, bí danh theo loại, vai, liên hệ ở hai phía lệch không quá số dòng mới giữa hai lần đọc;
+`leakGate` 0 vi phạm (gồm vế NG5: không cột cấm, không liên hệ khác `sdt`, không mã tài khoản S03, không khoá json cấm).

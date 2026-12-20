@@ -287,9 +287,11 @@ async function cloudLuocDo() {
   return { S, exec };
 }
 let CL;
+/** Mở giao dịch với search_path là lược đồ cloud thử: câu dò không ghi lược đồ (to_regclass('t')) cũng nhìn đúng «cloud». */
+const batDau = async () => { await c.query("BEGIN"); await c.query(`SET LOCAL search_path TO ${CL.S}`); };
 async function caCloud(cay) {
   CL ??= await cloudLuocDo();
-  await c.query("BEGIN");
+  await batDau();
   try {
     if (cay) await cay(CL.S);
     return await piiColumnLeaks(CL.exec);
@@ -332,7 +334,7 @@ test("NG5-AC-4/h: has_zalo, zalo_display_name, khoá post_ids → 0 vi phạm", 
 
 test("NG5-AC-4/f: một dòng registry_aliases trên cloud → leakGate thêm đúng một vi phạm", coDb, async () => {
   CL ??= await cloudLuocDo();
-  await c.query("BEGIN");
+  await batDau();
   try {
     const nen = await leakGate(CL.exec); // nền của lược đồ thử (DB lượt không có role anon → một dòng cố định)
     await c.query(`CREATE TABLE ${CL.S}.registry_aliases AS SELECT * FROM public.registry_aliases LIMIT 1`);
@@ -359,7 +361,7 @@ test("NG5-AC-4/chieu-do: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → c
   try {
     const { piiColumnLeaks: piiDotBien } = await import(tep.href);
     CL ??= await cloudLuocDo();
-    await c.query("BEGIN");
+    await batDau();
     let leaks;
     try {
       await c.query(`ALTER TABLE ${CL.S}.market_metrics ADD COLUMN birth_date date`);
