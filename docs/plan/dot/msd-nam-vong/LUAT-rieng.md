@@ -6,12 +6,29 @@ Gốc đợt: ROADMAP §3 mục 78–80; bản mục tiêu `docs/plan/muc-tieu-t
 
 | Dãy | Hàng (thứ tự) | Mốc | Ghi chú |
 |---|---|---|---|
-| LL | HT68 → ZC29 | MSD2 | HT68 sửa ca chập chờn rồi mới ghim lại ZC29; ZC29 đứng trên BT5 |
-| N1 | NG5 | MSD6 | đã qua Cổng 1.5; ghi cloud cần lời riêng của Mạnh |
-| U1 | GT6 → VH7 → VH5 | MSD3 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
-| P1 | HT27 → BT5 → BT6 → BT6b | MSD5, MSD3 | BT5 chờ ZC29 gộp |
-| P2 | NK2 → HT11 → FR1 → HT7 → VH3 | MSD1, MSD5 | chuẩn «tươi», «đủ» của vòng thu |
-| P3 | NG7 | MSD6 | nghỉ tới khi Mạnh trả lời ở thẻ khởi tạo |
+| LL | HT68 → ZC29 → BT5 → BT6 → BT6b | MSD3, MSD5 | **Đường găng của đợt.** ZC29 là gốc sổ lượt chạy; BT5, BT6, BT6b cần cửa sổ 7 ngày log có giờ |
+| P1 | HT27 → FR1 → HT7 | MSD5, MSD1 | ba hàng cùng chạm check-freshness, đi tuần tự trong một dãy |
+| P2 | NK2 → HT11 → VH3 | MSD1, MSD5 | chuẩn «đủ» của nguồn kho, hết đỏ giả, Ops cloud hiện S03 «Đứt» |
+| U1 | GT6 → VH7 → VH5 → VH18 | MSD3, MSD5 | GT6 soát lại kế hoạch trước S3 (GT5 gộp #802, công tắc `gom-tin:hai-tang` vẫn tắt) |
+| N1 | NG5 | (MSB) | hàng mang theo của lộ trình cũ, không tính vào thước MSD; ghi cloud cần lời riêng của Mạnh |
+| P3 | NG7 | (MSB) | nghỉ theo thẻ khởi tạo |
+
+**Cấu trúc lại 20/12** (Mạnh gõ «Báo GS tạm dừng để cấu trúc lại các dãy đảm bảo vừa giải quyết được mục đích, mục tiêu vẫn tiếp
+tục các hạng mục trong lộ trình cũ»; căn cứ bản chốt mục đích, mục tiêu, deliverable của đợt). Hàng đang dở không dừng; chỉ
+đổi dãy và thứ tự hàng kế. Không dùng pha `tam-dung` vì pha ấy chặn mọi lượt cấp khoá, kể cả khoá chấm của HT68 trên đường găng.
+
+**Thước xong đợt** (đo trên dữ liệu thật máy thu, không đếm PR gộp):
+
+| # | Thước | Hiện tại | Đích | Hàng |
+|---|---|---|---|---|
+| 1 | Lượt chạy job tra được bằng truy vấn (số 1 của ADR-0020) | 0% | 100% lượt của mọi job, 7 ngày | ZC29 → BT5 → BT6 |
+| 2 | Số nguồn có lượt chạy 7 ngày trên trang Thu thập của Ops | 0 | mọi nguồn đang thu | BT6b |
+| 3 | Số nguồn báo sai trạng thái «tươi»; số nguồn kho chưa có thẻ «đủ» | chưa đếm | 0; 0 | FR1, NK2, HT11, HT7, VH3 |
+| 4 | Đồng bộ cloud hỏng N lượt liền thì check-freshness đỏ và có issue | không | có, tự đóng khi xanh | HT27, VH18, VH5 |
+| 5 | Số mã căn S03 cùng người mà nhiều tin | 47 (audit 09–10/11) | 0, hoặc mỗi ca còn lại có lý do | GT6 (đo sau khi bật công tắc) |
+
+Ngoài đợt, chưa có hàng: mốc MSD4 (vòng học) và chặng «lên cloud» 22–45′ của MSD2. Hàng làn thu cho MSD1 (BT3, BT21, BT13) đi
+qua điều phối liên làn.
 
 ### Trước S1 (mọi thợ)
 1. Đọc hàng ở `docs/plan/lo-trinh.json` (câu giao, `bat_khi`, `vi_sao`, `vung`), ghi chú mốc MSD của hàng, `AGENTS.md`

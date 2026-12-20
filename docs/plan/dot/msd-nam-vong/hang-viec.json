@@ -1,6 +1,6 @@
 {
   "dot": "msd-nam-vong",
-  "muc_tieu": "Năm vòng tự động hoá bắt đầu chạy: lượt chạy tra được bằng truy vấn, nguồn đo đúng bốn chuẩn, tin đổi giá vẫn là một tin, và danh bạ Người có trên Ops cloud",
+  "muc_tieu": "Năm vòng bắt đầu chạy trên dữ liệu thật: mọi lượt chạy job tra được bằng truy vấn và thấy được trên Ops, nguồn đo đúng chuẩn «tươi» và «đủ», đồng bộ cloud hỏng thì có người biết, tin đổi giá vẫn là một tin; mang theo danh bạ Người lên Ops cloud của lộ trình cũ",
   "day": [
     {
       "id": "LL",
@@ -83,18 +83,17 @@
     {
       "ma": "BT5",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 2,
+      "day": "LL",
+      "uu_tien": 3,
       "sau": [
-        "HT27",
         "ZC29"
       ]
     },
     {
       "ma": "BT6",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 3,
+      "day": "LL",
+      "uu_tien": 4,
       "sau": [
         "BT5"
       ]
@@ -102,8 +101,8 @@
     {
       "ma": "BT6b",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P1",
-      "uu_tien": 4,
+      "day": "LL",
+      "uu_tien": 5,
       "sau": [
         "BT6"
       ]
@@ -111,11 +110,10 @@
     {
       "ma": "FR1",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P2",
-      "uu_tien": 3,
+      "day": "P1",
+      "uu_tien": 2,
       "sau": [
-        "HT27",
-        "HT11"
+        "HT27"
       ]
     },
     {
@@ -136,8 +134,8 @@
     {
       "ma": "HT7",
       "tep": "docs/plan/lo-trinh.json",
-      "day": "P2",
-      "uu_tien": 4,
+      "day": "P1",
+      "uu_tien": 3,
       "sau": [
         "FR1"
       ]
@@ -146,9 +144,9 @@
       "ma": "VH3",
       "tep": "docs/plan/lo-trinh.json",
       "day": "P2",
-      "uu_tien": 5,
+      "uu_tien": 3,
       "sau": [
-        "HT7"
+        "HT11"
       ]
     },
     {
