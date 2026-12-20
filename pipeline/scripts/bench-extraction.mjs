@@ -3,14 +3,18 @@
  * bench-extraction.mjs — C2 DQO: đo chất lượng extractor trên zalo-mock
  * CÓ ground truth (meta.gt) — lợi thế độc nhất của mock (ROADMAP G1).
  *
- * Chạy:  node pipeline/scripts/bench-extraction.mjs
- * Env:   OLLAMA_URL (tùy chọn — OpenAI-compatible /v1/chat/completions),
- *        OLLAMA_MODEL (default qwen2.5:27b), DATABASE_URL.
+ * Chạy:  node pipeline/scripts/bench-extraction.mjs [--llm] [--tran-usd <USD>]
+ * Env:   DATABASE_URL, SNAPSHOT_ROOT, BENCH_LIMIT (>0: chỉ N item đầu).
  *
  * Kết quả: F1 per field cho extractor 'regex' (parsePost của transform) và
- * 'llm' (nếu có OLLAMA_URL). Ghi dq_check_results(check_name='extraction-
+ * 'llm' (chỉ khi có --llm). Ghi dq_check_results(check_name='extraction-
  * quality'). Regex: pass khi F1 field-avg >= 0.8 (ngưỡng coverage G1);
  * llm: informational (pass/skip, chưa làm gate).
+ *
+ * Nhánh llm đi qua cửa agent (BT9 mot-cua-goi-model, ADR-0020 điều 1) — việc
+ * «bench-extraction» của agent/config/model-agent.json giữ model, đường gọi và
+ * trần tiền (tran_usd, --tran-usd đổi cho lượt này); cửa ghi một dòng ai_calls
+ * mỗi lời gọi. Model máy (Ollama) đã bỏ từ MH1 (21/11) nên nhánh cũ không còn.
  *
  * F1 per field = 2PR/(P+R) trên cặp (gt, predicted) — đúng khi bằng nhau
  * (kể cả cùng null), miss khi lệch. items không có meta.gt bị loại khỏi
@@ -21,6 +25,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
 import { parsePost, matchPhuong } from "../transform-zalo.mjs";
+import { moCuaAgent } from "../lib/cua-agent.mjs";
 
 const FIELDS = ["kind", "priceVnd", "pricePerm2Vnd", "areaM2", "bedrooms", "phuong"];
 const THRESHOLD = 0.8;
@@ -147,46 +152,47 @@ const regexF1 = f1ByField((text) => predictRegex(text));
 const regexAvg = show("regex", regexF1);
 await record(client, "regex", regexF1, regexAvg, regexAvg >= THRESHOLD ? "pass" : "fail");
 
-// ---- LLM (tùy chọn) ----
-const ollama = process.env.OLLAMA_URL;
-if (ollama) {
-  const model = process.env.OLLAMA_MODEL ?? "qwen2.5:27b";
-  const PROMPT = (text) =>
+// ---- LLM (tùy chọn, qua cửa agent) ----
+const argv = process.argv.slice(2);
+const iTran = argv.indexOf("--tran-usd");
+const tranUsd = iTran >= 0 ? Number(argv[iTran + 1]) : undefined;
+if (tranUsd !== undefined && !(Number.isFinite(tranUsd) && tranUsd >= 0)) {
+  console.error("bench: --tran-usd phải là số không âm");
+  process.exit(2);
+}
+if (argv.includes("--llm")) {
+  const SYSTEM =
     `Trích xuất từ tin rao bất động sản tiếng Việt, trả JSON đúng schema (null khi không có):\n` +
     `{"kind":"sale"|"rent_lt","priceVnd":số VND|null,"pricePerm2Vnd":số|null,"areaM2":số|null,"bedrooms":số|null,"phuong":tên phường|null}\n` +
-    `Lưu ý: "2.9 tỷ"=2900000000 (chấm thập phân); "45tr/m²"=45000000 VND/m²; "8tr/tháng" là thuê.\nTin: """${text}"""`;
+    `Lưu ý: "2.9 tỷ"=2900000000 (chấm thập phân); "45tr/m²"=45000000 VND/m²; "8tr/tháng" là thuê.`;
+  const DUNG = new Set(["het-tien", "khoa", "het-tran", "cau-hinh", "chet"]); // lớp làm mọi lời sau cũng hỏng
+  const cua = await moCuaAgent({ viec: "bench-extraction", tranUsd, maxTokens: 800 });
+  console.log(`llm: qua cửa agent — model ${cua.model}, trần ${cua.tranUsd} USD`);
   const preds = [];
   let llmFail = 0;
-  for (const it of sample) {
-    try {
-      const res = await fetch(`${ollama}/v1/chat/completions`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: PROMPT(it.payload.text) }],
-          temperature: 0,
-          reasoning_effort: process.env.BENCH_REASONING ?? "low", // xhigh: +10x thời gian, extraction không cần
-          max_tokens: 800,
-        }),
-      });
-      const j = await res.json();
-      const raw = j.choices?.[0]?.message?.content ?? "";
-      const m = raw.match(/\{[\s\S]*\}/);
-      const p = m ? JSON.parse(m[0]) : {};
-      preds.push({
-        kind: p.kind ?? null,
-        priceVnd: typeof p.priceVnd === "number" ? p.priceVnd : null,
-        pricePerm2Vnd: typeof p.pricePerm2Vnd === "number" ? p.pricePerm2Vnd : null,
-        areaM2: typeof p.areaM2 === "number" ? p.areaM2 : null,
-        bedrooms: typeof p.bedrooms === "number" ? p.bedrooms : null,
-        phuong: typeof p.phuong === "string" ? p.phuong : null,
-      });
-    } catch {
-      llmFail++;
-      preds.push(Object.fromEntries(FIELDS.map((f) => [f, null])));
-    }
+  let dung = null;
+  for (const [k, it] of sample.entries()) {
+    let p = {};
+    if (!dung) {
+      const d = await cua.goi({ system: SYSTEM, input: `Tin: """${it.payload.text}"""`, max_tokens: 800, trace: `bench/${snapId}/${k}`, kieu_ra: "json-object" });
+      if (d.ok) {
+        const m = String(d.text ?? "").match(/\{[\s\S]*\}/);
+        try { p = m ? JSON.parse(m[0]) : {}; } catch { llmFail++; }
+      } else {
+        llmFail++;
+        if (DUNG.has(d.lop)) dung = d.lop;
+      }
+    } else llmFail++;
+    preds.push({
+      kind: p.kind ?? null,
+      priceVnd: typeof p.priceVnd === "number" ? p.priceVnd : null,
+      pricePerm2Vnd: typeof p.pricePerm2Vnd === "number" ? p.pricePerm2Vnd : null,
+      areaM2: typeof p.areaM2 === "number" ? p.areaM2 : null,
+      bedrooms: typeof p.bedrooms === "number" ? p.bedrooms : null,
+      phuong: typeof p.phuong === "string" ? p.phuong : null,
+    });
   }
+  const chi = await cua.dong();
   // phường LLM trả tên — quy về slug để so
   let i = 0;
   const llmF1 = f1ByField((text, gt) => {
@@ -194,10 +200,10 @@ if (ollama) {
     return { ...p, phuong: p.phuong ? gtPhuongSlug(p.phuong) : null };
   });
   const llmAvg = show("llm", llmF1);
-  console.log(`llm lỗi gọi: ${llmFail}/${sample.length}`);
+  console.log(`llm lỗi gọi: ${llmFail}/${sample.length}${dung ? ` (dừng vì ${dung})` : ""} · cửa đã chi ${chi === null ? "?" : Number(chi).toFixed(4)} USD`);
   await record(client, "llm", llmF1, llmAvg, llmFail === sample.length ? "skip" : "pass");
 } else {
-  console.log("llm: OLLAMA_URL chưa đặt — skip (informational)");
+  console.log("llm: chưa bật (--llm) — skip (informational)");
   await record(client, "llm", {}, 0, "skip"); // samples=0 — route hiển thị null
 }
 
