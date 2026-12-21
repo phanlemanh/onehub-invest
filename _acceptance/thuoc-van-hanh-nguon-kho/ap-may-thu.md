@@ -17,7 +17,7 @@ Không chạy tay bước đo; lượt job kế tự ghi. Muốn có số ngay t
 
 ## 2. Số chạy thử
 
-Đo trên bản chép DB máy thu, 2026-12-21T06:43:48Z (E13, `probes/may-thu.mjs`, câu đếm độc lập: khớp hết). Bước ghi 12 dòng, một dòng mỗi
+Đo trên bản chép DB máy thu, lần mới nhất 2026-12-21T09:25:06Z ở commit `e3a94ad4b` (`probes/may-thu.mjs`, câu đếm độc lập: khớp hết); cùng số với lần 06:43:48Z. Bước ghi 12 dòng, một dòng mỗi
 nguồn họ kho:
 
 | Trạng thái | Nguồn | Số mong đợi |
@@ -46,7 +46,7 @@ Mong đợi `0`. Khác 0 thì dừng và báo giám sát.
 ## 4. Cách lùi
 
 Hoàn lại PR bằng một PR revert rồi kéo `main`: bước thôi chạy, khối «Nguồn kho» biến khỏi trang. Dòng `kho-luot-thu` đã ghi là số đo, để nguyên;
-không màn nào khác hiện nó, riêng báo cáo ngày còn đếm dòng đỏ trong 26 giờ. Xoá các dòng ấy là xoá dữ liệu, cần lời riêng của Mạnh.
+không màn nào khác hiện nó và báo cáo ngày không đếm nó. Xoá các dòng ấy là xoá dữ liệu, cần lời riêng của Mạnh.
 
 ## 5. Lệnh kiểm sau
 
