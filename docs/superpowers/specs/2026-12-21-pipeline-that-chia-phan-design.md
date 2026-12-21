@@ -67,7 +67,7 @@ nên SIGKILL mẹ cũng không để lại DB: `db-thu.sh` xoá bằng `dropdb -
 
 | Ca | Trần nay | Cao nhất đo được | Đề xuất |
 |---|---|---|---|
-| SLT-DC-7, SLT-DC-9 | 1.800 giây | 1.782 (Mac mini), 1.511 (M5 lượt ba phần), 1.413 (M5 một phần) | 2.700 giây (1,5 lần số cao nhất) |
+| SLT-DC-7, SLT-DC-9 | 1.800 giây | 1.782 (Mac mini), 1.511 (M5 lượt ba phần), khoảng 1.506 (M5 một phần, NG5 vòng 5) | 2.700 giây (1,5 lần số cao nhất) |
 | AC-8 thước dư lượng | 900 giây | 842 (Mac mini), 787 (M5) | 1.350 giây (1,6 lần) |
 
 Lượt ba phần trên M5 để lại 289 giây tới trần cũ của SLT-DC-7/9; trần mới để lại 1.189 giây, tức ca chậm thêm 78% mới chạm. Không nới trần thì
@@ -114,7 +114,25 @@ Trước lượt đo (giám sát đo 21/12 14:09Z, hai khe đang chấm): đĩa 
 
 Từng ca chậm đi khoảng 11%, riêng SLT-DC-7/9 chậm 21% (1.511 giây, vẫn dưới trần 1.800). Một lượt nên chưa biết dao động.
 
-**Chưa đo:** lượt hai phần (48 phút chỉ là ước); hai lượt ba phần cùng lúc; lượt của khe khác chậm đi bao nhiêu. Lượt thật của AC-6 đo lại trên mã
+**Lượt của khe khác** (giám sát gửi 21/12: NG5 trên M5-2, cùng khe, cùng 37 ca, đều xanh). Vòng 5 chạy 14:44–16:21Z, chồng lên lượt ba phần ở quãng
+15:03–15:41Z: 96,3 phút, so với 80,5 phút của vòng 4, tức chậm 20%.
+
+| Ca | Vòng 5 (phút) | Vòng 4 (phút) |
+|---|---|---|
+| DO1-AC-6 | 28,6 | 27,2 |
+| DO1-AC-9 | 4,6 | 4,3 |
+| AC-4 | 7,8 | 6,8 |
+| AC-5 | 7,9 | 6,3 |
+| AC-9 | 4,1 | 3,1 |
+| AC-6 | 7,1 | 6,1 |
+| AC-8 | 10,7 | 9,3 |
+| SLT-DC-7, SLT-DC-9 | 25,1 | 17,2 |
+
+Chưa kết luận được là do chia phần: ca chậm nhất (SLT-DC, +46%) chạy 15:55–16:20Z, sau khi lượt ba phần đã xong; bản chép DB của vòng 5 mới hơn; không
+ai ghi tải máy ở khe ấy. Điều chắc chắn: SLT-DC một phần cũng đã khoảng 1.506 giây trên trần 1.800, nên lý do nới trần không phụ thuộc việc chia phần.
+Lượt đo của AC-6 phải ghi tải máy và giờ từng ca ở cả hai khe.
+
+**Chưa đo:** lượt hai phần (48 phút chỉ là ước); hai lượt ba phần cùng lúc; phần chậm đi của khe khác thật sự do chia phần. Lượt thật của AC-6 đo lại trên mã
 sản phẩm.
 
 ## Thấy mà không sửa
