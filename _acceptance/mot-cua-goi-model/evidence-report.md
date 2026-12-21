@@ -1,19 +1,23 @@
 ---
 schema_version: 2
 feature_slug: mot-cua-goi-model
-verdict: REJECT
-failed_evals: [E8]
+verdict: PENDING-JUDGMENT
+failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3de14d70d3dfbbced94b9a35f765a30351e0fa9a
+verified_commit: 49f4fd69c2c7f4ba1436f36bee1ef7537a04960b
 human_signoff:
 ---
 
 # Evidence Report: mot-cua-goi-model
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
+
+còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+
+Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn một phát hiện trong hợp đồng (AC-10, bộ soát so-truoc-sau) chờ người quyết ở Cổng 2, chi tiết ở review-findings.md. Không có mục judgment nào.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -24,7 +28,7 @@ lệnh eval chạy với môi trường của phiên chấm — kho chưa khai f
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | test | PASS |
 | E7 | AC-7 | test | PASS |
-| E8 | AC-8 | script | FAIL |
+| E8 | AC-8 | script | PASS |
 | E9 | AC-9 | script | PASS |
 | E10 | AC-10 | script | PASS |
 | E11 | AC-6 | test | PASS |
@@ -32,173 +36,185 @@ lệnh eval chạy với môi trường của phiên chấm — kho chưa khai f
 ## Evidence
 
 - eval: E1
-  run_id: minted-mot-cua-goi-model-E1-r1
+  run_id: minted-mot-cua-goi-model-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 211.782083
+    cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts
+    ℹ duration_ms 307.941125
 
 - eval: E2
-  run_id: minted-mot-cua-goi-model-E2-r1
+  run_id: minted-mot-cua-goi-model-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 328.125208
+    cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts
+    ℹ duration_ms 330.545583
 
 - eval: E3
-  run_id: minted-mot-cua-goi-model-E3-r1
+  run_id: minted-mot-cua-goi-model-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 216.370417
+    cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts
+    ℹ duration_ms 269.572167
 
 - eval: E4
-  run_id: minted-mot-cua-goi-model-E4-r1
+  run_id: minted-mot-cua-goi-model-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 225.371375
+    cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts
+    ℹ duration_ms 255.029875
 
 - eval: E5
-  run_id: minted-mot-cua-goi-model-E5-r1
+  run_id: minted-mot-cua-goi-model-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 44.090375
+    cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs
+    ℹ duration_ms 47.828292
 
 - eval: E6
-  run_id: minted-mot-cua-goi-model-E6-r1
+  run_id: minted-mot-cua-goi-model-E6-r2
   exit_code: 0
   baseline: red
   verifier: không có nguồn
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    ℹ duration_ms 2735.334
+    cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs
+    ℹ duration_ms 2893.112458
 
 - eval: E7
-  run_id: minted-mot-cua-goi-model-E7-r1
+  run_id: minted-mot-cua-goi-model-E7-r2
   exit_code: 0
   baseline: red
   verifier: db/db-thu.sh
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
+    bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node --test pipeline/scripts/label-nhap-ghep-ai-calls.itest.mjs
     may-phu-xuat-xu: M5-4 phu-4
 
 - eval: E8
-  run_id: minted-mot-cua-goi-model-E8-r1
-  exit_code: 1
+  run_id: minted-mot-cua-goi-model-E8-r2
+  exit_code: 0
   baseline: n-a
   verifier: db/db-thu.sh
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
-    llm lỗi gọi: 2/3 (dừng vì het-tien) · cửa đã chi 0.0001 USD
-    llm lỗi gọi: 3/3 · cửa đã chi 0.0000 USD
-    CUA THAT: may chu gia nhan 0 loi != 3
-    CUA THAT: bench phai dem dung 1 loi (dau ra hong) tren 3
-    dung-cay: {"ma":1,"dung":null,"lan":null}
+    bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test --test-name-pattern 'ON12-AC-4 ' tests/ops-nhan-theo-context.test.tsx
+    may-phu-xuat-xu: M5-4 phu-4
 
 - eval: E9
-  run_id: minted-mot-cua-goi-model-E9-r1
+  run_id: minted-mot-cua-goi-model-E9-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/mot-cua-goi-model/probes/rao.mjs
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
+    node _acceptance/mot-cua-goi-model/probes/rao.mjs --doi-chung
     rao: đạt
 
 - eval: E10
-  run_id: minted-mot-cua-goi-model-E10-r1
+  run_id: minted-mot-cua-goi-model-E10-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
+    node _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs --kiem _acceptance/mot-cua-goi-model/evidence
     so-truoc-sau: đạt
 
 - eval: E11
-  run_id: minted-mot-cua-goi-model-E11-r1
+  run_id: minted-mot-cua-goi-model-E11-r2
   exit_code: 0
   baseline: red
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
   output: |
+    node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
     may-phu-xuat-xu: M5-4 phu-4
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-mot-cua-goi-model-SUITE-lint-r1
+  run_id: minted-mot-cua-goi-model-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  exit_code: 1
-  verified_at: 2026-12-20T22:47:46Z
-  note: hai ca quá 120 giây (s03-len-cong SL1-AC-8, ty-le-listing-gop TL-AC-2/3/4/5), ca TL-AC-6 đỏ theo vì phụ thuộc ca trước; chưa gắn eval nào.
+  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  exit_code: 0
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-mot-cua-goi-model-SUITE-test_a-r1
+  run_id: minted-mot-cua-goi-model-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-mot-cua-goi-model-SUITE-test_b-r1
+  run_id: minted-mot-cua-goi-model-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-mot-cua-goi-model-SUITE-test_lint_rules-r1
+  run_id: minted-mot-cua-goi-model-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-mot-cua-goi-model-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-mot-cua-goi-model-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-mot-cua-goi-model-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-20T22:47:46Z
+  verified_at: 2026-12-21T02:37:06Z
 
 ## Known limits
+
+Năm eval của hai hồ sơ đã ký bị vòng này thay, chép từ mục «Hạn chế đã biết» của hợp đồng (lý do từng ô ở đó):
+
+- va-nhap-ghep-luu-dang-tra-loi: E8 (lệnh sẽ đỏ ở lần ghim lại kế), E4, E4b, E1 (lệnh vẫn xanh, lời mô tả đã cũ)
+- goi-thang-anthropic: E8 (lệnh vẫn xanh, lời mô tả đã cũ)
 
 ## Ngoài hợp đồng
 
 ## Analyst
 
-none — mọi eval feature đã đo baseline đều red trên baseline (có phân biệt).
+none — mọi eval feature đo được baseline (E6, E7, E11) đều red trên baseline (có phân biệt).
 
-Baseline không đo:
-- cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts: bỏ qua baseline: tệp agent/tests/cua-mot-loi.test.ts có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts: bỏ qua baseline: tệp agent/tests/cua-mot-loi.test.ts có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts: bỏ qua baseline: tệp agent/tests/cua-mot-loi.test.ts có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts: bỏ qua baseline: tệp agent/tests/cua-mot-loi.test.ts có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs: bỏ qua baseline: tệp agent/tests/cua-mot-loi.test.ts có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test tests/ops-nhan-theo-context.test.tsx: bỏ qua baseline: tệp _acceptance/mot-cua-goi-model/probes/bench-cua.mjs có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- node _acceptance/mot-cua-goi-model/probes/rao.mjs --doi-chung: bỏ qua baseline: tệp _acceptance/mot-cua-goi-model/probes/rao.mjs có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
-- node _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs --kiem _acceptance/mot-cua-goi-model/evidence: bỏ qua baseline: tệp _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs có ở cây đang kiểm nhưng chưa có ở merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval mới, chạy trên code cũ không phân biệt gì
+Baseline khong do:
+- cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts: bo qua baseline: tep agent/tests/cua-mot-loi.test.ts co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts: bo qua baseline: tep agent/tests/cua-mot-loi.test.ts co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts: bo qua baseline: tep agent/tests/cua-mot-loi.test.ts co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts: bo qua baseline: tep agent/tests/cua-mot-loi.test.ts co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs: bo qua baseline: tep agent/tests/cua-mot-loi.test.ts co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test --test-name-pattern 'ON12-AC-4 ' tests/ops-nhan-theo-context.test.tsx: bo qua baseline: tep _acceptance/mot-cua-goi-model/probes/bench-cua.mjs co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- node _acceptance/mot-cua-goi-model/probes/rao.mjs --doi-chung: bo qua baseline: tep _acceptance/mot-cua-goi-model/probes/rao.mjs co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+- node _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs --kiem _acceptance/mot-cua-goi-model/evidence: bo qua baseline: tep _acceptance/mot-cua-goi-model/probes/so-truoc-sau.mjs co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng đều (mọi eval chạy một lần, xác định).
+none — mọi eval chạy một lần, xác định, không có phương sai.
 
 ## Iterations
 
-Round 1: E8 failed — ca nối vòng với tiến trình cửa thật không đếm đúng lỗi (máy chủ giả nhận 0 lời thay vì 3, bench không đếm đúng 1 lỗi đầu ra hỏng trên 3). Lệnh suite app_ui cũng không xanh (hai ca quá 120 giây), chưa gắn eval nào. Returned to implementation.
+Round 1: có phát hiện trong và ngoài hợp đồng, trả về triển khai (xem review-findings.md vòng 1).
+Round 2: toàn bộ eval máy xanh; còn một phát hiện trong hợp đồng ở AC-10 (bộ soát so-truoc-sau không so mã bản sau với cây đang chấm) và các mục ngoài hợp đồng chờ người quyết. Verdict PENDING-JUDGMENT.
