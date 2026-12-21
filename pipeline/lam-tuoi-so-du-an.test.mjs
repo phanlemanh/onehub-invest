@@ -3,14 +3,15 @@
 // Mỗi bảng ca viết TRƯỚC kết quả mong đợi; bộ soát trả danh sách lệch nên cùng một fixture soi được cả hàm thật (0 lệch) lẫn bản sao
 // bị phá (đúng ca lệch, thông điệp ghim). Bản sao phá nằm ở thư mục tạm, không có cửa thử nào trong mã chạy thật.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 
 import { PROJECT_KEYS } from "../data-api/src/contract/project.ts";
-import { docDoiSo, docTepMa, NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
+import { docDoiSo, docTepMa, lamTuoiSoDuAn, NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 
 const TEP = fileURLToPath(new URL("./lam-tuoi-so-du-an.mjs", import.meta.url));
@@ -271,4 +272,65 @@ test("PB41-doi-so/tep-ma: mảng số nguyên dương, gộp nhiều tệp, bỏ
       assert.throws(() => docTepMa([tep(`s${i}`, chu)]), /mảng JSON các số nguyên/, chu);
     }
   } finally { rmSync(thu, { recursive: true, force: true }); }
+});
+
+// ── AC-5 (E8): bước làm tươi trong tác vụ đồng bộ — chạy NGUYÊN scripts/cloud-sync.sh ở cây tạm, `node` giả ghi nhãn bước, không DB ───────
+const REPO = path.dirname(path.dirname(TEP));
+const TAC_VU = "scripts/cloud-sync.sh";
+const NODE_GIA = `#!/bin/bash
+step=node
+for a in "$@"; do case "$a" in *.mjs|*.js) step="$(basename "$a")"; step="\${step%.*}"; break;; esac; done
+echo "$step" >> "$CALLS"
+[ "$step" = "\${HONG:-}" ] && exit 1
+exit 0
+`;
+function chayTacVu(hong, sua = (x) => x) {
+  const goc = mkdtempSync(path.join(TAM, "tac-vu-"));
+  for (const d of ["scripts/lib", ".bin", ".home", "pipeline/logs"]) mkdirSync(path.join(goc, d), { recursive: true });
+  writeFileSync(path.join(goc, TAC_VU), sua(readFileSync(path.join(REPO, TAC_VU), "utf8")));
+  copyFileSync(path.join(REPO, "scripts/lib/job-step.sh"), path.join(goc, "scripts/lib/job-step.sh"));
+  writeFileSync(path.join(goc, ".bin/node"), NODE_GIA, { mode: 0o755 });
+  const calls = path.join(goc, ".calls");
+  writeFileSync(calls, "");
+  const r = spawnSync("/bin/bash", [path.join(goc, TAC_VU)], { cwd: goc, encoding: "utf8",
+    env: { PATH: `${path.join(goc, ".bin")}:/usr/bin:/bin`, HOME: path.join(goc, ".home"), CALLS: calls, HONG: hong } });
+  return { ma: r.status, stderr: r.stderr, buoc: readFileSync(calls, "utf8").split("\n").filter(Boolean) };
+}
+const CANH_BAO = "JOB WARN [cloud-sync] bước lam-tuoi-so-du-an mã 1";
+
+test("PB41-tac-vu/lam-tuoi-hong: tác vụ vẫn thoát 0, đúng một dòng JOB WARN, bước sau vẫn chạy", () => {
+  const r = chayTacVu("lam-tuoi-so-du-an");
+  assert.equal(r.ma, 0, r.stderr);
+  assert.equal(r.stderr.split("\n").filter((l) => l === CANH_BAO).length, 1, r.stderr);
+  assert.ok(r.buoc.includes("push-ops-facts"));
+});
+
+test("PB41-tac-vu/sync-hong: đối chứng — sync hỏng thì tác vụ thoát 1, bước làm tươi vẫn được gọi", () => {
+  const r = chayTacVu("sync-cloud");
+  assert.equal(r.ma, 1);
+  assert.ok(r.buoc.includes("lam-tuoi-so-du-an"));
+});
+
+test("PB41-tac-vu/thu-tu: ngay sau lam-tuoi-ban-chieu, sau sync-cloud, trước lối thoát của lượt chỉ sync, ngưỡng 21600", () => {
+  const { buoc } = chayTacVu("");
+  assert.deepEqual(buoc.slice(buoc.indexOf("sync-cloud"), buoc.indexOf("sync-cloud") + 3), ["sync-cloud", "lam-tuoi-ban-chieu", "lam-tuoi-so-du-an"]);
+  const dong = readFileSync(path.join(REPO, TAC_VU), "utf8").split("\n");
+  const i = dong.findIndex((l) => l.includes("lam-tuoi-so-du-an.mjs"));
+  assert.ok(dong[i].includes("${CLOUD_SYNC_SO_DU_AN_TUOI_GIAY:-21600}") && !dong[i].includes("job_run"), dong[i]);
+  assert.ok(dong.findIndex((l) => /^if \[ "\$phu" = 0 \]; then exit/.test(l)) > i);
+});
+
+test("PB41-tac-vu/do-job-run: bản chép gọi qua job_run thì làm tươi hỏng kéo tác vụ thoát 1", () => {
+  const cu = 'node "$ROOT/pipeline/lam-tuoi-so-du-an.mjs"';
+  const r = chayTacVu("lam-tuoi-so-du-an", (s) => { assert.equal(s.split(cu).length, 2); return s.replace(cu, () => `job_run cloud-sync lam-tuoi-so-du-an ${cu}`); });
+  assert.equal(r.ma, 1);
+});
+
+test("PB41-tac-vu/con-non: sổ còn non thì in đúng một dòng, không mở giao dịch, không ghi", async () => {
+  const cau = [];
+  const client = { query: async (sql) => { cau.push(sql); return { rows: [/to_regclass/.test(sql) ? { co: true } : { tuoi: 3600 }] }; } };
+  const dong = [];
+  assert.deepEqual(await lamTuoiSoDuAn({ client, neuCuGiay: 21600, log: (x) => dong.push(x) }), { ket: "con-non" });
+  assert.deepEqual(dong, ["lam-tuoi-so-du-an: còn non (1.0 giờ < 6.0 giờ)"]);
+  assert.ok(cau.every((x) => /^SELECT/.test(x)), cau.join(" | "));
 });
