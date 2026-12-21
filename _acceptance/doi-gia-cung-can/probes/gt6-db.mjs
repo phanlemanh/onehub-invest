@@ -411,18 +411,31 @@ if (lenh === "ap") {
   if (pha && !["xoa", "them", "b5"].includes(pha)) { console.error(`ĐỎ: --pha chỉ nhận xoa, them, b5 (${pha})`); process.exit(2); }
   const kq = !pha ? await ket(chay) : await giaoDichLui(async (c) => {
     if (pha === "b5") {
-      // Đối chứng dương của phép B5: căn B4 một tin, tin đang rao và còn tươi (bậc 4 chỉ vì < 2 dòng giá) nhận thêm một dòng
+      // Đối chứng dương của phép B5: trên bản chép 21/12 chưa căn nào có bậc (offer_unit_key của 087 còn trả NULL tới hàng gắn căn), nên
+      // phần kiểm ở dữ liệu thật xét 0 căn. Dựng một căn ngay trong giao dịch lùi: một tin S03 đang rao, còn tươi, đủ năm trường lõi, mọi
+      // mốc giá đã ghi đều bằng giá hiện hành → nối vào một căn danh bạ đang hiệu lực, đánh dấu năm trường là đo được, thêm hai dòng
       // price_change cùng mốc giá → căn lên B5 mà chỉ có một mốc giá; phép kiểm phải đỏ và ghim mã căn.
-      const r = (await c.query(`SELECT u.unit_key, u.offer_ids[1] AS oid, o.price_vnd::text AS gia FROM unit_data_level() u
-                                  JOIN sale_offers o ON o.offer_id = u.offer_ids[1]
-                                 WHERE u.data_level = 'B4' AND cardinality(u.offer_ids) = 1 AND o.offer_status = 'active'
-                                   AND o.last_seen >= now() - freshness_window() AND o.price_vnd IS NOT NULL
-                                 ORDER BY (u.source = 'S03') DESC, u.unit_key LIMIT 1`)).rows[0];
-      if (!r) return { phaLoi: "không có căn B4 một tin đang rao để phá B5" };
-      await c.query(`INSERT INTO history_transactional (resource_record_key, field_name, previous_value, new_value, change_type, modification_timestamp)
-                     VALUES ($1, 'ListPrice', $2, $2, 'price_change', clock_timestamp())`, [r.oid, r.gia]);
+      const r = (await c.query(`SELECT o.offer_id AS oid, o.price_vnd::text AS gia,
+                                       (SELECT unit_key FROM units WHERE status = 'active' ORDER BY unit_key LIMIT 1) AS unit_key
+                                  FROM sale_offers o
+                                 WHERE o.source = 'S03' AND o.offer_status = 'active' AND o.last_seen >= now() - freshness_window()
+                                   AND offer_core_complete(o.kind, o.property_type, o.price_vnd, o.area_m2, o.area_id)
+                                   AND NOT EXISTS (SELECT 1 FROM history_transactional h WHERE h.resource_record_key = o.offer_id
+                                                      AND h.change_type IN ('new_listing', 'price_change')
+                                                      AND (h.new_value <> o.price_vnd::text OR h.previous_value <> o.price_vnd::text))
+                                 ORDER BY o.offer_id LIMIT 1`)).rows[0];
+      if (!r?.unit_key) return { phaLoi: `không dựng được đối chứng B5: ${r ? "danh bạ không có căn đang hiệu lực" : "không có tin S03 đang rao, một mốc giá"}` };
+      const ham = (await c.query(`SELECT format('CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS '
+                                    || '$f$ SELECT CASE WHEN p_offer_id = %L THEN %L END $f$', $1::text, $2::text) AS q`, [r.oid, r.unit_key])).rows[0].q;
+      await c.query(ham);
+      await c.query(`UPDATE sale_offer_records SET field_provenance = coalesce(field_provenance, '{}'::jsonb) ||
+                       (SELECT jsonb_object_agg(k, coalesce(field_provenance -> k, '{}'::jsonb) || '{"measured":true}'::jsonb)
+                          FROM unnest(ARRAY['kind', 'property_type', 'price_vnd', 'area_m2', 'area_id']) AS k) WHERE offer_id = $1`, [r.oid]);
+      for (let i = 0; i < 2; i++) await c.query(
+        `INSERT INTO history_transactional (resource_record_key, field_name, previous_value, new_value, change_type, modification_timestamp)
+         VALUES ($1, 'ListPrice', $2, $2, 'price_change', clock_timestamp())`, [r.oid, r.gia]);
       const sau = (await c.query("SELECT data_level FROM unit_data_level() WHERE unit_key = $1", [r.unit_key])).rows[0];
-      if (sau?.data_level !== "B5") return { phaLoi: `căn ${r.unit_key} không lên B5 sau khi chèn dòng (${sau?.data_level ?? "vắng"}) — đối chứng không dựng được` };
+      if (sau?.data_level !== "B5") return { phaLoi: `căn ${r.unit_key} không lên B5 sau khi dựng (${sau?.data_level ?? "vắng"}) — đối chứng không dựng được` };
       return chay(c, null, r.unit_key);
     }
     const dau = await chay(c);
