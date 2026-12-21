@@ -37,7 +37,7 @@ evals:
     executor: script
     cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E6"
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "_acceptance/pipeline-that-chia-phan/evidence/m5-ba-tho.txt"]
-    expected: "Tệp đầu ra lượt M5 mang băm nội dung của chay-that.mjs và db-thu.sh bằng băm trong cây, vai may-phat-trien, ba thợ, ít nhất một DB lượt của khe khác lúc khởi, đủ ca, ℹ fail 0, dưới 2.700 giây, 0 DB của lượt còn lại, có RAM và đĩa trước, sau; thiếu một thứ → thoát 1 gọi tên. Chiều đỏ tự chạy trên bốn bản sao hỏng: băm cũ, fail 1, 2.701 giây, còn DB."
+    expected: "Tệp đầu ra lượt M5 mang băm nội dung của chay-that.mjs và db-thu.sh bằng băm trong cây, vai may-phat-trien, ba thợ, ít nhất một DB lượt của khe khác lúc khởi, đủ ca, ℹ fail 0, dưới 2.700 giây (đúng 2.701 giây thì KHÔNG được xanh), 0 DB của lượt còn lại, có RAM và đĩa trước, sau; thiếu một thứ → thoát 1 gọi tên. Chiều đỏ tự chạy trên bốn bản sao hỏng: băm cũ, fail 1, 2.701 giây, còn DB."
   - id: E7
     criterion: AC-7
     executor: test
