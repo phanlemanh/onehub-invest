@@ -5,7 +5,7 @@ slug: cloud-sync-hong-phai-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by:
 approved_at:
 veto_state: mo
@@ -136,7 +136,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Notes
 
 - Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
-- LỜI CŨ VÀ LỜI MỚI CỦA AC-1..AC-3, CHỜ MẠNH DUYỆT (lời cũ: bản 20/12, commit 5a0adff82):
+- LỜI CŨ VÀ LỜI MỚI CỦA AC-1..AC-3, Mạnh ký Cổng Bằng chứng 2026-12-21 trên thẻ nêu cả hai lời (lời cũ: bản 20/12, commit 5a0adff82):
   - AC-1. Cũ: từ 2 lượt hỏng bắt đầu trong 60 phút gần nhất thì đỏ; một hỏng một tốt là ổn. Mới: hai lượt đã xong gần nhất đều hỏng thì
     đỏ, giữ tới khi có một lượt tốt. Lý do: luật cũ nói «ổn» với sự cố 16/12 (hai lượt quá trần liền nhau), và luật cửa sổ 60 phút (kể cả
     khi tính theo giờ kết thúc) nói «ổn» 60 lần khi hai lượt gần nhất đều hỏng, đo trên nhật ký 17/11–21/12.
@@ -150,7 +150,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
   sổ d-20261221T065833Z-19.
 - HT27 MỘT MÌNH CHƯA BÁO ĐƯỢC CHO AI: tới khi VH18 vào main, không lịch nào gọi thước này (không plist, không crontab). Chỉ người gõ
   `check-freshness` hay `audit-all` mới thấy. Phải nêu trên thẻ Cổng Bằng chứng.
-- LỜI TIÊU CHÍ ĐÃ ĐỔI SAU CỔNG PHẠM VI, CHƯA CÓ NGƯỜI DUYỆT (21/12, hai lần, giám sát đợt đồng ý; hợp đồng đi đường máy thông). Lần một:
+- LỜI TIÊU CHÍ ĐÃ ĐỔI SAU CỔNG PHẠM VI (21/12, hai lần, giám sát đợt đồng ý; hợp đồng đi đường máy thông; Mạnh ký Cổng Bằng chứng 2026-12-21 trên thẻ nêu việc này). Lần một:
   tính theo giờ kết thúc và đếm lượt thiếu dòng kết, vì sự cố 16/12 ra «ổn». Lần hai: bỏ cửa sổ 60 phút, giữ đỏ tới khi có lượt tốt, vì
   cửa sổ nói «ổn» 60 lần khi hai lượt gần nhất đều hỏng. Chạm AC-1, AC-2, AC-3, AC-4 và một vế AC-6, AC-9. Phải nêu trên thẻ Cổng Bằng
   chứng. Sổ: các dòng `revisit` stage `gate1`.
