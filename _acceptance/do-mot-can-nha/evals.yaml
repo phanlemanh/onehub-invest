@@ -27,7 +27,7 @@ evals:
     criterion: AC-2
     executor: ui-check
     layer: ui-observed
-    target: "http://localhost:3456/ops/labels?lat=do2-tin-can"
+    target: "http://localhost:3458/ops/labels?lat=do2-tin-can"
     paths: [app/src/app/ops/labels/**, app/src/lib/labels-normalize.ts, app/src/components/ops/labels/**]
     steps:
       - "Bản chạy: dev server của worktree nối DB thử oneinvest_p4_do2 dựng bằng _acceptance/do-mot-can-nha/rang/dung-thu.mjs (số bịa, không tin thật). Phiên Ops đã đăng nhập sẵn ở ego lite — mở bằng ego-browser, không đăng nhập lại, không tạo hay sửa tài khoản."
@@ -102,7 +102,7 @@ evals:
     criterion: AC-8
     executor: ui-check
     layer: ui-observed
-    target: "http://localhost:3456/ops/quality"
+    target: "http://localhost:3458/ops/quality"
     paths: [app/src/app/ops/quality/**, app/src/components/ops/quality/**, app/src/lib/ops/quality-mot-can-nha.ts]
     steps:
       - "Bản chạy: dev server của worktree nối DB thử oneinvest_p4_do2; _acceptance/do-mot-can-nha/rang/dung-thu.mjs dựng dữ liệu NGUỒN (tin, liên kết danh bạ, thẻ, nhãn — số bịa) rồi chạy pipeline/do-hang-ngay.mjs --write thật, nên khối đọc đúng dòng pipeline ghi, không dòng do2-* dựng tay. Phiên Ops đã đăng nhập sẵn ở ego lite — mở bằng ego-browser, không đăng nhập lại, không tạo hay sửa tài khoản."
@@ -153,7 +153,7 @@ evals:
     criterion: AC-4
     executor: ui-check
     layer: ui-observed
-    target: "http://localhost:3456/ops/review"
+    target: "http://localhost:3458/ops/review"
     paths: [app/src/components/ops/review-card-gom.tsx, app/src/app/ops/review/**]
     steps:
       - "Bản chạy như E11 (DB thử oneinvest_p4_do2, dữ liệu từ rang/dung-thu.mjs qua do-hang-ngay.mjs --write thật). Phiên Ops đã đăng nhập sẵn ở ego lite — mở bằng ego-browser, không đăng nhập lại."
