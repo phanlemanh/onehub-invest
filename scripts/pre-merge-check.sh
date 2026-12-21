@@ -12,7 +12,7 @@
 # Dùng CHÍNH bộ khớp, bộ đọc danh sách và khối «Phân loại diff-chịu-cổng» bên
 # dưới. Không chứng minh được thì `cham_vat=true` (nghi ngờ thì chạy đủ). Mọi
 # dòng của chế độ nằm giữa cặp marker HANG-PR: cắt hết các vùng ấy là được đúng
-# cổng không cờ (ca AC-8 của tests/scripts/hang-pr.test.mjs canh).
+# cổng không cờ (ca AC-8 của https://github.com/phanlemanh/acceptance-gate-kit/blob/0fe48c145d7ff6d230a736b1852dfbe3ecc0295b/tests/scripts/hang-pr.test.mjs canh).
 # <<<HANG-PR-KHOA
 # hang: T1 ho-so T2 T3 khong-ro
 # cham_vat: true false
@@ -302,6 +302,49 @@ T3_PATHS=""
 REQ_HUMAN_COMMIT=""
 AGENT_AUTHORS=""
 LEGACY_SIGN_KNOB=0
+# <<<DOC-CAU-HINH-BASH
+# Bộ đọc bash của cấu hình (hồ sơ so-khoa-mot-nguon): văn bản đi qua `so-khoa.cjs --chuan-hoa` — CÙNG một bảng tên cũ với
+# bộ đọc JS (resolveConfigKey). Hôm nay chỉ khoá mới `feature_loop.review_skill` và phép kiểm hai-tên đọc bản chuẩn hoá;
+# các dòng đọc khoá chưa đổi tên giữ nguyên tệp gốc (lưới chỉ được THÊM — DV5). Khoá đổi tên sau này đọc qua $CFG_DOC.
+# Thiếu node hay thiếu so-khoa.cjs cạnh tệp này (bản chép CI đời trước) → $CFG_DOC là tệp gốc, y như trước vòng.
+# Tên cũ và tên mới cùng có mà khác giá trị → mỗi câu một dòng «DO <câu>».
+SO_KHOA_JS="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)/so-khoa.cjs"
+cau_hinh_chuan() { # $1 tệp gốc · $2 tệp ra (văn bản đã chuẩn hoá) · thoát 1 khi không chuẩn hoá được — người gọi đọc tệp gốc
+  if [ -f "$SO_KHOA_JS" ] && command -v node >/dev/null 2>&1; then
+    _chc_do="$(node "$SO_KHOA_JS" --chuan-hoa "$1" 2>&1 >"$2")"; _chc_rc=$?
+    case "$_chc_rc" in
+      0) return 0 ;;
+      3) printf '%s\n' "$_chc_do" | sed 's/^/DO /'; return 0 ;;
+    esac
+  fi
+  return 1
+}
+cfg_gia_tri() { # $1 tệp · $2 khoá cha cột 0 · $3 khoá con trực tiếp → giá trị (bóc chú thích đuôi và nháy), rỗng khi vắng
+  awk -v cha="$2" -v con="$3" '
+    /^[[:space:]]*(#.*)?$/ { next }
+    /^[^ ]/ { trong = ($0 ~ ("^" cha "[[:space:]]*:")); next }
+    trong && $0 ~ ("^  " con "[[:space:]]*:") {
+      sub("^  " con "[[:space:]]*:[[:space:]]*", ""); sub(/[[:space:]]+#.*$/, ""); sub(/[[:space:]]+$/, "")
+      if ($0 ~ /^".*"$/ || $0 ~ /^\x27.*\x27$/) $0 = substr($0, 2, length($0) - 2)
+      print; exit
+    }' "$1"
+}
+# DOC-CAU-HINH-BASH>>>
+REVIEW_SKILL=""
+CFG_DOC="$ACC/config.yaml"
+if [ -f "$ACC/config.yaml" ]; then
+  _cfg_tam="$(mktemp "${TMPDIR:-/tmp}/cfg-chuan.XXXXXX" 2>/dev/null)" || _cfg_tam=""
+  _cfg_do=""
+  if [ -n "$_cfg_tam" ] && _cfg_do="$(cau_hinh_chuan "$ACC/config.yaml" "$_cfg_tam")"; then CFG_DOC="$_cfg_tam"; else [ -n "$_cfg_tam" ] && rm -f "$_cfg_tam"; fi
+  if [ -n "$_cfg_do" ]; then
+    while IFS= read -r _l; do
+      echo "VIOLATION [config]: ${_l#DO } (sổ khoá: tên cũ và tên mới cùng có mà khác giá trị)"
+      violations=$((violations+1))
+    done <<EOF_CFG_DO
+$_cfg_do
+EOF_CFG_DO
+  fi
+fi
 if [ -f "$ACC/config.yaml" ]; then
   cfg_req="$(sed -n 's/^[[:space:]]*required_for:[[:space:]]*//p' "$ACC/config.yaml" | head -1 | sed 's/[[:space:]]*#.*$//')"
   [ -n "$cfg_req" ] && REQUIRED_FOR="$cfg_req"
@@ -378,6 +421,9 @@ if [ -f "$ACC/config.yaml" ]; then
   AGENT_AUTHORS="$(sed -n '/^  agent_authors:/,/^  [a-zA-Z0-9_-]*:/p' "$ACC/config.yaml" \
     | sed -n 's/^[[:space:]]*-[[:space:]]*//p' \
     | sed -e 's/[[:space:]]*#.*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//" -e 's/[[:space:]]*$//')"
+  # Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44) — luật ở vòng hồ sơ dưới.
+  REVIEW_SKILL="$(cfg_gia_tri "$CFG_DOC" feature_loop review_skill)"
+  [ "$CFG_DOC" != "$ACC/config.yaml" ] && rm -f "$CFG_DOC"
 fi
 if [ "$RECHECK_MODE" = "warn" ]; then
   # A disabled backstop must be impossible to miss: in warn mode a report
@@ -782,6 +828,24 @@ SLUGDIFF
 # chữ (khối TEP-CHU-HO-SO của lib/evidence-core.cjs — một nguồn) mà `paths` của eval không phủ thì không
 # kéo hồ sơ vào xét; mọi tệp khác là vật. Không phân được (thiếu node/lib, đầu ra không đọc được) → coi là
 # vật: lùi về luật trước vòng, không có đường im lặng nào bớt xét. Trả 1 do tệp chữ thì đặt SLUG_TEP_CHU.
+# Tệp chữ kho khai (khoá `tep_chu_ho_so`, hồ sơ luoi-sau-chu-ky-chan-oan): đọc MỘT lần ở NHÁNH CHÍNH — PR không tự miễn
+# mình bằng cách thêm khoá cùng lúc; không đọc được → khoá coi như vắng. Mục sai dạng bị bỏ, một dòng NOTE gọi tên.
+TEP_CHU_KHO=""
+if [ "$DIFF_READY" -eq 1 ] && command -v node >/dev/null 2>&1 && [ -f "$CHU_KY_LIB" ]; then
+  _tck_cfg="$(git -C "$ROOT" show "$BASE_SHA:./_acceptance/config.yaml" 2>/dev/null || true)"
+  if printf '%s\n' "$_tck_cfg" | grep -q '^tep_chu_ho_so[[:space:]]*:'; then
+    # Dòng 1 = mục bị bỏ (nối «, »), các dòng sau = mục có hiệu lực, mỗi dòng một tên.
+    _tck="$(printf '%s\n' "$_tck_cfg" | node -e '
+      const r=require(process.argv[1]).tepChuKhoKhai(require("fs").readFileSync(0,"utf8"));
+      process.stdout.write([r.bo.join(", "),...r.ten].join("\n")+"\n");' "$CHU_KY_LIB" 2>/dev/null || true)"
+    _tck_bo="$(printf '%s\n' "$_tck" | sed -n 1p)"
+    TEP_CHU_KHO="$(printf '%s\n' "$_tck" | sed -n '2,$p')"
+    if [ -n "$_tck_bo" ]; then
+      echo "NOTE: tep_chu_ho_so bỏ mục sai dạng — $_tck_bo (mục phải là một tên tệp trơn ở gốc hồ sơ: không /, không glob, không trùng tệp khuôn vật của kit); tệp mang tên ấy vẫn là vật"
+    fi
+  fi
+fi
+
 slug_vat_in_diff() { # <slug> <evals.yaml>
   SLUG_TEP_CHU=""
   slug_in_diff "$1" || return 1
@@ -791,12 +855,82 @@ slug_vat_in_diff() { # <slug> <evals.yaml>
     const l=require(process.argv[1]),fs=require("fs");
     const files=fs.readFileSync(0,"utf8").split("\n").filter(Boolean);
     let ev=null; try{ev=fs.readFileSync(process.argv[3],"utf8")}catch(_){}
-    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4]});
-    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" 2>/dev/null)" || return 0
+    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4],tepChuKho:process.argv[5].split("\n").filter(Boolean)});
+    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" "$TEP_CHU_KHO" 2>/dev/null)" || return 0
   case "$_tv" in
     CHU=?*) SLUG_TEP_CHU="${_tv#CHU=}"; return 1 ;;
   esac
   return 0
+}
+
+# ── Hồ sơ nào được tính là «kèm hồ sơ» cho code t3_paths (t3-can-ho-so-arm) ──
+# Răng T1-escape từng coi MỌI thay đổi dưới _acceptance/ là PR có hồ sơ, trong khi vòng per-slug bỏ qua
+# đúng các hồ sơ không khai đủ hoặc khai hạng ngoài required_for: code t3_paths qua cổng mà không luật nào
+# chấm (kiểm cài kit ở onehub-inventory, 2.38.0). Chỉ siết cho code t3_paths: ở code thường, hồ sơ T1 tự
+# khai và hạt giống chưa frontmatter là cách dùng thật (ARM12; đo trên 11 kho, onehub-invest và crm).
+# Hồ sơ draft/approved hạng trong required_for vẫn được tính, vì per-slug đã chặn nó bằng thông điệp riêng.
+# Đọc risk_tier/status bằng fm_field như vòng per-slug: bộ này phải cùng kết luận «hồ sơ nào được chấm».
+NGHI_SLUGS=""
+t3_co_ho_so_arm() { # 0 iff có hồ sơ trong diff được cổng chấm cho code t3_paths; 1 thì đặt T3_HO_SO_LY_DO
+  local f rest s ly t st d seen=" "
+  T3_HO_SO_LY_DO=""
+  # PR cài kit: đỉnh nhánh đích chưa có cổng thì chưa có hồ sơ nào để đòi. Đọc đỉnh, không đọc merge-base:
+  # nhánh cắt trước lần cài không được miễn. Không đọc được commit đích thì cũng không miễn.
+  if git -C "$ROOT" cat-file -e "$BASE_SHA^{commit}" 2>/dev/null && ! git -C "$ROOT" cat-file -e "$BASE_SHA:./_acceptance/config.yaml" 2>/dev/null; then return 0; fi # T3-CAI-KIT-GUARD
+  while IFS= read -r f; do
+    case "$f" in _acceptance/*|*/_acceptance/*) ;; *) continue ;; esac
+    rest="${f##*_acceptance/}"
+    case "$rest" in */*) s="${rest%%/*}" ;; *) continue ;; esac
+    case "$seen" in *" $s "*) continue ;; esac
+    seen="$seen$s "
+    d="$ACC/$s"; ly=""
+    if [ ! -f "$d/contract.md" ]; then
+      ly="không có contract.md"
+    else
+      t="$(fm_field "$d/contract.md" risk_tier)"; st="$(fm_field "$d/contract.md" status)"
+      if [ -z "$t" ] && [ -z "$st" ]; then ly="contract thiếu status, risk_tier"
+      elif [ -z "$t" ]; then ly="contract thiếu risk_tier"
+      elif [ -z "$st" ]; then ly="contract thiếu status"
+      else
+        case "$REQUIRED_FOR" in
+          *"$t"*) ;;
+          *) ly="risk_tier=$t ngoài signoff.required_for ($REQUIRED_FOR) — code t3_paths không khai hạng thấp được" ;;
+        esac
+      fi
+      if [ -z "$ly" ]; then
+        case "$NGHI_SLUGS" in *" $s "*) ly="hồ sơ đã cho nghỉ, không còn bị chấm" ;; esac
+      fi
+      [ -z "$ly" ] && [ "$st" = "da-cham-boi-thuc-te" ] && ly="hồ sơ đã chấm bởi thực tế đã đóng, không nhận code mới"
+      if [ -z "$ly" ] && ! slug_vat_in_diff "$s" "${d%/}/evals.yaml"; then
+        ly="chỉ đổi tệp chữ (${SLUG_TEP_CHU:-tệp ghi chép}), hồ sơ không bị chấm lại"
+      fi
+      if [ -z "$ly" ] && [ "$(printf '%s' "$t" | tr '[:lower:]' '[:upper:]')" != "T3" ] \
+         && command -v node >/dev/null 2>&1 && [ -f "$CHU_KY_LIB" ]; then
+        case "$st" in
+          implemented|verified|signed-off|machine-cleared)
+            signoff_that "$d" || ly="hạng $t chưa có chữ ký người — code t3_paths phải có người ký" ;;
+        esac
+      fi
+      # Vế chữ ký không chạy được thì hồ sơ dưới T3 KHÔNG được tính (t3-arm-chu-ky-khong-im): không đọc được chữ ký
+      # thì không biết có người ký hay không. Hai lý do riêng để người đọc biết phải cài node hay chép lib.
+      if [ -z "$ly" ] && [ "$(printf '%s' "$t" | tr '[:lower:]' '[:upper:]')" != "T3" ]; then
+        case "$st" in
+          implemented|verified|signed-off|machine-cleared)
+            if ! command -v node >/dev/null 2>&1; then
+              ly="hạng $t không kiểm được chữ ký người — thiếu node (cài node trên máy chạy cổng)"
+            elif [ ! -f "$CHU_KY_LIB" ]; then
+              ly="hạng $t không kiểm được chữ ký người — thiếu lib/evidence-core.cjs (mang cổng vào repo phải copy CẢ lib/)"
+            fi ;;
+        esac
+      fi
+    fi
+    [ -z "$ly" ] && return 0
+    T3_HO_SO_LY_DO="${T3_HO_SO_LY_DO}    $s: $ly"$'\n'
+  done <<T3HOSO
+$DIFF_FILES
+T3HOSO
+  [ -n "$T3_HO_SO_LY_DO" ] || T3_HO_SO_LY_DO="    không có thư mục hồ sơ nào trong PR (chỉ đổi tệp khác dưới _acceptance/)"$'\n'
+  return 1
 }
 
 # AC-12 nửa sau: không có base thì luật không xác định được phạm vi, nên bỏ qua
@@ -957,6 +1091,7 @@ for dir in "$ACC"/*/; do
       process.exit(0);
     ' "$HERE/../lib/workspace-record.cjs" "$dir" "$slug" 2>&1)"; nghi_rc=$?
     [ -n "$nghi_out" ] && printf '%s\n' "$nghi_out"
+    [ "$nghi_rc" -eq 9 ] && NGHI_SLUGS="$NGHI_SLUGS $slug "
     if [ "$nghi_rc" -eq 9 ]; then continue; fi
   else
     echo "NOTE [$slug]: luật nghỉ NOT ENFORCED — node hoặc lib/workspace-record.cjs vắng; một hồ sơ đã cho nghỉ vẫn bị chấm như đang sống"
@@ -1160,7 +1295,7 @@ for dir in "$ACC"/*/; do
       # VIOLATION), còn một dòng prose "layer: backend-effect" trong thân từng
       # pair hộ eval UI-only (false-green — đúng thứ răng này chặn).
       xl_paired="$(awk '
-        function flush() { if (lay=="backend-effect" && crit!="") print crit }
+        function flush(   c, n, i, m) { if (lay!="backend-effect" || crit=="") return; c=crit; gsub(/[\[\]]/, "", c); n=split(c, m, ","); for (i=1; i<=n; i++) { sub(/^[[:space:]]+/, "", m[i]); sub(/[[:space:]]+$/, "", m[i]); if (m[i]!="") print m[i] } }
         { if (inblk) { if ($0 ~ /^[[:space:]]*$/) next; if (match($0, /[^[:space:]]/) - 1 > blkind) next; inblk = 0 } }
         tolower($0) ~ /^[[:space:]]*-[[:space:]]*[a-z_]+:([[:space:]]|$)/ { flush(); crit=""; lay="" }
         /^[[:space:]]*(-[[:space:]]*)?[A-Za-z_][A-Za-z0-9_-]*:[[:space:]]*[>|][+0-9-]*[[:space:]]*(#.*)?$/ { inblk = 1; blkind = match($0, /[^[:space:]]/) - 1; next }
@@ -1176,6 +1311,8 @@ for dir in "$ACC"/*/; do
         # đó → luật bắn dương-tính-giả cho MỌI tiêu chí có nhãn (cross-layer).
         # Neo ĐẦU CHUỖI + biên không-phải-số: thiếu biên thì "AC-1" khớp nhầm
         # "AC-16 (...)" và luật tự tạo xanh-giả — đúng thứ nó sinh ra để chặn. (P183)
+        # Giá trị là DANH SÁCH (`AC-1, AC-2, AC-3`, `[AC-1, AC-3]`) thì bộ awk đã tách theo dấu phẩy, mỗi mảnh một dòng —
+        # neo đầu dòng áp cho từng mã, không chỉ mã đứng đầu (hồ sơ luoi-sau-chu-ky-chan-oan, ca PR #219).
         if ! printf '%s\n' "$xl_paired" | grep -qE "^${xac}([^0-9]|$)"; then
           echo "VIOLATION [$slug]: $xac is tagged (cross-layer) but no eval of it declares layer: backend-effect — a cross-layer criterion would merge on UI-only evidence; add the paired test/script eval, or untag it with the human's signoff at Gate 1"
           violations=$((violations+1))
@@ -1330,6 +1467,25 @@ XLACS
   if [ "$verdict" != "PASS" ]; then
     echo "VIOLATION [$slug]: verdict=$verdict (must be PASS to merge)"
     violations=$((violations+1)); continue
+  fi
+  # ── Quy trình soát của kho không chạy (hồ sơ so-khoa-mot-nguon, AC-8 · #44) ──
+  # Kho khai feature_loop.review_skill mà dòng bang-dieu-kien của lượt chấm cuối không có, hoặc hàng soat-kho của nó khác
+  # `dat` → PASS này chấm thiếu quy trình soát của kho (args soạn tay, tệp args cũ). Kho không khai → luật không chạy.
+  # Chỉ hồ sơ trong diff PR (slug_in_diff, như gap-probe): kho mới bật khoá không bị đọc lại hồ sơ đã ký từ trước — không
+  # base thì luật không chạy, dòng NOTE phạm vi diff đã nói điều đó. Hàng `khong-chay` mang `bo_qua: "vung-vat-rong"` là
+  # bỏ qua theo thiết kế của lượt chấm (vùng vật rỗng, không có gì để soát) — tính là đủ.
+  if [ -n "$REVIEW_SKILL" ] && slug_in_diff "$slug"; then
+    _sk_tt="$(node -e '
+      const fs=require("fs"); let t=""; try{t=fs.readFileSync(process.argv[1],"utf8")}catch(_){}
+      let cuoi=null; for (const l of t.split("\n")) { try { const o=JSON.parse(l); if (o && o.kind==="bang-dieu-kien") cuoi=o } catch(_){} }
+      if (!cuoi) { process.stdout.write("khong-co-bang"); process.exit(0) }
+      const h=(cuoi.hang||[]).find(x=>x && x.loai==="lan" && x.ma==="soat-kho");
+      if (h && h.trang_thai==="khong-chay" && h.bo_qua==="vung-vat-rong") { process.stdout.write("dat"); process.exit(0) }
+      process.stdout.write(h ? String(h.trang_thai) : "khong-co-hang")' "$dir/run-log.jsonl" 2>/dev/null)"
+    if [ "$_sk_tt" != "dat" ]; then
+      echo "VIOLATION [$slug]: kho khai quy trình soát mà lượt chấm chạy thiếu nó (feature_loop.review_skill: $REVIEW_SKILL · làn soát kho: ${_sk_tt:-không đọc được}) — sinh lại args bằng s4-args.mjs rồi chấm lại"
+      violations=$((violations+1)); continue
+    fi
   fi
   bypass="$(front_field "$report" bypass_used | tr '[:upper:]' '[:lower:]')"
   ack="$(front_field "$report" bypass_ack)"
@@ -1842,7 +1998,7 @@ if command -v node >/dev/null 2>&1 && [ -f "$CLT_LIB" ]; then
     [ "$_clt_n" -eq 0 ] && { echo "VIOLATION [chan-lo-trinh]: bộ đọc chặn lộ trình thoát $_clt_rc mà không gọi tên hồ sơ — xem dòng trên"; _clt_n=1; }
     violations=$((violations + _clt_n))
   fi
-elif grep -qs '"road-map@' "$ROOT/.claude/settings.json" && grep -qs '^  chan:' "$ACC/config.yaml"; then
+elif grep -qs '"roadmap@' "$ROOT/.claude/settings.json" && grep -qs '^  chan:' "$ACC/config.yaml"; then
   echo "NOTE: luật chặn lộ trình NOT ENFORCED — thiếu node hoặc lib/chan-lo-trinh.cjs (chép lại lớp CI theo đợt phát hành)"
 fi
 
@@ -1874,6 +2030,14 @@ else
       printf '%s' "$nont1_hits" | head -10 | sed 's/^/    /'
       violations=$((violations+1))
     fi
+  # Riêng code t3_paths: có tệp dưới _acceptance/ chưa đủ, phải có hồ sơ thật sự bị chấm (xem t3_co_ho_so_arm).
+  elif [ -n "$t3_hits" ] && ! t3_co_ho_so_arm; then # T3-CAN-HO-SO-GUARD
+    echo "VIOLATION [PR]: T3 paths (t3_paths) changed and the PR touches _acceptance/, but no record in it is judged by the gate — critical code changed and no rule judged it. Changed:"
+    printf '%s' "$t3_hits" | head -10 | sed 's/^/    /'
+    echo "  Hồ sơ trong PR và vì sao không tính:"
+    printf '%s' "$T3_HO_SO_LY_DO"
+    echo "  Cách gỡ: kèm hồ sơ khai risk_tier trong signoff.required_for (hạng dưới T3 thì phải có chữ ký người) và status từ implemented trở lên, đã qua Cổng Bằng chứng; hoặc tách phần t3_paths sang PR khác."
+    violations=$((violations+1))
   fi
   ledger_mark ran t1-escape
 fi

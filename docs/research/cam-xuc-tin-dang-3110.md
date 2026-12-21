@@ -188,7 +188,7 @@ Ba bước. Mỗi bước có ngưỡng khai **trước khi** nhìn số; không
 Kev theo lịch đêm, metric ở `pipeline/sql`, một cột/bộ lọc ở bề mặt Ops (danh sách deal). Nhãn UI tiếng Việt thêm
 vào `CONTEXT.md` cùng commit với nhãn đầu tiên. Bề mặt Invest Portal là quyết định riêng, sau H2.
 
-### Mục đề xuất cho lộ trình (chưa cắt; đưa vào bằng `/acceptance-gate:cat-luot` khi Mạnh gật)
+### Mục đề xuất cho lộ trình (chưa cắt; đưa vào bằng `/acceptance-gate:scope-slice` khi Mạnh gật)
 
 | Mã đề xuất | Câu giao | Bật khi | Hạng gợi ý |
 |---|---|---|---|

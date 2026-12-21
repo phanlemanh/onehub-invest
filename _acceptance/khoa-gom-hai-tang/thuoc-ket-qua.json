@@ -1,0 +1,52 @@
+{
+ "mau": {
+  "tin": 120,
+  "nhan_dong_thuan": 85,
+  "cung": 62,
+  "khac": 23,
+  "ngoai_don_vi": 23,
+  "bat_dong": 12,
+  "ti_le_bat_dong": 0.1
+ },
+ "gop_nham": {
+  "truoc": {
+   "k": 23,
+   "n": 85,
+   "ti_le": 0.2706,
+   "wilson95": [
+    0.1876,
+    0.3734
+   ]
+  },
+  "sau": {
+   "k": 2,
+   "n": 85,
+   "ti_le": 0.0235,
+   "wilson95": [
+    0.0065,
+    0.0818
+   ],
+   "tin": [
+    "T92",
+    "T108"
+   ]
+  }
+ },
+ "tach_nham": {
+  "cap_cung": 6,
+  "truoc": {
+   "k": 6,
+   "wilson95": [
+    0.6097,
+    1
+   ]
+  },
+  "sau": {
+   "k": 6,
+   "wilson95": [
+    0.6097,
+    1
+   ]
+  }
+ }
+}

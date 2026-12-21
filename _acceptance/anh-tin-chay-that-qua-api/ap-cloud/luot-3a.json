@@ -1,0 +1,6 @@
+{
+  "db": "oneinvest_suite_act_mau",
+  "tu": "2026-12-18T01:26:44Z",
+  "den": "2026-12-18T01:35:09Z",
+  "ghi_chu": "Lô thử chạy lại sau AC5, hạt 20261218, 200 tin S03; giờ đầu là lúc cấp s4, giờ cuối là giây kế sau lúc lệnh dựng thoát (date cắt phần lẻ của giây; lời gọi cuối ghi 01:35:08.070) (nhật ký ~/.local/share/onehub/cham/pb40-3a2-20261218T012644Z.log)."
+}

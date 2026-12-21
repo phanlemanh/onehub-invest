@@ -1,0 +1,73 @@
+schema_version: 1
+feature_slug: nang-kit-delivery-loop-3-9-0
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ht65_settings
+    paths: [.claude/settings.json, _acceptance/nang-kit-delivery-loop-3-9-0/probes/settings.mjs]
+    expected: "exit 0; dòng 'ok   HT65-AC-1 K1 đạt', 'ok   HT65-AC-1 K2 đạt', 'ok   HT65-AC-1 K3 đạt' (ba dòng rút từ đầu ra chuyen-kho.mjs trên đầu nhánh; thiếu dòng nào thì FAIL), 'ok   HT65-AC-1 chợ acceptance-gate-kit không còn trong extraKnownMarketplaces', 'ok   HT65-AC-1 $schema/permissions/hooks trùng nền <sha merge-base>'. Chiều đỏ cùng hàm trên bản sao settings trong bộ nhớ (mỗi bản phá một dòng 'ok   HT65-AC-1 bản phá <tên> đỏ: <thông điệp>'): đặt feature-loop@delivery-loop=false → «K1»; xoá dòng dieu-phoi@acceptance-gate-kit → «K2»; thêm một quyền allow → «khác nền ở permissions»; giữ chợ cũ trong extraKnownMarketplaces → «chợ cũ còn khai». should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ht65_chep
+    paths: [scripts/*.cjs, scripts/*.mjs, scripts/pre-merge-check.sh, lib/*.cjs, lib/*.js, skills/acceptance/references/*.md, _acceptance/nang-kit-delivery-loop-3-9-0/probes/chep.mjs]
+    expected: "exit 0; probe đọc khối INIT-CI-COPY-LIST của gói acceptance-gate 3.10.0 (đường gói lấy từ biến AGK, mặc định ~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0), bỏ dòng nhãn tin_hieu; in một dòng 'trung <tệp>' cho mỗi tệp còn lại (32 tệp) + opportunity-template.md, rồi 'ok   HT65-AC-2 33/33 trùng byte 3.10.0' và 'ok   HT65-AC-2 không có lib/out-of-contract.js'. Chiều đỏ cùng hàm trên thư mục tạm chép kho: thêm một byte vào lib/evidence-core.cjs → 'ok   HT65-AC-2 bản phá lech đỏ: lệch lib/evidence-core.cjs'; xoá scripts/so-khoa.cjs → 'bản phá thieu đỏ: thiếu scripts/so-khoa.cjs'; tạo lib/out-of-contract.js → 'bản phá js-cu đỏ'. Gói 3.10.0 vắng trên máy → exit 2 nêu đường gói, không in ok. should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ht65_lenh
+    paths: [_acceptance/config.yaml, _acceptance/*/evals.yaml, _acceptance/*/decisions.jsonl, _acceptance/nang-kit-delivery-loop-3-9-0/probes/lenh.mjs]
+    expected: "exit 0; 'ok   HT65-AC-3 0 dòng còn marketplaces/acceptance-gate-kit' (trong config.yaml và mọi _acceptance/*/evals.yaml), với mỗi evals.yaml của hồ sơ khác mà diff nhánh chạm: 'ok   HT65-AC-3 <hồ sơ>/evals.yaml chỉ đổi đường' (cùng phép thay chuỗi trên bản nền) và 'ok   HT65-AC-3 <hồ sơ> có dòng sổ revisit trỏ nang-kit-delivery-loop-3-9-0' — trừ hai hồ sơ của AC-7; 'ok   HT65-AC-3 thay chuỗi trên nền <sha merge-base> = bản nhánh (ngoài khoá ht65_*): N dòng đổi' với N = số dòng nền chứa chuỗi cũ (32 lúc đo 20/12). Chiều đỏ cùng hàm trên bản sao chữ: đổi thêm một ký tự khác trong một lệnh design gate → 'bản phá doi-nghia đỏ: dòng <số> khác ngoài đường'; để một dòng còn chuỗi cũ → 'bản phá sot đỏ: còn chuỗi cũ ở dòng <số>'. should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ht65_chay_moi
+    paths: [_acceptance/config.yaml, scripts/check-lo-trinh.sh, _acceptance/nang-kit-delivery-loop-3-9-0/probes/chay-moi.sh]
+    expected: "exit 0; probe kiểm có tệp ~/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs (thiếu → exit 3 'chưa cài chợ delivery-loop trên máy này — bước 5'); chạy lệnh executors.design.gate với CLAUDE_PLUGIN_ROOT bị unset trên app/src/components/states/app-crash.tsx → exit 0, in 'ok   HT65-AC-4 design gate qua bộ giải bố cục mới: <đường gói in ra>' với đường chứa 'delivery-loop'; chạy bash scripts/check-lo-trinh.sh static với AG không đặt → không dòng 'FAIL bản chép khác kit', và đường AG mặc định của script là gói 3.10.0 ('ok   HT65-AC-4 check-lo-trinh bước 6 so gói 3.10.0, 0 bản chép lệch'); dòng FAIL ở bước khác (răng phủ đỏ sẵn trên main) được in lại kèm nhãn 'ngoài AC-4', không tính. Chiều đỏ: chạy cùng lệnh với HOME trỏ thư mục rỗng → design gate exit khác 0, probe in 'ok   HT65-AC-4 bản phá home-rong đỏ'. should-NOT-fire: không dòng 'FAIL HT65'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ht65_script
+    paths: [scripts/check-lo-trinh.sh, scripts/design-floor-vung.test.mjs, scripts/don-hex-tho.test.mjs, scripts/ui-standards/acceptance.mjs, scripts/glossary/acceptance.mjs, scripts/design-floor/test-helpers.mjs, _acceptance/nang-kit-delivery-loop-3-9-0/probes/script.sh]
+    expected: "exit 0; 'ok   HT65-AC-5 K4 đạt' (dòng K4 của chuyen-kho.mjs), 'ok   HT65-AC-5 scripts/ không còn acceptance-gate-kit ngoài tệp chép kit', rồi node --test scripts/design-floor-vung.test.mjs scripts/don-hex-tho.test.mjs thoát 0 với '# fail 0'. Chiều đỏ: probe chép scripts/glossary/acceptance.mjs vào thư mục tạm, chèn lại chuỗi cũ, quét thư mục ấy → 'ok   HT65-AC-5 bản phá chuoi-cu đỏ: scripts/glossary/acceptance.mjs'. should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.script.ht65_ten_lenh
+    paths: [AGENTS.md, CLAUDE.md, docs/ROADMAP.md, docs/plan/lo-trinh.json, _acceptance/nang-kit-delivery-loop-3-9-0/lich-su-giu-nguyen.txt, _acceptance/nang-kit-delivery-loop-3-9-0/probes/ten-lenh.mjs]
+    expected: "exit 0; probe chạy chuyen-kho.mjs, tách các chỗ K5 liệt (tệp:dòng tên-cũ), so với lich-su-giu-nguyen.txt: 'ok   HT65-AC-6 K5 còn M chỗ, cả M nằm trong danh sách lịch sử'; và 'ok   HT65-AC-6 AGENTS.md, ROADMAP §0, lo-trinh.json ghi_chu dùng tên mới' (ba tệp không còn chuỗi acceptance-gate:cat-luot, tri-thuc:, road-map:, dieu-phoi:). Mỗi dòng của lich-su-giu-nguyen.txt phải khớp tập lịch sử đã khai ở dòng sổ d-20261220T010549Z-6: docs/research/**, docs/plan/nang-kit-2-34-0.md, docs/plan/dot/dot0-cam-mau/**, hay docs/ROADMAP.md với số dòng nằm trong §3 (từ dòng tiêu đề '## 3.' tới '## 4.'): 'ok   HT65-AC-6 danh sách lịch sử nằm trọn trong tập đã khai'. Chiều đỏ cùng hàm: thêm một chỗ K5 giả ngoài danh sách → 'bản phá ngoai-ds đỏ: <tệp:dòng>'; chèn AGENTS.md:8 vào bản sao danh sách → 'bản phá ngoai-tap-lich-su đỏ: AGENTS.md:8'. should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ht65_thay_the
+    paths: [_acceptance/bat-dieu-phoi-cap-du-an/evals.yaml, _acceptance/bat-dieu-phoi-cap-du-an/decisions.jsonl, _acceptance/lo-trinh-2310/evals.yaml, _acceptance/lo-trinh-2310/decisions.jsonl, scripts/check-lo-trinh.sh, docs/superpowers/specs/2026-12-20-nang-kit-delivery-loop-3-9-0-design.md, _acceptance/nang-kit-delivery-loop-3-9-0/probes/thay-the.mjs]
+    expected: "exit 0; với mỗi eval E1, E2, E3, E4 của bat-dieu-phoi-cap-du-an: 'ok   HT65-AC-7 bat-dieu-phoi-cap-du-an/<E> not-run, superseded_by nang-kit-delivery-loop-3-9-0#AC-1'; 'ok   HT65-AC-7 design doc nêu đủ bốn thẻ bat-dieu-phoi-cap-du-an/E1…E4'; 'ok   HT65-AC-7 lo-trinh-2310/evals.yaml trùng merge-base'; 'ok   HT65-AC-7 lo_trinh_static bước 1: settings.json: bật roadmap@delivery-loop…' và 'ok   HT65-AC-7 lo_trinh_static thoát <mã>: không dòng đỏ mới; <n> dòng răng phủ đỏ vì cảnh báo, đã đỏ ở merge-base' (dòng FAIL chỉ được là răng phủ rc=0, phủ đủ mã, không có 'lỗi:' — dòng sổ d-20261220T045809Z-21); mỗi hồ sơ 'ok   HT65-AC-7 <hồ sơ> có dòng sổ revisit trỏ nang-kit-delivery-loop-3-9-0'. Chiều đỏ trên bản sao trong bộ nhớ cùng hàm: bỏ superseded_by của E4 → 'bản phá thieu-tro đỏ: E4'; bỏ thẻ /E4 khỏi design doc → 'bản phá thieu-the đỏ: E4'; thêm một dòng vào evals.yaml của lo-trinh-2310 → 'bản phá lo-trinh-sua đỏ'; thêm dòng 'FAIL bản chép khác kit: …' vào đầu ra lo_trinh_static → 'bản phá do-moi đỏ'. should-NOT-fire: không dòng 'FAIL'. Lượt chấm chạy trước chữ ký Cổng Bằng chứng nên probe KHÔNG gọi recheck-evidence cho bat-dieu-phoi-cap-du-an (con trỏ chỉ được nhận khi HT65 đã ký); việc ấy thuộc làn ghim lại sau chữ ký."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht65_luoi
+    expected: "exit 0; probe chạy bash scripts/pre-merge-check.sh . --base origin/main và lọc dòng VIOLATION: 'ok   HT65-AC-8 lưới: 0 VIOLATION ngoài hồ sơ của chính vòng' (dòng VIOLATION mang [nang-kit-delivery-loop-3-9-0] chỉ được là thiếu chữ ký hay verdict chưa PASS, vì lúc chấm hồ sơ chưa ký; mỗi dòng ấy in lại kèm nhãn 'của chính vòng'); dòng 'evidence is stale' của can-cung-tieu-chi-gom-tin-suy-ra và bat-dieu-phoi-cap-du-an (hai hồ sơ PR sửa evals.yaml, làn ghim lại sau chữ ký gỡ chúng — dòng sổ d-20261220T042906Z-16) cũng tính là của chính vòng; node scripts/product-map.mjs --root . --check in 'PRODUCT-MAP.md khớp' và 'LO-TRINH.html khớp' → 'ok   HT65-AC-8 bản đồ khớp'. Chiều đỏ cùng hàm lọc trên chuỗi mẫu: một dòng 'VIOLATION [hs-khac]: ...' → 'ok   HT65-AC-8 bản phá vi-pham-khac đỏ: hs-khac'; dòng VIOLATION của chính vòng mà không phải lỗi chữ ký → 'bản phá chinh-vong-khac đỏ'. should-NOT-fire: không dòng 'FAIL'"
+    paths: [scripts/pre-merge-check.sh, scripts/*.cjs, scripts/*.mjs, lib/*.cjs, _acceptance/config.yaml, .claude/settings.json, _acceptance/nang-kit-delivery-loop-3-9-0/probes/luoi.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ht65_ghim_lai
+    paths: [docs/plan/nang-kit-3-9-0.md, _acceptance/config.yaml, _acceptance/*/evals.yaml, _acceptance/nang-kit-delivery-loop-3-9-0/probes/ghim-lai.mjs]
+    expected: "exit 0; probe chạy lệnh đo ghi trong mục «Hồ sơ dùng đường kit cũ» của docs/plan/nang-kit-3-9-0.md (rút từ khối text đánh dấu LENH-DO-DUONG-CU, không gõ lại), lấy tập slug lệnh in, so với tập slug trong bảng của mục: 'ok   HT65-AC-9 lệnh in N hồ sơ, bảng ghi N, trùng tập', 'ok   HT65-AC-9 mọi dòng bảng có lý do' và 'ok   HT65-AC-9 mục nói bước 6 ghim khi lưới gọi tên' (mục có câu chứa cả «không ghim lại hàng loạt» và «lưới trước-gộp»). Probe tự tính thêm MỘT tập độc lập không qua lệnh trong tài liệu: hồ sơ đã ký có eval cmd 'config:<khoá>' với khoá nằm trong tập khoá mà E3 thấy đổi giữa nền và nhánh, cộng hồ sơ đã ký có evals.yaml chứa đường kit cũ ở nền hay chạy một trong sáu script của AC-5; assert hai tập bằng nhau: 'ok   HT65-AC-9 tập độc lập K hồ sơ = bảng'. Chiều đỏ cùng hàm: bỏ một dòng bảng → 'bản phá thieu-dong đỏ: <slug>'; thêm slug lạ → 'bản phá thua-dong đỏ'; xoá câu bước 6 → 'bản phá thieu-cau-buoc-6 đỏ'. should-NOT-fire: không dòng 'FAIL'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: judgment
+    inputs: [docs/plan/nang-kit-3-9-0.md]
+    question: "Trong tệp này, mục «Bước 5» có lệnh cài sáu gói @delivery-loop cho TỪNG máy (Mac mini, M5) ở phạm vi kho onehub-invest, kèm lệnh kiểm kiem-ban-cai.mjs --may --ref v3.10.0 và chuyen-kho.mjs --phien trên mỗi máy không; có cách trả .claude/settings.json của checkout chính về đúng byte sau lệnh cài không; mục «Sau gộp» có bước gỡ các dòng chặn @delivery-loop trong settings.local.json của checkout chính và các worktree không? Mỗi vế trả lời có/không kèm câu trích."
+    expected: "Cả bốn vế có, mỗi vế trích được một dòng lệnh hay câu trong tệp."
+    evidence_required: [run_id, verdict, rationale]
