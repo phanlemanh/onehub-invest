@@ -4,7 +4,7 @@ feature: Ô độ tươi của S10 đo trên bảng stg_s10_stock (lượt nạp
 slug: do-s10-tren-stg
 owner: phanlemanh@gmail.com
 risk_tier: T2
-surfaces: [cli, ops]
+surfaces: [cli, api]
 status: draft
 approved_by:
 approved_at:
