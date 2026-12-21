@@ -19,7 +19,7 @@ evals:
     executor: test
     cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E3"
     paths: ["pipeline/chay-that.mjs", "scripts/pipeline-that-hang-ngay.mjs", "scripts/pipeline-that-chia.test.mjs"]
-    expected: "Một ca đỏ ở thợ 2: mã khác 0, đúng một dòng ℹ fail và số là 1, ℹ tests bằng tổng; hàm caDo của lượt soát hằng ngày bóc ra đúng tên ca đỏ từ 40 dòng cuối; đơn vị tự giết bằng SIGKILL → mã khác 0, gọi tên ca. Chiều đỏ: bản sao để nguyên dòng tổng của đơn vị → ghim «nhiều hơn một dòng ℹ fail»; bản sao chỉ lấy mã của thợ 1 → ghim «ca đỏ bị che»."
+    expected: "Lượt lành: KHÔNG in dòng ca đỏ nào, mã 0. Một ca đỏ ở thợ 2: mã khác 0, đúng một dòng ℹ fail và số là 1, ℹ tests bằng tổng; hàm caDo của lượt soát hằng ngày bóc ra đúng tên ca đỏ từ 40 dòng cuối; đơn vị tự giết bằng SIGKILL → mã khác 0, gọi tên ca. Chiều đỏ: bản sao để nguyên dòng tổng của đơn vị → ghim «nhiều hơn một dòng ℹ fail»; bản sao chỉ lấy mã của thợ 1 → ghim «ca đỏ bị che»."
   - id: E4
     criterion: AC-4
     executor: test
@@ -31,7 +31,7 @@ evals:
     executor: test
     cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E5"
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that-chia.test.mjs"]
-    expected: "Docker giả, hai bên biên: đĩa còn đúng một bản cộng 25 GB → mở thợ, thiếu 1 GB → bớt thợ; 5 bản đang sống → mở thợ, 6 bản → bớt thợ; createdb của thợ phụ lỗi → bớt thợ. Mỗi ô chạy đủ ca, mã 0; ô bớt thợ có đúng một dòng nêu lý do. Đối chứng: đủ chỗ → ba thợ. Chiều đỏ: bản sao bỏ phép soát đĩa → ghim «mở thợ khi thiếu đĩa»; bản sao đổi sàn 25 thành 10 → đỏ ở ô thiếu 1 GB."
+    expected: "Docker giả, hai bên biên: đĩa còn đúng một bản cộng 25 GB → mở thợ, thiếu 1 GB → bớt thợ; 3 bản đang sống → mở thợ, 4 bản → bớt thợ; createdb của thợ phụ lỗi → bớt thợ. Mỗi ô chạy đủ ca, mã 0; ô bớt thợ có đúng một dòng nêu lý do. Đối chứng: đủ chỗ → ba thợ. Chiều đỏ: bản sao bỏ phép soát đĩa → ghim «mở thợ khi thiếu đĩa»; bản sao đổi sàn 25 thành 10 → đỏ ở ô thiếu 1 GB."
   - id: E6
     criterion: AC-6
     executor: script
@@ -43,7 +43,7 @@ evals:
     executor: test
     cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E7"
     paths: ["_acceptance/pipeline-that-chia-phan/rang/moc.json"]
-    expected: "Diff hai tệp test từ commit gốc tới commit chốt của moc.json chỉ gồm số trần và dòng chú thích; trần đọc ra 2.700.000 và 1.350.000 ms; lưới máy chủ tính từ trần cộng 30 giây. Nhánh chưa vào main mà tệp ở HEAD khác bản ở commit chốt → đỏ. Chiều đỏ trên kho giả: đổi thêm một dòng assert → ghim dòng ấy. Đối chứng: kho giả đã gộp, hàng sau sửa tệp test → vẫn xanh."
+    expected: "Diff hai tệp test từ commit gốc tới commit chốt của moc.json chỉ gồm số trần và dòng chú thích; trần đọc ra 2.700.000 và 1.350.000 ms (bản sao còn 1.800.000 thì KHÔNG được xanh); lưới máy chủ tính từ trần cộng 30 giây. Nhánh chưa vào main mà tệp ở HEAD khác bản ở commit chốt → đỏ. Chiều đỏ trên kho giả: đổi thêm một dòng assert → ghim dòng ấy. Đối chứng: kho giả đã gộp, hàng sau sửa tệp test → vẫn xanh."
   - id: E8
     criterion: AC-8
     executor: test

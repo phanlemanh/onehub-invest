@@ -29,7 +29,7 @@ Source input: lời giao của phiên giám sát 21/12 và `docs/plan/lo-trinh.j
 - **AC-2** (DB riêng, dọn sạch) Given lượt nhiều thợ, When các đơn vị chạy, Then hai thợ không bao giờ cùng một `DATABASE_URL`, không thợ nào nhận DB chung hay DB nguồn; khi lượt xanh, đỏ, bị SIGTERM, hay tiến trình mẹ bị SIGKILL thì mọi DB của thợ phụ không còn trên cụm sau 15 giây và không còn tiến trình test nào của lượt. Mẹ chết đúng lúc DB phụ đang dựng thì hạn là 90 giây.
 - **AC-3** (đỏ không bị che) Given một ca đỏ ở thợ bất kỳ, Then lượt thoát khác 0, tên ca đỏ được liệt ở cuối theo khuôn mà lượt soát hằng ngày đang bóc, và cả đầu ra chỉ có một bộ dòng `ℹ tests`, `ℹ pass`, `ℹ fail` với số là tổng của mọi đơn vị. Đơn vị bị giết giữa chừng cũng là đỏ.
 - **AC-4** (số thợ theo máy) Given vai `may-thu` hoặc không đọc được vai, Then một thợ, cùng lời gọi `node --test` như trước hồ sơ, sau đó vẫn đối chiếu tên ca. Given vai `may-phat-trien` và DB lượt của `pipeline_that`, Then tối đa ba thợ. Given `DATABASE_URL` không phải DB lượt ấy (CI, DB của hồ sơ khác), Then một thợ và không dựng thêm DB nào.
-- **AC-5** (thiếu chỗ thì bớt thợ, không bớt ca) Given đĩa máy ảo không đủ chỗ thêm một bản mà vẫn còn 25 GB, hoặc số DB `pipeline_that` đang sống trên cụm đã tới trần 6, hoặc DB của thợ phụ dựng hỏng, Then lượt chạy tiếp với số thợ có được, in một dòng nêu lý do, và mọi ca vẫn chạy.
+- **AC-5** (thiếu chỗ thì bớt thợ, không bớt ca) Given đĩa máy ảo không đủ chỗ thêm một bản mà vẫn còn 25 GB, hoặc số DB `pipeline_that` đang sống trên cụm đã tới trần 4, hoặc DB của thợ phụ dựng hỏng, Then lượt chạy tiếp với số thợ có được, in một dòng nêu lý do, và mọi ca vẫn chạy.
 - **AC-6** (đo thật trên M5) Given M5 với ít nhất một khe khác đang chạy lượt chấm, When chạy `cd pipeline && npm run test:that`, Then lượt xanh đủ ca, không ca nào bị bỏ qua, dưới 45 phút, không DB lượt nào của nó còn lại; bằng chứng ghi giờ từng ca, RAM container, đĩa máy ảo trước và sau.
 - **AC-7** (trần giờ hai ca) Given hai ca đang sát trần trên Mac mini, Then trần của SLT-DC-7/9 là 2.700 giây (đang 1.800) và của AC-8 là 1.350 giây (đang 900); lưới phía máy chủ của SLT-DC-7/9 vẫn bằng trần cộng 30 giây; không dòng kiểm nào khác của hai ca đổi.
 - **AC-8** (không động bên ngoài) Then `_acceptance/config.yaml` và `pipeline/package.json` nguyên byte từ commit gốc tới commit chốt của hồ sơ này; các bộ kiểm đang canh bộ chạy này (`pipeline-that`, `vai-may`, `pipeline-that-hang-ngay`, `suite-neu-doi`, `db-thu`) xanh mà không sửa kỳ vọng.
@@ -53,7 +53,10 @@ Source input: lời giao của phiên giám sát 21/12 và `docs/plan/lo-trinh.j
 
 ## Notes
 
-- Số 45 phút, ba thợ, trần 6 bản và 25 GB là đề xuất trước lượt đo trên M5; số đo sẽ được ghi vào design doc trước khi trình thẻ.
+- Căn cứ của các số: một lượt đo ba phần trên M5 ngày 21/12 mất 38,3 phút, 37 dòng đạt, 0 bỏ qua (trung vị một phần 96 phút). Lượt đo chia cứng ba
+  danh sách, chưa phải mã sản phẩm; hai phần và hai lượt ba phần cùng lúc chưa đo; chưa biết khe khác chậm đi bao nhiêu.
+- Hồ sơ đang chờ gộp nào khai `pipeline/**` trong `paths` thì cũ đi khi hàng này vào `main` và phải ghim lại: xếp gộp lúc ít việc chờ.
+- Trần 4 DB bằng đúng mức đã đo: mỗi lúc một lượt chia ba phần, cạnh một lượt một phần. Nâng lên 6 cần một phép đo riêng.
 - Commit gốc và commit chốt nằm ở `rang/moc.json`: phép so của E4, E7, E8 đọc hai commit ấy, không đọc `main`, để hồ sơ không đỏ vì việc của
   hàng sau. Khi nhánh chưa vào `main` mà tệp ở HEAD khác bản ở commit chốt thì E7, E8 đỏ.
 - Làn chấm có bộ này phải đặt trần làn ít nhất bằng số đo cả làn cộng 25%; riêng bộ này trên Mac mini đo được 117,5 phút, làn trọn cần trần từ 195 phút (chi tiết ở design doc).

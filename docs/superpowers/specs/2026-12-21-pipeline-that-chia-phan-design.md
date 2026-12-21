@@ -1,11 +1,11 @@
 # HT72 bộ test dài chia phần song song — thiết kế
 
-Trạng thái: nháp trước Cổng Phạm vi. Ô ghi «[ĐO]» chờ lượt đo trên M5.
+Trạng thái: nháp trước Cổng Phạm vi, đã có số đo một lượt ba phần trên M5.
 
 ## Vì sao
 
 Bộ test `pipeline_that` (34 ca cần dữ liệu thật) mất trung vị 96 phút mỗi lượt trên M5 (13 lượt, 81–106 phút). Chín ca chiếm 99,7%
-giờ, chạy nối tiếp. Dựng DB lượt chỉ 18–36 giây. Chia ba phần chạy cùng lúc thì lượt còn khoảng 34 phút (ước). Giờ máy tổng không
+giờ, chạy nối tiếp. Dựng DB lượt chỉ 18–36 giây. Chia ba phần chạy cùng lúc thì lượt còn 38,3 phút (đo một lượt, mục «Số đo trên M5»). Giờ máy tổng không
 giảm, chỉ giảm giờ chờ. HT71 (không chạy lại khi không cần) đã đo và chỉ cứu 4 lượt trong 26 ngày.
 
 ## Ca có tách được không
@@ -42,9 +42,13 @@ lại sau cùng theo khuôn `✖ <tên> (<ms>)` mà `scripts/pipeline-that-hang-
 |---|---|
 | `DATABASE_URL` không phải DB lượt `oneinvest_suite_pipeline_that_<pid>` ở cụm :5433 | 1 |
 | Vai `may-thu` (Mac mini, hoặc không đọc được vai) | 1: một lời gọi `node --test` y như hôm nay, rồi vẫn đối chiếu tên ca |
-| Vai `may-phat-trien` (M5) | [ĐO] (đề xuất 3) |
-| Sau khi thêm một bản, đĩa máy ảo còn dưới 25 GB; hoặc cụm đã có 6 DB `pipeline_that` đang sống | bớt thợ, in lý do |
+| Vai `may-phat-trien` (M5) | tối đa 3 |
+| Sau khi thêm một bản, đĩa máy ảo còn dưới 25 GB; hoặc cụm đã có 4 DB `pipeline_that` đang sống | bớt thợ, in lý do |
 | Dựng DB thợ phụ hỏng | bớt thợ, in lý do; ca vẫn nằm trong hàng đợi |
+
+**Mỗi lúc một lượt chia ba phần.** Trần 4 DB đúng bằng mức đã đo: một lượt ba phần cạnh một lượt một phần. Hai khe cùng khởi thì chia nhau 4 DB
+(vd hai phần và hai phần); lượt đến sau khi đã đủ 4 DB vẫn chạy, một phần như hôm nay. Nâng trần lên 6 (hai lượt ba phần cùng lúc) chỉ sau khi
+đo đúng cảnh ấy, vì SLT-DC-7/9 đã chậm 21% ở mức hiện tại.
 
 Sàn 25 GB là để khe khác còn chỗ; sàn 10 GB sẵn có của `db-thu.sh` giữ nguyên cho bản thứ nhất.
 
@@ -63,8 +67,11 @@ nên SIGKILL mẹ cũng không để lại DB: `db-thu.sh` xoá bằng `dropdb -
 
 | Ca | Trần nay | Cao nhất đo được | Đề xuất |
 |---|---|---|---|
-| SLT-DC-7, SLT-DC-9 | 1.800 giây | 1.782 (Mac mini), 1.413 (M5) | 2.700 giây (1,5 lần) |
+| SLT-DC-7, SLT-DC-9 | 1.800 giây | 1.782 (Mac mini), 1.511 (M5 lượt ba phần), 1.413 (M5 một phần) | 2.700 giây (1,5 lần số cao nhất) |
 | AC-8 thước dư lượng | 900 giây | 842 (Mac mini), 787 (M5) | 1.350 giây (1,6 lần) |
+
+Lượt ba phần trên M5 để lại 289 giây tới trần cũ của SLT-DC-7/9; trần mới để lại 1.189 giây, tức ca chậm thêm 78% mới chạm. Không nới trần thì
+HT72 không nên bật ba phần: hai khe cùng tải nặng là ca có thể đỏ vì hết giờ dù kết quả đúng.
 
 Đổi trần là đổi phép đo của hồ sơ đã ký, nên là câu hỏi cho Mạnh ở Cổng Phạm vi. Trần chỉ quyết khi nào ca bị cắt, không đổi điều ca kiểm.
 
@@ -107,7 +114,8 @@ Trước lượt đo (giám sát đo 21/12 14:09Z, hai khe đang chấm): đĩa 
 
 Từng ca chậm đi khoảng 11%, riêng SLT-DC-7/9 chậm 21% (1.511 giây, vẫn dưới trần 1.800). Một lượt nên chưa biết dao động.
 
-[ĐO] Lượt hai phần; ảnh hưởng tới lượt của khe khác.
+**Chưa đo:** lượt hai phần (48 phút chỉ là ước); hai lượt ba phần cùng lúc; lượt của khe khác chậm đi bao nhiêu. Lượt thật của AC-6 đo lại trên mã
+sản phẩm.
 
 ## Thấy mà không sửa
 
