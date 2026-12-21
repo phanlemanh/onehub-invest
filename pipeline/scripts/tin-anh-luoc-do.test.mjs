@@ -116,8 +116,10 @@ test("HT69-AC-4 chạy thật trên CI: chế độ quét theo biến môi trư�
   assert.ok(bien, `HT69-AC-4: job pipeline không đặt ${BIEN_LUOC_DO}`);
   assert.equal(lyDoTuChoi(bien), null, `HT69-AC-4: ${BIEN_LUOC_DO} phải trỏ DB thử oneinvest_suite_*`);
   const ten = bien.split("/").pop();
-  const iInit = job.indexOf("node scripts/ci-db-init.mjs");
-  const iChep = job.indexOf(`CREATE DATABASE ${ten} TEMPLATE oneinvest`);
+  // Dựng DB riêng từ migration (không chép bằng TEMPLATE: CI còn phiên khác chạm DB oneinvest, CREATE … TEMPLATE bị từ chối).
+  const iTao = job.indexOf(`CREATE DATABASE ${ten}`);
+  assert.ok(!/CREATE DATABASE \S+ TEMPLATE oneinvest/.test(job), "HT69-AC-4: không chép DB bằng TEMPLATE oneinvest — CI còn phiên khác chạm DB mẫu");
+  const iDung = job.indexOf(`DATABASE_URL="$${BIEN_LUOC_DO}" node scripts/ci-db-init.mjs`);
   const iTest = job.indexOf("npm test");
-  assert.ok(iInit >= 0 && iChep > iInit && iTest > iChep, `HT69-AC-4: job pipeline phải dựng DB migration, rồi chép ${ten}, rồi mới chạy npm test`);
+  assert.ok(iTao >= 0 && iDung > iTao && iTest > iDung, `HT69-AC-4: job pipeline phải tạo ${ten}, dựng nó từ migration, rồi mới chạy npm test`);
 });
