@@ -26,7 +26,7 @@ if (!tenDb.includes("_suite_")) {
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 // DN4: route đọc bản chiếu (view 173) — khoá HMAC thử cho route và view, đặt trước khi import client.
-const { datKhoaThu } = await import("./ban-chieu-db.js");
+const { datKhoaThu, lamTuoiTheoToa } = await import("./ban-chieu-db.js");
 datKhoaThu();
 
 const { pool } = await import("../src/db/client.js");
@@ -68,6 +68,8 @@ before(async () => {
     [T9, T1, duAnId, upiMoi(T9)],
   );
   await sql(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) VALUES ($1, $2, $1, 'xac_minh')`, [C1, T1]);
+  // DN8 (175): bốn bảng chiếu là bảng tĩnh — làm tươi đúng dòng các toà và nút vừa cấy, như properties.test.ts.
+  await lamTuoiTheoToa(sql, [T1, T2, T9], [`node:${duAnId}`]);
   xoaBoNhoProperty();
 });
 

@@ -1,0 +1,51 @@
+schema_version: 1
+slug: nhip-song-db-khong-ghi-cay-kho
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/khong-ghi-cay.sh
+    chay_rieng: true
+    long_running: 15
+    paths: ["scripts/nhip-song-db.test.mjs", "scripts/check-freshness.mjs", "scripts/lib/**", ".gitignore", "_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/khong-ghi-cay.sh"]
+    expected: "Probe chụp cây hai lớp (git status --porcelain --untracked-files=all, và phần !! của git status --porcelain --ignored --untracked-files=all trừ .acceptance-runs/) trước, mỗi 0,2 giây trong lúc chạy và sau khi chạy node --test scripts/nhip-song-db.test.mjs trên DB lượt; mọi lần chụp bằng lần trước, lệnh test thoát 0, số lần chụp trong lúc chạy ≥ 5 (in ra); .gitignore không đổi so với 94f294878; app/node_modules/pg, app/.env, scripts/lib cùng mtime trước và sau. Chiều đỏ cùng bộ dò: cùng phép đo trên bản tệp test của 94f294878 (rút bằng git show, đặt cạnh tệp thật trước lần chụp đầu) phải bắt được dòng scripts/.nhip-doi-chung-<pid>.mjs — probe in «BẮT ĐƯỢC: <dòng>»; không bắt được thì thoát 1 với «bộ dò không thấy tệp đối chứng của bản cũ». Thoát 0 khi mọi vế đúng, in «ĐẠT AC-1»; lệch thì thoát 1, in dòng lạ."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/doi-chung.sh
+    chay_rieng: true
+    long_running: 15
+    paths: ["scripts/nhip-song-db.test.mjs", "scripts/check-freshness.mjs", "scripts/lib/**", "pipeline/lib/ai-calls.mjs", "pipeline/push-ops-facts.mjs", "_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/doi-chung.sh"]
+    expected: "node --test --test-reporter=tap scripts/nhip-song-db.test.mjs trên DB lượt: đúng 6 ca ok, 0 not ok, 0 skip (đếm từ TAP, mẫu tên khớp 0 ca là đỏ). Chiều đỏ cùng DB: bản sao tệp test với dòng symlink scripts/lib bị gỡ (sed trên chuỗi ghim; sed không đổi gì thì probe đỏ «không phá được») thoát khác 0 và đầu ra chứa «bản đối chứng (trước VH2, 2de2ce5e8) không in gì ra stdout». Thoát 0 khi cả hai vế đúng, in «ĐẠT AC-2»."
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/song-song.sh 10
+    chay_rieng: true
+    long_running: 45
+    paths: ["scripts/nhip-song-db.test.mjs", "scripts/ranh-gioi.test.mjs", "scripts/check-freshness.mjs", "scripts/lib/**", "pipeline/lib/ai-calls.mjs", "pipeline/push-ops-facts.mjs", "_acceptance/bang-sau-so-cua-nen/probes/ca.sh", "_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/song-song.sh"]
+    expected: "Trước: gốc kho của ca.sh bằng gốc chạy (khác thì thoát 1), ca.sh 1 3 chạy riêng xanh (đỏ thì thoát 3 «HẠ TẦNG AC-3», không tính HT68). Rồi 10 lượt liền, mỗi lượt khởi cùng lúc node --test scripts/nhip-song-db.test.mjs và bash _acceptance/bang-sau-so-cua-nen/probes/ca.sh 1 3; mỗi lượt in «lượt i: nhip <mã> [đầu–cuối] · bt1 <mã> [đầu–cuối] · giao nhau <0|1>»; lượt chỉ xanh khi hai mã 0 VÀ hai khoảng giao nhau. Cuối in «10 / 10 xanh» và thoát 0; thiếu thì in đầu ra lệnh đỏ hoặc «hai lệnh không chạy chồng» và thoát 1 với «<k> / 10 xanh». Chiều đỏ của bộ dò trên tệp đối chứng là vế hai của E1 (cùng phép chụp git status, bản trước khi sửa) — chạy chồng thuần không đỏ được một cách tất định."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test pipeline/lib/ai-calls.test.mjs
+    paths: ["pipeline/lib/ai-calls.mjs", "pipeline/lib/ai-calls.test.mjs"]
+    expected: "pipeline/lib/ai-calls.test.mjs xanh 9/9 (ba ca HT68 cùng sáu ca cũ): readAiCalls có mốc gửi AI_CALLS_SQL_MOC — không còn now(), cửa sổ c.at >= $2::timestamptz - make_interval(days => $1::int) and c.at <= $2::timestamptz, tham số [30, mốc ISO]; không mốc thì gửi đúng AI_CALLS_SQL với [30]; hai bản chỉ khác đúng chỗ mốc. Chiều đỏ cùng fixture (client giả ghi câu và tham số), đã chạy tay ở lượt sửa S4-r2: đột biến readAiCalls bỏ qua now thì ca «HT68 co moc» đỏ với «bản có mốc không được còn now()»; đột biến bỏ vế đầu trên thì đỏ với «cửa sổ có mốc phải chặn cả đầu trên ở mốc». Tệp không thuộc bộ npm test của pipeline nên eval chạy nó đích danh."
+  - id: E5
+    criterion: AC-4
+    executor: script
+    ref: db/db-thu.sh
+    cmd: bash db/db-thu.sh oneinvest_suite_ht68 --chay node --test pipeline/lib/ops-facts-moc.test.mjs
+    chay_rieng: true
+    paths: ["scripts/lib/ops-local.mjs", "pipeline/lib/ai-calls.mjs", "pipeline/push-ops-facts.mjs", "pipeline/lib/ops-facts-moc.test.mjs", "pipeline/scripts/capture-ops-facts.mjs", "pipeline/scripts/ops-facts-fixture.mjs"]
+    long_running: 15
+    expected: "pipeline/lib/ops-facts-moc.test.mjs xanh 3/3 trên DB lượt. Ca một (client giả ghi câu): readRecords24h có mốc gửi RECORDS_24H_SQL_MOC — không còn now(), cửa sổ collected_at >= $1::timestamptz - interval '24 hours' AND collected_at <= $1::timestamptz, tham số [mốc ISO]; không mốc gửi đúng RECORDS_24H_SQL không tham số; đột biến readRecords24h bỏ qua mốc đỏ ở phép so câu (gửi RECORDS_24H_SQL thay cho RECORDS_24H_SQL_MOC); bản có mốc còn now() đỏ với «bản có mốc không được còn now()»; bản có mốc bỏ đầu trên đỏ với «cửa sổ có mốc phải chặn cả đầu dưới và đầu trên ở mốc». Ca hai: push-ops-facts thật trên lược đồ tạm (makeOpsSchema + 052) có bản thu S03 cấy ở M1 −1, −2, +1, −25 giờ và cuộc gọi AI việc ht68-moc ở M1 −1 giờ, +1 giờ, −31 ngày; OPS_FACTS_NOW = M1 (2001-03-01T12:00Z) ra records24h S03 = 2, cuộc ht68-moc = 1; M2 = M1 + 2 giờ ra 3 và 2; chụp lại M1 ra 2 và 1. Ca ba (chiều đỏ cùng fixture): bản sao push-ops-facts đổi readRecords24h(client, now) thành readRecords24h(client) thì S03 khác 2 (đếm theo now() ra số của dòng mồi fixture) còn cuộc ht68-moc vẫn 1; đổi readAiCalls(client, 30, now) thành readAiCalls(client, 30) thì cuộc ht68-moc khác 1 còn S03 vẫn 2. Mốc năm 2001 tách dòng cấy khỏi dòng mồi now()-tương-đối nên hai chiều không phụ thuộc giờ chạy. Hai bản đột biến ở ca ba trùng đúng dòng gọi trước khi sửa (records24h: 0788c675c; aiCalls: a88121cd3), nên chiều đỏ của ca ba cũng là phép đỏ-trước-xanh-sau."
+  - id: E6
+    criterion: AC-4
+    executor: script
+    ref: db/db-thu.sh
+    cmd: bash db/db-thu.sh oneinvest_suite_ht68 --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/so-app.sh
+    chay_rieng: true
+    paths: ["scripts/lib/ops-local.mjs", "app/src/lib/ops-queries.ts", "app/tests/ops-facts-so-tong-hop.test.tsx", "pipeline/scripts/ops-facts-fixture.mjs", "_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/so-app.sh"]
+    long_running: 15
+    expected: "Hai ca HT68-AC-4 của app/tests/ops-facts-so-tong-hop.test.tsx xanh trên DB lượt (đếm từ TAP: đúng 2 ok, 0 not ok, 0 skip; lọc khớp 0 ca là đỏ). Ca một: readRecords24h không mốc chạy thật trên Postgres ra số từng nguồn bằng getSourceFeedHealth().items24h của app trên cùng lược đồ tạm, cùng theo now() của DB, ít nhất một nguồn khác 0. Ca hai (chiều đỏ cùng lược đồ): đổi cửa sổ câu không mốc thành 48 giờ thì phép so trả đúng [S01, S02] — hai nguồn có bản thu mồi 30 và 40 giờ trước. In «ĐẠT AC-4 (so với app)»."

@@ -49,6 +49,23 @@
 - Field/enum mới: tra RESO Data Dictionary trước (`docs/research/reso-standards.md` ở gốc repo).
 - Script nạp (`pipeline/import-*.mjs`) chỉ ghi bảng `stg_*` / `airbnb_snapshots`.
 
+## Đợt nền ba tầng: việc của làn thu phục vụ điều gì
+
+Đích (ADR-0020): khối thu dừng ở «đã ghi snapshot kèm manifest», bước nạp thuộc đường ống, rồi khối thu thành kho riêng. Làn thu
+đổi nhanh hơn phần còn lại, nên chuẩn hoá đầu ra trước để hai bên không phải đi cùng nhịp. Mốc của làn thu là **MSD1 vòng thu**.
+Phép thử nhận hàng: chép riêng thư mục khối thu ra chỗ khác thì cài, test và thu thử một lượt đều xanh.
+
+| Hàng | Giao ra cái gì |
+|---|---|
+| BT3 | hợp đồng thu thành bản máy kiểm, một lệnh kiểm một snapshot |
+| BT4 | test hợp đồng hai phía, luật chỉ thêm (nửa bên thu) |
+| BT12 | khối thu hỏi «nguồn này có được thu không» qua hợp đồng đọc, chạy được khi DB đường ống vắng |
+| BT13 → BT13b | gom sáu tệp thu về khối thu, rồi khối thu tự đứng |
+
+Trước khi NHẬN một hàng `BT`: đọc `docs/plan/BOI-CANH.md` §3 dòng `nen-ba-tang-1512` và câu giao của hàng trong
+`docs/plan/lo-trinh.json`. Hàng vẫn tới qua lời GIAO của điều phối liên làn; bảng này không phải lời giao. Bảng phân làn, lịch
+chạy và kho mới **chưa đổi**, mỗi việc cần lời riêng của Mạnh.
+
 ## Giao tiếp với Claude (luật tin của plugin dieu-phoi)
 
 Đầu mối duy nhất phía Claude là **điều phối liên làn** (`claudedp`). Mọi giao việc, hỏi, báo đi qua

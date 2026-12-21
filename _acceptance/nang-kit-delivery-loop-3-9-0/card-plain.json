@@ -1,0 +1,8 @@
+{
+  "feature_plain": "Kho chuyển sang bộ công cụ nghiệm thu Delivery Loop 3.10.0: mọi cổng, lệnh kiểm và CI chạy trên gói mới, gói cũ tắt đích danh.",
+  "decisions": [
+    {"id": "E10", "q": "Tài liệu nâng kit có đủ lệnh cài, lệnh kiểm và bước dọn sau gộp không?", "why": "Người chấm máy trích được cả bốn vế; còn ba chỗ yếu nhỏ ghi ở hạn chế đã biết."}
+  ],
+  "analyst_plain": "Lượt này không chạy lại lệnh trên nền cũ; mỗi phép đo máy tự kèm bản phá cố ý để chứng nó đỏ được.",
+  "scope_plain": "Những việc dưới đây cố ý để sau, mỗi việc có lý do trong hợp đồng."
+}

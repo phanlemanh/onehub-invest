@@ -312,7 +312,7 @@ màn 390px.
 
 ## 5. Hàng sửa đề xuất
 
-Mọi hàng dưới đây **chưa cắt**. Cắt thật đi qua `/acceptance-gate:cat-luot` sau khi Mạnh duyệt Cổng Đáng. Tầng theo
+Mọi hàng dưới đây **chưa cắt**. Cắt thật đi qua `/acceptance-gate:scope-slice` sau khi Mạnh duyệt Cổng Đáng. Tầng theo
 `_acceptance/config.yaml` (`app/src/app/api/v1/ops/**` là T3).
 
 ### 5.1 Hàng mới
@@ -465,7 +465,7 @@ Ngoài DB: `pipeline/logs/zalo-import.log` ở checkout chính (dòng «nạp fa
 
 | # | Câu hỏi | Mạnh quyết | Hệ quả |
 |---|---|---|---|
-| 1 | Cắt hàng sửa theo ba đợt? | **Có** (theo đề xuất, đợt 1 trước) | Cắt §5.1 qua `/acceptance-gate:cat-luot` |
+| 1 | Cắt hàng sửa theo ba đợt? | **Có** (theo đề xuất, đợt 1 trước) | Cắt §5.1 qua `/acceptance-gate:scope-slice` |
 | 2 | 11 quyết định 30/10 không tới ứng viên | **Bỏ** (theo đề xuất) | Không nối lại cặp khoá cũ. Lý do chữ vẫn nằm ở `review_queue.decision_note` và được dùng làm căn cứ cho §7.3 |
 | 3 | S05: nạp credit hay dừng? | **Tạm không nạp.** Chưa mở thêm S05; để ba nguồn S01, S03, S06 chạy ổn trên toàn pipeline trước | `s05-tai-anh` giữ ở mục chờ. Hàng duyệt hôm nay chỉ có S05 ↔ S06, nên sẽ **cạn** cho tới khi S03 vào được Stage B (H12) → N1 (phường S03) thành điều kiện để hàng duyệt có thẻ |
 | 4 | Ảnh S06 cho vai Vận hành qua máy chủ? | **Có** (theo đề xuất) | Cắt `anh-goc-qua-may-chu` (T3) |

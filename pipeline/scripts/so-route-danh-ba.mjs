@@ -85,7 +85,7 @@ async function main() {
   delete process.env.DATA_API_KEYS;
   delete process.env.DATA_API_AUTH;
 
-  await apDanhBaCloud(url0);
+  await apDanhBaCloud(url0, { khoa }); // DN8: sau 175 route đọc bảng tĩnh — làm tươi bằng đúng khoá thử của lượt
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await c.connect();
   const hat = process.env.DN4_HAT || randomBytes(4).toString("hex");

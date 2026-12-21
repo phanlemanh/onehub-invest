@@ -8,7 +8,8 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import pg from "pg"
-import { renderToStaticMarkup } from "react-dom/server"
+import type { ReactNode } from "react"
+import { prerender } from "react-dom/static"
 
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import type { User } from "../src/lib/auth"
@@ -22,6 +23,22 @@ process.env.DATABASE_URL = docThoi // pool của app đọc lúc import — đ�
 const db = new pg.Client({ connectionString: docThoi })
 const ADMIN = { id: "usr_dbn_dc", email: "dbn-dc@local.test", plan: "free", role: "admin" } as User
 const LUONG_TIM = 8
+
+/**
+ * HTML trọn của một cây máy chủ, đợi mọi ranh Suspense và thành phần async (trang danh sách môi giới của NG3 có vùng tải riêng;
+ * renderToStaticMarkup đồng bộ không chịu phần treo).
+ */
+async function htmlCua(el: ReactNode): Promise<string> {
+  // Bộ lọc và sheet của trang là thành phần client gọi useRouter: dựng dưới router giả (không điều hướng gì).
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime")
+  const router = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
+  const { prelude } = await prerender(<AppRouterContext.Provider value={router as never}>{el}</AppRouterContext.Provider>, {
+    progressiveChunkSize: Infinity,
+  })
+  let h = ""
+  for await (const c of prelude as unknown as AsyncIterable<Uint8Array>) h += new TextDecoder().decode(c)
+  return h
+}
 
 after(async () => {
   await db.end().catch(() => {})
@@ -88,8 +105,8 @@ test("DBN-DC trang khớp danh bạ thật ở máy thu; không lộ tên nguồ
   const khop = [...new Set(ung.filter((a) => findSourceNames(a.value, entries).length > 0).map((a) => a.object_key))]
   const { PeopleContent } = await import("../src/components/ops/people/people-content")
   const { PersonContent } = await import("../src/components/ops/people/person-content")
-  const html = [renderToStaticMarkup(await PeopleContent({ user: ADMIN, loc: { source: null, q: "", page: 1 } }))]
-  for (const key of khop) html.push(renderToStaticMarkup(await PersonContent({ user: ADMIN, partyKey: key })))
+  const html = [await htmlCua(await PeopleContent({ user: ADMIN, loc: { source: null, q: "", page: 1 } }))]
+  for (const key of khop) html.push(await htmlCua(await PersonContent({ user: ADMIN, partyKey: key })))
   const lot = html.reduce((s, h) => s + findSourceNames(h.replace(/<[^>]+>/g, " "), entries).length, 0)
   console.log(`DBN-DC người=${doc.nguoi} tin=${doc.tin} người-có-bí-danh-khớp-tên-nguồn=${khop.length} chỗ-lọt=${lot}`)
   assert.equal(lot, 0, "DBN-DC tên nguồn lọt")

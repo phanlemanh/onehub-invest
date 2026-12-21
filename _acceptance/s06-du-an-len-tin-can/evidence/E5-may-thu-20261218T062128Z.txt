@@ -1,0 +1,23 @@
+[co-khoa] 2026-12-18T06:00:28Z {"phien":"P4","slug":"s06-du-an-len-tin-can","loai":"s4","worktree":"/Users/manhphan/dev/onehub-invest/.claude/worktrees/ds2-du-an-s06-len-tin","cap_luc":"2026-12-18T06:00:14.884Z","han_thue_den":"2026-12-18T07:30:14.884Z"}
+[bat-dau] 2026-12-18T06:21:28Z tai={ 2.27 2.55 3.11 }
+[o-trong] 52G truoc e5 06:21:29Z
+[het] rc=0 giay=140 2026-12-18T06:23:49Z
+[don-db] rc=0 2026-12-18T06:23:50Z
+nha: đã nhả s4
+[nha] ma=0 2026-12-18T06:23:50Z
+[xong] 2026-12-18T06:23:50Z
+--- e5.out ---
+NOTICE:  database "oneinvest_ds2_do" does not exist, skipping
+db-thu: oneinvest_ds2_do dựng xong — DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ds2_do
+mốc: 0 căn có project_node
+lượt mốc (tắt): 6.4 s
+câu đếm độc lập: 12103 căn một dự án · 89 xung đột · tin S06 căn hộ sống có dự án 18887/58256 = 32.4%
+lượt bật: 9.3 s · Stage A: điền dự án 12103 căn · đổi 0 · rút 0 · xung đột 89 · 12103 căn có project_node
+theo catalog_tier: mot_loi_khai 10580 · xac_minh 1523
+lượt hai: 8.8 s · Stage A: điền dự án 0 căn · đổi 0 · rút 0 · xung đột 89
+lượt hai trên DB: băm project_node + enrichment_log không đổi so với sau lượt bật
+chiều đỏ thước lượt hai: thêm mục log 1 căn → băm đổi · xoá nút 1 căn → băm đổi
+hoàn tác: 4.4 s · resolve-properties: lùi 12103 bước dự án căn · dừng ở 0 căn sửa tay
+do-du-an-can: khớp — mốc, bật, hai lượt, hoàn tác
+--- e5.don ---
+db-thu: đã xoá oneinvest_ds2_do

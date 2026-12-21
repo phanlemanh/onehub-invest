@@ -136,8 +136,60 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
-- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (từ 5 tin còn sống).
+- Ghi chú: trang `/ops/people` «Danh bạ người» (máy thu) liệt người theo nguồn, số tin, bí danh; nhãn «Có thể là môi giới» là suy luận chỉ hiển thị (ngưỡng ở mục **Môi giới**).
 _Avoid_: hồ sơ người bán
+
+**Hồ sơ người**: Trang một người trên `/ops/people/[partyKey]` (máy thu): bảy vùng — thẻ liên hệ, hàng số, vùng hoạt động, danh sách tin, lịch sử, chân dung, bằng chứng. Mọi số đọc theo chuỗi gộp (người cuối cùng mọi khoá đã gộp vào nó); người đã gộp chỉ hiện thẻ «Đã gộp vào …» và bằng chứng. Hàng số, chân dung, biểu đồ tuần đọc bảng tổng hợp theo người (NG1), không tự đếm.
+- Code: `PersonBody` (`app/src/components/ops/people/person-body.tsx`) · bộ đọc `app/src/lib/ops/people-ho-so.ts` · hồ sơ `ho-so-360-nguoi`
+- Slug URL: — (dưới `people`)
+_Avoid_: hồ sơ 360, profile môi giới
+
+**Vùng hoạt động**: Vùng của hồ sơ người cho thấy người ấy đang rao ở đâu: phường và dự án theo số tin đang rao, bản đồ tô phường theo số tin (chỉ phường có hình), dòng «N tin chưa biết phường». Tin đã nghỉ không tính.
+- Code: `docVungHoatDong`, `SQL_PHAN_RA` (`people-ho-so.ts`) · vùng `vung-hoat-dong`
+_Avoid_: địa bàn, khu vực hoạt động
+
+**Chân dung**: Vùng của hồ sơ người tóm cách người ấy rao: tỉ lệ bán/thuê, khoảng giá p25–p75 của NG1, khu và dự án chính, phân bố loại nhà đếm trên tin đang rao, kèm một câu gợi ý mở lời. Là mô tả, không phải đánh giá.
+- Code: `VungChanDung`, `cauGoiY` · vùng `chan-dung`
+_Avoid_: persona, phân khúc
+
+**Môi giới**: Người của danh bạ đang có từ 5 tin sống trở lên — tin còn rao cộng tin trạng thái chưa rõ, đếm bằng NG1 trên chuỗi gộp; trang danh sách cũ (chưa có NG1) đếm tin còn sống, cùng ngưỡng. Là suy luận chỉ hiển thị, không ghi vai vào cột (ADR-0016 §8), không khẳng định người ấy hành nghề. Nhãn UI: ô «Môi giới» của hàng số, công tắc «Chỉ môi giới», «Danh sách môi giới» và nhãn «Có thể là môi giới · suy luận» trên `/ops/people`.
+- Code: `NGUONG_MOI_GIOI` (`app/src/lib/ops/people.ts`) · `LA_MOI_GIOI` (`app/src/lib/ops/people-loc.ts`) · lọc `brokers` · hồ sơ `danh-sach-moi-gioi`
+- Slug URL: — (tham số `brokers=1` dưới `people`)
+_Avoid_: broker, đầu chủ, môi giới chuyên nghiệp
+
+**Điểm tiềm năng**: Số 0–1 của NG1 (`potential_score`) xếp người theo độ đáng liên hệ — tin mới 30 ngày, số tuần có tin mới trong 13 tuần, mức liên hệ; hiện trên thẻ liên hệ kèm lời giải các vế (`potential_evidence`). Chỉ để xếp, không phải nhãn vai.
+- Code: `party_activity_stats.potential_score` (migration 151) · `loiGiaiDiem`
+_Avoid_: điểm môi giới, lead score
+
+**Điểm theo khu**: Thứ tự của danh sách môi giới khi lọc khu (phường, thị trường) hay dự án: điểm tiềm năng nhân tỉ lệ tin sống của người nằm trong phạm vi đã lọc; lọc khu cùng dự án dùng một tỉ lệ trên tin thoả cả hai. Nhãn cạnh tiêu đề bảng «Xếp theo điểm theo khu». «Chưa biết khu» xếp theo điểm.
+- Code: hằng `XEP_DIEM_THEO_KHU` (`app/src/lib/ops/people-loc.ts`) · hồ sơ `danh-sach-moi-gioi`
+_Avoid_: điểm khu vực, điểm địa phương
+
+**Chưa biết khu**: Mục cuối của bộ lọc khu trên danh sách môi giới: người có tin sống mà không tin sống nào gắn được phường. Không đi cùng lọc dự án (trang báo đã bỏ lọc dự án) và xếp theo điểm tiềm năng, không theo điểm theo khu.
+- Code: `KHU_CHUA_BIET`, `loaiKhu = "chua_biet"` (`app/src/lib/ops/people-loc-url.ts`, `people-loc.ts`)
+- Slug URL: — (tham số `area=unknown` dưới `people`)
+_Avoid_: khu trống, vô khu
+
+**Sẵn sàng gọi**: Môi giới (từ 5 tin sống, gồm tin trạng thái chưa rõ) có số để gọi, tách hai mức theo căn cứ của số: «số xác minh» và «số suy ra». Là hai ô của hàng số trên `/ops/people`, đếm bằng NG1 ở máy chủ.
+- Code: `hangSo` (`people-loc.ts`) · `PeopleStats`
+_Avoid_: lead nóng, khách sẵn sàng
+
+**Số xác minh**: Mức liên hệ `xac_minh` của NG1: người có bí danh số gốc còn dùng trên chuỗi gộp. Nhãn cạnh số chính ở bảng môi giới và ô «Sẵn sàng gọi · số xác minh».
+- Code: `contact_level = 'xac_minh'` · `NHAN_SO.xac_minh`
+_Avoid_: số chuẩn, số thật
+
+**Số suy ra**: Mức liên hệ `suy_ra` của NG1: chưa có bí danh số gốc nhưng có tin ghi số người bán. Nhãn cạnh số chính và ô «Sẵn sàng gọi · số suy ra».
+- Code: `contact_level = 'suy_ra'` · `NHAN_SO.suy_ra`
+_Avoid_: số đoán, số phụ
+
+**Chưa có số**: Mức liên hệ `khong` của NG1: không bí danh số gốc, không tin nào ghi số. Ô cuối của hàng số đếm môi giới ở mức này.
+- Code: `contact_level = 'khong'` · `CHUA_CO_SO`
+_Avoid_: không liên hệ được
+
+**Đang hoạt động**: Người có ít nhất một tin mới trong 30 ngày tính tới ngày tổng hợp (`n_offers_new_30d ≥ 1` của NG1). Là ô thứ hai của hàng số và lọc «Đang hoạt động» (`?activity=active`).
+- Code: `party_activity_stats.n_offers_new_30d` · `people-loc.ts`
+- Slug URL: — (tham số `activity=active` dưới `people`)
+_Avoid_: người còn sống, active (chữ «còn sống» dành cho tin, không cho người)
 
 **Tổ chức**: Một pháp nhân trên thị trường — chủ đầu tư, sàn phân phối. Hôm nay chưa có bảng và chưa có khoá riêng: chủ đầu tư là phát biểu `builder_name` (nhãn «Chủ đầu tư») trên toà, phân khu, dự án; ADR-0016 §8 ghi chủ đầu tư trước mắt là `Building.BuilderName`, thành `parties` khi cần thực thể tổ chức. Sổ thực thể (`pipeline/so-thuc-the/so-thuc-the.yaml`) khai nó với nơi giữ «phát biểu».
 - Code: chưa có — phát biểu `builder_name` · RESO: Building.BuilderName (DD 2.1)
@@ -782,6 +834,29 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 đường không có lối người rút (số qua người đăng) hiện «không có đường người rút» thay số 0. Lần chạy đầu của một đường chỉ lập mốc.
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
+
+**Mẫu soát tin–căn**: mỗi ngày tối đa 8 tin S03 đang gắn ở mức căn (≤ 2), trục (≤ 3) hay toà, rút theo băm cố định của ngày; màn
+«Gắn nhãn» hiện ba ô Toà, Trục, Tầng điền sẵn chỗ máy đã gắn, người sửa chỗ sai rồi lưu. Ra «gắn đúng theo mức» mỗi tuần kèm cận
+Wilson; tuần chưa có thẻ đã soát hiện «chưa soát», không bao giờ 0 %.
+- Code: DO2 `do-mot-can-nha`, lát `do2-tin-can`, `pipeline/do-mot-can-nha.mjs`, `dq_check_results` `do2-gan-dung` · RESO: —
+_Avoid_: mẫu mù, audit căn
+
+**Tách nhầm**: một căn thật thành nhiều căn trong danh bạ. Đo trên cặp nghi tách — hai tin cùng toà, cùng loại tin, cùng phòng ngủ,
+lệch diện tích ≤ 1 m² và giá ≤ 3 %, khác khoá căn — chia theo cùng người đăng · khác người · chưa rõ; tỉ lệ là phần thẻ cặp người
+duyệt «Cùng căn». **Gộp nhầm**: nhiều căn thật thành một — phần thẻ cặp cùng khoá căn người duyệt «Khác căn», đặt cạnh thước gom
+tuần của GT4. Thẻ cặp mang mã `gom:do2-<tuần>:` và nhãn phía «Nghi tách — có thể cùng căn» hay «Nghi gộp — có thể khác căn».
+- Code: `dq_check_results` `do2-tach-nham`, `do2-gop-nham`, `review_queue` `gom:do2-…` · RESO: —
+_Avoid_: duplicate, trùng căn (dùng «tách nhầm» hay «gộp nhầm»)
+
+**Độ trễ ngừng rao**: số ngày từ lần thấy cuối tới lúc tin rời chào trong tuần (p50, p90 mỗi nguồn), cạnh «tồn đọng» — tin còn
+chào mà không thấy lại quá 21 ngày. Khi máy thu chưa có luật ngừng rao (085) khối hiện «Luật ngừng rao chưa chạy».
+- Code: `dq_check_results` `do2-tre-ngung-rao` (`luat_v6`) · RESO: —
+_Avoid_: tin chết, độ trễ hết hạn
+
+**Một Căn Nhà (khối)**: khối của «Chất lượng dữ liệu» dưới «Làm giàu» hiện gắn đúng theo mức, tách nhầm, gộp nhầm, độ trễ ngừng
+rao; lát dùng chung `lat-do`, lát Toà thêm bảng phụ theo trục; ô không vị trí là «Chưa gắn».
+- Code: `app/src/lib/ops/quality-mot-can-nha.ts`, `app/src/components/ops/quality/mot-can-nha.tsx` · RESO: —
+_Avoid_: dashboard danh bạ
 
 **Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
 duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.

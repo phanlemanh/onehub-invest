@@ -5,9 +5,10 @@
 # Dùng: bash scripts/check-lo-trinh.sh static|mutation      (AG=<gốc gói acceptance-gate> để chọn bản kit)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# Bản kit mà 4 tệp lộ trình được chép từ (lo-trinh-khoi-tao 23/10). Lên kit mới: chép lại rồi đổi số này.
-KIT_VER="2.37.0"
-AG="${AG:-$HOME/.claude/plugins/cache/acceptance-gate-kit/acceptance-gate/$KIT_VER}"
+# Bản kit mà 4 tệp lộ trình được chép từ (lo-trinh-khoi-tao 23/10; HT65 nâng lên Delivery Loop 3.10.0 ngày 20/12).
+# Lên kit mới: chép lại rồi đổi số này.
+KIT_VER="3.10.0"
+AG="${AG:-$HOME/.claude/plugins/cache/delivery-loop/acceptance-gate/$KIT_VER}"
 AG="${AG%/}"
 LT="docs/plan/lo-trinh.json"
 SCOPES=(docs/plan/pham-vi-phan-loai-2310.md docs/plan/pham-vi-cam-mau-2310.md)
@@ -18,18 +19,19 @@ bad() { echo "FAIL $*"; fail=1; }
 
 static() {
   cd "$ROOT" || exit 2
-  # 1. settings.json: chỉ thêm road-map, mọi thứ khác giữ như nền
+  # 1. settings.json: gói lộ trình bật ở cấp kho, quyền và hook giữ như nền
+  #    (HT65 20/12: khoá gói lộ trình đổi sang roadmap@delivery-loop; danh sách gói
+  #    và chợ đổi theo HT65 nên chỉ so $schema, permissions, hooks với nền)
   base="$(git merge-base HEAD origin/main 2>/dev/null || echo origin/main)"
   if node -e '
     const fs=require("fs"),cp=require("child_process");
     const cur=JSON.parse(fs.readFileSync(".claude/settings.json","utf8"));
     const old=JSON.parse(cp.execSync("git show '"$base"':.claude/settings.json").toString());
-    if(cur.enabledPlugins?.["road-map@acceptance-gate-kit"]!==true) process.exit(1);
-    delete cur.enabledPlugins["road-map@acceptance-gate-kit"];
-    if(old.enabledPlugins) delete old.enabledPlugins["road-map@acceptance-gate-kit"];  // sau merge nền đã có road-map
-    process.exit(JSON.stringify(cur)===JSON.stringify(old)?0:2);'; then
-    ok "settings.json: bật road-map@acceptance-gate-kit, quyền/hook/khác giữ nguyên như nền"
-  else bad "settings.json: thiếu road-map hoặc đổi thứ khác ngoài enabledPlugins"; fi
+    if(cur.enabledPlugins?.["roadmap@delivery-loop"]!==true) process.exit(1);
+    const giu=o=>JSON.stringify([o["$schema"],o.permissions,o.hooks]);
+    process.exit(giu(cur)===giu(old)?0:2);'; then
+    ok "settings.json: bật roadmap@delivery-loop, quyền/hook giữ nguyên như nền"
+  else bad "settings.json: thiếu roadmap@delivery-loop hoặc đổi quyền/hook so với nền"; fi
   # 2. config
   tep="$(node -e 'const k=require("./scripts/lo-trinh-khoa.cjs");const r=k.cacTepTuConfig(require("fs").readFileSync("_acceptance/config.yaml","utf8"));console.log(r?r.tep.join(","):"")')"
   if [ "$tep" = "$LT" ]; then ok "config: lo_trinh.tep = $LT (đọc bằng bộ đọc khoá của kit)"; else bad "config: lo_trinh.tep = '$tep'"; fi

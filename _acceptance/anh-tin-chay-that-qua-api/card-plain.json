@@ -1,0 +1,10 @@
+{
+  "feature_plain": "Khách gọi danh sách tin qua vnre.io nay nhận được ảnh thu nhỏ của tin S03: đo thật 58% tin bán và 44% tin thuê S03 có ảnh, đúng bằng số trên cloud.",
+  "decisions": [
+    {"id": "E12", "q": "Tờ 30 ảnh công khai không có giấy tờ hay tên nguồn?", "why": "Hội đồng vòng 2 chấm đạt; ô 25 đã che dải số người bán."},
+    {"id": "E8", "q": "Hồ sơ áp đủ năm thứ và lời anh có trước giờ áp mọi bước?", "why": "Hội đồng chia ba (đạt, chưa chắc, đỏ). Chỗ hở là bước 3a, nay đã điền năm thứ theo sự thật: không có sao lưu vì lô thử chỉ ghi bản chép; anh đọc hồ sơ rồi tự phán."},
+    {"id": "E9", "q": "Mục lô thử ghi đủ số, trần duyệt trước lượt đủ?", "why": "Hội đồng chấm đạt."},
+    {"id": "E10", "q": "Mục bước 5 đủ và không lộ giá trị bí mật nào?", "why": "Hội đồng chấm đạt."}
+  ],
+  "analyst_plain": "Phần máy xanh hết; chỉ còn các câu chấm bằng mắt chờ anh."
+}

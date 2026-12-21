@@ -7,14 +7,21 @@ gap_probe: advisory          # Luật phản biện context sạch ở pre-merge
 recheck: strict              # CI re-check of COMMITTED evidence — repo mới, chưa có báo cáo cũ.
 # Hai ổ cắm thiết kế (repo có bề mặt người dùng): cả hai trỏ tới skill repo `onehub-ui`.
 feature_loop:
-  ngoai_n_tu_dinh_tuyen: true  # kit 2.37.0: máy tự xếp mục ngoài hợp đồng mà chính nó đề xuất known-limits/wont-fix ở hồ sơ T2 · PASS · 0 UNCERTAIN (Mạnh duyệt điểm D 15/11; hồ sơ ngoai-n-tu-dinh-tuyen-bat)
+  route_out_of_contract: true  # kit 2.37.0: máy tự xếp mục ngoài hợp đồng mà chính nó đề xuất known-limits/wont-fix ở hồ sơ T2 · PASS · 0 UNCERTAIN (Mạnh duyệt điểm D 15/11; hồ sơ ngoai-n-tu-dinh-tuyen-bat)
   ui_standards_skill: onehub-ui
   suite_keys: [executors.suite.agent, executors.suite.app, executors.suite.app_ui, executors.suite.pipeline_a, executors.suite.pipeline_b, executors.suite.pipeline_that, executors.suite.ui_lint_rules, executors.suite.portal_static, executors.suite.dc1_thoi_gian_that]   # làn ghim lại (repin) chạy mỗi lượt; bọc suite-neu-doi — chỉ chạy suite có vùng bị nhánh đổi (s4-suite-theo-vung). pipeline tách hai nửa (tach-suite-pipeline, 13/11: một lệnh vượt trần chờ 30′ của tác tử chấm); hai nửa chạy cụm dùng một lần DB trống, 30 ca dữ liệu thật thành pipeline_that kích hẹp (db-thu-tach-khoi-cum-that)
+  suite_long_running: ["executors.suite.pipeline_that 180"]   # pipeline_that chạy 30′ tới hơn 90′ (quá trần chờ 30′ của tác tử chấm): đi đường lệnh dài của kit; trần 90′ đặt 21/12 bị cắt ở HT68 round 3 khi chạy trên bản chép DB máy thu mới (SLT-DC mất 20′+), nâng 180′ (GS phán 21/12)
   # Khoá làn ghim lại của kit (GUIDE §7.1; Mạnh duyệt 2026-10-26, hồ sơ kit-khoa-nhom-1).
   repin_retry: 1               # lệnh đỏ chạy lại đúng một lần, một mình; xanh lần hai → dòng pin gọi tên ca chập chờn
   repin_budget_min: 80         # trần mỗi lượt; vượt → thoát 4, không ghi pin, để lại repin-do «vuot-tran»
-  do_san_tren_nen: true        # vòng khác gặp đúng cái đỏ đã có dòng nền trên main vẫn ghim, kèm nhãn «đỏ sẵn trên nền», không in «ĐẠT»
+  red_on_base: true            # vòng khác gặp đúng cái đỏ đã có dòng nền trên main vẫn ghim, kèm nhãn «đỏ sẵn trên nền», không in «ĐẠT»
   model_evals: [app-test-chap-chon-e4b-sap/E2, app-test-chap-chon-e4b-sap/E3, slt-dc-cham-va-giu-khoa-33033/E4, slt-dc-cham-va-giu-khoa-33033/E5, bai-anh-thanh-tin-s03/E10, bac-b1-chi-khu-cap-phuong/E6]   # chạy riêng, tuần tự sau mọi lệnh khác (lenh-dai-chay-rieng); slt-dc E4–E5 là thước giờ SLT-DC, đè tải lượt chấm thì đo sai; GT9 E10 có trần chậm thêm 10 giây, cùng lý do (GS phán 30/11) — dùng khoá model_evals chỉ vì kit chưa có khoá «chạy riêng» (Known limits của hồ sơ)
+  # Sáu khoá của HT70 (Mạnh duyệt nhóm A, B, C 2026-12-21; bảng và cách lùi: docs/plan/nang-kit-3-9-0.md «Bước 8»). Lùi = xoá dòng.
+  suites_after_evals: true     # eval đỏ thì không chạy bộ test
+  repin_scope: diff            # làn ghim lại chỉ chạy eval có paths giao phần đổi; --tron-bo chạy trọn
+  pre_push_premerge: true      # lưới trước-gộp chạy tại máy trước mỗi lần đẩy của phiên
+  duong_nen_doc_lai: true      # DB nguồn vừa làm mới mà commit gốc không đổi thì chạy đường nền kèm --chay-lai
+  merge_on_signoff: true       # chỉ vòng NGOÀI đợt; trong đợt, luật của đợt quyết việc gộp
 design_pass:
   ds_skill: onehub-ui
   # Hàng giao diện sửa thẳng route THẬT trên nhánh của hàng (host-embedded), không dựng route proto riêng.
@@ -43,6 +50,10 @@ executors:
   test:
     bdt_ham: "node --test pipeline/scripts/bi-danh-toa/bi-danh-toa.test.mjs"   # bi-danh-toa-con-thieu AC-1..AC-4 — hàm thuần luật gắn
     tg1_unit: "node --test pipeline/tests/the-dia-chi-nhom.test.mjs"   # the-dia-chi-nhom-s03 E2 — hàm dựng nháp, ma trận 16 ô
+    pb40_buoc1_thuan: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.test.mjs"   # anh-tin-chay-that-qua-api E1 — câu áp = hai tệp đã ký nguyên văn, chặn lệch byte; bộ so kiểm-sau, ma trận 8 chỗ phá; không DB, không mạng
+    pb40_buoc2_thuan: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.test.mjs"   # anh-tin-chay-that-qua-api E15 — kỳ vọng thùng, rào trước áp, kiem-sau với lời gọi giả (ca số tệp hai chiều), khoá không in; không mạng
+    pb40_buoc3_thuan: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.test.mjs"   # anh-tin-chay-that-qua-api E16 — trần, dừng trước trần, nối tiếp, rào ổ, khoá Gateway không lọt nhật ký (khoá giả riêng); không DB, không mạng
+    pb40_buoc4_thuan: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.test.mjs"   # anh-tin-chay-that-qua-api E14 — bộ dò host (cả nhãn) và cay-thu với máy thu giả, chiều đỏ từng điều của kiem-sau; không DB, không mạng
     tg1_db: "bash db/db-thu.sh oneinvest_suite_tg1 --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom.itest.mjs"   # the-dia-chi-nhom-s03 E1, E3 — áp 108, lệnh dựng nháp năm lớp
     tg1_lui: "bash db/db-thu.sh oneinvest_suite_tg1l --chay node --test --test-concurrency=1 pipeline/tests/the-dia-chi-nhom-lui.itest.mjs"   # the-dia-chi-nhom-s03 E9 — hồ sơ áp năm tệp + tệp lùi
     sll_ham: "node --test pipeline/scripts/bi-danh-toa/sao-luu-lui.test.mjs"   # sao-luu-lui-gan-toa AC-1, AC-2 — hàm thuần và mã thoát, không DB
@@ -61,6 +72,8 @@ executors:
     act_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts"   # anh-tin-cong-khai E3, E4 — ảnh thu nhỏ trên ảnh dựng giả, cổng ảnh với model giả (phía pipeline và phía agent hoiCong), không DB
     act_db: "bash db/db-thu.sh oneinvest_suite_act --chay node --test --test-concurrency=1 pipeline/scripts/anh-cong-khai.itest.mjs"   # anh-tin-cong-khai E1, E2, E5, E7 — migration, chọn ảnh, đẩy thư mục, đo trên DB của riêng lượt
     act_sync: "node --test pipeline/sync-cloud.test.mjs"   # anh-tin-cong-khai E6 — media_public lên cloud, media/media_anh_kiem không, không DB
+    ac5_thuan: "node --test pipeline/lib/anh-cong-khai.test.mjs pipeline/lib/anh-cong-khai-khuon.test.mjs && cd agent && node --import tsx --test tests/cong-anh.test.ts tests/cong-anh-khuon.test.ts"   # khuon-tra-loi-cong-anh E1–E6 — bộ đọc khuôn, câu hỏi, tham số lời gọi trên Gateway giả 127.0.0.1, bộ bóc lời trả, sổ hết token, xuyên lớp pipeline→agent; không DB, không model thật
+    ac6_thuan: "cd agent && node --import tsx --test tests/cong-anh-ac6.test.ts"   # doc-json-khoa-khong-nhay E1–E5 — bộ đọc JSON cổng ảnh đóng ở khối khoá trần, nháy đơn; xuyên lớp pipeline→agent trên Gateway giả 127.0.0.1; không DB, không model thật
     ac2_thuan: "node --test pipeline/tests/che-chua-khoa-anh.test.mjs"   # che-nguon-chua-khoa-anh E1, E2, E4–E6 — sinh lại khoá, bước che và bộ chặn chừa khoá, syncOnce khô với DB giả; không DB, không cloud
     dv7_db: "bash db/db-thu.sh oneinvest_suite_dv7 --chay node --test --test-concurrency=1 pipeline/tests/offer-project.itest.mjs"   # du-an-cua-tin-len-dinh-vi E1–E5 — áp 105 rồi fixture chín lớp trên DB của riêng lượt
     dv7_lui: "bash db/db-thu.sh oneinvest_suite_dv7l --chay node --test --test-concurrency=1 pipeline/tests/offer-project-lui.itest.mjs"   # du-an-cua-tin-len-dinh-vi E10 — hồ sơ áp năm tệp + tệp lùi chạy thật
@@ -117,6 +130,12 @@ executors:
     zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
     zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
     zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
+    s01_ghim_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-ghim-danh-sach.test.js"   # s01-luat-tuan-ghim-danh-sach E1, E2, E4–E8 — 14 ca: hàm chọn bản, collect() với trình duyệt giả, script tuần thật với npm giả; không DB, không mạng
+    s01_ghim_do_lai: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs"   # s01-luat-tuan-ghim-danh-sach E3 — dựng lại lượt 20/12 bằng bản thu thật (chỉ máy thu; checkpoint chép vào bộ nhớ, trình duyệt giả)
+    s01_ghim_dot_bien: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs"   # s01-luat-tuan-ghim-danh-sach E9 — chín bản phá trên bản chép
+    s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
+    s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
+    s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
@@ -142,6 +161,9 @@ executors:
     dn4_du_an: "bash db/db-thu.sh oneinvest_suite_dn4p --chay sh -c 'node pipeline/scripts/ap-danh-ba-cloud-db.mjs && cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/projects.test.ts'"   # danh-ba-len-cloud E15, E16 — /v1/projects trên DB thử chỉ có bảng chiếu + asset_nodes, areas, project_public_profiles
     dn4_dung: "bash pipeline/scripts/danh-ba-cloud-db.sh dung"   # danh-ba-len-cloud E11 — M5: route mới trên bản chép DB máy thu, mẫu ≥ 50 toà, ≥ 200 căn so giá trị tính từ bảng gốc
     dn4_do: "bash db/db-thu.sh oneinvest_suite_dn4o --chay node --test --test-concurrency=1 pipeline/scripts/do-danh-ba-cloud.test.mjs"   # danh-ba-len-cloud E12 — lệnh đo đường đo chạy được trên data-api máy thu (fixture), in số toà, số căn, mã HTTP
+    dn4b_bang: "bash db/db-thu.sh oneinvest_suite_dn4b --chay node --test --test-concurrency=1 pipeline/tests/ban-chieu-tinh-san.itest.mjs"   # danh-ba-len-cloud-sua-dong-bo E1, E2 — 175: bốn bảng tính sẵn khớp view tính, áp hai lần, làm tươi nguyên tử, khoá vắng
+    dn4b_lam_tuoi: "bash db/db-thu.sh oneinvest_suite_dn4l --chay node --test --test-concurrency=1 pipeline/lam-tuoi-ban-chieu.test.mjs"   # danh-ba-len-cloud-sua-dong-bo E4 — bước làm tươi theo tuổi: chưa áp 175, còn non, đã cũ; thứ tự trong cloud-sync.sh
+    dn4b_do: "bash pipeline/scripts/danh-ba-cloud-db.sh do-sync"   # danh-ba-len-cloud-sua-dong-bo E6 — M5: bản chép DB máy thu, áp 173–175 khoá thử, làm tươi, lượt kho trọn FILL, tổng ước ≤ 1500 s; chiều đỏ trần 1 s
     dapi_pb4: "bash db/db-thu.sh oneinvest_suite_dapi_pb4 --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/anh-kho-rieng.test.ts'"   # anh-tin-qua-api-kho-rieng E1–E4 — ảnh tin từ bảng ánh xạ kho riêng
     dapi_pb4_all: "bash db/db-thu.sh oneinvest_suite_dapi_pb4all --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # anh-tin-qua-api-kho-rieng E6 — mọi test data-api
     dapi_nad: "bash db/db-thu.sh oneinvest_suite_dapi_nad --chay sh -c 'cd data-api && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/*.test.ts'"   # data-api-nguon-an-dong-khi-so-rong E1, E2, E4, E5 — mọi test data-api, gồm nguon-an-dong và tin-hien-thi
@@ -300,6 +322,7 @@ executors:
     sstl_tai_hien_472: "bash _acceptance/suite-scripts-vao-luot-cham/probes/tai-hien.sh 472"   # suite-scripts-vao-luot-cham E4 — đỉnh f3fecd5f phải đỏ DT-AC-7
     sstl_main_xanh: "node scripts/suite-neu-doi.mjs --chay-scripts"                            # suite-scripts-vao-luot-cham E5 — trọn bộ theo CI trên cây đang chấm phải xanh
     sstl_cau_hinh: "node --test --test-name-pattern=S4V-AC-6 scripts/suite-neu-doi.test.mjs && bash _acceptance/s4-suite-theo-vung/probes/cau-hinh-khong-doi.sh"   # suite-scripts-vao-luot-cham E6 — bảy suite, lệnh cũ nguyên byte
+    sstl_scripts_ci: "bash db/db-thu.sh oneinvest_suite_scripts --chay env CI=true bash -c 'NODE_OPTIONS=\"$(node scripts/lib/ci-can-du-lieu.mjs scripts)\" node --test scripts/*.test.mjs'"   # suite-scripts-vao-luot-cham E7 — như job scripts trên CI, DB lượt; chuỗi nguyên byte Mạnh duyệt 17/12
     icc_test: "node --test scripts/install-cron-chi.test.mjs"   # install-cron-chi AC-1, AC-2, AC-4 — HOME giả + launchctl giả, không DB
     tsdt_mot: "node --test scripts/db-thu.test.mjs"   # test-suite-db-thu E1, E1b, E1c, E8 — docker giả, không DB; từ dau-luoc-do-ban-mau E8 tệp có thêm ca DL- cần Postgres :5433
     dn_mot: "node --test --test-name-pattern='^D[NT]-' scripts/db-thu.test.mjs"   # db-thu-nguon E1–E4 — chỉ ca docker giả (DT-, DN-), không Postgres; chạy được trên máy thu không cần s4
@@ -368,6 +391,7 @@ executors:
     tdn_dau_cuoi: "cd app && bash ../db/db-thu.sh oneinvest_suite_tdndc --chay node --import tsx --test tests/tam-dung-dau-cuoi.test.tsx"   # tam-dung-nguon-tu-cloud (TV4b): route → kéo → apLenh → ingest → isRunnable, trên DB thử
     tdn_ui: "cd app && node --import tsx --test tests/tam-dung-nguon-ui.test.tsx"   # tam-dung-nguon-tu-cloud (TV4b): hộp thoại và cột Thao tác dựng thật (jsdom)
     ms6_lop: "node --test pipeline/tests/noi-du-an-s06-lop.test.mjs"   # ma-du-an-s06-thanh-nut (DA32) E2: hàm thuần phân lớp mã dự án S06 và thẻ luật — không DB
+    da7_de_xuat: "node --test pipeline/tests/noi-du-an-s06-quyet.test.mjs"   # noi-du-an-s06 (DA7) E1 — hàm đề xuất thuần, tám ca DA7-AC-1 + chiều đỏ bỏ điều kiện cùng tỉnh; không DB
     ms6_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ms6 --chay node --test --test-concurrency=1 tests/noi-du-an-s06.itest.mjs"   # ma-du-an-s06-thanh-nut (DA32) E1, E3–E8, E10: migration 100 + lệnh dựng/áp/đảo trên fixture, bộ dự án S03 bỏ nút ứng viên; DB của riêng lượt, tự áp 100
     ms6_agent: "cd agent && bash ../db/db-thu.sh oneinvest_suite_ms6a --chay node --import tsx --test tests/context-resolver-ung-vien.test.ts"   # ma-du-an-s06-thanh-nut (DA32) E11: context-resolver bỏ nút mot_loi_khai; DB của riêng lượt
     ops_apply_plist: "cd pipeline && node --test scripts/ops-apply-plist.test.mjs"   # so-lenh-sua-sau-tv4: plist ops-apply neo node tuyệt đối, dòng cài trong runtime-map chạy được dưới PATH của launchd
@@ -398,6 +422,8 @@ executors:
     can_gia_tot_ten_invest: "cd app && node --import tsx --test --test-name-pattern=CGB-AC-6 tests/tin-rao-cong-khai.test.tsx"   # can-gia-tot-sua-ba-loi AC-6 — tên trên cổng Invest, lược đồ tạm, route và vùng máy chủ thật
     can_gia_tot_doi_chieu: "cd app && node --import tsx --test tests/can-gia-tot-doi-chieu.test.tsx"   # can-gia-tot-biet-can AC-8 — DB máy thu chỉ đọc
     danh_ba_ops: "cd app && node --import tsx --test tests/danh-ba-nguoi-tren-ops.test.tsx"   # danh-ba-nguoi-tren-ops — /ops/people trên lược đồ tạm có 055, page thật, vai giả
+    ds_moi_gioi: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsm --chay node --import tsx --test --test-concurrency=1 tests/danh-sach-moi-gioi.test.tsx tests/danh-sach-moi-gioi-sheet.test.tsx"   # danh-sach-moi-gioi E1–E8 — /ops/people trên lược đồ tạm có 055, 079, hai bảng NG1, page thật, vai giả
+    ho_so_360: "cd app && bash ../db/db-thu.sh oneinvest_suite_ng2 --chay node --import tsx --test --test-concurrency=1 tests/ho-so-360-nguoi.test.tsx"   # ho-so-360-nguoi E1–E8 — /ops/people/[partyKey] trên lược đồ tạm có 055, 079, hai bảng NG1, page thật, vai giả; trên DB của riêng lượt
     danh_ba_doi_chieu: "cd app && node --import tsx --test tests/danh-ba-nguoi-doi-chieu.test.tsx"   # danh-ba-nguoi-tren-ops E15 — đối chiếu chỉ-đọc trên DB máy thu :5433 (READ ONLY), chỉ in số
     anh_goc: "cd app && node --import tsx --test tests/anh-goc-qua-may-chu.test.tsx"   # anh-goc-qua-may-chu — ?media= qua máy chủ: bộ lấy ảnh giả, lược đồ tạm có bảng media, ma trận vai và lỗi nguồn
     anh_goc_doi_chieu: "cd app && node --import tsx --test tests/anh-goc-doi-chieu.test.tsx"   # anh-goc-qua-may-chu AC-7 — DB máy thu chỉ đọc, không gọi mạng
@@ -596,8 +622,27 @@ executors:
     s06gc_viec_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_s06gc --chay-trong node --test scripts/thu-so-s06-viec.test.mjs"   # s06-thu-so-goc-co-dinh E4 — bốn ca có DB của danh sách việc, cụm dùng một lần
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
+    bt9_e1: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E1
+    bt9_e2: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E2
+    bt9_e3: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E3
+    bt9_e4: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E4
+    bt9_e5: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"   # mot-cua-goi-model E5
+    bt9_e6: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"   # mot-cua-goi-model E6
   script:
+    dsm_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsmt --chay node --import tsx tests/danh-sach-moi-gioi-that.ts"   # danh-sach-moi-gioi E9, E14 — bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc); DB chung hay thiếu bảng NG1 → thoát 2
+    dsm_e9: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme9 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e9"   # danh-sach-moi-gioi E9 (AC-9) — vế đếm độc lập trên bản chép DB máy thu, tách khỏi E14 để mã thoát không gán chéo
+    dsm_e14: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme14 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e14"   # danh-sach-moi-gioi E14 (AC-3) — thời gian các câu thật trên bản chép trọn DB máy thu, trần 1.000 ms
+    hs360_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_ng2that --chay sh -c 'node --import tsx tests/ho-so-360-nguoi-ng1-luot.ts && node --import tsx tests/ho-so-360-nguoi-that.ts'"   # ho-so-360-nguoi E9, E14 — DB của riêng lượt chép từ bản DB máy thu (M5: oneinvest_may_thu), chạy tổng hợp NG1 trên DB lượt rồi đo, không ghi vào bản chép gốc (GS 18/12); DB chung hay thiếu bảng NG1 → thoát 2
     ac4_ban_cu_do: "bash _acceptance/cong-anh-khong-giu-du-lieu/probes/ban-cu-do.sh"   # cong-anh-khong-giu-du-lieu E4 — cong-anh.ts của main trước vòng (không cờ) làm test cổng ảnh đỏ gọi tên cờ; dựng ngoài cây, Gateway giả, không DB, không model thật
+    pb40_chay_thu: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.mjs chay-thu-docker"   # anh-tin-chay-that-qua-api E2 — câu áp bước 1 trên Postgres 17 tạm (container riêng, không cổng, xoá sau lượt), 13 ca; không DB :5433, không cloud
+    pb40_kiem_sau_1: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.mjs kiem-sau --bo-qua-so-dong"   # anh-tin-chay-that-qua-api E3 — đọc cloud trong giao dịch READ ONLY, đối chiếu bảng, cột, ràng buộc, quyền; cần ~/.oneinvest/cloud.env (chỉ Mac mini)
+    pb40_kiem_thung: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.mjs kiem-sau"   # anh-tin-chay-that-qua-api E4 — thùng ảnh công khai: chỉ đọc API Storage (viết ở S3)
+    pb40_do_anh_may_thu: "node pipeline/scripts/do-anh-cong-khai.mjs"   # anh-tin-chay-that-qua-api E5 — đo media_public máy thu sau lượt dựng (chỉ đọc; DATABASE_URL máy thu)
+    pb40_kiem_sync: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.mjs kiem-sau"   # anh-tin-chay-that-qua-api E6 — media_public cloud so máy thu, chỉ đọc (viết ở S3)
+    pb40_do_api: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs do"   # anh-tin-chay-that-qua-api — lệnh đo SỐNG bước 6 trên vnre.io, cần khoá thật (lời riêng của Mạnh); không eval nào gọi từ 19/12 vì khoá đã thu hồi, E7 dùng pb40_kiem_ket_qua_api. Giữ để đo lại.
+    pb40_chi_phi: "node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-3.mjs chi-phi"   # anh-tin-chay-that-qua-api E11 — chi phí thật của lô thử, lượt đủ so trần đã ký lời; đọc nguồn sự thật, không README (viết ở S3)
+    pb40_kiem_ket_qua_api: "node --test _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.test.mjs && node _acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.mjs kiem-ket-qua"   # anh-tin-chay-that-qua-api E7 — chiều đỏ (test thuần) rồi chiều dương trên kết quả bước 6 đã commit (luot-6.json, băm ghim): không mạng, không DB, không khoá
+    ac6_test_cu_khong_doi: "git diff --exit-code --stat 91de1e894864c9345ce58b1874d8bee204d5085b -- agent/tests/cong-anh.test.ts agent/tests/cong-anh-khuon.test.ts pipeline/lib/anh-cong-khai.test.mjs pipeline/lib/anh-cong-khai-khuon.test.mjs"   # doc-json-khoa-khong-nhay E7 — bốn tệp test cổng ảnh AC1, AC4, AC5 không đổi so với đầu nhánh AC5; không DB
     pb35_pham_vi: "node _acceptance/data-api-cau-dem-luot-v1-me/probes/pham-vi.mjs"   # data-api-cau-dem-luot-v1-me E6 — hành vi mã không đổi: dưới data-api/src chỉ dòng mô tả usage.calls của openapi.ts
     pb36_pham_vi: "node _acceptance/data-api-doi-ten-vnre/probes/pham-vi.mjs"   # data-api-doi-ten-vnre E7, E10 — dưới data-api/src chỉ đổi chữ + khuôn khoá + họ khoá; không chạm db/, app Invest
     pb36_duong_day: "node _acceptance/data-api-doi-ten-vnre/probes/duong-day.mjs"   # data-api-doi-ten-vnre E9 — tools/sync-public.sh trỏ phanlemanh/vnre-data-api
@@ -737,6 +782,10 @@ executors:
     dv7_that_hieu_nang: "node pipeline/scripts/offer-project-that.mjs --hieu-nang"   # du-an-cua-tin-len-dinh-vi E7 — DB máy thu, giao dịch lùi, tải < 14
     dv7_that_chay_thu: "mkdir -p .acceptance-runs/du-an-cua-tin-len-dinh-vi && node pipeline/scripts/offer-project-that.mjs --chay-thu --ghi .acceptance-runs/du-an-cua-tin-len-dinh-vi/so-chay-thu.md"   # du-an-cua-tin-len-dinh-vi E9 — áp 105 + 600 trong một giao dịch lùi
     ms6_that: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ms6t --chay node scripts/noi-du-an-s06-that.mjs"   # ma-du-an-s06-thanh-nut (DA32) E9: thẻ luật S06 trên bản chép DB máy thu — dựng, áp, ba câu kiểm, view khớp đếm độc lập
+    da7_db: "bash db/db-thu.sh oneinvest_suite_da7 --chay-trong node --test --test-concurrency=1 pipeline/tests/noi-du-an-s06-quyet.itest.mjs"   # noi-du-an-s06 (DA7) E2–E6 — tờ quyết, áp tờ, mười rào, vòng đời thẻ, lệnh soát bằng tiến trình con trên cụm dùng một lần
+    da7_ranh_gioi: "node pipeline/scripts/noi-s06-ranh-gioi.mjs && { node pipeline/scripts/noi-s06-ranh-gioi.mjs --doi-chung; test $? -eq 1; }"   # noi-du-an-s06 (DA7) E8 — bản thật xanh, bốn bản phá trên cây tạm đỏ đúng luật (--doi-chung thoát 1)
+    da7_kho: "bash db/db-thu.sh oneinvest_da7_do && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_da7_do node pipeline/scripts/do-noi-s06.mjs"   # noi-du-an-s06 (DA7) E7 — bản chép DB máy thu: thẻ lượt hai, tờ quyết điền theo đề xuất, áp, soát; so probe độc lập
+    da7_soat_that: "node pipeline/scripts/soat-noi-s06.mjs --doi-nguoi-quyet"   # noi-du-an-s06 (DA7) E9 — sau gộp, sau lời Mạnh áp thẻ lượt hai và tờ quyết; DB máy thu, chỉ đọc (ap.md)
     itnl_giu_rb: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_rb --chay node --test --test-concurrency=1 scripts/nap-lai-giu-rang-buoc.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
     itnl_s06_duong: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_ds --chay node --test --test-concurrency=1 scripts/s06-duong.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
     itnl_sdt: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_itnl_sdt --chay node --test --test-concurrency=1 scripts/sdt-trong-duong.itest.mjs"   # itest-nap-lai-migration-cu-sau-095
@@ -832,6 +881,10 @@ executors:
     sdt_do: "cd pipeline && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_sdt_do node scripts/do-sdt-trong-duong.mjs"   # sdt-trong-ten-duong E5 — đọc bản chép đã chạy bằng cờ --chay (gần 2 giờ, ngoài lượt chấm: rào worktree từ chối khối nền của kit), từ chối khi băm mã lệch; DB thử dọn tay sau lượt
     ds1_db: "bash db/db-thu.sh oneinvest_ds1 && cd pipeline && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ds1 node --test --test-concurrency=1 scripts/s06-duong.itest.mjs"   # s06-duong-du-an-len-tin E2-E5 — transform, resolve thật trên DB thử
     ds1_do: "bash db/db-thu.sh oneinvest_ds1_do && cd pipeline && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ds1_do node scripts/do-duong-s06.mjs"   # s06-duong-du-an-len-tin E7 — chạy thật trên bản chép DB máy thu
+    ds2_can: "bash db/db-thu.sh oneinvest_suite_ds2 --chay-trong node --test --test-concurrency=1 pipeline/tests/du-an-can.itest.mjs"   # s06-du-an-len-tin-can E1 E2 E3 E6 E8 — resolve-properties thật bằng tiến trình con trên cụm dùng một lần
+    ds2_ranh_gioi: "node pipeline/scripts/du-an-can-ranh-gioi.mjs && { node pipeline/scripts/du-an-can-ranh-gioi.mjs --doi-chung; test $? -eq 1; }"   # s06-du-an-len-tin-can E4 — bản thật xanh, bốn bản phá đỏ đúng luật (--doi-chung thoát 1)
+    ds2_kho: "bash db/db-thu.sh oneinvest_ds2_do && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ds2_do node pipeline/scripts/do-du-an-can.mjs"   # s06-du-an-len-tin-can E5 — bản chép DB máy thu (M5): mốc, bật, hai lượt, hoàn tác
+    ds2_cloud: "node pipeline/scripts/do-du-an-can.mjs --hai-phia"   # s06-du-an-len-tin-can E7 — sau gộp, sau lời Mạnh bật công tắc; chỉ đọc cloud
     boc_sdt_that: "bash db/db-thu.sh oneinvest_p1_n1 && cd pipeline && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p1_n1 node scripts/do-boc-sdt.mjs; r=$?; cd .. && bash db/db-thu.sh oneinvest_p1_n1 --xoa; exit $r"   # boc-sdt-du-va-chon-ro (SD2) E5–E8: bản trước rồi bản mới trên DB thử, so tập tin + thước «Bật khi» (giám sát duyệt P1-76)
     design_floor_fresh: "node scripts/design-floor/gen-tokens.mjs --root . --check && node scripts/design-floor/gen-registry.mjs --root . --check"   # dung-m2-song-song: design/*.json khớp nguồn — đo trạng thái cây
     portal_smoke: "BASE_URL=http://localhost:3456 node scripts/smoke-portal-compliance.mjs"   # cần app đang chạy :3456 + DB local
@@ -933,9 +986,9 @@ executors:
     ht61_pham_vi: "node _acceptance/ci-chay-test-data-api/probes/pham-vi.mjs"   # ci-chay-test-data-api (HT61) E7 — tệp đổi trong ranh giới, bảo vệ nhánh main không đổi
     ht61_bo_qua: "node --test scripts/ci-bo-qua-data-api.test.mjs"   # ci-chay-test-data-api (HT61) E8 — khoá data-api của ci-bo-qua.json đúng bảy ca, trỏ HT62
     ci_github: "node scripts/ci-test-github.mjs"   # AU11 AC-8 — CI thật qua gh (theo Hỏi-3)
-    listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
+    listing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app 'app/src/app/(app)/listing/[id]/page.tsx'"   # design gate ghim file đích — làn ghim lại không tự nối paths: vào lệnh
     listing_detail_smoke: "node scripts/smoke-listing-detail.mjs"   # UI5: /listing/[id] trên Chromium (gallery, ảnh chết qua chặn mạng, không ảnh, lịch trống, 375 px) — app chạy từ worktree đang kiểm (BASE_URL, mặc định :3460 dãy U1) + DB local
-    listing_hero_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/listing/listing-hero.tsx"   # UI5: design gate ghim đầu trang listing
+    listing_hero_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/listing/listing-hero.tsx"   # UI5: design gate ghim đầu trang listing
     ui_mcp_config: "node scripts/ui-standards/acceptance.mjs mcp-config"            # chuẩn UI ReUI (ui-standards-reui)
     ui_mcp_connected: "node scripts/ui-standards/acceptance.mjs mcp-connected"
     ui_kit_sockets: "node scripts/ui-standards/acceptance.mjs kit-sockets"
@@ -945,7 +998,7 @@ executors:
     ui_lint_should_not_fire: "cd app && node eslint-plugin-onehub-ui/selftest.mjs should-not-fire"
     ui_baseline_guard: "cd app && node eslint-plugin-onehub-ui/selftest.mjs baseline-guard"
     ui_hook_selftest: "bash .claude/hooks/tests/typecheck-changed.selftest.sh"
-    the_duyet_design_gate: "for f in app/src/components/ops/review-card.tsx app/src/components/ops/review/review-compare.tsx app/src/components/ops/review/review-full-text.tsx app/src/components/ops/review/review-reason.tsx app/src/components/ops/review-photos.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-duyet-du-can-cu E15 — design gate từng tệp giao diện của vòng (cùng khuôn gate_don_hex_tho, U1-73)
+    the_duyet_design_gate: "for f in app/src/components/ops/review-card.tsx app/src/components/ops/review/review-compare.tsx app/src/components/ops/review/review-full-text.tsx app/src/components/ops/review/review-reason.tsx app/src/components/ops/review-photos.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-duyet-du-can-cu E15 — design gate từng tệp giao diện của vòng (cùng khuôn gate_don_hex_tho, U1-73)
     # Đợt B1 dọn cổng Ops (ui-clean-b1-ops) — một harness, mỗi kiểu kiểm một lệnh
     ui_b1_suppressions: "node scripts/ui-standards/b1-ops.mjs suppressions"
     ui_b1_handdrawn: "node scripts/ui-standards/b1-ops.mjs handdrawn"
@@ -1023,8 +1076,8 @@ executors:
     review_media_roundtrip: "cd app && node --import tsx scripts/review-media-roundtrip.ts"
     review_media_no_cloud: "node scripts/check-review-media-local-only.mjs"
     review_photos_smoke: "BASE_URL=${BASE_URL:-http://localhost:3456} node scripts/smoke-review-photos.mjs"   # review-card-photos AC-7 — cần app chạy TỪ worktree đang kiểm + DB local; tài khoản thử tạo/xoá mỗi lần
-    review_photos_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review-photos.tsx"   # design gate ghim MỘT file đích (design-gate chỉ nhận đối số cuối; làn ghim lại không nối paths:)
-    review_card_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review-card.tsx"
+    review_photos_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review-photos.tsx"   # design gate ghim MỘT file đích (design-gate chỉ nhận đối số cuối; làn ghim lại không nối paths:)
+    review_card_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review-card.tsx"
     ops_login: "bash scripts/dev-ops-login-check.sh"   # đăng nhập đầu-cuối tài khoản ops thử — cần dev server :3456 + DB local
     # supabase-lock-anon-rls — cần docker; sim: image supabase/postgres 17.6.1.158 + postgrest v14.16; local: kartoza/postgis 17-3.5 (container tạm, không chạm :5433)
     supabase_lock_static: "bash scripts/check-supabase-lock.sh static"
@@ -1072,8 +1125,8 @@ executors:
     # compare-saved-trang-thai (UI4) — /compare (301 từ /so-sanh) + /saved; smoke cần app chạy TỪ worktree đang kiểm + DB local :5433
     # (mặc định :3460 — cổng riêng của dãy U1, 3456 dùng chung). Người dùng thử + session ghi thẳng DB, xoá ở finally.
     compare_saved_smoke: "BASE_URL=${BASE_URL:-http://localhost:3460} node scripts/smoke-compare-saved.mjs"
-    compare_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/compare/comparison.tsx"
-    saved_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/saved/saved-list.tsx"
+    compare_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/compare/comparison.tsx"
+    saved_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/saved/saved-list.tsx"
     # trang-chu-methodology (UI2) — / + /methodology (301 từ /phuong-phap); smoke chỉ GET, cần app chạy TỪ worktree đang kiểm + DB local :5433 (mặc định :3460 của dãy U1)
     trang_chu_methodology_smoke: "BASE_URL=${BASE_URL:-http://localhost:3460} node scripts/smoke-trang-chu-methodology.mjs"
     trang_chu_loi_db_smoke: "cd app && npx next build && cd .. && node scripts/smoke-trang-chu-loi-db.mjs"   # bản build + next start ở cổng trống (hoặc SMOKE_PORT) với DATABASE_URL trỏ cổng chết; trang lỗi đo bằng trình duyệt thật (playwright-cli); đối chứng dương ở dev :3460
@@ -1083,14 +1136,14 @@ executors:
     listings_browse_smoke: "BASE_URL=${BASE_URL:-http://localhost:3460} node scripts/smoke-listings-browse.mjs"
     # ops-review-khung-hang-cho (UI1) — /ops/review hàng chờ + sheet: số dòng = DB, ảnh trong sheet = loader, không độ tự tin, 390 px, bấm quyết định với route decide BỊ CHẶN (page.route, DB không đổi); cần app DEV chạy TỪ worktree đang kiểm + DB local :5433 (mặc định ui1.localhost:3460 — 127.0.0.1 không hydrate trên dev Next 16); chạy qua tsx để số ảnh kỳ vọng dùng đúng loadReviewMedia
     review_queue_smoke: "cd app && BASE_URL=${BASE_URL:-http://ui1.localhost:3460} node --import tsx ../scripts/smoke-review-queue.mjs"
-    review_queue_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review/review-queue.tsx"
+    review_queue_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/ops/review/review-queue.tsx"
     # auth-hop-chuan (UI7) — đăng nhập đầu-cuối qua form server action bằng tài khoản ops thử (DB local), trên dev của worktree đang kiểm (mặc định ui1.localhost:3460)
     auth_login_smoke: "bash scripts/dev-ops-login-check.sh ${BASE_URL:-http://ui1.localhost:3460}"
     # auth-hop-chuan (UI7, Hỏi-3) — đăng ký đầu-cuối qua form /register bằng email dùng một lần, xoá tài khoản cuối lượt; chỉ DB local (exit 2 khi không phải localhost)
     auth_register_smoke: "node scripts/dev-register-check.mjs ${BASE_URL:-http://ui1.localhost:3460}"
-    financing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/yield/financing/financing-grid.tsx"
-    methodology_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/marketing/definition-grid.tsx"
-    app_crash_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/states/app-crash.tsx"
+    financing_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/yield/financing/financing-grid.tsx"
+    methodology_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/marketing/definition-grid.tsx"
+    app_crash_design_gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app app/src/components/states/app-crash.tsx"
     # dq-moi-nhat-moi-kiem (ON9) — bảng Kiểm chất lượng trên DB local :5433, chỉ đọc (cần tsx của app)
     dq_moi_nhat_do: "cd app && node --import tsx ../scripts/dq-moi-nhat-do.mjs"
     # deals-loai-tin-phi-ly (ON11) — đo Căn giá tốt trên DB local :5433 trong BEGIN…ROLLBACK (cần tsx của app)
@@ -1429,6 +1482,15 @@ executors:
     s08_nguon_duy_nhat: "node scripts/s08-danh-muc/acceptance.mjs nguon-duy-nhat"
     s08_scope: "bash _acceptance/thu-danh-muc-ocp1/probes/scope.sh \"$PWD\""
     bdp_settings: "node _acceptance/bat-dieu-phoi-cap-du-an/probes/settings.mjs"
+    ht65_settings: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/settings.mjs"   # HT65 nâng kit Delivery Loop 3.10.0 E1
+    ht65_chep: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/chep.mjs"   # HT65 E2
+    ht65_lenh: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/lenh.mjs"   # HT65 E3
+    ht65_chay_moi: "bash _acceptance/nang-kit-delivery-loop-3-9-0/probes/chay-moi.sh"   # HT65 E4
+    ht65_script: "bash _acceptance/nang-kit-delivery-loop-3-9-0/probes/script.sh"   # HT65 E5
+    ht65_ten_lenh: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/ten-lenh.mjs"   # HT65 E6
+    ht65_thay_the: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/thay-the.mjs"   # HT65 E7
+    ht65_luoi: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/luoi.mjs"   # HT65 E8
+    ht65_ghim_lai: "node _acceptance/nang-kit-delivery-loop-3-9-0/probes/ghim-lai.mjs"   # HT65 E9
     media_roundtrip: "cd app && DATABASE_URL=${MEDIA_DB_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p2_media} node --import tsx scripts/media-roundtrip.ts"   # media-canonical-reso E8: bên ghi → bảng media → loader thật trên bản chép DB máy thu; GHI bảng media nên chỉ DB thử
     media_khong_lui: "node _acceptance/media-canonical-reso/probes/khong-lui.mjs"   # media-canonical-reso E12: lưới trước-merge chỉ còn vi phạm đã biết trước chữ ký
     bac_roundtrip: "cd app && DATABASE_URL=${BAC_DB_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p2_bac} node --import tsx scripts/bac-roundtrip.ts"   # de-xuat-thanh-phat-bieu-bac E5/E6/E8/E10: bac-du-lieu --write hai lần trên bản chép DB máy thu, bảng in, kiểm đề xuất, nhãn dq qua bên đọc thật — GHI ảnh chụp nên chỉ DB thử
@@ -1602,6 +1664,14 @@ executors:
     tt1_e7: "bash db/db-thu.sh oneinvest_suite_tt1 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-dang-den-invest.db.test.mjs"
     tt1_e8: "node --test --test-name-pattern='^E8 ' scripts/thuoc-dang-den-invest.test.mjs"
     tt1_e9: "node scripts/thuoc-dang-den-invest-that.mjs"   # TT1 E9 — buộc DB máy thu (Mac mini), chỉ đọc
+    bt22_e1: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E1 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"   # BT22 thuoc-vong-phut — cụm PostGIS dùng một lần, DB trống từ migration
+    bt22_e2: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E2 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e3: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E3 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e4: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E4 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e5: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E5 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e6: "node --test --test-name-pattern='^E6 ' scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs"   # BT22 — phán, JSON, ca lỗi CLI (không DB)
+    bt22_e7: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
+    bt22_e8: "node scripts/thuoc-vong-phut/that.mjs"   # BT22 E8 — buộc DB máy thu (Mac mini), chỉ đọc
     gt4_nen: "cd agent && node --import tsx scripts/gt4-nhan-nen.ts --kiem"
     vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
     vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh
@@ -1621,28 +1691,30 @@ executors:
     gt8_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt8_db --chay node scripts/do-ro-quang-cao-db.mjs --kiem --ghi-evidence"   # ro-quang-cao-ngoai-so-tin E4, E5
     gt8_hoi_quy: "bash pipeline/scripts/gt8-hoi-quy.sh"   # ro-quang-cao-ngoai-so-tin E10
   design:                                            # app/ là web UI
-    cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
-    hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10
-    vt0_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # ten-du-an-tren-tin E10
-    da13_gate: "for f in app/src/components/project/*.tsx 'app/src/app/(app)/[country]/[market]/projects/[projectSlug]/page.tsx'; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # trang-du-an-invest E11
-    cg14_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offers-region.tsx app/src/components/listing/offers-filter-sheet.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gia-tot-theo-vi-tri-invest E12
+    cg7_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # can-gia-tot-tren-invest E13
+    hg1_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # hang-gia-tren-trang-tin E10
+    vt0_gate: "for f in app/src/components/listing/offer-card.tsx app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # ten-du-an-tren-tin E10
+    da13_gate: "for f in app/src/components/project/*.tsx 'app/src/app/(app)/[country]/[market]/projects/[projectSlug]/page.tsx'; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # trang-du-an-invest E11
+    cg14_gate: "for f in app/src/components/listing/offer-deal.tsx app/src/components/listing/offers-explorer.tsx app/src/components/listing/offers-region.tsx app/src/components/listing/offers-filter-sheet.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gia-tot-theo-vi-tri-invest E12
     # DOM mode cần jsdom: cài ở app/ (devDependency), trỏ bằng --jsdom app — thiếu cờ này mọi eval design ra BLOCKED.
-    gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app"   # script tier (a11y/slop)
-    gate_don_hex_tho: "for f in app/src/components/finder/bins.ts app/src/components/finder/choropleth-map.tsx app/src/components/listing/listings-map.tsx app/src/components/mini-map.tsx app/src/components/ops/data-flow/flow-journey.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # don-hex-tho E8 — gate từng tệp giao diện của vòng (gate không tự nối tệp từ paths); giám sát duyệt U1-63
-    ggc_gate: "for f in app/src/components/ops/data-flow/quality-grid.tsx app/src/components/ops/data-flow/flow-sankey.tsx app/src/components/ops/data-flow/record-sheet.tsx app/src/components/ops/data-flow/stage-face.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gan-can-dinh-danh-duy-nhat E11
-    tb_gate: "for f in app/src/components/ops/quality/do-hang-ngay.tsx app/src/components/ops/data-flow/record-sheet.tsx app/src/components/ops/data-flow/records-filter.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # thang-bac-moi-b0-b5 E11
-    sca_gate: "for f in app/src/app/ops/ai-calls/page.tsx app/src/components/ops/ai-calls/ai-calls-view.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # so-cuoc-goi-ai E10
-    mgn_gate: "for f in app/src/app/ops/labels/page.tsx app/src/components/ops/labels/labels-view.tsx app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/agreement-table.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # man-gan-nhan-mu E11
-    gcn_gate: "for f in app/src/app/ops/labels/page.tsx app/src/components/ops/labels/labels-view.tsx app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/label-form-nhom.tsx app/src/components/ops/labels/nhom-row.tsx app/src/components/ops/labels/luot-hai.tsx app/src/components/ops/labels/bang-so.tsx app/src/components/ops/labels/chon-nhom.tsx app/src/components/ops/labels/bang-truong-hop.tsx app/src/components/ops/labels/agreement-table.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # man-gan-nhan-mu E11
-    ngl_gate: "for f in app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/luu-nhan.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # nhan-gia-va-luu-loi-mang E5
-    dbn_gate: "for f in app/src/app/ops/people/page.tsx app/src/app/ops/people/[[]partyKey]/page.tsx app/src/components/ops/people/*.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # danh-ba-nguoi-tren-ops E13
-    shs_gate: "for f in app/src/app/ops/people/page.tsx app/src/app/ops/people/[[]partyKey]/page.tsx app/src/components/ops/people/*.tsx app/src/app/ops/deals/page.tsx app/src/components/ops/deal-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # people-hien-so-goc E11
-    hd6_gate: "for f in app/src/components/ops/review-card.tsx app/src/components/ops/review/review-compare.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-so-doc-gia-tri-song E7
-    tct_gate: "for f in app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-so-doc-gia-tri-song E7
-    ui_check: "${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-scan.js)}/scripts/design-scan.js"     # browser tier (authoritative P0)
+    gate: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app"   # script tier (a11y/slop)
+    gate_don_hex_tho: "for f in app/src/components/finder/bins.ts app/src/components/finder/choropleth-map.tsx app/src/components/listing/listings-map.tsx app/src/components/mini-map.tsx app/src/components/ops/data-flow/flow-journey.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # don-hex-tho E8 — gate từng tệp giao diện của vòng (gate không tự nối tệp từ paths); giám sát duyệt U1-63
+    ggc_gate: "for f in app/src/components/ops/data-flow/quality-grid.tsx app/src/components/ops/data-flow/flow-sankey.tsx app/src/components/ops/data-flow/record-sheet.tsx app/src/components/ops/data-flow/stage-face.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # gan-can-dinh-danh-duy-nhat E11
+    tb_gate: "for f in app/src/components/ops/quality/do-hang-ngay.tsx app/src/components/ops/data-flow/record-sheet.tsx app/src/components/ops/data-flow/records-filter.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # thang-bac-moi-b0-b5 E11
+    sca_gate: "for f in app/src/app/ops/ai-calls/page.tsx app/src/components/ops/ai-calls/ai-calls-view.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # so-cuoc-goi-ai E10
+    mgn_gate: "for f in app/src/app/ops/labels/page.tsx app/src/components/ops/labels/labels-view.tsx app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/agreement-table.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # man-gan-nhan-mu E11
+    gcn_gate: "for f in app/src/app/ops/labels/page.tsx app/src/components/ops/labels/labels-view.tsx app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/label-form-nhom.tsx app/src/components/ops/labels/nhom-row.tsx app/src/components/ops/labels/luot-hai.tsx app/src/components/ops/labels/bang-so.tsx app/src/components/ops/labels/chon-nhom.tsx app/src/components/ops/labels/bang-truong-hop.tsx app/src/components/ops/labels/agreement-table.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # man-gan-nhan-mu E11
+    ngl_gate: "for f in app/src/components/ops/labels/label-form.tsx app/src/components/ops/labels/luu-nhan.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # nhan-gia-va-luu-loi-mang E5
+    dbn_gate: "for f in app/src/app/ops/people/page.tsx app/src/app/ops/people/[[]partyKey]/page.tsx app/src/components/ops/people/*.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # danh-ba-nguoi-tren-ops E13
+    dsm_gate: "for f in app/src/app/ops/people/page.tsx app/src/components/ops/people/people-*.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # danh-sach-moi-gioi E11
+    hs360_gate: "for f in app/src/app/ops/people/[[]partyKey]/page.tsx app/src/components/ops/people/person-*.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # ho-so-360-nguoi E11
+    shs_gate: "for f in app/src/app/ops/people/page.tsx app/src/app/ops/people/[[]partyKey]/page.tsx app/src/components/ops/people/*.tsx app/src/app/ops/deals/page.tsx app/src/components/ops/deal-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # people-hien-so-goc E11
+    hd6_gate: "for f in app/src/components/ops/review-card.tsx app/src/components/ops/review/review-compare.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-so-doc-gia-tri-song E7
+    tct_gate: "for f in app/src/components/listing/offer-body.tsx; do node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-gate.mjs)}/scripts/design-gate.mjs\" --jsdom app \"$f\" || exit $?; done"   # the-so-doc-gia-tri-song E7
+    ui_check: "${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-scan.js)}/scripts/design-scan.js"     # browser tier (authoritative P0)
     # Sàn thiết kế S4 (design-floor bậc M1): chấm hex thô trên tệp giao diện mà vòng chạm. Nối ở noi-design-floor sau khi
     # don-hex-tho dọn hết hex thô ngoài vendor; mười vòng thí điểm DO1 đếm từ hàng này (ghi chú nhận 2.35.0 của kit, mục 2.4).
-    floor: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/acceptance-gate-kit/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-floor-s4.mjs)}/scripts/design-floor-s4.mjs\" --root ."
+    floor: "node \"${CLAUDE_PLUGIN_ROOT:-$(node $HOME/.claude/plugins/marketplaces/delivery-loop/plugins/feature-loop/scripts/resolve-plugin.mjs --plugin acceptance-gate --require scripts/design-floor-s4.mjs)}/scripts/design-floor-s4.mjs\" --root ."
 # Vùng giao diện (kit 2.35.0, design-floor bậc M1): S4 bắt «diff chạm surface mà lane không có design eval»; bộ đọc bậc dùng cho M1.
 # Chưa khai design_floor.tokens/registry (M2) — kho chưa có bộ token và danh mục thành phần.
 design:
@@ -1718,9 +1790,64 @@ lo_trinh:
   tep: docs/plan/lo-trinh.json
 # Tầng tri thức (kit 2.34.0, Mạnh duyệt 26/10): kho CÔNG KHAI → raw + trang ở kho RIÊNG TƯ đi kèm, chỉ phục vụ invest.
 # duong tương đối gốc checkout chính (~/dev/onehub-invest), không theo worktree. Tầng A không vào cả kho riêng (luật 6).
+  chan: true                   # hồ sơ mới phải có hàng ở tep (HT70)
 tri_thuc:
   cong_khai: true
   kho:
     ten: onehub-invest-tri-thuc
     duong: ../onehub-invest-tri-thuc
     remote: https://github.com/phanlemanh/onehub-invest-tri-thuc.git
+# Sổ giới hạn đã biết: lượt chấm tự ghi hàng, commit cùng gói bằng chứng. Chưa khai thresholds, due_days (Mạnh loại 21/12).
+known_limits:
+  ledger: _acceptance/so-gioi-han.tsv
+production:
+  nhanh: main                  # docs/ops/runtime-map.md «Vercel — prod của app/»: nhánh prod main, gộp là triển khai
+# Mặc-ký có phủ quyết (Mạnh duyệt 21/12, HT70). Ngưỡng theo mặc định của kit. khong_bao_gio nhận GLOB VÙNG MÃ, không nhận tên loại
+# việc: danh sách dưới là vùng mã của các việc AGENTS.md giữ cho lời riêng của Mạnh (cổng và luật, đăng nhập, DDL và cloud, xoá và
+# sao lưu, dịch vụ nền, Zalo, chọn model tính tiền). Viết có tiền tố thư mục: glob kiểu **/*.sql không được kit 3.10.0 coi là chồng db/**.
+tro_ly_quyet_dinh:
+  mac_ky: true
+  nguong_hoi: 5
+  nguong_theo: 100
+  nguong_lam_lai: 0
+  kiem_mau_moi: 5
+  loai_tat: []
+  thang_cap: []
+  nguoi_quyet: Mạnh
+  khong_bao_gio:
+    - "_acceptance/config.yaml"
+    - ".github/workflows/**"
+    - ".claude/settings.json"
+    - ".claude/hooks/**"
+    - ".claude/rules/**"
+    - "AGENTS.md"
+    - "CLAUDE.md"
+    - "docs/adr/**"
+    - "app/src/lib/auth.ts"
+    - "app/src/lib/ops-access.ts"
+    - "app/src/proxy.ts"
+    - "app/src/app/(auth)/**"
+    - "app/src/app/actions.ts"
+    - "app/src/app/api/v1/ops/**"
+    - "data-api/**"
+    - "db/migrations/**"
+    - "docs/ops/cloud-*"
+    - "docs/ops/supabase-*"
+    - "pipeline/sync-cloud*.mjs"
+    - "pipeline/push-*"
+    - "pipeline/anh-cong-khai.mjs"
+    - "pipeline/lib/ap-danh-ba-cloud.mjs"
+    - "pipeline/lib/sync-cloud-kho-xet.mjs"
+    - "scripts/cloud-sync*.sh"
+    - "tools/**"
+    - "pipeline/ops-apply.mjs"
+    - "pipeline/don-*.mjs"
+    - "pipeline/scripts/backup.sh"
+    - "scripts/db-sao-luu.sh"
+    - "scripts/lib/sao-luu-ngoai-may.mjs"
+    - "pipeline/cron/**"
+    - "scripts/install-*"
+    - "scripts/zalo-*"
+    - "collector/**"
+    - "agent/config/**"
+    - "governance/**"

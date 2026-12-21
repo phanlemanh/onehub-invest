@@ -1,0 +1,31 @@
+{
+  "_ghi_chu": "Danh sách đo nháp trên main 143168fb4 ngày 16/12, viết TRƯỚC khi có mã (S1 của BT1), bằng bản đo nháp độc lập với lệnh sẽ viết. moc-doi-chieu.mjs so moc-nen.json với tệp này: mỗi mục lệch phải có một dòng sổ decisions.jsonl mang chuỗi «moc-lech:<số>», không có thì đỏ.",
+  "sha_do": "143168fb4e0cf91aa01f0ede0253522d30a10fff",
+  "so_1": "0%",
+  "so_2": ["pipeline/label-nhap-ghep.mjs", "pipeline/scripts/bench-extraction.mjs"],
+  "so_3": ["pipeline/airdna-rotate.mjs", "pipeline/apify-facebook-collector.mjs", "pipeline/backfill-fb-media.mjs", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs"],
+  "so_4": [
+    "agent/scripts/doc-gop-3-model-s03.ts → app/src/lib/labels-anh.ts",
+    "agent/src/enrich/doc-gop-s03/the.ts → app/src/lib/labels-anh.ts",
+    "app/scripts/dc-tu-don.ts → pipeline/scripts/capture-ops-facts.mjs",
+    "app/scripts/media-roundtrip.ts → pipeline/media-rows.mjs",
+    "app/scripts/media-roundtrip.ts → pipeline/transform-media.mjs",
+    "pipeline/chay-nua.mjs → scripts/lib/ci-can-du-lieu.mjs",
+    "pipeline/chay-that.mjs → scripts/lib/ci-can-du-lieu.mjs",
+    "pipeline/chay-that.mjs → scripts/lib/vai-may.mjs",
+    "pipeline/push-ops-facts.mjs → scripts/lib/freshness.mjs",
+    "pipeline/push-ops-facts.mjs → scripts/lib/nhip-song.mjs",
+    "pipeline/push-ops-facts.mjs → scripts/lib/ops-local.mjs",
+    "pipeline/scripts/do-can-gia-cung-loai.mjs → app/src/lib/db.ts",
+    "pipeline/scripts/do-can-gia-cung-loai.mjs → app/src/app/api/v1/deals/route.ts",
+    "pipeline/scripts/do-can-gia-cung-loai.mjs → data-api/src/db/client.ts",
+    "pipeline/scripts/do-can-gia-cung-loai.mjs → data-api/src/routes/deals.ts",
+    "pipeline/scripts/ops-facts-fixture.mjs → scripts/lib/so-nguon-122.mjs",
+    "pipeline/scripts/vong-doi-fixture.mjs → scripts/lib/so-nguon-122.mjs",
+    "pipeline/sync-cloud.mjs → scripts/do-ten-nguon-cloud.mjs",
+    "pipeline/sync-don-vi.mjs → scripts/lib/ops-local.mjs"
+  ],
+  "so_4_canh": { "pipeline→scripts": 10, "app→pipeline": 3, "agent→app": 2, "pipeline→app": 2, "pipeline→data-api": 2 },
+  "so_5": "chưa có",
+  "so_6": ["scripts/airdna-daily.sh", "scripts/apify-facebook-daily.sh", "scripts/chotot-daily.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/thu-duoi-s06.sh"]
+}
