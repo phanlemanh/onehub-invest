@@ -39,22 +39,25 @@ này, nên đây là câu cho người.
 | **A (khuyến nghị)** đỏ khi lần có căn quá 192 giờ | thu đều mỗi tuần: sau khoảng 24 giờ (168 → 192); thu tay lại ngay sau lượt tốt: muộn nhất 192 giờ | một câu SQL, cùng cách đo S08 |
 | **B** đỏ ngay khi bản thu mới nhất muộn hơn lần có căn trên 24 giờ | ngay ở lần kiểm kế tiếp sau khi quá 24 giờ | thêm luật và câu báo riêng cho S10 ở cả hai bản chép; thu tay lại một dự án hết hàng sẽ đỏ nhầm |
 
-Với A, màn hiện tuổi thật (168 giờ), không hiện 0 giờ như trước. Số đỏ nhầm của B trên các lượt đã có chưa đếm.
+Với A, màn hiện tuổi thật (168 giờ), không hiện 0 giờ như trước. Trên sáu ngày thu đã có, hai lối
+cho cùng kết quả: B không đỏ nhầm lần nào, và không ngày nào B đỏ mà A không đỏ. Vậy B chưa mua được gì trên dữ liệu đã có.
 
 ## 3. Bảng phủ ca
 
-Số trong ô phải đếm từ DB máy thu. **Chưa đếm**: lượt soạn này không được chạm DB. Lệnh đếm có sẵn ở `rang/dem-may-thu.sql`, chỉ đọc,
-chạy khi có khoá, trước khi mời ký Cổng Phạm vi. Nếu hàng «không căn nào» hay «chỉ có tên dự án» khác 0 thì số trên máy thu sẽ đổi sau khi gộp.
+Số đếm 21/12 trên bản chép DB máy thu ở M5 (chép 20/12 19:14Z), chỉ đọc; bảng gốc ở `rang/so-dem-2112.md`. 363 bản thu: 69 có căn, 173 chỉ có
+tên dự án, 121 không có gì. Cột số đếm theo ngày thu.
 
 | Bản thu S10 mới nhất | Lần trước có căn | Kết quả mới | Bản cũ | Số ở máy thu | Tiêu chí |
 |---|---|---|---|---|---|
-| có căn | bất kỳ | tuổi của bản thu ấy | như nhau | chưa đếm | AC-4 |
-| không căn, không tên dự án | có, trong 192 giờ | tươi, tuổi lần trước | tươi, tuổi bản mới | chưa đếm | AC-1 |
-| không căn, không tên dự án | có, quá 192 giờ | quá hạn | tươi | chưa đếm | AC-1 |
-| không căn | chưa từng có | chưa có dữ liệu | tươi | chưa đếm | AC-2 |
-| chỉ có tên dự án | có hoặc không | như hai hàng trên | tươi | chưa đếm | AC-3 |
-| một lượt: dự án này 0 căn, dự án kia có căn | bất kỳ | tuổi của dự án có căn | gần như nhau | chưa đếm | AC-4 |
+| có căn | bất kỳ | tuổi của bản thu ấy | như nhau | 2 ngày (10/12, 14/12) | AC-4 |
+| không căn, không tên dự án | có, trong 192 giờ | tươi, tuổi lần trước | tươi, tuổi bản mới | 0 | AC-1 |
+| không căn, không tên dự án | có, quá 192 giờ | quá hạn | tươi | 0 | AC-1 |
+| không căn | chưa từng có | chưa có dữ liệu | tươi | 1 ngày (10/11, 119 bản thu) | AC-2 |
+| chỉ có tên dự án | có hoặc không | như ba hàng trên | tươi | 1 ngày (24/11, lần có căn trước cách 13 ngày) | AC-3 |
+| một lượt: dự án này 0 căn, dự án kia có căn | bất kỳ | tuổi của bản thu có căn cuối | trẻ hơn khoảng 11 phút | 2 ngày (11/11: 33/120; 01/12: 34/121) | AC-4 |
 | không có bản thu nào | — | chưa có dữ liệu | như nhau | ngoài phạm vi, vì ca KSL-AC-3 đã giữ | — |
+
+Gộp xong S10 không đổi màu: bản thu mới nhất (14/12 02:56:54Z) có căn. Không có lượt mới thì cả hai câu đo cùng quá hạn từ 22/12 02:56:54Z.
 
 Ai đọc đầu ra này: `check-freshness` (mã thoát, webhook), `bao-cao-ngay`, `push-ops-facts` rồi `/ops` trên cloud, `/ops` và
 `/ops/collections` ở máy thu. Khuôn hàng trả ra không đổi, nên bên đọc không phải sửa.
