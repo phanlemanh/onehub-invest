@@ -57,7 +57,7 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
 - **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp tin S03 đang sống cùng (người,
   loại, mã nhận ra căn theo AC-2, AC-3), xét từng cặp tin, chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
   GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
-  phải lớn hơn 0 và in kèm ngày của bản chép — đo được 242 trên bản chép 13/12 và 303 trên bản chép 20/12 với GT5 bật khi đếm theo nhóm và tên toà còn tính là mã căn; theo luật AC-2 mới và đếm theo cặp tin: 195 cặp ở 113 nhóm trên bản chép 20/12); số tin giảm khớp
+  phải lớn hơn 0 và in kèm ngày của bản chép — đo được 242 trên bản chép 13/12 và 303 trên bản chép 20/12 với GT5 bật khi đếm theo nhóm và tên toà còn tính là mã căn; theo luật AC-2 mới và đếm theo cặp tin, GT5 bật: 329 cặp ở 135 nhóm trên bản chép 20/12); số tin giảm khớp
   đúng số tin đã gộp: mỗi tin cũ nằm trọn trong đúng một tin mới, lệch thì lệnh thoát 1 (Mạnh duyệt 21/12, thay khoảng 180–300);
   mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
   GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp; chuyển một bài sang tin khác trong ảnh chụp thì phép gộp khớp
