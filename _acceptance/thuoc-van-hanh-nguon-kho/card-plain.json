@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. Đi kèm trong nhánh: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; Mạnh đã duyệt cùng PR 812.",
+  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. Đi kèm trong nhánh: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; Mạnh đã duyệt cùng PR 812. Một điểm CHỜ MẠNH DUYỆT: nhánh cũng nới thời gian chờ của ca kiểm SLT-DC-10 (hồ sơ slt-dc-cham-va-giu-khoa-33033) từ 120 lên 240 giây, vì ca này chạy đúng nhưng mất 124–128 giây; phép so trong ca giữ nguyên.",
   "will_do": [
     {
       "id": "AC-1",
