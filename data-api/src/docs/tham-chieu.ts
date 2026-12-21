@@ -155,6 +155,18 @@ ${hang}
  */
 export const NHAT_KY: readonly { version: string; ngay: string; commit: string; thay_doi: string[] }[] = [
   {
+    version: "0.3.0",
+    ngay: "2026-12-21",
+    commit: "82bc3fff98a8121b696cef6c045c81859901309d",
+    thay_doi: [
+      "Danh bạ dự án: <code>/v1/projects</code> tìm dự án theo tên, tên khác hay tên cũ (<code>q</code>), lọc theo tỉnh (<code>stateOrProvince</code>); <code>/v1/projects/&lt;projectId&gt;</code> trả một dự án.",
+      "Giữ bản sao danh sách dự án: <code>updatedSince</code> chỉ trả dự án đổi sau mốc, <code>meta.asOf</code> là mốc cho lần gọi sau. Mỗi dự án có <code>modificationTimestamp</code> và <code>status</code>.",
+      "<code>projectId</code> đã trả ra thì luôn tra được: dự án đã gộp trả <code>404 MERGED</code> kèm <code>mergedInto</code>, dự án đã ngừng trả <code>404 RETIRED</code>.",
+      "Mã nhà <code>universalPropertyId</code> mang tiền tố <code>urn:vnre:upi:</code>. Mã lưu trước đó với tiền tố khác thì lấy lại từ <code>/v1/properties</code>.",
+      "Điều khoản thêm đoạn «Danh bạ dự án.».",
+    ],
+  },
+  {
     version: "0.2.0",
     ngay: "2026-11-28",
     commit: "a80d389d929291e5a81b8ee0cff8ee7421d0676e",
