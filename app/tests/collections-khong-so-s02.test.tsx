@@ -293,7 +293,7 @@ describe("ON6-AC-5 lưới nguồn và ô Bản ghi 24h", () => {
   test("ON6-AC-5 bên ghi viết mã s02 thường → báo", async () => {
     ready()
     const f = mutantPush("on6-s02-thuong.mjs", (src: string) =>
-      src.replace("bySource: await readRecords24h(client)", 'bySource: (await readRecords24h(client)).map((x) => (x.code === "S02" ? { ...x, code: "s02" } : x))'))
+      src.replace("bySource: await readRecords24h(client, now)", 'bySource: (await readRecords24h(client, now)).map((x) => (x.code === "S02" ? { ...x, code: "s02" } : x))'))
     const r = await push({ script: f })
     await ghiBanTin(r.payload)
     const by = r.payload.blocks.records24h.bySource as { code: string; n: number }[]
