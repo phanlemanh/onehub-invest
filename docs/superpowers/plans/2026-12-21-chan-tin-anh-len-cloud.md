@@ -127,3 +127,21 @@ Phục vụ E8. `independent: false` (dùng Task 1).
 
 - [ ] `ap.md` có bốn bước theo thứ tự, mỗi bước ghi lệnh, sao lưu, cách lùi, lệnh kiểm: (1) trước khi gộp, đo lại bằng Task 6 trên DB máy thu thật dưới khoá `s4`; (2) sau gộp, lượt đồng bộ kế loại 199 dòng; (3) một lượt đếm chỉ đọc trên cloud; (4) lệnh dọn 193 tệp, **chờ một lời riêng của Mạnh**.
 - [ ] Chạy `/verify pipeline` phần thuần, `node scripts/product-map.mjs --root .`, `bash scripts/pre-merge-check.sh . --base origin/main`. Commit, đẩy, hợp đồng sang `implemented`, xin khe `s4` rồi chấm.
+
+## Vòng 2 — sửa sau Cổng Bằng chứng (21/12, Mạnh «Trả lại sửa»)
+
+### Task 8: AC-4 chạy thật trên CI
+
+**Files:** Modify `.github/workflows/ci-test.yml` (job `pipeline`), `pipeline/scripts/tin-anh-luoc-do.test.mjs`, `docs/adr/0018-…` dòng 33.
+
+- [x] Ca `HT69-AC-4 chạy thật trên CI`: ma trận `cheDoQuet(env)` bốn ô và soát job `pipeline` (biến `LUOC_DO_DATABASE_URL` trỏ `oneinvest_suite_*`, bước chép DB sau `ci-db-init`, trước `npm test`). Đỏ trước khi sửa job.
+- [x] Job `pipeline`: `CREATE DATABASE oneinvest_suite_luoc_do TEMPLATE oneinvest` sau bước dựng DB; biến cấp job. Trên CI thiếu DB thì ba ca quét đỏ.
+- [ ] Đẩy nhánh; log job `pipeline` trên GitHub có ba ca quét ok, không `# SKIP`.
+
+### Task 9: AC-10 lệnh dọn theo đích và trả lời của thùng
+
+**Files:** Modify `pipeline/scripts/don-anh-tin-anh.mjs`, `pipeline/lib/day-anh.mjs`. Create `pipeline/scripts/don-anh-tin-anh.test.mjs` (nhận ca đích xoá của AC-9 từ `pipeline/lib/anh-cong-khai.test.mjs`, tệp ấy về đúng bản main).
+
+- [x] Ma trận viết trước, đỏ trước khi sửa: đích × DB bốn ô cộng `oneinvest_may_thu`; trả lời xoá mười ba ô.
+- [x] Rào đích theo DB một câu hỏi tên DB; `xoa()` chỉ nhận thân JSON `not_found`/`NoSuchKey`, không nói thùng.
+- [ ] S4 vòng 2 trên M5 dưới khoá `s4`, sau khi Mạnh duyệt lại Cổng Phạm vi.

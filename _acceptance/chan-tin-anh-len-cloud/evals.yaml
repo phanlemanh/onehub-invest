@@ -34,8 +34,8 @@ evals:
     executor: test
     cmd: config:executors.test.ht69_luoc_do
     chay_rieng: true
-    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/tin-anh-luoc-do.test.mjs, db/migrations/**]
-    expected: "exit 0; 'HT69-AC-4 quét lược đồ' ok: tập bảng tìm được BẰNG tập sáu tên viết trước (không so ngưỡng), đối chiếu với CHILD_OF_LIVE; hai ca 'HT69-AC-4 chiều đỏ' (bảng cấy có offer_id; bảng cấy có cột tên khác kèm khoá ngoại tới sale_offer_records) mỗi ca đỏ nêu đúng tên bảng cấy; 'HT69-AC-4 nằm trong npm test' khẳng định khuôn tệp của package.json và test-nua.json phủ tệp này; không skip"
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/tin-anh-luoc-do.test.mjs, db/migrations/**, .github/workflows/ci-test.yml]
+    expected: "exit 0; 'HT69-AC-4 quét lược đồ' ok: tập bảng tìm được BẰNG tập sáu tên viết trước (không so ngưỡng), đối chiếu với CHILD_OF_LIVE; hai ca 'HT69-AC-4 chiều đỏ' (bảng cấy có offer_id; bảng cấy có cột tên khác kèm khoá ngoại tới sale_offer_records) mỗi ca đỏ nêu đúng tên bảng cấy; 'HT69-AC-4 nằm trong npm test' khẳng định khuôn tệp của package.json và test-nua.json phủ tệp này; 'HT69-AC-4 chạy thật trên CI' ok: ma trận viết trước (có DATABASE_URL · chỉ biến DB riêng của phép quét · CI thiếu cả hai · máy thiếu cả hai) cho đúng chạy · chạy · lỗi nêu tên biến · bỏ qua, và job pipeline của .github/workflows/ci-test.yml dựng DB oneinvest_suite_* cho phép quét rồi đặt biến trỏ vào nó trước bước test; không skip. Bằng chứng ngoài lượt: log job pipeline trên GitHub ở đầu nhánh có ba ca quét ok, không «# SKIP»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -101,4 +101,12 @@ evals:
     cmd: config:executors.test.ht69_canh
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
     expected: "exit 0, đúng 1 ca chạy: 'VT1-AC-4/chot-tin-anh' ok; tệp pipeline/sync-cloud-gan-tin.test.mjs không đổi so với main. Mốc trước vòng (21/12, main 9b7f74402): cùng lệnh đỏ, nêu «IMAGE_ONLY_ROWS thiếu bảng con của tin: offer_area_band, media_public»; không DB, không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.ht69_don_thuan
+    paths: [pipeline/scripts/don-anh-tin-anh.mjs, pipeline/lib/day-anh.mjs, pipeline/scripts/don-anh-tin-anh.test.mjs]
+    expected: "exit 0, không DB; 'HT69-AC-10 đích theo DB' ok: ma trận viết trước bốn ô (oneinvest × supabase chạy tới cửa kế · DB khác × supabase dừng nêu tên DB · oneinvest × thu-muc dừng · DB khác × thu-muc chạy tới cửa kế), ô dừng chỉ có một câu hỏi tên DB; 'HT69-AC-10 trả lời xoá' ok: 2xx → xoa; 404 và 400 thân JSON not_found hay NoSuchKey → khong_co; 404 thân không JSON, 404 JSON rỗng, 404 JSON khác khuôn, Bucket not found, 403, 500 → ném; mọi ca HT69-AC-9 đích xoá cũ còn đủ trừ ca 404 thân rỗng đổi chiều; nằm trong npm test của pipeline; không skip"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

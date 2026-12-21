@@ -52,11 +52,14 @@ export function taoDich(o) {
           method: "DELETE", headers: { Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
         });
         if (r.ok) return "xoa";
-        // Storage trả «không thấy» bằng 404, hoặc 400 với thân {"statusCode":"404","error":"not_found"}. Chỉ nhận đúng tệp không có:
-        // «Bucket not found» là đặt sai thùng, phải ném.
-        const than = await r.json().catch(() => ({}));
-        const khongThay = r.status === 404 || String(than.statusCode) === "404";
-        if (khongThay && !/bucket/i.test(`${than.error ?? ""} ${than.message ?? ""}`)) return "khong_co";
+        // Storage trả «không thấy tệp» bằng 404, hoặc 400 với thân {"statusCode":"404","error":"not_found"} (bản mới thêm "code":"NoSuchKey").
+        // Chỉ nhận đúng khuôn ấy (AC-10): thân không đọc được, không phải JSON hay khác khuôn là sai đích (trang 404 của máy chủ khác),
+        // «Bucket not found» là đặt sai thùng — đều ném, để lượt dọn không báo xong khi chưa xoá gì.
+        const than = await r.json().catch(() => null);
+        if (than && typeof than === "object" && (r.status === 404 || String(than.statusCode) === "404")) {
+          const loiTep = than.error === "not_found" || than.code === "NoSuchKey";
+          if (loiTep && !/bucket/i.test(`${than.error ?? ""} ${than.code ?? ""} ${than.message ?? ""}`)) return "khong_co";
+        }
         throw new Error(`day-anh: supabase xoá trả ${r.status}`);
       },
     };

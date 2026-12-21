@@ -78,6 +78,7 @@ executors:
     ht69_db: "bash db/db-thu.sh oneinvest_suite_ht69 --chay-trong node --test --test-concurrency=1 pipeline/tests/tin-anh-len-cloud.itest.mjs"   # chan-tin-anh-len-cloud E3, E5–E7, E9 — DB của riêng lượt, cloud giả
     ht69_canh: "node --test --test-name-pattern=VT1-AC-4/chot-tin-anh pipeline/sync-cloud-gan-tin.test.mjs"   # chan-tin-anh-len-cloud E11 — test canh cũ, đỏ trước vòng; không DB
     ht69_luoc_do: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_ht69l --chay-trong node --test scripts/tin-anh-luoc-do.test.mjs"   # chan-tin-anh-len-cloud E4 — cụm dùng một lần từ migration
+    ht69_don_thuan: "node --test pipeline/scripts/don-anh-tin-anh.test.mjs"   # chan-tin-anh-len-cloud E12 — đích của lệnh dọn theo DB, trả lời xoá của thùng; không DB
     ac2_thuan: "node --test pipeline/tests/che-chua-khoa-anh.test.mjs"   # che-nguon-chua-khoa-anh E1, E2, E4–E6 — sinh lại khoá, bước che và bộ chặn chừa khoá, syncOnce khô với DB giả; không DB, không cloud
     dv7_db: "bash db/db-thu.sh oneinvest_suite_dv7 --chay node --test --test-concurrency=1 pipeline/tests/offer-project.itest.mjs"   # du-an-cua-tin-len-dinh-vi E1–E5 — áp 105 rồi fixture chín lớp trên DB của riêng lượt
     dv7_lui: "bash db/db-thu.sh oneinvest_suite_dv7l --chay node --test --test-concurrency=1 pipeline/tests/offer-project-lui.itest.mjs"   # du-an-cua-tin-len-dinh-vi E10 — hồ sơ áp năm tệp + tệp lùi chạy thật

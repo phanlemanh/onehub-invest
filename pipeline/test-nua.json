@@ -10,6 +10,7 @@
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/chia-nua.test.mjs",
     "scripts/tin-anh-luoc-do.test.mjs",
+    "scripts/don-anh-tin-anh.test.mjs",
     "scripts/doi-khong-gian-upi-thu.test.mjs",
     "scripts/chotot-thieu-moc.test.mjs",
     "scripts/dau-bai-thu-sql.test.mjs",

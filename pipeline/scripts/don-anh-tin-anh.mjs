@@ -90,8 +90,15 @@ function docSaoLuu(tep, canDong = null) {
  */
 export async function donAnhTinAnh(client, o = {}) {
   if (typeof o.loi !== "string" || !o.loi.trim()) throw new Error("dọn ảnh: thiếu --loi-manh — cần lời riêng của Mạnh, không xoá gì");
-  if (o.dich.loai === "thu-muc" && (await client.query("SELECT current_database() AS db")).rows[0].db === "oneinvest")
-    throw new Error("dọn ảnh: --dich thu-muc trên DB máy thu sẽ xoá dòng mà không xoá tệp nào trên thùng thật — dùng --dich supabase, không xoá gì");
+  // Đích và DB phải đi cặp (AC-10): thùng thật chỉ với DB máy thu, thư mục chỉ ngoài DB máy thu. Lệch cặp thì dòng mất ở một nơi mà tệp mất
+  // ở nơi khác — trên DB máy thu, ảnh vẫn công khai; trên bản chép, xoá tệp mà dòng thật của tin thường còn trỏ tới.
+  if (o.dich.loai === "thu-muc" || o.dich.loai === "supabase") {
+    const db = (await client.query("SELECT current_database() AS db")).rows[0].db;
+    if (o.dich.loai === "thu-muc" && db === "oneinvest")
+      throw new Error("dọn ảnh: --dich thu-muc trên DB máy thu sẽ xoá dòng mà không xoá tệp nào trên thùng thật — dùng --dich supabase, không xoá gì");
+    if (o.dich.loai === "supabase" && db !== "oneinvest")
+      throw new Error(`dọn ảnh: --dich supabase chỉ chạy trên DB máy thu oneinvest, đang nối «${db}» — xoá tệp thật theo một bản chép có thể xoá ảnh tin thường đang dùng, không xoá gì`);
+  }
   // Khoá cấp phiên: giữ qua COMMIT tới hết vòng xoá tệp (khoá bảng thì nhả ở COMMIT).
   if (!(await client.query("SELECT pg_try_advisory_lock(hashtext($1)) AS duoc", [KHOA_ANH_CONG_KHAI])).rows[0].duoc)
     throw new Error("dọn ảnh: bộ dựng ảnh công khai hoặc một lượt dọn khác đang chạy — chờ nó xong, không xoá gì");

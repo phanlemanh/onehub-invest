@@ -32,12 +32,26 @@ async function quetBangMangMaTin(client, fill) {
 /** Bảng mang mã tin mà CHILD_OF_LIVE chưa khai là con của sale_offers. */
 const chuaKhai = (bang) => bang.filter((t) => t !== "sale_offers" && CHILD_OF_LIVE[t]?.[1] !== "sale_offers");
 
-// CI trên GitHub chạy npm test không có DB: ba ca quét báo bỏ qua, phép soát thuần (sync-cloud.test.mjs) vẫn canh. Có URL mà không phải DB
-// thử thì vẫn ném.
-const DB = process.env.DATABASE_URL;
-const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" };
+/** Biến trỏ DB riêng của phép quét: job pipeline của CI dựng DB này (chép từ DB migration) và đặt biến cho cả job. */
+export const BIEN_LUOC_DO = "LUOC_DO_DATABASE_URL";
+/**
+ * Phép quét chạy ở đâu: DATABASE_URL (DB thử của lượt, db/db-thu.sh cấp) trước, rồi biến DB riêng của CI. Trên CI mà thiếu cả hai là lỗi
+ * — bỏ qua im lặng ở đó chính là lỗ AC-4 vòng 1; chỉ chạy tay một tệp ở máy mới được bỏ qua có tên.
+ * @returns {{ url: string } | { loi: string } | { boQua: string }}
+ */
+export function cheDoQuet(env) {
+  const url = env.DATABASE_URL || env[BIEN_LUOC_DO];
+  if (url) return { url };
+  if (env.CI === "true") return { loi: `CI thiếu DATABASE_URL và ${BIEN_LUOC_DO} — phép quét lược đồ AC-4 không được bỏ qua trên CI` };
+  return { boQua: "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" };
+}
+
+const CHE_DO = cheDoQuet(process.env);
+const DB = CHE_DO.url;
+const coDb = { skip: CHE_DO.boQua ?? false };
 let c;
 before(async () => {
+  if (CHE_DO.loi) throw new Error(`tin-anh-luoc-do: ${CHE_DO.loi}`);
   if (!DB) return;
   const tuChoi = lyDoTuChoi(DB);
   if (tuChoi) throw new Error(`tin-anh-luoc-do: ${tuChoi}`);
@@ -77,4 +91,33 @@ test("HT69-AC-4 nằm trong npm test: khuôn tệp của package.json và test-n
   assert.ok(phu.includes(TEP), `HT69-AC-4: npm test không chạy ${TEP}`);
   const nua = JSON.parse(readFileSync(join(PIPE, "test-nua.json"), "utf8"));
   assert.equal([...nua.a, ...nua.b].filter((t) => t === TEP).length, 1, `HT69-AC-4: ${TEP} chưa xếp vào nửa nào của test-nua.json`);
+});
+
+test("HT69-AC-4 chạy thật trên CI: chế độ quét theo biến môi trường, và job pipeline dựng DB thử rồi trỏ phép quét vào nó", () => {
+  const D = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_x";
+  // Ma trận viết trước: [nhãn, env, kết quả]
+  const MA_TRAN = [
+    ["có DATABASE_URL", { DATABASE_URL: D, CI: "true" }, { url: D }],
+    ["chỉ biến DB riêng trên CI", { [BIEN_LUOC_DO]: D, CI: "true" }, { url: D }],
+    ["CI thiếu cả hai", { CI: "true" }, "loi"],
+    ["máy thiếu cả hai", {}, "boQua"],
+  ];
+  for (const [nhan, env, mong] of MA_TRAN) {
+    const r = cheDoQuet(env);
+    if (typeof mong === "string") assert.deepEqual(Object.keys(r), [mong], `HT69-AC-4 chế độ «${nhan}»`);
+    else assert.deepEqual(r, mong, `HT69-AC-4 chế độ «${nhan}»`);
+  }
+  assert.match(cheDoQuet({ CI: "true" }).loi, new RegExp(BIEN_LUOC_DO), "HT69-AC-4: lỗi trên CI phải nêu tên biến thiếu");
+
+  const yml = readFileSync(join(PIPE, "..", ".github/workflows/ci-test.yml"), "utf8");
+  const job = yml.match(/^  pipeline:\n([\s\S]*?)(?=^  [a-z][\w-]*:\n)/m)?.[1];
+  assert.ok(job, "HT69-AC-4: không thấy job pipeline trong ci-test.yml");
+  const bien = job.match(new RegExp(`^ {4,6}${BIEN_LUOC_DO}: (\\S+)$`, "m"))?.[1];
+  assert.ok(bien, `HT69-AC-4: job pipeline không đặt ${BIEN_LUOC_DO}`);
+  assert.equal(lyDoTuChoi(bien), null, `HT69-AC-4: ${BIEN_LUOC_DO} phải trỏ DB thử oneinvest_suite_*`);
+  const ten = bien.split("/").pop();
+  const iInit = job.indexOf("node scripts/ci-db-init.mjs");
+  const iChep = job.indexOf(`CREATE DATABASE ${ten} TEMPLATE oneinvest`);
+  const iTest = job.indexOf("npm test");
+  assert.ok(iInit >= 0 && iChep > iInit && iTest > iChep, `HT69-AC-4: job pipeline phải dựng DB migration, rồi chép ${ten}, rồi mới chạy npm test`);
 });

@@ -5,11 +5,9 @@ slug: chan-tin-anh-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: draft
 design_doc: docs/superpowers/specs/2026-12-21-chan-tin-anh-len-cloud-design.md
 lo_trinh_ma: HT69
-approved_by: Mạnh
-approved_at: 2026-12-21
 ---
 
 # Acceptance Contract: chan-tin-anh-len-cloud
@@ -39,7 +37,9 @@ Source input: lời giao HT69 của giám sát đợt `msd-nam-vong`, 21/12.
 - AC-4: Given lược đồ dựng từ mọi migration, When quét mọi bảng đồng bộ tìm cột mang mã tin — theo tên cột (`offer_id`,
   `resource_record_key`) hoặc theo khoá ngoại tới bảng tin, dù cột tên gì — Then tập bảng tìm được bằng đúng tập viết trước
   (`sale_offers` và năm bảng con đã khai); cấy một bảng có cột `offer_id`, hay một bảng có cột tên khác trỏ khoá ngoại tới bảng tin, mà
-  không khai thì đỏ, nêu tên bảng; phép quét nằm trong `npm test` mà CI gọi.
+  không khai thì đỏ, nêu tên bảng; phép quét nằm trong `npm test` mà CI gọi và CHẠY THẬT ở đó: job `pipeline` của CI có một DB thử
+  dựng từ mọi migration cho phép quét; trên CI mà thiếu DB ấy thì ba ca quét đỏ, nêu tên biến thiếu, không tự bỏ qua (ở máy, chạy
+  tay một tệp không có DB thì vẫn được bỏ qua có tên).
 - AC-5: (cross-layer) Given một tin ảnh và một tin S03 thường đều có ảnh đọc được và chưa có ảnh công khai, When chạy lượt dựng ảnh, Then
   tin ảnh không sinh dòng `media_public`, dòng sổ kiểm ảnh, tệp hay lời gọi model nào và được đếm riêng; tin thường có đúng một dòng và
   một tệp; bản sao bỏ điều kiện thì đỏ, nêu mã tin thử.
@@ -57,6 +57,12 @@ Source input: lời giao HT69 của giám sát đợt `msd-nam-vong`, 21/12.
   nguyên; ở DB: 0 dòng `media_public` của tin ảnh kể cả nhóm dùng chung, dòng của tin thường không đổi, 0 `public_media_key` trỏ dòng đã
   xoá; thiếu cờ lời Mạnh, không ghi được sao lưu, hay đồng bộ chưa loại dòng thì không xoá gì; một lần xoá lỗi thì chạy lại từ tệp sao
   lưu xoá nốt; sau dọn, tin thường mới có đúng ảnh ấy được đẩy tệp mới.
+- AC-10: (nâng từ Ngoài-1, Ngoài-2 ở Cổng Bằng chứng vòng 1) Given lệnh dọn có đủ ba cửa, When đích là thùng thật (`--dich supabase`)
+  mà DB đang nối không phải DB máy thu `oneinvest`, Then lệnh dừng trước mọi thay đổi (chỉ một câu hỏi tên DB, 0 lời xoá, 0 dòng
+  đổi), thông điệp nêu tên DB; và When thùng trả 404 hay 400 mà thân không phải lỗi «không thấy tệp» của Storage (thân không đọc
+  được, không phải JSON, JSON khác khuôn, hay «Bucket not found»), Then lời xoá ném, tệp tính vào «xoá lỗi» và lượt — kể cả lượt
+  `--tiep` — thoát khác 0; chỉ thân JSON mang `error: not_found` hay mã `NoSuchKey` (thông điệp «Object not found») mới là «tệp
+  không có». Đích thư mục trên DB máy thu vẫn bị từ chối như trước.
 
 ## Coverage
 
@@ -69,6 +75,9 @@ Quét tay theo bốn trục rời (sổ: «bỏ coverage-scan»), số đếm t�
   sống, không đổi (0 dòng `media_public` của tin nghỉ).
 - **Trạng thái DB**: có sổ và view (AC-1, AC-3, AC-5) · có sổ thiếu view → dừng (AC-6; đồng bộ: GT9 đã có) · chưa áp 119 → như cũ (AC-1, AC-6).
 - **Tệp trên thùng**: chỉ của tin ảnh 193 · dùng chung 6 · của tin thường — AC-9.
+- **Đích và trả lời của thùng (AC-10)**: DB máy thu × thùng thật — chạy · DB khác × thùng thật — dừng · DB máy thu × thư mục — dừng ·
+  DB khác × thư mục — chạy (test); trả lời xoá: 2xx — xoá · 404/400 thân «not_found» — không có · 404/400 thân khác, không JSON,
+  «Bucket not found» — ném · 403, 5xx — ném.
 - **Ai đọc phía sau**: `media_public` chỉ data-api; `offer_area_band`, `offer_registry_link` chỉ cổng Invest; mọi nơi đều hỏi theo mã tin đang có trên cloud nên bớt
   dòng tin ảnh không đổi kết quả nào của chúng — đọc từ mã, không thử trên cloud.
 
@@ -94,3 +103,7 @@ Quét tay theo bốn trục rời (sổ: «bỏ coverage-scan»), số đếm t�
   | giữ | xoá | không chọn được: xoá tệp mà cloud còn dòng thì dòng trỏ vào tệp đã mất |
 - Chữ ký Cổng Bằng chứng không phủ lệnh dọn thùng: lệnh ấy chạm cloud, cần lời riêng khi tới bước.
 - Gộp sau NG5; đo lại AC-8 trên DB máy thu thật dưới khoá `s4` trước khi gộp.
+- Vòng 2 (Mạnh trả lại ở Cổng Bằng chứng 21/12, «Trả lại sửa»): sửa AC-4 cho phép quét chạy thật trên CI; nâng Ngoài-1, Ngoài-2 thành
+  AC-10; Ngoài-3 vào giới hạn đã biết.
+- Known limits (Ngoài-3 vòng 1): test cửa (c) của lệnh dọn ghi sổ băm đồng bộ bằng tay đúng khuôn bên đọc, không đi qua bộ ghi sổ thật của lượt đồng bộ
+  (`pipeline/tests/tin-anh-len-cloud.itest.mjs`, hàm `ghiSoBam`): sổ băm đổi khuôn sau này thì cửa (c) có thể mù mà test không báo.
