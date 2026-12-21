@@ -7,7 +7,7 @@ Chỉ áp khi Mạnh cho lời riêng. Gộp PR chưa đồng nghĩa đang chạ
 | `collector/scripts/zalo-heartbeat.sh` | nhịp kế (15 phút) sau `git pull` ở checkout chính |
 | `collector/src/api/server.ts`, `collector/src/core/lan-thu.ts` | sau khi dựng lại `collector/dist` VÀ khởi động lại dịch vụ `com.oneinvest.collector-api` |
 
-Giữa hai mốc ấy script mới gọi máy chủ cũ: lời gọi rỗng bị trả 400, script im lặng, không ảnh hưởng thu tin.
+Giữa hai mốc ấy script mới gọi máy chủ cũ: lời gọi rỗng bị trả 400, log nhịp thêm một dòng `beat lan-thu 400` mỗi 15 phút, không ảnh hưởng thu tin.
 
 Lệnh áp (ZV làm theo lời giao, checkout chính, ngoài giờ nạp S03 và ngoài các lượt S01, S02 đang đọc `dist`):
 

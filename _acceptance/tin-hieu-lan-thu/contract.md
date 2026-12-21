@@ -22,8 +22,8 @@ lần gần nhất có tin mới. Lần kiểm không có bài đến từ hai �
 tim S03 (chạy 15 phút một lần) gửi khi mọi tài khoản thu đang nối. Hàng này chỉ ghi tín hiệu; bên đọc (thước độ tươi, trang
 Ops) là mục chờ ON17, mở sau khi việc này vào main.
 
-Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `claudedp-1712-6` và ba lần mở lại của nó. Mã do phiên ZV
-(làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @102acaf17b1606552d9745c133e7034e0888e2cc.
+Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `claudedp-1712-6` và bốn lần mở lại của nó. Mã do phiên ZV
+(làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @1b875a31aa62c4b0dc23936d05c67f6ee85f94b2.
 
 ## Criteria
 
@@ -34,16 +34,17 @@ Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `c
   Then mốc lần kiểm lớn hơn hẳn mốc trước, còn số tin và giờ của lần có tin gần nhất giữ nguyên; lô rỗng không thêm tin vào bộ
   đệm và tự nó không sinh bản thu nào.
 - AC-3: Given một lô của bộ gửi ngoài danh sách theo dõi, hoặc lô rỗng thiếu tên bộ gửi hay tên nhóm, When gửi lên,
-  Then trường hợp đầu được nhận mà không ghi tệp tín hiệu nào, trường hợp sau bị từ chối (400); tệp tín hiệu mang khuôn lạ thì
-  bộ đọc trả «chưa có», không ném lỗi.
+  Then trường hợp đầu được nhận mà không ghi tệp nào vào thư mục trạng thái (kể cả tên bộ gửi trùng tên sẵn có của ngôn ngữ như
+  `constructor`), trường hợp sau bị từ chối (400); tệp tín hiệu hỏng hay mang khuôn lạ thì bộ đọc trả «chưa có», không ném lỗi,
+  giữ bản hỏng sang đuôi `.hong` và ghi một dòng log.
 - AC-4: Given script nhịp tim S03 chạy trọn vẹn trên HOME tạm, When mọi tài khoản đang nối, Then nó gửi đúng một lời gọi rỗng
-  tới máy chủ thu; khi mất nối thì không gửi; khi máy chủ thu tắt thì im lặng; cả ba ca vẫn thoát 0 và ghi dòng nhịp như
-  trước. Bộ nghiệm thu cũ của script này (hồ sơ `l6d-down-keo-dai-ly-do`) vẫn 26/26.
+  tới máy chủ thu; khi mất nối thì không gửi; khi máy chủ thu tắt hay trả mã khác 202 thì log nhịp có đúng một dòng
+  `beat lan-thu <mã>`, không có khoá trong log; mọi ca vẫn thoát 0 và ghi dòng nhịp như trước. Bộ nghiệm thu cũ của script này (hồ sơ `l6d-down-keo-dai-ly-do`) vẫn 26/26.
 - AC-5: Given DATA-CONTRACT, When so với tệp mà máy chủ thật ghi ra, Then ví dụ trong hợp đồng có đúng sáu trường của tệp, đúng
   phiên bản khuôn 2 và đúng tên tệp; khuôn bản thu thô không đổi.
 - AC-6: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tám tệp của làn thu; mã
   mới không chạm bảng `stg_*` hay DB, không gọi lệnh gửi tin hay lệnh nhóm nào của gateway, địa chỉ gọi mặc định chỉ là máy
-  này; không chạm `collector/openclaw/`, plist hay migration. Trọn bộ test của `collector/` xanh, từ 318 ca.
+  này; không chạm `collector/openclaw/`, plist hay migration. Trọn bộ test của `collector/` xanh, từ 321 ca.
 
 ## Coverage
 
@@ -56,8 +57,9 @@ Hai trục: loại lần kiểm × điều gì đổi trong tệp. Bộ gửi th
 | Lô rỗng từ nhịp tim, mọi tài khoản nối | nhích | giữ | AC-2, AC-4 |
 | Nhịp tim lúc mất nối | đứng yên | giữ | AC-4 |
 | Nhịp tim lúc máy chủ thu tắt | đứng yên | giữ | AC-4 |
-| Bộ gửi lạ | không có tệp | không có tệp | AC-3 |
+| Bộ gửi lạ, kể cả tên `constructor` | không có tệp | không có tệp | AC-3 |
 | Lô rỗng thiếu trường | không có tệp | không có tệp | AC-3 |
+| Tệp cũ hỏng hay khuôn lạ | ghi mới | bản hỏng giữ ở `.hong` | AC-3 |
 | Lần đầu, chưa từng có tin | nhích | số 0, giờ trống | AC-1, AC-2 |
 
 Ai đọc đầu ra này phía sau: chưa có bên nào; ON17 (thước độ tươi theo lần thu) sẽ đọc.
@@ -76,8 +78,6 @@ Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quy�
 - «Lần kiểm» của S03 nghĩa là mọi tài khoản thu đang nối tại nhịp tim, không phải «đã đọc hết các nhóm»: tài khoản nối mà hook
   không đẩy tin thì mốc vẫn nhích. Ca «nối mà im» do lớp cảnh báo im lặng 24 giờ có sẵn trong script bắt; bên đọc ON17 phải đọc
   cả hai mốc.
-- Ca test «lô toàn trùng» của làn ZCode so mốc bằng «lớn hơn hoặc bằng», nên bỏ hẳn việc ghi mốc mà ca ấy vẫn xanh (bản phá
-  `chi-ghi-khi-co-tin` lộ ra lúc dựng hồ sơ). Phép đầu-cuối của hồ sơ đo «lớn hơn hẳn» và bắt được bản phá ấy.
 - Lời gọi của nhịp tim để khoá của máy chủ thu trong tham số `curl`, nên tiến trình cùng máy đọc được trong lúc gọi (tối đa 8
   giây mỗi 15 phút). Máy một người dùng, khoá chỉ dùng được trên máy này.
 - Khi bộ đệm đã đủ ngưỡng (lượt xả trước hỏng), lô rỗng cũng kích việc xả như mọi lô khác: tin thật đang chờ được ghi sớm hơn

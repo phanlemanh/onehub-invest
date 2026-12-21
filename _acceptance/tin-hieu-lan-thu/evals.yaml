@@ -7,7 +7,7 @@ evals:
     executor: test
     cmd: config:executors.test.zc7_test
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/src/test/lan-thu.test.ts, collector/src/test/lan-thu-server.test.ts]
-    expected: "exit 0; '✔ ZC7: lô tin mới — server ghi mốc lần thu với tinMoi đúng, mocCoTin = mốc lượt đó'; '✔ ZC7: hai nguồn ghi riêng theo agent_id; agent_id lạ không ghi'; 'ℹ pass 13', 'ℹ fail 0'; should-NOT-fire: '✖'"
+    expected: "exit 0; '✔ ZC7: lô tin mới — server ghi mốc lần thu với tinMoi đúng, mocCoTin = mốc lượt đó'; '✔ ZC7: hai nguồn ghi riêng theo agent_id; agent_id lạ không ghi'; 'ℹ pass 16', 'ℹ fail 0'; should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -21,21 +21,21 @@ evals:
     executor: script
     cmd: config:executors.test.zc7_dot_bien
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/scripts/zalo-heartbeat.sh, collector/src/test/lan-thu.test.ts, collector/src/test/lan-thu-server.test.ts, collector/src/test/heartbeat-beat.test.ts, _acceptance/tin-hieu-lan-thu/probes/dot-bien.mjs, _acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs]
-    expected: "chiều đỏ của AC-1 tới AC-4 trên cùng bộ ca: exit 0; 'bản thật: 13/13 xanh, phép đầu-cuối xanh'; tám dòng 'BẮT <tên>: đỏ đúng ca'; cuối 'DOT-BIEN OK (8 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY'"
+    expected: "chiều đỏ của AC-1 tới AC-4 trên cùng bộ ca: exit 0; 'bản thật: 16/16 xanh, phép đầu-cuối xanh'; mười hai dòng 'BẮT <tên>: đỏ đúng ca'; cuối 'DOT-BIEN OK (12 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-3
     executor: test
     cmd: config:executors.test.zc7_test
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/src/test/lan-thu.test.ts, collector/src/test/lan-thu-server.test.ts]
-    expected: "cùng lệnh E1: '✔ ZC7: beat lượt-rỗng (messages rỗng) — 202, ghi mốc mới tinMoi 0, không buffer gì' (ca này gồm vế lô rỗng thiếu nhóm bị 400); '✔ chưa từng ghi → đọc trả null; tệp khuôn lạ → null (không nổ)'; should-NOT-fire: '✖'"
+    expected: "cùng lệnh E1: '✔ ZC7: beat lượt-rỗng (messages rỗng) — 202, ghi mốc mới tinMoi 0, không buffer gì' (ca này gồm hai vế lô rỗng thiếu nhóm, thiếu tên bộ gửi bị 400); '✔ ZC7 mở lại: agent_id constructor/__proto__ → 202 nhưng KHÔNG sinh tệp rác trong stateDir'; '✔ chưa từng ghi → đọc trả null; tệp khuôn lạ → null (không nổ)'; '✔ mở lại 1712-6: tệp hỏng/khuôn lạ → null và GIỮ dấu vết .hong'; should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-4
     executor: test
     cmd: config:executors.test.zc7_test
     paths: [collector/scripts/zalo-heartbeat.sh, collector/src/test/heartbeat-beat.test.ts]
-    expected: "cùng lệnh E1: '✔ ZC7 mở lại: beat UP đúng khuôn tới collector, thoát 0'; '✔ ZC7 mở lại: nhịp tim DOWN (mất nối) → KHÔNG beat, vẫn thoát 0'; '✔ ZC7 mở lại: collector tắt → beat hỏng im lặng, nhịp tim vẫn thoát 0 với log nhịp bình thường'; should-NOT-fire: '✖'"
+    expected: "cùng lệnh E1: '✔ ZC7 mở lại: beat UP đúng khuôn tới collector, thoát 0'; '✔ ZC7 mở lại: nhịp tim DOWN (mất nối) → KHÔNG beat, vẫn thoát 0'; '✔ ZC7 mở lại: collector tắt → beat hỏng im lặng, nhịp tim vẫn thoát 0 với log nhịp bình thường'; '✔ ZC7 mở lại: collector trả 401 → log có MỘT dòng'; should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-4
@@ -63,5 +63,5 @@ evals:
     executor: test
     cmd: config:executors.test.zc7_collector
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/scripts/zalo-heartbeat.sh]
-    expected: "exit 0; 'ℹ fail 0'; 'ℹ tests' từ 318 trở lên; should-NOT-fire: '✖'"
+    expected: "exit 0; 'ℹ fail 0'; 'ℹ tests' từ 321 trở lên; should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

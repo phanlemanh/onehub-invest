@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dot-bien.mjs — tin-hieu-lan-thu chiều đỏ của AC-1 tới AC-4: tám bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
+// dot-bien.mjs — tin-hieu-lan-thu chiều đỏ của AC-1 tới AC-4: mười hai bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
 // Không sửa cây làm việc, không DB, không mạng ngoài 127.0.0.1.
 import { execFile } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -13,10 +13,14 @@ const BAN = [
   { ten: "chi-ghi-khi-co-tin", tep: SRV, tu: "if (nguonZc7 && opts.stateDir) {", sang: "if (nguonZc7 && opts.stateDir && accepted > 0) {", ca: "(toàn tin trùng): mốc lần kiểm nhích hẳn lên" },
   { ten: "lo-khong-tin-xoa-so-cu", tep: LAN, tu: "(cu?.tinMoi ?? 0)", sang: "0", ca: "chỉ nhích moc" },
   { ten: "lo-khong-tin-xoa-gio-cu", tep: LAN, tu: "(cu?.mocCoTin ?? null)", sang: "null", ca: "chỉ nhích moc" },
-  { ten: "lay-nham-nguon", tep: LAN, tu: '"apify-facebook": "S05"', sang: '"apify-facebook": "S03"', ca: "hai nguồn ghi riêng theo agent_id" },
+  { ten: "lay-nham-nguon", tep: LAN, tu: '["apify-facebook", "S05"]', sang: '["apify-facebook", "S03"]', ca: "hai nguồn ghi riêng theo agent_id" },
   { ten: "beat-ca-khi-mat-noi", tep: HB, tu: "beat_lan_thu() {", sang: "trap 'beat_lan_thu' EXIT\nbeat_lan_thu() {", ca: "nhịp tim DOWN" },
   { ten: "khong-gui-beat", tep: HB, tu: "\n  beat_lan_thu\n", sang: "\n", ca: "beat UP đúng khuôn" },
   { ten: "beat-hong-lam-hong-nhip", tep: HB, tu: "\n  beat_lan_thu\n", sang: "\n  beat_lan_thu; curl -sS -o /dev/null --max-time 8 \"$ONEINVEST_API_URL\" || exit 7\n", ca: "collector tắt" },
+  { ten: "tra-bang-doi-tuong-thuong", tep: SRV, tu: "NGUON_THEO_AGENT.get(b.agent_id);", sang: "(Object.fromEntries(NGUON_THEO_AGENT) as Record<string, string>)[b.agent_id];", ca: "agent_id constructor/__proto__" },
+  { ten: "tep-hong-khong-giu", tep: LAN, tu: "await rename(dich, hong).catch(() => {});", sang: "", ca: "GIỮ dấu vết .hong" },
+  { ten: "ma-khac-202-im-lang", tep: HB, tu: 'if [ "$ma" != "202" ]; then', sang: "if false; then", ca: "collector trả 401" },
+  { ten: "in-khoa-vao-log", tep: HB, tu: 'echo "$TS beat lan-thu $ma" >> "$LOG"', sang: 'echo "$TS beat lan-thu $ma $khoa" >> "$LOG"', ca: "collector trả 401" },
 ];
 const TEST = ["lan-thu.test.js", "lan-thu-server.test.js", "heartbeat-beat.test.js"];
 function banChep(b) {
@@ -42,7 +46,7 @@ async function mot(b) {
     const dc = await chay("node", [join(repo, "_acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs"), "--goc", t], t);
     const xanh = Number(r.out.match(/ℹ pass (\d+)/u)?.[1] ?? 0);
     const cacDo = [...new Set(r.out.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("✖ ") && !l.includes("failing tests")))].concat(dc.out.split("\n").filter((l) => l.startsWith("ĐỎ: ")));
-    if (!b) return r.ma === 0 && dc.ma === 0 && xanh === 13 ? [true, "bản thật: 13/13 xanh, phép đầu-cuối xanh"] : [false, `BẢN THẬT ĐỎ (${xanh} xanh): ${cacDo[0] ?? r.out.slice(-300)}`];
+    if (!b) return r.ma === 0 && dc.ma === 0 && xanh === 16 ? [true, "bản thật: 16/16 xanh, phép đầu-cuối xanh"] : [false, `BẢN THẬT ĐỎ (${xanh} xanh): ${cacDo[0] ?? r.out.slice(-300)}`];
     if (r.ma === 0 && dc.ma === 0) return [false, `SỐNG ${ten}: bản phá vẫn xanh hết`];
     return cacDo.some((l) => l.includes(b.ca)) ? [true, `BẮT ${ten}: đỏ đúng ca «${b.ca}»`] : [false, `ĐỎ SAI CA ${ten}: ${cacDo[0] ?? "?"}`];
   } finally { rmSync(t, { recursive: true, force: true }); }
