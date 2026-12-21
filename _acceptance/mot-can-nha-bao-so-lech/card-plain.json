@@ -1,0 +1,87 @@
+{
+ "feature_plain": "Mở khối «Một Căn Nhà» ở trang Chất lượng dữ liệu, anh thấy ngay số nào máy tự cộng lại không khớp: cạnh số ấy có nhãn vàng «Lệch tự soát» và một câu nói lệch ở đâu.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ gắn nhãn «Lệch tự soát» ở đúng số bị lệch trên tab Tổng: đúng mức Căn, Trục hay Toà, đúng nguồn, hoặc cạnh số cặp của Tách nhầm và Gộp nhầm."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ nói lệch ở đâu bằng chữ thường, ví dụ «Tổng các ô theo khu vực khác số chung». Phép soát chưa có câu chữ thì hiện mã của nó, không giấu."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ gắn cùng nhãn ở đầu cột trên bốn tab Thị trường, Phường/xã, Dự án, Toà (Hỏi-1). Nhiều phần cùng lệch thì mỗi phần nói đúng lý do của nó."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ đọc được trên màn máy tính sáng, tối và trên điện thoại, không đè chữ, không phải cuộn ngang."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG hiện nhãn khi số khớp hay chưa soát, và KHÔNG ẩn hay đổi số nào khi có lệch."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa nguyên nhân làm số lệch, không thêm phép soát mới. Cột «Gắn đúng» theo khu vực hôm nay chưa được soát, vẫn vậy."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không báo lệch ra ngoài trang này, như trang tổng quan Ops hay kênh cảnh báo."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không gắn nhãn ở cột Tuần trước: số ấy được tính lại mỗi lượt đo và chưa có phép soát nào."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi hai khối «Hằng ngày» và «Làm giàu» trên cùng trang."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Tám dòng số của khối: Căn, Trục, Toà, Tách nhầm, Gộp nhầm, và ba nguồn S03, S05, S06. Thử lệch từng dòng một."
+  },
+  {
+   "i": 1,
+   "p": "Tình trạng của dòng: khớp, chưa soát, thiếu dòng, lệch có tên, lệch tên lạ, lệch không tên. Lượt đo thật chỉ ghi hai tên phép soát."
+  },
+  {
+   "i": 2,
+   "p": "Năm tab của khối: Tổng, Thị trường, Phường/xã, Dự án, Toà."
+  },
+  {
+   "i": 3,
+   "p": "Tuần có số và tuần chưa soát."
+  },
+  {
+   "i": 4,
+   "p": "Ops cloud và máy thu dùng cùng trang, nên không thử tách riêng."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp tự quyết hai điều câu giao không nói: hiện nhãn ở cả năm tab, và không thêm khung cảnh báo đầu khối. Đã chuyển thành Hỏi-1 và Hỏi-2 cho anh."
+  },
+  {
+   "i": 1,
+   "p": "Chưa nói gì về cột Tuần trước. Đã ghi rõ là không gắn nhãn ở đó: số ấy được tính lại từ dữ liệu gốc mỗi lượt đo, nên số lệch của tuần trước không chảy sang."
+  },
+  {
+   "i": 2,
+   "p": "Phép thử cho số chưa soát so nhầm mốc, có thể để mất chữ «chưa soát» mà vẫn báo đạt. Đã đổi mốc và thêm ca bắt đúng lỗi này."
+  },
+  {
+   "i": 3,
+   "p": "Chưa nói màn ghi gì khi hai phần cùng lệch vì hai lý do khác nhau. Đã thêm luật mỗi phần đi với lý do của nó và bốn ca thử."
+  },
+  {
+   "i": 4,
+   "p": "Hứa nhìn chín ảnh mà chỉ chụp sáu, chưa thử trường hợp chữ dài nhất. Đã sửa để chụp đủ chín, có ca cả ba nguồn cùng lệch."
+  }
+ ]
+}

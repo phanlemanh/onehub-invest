@@ -1,0 +1,47 @@
+schema_version: 1
+slug: mot-can-nha-bao-so-lech
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/mot-can-nha-bao-so-lech/rang/chay.sh AC-1
+    layer: backend-effect
+    expected: "exit 0; ca 'DO4-AC-1 lượt thật' xanh: doMotCanNha thật chạy trên DB thử của lượt với cách phá có sẵn roi-o-lat, ghi dq_check_results, loader thật đọc, khối thật vẽ; tập (chỉ số có nhãn trên màn) bằng tập (dòng do2-* có status=fail đọc thẳng từ DB), tập ấy ≥ 1 phần tử; cùng lượt không phá → 0 nhãn (đối chứng). Ca 'DO4-AC-1 từng dòng' xanh với ma trận viết trước 8 dòng số, in 8/8: chỉ đúng một chỉ số có nhãn; ba dòng trễ có thêm đúng một nhãn ở bảng theo nguồn. Chiều đỏ trên cùng dữ liệu: bản sao không vẽ nhãn → bắt, ghim «THIEU NHAN LECH»; bản sao vẽ nhãn của mọi mức gắn khi một mức lệch → bắt, ghim «NHAN SAI CHI SO»; bản sao đặt nhãn của Tách nhầm vào ô Tuần này thay vì cạnh số cặp → bắt, ghim «NHAN SAI O»; bản sao bỏ nhãn ở bảng theo nguồn → bắt, ghim «THIEU NHAN BANG NGUON»"
+    paths: [app/src/lib/ops/quality-mot-can-nha.ts, app/src/components/ops/quality/mot-can-nha.tsx, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/tests/mot-can-nha-lech.test.tsx, pipeline/do-mot-can-nha.mjs, _acceptance/mot-can-nha-bao-so-lech/rang/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/mot-can-nha-bao-so-lech/rang/chay.sh AC-2
+    expected: "exit 0; ca 'DO4-AC-2 không lệch' xanh: ba bộ dòng (mọi dòng pass có số; mọi dòng skip chưa soát; vắng lần lượt từng dòng trong tám dòng) × năm tab → 0 nhãn lệch, in 50/50 (10 bộ × 5 tab), mỗi HTML chứa tiêu đề khối và ≥ 1 bảng (chặn đếm trên khối rỗng). Ca 'DO4-AC-2 số giữ nguyên' xanh: 8 dòng × 2 trạng thái số (có số, chưa soát) × 5 tab; gỡ mọi phần tử nhãn lệch khỏi HTML của bản lệch thì bằng HTML của cùng số liệu khi không lệch từng ký tự (40 ca có số so với pass, 40 ca chưa soát so với skip, dòng chưa soát rút từ dòng pipeline ghi thật), in 80/80; ở tab Tổng mọi ca chưa soát của năm dòng gắn, tách, gộp còn chữ «chưa soát», in 5/5. Chiều đỏ: bản sao coi skip là lệch → bắt, ghim «NHAN KHI KHONG LECH»; bản sao làm mất chữ «chưa soát» khi lệch → bắt, ghim «MAT CHUA SOAT KHI LECH»; bản sao thay số bằng nhãn → bắt, ghim «SO DOI KHI LECH»"
+    paths: [app/src/lib/ops/quality-mot-can-nha.ts, app/src/components/ops/quality/mot-can-nha.tsx, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/tests/mot-can-nha-lech.test.tsx, _acceptance/mot-can-nha-bao-so-lech/rang/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/mot-can-nha-bao-so-lech/rang/chay.sh AC-3
+    expected: "exit 0; ca 'DO4-AC-3 tên phép' xanh với bốn ca viết trước, in 4/4, chữ so nguyên văn; danh sách mã trong bảng chữ bằng tập mã mà soatDong và soatLat của pipeline/do-mot-can-nha.mjs có thể ghi, rút từ chính tệp ấy (thêm một mã ở pipeline mà quên chữ thì đỏ). Chiều đỏ: bản sao bỏ nhánh mã lạ → bắt, ghim «MAT TEN PHEP LA»; bản sao tệp pipeline thêm mã thứ ba → bắt, ghim «MA CHUA CO CHU»"
+    paths: [app/src/lib/ops/quality-mot-can-nha.ts, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/tests/mot-can-nha-lech.test.tsx, pipeline/do-mot-can-nha.mjs, _acceptance/mot-can-nha-bao-so-lech/rang/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/mot-can-nha-bao-so-lech/rang/chay.sh AC-4
+    expected: "exit 0; ca 'DO4-AC-4 tab khu vực' xanh với ma trận viết trước 8 dòng số × 4 tab: tập cột có nhãn bằng đúng tập khai trước (gắn đúng → Mẫu soát; tách → Cặp nghi tách; gộp → Cặp cùng căn; trễ → Rời chào và Tồn đọng), tên phần lệch đúng, cột Gắn đúng không bao giờ có nhãn, in 32/32; hai phần cùng lệch, bốn ca viết trước (Mẫu soát và Rời chào × cùng tên phép, khác tên phép) → so nguyên văn từng cặp phần và tên phép, in 4/4; bảng phụ theo trục ở tab Toà có nhãn ở Mẫu soát. Chiều đỏ: bản sao chỉ vẽ nhãn ở tab Tổng → bắt, ghim «THIEU NHAN TAB KHU VUC»; bản sao dùng tên phép của dòng đầu cho mọi phần → bắt, ghim «TEN PHEP SAI PHAN»; bản sao gắn nhãn cho cột Gắn đúng → bắt, ghim «NHAN SAI COT»"
+    paths: [app/src/lib/ops/quality-mot-can-nha.ts, app/src/components/ops/quality/mot-can-nha.tsx, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/tests/mot-can-nha-lech.test.tsx, _acceptance/mot-can-nha-bao-so-lech/rang/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: ui-check
+    layer: ui-observed
+    target: "http://localhost:3459/ops/quality"
+    cmd: config:executors.design.ui_check
+    steps:
+      - "Trên DB của riêng lượt: chạy do-hang-ngay thật để có tám dòng, rồi đặt fail và ten_soat=lat-lech cho dòng Toà, Tách nhầm và cả S03, S05, S06 (lệch do cấy; ba nguồn cùng lệch là đầu cột dài nhất); chạy dev server của worktree ở một cổng trống với DATABASE_URL ấy; đăng nhập tài khoản ops thử; mở /ops/quality"
+      - "ST-do4-lech-tong: tab Tổng, chụp cả hai bảng ở 1280 px sáng, 1280 px tối, 390 px"
+      - "ST-do4-lech-khu-vuc: tab Phường/xã ở 1280 px sáng, 1280 px tối, 390 px; thêm tab Toà ở 1280 px sáng"
+      - "Mỗi ảnh 390 px đọc document.documentElement.scrollWidth và clientWidth"
+      - "ST-do4-khop: đưa năm dòng về trạng thái cũ, chụp tab Tổng ở 1280 px sáng, 1280 px tối, 390 px"
+    expected: "ba trạng thái khớp bảng trạng thái của đặc tả; đủ 9/9 ô trạng thái × khung nhìn; nhãn vàng đứng sát đúng Toà, số cặp của Tách nhầm, S03, S05, S06 và đúng đầu cột; số vẫn đọc được cạnh nhãn; ST-do4-khop không nhãn lệch nào; không chữ đè; 390 px scrollWidth = clientWidth; nền tối đọc rõ"
+    paths: [app/src/components/ops/quality/mot-can-nha.tsx, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/src/lib/ops/quality-mot-can-nha.ts]
+    evidence_required: [run_id, exit_code, verifier, verified_at, screenshot, observed]
