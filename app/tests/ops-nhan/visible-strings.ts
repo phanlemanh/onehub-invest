@@ -170,6 +170,8 @@ export const SCAN_FILES = [
   "src/components/ops/quality/lam-giau.tsx",
   "src/components/ops/quality/muc-gan-bang.tsx",
   "src/components/ops/quality/muc-gan.tsx",
+  "src/components/ops/quality/mot-can-nha-bang.tsx",
+  "src/components/ops/quality/mot-can-nha.tsx",
   "src/components/ops/raw-label.tsx",
   "src/components/ops/review-card.tsx",
   "src/components/ops/review-card-nguoi.tsx",
