@@ -1,0 +1,196 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồ sơ · s01-luat-tuan-ghim-danh-sach</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--bd:#e6e4de;--ink:#1f1f1d;--mut:#6c6a64;--hint:#9a988f}
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:30px 0 10px;letter-spacing:.02em}
+.sub{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.pass{background:#E1F5EE;color:#085041}.pend{background:#FAEEDA;color:#633806}.rej{background:#FAECE7;color:#712B13}.neutral{background:#f1efe8;color:#444441}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.meta b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600;font-size:12px}
+td a{color:#185FA5;text-decoration:none}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.eval{scroll-margin-top:14px}.eval h3{font-size:14px;margin:0 0 4px}.eval .crit{font-size:13px;color:var(--mut);margin:0 0 8px}
+pre.out{background:#1f1f1d;color:#e8e6df;border-radius:8px;padding:11px 13px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0}
+.kv{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.kv b{color:var(--ink)}
+.shot img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}
+.slide{position:relative}.slide .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s}.slide .frame:first-child{position:relative}.slide .frame.on{opacity:1}
+.slidebar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.btn{font-size:12px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer}
+.ov{background:#FAEEDA;color:#633806;border-radius:7px;padding:6px 10px;font-size:12px;display:inline-block}
+.ovok{background:#E1F5EE;color:#085041}
+.note{font-size:13px;color:var(--mut)}.flag{font-size:13px;border-radius:8px;padding:8px 11px;margin:6px 0}
+.fred{background:#FAECE7;color:#712B13}.fok{background:#E1F5EE;color:#085041}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--bd);font-size:12px;color:var(--hint)}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0;font-size:14px}ul.ck input{margin-right:8px}
+.tl{border-left:2px solid var(--bd);padding-left:14px;margin:0}.tl li{font-size:13px;margin:0 0 6px;list-style:none}
+.dai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.o{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.o .hoi{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:.02em}
+.o .tra{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vang{color:var(--hint);font-style:italic}
+.chu-kho{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}.chu-kho b{color:var(--ink)}
+details.muc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:0 14px}
+details.muc>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+details.muc[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+details.muc .noi{padding:0 0 12px;font-size:13px}
+.loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
+.tl li[hidden]{display:none}
+@media (max-width:720px){.dai{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu chi tiết (ghim tên bản qua biến môi trường của bộ thu) và vòng thu dừng ngay khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng</h1><div class="sub">Trang hồ sơ · <span class="mono">s01-luat-tuan-ghim-danh-sach</span> · tier T2</div>
+<section class="dai" aria-label="Hồ sơ trong một phút"><div class="o" data-o="da_giao" data-nguon="contract.md"><div class="hoi">Đã giao gì</div><div class="tra">Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu chi tiết (ghim tên bản qua biến môi trường của bộ thu) và vòng thu dừng ngay khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng</div></div><div class="o" data-o="vi_sao" data-nguon="contract.md"><div class="hoi">Vì sao</div><div class="tra">Lượt tuần S01 (Chủ nhật 19:30 giờ VN, cộng ngủ ngẫu nhiên tới 30 phút) chạy bản danh sách 15 trang (khoảng 250 căn) rồi tối đa 20 đợt thu chi tiết, mỗi đợt 25 căn trong một tiến trình riêng. Bộ thu chọn bản danh sách MỚI NHẤT theo tên, nên từ đợt đầu bắt đầu sau 20:00:05 hàng đợi chỉ còn bản thử hằng ngày của plist smoke (1 trang, 18 căn) ghi vào cùng thư mục…</div></div><div class="o" data-o="trang_thai" data-nguon="contract.md"><div class="hoi">Trạng thái</div><div class="tra">Đang làm</div></div><div class="o" data-o="ngay" data-nguon="contract.md"><div class="hoi">Ngày</div><div class="tra"><span class="vang">chưa có — contract.md</span></div></div><div class="o" data-o="production" data-nguon="git main"><div class="hoi">Đã lên production chưa</div><div class="tra">chưa gộp vào main (nhánh production kho khai)</div></div><div class="o" data-o="do_gi" data-nguon="opportunity.md"><div class="hoi">Sẽ đo gì, khi nào</div><div class="tra"><span class="vang">chưa có — opportunity.md</span></div></div><div class="o" data-o="ket_qua" data-nguon="uat-session.md"><div class="hoi">Kết quả</div><div class="tra">chưa đo</div></div><div class="o" data-o="chua_lam" data-nguon="contract.md"><div class="hoi">Chưa làm gì</div><div class="tra">6 mục để ngoài phạm vi · 1 giới hạn đã biết</div></div><div class="o" data-o="ai_quyet" data-nguon="contract.md"><div class="hoi">Ai quyết</div><div class="tra">Cổng Phạm vi: máy đi tiếp, cửa veto mở · Cổng Bằng chứng: chưa ký</div></div></section>
+<div class="chu-kho" data-chu-kho><span data-k="tieu_chi">Tiêu chí <b>11</b></span><span data-k="phep_do">Phép đo <b>12</b></span><span data-k="luot_cham">Lượt chấm <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="token">Token <b><span class="vang">chưa có — usage-report.md</span></b></span><span data-k="quyet_dinh_may">Quyết định máy <b>11</b></span><span data-k="quyet_dinh_nguoi">người <b>0</b></span><span data-k="ma">Mã <b>1282651</b></span></div>
+<details class="muc" id="vi-sao"><summary>Vì sao làm</summary><div class="noi"><p>Lượt tuần S01 (Chủ nhật 19:30 giờ VN, cộng ngủ ngẫu nhiên tới 30 phút) chạy bản danh sách 15 trang (khoảng 250 căn) rồi tối đa 20 đợt thu chi tiết, mỗi đợt 25 căn trong một tiến trình riêng. Bộ thu chọn bản danh sách MỚI NHẤT theo tên, nên từ đợt đầu bắt đầu sau 20:00:05 hàng đợi chỉ còn bản thử hằng ngày của plist smoke (1 trang, 18 căn) ghi vào cùng thư mục. Lượt 20/12: còn 7 căn thay vì 110, rồi 19 đợt rỗng vì script tuần lặp đủ 20 đợt (điều kiện dừng của nó không bao giờ đúng). Chín lượt từ 25/10 đều như vậy: 152 đợt rỗng trên 180. Hai sửa đổi nhỏ, theo lời giao: ghim tên bản danh sách của lượt tuần cho cả vòng thu; dừng vòng thu khi một đợt ra 0 item. Trong hồ sơ này «đợt» là một lần gọi bộ thu chi tiết (25 căn); tên ca test và dòng log trích dẫn giữ nguyên chữ của mã.</p></div></details>
+<details class="muc" id="da-hua"><summary>Đã hứa</summary><div class="noi"><ol class="hua"><li data-ac="AC-1"><b>AC-1</b> — Given lối hàng đợi của bộ thu chi tiết S01 (không có tệp ID), When biến môi trường `S01_DISCOVERY_SNAPSHOT`</li><li data-ac="AC-2"><b>AC-2</b> — Given hình 20/12 dựng lại (bản tuần 246 căn, checkpoint đã thu 136 căn của bản tuần; bản thử 18 căn ghi sau bản</li><li data-ac="AC-3"><b>AC-3</b> — Given bản thu thật của ngày 20/12 (bản tuần 246 căn, bản thử 18 căn là tập con của bản tuần) và checkpoint thật</li><li data-ac="AC-4"><b>AC-4</b> — Given cả tệp ID (`S01_LISTING_ID_FILE`) và biến ghim đều đặt, When bộ thu chạy, Then vẫn theo tệp ID — thứ tự ưu</li><li data-ac="AC-5"><b>AC-5</b> — Given vòng thu chi tiết của script tuần, When một đợt in ra 0 item hoặc không in dòng tổng kết (bộ thu bỏ qua</li><li data-ac="AC-6"><b>AC-6</b> — Given mọi đợt đều có item, When vòng thu chạy, Then chạy đủ 20 đợt và không hơn — số đợt, giờ ngủ giữa hai đợt và</li><li data-ac="AC-7"><b>AC-7</b> — Given script tuần vừa chạy xong bước bản danh sách có in dòng tổng kết (hình dạng lấy từ chính mã nguồn bộ thu),</li><li data-ac="AC-8"><b>AC-8</b> — Given bước bản danh sách không in tên bản, When script chạy tiếp, Then bỏ qua vòng thu chi tiết, in một dòng báo,</li><li data-ac="AC-9"><b>AC-9</b> — Given bản chép của mã bị phá tại một trong chín chỗ (bộ thu bỏ ghim · bộ thu rơi về bản mới nhất khi tên ghim không</li><li data-ac="AC-10"><b>AC-10</b> — Given mã cũ (điểm chung với `origin/main`) và tệp test mới, When chạy tệp test, Then đúng 10 ca đỏ — mọi ca của</li><li data-ac="AC-11"><b>AC-11</b> — Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết</li></ol></div></details>
+<details class="muc" id="thiet-ke"><summary>Thiết kế</summary><div class="noi"><p class="vang">hợp đồng không khai design_doc</p></div></details>
+<details class="muc" id="quyet-dinh"><summary>Quyết định</summary><div class="noi"><div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả 11</button><button class="btn" data-loc="may" aria-pressed="false">Máy 11</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người 0</button></div><ol class="tl" data-dong-thoi-gian><li data-loai="may" data-id="d-20261221T124854Z-1"><b>2026-12-21</b> · Máy · approach · S1 — Tiêu chí của hợp đồng lấy từ lời giao claudedp-2112-12 (21/12 19:05 giờ VN) và khuyến nghị của phiên s02 ở claudedp-2112-6: hai thay đổi — ghim tên bản danh sách của lượt tuần cho cả vòng lô qua biến môi trường của bộ thu; script tuần dừng khi một lô ra 0 item.<div class="note">Lời giao ghi rõ kết quả đòi: dựng lại bằng bản thu 20/12 thì hàng đợi ra 110 căn chưa thu thay vì 7; lô 0 item thì vòng dừng; thiếu biến ghim thì bộ thu chạy như hôm nay.</div></li><li data-loai="may" data-id="d-20261221T124854Z-2"><b>2026-12-21</b> · Máy · approach · S1 — Ghim bằng tên bản đặt trong biến S01_DISCOVERY_SNAPSHOT của bộ thu chi tiết: không đặt thì lấy bản mới nhất như trước; đặt tên không có trong thư mục thì dừng bằng lỗi trước khi mở trình duyệt; tệp ID vẫn ưu tiên hơn biến ghim.<div class="note">Mỗi lô là một tiến trình riêng nên chỉ truyền được qua biến môi trường; rơi lặng lẽ về bản mới nhất khi tên không có sẽ lặp lại đúng lỗi đang sửa; lượt theo tệp ID đang bị chặn chờ hàng khác và không được đổi.</div></li><li data-loai="may" data-id="d-20261221T124854Z-3"><b>2026-12-21</b> · Máy · approach · S1 — Vòng lô của script tuần dừng ở lô đầu tiên ra 0 item hoặc không in dòng tổng kết (lô bị bộ thu bỏ qua vì vượt cap ngày); script in số dòng lỗi lúc dừng. Trước đây vòng luôn chạy đủ 20 lô vì câu dừng cũ không bao giờ in ra đầu ra chuẩn.<div class="note">Điểm chung của hai trường hợp là lô đó không ghi thêm căn nào; chạy tiếp chỉ sinh bản rỗng. Chín lượt từ 25/10 để lại 152 lô rỗng trên 180.</div></li><li data-loai="may" data-id="d-20261221T124854Z-4"><b>2026-12-21</b> · Máy · approach · S1 — Bước bản danh sách mà không in tên bản thì script bỏ qua vòng lô chi tiết, in một dòng báo, vẫn chạy finalize; không đoán tên bản từ thư mục đĩa.<div class="note">Đoán tên trên đĩa ngay sau đó có thể rơi vào bản thử 20:00 nếu bước bản danh sách chạy qua giờ đó; bỏ qua là mất một phần chi tiết của lượt, đọc được trong log, và lượt kế thu bù.</div></li><li data-loai="may" data-id="d-20261221T124854Z-5"><b>2026-12-21</b> · Máy · approach · S1 — Ca kiểm việc ghim tên bản lấy dòng tổng kết từ chính mã nguồn bộ thu (tệp scheduler.ts) rồi thay ô bằng giá trị mẫu, thay vì viết tay dòng đó trong test.<div class="note">Script tuần đọc tên bản bằng một mẫu chữ khớp dòng tổng kết; dòng viết tay sẽ xanh dù bộ thu đã đổi hình dạng, và lượt tuần mới hỏng im lặng.</div></li><li data-loai="may" data-id="d-20261221T124854Z-6"><b>2026-12-21</b> · Máy · descope · S1 — bỏ morphological-scan — ba trục của thay đổi (chọn bản · kết quả lô · kết quả bước bản danh sách) liệt kê tay trong mục Coverage với số đếm từ chín log tuần thật, phép đột biến AC-9 phủ từng ô.<div class="note">Thay đổi có ba trục, mười ô, mỗi ô đã có ca kiểm; quét tự động không thêm ô nào.</div></li><li data-loai="may" data-id="d-20261221T124854Z-7"><b>2026-12-21</b> · Máy · descope · S1 — không chạy bù 110 căn nợ của bản tuần 20/12 — lời giao loại rõ, thu dần theo lịch.<div class="note">Lời giao claudedp-2112-12: «không chạy bù 110 căn (thu dần theo lịch)».</div></li><li data-loai="may" data-id="d-20261221T124854Z-8"><b>2026-12-21</b> · Máy · descope · S1 — không dời giờ smoke 20:00 và không bớt thời gian ngủ ngẫu nhiên của lượt tuần — thuộc plist, làn vận hành.<div class="note">Lời giao: «không plist, không launchd»; đổi lịch là việc của làn vận hành và cần lời riêng.</div></li><li data-loai="may" data-id="d-20261221T132325Z-9"><b>2026-12-21</b> · Máy · revisit · S4 — AC-11 mở thêm ba tệp ngoài vật hồ sơ: một hàng nối hồ sơ thêm vào docs/plan/lo-trinh.json (hạng T2, 11 tiêu chí) và hai tệp máy sinh từ hồ sơ (LO-TRINH.html, PRODUCT-MAP.md); phép đo E11 chạy lại ở vòng 2.<div class="note">Lưới trước khi gộp báo «hồ sơ mới không thuộc hàng lộ trình nào» (lo_trinh.chan) sau khi vòng chấm 1 xong: luật nối đòi một hàng của tệp lộ trình mang slug hồ sơ; hai tệp máy sinh lệch khi có hồ sơ mới.</div></li><li data-loai="may" data-id="d-20261221T132325Z-10"><b>2026-12-21</b> · Máy · approach · S4 — Hàng lộ trình của hồ sơ dùng mã = slug, đúng dạng máy thêm của scripts/lo-trinh.mjs --them-hang (đợt s01-luat-tuan-2112, nhóm collector); phiên s02 không tự đặt mã ZC.<div class="note">Mã ZC do LL cấp khi tích hợp; ZC31 đã có nhánh riêng dùng. Công cụ --them-hang từ chối thêm khi thư mục hồ sơ đã có, nên ghi tay theo đúng dạng chuẩn của tệp.</div></li><li data-loai="may" data-id="d-20261221T140253Z-11"><b>2026-12-21</b> · Máy · approach · S4 — Hàng lộ trình của hồ sơ mang mã ZC31, tên gọi «ZC31 lượt tuần S01 giữ danh sách»; slug giữ nguyên.<div class="note">Giám sát đợt MSD cấp mã 21/12 (ZC30 đã có chủ trên main); thay cho dòng 10. Tệp lộ trình nằm trong phép phạm vi E11 nên chạy lại E11 ở vòng 3, các phép khác không đọc tệp vừa đổi.</div></li></ol></div></details>
+<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">
+<div class="card" style="margin-top:12px"><span class="badge pass">PASS</span>
+<div class="meta"><span>Verified by: <b>fresh-context verification subagent</b></span><span>Human signoff: <b>CHƯA ký</b></span><span>enforcement: <b>strict</b></span></div></div>
+<h2>Các eval</h2><div class="card" style="padding:4px 8px"><table><thead><tr><th>Eval</th><th>Tiêu chí</th><th>Loại</th><th>Verdict</th><th>run_id</th><th>verified_at</th></tr></thead><tbody>
+<tr><td><a href="#E1">E1</a></td><td>AC-1</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E1-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E2">E2</a></td><td>AC-2</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E2-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E3">E3</a></td><td>AC-3</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E3-r1</td><td class="mono">2026-12-21T12:58:37.092Z</td></tr>
+<tr><td><a href="#E4">E4</a></td><td>AC-4</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E4-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E5">E5</a></td><td>AC-5</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E5-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E6">E6</a></td><td>AC-6</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E6-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E7">E7</a></td><td>AC-7</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E7-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E8">E8</a></td><td>AC-8</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E8-r1</td><td class="mono">2026-12-21T12:58:44.724Z</td></tr>
+<tr><td><a href="#E9">E9</a></td><td>AC-9</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E9-r1</td><td class="mono">2026-12-21T12:58:30.021Z</td></tr>
+<tr><td><a href="#E10">E10</a></td><td>AC-10</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E10-r1</td><td class="mono">2026-12-21T12:57:57.380Z</td></tr>
+<tr><td><a href="#E11">E11</a></td><td>AC-11</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E11-r3</td><td class="mono">2026-12-21T14:04:01.932Z</td></tr>
+<tr><td><a href="#E12">E12</a></td><td>AC-11</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-s01-luat-tuan-ghim-danh-sach-E12-r1</td><td class="mono">2026-12-21T13:01:45.952Z</td></tr>
+</tbody></table></div>
+<h2>Chi tiết từng eval</h2>
+<div class="card eval" id="E1"><h3><span class="badge pass">PASS</span> &nbsp;E1 · test</h3><p class="crit">AC-1: Given lối hàng đợi của bộ thu chi tiết S01 (không có tệp ID), When biến môi trường `S01_DISCOVERY_SNAPSHOT`</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E1-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ pickDiscoveryDir: không ghim → bản mới nhất theo tên, như trước (0.417416ms)
+✔ pickDiscoveryDir: ghim → đúng bản được ghim dù có bản xếp sau (hình 20/12: bản tuần trước, bản thử sau) (0.051666ms)
+✔ pickDiscoveryDir: ghim tên không có trong thư mục thì ném lỗi — không lặng lẽ rơi về bản mới nhất (0.157083ms)
+✔ collect (hàng đợi cũ): ghim tên không có thì ném lỗi, không mở trình duyệt, không gọi trang nào (1.486375ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E2"><h3><span class="badge pass">PASS</span> &nbsp;E2 · test</h3><p class="crit">AC-2: Given hình 20/12 dựng lại (bản tuần 246 căn, checkpoint đã thu 136 căn của bản tuần; bản thử 18 căn ghi sau bản</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E2-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ collect (hàng đợi cũ) — dựng lại 20/12: ghim bản tuần thì còn 110 căn, lô đầu 25 căn, còn 85 căn cho lần sau (10.131208ms)
+✔ collect (hàng đợi cũ) — dựng lại 20/12: không ghim thì còn 7 căn (như lượt thật ngày ấy), lô 7/7 (2.058041ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E3"><h3><span class="badge pass">PASS</span> &nbsp;E3 · script</h3><p class="crit">AC-3: Given bản thu thật của ngày 20/12 (bản tuần 246 căn, bản thử 18 căn là tập con của bản tuần) và checkpoint thật</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E3-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_do_lai</b></span><span>verified_at <b>2026-12-21T12:58:37.092Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">hình 2026-12-20: bản tuần 246 căn · bản thử 18 căn · checkpoint đã thu lúc đó 806 (bỏ 7 căn của các lô ghi sau)
+đạt: không ghim: lô đầu lấy bản thử và còn đúng 7 căn (bằng số lượt thật ngày ấy đã ghi) — discovery=18 (bản thử), đã fetch=806, còn=7 · lô 7 item
+đạt: ghim bản tuần: lô đầu lấy bản tuần, còn 117 căn đều thuộc bản tuần (246 − 129), đủ 7 căn của bản thử ở vế không ghim — discovery=246 (bản tuần), đã fetch=806, còn=117 (tính tay 117) · lô 25 item
+đạt: ghim tên không có: dừng bằng lỗi «bản danh sách được ghim không có», 0 trình duyệt, 0 trang — lỗi «bản danh sách được ghim không có trong thư mục» · trình duyệt 0 · trang 0
+đạt: chỉ đọc: checkpoint thật và thư mục snapshot không đổi sau phép đo — checkpoint 25309 byte · 60678 bản trong thư mục
+DO-LAI-20-12 OK</pre>
+</div>
+<div class="card eval" id="E4"><h3><span class="badge pass">PASS</span> &nbsp;E4 · test</h3><p class="crit">AC-4: Given cả tệp ID (`S01_LISTING_ID_FILE`) và biến ghim đều đặt, When bộ thu chạy, Then vẫn theo tệp ID — thứ tự ưu</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E4-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ collect (tệp ID): có biến ghim vẫn theo tệp ID — thứ tự ưu tiên như trước (2.268833ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E5"><h3><span class="badge pass">PASS</span> &nbsp;E5 · test</h3><p class="crit">AC-5: Given vòng thu chi tiết của script tuần, When một đợt in ra 0 item hoặc không in dòng tổng kết (bộ thu bỏ qua</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E5-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ script tuần: lô ra 0 item thì dừng ngay, không chạy lô kế, finalize vẫn chạy một lần (163.500708ms)
+✔ script tuần: lô đầu đã 0 item thì chạy đúng một lô (lượt 20/12 lẽ ra 1 bản rỗng thay vì 19) (96.014459ms)
+✔ script tuần: lô bị bỏ qua (không có dòng done) thì cũng dừng vòng lô (164.334375ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E6"><h3><span class="badge pass">PASS</span> &nbsp;E6 · test</h3><p class="crit">AC-6: Given mọi đợt đều có item, When vòng thu chạy, Then chạy đủ 20 đợt và không hơn — số đợt, giờ ngủ giữa hai đợt và</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E6-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ script tuần: mọi lô đều có item thì vẫn chạy đủ 20 lô — không đổi số lô (520.3605ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E7"><h3><span class="badge pass">PASS</span> &nbsp;E7 · test</h3><p class="crit">AC-7: Given script tuần vừa chạy xong bước bản danh sách có in dòng tổng kết (hình dạng lấy từ chính mã nguồn bộ thu),</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E7-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ script tuần: ghim tên bản discovery vừa ghi cho mọi lô — bản thử 20:00 không đè được (206.77925ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E8"><h3><span class="badge pass">PASS</span> &nbsp;E8 · test</h3><p class="crit">AC-8: Given bước bản danh sách không in tên bản, When script chạy tiếp, Then bỏ qua vòng thu chi tiết, in một dòng báo,</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E8-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_test</b></span><span>verified_at <b>2026-12-21T12:58:44.724Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ script tuần: discovery không in tên bản thì bỏ qua vòng lô chi tiết, vẫn chạy finalize (81.832708ms)
+✔ script tuần: discovery lỗi thì dừng, không chạy lô, không chạy finalize (như trước) (60.479459ms)
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0</pre>
+</div>
+<div class="card eval" id="E9"><h3><span class="badge pass">PASS</span> &nbsp;E9 · script</h3><p class="crit">AC-9: Given bản chép của mã bị phá tại một trong chín chỗ (bộ thu bỏ ghim · bộ thu rơi về bản mới nhất khi tên ghim không</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E9-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_dot_bien</b></span><span>verified_at <b>2026-12-21T12:58:30.021Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">bản thật: 14/14 xanh
+BẮT bo-ghim: đỏ đúng ca «còn 110 căn» (4 ca đỏ)
+BẮT roi-ve-moi-nhat: đỏ đúng ca «ném lỗi, không mở trình duyệt» (2 ca đỏ)
+BẮT tep-id-mat-uu-tien: đỏ đúng ca «vẫn theo tệp ID» (1 ca đỏ)
+BẮT khong-dung-o-lo-0: đỏ đúng ca «lô ra 0 item thì dừng ngay» (3 ca đỏ)
+BẮT khong-dung-o-lo-khong-dong: đỏ đúng ca «lô bị bỏ qua» (1 ca đỏ)
+BẮT tang-so-lo: đỏ đúng ca «vẫn chạy đủ 20 lô» (1 ca đỏ)
+BẮT khong-xuat-bien-ghim: đỏ đúng ca «ghim tên bản discovery vừa ghi» (1 ca đỏ)
+BẮT van-chay-khi-discovery-loi: đỏ đúng ca «discovery lỗi thì dừng» (1 ca đỏ)
+BẮT bo-dong-bao-khong-lay-ten: đỏ đúng ca «discovery không in tên bản» (1 ca đỏ)
+DOT-BIEN-GHIM OK</pre>
+</div>
+<div class="card eval" id="E10"><h3><span class="badge pass">PASS</span> &nbsp;E10 · script</h3><p class="crit">AC-10: Given mã cũ (điểm chung với `origin/main`) và tệp test mới, When chạy tệp test, Then đúng 10 ca đỏ — mọi ca của</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E10-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_do_truoc</b></span><span>verified_at <b>2026-12-21T12:57:57.380Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">mã cũ lấy tại điểm chung 69343d2d6
+đạt: mã cũ: đúng 10 ca đỏ, mỗi ca đỏ là một ca của hành vi mới — 10 ca đỏ
+đạt: mã cũ: đúng 4 ca xanh, đều là ca giữ hành vi cũ — 4 ca xanh: ✔ collect (hàng đợi cũ) — dựng lại 20/12: không  · ✔ collect (tệp ID): có biến ghim vẫn theo tệp ID · ✔ script tuần: mọi lô đều có item thì vẫn chạy đ · ✔ script tuần: discovery lỗi thì dừng, không chạ
+đạt: mã mới: 14/14 xanh — 14 xanh, 0 đỏ
+DO-TRUOC OK</pre>
+</div>
+<div class="card eval" id="E11"><h3><span class="badge pass">PASS</span> &nbsp;E11 · script</h3><p class="crit">AC-11: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E11-r3</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_pham_vi</b></span><span>verified_at <b>2026-12-21T14:04:01.932Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ok docs/plan/lo-trinh.json
+ok LO-TRINH.html
+ok PRODUCT-MAP.md
+ok collector/src/collectors/airbnb-listing.ts
+ok collector/src/test/s01-ghim-danh-sach.test.ts
+ok pipeline/scripts/weekly-collect.sh
+_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_ghim_*
+lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 11 tiêu chí bằng hợp đồng
+script tuần giữ số đợt (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize
+tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu; tên bản suy từ id bộ thu
+script tuần không thêm tên nguồn (3 chỗ, bằng bản cũ)
+tự kiểm: 4 tệp giả ngoài ranh giới → đều bị từ chối (đúng)
+PHAM-VI OK</pre>
+</div>
+<div class="card eval" id="E12"><h3><span class="badge pass">PASS</span> &nbsp;E12 · test</h3><p class="crit">AC-11: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết</p>
+<div class="kv"><span>run_id <b>minted-s01-luat-tuan-ghim-danh-sach-E12-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">config:executors.test.s01_ghim_collector</b></span><span>verified_at <b>2026-12-21T13:01:45.952Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">✔ 1711-1(a): bộ thu S02 còn dòng AUTH FAIL [S02] khi xác thực hỏng (CA-ĐỎ tĩnh) (1.953958ms)
+✔ 2510-8: đang ghi chỉ có &#39;.partial&#39;; finalize rename ra tên thật trọn vẹn (items + media + manifest) (4.79025ms)
+✔ 2510-32: lượt chạy THẬT vẫn ghi snapshot trọn vẹn (writer dời chỗ không gãy luồng) (33.28875ms)
+ℹ tests 305
+ℹ suites 0
+ℹ pass 305
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0</pre>
+</div>
+<h2>Vòng verify</h2><ul class="tl"><li>Round 1: cả 12 eval đạt ở lượt đầu — không trả lại phần triển khai.</li><li>Round 2: hồ sơ chưa nối hàng lộ trình — thêm hàng nối vào docs/plan/lo-trinh.json (kèm LO-TRINH.html, PRODUCT-MAP.md máy sinh), đổi lời AC-11 và expected của E11, sửa phép đo pham-vi.mjs; git xác nhận không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1 nên chỉ chạy lại E11 (vòng 2, đạt mọi vế expected mới) — E1–E10 và E12 chạy trên cùng cây mã, bằng chứng vòng 1 vẫn giá trị.</li><li>Round 3: hàng lộ trình đổi mã thành ZC31 theo lời giám sát, vẽ lại hai bản đồ — tệp lộ trình nằm trong phép phạm vi nên chạy lại E11 (vòng 3, đạt); không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1, bằng chứng E1–E10 và E12 giữ nguyên.</li></ul>
+</div></details>
+<details class="muc" id="tai-nguyen"><summary>Tài nguyên</summary><div class="noi"><span class="vang">chưa có — usage-report.md</span></div></details>
+<details class="muc" id="gioi-han"><summary>Giới hạn và ngoài hợp đồng</summary><div class="noi"><ul data-gioi-han><li data-loai="ngoai">Chạy bù 110 căn nợ của bản tuần 20/12: lời giao loại rõ, thu dần theo lịch.</li><li data-loai="ngoai">Dời giờ smoke 20:00 hoặc bớt thời gian ngủ ngẫu nhiên của lượt tuần: thuộc plist, làn vận hành.</li><li data-loai="ngoai">Tăng số đợt, nhịp; plist, launchd; DATA-CONTRACT; migration; DB.</li><li data-loai="ngoai">Lượt theo tệp ID của S01 (đang bị chặn tới khi hàng giữ giá cũ xong): chỉ giữ nguyên hành vi (AC-4).</li><li data-loai="ngoai">Giá rỗng từ 13/12: vòng `claudedp-2112-8`, hàng riêng.</li><li data-loai="ngoai">Xoá các bản rỗng đã ghi ở chín lượt trước: raw bất biến.</li><li data-loai="gioi-han">Các ca collect() và phép đo E3 dùng trình duyệt giả (thay chromium.launch, checkpoint chép vào bộ nhớ) — bằng chứng phủ việc chọn đúng bản danh sách làm hàng đợi và bảo vệ checkpoint/snapshot thật, không chứng việc nạp trang thật trên nguồn sống; hợp đồng ghi rõ giới hạn này ở Notes AC-3 và phép đo E3 chỉ chạy được ở máy thu.</li></ul></div></details>
+<details class="muc" id="giao"><summary>Giao</summary><div class="noi"><div class="kv" data-giao><span>Mã đã chấm <b class="mono">1282651c2be7be64a01ecb2266df232e84d913df</b></span><span>Ngày ký <b>—</b></span><span>Cổng Phạm vi: máy đi tiếp, cửa veto mở · Cổng Bằng chứng: chưa ký</span><span data-pr>chưa gộp</span></div><p class="note">chưa gộp vào main (nhánh production kho khai)</p></div></details>
+<details class="muc" id="gia-tri"><summary>Giá trị</summary><div class="noi"><span class="vang">chưa có — opportunity.md</span></div></details>
+<div class="foot">Trang trình bày · KHÔNG quyết — <span class="mono">evidence-report.md</span> + hook là nguồn-sự-thật. Sinh từ run đã verify; ảnh/output gắn run_id.</div>
+<script>
+document.querySelectorAll('[data-loc]').forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-loc');document.querySelectorAll('[data-loc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('[data-dong-thoi-gian] li').forEach(function(li){li.hidden=!(v==='tat-ca'||li.getAttribute('data-loai')===v);});});});
+document.querySelectorAll('.slide').forEach(function(s){var fr=s.querySelectorAll('.frame');if(fr.length<2)return;var i=0;fr[0].classList.add('on');var adv=function(){fr[i].classList.remove('on');i=(i+1)%fr.length;fr[i].classList.add('on');};s._t=setInterval(adv,1600);var bar=s.nextElementSibling,b=bar?bar.querySelector('[data-toggle]'):null;if(b)b.addEventListener('click',function(){if(s._t){clearInterval(s._t);s._t=null;b.textContent='▶ Chạy';}else{s._t=setInterval(adv,1600);b.textContent='⏸ Tạm dừng';}});});
+</script>
+</div></body></html>
