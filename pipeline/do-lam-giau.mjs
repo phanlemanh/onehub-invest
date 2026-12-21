@@ -18,6 +18,7 @@ import {
   tongKiem, tuSoat,
 } from "./lib/do-lam-giau.mjs";
 import { chuoiCam, KHOA_LAT_DON_VI } from "./do-hang-ngay.mjs";
+import { buocNguonKho, tomTat } from "./lib/nguon-kho.mjs";
 
 // Lát dùng lại đúng hai hàm của DO1 (không bản chép) — test so tham chiếu.
 export { KHOA_LAT_DON_VI, phanRa };
@@ -233,7 +234,7 @@ export async function chanLoDo3(client, ra, { tinCam, nhanCam, dotBien }) {
   }
 }
 
-async function main() {
+async function mainDo3() {
   const a = process.argv.slice(2);
   const write = a.includes("--write");
   const ngay = a.includes("--ngay") ? a[a.indexOf("--ngay") + 1] : ngayVn(Date.now());
@@ -254,6 +255,25 @@ async function main() {
     await client.query("ROLLBACK").catch(() => {});
     throw e;
   } finally { await client.end(); }
+}
+/**
+ * NK2 (thuoc-van-hanh-nguon-kho): sau DO3 — kể cả khi DO3 dừng CHUA-AP-086 hay ném — chạy bước nguồn kho bằng client và giao
+ * dịch riêng. Bước này không bao giờ đổi mã thoát: lỗi thành đúng một dòng `JOB WARN [nguon-kho] <lỗi>`.
+ */
+async function nguonKhoAnToan(write) {
+  try {
+    console.log(tomTat(await buocNguonKho({ write }), write));
+  } catch (e) {
+    console.error(`JOB WARN [nguon-kho] ${e?.message ?? e}`);
+  }
+}
+
+async function main() {
+  try {
+    await mainDo3();
+  } finally {
+    await nguonKhoAnToan(process.argv.slice(2).includes("--write"));
+  }
 }
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) main().catch((e) => { console.error(e.message ?? e); process.exit(1); });

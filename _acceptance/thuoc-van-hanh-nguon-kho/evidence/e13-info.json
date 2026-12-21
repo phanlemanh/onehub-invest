@@ -1,0 +1,77 @@
+[
+ {
+  "file": "E13-step1.png",
+  "where": "/ops/collections",
+  "masked": 0,
+  "leak": {
+   "leaked": 0,
+   "attrLeaked": 0
+  },
+  "info": {
+   "found": true,
+   "w": 1152,
+   "h": 834,
+   "attrs": [
+    "data-slot",
+    "data-nguon-kho-do-luc",
+    "data-nguon-kho-the",
+    "data-status",
+    "data-canh-bao"
+   ],
+   "cards": 12,
+   "text": "Nguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nĐo lúc 2026-12-21 17:26 (GMT+7)\nS10\nĐang dùng\nCần xử lý\nLần thu gần nhất\n2026-12-14 09:56 (GMT+7)\nDòng nạp lần đó\n55.597\nSo lần trước\n−38.683 dòng (−41,0%)\nTổng dòng · 2 bảng nạp\n370.865\nĐỏ\nlần gần nhất ít hơn lần trước 38.683 dòng (−41,0%)\nS08\nĐang dùng\nCảnh báo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\nVàng\nchưa khai bảng nạp trong sổ nguồn\nS07\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-03 14:54 (GMT+7)\nDòng nạp lần đó\n9\nSo lần trước\n+5 dòng (+125,0%)\nTổng dòng · 3 bảng nạp\n13.073\nS09\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-17 00:06 (GMT+7)\nDòng nạp lần đó\n42\nSo lần trước\n±0 dòng (±0,0%)\nTổng dòng · 2 bảng nạp\n34.707\nS16\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-11-28 02:47 (GMT+7)\nDòng nạp lần đó\n5.369\nSo lần trước\n+4.858 dòng (+950,7%)\nTổng dòng · 5 bảng nạp\n294.120\nS04\nĐã xong\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Đã xong»\n\nS11\nTạm dừng\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Tạm dừng»\n\nS12\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS13\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS14\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS15\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS17\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»",
+   "sw": 1440,
+   "cw": 1440
+  }
+ },
+ {
+  "file": "E13-step2.png",
+  "where": "/ops/collections",
+  "masked": 0,
+  "leak": {
+   "leaked": 0,
+   "attrLeaked": 0
+  },
+  "info": {
+   "found": true,
+   "w": 1152,
+   "h": 834,
+   "attrs": [
+    "data-slot",
+    "data-nguon-kho-do-luc",
+    "data-nguon-kho-the",
+    "data-status",
+    "data-canh-bao"
+   ],
+   "cards": 12,
+   "text": "Nguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nĐo lúc 2026-12-21 17:26 (GMT+7)\nS10\nĐang dùng\nCần xử lý\nLần thu gần nhất\n2026-12-14 09:56 (GMT+7)\nDòng nạp lần đó\n55.597\nSo lần trước\n−38.683 dòng (−41,0%)\nTổng dòng · 2 bảng nạp\n370.865\nĐỏ\nlần gần nhất ít hơn lần trước 38.683 dòng (−41,0%)\nS08\nĐang dùng\nCảnh báo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\nVàng\nchưa khai bảng nạp trong sổ nguồn\nS07\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-03 14:54 (GMT+7)\nDòng nạp lần đó\n9\nSo lần trước\n+5 dòng (+125,0%)\nTổng dòng · 3 bảng nạp\n13.073\nS09\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-17 00:06 (GMT+7)\nDòng nạp lần đó\n42\nSo lần trước\n±0 dòng (±0,0%)\nTổng dòng · 2 bảng nạp\n34.707\nS16\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-11-28 02:47 (GMT+7)\nDòng nạp lần đó\n5.369\nSo lần trước\n+4.858 dòng (+950,7%)\nTổng dòng · 5 bảng nạp\n294.120\nS04\nĐã xong\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Đã xong»\n\nS11\nTạm dừng\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Tạm dừng»\n\nS12\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS13\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS14\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS15\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS17\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»",
+   "sw": 1440,
+   "cw": 1440
+  }
+ },
+ {
+  "file": "E13-step3.png",
+  "where": "/ops/collections",
+  "masked": 0,
+  "leak": {
+   "leaked": 0,
+   "attrLeaked": 0
+  },
+  "info": {
+   "found": true,
+   "w": 343,
+   "h": 2380,
+   "attrs": [
+    "data-slot",
+    "data-nguon-kho-do-luc",
+    "data-nguon-kho-the",
+    "data-status",
+    "data-canh-bao"
+   ],
+   "cards": 12,
+   "text": "Nguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nĐo lúc 2026-12-21 17:26 (GMT+7)\nS10\nĐang dùng\nCần xử lý\nLần thu gần nhất\n2026-12-14 09:56 (GMT+7)\nDòng nạp lần đó\n55.597\nSo lần trước\n−38.683 dòng (−41,0%)\nTổng dòng · 2 bảng nạp\n370.865\nĐỏ\nlần gần nhất ít hơn lần trước 38.683 dòng (−41,0%)\nS08\nĐang dùng\nCảnh báo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\nVàng\nchưa khai bảng nạp trong sổ nguồn\nS07\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-03 14:54 (GMT+7)\nDòng nạp lần đó\n9\nSo lần trước\n+5 dòng (+125,0%)\nTổng dòng · 3 bảng nạp\n13.073\nS09\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-12-17 00:06 (GMT+7)\nDòng nạp lần đó\n42\nSo lần trước\n±0 dòng (±0,0%)\nTổng dòng · 2 bảng nạp\n34.707\nS16\nĐang dùng\nĐạt\nLần thu gần nhất\n2026-11-28 02:47 (GMT+7)\nDòng nạp lần đó\n5.369\nSo lần trước\n+4.858 dòng (+950,7%)\nTổng dòng · 5 bảng nạp\n294.120\nS04\nĐã xong\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Đã xong»\n\nS11\nTạm dừng\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Tạm dừng»\n\nS12\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS13\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS14\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS15\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»\n\nS17\nChưa thu\nKhông đo\nLần thu gần nhất\nchưa có\nDòng nạp lần đó\n—\nSo lần trước\n—\nTổng dòng · 0 bảng nạp\n0\n\nKhông đo: mã nguồn đang «Chưa thu»",
+   "sw": 375,
+   "cw": 375
+  }
+ }
+]
