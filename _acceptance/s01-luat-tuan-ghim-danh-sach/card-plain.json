@@ -1,3 +1,5 @@
-{"feature_plain":"Lượt thu S01 mỗi Chủ nhật thu hết danh sách căn của chính tuần ấy, thay vì bị danh sách thử 20:00 chen ngang, và dừng khi hết căn thay vì ghi thêm bản rỗng.",
-"scope_plain":"Chỉ sửa cách chọn danh sách và lúc dừng; lịch chạy, tốc độ thu và số đợt tối đa giữ nguyên.",
-"analyst_plain":"Phép đo phân biệt được mã cũ với mã mới: trên mã cũ 10 ca đỏ đúng chỗ, trên mã mới 14 ca đều xanh."}
+{
+ "feature_plain": "Lượt thu S01 mỗi Chủ nhật thu hết danh sách căn của chính tuần ấy, thay vì bị danh sách thử 20:00 chen ngang, và dừng khi hết căn thay vì ghi thêm bản rỗng.",
+ "scope_plain": "Chữ ký này CHƯA bao gồm việc dựng lại collector/dist ở checkout chính trước 26/12; việc đó hỏi lời riêng của anh sau khi gộp. Phạm vi: chỉ sửa cách chọn danh sách và lúc dừng; lịch chạy, tốc độ thu và số đợt tối đa giữ nguyên.",
+ "analyst_plain": "Phép đo phân biệt được mã cũ với mã mới: trên mã cũ 10 ca đỏ đúng chỗ, trên mã mới 14 ca đều xanh."
+}
