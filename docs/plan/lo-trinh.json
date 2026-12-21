@@ -10548,7 +10548,7 @@
       "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc. 20 chỗ: đường ống → lệnh 11, cổng → đường ống 3, agent → cổng 2, đường ống → cổng 2, đường ống → API 2."
     },
     {
-      "ma": "s01-luat-tuan-ghim-danh-sach",
+      "ma": "ZC31",
       "slug": "s01-luat-tuan-ghim-danh-sach",
       "dot": "s01-luat-tuan-2112",
       "nhom": "collector",
