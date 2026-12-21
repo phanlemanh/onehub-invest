@@ -1,0 +1,35 @@
+{
+"feature_plain": "48 toà (23.183 căn) đang không có dự án trên API sẽ có dự án: Inventory gọi theo toà, theo dự án hay theo mã căn đều thấy cùng một dự án, và số toà, số căn của dự án khớp danh bạ.",
+"will_do": [
+ {"id":"AC-1","p":"Sẽ trả đúng dự án và tên cụm cho toà nằm trong cụm của phân khu, dù gọi theo toà, theo dự án hay theo mã căn."},
+ {"id":"AC-2","p":"Sẽ trả đúng dự án cho toà treo ở nút loại «building» dưới dự án; tên phân khu để trống."},
+ {"id":"AC-3","p":"Sẽ lọc theo dự án trả đủ toà của dự án ở mọi độ sâu, không lẫn toà của dự án con (theo Hỏi-2)."},
+ {"id":"AC-4","p":"Sẽ giữ nguyên kết quả cho toà treo thẳng hay ở phân khu như hôm nay; cây hỏng (hết nút, vòng, quá sâu) trả dự án rỗng, không lỗi."},
+ {"id":"AC-5","p":"Sẽ đếm số toà, số căn của mỗi dự án trong sổ dự án theo đúng luật «dự án gần toà nhất»."},
+ {"id":"AC-6","p":"Sẽ cho hai đường (danh sách toà và sổ dự án) nói cùng một số; một bên quay về luật cũ thì phép so đỏ và gọi tên toà lệch."},
+ {"id":"AC-7","p":"Sẽ chứng trên bản chép dữ liệu thật: tổng toà mọi dự án bằng 913, tổng căn 310.390, và API dựng như cloud trả 31 toà cho dự án 1, 17 toà cho dự án 16."},
+ {"id":"AC-8","p":"Sẽ chỉ đổi đúng hai dòng của sổ dự án (dự án 1 và 16), mọi dự án khác giữ nguyên."},
+ {"id":"AC-9","p":"Sẽ sửa tài liệu cho đối tác: nói rõ «dự án gần toà nhất», thêm mục nhật ký phiên bản 0.3.1."}
+],
+"wont_do": [
+ {"id":"OOS-1","p":"KHÔNG sửa loại ba nút «building» của dự án 16 — việc của hàng DA8, cần bằng chứng chủ đầu tư."},
+ {"id":"OOS-2","p":"KHÔNG cho dự án cha gộp toà của dự án con — nếu Hỏi-2 theo khuyến nghị, đó là hàng riêng khi có dự án cha thật."},
+ {"id":"OOS-3","p":"KHÔNG đổi cách xử lý nút hay dự án đã nghỉ — giữ như vòng dự án cho Inventory trước."},
+ {"id":"OOS-4","p":"KHÔNG đổi cấu trúc dữ liệu, migration, bảng trên cloud, hay trang danh bạ trong Ops."},
+ {"id":"OOS-5","p":"KHÔNG tự triển khai API hay đẩy dữ liệu lên cloud — các bước ấy cần lời riêng của anh."}
+],
+"scope_plain": "Năm thứ cố ý để ngoài vòng này:",
+"coverage_plain": [
+ {"i":0,"p":"Mọi kiểu toà treo trong cây (thẳng, ở phân khu, ở cụm, ở nút «building», dưới dự án con, cây hỏng) đều có ca thử — AC-1 đến AC-5."},
+ {"i":1,"p":"Mọi cách đối tác đọc dự án (theo toà, theo dự án, theo mã căn, số đếm trong sổ, đếm độc lập) đều được đo — AC-1, AC-3, AC-5, AC-7."},
+ {"i":2,"p":"Hai đường khớp số (AC-6), phần Inventory nhận đổi đúng hai dự án (AC-8), chữ tài liệu (AC-9)."},
+ {"i":3,"p":"Bỏ có lý do: nút nghỉ giữa đường leo (hôm nay 0 ca). Dự án cha gộp toà con chờ anh trả lời Hỏi-2."}
+],
+"gap_probe_plain": [
+ {"i":0,"p":"Thiếu thứ tự đưa ra: sổ dự án tự lên cloud sau gộp, còn danh sách toà chỉ đổi khi triển khai API — có thể lệch số. Đã thành Hỏi-3 cho anh."},
+ {"i":1,"p":"Máy đã tự quyết «dự án cha không gộp toà con» mà luật kho không nói chuyện ấy. Đã chuyển thành Hỏi-2 cho anh."},
+ {"i":2,"p":"Chưa có phép đo API trên dữ liệu dựng như cloud từ dữ liệu thật. Đã thêm phép đo ấy vào AC-7."},
+ {"i":3,"p":"Con số «chỉ hai dự án đổi» chưa được máy kiểm, và có lối thoát xanh khi chưa đo. Đã sửa: máy kiểm đúng tập {1, 16}, không đo thì đỏ."},
+ {"i":4,"p":"Phép hồi quy cho phép sửa kỳ vọng test cũ mà không có danh sách trước. Đã sửa: chỉ ba câu luật được đổi, dòng đổi khác làm phép đo đỏ."}
+]
+}

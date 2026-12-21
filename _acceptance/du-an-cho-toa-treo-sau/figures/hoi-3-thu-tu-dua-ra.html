@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PB42 gán dự án cho toà treo sâu · Hỏi-3 thứ tự đưa ra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 1200 832" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="832" fill="#f5f5f5"/>
+
+      <!-- ─── ĐẦU HÌNH ─── -->
+      <text x="40" y="44" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.16em">PB42 GÁN DỰ ÁN CHO TOÀ TREO SÂU · HỎI-3</text>
+      <text x="40" y="84" fill="#2d3142" font-size="28" font-family="'Instrument Serif', 'Lora', serif">Gộp trước lần triển khai kế, hay tắt làm tươi sổ tới lúc ấy?</text>
+
+      <!-- ─── TRỤC MỐC (chung cho hai nhánh) ─── -->
+      <text x="40" y="132" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">THEO THỜI GIAN</text>
+      <text x="40" y="154" fill="#636b80" font-size="14" font-family="'Geist', sans-serif">ba mốc, chung hai nhánh</text>
+
+      <text x="360" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GỘP PB42</text>
+      <text x="360" y="154" fill="#636b80" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">PR vào main</text>
+      <text x="640" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LƯỢT CLOUD-SYNC KẾ</text>
+      <text x="640" y="154" fill="#636b80" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">≤ 6 giờ sau gộp</text>
+      <text x="920" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TRIỂN KHAI DATA-API</text>
+      <text x="920" y="154" fill="#636b80" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">cần lời Mạnh</text>
+
+      <line x1="360" y1="164" x2="360" y2="184" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="640" y1="164" x2="640" y2="184" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="920" y1="164" x2="920" y2="184" stroke="#4f5d75" stroke-width="1"/>
+
+      <!-- ═══════════ NHÁNH A · KHUYẾN NGHỊ ═══════════ -->
+      <rect x="32" y="192" width="1136" height="284" rx="6" fill="rgba(235,108,54,0.04)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="56" y="220" fill="#ba4513" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.08em">NHÁNH A · KHUYẾN NGHỊ</text>
+      <text x="56" y="246" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', sans-serif">Gộp trước lần triển khai kế</text>
+
+      <!-- khoảng lệch giữa hai đường (vẽ trước làn) -->
+      <rect x="640" y="260" width="280" height="112" rx="4" fill="rgba(45,49,66,0.05)" stroke="rgba(45,49,66,0.45)" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="780" y="392" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">KHOẢNG LỆCH</text>
+
+      <!-- vạch mốc trong làn -->
+      <line x1="360" y1="260" x2="360" y2="372" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="640" y1="260" x2="640" y2="372" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="920" y1="260" x2="920" y2="372" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <!-- nhãn làn -->
+      <text x="56" y="284" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Sổ dự án</text>
+      <text x="56" y="300" fill="#636b80" font-size="12" font-family="'Geist Mono', monospace">/v1/projects</text>
+      <text x="56" y="340" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Toà theo dự án</text>
+      <text x="56" y="356" fill="#636b80" font-size="12" font-family="'Geist Mono', monospace">/v1/properties</text>
+
+      <!-- làn sổ dự án -->
+      <rect x="232" y="268" width="404" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="434" y="293" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">865 toà</text>
+      <rect x="644" y="268" width="516" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="902" y="293" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">913 toà · sổ tự lên cloud</text>
+
+      <!-- làn toà theo dự án -->
+      <rect x="232" y="324" width="684" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="574" y="349" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle"><tspan font-family="'Geist Mono', monospace">?project=</tspan> 865 toà · data-api bản cũ</text>
+      <rect x="924" y="324" width="236" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="1042" y="349" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">913 toà</text>
+
+      <!-- hai trường hợp -->
+      <text x="232" y="428" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Data-api chưa chạy thật cho đối tác</text>
+      <text x="232" y="452" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Không đối tác nào thấy khoảng lệch.</text>
+      <text x="696" y="428" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Data-api đã chạy thật lúc gộp</text>
+      <text x="696" y="452" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Triển khai lại ngay sau gộp: lệch tối đa 6 giờ.</text>
+
+      <!-- ═══════════ NHÁNH B ═══════════ -->
+      <rect x="32" y="496" width="1136" height="256" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="56" y="524" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.08em">NHÁNH B</text>
+      <text x="56" y="550" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', sans-serif">Tắt làm tươi sổ tới khi triển khai</text>
+
+      <!-- vạch mốc trong làn -->
+      <line x1="360" y1="564" x2="360" y2="676" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="640" y1="564" x2="640" y2="676" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="920" y1="564" x2="920" y2="676" stroke="rgba(45,49,66,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <!-- nhãn làn -->
+      <text x="56" y="588" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Sổ dự án</text>
+      <text x="56" y="604" fill="#636b80" font-size="12" font-family="'Geist Mono', monospace">/v1/projects</text>
+      <text x="56" y="644" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Toà theo dự án</text>
+      <text x="56" y="660" fill="#636b80" font-size="12" font-family="'Geist Mono', monospace">/v1/properties</text>
+
+      <!-- làn sổ dự án -->
+      <rect x="232" y="572" width="684" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="574" y="597" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">865 toà · bước làm tươi đang tắt</text>
+      <rect x="924" y="572" width="236" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="1042" y="597" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">913 toà</text>
+
+      <!-- làn toà theo dự án -->
+      <rect x="232" y="628" width="684" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="574" y="653" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle"><tspan font-family="'Geist Mono', monospace">?project=</tspan> 865 toà · data-api bản cũ</text>
+      <rect x="924" y="628" width="236" height="40" rx="4" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="1042" y="653" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">913 toà</text>
+
+      <!-- hai việc tay -->
+      <text x="232" y="708" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Lúc gộp</text>
+      <text x="232" y="732" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Tắt bước làm tươi bằng biến môi trường.</text>
+      <text x="696" y="708" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Lúc triển khai</text>
+      <text x="696" y="732" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Phải nhớ bật lại, không thì sổ đứng ở 865.</text>
+
+      <!-- ─── CHÂN HÌNH ─── -->
+      <line x1="40" y1="784" x2="1160" y2="784" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="812" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+      <rect x="140" y="800" width="24" height="16" rx="3" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="176" y="812" fill="#4f5d75" font-size="13" font-family="'Geist', sans-serif">nhánh khuyến nghị</text>
+      <rect x="340" y="800" width="24" height="16" rx="3" fill="rgba(45,49,66,0.05)" stroke="rgba(45,49,66,0.45)" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="376" y="812" fill="#4f5d75" font-size="13" font-family="'Geist', sans-serif">hai đường nói hai số khác nhau</text>
+      <text x="1160" y="812" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.08em">AC-6 · AC-8</text>
+    </svg>
+  </div>
+</body>
+</html>

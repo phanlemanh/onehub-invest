@@ -1,0 +1,98 @@
+# PB42 du-an-cho-toa-treo-sau — mọi lệnh riêng đi qua rang/chay.sh <chế độ>; chế độ có DB chỉ chạy trên M5 (DB của riêng lượt).
+schema_version: 1
+slug: du-an-cho-toa-treo-sau
+evals:
+  - id: E1
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh luat
+    expected: "exit 0; hàm thuần duAnCuaNut, không DB: ma trận viết trước tám hình dạng đường leo của Coverage (project · subzone>project · subzone>subzone>project · building>project · project con>project cha · hết nút · vòng · quá 10 bước), số assert = 8 ca × (dự án, phân khu); ca vòng và quá sâu trả null trong dưới 1 giây. Chiều đỏ cùng fixture: bản sao hàm dừng ở cấp hai (luật DN4) → ca 'subzone>subzone>project' và 'building>project' đỏ, thông điệp ghim tên ca và 'chờ dự án 1'"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E2
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh so
+    expected: "exit 0; hàm thuần tinhSoDuAn với toà thô và nút của tám hình dạng: building_count, unit_count của mỗi dự án bằng số đếm viết trước trong test; dự án cha không cộng toà dự án con; toà không có dự án không vào dòng nào. Chiều đỏ: bản sao gộp toà theo luật hai cấp → ca 'cum' đỏ in hai số"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E3
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh doi
+    expected: "exit 0; hàm thuần: soCu tính bằng luật hai cấp trên cùng fixture, rồi tinhSoDuAn bằng luật mới → doi đúng bằng tập dự án có toà treo sâu; mỗi dòng đổi chỉ khác building_count, unit_count, modified_at; dòng khác giữ nguyên giờ. Chiều đỏ: thêm một toà treo thẳng vào dự án không có toà treo sâu → dự án ấy vào doi, ca đỏ gọi tên mã dự án"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E4
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên DB của riêng lượt (M5): lược đồ chỉ có bảng chiếu như cloud, cấy bộ nút và toà của tám hình dạng; ca AC-1 (UPI, ?project=, mã căn cho cùng toà ở cụm: cùng projectId, subdivisionName, complexName = tên cụm), AC-2 (nút building: complexName null), AC-3 (?project=X không trả toà của dự án con Y; tổng qua mọi ?project= = số toà có projectId), AC-4 (hai ca hồi quy y giá trị trước vòng; ba ca không dự án: 200, projectId null). Chiều đỏ: bản sao câu SQL dừng ở cấp hai → ca 'cum-upi' đỏ, thông điệp ghim 'projectId null, chờ <mã>'"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/**, data-api/test/toa-treo-sau.test.ts]
+  - id: E5
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api
+    long_running: 30
+    chay_rieng: true
+    expected: "cùng lượt với E4 (tiền tố ca PB42-api/): ca 'building-upi' — projectId, subdivisionName của dự án cha nút building, complexName null"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/**, data-api/test/toa-treo-sau.test.ts]
+  - id: E6
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api
+    long_running: 30
+    chay_rieng: true
+    expected: "cùng lượt với E4: ca 'loc-du-an', 'loc-du-an-con', 'loc-tong' đạt"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/**, data-api/test/toa-treo-sau.test.ts]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hai-duong
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên DB của riêng lượt (M5): cùng bộ nút và toà cấy, làm tươi sổ THẬT (lamTuoiSoDuAn) trên lược đồ thử rồi so từng toà: projectId của /v1/properties = dự án duAnCuaNut gán; tổng building_count của sổ = số toà có projectId khác null. Chiều đỏ: chạy route với câu SQL hai cấp (biến môi trường chỉ có trong test) → ca 'khop-tung-toa' đỏ, in building_key lệch"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/**, pipeline/lam-tuoi-so-du-an.mjs, data-api/test/toa-treo-sau.test.ts]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh that
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên bản chép DB máy thu ở M5 (dem-so-du-an.mjs, SQL leo cây viết riêng, không gọi duAnCuaNut): dòng 'tổng toà = toà danh bạ' đạt (22/12: 913 = 913), 'tổng căn' đạt (22/12: 310.390), mọi dòng đạt cũ của PB41 vẫn đạt. Lệch → exit 1 in hai số"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/scripts/dem-so-du-an.mjs]
+  - id: E12
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh that
+    long_running: 30
+    chay_rieng: true
+    expected: "cùng lượt với E8: bản chép chưa có sổ của luật cũ thì script dựng sổ cũ bằng luật hai cấp (SQL riêng của script) trước; rồi làm tươi bằng luật mới và assert tập project_node_id đổi = {1, 16}, mỗi dòng đổi chỉ khác building_count, unit_count, modified_at; dòng 'dòng đổi = {1, 16}' đạt. Lệch → exit 1 in mã dự án lệch. Không có lối thoát 0 khi chưa đo"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/scripts/dem-so-du-an.mjs]
+  - id: E13
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh chieu-that
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên bản chép DB máy thu ở M5: dựng lược đồ chiếu như cloud bằng chính dungDbBanChieu của data-api/test/ban-chieu-db.ts (mã chiếu của kho, không cấy tay) và công bố sổ bằng congBoSoDuAn; gọi /v1/properties cho mọi toà: số toà có projectId khác null = số toà danh bạ (22/12: 913); 31 toà ở cụm có projectId 1; 17 toà ở nút building có projectId 16; số toà ?project=1 và ?project=16 = building_count của hai dòng sổ. Chiều đỏ: chạy route với câu SQL hai cấp (biến môi trường chỉ có trong test) → ca 'chieu-that-tong' đỏ in hai số"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/**, data-api/test/toa-treo-sau-that.test.ts, pipeline/lam-tuoi-so-du-an.mjs]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh tai-lieu
+    expected: "exit 0, không DB: mô tả subdivisionName, complexName trong BUILDING_KEYS và /openapi.json chứa đúng hai câu L11; nhật ký phiên bản có mục 0.3.1 nhắc projectId của toà treo sâu và buildingCount, unitCount; soát tên nguồn của data-api (scripts/data-api-ten-nguon.mjs) đạt; bộ PB27, PB30, PB41 của hai tệp tài liệu vẫn đạt. Chiều đỏ: bản sao nhật ký thiếu mục 0.3.1 → ca 'nhat-ky' đỏ"
+    paths: [data-api/src/contract/property.ts, data-api/src/docs/tham-chieu.ts, data-api/test/openapi-tai-lieu.test.ts, data-api/test/docs-tham-chieu.test.ts]
+  - id: E10
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hoi-quy
+    long_running: 60
+    chay_rieng: true
+    expected: "exit 0 trên DB của riêng lượt (M5): bốn tệp test route có sẵn (properties-ban-chieu, properties, projects, dong-ba-route) cùng pipeline/tests/so-du-an.itest.mjs đạt. Danh sách đóng các chỗ được sửa, viết trước: ba câu SQL chép luật hai cấp (dong-ba-route.test.ts câu tính du_an, projects.test.ts câu tính du_an, so-du-an.itest.mjs câu đếm can) — không giá trị kỳ vọng nào khác. chay.sh hoi-quy đọc git diff -U0 của năm tệp so với merge-base với origin/main: mọi dòng thêm hay bớt phải chứa một trong parent_id, node_type, duAnCuaNut, SQL_DU_AN_GAN_NHAT; dòng khác → đỏ, in tệp và dòng. Chiều đỏ: bản sao đổi một số kỳ vọng trong properties.test.ts → bước soát diff đỏ gọi tên tệp"
+    paths: [data-api/src/routes/**, data-api/test/properties*.test.ts, data-api/test/projects*.test.ts, data-api/test/dong-ba-route.test.ts, pipeline/tests/so-du-an.itest.mjs, pipeline/lam-tuoi-so-du-an.mjs]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.data_api
+    expected: "exit 0 — typecheck data-api"
+    paths: [data-api/src/**, data-api/test/**]

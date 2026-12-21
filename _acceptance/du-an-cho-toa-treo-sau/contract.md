@@ -1,0 +1,97 @@
+---
+schema_version: 1
+feature: Gán dự án cho toà treo sâu — /v1/properties và sổ dự án leo tới dự án gần toà nhất bằng một luật, hai đường nói cùng một số
+slug: du-an-cho-toa-treo-sau
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [api, docs]
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-22
+design_doc: docs/superpowers/specs/2026-12-22-du-an-cho-toa-treo-sau-design.md
+---
+
+# Acceptance Contract: du-an-cho-toa-treo-sau
+
+## Context
+
+Hàng PB42 gán dự án cho toà treo sâu. 48 toà (23.183 căn đang dùng) của hai dự án không được gán dự án trên data-api, vì luật có từ
+DN4 chỉ nhận toà treo ở dự án hoặc ở phân khu con trực tiếp của dự án. `/v1/properties` trả `projectId`, `subdivisionName` rỗng cho
+48 toà ấy; `/v1/projects` đếm thiếu `buildingCount`, `unitCount` của hai dự án. PB41 giữ luật cũ để hai đường nói cùng một số
+(`_acceptance/data-api-du-an-cho-inventory/ap.md`). Vòng này đổi luật ở cả hai đường cùng lúc thành câu của L11: dự án là
+«dự án gần toà nhất», phân khu là «phân khu hay cụm gần toà nhất» (`docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
+
+Căn cứ: bảng luật L1–L12 (§3.2); đo chỉ đọc trên DB máy thu 22/12 (design doc §2). Đứng trên PB41: S2 chỉ mở khi PB41 đã vào main.
+
+## Bảng phủ ca (số từ DB máy thu 22/12, chỉ đọc)
+
+| Ô | Toà · căn | Theo L1–L12 | Ai đọc đầu ra này phía sau | AC |
+|---|---|---|---|---|
+| Toà treo ở dự án | 645 · 214.086 | đúng | `/v1/properties`, sổ → `/v1/projects` | AC-4 |
+| Toà treo ở phân khu con trực tiếp của dự án | 220 · 73.121 | đúng | như trên | AC-4 |
+| Toà treo ở cụm dưới phân khu (3 cụm, dự án mã 1) | 31 · 18.674 | đúng (Dự án → Phân khu → Cụm → Toà; L11) | Inventory: `projectId`, `?project=`, `buildingCount`, `unitCount` | AC-1, AC-3, AC-5 |
+| Toà treo ở nút loại `building` dưới dự án (nút 21, 23 của dự án mã 16) | 17 · 4.509 | sai (L1); dữ liệu sửa ở DA8 | như trên | AC-2, AC-3, AC-5 |
+| Dự án con có cha | 0 (fixture; đón DA8) | L2, L11 | toà về dự án con | AC-4 |
+| Đường leo không tới `project`, vòng, quá sâu | 0 (fixture) | — | không ai: `projectId` rỗng, không lỗi | AC-4 |
+| Nút nghỉ trên đường leo | 0 | — | ngoài phạm vi (giữ hành vi PB41) | — |
+| Tổng | 913 · 310.390 (luật cũ nhận 865 · 287.207) | | | AC-7 |
+
+## Criteria
+
+- AC-1 (toà ở cụm): Given một toà treo ở cụm, cụm dưới phân khu, phân khu dưới dự án, When gọi `/v1/properties` theo UPI của toà,
+  theo `?project=` của dự án và theo mã một căn của toà, Then phần tử toà có `projectId` là mã dự án, `subdivisionName` là tên dự án,
+  `complexName` là tên cụm (phân khu hay cụm gần toà nhất), giống nhau ở cả ba lời gọi.
+- AC-2 (toà ở nút loại `building`): Given một toà treo ở nút loại `building`, nút đó dưới một dự án, When gọi `/v1/properties` theo
+  UPI, Then `projectId`, `subdivisionName` là của dự án ấy và `complexName` là `null` (nút `building` không là phân khu hay cụm).
+- AC-3 (lọc theo dự án): Given dự án X có toà treo thẳng, toà ở phân khu, toà ở cụm, toà ở nút `building`, và một dự án con Y dưới X
+  có toà riêng, When gọi `/v1/properties?project=X`, Then trả đúng bốn nhóm toà đầu, không trả toà của Y (theo khuyến nghị Hỏi-2:
+  mỗi toà chỉ thuộc dự án gần nhất); `?project=Y` trả đúng toà của Y; tổng số toà qua mọi `?project=` bằng số toà có `projectId` khác rỗng.
+- AC-4 (ca biên và hồi quy): Given toà treo thẳng dưới dự án, toà ở phân khu con trực tiếp, toà mà đường leo hết nút trước khi gặp
+  dự án, toà mà đường leo có vòng, toà mà đường leo dài quá 10 bước, When gọi `/v1/properties` và làm tươi sổ, Then hai ca đầu cho
+  `projectId`, `subdivisionName`, `complexName` y như trước vòng; ba ca sau cho `projectId` rỗng, phản hồi 200, sổ không đếm toà ấy cho
+  dự án nào, không lỗi và không treo.
+- AC-5 (sổ dự án): Given cùng bộ nút và toà của AC-1 tới AC-4, When làm tươi sổ, Then `building_count` của mỗi dự án bằng số toà có dự án
+  gần nhất là nó và `unit_count` bằng tổng căn đang dùng của các toà ấy; dự án cha không cộng toà của dự án con (theo khuyến nghị Hỏi-2).
+- AC-6 (hai đường một số): Given một bộ nút và toà thử có đủ sáu hình dạng đường leo của bảng phủ, When so dự án của từng toà ở
+  `/v1/properties` với dự án mà sổ gán, Then mọi toà khớp, và tổng `building_count` của sổ bằng số toà có `projectId` khác rỗng. Một bên
+  dùng lại luật hai cấp cũ thì phép so đỏ và gọi tên toà lệch.
+- AC-7 (trên bản chép DB máy thu): Given bản chép DB máy thu trên M5, When làm tươi sổ và đếm bằng SQL viết riêng (leo cây độc lập,
+  không gọi mã của sổ), Then tổng toà của mọi dự án trong sổ bằng số toà của danh bạ (22/12: 913), tổng căn bằng tổng căn đang dùng
+  của các toà ấy (22/12: 310.390), mọi số đối chiếu khác của PB41 vẫn đạt; lệch thì thoát khác 0 và in hai số. Và khi dựng lược đồ
+  chiếu như cloud bằng chính mã chiếu của kho từ bản chép ấy rồi gọi `/v1/properties`, Then số toà có `projectId` khác rỗng bằng số toà
+  của danh bạ, 31 toà ở cụm có `projectId` 1, 17 toà ở nút `building` có `projectId` 16, và số toà `?project=1`, `?project=16` trả
+  bằng `building_count` của hai dòng sổ ấy.
+- AC-8 (chỉ hai dự án đổi): Given sổ đã làm tươi bằng luật cũ, When làm tươi bằng luật mới, Then chỉ dòng của dự án có toà treo sâu
+  đổi, và chỉ ở `building_count`, `unit_count` cùng giờ đổi; mọi dòng khác giữ nguyên giờ. Trên bản chép DB máy thu (sổ của luật
+  cũ có sẵn, hoặc dựng bằng luật hai cấp ngay trên bản chép trước khi đo), tập dòng đổi đúng bằng {1, 16}; lệch thì thoát khác 0 và
+  in mã dự án lệch, không có lối thoát 0 khi chưa đo.
+- AC-9 (tài liệu): Given data-api sau vòng này, When đọc tài liệu tham chiếu và `/openapi.json`, Then mô tả `subdivisionName` nói «dự
+  án gần toà nhất», `complexName` nói «phân khu hay cụm gần toà nhất», và nhật ký phiên bản có mục 0.3.1 nói toà treo sâu nay có dự
+  án, `buildingCount`, `unitCount` của dự án có toà treo sâu tăng; không chữ nào mang tên nguồn thật.
+
+## Coverage
+
+Quét tay theo khuôn morphological-scan, trục rút từ số đếm DB ở bảng phủ (không cần preset: hai trục đóng, đếm trọn):
+- Hình dạng đường leo: `project` · `subzone>project` · `subzone>subzone>project` · `building>project` · `project(con)>project(cha)` ·
+  hết nút · vòng · quá sâu → AC-1, AC-2, AC-3, AC-4, AC-5.
+- Đường đọc luật: phần tử toà theo UPI · theo `?project=` · theo mã căn · lọc `?project=` · sổ `building_count` · sổ `unit_count` ·
+  đối chiếu độc lập → AC-1, AC-3, AC-5, AC-7.
+- Hai đường khớp nhau → AC-6; phần đổi Inventory nhận → AC-8; chữ cho đối tác → AC-9.
+- Ô bỏ: nút nghỉ trên đường leo (0 ca, giữ hành vi PB41). Dự án cha cộng dồn: chờ Hỏi-2 (0 dự án có cha hôm nay).
+
+## Out of scope
+
+- Sửa loại ba nút `building` của dự án mã 16 (L1): hàng DA8 ba nút Grand Park, cần bằng chứng chủ đầu tư.
+- Dự án cha cộng dồn toà của dự án con trong `?project=<cha>` và `buildingCount`, nếu Hỏi-2 theo khuyến nghị: hàng riêng khi DA8 có
+  dự án cha thật.
+- Nút nghỉ nằm giữa đường leo, dự án nghỉ: giữ hành vi PB41 ở từng đường.
+- View `v_toa_nut_vung`, `registry_buildings`, migration, DDL cloud, trang `/ops/registry`.
+- Triển khai data-api, làm tươi sổ trên cloud, `/sync-public`: lời riêng của Mạnh, ngoài vòng.
+
+## Notes
+
+- Đường ra ngoài: sau khi gộp, tác vụ `cloud-sync` chạy từ main tự làm tươi sổ (`scripts/cloud-sync.sh`, bước `lam-tuoi-so-du-an`,
+  nhịp 6 giờ) và đưa hai dòng đổi lên cloud (AC-8). Đó là lượt chạy thường của PB41, không phải một lượt ghi riêng của vòng này.
+  `/v1/properties` chỉ đổi khi data-api được triển khai (lời riêng của Mạnh). Thứ tự hai bước là Hỏi-3.
+- Mọi phép đo chạm DB chạy trên DB của riêng lượt trên M5, theo lượt giám sát xếp; không chạy trên Mac mini.
+- Đường nền hạ tầng chưa đo ở S1 vì cùng luật ấy.

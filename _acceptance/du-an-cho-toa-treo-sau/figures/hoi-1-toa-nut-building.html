@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PB42 gán dự án cho toà treo sâu · Hỏi-1 toà ở nút loại building</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 1200 744" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+        </marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/>
+        </marker>
+      </defs>
+      <rect width="1200" height="744" fill="#f5f5f5"/>
+
+      <!-- ─── ĐẦU HÌNH ─── -->
+      <text x="40" y="44" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.16em">PB42 GÁN DỰ ÁN CHO TOÀ TREO SÂU · HỎI-1</text>
+      <text x="40" y="84" fill="#2d3142" font-size="28" font-family="'Instrument Serif', 'Lora', serif">17 toà ở nút loại building: gán dự án ngay, hay chờ DA8?</text>
+
+      <!-- ─── NHÃN TẦNG (cột trái) ─── -->
+      <text x="40" y="276" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">QUYẾT ĐỊNH</text>
+      <text x="40" y="298" fill="#636b80" font-size="14" font-family="'Geist', sans-serif">chọn một nhánh</text>
+
+      <text x="40" y="396" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">HÔM NAY</text>
+      <text x="40" y="418" fill="#636b80" font-size="14" font-family="'Geist', sans-serif">sau khi PB42 gộp</text>
+
+      <text x="40" y="564" fill="#4f5d75" font-size="12" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.14em">SAU DA8</text>
+      <text x="40" y="586" fill="#636b80" font-size="14" font-family="'Geist', sans-serif">DA8 sửa loại nút</text>
+
+      <!-- ─── CONNECTORS (vẽ trước hộp) ─── -->
+      <!-- gốc → A, gốc → B -->
+      <line x1="448" y1="188" x2="448" y2="248" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+      <line x1="940" y1="188" x2="940" y2="248" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- quyết định → hôm nay -->
+      <line x1="448" y1="312" x2="448" y2="360" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="940" y1="312" x2="940" y2="360" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- hôm nay → sau DA8 -->
+      <line x1="324" y1="488" x2="324" y2="536" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="572" y1="488" x2="572" y2="536" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="940" y1="488" x2="940" y2="536" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- ─── GỐC ─── -->
+      <rect x="400" y="112" width="588" height="76" rx="6" fill="#f5f5f5"/>
+      <rect x="400" y="112" width="588" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="694" y="146" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">17 toà · 4.509 căn treo ở nút loại building</text>
+      <text x="694" y="172" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif" text-anchor="middle">nút 21 (10 toà) và nút 23 (7 toà), cả hai dưới dự án mã 16</text>
+
+      <!-- ─── TẦNG 1 · QUYẾT ĐỊNH ─── -->
+      <!-- A · khuyến nghị (focal) -->
+      <rect x="208" y="248" width="480" height="64" rx="6" fill="#f5f5f5"/>
+      <rect x="208" y="248" width="480" height="64" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="448" y="272" fill="#ba4513" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NHÁNH A · KHUYẾN NGHỊ</text>
+      <text x="448" y="298" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Gán ngay: leo qua nút, tới dự án 16</text>
+      <!-- B -->
+      <rect x="720" y="248" width="440" height="64" rx="6" fill="#f5f5f5"/>
+      <rect x="720" y="248" width="440" height="64" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="940" y="272" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NHÁNH B</text>
+      <text x="940" y="298" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chờ DA8 sửa dữ liệu</text>
+
+      <!-- ─── TẦNG 2 · HÔM NAY ─── -->
+      <rect x="208" y="360" width="480" height="128" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="228" y="392" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist Mono', monospace">projectId = 16</text>
+      <text x="228" y="420" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">Tổng toà mọi dự án: <tspan font-weight="600">913</tspan></text>
+      <text x="228" y="444" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif"><tspan font-family="'Geist Mono', monospace">buildingCount</tspan>, <tspan font-family="'Geist Mono', monospace">unitCount</tspan> của dự án 16</text>
+      <text x="228" y="468" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">đã tính đủ 17 toà · 4.509 căn</text>
+
+      <rect x="720" y="360" width="440" height="128" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="740" y="392" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist Mono', monospace">projectId = null</text>
+      <text x="740" y="420" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">Tổng toà mọi dự án: <tspan font-weight="600">896</tspan></text>
+      <text x="740" y="444" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif"><tspan font-family="'Geist Mono', monospace">buildingCount</tspan>, <tspan font-family="'Geist Mono', monospace">unitCount</tspan> của dự án 16</text>
+      <text x="740" y="468" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">thiếu 17 toà · 4.509 căn</text>
+
+      <!-- ─── TẦNG 3 · SAU DA8 ─── -->
+      <!-- A1: nút thành dự án con -->
+      <rect x="208" y="536" width="232" height="128" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="224" y="562" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.04em">NÚT THÀNH DỰ ÁN CON</text>
+      <text x="224" y="590" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">Cùng luật tự chuyển</text>
+      <text x="224" y="612" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">17 toà sang dự án con.</text>
+      <text x="224" y="640" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Inventory nhận một lần đổi.</text>
+
+      <!-- A2: nút thành phân khu -->
+      <rect x="456" y="536" width="232" height="128" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="472" y="562" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.04em">NÚT THÀNH PHÂN KHU</text>
+      <text x="472" y="590" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif"><tspan font-family="'Geist Mono', monospace">projectId</tspan> giữ 16.</text>
+      <text x="472" y="612" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif"><tspan font-family="'Geist Mono', monospace">complexName</tspan> có tên.</text>
+      <text x="472" y="640" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Dự án của toà không đổi.</text>
+
+      <!-- B: mới có dự án -->
+      <rect x="720" y="536" width="440" height="128" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="740" y="562" fill="#4f5d75" font-size="12" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.04em">KHI DA8 XONG</text>
+      <text x="740" y="590" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">Lúc ấy 17 toà mới có dự án.</text>
+      <text x="740" y="612" fill="#2d3142" font-size="14" font-family="'Geist', sans-serif">Tới khi ấy dự án 16 đếm thiếu 17 toà.</text>
+      <text x="740" y="640" fill="#4f5d75" font-size="14" font-family="'Geist', sans-serif">Hàng DA8 hôm nay chưa giao.</text>
+
+      <!-- ─── CHÂN HÌNH ─── -->
+      <line x1="40" y1="696" x2="1160" y2="696" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="724" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI</text>
+      <rect x="140" y="712" width="24" height="16" rx="3" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="176" y="724" fill="#4f5d75" font-size="13" font-family="'Geist', sans-serif">nhánh khuyến nghị</text>
+      <text x="1160" y="724" fill="#4f5d75" font-size="12" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.08em">AC-2 · AC-7</text>
+    </svg>
+  </div>
+</body>
+</html>
