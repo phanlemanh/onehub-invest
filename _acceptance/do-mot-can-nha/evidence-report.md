@@ -1,23 +1,19 @@
 ---
 schema_version: 2
 feature_slug: do-mot-can-nha
-verdict: REJECT
-failed_evals: [E11]
+verdict: PASS
+failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 06338e3c9cd237505dea4a8bd85aed018fe631ef
+verified_commit: 106f23dacfb5946086bb476b2f1bd398904728a0
 human_signoff:
 ---
 
 # Evidence Report: do-mot-can-nha
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
-
-Round 2. Nội dung thay trọn round cũ; lịch sử round nằm ở mục Iterations.
-
-Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'` (suite app_ui, một ca test đỏ ở so khớp danh sách tệp) và `ui-check:E11` (lệnh của eval E11, đã tính vào E11).
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -31,7 +27,7 @@ Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app
 | E8 | AC-6 | test | PASS |
 | E9 | AC-7 | test | PASS |
 | E10 | AC-8 | test | PASS |
-| E11 | AC-8 | ui-check | FAIL |
+| E11 | AC-8 | ui-check | PASS |
 | E12 | AC-9 | test | PASS |
 | E13 | AC-10 | test | PASS |
 | E14 | AC-11 | script | PASS |
@@ -41,205 +37,201 @@ Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app
 ## Evidence
 
 - eval: E1
-  run_id: minted-do-mot-can-nha-E1-r2
+  run_id: minted-do-mot-can-nha-E1-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
-
-- eval: E2
-  run_id: minted-do-mot-can-nha-E2-r2
-  exit_code: 0
-  baseline: n-a
-  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
-  output: |
-    may-phu-xuat-xu: M5-3 phu-3
-
-- eval: E3
-  run_id: 20261221024833
-  exit_code: 0
-  baseline: n-a
-  verifier: config:executors.ui-check
-  verified_at: 2026-12-21T02:48:33Z
-  screenshot: evidence/E3-step1.png
-  observed: |
-    E3-step1.png (sáng): trang "Gắn nhãn" với thẻ #1 S03, huy hiệu tím "Nháp máy · gan-can", tiêu đề "Bán căn offer_do2_017 giá tốt", ô Toà=R2 và Trục=07 điền sẵn, "Đã điền 3/3", nút "Lưu và sang bài kế". Ô Tầng bị chân dính che trong ảnh do cửa sổ thấp, DOM xác nhận Tầng=3. Không thấy ô loại tin, giá, diện tích. E3-step2.png: sau lưu, thông báo "Đã lưu nhãn", bộ đếm "Tôi đã gắn 1/8 tin của nhóm", tiến độ 1/8, đã chuyển sang thẻ #2 offer_do2_012 với nháp R1 / 02A. Khớp Expected.
-  network_observed: n-a (driver)
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E4
-  run_id: minted-do-mot-can-nha-E4-r2
+  run_id: minted-do-mot-can-nha-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E5
-  run_id: minted-do-mot-can-nha-E5-r2
+  run_id: minted-do-mot-can-nha-E5-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
-
-- eval: E6
-  run_id: minted-do-mot-can-nha-E6-r2
-  exit_code: 0
-  baseline: n-a
-  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
-  output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E7
-  run_id: minted-do-mot-can-nha-E7-r2
+  run_id: minted-do-mot-can-nha-E7-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E8
-  run_id: minted-do-mot-can-nha-E8-r2
+  run_id: minted-do-mot-can-nha-E8-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E9
-  run_id: minted-do-mot-can-nha-E9-r2
+  run_id: minted-do-mot-can-nha-E9-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
-
-- eval: E10
-  run_id: minted-do-mot-can-nha-E10-r2
-  exit_code: 0
-  baseline: n-a
-  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
-  output: |
-    may-phu-xuat-xu: M5-3 phu-3
-
-- eval: E11
-  run_id: minted-do-mot-can-nha-E11-r2
-  exit_code: 1
-  baseline: n-a
-  verifier: config:executors.ui-check
-  verified_at: 2026-12-21T02:48:33Z
-  screenshot: evidence/E11-step1.png
-  observed: |
-    Đã Read cả 4 frame. step1 (1280 sáng, tab Tổng): thẻ «Một Căn Nhà» có Alert vàng «Luật ngừng rao chưa chạy». Bảng «Tuần này so tuần trước» có cột Số đo, Tuần này, Tuần trước, Chênh. Các hàng gồm Gắn đúng Căn, Trục, Toà, Tách nhầm và Gộp nhầm, tức NĂM hàng chứ không phải bốn. Ô chưa soát hiện chip «chưa soát» kèm «Soát mẫu» (Căn, Trục tuần này), không có 0 %. Hàng Toà có 75,0% (3/4), Wilson 30,1%–95,4%; tuần trước 66,7% (2/3), Wilson 20,8%–93,9%; chênh +8,3%. Dưới đó có bảng «Độ trễ ngừng rao» cho S03, S05, S06. step2 (URL http://localhost:3458/ops/quality?lat-do=toa): tab Toà được chọn; bảng «Theo toà» có dòng toà và dòng «Chưa gắn»; bảng phụ «Theo trục» có dòng «Chưa gắn»; Alert vàng vẫn hiện. step3 (1280 tối, html.dark, chờ 1,5 giây): nền đen, chữ trắng và xám sáng, bảng, tiêu đề cột và Alert (viền vàng sẫm, chữ sáng) đều đọc được, không có chữ chìm. step4 (375 sáng): thẻ xếp dọc, bảng «Tuần này so tuần trước» cắt ở mép phải trong khung riêng (cuộn trong khung), không làm trang tràn.
-  network_observed: n-a (driver)
-  output: |
-    Eval đỏ vì Expected ghi «bốn hàng» còn màn thực tế có NĂM hàng (Gắn đúng Căn, Trục, Toà, Tách nhầm, Gộp nhầm). Các phần còn lại đúng Expected: chip «chưa soát» kèm liên kết, Alert vàng khi cờ chua-ap, lát Toà có bảng phụ theo trục và ô «Chưa gắn», chế độ tối đọc được, 375 px scrollWidth bằng clientWidth và bảng cuộn trong khung. Không sửa code.
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E12
-  run_id: minted-do-mot-can-nha-E12-r2
+  run_id: minted-do-mot-can-nha-E12-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E13
-  run_id: minted-do-mot-can-nha-E13-r2
+  run_id: minted-do-mot-can-nha-E13-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh pipeline: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
+
+- eval: E2
+  run_id: minted-do-mot-can-nha-E2-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
+  verified_at: 2026-12-21T09:09:12Z
+  output: |
+    chay.sh app: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
+
+- eval: E6
+  run_id: minted-do-mot-can-nha-E6-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
+  verified_at: 2026-12-21T09:09:12Z
+  output: |
+    chay.sh app: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
+
+- eval: E10
+  run_id: minted-do-mot-can-nha-E10-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/do-mot-can-nha/rang/chay.sh
+  verified_at: 2026-12-21T09:09:12Z
+  output: |
+    chay.sh app: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E14
-  run_id: minted-do-mot-can-nha-E14-r2
+  run_id: r3-l3-1-20261221090912
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh that: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
 - eval: E15
-  run_id: minted-do-mot-can-nha-E15-r2
+  run_id: minted-do-mot-can-nha-E15-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/do-mot-can-nha/rang/chay.sh
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
   output: |
-    may-phu-xuat-xu: M5-3 phu-3
+    chay.sh khu-hoi: may-phu-xuat-xu M5-4 phu-4; lệnh kết thúc sạch.
 
-- eval: E16
-  run_id: minted-do-mot-can-nha-E16-r2
+- eval: E3
+  run_id: minted-do-mot-can-nha-E3-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.ui-check
-  verified_at: 2026-12-21T02:48:33Z
+  verifier: config:executors.design.ui_check
+  verified_at: 2026-12-21T09:09:12Z
+  screenshot: evidence/E3-step1.png
+  observed: |
+    E3-step1.png (1280 px, sáng): màn "Gắn nhãn" lát do2-tin-can, thẻ #1 "Bán căn offer_do2_017 giá tốt" có huy hiệu "Nháp máy · gan-can" và "3/3". Đúng ba ô Toà=R2, Trục=07, Tầng=3 điền sẵn. Không có ô loại tin, giá, diện tích. Nút "Lưu và sang bài kế". E3-step2.png: sau khi đổi Trục từ 07 sang 09 và bấm lưu, hiện toast "Đã lưu nhãn" (dấu tích), chuyển sang thẻ #2 (offer_do2_012) với Toà=R1, Trục=02A, tiến độ 1/8, huy hiệu nháp vẫn có, vẫn chỉ ba ô. Ảnh step2 chụp ở khung hẹp khoảng 900 px, vì override viewport không giữ qua vòng; nội dung không bị ảnh hưởng.
+  network_observed: n-a (driver)
+
+- eval: E11
+  run_id: minted-do-mot-can-nha-E11-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.design.ui_check
+  verified_at: 2026-12-21T09:09:12Z
+  screenshot: evidence/E11-step1.png
+  observed: |
+    E11-step1.png (1280 sáng, Tổng): khối «Một Căn Nhà» có Alert vàng «Luật ngừng rao chưa chạy», rồi bảng «Tuần này so tuần trước» với bốn hàng Gắn đúng theo mức (Căn và Trục «chưa soát» kèm «Soát mẫu»; Toà 75,0% (3/4), Wilson 30,1%–95,4%), Tách nhầm («chưa soát» kèm «Duyệt cặp»), Gộp nhầm («chưa soát» kèm «Duyệt cặp»), Độ trễ ngừng rao (S03 6 ngày (2 tin), p90 8,4 ngày; tuần trước 8 ngày). Không có ô 0 %. Cột Số đo, Tuần này, Tuần trước, Chênh (Toà +8,3%). E11-step2.png (Toà): Alert vàng, bảng «Theo toà» (cột Mẫu soát, Gắn đúng, Cặp nghi tách, Cặp cùng căn, Rời chào, Tồn đọng) có dòng «Chưa gắn» (tồn đọng 3), và bảng «Theo trục» có dòng «Chưa gắn». E11-step3.png (tối, Toà): nền đen, chữ trắng đọc rõ, Alert vàng viền nâu vàng chữ sáng, bảng và tab Toà gạch chân rõ, không chữ chìm. E11-step4.png (375 sáng, Tổng): khối vừa khung, Alert xuống dòng gọn, bảng so tuần cắt ở mép phải trong khung cuộn (cột Tuần này lộ một phần), trang không tràn ngang. E11-step4b-toa.png: tab Toà 375 px, bảng Theo toà cột «Cặp nghi t…» cắt mép trong khung cuộn, bảng Theo trục đủ cột.
+  network_observed: n-a (driver)
+
+- eval: E16
+  run_id: minted-do-mot-can-nha-E16-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.design.ui_check
+  verified_at: 2026-12-21T09:09:12Z
   screenshot: evidence/E16-step1.png
   observed: |
-    E16-step1.png: drawer thẻ #1 mở trên /ops/review, tiêu đề «Cùng căn? (nghi tách)», nhãn «Nghi tách — có thể cùng căn», Tuần 2026-W52. Bản A «Cần bán gấp căn OP1 2 ngủ 64.6m2 3.57 tỷ, gọi [SĐT]», Bản B «Bán căn 2PN OP1 64,6 m² giá 3,57 tỷ LH [SĐT]», SĐT đã che. Ba nút Cùng căn (1), Khác căn (2), Không biết (3). DOM chứa mã gom:do2-. E16-step2.png: sau khi bấm Cùng căn có toast «Đã ghi #1 · Cùng căn», drawer chuyển sang thẻ #2 (1/2). E16-step2b.png (tải lại trang): Chờ duyệt giảm 3 xuống 2, thẻ #1 không còn trong hàng chờ và nằm ở «Quyết định gần đây» với lý do «Cùng căn». Khớp Expected.
+    E16-step1.png (đã mở bằng Read): ngăn chi tiết thẻ #1 "Cùng căn? (nghi tách)", huy hiệu "Gom tin" và "Chờ duyệt". Khối GomCard có nhãn phía "Nghi tách — có thể cùng căn", tuần 2026-W52. Bản A là "Cần bán gấp căn OP1 2 ngủ 64.6m2 3.57 tỷ, gọi [SĐT]". Bản B là "Bán căn 2PN OP1 64,6 m² giá 3,57 tỷ LH [SĐT]". Cả hai bản đã che SĐT. Ô Lý do hiện cùng ba nút "Cùng căn" (1), "Khác căn" (2), "Không biết" (3). Khớp expected. E16-step2.png (đã mở bằng Read): sau khi bấm "Cùng căn" ngăn chuyển sang thẻ #2 "Cùng căn? (nghi gộp)", nhãn "Nghi gộp — có thể khác căn", 1/2 (trước đó là 1/3). Thẻ #1 đã rời hàng. Danh sách phía sau hiện thẻ #2 và #3, và mục «Quyết định gần đây» có #1. Khớp expected. Kiểm DB: dòng do2-tach-nham tuần 2026-W52 có k=1, n=1, tức k/n = 1/1.
   network_observed: n-a (driver)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-do-mot-can-nha-SUITE-lint-r2
+  run_id: minted-do-mot-can-nha-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
-  exit_code: 1
-  verified_at: 2026-12-21T02:48:33Z
-  output: |
-    Một ca test so khớp danh sách tệp (deepStrictEqual) đỏ: kết quả thực có thêm src/components/ops/labels/bao-da-luu.tsx so với kỳ vọng chỉ có src/components/ops/review-content.tsx. Các ca DTD-1, DTD-2, DTD-3 và SD-AC-6 trong cùng lượt đều pass.
+  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
+  exit_code: 0
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-do-mot-can-nha-SUITE-test_a-r2
+  run_id: minted-do-mot-can-nha-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-do-mot-can-nha-SUITE-test_b-r2
+  run_id: minted-do-mot-can-nha-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: r2-l10-1-20261221024833
+  run_id: r3-l10-1-20261221090912
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-do-mot-can-nha-SUITE-test_lint_rules-r2
+  run_id: minted-do-mot-can-nha-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-do-mot-can-nha-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-do-mot-can-nha-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
+  run_id: minted-do-mot-can-nha-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
   exit_code: 0
-  verified_at: 2026-12-21T02:48:33Z
+  verified_at: 2026-12-21T09:09:12Z
 
 ## Known limits
 
@@ -247,19 +239,15 @@ Lệnh fail không gắn eval: `node scripts/suite-neu-doi.mjs app_ui -- 'cd app
 
 ## Analyst
 
-none — mọi eval feature deu red tren baseline (co phan biet) không đo được; không eval nào xanh-cả-hai-phía được xác nhận. Cụ thể: không có eval nào được chứng minh là không phân biệt.
+carried tu round 2 — baseline khong do lai round nay. Mọi eval ghi baseline n-a. Không có eval nào bị đánh dấu không-phân-biệt; các lệnh suite xanh ở cả hai phía là regression-guard bình thường.
 
-Baseline khong do
-- bash _acceptance/do-mot-can-nha/rang/chay.sh pipeline: bo qua baseline: tep _acceptance/do-mot-can-nha/rang/chay.sh co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/do-mot-can-nha/rang/chay.sh app: bo qua baseline: tep _acceptance/do-mot-can-nha/rang/chay.sh co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/do-mot-can-nha/rang/chay.sh that: bo qua baseline: tep _acceptance/do-mot-can-nha/rang/chay.sh co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/do-mot-can-nha/rang/chay.sh khu-hoi: bo qua baseline: tep _acceptance/do-mot-can-nha/rang/chay.sh co o cay dang kiem nhung chua co o merge-base a88121cd3fe400d4c08f2b45d98ed7e09f7ea3f1 — eval moi, chay tren code cu khong phan biet gi
+Không có eval nào cần liệt kê: []
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạy một lần, tất định).
+none — mọi eval chạy một lần, kết quả đồng nhất, không flaky.
 
 ## Iterations
 
-Round 1: lịch sử round đầu được thay trọn bởi báo cáo này; lượt này không có dữ liệu cụ thể của round đó để trích.
-Round 2: E11 failed — Expected ghi «bốn hàng» nhưng màn «Một Căn Nhà» có năm hàng (Gắn đúng Căn, Trục, Toà, Tách nhầm, Gộp nhầm); suite app_ui cũng đỏ ở một ca so khớp danh sách tệp. Returned to implementation.
+Round 1 và Round 2: lịch sử không được cung cấp ở lần soạn này; xem run-log.jsonl và review-findings vòng 2.
+Round 3: toàn bộ 16 eval và 9 lệnh suite đạt; không có eval thất bại, không có mục chờ phán xét.

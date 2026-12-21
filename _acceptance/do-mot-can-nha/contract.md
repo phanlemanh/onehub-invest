@@ -5,7 +5,7 @@ slug: do-mot-can-nha
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, script]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-20-do-mot-can-nha-design.md
@@ -117,3 +117,20 @@ Ngưỡng SỐNG của `opportunity.md`:
 - Mẫu soát là «máy nháp, Mạnh feedback» theo ghi chú hàng: người thấy giá trị máy gắn — tỉ lệ đo độ đồng ý của người với máy,
   không phải gắn mù. Trần 8 tin mỗi ngày giữ thời gian soát quanh 5 phút.
 - Hôm nay mọi tin gắn căn, trục, toà là S03; S05, S06 vào mẫu khi danh bạ gắn tới chúng, không cần sửa DO2.
+- Ngoài-1 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Các ca kiểm DO2 chỉ chạy khi người gọi tay. Nếu sau này ai đó sửa nhầm phần đo, hệ thống tự kiểm vẫn báo xanh. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Hai nơi cùng che số điện thoại bằng hai bản luật chép riêng. Nếu một bản được vá mà bản kia không, số điện thoại dạng mới có thể lọt vào thẻ duyệt của người vận hành. — `pipeline/do-mot-can-nha.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi chỉ có vài mẫu, trang vẫn hiện phần trăm và mức chênh như thể đáng tin, trong khi hai khối khác cùng trang đánh dấu «ít mẫu». — `app/src/components/ops/quality/mot-can-nha-bang.tsx`
+- Ngoài-5 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Trên màn Gắn nhãn, huy hiệu hiện «Nháp máy · gan-can» với mã kỹ thuật thay vì chữ tiếng Việt. — `pipeline/do-mot-can-nha.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi bộ đọc bài được sửa và loại nhiều bài cũ, màn có thể báo độ trễ ngừng rao tăng vọt dù không người bán nào gỡ tin. — `pipeline/do-mot-can-nha.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu một người đăng tên đúng là «Nhâm» có tin trong mẫu, số Một Căn Nhà của cả ngày đó sẽ không được ghi và lặp lại mỗi đêm cho tới khi tin ấy rời mẫu. — `pipeline/do-mot-can-nha.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Một số phép kiểm chia lát cho Gộp nhầm và rời chào chỉ chạy trên dữ liệu rỗng, nên chưa chứng minh được chúng chia đúng. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Bộ kiểm chưa chứng minh được thứ tự chọn mẫu cho mức trục và toà; nếu chọn sai thứ tự, mẫu soát vẫn có số lượng đúng. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-13 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Bộ kiểm chỉ xem trục và tầng nháp có dạng hợp lệ, chưa chứng minh chúng đúng là của tin trên thẻ. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-14 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép đếm chuỗi ngày liên tiếp được thử trên dòng «chưa soát» dựng tay, nên nếu cách ghi thật đổi, phép đếm có thể sai mà không ai biết. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-15 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chế độ chạy thử chưa được chứng minh bằng cách chạy lệnh thật, nên nếu sau này lỡ ghi dữ liệu thì bộ kiểm không bắt được. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-16 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chưa có phép kiểm chạy thật cho trường hợp tải số bị lỗi, nên thông báo lỗi kèm nút Thử lại chưa được chứng minh hiện đúng. — `app/tests/mot-can-nha-quality.test.tsx`
+- Ngoài-17 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu phần ghi số đổi tên một ô số, màn Một Căn Nhà có thể hiện dấu «—» mà không bộ kiểm nào báo. — `app/tests/mot-can-nha-quality.test.tsx`
+- Ngoài-18 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nháp máy trên màn Gắn nhãn chưa được thử bằng nháp do pipeline thật ghi, nên nếu hai bên lệch khuôn thì ô nháp có thể trống. — `app/tests/mot-can-nha-quality.test.tsx`
+- Ngoài-19 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép đo tin rời chào được thử trên dòng luật dựng tay, chưa trên dòng luật thật ghi ra, nên nếu khuôn đổi thì số rời chào có thể sai. — `_acceptance/do-mot-can-nha/rang/fixture.mjs`
+- Ngoài-20 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Lời hứa «không đụng vào dữ liệu danh bạ» chưa được chứng minh đầy đủ cho mọi bảng; hiện không có ghi nào thật. — `pipeline/do-mot-can-nha.test.mjs`
+- Ngoài-21 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chưa chứng minh được rằng bộ chặn thực sự bắt được tên người đăng hay tên nguồn thật nếu chúng lọt vào, dù hiện không thấy lọt. — `pipeline/do-mot-can-nha.test.mjs`
