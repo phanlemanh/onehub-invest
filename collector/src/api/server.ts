@@ -298,7 +298,7 @@ export async function createAgentServer(opts: AgentServerOptions) {
     if (nguonZc7 && opts.stateDir) {
       lanThuChain[nguonZc7] = (lanThuChain[nguonZc7] ?? Promise.resolve())
         .then(async () => {
-          await ghiLanThu(opts.stateDir!, nguonZc7, { tinMoi: accepted, tinTrung: duplicates, snapshotId: null });
+          await ghiLanThu(opts.stateDir!, nguonZc7, { tinMoi: accepted, tinTrung: duplicates });
         })
         .catch((err: unknown) => {
           (opts.log ?? console.log)(

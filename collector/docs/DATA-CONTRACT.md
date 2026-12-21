@@ -356,38 +356,45 @@ Luật đọc (bên nạp):
 4. Thu nhiều đêm thì mỗi đêm một snapshot mới (một dự án thu lại ở snapshot sau là dòng mới);
    chọn bản mới nhất theo `captured_at` là việc của bước đọc stg.
 
-## Tín hiệu vận hành `lan-thu-gan-nhat` (schemaVersion 1) — ZC7
+## Tín hiệu vận hành `lan-thu-gan-nhat` (schemaVersion 2) — ZC7
 
-Máy thu ghi mốc **lần thu gần nhất của từng nguồn** (ZC7, claudedp-1712-6) — kể cả lần thu
-không có bài mới (spool rỗng / Apify trả 0 bài / lô POST toàn tin trùng). Mục đích: chỉ tiêu
+Máy thu ghi mốc **lần thu gần nhất của từng nguồn** (ZC7, claudedp-1712-6; mở lại cùng vòng) —
+kể cả lần kiểm không có bài mới (lô POST toàn tin trùng / beat từ nhịp tim). Mục đích: chỉ tiêu
 «lần thu gần nhất» đọc được từ đĩa máy thu, không hỏi DB, không hỏi log.
 
 - **Tệp**: `stateDir/lan-thu-gan-nhat__<MÃ nguồn>.json` (vd `lan-thu-gan-nhat__S03.json`) —
   nằm trong stateDir của collector API (cùng chỗ `agent-seen.json`), **không** thuộc raw
   snapshot, **không** sync cloud, **không** đụng `stg_*`.
-- **Khuôn** (schemaVersion 1):
+- **Khuôn** (schemaVersion 2 — phân biệt HAI thứ: lần kiểm gần nhất và lần cuối CÓ tin mới):
   ```jsonc
   {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "nguon": "S03",                    // CHỈ MÃ nguồn (S03/S05…) — không tên thật (tầng A)
-    "moc": "2026-12-17T01:00:00.000Z", // mốc ISO của lượt thu vừa xong
-    "tinMoi": 12,                      // tin mới nhận trong lượt (0 = lượt không bài mới)
-    "tinTrung": 3,                     // tin trùng bị dedup bỏ trong lượt
-    "snapshotId": "…|null"             // null khi 0 tin mới (không ghi snapshot rỗng)
+    "moc": "2026-12-21T01:00:00.000Z", // mốc ISO của lần KIỂM gần nhất (mọi POST hợp lệ, kể cả beat 0 tin)
+    "tinMoi": 12,                      // tin mới của lần CÓ TIN gần nhất (giữ nguyên khi lần kiểm không có tin mới)
+    "tinTrung": 3,                     // tin trùng của lần CÓ TIN gần nhất
+    "mocCoTin": "…|null"               // giờ ISO của lần CÓ TIN gần nhất (null khi chưa từng có);
+                                       // beat/lô toàn trùng chỉ nhích `moc`, KHÔNG đụng ba trường còn lại
   }
   ```
+  (v1 có `snapshotId` — bỏ ở v2: snapshot zalo-agent gộp tin nhiều nguồn, không gán nguồn
+  riêng được; bản v1 đọc về là null — chưa có dữ liệu thật trên máy.)
 - **Điểm ghi**: collector API ghi ngay khi nhận một POST `/agent-report` hợp lệ của nguồn
   theo dõi (agent_id `openclaw-hook` → S03, `apify-facebook` → S05) — qua module
   `collector/src/core/lan-thu.ts` (`ghiLanThu`/`docLanThu`, hằng `NGUON_THEO_AGENT`);
   fire-and-forget, hàng đợi tuần tự per nguồn (mốc cùng nguồn không đảo thứ tự), lỗi ghi
   chỉ ra log — tín hiệu hỏng không che mất tin. Ghi atom (tệp tạm + rename).
-- **Beat lượt-rỗng**: nguồn chạy lượt không có bài mới phải vẫn gọi để mốc nhích. Khuôn beat:
+- **Beat lượt-rỗng**: nguồn kiểm mà không có bài mới phải vẫn gọi để mốc nhích. Khuôn beat:
   POST `/agent-report` với `messages: []` (mảng rỗng — server nhận, không buffer gì, chỉ ghi
-  mốc). Hook Zalo (collector/openclaw/handler.js): khi xả spool mà spool rỗng/chưa có thư mục
-  → beat với `group: "lan-thu-beat"`; nguồn S05: bộ thu Apify khi 0 bài vẫn POST beat (BT13
-  làm khi nhận tệp — ZC7 không chạm tệp đó).
+  mốc). Người gửi beat S03 là **script nhịp tim** `collector/scripts/zalo-heartbeat.sh`
+  (lịch 15 phút, plist có sẵn): chỉ gửi khi MỌI tài khoản đang nối — mất nối hay không đọc
+  được trạng thái thì không gửi; POST hỏng (collector không lên) im lặng, không làm hỏng
+  nhịp tim; chỉ POST tới collector API tại máy. Nguồn S05: bộ thu Apify khi 0 bài vẫn POST
+  beat (BT13 làm khi nhận tệp — ZC7 không chạm tệp đó). Hook Zalo KHÔNG gửi beat (mở lại
+  1712-6: beat trong hook chỉ chạy khi có tin mới — mất đúng lúc cần tín hiệu, và mỗi tin
+  kéo thêm một POST rỗng).
 - **SchemaVersion của manifest snapshot KHÔNG đổi** — tín hiệu là tệp vận hành riêng, snapshot
-  bất biến giữ nguyên khuôn. Bản ghi này là schemaVersion 1 của tệp tín hiệu.
+  bất biến giữ nguyên khuôn. Bản ghi này là schemaVersion 2 của tệp tín hiệu.
 
 ## Lịch sử phiên bản
 
