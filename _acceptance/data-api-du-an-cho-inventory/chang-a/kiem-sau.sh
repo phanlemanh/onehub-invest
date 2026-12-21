@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 # PB41 chặng A, bước A2b: hỏi khoá thật (không hiện chữ), chụp mã dự án, đo các đường danh bạ. Chạy trên Mac mini:
-#   bash kiem-sau.sh [địa chỉ, mặc định https://vnre.io]
+#   bash kiem-sau.sh [địa chỉ, mặc định https://vnre.io] [--chang-b]
+# --chang-b (ap.md bước B4): thêm phép so số của API với sổ máy thu và tra mọi mã đã chụp ở ~/.local/share/onehub/pb41.
 # Chỉ đọc. Khoá chỉ sống trong tiến trình này, không in, không ghi tệp. Thoát 0 khi cả hai phép kiểm đạt.
 set -u
+CHANG_B=0
+[ "${!#}" = --chang-b ] && { CHANG_B=1; set -- "${@:1:$#-1}"; }
 BASE="${1:-https://vnre.io}"
+THEM=()
+if [ "$CHANG_B" = 1 ]; then
+  export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
+  THEM=(--so-du-an --ma-da-giao "$HOME"/.local/share/onehub/pb41/ma-da-giao-*.json)
+fi
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
 printf 'Dán khoá thật (vnre_live_…) rồi bấm Enter — chữ không hiện ra: '
 IFS= read -rs VNRE_KHOA_DO; echo
@@ -20,6 +28,6 @@ export MA_NGUON_THU
 ma=0
 node "$GOC/_acceptance/data-api-du-an-cho-inventory/chang-a/chup-ma.mjs" --base "$BASE" --dich 706 || ma=1
 echo "—"
-node "$GOC/pipeline/scripts/do-danh-ba-cloud.mjs" --base "$BASE" || ma=1
+node "$GOC/pipeline/scripts/do-danh-ba-cloud.mjs" --base "$BASE" ${THEM[@]+"${THEM[@]}"} || ma=1
 [ "$ma" = 0 ] && echo "XONG: đạt cả hai phép kiểm" || echo "CHƯA ĐẠT: gửi các dòng trên cho phiên PB41"
 exit "$ma"

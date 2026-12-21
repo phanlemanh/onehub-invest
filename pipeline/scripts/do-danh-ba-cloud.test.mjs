@@ -6,11 +6,15 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 
 import pg from "pg";
 
+import { lamTuoiSoDuAn } from "../lam-tuoi-so-du-an.mjs";
 import { apDanhBaCloud, lamTuoiTheoToa } from "../lib/ap-danh-ba-cloud.mjs";
 import { doDanhBa } from "./do-danh-ba-cloud.mjs";
 
@@ -35,6 +39,9 @@ function urlCoKhoa(url) {
 }
 
 const ban = [];
+const tam = mkdtempSync(join(tmpdir(), "pb41-do-"));
+const tepMa = (ten, ds) => { const t = join(tam, ten); writeFileSync(t, JSON.stringify(ds)); return t; };
+let duAnId;
 /** Chạy data-api thật (src/index.ts) trên một cổng; trả base URL khi /health trả 200. */
 async function chayDataApi(cong, coKhoa) {
   const env = { ...process.env, PORT: String(cong), NODE_ENV: "test", DATA_API_AUTH: "off", DATABASE_URL: urlCoKhoa(url0) };
@@ -70,7 +77,7 @@ before(async () => {
   await apDanhBaCloud(url0);
   await c.connect();
   await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'submarket', $2, 'vn')`, [PHUONG, `DN4O Phường ${HAT}`]);
-  const duAnId = Number((await c.query(
+  duAnId = Number((await c.query(
     `INSERT INTO asset_nodes (node_type, name, slug, catalog_tier, area_ids) VALUES ('project', $1, $2, 'xac_minh', ARRAY[$3]) RETURNING id`,
     [DU_AN, `dn4o-du-an-${HAT}`, PHUONG])).rows[0].id);
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier) VALUES ($1, $2, $3, 'VN-HN', 'xac_minh')`,
@@ -80,10 +87,16 @@ before(async () => {
   await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source, first_seen) VALUES ($1, 'ma_nguon', $2, 'S16', now())`, [C1, MA_CAN]);
   // DN8: sau 175 bản chiếu là bảng tĩnh — làm tươi dòng của toà, nút vừa cấy (lượt trọn ~10 phút trên bản chép máy thu).
   await lamTuoiTheoToa(c, [T1], [`node:${duAnId}`]);
+  // PB41: /v1/projects đọc sổ dự án — áp 180 khi DB lượt chưa có rồi làm tươi sổ.
+  if (!(await c.query("SELECT to_regclass('public.registry_projects') AS v")).rows[0].v) {
+    await c.query(readFileSync(`${ROOT}db/migrations/180_so_du_an_cong_khai.sql`, "utf8"));
+  }
+  assert.equal((await lamTuoiSoDuAn({ client: c, neuCuGiay: 0 })).ket, "da-lam-tuoi", "PB41 tiền đề: sổ dự án phải làm tươi được");
 });
 
 after(async () => {
   for (const p of ban) p.kill("SIGTERM");
+  rmSync(tam, { recursive: true, force: true });
   if (c) await c.end().catch(() => {});
 });
 
@@ -122,4 +135,60 @@ test("DN4-AC-10/do-ma-thoat: 401, 404, 500, lỗi mạng, không dự án có to
   for (const m of [401, 404, 500, "mang"]) assert.equal((await chay(fetchTheo(m))).ma, 1, `DN4-AC-10 ${m} phải thoát 1`);
   assert.equal((await chay(fetchTheo(200, { boToa: true }))).ma, 1, "DN4-AC-10 không dự án có toà phải thoát 1");
   assert.equal((await chay(fetchTheo(200), { demDb: true, dbUrl: undefined })).ma, 1, "DN4-AC-10 --dem-db thiếu DATABASE_URL phải thoát 1");
+});
+
+// ── PB41 AC-10 (E15): số dự án của API cạnh sổ, và mã đã giao ra ──
+const dongSo = async (dk = "true") => Number((await c.query(`SELECT count(*) AS n FROM registry_projects WHERE ${dk}`)).rows[0].n);
+
+test("PB41-kiem-sau/dat: in số active, số phần đổi cạnh sổ, 0 mã mất, thoát 0", { skip: !LUOT && "cần DB lượt oneinvest_suite_*" }, async () => {
+  const base = await chayDataApi(45000 + (Number(HAT) % 2000), true);
+  const r = chayDo(base, ["--mau-du-an", DU_AN, "--so-du-an", "--ma-da-giao", tepMa("a.json", [duAnId]), tepMa("b.json", [duAnId])]);
+  const a = await dongSo("status = 'active'"), t = await dongSo();
+  assert.equal(r.ma, 0, `PB41 lệnh kiểm thoát ${r.ma}:\n${r.ra}${r.loi}`);
+  for (const d of [`du-an active ${a} · sổ ${a}`, `phan-doi ${t} · sổ ${t}`, "ma-mat 0"]) assert.ok(r.ra.split("\n").includes(d), `PB41 thiếu dòng «${d}»:\n${r.ra}`);
+
+  // Sổ thêm một dòng mà API (đang giữ bản đọc trước) chưa có → thoát 1, in cả hai số.
+  const la = 2_000_900_000 + Number(HAT);
+  await c.query(`INSERT INTO danh_ba_so_du_an (project_node_id, name, slug, building_count, unit_count, status, modified_at) VALUES ($1, $2, $3, 0, 0, 'active', now())`,
+    [la, `PB41 Dự án thêm ${HAT}`, `pb41-them-${HAT}`]);
+  try {
+    const l = chayDo(base, ["--mau-du-an", DU_AN, "--so-du-an"]);
+    assert.equal(l.ma, 1, `PB41 sổ lệch API phải thoát 1:\n${l.ra}`);
+    assert.ok(l.ra.includes(`du-an active ${a} · sổ ${a + 1}`) && l.ra.includes(`phan-doi ${t} · sổ ${t + 1}`), `PB41 phải in hai số lệch:\n${l.ra}`);
+  } finally {
+    await c.query("DELETE FROM danh_ba_so_du_an WHERE project_node_id = $1", [la]);
+  }
+
+  const m = chayDo(base, ["--mau-du-an", DU_AN, "--ma-da-giao", tepMa("c.json", [duAnId, la])]);
+  assert.equal(m.ma, 1, `PB41 mã mất phải thoát 1:\n${m.ra}`);
+  assert.ok(m.ra.split("\n").includes("ma-mat 1"), `PB41 thiếu dòng «ma-mat 1»:\n${m.ra}`);
+});
+
+test("PB41-kiem-sau/503: danh bạ đóng → DIRECTORY_UNAVAILABLE, thoát 1", { skip: !LUOT && "cần DB lượt oneinvest_suite_*" }, async () => {
+  const base = await chayDataApi(47000 + (Number(HAT) % 2000), false);
+  const r = chayDo(base, ["--so-du-an", "--ma-da-giao", tepMa("d.json", [duAnId])]);
+  assert.equal(r.ma, 1);
+  assert.match(r.ra, /^phan-doi 503 - DIRECTORY_UNAVAILABLE$/m, r.ra);
+  assert.doesNotMatch(r.ra, /^ma-mat 0$/m, "PB41 API đóng thì không được báo 0 mã mất");
+});
+
+// Không cần DB: fetch giả. Mã có trong phần đổi (kể cả đã gộp, đã ngừng) là còn; vắng thì tra riêng, chỉ NOT_FOUND mới là mất.
+test("PB41-kiem-sau/ma-da-giao: đọc hết trang, tra riêng mã vắng, MERGED không tính là mất", async () => {
+  const cac = Array.from({ length: 150 }, (_, i) => ({ projectId: i + 1, buildingCount: 1, universalPropertyId: "u" }));
+  const goi = [];
+  const fetchFn = async (url) => {
+    const u = new URL(url);
+    goi.push(u.pathname + u.search);
+    const mot = /^\/v1\/projects\/(\d+)$/.exec(u.pathname);
+    if (mot) return { status: 404, json: async () => ({ error: { code: mot[1] === "900" ? "MERGED" : "NOT_FOUND" } }) };
+    const o = Number(u.searchParams.get("offset") ?? 0);
+    return { status: 200, json: async () => ({ data: cac.slice(o, o + Number(u.searchParams.get("limit") ?? 50)), meta: { total: 150 } }) };
+  };
+  const chay = (maDaGiao) => doDanhBa({ base: "http://gia", fetchFn, maDaGiao });
+  const du = await chay([1, 150, 900]);
+  assert.deepEqual([du.ma, du.dong.includes("ma-mat 0")], [0, true], du.dong.join("\n"));
+  assert.equal(goi.filter((g) => /projects\/\d/.test(g)).length, 1, "PB41 chỉ tra riêng mã vắng khỏi danh sách");
+  const mat = await chay([1, 901, 902]);
+  assert.deepEqual([mat.ma, mat.dong.includes("ma-mat 2")], [1, true], mat.dong.join("\n"));
+  assert.equal((await chay([])).ma, 1, "PB41 tệp mã rỗng không được coi là đạt");
 });

@@ -33,6 +33,9 @@ case "$CHE_DO" in
     cd ..
     chay_ca '.' 1 scripts/data-api-ten-nguon.test.mjs
     node _acceptance/data-api-du-an-cho-inventory/chang-a/thu-nang-db.mjs ;;
+  lenh-kiem-sau)
+    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41h --chay bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh lenh-kiem-sau trong; fi
+    chay_ca '^(PB41-kiem-sau|DN4-AC-10)' 6 pipeline/scripts/do-danh-ba-cloud.test.mjs ;;
   so-du-an-db)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41a --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-db trong; fi
     chay_ca '^PB41-so-du-an-db/' 10 pipeline/tests/so-du-an.itest.mjs ;;

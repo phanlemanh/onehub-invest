@@ -102,6 +102,9 @@ bash ~/dev/onehub-invest/.claude/worktrees/pb41-tim-du-an-7b900a/_acceptance/dat
 
 Cùng lệnh ấy đo luôn các đường toà bằng `do-danh-ba-cloud.mjs`: đạt khi các đường đều `200`, dòng cuối là `XONG`.
 
+**Đã làm 21/12, 15:13 UTC** (Mạnh chạy): 706 mã khác nhau trên tổng 706; khoá danh bạ khớp máy thu (`400 SOURCE_CODE_NOT_ACCEPTED`); các đường
+toà trả 200. Tệp chụp: `~/.local/share/onehub/pb41/ma-da-giao-20261221T151340Z.json`.
+
 ## A3 — Nâng DB bản mẫu
 
 Lệnh dựng có sẵn không làm được: DB đã mang dấu mẫu thì nó không ghi lại. Xoá DB dựng mới thì mất khoá thử đã cấp. Vì vậy có lệnh
