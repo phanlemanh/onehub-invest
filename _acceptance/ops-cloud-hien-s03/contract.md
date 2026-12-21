@@ -5,9 +5,9 @@ slug: ops-cloud-hien-s03
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-ops-cloud-hien-s03-design.md
 lo_trinh_ma: VH3
 ---
