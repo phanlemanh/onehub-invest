@@ -57,7 +57,7 @@ View `job_runs` cho một dòng mỗi lượt: `job`, `source_code`, `run_key`, 
 | `status` | Khi nào |
 |---|---|
 | `failed` | có bước mã khác 0 (kể cả khi lượt còn bị cắt sau đó) |
-| `ok` | không bước nào hỏng, và số bước đã khai có mặt bằng `steps_expected` |
+| `ok` | không bước nào hỏng, và số bước đã khai có mặt bằng `steps_expected` của dòng đầu lượt |
 | `incomplete` | không bước nào hỏng nhưng thiếu bước, và job ấy đã có lượt sau hoặc bước cuối xong quá 2 giờ |
 | `open` | thiếu bước, là lượt mới nhất, bước cuối xong chưa quá 2 giờ (hoặc dòng cũ không có giờ): coi là đang chạy |
 
@@ -85,7 +85,7 @@ Câu «lượt nào hỏng ở bước nào»: `SELECT * FROM job_runs WHERE sta
   giờ gần như luôn khác nhau; dòng cũ giống hệt nhau qua nhiều ngày thì `repeat_no` tách chúng. Khoá không dựa vào vị trí, nên cắt hay
   thay log không sinh dòng trùng, và hai dòng cùng bước cùng giây khác mã là hai dòng.
 - **Lượt:** lượt đang mở là lượt của dòng nạp sau cùng của job, đọc từ sổ. Dòng mới mở lượt mới khi `step_no` không lớn hơn `step_no`
-  trước nó trong lượt đang mở; bước lạ nối vào lượt đang mở. Cắt log giữa một lượt không làm lượt ấy tách đôi. Giới hạn: tệp bọc thêm
+  trước nó trong lượt đang mở, hoặc khi nó bắt đầu muộn hơn lúc dòng trước xong quá 2 giờ (thêm ở bước kế hoạch, sau bản soát độc lập); bước lạ nối vào lượt đang mở. Cắt log giữa một lượt không làm lượt ấy tách đôi. Giới hạn: tệp bọc thêm
   một bước ở ĐẦU chuỗi mà chưa khai thì dòng ấy bị nối nhầm vào lượt trước. CI chặn trước khi gộp: phép so chuỗi bước (AC-7) nằm ở
   `pipeline/scripts/so-luot-chay-thuan.test.mjs`, tệp mà `npm test` của pipeline chạy.
 - `run_key` là giờ bắt đầu của bước đầu lượt (hoặc `log:<vị trí>` khi không có giờ), thêm `#2`, `#3` khi đã có lượt khác cùng giờ ấy.
