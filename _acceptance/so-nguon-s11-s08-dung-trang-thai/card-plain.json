@@ -14,8 +14,8 @@
    "p": "Sẽ cho thẻ S08 số lần thu, giờ và số dòng khớp câu đếm riêng trên bản chép dữ liệu thật. Thẻ S07 thành tạm dừng, số giữ nguyên. Các thẻ khác không đổi."
   },
   {
-   "id": "AC-4",
-   "p": "Sẽ chỉ bớt đúng S07 khỏi lưới độ tươi và khỏi ô «quá hạn» của báo cáo ngày. Nguồn khác không đổi."
+   "id": "AC-5",
+   "p": "Sẽ hết dòng S07 và S11 khi đo độ tươi. S16 vẫn báo đỏ vì quá hạn thật."
   },
   {
    "id": "AC-6",
@@ -40,8 +40,8 @@
  ],
  "wont_do": [
   {
-   "id": "AC-5",
-   "p": "Sẽ KHÔNG còn dòng S07 hay S11 khi đo độ tươi. S16 vẫn báo đỏ vì quá hạn thật."
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG đụng độ tươi của nguồn khác. Báo cáo ngày chỉ bớt đúng S07 ở ô «quá hạn», không đỏ thêm mục nào."
   },
   {
    "id": "OOS-1",
