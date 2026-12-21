@@ -216,7 +216,7 @@ thì lượt chấm kế của mọi nhánh mất quyền mang kết quả sang.
 | `lo_trinh.chan` | `true` | thêm hàng vào `lo-trinh.json`, hay đổi `false` |
 | `known_limits.ledger` | `_acceptance/so-gioi-han.tsv`, mở bằng dòng đầu cột, chưa nạp giới hạn của hồ sơ cũ | xoá khối |
 | `production.nhanh` | `main` (căn cứ `docs/ops/runtime-map.md`) | xoá khối |
-| `tro_ly_quyet_dinh.mac_ky` và tám ngưỡng | mặc định của kit; `nguoi_quyet` là Mạnh; `khong_bao_gio` là 35 vùng mã | `mac_ky: false` |
+| `tro_ly_quyet_dinh.mac_ky` và tám ngưỡng | mặc định của kit; `nguoi_quyet` là Mạnh; `khong_bao_gio` là 36 vùng mã | `mac_ky: false` |
 | `route_out_of_contract`, `red_on_base` | tên mới của `ngoai_n_tu_dinh_tuyen`, `do_san_tren_nen`, giữ `true` | — |
 
 Hai điều còn thiếu của mặc-ký, chấp nhận lúc bật: kit 3.10.0 chưa coi `**/*.sql` là chồng `db/**` (nên `khong_bao_gio` viết bằng
