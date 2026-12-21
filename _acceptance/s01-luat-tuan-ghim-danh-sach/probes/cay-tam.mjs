@@ -40,4 +40,7 @@ export function bienDichVaChay(t) {
 }
 
 const tenCa = (out, dau) =>
-  out.split("\n").filter((l) => l.startsWith(`${dau} `)).map((l) => l.replace(new RegExp(`^${dau} \\d+ - `), "u").replace(/ \(\d+(\.\d+)?ms\)$/u, "").trim());
+  out
+    .split("\n")
+    .filter((l) => l.startsWith(`${dau} `) && !l.startsWith(`${dau} failing tests:`))
+    .map((l) => l.replace(new RegExp(`^${dau} \\d+ - `), "u").replace(/ \(\d+(\.\d+)?ms\)$/u, "").trim());
