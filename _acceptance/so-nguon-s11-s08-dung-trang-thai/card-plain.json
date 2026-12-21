@@ -1,9 +1,9 @@
 {
- "feature_plain": "Trên trang Thu thập, thẻ của nguồn S08 (danh mục dự án, thu mỗi tuần) hiện lần thu gần nhất và số dòng thật, thay cho màu vàng «chưa khai bảng nạp» và 0 dòng như bản NK2 đang chờ gộp. Đo 21/12: S08 đã có 9 lần thu, lần cuối 21.821 dòng, tổng 188.830. Sổ nguồn cũng thôi ghi «Chưa thu» cho S08. Hai việc về S11 trong câu giao cũ đã xong từ trước.",
+ "feature_plain": "Trên trang Thu thập, thẻ nguồn S08 (danh mục dự án, thu mỗi tuần) hiện lần thu gần nhất và số dòng thật, thay cho màu vàng «chưa khai bảng nạp» và 0 dòng như bản NK2 đang chờ gộp. Đo 21/12: S08 đã có 9 lần thu, lần cuối 21.821 dòng, tổng 188.830. Thẻ nguồn S07 ghi «Tạm dừng» theo lời anh ngày 04/12, nên lưới độ tươi thôi báo đỏ S07 (đang là 436 giờ, hạn 48). Hai việc về S11 trong câu giao cũ đã xong từ trước.",
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ sửa đúng một dòng S08 trong sổ nguồn: khai hai bảng nạp, xoá lý do «Chưa thu», ghi chú mới là «Thu mỗi tuần một lượt, chỉ đọc». 16 nguồn khác giữ nguyên từng ô."
+   "p": "Sẽ sửa dòng S08 trong sổ nguồn: khai hai bảng nạp, xoá lý do «Chưa thu», ghi chú mới là «Thu mỗi tuần một lượt, chỉ đọc»."
   },
   {
    "id": "AC-2",
@@ -11,29 +11,37 @@
   },
   {
    "id": "AC-3",
-   "p": "Sẽ cho thẻ S08 số lần thu, giờ và số dòng khớp câu đếm riêng trên bản chép dữ liệu thật. Thẻ của các nguồn kho khác không đổi."
+   "p": "Sẽ cho thẻ S08 số lần thu, giờ và số dòng khớp câu đếm riêng trên bản chép dữ liệu thật. Thẻ S07 thành tạm dừng, số giữ nguyên. Các thẻ khác không đổi."
   },
   {
    "id": "AC-4",
-   "p": "Sẽ không làm nguồn nào đỏ thêm ở lưới độ tươi hay ở báo cáo ngày."
+   "p": "Sẽ chỉ bớt đúng S07 khỏi lưới độ tươi và khỏi ô «quá hạn» của báo cáo ngày. Nguồn khác không đổi."
   },
   {
    "id": "AC-6",
-   "p": "Sẽ lùi được: một lệnh đưa S08 về đúng như trước, chữ cũ lấy từ sổ thật."
+   "p": "Sẽ lùi được: một lệnh đưa S08 và S07 về đúng như trước."
   },
   {
    "id": "AC-7",
-   "p": "Sẽ có ảnh thẻ S08 trên trang Thu thập với số đúng, và thẻ chỉ gọi nguồn bằng mã S08."
+   "p": "Sẽ có ảnh hai thẻ S08 và S07 trên trang Thu thập, chỉ gọi nguồn bằng mã."
   },
   {
    "id": "AC-8",
-   "p": "Sẽ sửa luôn bộ kiểm sổ nguồn đang đòi S08 chưa khai bảng. Không sửa thì nó đỏ ngay sau khi áp."
+   "p": "Sẽ sửa luôn bộ kiểm sổ nguồn, vì nó đang đòi trạng thái cũ của S08 và S07. Không sửa thì nó đỏ ngay sau khi áp."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ ghi S07 tạm dừng, lý do «ngừng thu theo lời Mạnh 04/12/2026, nhắc lại 11/12/2026», chỉ bật lại khi anh có lời riêng. Nếu S07 đã được bật lại hay thu lại từ 05/12 thì không đụng tới."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ giữ nguyên mọi dữ liệu S07 đã thu (13.073 dòng). Danh bạ dự án và cổng Invest cho kết quả như trước."
   }
  ],
  "wont_do": [
   {
    "id": "AC-5",
-   "p": "Sẽ KHÔNG còn dòng S11 khi đo độ tươi. Việc này đã đúng từ trước; lần này chỉ đo lại để có bằng chứng."
+   "p": "Sẽ KHÔNG còn dòng S07 hay S11 khi đo độ tươi. S16 vẫn báo đỏ vì quá hạn thật."
   },
   {
    "id": "OOS-1",
@@ -45,14 +53,26 @@
   },
   {
    "id": "OOS-3",
-   "p": "Không đưa gì lên cloud: sổ nguồn chỉ có ở máy thu."
+   "p": "Không đưa sổ nguồn lên cloud: sổ chỉ có ở máy thu."
   },
   {
    "id": "OOS-4",
    "p": "Không bật lại S11."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Trên cloud, S07 sẽ rời bảng nguồn của trang Thu thập, như S11 hiện nay; thẻ S07 bên dưới vẫn hiện «Tạm dừng». Không sửa bảng ấy ở vòng này."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không thu lại S07, không xoá hay ẩn dữ liệu S07 đã có."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không xử lý S16 đang quá hạn (568 giờ, hạn 192)."
   }
  ],
- "scope_plain": "Chỉ một dòng dữ liệu ở máy thu; áp sau khi NK2 đã gộp và kiểm xong.",
+ "scope_plain": "Chỉ hai dòng của sổ nguồn ở máy thu; áp sau khi NK2 đã gộp và kiểm xong.",
  "coverage_plain": [
   {
    "i": 0,
@@ -64,30 +84,42 @@
   },
   {
    "i": 3,
-   "p": "Có sổ nguồn như máy thu, và không có sổ như cloud (AC-1, AC-2)."
+   "p": "Dòng S07 đủ năm tình huống: đang thu mà không có lần thu mới, có lần thu từ 05/12, đã được bật lại, đã tạm dừng sẵn, không có dòng (AC-9)."
   },
   {
    "i": 4,
-   "p": "Áp một lần và áp hai lần (AC-1, AC-2)."
+   "p": "Có sổ nguồn như máy thu, và không có sổ như cloud (AC-1, AC-2)."
   },
   {
    "i": 5,
-   "p": "Cả 16 nguồn khác trong sổ đều được so trước và sau (AC-1, AC-3, AC-4)."
+   "p": "Áp một lần và áp hai lần (AC-1, AC-2)."
   },
   {
    "i": 6,
-   "p": "Mọi chỗ đọc cột bảng nạp: thẻ nguồn kho, hai bản đo độ tươi, báo cáo ngày, bộ kiểm sổ nguồn (AC-3, AC-4, AC-8)."
+   "p": "Cả 15 nguồn khác trong sổ đều được so trước và sau (AC-1, AC-3, AC-4)."
   },
   {
    "i": 7,
-   "p": "Lùi khi chưa ai sửa tiếp và khi đã có người sửa tiếp (AC-6)."
+   "p": "Mọi chỗ đọc cột bảng nạp: thẻ nguồn kho, hai bản đo độ tươi, báo cáo ngày, bộ kiểm sổ nguồn (AC-3, AC-4, AC-8)."
   },
   {
    "i": 8,
-   "p": "Xem số ở hai nơi: trên thẻ và trong bảng số đo (AC-7, AC-3)."
+   "p": "Mọi chỗ nhìn trạng thái nguồn: độ tươi, thẻ nguồn kho, phần đưa lên cloud, bảng nguồn (AC-3, AC-4, AC-5, AC-7, AC-10)."
   },
   {
    "i": 9,
+   "p": "Mọi chỗ dùng dữ liệu S07 cũ: nối dự án, cây danh bạ, cổng Invest, phần đưa lên cloud (AC-10)."
+  },
+  {
+   "i": 10,
+   "p": "Lùi khi chưa ai sửa tiếp và khi đã có người sửa tiếp (AC-6)."
+  },
+  {
+   "i": 11,
+   "p": "Xem số ở hai nơi: trên thẻ và trong bảng số đo (AC-7, AC-3)."
+  },
+  {
+   "i": 12,
    "p": "Đủ là khi mọi chỗ trong mã đọc cột bảng nạp đều có một tiêu chí hoặc một dòng giải thích ở tài liệu thiết kế."
   }
  ],
@@ -111,6 +143,38 @@
   {
    "i": 4,
    "p": "Lần thu mới giảm nhiều có thể làm thẻ đỏ đúng, nhưng phép đo lại coi là sai. Đã so với trạng thái tính riêng từ dữ liệu."
+  },
+  {
+   "i": 5,
+   "p": "Trên cloud, S07 sẽ biến khỏi bảng nguồn chứ không ghi «Tạm dừng». Chấp nhận và nói rõ trên thẻ này, vì thẻ nguồn kho vẫn hiện S07."
+  },
+  {
+   "i": 6,
+   "p": "Bản nháp nói phần lên cloud chỉ đổi một ô, thật ra đổi ba chỗ. Đã kê đủ ba chỗ và đo đúng ba chỗ."
+  },
+  {
+   "i": 7,
+   "p": "Hai tiêu chí trái nhau khi sổ không có S08. Đã tách phần S07 và phần S08 cho độc lập."
+  },
+  {
+   "i": 8,
+   "p": "Chạy lại bản sửa sau khi anh đã cho bật lại S07 thì nó dừng S07 lần nữa. Đã chặn, và hỏi lại lời anh trước khi áp."
+  },
+  {
+   "i": 9,
+   "p": "Mốc 05/12 chưa nói đo bằng gì. Đã ghi rõ giờ Việt Nam và cách nhận một lần thu S07."
+  },
+  {
+   "i": 10,
+   "p": "Phép đo phần lên cloud chỉ so số dòng nên có thể xanh oan. Đã đổi sang so nội dung."
+  },
+  {
+   "i": 11,
+   "p": "Hai phép đo nhắc S07 mà không đo được S07. Đã thay bằng ô «quá hạn» của báo cáo ngày."
+  },
+  {
+   "i": 12,
+   "p": "Cách lùi S07 chưa rõ, và phép đo có thể gửi cảnh báo thật ra ngoài. Đã sửa cả hai."
   }
  ]
 }
