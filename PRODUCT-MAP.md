@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>326 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>218 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>219 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -173,6 +173,7 @@ flowchart TD
 - Ops mở hồ sơ một môi giới bất kỳ và thấy thẻ liên hệ, vùng hoạt động, danh sách tin bấm được, lịch sử hoạt động, chân dung và bằng chứng (`ho-so-360-nguoi`)
 - Người vận hành lọc Căn giá tốt theo hướng, view, nội thất, pháp lý; giá trị đến từ trường nguồn S06 và chữ bài S03, S06 thành phát biểu có bằng chứng, và bộ lọc nói phủ bao nhiêu tin (`huong-view-noi-that`)
 - Mọi job đêm thoát khác 0 khi không tới được DB, và watchdog cảnh báo khi DB sập (`job-bao-loi-that`)
+- Dòng JOB STEP của lượt nạp ghi thêm giờ đồng hồ (trường luc ISO UTC cuối dòng) để đo được khúc «tệp snapshot → bảng nạp» của S03; mọi bộ đọc dòng ghim trong kho đọc được cả dòng cũ lẫn dòng mới (`job-step-gio-dong-ho`)
 - Thẻ ghép căn do judge-run sinh mang đủ mười trường của bảng so cho cả Tin A và Tin B (`judge-evidence-du-truong`)
 - Chấm lại ghép căn không đổi thẻ người vừa quyết, và so phường theo cùng khoá với thẻ duyệt (`judge-giu-quyet-dinh-nguoi`)
 - Bộ đánh giá ghép căn loại trừ tất định một cặp khi một đặc trưng nhà khác rõ, ghi đặc trưng nào khác vào evidence (`judge-luat-loai-tru-dac-trung`)

@@ -1,0 +1,40 @@
+{
+  "feature_plain": "Nhật ký của lượt nạp S03 ghi thêm giờ đồng hồ cho từng bước, để đo được bước nào làm lượt nạp chậm; các công cụ đang đọc nhật ký vẫn đọc đúng.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ ghi giờ kết thúc vào cuối mỗi dòng bước của nhật ký lượt nạp, đủ để suy ra giờ bắt đầu (sai số một giây), cho cả lượt 15 phút và lượt đêm, kể cả bước hỏng."},
+    {"id": "AC-4", "p": "Sẽ có một lưới quét toàn kho: công cụ nào đọc dòng bước theo kiểu bỏ sót giờ ở cuối dòng thì đỏ ngay, gọi tên tệp và dòng."},
+    {"id": "AC-5", "p": "Sẽ giữ xanh mọi bộ kiểm có sẵn đang đọc dòng bước (lượt nạp nhanh, lượt đêm, chia trần, trần thời gian)."},
+    {"id": "AC-6", "p": "Sẽ chỉ đổi đúng các tệp đã kê; tệp chạy lượt nạp và lịch chạy máy không đổi một dòng."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Sẽ KHÔNG làm hỏng việc đọc nhật ký cũ: dòng chưa có giờ trong nhật ký đã có vẫn đọc ra đúng số."},
+    {"id": "AC-3", "p": "Sẽ KHÔNG để công cụ đo lượt đêm chấm nhầm lượt cũ khi nhật ký lẫn dòng cũ và dòng mới (lỗi này có thật, đã đo đỏ trước khi sửa)."},
+    {"id": "OOS-1", "p": "KHÔNG làm phép đo trễ từng khúc và sổ lượt chạy S06 ở vòng này: đó là việc kế, dùng giờ mà vòng này ghi."},
+    {"id": "OOS-2", "p": "KHÔNG thêm ô giờ bắt đầu riêng: suy được từ giờ kết thúc trừ số giây."},
+    {"id": "OOS-3", "p": "KHÔNG ghi tới phần nghìn giây: máy Mac không hỗ trợ trong cách chạy hiện tại, và bước nạp tính bằng chục giây."},
+    {"id": "OOS-4", "p": "KHÔNG đổi tệp chạy lượt nạp, lịch chạy, mã thoát hay thứ tự bước."},
+    {"id": "OOS-5", "p": "KHÔNG đưa giờ này lên màn Ops hay bảng cảnh báo: chưa có ai cần đọc."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Dạng dòng: dòng cũ không giờ, dòng mới có giờ, và nhật ký lẫn cả hai đều được thử (AC-2 đọc dòng cũ, AC-3 nhật ký lẫn)."},
+    {"i": 1, "p": "Kiểu công cụ đọc: đọc theo đầu dòng, đọc theo cuối dòng và lấy chữ cuối dòng đều được đếm trong kho; lưới quét giữ cho về sau (AC-4)."},
+    {"i": 2, "p": "Chế độ lượt: lượt 15 phút, lượt đêm và các việc khác dùng chung bộ ghi đều đi qua đúng một chỗ ghi (AC-1, AC-5)."},
+    {"i": 3, "p": "Kết cục bước: bước xong, bước hỏng, bước đụng khoá đều có giờ (AC-1)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bộ kiểm mới lúc đầu viết tên việc theo cách để một bộ đếm đã ký không nhìn thấy nó, tức là đi vòng quanh rào đã ký. Đã sửa: viết tên thẳng và kê bộ kiểm mới vào sổ của bộ đếm ấy (17 lên 18 tệp), đúng lệ các lần trước."},
+    {"i": 1, "p": "Phép so giờ có thể đỏ oan vì giờ trong nhật ký chỉ tính tới giây. Đã sửa: làm tròn giờ đo theo giây trước khi so, chạy 20 lần liền đều xanh."},
+    {"i": 2, "p": "Chưa có gì chứng mọi bước của lượt 15 phút (kể cả bước đụng khoá) đều có giờ, và lệnh kiểm sau khi áp không phân biệt lượt mới với lượt cũ. Đã sửa: thêm phép kiểm chỉ có đúng một chỗ ghi dòng bước trong mã, và lệnh kiểm sau so giờ với lúc kéo bản mới."},
+    {"i": 3, "p": "Phép kiểm phạm vi so với bản chính mới nhất nên sẽ đỏ oan mỗi khi bản chính đi tiếp. Đã sửa: so với điểm tách nhánh, thu hẹp vùng tệp làm phép kiểm cũ."},
+    {"i": 4, "p": "Lưới quét chưa bắt công cụ lấy chữ cuối dòng làm cột lượt nhanh. Đã sửa: thêm họ mẫu ấy, kèm mẫu đúng không bị bắt oan."}
+  ],
+  "decisions_plain": [
+    {"id": "d-20261217T084010Z-1", "p": "Đã tra kho tri thức trước khi thiết kế."},
+    {"id": "d-20261217T084549Z-2", "p": "Chỉ thêm giờ kết thúc ở cuối dòng — đổi lại giờ bắt đầu chỉ đúng tới một giây."},
+    {"id": "d-20261217T084549Z-3", "p": "Sửa ngay công cụ đo lượt đêm của một việc đã ký — đổi lại việc đã ký ấy phải chấm lại."},
+    {"id": "d-20261217T084549Z-4", "p": "Thay một tiêu chí đã ký của việc ghi thời lượng bước bằng tiêu chí mới có giờ — cần anh duyệt."},
+    {"id": "d-20261217T084549Z-5", "p": "KHÔNG đặc tả giao diện — việc này không có màn hình."},
+    {"id": "d-20261217T084549Z-6", "p": "Cách cũ ghép tên việc để né bộ đếm, đã bị thay bằng dòng sau."},
+    {"id": "d-20261217T085208Z-7", "p": "Kê bộ kiểm mới vào sổ của bộ đếm đã ký theo lệ — đổi lại sổ ấy tăng một tệp."}
+  ]
+}
