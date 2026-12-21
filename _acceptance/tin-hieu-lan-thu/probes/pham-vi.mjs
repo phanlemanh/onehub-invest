@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // pham-vi.mjs — tin-hieu-lan-thu AC-6: tệp đổi so với điểm chung origin/main nằm trong ranh giới; mã mới không chạm DB, không
-// gửi gì ra ngoài máy; dòng thêm không chép tên nguồn thật. Tự kiểm bằng sáu tệp giả ngoài ranh giới.
+// gửi gì ra ngoài máy. Tự kiểm bằng sáu tệp giả ngoài ranh giới.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));

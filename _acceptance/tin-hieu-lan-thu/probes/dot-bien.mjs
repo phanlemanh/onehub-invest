@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dot-bien.mjs — tin-hieu-lan-thu AC-7: tám bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
+// dot-bien.mjs — tin-hieu-lan-thu chiều đỏ của AC-1 tới AC-4: tám bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
 // Không sửa cây làm việc, không DB, không mạng ngoài 127.0.0.1.
 import { execFile } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";

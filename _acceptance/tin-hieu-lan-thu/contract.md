@@ -20,7 +20,7 @@ Thước độ tươi của S03 và S05 hôm nay đo theo bài mới nhất, nê
 cho máy chủ thu (cổng 9210, chỉ nghe trên máy này) ghi thêm một tệp cho mỗi nguồn, có hai mốc tách nhau: lần kiểm gần nhất và
 lần gần nhất có tin mới. Lần kiểm không có bài đến từ hai đường: lô gửi lên toàn tin trùng, và một lời gọi rỗng mà script nhịp
 tim S03 (chạy 15 phút một lần) gửi khi mọi tài khoản thu đang nối. Hàng này chỉ ghi tín hiệu; bên đọc (thước độ tươi, trang
-Ops) là hàng ON17.
+Ops) là mục chờ ON17, mở sau khi việc này vào main.
 
 Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `claudedp-1712-6` và ba lần mở lại của nó. Mã do phiên ZV
 (làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @102acaf17b1606552d9745c133e7034e0888e2cc.
@@ -32,7 +32,7 @@ Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `c
   bằng đúng mốc ấy; hai nguồn ghi hai tệp riêng, không đè nhau.
 - AC-2: Given nguồn đã có một lô có tin, When tới một lần kiểm không có bài mới (gửi lại đúng lô ấy, hoặc một lô rỗng),
   Then mốc lần kiểm lớn hơn hẳn mốc trước, còn số tin và giờ của lần có tin gần nhất giữ nguyên; lô rỗng không thêm tin vào bộ
-  đệm và không sinh bản thu nào.
+  đệm và tự nó không sinh bản thu nào.
 - AC-3: Given một lô của bộ gửi ngoài danh sách theo dõi, hoặc lô rỗng thiếu tên bộ gửi hay tên nhóm, When gửi lên,
   Then trường hợp đầu được nhận mà không ghi tệp tín hiệu nào, trường hợp sau bị từ chối (400); tệp tín hiệu mang khuôn lạ thì
   bộ đọc trả «chưa có», không ném lỗi.
@@ -66,7 +66,7 @@ Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quy�
 
 ## Out of scope
 
-- Bên đọc tín hiệu (thước độ tươi, cảnh báo, trang Ops): hàng ON17.
+- Bên đọc tín hiệu (thước độ tươi, cảnh báo, trang Ops): mục chờ ON17.
 - S05 gửi lời gọi rỗng khi một lượt ra 0 bài: thuộc tệp bộ thu Facebook, làm ở BT13. S05 đang tạm dừng.
 - Các nguồn khác (S01, S02, S06…): đã có bản thu mỗi lượt nên không cần mốc này.
 - Dựng lại `collector/dist` và khởi động lại máy chủ thu: cần lời Mạnh riêng, xem `trien-khai.md`.
@@ -80,5 +80,9 @@ Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quy�
   `chi-ghi-khi-co-tin` lộ ra lúc dựng hồ sơ). Phép đầu-cuối của hồ sơ đo «lớn hơn hẳn» và bắt được bản phá ấy.
 - Lời gọi của nhịp tim để khoá của máy chủ thu trong tham số `curl`, nên tiến trình cùng máy đọc được trong lúc gọi (tối đa 8
   giây mỗi 15 phút). Máy một người dùng, khoá chỉ dùng được trên máy này.
+- Khi bộ đệm đã đủ ngưỡng (lượt xả trước hỏng), lô rỗng cũng kích việc xả như mọi lô khác: tin thật đang chờ được ghi sớm hơn
+  lượt 60 giây, không sinh bản rỗng.
+- Mốc được ghi không chờ: máy chủ bị tắt đúng vài mili giây sau khi nhận lô thì mất một lần ghi mốc; tin không mất.
+- Dặn bên đọc: `tinMoi` là số của lô cuối có tin, không phải của cả lượt thu (hook S03 gửi từng tin, S05 gửi mỗi nhóm một lô).
 - Số trên màn: hàng nền, chưa màn nào đọc. Đo sau triển khai: tệp tín hiệu S03 có mốc cách hiện tại không quá 16 phút, kể cả
   lúc không có bài mới.
