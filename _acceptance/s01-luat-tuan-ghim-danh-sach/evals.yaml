@@ -64,7 +64,7 @@ evals:
     executor: script
     cmd: config:executors.test.s01_ghim_dot_bien
     paths: [collector/src/collectors/airbnb-listing.ts, pipeline/scripts/weekly-collect.sh, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs]
-    expected: "exit 0; 'bản thật: 14/14 xanh'; chín dòng 'BẮT <tên bản phá>: đỏ đúng ca' — bo-ghim · roi-ve-moi-nhat · tep-id-mat-uu-tien · khong-dung-o-lo-0 · khong-dung-o-lo-khong-dong · tang-so-lo · khong-xuat-bien-ghim · van-chay-khi-discovery-loi · bo-dong-bao-khong-lay-ten; cuối 'DOT-BIEN-GHIM OK'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ'"
+    expected: "exit 0; 'bản thật: 14/14 xanh'; chín dòng 'BẮT <tên bản phá>: đỏ đúng ca' — bo-ghim · roi-ve-moi-nhat · tep-id-mat-uu-tien · khong-dung-o-lo-0 · khong-dung-o-lo-khong-dong · tang-so-lo · khong-xuat-bien-ghim · van-chay-khi-discovery-loi · bo-dong-bao-khong-lay-ten; cuối 'DOT-BIEN-GHIM OK'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ', 'KHÔNG BIÊN DỊCH'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10

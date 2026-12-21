@@ -23,10 +23,18 @@ export function banChep(thay = {}) {
 
 export const docGit = (ref, p) => execFileSync("git", ["-C", repo, "show", `${ref}:${p}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-/** Biên dịch rồi chạy tệp test trong bản chép. Trả về { status, out, do: [tên ca đỏ], xanh: [tên ca xanh] }. */
+/** Biên dịch rồi chạy tệp test trong bản chép. Trả về { status, out, bienDich: mã thoát của tsc, do: [tên ca đỏ], xanh: [tên ca xanh] }.
+ *  Bản không biên dịch được có status = mã của tsc và hai danh sách rỗng. */
 export function bienDichVaChay(t) {
   const c = join(t, "collector");
-  const b = execFileSync("npx", ["tsc", "-p", "tsconfig.json"], { cwd: c, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  let b = "";
+  let bienDich = 0;
+  try {
+    b = execFileSync("npx", ["tsc", "-p", "tsconfig.json"], { cwd: c, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) {
+    bienDich = e.status ?? 1;
+    return { status: bienDich, out: `${e.stdout ?? ""}${e.stderr ?? ""}`, bienDich, do: [], xanh: [] };
+  }
   let out = "";
   let status = 0;
   try {
@@ -36,7 +44,7 @@ export function bienDichVaChay(t) {
     out = `${e.stdout ?? ""}${e.stderr ?? ""}`;
   }
   if (b.trim() !== "") out = `${b}\n${out}`;
-  return { status, out, do: tenCa(out, "✖"), xanh: tenCa(out, "✔") };
+  return { status, out, bienDich, do: tenCa(out, "✖"), xanh: tenCa(out, "✔") };
 }
 
 const tenCa = (out, dau) =>
