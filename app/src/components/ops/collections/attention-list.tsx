@@ -1,7 +1,7 @@
 // chuyển thể từ @reui/solution-dev-ops-6 (attention-list.tsx): danh sách việc cần chú
 // ý, nặng nhất trước, mỗi dòng một Item có Badge mức. Khác bản gốc: không có nút sửa
 // tại chỗ (trang chỉ quan sát — quản trị ở /ops/sources), không thẻ hover chi tiết.
-import { ShieldCheckIcon } from "lucide-react"
+import { CircleHelpIcon, ShieldCheckIcon } from "lucide-react"
 
 import { Badge, type BadgeProps } from "@/components/reui/badge"
 import { Frame, FramePanel } from "@/components/reui/frame"
@@ -63,12 +63,33 @@ export function issuesOf({
   return out.sort((a, b) => a.rank - b.rank)
 }
 
-export function AttentionList({ issues, roles = {}, className }: { issues: Issue[]; roles?: SourceRoles; className?: string }) {
+export function AttentionList({
+  issues,
+  roles = {},
+  className,
+  chuaDo = [],
+}: {
+  issues: Issue[]
+  roles?: SourceRoles
+  className?: string
+  /** VH3: tên các phần chưa đo được. Còn phần nào thì danh sách rỗng KHÔNG đọc là «ổn»; đầu khung nêu tên cả khi đang có việc. */
+  chuaDo?: string[]
+}) {
   return (
     <Frame spacing="default" className={className}>
-      <SectionHeader title="Cần chú ý" description={issues.length ? `${fmtInt(issues.length)} việc, nặng nhất trước` : "Không có việc nào chờ"} />
+      <SectionHeader title="Cần chú ý" description={`${issues.length ? `${fmtInt(issues.length)} việc, nặng nhất trước` : "Không có việc nào chờ"}${chuaDo.length ? ` · chưa đo được: ${chuaDo.join(", ")}` : ""}`} />
       <FramePanel>
-        {issues.length === 0 ? (
+        {issues.length === 0 && chuaDo.length > 0 ? (
+          <Empty className="py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <CircleHelpIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>Chưa kết luận được</EmptyTitle>
+              <EmptyDescription>Không có việc nào trong phần đã đo. Phần còn lại xem ở cổng Ops trên máy thu.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : issues.length === 0 ? (
           <Empty className="py-8">
             <EmptyHeader>
               <EmptyMedia variant="icon">

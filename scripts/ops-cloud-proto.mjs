@@ -9,6 +9,8 @@
  *   --mode mixed  cùng bản tin tươi, khối lockdown đặt đủ ok true / false / null (ON23 ST-lockdown-mixed — chỉ đổi `ok`)
  * Bản tin mang khối s03 dựng từ HOME giả (`demoHome`, ON4): 3 nhóm bật, nhật ký cổng giả; tên nhóm từ DB đổi thành tên giả.
  *   --mode local  lược đồ «máy thu» rỗng `ops_local_proto` + HOME giả — chạy dev server KHÔNG VERCEL (ON4 ST-s03-local)
+ *   --kenh noi|dut|do-tre  (VH3) thêm nhịp kênh S03 vào nhật ký cổng giả: nối 5′ trước · đứt từ 45′ trước · nối 25′ trước.
+ *                 Vắng cờ → nhật ký không có nhịp nào (khung ống ghi «Chưa có tín hiệu sống»)
  * In ra biến môi trường để chạy dev server như cloud:  VERCEL=1 DATABASE_URL=<url> npm run dev -- -p 3460
  * (`VERCEL=1` bật nhánh cloud của app: trang thu thập đọc bản tin ops_heartbeat, bảng thô vắng là rỗng).
  * Dọn: --drop. Chỉ DB local; không đụng cloud.
@@ -44,9 +46,14 @@ export function shiftPayload(p, min) {
   return out;
 }
 
+/** Nhịp kênh S03 của nhật ký cổng giả (VH3): [phút trước, nối]. */
+export const NHIP_KENH = { noi: [[20, true], [5, true]], dut: [[60, true], [45, false], [30, false], [15, false]], "do-tre": [[40, true], [25, true]] };
+
 /** HOME tạm của bên ghi (ON4): cấu hình OpenClaw giả 3 nhóm bật và nhật ký cổng giả — khối s03 đo được, có một nhóm chỉ
  * ghi được mã (bảng hiện «Nhóm chưa có tên»). Mã nhóm giả, không đọc ~/.openclaw. */
-export function demoHome(now = Date.now()) {
+export function demoHome(now = Date.now(), kenh = null) {
+  if (kenh !== null && !Object.hasOwn(NHIP_KENH, kenh)) throw new Error(`--kenh phải là ${Object.keys(NHIP_KENH).join("|")} (được ${kenh})`);
+  const nhip = (NHIP_KENH[kenh] ?? []).map(([phut, up]) => `${new Date(now - phut * 60_000).toISOString()} heartbeat zalouser ${up ? "up accs=1/1" : "DOWN accs=a1 reason=session"}\n`);
   const t = (s) => new Date(now - 600_000 + s * 1000).toISOString();
   const g = (n) => `group:20000000000000000${n}`;
   const cfg = { channels: { zalouser: { accounts: { default: { groups: { [g(1)]: { enabled: true }, [g(2)]: { enabled: true }, [g(3)]: { enabled: true }, [g(4)]: { enabled: false } } } } } } };
@@ -56,7 +63,7 @@ export function demoHome(now = Date.now()) {
     `${t(3)} skip (rỗng) group=Nhóm minh hoạ B account=default`,
     `${t(4)} post 202 {} group=Nhóm minh hoạ B p=0.95 account=default`,
     `${t(5)} post 202 {"accepted":1,"duplicates":0} group=9000000000000000003 p=0.93 account=default`,
-  ].join("\n") + "\n";
+  ].join("\n") + "\n" + nhip.join("");
   return { ".openclaw/openclaw.json": JSON.stringify(cfg), ".openclaw/logs/oneinvest-zalo-pipe.log": log };
 }
 
@@ -82,6 +89,8 @@ async function main() {
   const args = process.argv.slice(2);
   const mode = args.includes("--drop") ? "drop" : (args[args.indexOf("--mode") + 1] ?? "none");
   if (!["none", "fresh", "stale", "mixed", "local", "drop"].includes(mode)) throw new Error(`--mode phải là none|fresh|stale|mixed|local (được ${mode})`);
+  const kenh = args.includes("--kenh") ? (args[args.indexOf("--kenh") + 1] ?? "") : null;
+  demoHome(Date.now(), kenh); // --kenh lạ → dừng trước khi dựng lược đồ
   const c = new pg.Client({ connectionString: localDbUrl() });
   await c.connect();
   try {
@@ -115,7 +124,7 @@ async function main() {
     await c.query(`INSERT INTO "${SCHEMA}".users SELECT * FROM public.users`);
     await c.query(`CREATE TABLE IF NOT EXISTS "${SCHEMA}".ops_heartbeat (id text PRIMARY KEY, payload jsonb NOT NULL, pushed_at timestamptz)`);
     if (mode !== "none") {
-      const r = await captureOpsFacts({ env: { DATABASE_URL: localDbUrl() }, home: demoHome() });
+      const r = await captureOpsFacts({ env: { DATABASE_URL: localDbUrl() }, home: demoHome(Date.now(), kenh) });
       if (r.code !== 0 || !r.payload) throw new Error(`push-ops-facts thoát ${r.code}: ${r.stderr.slice(0, 300)}`);
       const base = fakeGroupNames(r.payload);
       const p = mode === "stale" ? shiftPayload(base, -46) : mode === "mixed" ? mixedLockdown(base) : base;
