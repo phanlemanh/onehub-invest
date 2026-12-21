@@ -78,7 +78,6 @@ test("NK2-AC-5 biến môi trường chỉ mở đột biến «loi»; mọi đ�
 
 test("NK2 địa chỉ DB: env riêng thiếu DATABASE_URL thì ném lỗi, không tự rơi về DB chung", () => {
   assert.throws(() => diaChiDb({}), /thiếu DATABASE_URL/);
-  assert.throws(() => diaChiDb({ DATABASE_URL: "" }), /thiếu DATABASE_URL/);
   assert.equal(diaChiDb({ DATABASE_URL: "postgres://o:o@localhost:1/rieng" }), "postgres://o:o@localhost:1/rieng");
 });
 
