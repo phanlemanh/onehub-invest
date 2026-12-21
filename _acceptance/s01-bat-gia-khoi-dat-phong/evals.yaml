@@ -8,7 +8,7 @@ evals:
     executor: test
     cmd: config:executors.test.s01_gia_test
     paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
-    expected: "exit 0; '✔ readPrice: có phản hồi khối đặt phòng mang giá → đọc giá của căn, nguồn bookIt'; '✔ readPrice: cả hai phản hồi đều có giá → giá của phản hồi khối đặt phòng thắng'; '✔ collectBatch: ca 1 — có phản hồi giá mới → item có giá, hasPrice 1, nguồn «khối đặt phòng» 1, không nạp lại'; 'ℹ pass 23', 'ℹ fail 0'; should-NOT-fire: '✖'"
+    expected: "exit 0; '✔ readPrice: có phản hồi khối đặt phòng mang giá → đọc giá của căn, nguồn bookIt'; '✔ readPrice: cả hai phản hồi đều có giá → giá của phản hồi khối đặt phòng thắng'; '✔ collectBatch: ca 1 — có phản hồi giá mới → item có giá, hasPrice 1, nguồn «khối đặt phòng» 1, không nạp lại'; 'ℹ tests 30', 'ℹ pass 30', 'ℹ fail 0'; should-NOT-fire: '✖'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -63,15 +63,15 @@ evals:
     criterion: AC-9
     executor: script
     cmd: config:executors.test.s01_gia_dot_bien
-    paths: [collector/src/collectors/airbnb-listing.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs]
-    expected: "exit 0; 'bản thật: 23/23 xanh'; mười hai dòng 'BẮT <tên bản phá>: đỏ đúng' — bo-loi-cho-khoi-dat-phong · dat-loi-cho-sau-khi-cuon · lay-gia-can-tuong-tu · uu-tien-phan-hoi-cu · khong-dem-rieng-khong-gia · nguon-chua-tinh-khoi-dat-phong · quen-doc-sau-nap-lai-trang-trong · quen-doc-lan-hai-cua-so · bo-ghi-chu-nguon-gia · log-khong-noi-nguon-gia · nhan-moi-chuoi-la-gia · khong-cho-khoi-dat-phong-khi-toi-sau-cung; cuối 'DOT-BIEN-GIA OK (12 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ', 'KHÔNG BIÊN DỊCH'"
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/collectors/airbnb-discovery.ts, collector/src/core/storage.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs]
+    expected: "exit 0; 'bản thật: 30/30 xanh'; hai mươi mốt dòng 'BẮT <tên bản phá>: đỏ đúng' — bo-loi-cho-khoi-dat-phong · dat-loi-cho-sau-khi-cuon · lay-gia-can-tuong-tu · uu-tien-phan-hoi-cu · khong-dem-rieng-khong-gia · nguon-chua-tinh-khoi-dat-phong · quen-doc-sau-nap-lai-trang-trong · quen-doc-lan-hai-cua-so · bo-ghi-chu-nguon-gia · log-khong-noi-nguon-gia · nhan-moi-chuoi-la-gia · khong-cho-khoi-dat-phong-khi-toi-sau-cung · bo-khoa-o-loi-hang-doi · bo-khoa-o-loi-tep-id · bo-khoa-khi-khong-toi · khoa-cua-lan-mot-o-lan-nap-lai-cua-so · khoa-cua-lan-mot-o-lan-nap-lai-trang-trong · bo-khoa-o-can-da-roi-va-trong · bo-schema-17 · danh-sach-cung-ghi-17 · nang-hang-mac-dinh-cua-loi; cuối 'DOT-BIEN-GIA OK (21 bản phá: 12 chỗ bắt giá, 9 khoá payload và schemaVersion)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ', 'KHÔNG BIÊN DỊCH'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10
     executor: script
     cmd: config:executors.test.s01_gia_do_truoc
     paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/do-truoc.mjs]
-    expected: "exit 0; 'đạt: mã cũ: đúng 21 ca đỏ, mỗi ca đỏ là một ca của hành vi mới'; 'đạt: mã cũ: đúng 2 ca xanh, đều là ca giữ hành vi cũ'; 'đạt: mã mới: 23/23 xanh'; cuối 'DO-TRUOC OK'; ở phần liệt kê lý do, dòng «collectBatch: ca 4 — danh sách căn tương tự có giá» đỏ với «giá của căn tương tự không được tính là giá của căn»; should-NOT-fire: 'ĐỎ'"
+    expected: "exit 0; 'đạt: mã cũ: đúng 27 ca đỏ, mỗi ca đỏ là một ca của hành vi mới'; 'đạt: mã cũ: đúng 3 ca xanh, đều là ca giữ hành vi cũ'; 'đạt: mã mới: 30/30 xanh'; cuối 'DO-TRUOC OK'; ở phần liệt kê lý do, dòng «collectBatch: ca 4 — danh sách căn tương tự có giá» đỏ với «giá của căn tương tự không được tính là giá của căn»; should-NOT-fire: 'ĐỎ'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-2
@@ -84,13 +84,27 @@ evals:
     criterion: AC-11
     executor: script
     cmd: config:executors.test.s01_gia_pham_vi
-    paths: [_acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs]
-    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'bộ thu giữ 11 dòng nhịp/số trang/tham số ngày và 3 chỗ nạp trang như bản cũ'; 'khuôn item giữ nguyên như bản cũ (không thêm khoá nào)'; 'DATA-CONTRACT không đổi'; 'bốn fixture: JSON hợp lệ, đã rút gọn, không mã phiên, không thông tin căn khác, không tên nguồn'; 'tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_gia_*'; 'lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 11 tiêu chí bằng hợp đồng'; 'tự kiểm: 5 tệp giả ngoài ranh giới → 5 bị từ chối (đúng)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'BỘ THU ĐỔI NHỊP', 'KHUÔN ITEM ĐỔI', 'DATA-CONTRACT ĐỔI', 'FIXTURE SAI', 'CONFIG ĐỔI NGOÀI', 'LỘ TRÌNH SAI', 'TỆP TEST CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
+    paths: [_acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs, collector/docs/DATA-CONTRACT.md, collector/src/test/s01-hang-doi-id.test.ts]
+    expected: "exit 0; mỗi tệp đổi của nhánh một dòng 'ok <tệp>'; 'bộ thu giữ 11 dòng nhịp/số trang/tham số ngày và 3 chỗ nạp trang như bản cũ'; 'khuôn item: chỉ thêm đúng một khoá payload.pdpBookIt (null khi phản hồi không tới)'; 'DATA-CONTRACT: chỉ thêm 49 dòng, nêu khoá pdpBookIt và schemaVersion 17'; 'schemaVersion: bộ thu chi tiết khai 17 đúng 1 chỗ; bộ thu danh sách S01 và hằng mặc định của lõi không đổi'; 'tệp test cũ s01-hang-doi-id.test.ts: chỉ đổi hai khẳng định ghím bộ khoá payload của lối hàng đợi (cộng khoá pdpBookIt)'; 'bốn fixture: JSON hợp lệ, đã rút gọn, không mã phiên, không thông tin căn khác, không tên nguồn'; 'tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng hai bộ thu (chi tiết, danh sách)'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_gia_*'; 'lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 12 tiêu chí bằng hợp đồng'; 'tự kiểm: 5 tệp giả ngoài ranh giới → 4 bị từ chối (đúng; DATA-CONTRACT được phép vì điều phối đã trả lời)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'BỘ THU ĐỔI NHỊP', 'KHUÔN ITEM ĐỔI', 'DATA-CONTRACT ĐỔI', 'SCHEMAVERSION SAI', 'TỆP TEST CŨ ĐỔI NHIỀU HƠN', 'FIXTURE SAI', 'CONFIG ĐỔI NGOÀI', 'LỘ TRÌNH SAI', 'TỆP TEST CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E13
     criterion: AC-11
     executor: test
     cmd: config:executors.test.s01_gia_collector
     paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
-    expected: "exit 0; 'ℹ fail 0'; số ca 'ℹ tests' từ 328 trở lên (vòng trước đo 305 trên 513591be1; vòng này thêm 23); should-NOT-fire: '✖'"
+    expected: "exit 0; 'ℹ tests 335'; 'ℹ pass 335'; 'ℹ fail 0'; should-NOT-fire: '✖'
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-12
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ pdpBookIt: hàng đợi bản danh sách — item mang thân phản hồi khối đặt phòng nguyên vẹn ở payload.pdpBookIt'; '✔ pdpBookIt: phản hồi không tới — khoá vẫn có và bằng null, ở cả lối hàng đợi và lối tệp ID'; '✔ pdpBookIt: lối tệp ID — căn còn sống mang thân phản hồi; căn đã rời, căn trống vẫn có khoá (thân nếu bắt được, nếu không null)'; '✔ pdpBookIt: lối nạp lại trang trống (tệp ID) — thân phản hồi thuộc lần nạp được ghi (lần hai), không lẫn lần một'; '✔ pdpBookIt: lối nạp lại theo cửa sổ — lần hai có giá thì ghi thân phản hồi và pdpSections của lần hai; lần hai không có giá thì giữ cả hai của lần một'; should-NOT-fire: thiếu khoá ở lối nào, bỏ khoá khi phản hồi không tới, hoặc thân phản hồi lẫn lần nạp khác với pdpSections thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-12
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ manifest: bộ lập lịch thật ghi schemaVersion 17 cho bộ thu chi tiết S01; item trong bản ghi mang payload.pdpBookIt'; '✔ manifest: bộ thu không khai schemaVersion vẫn ghi 4, hằng mặc định của lõi vẫn 4; bộ thu danh sách S01 không khai số'; should-NOT-fire: manifest của bộ thu chi tiết khác 17, hoặc bộ thu danh sách của S01, bộ thu không khai số, hằng mặc định của lõi nhận số khác 4 thì ca đỏ ('✖')"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

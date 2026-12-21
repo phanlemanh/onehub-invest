@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// pham-vi.mjs — s01-bat-gia-khoi-dat-phong AC-12: tệp đổi so với điểm chung origin/main nằm trong ranh giới của lời giao
+// pham-vi.mjs — s01-bat-gia-khoi-dat-phong AC-11: tệp đổi so với điểm chung origin/main nằm trong ranh giới của lời giao
 // (chỉ bộ thu chi tiết S01, tệp test mới, bốn fixture, thư mục hồ sơ, dòng executor của hồ sơ, hàng nối hồ sơ trong tệp
-// lộ trình và hai tệp máy sinh từ hồ sơ); không migration, không DATA-CONTRACT (trừ khi điều phối đã trả lời HỎI — khi
-// ấy DOI_HOP_DONG = true và chỉ được thêm dòng), không plist/launchd, không checkpoint, không bản thu, không DB.
-// Bộ thu giữ nguyên nhịp, số trang, tham số ngày; khuôn item của lượt thu giữ nguyên.
-// Tự kiểm: năm tệp giả ngoài ranh giới phải bị coi là ngoài phạm vi.
+// lộ trình và hai tệp máy sinh từ hồ sơ; DATA-CONTRACT chỉ được thêm dòng); không migration, không plist/launchd, không
+// checkpoint, không bản thu, không DB, không pipeline. Bộ thu giữ nguyên nhịp, số trang, tham số ngày; khuôn item chỉ
+// thêm đúng MỘT khoá; schemaVersion 17 chỉ ở bộ thu chi tiết — bộ thu danh sách và hằng mặc định của lõi không đổi.
+// Tự kiểm: năm tệp giả ngoài ranh giới phải bị coi là ngoài phạm vi (DATA-CONTRACT được phép vì điều phối đã trả lời).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -12,16 +12,20 @@ import { fileURLToPath } from "node:url";
 
 const SLUG = "s01-bat-gia-khoi-dat-phong";
 const TEN = ["air", "bnb"].join(""); // tên nguồn thật không viết nguyên văn trong tệp này
-/** HỎI s02-2112-2: thêm một khoá `payload.pdpBookIt` vào bản ghi chi tiết. false = chưa có lời trả lời → khuôn item
- *  giữ nguyên, DATA-CONTRACT không đổi. */
-const DOI_HOP_DONG = false;
+/** HỎI s02-2112-2 đã có lời trả lời (claudedp, 22/12/2026): thêm một khoá `payload.pdpBookIt` vào bản ghi căn,
+ *  schemaVersion 17 chỉ cho bộ thu chi tiết S01. */
+const DOI_HOP_DONG = true;
 const KHOA_MOI = "pdpBookIt";
+const BO_THU_DS = `collector/src/collectors/${TEN}-discovery.ts`;
+const LOI_STORAGE = "collector/src/core/storage.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const base = git("merge-base", "HEAD", "origin/main").trim();
 const BO_THU = `collector/src/collectors/${TEN}-listing.ts`;
 const TEP_TEST = "collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts";
+/** Tệp test của vòng claudedp-0812-4: chỉ được đổi đúng hai khẳng định ghím bộ khoá payload của lối hàng đợi (cộng khoá mới). */
+const TEP_TEST_CU = "collector/src/test/s01-hang-doi-id.test.ts";
 const FIXTURE = [
   "collector/src/test/fixtures/s01-khoi-dat-phong-gia.json",
   "collector/src/test/fixtures/s01-pdp-gia-cu.json",
@@ -31,6 +35,7 @@ const FIXTURE = [
 const CHO_PHEP = [
   new RegExp(`^${BO_THU.replaceAll(".", "\\.")}$`, "u"),
   new RegExp(`^${TEP_TEST.replaceAll(".", "\\.")}$`, "u"),
+  new RegExp(`^${TEP_TEST_CU.replaceAll(".", "\\.")}$`, "u"),
   ...FIXTURE.map((f) => new RegExp(`^${f.replaceAll(".", "\\.")}$`, "u")),
   new RegExp(`^_acceptance/${SLUG}/`, "u"),
   /^_acceptance\/config\.yaml$/u,
@@ -43,7 +48,9 @@ const hopLe = (f) => CHO_PHEP.some((r) => r.test(f));
 let loi = 0;
 const doc = (p) => readFileSync(resolve(ROOT, p), "utf8");
 const cu = (p) => git("show", `${base}:${p}`);
-const dongDoi = (p) => git("diff", base, "--", p).split("\n").filter((l) => /^[+-](?![+-])/.test(l));
+// Dòng đổi của một tệp so với điểm chung; bỏ hai dòng đầu «+++ b/…», «--- a/…» — dòng thêm bắt đầu bằng «+-» (gạch đầu
+// dòng của markdown) vẫn là dòng đổi.
+const dongDoi = (p) => git("diff", base, "--", p).split("\n").filter((l) => /^[+-]/u.test(l) && !/^\+\+\+ /u.test(l) && !/^--- /u.test(l));
 const layKhoi = (s, tu, den) => {
   const i = s.indexOf(tu);
   if (i < 0) return null;
@@ -51,7 +58,7 @@ const layKhoi = (s, tu, den) => {
   return j < 0 ? null : s.slice(i, j + den.length);
 };
 
-console.log(`điểm chung với origin/main: ${base.slice(0, 9)} · hợp đồng đổi: ${DOI_HOP_DONG ? "có (được trả lời HỎI)" : "không"}`);
+console.log(`điểm chung với origin/main: ${base.slice(0, 9)} · hợp đồng đổi: ${DOI_HOP_DONG ? "có (điều phối đã trả lời HỎI s02-2112-2)" : "không"}`);
 
 // ---- 1. danh sách tệp đổi (đã commit, chưa commit, và tệp mới chưa được theo dõi) ----
 const doi = [
@@ -105,7 +112,7 @@ const soLanGoi = (s) => dem(s, "await load(");
 const itemMoi = layKhoi(moi, "const listingItem = (", "\n});\n");
 const itemCu = layKhoi(banCu, "const listingItem = (", "\n});\n");
 const khuonDung = DOI_HOP_DONG
-  ? itemMoi !== null && itemMoi === itemCu.replace("      calendar: r.cal,\n", `      calendar: r.cal,\n      ${KHOA_MOI}: r.bookIt,\n`)
+  ? itemMoi !== null && itemMoi === itemCu.replace("    calendar: r.cal,\n", `    calendar: r.cal,\n    ${KHOA_MOI}: r.bookIt ?? null,\n`)
   : itemMoi !== null && itemMoi === itemCu;
 if (lechGiu.length === 0 && soLanGoi(moi) === soLanGoi(banCu))
   console.log(`bộ thu giữ ${GIU_DONG.length} dòng nhịp/số trang/tham số ngày và ${soLanGoi(moi)} chỗ nạp trang như bản cũ`);
@@ -113,15 +120,15 @@ else {
   console.log(`BỘ THU ĐỔI NHỊP, SỐ TRANG HAY THAM SÁU NGÀY (${lechGiu.length} dòng lệch; chỗ nạp trang ${soLanGoi(banCu)} → ${soLanGoi(moi)})`);
   loi++;
 }
-if (khuonDung) console.log( DOI_HOP_DONG ? `khuôn item: chỉ thêm đúng một khoá payload.${KHOA_MOI}` : "khuôn item giữ nguyên như bản cũ (không thêm khoá nào)");
+if (khuonDung) console.log(DOI_HOP_DONG ? `khuôn item: chỉ thêm đúng một khoá payload.${KHOA_MOI} (null khi phản hồi không tới)` : "khuôn item giữ nguyên như bản cũ (không thêm khoá nào)");
 else {
   console.log(`KHUÔN ITEM ĐỔI (${DOI_HOP_DONG ? "không phải chỉ thêm một khoá" : "không được đổi khi chưa có lời trả lời HỎI"})`);
   loi++;
 }
 if (DOI_HOP_DONG) {
   const d = dongDoi("collector/docs/DATA-CONTRACT.md");
-  if (d.length && d.every((l) => l.startsWith("+")) && d.some((l) => l.includes(KHOA_MOI)))
-    console.log(`DATA-CONTRACT: chỉ thêm ${d.length} dòng, nêu khoá ${KHOA_MOI}`);
+  if (d.length && d.every((l) => l.startsWith("+")) && d.some((l) => l.includes(KHOA_MOI)) && d.some((l) => l.includes("schemaVersion 17")))
+    console.log(`DATA-CONTRACT: chỉ thêm ${d.length} dòng, nêu khoá ${KHOA_MOI} và schemaVersion 17`);
   else {
     console.log("DATA-CONTRACT ĐỔI SAI (có dòng bị bỏ, hoặc không nêu khoá mới)");
     loi++;
@@ -130,6 +137,29 @@ if (DOI_HOP_DONG) {
   console.log("DATA-CONTRACT ĐỔI KHI CHƯA CÓ LỜI TRẢ LỜI HỎI");
   loi++;
 } else console.log("DATA-CONTRACT không đổi");
+// schemaVersion 17: khai đúng một lần ở bộ thu chi tiết; bộ thu danh sách và hằng mặc định của lõi không đổi
+const soKhai = dem(moi, "  schemaVersion: 17,\n");
+const hangLoiDoi = dongDoi(LOI_STORAGE);
+const danhSachDoi = dongDoi(BO_THU_DS);
+if (soKhai === (DOI_HOP_DONG ? 1 : 0) && hangLoiDoi.length === 0 && danhSachDoi.length === 0)
+  console.log(`schemaVersion: bộ thu chi tiết khai 17 đúng ${soKhai} chỗ; bộ thu danh sách S01 và hằng mặc định của lõi không đổi`);
+else {
+  console.log(`SCHEMAVERSION SAI (bộ thu chi tiết khai ${soKhai} chỗ; hằng lõi đổi ${hangLoiDoi.length} dòng; bộ thu danh sách đổi ${danhSachDoi.length} dòng)`);
+  loi++;
+}
+
+// ---- 2b. tệp test cũ: chỉ hai khẳng định ghím bộ khoá payload của lối hàng đợi cộng khoá mới, không đổi gì khác ----
+{
+  const d = dongDoi(TEP_TEST_CU);
+  const them = d.filter((l) => l.startsWith("+"));
+  const bo = d.filter((l) => l.startsWith("-"));
+  const dung = d.length === 8 && them.length === 4 && bo.length === 4 && them.every((l) => l.includes(KHOA_MOI)) && bo.every((l) => l.includes('"url", "deferredState", "pdpSections", "calendar"]') || l.includes("không có cờ phân loại"));
+  if (dung) console.log(`tệp test cũ ${TEP_TEST_CU.split("/").pop()}: chỉ đổi hai khẳng định ghím bộ khoá payload của lối hàng đợi (cộng khoá ${KHOA_MOI})`);
+  else {
+    console.log(`TỆP TEST CŨ ĐỔI NHIỀU HƠN (${them.length} dòng thêm, ${bo.length} dòng bỏ)`);
+    loi++;
+  }
+}
 
 // ---- 3. fixture: JSON hợp lệ, không mã phiên/thông tin căn khác, không tên nguồn ----
 const NHAY_CAM = /logging|trace|session|token|cookie|host|RGVtYW5k|U2VydGlv|http|airdna|airbnb/iu;
@@ -158,8 +188,8 @@ if (fixtureOk === FIXTURE.length) console.log(`bốn fixture: JSON hợp lệ, �
 
 // ---- 4. tệp test: tên nguồn thật chỉ ở đường dẫn import và tên đối tượng bộ thu ----
 const test = doc(TEP_TEST);
-const conLai = test.replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "");
-if (!new RegExp(TEN, "iu").test(conLai)) console.log("tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu");
+const conLai = test.replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "").replaceAll(`${TEN}Discovery`, "").replaceAll(`${TEN}-discovery.js`, "");
+if (!new RegExp(TEN, "iu").test(conLai)) console.log("tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng hai bộ thu (chi tiết, danh sách)");
 else {
   console.log("TỆP TEST CHÉP TÊN NGUỒN");
   loi++;
@@ -186,8 +216,8 @@ else {
 // ---- tự kiểm ----
 const ngoai = ["db/migrations/999_gia.sql", `collector/src/collectors/${TEN}-discovery.ts`, "pipeline/scripts/weekly-collect.sh", "docs/ROADMAP.md", "collector/docs/DATA-CONTRACT.md"];
 const bat = ngoai.filter((f) => !hopLe(f));
-const kiemDung = DOI_HOP_DONG ? bat.length === ngoai.length - 1 : bat.length === ngoai.length;
-console.log(`tự kiểm: ${ngoai.length} tệp giả ngoài ranh giới → ${kiemDung ? `${bat.length} bị từ chối (đúng${DOI_HOP_DONG ? "; DATA-CONTRACT được phép vì đã có lời trả lời" : ""})` : "lọt (hỏng)"}`);
+const kiemDung = bat.length === ngoai.length - 1; // DATA-CONTRACT được phép
+console.log(`tự kiểm: ${ngoai.length} tệp giả ngoài ranh giới → ${kiemDung ? `${bat.length} bị từ chối (đúng; DATA-CONTRACT được phép vì điều phối đã trả lời)` : "lọt (hỏng)"}`);
 if (!kiemDung) {
   console.log("TỰ KIỂM HỎNG");
   loi++;

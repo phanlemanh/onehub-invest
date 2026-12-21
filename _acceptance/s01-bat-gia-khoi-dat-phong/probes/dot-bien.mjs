@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-11: mười hai bản phá của bộ thu, mỗi bản phải làm đỏ đúng ca của nó; bản thật
-// 23/23 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra khi sửa chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy giá căn
-// tương tự, ưu tiên sai nguồn, quên đếm riêng, …). Chạy trên bản chép trong thư mục tạm — không sửa cây làm việc, không
+// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-9: hai mươi mốt bản phá, mỗi bản phải làm đỏ đúng ca của nó; bản thật
+// 30/30 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra: mười hai bản về chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy
+// giá căn khác, ưu tiên sai nguồn, quên đếm riêng, …); chín bản về khoá payload.pdpBookIt ở bốn lối vào vòng thu và
+// schemaVersion 17 của bộ thu chi tiết. Chạy trên bản chép trong thư mục tạm — không sửa cây làm việc, không
 // DB, không nạp trang nguồn.
 //
 //   node _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs      (khoảng 3–5 phút: mỗi bản biên dịch một lần)
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { banChep, bienDichVaChay, BO_THU, don, SO_CA } from "./cay-tam.mjs";
+import { banChep, bienDichVaChay, BO_THU, BO_THU_DS, don, LOI_STORAGE, SO_CA } from "./cay-tam.mjs";
 
 const CHO_BOOKIT =
   '      const bookItP = page\n        .waitForResponse((r) => r.url().includes("StaysPdpBookItQuery"), { timeout: 20_000 })\n        .catch(() => null);\n';
@@ -76,6 +77,58 @@ const BAN = [
     sang: "      const [pdpR, calR] = await Promise.all([pdpP, calP]);\n      const bookItR = await Promise.race([bookItP, calP]);",
     ca: ["collect (trang giả): thời gian chờ"],
   },
+  // ---- chín bản phá của lời mở lại: khoá payload.pdpBookIt ở bốn lối, null khi không tới, cùng lần nạp, schemaVersion 17 ----
+  {
+    ten: "bo-khoa-o-loi-hang-doi",
+    tu: "        items.push(listingItem(id, r, gia?.price ?? null, idSource, ketQua));",
+    sang: "        items.push(listingItem(id, fromIdFile ? r : { ...r, bookIt: null }, gia?.price ?? null, idSource, ketQua));",
+    ca: ["pdpBookIt: hàng đợi bản danh sách"],
+  },
+  {
+    ten: "bo-khoa-o-loi-tep-id",
+    tu: "        items.push(listingItem(id, r, gia?.price ?? null, idSource, ketQua));",
+    sang: "        items.push(listingItem(id, fromIdFile ? { ...r, bookIt: null } : r, gia?.price ?? null, idSource, ketQua));",
+    ca: ["pdpBookIt: lối tệp ID — căn còn sống mang thân phản hồi"],
+  },
+  {
+    ten: "bo-khoa-khi-khong-toi",
+    tu: "    pdpBookIt: r.bookIt ?? null,",
+    sang: "    pdpBookIt: r.bookIt ?? undefined,",
+    ca: ["pdpBookIt: phản hồi không tới — khoá vẫn có và bằng null"],
+  },
+  {
+    ten: "khoa-cua-lan-mot-o-lan-nap-lai-cua-so",
+    tu: "              r = { ...r2, cal: r2.cal ?? r.cal };",
+    sang: "              r = { ...r2, cal: r2.cal ?? r.cal, bookIt: r.bookIt };",
+    ca: ["pdpBookIt: lối nạp lại theo cửa sổ"],
+  },
+  {
+    ten: "khoa-cua-lan-mot-o-lan-nap-lai-trang-trong",
+    tu: "        r = await load(id, defaultCi, defaultCo);\n",
+    sang: "        r = { ...(await load(id, defaultCi, defaultCo)), bookIt: null };\n",
+    ca: ["pdpBookIt: lối nạp lại trang trống (tệp ID)"],
+  },
+  {
+    ten: "bo-khoa-o-can-da-roi-va-trong",
+    tu: "          items.push(listingItem(id, r, null, idSource, outcome));",
+    sang: "          items.push(listingItem(id, { ...r, bookIt: null }, null, idSource, outcome));",
+    ca: ["pdpBookIt: lối tệp ID — căn còn sống mang thân phản hồi"],
+  },
+  { ten: "bo-schema-17", tu: "  schemaVersion: 17,\n", sang: "", ca: ["manifest: bộ lập lịch thật ghi schemaVersion 17"] },
+  {
+    ten: "danh-sach-cung-ghi-17",
+    tep: BO_THU_DS,
+    tu: 'export const airbnbDiscovery: Collector = {\n',
+    sang: 'export const airbnbDiscovery: Collector = {\n  schemaVersion: 17,\n',
+    ca: ["manifest: bộ thu không khai schemaVersion vẫn ghi 4"],
+  },
+  {
+    ten: "nang-hang-mac-dinh-cua-loi",
+    tep: LOI_STORAGE,
+    tu: "export const SNAPSHOT_SCHEMA_VERSION = 4;",
+    sang: "export const SNAPSHOT_SCHEMA_VERSION = 17;",
+    ca: ["manifest: bộ thu không khai schemaVersion vẫn ghi 4"],
+  },
 ];
 
 let doSo = 0;
@@ -99,7 +152,7 @@ const dongDau = (out) => im((out.trim().split("\n")[0] ?? "").replaceAll(BO_THU,
 }
 for (const b of BAN) {
   const t = banChep();
-  const f = join(t, BO_THU);
+  const f = join(t, b.tep ?? BO_THU);
   let s = readFileSync(f, "utf8");
   let timThay = true;
   for (const doi of [{ tu: b.tu, sang: b.sang }, ...(b.them ?? [])]) {
@@ -130,5 +183,5 @@ for (const b of BAN) {
     } else console.log(`BẮT ${b.ten}: đỏ đúng ${b.ca.length} ca («${b.ca.map((c) => c.slice(0, 44)).join("», «")}»; ${r.do.length} ca đỏ)`);
   }
 }
-console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá)`);
+console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá: 12 chỗ bắt giá, 9 khoá payload và schemaVersion)`);
 process.exit(doSo ? 1 : 0);
