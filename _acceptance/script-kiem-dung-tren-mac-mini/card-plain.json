@@ -1,0 +1,127 @@
+{
+ "feature_plain": "Lệnh kiểm khởi động DB cho kết quả đúng trên Mac mini: đỏ khi hệ thống không tự giữ được máy ảo chứa DB, thay vì luôn đỏ vì tìm sai tên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ nhận đúng dịch vụ colima trên Mac mini và cả trên máy cũ, thay vì luôn báo đỏ vì tìm sai tên."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ báo đỏ và chỉ đúng mắt xích thiếu khi chuỗi tự khởi động chưa được cài đủ."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo đỏ khi máy ảo chứa DB đang chạy nhờ bật ngoài hệ thống tự khởi động, kể cả lúc nó chạy rồi tắt liên tục."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ cho kết quả khớp trạng thái thật của Mac mini lúc chấm, và không đổi gì trên máy. Lượt chấm này chỉ thấy được chiều đỏ."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chạy được phần tự kiểm trên Mac mini, và giữ nguyên các phép kiểm khác của lệnh."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi trong tài liệu vận hành: xanh và đỏ nghĩa là gì, chuyện 17/12, và thứ tự đưa lệnh về xanh."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG bảo đảm lần khởi động sau DB chắc chắn tự lên: xanh chỉ nói về lúc chạy lệnh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG sửa lỗi máy ảo không tự lên ngày 17/12 và không khởi động lại nó: việc này cần lời riêng của anh."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG sửa lệnh kiểm độ tươi: phần này đã đúng từ 02/12."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG tự gửi cảnh báo khi lệnh đỏ: vẫn phải có người chạy tay."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG hứa kết quả cho máy M5."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Tên dịch vụ colima: tên mới, tên cũ, có cả hai, không có tên nào (AC-1, AC-2)."
+  },
+  {
+   "i": 1,
+   "p": "Trạng thái dịch vụ: chạy ổn, vừa chạy, thoát lỗi, thoát bình thường, bị ngắt, chưa nạp (AC-1 tới AC-3)."
+  },
+  {
+   "i": 2,
+   "p": "Container DB: đúng chế độ tự chạy lại, sai chế độ, không chạy (AC-1, AC-2)."
+  },
+  {
+   "i": 3,
+   "p": "Các chế độ của lệnh: năm chế độ được đo; hai chế độ dựng Docker riêng thì không, vì không sửa tới."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ từng hứa «xanh là DB sẽ tự lên», trong khi lệnh chỉ biết trạng thái lúc chạy. Đã thu lời hứa lại và nêu rõ giới hạn."
+  },
+  {
+   "i": 1,
+   "p": "Từng bỏ sót lúc dịch vụ chạy rồi tắt 10 giây một lần, đã gặp thật hồi tháng 11. Đã đòi dịch vụ sống ít nhất 60 giây."
+  },
+  {
+   "i": 2,
+   "p": "Từng nói dòng đỏ luôn là lần khởi động máy hỏng. Đã nêu thêm khả năng dịch vụ bị dừng sau đó."
+  },
+  {
+   "i": 3,
+   "p": "Kể chuyện 17/12 còn thiếu đoạn máy chờ người đăng nhập. Đã ghi đủ."
+  },
+  {
+   "i": 4,
+   "p": "Chưa ghi thứ tự đưa lệnh về xanh. Tài liệu sẽ ghi: dừng máy ảo trước rồi mới để hệ thống tự chạy."
+  },
+  {
+   "i": 5,
+   "p": "Danh sách hồ sơ đã ký bị chạm còn thiếu. Đã liệt đủ ba hồ sơ và phần nào cần anh duyệt khi ghim lại."
+  },
+  {
+   "i": 6,
+   "p": "Trên máy thật hôm nay chỉ kiểm được chiều đỏ. Đã nói thẳng và hẹn đo chiều xanh sau."
+  },
+  {
+   "i": 7,
+   "p": "Cách đọc mã thoát chưa chặt. Đã chốt luật."
+  },
+  {
+   "i": 8,
+   "p": "Thiếu ca hai tên dịch vụ cùng có mặt. Đã thêm."
+  },
+  {
+   "i": 9,
+   "p": "Lệnh không thấy khi ai đó tắt dịch vụ mà nó vẫn đang chạy. Không sửa, đã ghi vào giới hạn."
+  },
+  {
+   "i": 10,
+   "p": "Ghi sai lúc tên dịch vụ đổi. Đã sửa thành 15/11."
+  },
+  {
+   "i": 11,
+   "p": "Tỉ lệ lỗi trộn số của hai máy. Đã tách: một trong ba lần khởi động Mac mini từ 04/12 bị lỗi."
+  },
+  {
+   "i": 12,
+   "p": "Bộ kiểm tự động trên GitHub từng bỏ qua phép đo này. Đã đổi để nó chạy được ở đó."
+  },
+  {
+   "i": 13,
+   "p": "Khai thiếu hai tệp mà phép đo phụ thuộc. Đã thêm."
+  }
+ ]
+}
