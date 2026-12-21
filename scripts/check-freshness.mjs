@@ -35,8 +35,8 @@
  * Lượt thiếu dòng không bị bỏ qua:
  *   - thiếu dòng giờ (chết sớm), hay thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt; tính là hỏng): giờ kết không ghi lại được,
  *     nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì giờ sửa tệp — giờ muộn nhất có thể, lệch về phía báo;
- *   - lượt cuối chưa có dòng kết: đang chạy, không đếm, dòng in nói ra; chạy trọn cửa sổ mà chưa kết thúc → hỏng ngay, không cần đủ
- *     ngưỡng, vì launchd không mở lượt mới khi lượt cũ còn sống nên lượt hỏng thứ hai không bao giờ tới.
+ *   - lượt cuối chưa có dòng kết (đang chạy, hay chết mà job kế chưa bắt đầu — nhật ký không phân biệt được): không đếm, dòng in nói
+ *     ra; đã qua trọn cửa sổ → hỏng ngay, không cần đủ ngưỡng, vì launchd không mở lượt mới khi lượt cũ còn sống nên lượt hỏng thứ hai không bao giờ tới.
  * Từ CLOUD_SYNC_HONG_N (mặc định 2) lượt hỏng trong CLOUD_SYNC_HONG_PHUT (mặc định 60) phút → thoát 1, dòng ra stderr và vào tin
  * WEBHOOK. Ổn và không đo được ra stdout, không đổi mã thoát; --json: cả ba ra stderr. Giá trị biến sai → lệnh không chạy được
  * (thoát 1 nêu tên biến). Không sửa scripts/cloud-sync.sh (t3_paths): chỉ đọc dòng nó đã in.
@@ -168,9 +168,9 @@ export function docCloudSync({ now = new Date(), env = process.env, tep } = {}) 
 
 /** Một dòng cho kết quả thước đồng bộ cloud — tên thước «Đồng bộ cloud» là giao diện VH18 đọc. */
 export function dongCloudSync(r) {
-  const chay = r.chayPhut != null && !r.treo ? `, 1 lượt đang chạy ${r.chayPhut} phút` : "";
+  const chay = r.chayPhut != null && !r.treo ? `, 1 lượt bắt đầu ${r.chayPhut} phút trước chưa có dòng kết` : "";
   if (r.status === "khong-do-duoc") return `Đồng bộ cloud: không đo được — ${r.reason}${chay}`;
-  const treo = r.treo ? `1 lượt chạy ${r.chayPhut} phút chưa có dòng kết; ` : "";
+  const treo = r.treo ? `1 lượt bắt đầu ${r.chayPhut} phút trước chưa có dòng kết; ` : "";
   const mat = r.matKet ? `, ${r.matKet} lượt mất dòng kết` : "";
   const so = `${treo}${r.hong}/${r.tong} lượt sync-cloud hỏng trong ${r.cuaSoPhut} phút (ngưỡng ${r.nguong})${mat}${chay}`;
   return r.status === "hong" ? `⚠️ Đồng bộ cloud: hỏng — ${so}` : `Đồng bộ cloud: ổn — ${so}`;

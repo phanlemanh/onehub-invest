@@ -17,8 +17,9 @@ design_doc: docs/superpowers/specs/2026-12-20-cloud-sync-hong-phai-bao-design.md
 
 ## Context
 
-Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 20/12 bước `sync-cloud` của job cloud-sync hỏng 164 lần; với ngưỡng 2 lượt trong 60
-phút thì 12 ngày có lúc đỏ, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
+Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 20/12 bước `sync-cloud` của job cloud-sync hỏng 199 lần trên 1478 lượt (198 dòng kết mã
+khác 0, một lượt bị giết; đo lại 21/12, bản đầu ghi 164 vì bỏ sót lượt chết trước dòng giờ); với ngưỡng 2 lượt trong 60 phút thì 14 ngày
+có lúc đỏ, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
 lên 1 dòng «Đồng bộ cloud»; `bash scripts/audit-all.sh` mục B2 từ 0 lên 1 dòng «Đồng bộ cloud». Hàng chỉ đọc nhật ký ở máy thu:
 không DDL, không ghi dữ liệu, không chạm cloud. Thiết kế: `design_doc`.
 
@@ -44,8 +45,9 @@ Then
 - thiếu dòng giờ (chết trước khi in giờ): lượt được đếm theo mã, giờ kết thúc là giờ `sync bắt đầu` kế tiếp, hết tệp thì giờ sửa tệp;
 - thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt): tính là HỎNG, giờ kết thúc lấy như trên, dòng in thêm `, 1 lượt mất dòng
   kết`; dòng kết của lượt chết sớm đứng sau không bị gán cho lượt bị giết (ca thật 23/11);
-- lượt cuối chưa có dòng kết (đang chạy): không đếm, dòng in thêm `, 1 lượt đang chạy <n> phút`; đã chạy trọn cửa sổ (≥ 60 phút) →
-  `hong` ngay cả khi chưa đủ ngưỡng, dòng nêu `1 lượt chạy <n> phút chưa có dòng kết`;
+- lượt cuối chưa có dòng kết (đang chạy, hay chết mà job kế chưa bắt đầu; nhật ký không phân biệt được): không đếm, dòng in thêm
+  `, 1 lượt bắt đầu <n> phút trước chưa có dòng kết`; đã qua trọn cửa sổ (mặc định 60 phút, đi theo `CLOUD_SYNC_HONG_PHUT`) → `hong`
+  ngay cả khi chưa đủ ngưỡng, dòng nêu cùng câu ấy; job kế để lại dấu thì lượt ấy thành một lượt mất dòng kết;
 - dòng kết thiếu số giây: giữ mã, giờ kết thúc lấy như lượt chết sớm.
 
 ### AC-3 — Cửa sổ, ngưỡng và cấu hình sai
@@ -93,7 +95,8 @@ When gọi `duongLogMacDinh` từ worktree tạm, và chạy `--chi-cloud-sync` 
 Then đường mặc định là `<checkout chính>/pipeline/logs/cloud-sync.log` (không phải của worktree); trên máy thu lệnh đọc đúng tệp
 `pipeline/logs/cloud-sync.log` của checkout chính (đường lấy qua git, không viết cứng), in đúng một dòng «Đồng bộ cloud» không phải
 «không đo được — tệp vắng», chạy dưới 5 giây; bộ dựng lượt tìm thấy ít nhất 100 lượt có giờ trong đuôi đọc, mọi mã là số; số lượt
-hỏng có dòng kết bằng số dòng `JOB FAIL [cloud-sync] bước sync-cloud` trong cùng đuôi.
+hỏng có dòng kết bằng số dòng `JOB FAIL [cloud-sync] bước sync-cloud` trong cùng đuôi; số lượt có giờ bắt đầu, có dòng kết và mất dòng
+kết bằng ba số đếm độc lập trên cùng đuôi.
 
 ## Coverage
 
@@ -118,7 +121,9 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Out of scope
 
 - Báo đẩy tới chủ kho không cần ai chạy lệnh: hàng VH18 nối thước vào bộ cảnh báo VH1 (`scripts/lib/canh-bao/`), sau VH5.
-- Job cloud-sync chết hẳn (không lượt nào bắt đầu): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
+- Hai lượt hỏng liền nhau mà giờ kết thúc cách nhau từ 60 phút trở lên: không vượt ngưỡng ở mốc nào, dòng in vẫn nêu 1 lượt hỏng. Trên
+  nhật ký thật khoảng cách lớn nhất là 50,8 phút (29/11); từ khi có trần 1500 giây (05/12) thường không quá 46 phút.
+- Job cloud-sync chết GIỮA HAI lượt (không lượt nào bắt đầu; chết giữa một lượt thì đỏ, AC-2): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
 - Lịch chạy `check-freshness` tự động (plist launchd mới cần lời riêng của Mạnh).
 - Sửa `scripts/cloud-sync.sh` (t3_paths) hay `pipeline/sync-cloud.mjs`.
 - Đếm bước `push-ops-facts` và các bước phụ (nhịp tim `/ops` có điều kiện `facts-cu` riêng).

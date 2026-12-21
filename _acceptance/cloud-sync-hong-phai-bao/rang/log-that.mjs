@@ -53,6 +53,37 @@ ghi(coGio.length >= 100, `đuôi nhật ký: ${luot.length} lượt, ${coGio.len
 ghi(maNguyen, `mọi mã thoát là số nguyên: ${maNguyen}`);
 ghi(hong === jobFail, `lượt hỏng có dòng kết ${hong} = số dòng «JOB FAIL [cloud-sync] bước sync-cloud» đếm độc lập ${jobFail}`);
 
+// 2b. Lượt thiếu dòng: đếm độc lập bằng một lượt duyệt riêng, không dùng bộ dựng.
+const RE_DAU = /^(JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ: chạy lúc )/;
+function demRieng(chu) {
+  const d = { batDau: 0, ket: 0, matKet: 0, dau: 0 };
+  let mo = false;
+  for (const l of chu.split("\n")) {
+    const laDau = RE_DAU.test(l);
+    const laGio = l.startsWith("sync bắt đầu 20");
+    if (laDau) d.dau++;
+    if (laGio) d.batDau++;
+    if (mo && (laDau || laGio)) d.matKet++;
+    if (laDau) mo = false;
+    if (laGio) mo = true;
+    if (l.startsWith("JOB STEP [cloud-sync] bước sync-cloud mã ")) {
+      d.ket++;
+      mo = false;
+    }
+  }
+  return d;
+}
+const demLuot = (ds) => [ds.filter((l) => l.batDau).length, ds.filter((l) => l.ma !== null).length, ds.filter((l) => l.matKet).length];
+const rieng = demRieng(text);
+ghi(
+  JSON.stringify(demLuot(luot)) === JSON.stringify([rieng.batDau, rieng.ket, rieng.matKet]) && rieng.dau >= 1,
+  `lượt có giờ, có dòng kết, mất dòng kết: ${demLuot(luot).join("/")} = đếm riêng ${rieng.batDau}/${rieng.ket}/${rieng.matKet}; ${rieng.dau} dòng dấu mở job`,
+);
+const viTri = text.indexOf("\n", text.indexOf("\nsync bắt đầu ") + 1) + 1;
+const chen = `${text.slice(0, viTri)}JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0\n${text.slice(viTri)}`;
+const them = demLuot(dungLuot(chen, null))[2] - demLuot(luot)[2];
+ghi(them === 1, `chiều đỏ: chèn dấu mở job vào giữa một lượt → thêm ${them} lượt mất dòng kết (mong 1)`);
+
 // 3. Chiều đỏ: đổi tên bước trên bản chép → không lượt nào có dòng kết (khuôn dòng thật thật sự được khớp).
 const doi = dungLuot(text.replaceAll("sync-cloud", "sync_cloud"), null);
 const doiKet = doi.filter((l) => l.ma !== null).length;

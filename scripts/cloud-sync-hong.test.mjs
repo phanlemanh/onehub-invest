@@ -179,6 +179,16 @@ describe("HT27-AC-1 ngưỡng lượt hỏng", () => {
     return MOC.length;
   }
   test("HT27-AC-1 sự cố 16/12: hai lượt quá trần liền nhau phải ra hỏng", () => assert.equal(kiemSuCo1612(that), 6));
+  // Giới hạn đã khai (Out of scope): hai lượt hỏng liền nhau mà giờ kết cách nhau từ 60 phút thì không vượt ngưỡng ở mốc nào.
+  test("HT27-AC-1 giới hạn: hai lượt hỏng kết thúc cách nhau 61 phút là ổn, 59 phút là hỏng", () => {
+    const A = new Date("2026-12-20T10:00:00.000Z");
+    for (const [cach, tt, hong] of [[61, "on", 1], [59, "hong", 2]]) {
+      const giay = 1500;
+      const B = new Date(A.getTime() + cach * 60_000);
+      const r = that.xetCloudSync(that.dungLuot(nhatKy(luot(A, 1, { giay }), luot(B, 1, { giay })), null), { now: new Date(B.getTime() + giay * 1000) });
+      assert.deepEqual([r.status, r.hong], [tt, hong], `cách ${cach} phút: ${r.status} ${r.hong}/${r.tong}`);
+    }
+  });
   test("HT27-AC-1 chiều đỏ: tính theo giờ bắt đầu → ca 16/12 đỏ", async () => {
     await phaiDo(kiemSuCo1612, await napDotBien([["new Date(mo.batDau.getTime() + Number(b[2]) * 1000)", "mo.batDau"]]), /ca 16\/12 lúc 17:07:00/);
   });
@@ -249,16 +259,26 @@ describe("HT27-AC-2 lượt thiếu dòng", () => {
   function kiemDangChay(mod) {
     const CA = [
       ["ca đang chạy 10 phút, trước đó 1 hỏng", [luot(phutTruoc(40), 1), luotMatKet(phutTruoc(10))], "on",
-        "Đồng bộ cloud: ổn — 1/1 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2), 1 lượt đang chạy 10 phút"],
+        "Đồng bộ cloud: ổn — 1/1 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2), 1 lượt bắt đầu 10 phút trước chưa có dòng kết"],
       ["ca đang chạy 59 phút, không lượt nào kết thúc", [luotMatKet(phutTruoc(59))], "khong-do-duoc",
-        "Đồng bộ cloud: không đo được — không có lượt sync-cloud nào kết thúc trong 60 phút, 1 lượt đang chạy 59 phút"],
+        "Đồng bộ cloud: không đo được — không có lượt sync-cloud nào kết thúc trong 60 phút, 1 lượt bắt đầu 59 phút trước chưa có dòng kết"],
       ["ca treo 60 phút", [luotMatKet(phutTruoc(60))], "hong",
-        "⚠️ Đồng bộ cloud: hỏng — 1 lượt chạy 60 phút chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)"],
+        "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 60 phút trước chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)"],
       ["ca treo 300 phút", [luot(phutTruoc(320), 0), luotMatKet(phutTruoc(300))], "hong",
-        "⚠️ Đồng bộ cloud: hỏng — 1 lượt chạy 300 phút chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)"],
+        "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 300 phút trước chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)"],
+      // Cùng một lượt chết giữa chừng: job kế chưa để lại dấu thì đỏ; để lại dấu rồi thì là một lượt mất dòng kết, dưới ngưỡng.
+      ["ca chết giữa chừng 605 phút, job kế chưa bắt đầu", [luotMatKet(phutTruoc(605))], "hong",
+        "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 605 phút trước chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)"],
+      ["ca chết giữa chừng 605 phút, job kế đã bắt đầu", [luotMatKet(phutTruoc(605)), [DAU_JOB[0][1]]], "on",
+        "Đồng bộ cloud: ổn — 1/1 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2), 1 lượt mất dòng kết"],
+      // Mức «trọn cửa sổ» đi theo CLOUD_SYNC_HONG_PHUT.
+      ["ca 31 phút, cửa sổ 30", [luotMatKet(phutTruoc(31))], "hong",
+        "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 31 phút trước chưa có dòng kết; 0/0 lượt sync-cloud hỏng trong 30 phút (ngưỡng 2)", 30],
+      ["ca 61 phút, cửa sổ 120", [luotMatKet(phutTruoc(61))], "khong-do-duoc",
+        "Đồng bộ cloud: không đo được — không có lượt sync-cloud nào kết thúc trong 120 phút, 1 lượt bắt đầu 61 phút trước chưa có dòng kết", 120],
     ];
-    for (const [ten, cac, tt, dong] of CA) {
-      const r = mod.xetCloudSync(mod.dungLuot(nhatKy(...cac), NOW), { now: NOW });
+    for (const [ten, cac, tt, dong, cuaSoPhut = 60] of CA) {
+      const r = mod.xetCloudSync(mod.dungLuot(nhatKy(...cac), NOW), { now: NOW, cuaSoPhut });
       assert.equal(r.status, tt, `${ten}: trạng thái ${r.status}, mong ${tt}`);
       assert.equal(mod.dongCloudSync(r), dong, `${ten}: dòng in`);
     }
@@ -271,7 +291,7 @@ describe("HT27-AC-2 lượt thiếu dòng", () => {
     assert.deepEqual([ls.length, ls[0].ma, ls[0].ket?.getTime()], [2, 1, B.getTime()], "ca thiếu số giây: lượt phải giữ mã và mang giờ lượt kế");
   }
   test("HT27-AC-2 lượt mất dòng kết: đếm hỏng, giờ lượt kế; dòng kết của lượt chết sớm không gán nhầm", () => assert.equal(kiemMatKet(that), 3));
-  test("HT27-AC-2 lượt đang chạy không đếm mà nói ra; chạy trọn cửa sổ chưa kết thúc là hỏng", () => assert.equal(kiemDangChay(that), 4));
+  test("HT27-AC-2 lượt đang chạy không đếm mà nói ra; chạy trọn cửa sổ chưa kết thúc là hỏng", () => assert.equal(kiemDangChay(that), 8));
   test("HT27-AC-2 dòng kết thiếu số giây vẫn được đếm", () => kiemThieuGiay(that));
   test("HT27-AC-2 chiều đỏ: bỏ dấu job mới → ca 23/11 đỏ", async () => {
     await phaiDo(kiemMatKet, await napDotBien([["if (mo && RE_DAU_JOB.test(l)) boMo();", ""]]), /ca 23\/11/);

@@ -39,9 +39,10 @@ for (let i = 1; i < su.length; i++) su[i].t = Math.max(su[i].t, su[i - 1].t);
 const PHUT = 60_000;
 const t0 = Math.ceil(su[0].t / PHUT) * PHUT;
 const t1 = su.at(-1).t;
-const dem = { cu: { dot: [], phut: 0 }, moi: { dot: [], phut: 0 } };
+const dem = { cu: { dot: [], phut: 0 }, moi: { dot: [], phut: 0 }, cu90: { dot: [], phut: 0 } };
+const TEN = { cu: "cũ (giờ bắt đầu)", moi: "mới (giờ kết thúc)", cu90: "lối đã bỏ (giờ bắt đầu, cửa sổ 90 phút)" };
 let i = 0;
-const truoc = { cu: false, moi: false };
+const truoc = { cu: false, moi: false, cu90: false };
 let themPhut = 0;
 let botPhut = 0;
 for (let t = t0; t <= t1; t += PHUT) {
@@ -51,8 +52,8 @@ for (let t = t0; t <= t1; t += PHUT) {
   const mtime = new Date(doan.at(-1).t);
   const now = new Date(t);
   const kq = {};
-  for (const [ten, mod] of [["cu", cu], ["moi", moi]]) {
-    const r = mod.xetCloudSync(mod.dungLuot(chu, mtime), { now });
+  for (const [ten, mod, cuaSoPhut] of [["cu", cu, 60], ["moi", moi, 60], ["cu90", cu, 90]]) {
+    const r = mod.xetCloudSync(mod.dungLuot(chu, mtime), { now, cuaSoPhut });
     kq[ten] = r.status === "hong";
     if (kq[ten]) {
       dem[ten].phut++;
@@ -71,7 +72,7 @@ const luot = moi.dungLuot(dong.join("\n"), new Date(t1)).filter((l) => l.ket);
 const hong = luot.filter((l) => l.ma !== 0);
 console.log(`nhật ký từ ${new Date(t0).toISOString()} tới ${new Date(t1).toISOString()}: ${luot.length} lượt, ${hong.length} hỏng (${luot.filter((l) => l.chetSom).length} chết sớm, ${luot.filter((l) => l.matKet).length} mất dòng kết)`);
 const ngay = (d) => new Set(d.map((x) => new Date(x.tu).toISOString().slice(0, 10))).size;
-for (const ten of ["cu", "moi"]) console.log(`luật ${ten === "cu" ? "cũ (giờ bắt đầu)" : "mới (giờ kết thúc)"}: ${dem[ten].dot.length} đợt báo, ${ngay(dem[ten].dot)} ngày, ${dem[ten].phut} phút đỏ`);
+for (const ten of ["cu", "moi", "cu90"]) console.log(`luật ${TEN[ten]}: ${dem[ten].dot.length} đợt báo, ${ngay(dem[ten].dot)} ngày, ${dem[ten].phut} phút đỏ`);
 console.log(`phút chỉ luật mới đỏ: ${themPhut} · phút chỉ luật cũ đỏ: ${botPhut}`);
 
 const chong = (a, ds) => ds.some((b) => a.tu <= b.den + PHUT && b.tu <= a.den + PHUT);
@@ -83,7 +84,7 @@ console.log(`đợt luật mới bỏ mất (${mat.length}): ${mat.map(gio).join
 console.log(`đợt có lượt treo (${dem.moi.dot.filter((d) => d.treo).length}): ${dem.moi.dot.filter((d) => d.treo).map(gio).join(" · ") || "không"}`);
 
 // Cặp lượt hỏng LIỀN NHAU không bao giờ được báo = không phút đỏ nào trong 60 phút sau khi lượt thứ hai kết thúc.
-for (const ten of ["cu", "moi"]) {
+for (const ten of ["cu", "moi", "cu90"]) {
   let cap = 0;
   const sot = [];
   for (let k = 1; k < luot.length; k++) {
@@ -92,7 +93,7 @@ for (const ten of ["cu", "moi"]) {
     const a = luot[k].ket.getTime();
     if (!dem[ten].dot.some((d) => d.tu <= a + 60 * PHUT && d.den >= a)) sot.push(`${luot[k - 1].ket.toISOString().slice(0, 16)}Z, ${luot[k].ket.toISOString().slice(11, 16)}Z`);
   }
-  console.log(`luật ${ten === "cu" ? "cũ" : "mới"}: ${cap} cặp lượt hỏng liền nhau, ${sot.length} cặp không được báo${sot.length ? ` — kết thúc ${sot.join(" · ")}` : ""}`);
+  console.log(`luật ${TEN[ten]}: ${cap} cặp lượt hỏng liền nhau, ${sot.length} cặp không được báo${sot.length ? ` — kết thúc ${sot.join(" · ")}` : ""}`);
 }
 // Báo thừa = đợt đỏ mà trong 60 phút trước lúc đỏ không có đủ 2 lượt hỏng kết thúc và không có lượt treo.
 const thua = dem.moi.dot.filter((d) => !d.treo && hong.filter((l) => l.ket.getTime() > d.tu - 61 * PHUT && l.ket.getTime() <= d.tu).length < 2);

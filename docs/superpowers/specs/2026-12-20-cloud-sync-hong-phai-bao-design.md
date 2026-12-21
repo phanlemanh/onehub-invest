@@ -9,7 +9,8 @@ kho được báo». Phép đo của hàng: «Cấy N lượt hỏng liên tiế
   ở checkout chính. Mỗi lượt bước `sync-cloud` in `sync bắt đầu <ISO UTC>` (stdout của `pipeline/sync-cloud.mjs`) rồi bộ chạy bước
   in `JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s> nhanh <0|1>` (stderr, không có giờ) và, khi mã ≠ 0,
   `JOB FAIL [cloud-sync] bước sync-cloud mã <n>`.
-- Từ 17/11 tới 20/12: 1.458 dòng `JOB STEP … sync-cloud`, 164 lượt hỏng. 33 dòng `JOB STEP … sync-cloud` KHÔNG có dòng
+- Từ 17/11 tới 20/12: 1.458 dòng `JOB STEP … sync-cloud`, 164 lượt hỏng (đính chính 21/12: số này bỏ sót lượt chết trước dòng giờ; đo lại tới
+  21/12 là 1.478 lượt, 199 hỏng — `_acceptance/cloud-sync-hong-phai-bao/do-lai-nhat-ky.md`). 33 dòng `JOB STEP … sync-cloud` KHÔNG có dòng
   `sync bắt đầu` đứng trước (lượt chết trước khi in giờ — lỗi kết nối, khoá).
 - Nhịp thật: lượt cách nhau ~31 phút (lượt dài ~13 phút, launchd 15′ không chồng lượt) → một giờ chứa 1–2 lượt.
 - Với ngưỡng 2 lượt hỏng trong 60 phút, quét lại lịch sử: 97 điểm đỏ, rơi vào 12 ngày khác nhau trong 33 ngày.
@@ -35,12 +36,17 @@ Lượt thiếu dòng, không loại nào bị bỏ qua:
 |---|---|---|---|
 | Chết sớm (không có dòng giờ) | dòng kết khi không lượt nào đang mở | dòng `sync bắt đầu` kế tiếp; hết tệp: giờ sửa tệp | theo mã |
 | Bị giết, máy tắt (không có dòng kết) | dòng `sync bắt đầu` kế, hay dòng job in trước bước sync-cloud (`ha-bung-het-han` · «bước phụ: chạy lúc») | như trên | hỏng, dòng in nêu số lượt mất dòng kết |
-| Đang chạy | lượt mở cuối tệp | chưa có | không đếm, dòng in nêu số phút |
-| Đang chạy trọn cửa sổ | lượt mở cuối tệp, bắt đầu ≤ now − W | chưa có | thước `hong` ngay, không cần đủ N |
+| Chưa kết thúc (đang chạy, hay chết mà job kế chưa bắt đầu) | lượt mở cuối tệp | chưa có | không đếm, dòng in nêu số phút |
+| Chưa kết thúc sau trọn cửa sổ | lượt mở cuối tệp, bắt đầu ≤ now − W | chưa có | thước `hong` ngay, không cần đủ N |
 
 Gán giờ về phía muộn là cố ý: lượt không bao giờ ra khỏi cửa sổ sớm hơn thật. Dấu mở job cần có vì ca thật 23/11: lượt bị giết, lượt kế
 chết trước dòng giờ, và dòng kết của lượt kế bị gán cho lượt đã chết. Lượt treo phải đỏ một mình vì launchd không mở lượt mới khi lượt cũ
-còn sống, nên lượt hỏng thứ hai không bao giờ tới; 1478 lượt thật dài nhất 57 phút nên mức 60 phút chưa từng đỏ giả.
+còn sống, nên lượt hỏng thứ hai không bao giờ tới; 1478 lượt thật dài nhất 57 phút nên mức 60 phút chưa từng đỏ giả. Đặt
+`CLOUD_SYNC_HONG_PHUT` dưới 30 thì một lượt lành chạm trần 25 phút cũng có thể đỏ.
+
+Giới hạn còn lại: hai lượt hỏng liền nhau có giờ kết cách nhau từ 60 phút không vượt ngưỡng. Khoảng cách = nghỉ giữa hai lượt + độ dài
+lượt sau. Từ khi có trần 1500 giây (HT10, 05/12): nghỉ 95% dưới 20,7 phút, cộng 25 phút là khoảng 46 phút. Nghỉ dài hơn (đã thấy tới 151
+phút, máy ngủ hay job dừng) thì hai lượt không còn là «quá N lần mỗi giờ».
 
 **Xét.** Lượt có giờ kết thúc trong `(now − W, now]`. `hong` khi số lượt mã ≠ 0 từ N trở lên. Mặc định N = 2, W = 60 phút; biến môi
 trường `CLOUD_SYNC_HONG_N`, `CLOUD_SYNC_HONG_PHUT` (số nguyên ≥ 1) đổi được; giá trị sai thì lệnh không chạy được (thoát 1 nêu tên
@@ -73,7 +79,7 @@ như chế độ đầy đủ. Đây là lệnh `audit-all.sh` gọi.
 | Đọc dòng có sẵn trong nhật ký | Thêm dòng dấu có giờ vào `cloud-sync.sh` | `scripts/cloud-sync.sh` thuộc `risk_tiers.t3_paths`; sửa nó nâng hàng T2 thành T3. Lượt chết sớm (2%) được gán giờ phía muộn thay cho dấu. |
 | Chỉ đếm bước `sync-cloud` | Đếm mọi bước (`push-ops-facts`…) | Câu giao nói «lượt đồng bộ cloud»; nhịp tim `/ops` đã có điều kiện `facts-cu` riêng của bộ cảnh báo VH1. |
 | N = 2 trong 60 phút | N = 1; N ≥ 3 | Nhịp ~31′: cửa sổ 60′ chứa tối đa 2 lượt nên N ≥ 3 không bao giờ đỏ; N = 1 là một lần chập chờn, trái chữ «N lượt hỏng liên tiếp» của phép đo. |
-| Cửa sổ theo giờ kết thúc | Theo giờ bắt đầu; nới W lên 90 phút | Giờ bắt đầu bỏ lọt hai lượt quá trần liền nhau (16/12, 29/11). Nới W giữ báo thêm 30 phút cho mọi ca chỉ để chữa một ca. |
+| Cửa sổ theo giờ kết thúc | Theo giờ bắt đầu; nới W lên 90 phút | Giờ bắt đầu bỏ lọt hai lượt quá trần liền nhau (16/12, 29/11). Nới W cũng bắt được hai ca ấy nhưng đỏ 3379 phút trên nhật ký thật, luật chọn 2549, luật cũ 1481. |
 | Hàng này: thước + mã thoát + `WEBHOOK_URL` khi chạy + dòng audit-all; báo đẩy là VH18 | Thêm điều kiện vào bộ đẩy VH1 ngay trong hàng; xin plist launchd chạy check-freshness theo lịch | VH1 ngoài vùng và đang tắt gửi (`JOB_BAT` rỗng tới VH5); plist launchd mới cần lời riêng của Mạnh, và Mạnh đã chọn đường VH18 (việc phụ P1-1 thành hàng VH18). |
 
 ## 4. Ngoài phạm vi
