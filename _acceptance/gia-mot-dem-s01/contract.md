@@ -5,7 +5,9 @@ slug: gia-mot-dem-s01
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-gia-mot-dem-s01-design.md
 lo_trinh_ma: HT76
 ---
