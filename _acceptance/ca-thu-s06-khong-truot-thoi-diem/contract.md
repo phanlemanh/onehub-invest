@@ -5,7 +5,7 @@ slug: ca-thu-s06-khong-truot-thoi-diem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ci]
-status: implemented
+status: machine-cleared
 design_doc: _acceptance/ca-thu-s06-khong-truot-thoi-diem/design.md
 approved_by: Mạnh
 approved_at: 2026-12-22
@@ -75,3 +75,5 @@ Source input: GS giao 22/12, hàng HT75 của `docs/plan/lo-trinh.json`.
   ép trễ, và nó nằm ở script, không ở bước chờ.
 - Đường nền của kho chưa chạy ở bước này: các bộ kiểm chạm DB cần khoá máy, còn hàng này chỉ đổi một tệp ca thử không chạm DB.
 - Gộp sau ZC29 giờ đồng hồ trong JOB STEP, vì hàng ấy khai đường dẫn phủ `scripts/**`.
+- Ngoài-1 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Hôm nay bộ ca thử đúng và CI xanh. Nhưng nếu sau này có người thêm một cách gửi lệnh dừng viết khác đi, phép kiểm tự động sẽ không báo đỏ, và lỗi ca thử CI đỏ ngẫu nhiên do máy chạy chậm có thể quay lại mà không ai hay. — `_acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/khong-doi.sh`
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm chỉ nhận ra một cách viết lệnh dừng nên nếu ai thêm cách viết khác thì không có cảnh báo. Hiện chưa ảnh hưởng gì tới người dùng hay CI. — `_acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/khong-doi.sh`
