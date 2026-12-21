@@ -92,7 +92,9 @@ sql() { D exec -e PGPASSWORD=oneinvest ht73-db psql -U oneinvest -h localhost -d
 bam() { sql "select count(*) || ' ' || md5(string_agg(v, '' order by i)) from ${1:-thu}"; }
 cho_len() { local d; d=$(bay_gio); while ! { db_len && [ "$(sql 'select 1')" = 1 ]; }; do [ $(($(bay_gio) - d)) -lt "$1" ] || return 1; sleep 1; done; echo $(($(bay_gio) - d)) > "$THU/giay"; }
 
-# Docker trong máy ảo bật lại một lần lúc colima dựng xong: chờ container chạy liền 60 giây rồi mới lấy mốc.
+# Docker trong máy ảo bật lại một lần, một tới ba giây sau khi máy ảo sẵn sàng. Máy ảo vừa bị giết có thể mất hơn 60 giây mới sẵn sàng, nên
+# phải thấy colima báo dựng xong trước, rồi mới chờ container chạy liền 60 giây và lấy mốc.
+cho_dung_xong() { local i; for i in $(seq 1 150); do grep -q 'msg=done' "$LOG_COLIMA" && return 0; sleep 2; done; return 1; }
 cho_yen() { local i t; for i in $(seq 1 100); do t=$(db_tuoi); [ -n "$t" ] && [ "$t" -ge "$CTL_ON_DINH" ] && return 0; sleep 2; done; return 1; }
 # Mac mini hôm nay: tác vụ colima đã nạp mà không có tiến trình, máy ảo do người gọi `colima start` dựng lên.
 canh_mac_mini() {
@@ -171,7 +173,8 @@ chay_khong_cham_nham() {
   local truoc sau; plist_go; truoc=$(bam); echo "  bảng thử: $truoc"
   canh_mac_mini
   ca_song "máy ảo sống, launchd KHÔNG giữ colima (như Mac mini hôm nay)"
-  sap; rm -f "$TEP_HA" "$TEP_VZ" "$TEP_USERNET"; nap_colima; cho_len 180; cho_yen
+  sap; rm -f "$TEP_HA" "$TEP_VZ" "$TEP_USERNET"; nap_colima; cho_len 180
+  xet "colima báo dựng xong" cho_dung_xong; cho_yen
   xet "dựng cảnh launchd giữ colima" test -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)"
   ca_song "máy ảo sống, launchd giữ colima"
   echo "── máy ảo sống, docker trong máy ảo bị tắt (chạy thẳng tác vụ, hạn 60 giây thay cho 600)"

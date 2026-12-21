@@ -20,7 +20,7 @@ tail -f ~/.oneinvest/dien-tap-ht73.log
 
 Cả hai phần chạy ở checkout chính, sau khi PR vào `main` và checkout đã kéo về. Khung giờ mặc định 23:00–23:40; đổi bằng `--khung HHMM-HHMM` theo lời Mạnh.
 
-Bước bên trong phần B: soát rào → đếm dòng → gỡ nạp hai tác vụ (để launchd không gọi lại colima giữa chừng) → `colima stop` êm → chờ hết tiến trình giữ máy ảo → đặt dấu vết 17/12 (ba tệp số, ngày ghi lùi về trước giờ khởi động máy,
+Bước bên trong phần B: soát rào → đếm dòng → soát rào lần nữa → gỡ nạp hai tác vụ (để launchd không gọi lại colima giữa chừng) → `colima stop` êm → chờ hết tiến trình giữ máy ảo → đặt dấu vết 17/12 (ba tệp số, ngày ghi lùi về trước giờ khởi động máy,
 `ha.sock` chết) và thử nối thấy «refused» → nạp lại hai tác vụ → chờ DB trả lời → chờ DB chạy liền 60 giây → đếm dòng. Chạy tách khỏi phiên, để phiên chết thì lệnh vẫn đi tới cùng.
 
 Cấm trong script: `docker stop one-invest-db` (làm mất nghĩa `unless-stopped`), `colima stop --force`, `colima start` tay khi tác vụ colima đang nạp (sinh vòng lặp 10 giây một lần, đã
@@ -42,6 +42,10 @@ Trên máy ảo thử ở M5 (cùng bản Colima, Lima; 1 nhân, 2 GB, một DB 
 | DB ngừng tổng cộng | 30 giây, cộng một lần Docker khởi động lại khoảng một giây ngay sau đó |
 | Bảng thử 100.000 dòng | đủ dòng, cùng băm; Postgres tắt êm, không phải hồi phục |
 | Cấy lỗi Docker không lên | lùi đúng thứ tự, báo «CẦN NGƯỜI», không lúc nào có hai máy ảo |
+
+Docker trong máy ảo bật lại một lần, một tới ba giây sau khi máy ảo báo sẵn sàng. Lệnh diễn tập chờ DB chạy liền 60 giây để vượt qua lần ấy. Ba lần colima lên gần nhất ở
+Mac mini mất 3–6 giây từ lúc nối được tới lúc sẵn sàng, nên 60 giây là thừa; máy ảo thử một nhân vừa bị giết thì từng mất 61 giây. Nếu lượt thật chậm như vậy, lệnh có thể báo nhầm «ít dòng đi»
+do Docker bật lại đúng lúc đếm: đếm lại một lần trước khi kết luận.
 
 DB của Mac mini lớn hơn nhiều nên dừng và lên lâu hơn; số ấy chưa đo được. Ước 1–2 phút. Theo hạn chờ trong mã Lima, riêng bước dừng êm có thể kéo tới 6 phút khi máy ảo không chịu tắt.
 

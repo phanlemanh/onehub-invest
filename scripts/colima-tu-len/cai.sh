@@ -222,6 +222,7 @@ lam_dien_tap() {
   tam=$(mktemp -d) || return 1
   dem_dong > "$tam/truoc" && [ -s "$tam/truoc" ] || { ghi "TỪ CHỐI: không đếm được số dòng"; return 2; }
   ghi "đã đếm $(wc -l < "$tam/truoc" | tr -d ' ') bảng"
+  soat_rao || return 2   # đếm có thể mất vài phút: soát lại ngay trước khi dừng
   nohup /bin/sleep 7200 >/dev/null 2>&1 & LA=$!
   BAT_DAU_DUNG=$(bay_gio)
   dien_tap_that "$tam"; ma=$?

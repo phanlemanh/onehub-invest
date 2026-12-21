@@ -170,6 +170,16 @@ test("HT73-AC-5 thiếu một rào: thoát 2, không dừng gì", (t) => {
   }
 });
 
+test("HT73-AC-5 lượt nạp khởi động trong lúc đếm dòng: thoát 2, không dừng gì", (t) => {
+  const m = dung(t);
+  writeFileSync(m.d("bin/docker"), `#!/bin/bash\ncase "$*" in *table_name*) printf '555\\t0\\tcom.oneinvest.s03-nap-15phut\\n' > "$GIA/list";; esac\n${LENH.docker}\n`);
+  const r = dienTap(m);
+  assert.equal(r.ma, 2, r.ra);
+  assert.match(r.ra, /đã đếm 3 bảng[\s\S]*RÀO: lượt nạp hay sao lưu đang chạy: com\.oneinvest\.s03-nap-15phut/);
+  assert.deepEqual(r.so, ["dem"]);
+  assert.deepEqual(r.nap, [GO, COLIMA]);
+});
+
 test("HT73-AC-5 đủ rào: đúng thứ tự bước, dấu vết đủ ba điều, ĐẠT", (t) => {
   const m = dung(t);
   const r = dienTap(m);
