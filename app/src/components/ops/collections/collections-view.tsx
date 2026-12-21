@@ -157,7 +157,7 @@ function CloudCollections({ funnel, jobs, feedHealth, nowMs, roles = {}, cloud, 
         }}
       />
       <NguonVaLenh feeds={anSoS02(feedHealth)} stale={stale} vai={vai} actor={actor} factsPushedAt={cloud.measuredAt ?? factsPushedAt} />
-      {nguonKho ? <NguonKho ketQua={nguonKho} cloud /> : null}
+      {nguonKho ? <NguonKho ketQua={nguonKho} cloud stale={cloud.state !== "fresh"} /> : null}
       {cloud.state === "none" ? null : (
         <div id="luong" className="scroll-mt-4">
           <CloudFlowTable days={cloudDays} stale={stale} roles={roles} />

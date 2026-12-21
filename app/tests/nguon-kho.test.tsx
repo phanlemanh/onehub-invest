@@ -10,7 +10,6 @@ import path from "node:path"
 import pg from "pg"
 import { renderToStaticMarkup } from "react-dom/server"
 import type { ReactElement } from "react"
-import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
@@ -27,7 +26,6 @@ type TheNguonKho = import("../src/lib/nguon-kho").TheNguonKho
 type NguonKhoKetQua = import("../src/lib/nguon-kho").NguonKhoKetQua
 type User = import("../src/lib/auth").User
 const NGUOI_OPS = { id: "nk2-ops", email: "nk2-ops@local.test", plan: "free", role: "ops" } as unknown as User
-const ROUTER = { refresh() {}, push() {}, replace() {}, back() {}, forward() {}, prefetch() {} }
 const SNAP = ["nk2app-snap-1", "nk2app-snap-2"]
 const TEN_GIA = "nk2-ten-that-gia"
 const THU_TU: Record<TheNguonKho["status"], number> = { fail: 0, warn: 1, pass: 2, skip: 3 }
@@ -44,19 +42,21 @@ before(async () => {
     // Máy thu: bốn nguồn họ kho thử, đủ bốn trạng thái thẻ.
     await admin.query("DELETE FROM source_registry WHERE code LIKE 'K9%'")
     await admin.query("DELETE FROM dq_check_results WHERE check_name = 'kho-luot-thu'")
-    await admin.query("DROP TABLE IF EXISTS nk2app_a, nk2app_b; CREATE TABLE nk2app_a (snapshot_id text); CREATE TABLE nk2app_b (snapshot_id text)")
+    await admin.query("DROP TABLE IF EXISTS nk2app_a, nk2app_b; CREATE TABLE nk2app_a (snapshot_id text); CREATE TABLE nk2app_b (snapshot_id text); DROP TABLE IF EXISTS nk2app_c; CREATE TABLE nk2app_c (snapshot_id text)")
     const nguon = (code: string, status: string, bang: string[]) =>
       admin.query("INSERT INTO source_registry (code, real_name, label_vi, status, family, stg_tables) VALUES ($1, NULL, $1, $2, 'stock', $3)", [code, status, bang])
     await nguon("K91", "active", ["nk2app_a"]) // co-rut: 40 → 30
     await nguon("K92", "active", ["nk2app_b"]) // nap-0-dong
     await nguon("K93", "active", []) // chưa khai bảng nạp → vàng
     await nguon("K94", "draft", ["nk2app_a"]) // mờ
+    await nguon("K96", "active", ["nk2app_c"]) // đạt: 20 → 20
     // Một tên nguồn thật giả trong sổ (họ flow, không thành thẻ) — để vế «không chứa tên thật» của AC-8 có cái mà soát.
     await admin.query("INSERT INTO source_registry (code, real_name, label_vi, status, family) VALUES ('K95', $1, 'K95', 'active', 'flow')", [TEN_GIA])
     for (const [i, n] of [[0, 40], [1, 30]] as const) {
       await admin.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'nk2app', $2, '{}')",
         [SNAP[i], `2026-12-0${i + 1}T00:00:00Z`])
       await admin.query("INSERT INTO nk2app_a (snapshot_id) SELECT $1 FROM generate_series(1, $2)", [SNAP[i], n])
+      await admin.query("INSERT INTO nk2app_c (snapshot_id) SELECT $1 FROM generate_series(1, 20)", [SNAP[i]])
     }
     await buocNguonKho({ client: admin as never, write: true })
     tenThat = (await admin.query<{ r: string }>("SELECT real_name AS r FROM source_registry WHERE real_name IS NOT NULL AND length(real_name) >= 4")).rows.map((x) => x.r)
@@ -84,7 +84,10 @@ after(async () => {
 const ready = () => assert.equal(setupErr, null, `dựng dữ liệu không được: ${setupErr}`)
 const chepLenCloud = () => admin.query(`INSERT INTO "${S}".dq_check_results SELECT * FROM public.dq_check_results WHERE check_name = 'kho-luot-thu'`)
 
-const ve = (el: ReactElement) => renderToStaticMarkup(<AppRouterContext.Provider value={ROUTER as never}>{el}</AppRouterContext.Provider>)
+// Không gắn router giả: các test khác của trang Thu thập dựng trang không router, khối phải dựng được như vậy.
+const ve = (el: ReactElement) => renderToStaticMarkup(el)
+/** Phần markup của khối «Nguồn kho», tới vùng kế (lưới khoá an toàn) nếu là trọn trang. */
+const doanKhoi = (html: string) => (html.split('data-nguon-kho=""')[1] ?? "").split('id="lockdown"')[0]
 async function veKhoi(ketQua: NguonKhoKetQua, cloud = false) {
   const { NguonKho } = await import("../src/components/ops/collections/nguon-kho")
   return ve(<NguonKho ketQua={ketQua} cloud={cloud} />)
@@ -111,7 +114,7 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   const { rows: kho } = await admin.query<{ code: string }>("SELECT code FROM source_registry WHERE family = 'stock' ORDER BY code")
   assert.deepEqual(the.map((t) => t.code).sort(), kho.map((r) => r.code), "mỗi nguồn họ kho đúng một thẻ")
   assert.deepEqual(the.filter((t) => t.code.startsWith("K9")).map((t) => [t.code, t.status]),
-    [["K91", "fail"], ["K92", "fail"], ["K93", "warn"], ["K94", "skip"]], "trạng thái thẻ thử")
+    [["K91", "fail"], ["K92", "fail"], ["K93", "warn"], ["K96", "pass"], ["K94", "skip"]], "trạng thái thẻ thử")
 
   const k91 = chu(doanThe(html, "K91"))
   assert.match(k91, /Cần xử lý/, "K91 Badge đỏ")
@@ -124,7 +127,7 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   assert.match(chu(doanThe(html, "K93")), /Cảnh báo.*chưa khai bảng nạp trong sổ nguồn/, "K93 vàng kèm lý do")
   assert.match(chu(doanThe(html, "K94")), /Không đo: mã nguồn đang «Chưa thu»/, "K94 mờ kèm lý do bằng nhãn trạng thái mã nguồn")
   // Trạng thái mã nguồn hiện bằng nhãn CONTEXT.md, không bằng mã enum thô của source_registry.status.
-  for (const ma of ["K91", "K92", "K93", "K94", "K95"]) {
+  for (const ma of ["K91", "K92", "K93", "K94", "K95", "K96"]) {
     const doan = doanThe(html, ma)
     if (doan) assert.doesNotMatch(chu(doan), /\b(active|draft|paused|completed|retired)\b/, `${ma} không hiện mã trạng thái thô`)
   }
@@ -217,6 +220,22 @@ test("NK2-AC-8 cloud: trang và GET /api/v1/ops/collections cùng số với má
     kiemSach(html, "trang cloud", { ten: false })
     assert.ok(data.nguonKho?.ok, "khối cloud đọc được")
     kiemSach(await veKhoi(data.nguonKho, true), "khối cloud")
+    // Bản tin máy thu lùi 46′: số giữ nguyên nhưng mờ, khối không badge xanh (luật số cũ ON3-AC-4, ADR-0014).
+    const soXanh = (h: string) => (doanKhoi(h).match(/bg-success\/10/g) ?? []).length
+    assert.equal(soXanh(html), 1, "đối chứng: bản tin tươi thì thẻ K96 «Đạt» xanh")
+    const datMoc = (phut: number) => admin.query(`UPDATE "${S}".ops_heartbeat SET payload = jsonb_set(payload, '{pushedAt}', to_jsonb($1::text)), pushed_at = $1::timestamptz`,
+      [new Date(Date.now() - phut * 60_000).toISOString()])
+    await datMoc(46)
+    try {
+      resetFactsCache()
+      const cu = ve(await CollectionsContent({ nowMs: 0, getUser: async () => NGUOI_OPS }))
+      assert.match(cu, /Máy thu không đẩy số từ/, "đối chứng: trang nhận bản tin là cũ")
+      assert.equal(soXanh(cu), 0, "bản tin cũ: khối không badge xanh")
+      assert.equal(chu(doanThe(cu, "K96")), chu(doanThe(html, "K96")), "bản tin cũ: nhãn và số của thẻ giữ nguyên")
+    } finally {
+      await datMoc(0)
+      resetFactsCache()
+    }
 
     const { traThuThap } = await import("../src/lib/collections-api")
     const r = await traThuThap(new Request("http://localhost/api/v1/ops/collections"), NGUOI_OPS)

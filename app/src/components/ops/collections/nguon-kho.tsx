@@ -3,7 +3,6 @@
 // NK2 thước vận hành nguồn kho — khối «Nguồn kho» của /ops/collections, khung theo @reui/solution-dev-ops-6 (dải đầu
 // SectionHeader + panel). Mỗi nguồn họ kho một FramePanel trong lưới: lần thu gần nhất, dòng nạp, biến động, tổng dòng,
 // cảnh báo kèm câu lý do. Đỏ → vàng → đạt → mờ (thứ tự do lib/nguon-kho.ts xếp). Chỉ đọc.
-import { useRouter } from "next/navigation"
 import { CircleAlertIcon, DatabaseIcon, RotateCwIcon } from "lucide-react"
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert"
@@ -36,14 +35,15 @@ function chuBienDong(t: TheNguonKho): string {
   return `${dau}${fmtInt(Math.abs(dong))} dòng${tiLe === null ? "" : ` (${dau}${fmtPct(Math.abs(tiLe))})`}`
 }
 
-function TheKho({ t }: { t: TheNguonKho }) {
+/** `stale`: bản tin máy thu cũ — nhãn và số giữ nguyên, chữ mờ, «Đạt» không còn xanh (ADR-0014, như lưới Khoá an toàn). */
+function TheKho({ t, stale }: { t: TheNguonKho; stale: boolean }) {
   const nhan = NHAN[t.status]
   return (
-    <FramePanel className={cn("flex min-w-0 flex-col gap-3", t.status === "skip" && "text-muted-foreground")} data-nguon-kho-the={t.code} data-status={t.status}>
+    <FramePanel className={cn("flex min-w-0 flex-col gap-3", (stale || t.status === "skip") && "text-muted-foreground")} data-nguon-kho-the={t.code} data-status={t.status}>
       <div className="flex min-w-0 items-center gap-2">
         <span className="text-foreground text-sm font-semibold tracking-tight">{t.code}</span>
         <span className="text-muted-foreground truncate text-xs">{sourceStatusLabel(t.trangThaiNguon).label}</span>
-        <Badge variant={nhan.variant} className="ms-auto">{nhan.label}</Badge>
+        <Badge variant={stale && t.status === "pass" ? "secondary" : nhan.variant} className="ms-auto">{nhan.label}</Badge>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         <dt className="text-muted-foreground text-xs">Lần thu gần nhất</dt>
@@ -85,8 +85,7 @@ function MoTa({ doLuc, cloud }: { doLuc: string | null; cloud: boolean }) {
   )
 }
 
-export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cloud?: boolean }) {
-  const router = useRouter()
+export function NguonKho({ ketQua, cloud = false, stale = false }: { ketQua: NguonKhoKetQua; cloud?: boolean; stale?: boolean }) {
   const doLuc = ketQua.ok ? ketQua.data.doLuc : null
   return (
     <Frame id="nguon-kho" spacing="default" className="w-full min-w-0 scroll-mt-4" data-nguon-kho="">
@@ -98,7 +97,8 @@ export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cl
             <AlertTitle>Không đọc được số đo nguồn kho</AlertTitle>
             <AlertDescription>Thử lại sau giây lát; nếu vẫn lỗi, kiểm tác vụ đo giờ ở máy thu.</AlertDescription>
             <AlertAction>
-              <Button variant="outline" size="sm" onClick={() => router.refresh()}>
+              {/* Tải lại cả trang như các vùng Ops khác: khối lỗi đọc nằm ở máy chủ, và trang này còn được dựng không router. */}
+              <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
                 <RotateCwIcon data-icon="inline-start" aria-hidden="true" />
                 Thử lại
               </Button>
@@ -119,7 +119,7 @@ export function NguonKho({ ketQua, cloud = false }: { ketQua: NguonKhoKetQua; cl
         </FramePanel>
       ) : (
         <div className="grid grid-cols-1 gap-1 md:grid-cols-2 xl:grid-cols-3">
-          {ketQua.data.the.map((t) => <TheKho key={t.code} t={t} />)}
+          {ketQua.data.the.map((t) => <TheKho key={t.code} t={t} stale={stale} />)}
         </div>
       )}
     </Frame>
