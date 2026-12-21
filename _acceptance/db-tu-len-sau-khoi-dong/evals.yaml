@@ -65,6 +65,13 @@ evals:
     paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/chay.sh]
     expected: "exit 0. In ba điều của dấu vết trước khi nạp; từ lúc nạp tới lúc DB trả lời dưới 180 giây; tổng số giây DB ngừng; tiến trình lạ còn sống; launchctl list có PID ở nhãn colima; không bảng nào ít dòng đi. Quá 180 giây: chạy bước lùi, in «ĐÃ LÙI», thoát 1"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi scripts/**) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 21–30 (vòng 1, 2 của hồ sơ này). GS phán 22/12."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-6
     executor: judgment
