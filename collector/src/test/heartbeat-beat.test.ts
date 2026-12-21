@@ -131,6 +131,31 @@ test("ZC7 mở lại: nhịp tim DOWN (mất nối) → KHÔNG beat, vẫn thoá
   }
 });
 
+test("ZC7 mở lại: collector trả 401 → log có MỘT dòng 'beat lan-thu 401' (không in khoá), nhịp tim vẫn thoát 0", async () => {
+  const t = lapTruong("beat401");
+  const srv = createServer((req, res) => {
+    req.resume();
+    req.on("end", () => {
+      res.writeHead(401, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "unauthorized" }));
+    });
+  });
+  await new Promise<void>((d) => srv.listen(0, "127.0.0.1", d));
+  try {
+    const r = await chayNhịp(t, stubOpenclaw(t, "connected"), `http://127.0.0.1:${(srv.address() as AddressInfo).port}`);
+    assert.equal(r.status, 0, "nhịp tim vẫn thoát 0 dù beat bị 401");
+    const log = logNhịp(t);
+    assert.match(log, /beat lan-thu 401/, "mã HTTP khác 202 phải được ghi một dòng log nhịp");
+    assert.equal((log.match(/beat lan-thu 401/g) ?? []).length, 1, "đúng MỘT dòng");
+    assert.doesNotMatch(log, /k-heart/, "không in khoá vào log");
+    assert.equal((log.match(/heartbeat zalouser up/g) ?? []).length, 1, "bộ đọc log nhịp không bị dòng mới làm sai (vẫn đúng 1 dòng up)");
+  } finally {
+    srv.closeAllConnections?.();
+    srv.close();
+    rmSync(t.root, { recursive: true, force: true });
+  }
+});
+
 test("ZC7 mở lại: collector tắt → beat hỏng im lặng, nhịp tim vẫn thoát 0 với log nhịp bình thường", async () => {
   const t = lapTruong("colchet");
   try {
