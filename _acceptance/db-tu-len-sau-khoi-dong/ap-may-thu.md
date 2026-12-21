@@ -44,8 +44,8 @@ Trên máy ảo thử ở M5 (cùng bản Colima, Lima; 1 nhân, 2 GB, một DB 
 | Cấy lỗi Docker không lên | lùi đúng thứ tự, báo «CẦN NGƯỜI», không lúc nào có hai máy ảo |
 
 Docker trong máy ảo bật lại một lần, một tới ba giây sau khi máy ảo báo sẵn sàng. Lệnh diễn tập chờ DB chạy liền 60 giây để vượt qua lần ấy. Ba lần colima lên gần nhất ở
-Mac mini mất 3–6 giây từ lúc nối được tới lúc sẵn sàng, nên 60 giây là thừa; máy ảo thử một nhân vừa bị giết thì từng mất 61 giây. Nếu lượt thật chậm như vậy, lệnh có thể báo nhầm «ít dòng đi»
-do Docker bật lại đúng lúc đếm: đếm lại một lần trước khi kết luận.
+Mac mini mất 3–6 giây từ lúc nối được tới lúc sẵn sàng, nên 60 giây là thừa; máy ảo thử một nhân vừa bị giết thì từng mất 61 giây. Nếu lượt thật chậm như vậy, Docker có thể bật lại đúng lúc đếm.
+Khi ấy lần đếm sau không ra số: lệnh báo «HỎNG: không đếm được số dòng sau diễn tập» và thoát 1, không báo ĐẠT. Đếm lại bằng tay một lần trước khi kết luận.
 
 DB của Mac mini lớn hơn nhiều nên dừng và lên lâu hơn; số ấy chưa đo được. Ước 1–2 phút. Theo hạn chờ trong mã Lima, riêng bước dừng êm có thể kéo tới 6 phút khi máy ảo không chịu tắt.
 

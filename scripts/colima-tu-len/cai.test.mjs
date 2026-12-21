@@ -202,6 +202,29 @@ test("HT73-AC-5 số dòng: giảm thì hỏng, tăng hoặc bảng tạm giảm
   }
 });
 
+test("HT73-AC-5 lần đếm sau không ra số: HỎNG, thoát 1, không in ĐẠT", (t) => {
+  const m = dung(t);
+  m.g("dong-sau", "");
+  const r = dienTap(m);
+  assert.equal(r.ma, 1, r.ra);
+  assert.match(r.ra, /HỎNG: không đếm được số dòng sau diễn tập/);
+  assert.doesNotMatch(r.ra, /ĐẠT|không bảng nào ít dòng đi/);
+});
+
+test("HT73-AC-5 hạn giờ cắt được cả lệnh bỏ qua SIGALRM như docker, colima; giữ mã thoát và đầu ra", () => {
+  const CHAY = path.join(DAY, "chay.sh");
+  const goi = (lenh) => {
+    const bd = Date.now();
+    const r = spawnSync("bash", ["-c", `CTL_CHI_NAP=1; . "$1"; ${lenh}`, "_", CHAY], { encoding: "utf8", timeout: 60_000 });
+    return { ma: r.status, ra: r.stdout, giay: (Date.now() - bd) / 1000 };
+  };
+  const bo = goi(`co_han 1 perl -e '$SIG{ALRM} = "IGNORE"; sleep 30'`);
+  assert.ok(bo.giay < 15, `lệnh bỏ qua SIGALRM sống ${bo.giay} giây`);
+  assert.notEqual(bo.ma, 0);
+  assert.equal(goi("co_han 5 sh -c 'echo xin; exit 3'").ma, 3);
+  assert.equal(goi("co_han 5 echo xin").ra, "xin\n");
+});
+
 test("HT73-AC-5 lỗi ở từng bước sau colima stop: lùi, colima được nạp lại, DB lên", (t) => {
   const CAY = {
     "không đặt được dấu vết": (m) => { rmSync(m.d("lima/_networks"), { recursive: true }); writeFileSync(m.d("lima/_networks"), ""); },

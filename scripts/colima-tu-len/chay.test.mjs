@@ -173,7 +173,12 @@ test("HT73-AC-2 dời theo thứ tự vz, usernet, ha; mã nguồn không có l�
   const r = chay(m);
   assert.deepEqual([...r.ra.matchAll(/đã dời (\S+)/g)].map((x) => x[1]), ["vz.pid", "usernet_user-v2.pid", "ha.pid"]);
   assert.equal(r.luu.length, 3);
-  const ma = readFileSync(CHAY, "utf8").split("\n").filter((d) => !/^\s*#/.test(d)).join("\n");
+  const nguon = readFileSync(CHAY, "utf8");
+  // Lệnh giết duy nhất được phép: co_han giết tiến trình con chính nó vừa tạo khi lệnh quá hạn (docker, colima bỏ qua SIGALRM).
+  const han = nguon.match(/^co_han\(\) \{\n[\s\S]*?\n\}\n/m)?.[0] ?? "";
+  assert.deepEqual([...han.matchAll(/\bkill\s+"(TERM|KILL)",\s*(\$\w+)/g)].map((x) => x[2]), ["$con", "$con"], "co_han chỉ giết tiến trình con của nó");
+  assert.match(han, /my \$con = fork/);
+  const ma = nguon.replace(han, "").split("\n").filter((d) => !/^\s*#/.test(d)).join("\n");
   assert.doesNotMatch(ma, /\bkill\b|\bpkill\b|colima (stop|delete)|limactl (stop|delete)|bootout|kickstart -k/);
 });
 

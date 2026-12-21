@@ -36,8 +36,20 @@ TEP_HA="$CTL_LIMA_HOME/$CTL_MAY_AO/ha.pid"
 
 ghi() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 bay_gio() { date +%s; }
-# Chạy lệnh có hạn giây (macOS không có `timeout`).
-co_han() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; }
+# Chạy lệnh có hạn giây (macOS không có `timeout`). docker và colima viết bằng Go, bỏ qua SIGALRM, nên không dùng
+# alarm rồi exec: chạy lệnh ở tiến trình con, quá hạn thì gửi TERM, 5 giây sau KILL. Quá hạn thoát 142; còn lại giữ mã của lệnh.
+co_han() {
+  perl -MPOSIX=:sys_wait_h -e '
+    my $han = shift; my $con = fork; defined $con or exit 127;
+    unless ($con) { exec @ARGV or exit 127 }
+    $SIG{ALRM} = sub {
+      kill "TERM", $con;
+      for (1 .. 50) { exit 142 if waitpid($con, WNOHANG) == $con; select undef, undef, undef, 0.1 }
+      kill "KILL", $con; waitpid $con, 0; exit 142;
+    };
+    alarm $han; waitpid $con, 0; alarm 0;
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "$@"
+}
 # GNU trước, BSD sau: `stat -f` của GNU có nghĩa khác.
 gio_ghi() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null; }
 gio_khoi_dong() { sysctl -n kern.boottime | sed -n 's/^{ sec = \([0-9]*\),.*/\1/p'; }

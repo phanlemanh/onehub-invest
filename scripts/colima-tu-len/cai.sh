@@ -124,7 +124,8 @@ dem_dong() { # mọi bảng public: "bảng số"
   psql_ 600 "select table_name || ' ' || (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', table_name), false, true, '')))[1]::text from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1"
 }
 bang_tam() { sed -n '/^BANG_LOAI_TRU=(/,/^)/p' "$GOC_SCRIPT/../db-chuyen-volume.sh" | sed -n 's/^ *"public\.\([a-z0-9_]*\)|.*/\1/p'; }
-so_dong() { # $1 = trước, $2 = sau; in bảng ít dòng đi, mã 1 khi có
+so_dong() { # $1 = trước, $2 = sau; in bảng ít dòng đi, mã 1 khi có. Tệp rỗng thì không so được: mã 1
+  [ -s "$1" ] && [ -s "$2" ] || { echo "  thiếu số đếm để so"; return 1; }
   awk -v tam=" $(bang_tam | tr '\n' ' ')" 'NR == FNR { s[$1] = $2; next } { a[$1] = $2 }
     END { for (b in a) if (!index(tam, " " b " ") && (!(b in s) || s[b] + 0 < a[b] + 0)) { print "  ÍT DÒNG ĐI: " b " " a[b] " → " ((b in s) ? s[b] : "mất bảng"); x = 1 } exit x }' "$2" "$1"
 }
@@ -248,8 +249,10 @@ dien_tap_that() {
   if kill -0 "$LA" 2>/dev/null; then echo "  tiến trình lạ $LA còn sống"; else ghi "HỎNG: tiến trình lạ đã chết"; hong=1; fi
   if [ -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)" ]; then echo "  launchd giữ colima, PID $(tac_vu "$CTL_NHAN_COLIMA" pid), $(tac_vu "$CTL_NHAN_COLIMA" runs) lượt chạy"
   else ghi "HỎNG: launchd không giữ colima"; hong=1; fi
-  dem_dong > "$1/sau"
-  if so_dong "$1/truoc" "$1/sau"; then echo "  không bảng nào ít dòng đi"; else ghi "HỎNG: có bảng ít dòng đi. Dừng, báo người, không tự khôi phục"; hong=1; fi
+  if ! { dem_dong > "$1/sau" && [ -s "$1/sau" ]; }; then
+    ghi "HỎNG: không đếm được số dòng sau diễn tập. Đếm lại bằng tay trước khi kết luận, không tự khôi phục"; hong=1
+  elif so_dong "$1/truoc" "$1/sau"; then echo "  không bảng nào ít dòng đi"
+  else ghi "HỎNG: có bảng ít dòng đi. Dừng, báo người, không tự khôi phục"; hong=1; fi
   [ "$hong" = 0 ] && ghi "ĐẠT"
   return $hong
 }
