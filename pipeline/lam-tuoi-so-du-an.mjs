@@ -46,7 +46,8 @@ function dauNhan(id, theoMa) {
   while (n && !laDuAnSong(n)) {
     if (daQua.has(n.id)) return null;
     daQua.add(n.id);
-    n = theoMa.get(n.ve_nut ?? n.parent_id);
+    // Cha chỉ là nơi nhận khi dự án đã thành phân khu. Dự án con nghỉ mà không ai ghi đầu nhận thì không tự chuyển về cha.
+    n = theoMa.get(n.ve_nut ?? (n.node_type === "project" ? null : n.parent_id));
   }
   return n ? n.id : null;
 }
@@ -79,6 +80,7 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
       chuTen.get(g).add(n.id);
     }
   }
+  const mangNguon = (t) => maNguon.has(t.toUpperCase()) || findSourceNames(t, tenNguon).length > 0;
   const tenKhac = (n, tenCu) => {
     const daCo = new Set([gapChu(n.name)]);
     const giu = [];
@@ -87,7 +89,7 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
       const g = gapChu(t);
       const cuaDuAnKhac = [...(chuTen.get(g) ?? [])].some((id) => id !== n.id);
       if (!g || daCo.has(g) || tenKhu.has(g) || cuaDuAnKhac) continue;
-      if (maNguon.has(t.toUpperCase()) || findSourceNames(t, tenNguon).length) continue;
+      if (mangNguon(t)) continue;
       daCo.add(g);
       giu.push(t);
     }
@@ -128,11 +130,12 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
   const dongMoi = [...trongSo].sort((a, b) => a - b).map((id) => {
     const cu = cuTheoMa.get(id);
     if (laDuAnSong(theoMa.get(id))) return { ...moTa(theoMa.get(id), cu), status: "active", merged_into: null };
-    // Đã gộp hay ngừng: giữ nguyên mô tả ở giá trị cuối, chỉ trạng thái và dự án nhận đổi.
+    // Đã gộp hay ngừng: giữ nguyên mô tả ở giá trị cuối, chỉ trạng thái và dự án nhận đổi. Riêng tên khác lọc lại mỗi lượt: nguồn
+    // mới có thể mang đúng mã ấy, và một tên trùng mã nguồn làm sync-cloud bỏ cả bảng.
     const nhan = dauNhan(id, theoMa);
     const co = nhan !== null && trongSo.has(nhan);
     const { modified_at: _gio, ...goc } = cu ?? moTa(theoMa.get(id));
-    return { ...goc, status: co ? "merged" : "retired", merged_into: co ? nhan : null };
+    return { ...goc, alternate_names: goc.alternate_names.filter((t) => !mangNguon(t)), status: co ? "merged" : "retired", merged_into: co ? nhan : null };
   });
 
   const roi = dongMoi.filter((d) => cuTheoMa.get(d.project_node_id)?.status === "active" && d.status !== "active").length;

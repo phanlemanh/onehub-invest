@@ -531,7 +531,8 @@ test("PB41-sync/ma-nguon + cot-la: mã nguồn sống ở name hay alternate_nam
   assert.equal(await soatSo(soHai({ slug: m.value })), null, "PB41 đối chứng: slug trùng mã phải qua (slug đã công khai từ trước)");
   const la = await soatSo(`SELECT *, 'x'::text AS ten_cu FROM (${soHai()}) x`);
   assert.match(la?.message ?? "", /registry_projects\.ten_cu/);
-  const luot = await chayLuot(await phuSo(soHai({ name: m.value })), { fill: DAY });
-  assert.equal(luot.loi?.phase, "ban-chieu", "PB41 cả lượt phải gọi soát sổ");
-  assert.equal(luot.staged.length, 0);
+  // Một cái tên ở bảng phụ không được làm tin rao trên cổng cũ đi: cả lượt chỉ bỏ sổ, cloud giữ dòng cũ, bảng khác vẫn tráo.
+  const luot = await chayLuot(await phuSo(soHai({ name: m.value })), { quaStage: true, fill: DAY });
+  chiBoSo(luot, "ma-nguon", /mã nguồn ở chữ rõ.*registry_projects\.name: 1 dòng/);
+  assert.ok(!luot.log.join("\n").toLowerCase().includes(m.value.toLowerCase()), "PB41 nhật ký chứa mã");
 });

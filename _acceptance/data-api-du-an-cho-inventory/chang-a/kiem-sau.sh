@@ -8,8 +8,13 @@ CHANG_B=0
 [ "${!#}" = --chang-b ] && { CHANG_B=1; set -- "${@:1:$#-1}"; }
 BASE="${1:-https://vnre.io}"
 THEM=()
+DICH=706 # số dự án API trả ở chặng A, đo 21/12
 if [ "$CHANG_B" = 1 ]; then
   export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
+  # Sổ giữ cả dự án đã hết tin nên số chỉ tăng dần: đích lấy từ sổ máy thu, không ghim 706.
+  DICH="$(docker exec -e PGPASSWORD=oneinvest -e PGOPTIONS='-c default_transaction_read_only=on' one-invest-db psql -U oneinvest -h localhost -d oneinvest -Atc \
+    "SELECT count(*) FROM registry_projects WHERE status = 'active'" 2>/dev/null)"
+  [[ "$DICH" =~ ^[1-9][0-9]*$ ]] || { echo "Chưa đọc được sổ dự án ở máy thu (bước B1 chưa chạy?) — chưa gọi gì"; exit 2; }
   THEM=(--so-du-an --ma-da-giao "$HOME"/.local/share/onehub/pb41/ma-da-giao-*.json)
 fi
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -26,7 +31,7 @@ MA_NGUON_THU="$(docker exec -e PGPASSWORD=oneinvest -e PGOPTIONS='-c default_tra
   "SELECT regexp_replace(value,'^du_an/','') FROM registry_aliases WHERE kind='ma_nguon' AND retired_at IS NULL AND source ~ '^S[0-9]{2}\$' AND object_key LIKE 'node:%' AND length(value) BETWEEN 12 AND 30 ORDER BY id LIMIT 1" 2>/dev/null)"
 export MA_NGUON_THU
 ma=0
-node "$GOC/_acceptance/data-api-du-an-cho-inventory/chang-a/chup-ma.mjs" --base "$BASE" --dich 706 || ma=1
+node "$GOC/_acceptance/data-api-du-an-cho-inventory/chang-a/chup-ma.mjs" --base "$BASE" --dich "$DICH" || ma=1
 echo "—"
 node "$GOC/pipeline/scripts/do-danh-ba-cloud.mjs" --base "$BASE" ${THEM[@]+"${THEM[@]}"} || ma=1
 [ "$ma" = 0 ] && echo "XONG: đạt cả hai phép kiểm" || echo "CHƯA ĐẠT: gửi các dòng trên cho phiên PB41"

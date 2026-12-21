@@ -50,7 +50,7 @@ node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0 $(printf -- '--them-ma %s ' ~/.lo
 ```
 
 Từ lúc 180 có mặt, mỗi lượt `cloud-sync` tự làm tươi sổ khi sổ cũ hơn 6 giờ. Lượt ấy chen vào giữa hai lệnh trên thì không hỏng gì: mã đã chụp vẫn được
-thêm ở lệnh thứ hai, vì `--neu-cu 0` không nhìn tuổi sổ.
+thêm ở lệnh thứ hai, vì `--neu-cu 0` không nhìn tuổi sổ. Lệnh thứ hai in «đang có lượt làm tươi khác» nghĩa là nó chưa thêm mã nào: chờ một phút rồi chạy lại.
 
 **Số chạy thử.** Lấy từ E5 (`rang/chay.sh so-du-an-that`, bản chép DB máy thu trên M5): **chưa đo, điền trước Cổng Bằng chứng.** Số đếm 21/12 trên DB máy thu
 để so: 706 dự án đang dùng, 913 toà, 0 dự án thiếu tỉnh, 30 tên khác của 17 dự án.
@@ -80,6 +80,13 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localh
 
 ```bash
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -1 < db/migrations/lui/lui-180.sql
+```
+
+Phục hồi sổ từ tệp ấy đưa giờ đổi lùi về trước mốc đối tác đã lưu, nên họ sẽ không thấy phần bị lùi. Sau khi phục hồi phải đóng giờ mới cho mọi dòng; đối tác đọc lại
+trọn danh sách một lần:
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "UPDATE danh_ba_so_du_an SET modified_at = now()"
 ```
 
 Gỡ xong, bước làm tươi và `sync-cloud` tự bỏ qua, mỗi bên một dòng nhật ký.
@@ -143,12 +150,17 @@ node pipeline/sync-cloud.mjs --kiem-anon
 node pipeline/sync-cloud.mjs
 ```
 
-**Số chạy thử.** E6 (`rang/chay.sh sync`): bảng có mặt thì sync chép đủ và chép lại không đổi gì; cloud chưa có bảng thì bỏ qua đúng một dòng; tên nguồn hay
-mã nguồn lọt vào cột chữ thì cả lượt dừng. **Chưa chạy, chờ M5.** Số dòng dự kiến: bằng số dòng sổ máy thu ở B1 (khoảng 706).
+**Số chạy thử.** E6 (`rang/chay.sh sync`): bảng có mặt thì sync chép đủ và chép lại không đổi gì; cloud chưa có bảng thì bỏ qua đúng một dòng; tên nguồn
+lọt qua bước che thì cả lượt dừng; một tên trùng mã nguồn thì lượt chỉ bỏ sổ dự án, bảng khác vẫn đi. **Chưa chạy, chờ M5.** Số dòng dự kiến: bằng số dòng sổ máy thu ở B1 (khoảng 706).
 
 **Sao lưu trước.** Bảng cloud rỗng (vừa tạo ở B2), không có gì để sao lưu. Các bảng khác đi như mọi lượt sync hằng ngày.
 
-**Cách lùi.** Bảng chỉ là bản chép, máy thu còn nguyên sổ. Xoá dòng thì lượt sau chép lại, nên muốn dừng hẳn thì gỡ bảng như «Cách lùi» của B2.
+**Cách lùi.** Bảng chỉ là bản chép, máy thu còn nguyên sổ. Muốn dừng hẳn thì gỡ bảng như «Cách lùi» của B2. Lượt đồng bộ tăng dần so với
+sổ băm ở máy thu, không so với cloud, nên bảng vừa gỡ rồi tạo lại, hay vừa bị xoá dòng, có thể trống tới lượt đối soát trọn kế. Muốn đầy ngay thì chạy:
+
+```bash
+node pipeline/sync-cloud.mjs --tron
+```
 
 **Lệnh kiểm sau.** Hai lệnh phải ra cùng hai số và cùng giờ (sổ vừa làm tươi giữa chừng thì chờ lượt đồng bộ kế rồi so lại):
 

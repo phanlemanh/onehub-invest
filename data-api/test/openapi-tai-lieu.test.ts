@@ -424,6 +424,14 @@ test("PB41-tai-lieu/ba-dieu: mốc từ asOf, asOf đổi thì đọc lại, gi�
   }
 });
 
+test("PB41-tai-lieu/khong-ghep-loc: giữ bản sao thì không ghép updatedSince với q hay stateOrProvince — nói ở openapi và README", async () => {
+  // Dự án đổi tỉnh hay đổi tên rời khỏi bộ lọc nên không hiện trong phần đổi đã lọc: bản sao giữ giá trị cũ mãi.
+  const doc = await docQuaApp({});
+  const moc = doc.paths["/v1/projects"].get.parameters.find((x: any) => x.name === "updatedSince").description;
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+  for (const chu of [moc, readme]) assert.match(chu, /Do not combine .{0,30}with `?q`? or `?stateOrProvince`? when keeping a copy/);
+});
+
 test("PB41-tai-lieu/khuon: mọi khoá dự án có mô tả, trả lời khai meta, khai lỗi 400, 404, 503", async () => {
   const doc = await docQuaApp({});
   const p = doc.components.schemas.Project.properties;

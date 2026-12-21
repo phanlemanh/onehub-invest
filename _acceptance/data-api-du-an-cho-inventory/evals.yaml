@@ -42,7 +42,7 @@ evals:
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh sync
     long_running: 30
     chay_rieng: true
-    expected: "exit 0; cloud giả, cùng fixture: sổ đã làm tươi → chép trọn, cột gửi = danh sách cho phép; cloud thiếu bảng, máy thu chưa áp migration, sổ rỗng → mỗi ca đúng một dòng 'bỏ qua registry_projects' và bảng khác vẫn tráo; cấy tên nguồn thật vào name và vào một phần tử alternate_names → giá trị gửi không còn chữ rõ, tắt bước che → lượt dừng nêu bảng.cột; cấy mã nguồn sống → dừng nêu bảng.cột, không in giá trị; bộ DN4 của tệp này vẫn xanh"
+    expected: "exit 0; cloud giả, cùng fixture: sổ đã làm tươi → chép trọn, cột gửi = danh sách cho phép; cloud thiếu bảng, máy thu chưa áp migration, sổ rỗng → mỗi ca đúng một dòng 'bỏ qua registry_projects' và bảng khác vẫn tráo; cấy tên nguồn thật vào name và vào một phần tử alternate_names → giá trị gửi không còn chữ rõ, tắt bước che → lượt dừng nêu bảng.cột; cấy mã nguồn sống → bước soát sổ dừng nêu bảng.cột, không in giá trị, còn cả lượt chỉ bỏ sổ với đúng một dòng và bảng khác vẫn tráo; bộ DN4 của tệp này vẫn xanh"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
   - id: E7
     criterion: AC-5

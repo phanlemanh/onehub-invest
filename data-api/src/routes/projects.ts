@@ -9,7 +9,8 @@ import { banChieuCoMat, dangKyXoaBoNho, gapChu, laMaNguon } from "./properties.j
  * GET /v1/projects… — danh bạ dự án (DN4), đọc từ sổ dự án `registry_projects` (PB41).
  *
  *   GET /v1/projects?q&stateOrProvince&limit&offset   dự án đang dùng, xếp theo tên
- *   GET /v1/projects?updatedSince=<giờ>               dự án đổi SAU mốc, mọi trạng thái, xếp theo giờ đổi; ghép được với q, tỉnh
+ *   GET /v1/projects?updatedSince=<giờ>               dự án đổi SAU mốc, mọi trạng thái, xếp theo giờ đổi; ghép được với q, tỉnh nhưng
+ *                                                    bản sao thì không ghép (dự án đổi tỉnh rời bộ lọc)
  *   GET /v1/projects/<projectId>                      một dự án; mã đã gộp → 404 MERGED kèm mergedInto, đã ngừng → 404 RETIRED
  *
  * Mọi trường có tính vào giờ đổi đọc từ sổ. Chỉ sáu trường giá, quỹ căn đọc từ `project_public_profiles`: chúng lên cloud ở nhịp riêng

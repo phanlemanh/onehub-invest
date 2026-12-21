@@ -77,7 +77,7 @@ export const THAM_SO_TRUY_VAN: Readonly<Record<string, readonly ThamSo[]>> = {
   "/v1/projects": [
     { name: "q", in: "query", description: "Project name or alias to search (accents and case ignored, substring match; former names of a renamed project match too)", schema: chuoi },
     { name: "stateOrProvince", in: "query", description: "Only projects of one province: ISO 3166-2 code, e.g. VN-HN", schema: { type: "string", pattern: "^VN-[A-Z0-9]{2,3}$" } },
-    { name: "updatedSince", in: "query", description: "Only projects changed AFTER this time, whatever their status (active, merged, retired), oldest change first. To keep a copy in sync, send the meta.asOf you stored from your previous call, never your own clock. ISO 8601 with a time zone, e.g. 2026-12-21T03:00:00Z; write the plus sign of +07:00 as %2B. Without it the list holds active projects only, by name", schema: { type: "string", format: "date-time" } },
+    { name: "updatedSince", in: "query", description: "Only projects changed AFTER this time, whatever their status (active, merged, retired), oldest change first. To keep a copy in sync, send the meta.asOf you stored from your previous call, never your own clock. Do not combine it with q or stateOrProvince when keeping a copy: a project that changes name or province leaves the filter and you would miss it. ISO 8601 with a time zone, e.g. 2026-12-21T03:00:00Z; write the plus sign of +07:00 as %2B. Without it the list holds active projects only, by name", schema: { type: "string", format: "date-time" } },
     LIMIT(100),
     OFFSET,
   ],

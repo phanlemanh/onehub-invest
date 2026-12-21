@@ -547,9 +547,18 @@ const LY_DO_BO_SO_DU_AN = Object.freeze({
   rong: "sổ rỗng (lần làm tươi cuối ra 0 dự án)",
 });
 
+/** Chỗ có mã nguồn sống ở tên hay tên khác của sổ: «registry_projects.<cột>: <n> dòng», rỗng là sạch. Không nêu giá trị. */
+async function maNguonTrongSo(local) {
+  const { rows } = await local.query(`WITH m AS MATERIALIZED (${MA_NGUON_SONG}),
+      t AS (SELECT 'name' AS cot, project_node_id, name AS chu FROM registry_projects
+            UNION ALL SELECT 'alternate_names', project_node_id, unnest(alternate_names) FROM registry_projects)
+    SELECT t.cot, count(DISTINCT t.project_node_id)::int AS n FROM t JOIN m ON m.ma = upper(btrim(t.chu)) GROUP BY 1 ORDER BY 1`);
+  return rows.map((r) => `registry_projects.${r.cot}: ${r.n} dòng`).join(", ");
+}
+
 /**
  * Soát sổ dự án trước khi gửi, trong snapshot đọc của lượt: cột ngoài COT_SO_DU_AN, hay tên và tên khác trùng một mã nguồn sống thì
- * dừng. Không soát `slug`: slug sinh từ tên, vài slug trùng chữ với mã của nguồn cũng sinh từ tên, và slug đã công khai từ DN4.
+ * dừng. Lưới cuối: lượt sync đã soát mã nguồn từ pha catalog và bỏ riêng bảng này (boSoDuAn). Không soát `slug`: slug sinh từ tên, vài slug trùng chữ với mã của nguồn cũng sinh từ tên, và slug đã công khai từ DN4.
  */
 export async function soatSoDuAn(local, fill = FILL) {
   if (!fill.includes("registry_projects")) return;
@@ -557,11 +566,8 @@ export async function soatSoDuAn(local, fill = FILL) {
     WHERE table_name = 'registry_projects' AND table_schema = ANY (current_schemas(false)) ORDER BY 1`);
   const la = cot.map((r) => r.c).filter((x) => !COT_SO_DU_AN.includes(x));
   if (la.length) throw new PhaseError("ban-chieu", `sổ dự án có cột ngoài danh sách cho phép: ${la.map((x) => `registry_projects.${x}`).join(", ")} — dừng trước khi gửi`);
-  const { rows } = await local.query(`WITH m AS MATERIALIZED (${MA_NGUON_SONG}),
-      t AS (SELECT 'name' AS cot, project_node_id, name AS chu FROM registry_projects
-            UNION ALL SELECT 'alternate_names', project_node_id, unnest(alternate_names) FROM registry_projects)
-    SELECT t.cot, count(DISTINCT t.project_node_id)::int AS n FROM t JOIN m ON m.ma = upper(btrim(t.chu)) GROUP BY 1 ORDER BY 1`);
-  if (rows.length) throw new PhaseError("ban-chieu", `mã nguồn ở chữ rõ trong sổ dự án: ${rows.map((r) => `registry_projects.${r.cot}: ${r.n} dòng`).join(", ")} — dừng trước khi gửi`);
+  const trung = await maNguonTrongSo(local);
+  if (trung) throw new PhaseError("ban-chieu", `mã nguồn ở chữ rõ trong sổ dự án: ${trung} — dừng trước khi gửi`);
 }
 
 // Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
@@ -1415,6 +1421,13 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     const { kieu: k, tuoiGiay } = await trangThaiSoDuAn(local);
     if (LY_DO_BO_SO_DU_AN[k]) {
       log(`  bỏ qua registry_projects — ${LY_DO_BO_SO_DU_AN[k]}`);
+      boKhoiFill(["registry_projects"]);
+      return;
+    }
+    // Một cái tên trùng mã nguồn chỉ làm sổ dự án đứng lại (cloud giữ dòng cũ), không làm tin rao và bảng khác cũ đi.
+    const trung = await maNguonTrongSo(local);
+    if (trung) {
+      log(`  bỏ qua registry_projects — mã nguồn ở chữ rõ trong sổ dự án: ${trung}; sửa tên ở danh bạ rồi chạy pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0`);
       boKhoiFill(["registry_projects"]);
     } else if (tuoiGiay > TUOI_CANH_BAO_GIAY) {
       log(`  cảnh báo: sổ dự án cũ ${(tuoiGiay / 3600).toFixed(1)} giờ (quá ${TUOI_CANH_BAO_GIAY / 3600} giờ) — xem bước lam-tuoi-so-du-an của cloud-sync`);

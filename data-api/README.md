@@ -188,6 +188,8 @@ A `projectId` never changes and never disappears silently. To keep your own list
 2. Later, read every page of `/v1/projects?updatedSince=<the meta.asOf you stored>`, update your copy by `projectId`, store the
    new `meta.asOf`. Never use your own clock as `updatedSince`: changes are stamped before they are published, so you would miss some.
 3. If `meta.asOf` changes between two pages, the list was refreshed: start that read again from the first page.
+4. Do not combine `updatedSince` with `q` or `stateOrProvince` when keeping a copy: a project that changes name or province leaves
+   the filter, so you would never see that change. Read every change, then keep the provinces you need.
 
 Rows from step 2 carry a `status`: `active`, `merged` (use `mergedInto`) or `retired`. Mark merged and retired projects in your copy;
 do not delete what you attached to them. `modificationTimestamp` does not move when only developer price or inventory

@@ -60,6 +60,8 @@ const VONG_DOI = [
   { ca: "f-dau-nhan-chua-cong-bo", nut: [nut(1, { nghi: true, ve_nut: 3 }), ...KHAC], cho: ["retired", null] },
   { ca: "g-gop-tiep", nut: [nut(1, { nghi: true, ve_nut: 2 }), nut(2, { nghi: true, ve_nut: 4 }), nut(3), nut(4), nut(5)], hoSo: coHoSo(4, 5), cho: ["merged", 4], kem: [2, "merged", 4] },
   { ca: "h-song-lai", truoc: [nut(1, { nghi: true }), ...KHAC], nut: [nut(1), ...KHAC], cho: ["active", null] },
+  // Dự án con nghỉ mà không ai ghi đầu nhận: cha không phải nơi nhận, khác dự án đã thành phân khu (ca b).
+  { ca: "j-con-nghi-khong-dau-nhan", nut: [nut(1, { nghi: true, parent_id: 2 }), ...KHAC], cho: ["retired", null] },
   { ca: "i-chuoi-vong", nut: [nut(1, { nghi: true, ve_nut: 5 }), nut(2), nut(3), nut(4), nut(5, { nghi: true, ve_nut: 1 })], hoSo: coHoSo(2, 4), cho: ["retired", null], kem: [5, "retired", null] },
 ];
 
@@ -87,10 +89,10 @@ function soatVongDoi(ham) {
   return { lech, phep };
 }
 
-test("PB41-vong-doi/bang-ca: chín ca đúng trạng thái, dự án nhận và còn dòng", () => {
+test("PB41-vong-doi/bang-ca: mười ca đúng trạng thái, dự án nhận và còn dòng", () => {
   const { lech, phep } = soatVongDoi(tinhSoDuAn);
   assert.deepEqual(lech, []);
-  assert.equal(phep, 27, "9 ca × 3 phép so");
+  assert.equal(phep, 30, "10 ca × 3 phép so");
 });
 
 test("PB41-vong-doi/chieu-do: bản sao coi vắng tập công bố là ngừng → đúng ca a-het-tin đỏ", async () => {
@@ -252,6 +254,19 @@ test("PB41-ten-khac/doi-ten: tên cũ vào danh sách, đổi lại thì rời d
 test("PB41-ten-khac/ten-cu-co-dau: đã có bí danh không dấu của tên cũ thì vẫn hiện tên cũ đủ dấu", () => {
   const luot = (soCu, name) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name, aliases: ["dao sen"] })], hoSo: coHoSo(1), luc: T1 })).dong;
   assert.deepEqual(luot(luot([], "Đảo Sen"), "Bình Minh City")[0].alternate_names, ["Đảo Sen"]);
+});
+
+test("PB41-ten-khac/ma-nguon-den-sau: dự án đã gộp hay ngừng vẫn bỏ tên khác vừa trùng mã nguồn mới hoặc tên nguồn, giữ tên lành", () => {
+  const vao = (them) => dauVao({ nut: [nut(1, { aliases: ["ocp1", "srs"] }), nut(2)], hoSo: coHoSo(1, 2), ...them });
+  const s1 = tinhSoDuAn(vao()).dong;
+  assert.deepEqual(s1[0].alternate_names, ["ocp1", "srs"], "tiền đề: lúc đầu là tên lành");
+  for (const [cho, nghi] of [["merged", { nghi: true, ve_nut: 2 }], ["retired", { nghi: true }]]) {
+    const v = { nut: [nut(1, { aliases: ["ocp1", "srs"], ...nghi }), nut(2)] };
+    const s2 = tinhSoDuAn(vao({ soCu: s1, ...v, luc: T1 })).dong;
+    assert.deepEqual([s2[0].status, s2[0].alternate_names], [cho, ["ocp1", "srs"]]);
+    const kq = tinhSoDuAn(vao({ soCu: s2, ...v, maNguon: new Set(["OCP1"]), luc: new Date(T1.getTime() + 1000) }));
+    assert.deepEqual([kq.dong[0].alternate_names, kq.doi], [["srs"], [1]], cho);
+  }
 });
 
 test("PB41-ten-khac/hoa-thuong-dau: đổi hoa thường không sinh tên cũ; hai bí danh chỉ khác dấu còn một", () => {
