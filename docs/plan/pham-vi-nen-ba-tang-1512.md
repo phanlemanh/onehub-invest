@@ -53,6 +53,7 @@ nguon: onehub-invest-tri-thuc:wiki/dot/nen-ba-tang-1512.md#a84d6d72612cc62d4fea8
 - `BT23` — lượt đêm rút tin trùng và tin hết hạn khỏi màn và API theo luật xác định, không xoá khỏi kho — chờ số đo sau GT5, GT6 và lời của Mạnh về luật rút
 - `BT24` — báo cáo sáng của lượt đêm: mỗi bước ghi bao nhiêu tin mới, gộp, đổi, rút — chờ BT6b giao và còn phải đọc log mới biết đêm qua đổi gì
 - `BT25` — bước phân xử khi hai lần đọc độc lập lệch nhau: một model trọng tài quyết kèm lý do và trích dẫn, ca không chắc lên thẻ người — chờ lời của Mạnh về model trọng tài (luật 6)
+- `BT26` — căn S01 đã có giá không mất giá khi lượt thu mới không trả giá — chờ lượt thu theo tệp ID kế tiếp (giám sát thêm 21/12)
 ```
 <!-- PHAM-VI-MA>>> -->
 

@@ -12569,6 +12569,16 @@
       "mo_lai_khi": "Mạnh cho lời về model trọng tài (tên model) và NB7 giao"
     },
     {
+      "ma": "BT26",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Căn S01 đã có giá không mất giá khi lượt thu mới không trả giá",
+      "ly_do": "Đo 21/12 (docs/research/gia-s01-khi-thu-trong-2112.md): chưa căn nào mất giá, lượt tuần không thu lại căn cũ, nên chưa gấp. Hướng làm: lấy giá từ bản thu gần nhất có giá, không lấp đêm mới bằng giá giữ lại, hạn tuổi 90 ngày để Mạnh chốt ở Cổng Phạm vi",
+      "phu": [
+        "BT26"
+      ],
+      "mo_lai_khi": "Trước lượt thu S01 theo tệp ID kế tiếp, hoặc khi sổ đã thu bị mất"
+    },
+    {
       "ma": "DAZ2",
       "dot": "danh-ba-du-an-0811",
       "cau_giao": "S09 thu theo hai nấc theo giải pháp ZCode — nấc 1 các dự án S03 nói tới, nấc 2 toàn bộ — và nạp vào stg_* không nhân dòng",
