@@ -18,7 +18,7 @@ bảng một dòng nêu tệp DDL (`BANG_TUY_CHON`); bật trước bước 1 th
 (component giữ kiểm `localOnlyTable("parties")`), không lỗi.
 
 **Cỡ và chỗ trống.** Cỡ dự kiến trên cloud, kể cả chỉ mục, ước bằng `pg_total_relation_size` của bảng máy thu nhân tỉ lệ dòng gửi /
-dòng máy thu (cột cuối bảng số chạy thử bước 4): khoảng **149 MB** đo 20/12; đo thật trên khuôn cloud ở lượt khô E7: **125,14 MB**. Trước bước 2, đọc chỗ trống của gói
+dòng máy thu (cột cuối bảng số chạy thử bước 4): khoảng **149 MB** đo 20/12; đo thật trên khuôn cloud ở lượt khô E7: **139,73 MB** (21/12; 20/12 là 125,14). Trước bước 2, đọc chỗ trống của gói
 Supabase (Dashboard → Settings → Usage, «Database size» so hạn mức gói) và ghi cạnh số dự kiến.
 **Ngưỡng dừng: cỡ dự kiến > nửa chỗ trống thì dừng, hỏi Mạnh** (không áp bước 2).
 
@@ -158,6 +158,20 @@ Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon`
 - Cỡ trên khuôn cloud (bảng dựng bằng tệp DDL, nạp payload, `pg_total_relation_size` kể cả chỉ mục): **125,14 MB** — `parties` 10,16 ·
   `party_aliases` 24,77 · `party_roles` 52,27 · `party_contacts` 0,45 · `party_activity_stats` 23,17 · `party_activity_weeks` 14,32.
   Số này thay số ước theo tỉ lệ dòng (148,7 MB) cho ngưỡng dừng của bước 2.
+
+**Lượt khô E7 sau AC-9, AC-10, AC-11** (M5 khe 2, 21/12, bản chép DB máy thu của ngày ấy; số này thay số 20/12 ở trên khi so với lượt thật):
+
+| Bảng | Dòng gửi = đếm thẳng | Ở lại máy thu (chỉ có nguồn tin ảnh) | Cỡ trên khuôn cloud |
+|---|---:|---:|---:|
+| `parties` | 69.021 | 81 | 11,16 MB |
+| `party_aliases` | 118.413 | 147 | 27,16 MB |
+| `party_roles` | 235.411 | 1.051 | 58,16 MB |
+| `party_contacts` | 952 | 48 | 0,48 MB |
+| `party_activity_stats` | 50.811 | 81 | 26,82 MB |
+| `party_activity_weeks` | 90.100 | 54 | 15,95 MB |
+
+Cỡ sáu bảng 139,73 MB; payload 164,72 MB, 111 mẻ; tên nguồn thô 0, cột hay khoá cấm 0; đọc, che, soát 14,7 giây (trần 60); lượt tăng dần
+ngay sau gửi 0, ca đổi ba dòng gửi 2 và xoá 1, sau khôi phục 0. Dòng ở lại đếm bằng SQL viết riêng, khớp payload từng bảng.
 
 **Bước soát rò rỉ sau tráo** (trần 45 giây, giữ nguyên). Trước vòng này, 200 lượt sync xong gần nhất trong `cloud-sync.log` (16/12 19:35Z tới
 21/12 05:19Z): ngắn nhất 28,0 giây, giữa 30,4, p90 33,1, p95 34,2, dài nhất 42,7; cả nhật ký có hai lượt đỏ vì quá trần (07/12, 18/12). Sau khi

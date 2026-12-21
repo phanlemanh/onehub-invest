@@ -35,22 +35,26 @@ const BA_LOAI = [ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map
 
 /**
  * AC-9 viết lại bằng SQL, độc lập với phần JS của sync-cloud (không gọi nguonNguoi, rutDinhDanh): nguồn của từng người dính tin S03 đọc từ
- * ảnh. `giu` = người cuối chuỗi chỉ có tin ảnh; `lan` = có cả tin khác. Bảng sổ bài ảnh vắng (chưa áp 119) → dùng LOC_TRONG.
+ * ảnh. `giu` = người cuối chuỗi chỉ có tin ảnh; `lan` = có cả tin khác. Bảng sổ bài ảnh vắng (chưa áp 119) → không dòng nào.
+ * Mọi phép «không có trong» viết bằng LEFT JOIN … IS NULL, không NOT EXISTS hay truy vấn con theo từng dòng: bản đầu so từng dòng với cả
+ * CTE, trên bản chép DB máy thu chạy quá một giờ chưa xong (21/12).
  */
-const CTE_TIN_ANH = `WITH RECURSIVE
+export const CTE_TIN_ANH = `WITH RECURSIVE
  chuoi (party_key, cuoi) AS (SELECT party_key, party_key FROM parties WHERE status <> 'merged' OR merged_into IS NULL
    UNION ALL SELECT p.party_key, ch.cuoi FROM parties p JOIN chuoi ch ON p.merged_into = ch.party_key WHERE p.status = 'merged'),
  tin AS MATERIALIZED (SELECT offer_id, 'S03:' || originating_system_key AS sub, seller_phone, post_ids,
      field_provenance->'seller_phone'->>'rule_id' AS luat_so,
-     cardinality(post_ids) > 0 AND (SELECT count(*) FROM unnest(post_ids) b) =
-       (SELECT count(*) FROM unnest(post_ids) b JOIN s03_image_post_reads r ON r.post_id = b AND r.outcome = 'accepted') AS anh
-   FROM sale_offer_records WHERE source = 'S03'),
- sub_ngoai AS (SELECT DISTINCT sub FROM tin WHERE anh IS NOT TRUE),
- sub_anh AS (SELECT DISTINCT sub FROM tin WHERE anh AND sub NOT IN (SELECT sub FROM sub_ngoai WHERE sub IS NOT NULL)),
+     coalesce(d.anh, false) AS anh
+   FROM sale_offer_records LEFT JOIN (SELECT o.offer_id AS ma, count(*) = count(r.post_id) AS anh
+     FROM sale_offer_records o CROSS JOIN LATERAL unnest(o.post_ids) b(id)
+     LEFT JOIN (SELECT DISTINCT post_id FROM s03_image_post_reads WHERE outcome = 'accepted') r ON r.post_id = b.id
+     WHERE o.source = 'S03' GROUP BY 1) d ON d.ma = offer_id WHERE source = 'S03'),
+ sub_ngoai AS MATERIALIZED (SELECT DISTINCT sub FROM tin WHERE anh IS NOT TRUE AND sub IS NOT NULL),
+ sub_anh AS MATERIALIZED (SELECT sub FROM tin WHERE anh AND sub IS NOT NULL EXCEPT SELECT sub FROM sub_ngoai),
  bai AS MATERIALIZED (SELECT DISTINCT ON (post_id) post_id, btrim(sender_id) AS gui, nullif(btrim(sender_name), '') AS ten FROM stg_zalo_posts
    WHERE agent_id = 'openclaw-hook' AND post_id IN (SELECT unnest(post_ids) FROM tin) ORDER BY post_id, captured_at DESC),
- so AS (SELECT offer_id, btrim(seller_phone) AS so, anh FROM tin WHERE nullif(btrim(seller_phone), '') IS NOT NULL AND luat_so IS DISTINCT FROM '${RULE_QUA_NGUOI}'),
- qua_tk AS (SELECT DISTINCT t.offer_id, t.anh IS TRUE AS anh, ch.cuoi, b.gui FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id)
+ so AS MATERIALIZED (SELECT offer_id, btrim(seller_phone) AS so, anh FROM tin WHERE nullif(btrim(seller_phone), '') IS NOT NULL AND luat_so IS DISTINCT FROM '${RULE_QUA_NGUOI}'),
+ qua_tk AS MATERIALIZED (SELECT DISTINCT t.offer_id, t.anh IS TRUE AS anh, ch.cuoi, b.gui FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id)
    JOIN bai b ON b.post_id = p.id JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'tai_khoan_nguon' AND a.value = b.gui AND a.retired_at IS NULL
    JOIN chuoi ch ON ch.party_key = a.object_key),
  qua_so AS (SELECT s.anh IS TRUE AS anh, ch.cuoi FROM so s JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'sdt' AND a.value = s.so AND a.retired_at IS NULL
@@ -61,26 +65,33 @@ const CTE_TIN_ANH = `WITH RECURSIVE
    UNION SELECT ch.cuoi FROM party_roles r JOIN chuoi ch USING (party_key) WHERE r.retracted_at IS NULL
      AND (r.subject_key NOT LIKE 'S03:%' OR r.subject_key IN (SELECT sub FROM sub_ngoai))
    UNION SELECT ch.cuoi FROM registry_aliases a JOIN chuoi ch ON ch.party_key = a.object_key WHERE a.source <> 'S03'),
- giu AS (SELECT ch.party_key FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham EXCEPT SELECT cuoi FROM ngoai)),
- lan AS (SELECT ch.party_key, ch.cuoi FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham INTERSECT SELECT cuoi FROM ngoai)),
- ten_ngoai AS (SELECT DISTINCT q.cuoi, (SELECT b.ten FROM unnest(t.post_ids) WITH ORDINALITY p(id, i) JOIN bai b ON b.post_id = p.id AND b.gui = q.gui
-     WHERE b.ten IS NOT NULL ORDER BY p.i LIMIT 1) AS ten FROM qua_tk q JOIN tin t USING (offer_id) WHERE NOT q.anh),
- anh_ma AS (SELECT offer_id AS ma FROM tin WHERE anh UNION SELECT unnest(post_ids) FROM tin WHERE anh),
+ giu AS MATERIALIZED (SELECT ch.party_key FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham EXCEPT SELECT cuoi FROM ngoai)),
+ lan AS MATERIALIZED (SELECT ch.party_key, ch.cuoi FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham INTERSECT SELECT cuoi FROM ngoai)),
+ ten_ngoai AS MATERIALIZED (SELECT DISTINCT cuoi, ten FROM (SELECT DISTINCT ON (q.cuoi, q.offer_id, q.gui) q.cuoi, b.ten
+     FROM qua_tk q JOIN tin t USING (offer_id) CROSS JOIN LATERAL unnest(t.post_ids) WITH ORDINALITY p(id, i)
+     JOIN bai b ON b.post_id = p.id AND b.gui = q.gui WHERE NOT q.anh AND b.ten IS NOT NULL ORDER BY q.cuoi, q.offer_id, q.gui, p.i) x),
+ so_ngoai AS MATERIALIZED (SELECT DISTINCT so FROM so WHERE anh IS NOT TRUE),
+ lien_ngoai AS MATERIALIZED (SELECT DISTINCT q.cuoi, s.so FROM qua_tk q JOIN so s USING (offer_id) WHERE NOT q.anh),
+ anh_ma AS MATERIALIZED (SELECT offer_id AS ma FROM tin WHERE anh UNION SELECT unnest(post_ids) FROM tin WHERE anh),
+ con_ngoai AS MATERIALIZED (SELECT DISTINCT c.id FROM party_contacts c
+     CROSS JOIN LATERAL jsonb_array_elements_text(coalesce(c.evidence->'offer_ids', '[]') || coalesce(c.evidence->'post_ids', '[]')) e(ma)
+     LEFT JOIN anh_ma m ON m.ma = e.ma WHERE m.ma IS NULL),
  o_lai AS (
    SELECT 'parties' AS bang, party_key AS khoa FROM giu
-   UNION ALL SELECT 'party_activity_stats', s.party_key FROM party_activity_stats s JOIN giu USING (party_key)
-   UNION ALL SELECT 'party_activity_weeks', w.party_key || w.week_start FROM party_activity_weeks w JOIN giu USING (party_key)
-   UNION ALL SELECT 'party_roles', r.id::text FROM party_roles r WHERE r.party_key IN (SELECT party_key FROM giu) OR r.subject_key IN (SELECT sub FROM sub_anh)
-     OR (r.party_key IN (SELECT party_key FROM lan) AND r.subject_key LIKE 'S03:%' AND r.subject_key NOT IN (SELECT sub FROM sub_ngoai WHERE sub IS NOT NULL))
-   UNION ALL SELECT 'party_aliases', a.id::text FROM registry_aliases a WHERE a.object_key LIKE 'pty\\_%' AND (a.object_key IN (SELECT party_key FROM giu)
-     OR (a.source = 'S03' AND a.kind = 'sdt' AND a.object_key IN (SELECT party_key FROM lan) AND a.value NOT IN (SELECT so FROM so WHERE anh IS NOT TRUE))
-     OR (a.source = 'S03' AND a.kind = 'ten' AND EXISTS (SELECT 1 FROM lan l WHERE l.party_key = a.object_key
-          AND NOT EXISTS (SELECT 1 FROM ten_ngoai n WHERE n.cuoi = l.cuoi AND n.ten = a.value))))
-   UNION ALL SELECT 'party_contacts', c.id::text FROM party_contacts c WHERE c.party_key IN (SELECT party_key FROM giu)
-     OR EXISTS (SELECT 1 FROM lan l WHERE l.party_key = c.party_key
-       AND NOT EXISTS (SELECT 1 FROM qua_tk q JOIN so s USING (offer_id) WHERE NOT q.anh AND q.cuoi = l.cuoi AND s.so = c.value)
-       AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(c.evidence->'offer_ids', '[]') || coalesce(c.evidence->'post_ids', '[]')) e(ma)
-         WHERE e.ma NOT IN (SELECT ma FROM anh_ma)))
+   UNION SELECT 'party_activity_stats', s.party_key FROM party_activity_stats s JOIN giu USING (party_key)
+   UNION SELECT 'party_activity_weeks', w.party_key || w.week_start FROM party_activity_weeks w JOIN giu USING (party_key)
+   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN giu USING (party_key)
+   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN sub_anh x ON x.sub = r.subject_key
+   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN lan USING (party_key) LEFT JOIN sub_ngoai x ON x.sub = r.subject_key
+     WHERE r.subject_key LIKE 'S03:%' AND x.sub IS NULL
+   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN giu g ON g.party_key = a.object_key
+   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN lan l ON l.party_key = a.object_key LEFT JOIN so_ngoai x ON x.so = a.value
+     WHERE a.source = 'S03' AND a.kind = 'sdt' AND x.so IS NULL
+   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN lan l ON l.party_key = a.object_key
+     LEFT JOIN ten_ngoai x ON x.cuoi = l.cuoi AND x.ten = a.value WHERE a.source = 'S03' AND a.kind = 'ten' AND x.ten IS NULL
+   UNION SELECT 'party_contacts', c.id::text FROM party_contacts c JOIN giu USING (party_key)
+   UNION SELECT 'party_contacts', c.id::text FROM party_contacts c JOIN lan l USING (party_key)
+     LEFT JOIN lien_ngoai x ON x.cuoi = l.cuoi AND x.so = c.value LEFT JOIN con_ngoai y ON y.id = c.id WHERE x.so IS NULL AND y.id IS NULL
  )
  SELECT bang, khoa FROM o_lai`;
 
