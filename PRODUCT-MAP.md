@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>chưa có"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>25 việc"]
+  GD --> B["Sắp mở vòng<br/>23 việc"]
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>325 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>215 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>326 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>217 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -28,7 +28,6 @@ flowchart TD
 - Transform S03 và S05 ghi mỗi Yêu cầu vào bảng inquiry_records (dịch vụ, loại hình, số phòng, diện tích, ngân sách với đầu dưới ở ListPriceLow, khu, bài nguồn, bằng chứng ý định); ý định lấy từ phát biểu lớp cao nhất giữa luật laYeuCau và nhãn model đọc tin, Kev thêm vào khi PL5 giao (`bang-yeu-cau-noi-lai`)
 - Lượt đồng bộ cloud hỏng quá N lần mỗi giờ thì check-freshness đỏ và chủ kho được báo (`cloud-sync-hong-phai-bao`)
 - Người vận hành mở trang Danh bạ và thấy độ đủ hồ sơ của từng dự án theo bảy nhóm thông tin — trống, một nguồn, nhiều nguồn khớp, mâu thuẫn — cùng thẻ mâu thuẫn và tỉ lệ dự án đủ năm nhóm đầu mỗi ngày (`do-du-ho-so-du-an`)
-- Người vận hành thấy mỗi ngày độ đúng của Một Căn Nhà: tỉ lệ tin gắn đúng căn theo mức (căn, trục, toà) từ mẫu soát cặp tin–căn, tỉ lệ tách nhầm (một căn thành nhiều) và gộp nhầm (nhiều căn thành một), độ trễ ghi nhận tin nghỉ; mọi số xem được theo phường/xã, dự án, toà (và trục khi gắn tới trục), kèm một ô «chưa gắn» cho tin chưa gắn được mức đó (`do-mot-can-nha`)
 - Ô độ tươi của S10 đo trên bảng stg_s10_stock (lượt nạp gần nhất có dòng) thay vì mức bản thu, nên lượt thu hỏng ra 0 dòng không còn hiện «tươi» (`do-s10-tren-stg`)
 - Job launchd chỉ thoát khác 0 khi có lỗi thật: bước đo hay đọc model (mau-soat-cuon-chieu, doc-gop-hang-ngay) lỗi thành WARN có đếm, S10/S11 chưa có bộ nạp hiện «chưa thu» thay «quá hạn», S01 dừng có chủ ý hiện «tạm dừng» (`don-bao-dong-gia`)
 - Thước «Đồng bộ cloud» của check-freshness (HT27) đỏ thì bộ đẩy cảnh báo VH1 mở đúng một issue trong kho riêng tư, nhắc lại theo nhịp VH1 và tự đóng khi thước xanh, nên chủ kho được báo mà không cần ai chạy check-freshness (`dong-bo-cloud-day-canh-bao`)
@@ -36,7 +35,6 @@ flowchart TD
 - Người vận hành mở một toà thấy lưới trục × tầng với trạng thái từng ô, mở một căn thấy tin đang rao, người đăng, lịch sử giá chào, độ chắc từng trường và bằng chứng (`luoi-toa-ho-so-can`)
 - Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng (`luot-chay-tren-ops`)
 - Ảnh tin không tải được (đường dẫn hết hạn, không có tệp) được đánh dấu, và Ops, Invest không vẽ ô ảnh vỡ cho các ảnh đó (`media-het-han`)
-- Bộ test nhịp sống của check-freshness không đặt tệp tạm nào trong cây làm việc của kho, nên ca BT1-AC-1 (trạng thái git trước và sau như nhau) không đỏ khi hai bộ test của scripts/ chạy chồng nhau (`nhip-song-db-khong-ghi-cay-kho`)
 - Người vận hành thấy thẻ các dự án, toà mà tin nói tới nhưng danh bạ chưa có, gom theo tần suất kèm tin mẫu, rồi tạo nút ứng viên hoặc trỏ vào nút có sẵn (`nut-ung-vien-tu-tin`)
 - Người vận hành mở /ops/inquiries và lọc Yêu cầu theo dịch vụ, dự án, số phòng, ngân sách, người đăng, thời gian, trạng thái; mở một Yêu cầu thấy tiêu chí kèm câu trích và cách đọc, các bài đã đăng, người đăng nối sang /ops/people, và đánh dấu «Không phải Yêu cầu» (`ops-bang-yeu-cau`)
 - Người vận hành mở /ops/collections trên cloud và thấy kênh S03 «Đứt» kèm «đứt từ <giờ>» khi facts báo kênh không nối, có mục «Kênh S03 đứt» trong danh sách cần chú ý, và không thấy badge xanh khi facts cũ (`ops-cloud-hien-s03`)
@@ -146,6 +144,7 @@ flowchart TD
 - Mỗi đêm đo trục SĐT của danh bạ Người và ghi vào dq_check_results để /ops/quality hiện (`do-danh-ba-sdt`)
 - Đo làm giàu hằng ngày — theo từng đường làm giàu, số giá trị thêm, đổi, máy rút, người sửa hay rút mỗi ngày và kiểm ngược bỏ-một-ra mỗi tuần kèm cận dưới Wilson; lát thị trường, phường/xã, dự án, toà; xem trên /ops/quality (`do-lam-giau`)
 - Cạnh hạng cấp dự án của mỗi tin S03, người vận hành thấy mặt bằng giá S06 cùng dự án × loại × số phòng ngủ — trung vị hai nguồn, số căn mỗi bên, độ lệch phần trăm — tính sẵn ở bước chấm hạng; nhóm thiếu một bên ghi «chưa đủ để so» (`do-lech-s03-s06-canh-hang`)
+- Đo Một Căn Nhà hằng ngày — tỉ lệ tin gắn đúng căn theo mức (căn, trục, toà) từ mẫu soát cặp tin–căn, tỉ lệ tách nhầm và gộp nhầm từ thẻ cặp, độ trễ ghi nhận tin ngừng rao; lát phường/xã, dự án, toà (và trục), ô «chưa gắn»; xem trên /ops/quality (`do-mot-can-nha`)
 - Mỗi đêm scorecard ghi tỉ lệ thẻ ghép căn chờ duyệt có đủ dữ liệu hai bên (ảnh, đặc trưng nhà, người đăng, tin còn sống) (`do-the-duyet-du-du-lieu`)
 - Bài S03 ghi diện tích không đơn vị sau nhãn «Diện tích» hay bằng chữ kiểu Unicode được đọc ra area_m2 như bài ghi m² thường (`doc-so-m2-bi-sot`)
 - Người vận hành mở /ops/data-flow trên cloud và thấy số chặng bài → tin rao → căn theo nguồn và số tin từng bậc, cùng số với máy thu, không còn khung «Chỉ xem ở máy thu» (`dong-chay-len-cloud`)
@@ -208,6 +207,7 @@ flowchart TD
 - Dự án, phân khu, toà và mã căn S16 vào danh bạ không sinh toà, căn trùng, và mã căn S16 là neo tin cậy cao nhất khi dựng cây toà → căn (`nap-s16-vao-danh-ba`)
 - Danh bạ Người gộp người theo SĐT vào người theo tài khoản cùng nguồn khi nối một–một, mỗi lần gộp có vết và tách lại được (`nguoi-noi-theo-sdt`)
 - Người gắn nhãn gõ giá có dấu chấm ngăn nghìn hay gửi đơn vị lạ thì bị chặn với lỗi dưới ô thay vì lưu sai 1000 lần, và mất mạng khi Lưu thì thấy thông báo (`nhan-gia-va-luu-loi-mang`)
+- Bộ test nhịp sống của check-freshness không đặt tệp tạm nào trong cây làm việc của kho, nên ca BT1-AC-1 (trạng thái git trước và sau như nhau) không đỏ khi hai bộ test của scripts/ chạy chồng nhau (`nhip-song-db-khong-ghi-cay-kho`)
 - Nhịp sống S03 là thước riêng — kênh còn gửi bản thu không, ngưỡng 30 phút ban ngày, 3 giờ ban đêm; đi cùng facts và một dòng của check-freshness; SLO 72 giờ giữ nguyên (`nhip-song-tach-slo`)
 - Bảng nhóm S03 ghi đúng số nhóm đang bật trong danh sách cho phép và «Vào bảng thô» theo nhóm — ở máy thu đo trực tiếp, trên máy chủ đọc khối s03 máy thu đẩy lên; thiếu số thì «—», không 0 (`nhom-s03-tren-cloud`)
 - Mọi mã dự án S06 có từ 10 tin căn hộ đang rao có trạng thái người duyệt — nối vào một nút dự án có xã cùng tỉnh qua thẻ luật hay tờ quyết có băm, hoặc bị người từ chối có lý do — và một lệnh soát chỉ đọc chứng 0 cặp lệch tỉnh, 0 nút đúc thiếu xã (`noi-du-an-s06`)
@@ -520,6 +520,7 @@ flowchart TD
 - Bài S03 là khách tìm nhà, rổ hàng hay bảng giá quảng cáo theo khoảng nhận nhãn trước khi gom — bài tìm về Yêu cầu, rổ và quảng cáo không thành tin rao một căn, không tính vào số tin trên cổng Invest, đếm riêng theo ngày trên Ops (`ro-quang-cao-ngoai-so-tin`)
 - Đưa view ruler v_ruler_p2_area + v_ruler_p2 vào migration và hướng dẫn bắt kịp schema cloud (`ruler-p2-views-migration`)
 - Bộ thu chi tiết S01 bắt lịch theo cả hai tên truy vấn của nguồn và phân loại đúng căn đã rời; lượt theo tệp ID của S02 (`s01-bat-lich-can-da-roi`)
+- Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu chi tiết (ghim tên bản qua biến môi trường của bộ thu) và vòng thu dừng ngay khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng (`s01-luat-tuan-ghim-danh-sach`)
 - S02 lấy token đi cửa API: đọc phiên từ profile riêng của bộ thu trên đĩa, đổi token bằng hai lời xác thực của ứng dụng, KHÔNG mở trình duyệt khi thu; bị chặn thì dừng cả lượt; lệnh login mở đúng profile cho Mạnh tự đăng nhập (ZC22) (`s02-cua-api`)
 - Tích hợp ba nhánh ZCode cho bộ thu S02: lượt thu ném lỗi giữ thư mục tạm ẩn; bộ thu dừng ngay khi appToken hết hạn; xác thực hỏng (401 sau refresh, token hết hạn hay rác) ghi dòng AUTH FAIL (`s02-luot-loi-sach-va-kiem-han-token`)
 - S02 — trang kế của danh sách căn trên bản đồ gửi offset trong thân, không gắn hậu tố vào đường dẫn; vòng phân trang có trần (ZC23) (`s02-map-listings-trang-ke`)
