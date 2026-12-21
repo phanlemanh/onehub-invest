@@ -10546,6 +10546,28 @@
         ".github/workflows/**"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc. 20 chỗ: đường ống → lệnh 11, cổng → đường ống 3, agent → cổng 2, đường ống → cổng 2, đường ống → API 2."
+    },
+    {
+      "ma": "ZC31",
+      "slug": "s01-luat-tuan-ghim-danh-sach",
+      "dot": "s01-luat-tuan-2112",
+      "nhom": "collector",
+      "phu": [
+        "s01-luat-tuan-ghim-danh-sach"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu (ghim tên bản qua biến môi trường của bộ thu) và dừng vòng thu khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng",
+      "bat_khi": "Dựng lại lượt 20/12 bằng bản thu thật: không ghim còn 7 căn (như lượt thật), ghim bản tuần còn 110 căn với checkpoint hiện nay; đợt ra 0 item thì vòng dừng, không ghi thêm bản rỗng; thiếu biến ghim thì bộ thu chạy như trước",
+      "vi_sao": "Lời giao claudedp-2112-12 (LL, 21/12): lượt tuần 20/12 để sót 110 căn và ghi 19 đợt rỗng vì bản thử 20:00 đè hàng đợi; đích kịp lượt 27/12 19:30. Mã = slug theo dạng máy thêm của scripts/lo-trinh.mjs --them-hang; LL cấp mã ZC khi tích hợp nếu cần.",
+      "vung": [
+        "collector/src/collectors/airbnb-listing.ts",
+        "collector/src/test/s01-ghim-danh-sach.test.ts",
+        "pipeline/scripts/weekly-collect.sh"
+      ],
+      "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
     }
   ],
   "chan_troi": [

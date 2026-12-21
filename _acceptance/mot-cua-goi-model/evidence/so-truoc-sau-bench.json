@@ -1,0 +1,18 @@
+{
+ "moc_sha": "af3d7627cf0f0e004d57543c7310d3676a59756d",
+ "nhanh_sha": "d3a01ede5f7df790e84c70e35c0252d8dd3ddc22",
+ "snapshot_root_ten": "hanoi",
+ "bench_n": 10,
+ "at": "2026-12-20T19:23:24.795Z",
+ "regex_truoc": "regex  F1: kind=1.00 priceVnd=0.99 pricePerm2Vnd=1.00 areaM2=0.98 bedrooms=1.00 phuong=0.00 — avg 0.829",
+ "regex_sau": "regex  F1: kind=1.00 priceVnd=0.99 pricePerm2Vnd=1.00 areaM2=0.98 bedrooms=1.00 phuong=0.00 — avg 0.829",
+ "llm_sau": [
+  "llm: qua cửa agent — model anthropic/claude-haiku-5.5, trần 0.05 USD",
+  "llm    F1: kind=1.00 priceVnd=1.00 pricePerm2Vnd=1.00 areaM2=0.82 bedrooms=1.00 phuong=0.00 — avg 0.804",
+  "llm lỗi gọi: 0/10 · cửa đã chi 0.0013 USD"
+ ],
+ "llm_loi": 0,
+ "llm_mau": 10,
+ "llm_dung": null,
+ "so_dong_so_llm": 10
+}
