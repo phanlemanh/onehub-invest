@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 1282651c2be7be64a01ecb2266df232e84d913df
-human_signoff:
+human_signoff: Mạnh 2026-12-21
 ---
 
 # Evidence Report: s01-luat-tuan-ghim-danh-sach

@@ -5,7 +5,7 @@ slug: s01-luat-tuan-ghim-danh-sach
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-21T12:41:49Z
 approved_by:
