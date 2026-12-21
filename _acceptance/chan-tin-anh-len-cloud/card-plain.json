@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ phát hiện cả bảng mới chưa ai khai là bảng con của tin."
+   "p": "Sẽ phát hiện cả bảng mới chưa ai khai là bảng con của tin, và lần này phép kiểm chạy thật trên máy kiểm tự động của GitHub: ở đó mà thiếu dữ liệu để kiểm thì báo đỏ, không lặng lẽ bỏ qua như vòng trước."
   },
   {
    "id": "AC-5",
@@ -32,6 +32,10 @@
   {
    "id": "AC-9",
    "p": "Sẽ dọn đúng 193 tệp ảnh chỉ thuộc tin đọc từ ảnh, có danh sách sao lưu trước (chỉ khi anh chọn xoá ở Hỏi-2)."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chặn lệnh xoá ảnh trên thùng công khai khi nó đang nối nhầm một bản chép dữ liệu thay vì dữ liệu thật của máy thu, và không coi là «đã xoá xong» khi thùng trả một lời lạ thay vì lời «không có tệp» đúng chuẩn."
   }
  ],
  "wont_do": [
@@ -79,6 +83,10 @@
   },
   {
    "i": 4,
+   "p": "Đủ bốn cặp đích × dữ liệu của lệnh xoá ảnh (chỉ cặp thùng thật với dữ liệu thật mới chạy) và mười ba kiểu trả lời của thùng, trong đó chỉ đúng lời «không có tệp» mới tính là đã mất."
+  },
+  {
+   "i": 5,
    "p": "Đã tìm ai đọc các bảng này: API đọc ảnh, cổng Invest đọc dải diện tích; cả hai hỏi theo tin đang có trên cloud nên không thấy gì đổi. Điều này đọc từ mã, chưa thử trên cloud."
   }
  ],
