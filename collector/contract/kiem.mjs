@@ -87,24 +87,24 @@ function timKhongThu(ten, bangTen) {
   const khongPhanDuoc = !khai;
 
   // 2012-4 lần 5 (2): nguồn không kiểm sâu phải kết luận BỎ QUA kèm lý do —
-  // ngoài sổ · không nối được sổ · nằm trong danh sách không thu
+  // ngoài sổ · không nối được sổ · nằm trong danh sách không thu · ngoài khuôn khai rõ
   let lyDoBoQua = null;
-  if (khongPhanDuoc) {
+  if (!khongPhanDuoc) {
+    // 2012-4 lần 7 (1): khai TỒN TẠI nhưng bản thuộc khoảng ngoài khuôn khai rõ → BỎ QUA
+    const oK = ngoaiKhuon(khai, manifest.schemaVersion, manifest.finishedAt ?? manifest.startedAt);
+    if (oK) lyDoBoQua = `ngoài khuôn khai rõ (version ${manifest.schemaVersion}): ${oK}`;
+  } else {
     const khongThu = timKhongThu(tenThuMucNguon, bangTen);
     const maSo = bangTen?.get(tenThuMucNguon ?? "") ?? null;
-    const oKhuon = khai === null && maSo
-      ? ngoaiKhuon(HOP_DONG.nguon[maSo], manifest.schemaVersion, manifest.finishedAt ?? manifest.startedAt)
-      : null;
-    if (oKhuon) lyDoBoQua = `ngoài khuôn khai rõ (version ${manifest.schemaVersion}): ${oKhuon}`;
-    else if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
+    if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
     else if (bangTen === null && !KHOA_SNN(tenThuMucNguon ?? "")) lyDoBoQua = "không nối được sổ nguồn";
     else if (maSo) lyDoBoQua = `nguồn ${maSo} ngoài bảng máy kiểm`;
     else lyDoBoQua = "nguồn ngoài sổ nguồn";
   }
 
   // ---- Nhóm 1: manifest theo khuôn ----
-  if (khongPhanDuoc) {
-    // Không kiểm sâu — bỏ qua có tên, kết luận BỎ QUA (2112-22 + 2012-4 lần 5).
+  if (lyDoBoQua !== null) {
+    // Không kiểm sâu — bỏ qua có tên, kết luận BỎ QUA (2112-22 + 2012-4 lần 5/7).
     in_(`BỎ QUA kiểm có tên: ${lyDoBoQua}`);
     canhBao(1);
   } else {
@@ -119,6 +119,9 @@ function timKhongThu(ten, bangTen) {
     }
     if (manifest.source !== tenThuMucNguon)
       in_lech(lech, `manifest: source không khớp tên nguồn từ tên thư mục`);
+    // 2012-4 lần 7 (2): snapshotId phải khớp tên thư mục
+    if (manifest.snapshotId !== tenThuMuc)
+      in_lech(lech, `manifest: snapshotId không khớp tên thư mục`);
     // city khai trong bảng là chuẩn so; tiền tố tên thư mục là phép so phụ
     const cityKhai = khai.city;
     const khopCity = Array.isArray(cityKhai) ? cityKhai.includes(manifest.city) : manifest.city === cityKhai;
@@ -146,13 +149,27 @@ function timKhongThu(ten, bangTen) {
       const buf = readFileSync(tep);
       const bam = createHash("sha256").update(buf).digest("hex");
       if (bam !== f.sha256) { in_lech(lech, `files: checksum sai '${f.name}'`); continue; }
+      // 2012-4 lần 7 (2): bytes phải khớp kích thước tệp thật
+      if (f.bytes !== undefined && f.bytes !== buf.length)
+        in_lech(lech, `manifest.files '${f.name}': bytes không khớp kích thước tệp thật`);
       if (/^items-\d+\.json\.gz$/.test(f.name)) {
-        const doc = JSON.parse(gunzipSync(buf).toString("utf8"));
+        let doc = null;
+        try { doc = JSON.parse(gunzipSync(buf).toString("utf8")); }
+        catch { in_lech(lech, `files '${f.name}': tệp items không đọc được JSON`); continue; }
+        // 2012-4 lần 7 (3): tệp không phải mảng bản ghi → HỎNG, không ném
+        if (!Array.isArray(doc) && !Array.isArray(doc?.items)) {
+          in_lech(lech, `files '${f.name}': nội dung không phải mảng bản ghi`);
+          continue;
+        }
         const mang = Array.isArray(doc) ? doc : doc.items;
         items.push(...mang);
       }
     }
     tongItem = items.length;
+    // 2012-4 lần 7 (2): counts.items phải khớp số item đọc được thật
+    const khaiItems = manifest.counts?.items;
+    if (typeof khaiItems === "number" && khaiItems !== tongItem)
+      in_lech(lech, `manifest.counts: items khai ${khaiItems} khác số item đọc được (${tongItem})`);
   }
 
   // ---- Nhóm 3: từng item theo khuôn chung ----
@@ -160,10 +177,20 @@ function timKhongThu(ten, bangTen) {
   if (khai) {
     if (tongItem === 0) dung("item", "snapshot 0 item (hợp lệ về hình dạng — vd lượt hết việc)");
     items.forEach((it, soThuTu) => {
+      // 2012-4 lần 7 (3): item null → HỎNG kèm lệch, không ném
+      if (it === null || typeof it !== "object") {
+        in_lech(lech, `item #${soThuTu}: bản ghi là null hoặc không phải đối tượng`);
+        itemLoi++;
+        return;
+      }
       let ok = true;
       for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
         if (it[truong] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc '${truong}'`); ok = false; continue; }
+        // 2012-4 lần 7 (2): meta null giữ hợp lệ ở khuôn chung (nhóm meta xét riêng)
+        if (truong === "meta" && it.meta === null) continue;
         if (!khopKieu(it[truong], kieu)) { in_lech(lech, `item #${soThuTu}: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`); ok = false; }
+        // 2012-4 lần 7 (2): định danh rỗng cũng là lệch (không chỉ undefined)
+        if (truong === "sourceId" && it.sourceId === "") { in_lech(lech, `item #${soThuTu}: trường 'sourceId' rỗng`); ok = false; }
       }
       if (it.source !== tenThuMucNguon) { in_lech(lech, `item #${soThuTu}: source không khớp nguồn snapshot`); ok = false; }
       if (!khopKind(khai, it.kind)) { in_lech(lech, `item #${soThuTu}: kind không thuộc danh sách kinds của nguồn`); ok = false; }
@@ -178,6 +205,7 @@ function timKhongThu(ten, bangTen) {
   let demMetaDung = 0, demMetaTong = 0;
   if (khai) {
     for (const [i, it] of items.entries()) {
+      if (it === null || typeof it !== "object") continue; // đã lệch ở khuôn chung — không ném
       // metaEnum (S08 state): giá trị liệt kê theo kind
       const enumKhai = khai.metaEnum?.[it.kind];
       if (enumKhai) {
@@ -207,6 +235,8 @@ function timKhongThu(ten, bangTen) {
       const haiHai = khai.metaMotTrongHai?.[it.kind];
       const coKhai = (Array.isArray(bang) && bang.length > 0) || Array.isArray(haiHai);
       if (!coKhai) continue; // không khai gì — meta tuỳ chọn, khuôn chung đã kiểm
+      // 2012-4 lần 7 (2): meta bắt buộc bằng null thì GIỮ là hợp lệ (S09 có kind meta null)
+      if (it.meta === null) { demMetaTong++; demMetaDung++; continue; }
       demMetaTong++;
       let du = true;
       if (Array.isArray(haiHai)) {
@@ -259,7 +289,8 @@ if (chayTrucTiep) {
   const bangTen = await docBangTen();
   if (bangTen === null)
     console.error("sổ nguồn không nối được — nguồn tra-sổ sẽ bỏ qua có tên (0 đỏ, 2112-22)");
-  const kq = kiemSnapshot(duong, bangTen ?? new Map());
+  // 2012-4 lần 7 (4): truyền NULL (không Map rỗng) — lý do bỏ qua đúng «không nối được sổ nguồn»
+  const kq = kiemSnapshot(duong, bangTen);
   process.stdout.write(kq.stdout);
   process.exit(kq.thoat);
 }

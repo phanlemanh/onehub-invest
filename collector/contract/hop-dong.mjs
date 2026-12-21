@@ -52,7 +52,7 @@ export const HOP_DONG = {
       ma: "S01",
       // đối chiếu cả kho (2012-4 lần 6): bản thật ở ba thành phố
       city: ["hanoi", "hcmc", "vn"],
-      schemaVersions: [1, 2, 3, 4], // máy thu có v1, v2, v4; v3 kênh khác dùng cùng hình dạng
+      schemaVersions: [1, 2, 3, 4, 17], // 17 bộ thu chi tiết (claudedp-2112-28): payload như v4 cộng một khoá phụ
       // GỘP hai nguồn máy kiểm của S01 (tra tên thật qua sổ): bản liệt kê và
       // danh sách tham chiếu — chỉ khai kinds CÓ bản chứng trong 30 ngày
       // (hai kind khác của nguồn không có bản nào trong 30 ngày — báo LL, không khai mù)
@@ -74,10 +74,10 @@ export const HOP_DONG = {
         listing: ["calendar", "deferredState", "pdpSections", "url"],
         "listing-ref": ["href", "price", "title"],
       },
-      // 2012-4 lần 6 (1): payload cũng lệch theo version — listing-ref v1 chưa
-      // mang giá (đếm 100%: 1.563 item v1 hanoi chỉ href+title; các version sau đủ ba)
       payloadBatBuocTheoVersion: {
         "1": { "listing-ref": ["href", "title"] },
+        // v17: như v4 cộng khoá phụ — khoá có mặt (giá trị có thể null)
+        "17": { listing: ["calendar", "deferredState", "pdpSections", "url", "khoaPhu"] },
       },
     },
 
