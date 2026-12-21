@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: cfab1bead78f1dd791d03d9f72cb95c78cbb1919
-human_signoff:
+human_signoff: Mạnh 2026-12-21
 ---
 
 # Evidence Report: nhip-song-db-khong-ghi-cay-kho

@@ -5,7 +5,7 @@ slug: nhip-song-db-khong-ghi-cay-kho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-20T15:30:07Z
 approved_by:
@@ -96,6 +96,14 @@ xem dòng sổ `descope` d-20261220T152819Z-6 «bỏ coverage-scan» (phán đo�
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-21:
+  - Ngoài-2: chạy tay `do-truoc-sua.sh` khi hai tệp đẩy số liệu đang có sửa chưa commit thì mất phần sửa đó mà không được báo.
+  - Ngoài-3: chỗ khai vẫn nói số bản thu 24 giờ trên cloud và trên app tính cùng cách; bản có mốc nay chặn thêm đầu trên.
+  - Ngoài-4: chú thích nới trần SLT-DC-10 còn ghi «chờ Mạnh duyệt», dù Mạnh đã duyệt 21/12.
+  - Ngoài-5: cùng điểm với Ngoài-2, bản nêu ở mức nhẹ.
+  - Ngoài-6: chấm lại hồ sơ `slt-dc-cham-va-giu-khoa-33033` sẽ báo lệch chữ về trần 240 giây dù phép đo xanh.
+  - Ngoài-7: số bài 7 ngày của S03 trên bản tin vận hành vẫn tính theo giờ hiện tại, hai lần chụp cùng mốc có thể lệch nhẹ.
+  - Ngoài-8: `do-truoc-sua.sh` có thể in «đạt» khi bản cũ đỏ vì khối khác, không đúng vì số bản thu S03 lệch.
 - Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Người chạy script đo này lúc đang có sửa chưa lưu ở hai tệp đẩy số liệu sẽ mất phần sửa đó mà không được báo. Chỉ ảnh hưởng người chạy tay script này. — `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
 - Ngoài-3 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Tài liệu vận hành vẫn nói số bản thu 24 giờ trên cloud và trên app tính cùng cách, trong khi bản có mốc nay thêm đầu trên. Người đọc có thể hiểu sai nếu thấy hai số lệch nhau chút ít. — `scripts/lib/ops-local.mjs`
 - Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Người đọc mã sẽ tưởng việc nới thời hạn đo chưa được duyệt và không tìm ra căn cứ, dù lời duyệt đã có trong sổ của hàng này. — `pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs`
