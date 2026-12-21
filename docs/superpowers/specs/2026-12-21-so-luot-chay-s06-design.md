@@ -179,3 +179,11 @@ Trong hàng: `db/migrations/<số mới>`, `pipeline/so-luot-chay/**`. Khai thê
 
 Hồ sơ `ap-may-thu.md` viết ở bước mã, đủ năm thứ: lệnh áp, số chạy thử, `pg_dump` lược đồ trước, cách lùi (`DROP VIEW`, `DROP TABLE`:
 bảng mới, dựng lại được từ log), lệnh kiểm sau (`--kiem` = 100%). Điều kiện trước: ZC29 đã gộp và đã có ít nhất một lượt S06 in `luc`.
+
+## 8. Việc giao lại và mục bắt buộc soi
+
+Bước duyệt kế hoạch (T3) phải soi hai chỗ sửa sau lượt soát 2, vì chưa ai đọc lại độc lập: cách tính sha gốc của phép đo «job không
+đổi» (AC-7, E11), và điều kiện `ok` đòi đủ số bước cùng ngưỡng 2 giờ của `incomplete` (AC-5, E6).
+
+Giao cho VH5 (`don-bao-dong-gia`), khi bật kênh báo của bộ cảnh báo: thêm `so-luot-chay` vào `JOB_BAT`, và chống issue mở rồi đóng lặp
+khi bộ nạp thoát 2 mỗi 15 phút (log vắng, chưa áp migration).
