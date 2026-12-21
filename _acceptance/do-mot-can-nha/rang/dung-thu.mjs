@@ -21,7 +21,9 @@ const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.inde
 const TEN = arg("--db", "oneinvest_p4_do2");
 const NGAY = arg("--ngay", new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
 if (!/^oneinvest_[a-z0-9_]+$/.test(TEN) || TEN === "oneinvest") { console.error(`dung-thu: DB «${TEN}» không phải DB thử — dừng`); process.exit(2); }
-// Máy chủ: theo DATABASE_URL khi có (cụm dùng một lần của chay-trong), mặc định :5433.
+// Máy chủ: theo DATABASE_URL khi có (cụm dùng một lần của chay-trong), mặc định :5433 chỉ khi biến KHÔNG được đặt. Đặt mà trống
+// (vd tệp địa chỉ chưa có) thì dừng: rơi về :5433 là DROP/CREATE trên cụm chung ngoài ý người gọi (xảy ra 21/12 06:57Z).
+if (process.env.DATABASE_URL !== undefined && !process.env.DATABASE_URL.trim()) { console.error("dung-thu: DATABASE_URL đặt mà trống — dừng"); process.exit(2); }
 const MAY = process.env.DATABASE_URL ? process.env.DATABASE_URL.replace(/\/[^/?]*(\?.*)?$/, "") : "postgres://oneinvest:oneinvest@localhost:5433";
 const luiNgay = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) - n * 86400e3).toISOString().slice(0, 10);
 
