@@ -25,12 +25,24 @@ kho được báo». Phép đo của hàng: «Cấy N lượt hỏng liên tiế
 Một thước mới trong `scripts/check-freshness.mjs` (cùng khuôn dòng «Nhịp sống S03», hàng VH2): đọc đuôi nhật ký cloud-sync, dựng
 danh sách lượt, đếm lượt `sync-cloud` hỏng trong cửa sổ.
 
-**Dựng lượt.** Duyệt dòng theo thứ tự. `sync bắt đầu <ISO>` đặt giờ chờ. `JOB STEP [cloud-sync] bước sync-cloud mã <n>` khép
-một lượt `{giờ, mã}` rồi xoá giờ chờ. Lượt khép khi không có giờ chờ là lượt chết sớm: nhận giờ của dòng `sync bắt đầu` kế tiếp
-(lượt sau nó), hay giờ sửa tệp nhật ký khi nó là lượt cuối. Gán giờ về phía muộn là cố ý: lượt chết sớm không bao giờ rơi ra
-khỏi cửa sổ sớm hơn thật (lệch về phía báo).
+**Dựng lượt** (đổi 21/12, sau lượt chấm). Duyệt dòng theo thứ tự. `sync bắt đầu <ISO>` mở một lượt; `JOB STEP [cloud-sync] bước
+sync-cloud mã <n> giây <s>` khép lượt đang mở với giờ kết thúc = giờ bắt đầu + `<s>`. Bản đầu xét theo giờ bắt đầu: lượt hỏng vì quá
+trần 1500 s dài 25 phút, nên hai lượt liền nhau ngày 16/12 không bao giờ cùng nằm trong cửa sổ và thước nói «ổn».
 
-**Xét.** Lượt có giờ trong `(now − W, now]`. `hong` khi số lượt mã ≠ 0 từ N trở lên. Mặc định N = 2, W = 60 phút; biến môi
+Lượt thiếu dòng, không loại nào bị bỏ qua:
+
+| Loại | Nhận ra bằng | Giờ kết thúc | Tính là |
+|---|---|---|---|
+| Chết sớm (không có dòng giờ) | dòng kết khi không lượt nào đang mở | dòng `sync bắt đầu` kế tiếp; hết tệp: giờ sửa tệp | theo mã |
+| Bị giết, máy tắt (không có dòng kết) | dòng `sync bắt đầu` kế, hay dòng job in trước bước sync-cloud (`ha-bung-het-han` · «bước phụ: chạy lúc») | như trên | hỏng, dòng in nêu số lượt mất dòng kết |
+| Đang chạy | lượt mở cuối tệp | chưa có | không đếm, dòng in nêu số phút |
+| Đang chạy trọn cửa sổ | lượt mở cuối tệp, bắt đầu ≤ now − W | chưa có | thước `hong` ngay, không cần đủ N |
+
+Gán giờ về phía muộn là cố ý: lượt không bao giờ ra khỏi cửa sổ sớm hơn thật. Dấu mở job cần có vì ca thật 23/11: lượt bị giết, lượt kế
+chết trước dòng giờ, và dòng kết của lượt kế bị gán cho lượt đã chết. Lượt treo phải đỏ một mình vì launchd không mở lượt mới khi lượt cũ
+còn sống, nên lượt hỏng thứ hai không bao giờ tới; 1478 lượt thật dài nhất 57 phút nên mức 60 phút chưa từng đỏ giả.
+
+**Xét.** Lượt có giờ kết thúc trong `(now − W, now]`. `hong` khi số lượt mã ≠ 0 từ N trở lên. Mặc định N = 2, W = 60 phút; biến môi
 trường `CLOUD_SYNC_HONG_N`, `CLOUD_SYNC_HONG_PHUT` (số nguyên ≥ 1) đổi được; giá trị sai thì lệnh không chạy được (thoát 1 nêu tên
 biến) — không im lặng rơi về mặc định. Đường nhật ký: `CLOUD_SYNC_LOG`, vắng thì `<checkout chính>/pipeline/logs/cloud-sync.log`
 (suy từ `git rev-parse --git-common-dir` của thư mục chứa lệnh, như `audit-all.sh` ON16 — chạy từ worktree vẫn đọc nhật ký của
@@ -61,6 +73,7 @@ như chế độ đầy đủ. Đây là lệnh `audit-all.sh` gọi.
 | Đọc dòng có sẵn trong nhật ký | Thêm dòng dấu có giờ vào `cloud-sync.sh` | `scripts/cloud-sync.sh` thuộc `risk_tiers.t3_paths`; sửa nó nâng hàng T2 thành T3. Lượt chết sớm (2%) được gán giờ phía muộn thay cho dấu. |
 | Chỉ đếm bước `sync-cloud` | Đếm mọi bước (`push-ops-facts`…) | Câu giao nói «lượt đồng bộ cloud»; nhịp tim `/ops` đã có điều kiện `facts-cu` riêng của bộ cảnh báo VH1. |
 | N = 2 trong 60 phút | N = 1; N ≥ 3 | Nhịp ~31′: cửa sổ 60′ chứa tối đa 2 lượt nên N ≥ 3 không bao giờ đỏ; N = 1 là một lần chập chờn, trái chữ «N lượt hỏng liên tiếp» của phép đo. |
+| Cửa sổ theo giờ kết thúc | Theo giờ bắt đầu; nới W lên 90 phút | Giờ bắt đầu bỏ lọt hai lượt quá trần liền nhau (16/12, 29/11). Nới W giữ báo thêm 30 phút cho mọi ca chỉ để chữa một ca. |
 | Hàng này: thước + mã thoát + `WEBHOOK_URL` khi chạy + dòng audit-all; báo đẩy là VH18 | Thêm điều kiện vào bộ đẩy VH1 ngay trong hàng; xin plist launchd chạy check-freshness theo lịch | VH1 ngoài vùng và đang tắt gửi (`JOB_BAT` rỗng tới VH5); plist launchd mới cần lời riêng của Mạnh, và Mạnh đã chọn đường VH18 (việc phụ P1-1 thành hàng VH18). |
 
 ## 4. Ngoài phạm vi

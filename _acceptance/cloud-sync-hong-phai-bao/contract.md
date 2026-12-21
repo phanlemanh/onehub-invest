@@ -29,26 +29,34 @@ vào bộ cảnh báo VH1, sau VH5). Tên thước «Đồng bộ cloud» và m�
 ## Criteria
 
 ### AC-1 — N lượt hỏng trong cửa sổ thì đỏ
-Given nhật ký có các lượt `sync-cloud` với giờ `sync bắt đầu` trong 60 phút trước `now`,
+Given nhật ký có các lượt `sync-cloud` KẾT THÚC trong 60 phút trước `now` (giờ kết thúc = giờ `sync bắt đầu` + số giây ở dòng
+`JOB STEP`),
 When xét thước đồng bộ cloud với ngưỡng mặc định,
 Then 2 lượt hỏng (mã ≠ 0) → `hong`, dòng `⚠️ Đồng bộ cloud: hỏng — 2/2 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)`; 1 hỏng + 1
-ổn → `on`; 3 hỏng → `hong` với `3/3`; mã hỏng là bất kỳ số khác 0 (1, 2, 137).
+ổn → `on`; 3 hỏng → `hong` với `3/3`; mã hỏng là bất kỳ số khác 0 (1, 2, 137). Sự cố thật 16/12 (hai lượt quá trần liền nhau, bắt đầu
+15:56:11Z và 16:41:34Z, dài 1521 và 1518 giây) → `hong` `2/2` lúc 17:07 và 17:15; `on` lúc 17:30 (lượt đầu kết thúc 16:21:32Z, đã ra
+khỏi cửa sổ) và lúc 17:40 (thêm một lượt ổn).
 
-### AC-2 — Lượt chết sớm vẫn được đếm
-Given một dòng `JOB STEP [cloud-sync] bước sync-cloud mã 1` không có dòng `sync bắt đầu` đứng trước (lượt chết trước khi in giờ),
-When dựng danh sách lượt,
-Then lượt ấy được đếm, mang giờ của dòng `sync bắt đầu` kế tiếp; là lượt cuối của tệp thì mang giờ sửa tệp; hai lượt chết sớm liền
-nhau cuối tệp cộng một lượt hỏng có giờ trong cửa sổ → `hong`.
+### AC-2 — Lượt thiếu dòng không bị bỏ qua
+Given nhật ký có lượt thiếu một trong hai dòng `sync bắt đầu` và `JOB STEP [cloud-sync] bước sync-cloud`,
+When dựng danh sách lượt rồi xét,
+Then
+- thiếu dòng giờ (chết trước khi in giờ): lượt được đếm theo mã, giờ kết thúc là giờ `sync bắt đầu` kế tiếp, hết tệp thì giờ sửa tệp;
+- thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt): tính là HỎNG, giờ kết thúc lấy như trên, dòng in thêm `, 1 lượt mất dòng
+  kết`; dòng kết của lượt chết sớm đứng sau không bị gán cho lượt bị giết (ca thật 23/11);
+- lượt cuối chưa có dòng kết (đang chạy): không đếm, dòng in thêm `, 1 lượt đang chạy <n> phút`; đã chạy trọn cửa sổ (≥ 60 phút) →
+  `hong` ngay cả khi chưa đủ ngưỡng, dòng nêu `1 lượt chạy <n> phút chưa có dòng kết`;
+- dòng kết thiếu số giây: giữ mã, giờ kết thúc lấy như lượt chết sớm.
 
 ### AC-3 — Cửa sổ, ngưỡng và cấu hình sai
-Given lượt hỏng ở mép cửa sổ và các giá trị biến môi trường,
+Given lượt hỏng kết thúc ở mép cửa sổ và các giá trị biến môi trường,
 When xét,
-Then lượt đúng `now − 60′` không tính, `now − 60′ + 1 giây` tính, lượt sau `now` không tính; `CLOUD_SYNC_HONG_N=3` làm 2 hỏng thành
-`on`, `CLOUD_SYNC_HONG_PHUT=120` kéo lượt 90 phút trước vào cửa sổ; giá trị `0`, `-1`, `abc`, `2.5` của một trong hai biến → lệnh
-thoát 1 với dòng nêu tên biến, không rơi về mặc định.
+Then lượt kết thúc đúng `now − 60′` không tính, `now − 60′ + 1 giây` tính, kết thúc sau `now` không tính; `CLOUD_SYNC_HONG_N=3` làm 2
+hỏng thành `on`, `CLOUD_SYNC_HONG_PHUT=120` kéo lượt 90 phút trước vào cửa sổ; giá trị `0`, `-1`, `abc`, `2.5` của một trong hai biến →
+lệnh thoát 1 với dòng nêu tên biến, không rơi về mặc định.
 
 ### AC-4 — Không đo được thì nói ra, không đổi mã thoát
-Given tệp nhật ký vắng, hay có tệp nhưng không lượt nào kết thúc trong cửa sổ,
+Given tệp nhật ký vắng, hay có tệp nhưng không lượt nào kết thúc trong cửa sổ và không lượt nào chạy trọn cửa sổ (AC-2),
 When xét,
 Then trạng thái `khong-do-duoc`, một dòng `Đồng bộ cloud: không đo được — <lý do>`, lý do không mang đường dẫn tuyệt đối; mã thoát của
 check-freshness bằng mã khi không có thước này.
@@ -85,14 +93,16 @@ When gọi `duongLogMacDinh` từ worktree tạm, và chạy `--chi-cloud-sync` 
 Then đường mặc định là `<checkout chính>/pipeline/logs/cloud-sync.log` (không phải của worktree); trên máy thu lệnh đọc đúng tệp
 `pipeline/logs/cloud-sync.log` của checkout chính (đường lấy qua git, không viết cứng), in đúng một dòng «Đồng bộ cloud» không phải
 «không đo được — tệp vắng», chạy dưới 5 giây; bộ dựng lượt tìm thấy ít nhất 100 lượt có giờ trong đuôi đọc, mọi mã là số; số lượt
-hỏng bằng số dòng `JOB FAIL [cloud-sync] bước sync-cloud` trong cùng đuôi.
+hỏng có dòng kết bằng số dòng `JOB FAIL [cloud-sync] bước sync-cloud` trong cùng đuôi.
 
 ## Coverage
 
 Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 - Số lượt hỏng trong cửa sổ: 0 · 1 · N · > N → AC-1.
-- Vị trí thời gian: trong cửa sổ · đúng mép · sau `now` · ngoài cửa sổ → AC-3.
-- Loại lượt: có giờ · chết sớm giữa tệp · chết sớm cuối tệp → AC-2.
+- Vị trí thời gian (theo giờ kết thúc): trong cửa sổ · đúng mép · sau `now` · ngoài cửa sổ → AC-3; bắt đầu ngoài mà kết thúc trong → AC-1.
+- Loại lượt (dòng giờ × dòng kết): đủ hai · thiếu giờ giữa tệp · thiếu giờ cuối tệp · thiếu kết, job kế đã chạy · thiếu kết ở cuối tệp
+  (đang chạy, chạy trọn cửa sổ) · dòng kết thiếu số giây → AC-1, AC-2. Trên nhật ký thật 17/11–21/12: 1478 lượt, 34 thiếu giờ, 1 thiếu kết,
+  dài nhất 57 phút.
 - Nguồn: tệp vắng · có tệp không lượt · có lượt → AC-4, AC-1.
 - Cấu hình: mặc định · hợp lệ · sai khuôn (0, âm, chữ, thập phân) → AC-3.
 - Chế độ lệnh: chữ · `--json` · `--chi-cloud-sync` → AC-5, AC-6, AC-7.
@@ -108,7 +118,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Out of scope
 
 - Báo đẩy tới chủ kho không cần ai chạy lệnh: hàng VH18 nối thước vào bộ cảnh báo VH1 (`scripts/lib/canh-bao/`), sau VH5.
-- Job cloud-sync chết hẳn (không lượt nào): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
+- Job cloud-sync chết hẳn (không lượt nào bắt đầu): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
 - Lịch chạy `check-freshness` tự động (plist launchd mới cần lời riêng của Mạnh).
 - Sửa `scripts/cloud-sync.sh` (t3_paths) hay `pipeline/sync-cloud.mjs`.
 - Đếm bước `push-ops-facts` và các bước phụ (nhịp tim `/ops` có điều kiện `facts-cu` riêng).
@@ -116,3 +126,6 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Notes
 
 - Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
+- Đổi lời sau Cổng Phạm vi (21/12): AC-1, AC-2, AC-3 (và một vế của AC-4, AC-9) chuyển từ giờ bắt đầu sang giờ kết thúc và thêm lượt
+  thiếu dòng kết, vì bước soát của lượt chấm thấy sự cố 16/12 ra «ổn». Giám sát đợt đồng ý; hợp đồng đi đường máy thông, CHƯA có người
+  duyệt lời mới. Sổ: các dòng `revisit` stage `gate1`. Số đo trước và sau: `do-lai-nhat-ky.md`.

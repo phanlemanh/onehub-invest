@@ -43,18 +43,20 @@ ghi(
 // 2. Bộ dựng lượt trên đuôi thật, đối chiếu đếm độc lập trên cùng chuỗi.
 const text = docDuoi(tep);
 const luot = dungLuot(text, statSync(tep).mtime);
-const coGio = luot.filter((l) => l.at instanceof Date && !Number.isNaN(l.at.getTime()));
-const maNguyen = luot.every((l) => Number.isInteger(l.ma));
-const hong = luot.filter((l) => l.ma !== 0).length;
+const coGio = luot.filter((l) => l.ket instanceof Date && !Number.isNaN(l.ket.getTime()));
+const coKet = luot.filter((l) => l.ma !== null); // lượt có dòng JOB STEP; lượt bị giết hay đang chạy không có mã
+const maNguyen = coKet.every((l) => Number.isInteger(l.ma));
+const hong = coKet.filter((l) => l.ma !== 0).length;
 const jobFail = text.split("\n").filter((l) => /^JOB FAIL \[cloud-sync\] bước sync-cloud mã \d+/.test(l)).length;
 const chetSom = luot.filter((l) => l.chetSom).length;
-ghi(coGio.length >= 100, `đuôi nhật ký: ${luot.length} lượt, ${coGio.length} lượt có giờ (cần ≥ 100), ${chetSom} lượt chết trước dòng giờ`);
+ghi(coGio.length >= 100, `đuôi nhật ký: ${luot.length} lượt, ${coGio.length} lượt có giờ (cần ≥ 100), ${chetSom} lượt chết trước dòng giờ, ${luot.length - coKet.length} lượt không có dòng kết`);
 ghi(maNguyen, `mọi mã thoát là số nguyên: ${maNguyen}`);
-ghi(hong === jobFail, `lượt hỏng ${hong} = số dòng «JOB FAIL [cloud-sync] bước sync-cloud» đếm độc lập ${jobFail}`);
+ghi(hong === jobFail, `lượt hỏng có dòng kết ${hong} = số dòng «JOB FAIL [cloud-sync] bước sync-cloud» đếm độc lập ${jobFail}`);
 
-// 3. Chiều đỏ: đổi tên bước trên bản chép → bộ dựng phải ra 0 lượt (khuôn dòng thật thật sự được khớp).
+// 3. Chiều đỏ: đổi tên bước trên bản chép → không lượt nào có dòng kết (khuôn dòng thật thật sự được khớp).
 const doi = dungLuot(text.replaceAll("sync-cloud", "sync_cloud"), null);
-ghi(doi.length === 0, `chiều đỏ: «sync-cloud» đổi thành «sync_cloud» → ${doi.length} lượt (mong 0)`);
+const doiKet = doi.filter((l) => l.ma !== null).length;
+ghi(doi.length > 0 && doiKet === 0, `chiều đỏ: «sync-cloud» đổi thành «sync_cloud» → ${doiKet} lượt có dòng kết (mong 0)`);
 
 console.log(loi === 0 ? "HT27-AC-9b: đạt" : `HT27-AC-9b: ${loi} ô đỏ`);
 process.exit(loi === 0 ? 0 : 1);

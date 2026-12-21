@@ -30,10 +30,16 @@
  *
  * Dòng «Đồng bộ cloud» (hồ sơ cloud-sync-hong-phai-bao, HT27): đếm lượt bước sync-cloud HỎNG trong cửa sổ, đọc đuôi nhật ký job
  * cloud-sync (pipeline/logs/cloud-sync.log ở checkout chính; CLOUD_SYNC_LOG đổi được). Lượt = dòng «sync bắt đầu <ISO>» rồi dòng
- * «JOB STEP [cloud-sync] bước sync-cloud mã <n>»; lượt chết trước khi in giờ nhận giờ «sync bắt đầu» kế tiếp, hay giờ sửa tệp khi là
- * lượt cuối (lệch về phía báo). Từ CLOUD_SYNC_HONG_N (mặc định 2) lượt hỏng trong CLOUD_SYNC_HONG_PHUT (mặc định 60) phút → thoát 1,
- * dòng ra stderr và vào tin WEBHOOK. Ổn và không đo được ra stdout, không đổi mã thoát; --json: cả ba ra stderr. Giá trị biến sai
- * → lệnh không chạy được (thoát 1 nêu tên biến). Không sửa scripts/cloud-sync.sh (t3_paths): chỉ đọc dòng nó đã in.
+ * «JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s>». Lượt vào cửa sổ theo giờ KẾT THÚC = giờ bắt đầu + <s>: lượt hỏng vì quá
+ * trần dài ~25 phút, tính theo giờ bắt đầu thì hai lượt liền nhau không bao giờ cùng nằm trong 60 phút (sự cố 16/12).
+ * Lượt thiếu dòng không bị bỏ qua:
+ *   - thiếu dòng giờ (chết sớm), hay thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt; tính là hỏng): giờ kết không ghi lại được,
+ *     nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì giờ sửa tệp — giờ muộn nhất có thể, lệch về phía báo;
+ *   - lượt cuối chưa có dòng kết: đang chạy, không đếm, dòng in nói ra; chạy trọn cửa sổ mà chưa kết thúc → hỏng ngay, không cần đủ
+ *     ngưỡng, vì launchd không mở lượt mới khi lượt cũ còn sống nên lượt hỏng thứ hai không bao giờ tới.
+ * Từ CLOUD_SYNC_HONG_N (mặc định 2) lượt hỏng trong CLOUD_SYNC_HONG_PHUT (mặc định 60) phút → thoát 1, dòng ra stderr và vào tin
+ * WEBHOOK. Ổn và không đo được ra stdout, không đổi mã thoát; --json: cả ba ra stderr. Giá trị biến sai → lệnh không chạy được
+ * (thoát 1 nêu tên biến). Không sửa scripts/cloud-sync.sh (t3_paths): chỉ đọc dòng nó đã in.
  * Báo đẩy không cần ai chạy lệnh là hàng VH18 (bộ cảnh báo VH1 đọc tên thước «Đồng bộ cloud» và mã thoát của --chi-cloud-sync).
  *
  * Cờ: --json (in mảng hàng {code, city, last, ageHours, sloHours, status} ra stdout)
@@ -63,31 +69,48 @@ export function dongNhip(n) {
 
 // ---------- Đồng bộ cloud (HT27) ----------
 const RE_BAT_DAU = /^sync bắt đầu (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s*$/;
-const RE_BUOC_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+)\b/;
+const RE_BUOC_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+)(?: giây (\d+))?\b/;
+/** Dòng cloud-sync.sh in TRƯỚC bước sync-cloud ở mỗi lượt: thấy nó khi lượt cũ chưa có dòng kết nghĩa là lượt cũ đã chết. */
+const RE_DAU_JOB = /^(?:JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ: chạy lúc )/;
 export const CLOUD_SYNC_MAC_DINH = Object.freeze({ nguong: 2, cuaSoPhut: 60 });
 
-/** Dựng danh sách lượt {at, ma, chetSom} từ chữ nhật ký. Lượt không có giờ nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì `mtime`. */
+/** Dựng danh sách lượt {batDau, ket, ma, chetSom, matKet} từ chữ nhật ký. `ket` = giờ kết thúc; `ma` null = không có dòng kết.
+ *  Lượt không tính được giờ kết nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì `mtime`. Lượt cuối còn mở (đang chạy): `ket` null. */
 export function dungLuot(text, mtime = null) {
   const luot = [];
-  let cho = [];
-  let batDau = null;
+  let cho = []; // lượt đã xong mà chưa biết giờ kết
+  let mo = null; // lượt đã in giờ bắt đầu, chưa thấy dòng kết
+  const boMo = () => {
+    mo.matKet = true;
+    cho.push(mo);
+    mo = null;
+  };
   for (const l of text.split("\n")) {
+    if (mo && RE_DAU_JOB.test(l)) boMo();
     const m = l.match(RE_BAT_DAU);
     if (m) {
       const t = new Date(m[1]);
-      for (const o of cho) o.at = t;
+      if (mo) boMo();
+      for (const o of cho) o.ket = t;
       cho = [];
-      batDau = t;
+      mo = { batDau: t, ket: null, ma: null, chetSom: false, matKet: false };
+      luot.push(mo);
       continue;
     }
     const b = l.match(RE_BUOC_SYNC);
     if (!b) continue;
-    const lt = { at: batDau, ma: Number(b[1]), chetSom: batDau === null };
-    if (lt.chetSom) cho.push(lt);
-    luot.push(lt);
-    batDau = null;
+    if (mo) {
+      mo.ma = Number(b[1]);
+      if (b[2] === undefined) cho.push(mo);
+      else mo.ket = new Date(mo.batDau.getTime() + Number(b[2]) * 1000);
+      mo = null;
+    } else {
+      const som = { batDau: null, ket: null, ma: Number(b[1]), chetSom: true, matKet: false };
+      cho.push(som);
+      luot.push(som);
+    }
   }
-  for (const o of cho) o.at = mtime;
+  for (const o of cho) o.ket = mtime;
   return luot;
 }
 
@@ -102,14 +125,19 @@ export function docCauHinhCloudSync(env = process.env) {
   return { nguong: doc("CLOUD_SYNC_HONG_N", CLOUD_SYNC_MAC_DINH.nguong), cuaSoPhut: doc("CLOUD_SYNC_HONG_PHUT", CLOUD_SYNC_MAC_DINH.cuaSoPhut) };
 }
 
-/** Xét lượt có giờ trong (now − cửa sổ, now]. */
+/** Xét lượt KẾT THÚC trong (now − cửa sổ, now]; lượt không có dòng kết tính là hỏng. Lượt đang chạy đã trọn cửa sổ → hỏng. */
 export function xetCloudSync(luot, { now = new Date(), nguong = CLOUD_SYNC_MAC_DINH.nguong, cuaSoPhut = CLOUD_SYNC_MAC_DINH.cuaSoPhut } = {}) {
-  const tu = now.getTime() - cuaSoPhut * 60_000;
-  const trong = luot.filter((l) => l.at && l.at.getTime() > tu && l.at.getTime() <= now.getTime());
-  if (trong.length === 0)
-    return { status: "khong-do-duoc", reason: `không có lượt sync-cloud nào kết thúc trong ${cuaSoPhut} phút`, nguong, cuaSoPhut };
+  const den = now.getTime();
+  const tu = den - cuaSoPhut * 60_000;
+  const trong = luot.filter((l) => l.ket && l.ket.getTime() > tu && l.ket.getTime() <= den);
+  const chay = luot.findLast((l) => l.batDau && l.batDau.getTime() <= den && !(l.ket && l.ket.getTime() <= den));
+  const treo = chay !== undefined && chay.batDau.getTime() <= tu;
+  const chayPhut = chay ? Math.floor((den - chay.batDau.getTime()) / 60_000) : null;
+  if (trong.length === 0 && !treo)
+    return { status: "khong-do-duoc", reason: `không có lượt sync-cloud nào kết thúc trong ${cuaSoPhut} phút`, chayPhut, nguong, cuaSoPhut };
   const hong = trong.filter((l) => l.ma !== 0).length;
-  return { status: hong >= nguong ? "hong" : "on", hong, tong: trong.length, nguong, cuaSoPhut };
+  const matKet = trong.filter((l) => l.matKet).length;
+  return { status: hong >= nguong || treo ? "hong" : "on", hong, tong: trong.length, matKet, treo, chayPhut, nguong, cuaSoPhut };
 }
 
 /** Đường nhật ký mặc định: <checkout chính>/pipeline/logs/cloud-sync.log (git-common-dir của `thuMuc`, như audit-all ON16);
@@ -140,8 +168,11 @@ export function docCloudSync({ now = new Date(), env = process.env, tep } = {}) 
 
 /** Một dòng cho kết quả thước đồng bộ cloud — tên thước «Đồng bộ cloud» là giao diện VH18 đọc. */
 export function dongCloudSync(r) {
-  if (r.status === "khong-do-duoc") return `Đồng bộ cloud: không đo được — ${r.reason}`;
-  const so = `${r.hong}/${r.tong} lượt sync-cloud hỏng trong ${r.cuaSoPhut} phút (ngưỡng ${r.nguong})`;
+  const chay = r.chayPhut != null && !r.treo ? `, 1 lượt đang chạy ${r.chayPhut} phút` : "";
+  if (r.status === "khong-do-duoc") return `Đồng bộ cloud: không đo được — ${r.reason}${chay}`;
+  const treo = r.treo ? `1 lượt chạy ${r.chayPhut} phút chưa có dòng kết; ` : "";
+  const mat = r.matKet ? `, ${r.matKet} lượt mất dòng kết` : "";
+  const so = `${treo}${r.hong}/${r.tong} lượt sync-cloud hỏng trong ${r.cuaSoPhut} phút (ngưỡng ${r.nguong})${mat}${chay}`;
   return r.status === "hong" ? `⚠️ Đồng bộ cloud: hỏng — ${so}` : `Đồng bộ cloud: ổn — ${so}`;
 }
 

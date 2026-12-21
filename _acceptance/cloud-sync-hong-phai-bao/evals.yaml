@@ -7,42 +7,42 @@ evals:
     criterion: AC-1
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-1 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
-    expected: "Nhật ký cấy dựng từ khuôn dòng thật (sync bắt đầu <ISO> · JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s> nhanh 0 · JOB FAIL …, xen dòng của bước khác). Ma trận viết trước, mỗi ô một assert: {0,1,2,3} hỏng × mã {1,2,137} — 2 và 3 hỏng là hong với số đếm đúng, 0 và 1 là on; dòng hong khớp nguyên văn «⚠️ Đồng bộ cloud: hỏng — 2/2 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)». In số assert bằng số ô. Chiều đỏ: so bằng > thay >= ở ngưỡng → ca 2 hỏng đỏ có tên; đếm cả bước khác (push-ops-facts mã 1) → ca xen dòng đỏ."
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
+    expected: "Nhật ký cấy dựng từ khuôn dòng thật (sync bắt đầu <ISO> · JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s> nhanh 0 · JOB FAIL …, xen dòng của bước khác). Ma trận viết trước, mỗi ô một assert: {0,1,2,3} hỏng × mã {1,2,137} — 2 và 3 hỏng là hong với số đếm đúng, 0 và 1 là on; dòng hong khớp nguyên văn «⚠️ Đồng bộ cloud: hỏng — 2/2 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)»; số ô so với hằng 13. Sự cố 16/12 (giờ và số giây thật) ở sáu mốc: 17:06:51 on 1/1, 17:07, 17:15, 17:21:31 hong 2/2, 17:30 on 1/1, 17:40 on 1/2. Chiều đỏ: tính theo giờ bắt đầu → ca 16/12 lúc 17:07 đỏ; so bằng > thay >= ở ngưỡng → ca 2 hỏng đỏ có tên; đếm cả bước push-ops-facts → ca xen dòng đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-2 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
-    expected: "Lượt chết sớm giữa tệp mang đúng giờ dòng sync bắt đầu kế tiếp (so tới mili giây); lượt chết sớm cuối tệp mang giờ sửa tệp (utimes đặt trước); hai lượt chết sớm cuối tệp + một hỏng có giờ trong cửa sổ là hong 3/3. Chiều đỏ: bỏ qua lượt không giờ → ca cuối tệp đỏ; gán giờ dòng sync bắt đầu TRƯỚC đó → ca giữa tệp đỏ."
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
+    expected: "Lượt chết sớm giữa tệp có giờ kết đúng bằng dòng sync bắt đầu kế tiếp (so tới mili giây), cuối tệp là giờ sửa tệp (utimes đặt trước); hai lượt chết sớm cuối tệp + một hỏng là hong 3/3. Lượt bị giết rồi một lượt hỏng → hong 2/2 kèm «, 1 lượt mất dòng kết». Ca 23/11: lượt bị giết + lượt kế chết sớm, với cả hai dòng mở job (ha-bung-het-han · bỏ bước phụ) → ba lượt đúng mã, đúng giờ, không gán nhầm. Lượt đang chạy 10 phút không đếm mà có trong dòng in; 59 phút, không lượt nào kết thúc → khong-do-duoc; 60 và 300 phút → hong, dòng nêu số phút. Dòng kết thiếu số giây giữ mã 1. Chiều đỏ: bỏ lượt không giờ → ca cuối tệp đỏ; gán giờ dòng TRƯỚC đó → ca giữa tệp đỏ; bỏ dấu job mới → ca 23/11 đỏ; bỏ lượt mất dòng kết → ca bị giết đỏ; lượt treo không đổi trạng thái → ca treo 60 phút đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-3 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
-    expected: "Mép: lượt hỏng đúng now−60′ không tính, now−60′+1s tính, now+1s không tính (mỗi ô một assert, cùng một tệp, now đổi). CLOUD_SYNC_HONG_N=3 đổi 2 hỏng thành on; CLOUD_SYNC_HONG_PHUT=120 kéo lượt 90′ trước vào. Giá trị 0, -1, abc, 2.5 cho từng biến (8 ô) → hàm ném lỗi nêu đúng tên biến, CLI tiến trình con thoát 1 với dòng nêu tên biến. Chiều đỏ: cửa sổ đóng hai đầu [now−W, now] → ca mép đỏ; giá trị sai rơi về mặc định → ca cấu hình đỏ."
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
+    expected: "Mép theo giờ KẾT THÚC của một lượt dài 1500 giây: kết thúc đúng now−60′ không tính, now−60′+1s tính, now+1s không tính (mỗi ô một assert, cùng một tệp, now đổi). CLOUD_SYNC_HONG_N=3 đổi 2 hỏng thành on; CLOUD_SYNC_HONG_PHUT=120 kéo lượt 90′ trước vào. Giá trị 0, -1, abc, 2.5 cho từng biến (8 ô) → hàm ném lỗi nêu đúng tên biến, CLI tiến trình con thoát 1 với dòng nêu tên biến. Chiều đỏ: cửa sổ đóng hai đầu [now−W, now] → ca mép đỏ; giá trị sai rơi về mặc định → ca cấu hình đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-4 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
     expected: "Tệp vắng, tệp rỗng, tệp chỉ có lượt cũ hơn cửa sổ: khong-do-duoc, dòng bắt đầu «Đồng bộ cloud: không đo được — », lý do không chứa đường dẫn thư mục tạm; runCheck (client giả, sổ nguồn rỗng) cho cùng exitCode như khi không truyền thước, ở cả hai chiều (có và không có dòng sao lưu xấu). Chiều đỏ: khong-do-duoc làm exitCode 1 → ca đỏ có tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-5 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
     expected: "runCheck với client giả: ma trận {hong, on, khong-do-duoc} × {chữ, json} × {sổ nguồn rỗng (nguồn tươi), một nguồn quá hạn} = 12 ô viết trước, mỗi ô assert exitCode, luồng của dòng (stderr/stdout), đúng một dòng «Đồng bộ cloud» trên hai luồng, và thân tin webhook (stderr nối dòng) chứa «⚠️ Đồng bộ cloud: hỏng» khi và chỉ khi hong; ở json stdout parse được và bằng đúng mảng khi không truyền thước. In 12/12. Chiều đỏ: đẩy dòng vào stdout ở json → ô json đỏ; hong không đổi exitCode → ô hong + nguồn tươi đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
     executor: test
     cmd: node --test --test-name-pattern '^HT27-AC-6 ' scripts/cloud-sync-hong.test.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs]
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs]
     expected: "Tiến trình con chạy lệnh thật check-freshness.mjs --chi-cloud-sync --now <mốc>, CLOUD_SYNC_LOG trỏ nhật ký cấy, WEBHOOK_URL máy chủ http tại máy, DATABASE_URL trỏ cổng đóng. Ca 2 hỏng: thoát 1, stderr đúng một dòng hỏng, máy chủ nhận đúng 1 POST có text chứa «⚠️ Đồng bộ cloud: hỏng». Ca ổn: thoát 0, stdout đúng một dòng ổn, 0 POST. Chiều đỏ: cờ lạ → thoát 1 «cờ lạ»; lệnh thiếu nhánh webhook ở chế độ chi → ca hỏng đỏ vì 0 POST."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
@@ -50,7 +50,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash db/db-thu.sh oneinvest_suite_ht27 --chay node _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs
-    paths: [scripts/check-freshness.mjs, scripts/lib/freshness.mjs, _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs]
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/lib/freshness.mjs, _acceptance/cloud-sync-hong-phai-bao/rang/cli-db.mjs]
     expected: "Lệnh thật check-freshness.mjs trên DB của riêng lượt với --schema ht27_trong (probe tạo lược đồ có source_registry LIKE bảng gốc, 0 dòng — không nguồn nào đỏ), cùng --now, WEBHOOK_URL máy chủ giả tại máy, sáu lượt {hỏng, ổn, vắng} × {chữ, --json}. Hỏng: thoát 1, stderr có dòng hỏng, đúng 1 POST chứa dòng hỏng. Ổn và vắng: thoát 0, 0 POST, dòng ở stdout (chữ). json: stdout parse được thành mảng rỗng, dòng ở stderr. Mỗi lượt đúng một dòng «Đồng bộ cloud» trên hai luồng. In 6/6. Chiều đỏ: chạy lại ca hỏng với CLOUD_SYNC_HONG_N=3 → thoát 0 và 0 POST (thước thật sự quyết mã thoát và tin báo)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
@@ -64,6 +64,6 @@ evals:
     criterion: AC-9
     executor: script
     cmd: node --test --test-name-pattern '^HT27-AC-9 ' scripts/cloud-sync-hong.test.mjs && node _acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs
-    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs, _acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs]
-    expected: "Hai phần. (a) Thuần: kho git tạm + git worktree add; duongLogMacDinh(<worktree>/scripts) bằng <kho chính>/pipeline/logs/cloud-sync.log (realpath), duongLogMacDinh(<thư mục không phải git>) rơi về chính cây; chiều đỏ: bản đột biến dùng --show-toplevel → ca worktree đỏ. (b) Máy thu, chỉ đọc: chạy check-freshness.mjs --chi-cloud-sync từ worktree của hàng KHÔNG đặt CLOUD_SYNC_LOG; đường mong đợi lấy bằng git rev-parse --git-common-dir (không viết cứng); tệp vắng → thoát 2 «không kiểm được ở đây» (không tính đạt); có tệp: đúng một dòng «Đồng bộ cloud» không phải «không đo được — tệp vắng», < 5 s; bộ dựng lượt trên đuôi ≥ 100 lượt có giờ, mọi mã số nguyên; số lượt hỏng bằng số dòng «JOB FAIL [cloud-sync] bước sync-cloud» đếm độc lập trên cùng chuỗi đuôi. Chiều đỏ: bộ dựng trên bản chép đuôi với «sync-cloud» đổi thành «sync_cloud» → 0 lượt, probe báo đỏ đúng ca."
+    paths: [scripts/check-freshness.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/cloud-sync-hong.test.mjs, _acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs]
+    expected: "Hai phần. (a) Thuần: kho git tạm + git worktree add; duongLogMacDinh(<worktree>/scripts) bằng <kho chính>/pipeline/logs/cloud-sync.log (realpath), duongLogMacDinh(<thư mục không phải git>) rơi về chính cây; chiều đỏ: bản đột biến dùng --show-toplevel → ca worktree đỏ. (b) Máy thu, chỉ đọc: chạy check-freshness.mjs --chi-cloud-sync từ worktree của hàng KHÔNG đặt CLOUD_SYNC_LOG; đường mong đợi lấy bằng git rev-parse --git-common-dir (không viết cứng); tệp vắng → thoát 2 «không kiểm được ở đây» (không tính đạt); có tệp: đúng một dòng «Đồng bộ cloud» không phải «không đo được — tệp vắng», < 5 s; bộ dựng lượt trên đuôi ≥ 100 lượt có giờ, mọi mã số nguyên; số lượt hỏng có dòng kết bằng số dòng «JOB FAIL [cloud-sync] bước sync-cloud» đếm độc lập trên cùng chuỗi đuôi. Chiều đỏ: bộ dựng trên bản chép đuôi với «sync-cloud» đổi thành «sync_cloud» → 0 lượt có dòng kết, probe báo đỏ đúng ca."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
