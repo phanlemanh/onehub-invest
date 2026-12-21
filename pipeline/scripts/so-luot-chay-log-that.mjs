@@ -17,11 +17,11 @@ export const LUOT_CU = [
   "JOB STEP [chotot-daily] bước xep-hang-gia mã 0 giây 24 nhanh 0",
 ];
 
-// Bước job_step thật: [job, nhãn, mã mong đợi, giây tối thiểu]. Bước ngủ 2 giây; một bước của job khác.
+// Bước job_step thật: [job, nhãn, mã mong đợi, giây tối thiểu]. Ba bước đầu của chuỗi S06 (một bước mã 7, một bước ngủ 2 giây); một bước của job khác.
 export const BUOC_THAT = [
-  ["chotot-daily", "buoc-xanh", 0, 0],
-  ["chotot-daily", "buoc-ma-7", 7, 0],
-  ["chotot-daily", "buoc-ngu", 0, 2],
+  ["chotot-daily", "transform-chotot", 0, 0],
+  ["chotot-daily", "transform-media", 7, 0],
+  ["chotot-daily", "refresh-bait-gap", 0, 2],
   ["s03-nap-15phut", "buoc-job-khac", 0, 0],
 ];
 

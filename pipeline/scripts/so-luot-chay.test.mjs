@@ -16,6 +16,7 @@ import { NGUON_MAC_DINH } from "../../scripts/lib/canh-bao/doc-nguon.mjs";
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import { JOBS } from "../so-luot-chay/job.mjs";
 import { FILL } from "../sync-cloud.mjs";
+import { BUOC_THAT, LUOT_CU, sinhLogThat } from "./so-luot-chay-log-that.mjs";
 
 const DB_URL = chotDbThu({ ten: "so-luot-chay.test", khiThieu: "bo-qua" });
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -245,6 +246,43 @@ test("SLC-AC-2 qua DB: từng ô của dòng cũ và dòng có giờ vào sổ �
     ["chotot-daily", "S06", "transform-media", 2, 5, 7, 60, false, "2026-12-20T22:31:00Z", "2026-12-20T22:32:00Z", "2026-12-20T22:30:00.000Z", "chotot.log", b2, 1],
   ]);
   assert.equal(so[0].line_hash, createHash("sha256").update(cu.trimEnd()).digest("hex"));
+});
+
+test("SLC-AC-2 qua DB trên log do job_step THẬT in (cùng log của E2): nap.mjs như tiến trình thật, từng ô bằng giá trị đọc độc lập từ chữ log; giờ đúng ở múi giờ Việt Nam", async () => {
+  const { client, url } = await schemaRieng("napthat");
+  const d = thuMucTam();
+  const tep = path.join(d, "chotot.log");
+  sinhLogThat(tep);
+  const kq = await nap(url, tep);
+  assert.equal(kq.ma, 0, kq.ra);
+  await client.query("SET timezone = 'Asia/Ho_Chi_Minh'");
+  const so = await docSo(client);
+  // Giá trị biết trước: đọc thẳng chữ log bằng biểu thức riêng của ca, không qua doc.mjs.
+  const dong = readFileSync(tep, "utf8").split("\n").filter((l) => l.startsWith("JOB STEP [chotot-daily]"));
+  const buocJob = BUOC_THAT.filter(([job]) => job === "chotot-daily");
+  assert.equal(dong.length, LUOT_CU.length + buocJob.length);
+  assert.equal(so.length, dong.length);
+  const dauMoi = new Date(/ luc (\S+)$/.exec(dong[LUOT_CU.length])[1]).getTime() - Number(/ giây (\d+)/.exec(dong[LUOT_CU.length])[1]) * 1000;
+  dong.forEach((l, i) => {
+    const [, buoc, ma, giay, luc] = / bước (\S+) mã (\d+) giây (\d+) nhanh 0(?: luc (\S+))?$/.exec(l);
+    const r = so[i];
+    assert.equal(r.job, "chotot-daily");
+    assert.equal(r.source_code, "S06");
+    assert.equal(r.step, buoc);
+    assert.equal(r.step_no, S06.steps.indexOf(buoc) + 1);
+    assert.equal(r.exit_code, Number(ma));
+    assert.equal(r.duration_seconds, Number(giay));
+    assert.equal(r.fast_run, false);
+    if (i < LUOT_CU.length) {
+      assert.equal(r.started_at, null); assert.equal(r.ended_at, null);
+      assert.equal(r.run_key, `log:${so[0].log_offset}`);
+    } else {
+      assert.equal(iso(r.ended_at), luc);
+      assert.equal(r.started_at.getTime(), new Date(luc).getTime() - Number(giay) * 1000);
+      assert.equal(r.run_key, new Date(dauMoi).toISOString());
+      assert.equal(r.exit_code, buocJob[i - LUOT_CU.length][2]);
+    }
+  });
 });
 
 const L1 = "2026-12-20T22:30:00Z";
@@ -593,6 +631,30 @@ test("SLC-AC-5 ma trận chín lượt, dòng cũ không giờ do job_run thật
   appendFileSync(log, luot(null, { gio: false }));
   assert.equal((await nap(url, log)).ma, 0);
   assert.deepEqual((await cacLuot(client)).slice(-2).map((r) => r.status), ["incomplete", "ok"]);
+});
+
+test("SLC-AC-5 ma trận chín lượt CÓ GIỜ do job_run thật in, không sleep: đúng bảng viết trước, câu đo đúng 6 lượt; lùi lượt còn dở 2 giờ 1 phút thì vào câu đo, 1 giờ 59 phút thì vẫn mở; nối thêm một lượt thì lượt còn dở thành thiếu bước", async () => {
+  const { client, url } = await schemaRieng("matrangio");
+  const log = tepLog(await logMaTran());
+  const kq = await nap(url, log);
+  assert.equal(kq.ma, 0, kq.ra);
+  const truoc = await cacLuot(client);
+  assert.ok(truoc.every((r) => r.started_at && r.ended_at), "lượt không mang giờ");
+  assert.deepEqual(ketLuan(truoc), MONG);
+  const hong = async () => (await client.query(cauDo())).rows;
+  assert.deepEqual((await hong()).map((r) => r.status).sort(), ["failed", "failed", "failed", "failed", "incomplete", "incomplete"]);
+  const conDo = truoc.at(-1).run_key;
+  const lui = (khoang) => client.query("UPDATE job_step_runs SET started_at = started_at - $1::interval, ended_at = ended_at - $1::interval WHERE run_key = $2", [khoang, conDo]);
+  await lui("2 hours 1 minute");
+  const sau201 = (await cacLuot(client)).at(-1);
+  assert.equal(sau201.status, "incomplete");
+  assert.ok((await hong()).some((r) => r.run_key === conDo), "lượt quá 2 giờ không vào câu đo");
+  await lui("-2 minutes");
+  assert.equal((await cacLuot(client)).at(-1).status, "open");
+  appendFileSync(log, luot(iso(new Date(Math.floor(Date.now() / 1000) * 1000))));
+  assert.equal((await nap(url, log)).ma, 0);
+  const cuoi = await cacLuot(client);
+  assert.deepEqual(cuoi.slice(-2).map((r) => [r.run_key === conDo, r.status]), [[true, "incomplete"], [false, "ok"]]);
 });
 
 /** Hai lượt khởi cùng một giây vẫn là hai lượt: một hỏng, một xanh. */

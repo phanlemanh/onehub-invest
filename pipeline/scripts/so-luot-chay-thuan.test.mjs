@@ -69,7 +69,7 @@ test("SLC-AC-2 log do job_step THẬT in (source nguyên job-step.sh): đúng d�
     assert.ok(r.endedAt.getTime() >= Math.floor(t0 / 1000) * 1000 && r.endedAt.getTime() <= t1, `${nhan}: luc ${r.endedAt.toISOString()} ngoài [${t0}, ${t1}]`);
     assert.equal(r.startedAt.getTime(), r.endedAt.getTime() - r.seconds * 1000);
   });
-  assert.ok(!moi.some((r) => r.step === "buoc-job-khac"));
+  assert.equal(moi.length, buocJob.length, "dòng của job khác lọt vào");
 });
 
 test("SLC-AC-2 chiều đỏ: bộ đọc neo đuôi «nhanh [01]$» bỏ sót dòng có luc trên cùng log → đỏ ghim", async () => {
