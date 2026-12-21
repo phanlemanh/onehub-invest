@@ -533,3 +533,102 @@ test("SLC-AC-8 chiều đỏ: khoá dòng theo vị trí byte thì cắt log sin
   const tep = napPha({ "doc.mjs": ['createHash("sha256").update(dong)', 'createHash("sha256").update(String(offset))'] });
   await assert.rejects(kiemCat("catdo", CU + luot(L1), luot(L1), 0, tep), /SLC-AC-8 cắt log sinh dòng trùng/);
 });
+
+// ---- Câu «lượt nào hỏng ở bước nào» ----
+const DU = [1, 2, 3, 4, 5];
+/** Chín lượt nối tiếp: bước chạy, mã từng bước, dòng bị mất; kết luận đợi viết trước. */
+const MA_TRAN = [
+  { buoc: DU, doi: ["ok", null, null, 5] },
+  { buoc: DU, ma: { 1: 7 }, doi: ["failed", 1, 7, 5] },
+  { buoc: DU, ma: { 4: 7 }, doi: ["failed", 4, 7, 5] },
+  { buoc: DU, ma: { 2: 3, 5: 9 }, doi: ["failed", 2, 3, 5] },
+  { buoc: DU, ma: { 5: 7 }, doi: ["failed", 5, 7, 5] },
+  { buoc: [1, 2], doi: ["incomplete", null, null, 2] },
+  { buoc: DU, doi: ["ok", null, null, 5] },
+  { buoc: DU, mat: 2, doi: ["incomplete", null, null, 5] },
+  { buoc: [1, 2, 3], doi: ["open", null, null, 3] },
+];
+const MONG = MA_TRAN.map(({ doi: [tt, hong, ma, cuoi] }) => [tt, hong && S06.steps[hong - 1], ma, S06.steps[cuoi - 1]]);
+
+/** Log của cả ma trận do job_run thật in, không sleep. */
+async function logMaTran() {
+  const lenh = MA_TRAN.map(({ buoc, ma = {}, mat }) => buoc.map((n) =>
+    `job_run chotot-daily ${S06.steps[n - 1]} bash -c 'exit ${ma[n] ?? 0}'${n === mat ? " 2>/dev/null" : ""}`).join("\n")).join("\n");
+  const kq = await chayLenh("/bin/bash", ["-c", `. "${GOC}/scripts/lib/job-step.sh"\n${lenh}`], {});
+  assert.equal(kq.ma, 0, kq.ra);
+  return kq.ra;
+}
+const cacLuot = async (client) => (await client.query(`SELECT r.* FROM job_runs r
+  JOIN (SELECT run_key, min(id) AS dau FROM job_step_runs GROUP BY run_key) d USING (run_key) ORDER BY d.dau`)).rows;
+const ketLuan = (rows) => rows.map((r) => [r.status, r.failed_step, r.failed_exit_code, r.last_step]);
+
+/** Câu đo chép nguyên văn từ mục «Đường đo» của hợp đồng. */
+function cauDo() {
+  const m = readFileSync(path.join(GOC, "_acceptance/so-luot-chay-s06/contract.md"), "utf8").match(/`(SELECT \* FROM job_runs WHERE [^`]+)`/);
+  assert.ok(m, "không thấy câu đo trong contract.md");
+  return m[1];
+}
+
+test("SLC-AC-5 ma trận chín lượt, dòng cũ không giờ do job_run thật in: đúng bảng viết trước, câu đo trả đúng 6 lượt", async () => {
+  const { client, url } = await schemaRieng("matrancu");
+  const log = tepLog((await logMaTran()).replace(/ luc \S+$/gm, ""));
+  const kq = await nap(url, log);
+  assert.equal(kq.ma, 0, kq.ra);
+  assert.deepEqual(ketLuan(await cacLuot(client)), MONG);
+  const hong = (await client.query(cauDo())).rows;
+  assert.deepEqual(hong.map((r) => r.status).sort(), ["failed", "failed", "failed", "failed", "incomplete", "incomplete"]);
+  appendFileSync(log, luot(null, { gio: false }));
+  assert.equal((await nap(url, log)).ma, 0);
+  assert.deepEqual((await cacLuot(client)).slice(-2).map((r) => r.status), ["incomplete", "ok"]);
+});
+
+/** Hai lượt khởi cùng một giây vẫn là hai lượt: một hỏng, một xanh. */
+async function kiemCungGiay(ten, tep = NAP) {
+  const { client, url } = await schemaRieng(ten);
+  const kq = await nap(url, tepLog(luot(L1, { giay: 0, ma: { 3: 7 } }) + luot(L1, { giay: 0 })), [], tep);
+  assert.equal(kq.ma, 0, kq.ra);
+  const rows = await cacLuot(client);
+  if (rows.length !== 2) throw new Error(`SLC-AC-5 hai lượt bị nhập làm một: ${rows.length} lượt`);
+  assert.deepEqual(rows.map((r) => [r.status, r.steps_seen]), [["failed", 5], ["ok", 5]]);
+}
+
+test("SLC-AC-5 hai lượt khởi cùng giây là hai lượt; chiều đỏ: bỏ hậu tố thì nhập làm một", async () => {
+  await kiemCungGiay("cunggiay");
+  const tep = napPha({ "gom.mjs": ["for (let n = 2; khoaDaDung.has(runKey); n += 1) runKey = `${goc}#${n}`;", ""] });
+  await assert.rejects(kiemCungGiay("cunggiaydo", tep), /SLC-AC-5 hai lượt bị nhập làm một/);
+});
+
+/** Lượt mất dòng bước 2 mà bước cuối xanh không được coi là xanh. */
+async function kiemThieuBuoc(ten, migration) {
+  const { client, url } = await schemaRieng(ten, { migration });
+  assert.equal((await nap(url, tepLog(luot(L1, { buoc: [1, 3, 4, 5] }) + luot(L2)))).ma, 0);
+  const [thieu, du] = await cacLuot(client);
+  if (thieu.status === "ok") throw new Error("SLC-AC-5 lượt thiếu bước hiện xanh");
+  assert.deepEqual([thieu.status, du.status], ["incomplete", "ok"]);
+}
+
+test("SLC-AC-5 lượt thiếu bước không xanh; chiều đỏ: view chỉ nhìn bước cuối thì đỏ", async () => {
+  await kiemThieuBuoc("thieubuoc", sql178());
+  const lech = pha(sql178(), "count(DISTINCT step_no)::integer ", "max(step_no)::integer ");
+  await assert.rejects(kiemThieuBuoc("thieubuocdo", lech), /SLC-AC-5 lượt thiếu bước hiện xanh/);
+});
+
+test("SLC-AC-5 hai lượt cụt liền nhau không ghép thành một lượt xanh", async () => {
+  const { client, url } = await schemaRieng("haicutlien");
+  assert.equal((await nap(url, tepLog(luot(L1, { buoc: [1] }) + luot(L2, { buoc: [2, 3, 4, 5] })))).ma, 0);
+  assert.deepEqual((await cacLuot(client)).map((r) => [r.status, r.steps_seen]), [["incomplete", 1], ["incomplete", 4]]);
+});
+
+test("SLC-AC-5 tệp bọc thêm bước thứ sáu: lượt cũ và lượt đang nạp dở giữ kết luận, lượt mới thiếu bước sáu không xanh", async () => {
+  const { client, url } = await schemaRieng("saubuoc");
+  const log = tepLog(luot(L1) + luot("2026-12-21T01:00:00Z", { buoc: [1, 2] }));
+  assert.equal((await nap(url, log)).ma, 0);
+  const tep = napPha({ "job.mjs": ['"xep-hang-gia"', '"xep-hang-gia", "buoc-sau"'] });
+  appendFileSync(log, luot("2026-12-21T01:00:00Z", { buoc: [3, 4, 5] }) + luot(L2));
+  const kq = await nap(url, log, [], tep);
+  assert.equal(kq.ma, 0, kq.ra);
+  const rows = await cacLuot(client);
+  assert.deepEqual(rows.map((r) => [r.steps_seen, r.steps_expected]), [[5, 5], [5, 5], [5, 6]]);
+  assert.deepEqual(rows.slice(0, 2).map((r) => r.status), ["ok", "ok"]);
+  assert.notEqual(rows[2].status, "ok");
+});
