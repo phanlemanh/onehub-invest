@@ -10,7 +10,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import pg from "pg";
-import { RECORDS_24H_SQL, RECORDS_24H_SQL_MOC, readRecords24h } from "../../scripts/lib/ops-local.mjs";
 import { captureOpsFacts, localDbUrl, mutantPush } from "../scripts/capture-ops-facts.mjs";
 import { dropOpsSchema, makeOpsSchema, schemaUrl } from "../scripts/ops-facts-fixture.mjs";
 
@@ -74,6 +73,8 @@ async function chup(moc, script) {
 }
 
 test("HT68 AC-4 readRecords24h có mốc gửi câu không còn now(), cửa sổ (mốc − 24 giờ, mốc]; không mốc giữ câu cũ", async () => {
+  // Nạp động: trên mã trước khi sửa (0788c675c) hai hằng chưa có, chỉ ca này đỏ — hai ca kia vẫn chạy để chứng chiều đỏ.
+  const { RECORDS_24H_SQL, RECORDS_24H_SQL_MOC, readRecords24h } = await import("../../scripts/lib/ops-local.mjs");
   const goi = [];
   const client = { query: async (sql, params) => { goi.push({ sql, params }); return { rows: [] }; } };
   await readRecords24h(client, M1);
