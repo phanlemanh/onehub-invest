@@ -291,8 +291,12 @@ function demNhomLech(nhom, chuCua) {
 // (HT45 hai lượt, LNK, HT63); lượt 13:16Z xong hai lượt transform đầu thì hết trần, ước cần ~1250 s ở 391k bài; M5 336–391 s.
 // → nới trần ca 7/9 lên 1800 s (≈ 1,4 lần số đo; transaction_timeout theo cùng: trần + 30 s). GS phán 10/12 trong HT63 (#739),
 // đổi phép đo đã ký của hồ sơ khác — chờ Mạnh duyệt ở Cổng Bằng chứng (sổ test-suite-db-thu).
+// 21/12, ca 10 trên bản chép DB máy thu (~145k bài S03), chạy riêng ca: Mac mini 126,4 s ở nhánh NG5 và 127,7 s ở main a88121cd3; trong
+// lượt pipeline_that 124,0 s — hết trần 120 s dù mọi số đếm khớp. M5 bảy lượt từ 20/12: 68,6–97,7 s, đều xanh.
+// → nới trần ca 10 lên 240 s (≈ 1,9 lần số đo có tải; transaction_timeout theo cùng: trần + 30 s). GS phán 21/12 trong NG5, đổi phép
+// đo đã ký của slt-dc-cham-va-giu-khoa-33033 — chờ Mạnh duyệt ở Cổng Bằng chứng (sổ danh-ba-nguoi-len-cloud).
 const TRAN_79 = 1_800_000;
-const TRAN_10 = 120_000;
+const TRAN_10 = 240_000;
 
 describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {
   test("SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction", { timeout: TRAN_79 }, async (t) => {
