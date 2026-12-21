@@ -8,6 +8,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { docLog } from "../so-luot-chay/doc.mjs";
+import { ganLuot } from "../so-luot-chay/gom.mjs";
 import { JOBS } from "../so-luot-chay/job.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -141,4 +142,47 @@ test("SLC-AC-7 bộ đọc không đổi nội dung hay mtime của log", () => 
   const truoc = [bam(readFileSync(tep)), statSync(tep).mtimeMs];
   assert.equal(docLog(readFileSync(tep), JOB).rows.length, 5);
   assert.deepEqual([bam(readFileSync(tep)), statSync(tep).mtimeMs], truoc);
+});
+
+const BUOC = ["b1", "b2", "b3"];
+const gio = (chu) => (chu ? new Date(`2026-12-20T${chu}:00Z`) : null);
+/** Dòng đã tách, đủ cho phép gom: bước, giờ bắt đầu, giờ kết thúc, vị trí. */
+const dong = (step, bd, kt, offset = 0) => ({ step, startedAt: gio(bd), endedAt: gio(kt), offset });
+const gom = (moi, them = {}) => ganLuot(moi, { cuoi: null, steps: BUOC, daCo: new Set(), ...them });
+const khoa = (ds) => ds.map((r) => r.runKey);
+
+test("SLC-AC-5 gom lượt: số bước quay lại thì mở lượt mới; khoá là giờ bắt đầu; ghi số bước và số bước đòi hỏi", () => {
+  const kq = gom([dong("b1", "05:30", "05:31"), dong("b3", "05:31", "05:32"), dong("b2", "05:40", "05:41")]);
+  assert.deepEqual(khoa(kq), ["2026-12-20T05:30:00.000Z", "2026-12-20T05:30:00.000Z", "2026-12-20T05:40:00.000Z"]);
+  assert.deepEqual(kq.map((r) => [r.step, r.stepNo, r.stepsExpected]), [["b1", 1, 3], ["b3", 3, 3], ["b2", 2, 3]]);
+});
+
+test("SLC-AC-5 gom lượt: cùng bước lặp lại là lượt mới; dòng không giờ lấy khoá theo vị trí", () => {
+  assert.deepEqual(khoa(gom([dong("b1", null, null, 10), dong("b2", null, null, 80), dong("b2", null, null, 150)])), ["log:10", "log:10", "log:150"]);
+});
+
+test("SLC-AC-5 gom lượt: cách dòng trước quá 2 giờ là lượt mới, dù số bước đi tới; đúng 2 giờ thì chưa", () => {
+  assert.equal(new Set(khoa(gom([dong("b1", "05:30", "05:31"), dong("b2", "07:31", "07:32")]))).size, 1);
+  assert.equal(new Set(khoa(gom([dong("b1", "05:30", "05:31"), dong("b2", "07:32", "07:33")]))).size, 2);
+});
+
+test("SLC-AC-5 gom lượt: bước lạ nối vào lượt đang mở, không đổi số bước gần nhất", () => {
+  const kq = gom([dong("b2", "05:30", "05:31"), dong("la", "05:31", "05:32"), dong("b3", "05:32", "05:33"), dong("la", "05:33", "05:34"), dong("b3", "05:35", "05:36")]);
+  assert.deepEqual(kq.map((r) => r.stepNo), [2, null, 3, null, 3]);
+  assert.deepEqual(khoa(kq).map((k) => k === kq[0].runKey), [true, true, true, true, false]);
+});
+
+test("SLC-AC-5 gom lượt: nối tiếp lượt cuối trong sổ, hoặc mở lượt mới khi số bước quay lại", () => {
+  const cuoi = { runKey: "cu", stepNo: 2, endedAt: gio("05:31") };
+  assert.deepEqual(khoa(gom([dong("b3", "05:31", "05:32")], { cuoi })), ["cu"]);
+  assert.deepEqual(khoa(gom([dong("b1", "05:40", "05:41")], { cuoi })), ["2026-12-20T05:40:00.000Z"]);
+  assert.deepEqual(khoa(gom([dong("b1", "05:40", "05:41")], { cuoi: { runKey: "chi-buoc-la", stepNo: null, endedAt: gio("05:39") } })), ["chi-buoc-la"]);
+  assert.deepEqual(gom([], { cuoi }), []);
+});
+
+test("SLC-AC-5 gom lượt: khoá đã có thì thêm hậu tố, không nhập hai lượt làm một; tập khoá đầu vào không bị đổi", () => {
+  const daCo = new Set(["log:0", "log:0#2"]);
+  assert.deepEqual(khoa(gom([dong("b1", null, null, 0)], { daCo, cuoi: { runKey: "log:0#2", stepNo: 3, endedAt: null } })), ["log:0#3"]);
+  assert.deepEqual([...daCo], ["log:0", "log:0#2"]);
+  assert.deepEqual(khoa(gom([dong("b1", null, null, 5), dong("b1", null, null, 5)])), ["log:5", "log:5#2"]);
 });
