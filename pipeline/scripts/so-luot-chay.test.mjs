@@ -1,8 +1,10 @@
 // so-luot-chay.test.mjs — BT5 so-luot-chay-s06: ca có DB của sổ lượt chạy. Mỗi ca một schema riêng, search_path CHỈ có schema ấy,
 // nên không đụng bảng thật dù chạy dưới db-thu.sh --chay (bản chép) hay --chay-trong (cụm dùng một lần).
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
+import { JOBS } from "../so-luot-chay/job.mjs";
 import { FILL } from "../sync-cloud.mjs";
 
 const DB_URL = chotDbThu({ ten: "so-luot-chay.test", khiThieu: "bo-qua" });
@@ -155,4 +158,150 @@ test("SLC-AC-5 khuôn trạng thái của view: hỏng, đủ, thiếu có lư�
   assert.equal(await cua("e-do"), "incomplete");
   await client.query("UPDATE job_step_runs SET started_at = NULL, ended_at = NULL WHERE run_key = 'e-do'");
   assert.equal(await cua("e-do"), "open", "dòng cũ không giờ: coi là đang chạy tới khi có lượt sau");
+});
+
+// ---- Bộ nạp chạy như tiến trình thật ----
+const THU_MUC_NAP = path.join(GOC, "pipeline/so-luot-chay");
+const NAP = path.join(THU_MUC_NAP, "nap.mjs");
+const [S06] = JOBS;
+
+function thuMucTam() {
+  const d = mkdtempSync(path.join(os.tmpdir(), "slc-"));
+  donDep.push(async () => rmSync(d, { recursive: true, force: true }));
+  return d;
+}
+
+/** Chạy một lệnh, trả mã thoát và cả hai luồng ra. DATABASE_URL luôn tường minh, không thừa hưởng của phiên. */
+function chayLenh(lenh, args, env) {
+  return new Promise((xong) => {
+    const p = spawn(lenh, args, { env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env } });
+    let ra = "";
+    for (const luong of [p.stdout, p.stderr]) luong.on("data", (b) => (ra += b));
+    p.on("close", (ma) => xong({ ma, ra }));
+  });
+}
+const nap = (url, log, args = [], tep = NAP) => chayLenh(process.execPath, [tep, "--log", log, ...args], { DATABASE_URL: url });
+
+/** Bản sao bộ nạp để phá: `doi` = { "<tệp>": [từ, thành] }. */
+function napPha(doi) {
+  const d = thuMucTam();
+  cpSync(THU_MUC_NAP, path.join(d, "so-luot-chay"), { recursive: true });
+  symlinkSync(path.join(GOC, "pipeline/node_modules"), path.join(d, "node_modules"));
+  for (const [ten, [tu, thanh]] of Object.entries(doi)) {
+    const f = path.join(d, "so-luot-chay", ten);
+    writeFileSync(f, pha(readFileSync(f, "utf8"), tu, thanh));
+  }
+  return path.join(d, "so-luot-chay/nap.mjs");
+}
+
+const iso = (d) => d.toISOString().replace(".000Z", "Z");
+/** Chữ các dòng bước của một lượt: bước đầu bắt đầu lúc `tu`, mỗi bước 60 giây. `gio: false` = dòng cũ. `ma`: { <số bước>: mã }. */
+function luot(tu, { buoc = [1, 2, 3, 4, 5], ma = {}, gio = true, giay = 60 } = {}) {
+  return buoc.map((n) => {
+    const luc = gio ? ` luc ${iso(new Date(new Date(tu).getTime() + n * giay * 1000))}` : "";
+    return `JOB STEP [chotot-daily] bước ${S06.steps[n - 1]} mã ${ma[n] ?? 0} giây ${giay} nhanh 0${luc}\n`;
+  }).join("");
+}
+function tepLog(chu, d = thuMucTam()) {
+  const f = path.join(d, "chotot.log");
+  writeFileSync(f, chu);
+  return f;
+}
+const dem = async (client, bang = "job_step_runs") => (await client.query(`SELECT count(*)::int AS n FROM ${bang}`)).rows[0].n;
+const docSo = async (client) => (await client.query("SELECT * FROM job_step_runs ORDER BY id")).rows;
+
+test("SLC-AC-2 qua DB: từng ô của dòng cũ và dòng có giờ vào sổ đúng; giờ đúng khi phiên DB ở múi giờ Việt Nam", async () => {
+  const { client, url } = await schemaRieng("nap");
+  const dau = "[transform] 12 tin đã đổi giá\n";
+  const cu = luot(null, { gio: false, buoc: [1] });
+  const log = tepLog(dau + cu + luot("2026-12-20T22:30:00Z", { buoc: [1, 2], ma: { 2: 7 } }));
+  const kq = await nap(url, log);
+  assert.equal(kq.ma, 0, kq.ra);
+  await client.query("SET timezone = 'Asia/Ho_Chi_Minh'");
+  const so = await docSo(client);
+  const o = ({ job, source_code, step, step_no, steps_expected, exit_code, duration_seconds, fast_run, started_at, ended_at, run_key, log_file, log_offset, repeat_no }) =>
+    [job, source_code, step, step_no, steps_expected, exit_code, duration_seconds, fast_run, started_at && iso(started_at), ended_at && iso(ended_at), run_key, log_file, Number(log_offset), repeat_no];
+  const b0 = Buffer.byteLength(dau);
+  const b1 = b0 + Buffer.byteLength(cu);
+  const b2 = b1 + Buffer.byteLength(luot("2026-12-20T22:30:00Z", { buoc: [1] }));
+  assert.deepEqual(so.map(o), [
+    ["chotot-daily", "S06", "transform-chotot", 1, 5, 0, 60, false, null, null, `log:${b0}`, "chotot.log", b0, 1],
+    ["chotot-daily", "S06", "transform-chotot", 1, 5, 0, 60, false, "2026-12-20T22:30:00Z", "2026-12-20T22:31:00Z", "2026-12-20T22:30:00.000Z", "chotot.log", b1, 1],
+    ["chotot-daily", "S06", "transform-media", 2, 5, 7, 60, false, "2026-12-20T22:31:00Z", "2026-12-20T22:32:00Z", "2026-12-20T22:30:00.000Z", "chotot.log", b2, 1],
+  ]);
+  assert.equal(so[0].line_hash, createHash("sha256").update(cu.trimEnd()).digest("hex"));
+});
+
+const L1 = "2026-12-20T22:30:00Z";
+const L2 = "2026-12-21T07:00:00Z";
+/** Nạp hai lần cùng một log: lần hai không được thêm dòng nào. */
+async function kiemNapLai(client, url, log, tep = NAP) {
+  for (const _ of [1, 2]) {
+    const kq = await nap(url, log, [], tep);
+    assert.equal(kq.ma, 0, kq.ra);
+  }
+  const n = await dem(client);
+  const mong = readFileSync(log, "utf8").split("\n").length - 1;
+  if (n > mong) throw new Error(`SLC-AC-4 nạp lại sinh dòng trùng: ${n} dòng, log có ${mong}`);
+  assert.equal(n, mong);
+}
+
+test("SLC-AC-4 nạp lại thêm 0; nối thêm một lượt thì thêm đúng 5", async () => {
+  const { client, url } = await schemaRieng("lai");
+  const log = tepLog(luot(L1));
+  await kiemNapLai(client, url, log);
+  appendFileSync(log, luot(L2));
+  assert.equal((await nap(url, log)).ma, 0);
+  assert.equal(await dem(client), 10);
+  assert.deepEqual((await trangThai(client)).map((r) => r.status), ["ok", "ok"]);
+});
+
+test("SLC-AC-4 dòng đang ghi dở chưa vào sổ; ghi nốt thì vào đúng một dòng đủ trường", async () => {
+  const { client, url } = await schemaRieng("dogiua");
+  const chu = luot(L1, { buoc: [1, 2] });
+  const log = tepLog(chu.slice(0, -12));
+  assert.equal((await nap(url, log)).ma, 0);
+  assert.equal(await dem(client), 1);
+  appendFileSync(log, chu.slice(-12));
+  assert.equal((await nap(url, log)).ma, 0);
+  const so = await docSo(client);
+  assert.deepEqual([so.length, so[1].step, so[1].step_no, iso(so[1].ended_at)], [2, "transform-media", 2, "2026-12-20T22:32:00Z"]);
+});
+
+test("SLC-AC-4 hai tiến trình nạp cùng lúc trên sổ trống: đủ một lượt, cả hai thoát 0", async () => {
+  const { client, url } = await schemaRieng("cunglut");
+  const log = tepLog(luot(L1));
+  const kq = await Promise.all([nap(url, log), nap(url, log)]);
+  assert.deepEqual(kq.map((k) => k.ma), [0, 0], kq.map((k) => k.ra).join("\n"));
+  assert.equal(await dem(client), 5);
+  assert.equal((await trangThai(client)).length, 1);
+});
+
+test("SLC-AC-4 hai dòng giống hệt nhau là hai dòng sổ; cùng bước cùng giờ khác mã cũng là hai", async () => {
+  const mot = luot(null, { gio: false, buoc: [1] });
+  const giong = await schemaRieng("giong");
+  await kiemNapLai(giong.client, giong.url, tepLog(mot + mot));
+  const khac = await schemaRieng("khacma");
+  await kiemNapLai(khac.client, khac.url, tepLog(luot(L1, { buoc: [1] }) + luot(L1, { buoc: [1], ma: { 1: 7 } })));
+});
+
+test("SLC-AC-4 chiều đỏ: bỏ khoá duy nhất và bỏ phép tra sổ thì nạp lại sinh dòng trùng", async () => {
+  const thieuKhoa = pha(sql178(), "  CONSTRAINT job_step_runs_line_key UNIQUE (job, line_hash, repeat_no),\n", "");
+  const { client, url } = await schemaRieng("trungdo", { migration: thieuKhoa });
+  const tep = napPha({ "nap.mjs": ["rows.filter((r) => !daNap.has(khoaDong(r)))", "rows"] });
+  await assert.rejects(kiemNapLai(client, url, tepLog(luot(L1)), tep), /SLC-AC-4 nạp lại sinh dòng trùng/);
+});
+
+test("SLC-AC-4 --thu chạy trọn rồi không ghi gì; gọi qua đường symlink vẫn nạp", async () => {
+  const { client, url } = await schemaRieng("thu");
+  const log = tepLog(luot(L1));
+  const thu = await nap(url, log, ["--thu"]);
+  assert.equal(thu.ma, 0, thu.ra);
+  assert.match(thu.ra, /chạy thử.*thêm 5/);
+  assert.equal(await dem(client), 0);
+  const d = thuMucTam();
+  symlinkSync(GOC, path.join(d, "kho"));
+  const kq = await nap(url, log, [], path.join(d, "kho/pipeline/so-luot-chay/nap.mjs"));
+  assert.equal(kq.ma, 0, kq.ra);
+  assert.equal(await dem(client), 5);
 });
