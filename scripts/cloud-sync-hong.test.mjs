@@ -198,7 +198,7 @@ describe("HT27-AC-1 hai lượt gần nhất đều hỏng thì đỏ tới khi 
     await phaiDo(kiemSuCo1612, await napDotBien([["l.ket && l.ket.getTime() <= den);\n  const cuoi", "l.ket && l.ket.getTime() <= den && l.ket.getTime() > tu);\n  const cuoi"]]), /ca 16\/12 lúc 17:21:33/);
   });
   test("HT27-AC-1 chiều đỏ: không có lượt mới thì thôi đỏ → ca giữ đỏ đỏ", async () => {
-    await phaiDo(kiemGiuDo, await napDotBien([["const hong = lien >= nguong || treo;", "const hong = (lien >= nguong && cuoi.ket.getTime() > tu) || treo;"]]), /ca giữ đỏ 5 giờ/);
+    await phaiDo(kiemGiuDo, await napDotBien([["const hong = lien >= nguong ||", "const hong = (lien >= nguong && cuoi.ket.getTime() > tu) ||"]]), /ca giữ đỏ 5 giờ/);
   });
   test("HT27-AC-1 chiều đỏ: so > ở ngưỡng → ca HH đỏ", async () => {
     await phaiDo(kiemChuoi, await napDotBien([["lien >= nguong", "lien > nguong"]]), /ca chuỗi HH mã 1/);
@@ -279,10 +279,12 @@ describe("HT27-AC-2 lượt thiếu dòng", () => {
         "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 60 phút trước chưa có dòng kết (mức 60 phút)"],
       ["ca treo 300 phút sau một lượt tốt", [luot(phutTruoc(320.2), 0), luotMatKet(phutTruoc(300))], "hong",
         "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 300 phút trước chưa có dòng kết (mức 60 phút); lượt sync-cloud gần nhất tốt, lượt cuối kết thúc 320 phút trước"],
-      // Cùng một lượt chết giữa chừng: job kế chưa để lại dấu thì đỏ; để lại dấu rồi thì là một lượt mất dòng kết, dưới ngưỡng.
+      // Cùng một lượt chết giữa chừng: job kế chưa để lại dấu thì đỏ; để lại dấu rồi thì là một lượt mất dòng kết quá mức chờ, vẫn đỏ.
       ["ca chết giữa chừng 605 phút, job kế chưa bắt đầu", [luotMatKet(phutTruoc(605))], "hong",
         "⚠️ Đồng bộ cloud: hỏng — 1 lượt bắt đầu 605 phút trước chưa có dòng kết (mức 60 phút)"],
-      ["ca chết giữa chừng 605 phút, job kế đã bắt đầu", [luotMatKet(phutTruoc(605)), [DAU_JOB[0][1]]], "on",
+      ["ca chết giữa chừng 605 phút, job kế đã bắt đầu", [luotMatKet(phutTruoc(605)), [DAU_JOB[0][1]]], "hong",
+        "⚠️ Đồng bộ cloud: hỏng — 1 lượt sync-cloud gần nhất hỏng (ngưỡng 2 lượt liên tiếp), lượt cuối kết thúc 0 phút trước, 1 lượt mất dòng kết, 1 lượt hỏng quá mức 60 phút"],
+      ["ca chết giữa chừng 20 phút, job kế đã bắt đầu", [luotMatKet(phutTruoc(20)), [DAU_JOB[0][1]]], "on",
         "Đồng bộ cloud: ổn — 1 lượt sync-cloud gần nhất hỏng (ngưỡng 2 lượt liên tiếp), lượt cuối kết thúc 0 phút trước, 1 lượt mất dòng kết"],
       // Mức chờ đi theo CLOUD_SYNC_HONG_PHUT.
       ["ca 31 phút, mức chờ 30", [luotMatKet(phutTruoc(31))], "hong",
@@ -297,6 +299,36 @@ describe("HT27-AC-2 lượt thiếu dòng", () => {
     }
     return CA.length;
   }
+  // Đỏ vì treo cũng giữ tới khi có lượt tốt: lượt 10:00 dài 4000 giây rồi hỏng, lượt sau tốt. Lượt dài mà TỐT thì thôi đỏ ngay.
+  function kiemTreoKhep(mod) {
+    const A = new Date("2026-12-20T10:00:00.000Z");
+    const text = (ma) => nhatKy(luot(new Date("2026-12-20T09:45:00.000Z"), 0), luot(A, ma, { giay: 4000 }), luot(new Date("2026-12-20T11:22:00.000Z"), 0, { giay: 600 }));
+    const MOC = [[1, "10:59", "khong-do-duoc"], [1, "11:00", "hong"], [1, "11:06", "hong"], [1, "11:07", "hong"], [1, "11:31", "hong"], [1, "11:33", "on"], [0, "11:06", "hong"], [0, "11:07", "on"]];
+    for (const [ma, gio, tt] of MOC) {
+      const r = mod.xetCloudSync(mod.dungLuot(text(ma), null), { now: new Date(`2026-12-20T${gio}:00.000Z`) });
+      assert.equal(r.status, tt, `ca treo rồi khép mã ${ma} lúc ${gio}: trạng thái ${r.status}, mong ${tt}`);
+    }
+    return MOC.length;
+  }
+  // Job chết trước cả dòng giờ lẫn dòng kết: chỉ còn dấu mở job. Mỗi job in đúng một dấu, nên hai dấu liền nhau là một lượt mất.
+  function kiemMatCaHai(mod) {
+    for (const [ten, dau] of DAU_JOB) {
+      const B = phutTruoc(10);
+      const ls = mod.dungLuot(nhatKy(luot(phutTruoc(70), 0), [dau], [dau], luot(B, 1)), NOW);
+      assert.deepEqual(ls.map((l) => [l.ma, l.matKet, l.ket?.getTime()]), [[0, false, phutTruoc(70).getTime() + 12_000], [null, true, B.getTime()], [1, false, B.getTime() + 12_000]], `ca mất cả hai dòng (${ten})`);
+      assert.equal(mod.xetCloudSync(ls, { now: NOW }).status, "hong", `ca mất cả hai dòng (${ten}): trạng thái`);
+      assert.equal(mod.dungLuot(nhatKy([dau], luot(phutTruoc(40), 0), [dau], luot(B, 0)), NOW).length, 2, `ca hai job lành có dấu (${ten}): không được thêm lượt`);
+    }
+    return DAU_JOB.length;
+  }
+  test("HT27-AC-2 đỏ vì treo giữ tới lượt tốt, kể cả khi lượt treo khép bằng hỏng", () => assert.equal(kiemTreoKhep(that), 8));
+  test("HT27-AC-2 lượt mất cả dòng giờ lẫn dòng kết vẫn được đếm", () => assert.equal(kiemMatCaHai(that), 2));
+  test("HT27-AC-2 chiều đỏ: lượt treo khép bằng hỏng thì thôi đỏ → ca treo rồi khép đỏ", async () => {
+    await phaiDo(kiemTreoKhep, await napDotBien([["|| treo || quaMuc > 0", "|| treo"]]), /ca treo rồi khép mã 1 lúc 11:07/);
+  });
+  test("HT27-AC-2 chiều đỏ: bỏ qua hai dấu liền nhau → ca mất cả hai dòng đỏ", async () => {
+    await phaiDo(kiemMatCaHai, await napDotBien([["else if (dau) {", "else if (false) {"]]), /ca mất cả hai dòng/);
+  });
   // Dòng JOB STEP không có «giây <s>»: không tính được giờ kết từ nó, nên nhận giờ như lượt chết sớm.
   function kiemThieuGiay(mod) {
     const B = phutTruoc(10);
@@ -304,19 +336,19 @@ describe("HT27-AC-2 lượt thiếu dòng", () => {
     assert.deepEqual([ls.length, ls[0].ma, ls[0].ket?.getTime()], [2, 1, B.getTime()], "ca thiếu số giây: lượt phải giữ mã và mang giờ lượt kế");
   }
   test("HT27-AC-2 lượt mất dòng kết: đếm hỏng, giờ lượt kế; dòng kết của lượt chết sớm không gán nhầm", () => assert.equal(kiemMatKet(that), 3));
-  test("HT27-AC-2 lượt đang chạy không đếm, không làm tắt đỏ, dòng in nói ra; đủ 60 phút chưa có dòng kết là hỏng", () => assert.equal(kiemDangChay(that), 9));
+  test("HT27-AC-2 lượt đang chạy không đếm, không làm tắt đỏ, dòng in nói ra; đủ 60 phút chưa có dòng kết là hỏng", () => assert.equal(kiemDangChay(that), 10));
   test("HT27-AC-2 dòng kết thiếu số giây vẫn được đếm", () => kiemThieuGiay(that));
   test("HT27-AC-2 chiều đỏ: bỏ dấu job mới → ca 23/11 đỏ", async () => {
-    await phaiDo(kiemMatKet, await napDotBien([["if (mo && RE_DAU_JOB.test(l)) boMo();", ""]]), /ca 23\/11/);
+    await phaiDo(kiemMatKet, await napDotBien([["if (mo) boMo();\n      else if (dau) {", "if (dau) {"]]), /ca 23\/11/);
   });
   test("HT27-AC-2 chiều đỏ: bỏ qua lượt mất dòng kết → ca bị giết đỏ", async () => {
     await phaiDo(kiemMatKet, await napDotBien([["    cho.push(mo);\n    mo = null;", "    luot.splice(luot.indexOf(mo), 1);\n    mo = null;"]]), /ca bị giết/);
   });
   test("HT27-AC-2 chiều đỏ: lượt đang chạy tính như lượt tốt → ca không làm tắt đỏ đỏ", async () => {
-    await phaiDo(kiemDangChay, await napDotBien([["let lien = 0;", "let lien = 0;\n  if (chay) xong.push({ ket: chay.batDau, ma: 0 });"]]), /không làm tắt đỏ|trước đó 1 hỏng/);
+    await phaiDo(kiemDangChay, await napDotBien([["let lien = 0;", "let lien = 0;\n  if (chay && xong.at(-2)?.ma) xong.push({ ket: chay.batDau, ma: 0 });"]]), /không làm tắt đỏ\): trạng thái on/);
   });
   test("HT27-AC-2 chiều đỏ: lượt treo không đổi trạng thái → ca treo đỏ", async () => {
-    await phaiDo(kiemDangChay, await napDotBien([["lien >= nguong || treo", "lien >= nguong"]]), /ca treo 60 phút/);
+    await phaiDo(kiemDangChay, await napDotBien([["lien >= nguong || treo ||", "lien >= nguong ||"]]), /ca treo 60 phút/);
   });
 });
 

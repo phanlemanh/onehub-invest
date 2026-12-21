@@ -1,10 +1,10 @@
 ---
 slug: cloud-sync-hong-phai-bao
-at: 2026-12-21T02:01:02Z
+at: 2026-12-21T02:14:02Z
 verdict: findings
 p0: 2
-p1: 6
-p2: 2
+p1: 7
+p2: 5
 ---
 
 ## Findings
@@ -21,3 +21,7 @@ p2: 2
 | P1 | contract | Phản biện lần 2: Context ghi 164 lượt hỏng, bản đo ghi 199 | Người duyệt đọc sự cố nhẹ hơn thật, hoặc 199 đếm trùng | Đếm độc lập dòng JOB STEP mã khác 0 trên trọn nhật ký | fixed: đếm riêng ra 198 dòng kết mã khác 0 cộng 1 lượt bị giết là 199; số 164 bỏ sót lượt chết trước dòng giờ, đã đính chính ở Context và design §1 |
 | P2 | contract | Phản biện lần 2: mức coi lượt là treo nói hai kiểu, theo cửa sổ và cố định 60 phút | Đặt CLOUD_SYNC_HONG_PHUT=30 thì lượt lành 31 phút đỏ mà hợp đồng không nói | Chốt một lời, thêm ô cửa sổ 30 và 120 | fixed: AC-2 nói mức đi theo CLOUD_SYNC_HONG_PHUT; E2 thêm hai ô; design ghi hệ quả khi đặt dưới 30 |
 | P2 | contract | Phản biện lần 2: lượt đã chết mà job kế chưa bắt đầu bị gọi là đang chạy | Mất điện giữa lượt, máy lên lại sau 10 giờ, dòng nói lượt chạy 605 phút | Đổi lời dòng in, thêm cặp ô trước và sau khi có dấu job kế | fixed: dòng in là «1 lượt bắt đầu <n> phút trước chưa có dòng kết»; AC-2 và Out of scope phân biệt chết giữa lượt và chết giữa hai lượt; E2 thêm cặp ô 605 phút |
+| P1 | contract | Phản biện lần 3 (21/12, luật giữ đỏ tới lượt tốt): đỏ vì lượt treo tự tắt khi lượt ấy khép bằng hỏng hay bị giết, chưa có lượt tốt nào | Lượt bắt đầu 10:00 đỏ từ 11:00, in mã 1 lúc 11:06 thì thước nói ổn; issue của VH18 đóng rồi mở lại giữa một sự cố | Ca lượt 4000 giây khép mã 1 và mã 0, ca bị giết rồi job kế bắt đầu | fixed: lượt hỏng hay bị giết sau từ 60 phút giữ đỏ tới lượt tốt; AC-2 nói rõ; E2 thêm tám mốc và chiều đỏ. Nhật ký thật chưa có ca nào ngoài 23/11 nên số đo không đổi |
+| P2 | design | Phản biện lần 3: lượt chết trước cả dòng giờ lẫn dòng kết biến mất, trái câu «không loại nào bị bỏ qua» | Job bị giết lúc đang nối DB, lượt kế hỏng: thật là hai lượt hỏng liền nhau mà thước nói ổn | Ca hai dấu mở job liền nhau, đếm số lần trên nhật ký thật | fixed: hai dấu liền nhau là một lượt mất, tính hỏng; nhật ký thật có 0 lần; E2 và E9 đếm |
+| P2 | contract | Phản biện lần 3: số «một lần hỏng–tốt–hỏng» suy gián tiếp, 188 phút chỉ luật cửa sổ đỏ chưa giải thích | Người duyệt đánh giá thấp cái giá của việc đổi luật | Đếm thẳng bộ ba và phân rã số phút | fixed: đếm thẳng ra đúng một lần dưới 60 phút; 187 phút gồm 176 phút sau khi đã có lượt tốt và 10 phút của ca 07/12 |
+| P2 | contract | Phản biện lần 3: mẫu số 1478 và 1479, khoảng ngày và số phút đỏ không khớp giữa các tệp | Người duyệt không biết con số nào là cái giá của việc đổi | Một mẫu số, một bản làm số chính thức | fixed: dùng 1479 lượt tới 21/12; số phút đỏ chính thức ở do-nhip-doc.md, bản kia ghi lý do chênh |

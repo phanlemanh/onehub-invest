@@ -13,8 +13,9 @@
   bản cửa sổ đã thấy; phần tăng là các khoảng bản cửa sổ nói «ổn» giữa sự cố.
 - Đợt duy nhất «mở khi hai lượt xong gần nhất không cùng hỏng» là 23/11 13:27Z: một lượt bị giết rồi một lượt chết trước dòng giờ, cả hai
   hỏng thật. Phép kiểm tính nó lệch vì giờ của hai lượt ấy không ghi lại được, chỉ biết trước 22:14Z.
-- 3588 phút ở đây so với 3059 ở `do-nhip-doc.md`: chênh 529 phút đúng bằng khoảng 23/11 13:27Z tới 22:14Z nói trên. Bản này tính đỏ cả
-  khoảng, bản kia không tính vì không biết giờ thật.
+- Số phút đỏ chính thức là của `do-nhip-doc.md` (tính tới giây): 2489 với luật cửa sổ, 3059 với luật đang dùng, tức cái giá của việc đổi là
+  thêm 570 phút. Bản này đếm từng phút nguyên và cao hơn chỉ vì ca 23/11: nó coi lượt bị giết là hỏng từ 13:27Z, bản kia chỉ tính từ
+  22:14Z là lúc có giờ thật. Luật cửa sổ thêm 60 phút (2549), luật đang dùng thêm 529 phút (3588).
 - Tổng 199 lượt hỏng khớp phép đếm riêng, không qua bộ dựng lượt: 198 dòng `JOB STEP … sync-cloud` mã khác 0 cộng 1 lượt bị giết.
 - 34 lượt chết trước dòng giờ không ghi giờ, nên giờ của chúng là ước lượng (giờ «sync bắt đầu» kế tiếp); đỏ có thể sớm hơn thật vài phút
   hoặc muộn hơn một nhịp. Trước 17/11 chưa có dòng dùng để đo.

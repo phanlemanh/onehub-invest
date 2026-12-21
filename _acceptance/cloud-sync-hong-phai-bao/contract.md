@@ -17,7 +17,7 @@ design_doc: docs/superpowers/specs/2026-12-20-cloud-sync-hong-phai-bao-design.md
 
 ## Context
 
-Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 20/12 bước `sync-cloud` của job cloud-sync hỏng 199 lần trên 1478 lượt (198 dòng kết mã
+Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 21/12 bước `sync-cloud` của job cloud-sync hỏng 199 lần trên 1479 lượt (198 dòng kết mã
 khác 0, một lượt bị giết; đo lại 21/12, bản đầu ghi 164 vì bỏ sót lượt chết trước dòng giờ); có 14 đợt hai lượt liền nhau trở lên cùng hỏng, dài
 nhất 11 giờ 45 phút, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
 lên 1 dòng «Đồng bộ cloud»; `bash scripts/audit-all.sh` mục B2 từ 0 lên 1 dòng «Đồng bộ cloud». Hàng chỉ đọc nhật ký ở máy thu:
@@ -35,7 +35,7 @@ When xét thước đồng bộ cloud với ngưỡng mặc định N = 2,
 Then
 - N lượt đã xong gần nhất đều hỏng (mã khác 0 bất kỳ: 1, 2, 137) → `hong`, bất kể chúng cách nhau hay cách `now` bao lâu; dòng
   `⚠️ Đồng bộ cloud: hỏng — 2 lượt sync-cloud gần nhất đều hỏng (ngưỡng 2 lượt liên tiếp), lượt cuối kết thúc <n> phút trước`;
-- lượt đã xong gần nhất tốt → thôi đỏ; một lượt hỏng đơn lẻ, và hỏng–tốt–hỏng → `on`;
+- lượt đã xong gần nhất tốt → thôi đỏ; một lượt hỏng đơn lẻ dưới 60 phút, và hỏng–tốt–hỏng → `on`;
 - sự cố thật 16/12 (hai lượt quá trần liền nhau, dài 1521 và 1518 giây) → `hong` từ 17:06:52Z (17:07, 17:15, 17:30) tới khi lượt tốt
   kết thúc 17:34:58Z, rồi `on` (17:35, 17:40).
 
@@ -44,11 +44,12 @@ Given nhật ký có lượt thiếu một trong hai dòng `sync bắt đầu` v
 When dựng danh sách lượt rồi xét,
 Then
 - thiếu dòng giờ (chết trước khi in giờ): lượt được đếm theo mã, giờ kết thúc là giờ `sync bắt đầu` kế tiếp, hết tệp thì giờ sửa tệp;
-- thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt): tính là HỎNG, giờ kết thúc lấy như trên, dòng in thêm `, 1 lượt mất dòng
-  kết`; dòng kết của lượt chết sớm đứng sau không bị gán cho lượt bị giết (ca thật 23/11);
+- thiếu dòng kết, hay thiếu cả hai dòng, mà job kế đã bắt đầu (bị giết, máy tắt): tính là HỎNG, giờ kết thúc lấy như trên, dòng in thêm
+  `, 1 lượt mất dòng kết`; dòng kết của lượt chết sớm đứng sau không bị gán cho lượt bị giết (ca thật 23/11);
 - lượt cuối chưa có dòng kết (đang chạy, hay chết mà job kế chưa bắt đầu; nhật ký không phân biệt được): không đếm, KHÔNG làm tắt đỏ,
   dòng in thêm `, 1 lượt bắt đầu <n> phút trước chưa có dòng kết`; đã đủ mức chờ (mặc định 60 phút, đi theo `CLOUD_SYNC_HONG_PHUT`) →
-  `hong` ngay cả khi chưa đủ ngưỡng, dòng nêu cùng câu ấy kèm `(mức 60 phút)`; job kế để lại dấu thì lượt ấy thành một lượt mất dòng kết;
+  `hong` ngay cả khi chưa đủ ngưỡng, dòng nêu cùng câu ấy kèm `(mức 60 phút)`; đỏ này cũng giữ tới khi
+  có lượt tốt: lượt ấy khép bằng hỏng hay bị giết thì vẫn `hong`, dòng in thêm `, 1 lượt hỏng quá mức 60 phút`; khép bằng tốt thì thôi đỏ;
 - dòng kết thiếu số giây: giữ mã, giờ kết thúc lấy như lượt chết sớm.
 
 ### AC-3 — Ngưỡng, mức chờ và cấu hình sai
@@ -106,7 +107,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 - Chuỗi lượt đã xong, tính từ lượt cuối: không lượt nào · tốt · một hỏng · hỏng–tốt–hỏng · N hỏng · > N hỏng → AC-1.
 - Vị trí thời gian (theo giờ kết thúc): lượt cách nhau hơn một giờ · lượt cuối đã lâu, đủ hay chưa đủ ngưỡng · đúng mép mức chờ · sau
   `now` → AC-1, AC-3.
-- Loại lượt (dòng giờ × dòng kết): đủ hai · thiếu giờ giữa tệp · thiếu giờ cuối tệp · thiếu kết, job kế đã chạy · thiếu kết ở cuối tệp
+- Loại lượt (dòng giờ × dòng kết): đủ hai, dưới và trên mức chờ, tốt và hỏng · thiếu cả hai · thiếu giờ giữa tệp · thiếu giờ cuối tệp · thiếu kết, job kế đã chạy · thiếu kết ở cuối tệp
   (đang chạy sau một hay hai lượt hỏng, đủ mức chờ) · dòng kết thiếu số giây → AC-1, AC-2. Trên nhật ký thật 17/11–21/12: 1479 lượt, 34
   thiếu giờ, 1 thiếu kết, dài nhất 57 phút.
 - Nguồn: tệp vắng · có tệp không lượt · có lượt → AC-4, AC-1.
@@ -124,7 +125,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Out of scope
 
 - Báo đẩy tới chủ kho không cần ai chạy lệnh: hàng VH18 nối thước vào bộ cảnh báo VH1 (`scripts/lib/canh-bao/`), sau VH5.
-- Lượt hỏng xen lượt tốt (hỏng–tốt–hỏng): không đỏ dù hai lượt hỏng nằm trong một giờ. Nhật ký thật có đúng một lần như vậy (07/12
+- Lượt hỏng xen lượt tốt (hỏng–tốt–hỏng): không đỏ dù hai lượt hỏng nằm trong một giờ. Đếm thẳng trên nhật ký thật: một lần (07/12
   13:05Z). Câu giao nói «quá N lần mỗi giờ», phép đo của hàng nói «N lượt hỏng liên tiếp»; luật theo phép đo.
 - Job cloud-sync chết GIỮA HAI lượt khi chưa đủ N lượt hỏng (chết giữa một lượt thì đỏ, AC-2; đã đủ N thì giữ đỏ, AC-1): dòng
   `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.

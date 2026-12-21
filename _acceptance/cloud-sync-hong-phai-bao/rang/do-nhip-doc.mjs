@@ -107,3 +107,16 @@ const rieng = khoangDo((t) => {
 });
 console.log(`đối chiếu độc lập «giữ đỏ»: ${JSON.stringify(rieng) === JSON.stringify(gd) ? "khớp" : "LỆCH"} (${rieng.length} đợt)`);
 console.log(`từng sự cố: ${gd.map((d) => `${g(d.tu)} ${phut(d.den - d.tu)}′`).join(" · ")}`);
+// Cái giá của luật «giữ đỏ»: đếm thẳng bộ ba hỏng–tốt–hỏng, và các phút «cửa sổ» còn đỏ khi lượt xong gần nhất đã tốt.
+const ba = ketThuc.filter((l, i) => i >= 2 && l.ma !== 0 && ketThuc[i - 1].ma === 0 && ketThuc[i - 2].ma !== 0).length;
+const ba60 = ketThuc.filter((l, i) => i >= 2 && l.ma !== 0 && ketThuc[i - 1].ma === 0 && ketThuc[i - 2].ma !== 0 && l.ket - ketThuc[i - 2].ket < GIO);
+console.log(`bộ ba hỏng–tốt–hỏng: ${ba}, trong đó hai lượt hỏng kết thúc cách nhau dưới 60 phút: ${ba60.length} (${ba60.map((l) => g(l.ket)).join(" · ")})`);
+let sauTot = 0, xen = 0;
+for (let i = 0; i < moc.length - 1; i++) {
+  const t = moc[i];
+  if (!hd.some((d) => d.tu <= t && t < d.den) || gd.some((d) => d.tu <= t && t < d.den)) continue;
+  if (ketThuc.filter((l) => l.ket.getTime() <= t).at(-1).ma === 0) sauTot += moc[i + 1] - t;
+  else xen += moc[i + 1] - t;
+}
+console.log(`phút chỉ «cửa sổ» đỏ: ${Math.round((sauTot + xen) / 60_000)}, gồm ${Math.round(sauTot / 60_000)} phút sau khi đã có lượt tốt và ${Math.round(xen / 60_000)} phút của hỏng–tốt–hỏng`);
+console.log(`lượt hỏng dài từ 60 phút hay bị giết: ${luot.filter((l) => l.ma !== 0 && (l.matKet || (l.batDau && l.ket - l.batDau >= GIO))).length}`);

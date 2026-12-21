@@ -58,17 +58,19 @@ const RE_DAU = /^(JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ
 function demRieng(chu) {
   const d = { batDau: 0, ket: 0, matKet: 0, dau: 0 };
   let mo = false;
+  let dau = false;
   for (const l of chu.split("\n")) {
     const laDau = RE_DAU.test(l);
     const laGio = l.startsWith("sync bắt đầu 20");
     if (laDau) d.dau++;
     if (laGio) d.batDau++;
     if (mo && (laDau || laGio)) d.matKet++;
-    if (laDau) mo = false;
-    if (laGio) mo = true;
+    else if (dau && laDau) d.matKet++; // job trước không để lại dòng nào của bước sync-cloud
+    if (laDau) [mo, dau] = [false, true];
+    if (laGio) [mo, dau] = [true, false];
     if (l.startsWith("JOB STEP [cloud-sync] bước sync-cloud mã ")) {
       d.ket++;
-      mo = false;
+      mo = dau = false;
     }
   }
   return d;

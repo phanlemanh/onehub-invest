@@ -10,7 +10,7 @@ kho được báo». Phép đo của hàng: «Cấy N lượt hỏng liên tiế
   in `JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s> nhanh <0|1>` (stderr, không có giờ) và, khi mã ≠ 0,
   `JOB FAIL [cloud-sync] bước sync-cloud mã <n>`.
 - Từ 17/11 tới 20/12: 1.458 dòng `JOB STEP … sync-cloud`, 164 lượt hỏng (đính chính 21/12: số này bỏ sót lượt chết trước dòng giờ; đo lại tới
-  21/12 là 1.478 lượt, 199 hỏng — `_acceptance/cloud-sync-hong-phai-bao/do-lai-nhat-ky.md`). 33 dòng `JOB STEP … sync-cloud` KHÔNG có dòng
+  21/12 là 1.479 lượt, 199 hỏng — `_acceptance/cloud-sync-hong-phai-bao/do-lai-nhat-ky.md`). 33 dòng `JOB STEP … sync-cloud` KHÔNG có dòng
   `sync bắt đầu` đứng trước (lượt chết trước khi in giờ — lỗi kết nối, khoá).
 - Nhịp thật: lượt cách nhau ~31 phút (lượt dài ~13 phút, launchd 15′ không chồng lượt) → một giờ chứa 1–2 lượt.
 - Với ngưỡng 2 lượt hỏng trong 60 phút, quét lại lịch sử: 97 điểm đỏ, rơi vào 12 ngày khác nhau trong 33 ngày.
@@ -36,7 +36,9 @@ Lượt thiếu dòng, không loại nào bị bỏ qua:
 |---|---|---|---|
 | Chết sớm (không có dòng giờ) | dòng kết khi không lượt nào đang mở | dòng `sync bắt đầu` kế tiếp; hết tệp: giờ sửa tệp | theo mã |
 | Bị giết, máy tắt (không có dòng kết) | dòng `sync bắt đầu` kế, hay dòng job in trước bước sync-cloud (`ha-bung-het-han` · «bước phụ: chạy lúc») | như trên | hỏng, dòng in nêu số lượt mất dòng kết |
+| Chết trước cả dòng giờ, không có dòng kết | hai dấu mở job liền nhau (mỗi job in đúng một dấu; chưa gặp trên nhật ký thật) | như trên | hỏng, như lượt bị giết |
 | Chưa kết thúc (đang chạy, hay chết mà job kế chưa bắt đầu) | lượt mở cuối tệp | chưa có | không đếm, không làm tắt đỏ, dòng in nêu số phút |
+| Đã khép bằng hỏng hay bị giết sau từ W phút | giờ kết − giờ bắt đầu ≥ W | như trên | `hong` một mình, tới khi có lượt tốt |
 | Chưa kết thúc sau mức chờ W | lượt mở cuối tệp, bắt đầu ≤ now − W | chưa có | thước `hong` ngay, không cần đủ N |
 
 Dấu mở job cần có vì ca thật 23/11: lượt bị giết, lượt kế chết trước dòng giờ, và dòng kết của lượt kế bị gán cho lượt đã chết. Lượt
@@ -53,7 +55,7 @@ mức chờ, dùng cho hai việc: lượt chưa có dòng kết sau W phút th�
 chính>/pipeline/logs/cloud-sync.log` (suy từ `git rev-parse --git-common-dir` của thư mục chứa lệnh, như `audit-all.sh` ON16 — chạy từ
 worktree vẫn đọc nhật ký của checkout chính, nơi launchd ghi), không suy được thì cây đang chạy. Hàm `duongLogMacDinh(thuMuc)` xuất ra để đo.
 
-Giới hạn: hỏng–tốt–hỏng trong một giờ không đỏ. Nhật ký thật có một lần (07/12 13:05Z, bản cửa sổ đỏ 10 phút).
+Giới hạn: hỏng–tốt–hỏng trong một giờ không đỏ. Đếm thẳng trên nhật ký thật có một lần (07/12 13:05Z, bản cửa sổ đỏ 10 phút).
 
 **Không đo được.** Tệp vắng hay không đọc được, hay chưa đủ ngưỡng mà không lượt nào kết thúc trong W phút → `khong-do-duoc` kèm lý do: một dòng thông tin,
 không đổi mã thoát. Job cloud-sync chết hẳn là lỗi khác với «lượt hỏng»: đỏ vì vắng lượt sẽ đỏ giả mỗi khi một lượt sync dài hơn
