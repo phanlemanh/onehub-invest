@@ -26,7 +26,7 @@ Vì sao: 17/12 máy sập và khởi động lại, colima thoát lỗi, DB ch�
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ha.pid, vz.pid trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ha.pid, vz.pid trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ha.pid, vz.pid trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên» khi hết timebox
+- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên» chưa?
+- Kết quả nào là SỐNG: [đề xuất] Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên
+- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên» khi hết timebox
 - Timebox: …

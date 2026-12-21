@@ -5,8 +5,9 @@ Hàng HT73. Đo 21/12/2026 trên Mac mini, chỉ đọc. Colima 0.10.3, Lima 2.2
 ## Kết luận
 
 Máy sập để lại hai tệp ghi số tiến trình cũ của máy ảo (`ha.pid`, `vz.pid`, cùng số 1106). Sau khi máy khởi động lại, số 1106 thuộc về một
-chương trình khác của macOS (`AudioConverterService`). Lima 2.2.0 thấy số ấy còn sống nên tưởng máy ảo đang chạy, hỏi không được, và thoát lỗi. Lima
-2.3.0 trở lên đã sửa đúng lỗi này.
+chương trình khác của macOS (`AudioConverterService`). Lima 2.2.0 thấy số ấy còn sống nên tưởng máy ảo đang chạy, hỏi không được, và thoát lỗi.
+
+Còn tệp thứ ba cùng kiểu, `_lima/_networks/user-v2/usernet_user-v2.pid`, chưa gây sự cố nhưng cùng cách đọc. Lima 2.3.1 chỉ vá hai tệp đầu.
 
 ## Diễn biến ngày 17/12 (giờ VN)
 
@@ -54,15 +55,22 @@ lần chạy `brew services`.
 
 - **Đừng dùng `colima stop --force` khi đang mắc lỗi này.** Lệnh ấy gửi SIGKILL tới số trong `ha.pid`, tức giết nhầm chương trình lạ. Ngày 17/12
   chương trình bị giết là `AudioConverterService`, vô hại. Cách đúng: xem `ps -p $(cat ~/.colima/_lima/colima/ha.pid)`; nếu không phải `limactl` thì
-  chuyển hai tệp `ha.pid`, `vz.pid` ra chỗ khác, rồi khởi động colima.
+  chuyển cả ba tệp `ha.pid`, `vz.pid`, `usernet_user-v2.pid` ra chỗ khác, rồi khởi động colima. Để sót `vz.pid` hay chỉ dời `ha.pid` thì vẫn hỏng.
 - **Khoá đĩa cũ `in_use_by` không chặn.** Lỗi mở lima-vm/lima#4929 không áp cho máy ảo VZ khởi động lại chính nó: `LockForInstance` nhận lại khoá của cùng
   máy ảo, ở cả 2.2.0 lẫn 2.3.1.
+
+## Tệp thứ ba
+
+Máy ảo dùng mạng `user-v2`, do một tiến trình `limactl usernet` riêng giữ; số của nó nằm ở `usernet_user-v2.pid`. Hàm `usernet.Start` đọc tệp ấy bằng cùng
+`ReadPIDFile`, và chỉ dựng mạng khi đọc ra 0. Số trỏ một chương trình lạ còn sống thì mạng không được dựng và máy ảo không nối được mạng. Theo mã
+nguồn, đoạn này không đổi từ 2.2.0 tới 2.3.1. Chưa chạy thử ca này. Số ấy luôn sát số `ha.pid` (hôm nay 7303 và 7305), nên khả năng dính cùng cỡ.
 
 ## Bản Lima có bản vá
 
 - 2.3.0: tệp số tiến trình ghi từ lần khởi động máy trước thì bỏ qua (`pidFileFromPreviousBoot`).
 - lima-vm/lima#5088, có trong mã 2.3.1: `ha.sock` từ chối kết nối thì xoá tệp cũ và khởi động tiếp, **không gửi tín hiệu tới tiến trình nào**. Nó
-  phủ cả tệp do bản 2.2.0 để lại.
+  phủ cả tệp do bản 2.2.0 để lại, với điều kiện tệp `ha.sock` còn đó.
+- Cả hai không đụng `usernet_user-v2.pid`, nên nâng Lima một mình chưa đủ.
 - Homebrew hôm nay có 2.3.1 (`brew upgrade --dry-run lima`: 2.2.0 → 2.3.1, 53 MB, không kéo theo gói khác). Colima 0.10.3 đã là bản mới nhất.
 
 ## Phần không sửa được bằng Lima

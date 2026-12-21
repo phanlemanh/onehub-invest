@@ -14,68 +14,73 @@ design_doc: docs/superpowers/specs/2026-12-21-db-tu-len-sau-khoi-dong-design.md
 
 ## Context
 
-17/12 Mac mini khởi động lại đột ngột, DB nằm chết 2 giờ 8 phút: 1 giờ 43 phút chờ người đăng nhập, 25 phút do Lima 2.2.0 đọc nhầm số tiến trình cũ.
-Lima 2.3.1 đã sửa lỗi thứ hai. Nguyên nhân, chứng cứ: `docs/research/db-khong-tu-len-1712.md`.
+17/12 Mac mini khởi động lại đột ngột, DB nằm chết 2 giờ 8 phút: 1 giờ 43 phút chờ người đăng nhập, 25 phút do Lima đọc nhầm số tiến trình cũ và
+launchd không thử lại. Nguyên nhân, chứng cứ: `docs/research/db-khong-tu-len-1712.md`.
 
-«Dấu vết 17/12» nghĩa là `ha.pid` và `vz.pid` cùng ghi số của một tiến trình lạ còn sống, và không ai nghe ở `ha.sock`.
+«Ba tệp số» là `ha.pid`, `vz.pid` và `usernet_user-v2.pid` trong `~/.colima/_lima`. «Dấu vết 17/12» nghĩa là tệp số có từ trước lần khởi động máy và
+trỏ một tiến trình lạ còn sống, còn `ha.sock` là tệp có đó mà không ai nghe. «Tác vụ gỡ» là tác vụ launchd mới `com.oneinvest.colima-tu-len`.
 
 Vai nền: miễn «con số trên màn đổi». Source input: hàng HT73 của `docs/plan/lo-trinh.json`.
 
 ## Criteria
 
-### AC-1 — Lima 2.3.1 lên được từ dấu vết 17/12
-Given một máy ảo thử tách riêng, dựng bằng Lima 2.2.0, bị giết đột ngột, mang dấu vết 17/12,
-When khởi động colima,
-Then với 2.2.0 thì hỏng đúng dòng lỗi 17/12; với 2.3.1 thì lên, container `unless-stopped` tự chạy, và tiến trình lạ còn sống. Hai tệp số trỏ tiến
-trình đã chết thì 2.3.1 cũng lên.
+### AC-1 — Colima tự lên từ dấu vết 17/12
+Given một máy ảo thử tách riêng, cùng bản Colima và Lima với Mac mini, bị giết đột ngột, mang dấu vết 17/12 ở: hai tệp `ha.pid`, `vz.pid`; riêng
+`usernet_user-v2.pid`; hoặc cả ba,
+When launchd nạp tác vụ colima và tác vụ gỡ như lúc đăng nhập,
+Then trong 3 phút máy ảo lên và container `unless-stopped` tự chạy. Không có tác vụ gỡ thì cùng dấu vết `ha.pid`, `vz.pid` làm colima hỏng đúng dòng lỗi 17/12.
 
-### AC-2 — Dữ liệu còn nguyên và lùi được
-Given máy ảo thử ấy có một bảng PostgreSQL 100.000 dòng,
-When lên bằng 2.3.1, rồi dừng và lên lại bằng 2.2.0,
-Then cả hai lần số dòng và tổng băm của bảng bằng lúc đầu.
+### AC-2 — Không chạm nhầm
+Given một trong các ca: tiến trình lạ mang số ghi trong tệp; tệp số ghi sau giờ khởi động máy; colima đang chạy tốt; bảng PostgreSQL 100.000 dòng trong máy ảo thử,
+When tác vụ gỡ chạy,
+Then tiến trình lạ còn sống; tệp mới không bị dời; colima đang chạy thì không lệnh nào được gọi để dừng hay chạy lại nó; bảng còn đủ dòng và cùng tổng băm.
 
-### AC-3 — Lệnh áp từ chối khi chưa đủ điều kiện
-Given lệnh áp cho Mac mini,
-When thiếu một trong các điều: đúng máy, cờ cho phép, khoá `s4` do chính lượt áp giữ, không container nào chạy ngoài `one-invest-db`, không lượt sao lưu hay nạp nào đang
-chạy, bản sao lưu DB dưới 24 giờ, gói 2.3.1 đã tải, còn ít nhất 200 GB trống,
-Then lệnh thoát khác 0, nêu điều thiếu, và chưa gọi lệnh nào làm đổi máy. Không cờ thì chỉ in kế hoạch.
+### AC-3 — Có điểm dừng
+Given colima hỏng vì lý do khác nên gọi mấy lần cũng lỗi,
+When tác vụ gỡ chạy,
+Then nó gọi lại tối đa 5 lần trong 10 phút, thoát 1, và mỗi lần có một dòng log mang giờ. Sau khi nó thoát, người dừng colima thì colima đứng yên.
 
-### AC-4 — Trên Mac mini DB tự lên từ dấu vết 17/12
-Given Mac mini trong khung giờ Mạnh cho, Lima đã nâng, máy ảo đã dừng, mang dấu vết 17/12,
-When launchd nạp lại tác vụ colima, không ai gõ thêm lệnh,
-Then DB trả lời trong 3 phút; tiến trình lạ còn sống; launchd giữ colima; số dòng của mọi bảng `public` bằng lúc trước; tổng thời gian DB không trả lời dưới 10
-phút. Quá 10 phút thì lùi. Đo khi áp, sau chữ ký.
+### AC-4 — Cài và gỡ không dừng DB
+Given Mac mini đang chạy DB,
+When cài tác vụ gỡ, rồi gỡ ra,
+Then sau mỗi bước giờ khởi động của `one-invest-db` và tiến trình giữ máy ảo không đổi. Lệnh cài từ chối khi không đúng máy hoặc không có cờ cho phép; không cờ thì in kế
+hoạch và thoát 0. Đo khi áp, sau chữ ký; phần từ chối đo bằng bản giả trước chữ ký.
 
-### AC-5 — Tài liệu vận hành nói đúng
+### AC-5 — Diễn tập trên Mac mini
+Given Mac mini trong khung giờ Mạnh cho, đã cài tác vụ gỡ, máy ảo đã dừng êm, mang dấu vết 17/12 ở cả ba tệp,
+When launchd nạp lại hai tác vụ, không ai gõ thêm lệnh,
+Then DB trả lời trong 3 phút kể từ lúc nạp; tiến trình lạ còn sống; launchd giữ colima; không bảng nào ít dòng đi, trừ các bảng tạm đã khai trong `scripts/db-chuyen-volume.sh`. Quá
+3 phút thì làm bước lùi và báo người. Đo khi áp, sau chữ ký.
+
+### AC-6 — Tài liệu vận hành nói đúng
 Given `docs/ops/runtime-map.md`, mục «DB local tự khởi động»,
 When DB không lên sau khi máy khởi động lại,
-Then mục ấy cho biết: phải có người đăng nhập trước; cách nhận ra lỗi số tiến trình cũ; cách gỡ mà không giết nhầm chương trình lạ; bản Lima tối
-thiểu 2.3.0. (judgment)
+Then mục ấy cho biết: phải có người đăng nhập trước; tác vụ gỡ làm gì và log ở đâu; cách gỡ tay cả ba tệp số; và không dùng `colima stop --force` vì nó giết nhầm chương trình lạ. (judgment)
 
 ## Coverage
 
-Quét tay theo bảng phủ ca của thiết kế mục 4:
+Quét tay theo bảng phủ ca của thiết kế mục 5:
 
-- Trục A — hai tệp số: tiến trình lạ còn sống · đã chết · không có [thước CE: ba nhánh của `ReadPIDFile` trong mã Lima 2.2.0] → AC-1, AC-2
-- Trục B — bản Lima: 2.2.0 · 2.3.1 · 2.3.1 rồi lùi 2.2.0 [thước CE: bản đang cài và bản Homebrew hôm nay] → AC-1, AC-2
-- Trục C — nơi chạy: máy ảo thử · Mac mini · lần khởi động máy thật [thước CE: ba nấc tăng dần độ thật] → AC-1, AC-4; lần khởi động máy thật ngoài phạm vi, xem Đường đo
+- Trục A — ba tệp số: trỏ tiến trình lạ (hai tệp, một tệp, cả ba) · trỏ tiến trình đã chết · không có · mới hơn giờ khởi động máy [thước CE: mọi tệp `.pid` dưới `~/.colima` hôm nay, nhân các nhánh của `ReadPIDFile` trong mã Lima 2.2.0] → AC-1, AC-2
+- Trục B — colima lúc tác vụ chạy: đang khởi động · đã lỗi · chạy tốt · lỗi mãi [thước CE: hai trạng thái của tác vụ launchd, nhân colima lên hay không] → AC-1, AC-2, AC-3
+- Trục C — nơi chạy: bản giả · máy ảo thử · Mac mini · lần khởi động máy thật [thước CE: bốn nấc tăng dần độ thật] → AC-1 tới AC-5; lần khởi động máy thật đo ở Đường đo
 
 ## Đường đo
 
-- Thước: DB tự lên sau lần máy khởi động lại · số từ: giờ đăng nhập trong `last` so với giờ `one-invest-db` khởi động trong `docker inspect`, ở lần khởi động lại đột ngột kế tiếp · bảo đảm bởi: AC-4
+- Thước: DB tự lên sau lần máy khởi động lại · số từ: giờ đăng nhập trong `last` so với dòng cuối log của tác vụ gỡ, ở lần khởi động lại đột ngột kế tiếp · bảo đảm bởi: AC-3, AC-5
 
 ## Out of scope
 
-- Đoạn chờ người đăng nhập sau khi máy khởi động lại (FileVault): hàng không đổi, trừ khi Hỏi-2 chọn khác.
+- Đoạn chờ người đăng nhập sau khi máy khởi động lại (FileVault): hàng không đổi, trừ khi Hỏi-3 chọn khác.
 - Khởi động lại Mac mini để thử.
-- Lima và colima của M5: chỉ dùng máy ảo thử tách riêng.
+- Nâng Lima: 2.3.1 chỉ vá hai trên ba tệp số.
+- Colima đang dùng của M5: chỉ dựng máy ảo thử tách riêng.
 - Tìm lý do máy khởi động lại 17/12: có dấu hiệu mất nguồn điện, chưa chắc chắn.
-- Đổi plist của Homebrew hay thêm tác vụ launchd mới.
 
 ## Notes
 
-- Nguyên nhân gốc đã biết nên các câu «chưa xác định» trong hồ sơ HT7 phải sửa theo.
-- Bước áp cần lời riêng của Mạnh. Đủ năm thứ của việc áp: `ap-may-thu.md`.
-- Cần tải một tệp về M5: `lima-2.3.1-Darwin-arm64.tar.gz`, 52,8 MB, từ trang phát hành GitHub của lima-vm/lima, SHA-256 `79d2b6c3…4198bc1`. Mac mini nhận gói qua Homebrew.
+- Bước cài và diễn tập đều cần lời riêng của Mạnh. Đủ năm thứ của việc áp: `ap-may-thu.md`.
+- Ca `usernet_user-v2.pid` mới suy từ mã nguồn; E1 là lần chạy thử đầu tiên. Nếu nó không hỏng như mã nói thì tác vụ vẫn đúng, chỉ là thừa một tệp.
+- Vùng cần: `scripts/colima-tu-len/**`, `docs/ops/runtime-map.md`.
 - Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm.
 - Đường nền hạ tầng chưa chạy.

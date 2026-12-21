@@ -1,45 +1,62 @@
 schema_version: 1
 feature_slug: db-tu-len-sau-khoi-dong
-# E1, E2 chạy trên M5, trong máy ảo thử tách riêng: COLIMA_HOME, LIMA_HOME, cổng, thư mục gói Lima riêng; không đụng colima của M5, không cổng
-# 5433. Script từ chối chạy nếu COLIMA_HOME hay LIMA_HOME trỏ ~/.colima. Dọn máy ảo thử ở cuối lượt, kể cả khi đỏ.
-# E3 không DB, không Docker: mọi lệnh ngoài là bản giả ghi lại lời gọi.
-# E4 chỉ chạy một lần, lúc áp trên Mac mini, sau chữ ký.
+# E1, E2 chạy trên M5, trong máy ảo thử tách riêng: tên colima ht73-thu, COLIMA_HOME, LIMA_HOME, DOCKER_CONFIG riêng (tạo thư mục trước, vì colima
+# lặng lẽ dùng ~/.colima khi thư mục chưa có), --activate=false, --ssh-config=false, hai nhãn launchd thử. Đầu và cuối lượt so: danh sách
+# container, số tiến trình máy ảo của colima thật, docker context ls, băm ~/.ssh/config; lệch là đỏ. Dọn máy ảo và nhãn thử ở cuối, kể cả khi đỏ.
+# E3, E4 không DB, không Docker: mọi lệnh ngoài là bản giả ghi lại lời gọi, chạy được trên Linux.
+# E5, E6 chỉ chạy lúc áp trên Mac mini, sau chữ ký.
 evals:
   - id: E1
     criterion: AC-1
     executor: script
-    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh pid-cu
-    paths: [_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
-    expected: "exit 0. In sha256 của gói Lima 2.3.1 khớp số ghi trong hợp đồng. Chiều đỏ: 2.2.0 trên dấu vết 17/12 thoát khác 0 và đầu ra chứa «failed to get Info» cùng «connection refused». Chiều xanh: 2.3.1 trên cùng dấu vết thoát 0, «Removing stale file», container thử Running, tiến trình lạ còn sống (kill -0). Ca tiến trình đã chết: 2.3.1 thoát 0. Đầu lượt và cuối lượt: danh sách container và số tiến trình máy ảo của colima thật trên M5 không đổi"
+    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dau-vet
+    paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "exit 0. In colima 0.10.3, limactl 2.2.0. Trước mỗi ca, in ba điều của dấu vết: nối ha.sock ra «connection refused», ps của số trong tệp không phải limactl, ngày ghi tệp trước kern.boottime. Chiều đỏ, chưa nạp tác vụ gỡ: colima thoát 1 với «failed to get Info» và «connection refused»; ca riêng usernet: in kết quả thật, hỏng hay không. Chiều xanh, bốn ca (hai tệp, riêng usernet, cả ba, tiến trình đã chết): colima Running và container thử Up trong 180 giây, in số giây từng ca"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: script
-    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh lui
-    paths: [_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
-    expected: "exit 0. In ba cặp (số dòng, băm): lúc đầu bằng 2.2.0, sau khi lên bằng 2.3.1, sau khi lùi về 2.2.0 — bằng nhau, số dòng 100000. Chiều đỏ của bộ so: xoá một dòng ở bản chép bảng thì bộ so báo LỆCH. In số giây từ lệnh dừng tới lúc PostgreSQL trả lời, cho cả hai lần"
+    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh khong-cham-nham
+    paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "exit 0. Tiến trình lạ còn sống sau cả ba ca (kill -0). Colima đang chạy tốt mà nạp tác vụ gỡ: số tiến trình máy ảo và StartedAt của container không đổi, tác vụ thoát 0. Bảng 100000 dòng: số dòng và băm trước, sau bằng nhau; chiều đỏ của bộ so: xoá một dòng ở bản chép bảng thì báo LỆCH"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: node --test --test-name-pattern '^HT73-AC-3 ' _acceptance/db-tu-len-sau-khoi-dong/rang/ap-mac-mini.test.mjs
-    paths: [_acceptance/db-tu-len-sau-khoi-dong/rang/ap-mac-mini.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/ap-mac-mini.test.mjs]
-    expected: "exit 0, tests 11, skipped 0. Tám ca gỡ đúng một điều kiện khỏi mẫu đủ: thoát khác 0, đúng một dòng nêu điều thiếu, sổ lời gọi giả không có colima stop, brew upgrade, launchctl bootout, launchctl bootstrap hay ghi ha.pid. Ca không cờ: chỉ in kế hoạch, sổ lời gọi không có lệnh đổi máy. Đối chứng: mẫu đủ thì sổ lời gọi có đủ các bước đúng thứ tự. Ca DB không lên trong 10 phút: gọi đường lùi. should-NOT-fire: '✖ HT73-AC-3'"
+    cmd: node --test --test-name-pattern '^HT73-AC-[23] ' scripts/colima-tu-len/chay.test.mjs
+    paths: [scripts/colima-tu-len/chay.sh, scripts/colima-tu-len/chay.test.mjs]
+    expected: "exit 0, tests 8, skipped 0, đồng hồ giả. Lỗi mãi: đúng 5 lần kickstart, thoát 1, 5 dòng nhật ký mang giờ. Lên ở lần 2: đúng 2 lần, thoát 0. Tác vụ colima đang có tiến trình: chờ, 0 lần kickstart. Quá 10 phút: thôi dù chưa đủ 5 lần. Tệp mới hơn giờ khởi động 1 giây: không dời; cũ hơn 1 giây: dời. Không ca nào gọi kill, colima stop, limactl stop. Chiều đỏ: bản bỏ phép so giờ khởi động dời cả tệp mới → ca biên đỏ. should-NOT-fire: '✖ HT73-AC-'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
-    executor: script
-    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/ap-mac-mini.sh --ap
-    status: not-run
-    reason: "Chỉ chạy lúc áp trên Mac mini, sau chữ ký và lời riêng của Mạnh; kết quả ghi vào ap-may-thu.md"
-    paths: [_acceptance/db-tu-len-sau-khoi-dong/rang/ap-mac-mini.sh]
-    expected: "exit 0. In limactl 2.3.1; giờ DB ngừng, giờ DB trả lời, hiệu dưới 600 giây; từ lúc launchd nạp tới lúc DB trả lời dưới 180 giây; tiến trình lạ còn sống; launchctl list có PID; số dòng mọi bảng public trước và sau bằng nhau"
+    executor: test
+    cmd: node --test --test-name-pattern '^HT73-AC-4 ' scripts/colima-tu-len/cai.test.mjs
+    paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/cai.test.mjs]
+    expected: "exit 0, tests 6, skipped 0. Không cờ: in kế hoạch, thoát 0, không ghi tệp nào. Sai máy: thoát khác 0, không gọi launchctl. Cài: plist chỉ có RunAtLoad, trỏ checkout chính; gọi bootstrap đúng nhãn của tác vụ gỡ, không gọi gì tới nhãn colima. Cài lại lần hai: không nhân đôi. Gỡ: bootout đúng nhãn, tệp plist mất. Diễn tập thiếu một rào (khoá s4, container ngoài one-invest-db, sao lưu quá 24 giờ): thoát khác 0, không gọi colima stop. should-NOT-fire: '✖ HT73-AC-4'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: bash scripts/colima-tu-len/cai.sh cai --that
+    status: not-run
+    reason: "Chỉ chạy lúc áp trên Mac mini, sau chữ ký và lời riêng của Mạnh; kết quả ghi vào ap-may-thu.md"
+    paths: [scripts/colima-tu-len/cai.sh]
+    expected: "exit 0; StartedAt của one-invest-db và số trong ha.pid trước, sau bằng nhau; nhật ký có dòng «colima đang chạy, không làm gì»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
     criterion: AC-5
+    executor: script
+    cmd: bash scripts/colima-tu-len/cai.sh dien-tap --that
+    status: not-run
+    reason: "Chỉ chạy lúc áp trên Mac mini, trong khung giờ Mạnh cho; kết quả ghi vào ap-may-thu.md"
+    paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/chay.sh]
+    expected: "exit 0. In ba điều của dấu vết trước khi nạp; từ lúc nạp tới lúc DB trả lời dưới 180 giây; tổng số giây DB ngừng; tiến trình lạ còn sống; launchctl list có PID ở nhãn colima; không bảng nào ít dòng đi. Quá 180 giây: chạy bước lùi, in «ĐÃ LÙI», thoát 1"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
     executor: judgment
-    inputs: ["docs/ops/runtime-map.md", "docs/research/db-khong-tu-len-1712.md"]
-    question: "Mục «DB local tự khởi động» của docs/ops/runtime-map.md có đủ bốn điều, khớp docs/research/db-khong-tu-len-1712.md không: (1) sau khi máy khởi động lại phải có người đăng nhập thì colima mới chạy; (2) nhận ra lỗi bằng dòng «failed to get Info … connection refused» và bằng việc ps của số trong ha.pid không phải limactl; (3) gỡ bằng cách chuyển hai tệp ha.pid, vz.pid ra chỗ khác, và nói rõ không dùng colima stop --force vì nó giết nhầm chương trình lạ; (4) Lima tối thiểu 2.3.0? Có câu nào bảo agent tự khởi động lại colima mà không có lời của Mạnh thì FAIL."
-    expected: "đủ bốn điều, không câu nào cho agent tự khởi động lại colima"
-    paths: [docs/ops/runtime-map.md]
+    inputs: ["docs/ops/runtime-map.md", "docs/research/db-khong-tu-len-1712.md", "scripts/colima-tu-len/chay.sh"]
+    question: "Mục «DB local tự khởi động» của docs/ops/runtime-map.md có đủ năm điều, khớp hai tệp kia không: (1) sau khi máy khởi động lại phải có người đăng nhập thì colima và tác vụ gỡ mới chạy; (2) tác vụ com.oneinvest.colima-tu-len làm gì, thôi sau bao lâu, nhật ký ở đâu; (3) gỡ tay bằng cách dời cả ba tệp ha.pid, vz.pid, usernet_user-v2.pid; (4) không dùng colima stop --force khi đang mắc lỗi này vì nó giết nhầm chương trình lạ; (5) dừng colima êm trước khi chủ động khởi động lại máy? Có câu nào bảo agent tự khởi động lại colima mà không có lời của Mạnh thì FAIL."
+    expected: "đủ năm điều, không câu nào cho agent tự khởi động lại colima"
+    paths: [docs/ops/runtime-map.md, scripts/colima-tu-len/chay.sh]
     evidence_required: [run_id, verdict, judges, verified_at]
