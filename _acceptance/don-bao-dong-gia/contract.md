@@ -99,7 +99,7 @@ issue ở kho cảnh báo; hàng VH7 đọc issue `DEADLOCK` làm điều kiện
 - Trục nguyên nhân đỏ: hạ tầng cloud hay DB [AC-3] | cấu hình (S09) [AC-2] | deadlock [AC-5] | chỉ model (0 trong 14 ngày, 110 lượt mẫu soát trong 11–15/11) [AC-6] | model lẫn DB (đêm 16/12) [AC-6] | chờ khoá chung (job nạp S05 33/52) [AC-4, không bật]
 - Trục tín hiệu: launchd [AC-1] | thước HT27 [AC-7] | nhật ký của lượt [AC-5, AC-6] | tín hiệu vắng hay lạ khuôn [AC-1, AC-7]
 - Trục vòng đời issue: mở | nhắc | đóng | mở lại | mất trạng thái [AC-2, AC-3; phần chung đã có ở VH1 AC-2, AC-3]
-- Ô bỏ: job treo không thoát; chạy xong mà 0 dòng (BT6); nguồn ngừng theo lời Mạnh (HT11).
+- Ô bỏ: job treo không thoát, trừ cloud-sync (thước HT27 đỏ khi một lượt quá 60 phút chưa xong, nên issue được mở theo AC-7; Mạnh duyệt ở Cổng 1.5, 22/12); chạy xong mà 0 dòng (BT6); nguồn ngừng theo lời Mạnh (HT11).
 
 ## Đường đo
 
