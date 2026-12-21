@@ -29,6 +29,7 @@ import { AnhBai } from "./anh-bai"
 import { cauGiaLa, donViTheoLoai } from "./gia-la"
 import { COT_KHOI, KHOI, O_TRONG, TAT_CA_O, type O } from "./nhom-fields"
 import { NhomRow } from "./nhom-row"
+import { danhDauDaLuu } from "./bao-da-luu"
 import { cauTinKe, diTrang, guiNhan, LuuLoiAlert } from "./luu-nhan"
 import { MaThe } from "./ma-the"
 import { nhapVeO } from "./nhap-may"
@@ -125,7 +126,10 @@ export function LabelFormNhom({
         baoTin(cauTinKe(kq.error))
         diToi(hrefTinKe)
       } else if (kq.kind === "loi-may-chu") toast.error(kq.error)
-      else if (kq.kind === "da-luu") diToi(oLat ? hrefTinKe : hrefXem)
+      else if (kq.kind === "da-luu") {
+        danhDauDaLuu(lat)
+        diToi(oLat ? hrefTinKe : hrefXem)
+      }
     } finally {
       setDangLuu(false)
     }

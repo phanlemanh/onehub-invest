@@ -7,6 +7,7 @@ import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
 import { GomMu, GomMuSkeleton } from "@/components/ops/quality/gom-mu";
 import { LamGiau, LamGiauSkeleton } from "@/components/ops/quality/lam-giau";
+import { MotCanNha, MotCanNhaSkeleton } from "@/components/ops/quality/mot-can-nha";
 import { PageHeader } from "@/components/page/page-header";
 import { RegionError } from "@/components/states/region-error";
 import { StatTiles } from "@/components/page/stat-tiles";
@@ -20,6 +21,7 @@ import { shortAreaName } from "@/lib/market-names";
 import { pool } from "@/lib/db";
 import { loadGomMu } from "@/lib/ops/quality-gom-mu";
 import { loadLamGiau } from "@/lib/ops/quality-lam-giau";
+import { loadMotCanNha } from "@/lib/ops/quality-mot-can-nha";
 import { getAirdnaComparison, getAirdnaMarkets, getTruthfulCoverage } from "@/lib/queries";
 import { sourceLabel } from "@/lib/source-labels";
 import { maskSourceNames } from "@/lib/mask-source-names";
@@ -50,6 +52,10 @@ async function LamGiauKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<s
 }
 
 /** GT4: khối «Gom tin S03 — thước tuần» tải riêng — lỗi đọc chỉ thay vùng này bằng Alert + «Thử lại». */
+async function MotCanNhaKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<string, string> }) {
+  return <MotCanNha data={await loadMotCanNha(pool)} lat={lat} areaNames={areaNames} />;
+}
+
 async function GomMuKhoi() {
   return <GomMu data={await loadGomMu(pool)} />;
 }
@@ -127,6 +133,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       <RegionError what="số đo làm giàu">
         <Suspense fallback={<LamGiauSkeleton />}>
           <LamGiauKhoi lat={lat} areaNames={areaNames} />
+        </Suspense>
+      </RegionError>
+      <RegionError what="số đo Một Căn Nhà">
+        <Suspense fallback={<MotCanNhaSkeleton />}>
+          <MotCanNhaKhoi lat={lat} areaNames={areaNames} />
         </Suspense>
       </RegionError>
       <RegionError what="thước gom tuần">
