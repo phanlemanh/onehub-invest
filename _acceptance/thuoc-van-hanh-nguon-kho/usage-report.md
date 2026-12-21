@@ -218,3 +218,56 @@ wall: 8734s
 - **claude-opus-5-5**: 3 agent · 23 calls · out 35,858 · in 46 · cache_read 2,419,632 · cache_create 530,045
 - **claude-sonnet-5-5**: 8 agent · 36 calls · out 29,584 · in 72 · cache_read 2,371,752 · cache_create 523,301
 
+### S4 round 5 (chấm lại) — wf_f9fcbedf-d8b (30 agent, 169,799 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 64 | 64,210 | 128 | 5,530,103 | 6371 |
+| review:conventions | claude-opus-5-5 | 12 | 14,574 | 24 | 1,684,258 | 131 |
+| review:bugs | claude-opus-5-5 | 13 | 13,315 | 26 | 1,768,803 | 331 |
+| ui:E13 | claude-sonnet-5-5 | 22 | 12,300 | 44 | 2,417,978 | 428 |
+| synthesize:report | claude-sonnet-5-5 | 3 | 11,632 | 6 | 146,814 | 67 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 9,758 | 6 | 118,441 | 58 |
+| review:measurement | claude-opus-5-5 | 6 | 9,488 | 12 | 481,604 | 80 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 8 | 4,352 | 16 | 362,524 | 1027 |
+| triage | claude-sonnet-5-5 | 2 | 4,071 | 4 | 49,657 | 29 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 5 | 3,687 | 10 | 154,075 | 744 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 2,695 | 4 | 7,072 | 401 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 2,119 | 4 | 46,734 | 116 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,845 | 4 | 46,744 | 14 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,235 | 4 | 46,740 | 13 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,196 | 4 | 46,739 | 23 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,112 | 4 | 46,739 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,102 | 4 | 46,739 | 22 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,089 | 4 | 46,739 | 22 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 1,086 | 4 | 46,779 | 77 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,062 | 4 | 46,739 | 19 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,058 | 4 | 46,739 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 993 | 4 | 46,739 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 988 | 4 | 46,739 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 942 | 4 | 46,671 | 8 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 932 | 4 | 46,671 | 8 |
+| chep-anh:ui | claude-haiku-5-5 | 2 | 745 | 4 | 41,914 | 6 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 644 | 4 | 46,739 | 310 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 620 | 4 | 46,742 | 32 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 592 | 4 | 46,666 | 7 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 357 | 4 | 42,183 | 7 |
+
+
+wall: 9391s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 21 | 93,559 | 6,848,172 | 9283 | 15:50:10 | 18:24:52 |
+| review | 3 | 37,377 | 3,934,665 | 332 | 15:50:10 | 15:55:42 |
+| ui | 1 | 12,300 | 2,417,978 | 428 | 15:50:10 | 15:57:17 |
+| baseline | 1 | 9,758 | 118,441 | 58 | 15:50:10 | 15:51:08 |
+| chep-anh | 1 | 745 | 41,914 | 6 | 18:24:52 | 18:24:58 |
+| triage | 1 | 4,071 | 49,657 | 29 | 18:24:58 | 18:25:26 |
+| capture | 1 | 357 | 42,183 | 7 | 18:25:26 | 18:25:33 |
+| synthesize | 1 | 11,632 | 146,814 | 67 | 18:25:33 | 18:26:40 |
+
+- **claude-haiku-5-5**: 22 agent · 115 calls · out 94,304 · in 230 · cache_read 6,890,086 · cache_create 1,214,548
+- **claude-opus-5-5**: 3 agent · 31 calls · out 37,377 · in 62 · cache_read 3,934,665 · cache_create 589,814
+- **claude-sonnet-5-5**: 5 agent · 32 calls · out 38,118 · in 64 · cache_read 2,775,073 · cache_create 386,724
+

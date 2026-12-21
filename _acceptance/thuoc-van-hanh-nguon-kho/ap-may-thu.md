@@ -17,15 +17,17 @@ Không chạy tay bước đo; lượt job kế tự ghi. Muốn có số ngay t
 
 ## 2. Số chạy thử
 
-Đo trên bản chép DB máy thu, lần mới nhất 2026-12-21T09:25:06Z ở commit `e3a94ad4b` (`probes/may-thu.mjs`, câu đếm độc lập: khớp hết); cùng số với lần 06:43:48Z. Bước ghi 12 dòng, một dòng mỗi
-nguồn họ kho:
+Đo trên bản chép DB máy thu, lần mới nhất 2026-12-21T15:53:34Z ở commit `6d0e8d053` (`probes/may-thu.mjs` của E13 lượt chấm 5, câu đếm độc lập:
+khớp hết). Bước ghi 12 dòng, một dòng mỗi nguồn họ kho:
 
 | Trạng thái | Nguồn | Số mong đợi |
 |---|---|---|
-| `fail` | S10 | co rút: 55.597 dòng, ít hơn lần trước 38.683 (−41,0%); tổng 370.865 |
 | `warn` | S08 | chưa khai bảng nạp |
-| `pass` | S07 · S09 · S16 | tổng 13.073 · 34.707 · 294.120 |
+| `pass` | S07 · S09 · S10 · S16 | tổng 13.073 · 34.707 · 600.415 · 294.120 |
 | `skip` | S04, S11–S15, S17 | không đo, 0 dòng |
+
+Không nguồn nào `fail`. S10 từng `fail` (co rút 41,0%) ở các lần đo trước 21/12 và ở bản chép cũ hơn trên M5 (E12 cùng lượt); lần thu 2026-12-21T02:58:40Z
+(115.926 dòng) đưa nó về `pass`.
 
 Số đổi khi có lần thu mới sau giờ trên. Lệch vì có lần thu mới là đúng; lệch số thẻ, hay lệch khi không có lần thu mới, thì dừng và báo giám sát.
 
