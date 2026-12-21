@@ -19,15 +19,16 @@ rõ cả hai: DB máy thu và cloud.
 cd ~/dev/onehub-invest/pipeline
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
 P(){ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -q; }
+mkdir -p ~/onehub-backups/db; L=~/onehub-backups/db/ap-ht76-$(date -u +%Y%m%dT%H%M%SZ).log
 # vn trước, rồi tới hai thành phố: căn có ở cả hai tiền tố thì bản của thành phố thắng
-node transform-airbnb.mjs vn
-node transform-airbnb.mjs hcmc
-node transform-airbnb.mjs hanoi
+for tp in vn hcmc hanoi; do node transform-airbnb.mjs $tp 2>&1 | tee -a $L; done
+if grep -q 'CẢNH BÁO' $L; then echo "DỪNG: transform in CẢNH BÁO — báo trước khi đặt lại giá đêm (nhật ký $L)"; exit 1; fi
 P < ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql
 for f in 300_metrics 400_breakdowns 410_listing_stats 450_dq_checks; do P < sql/$f.sql; done
 ```
 
-Lượt transform có dòng `CẢNH BÁO` thì dừng trước câu đặt lại giá đêm và báo.
+Lượt transform có dòng `CẢNH BÁO` thì khối tự dừng trước câu đặt lại giá đêm; báo, không chạy tiếp tay. Ba lượt transform đã ghi giá căn mới:
+muốn trả lại như trước thì đi mục 4.
 
 ## 2. Số chạy thử
 
