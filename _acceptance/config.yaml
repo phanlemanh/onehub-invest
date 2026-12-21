@@ -136,6 +136,12 @@ executors:
     s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
     s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
     s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
+    zc7_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/lan-thu.test.js dist/test/lan-thu-server.test.js dist/test/heartbeat-beat.test.js"   # tin-hieu-lan-thu E1, E4, E5 — 13 ca, HOME tạm, CLI giả; không DB
+    zc7_dau_cuoi: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs"   # tin-hieu-lan-thu E2, E7 — script nhịp tim thật gọi máy chủ thu thật trên thư mục tạm
+    zc7_dot_bien: "node _acceptance/tin-hieu-lan-thu/probes/dot-bien.mjs"   # tin-hieu-lan-thu E3 — tám bản phá trên bản chép
+    zc7_nhip_cu: "node scripts/l6d-down-keo-dai-ly-do/acceptance.mjs"   # tin-hieu-lan-thu E6 — bộ nghiệm thu cũ của script nhịp tim
+    zc7_pham_vi: "node _acceptance/tin-hieu-lan-thu/probes/pham-vi.mjs"   # tin-hieu-lan-thu E8 — tệp đổi trong ranh giới
+    zc7_collector: "cd collector && npm run check && npm test"   # tin-hieu-lan-thu E9 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng

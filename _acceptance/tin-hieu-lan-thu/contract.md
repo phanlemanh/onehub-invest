@@ -1,0 +1,84 @@
+---
+schema_version: 1
+feature: Máy thu ghi mốc lần thu gần nhất của S03 và S05 ra một tệp trên đĩa, kể cả lần kiểm không có bài mới, để phân biệt «nguồn vẫn đang được kiểm mà không có bài» với «bộ thu đã đứng»
+slug: tin-hieu-lan-thu
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli]
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-21T16:41:21Z
+approved_by:
+approved_at:
+---
+
+# Acceptance Contract: tin-hieu-lan-thu
+
+## Context
+
+Thước độ tươi của S03 và S05 hôm nay đo theo bài mới nhất, nên một đêm vắng bài trông giống hệt một bộ thu đã đứng. Việc này
+cho máy chủ thu (cổng 9210, chỉ nghe trên máy này) ghi thêm một tệp cho mỗi nguồn, có hai mốc tách nhau: lần kiểm gần nhất và
+lần gần nhất có tin mới. Lần kiểm không có bài đến từ hai đường: lô gửi lên toàn tin trùng, và một lời gọi rỗng mà script nhịp
+tim S03 (chạy 15 phút một lần) gửi khi mọi tài khoản thu đang nối. Hàng này chỉ ghi tín hiệu; bên đọc (thước độ tươi, trang
+Ops) là hàng ON17.
+
+Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `claudedp-1712-6` và ba lần mở lại của nó. Mã do phiên ZV
+(làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @102acaf17b1606552d9745c133e7034e0888e2cc.
+
+## Criteria
+
+- AC-1: Given máy chủ thu nhận một lô hợp lệ có tin mới của S03 hoặc S05, When lô được nhận, Then tệp
+  `lan-thu-gan-nhat__<mã nguồn>.json` trong thư mục trạng thái có mốc lần kiểm, số tin mới, số tin trùng của lô, và giờ có tin
+  bằng đúng mốc ấy; hai nguồn ghi hai tệp riêng, không đè nhau.
+- AC-2: Given nguồn đã có một lô có tin, When tới một lần kiểm không có bài mới (gửi lại đúng lô ấy, hoặc một lô rỗng),
+  Then mốc lần kiểm lớn hơn hẳn mốc trước, còn số tin và giờ của lần có tin gần nhất giữ nguyên; lô rỗng không thêm tin vào bộ
+  đệm và không sinh bản thu nào.
+- AC-3: Given một lô của bộ gửi ngoài danh sách theo dõi, hoặc lô rỗng thiếu tên bộ gửi hay tên nhóm, When gửi lên,
+  Then trường hợp đầu được nhận mà không ghi tệp tín hiệu nào, trường hợp sau bị từ chối (400); tệp tín hiệu mang khuôn lạ thì
+  bộ đọc trả «chưa có», không ném lỗi.
+- AC-4: Given script nhịp tim S03 chạy trọn vẹn trên HOME tạm, When mọi tài khoản đang nối, Then nó gửi đúng một lời gọi rỗng
+  tới máy chủ thu; khi mất nối thì không gửi; khi máy chủ thu tắt thì im lặng; cả ba ca vẫn thoát 0 và ghi dòng nhịp như
+  trước. Bộ nghiệm thu cũ của script này (hồ sơ `l6d-down-keo-dai-ly-do`) vẫn 26/26.
+- AC-5: Given DATA-CONTRACT, When so với tệp mà máy chủ thật ghi ra, Then ví dụ trong hợp đồng có đúng sáu trường của tệp, đúng
+  phiên bản khuôn 2 và đúng tên tệp; khuôn bản thu thô không đổi.
+- AC-6: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tám tệp của làn thu; mã
+  mới không chạm bảng `stg_*` hay DB, không gọi lệnh gửi tin hay lệnh nhóm nào của gateway, địa chỉ gọi mặc định chỉ là máy
+  này; không chạm `collector/openclaw/`, plist hay migration. Trọn bộ test của `collector/` xanh, từ 318 ca.
+
+## Coverage
+
+Hai trục: loại lần kiểm × điều gì đổi trong tệp. Bộ gửi thật chỉ có hai (S03 qua hook, S05 qua bộ thu Facebook).
+
+| Lần kiểm | Mốc kiểm | Số tin, giờ có tin | Đo ở |
+|---|---|---|---|
+| Lô có tin mới | nhích | thay mới | AC-1 |
+| Lô toàn tin trùng | nhích | giữ | AC-2 |
+| Lô rỗng từ nhịp tim, mọi tài khoản nối | nhích | giữ | AC-2, AC-4 |
+| Nhịp tim lúc mất nối | đứng yên | giữ | AC-4 |
+| Nhịp tim lúc máy chủ thu tắt | đứng yên | giữ | AC-4 |
+| Bộ gửi lạ | không có tệp | không có tệp | AC-3 |
+| Lô rỗng thiếu trường | không có tệp | không có tệp | AC-3 |
+| Lần đầu, chưa từng có tin | nhích | số 0, giờ trống | AC-1, AC-2 |
+
+Ai đọc đầu ra này phía sau: chưa có bên nào; ON17 (thước độ tươi theo lần thu) sẽ đọc.
+
+Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quyết định).
+
+## Out of scope
+
+- Bên đọc tín hiệu (thước độ tươi, cảnh báo, trang Ops): hàng ON17.
+- S05 gửi lời gọi rỗng khi một lượt ra 0 bài: thuộc tệp bộ thu Facebook, làm ở BT13. S05 đang tạm dừng.
+- Các nguồn khác (S01, S02, S06…): đã có bản thu mỗi lượt nên không cần mốc này.
+- Dựng lại `collector/dist` và khởi động lại máy chủ thu: cần lời Mạnh riêng, xem `trien-khai.md`.
+
+## Notes
+
+- «Lần kiểm» của S03 nghĩa là mọi tài khoản thu đang nối tại nhịp tim, không phải «đã đọc hết các nhóm»: tài khoản nối mà hook
+  không đẩy tin thì mốc vẫn nhích. Ca «nối mà im» do lớp cảnh báo im lặng 24 giờ có sẵn trong script bắt; bên đọc ON17 phải đọc
+  cả hai mốc.
+- Ca test «lô toàn trùng» của làn ZCode so mốc bằng «lớn hơn hoặc bằng», nên bỏ hẳn việc ghi mốc mà ca ấy vẫn xanh (bản phá
+  `chi-ghi-khi-co-tin` lộ ra lúc dựng hồ sơ). Phép đầu-cuối của hồ sơ đo «lớn hơn hẳn» và bắt được bản phá ấy.
+- Lời gọi của nhịp tim để khoá của máy chủ thu trong tham số `curl`, nên tiến trình cùng máy đọc được trong lúc gọi (tối đa 8
+  giây mỗi 15 phút). Máy một người dùng, khoá chỉ dùng được trên máy này.
+- Số trên màn: hàng nền, chưa màn nào đọc. Đo sau triển khai: tệp tín hiệu S03 có mốc cách hiện tại không quá 16 phút, kể cả
+  lúc không có bài mới.
