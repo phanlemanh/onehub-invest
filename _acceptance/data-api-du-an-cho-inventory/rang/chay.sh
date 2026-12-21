@@ -21,5 +21,10 @@ case "$CHE_DO" in
   vong-doi) chay_ca '^PB41-vong-doi/' 7 pipeline/lam-tuoi-so-du-an.test.mjs ;;
   gio-doi)  chay_ca '^PB41-gio-doi/' 5 pipeline/lam-tuoi-so-du-an.test.mjs ;;
   ten-khac) chay_ca '^PB41-ten-khac/' 4 pipeline/lam-tuoi-so-du-an.test.mjs ;;
+  so-du-an-db)
+    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41a --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-db trong; fi
+    chay_ca '^PB41-so-du-an-db/' 10 pipeline/tests/so-du-an.itest.mjs ;;
+  so-du-an-that)
+    exec bash db/db-thu.sh oneinvest_suite_pb41b --chay node pipeline/scripts/dem-so-du-an.mjs --ap ;;
   *) echo "chay.sh: chế độ lạ «${CHE_DO}»" >&2; exit 2 ;;
 esac

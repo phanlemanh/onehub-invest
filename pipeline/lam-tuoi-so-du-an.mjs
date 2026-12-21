@@ -2,8 +2,18 @@
 // lam-tuoi-so-du-an.mjs — PB41 data-api-du-an-cho-inventory: sổ dự án công khai của máy thu (danh_ba_so_du_an).
 // Mỗi dự án từng công bố một dòng, không bao giờ xoá; dòng nào đổi thì nhận giờ của lượt làm tươi. Thiết kế:
 // docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md.
-// `tinhSoDuAn` là hàm thuần: vào là sổ cũ và danh bạ hiện tại, ra là sổ mới. Mọi phép đọc, ghi DB nằm ngoài nó.
+// `tinhSoDuAn` là hàm thuần: vào là sổ cũ và danh bạ hiện tại, ra là sổ mới. Mọi phép đọc, ghi DB nằm ngoài nó (`lamTuoiSoDuAn`).
+//   node pipeline/lam-tuoi-so-du-an.mjs --neu-cu <giây> [--them-ma <tệp JSON> …] [--cho-phep-roi <số>]
+// Mỗi kết cục in đúng một dòng. Thoát 0: đã làm tươi · chưa áp 180 · sổ còn non · đang có lượt khác. Thoát 1: phanh, lỗi. Đối số sai: 2.
+// `pg` nạp trong main() từ app/: job data-api của CI import tệp này mà không cài phụ thuộc của pipeline/.
+import { readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
 import { findSourceNames } from "./lib/mask-source-names.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+
+const TEN = "lam-tuoi-so-du-an";
 
 /** Khoá của /v1/projects (data-api/src/contract/project.ts) → cột sổ. `tinh`: đổi là đóng giờ mới; `khongTinh`: có ngày riêng. */
 export const NHOM_TRUONG = {
@@ -139,3 +149,137 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
   });
   return { dong, doi, roi, phanh: null };
 }
+
+// ── Đọc danh bạ, ghi sổ ─────────────────────────────────────────────────────────────────────────────────────────────
+const so = (x) => (x === null || x === undefined ? null : Number(x));
+const COT_GHI = ["project_node_id", ...COT_TINH, "modified_at", "ten_cu"];
+
+/** Mọi đầu vào của tinhSoDuAn từ DB, đọc trong giao dịch đang mở của `client`. */
+async function docDauVao(client) {
+  const doc = async (sql) => (await client.query(sql)).rows;
+  const theo = (rows) => new Map(rows.map(({ id, ...d }) => [id, d]));
+  const soCu = (await doc("SELECT * FROM danh_ba_so_du_an")).map(({ lan_dau: _lan, ...d }) => ({
+    ...d, project_node_id: so(d.project_node_id), merged_into: so(d.merged_into) }));
+  const nut = await doc(`SELECT id::int AS id, node_type, parent_id::int AS parent_id, name, slug, aliases, area_ids, catalog_tier,
+      COALESCE((meta ->> 'nghi')::boolean, false) AS nghi, (meta -> 'noi' ->> 've_nut')::int AS ve_nut FROM asset_nodes`);
+  const hoSo = theo(await doc(`SELECT project_node_id::int AS id, ward_area_id, subzone_count::int AS subzone_count, investor, legal_status,
+      project_scale, development_status, sales_status FROM project_public_profiles`));
+  // Toà thuộc dự án khi nút vùng của nó là chính dự án hoặc phân khu con trực tiếp. Căn đếm từ units: bản chiếu registry_units
+  // chậm tới một ngày so với danh bạ.
+  const toa = theo(await doc(`WITH c AS (SELECT building_key, count(*) AS n FROM units WHERE status = 'active' GROUP BY 1)
+    SELECT (CASE n.node_type WHEN 'project' THEN n.id ELSE n.parent_id END)::int AS id, count(*)::int AS building_count,
+           COALESCE(sum(c.n), 0)::int AS unit_count, array_agg(DISTINCT rb.iso_region ORDER BY rb.iso_region) AS iso
+      FROM registry_buildings rb JOIN asset_nodes n ON n.id = rb.region_node_id LEFT JOIN c ON c.building_key = rb.building_key
+     WHERE n.node_type = 'project' OR (n.node_type = 'subzone' AND n.parent_id IS NOT NULL) GROUP BY 1`));
+  const khu = theo(await doc(`SELECT a.id, a.name, a.region_type, i.iso_region AS iso FROM areas a LEFT JOIN areas m ON m.id = a.parent_id
+      LEFT JOIN iso_regions i ON i.admin_code = CASE WHEN a.region_type = 'market' THEN a.admin_code ELSE m.admin_code END`));
+  // Cùng tập so của bước soát trước khi gửi (sync-cloud soatBanChieu): mã nguyên dạng và mã bỏ tiền tố du_an/.
+  const maNguon = new Set((await doc(`SELECT DISTINCT upper(btrim(v.x)) AS ma FROM registry_aliases a
+      CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
+     WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(v.x) <> ''`)).map((r) => r.ma));
+  const tenNguon = await docSourceNameEntries(client);
+  if (!tenNguon.length) throw new Error("không có từ điển tên nguồn (source_registry) — không lọc được tên khác, không ghi");
+  return { soCu, nut, hoSo, toa, khu, maNguon, tenNguon };
+}
+
+/**
+ * Làm tươi sổ khi lượt cuối cũ hơn `neuCuGiay`. `client` là pg.Client đã kết nối tới DB máy thu. Một giao dịch: đọc một snapshot,
+ * ghi đúng các dòng đổi; phanh hay lỗi thì sổ giữ nguyên.
+ * @returns {Promise<{ket: "chua-ap"|"con-non"|"dang-chay"|"phanh"|"da-lam-tuoi", soDong?: number, soDoi?: number, giay?: number}>}
+ */
+export async function lamTuoiSoDuAn({ client, neuCuGiay, themMa = [], choPhepRoi = null, log = console.log }) {
+  const { rows: [h] } = await client.query(
+    "SELECT to_regclass('danh_ba_so_du_an') IS NOT NULL AND to_regclass('danh_ba_so_du_an_phien') IS NOT NULL AS co");
+  if (!h.co) {
+    log(`${TEN}: bỏ qua — máy thu chưa áp db/migrations/180`);
+    return { ket: "chua-ap" };
+  }
+  const { rows: [p] } = await client.query("SELECT extract(epoch FROM now() - lam_luc)::float8 AS tuoi FROM danh_ba_so_du_an_phien");
+  if (p && p.tuoi < neuCuGiay) {
+    log(`${TEN}: còn non (${(p.tuoi / 3600).toFixed(1)} giờ < ${(neuCuGiay / 3600).toFixed(1)} giờ)`);
+    return { ket: "con-non" };
+  }
+  const batDau = performance.now();
+  await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+  let xong = false;
+  try {
+    const { rows: [k] } = await client.query("SELECT pg_try_advisory_xact_lock(hashtext('lam_tuoi_so_du_an')) AS duoc, now() AS luc");
+    if (!k.duoc) {
+      log(`${TEN}: bỏ qua — đang có lượt làm tươi khác`);
+      return { ket: "dang-chay" };
+    }
+    const kq = tinhSoDuAn({ ...await docDauVao(client), themMa, choPhepRoi, luc: k.luc });
+    if (kq.phanh) {
+      log(`${TEN}: ${kq.phanh}${kq.roi ? ` dự án thôi hoạt động trong một lượt — không ghi; đã duyệt đợt gộp này thì chạy lại với --cho-phep-roi ${kq.roi}` : " — không ghi"}`);
+      return { ket: "phanh" };
+    }
+    const doi = new Set(kq.doi);
+    if (doi.size) {
+      const cot = COT_GHI.join(", ");
+      await client.query(`INSERT INTO danh_ba_so_du_an (${cot}) SELECT ${cot} FROM jsonb_populate_recordset(NULL::danh_ba_so_du_an, $1::jsonb)
+        ON CONFLICT (project_node_id) DO UPDATE SET ${COT_GHI.slice(1).map((c) => `${c} = EXCLUDED.${c}`).join(", ")}`,
+      [JSON.stringify(kq.dong.filter((d) => doi.has(d.project_node_id)))]);
+    }
+    await client.query(`INSERT INTO danh_ba_so_du_an_phien (lam_luc, so_dong, so_doi) VALUES ($1, $2, $3)
+      ON CONFLICT (mot_dong) DO UPDATE SET lam_luc = EXCLUDED.lam_luc, so_dong = EXCLUDED.so_dong, so_doi = EXCLUDED.so_doi`,
+    [k.luc, kq.dong.length, doi.size]);
+    await client.query("COMMIT");
+    xong = true;
+    const giay = Number(((performance.now() - batDau) / 1000).toFixed(1));
+    log(`${TEN}: xong ${giay} s · ${kq.dong.length} dự án · ${doi.size} dòng đổi`);
+    return { ket: "da-lam-tuoi", soDong: kq.dong.length, soDoi: doi.size, giay };
+  } finally {
+    if (!xong) await client.query("ROLLBACK").catch(() => {});
+  }
+}
+
+/** Đọc đối số dòng lệnh; thiếu, sai hay lạ thì trả null. */
+export function docDoiSo(argv) {
+  const kq = { neuCuGiay: null, tepMa: [], choPhepRoi: null };
+  for (let i = 0; i < argv.length; i += 2) {
+    const [co, gt] = [argv[i], argv[i + 1] ?? ""];
+    if (co === "--neu-cu" && /^[0-9]+$/.test(gt)) kq.neuCuGiay = Number(gt);
+    else if (co === "--them-ma" && gt && !gt.startsWith("--")) kq.tepMa.push(gt);
+    else if (co === "--cho-phep-roi" && /^[0-9]+$/.test(gt)) kq.choPhepRoi = Number(gt);
+    else return null;
+  }
+  return kq.neuCuGiay === null ? null : kq;
+}
+
+/** Mã dự án từ các tệp --them-ma: mỗi tệp một mảng JSON các số nguyên dương. */
+export function docTepMa(cacTep) {
+  return [...new Set(cacTep.flatMap((tep) => {
+    let ma = null;
+    try { ma = JSON.parse(readFileSync(tep, "utf8")); } catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+    if (!Array.isArray(ma) || !ma.every((x) => Number.isSafeInteger(x) && x > 0)) throw new Error(`${tep}: phải là mảng JSON các số nguyên dương`);
+    return ma;
+  }))];
+}
+
+async function main() {
+  const doiSo = docDoiSo(process.argv.slice(2));
+  if (!doiSo) {
+    console.error(`${TEN}: dùng --neu-cu <giây> [--them-ma <tệp JSON> …] [--cho-phep-roi <số>]`);
+    process.exit(2);
+  }
+  let themMa;
+  try { themMa = docTepMa(doiSo.tepMa); } catch (e) {
+    console.error(`${TEN}: ${e.message}`);
+    process.exit(2);
+  }
+  const pg = createRequire(new URL("../app/package.json", import.meta.url))("pg");
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  try {
+    await client.connect();
+    await client.query("SET statement_timeout = '10min'");
+    const { ket } = await lamTuoiSoDuAn({ client, neuCuGiay: doiSo.neuCuGiay, themMa, choPhepRoi: doiSo.choPhepRoi });
+    if (ket === "phanh") process.exitCode = 1;
+  } catch (e) {
+    console.error(`${TEN}: lỗi — ${e?.message ?? e}`);
+    process.exitCode = 1;
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

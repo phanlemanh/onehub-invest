@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 
 import { PROJECT_KEYS } from "../data-api/src/contract/project.ts";
-import { NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
+import { docDoiSo, docTepMa, NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 
 const TEP = fileURLToPath(new URL("./lam-tuoi-so-du-an.mjs", import.meta.url));
@@ -252,4 +252,23 @@ test("PB41-ten-khac/hoa-thuong-dau: đổi hoa thường không sinh tên cũ; h
   const luot = (soCu, name, aliases = []) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name, aliases })], hoSo: coHoSo(1), luc: T1 })).dong;
   assert.deepEqual(luot(luot([], "Sunrise City"), "SUNRISE CITY")[0].alternate_names, []);
   assert.equal(luot([], "Sunrise City", ["Đảo Sen", "dao sen"])[0].alternate_names.length, 1);
+});
+
+test("PB41-doi-so/doc: đủ cờ, thiếu cờ, cờ lạ, số sai", () => {
+  assert.deepEqual(docDoiSo(["--neu-cu", "21600"]), { neuCuGiay: 21600, tepMa: [], choPhepRoi: null });
+  assert.deepEqual(docDoiSo(["--neu-cu", "0", "--them-ma", "a.json", "--them-ma", "b.json", "--cho-phep-roi", "21"]),
+    { neuCuGiay: 0, tepMa: ["a.json", "b.json"], choPhepRoi: 21 });
+  for (const sai of [[], ["--neu-cu"], ["--neu-cu", "-1"], ["--neu-cu", "0", "--them-ma"], ["--neu-cu", "0", "--them-ma", "--cho-phep-roi"],
+    ["--neu-cu", "0", "--cho-phep-roi", "x"], ["--neu-cu", "0", "--la"], ["--neu-cu", "0", "du-thua"]]) assert.equal(docDoiSo(sai), null, sai.join(" "));
+});
+
+test("PB41-doi-so/tep-ma: mảng số nguyên dương, gộp nhiều tệp, bỏ trùng; sai khuôn thì ném", () => {
+  const thu = mkdtempSync(path.join(tmpdir(), "pb41-ma-"));
+  try {
+    const tep = (ten, chu) => { const p = path.join(thu, ten); writeFileSync(p, chu); return p; };
+    assert.deepEqual(docTepMa([tep("a", "[3, 1]"), tep("b", "[1, 7]")]), [3, 1, 7]);
+    for (const [i, chu] of ['["1"]', "[1.5]", "[0]", "{}", "khong-phai-json"].entries()) {
+      assert.throws(() => docTepMa([tep(`s${i}`, chu)]), /mảng JSON các số nguyên/, chu);
+    }
+  } finally { rmSync(thu, { recursive: true, force: true }); }
 });
