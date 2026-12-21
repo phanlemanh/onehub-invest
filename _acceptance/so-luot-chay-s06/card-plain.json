@@ -19,11 +19,11 @@
   },
   {
    "id": "AC-5",
-   "p": "Sẽ nói rõ từng lượt: xong, hỏng ở bước nào, bị cắt giữa chừng, hay đang chạy."
+   "p": "Sẽ nói rõ từng lượt: xong đủ bước, hỏng ở bước nào, thiếu bước, hay đang chạy. Lượt bị giết hiện là thiếu bước sau 2 giờ."
   },
   {
    "id": "AC-6",
-   "p": "Sẽ báo người qua bộ cảnh báo đang có khi việc nạp hỏng; mỗi dòng nhật ký lỗi chỉ báo một lần."
+   "p": "Sẽ ghi rõ vào nhật ký khi việc nạp hỏng, mỗi dòng nhật ký lỗi chỉ ghi một lần. Chưa báo tới người."
   },
   {
    "id": "AC-8",
@@ -57,10 +57,14 @@
   },
   {
    "id": "OOS-5",
-   "p": "Sẽ KHÔNG đổi con số 0% trong bảng sáu số của khung ba tầng; BT6 đổi khi phủ đủ mọi lượt."
+   "p": "Sẽ KHÔNG báo người khi việc nạp hỏng: kênh báo đang tắt cho mọi lượt chạy tới khi VH5 dọn báo động giả xong. Tới lúc đó phải mở nhật ký mới biết."
   },
   {
    "id": "OOS-6",
+   "p": "Sẽ KHÔNG đổi con số 0% trong bảng sáu số của khung ba tầng; số ấy chỉ đổi khi BT6 sổ lượt chạy mọi job xong."
+  },
+  {
+   "id": "OOS-7",
    "p": "Sẽ KHÔNG tự cài lịch hay tự áp lên máy thu; đó là bước triển khai sau khi gộp."
   }
  ],
@@ -85,7 +89,7 @@
  "gap_probe_plain": [
   {
    "i": 0,
-   "p": "Chưa có bằng chứng bộ cảnh báo sẽ thấy khi việc nạp hỏng. Đã kiểm trong mã: nó tự tìm mọi lịch đã cài trên máy. Thêm phép đo đi trọn từ lịch tới lời báo."
+   "p": "Chưa có bằng chứng bộ cảnh báo thấy được khi việc nạp hỏng. Đã kiểm: nó đọc được dòng hỏng của mọi lịch đã cài. Phần báo tới người xem dòng nặng thứ hai."
   },
   {
    "i": 1,
@@ -101,7 +105,43 @@
   },
   {
    "i": 4,
-   "p": "Câu hỏi mẫu bỏ sót lượt bị giết giữa chừng. Đã thêm trạng thái «bị cắt» và đưa vào câu hỏi mẫu."
+   "p": "Câu hỏi mẫu bỏ sót lượt bị giết giữa chừng. Đã thêm trạng thái «thiếu bước» và đưa vào câu hỏi mẫu."
+  },
+  {
+   "i": 5,
+   "p": "Lượt soát lại: thẻ trước hứa «sẽ báo người», nhưng kênh báo đang tắt cho mọi lượt chạy. Đã bỏ lời hứa và ghi rõ ở phần sẽ không làm."
+  },
+  {
+   "i": 6,
+   "p": "Lượt soát lại: phép đo «không đổi lượt chạy nào» sẽ báo sai khi nhánh nhận ZC29. Đã đổi điểm bắt đầu đo."
+  },
+  {
+   "i": 7,
+   "p": "Lượt soát lại: lượt mất dòng của một bước ở giữa sẽ hiện là xong. Đã đổi: chỉ gọi là xong khi đủ mọi bước."
+  },
+  {
+   "i": 8,
+   "p": "Lượt soát lại: phép đo có thể chạy trên bản mã cũ. Đã buộc ghi lại sau mỗi lần sửa."
+  },
+  {
+   "i": 9,
+   "p": "Lượt soát lại: nếu lượt chạy có thêm bước mới ở đầu mà chưa khai, dòng ấy bị ghi nhầm sang lượt trước. Đã cho bộ kiểm tự động chặn trước khi gộp."
+  },
+  {
+   "i": 10,
+   "p": "Lượt soát lại: hai dòng hỏng giống hệt nhau bị tính là một. Đã sửa cách nhận dạng."
+  },
+  {
+   "i": 11,
+   "p": "Lượt soát lại: lệnh kiểm có thể in 100% dù thiếu một dòng bị dính. Đã ghi rõ cách đếm và thêm ca đo."
+  },
+  {
+   "i": 12,
+   "p": "Lượt soát lại: khi nhật ký vắng hay chưa có bảng, lỗi lặp lại mỗi 15 phút. Chưa xử, chuyển cho VH5 vì hôm nay kênh báo đang tắt."
+  },
+  {
+   "i": 13,
+   "p": "Lượt soát lại: lượt sáng bị giết vẫn hiện «đang chạy» tới chiều. Đã đổi: quá 2 giờ thì hiện là thiếu bước."
   }
  ]
 }

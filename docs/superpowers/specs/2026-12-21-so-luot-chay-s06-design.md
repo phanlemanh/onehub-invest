@@ -48,7 +48,8 @@ không phải dữ liệu tin hay căn, nên không có trường RESO tương �
 | `line_hash`, `repeat_no` | khoá chống trùng, §3.3 |
 | `loaded_at` | giờ nạp |
 
-`job_step_rejects` giữ mỗi dòng ghim không đọc được một lần: tên log, băm dòng, 120 ký tự đầu, giờ thấy lần đầu.
+`job_step_rejects` giữ mỗi dòng ghim không đọc được một lần: job, tên log, 120 ký tự đầu, giờ thấy lần đầu, cùng khoá (`job`,
+`line_hash`, `repeat_no`) như bảng chính, nên hai dòng cụt giống hệt nhau là hai dòng.
 
 View `job_runs` cho một dòng mỗi lượt: `job`, `source_code`, `run_key`, giờ bắt đầu và kết thúc, số bước, `status`, `failed_step`,
 `failed_exit_code`, `last_step`. Bước hỏng là bước hỏng ĐẦU TIÊN, cùng luật với `JOB_RC` của tệp bọc.
@@ -56,11 +57,15 @@ View `job_runs` cho một dòng mỗi lượt: `job`, `source_code`, `run_key`, 
 | `status` | Khi nào |
 |---|---|
 | `failed` | có bước mã khác 0 (kể cả khi lượt còn bị cắt sau đó) |
-| `ok` | không bước nào hỏng, đã tới bước cuối |
-| `interrupted` | không bước nào hỏng, chưa tới bước cuối, và job ấy đã có lượt sau |
-| `open` | như trên nhưng là lượt mới nhất: đang chạy, hoặc vừa chết mà chưa có lượt sau |
+| `ok` | không bước nào hỏng, và số bước đã khai có mặt bằng `steps_expected` |
+| `incomplete` | không bước nào hỏng nhưng thiếu bước, và job ấy đã có lượt sau hoặc bước cuối xong quá 2 giờ |
+| `open` | thiếu bước, là lượt mới nhất, bước cuối xong chưa quá 2 giờ (hoặc dòng cũ không có giờ): coi là đang chạy |
 
-Câu «lượt nào hỏng ở bước nào»: `SELECT * FROM job_runs WHERE status IN ('failed', 'interrupted')`.
+Thiếu bước gồm cả lượt bị giết lẫn lượt mất một dòng ở giữa: không đủ bằng chứng thì không gọi là `ok`. Ngưỡng 2 giờ lấy từ log thật:
+trên 69 lượt, bước dài nhất 934 giây, cả chuỗi dài nhất 1.109 giây. Lượt 05:30 bị giết hiện `incomplete` trước 08:00, không phải chờ
+lượt 14:00.
+
+Câu «lượt nào hỏng ở bước nào»: `SELECT * FROM job_runs WHERE status IN ('failed', 'incomplete')`.
 
 ### 3.2 Bộ nạp `pipeline/so-luot-chay/`
 
@@ -68,7 +73,9 @@ Câu «lượt nào hỏng ở bước nào»: `SELECT * FROM job_runs WHERE sta
 - `doc.mjs` là hàm thuần: nội dung log vào, dòng đã tách ra.
 - `nap.mjs` đọc trọn tệp (chỉ mở để đọc), chèn bằng một giao dịch, `ON CONFLICT DO NOTHING`. `--thu` chạy trong ROLLBACK;
   `--kiem` so sổ với log (§3.5); `--log <tệp>` thay đường log.
-- `chay.sh` gọi `nap.mjs` qua `job_step so-luot-chay nap`, nên lượt nạp hỏng tự thành `JOB FAIL` và VH1 báo người, không thêm cơ chế.
+- `chay.sh` gọi `nap.mjs` qua `job_step so-luot-chay nap`, nên lượt nạp hỏng tự thành dòng `JOB FAIL` trong log. Bộ
+  cảnh báo VH1 đọc được dòng ấy nhưng CHƯA báo người: `JOB_BAT` ở `scripts/canh-bao-day.mjs` rỗng tới khi VH5 xong, job ngoài danh
+  sách chỉ thành dòng WARN trong nhật ký. BT5 không sửa tệp ấy; VH5 bật `so-luot-chay` cùng các job khác.
 
 Đọc trọn tệp mỗi lần: 1,4 MB. Không giữ dấu «đã đọc tới đâu», nên chết giữa chừng thì lượt kế nạp bù.
 
@@ -78,7 +85,9 @@ Câu «lượt nào hỏng ở bước nào»: `SELECT * FROM job_runs WHERE sta
   giờ gần như luôn khác nhau; dòng cũ giống hệt nhau qua nhiều ngày thì `repeat_no` tách chúng. Khoá không dựa vào vị trí, nên cắt hay
   thay log không sinh dòng trùng, và hai dòng cùng bước cùng giây khác mã là hai dòng.
 - **Lượt:** lượt đang mở là lượt của dòng nạp sau cùng của job, đọc từ sổ. Dòng mới mở lượt mới khi `step_no` không lớn hơn `step_no`
-  trước nó trong lượt đang mở; bước lạ nối vào lượt đang mở. Cắt log giữa một lượt không làm lượt ấy tách đôi.
+  trước nó trong lượt đang mở; bước lạ nối vào lượt đang mở. Cắt log giữa một lượt không làm lượt ấy tách đôi. Giới hạn: tệp bọc thêm
+  một bước ở ĐẦU chuỗi mà chưa khai thì dòng ấy bị nối nhầm vào lượt trước. CI chặn trước khi gộp: phép so chuỗi bước (AC-7) nằm ở
+  `pipeline/scripts/so-luot-chay-thuan.test.mjs`, tệp mà `npm test` của pipeline chạy.
 - `run_key` là giờ bắt đầu của bước đầu lượt (hoặc `log:<vị trí>` khi không có giờ), thêm `#2`, `#3` khi đã có lượt khác cùng giờ ấy.
 - Hai lượt nạp cùng lúc xếp hàng bằng khoá tư vấn trong giao dịch.
 
@@ -91,16 +100,18 @@ Giới hạn: log bị cắt đầu trong lúc job vẫn in dòng không giờ t
 |---|---|---|
 | Tệp log vắng, không đọc được | in tên tệp, không ghi | 2, mọi lượt tới khi có log |
 | Chưa áp migration | in «chưa áp <số>», không ghi | 2, mọi lượt tới khi áp |
-| Dòng chứa `JOB STEP [` của job đang nạp mà lệch khuôn | nạp phần còn lại, ghi vào `job_step_rejects`, in số dòng và 120 ký tự đầu | 3 ở lượt thấy lần đầu, các lượt sau 0 |
+| Dòng chứa `JOB STEP [<job>]` của job đang nạp, ở bất kỳ vị trí nào, mà cả dòng không khớp khuôn | nạp phần còn lại, ghi vào `job_step_rejects`, in số dòng và 120 ký tự đầu | 3 ở lượt thấy lần đầu, các lượt sau 0 |
 | Bước không có trong chuỗi đã khai | vẫn nạp, `step_no` trống, in tên bước | 3 ở lượt chèn dòng ấy, các lượt sau 0 |
 | Dòng cuối chưa có ký tự xuống dòng | bỏ qua, lượt sau nạp | 0 |
 
-Bộ nạp đọc trọn log mỗi 15 phút, nên lỗi cũ không được kêu lại: nếu kêu, một dòng hỏng thành 96 cảnh báo mỗi ngày.
+Bộ nạp đọc trọn log mỗi 15 phút, nên lỗi cũ không được kêu lại: nếu kêu, một dòng hỏng thành 96 cảnh báo mỗi ngày. Hai ca mã 2 vẫn ghi
+`JOB FAIL` mỗi lượt vì lỗi còn nguyên; khi VH5 bật job này, issue có thể mở rồi đóng lặp theo nhịp 15 phút. Chuyển cho VH5 xử.
 
 ### 3.5 Kiểm 100%
 
-`nap.mjs --kiem` tách dòng ghim của job trong log bằng phép đếm riêng (theo tiền tố, không gọi `doc.mjs`), so với sổ theo nội dung dòng
-và số lần xuất hiện. Lệnh in ba số: dòng trong log, dòng có trong sổ (kèm phần trăm), dòng đã ghi là không đọc được. Thoát 0 khi mọi
+`nap.mjs --kiem` đếm mọi dòng chứa `JOB STEP [<job>]` ở bất kỳ vị trí nào, trừ dòng cuối chưa xuống dòng, bằng phép đếm riêng (không
+gọi `doc.mjs`), so với hai bảng theo nội dung dòng và số lần xuất hiện. Hồ sơ áp gọi bộ nạp ngay trước lệnh này, để dòng vừa in không
+thành báo thiếu oan. Lệnh in ba số: dòng trong log, dòng có trong sổ (kèm phần trăm), dòng đã ghi là không đọc được. Thoát 0 khi mọi
 dòng thuộc một trong hai nhóm sau; dòng không thuộc nhóm nào thì đỏ và được gọi tên. Phần trăm chỉ tính dòng trong sổ, nên dòng không
 đọc được luôn kéo số xuống dưới 100. Đếm cả tệp chứ không chỉ 7 ngày: dòng trước ZC29 không có giờ nên không cắt được theo ngày, và cả
 tệp bao trọn 7 ngày.
@@ -109,7 +120,7 @@ tệp bao trọn 7 ngày.
 
 Job không được đổi, nên bộ nạp cần nhịp riêng. Khuyến nghị một lịch launchd `com.oneinvest.so-luot-chay`, 15 phút một lần. AGENTS.md
 đòi lời riêng của Mạnh cho plist mới. Tệp mẫu nằm ở `pipeline/so-luot-chay/`, vì `pipeline/cron/` thuộc làn thu. VH1 tìm log qua mọi plist `com.oneinvest.*` ở cả
-`~/Library/LaunchAgents` lẫn `pipeline/cron/`, nên lịch đã cài là được canh dù mẫu không nằm ở `pipeline/cron/`. Cài đặt là bước
+`~/Library/LaunchAgents` lẫn `pipeline/cron/`, nên dòng hỏng của lịch đã cài được đọc dù mẫu không nằm ở `pipeline/cron/` (báo người thì chờ VH5, §3.2). Cài đặt là bước
 triển khai sau gộp, do phiên ZV làm (launchd chỉ ZV chạm).
 
 ## 4. Bảng phủ ca
@@ -120,15 +131,18 @@ Cột «số thật» đếm từ `chotot.log`, 345 dòng, 69 lượt.
 |---|---|---|---|---|
 | Dạng dòng | cũ, không `luc` | 345 | AC-2 | `job_runs`, BT6b |
 | | mới, có `luc` | 0 (chờ ZC29) | AC-2 | `job_runs`, BT6b, BT24 |
-| | lệch khuôn, dính vào giữa dòng khác | 0 | AC-6 | VH1 |
+| | lệch khuôn, dính vào giữa dòng khác | 0 | AC-3, AC-6 | nhật ký VH1 |
+| | hai dòng lệch khuôn giống hệt nhau | 0 | AC-3, AC-6 | nhật ký VH1 |
 | | đang ghi dở, chưa xuống dòng | thoáng qua | AC-4 | không ai |
 | Kết cục bước | mã 0 | 345 | AC-2 | `job_runs` |
 | | mã khác 0 | 0 | AC-5 | BT6b, BT20 |
 | Kết cục lượt | đủ 5 bước, xanh | 69 | AC-5 | BT6b |
 | | hỏng một bước, chuỗi chạy tiếp | 0 | AC-5 | BT6b, BT20 |
 | | hỏng nhiều bước | 0 | AC-5 (bước đầu tiên) | BT6b, BT20 |
-| | cắt giữa chừng rồi lượt mới bắt đầu | 0 | AC-5 (`interrupted`) | BT6b, BT20 |
-| | đang chạy, hoặc vừa chết mà chưa có lượt sau | tối đa 1 | AC-5 (`open`) | BT6b |
+| | cắt giữa chừng rồi lượt mới bắt đầu | 0 | AC-5 (`incomplete`) | BT6b, BT20 |
+| | đang chạy | tối đa 1 | AC-5 (`open`) | BT6b |
+| | là lượt mới nhất và đã chết quá 2 giờ | 0 | AC-5 (`incomplete`) | BT6b, BT20 |
+| | mất dòng của một bước ở giữa, các bước khác xanh | 0 | AC-5 (`incomplete`) | BT6b, BT20 |
 | | hai lượt khởi cùng một giây | 0 | AC-5 | — |
 | | hỏng ở bước thu hay nạp tệp, trước `JOB STEP` đầu tiên | 0 từ 17/11 | ngoài phạm vi, vì hai bước ấy không in `JOB STEP` và job không được đổi | BT6 liệt tên |
 | Trạng thái log | nối thêm | mọi lượt | AC-4 | — |
@@ -158,8 +172,8 @@ SELECT code, status FROM source_registry WHERE code = 'S06';                    
 
 ## 6. Vùng tệp
 
-Trong hàng: `db/migrations/<số mới>`, `pipeline/so-luot-chay/**`. Khai thêm ở Cổng Phạm vi: `pipeline/scripts/so-luot-chay.test.mjs`
-(CI chạy theo glob này), `pipeline/test-nua.json` (một dòng), `pipeline/CLAUDE.md` (một dòng), `_acceptance/config.yaml` (khoá lệnh).
+Trong hàng: `db/migrations/<số mới>`, `pipeline/so-luot-chay/**`. Khai thêm ở Cổng Phạm vi: `pipeline/scripts/so-luot-chay.test.mjs` và
+`pipeline/scripts/so-luot-chay-thuan.test.mjs` (CI chạy theo glob này), `pipeline/test-nua.json` (hai dòng), `pipeline/CLAUDE.md` (một dòng), `_acceptance/config.yaml` (khoá lệnh).
 
 ## 7. Áp lên DB máy thu
 

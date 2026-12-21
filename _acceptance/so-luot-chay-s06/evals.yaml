@@ -1,7 +1,7 @@
 schema_version: 1
 feature_slug: so-luot-chay-s06
 # Ba khoá lệnh đặt ở bước viết mã (_acceptance/config.yaml):
-#   slc_thuan: node --test pipeline/so-luot-chay/doc.test.mjs                      (không DB)
+#   slc_thuan: node --test pipeline/scripts/so-luot-chay-thuan.test.mjs             (không DB, CI cũng chạy)
 #   slc_diff:  node _acceptance/so-luot-chay-s06/probes/diff-vong.mjs                (không DB, đọc git)
 #   slc_db:    bash db/db-thu.sh oneinvest_suite_slc --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay.test.mjs
 evals:
@@ -17,7 +17,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.slc_thuan
-    paths: ["pipeline/so-luot-chay/**", scripts/lib/job-step.sh]
+    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay-thuan.test.mjs, scripts/lib/job-step.sh]
     expected: "exit 0; ca SLC-AC-2 thuần: log sinh bằng cách source NGUYÊN scripts/lib/job-step.sh trong bash, chạy job_step thật cho bước mã 0, bước mã 7, bước ngủ 2 giây và một bước của job khác, cộng 5 dòng cũ chép nguyên văn từ log máy thu. Bộ đọc trả đúng số dòng của job; từng trường so với giá trị test biết trước (mã, giây) và với đồng hồ của test (luc nằm giữa giờ khởi và giờ xong); started_at = luc − giây; dòng cũ có hai giờ trống; dòng job khác không có mặt. Chiều đỏ cùng fixture: bộ đọc đột biến neo đuôi «nhanh [01]$» bỏ sót dòng có luc → đỏ ghim «SLC-AC-2 thiếu dòng có luc»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -34,7 +34,7 @@ evals:
     cmd: config:executors.test.slc_db
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay.test.mjs]
-    expected: "exit 0; ca SLC-AC-3, sáu ô viết trước: nạp rồi --kiem → thoát 0, hai số bằng nhau, 100%, 0 dòng không đọc được; xoá một dòng sổ → thoát 1, gọi tên đúng dòng ấy; log không có dòng ghim → thoát 1 «không có dòng JOB STEP nào để so», không in 100%; log có một dòng lệch khuôn đã nạp → thoát 0, phần trăm dưới 100, in 1 dòng không đọc được; log bị cắt đầu sau khi nạp → thoát 0, 100%; log chưa nạp gì → thoát 1. Phép đếm phía log độc lập: bản sao bộ nạp có doc.mjs đột biến bỏ mọi dòng mã khác 0, --kiem vẫn đỏ ghim «SLC-AC-3 sổ thiếu dòng»."
+    expected: "exit 0; ca SLC-AC-3, chín ô viết trước: nạp rồi --kiem → thoát 0, hai số bằng nhau, 100%, 0 dòng không đọc được; xoá một dòng sổ → thoát 1, gọi tên đúng dòng ấy; log không có dòng ghim → thoát 1 «không có dòng JOB STEP nào để so», không in 100%; log có một dòng lệch khuôn đã nạp → thoát 0, phần trăm dưới 100, in 1 dòng không đọc được; log bị cắt đầu sau khi nạp → thoát 0, 100%; log chưa nạp gì → thoát 1; dòng ghim dính sau một dòng dở của lệnh khác đã nạp → thoát 0, phần trăm dưới 100, in 1 dòng không đọc được; hai dòng cụt giống hệt nhau đã nạp → thoát 0, in 2 dòng không đọc được; dòng cuối chưa xuống dòng → không tính vào phép đếm, thoát 0. Phép đếm phía log độc lập: bản sao bộ nạp có doc.mjs đột biến bỏ mọi dòng mã khác 0, --kiem vẫn đỏ ghim «SLC-AC-3 sổ thiếu dòng»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-4
@@ -50,21 +50,21 @@ evals:
     cmd: config:executors.test.slc_db
     chay_rieng: true
     paths: ["db/migrations/**", "pipeline/so-luot-chay/**", scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay.test.mjs]
-    expected: "exit 0; ca SLC-AC-5: ma trận viết trước 8 lượt nối tiếp trong MỘT log do job_run thật sinh, KHÔNG sleep giữa các lượt nên nhiều lượt khởi cùng giây, mỗi lượt mang nhãn riêng ở thứ tự để đối chiếu: đủ 5 bước xanh; hỏng bước 1; hỏng bước 4 rồi bước 5 vẫn chạy; hỏng bước 2 (mã 3) và bước 5 (mã 9); hỏng bước 5; cắt sau bước 2; đủ 5 bước xanh; còn dở sau bước 3. job_runs trả đúng 8 dòng, đúng thứ tự, đúng status (ok, failed ×4, interrupted, ok, open), failed_step, failed_exit_code, last_step; lượt hỏng hai bước trả bước 2 mã 3. Chạy NGUYÊN VĂN câu ở mục Đường đo của contract.md (rút từ tệp) → đúng 5 lượt, không có hai lượt xanh và lượt còn dở. Nối thêm một lượt → lượt còn dở đổi thành interrupted. Cùng ma trận với dòng cũ không giờ → cùng kết luận. Chiều đỏ: bản sao bỏ hậu tố phân biệt hai lượt cùng giây → đỏ ghim «SLC-AC-5 hai lượt bị nhập làm một»."
+    expected: "exit 0; ca SLC-AC-5: ma trận viết trước 9 lượt nối tiếp trong MỘT log do job_run thật sinh, KHÔNG sleep giữa các lượt nên nhiều lượt khởi cùng giây, mỗi lượt mang nhãn riêng ở thứ tự để đối chiếu: đủ 5 bước xanh; hỏng bước 1; hỏng bước 4 rồi bước 5 vẫn chạy; hỏng bước 2 (mã 3) và bước 5 (mã 9); hỏng bước 5; cắt sau bước 2; đủ 5 bước xanh; mất dòng của bước 2 mà bước 1, 3, 4, 5 xanh; còn dở sau bước 3. job_runs trả đúng 9 dòng, đúng thứ tự, đúng status (ok, failed ×4, incomplete, ok, incomplete, open), failed_step, failed_exit_code, last_step; lượt hỏng hai bước trả bước 2 mã 3. Chạy NGUYÊN VĂN câu ở mục Đường đo của contract.md (rút từ tệp) → đúng 6 lượt, không có hai lượt xanh và lượt còn dở. Lùi ended_at của lượt còn dở về 2 giờ 1 phút trước → incomplete và vào câu đo; 1 giờ 59 phút → vẫn open. Nối thêm một lượt → lượt còn dở đổi thành incomplete. Cùng ma trận với dòng cũ không giờ → cùng kết luận. Chiều đỏ, hai bản sao: bỏ hậu tố phân biệt hai lượt cùng giây → đỏ ghim «SLC-AC-5 hai lượt bị nhập làm một»; view coi tới bước cuối là ok mà không đếm bước → đỏ ghim «SLC-AC-5 lượt thiếu bước hiện xanh»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-6
     executor: test
     cmd: config:executors.test.slc_db
     chay_rieng: true
-    paths: ["pipeline/so-luot-chay/**", "scripts/lib/canh-bao/**", scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay.test.mjs]
-    expected: "exit 0; ca SLC-AC-6, bốn ô, mỗi ô ghim mã thoát, thông điệp và số dòng sổ sau lượt: log vắng → 2, tên tệp, 0 dòng; schema chưa có bảng → 2, «chưa áp»; một dòng ghim cụt trường giữa hai dòng đúng → 3, số thứ tự dòng, 2 dòng vào sổ, 1 dòng job_step_rejects; bước lạ → 3, tên bước, dòng vẫn vào với step_no trống. Lượt hai trên cùng log: hai ô sau thoát 0, không in cảnh báo, số dòng hai bảng không đổi; thêm một dòng lỗi mới → lại thoát 3 và chỉ gọi tên dòng mới. Đối chứng dương: log sạch → 0. Xuyên tới bộ đẩy cảnh báo: thư mục nhà giả có Library/LaunchAgents chứa tệp mẫu lịch đã thay __ROOT__, chay.sh ghi vào đúng log lịch ấy khai; NGUON_MAC_DINH(goc, home) nhập từ scripts/lib/canh-bao/doc-nguon.mjs tự liệt kê log ấy (test không truyền đường log), và hàm đọc của bộ đẩy nhận dòng JOB FAIL [so-luot-chay] bước nap. Chiều đỏ: dời tệp lịch khỏi LaunchAgents → đỏ ghim «SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp»."
+    paths: ["pipeline/so-luot-chay/**", "scripts/lib/canh-bao/**", scripts/canh-bao-day.mjs, scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay.test.mjs]
+    expected: "exit 0; ca SLC-AC-6, bốn ô, mỗi ô ghim mã thoát, thông điệp và số dòng sổ sau lượt: log vắng → 2, tên tệp, 0 dòng; schema chưa có bảng → 2, «chưa áp»; một dòng ghim cụt trường giữa hai dòng đúng → 3, số thứ tự dòng, 2 dòng vào sổ, 1 dòng job_step_rejects; bước lạ → 3, tên bước, dòng vẫn vào với step_no trống. Lượt hai trên cùng log: hai ô sau thoát 0, không in cảnh báo, số dòng hai bảng không đổi; thêm một dòng lỗi mới → lại thoát 3 và chỉ gọi tên dòng mới; thêm một dòng cụt GIỐNG HỆT dòng cụt đã ghi → cũng thoát 3; một dòng ghim dính giữa dòng khác → 3 và vào job_step_rejects. Đối chứng dương: log sạch → 0. Xuyên tới bộ đẩy cảnh báo: thư mục nhà giả có Library/LaunchAgents chứa tệp mẫu lịch đã thay __ROOT__, chay.sh ghi vào đúng log lịch ấy khai; NGUON_MAC_DINH(goc, home) nhập từ scripts/lib/canh-bao/doc-nguon.mjs tự liệt kê log ấy (test không truyền đường log), hàm đọc nhận dòng JOB FAIL [so-luot-chay] bước nap, và lượt cảnh báo chạy ở chế độ thử với JOB_BAT đang có trong kho sinh đúng một dòng WARN gọi tên so-luot-chay, không mở việc nào (test đọc JOB_BAT từ mã: khi VH5 thêm job này thì ca đòi đúng một việc mở thay cho WARN). Chiều đỏ: dời tệp lịch khỏi LaunchAgents → đỏ ghim «SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-7
     executor: test
     cmd: config:executors.test.slc_thuan
-    paths: ["pipeline/so-luot-chay/**", scripts/chotot-daily.sh]
+    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay-thuan.test.mjs, scripts/chotot-daily.sh]
     expected: "exit 0; ca SLC-AC-7, phần đúng ở mọi cây, không đọc git: băm và mtime của tệp log trước và sau bộ đọc như nhau; dãy bước rút từ các dòng job_run chotot-daily của scripts/chotot-daily.sh bằng đúng chuỗi trong job.mjs, cùng thứ tự; bản sao tệp bọc thêm một bước → đỏ ghim «SLC-AC-7 chuỗi bước lệch tệp bọc»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
@@ -79,7 +79,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: config:executors.test.slc_thuan
-    paths: ["pipeline/so-luot-chay/**", "_acceptance/so-luot-chay-s06/ap-may-thu.md"]
+    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay-thuan.test.mjs, "_acceptance/so-luot-chay-s06/ap-may-thu.md"]
     expected: "exit 0; ca SLC-AC-9: tệp mẫu lịch đọc bằng bộ phân tích XML có nhãn com.oneinvest.so-luot-chay, StartInterval 900, ProgramArguments trỏ __ROOT__/pipeline/so-luot-chay/chay.sh là tệp có thật và chạy được, hai luồng ra cùng một tệp dưới __ROOT__/pipeline/logs/ khác mọi tệp log của plist trong pipeline/cron/; không tệp nào dưới pipeline/so-luot-chay/ gọi launchctl; ap-may-thu.md có năm mục (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau), không mục nào rỗng; bản sao bỏ một mục → đỏ ghim «SLC-AC-9 hồ sơ áp thiếu mục»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
@@ -87,5 +87,5 @@ evals:
     executor: script
     cmd: config:executors.script.slc_diff
     paths: ["_acceptance/so-luot-chay-s06/diff-vong.json", "_acceptance/so-luot-chay-s06/probes/diff-vong.mjs"]
-    expected: "exit 0; diff-vong.json ghi sha gốc và sha mã cuối của vòng, viết ở cuối bước mã. Lệnh chạy git diff --name-only giữa ĐÚNG hai sha ấy, không dùng HEAD hay origin/main, nên kết quả như nhau trên main và trên mọi nhánh sau. Không đường nào dưới scripts/, collector/, pipeline/cron/; danh sách không rỗng và có tệp migration mới (đối chứng dương). Sha vắng trong kho → thoát 2, không xanh. Chiều đỏ (--doi-chung): cùng hàm trên cặp sha của một commit cũ có sửa scripts/chotot-daily.sh → bắt được, ghim «SLC-AC-7 vòng đổi tệp job»."
+    expected: "exit 0; diff-vong.json ghi sha gốc và sha mã cuối của vòng; sha gốc = git merge-base origin/main <sha mã cuối>, tính lúc ghi, sau lần lấy main cuối; ghi lại sau MỖI bản sửa mã. Lệnh đòi sha gốc là tổ tiên của sha cuối. Lệnh chạy git diff --name-only giữa ĐÚNG hai sha ấy, không dùng HEAD hay origin/main, nên kết quả như nhau trên main và trên mọi nhánh sau. Không đường nào dưới scripts/, collector/, pipeline/cron/; danh sách không rỗng và có tệp migration mới (đối chứng dương). Sha vắng trong kho → thoát 2, không xanh. Kho giả có nhánh lấy main mang thay đổi scripts/ của hàng khác → xanh (thay đổi ấy nằm ở main, không phải của vòng). Chiều đỏ (--doi-chung): cùng hàm trên cặp sha của một commit cũ có sửa scripts/chotot-daily.sh → bắt được, ghim «SLC-AC-7 vòng đổi tệp job»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
