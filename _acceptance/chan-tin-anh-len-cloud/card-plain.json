@@ -1,0 +1,108 @@
+{
+ "feature_plain": "Tin mà máy đọc ra từ bài chỉ có ảnh ở lại máy thu trọn vẹn, kể cả ảnh của nó, đúng lời anh chốt 19/11.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ giữ ảnh đầu và dải diện tích của tin đọc từ ảnh ở máy thu, thay vì chép lên cloud cùng các tin khác."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ báo đỏ ngay ở bộ kiểm tự động khi ai đó thêm một bảng con của tin mà quên chặn tin đọc từ ảnh, và gọi đúng tên bảng."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ gỡ dòng của tin đọc từ ảnh đã lỡ nằm trên cloud ở lượt đồng bộ kế, giữ nguyên dòng của tin thường; tin có thêm bài chữ thì được lên lại."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ phát hiện cả bảng mới chưa ai khai là bảng con của tin."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ bỏ qua tin đọc từ ảnh khi dựng ảnh công khai: không tải tệp, không tốn lời gọi model."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ dừng lượt dựng ảnh khi máy không nhận ra được tin nào đọc từ ảnh, thay vì coi như không có."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ đo trên dữ liệu thật: số dòng của tin đọc từ ảnh được gửi đi từ 199 về 0, không mất dòng nào của tin thường; đo lại ngay trước khi gộp."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ dọn đúng 193 tệp ảnh chỉ thuộc tin đọc từ ảnh, có danh sách sao lưu trước (chỉ khi anh chọn xoá ở Hỏi-2)."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG tính tin đọc từ ảnh vào tỉ lệ «tin có ảnh», để con số ấy không tụt giả."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đọc hay ghi gì trên cloud trong lúc làm và chấm."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi lời 19/11: tin đọc từ ảnh vẫn không lên cổng Invest."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đưa toàn bộ bộ kiểm cũ của việc gắn căn vào lượt kiểm tự động, chỉ đưa phần canh tin đọc từ ảnh."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đụng số tổng hợp có tính tin đọc từ ảnh; lời 19/11 cho phép."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đụng nội dung bài và thẻ duyệt ở cổng Ops; phần ấy anh đã duyệt lên cloud 26/10."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ sáu bảng lên cloud có gắn mã tin: bốn bảng đã chặn từ trước, hai bảng còn hở được vá ở đây, và bảng thêm sau này có bộ kiểm canh."
+  },
+  {
+   "i": 1,
+   "p": "Đủ bốn cảnh của tin: đọc từ ảnh, tin thường, tin ảnh có thêm bài chữ, tin đã nghỉ."
+  },
+  {
+   "i": 2,
+   "p": "Đủ ba cảnh của máy: nhận ra được tin đọc từ ảnh, mất khả năng nhận ra thì dừng, và máy chưa có tính năng ấy thì chạy như cũ."
+  },
+  {
+   "i": 3,
+   "p": "Đủ ba nhóm tệp ảnh: 193 tệp chỉ của tin đọc từ ảnh, 6 tệp dùng chung, và tệp của tin thường."
+  },
+  {
+   "i": 4,
+   "p": "Đã tìm ai đọc các bảng này: API đọc ảnh, cổng Invest đọc dải diện tích; cả hai hỏi theo tin đang có trên cloud nên không thấy gì đổi. Điều này đọc từ mã, chưa thử trên cloud."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Chọn «giữ nguyên» ở Hỏi-1 từng làm hồ sơ tự mâu thuẫn. Đã sửa: có bảng nói hồ sơ đổi thế nào theo từng cách trả lời."
+  },
+  {
+   "i": 1,
+   "p": "Chưa có gì chứng rằng dòng đã nằm trên cloud thật sự bị gỡ. Đã sửa: kiểm trên một cloud giả có sẵn dòng, và xin luôn một lượt đếm chỉ đọc sau khi gộp."
+  },
+  {
+   "i": 2,
+   "p": "Hai câu hỏi cho anh nói điều suy ra như đã đo. Đã sửa: mỗi câu tách phần đo được và phần suy ra, kèm cách lùi."
+  },
+  {
+   "i": 3,
+   "p": "Bộ canh có thể sót bảng mới, và bộ canh cũ không ai chạy. Đã sửa: so đúng danh sách bảng, đưa vào lượt kiểm tự động."
+  },
+  {
+   "i": 4,
+   "p": "Lệnh dọn ảnh chưa kiểm dữ liệu còn sót ở máy thu. Đã sửa: đọc lại sau khi dọn, và thử ba bản lệnh cố tình hỏng."
+  }
+ ],
+ "scope_plain": "Vòng này chỉ vá chỗ hở, không mở thêm đường nào cho tin đọc từ ảnh."
+}

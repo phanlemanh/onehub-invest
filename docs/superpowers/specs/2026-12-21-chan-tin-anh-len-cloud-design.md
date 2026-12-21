@@ -40,8 +40,8 @@ Số đo trên bản chép DB máy thu ở M5 (dữ liệu tới 20/12 18:48Z, c
 1. **`IMAGE_ONLY_ROWS`** thêm `offer_area_band` (lọc theo `offer_id`) và `media_public` (lọc theo `resource_record_key`).
 2. **Phép soát thuần** trong `pipeline/sync-cloud.test.mjs` (đã nằm trong `npm test`, chạy ở CI, không cần DB): mọi bảng của `FILL` khai
    ở `CHILD_OF_LIVE` là con của `sale_offers` phải có mục lọc, và mục lọc phải so đúng cột con đã khai. Đối chứng cấy thiếu thì đỏ,
-   nêu tên bảng. Kèm một phép quét lược đồ trên DB của lượt: bảng của `FILL` có cột mang mã tin mà không khai là con thì đỏ — lớp này
-   bắt chỗ mà phép soát thuần không thấy.
+   nêu tên bảng. Kèm một phép quét lược đồ (`pipeline/scripts/tin-anh-luoc-do.test.mjs`, cũng trong `npm test`): tập bảng đồng bộ có cột
+   mang mã tin, tìm theo tên cột và theo khoá ngoại, phải bằng đúng tập đã khai — lớp này bắt bảng quên khai, thứ phép soát thuần không thấy.
 3. **`pipeline/anh-cong-khai.mjs`** bỏ qua tin ảnh, dùng chính `locTinAnh` và mệnh đề `IMAGE_ONLY_ROWS.sale_offers` của
    `sync-cloud.mjs`; không viết lại luật. Có sổ bài ảnh mà thiếu view thì dừng trước khi gọi model hay đẩy tệp. Đếm riêng `tin_anh`.
    Thước `do-anh-cong-khai.mjs` và lô mẫu cũng bỏ tin ảnh khỏi mẫu số, không thì tỉ lệ «tin có ảnh» tụt giả.
@@ -57,7 +57,7 @@ Lượt đồng bộ kế (tự chạy mỗi 15 phút) loại 199 dòng khỏi `
 - **Số chạy thử**: E8 trên bản chép; đo lại trên DB máy thu thật trước khi gộp.
 - **Sao lưu trước**: dòng gốc còn nguyên ở máy thu.
 - **Cách lùi**: gỡ mục lọc `media_public`; lượt đồng bộ kế đưa dòng lên lại. Không lùi được theo cách này nếu Hỏi-2 đã xoá.
-- **Kiểm sau**: đếm chỉ đọc `media_public` trên cloud = số dòng máy thu trừ số dòng tin ảnh.
+- **Kiểm sau**: một lượt đếm chỉ đọc `media_public` trên cloud, phải bằng số dòng máy thu trừ số dòng tin ảnh. Lời cho lượt đếm xin luôn ở Hỏi-1.
 
 Nếu chọn giữ nguyên: mục lọc `media_public` không vào mã, 199 dòng ở lại cloud; ba phần kia vẫn làm, và ADR-0018 mục 6 phải ghi thêm
 ngoại lệ này.
@@ -66,13 +66,23 @@ ngoại lệ này.
 
 Không lùi được, trừ khi dựng và tải lên lại từ ảnh gốc ở máy thu. Tệp tải lại có tên mới.
 
-Trình tự đề xuất, chỉ viết mã khi có lời: đợi lượt đồng bộ đã loại dòng → ghi tệp sao lưu (khoá tệp, băm ảnh gốc, mã ảnh) → xoá dòng ánh
+Chỉ chọn được khi Hỏi-1 là «loại». Trình tự đề xuất, chỉ viết mã khi có lời: đợi lượt đồng bộ đã loại dòng → ghi tệp sao lưu (khoá tệp, băm ảnh gốc, mã ảnh) → xoá dòng ánh
 xạ của tin ảnh ở máy thu và gỡ `public_media_key` → xoá các tệp không còn dòng nào trỏ tới. Tệp dùng chung giữ nguyên.
 
 **Vì sao phải xoá cả dòng ánh xạ ở máy thu**: bộ dựng ảnh tái dùng tệp theo băm. Xoá tệp mà giữ dòng thì tin thường đăng sau với đúng ảnh
 ấy sẽ trỏ vào tệp không còn, ảnh hỏng im lặng.
 
 Địa chỉ đã mở có thể còn trong bộ đệm khoảng một phút ở CDN và lâu hơn ở trình duyệt đã tải (PB40 bước 2).
+
+### Hai câu hỏi và ba đường đi
+
+```mermaid
+graph LR
+  A{Hỏi-1: gỡ 199 dòng ảnh<br/>khỏi cloud?} -->|loại| B{Hỏi-2: xoá 193 tệp<br/>trên thùng công khai?}
+  A -->|giữ nguyên| C[Dòng và tệp ở lại<br/>ADR-0018 ghi ngoại lệ cho ảnh]
+  B -->|xoá| D[Sao lưu danh sách, chờ một lời riêng,<br/>rồi xoá — không lùi được]
+  B -->|giữ nguyên| E[Không trang nào dẫn tới tệp<br/>nhưng có địa chỉ thì vẫn mở được]
+```
 
 ## 6. Đã loại
 
