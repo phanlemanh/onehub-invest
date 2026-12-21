@@ -1,0 +1,50 @@
+schema_version: 1
+feature_slug: script-kiem-dung-tren-mac-mini
+# E1–E3 chạy script thật với HOME, launchctl, docker giả trong thư mục tạm: không DB, không Docker, không đọc LaunchAgent của máy. Cần
+# plutil (macOS); trên Linux tệp bỏ qua có tên. Đầu ra giả của launchctl chép khuôn từ đầu ra thật của Mac mini 21/12.
+# E4, E5 đọc máy thật (chỉ đọc) nên phải chạy trên Mac mini; thoát 2 ở máy không có container one-invest-db hay LaunchAgent colima.
+# «Bản PR 528» = scripts/check-db-autostart.sh ở đầu PR 528, chép vào rang/ làm đối chứng của lỗi xanh sai.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern '^HT7-AC-1 ' scripts/check-db-autostart.test.mjs
+    paths: [scripts/check-db-autostart.sh, scripts/check-db-autostart.test.mjs]
+    expected: "exit 0, tests 4, skipped 0. Ba ca xanh, mỗi ca assert mã thoát 0, không dòng FAIL, và dòng PASS nêu đúng nhãn: '✔ HT7-AC-1 chỉ có sh.brew.colima', '✔ HT7-AC-1 chỉ có homebrew.mxcl.colima', '✔ HT7-AC-1 hai tệp, chọn nhãn đang nạp' (chạy cả hai chiều: nhãn nạp là nhãn mới, rồi nhãn cũ). '✔ HT7-AC-1 chiều đỏ: bản trước vòng (sha 69343d2d6) đỏ ở ca sh.brew.colima với «colima RunAtLoad=(vắng)»'. should-NOT-fire: '✖ HT7-AC-1'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern '^HT7-AC-2 ' scripts/check-db-autostart.test.mjs
+    paths: [scripts/check-db-autostart.sh, scripts/check-db-autostart.test.mjs]
+    expected: "exit 0, tests 6, skipped 0. Năm ca đỏ, mỗi ca gỡ đúng một mắt xích khỏi mẫu lành: không plist nào (dòng FAIL chứa cả sh.brew.colima và homebrew.mxcl.colima) · nhãn không nạp · RunAtLoad false · policy no · container exited; mỗi ca assert mã thoát 1, ĐÚNG MỘT dòng FAIL, thông điệp viết trước. '✔ HT7-AC-2 đối chứng: mẫu lành chưa gỡ gì thì xanh' chạy trong cùng tệp. should-NOT-fire: '✖ HT7-AC-2'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern '^HT7-AC-3 ' scripts/check-db-autostart.test.mjs
+    paths: [scripts/check-db-autostart.sh, scripts/check-db-autostart.test.mjs]
+    expected: "exit 0, tests 5, skipped 0. Không có PID với LastExitStatus 256, 0, 15 → thoát 1, đúng một dòng FAIL chứa lần lượt «thoát 1», «thoát 0», «tín hiệu 15»; có PID với LastExitStatus 256 → thoát 0, không FAIL. '✔ HT7-AC-3 chiều đỏ: bản PR 528 ra ĐẠT trên mẫu không PID, thoát 1' (đúng lỗi xanh sai đã thấy trên Mac mini). should-NOT-fire: '✖ HT7-AC-3'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: node _acceptance/script-kiem-dung-tren-mac-mini/rang/doi-chieu-may-that.mjs
+    paths: [scripts/check-db-autostart.sh]
+    expected: "Chạy trên Mac mini. exit 0; in trạng thái tác vụ đọc bằng launchctl print (state, runs, last exit code) cạnh mã thoát và dòng colima của live, rồi «KHỚP». Tác vụ state running ⇔ live không có dòng FAIL về tác vụ; not running ⇔ có dòng FAIL nêu cùng mã. In StartedAt của one-invest-db và runs của tác vụ trước, sau: bằng nhau và không rỗng. Tự kiểm trong cùng lượt: đưa bộ so một cặp lệch (state running + live đỏ) thì nó báo LỆCH. Hai lần đọc launchctl print trước và sau live khác nhau thì thoát 2, đo lại, không kết luận"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash -c 'r=0; for m in live-selftest static diff mutation; do bash scripts/check-db-autostart.sh $m || r=1; done; exit $r'
+    paths: [scripts/check-db-autostart.sh, db/docker-compose.yml]
+    expected: "Chạy trên Mac mini. exit 0; bốn dòng «check-db-autostart <chế độ>: ĐẠT». live-selftest in PASS cho bản lành và bốn bản hỏng: RunAtLoad=false đỏ, RestartPolicy=no đỏ, tác vụ không PID thoát 1 đỏ, không plist nào đỏ; mẫu lành của nó đặt PID giả vào bản chép đầu ra launchctl thật nên không phụ thuộc colima đang sống hay không. mutation giữ nguyên bốn đột biến đỏ của hồ sơ db-tu-khoi-dong. should-NOT-fire: «FAIL»  ở đầu dòng"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: judgment
+    inputs: ["docs/ops/runtime-map.md", "scripts/check-db-autostart.sh"]
+    question: "Mục «DB local tự khởi động» của docs/ops/runtime-map.md có đủ bốn điều, khớp với scripts/check-db-autostart.sh không: (1) hai nhãn colima, và máy thu hôm nay dùng nhãn nào; (2) dòng đỏ «tác vụ colima không chạy» nghĩa là lần máy khởi động lại gần nhất DB không tự lên nhờ launchd, dù DB có thể đang chạy; (3) sự cố 17/12: tác vụ thoát 1, launchd không thử lại, nguyên nhân chưa xác định; (4) đưa lệnh về xanh cần khởi động lại colima qua launchd, việc này làm DB gián đoạn và cần lời của Mạnh? Có câu nào bảo agent tự khởi động lại colima, hoặc thiếu điều nào, thì FAIL."
+    expected: "đủ bốn điều; nhãn và thông điệp trong tài liệu khớp script"
+    paths: [docs/ops/runtime-map.md, scripts/check-db-autostart.sh]
+    evidence_required: [run_id, verdict, judges, verified_at]
