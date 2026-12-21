@@ -42,9 +42,12 @@ describe("ZC7 lan-thu — ghi/đọc mốc lần thu gần nhất", () => {
       const beat1 = await ghiLanThu(dir, "S09", { tinMoi: 0, tinTrung: 0 });
       const doc1 = await docLanThu(dir, "S09");
       assert.equal(doc1?.mocCoTin, null, "chưa từng có tin mới → null");
-      await ghiLanThu(dir, "S09", { tinMoi: 1, tinTrung: 0 });
+      // Mở lại 1712-6: so mocCoTin BẰNG đúng mốc mà lần ghi thứ hai trả về —
+      // hai lần ghi rơi cùng một mili giây thì mốc trùng chuỗi, so «khác giờ»
+      // trước đó đỏ chập chờn.
+      const coTin = await ghiLanThu(dir, "S09", { tinMoi: 1, tinTrung: 0 });
       const doc2 = await docLanThu(dir, "S09");
-      assert.ok(doc2?.mocCoTin && doc2.mocCoTin !== beat1.moc, "lô tin mới đặt mocCoTin");
+      assert.equal(doc2?.mocCoTin, coTin.moc, "lô tin mới đặt mocCoTin = mốc lần ghi đó");
     } finally { await rm(dir, { recursive: true, force: true }); }
   });
 
