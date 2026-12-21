@@ -13,7 +13,7 @@ khép của MSD3 «lặp căn trong danh sách giá tốt»: DO2 tạo số «t�
 | Cặp ví dụ `offer_3cbed8a9ffbec502` / `offer_33cd107365c787fc` | cùng toà OP1, 64,6 m², 2 PN, 3,57 tỷ, cùng băm SĐT, cả hai chỉ gắn toà | ca bắt buộc của `bat_khi` (AC-5) |
 | Căn có ≥ 2 tin | 10 căn · 34 tin | thẻ nghi gộp (AC-4, AC-5) |
 | Tin ghi nhận rời chào (`offer_status` ≠ active) | 0 — hàm `ghi_khong_thay_lai` (085) chưa có trên DB máy thu | độ trễ ngừng rao (AC-6) |
-| Tin sống không thấy lại quá 21 ngày | S06 152.785 · S03 7.929 · S05 30 | tồn đọng ngừng rao (AC-6) |
+| Tin sống không thấy lại quá 21 ngày | S06 85.314 (đo 21/12 theo lần thu cuối; tính theo giờ đăng là 152.855) · S03 7.932 · S05 30 | tồn đọng ngừng rao (AC-6) |
 
 Hai sự thật định hướng thiết kế: (1) tin S03 gắn danh bạ qua `offer_registry_link`, không qua `properties` (bảng cụm S06);
 (2) thước tách nhầm của GT4 chỉ đo trong cùng người đăng, nên DO2 phải tự đếm cặp nghi tách ở mức toà. Cặp ví dụ cùng SĐT

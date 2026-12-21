@@ -86,7 +86,6 @@ const SQL_VI_TRI_NGHI = `
   pb AS (SELECT t.offer_id, f.field, f.value, f.rule_id
            FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) AS p(post_id)
            JOIN field_assertions f ON f.subject_key = t.source || ':' || p.post_id
-            AND f.field IN ('project_node_id', 'universal_property_id', 'universal_property_sub_id')
             AND f.created_at <= t.retired_at AND (f.retracted_at IS NULL OR f.retracted_at > t.retired_at)
           WHERE t.source IN ('S03', 'S05')),
   du_an AS (
