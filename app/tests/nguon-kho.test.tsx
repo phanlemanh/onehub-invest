@@ -38,7 +38,10 @@ before(async () => {
   try {
     await admin.connect()
     const { rows: [d] } = await admin.query("SELECT current_database() AS db")
-    if (d.db === "oneinvest") throw new Error("DB oneinvest dùng chung — chạy qua probes/app.sh")
+    // Runner CI dựng Postgres dùng một lần cũng tên «oneinvest» (cùng điều kiện pipeline/tests/truoc-070.mjs); máy thu không đặt
+    // hai biến này nên DB dùng chung ở đó vẫn bị từ chối.
+    const ciDungMotLan = process.env.GITHUB_ACTIONS === "true" && process.env.CI === "true"
+    if (d.db === "oneinvest" && !ciDungMotLan) throw new Error("DB oneinvest dùng chung — chạy qua probes/app.sh")
     // Máy thu: bốn nguồn họ kho thử, đủ bốn trạng thái thẻ.
     await admin.query("DELETE FROM source_registry WHERE code LIKE 'K9%'")
     await admin.query("DELETE FROM dq_check_results WHERE check_name = 'kho-luot-thu'")
