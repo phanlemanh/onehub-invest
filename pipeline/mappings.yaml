@@ -1278,8 +1278,44 @@ api_extensions:
         check: "kiểu date"
         declared_in: data-api/src/contract/project.ts
         dq: "data-api/test/projects.test.ts DN4-AC-11"
+      alternateNames:
+        dd: null
+        rationale: "tên khác của dự án đã lọc (bỏ cái trùng tên chính, tên khu, dự án khác, tên và mã nguồn) cộng tên cũ sau khi đổi tên — DD chỉ có một SubdivisionName, không có danh sách tên khác"
+        migration: "danh_ba_so_du_an.alternate_names (migration 180)"
+        check: "NOT NULL DEFAULT '{}'"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      unitCount:
+        dd: null
+        rationale: "số căn active của dự án trong danh bạ VNRE — khác NumberOfUnitsTotal của DD (số căn của toà do chủ đầu tư công bố)"
+        migration: "danh_ba_so_du_an.unit_count (migration 180)"
+        check: "NOT NULL, số đếm ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      catalogTier:
+        dd: null
+        rationale: "bậc danh mục của nút dự án (ADR-0016): xac_minh · mot_loi_khai — DD không có bậc tin cậy của danh mục"
+        migration: "danh_ba_so_du_an.catalog_tier (migration 180), chép từ asset_nodes.catalog_tier"
+        check: "CHECK của asset_nodes.catalog_tier"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      status:
+        dd: null
+        rationale: "trạng thái của mã dự án theo khung ObjectStatus của ADR-0016 §3: active · merged · retired — DD không có vòng đời của định danh cộng đồng"
+        migration: "danh_ba_so_du_an.status (migration 180)"
+        check: "CHECK status IN ('active','merged','retired')"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      mergedInto:
+        dd: null
+        rationale: "projectId của dự án nhận khi mã đã gộp — DD không có con trỏ gộp định danh"
+        migration: "danh_ba_so_du_an.merged_into (migration 180)"
+        check: "CHECK (status = 'merged') = (merged_into IS NOT NULL)"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
     local_values:
       city: "tên phường/xã — địa chỉ VN từ 07/2025 chỉ còn phường/xã + tỉnh (ADR-0013 §4)"
+      stateOrProvince: "mã ISO 3166-2:VN — lookup StateOrProvince của DD chỉ có bang Mỹ, tỉnh Canada (ADR-0013 §4)"
       developmentStatus: "chữ tự do của nguồn (vd Complete), chưa đổi sang lookup DevelopmentStatus của DD"
   # --------------------------------------------------------------------------
   # EXTENSION CỦA API — khoá phần tử Listing của data-api không có field DD 2.1 tương đương (danh sách khoá:

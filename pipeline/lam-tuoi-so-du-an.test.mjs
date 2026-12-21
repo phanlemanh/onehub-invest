@@ -1,0 +1,255 @@
+// lam-tuoi-so-du-an.test.mjs — PB41 data-api-du-an-cho-inventory AC-2, AC-3, AC-4: hàm thuần tinhSoDuAn, không DB.
+// Chạy: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh vong-doi | gio-doi | ten-khac
+// Mỗi bảng ca viết TRƯỚC kết quả mong đợi; bộ soát trả danh sách lệch nên cùng một fixture soi được cả hàm thật (0 lệch) lẫn bản sao
+// bị phá (đúng ca lệch, thông điệp ghim). Bản sao phá nằm ở thư mục tạm, không có cửa thử nào trong mã chạy thật.
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { after, test } from "node:test";
+
+import { PROJECT_KEYS } from "../data-api/src/contract/project.ts";
+import { NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
+import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+
+const TEP = fileURLToPath(new URL("./lam-tuoi-so-du-an.mjs", import.meta.url));
+const TAM = mkdtempSync(path.join(realpathSync(tmpdir()), "so-du-an-"));
+after(() => rmSync(TAM, { recursive: true, force: true }));
+
+/** Bản sao của hàm với một chỗ bị thay; chỗ ấy vắng hay có hơn một lần thì dừng, không cho xanh giả. */
+async function banSaoPha(ten, cu, moi) {
+  const goc = readFileSync(TEP, "utf8");
+  assert.equal(goc.split(cu).length, 2, `chỗ phá «${ten}» phải có đúng một lần trong mã`);
+  const chu = goc.replace(cu, () => moi).replaceAll(/from "\.\/(lib\/[^"]+)"/g, (_, t) => `from ${JSON.stringify(new URL(t, pathToFileURL(TEP)).href)}`);
+  const tep = path.join(TAM, `${ten}.mjs`);
+  writeFileSync(tep, chu);
+  return (await import(pathToFileURL(tep).href)).tinhSoDuAn;
+}
+
+// Tên nguồn đi qua bộ nạp của kho; giá trị là tên bịa vì tên thật không được nằm trong tệp công khai.
+const clientSoNguon = { query: async (sql) => (/to_regclass/.test(sql) ? { rows: [{ bang: true, cot: true }] }
+  : { rows: [{ code: "S99", real_name: "nguonbiadat", ids: [], match_whole: false }] }) };
+const TEN_NGUON = await docSourceNameEntries(clientSoNguon);
+
+const T0 = new Date("2026-12-21T03:00:00.123Z");
+const T1 = new Date("2026-12-21T09:00:00.456Z");
+const nut = (id, them = {}) => ({ id, node_type: "project", parent_id: null, name: `Dự án ${id}`, slug: `du-an-${id}`, aliases: [], area_ids: ["k1"], catalog_tier: "mot_loi_khai", nghi: false, ve_nut: null, ...them });
+const HO_SO = { ward_area_id: "k1", subzone_count: 0, investor: "Chủ đầu tư A", legal_status: "Lâu dài", project_scale: "1 ha", development_status: "Complete", sales_status: null };
+const KHU = new Map([
+  ["k1", { name: "Hoàn Kiếm", region_type: "submarket", iso: "VN-HN" }],
+  ["k2", { name: "Tân Phú", region_type: "submarket", iso: "VN-SG" }],
+  ["m1", { name: "Thành phố Hà Nội", region_type: "market", iso: "VN-HN" }],
+]);
+const dauVao = (them = {}) => ({ soCu: [], nut: [], hoSo: new Map(), toa: new Map(), khu: KHU, tenNguon: TEN_NGUON, maNguon: new Set(), luc: T0, ...them });
+const coHoSo = (...ids) => new Map(ids.map((id) => [id, { ...HO_SO }]));
+const dongCua = (kq, id) => kq.dong.find((d) => d.project_node_id === id);
+
+// ── AC-2: vòng đời ──────────────────────────────────────────────────────────────────────────────────────────────────
+// 1 = dự án đang xét, 2 = dự án nhận (đã công bố), 3 = dự án chưa từng công bố, 4 = dự án cuối chuỗi (đã công bố).
+const NUT_DAU = [nut(1), nut(2), nut(3), nut(4), nut(5)];
+const KHAC = [nut(2), nut(3), nut(4), nut(5)];
+const CON_LAI = coHoSo(2, 4, 5);
+const VONG_DOI = [
+  { ca: "a-het-tin", nut: [nut(1), ...KHAC], cho: ["active", null] },
+  { ca: "b-thanh-phan-khu", nut: [nut(1, { node_type: "subzone", parent_id: 2 }), ...KHAC], cho: ["merged", 2] },
+  { ca: "c-nghi-co-dau-nhan", nut: [nut(1, { nghi: true, ve_nut: 2 }), ...KHAC], cho: ["merged", 2] },
+  { ca: "d-nghi", nut: [nut(1, { nghi: true }), ...KHAC], cho: ["retired", null] },
+  { ca: "e-mat-nut", nut: KHAC, cho: ["retired", null] },
+  { ca: "f-dau-nhan-chua-cong-bo", nut: [nut(1, { nghi: true, ve_nut: 3 }), ...KHAC], cho: ["retired", null] },
+  { ca: "g-gop-tiep", nut: [nut(1, { nghi: true, ve_nut: 2 }), nut(2, { nghi: true, ve_nut: 4 }), nut(3), nut(4), nut(5)], hoSo: coHoSo(4, 5), cho: ["merged", 4], kem: [2, "merged", 4] },
+  { ca: "h-song-lai", truoc: [nut(1, { nghi: true }), ...KHAC], nut: [nut(1), ...KHAC], cho: ["active", null] },
+  { ca: "i-chuoi-vong", nut: [nut(1, { nghi: true, ve_nut: 5 }), nut(2), nut(3), nut(4), nut(5, { nghi: true, ve_nut: 1 })], hoSo: coHoSo(2, 4), cho: ["retired", null], kem: [5, "retired", null] },
+];
+
+/** Chạy trọn bảng ca bằng một bản của hàm; trả danh sách lệch và số phép so. */
+function soatVongDoi(ham) {
+  const lech = [];
+  let phep = 0;
+  const so = (ca, ten, cho, co) => { phep++; if (co !== cho) lech.push(`${ca}: chờ ${cho}, có ${co} (${ten})`); };
+  for (const x of VONG_DOI) {
+    let so1 = ham(dauVao({ nut: NUT_DAU, hoSo: coHoSo(1, 2, 4, 5) })).dong;
+    if (x.truoc) {
+      so1 = ham(dauVao({ soCu: so1, nut: x.truoc, hoSo: CON_LAI, luc: T0 })).dong;
+      assert.equal(so1.find((d) => d.project_node_id === 1).status, "retired", "ca h: lượt trước phải ngừng dự án 1");
+    }
+    const kq = ham(dauVao({ soCu: so1, nut: x.nut, hoSo: x.hoSo ?? CON_LAI, luc: T1 }));
+    const d = dongCua(kq, 1);
+    so(x.ca, "status", x.cho[0], d?.status);
+    so(x.ca, "merged_into", x.cho[1], d?.merged_into);
+    so(x.ca, "số dòng sổ", so1.length, kq.dong.length);
+    if (x.kem) assert.deepEqual([dongCua(kq, x.kem[0]).status, dongCua(kq, x.kem[0]).merged_into], x.kem.slice(1), `${x.ca}: dự án ${x.kem[0]}`);
+    for (const r of kq.dong.filter((r) => r.merged_into !== null)) {
+      if (dongCua(kq, r.merged_into)?.status !== "active") lech.push(`${x.ca}: merged_into không trỏ dòng active`);
+    }
+  }
+  return { lech, phep };
+}
+
+test("PB41-vong-doi/bang-ca: chín ca đúng trạng thái, dự án nhận và còn dòng", () => {
+  const { lech, phep } = soatVongDoi(tinhSoDuAn);
+  assert.deepEqual(lech, []);
+  assert.equal(phep, 27, "9 ca × 3 phép so");
+});
+
+test("PB41-vong-doi/chieu-do: bản sao coi vắng tập công bố là ngừng → đúng ca a-het-tin đỏ", async () => {
+  const pha = await banSaoPha("vang-la-retired", "if (laDuAnSong(theoMa.get(id)))", "if (laDuAnSong(theoMa.get(id)) && datDieuKien.has(id))");
+  assert.ok(soatVongDoi(pha).lech.some((l) => l.startsWith("a-het-tin: chờ active")), "bản sao phá mà ca a-het-tin vẫn xanh");
+});
+
+test("PB41-vong-doi/khong-cong-bo: dự án không hồ sơ, không toà thì không vào sổ; có toà thì vào", () => {
+  const kq = tinhSoDuAn(dauVao({ nut: [nut(1), nut(2), nut(3)], hoSo: coHoSo(1), toa: new Map([[2, { building_count: 3, unit_count: 40, iso: ["VN-SG"] }]]) }));
+  assert.deepEqual(kq.dong.map((d) => d.project_node_id), [1, 2]);
+  assert.deepEqual([dongCua(kq, 2).building_count, dongCua(kq, 2).unit_count, dongCua(kq, 2).iso_region], [3, 40, "VN-SG"]);
+  assert.deepEqual([dongCua(kq, 1).building_count, dongCua(kq, 1).unit_count, dongCua(kq, 1).iso_region, dongCua(kq, 1).city], [0, 0, "VN-HN", "Hoàn Kiếm"]);
+});
+
+test("PB41-vong-doi/them-ma: mã đã giao ra vào sổ dù không đạt điều kiện; mã không còn nút thì ném lỗi nêu số", () => {
+  const kq = tinhSoDuAn(dauVao({ nut: [nut(1), nut(3)], hoSo: coHoSo(1), themMa: [3] }));
+  assert.deepEqual([dongCua(kq, 3)?.status, kq.dong.length], ["active", 2]);
+  assert.throws(() => tinhSoDuAn(dauVao({ nut: [nut(1)], hoSo: coHoSo(1), themMa: [77, 78] })), /2 mã.*không còn nút/);
+});
+
+test("PB41-vong-doi/het-ho-so: hết hồ sơ vì hết tin thì giữ thông tin dự án, chỉ bỏ tình trạng bán", () => {
+  const co = new Map([[1, { ...HO_SO, subzone_count: 4, sales_status: "OnSale" }]]);
+  const hai = nut(1, { area_ids: ["k1", "k2"] });
+  const so1 = tinhSoDuAn(dauVao({ nut: [hai], hoSo: co })).dong;
+  const d = dongCua(tinhSoDuAn(dauVao({ soCu: so1, nut: [hai], luc: T1 })), 1);
+  assert.deepEqual([d.investor, d.legal_status, d.project_scale, d.development_status, d.subzone_count, d.city, d.sales_status],
+    ["Chủ đầu tư A", "Lâu dài", "1 ha", "Complete", 4, "Hoàn Kiếm", null]);
+});
+
+test("PB41-vong-doi/tinh: nhiều tỉnh thì null, toà thắng khu", () => {
+  const kq = tinhSoDuAn(dauVao({
+    nut: [nut(1, { area_ids: ["k1", "k2"] }), nut(2)], hoSo: coHoSo(1, 2),
+    toa: new Map([[2, { building_count: 2, unit_count: 0, iso: ["VN-HN", "VN-SG"] }]]),
+  }));
+  assert.deepEqual([dongCua(kq, 1).iso_region, dongCua(kq, 2).iso_region], [null, null]);
+});
+
+test("PB41-vong-doi/phanh: quá 20 dự án rời active hay 0 nút dự án thì không ghi", () => {
+  const n = 30;
+  const tatCa = Array.from({ length: n }, (_, i) => nut(100 + i));
+  const hoSo = coHoSo(...tatCa.map((x) => x.id));
+  const soCu = tinhSoDuAn(dauVao({ nut: tatCa, hoSo })).dong;
+  const roi = (k, them = {}) => tinhSoDuAn(dauVao({ soCu, nut: tatCa.map((x, i) => (i < k ? { ...x, nghi: true } : x)), hoSo, luc: T1, ...them }));
+  assert.equal(TRAN_ROI, 20);
+  const p21 = roi(21);
+  assert.deepEqual([p21.phanh, p21.roi, p21.doi], ["phanh: 21", 21, []]);
+  assert.deepEqual(p21.dong, soCu, "phanh mà sổ đổi");
+  const p20 = roi(20);
+  assert.deepEqual([p20.phanh, p20.roi, p20.doi.length], [null, 20, 20]);
+  assert.deepEqual([roi(21, { choPhepRoi: 21 }).phanh, roi(21, { choPhepRoi: 21 }).doi.length], [null, 21]);
+  assert.equal(roi(21, { choPhepRoi: 20 }).phanh, "phanh: 21");
+  assert.equal(roi(22, { choPhepRoi: 21 }).phanh, "phanh: 22");
+  const rong = tinhSoDuAn(dauVao({ soCu, nut: [], luc: T1 }));
+  assert.deepEqual([rong.phanh, rong.doi, rong.dong], ["phanh: 0 nút dự án", [], soCu]);
+});
+
+// ── AC-3: giờ đổi ───────────────────────────────────────────────────────────────────────────────────────────────────
+/** Khoá của hợp đồng chưa thuộc nhóm nào. */
+const khoaLac = (khoa) => {
+  const biet = new Set([...Object.keys(NHOM_TRUONG.tinh), ...NHOM_TRUONG.khongTinh, ...NHOM_TRUONG.ngoai]);
+  return khoa.filter((k) => !biet.has(k)).map((k) => `khoá chưa xếp nhóm: ${k}`);
+};
+
+// Nền: A=1, B=2, C=4 đang dùng, D=5 đã gộp vào B. Mỗi khoá tính vào giờ: một cách đổi đúng nguồn của nó.
+const nen = () => ({ nut: [nut(1, { aliases: ["ten khac"] }), nut(2), nut(4), nut(5, { nghi: true, ve_nut: 2 })], hoSo: coHoSo(1, 2, 4), toa: new Map([[1, { building_count: 1, unit_count: 10, iso: ["VN-HN"] }]]) });
+const doiNut = (them, id = 1) => (v) => { Object.assign(v.nut.find((x) => x.id === id), them); };
+const doiHoSo = (them) => (v) => { v.hoSo.set(1, { ...v.hoSo.get(1), ...them }); };
+const doiToa = (them) => (v) => { v.toa.set(1, { ...v.toa.get(1), ...them }); };
+const CACH_DOI = {
+  subdivisionName: doiNut({ name: "Tên mới hẳn" }), slug: doiNut({ slug: "slug-moi" }), alternateNames: doiNut({ aliases: ["ten khac", "ten khac nua"] }),
+  stateOrProvince: doiToa({ iso: ["VN-SG"] }), city: doiHoSo({ ward_area_id: "k2" }), buildingCount: doiToa({ building_count: 2 }),
+  subzoneCount: doiHoSo({ subzone_count: 3 }), unitCount: doiToa({ unit_count: 11 }), builderName: doiHoSo({ investor: "Chủ B" }),
+  legalStatus: doiHoSo({ legal_status: "50 năm" }), projectScale: doiHoSo({ project_scale: "2 ha" }), developmentStatus: doiHoSo({ development_status: null }),
+  salesStatus: doiHoSo({ sales_status: "OnSale" }), catalogTier: doiNut({ catalog_tier: "xac_minh" }), status: doiNut({ nghi: true }), mergedInto: doiNut({ ve_nut: 4 }, 5),
+};
+
+test("PB41-gio-doi/tung-khoa: đổi một trường thì đúng dòng ấy nhận giờ mới, dòng khác giữ giờ", () => {
+  assert.deepEqual(khoaLac(PROJECT_KEYS.map((k) => k.key)), []);
+  const canh = PROJECT_KEYS.map((k) => k.key).filter((k) => k in NHOM_TRUONG.tinh);
+  assert.equal(canh.length, 16);
+  const dau = nen();
+  const soGoc = tinhSoDuAn(dauVao({ nut: [...dau.nut.slice(0, 3), nut(5)], hoSo: coHoSo(1, 2, 4, 5), toa: dau.toa })).dong;
+  const soCu = tinhSoDuAn(dauVao({ soCu: soGoc, ...nen() })).dong;
+  assert.deepEqual([soCu.find((d) => d.project_node_id === 5).status, soCu.find((d) => d.project_node_id === 5).merged_into], ["merged", 2]);
+  for (const khoa of canh) {
+    const v = nen();
+    CACH_DOI[khoa](v);
+    const kq = tinhSoDuAn(dauVao({ soCu, ...v, luc: T1 }));
+    const cho = khoa === "mergedInto" ? 5 : 1;
+    assert.deepEqual(kq.doi, [cho], `${khoa}: dòng đổi`);
+    const cot = NHOM_TRUONG.tinh[khoa];
+    assert.notDeepEqual(dongCua(kq, cho)[cot], soCu.find((d) => d.project_node_id === cho)[cot], `${khoa}: cột ${cot} không đổi`);
+    for (const d of kq.dong) {
+      const cu = soCu.find((x) => x.project_node_id === d.project_node_id);
+      if (d.project_node_id === cho) assert.equal(d.modified_at.toISOString(), T1.toISOString(), `${khoa}: giờ mới`);
+      else assert.deepEqual(d, cu, `${khoa}: dòng ${d.project_node_id} không được đổi`);
+    }
+  }
+});
+
+test("PB41-gio-doi/khong-doi: đầu vào y hệt, thêm mã đã có → không dòng nào đổi", () => {
+  const soCu = tinhSoDuAn(dauVao(nen())).dong;
+  assert.equal(soCu.length, 3, "nền phải có dòng");
+  const kq = tinhSoDuAn(dauVao({ soCu, ...nen(), themMa: [1], luc: T1 }));
+  assert.deepEqual([kq.doi, kq.dong], [[], soCu]);
+});
+
+test("PB41-gio-doi/gia-khong-tinh: sáu trường giá, quỹ căn không nằm trong sổ, đổi chúng thì giờ giữ nguyên", () => {
+  assert.deepEqual([...NHOM_TRUONG.khongTinh].sort(), ["builderPriceAsOf", "builderPriceMaxVnd", "builderPriceMinVnd", "inventoryAsOf", "inventoryAvailable", "inventoryTotal"]);
+  const soCu = tinhSoDuAn(dauVao(nen())).dong;
+  const v = nen();
+  v.hoSo.set(1, { ...v.hoSo.get(1), cdt_price_min_vnd: 1, cdt_price_max_vnd: 2, cdt_price_as_of: "2026-12-21", inventory_total: 3, inventory_available: 4, inventory_as_of: "2026-12-21" });
+  assert.deepEqual(tinhSoDuAn(dauVao({ soCu, ...v, luc: T1 })).doi, []);
+});
+
+test("PB41-gio-doi/dong-ho-lui: đồng hồ lùi một giờ, giờ mới vẫn lớn hơn mọi giờ cũ", () => {
+  const soCu = tinhSoDuAn(dauVao({ ...nen(), luc: T1 })).dong;
+  const v = nen();
+  CACH_DOI.slug(v);
+  const kq = tinhSoDuAn(dauVao({ soCu, ...v, luc: new Date(T1.getTime() - 3600_000) }));
+  assert.equal(dongCua(kq, 1).modified_at.getTime(), T1.getTime() + 1);
+});
+
+test("PB41-gio-doi/chieu-do: thêm khoá lạ vào hợp đồng → gọi đúng tên khoá chưa xếp nhóm", () => {
+  assert.deepEqual(khoaLac([...PROJECT_KEYS.map((k) => k.key), "khoaLaThu"]), ["khoá chưa xếp nhóm: khoaLaThu"]);
+});
+
+// ── AC-4: tên khác ──────────────────────────────────────────────────────────────────────────────────────────────────
+const SUNRISE = (aliases) => dauVao({
+  nut: [nut(1, { name: "Sunrise City", aliases }), nut(2, { name: "Đảo Sen", aliases: ["dao sen xanh"] })], hoSo: coHoSo(1, 2), maNguon: new Set(["P-9001"]),
+});
+const SAU_LOAI = [
+  { ca: "trung-ten-chinh", ten: "sunrise  city", giu: false }, { ca: "ten-khu", ten: "tan phu", giu: false },
+  { ca: "du-an-khac", ten: "DAO SEN XANH", giu: false }, { ca: "ten-nguon", ten: "nguonbiadat sunrise", giu: false },
+  { ca: "ma-nguon", ten: " p-9001 ", giu: false }, { ca: "thuong", ten: "srs", giu: true },
+];
+const soatTenKhac = (ham) => SAU_LOAI.flatMap(({ ca, ten, giu }) =>
+  (dongCua(ham(SUNRISE([ten])), 1).alternate_names.length > 0) === giu ? [] : [`${ca}: chờ ${giu ? "giữ" : "bỏ"}`]);
+
+test("PB41-ten-khac/sau-loai: chỉ bí danh thường được giữ", () => {
+  assert.ok(TEN_NGUON.length > 0, "bộ nạp tên nguồn trả rỗng thì ca ten-nguon xanh giả");
+  assert.deepEqual(soatTenKhac(tinhSoDuAn), []);
+  assert.deepEqual(dongCua(tinhSoDuAn(SUNRISE(SAU_LOAI.map((x) => x.ten))), 1).alternate_names, ["srs"]);
+  assert.deepEqual(dongCua(tinhSoDuAn(SUNRISE(["ha noi", "thanh pho ha noi", "tp ha noi"])), 1).alternate_names, ["tp ha noi"], "tên tỉnh có hay không có chữ «Thành phố»");
+});
+
+test("PB41-ten-khac/chieu-do: tắt bộ lọc tên khu → đúng ca ten-khu đỏ", async () => {
+  assert.deepEqual(soatTenKhac(await banSaoPha("khong-loc-khu", "|| tenKhu.has(g)", "")), ["ten-khu: chờ bỏ"]);
+});
+
+test("PB41-ten-khac/doi-ten: tên cũ vào danh sách, đổi lại thì rời danh sách", () => {
+  const luot = (soCu, name) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name })], hoSo: coHoSo(1), luc: T1 })).dong;
+  const s1 = luot([], "Sunrise City");
+  const s2 = luot(s1, "Bình Minh City");
+  assert.deepEqual(s2[0].alternate_names, ["Sunrise City"]);
+  assert.deepEqual(luot(s2, "Sunrise City")[0].alternate_names, ["Bình Minh City"]);
+});
+
+test("PB41-ten-khac/hoa-thuong-dau: đổi hoa thường không sinh tên cũ; hai bí danh chỉ khác dấu còn một", () => {
+  const luot = (soCu, name, aliases = []) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name, aliases })], hoSo: coHoSo(1), luc: T1 })).dong;
+  assert.deepEqual(luot(luot([], "Sunrise City"), "SUNRISE CITY")[0].alternate_names, []);
+  assert.equal(luot([], "Sunrise City", ["Đảo Sen", "dao sen"])[0].alternate_names.length, 1);
+});

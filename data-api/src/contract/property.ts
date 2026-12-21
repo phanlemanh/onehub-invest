@@ -20,7 +20,7 @@ export type KhoaHopDong = {
   /** Tên field DD 2.1 (PascalCase) khi không phải extension. */
   ddField?: string;
   /** Kiểu JSON để sinh schema. */
-  type: "string" | "integer" | "number";
+  type: "string" | "integer" | "number" | "string[]";
   /** Giá trị lookup trả ra là StandardName của lookup DD này (null = chữ tự do hoặc giá trị local đã khai). */
   lookup?: string;
   /** Giá trị local không thuộc lookup DD (khai lý do; probe miễn có tên). */
@@ -86,6 +86,8 @@ export function schemaTu(keys: readonly KhoaHopDong[]) {
   return {
     type: "object",
     required: keys.map((k) => k.key),
-    properties: Object.fromEntries(keys.map((k) => [k.key, { type: [k.type, "null"], description: k.why }])),
+    properties: Object.fromEntries(keys.map((k) => [k.key, k.type === "string[]"
+      ? { type: "array", items: { type: "string" }, description: k.why }
+      : { type: [k.type, "null"], description: k.why }])),
   };
 }

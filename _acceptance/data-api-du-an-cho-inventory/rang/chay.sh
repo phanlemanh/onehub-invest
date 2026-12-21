@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# PB41 data-api-du-an-cho-inventory — cửa chạy của mọi eval: bash chay.sh <chế độ>. Chế độ lạ → thoát 2.
+# Chế độ không DB chạy được ở mọi máy; chế độ có DB tự dựng DB của riêng lượt qua db/db-thu.sh (chỉ chạy trên M5).
+# Mỗi chế độ khai số ca tối thiểu: lọc tên không khớp ca nào thì node --test vẫn thoát 0, nên phải đếm.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+CHE_DO="${1:-}"
+
+# chay_ca <tiền tố tên ca> <số ca đạt tối thiểu> <tệp test…>
+chay_ca() {
+  local loc="$1" it="$2" ra ma=0 dat; shift 2
+  ra=$(node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern="$loc" "$@" 2>&1) || ma=$?
+  printf '%s\n' "$ra" | /usr/bin/grep -E '^ *(ok|not ok) |^# (pass|fail|skipped)|error:|^ +(ca|sai|chờ) ' || true
+  [ "$ma" = 0 ] || { printf '%s\n' "$ra" | tail -80; echo "chay.sh $CHE_DO: KHÔNG ĐẠT (mã $ma)"; return "$ma"; }
+  dat=$(printf '%s\n' "$ra" | sed -nE 's/^# pass ([0-9]+)$/\1/p' | tail -1)
+  [ "${dat:-0}" -ge "$it" ] || { echo "chay.sh $CHE_DO: chỉ ${dat:-0} ca đạt, cần ít nhất $it"; return 1; }
+  echo "chay.sh $CHE_DO: ĐẠT $dat ca"
+}
+
+case "$CHE_DO" in
+  vong-doi) chay_ca '^PB41-vong-doi/' 7 pipeline/lam-tuoi-so-du-an.test.mjs ;;
+  gio-doi)  chay_ca '^PB41-gio-doi/' 5 pipeline/lam-tuoi-so-du-an.test.mjs ;;
+  ten-khac) chay_ca '^PB41-ten-khac/' 4 pipeline/lam-tuoi-so-du-an.test.mjs ;;
+  *) echo "chay.sh: chế độ lạ «${CHE_DO}»" >&2; exit 2 ;;
+esac
