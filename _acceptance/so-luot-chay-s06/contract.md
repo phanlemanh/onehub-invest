@@ -45,10 +45,10 @@ Source input: docs/plan/lo-trinh.json, hàng BT5; `_acceptance/so-luot-chay-s06/
   log thì hai ca sau thoát 0, còn một dòng lỗi MỚI (kể cả giống hệt dòng lỗi cũ) lại thoát 3; qua `chay.sh`, mỗi lần thoát khác 0 in
   dòng `JOB FAIL [so-luot-chay]`, và bộ cảnh báo có sẵn tự tìm ra tệp log ấy từ lịch đã cài rồi ghi dòng ấy vào nhật ký của nó. Báo tới
   người chưa có ở vòng này: chờ VH5 (Out of scope).
-- AC-7: Given diff của vòng, từ sha gốc (điểm chung với main tính SAU lần lấy main cuối) tới sha mã cuối, cả hai ghi trong hồ sơ, Then
-  không tệp nào dưới `scripts/`, `collector/`, `pipeline/cron/` đổi; và ở mọi cây về sau, bộ nạp không đổi nội dung hay giờ sửa của tệp
-  log, chuỗi bước S06 bộ nạp khai bằng đúng dãy `job_run chotot-daily` trong `scripts/chotot-daily.sh`, còn bản sao tệp ấy thêm một bước
-  thì phép kiểm đỏ, và phép kiểm này nằm trong bộ test CI của pipeline.
+- AC-7: Given diff của vòng, Then không tệp nào dưới `scripts/`, `collector/`, `pipeline/cron/` đổi, đo từ sha gốc (điểm chung với main
+  tính SAU lần lấy main cuối) tới sha mã cuối, cả hai ghi trong hồ sơ; và ở mọi cây về sau, bộ nạp không đổi nội dung hay giờ sửa của
+  tệp log, chuỗi bước S06 bộ nạp khai bằng đúng dãy `job_run chotot-daily` trong `scripts/chotot-daily.sh`, còn bản sao tệp ấy thêm một
+  bước thì phép kiểm đỏ, và phép kiểm này nằm trong bộ test CI của pipeline.
 - AC-8: Given sổ đã nạp, When log bị cắt đầu (kể cả giữa một lượt đang chạy) hoặc bị thay bằng tệp mới, Then dòng cũ trong sổ còn nguyên,
   không dòng nào có bản trùng, dòng mới vẫn vào, lượt đang chạy lúc cắt vẫn là một dòng trong `job_runs`, và lệnh thoát 0.
 - AC-9: Given lời đáp Hỏi-1, Then có tệp mẫu lịch `com.oneinvest.so-luot-chay` chạy `chay.sh` 15 phút một lần, log riêng dưới
