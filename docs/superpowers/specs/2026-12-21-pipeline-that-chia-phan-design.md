@@ -28,7 +28,9 @@ Sửa `pipeline/chay-that.mjs`; `db/db-thu.sh` chỉ thêm một biến đưa ra
 5. Hết hàng đợi: tắt các tiến trình giữ DB (SIGTERM, `db-thu.sh` tự xoá DB), in tổng.
 
 **Đủ ca.** Mỗi mục của danh sách thuộc đúng một đơn vị. Sau mỗi đơn vị, mọi tên ca của nó phải có dòng kết quả trong đầu ra; thiếu thì
-lượt đỏ và gọi tên. Hôm nay mẫu tên không khớp ca nào thì `node --test` vẫn thoát 0.
+lượt đỏ và gọi tên. Hôm nay mẫu tên không khớp ca nào thì `node --test` vẫn thoát 0. Ca của danh sách mà tự bỏ qua (dòng `﹣`) cũng là đỏ: ca
+`DO1-AC-*` tự bỏ qua khi thiếu `DATABASE_URL`, nên thợ phụ mất biến ấy sẽ cho lượt xanh mà không kiểm gì. Lượt lành hôm nay có 37 dòng đạt (33 ca
+và 4 ca con), 0 bỏ qua.
 
 **Đầu ra.** Mỗi đơn vị in trọn khối khi xong, có tiêu đề thợ và giây. Dòng tổng `ℹ tests`, `ℹ pass`, `ℹ fail`… của từng đơn vị được đổi tiền
 tố; chỉ một bộ dòng tổng mang khuôn cũ ở cuối. Lý do: bên đọc cũ tìm đúng dòng `ℹ fail 0`, một đơn vị xanh sẽ che đơn vị đỏ. Ca đỏ được liệt
@@ -39,13 +41,16 @@ lại sau cùng theo khuôn `✖ <tên> (<ms>)` mà `scripts/pipeline-that-hang-
 | Điều kiện | Số thợ |
 |---|---|
 | `DATABASE_URL` không phải DB lượt `oneinvest_suite_pipeline_that_<pid>` ở cụm :5433 | 1 |
-| Vai `may-thu` (Mac mini, hoặc không đọc được vai) | 1, đi đúng đường mã hôm nay |
+| Vai `may-thu` (Mac mini, hoặc không đọc được vai) | 1: một lời gọi `node --test` y như hôm nay, rồi vẫn đối chiếu tên ca |
 | Vai `may-phat-trien` (M5) | [ĐO] (đề xuất 3) |
-| Đĩa trống không đủ thêm một bản cộng 10 GB, hoặc số DB `pipeline_that` đang sống trên cụm đã tới trần [ĐO] | bớt thợ, in lý do |
+| Sau khi thêm một bản, đĩa máy ảo còn dưới 25 GB; hoặc cụm đã có 6 DB `pipeline_that` đang sống | bớt thợ, in lý do |
 | Dựng DB thợ phụ hỏng | bớt thợ, in lý do; ca vẫn nằm trong hàng đợi |
 
-**Dừng giữa chừng.** SIGTERM/SIGINT được chuyển tới mọi con. Tiến trình giữ DB tự thoát khi tiến trình mẹ không còn, nên SIGKILL mẹ cũng không
-để lại DB.
+Sàn 25 GB là để khe khác còn chỗ; sàn 10 GB sẵn có của `db-thu.sh` giữ nguyên cho bản thứ nhất.
+
+**Dừng giữa chừng.** SIGTERM/SIGINT được chuyển tới mọi con. Tiến trình giữ DB nhận số tiến trình của `chay-that` mẹ và tự thoát khi mẹ không còn,
+nên SIGKILL mẹ cũng không để lại DB: `db-thu.sh` xoá bằng `dropdb --force`, ngắt cả phiên của ca đang chạy. Mẹ chết đúng lúc DB phụ đang dựng thì
+`db-thu.sh` dựng xong rồi mới xoá, nên ca ấy có hạn riêng 90 giây (dựng 18–36 giây).
 
 ## Lối đã loại
 
@@ -75,6 +80,9 @@ lên; trần 170 phút của lượt ấy đặt thấp.
 Chạm trần làn là dừng vì hết giờ, không phải ca đỏ: không sửa mã, không tự chạy lại.
 
 ## Số đo trên M5
+
+Trước lượt đo (giám sát đo 21/12 14:09Z, hai khe đang chấm): đĩa máy ảo còn 146 trên 295 GB, RAM còn dùng được 77 trên 94 GB, tải 3,7 trên
+18 nhân.
 
 [ĐO] RAM container, đĩa máy ảo, cỡ một bản DB; lượt 2 phần và 3 phần: phút, giờ từng ca so với trung vị một phần.
 
