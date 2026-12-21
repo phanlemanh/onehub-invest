@@ -1,41 +1,128 @@
 {
-  "feature_plain": "Mỗi sáng người vận hành thấy Một Căn Nhà đang gắn tin đúng căn tới đâu, có tách nhầm hay gộp nhầm căn không, và tin ngừng rao được ghi nhận chậm bao lâu — xem theo phường/xã, dự án, toà, trục.",
+  "feature_plain": "Mỗi sáng người vận hành thấy Một Căn Nhà đang gắn tin đúng căn tới đâu, có tách nhầm hay gộp nhầm căn không, và tin ngừng rao được ghi nhận chậm bao lâu — xem theo phường/xã, dự án, toà, trục. BIẾT TRƯỚC KHI KÝ: khi các con số tự kiểm thấy lệch nhau, màn vẫn hiện số như thường và không báo gì (Ngoài-3 và Ngoài-7 là cùng một lỗi này). Máy khuyên ký bản này rồi mở việc riêng để thêm nhãn «Lệch tự soát», như khối «Làm giàu» cùng trang đã có: sửa khoảng 15 phút, chấm riêng khoảng 2 giờ rưỡi. Sửa ngay trong bản này thì cũng ngần ấy giờ, nhưng phải chấm lại trọn và là lượt thứ tư, quá trần ba lượt.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ rút mỗi ngày tối đa 8 tin đã gắn căn, trục hay toà vào hàng soát, kèm sẵn toà, trục, tầng máy đã gắn."},
-    {"id": "AC-2", "p": "Sẽ cho người soát sửa ba ô Toà, Trục, Tầng điền sẵn trên màn gắn nhãn, rồi lưu."},
-    {"id": "AC-3", "p": "Sẽ tính tỉ lệ gắn đúng theo từng mức căn, trục, toà, tuần này so tuần trước; tuần chưa ai soát ghi «chưa soát», không ghi 0 %."},
-    {"id": "AC-4", "p": "Sẽ đưa mỗi ngày tối đa 4 thẻ «Cùng căn không?» cho cặp tin nghi tách hoặc nghi gộp, chữ bài đã che số điện thoại; không sửa dữ liệu tin hay danh bạ."},
-    {"id": "AC-5", "p": "Sẽ đếm cặp tin nghi tách nhầm (có cả cặp ví dụ hai tin cùng căn ở OP1), tách số theo cùng người đăng hay khác người đăng, và đếm căn có nhiều tin; tỉ lệ tính trên thẻ đã duyệt."},
-    {"id": "AC-6", "p": "Sẽ đo độ trễ ghi nhận tin ngừng rao theo từng nguồn, kèm số tin tồn đọng quá 21 ngày và cờ «luật ngừng rao chưa chạy»."},
-    {"id": "AC-7", "p": "Sẽ chia mọi số theo thị trường, phường/xã, dự án, toà (thêm trục khi gắn tới trục), có ô «chưa gắn»; tổng các ô lệch tổng chung thì báo lỗi."},
-    {"id": "AC-8", "p": "Sẽ hiện khối «Một Căn Nhà» trên trang Chất lượng với bốn hàng số, chọn lát, bảng phụ theo trục, và đủ trạng thái tải, trống, chưa soát, lỗi."},
-    {"id": "AC-9", "p": "Sẽ không để số điện thoại, tên người đăng, tên nguồn thật lọt vào số đo hay thẻ soát."},
-    {"id": "AC-10", "p": "Sẽ chạy trong bước đo hằng đêm sẵn có; DO2 hỏng thì chỉ báo một dòng cảnh báo, số đo DO1 vẫn ghi."},
-    {"id": "AC-11", "p": "Sẽ chứng trên bản chép dữ liệu thật của máy thu: đủ bốn nhóm số và cặp ví dụ nằm trong đếm nghi tách."},
-    {"id": "AC-12", "p": "Sẽ chứng đi trọn vòng: người lưu nhãn trên màn soát → số gắn đúng đổi → khối trên trang Chất lượng đọc đúng số ấy."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ rút mỗi ngày tối đa 8 tin đã gắn căn, trục hay toà vào hàng soát, kèm sẵn toà, trục, tầng máy đã gắn."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ cho người soát sửa ba ô Toà, Trục, Tầng điền sẵn trên màn gắn nhãn, rồi lưu."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ tính tỉ lệ gắn đúng theo từng mức căn, trục, toà, tuần này so tuần trước; tuần chưa ai soát ghi «chưa soát», không ghi 0 %."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ đưa mỗi ngày tối đa 4 thẻ «Cùng căn không?» cho cặp tin nghi tách hoặc nghi gộp, chữ bài đã che số điện thoại; không sửa dữ liệu tin hay danh bạ."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ đếm cặp tin nghi tách nhầm (có cả cặp ví dụ hai tin cùng căn ở OP1), tách số theo cùng người đăng hay khác người đăng, và đếm căn có nhiều tin; tỉ lệ tính trên thẻ đã duyệt."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ đo độ trễ ghi nhận tin ngừng rao theo từng nguồn, kèm số tin tồn đọng quá 21 ngày và cờ «luật ngừng rao chưa chạy»."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ chia mọi số theo thị trường, phường/xã, dự án, toà (thêm trục khi gắn tới trục), có ô «chưa gắn»; tổng các ô lệch tổng chung thì báo lỗi."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ hiện khối «Một Căn Nhà» trên trang Chất lượng với bốn hàng số, chọn lát, bảng phụ theo trục, và đủ trạng thái tải, trống, chưa soát, lỗi."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ không để số điện thoại, tên người đăng, tên nguồn thật lọt vào số đo hay thẻ soát."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ chạy trong bước đo hằng đêm sẵn có; DO2 hỏng thì chỉ báo một dòng cảnh báo, số đo DO1 vẫn ghi."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ chứng trên bản chép dữ liệu thật của máy thu: đủ bốn nhóm số và cặp ví dụ nằm trong đếm nghi tách."
+    },
+    {
+      "id": "AC-12",
+      "p": "Sẽ chứng đi trọn vòng: người lưu nhãn trên màn soát → số gắn đúng đổi → khối trên trang Chất lượng đọc đúng số ấy."
+    }
   ],
-  "scope_plain": "Những việc vòng này cố ý không làm:",
+  "scope_plain": "Phần để ngoài: máy thu chưa chạy luật ngừng rao, nên số độ trễ còn thiếu tin và màn ghi rõ «Luật ngừng rao chưa chạy»; bật luật ấy là việc riêng, cần lời của anh.",
   "wont_do": [
-    {"id": "OOS-1", "p": "KHÔNG đổi cách gộp tin hay nối, tách căn — quyết trên thẻ cặp chỉ ghi vào thẻ."},
-    {"id": "OOS-2", "p": "KHÔNG bật luật ngừng rao trên máy thu — đó là lượt áp riêng cần lời của anh; khối chỉ báo «chưa chạy»."},
-    {"id": "OOS-3", "p": "KHÔNG đo trên bảng cụm tin cũ của S06 (không phải căn đã gắn)."},
-    {"id": "OOS-4", "p": "KHÔNG chấm đạt/đỏ theo đích và không thêm trục vào bộ chọn lát chung."},
-    {"id": "OOS-5", "p": "KHÔNG soát mẫu ở mức phân khu, dự án."}
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG đổi cách gộp tin hay nối, tách căn — quyết trên thẻ cặp chỉ ghi vào thẻ."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG bật luật ngừng rao trên máy thu — đó là lượt áp riêng cần lời của anh; khối chỉ báo «chưa chạy»."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG đo trên bảng cụm tin cũ của S06 (không phải căn đã gắn)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG chấm đạt/đỏ theo đích và không thêm trục vào bộ chọn lát chung."
+    },
+    {
+      "id": "OOS-5",
+      "p": "KHÔNG soát mẫu ở mức phân khu, dự án."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Không quét thêm không gian tiêu chí: câu giao của hàng đã liệt sẵn chỉ số và lát; bảng dưới là các trục ấy."},
-    {"i": 2, "p": "Chỉ số: gắn đúng căn, trục, toà, tách nhầm, gộp nhầm, độ trễ ngừng rao — phủ bởi AC-3 (gắn đúng), AC-5 (tách, gộp), AC-6 (ngừng rao)."},
-    {"i": 3, "p": "Nguồn số: mẫu soát tin–căn, thẻ cặp, thước gộp nhầm của GT4, trạng thái chào — AC-1, AC-2, AC-4, AC-5, AC-6."},
-    {"i": 4, "p": "Lát: tổng, thị trường, phường/xã, dự án, toà, trục, «chưa gắn», «khác» — AC-7 (chia lát), AC-8 (trên màn)."},
-    {"i": 5, "p": "Trạng thái dữ liệu: chưa soát, chưa có số GT4, luật ngừng rao chưa chạy, không tin gắn, chạy lại trong ngày, bước lỗi — AC-1, AC-3, AC-5, AC-6, AC-8, AC-10."},
-    {"i": 6, "p": "Mặt: pipeline, màn gắn nhãn, màn duyệt thẻ, trang Chất lượng, bước đêm, dữ liệu thật, đi trọn vòng — AC-2, AC-4, AC-8, AC-10, AC-11, AC-12."},
-    {"i": 7, "p": "Rò rỉ: số điện thoại, người đăng, người gắn nhãn, tên nguồn thật — AC-9 (chặn rò)."}
+    {
+      "i": 0,
+      "p": "Không quét thêm không gian tiêu chí: câu giao của hàng đã liệt sẵn chỉ số và lát; bảng dưới là các trục ấy."
+    },
+    {
+      "i": 2,
+      "p": "Chỉ số: gắn đúng căn, trục, toà, tách nhầm, gộp nhầm, độ trễ ngừng rao — phủ bởi AC-3 (gắn đúng), AC-5 (tách, gộp), AC-6 (ngừng rao)."
+    },
+    {
+      "i": 3,
+      "p": "Nguồn số: mẫu soát tin–căn, thẻ cặp, thước gộp nhầm của GT4, trạng thái chào — AC-1, AC-2, AC-4, AC-5, AC-6."
+    },
+    {
+      "i": 4,
+      "p": "Lát: tổng, thị trường, phường/xã, dự án, toà, trục, «chưa gắn», «khác» — AC-7 (chia lát), AC-8 (trên màn)."
+    },
+    {
+      "i": 5,
+      "p": "Trạng thái dữ liệu: chưa soát, chưa có số GT4, luật ngừng rao chưa chạy, không tin gắn, chạy lại trong ngày, bước lỗi — AC-1, AC-3, AC-5, AC-6, AC-8, AC-10."
+    },
+    {
+      "i": 6,
+      "p": "Mặt: pipeline, màn gắn nhãn, màn duyệt thẻ, trang Chất lượng, bước đêm, dữ liệu thật, đi trọn vòng — AC-2, AC-4, AC-8, AC-10, AC-11, AC-12."
+    },
+    {
+      "i": 7,
+      "p": "Rò rỉ: số điện thoại, người đăng, người gắn nhãn, tên nguồn thật — AC-9 (chặn rò)."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Ngưỡng coi hai tin là «nghi cùng căn» (1 m², 3 %) chưa ai chọn và định nghĩa tách nhầm không còn đòi hai người đăng khác nhau → đẩy thành Hỏi-1 cho anh, kèm số đếm hai lối trên dữ liệu thật; số cặp nay tách cùng người, khác người."},
-    {"i": 1, "p": "Câu đếm «bảy ngày có số» tính cả ngày chưa ai soát và không đo liên tiếp → đã sửa: chỉ đếm ngày có tỉ lệ, lấy chuỗi ngày liền dài nhất."},
-    {"i": 2, "p": "Chưa có phép thử lưu nhãn trên màn thật rồi thấy số gắn đúng đổi → đã thêm phép thử đi trọn vòng (AC-12)."},
-    {"i": 3, "p": "Phép thử màn hình dùng số dựng tay, chưa nhìn màn duyệt thẻ cặp → đã cho dữ liệu đi qua bước đo thật và thêm phép chụp màn duyệt thẻ."},
-    {"i": 4, "p": "Phép thử chia lát bỏ sót hai nhóm số → đã mở thành bảng đủ bốn nhóm số × mọi chiều lát."}
+    {
+      "i": 0,
+      "p": "Ngưỡng coi hai tin là «nghi cùng căn» (1 m², 3 %) chưa ai chọn và định nghĩa tách nhầm không còn đòi hai người đăng khác nhau → đẩy thành Hỏi-1 cho anh, kèm số đếm hai lối trên dữ liệu thật; số cặp nay tách cùng người, khác người."
+    },
+    {
+      "i": 1,
+      "p": "Câu đếm «bảy ngày có số» tính cả ngày chưa ai soát và không đo liên tiếp → đã sửa: chỉ đếm ngày có tỉ lệ, lấy chuỗi ngày liền dài nhất."
+    },
+    {
+      "i": 2,
+      "p": "Chưa có phép thử lưu nhãn trên màn thật rồi thấy số gắn đúng đổi → đã thêm phép thử đi trọn vòng (AC-12)."
+    },
+    {
+      "i": 3,
+      "p": "Phép thử màn hình dùng số dựng tay, chưa nhìn màn duyệt thẻ cặp → đã cho dữ liệu đi qua bước đo thật và thêm phép chụp màn duyệt thẻ."
+    },
+    {
+      "i": 4,
+      "p": "Phép thử chia lát bỏ sót hai nhóm số → đã mở thành bảng đủ bốn nhóm số × mọi chiều lát."
+    }
   ]
 }
