@@ -1,0 +1,89 @@
+schema_version: 1
+slug: s01-luat-tuan-ghim-danh-sach
+# map AC → eval. Lệnh là config: ref (_acceptance/config.yaml, executors.test.s01_ghim_*).
+# E3 đọc bản thô và checkpoint thật của máy thu nên chỉ chạy ở máy thu; trình duyệt giả, checkpoint chép vào bộ nhớ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "exit 0; '✔ pickDiscoveryDir: không ghim → bản mới nhất theo tên, như trước'; '✔ pickDiscoveryDir: ghim → đúng bản được ghim dù có bản xếp sau (hình 20/12: bản tuần trước, bản thử sau)'; '✔ pickDiscoveryDir: ghim tên không có trong thư mục thì ném lỗi — không lặng lẽ rơi về bản mới nhất'; '✔ collect (hàng đợi cũ): ghim tên không có thì ném lỗi, không mở trình duyệt, không gọi trang nào'; 'ℹ pass 14', 'ℹ fail 0'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ collect (hàng đợi cũ) — dựng lại 20/12: ghim bản tuần thì còn 110 căn, lô đầu 25 căn, còn 85 căn cho lần sau'; '✔ collect (hàng đợi cũ) — dựng lại 20/12: không ghim thì còn 7 căn (như lượt thật ngày ấy), lô 7/7'; should-NOT-fire: vế ghim cho số khác 110 hoặc lô đầu khác 25 thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.test.s01_ghim_do_lai
+    paths: [collector/src/collectors/airbnb-listing.ts, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs]
+    expected: "exit 0; bốn dòng 'đạt:' — 'không ghim: lô đầu lấy bản thử và còn đúng 7 căn'; 'ghim bản tuần: lô đầu lấy bản tuần, còn 117 căn đều thuộc bản tuần (246 − 129), đủ 7 căn của bản thử ở vế không ghim'; 'ghim tên không có: dừng bằng lỗi'; 'chỉ đọc: checkpoint thật và thư mục snapshot không đổi sau phép đo'; cuối 'DO-LAI-20-12 OK'; should-NOT-fire: 'ĐỎ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ collect (tệp ID): có biến ghim vẫn theo tệp ID — thứ tự ưu tiên như trước'; should-NOT-fire: lượt theo tệp ID mà đọc bản ghim thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [pipeline/scripts/weekly-collect.sh, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ script tuần: lô ra 0 item thì dừng ngay, không chạy lô kế, finalize vẫn chạy một lần'; '✔ script tuần: lô đầu đã 0 item thì chạy đúng một lô (lượt 20/12 lẽ ra 1 bản rỗng thay vì 19)'; '✔ script tuần: lô bị bỏ qua (không có dòng done) thì cũng dừng vòng lô'; should-NOT-fire: lô kế vẫn chạy sau lô 0 item, hoặc finalize không chạy, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [pipeline/scripts/weekly-collect.sh, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ script tuần: mọi lô đều có item thì vẫn chạy đủ 20 lô — không đổi số lô'; should-NOT-fire: chạy 21 lô thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [pipeline/scripts/weekly-collect.sh, collector/src/core/scheduler.ts, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ script tuần: ghim tên bản discovery vừa ghi cho mọi lô — bản thử 20:00 không đè được' (ca này lấy dòng tổng kết từ chính mã nguồn bộ thu); should-NOT-fire: lô nào nhận biến ghim khác tên bản của lượt thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.s01_ghim_test
+    paths: [pipeline/scripts/weekly-collect.sh, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "cùng lệnh E1: '✔ script tuần: discovery không in tên bản thì bỏ qua vòng lô chi tiết, vẫn chạy finalize'; '✔ script tuần: discovery lỗi thì dừng, không chạy lô, không chạy finalize (như trước)'; should-NOT-fire: có lô chạy khi không biết tên bản, hoặc finalize chạy sau khi bước bản danh sách lỗi, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.s01_ghim_dot_bien
+    paths: [collector/src/collectors/airbnb-listing.ts, pipeline/scripts/weekly-collect.sh, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs]
+    expected: "exit 0; 'bản thật: 14/14 xanh'; chín dòng 'BẮT <tên bản phá>: đỏ đúng ca' — bo-ghim · roi-ve-moi-nhat · tep-id-mat-uu-tien · khong-dung-o-lo-0 · khong-dung-o-lo-khong-dong · tang-so-lo · khong-xuat-bien-ghim · van-chay-khi-discovery-loi · bo-dong-bao-khong-lay-ten; cuối 'DOT-BIEN-GHIM OK'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.test.s01_ghim_do_truoc
+    paths: [collector/src/collectors/airbnb-listing.ts, pipeline/scripts/weekly-collect.sh, collector/src/test/s01-ghim-danh-sach.test.ts, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs]
+    expected: "exit 0; 'đạt: mã cũ: đúng 10 ca đỏ, mỗi ca đỏ là một ca của hành vi mới'; 'đạt: mã cũ: đúng 4 ca xanh, đều là ca giữ hành vi cũ'; 'đạt: mã mới: 14/14 xanh'; cuối 'DO-TRUOC OK'; should-NOT-fire: 'ĐỎ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.test.s01_ghim_pham_vi
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs]
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_ghim_*'; 'script tuần giữ số lô (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize'; 'tự kiểm: 3 tệp giả ngoài ranh giới → đều bị từ chối (đúng)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'CONFIG ĐỔI NGOÀI', 'SCRIPT TUÂN ĐỔI', 'CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: test
+    cmd: config:executors.test.s01_ghim_collector
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts]
+    expected: "exit 0; 'ℹ fail 0'; số ca 'ℹ tests' từ 305 trở lên (đo 21/12 trên 513591be1: 305); should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
