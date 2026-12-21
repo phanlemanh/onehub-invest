@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: fb8b6262567a27ab2efca964e16d30f3bff6cd2a
+verified_commit: 24d78a7f2e2f952996f7ad9b09173995411f5fb1
 human_signoff:
 ---
 
@@ -204,11 +204,11 @@ human_signoff:
     DOI-CHIEU-0812 OK
 
 - eval: E12
-  run_id: minted-s01-bat-gia-khoi-dat-phong-E12-r3
+  run_id: minted-s01-bat-gia-khoi-dat-phong-E12-r4
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.s01_gia_pham_vi
-  verified_at: 2026-12-21T19:25:23.615Z
+  verified_at: 2026-12-21T19:34:47.366Z
   output: |
     điểm chung với origin/main: b94ffcba4 · hợp đồng đổi: có (điều phối đã trả lời HỎI s02-2112-2)
     ok LO-TRINH.html
@@ -243,6 +243,7 @@ human_signoff:
     tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng hai bộ thu (chi tiết, danh sách)
     _acceptance/config.yaml: chỉ thêm 6 dòng executor s01_gia_*
     lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 12 tiêu chí bằng hợp đồng
+    khai báo eval: 15 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ 12/12 tiêu chí
     tự kiểm: 5 tệp giả ngoài ranh giới → 4 bị từ chối (đúng; DATA-CONTRACT được phép vì điều phối đã trả lời)
     PHAM-VI OK
 
@@ -300,7 +301,7 @@ human_signoff:
 - E15 chạy «bộ lập lịch thật» với trình duyệt giả trong thư mục tạm: bằng chứng phủ đường mã lập lịch → bộ thu chi tiết → manifest ghi 17, không phủ lượt thu thật trên nguồn sống; manifest v17 thật chỉ xuất hiện sau khi triển khai có điều kiện (trien-khai.md).
 - Các số đo thời gian thật của AC-7 (khối đặt phòng +2,46 giây, lịch +3,26 giây ở trang đo 21/12) lấy từ bản ghi `claudedp-2112-25` như expected đã khai; không phép đo nào trong hồ sơ chứng lại các số đó — E7 chỉ chứng hành vi thứ tự tới trên trình duyệt giả.
 - E13 đo trên cây đã kiểm sạch trước khi chạy (dist/test 32 tệp khớp 32 tệp nguồn, không tệp dán): 335 ca = 305 ca cũ + 23 ca vòng trước + 7 ca mới; tệp test mới chạy đúng một lần trong log. Số «305» của bản trước là số hồ sơ khai, phiên chấm không đo lại độc lập.
-- Phát hiện khuôn hồ sơ (không thuộc bằng chứng): `evals.yaml` dòng `expected` của E13 thiếu dấu nháy kép đóng nên tệp KHÔNG parse được bằng YAML (PyYAML báo lỗi «while parsing a block mapping … line 90 … expected <block end>, but found '<scalar>' … line 102»); lệnh eval vẫn chạy được vì lấy từ `config.yaml`. Việc nào đọc hồ sơ bằng máy (CI gate, công cụ kit) sẽ vấp lỗi này — cần phiên triển khai thêm một ký tự `"` cuối dòng 95.
+- Bằng chứng của 14 eval còn lại (E1–E11, E13–E15) chạy ở vòng 3 trên sha cha `fb8b6262567a27ab2efca964e16d30f3bff6cd2a`; giữa sha đó và HEAD `24d78a7f2e2f952996f7ad9b09173995411f5fb1` phiên chấm kiểm bằng git diff: không tệp nào trong `paths` của 14 eval ấy đổi (chỉ `evals.yaml`, `probes/pham-vi.mjs`, `decisions.jsonl` và hai tệp do lúc chấm sinh ra đổi), nên bằng chứng vòng 3 còn giá trị trên HEAD.
 
 ## Ngoài hợp đồng
 
@@ -321,3 +322,4 @@ none — mỗi eval chạy đúng một lần mỗi vòng; ba vòng cùng bản 
 Round 1: cả 13 eval đạt ở lượt đầu trên sha trước rebase `2784ca95a3b3f0b58870f54cc681afddf786115d` — không trả lại phần triển khai; hai phát hiện của phiên chấm: (1) `collector/dist/test` còn tệp biên dịch dán `s01-bat-gia-book-it.test.js` (bản nháp đầu đã đổi tên, gitignored) làm E13 đo 351 thay vì số thật 328; (2) phép phạm vi đếm `run-log.jsonl` (tệp do lúc chấm sinh) vào danh sách tệp đổi.
 Round 2: theo hai phát hiện trên — dọn và dựng lại `collector/dist` từ sạch, sửa phép phạm vi không kể hai tệp do lúc chấm sinh ra (in dòng riêng «vật hồ sơ do lúc chấm sinh ra …: 2 tệp có mặt, không kể»), ghi sổ `decisions.jsonl`; rebase lên `origin/main` (điểm chung mới `14dd2af70`, 36 commit mới, phiên chấm kiểm lại: không commit nào chạm `collector/`), vẽ lại `LO-TRINH.html` và `PRODUCT-MAP.md`; chạy lại đủ 13 eval trên sha `5b938a470c890bb530f566518363276aab7da5a4` — đạt 13/13, E13 đo đúng 328 ca trên cây sạch.
 Round 3: mở lại theo trả lời HỎI `s02-2112-2` của điều phối — (1) item thêm đúng một khoá `payload.pdpBookIt` (thân phản hồi khối đặt phòng nguyên vẹn, `null` khi không tới, cùng lần nạp với `pdpSections` được ghi, đủ bốn lối vào kể cả căn đã rời và căn trống); (2) `schemaVersion` 17 khai ở `Collector.schemaVersion` của bộ thu chi tiết, manifest ghi 17; bộ thu danh sách S01 và hằng mặc định của lõi giữ 4; (3) DATA-CONTRACT chỉ thêm dòng (49 dòng) ghi bảng payload và luật đọc giá tổng theo `qualifier`; (4) tệp test cũ `s01-hang-doi-id.test.ts` đổi đúng bốn dòng (hai khẳng định ghím bộ khoá payload cộng khoá mới — kiểm bằng git diff); (5) phép đo mở rộng: `dot-bien.mjs` 21 bản phá (thêm 9 chỗ khoá payload/schemaVersion, hai bản phá trên `airbnb-discovery.ts` và `core/storage.ts`), `do-truoc.mjs` đòi 27 đỏ / 3 xanh, `pham-vi.mjs` bật `DOI_HOP_DONG` kiểm DATA-CONTRACT, khuôn item một khoá, schemaVersion và tệp test cũ; (6) hồ sơ 12 tiêu chí (AC-12 mới), 15 eval (E14, E15 mới), tờ triển khai thêm điều kiện (chỉ dựng lại bản dựng sau khi bên nạp nhận 17). Rebase lần hai lên `origin/main` (điểm chung `b94ffcba4`); chạy lại đủ 15 eval trên sha `fb8b6262567a27ab2efca964e16d30f3bff6cd2a` — đạt 15/15; E13 đo 335 ca trên cây sạch.
+Round 4: theo phát hiện của phiên chấm về `evals.yaml` ở vòng 3 (expected của E13 thiếu nháy kép đóng, tệp không parse được YAML) — phiên triển khai đóng nháy, thêm vào `expected` của E12 chuỗi «khai báo eval: 15 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ 12/12 tiêu chí» và cấm chuỗi «Khai báo eval hỏng», thêm mục 7 vào `probes/pham-vi.mjs` (kiểm evals.yaml đọc được, đủ nháy, phủ 12/12 tiêu chí), ghi `decisions.jsonl` dòng 16; chỉ `evals.yaml`, `probes/pham-vi.mjs`, `decisions.jsonl` và hai tệp do lúc chấm sinh ra đổi giữa hai sha (kiểm bằng `git diff fb8b62625..HEAD` — không gì dưới `collector/`, `docs/plan/`, `_acceptance/config.yaml`) nên CHỈ chạy lại E12 (vòng 4, đạt mọi vế expected mới; script kit xác nhận evals.yaml «chuẩn YAML») và giữ bằng chứng vòng 3 cho 14 eval còn lại. `verified_commit` giữ theo luật khuôn là HEAD hiện tại `24d78a7f2e2f952996f7ad9b09173995411f5fb1` (git rev-parse HEAD), khác sha của lượt chạy 14 eval vì chỉ một commit sửa hồ sơ nằm giữa, không đụng `paths` của eval nào trong 14.
