@@ -134,6 +134,12 @@ executors:
     zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
     zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
     zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
+    s01_ghim_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-ghim-danh-sach.test.js"   # s01-luat-tuan-ghim-danh-sach E1, E2, E4–E8 — 14 ca: hàm chọn bản, collect() với trình duyệt giả, script tuần thật với npm giả; không DB, không mạng
+    s01_ghim_do_lai: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs"   # s01-luat-tuan-ghim-danh-sach E3 — dựng lại lượt 20/12 bằng bản thu thật (chỉ máy thu; checkpoint chép vào bộ nhớ, trình duyệt giả)
+    s01_ghim_dot_bien: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs"   # s01-luat-tuan-ghim-danh-sach E9 — chín bản phá trên bản chép
+    s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
+    s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
+    s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
