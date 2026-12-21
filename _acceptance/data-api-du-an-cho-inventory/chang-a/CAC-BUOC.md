@@ -111,7 +111,7 @@ Lệnh dựng có sẵn không làm được: DB đã mang dấu mẫu thì nó 
 nâng riêng: đổi tiền tố mã nhà ở hai dòng mẫu, thêm bảy view danh bạ và bảng sổ dự án (ba dòng mẫu, để chặng B khỏi nâng
 lần nữa), trong một giao dịch, giữ nguyên bốn bảng khách.
 
-**Chưa chạy thử.** Trước khi áp phải xanh trên M5 (cụm dùng một lần, không chạm cổng 5433):
+**Đã chạy thử, đạt** trên M5 ngày 21/12, commit `3da077f` (nâng, chạy lại, lùi, chặn DB lạ, lùi khi lệch), trên cụm dùng một lần, không chạm cổng 5433:
 
 ```bash
 bash db/db-thu.sh oneinvest_suite_pb41a --chay-trong node _acceptance/data-api-du-an-cho-inventory/chang-a/thu-nang-db.mjs
