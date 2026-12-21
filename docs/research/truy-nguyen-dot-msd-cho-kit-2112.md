@@ -1,7 +1,7 @@
 # Truy nguyên đợt MSD: thời gian mất vào đâu, và kit cần sửa gì
 
 Đợt Delivery Loop `msd-nam-vong`, kit 3.10.0, mở 20/12/2026 13:43Z. **Số chốt lúc 21/12/2026 08:22Z; đợt khi đó vẫn đang chạy.**
-Mục K9 có thêm sự việc sau mốc, tới 09:12Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
+Mục K9, K13 và «Khoá có sẵn mà chưa bật» có thêm sự việc sau mốc, tới 09:18Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
 
 ## Kết luận
 
@@ -15,6 +15,8 @@ Mục K9 có thêm sự việc sau mốc, tới 09:12Z, ghi rõ từng chỗ; c�
 4. **Khe chấm gần như luôn có chủ (92–98%), nên cấp khe nhanh hơn không giúp nhiều.** Muốn nhanh phải bớt phút phí trong lượt.
 5. **Một phần lớn là việc của kho này, không phải của kit**: 5 lượt, 619 phút hỏng vì test dùng chung (đụng vai DB, ca treo, bản
    chép dữ liệu cũ). Mục «Việc của kho này» tách riêng.
+6. **Khoá có sẵn đáng bật nhất là `suites_from_ci`: mô phỏng bớt 1.037 phút, tức 30% thời gian chấm.** Khoá đứng kế trong thứ tự bật,
+   `pre_push_premerge`, thì chưa nên bật: nó không tránh được lần đỏ nào của đợt và sẽ chặn đẩy hồ sơ đang chờ ký (K13).
 
 So với chạy tay: chưa có số đo chạy tay của cùng bảy hàng, nên tài liệu này không kết luận kit nhanh hay chậm hơn. Nó cho biết trần
 cải thiện: bỏ được phần phí thì cùng số lượt có ích chỉ cần khoảng 1.422 phút chấm.
@@ -159,7 +161,7 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 |---|---|---:|---:|---|
 | K1 | Lượt chạy tiếp mọi suite sau khi đã đỏ | 18 | 1.555 | thiết kế có chủ ý, đắt với suite dài |
 | K2 | Trần thời gian không đối chiếu với thời lượng đã đo | 12 | 1.150 | lỗi kit và kho cùng góp |
-| K3 | Suite không đổi vùng đọc vẫn chạy lại | 8 suite | 396 | kho thiếu khai; kit im lặng |
+| K3 | Suite không đổi vùng đọc vẫn chạy lại | 8 suite | 396; riêng khai khoá được 97 | kho thiếu khai; kit im lặng |
 | K4 | Tác tử chấm được tự gõ `pkill`, `kill` | 1 | 160 | lỗi kit |
 | K5 | Đỏ hạ tầng của test bị tính là lỗi của hàng | 4 lượt | 539 | thiếu ở kit; gốc lỗi ở kho |
 | K6 | Khoá luôn cấp 90′ dù đơn ghi ước dài hơn | 24 đơn | không đo được | lỗi kit |
@@ -169,6 +171,7 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 | K10 | Chẩn đoán và thông báo sai | nhiều | không đo được | lỗi kit |
 | K11 | Bộ phát lịch chết ở nhịp đầu do vòng nạp module | 1 | 1,3 | lỗi kit, đã tái hiện |
 | K12 | Tác tử chép sai `verified_commit` | 1 | sửa tay | lỗi kit |
+| K13 | `pre_push_premerge` xếp hồ sơ làn V chờ ký vào lớp phải chặn | 4 trên 7 lần CI đỏ | chưa xảy ra, khoá đang tắt | lỗi kit, đã gọi thử hàm |
 
 ### K1. Chạy tiếp sau khi đã đỏ
 
@@ -195,7 +198,8 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 
 - **Bằng chứng:** `F/scripts/carry-plan.mjs:345-384` mang được suite khi kho khai `feature_loop.suite_paths`. Kho này không khai, và
   `F/scripts/s4-args.mjs:781` không báo gì. Danh sách suite mang sang rỗng ở cả 35 lượt.
-- **Chia phút:** 286,7′ là giữa hai round, có thể lấy lại chỉ bằng việc kho khai (suy từ mã, chưa chạy thử). 108,8′ là thử lại cùng
+- **Chia phút:** 286,7′ là giữa hai round. Mô phỏng bằng hàm `planSuites` của kit cho thấy khai khoá chỉ lấy lại được 97,2′, vì phần lớn
+  lần sửa chạm vùng đọc hoặc suite lượt trước đỏ (mục «Khoá có sẵn mà chưa bật»). 108,8′ là thử lại cùng
   round: `carry-plan.mjs` chỉ nhìn round trước nên không mang được dù đã khai.
 - **Đề nghị:** báo một dòng khi kho không khai và suite trên 10′. Cho phép mang cả từ lượt BLOCKED cùng round, khi suite xanh ở sha cũ và
   phần đổi không chạm vùng của nó.
@@ -325,6 +329,63 @@ CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín s
   (dòng 2679) ép lại trường người ký và `verifier`, không ép `verified_commit`. HT27 bị chép sai hai ký tự, phiên sửa tay và ghi sổ.
 - **Đề nghị:** ghi đè dòng `verified_commit` bằng giá trị đã tính ở đúng bước ấy.
 
+### K13. `pre_push_premerge` sẽ chặn hồ sơ làn V đang chờ ký
+
+- **Bằng chứng:** từ lúc mở đợt tới 09:18Z ngày 21/12, job `gate` của CI đỏ 7 lần. 4 lần (BT9 ×3, NK2) là hồ sơ đã chấm, đang chờ người ký:
+  `status=verified but approved_by is empty — làn V đòi xanh-sạch hoặc chữ ký`. 3 lần còn lại là `PRODUCT-MAP.md` và `LO-TRINH.html` chưa
+  sinh lại.
+- **Nguyên nhân:** bảng «dở theo thiết kế» ở `F/scripts/truoc-khi-day.mjs:36-43` không có mẫu câu này, nên kit xếp nó vào lớp «tránh được» và
+  chặn đẩy. Đã gọi đúng hàm `phanLop` của kit với hai dòng thật: cả hai ra `null`, tức chặn; dòng chờ ký Cổng 2 thường thì ra `cho-ky`.
+  Chưa bật khoá để thử trọn đường.
+- **Hệ quả nếu bật ngay:** hồ sơ làn V không đẩy lên được để người xem và ký. Ba lần đỏ vì bản đồ thì móc không bắt, vì nó không chạy
+  `product-map.mjs --check`.
+- **Đề nghị:** thêm hàng làn V chờ ký vào bảng; chạy thêm bước kiểm bản đồ sản phẩm khi kho có tệp ấy.
+
+## Khoá có sẵn mà chưa bật
+
+Thêm chiều 21/12 theo câu hỏi của Mạnh. Kit 3.10.0 có 99 khoá trong sổ (`acceptance-gate/3.10.0/scripts/so-khoa.cjs`); kho và đợt đã khai
+46, còn 53 vắng. Phần lớn khoá vắng thuộc thiết kế, tri thức, trợ lý quyết định, không liên quan các mục K ở trên. Bảng dưới chỉ giữ
+khoá chạm đúng vấn đề đã đo.
+
+Số phút là **mô phỏng trên 35 lượt đã chạy**, chưa bật thật khoá nào. Các dòng có phần chồng nhau, không cộng thẳng.
+
+| Khoá | Hiện tại | Trị | Được bao nhiêu | Giá phải trả |
+|---|---|---|---|---|
+| `suites_from_ci`, kèm khoá suite cho `scripts/` | vắng | K9; 4/5 lượt hỏng vì lỗi test chung (K5); phần suite của K1 | **1.036,9′ trên 28 lượt** (3.481,6 còn 2.444,7) | cần lời riêng của Mạnh; PR nháp mở từ cuối S3; 22 ca CI bỏ qua (app 21, agent 1) không còn chạy ở lượt chấm |
+| `suite_long_running` | đã bật giữa đợt | K2 | 1.149,6′ là phần đã mất vì bật muộn và đặt thấp | xong, PR [811](https://github.com/phanlemanh/onehub-invest/pull/811) |
+| `suite_paths` | vắng | K3 | 97,2′ ở 3 lượt, không phải 286,7′ như ước cũ | phải giữ danh sách vùng đọc đúng cho từng suite |
+| `han_thue_phut`, `s4_tran_gom_phut` | 90 và 60 | K6 | hạn 240′: bớt 15/29 lần gia hạn; trần 240′: máy tự duyệt ít nhất 14/21 đơn đã phải chờ giám sát | khoá của phiên chết được thu về muộn hơn |
+| `suc_khoe.he_so_cho` | vắng, mặc định 1,5 | một ý của K10 | 1,3 thì 31 sự kiện `thieu-cho` còn 0 | biên bộ nhớ hẹp hơn |
+| `kiem_moi_truong` | vắng | bản chép DB cũ ở máy phụ (124,8′, đã sửa) | chỉ phòng tái diễn; chỉ báo, không chặn | kho phải viết lệnh kiểm |
+| `lan_db` | vắng | va vai `ci-db-init` (275,8′, đã sửa) | chỉ phòng tái diễn | kho phải viết lệnh dựng và hạ cụm DB |
+| `suites_after_evals` | vắng | K1 | **0′** | lượt xanh dài thêm chút ít |
+| `pre_push_premerge` | vắng, đứng kế trong thứ tự bật | CI đỏ tránh được | **0/7 lần đỏ**, và sẽ chặn đẩy hồ sơ chờ ký (K13) | chưa nên bật |
+| `repin_scope: diff` | vắng | ghim lại | khoảng 0,6′ trên 136,8′ của lượt ghim BT9 | không đáng kể |
+| `repin_parallel_suites` | vắng | ghim lại | nhiều nhất 39,5′ mỗi lượt ghim | chín suite chạy cùng lúc; chưa biết còn va nhau không |
+| `duong_nen_doc_lai` | vắng | đo đường nền | chưa đo; ba hàng HT68, NK2, HT27 cùng commit gốc nên có chỗ dùng lại | cần lời riêng của Mạnh |
+| `tep_chu_ho_so`, nhóm `gop_*`, `chuyen_gop` | vắng | lúc gộp | không đo được: chưa hàng nào của đợt gộp ở mốc chốt | |
+
+**Đếm trên 13 phát hiện K:** khoá trị trọn 2 (K2 đã bật, K9), trị một phần 5 (K1, K3, K5, K6, K10), không trị 6 (K4, K7, K8, K11, K12, K13;
+phải sửa kit). **Đếm trên 8 việc của kho ở mục dưới:** 5 việc đã xong; trong 3 việc còn mở, khoá trị 2 (`suite_paths`, bộ `scripts/`) và
+không trị được việc lớn nhất là `pipeline_that`.
+
+Ghi chú cách đo:
+
+- **`suites_from_ci`:** cộng thời gian thật của sáu suite có job CI tương ứng: app_ui 412,0 · pipeline_a 310,8 · agent 181,4 · pipeline_b
+  111,9 · app 15,2 · ui_lint_rules 5,6. `pipeline_that`, `portal_static` và `dc1` ở lại máy. 34 ca pipeline mà CI bỏ qua vẫn chạy trong
+  `pipeline_that`. Lượt HT68 02:53Z vẫn hỏng dù bật, vì `pipeline_that` cũng đỏ. Phần «4/5 lượt» là suy ra: CI có DB riêng cho mỗi job.
+- **`suites_from_ci` không giúp lượt ghim lại:** `F/scripts/repin-lane.mjs` không đọc khoá này, nên ghim lại vẫn chạy đủ suite. Ở BT9 năm
+  suite đã có trên CI chiếm 38,5′.
+- **`suite_paths`:** chạy đúng hàm `planSuites` của kit trên nhật ký thật. 90,3′ là một lần `pipeline_that` của NK2. Lý do không mang được
+  suite sang: lần sửa chạm vùng đọc 76 · nhật ký lượt trước có hai sha 32 · suite lượt trước đỏ 30 · `cannot_run` 8 · lần sửa đổi
+  `config.yaml` 7 · thiếu dòng suite 3.
+- **`suites_after_evals`:** kit chỉ chờ nhóm eval chạy song song (`F/workflows/acceptance-verify.js:1600-1650`). Mọi eval máy đỏ của đợt
+  đều khai `chay_rieng`, nhóm này chạy sau suite. Nếu kit cho nhóm ấy chạy trước, 6 lượt bớt được 358,9′, đổi lại 12,9′ chờ thêm trên
+  toàn đợt.
+- **Ghim lại BT9** (sau mốc chốt, xong 09:15Z): 136,8′, trong đó suite 136,2′ và riêng `pipeline_that` 96,7′.
+- **`s4_tran_gom_phut`:** 30 đơn gia hạn, 24 đơn chờ giám sát phán, 21 trong số đó vì ước dài hơn 60′. 14 đơn ghi đúng khoá đang giữ;
+  6 đơn ghi nhầm khoá nên vẫn phải chờ; 1 đơn không đọc lại được.
+
 ## Việc của kho này
 
 | Việc | Phút mất | Trạng thái ở mốc chốt |
@@ -333,7 +394,7 @@ CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín s
 | `app_ui` treo ở SD-AC-6 và SL1-AC-8 | 218,3 | đã gộp PR [812](https://github.com/phanlemanh/onehub-invest/pull/812) |
 | Bản chép DB trên máy phụ cũ từ 13/12, làm đỏ ON12-AC-5 | 124,8 | chép mới 20/12 19:14Z; chưa có bước kiểm tuổi trước đợt |
 | Khai `pipeline_that` 90′ khi thực cần 71–113′ | 615,4 | đã nâng 180′, PR [811](https://github.com/phanlemanh/onehub-invest/pull/811) |
-| Chưa khai `feature_loop.suite_paths` | tới 286,7 | chưa làm |
+| Chưa khai `feature_loop.suite_paths` | 97,2 (mô phỏng) | chưa làm |
 | Bộ test `scripts/` không vào lượt chấm; lệnh chạy khô có sẵn nhưng không luật nào của đợt nhắc | 3 trên 3 lượt đạt (K9) | chưa làm |
 | `pipeline_that` nối đuôi, chiếm 57% thời gian chấm | 1.986 tổng | chưa làm; tách hay rút ngắn là việc lợi nhất của kho |
 | Trần 120 giây của ca SLT-DC-10 | gộp trong 141,1 của HT68 | đã nới 240 giây, PR [815](https://github.com/phanlemanh/onehub-invest/pull/815) |
@@ -342,7 +403,9 @@ CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín s
 
 - Ai gửi tín hiệu lúc 06:24:18Z: không có bản ghi trực tiếp, chỉ có trùng giờ, phép khớp mẫu và việc không lệnh nào sống sót.
 - CPU máy phụ 34%: số của giám sát.
-- Lợi ích của việc khai `suite_paths`: đọc mã, chưa chạy.
+- Lợi ích của mọi khoá ở mục «Khoá có sẵn mà chưa bật»: mô phỏng trên dữ liệu đã có, chưa bật thật.
+- `duong_nen_doc_lai`: chưa đo được giờ bắt đầu của từng lượt đường nền. Móc `chan-s4` chặn cả lệnh chỉ đọc nhật ký vì trong lệnh có tên
+  script đo đường nền.
 - Phần giữ khe không thấy lượt: không biết bao nhiêu là lệnh chạy tay.
 - Kết quả của bốn trong năm lượt đang chạy lúc chốt (lượt của NK2 đã đạt lúc 09:08Z, xem K9).
 - Số 170′ ghim lại của NK2: ước của giám sát.

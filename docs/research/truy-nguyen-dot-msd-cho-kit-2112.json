@@ -2638,5 +2638,102 @@
    "may_tu_duyet": 6,
    "giam_sat_xu": 24
   }
+ },
+ "khoa_chua_bat": {
+  "ghi_chu": "mô phỏng trên 35 lượt đã chạy, chưa bật thật khoá nào; các khoá có phần chồng nhau",
+  "so_khoa": 99,
+  "da_khai": 46,
+  "vang": 53,
+  "suites_from_ci": {
+   "bot_phut": 1036.9,
+   "luot": 28,
+   "tong_truoc": 3481.6,
+   "tong_sau": 2444.7,
+   "theo_suite": {
+    "app_ui": 412,
+    "pipeline_a": 310.8,
+    "agent": 181.4,
+    "pipeline_b": 111.9,
+    "app": 15.2,
+    "ui_lint_rules": 5.6
+   },
+   "ca_ci_bo_qua_khong_con_chay": {
+    "app": 21,
+    "agent": 1
+   },
+   "ghim_lai_doc_khoa_nay": false
+  },
+  "suite_paths": {
+   "bot_phut": 97.2,
+   "luot": 3,
+   "ly_do_khong_mang": {
+    "cham_vung_doc": 76,
+    "hai_sha": 32,
+    "suite_do": 30,
+    "cannot_run": 8,
+    "doi_config": 7,
+    "thieu_dong_suite": 3
+   }
+  },
+  "suites_after_evals": {
+   "bot_phut": 0,
+   "neu_chay_rieng_truoc_suite": {
+    "bot_phut": 358.9,
+    "luot": 6,
+    "cho_them_phut": 12.9
+   }
+  },
+  "han_thue_phut": {
+   "gia_tri": 90,
+   "gia_han": 29,
+   "bot_khi_180": 5,
+   "bot_khi_240": 15
+  },
+  "s4_tran_gom_phut": {
+   "gia_tri": 60,
+   "don": 30,
+   "cho_giam_sat": 24,
+   "vi_vuot_tran": 21,
+   "tu_duyet_duoc_neu_240": 14
+  },
+  "he_so_cho": {
+   "gia_tri": 1.5,
+   "su_kien": 31,
+   "con_lai_khi_1_3": 0
+  },
+  "pre_push_premerge": {
+   "ci_do": 7,
+   "tranh_duoc": 0,
+   "se_chan_ho_so_cho_ky": 4,
+   "do_ban_do": 3
+  },
+  "ghim_lai_BT9": {
+   "ket_thuc": "2026-12-21T09:15:32Z",
+   "phut": 136.8,
+   "suite_phut": 136.2,
+   "pipeline_that_phut": 96.7,
+   "nam_suite_co_tren_ci_phut": 38.5
+  },
+  "dem_phat_hien": {
+   "tron": [
+    "K2",
+    "K9"
+   ],
+   "mot_phan": [
+    "K1",
+    "K3",
+    "K5",
+    "K6",
+    "K10"
+   ],
+   "khong": [
+    "K4",
+    "K7",
+    "K8",
+    "K11",
+    "K12",
+    "K13"
+   ]
+  }
  }
 }
