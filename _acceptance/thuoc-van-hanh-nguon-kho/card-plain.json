@@ -1,42 +1,132 @@
 {
-  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút.",
+  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. Đi kèm trong nhánh: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; chờ Mạnh duyệt cùng PR 812.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ ghi mỗi ngày (giờ VN) một dòng số đo cho từng nguồn kho mỗi khi job đo chạy; chạy lại trong ngày thì thay số của ngày đó, không đụng số đo làm giàu đang có."},
-    {"id": "AC-2", "p": "Sẽ ghi lần thu gần nhất, số dòng nạp theo từng bảng, lần trước, biến động và tổng dòng — mỗi số khớp một câu đếm độc lập."},
-    {"id": "AC-3", "p": "Sẽ báo đỏ nguồn đang chạy mà bảng nạp 0 dòng hoặc khai bảng không có thật, báo vàng nguồn chưa khai bảng nạp, để xám nguồn nháp hay tạm dừng."},
-    {"id": "AC-4", "p": "Sẽ báo đỏ «co rút» khi một lần thu ít hơn lần trước quá 5%, nêu số dòng và phần trăm."},
-    {"id": "AC-6", "p": "Sẽ không làm hỏng job đo đang chạy: bước này lỗi thì chỉ in một dòng cảnh báo, job vẫn xong như cũ."},
-    {"id": "AC-7", "p": "Sẽ hiện khối «Nguồn kho» trên trang Thu thập của máy thu, đỏ trước, kèm câu lý do; có trạng thái trống và nút Thử lại khi lỗi."},
-    {"id": "AC-8", "p": "Sẽ hiện cùng số trên Ops cloud và trong API Thu thập, kèm giờ đo (cloud trễ tới khoảng 75 phút)."},
-    {"id": "AC-9", "p": "Sẽ chứng trên bản chép dữ liệu thật của máy thu: số trên thẻ khớp câu đếm, và đúng các nguồn đang trống bảng nạp hiện đỏ."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ ghi mỗi ngày (giờ VN) một dòng số đo cho từng nguồn kho mỗi khi job đo chạy; chạy lại trong ngày thì thay số của ngày đó, không đụng số đo làm giàu đang có."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ ghi lần thu gần nhất, số dòng nạp theo từng bảng, lần trước, biến động và tổng dòng — mỗi số khớp một câu đếm độc lập."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ báo đỏ nguồn đang chạy mà bảng nạp 0 dòng hoặc khai bảng không có thật, báo vàng nguồn chưa khai bảng nạp, để xám nguồn nháp hay tạm dừng."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ báo đỏ «co rút» khi một lần thu ít hơn lần trước quá 5%, nêu số dòng và phần trăm."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ không làm hỏng job đo đang chạy: bước này lỗi thì chỉ in một dòng cảnh báo, job vẫn xong như cũ."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ hiện khối «Nguồn kho» trên trang Thu thập của máy thu, đỏ trước, kèm câu lý do; có trạng thái trống và nút Thử lại khi lỗi."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ hiện cùng số trên Ops cloud và trong API Thu thập, kèm giờ đo (cloud trễ tới khoảng 75 phút)."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ chứng trên bản chép dữ liệu thật của máy thu: số trên thẻ khớp câu đếm, và đúng các nguồn đang trống bảng nạp hiện đỏ."
+    }
   ],
   "wont_do": [
-    {"id": "AC-5", "p": "Chặn tên nguồn thật rời máy: số đo chỉ mang mã nguồn và số đếm; trúng tên thật thì không ghi gì."},
-    {"id": "OOS-1", "p": "KHÔNG đếm dòng mất, dòng mới theo khoá nguồn hay trường đổi — để hàng NK3, NK4."},
-    {"id": "OOS-2", "p": "KHÔNG đếm bản thu nằm trên đĩa chưa nạp — việc của làn thu."},
-    {"id": "OOS-3", "p": "KHÔNG báo quá nhịp trên thẻ — độ tươi đã có ở lưới «Nguồn và lệnh»."},
-    {"id": "OOS-4", "p": "KHÔNG làm bảng riêng, migration hay sửa đường đẩy cloud như khuôn gốc mục 58 — dùng bảng số đo có sẵn."},
-    {"id": "OOS-5", "p": "KHÔNG sửa sổ nguồn (khai bảng nạp cho S08…) — việc của hàng khác."}
+    {
+      "id": "AC-5",
+      "p": "Chặn tên nguồn thật rời máy: số đo chỉ mang mã nguồn và số đếm; trúng tên thật thì không ghi gì."
+    },
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG đếm dòng mất, dòng mới theo khoá nguồn hay trường đổi — để hàng NK3, NK4."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG đếm bản thu nằm trên đĩa chưa nạp — việc của làn thu."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG báo quá nhịp trên thẻ — độ tươi đã có ở lưới «Nguồn và lệnh»."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG làm bảng riêng, migration hay sửa đường đẩy cloud như khuôn gốc mục 58 — dùng bảng số đo có sẵn."
+    },
+    {
+      "id": "OOS-5",
+      "p": "KHÔNG sửa sổ nguồn (khai bảng nạp cho S08…) — việc của hàng khác."
+    }
   ],
   "scope_plain": "Lát này chỉ đếm dòng và cảnh báo; các phần sau để hàng khác:",
   "coverage_plain": [
-    {"i": 0, "p": "Đã quét các trục trường hợp ngay ở bước thiết kế."},
-    {"i": 2, "p": "Bốn trạng thái nguồn đều có ca (AC-3 cảnh báo)."},
-    {"i": 3, "p": "Bảng nạp: khai và có, khai mà không có, chưa khai (AC-3)."},
-    {"i": 4, "p": "0 dòng và có dòng (AC-2 số đếm, AC-3 cảnh báo)."},
-    {"i": 5, "p": "Chưa thu, một lần, nhiều lần (AC-2, AC-4)."},
-    {"i": 6, "p": "Tăng, bằng, co tới 5%, co quá 5% (AC-4 co rút)."},
-    {"i": 7, "p": "Máy thu, cloud, API (AC-7, AC-8)."},
-    {"i": 8, "p": "Ba ca tên nguồn thật đều chặn (AC-5)."},
-    {"i": 9, "p": "Có ghi, không ghi, DB chưa áp đo làm giàu, bước lỗi (AC-1, AC-6)."},
-    {"i": 10, "p": "Dữ liệu dựng sẵn và bản chép dữ liệu thật (AC-9)."},
-    {"i": 11, "p": "Đủ = mỗi giá trị có ít nhất một ca test mang tên NK2-AC-n."}
+    {
+      "i": 0,
+      "p": "Đã quét các trục trường hợp ngay ở bước thiết kế."
+    },
+    {
+      "i": 2,
+      "p": "Bốn trạng thái nguồn đều có ca (AC-3 cảnh báo)."
+    },
+    {
+      "i": 3,
+      "p": "Bảng nạp: khai và có, khai mà không có, chưa khai (AC-3)."
+    },
+    {
+      "i": 4,
+      "p": "0 dòng và có dòng (AC-2 số đếm, AC-3 cảnh báo)."
+    },
+    {
+      "i": 5,
+      "p": "Chưa thu, một lần, nhiều lần (AC-2, AC-4)."
+    },
+    {
+      "i": 6,
+      "p": "Tăng, bằng, co tới 5%, co quá 5% (AC-4 co rút)."
+    },
+    {
+      "i": 7,
+      "p": "Máy thu, cloud, API (AC-7, AC-8)."
+    },
+    {
+      "i": 8,
+      "p": "Ba ca tên nguồn thật đều chặn (AC-5)."
+    },
+    {
+      "i": 9,
+      "p": "Có ghi, không ghi, DB chưa áp đo làm giàu, bước lỗi (AC-1, AC-6)."
+    },
+    {
+      "i": 10,
+      "p": "Dữ liệu dựng sẵn và bản chép dữ liệu thật (AC-9)."
+    },
+    {
+      "i": 11,
+      "p": "Đủ = mỗi giá trị có ít nhất một ca test mang tên NK2-AC-n."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Cloud: phản biện lo thẻ cloud không chứng được. Đã sửa phép đo cloud dựng qua chính trang; nỗi lo dòng cũ ở lại cloud không xảy ra vì đường đồng bộ gửi cả dòng xoá và dòng sửa (ghi ở ghi chú hợp đồng)."},
-    {"i": 1, "p": "Phép chụp màn có thể tạo tài khoản nhầm DB chung và so với số của bản chép khác. Đã sửa: chạy riêng, đúng DB, tự sinh bảng đối chiếu."},
-    {"i": 2, "p": "Phép đo trên dữ liệu thật chưa khẳng định đúng các nguồn đỏ. Đã sửa: khẳng định tập nguồn đỏ và trạng thái S07, S10 ghi trước."},
-    {"i": 3, "p": "Nguồn thu từng lô có thể đỏ co rút thường trực. Đã sửa: ghi lựa chọn so từng lần thu; phép đo in tỉ lệ và cờ buộc quyết trước khi ký."},
-    {"i": 4, "p": "Chưa thử lượt chạy sau nửa đêm giờ VN. Đã sửa: thêm ca đồng hồ tiêm 01:30 VN."}
+    {
+      "i": 0,
+      "p": "Cloud: phản biện lo thẻ cloud không chứng được. Đã sửa phép đo cloud dựng qua chính trang; nỗi lo dòng cũ ở lại cloud không xảy ra vì đường đồng bộ gửi cả dòng xoá và dòng sửa (ghi ở ghi chú hợp đồng)."
+    },
+    {
+      "i": 1,
+      "p": "Phép chụp màn có thể tạo tài khoản nhầm DB chung và so với số của bản chép khác. Đã sửa: chạy riêng, đúng DB, tự sinh bảng đối chiếu."
+    },
+    {
+      "i": 2,
+      "p": "Phép đo trên dữ liệu thật chưa khẳng định đúng các nguồn đỏ. Đã sửa: khẳng định tập nguồn đỏ và trạng thái S07, S10 ghi trước."
+    },
+    {
+      "i": 3,
+      "p": "Nguồn thu từng lô có thể đỏ co rút thường trực. Đã sửa: ghi lựa chọn so từng lần thu; phép đo in tỉ lệ và cờ buộc quyết trước khi ký."
+    },
+    {
+      "i": 4,
+      "p": "Chưa thử lượt chạy sau nửa đêm giờ VN. Đã sửa: thêm ca đồng hồ tiêm 01:30 VN."
+    }
   ]
 }
