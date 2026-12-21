@@ -622,6 +622,12 @@ executors:
     s06gc_viec_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_s06gc --chay-trong node --test scripts/thu-so-s06-viec.test.mjs"   # s06-thu-so-goc-co-dinh E4 — bốn ca có DB của danh sách việc, cụm dùng một lần
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
+    bt9_e1: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E1
+    bt9_e2: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E2
+    bt9_e3: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E3
+    bt9_e4: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E4
+    bt9_e5: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"   # mot-cua-goi-model E5
+    bt9_e6: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"   # mot-cua-goi-model E6
   script:
     dsm_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsmt --chay node --import tsx tests/danh-sach-moi-gioi-that.ts"   # danh-sach-moi-gioi E9, E14 — bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc); DB chung hay thiếu bảng NG1 → thoát 2
     dsm_e9: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme9 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e9"   # danh-sach-moi-gioi E9 (AC-9) — vế đếm độc lập trên bản chép DB máy thu, tách khỏi E14 để mã thoát không gán chéo
