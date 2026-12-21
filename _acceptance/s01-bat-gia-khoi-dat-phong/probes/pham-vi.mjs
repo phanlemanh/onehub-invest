@@ -7,6 +7,7 @@
 // Tự kiểm: năm tệp giả ngoài ranh giới phải bị coi là ngoài phạm vi (DATA-CONTRACT được phép vì điều phối đã trả lời).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -211,6 +212,36 @@ if (hangDung) console.log(`lộ trình: chỉ thêm một hàng mang slug hồ s
 else {
   console.log(`LỘ TRÌNH SAI (${hang.length} hàng mang slug; ${dongLoTrinh.filter((l) => l.startsWith("-")).length} dòng bị bỏ)`);
   loi++;
+}
+
+// ---- 7. khai báo eval: tệp evals.yaml phải là YAML một dòng chuẩn (mọi chuỗi nháy kép đóng đủ) và phủ đủ tiêu chí ----
+// Bài học vòng 3: thiếu một dấu nháy đóng ở `expected` của E13 mà mọi bộ đọc dòng vẫn chạy — chỉ bộ đọc YAML thật mới văng.
+{
+  const g = [];
+  const chu = doc(`_acceptance/${SLUG}/evals.yaml`);
+  const dongY = chu.split("\n");
+  dongY.forEach((l, i) => {
+    // giá trị một dòng nháy kép: đúng HAI dấu nháy kép không thoát, cái sau cùng ở cuối dòng
+    const m = l.match(/^\s+[A-Za-z_][A-Za-z0-9_-]*:\s*"(.*)$/u);
+    if (!m) {
+      if (/^\s+(?:expected|cmd|criterion|verifier):\s*"/u.test(l)) g.push(`dòng ${i + 1} mở nháy kép nhưng không đúng dạng «khoá: "…"»`);
+      return;
+    }
+    const than = m[1];
+    const nhay = (than.match(/(?<!\\)"/gu) ?? []).length;
+    if (nhay !== 1 || !than.endsWith('"')) g.push(`dòng ${i + 1}: chuỗi nháy kép không đóng (có ${nhay + 1} dấu nháy, cuối dòng ${JSON.stringify(than.slice(-3))})`);
+  });
+  const soAC = (doc(`_acceptance/${SLUG}/contract.md`).match(/^- AC-\d+:/gmu) ?? []).map((x) => x.replace(/^- /u, "").replace(/:$/u, ""));
+  const { parseEvals } = createRequire(import.meta.url)(resolve(ROOT, "lib", "eval-yaml.cjs"));
+  const ev = parseEvals(chu, ["criterion", "executor", "cmd", "expected", "paths"], (x) => String(x).trim().replace(/^"|"$/gu, ""));
+  const idDung = ev.length === 15 && ev.every((e, i) => e.id === `E${i + 1}`);
+  const truongDung = ev.every((e) => /^AC-\d+$/u.test(e.criterion) && soAC.includes(e.criterion) && e.cmd.startsWith("config:executors.test.s01_gia_") && e.expected.length > 20 && e.paths.length > 0);
+  const phu = soAC.every((ac) => ev.some((e) => e.criterion === ac));
+  if (g.length === 0 && idDung && truongDung && phu) console.log(`khai báo eval: 15 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ ${soAC.length}/${soAC.length} tiêu chí`);
+  else {
+    console.log(`Khai báo eval hỏng (${g.join("; ") || "cấu trúc"} · eval: ${ev.map((e) => e.id).join(",")} · tiêu chí chưa phủ: ${soAC.filter((ac) => !ev.some((e) => e.criterion === ac)).join(",") || "không"})`);
+    loi++;
+  }
 }
 
 // ---- tự kiểm ----
