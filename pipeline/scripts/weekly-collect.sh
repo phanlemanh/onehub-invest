@@ -17,19 +17,41 @@ exec >>"$LOG/weekly-$CITY-$(date +%Y%m%d).log" 2>&1
 echo "=== $(date) start weekly collect: $CITY ==="
 
 if [ "${SKIP_COLLECT:-0}" != "1" ]; then
-  # 1. Discovery (full pagination)
-  (cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-discovery)
+  # 1. Discovery (full pagination). Đầu ra vào log như trước; lỗi thì in nguyên đầu ra rồi dừng.
+  if ! out_discovery=$(cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-discovery 2>&1); then
+    echo "$out_discovery"
+    exit 1
+  fi
+  echo "$out_discovery"
 
-  # 2. Listing batches — lặp tới khi hết (mỗi batch 25, ~4 phút)
-  for i in $(seq 1 20); do
-    out=$(cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-listing 2>&1)
-    echo "$out" | grep -E "\[airbnb-listing" | tail -1
-    if echo "$out" | grep -q "không còn việc"; then
-      echo "hết listing cần fetch"
-      break
-    fi
-    sleep 3
-  done
+  # Tên bản danh sách mà chính lượt này vừa ghi — ghim cho cả vòng lô (claudedp-2112-12). Mỗi lô là một tiến trình
+  # riêng và lấy bản discovery mới nhất theo tên; bản thử 20:00 hằng ngày (1 trang, 18 căn) đè lên bản tuần
+  # (15 trang, khoảng 250 căn) khi vòng lô còn chạy sau giờ đó — lượt 20/12 còn 7 căn thay vì 110.
+  DANH_SACH=$(echo "$out_discovery" | grep -oE "done: [0-9]+ items, [0-9]+ file\(s\) → [^ ]+" | tail -1 | awk '{print $NF}' || true)
+  if [ -z "$DANH_SACH" ]; then
+    echo "không lấy được tên bản danh sách từ đầu ra discovery — bỏ qua vòng lô chi tiết"
+  else
+    export S01_DISCOVERY_SNAPSHOT="$DANH_SACH"
+    echo "ghim bản danh sách cho vòng lô: $DANH_SACH"
+
+    # 2. Listing batches — lặp tới khi hết (mỗi batch 25, ~4 phút), tối đa 20 lô
+    for i in $(seq 1 20); do
+      out=$(cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-listing 2>&1)
+      echo "$out" | grep -E "\[airbnb-listing" | tail -1
+      if echo "$out" | grep -q "không còn việc"; then
+        echo "hết listing cần fetch"
+        break
+      fi
+      # Lô ra 0 item — hết hàng đợi, bị bộ thu bỏ qua, hoặc cả lô lỗi: dừng, không ghi thêm bản rỗng. Trước đây vòng
+      # lặp đủ 20 lô (câu «không còn việc» chỉ nằm trong manifest, không in ra stdout) nên lượt 20/12 để lại 19 bản 0 item.
+      so_item=$(echo "$out" | grep -oE "\] done: [0-9]+ items" | tail -1 | awk '{print $3}' || true)
+      if [ -z "$so_item" ] || [ "$so_item" = "0" ]; then
+        echo "lô $i ra 0 item ($(echo "$out" | grep -c "FAIL") dòng FAIL) — dừng vòng lô, không ghi thêm bản rỗng"
+        break
+      fi
+      sleep 3
+    done
+  fi
 else
   echo "SKIP_COLLECT=1 — bỏ qua collector"
 fi
