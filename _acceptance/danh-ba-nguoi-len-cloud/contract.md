@@ -5,7 +5,7 @@ slug: danh-ba-nguoi-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-19
 design_doc: docs/superpowers/specs/2026-12-05-danh-ba-nguoi-len-cloud-design.md
@@ -130,3 +130,19 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
   danh từng tệp vào vùng và nhắn GS trước S3; GS chia theo tệp với kế hoạch NG7. Đã biết chắc hai tệp: vế `VERCEL === "1"` chặn cloud
   nằm ở `app/src/components/ops/people/people-content.tsx` và `person-content.tsx` — AC-6 buộc sửa đúng hai tệp ấy (đã báo GS 19/12).
 - Số migration: hỏi LL ở S2, đúng lúc viết tệp; trước đó `NNN`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: Sửa vài tệp phụ trợ của danh bạ Người (luật AC-9, câu đọc /ops/people) không làm hồ sơ báo cũ, nên có thể không ai chấm lại; nhắc lại ở việc đẩy cloud lần đầu.
+  - Ngoài-2: Lùi bước 4 rồi bật lại khi đồng bộ đang chạy kiểu tăng dần thì cloud có thể thiếu gần hết danh bạ mà vẫn báo đồng bộ xong, tới lượt đồng bộ trọn kế tiếp.
+  - Ngoài-4: Nhánh quyết số liên hệ đọc từ chữ bài có lên cloud hay không chưa có bài thử tự động; nhánh hỏng thì số có thể lên hoặc ở lại sai mà không ai biết; nhắc lại ở việc đẩy cloud lần đầu.
+  - Ngoài-7: Bài thử chặn dữ liệu cấm chưa so với danh sách luật của mã, nên thêm luật mà quên cấy ca thì bài thử vẫn xanh.
+  - Ngoài-8: Lệnh bật, tắt chia sẻ danh bạ Người lên cloud chưa được chạy thật trong bài thử; nếu bị đảo nghĩa thì người áp có thể bật khi định tắt.
+  - Ngoài-14: Lệnh so số người hai phía có thể in khớp dù cloud thiếu một lô người cuối.
+  - Ngoài-15: Người hiếm có tên mới nhất bị che hiện như không tên trên cloud dù còn tên cũ hợp lệ.
+  - Ngoài-16: Tìm người theo tên trên cloud có thể chậm khi bảng lớn mà bài thử không thấy, vì bài thử không chạy đúng câu của trang.
+  - Ngoài-17: Lọc theo dự án trên cloud được thử trên dữ liệu đơn giản hơn dữ liệu thật, có thể sót ca lạ.
+  - Ngoài-18: Dòng chọn lược đồ tạm của lệnh đo bị sửa sai thì lệnh có thể tạo bảng vào lược đồ thật mà bài thử vẫn xanh.
+  - Ngoài-19: Một số kiểu tên cột cấm chưa có bài thử riêng; mẫu bị sửa hỏng thì có thể không ai biết ngay.
+  - Ngoài-20: Bài thử migration chỉ băm bốn bảng, không thấy nếu migration lỡ sửa dữ liệu ở bảng danh bạ ít dùng.
+  - Ngoài-21: Thêm bảng Người vào đồng bộ sau này thì lệnh đo có thể bỏ sót bảng mới mà vẫn báo xanh.
+  - Ngoài-22: Trang Người trên cloud có thể lỗi thiếu bảng mà bài thử vẫn báo không lỗi, vì bộ đếm lỗi trên đường pool chưa được chứng minh.
+  - Ngoài-23: Bài thử trang hồ sơ có thể xanh dù trang vẫn truy vấn khi thiếu bảng, nên trang có thể chậm hoặc lỗi trong ca hiếm.
