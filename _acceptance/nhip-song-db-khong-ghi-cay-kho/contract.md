@@ -5,7 +5,7 @@ slug: nhip-song-db-khong-ghi-cay-kho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-20T15:30:07Z
 approved_by:
@@ -95,3 +95,11 @@ xem dòng sổ `descope` d-20261220T152819Z-6 «bỏ coverage-scan» (phán đo�
 - Đổi bản chép `AI_CALLS_SQL` trong `app/src/lib/ai-calls-queries.ts` hay trang `/ops/ai-calls` (vẫn đọc theo giờ hiện tại).
 
 ## Notes
+
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Người chạy script đo này lúc đang có sửa chưa lưu ở hai tệp đẩy số liệu sẽ mất phần sửa đó mà không được báo. Chỉ ảnh hưởng người chạy tay script này. — `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
+- Ngoài-3 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Tài liệu vận hành vẫn nói số bản thu 24 giờ trên cloud và trên app tính cùng cách, trong khi bản có mốc nay thêm đầu trên. Người đọc có thể hiểu sai nếu thấy hai số lệch nhau chút ít. — `scripts/lib/ops-local.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Người đọc mã sẽ tưởng việc nới thời hạn đo chưa được duyệt và không tìm ra căn cứ, dù lời duyệt đã có trong sổ của hàng này. — `pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chạy script đo trước-sửa khi hai tệp đẩy số liệu đang có sửa dở sẽ làm mất phần sửa dở đó mà không cảnh báo. — `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
+- Ngoài-6 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Lần chấm lại hồ sơ cũ về khoá lưới sẽ báo lệch chữ dù phép đo vẫn xanh, gây một lượt chấm đỏ giả. — `pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Số bài 7 ngày của nhóm S03 trên bản tin vận hành vẫn tính theo giờ hiện tại nên hai lần chụp cùng mốc có thể lệch nhau chút ít. Việc này chỉ làm phép đo chập chờn, không ảnh hưởng người dùng cuối. — `pipeline/lib/ops-facts-moc.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Script đo có thể in «đạt» dù bản cũ đỏ vì khối khác chứ không đúng vì số bản thu S03 lệch. Chỉ làm người đọc tin chắc hơn mức nó chứng minh. — `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
