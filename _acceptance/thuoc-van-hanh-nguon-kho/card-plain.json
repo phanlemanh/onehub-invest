@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. Đi kèm trong nhánh: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; chờ Mạnh duyệt cùng PR 812.",
+  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. Đi kèm trong nhánh: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; Mạnh đã duyệt cùng PR 812.",
   "will_do": [
     {
       "id": "AC-1",
