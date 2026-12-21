@@ -129,7 +129,7 @@ function cauHinhThu() {
 test("GTA-AC-8 nháp PL35 qua cửa agent (BT9), đầu-cuối với tiến trình cửa thật: POST /v1/messages model claude-haiku-5-5, khoá ANTHROPIC_API_KEY, trần MAX_TOKEN_RA; thiếu khoá → lời đầu lớp cau-hinh, dừng lát; 402 bài đầu → dừng lát", { timeout: 60000 }, async () => {
   const l = await import("../label-nhap-ghep.mjs");
   const sv = await mayChuGia(() => ({ status: 200, body: tinNhan('{"building":{"v":null,"trich":""}}') }));
-  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-gta", AI_GATEWAY_API_KEY: "", DATABASE_URL: "postgres://x:x@127.0.0.1:9/x" };
+  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-gta", AI_GATEWAY_API_KEY: "", DATABASE_URL: "postgres://127.0.0.1:9/x" };
   try {
     const tacTu = await l.tacTuCua({ chay: chayCuaThat(env) });
     assert.equal(tacTu.model, "anthropic/claude-haiku-5.5");
