@@ -124,6 +124,8 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 - Hai lượt hỏng liền nhau mà giờ kết thúc cách nhau từ 60 phút trở lên: không vượt ngưỡng ở mốc nào, dòng in vẫn nêu 1 lượt hỏng. Trên
   nhật ký thật khoảng cách lớn nhất là 50,8 phút (29/11); từ khi có trần 1500 giây (05/12) thường không quá 46 phút.
 - Job cloud-sync chết GIỮA HAI lượt (không lượt nào bắt đầu; chết giữa một lượt thì đỏ, AC-2): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
+- Thước nói «ổn» giữa một sự cố kéo dài: khi hai lượt hỏng kết thúc cách nhau xa, lượt cũ rời cửa sổ trước khi có lượt hỏng mới. Nhật ký
+  thật có 60 lần như vậy, dài nhất 34,3 phút (`do-nhip-doc.md`).
 - Lịch chạy `check-freshness` tự động (plist launchd mới cần lời riêng của Mạnh).
 - Sửa `scripts/cloud-sync.sh` (t3_paths) hay `pipeline/sync-cloud.mjs`.
 - Đếm bước `push-ops-facts` và các bước phụ (nhịp tim `/ops` có điều kiện `facts-cu` riêng).
@@ -134,3 +136,7 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 - Đổi lời sau Cổng Phạm vi (21/12): AC-1, AC-2, AC-3 (và một vế của AC-4, AC-9) chuyển từ giờ bắt đầu sang giờ kết thúc và thêm lượt
   thiếu dòng kết, vì bước soát của lượt chấm thấy sự cố 16/12 ra «ổn». Giám sát đợt đồng ý; hợp đồng đi đường máy thông, CHƯA có người
   duyệt lời mới. Sổ: các dòng `revisit` stage `gate1`. Số đo trước và sau: `do-lai-nhat-ky.md`.
+- Hạn chế của mức «60 phút chưa có dòng kết thì đỏ» (AC-2): lượt dài nhất từng có là 57 phút (3412 giây), nên biên chỉ 3 phút. Lượt đó có
+  trước trần 1500 giây (05/12); một lượt lành dài hơn 60 phút sẽ đỏ giả.
+- Nơi đọc có kịp thấy lúc đỏ không: ở nhịp 5 phút của job `canh-bao-day` (VH18 sẽ dùng) lọt 0 trên 70 đợt và 0 trên 127 cặp; hiện chưa lịch
+  nào gọi thước. Số đo: `do-nhip-doc.md`.
