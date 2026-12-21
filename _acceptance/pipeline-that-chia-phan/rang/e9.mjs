@@ -1,0 +1,124 @@
+// e9.mjs — hồ sơ pipeline-that-chia-phan, E9 (AC-2 trên container thật). CHỈ chạy trên máy phát triển, trong khe giám sát cấp.
+// Danh sách ca giả: mỗi ca mở giao dịch trên DB của thợ và giữ pg_sleep. Hai thợ (một DB phụ). Ba kịch bản:
+//   SIGTERM mẹ khi thợ phụ đang chạy ca → sau 15 giây không còn DB nào của lượt, không còn node --test của lượt;
+//   SIGKILL mẹ khi thợ phụ đang chạy ca → như trên;
+//   SIGKILL mẹ khi DB phụ đang dựng → như trên sau 90 giây.
+// Đối chứng: trước khi giết đếm được ít nhất hai DB của lượt (hai kịch bản đầu). Chiều đỏ: bản sao bỏ phần theo dõi mẹ → DB phụ còn
+// sau SIGKILL; rồi tự dọn DB của chính nó.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const GOC = path.resolve(import.meta.dirname, "../../..");
+const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+const DX = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-U", "oneinvest", "-h", "localhost", "-q", "-At", "-d", "postgres", "-c"];
+const sql = (q) => execFileSync("docker", [...DX, q], { encoding: "utf8" }).trim();
+const coDb = (ten) => ten.length ? sql(`SELECT string_agg(datname, ',') FROM pg_database WHERE datname IN (${ten.map((t) => `'${t}'`).join(",")})`).split(",").filter(Boolean) : [];
+const con = (pid) => spawnSync("pgrep", ["-P", String(pid)], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number);
+const lenhCua = (pid) => spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
+const testCua = (kho) => spawnSync("pgrep", ["-f", `--test.*${kho}`], { encoding: "utf8" }).stdout.trim();
+
+const vai = spawnSync(process.execPath, ["-e", `import("${path.join(GOC, "scripts/lib/vai-may.mjs")}").then((m) => console.log(m.vaiMay()))`], { encoding: "utf8" }).stdout.trim();
+if (vai !== "may-phat-trien") { console.log(`E9 ĐỎ: vai «${vai}» — eval này chỉ chạy trên máy phát triển, trong khe giám sát cấp`); process.exit(3); }
+
+/** Bản sao cây chạy (tuỳ chọn đột biến). */
+function cay(doi) {
+  if (!doi) return GOC;
+  const g = mkdtempSync(path.join(tmpdir(), "ptc-e9-cay-"));
+  for (const f of ["pipeline/chay-that.mjs", "scripts/lib/ci-can-du-lieu.mjs", "scripts/lib/vai-may.mjs", "scripts/ci-bo-qua.json", "db/db-thu.sh", "db/dau-luoc-do.sql"]) {
+    mkdirSync(path.dirname(path.join(g, f)), { recursive: true });
+    copyFileSync(path.join(GOC, f), path.join(g, f));
+  }
+  const p = path.join(g, "pipeline/chay-that.mjs");
+  const goc = readFileSync(p, "utf8");
+  const moi = doi(goc);
+  if (moi === goc) throw new Error("đột biến không đổi mã");
+  writeFileSync(p, moi);
+  return g;
+}
+
+function khoGia() {
+  const k = mkdtempSync(path.join(tmpdir(), "ptc-e9-kho-"));
+  mkdirSync(path.join(k, "pipeline"));
+  const urlLog = path.join(k, "url.log");
+  writeFileSync(urlLog, "");
+  const ten = ["E9-CA-1 giữ giao dịch", "E9-CA-2 giữ giao dịch", "E9-CA-3 giữ giao dịch"];
+  writeFileSync(path.join(k, "pipeline/e9.test.mjs"), `import { test } from "node:test";
+import { appendFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const pg = createRequire(${JSON.stringify(path.join(GOC, "pipeline/package.json"))})("pg");
+${ten.map((t) => `test(${JSON.stringify(t)}, async () => {
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  appendFileSync(${JSON.stringify(urlLog)}, process.env.DATABASE_URL + "\\t" + process.pid + "\\n");
+  await c.query("BEGIN");
+  await c.query("SELECT pg_sleep(600)");
+});`).join("\n")}
+`);
+  const ds = path.join(k, "ds.json");
+  writeFileSync(ds, JSON.stringify({ pipeline: ten.map((t) => ({ tep: "pipeline/e9.test.mjs", ca: t, ly_do: "E9" })) }));
+  return { k, ds, urlLog, ten };
+}
+
+/** Một kịch bản. `luc`: "dang-chay" | "dang-dung". Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết }. */
+async function kichBan({ tin, luc, han, doi = null }) {
+  const g = cay(doi);
+  const kho = khoGia();
+  const env = { ...process.env, CHAY_THAT_CA_NANG: JSON.stringify(kho.ten), CHAY_THAT_SO_THO: "2" };
+  for (const k of ["NODE_TEST_CONTEXT", "DATABASE_URL", "TEST_DATABASE_URL_ADMIN", "DB_THU_DB"]) delete env[k];
+  const ngoai = spawn("bash", [path.join(g, "db/db-thu.sh"), "oneinvest_suite_pipeline_that", "--chay", process.execPath, path.join(g, "pipeline/chay-that.mjs"),
+    "--danh-sach", kho.ds, "--goc", kho.k], { env, stdio: "ignore" });
+  const ten = [`oneinvest_suite_pipeline_that_${ngoai.pid}`];
+  let me = null, phu = null;
+  for (let i = 0; i < 900 && !(me && phu); i++) {
+    await ngu(200);
+    me ??= con(ngoai.pid).find((p) => lenhCua(p).includes("chay-that.mjs"));
+    if (me) phu ??= con(me).find((p) => lenhCua(p).includes("oneinvest_suite_pipeline_that_p2"));
+  }
+  if (!me || !phu) throw new Error("không thấy tiến trình mẹ hay thợ phụ sau 180 giây");
+  ten.push(`oneinvest_suite_pipeline_that_p2_${phu}`);
+  let truoc = 0;
+  if (luc === "dang-chay") {
+    for (let i = 0; i < 900; i++) {
+      await ngu(200);
+      const url = new Set(readFileSync(kho.urlLog, "utf8").split("\n").filter(Boolean).map((l) => l.split("\t")[0]));
+      if (url.size >= 2) break;
+    }
+    truoc = coDb(ten).length;
+  }
+  process.kill(me, tin);
+  const t0 = Date.now();
+  let conDb = ten, conTest = "x";
+  while (Date.now() - t0 < han) {
+    await ngu(1000);
+    conDb = coDb(ten);
+    conTest = testCua(kho.k);
+    if (luc === "dang-chay" && !conDb.length && !conTest) break;
+  }
+  return { g, kho, ten, con: coDb(ten), test: testCua(kho.k), truoc, ngoai };
+}
+
+const loi = [];
+for (const [tin, luc, han] of [["SIGTERM", "dang-chay", 15_000], ["SIGKILL", "dang-chay", 15_000], ["SIGKILL", "dang-dung", 90_000]]) {
+  const kq = await kichBan({ tin, luc, han });
+  const nhan = `${tin} mẹ khi ${luc === "dang-chay" ? "thợ phụ đang chạy ca" : "DB phụ đang dựng"}`;
+  if (luc === "dang-chay" && kq.truoc < 2) loi.push(`${nhan}: đối chứng — trước khi giết chỉ đếm được ${kq.truoc} DB của lượt`);
+  if (kq.con.length) loi.push(`${nhan}: DB thợ phụ còn sau ${han / 1000} giây: ${kq.con.join(", ")}`);
+  if (kq.test) loi.push(`${nhan}: còn tiến trình node --test của lượt: ${kq.test.replace(/\n/g, " ")}`);
+  console.log(`E9 ${nhan}: DB trước ${kq.truoc}, còn ${kq.con.length}; tiến trình test còn ${kq.test ? "có" : "không"}`);
+}
+
+// Chiều đỏ: bỏ phần theo dõi mẹ (tiến trình giữ DB vẫn sống) → DB phụ còn sau SIGKILL. Rồi tự dọn.
+const dot = await kichBan({ tin: "SIGKILL", luc: "dang-chay", han: 15_000,
+  doi: (s) => s.replace("setInterval(() => { if (!conSong(me)) process.exit(0); }, 500);", "setInterval(() => {}, 500);") });
+if (!dot.con.some((d) => d.includes("_p2_"))) loi.push("tự kiểm: bản sao bỏ theo dõi mẹ mà DB thợ phụ không còn sau SIGKILL — chiều đỏ rỗng");
+else console.log(`E9 chiều đỏ: bản sao bỏ theo dõi mẹ để lại ${dot.con.join(", ")} (đúng kỳ vọng) — tự dọn`);
+spawnSync("pkill", ["-TERM", "-f", `${dot.g}/pipeline/chay-that.mjs --giu-db`]);
+for (let i = 0; i < 60 && coDb(dot.ten).length; i++) await ngu(1000);
+if (coDb(dot.ten).length) loi.push(`tự dọn hỏng: còn ${coDb(dot.ten).join(", ")}`);
+spawnSync("pkill", ["-KILL", "-f", `--test.*${dot.kho.k}`]);
+
+for (const l of loi) console.log(`E9 ĐỎ: ${l}`);
+if (!loi.length) console.log("E9 xanh");
+process.exit(loi.length ? 1 : 0);
