@@ -1,0 +1,123 @@
+{
+ "feature_plain": "Sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, DB máy thu tự lên, không cần ai bật tay.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ làm máy ảo chứa DB tự lên trong 3 phút từ đúng tình huống ngày 17/12, chứng trên một máy ảo thử tách riêng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ không tắt nhầm chương trình nào, không đụng máy ảo còn sống, và giữ nguyên dữ liệu."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ thử tối đa 5 lần trong 10 phút rồi thôi, và chỉ báo xong khi DB đã lên."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ cài và gỡ trên Mac mini mà DB không ngừng. Đo khi áp, sau chữ ký."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ diễn tập một lần trên Mac mini: DB tự lên trong 3 phút, lỗi thì lùi. Thử trọn trên máy ảo ở M5 trước khi anh ký."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi cách nhận ra và gỡ lỗi này bằng tay mà không tắt nhầm chương trình khác."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG bỏ được đoạn chờ người gõ mật khẩu sau khi máy khởi động lại, trừ khi anh chọn khác ở Hỏi-3."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG khởi động lại Mac mini để thử."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG phủ trường hợp chỉ đăng xuất rồi đăng nhập lại."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG nâng phần mềm máy ảo: bản mới chỉ vá hai trên ba chỗ hỏng."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG đụng máy ảo đang dùng của M5: chỉ dựng một máy ảo thử tách riêng."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sẽ KHÔNG tìm vì sao máy khởi động lại ngày 17/12: có dấu hiệu mất điện, chưa chắc."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Ba tệp máy ảo để lại sau khi sập: trỏ nhầm chương trình khác, trỏ chương trình đã tắt, không có tệp, hoặc tệp mới (AC-1, AC-2)."
+  },
+  {
+   "i": 1,
+   "p": "Lúc tác vụ chạy: máy ảo đang lên, đã lỗi, lỗi mãi, DB chạy tốt, hoặc máy ảo sống mà DB không lên (AC-1 tới AC-3)."
+  },
+  {
+   "i": 2,
+   "p": "Nơi thử: bản giả, máy ảo thử, rồi Mac mini (AC-1 tới AC-5). Lần máy khởi động lại thật thì đo khi nó xảy ra."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bước diễn tập từng đặt lại tình huống 17/12 chưa đúng. Đã đòi kiểm đủ ba dấu hiệu trước khi chạy."
+  },
+  {
+   "i": 1,
+   "p": "Hướng cũ là nâng phần mềm máy ảo, chỉ vá hai trên ba chỗ hỏng. Đã đổi sang tác vụ dọn cả ba."
+  },
+  {
+   "i": 2,
+   "p": "Bước lùi từng có thể làm hai máy ảo cùng ghi một đĩa DB. Đã cấm hẳn: máy ảo còn sống thì không đụng."
+  },
+  {
+   "i": 3,
+   "p": "Từng chưa tính tình trạng Mac mini hôm nay, cài vào có thể sinh vòng lặp. Đã thêm ca đo riêng."
+  },
+  {
+   "i": 4,
+   "p": "Từng báo xong khi máy ảo mới chạy. Nay chỉ báo xong khi DB đã lên."
+  },
+  {
+   "i": 5,
+   "p": "Năm lần thử từng có thể dồn trong vài giây. Nay cách nhau ít nhất 30 giây."
+  },
+  {
+   "i": 6,
+   "p": "Bước lùi từng bỏ sót trường hợp lỗi giữa chừng. Đã thêm."
+  },
+  {
+   "i": 7,
+   "p": "Bước lùi từng không được thử trước. Nay lệnh diễn tập chạy trọn trên máy ảo thử trước khi anh ký."
+  },
+  {
+   "i": 8,
+   "p": "Còn một khe có thể dời nhầm tệp đang dùng. Đã thêm hai chốt."
+  },
+  {
+   "i": 9,
+   "p": "Máy ảo thử từng có thể đụng cấu hình của M5. Đã tách hẳn và so trước, sau."
+  },
+  {
+   "i": 10,
+   "p": "Mở khoá máy từ xa chưa chắc đủ để DB lên. Đã nói rõ là phải thử."
+  },
+  {
+   "i": 11,
+   "p": "Không phủ trường hợp chỉ đăng xuất rồi đăng nhập lại. Đã ghi vào phần không làm."
+  },
+  {
+   "i": 12,
+   "p": "Con số 2 phút là ước. Đã ghi rõ có thể kéo dài hơn, và số thật lấy từ lần thử trên M5."
+  }
+ ]
+}

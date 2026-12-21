@@ -13,22 +13,25 @@ Nguyên nhân và chứng cứ: `docs/research/db-khong-tu-len-1712.md`.
 
 ## 2. Tác vụ làm gì
 
-`scripts/colima-tu-len/chay.sh`, nhãn `com.oneinvest.colima-tu-len`, chỉ có `RunAtLoad`, không lịch lặp.
+`scripts/colima-tu-len/chay.sh`, nhãn `com.oneinvest.colima-tu-len`, chỉ có `RunAtLoad`, không lịch lặp. Mỗi nhịp xét bốn quy tắc theo thứ tự, gặp quy tắc nào khớp thì dừng ở đó:
 
-1. Colima đang chạy tốt thì ghi một dòng rồi thoát. Đây cũng là điều xảy ra lúc cài.
-2. Dọn: với từng tệp trong ba tệp số, nếu **ngày ghi của tệp cũ hơn giờ khởi động máy** (`kern.boottime`) thì chuyển vào thư mục lưu. Tệp ghi sau giờ khởi động thì
-   không đụng. Không gửi tín hiệu tới tiến trình nào.
-3. Tác vụ colima của Homebrew đang có tiến trình thì chờ; không có thì gọi lại bằng `launchctl kickstart`.
-4. Lặp bước 1–3 tới khi colima chạy, tối đa 5 lần gọi trong 10 phút, rồi thôi. Mỗi lần ghi nhật ký có giờ. Hết lượt mà chưa lên thì thoát 1; cảnh báo DB sẵn
-   có báo người.
+| Thấy gì | Làm gì |
+|---|---|
+| Docker trả lời và `one-invest-db` đang chạy | ghi log, thoát 0 |
+| Còn tiến trình `limactl` của máy ảo này | chờ. **Không bao giờ dời tệp, không bao giờ gọi colima** |
+| Tác vụ colima của Homebrew đang có tiến trình | chờ |
+| Không có cả hai | dời tệp số cũ, rồi `launchctl kickstart` tác vụ colima |
 
-Dùng giờ khởi động máy thay vì hỏi «số này của ai»: tệp ghi trước lần khởi động này thì chắc chắn vô nghĩa, dù số đang thuộc về ai. Đây cũng là
-cách Lima 2.3 tự vá.
+Quá 10 phút, hoặc đã 5 lượt colima chạy thật (đếm bằng `runs` của launchd) mà DB chưa lên thì ghi log, thoát 1; cảnh báo DB sẵn có báo người. Hai lần gọi cách nhau ít nhất 30
+giây, vì launchd không chạy lại một tác vụ dày hơn 10 giây một lần.
 
-Tác vụ này và tác vụ colima cùng chạy lúc đăng nhập nên có thể đua nhau. Cả hai thứ tự đều ổn: dọn trước thì colima lên ngay; dọn sau thì colima lỗi một lần rồi
-được gọi lại.
+**Dời tệp nào.** Tệp có ngày ghi trước giờ khởi động máy (`kern.boottime`), và số trong tệp không thuộc một tiến trình `limactl`. Thứ tự: `vz.pid`, `usernet_user-v2.pid`, `ha.pid`. Tệp được chuyển vào
+thư mục lưu, không xoá. Không gửi tín hiệu tới tiến trình nào.
 
-Sau 10 phút đầu tác vụ đã thoát, nên người dừng colima có chủ đích thì không bị nó bật lại.
+**Vì sao quy tắc 2 cứng như vậy.** Dời tệp khi máy ảo còn sống thì Lima tưởng nó đã dừng và bật máy ảo thứ hai trên cùng đĩa DB. Gọi colima khi máy ảo đã chạy ngoài launchd, như Mac mini hôm nay,
+thì sinh vòng lặp 10 giây một lần đã gặp 23/11.
+
+Sau khi tác vụ thoát, người dừng colima có chủ đích thì không bị nó bật lại.
 
 ## 3. Thử ở đâu
 
@@ -48,17 +51,22 @@ các chương trình khác tranh nhau lúc đăng nhập.
 
 Colima lên mất 14–21 giây (bốn lần đo). Ước DB ngừng khoảng 2 phút; số thật lấy từ M5.
 
-**Lùi.** Gỡ một plist. Trong lúc diễn tập, quá 3 phút DB chưa trả lời thì dời ba tệp số và gọi lại colima; không đổi bản phần mềm nào nên không có gì để hạ cấp.
+**Lùi.** Gỡ một plist. Trong lúc diễn tập, lỗi hoặc quá 3 phút thì theo đúng bốn quy tắc ở mục 2: tác vụ colima chưa nạp thì nạp lại; máy ảo còn sống mà DB không lên thì `colima stop` êm,
+chờ hết tiến trình rồi mới nạp lại; dừng không được thì không đụng gì thêm và báo người. Không đổi bản phần mềm nào nên không có gì để hạ cấp.
 
 ## 5. Bảng phủ ca
 
-| Tệp số cũ | Colima lúc tác vụ chạy | Kết quả | Tiêu chí |
+| Tệp số cũ | Lúc tác vụ chạy | Kết quả | Tiêu chí |
 |---|---|---|---|
-| `ha.pid`, `vz.pid` trỏ tiến trình lạ (17/12) | đã lỗi | lên | AC-1 |
+| `ha.pid`, `vz.pid` trỏ tiến trình lạ (17/12) | colima đã lỗi | lên | AC-1 |
 | chỉ `usernet_user-v2.pid` trỏ tiến trình lạ | đã lỗi hoặc đang thử | lên | AC-1 |
 | cả ba | đã lỗi | lên | AC-1, AC-5 |
-| trỏ tiến trình đã chết, hoặc không có tệp | đang khởi động | lên, tác vụ không gọi thêm | AC-1 |
-| tệp mới hơn giờ khởi động máy | đang khởi động | không đụng tệp | AC-2 |
-| không tính | đang chạy tốt | không làm gì | AC-2 |
-| dọn rồi vẫn lỗi vì lý do khác | lỗi mãi | 5 lần rồi thôi, thoát 1 | AC-3 |
-| không tính | người dừng sau 10 phút | không bật lại | AC-3 |
+| trỏ tiến trình đã chết, hoặc không có tệp | colima đang khởi động | lên, không gọi thêm | AC-1 |
+| tệp mới hơn giờ khởi động máy, hoặc số thuộc `limactl` | không có tiến trình | không dời | AC-2 |
+| không tính | DB chạy tốt, launchd giữ colima | không làm gì | AC-2 |
+| không tính | DB chạy tốt, launchd không giữ colima (Mac mini hôm nay) | không làm gì, không sinh vòng lặp | AC-2, AC-4 |
+| không tính | máy ảo sống mà DB không lên | chờ, rồi thoát 1, không dời, không gọi | AC-2, AC-3 |
+| dời rồi vẫn lỗi vì lý do khác | lỗi mãi | 5 lượt rồi thôi, thoát 1 | AC-3 |
+| không tính | người dừng sau khi tác vụ thoát | không bật lại | AC-3 |
+
+Ngoài bảng: đăng xuất rồi đăng nhập lại mà không khởi động lại máy. Tệp số khi đó mới hơn giờ khởi động nên không được dời.

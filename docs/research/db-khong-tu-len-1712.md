@@ -55,7 +55,8 @@ lần chạy `brew services`.
 
 - **Đừng dùng `colima stop --force` khi đang mắc lỗi này.** Lệnh ấy gửi SIGKILL tới số trong `ha.pid`, tức giết nhầm chương trình lạ. Ngày 17/12
   chương trình bị giết là `AudioConverterService`, vô hại. Cách đúng: xem `ps -p $(cat ~/.colima/_lima/colima/ha.pid)`; nếu không phải `limactl` thì
-  chuyển cả ba tệp `ha.pid`, `vz.pid`, `usernet_user-v2.pid` ra chỗ khác, rồi khởi động colima. Để sót `vz.pid` hay chỉ dời `ha.pid` thì vẫn hỏng.
+  chuyển cả ba tệp `ha.pid`, `vz.pid`, `usernet_user-v2.pid` ra chỗ khác, rồi khởi động colima.
+  **Chỉ dời khi `ps` cho thấy không còn tiến trình `limactl` nào**: dời lúc máy ảo còn sống thì có thể sinh máy ảo thứ hai trên cùng đĩa DB. Để sót `vz.pid` hay chỉ dời `ha.pid` thì vẫn hỏng.
 - **Khoá đĩa cũ `in_use_by` không chặn.** Lỗi mở lima-vm/lima#4929 không áp cho máy ảo VZ khởi động lại chính nó: `LockForInstance` nhận lại khoá của cùng
   máy ảo, ở cả 2.2.0 lẫn 2.3.1.
 
@@ -76,4 +77,5 @@ nguồn, đoạn này không đổi từ 2.2.0 tới 2.3.1. Chưa chạy thử c
 ## Phần không sửa được bằng Lima
 
 1 giờ 43 phút chờ đăng nhập là phần lớn thời gian chết. FileVault khoá đĩa tới khi có người gõ mật khẩu. Từ macOS 26, người có mật khẩu mở khoá được
-từ xa qua SSH khi bật Remote Login (`man apple_ssh_and_filevault`). Chưa thử trên Mac mini.
+từ xa qua SSH khi bật Remote Login (`man apple_ssh_and_filevault`). Trang ấy chỉ nói mở được ổ đĩa, không nói có phiên đăng nhập màn hình, nên chưa chắc LaunchAgent sẽ chạy. Phải thử trên
+Mac mini mới biết.

@@ -30,7 +30,7 @@ Các tác vụ lặp mỗi 1, 5 và 15 phút (`ops-apply`, thu đuôi S06, đồ
 
 ## 3. Số chạy thử
 
-Chưa có. Lấy từ E1: số giây từ lúc launchd nạp tới lúc container lên, từng ca.
+Chưa có. Lấy từ E8: số giây dừng, số giây từ lúc launchd nạp tới lúc container lên, tổng số giây ngừng. Ước hiện nay khoảng 2 phút; theo hạn chờ trong mã Lima, riêng bước dừng êm có thể kéo tới 6 phút khi máy ảo không chịu tắt.
 
 ## 4. Sao lưu trước
 
@@ -39,7 +39,11 @@ Bản sao lưu DB hằng ngày ra SSD, dưới 24 giờ, script tự soát. Ph�
 ## 5. Lùi
 
 - Phần A: `bash scripts/colima-tu-len/cai.sh go --that`. Mọi thứ về như trước khi cài.
-- Phần B: bất kỳ lỗi nào sau `colima stop`, hoặc quá 3 phút DB chưa trả lời: dời ba tệp số, gọi lại tác vụ colima. Vẫn không lên thì dừng, báo GS và Mạnh ngay.
+- Phần B: bất kỳ lỗi nào sau `colima stop`, hoặc quá 3 phút DB chưa lên, thì xét theo thứ tự:
+  1. Còn tiến trình `limactl` của máy ảo: `colima stop` êm một lần, chờ hết. Không hết thì **không dời tệp, không nạp gì**, in «CẦN NGƯỜI», báo GS và Mạnh ngay.
+  2. Không còn tiến trình nào: dời ba tệp số.
+  3. Tác vụ colima chưa nạp thì `bootstrap`; đã nạp mà không có tiến trình thì `kickstart`.
+  4. Vẫn không lên thì dừng, báo GS và Mạnh ngay.
 - Số dòng giảm: dừng và báo, không tự khôi phục từ bản sao lưu.
 
 ## 6. Kiểm sau

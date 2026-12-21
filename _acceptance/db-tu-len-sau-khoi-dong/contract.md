@@ -18,7 +18,8 @@ design_doc: docs/superpowers/specs/2026-12-21-db-tu-len-sau-khoi-dong-design.md
 launchd không thử lại. Nguyên nhân, chứng cứ: `docs/research/db-khong-tu-len-1712.md`.
 
 «Ba tệp số» là `ha.pid`, `vz.pid` và `usernet_user-v2.pid` trong `~/.colima/_lima`. «Dấu vết 17/12» nghĩa là tệp số có từ trước lần khởi động máy và
-trỏ một tiến trình lạ còn sống, còn `ha.sock` là tệp có đó mà không ai nghe. «Tác vụ gỡ» là tác vụ launchd mới `com.oneinvest.colima-tu-len`.
+trỏ một tiến trình lạ còn sống, còn `ha.sock` là tệp có đó mà không ai nghe. «Tác vụ gỡ» là tác vụ launchd mới `com.oneinvest.colima-tu-len`. «DB lên» nghĩa là Docker trả lời và
+`one-invest-db` đang chạy, không phải chỉ máy ảo đang chạy.
 
 Vai nền: miễn «con số trên màn đổi». Source input: hàng HT73 của `docs/plan/lo-trinh.json`.
 
@@ -31,38 +32,43 @@ When launchd nạp tác vụ colima và tác vụ gỡ như lúc đăng nhập,
 Then trong 3 phút máy ảo lên và container `unless-stopped` tự chạy. Không có tác vụ gỡ thì cùng dấu vết `ha.pid`, `vz.pid` làm colima hỏng đúng dòng lỗi 17/12.
 
 ### AC-2 — Không chạm nhầm
-Given một trong các ca: tiến trình lạ mang số ghi trong tệp; tệp số ghi sau giờ khởi động máy; colima đang chạy tốt; bảng PostgreSQL 100.000 dòng trong máy ảo thử,
+Given một trong các ca: tiến trình lạ mang số ghi trong tệp; tệp số mới hơn giờ khởi động máy, hoặc trỏ một tiến trình `limactl`; máy ảo đang sống, dù launchd có giữ colima hay không
+và dù DB lên hay chưa,
 When tác vụ gỡ chạy,
-Then tiến trình lạ còn sống; tệp mới không bị dời; colima đang chạy thì không lệnh nào được gọi để dừng hay chạy lại nó; bảng còn đủ dòng và cùng tổng băm.
+Then tiến trình lạ còn sống; các tệp ấy không bị dời; máy ảo đang sống thì không tệp nào bị dời và colima không bị gọi, dừng hay chạy lại. Bảng 100.000 dòng trong máy ảo thử còn đủ dòng và cùng
+tổng băm sau mọi ca.
 
-### AC-3 — Có điểm dừng
-Given colima hỏng vì lý do khác nên gọi mấy lần cũng lỗi,
+### AC-3 — Có điểm dừng, không báo xong non
+Given colima hỏng vì lý do khác nên gọi mấy lần cũng lỗi, hoặc máy ảo lên mà DB không lên,
 When tác vụ gỡ chạy,
-Then nó gọi lại tối đa 5 lần trong 10 phút, thoát 1, và mỗi lần có một dòng log mang giờ. Sau khi nó thoát, người dừng colima thì colima đứng yên.
+Then nó thôi sau tối đa 5 lượt colima chạy thật hoặc 10 phút, thoát 1, và mỗi lần có một dòng log mang giờ; hai lần gọi cách nhau ít nhất 30 giây. Chỉ khi DB lên nó mới ghi «xong» và thoát 0. Sau
+khi nó thoát, người dừng colima thì colima đứng yên.
 
 ### AC-4 — Cài và gỡ không dừng DB
-Given Mac mini đang chạy DB,
+Given Mac mini đang chạy DB bằng máy ảo mà launchd không giữ,
 When cài tác vụ gỡ, rồi gỡ ra,
-Then sau mỗi bước giờ khởi động của `one-invest-db` và tiến trình giữ máy ảo không đổi. Lệnh cài từ chối khi không đúng máy hoặc không có cờ cho phép; không cờ thì in kế
-hoạch và thoát 0. Đo khi áp, sau chữ ký; phần từ chối đo bằng bản giả trước chữ ký.
+Then sau mỗi bước, và sau 30 giây nữa, giờ khởi động của `one-invest-db`, tiến trình giữ máy ảo và số lần chạy của tác vụ colima đều không đổi. Lệnh cài không có cờ cho phép thì in kế hoạch và thoát
+0; có cờ mà sai máy thì từ chối. Phần từ chối đo trước chữ ký bằng bản giả; phần trên máy thật đo khi áp, sau chữ ký.
 
 ### AC-5 — Diễn tập trên Mac mini
-Given Mac mini trong khung giờ Mạnh cho, đã cài tác vụ gỡ, máy ảo đã dừng êm, mang dấu vết 17/12 ở cả ba tệp,
+Given Mac mini trong khung giờ Mạnh cho, đủ rào (khoá `s4`, không container nào chạy ngoài `one-invest-db`, sao lưu dưới 24 giờ, không lượt nạp hay sao lưu nào đang chạy), đã cài tác vụ gỡ, máy
+ảo đã dừng êm, mang dấu vết 17/12 ở cả ba tệp,
 When launchd nạp lại hai tác vụ, không ai gõ thêm lệnh,
-Then DB trả lời trong 3 phút kể từ lúc nạp; tiến trình lạ còn sống; launchd giữ colima; không bảng nào ít dòng đi, trừ các bảng tạm đã khai trong `scripts/db-chuyen-volume.sh`. Quá
-3 phút thì làm bước lùi và báo người. Đo khi áp, sau chữ ký.
+Then DB lên trong 3 phút kể từ lúc nạp; tiến trình lạ còn sống; launchd giữ colima; không bảng nào ít dòng đi, trừ các bảng tạm đã khai trong `scripts/db-chuyen-volume.sh`. Lỗi giữa chừng hoặc quá 3
+phút thì lùi theo đúng quy tắc của AC-2: không bao giờ dời tệp số khi máy ảo còn sống. Đường lùi và thứ tự bước đo trước chữ ký trên máy ảo thử; lượt trên Mac mini đo khi áp, sau chữ ký.
 
 ### AC-6 — Tài liệu vận hành nói đúng
 Given `docs/ops/runtime-map.md`, mục «DB local tự khởi động»,
 When DB không lên sau khi máy khởi động lại,
-Then mục ấy cho biết: phải có người đăng nhập trước; tác vụ gỡ làm gì và log ở đâu; cách gỡ tay cả ba tệp số; và không dùng `colima stop --force` vì nó giết nhầm chương trình lạ. (judgment)
+Then mục ấy cho biết: phải có người đăng nhập trước; tác vụ gỡ làm gì và log ở đâu; cách gỡ tay cả ba tệp số, chỉ khi
+không còn tiến trình `limactl` nào; và không dùng `colima stop --force` vì nó giết nhầm chương trình lạ. (judgment)
 
 ## Coverage
 
 Quét tay theo bảng phủ ca của thiết kế mục 5:
 
 - Trục A — ba tệp số: trỏ tiến trình lạ (hai tệp, một tệp, cả ba) · trỏ tiến trình đã chết · không có · mới hơn giờ khởi động máy [thước CE: mọi tệp `.pid` dưới `~/.colima` hôm nay, nhân các nhánh của `ReadPIDFile` trong mã Lima 2.2.0] → AC-1, AC-2
-- Trục B — colima lúc tác vụ chạy: đang khởi động · đã lỗi · chạy tốt · lỗi mãi [thước CE: hai trạng thái của tác vụ launchd, nhân colima lên hay không] → AC-1, AC-2, AC-3
+- Trục B — lúc tác vụ chạy: colima đang khởi động · đã lỗi · lỗi mãi · DB chạy tốt (launchd giữ, không giữ) · máy ảo sống mà DB không lên [thước CE: ba câu hỏi có hay không: tác vụ colima có tiến trình, máy ảo sống, DB lên] → AC-1, AC-2, AC-3
 - Trục C — nơi chạy: bản giả · máy ảo thử · Mac mini · lần khởi động máy thật [thước CE: bốn nấc tăng dần độ thật] → AC-1 tới AC-5; lần khởi động máy thật đo ở Đường đo
 
 ## Đường đo
@@ -73,6 +79,7 @@ Quét tay theo bảng phủ ca của thiết kế mục 5:
 
 - Đoạn chờ người đăng nhập sau khi máy khởi động lại (FileVault): hàng không đổi, trừ khi Hỏi-3 chọn khác.
 - Khởi động lại Mac mini để thử.
+- Đăng xuất rồi đăng nhập lại mà không khởi động lại máy.
 - Nâng Lima: 2.3.1 chỉ vá hai trên ba tệp số.
 - Colima đang dùng của M5: chỉ dựng máy ảo thử tách riêng.
 - Tìm lý do máy khởi động lại 17/12: có dấu hiệu mất nguồn điện, chưa chắc chắn.

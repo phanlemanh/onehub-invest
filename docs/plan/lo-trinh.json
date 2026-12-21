@@ -8847,7 +8847,7 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 5,
+      "tieu_chi": 6,
       "dung_tren": [],
       "cau_giao": "DB máy thu tự lên sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, không cần ai bật tay",
       "bat_khi": "Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên",
