@@ -106,7 +106,7 @@ test("HT21-AC-4 màn nhận đúng đầu ra máy chủ: hai-khu-truc điền s�
 })
 
 test("HT21-AC-4 chiều đỏ: đưa hai-khu-ghep-b vào danh sách có nháp thì phép so gắn mù của máy chủ đỏ, gọi tên lát", async () => {
-  const norm = banChep(NORM, 'new Set(["hai-khu-truc"])', 'new Set(["hai-khu-truc", "hai-khu-ghep-b"])')
+  const norm = banChep(NORM, 'new Set(["hai-khu-truc", "do2-tin-can"])', 'new Set(["hai-khu-truc", "do2-tin-can", "hai-khu-ghep-b"])')
   const q = banChep("src/lib/labels-queries.ts", null, "", { [khoaNorm]: norm })
   const m = (await import(pathToFileURL(q).href)) as { nhapChoLat: typeof nhapChoLat }
   assert.throws(() => kiemGanMu(m.nhapChoLat), /hai-khu-ghep-b là lát gắn mù/, "bản đột biến phải làm đỏ đúng phép so gắn mù của ca xanh")
