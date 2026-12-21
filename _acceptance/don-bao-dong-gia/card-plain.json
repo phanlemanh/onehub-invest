@@ -1,0 +1,116 @@
+{
+ "feature_plain": "Khi một tác vụ nền trên máy thu hỏng thật, anh nhận đúng một issue ở kho cảnh báo riêng tư, và issue tự đóng khi tác vụ chạy lại được. Trong 14 ngày qua đồng bộ cloud đỏ 45 trên 663 lượt mà không ai được báo.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đọc kết cục từng lượt chạy từ chính bộ hẹn giờ của máy; máy khởi động lại không làm mất dấu lượt đang đỏ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ issue mở khi lượt theo lịch hỏng, dù có người chạy tay xanh sau đó (ca S09 sáng 16/12)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ bật cho 18 tác vụ có tên; 5 tác vụ chưa bật có ghi lý do, trong đó tác vụ nạp S05 đang đỏ oan 33 trên 52 lượt."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ báo ngay lần đầu khi hai lệnh ghi kho dữ liệu khoá chéo nhau (deadlock)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ gộp thước «Đồng bộ cloud» vào cùng một issue với tác vụ đồng bộ, không ra hai issue cho một việc."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ nêu tác vụ nào hỏng, mã lỗi, đỏ mấy lượt, từ giờ nào; không lộ tên nguồn thật, tên miền hay email."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ phát lại 14 ngày nhật ký thật và ra đúng 13 issue đã khai."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chạy thử khô trên máy thu trước khi gộp, và các cảnh báo cũ giữ nguyên."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG mở issue khi tác vụ chạy dày đỏ chập chờn một lượt rồi hồi, hay khi thu số S06 dừng đúng luật vì gặp captcha."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG mở issue ngay khi chỉ bước đọc bằng model hỏng; ghi cảnh báo có đếm, và chỉ mở khi còn hỏng sau từ 20 giờ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Bỏ ba ý của câu anh duyệt 20/12: đổi mã thoát khi model hỏng, nhãn «chưa thu» cho S10/S11, nhãn «tạm dừng» cho S01."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa các tác vụ đang chạy, không đổi lịch, không khởi động lại dịch vụ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không xử lý ca chạy xong mà ra 0 dòng, nguồn S07 đã ngừng, và khoá nạp của S05; mỗi việc đã có hàng hay làn khác."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa gốc các lỗi được báo; việc này chỉ lo báo tới người."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không gộp nhiều tác vụ đỏ vì cùng một lần kho dữ liệu sập; có thể ra hai, ba issue cùng lúc."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi kiểu kết cục của một lượt chạy đều có tiêu chí (AC-1 tới AC-5), đếm từ nhật ký và từ 23 tác vụ thật trên máy."
+  },
+  {
+   "i": 1,
+   "p": "Phủ tác vụ chạy dày, chạy theo ngày hay tuần, và loại chạy thường trực thì không bật (AC-3, AC-4)."
+  },
+  {
+   "i": 2,
+   "p": "Phủ sáu nguyên nhân đỏ đã gặp: cloud hay kho dữ liệu, cấu hình, khoá chéo, model, model lẫn kho dữ liệu, chờ khoá chung (AC-2 tới AC-6)."
+  },
+  {
+   "i": 3,
+   "p": "Phủ cả khi chính nguồn tín hiệu bị vắng hoặc đổi khuôn (AC-1, AC-7)."
+  },
+  {
+   "i": 4,
+   "p": "Phủ mở, nhắc, đóng, mở lại một issue (AC-2, AC-3); phần chung đã đo ở bộ đẩy cảnh báo cũ."
+  },
+  {
+   "i": 5,
+   "p": "Ba ca để ngoài: tác vụ treo không thoát, chạy xong mà 0 dòng, nguồn anh đã cho ngừng."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Lượt chỉ hỏng bước model có thể bị thước «Đồng bộ cloud» báo oan. Đã xử: thước ấy chỉ đếm bước đồng bộ; thêm luật và bốn ca đo."
+  },
+  {
+   "i": 1,
+   "p": "Ba ý của câu duyệt 20/12 rơi mà không ghi rõ. Đã xử: ghi từng ý vào sổ kèm số đo hôm nay."
+  },
+  {
+   "i": 2,
+   "p": "Mốc 20 giờ có thể hiểu sai và báo sau một đêm lẻ. Đã xử: phải hỏng ít nhất hai lần, đo giữa hai lần hỏng."
+  },
+  {
+   "i": 3,
+   "p": "Máy khởi động lại rồi tác vụ hỏng ngay thì lượt đỏ có thể bị nuốt. Đã xử: tính là một lượt mới."
+  },
+  {
+   "i": 4,
+   "p": "Số 13 chưa nói có gồm thước «Đồng bộ cloud». Đã xử: đo cả khi có và không có thước, cùng ra 13."
+  }
+ ],
+ "decisions_plain": []
+}

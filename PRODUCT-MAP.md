@@ -7,10 +7,10 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>chưa có"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>26 việc"]
+  GD --> B["Sắp mở vòng<br/>25 việc"]
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
-  B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
+  B --> CD["Chờ duyệt phạm vi<br/>23 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>325 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>214 việc"] --> GG{"Cổng Giá trị"}
@@ -30,7 +30,6 @@ flowchart TD
 - Người vận hành mở trang Danh bạ và thấy độ đủ hồ sơ của từng dự án theo bảy nhóm thông tin — trống, một nguồn, nhiều nguồn khớp, mâu thuẫn — cùng thẻ mâu thuẫn và tỉ lệ dự án đủ năm nhóm đầu mỗi ngày (`do-du-ho-so-du-an`)
 - Người vận hành thấy mỗi ngày độ đúng của Một Căn Nhà: tỉ lệ tin gắn đúng căn theo mức (căn, trục, toà) từ mẫu soát cặp tin–căn, tỉ lệ tách nhầm (một căn thành nhiều) và gộp nhầm (nhiều căn thành một), độ trễ ghi nhận tin nghỉ; mọi số xem được theo phường/xã, dự án, toà (và trục khi gắn tới trục), kèm một ô «chưa gắn» cho tin chưa gắn được mức đó (`do-mot-can-nha`)
 - Ô độ tươi của S10 đo trên bảng stg_s10_stock (lượt nạp gần nhất có dòng) thay vì mức bản thu, nên lượt thu hỏng ra 0 dòng không còn hiện «tươi» (`do-s10-tren-stg`)
-- Job launchd chỉ thoát khác 0 khi có lỗi thật: bước đo hay đọc model (mau-soat-cuon-chieu, doc-gop-hang-ngay) lỗi thành WARN có đếm, S10/S11 chưa có bộ nạp hiện «chưa thu» thay «quá hạn», S01 dừng có chủ ý hiện «tạm dừng» (`don-bao-dong-gia`)
 - Thước «Đồng bộ cloud» của check-freshness (HT27) đỏ thì bộ đẩy cảnh báo VH1 mở đúng một issue trong kho riêng tư, nhắc lại theo nhịp VH1 và tự đóng khi thước xanh, nên chủ kho được báo mà không cần ai chạy check-freshness (`dong-bo-cloud-day-canh-bao`)
 - Các bước ghi properties (lượt đêm S06, lượt nạp nhanh S03, lượt chấm song song) giữ chung một khoá tư vấn: đụng khoá thì chờ có hạn hoặc bỏ lượt có ghi, không còn deadlock trong resolve-properties (`khoa-ghi-properties`)
 - Người vận hành mở một toà thấy lưới trục × tầng với trạng thái từng ô, mở một căn thấy tin đang rao, người đăng, lịch sử giá chào, độ chắc từng trường và bằng chứng (`luoi-toa-ho-so-can`)
@@ -59,6 +58,7 @@ flowchart TD
 - Tài liệu và đánh dấu của kho khớp các chốt 23–24/10 (tên nhóm S03 tầng C, luật S08, luật phép đo Zalo, ROADMAP V9) (`chep-chot-2410`)
 - đầu dò của hồ sơ chuyen-huong-ma-thi-truong gỡ đúng worktree tạm của nó, bỏ lệnh prune trên kho dùng chung (`chm-dau-do-khong-prune`)
 - CI bỏ qua ca «DF-AC-3 DB thật» cần tin rao thật ở DB local (chỉ chạy ở máy thu) (`ci-bo-qua-df-ac-3`)
+- Job trên máy thu hỏng thật thì kho cảnh báo riêng tư có đúng một issue, hồi thì tự đóng; lỗi riêng của bước đọc model thành WARN có đếm (`don-bao-dong-gia`)
 - Diễn giải dòng kiểm «Nhãn số chưa xác minh» trên /ops/quality, kể cả vế S03 qua người đăng (`dq-so-chua-xac-minh-qua-nguoi`)
 - giải thích hai nhãn «Chưa xác minh» ngay trên thẻ tin và trên trang Phương pháp (`giai-thich-nhan-chua-xac-minh`)
 - Bật nhóm khoá kit 2.34.0 cho làn ghim lại và lưới hoá cũ; gỡ đường cache 2.32.0 khỏi config (`kit-khoa-nhom-1`)

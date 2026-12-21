@@ -1,0 +1,75 @@
+schema_version: 1
+feature_slug: don-bao-dong-gia
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# E1–E9 thuần, không DB, gh và launchctl giả: chạy được ở mọi máy. E7 cần HT27 (PR 817) đã vào main. E10 chỉ đọc launchd của máy thu, không DB, không gửi gì.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-1 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Đầu vào rút từ `launchctl print` thật của máy thu (chụp 21/12, chỉ giữ bốn dòng state, runs, last exit code, last terminating signal). Ma trận viết trước, mỗi ô khai kết luận: mã 0, mã 1, mã 143, tín hiệu 9 × lượt mới; đang chạy với runs tăng → chưa có kết cục; runs tăng 3 → một kết cục; runs không đổi → không kết cục mới; runs 5→0 và (never exited) → chuỗi đỏ giữ nguyên; runs 5→0→1 mã 0 → hồi; 5→1 mã 1 → đỏ thêm 1; 5→1 mã 0 → hồi; 5→1 đang chạy → không kết cục, giữ chuỗi; lần đọc đầu mã 1 → đỏ 1; nhãn không có, launchctl thoát 113, đầu ra thiếu dòng runs → «không đo được» + một WARN nêu nhãn, khoá đang mở nằm trong khongXet. Cùng lượt launchctl hỏng, fixture S03 đứt vẫn cho khoá s03. Chiều đỏ: bản đột biến lấy runs không trừ lượt đang chạy → ô «đang chạy» đỏ với tên ô; bản chỉ đặt lại mốc khi số lượt giảm → hai ô 5→1 có mã đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-2 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Chạy chayLuot thật với gh giả và launchctl giả, đồng hồ giả 7 ngày × 288 lượt. S09 runs 0→1 mã 1, ngay sau đó nối vào nhật ký hai dòng của một lượt gõ tay (khuôn dòng wrapper thật, mã 0), ngày 3 runs về 0. Sổ gh: đúng 1 mo, số nhac = 27 (7 ngày, mỗi 6 giờ, không tính mốc mở), 0 dong; rồi runs 1 mã 0 → đúng 1 dong sau hai lượt. Đối chứng: cùng chuỗi qua khối JOB FAIL cũ thì đóng sau 2 lượt (chứng ca này phân biệt được hai cách). Chiều đỏ: đột biến coi (never exited) là hồi → ca đỏ với «đóng khi lịch chưa chạy lại»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-3 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Bảng 18 job lấy từ mã, so từng dòng (nhãn, tên, ngưỡng, mã không tính) với bảng viết tay trong test; số dòng = 18. Mỗi job hai ca: chuỗi ngưỡng−1 rồi xanh → 0 mo; chuỗi = ngưỡng → đúng 1 mo, thêm 3 lượt đỏ → vẫn 1. Tổng 36 ca, đếm được. thu-so-s06 mã 2 và s16-thuoc-tinh mã 40: 5 lượt → 0 mo, 5 dòng «trạng thái đã biết»; đỏ mã 1 rồi mã 2 → issue còn mở; rồi mã 0 → đóng. Hồi rồi đỏ lại → mo thứ hai. Chiều đỏ: đổi so sánh >= thành > → 18 ca «bằng ngưỡng» đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-4 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Danh sách 23 nhãn chụp từ launchctl list của máy thu. Mỗi nhãn thuộc đúng một trong hai bảng (18 + 5), không nhãn thừa ở bảng nào. Năm nhãn chưa bật: lý do khác rỗng; cho đỏ 20 lượt liền → 0 mo mỗi nhãn; đối chứng dương: cloud-sync cùng chuỗi ấy → 1 mo. Nhãn com.oneinvest.job-la → đúng một dòng WARN mang «job-la», 0 gói gửi. Chiều đỏ: thêm job nạp S05 vào bảng bật → ca đỏ với tên nhãn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-5 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Đoạn nhật ký rút từ ba lượt thật có deadlock (10/12, 11/12, 12/12), chỉ giữ dòng JOB và dòng «deadlock detected». Ba job × chuỗi đỏ 1 lượt có deadlock → 3 mo, tín hiệu chứa DEADLOCK. Đối chứng: cùng lượt bỏ dòng deadlock → 0 mo (cloud-sync, s03-nap-15phut) và zalo-import mở vì ngưỡng 1 nhưng tín hiệu không có DEADLOCK; lượt mã 0 có deadlock → 0 mo; deadlock ở lượt trước, lượt này đỏ không deadlock → 0 mo. Chiều đỏ: đột biến đọc cả đuôi nhật ký thay vì phần của lượt → ca «deadlock ở lượt trước» đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-6 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**]
+    expected: "Đoạn nhật ký rút từ lượt thật (đọc gộp hỏng 27/11, mẫu soát hỏng 15/11, đêm 16/12 DB sập; bỏ mã bài). Ma trận viết trước, mỗi ô khai kết luận: 3 bước × {có dấu model → WARN; thêm bước khác hỏng → lỗi thật; có deadlock → lỗi thật; có ECONNREFUSED hoặc recovery mode → lỗi thật; không dấu model → lỗi thật} = 15 ô; cộng het-tien mã 4, thiếu khoá mã 5, nhật ký không đọc được → lỗi thật (3 ô). Dòng WARN khớp «WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <ISO>» với k = 1, 2, 3 qua ba lượt. Mốc 20 giờ giữa lần hỏng đầu và lần hỏng gần nhất: cách 19:59 → 0 mo; 20:00 → đúng 1 mo job-fail:<bước>; hỏng MỘT lần rồi tua 23 giờ 55 phút, bộ đẩy chạy mỗi 5 phút → 0 mo, hỏng lần hai ở giờ 24 → đúng 1 mo; bước mã 0 → đóng; lượt cloud-sync không chạy bước ấy không làm hồi. Với cloud-sync chạy kèm lệnh thước THẬT trên cùng nhật ký: 3 lượt chỉ lỗi model → 0 mo job-fail:cloud-sync, 3 WARN; đối chứng 2 lượt sync-cloud hỏng → 1 mo; đỏ thật, chỉ model, đỏ thật → 0 mo (chuỗi bị cắt); issue đang mở rồi lượt chỉ model → 1 dong. Ca thật đêm 16/12 → lỗi thật. Chiều đỏ: bỏ vế dấu DB → các ô deadlock và DB đỏ; so 20 giờ với giờ hiện tại → ô hỏng một lần đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-7 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, scripts/check-freshness.mjs]
+    expected: "Lệnh thước THẬT scripts/check-freshness.mjs --chi-cloud-sync trên nhật ký cấy từ khuôn dòng thật (CLOUD_SYNC_LOG), gh giả, WEBHOOK_URL trong môi trường trỏ máy chủ http tại máy. Bốn tổ hợp {thước đỏ, xanh} × {launchd đỏ 2 lượt, xanh}: số mo = 1, 1, 1, 0, cùng khoá job-fail:cloud-sync; từ cả hai đỏ, từng tín hiệu hết trước → vẫn mở; hết cả hai → 1 dong. Không đo được → 0 mo. Lệnh thoát 1 mà không có dòng «⚠️ Đồng bộ cloud: hỏng», thoát 7, quá trần giờ (lệnh giả) → WARN, issue đang mở giữ nguyên. Máy chủ http nhận 0 POST; đối chứng: gọi lệnh thước trực tiếp với cùng biến thì nhận 1. Chiều đỏ: bỏ dòng làm rỗng WEBHOOK_URL → đỏ «thước gửi webhook»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-8 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, docs/ops/canh-bao-day.md]
+    expected: "(18 job + 3 bước) × 3 việc = 63 gói từ bộ soạn thật: mỗi dòng tiêu đề và thân khớp trọn một regex khuôn đóng; tiêu đề chứa đúng tên trong bảng; gói mo và nhac có mã thoát (hoặc tín hiệu dừng), số lượt đỏ, giờ đỏ đầu; bộ soát tầng A trả rỗng; 0 chuỗi khớp tên miền, email, dấu gạch chéo đường dẫn ngoài dòng Runbook; docGoiTinWf của workflow đang cài nhận cả 63. Đối chứng dương: đặt nhãn gốc của ba job S03, S06, S02 làm tên thì bộ soát chặn cả ba. docs/ops/canh-bao-day.md có đủ 21 tên. Chiều đỏ: thêm một dòng nhật ký thô vào thân → đỏ khuôn đóng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: node --test --test-name-pattern '^VH5-AC-9 ' scripts/canh-bao-job.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, _acceptance/don-bao-dong-gia/fixtures/**, _acceptance/don-bao-dong-gia/do/**]
+    expected: "Chuỗi lượt 08–21/12 trong fixtures do script trích từ nhật ký thật sinh ra (job, giờ, mã, deadlock; không chữ nhật ký), băm ghi kèm. Chạy chayLuot thật mỗi 5 phút giả lập suốt cửa sổ, launchctl giả dựng từ chuỗi: số mo theo khoá đúng bảng {cloud-sync 8, s03-nap-15phut 2, s03-nap-dem 1, s09-danh-ba 1, thu-so-s06 1}, tổng 13, không khoá job-fail nào khác; chạy lần hai với lệnh thước THẬT trên nhật ký cloud-sync dựng từ chuỗi → vẫn 13; số lượt mỗi job trong fixture bằng số lượt lệnh phat-lai-14-ngay.py in; cuối cửa sổ chỉ s09-danh-ba còn mở. Đối chứng: thêm job nạp S05 vào bảng bật trong bản đột biến → tổng khác 13. Ngưỡng cloud-sync đổi 1 và 3 → 23 và 3 mo."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs && node --test scripts/canh-bao-day.test.mjs
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-job.test.mjs, scripts/canh-bao-day.test.mjs, _acceptance/don-bao-dong-gia/rang/**]
+    expected: "Chạy trên máy thu; máy không có launchd com.oneinvest thì thoát 2 kèm một dòng lý do. Một lượt --thu với launchctl thật và --trang-thai trỏ bản chép trong thư mục tạm: 18/18 job có kết cục hoặc «chưa chạy từ lúc khởi động», 0 dòng «không đo được», dưới 30 giây; gh giả đứng đầu PATH ghi 0 lời gọi; băm state/canh-bao-day.json thật không đổi do lượt này (so với hai mốc giờ của lượt launchd). Rồi node --test scripts/canh-bao-day.test.mjs xanh trọn, và git diff origin/main -- scripts/canh-bao-day.test.mjs rỗng. In số khoá đỏ của lượt khô để nộp hồ sơ áp. Chiều đỏ: launchctl giả thoát 1 đặt trước PATH → thoát 1 với «không đo được»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
