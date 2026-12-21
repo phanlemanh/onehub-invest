@@ -18,8 +18,8 @@ design_doc: docs/superpowers/specs/2026-12-20-cloud-sync-hong-phai-bao-design.md
 ## Context
 
 Hàng HT27 (mốc MSD5, hạng T2). Từ 17/11 tới 20/12 bước `sync-cloud` của job cloud-sync hỏng 199 lần trên 1478 lượt (198 dòng kết mã
-khác 0, một lượt bị giết; đo lại 21/12, bản đầu ghi 164 vì bỏ sót lượt chết trước dòng giờ); với ngưỡng 2 lượt trong 60 phút thì 14 ngày
-có lúc đỏ, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
+khác 0, một lượt bị giết; đo lại 21/12, bản đầu ghi 164 vì bỏ sót lượt chết trước dòng giờ); có 14 đợt hai lượt liền nhau trở lên cùng hỏng, dài
+nhất 11 giờ 45 phút, mà không lệnh kiểm nào báo. Ô đổi trên đầu ra thật: lệnh `node scripts/check-freshness.mjs` từ 0 dòng
 lên 1 dòng «Đồng bộ cloud»; `bash scripts/audit-all.sh` mục B2 từ 0 lên 1 dòng «Đồng bộ cloud». Hàng chỉ đọc nhật ký ở máy thu:
 không DDL, không ghi dữ liệu, không chạm cloud. Thiết kế: `design_doc`.
 
@@ -29,14 +29,15 @@ vào bộ cảnh báo VH1, sau VH5). Tên thước «Đồng bộ cloud» và m�
 
 ## Criteria
 
-### AC-1 — N lượt hỏng trong cửa sổ thì đỏ
-Given nhật ký có các lượt `sync-cloud` KẾT THÚC trong 60 phút trước `now` (giờ kết thúc = giờ `sync bắt đầu` + số giây ở dòng
-`JOB STEP`),
-When xét thước đồng bộ cloud với ngưỡng mặc định,
-Then 2 lượt hỏng (mã ≠ 0) → `hong`, dòng `⚠️ Đồng bộ cloud: hỏng — 2/2 lượt sync-cloud hỏng trong 60 phút (ngưỡng 2)`; 1 hỏng + 1
-ổn → `on`; 3 hỏng → `hong` với `3/3`; mã hỏng là bất kỳ số khác 0 (1, 2, 137). Sự cố thật 16/12 (hai lượt quá trần liền nhau, bắt đầu
-15:56:11Z và 16:41:34Z, dài 1521 và 1518 giây) → `hong` `2/2` lúc 17:07 và 17:15; `on` lúc 17:30 (lượt đầu kết thúc 16:21:32Z, đã ra
-khỏi cửa sổ) và lúc 17:40 (thêm một lượt ổn).
+### AC-1 — Hai lượt gần nhất đều hỏng thì đỏ, tới khi có một lượt tốt
+Given nhật ký có các lượt `sync-cloud` đã xong trước `now` (giờ kết thúc = giờ `sync bắt đầu` + số giây ở dòng `JOB STEP`),
+When xét thước đồng bộ cloud với ngưỡng mặc định N = 2,
+Then
+- N lượt đã xong gần nhất đều hỏng (mã khác 0 bất kỳ: 1, 2, 137) → `hong`, bất kể chúng cách nhau hay cách `now` bao lâu; dòng
+  `⚠️ Đồng bộ cloud: hỏng — 2 lượt sync-cloud gần nhất đều hỏng (ngưỡng 2 lượt liên tiếp), lượt cuối kết thúc <n> phút trước`;
+- lượt đã xong gần nhất tốt → thôi đỏ; một lượt hỏng đơn lẻ, và hỏng–tốt–hỏng → `on`;
+- sự cố thật 16/12 (hai lượt quá trần liền nhau, dài 1521 và 1518 giây) → `hong` từ 17:06:52Z (17:07, 17:15, 17:30) tới khi lượt tốt
+  kết thúc 17:34:58Z, rồi `on` (17:35, 17:40).
 
 ### AC-2 — Lượt thiếu dòng không bị bỏ qua
 Given nhật ký có lượt thiếu một trong hai dòng `sync bắt đầu` và `JOB STEP [cloud-sync] bước sync-cloud`,
@@ -45,20 +46,21 @@ Then
 - thiếu dòng giờ (chết trước khi in giờ): lượt được đếm theo mã, giờ kết thúc là giờ `sync bắt đầu` kế tiếp, hết tệp thì giờ sửa tệp;
 - thiếu dòng kết mà job kế đã bắt đầu (bị giết, máy tắt): tính là HỎNG, giờ kết thúc lấy như trên, dòng in thêm `, 1 lượt mất dòng
   kết`; dòng kết của lượt chết sớm đứng sau không bị gán cho lượt bị giết (ca thật 23/11);
-- lượt cuối chưa có dòng kết (đang chạy, hay chết mà job kế chưa bắt đầu; nhật ký không phân biệt được): không đếm, dòng in thêm
-  `, 1 lượt bắt đầu <n> phút trước chưa có dòng kết`; đã qua trọn cửa sổ (mặc định 60 phút, đi theo `CLOUD_SYNC_HONG_PHUT`) → `hong`
-  ngay cả khi chưa đủ ngưỡng, dòng nêu cùng câu ấy; job kế để lại dấu thì lượt ấy thành một lượt mất dòng kết;
+- lượt cuối chưa có dòng kết (đang chạy, hay chết mà job kế chưa bắt đầu; nhật ký không phân biệt được): không đếm, KHÔNG làm tắt đỏ,
+  dòng in thêm `, 1 lượt bắt đầu <n> phút trước chưa có dòng kết`; đã đủ mức chờ (mặc định 60 phút, đi theo `CLOUD_SYNC_HONG_PHUT`) →
+  `hong` ngay cả khi chưa đủ ngưỡng, dòng nêu cùng câu ấy kèm `(mức 60 phút)`; job kế để lại dấu thì lượt ấy thành một lượt mất dòng kết;
 - dòng kết thiếu số giây: giữ mã, giờ kết thúc lấy như lượt chết sớm.
 
-### AC-3 — Cửa sổ, ngưỡng và cấu hình sai
-Given lượt hỏng kết thúc ở mép cửa sổ và các giá trị biến môi trường,
+### AC-3 — Ngưỡng, mức chờ và cấu hình sai
+Given lượt cuối kết thúc ở mép mức chờ và các giá trị biến môi trường,
 When xét,
-Then lượt kết thúc đúng `now − 60′` không tính, `now − 60′ + 1 giây` tính, kết thúc sau `now` không tính; `CLOUD_SYNC_HONG_N=3` làm 2
-hỏng thành `on`, `CLOUD_SYNC_HONG_PHUT=120` kéo lượt 90 phút trước vào cửa sổ; giá trị `0`, `-1`, `abc`, `2.5` của một trong hai biến →
-lệnh thoát 1 với dòng nêu tên biến, không rơi về mặc định.
+Then chưa đủ ngưỡng mà lượt cuối kết thúc đúng `now − 60′` hay sớm hơn → `khong-do-duoc` (không nói «ổn» bằng số cũ),
+`now − 60′ + 1 giây` → `on`; lượt kết thúc sau `now` không tính; `CLOUD_SYNC_HONG_N=3` làm 2 lượt hỏng liền nhau thành `on`,
+`CLOUD_SYNC_HONG_PHUT=120` nhận lượt cuối 90 phút trước; giá trị `0`, `-1`, `abc`, `2.5` của một trong hai biến → lệnh thoát 1 với
+dòng nêu tên biến, không rơi về mặc định.
 
 ### AC-4 — Không đo được thì nói ra, không đổi mã thoát
-Given tệp nhật ký vắng, hay có tệp nhưng không lượt nào kết thúc trong cửa sổ và không lượt nào chạy trọn cửa sổ (AC-2),
+Given tệp nhật ký vắng, rỗng, hay lượt cuối kết thúc đã quá mức chờ, mà không đủ điều kiện đỏ của AC-1 và AC-2,
 When xét,
 Then trạng thái `khong-do-duoc`, một dòng `Đồng bộ cloud: không đo được — <lý do>`, lý do không mang đường dẫn tuyệt đối; mã thoát của
 check-freshness bằng mã khi không có thước này.
@@ -72,7 +74,7 @@ dòng ra stderr, stdout là đúng mảng hàng nguồn như khi không có thư
 
 ### AC-6 — Chủ kho được báo qua đường báo có sẵn
 Given `node scripts/check-freshness.mjs --chi-cloud-sync` với `WEBHOOK_URL` trỏ máy chủ giả,
-When nhật ký có 2 lượt hỏng trong cửa sổ, rồi nhật ký chỉ có lượt ổn,
+When nhật ký có 2 lượt gần nhất đều hỏng, rồi nhật ký mà lượt hỏng cuối đứng sau một lượt tốt,
 Then ca hỏng thoát 1 và máy chủ nhận đúng một POST mà `text` chứa dòng `⚠️ Đồng bộ cloud: hỏng`; ca ổn thoát 0, không POST; cả hai ca
 không nối DB (`DATABASE_URL` trỏ cổng đóng vẫn chạy).
 
@@ -101,11 +103,12 @@ kết bằng ba số đếm độc lập trên cùng đuôi.
 ## Coverage
 
 Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
-- Số lượt hỏng trong cửa sổ: 0 · 1 · N · > N → AC-1.
-- Vị trí thời gian (theo giờ kết thúc): trong cửa sổ · đúng mép · sau `now` · ngoài cửa sổ → AC-3; bắt đầu ngoài mà kết thúc trong → AC-1.
+- Chuỗi lượt đã xong, tính từ lượt cuối: không lượt nào · tốt · một hỏng · hỏng–tốt–hỏng · N hỏng · > N hỏng → AC-1.
+- Vị trí thời gian (theo giờ kết thúc): lượt cách nhau hơn một giờ · lượt cuối đã lâu, đủ hay chưa đủ ngưỡng · đúng mép mức chờ · sau
+  `now` → AC-1, AC-3.
 - Loại lượt (dòng giờ × dòng kết): đủ hai · thiếu giờ giữa tệp · thiếu giờ cuối tệp · thiếu kết, job kế đã chạy · thiếu kết ở cuối tệp
-  (đang chạy, chạy trọn cửa sổ) · dòng kết thiếu số giây → AC-1, AC-2. Trên nhật ký thật 17/11–21/12: 1478 lượt, 34 thiếu giờ, 1 thiếu kết,
-  dài nhất 57 phút.
+  (đang chạy sau một hay hai lượt hỏng, đủ mức chờ) · dòng kết thiếu số giây → AC-1, AC-2. Trên nhật ký thật 17/11–21/12: 1479 lượt, 34
+  thiếu giờ, 1 thiếu kết, dài nhất 57 phút.
 - Nguồn: tệp vắng · có tệp không lượt · có lượt → AC-4, AC-1.
 - Cấu hình: mặc định · hợp lệ · sai khuôn (0, âm, chữ, thập phân) → AC-3.
 - Chế độ lệnh: chữ · `--json` · `--chi-cloud-sync` → AC-5, AC-6, AC-7.
@@ -121,11 +124,10 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Out of scope
 
 - Báo đẩy tới chủ kho không cần ai chạy lệnh: hàng VH18 nối thước vào bộ cảnh báo VH1 (`scripts/lib/canh-bao/`), sau VH5.
-- Hai lượt hỏng liền nhau mà giờ kết thúc cách nhau từ 60 phút trở lên: không vượt ngưỡng ở mốc nào, dòng in vẫn nêu 1 lượt hỏng. Trên
-  nhật ký thật khoảng cách lớn nhất là 50,8 phút (29/11); từ khi có trần 1500 giây (05/12) thường không quá 46 phút.
-- Job cloud-sync chết GIỮA HAI lượt (không lượt nào bắt đầu; chết giữa một lượt thì đỏ, AC-2): dòng `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
-- Thước nói «ổn» giữa một sự cố kéo dài: khi hai lượt hỏng kết thúc cách nhau xa, lượt cũ rời cửa sổ trước khi có lượt hỏng mới. Nhật ký
-  thật có 60 lần như vậy, dài nhất 34,3 phút (`do-nhip-doc.md`).
+- Lượt hỏng xen lượt tốt (hỏng–tốt–hỏng): không đỏ dù hai lượt hỏng nằm trong một giờ. Nhật ký thật có đúng một lần như vậy (07/12
+  13:05Z). Câu giao nói «quá N lần mỗi giờ», phép đo của hàng nói «N lượt hỏng liên tiếp»; luật theo phép đo.
+- Job cloud-sync chết GIỮA HAI lượt khi chưa đủ N lượt hỏng (chết giữa một lượt thì đỏ, AC-2; đã đủ N thì giữ đỏ, AC-1): dòng
+  `khong-do-duoc`, không đỏ; điều kiện `facts-cu` của VH1.
 - Lịch chạy `check-freshness` tự động (plist launchd mới cần lời riêng của Mạnh).
 - Sửa `scripts/cloud-sync.sh` (t3_paths) hay `pipeline/sync-cloud.mjs`.
 - Đếm bước `push-ops-facts` và các bước phụ (nhịp tim `/ops` có điều kiện `facts-cu` riêng).
@@ -133,10 +135,13 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Notes
 
 - Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
-- Đổi lời sau Cổng Phạm vi (21/12): AC-1, AC-2, AC-3 (và một vế của AC-4, AC-9) chuyển từ giờ bắt đầu sang giờ kết thúc và thêm lượt
-  thiếu dòng kết, vì bước soát của lượt chấm thấy sự cố 16/12 ra «ổn». Giám sát đợt đồng ý; hợp đồng đi đường máy thông, CHƯA có người
-  duyệt lời mới. Sổ: các dòng `revisit` stage `gate1`. Số đo trước và sau: `do-lai-nhat-ky.md`.
-- Hạn chế của mức «60 phút chưa có dòng kết thì đỏ» (AC-2): lượt dài nhất từng có là 57 phút (3412 giây), nên biên chỉ 3 phút. Lượt đó có
-  trước trần 1500 giây (05/12); một lượt lành dài hơn 60 phút sẽ đỏ giả.
-- Nơi đọc có kịp thấy lúc đỏ không: ở nhịp 5 phút của job `canh-bao-day` (VH18 sẽ dùng) lọt 0 trên 70 đợt và 0 trên 127 cặp; hiện chưa lịch
-  nào gọi thước. Số đo: `do-nhip-doc.md`.
+- HT27 MỘT MÌNH CHƯA BÁO ĐƯỢC CHO AI: tới khi VH18 vào main, không lịch nào gọi thước này (không plist, không crontab). Chỉ người gõ
+  `check-freshness` hay `audit-all` mới thấy. Phải nêu trên thẻ Cổng Bằng chứng.
+- LỜI TIÊU CHÍ ĐÃ ĐỔI SAU CỔNG PHẠM VI, CHƯA CÓ NGƯỜI DUYỆT (21/12, hai lần, giám sát đợt đồng ý; hợp đồng đi đường máy thông). Lần một:
+  tính theo giờ kết thúc và đếm lượt thiếu dòng kết, vì sự cố 16/12 ra «ổn». Lần hai: bỏ cửa sổ 60 phút, giữ đỏ tới khi có lượt tốt, vì
+  cửa sổ nói «ổn» 60 lần khi hai lượt gần nhất đều hỏng. Chạm AC-1, AC-2, AC-3, AC-4 và một vế AC-6, AC-9. Phải nêu trên thẻ Cổng Bằng
+  chứng. Sổ: các dòng `revisit` stage `gate1`.
+- Hạn chế của mức «60 phút chưa có dòng kết thì đỏ» (AC-2): lượt dài nhất từng có là 57 phút (3412 giây, 04/12), nên biên chỉ 3 phút.
+  Lượt đó có trước trần 1500 giây (05/12); một lượt lành dài hơn 60 phút sẽ đỏ giả.
+- Nơi đọc có kịp thấy lúc đỏ không: ở nhịp 5 phút của job `canh-bao-day` (VH18 sẽ dùng) lọt 0 trên 14 đợt và 0 trên 127 cặp. Số đo:
+  `do-nhip-doc.md`, `do-lai-nhat-ky.md`.

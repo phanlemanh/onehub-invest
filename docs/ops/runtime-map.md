@@ -509,12 +509,12 @@ giữa chuỗi) thì launchd thấy 0.
   hoặc `… bước push-ops-facts …` — `grep 'JOB FAIL' pipeline/logs/cloud-sync.log`; zalo-import: `JOB FAIL [zalo-import-daily]
   bước transform-zalo mã 1` — `grep 'JOB FAIL' pipeline/logs/zalo-import.log`). Bộ chạy bước:
   `scripts/lib/job-step.sh` (`job_run` — chạy tiếp, giữ mã hỏng đầu tiên).
-- **Thước «Đồng bộ cloud» (HT27 `cloud-sync-hong-phai-bao`):** `check-freshness` đếm lượt bước `sync-cloud` hỏng KẾT THÚC
-  trong 60′ từ `pipeline/logs/cloud-sync.log` (đọc dòng `sync bắt đầu` và `JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s>`;
-  lượt mất dòng kết tính là hỏng). Từ 2 lượt hỏng, hay một lượt chạy trọn 60′ chưa kết thúc, thì thoát 1, dòng
-  `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi ngưỡng bằng `CLOUD_SYNC_HONG_N` / `CLOUD_SYNC_HONG_PHUT`, đổi tệp
-  bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có job
-  nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
+- **Thước «Đồng bộ cloud» (HT27 `cloud-sync-hong-phai-bao`):** `check-freshness` xem các lượt bước `sync-cloud` gần nhất trong
+  `pipeline/logs/cloud-sync.log` (dòng `sync bắt đầu` và `JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s>`; lượt mất dòng kết
+  tính là hỏng). 2 lượt gần nhất đều hỏng thì đỏ tới khi có một lượt tốt; một lượt 60′ chưa có dòng kết cũng đỏ. Đỏ thì thoát 1, dòng
+  `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi số lượt bằng `CLOUD_SYNC_HONG_N`, mức chờ bằng `CLOUD_SYNC_HONG_PHUT`,
+  đổi tệp bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có
+  job nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
 - **Còn nuốt lỗi, đang chờ:**
   - Đoạn **nạp** của `chotot-daily.sh` (`import-chotot` không kiểm mã) và `apify-facebook-daily.sh`
     (`import-airbnb … || true`, state vẫn nhảy qua snapshot hỏng) — làn ZCode, yêu cầu `P3-1` của đợt

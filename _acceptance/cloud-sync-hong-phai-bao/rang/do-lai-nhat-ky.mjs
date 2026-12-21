@@ -1,9 +1,10 @@
-// HT27 — đo lại trên nhật ký THẬT: thước đồng bộ cloud báo bao nhiêu đợt trước và sau khi đổi cửa sổ sang giờ kết thúc.
+// HT27 — đo lại trên nhật ký THẬT: thước đồng bộ cloud báo bao nhiêu đợt dưới ba đời luật.
 // Chỉ đọc, không DB, không webhook, chỉ in số và giờ (không in dòng nhật ký — có thể chứa tên nguồn thật).
-//   node _acceptance/cloud-sync-hong-phai-bao/rang/do-lai-nhat-ky.mjs --cu <bản check-freshness.mjs cũ>
-// Bản cũ: git show c95461988:scripts/check-freshness.mjs > scripts/.ht27-cu.mjs (xoá sau khi đo).
+//   node _acceptance/cloud-sync-hong-phai-bao/rang/do-lai-nhat-ky.mjs --cu <bản 1> --cuaso <bản 2>
+// Bản 1: git show c95461988:scripts/check-freshness.mjs > scripts/.ht27-cu.mjs · bản 2: git show ed7606884:scripts/check-freshness.mjs >
+// scripts/.ht27-cuaso.mjs (xoá cả hai sau khi đo).
 // Cách đo: mỗi phút từ dòng JOB STEP đầu tiên tới dòng cuối, đưa cho thước đúng phần nhật ký đã in tới phút ấy. Dòng không có giờ của
-// lượt chết sớm lấy giờ «sync bắt đầu» kế tiếp. Mỗi phút chỉ đưa 200 dòng cấu trúc cuối (dư cho cửa sổ 60 phút).
+// lượt chết sớm lấy giờ «sync bắt đầu» kế tiếp. Mỗi phút đưa 400 dòng cấu trúc cuối (dư cho chuỗi hỏng dài nhất).
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -11,8 +12,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const cuTep = process.argv[process.argv.indexOf("--cu") + 1];
+const cuaSoTep = process.argv[process.argv.indexOf("--cuaso") + 1];
 const moi = await import(pathToFileURL(path.join(GOC, "scripts/check-freshness.mjs")).href);
 const cu = await import(pathToFileURL(path.resolve(cuTep)).href);
+const cuaSo = await import(pathToFileURL(path.resolve(cuaSoTep)).href);
 const chung = spawnSync("git", ["-C", GOC, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).stdout.trim();
 const text = readFileSync(path.join(path.dirname(chung), "pipeline/logs/cloud-sync.log"), "utf8");
 
@@ -39,21 +42,21 @@ for (let i = 1; i < su.length; i++) su[i].t = Math.max(su[i].t, su[i - 1].t);
 const PHUT = 60_000;
 const t0 = Math.ceil(su[0].t / PHUT) * PHUT;
 const t1 = su.at(-1).t;
-const dem = { cu: { dot: [], phut: 0 }, moi: { dot: [], phut: 0 }, cu90: { dot: [], phut: 0 } };
-const TEN = { cu: "cũ (giờ bắt đầu)", moi: "mới (giờ kết thúc)", cu90: "lối đã bỏ (giờ bắt đầu, cửa sổ 90 phút)" };
+const dem = { cu: { dot: [], phut: 0 }, moi: { dot: [], phut: 0 }, cuaso: { dot: [], phut: 0 } };
+const TEN = { cu: "đầu (cửa sổ, giờ bắt đầu)", cuaso: "cửa sổ (giờ kết thúc)", moi: "mới (giữ đỏ tới lượt tốt)" };
 let i = 0;
-const truoc = { cu: false, moi: false, cu90: false };
+const truoc = { cu: false, moi: false, cuaso: false };
 let themPhut = 0;
 let botPhut = 0;
 for (let t = t0; t <= t1; t += PHUT) {
   while (i < su.length && su[i].t <= t) i++;
-  const doan = su.slice(Math.max(0, i - 200), i);
+  const doan = su.slice(Math.max(0, i - 400), i);
   const chu = doan.map((s) => s.l).join("\n");
   const mtime = new Date(doan.at(-1).t);
   const now = new Date(t);
   const kq = {};
-  for (const [ten, mod, cuaSoPhut] of [["cu", cu, 60], ["moi", moi, 60], ["cu90", cu, 90]]) {
-    const r = mod.xetCloudSync(mod.dungLuot(chu, mtime), { now, cuaSoPhut });
+  for (const [ten, mod] of [["cu", cu], ["cuaso", cuaSo], ["moi", moi]]) {
+    const r = mod.xetCloudSync(mod.dungLuot(chu, mtime), { now });
     kq[ten] = r.status === "hong";
     if (kq[ten]) {
       dem[ten].phut++;
@@ -64,27 +67,27 @@ for (let t = t0; t <= t1; t += PHUT) {
     }
     truoc[ten] = kq[ten];
   }
-  if (kq.moi && !kq.cu) themPhut++;
-  if (kq.cu && !kq.moi) botPhut++;
+  if (kq.moi && !kq.cuaso) themPhut++;
+  if (kq.cuaso && !kq.moi) botPhut++;
 }
 
 const luot = moi.dungLuot(dong.join("\n"), new Date(t1)).filter((l) => l.ket);
 const hong = luot.filter((l) => l.ma !== 0);
 console.log(`nhật ký từ ${new Date(t0).toISOString()} tới ${new Date(t1).toISOString()}: ${luot.length} lượt, ${hong.length} hỏng (${luot.filter((l) => l.chetSom).length} chết sớm, ${luot.filter((l) => l.matKet).length} mất dòng kết)`);
 const ngay = (d) => new Set(d.map((x) => new Date(x.tu).toISOString().slice(0, 10))).size;
-for (const ten of ["cu", "moi", "cu90"]) console.log(`luật ${TEN[ten]}: ${dem[ten].dot.length} đợt báo, ${ngay(dem[ten].dot)} ngày, ${dem[ten].phut} phút đỏ`);
-console.log(`phút chỉ luật mới đỏ: ${themPhut} · phút chỉ luật cũ đỏ: ${botPhut}`);
+for (const ten of ["cu", "cuaso", "moi"]) console.log(`luật ${TEN[ten]}: ${dem[ten].dot.length} đợt báo, ${ngay(dem[ten].dot)} ngày, ${dem[ten].phut} phút đỏ`);
+console.log(`phút chỉ luật mới đỏ: ${themPhut} · phút chỉ luật cửa sổ đỏ: ${botPhut}`);
 
 const chong = (a, ds) => ds.some((b) => a.tu <= b.den + PHUT && b.tu <= a.den + PHUT);
 const gio = (d) => `${new Date(d.tu).toISOString().slice(0, 16)}Z → ${new Date(d.den).toISOString().slice(11, 16)}Z${d.treo ? " (treo)" : ""}`;
-const them = dem.moi.dot.filter((d) => !chong(d, dem.cu.dot));
-const mat = dem.cu.dot.filter((d) => !chong(d, dem.moi.dot));
-console.log(`đợt chỉ luật mới có (${them.length}): ${them.map(gio).join(" · ") || "không"}`);
-console.log(`đợt luật mới bỏ mất (${mat.length}): ${mat.map(gio).join(" · ") || "không"}`);
+const them = dem.moi.dot.filter((d) => !chong(d, dem.cuaso.dot));
+const mat = dem.cuaso.dot.filter((d) => !chong(d, dem.moi.dot));
+console.log(`đợt luật mới không chạm đợt cửa sổ nào (${them.length}): ${them.map(gio).join(" · ") || "không"}`);
+console.log(`đợt cửa sổ mà luật mới không đỏ (${mat.length}): ${mat.map(gio).join(" · ") || "không"}`);
 console.log(`đợt có lượt treo (${dem.moi.dot.filter((d) => d.treo).length}): ${dem.moi.dot.filter((d) => d.treo).map(gio).join(" · ") || "không"}`);
 
 // Cặp lượt hỏng LIỀN NHAU không bao giờ được báo = không phút đỏ nào trong 60 phút sau khi lượt thứ hai kết thúc.
-for (const ten of ["cu", "moi", "cu90"]) {
+for (const ten of ["cu", "cuaso", "moi"]) {
   let cap = 0;
   const sot = [];
   for (let k = 1; k < luot.length; k++) {
@@ -95,6 +98,7 @@ for (const ten of ["cu", "moi", "cu90"]) {
   }
   console.log(`luật ${TEN[ten]}: ${cap} cặp lượt hỏng liền nhau, ${sot.length} cặp không được báo${sot.length ? ` — kết thúc ${sot.join(" · ")}` : ""}`);
 }
-// Báo thừa = đợt đỏ mà trong 60 phút trước lúc đỏ không có đủ 2 lượt hỏng kết thúc và không có lượt treo.
-const thua = dem.moi.dot.filter((d) => !d.treo && hong.filter((l) => l.ket.getTime() > d.tu - 61 * PHUT && l.ket.getTime() <= d.tu).length < 2);
-console.log(`đợt luật mới không có đủ 2 lượt hỏng trong 60 phút trước đó: ${thua.length}${thua.length ? ` — ${thua.map(gio).join(" · ")}` : ""}`);
+// Báo thừa = phút đỏ (không vì lượt treo) mà hai lượt đã xong gần nhất không cùng hỏng, xét lại độc lập với hàm của thước.
+const xepKet = [...luot].sort((a, b) => a.ket - b.ket);
+const thua = dem.moi.dot.filter((d) => !d.treo && xepKet.filter((l) => l.ket.getTime() <= d.tu + PHUT).slice(-2).some((l) => l.ma === 0));
+console.log(`đợt luật mới mở khi hai lượt xong gần nhất không cùng hỏng: ${thua.length}${thua.length ? ` — ${thua.map(gio).join(" · ")}` : ""}`);

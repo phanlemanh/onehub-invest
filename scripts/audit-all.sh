@@ -101,7 +101,7 @@ if [ "$CLOUD_COUNT" = "0" ] || [ "$CLOUD_COUNT" = "ERR" ]; then
   CLOUD_COUNT="sync đang chạy"
 fi
 [ "$CLOUD_COUNT" = "$N_LISTINGS_AL" ] 2>/dev/null && pass "Cloud sync: ref_calib_listings $CLOUD_COUNT = local $N_LISTINGS_AL" || fail "Cloud sync: cloud=$CLOUD_COUNT vs local=$N_LISTINGS_AL"
-# HT27: lượt sync-cloud hỏng trong cửa sổ — đọc nhật ký job ở gốc log; check-freshness --chi-cloud-sync không nối DB.
+# HT27: các lượt sync-cloud gần nhất đều hỏng — đọc nhật ký job ở gốc log; check-freshness --chi-cloud-sync không nối DB.
 # Mã 1 + dòng «hỏng» → FAIL; mã 0 + dòng «ổn» → PASS; còn lại (không đo được, lỗi chạy, không có node) → LIMITED.
 if ! command -v node >/dev/null 2>&1; then
   limit "Đồng bộ cloud: không kiểm được" "không có node trên PATH"

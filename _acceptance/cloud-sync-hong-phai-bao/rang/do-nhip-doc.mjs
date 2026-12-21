@@ -1,5 +1,6 @@
 // HT27 — đo trên nhật ký THẬT: với nhịp mà nơi đọc gọi thước, bao nhiêu đợt đỏ và cặp lượt hỏng liền nhau không lần gọi nào thấy.
-// Chỉ đọc, không DB, không webhook, chỉ in số và giờ.   node _acceptance/cloud-sync-hong-phai-bao/rang/do-nhip-doc.mjs
+// Chỉ đọc, không DB, không webhook, chỉ in số và giờ.   node _acceptance/cloud-sync-hong-phai-bao/rang/do-nhip-doc.mjs --cuaso <bản>
+// <bản> = luật cửa sổ 60 phút đã bỏ: git show ed7606884:scripts/check-freshness.mjs > scripts/.ht27-cuaso.mjs (xoá sau khi đo).
 // Khoảng đỏ tính tới từng giây bằng chính xetCloudSync, xét lại ở mọi mốc trạng thái có thể đổi (giờ kết, giờ kết + 60 phút, giờ bắt đầu
 // + 60 phút). «Nhịp n giây»: thử MỌI pha của lưới (mỗi giây một pha) và lấy pha tệ nhất, không chọn pha đẹp. «Giờ chạy thật»: các mốc job
 // canh-bao-day đã chạy (nơi VH18 sẽ đọc thước).
@@ -10,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const { dungLuot, xetCloudSync } = await import(pathToFileURL(path.join(GOC, "scripts/check-freshness.mjs")).href);
+const cuaSo = await import(pathToFileURL(path.resolve(process.argv[process.argv.indexOf("--cuaso") + 1])).href);
 const chung = spawnSync("git", ["-C", GOC, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).stdout.trim();
 const LOG = path.join(path.dirname(chung), "pipeline/logs");
 const text = readFileSync(path.join(LOG, "cloud-sync.log"), "utf8");
@@ -34,11 +36,8 @@ function khoangDo(laDo) {
 }
 const ketThuc = [...luot].sort((a, b) => a.ket - b.ket);
 const LUAT = {
-  "cửa sổ 60 phút": khoangDo((t) => xetCloudSync(luot, { now: new Date(t) }).status === "hong"),
-  "giữ đỏ tới lượt tốt": khoangDo((t) => {
-    const xong = ketThuc.filter((l) => l.ket.getTime() <= t).slice(-2);
-    return xong.length === 2 && xong.every((l) => l.ma !== 0);
-  }),
+  "cửa sổ 60 phút": khoangDo((t) => cuaSo.xetCloudSync(luot, { now: new Date(t) }).status === "hong"),
+  "giữ đỏ tới lượt tốt": khoangDo((t) => xetCloudSync(luot, { now: new Date(t) }).status === "hong"),
 };
 const cap = [];
 for (let k = 1; k < ketThuc.length; k++) if (ketThuc[k].ma !== 0 && ketThuc[k - 1].ma !== 0) cap.push(ketThuc[k].ket.getTime());
@@ -76,7 +75,7 @@ for (const [ten, ds] of Object.entries(LUAT)) {
 }
 const hd = LUAT["cửa sổ 60 phút"], gd = LUAT["giữ đỏ tới lượt tốt"];
 const chong = (a, ds) => ds.some((b) => a.tu < b.den && b.tu < a.den);
-console.log(`\nđợt chỉ «cửa sổ» có: ${hd.filter((d) => !chong(d, gd)).length} · đợt chỉ «giữ đỏ» có: ${gd.filter((d) => !chong(d, hd)).length}`);
+console.log(`\nđợt chỉ «cửa sổ» có: ${hd.filter((d) => !chong(d, gd)).map((d) => `${g(d.tu)} ${phut(d.den - d.tu)}′`).join(", ") || 0} · đợt chỉ «giữ đỏ» có: ${gd.filter((d) => !chong(d, hd)).length}`);
 console.log(`đợt «cửa sổ» dưới 10 phút: ${hd.filter((d) => d.den - d.tu < 600_000).map((d) => `${g(d.tu)} ${phut(d.den - d.tu)}′`).join(" · ") || "không"}`);
 // Lúc «cửa sổ» thôi đỏ mà hai lượt xong gần nhất đều hỏng, tức sự cố chưa hết: đếm lần, phút, và số lần bộ VH1 sẽ đóng rồi mở lại issue
 // (VH1 đóng sau hai lượt đọc liền không đỏ; thử mọi pha ở nhịp 302 giây).
@@ -101,3 +100,10 @@ for (let p = 0; p < N; p += 1000) {
   min = Math.min(min, dong2); max = Math.max(max, dong2);
 }
 console.log(`issue đóng rồi mở lại giữa cùng một sự cố, nhịp 302 giây: ${min}–${max} lần với «cửa sổ», 0 lần với «giữ đỏ» (${gd.length} sự cố)`);
+// Đối chiếu độc lập: khoảng đỏ của thước = khoảng hai lượt xong gần nhất cùng hỏng, tính riêng không qua xetCloudSync.
+const rieng = khoangDo((t) => {
+  const xong = ketThuc.filter((l) => l.ket.getTime() <= t).slice(-2);
+  return xong.length === 2 && xong.every((l) => l.ma !== 0);
+});
+console.log(`đối chiếu độc lập «giữ đỏ»: ${JSON.stringify(rieng) === JSON.stringify(gd) ? "khớp" : "LỆCH"} (${rieng.length} đợt)`);
+console.log(`từng sự cố: ${gd.map((d) => `${g(d.tu)} ${phut(d.den - d.tu)}′`).join(" · ")}`);

@@ -1,30 +1,35 @@
-# HT27 — số lần báo trước và sau khi tính theo giờ kết thúc
+# HT27 — số lần báo của ba đời luật trên nhật ký thật
 
 Đo ngày 21/12 trên trọn `pipeline/logs/cloud-sync.log` của máy thu, từ dòng `JOB STEP` đầu tiên (17/11), chỉ đọc. Mỗi phút đưa cho thước
-đúng phần nhật ký đã in tới phút ấy. Lệnh và cách lấy bản cũ: đầu tệp `rang/do-lai-nhat-ky.mjs`.
+đúng phần nhật ký đã in tới phút ấy. Lệnh và cách lấy hai bản cũ: đầu tệp `rang/do-lai-nhat-ky.mjs`.
 
-```
-nhật ký từ 2026-11-17T02:05:00.000Z tới 2026-12-21T01:49:08.849Z: 1478 lượt, 199 hỏng (34 chết sớm, 1 mất dòng kết)
-luật cũ (giờ bắt đầu): 71 đợt báo, 13 ngày, 1481 phút đỏ
-luật mới (giờ kết thúc): 70 đợt báo, 14 ngày, 2549 phút đỏ
-luật lối đã bỏ (giờ bắt đầu, cửa sổ 90 phút): 39 đợt báo, 15 ngày, 3379 phút đỏ
-phút chỉ luật mới đỏ: 1068 · phút chỉ luật cũ đỏ: 0
-đợt chỉ luật mới có (6): 2026-11-23T13:27Z → 14:26Z · 2026-11-25T06:58Z → 07:09Z · 2026-11-28T17:58Z → 18:16Z · 2026-11-29T07:25Z → 07:34Z · 2026-11-29T08:06Z → 08:24Z · 2026-12-16T17:07Z → 17:21Z
-đợt luật mới bỏ mất (0): không
-đợt có lượt treo (0): không
-luật cũ (giờ bắt đầu): 127 cặp lượt hỏng liền nhau, 2 cặp không được báo — kết thúc 2026-11-29T06:34Z, 07:24Z · 2026-12-16T16:21Z, 17:06Z
-luật mới (giờ kết thúc): 127 cặp lượt hỏng liền nhau, 0 cặp không được báo
-luật lối đã bỏ (giờ bắt đầu, cửa sổ 90 phút): 127 cặp lượt hỏng liền nhau, 0 cặp không được báo
-đợt luật mới không có đủ 2 lượt hỏng trong 60 phút trước đó: 1 — 2026-11-23T13:27Z → 14:26Z
-```
+| | Cửa sổ 60 phút, giờ bắt đầu | Cửa sổ 60 phút, giờ kết thúc | Giữ đỏ tới lượt tốt (đang dùng) |
+|---|---|---|---|
+| Đợt đỏ | 71 | 70 | 14 |
+| Phút đỏ | 1481 | 2549 | 3588 |
+| Cặp lượt hỏng liền nhau không được báo (trên 127) | 2 | 0 | 0 |
 
-- Không đợt nào của luật cũ bị mất. Số đợt giảm từ 71 xuống 70 vì vài đợt nối liền nhau; số phút đỏ tăng vì lượt hỏng dài giờ được
-  giữ đúng 60 phút tính từ lúc nó kết thúc.
-- Đợt 23/11 13:27Z có hai lượt hỏng thật: một lượt bị giết (mất dòng kết) và một lượt chết trước dòng giờ. Phép kiểm cuối tính nó là
-  «không đủ 2» vì giờ kết của cả hai được ước về phía muộn, sau phút bắt đầu đỏ. Không phải báo thừa.
-- Đuôi 2 MB mà lệnh thật đọc có 365 lượt, 17 hỏng (`rang/log-that.mjs`); số ở trên là trọn nhật ký.
-- Dòng dùng để đo chưa có trước 17/11, nên giai đoạn đó không đo được.
+- So với bản cửa sổ, luật đang dùng mất đúng một đợt: 07/12 13:05Z, hỏng–tốt–hỏng trong một giờ. Không có đợt nào mới ngoài các sự cố
+  bản cửa sổ đã thấy; phần tăng là các khoảng bản cửa sổ nói «ổn» giữa sự cố.
+- Đợt duy nhất «mở khi hai lượt xong gần nhất không cùng hỏng» là 23/11 13:27Z: một lượt bị giết rồi một lượt chết trước dòng giờ, cả hai
+  hỏng thật. Phép kiểm tính nó lệch vì giờ của hai lượt ấy không ghi lại được, chỉ biết trước 22:14Z.
+- 3588 phút ở đây so với 3059 ở `do-nhip-doc.md`: chênh 529 phút đúng bằng khoảng 23/11 13:27Z tới 22:14Z nói trên. Bản này tính đỏ cả
+  khoảng, bản kia không tính vì không biết giờ thật.
 - Tổng 199 lượt hỏng khớp phép đếm riêng, không qua bộ dựng lượt: 198 dòng `JOB STEP … sync-cloud` mã khác 0 cộng 1 lượt bị giết.
-- Giới hạn của phép đo: 34 lượt chết trước dòng giờ không ghi giờ, nên giờ của chúng là ước lượng (giờ «sync bắt đầu» kế tiếp). Phép kiểm
-  «báo thừa» dùng cùng cách ước đó, không độc lập với 34 lượt này.
-- Nới cửa sổ lên 90 phút mà giữ giờ bắt đầu cũng bắt được hai cặp bị sót, nhưng 3379 phút đỏ, nhiều hơn 830 phút so với luật mới.
+- 34 lượt chết trước dòng giờ không ghi giờ, nên giờ của chúng là ước lượng (giờ «sync bắt đầu» kế tiếp); đỏ có thể sớm hơn thật vài phút
+  hoặc muộn hơn một nhịp. Trước 17/11 chưa có dòng dùng để đo.
+
+```
+nhật ký từ 2026-11-17T02:05:00.000Z tới 2026-12-21T02:02:46.849Z: 1479 lượt, 199 hỏng (34 chết sớm, 1 mất dòng kết)
+luật đầu (cửa sổ, giờ bắt đầu): 71 đợt báo, 13 ngày, 1481 phút đỏ
+luật cửa sổ (giờ kết thúc): 70 đợt báo, 14 ngày, 2549 phút đỏ
+luật mới (giữ đỏ tới lượt tốt): 14 đợt báo, 12 ngày, 3588 phút đỏ
+phút chỉ luật mới đỏ: 1227 · phút chỉ luật cửa sổ đỏ: 188
+đợt luật mới không chạm đợt cửa sổ nào (0): không
+đợt cửa sổ mà luật mới không đỏ (1): 2026-12-07T13:06Z → 13:15Z
+đợt có lượt treo (0): không
+luật đầu (cửa sổ, giờ bắt đầu): 127 cặp lượt hỏng liền nhau, 2 cặp không được báo — kết thúc 2026-11-29T06:34Z, 07:24Z · 2026-12-16T16:21Z, 17:06Z
+luật cửa sổ (giờ kết thúc): 127 cặp lượt hỏng liền nhau, 0 cặp không được báo
+luật mới (giữ đỏ tới lượt tốt): 127 cặp lượt hỏng liền nhau, 0 cặp không được báo
+đợt luật mới mở khi hai lượt xong gần nhất không cùng hỏng: 1 — 2026-11-23T13:27Z → 22:32Z
+```
