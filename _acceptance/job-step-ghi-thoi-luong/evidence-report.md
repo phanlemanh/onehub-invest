@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5cb41bebc63a10519f4eae28a5b2f3c2b364ff5a
+verified_commit: 5b6610027670f2aacef8de347d0dfcda0575f895
 human_signoff: Mạnh 2026-11-17
 ---
 
@@ -183,3 +183,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1–E10 đều đạt, không eval nào hỏng. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-21, do lấy main có HT68 (ca nhịp sống không ghi cây kho) và HT27; lượt 19/12 đỏ ở E8f vì ca nhịp sống, lượt 21/12 đỏ vì ca chép check-freshness của main
+run_id: repin-20261221T185154Z-65275
+sha: 5b6610027670f2aacef8de347d0dfcda0575f895 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E5 · thay bởi hồ sơ đã ký: E5→job-step-gio-dong-ho#AC-1 · AC không có chốt máy: AC-5 · chập chờn (đỏ lần đầu, đạt khi chạy lại): s03-tran-thoi-gian-luot-nap E8c · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E9 (khoá làn đổi môi trường chạy eval so pin cũ), E10 (khoá làn đổi môi trường chạy eval so pin cũ)

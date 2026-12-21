@@ -7,15 +7,21 @@ gap_probe: advisory          # Luật phản biện context sạch ở pre-merge
 recheck: strict              # CI re-check of COMMITTED evidence — repo mới, chưa có báo cáo cũ.
 # Hai ổ cắm thiết kế (repo có bề mặt người dùng): cả hai trỏ tới skill repo `onehub-ui`.
 feature_loop:
-  ngoai_n_tu_dinh_tuyen: true  # kit 2.37.0: máy tự xếp mục ngoài hợp đồng mà chính nó đề xuất known-limits/wont-fix ở hồ sơ T2 · PASS · 0 UNCERTAIN (Mạnh duyệt điểm D 15/11; hồ sơ ngoai-n-tu-dinh-tuyen-bat)
+  route_out_of_contract: true  # kit 2.37.0: máy tự xếp mục ngoài hợp đồng mà chính nó đề xuất known-limits/wont-fix ở hồ sơ T2 · PASS · 0 UNCERTAIN (Mạnh duyệt điểm D 15/11; hồ sơ ngoai-n-tu-dinh-tuyen-bat)
   ui_standards_skill: onehub-ui
   suite_keys: [executors.suite.agent, executors.suite.app, executors.suite.app_ui, executors.suite.pipeline_a, executors.suite.pipeline_b, executors.suite.pipeline_that, executors.suite.ui_lint_rules, executors.suite.portal_static, executors.suite.dc1_thoi_gian_that]   # làn ghim lại (repin) chạy mỗi lượt; bọc suite-neu-doi — chỉ chạy suite có vùng bị nhánh đổi (s4-suite-theo-vung). pipeline tách hai nửa (tach-suite-pipeline, 13/11: một lệnh vượt trần chờ 30′ của tác tử chấm); hai nửa chạy cụm dùng một lần DB trống, 30 ca dữ liệu thật thành pipeline_that kích hẹp (db-thu-tach-khoi-cum-that)
   suite_long_running: ["executors.suite.pipeline_that 180"]   # pipeline_that chạy 30′ tới hơn 90′ (quá trần chờ 30′ của tác tử chấm): đi đường lệnh dài của kit; trần 90′ đặt 21/12 bị cắt ở HT68 round 3 khi chạy trên bản chép DB máy thu mới (SLT-DC mất 20′+), nâng 180′ (GS phán 21/12)
   # Khoá làn ghim lại của kit (GUIDE §7.1; Mạnh duyệt 2026-10-26, hồ sơ kit-khoa-nhom-1).
   repin_retry: 1               # lệnh đỏ chạy lại đúng một lần, một mình; xanh lần hai → dòng pin gọi tên ca chập chờn
   repin_budget_min: 80         # trần mỗi lượt; vượt → thoát 4, không ghi pin, để lại repin-do «vuot-tran»
-  do_san_tren_nen: true        # vòng khác gặp đúng cái đỏ đã có dòng nền trên main vẫn ghim, kèm nhãn «đỏ sẵn trên nền», không in «ĐẠT»
+  red_on_base: true            # vòng khác gặp đúng cái đỏ đã có dòng nền trên main vẫn ghim, kèm nhãn «đỏ sẵn trên nền», không in «ĐẠT»
   model_evals: [app-test-chap-chon-e4b-sap/E2, app-test-chap-chon-e4b-sap/E3, slt-dc-cham-va-giu-khoa-33033/E4, slt-dc-cham-va-giu-khoa-33033/E5, bai-anh-thanh-tin-s03/E10, bac-b1-chi-khu-cap-phuong/E6]   # chạy riêng, tuần tự sau mọi lệnh khác (lenh-dai-chay-rieng); slt-dc E4–E5 là thước giờ SLT-DC, đè tải lượt chấm thì đo sai; GT9 E10 có trần chậm thêm 10 giây, cùng lý do (GS phán 30/11) — dùng khoá model_evals chỉ vì kit chưa có khoá «chạy riêng» (Known limits của hồ sơ)
+  # Sáu khoá của HT70 (Mạnh duyệt nhóm A, B, C 2026-12-21; bảng và cách lùi: docs/plan/nang-kit-3-9-0.md «Bước 8»). Lùi = xoá dòng.
+  suites_after_evals: true     # eval đỏ thì không chạy bộ test
+  repin_scope: diff            # làn ghim lại chỉ chạy eval có paths giao phần đổi; --tron-bo chạy trọn
+  pre_push_premerge: true      # lưới trước-gộp chạy tại máy trước mỗi lần đẩy của phiên
+  duong_nen_doc_lai: true      # DB nguồn vừa làm mới mà commit gốc không đổi thì chạy đường nền kèm --chay-lai
+  merge_on_signoff: true       # chỉ vòng NGOÀI đợt; trong đợt, luật của đợt quyết việc gộp
 design_pass:
   ds_skill: onehub-ui
   # Hàng giao diện sửa thẳng route THẬT trên nhánh của hàng (host-embedded), không dựng route proto riêng.
@@ -124,6 +130,12 @@ executors:
     zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
     zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
     zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
+    s01_ghim_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-ghim-danh-sach.test.js"   # s01-luat-tuan-ghim-danh-sach E1, E2, E4–E8 — 14 ca: hàm chọn bản, collect() với trình duyệt giả, script tuần thật với npm giả; không DB, không mạng
+    s01_ghim_do_lai: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs"   # s01-luat-tuan-ghim-danh-sach E3 — dựng lại lượt 20/12 bằng bản thu thật (chỉ máy thu; checkpoint chép vào bộ nhớ, trình duyệt giả)
+    s01_ghim_dot_bien: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs"   # s01-luat-tuan-ghim-danh-sach E9 — chín bản phá trên bản chép
+    s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
+    s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
+    s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
@@ -528,6 +540,8 @@ executors:
     ns09_test: "bash db/db-thu.sh oneinvest_suite_nap_s09 --chay node --test pipeline/tests/import-s09.test.mjs"   # nap-s09 E1–E3 — bộ nạp S09 trên DB thử: nạp, nạp lại, ba lý do bỏ, chốt chặn và đối chứng --may-thu
     jst_unit: "node --test scripts/job-step-thoi-luong.test.mjs"   # job-step-ghi-thoi-luong E1–E9 — cây tạm chép job-step.sh + tệp bọc thật, node/sleep giả, không DB
     jst_regress: "node --test scripts/job-exit.test.mjs scripts/s03-nap-nhanh.test.mjs scripts/zalo-import-job.test.mjs scripts/zalo-import-job-nhe.test.mjs scripts/enrich-buoc-job.test.mjs"   # job-step-ghi-thoi-luong E10 — lưới hồi quy dòng cũ của năm bộ test job
+    jsg_doc: "node --test scripts/job-step-gio-doc.test.mjs"   # job-step-gio-dong-ho (ZC29) E1, E4, E6, E10 — bộ ghi thật + bộ đo lượt đêm + lưới quét neo cuối dòng + phạm vi diff, không DB
+    do_luot_dem: "bash _acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.test.sh"   # job-step-gio-dong-ho (ZC29) E5 — năm log mẫu + khứ hồi AC-9 trên đầu ra thật của tệp bọc, không DB
     ht13_chia_tran: "node --test --test-concurrency=1 scripts/zalo-import-chia-tran-zcode.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E1–E7 — lưới chia trần phần A của ZCode (bản sao script, node giả, không DB)
     ht13_tran: "node --test --test-concurrency=1 scripts/zalo-import-tran.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E3b, E4, E8a — trần #519 + ca quan hệ HT13 (chừa chỗ cho enrich)
     ht13_luoi: "node --test --test-concurrency=1 scripts/zalo-import-tran-zcode.test.mjs scripts/zalo-import-job.test.mjs scripts/zalo-import-job-nhe.test.mjs scripts/zalo-import-job-lan.test.mjs scripts/enrich-buoc-job.test.mjs scripts/job-step-thoi-luong.test.mjs scripts/job-exit.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E8b — lưới hồi quy tệp bọc + JST-AC-8
@@ -610,6 +624,12 @@ executors:
     s06gc_viec_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_s06gc --chay-trong node --test scripts/thu-so-s06-viec.test.mjs"   # s06-thu-so-goc-co-dinh E4 — bốn ca có DB của danh sách việc, cụm dùng một lần
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
+    bt9_e1: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E1
+    bt9_e2: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E2
+    bt9_e3: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E3
+    bt9_e4: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E4
+    bt9_e5: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"   # mot-cua-goi-model E5
+    bt9_e6: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"   # mot-cua-goi-model E6
   script:
     dsm_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsmt --chay node --import tsx tests/danh-sach-moi-gioi-that.ts"   # danh-sach-moi-gioi E9, E14 — bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc); DB chung hay thiếu bảng NG1 → thoát 2
     dsm_e9: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme9 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e9"   # danh-sach-moi-gioi E9 (AC-9) — vế đếm độc lập trên bản chép DB máy thu, tách khỏi E14 để mã thoát không gán chéo
@@ -1774,9 +1794,64 @@ lo_trinh:
   tep: docs/plan/lo-trinh.json
 # Tầng tri thức (kit 2.34.0, Mạnh duyệt 26/10): kho CÔNG KHAI → raw + trang ở kho RIÊNG TƯ đi kèm, chỉ phục vụ invest.
 # duong tương đối gốc checkout chính (~/dev/onehub-invest), không theo worktree. Tầng A không vào cả kho riêng (luật 6).
+  chan: true                   # hồ sơ mới phải có hàng ở tep (HT70)
 tri_thuc:
   cong_khai: true
   kho:
     ten: onehub-invest-tri-thuc
     duong: ../onehub-invest-tri-thuc
     remote: https://github.com/phanlemanh/onehub-invest-tri-thuc.git
+# Sổ giới hạn đã biết: lượt chấm tự ghi hàng, commit cùng gói bằng chứng. Chưa khai thresholds, due_days (Mạnh loại 21/12).
+known_limits:
+  ledger: _acceptance/so-gioi-han.tsv
+production:
+  nhanh: main                  # docs/ops/runtime-map.md «Vercel — prod của app/»: nhánh prod main, gộp là triển khai
+# Mặc-ký có phủ quyết (Mạnh duyệt 21/12, HT70). Ngưỡng theo mặc định của kit. khong_bao_gio nhận GLOB VÙNG MÃ, không nhận tên loại
+# việc: danh sách dưới là vùng mã của các việc AGENTS.md giữ cho lời riêng của Mạnh (cổng và luật, đăng nhập, DDL và cloud, xoá và
+# sao lưu, dịch vụ nền, Zalo, chọn model tính tiền). Viết có tiền tố thư mục: glob kiểu **/*.sql không được kit 3.10.0 coi là chồng db/**.
+tro_ly_quyet_dinh:
+  mac_ky: true
+  nguong_hoi: 5
+  nguong_theo: 100
+  nguong_lam_lai: 0
+  kiem_mau_moi: 5
+  loai_tat: []
+  thang_cap: []
+  nguoi_quyet: Mạnh
+  khong_bao_gio:
+    - "_acceptance/config.yaml"
+    - ".github/workflows/**"
+    - ".claude/settings.json"
+    - ".claude/hooks/**"
+    - ".claude/rules/**"
+    - "AGENTS.md"
+    - "CLAUDE.md"
+    - "docs/adr/**"
+    - "app/src/lib/auth.ts"
+    - "app/src/lib/ops-access.ts"
+    - "app/src/proxy.ts"
+    - "app/src/app/(auth)/**"
+    - "app/src/app/actions.ts"
+    - "app/src/app/api/v1/ops/**"
+    - "data-api/**"
+    - "db/migrations/**"
+    - "docs/ops/cloud-*"
+    - "docs/ops/supabase-*"
+    - "pipeline/sync-cloud*.mjs"
+    - "pipeline/push-*"
+    - "pipeline/anh-cong-khai.mjs"
+    - "pipeline/lib/ap-danh-ba-cloud.mjs"
+    - "pipeline/lib/sync-cloud-kho-xet.mjs"
+    - "scripts/cloud-sync*.sh"
+    - "tools/**"
+    - "pipeline/ops-apply.mjs"
+    - "pipeline/don-*.mjs"
+    - "pipeline/scripts/backup.sh"
+    - "scripts/db-sao-luu.sh"
+    - "scripts/lib/sao-luu-ngoai-may.mjs"
+    - "pipeline/cron/**"
+    - "scripts/install-*"
+    - "scripts/zalo-*"
+    - "collector/**"
+    - "agent/config/**"
+    - "governance/**"

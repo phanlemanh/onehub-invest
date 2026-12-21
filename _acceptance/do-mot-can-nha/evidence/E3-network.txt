@@ -1,0 +1,1 @@
+ego-browser driver: khong co doc network/console; fetch hook khong bat duoc. n-a (driver)
