@@ -5,9 +5,9 @@ slug: don-bao-dong-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-don-bao-dong-gia-design.md
 ---
 
