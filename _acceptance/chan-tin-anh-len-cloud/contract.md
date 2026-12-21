@@ -5,7 +5,7 @@ slug: chan-tin-anh-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-21-chan-tin-anh-len-cloud-design.md
 lo_trinh_ma: HT69
 approved_by: Mạnh
