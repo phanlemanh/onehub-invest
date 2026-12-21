@@ -142,6 +142,20 @@ const BIEN = [
 ];
 const lineTong = (tong) => ({ price: tong, qualifier: "cho 2 đêm" });
 
+/** Dòng stg của bản thu cấy (kèm dòng cha airbnb_snapshots mà khoá ngoại đòi). */
+async function cayBanThu(city, snapshotId, listingId, payload) {
+  await c.query(
+    `INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest)
+     VALUES ($1, $2, 'airbnb-listing', now(), '{"ht76":true}') ON CONFLICT (snapshot_id) DO NOTHING`,
+    [snapshotId, city],
+  );
+  await c.query(
+    `INSERT INTO stg_abnb_listings (listing_id, snapshot_id, fetched_at, payload) VALUES ($1, $2, now(), $3)
+     ON CONFLICT (listing_id, snapshot_id) DO UPDATE SET payload = EXCLUDED.payload`,
+    [listingId, snapshotId, JSON.stringify(payload)],
+  );
+}
+
 async function cayCan(i, b) {
   const lng = 162 + i * 0.01, lat = 10.5;
   const ph = `${b.cha}-ht76-ac4-${i}`, phNgoai = `${b.cha}-ht76-ac4-${i}-ngoai`;
@@ -158,10 +172,7 @@ async function cayCan(i, b) {
       await c.query(`INSERT INTO nights (listing_id, night, available, price) VALUES ($1, $2, $3, $4)`, [id, d, k >= 4, giaDem]);
     }
   }
-  await c.query(
-    `INSERT INTO stg_abnb_listings (listing_id, snapshot_id, fetched_at, payload) VALUES ($1, $2, now(), $3)`,
-    [`990764${i}`, `${b.city}__airbnb-listing__20991231T000000.000Z`, JSON.stringify({ pdpSections: pdpSec({ lat, lng, line: lineTong("1.000.000 ₫") }) })],
-  );
+  await cayBanThu(b.city, `${b.city}__airbnb-listing__20991231T000000.000Z`, `990764${i}`, { pdpSections: pdpSec({ lat, lng, line: lineTong("1.000.000 ₫") }) });
   return { s01, ngoai, ph };
 }
 
@@ -227,11 +238,7 @@ test("HT76-AC-4 giá đêm đặt lại một lần lúc áp, chỉ số tính t
   // bản thu sau đổi giá: chỉ chạy transform → giá căn mới, đêm cũ giữ 500.000
   for (const [i, b] of BIEN.entries()) {
     const lng = 162 + i * 0.01;
-    await c.query(
-      `INSERT INTO stg_abnb_listings (listing_id, snapshot_id, fetched_at, payload) VALUES ($1, $2, now(), $3)
-       ON CONFLICT (listing_id, snapshot_id) DO UPDATE SET payload = EXCLUDED.payload`,
-      [`990764${i}`, `${b.city}__airbnb-listing__20991231T000001.000Z`, JSON.stringify({ pdpSections: pdpSec({ lat: 10.5, lng, line: lineTong("1.200.000 ₫") }) })],
-    );
+    await cayBanThu(b.city, `${b.city}__airbnb-listing__20991231T000001.000Z`, `990764${i}`, { pdpSections: pdpSec({ lat: 10.5, lng, line: lineTong("1.200.000 ₫") }) });
   }
   for (const b of BIEN) assert.equal(b.chayTf().code, 0, b.ten);
   for (const x of can) {
