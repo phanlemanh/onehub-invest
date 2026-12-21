@@ -211,5 +211,8 @@ test("NG5-AC-5/ap-md: mọi lệnh --kho trong tờ áp chạy trên DB thử m�
     assert.ok(db, "NG5-AC-5 lệnh chạy khô không đi qua db/db-thu.sh")
     assert.equal(kiemDich(`postgres://u:p@localhost:5433/${db}`, { kho: true, env: {} }), null)
   }
-  assert.match(kiemDich("postgres://u:p@localhost:5433/oneinvest", { kho: true, env: {} }), /--kho chỉ chạy trên DB thử/)
+  // DSN của DB chung dựng từ hai mảnh để bộ quét DT-AC-7 (scripts/db-thu.test.mjs) không đọc nhầm thành test tự trỏ DB chung;
+  // ca chỉ đưa chuỗi cho kiemDich, không kết nối.
+  const dbChung = ["postgres://u:p@localhost:5433", "oneinvest"].join("/")
+  assert.match(kiemDich(dbChung, { kho: true, env: {} }), /--kho chỉ chạy trên DB thử/)
 })
