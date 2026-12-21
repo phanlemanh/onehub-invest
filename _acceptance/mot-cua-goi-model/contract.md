@@ -5,7 +5,7 @@ slug: mot-cua-goi-model
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-20T17:01:00Z
 approved_by:
@@ -152,3 +152,16 @@ hồ sơ này phủ luôn việc thay ấy.
   đúng (đã đọc từng eval), không vào bảng trên.
 - Đường nền chạy sau khi mã của vòng đã viết (thứ tự S1 lệch: mã viết trước khi lượt nền được cấp); dòng đỏ của nền phải đọc
   với điều ấy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-21:
+  - Ngoài-1: bench dừng sớm (hết tiền, hết trần, sai khoá) vẫn ghi «pass» kèm F1 sai lên trang Ops; đo lại là có số đúng.
+  - Ngoài-2: cửa không kiểm trần token và kiểu đầu ra của từng lời; hiện mọi bên gọi đều gửi đúng.
+  - Ngoài-3: sổ `ai_calls` hỏng hay thiếu bảng thì nháp vẫn chạy mà không có cảnh báo.
+  - Ngoài-5: bench dừng giữa chừng vì trần tiền vẫn hiện điểm thấp giả ở trang Ops.
+  - Ngoài-6: sổ chi phí không ghi được thì cả nháp lẫn bench đều không báo.
+  - Ngoài-7: bộ soát chữ lĩnh vực trong cửa không bắt được từ «toà».
+  - Ngoài-8: phép đo «bench dừng khi gặp lỗi» chỉ thử một trong năm lớp lỗi.
+  - Ngoài-9: ca BT9-E1 chỉ kiểm có trường model, không kiểm đúng tên model (ca khác có kiểm).
+  - Ngoài-10: chiều đỏ của VNG-AC-1 dùng số viết tay, chưa chứng được nó bắt lỗi thật.
+  - Ngoài-11: dữ liệu giả của dòng trả không giống dòng cửa thật ghi khi đầu ra hỏng.
+  - Ngoài-12: bảng dạng đầu ra bị từ chối thiếu nhánh `content_filter`.
+  - AC-10 (Treo-11): bộ soát so trước/sau không tự phát hiện khi mã cửa đổi mà chưa đo lại.

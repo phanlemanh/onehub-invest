@@ -1,23 +1,23 @@
 ---
 schema_version: 2
 feature_slug: mot-cua-goi-model
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ac39933204b2b9eb51fe998e014698659b17e009
-human_signoff:
+verified_commit: b7c4d337092b45dc1822f2e226d3e1e622228de7
+human_signoff: Mạnh 2026-12-21
 ---
 
 # Evidence Report: mot-cua-goi-model
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
 
-còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+Mục trong hợp đồng còn mở (AC-10, bộ soát so-truoc-sau) đã được người định đoạt ở Cổng Bằng chứng 2026-12-21: nhận làm hạn chế đã biết (Treo-11, `decisions.jsonl`).
 
-Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn một phát hiện trong hợp đồng (AC-10, bộ soát so-truoc-sau) chờ người quyết ở Cổng 2, chi tiết ở review-findings.md. Không có mục judgment nào.
+Vòng 2. Mọi eval máy đều xanh; máy trả PENDING-JUDGMENT vì phát hiện AC-10 ấy, người nâng lên PASS khi ký. Chi tiết ở review-findings.md. Không có mục judgment nào.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E1-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e1
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts
@@ -49,7 +49,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E2-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e2
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts
@@ -59,7 +59,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E3-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e3
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts
@@ -69,7 +69,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E4-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e4
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts
@@ -79,7 +79,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E5-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e5
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs
@@ -89,7 +89,7 @@ Vòng 2. Mọi eval máy đều xanh; verdict là PENDING-JUDGMENT vì còn mộ
   run_id: minted-mot-cua-goi-model-E6-r2
   exit_code: 0
   baseline: red
-  verifier: không có nguồn
+  verifier: config:executors.test.bt9_e6
   verified_at: 2026-12-21T02:37:06Z
   output: |
     cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs
@@ -222,3 +222,7 @@ Round 2: toàn bộ eval máy xanh; còn một phát hiện trong hợp đồng 
 ### Re-pin lần 1 — 2026-12-21, do sua chuoi ket noi gia trong test, gop main 2d8328f73, noi tran SLT-DC-10 da duyet
 run_id: repin-20261221T065848Z-91949
 sha: ac39933204b2b9eb51fe998e014698659b17e009 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-21, do khai lệnh E1–E6 thành khoá config, gộp main có PR 820; ghim một lần trước khi commit chữ ký
+run_id: repin-20261221T112313Z-50187
+sha: b7c4d337092b45dc1822f2e226d3e1e622228de7 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
