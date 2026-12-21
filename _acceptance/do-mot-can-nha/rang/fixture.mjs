@@ -7,8 +7,9 @@ export const LUOC_DO = "do2_thu";
 const BANG_LIKE = ["sale_offer_records", "buildings", "units", "registry_aliases", "eval_label_items", "eval_labels", "review_queue",
   "dq_check_results", "source_registry", "stg_zalo_posts", "areas"];
 
-/** Dựng lược đồ thử (gọi trong giao dịch). `coPublic`: thêm public vào search_path (cần cho DO1 của do-hang-ngay). */
-export async function dungLuocDo(c, { coPublic = false, tenNguonThat = "TEN_THAT_DO2" } = {}) {
+/** Dựng lược đồ thử (gọi trong giao dịch). `coPublic`: thêm public vào search_path (cần cho DO1 của do-hang-ngay); `phien`: search_path
+ *  giữ cả phiên (khứ hồi gọi hàm lưu của app, hàm ấy tự BEGIN/COMMIT — chỉ trên cụm dùng một lần). */
+export async function dungLuocDo(c, { coPublic = false, tenNguonThat = "TEN_THAT_DO2", phien = false } = {}) {
   const def = async (v) => (await c.query(`SELECT pg_get_viewdef($1::regclass, true) AS d`, [`public.${v}`])).rows[0].d;
   const so = await def("sale_offers"), lk = await def("offer_registry_link"), rb = await def("registry_buildings");
   await c.query(`DROP SCHEMA IF EXISTS ${LUOC_DO} CASCADE; CREATE SCHEMA ${LUOC_DO}`);
@@ -21,7 +22,7 @@ export async function dungLuocDo(c, { coPublic = false, tenNguonThat = "TEN_THAT
     floor text, unit_key text)`);
   await c.query(`CREATE TABLE ${LUOC_DO}.v_toa_nut_vung (building_key text, region_node_id bigint)`);
   await c.query(`CREATE TABLE ${LUOC_DO}.v_toa_l4 (building_key text)`);
-  await c.query(`SET LOCAL search_path = ${LUOC_DO}${coPublic ? ", public" : ""}`);
+  await c.query(`SET ${phien ? "" : "LOCAL "}search_path = ${LUOC_DO}${coPublic ? ", public" : ""}`);
   await c.query(`CREATE VIEW sale_offers AS ${so}`);
   await c.query(`CREATE VIEW offer_registry_link AS ${lk}`);
   await c.query(`CREATE VIEW registry_buildings AS ${rb}`);
