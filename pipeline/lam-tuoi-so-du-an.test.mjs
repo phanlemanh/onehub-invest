@@ -249,6 +249,11 @@ test("PB41-ten-khac/doi-ten: tên cũ vào danh sách, đổi lại thì rời d
   assert.deepEqual(luot(s2, "Sunrise City")[0].alternate_names, ["Bình Minh City"]);
 });
 
+test("PB41-ten-khac/ten-cu-co-dau: đã có bí danh không dấu của tên cũ thì vẫn hiện tên cũ đủ dấu", () => {
+  const luot = (soCu, name) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name, aliases: ["dao sen"] })], hoSo: coHoSo(1), luc: T1 })).dong;
+  assert.deepEqual(luot(luot([], "Đảo Sen"), "Bình Minh City")[0].alternate_names, ["Đảo Sen"]);
+});
+
 test("PB41-ten-khac/hoa-thuong-dau: đổi hoa thường không sinh tên cũ; hai bí danh chỉ khác dấu còn một", () => {
   const luot = (soCu, name, aliases = []) => tinhSoDuAn(dauVao({ soCu, nut: [nut(1, { name, aliases })], hoSo: coHoSo(1), luc: T1 })).dong;
   assert.deepEqual(luot(luot([], "Sunrise City"), "SUNRISE CITY")[0].alternate_names, []);

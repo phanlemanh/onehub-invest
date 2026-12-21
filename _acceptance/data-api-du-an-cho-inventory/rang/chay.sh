@@ -20,7 +20,7 @@ chay_ca() {
 case "$CHE_DO" in
   vong-doi) chay_ca '^PB41-vong-doi/' 7 pipeline/lam-tuoi-so-du-an.test.mjs ;;
   gio-doi)  chay_ca '^PB41-gio-doi/' 5 pipeline/lam-tuoi-so-du-an.test.mjs ;;
-  ten-khac) chay_ca '^PB41-ten-khac/' 4 pipeline/lam-tuoi-so-du-an.test.mjs ;;
+  ten-khac) chay_ca '^PB41-ten-khac/' 5 pipeline/lam-tuoi-so-du-an.test.mjs ;;
   tac-vu)   chay_ca '^PB41-tac-vu/' 5 pipeline/lam-tuoi-so-du-an.test.mjs ;;
   tai-lieu)
     node scripts/data-api-ten-nguon.mjs

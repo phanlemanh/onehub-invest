@@ -82,7 +82,7 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
   const tenKhac = (n, tenCu) => {
     const daCo = new Set([gapChu(n.name)]);
     const giu = [];
-    for (const tho of [...(n.aliases ?? []), ...tenCu]) {
+    for (const tho of [...tenCu, ...(n.aliases ?? [])]) {
       const t = tho.trim();
       const g = gapChu(t);
       const cuaDuAnKhac = [...(chuTen.get(g) ?? [])].some((id) => id !== n.id);
