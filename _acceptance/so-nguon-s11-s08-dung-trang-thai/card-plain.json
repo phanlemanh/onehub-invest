@@ -1,0 +1,116 @@
+{
+ "feature_plain": "Trên trang Thu thập, thẻ của nguồn S08 (danh mục dự án, thu mỗi tuần) hiện lần thu gần nhất và số dòng thật, thay cho màu vàng «chưa khai bảng nạp» và 0 dòng như bản NK2 đang chờ gộp. Đo 21/12: S08 đã có 9 lần thu, lần cuối 21.821 dòng, tổng 188.830. Sổ nguồn cũng thôi ghi «Chưa thu» cho S08. Hai việc về S11 trong câu giao cũ đã xong từ trước.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ sửa đúng một dòng S08 trong sổ nguồn: khai hai bảng nạp, xoá lý do «Chưa thu», ghi chú mới là «Thu mỗi tuần một lượt, chỉ đọc». 16 nguồn khác giữ nguyên từng ô."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ nguyên những gì người vận hành đã tự sửa cho S08. Chạy lại lần nữa không đổi gì."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho thẻ S08 số lần thu, giờ và số dòng khớp câu đếm riêng trên bản chép dữ liệu thật. Thẻ của các nguồn kho khác không đổi."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ không làm nguồn nào đỏ thêm ở lưới độ tươi hay ở báo cáo ngày."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ lùi được: một lệnh đưa S08 về đúng như trước, chữ cũ lấy từ sổ thật."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có ảnh thẻ S08 trên trang Thu thập với số đúng, và thẻ chỉ gọi nguồn bằng mã S08."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ sửa luôn bộ kiểm sổ nguồn đang đòi S08 chưa khai bảng. Không sửa thì nó đỏ ngay sau khi áp."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG còn dòng S11 khi đo độ tươi. Việc này đã đúng từ trước; lần này chỉ đo lại để có bằng chứng."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đổi cách đo, ngưỡng cảnh báo hay bố cục thẻ: đó là phần của NK2 thước vận hành nguồn kho."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không khai tổng số dự án mà S08 công bố, không sửa nguồn khác."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đưa gì lên cloud: sổ nguồn chỉ có ở máy thu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không bật lại S11."
+  }
+ ],
+ "scope_plain": "Chỉ một dòng dữ liệu ở máy thu; áp sau khi NK2 đã gộp và kiểm xong.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảng tình huống lập tay ở tài liệu thiết kế, số đếm từ dữ liệu máy thu ngày 21/12; không chạy công cụ quét."
+  },
+  {
+   "i": 2,
+   "p": "Dòng S08 đủ năm tình huống: như máy thu, người đã khai bảng, người đã sửa chữ, nguồn không đang thu, không có dòng (AC-1, AC-2)."
+  },
+  {
+   "i": 3,
+   "p": "Có sổ nguồn như máy thu, và không có sổ như cloud (AC-1, AC-2)."
+  },
+  {
+   "i": 4,
+   "p": "Áp một lần và áp hai lần (AC-1, AC-2)."
+  },
+  {
+   "i": 5,
+   "p": "Cả 16 nguồn khác trong sổ đều được so trước và sau (AC-1, AC-3, AC-4)."
+  },
+  {
+   "i": 6,
+   "p": "Mọi chỗ đọc cột bảng nạp: thẻ nguồn kho, hai bản đo độ tươi, báo cáo ngày, bộ kiểm sổ nguồn (AC-3, AC-4, AC-8)."
+  },
+  {
+   "i": 7,
+   "p": "Lùi khi chưa ai sửa tiếp và khi đã có người sửa tiếp (AC-6)."
+  },
+  {
+   "i": 8,
+   "p": "Xem số ở hai nơi: trên thẻ và trong bảng số đo (AC-7, AC-3)."
+  },
+  {
+   "i": 9,
+   "p": "Đủ là khi mọi chỗ trong mã đọc cột bảng nạp đều có một tiêu chí hoặc một dòng giải thích ở tài liệu thiết kế."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp chỉ thử trên chữ gõ tay, nên chữ thật khác một ký tự là sổ vẫn ghi «Chưa thu» mà không ai biết. Đã thêm phép đo trên dòng S08 thật và chụp chữ cũ để so."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo «không đỏ thêm» có thể xanh mà không đo gì khi chấm lại sau khi áp. Đã buộc đưa S08 về trạng thái cũ trước khi đo và thêm ca cố ý làm đỏ."
+  },
+  {
+   "i": 2,
+   "p": "Bộ kiểm sổ nguồn sẽ đỏ sau khi áp mà chưa tiêu chí nào canh. Đã thêm AC-8 (bộ kiểm sổ nguồn xanh trước và sau)."
+  },
+  {
+   "i": 3,
+   "p": "Ngưỡng cũ «lý do của S08 khớp lần thu gần nhất» bị đổi mà câu hỏi chưa nói. Đã nêu rõ trong Hỏi-1 (đổi câu giao HT11)."
+  },
+  {
+   "i": 4,
+   "p": "Lần thu mới giảm nhiều có thể làm thẻ đỏ đúng, nhưng phép đo lại coi là sai. Đã so với trạng thái tính riêng từ dữ liệu."
+  }
+ ]
+}
