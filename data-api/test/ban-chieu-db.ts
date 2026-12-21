@@ -6,8 +6,11 @@
  *   dungDbBanChieu(bang)    lược đồ `dn4_<pid>` chỉ gồm BẢNG chép từ các view/bảng public trong danh sách (bỏ cột geometry), trả URL
  *                           có `search_path` CHỈ là lược đồ ấy — bảng gốc `buildings`, `units`, `registry_aliases`… không thấy được,
  *                           đúng như cloud.
+ *   congBoSoDuAn(schema)    PB41: chạy bước làm tươi sổ dự án THẬT trên danh bạ của lược đồ thử rồi tráo bảng `registry_projects` của nó.
+ *   baoDamSoDuAn()          PB41: cho test chạy thẳng trên lược đồ public — sổ có ít nhất một dòng (sổ rỗng thì route trả 503).
  */
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import pg from "pg";
 
 /** Thêm `-c <tên>=<giá trị>` vào tham số options của một URL Postgres (giữ options có sẵn). */
@@ -67,6 +70,53 @@ export async function lamTuoiTheoToa(q: ChayQ, toa: readonly string[], doiTuong:
   return true;
 }
 
+/** PB41: áp 180 khi DB của lượt (chép từ máy thu) chưa có sổ dự án; 180 chỉ thêm, áp lại được. */
+async function apSoDuAn(c: pg.Client): Promise<void> {
+  if ((await c.query("SELECT to_regclass('public.registry_projects') IS NOT NULL AS co")).rows[0].co) return;
+  await c.query(readFileSync(new URL("../../db/migrations/180_so_du_an_cong_khai.sql", import.meta.url), "utf8"));
+}
+
+async function voiDbLuot<T>(url: string, viec: (c: pg.Client) => Promise<T>): Promise<T> {
+  const tenDb = url.split("?")[0].split("/").pop() ?? "";
+  if (!tenDb.includes("_suite_")) throw new Error(`ban-chieu-db từ chối: cần DB thử oneinvest_suite_* (đang là «${tenDb}»)`);
+  const c = new pg.Client({ connectionString: url });
+  await c.connect();
+  try {
+    return await viec(c);
+  } finally {
+    await c.end();
+  }
+}
+
+/** PB41: lược đồ public của DB lượt có sổ dự án với ít nhất một dòng. */
+export async function baoDamSoDuAn(url = process.env.DATABASE_URL ?? ""): Promise<void> {
+  await voiDbLuot(url, async (c) => {
+    await apSoDuAn(c);
+    await c.query(`INSERT INTO public.danh_ba_so_du_an (project_node_id, name, slug, building_count, unit_count, status, modified_at)
+      SELECT 2000000000, 'PB41 dự án giữ chỗ', 'pb41-giu-cho', 0, 0, 'active', now()
+       WHERE NOT EXISTS (SELECT 1 FROM public.danh_ba_so_du_an)`);
+  });
+}
+
+/**
+ * PB41: một lần công bố như thật — `lamTuoiSoDuAn` của máy thu đọc danh bạ, ghi sổ; rồi như sync-cloud, bảng `registry_projects` của lược
+ * đồ thử được tráo trọn từ view trong một giao dịch. Lược đồ thử đứng trước public trong search_path: nút, phường, toà, hồ sơ test vừa
+ * sửa ở lược đồ thử là đầu vào; căn, bí danh nguồn, từ điển tên nguồn và sổ là bảng public của DB lượt.
+ */
+export async function congBoSoDuAn(schema: string, urlGoc = process.env.DATABASE_URL ?? ""): Promise<void> {
+  const tep = new URL("../../pipeline/lam-tuoi-so-du-an.mjs", import.meta.url).href;
+  const { lamTuoiSoDuAn } = await import(tep);
+  await voiDbLuot(urlGoc, async (c) => {
+    await c.query("SELECT set_config('search_path', $1, false)", [`${schema}, public`]);
+    const { ket } = await lamTuoiSoDuAn({ client: c, neuCuGiay: 0, log: () => {} });
+    if (ket !== "da-lam-tuoi") throw new Error(`congBoSoDuAn: bước làm tươi trả «${ket}»`);
+    await c.query("BEGIN");
+    await c.query(`TRUNCATE ${schema}.registry_projects`);
+    await c.query(`INSERT INTO ${schema}.registry_projects SELECT * FROM public.registry_projects`);
+    await c.query("COMMIT");
+  });
+}
+
 /** Lược đồ `dn4_<pid>` chứa bảng chép từ `bang`; URL trỏ lược đồ ấy; `don` xoá lược đồ. */
 export async function dungDbBanChieu(
   bang: readonly string[],
@@ -80,6 +130,10 @@ export async function dungDbBanChieu(
   try {
     await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await c.query(`CREATE SCHEMA ${schema}`);
+    if (bang.includes("registry_projects")) {
+      await apSoDuAn(c);
+      await c.query("TRUNCATE public.danh_ba_so_du_an, public.danh_ba_so_du_an_phien"); // sổ của tệp test trước trong cùng DB lượt
+    }
     for (const t of bang) {
       const tinh = VIEW_TINH[t];
       const nguon = tinh && (await c.query("SELECT to_regclass($1) IS NOT NULL AS co", [`public.${tinh}`])).rows[0].co ? tinh : t;

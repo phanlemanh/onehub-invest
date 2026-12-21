@@ -9,7 +9,7 @@ CHE_DO="${1:-}"
 # chay_ca <tiền tố tên ca> <số ca đạt tối thiểu> <tệp test…>
 chay_ca() {
   local loc="$1" it="$2" ra ma=0 dat; shift 2
-  ra=$(node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern="$loc" "$@" 2>&1) || ma=$?
+  ra=$(node ${NODE_THEM:-} --test --test-concurrency=1 --test-reporter=tap --test-name-pattern="$loc" "$@" 2>&1) || ma=$?
   printf '%s\n' "$ra" | /usr/bin/grep -E '^ *(ok|not ok) |^# (pass|fail|skipped)|error:|^ +(ca|sai|chờ) ' || true
   [ "$ma" = 0 ] || { printf '%s\n' "$ra" | tail -80; echo "chay.sh $CHE_DO: KHÔNG ĐẠT (mã $ma)"; return "$ma"; }
   dat=$(printf '%s\n' "$ra" | sed -nE 's/^# pass ([0-9]+)$/\1/p' | tail -1)
@@ -33,5 +33,9 @@ case "$CHE_DO" in
   ddl-cloud)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41d --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ddl-cloud trong; fi
     chay_ca '^PB41-ddl/' 4 pipeline/tests/so-du-an-ddl.itest.mjs ;;
+  api)
+    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41e --chay bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api trong; fi
+    cd data-api
+    NODE_THEM="--import tsx" chay_ca '^(DN4|PB41-api)' 18 test/projects.test.ts ;;
   *) echo "chay.sh: chế độ lạ «${CHE_DO}»" >&2; exit 2 ;;
 esac

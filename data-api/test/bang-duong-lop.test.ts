@@ -16,8 +16,9 @@ import { after, test } from "node:test";
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 // DN4: /v1/properties đọc bản chiếu (view 173) — khoá HMAC thử cho route và view, đặt trước khi import client.
-const { datKhoaThu } = await import("./ban-chieu-db.js");
+const { baoDamSoDuAn, datKhoaThu } = await import("./ban-chieu-db.js");
 datKhoaThu();
+await baoDamSoDuAn(); // PB41: sổ dự án rỗng thì /v1/projects trả 503
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { pool } = await import("../src/db/client.js");
