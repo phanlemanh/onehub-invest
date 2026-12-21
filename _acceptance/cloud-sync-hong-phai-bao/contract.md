@@ -146,5 +146,5 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
   Lượt đó có trước trần 1500 giây (05/12); một lượt lành dài hơn 60 phút sẽ đỏ giả.
 - Nơi đọc có kịp thấy lúc đỏ không: ở nhịp 5 phút của job `canh-bao-day` (VH18 sẽ dùng) lọt 0 trên 14 đợt và 0 trên 127 cặp. Số đo:
   `do-nhip-doc.md`, `do-lai-nhat-ky.md`.
-- ĐI KÈM TRONG PR NÀY, CHỜ MẠNH DUYỆT CÙNG PR 812: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật.
-  Chưa duyệt thì HT27 không gộp. Phải nêu trên thẻ Cổng Bằng chứng.
+- SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật: Mạnh đã duyệt («Duyệt đổi pha», PR 812 đã vào
+  main, sổ `audit-p1-resilience` dòng d-20261221T032858Z-32). HT27 lấy nó từ main, không mang thay đổi nào riêng. Nêu trên thẻ là «đã duyệt».
