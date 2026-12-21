@@ -11,11 +11,13 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 
 import { findSourceNames, nameVariants } from "./lib/mask-source-names.mjs";
+import { dungNguoi } from "./lib/danh-ba-nguoi.mjs";
+import { dungLienLac } from "./lib/lien-lac-nguoi.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
-import { oLaiTinAnh } from "./scripts/do-danh-ba-nguoi-cloud.mjs";
+import { SQL_MA_ANH, dongMangMa, oLaiTinAnh } from "./scripts/do-danh-ba-nguoi-cloud.mjs";
 import {
   BANG_NGUOI, BANG_TUY_CHON, CLOUD_ALLOW, DDL_NGUOI, FILL, LOCAL_ONLY_ROWS, MAU_COT_CAM_RE, MIGRATION_PARTY_ALIASES, NHANH_COT_CAM, RENAME,
-  CONG_TAC_NGUOI, LEAK_GATE_TRAN_S, congTacNguoi, ghiCongTacNguoi, leakGate, localReadSql, localTypes, nguonNguoi, piiColumnLeaks,
+  CONG_TAC_NGUOI, COT_SOAT_NGUOI, LEAK_GATE_TRAN_S, congTacNguoi, ghiCongTacNguoi, leakGate, localReadSql, localTypes, nguonNguoi, piiColumnLeaks,
   soatNguoiTinAnh, syncOnce,
 } from "./sync-cloud.mjs";
 
@@ -58,7 +60,7 @@ async function phuNguoi({ thay = {}, bo = [], congTac = [{ bat: true, ly_do: "ng
   await c.query(`CREATE TABLE ${S}.ops_audit AS SELECT * FROM public.ops_audit LIMIT 0`);
   for (const [i, detail] of congTac.entries()) await chen(S, "ops_audit", { id: i + 1, actor: "ng5", action: CONG_TAC_NGUOI, env: "local", detail: JSON.stringify(detail) });
   const goc = {
-    parties: [{ party_key: P1, source: "S06", status: "active" }, { party_key: P2, source: "S03", status: "active" }],
+    parties: [{ party_key: P1, source: "S06", status: "active" }, { party_key: P2, source: "S05", status: "active" }], // P2 không phải người S03: luật AC-9 giữ người S03 không truy được nguồn
     party_aliases: [
       { id: 900000001, object_key: P1, kind: "ten", value: "ng5 tên thường", source: "S06" },
       { id: 900000002, object_key: P1, kind: "tai_khoan_nguon", value: `ng5-tk06-${HAT}`, source: "S06" },
@@ -434,73 +436,82 @@ test("NG5-AC-4/chieu-do: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → c
   }
 });
 
-// ───── AC-9 (E12): người chỉ có nguồn là tin S03 đọc từ ảnh ở lại máy thu ─────
-const pk = (n) => `pty_01JZN9AN${String(n).padStart(16, "0")}`.slice(0, 30);
+// ───── AC-9 (E12): dữ liệu Người chỉ lên cloud khi chứng được nguồn ngoài tin S03 đọc từ ảnh ─────
 const soE = (n) => `+8459100${String(n).padStart(4, "0")}`;
 /**
  * Ma trận viết trước số chạy: mỗi hàng một cảnh, `len` là số dòng phải lên ở [parties, party_aliases, party_roles, party_contacts,
- * party_activity_stats, party_activity_weeks]. `tin`: các bản ghi tin { anh, nghi?, so?, tk?, ten?, sub? }.
+ * party_activity_stats, party_activity_weeks]. `tin`: các bản ghi tin { anh, nghi?, so?, tk?, ten?, sub?, sau? }; `sau`: tin tới sau lượt gộp.
+ * `doi`: [vị trí tin, số mới] — số đọc trên tin đổi ở lượt cuối. Người, bí danh, vai, liên hệ do bộ dựng thật (dungNguoi, dungLienLac) ghi.
  */
 const CANH = [
   { ten: "chỉ tin ảnh", n: 1, tin: [{ anh: true, tk: "a1", ten: "t1", so: 1 }], len: [0, 0, 0, 0, 0, 0] },
   { ten: "chỉ tin ảnh đã nghỉ", n: 2, tin: [{ anh: true, nghi: true, tk: "a2", ten: "t2", so: 2 }], len: [0, 0, 0, 0, 0, 0] },
   { ten: "chuỗi gộp chỉ tin ảnh", n: 3, gopSo: true, tin: [{ anh: true, tk: "a3", ten: "t3", so: 3 }], len: [0, 0, 0, 0, 0, 0] },
   { ten: "tin ảnh không người gửi, chỉ có số", n: 4, tin: [{ anh: true, so: 4 }], len: [0, 0, 0, 0, 0, 0] },
-  { ten: "chỉ tin chữ", n: 5, tin: [{ tk: "a5", ten: "t5", so: 5 }], len: [2, 2, 1, 1, 1, 1] },
-  // Người có một tin ảnh (tên cũ, số 6) và một tin chữ (tên mới, số 7): tên cũ, số 6, vai tin ảnh ở lại.
-  { ten: "tin ảnh và tin chữ", n: 6, gopSo: true, tin: [{ anh: true, tk: "a6", ten: "t6cu", so: 6 }, { tk: "a6", ten: "t6moi", so: 7 }], len: [3, 2, 1, 1, 1, 1] },
-  // Cùng chủ thể có bản ghi nghỉ là tin chữ và bản ghi sống là tin ảnh: chủ thể có nguồn ngoài tin ảnh.
-  { ten: "một chủ thể, bản ghi chữ đã nghỉ", n: 8, tin: [{ nghi: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }, { anh: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }], len: [2, 2, 1, 1, 1, 1] },
-  { ten: "tin ảnh, chuỗi gộp có vai S06", n: 9, vaiS06: true, tin: [{ anh: true, tk: "a9", ten: "t9", so: 9 }], len: [1, 0, 1, 0, 1, 1] },
-  { ten: "không truy được nguồn, không dính tin ảnh", n: 10, tin: [], tenRieng: "t10", len: [1, 1, 0, 0, 1, 1] },
+  // Người theo tài khoản và người theo SĐT, chưa gộp.
+  { ten: "chỉ tin chữ", n: 5, tin: [{ tk: "a5", ten: "t5", so: 5 }], len: [2, 2, 1, 1, 2, 2] },
+  // Tin ảnh (tên cũ, số 6) gộp số 6 vào người gửi; tin chữ tới sau (tên mới, số 7): tên cũ, số 6, vai và liên hệ của tin ảnh ở lại.
+  { ten: "tin ảnh và tin chữ", n: 6, gopSo: true, tin: [{ anh: true, tk: "a6", ten: "t6cu", so: 6 }, { sau: true, tk: "a6", ten: "t6moi", so: 7 }], len: [3, 2, 1, 1, 2, 2] },
+  // Bản ghi chữ đã nghỉ, bản ghi ảnh đang sống, cùng chủ thể và người: vai lên, bộ dựng ghi bằng chứng từ bản ảnh nên mã phải được gỡ.
+  { ten: "một chủ thể, bản ghi chữ đã nghỉ", n: 8, tin: [{ nghi: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }, { anh: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }], len: [2, 2, 1, 1, 2, 2] },
+  // Vai S06 chèn tay: bộ dựng không nối người khác nguồn, cảnh này giữ vế «nguồn khác S03 là chứng cứ».
+  { ten: "tin ảnh, người có vai S06", n: 9, vaiS06: true, tin: [{ anh: true, tk: "a9", ten: "t9", so: 9 }], len: [1, 0, 1, 0, 1, 1] },
+  // Số trên tin chữ đổi: người theo số cũ mất nguồn (vai rút) → ở lại; người theo số mới lên.
+  { ten: "không truy được nguồn, không dính tin ảnh", n: 10, tin: [{ so: 10 }], doi: [0, 110], len: [1, 1, 1, 0, 1, 1] },
+  // Số trên tin ảnh đổi: cả người theo số cũ (không còn dấu tin ảnh nào) lẫn người theo số mới ở lại.
+  { ten: "số trên tin ảnh đổi", n: 11, tin: [{ anh: true, so: 11 }], doi: [0, 111], len: [0, 0, 0, 0, 0, 0] },
+  // Cùng chủ thể nhưng bản ảnh của người gửi khác: người ấy chỉ có tin ảnh, dù chủ thể từng là tin chữ.
+  { ten: "một chủ thể, bản ảnh của người gửi khác", n: 12, tin: [{ nghi: true, tk: "a12", ten: "t12", so: 12, sub: "s12" }, { anh: true, tk: "b12", ten: "u12", so: 112, sub: "s12" }], len: [2, 2, 1, 1, 2, 2] },
+  { ten: "cùng số, tin ảnh có người gửi và tin chữ không người gửi", n: 13, tin: [{ anh: true, tk: "a13", ten: "t13", so: 13 }, { so: 13 }], len: [1, 1, 1, 0, 1, 1] },
 ];
 let idA = 910000000;
-/** Dựng cảnh vào lược đồ phủ: tin, bài, sổ bài ảnh, danh bạ khung lẫn view party_aliases (cùng dòng). Mỗi số là một người theo SĐT. */
+const maTin = (x, i) => `ng5off${HAT}_${x.n}_${i}`, maBai = (x, i) => `ng5bai${HAT}_${x.n}_${i}`;
+/** Dựng cảnh vào lược đồ phủ: chèn tin, bài, sổ bài ảnh; phần Người do dungNguoi, dungLienLac ghi qua đúng câu lệnh của đường nạp. */
 async function phuAnh(canh = CANH) {
   const S = await phuNguoi({ thay: Object.fromEntries(BANG_NGUOI.map((t) => [t, []])) });
-  for (const t of ["sale_offer_records", "stg_zalo_posts", "s03_image_post_reads", "registry_aliases"]) await c.query(`CREATE TABLE ${S}.${t} AS SELECT * FROM public.${t} LIMIT 0`);
+  for (const t of ["sale_offer_records", "stg_zalo_posts", "s03_image_post_reads"]) await c.query(`CREATE TABLE ${S}.${t} AS SELECT * FROM public.${t} LIMIT 0`);
+  // Bảng bộ dựng ghi: chép cả mặc định và chỉ mục (câu ghi dựa vào ON CONFLICT, id tự sinh). party_aliases là view 177 trên bảng phủ.
+  await c.query(`DROP TABLE ${["parties", "party_aliases", "party_roles", "party_contacts"].map((t) => `${S}.${t}`).join(", ")}`);
+  for (const t of ["parties", "registry_aliases", "registry_events", "party_roles", "party_contacts", "review_queue"]) await c.query(`CREATE TABLE ${S}.${t} (LIKE public.${t} INCLUDING ALL)`);
+  const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${S},public` });
+  await l.connect();
+  const themTin = async (x, i) => {
+    const t = x.tin[i], sub = `ng5${t.sub ?? `${x.n}_${i}`}${HAT}`;
+    await chen(S, "sale_offer_records", { offer_id: maTin(x, i), source: "S03", originating_system_key: sub, seller_ref: t.tk ? `ng5${HAT}${t.tk}` : null,
+      seller_phone: soE(t.so), post_ids: [maBai(x, i)], first_seen: `2026-12-0${i + 1}`, retired_at: t.nghi ? "2026-12-09" : null });
+    if (t.tk) await chen(S, "stg_zalo_posts", { post_id: maBai(x, i), agent_id: "openclaw-hook", sender_id: `ng5${HAT}${t.tk}`, sender_name: `ng5 ${t.ten}`, captured_at: "2026-12-01" });
+    if (t.anh) await chen(S, "s03_image_post_reads", { post_id: maBai(x, i), outcome: "accepted" });
+  };
+  const dung = async (gop) => {
+    await l.query("BEGIN");
+    await dungNguoi(l, { gop, runId: "ng5", out: () => {} });
+    await dungLienLac(l, { runId: "ng5", out: () => {} });
+    await l.query("COMMIT");
+  };
   const cua = new Map(); // party_key → tên cảnh
-  const nguoi = async (key, ten, merged_into = null) => {
-    cua.set(key, ten);
-    await chen(S, "parties", { party_key: key, source: "S03", status: merged_into ? "merged" : "active", merged_into });
-  };
-  const biDanh = async (object_key, kind, value) => {
-    const d = { id: ++idA, object_key, kind, value, source: "S03" };
-    await chen(S, "registry_aliases", d);
-    await chen(S, "party_aliases", d);
-  };
-  for (const x of canh) {
-    const chinh = pk(x.n * 100);
-    const coTk = x.tin.some((t) => t.tk) || !x.tin.length;
-    if (coTk) {
-      await nguoi(chinh, x.ten);
-      for (const tk of new Set(x.tin.map((t) => t.tk))) await biDanh(chinh, "tai_khoan_nguon", `ng5${HAT}${tk}`);
-      for (const ten of new Set([...x.tin.map((t) => t.ten), x.tenRieng].filter(Boolean))) await biDanh(chinh, "ten", `ng5 ${ten}`);
+  try {
+    await l.query(MIG);
+    assert.equal((await l.query("SELECT schemaname FROM pg_views WHERE viewname = 'party_aliases' AND schemaname = $1", [S])).rows.length, 1, "view 177 phải nằm trong lược đồ phủ");
+    // Lượt một: chỉ cảnh gộp, công tắc gộp bật. Lượt hai: mọi tin còn lại. Lượt ba: sau khi số trên tin đổi.
+    for (const x of canh.filter((y) => y.gopSo)) for (const i of x.tin.keys()) if (!x.tin[i].sau) await themTin(x, i);
+    await dung(true);
+    for (const x of canh) for (const i of x.tin.keys()) if (!x.gopSo || x.tin[i].sau) await themTin(x, i);
+    await dung(false);
+    for (const x of canh.filter((y) => y.doi)) await c.query(`UPDATE ${S}.sale_offer_records SET seller_phone = $2 WHERE offer_id = $1`, [maTin(x, x.doi[0]), soE(x.doi[1])]);
+    await dung(false);
+    const canhCua = new Map(canh.flatMap((x) => [...x.tin.flatMap((t) => [t.tk && `ng5${HAT}${t.tk}`, soE(t.so)]), x.doi && soE(x.doi[1])].filter(Boolean).map((v) => [v, x.ten])));
+    for (const r of (await l.query("SELECT object_key, value FROM registry_aliases WHERE kind <> 'ten'")).rows) cua.set(r.object_key, canhCua.get(r.value));
+    for (const x of canh.filter((y) => y.vaiS06)) {
+      const { rows: [r] } = await l.query("SELECT object_key FROM registry_aliases WHERE kind = 'tai_khoan_nguon' AND value = $1", [`ng5${HAT}${x.tin[0].tk}`]);
+      await l.query("INSERT INTO party_roles (party_key, role, subject_key, method, evidence_tier, evidence, run_id) VALUES ($1, 'nguoi_dang', $2, 'source_field', 'fact', '{\"offer_id\":\"x\"}', 'ng5')", [r.object_key, `S06:ng5${HAT}`]);
     }
-    for (const so of new Set(x.tin.map((t) => t.so))) {
-      const k = pk(x.n * 100 + so);
-      await nguoi(k, x.ten, x.gopSo ? chinh : null);
-      await biDanh(k, "sdt", soE(so));
+    // Hai bảng tổng hợp chỉ có số đếm theo người (430): một dòng mỗi người chưa gộp, khoá JSON như 430 ghi.
+    for (const r of (await l.query("SELECT party_key FROM parties WHERE status <> 'merged'")).rows) {
+      await chen(S, "party_activity_stats", { party_key: r.party_key, source: "S03", potential_evidence: { luat: "tiem-nang-v1", evidence_tier: "inferred", method: "e1_rule", hoat_dong: 0.1, lien_he: 1, n_offers_new_30d: 1, active_weeks_13: 1, contact_level: "xac_minh" } });
+      await chen(S, "party_activity_weeks", { party_key: r.party_key, week_start: "2026-12-14" });
     }
-    const vaiDaCo = new Set();
-    for (const [i, t] of x.tin.entries()) {
-      const offer_id = `ng5off${HAT}_${x.n}_${i}`, bai = `ng5bai${HAT}_${x.n}_${i}`, sub = `ng5${t.sub ?? `${x.n}_${i}`}${HAT}`;
-      await chen(S, "sale_offer_records", { offer_id, source: "S03", originating_system_key: sub, seller_phone: soE(t.so), post_ids: [bai], retired_at: t.nghi ? "2026-12-01" : null });
-      if (t.tk) await chen(S, "stg_zalo_posts", { post_id: bai, agent_id: "openclaw-hook", sender_id: `ng5${HAT}${t.tk}`, sender_name: `ng5 ${t.ten}` });
-      if (t.anh) await chen(S, "s03_image_post_reads", { post_id: bai, outcome: "accepted" });
-      const giu = t.tk ? chinh : pk(x.n * 100 + t.so);
-      if (!vaiDaCo.has(sub)) await chen(S, "party_roles", { id: ++idA, party_key: giu, role: "nguoi_dang", subject_key: `S03:${sub}`, evidence: { offer_id, post_ids: [bai] } });
-      vaiDaCo.add(sub);
-      if (t.tk && !x.tin.slice(0, i).some((u) => u.so === t.so)) {
-        const cung = x.tin.map((u, j) => [u, j]).filter(([u]) => u.so === t.so).map(([, j]) => j);
-        await chen(S, "party_contacts", { id: ++idA, party_key: giu, kind: "sdt", value: soE(t.so), rule_id: "so_tren_tin",
-          evidence: { post_ids: cung.map((j) => `ng5bai${HAT}_${x.n}_${j}`), n_bai: cung.length, offer_ids: cung.map((j) => `ng5off${HAT}_${x.n}_${j}`) } });
-      }
-    }
-    if (x.vaiS06) await chen(S, "party_roles", { id: ++idA, party_key: chinh, role: "nguoi_dang", subject_key: `S06:ng5${HAT}`, evidence: { offer_id: "x" } });
-    const k = coTk ? chinh : pk(x.n * 100 + x.tin[0].so);
-    await chen(S, "party_activity_stats", { party_key: k, source: "S03" });
-    await chen(S, "party_activity_weeks", { party_key: k, week_start: "2026-12-14" });
+  } finally {
+    await l.end();
   }
   return { S, cua };
 }
@@ -508,30 +519,53 @@ async function phuAnh(canh = CANH) {
 const demCanh = (theoBang, cua) => Object.fromEntries(CANH.map(({ ten }) => [ten,
   BANG_NGUOI.map((t) => (theoBang.get(t) ?? []).filter((d) => cua.get(d.party_key ?? d.object_key) === ten).length)]));
 const HANG_LOC = "      const oLai = nguonN ? Object.entries(locNguoiTinAnh(data, nguonN)) : []; // NG5:loc-tin-anh";
+/** Client đọc lược đồ phủ như lượt sync. */
+async function voiPhu(S, viec) {
+  const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${S},public` });
+  await l.connect();
+  try {
+    return await viec(l);
+  } finally {
+    await l.end();
+  }
+}
+/** Một dòng của người mang định danh `gia` (tài khoản hay SĐT), đúng các cột lên cloud. */
+const layDong = async (l, t, gia) => (await l.query(`SELECT row_to_json(y)::text AS j FROM (SELECT ${CLOUD_ALLOW[t].join(", ")} FROM ${t} x WHERE ${t === "party_aliases" ? "object_key" : "party_key"}
+    = (SELECT object_key FROM registry_aliases WHERE kind <> 'ten' AND value = $1)${t === "party_aliases" ? " AND kind = 'ten'" : ""} LIMIT 1) y`, [gia])).rows.map((r) => r.j);
 
-test("NG5-AC-9/ma-tran: người, bí danh, vai, liên hệ chỉ có nguồn tin ảnh ở lại; người còn tin khác chỉ lên phần ngoài tin ảnh", coDb, async () => {
+test("NG5-AC-9/nap-that: bộ dựng thật ghi đúng hai tình thế cần đo (bằng chứng vai lấy bản ảnh đang sống; số đổi thì vai cũ bị rút)", coDb, async () => {
+  const { S, cua } = await phuAnh();
+  const vai = (await c.query(`SELECT party_key, evidence, retracted_at FROM ${S}.party_roles`)).rows;
+  const cuaCanh = (n) => vai.filter((v) => cua.get(v.party_key) === CANH.find((x) => x.n === n).ten);
+  assert.deepEqual(cuaCanh(8).map((v) => v.evidence.offer_id), [maTin({ n: 8 }, 1)], "NG5-AC-9 tiền đề: vai của chủ thể hai bản ghi mang mã tin ảnh");
+  assert.equal(cuaCanh(11).filter((v) => v.retracted_at != null).length, 1, "NG5-AC-9 tiền đề: vai của số cũ trên tin ảnh đã rút");
+  assert.equal((await c.query(`SELECT count(*)::int AS n FROM ${S}.parties WHERE status = 'merged'`)).rows[0].n, 2, "NG5-AC-9 tiền đề: hai chuỗi gộp");
+});
+
+test("NG5-AC-9/ma-tran: chỉ dòng chứng được nguồn ngoài tin ảnh mới lên; người không truy được nguồn ở lại", coDb, async () => {
   const { S, cua } = await phuAnh();
   const r = await chayLuot(S);
   toiTrao(r);
   assert.deepEqual(demCanh(r.theoBang, cua), Object.fromEntries(CANH.map((x) => [x.ten, x.len])), "NG5-AC-9 số dòng lên theo cảnh × bảng");
-  assert.ok(r.log.some((x) => /danh bạ Người chỉ có nguồn tin ảnh, ở lại máy: parties \d+/.test(x)), "NG5-AC-9 lượt phải in số dòng ở lại");
+  assert.ok(r.log.some((x) => /danh bạ Người không có nguồn ngoài tin ảnh, ở lại máy: parties \d+/.test(x)), "NG5-AC-9 lượt phải in số dòng ở lại");
   // Phép đếm SQL riêng của lệnh đo (E7) ra đúng tập dòng vắng khỏi payload; mã tài khoản S03 không bao giờ lên nên không so.
-  await c.query(`SET search_path TO ${S}, public`);
-  try {
-    const oLai = await oLaiTinAnh(async (sql) => (await c.query(sql)).rows);
+  const payload = new Map([...r.theoBang].map(([t, ds]) => [t, ds.map((d) => JSON.stringify(d))]));
+  await voiPhu(S, async (l) => {
+    const hoi = async (sql) => (await l.query(sql)).rows;
+    const oLai = await oLaiTinAnh(hoi);
     const khoa = { parties: "party_key", party_activity_stats: "party_key", party_activity_weeks: "party_key || week_start" };
     for (const t of BANG_NGUOI) {
-      const tat = (await c.query(`SELECT ${khoa[t] ?? "id::text"} AS k FROM ${t}${t === "party_aliases" ? " WHERE kind <> 'tai_khoan_nguon'" : ""}`)).rows.map((x) => x.k);
+      const tat = (await hoi(`SELECT ${khoa[t] ?? "id::text"} AS k FROM ${t}${t === "party_aliases" ? " WHERE kind <> 'tai_khoan_nguon'" : ""}`)).map((x) => x.k);
       const len = new Set((r.theoBang.get(t) ?? []).map((d) => (t === "party_activity_weeks" ? d.party_key + d.week_start : String(d.id ?? d.party_key))));
       assert.deepEqual(oLai[t].filter((k) => tat.includes(k)).sort(), tat.filter((k) => !len.has(k)).sort(), `NG5-AC-9 ${t}: đếm SQL riêng lệch payload`);
     }
-  } finally {
-    await c.query("RESET search_path");
-  }
-  // Người lẫn: bằng chứng gửi đi không mang mã tin, mã bài ảnh.
-  const chu = JSON.stringify((r.theoBang.get("party_contacts") ?? []).map((d) => d.evidence));
-  for (const m of [`ng5off${HAT}_6_0`, `ng5bai${HAT}_6_0`, `ng5off${HAT}_8_1`]) assert.ok(!chu.includes(m), "NG5-AC-9 bằng chứng liên hệ còn mã tin ảnh");
-  assert.ok(chu.includes(`ng5off${HAT}_8_0`), "NG5-AC-9 đối chứng: mã tin chữ phải còn trong bằng chứng");
+    // Không ô nào của sáu bảng mang mã tin, mã bài ảnh; mã tin chữ vẫn còn.
+    const ma = new Set((await hoi(SQL_MA_ANH)).map((x) => x.ma));
+    assert.equal(ma.size, 2 * CANH.flatMap((x) => x.tin).filter((t) => t.anh).length, "NG5-AC-9 số mã phải dò: một mã tin và một mã bài mỗi tin ảnh");
+    assert.deepEqual(dongMangMa(payload, ma), {}, "NG5-AC-9 payload còn mã tin ảnh");
+  });
+  const chu = [...payload.values()].flat().join("\n");
+  for (const m of [maTin({ n: 8 }, 0), maTin({ n: 5 }, 0)]) assert.ok(chu.includes(`"${m}"`), "NG5-AC-9 đối chứng: mã tin chữ phải còn trong bằng chứng");
 });
 
 test("NG5-AC-9/chieu-do: bỏ bước lọc → bộ soát trước khi gửi dừng ở pha scan, nêu bảng và số dòng, không câu nạp nào", coDb, async () => {
@@ -539,27 +573,62 @@ test("NG5-AC-9/chieu-do: bỏ bước lọc → bộ soát trước khi gửi d�
   const m = await banDotBien("loc-anh", HANG_LOC, "      const oLai = [];");
   const r = await chayLuot(S, { sync: m.syncOnce });
   assert.equal(r.loi?.phase, "scan", `NG5-AC-9 dòng tin ảnh không bị bộ soát bắt: ${r.loi?.phase}: ${r.loi?.message}`);
-  assert.match(r.loi.message, /chỉ từ tin S03 đọc từ ảnh.*parties = \d+, party_aliases = \d+, party_roles = \d+, party_contacts = \d+, party_activity_stats = \d+, party_activity_weeks = \d+/);
+  for (const t of BANG_NGUOI) assert.match(r.loi.message, new RegExp(`\\b${t} = \\d+`), `NG5-AC-9 bộ soát phải nêu ${t}`);
   assert.equal(r.soStage, 0, "NG5-AC-9 không câu nạp nào khi soát dừng");
+});
+test("NG5-AC-9/chieu-do: bỏ bước gỡ mã → bộ soát dừng, nêu party_roles.evidence và party_contacts.evidence", coDb, async () => {
+  const { S } = await phuAnh();
+  const m = await banDotBien("go-ma", "      for (const c of mang) o[c] = boMaAnh(o[c], n);\n", "");
+  const r = await chayLuot(S, { sync: m.syncOnce });
+  assert.equal(r.loi?.phase, "scan", `NG5-AC-9 mã tin ảnh trong bằng chứng không bị bắt: ${r.loi?.phase}: ${r.loi?.message}`);
+  assert.match(r.loi.message, /party_roles\.evidence = 1/);
+  assert.match(r.loi.message, /party_contacts\.evidence = 1/);
+  assert.equal(r.soStage, 0);
+});
+test("NG5-AC-9/chieu-do: bỏ luật mặc định ở lại → người có số đổi trên tin ảnh lọt lên, ma trận đỏ đúng cảnh ấy", coDb, async () => {
+  const { S, cua } = await phuAnh();
+  const m = await banDotBien("mac-dinh", "  if (!n.ngoai.has(cuoi)) return true;\n", "");
+  const r = await chayLuot(S, { sync: m.syncOnce });
+  toiTrao(r);
+  assert.ok(demCanh(r.theoBang, cua)["số trên tin ảnh đổi"][0] > 0, "NG5-AC-9 chiều đỏ: bỏ luật mà cảnh «số trên tin ảnh đổi» vẫn ở lại — ma trận không phân biệt");
 });
 
 test("NG5-AC-9/cay-mot-dong: cấy một dòng vào payload từng bảng → đúng một vi phạm nêu bảng ấy; đối chứng dòng của người tin chữ → 0", coDb, async () => {
   const { S } = await phuAnh();
-  const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${S},public` });
-  await l.connect();
-  try {
+  await voiPhu(S, async (l) => {
     const n = await nguonNguoi(l);
     for (const t of BANG_NGUOI) {
-      const cot = t === "party_aliases" ? "object_key" : "party_key";
-      const lay = async (k) => (await l.query(`SELECT row_to_json(x)::text AS j FROM ${t} x WHERE ${cot} = $1 LIMIT 1`, [k])).rows.map((r) => r.j);
-      assert.deepEqual(soatNguoiTinAnh(new Map([[t, await lay(pk(100))]]), n), [`${t} = 1`], `NG5-AC-9 ${t}: một dòng cấy phải đỏ`);
-      const sach = await lay(pk(500));
+      const cay = await layDong(l, t, `ng5${HAT}a1`);
+      assert.equal(cay.length, 1, `NG5-AC-9 ${t}: phải có dòng để cấy`);
+      assert.deepEqual(soatNguoiTinAnh(new Map([[t, cay]]), n), [`${t} = 1`], `NG5-AC-9 ${t}: một dòng cấy phải đỏ`);
+      const sach = await layDong(l, t, `ng5${HAT}a5`);
       assert.equal(sach.length, 1, `NG5-AC-9 ${t}: đối chứng phải có dòng`);
       assert.deepEqual(soatNguoiTinAnh(new Map([[t, sach]]), n), [], `NG5-AC-9 ${t}: đối chứng tin chữ`);
     }
-  } finally {
-    await l.end();
-  }
+  });
+});
+
+test("NG5-AC-9/tung-cot: danh sách cột khai đúng bằng CLOUD_ALLOW; cấy mã tin ảnh vào từng cột → đỏ nêu đúng bảng; cột, khoá JSON chưa khai → dừng", coDb, async () => {
+  for (const t of BANG_NGUOI) assert.deepEqual([...COT_SOAT_NGUOI[t].cot, ...Object.keys(COT_SOAT_NGUOI[t].json)].sort(), [...CLOUD_ALLOW[t]].sort(), `NG5-AC-9 ${t}: danh sách cột soát lệch CLOUD_ALLOW`);
+  const { S } = await phuAnh();
+  await voiPhu(S, async (l) => {
+    const n = await nguonNguoi(l);
+    for (const t of BANG_NGUOI) {
+      const [j] = await layDong(l, t, `ng5${HAT}a5`);
+      const soat = (thay) => soatNguoiTinAnh(new Map([[t, [JSON.stringify({ ...JSON.parse(j), ...thay })]]]), n);
+      for (const ma of [maTin({ n: 1 }, 0), maBai({ n: 1 }, 0), `S03:ng51_0${HAT}`]) {
+        for (const cot of COT_SOAT_NGUOI[t].cot) {
+          const loi = soat({ [cot]: ma });
+          assert.ok(loi.length === 1 && [`${t} = 1`, `${t}.${cot} = 1`].includes(loi[0]), `NG5-AC-9 ${t}.${cot}: cấy mã tin ảnh phải ra đúng một vi phạm, ra ${loi.length}`);
+        }
+        for (const [cot, khoa] of Object.entries(COT_SOAT_NGUOI[t].json)) for (const k of khoa) {
+          assert.deepEqual(soat({ [cot]: { ...JSON.parse(j)[cot], [k]: [{ sau: ma }] } }), [`${t}.${cot} = 1`], `NG5-AC-9 ${t}.${cot}.${k}: cấy mã lồng sâu`);
+        }
+      }
+      assert.deepEqual(soat({ cot_moi: 1 }), [`${t}.cot_moi chưa khai`], `NG5-AC-9 ${t}: cột mới chưa khai`);
+      for (const cot of Object.keys(COT_SOAT_NGUOI[t].json)) assert.deepEqual(soat({ [cot]: { ...JSON.parse(j)[cot], trich: "x" } }), [`${t}.${cot}.trich chưa khai`], `NG5-AC-9 ${t}.${cot}: khoá mới chưa khai`);
+    }
+  });
 });
 
 test("NG5-AC-9/chua-ap-119: máy thu chưa có sổ bài ảnh → lượt chạy như cũ; có sổ mà thiếu view → dừng trước khi gửi", coDb, async () => {

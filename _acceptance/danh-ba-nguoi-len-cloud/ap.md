@@ -53,11 +53,12 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c \
   "SELECT (SELECT count(*) FROM pg_views WHERE schemaname = 'public'),
           (SELECT count(*) FROM party_aliases),
+          (SELECT count(*) FROM registry_aliases WHERE object_key LIKE 'pty\_%' AND kind IN ('ten', 'tai_khoan_nguon', 'sdt')),
           (SELECT count(*) FROM party_aliases WHERE object_key NOT LIKE 'pty\_%' OR kind NOT IN ('ten', 'tai_khoan_nguon', 'sdt'))"
 ```
 
-Ba số: số view bằng số đã ghi cộng 1; số dòng view bằng dòng «party_aliases (máy thu, mọi dòng)» của bảng bước 4 (lệch quá 1 % thì
-dừng); số thứ ba = 0.
+Bốn số: số view bằng số đã ghi cộng 1; số dòng view (thứ hai) bằng đúng số đếm từ bảng khung cùng câu hỏi (thứ ba), lệch một dòng cũng dừng;
+số thứ tư = 0. Đừng so với bảng ở bước 4: bảng ấy đếm mọi dòng `registry_aliases` hoặc chỉ dòng gửi, không phải số dòng của view.
 
 ## Bước 2 — Cloud: DDL sáu bảng (lời riêng của Mạnh)
 
@@ -118,16 +119,23 @@ table_name IN ('parties', 'party_aliases', 'party_roles', 'party_contacts', 'par
 
 ## Bước 4 — Lượt sync thật đầu tiên (lời riêng của Mạnh)
 
-**Lệnh áp.** Chạy khô trước trên máy thu (không gọi cloud): `node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho` (E7) — số dòng gửi
-mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm (lệnh này đo như thể công tắc đã bật, trên DB thử). Rồi bật công tắc ở máy thu, ghi rõ
-lời Mạnh vào lý do; lượt `cloud-sync` kế của launchd tự chép sáu bảng:
+**Lệnh áp.** Chạy khô trước (E7, không gọi cloud), trên một DB thử chép từ DB máy thu: lệnh đổi ba dòng rồi khôi phục nên từ chối DB
+`oneinvest`. Chạy ở M5 trên bản chép mới đẩy, hoặc ở máy thu khi đang giữ khoá `s4`:
+
+```bash
+bash db/db-thu.sh oneinvest_suite_ng5k --chay node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho
+```
+
+Đích: số dòng gửi mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm, 0 dòng còn mã tin ảnh (lệnh này đo như thể công tắc đã bật). Rồi bật công
+tắc ở máy thu, ghi rõ lời Mạnh vào lý do; lượt `cloud-sync` kế của launchd tự chép sáu bảng:
 
 ```bash
 node pipeline/sync-cloud.mjs --cong-tac-nguoi bat --ly-do "Mạnh cho đẩy lượt đầu, <giờ và lời nguyên văn>"
 ```
 
-Dòng của người chỉ có nguồn là tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6): nhật ký lượt in số dòng ở lại theo bảng, và bộ soát trước
-khi gửi dừng lượt nếu còn sót một dòng.
+Người và dòng nguồn S03 mặc định ở lại máy thu, chỉ lên khi chứng được một nguồn ngoài tin đọc từ ảnh (ADR-0018 mục 6); dòng lên thì bằng chứng
+đã gỡ mã tin, mã bài ảnh. Nhật ký lượt in số dòng ở lại theo bảng. Bộ soát trước khi gửi dừng lượt nếu còn sót một dòng, một mã tin ảnh ở bất kỳ
+cột nào, hoặc có cột, khoá JSON chưa khai trong `COT_SOAT_NGUOI`.
 
 **Số chạy thử.** Đếm trên bản chép DB máy thu ở M5 (DB lượt `db/db-thu.sh`, 20/12), sau khi áp 177:
 
@@ -207,6 +215,6 @@ node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai
   bí danh Người ngoài ba loại từ bảng khung vào view 177, chỉ khi không ở cloud (GS phán lối a, 20/12). Bộ soát đường cloud đỏ khi
   bảng `party_aliases` trên cloud có một dòng ngoài ba loại.
 - Số đếm trong `party_activity_stats`, `party_activity_weeks` của người còn tin khác vẫn tính cả tin đọc từ ảnh (ADR-0018 mục 6: tin ảnh vẫn
-  tính vào số). Bí danh, vai, liên hệ của người dính tin ảnh mà không truy được nguồn khác thì ở lại máy thu, nên hồ sơ ở cloud có thể ít
-  dòng hơn máy thu.
+  tính vào số). Người, bí danh, vai, liên hệ nguồn S03 mà không truy được nguồn ngoài tin ảnh thì ở lại máy thu, kể cả khi nguồn thật là tin chữ
+  đã đổi số hay đổi tên, nên hồ sơ ở cloud có thể ít người và ít dòng hơn máy thu.
 - Tắt công tắc không xoá dòng đã lên cloud; trang trên cloud khi ấy hiện dữ liệu của lượt sync cuối.

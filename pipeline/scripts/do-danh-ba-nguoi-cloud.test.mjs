@@ -16,6 +16,7 @@ import {
   chayHaiPhia,
   demTheo,
   dungSaiTungO,
+  dongMangMa,
   dongSo,
   khoaJsonCam,
   kiemDich,
@@ -79,6 +80,7 @@ test("NG5-AC-7 kiemKho: bản xanh 0 lỗi; mỗi điều kiện hỏng ra đún
     [(x) => { x.payload.party_aliases = 4 }, /party_aliases: payload 4 ≠ đếm thẳng 5/],
     [(x) => { x.tho = 3 }, /tên nguồn còn trong payload: 3/],
     [(x) => { x.cotCam = ["party_contacts.evidence.ngay_sinh"] }, /cột hay khoá cấm: party_contacts.evidence.ngay_sinh/],
+    [(x) => { x.maAnh = { party_roles: 2 } }, /party_roles: 2 dòng payload còn mã tin ảnh/],
     [(x) => { x.giayDoc = TRAN_DOC_GIAY + 0.1 }, /pha đọc các bảng Người/],
     [(x) => { x.tangDan.gui.parties = 2 }, /lượt tăng dần ngay sau: parties gửi 2/],
     [(x) => { x.tangDan.xoa.party_roles = 1 }, /lượt tăng dần ngay sau: party_roles xoá 1/],
@@ -189,3 +191,25 @@ test("NG5-AC-11 --hai-phia: bước soát quá trần 45 giây → LỆCH có t�
   assert.deepEqual(await chay(30), { rc: 0, loi: [] });
   assert.deepEqual(await chay(46), { rc: 1, loi: ["LỆCH leakGate: 46.0s quá trần 45s"] });
 });
+
+test("NG5-AC-9 dongMangMa: mã ở mọi độ sâu của dòng thô đều đếm, mỗi dòng một lần; chuỗi chỉ chứa mã như một phần thì không", () => {
+  const data = new Map([
+    ["party_roles", [j({ id: 1, evidence: { offer_id: "offA", post_ids: ["baiA"] } }), j({ id: 2, evidence: { offer_id: "offB" } })]],
+    ["party_contacts", [j({ id: 1, evidence: { la: [{ sau: "baiA" }] } })]],
+    ["party_aliases", [j({ id: 1, value: "offAx" })]],
+  ])
+  assert.deepEqual(dongMangMa(data, new Set(["offA", "baiA"])), { party_roles: 1, party_contacts: 1 })
+  assert.deepEqual(dongMangMa(data, new Set()), {})
+})
+
+test("NG5-AC-5/ap-md: mọi lệnh --kho trong tờ áp chạy trên DB thử mà chính lệnh nhận", () => {
+  const ap = readFileSync(new URL("../../_acceptance/danh-ba-nguoi-len-cloud/ap.md", import.meta.url), "utf8")
+  const lenh = [...ap.matchAll(/^.*do-danh-ba-nguoi-cloud\.mjs --kho.*$/gm)].map((m) => m[0]).filter((d) => !d.startsWith("**"))
+  assert.ok(lenh.length >= 1, "NG5-AC-5 ap.md thiếu lệnh chạy khô")
+  for (const d of lenh) {
+    const db = d.match(/^bash db\/db-thu\.sh (\S+) --chay node /)?.[1]
+    assert.ok(db, "NG5-AC-5 lệnh chạy khô không đi qua db/db-thu.sh")
+    assert.equal(kiemDich(`postgres://u:p@localhost:5433/${db}`, { kho: true, env: {} }), null)
+  }
+  assert.match(kiemDich("postgres://u:p@localhost:5433/oneinvest", { kho: true, env: {} }), /--kho chỉ chạy trên DB thử/)
+})

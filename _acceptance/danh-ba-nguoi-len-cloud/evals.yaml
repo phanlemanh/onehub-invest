@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 feature_slug: danh-ba-nguoi-len-cloud
 # Mọi DB thử theo tên oneinvest_suite_ng5* (db-thu.sh); DB chung hay DB máy thu sống → thoát 2 có tên. Không eval nào ghi lên cloud
@@ -57,7 +58,7 @@ evals:
     cmd: config:executors.script.ng5_kho
     chay_rieng: true
     long_running: 25
-    expected: "exit 0 trên bản chép trọn DB máy thu (DB thử oneinvest_*, sau NG0 và NG1), lượt khô --kho (mọi biến đường cloud trỏ 127.0.0.1:1): số dòng mỗi bảng Người trong payload = câu đếm thẳng viết tay cùng snapshot, đã trừ dòng AC-9 giữ lại đếm bằng SQL riêng (in số ở lại theo bảng; công tắc coi như bật; in hai số cạnh nhau, theo bảng, theo nguồn × trạng thái cho parties, theo kind cho party_aliases); bộ soát tên nguồn 0 vi phạm; 0 cột cấm; in cỡ payload (MB, số mẻ) và giây pha đọc của các bảng Người, ≤ 60 s; ngay sau, lượt tăng dần trên sổ vừa ghi gửi 0 dòng ở mọi bảng Người; rồi trên cùng DB thử đổi status một người sang merged (merged_into một người khác), đặt retracted_at một liên hệ, xoá một vai → lượt tăng dần kế gửi đúng hai dòng đổi và một khoá xoá, in theo loại; nạp tệp DDL cloud vào lược đồ tạm cùng DB và chép payload vào, in pg_total_relation_size từng bảng kể cả chỉ mục; in số dòng merged, số dòng hai bảng NG1 (đếm lại sau NG0, NG1) và tai_khoan_nguon theo nguồn. Ngoài CI"
+    expected: "exit 0 trên bản chép trọn DB máy thu (DB thử oneinvest_*, sau NG0 và NG1), lượt khô --kho (mọi biến đường cloud trỏ 127.0.0.1:1): số dòng mỗi bảng Người trong payload = câu đếm thẳng viết tay cùng snapshot, đã trừ dòng AC-9 giữ lại đếm bằng SQL riêng (in số ở lại theo bảng; công tắc coi như bật; in hai số cạnh nhau, theo bảng, theo nguồn × trạng thái cho parties, theo kind cho party_aliases); bộ soát tên nguồn 0 vi phạm; 0 cột cấm; 0 dòng payload còn mã tin ảnh (dò bằng SQL và phép dò riêng); in cỡ payload (MB, số mẻ) và giây pha đọc của các bảng Người, ≤ 60 s; ngay sau, lượt tăng dần trên sổ vừa ghi gửi 0 dòng ở mọi bảng Người; rồi trên cùng DB thử đổi status một người sang merged (merged_into một người khác), đặt retracted_at một liên hệ, xoá một vai → lượt tăng dần kế gửi đúng hai dòng đổi và một khoá xoá, in theo loại; nạp tệp DDL cloud vào lược đồ tạm cùng DB và chép payload vào, in pg_total_relation_size từng bảng kể cả chỉ mục; in số dòng merged, số dòng hai bảng NG1 (đếm lại sau NG0, NG1) và tai_khoan_nguon theo nguồn. Ngoài CI"
     paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, db/migrations/*party_aliases*]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
@@ -100,7 +101,7 @@ evals:
     executor: script
     cmd: config:executors.script.ng5_sync
     chay_rieng: true
-    expected: "exit 0; ma trận viết trước, chín cảnh người × sáu bảng (chỉ tin ảnh; tin ảnh đã nghỉ; chuỗi gộp chỉ tin ảnh; tin ảnh không người gửi; chỉ tin chữ; tin ảnh và tin chữ; một chủ thể có bản ghi chữ đã nghỉ; chuỗi có vai S06; không truy được nguồn), mỗi ô số dòng lên cloud giả bằng số viết tay; phép đếm SQL viết riêng của lệnh đo ra đúng tập dòng vắng khỏi payload; bằng chứng liên hệ gửi đi không mang mã tin ảnh, vẫn mang mã tin chữ; cấy một dòng vào payload của từng bảng → bộ soát ra đúng «<bảng> = 1», đối chứng người chỉ có tin chữ → 0; máy thu chưa áp 119 → chép như cũ, có sổ mà thiếu view → dừng, 0 câu nạp; chiều đỏ: bỏ bước lọc → lượt dừng ở pha scan nêu đủ sáu bảng, 0 câu nạp"
+    expected: "exit 0; người, bí danh, vai, liên hệ của mọi cảnh do bộ dựng thật ghi (dungNguoi, dungLienLac), trừ một vai S06 chèn tay và hai bảng tổng hợp; ma trận viết trước, mười hai cảnh × sáu bảng (chỉ tin ảnh; tin ảnh đã nghỉ; chuỗi gộp chỉ tin ảnh; tin ảnh không người gửi; chỉ tin chữ; tin ảnh và tin chữ; một chủ thể có bản ghi chữ đã nghỉ; người có vai S06; số trên tin chữ đổi nên không truy được nguồn; số trên tin ảnh đổi; một chủ thể mà bản ảnh của người gửi khác; cùng số ở tin ảnh và tin chữ), mỗi ô số dòng lên cloud giả bằng số viết tay; phép đếm SQL viết riêng của lệnh đo ra đúng tập dòng vắng khỏi payload; dò mọi chuỗi của payload: 0 mã tin ảnh, mã tin chữ vẫn còn; cấy một dòng vào payload của từng bảng → «<bảng> = 1», đối chứng người chỉ có tin chữ → 0; danh sách cột soát bằng đúng CLOUD_ALLOW, cấy ba loại mã vào từng cột và từng khoá JSON của sáu bảng → đúng một vi phạm nêu bảng, cột hay khoá chưa khai → vi phạm có tên; máy thu chưa áp 119 → chép như cũ, có sổ mà thiếu view → dừng, 0 câu nạp; chiều đỏ: bỏ bước lọc → dừng ở pha scan nêu đủ sáu bảng; bỏ bước gỡ mã → dừng, nêu party_roles.evidence và party_contacts.evidence; bỏ luật mặc định ở lại → cảnh số trên tin ảnh đổi lọt lên; 0 câu nạp khi dừng"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E13
@@ -124,5 +125,5 @@ evals:
     executor: script
     cmd: config:executors.script.ng5_soat
     expected: "exit 0; lệnh đo đếm đúng số lời gọi và số giây của bước soát; ở lượt kiểm hai phía, bước soát quá 45 giây → LỆCH có tên, dưới trần → không. Số thật trên cloud không đo trong S4 (phán GS 21/12: không thêm lượt đọc trên cloud): đã đo một lần 21/12 07:07Z, ghi ở ap.md bước 4; sau gộp đọc từ nhật ký lượt sync"
-    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs]
+    paths: [_acceptance/danh-ba-nguoi-len-cloud/ap.md, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

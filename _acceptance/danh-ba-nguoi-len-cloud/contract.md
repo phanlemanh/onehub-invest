@@ -5,7 +5,7 @@ slug: danh-ba-nguoi-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, db, ui]
-status: verified
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-19
 design_doc: docs/superpowers/specs/2026-12-05-danh-ba-nguoi-len-cloud-design.md
@@ -61,9 +61,10 @@ cloud (Hỏi-7). DDL cloud và lượt ghi đầu chờ lời riêng của Mạn
   thái, số bí danh theo loại, số vai, số liên hệ trên cloud bằng máy thu cùng giờ (lệch ≤ số dòng mới giữa hai lần đọc), `leakGate` 0 vi
   phạm; ô số người trên `/ops/people` của bản cloud đổi từ «Chỉ ở máy thu» lên N, N bằng đếm máy thu cùng giờ; một người thật của đội
   đăng nhập mở được hồ sơ một người (ghi tên người quan sát, không tạo tài khoản thử trên cloud).
-- AC-9: Given người, bí danh, vai và liên hệ mà mọi nguồn trên máy thu đều là tin S03 đọc từ ảnh (ADR-0018 mục 6), When lượt sync đọc, Then
-  các dòng ấy ở lại máy thu, kèm dòng tổng hợp của người ấy; người còn tin khác (tính cả chuỗi gộp) thì lên cloud và chỉ mang bí danh, vai,
-  liên hệ có nguồn ngoài tin ảnh; tin ảnh đã nghỉ tính như tin ảnh đang sống. Cấy một dòng như vậy vào payload thì bộ soát trước khi gửi
+- AC-9: Given người, bí danh, vai và liên hệ mà mọi nguồn trên máy thu đều là tin S03 đọc từ ảnh (ADR-0018 mục 6), hoặc không truy được nguồn
+  nào, When lượt sync đọc, Then các dòng ấy ở lại máy thu, kèm dòng tổng hợp của người ấy; người chứng được nguồn ngoài tin ảnh (tính cả chuỗi
+  gộp) thì lên cloud và chỉ mang bí danh, vai, liên hệ có nguồn ngoài tin ảnh, không ô nào mang mã tin hay mã bài ảnh; tin ảnh đã nghỉ tính
+  như tin ảnh đang sống. Cấy một dòng như vậy, một mã tin ảnh vào bất kỳ cột nào, hoặc một cột chưa khai vào payload thì bộ soát trước khi gửi
   dừng lượt, nêu bảng và số dòng, không dòng nào rời máy. Máy thu chưa áp 119 thì lượt chạy như cũ.
 - AC-10: Given công tắc nhóm bảng Người, When chưa ai bật (mặc định) hoặc đã tắt, Then lượt sync không gửi dòng nào của sáu bảng Người, không
   thêm lời gọi cloud nào so với lượt không có sáu bảng, không đỏ khi cloud chưa có bảng, in đúng một dòng nêu công tắc; các bảng khác chép
@@ -81,8 +82,9 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
   chứng) → AC-6 (Hỏi-7).
 - Loại bí danh: `ten` · `tai_khoan_nguon` · `sdt` · `sdt_bam` · bí danh vật khác → AC-1, AC-2.
 - Loại liên hệ: `sdt` · `chat_profile` → AC-2, AC-4.
-- Nguồn của người: chỉ tin ảnh · tin ảnh và tin khác · chỉ tin khác · không truy được nguồn; tin sống · tin nghỉ; đứng riêng · trong chuỗi
-  gộp → AC-9.
+- Nguồn của người: chỉ tin ảnh · tin ảnh và tin khác · chỉ tin khác · không truy được nguồn; tin sống · tin nghỉ · tin đổi số; đứng riêng ·
+  trong chuỗi gộp · chung chủ thể với người khác → AC-9.
+- Cột mang dấu tin: mọi cột của sáu bảng, mọi khoá JSON đã khai; cột và khoá chưa khai → AC-9.
 - Công tắc: chưa có dòng · tắt · bật; cloud có bảng · chưa có bảng → AC-10.
 - Trạng thái người: `active` · `merged` · `split` · `retired` → AC-7, AC-8 (đếm theo trạng thái).
 - Lớp: view máy thu → payload → che → soát → cloud bảng → leak gate → trang → đo sau áp → AC-1 … AC-11.

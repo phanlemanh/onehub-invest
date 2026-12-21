@@ -14,7 +14,7 @@
 //       SELECT trong BEGIN READ ONLY); lệch ≤ số người mới ở máy thu sau giờ tạo mới nhất trên cloud cộng chênh hai lần đọc máy thu;
 //       leakGate của sync-cloud 0 vi phạm, in số lời gọi và số giây so trần của bước soát (AC-11).
 //
-// Dòng ở lại máy thu vì chỉ có nguồn tin S03 đọc từ ảnh (AC-9) được đếm bằng CTE_TIN_ANH, viết riêng, không gọi phần lọc của sync-cloud.
+// Dòng ở lại máy thu vì không chứng được nguồn ngoài tin S03 đọc từ ảnh (AC-9) được đếm bằng CTE_TIN_ANH, viết riêng, không gọi phần lọc của sync-cloud.
 // Chỉ in số đếm, không in giá trị ô. Thoát 0 khớp, 1 lệch hay lỗi, 2 sai đích.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -34,8 +34,9 @@ export const TRAN_DOC_GIAY = 60;
 const BA_LOAI = [ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ");
 
 /**
- * AC-9 viết lại bằng SQL, độc lập với phần JS của sync-cloud (không gọi nguonNguoi, rutDinhDanh): nguồn của từng người dính tin S03 đọc từ
- * ảnh. `giu` = người cuối chuỗi chỉ có tin ảnh; `lan` = có cả tin khác. Bảng sổ bài ảnh vắng (chưa áp 119) → không dòng nào.
+ * AC-9 viết lại bằng SQL, độc lập với phần JS của sync-cloud (không gọi nguonNguoi, rutDinhDanh). Mặc định ở lại: `giu` = người mà cả chuỗi
+ * không chứng được nguồn nào ngoài tin S03 đọc từ ảnh (gồm người không truy được nguồn); dòng nguồn S03 của người còn lại cũng phải có chứng cứ
+ * riêng (vai: cặp chủ thể × người hay tin đã ghi vai; số, tên, liên hệ: tin khác hay bài chữ). Sổ bài ảnh vắng (chưa áp 119) → không dòng nào.
  * Mọi phép «không có trong» viết bằng LEFT JOIN … IS NULL, không NOT EXISTS hay truy vấn con theo từng dòng: bản đầu so từng dòng với cả
  * CTE, trên bản chép DB máy thu chạy quá một giờ chưa xong (21/12).
  */
@@ -49,51 +50,60 @@ export const CTE_TIN_ANH = `WITH RECURSIVE
      FROM sale_offer_records o CROSS JOIN LATERAL unnest(o.post_ids) b(id)
      LEFT JOIN (SELECT DISTINCT post_id FROM s03_image_post_reads WHERE outcome = 'accepted') r ON r.post_id = b.id
      WHERE o.source = 'S03' GROUP BY 1) d ON d.ma = offer_id WHERE source = 'S03'),
- sub_ngoai AS MATERIALIZED (SELECT DISTINCT sub FROM tin WHERE anh IS NOT TRUE AND sub IS NOT NULL),
- sub_anh AS MATERIALIZED (SELECT sub FROM tin WHERE anh AND sub IS NOT NULL EXCEPT SELECT sub FROM sub_ngoai),
  bai AS MATERIALIZED (SELECT DISTINCT ON (post_id) post_id, btrim(sender_id) AS gui, nullif(btrim(sender_name), '') AS ten FROM stg_zalo_posts
    WHERE agent_id = 'openclaw-hook' AND post_id IN (SELECT unnest(post_ids) FROM tin) ORDER BY post_id, captured_at DESC),
- so AS MATERIALIZED (SELECT offer_id, btrim(seller_phone) AS so, anh FROM tin WHERE nullif(btrim(seller_phone), '') IS NOT NULL AND luat_so IS DISTINCT FROM '${RULE_QUA_NGUOI}'),
- qua_tk AS MATERIALIZED (SELECT DISTINCT t.offer_id, t.anh IS TRUE AS anh, ch.cuoi, b.gui FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id)
+ so AS MATERIALIZED (SELECT offer_id, sub, btrim(seller_phone) AS so, anh FROM tin WHERE nullif(btrim(seller_phone), '') IS NOT NULL AND luat_so IS DISTINCT FROM '${RULE_QUA_NGUOI}'),
+ co_gui AS MATERIALIZED (SELECT DISTINCT t.offer_id FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id) JOIN bai b ON b.post_id = p.id WHERE nullif(b.gui, '') IS NOT NULL),
+ qua_tk AS MATERIALIZED (SELECT DISTINCT t.offer_id, t.sub, ch.cuoi, b.gui FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id)
    JOIN bai b ON b.post_id = p.id JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'tai_khoan_nguon' AND a.value = b.gui AND a.retired_at IS NULL
-   JOIN chuoi ch ON ch.party_key = a.object_key),
- qua_so AS (SELECT s.anh IS TRUE AS anh, ch.cuoi FROM so s JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'sdt' AND a.value = s.so AND a.retired_at IS NULL
-   JOIN chuoi ch ON ch.party_key = a.object_key),
- cham AS (SELECT cuoi FROM qua_tk WHERE anh UNION SELECT cuoi FROM qua_so WHERE anh
-   UNION SELECT ch.cuoi FROM party_roles r JOIN chuoi ch USING (party_key) WHERE r.retracted_at IS NULL AND r.subject_key IN (SELECT sub FROM sub_anh)),
- ngoai AS (SELECT cuoi FROM qua_tk WHERE NOT anh UNION SELECT cuoi FROM qua_so WHERE NOT anh
-   UNION SELECT ch.cuoi FROM party_roles r JOIN chuoi ch USING (party_key) WHERE r.retracted_at IS NULL
-     AND (r.subject_key NOT LIKE 'S03:%' OR r.subject_key IN (SELECT sub FROM sub_ngoai))
+   JOIN chuoi ch ON ch.party_key = a.object_key WHERE NOT t.anh),
+ qua_so AS MATERIALIZED (SELECT s.offer_id, s.sub, ch.cuoi FROM so s JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'sdt' AND a.value = s.so AND a.retired_at IS NULL
+   JOIN chuoi ch ON ch.party_key = a.object_key WHERE NOT s.anh),
+ vai AS MATERIALIZED (SELECT r.id, r.party_key, ch.cuoi, r.subject_key, r.retracted_at, r.subject_key LIKE 'S03:%' AS s03, t.offer_id IS NOT NULL AS tin_khac
+   FROM party_roles r JOIN chuoi ch USING (party_key) LEFT JOIN tin t ON t.offer_id = r.evidence->>'offer_id' AND NOT t.anh),
+ ngoai AS MATERIALIZED (SELECT cuoi FROM qua_tk UNION SELECT cuoi FROM qua_so UNION SELECT cuoi FROM vai WHERE retracted_at IS NULL AND (NOT s03 OR tin_khac)
+   UNION SELECT ch.cuoi FROM parties p JOIN chuoi ch USING (party_key) WHERE p.source <> 'S03'
    UNION SELECT ch.cuoi FROM registry_aliases a JOIN chuoi ch ON ch.party_key = a.object_key WHERE a.source <> 'S03'),
- giu AS MATERIALIZED (SELECT ch.party_key FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham EXCEPT SELECT cuoi FROM ngoai)),
- lan AS MATERIALIZED (SELECT ch.party_key, ch.cuoi FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham INTERSECT SELECT cuoi FROM ngoai)),
+ giu AS MATERIALIZED (SELECT ch.party_key FROM chuoi ch LEFT JOIN ngoai n USING (cuoi) WHERE n.cuoi IS NULL),
+ vai_ngoai AS MATERIALIZED (SELECT sub, cuoi FROM qua_tk UNION SELECT q.sub, q.cuoi FROM qua_so q LEFT JOIN co_gui g USING (offer_id) WHERE g.offer_id IS NULL),
  ten_ngoai AS MATERIALIZED (SELECT DISTINCT cuoi, ten FROM (SELECT DISTINCT ON (q.cuoi, q.offer_id, q.gui) q.cuoi, b.ten
      FROM qua_tk q JOIN tin t USING (offer_id) CROSS JOIN LATERAL unnest(t.post_ids) WITH ORDINALITY p(id, i)
-     JOIN bai b ON b.post_id = p.id AND b.gui = q.gui WHERE NOT q.anh AND b.ten IS NOT NULL ORDER BY q.cuoi, q.offer_id, q.gui, p.i) x),
- so_ngoai AS MATERIALIZED (SELECT DISTINCT so FROM so WHERE anh IS NOT TRUE),
- lien_ngoai AS MATERIALIZED (SELECT DISTINCT q.cuoi, s.so FROM qua_tk q JOIN so s USING (offer_id) WHERE NOT q.anh),
- anh_ma AS MATERIALIZED (SELECT offer_id AS ma FROM tin WHERE anh UNION SELECT unnest(post_ids) FROM tin WHERE anh),
- con_ngoai AS MATERIALIZED (SELECT DISTINCT c.id FROM party_contacts c
-     CROSS JOIN LATERAL jsonb_array_elements_text(coalesce(c.evidence->'offer_ids', '[]') || coalesce(c.evidence->'post_ids', '[]')) e(ma)
-     LEFT JOIN anh_ma m ON m.ma = e.ma WHERE m.ma IS NULL),
+     JOIN bai b ON b.post_id = p.id AND b.gui = q.gui WHERE b.ten IS NOT NULL ORDER BY q.cuoi, q.offer_id, q.gui, p.i) x),
+ so_ngoai AS MATERIALIZED (SELECT DISTINCT so FROM so WHERE NOT anh),
+ lien_ngoai AS MATERIALIZED (SELECT DISTINCT q.cuoi, s.so FROM qua_tk q JOIN so s USING (offer_id)),
+ con_ngoai AS MATERIALIZED (SELECT c.id FROM party_contacts c CROSS JOIN LATERAL jsonb_array_elements_text(coalesce(c.evidence->'offer_ids', '[]')) e(ma)
+     JOIN tin t ON t.offer_id = e.ma AND NOT t.anh
+   UNION SELECT c.id FROM party_contacts c CROSS JOIN LATERAL jsonb_array_elements_text(coalesce(c.evidence->'post_ids', '[]')) e(ma)
+     JOIN stg_zalo_posts z ON z.post_id = e.ma LEFT JOIN s03_image_post_reads r ON r.post_id = e.ma AND r.outcome = 'accepted' WHERE r.post_id IS NULL),
  o_lai AS (
    SELECT 'parties' AS bang, party_key AS khoa FROM giu
    UNION SELECT 'party_activity_stats', s.party_key FROM party_activity_stats s JOIN giu USING (party_key)
    UNION SELECT 'party_activity_weeks', w.party_key || w.week_start FROM party_activity_weeks w JOIN giu USING (party_key)
-   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN giu USING (party_key)
-   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN sub_anh x ON x.sub = r.subject_key
-   UNION SELECT 'party_roles', r.id::text FROM party_roles r JOIN lan USING (party_key) LEFT JOIN sub_ngoai x ON x.sub = r.subject_key
-     WHERE r.subject_key LIKE 'S03:%' AND x.sub IS NULL
+   UNION SELECT 'party_roles', v.id::text FROM vai v JOIN giu USING (party_key)
+   UNION SELECT 'party_roles', v.id::text FROM vai v LEFT JOIN vai_ngoai x ON x.sub = v.subject_key AND x.cuoi = v.cuoi WHERE v.s03 AND NOT v.tin_khac AND x.sub IS NULL
    UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN giu g ON g.party_key = a.object_key
-   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN lan l ON l.party_key = a.object_key LEFT JOIN so_ngoai x ON x.so = a.value
+   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN chuoi ch ON ch.party_key = a.object_key LEFT JOIN so_ngoai x ON x.so = a.value
      WHERE a.source = 'S03' AND a.kind = 'sdt' AND x.so IS NULL
-   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN lan l ON l.party_key = a.object_key
-     LEFT JOIN ten_ngoai x ON x.cuoi = l.cuoi AND x.ten = a.value WHERE a.source = 'S03' AND a.kind = 'ten' AND x.ten IS NULL
+   UNION SELECT 'party_aliases', a.id::text FROM registry_aliases a JOIN chuoi ch ON ch.party_key = a.object_key
+     LEFT JOIN ten_ngoai x ON x.cuoi = ch.cuoi AND x.ten = a.value WHERE a.source = 'S03' AND a.kind = 'ten' AND x.ten IS NULL
    UNION SELECT 'party_contacts', c.id::text FROM party_contacts c JOIN giu USING (party_key)
-   UNION SELECT 'party_contacts', c.id::text FROM party_contacts c JOIN lan l USING (party_key)
-     LEFT JOIN lien_ngoai x ON x.cuoi = l.cuoi AND x.so = c.value LEFT JOIN con_ngoai y ON y.id = c.id WHERE x.so IS NULL AND y.id IS NULL
+   UNION SELECT 'party_contacts', c.id::text FROM party_contacts c JOIN parties p USING (party_key) JOIN chuoi ch USING (party_key)
+     LEFT JOIN lien_ngoai x ON x.cuoi = ch.cuoi AND x.so = c.value LEFT JOIN con_ngoai y ON y.id = c.id WHERE p.source = 'S03' AND x.so IS NULL AND y.id IS NULL
  )
  SELECT bang, khoa FROM o_lai`;
+
+/** Mã tin, mã bài của mọi tin S03 đọc từ ảnh (cả tin nghỉ) — không ô nào của payload được mang. */
+export const SQL_MA_ANH = `WITH t AS MATERIALIZED (SELECT o.offer_id AS ma, count(*) = count(r.post_id) AS anh, array_agg(b.id) AS bai
+     FROM sale_offer_records o CROSS JOIN LATERAL unnest(o.post_ids) b(id)
+     LEFT JOIN (SELECT DISTINCT post_id FROM s03_image_post_reads WHERE outcome = 'accepted') r ON r.post_id = b.id
+     WHERE o.source = 'S03' GROUP BY 1)
+ SELECT ma FROM t WHERE anh UNION SELECT unnest(bai) FROM t WHERE anh`;
+/** Số dòng payload mang một mã trong `ma`, theo bảng: dò mọi chuỗi của dòng thô, không dựa vào danh sách cột của sync-cloud. */
+export function dongMangMa(data, ma) {
+  const ra = {};
+  for (const t of BANG) for (const j of data.get(t) ?? []) if ([...j.matchAll(/"((?:[^"\\]|\\.)*)"/g)].some((m) => ma.has(m[1]))) ra[t] = (ra[t] ?? 0) + 1;
+  return ra;
+}
 
 /** Khoá phải ở lại máy thu theo bảng (AC-9), tính bằng SQL riêng. `query(sql)` trả mảng dòng; chưa áp 119 → không dòng nào. */
 export async function oLaiTinAnh(query) {
@@ -189,9 +199,10 @@ export function kiemDoi(doi) {
 }
 
 /** Quyết định của lượt khô: danh sách lỗi có tên (rỗng = xanh). */
-export function kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc }) {
+export function kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc, maAnh = {} }) {
   const loi = [];
   for (const t of BANG) if (lay(payload, t) !== lay(thang, t)) loi.push(`${t}: payload ${lay(payload, t)} ≠ đếm thẳng ${lay(thang, t)}`);
+  for (const t of BANG) if (lay(maAnh, t)) loi.push(`${t}: ${lay(maAnh, t)} dòng payload còn mã tin ảnh`);
   if (tho) loi.push(`tên nguồn còn trong payload: ${tho}`);
   if (cotCam.length) loi.push(`cột hay khoá cấm: ${cotCam.join(", ")}`);
   if (giayDoc > TRAN_DOC_GIAY) loi.push(`pha đọc các bảng Người ${giayDoc.toFixed(1)}s > ${TRAN_DOC_GIAY}s`);
@@ -260,6 +271,7 @@ async function demThang(client) {
   try {
     const hoi = async (sql) => (await client.query(sql)).rows;
     ra.oLai = await oLaiTinAnh(hoi);
+    ra.maAnh = new Set((await hoi("SELECT to_regclass('s03_image_post_reads') IS NOT NULL AS co"))[0].co ? (await hoi(SQL_MA_ANH)).map((r) => r.ma) : []);
     for (const [t, sql] of Object.entries(sqlDemThang(ra.oLai))) ra[t] = (await hoi(sql))[0].n;
     ra.nhom = await demNhom(hoi, { cloud: false, oLai: ra.oLai });
     ra.tatCaTaiKhoan = Object.fromEntries((await client.query(
@@ -374,7 +386,9 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   // Số đếm của payload (đã che, đã soát)
   const payload = Object.fromEntries(BANG.map((t) => [t, a.soGui[t] ?? 0]));
   for (const t of BANG) out(dongSo(t, payload[t], thang[t]));
-  out(`ở lại máy thu vì chỉ có nguồn tin ảnh (AC-9, đếm bằng SQL riêng): ${BANG.map((t) => `${t} ${thang.oLai[t].length}`).join(" · ")}`);
+  out(`ở lại máy thu vì không có nguồn ngoài tin ảnh (AC-9, đếm bằng SQL riêng): ${BANG.map((t) => `${t} ${thang.oLai[t].length}`).join(" · ")}`);
+  const maAnh = dongMangMa(a.data, thang.maAnh);
+  out(`dòng payload còn mã tin ảnh (dò ${thang.maAnh.size} mã): ${Object.values(maAnh).reduce((x, y) => x + y, 0)}`);
   const pNguoi = demTheo(a.data.get("parties"), (o) => `${o.source}·${o.status}`);
   const pBiDanh = demTheo(a.data.get("party_aliases"), (o) => o.kind);
   const pTaiKhoan = demTheo((a.data.get("party_aliases") ?? []).filter((r) => JSON.parse(r).kind === "tai_khoan_nguon"), (o) => o.source);
@@ -422,7 +436,7 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   for (const t of BANG) out(`  cỡ trên khuôn cloud ${t}: ${mb(co[t].b)} MB (kể cả chỉ mục) · ${co[t].n} dòng`);
   out(`cỡ sáu bảng trên khuôn cloud: ${mb(BANG.reduce((s, t) => s + Number(co[t].b), 0))} MB`);
 
-  const loi = kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc });
+  const loi = kiemKho({ payload, thang, tho, cotCam, giayDoc, tangDan, doi, khoiPhuc, maAnh });
   for (const l of lechNhom) loi.push(`nhóm ${l}`);
   for (const t of BANG) if (co[t].n !== payload[t]) loi.push(`chép vào khuôn cloud ${t}: ${co[t].n} ≠ payload ${payload[t]}`);
   for (const l of loi) err(`LỆCH ${l}`);

@@ -656,95 +656,144 @@ export async function locTinAnh(local) {
   return { coAnh: anh?.ok === true };
 }
 
-// ---- NG5 AC-9: người chỉ có nguồn là tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6) ----
+// ---- NG5 AC-9: dữ liệu Người suy từ tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6) ----
+// Mặc định là Ở LẠI: người và từng dòng nguồn S03 chỉ lên cloud khi chỉ ra được một nguồn ngoài tin ảnh. Không đi tìm dấu tin ảnh để chặn:
+// dấu ấy mất khi số trên tin đổi hay vai bị rút, nên người chỉ từng có tin ảnh lọt lên (S4 vòng 4).
 
 /** Tin S03 của máy thu, cả tin nghỉ; `anh` = mọi bài của tin là bài ảnh đã nhận (định nghĩa view 119, mở sang tin nghỉ). */
 const SQL_TIN_S03 = `SELECT o.offer_id, o.source, o.originating_system_key, o.seller_ref, o.seller_name, o.seller_phone, o.post_ids, o.field_provenance,
     (cardinality(o.post_ids) > 0 AND NOT EXISTS (SELECT 1 FROM unnest(o.post_ids) AS p(post_id)
        WHERE NOT EXISTS (SELECT 1 FROM s03_image_post_reads r WHERE r.post_id = p.post_id AND r.outcome = 'accepted'))) IS TRUE AS anh
   FROM sale_offer_records o WHERE o.source = 'S03'`;
+/** Bài trong bằng chứng liên hệ còn thấy ở stg và không phải bài ảnh đã nhận: nguồn chữ của số ghi trong bài. */
+const SQL_BAI_CHU = `SELECT DISTINCT e.id FROM party_contacts c
+    CROSS JOIN LATERAL jsonb_array_elements_text(CASE WHEN jsonb_typeof(c.evidence->'post_ids') = 'array' THEN c.evidence->'post_ids' ELSE '[]' END) e(id)
+    JOIN stg_zalo_posts s ON s.post_id = e.id
+    LEFT JOIN s03_image_post_reads r ON r.post_id = e.id AND r.outcome = 'accepted' WHERE r.post_id IS NULL`;
 const khoaChuThe = (t) => `${t.source}:${t.originating_system_key}`;
 /** Bảng Người mà mỗi dòng thuộc đúng một người, và cột mang khoá người. */
 const COT_NGUOI = Object.freeze({ parties: "party_key", party_aliases: "object_key", party_roles: "party_key", party_contacts: "party_key",
   party_activity_stats: "party_key", party_activity_weeks: "party_key" });
 
 /**
- * Nguồn của từng người dính tin ảnh, đọc trong snapshot của lượt. Đơn vị là người cuối chuỗi gộp. Trả null khi không người nào dính tin
- * ảnh — mọi dòng Người đi như thường. `giu`: người chỉ có tin ảnh (ở lại trọn); `lan`: người có cả tin ảnh lẫn tin khác — chỉ dòng truy
- * được về nguồn ngoài tin ảnh mới lên, dòng không truy được thì ở lại. Người không dính tin ảnh không bị xét.
+ * Danh sách ĐÓNG mọi cột của sáu bảng Người lên cloud. `json`: khoá được khai của ô JSON trên dòng nguồn S03. Mọi ô chữ của mọi cột đều được
+ * soát mã tin, mã bài, khoá chủ thể của tin ảnh; ô JSON còn được gỡ mã trước khi gửi. Cột hay khoá JSON mới chưa khai ở đây thì bộ soát dừng
+ * lượt: người thêm phải nói nó có mang dấu tin hay không.
+ */
+export const COT_SOAT_NGUOI = Object.freeze({
+  parties: { cot: ["party_key", "status", "merged_into", "source", "created_at"], json: {} },
+  party_aliases: { cot: ["id", "object_key", "kind", "value", "source", "first_seen", "retired_at"], json: {} },
+  party_roles: { cot: ["id", "party_key", "role", "subject_key", "evidence_tier", "method", "observed_at", "retracted_at", "retract_reason"],
+    json: { evidence: ["offer_id", "field", "post_ids"] } },
+  party_contacts: { cot: ["id", "party_key", "kind", "value", "evidence_tier", "method", "rule_id", "observed_at", "created_at", "retracted_at", "retract_reason"],
+    json: { evidence: ["post_ids", "n_bai", "n_bai_ngan", "offer_ids"] } },
+  party_activity_stats: { cot: ["party_key", "source", "n_offers_active", "n_offers_unknown", "n_offers_retired", "n_sale_active", "n_rent_active",
+    "n_offers_new_30d", "first_seen", "last_seen", "main_area_id", "main_area_offers", "n_areas", "main_project_node_id", "main_project_offers",
+    "n_projects", "sale_price_p25", "sale_price_p50", "sale_price_p75", "rent_price_p25", "rent_price_p50", "rent_price_p75", "active_weeks_13",
+    "contact_level", "potential_score", "as_of", "run_id"],
+    json: { potential_evidence: ["luat", "evidence_tier", "method", "hoat_dong", "lien_he", "n_offers_new_30d", "active_weeks_13", "contact_level"] } },
+  party_activity_weeks: { cot: ["party_key", "week_start", "n_new_offers", "n_new_sale", "n_new_rent", "as_of", "run_id"], json: {} },
+});
+
+/**
+ * Chứng cứ «có nguồn ngoài tin ảnh», đọc trong snapshot của lượt. Đơn vị của người là người cuối chuỗi gộp.
+ * `ngoai`: người có ít nhất một nguồn ngoài tin ảnh (tin S03 khác khớp định danh hiện tại, vai sống ghi từ tin khác, nguồn khác S03).
+ * Bốn tập còn lại là chứng cứ của từng dòng: vai (chủ thể × người), số, tên, liên hệ. `maAnh`: mã không được có trong ô nào của payload.
  */
 export async function nguonNguoi(local) {
   const { rows: tins } = await local.query(SQL_TIN_S03);
-  if (!tins.some((t) => t.anh)) return null;
-  const gopVao = new Map((await local.query("SELECT party_key, merged_into FROM parties WHERE status = 'merged' AND merged_into IS NOT NULL")).rows
-    .map((r) => [r.party_key, r.merged_into]));
+  const { rows: nguoi } = await local.query("SELECT party_key, source, status, merged_into FROM parties");
+  const gopVao = new Map(nguoi.filter((r) => r.status === "merged" && r.merged_into).map((r) => [r.party_key, r.merged_into]));
   const cuoi = (k) => nguoiCuoi(gopVao, k);
+  const nguonCua = new Map(nguoi.map((r) => [r.party_key, r.source]));
   const biDanh = new Map((await local.query(
     `SELECT object_key, kind, value FROM registry_aliases WHERE retired_at IS NULL AND source = 'S03' AND object_key LIKE 'pty\\_%' AND kind = ANY($1)`,
     [[ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt]])).rows.map((a) => [khoaBiDanh("S03", a.kind, a.value, a.object_key), a.object_key]));
   const baiTheoId = new Map((await local.query(SQL_NGUOI.bai, [[...new Set(tins.flatMap((t) => t.post_ids ?? []))], Object.keys(KENH_NGUON)])).rows
     .map((b) => [b.post_id, { source: KENH_NGUON[b.agent_id], sender_id: b.sender_id, sender_name: b.sender_name }]));
-  // Một chủ thể có thể có nhiều bản ghi tin (tin nghỉ đổi khoá): chủ thể là «ảnh» khi mọi bản ghi của nó là tin ảnh.
-  const ngoaiSub = new Set(tins.filter((t) => !t.anh).map(khoaChuThe));
-  const anhSub = new Set(tins.filter((t) => t.anh).map(khoaChuThe).filter((k) => !ngoaiSub.has(k)));
-  const cham = new Set(); // người cuối dính ít nhất một tin ảnh
-  const ngoai = new Set(); // người cuối có ít nhất một tin không phải tin ảnh
-  const sdtNgoai = new Set();
-  const tenNgoai = new Set();
-  const lienHeNgoai = new Set();
-  for (const t of tins) {
+  const n = { cuoi, nguonCua, ngoai: new Set(), vaiNgoai: new Set(), sdtNgoai: new Set(), tenNgoai: new Set(), lienHeNgoai: new Set(),
+    tinNgoai: new Set(tins.filter((t) => !t.anh).map((t) => t.offer_id)),
+    baiChu: new Set((await local.query(SQL_BAI_CHU)).rows.map((r) => r.id)), maAnh: new Set() };
+  for (const t of tins.filter((x) => !x.anh)) {
     const d = rutDinhDanh(t, baiTheoId);
-    const vao = t.anh ? cham : ngoai;
     for (const tk of d.taiKhoan) {
       const k = biDanh.get(khoaBiDanh("S03", ALIAS_KIND.tai_khoan_nguon, tk.value));
       if (!k) continue;
-      vao.add(cuoi(k));
-      if (t.anh) continue;
-      if (tk.ten) tenNgoai.add(`${cuoi(k)}|${tk.ten}`);
-      if (d.sdt) lienHeNgoai.add(`${cuoi(k)}|${d.sdt}`);
+      n.ngoai.add(cuoi(k));
+      n.vaiNgoai.add(`${khoaChuThe(t)}|${cuoi(k)}`);
+      if (tk.ten) n.tenNgoai.add(`${cuoi(k)}|${tk.ten}`);
+      if (d.sdt) n.lienHeNgoai.add(`${cuoi(k)}|${d.sdt}`);
     }
-    if (d.sdt) {
-      const k = biDanh.get(khoaBiDanh("S03", ALIAS_KIND.sdt, d.sdt));
-      if (k) vao.add(cuoi(k));
-      if (!t.anh) sdtNgoai.add(d.sdt);
-    }
+    if (!d.sdt) continue;
+    n.sdtNgoai.add(d.sdt);
+    const k = biDanh.get(khoaBiDanh("S03", ALIAS_KIND.sdt, d.sdt));
+    if (!k) continue;
+    n.ngoai.add(cuoi(k));
+    if (!d.taiKhoan.length) n.vaiNgoai.add(`${khoaChuThe(t)}|${cuoi(k)}`);
   }
-  for (const r of (await local.query("SELECT party_key FROM party_roles WHERE retracted_at IS NULL AND subject_key = ANY($1)", [[...anhSub]])).rows) cham.add(cuoi(r.party_key));
-  if (!cham.size) return null;
-  // Nguồn ngoài tin ảnh còn lại của các chuỗi đã dính: vai sống trên tin khác (cả nguồn khác), bí danh của nguồn khác.
-  const thanhVien = [...new Set([...cham, ...[...gopVao.keys()].filter((k) => cham.has(cuoi(k)))])];
-  for (const r of (await local.query("SELECT party_key, subject_key FROM party_roles WHERE retracted_at IS NULL AND party_key = ANY($1)", [thanhVien])).rows) {
-    if (!r.subject_key.startsWith("S03:") || ngoaiSub.has(r.subject_key)) ngoai.add(cuoi(r.party_key));
+  // Nguồn khác S03 (người, bí danh, vai) và vai sống mà bộ dựng ghi từ một tin không phải tin ảnh.
+  for (const r of nguoi) if (r.source !== "S03") n.ngoai.add(cuoi(r.party_key));
+  for (const r of (await local.query("SELECT DISTINCT object_key FROM registry_aliases WHERE source <> 'S03' AND object_key LIKE 'pty\\_%'")).rows) n.ngoai.add(cuoi(r.object_key));
+  for (const r of (await local.query(`SELECT party_key, subject_key LIKE 'S03:%' AS s03, evidence->>'offer_id' AS offer_id FROM party_roles WHERE retracted_at IS NULL`)).rows) {
+    if (!r.s03 || n.tinNgoai.has(r.offer_id)) n.ngoai.add(cuoi(r.party_key));
   }
-  for (const r of (await local.query("SELECT DISTINCT object_key FROM registry_aliases WHERE source <> 'S03' AND object_key = ANY($1)", [thanhVien])).rows) ngoai.add(cuoi(r.object_key));
-  return {
-    cuoi, anhSub, ngoaiSub, sdtNgoai, tenNgoai, lienHeNgoai,
-    giu: new Set([...cham].filter((k) => !ngoai.has(k))),
-    lan: new Set([...cham].filter((k) => ngoai.has(k))),
-    tinAnh: new Set(tins.filter((t) => t.anh).map((t) => t.offer_id)),
-    baiAnh: new Set(tins.filter((t) => t.anh).flatMap((t) => t.post_ids)),
-  };
+  // Khoá chủ thể vào danh sách cấm chỉ khi mọi bản ghi của nó là tin ảnh (tin chữ nghỉ có thể giữ cùng khoá).
+  const chuTheNgoai = new Set(tins.filter((t) => !t.anh).map(khoaChuThe));
+  for (const t of tins.filter((x) => x.anh)) {
+    for (const m of [t.offer_id, ...t.post_ids]) n.maAnh.add(m);
+    if (t.originating_system_key != null && !chuTheNgoai.has(khoaChuThe(t))) n.maAnh.add(khoaChuThe(t)).add(t.originating_system_key);
+  }
+  return n;
 }
 
-const maAnhTrongBangChung = (e, n) => (e?.offer_ids ?? []).some((x) => n.tinAnh.has(x)) || (e?.post_ids ?? []).some((x) => n.baiAnh.has(x));
-/** Dòng `o` của bảng Người `t` chỉ có nguồn là tin ảnh (hay thuộc người dính tin ảnh mà không truy được nguồn khác) → phải ở lại máy thu. */
+const danhSach = (x) => (Array.isArray(x) ? x : []);
+/** Dòng `o` của bảng Người `t` phải ở lại máy thu: người, hay chính dòng nguồn S03 ấy, không chứng được nguồn ngoài tin ảnh. */
 export function dongChiTuTinAnh(t, o, n) {
-  const cuoi = n.cuoi(o[COT_NGUOI[t]]);
-  if (n.giu.has(cuoi)) return true;
-  if (t === "party_roles" && n.anhSub.has(o.subject_key)) return true;
-  if (!n.lan.has(cuoi)) return false;
-  if (t === "party_roles") return o.subject_key.startsWith("S03:") && !n.ngoaiSub.has(o.subject_key);
+  const k = o[COT_NGUOI[t]];
+  const cuoi = n.cuoi(k);
+  if (!n.ngoai.has(cuoi)) return true;
+  if (t === "party_roles" && o.subject_key.startsWith("S03:")) return !(n.vaiNgoai.has(`${o.subject_key}|${cuoi}`) || n.tinNgoai.has(o.evidence?.offer_id));
   if (t === "party_aliases" && o.source === "S03") {
     if (o.kind === ALIAS_KIND.sdt) return !n.sdtNgoai.has(o.value);
-    if (o.kind === ALIAS_KIND.ten) return o.value != null && !n.tenNgoai.has(`${cuoi}|${o.value}`);
+    if (o.kind === ALIAS_KIND.ten) return o.value != null && !n.tenNgoai.has(`${cuoi}|${o.value}`); // tên mang tên nguồn đã về NULL
+    // Mã tài khoản S03 không bao giờ lên: LOCAL_ONLY_ROWS và leakGate giữ, không phải luật này.
   }
-  if (t === "party_contacts") {
-    const e = o.evidence ?? {};
-    return !(n.lienHeNgoai.has(`${cuoi}|${o.value}`) || (e.offer_ids ?? []).some((x) => !n.tinAnh.has(x)) || (e.post_ids ?? []).some((x) => !n.baiAnh.has(x)));
+  if (t === "party_contacts" && n.nguonCua.get(k) === "S03") {
+    return !(n.lienHeNgoai.has(`${cuoi}|${o.value}`) || danhSach(o.evidence?.offer_ids).some((x) => n.tinNgoai.has(x))
+      || danhSach(o.evidence?.post_ids).some((x) => n.baiChu.has(x)));
   }
   return false;
 }
-/** Bỏ khỏi payload các dòng phải ở lại; liên hệ còn đi thì bằng chứng bỏ mã tin, mã bài ảnh. Trả số dòng ở lại theo bảng. */
+
+const TACH_MA = /[\s,;|"'()[\]{}]+/;
+const laMaAnh = (v, n) => n.maAnh.has(v) || (TACH_MA.test(v) && v.split(TACH_MA).some((x) => n.maAnh.has(x)));
+/** Mã của tin ảnh ở bất kỳ cấp nào của một ô (chữ, số, khoá JSON). */
+function coMaAnh(v, n) {
+  if (v == null || typeof v === "boolean") return false;
+  if (typeof v !== "object") return laMaAnh(String(v), n);
+  if (Array.isArray(v)) return v.some((x) => coMaAnh(x, n));
+  return Object.entries(v).some(([k, x]) => laMaAnh(k, n) || coMaAnh(x, n));
+}
+/** Ô JSON sau khi gỡ mọi phần tử và khoá mang mã tin ảnh. */
+function boMaAnh(v, n) {
+  if (Array.isArray(v)) return v.filter((x) => typeof x === "object" || !coMaAnh(x, n)).map((x) => boMaAnh(x, n));
+  if (v == null || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).filter(([k, x]) => !laMaAnh(k, n) && (typeof x === "object" || !coMaAnh(x, n))).map(([k, x]) => [k, boMaAnh(x, n)]));
+}
+/** Cột của dòng còn mang mã tin ảnh. Cột số đếm và khoá số không phải ô chữ nên chỉ soát trong ô JSON. */
+const cotMangMaAnh = (o, n) => Object.keys(o).filter((c) => (typeof o[c] === "string" || typeof o[c] === "object") && coMaAnh(o[c], n));
+const laDongS03 = (t, o, n) => (t === "party_roles" ? o.subject_key.startsWith("S03:") : t === "party_activity_stats" ? o.source === "S03" : n.nguonCua.get(o[COT_NGUOI[t]]) === "S03");
+/** Cột, khoá JSON của dòng chưa khai trong COT_SOAT_NGUOI. */
+function chuaKhai(t, o, n) {
+  const { cot, json } = COT_SOAT_NGUOI[t];
+  const ra = Object.keys(o).filter((c) => !cot.includes(c) && !(c in json));
+  for (const [c, khoa] of Object.entries(json)) {
+    if (o[c] && typeof o[c] === "object" && laDongS03(t, o, n)) ra.push(...Object.keys(o[c]).filter((k) => !khoa.includes(k)).map((k) => `${c}.${k}`));
+  }
+  return ra;
+}
+
+/** Bỏ khỏi payload các dòng phải ở lại; dòng còn đi thì ô JSON gỡ mã tin, mã bài ảnh. Trả số dòng ở lại theo bảng. */
 export function locNguoiTinAnh(data, n) {
   const oLai = {};
   for (const t of Object.keys(COT_NGUOI)) {
@@ -754,27 +803,32 @@ export function locNguoiTinAnh(data, n) {
     for (const j of rows) {
       const o = JSON.parse(j);
       if (dongChiTuTinAnh(t, o, n)) continue;
-      if (t === "party_contacts" && maAnhTrongBangChung(o.evidence, n)) {
-        if (o.evidence.offer_ids) o.evidence.offer_ids = o.evidence.offer_ids.filter((x) => !n.tinAnh.has(x));
-        if (o.evidence.post_ids) o.evidence.post_ids = o.evidence.post_ids.filter((x) => !n.baiAnh.has(x));
-        di.push(JSON.stringify(o));
-      } else di.push(j);
+      const mang = cotMangMaAnh(o, n);
+      if (mang.some((c) => !(c in COT_SOAT_NGUOI[t].json))) continue; // mã ở ô chữ: không gỡ từng phần được, cả dòng ở lại
+      for (const c of mang) o[c] = boMaAnh(o[c], n);
+      di.push(mang.length ? JSON.stringify(o) : j);
     }
     if (di.length < rows.length) oLai[t] = rows.length - di.length;
     data.set(t, di);
   }
   return oLai;
 }
-/** Bộ soát trước khi gửi: dòng Người chỉ có nguồn tin ảnh còn trong payload, «bảng = số dòng» (rỗng là sạch). Chạy trên dòng sắp nạp. */
+/** Bộ soát trước khi gửi, chạy trên dòng sắp nạp: «bảng = số dòng» phải ở lại, «bảng.cột = số dòng» còn mã tin ảnh, «bảng.cột chưa khai». */
 export function soatNguoiTinAnh(data, n) {
   const loi = [];
   for (const t of Object.keys(COT_NGUOI)) {
     let so = 0;
+    const theoCot = new Map();
+    const la = new Set();
     for (const j of data.get(t) ?? []) {
       const o = JSON.parse(j);
-      if (dongChiTuTinAnh(t, o, n) || (t === "party_contacts" && maAnhTrongBangChung(o.evidence, n))) so++;
+      for (const c of chuaKhai(t, o, n)) la.add(c);
+      if (dongChiTuTinAnh(t, o, n)) { so++; continue; }
+      for (const c of cotMangMaAnh(o, n)) theoCot.set(c, (theoCot.get(c) ?? 0) + 1);
     }
     if (so) loi.push(`${t} = ${so}`);
+    for (const [c, k] of theoCot) loi.push(`${t}.${c} = ${k}`);
+    for (const c of la) loi.push(`${t}.${c} chưa khai`);
   }
   return loi;
 }
@@ -1803,11 +1857,11 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       const { rows } = await local.query(localReadSql(t, list, locAnh));
       data.set(ct, send.length ? rows.map((r) => r.j) : []);
     }
-    // NG5 AC-9: cùng snapshot — dòng Người chỉ có nguồn là tin S03 đọc từ ảnh rời payload ngay sau khi đọc.
+    // NG5 AC-9: cùng snapshot — dòng Người không chứng được nguồn ngoài tin S03 đọc từ ảnh rời payload ngay sau khi đọc.
     if (locAnh.coAnh && BANG_NGUOI.some((t) => fill.includes(t))) {
       nguonN = await nguonNguoi(local);
       const oLai = nguonN ? Object.entries(locNguoiTinAnh(data, nguonN)) : []; // NG5:loc-tin-anh
-      if (oLai.length) log(`  danh bạ Người chỉ có nguồn tin ảnh, ở lại máy: ${oLai.map(([t, k]) => `${t} ${k}`).join(", ")}`);
+      if (oLai.length) log(`  danh bạ Người không có nguồn ngoài tin ảnh, ở lại máy: ${oLai.map(([t, k]) => `${t} ${k}`).join(", ")}`);
     }
     // DA33 AC-9: token S16 đọc trong cùng snapshot; soát trên dòng sắp gửi sau bước so sổ (HT10).
     s16Tok = await tokenS16(local);
@@ -1881,7 +1935,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   assertNoSourceNames(data, tokens, { columns });
   // NG5 AC-9: soát lại đúng các dòng sắp nạp, độc lập với bước lọc ở trên có chạy hay không.
   const tuAnh = nguonN ? soatNguoiTinAnh(data, nguonN) : [];
-  if (tuAnh.length) throw new PhaseError("scan", `danh bạ Người có dòng chỉ từ tin S03 đọc từ ảnh trong payload: ${tuAnh.join(", ")} — dừng trước khi gửi (ADR-0018 mục 6)`);
+  if (tuAnh.length) throw new PhaseError("scan", `danh bạ Người có dòng không chứng được nguồn ngoài tin S03 đọc từ ảnh trong payload: ${tuAnh.join(", ")} — dừng trước khi gửi (ADR-0018 mục 6)`);
   lap("scan");
   kiemTran("scan");
   // counts = mọi dòng đọc được (chặn tụt, nhật ký); soGui/soXoa = dòng nạp staging dưới `t` và khoá vắng dưới `-t` (HT10).
