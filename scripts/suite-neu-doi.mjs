@@ -112,6 +112,8 @@ const VUNG_THAT = [
   "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql",
   // pipeline/sync-cloud.mjs (DN4) trỏ tệp DDL cloud của bốn bảng chiếu danh bạ trong BANG_TUY_CHON.
   "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql",
+  // pipeline/sync-cloud.mjs (PB41) trỏ tệp DDL cloud của sổ dự án trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-21-so-du-an.sql",
   // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.
   "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.

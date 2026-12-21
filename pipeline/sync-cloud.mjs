@@ -85,6 +85,7 @@ export const FILL = [
   "offer_registry_link",
   // DA13: hồ sơ công khai dự án (view migration 164 ở máy thu, bảng trên cloud); thông tin dự án công khai theo mục 38.
   "project_public_profiles",
+  "registry_projects", // PB41 (180): sổ dự án từng công bố, kèm trạng thái và giờ đổi — máy thu là view, cloud là bảng
   "media_public", // AC1 (157): ảnh đầu công khai — khoá mờ, mã S0x, object_key .webp; không cột nào mang URL hay tên nguồn
   "airdna_markets",
   "airdna_scores",
@@ -365,6 +366,7 @@ export const BANG_TUY_CHON = new Map([
   ["offer_registry_link", "docs/ops/cloud-schema-catchup-2026-12-01-gan-tin.sql"],
   // DA13: chờ DDL cloud (lời 1 của Mạnh, _acceptance/trang-du-an-invest/ap.md); trước lượt áp, sync bỏ qua với một dòng.
   ["project_public_profiles", "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql"],
+  ["registry_projects", "docs/ops/cloud-schema-catchup-2026-12-21-so-du-an.sql"], // PB41
   ["media_public", "docs/ops/cloud-schema-catchup-2026-12-02-media-public.sql"],
   // DN4: bốn bảng chiếu danh bạ chờ DDL cloud (lời riêng của Mạnh, _acceptance/danh-ba-len-cloud/ap.md).
   ["registry_building_names", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
@@ -466,10 +468,7 @@ export async function soatBanChieu(local, fill = FILL, { mienTang = "hep" } = {}
     // trùng mã sống (tính trên mọi giá trị thì một mã dài cấy vào cột tầng tự đẩy N lên và tự miễn chính nó). Mã số dài hơn N và mọi
     // mã có chữ cái vẫn chặn. N tính trên bảng gốc `units` của máy thu, không trên lát bảng chiếu đang đọc: lát nhỏ (3 căn ở tầng một
     // chữ số) làm N tụt và chặn oan tầng hai chữ số trùng mã (M5 S4 17/12, dn4_sync 5 ca; bản chép thật N = 2, 107.180 căn trùng mã).
-    const { rows } = await local.query(`WITH m AS MATERIALIZED (
-        SELECT DISTINCT upper(btrim(x)) AS ma FROM registry_aliases a
-          CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
-         WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(x) <> ''),
+    const { rows } = await local.query(`WITH m AS MATERIALIZED (${MA_NGUON_SONG}),
       ${coTang(chu) ? `nt AS (SELECT coalesce(max(length(f::numeric::text)), 0) AS n FROM (SELECT DISTINCT btrim(floor) AS f FROM units
           WHERE btrim(floor) ~ '^[0-9]{1,9}$') x WHERE upper(f) NOT IN (SELECT ma FROM m)),` : ""}
       _ AS (SELECT 1)
@@ -488,6 +487,10 @@ export async function soatBanChieu(local, fill = FILL, { mienTang = "hep" } = {}
   }
 }
 
+/** Mã nguồn sống đã chuẩn hoá (hoa, cắt trắng), cả dạng bỏ tiền tố «du_an/»: một câu cho soát bản chiếu và soát sổ dự án. */
+const MA_NGUON_SONG = `SELECT DISTINCT upper(btrim(x)) AS ma FROM registry_aliases a
+          CROSS JOIN LATERAL (VALUES (a.value), (regexp_replace(btrim(a.value), '^du_an/', '', 'i'))) v(x)
+         WHERE a.kind = 'ma_nguon' AND a.retired_at IS NULL AND btrim(x) <> ''`;
 const coTang = (chu) => chu.some(([t, c]) => t === "registry_units" && c === "floor");
 const MIEN_TANG = Object.freeze({
   hep: ` WHERE NOT (btrim(v.floor) ~ '^[0-9]+$' AND length(btrim(v.floor)) <= (SELECT n FROM nt))`,
@@ -519,6 +522,46 @@ async function soDongKhopPhien(local, bang) {
     if (Number.isFinite(ghi) && ghi !== n) lech.push(`${t} đọc ${n} dòng, lần làm tươi ghi ${ghi}`);
   }
   if (lech.length) throw new PhaseError("ban-chieu", `bản chiếu đổi giữa lượt: ${lech.join("; ")} — dừng trước khi gửi, lượt kế đọc lại`);
+}
+
+// ── PB41: sổ dự án (migration 180) ──────────────────────────────────────────────────────────────────────────────────────
+/** Cột được phép của registry_projects. Hằng riêng, không nới COT_BAN_CHIEU: hằng ấy phủ đúng năm bảng chiếu của DN4. */
+export const COT_SO_DU_AN = Object.freeze(["project_node_id", "name", "slug", "alternate_names", "iso_region", "city", "building_count",
+  "subzone_count", "unit_count", "investor", "legal_status", "project_scale", "development_status", "sales_status", "catalog_tier", "status",
+  "merged_into", "modified_at"]);
+
+/** Trạng thái sổ ở máy thu: `vang` (chưa áp 180) · `chua-lam-tuoi` · `rong` (lượt làm tươi cuối ra 0 dự án) · `tuoi`. */
+export async function trangThaiSoDuAn(local) {
+  const { rows: [r] } = await local.query(
+    "SELECT to_regclass('registry_projects') IS NOT NULL AND to_regclass('danh_ba_so_du_an_phien') IS NOT NULL AS co");
+  if (!r?.co) return { kieu: "vang", tuoiGiay: null };
+  const { rows: [p] } = await local.query("SELECT so_dong, extract(epoch FROM now() - lam_luc)::float8 AS tuoi FROM danh_ba_so_du_an_phien");
+  if (!p) return { kieu: "chua-lam-tuoi", tuoiGiay: null };
+  return { kieu: Number(p.so_dong) === 0 ? "rong" : "tuoi", tuoiGiay: p.tuoi };
+}
+
+/** Lý do bỏ qua registry_projects theo trạng thái sổ. */
+const LY_DO_BO_SO_DU_AN = Object.freeze({
+  vang: "máy thu chưa áp db/migrations/180_so_du_an_cong_khai.sql",
+  "chua-lam-tuoi": "sổ dự án chưa làm tươi (chạy pipeline/lam-tuoi-so-du-an.mjs)",
+  rong: "sổ rỗng (lần làm tươi cuối ra 0 dự án)",
+});
+
+/**
+ * Soát sổ dự án trước khi gửi, trong snapshot đọc của lượt: cột ngoài COT_SO_DU_AN, hay tên và tên khác trùng một mã nguồn sống thì
+ * dừng. Không soát `slug`: slug sinh từ tên, vài slug trùng chữ với mã của nguồn cũng sinh từ tên, và slug đã công khai từ DN4.
+ */
+export async function soatSoDuAn(local, fill = FILL) {
+  if (!fill.includes("registry_projects")) return;
+  const { rows: cot } = await local.query(`SELECT DISTINCT column_name AS c FROM information_schema.columns
+    WHERE table_name = 'registry_projects' AND table_schema = ANY (current_schemas(false)) ORDER BY 1`);
+  const la = cot.map((r) => r.c).filter((x) => !COT_SO_DU_AN.includes(x));
+  if (la.length) throw new PhaseError("ban-chieu", `sổ dự án có cột ngoài danh sách cho phép: ${la.map((x) => `registry_projects.${x}`).join(", ")} — dừng trước khi gửi`);
+  const { rows } = await local.query(`WITH m AS MATERIALIZED (${MA_NGUON_SONG}),
+      t AS (SELECT 'name' AS cot, project_node_id, name AS chu FROM registry_projects
+            UNION ALL SELECT 'alternate_names', project_node_id, unnest(alternate_names) FROM registry_projects)
+    SELECT t.cot, count(DISTINCT t.project_node_id)::int AS n FROM t JOIN m ON m.ma = upper(btrim(t.chu)) GROUP BY 1 ORDER BY 1`);
+  if (rows.length) throw new PhaseError("ban-chieu", `mã nguồn ở chữ rõ trong sổ dự án: ${rows.map((r) => `registry_projects.${r.cot}: ${r.n} dòng`).join(", ")} — dừng trước khi gửi`);
 }
 
 // Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
@@ -1367,7 +1410,18 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     cloudNames = cloudNames.filter((t) => !boCloud.includes(t));
     arr = `ARRAY[${cloudNames.map(lit).join(",")}]`;
   };
+  const boSoDuAn = async () => { // PB41
+    if (!local || !fill.includes("registry_projects")) return;
+    const { kieu: k, tuoiGiay } = await trangThaiSoDuAn(local);
+    if (LY_DO_BO_SO_DU_AN[k]) {
+      log(`  bỏ qua registry_projects — ${LY_DO_BO_SO_DU_AN[k]}`);
+      boKhoiFill(["registry_projects"]);
+    } else if (tuoiGiay > TUOI_CANH_BAO_GIAY) {
+      log(`  cảnh báo: sổ dự án cũ ${(tuoiGiay / 3600).toFixed(1)} giờ (quá ${TUOI_CANH_BAO_GIAY / 3600} giờ) — xem bước lam-tuoi-so-du-an của cloud-sync`);
+    }
+  };
   const boVangMayThu = async () => {
+    await boSoDuAn();
     const vang = await banChieuVangMayThu(local, fill);
     if (vang.length) {
       log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
@@ -1520,6 +1574,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
     s16Tok = await tokenS16(local);
     // DN4 AC-2, AC-8: soát bản chiếu trong cùng snapshot với dòng vừa đọc.
     await soatBanChieu(local, fill);
+    await soatSoDuAn(local, fill); // PB41 AC-5
     await local.query("COMMIT");
   } catch (e) {
     await local.query("ROLLBACK").catch(() => {});

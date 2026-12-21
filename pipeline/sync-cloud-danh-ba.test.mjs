@@ -5,14 +5,15 @@
 // từ catalog máy thu, ghi lại câu nạp đầu rồi dừng. Không ca nào gọi cloud thật; thông điệp không in mã hay khoá.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import pg from "pg";
 import { apDanhBaCloud } from "./lib/ap-danh-ba-cloud.mjs";
 import { kiemBangDay } from "./lib/s16-soat.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import {
-  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, FILL, RENAME, TUOI_CANH_BAO_GIAY, banChieuVangMayThu, leakGate, localTypes, soatBanChieu,
-  syncOnce, trangThaiBanChieu,
+  BAN_CHIEU_MOI, BANG_TUY_CHON, COT_BAN_CHIEU, COT_SO_DU_AN, FILL, RENAME, TUOI_CANH_BAO_GIAY, banChieuVangMayThu, leakGate, localTypes,
+  soatBanChieu, soatSoDuAn, syncOnce, trangThaiBanChieu, trangThaiSoDuAn,
 } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -28,6 +29,7 @@ before(async () => {
   await apDanhBaCloud(DB, { khoa: KHOA }); // DN8: 175 + làm tươi bản chiếu bằng khoá thử của lượt
   c = new pg.Client({ connectionString: DB, types: localTypes });
   await c.connect();
+  await c.query(readFileSync(new URL("../db/migrations/180_so_du_an_cong_khai.sql", import.meta.url), "utf8")); // PB41: sổ dự án
 });
 after(async () => { await c?.end(); });
 
@@ -86,12 +88,12 @@ function cloudGia({ quaStage = false, vang = [], cotThem = {} } = {}) {
 }
 async function chayLuot(schema, opts = {}) {
   const l = await moPhu(schema);
-  const { che = true, ...gia } = opts;
+  const { che = true, fill = NAM, ...gia } = opts;
   const cg = cloudGia(gia);
   const log = [];
   let loi = null;
   try {
-    await syncOnce({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill: NAM, kieu: "tron", ghiSoBat: false, che });
+    await syncOnce({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill, kieu: "tron", ghiSoBat: false, che });
   } catch (e) {
     loi = e;
   } finally {
@@ -417,4 +419,119 @@ test("DN8-AC-5/do-mien: miễn mọi mã số thì tang-so-dai lọt; bỏ hẳn
     "DN8-AC-5 chiều đỏ: miễn mọi mã số phải để mã 4 chữ số lọt (nếu không, ca tang-so-dai không phân biệt gì)");
   const e = await soat(await phuTang(), { mienTang: "khong" });
   assert.equal(e?.phase, "ban-chieu", "DN8-AC-5 chiều đỏ: bỏ hẳn miễn thì mã 2 chữ số ở cột tầng phải bị chặn");
+});
+
+// ═════ PB41 đường tìm dự án (data-api-du-an-cho-inventory) AC-5: sổ dự án registry_projects ═════
+const SO = "registry_projects";
+const CATCHUP_SO = "docs/ops/cloud-schema-catchup-2026-12-21-so-du-an.sql";
+const DAY = [...NAM, SO];
+const chuoi = (x) => c.escapeLiteral(x);
+/** Hai dòng sổ đủ 18 cột; `ghi` thay giá trị chữ của dòng thứ nhất. */
+const soHai = ({ name = "Dự án thử một", slug = "du-an-thu-mot", khac = "Tên khác một" } = {}) => [[1, name, slug, khac], [2, "Dự án thử hai", "du-an-thu-hai", "Tên khác hai"]]
+  .map(([id, ten, sl, tk]) => `SELECT ${id}::bigint AS project_node_id, ${chuoi(ten)}::text AS name, ${chuoi(sl)}::text AS slug,
+    ARRAY[${chuoi("Tên lành")}, ${chuoi(tk)}]::text[] AS alternate_names, 'VN-HN'::text AS iso_region, NULL::text AS city, 1 AS building_count,
+    NULL::int AS subzone_count, 7 AS unit_count, NULL::text AS investor, NULL::text AS legal_status, NULL::text AS project_scale,
+    NULL::text AS development_status, NULL::text AS sales_status, 'mot_loi_khai'::text AS catalog_tier, 'active'::text AS status,
+    NULL::bigint AS merged_into, '2026-12-21T03:00:00.123Z'::timestamptz(3) AS modified_at`).join(" UNION ALL ");
+const phienSo = (p) => (p === null ? "SELECT * FROM public.danh_ba_so_du_an_phien WHERE false"
+  : `SELECT true AS mot_dong, now() - interval '${p.lui ?? 0} hours' AS lam_luc, ${p.so ?? 2}::int AS so_dong, 0::int AS so_doi`);
+const phuSo = (hang, p = {}) => phuNho({ [SO]: hang ?? soHai(), danh_ba_so_du_an_phien: phienSo(p) });
+const boQuaSo = (log) => log.filter((l) => /^\s*bỏ qua registry_projects\b/.test(l));
+const toiTrao = (r, ten) => assert.ok(r.loi && /DN4-DUNG-O-SWAP/.test(r.loi.message), `PB41 ${ten}: lượt phải tới pha tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
+/** Bảng khác vẫn tráo: năm bảng chiếu gửi đủ ba dòng mỗi bảng, sổ dự án không gửi dòng nào. */
+function chiBoSo(r, ten, mau) {
+  toiTrao(r, ten);
+  const dong = boQuaSo(r.log);
+  assert.equal(dong.length, 1, `PB41 ${ten}: cần đúng một dòng bỏ qua, có ${dong.length}: ${r.log.join(" | ")}`);
+  assert.match(dong[0], mau, `PB41 ${ten}: sai lý do`);
+  assert.ok(!r.theoBang.has(SO), `PB41 ${ten}: vẫn gửi ${SO}`);
+  assert.equal((r.theoBang.get("registry_units") ?? []).length, 3, `PB41 ${ten}: bảng khác phải vẫn gửi`);
+}
+
+test("PB41-sync/trong-fill: đứng ngay sau project_public_profiles, là bảng tuỳ chọn, 18 cột; hai bảng của máy thu không vào FILL", () => {
+  assert.equal(FILL[FILL.indexOf("project_public_profiles") + 1], SO);
+  assert.equal(BANG_TUY_CHON.get(SO), CATCHUP_SO);
+  assert.equal(COT_SO_DU_AN.length, 18);
+  for (const t of ["danh_ba_so_du_an", "danh_ba_so_du_an_phien"]) assert.ok(!FILL.includes(t), `${t} không được vào FILL`);
+  for (const t of ["ten_cu", "lan_dau"]) assert.ok(!COT_SO_DU_AN.includes(t), `${t} chỉ ở máy thu`);
+});
+
+test("PB41-sync/trang-thai: bốn trạng thái sổ ở máy thu (client giả)", async () => {
+  const gia = (co, p) => ({ query: async (sql) => ({ rows: /to_regclass/.test(sql) ? [{ co }] : p ? [p] : [] }) });
+  assert.deepEqual(await trangThaiSoDuAn(gia(false)), { kieu: "vang", tuoiGiay: null });
+  assert.deepEqual(await trangThaiSoDuAn(gia(true, null)), { kieu: "chua-lam-tuoi", tuoiGiay: null });
+  assert.deepEqual(await trangThaiSoDuAn(gia(true, { so_dong: 0, tuoi: 5 })), { kieu: "rong", tuoiGiay: 5 });
+  assert.deepEqual(await trangThaiSoDuAn(gia(true, { so_dong: 706, tuoi: 5 })), { kieu: "tuoi", tuoiGiay: 5 });
+});
+
+test("PB41-sync/khong-fill: FILL không có sổ thì soát không hỏi máy thu", async () => {
+  await soatSoDuAn({ query: async () => { throw new Error("không được hỏi"); } }, ["sale_offers"]);
+});
+
+test("PB41-sync/da-lam-tuoi + so-cu: gửi đủ dòng, đúng 18 cột; sổ cũ 49 giờ thêm đúng một dòng cảnh báo", coDb, async () => {
+  for (const [lui, canhBao] of [[1, 0], [49, 1]]) {
+    const r = await chayLuot(await phuSo(null, { lui }), { quaStage: true, fill: DAY });
+    toiTrao(r, "da-lam-tuoi");
+    const gui = r.theoBang.get(SO) ?? [];
+    assert.deepEqual(gui.map((d) => Number(d.project_node_id)).sort(), [1, 2]);
+    for (const d of gui) assert.deepEqual(Object.keys(d).sort(), [...COT_SO_DU_AN].sort());
+    assert.deepEqual(gui.find((d) => Number(d.project_node_id) === 1).alternate_names, ["Tên lành", "Tên khác một"]);
+    assert.equal(boQuaSo(r.log).length, 0);
+    assert.equal(r.log.filter((l) => /cảnh báo: sổ dự án cũ/.test(l)).length, canhBao, `PB41 số dòng cảnh báo khi sổ cũ ${lui} giờ`);
+  }
+});
+
+test("PB41-sync/cloud-thieu-bang: cloud chưa có bảng → một dòng bỏ qua nêu tệp DDL, bảng khác vẫn tráo", coDb, async () => {
+  chiBoSo(await chayLuot(await phuSo(), { quaStage: true, fill: DAY, vang: [SO] }), "cloud-thieu-bang", new RegExp(CATCHUP_SO.replaceAll(".", "\\.")));
+});
+
+test("PB41-sync/may-thu-chua-ap: máy thu chưa có view → một dòng bỏ qua nêu 180, bảng khác vẫn tráo", coDb, async () => {
+  await c.query(`ALTER VIEW public.${SO} RENAME TO registry_projects_an`);
+  try {
+    chiBoSo(await chayLuot(await phuNho(), { quaStage: true, fill: DAY }), "may-thu-chua-ap", /db\/migrations\/180/);
+  } finally { await c.query(`ALTER VIEW public.registry_projects_an RENAME TO ${SO}`); }
+});
+
+test("PB41-sync/so-rong: sổ chưa làm tươi hay 0 dòng → một dòng bỏ qua có tên, không tráo bảng rỗng", coDb, async () => {
+  chiBoSo(await chayLuot(await phuSo(null, null), { quaStage: true, fill: DAY }), "chua-lam-tuoi", /chưa làm tươi/);
+  chiBoSo(await chayLuot(await phuSo(`SELECT * FROM (${soHai()}) x WHERE false`, { so: 0 }), { quaStage: true, fill: DAY }), "so-rong", /sổ rỗng/);
+});
+
+test("PB41-sync/ten-nguon: tên nguồn thật ở name hay ở phần tử alternate_names → che thì không còn chữ rõ, tắt che thì lượt dừng nêu bảng.cột", coDb, async () => {
+  const entries = await docSourceNameEntries(c);
+  const e0 = entries.find((e) => !e.wholeOnly && e.realName.trim().length >= 4) ?? entries[0];
+  assert.ok(e0, "PB41 tiền đề: sổ nguồn của DB lượt có tên nguồn");
+  for (const [cot, cay] of [["name", { name: `Dự án ${e0.realName}` }], ["alternate_names", { khac: `Dự án ${e0.realName}` }]]) {
+    const phu = await phuSo(soHai(cay));
+    const chan = await chayLuot(phu, { che: false, fill: DAY });
+    assert.equal(chan.loi?.phase, "scan", `PB41 tên nguồn ở ${cot} phải dừng ở pha soát, nhận ${chan.loi?.phase}`);
+    assert.ok(chan.loi.message.includes(`${SO}.${cot}`), `PB41 thông điệp phải nêu ${SO}.${cot}`);
+    assert.ok(!chan.loi.message.toLowerCase().includes(e0.realName.toLowerCase()), "PB41 thông điệp chứa tên nguồn");
+    assert.equal(chan.staged.length, 0);
+    const che = await chayLuot(phu, { quaStage: true, fill: DAY });
+    toiTrao(che, `che ${cot}`);
+    const gui = JSON.stringify(che.theoBang.get(SO) ?? []);
+    assert.ok(gui.includes(e0.code) && !gui.toLowerCase().includes(e0.realName.toLowerCase()), `PB41 ${cot}: dòng gửi còn tên nguồn hoặc thiếu mã thay`);
+  }
+});
+
+test("PB41-sync/ma-nguon + cot-la: mã nguồn sống ở name hay alternate_names, cột lạ → dừng nêu bảng.cột, không in giá trị; slug trùng mã thì qua", coDb, async () => {
+  const { rows: [m] } = await c.query("SELECT value FROM registry_aliases WHERE kind = 'ma_nguon' AND retired_at IS NULL AND length(value) >= 6 ORDER BY id LIMIT 1");
+  assert.ok(m, "PB41 tiền đề: DB lượt có mã nguồn sống");
+  const soatSo = async (hang) => {
+    const l = await moPhu(await phuSo(hang));
+    try { await soatSoDuAn(l, DAY); return null; } catch (e) { return e; } finally { await l.end(); }
+  };
+  for (const [cot, cay] of [["name", { name: ` ${m.value.toLowerCase()} ` }], ["alternate_names", { khac: m.value }]]) {
+    const e = await soatSo(soHai(cay));
+    assert.equal(e?.phase, "ban-chieu", `PB41 mã ở ${cot} phải dừng, nhận ${e?.phase} ${e?.message}`);
+    assert.ok(e.message.includes(`${SO}.${cot}: 1 dòng`), e.message);
+    assert.ok(!e.message.toLowerCase().includes(m.value.toLowerCase()), "PB41 thông điệp chứa mã");
+  }
+  assert.equal(await soatSo(soHai({ slug: m.value })), null, "PB41 đối chứng: slug trùng mã phải qua (slug đã công khai từ trước)");
+  const la = await soatSo(`SELECT *, 'x'::text AS ten_cu FROM (${soHai()}) x`);
+  assert.match(la?.message ?? "", /registry_projects\.ten_cu/);
+  const luot = await chayLuot(await phuSo(soHai({ name: m.value })), { fill: DAY });
+  assert.equal(luot.loi?.phase, "ban-chieu", "PB41 cả lượt phải gọi soát sổ");
+  assert.equal(luot.staged.length, 0);
 });

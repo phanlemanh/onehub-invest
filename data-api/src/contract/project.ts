@@ -2,7 +2,7 @@ import type { KhoaHopDong } from "./property.js";
 
 /**
  * Project (danh bạ dự án) — danh sách khoá DUY NHẤT của phần tử dự án mà `GET /v1/projects` và `GET /v1/projects/<projectId>`
- * trả ra (DN4, `_acceptance/danh-ba-len-cloud` AC-11, AC-12). Route dựng phần tử từ đây, `/openapi.json` sinh schema từ đây,
+ * trả ra (DN4, hồ sơ danh-ba-len-cloud AC-11, AC-12). Route dựng phần tử từ đây, `/openapi.json` sinh schema từ đây,
  * test so mọi khoá trả về với đây.
  *
  * Dự án là nút `project` của danh bạ (ADR-0013 §2: dự án → SubdivisionName). Trường hồ sơ (chủ đầu tư, pháp lý, quy mô, giá chủ
