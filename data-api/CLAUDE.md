@@ -10,7 +10,8 @@ src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/cove
 src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
-src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4)
+src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4). Thêm khoá → xếp nó vào `NHOM_TRUONG` của
+                      pipeline/lam-tuoi-so-du-an.mjs (đổi có đóng giờ mới hay không, PB41)
 src/contract/ban-chieu.ts bảng danh bạ route đọc trên cloud (bản chiếu registry_*, DN4) — vắng một bảng thì 503 DIRECTORY_UNAVAILABLE; không import client
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file

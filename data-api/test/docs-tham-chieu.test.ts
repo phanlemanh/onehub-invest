@@ -462,9 +462,10 @@ test("PB30-AC-6 nhật ký", async () => {
   const lech = NHAT_KY.map((m, i) => (i === 0 ? { ...m, ngay: "2026-01-01" } : m));
   if (!soatNhatKy(lech, API_VERSION).includes(`PB30 nhật ký trỏ commit sai: ${NHAT_KY[0].version}`)) loi.push("PB30 chiều đỏ commit không đỏ");
   // Chiều đỏ quan hệ: commit cùng ngày nhưng không đặt phiên bản (HT20 0d071008, 28/11, sau PB2) → đỏ.
-  const cungNgay = NHAT_KY.map((m, i) => (i === 0 ? { ...m, commit: "0d0710089" } : m));
-  if (ngayCommitVN("0d0710089") !== NHAT_KY[0].ngay) loi.push("PB30 fixture chiều đỏ commit cùng ngày lệch ngày");
-  if (!soatNhatKy(cungNgay, API_VERSION).includes(`PB30 nhật ký trỏ commit sai: ${NHAT_KY[0].version}`)) loi.push("PB30 chiều đỏ commit cùng ngày không đỏ");
+  // Gắn vào mục 0.2.0 (PB41 thêm 0.3.0 lên đầu nên không còn là mục 0).
+  const cungNgay = NHAT_KY.map((m) => (m.version === "0.2.0" ? { ...m, commit: "0d0710089" } : m));
+  if (ngayCommitVN("0d0710089") !== NHAT_KY.find((m) => m.version === "0.2.0")?.ngay) loi.push("PB30 fixture chiều đỏ commit cùng ngày lệch ngày");
+  if (!soatNhatKy(cungNgay, API_VERSION).includes("PB30 nhật ký trỏ commit sai: 0.2.0")) loi.push("PB30 chiều đỏ commit cùng ngày không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -513,6 +514,27 @@ test("PB30-AC-7 điều khoản", async () => {
   const sua = html.replace("không bán hay chia sẻ số", "không bán số");
   if (!soatDieuKhoan(sua, duyet).includes("PB30 điều khoản lệch lời duyệt: Liên hệ người bán (lớp L3).")) loi.push("PB30 chiều đỏ điều khoản không đỏ");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
+});
+
+// ── PB41 AC-9 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+const DESIGN_PB41 = join(GOC_KHO, "docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md");
+
+test("PB41-tai-lieu/dieu-khoan: đoạn «Danh bạ dự án.» đúng từng chữ đã duyệt, đứng ngay sau «Phạm vi dùng.»; năm đoạn cũ còn nguyên", async () => {
+  const khoi = /<!-- DIEU-KHOAN-DU-AN -->\s*> ([\s\S]*?)\s*<!-- \/DIEU-KHOAN-DU-AN -->/.exec(readFileSync(DESIGN_PB41, "utf8"))?.[1] ?? "";
+  const duyet = [{ dau: "Danh bạ dự án.", chu: khoi.replace(/\*\*|`/g, "").replace(/\s+/g, " ").trim() }];
+  assert.ok(duyet[0].chu.startsWith("Danh bạ dự án. Bạn được lưu"), "tiền đề: đọc được khối duyệt");
+  const { html } = await lay("/docs/terms");
+  assert.deepEqual(soatDieuKhoan(html, [...duyet, ...doanDuyet()]), []);
+  assert.deepEqual([...html.matchAll(/<p><strong>([^<]+)<\/strong>/g)].map((m) => m[1]),
+    ["Phạm vi dùng.", "Danh bạ dự án.", "Liên hệ người bán (lớp L3).", "Hạn mức.", "Khoá.", "Nguồn dữ liệu."]);
+  assert.deepEqual(soatDieuKhoan(html.replace("trong 30 ngày", "trong 60 ngày"), duyet), ["PB30 điều khoản lệch lời duyệt: Danh bạ dự án."]);
+});
+
+test("PB41-tai-lieu/nhat-ky: mục đầu là 0.3.0, nêu /v1/projects, updatedSince và hai thay đổi chưa ghi của bản đang chạy", () => {
+  assert.equal(API_VERSION, "0.3.0");
+  assert.equal(NHAT_KY[0].version, "0.3.0");
+  const chu = NHAT_KY[0].thay_doi.join(" ");
+  for (const x of ["/v1/projects", "updatedSince", "mergedInto", "RETIRED", "urn:vnre:upi:"]) assert.ok(chu.includes(x), `PB41 nhật ký 0.3.0 thiếu ${x}`);
 });
 
 // ── AC-8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────

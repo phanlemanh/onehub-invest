@@ -69,8 +69,9 @@ npm run dev
 | GET | `/v1/properties/lookup?project=&building=&unitNumber=` | Property: look up ONE unit you already know by project + building + unit number |
 | GET | `/v1/properties/:universalPropertyId` | Property: one building |
 | GET | `/v1/properties/:universalPropertyId/units/:unitKey` | Property: one unit |
-| GET | `/v1/projects?q=` | Projects (project directory): search by name — accents and case ignored; `buildingCount` equals the `meta.total` of `/v1/properties?project=<projectId>` |
-| GET | `/v1/projects/:projectId` | One project — developer, legal status, scale, developer price and inventory when published (null otherwise) |
+| GET | `/v1/projects?q=&stateOrProvince=` | Projects (project directory), active ones by name: search by name — accents and case ignored — and filter by province (`VN-HN`); `buildingCount` equals the `meta.total` of `/v1/properties?project=<projectId>`, a few hours apart at most |
+| GET | `/v1/projects?updatedSince=` | Projects changed after a time, whatever their status — to keep a copy in sync (see below) |
+| GET | `/v1/projects/:projectId` | One project — developer, legal status, scale, developer price and inventory when published (null otherwise); `404 MERGED` with `mergedInto`, or `404 RETIRED` |
 | GET | `/v1/me` | Your API key: data layers, daily caps, usage today, key expiry — does not count against your quota |
 | GET | `/v1/deals` | **410 Gone** — merged into `/v1/listings?minBelowMedianPct=` |
 | GET | `/v1/asset-stats` | **410 Gone** — renamed `/v1/price-stats` |
@@ -177,7 +178,20 @@ Rules: units are looked up one at a time — there is no unit listing, no floor/
 unit does not lead to another. Source-system codes are never returned and never accepted as input
 (`400 SOURCE_CODE_NOT_ACCEPTED`). Ambiguous names return `400 AMBIGUOUS_PROJECT` / `AMBIGUOUS_BUILDING` /
 `AMBIGUOUS_UNIT`; merged records return `404 MERGED` with `mergedInto`. Where the directory tables are absent the routes
-return `503 DIRECTORY_UNAVAILABLE` — today the directory lives only on the collection machine, not on the cloud database.
+return `503 DIRECTORY_UNAVAILABLE`.
+
+#### Project — keeping a copy
+
+A `projectId` never changes and never disappears silently. To keep your own list:
+
+1. Read every page of `/v1/projects?limit=100` once. Store the projects and `meta.asOf`.
+2. Later, read every page of `/v1/projects?updatedSince=<the meta.asOf you stored>`, update your copy by `projectId`, store the
+   new `meta.asOf`. Never use your own clock as `updatedSince`: changes are stamped before they are published, so you would miss some.
+3. If `meta.asOf` changes between two pages, the list was refreshed: start that read again from the first page.
+
+Rows from step 2 carry a `status`: `active`, `merged` (use `mergedInto`) or `retired`. Mark merged and retired projects in your copy;
+do not delete what you attached to them. `modificationTimestamp` does not move when only developer price or inventory
+(`builderPrice*`, `inventory*`) changes — those have their own dates; read them again when you need them.
 
 ## Authentication
 

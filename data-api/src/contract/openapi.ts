@@ -9,7 +9,7 @@ import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./propert
 import { PROJECT_KEYS } from "./project.js";
 import { ACCOUNT_ROUTES, DATA_LAYERS, chuanHoaDuong, lopCuaPathOpenapi } from "./route-layers.js";
 
-export const API_VERSION = "0.2.0";
+export const API_VERSION = "0.3.0";
 
 type Env = Record<string, string | undefined>;
 type Server = { url: string };
@@ -75,7 +75,9 @@ export const THAM_SO_TRUY_VAN: Readonly<Record<string, readonly ThamSo[]>> = {
     { name: "unitNumber", in: "query", required: true, description: "Unit number", schema: chuoi },
   ],
   "/v1/projects": [
-    { name: "q", in: "query", description: "Project name or alias to search (accents and case ignored, substring match)", schema: chuoi },
+    { name: "q", in: "query", description: "Project name or alias to search (accents and case ignored, substring match; former names of a renamed project match too)", schema: chuoi },
+    { name: "stateOrProvince", in: "query", description: "Only projects of one province: ISO 3166-2 code, e.g. VN-HN", schema: { type: "string", pattern: "^VN-[A-Z0-9]{2,3}$" } },
+    { name: "updatedSince", in: "query", description: "Only projects changed AFTER this time, whatever their status (active, merged, retired), oldest change first. To keep a copy in sync, send the meta.asOf you stored from your previous call, never your own clock. ISO 8601 with a time zone, e.g. 2026-12-21T03:00:00Z; write the plus sign of +07:00 as %2B. Without it the list holds active projects only, by name", schema: { type: "string", format: "date-time" } },
     LIMIT(100),
     OFFSET,
   ],
@@ -138,6 +140,17 @@ const SCHEMA_LOI = {
       required: ["code", "message"],
       properties: { code: { type: "string" }, message: { type: "string" } },
     },
+  },
+};
+/** `meta` của danh sách dự án (PB41). */
+const SCHEMA_META_DU_AN = {
+  type: "object",
+  required: ["total", "limit", "offset", "asOf"],
+  properties: {
+    total: { type: "integer", minimum: 0, description: "Projects matching the filters, all pages together" },
+    limit: { type: "integer", minimum: 1, description: "Page size used" },
+    offset: { type: "integer", minimum: 0, description: "Items skipped" },
+    asOf: { type: "string", format: "date-time", description: "Time of the latest change in the project list being served. Store it and send it as updatedSince next time. If it changes between two pages, the list was refreshed: start again from the first page" },
   },
 };
 const thanLoi = { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
@@ -220,8 +233,8 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
       "/v1/properties/lookup": { get: { summary: "Property: look up ONE unit by ?project=&building=&unitNumber= the caller already knows", responses: { 200: { description: "Zero or one unit" } } } },
       "/v1/properties/{universalPropertyId}": { get: { summary: "Property: one building by UniversalPropertyId", responses: { 200: { description: "Building" } } } },
       "/v1/properties/{universalPropertyId}/units/{unitKey}": { get: { summary: "Property: one unit by its opaque unitKey", responses: { 200: { description: "Unit" } } } },
-      "/v1/projects": { get: { summary: "Projects (danh bạ dự án): search by name — ?q=; buildingCount equals meta.total of /v1/properties?project=<projectId>", responses: { 200: { description: "Project list", content: { "application/json": { schema: { type: "object", properties: { data: { type: "array", items: { $ref: "#/components/schemas/Project" } } } } } } } } } },
-      "/v1/projects/{projectId}": { get: { summary: "One project by projectId; profile fields are null when the project has only buildings", responses: { 200: { description: "Project", content: { "application/json": { schema: { type: "object", properties: { data: { $ref: "#/components/schemas/Project" } } } } } }, 404: { description: "Not found" } } } },
+      "/v1/projects": { get: { summary: "Projects (danh bạ dự án): search by name — ?q=, by province — ?stateOrProvince=, or only what changed — ?updatedSince=; buildingCount equals meta.total of /v1/properties?project=<projectId>, a few hours apart at most", responses: { 200: { description: "Project list", content: { "application/json": { schema: { type: "object", required: ["data", "meta"], properties: { data: { type: "array", items: { $ref: "#/components/schemas/Project" } }, meta: { $ref: "#/components/schemas/ProjectListMeta" } } } } } }, 400: { description: "BAD_REQUEST — stateOrProvince or updatedSince has the wrong format; SOURCE_CODE_NOT_ACCEPTED — q is a code of a data source", content: thanLoi }, 503: { description: "DIRECTORY_UNAVAILABLE — the project directory is not loaded on this deployment; keep your copy, do not treat it as an empty list", content: thanLoi } } } },
+      "/v1/projects/{projectId}": { get: { summary: "One project by projectId. A projectId once returned stays resolvable: 200 while active, 404 MERGED or RETIRED afterwards; profile fields are null when not published", responses: { 200: { description: "Project", content: { "application/json": { schema: { type: "object", properties: { data: { $ref: "#/components/schemas/Project" } } } } } }, 400: { description: "SOURCE_CODE_NOT_ACCEPTED — the id is a code of a data source", content: thanLoi }, 404: { description: "NOT_FOUND — never published; MERGED — merged into another project, error.mergedInto is the projectId to use instead; RETIRED — no longer in the directory, with no replacement", content: thanLoi }, 503: { description: "DIRECTORY_UNAVAILABLE — the project directory is not loaded on this deployment", content: thanLoi } } } },
       "/v1/me": {
         get: {
           summary: "Your API key: data layers, daily caps, usage today across all your keys, and key expiry. Does not count against your daily quota",
@@ -271,6 +284,7 @@ export function taoTaiLieuOpenapi(env: Env): Record<string, unknown> {
         PropertyBuilding: schemaTu(BUILDING_KEYS),
         // Sinh từ data-api/src/contract/project.ts — nguồn duy nhất của khoá phần tử dự án (DN4).
         Project: schemaTu(PROJECT_KEYS),
+        ProjectListMeta: SCHEMA_META_DU_AN,
         PropertyUnit: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS]),
         PropertyUnitLookup: schemaTu([...BUILDING_KEYS, ...UNIT_KEYS, ...LOOKUP_EXTRA_KEYS]),
         // Sinh từ data-api/src/contract/listing.ts — nguồn duy nhất của khoá phần tử Listing.

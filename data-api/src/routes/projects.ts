@@ -22,7 +22,7 @@ type DuAn = { ma: number; gio: number; trangThai: string; tinh: string | null; g
 /** Một lần đọc sổ: các dòng và giờ lớn nhất đi cùng nhau, nên `meta.asOf` luôn là giờ của chính dữ liệu đang trả. */
 type So = { theoTen: DuAn[]; theoGio: DuAn[]; theoMa: Map<number, DuAn>; asOf: string };
 
-export const projectsRoute = new Hono<{ Variables: { so: So } }>();
+export const projectsRoute = new Hono();
 
 /** Bảng /v1/projects đọc — vắng một bảng thì 503 (danh sách ở `contract/ban-chieu.ts`). */
 export { BANG_PROJECTS };
@@ -105,10 +105,10 @@ async function docSo(): Promise<So | null> {
   return moi;
 }
 
+const CHUA_CO = "danh bạ chưa lên cloud";
+
 projectsRoute.use("*", async (c, next) => {
-  const doc = (await banChieuCoMat(BANG_PROJECTS)) ? await docSo() : null;
-  if (!doc) return loi(c, 503, "DIRECTORY_UNAVAILABLE", "danh bạ chưa lên cloud");
-  c.set("so", doc);
+  if (!(await banChieuCoMat(BANG_PROJECTS))) return loi(c, 503, "DIRECTORY_UNAVAILABLE", CHUA_CO);
   await next();
 });
 
@@ -127,7 +127,9 @@ projectsRoute.get("/", async (c) => {
   if (q && (await laMaNguon([], [q]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án");
   const limit = Math.min(TRAN_LIMIT, Math.max(1, Number(c.req.query("limit") ?? 50) || 50));
   const offset = Math.max(0, Number(c.req.query("offset") ?? 0) || 0);
-  const { theoTen, theoGio, asOf } = c.get("so");
+  const ds = await docSo();
+  if (!ds) return loi(c, 503, "DIRECTORY_UNAVAILABLE", CHUA_CO);
+  const { theoTen, theoGio, asOf } = ds;
   const g = gapChu(q);
   const khop = (tuGio === null ? theoTen : theoGio.filter((d) => d.gio > tuGio))
     .filter((d) => (tinh === undefined || d.tinh === tinh) && (!g || d.tim.some((t) => t.includes(g))));
@@ -136,8 +138,10 @@ projectsRoute.get("/", async (c) => {
 
 projectsRoute.get("/:id", async (c) => {
   const id = c.req.param("id").trim();
+  const ds = await docSo();
+  if (!ds) return loi(c, 503, "DIRECTORY_UNAVAILABLE", CHUA_CO);
   // projectId của danh bạ thắng mã nguồn trùng chữ (mã dự án của nguồn có thể là dãy số, view 174): tìm dự án trước, rồi mới soát.
-  const d = /^[0-9]{1,18}$/.test(id) ? c.get("so").theoMa.get(Number(id)) : undefined;
+  const d = /^[0-9]{1,18}$/.test(id) ? ds.theoMa.get(Number(id)) : undefined;
   if (!d && (await laMaNguon([], [id]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng projectId");
   if (!d) return loi(c, 404, "NOT_FOUND", "Không có dự án này");
   if (d.trangThai === "merged") return loi(c, 404, "MERGED", "Dự án đã gộp vào dự án khác", { mergedInto: d.gopVao });

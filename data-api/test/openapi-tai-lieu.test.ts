@@ -24,6 +24,7 @@ process.env.NODE_ENV = "test";
 const { serversTu, taoTaiLieuOpenapi } = await import("../src/contract/openapi.js");
 const { KIND } = await import("../src/routes/listings.js");
 const { chuanHoaDuong } = await import("../src/contract/route-layers.js");
+const { PROJECT_KEYS } = await import("../src/contract/project.js");
 const { default: app } = await import("../src/app.js");
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -137,7 +138,7 @@ const MA_TRAN_AC3: Record<string, string[]> = {
   "/v1/price-stats": ["area", "market"],
   "/v1/properties": ["project", "limit", "offset"],
   "/v1/properties/lookup": ["project", "building", "unitNumber"],
-  "/v1/projects": ["q", "limit", "offset"],
+  "/v1/projects": ["q", "stateOrProvince", "updatedSince", "limit", "offset"],
 };
 
 function kiemThamSoTruyVan(doc: Doc): string[] {
@@ -227,7 +228,7 @@ test("PB27-AC-3 tham số truy vấn", async () => {
   const doc = await docQuaApp({});
   let so = 0;
   for (const ds of Object.values(MA_TRAN_AC3)) so += ds.length;
-  assert.equal(so, 21, "PB27 số ô AC-3 đổi"); // 18 + q, limit, offset của /v1/projects (DN4)
+  assert.equal(so, 23, "PB27 số ô AC-3 đổi"); // 18 + q, limit, offset của /v1/projects (DN4) + stateOrProvince, updatedSince (PB41)
   const nguonApp = readFileSync(path.join(GOC, "src/app.ts"), "utf8");
   const tep = docNguonRoute();
   assert.ok(Object.keys(tep).length >= 7, "PB27 quét thiếu tệp route");
@@ -392,4 +393,48 @@ test("PB27-AC-7 hợp lệ OAS 3.1", async () => {
   for (const [ten, doc] of [["openapi 3.1.x", saiBan], ["mã phản hồi abc", maChu]] as Array<[string, Doc]>) {
     assert.equal((await hopLe(doc)).valid, false, `PB27 bộ kiểm OAS nhận bản hỏng: ${ten}`);
   }
+});
+
+// ── PB41 AC-9: đường dự án cho bên giữ bản sao ────────────────────────────────────────────────────────────────────────────────────
+/** Ba điều bên gọi phải đọc được, mỗi điều ở đúng chỗ của nó trong tài liệu. */
+const BA_DIEU: Record<string, { cho: string[]; phai: RegExp }> = {
+  "moc-tu-asof": { cho: ["paths", "/v1/projects", "get", "parameters", "updatedSince", "description"], phai: /the meta\.asOf you stored[^.]*, never your own clock/ },
+  "asof-doi-doc-lai": { cho: ["components", "schemas", "ProjectListMeta", "properties", "asOf", "description"], phai: /changes between two pages[^.]*first page/ },
+  "gio-khong-tinh-gia": { cho: ["components", "schemas", "Project", "properties", "modificationTimestamp", "description"], phai: /không tính sáu trường giá và quỹ căn/ },
+};
+/** Nút cha và khoá cuối của một chỗ; mảng (parameters) tra theo `name`. */
+function toi(doc: Doc, cho: string[]): [any, string] {
+  let x = doc;
+  for (const k of cho.slice(0, -1)) x = Array.isArray(x) ? x.find((p: any) => p.name === k) : x?.[k];
+  return [x, cho[cho.length - 1]];
+}
+const kiemBaDieu = (doc: Doc): string[] => Object.entries(BA_DIEU).flatMap(([ten, { cho, phai }]) => {
+  const [cha, k] = toi(doc, cho);
+  return phai.test(String(cha?.[k] ?? "")) ? [] : [`PB41 tài liệu thiếu điều: ${ten}`];
+});
+
+test("PB41-tai-lieu/ba-dieu: mốc từ asOf, asOf đổi thì đọc lại, giờ đổi không tính giá — bỏ điều nào đỏ điều ấy", async () => {
+  const doc = await docQuaApp({});
+  assert.deepEqual(kiemBaDieu(doc), []);
+  for (const [ten, { cho }] of Object.entries(BA_DIEU)) {
+    const hong = chep(doc);
+    const [cha, k] = toi(hong, cho);
+    cha[k] = "x";
+    assert.deepEqual(kiemBaDieu(hong), [`PB41 tài liệu thiếu điều: ${ten}`]);
+  }
+});
+
+test("PB41-tai-lieu/khuon: mọi khoá dự án có mô tả, trả lời khai meta, khai lỗi 400, 404, 503", async () => {
+  const doc = await docQuaApp({});
+  const p = doc.components.schemas.Project.properties;
+  assert.deepEqual(PROJECT_KEYS.map((k) => k.key).filter((k) => !p[k]?.description), []);
+  const ds = doc.paths["/v1/projects"].get.responses;
+  assert.deepEqual(ds["200"].content["application/json"].schema.properties.meta, { $ref: "#/components/schemas/ProjectListMeta" });
+  assert.deepEqual(doc.components.schemas.ProjectListMeta.required, ["total", "limit", "offset", "asOf"]);
+  assert.match(ds["400"].description, /BAD_REQUEST/);
+  assert.match(ds["503"].description, /DIRECTORY_UNAVAILABLE/);
+  const mot = doc.paths["/v1/projects/{projectId}"].get.responses["404"].description;
+  for (const x of [/NOT_FOUND/, /MERGED[^;]*mergedInto/, /RETIRED/]) assert.match(mot, x);
+  const tinh = doc.paths["/v1/projects"].get.parameters.find((x: any) => x.name === "stateOrProvince");
+  assert.equal(tinh.schema.pattern, "^VN-[A-Z0-9]{2,3}$");
 });
