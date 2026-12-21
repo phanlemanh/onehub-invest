@@ -2,34 +2,56 @@
 
 ## Trong hợp đồng
 
-(không có)
+- **Hình dạng 3: AC-4 hứa quan hệ «readRecords24h không mốc bằng getSourceFeedHealth().items24h của app», nhưng E5 chỉ so chuỗi SQL với hằng xuất từ chính module đang kiểm** — `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml:54` · low · AC: AC-4
+  AC-4 trong contract ghi: lời gọi không mốc gửi đúng câu cũ, và «readRecords24h không mốc vẫn bằng getSourceFeedHealth().items24h của app». Đây là quan hệ giữa hai con số.  E5 đo vế này ở pipeline/lib/ops-facts-moc.test.mjs dòng 87-89: client giả trả rows rỗng, rồi `assert.equal(goi[1].sql, RECORDS_24H_SQL)` và `params === undefined`. RECORDS_24H_SQL được import từ chính scripts/lib/ops-local.mjs. Nếu nội dung hằng đổi thì cả hai vế cùng đổi, nên assert vẫn xanh. Nó chỉ chứng minh hàm chọn đúng nhánh, không chứng minh «câu cũ» hay «bằng số của app». Không eval nào của hồ sơ (E1-E5) chạy nhánh không mốc trên Postgres rồi so với items24h.  Ca duy nhất so với app là ON22-AC-3 ở app/tests/ops-facts-so-tong-hop.test.tsx. Ca này đi qua push-ops-facts, và sau thay đổi của HT68 push-ops-facts luôn gọi `readRecords24h(client, now)`, tức nhánh có mốc. Nhánh không mốc vì thế không còn phép đo nào so với app.  Hậu quả thấp, vì hai lẽ. Trong kho không còn nơi sản phẩm nào gọi nhánh không mốc. RECORDS_24H_SQL_MOC dựng từ cùng hằng, nên phần lớn lệch vẫn lộ gián tiếp qua ON22-AC-3.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **E5 chạm DB lượt (db-thu.sh) nhưng không khai chay_rieng: true, trái luật đợt MSD**
+- **Đổi phép đo của hồ sơ T3 đã ký s03-len-cong (SL1-AC-8) nhưng lời xin duyệt chỉ nêu SD-AC-6, và hợp đồng HT68 không khai ba tệp app mới**
+  Người dùng thấy gì: Một bài kiểm tra của tính năng đã được ký trước đó bị sửa cách chạy, nhưng người duyệt không được báo rõ tính năng đó bị chạm. Kết quả hiện vẫn đúng, chỉ thiếu minh bạch khi ký.
+  Căn cứ: Nhẹ: hành vi sản phẩm không đổi và kết quả tương đương, chỉ cần ghi chú thêm vào sổ duyệt, sửa sau rất rẻ.
+  file: `app/tests/s03-len-cong.test.tsx`
+  severity: medium
+  Đề xuất: known-limits
+
+- **E5 expected ghi sai: đột biến readAiCalls ở ca ba không trùng dòng gọi ở 0788c675c**
+  Người dùng thấy gì: Một câu mô tả trong hồ sơ nghiệm thu nói hơi quá về việc bài kiểm tra từng đỏ ở phiên bản cũ. Người dùng sản phẩm không bị ảnh hưởng.
+  Căn cứ: Rất nhẹ: chỉ là lời ghi chú trong hồ sơ, không ảnh hưởng dữ liệu hay người dùng, sửa lại bất cứ lúc nào.
+  file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml`
+  severity: low
+  Đề xuất: known-limits
+
+- **E3 không khai scripts/lib/ops-local.mjs trong paths, nên kết quả xanh của AC-3 có thể được mang sang khi đúng tệp từng làm nó đỏ bị đổi**
+  Người dùng thấy gì: Sau này nếu có người sửa lại đúng chỗ từng gây lỗi đếm số liệu vận hành, phép kiểm chạy chồng có thể không được chạy lại và vẫn báo xanh theo kết quả cũ. Lỗi cũ có thể lọt mà không ai thấy ngay.
+  Căn cứ: Mức vừa: không mất dữ liệu và còn một phép kiểm khác bắt được phần lớn lỗi đó, nhưng có thể che hồi quy; thêm đường dẫn vào danh sách kích hoạt rất rẻ.
+  file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml`
+  severity: medium
+  Đề xuất: known-limits
+
+- **E5 chạm DB lượt (db-thu.sh) nhưng không khai chay_rieng: true, trái luật đợt MSD (r4 · tệp đã đổi)**
   Người dùng thấy gì: Phép đo cuối của hàng này có thể chạy trên máy chính mà không xin khoá dùng chung, nên có thể chạy chồng với các phép đo khác trên cùng một cơ sở dữ liệu thử. Số đo có thể nhiễu hoặc đỏ giả, nhưng không làm sai dữ liệu thật.
   Căn cứ: Chỉ ảnh hưởng độ tin cậy của lượt chấm, không động tới dữ liệu hay người dùng, và chạy lại là hết; sửa sau rẻ nên ghi nhận rồi tiếp tục.
   file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml`
   severity: high
   Đề xuất: known-limits
 
-- **do-truoc-sua.sh ghi đè tệp đã theo dõi trong cây kho và dùng git checkout HEAD làm mất sửa chưa commit**
+- **do-truoc-sua.sh ghi đè tệp đã theo dõi trong cây kho và dùng git checkout HEAD làm mất sửa chưa commit (r4)**
   Người dùng thấy gì: Công cụ đo đối chứng có thể xoá lặng lẽ các sửa chưa lưu của người làm nếu chạy lúc họ đang sửa hai tệp mã liên quan. Người chấm có thể mất công việc dở dang.
   Căn cứ: Chỉ ảnh hưởng người vận hành khi chạy tay đúng lúc đang sửa dở, không chạm người dùng cuối; có thể tránh bằng cách chỉ chạy trên cây sạch nên ghi vào hạn chế đã biết.
   file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
   severity: medium
   Đề xuất: known-limits
 
-- **Lượt đẩy thật luôn đi bản có mốc, nên records24h có thêm đầu trên `<= mốc` mà getSourceFeedHealth của app không có**
+- **Lượt đẩy thật luôn đi bản có mốc, nên records24h có thêm đầu trên `<= mốc` mà getSourceFeedHealth của app không có (r4)**
   Người dùng thấy gì: Trong trường hợp hiếm đồng hồ máy lệch hoặc bản thu ghi đúng lúc đo, số bản thu 24 giờ trên cloud có thể lệch một ít so với trang vận hành trên máy. Chỉ là con số thống kê vận hành, không phải dữ liệu khách.
   Căn cứ: Lệch nhỏ, hiếm, chỉ ở số liệu vận hành nội bộ và tự khớp lại ở lượt đo sau; không mất hay lộ dữ liệu.
   file: `scripts/lib/ops-local.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **do-truoc-sua.sh xoá không báo các sửa chưa commit của hai tệp mã thật**
+- **do-truoc-sua.sh xoá không báo các sửa chưa commit của hai tệp mã thật (r4)**
   Người dùng thấy gì: Công cụ đo đối chứng có thể xoá không báo các sửa chưa lưu trên hai tệp mã thật, hoặc ghi rỗng tệp nếu lấy bản cũ thất bại. Người làm có thể mất việc dở.
   Căn cứ: Chỉ gây mất việc dở của người vận hành khi chạy tay đúng lúc đó, không chạm người dùng cuối; tránh được bằng cách chạy trên cây sạch.
   file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh`
@@ -92,4 +114,4 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: wont-fix
 
-⚠ Cụm ngoài vùng phủ: 3/4 lỗi rơi vào file không bộ đo nào phủ (_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml, _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/do-truoc-sua.sh) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+⚠ Cụm ngoài vùng phủ: 4/4 lỗi rơi vào file không bộ đo nào phủ (app/tests/s03-len-cong.test.tsx, _acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
