@@ -136,6 +136,12 @@ executors:
     s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
     s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
     s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
+    s01_gia_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-bat-gia-khoi-dat-phong.test.js"   # s01-bat-gia-khoi-dat-phong E1–E8 — 23 ca: hàm đọc giá, vòng thu với trang giả, collect() với trình duyệt giả; không DB, không mạng
+    s01_gia_doi_chieu: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/doi-chieu-0812.mjs"   # s01-bat-gia-khoi-dat-phong E11 — cách đọc mới với cách cũ trên bản thu thật 08/12 (chỉ máy thu; chỉ đọc)
+    s01_gia_dot_bien: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs"   # s01-bat-gia-khoi-dat-phong E9 — mười hai bản phá trên bản chép
+    s01_gia_do_truoc: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/do-truoc.mjs"   # s01-bat-gia-khoi-dat-phong E10 — mã cũ + test mới: 21 đỏ, 2 xanh; mã mới 23/23
+    s01_gia_pham_vi: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs"   # s01-bat-gia-khoi-dat-phong E12 — tệp đổi trong ranh giới
+    s01_gia_collector: "cd collector && npm run check && npm test"   # s01-bat-gia-khoi-dat-phong E13 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng

@@ -10568,6 +10568,27 @@
         "pipeline/scripts/weekly-collect.sh"
       ],
       "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
+    },
+    {
+      "ma": "s01-bat-gia-khoi-dat-phong",
+      "slug": "s01-bat-gia-khoi-dat-phong",
+      "dot": "s01-bat-gia-2112",
+      "nhom": "collector",
+      "phu": [
+        "s01-bat-gia-khoi-dat-phong"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "Bộ thu chi tiết S01 đọc giá từ phản hồi khối đặt phòng (nơi duy nhất trên trang còn mang giá từ 13/12/2026), vẫn đọc được phản hồi cũ còn mang giá, không lấy giá của căn tương tự, đếm riêng căn không có giá và không thêm thời gian chờ khi phản hồi tới",
+      "bat_khi": "Bốn ca của lời giao: có phản hồi giá mới; chỉ có phản hồi cũ mang giá; phản hồi giá tới sau khi đã cuộn xong; không có giá nào thì để trống và đếm riêng, không lấy giá của căn tương tự. Đo đỏ trước xanh sau trên mã cũ; cách đọc mới đọc lại giống cách cũ trên 100 item của bản thu 08/12 (62 có giá); mười hai bản phá đều bị bắt",
+      "vi_sao": "Lời giao claudedp-2112-28 (LL, 21/12, nấc 0b): từ 13/12 trang căn không còn mang giá ở phản hồi các phần của trang — 40 bản chi tiết 13/12–20/12 có 108 item, 0 item có giá; giá nằm ở phản hồi khối đặt phòng (chẩn đoán claudedp-2112-25). Mã = slug theo dạng máy thêm của scripts/lo-trinh.mjs --them-hang; LL cấp mã ZC khi tích hợp nếu cần.",
+      "vung": [
+        "collector/src/collectors/airbnb-listing.ts",
+        "collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts"
+      ],
+      "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-22. Khuôn item và DATA-CONTRACT giữ nguyên (HỎI s02-2112-2 về việc thêm một khoá payload chưa có trả lời). Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
     }
   ],
   "chan_troi": [

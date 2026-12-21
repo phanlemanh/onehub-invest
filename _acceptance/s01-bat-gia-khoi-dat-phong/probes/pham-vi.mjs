@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+// pham-vi.mjs — s01-bat-gia-khoi-dat-phong AC-12: tệp đổi so với điểm chung origin/main nằm trong ranh giới của lời giao
+// (chỉ bộ thu chi tiết S01, tệp test mới, bốn fixture, thư mục hồ sơ, dòng executor của hồ sơ, hàng nối hồ sơ trong tệp
+// lộ trình và hai tệp máy sinh từ hồ sơ); không migration, không DATA-CONTRACT (trừ khi điều phối đã trả lời HỎI — khi
+// ấy DOI_HOP_DONG = true và chỉ được thêm dòng), không plist/launchd, không checkpoint, không bản thu, không DB.
+// Bộ thu giữ nguyên nhịp, số trang, tham số ngày; khuôn item của lượt thu giữ nguyên.
+// Tự kiểm: năm tệp giả ngoài ranh giới phải bị coi là ngoài phạm vi.
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SLUG = "s01-bat-gia-khoi-dat-phong";
+const TEN = ["air", "bnb"].join(""); // tên nguồn thật không viết nguyên văn trong tệp này
+/** HỎI s02-2112-2: thêm một khoá `payload.pdpBookIt` vào bản ghi chi tiết. false = chưa có lời trả lời → khuôn item
+ *  giữ nguyên, DATA-CONTRACT không đổi. */
+const DOI_HOP_DONG = false;
+const KHOA_MOI = "pdpBookIt";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const base = git("merge-base", "HEAD", "origin/main").trim();
+const BO_THU = `collector/src/collectors/${TEN}-listing.ts`;
+const TEP_TEST = "collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts";
+const FIXTURE = [
+  "collector/src/test/fixtures/s01-khoi-dat-phong-gia.json",
+  "collector/src/test/fixtures/s01-pdp-gia-cu.json",
+  "collector/src/test/fixtures/s01-pdp-khong-gia.json",
+  "collector/src/test/fixtures/s01-can-tuong-tu-gia.json",
+];
+const CHO_PHEP = [
+  new RegExp(`^${BO_THU.replaceAll(".", "\\.")}$`, "u"),
+  new RegExp(`^${TEP_TEST.replaceAll(".", "\\.")}$`, "u"),
+  ...FIXTURE.map((f) => new RegExp(`^${f.replaceAll(".", "\\.")}$`, "u")),
+  new RegExp(`^_acceptance/${SLUG}/`, "u"),
+  /^_acceptance\/config\.yaml$/u,
+  /^docs\/plan\/lo-trinh\.json$/u,
+  /^LO-TRINH\.html$/u,
+  /^PRODUCT-MAP\.md$/u,
+  ...(DOI_HOP_DONG ? [/^collector\/docs\/DATA-CONTRACT\.md$/u] : []),
+];
+const hopLe = (f) => CHO_PHEP.some((r) => r.test(f));
+let loi = 0;
+const doc = (p) => readFileSync(resolve(ROOT, p), "utf8");
+const cu = (p) => git("show", `${base}:${p}`);
+const dongDoi = (p) => git("diff", base, "--", p).split("\n").filter((l) => /^[+-](?![+-])/.test(l));
+const layKhoi = (s, tu, den) => {
+  const i = s.indexOf(tu);
+  if (i < 0) return null;
+  const j = s.indexOf(den, i);
+  return j < 0 ? null : s.slice(i, j + den.length);
+};
+
+console.log(`điểm chung với origin/main: ${base.slice(0, 9)} · hợp đồng đổi: ${DOI_HOP_DONG ? "có (được trả lời HỎI)" : "không"}`);
+
+// ---- 1. danh sách tệp đổi (đã commit, chưa commit, và tệp mới chưa được theo dõi) ----
+const doi = [
+  ...new Set([
+    ...git("diff", "--name-only", base, "HEAD").split("\n"),
+    ...git("diff", "--name-only", "HEAD").split("\n"),
+    ...git("ls-files", "--others", "--exclude-standard").split("\n"),
+  ]),
+].filter(Boolean);
+for (const f of doi) {
+  if (hopLe(f)) console.log(`ok ${f}`);
+  else {
+    console.log(`NGOAI PHAM VI ${f.replaceAll(TEN, "S01")}`);
+    loi++;
+  }
+}
+for (const f of [BO_THU, TEP_TEST, ...FIXTURE, "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md"]) {
+  if (!doi.includes(f)) {
+    console.log(`THIẾU TỆP ĐỔI ${f.replaceAll(TEN, "S01")}`);
+    loi++;
+  }
+}
+
+// ---- 2. bộ thu: nhịp, số trang, tham số ngày giữ nguyên; khuôn item giữ nguyên ----
+const moi = doc(BO_THU);
+const banCu = cu(BO_THU);
+const GIU_DONG = [
+  "const defaultCi = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);",
+  "const defaultCo = new Date(Date.now() + 32 * 864e5).toISOString().slice(0, 10);",
+  "const url = `https://www.",
+  "await page.goto(url, { waitUntil: \"domcontentloaded\", timeout: NAV_TIMEOUT });",
+  "const NAV_TIMEOUT = 45_000;",
+  "requestsPerSecond: 0.35,",
+  "const DEFAULT_BATCH = 25;",
+  "await rateLimit.take();",
+  ".waitForResponse((r) => r.url().includes(\"StaysPdpSections\"), { timeout: 20_000 })",
+  ".waitForResponse((r) => isCalendarResponseUrl(r.url()), { timeout: 25_000 })",
+  "chromium.launch({ channel: \"chrome\", headless: false })",
+];
+const dem = (s, x) => s.split(x).length - 1;
+const lechGiu = GIU_DONG.filter((x) => dem(moi, x) !== dem(banCu, x));
+const soLanGoi = (s) => dem(s, "await load(");
+const itemMoi = layKhoi(moi, "const listingItem = (", "\n});\n");
+const itemCu = layKhoi(banCu, "const listingItem = (", "\n});\n");
+const khuonDung = DOI_HOP_DONG
+  ? itemMoi !== null && itemMoi === itemCu.replace("      calendar: r.cal,\n", `      calendar: r.cal,\n      ${KHOA_MOI}: r.bookIt,\n`)
+  : itemMoi !== null && itemMoi === itemCu;
+if (lechGiu.length === 0 && soLanGoi(moi) === soLanGoi(banCu))
+  console.log(`bộ thu giữ ${GIU_DONG.length} dòng nhịp/số trang/tham số ngày và ${soLanGoi(moi)} chỗ nạp trang như bản cũ`);
+else {
+  console.log(`BỘ THU ĐỔI NHỊP, SỐ TRANG HAY THAM SÁU NGÀY (${lechGiu.length} dòng lệch; chỗ nạp trang ${soLanGoi(banCu)} → ${soLanGoi(moi)})`);
+  loi++;
+}
+if (khuonDung) console.log( DOI_HOP_DONG ? `khuôn item: chỉ thêm đúng một khoá payload.${KHOA_MOI}` : "khuôn item giữ nguyên như bản cũ (không thêm khoá nào)");
+else {
+  console.log(`KHUÔN ITEM ĐỔI (${DOI_HOP_DONG ? "không phải chỉ thêm một khoá" : "không được đổi khi chưa có lời trả lời HỎI"})`);
+  loi++;
+}
+if (DOI_HOP_DONG) {
+  const d = dongDoi("collector/docs/DATA-CONTRACT.md");
+  if (d.length && d.every((l) => l.startsWith("+")) && d.some((l) => l.includes(KHOA_MOI)))
+    console.log(`DATA-CONTRACT: chỉ thêm ${d.length} dòng, nêu khoá ${KHOA_MOI}`);
+  else {
+    console.log("DATA-CONTRACT ĐỔI SAI (có dòng bị bỏ, hoặc không nêu khoá mới)");
+    loi++;
+  }
+} else if (doi.includes("collector/docs/DATA-CONTRACT.md")) {
+  console.log("DATA-CONTRACT ĐỔI KHI CHƯA CÓ LỜI TRẢ LỜI HỎI");
+  loi++;
+} else console.log("DATA-CONTRACT không đổi");
+
+// ---- 3. fixture: JSON hợp lệ, không mã phiên/thông tin căn khác, không tên nguồn ----
+const NHAY_CAM = /logging|trace|session|token|cookie|host|RGVtYW5k|U2VydGlv|http|airdna|airbnb/iu;
+let fixtureOk = 0;
+for (const f of FIXTURE) {
+  if (!existsSync(resolve(ROOT, f))) continue;
+  const s = doc(f);
+  let hop = false;
+  try {
+    const j = JSON.parse(s);
+    // Thân của một phản hồi API: có data.node hoặc data.presentation; chỉ giữ phần đã rút gọn.
+    hop = Boolean(j?.data?.node || j?.data?.presentation);
+    if (f.endsWith("can-tuong-tu-gia.json")) hop = hop && j.data.node.pdpPresentation.similarListings.every((x) => Object.keys(x).length === 2 && "__typename" in x && "price" in x);
+    else hop = hop && !/similar/iu.test(s);
+  } catch {
+    hop = false;
+  }
+  const lot = [...new Set(s.match(NHAY_CAM) ?? [])];
+  if (hop && lot.length === 0) fixtureOk++;
+  else {
+    console.log(`FIXTURE SAI ${f}${lot.length ? ` (còn chuỗi nhạy cảm: ${lot.join(", ")})` : ""}`);
+    loi++;
+  }
+}
+if (fixtureOk === FIXTURE.length) console.log(`bốn fixture: JSON hợp lệ, đã rút gọn, không mã phiên, không thông tin căn khác, không tên nguồn`);
+
+// ---- 4. tệp test: tên nguồn thật chỉ ở đường dẫn import và tên đối tượng bộ thu ----
+const test = doc(TEP_TEST);
+const conLai = test.replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "");
+if (!new RegExp(TEN, "iu").test(conLai)) console.log("tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu");
+else {
+  console.log("TỆP TEST CHÉP TÊN NGUỒN");
+  loi++;
+}
+
+// ---- 5. _acceptance/config.yaml: chỉ được thêm dòng executor của hồ sơ này ----
+const cfg = dongDoi("_acceptance/config.yaml");
+if (cfg.length && !cfg.every((l) => /^\+\s+s01_gia_[a-z_]+: "/u.test(l))) {
+  console.log("CONFIG ĐỔI NGOÀI DÒNG EXECUTOR CỦA HỒ SƠ");
+  loi++;
+} else console.log(`_acceptance/config.yaml: ${cfg.length ? `chỉ thêm ${cfg.length} dòng executor s01_gia_*` : "không đổi"}`);
+
+// ---- 6. docs/plan/lo-trinh.json: chỉ thêm đúng một hàng, mang slug của hồ sơ ----
+const dongLoTrinh = dongDoi("docs/plan/lo-trinh.json");
+const hang = JSON.parse(doc("docs/plan/lo-trinh.json")).hang.filter((h) => h && h.slug === SLUG);
+const soTieuChi = (doc(`_acceptance/${SLUG}/contract.md`).match(/^- AC-\d+:/gmu) ?? []).length;
+const hangDung = dongLoTrinh.length > 0 && dongLoTrinh.every((l) => l.startsWith("+")) && hang.length === 1 && hang[0].hang === "T2" && hang[0].tieu_chi === soTieuChi;
+if (hangDung) console.log(`lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, ${soTieuChi} tiêu chí bằng hợp đồng`);
+else {
+  console.log(`LỘ TRÌNH SAI (${hang.length} hàng mang slug; ${dongLoTrinh.filter((l) => l.startsWith("-")).length} dòng bị bỏ)`);
+  loi++;
+}
+
+// ---- tự kiểm ----
+const ngoai = ["db/migrations/999_gia.sql", `collector/src/collectors/${TEN}-discovery.ts`, "pipeline/scripts/weekly-collect.sh", "docs/ROADMAP.md", "collector/docs/DATA-CONTRACT.md"];
+const bat = ngoai.filter((f) => !hopLe(f));
+const kiemDung = DOI_HOP_DONG ? bat.length === ngoai.length - 1 : bat.length === ngoai.length;
+console.log(`tự kiểm: ${ngoai.length} tệp giả ngoài ranh giới → ${kiemDung ? `${bat.length} bị từ chối (đúng${DOI_HOP_DONG ? "; DATA-CONTRACT được phép vì đã có lời trả lời" : ""})` : "lọt (hỏng)"}`);
+if (!kiemDung) {
+  console.log("TỰ KIỂM HỎNG");
+  loi++;
+}
+console.log(loi ? `PHAM-VI ĐỎ (${loi})` : "PHAM-VI OK");
+process.exit(loi ? 1 : 0);

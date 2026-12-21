@@ -1,0 +1,96 @@
+schema_version: 1
+slug: s01-bat-gia-khoi-dat-phong
+# map AC → eval. Lệnh là config: ref (_acceptance/config.yaml, executors.test.s01_gia_*).
+# E11 đọc bản thô thật của máy thu (bản chi tiết 08/12/2026) nên chỉ chạy ở máy thu; mọi ca khác dùng trình duyệt giả, không mạng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "exit 0; '✔ readPrice: có phản hồi khối đặt phòng mang giá → đọc giá của căn, nguồn bookIt'; '✔ readPrice: cả hai phản hồi đều có giá → giá của phản hồi khối đặt phòng thắng'; '✔ collectBatch: ca 1 — có phản hồi giá mới → item có giá, hasPrice 1, nguồn «khối đặt phòng» 1, không nạp lại'; 'ℹ pass 23', 'ℹ fail 0'; should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ readPrice: chỉ có phản hồi cũ (pdpSections bản 08/12) mang giá → vẫn đọc được, nguồn pdpSections'; '✔ readPrice: phản hồi mới không có giá (rỗng, hỏng, không phải JSON) mà phản hồi cũ có giá → lấy giá cũ'; '✔ collectBatch: ca 2 — chỉ phản hồi cũ mang giá → item có giá như trước, không nạp lại (ca giữ hành vi cũ)'; '✔ collectBatch: ca 2 — số đo nguồn ghi «phản hồi trang» 1, «khối đặt phòng» 0, log nêu nguồn pdpSections'; should-NOT-fire: phản hồi cũ còn mang giá mà item không có giá thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ collect (trang giả): ca 3 — phản hồi khối đặt phòng tới SAU khi đã cuộn vẫn bắt được; lời chờ đặt trước goto'; '✔ collect (trang giả): phản hồi khối đặt phòng không tới → để trống, ghi chú «không có giá: 1», không treo'; should-NOT-fire: lời chờ đặt sau goto, phản hồi tới sau khi cuộn mà không bắt được, hoặc lượt treo thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ readPrice: ca 4 — không có giá nào, danh sách căn tương tự có giá → null, không lấy giá căn tương tự'; '✔ readPrice: nhánh căn tương tự đứng trước khối giá → vẫn lấy đúng giá của căn'; '✔ collectBatch: ca 4 — không có giá nào → item vẫn được ghi, hasPrice false, log ghi «price=—» (ca giữ hành vi cũ)'; '✔ collectBatch: ca 4 — không có giá nào, lịch không có cửa sổ → đếm riêng noPrice 1, không trộn vào số thử lại'; '✔ collectBatch: ca 4 — danh sách căn tương tự có giá mà không có giá nào → item vẫn trống, hasPrice 0, noPrice 1'; should-NOT-fire: giá căn tương tự vào item hoặc vào log, hoặc căn không giá bị bỏ khỏi item, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ collectBatch: ca 4 — không có giá, lịch có cửa sổ → nạp lại một lần theo cửa sổ; lần hai có phản hồi giá mới thì lấy'; '✔ collectBatch: ca 4 — nạp lại vẫn không có giá → trống, noPrice 1, priceRetried 1, vẫn ghi một item'; '✔ collectBatch (tệp ID): trang trống lần đầu, nạp lại có phản hồi khối đặt phòng → đọc được giá sau lần nạp lại'; should-NOT-fire: trang lần hai có giá mà không đọc được, hoặc nạp lại quá một lần, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ collectBatch (tệp ID): trang chỉ có phản hồi khối đặt phòng → còn sống, không nạp lại, có giá'; should-NOT-fire: trang ấy xếp vào «trống» hay nạp lại thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ collect (trang giả): thời gian chờ — phản hồi khối đặt phòng tới trước lịch thì collect trở về sau lịch; tới sau cùng thì chờ nó'; số đo thật của thứ tự tới lấy từ bản ghi 21/12 (claudedp-2112-25): khối đặt phòng +2,46 giây, lịch +3,26 giây; should-NOT-fire: trang trở về trước phản hồi cuối, hoặc kéo dài thêm sau phản hồi cuối, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.s01_gia_test
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "cùng lệnh E1: '✔ collectBatch: ba căn ba nguồn giá → khối đặt phòng 1, phản hồi trang 1, không có giá 1; tổng bằng hasPrice và alive' (ca này khẳng định priceFromBookIt + priceFromSections = hasPrice và noPrice + hasPrice = alive); dòng log kèm nguồn được khẳng định trong ca 1, ca 2 và ca 3; should-NOT-fire: tổng lệch, hoặc log không nêu nguồn, thì ca đỏ ('✖')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.test.s01_gia_dot_bien
+    paths: [collector/src/collectors/airbnb-listing.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs]
+    expected: "exit 0; 'bản thật: 23/23 xanh'; mười hai dòng 'BẮT <tên bản phá>: đỏ đúng' — bo-loi-cho-khoi-dat-phong · dat-loi-cho-sau-khi-cuon · lay-gia-can-tuong-tu · uu-tien-phan-hoi-cu · khong-dem-rieng-khong-gia · nguon-chua-tinh-khoi-dat-phong · quen-doc-sau-nap-lai-trang-trong · quen-doc-lan-hai-cua-so · bo-ghi-chu-nguon-gia · log-khong-noi-nguon-gia · nhan-moi-chuoi-la-gia · khong-cho-khoi-dat-phong-khi-toi-sau-cung; cuối 'DOT-BIEN-GIA OK (12 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY CHỖ PHÁ', 'BẢN THẬT ĐỎ', 'KHÔNG BIÊN DỊCH'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.test.s01_gia_do_truoc
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/do-truoc.mjs]
+    expected: "exit 0; 'đạt: mã cũ: đúng 21 ca đỏ, mỗi ca đỏ là một ca của hành vi mới'; 'đạt: mã cũ: đúng 2 ca xanh, đều là ca giữ hành vi cũ'; 'đạt: mã mới: 23/23 xanh'; cuối 'DO-TRUOC OK'; ở phần liệt kê lý do, dòng «collectBatch: ca 4 — danh sách căn tương tự có giá» đỏ với «giá của căn tương tự không được tính là giá của căn»; should-NOT-fire: 'ĐỎ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.test.s01_gia_doi_chieu
+    paths: [collector/src/collectors/airbnb-listing.ts, _acceptance/s01-bat-gia-khoi-dat-phong/probes/doi-chieu-0812.mjs]
+    expected: "exit 0; 'bản thô: 100 item · cờ meta.hasPrice lúc thu: 62'; 'đạt: mọi item: giá đọc bằng cách mới bằng giá đọc bằng cách cũ (hoặc cùng rỗng) — 100 item so sánh, 0 item lệch'; 'đạt: item có cờ meta.hasPrice lúc thu: cả hai cách đều đọc lại được giá; item không có cờ: cả hai đều rỗng'; 'đạt: nguồn của giá ở bản này là pdpSections; không item nào bị gán nhầm nguồn bookIt'; 'đạt: chỉ đọc: thư mục bản thô không đổi sau phép đo (tên, cỡ, mtime từng tệp)'; cuối 'DOI-CHIEU-0812 OK'; should-NOT-fire: 'ĐỎ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.test.s01_gia_pham_vi
+    paths: [_acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs]
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'bộ thu giữ 11 dòng nhịp/số trang/tham số ngày và 3 chỗ nạp trang như bản cũ'; 'khuôn item giữ nguyên như bản cũ (không thêm khoá nào)'; 'DATA-CONTRACT không đổi'; 'bốn fixture: JSON hợp lệ, đã rút gọn, không mã phiên, không thông tin căn khác, không tên nguồn'; 'tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_gia_*'; 'lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 11 tiêu chí bằng hợp đồng'; 'tự kiểm: 5 tệp giả ngoài ranh giới → 5 bị từ chối (đúng)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'BỘ THU ĐỔI NHỊP', 'KHUÔN ITEM ĐỔI', 'DATA-CONTRACT ĐỔI', 'FIXTURE SAI', 'CONFIG ĐỔI NGOÀI', 'LỘ TRÌNH SAI', 'TỆP TEST CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-11
+    executor: test
+    cmd: config:executors.test.s01_gia_collector
+    paths: [collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts]
+    expected: "exit 0; 'ℹ fail 0'; số ca 'ℹ tests' từ 328 trở lên (vòng trước đo 305 trên 513591be1; vòng này thêm 23); should-NOT-fire: '✖'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

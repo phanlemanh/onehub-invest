@@ -1,0 +1,27 @@
+{
+ "data": {
+  "node": {
+   "__typename": "DemandStayListing",
+   "pdpPresentation": {
+    "similarListings": [
+     {
+      "__typename": "StaysPdpSimilarListing",
+      "price": "2.000.000 ₫"
+     },
+     {
+      "__typename": "StaysPdpSimilarListing",
+      "price": "2.980.000 ₫"
+     },
+     {
+      "__typename": "StaysPdpSimilarListing",
+      "price": "2.041.200 ₫"
+     },
+     {
+      "__typename": "StaysPdpSimilarListing",
+      "price": "1.591.058 ₫"
+     }
+    ]
+   }
+  }
+ }
+}
