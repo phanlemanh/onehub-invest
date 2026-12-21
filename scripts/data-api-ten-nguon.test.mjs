@@ -122,7 +122,7 @@ describe("PB5 data-api-don-ten-nguon", () => {
   // đang kiểm — rút từ tệp thì cấy bảng lạ vào tệp, hai vế cùng có và ca vẫn xanh. Tên đã che như MONG.macDinh. Hàng nào
   // thêm bảng/view vào lược đồ mẫu thì thêm đúng dòng ấy vào mốc cùng PR (41 phần tử lúc ghim 29/11: 36 bảng + 2 view của
   // schema.sql + 3 đối tượng PostGIS; 45 từ PB13 30/11: thêm bốn bảng khách API; 46 từ PB31 13/12: thêm bảng dấu bản mẫu
-  // data_api_dataset); 53 từ DN4 16/12: thêm bảy view bản chiếu danh bạ và hồ sơ dự án công khai).
+  // data_api_dataset); 53 từ DN4 16/12: thêm bảy view bản chiếu danh bạ và hồ sơ dự án công khai); 54 từ PB41 21/12: thêm bảng registry_projects.
   const MOC_DOI_TUONG = [
     "BASE TABLE api_agreements", "BASE TABLE api_clients", "BASE TABLE api_keys", "BASE TABLE api_usage_daily", // PB13
     "BASE TABLE area_breakdowns", "BASE TABLE area_sources", "BASE TABLE areas", "BASE TABLE asset_nodes", "BASE TABLE buildings",
@@ -138,6 +138,7 @@ describe("PB5 data-api-don-ten-nguon", () => {
     "VIEW geography_columns", "VIEW geometry_columns", "VIEW offer_building", "VIEW v_ruler_p2",
     "VIEW project_public_profiles", "VIEW registry_building_listing_counts", "VIEW registry_building_names", // DN4
     "VIEW registry_buildings", "VIEW registry_code_hashes", "VIEW registry_units", "VIEW v_toa_l4", // DN4
+    "BASE TABLE registry_projects", // PB41
   ];
   /** So danh sách bảng/view của một DB mẫu (đã che) với mốc — MỘT hàm cho ca cây thật và mọi ca phá. */
   const lechMoc = (doiTuong) => ({
@@ -222,7 +223,7 @@ describe("PB5 data-api-don-ten-nguon", () => {
       ...macDinh.filter((d) => !MONG.macDinh.includes(d) && !bangPb2.has(d.split(".")[0])).map((d) => `thêm ngoài khúc PB2 ${d}`),
     ];
     test("cây thật: cùng danh sách bảng/view với mốc PB21, cùng lỗi có sẵn, cùng mặc định cột, source_registry đúng ánh xạ", { skip: URL ? false : "thiếu DATABASE_URL (ngoài CI)" }, async () => {
-      assert.equal(MOC_DOI_TUONG.length, 53, "PB21 mốc không đủ 53 phần tử");
+      assert.equal(MOC_DOI_TUONG.length, 54, "PB21 mốc không đủ 54 phần tử");
       const bangPb2 = bangKhucPb2(readFileSync(path.join(REPO, SCHEMA), "utf8"));
       assert.ok(bangPb2.size > 0, "không rút được bảng khúc PB2 từ schema.sql — bộ rút hỏng");
       const r = await dung(path.join(REPO, "data-api"));

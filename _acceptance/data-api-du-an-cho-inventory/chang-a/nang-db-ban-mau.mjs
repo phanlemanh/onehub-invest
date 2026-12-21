@@ -31,8 +31,16 @@ export function napPg() {
   throw new Error("thiếu data-api/node_modules/pg — chạy `npm ci` trong data-api");
 }
 
-/** Khúc view danh bạ (DN4) và hai ràng buộc UPI, đọc từ schema.sql chứ không chép lại ở đây. */
-export function rutLuocDo(sql) {
+/** Khúc mang tiêu đề `dau`, tới tiêu đề kế hay hết tệp. */
+function khucCua(sql, dau, ten) {
+  const i = sql.indexOf(dau);
+  if (i < 0) throw new Error(`${ten} không có khúc «${dau}»`);
+  const j = sql.indexOf("\n-- ═════ ", i + 1);
+  return sql.slice(i, j < 0 ? undefined : j);
+}
+
+/** Khúc view danh bạ (DN4), sổ dự án (PB41: bảng và ba dòng mẫu) và hai ràng buộc UPI, đọc từ nguồn chứ không chép lại ở đây. */
+export function rutLuocDo(sql, seed) {
   const dau = sql.indexOf("-- ═════ DN4 (danh-ba-len-cloud)");
   const cuoi = sql.indexOf("\n-- ═════ ", dau + 1);
   if (dau < 0 || cuoi < 0) throw new Error("schema.sql không có khúc DN4");
@@ -44,7 +52,9 @@ export function rutLuocDo(sql) {
     return { ten, dinhNghia: m[1] };
   });
   if (view.length !== 7) throw new Error(`khúc DN4 có ${view.length} view, chờ 7 — đọc lại schema.sql trước khi chạy`);
-  return { khuc, view, rb };
+  const so = khucCua(sql, "-- ═════ PB41 sổ dự án", "schema.sql");
+  const dongSo = khucCua(seed, "-- ═════ PB41 sổ dự án mẫu", "seed.sql").replace(/^[ \t]*(BEGIN|COMMIT)[ \t]*;[ \t]*$/gim, "");
+  return { khuc, view, rb, so, dongSo };
 }
 
 async function dem(c) {
@@ -66,7 +76,7 @@ export async function chay(c, { che, luocDo, log = console.log }) {
     log("không phải DB mẫu (dấu data_api_dataset khác đúng một dòng «test») — không ghi gì");
     return 3;
   }
-  const { khuc, view, rb } = luocDo;
+  const { khuc, view, rb, so, dongSo } = luocDo;
   const truoc = await dem(c);
   const coView = async () =>
     (await c.query("SELECT count(*)::int AS n FROM pg_views WHERE schemaname = 'public' AND viewname = ANY($1)", [view])).rows[0].n;
@@ -85,8 +95,10 @@ export async function chay(c, { che, luocDo, log = console.log }) {
       [tu, sang],
     );
     for (const x of rb) await c.query(`ALTER TABLE buildings ADD CONSTRAINT ${x.ten} ${x.dinhNghia.replaceAll(MOI, sang)}`);
-    if (che === "lui") await c.query(`DROP VIEW IF EXISTS ${view.join(", ")}`);
-    else await c.query(khuc);
+    if (che === "lui") {
+      await c.query(`DROP VIEW IF EXISTS ${view.join(", ")}`);
+      await c.query("DROP TABLE IF EXISTS registry_projects");
+    } else for (const x of [khuc, so, dongSo]) await c.query(x);
 
     const sau = await dem(c);
     const lech = [];
@@ -100,6 +112,7 @@ export async function chay(c, { che, luocDo, log = console.log }) {
       const r = (await c.query("SELECT (SELECT count(*)::int FROM registry_buildings) AS toa, (SELECT count(*)::int FROM registry_units) AS can")).rows[0];
       can("registry_buildings", r.toa, 1);
       can("registry_units", r.can, 1);
+      can("registry_projects", (await c.query("SELECT count(*)::int AS n FROM registry_projects")).rows[0].n, 3);
     }
     if (lech.length) throw new Error(`phép kiểm lệch — ${lech.join(" · ")}`);
     await c.query("COMMIT");
@@ -118,7 +131,7 @@ async function main() {
   if (la.length || a.length > 1) return console.error("nang-db-ban-mau: dùng [--ghi | --lui]"), 2;
   const url = process.env.BAN_MAU_DATABASE_URL;
   if (!url) return console.error("nang-db-ban-mau: thiếu BAN_MAU_DATABASE_URL"), 2;
-  const luocDo = rutLuocDo(readFileSync(path.join(GOC, "data-api/db/schema.sql"), "utf8"));
+  const luocDo = rutLuocDo(...["db/schema.sql", "seed.sql"].map((t) => readFileSync(path.join(GOC, "data-api", t), "utf8")));
   const pg = napPg();
   const c = new pg.Client({ connectionString: url });
   try {

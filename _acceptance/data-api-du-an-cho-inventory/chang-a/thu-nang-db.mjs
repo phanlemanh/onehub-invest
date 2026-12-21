@@ -35,7 +35,9 @@ async function dung(ten, doc) {
 async function anh(c) {
   const q = async (s) => (await c.query(s)).rows.map((r) => JSON.stringify(r)).sort();
   const co = (await c.query("SELECT to_regclass('public.registry_buildings') IS NOT NULL AS co")).rows[0].co;
+  const coSo = (await c.query("SELECT to_regclass('public.registry_projects') IS NOT NULL AS co")).rows[0].co;
   return {
+    duAn: coSo ? await q("SELECT * FROM registry_projects") : [],
     rangBuoc: await q("SELECT conname, pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conrelid = 'buildings'::regclass"),
     view: await q("SELECT viewname, definition FROM pg_views WHERE schemaname = 'public'"),
     toa: await q("SELECT building_key, status, region_node_id, upi, iso_region, catalog_tier FROM buildings"),
@@ -48,7 +50,7 @@ async function anh(c) {
   };
 }
 
-const luocDo = rutLuocDo(nay("db/schema.sql"));
+const luocDo = rutLuocDo(nay("db/schema.sql"), nay("seed.sql"));
 const im = { luocDo, log: () => {} };
 const a = await dung("pb41a_cu", cu);
 const b = await dung("pb41a_moi", nay);

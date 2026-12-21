@@ -105,7 +105,8 @@ Cùng lệnh ấy đo luôn các đường toà bằng `do-danh-ba-cloud.mjs`: �
 ## A3 — Nâng DB bản mẫu
 
 Lệnh dựng có sẵn không làm được: DB đã mang dấu mẫu thì nó không ghi lại. Xoá DB dựng mới thì mất khoá thử đã cấp. Vì vậy có lệnh
-nâng riêng: đổi tiền tố mã nhà ở hai dòng mẫu, thêm bảy view danh bạ, trong một giao dịch, giữ nguyên bốn bảng khách.
+nâng riêng: đổi tiền tố mã nhà ở hai dòng mẫu, thêm bảy view danh bạ và bảng sổ dự án (ba dòng mẫu, để chặng B khỏi nâng
+lần nữa), trong một giao dịch, giữ nguyên bốn bảng khách.
 
 **Chưa chạy thử.** Trước khi áp phải xanh trên M5 (cụm dùng một lần, không chạm cổng 5433):
 

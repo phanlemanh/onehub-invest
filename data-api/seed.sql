@@ -197,3 +197,13 @@ WHERE NOT EXISTS (SELECT 1 FROM field_assertions f WHERE f.subject_key = 'S03:pb
 -- Dấu DB mẫu (PB31): DB này là dữ liệu mẫu — chỉ bản DATA_API_ENVIRONMENT=test phục vụ nó, chỉ khoá thử vnre_test_… gọi được.
 INSERT INTO data_api_dataset (environment) VALUES ('test') ON CONFLICT DO NOTHING;
 COMMIT;
+
+-- ═════ PB41 sổ dự án mẫu: đủ ba trạng thái, giờ đổi cố định, để thử lọc updatedSince và mã đã gộp, đã ngừng (dữ liệu bịa) ═════
+BEGIN;
+INSERT INTO registry_projects (project_node_id, name, slug, alternate_names, iso_region, city, building_count, unit_count, catalog_tier,
+  status, merged_into, modified_at) VALUES
+  (900001, 'PB8 Dự án mẫu', 'pb8-du-an-mau', '{"Khu mẫu Hoàn Kiếm"}', 'VN-HN', 'Hà Nội', 1, 1, 'xac_minh', 'active', NULL, '2026-12-01T00:00:00Z'),
+  (900002, 'Dự án mẫu đã gộp', 'du-an-mau-da-gop', '{}', 'VN-HN', 'Hà Nội', 0, 0, 'xac_minh', 'merged', 900001, '2026-12-02T00:00:00Z'),
+  (900003, 'Dự án mẫu đã ngừng', 'du-an-mau-da-ngung', '{}', 'VN-HN', 'Hà Nội', 0, 0, 'xac_minh', 'retired', NULL, '2026-12-03T00:00:00Z')
+ON CONFLICT (project_node_id) DO NOTHING;
+COMMIT;

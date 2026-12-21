@@ -26,6 +26,13 @@ case "$CHE_DO" in
     node scripts/data-api-ten-nguon.mjs
     cd data-api
     NODE_THEM="--import tsx" chay_ca '^(PB41-tai-lieu/|PB27-|PB30-)' 18 test/openapi-tai-lieu.test.ts test/docs-tham-chieu.test.ts ;;
+  ban-mau)
+    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41g --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-mau trong; fi
+    cd data-api
+    NODE_THEM="--import tsx" chay_ca '^(PB41-ban-mau|PB38-AC-[1345] )' 5 test/ban-mau.test.ts
+    cd ..
+    chay_ca '.' 1 scripts/data-api-ten-nguon.test.mjs
+    node _acceptance/data-api-du-an-cho-inventory/chang-a/thu-nang-db.mjs ;;
   so-du-an-db)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41a --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-db trong; fi
     chay_ca '^PB41-so-du-an-db/' 10 pipeline/tests/so-du-an.itest.mjs ;;
