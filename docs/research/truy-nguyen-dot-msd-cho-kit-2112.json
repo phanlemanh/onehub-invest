@@ -2565,6 +2565,68 @@
   "rut": 2,
   "may-phu-hong": 1
  },
+ "bo_test_scripts": {
+  "ghi_chu": "Bổ sung tới 09:12Z, sau mốc chốt; không cộng vào phút theo nhóm.",
+  "lenh_chay_kho": "node scripts/suite-neu-doi.mjs --chay-scripts --ho-so <slug>",
+  "lan_goi_trong_dot": 0,
+  "dong_scripts_ci_cuoi_trong_kho": "2026-11-19T03:55:30Z",
+  "giay_cac_luot_da_ghi": [
+   93,
+   130.7,
+   53.4,
+   57.6,
+   87.3,
+   115.7,
+   113.1,
+   58.9
+  ],
+  "ca": [
+   {
+    "hang": "BT9",
+    "ca_do": [
+     "CKNG-1"
+    ],
+    "dong_co_tu": "2026-12-20T16:52Z",
+    "sau_luot_dat": true
+   },
+   {
+    "hang": "NG5",
+    "ca_do": [
+     "CKNG-1",
+     "S4V-AC-5"
+    ],
+    "dong_co_tu": "2026-12-20T19:29Z",
+    "sau_luot_dat": true
+   },
+   {
+    "hang": "NK2",
+    "ca_do": [
+     "DT-AC-7"
+    ],
+    "dong_co_tu": "2026-12-20T16:03Z",
+    "sau_luot_dat": true,
+    "uoc_ghim_lai_phut_cua_giam_sat": 170
+   },
+   {
+    "hang": "HT27",
+    "ca_do": [
+     "CKNG-1"
+    ],
+    "dong_co_tu": "2026-12-20T15:44Z",
+    "sau_luot_dat": false
+   }
+  ]
+ },
+ "thieu_cho": {
+  "su_kien_toi_moc": 31,
+  "nhip": 20,
+  "khi_s4_trong": 0,
+  "can_gb": 25.9,
+  "trong_gb": [
+   23.7,
+   25.6
+  ]
+ },
  "giam_sat": {
   "SendMessage": 160,
   "Bash": 496,

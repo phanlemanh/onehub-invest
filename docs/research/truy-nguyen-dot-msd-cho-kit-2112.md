@@ -1,12 +1,13 @@
 # Truy nguyên đợt MSD: thời gian mất vào đâu, và kit cần sửa gì
 
 Đợt Delivery Loop `msd-nam-vong`, kit 3.10.0, mở 20/12/2026 13:43Z. **Số chốt lúc 21/12/2026 08:22Z; đợt khi đó vẫn đang chạy.**
-Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
+Mục K9 có thêm sự việc sau mốc, tới 09:12Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
 
 ## Kết luận
 
 1. **59% thời gian chấm không cho kết quả dùng được.** 35 lượt chấm đã kết thúc tốn 3.482 phút; 2.059 phút là phí. Chỉ 2 lượt
-   tới được bước chờ người ký, và một trong hai (BT9) lên PR thì đỏ CI.
+   tới được bước chờ người ký (NG5, BT9), thêm NK2 sau mốc chốt. Cả ba vẫn còn ca đỏ trong bộ test `scripts/`, bộ mà CI chạy
+   còn lượt chấm thì không (K9).
 2. **Trần thời gian là chỗ mất lớn nhất: 12 lượt, 1.150 phút.** Bộ test `pipeline_that` cần 71–113 phút. Kit mặc định cắt ở
    30 phút; kho nâng lên 90 phút, vẫn dưới mức cần. Kit có sẵn số đo thời lượng nhưng không dùng để báo trước.
 3. **Sự cố 06:24Z ngày 21/12 gần như chắc chắn do một lệnh `pkill` của tác tử chấm.** Lệnh ấy trên macOS khớp vỏ lệnh nền của mọi
@@ -162,9 +163,9 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 | K4 | Tác tử chấm được tự gõ `pkill`, `kill` | 1 | 160 | lỗi kit |
 | K5 | Đỏ hạ tầng của test bị tính là lỗi của hàng | 4 lượt | 539 | thiếu ở kit; gốc lỗi ở kho |
 | K6 | Khoá luôn cấp 90′ dù đơn ghi ước dài hơn | 24 đơn | không đo được | lỗi kit |
-| K7 | Đơn không khai được «chỉ nhận máy chính» | 5 | 107 | lỗi kit |
+| K7 | Lệnh xin không đặt được «chỉ nhận máy chính» | 5 | 107 | lỗi kit |
 | K8 | Lượt BLOCKED dù suite xong, mã 0 | 1 | 141 | lỗi kit, lộ ra do K4 |
-| K9 | Kit không so suite được chấm với job CI | 1 PR | 1 vòng PR | kho khai thiếu; kit không cảnh báo |
+| K9 | Lượt chấm đạt nhưng bộ test CI vẫn đỏ | 3 trên 3 lượt đạt | hơn 130 đo được, thêm khoảng 170 ước | chủ yếu là kho; kit không cảnh báo |
 | K10 | Chẩn đoán và thông báo sai | nhiều | không đo được | lỗi kit |
 | K11 | Bộ phát lịch chết ở nhịp đầu do vòng nạp module | 1 | 1,3 | lỗi kit, đã tái hiện |
 | K12 | Tác tử chép sai `verified_commit` | 1 | sửa tay | lỗi kit |
@@ -243,9 +244,11 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 - **Đề nghị:** hạn = số lớn hơn giữa mặc định và ước của đơn, có trần do đợt đặt.
 - **Đo đã sửa:** đơn ước 200′ nhận hạn 200′; số đơn gia hạn giám sát phải trả lời gần 0.
 
-### K7. Đơn không khai được «chỉ nhận máy chính»
+### K7. Lệnh xin không đặt được «chỉ nhận máy chính»
 
-- **Bằng chứng:** `D/lich.mjs:31-35` đọc `khong_phu`, nhưng `D/ghi.mjs:104-116` và lệnh `xin` ở `D/dieu-phoi.mjs:437` không có cờ nào ghi trường ấy.
+- **Bằng chứng:** `D/lich.mjs:31-35` đọc `khong_phu`, nên đơn có chỗ khai. Nhưng `D/ghi.mjs:104-116` và lệnh `xin` ở `D/dieu-phoi.mjs:437`
+  không có cờ nào ghi trường ấy; trong kit chỉ `D/may-phu.mjs:396` tự đặt nó khi máy phụ hỏng. Dãy chỉ còn cách sửa tệp đơn sau khi xin, mà NG5 xin
+  lúc 19:29:50Z thì 19:29:54Z đã bị cấp khe phụ.
 - **Hậu quả:** NG5, BT9, HT27 nhận khe phụ rồi phải nhả ngay; giám sát sửa tay tệp đơn 5 lần. Một cờ đặt tay không ai gỡ làm HT27 chờ 125′
   (17:15–19:21Z).
 - **Đề nghị:** thêm `--chi-may-chinh "<lý do>"`, in lý do ở lệnh trạng thái và nhắc khi khe phụ trống mà đơn còn mang cờ.
@@ -257,23 +260,53 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 - **Đề nghị:** thiếu `__EXIT` thì đọc `may-phu-xong` cùng khe, slug, sha và mã lệnh. Hiện sự kiện chưa mang sha và lệnh
   (`D/may-phu.mjs:474`), nên phải thêm hai trường ấy trước.
 
-### K9. Chấm xong mà CI vẫn đỏ
+### K9. Chấm đạt mà bộ test CI vẫn đỏ
 
-- **Bằng chứng:** BT9 qua chấm rồi đỏ PR [813](https://github.com/phanlemanh/onehub-invest/pull/813) ở ca CKNG-1 trong bộ test `scripts/`.
-  `_acceptance/config.yaml:12` khai chín suite, không có `scripts`.
-- **Trường hợp thứ hai:** tác tử soát của HT27 nêu ở cả bốn lượt có bước soát rằng thay đổi làm đỏ một ca trong `scripts/`, mức cao, ngoài hợp đồng. Lượt
-  cuối ghi «vẫn chưa sửa». Kit không chạy lệnh kiểm và không chặn.
-- **Kết luận:** phần khai thiếu là của kho. Phần của kit là không nói ra khoảng trống.
-- **Đề nghị:** `s4-args` liệt kê lệnh test trong workflow CI không có trong `suite_keys`. Finding mức cao có nêu tên ca test thì chạy đúng ca ấy
-  trước khi kết luận.
+CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín suite cho lượt chấm, không có bộ này.
+
+| Hàng | Lúc lộ ra | Ca đỏ | Dòng gây đỏ có từ | Lượt chấm đầu tiên sau đó | Hậu quả |
+|---|---|---|---|---|---|
+| BT9 | sau lượt đạt (02:38Z), CI của PR [813](https://github.com/phanlemanh/onehub-invest/pull/813) | CKNG-1 | 20/12 16:52Z | 19:30Z | ghim lại từ khoảng 07:00Z, chưa xong lúc 09:12Z |
+| NG5 | sau lượt đạt (02:38Z), dãy tự chạy bộ `scripts/` lúc 06:30Z | CKNG-1, S4V-AC-5 | 20/12 19:29Z (CKNG-1) | 19:33Z | gộp vào vòng 4, vốn đã cần vì lỗi khác |
+| NK2 | sau mốc chốt: lượt 06:41Z đạt lúc 09:08Z, 13/13 eval | DT-AC-7 | 20/12 16:03Z | 16:36Z | phải sửa rồi ghim lại, giám sát ước 170′ |
+| HT27 | giữa lượt 04:27Z, giám sát soát nhánh; hàng chưa có lượt nào đạt | CKNG-1 | 20/12 15:44Z | 16:06Z | sửa giữa hai lượt, không thêm lượt chấm |
+
+- **Cả bốn dòng đều có trước lượt chấm kế tiếp của hàng.** Ba ca đỏ CKNG-1 và ca DT-AC-7 là phép quét chữ trong mã, đã có trên `main` từ
+  trước đợt. Chạy bộ `scripts/` một lần trước khi chấm là thấy. DT-AC-7 của NK2 đi qua sáu lượt chấm mà không ai thấy.
+- **Kho đã có lệnh chạy khô cho đúng việc này**: `node scripts/suite-neu-doi.mjs --chay-scripts --ho-so <slug>`, hồ sơ
+  `suite-scripts-vao-luot-cham` (17/11), làm sau ba PR đỏ cùng kiểu. Tám lượt chạy còn ghi trong kho mất 53–131 giây.
+- **Vì sao không dãy nào chạy.** Đo được:
+  - Trong nhật ký của mọi dãy và của giám sát từ lúc mở đợt không có lần gọi nào. Bảy nhánh không thêm dòng `scripts-ci` nào; dòng cuối cùng
+    trong kho là 19/11.
+  - Hợp đồng của hồ sơ giao «giám sát đưa lệnh vào LUAT.md». `LUAT.md` của đợt này và `docs/plan/dot/msd-nam-vong/LUAT-rieng.md` không nhắc tới
+    lệnh; `AGENTS.md`, skill và luật của kho cũng không. Chỉ bản thiết kế và kế hoạch của chính hồ sơ ấy nhắc.
+  - `LUAT-rieng.md:42` cấm chạy test chạm DB máy chính khi không giữ `s4`, còn lệnh này dựng DB trống trên đúng cụm ấy và được thiết kế để chạy
+    ngoài `s4`. Hai luật trái nhau.
+- **Suy ra:** lệnh bị rơi vì chỉ được nhớ bằng một dòng luật chép tay cho từng đợt, và đợt mới dựng `LUAT.md` từ mẫu. Không có chỗ nào ghi một dãy
+  biết lệnh mà chọn không chạy.
+- **Lần soát đầu tiên của đợt** là 06:30Z ngày 21/12, gần 15 giờ sau lượt chấm đầu. Sau đó GS và các dãy soát trên máy phụ, nơi bộ này đỏ sẵn
+  khoảng 50 ca vì môi trường, nên phải so với một danh sách nền dựng tay.
+- **Dấu hiệu kit đã có mà bỏ qua:** tác tử soát của HT27 nêu ở cả bốn lượt có bước soát rằng thay đổi làm đỏ ca VH2-AC-4 trong `scripts/`, mức cao, ngoài hợp
+  đồng. Lượt cuối ghi «vẫn chưa sửa». Kit không chạy ca ấy và không chặn.
+- **Việc của kho:** đưa bộ `scripts/` vào `suite_keys`, hoặc bắt buộc có dòng `scripts-ci` xanh ở đúng sha trước khi xin khoá. Chọn một, và gỡ chỗ
+  trái luật về DB.
+- **Đề nghị cho kit:** `s4-args` liệt kê lệnh test trong workflow CI không có trong `suite_keys`. Cho kho khai một lệnh «chạy trước khi xin khoá», và lệnh
+  `xin s4` từ chối khi chưa có kết quả xanh ở sha hiện tại. Finding mức cao nêu tên ca test thì chạy đúng ca ấy trước khi kết luận.
+- **Đo đã sửa:** số lượt đạt mà PR đỏ ở job test bằng 0.
 
 ### K10. Chẩn đoán và thông báo sai
 
 - **`mo-chip` cho phiên còn sống:** `D/tiep-tuc.mjs:120-160` chỉ coi phiên sống khi có nhịp gọi công cụ. DO2 lúc 07:21Z đang chờ khe bằng
   lệnh nền còn sống từ 07:08Z vẫn bị báo mở phiên mới. Đề nghị: lệnh chờ sống tính là phiên sống.
 - **`ssh thoát 255`:** `may-phu-dung` ghi chuỗi này 6 lần; bốn lần đầu thật ra là lệnh bị cắt ở trần 90′. Đề nghị: ghi `qua-han`.
-- **Thiếu chỗ giả:** 31 sự kiện `thieu-cho`, tất cả ghi khi `s4` đang có chủ, không làm mất phút khe nào. Nhu cầu lấy theo dung lượng cả máy
-  đổi trong lượt trước rồi nhân 1,5 (`D/suc-khoe.mjs:102-107`, `D/do-lan.mjs:57-60`). Đề nghị: chỉ ghi khi nó thật sự chặn một lần cấp.
+- **`thieu-cho` gây hiểu nhầm:** 31 sự kiện ở 20 nhịp, tất cả ghi khi `s4` đang có chủ, nên không làm mất phút khe nào.
+  - *Lặp:* bộ nhớ trống của máy chính dao động 23,7–25,6 GB quanh ngưỡng 25,9 GB. Danh sách đã báo chỉ giữ đơn đang thiếu ở nhịp ấy
+    (`D/phat-lich.mjs:788-791`, `:816`), nên mỗi lần lên rồi xuống ngưỡng lại ghi mới. Có lúc ba lần trong 45 giây (07:47Z).
+  - *Thiếu nghĩa:* phép vừa bộ nhớ chỉ chặn khoá máy chính (`capLuot` trong `D/lich.mjs` xét khe phụ trước), nhưng dòng lý do ở
+    `D/suc-khoe.mjs:102-107` không nói vậy, dễ đọc thành cả đợt bị chặn.
+  - *Ngưỡng:* nhu cầu lấy theo mức bộ nhớ cả máy đổi trong các lượt trước, rồi nhân 1,5 (`D/do-lan.mjs:57-60`).
+  - *Đề nghị:* chỉ ghi khi nó thật sự chặn một lần cấp, tức khoá máy chính đang trống; thêm khoảng đệm trước khi báo lại; ghi rõ «chỉ chặn
+    máy chính».
 - **Gọi script chấm bị từ chối:** 9 lần đầu phiên, công cụ Workflow từ chối đường trong bộ đệm plugin; mỗi phiên tự chép script về worktree.
 
 ### K11. Vòng nạp module làm chết bộ phát lịch
@@ -301,7 +334,7 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 | Bản chép DB trên máy phụ cũ từ 13/12, làm đỏ ON12-AC-5 | 124,8 | chép mới 20/12 19:14Z; chưa có bước kiểm tuổi trước đợt |
 | Khai `pipeline_that` 90′ khi thực cần 71–113′ | 615,4 | đã nâng 180′, PR [811](https://github.com/phanlemanh/onehub-invest/pull/811) |
 | Chưa khai `feature_loop.suite_paths` | tới 286,7 | chưa làm |
-| `suite_keys` thiếu bộ test `scripts/` | 1 PR đỏ | chưa làm |
+| Bộ test `scripts/` không vào lượt chấm; lệnh chạy khô có sẵn nhưng không luật nào của đợt nhắc | 3 trên 3 lượt đạt (K9) | chưa làm |
 | `pipeline_that` nối đuôi, chiếm 57% thời gian chấm | 1.986 tổng | chưa làm; tách hay rút ngắn là việc lợi nhất của kho |
 | Trần 120 giây của ca SLT-DC-10 | gộp trong 141,1 của HT68 | đã nới 240 giây, PR [815](https://github.com/phanlemanh/onehub-invest/pull/815) |
 
@@ -311,7 +344,8 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 - CPU máy phụ 34%: số của giám sát.
 - Lợi ích của việc khai `suite_paths`: đọc mã, chưa chạy.
 - Phần giữ khe không thấy lượt: không biết bao nhiêu là lệnh chạy tay.
-- Kết quả của năm lượt đang chạy lúc chốt.
+- Kết quả của bốn trong năm lượt đang chạy lúc chốt (lượt của NK2 đã đạt lúc 09:08Z, xem K9).
+- Số 170′ ghim lại của NK2: ước của giám sát.
 - So sánh với chạy tay: chưa có số nền.
 
 Ba việc đã gửi kit trước đó (delivery-loop#156, #157, #158 và tệp đề nghị chấm trọn trên máy phụ) không nhắc lại ở đây.
