@@ -215,6 +215,7 @@ if [ "${2:-}" = "--chay" ]; then
   done
   export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$DB"
   export TEST_DATABASE_URL_ADMIN="$DATABASE_URL"  # các test tự CREATE DATABASE nối vào đây, không nối vào DB chung
+  export DB_THU_DB="$DB"  # pipeline-that-chia-phan: bộ chạy nhận ra DB lượt do chính db-thu dựng thì mới mở thêm thợ
   "$@" &
   con=$!
   trap 'kill -TERM "$con" 2>/dev/null; exit 143' TERM
