@@ -24,9 +24,12 @@ export AGENT_API_KEYS="$AGENT_KEY"
 # TAM_DUNG rồi TRẢ 0: job_step không in JOB FAIL cho một lượt tạm dừng bình
 # thường (sổ lượt chạy BT6 và người dò log sẽ đếm nhầm là hỏng); mã khác
 # trả nguyên cho job_step ghi đúng. Không sửa scripts/lib/job-step.sh.
+# 2112-15 mở lại lần 3: bộ thu chỉ thoát 42 khi S05_MA_TAM_DUNG=1 (mọi nơi
+# gọi khác — test đã ký, gọi tay — thoát 0 như cũ), nên hàm ĐẶT BIẾN đó
+# đúng cho lời gọi của script lịch.
 TAM_DUNG=0
 thu_may() {
-  node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}"
+  S05_MA_TAM_DUNG=1 node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}"
   local rc=$?
   if [ "$rc" = "42" ]; then TAM_DUNG=1; return 0; fi
   return "$rc"

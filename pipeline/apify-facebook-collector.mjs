@@ -230,11 +230,14 @@ async function main() {
     if (!kq.run) {
       console.log(`S05 ${kq.ly_do} — bỏ qua thu`);
       await dbc.end();
-      // 2112-15: báo trạng thái «tạm dừng» bằng MÃ RIÊNG 42 — thoát 0 không đủ
-      // vì script lịch không phân biệt được «tạm dừng theo vòng đời» với «thu
-      // ok có tin» để dừng sớm trước phần khoá nạp chung. Lỗi đọc trạng thái
-      // (catch dưới) vẫn thoát 1 — KHÔNG được coi là tạm dừng.
-      process.exit(42);
+      // 2112-15 mở lại lần 3: mã 42 CHỈ cho lời gọi đặt S05_MA_TAM_DUNG=1
+      // (script lịch hỏi ý định tạm dừng để dừng sớm trước khoá nạp chung) —
+      // mọi nơi gọi khác (test cong-tac-that đã ký, gọi tay) thoát 0 như cũ.
+      // Lỗi đọc trạng thái (catch dưới) vẫn thoát 1 — KHÔNG coi là tạm dừng.
+      if (process.env.S05_MA_TAM_DUNG === "1") {
+        process.exit(42);
+      }
+      return;
     }
     GROUPS = await loadGroups(dbc);
     await dbc.end();
