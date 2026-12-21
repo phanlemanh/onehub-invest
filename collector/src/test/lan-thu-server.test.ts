@@ -52,7 +52,10 @@ test("ZC7: lô TOÀN trùng (lượt thu không bài mới) — mốc nhích, GI
     await s.lanThuXong();
     const docTruoc = await docLanThu(state, "S03");
     assert.ok(docTruoc);
-    // lô GIỐNG HỆT lần hai — mọi tin trùng: lượt thu không bài mới
+    // lô GIỐNG HỆT lần hai — mọi tin trùng: lượt thu không bài mới.
+    // Mở lại 1712-6: chờ vài mili giây để mốc lần hai lớn hơn HẲN (assert >)
+    // — hai lô rơi cùng mili giây thì so > đỏ oan
+    await new Promise((r) => setTimeout(r, 5));
     const sau = s.ingest(lo("nhóm-a", 2, "bài"), "Bearer k1");
     assert.equal(sau.status, 202);
     assert.equal((sau.body as { accepted: number }).accepted, 0);
@@ -60,7 +63,7 @@ test("ZC7: lô TOÀN trùng (lượt thu không bài mới) — mốc nhích, GI
     await s.lanThuXong();
     const doc = await docLanThu(state, "S03");
     assert.ok(doc, "mốc phải được GHI MỚI cả khi 0 tin mới");
-    assert.ok(doc.moc >= docTruoc.moc, `mốc mới (${doc.moc}) phải đè mốc cũ (${docTruoc.moc})`);
+    assert.ok(doc.moc > docTruoc.moc, `mốc phải được GHI MỚI lớn hơn hẳn (${doc.moc} > ${docTruoc.moc})`);
     assert.equal(doc.tinMoi, 2, "tinMoi của lần có tin gần nhất KHÔNG bị đè 0");
     assert.equal(doc.tinTrung, 0, "tinTrung của lần có tin gần nhất giữ nguyên");
     assert.equal(doc.mocCoTin, docTruoc.mocCoTin, "giờ lần có tin gần nhất KHÔNG bị xoá bởi lô toàn trùng");
@@ -93,7 +96,22 @@ test("ZC7: beat lượt-rỗng (messages rỗng) — 202, ghi mốc mới tinMoi
     assert.equal(doc.tinTrung, 0);
     assert.equal(doc.mocCoTin, null, "chưa từng có tin mới → mocCoTin null");
     assert.equal(s.stats().buffered, 0, "beat không buffer tin");
-    // thiếu agent_id/group ở lô rỗng vẫn 400
+    // thiếu agent_id/group ở lô rỗng vẫn 400 (mở lại 1712-6: đủ hai biến thể)
     assert.equal(s.ingest({ agent_id: "openclaw-hook", messages: [] }, "Bearer k1").status, 400);
+    assert.equal(s.ingest({ group: "g", messages: [] }, "Bearer k1").status, 400, "lô rỗng thiếu agent_id → 400");
+  } finally { await rm(root, { recursive: true, force: true }); await rm(state, { recursive: true, force: true }); }
+});
+
+test("ZC7 mở lại: agent_id constructor/__proto__ → 202 nhưng KHÔNG sinh tệp rác trong stateDir", async () => {
+  const { root, state } = await fresh();
+  try {
+    const s = await createAgentServer({ snapshotRoot: root, stateDir: state, city: "hanoi", keys: ["k1"], flushAfterItems: 10_000 });
+    // tra bằng Record kế thừa Object.prototype thì hai tên này trúng qua
+    // prototype chain → sinh tệp rác; Map chỉ trả đúng khoá khai
+    assert.equal(s.ingest({ agent_id: "constructor", group: "g", messages: [] }, "Bearer k1").status, 202);
+    assert.equal(s.ingest({ agent_id: "__proto__", group: "g", messages: [] }, "Bearer k1").status, 202);
+    await s.lanThuXong();
+    const conLai = (await (await import("node:fs/promises")).readdir(state)).filter((t) => !t.startsWith("."));
+    assert.deepEqual(conLai, [], "stateDir phải rỗng — không tệp rác");
   } finally { await rm(root, { recursive: true, force: true }); await rm(state, { recursive: true, force: true }); }
 });

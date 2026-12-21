@@ -83,4 +83,16 @@ describe("ZC7 lan-thu — ghi/đọc mốc lần thu gần nhất", () => {
       assert.ok(cacTep.every((t) => !t.includes(".tmp-")), "không còn tệp tmp");
     } finally { await rm(dir, { recursive: true, force: true }); }
   });
+
+  it("mở lại 1712-6: tệp hỏng/khuôn lạ → null và GIỮ dấu vết .hong (lượt ghi kế không xoá im lặng)", async () => {
+    const dir = await tmp();
+    try {
+      const tep = join(dir, "lan-thu-gan-nhat__S09.json");
+      await (await import("node:fs/promises")).writeFile(tep, "{ json hỏng nửa chừng");
+      assert.equal(await docLanThu(dir, "S09"), null, "đọc trả null như cũ");
+      const cacTep = await (await import("node:fs/promises")).readdir(dir);
+      assert.ok(cacTep.some((t) => t.endsWith(".hong")), "bản hỏng phải được GIỮ sang .hong, không im lặng");
+      assert.ok(!cacTep.includes("lan-thu-gan-nhat__S09.json"), "tệp gốc rời chỗ — lượt ghi kế không đọc nhầm bản hỏng");
+    } finally { await rm(dir, { recursive: true, force: true }); }
+  });
 });

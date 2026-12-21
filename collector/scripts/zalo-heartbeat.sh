@@ -38,12 +38,22 @@ beat_lan_thu() {
   local khoa
   khoa="$(tr -d '[:space:]' < "$tep_khoa")"
   [ -n "$khoa" ] || return 0
-  curl -s -o /dev/null --max-time 8 \
+  # Mở lại 1712-6: bắt mã HTTP — curl trước đây nuốt cả 401/400/500 im lặng.
+  # Mã khác 202 ghi MỘT dòng log nhịp (KHÔNG in khoá): collector chết/đổi khoá
+  # không im lặng; lỗi mạng (000) cũng ghi. Vẫn thoát 0 — không làm hỏng nhịp
+  # tim; khuôn 'beat lan-thu <mã>' không trúng bộ đọc log nhịp đang có
+  # (heartbeat zalouser / post 202 / alert drift / silent-gate).
+  local ma
+  ma="$(curl -s -o /dev/null --max-time 8 -w '%{http_code}' \
     -X POST "${ONEINVEST_API_URL:-http://127.0.0.1:9210}/agent-report" \
     -H "content-type: application/json" \
     -H "authorization: Bearer $khoa" \
-    -d '{"agent_id":"openclaw-hook","group":"lan-thu-beat","messages":[]}' \
-    || true
+    -d '{"agent_id":"openclaw-hook","group":"lan-thu-beat","messages":[]}')" || ma="000"
+  [ -n "$ma" ] || ma="000"
+  if [ "$ma" != "202" ]; then
+    echo "$TS beat lan-thu $ma" >> "$LOG"
+  fi
+  return 0
 }
 # 1411-30 D3: state + đường ghi đè được để test bơm (mặc định đúng máy thật).
 HEARTBEAT_STATE="${ZALO_HEARTBEAT_STATE:-$HOME/.openclaw/logs/.zalo-heartbeat-down}"

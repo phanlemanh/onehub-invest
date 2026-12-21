@@ -42,11 +42,14 @@ const tenTep = (stateDir: string, nguon: string) =>
   join(stateDir, `lan-thu-gan-nhat__${nguon}.json`);
 
 /** agent_id trong POST /agent-report → mã nguồn S0x (chỉ MÃ, không tên thật).
- *  Lô không thuộc nguồn theo dõi (agent_id lạ) → không ghi tín hiệu. */
-export const NGUON_THEO_AGENT: Record<string, string> = {
-  "openclaw-hook": "S03",
-  "apify-facebook": "S05",
-};
+ *  Lô không thuộc nguồn theo dõi (agent_id lạ) → không ghi tín hiệu.
+ *  Map thay Record (mở lại 1712-6): tra bằng Record nên agent_id
+ *  «constructor»/«__proto__» vẫn trúng qua prototype chain — sinh tệp rác;
+ *  Map chỉ trả đúng khoá khai. */
+export const NGUON_THEO_AGENT: ReadonlyMap<string, string> = new Map([
+  ["openclaw-hook", "S03"],
+  ["apify-facebook", "S05"],
+]);
 
 /** Ghi mốc lần thu gần nhất của `nguon` — ghi atom qua tệp tạm + rename.
  *  Lô có tin mới (tinMoi > 0) cập nhật cả tinMoi/tinTrung/mocCoTin; lô 0 tin
@@ -76,16 +79,33 @@ export async function ghiLanThu(
   return ky;
 }
 
-/** Đọc mốc lần thu gần nhất của `nguon`; chưa có (chưa từng ghi) → null. */
+/** Đọc mốc lần thu gần nhất của `nguon`; chưa có (chưa từng ghi) → null.
+ *  Tệp CÓ mà hỏng/khuôn lạ → null và GIỮ bản hỏng sang đuôi .hong kèm một
+ *  dòng log (mở lại 1712-6: không im lặng — lượt ghi kế đọc null sẽ ghi bản
+ *  mới, không xoá mất dấu vết bản hỏng). */
 export async function docLanThu(
   stateDir: string,
   nguon: string,
 ): Promise<LanThu | null> {
+  const dich = tenTep(stateDir, nguon);
+  let raw: string;
   try {
-    const raw = JSON.parse(await readFile(tenTep(stateDir, nguon), "utf8")) as LanThu;
-    if (raw.schemaVersion !== LAN_THU_SCHEMA_VERSION) return null; // khuôn lạ — bỏ
-    return raw;
+    raw = await readFile(dich, "utf8");
   } catch {
-    return null; // chưa có tệp
+    return null; // chưa có tệp — bình thường
+  }
+  try {
+    const doc = JSON.parse(raw) as LanThu;
+    if (doc.schemaVersion !== LAN_THU_SCHEMA_VERSION) {
+      throw new Error(`khuôn lạ schemaVersion ${String(doc.schemaVersion)}`);
+    }
+    return doc;
+  } catch (err) {
+    const hong = `${dich}.hong`;
+    await rename(dich, hong).catch(() => {}); // giữ bản hỏng để soi
+    console.warn(
+      `lan-thu: tệp mốc hỏng — giữ ${hong} (${err instanceof Error ? err.message : String(err)})`,
+    );
+    return null;
   }
 }

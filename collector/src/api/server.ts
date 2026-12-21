@@ -294,7 +294,7 @@ export async function createAgentServer(opts: AgentServerOptions) {
     // lượt thu). Fire-and-forget qua hàng đợi tuần tự per nguồn (mốc cùng
     // nguồn không đảo thứ tự); agent_id lạ → không thuộc nguồn theo dõi, bỏ.
     // Lỗi ghi chỉ ra log — tín hiệu hỏng không được che mất tin.
-    const nguonZc7 = NGUON_THEO_AGENT[b.agent_id];
+    const nguonZc7 = NGUON_THEO_AGENT.get(b.agent_id); // Map.get — không trúng prototype chain (mở lại 1712-6)
     if (nguonZc7 && opts.stateDir) {
       lanThuChain[nguonZc7] = (lanThuChain[nguonZc7] ?? Promise.resolve())
         .then(async () => {
