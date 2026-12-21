@@ -1,0 +1,3 @@
+{"feature_plain":"Lượt thu S01 mỗi Chủ nhật thu hết danh sách căn của chính tuần ấy, thay vì bị danh sách thử 20:00 chen ngang, và dừng khi hết căn thay vì ghi thêm bản rỗng.",
+"scope_plain":"Chỉ sửa cách chọn danh sách và lúc dừng; lịch chạy, tốc độ thu và số đợt tối đa giữ nguyên.",
+"analyst_plain":"Phép đo phân biệt được mã cũ với mã mới: trên mã cũ 10 ca đỏ đúng chỗ, trên mã mới 14 ca đều xanh."}

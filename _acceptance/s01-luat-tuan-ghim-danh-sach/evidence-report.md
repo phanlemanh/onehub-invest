@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9d60c8400f34600f79ac0f0f0d16b5d8e85901d1
+verified_commit: 1282651c2be7be64a01ecb2266df232e84d913df
 human_signoff:
 ---
 
@@ -168,11 +168,11 @@ human_signoff:
     DO-TRUOC OK
 
 - eval: E11
-  run_id: minted-s01-luat-tuan-ghim-danh-sach-E11-r2
+  run_id: minted-s01-luat-tuan-ghim-danh-sach-E11-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.s01_ghim_pham_vi
-  verified_at: 2026-12-21T13:25:11.020Z
+  verified_at: 2026-12-21T14:04:01.932Z
   output: |
     ok docs/plan/lo-trinh.json
     ok LO-TRINH.html
@@ -227,3 +227,4 @@ none — every multi-run eval is uniform
 
 Round 1: cả 12 eval đạt ở lượt đầu — không trả lại phần triển khai.
 Round 2: hồ sơ chưa nối hàng lộ trình — thêm hàng nối vào docs/plan/lo-trinh.json (kèm LO-TRINH.html, PRODUCT-MAP.md máy sinh), đổi lời AC-11 và expected của E11, sửa phép đo pham-vi.mjs; git xác nhận không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1 nên chỉ chạy lại E11 (vòng 2, đạt mọi vế expected mới) — E1–E10 và E12 chạy trên cùng cây mã, bằng chứng vòng 1 vẫn giá trị.
+Round 3: hàng lộ trình đổi mã thành ZC31 theo lời giám sát, vẽ lại hai bản đồ — tệp lộ trình nằm trong phép phạm vi nên chạy lại E11 (vòng 3, đạt); không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1, bằng chứng E1–E10 và E12 giữ nguyên.

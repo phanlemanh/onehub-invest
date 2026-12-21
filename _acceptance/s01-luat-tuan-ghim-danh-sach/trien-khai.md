@@ -64,3 +64,11 @@ grep -E 'ghim bản danh sách|discovery=|done: [0-9]+ items' ~/dev/onehub-inves
 
 Kỳ vọng so với 20/12: có dòng «ghim bản danh sách cho vòng lô»; dòng `discovery=… còn=` của đợt đầu có `còn` lớn hơn 18
 (20/12: 7); số dòng `done: 0 items` là 0 (20/12: 19). Lệch thì dừng và báo, không tự sửa cho khớp.
+
+## Hai lời tách nhau (LL soát 21/12)
+
+- **Ký bằng chứng và gộp:** script tuần có hiệu lực ngay khi checkout chính kéo `main`. Khi `dist` chưa dựng lại, bộ thu bỏ qua tên bản được
+  ghim và vẫn lấy bản mới nhất như hiện nay; phần dừng ở đợt 0 item thì đã chạy.
+- **Dựng lại `collector/dist`:** cần lời riêng của Mạnh sau khi gộp. Bản `dist` đang chạy dựng lúc 09:13 giờ VN 11/12. Đọc lại trước khi dựng:
+  `git log origin/main --first-parent --since=2026-12-11T09:13:00+07:00 --oneline -- collector/src`, để biết bản dựng mới mang theo thay đổi nào khác.
+- Lượt thu S01 theo tệp ID vẫn bị chặn tới khi BT26 xong; ZC31 không gỡ chặn ấy.
