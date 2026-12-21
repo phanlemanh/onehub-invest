@@ -104,6 +104,7 @@ evals:
   - id: E13
     criterion: AC-7
     executor: ui-check
+    ref: config:executors.design.ui_check
     layer: ui-observed
     chay_rieng: true
     steps:
