@@ -68,7 +68,8 @@ Lệch quá 1 % so với cột E5 ở dòng dự án, toà, căn thì dừng và
 
 **Vì sao 865 toà, không phải 913.** 48 toà (23.183 căn) của hai dự án treo sâu hơn một cấp: 31 toà ở phân khu con của phân khu, 17 toà ở nút toà. Luật sẵn
 có của data-api (từ DN4) chỉ nhận toà treo ở dự án hoặc phân khu trực tiếp, nên `/v1/properties` cũng trả `projectId` rỗng cho 48 toà ấy. Sổ theo đúng luật đó để
-hai đường nói cùng một số; `buildingCount` và `unitCount` của hai dự án này vì thế thấp hơn thật. Số 305.881 căn ở bảng phủ của hợp đồng đếm cả phân khu
+hai đường nói cùng một số; `buildingCount` và `unitCount` của hai dự án này vì thế thấp hơn thật. Việc sửa cả hai đường là hàng PB42,
+xếp sau khi PB41 vào main. Số 305.881 căn ở bảng phủ của hợp đồng đếm cả phân khu
 con của phân khu, nên cao hơn 18.674 căn.
 
 **Sao lưu trước.** Migration chỉ tạo hai bảng và một view mới, không đổi bảng nào đang có. Trước khi áp, câu dưới phải ra ba dòng trống:
