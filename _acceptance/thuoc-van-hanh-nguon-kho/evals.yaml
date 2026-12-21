@@ -1,5 +1,6 @@
 schema_version: 1
 slug: thuoc-van-hanh-nguon-kho
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 evals:
   - id: E1
     criterion: AC-1
