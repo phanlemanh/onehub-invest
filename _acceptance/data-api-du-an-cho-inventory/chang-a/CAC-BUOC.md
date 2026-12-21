@@ -147,6 +147,11 @@ của VNRE. Phiên không đọc cloud nên **Mạnh xem lại trên Ops → Kh�
   riêng lớp **L0**, tin có liên hệ **0**. Hai đường Inventory cần (dự án, nhà) đều ở L0; mặc định mở cả tin rao và số người bán.
 - **A5, khoá thử:** Ops chưa có nút. Lệnh ở `docs/ops/cap-khoa-doi-tac.md` mục 2b; thêm `--layers L0 --quota-lien-he 0`.
 
+**A5 đã làm 21/12, khoảng 22:20 UTC** (Mạnh gõ «Cho cấp khoá thử bản mẫu cho Inventory»): trên DB bản mẫu, khách `Inventory` loại đối
+tác, lớp L0, 5.000 lượt mỗi ngày, tin có liên hệ 0, hết hạn 31/01/2027; mã khoá `1756605c-9162-4121-9399-b5408aac54ba`. Khoá thô ghi vào
+một tệp chỉ owner đọc trên Mac mini, ngoài kho, không qua chat hay kênh. Kiểm bằng chính khoá ấy: `sandbox.vnre.io/v1/me` 200 (`test`,
+`["L0"]`); `/v1/projects`, `/v1/properties?project=900001`, `/v1/markets` 200; `/v1/listings` 403 `LAYER_NOT_GRANTED`; gọi `vnre.io` 401.
+
 Trả lời trên issue 822 là việc riêng, cũng cần lời của Mạnh. Khi trả lời phải dặn: **chưa được xoá dự án khi thấy vắng mặt**.
 
 ## Lượt soát phần sẽ công bố — 21/12, main `69343d2d6`
