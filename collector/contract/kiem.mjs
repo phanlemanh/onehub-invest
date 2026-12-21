@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+// kiem.mjs — bộ kiểm MỘT snapshot theo bản máy kiểm (hop-dong.mjs), CHỈ ĐỌC
+// (BT3, claudedp-1712-4; khuôn bảng tên theo phán 2112-22). Chạy:
+//   node collector/contract/kiem.mjs <đường-thư-mục-snapshot>
+// In kết quả từng nhóm (manifest · files sha256 · item theo khuôn · meta theo
+// kind) với số ĐẠT trên TỔNG và mọi lệch gọi tên cụ thể (snapshotId, thứ tự
+// item, tên trường). Exit 0 khi mọi nhóm đạt, 1 khi có lệch.
+// BẢNG TÊN NGUỒN (2112-22): hợp đồng trên git chỉ có mã S0x; tên nguồn thật
+// tra lúc chạy qua sổ nguồn của máy thu (`source_registry.source_ids`, một câu
+// truy vấn, chỉ đọc — docBangTen()). Khoá dạng sNN-<việc> không chứa tên thật,
+// khớp thẳng tên thư mục. Bộ kiểm THUẦN `kiemSnapshot(duong, bangTen)` nhận
+// bảng tên qua tham số — CLI và test tự đọc sổ rồi truyền vào. Không nối được
+// DB: nguồn tra-sổ bỏ qua có tên (in cảnh báo kèm số đếm), 0 đỏ. Mã sổ thiếu
+// trong sổ: in «S0x: chưa có trong sổ nguồn» + số đếm, bỏ qua có tên, BÁO LL
+// (không tự ghi vào sổ).
+// Không ghi gì vào snapshot; không đụng DB ngoài một truy vấn chỉ đọc sổ nguồn.
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join, basename, dirname } from "node:path";
+import { gunzipSync } from "node:zlib";
+import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
+import { HOP_DONG, khopKieu, khopKind, metaBatBuocCua, KHOA_SNN, KHOA_TRA_SO } from "./hop-dong.mjs";
+
+const duong = process.argv[2];
+
+const KHO_MAC_DINH = "/Users/manhphan/dev/onehub-invest/collector/snapshots";
+
+/** Đọc sổ nguồn của máy thu — một câu truy vấn chỉ đọc, trả Map tên→mã sổ.
+ *  Không nối được → null (caller bỏ qua có tên theo phán 2112-22). */
+export async function docBangTen(kho = process.env.ZK_SNAPSHOT_ROOT ?? KHO_MAC_DINH) {
+  try {
+    // kho nằm <repo>/collector/snapshots → repo hai cấp cha của kho — pg mượn từ app/
+    const repo = dirname(dirname(kho));
+    const requirePg = createRequire(join(repo, "app", "package.json"));
+    const pg = requirePg("pg");
+    const db = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+    const c = new pg.Client({ connectionString: db });
+    await c.connect();
+    const r = await c.query("SELECT code, source_ids FROM source_registry");
+    await c.end();
+    const bang = new Map();
+    for (const dong of r.rows) for (const ten of dong.source_ids ?? []) if (!bang.has(ten)) bang.set(ten, dong.code);
+    return bang;
+  } catch {
+    return null;
+  }
+}
+
+/** BỘ KIỂM THUẦN — nhận bảng tên (Map tên thư mục → mã sổ) qua tham số.
+ *  Trả { thoat, stdout, soCanhBao }: thoát 0 khi đạt HOẶC chỉ có cảnh báo bỏ qua. */
+export function kiemSnapshot(duongNguon, bangTen) {
+  const lech = [];
+  let soCanhBao = 0;
+  const canhBao = (n) => { soCanhBao += n; };
+  let out = "";
+  const in_ = (s) => { out += s + "\n"; };
+  const dung = (nhom, ghiChu) => { out += `ĐẠT  [${nhom}] ${ghiChu}\n`; };
+
+  const manifest = JSON.parse(readFileSync(join(duongNguon, "manifest.json"), "utf8"));
+  // (1712-4 mở lại 1): tên nguồn từ TÊN THƯ MỚC rồi SO với manifest.source —
+  // gán từ manifest thì phép so là so với chính nó, không bắt được lệch.
+  const tenThuMuc = basename(duongNguon);
+  const phanTach = tenThuMuc.split("__");
+  const tenThuMucNguon = phanTach.length >= 2 ? phanTach[1] : null;
+  const tenThuMucCity = phanTach.length >= 1 ? phanTach[0] : null;
+
+  // Phân khai: khoá sNN khớp thẳng tên thư mục; còn lại tra bảng tên (sổ).
+  let ma = null;
+  for (const k of Object.keys(HOP_DONG.nguon)) if (KHOA_SNN(k) && k === tenThuMucNguon) { ma = k; break; }
+  let khai = ma ? HOP_DONG.nguon[ma] : null;
+  if (!ma && bangTen && tenThuMucNguon && bangTen.has(tenThuMucNguon)) {
+    ma = bangTen.get(tenThuMucNguon);
+    khai = HOP_DONG.nguon[ma] ?? null;
+  }
+  const khongPhanDuoc = !khai;
+
+  const boQuaTen = () => { canhBao(1); };
+
+  // ---- Nhóm 1: manifest theo khuôn ----
+  if (khongPhanDuoc) {
+    // Không phải nguồn sNN và không phân được qua sổ — bỏ qua có tên (2112-22).
+    in_("CẢNH BÁO: nguồn chưa có trong sổ nguồn — bỏ qua kiểm có tên (đếm riêng)");
+    boQuaTen();
+  } else {
+    const soTepItems = (manifest.files ?? []).filter((f) => /^items-\d+\.json\.gz$/.test(f.name)).length;
+    const soItemKhai = manifest.counts?.items ?? 0;
+    if (soItemKhai > 0 && soTepItems === 0)
+      in_lech(lech, `manifest.files: thiếu tệp items (counts.items = ${soItemKhai} nhưng không có tệp items nào)`);
+    for (const [truong, kieu] of Object.entries(HOP_DONG.manifest.batBuoc)) {
+      const giaTri = manifest[truong];
+      if (giaTri === undefined) in_lech(lech, `manifest: thiếu trường bắt buộc '${truong}'`);
+      else if (!khopKieu(giaTri, kieu)) in_lech(lech, `manifest: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
+    }
+    if (manifest.source !== tenThuMucNguon)
+      in_lech(lech, `manifest: source không khớp tên nguồn từ tên thư mục`);
+    // city khai trong bảng là chuẩn so; tiền tố tên thư mục là phép so phụ
+    const cityKhai = khai.city;
+    const khopCity = Array.isArray(cityKhai) ? cityKhai.includes(manifest.city) : manifest.city === cityKhai;
+    if (!khopCity)
+      in_lech(lech, `manifest: city không khớp city khai trong bảng máy kiểm ('${Array.isArray(cityKhai) ? cityKhai.join(", ") : cityKhai}')`);
+    if (tenThuMucCity && manifest.city !== tenThuMucCity)
+      in_lech(lech, `manifest: city không khớp tiền tố city của tên thư mục`);
+    if (!khai.schemaVersions.includes(manifest.schemaVersion))
+      in_lech(lech, `manifest: schemaVersion ${manifest.schemaVersion} không nằm trong danh sách hợp lệ [${khai.schemaVersions.join(", ")}] của nguồn`);
+    for (const f of manifest.files ?? []) {
+      for (const [truong, kieu] of Object.entries(HOP_DONG.manifest.filesMoiDong)) {
+        if (f[truong] === undefined) in_lech(lech, `manifest.files '${f.name}': thiếu trường bắt buộc '${truong}'`);
+        else if (!khopKieu(f[truong], kieu)) in_lech(lech, `manifest.files '${f.name}': trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
+      }
+    }
+  }
+
+  // ---- Nhóm 2: sha256 từng tệp items (Quy tắc tiêu thụ mục 2 — chỉ đọc) ----
+  let tongItem = 0, itemLoi = 0;
+  const items = [];
+  if (khai) {
+    for (const f of manifest.files ?? []) {
+      const tep = join(duongNguon, f.name);
+      if (!existsSync(tep)) { in_lech(lech, `files: tệp khai trong manifest nhưng không có trên đĩa`); continue; }
+      const buf = readFileSync(tep);
+      const bam = createHash("sha256").update(buf).digest("hex");
+      if (bam !== f.sha256) { in_lech(lech, `files: checksum sai '${f.name}'`); continue; }
+      if (/^items-\d+\.json\.gz$/.test(f.name)) {
+        const doc = JSON.parse(gunzipSync(buf).toString("utf8"));
+        const mang = Array.isArray(doc) ? doc : doc.items;
+        items.push(...mang);
+      }
+    }
+    tongItem = items.length;
+  }
+
+  // ---- Nhóm 3: từng item theo khuôn chung ----
+  let demItemDung = 0;
+  if (khai) {
+    if (tongItem === 0) dung("item", "snapshot 0 item (hợp lệ về hình dạng — vd lượt hết việc)");
+    items.forEach((it, soThuTu) => {
+      let ok = true;
+      for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
+        if (it[truong] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc '${truong}'`); ok = false; continue; }
+        if (!khopKieu(it[truong], kieu)) { in_lech(lech, `item #${soThuTu}: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`); ok = false; }
+      }
+      if (it.source !== tenThuMucNguon) { in_lech(lech, `item #${soThuTu}: source không khớp nguồn snapshot`); ok = false; }
+      if (!khopKind(khai, it.kind)) { in_lech(lech, `item #${soThuTu}: kind không thuộc danh sách kinds của nguồn`); ok = false; }
+      if (ok) demItemDung++;
+      else itemLoi++;
+    });
+    if (tongItem > 0)
+      in_(`item khuôn chung: đạt ${demItemDung}/${tongItem} (lỗi ${itemLoi})`);
+  }
+
+  // ---- Nhóm 4: meta + payload bắt buộc theo kind ----
+  let demMetaDung = 0, demMetaTong = 0;
+  if (khai) {
+    for (const [i, it] of items.entries()) {
+      // metaEnum (S08 state): giá trị liệt kê theo kind
+      const enumKhai = khai.metaEnum?.[it.kind];
+      if (enumKhai) {
+        for (const [truong, danhSach] of Object.entries(enumKhai)) {
+          const giaTri = it.meta?.[truong];
+          if (giaTri !== undefined && !danhSach.includes(giaTri))
+            in_lech(lech, `item #${i}: meta.${truong} không thuộc giá trị hợp lệ của kind`);
+        }
+      }
+      // payload bắt buộc THEO KIND (2012-4 lần 4 điểm 2)
+      const payloadKhai = (khai.payloadBatBuoc?.[it.kind] ?? khai.payloadBatBuoc?.["*"]) ?? null;
+      if (payloadKhai) {
+        const mangKhai = khai.payloadMang?.[it.kind] ?? [];
+        for (const truong of payloadKhai) {
+          const giaTri = it.payload?.[truong];
+          if (giaTri === undefined)
+            in_lech(lech, `item #${i}: payload thiếu trường bắt buộc '${truong}' theo payloadBatBuoc của kind`);
+          else if (mangKhai.includes(truong) && !Array.isArray(giaTri))
+            in_lech(lech, `item #${i}: payload.${truong} phải là mảng`);
+        }
+      }
+      const bang = metaBatBuocCua(khai, it.kind);
+      if (bang === null) continue; // kind không khai meta bắt buộc — khuôn chung đã kiểm
+      demMetaTong++;
+      const thieu = bang.filter((t) => it.meta?.[t] === undefined);
+      const haiHai = khai.metaMotTrongHai?.[it.kind];
+      let du = thieu.length === 0;
+      if (!du && Array.isArray(haiHai)) {
+        // khuôn cho phép MỘT TRONG HAI bộ trường (vd can-thap-tang 19/11 vs bù 20/11)
+        du = haiHai.some((bo) => bo.every((t) => it.meta?.[t] !== undefined));
+        if (du) thieu.length = 0;
+      }
+      if (du) demMetaDung++;
+      else for (const t of thieu) in_lech(lech, `item #${i}: meta thiếu trường bắt buộc '${t}' cho kind '${it.kind}'`);
+    }
+    if (demMetaTong > 0)
+      in_(`meta theo kind: đạt ${demMetaDung}/${demMetaTong}`);
+  }
+
+  // ---- Kết luận ----
+  const soLech = lech.length;
+  for (const l of lech) in_(`LỆCH ${l}`);
+  if (soLech === 0) {
+    const gc = khongPhanDuoc
+      ? "bỏ qua kiểm có tên (nguồn ngoài sổ — 2112-22)"
+      : `nguồn sổ ${ma}, schemaVersion ${manifest.schemaVersion}, ${tongItem} item khớp bản máy kiểm`;
+    in_(`KẾT QUẢ: ĐẠT — snapshot khớp bản máy kiểm (${gc})${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
+    return { thoat: 0, stdout: out, soCanhBao };
+  }
+  in_(`KẾT QUẢ: HỎNG — ${soLech} lệch`);
+  return { thoat: 1, stdout: out, soCanhBao };
+}
+
+// trợ giúp nhỏ: đẩy lệch (tách để dòng kiểm giữ gọn)
+function in_lech(mang, tin) { mang.push(tin); }
+
+// ---- CLI: đọc sổ nguồn rồi truyền bảng tên vào bộ kiểm thuần ----
+// chỉ chạy khi tệp được gọi TRỰC TIẾP (test import phải không chạy CLI)
+const chayTrucTiep = process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
+if (chayTrucTiep) {
+  if (!duong || !existsSync(join(duong, "manifest.json"))) {
+    console.error("dùng: node kiem.mjs <đường-thư-mục-snapshot> (phải có manifest.json)");
+    process.exit(1);
+  }
+  const bangTen = await docBangTen();
+  if (bangTen === null)
+    console.error("sổ nguồn không nối được — nguồn tra-sổ sẽ bỏ qua có tên (0 đỏ, 2112-22)");
+  const kq = kiemSnapshot(duong, bangTen ?? new Map());
+  process.stdout.write(kq.stdout);
+  process.exit(kq.thoat);
+}
