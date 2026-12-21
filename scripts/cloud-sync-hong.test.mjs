@@ -484,7 +484,7 @@ describe("HT27-AC-6 lệnh --chi-cloud-sync không cần DB, báo webhook", () =
   async function kiemCli(file) {
     const hook = await mayChuWebhook();
     try {
-      const env = { ...ENV_GOC, WEBHOOK_URL: hook.url, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x" };
+      const env = { ...ENV_GOC, WEBHOOK_URL: hook.url, DATABASE_URL: "postgres://127.0.0.1:1/x" };
       const fHong = ghiTep(nhatKy(luot(phutTruoc(40), 1), luot(phutTruoc(10), 2)));
       const a = await chay(file, ["--chi-cloud-sync", "--now", NOW.toISOString()], { ...env, CLOUD_SYNC_LOG: fHong });
       assert.equal(a.code, 1, `ca hỏng: thoát ${a.code} — ${a.stderr}`);
