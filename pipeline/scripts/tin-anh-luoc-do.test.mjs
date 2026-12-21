@@ -32,16 +32,21 @@ async function quetBangMangMaTin(client, fill) {
 /** Bảng mang mã tin mà CHILD_OF_LIVE chưa khai là con của sale_offers. */
 const chuaKhai = (bang) => bang.filter((t) => t !== "sale_offers" && CHILD_OF_LIVE[t]?.[1] !== "sale_offers");
 
+// CI trên GitHub chạy npm test không có DB: ba ca quét báo bỏ qua, phép soát thuần (sync-cloud.test.mjs) vẫn canh. Có URL mà không phải DB
+// thử thì vẫn ném.
+const DB = process.env.DATABASE_URL;
+const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" };
 let c;
 before(async () => {
-  const tuChoi = lyDoTuChoi(process.env.DATABASE_URL ?? "");
+  if (!DB) return;
+  const tuChoi = lyDoTuChoi(DB);
   if (tuChoi) throw new Error(`tin-anh-luoc-do: ${tuChoi}`);
-  c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  c = new pg.Client({ connectionString: DB });
   await c.connect();
 });
 after(async () => { await c?.end(); });
 
-test("HT69-AC-4 quét lược đồ: tập bảng mang mã tin bằng đúng sáu tên, năm bảng con đều khai ở CHILD_OF_LIVE", async () => {
+test("HT69-AC-4 quét lược đồ: tập bảng mang mã tin bằng đúng sáu tên, năm bảng con đều khai ở CHILD_OF_LIVE", coDb, async () => {
   const thieu = (await c.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass('public.' || t) IS NULL`, [CAN])).rows.map((r) => r.t);
   assert.deepEqual(thieu, [], `HT69-AC-4: DB thử thiếu bảng ${thieu.join(", ")} — phép quét mù`);
   const bang = await quetBangMangMaTin(c, FILL);
@@ -55,7 +60,7 @@ for (const [nhan, ten, ddl] of [
   ["bảng mới có cột offer_id", "ht69_cay_ten", "CREATE TABLE ht69_cay_ten (offer_id text)"],
   ["bảng mới có cột tên khác kèm khoá ngoại", "ht69_cay_fk", "CREATE TABLE ht69_cay_fk (ma text REFERENCES sale_offer_records (offer_id))"],
 ]) {
-  test(`HT69-AC-4 chiều đỏ: ${nhan}`, async () => {
+  test(`HT69-AC-4 chiều đỏ: ${nhan}`, coDb, async () => {
     await c.query("BEGIN");
     try {
       await c.query(ddl);

@@ -30,7 +30,7 @@ Duyệt tay vài chục tin mỗi ngày không theo kịp nhịp thu, nên đư�
    Dòng con và ảnh đi theo tin (HT69, Mạnh duyệt 21/12): hai bảng con `media_public` và `offer_area_band` lọc cùng luật với bốn bảng
    đã lọc từ GT9, VT1; bộ dựng ảnh công khai bỏ qua tin này, nên ảnh thu nhỏ của nó không ra thùng công khai. Luật có một chỗ
    (`IMAGE_ONLY_ROWS`, `dieuKienTinAnh` ở `pipeline/sync-cloud.mjs`); bảng con thêm sau này mà quên bộ lọc thì `npm test` đỏ. Phép quét nhận
-   bảng bằng tên cột mã tin hoặc khoá ngoại, nên view mới đặt tên cột khác vẫn phải soát tay. Tin
+   bảng bằng tên cột mã tin hoặc khoá ngoại, nên view mới đặt tên cột khác vẫn phải soát tay; phép quét cần DB nên CI trên GitHub bỏ qua nó, chỉ bộ test của lượt chấm chạy. Tin
    nhận thêm bài chữ thì hết là tin đọc từ ảnh và lên lại như tin thường.
 7. **Mọi đường khác của luật 7 giữ nguyên.** Nhãn model ở chỗ khác vẫn chỉ gate, judge, extract; tin chữ không bao giờ nhận giá trị từ
    nhãn bài ảnh (bài ảnh trùng tin chữ thì không vào kho).
