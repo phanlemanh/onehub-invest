@@ -52,10 +52,21 @@ ap)
   grep -q "CON TONG KY" "$TAM/truoc.err" || { cat "$TAM/truoc.err" >&2; echo "kiểm sau trước áp đỏ mà không vì CON TONG KY" >&2; exit 1; }
   node "$DO" --kiem-truoc > /dev/null
   K0=$(bam khac); T0=$(bam trong)
+  # bản chụp căn S01 trước áp (bảng trong DB của lượt, xoá cùng DB) — để gọi tên cột đổi khi băm lệch
+  Q "DROP TABLE IF EXISTS ht76_can_truoc; CREATE TABLE ht76_can_truoc AS SELECT * FROM listing_records WHERE id LIKE 'abnb\_%'" > /dev/null
   khoi 1 | chay_khoi
   node "$DO" --kiem-sau --so-ap "$AP" > "$TAM/sau.json"
   K1=$(bam khac); T1=$(bam trong)
-  [ "$K0" = "$K1" ] || { echo "SUA COT KHAC: cột khác giá của căn S01 đổi sau lệnh áp" >&2; exit 1; }
+  if [ "$K0" != "$K1" ]; then
+    echo "SUA COT KHAC: cột khác giá của căn S01 đổi sau lệnh áp — số căn đổi theo cột:" >&2
+    Q "SELECT k || ': ' || count(*) || ' căn (vd ' || min(t.id) || ')' FROM ht76_can_truoc t JOIN listing_records l USING (id),
+         LATERAL jsonb_object_keys(to_jsonb(l) - 'price_listed') k
+        WHERE to_jsonb(l) -> k IS DISTINCT FROM to_jsonb(t) -> k GROUP BY k ORDER BY k" >&2
+    Q "SELECT 'căn mới sau áp: ' || count(*) FROM listing_records l WHERE id LIKE 'abnb\_%' AND NOT EXISTS (SELECT 1 FROM ht76_can_truoc t WHERE t.id = l.id)" >&2
+    Q "SELECT 'mẫu: ' || t.id || ' area ' || t.area_id || '→' || l.area_id || ' · last_seen ' || t.last_seen || '→' || l.last_seen || ' · nghỉ ' || COALESCE(t.retired_reason,'-') || '→' || COALESCE(l.retired_reason,'-')
+         FROM ht76_can_truoc t JOIN listing_records l USING (id) WHERE (to_jsonb(l) - 'price_listed') IS DISTINCT FROM (to_jsonb(t) - 'price_listed') ORDER BY t.id LIMIT 8" >&2
+    exit 1
+  fi
   [ "$T0" = "$T1" ] || { echo "DOI TAP DEM: số đêm hay tập đêm còn trống đổi sau lệnh áp ($T0 → $T1)" >&2; exit 1; }
   node -e 'const k=JSON.parse(require("fs").readFileSync(process.argv[1])).kiem; for (const r of k.theo) console.log(`${r.tt} ${r.tp}: ${r.co_gia}/${r.can} căn có giá · lệch ${r.lech} · còn tổng ${r.con_tong_ky}`); console.log("so mục 2: " + JSON.stringify(JSON.parse(require("fs").readFileSync(process.argv[1])).dang_hien))' "$TAM/sau.json"
   echo "E5 xanh: lệch 0, còn tổng của kỳ 0, đêm khác giá căn 0, cột khác bằng, tập đêm bằng, ADR RevPAR bằng mục 2"

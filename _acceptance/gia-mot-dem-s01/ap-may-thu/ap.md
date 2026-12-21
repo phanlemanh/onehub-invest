@@ -19,16 +19,14 @@ rõ cả hai: DB máy thu và cloud.
 cd ~/dev/onehub-invest/pipeline
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
 P(){ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -q; }
-mkdir -p ~/onehub-backups/db; L=~/onehub-backups/db/ap-ht76-$(date -u +%Y%m%dT%H%M%SZ).log
-# vn trước, rồi tới hai thành phố: căn có ở cả hai tiền tố thì bản của thành phố thắng
-for tp in vn hcmc hanoi; do node transform-airbnb.mjs $tp 2>&1 | tee -a $L; done
-if grep -q 'CẢNH BÁO' $L; then echo "DỪNG: transform in CẢNH BÁO — báo trước khi đặt lại giá đêm (nhật ký $L)"; exit 1; fi
-P < ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql
-for f in 300_metrics 400_breakdowns 410_listing_stats 450_dq_checks; do P < sql/$f.sql; done
+# giá căn S01 đang sống từ bản thu cuối (hanoi thắng hcmc thắng vn) bằng hàm giá của transform; CẢNH BÁO thì lùi, thoát 1, dừng ở đây
+node ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-can.mjs \
+  && P < ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql \
+  && for f in 300_metrics 400_breakdowns 410_listing_stats 450_dq_checks; do P < sql/$f.sql; done
 ```
 
-Lượt transform có dòng `CẢNH BÁO` thì khối tự dừng trước câu đặt lại giá đêm; báo, không chạy tiếp tay. Ba lượt transform đã ghi giá căn mới:
-muốn trả lại như trước thì đi mục 4.
+Bước giá căn in `CẢNH BÁO` thì tự lùi, không ghi gì, và khối dừng; báo, không chạy tiếp tay. Không chạy ba transform thay bước này: transform
+`hcmc` tạo thêm 34 căn TP.HCM có bản thu ngày 07/11 mà chưa từng qua transform (đo 22/12 trên bản chép), ngoài phạm vi của hàng.
 
 ## 2. Số chạy thử
 
