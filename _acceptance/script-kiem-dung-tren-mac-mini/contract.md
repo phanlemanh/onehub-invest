@@ -78,21 +78,20 @@ Quét tay theo bảng phủ ca của thiết kế mục 3:
 ## Out of scope
 
 - Bảo đảm lần khởi động sau DB sẽ tự lên: không lệnh chỉ đọc nào làm được. Lệnh cũng không kiểm việc chờ người đăng nhập, và không thấy nhãn bị tắt bằng `launchctl disable`.
-- Sửa lỗi colima không tự lên ngày 17/12, đổi plist, hay khởi động lại colima: đụng dịch vụ nền của máy, cần lời riêng của Mạnh.
+- Sửa lỗi colima không tự lên ngày 17/12, đổi plist, hay khởi động lại colima: thuộc hàng HT73, cần lời riêng của Mạnh.
 - `check-freshness`: vế này đã đạt, không sửa.
 - Tự báo khi `live` đỏ: hôm nay không tác vụ nào gọi lệnh này.
 - Máy M5: lệnh chạy được ở đó, nhưng hàng chỉ hứa cho máy thu.
 
 ## Notes
 
-- Gộp xong `live` trên Mac mini vẫn đỏ, và đó là kết quả đúng: launchd không giữ colima, lần cuối thoát 1.
-- **Chiều xanh trên máy thật còn nợ:** chạy lại E4 ngay sau lần colima được khởi động lại qua launchd. Giám sát đợt giữ việc này.
-- Hồ sơ đã ký bị chạm, vì `paths` của chúng có script này. Hàng không sửa hồ sơ nào trong số đó:
-  - `db-tu-khoi-dong`: AC-5, E5, E9 ghi đích danh nhãn `homebrew.mxcl.colima`. E5, E9 hiện đã đỏ trên Mac mini, trước hàng này. Muốn ghim lại thì phải
-    sửa lời đã ký, cần Mạnh duyệt.
+- Gộp trước khi HT73 áp thì `live` trên Mac mini vẫn đỏ, và đó là kết quả đúng: launchd không giữ colima, lần cuối thoát 1.
+- **Chiều xanh trên máy thật còn nợ:** chạy lại E4 ngay sau khi HT73 áp trên Mac mini, vì bước áp ấy để launchd khởi động colima.
+- Hồ sơ đã ký bị chạm, vì `paths` của chúng có script này. Chỉ sửa lời đã ký khi Hỏi-1 được duyệt:
+  - `db-tu-khoi-dong`: AC-5, E5, E7, E9 ghi đích danh nhãn `homebrew.mxcl.colima`. E5, E9 hiện đã đỏ trên Mac mini, trước hàng này. Hỏi-1 xin đổi thành
+    «nhãn colima đang dùng» rồi ghim lại sau khi HT73 áp.
   - `db-vao-volume`: E14 đòi `live` thoát 0, chỉ xanh sau khi colima chạy lại qua launchd.
   - `db-chi-nghe-noi-bo-va-chinh-postgres`: ba phép đo gọi `static`, `diff`, `mutation`, không đổi. Tệp `ap-may-thu.md` của nó gọi `live` đỏ là «đỏ giả đã
     biết»; sau hàng này câu ấy hết đúng, và `docs/ops/runtime-map.md` sẽ nói rõ.
 - Đường nền hạ tầng chưa chạy, theo lời giám sát.
-- Cần thêm một tệp vào vùng: `docs/ops/runtime-map.md`.
 - Không có bước áp: không migration, không ghi dữ liệu, không đổi launchd. Sau gộp, kéo main ở checkout chính là lệnh mới có hiệu lực.

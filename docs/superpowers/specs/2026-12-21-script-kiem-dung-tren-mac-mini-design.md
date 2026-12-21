@@ -14,8 +14,8 @@ Hồ sơ `_acceptance/script-kiem-dung-tren-mac-mini/`. Gốc: audit 24/11 §11;
 **Chỉ sửa nhãn thì ra xanh sai.** Chạy bản của PR 528 trên máy này: bốn dòng PASS, thoát 0. Nhưng lần tự khởi động gần nhất đã hỏng:
 
 - 17/12 10:51 máy khởi động lại sau một lần sập. Máy bật FileVault nên chờ người đăng nhập tới 12:34, không phải lỗi colima.
-- 12:34:22 tác vụ `sh.brew.colima` chạy và thoát lỗi ngay: `ha.sock: connect: connection refused`, `error starting vm`, mã thoát 1. Nguyên nhân gốc
-  chưa xác định.
+- 12:34:22 tác vụ `sh.brew.colima` chạy và thoát lỗi ngay: `ha.sock: connect: connection refused`, `error starting vm`, mã thoát 1. Nguyên nhân: Lima 2.2.0
+  đọc nhầm số tiến trình cũ sau khi máy sập; sửa ở hàng HT73.
 - Plist khai `KeepAlive: SuccessfulExit = true`: thoát 0 thì launchd chạy lại, thoát lỗi thì thôi. `runs = 1`.
 - 12:58:39 máy ảo hiện tại mới được bật, ngoài launchd.
 - `launchctl list sh.brew.colima` hôm nay: không có `PID`, `LastExitStatus = 256` (mã thoát 1).
