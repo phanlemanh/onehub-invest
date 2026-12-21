@@ -5,7 +5,7 @@ slug: tin-hieu-lan-thu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-21T16:41:21Z
 approved_by:
@@ -23,7 +23,8 @@ tim S03 (chạy 15 phút một lần) gửi khi mọi tài khoản thu đang n�
 Ops) là mục chờ ON17, mở sau khi việc này vào main.
 
 Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `claudedp-1712-6` và bốn lần mở lại của nó. Mã do phiên ZV
-(làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @1b875a31aa62c4b0dc23936d05c67f6ee85f94b2.
+(làn ZCode) viết: nhánh `zcode/zv-zc7-tin-hieu-lan-thu` @1b875a31aa62c4b0dc23936d05c67f6ee85f94b2; LL chỉ sửa thêm câu mô tả trong DATA-CONTRACT và một
+chú thích của script nhịp tim.
 
 ## Criteria
 
@@ -86,6 +87,7 @@ Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quy�
 - Máy thiếu tệp khoá của máy chủ thu thì nhịp tim bỏ lời gọi mà không ghi dòng log nào.
 - Bộ đọc chỉ xét phiên bản khuôn, không xét từng trường; tệp chỉ do máy chủ thu ghi. Hỏng lần hai thì bản `.hong` trước bị đè.
 - Một ca test cũ của máy chủ thu đổi kỳ vọng có chủ ý: lô rỗng đủ tên trước bị 400, nay được nhận (202) vì đó là lời gọi của nhịp tim.
+- Dặn bên đọc: `mocCoTin` trống nghĩa là «chưa từng có tin», hoặc «tệp vừa hỏng và được ghi mới, chưa có lô có tin nào từ đó».
 - Dặn bên đọc: `tinMoi` là số của lô cuối có tin, không phải của cả lượt thu (hook S03 gửi từng tin, S05 gửi mỗi nhóm một lô).
 - Số trên màn: hàng nền, chưa màn nào đọc. Đo sau triển khai: tệp tín hiệu S03 có mốc cách hiện tại không quá 16 phút, kể cả
   lúc không có bài mới.
