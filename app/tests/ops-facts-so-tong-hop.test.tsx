@@ -74,6 +74,41 @@ describe("ON22-AC-3 bản ghi 24h một định nghĩa", () => {
   })
 })
 
+// HT68 `nhip-song-db-khong-ghi-cay-kho` AC-4: push-ops-facts nay luôn gọi readRecords24h CÓ mốc, nên hai ca ON22-AC-3 không còn
+// chạm nhánh KHÔNG mốc. Ca này chạy nhánh ấy thẳng trên Postgres rồi so từng nguồn với app: hai phía cùng lược đồ tạm, cùng mốc
+// now() của DB; bản thu mồi gần biên nhất cách biên 24 giờ sáu tiếng nên hai câu chạy sát nhau không trượt.
+describe("HT68-AC-4 readRecords24h không mốc bằng items24h của app", () => {
+  type Dem = { code: string; n: number }
+  type HoiDb = { query: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }> }
+  const lech = async (doi: (sql: string) => string = (s) => s) => {
+    const { readRecords24h } = await import("../../scripts/lib/ops-local.mjs")
+    const { getSourceFeedHealth } = await import("../src/lib/ops-queries")
+    const c = new pg.Client({ connectionString: schemaUrl(S) })
+    await c.connect()
+    try {
+      const client: HoiDb = { query: (sql, params) => c.query(doi(sql), params) }
+      const got = (await readRecords24h(client)) as Dem[]
+      const want = (await getSourceFeedHealth()).map((f) => ({ code: f.code, n: f.items24h }))
+      assert.ok(want.some((w) => w.n > 0), "lược đồ tạm phải có snapshot trong 24 giờ")
+      assert.deepEqual(got.map((g) => g.code), want.map((w) => w.code), "danh sách nguồn lệch")
+      return want.filter((w, i) => got[i].n !== w.n).map((w) => w.code)
+    } finally {
+      await c.end()
+    }
+  }
+  test("HT68-AC-4 số từng nguồn bằng nhau trên cùng lược đồ", async () => {
+    ready()
+    assert.deepEqual(await lech(), [])
+  })
+  test("HT68-AC-4 chiều đỏ: câu không mốc đếm 48 giờ → bắt đúng S01, S02", async () => {
+    ready()
+    let thay = 0
+    const doi = (s: string) => s.replace("interval '24 hours'", () => (thay++, "interval '48 hours'"))
+    assert.deepEqual(await lech(doi), ["S01", "S02"])
+    assert.equal(thay, 1, "đột biến phải trúng đúng một câu")
+  })
+})
+
 describe("ON22-AC-5 lockdown một định nghĩa", () => {
   const NOW = new Date()
   const p2 = (n: number) => String(n).padStart(2, "0")
