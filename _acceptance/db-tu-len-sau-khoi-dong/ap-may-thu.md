@@ -13,12 +13,15 @@ bash scripts/colima-tu-len/cai.sh cai --that
 Phần B, diễn tập. DB ngừng một lần:
 
 ```bash
-bash scripts/colima-tu-len/cai.sh dien-tap          # chỉ in kế hoạch và soát điều kiện
-bash scripts/colima-tu-len/cai.sh dien-tap --that
+bash scripts/colima-tu-len/cai.sh dien-tap --day P1          # chỉ in kế hoạch và soát điều kiện, không dừng gì, không gửi câu nào vào DB
+perl -MPOSIX -e 'fork and exit; setsid; exec @ARGV' bash scripts/colima-tu-len/cai.sh dien-tap --that --day P1 > ~/.oneinvest/dien-tap-ht73.log 2>&1 < /dev/null
+tail -f ~/.oneinvest/dien-tap-ht73.log
 ```
 
-Bước bên trong phần B: soát rào → `colima stop` êm → chờ hết tiến trình `limactl` → gỡ nạp hai tác vụ → đặt dấu vết 17/12 (ba tệp số, ngày ghi lùi về trước giờ khởi động máy,
-`ha.sock` chết) và thử nối thấy «refused» → nạp lại hai tác vụ → chờ DB → đếm dòng. Chạy tách khỏi phiên, để phiên chết thì lệnh vẫn đi tới cùng.
+Cả hai phần chạy ở checkout chính, sau khi PR vào `main` và checkout đã kéo về. Khung giờ mặc định 23:00–23:40; đổi bằng `--khung HHMM-HHMM` theo lời Mạnh.
+
+Bước bên trong phần B: soát rào → đếm dòng → gỡ nạp hai tác vụ (để launchd không gọi lại colima giữa chừng) → `colima stop` êm → chờ hết tiến trình giữ máy ảo → đặt dấu vết 17/12 (ba tệp số, ngày ghi lùi về trước giờ khởi động máy,
+`ha.sock` chết) và thử nối thấy «refused» → nạp lại hai tác vụ → chờ DB trả lời → chờ DB chạy liền 60 giây → đếm dòng. Chạy tách khỏi phiên, để phiên chết thì lệnh vẫn đi tới cùng.
 
 Cấm trong script: `docker stop one-invest-db` (làm mất nghĩa `unless-stopped`), `colima stop --force`, `colima start` tay khi tác vụ colima đang nạp (sinh vòng lặp 10 giây một lần, đã
 gặp 23/11).
@@ -30,7 +33,17 @@ Các tác vụ lặp mỗi 1, 5 và 15 phút (`ops-apply`, thu đuôi S06, đồ
 
 ## 3. Số chạy thử
 
-Chưa có. Lấy từ E8: số giây dừng, số giây từ lúc launchd nạp tới lúc container lên, tổng số giây ngừng. Ước hiện nay khoảng 2 phút; theo hạn chờ trong mã Lima, riêng bước dừng êm có thể kéo tới 6 phút khi máy ảo không chịu tắt.
+Trên máy ảo thử ở M5 (cùng bản Colima, Lima; 1 nhân, 2 GB, một DB nhỏ), lượt 22:04 ngày 21/12:
+
+| Bước | Số đo |
+|---|---|
+| Dừng êm | 2 giây |
+| Từ lúc nạp hai tác vụ tới lúc DB trả lời | 28 giây |
+| DB ngừng tổng cộng | 30 giây, cộng một lần Docker khởi động lại khoảng một giây ngay sau đó |
+| Bảng thử 100.000 dòng | đủ dòng, cùng băm; Postgres tắt êm, không phải hồi phục |
+| Cấy lỗi Docker không lên | lùi đúng thứ tự, báo «CẦN NGƯỜI», không lúc nào có hai máy ảo |
+
+DB của Mac mini lớn hơn nhiều nên dừng và lên lâu hơn; số ấy chưa đo được. Ước 1–2 phút. Theo hạn chờ trong mã Lima, riêng bước dừng êm có thể kéo tới 6 phút khi máy ảo không chịu tắt.
 
 ## 4. Sao lưu trước
 

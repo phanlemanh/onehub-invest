@@ -12,9 +12,10 @@ const CAI = path.join(DAY, "cai.sh");
 const COLIMA = "sh.brew.colima", GO = "com.oneinvest.colima-tu-len";
 const NAY = 1_797_800_000, KHOI_DONG = NAY - 300_000;
 
-// $GIA: dong-ho, gio (HHMM), song (máy ảo còn sống), db (DB lên), nap/<nhãn>, pid (colima), runs, so (sổ lời gọi), loi-<bước> (cấy lỗi một lần),
-// ket (colima stop không tắt được máy ảo), khong-len (nạp lại mà DB không lên), song-khong-db (máy ảo lên mà DB không lên), dong (bảng số dòng).
+// $GIA: dong-ho, gio (HHMM), song (máy ảo còn sống), db (giờ container khởi động; vắng = chưa lên), nap/<nhãn>, pid (colima), runs, so (sổ lời gọi), loi-<bước> (cấy lỗi một lần),
+// ket (colima stop không tắt được máy ảo), khong-len (nạp lại mà DB không lên), dung-cham (cài làm DB khởi động lại), song-khong-db (máy ảo lên mà DB không lên), dong (bảng số dòng).
 const LENH = {
+  len: `perl -MPOSIX -e 'print strftime("%Y-%m-%dT%H:%M:%SZ", gmtime(shift))' "$(cat "$GIA/dong-ho")" > "$GIA/db"`, // DB lên đúng lúc này
   date: `case "$1" in +%s) cat "$GIA/dong-ho";; +%H%M) cat "$GIA/gio";; *) echo "gio-$(cat "$GIA/dong-ho")";; esac`,
   sleep: `echo $(( $(cat "$GIA/dong-ho") + $1 )) > "$GIA/dong-ho"`,
   sysctl: `echo "{ sec = ${KHOI_DONG}, usec = 5 } Thu"`,
@@ -26,7 +27,7 @@ echo "colima $*" >> "$GIA/so"
 rm -f "$GIA/song" "$GIA/db" "$CTL_LIMA_HOME/colima/"ha.*; true`,
   docker: `shift 2
 case "$1" in
-  inspect) [ -f "$GIA/db" ] || exit 1; case "$3" in *StartedAt*) cat "$GIA/started";; *) echo true;; esac;;
+  inspect) [ -f "$GIA/db" ] || exit 1; case "$3" in *Running*) echo "true $(cat "$GIA/db")";; *) cat "$GIA/db"; echo;; esac;;
   ps) echo one-invest-db; cat "$GIA/container-la" 2>/dev/null; true;;
   exec) [ -f "$GIA/db" ] || exit 1; case "$*" in *"select 1") echo 1;; *) echo dem >> "$GIA/so"; cat "$GIA/dong";; esac;;
   *) echo "docker $*" >> "$GIA/so";;
@@ -40,11 +41,11 @@ case "$1" in
   bootstrap) n=$(basename "$3" .plist); echo "bootstrap $n" >> "$GIA/so"
     [ -f "$GIA/loi-nap-$n" ] && { rm "$GIA/loi-nap-$n"; exit 5; }
     touch "$GIA/nap/$n"
-    [ -f "$GIA/dung-cham" ] && echo doi > "$GIA/started"
+    [ -f "$GIA/dung-cham" ] && len
     if [ "$n" = ${COLIMA} ]; then echo 900 > "$GIA/pid"
       if [ -f "$GIA/khong-len" ]; then :
       elif [ -f "$GIA/song-khong-db" ]; then rm "$GIA/song-khong-db"; touch "$GIA/song"; echo 77 > "$CTL_LIMA_HOME/colima/ha.pid"
-      else touch "$GIA/song" "$GIA/db"; [ -f "$GIA/dong-sau" ] && cp "$GIA/dong-sau" "$GIA/dong"; true; fi
+      else touch "$GIA/song"; len; [ -f "$GIA/dong-sau" ] && cp "$GIA/dong-sau" "$GIA/dong"; true; fi
     fi;;
   *) echo "launchctl $*" >> "$GIA/so";;
 esac`,
@@ -57,7 +58,7 @@ function dung(t, { daCai = true } = {}) {
   for (const x of ["gia/nap", "bin", "lima/colima", "lima/_networks/user-v2", "kho/scripts/colima-tu-len", "plist"]) mkdirSync(d(x), { recursive: true });
   for (const [ten, than] of Object.entries(LENH)) { writeFileSync(d("bin", ten), `#!/bin/bash\n${than}\n`); chmodSync(d("bin", ten), 0o755); }
   const g = (ten, v = "") => writeFileSync(d("gia", ten), v);
-  g("dong-ho", `${NAY}`); g("gio", "2310"); g("song"); g("db"); g("so"); g("pid"); g("runs", "1"); g("ban-lima", "2.2.0"); g("started", "luc-dau");
+  g("dong-ho", `${NAY}`); g("gio", "2310"); g("song"); g("db", new Date((NAY - 90_000) * 1000).toISOString()); g("so"); g("pid"); g("runs", "1"); g("ban-lima", "2.2.0");
   g(`nap/${COLIMA}`); if (daCai) { g(`nap/${GO}`); writeFileSync(d("plist", `${GO}.plist`), ""); }
   g("list", `PID\tStatus\tLabel\n1343\t0\tcom.oneinvest.collector-api\n-\t0\tcom.oneinvest.ops-apply\n`);
   g("dong", "a 10\nb 20\nsessions 5\n");
@@ -203,7 +204,7 @@ test("HT73-AC-5 lỗi ở từng bước sau colima stop: lùi, colima được 
     const r = dienTap(m);
     assert.equal(r.ma, 1, chu);
     assert.ok(r.ra.includes(`LÙI: ${chu}`), r.ra);
-    assert.match(r.ra, /ĐÃ LÙI: DB trả lời lại/);
+    assert.match(r.ra, /ĐÃ LÙI: DB trả lời lại và chạy ổn định/);
     assert.deepEqual(r.nap, [GO, COLIMA], chu);
     assert.ok(existsSync(m.d("gia/db")));
   }

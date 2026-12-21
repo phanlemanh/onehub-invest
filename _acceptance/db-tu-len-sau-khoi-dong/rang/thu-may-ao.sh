@@ -92,6 +92,15 @@ sql() { D exec -e PGPASSWORD=oneinvest ht73-db psql -U oneinvest -h localhost -d
 bam() { sql "select count(*) || ' ' || md5(string_agg(v, '' order by i)) from ${1:-thu}"; }
 cho_len() { local d; d=$(bay_gio); while ! { db_len && [ "$(sql 'select 1')" = 1 ]; }; do [ $(($(bay_gio) - d)) -lt "$1" ] || return 1; sleep 1; done; echo $(($(bay_gio) - d)) > "$THU/giay"; }
 
+# Docker trong máy ảo bật lại một lần lúc colima dựng xong: chờ container chạy liền 60 giây rồi mới lấy mốc.
+cho_yen() { local i t; for i in $(seq 1 100); do t=$(db_tuoi); [ -n "$t" ] && [ "$t" -ge "$CTL_ON_DINH" ] && return 0; sleep 2; done; return 1; }
+# Mac mini hôm nay: tác vụ colima đã nạp mà không có tiến trình, máy ảo do người gọi `colima start` dựng lên.
+canh_mac_mini() {
+  sap; danh_dau "$LA" "$TEP_HA" "$TEP_VZ"; nap_colima; sleep 20
+  xet "dựng cảnh Mac mini hôm nay: tác vụ colima đã nạp, không có tiến trình" test -z "$(tac_vu "$CTL_NHAN_COLIMA" pid)"
+  rm -f "$TEP_HA" "$TEP_VZ"; colima start "$TEN" >> "$THU/dung.log" 2>&1; cho_len 60; cho_yen
+}
+
 # ── dấu vết 17/12 ────────────────────────────────────────────────────────────────────────────────────────────────────────
 sap() { # như mất điện: mọi tiến trình của máy ảo chết ngay, tệp ở lại
   local p; for p in $(giu_may_ao) $(giu_mang); do kill -9 "$p"; done
@@ -129,7 +138,7 @@ ca_xanh() { # như lúc đăng nhập: nạp hai tác vụ liền nhau
   sap; danh_dau "$so" "$@"; in_dau_vet "$so" "$1"
   nap_colima; nap_go
   if cho_len 180; then dat "container Up, DB trả lời sau $(cat "$THU/giay") giây; $(tac_vu "$CTL_NHAN_COLIMA" runs) lượt chạy"; else do_ "quá 180 giây mà DB chưa lên"; tail -5 "$LOG_COLIMA"; fi
-  local i; for i in $(seq 1 20); do [ -z "$(tac_vu "$CTL_NHAN_GO" pid)" ] && break; sleep 1; done
+  local i; for i in $(seq 1 240); do [ -z "$(tac_vu "$CTL_NHAN_GO" pid)" ] && break; sleep 1; done
   sed 's/^/    log gỡ: /' "$CTL_LOG"
   xet "tác vụ gỡ thoát 0" test "$(tac_vu "$CTL_NHAN_GO" 'last exit code')" = 0
   xet "launchd giữ colima" test -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)"
@@ -160,11 +169,9 @@ ca_song() { # $1 = tên; máy ảo đang sống, DB lên
 }
 chay_khong_cham_nham() {
   local truoc sau; plist_go; truoc=$(bam); echo "  bảng thử: $truoc"
-  sap; danh_dau "$LA" "$TEP_HA" "$TEP_VZ"; nap_colima; sleep 20
-  xet "dựng cảnh Mac mini hôm nay: tác vụ colima đã nạp, không có tiến trình" test -z "$(tac_vu "$CTL_NHAN_COLIMA" pid)"
-  rm -f "$TEP_HA" "$TEP_VZ"; colima start "$TEN" >> "$THU/dung.log" 2>&1; cho_len 60
+  canh_mac_mini
   ca_song "máy ảo sống, launchd KHÔNG giữ colima (như Mac mini hôm nay)"
-  sap; rm -f "$TEP_HA" "$TEP_VZ" "$TEP_USERNET"; nap_colima; cho_len 180
+  sap; rm -f "$TEP_HA" "$TEP_VZ" "$TEP_USERNET"; nap_colima; cho_len 180; cho_yen
   xet "dựng cảnh launchd giữ colima" test -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)"
   ca_song "máy ảo sống, launchd giữ colima"
   echo "── máy ảo sống, docker trong máy ảo bị tắt (chạy thẳng tác vụ, hạn 60 giây thay cho 600)"
@@ -182,12 +189,15 @@ chay_khong_cham_nham() {
 }
 
 chay_dien_tap() {
-  local truoc ma toi_da
-  echo "── cài"; sap; rm -f "$TEP_HA" "$TEP_VZ" "$TEP_USERNET"; nap_colima; cho_len 180
+  local truoc ma toi_da luc
+  echo "── cài"; canh_mac_mini
   bash "$CAI" cai --that; xet "cài thoát 0" test $? = 0
   truoc=$(bam)
+  luc=$(date -u +%FT%TZ)
   echo "── diễn tập"; bash "$CAI" dien-tap --that --day THU --khung 0000-2359; ma=$?
   xet "diễn tập thoát 0" test "$ma" = 0
+  D logs --since "$luc" ht73-db 2>&1 | grep -E "shut down|interrupted|not properly" | sed 's/^/    Postgres: /'
+  xet "Postgres được tắt êm, không phải hồi phục" test "$(D logs --since "$luc" ht73-db 2>&1 | grep -cE 'interrupted|not properly')" = 0
   xet "bảng thử còn đủ dòng, cùng băm" test "$truoc" = "$(bam)"
   echo "── diễn tập, cấy lỗi: docker trong máy ảo không lên được"
   colima ssh -p "$TEN" -- sudo sh -c 'mkdir -p /etc/systemd/system/docker.service.d && printf "[Service]\nExecStartPre=/bin/false\n" > /etc/systemd/system/docker.service.d/ht73.conf && systemctl daemon-reload'

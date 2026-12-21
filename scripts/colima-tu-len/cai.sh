@@ -96,7 +96,8 @@ lam_cai() {
   fi
   soat_may || return 2
   [ -f "$GOC/scripts/colima-tu-len/chay.sh" ] || { ghi "TỪ CHỐI: $GOC chưa có scripts/colima-tu-len/chay.sh (kéo main trước)"; return 2; }
-  db_len || { ghi "TỪ CHỐI: DB chưa chạy. Chỉ cài khi DB đang chạy, để tác vụ không phải làm gì"; return 2; }
+  local tuoi; tuoi=$(db_tuoi)
+  { [ -n "$tuoi" ] && [ "$tuoi" -ge "$CTL_ON_DINH" ]; } || { ghi "TỪ CHỐI: DB chưa chạy liền $CTL_ON_DINH giây. Chỉ cài khi DB đang chạy, để tác vụ không phải làm gì"; return 2; }
   local truoc; truoc=$(moc_db); echo "  trước:       $truoc"
   mkdir -p "$THU_MUC_PLIST" "$(dirname "$LOG_GO")" || return 1
   go_nap "$NHAN_GO" || { ghi "LỖI: không gỡ được bản cũ của $NHAN_GO"; return 1; }
@@ -129,10 +130,9 @@ so_dong() { # $1 = trước, $2 = sau; in bảng ít dòng đi, mã 1 khi có
 }
 
 tuoi_sao_luu() { # giờ từ lần sao lưu tốt gần nhất; rỗng khi không đọc được
-  perl -MJSON::PP -MTime::Local -e '
-    local $/; open my $f, "<", shift or exit; my $t = eval { decode_json(<$f>)->{lan_ok_cuoi} } or exit;
-    exit unless $t =~ /^(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/;
-    printf "%d", (shift() - timegm($6, $5, $4, $3, $2 - 1, $1)) / 3600' "$SAO_LUU" "$(bay_gio)"
+  local luc
+  luc=$(gio_utc "$(sed -n 's/.*"lan_ok_cuoi": *"\([^"]*\)".*/\1/p' "$SAO_LUU" 2>/dev/null | head -1)")
+  [ -n "$luc" ] && echo $((($(bay_gio) - luc) / 3600))
 }
 soat_rao() { # chỉ hỏi launchd, Docker và tệp; không gửi câu nào vào DB
   local hong=0 nay la tuoi ban
@@ -184,6 +184,15 @@ dat_dau_vet() { # ba tệp số trỏ tiến trình lạ $1, ghi trước giờ 
   [ "$noi" = "Connection refused" ] && kill -0 "$1" 2>/dev/null && ! la_limactl "$1" && [ "$(gio_ghi "$TEP_HA")" -lt "$(gio_khoi_dong)" ]
 }
 cho_db() { local dau; dau=$(bay_gio); while ! db_tra_loi; do [ $(($(bay_gio) - dau)) -lt "$HAN_LEN" ] || return 1; sleep 2; done; }
+# colima khởi động lại Docker một lần lúc dựng xong, nên chờ container chạy liền CTL_ON_DINH giây rồi mới đếm.
+cho_on_dinh() {
+  local dau tuoi; dau=$(bay_gio)
+  while :; do
+    tuoi=$(db_tuoi); [ -n "$tuoi" ] && [ "$tuoi" -ge "$CTL_ON_DINH" ] && db_tra_loi && return 0
+    [ $(($(bay_gio) - dau)) -lt "$HAN_LEN" ] || return 1
+    sleep 2
+  done
+}
 
 # Mọi lỗi sau lúc bắt đầu dừng đều đi qua đây.
 lui() {
@@ -196,7 +205,7 @@ lui() {
   fi
   doi_tep_so het
   nap "$CTL_NHAN_COLIMA" "$PLIST_COLIMA" || ghi "launchctl bootstrap $CTL_NHAN_COLIMA lỗi"
-  if cho_db; then ghi "ĐÃ LÙI: DB trả lời lại, ngừng tổng $(($(bay_gio) - BAT_DAU_DUNG)) giây"
+  if cho_db && cho_on_dinh; then ghi "ĐÃ LÙI: DB trả lời lại và chạy ổn định, $(($(bay_gio) - BAT_DAU_DUNG)) giây kể từ lúc dừng"
   else ghi "CẦN NGƯỜI: đã nạp lại colima mà DB chưa trả lời. Báo GS và Mạnh ngay"; fi
   nap "$NHAN_GO" "$PLIST_GO" || ghi "chưa nạp lại được $NHAN_GO: chạy lại phần cài"
   return 1
@@ -232,6 +241,8 @@ dien_tap_that() {
   cho_db || { lui "quá $HAN_LEN giây mà DB chưa trả lời"; return 1; }
   giay=$(($(bay_gio) - luc_nap))
   ghi "DB trả lời sau $giay giây kể từ lúc nạp; ngừng tổng $(($(bay_gio) - BAT_DAU_DUNG)) giây"
+  cho_on_dinh || { lui "DB trả lời rồi lại chết, không ổn định sau $HAN_LEN giây"; return 1; }
+  ghi "DB chạy liền $CTL_ON_DINH giây"
   local hong=0
   if kill -0 "$LA" 2>/dev/null; then echo "  tiến trình lạ $LA còn sống"; else ghi "HỎNG: tiến trình lạ đã chết"; hong=1; fi
   if [ -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)" ]; then echo "  launchd giữ colima, PID $(tac_vu "$CTL_NHAN_COLIMA" pid), $(tac_vu "$CTL_NHAN_COLIMA" runs) lượt chạy"

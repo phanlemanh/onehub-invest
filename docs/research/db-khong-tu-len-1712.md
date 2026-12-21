@@ -64,7 +64,8 @@ lần chạy `brew services`.
 
 Máy ảo dùng mạng `user-v2`, do một tiến trình `limactl usernet` riêng giữ; số của nó nằm ở `usernet_user-v2.pid`. Hàm `usernet.Start` đọc tệp ấy bằng cùng
 `ReadPIDFile`, và chỉ dựng mạng khi đọc ra 0. Số trỏ một chương trình lạ còn sống thì mạng không được dựng và máy ảo không nối được mạng. Theo mã
-nguồn, đoạn này không đổi từ 2.2.0 tới 2.3.1. Chưa chạy thử ca này. Số ấy luôn sát số `ha.pid` (hôm nay 7303 và 7305), nên khả năng dính cùng cỡ.
+nguồn, đoạn này không đổi từ 2.2.0 tới 2.3.1. Chạy thử trên M5 ngày 21/12: riêng tệp này cũ thì
+colima 0.10.3 vẫn lên, vì trước khi khởi động nó xoá cả thư mục mạng khi không có máy ảo nào đang chạy (`writeNetworkFile`). Ca này chỉ hỏng khi gọi thẳng Lima. Số ấy luôn sát số `ha.pid` (hôm nay 7303 và 7305), nên khả năng dính cùng cỡ.
 
 ## Bản Lima có bản vá
 

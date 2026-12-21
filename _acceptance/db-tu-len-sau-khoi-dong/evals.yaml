@@ -10,6 +10,8 @@ evals:
     criterion: AC-1
     executor: script
     cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dau-vet
+    chay_rieng: true
+    long_running: 20
     paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
     expected: "exit 0. In colima 0.10.3, limactl 2.2.0. Trước mỗi ca, in ba điều của dấu vết: nối ha.sock ra «connection refused», ps của số trong tệp không phải limactl, ngày ghi tệp trước kern.boottime. Chiều đỏ, chưa nạp tác vụ gỡ: colima thoát 1 với «failed to get Info» và «connection refused»; ca riêng usernet: in kết quả thật, hỏng hay không. Chiều xanh, bốn ca (hai tệp, riêng usernet, cả ba, tiến trình đã chết): colima Running và container thử Up trong 180 giây; in số giây, số lần chạy (runs) và giờ từng lần của từng ca; một ca nạp hai tác vụ cách nhau dưới 10 giây"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -17,6 +19,8 @@ evals:
     criterion: AC-2
     executor: script
     cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh khong-cham-nham
+    chay_rieng: true
+    long_running: 20
     paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
     expected: "exit 0. Tiến trình lạ còn sống sau mọi ca (kill -0). Hai ca máy ảo đang sống — launchd giữ colima, và launchd không giữ như Mac mini hôm nay: số tiến trình máy ảo, StartedAt của container và runs của tác vụ colima không đổi, đo ngay và sau 40 giây; tác vụ gỡ thoát 0. Ca máy ảo sống mà docker trong máy ảo bị tắt: không tệp nào bị dời, đúng một tiến trình hostagent, tác vụ gỡ thoát 1. Bảng 100000 dòng: số dòng và băm trước, sau bằng nhau; chiều đỏ của bộ so: xoá một dòng ở bản chép bảng thì báo LỆCH"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -47,6 +51,8 @@ evals:
     criterion: AC-5
     executor: script
     cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dien-tap
+    chay_rieng: true
+    long_running: 25
     paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
     expected: "Chạy trên M5, chính lệnh dien-tap của cai.sh nhưng trỏ máy ảo thử. exit 0: container lên dưới 180 giây từ lúc nạp, launchd giữ colima thử, tiến trình lạ còn sống, bảng còn đủ dòng; in tổng số giây ngừng, kể cả lúc dừng. Lượt hai cấy lỗi (docker trong máy ảo không lên): lệnh in «ĐÃ LÙI» hoặc «CẦN NGƯỜI», thoát 1, trong suốt lượt không lúc nào có hai tiến trình hostagent của máy ảo thử"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

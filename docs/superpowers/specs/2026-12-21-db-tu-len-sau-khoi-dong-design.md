@@ -13,11 +13,12 @@ Nguyên nhân và chứng cứ: `docs/research/db-khong-tu-len-1712.md`.
 
 ## 2. Tác vụ làm gì
 
-`scripts/colima-tu-len/chay.sh`, nhãn `com.oneinvest.colima-tu-len`, chỉ có `RunAtLoad`, không lịch lặp. Mỗi nhịp xét bốn quy tắc theo thứ tự, gặp quy tắc nào khớp thì dừng ở đó:
+`scripts/colima-tu-len/chay.sh`, nhãn `com.oneinvest.colima-tu-len`, chỉ có `RunAtLoad`, không lịch lặp. Mỗi nhịp xét năm quy tắc theo thứ tự, gặp quy tắc nào khớp thì dừng ở đó:
 
 | Thấy gì | Làm gì |
 |---|---|
-| Docker trả lời và `one-invest-db` đang chạy | ghi log, thoát 0 |
+| `one-invest-db` đã chạy liền 60 giây | ghi log, thoát 0 |
+| `one-invest-db` vừa chạy, chưa đủ 60 giây | chờ |
 | Còn tiến trình `limactl` của máy ảo này | chờ. **Không bao giờ dời tệp, không bao giờ gọi colima** |
 | Tác vụ colima của Homebrew đang có tiến trình | chờ |
 | Không có cả hai | dời tệp số cũ, rồi `launchctl kickstart` tác vụ colima |
@@ -28,7 +29,14 @@ giây, vì launchd không chạy lại một tác vụ dày hơn 10 giây một 
 **Dời tệp nào.** Tệp có ngày ghi trước giờ khởi động máy (`kern.boottime`), và số trong tệp không thuộc một tiến trình `limactl`. Thứ tự: `vz.pid`, `usernet_user-v2.pid`, `ha.pid`. Tệp được chuyển vào
 thư mục lưu, không xoá. Không gửi tín hiệu tới tiến trình nào.
 
-**Vì sao quy tắc 2 cứng như vậy.** Dời tệp khi máy ảo còn sống thì Lima tưởng nó đã dừng và bật máy ảo thứ hai trên cùng đĩa DB. Gọi colima khi máy ảo đã chạy ngoài launchd, như Mac mini hôm nay,
+**Vì sao đòi 60 giây.** Docker bật cùng máy ảo nên DB lên sớm, rồi colima ghi lại cấu hình và khởi động lại Docker một lần (đo trên M5: thường 7–10 giây sau
+lần lên đầu, có lượt 40 giây). Ghi «xong» ở lần lên đầu là báo non nếu lần thứ hai hỏng. Giới hạn: hai trong khoảng mười hai lượt đo, máy ảo chưa báo khởi động xong sau 60 giây dù DB đã phục vụ;
+khi ấy Docker còn có thể khởi động lại một lần sau dòng «xong», DB ngừng khoảng một giây.
+
+**Thế nào là máy ảo sống.** Có tiến trình `limactl hostagent` mang đúng đường dẫn `ha.pid` của máy ảo này. Riêng tiến trình mạng `limactl usernet` còn sống thì không tính; tệp số của nó
+được giữ nhờ luật «số thuộc `limactl` thì không dời».
+
+**Vì sao không bao giờ dời khi máy ảo sống.** Dời tệp khi máy ảo còn sống thì Lima tưởng nó đã dừng và bật máy ảo thứ hai trên cùng đĩa DB. Gọi colima khi máy ảo đã chạy ngoài launchd, như Mac mini hôm nay,
 thì sinh vòng lặp 10 giây một lần đã gặp 23/11.
 
 Sau khi tác vụ thoát, người dừng colima có chủ đích thì không bị nó bật lại.
@@ -51,7 +59,7 @@ các chương trình khác tranh nhau lúc đăng nhập.
 
 Colima lên mất 14–21 giây (bốn lần đo). Ước DB ngừng khoảng 2 phút; số thật lấy từ M5.
 
-**Lùi.** Gỡ một plist. Trong lúc diễn tập, lỗi hoặc quá 3 phút thì theo đúng bốn quy tắc ở mục 2: tác vụ colima chưa nạp thì nạp lại; máy ảo còn sống mà DB không lên thì `colima stop` êm,
+**Lùi.** Gỡ một plist. Trong lúc diễn tập, lỗi hoặc quá 3 phút thì theo đúng các quy tắc ở mục 2: tác vụ colima chưa nạp thì nạp lại; máy ảo còn sống mà DB không lên thì `colima stop` êm,
 chờ hết tiến trình rồi mới nạp lại; dừng không được thì không đụng gì thêm và báo người. Không đổi bản phần mềm nào nên không có gì để hạ cấp.
 
 ## 5. Bảng phủ ca

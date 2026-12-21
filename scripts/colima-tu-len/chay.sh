@@ -5,7 +5,8 @@
 # vào một chương trình lạ thì Lima tưởng máy ảo còn sống và colima không lên. Tệp này dời các tệp ấy đi rồi gọi lại tác vụ colima.
 #
 # Mỗi nhịp xét theo thứ tự, gặp dòng nào khớp thì dừng ở đó:
-#   1. DB lên (docker trả lời, container đang chạy)      → thoát 0
+#   1. container DB chạy liền 60 giây                    → xong, thoát 0. Chưa đủ 60 giây thì chờ: Docker bật cùng máy ảo nên DB lên sớm,
+#      rồi colima ghi lại cấu hình và khởi động lại Docker một lần nữa (đo trên M5 21/12).
 #   2. máy ảo còn sống (có tiến trình limactl hostagent) → chờ. KHÔNG dời tệp, KHÔNG gọi colima: dời lúc này thì Lima tưởng máy ảo đã
 #      dừng và có thể bật máy ảo thứ hai ghi cùng đĩa DB.
 #   3. colima đang khởi động                             → chờ
@@ -26,6 +27,7 @@ CTL_SO_LUOT="${CTL_SO_LUOT:-5}"      # số lượt colima chạy thật
 CTL_CACH="${CTL_CACH:-30}"           # giây giữa hai lần gọi; launchd tự chặn dưới 10 giây
 CTL_CHO_DAU="${CTL_CHO_DAU:-15}"     # giây đầu nhường tác vụ colima tự chạy lúc đăng nhập
 CTL_NHIP="${CTL_NHIP:-5}"
+CTL_ON_DINH="${CTL_ON_DINH:-60}"    # giây container phải chạy liền mới coi là xong
 CTL_MIEN="gui/$(id -u)"
 
 TEP_VZ="$CTL_LIMA_HOME/$CTL_MAY_AO/vz.pid"
@@ -51,9 +53,17 @@ la_limactl() { # $1 = số tiến trình
 tac_vu() { launchctl print "$CTL_MIEN/$1" 2>/dev/null | sed -n "s/^	$2 = //p" | head -1; }
 da_nap() { launchctl print "$CTL_MIEN/$1" >/dev/null 2>&1; }
 
-db_len() {
-  [ "$(co_han 10 docker -H "$CTL_DOCKER_HOST" inspect -f '{{.State.Running}}' "$CTL_CONTAINER" 2>/dev/null)" = true ]
+gio_utc() { # ISO UTC → giây; rỗng khi sai khuôn
+  perl -MTime::Local -e 'shift =~ /^(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/ and print timegm($6, $5, $4, $3, $2 - 1, $1)' "$1"
 }
+# Số giây container DB đã chạy liền; rỗng khi Docker không trả lời hay container không chạy.
+db_tuoi() {
+  local ra luc
+  ra=$(co_han 10 docker -H "$CTL_DOCKER_HOST" inspect -f '{{.State.Running}} {{.State.StartedAt}}' "$CTL_CONTAINER" 2>/dev/null)
+  case "$ra" in "true "*) ;; *) return 1 ;; esac
+  luc=$(gio_utc "${ra#true }"); [ -n "$luc" ] && echo $(($(bay_gio) - luc))
+}
+db_len() { [ -n "$(db_tuoi)" ]; }
 
 # Dời tệp số. $1 = cu: chỉ tệp ghi trước giờ khởi động máy · het: mọi tệp (đường lùi của cai.sh, khi máy ảo đã tắt hẳn).
 # Số đang thuộc limactl thì không dời, dù tệp cũ hay mới.
@@ -80,18 +90,21 @@ doi_tep_so() {
 }
 
 chinh() {
-  local dau truoc="" luc_goi="" moc_luot luot nay qua
+  local dau truoc="" luc_goi="" moc_luot luot nay qua tuoi
   dau=$(bay_gio); moc_luot=$(tac_vu "$CTL_NHAN_COLIMA" runs); moc_luot=${moc_luot:-0}
   # Chỉ ghi khi trạng thái đổi, để log ngắn.
   doi_trang_thai() { [ "$1" = "$truoc" ] || { ghi "$1"; truoc="$1"; }; }
   while :; do
     nay=$(bay_gio); qua=$((nay - dau))
-    if db_len; then
-      if [ -z "$truoc" ]; then ghi "DB đang chạy, không làm gì"; else ghi "xong: DB lên sau $qua giây"; fi
+    tuoi=$(db_tuoi)
+    if [ -n "$tuoi" ] && [ "$tuoi" -ge "$CTL_ON_DINH" ]; then
+      if [ -z "$truoc" ]; then ghi "DB đang chạy, không làm gì"; else ghi "xong: DB chạy liền $tuoi giây, tác vụ này mất $qua giây"; fi
       return 0
     fi
     if [ "$qua" -ge "$CTL_HAN" ]; then ghi "THÔI: quá $CTL_HAN giây mà DB chưa lên, cần người xem"; return 1; fi
-    if may_ao_song; then
+    if [ -n "$tuoi" ]; then
+      doi_trang_thai "DB vừa lên: chờ đủ $CTL_ON_DINH giây"
+    elif may_ao_song; then
       doi_trang_thai "máy ảo đang sống, DB chưa lên: chờ"
     elif [ -n "$(tac_vu "$CTL_NHAN_COLIMA" pid)" ] || dang_khoi_dong; then
       doi_trang_thai "colima đang khởi động: chờ"

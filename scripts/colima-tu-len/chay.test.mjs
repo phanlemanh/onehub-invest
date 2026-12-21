@@ -13,13 +13,14 @@ const KHOI_DONG = 1_000_000; // giờ khởi động máy giả
 const DAU = KHOI_DONG + 100; // lúc tác vụ chạy
 const LA = 4242; // số của một tiến trình lạ còn sống
 
-// Bản giả đọc và ghi trạng thái ở $GIA: dong-ho, ps, db (có tệp = DB lên), runs, pid, nap, so (sổ lời gọi), khi-goi (chạy khi kickstart).
+// Bản giả đọc và ghi trạng thái ở $GIA: dong-ho, ps, db (giờ container khởi động; vắng = chưa lên), runs, pid, nap, so (sổ lời gọi), khi-goi (chạy khi kickstart).
 const LENH = {
+  len: `perl -MPOSIX -e 'print strftime("%Y-%m-%dT%H:%M:%SZ", gmtime(shift))' "$(cat "$GIA/dong-ho")" > "$GIA/db"`, // DB lên đúng lúc này
   date: `case "$1" in +%s) cat "$GIA/dong-ho";; *) echo "gio-$(cat "$GIA/dong-ho")";; esac`,
   sleep: `echo $(( $(cat "$GIA/dong-ho") + $1 )) > "$GIA/dong-ho"`,
   sysctl: `echo "{ sec = ${KHOI_DONG}, usec = 5 } Thu Dec 17"`,
   ps: `cat "$GIA/ps"`,
-  docker: `echo "docker $*" >> "$GIA/so"; [ -f "$GIA/db" ] && echo true || { echo "Cannot connect" >&2; exit 1; }`,
+  docker: `echo "docker $*" >> "$GIA/so"; [ -f "$GIA/db" ] && echo "true $(cat "$GIA/db")" || { echo "Cannot connect" >&2; exit 1; }`,
   colima: `echo "colima $*" >> "$GIA/so"`,
   limactl: `echo "limactl $*" >> "$GIA/so"`,
   launchctl: `case "$1" in
@@ -41,7 +42,7 @@ function dung(t, { ps = `${LA} /usr/libexec/AudioConverterService`, db = false, 
   }
   const g = (ten, v) => writeFileSync(path.join(gia, ten), v);
   g("dong-ho", String(DAU)); g("ps", ps.replaceAll("LIMA", lima) + "\n"); g("runs", "1"); g("pid", pid); g("so", ""); g("khi-goi", khiGoi);
-  if (db) g("db", ""); if (nap) g("nap", "");
+  if (db) g("db", new Date((DAU - 5000) * 1000).toISOString()); if (nap) g("nap", "");
   const duong = { vz: path.join(lima, "colima/vz.pid"), ha: path.join(lima, "colima/ha.pid"), net: path.join(lima, "_networks/user-v2/usernet_user-v2.pid") };
   for (const [k, { so = LA, gio }] of Object.entries(tep)) { writeFileSync(duong[k], `${so}\n`); utimesSync(duong[k], gio, gio); }
   return { gia, bin, lima, luu, duong, g };
@@ -88,10 +89,10 @@ test("HT73-AC-3 hai lần gọi cách nhau ít nhất 30 giây, lần đầu nh�
 });
 
 test("HT73-AC-3 lên ở lượt 2: gọi đúng 2 lần, ghi xong, thoát 0", (t) => {
-  const r = chay(dung(t, { khiGoi: 'n=$(( $(cat "$GIA/runs") + 1 )); echo $n > "$GIA/runs"; [ $n -ge 3 ] && touch "$GIA/db"; true', tep: BA_TEP_CU }));
+  const r = chay(dung(t, { khiGoi: 'n=$(( $(cat "$GIA/runs") + 1 )); echo $n > "$GIA/runs"; [ $n -ge 3 ] && len; true', tep: BA_TEP_CU }));
   assert.equal(r.ma, 0);
   assert.equal(r.goi.length, 2);
-  assert.match(r.ra, /xong: DB lên sau \d+ giây/);
+  assert.match(r.ra, /xong: DB chạy liền \d+ giây/);
 });
 
 test("HT73-AC-3 máy ảo lên mà DB không lên: không ghi xong, thoát 1", (t) => {
@@ -102,6 +103,14 @@ test("HT73-AC-3 máy ảo lên mà DB không lên: không ghi xong, thoát 1", (
   assert.equal(r.goi.length, 1);
   assert.match(r.ra, /máy ảo đang sống, DB chưa lên/);
   assert.doesNotMatch(r.ra, /xong/);
+  // DB lên rồi chết trước 60 giây (colima khởi động lại Docker mà Docker không lên lại): cũng không được ghi xong.
+  const m2 = dung(t, { khiGoi: 'echo 2 > "$GIA/runs"; cp "$GIA/ps-song" "$GIA/ps"; len', tep: BA_TEP_CU });
+  m2.g("ps-song", MAY_AO.replaceAll("LIMA", m2.lima) + "\n");
+  writeFileSync(path.join(m2.bin, "sleep"), `#!/bin/bash\n${LENH.sleep}\n[ "$(cat "$GIA/runs")" = 2 ] && [ -f "$GIA/da-ngu" ] && rm -f "$GIA/db"\n[ "$(cat "$GIA/runs")" = 2 ] && touch "$GIA/da-ngu"; true\n`);
+  const r2 = chay(m2);
+  assert.equal(r2.ma, 1);
+  assert.match(r2.ra, /DB vừa lên: chờ đủ 60 giây/);
+  assert.doesNotMatch(r2.ra, /xong/);
 });
 
 test("HT73-AC-3 tác vụ colima chưa nạp: chờ rồi thôi sau 10 phút, không gọi", (t) => {

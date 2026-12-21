@@ -9,4 +9,6 @@ Thiết kế: `docs/superpowers/specs/2026-12-21-db-tu-len-sau-khoi-dong-design.
 5. `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`: chạy trên M5, máy ảo `ht73-thu` (E1, E2, E8).
 6. `docs/ops/runtime-map.md` và tờ áp với số chạy thử thật (E7).
 
+Đo trên M5 làm đổi một điều so với thiết kế đầu: DB phải chạy liền 60 giây mới tính là xong (thiết kế mục 2).
+
 Bước 5 làm sau khi 1–4 xanh. Không bước nào đụng launchd hay colima của Mac mini.
