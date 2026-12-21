@@ -590,6 +590,20 @@ export async function locTinAnh(local) {
   return { coAnh: anh?.ok === true };
 }
 
+/**
+ * HT69: điều kiện SQL «tin này là tin đọc từ ảnh» cho các bộ chạy ở máy thu (dựng ảnh công khai, thước, lô mẫu, lệnh dọn), dựng từ
+ * CHÍNH mệnh đề IMAGE_ONLY_ROWS.sale_offers để luật có một chỗ. Đi qua locTinAnh nên có sổ bài ảnh mà thiếu view thì ném; DB chưa áp
+ * 119 thì điều kiện là `false`. Chỉ tính tin sống (sale_offers là view tin sống).
+ * @param {{ query: (sql: string) => Promise<{ rows: any[] }> }} local
+ * @returns {Promise<{ laTinAnh: (cot: string) => string }>} `cot`: biểu thức SQL mang mã tin
+ */
+export async function dieuKienTinAnh(local) {
+  const { coAnh } = await locTinAnh(local);
+  return {
+    laTinAnh: (cot) => (coAnh ? `${cot} IN (SELECT ${q("offer_id")} FROM ${q("sale_offers")} WHERE NOT (${IMAGE_ONLY_ROWS.sale_offers}))` : "false"),
+  };
+}
+
 /** Lõi của childFilterSql: bảng con theo cha sống, dòng chỉ ở máy thu, tin đọc từ ảnh khi `coAnh`. */
 function locDongDoc(table, { coAnh = false } = {}) {
   const p = CHILD_OF_LIVE[table];

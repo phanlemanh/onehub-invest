@@ -222,3 +222,25 @@ test("ACT-AC-4 lệnh dựng từ chối model ngoài ba model trước khi ch�
   await assert.rejects(dungAnhCongKhai(client, { model: "gpt-5", goiModel: async () => ({}), dich: {} }),
     (e) => { assert.match(e.message, /ngoài ba model/, `ACT-AC-4: lệnh dựng nhận model ngoài trước khi chạm DB — ${e.message}`); return true; });
 });
+
+test("HT69-AC-9 đích xoá: thư mục và supabase trả xoa | khong_co; sai thùng, lỗi máy chủ, khoá sai khuôn thì ném", async () => {
+  const { taoDich } = await import("./day-anh.mjs");
+  const k = "ht69abcdefgh.webp";
+  const d = mkdtempSync(join(tmpdir(), "ht69-dich-"));
+  const tm = taoDich({ loai: "thu-muc", thuMuc: d });
+  await tm.day(k, Buffer.from("x"));
+  assert.deepEqual([await tm.xoa(k), await tm.xoa(k)], ["xoa", "khong_co"]);
+  await assert.rejects(tm.xoa("../x.webp"), /object_key sai khuôn/);
+  rmSync(d, { recursive: true, force: true });
+  const env = { SUPABASE_URL: "https://thu.example", SUPABASE_SERVICE_ROLE_KEY: "khoa-gia", SUPABASE_BUCKET_ANH: "thung" };
+  const goi = [];
+  const dich = (status, than) => taoDich({ loai: "supabase", env, fetchImpl: async (u, o) => { goi.push([o.method, u]); return { ok: status < 300, status, json: async () => than }; } });
+  assert.equal(await dich(200, {}).xoa(k), "xoa");
+  assert.deepEqual(goi, [["DELETE", `https://thu.example/storage/v1/object/thung/${k}`]]);
+  assert.equal(await dich(404, {}).xoa(k), "khong_co");
+  assert.equal(await dich(400, { statusCode: "404", error: "not_found", message: "Object not found" }).xoa(k), "khong_co");
+  await assert.rejects(dich(400, { statusCode: "404", error: "Bucket not found", message: "Bucket not found" }).xoa(k), /supabase xoá trả 400/);
+  await assert.rejects(dich(404, { message: "Bucket not found" }).xoa(k), /supabase xoá trả 404/);
+  await assert.rejects(dich(500, {}).xoa(k), /supabase xoá trả 500/);
+  await assert.rejects(dich(403, { statusCode: "403" }).xoa(k), /supabase xoá trả 403/);
+});
