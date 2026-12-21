@@ -111,3 +111,54 @@ wall: 7485s
 - **claude-opus-5-5**: 3 agent · 53 calls · out 36,314 · in 120 · cache_read 4,950,636 · cache_create 408,443
 - **claude-sonnet-5-5**: 5 agent · 25 calls · out 32,260 · in 50 · cache_read 1,917,468 · cache_create 369,254
 
+### S4 round 3 — wf_5a023b8f-a6b (29 agent, 155,072 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 59 | 58,061 | 118 | 5,208,606 | 5656 |
+| review:bugs | claude-opus-5-5 | 29 | 15,945 | 62 | 3,199,757 | 159 |
+| review:conventions | claude-opus-5-5 | 30 | 15,683 | 60 | 3,296,470 | 153 |
+| ui:E13 | claude-sonnet-5-5 | 23 | 12,077 | 46 | 2,465,424 | 311 |
+| review:measurement | claude-opus-5-5 | 9 | 10,379 | 20 | 767,108 | 98 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 7,863 | 4 | 62,283 | 44 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 5 | 3,226 | 10 | 153,182 | 815 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 3,120 | 4 | 46,652 | 254 |
+| triage | claude-sonnet-5-5 | 2 | 3,109 | 4 | 47,089 | 23 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 2,712 | 4 | 7,072 | 394 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 3 | 2,703 | 6 | 55,142 | 625 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,777 | 4 | 46,657 | 16 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,775 | 4 | 46,647 | 126 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,645 | 4 | 46,655 | 33 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,274 | 4 | 46,653 | 14 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 1,264 | 4 | 46,692 | 85 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,165 | 4 | 46,652 | 26 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,157 | 4 | 46,652 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,115 | 4 | 46,652 | 21 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,108 | 4 | 46,652 | 26 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,092 | 4 | 46,652 | 25 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,091 | 4 | 46,652 | 25 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,087 | 4 | 46,652 | 27 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 1,045 | 4 | 46,652 | 30 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 891 | 4 | 46,584 | 8 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 843 | 4 | 46,584 | 7 |
+| chep-anh:ui | claude-haiku-5-5 | 1 | 741 | 2 | 0 | 7 |
+| machine:bash _acceptance/thuoc-van-hanh-nguon-kh | claude-haiku-5-5 | 2 | 687 | 4 | 46,579 | 8 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 437 | 4 | 42,006 | 6 |
+
+
+wall: 8298s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 21 | 88,838 | 6,216,921 | 8216 | 22:18:37 | 00:35:33 |
+| ui | 1 | 12,077 | 2,465,424 | 311 | 22:18:37 | 22:23:48 |
+| review | 3 | 42,007 | 7,263,335 | 160 | 22:18:37 | 22:21:17 |
+| chep-anh | 1 | 741 | 0 | 7 | 00:35:33 | 00:35:40 |
+| triage | 1 | 3,109 | 47,089 | 23 | 00:35:42 | 00:36:04 |
+| capture | 1 | 437 | 42,006 | 6 | 00:36:04 | 00:36:11 |
+| synthesize | 1 | 7,863 | 62,283 | 44 | 00:36:11 | 00:36:55 |
+
+- **claude-haiku-5-5**: 22 agent · 104 calls · out 89,579 · in 208 · cache_read 6,216,921 · cache_create 1,190,644
+- **claude-opus-5-5**: 3 agent · 68 calls · out 42,007 · in 142 · cache_read 7,263,335 · cache_create 437,512
+- **claude-sonnet-5-5**: 4 agent · 29 calls · out 23,486 · in 58 · cache_read 2,616,802 · cache_create 304,934
+
