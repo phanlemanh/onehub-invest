@@ -7,7 +7,9 @@
 #
 # Env: ~/.oneinvest/cloud.env cần có APIFY_TOKEN
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# S05_DAILY_ROOT/S05_DAILY_STATE/S05_COLLECTOR_MJS: override cho test (2112-15)
+# — mặc định đúng máy thật, không đổi hành vi lượt lịch.
+ROOT="${S05_DAILY_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 # Collector API cần key để accept requests
@@ -18,7 +20,16 @@ export AGENT_API_KEYS="$AGENT_KEY"
 # nằm TRƯỚC phần source ở dưới).
 . "$ROOT/scripts/lib/job-step.sh"
 THU_RC=0
-job_step apify-facebook-daily apify-facebook-collector node "$ROOT/pipeline/apify-facebook-collector.mjs" || THU_RC=$?
+job_step apify-facebook-daily apify-facebook-collector node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}" || THU_RC=$?
+# 2112-15: bộ thu báo nguồn TẠM DỪNG theo vòng đời (mã 42 — «bỏ qua thu»
+# fail-closed đúng nghĩa không-lỗi) → thoát 0 NGAY, TRƯỚC phần khoá nạp chung
+# với kênh tin S03: lượt tạm dừng không có gì để nạp, chờ khoá 5′ rồi thoát 1
+# là hỏng oan trong log launchd (3/4 lượt khi nguồn dừng). Mã khác ≠0 (thu
+# hỏng thật) KHÔNG rơi vào đây.
+if [ "$THU_RC" = "42" ]; then
+  echo "S05 tạm dừng theo vòng đời (bộ thu thoát 42) — thoát 0, không khoá, không nạp"
+  exit 0
+fi
 # 2510-4: KHÔNG nuốt mã thoát của bước thu — S05 active mà thu hỏng (vd 402)
 # thì vẫn nạp snapshot sẵn có + transform, nhưng trả mã ≠0 ở CUỐI lượt.
 if [ "$THU_RC" != 0 ]; then
@@ -32,7 +43,7 @@ fi
 # (bài học 22/10 — snapshot fail không bao giờ được nạp lại). Retry
 # ECONNREFUSED 5×20s; còn lỗi thì dừng chuỗi TẠI ĐÓ, state giữ ở snapshot
 # thành công cuối, exit ≠0 và KHÔNG transform trên dữ liệu thiếu.
-STATE="$ROOT/pipeline/logs/apify-daily.state"
+STATE="${S05_DAILY_STATE:-$ROOT/pipeline/logs/apify-daily.state}"
 import_one() {
   local snap="$1" try
   TMPLOG=$(mktemp)
