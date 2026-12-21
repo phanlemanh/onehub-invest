@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: e7a83e4f34e9d57eda213fe6126cb43f0779fcbd
-human_signoff:
+human_signoff: Mạnh 2026-12-22
 ---
 
 # Evidence Report: tin-hieu-lan-thu

@@ -5,7 +5,7 @@ slug: tin-hieu-lan-thu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-21T16:41:21Z
 approved_by:
