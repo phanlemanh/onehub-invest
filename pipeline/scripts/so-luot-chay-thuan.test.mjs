@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { docLog } from "../so-luot-chay/doc.mjs";
 import { ganLuot } from "../so-luot-chay/gom.mjs";
 import { JOBS } from "../so-luot-chay/job.mjs";
+import { BUOC_THAT, LUOT_CU, sinhLogThat } from "./so-luot-chay-log-that.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const TMP = mkdtempSync(path.join(tmpdir(), "slc-thuan-"));
@@ -20,14 +21,6 @@ const JOB = "chotot-daily";
 const bam = (b) => createHash("sha256").update(b).digest("hex");
 const log = (...dong) => Buffer.from(dong.map((d) => `${d}\n`).join(""), "utf8");
 
-// Năm dòng của một lượt thật trước ZC29, chép nguyên văn từ log máy thu (21/12) — không có giờ.
-const LUOT_CU = [
-  "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 646 nhanh 0",
-  "JOB STEP [chotot-daily] bước transform-media mã 0 giây 21 nhanh 0",
-  "JOB STEP [chotot-daily] bước refresh-bait-gap mã 0 giây 23 nhanh 0",
-  "JOB STEP [chotot-daily] bước resolve-properties mã 0 giây 10 nhanh 0",
-  "JOB STEP [chotot-daily] bước xep-hang-gia mã 0 giây 24 nhanh 0",
-];
 
 test("SLC-AC-2 dòng cũ không giờ: đủ năm bước, đúng bước, mã, giây; hai ô giờ trống", () => {
   const { rows, rejects } = docLog(log("mở đầu lượt", ...LUOT_CU, "kết thúc"), JOB);
@@ -49,6 +42,46 @@ test("SLC-AC-2 dòng có luc: kết thúc đúng luc, bắt đầu bằng kết 
   assert.deepEqual([r.step, r.exitCode, r.seconds, r.fastRun], ["transform-media", 7, 62, true]);
   assert.equal(r.endedAt.toISOString(), "2026-12-21T22:31:02.000Z");
   assert.equal(r.startedAt.toISOString(), "2026-12-21T22:30:00.000Z");
+});
+
+// E2: số dòng có `luc` mà bộ đọc phải trả trên log job_step thật — thiếu là bộ đọc bỏ sót dòng mới.
+function kiemDuDongLuc(rows, soMongDoi) {
+  const coLuc = rows.filter((r) => r.endedAt).length;
+  if (coLuc !== soMongDoi) throw new Error(`SLC-AC-2 thiếu dòng có luc (đọc ${coLuc}, cần ${soMongDoi})`);
+}
+
+test("SLC-AC-2 log do job_step THẬT in (source nguyên job-step.sh): đúng dòng, mã, giây, luc nằm giữa hai đồng hồ của test; dòng cũ hai giờ trống; job khác vắng", () => {
+  const { buf, t0, t1 } = sinhLogThat(path.join(TMP, "that.log"));
+  const { rows, rejects } = docLog(buf, JOB);
+  assert.equal(rejects.length, 0);
+  const buocJob = BUOC_THAT.filter(([job]) => job === JOB);
+  assert.equal(rows.length, LUOT_CU.length + buocJob.length);
+  const cu = rows.slice(0, LUOT_CU.length);
+  assert.deepEqual(cu.map((r) => [r.step, r.exitCode, r.seconds]), LUOT_CU.map((d) => { const m = / bước (\S+) mã (\d+) giây (\d+)/.exec(d); return [m[1], +m[2], +m[3]]; }));
+  for (const r of cu) { assert.equal(r.startedAt, null); assert.equal(r.endedAt, null); }
+  const moi = rows.slice(LUOT_CU.length);
+  kiemDuDongLuc(rows, buocJob.length);
+  buocJob.forEach(([, nhan, ma, ngu], i) => {
+    const r = moi[i];
+    assert.equal(r.step, nhan);
+    assert.equal(r.exitCode, ma);
+    assert.ok(r.seconds >= ngu && r.seconds <= ngu + 1, `${nhan}: giây ${r.seconds}`);
+    assert.ok(r.endedAt.getTime() >= Math.floor(t0 / 1000) * 1000 && r.endedAt.getTime() <= t1, `${nhan}: luc ${r.endedAt.toISOString()} ngoài [${t0}, ${t1}]`);
+    assert.equal(r.startedAt.getTime(), r.endedAt.getTime() - r.seconds * 1000);
+  });
+  assert.ok(!moi.some((r) => r.step === "buoc-job-khac"));
+});
+
+test("SLC-AC-2 chiều đỏ: bộ đọc neo đuôi «nhanh [01]$» bỏ sót dòng có luc trên cùng log → đỏ ghim", async () => {
+  const goc = readFileSync(path.join(GOC, "pipeline/so-luot-chay/doc.mjs"), "utf8");
+  const dot = goc.replace(/nhanh \(\[01\]\)\(\?: luc [^$]*\$\//, "nhanh ([01])$/");
+  assert.notEqual(dot, goc, "đột biến không áp được — khuôn bộ đọc đã đổi");
+  const tep = path.join(TMP, "doc-dot-bien.mjs");
+  writeFileSync(tep, dot);
+  const { docLog: docDot } = await import(tep);
+  const { buf } = sinhLogThat(path.join(TMP, "that-do.log"));
+  const { rows } = docDot(buf, JOB);
+  assert.throws(() => kiemDuDongLuc(rows, BUOC_THAT.filter(([job]) => job === JOB).length), /SLC-AC-2 thiếu dòng có luc/);
 });
 
 test("SLC-AC-2 dòng của job khác, kể cả tên bắt đầu giống, không vào dòng đọc được lẫn dòng lỗi", () => {
