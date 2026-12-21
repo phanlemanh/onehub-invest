@@ -5,7 +5,7 @@ slug: do-mot-can-nha
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, script]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-20-do-mot-can-nha-design.md
