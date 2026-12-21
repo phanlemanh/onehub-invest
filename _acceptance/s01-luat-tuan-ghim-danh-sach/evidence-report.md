@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 57701e06e3f83075e8c232b2fbe840cb30755e26
+verified_commit: 9d60c8400f34600f79ac0f0f0d16b5d8e85901d1
 human_signoff:
 ---
 
@@ -168,20 +168,24 @@ human_signoff:
     DO-TRUOC OK
 
 - eval: E11
-  run_id: minted-s01-luat-tuan-ghim-danh-sach-E11-r1
+  run_id: minted-s01-luat-tuan-ghim-danh-sach-E11-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.s01_ghim_pham_vi
-  verified_at: 2026-12-21T12:57:43.951Z
+  verified_at: 2026-12-21T13:25:11.020Z
   output: |
+    ok docs/plan/lo-trinh.json
+    ok LO-TRINH.html
+    ok PRODUCT-MAP.md
     ok collector/src/collectors/airbnb-listing.ts
     ok collector/src/test/s01-ghim-danh-sach.test.ts
     ok pipeline/scripts/weekly-collect.sh
     _acceptance/config.yaml: chỉ thêm 6 dòng executor s01_ghim_*
-    script tuần giữ số lô (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize
+    lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 11 tiêu chí bằng hợp đồng
+    script tuần giữ số đợt (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize
     tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu; tên bản suy từ id bộ thu
     script tuần không thêm tên nguồn (3 chỗ, bằng bản cũ)
-    tự kiểm: 3 tệp giả ngoài ranh giới → đều bị từ chối (đúng)
+    tự kiểm: 4 tệp giả ngoài ranh giới → đều bị từ chối (đúng)
     PHAM-VI OK
 
 - eval: E12
@@ -222,3 +226,4 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: cả 12 eval đạt ở lượt đầu — không trả lại phần triển khai.
+Round 2: hồ sơ chưa nối hàng lộ trình — thêm hàng nối vào docs/plan/lo-trinh.json (kèm LO-TRINH.html, PRODUCT-MAP.md máy sinh), đổi lời AC-11 và expected của E11, sửa phép đo pham-vi.mjs; git xác nhận không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1 nên chỉ chạy lại E11 (vòng 2, đạt mọi vế expected mới) — E1–E10 và E12 chạy trên cùng cây mã, bằng chứng vòng 1 vẫn giá trị.
