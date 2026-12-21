@@ -32,16 +32,18 @@ export function maMoi(so, { nhieu = NHIEU } = {}) {
 /**
  * GT6 doi-gia-cung-can: lớp của một mã maMoi trả (thiết kế §2.1, bảng phủ ca §3). Thân chuyển nguyên từ probe bảng phủ ca S1.
  * @param {string} ma mã đã viết HOA
- * @returns {"toa-can"|"toa-so-dai"|"toa-hoac-ma-tin"|"ma-tin"|"toa-truc"|"toa"|"khac"}
+ * @returns {"toa-can"|"toa-hoac-can"|"toa-so-dai"|"toa-hoac-ma-tin"|"ma-tin"|"toa-truc"|"toa"|"khac"}
  */
 export function lopMa(ma) {
   const m = /^([A-Z]+)(\d+)(.*)$/.exec(ma);
   if (!m) return "khac";
   const [, chu, so, duoi] = m;
   if (/^XX\d+$/.test(duoi)) return "toa-truc";          // S2xx13: toà + trục, chưa có tầng
-  if (/^[.\-]\d+$/.test(duoi)) return "toa-can";         // S2.03, A1-1203: toà + căn
+  // S1.06, R1.01, S106: tên toà của danh bạ viết đúng dạng này (CONTEXT.md «Tòa»), cũng có thể là toà + căn — không tự đủ làm mã căn.
+  if (chu.length <= 3 && ((so.length <= 2 && /^[.\-]\d{2}$/.test(duoi)) || (so.length === 3 && !duoi))) return "toa-hoac-can";
+  if (/^[.\-]\d+$/.test(duoi)) return "toa-can";         // S2.0612, A1-1203: toà + căn
   if (chu.length >= 2 && so.length >= 4) return chu.length <= 3 ? "toa-hoac-ma-tin" : "ma-tin";
-  if (so.length >= 3) return "toa-so-dai";               // S203, A1205: toà và số căn viết liền
+  if (so.length >= 3) return "toa-so-dai";               // A1205: toà và số căn viết liền
   return "toa";                                          // S2, B12: chỉ toà
 }
 

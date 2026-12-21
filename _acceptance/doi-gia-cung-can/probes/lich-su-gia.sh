@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GT6 E4, E6: test hàm thuần dungGiaTin (giá hiện hành, diện tích, tín hiệu, chuỗi lịch sử) rồi BA bản đột biến — mỗi bản phải làm đỏ đúng ô của nó (thông điệp
+# GT6 E4, E6: test hàm thuần dungGiaTin (giá hiện hành, diện tích, tín hiệu, chuỗi lịch sử) rồi NĂM bản đột biến — mỗi bản phải làm đỏ đúng ô của nó (thông điệp
 # ghim tên ô); bản nào lọt → «thước mù», thoát 1. Đột biến cấy trong cây riêng (cay-rieng.sh), tệp gốc chép lại và băm kiểm sau mỗi lần.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
@@ -27,6 +27,8 @@ PY
 F=lib/lich-su-gia.mjs
 dot_bien "lấy giá bài đầu" $F 'doiGia ? (moiNhat(sap, (it) => it.priceVnd != null)?.priceVnd ?? null)' 'doiGia ? (items[0]?.priceVnd ?? null)' "GT6-AC-4 A→B: giá = B"
 dot_bien "lấy diện tích bài đầu" $F 'const areaM2 = moiNhat(sap, (it) => it.areaM2 != null)?.areaM2 ?? null;' 'const areaM2 = items[0]?.areaM2 ?? null;' "GT6-AC-4 diện tích"
+dot_bien "lấy diện tích bài đầu CÓ GHI" $F 'const areaM2 = moiNhat(sap, (it) => it.areaM2 != null)?.areaM2 ?? null;' 'const areaM2 = sap.find((it) => it.areaM2 != null)?.areaM2 ?? null;' "GT6-AC-4 hai diện tích khác nhau"
+dot_bien "giá/m² là hằng số" $F 'Math.round(priceVnd / areaM2)' '1' "GT6-AC-4 diện tích"
 dot_bien "previous là giá bài đầu" $F 'previousListPrice: cuoi?.previous ?? null' 'previousListPrice: cuoi ? originalListPrice : null' "GT6-AC-6 đổi hai lần: previous_list_price"
 [ $RC = 0 ] && echo "XANH: lich-su-gia" || echo "ĐỎ: lich-su-gia"
 exit $RC

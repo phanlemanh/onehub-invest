@@ -294,7 +294,7 @@ if (lenh === "ap") {
   console.log(`cấy bản nhân ${ra.cay.length} (giá ${loai})`);
 } else if (lenh === "dem-ls") {
   const ra = docJson(a[0]); const ids = ra.cay.map((x) => x.id);
-  const mong = a[1] === "--mong" ? Number(a[2]) : null;
+  const mong = a[1] === "--mong" ? Number(a[2]) : null; const dao = a.includes("--dao-gia"); // chiều đỏ: đảo giá trước/sau của dòng đọc ra
   const kq = await ket(async (c) => {
     const tin = (await c.query(`SELECT offer_id, price_vnd, original_list_price, previous_list_price, price_change_timestamp, post_ids
                                   FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL AND post_ids && $1::text[]`, [ids])).rows;
@@ -305,6 +305,8 @@ if (lenh === "ap") {
     return { tin, ls };
   });
   const { tin, ls } = kq;
+  if (dao) for (const l of ls) [l.previous_value, l.new_value] = [l.new_value, l.previous_value];
+  const giaCua = (x) => (x.loai === "A" ? ra.giaA : ra.giaB);
   console.log(`tin chứa bản nhân: ${tin.length} · bài trong tin ${tin[0]?.post_ids.filter((p) => ids.includes(p)).length ?? 0}/${ids.length} · ` +
     `giá ${tin[0]?.price_vnd ?? "—"} · dòng price_change ${ls.length} (có khoá bài ${ls.filter((r) => r.k).length}, không khoá ${ls.filter((r) => !r.k).length})`);
   let loi = 0;
@@ -320,6 +322,9 @@ if (lenh === "ap") {
       const r = ls.find((l) => l.k === x.id);
       if (!r) sai(`thiếu dòng lịch sử có khoá bài cho lần đổi giá ở bản nhân ${ra.cay.indexOf(x) + 1}`);
       else if (new Date(r.modification_timestamp).toISOString() !== x.at) sai(`dòng của bản nhân ${ra.cay.indexOf(x) + 1} sai posted_at`);
+      const truoc = ra.cay[ra.cay.indexOf(x) - 1];
+      if (r && (Number(r.previous_value) !== giaCua(truoc) || Number(r.new_value) !== giaCua(x)))
+        sai(`dòng của bản nhân ${ra.cay.indexOf(x) + 1} ghi giá ${r.previous_value} → ${r.new_value}, mong ${giaCua(truoc)} → ${giaCua(x)}`);
     }
   }
   process.exit(loi ? 1 : 0);
@@ -342,6 +347,7 @@ if (lenh === "ap") {
 } else if (lenh === "dem-cap") {
   const kiem = a.includes("--kiem");
   const { T, M, PK } = await docBo();
+  const { capTrongNhom } = await nap("_acceptance/doi-gia-cung-can/probes/cap-con-sot.mjs");
   const kq = await ket(async (c) => {
     const tuDien = await PK.docTuDienPhanKhu(c);
     const { tin, bai } = await tinVaBai(c);
@@ -362,31 +368,34 @@ if (lenh === "ap") {
       const pn = motVal((x) => x.pr.bedrooms ?? null), dt = motVal((x) => x.pr.areaM2 ?? null), tang = motVal((x) => x.pr.floor ?? null);
       const pk = motVal((x) => { const p = PK.tapPhanKhu(x.b.text ?? "", tuDien); return p.length ? p.join(",") : null; });
       const du = [...lop].some((l) => M.MA_DAY_DU.has(l));
-      const truc = !du && lop.has("toa-truc") && tang.length === 1;
-      if (!du && !truc) continue;
-      const k = [s, t.kind ?? "?", ma.join(","), ...(truc ? [tang[0]] : [])].join("|");
+      const moiBai = ds.every((x) => x.pr.floor != null);
+      const theoTang = !du && (lop.has("toa-truc") || (lop.has("toa-hoac-can") && moiBai)) && tang.length === 1;
+      if (!du && !theoTang) continue;
+      const k = [s, t.kind ?? "?", ma.join(","), ...(theoTang ? [tang[0]] : [])].join("|");
       nhom.set(k, [...(nhom.get(k) ?? []), { gia: t.price_vnd == null ? null : String(t.price_vnd), pn, dt, pk }]);
     }
-    const dem = { cap_tu_hai_tin: 0, gop_duoc: 0, gop_du_truong: 0, gop_thieu_phan_khu: 0, gop_thieu_pn_dt: 0, con_lai: 0 };
+    const dem = { cap_tu_hai_tin: 0, gop_duoc: 0, gop_du_truong: 0, gop_thieu_phan_khu: 0, gop_thieu_pn_dt: 0, con_lai: 0, nhom_con_sot: 0 };
     const lyDo = {};
     for (const ds of nhom.values()) {
       if (ds.length < 2) continue;
       dem.cap_tu_hai_tin++;
-      const khac = ["dt", "pn", "pk"].filter((f) => ds.some((x) => x[f].length > 1) || new Set(ds.flatMap((x) => x[f])).size > 1);
-      if (khac.length) { dem.con_lai++; const l = { dt: "khác diện tích", pn: "khác số phòng", pk: "khác phân khu" }[khac[0]]; lyDo[l] = (lyDo[l] ?? 0) + 1; continue; }
-      if (new Set(ds.map((x) => x.gia)).size < 2) { dem.con_lai++; lyDo["cùng giá, bản chữ khác"] = (lyDo["cùng giá, bản chữ khác"] ?? 0) + 1; continue; }
-      dem.gop_duoc++;
-      if (ds.every((x) => x.pn.length && x.dt.length && x.pk.length)) dem.gop_du_truong++;
-      else if (ds.every((x) => x.pn.length && x.dt.length)) dem.gop_thieu_phan_khu++;
-      else dem.gop_thieu_pn_dt++;
+      const r = capTrongNhom(ds);
+      for (const [l, n] of Object.entries(r.lyDo)) { lyDo[l] = (lyDo[l] ?? 0) + n; dem.con_lai += n; }
+      if (r.chiKhacGia.length) dem.nhom_con_sot++;
+      for (const cap of r.chiKhacGia) {
+        dem.gop_duoc++;
+        if (cap.every((x) => x.pn.length && x.dt.length && x.pk.length)) dem.gop_du_truong++;
+        else if (cap.every((x) => x.pn.length && x.dt.length)) dem.gop_thieu_phan_khu++;
+        else dem.gop_thieu_pn_dt++;
+      }
     }
     const ngay = new Date((await c.query("SELECT max(captured_at) AS t FROM stg_zalo_posts")).rows[0].t).toISOString();
     return { tin: tin.length, tuHaiBai, dtRong, dem, lyDo, ngay };
   });
   console.log(`tin S03 đang sống: ${kq.tin} · tin từ hai bài trở lên ${kq.tuHaiBai} · tin gộp diện tích trống mà có bài ghi diện tích: ${kq.dtRong}`);
-  console.log(`cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin: ${kq.dem.cap_tu_hai_tin} · chỉ khác giá (Hỏi-5 cho gộp) ${kq.dem.gop_duoc} ` +
+  console.log(`nhóm (người, loại, mã nhận ra căn) có ≥ 2 tin: ${kq.dem.cap_tu_hai_tin} · cặp tin chỉ khác giá (Hỏi-5 cho gộp) ${kq.dem.gop_duoc} ở ${kq.dem.nhom_con_sot} nhóm ` +
     `[đủ trường ${kq.dem.gop_du_truong} · thiếu phân khu ${kq.dem.gop_thieu_phan_khu} · thiếu số phòng hay diện tích ${kq.dem.gop_thieu_pn_dt}] · ` +
-    `còn hai tin vì lý do ${kq.dem.con_lai} ${JSON.stringify(kq.lyDo)}`);
+    `cặp tin tách vì lý do ${kq.dem.con_lai} ${JSON.stringify(kq.lyDo)}`);
   if (kiem) {
     if (kq.dem.gop_duoc) { console.log(`ĐỎ: còn ${kq.dem.gop_duoc} cặp chỉ khác giá sau lượt GT6 (mong 0)`); process.exit(1); }
     if (kq.dtRong) { console.log(`ĐỎ: ${kq.dtRong} tin gộp diện tích trống dù có bài ghi diện tích (mong 0)`); process.exit(1); }

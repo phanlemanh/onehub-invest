@@ -33,8 +33,9 @@ toà + căn đã chỉ đúng một căn trong cùng người. Khuyến nghị (
 
 | Lớp | Ví dụ dạng | Nghĩa | Đề xuất |
 |---|---|---|---|
-| `toa-can` | `S2.03`, `A-1203` | toà + căn có dấu tách | đầy đủ |
-| `toa-so-dai` | `S203`, `A1205` | toà và số căn viết liền, 3–4 số | đầy đủ |
+| `toa-can` | `S2.0312`, `A1-1203` | toà + căn có dấu tách | đầy đủ |
+| `toa-hoac-can` | `S1.06`, `R1.01`, `S106` | dạng tên toà, cũng có thể là toà + căn | chỉ gộp khi mọi bài ghi cùng tầng |
+| `toa-so-dai` | `A1205` | toà và số căn viết liền, 4 số | đầy đủ |
 | `toa-hoac-ma-tin` | `AB1234` | 2–3 chữ + 4–6 số: toà dài hay mã tin của môi giới | đầy đủ (Hỏi-1) |
 | `ma-tin` | `ABCD12345` | mã tin của môi giới | đầy đủ (Hỏi-1) |
 | `toa-truc` | `S2XX13` | toà + trục, chưa có tầng | theo §2.2 |

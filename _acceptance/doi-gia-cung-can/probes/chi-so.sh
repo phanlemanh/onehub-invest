@@ -14,6 +14,7 @@ cay_rieng CAY || exit 2
 F2=$CAY/pipeline/transform-zalo.mjs
 don() { cay_rieng_go "$CAY"; node $D xoa --cho 300 $BASE >/dev/null || true; rm -rf "$RA"; }
 trap don EXIT; trap 'exit 130' INT TERM
+node --test "$ROOT/_acceptance/doi-gia-cung-can/probes/cap-con-sot.test.mjs" >"$RA/thuoc.txt" 2>&1 || { cat "$RA/thuoc.txt"; echo "ĐỎ: thước đếm cặp"; exit 1; }
 RC=0; dbu() { DATABASE_URL="$(U "$1")" node $D "${@:2}"; }
 dung_thu $BASE || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 dbu $BASE ap db/migrations/176_doi_gia_cung_can.sql || exit 2

@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 slug: doi-gia-cung-can
 
@@ -26,8 +27,8 @@ evals:
     cmd: bash _acceptance/doi-gia-cung-can/probes/ham-gom.sh
     paths: ["pipeline/lib/gom-tin*.mjs"]
     expected: >
-      Ma trận viết trước: năm ô khác đúng giá theo lớp mã (toa-can, toa-so-dai, lớp chốt ở Hỏi-1, toa, không mã) và sáu ô khác giá cộng một
-      trường có ở cả hai bên, ba ô thiếu một trường ở một bên (phân khu, số phòng, diện tích) theo luật Hỏi-5; số assert bằng số ô; chữ bài dựng theo dạng bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ, thông điệp ghim tên ô.
+      Ma trận viết trước: năm ô khác đúng giá theo lớp mã (toa-can, toa-so-dai, lớp chốt ở Hỏi-1, toa, không mã); mã dạng tên toà (S1.06, R1.01, S106) mỗi mã bốn ô tầng: cùng tầng ra một tin, khác tầng, thiếu một bên, thiếu hai bên ra hai tin và sáu ô khác giá cộng một
+      trường có ở cả hai bên, ba ô thiếu một trường ở một bên (phân khu, số phòng, diện tích) theo luật Hỏi-5; số assert bằng số ô; chữ bài dựng theo dạng bài thật. Chiều đỏ: bản đột biến bỏ giá cho cả mã toa thì ô ấy đỏ; bản đột biến coi tên toà là mã căn đầy đủ thì ô khác tầng đỏ; thông điệp ghim tên ô.
 
   - id: E3
     criterion: AC-3
@@ -46,7 +47,7 @@ evals:
     expected: >
       Bốn ô giá hiện hành (A→B, A→B→A, hoà giờ đăng, một bài), giá và price_perm2 so giá trị mong. Hai ô diện tích khi gom hai tầng bật, GT6
       tắt và bật: bài đầu thiếu diện tích bài sau có thì tin có diện tích của bài mới nhất có ghi, price_perm2 khác NULL, độ tin cậy tính từ
-      trường của tin. Chiều đỏ: bản đột biến lấy giá bài đầu thì ô A→B đỏ; bản đột biến lấy diện tích bài đầu thì ô diện tích đỏ; thông điệp
+      trường của tin. Chiều đỏ: bản đột biến lấy giá bài đầu thì ô A→B đỏ; bản đột biến lấy diện tích bài đầu, hay bài đầu có ghi, thì ô diện tích đỏ; bản đột biến đặt giá/m² là hằng số thì ô diện tích đỏ; thông điệp
       ghim giá trị mong và giá trị thấy.
 
   - id: E5
@@ -59,7 +60,7 @@ evals:
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "db/migrations/176_*.sql"]
     expected: >
       DB thử đã áp migration, tin có chữ bài dựng theo dạng bài thật, hai pha: nạp A·A·B, rồi thêm bài A và nạp tiếp (giá của tin đã có đổi ở lượt sau, đường
-      thật của máy thu); đúng hai dòng price_change, dòng B→A mang post_id và posted_at của bài cuối; nạp lại lần ba không thêm dòng. Thêm một
+      thật của máy thu); đúng hai dòng price_change, dòng thứ nhất ghi giá A → B, dòng thứ hai ghi giá B → A và mang post_id, posted_at của bài cuối; đảo giá trước và sau thì phép đo đỏ ở cả hai dòng; nạp lại lần ba không thêm dòng. Thêm một
       tin S06 trên cùng DB: đổi price_vnd khi không đặt biến phiên ra đúng một dòng, đặt biến bat ra 0 dòng. Chiều đỏ: bản đột biến bỏ
       SET LOCAL thì ba dòng ở pha hai, lệnh thoát 1, thông điệp ghim số dòng; lần chạy đỏ được ghi làm bằng chứng.
 
@@ -94,8 +95,8 @@ evals:
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
-      Lệnh đếm viết bằng SQL và hàm đọc riêng, không gọi gomHaiTang. Cùng lệnh đếm số cặp (người, loại, mã căn đầy đủ) có từ hai tin sống
-      chỉ khác giá, tách theo độ đủ trường: GT6 tắt in số nền kèm ngày bản chép, phải lớn hơn 0 (bằng 0 thì thoát 1); GT6 bật
+      Lệnh đếm viết bằng SQL và hàm đọc riêng, không gọi gomHaiTang. Cùng lệnh đếm số cặp TIN cùng nhóm (người, loại, mã nhận ra căn) đang sống
+      chỉ khác giá, xét từng cặp nên một tin khác diện tích không che hai tin còn lại, tách theo độ đủ trường: GT6 tắt in số nền kèm ngày bản chép, phải lớn hơn 0 (bằng 0 thì thoát 1); GT6 bật
       phần ấy về 0; số tin giảm bằng đúng số tin đã gộp, mỗi tin cũ nằm trọn trong đúng một tin mới (lệch thì thoát 1); mỗi cặp còn lại in kèm lý do; in số tin S03 đang sống trước và sau. Cùng lượt đếm tin gộp từ hai bài trở lên có diện
       tích trống mà một bài của nó ghi diện tích (diện tích từng bài đọc bằng bộ đọc của transform): phải 0, nền 4 trên bản chép 13/12. Chiều
       đỏ: chạy phần kiểm với GT6 tắt thì thoát 1, thông điệp ghim số cặp; chuyển một bài sang tin khác trong ảnh chụp thì phép gộp khớp
@@ -120,10 +121,10 @@ evals:
   - id: E10
     criterion: AC-10
     executor: test
-    cmd: cd pipeline && node --test scripts/vocab.test.mjs scripts/doi-gia-reso.test.mjs
-    paths: ["pipeline/mappings.yaml", "pipeline/lib/vocab.generated.mjs", "db/migrations/176_*.sql"]
+    cmd: config:executors.test.gt6_vocab
+    paths: ["pipeline/mappings.yaml", "pipeline/lib/truong-dd.mjs", "pipeline/scripts/doi-gia-reso.test.mjs", "pipeline/lib/vocab.generated.mjs", "db/migrations/176_*.sql"]
     expected: >
-      Bốn trường khai đúng tên chuẩn DD 2.1 và không mang cờ trường VN riêng; cột migration khớp khai. Chiều đỏ: đổi tên chuẩn một trường trong
+      Bộ kiểm chung lib/truong-dd.mjs đọc mọi khối trường của mappings.yaml (cả history_transactional), đối chiếu tên với bản trích DD 2.1 có băm tệp gốc; bốn trường khai đúng tên chuẩn và không mang cờ trường VN riêng; cột migration khớp khai. Chiều đỏ: đổi tên chuẩn một trường trong
       bản sao mappings thì test đỏ, thông điệp ghim tên trường.
 
   - id: E11

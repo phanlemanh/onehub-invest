@@ -6,7 +6,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { loadRegister } from "../lib/vocab-core.mjs";
+import { truongDd, loiTruongDd } from "../lib/truong-dd.mjs";
 
 const PIPE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SO = readFileSync(join(PIPE, "mappings.yaml"), "utf8");
@@ -55,4 +59,33 @@ test("GT6-AC-10 chiều đỏ: đổi tên chuẩn PreviousListPrice → đỏ g
 test("GT6-AC-10 chiều đỏ: khai thêm local: true → đỏ ghim tên trường", () => {
   const hong = SO.replace("dd: OriginatingSystemHistoryKey\n", "dd: OriginatingSystemHistoryKey\n      local: true\n");
   assert.match(loiKhai(hong).join("\n"), /originating_system_history_key: khai như trường VN riêng/);
+});
+
+// ---- Bộ kiểm chung của sổ (lib/truong-dd.mjs) đọc MỌI khối trường, đối chiếu tên thật của DD 2.1, không đối chiếu bảng viết tay ở trên ----
+const TRICH = JSON.parse(readFileSync(join(PIPE, "..", "_acceptance/doi-gia-cung-can/discovery/dd-2.1-trich.json"), "utf8"));
+const bonTruongCua = (soText) => truongDd(YAML.parse(soText)).filter((x) => BON_TRUONG.some(([khoi, ten]) => x.khoi === khoi && x.ten === ten));
+test("GT6-AC-10 bộ kiểm chung thấy đủ bốn trường, tên có trong bản trích DD 2.1", () => {
+  const ds = bonTruongCua(SO);
+  assert.equal(ds.length, 4, "phải đọc được cả khối history_transactional");
+  assert.deepEqual(loiTruongDd(ds, new Set(TRICH.truong)), []);
+});
+for (const [, ten, dd] of BON_TRUONG) {
+  test(`GT6-AC-10 chiều đỏ bộ kiểm chung: đổi tên chuẩn của ${ten} → đỏ ghim tên`, () => {
+    const hong = SO.replace(new RegExp(`dd: ${dd}(?=[\\s,}])`), `dd: ${dd}Sai`);
+    assert.notEqual(hong, SO, "đột biến phải đổi được sổ");
+    const loi = loiTruongDd(bonTruongCua(hong), new Set(TRICH.truong));
+    assert.equal(loi.length, 1); assert.ok(loi[0].startsWith(`${ten} (`), loi[0]);
+  });
+}
+// Tệp gốc DD 2.1 gitignored (giấy phép RESO): chỉ CI được bỏ qua khi vắng; Mac mini và M5 đo thật trên mọi trường của sổ.
+const DD_GOC = process.env.DD_JSON ?? join(homedir(), "dev/onehub-invest/research-local/reso/dd-2.1.json");
+test("GT6-AC-10 bản trích đúng tệp gốc; mọi trường có dd của sổ có thật trong DD 2.1", { skip: process.env.CI && !existsSync(DD_GOC) ? "CI không có dd-2.1.json gốc" : false }, () => {
+  const buf = readFileSync(DD_GOC);
+  assert.equal(createHash("sha256").update(buf).digest("hex"), TRICH.sha256, "băm tệp gốc khác bản trích");
+  const g = JSON.parse(buf.toString("utf8"));
+  const co = new Set([...g.resources, ...g.fields.map((x) => `${x.resourceName}.${x.fieldName}`)]);
+  for (const t of TRICH.truong) assert.ok(co.has(t), `bản trích có ${t} mà gốc không có`);
+  const ds = truongDd(YAML.parse(SO));
+  assert.ok(ds.length >= 60, `đọc được ${ds.length} trường có dd`);
+  assert.deepEqual(ds.filter((x) => !loiTruongDd([x], co).every((l) => l.includes("trường VN riêng"))).map((x) => x.ten), []);
 });

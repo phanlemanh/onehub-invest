@@ -36,8 +36,8 @@ const cap = (mauA, mauB = mauA, oB = {}) => [bai(mauA.replace("{gia}", "3,2 tỷ
 
 // ---- AC-2 năm ô chỉ khác giá theo lớp mã ----
 const O_LOP = [
-  ["toa-can", "Bán căn Origami S1.06 2pn 69m2 giá {gia}", 1],
-  ["toa-so-dai", "Bán căn Origami S1006 2pn 69m2 giá {gia}", 1],
+  ["toa-can", "Bán căn Origami S1.0612 2pn 69m2 giá {gia}", 1],
+  ["toa-so-dai", "Bán căn Origami S1206 2pn 69m2 giá {gia}", 1],
   ["toa-hoac-ma-tin", "Bán căn Origami mã VH1234 2pn 69m2 giá {gia}", 1],
   ["toa", "Bán căn Origami toà S10 2pn 69m2 giá {gia}", 2],
   ["không mã", "Bán căn Origami 2pn 69m2 giá {gia}", 2],
@@ -51,13 +51,13 @@ for (const [o, mau, mong] of O_LOP) {
 }
 
 // ---- AC-2 sáu ô khác giá cộng một trường có ở cả hai bên → 2 tin ----
-const BASE = "Bán căn Origami S1.06 2pn 69m2 giá {gia}";
+const BASE = "Bán căn Origami S1.0612 2pn 69m2 giá {gia}";
 const O_THEM = [
-  ["loại", BASE, "Cho thuê căn Origami S1.06 2pn 69m2 giá 15tr", {}],
-  ["số phòng", BASE, "Bán căn Origami S1.06 3pn 69m2 giá {gia}", {}],
-  ["diện tích", BASE, "Bán căn Origami S1.06 2pn 75m2 giá {gia}", {}],
-  ["phân khu", BASE, "Bán căn Rainbow S1.06 2pn 69m2 giá {gia}", {}],
-  ["tập mã", BASE, "Bán căn Origami S1.07 2pn 69m2 giá {gia}", {}],
+  ["loại", BASE, "Cho thuê căn Origami S1.0612 2pn 69m2 giá 15tr", {}],
+  ["số phòng", BASE, "Bán căn Origami S1.0612 3pn 69m2 giá {gia}", {}],
+  ["diện tích", BASE, "Bán căn Origami S1.0612 2pn 75m2 giá {gia}", {}],
+  ["phân khu", BASE, "Bán căn Rainbow S1.0612 2pn 69m2 giá {gia}", {}],
+  ["tập mã", BASE, "Bán căn Origami S1.0712 2pn 69m2 giá {gia}", {}],
   ["người", BASE, BASE, { sender: "u9" }],
 ];
 for (const [o, a, b, oB] of O_THEM) {
@@ -66,9 +66,9 @@ for (const [o, a, b, oB] of O_THEM) {
 
 // ---- AC-2 ba ô thiếu một trường ở một bên (Hỏi-5: bằng nhau hoặc thiếu một bên) → 1 tin ----
 const O_THIEU = [
-  ["phân khu", "Bán căn S1.06 2pn 69m2 giá {gia}"],
-  ["số phòng", "Bán căn Origami S1.06 69m2 giá {gia}"],
-  ["diện tích", "Bán căn Origami S1.06 2pn giá {gia}"],
+  ["phân khu", "Bán căn S1.0612 2pn 69m2 giá {gia}"],
+  ["số phòng", "Bán căn Origami S1.0612 69m2 giá {gia}"],
+  ["diện tích", "Bán căn Origami S1.0612 2pn giá {gia}"],
 ];
 for (const [o, b] of O_THIEU) {
   test(`GT6-AC-2 khác giá, thiếu ${o} một bên → 1 tin`, () => {
@@ -86,16 +86,36 @@ test("GT6-AC-3 khác tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRU
 test("GT6-AC-3 thiếu tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng: mong 2 tin"));
 test("GT6-AC-3 thiếu tầng một bên → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng một bên: mong 2 tin"));
 
+// ---- AC-2 mã dạng tên toà: chỉ gộp khi MỌI bài ghi cùng tầng (tên toà không phải mã căn, CONTEXT.md «Tòa») ----
+const TEN_TOA = (ma, tang) => `Bán căn Origami ${ma}${tang ? ` tầng ${tang}` : ""} 2pn 69m2 giá {gia}`;
+for (const ma of ["S1.06", "R1.01", "S106"]) {
+  const O_TANG = [["cùng tầng", 12, 12, 1], ["khác tầng", 12, 15, 2], ["thiếu tầng một bên", 12, null, 2], ["thiếu tầng hai bên", null, null, 2]];
+  for (const [o, t1, t2, mong] of O_TANG) {
+    test(`GT6-AC-2 mã dạng tên toà ${ma}, ${o} → ${mong} tin`, () => {
+      const ds = cap(TEN_TOA(ma, t1), TEN_TOA(ma, t2));
+      assert.equal(gt5(ds).length, 2, `ô ${ma} ${o}: GT5 phải ra hai tin`);
+      assert.equal(gt6(ds).length, mong, `GT6-AC-2 ô ${ma} ${o}: mong ${mong} tin`);
+    });
+  }
+}
+test("GT6-AC-2 tên toà, một bài trong tin thiếu tầng → không gộp", () => {
+  const tin = (gia, ...tang) => ({ banChu: 1, doiGia: false, items: tang.map((x, i) => bai(TEN_TOA("S1.06", x).replace("{gia}", gia), { ngay: i + 1 })) });
+  assert.equal(gomDoiGia([tin("3,2 tỷ", 12, 12), tin("3,0 tỷ", 12)], OPTS).length, 1, "đối chứng: mọi bài ghi tầng 12 thì gộp");
+  assert.equal(gomDoiGia([tin("3,2 tỷ", 12, null), tin("3,0 tỷ", 12)], OPTS).length, 2, "một bài thiếu tầng: mong 2 tin");
+});
+test("GT6-AC-2 tên toà kèm mã tin môi giới, không tầng → 1 tin (mã tin đủ nhận căn)", () =>
+  assert.equal(gt6(cap("Bán căn Origami S1.06 mã VH12345 2pn 69m2 giá {gia}")).length, 1));
+
 // ---- Review Focus ----
 // Tin vắng diện tích đứng đầu cụm: không lấp trường thì cụm giữ «vắng», nhận cả 69 lẫn 75 (bắc cầu).
 test("GT6 RF-1 ba tin dt vắng, 69, 75 cùng mã → 2 tin (không bắc cầu)", () => {
-  const ds = [bai("Bán căn Origami S1.06 2pn giá 3,2 tỷ"), bai(BASE.replace("{gia}", "3,1 tỷ"), { ngay: 3 }),
-    bai("Bán căn Origami S1.06 2pn 75m2 giá 3,0 tỷ", { ngay: 5 })];
+  const ds = [bai("Bán căn Origami S1.0612 2pn giá 3,2 tỷ"), bai(BASE.replace("{gia}", "3,1 tỷ"), { ngay: 3 }),
+    bai("Bán căn Origami S1.0612 2pn 75m2 giá 3,0 tỷ", { ngay: 5 })];
   assert.equal(gt5(ds).length, 3, "RF-1: GT5 phải ra ba tin");
   assert.equal(gt6(ds).length, 2, "GT6 RF-1: mong 2 tin");
 });
-test("GT6 RF-5 «s1.06» và «S1.06» khác giá → 1 tin", () =>
-  assert.equal(gt6(cap("Bán căn Origami s1.06 2pn 69m2 giá {gia}", BASE)).length, 1, "GT6 RF-5: mong 1 tin"));
+test("GT6 RF-5 «s1.0612» và «S1.0612» khác giá → 1 tin", () =>
+  assert.equal(gt6(cap("Bán căn Origami s1.0612 2pn 69m2 giá {gia}", BASE)).length, 1, "GT6 RF-5: mong 1 tin"));
 test("GT6 tin gộp: bài sắp theo ngày, doiGia true, banChu cộng dồn", () => {
   const [t] = gt6(cap(BASE));
   assert.deepEqual([t.doiGia, t.banChu, t.items.map((x) => x.priceVnd)], [true, 2, [3.2e9, 3.0e9]]);

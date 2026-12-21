@@ -27,11 +27,12 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   vắng, tắt, hay bật mà `gom-tin:hai-tang` tắt, Then băm tập bài mỗi `offer_id`, giá và bảng `history_transactional` bằng đường chuẩn GT5
   trên mọi tin; dòng mới nhất bật (cả hai công tắc bật) thì khoá GT6 có tác dụng (số tin khác, đối chứng dương). Chiều đỏ: bản đột biến
   đọc dòng công tắc cũ nhất làm ca đỏ, thông điệp ghim mã dòng công tắc.
-- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người dựng theo dạng bài thật (kho công khai không chứa chữ bài thật; Mạnh duyệt 21/12): khác đúng giá với mã lớp `toa-can` ·
-  `toa-so-dai` · lớp đã chốt ở Hỏi-1 · `toa` · không mã; khác giá cộng khác đúng một trường (có ở cả hai bên) trong loại · số phòng · diện
+- **AC-2** (khoá bỏ giá khi có mã căn đầy đủ) Given ma trận bản chữ cùng người dựng theo dạng bài thật (kho công khai không chứa chữ bài thật; Mạnh duyệt 21/12): khác đúng giá với mã lớp `toa-can` (S1.0612) ·
+  `toa-so-dai` (S1206) · lớp đã chốt ở Hỏi-1 · `toa` · không mã; khác đúng giá với mã dạng tên toà `toa-hoac-can` (S1.06, R1.01, S106) mà tầng
+  ghi ở mọi bài và bằng nhau · khác nhau · thiếu một bên · thiếu hai bên; khác giá cộng khác đúng một trường (có ở cả hai bên) trong loại · số phòng · diện
   tích · phân khu · tập mã · người; và khác giá, mã căn đầy đủ, thiếu một trường ở một bên (phân khu · số phòng · diện tích), When gom, Then
-  ô khác đúng giá có mã căn đầy đủ ra MỘT tin; ô thiếu trường ra theo luật chốt ở Hỏi-5; ô mã `toa`, không mã, và mọi ô khác thêm một
-  trường ra hai tin; một assert mỗi ô. Chiều đỏ: bản đột biến bỏ giá cho cả mã `toa` thì ô ấy đỏ, thông điệp ghim tên ô.
+  ô khác đúng giá có mã căn đầy đủ ra MỘT tin; mã dạng tên toà chỉ ra MỘT tin khi mọi bài ghi cùng một tầng, ba ô tầng còn lại ra hai tin (Mạnh «Duyệt cả hai theo khuyến nghị», 2026-12-21 12:26Z); ô thiếu trường ra theo luật chốt ở Hỏi-5; ô mã `toa`, không mã, và mọi ô khác thêm một
+  trường ra hai tin; một assert mỗi ô. Chiều đỏ: bản đột biến bỏ giá cho cả mã `toa` thì ô ấy đỏ; bản đột biến coi tên toà là mã căn đầy đủ thì ô khác tầng đỏ; thông điệp ghim tên ô.
 - **AC-3** (trục cộng diện tích) Given bản chữ cùng người, cùng mã lớp `toa-truc`, cùng diện tích, khác giá: cùng tầng · khác tầng · thiếu
   tầng, When gom, Then theo luật chốt ở Hỏi-2 (khuyến nghị: chỉ cùng tầng ra một tin, khác tầng và thiếu tầng ra hai tin); một assert mỗi ô.
   Chiều đỏ: bản đột biến bỏ điều kiện tầng thì ô khác tầng đỏ, thông điệp ghim tên ô.
@@ -53,10 +54,10 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
   kế `offer_id` của tin cũ có chung nhiều bài nhất; mọi tin cũ khác nghỉ với `superseded_by` trỏ tin đang sống; 0 `offer_id` cũ không có
   đường nối. Tắt `gom-tin:doi-gia` lại thì tin quay về khoá GT5, cũng không mất đường nối. Chiều đỏ: xoá `superseded_by` của một tin nghỉ ở
   bản sao thì lệnh thoát 1, thông điệp ghim `offer_id`.
-- **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp (người,
-  loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
+- **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp tin S03 đang sống cùng (người,
+  loại, mã nhận ra căn theo AC-2, AC-3), xét từng cặp tin, chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
   GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
-  phải lớn hơn 0 và in kèm ngày của bản chép — đo được 242 trên bản chép 13/12 và 303 trên bản chép 20/12 với GT5 bật); số tin giảm khớp
+  phải lớn hơn 0 và in kèm ngày của bản chép — đo được 242 trên bản chép 13/12 và 303 trên bản chép 20/12 với GT5 bật khi đếm theo nhóm và tên toà còn tính là mã căn; theo luật AC-2 mới và đếm theo cặp tin: 195 cặp ở 113 nhóm trên bản chép 20/12); số tin giảm khớp
   đúng số tin đã gộp: mỗi tin cũ nằm trọn trong đúng một tin mới, lệch thì lệnh thoát 1 (Mạnh duyệt 21/12, thay khoảng 180–300);
   mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
   GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp; chuyển một bài sang tin khác trong ảnh chụp thì phép gộp khớp
@@ -75,7 +76,7 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
 
 Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm thật trên DB lượt từ bản chép 13/12 ở M5.
 
-- **Trục lớp mã** (số tin S03 đang sống): `toa-can` 2.050 · `toa-so-dai` 639 · `toa-hoac-ma-tin` 670 · `ma-tin` 20 · `toa-truc` 731 ·
+- **Trục lớp mã** (số tin S03 đang sống, đếm 13/12 khi `toa-hoac-can` còn nằm trong `toa-can` và `toa-so-dai`; bản chép 20/12: 2.463 tin chỉ có mã dạng tên toà): `toa-can` 2.050 · `toa-so-dai` 639 · `toa-hoac-ma-tin` 670 · `ma-tin` 20 · `toa-truc` 731 ·
   `toa` 6.000 · không mã 5.106 — AC-2, AC-3, AC-8.
 - **Trục khác gì ngoài giá** (số cặp mục A): chỉ giá 165 (đủ trường 15, thiếu phân khu 60, thiếu số phòng hay diện tích 90) · giá cộng trường khác 380 · không khác giá 57 — AC-2, AC-8.
 - **Trục tầng (trục cộng diện tích)**: cùng · khác · thiếu; 110 cặp cùng người, trục, diện tích khác giá — AC-3.

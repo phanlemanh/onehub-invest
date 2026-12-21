@@ -37,8 +37,16 @@ for (const doiGia of [false, true]) {
   test(`GT6-AC-4 diện tích [GT6 ${doiGia ? "bật" : "tắt"}]: bài đầu thiếu, bài sau 69 → 69`, () => {
     const r = dungGiaTin([bai("Bán căn Origami S1.06 2pn giá 3,2 tỷ", 1), bai(G("3,2"), 4)], { doiGia, hasPhuong: true });
     bang("diện tích", 69, r.areaM2);
-    assert.notEqual(r.pricePerm2, null, "giá/m² phải khác null khi tin có diện tích");
+    bang("giá/m²", Math.round(A / 69), r.pricePerm2);
     bang("độ tin cậy", "high", r.confidence);
+  });
+}
+for (const doiGia of [false, true]) {
+  test(`GT6-AC-4 hai diện tích khác nhau [GT6 ${doiGia ? "bật" : "tắt"}]: lấy của bài mới nhất có ghi`, () => {
+    const r = dungGiaTin([bai("Bán căn Origami S1.06 2pn 69m2 giá 3,2 tỷ", 1), bai("Bán căn Origami S1.06 2pn 72m2 giá 3,2 tỷ", 4),
+      bai("Bán căn Origami S1.06 2pn giá 3,2 tỷ", 6)], { doiGia, hasPhuong: true });
+    bang("diện tích", 72, r.areaM2);
+    bang("giá/m²", Math.round(A / 72), r.pricePerm2);
   });
 }
 test("GT6-AC-4 độ tin cậy: không phường → medium", () => bang("độ tin cậy", "medium", bat([bai(G("3,2"), 1)], false).confidence));

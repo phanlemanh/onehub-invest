@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GT6 E2, E3: test hàm thuần (lớp mã, gom hai tầng, gộp đổi giá) rồi BA bản đột biến — mỗi bản phải làm đỏ đúng ô của nó (thông điệp
+# GT6 E2, E3: test hàm thuần (lớp mã, gom hai tầng, gộp đổi giá) rồi NĂM bản đột biến — mỗi bản phải làm đỏ đúng ô của nó (thông điệp
 # ghim tên ô); bản nào lọt → «thước mù», thoát 1. Đột biến cấy trong cây riêng (cay-rieng.sh), tệp gốc chép lại và băm kiểm sau mỗi lần.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
@@ -25,7 +25,9 @@ PY
   else echo "ĐỎ: thước mù — đột biến «$1» không làm đỏ ô «$5»"; grep -E "^✖ " "$LOG" | head -3; RC=1; fi
 }
 dot_bien "bỏ giá cho cả mã toa" lib/gom-tin-ma.mjs 'new Set(["toa-can",' 'new Set(["toa", "toa-can",' "GT6-AC-2 chỉ khác giá, mã toa →"
-dot_bien "bỏ điều kiện tầng của trục" lib/gom-tin-hai-tang.mjs '...(truc ? [tang.v] : [])' '...([])' "GT6-AC-3 khác tầng"
+dot_bien "bỏ điều kiện tầng của trục" lib/gom-tin-hai-tang.mjs '...(theoTang ? [tang.v] : [])' '...([])' "GT6-AC-3 khác tầng"
+dot_bien "coi tên toà là mã căn đầy đủ" lib/gom-tin-ma.mjs 'new Set(["toa-can",' 'new Set(["toa-hoac-can", "toa-can",' "GT6-AC-2 mã dạng tên toà S1.06, khác tầng"
+dot_bien "tên toà không cần mọi bài ghi tầng" lib/gom-tin-hai-tang.mjs 'lop.has("toa-hoac-can") && moiBaiCoTang' 'lop.has("toa-hoac-can")' "GT6-AC-2 tên toà, một bài trong tin thiếu tầng"
 dot_bien "bỏ lấp trường cụm (bắc cầu)" lib/gom-tin-hai-tang.mjs 'for (const k of TRUONG_CUM) if (c.f[k] == null) c.f[k] = x.f[k];' '' "GT6 RF-1"
 [ $RC = 0 ] && echo "XANH: ham-gom" || echo "ĐỎ: ham-gom"
 exit $RC

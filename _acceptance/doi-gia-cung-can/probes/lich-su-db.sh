@@ -28,6 +28,9 @@ node $D nhan $BASE $DO >/dev/null || { echo "ĐỎ: không nhân được $DO"; 
 echo "== pha 2: thêm bài A"
 dbu $BASE cay-bai "$RA/mau.json" A 72
 chay_tz $BASE "$F2" "$RA/log-p2.txt" || exit 1; dbu $BASE dem-ls "$RA/mau.json" --mong 2 || RC=1
+if dbu $BASE dem-ls "$RA/mau.json" --mong 2 --dao-gia >"$RA/dao.txt"; then cat "$RA/dao.txt"; echo "ĐỎ: thước mù — đảo giá trước và sau mà dem-ls vẫn xanh"; RC=1
+elif [ "$(grep -c "^ĐỎ: dòng của bản nhân [0-9]* ghi giá" "$RA/dao.txt")" = 2 ]; then echo "đạt (chiều đỏ): đảo giá trước và sau thì cả hai dòng đỏ"
+else cat "$RA/dao.txt"; echo "ĐỎ: chiều đỏ đảo giá không ghim đủ hai dòng"; RC=1; fi
 echo "== pha 3: nạp lại"
 chay_tz $BASE "$F2" "$RA/log-p3.txt" || exit 1; dbu $BASE dem-ls "$RA/mau.json" --mong 2 || RC=1
 echo "== chiều đỏ: bỏ SET LOCAL (bản nhân sau pha 1)"
