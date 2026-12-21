@@ -65,6 +65,9 @@ test("2112-15 ca 1 — bộ thu báo tạm dừng (42) → thoát 0 ngay, không
     assert.ok(!existsSync(`${state}.lock`), "khoá nạp chung KHÔNG được tạo");
     assert.match(r.stdout ?? "", /tạm dừng theo vòng đời/, "log có dòng thoát-sớm tạm dừng");
     assert.doesNotMatch(r.stdout ?? "", /vẫn nạp snapshot sẵn có/, "42 không phải lỗi thu — không in cảnh báo hỏng");
+    // Mở lại 2112-15: hàm bọc trả 0 cho job_step khi tạm dừng — KHÔNG được có
+    // JOB FAIL trong đầu ra (sổ lượt chạy BT6 và người dò log sẽ đếm nhầm hỏng)
+    assert.doesNotMatch(((r.stdout ?? "") + (r.stderr ?? "")), /JOB FAIL/, "lượt tạm dừng bình thường KHÔNG in JOB FAIL");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

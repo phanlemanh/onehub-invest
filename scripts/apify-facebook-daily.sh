@@ -19,14 +19,25 @@ export AGENT_API_KEYS="$AGENT_KEY"
 # 2510-31(5): bước thu in dòng ghim chuẩn qua job-step.sh (nạp sớm — bước thu
 # nằm TRƯỚC phần source ở dưới).
 . "$ROOT/scripts/lib/job-step.sh"
+# 2112-15 mở lại: bước thu chạy qua HÀM bọc — job_step thấy lệnh là hàm, hàm
+# gặp mã 42 (báo nguồn tạm dừng theo vòng đời, không-lỗi) thì đặt cờ
+# TAM_DUNG rồi TRẢ 0: job_step không in JOB FAIL cho một lượt tạm dừng bình
+# thường (sổ lượt chạy BT6 và người dò log sẽ đếm nhầm là hỏng); mã khác
+# trả nguyên cho job_step ghi đúng. Không sửa scripts/lib/job-step.sh.
+TAM_DUNG=0
+thu_may() {
+  node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}"
+  local rc=$?
+  if [ "$rc" = "42" ]; then TAM_DUNG=1; return 0; fi
+  return "$rc"
+}
 THU_RC=0
-job_step apify-facebook-daily apify-facebook-collector node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}" || THU_RC=$?
-# 2112-15: bộ thu báo nguồn TẠM DỪNG theo vòng đời (mã 42 — «bỏ qua thu»
-# fail-closed đúng nghĩa không-lỗi) → thoát 0 NGAY, TRƯỚC phần khoá nạp chung
-# với kênh tin S03: lượt tạm dừng không có gì để nạp, chờ khoá 5′ rồi thoát 1
-# là hỏng oan trong log launchd (3/4 lượt khi nguồn dừng). Mã khác ≠0 (thu
-# hỏng thật) KHÔNG rơi vào đây.
-if [ "$THU_RC" = "42" ]; then
+job_step apify-facebook-daily apify-facebook-collector thu_may || THU_RC=$?
+# 2112-15: cờ tạm dừng → thoát 0 NGAY, TRƯỚC phần khoá nạp chung với kênh tin
+# S03: lượt tạm dừng không có gì để nạp, chờ khoá 5′ rồi thoát 1 là hỏng oan
+# trong log launchd (3/4 lượt khi nguồn dừng). Mã khác ≠0 (thu hỏng thật)
+# KHÔNG rơi vào đây — THU_RC giữ nguyên mã đó.
+if [ "$TAM_DUNG" = "1" ]; then
   echo "S05 tạm dừng theo vòng đời (bộ thu thoát 42) — thoát 0, không khoá, không nạp"
   exit 0
 fi
