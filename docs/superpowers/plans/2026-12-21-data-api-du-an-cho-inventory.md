@@ -13,7 +13,7 @@
 
 ## Global Constraints
 
-- `<NNN>` = số migration giám sát cấp (đã xin 21/12; `main` đang ở 175). Chưa có số thì chưa bắt đầu Task 2. Không sửa migration đã commit.
+- Migration số **180** (giám sát cấp 21/12), một tệp cho cả bảng lẫn view. 177, 178, 179 thuộc hàng khác; 180 không đọc vật nào của chúng, nên áp trước hay sau đều được và dựng DB trống phải xanh cả khi ba số ấy chưa gộp. Chỉ viết sau khi Mạnh duyệt kế hoạch này. Không sửa migration đã commit.
 - Không chạm Supabase, Vercel; không deploy, không `/sync-public`, không cấp khoá. Tệp DDL và quyền cloud chỉ viết, không áp.
 - Mac mini chỉ chạy: `node --check`, typecheck, test thuần không DB. Mọi test chạm DB chạy trên M5 bằng `db/db-thu.sh … --chay`, sau khi giám sát xếp khe.
 - Không ghi tên nguồn thật vào mã, test, tài liệu, commit; test lấy tên nguồn từ `docSourceNameEntries`. Thông điệp lỗi nêu bảng.cột và số đếm, không nêu giá trị.
@@ -96,7 +96,7 @@ Tới hết Task 4, `/v1/projects` trả bảy khoá mới là null; không tri�
 ### Task 2: Bảng sổ, view, bước làm tươi — phục vụ E4, E5 · independent: false
 
 **Files:**
-- Create: `db/migrations/<NNN>_so_du_an_cong_khai.sql`, `db/migrations/lui/lui-<NNN>.sql`, `pipeline/tests/so-du-an.itest.mjs`, `pipeline/scripts/dem-so-du-an.mjs`
+- Create: `db/migrations/180_so_du_an_cong_khai.sql`, `db/migrations/lui/lui-180.sql`, `pipeline/tests/so-du-an.itest.mjs`, `pipeline/scripts/dem-so-du-an.mjs`
 - Modify: `pipeline/lam-tuoi-so-du-an.mjs`, `rang/chay.sh` (`so-du-an-db`, `so-du-an-that`)
 
 **Interfaces:**
@@ -206,7 +206,7 @@ mới (`updatedSince=1970-01-01T00:00:00Z`), bỏ sáu trường giá.
 
 - [ ] **Bước 1: test.** Mốc của PB27 đổi có chủ ý: tham số `/v1/projects` = `q, stateOrProvince, updatedSince, limit, offset` (tổng ô 21 → 23). Schema `ProjectListMeta` có `asOf`. Ba điều phải có trong mô tả, mỗi điều một ca bỏ-thì-đỏ: `moc-tu-asof`, `asof-doi-doc-lai`, `gio-khong-tinh-gia`. Trang Điều khoản: đoạn «Danh bạ dự án.» bằng khối giữa hai dấu `DIEU-KHOAN-DU-AN` của design doc; năm đoạn cũ so như PB30, bỏ riêng đoạn mới khỏi phép so.
 - [ ] **Bước 2: viết.** Mã lỗi `RETIRED` 404: «Dự án đã ngừng trong danh bạ và không có dự án nhận.» · «Đánh dấu ngừng ở bản sao của bạn, đừng xoá căn, tin đã gắn.» Sửa nghĩa `MERGED` cho cả dự án. Đoạn điều khoản chép nguyên văn, đứng sau «Phạm vi dùng.».
-- [ ] **Bước 3: hai commit, đúng thứ tự** vì test nhật ký đòi `commit` là commit đặt phiên bản: (a) `feat(data-api): PB41 phiên bản 0.3.0` đổi `API_VERSION`; (b) `docs(data-api): PB41 nhật ký 0.3.0` thêm mục `{version:"0.3.0", ngay, commit}` với sha đủ 40 ký tự của (a) và ngày giờ Việt Nam. Sau (b) không rebase, không squash: đổi sha là test đỏ.
+- [ ] **Bước 3: hai commit, đúng thứ tự** vì test nhật ký đòi `commit` là commit đặt phiên bản: (a) `feat(data-api): PB41 phiên bản 0.3.0` đổi `API_VERSION`; (b) `docs(data-api): PB41 nhật ký 0.3.0` (nêu cả hai thay đổi của chặng A chưa ghi nhật ký: đường `/v1/projects`, tiền tố mã nhà mới) thêm mục `{version:"0.3.0", ngay, commit}` với sha đủ 40 ký tự của (a) và ngày giờ Việt Nam. Sau (b) không rebase, không squash: đổi sha là test đỏ.
 - [ ] **Bước 4:** `… rang/chay.sh tai-lieu` · `npm run typecheck` → thoát 0.
 
 ### Task 8: Bản mẫu — phục vụ E13 · independent: false
@@ -225,19 +225,19 @@ mới (`updatedSince=1970-01-01T00:00:00Z`), bỏ sáu trường giá.
 
 **Files:** Modify `pipeline/scripts/do-danh-ba-cloud.mjs`, `pipeline/scripts/do-danh-ba-cloud.test.mjs`; Create `_acceptance/data-api-du-an-cho-inventory/ap.md`.
 
-**Interfaces — Produces:** thêm hai cờ cho lệnh đo có sẵn, hành vi cũ giữ nguyên:
+**Interfaces — Produces:** thêm hai cờ cho lệnh đo có sẵn, hành vi cũ giữ nguyên. Chụp mã dùng `chang-a/chup-ma.mjs` đã có:
 ```
 --so-du-an                 so số active và số dòng phần đổi (updatedSince=1970…) của API với sổ trên DATABASE_URL
 --ma-da-giao <tệp> …       tra từng mã; đếm mã trả NOT_FOUND
---chup-ma <tệp>            ghi mảng JSON mọi projectId API đang trả (dùng cho hai lần chụp của chặng A)
 ```
 Dòng in: `du-an active <api> · sổ <db>`, `phan-doi <api> · sổ <db>`, `ma-mat <n>`.
 
 - [ ] **Bước 1: test** bốn ca của E15 với data-api thật trên DB thử; lệch → thoát 1, 503 → `DIRECTORY_UNAVAILABLE`.
-- [ ] **Bước 2: viết cờ;** `--chup-ma` đi hết trang rồi mới ghi tệp.
+- [ ] **Bước 2: viết cờ.**
 - [ ] **Bước 3: `ap.md`** theo khuôn tờ áp DN8: bảng lời nào phủ bước nào, rồi B1–B4 mỗi bước năm thứ; số chạy thử lấy từ E5 trên M5. Phải nêu:
-  - Hai lần chụp mã (`--chup-ma`): ngay sau A2, và ngay trước lần làm tươi đầu; B1 nhận cả hai qua `--them-ma`.
+  - Hai lần chụp mã (`chang-a/chup-ma.mjs`): ngay sau A2, và ngay trước lần làm tươi đầu; B1 nhận cả hai qua `--them-ma`.
   - **B2 kéo theo B3:** bảng vừa có trên cloud thì lượt `cloud-sync` kế tự chép, nên lời của Mạnh cho B2 phải gồm B3.
+  - B4 đẩy riêng phần data-api như A2 (`chang-a/CAC-BUOC.md`), không chạy trọn `/sync-public`; bản mẫu cần thêm bảng `registry_projects` và ba dòng mẫu.
   - Bảng trên cloud có đủ dòng trước, mã sau; ngược thứ tự thì `/v1/projects` trả 503.
 - [ ] **Bước 4 (M5):** `… rang/chay.sh lenh-kiem-sau` → thoát 0.
 - [ ] **Bước 5: commit** `docs(acceptance): PB41 tờ áp và lệnh kiểm sau`.
