@@ -109,28 +109,19 @@ test("PL35-AC-4 mã căn của toà có trong danh bạ mà trục chưa có →
   assert.equal(mucGan("Bán QB2 giá tốt", coToaKhongTen), "toa");
 });
 
-// ---- Tác tử thật: trả lời hỏng là lỗi; cờ định tuyến theo model ----
-test("PL35 tác tử Gateway: trả lời không phải JSON → ném lỗi; DeepSeek ghim nhà cung cấp; model ngoài danh sách → lỗi", async () => {
-  const { tacTuGateway, tuyChonGui } = await import("../label-nhap-ghep.mjs");
-  process.env.AI_GATEWAY_API_KEY ??= "khoa-gia";
-  const fetchHong = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: "xin lỗi, tôi không biết" } }] }) });
-  await assert.rejects(tacTuGateway({ model: "anthropic/claude-haiku-5.5", fetchFn: fetchHong })({ chu: "x", toa: [], truc: [] }), /không phải object JSON/);
-  let than;
-  const fetchTot = async (_u, o) => { than = JSON.parse(o.body); return { ok: true, json: async () => ({ choices: [{ message: { content: '{"building":{"v":null}}' } }] }) }; };
-  await tacTuGateway({ model: "deepseek/deepseek-v4.1-flash-1017", fetchFn: fetchTot })({ chu: "x", toa: [], truc: [] });
-  assert.deepEqual(than.providerOptions.gateway.only, ["baseten"]);
-  assert.equal(tuyChonGui("anthropic/claude-haiku-5.5").gateway.only, undefined);
-  assert.throws(() => tacTuGateway({ model: "khac/model" }), /ngoài ba mã đã duyệt/);
-});
-
-// ---- Danh sách model đã duyệt: bản của pipeline phải khớp bản của agent (một nguồn sự thật, PL30) ----
-test("PL35 MODEL_DUYET, DUONG_ANTHROPIC và luật DeepSeek của pipeline khớp agent/src/enrich/doc-gop-s03/cau-hinh.ts", async () => {
+// ---- BT9: model của nháp chọn ở cửa agent, không ở đường ống ----
+test("PL35 + BT9 model của việc label-nhap-ghep khai ở agent/config/model-agent.json, thuộc danh sách duyệt của agent; label-nhap-ghep.mjs không giữ mã model hay địa chỉ nhà cung cấp", async () => {
   const { readFileSync } = await import("node:fs");
-  const { MODEL_DUYET, DUONG_ANTHROPIC } = await import("../label-nhap-ghep.mjs");
+  const cfg = JSON.parse(readFileSync(new URL("../../agent/config/model-agent.json", import.meta.url), "utf8"));
+  const viec = cfg.agent["label-nhap-ghep"];
+  assert.ok(viec, "THIEU VIEC label-nhap-ghep TRONG model-agent.json");
+  assert.ok(Number(viec.tran_usd) > 0, "VIEC label-nhap-ghep THIEU TRAN TIEN");
+  const ma = cfg.model[viec.model]?.gateway;
   const src = readFileSync(new URL("../../agent/src/enrich/doc-gop-s03/cau-hinh.ts", import.meta.url), "utf8");
   const ds = JSON.parse(/MODEL_DUYET\s*=\s*(\[[^\]]*\])/.exec(src)[1]);
-  assert.deepEqual([...MODEL_DUYET], ds, "PL35 danh sách model của pipeline lệch agent");
-  const duong = JSON.parse(/DUONG_ANTHROPIC[^=]*=\s*Object\.freeze\((\{[^}]*\})\)/.exec(src)[1]);
-  assert.deepEqual({ ...DUONG_ANTHROPIC }, duong, "PL35 bảng đường anthropic của pipeline lệch agent");
-  assert.match(src, /startsWith\("deepseek\/"\)\s*\?\s*\{\s*\.\.\.chung,\s*only:\s*\["baseten"\]\s*\}/, "PL35 luật ghim DeepSeek của agent đổi — cập nhật tuyChonGui của pipeline");
+  assert.ok(ds.includes(ma), `PL35 model ${ma} của label-nhap-ghep ngoài danh sách duyệt ${ds.join(", ")}`);
+  const nhap = readFileSync(new URL("../label-nhap-ghep.mjs", import.meta.url), "utf8");
+  for (const cam of ["claude-haiku", "glm-", "deepseek", "/v1/messages", "/chat/completions", "api.anthropic.com", "ai-gateway.vercel.sh", "@anthropic-ai/sdk"]) {
+    assert.ok(!nhap.includes(cam), `label-nhap-ghep.mjs còn «${cam}» — model và đường gọi thuộc cửa agent`);
+  }
 });
