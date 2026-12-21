@@ -7,7 +7,7 @@ reason: "Vòng 2 ở 93b21228. Lượt kit wf_55a1d1d4-750: E1, E4, E6, E10 ch�
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 93b21228a4a529ba73ddb44b50e2b786910aa8a3
+verified_commit: 5b6610027670f2aacef8de347d0dfcda0575f895
 human_signoff: Mạnh 2026-12-18
 ---
 
@@ -199,3 +199,7 @@ none — every multi-run eval is uniform
 
 Round 1: lượt chạy máy của E8 ghi kết quả đỏ; E8 được chạy tay lại (tay-r1-E8) và xanh; các eval còn lại của round 1 xanh.
 Round 2: chạy lại E1, E4, E6, E10 (jsg_doc) và các lệnh suite, tất cả xanh; E2, E3, E5, E7, E8, E9 mang từ round 1 vì delta không chạm paths của chúng. Suite pipeline_that chạy tay trên M5 ngoài kit (tay-r2-THAT-20261217T155224Z): thoát 0, 37/37 ca qua → verdict PASS.
+
+### Re-pin lần 1 — 2026-12-21, do lấy main có HT68 (ca nhịp sống không ghi cây kho) và HT27; lượt 19/12 đỏ ở E8f vì ca nhịp sống, lượt 21/12 đỏ vì ca chép check-freshness của main
+run_id: repin-20261221T185154Z-65275
+sha: 5b6610027670f2aacef8de347d0dfcda0575f895 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): s03-tran-thoi-gian-luot-nap E8c · giữ theo phần đổi từ 93b2122 (paths không giao phần đổi, không chạy lại): E1←minted-job-step-gio-dong-ho-E1-r2, E2←minted-job-step-gio-dong-ho-E2-r1, E3←minted-job-step-gio-dong-ho-E3-r1, E4←minted-job-step-gio-dong-ho-E4-r2, E5←minted-job-step-gio-dong-ho-E5-r1, E8←tay-r1-E8-20261217T151340Z, E9←minted-job-step-gio-dong-ho-E9-r1 · chạy lại theo phần đổi: E6 (vùng bị chạm: _acceptance/anh-tin-cong-khai/probes/dot-bien.mjs), E7 (vùng bị chạm: scripts/job-exit.test.mjs), E10 (vùng bị chạm: _acceptance/job-step-ghi-thoi-luong/evals.yaml)
