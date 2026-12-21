@@ -154,6 +154,10 @@ một tệp chỉ owner đọc trên Mac mini, ngoài kho, không qua chat hay k
 
 Trả lời trên issue 822 là việc riêng, cũng cần lời của Mạnh. Khi trả lời phải dặn: **chưa được xoá dự án khi thấy vắng mặt**.
 
+**Đã trả lời 21/12** (Mạnh gõ «Cho trả lời issue 822», duyệt bản nháp bằng «Đăng»): bình luận
+https://github.com/phanlemanh/onehub-invest/issues/822#issuecomment-7929516948 — phần đã chạy, lời dặn không xoá dự án vắng mặt, phần
+bản 0.3.0, đoạn điều khoản, khoá gửi riêng. Issue để mở tới khi 0.3.0 chạy trên `vnre.io`.
+
 ## Lượt soát phần sẽ công bố — 21/12, main `69343d2d6`
 
 | Soát | data-api | app |
