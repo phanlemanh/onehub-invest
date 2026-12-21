@@ -34,7 +34,7 @@ Source input: hàng ZC7 của `docs/plan/lo-trinh.json`; kênh điều phối `c
   Then mốc lần kiểm lớn hơn hẳn mốc trước, còn số tin và giờ của lần có tin gần nhất giữ nguyên; lô rỗng không thêm tin vào bộ
   đệm và tự nó không sinh bản thu nào.
 - AC-3: Given một lô của bộ gửi ngoài danh sách theo dõi, hoặc lô rỗng thiếu tên bộ gửi hay tên nhóm, When gửi lên,
-  Then trường hợp đầu được nhận mà không ghi tệp nào vào thư mục trạng thái (kể cả tên bộ gửi trùng tên sẵn có của ngôn ngữ như
+  Then trường hợp đầu được nhận mà không ghi tệp tín hiệu nào (kể cả lô có tin, và tên bộ gửi trùng tên sẵn có của ngôn ngữ như
   `constructor`), trường hợp sau bị từ chối (400); tệp tín hiệu hỏng hay mang khuôn lạ thì bộ đọc trả «chưa có», không ném lỗi,
   giữ bản hỏng sang đuôi `.hong` và ghi một dòng log.
 - AC-4: Given script nhịp tim S03 chạy trọn vẹn trên HOME tạm, When mọi tài khoản đang nối, Then nó gửi đúng một lời gọi rỗng
@@ -83,6 +83,9 @@ Bỏ morphological-scan — hai trục liệt kê tay ở trên (entry sổ quy�
 - Khi bộ đệm đã đủ ngưỡng (lượt xả trước hỏng), lô rỗng cũng kích việc xả như mọi lô khác: tin thật đang chờ được ghi sớm hơn
   lượt 60 giây, không sinh bản rỗng.
 - Mốc được ghi không chờ: máy chủ bị tắt đúng vài mili giây sau khi nhận lô thì mất một lần ghi mốc; tin không mất.
+- Máy thiếu tệp khoá của máy chủ thu thì nhịp tim bỏ lời gọi mà không ghi dòng log nào.
+- Bộ đọc chỉ xét phiên bản khuôn, không xét từng trường; tệp chỉ do máy chủ thu ghi. Hỏng lần hai thì bản `.hong` trước bị đè.
+- Một ca test cũ của máy chủ thu đổi kỳ vọng có chủ ý: lô rỗng đủ tên trước bị 400, nay được nhận (202) vì đó là lời gọi của nhịp tim.
 - Dặn bên đọc: `tinMoi` là số của lô cuối có tin, không phải của cả lượt thu (hook S03 gửi từng tin, S05 gửi mỗi nhóm một lô).
 - Số trên màn: hàng nền, chưa màn nào đọc. Đo sau triển khai: tệp tín hiệu S03 có mốc cách hiện tại không quá 16 phút, kể cả
   lúc không có bài mới.

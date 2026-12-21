@@ -14,14 +14,14 @@ evals:
     executor: script
     cmd: config:executors.test.zc7_dau_cuoi
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/scripts/zalo-heartbeat.sh, _acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs]
-    expected: "exit 0; 'đạt: gửi lại đúng lô ấy (toàn tin trùng): mốc lần kiểm nhích hẳn lên, số tin và giờ có tin giữ nguyên'; 'đạt: một nhịp tim lúc mọi tài khoản nối, không bài mới: mốc lần kiểm nhích lên'; 'đạt: nhịp ấy không thêm tin vào bộ đệm, không ghi bản thu nào'; cuối 'DAU-CUOI OK'; should-NOT-fire: 'ĐỎ'"
+    expected: "exit 0; 'đạt: gửi lại đúng lô ấy (toàn tin trùng): mốc lần kiểm nhích hẳn lên, số tin và giờ có tin giữ nguyên'; 'đạt: một nhịp tim lúc mọi tài khoản nối, không bài mới: mốc lần kiểm nhích lên'; 'đạt: nhịp ấy không thêm tin vào bộ đệm, không ghi bản thu nào'; cuối 'DAU-CUOI OK'; 'đạt: nối một phần (1 trên 2 tài khoản)'; 'đạt: máy chủ thu tắt: log nhịp có đúng một dòng «beat lan-thu 000»'; 'đạt: lô có tin của bộ gửi lạ'; 'đạt: lô vừa có tin mới vừa có tin trùng: tinMoi 1, tinTrung 1'; 'đạt: tệp khuôn lạ: ghi mới, bản cũ giữ ở .hong'; should-NOT-fire: 'ĐỎ'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-2
     executor: script
     cmd: config:executors.test.zc7_dot_bien
     paths: [collector/src/core/lan-thu.ts, collector/src/api/server.ts, collector/scripts/zalo-heartbeat.sh, collector/src/test/lan-thu.test.ts, collector/src/test/lan-thu-server.test.ts, collector/src/test/heartbeat-beat.test.ts, _acceptance/tin-hieu-lan-thu/probes/dot-bien.mjs, _acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs]
-    expected: "chiều đỏ của AC-1 tới AC-4 trên cùng bộ ca: exit 0; 'bản thật: 16/16 xanh, phép đầu-cuối xanh'; mười hai dòng 'BẮT <tên>: đỏ đúng ca'; cuối 'DOT-BIEN OK (12 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY'"
+    expected: "chiều đỏ của AC-1 tới AC-4 trên cùng bộ ca: exit 0; 'bản thật: 16/16 xanh, phép đầu-cuối xanh'; mười sáu dòng 'BẮT <tên>: đỏ đúng ca'; cuối 'DOT-BIEN OK (16 bản phá)'; should-NOT-fire: 'SỐNG', 'ĐỎ SAI CA', 'KHÔNG TÌM THẤY'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-3

@@ -28,8 +28,8 @@ chay_20s() { # $1 = tệp bơm output; còn lại = lệnh + đối số
 # ZC7 (mở lại claudedp-1712-6): beat «kiểm mà không có tin mới» — khi MỌI tài
 # khoản đang nối, nhịp tim POST một lô rỗng tới collector API TẠI MÁY để ghi
 # mốc lần kiểm gần nhất của nguồn S03. Chỉ gọi từ nhánh UP: mất nối hay không
-# đọc được trạng thái thì KHÔNG gửi. POST hỏng (collector không lên, thiếu
-# key) im lặng — không làm hỏng nhịp tim, không đổi mã thoát. CHỈ POST tới
+# đọc được trạng thái thì KHÔNG gửi. POST hỏng thì ghi một dòng
+# `beat lan-thu <mã>`, thiếu key thì bỏ qua im lặng — không làm hỏng nhịp tim, không đổi mã thoát. CHỈ POST tới
 # máy local — tuyệt đối KHÔNG gửi gì vào nhóm hay hội thoại Zalo (luật 8);
 # không đổi cấu hình gateway/OpenClaw đang chạy.
 beat_lan_thu() {

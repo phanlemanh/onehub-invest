@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dot-bien.mjs — tin-hieu-lan-thu chiều đỏ của AC-1 tới AC-4: mười hai bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
+// dot-bien.mjs — tin-hieu-lan-thu chiều đỏ của AC-1 tới AC-4: mười sáu bản phá trên bản chép ở thư mục tạm, mỗi bản phải làm đỏ đúng ca; bản thật xanh.
 // Không sửa cây làm việc, không DB, không mạng ngoài 127.0.0.1.
 import { execFile } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -20,6 +20,10 @@ const BAN = [
   { ten: "tra-bang-doi-tuong-thuong", tep: SRV, tu: "NGUON_THEO_AGENT.get(b.agent_id);", sang: "(Object.fromEntries(NGUON_THEO_AGENT) as Record<string, string>)[b.agent_id];", ca: "agent_id constructor/__proto__" },
   { ten: "tep-hong-khong-giu", tep: LAN, tu: "await rename(dich, hong).catch(() => {});", sang: "", ca: "GIỮ dấu vết .hong" },
   { ten: "ma-khac-202-im-lang", tep: HB, tu: 'if [ "$ma" != "202" ]; then', sang: "if false; then", ca: "collector trả 401" },
+  { ten: "bo-qua-tin-trung", tep: SRV, tu: "tinTrung: duplicates }", sang: "tinTrung: 0 }", ca: "tinMoi 1, tinTrung 1" },
+  { ten: "noi-mot-phan-van-beat", tep: HB, tu: "\n  beat_lan_thu\n", sang: "\n  beat_lan_thu\nelif [ \"${UP:-0}\" -gt 0 ]; then\n  beat_lan_thu\n", ca: "nối một phần" },
+  { ten: "loi-mang-im-lang", tep: HB, tu: 'if [ "$ma" != "202" ]; then', sang: 'if [ "$ma" != "202" ] && [ "$ma" != "000" ]; then', ca: "máy chủ thu tắt" },
+  { ten: "hong-khong-log", tep: LAN, tu: "console.warn(", sang: "String(", ca: "tệp khuôn lạ" },
   { ten: "in-khoa-vao-log", tep: HB, tu: 'echo "$TS beat lan-thu $ma" >> "$LOG"', sang: 'echo "$TS beat lan-thu $ma $khoa" >> "$LOG"', ca: "collector trả 401" },
 ];
 const TEST = ["lan-thu.test.js", "lan-thu-server.test.js", "heartbeat-beat.test.js"];

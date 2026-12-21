@@ -23,4 +23,4 @@ Nếu ZC31 lượt tuần S01 giữ danh sách được duyệt dựng lại cù
 Kiểm sau: máy chủ trả lời ở cổng 9210; trong 16 phút tệp `collector/state/lan-thu-gan-nhat__S03.json` có `moc` mới; tới một nhịp
 không có bài thì `moc` nhích mà `mocCoTin` đứng yên; số bản thu S03 mỗi giờ như trước.
 
-Lùi: trả bản `dist.bak-<mốc>` về `dist`, khởi động lại dịch vụ. Script nhịp tim không cần lùi (gọi hỏng thì im lặng).
+Lùi: trả bản `dist.bak-<mốc>` về `dist`, khởi động lại dịch vụ. Script nhịp tim không cần lùi (gọi hỏng thì log nhịp thêm một dòng `beat lan-thu <mã>`).

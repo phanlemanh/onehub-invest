@@ -388,7 +388,8 @@ kể cả lần kiểm không có bài mới (lô POST toàn tin trùng / beat t
   POST `/agent-report` với `messages: []` (mảng rỗng — server nhận, không buffer gì, chỉ ghi
   mốc). Người gửi beat S03 là **script nhịp tim** `collector/scripts/zalo-heartbeat.sh`
   (lịch 15 phút, plist có sẵn): chỉ gửi khi MỌI tài khoản đang nối — mất nối hay không đọc
-  được trạng thái thì không gửi; POST hỏng (collector không lên) im lặng, không làm hỏng
+  được trạng thái thì không gửi; POST hỏng hay mã khác 202 thì log nhịp thêm một dòng
+  `beat lan-thu <mã>` (000 khi collector không lên), không làm hỏng
   nhịp tim; chỉ POST tới collector API tại máy. Nguồn S05: bộ thu Apify khi 0 bài vẫn POST
   beat (BT13 làm khi nhận tệp — ZC7 không chạm tệp đó). Hook Zalo KHÔNG gửi beat (mở lại
   1712-6: beat trong hook chỉ chạy khi có tin mới — mất đúng lúc cần tín hiệu, và mỗi tin

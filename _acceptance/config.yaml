@@ -138,7 +138,7 @@ executors:
     s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
     zc7_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/lan-thu.test.js dist/test/lan-thu-server.test.js dist/test/heartbeat-beat.test.js"   # tin-hieu-lan-thu E1, E4, E5 — 16 ca, HOME tạm, CLI giả; không DB
     zc7_dau_cuoi: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/tin-hieu-lan-thu/probes/dau-cuoi.mjs"   # tin-hieu-lan-thu E2, E7 — script nhịp tim thật gọi máy chủ thu thật trên thư mục tạm
-    zc7_dot_bien: "node _acceptance/tin-hieu-lan-thu/probes/dot-bien.mjs"   # tin-hieu-lan-thu E3 — mười hai bản phá trên bản chép
+    zc7_dot_bien: "node _acceptance/tin-hieu-lan-thu/probes/dot-bien.mjs"   # tin-hieu-lan-thu E3 — mười sáu bản phá trên bản chép
     zc7_nhip_cu: "node scripts/l6d-down-keo-dai-ly-do/acceptance.mjs"   # tin-hieu-lan-thu E6 — bộ nghiệm thu cũ của script nhịp tim
     zc7_pham_vi: "node _acceptance/tin-hieu-lan-thu/probes/pham-vi.mjs"   # tin-hieu-lan-thu E8 — tệp đổi trong ranh giới
     zc7_collector: "cd collector && npm run check && npm test"   # tin-hieu-lan-thu E9 — trọn bộ collector, không DB
