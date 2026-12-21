@@ -54,4 +54,4 @@ Source input: lời giao của phiên giám sát 21/12 và `docs/plan/lo-trinh.j
 ## Notes
 
 - Số 45 phút, ba thợ, trần 6 bản và 25 GB là đề xuất trước lượt đo trên M5; số đo sẽ được ghi vào design doc trước khi trình thẻ.
-- Làn chấm có bộ này phải đặt trần làn ít nhất bằng số đo cả làn cộng 25%; riêng bộ này trên Mac mini khoảng 105–110 phút (chi tiết ở design doc).
+- Làn chấm có bộ này phải đặt trần làn ít nhất bằng số đo cả làn cộng 25%; riêng bộ này trên Mac mini đo được 117,5 phút, làn trọn cần trần từ 195 phút (chi tiết ở design doc).

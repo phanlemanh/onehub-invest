@@ -66,8 +66,12 @@ lại sau cùng theo khuôn `✖ <tên> (<ms>)` mà `scripts/pipeline-that-hang-
 ## Trần của cả làn chấm
 
 Trần giờ của từng ca và trần của cả làn (`--tran-phut` của lệnh ghim lại) là hai thứ khác nhau. Làn nào có bộ test này thì trần làn phải ít nhất
-bằng số đo cả làn cộng 25%. Số để ước trên Mac mini, nơi vẫn chạy một phần: riêng bộ này khoảng 105–110 phút (giám sát ước 21/12, lượt ghim BT9
-chưa kết thúc lúc ghi). Lượt ấy đặt trần 170 phút cho cả làn; tới phút 145 bộ này vẫn chưa xong, còn ba bộ test và 11 phép kiểm phía sau.
+bằng số đo cả làn cộng 25%.
+
+Số đo trên Mac mini, nơi vẫn chạy một phần (lượt ghim BT9, 21/12, commit `b7c4d3370`): riêng bộ này 7.051,2 giây (117,5 phút), xanh. Tám bộ
+test đầu cộng lại 9.334 giây (155,6 phút), chưa kể bộ thứ chín và 11 phép kiểm. Trần cho một làn chạy trọn như vậy vì thế phải từ 195 phút trở
+lên; trần 170 phút của lượt ấy đặt thấp.
+
 Chạm trần làn là dừng vì hết giờ, không phải ca đỏ: không sửa mã, không tự chạy lại.
 
 ## Số đo trên M5
