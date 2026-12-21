@@ -48,7 +48,7 @@ const ket = async (fn, url = URL_) => {
 const giaoDichLui = (fn) => ket(async (c) => { await c.query("BEGIN"); try { return await fn(c); } finally { await c.query("ROLLBACK"); } });
 const ACTION = { gom: "gom-tin:hai-tang", "doi-gia": "gom-tin:doi-gia" };
 
-const LENH_DB = ["ap", "cong-tac", "dem-cong-tac", "chup", "treo", "treo-do", "bai-mau", "cay-bai", "dem-ls", "s06-trigger", "dem-cap", "kiem-lich-su"];
+const LENH_DB = ["ap", "cong-tac", "dem-cong-tac", "chup", "treo", "treo-do", "kiem-gop", "bai-mau", "cay-bai", "dem-ls", "s06-trigger", "dem-cap", "kiem-lich-su"];
 if (LENH_DB.includes(lenh) && !laDbDo(TEN_DB(URL_))) {
   console.error(`ĐỎ: DATABASE_URL phải trỏ DB thử oneinvest_gt6_* hay oneinvest_suite_* (đang: ${TEN_DB(URL_) || "vắng"})`); process.exit(2);
 }
@@ -159,6 +159,46 @@ if (lenh === "ap") {
     console.log("đạt: tập thành phần tin giống hệt"); process.exit(0);
   }
   console.log(a[2] === "bang" ? "đạt: giống hệt đường chuẩn" : "đạt: khác đường chuẩn (đối chứng dương)");
+} else if (lenh === "kiem-gop") {
+  // AC-8, số tin giảm khớp số tin đã gộp: ảnh chụp lúc GT6 tắt (tệp .song.json của `chup`) so với tin đang sống sau lượt bật. Mỗi tin cũ
+  // phải nằm TRỌN trong đúng một tin mới, mỗi tin mới là hợp đúng các tin cũ của nó; số tin giảm = Σ(số tin cũ − 1) trên các tin gộp, > 0.
+  // --pha: chuyển một bài của tin đã gộp sang tin cũ khác trong ảnh chụp (bộ nhớ) → phải thoát 1 ghim offer_id.
+  const cu = docJson(`${a[0]}.song.json`); const pha = a.includes("--pha");
+  const { song, ngay } = await ket(async (c) => ({
+    song: (await c.query(`SELECT offer_id, post_ids FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL`)).rows,
+    ngay: (await c.query("SELECT max(captured_at) AS t FROM stg_zalo_posts")).rows[0].t,
+  }));
+  const moi = new Map(song.map((t) => [t.offer_id, new Set((t.post_ids ?? []).map(String))]));
+  const cua = new Map(); for (const [k, ds] of moi) for (const p of ds) cua.set(p, [...(cua.get(p) ?? []), k]);
+  const chua = (ds) => (cua.get(ds[0]) ?? []).filter((k) => ds.every((p) => moi.get(k).has(p)));
+  let phaId = null;
+  if (pha) {
+    const dem = new Map(); for (const ds of Object.values(cu)) for (const k of chua(ds).slice(0, 1)) dem.set(k, (dem.get(k) ?? 0) + 1);
+    const nguon = Object.keys(cu).sort().find((k) => cu[k].length >= 2 && dem.get(chua(cu[k])[0]) >= 2);
+    phaId = Object.keys(cu).sort().find((k) => k !== nguon && chua(cu[k])[0] !== chua(cu[nguon] ?? [])[0]);
+    if (!nguon || !phaId) { console.log("ĐỎ: không có tin gộp để phá"); process.exit(1); }
+    cu[phaId] = [...cu[phaId], cu[nguon][0]]; cu[nguon] = cu[nguon].slice(1);
+  }
+  const tach = [], nhieu = [], cuCua = new Map();
+  for (const [k, ds] of Object.entries(cu)) {
+    const n = chua(ds);
+    if (!n.length) { tach.push(k); continue; }
+    if (n.length > 1) nhieu.push(k);
+    const d = n.includes(k) ? k : n[0]; cuCua.set(d, [...(cuCua.get(d) ?? []), k]);
+  }
+  const lechHop = [...moi].filter(([k, ds]) => { const h = new Set((cuCua.get(k) ?? []).flatMap((x) => cu[x])); return h.size !== ds.size || [...ds].some((p) => !h.has(p)); }).map(([k]) => k);
+  const gop = [...cuCua.values()].filter((x) => x.length >= 2);
+  const daGop = gop.reduce((t, x) => t + x.length - 1, 0), giam = Object.keys(cu).length - moi.size;
+  console.log(`gộp khớp: bài mới nhất của bản chép ${new Date(ngay).toISOString()} · tin ${Object.keys(cu).length} → ${moi.size} (giảm ${giam}) · ${gop.length} tin gộp ` +
+    `từ ${daGop + gop.length} tin cũ (bớt ${daGop}) · tin cũ bị tách ${tach.length} · tin mới lệch hợp ${lechHop.length} · tin cũ khớp nhiều tin ${nhieu.length}`);
+  const loi = [];
+  if (tach.length) loi.push(`tin cũ không nằm trọn trong một tin mới, offer_id: ${[...tach].sort((x, y) => (y === phaId) - (x === phaId)).slice(0, 5).join(", ")}`);
+  if (lechHop.length) loi.push(`tin mới không bằng hợp các tin cũ của nó, offer_id: ${lechHop.slice(0, 5).join(", ")}`);
+  if (nhieu.length) loi.push(`tin cũ nằm trong nhiều tin mới, offer_id: ${nhieu.slice(0, 5).join(", ")}`);
+  if (giam !== daGop || giam <= 0) loi.push(`số tin giảm ${giam} khác số tin đã gộp ${daGop}, hoặc không giảm`);
+  for (const l of loi) console.log(`ĐỎ: ${l}`);
+  if (pha) console.log(`phá: chuyển một bài sang ${phaId}`);
+  process.exit(loi.length ? 1 : 0);
 } else if (lenh === "treo" || lenh === "treo-do") {
   const { xetNoi, xetThuaKe } = await nap("_acceptance/doi-gia-cung-can/probes/duong-noi-luat.mjs");
   const chuoi = a[0] === "--chuoi"; const tep = chuoi ? a[1] : a[0];
