@@ -134,6 +134,10 @@ Sau lời của Mạnh, phiên Claude chạy ba lệnh, lệnh đầu chỉ đ�
 **Đạt khi:** lệnh ghi in `đã nâng: toà mã cũ 0, mã mới 1 · view danh bạ 7/7`; lệnh kiểm in sáu dòng `ĐẠT`; lời gọi cuối trả đúng một
 dự án mẫu `900001`. **Lùi:** cùng lệnh với `--lui`.
 
+**Đã làm 21/12, khoảng 22:10 UTC** (Mạnh bấm «Cho nâng»): lệnh đọc in `toà mã cũ 1, mã mới 0 · view danh bạ 0/7 · khoá 1`; lệnh ghi in
+`đã nâng: toà mã cũ 0, mã mới 1 · view danh bạ 7/7 · khoá 1` (khoá thử đã cấp còn nguyên); lệnh kiểm in sáu dòng `ĐẠT`; `/v1/projects`
+trả đúng một dự án `900001`; `/v1/properties?project=900001` trả 200, một toà mang mã nhà dạng mới `urn:vnre:upi:…`.
+
 ## A4, A5 — Khoá cho Inventory
 
 Hồ sơ trong kho không ghi khoá nào cấp cho Inventory: khoá thật duy nhất được ghi (16/12) là của một khách nội bộ, khoá thử duy nhất là
