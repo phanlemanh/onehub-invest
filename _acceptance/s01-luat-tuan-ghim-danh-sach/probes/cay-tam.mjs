@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const repo = fileURLToPath(new URL("../../../..", import.meta.url));
+export const repo = fileURLToPath(new URL("../../..", import.meta.url));
 export const TEP_TEST = "s01-ghim-danh-sach.test.js";
 export const GIOI_HAN = "collector/src/collectors/airbnb-listing.ts";
 

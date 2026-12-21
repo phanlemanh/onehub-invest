@@ -53,12 +53,24 @@ else {
   loi++;
 }
 
-// tệp test mới không chép tên nguồn thật
+// Tên nguồn thật chỉ được có ở chỗ bắt buộc: trong tệp test là đường dẫn import bộ thu và tên đối tượng bộ thu xuất ra
+// (tên bản suy từ id bộ thu, không viết tay); script tuần không thêm dòng nào chứa tên so với bản cũ.
+const reTen = new RegExp(TEN, "iu");
 const test = readFileSync(resolve(ROOT, "collector/src/test/s01-ghim-danh-sach.test.ts"), "utf8");
-if (new RegExp(TEN, "iu").test(test)) {
+const conLai = test.replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "");
+if (!reTen.test(conLai)) console.log("tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu; tên bản suy từ id bộ thu");
+else {
   console.log("TỆP TEST CHÉP TÊN NGUỒN");
   loi++;
-} else console.log("tệp test không viết nguyên văn tên nguồn");
+}
+const demTen = (s) => (s.match(new RegExp(TEN, "giu")) ?? []).length;
+const tenCu = demTen(git("show", `${base}:pipeline/scripts/weekly-collect.sh`));
+const tenMoi = demTen(tuan);
+if (tenMoi === tenCu) console.log(`script tuần không thêm tên nguồn (${tenMoi} chỗ, bằng bản cũ)`);
+else {
+  console.log(`SCRIPT TUÂN THÊM TÊN NGUỒN (${tenCu} → ${tenMoi})`);
+  loi++;
+}
 
 // tự kiểm
 const ngoai = ["db/migrations/999_gia.sql", `collector/src/collectors/${TEN}-discovery.ts`, "pipeline/scripts/weekly-with-jitter.sh"];
