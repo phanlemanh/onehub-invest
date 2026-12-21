@@ -5,7 +5,7 @@ slug: do-mot-can-nha
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, db, script]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-20-do-mot-can-nha-design.md
@@ -134,3 +134,5 @@ Ngưỡng SỐNG của `opportunity.md`:
 - Ngoài-19 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép đo tin rời chào được thử trên dòng luật dựng tay, chưa trên dòng luật thật ghi ra, nên nếu khuôn đổi thì số rời chào có thể sai. — `_acceptance/do-mot-can-nha/rang/fixture.mjs`
 - Ngoài-20 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Lời hứa «không đụng vào dữ liệu danh bạ» chưa được chứng minh đầy đủ cho mọi bảng; hiện không có ghi nào thật. — `pipeline/do-mot-can-nha.test.mjs`
 - Ngoài-21 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chưa chứng minh được rằng bộ chặn thực sự bắt được tên người đăng hay tên nguồn thật nếu chúng lọt vào, dù hiện không thấy lọt. — `pipeline/do-mot-can-nha.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-21:
+  - Ngoài-10: Bộ kiểm không phát hiện được nếu một vài dòng số bị bỏ mất khỏi kết quả, nên có thể thiếu chỉ số mà vẫn báo đạt.

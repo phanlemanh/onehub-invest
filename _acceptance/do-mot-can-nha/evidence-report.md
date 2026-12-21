@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 106f23dacfb5946086bb476b2f1bd398904728a0
-human_signoff:
+human_signoff: Mạnh 2026-12-21
 ---
 
 # Evidence Report: do-mot-can-nha
