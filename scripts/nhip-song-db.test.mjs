@@ -67,7 +67,8 @@ function thuMuc(trangThai, now) {
 
 function chay(cli, args, { now, thu = null, hook = "" }) {
   return new Promise((resolve) => {
-    const env = { ...process.env, DATABASE_URL: DB_URL, WEBHOOK_URL: hook, SAO_LUU_THU_MUC: lam("nhip-sl-") };
+    const env = { ...process.env, DATABASE_URL: DB_URL, WEBHOOK_URL: hook, SAO_LUU_THU_MUC: lam("nhip-sl-"),
+      CLOUD_SYNC_LOG: path.join(lam("nhip-cs-"), "khong-co.log") }; // HT27: không đọc nhật ký cloud-sync thật của máy
     if (thu) env.NHIP_SONG_THU_MUC = thu;
     const c = spawn(process.execPath, [cli, "--now", now.toISOString(), ...args], { env });
     let stdout = "", stderr = "";
@@ -77,6 +78,10 @@ function chay(cli, args, { now, thu = null, hook = "" }) {
   });
 }
 const laNhip = (l) => /Nhịp sống S03:/.test(l);
+// HT27 thêm một dòng «Đồng bộ cloud» vào mọi lượt chạy đầy đủ, bản trước VH2 không có. Nhật ký ở đây luôn vắng nên dòng ấy luôn là
+// «không đo được» và không đổi mã thoát; dòng «hỏng» hay «ổn» không được bỏ qua, có thì phép so «như bản trước» đỏ.
+const laCloudVang = (l) => /^Đồng bộ cloud: không đo được — /.test(l);
+const ngoaiDongThem = (l) => !laNhip(l) && !laCloudVang(l);
 const dong = (s) => s.split("\n").filter(Boolean);
 
 /** Máy chủ giả nhận WEBHOOK; trả { url, bodies, dong() }. */
@@ -106,8 +111,8 @@ test("VH2-AC-4 check-freshness: sáu ô {song, dut, khong-do-duoc} × {chữ, --
       if (json) {
         assert.equal(r.stdout, dc.stdout, `${ten}: stdout giống từng byte bản trước`);
         assert.deepEqual(JSON.parse(r.stdout), JSON.parse(dc.stdout));
-      } else assert.deepEqual(dong(r.stdout).filter((l) => !laNhip(l)), dong(dc.stdout), `${ten}: stdout ngoài dòng nhịp như bản trước`);
-      assert.deepEqual(dong(r.stderr).filter((l) => !laNhip(l)), dong(dc.stderr), `${ten}: stderr ngoài dòng nhịp như bản trước`);
+      } else assert.deepEqual(dong(r.stdout).filter(ngoaiDongThem), dong(dc.stdout), `${ten}: stdout ngoài dòng nhịp như bản trước`);
+      assert.deepEqual(dong(r.stderr).filter(ngoaiDongThem), dong(dc.stderr), `${ten}: stderr ngoài dòng nhịp như bản trước`);
       assert.equal(r.code, tt === "dut" ? 1 : dc.code, `${ten}: mã thoát`);
       if (tt === "dut") assert.ok(nhan.bodies.some((b) => JSON.parse(b).text.split("\n").some(laNhip)), `${ten}: WEBHOOK có dòng nhịp`);
       so++;
