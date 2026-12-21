@@ -203,7 +203,27 @@ hook; commit kết quả trên M5 tạo bằng `git commit-tree`, nên hook khô
 Mac mini kéo về rồi mới đẩy lên GitHub (secret scanning + push protection). Ngoại lệ này chỉ phủ đường máy phụ của kit; mọi
 commit khác trên M5 vẫn qua hook như AGENTS.md ghi.
 
+**HT70 bật khoá kit cho đợt, 21/12** (thay luật «mỗi khoá một PR» ở đầu mục này). Mạnh gõ 2026-12-21T10:21:35Z ở phiên kit, nguyên
+văn: «Duyệt nhóm A, B, C làm trong đợt MSD, bật tro_ly_quyet_dinh.mac_ky + 8 ngưỡng . Không bật feature_loop.suites_from_ci,
+feature_loop.eval_blank_env, known_limits.thresholds, .due_days». Gom một lần sửa `_acceptance/config.yaml`, vì mỗi lần tệp ấy đổi
+thì lượt chấm kế của mọi nhánh mất quyền mang kết quả sang.
+
+| Khoá | Giá trị | Lùi |
+|---|---|---|
+| `feature_loop.suites_after_evals` · `duong_nen_doc_lai` · `pre_push_premerge` | `true` | xoá dòng |
+| `feature_loop.repin_scope` | `diff` | `--tron-bo` cho một lượt, hay xoá dòng |
+| `feature_loop.merge_on_signoff` | `true` (chỉ vòng ngoài đợt) | xoá dòng |
+| `lo_trinh.chan` | `true` | thêm hàng vào `lo-trinh.json`, hay đổi `false` |
+| `known_limits.ledger` | `_acceptance/so-gioi-han.tsv`, mở bằng dòng đầu cột, chưa nạp giới hạn của hồ sơ cũ | xoá khối |
+| `production.nhanh` | `main` (căn cứ `docs/ops/runtime-map.md`) | xoá khối |
+| `tro_ly_quyet_dinh.mac_ky` và tám ngưỡng | mặc định của kit; `nguoi_quyet` là Mạnh; `khong_bao_gio` là 36 vùng mã | `mac_ky: false` |
+| `route_out_of_contract`, `red_on_base` | tên mới của `ngoai_n_tu_dinh_tuyen`, `do_san_tren_nen`, giữ `true` | — |
+
+Hai điều còn thiếu của mặc-ký, chấp nhận lúc bật: kit 3.10.0 chưa coi `**/*.sql` là chồng `db/**` (nên `khong_bao_gio` viết bằng
+tiền tố thư mục), và dòng sổ máy mặc-ký vẫn mang `stage: gate1` như dòng của người (phân biệt bằng khoá `may`). Kho chưa có
+`governance/autonomy.yaml`, nên phần chặn vùng chỉ dựa vào `khong_bao_gio`.
+
 Chưa bật trong đợt này (mỗi khoá cần lời riêng hay số đo riêng): mọi khoá chạm quyền gộp,
-`suites_from_ci`, `carry_inputs`, `duong_nen_doc_lai`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`) có đường mở: sửa hai lỗi kit còn ở
+`suites_from_ci`, `carry_inputs`. Mặc-ký (`tro_ly_quyet_dinh.mac_ky`), theo phán 20/12 trước lời duyệt 21/12, có đường mở: sửa hai lỗi kit còn ở
 3.x (chồng vùng `db/**` với `**/*.sql`; dòng sổ máy mặc-ký mang `stage: gate1`), kho khai `governance/autonomy.yaml`, rồi Mạnh
 ký nấc cho từng ô theo luật 7 (thang nấc 0–4).
