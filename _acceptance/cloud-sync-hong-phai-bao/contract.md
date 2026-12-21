@@ -5,7 +5,7 @@ slug: cloud-sync-hong-phai-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by:
 approved_at:
 veto_state: mo
@@ -136,6 +136,9 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Notes
 
 - Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
+- HẠN CHẾ NÊU ĐẦU TIÊN TRÊN THẺ: khi DB máy thu không nối được, lệnh `check-freshness` đầy đủ không in dòng «Đồng bộ cloud: hỏng» và không
+  gửi webhook, đúng lúc cần báo nhất (Ngoài-4, Ngoài-12). Lệnh `--chi-cloud-sync` không cần DB nên vẫn báo đúng. VH18 là hàng nên nhận sửa,
+  sổ d-20261221T065833Z-19.
 - HT27 MỘT MÌNH CHƯA BÁO ĐƯỢC CHO AI: tới khi VH18 vào main, không lịch nào gọi thước này (không plist, không crontab). Chỉ người gõ
   `check-freshness` hay `audit-all` mới thấy. Phải nêu trên thẻ Cổng Bằng chứng.
 - LỜI TIÊU CHÍ ĐÃ ĐỔI SAU CỔNG PHẠM VI, CHƯA CÓ NGƯỜI DUYỆT (21/12, hai lần, giám sát đợt đồng ý; hợp đồng đi đường máy thông). Lần một:
@@ -148,3 +151,20 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
   `do-nhip-doc.md`, `do-lai-nhat-ky.md`.
 - SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật: Mạnh đã duyệt («Duyệt đổi pha», PR 812 đã vào
   main, sổ `audit-p1-resilience` dòng d-20261221T032858Z-32). HT27 lấy nó từ main, không mang thay đổi nào riêng. Nêu trên thẻ là «đã duyệt».
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Ghi chú trong mã và hồ sơ cũ của một bài kiểm tra khác nói lệch nhau về việc đã duyệt hay chưa và còn ghi con số cũ. Người dùng không bị ảnh hưởng, chỉ người đọc hồ sơ sau này có thể hiểu nhầm. — `pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi cơ sở dữ liệu máy thu sập, lệnh kiểm đầy đủ chỉ báo không chạy được và không nhắc việc đồng bộ cloud đang hỏng, cũng không gửi cảnh báo. Người dùng vẫn thấy lệnh báo lỗi và có thể chạy riêng lệnh kiểm đồng bộ cloud. — `scripts/check-freshness.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu bước kiểm tổng thể chạy từ một bản làm việc phụ và đọc nhầm nhật ký, bài kiểm tra sẽ không bắt được. Người dùng có thể thấy trạng thái đồng bộ cloud sai trong trường hợp hiếm đó. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm trên nhật ký thật chỉ xác nhận lệnh in ra một dòng hợp lệ, chưa chứng minh số lượt hỏng in ra đúng với nhật ký đang đọc. Người dùng có thể tin vào con số mà chưa được đối chiếu đầy đủ. — `_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs`
+- Ngoài-10 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu công việc đồng bộ đổi cách ghi nhật ký, thước đo có thể bỏ sót lượt hỏng mà các bài kiểm tra vẫn xanh. Khi đó chủ kho có thể không được báo dù đồng bộ đang hỏng. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi cơ sở dữ liệu trên máy thu sập, lệnh kiểm đầy đủ chỉ báo không chạy được và không nhắc việc đồng bộ cloud đang hỏng, cũng không gửi báo động. Người dùng vẫn có thể chạy riêng lệnh kiểm đồng bộ cloud để thấy cảnh báo. — `scripts/check-freshness.mjs`
+- Ngoài-14 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Bài kiểm tra chưa chứng minh được là lệnh soát toàn hệ thống không gửi báo động ra ngoài khi biến báo động đã được đặt sẵn. Nếu có người sửa nhầm, cảnh báo có thể bị gửi dư mỗi lần soát. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-15 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Bài kiểm tra chưa phân biệt được việc lệnh soát đọc nhật ký ở thư mục chính hay thư mục làm việc tạm. Nếu sai, lệnh soát chạy từ nhánh làm việc sẽ luôn báo không đo được. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-16 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm trên máy thu chỉ xác nhận lệnh có in một dòng đồng bộ cloud, chưa chứng minh số lượt in ra khớp với nhật ký thật. Người dùng có thể thấy số lượt sai mà phép kiểm vẫn xanh. — `_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs`
+- Ngoài-17 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu sau này đổi chữ của dòng cảnh báo đồng bộ cloud, lệnh soát toàn hệ thống có thể xếp ca hỏng thành cảnh báo nhẹ mà bài kiểm tra vẫn xanh. Người dùng khi đó sẽ thấy mức báo thấp hơn thực tế. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-20 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Hiếm khi, nếu máy khởi động lại giữa lúc đồng bộ, một lượt hỏng có thể bị tính giờ cũ hoặc bỏ sót. Cảnh báo đồng bộ cloud hỏng khi đó đến muộn hoặc không đến. — `scripts/check-freshness.mjs`
+- Ngoài-21 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Trên máy có sẵn node ở thư mục hệ thống, bài kiểm tra audit-all có thể báo đạt dù phần chính của nó bị bỏ qua. Người dùng không thấy gì, nhưng cổng nghiệm thu có thể tin nhầm. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-23 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Hai chỗ đọc cùng một nhật ký có thể hiểu khác nhau nếu sau này định dạng dòng nhật ký đổi, dẫn tới báo sai hoặc bỏ sót lỗi đồng bộ. — `scripts/check-freshness.mjs`
+- Ngoài-24 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu ai đó sửa phần đọc nhật ký dùng chung, bằng chứng nghiệm thu cũ vẫn được coi là còn hiệu lực dù chưa chạy lại. — `_acceptance/cloud-sync-hong-phai-bao/evals.yaml`
+- Ngoài-25 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Trên một máy lạ có node cài sẵn ở thư mục hệ thống, bước kiểm audit có thể báo đạt dù thực tế chưa được kiểm. — `scripts/cloud-sync-hong.test.mjs`
+- Ngoài-26 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Trong tình huống hiếm máy khởi động lại giữa lúc đồng bộ, một lượt hỏng có thể bị tính sai giờ và không được đếm, nên cảnh báo đỏ có thể đến muộn hoặc không đến. — `scripts/check-freshness.mjs`
+- Ngoài-28 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm chưa chứng minh chặt rằng lệnh đọc đúng tệp nhật ký của kho chính, có thể đọc nhầm một tệp nhật ký khác mà vẫn qua. — `_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs`

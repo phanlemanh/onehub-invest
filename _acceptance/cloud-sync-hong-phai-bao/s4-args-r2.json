@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T04:25:21Z",
-  "generated_sha": "301e6f7a71dc6dd49cce67ea730644f48e3fc3bf",
+  "generated_at": "2026-12-21T06:58:37Z",
+  "generated_sha": "2424898e0a2124b22505963c665ae4540e6d0f0d",
   "mainBranchInfo": {
     "branch": "main",
     "source": "remote"
@@ -222,14 +222,14 @@
       "phut": 180
     }
   ],
-  "diffBase": "d8420891caee103d6b09d9f42f672e8f4b135bc3",
+  "diffBase": "2d8328f73b52e6eff1a8db353b22f94a36216a4c",
   "repoRoot": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cloud-sync-hong-phai-bao-2a360e",
   "personasPath": "/Users/manhphan/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0/skills/acceptance/references/judge-personas.md",
   "templatePath": "/Users/manhphan/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0/skills/acceptance/references/evidence-report-template.md",
   "toolKillRule": "# TOOL-KILL-RULE — lệnh bị công cụ ngắt KHÔNG phải lệnh fail\n\n**Nguồn duy nhất** của luật «hết giờ không phải trượt» cho MỌI đường chạy lệnh\nkiểm của kit. Hai đường tiêu thụ, cùng đọc khối marker dưới đây, không chép tay:\n\n- **Vòng lặp tính năng** (plugin feature-loop): skill `feature-loop` đọc file này\n  (resolve qua `resolve-plugin.mjs --require skills/acceptance/references/tool-kill-rule.md`)\n  và truyền NGUYÊN VĂN vào `args.toolKillRule` của workflow\n  `acceptance-verify.js`; workflow rút khối marker và nội suy vào prompt của mọi\n  agent chạy lệnh (machine · ui-check · baseline). Thiếu args hoặc không rút\n  được marker → workflow trả BLOCKED có tên, không chạy không luật.\n- **Đường VERIFY độc lập** (skill `acceptance` Phase 3): phiên điều phối chép khối\n  marker VERBATIM vào prompt của phiên tươi VERIFY, cùng nếp «Network truth».\n\nVì sao có luật: verifier chạy lệnh qua Bash tool có trần thời gian mặc định\n(~120 s) NGẮN hơn nhiều suite; lệnh bị công cụ giết trả exit code CỦA CÔNG CỤ,\nkhông phải của lệnh (vấp thật release-2-2-0 S4 r5: suite 108 s đơn lẻ, dưới tải\nbị giết ở 118 s → REJECT giả 4 eval). Nhận diện là việc AGENT (nó thấy tool\nresult thật); phần máy chỉ phòng thủ trên field cấu trúc `killedByTool` —\nKHÔNG grep nội dung output trong engine (chuỗi tổng kết là của suite từng repo).\n\nLệnh dài hơn trần 600 s của công cụ thì KHÔNG bị giết: công cụ **đẩy nó sang\nnền** và nó chạy tiếp. Tệp đầu ra nền trống tới phút chót, vì khung bọc lệnh của\nkit chỉ in khi lệnh xong — đọc trống thành «bị giết» là đúng sự cố crm 07/10/2026\n(hồ sơ `lenh-dai-chay-rieng`: hai lượt BLOCKED giả). Dòng «chuyển sang nền» trong\nkhối dưới là lối LỜI cho mọi lệnh. Lối MÁY: eval khai `long_running: <phút>`\ntrong `evals.yaml` thì lượt chấm feature-loop tự chạy lệnh nền, ghi nhật ký ở\n`.acceptance-runs/<slug>/s4-lenh-dai/` và chờ bằng lệnh nó sinh ra\n(`eval-executors.md`, mục `long_running`).\n\n<!-- <<<TOOL-KILL-RULE -->\nTRAN THOI GIAN CONG CU: khi goi Bash chay lenh, LUON dat tham so timeout >= 600000 (ms) — tran mac dinh cua cong cu (~120s) NGAN hon nhieu suite; lenh vuot tran se bi CONG CU giet va exit code luc do la cua cong cu, KHONG phai cua lenh. Neu lenh van bi cong cu dung (tool result bao timeout/killed, hoac output bi CAT giua chung truoc dong tong ket cuoi cua lenh) → DO KHONG PHAI ket qua that: khai cannotRun=true + killedByTool=true + reason \"bi cong cu giet o <so giay> giay\" kem dau hieu (timeout tool / output cat). TUYET DOI khong bao exitCode nhu the lenh tu fail va khong doan PASS/FAIL tu output cut.\nDAU RA DAI: harness co the CAT DAU RA RA TEP (\"Output too large … saved to <tep>\") va chi hien doan DAU — do KHONG phai bi cong cu giet: doc DUOI tep do (tail) de lay dong tong ket va ma thoat; chi khai killedByTool khi tool result bao timeout/killed that.\nCHUYEN SANG NEN KHONG PHAI BI GIET: tool result bao lenh chua xong trong timeout va da duoc CHUYEN SANG NEN (\"moved to the background\", kem ID + tep dau ra) → lenh VAN DANG CHAY: KHONG khai killedByTool, KHONG ket luan tu tep dau ra luc do. Tep dau ra nen TRONG la binh thuong — khung boc lenh chi in duoi dau ra + dong __EXIT=<n> khi lenh XONG. Cho bang lenh Bash co gioi han (moi lan goi ≤ 100 giay, duoi tran mac dinh 120 giay cua cong cu; vd vong lap kiem tep do co dong __EXIT= chua, sleep vai giay, het 100 giay thi thoat) va goi lai toi khi tep co dong __EXIT=<n> → doc ma tu dong do nhu binh thuong. Tong thoi gian cho toi da = so phut eval khai o long_running (vang thi 30 phut), tinh tu luc chay lenh; qua ma chua co dong __EXIT → cannotRun=true + reason \"lenh chay qua <so> phut chua xong — khai long_running: <phut> cho eval trong evals.yaml\" (KHONG killedByTool), va dung tac vu nen neu cong cu cho phep.\n<!-- TOOL-KILL-RULE>>> -->\n\n## Hồ sơ cho lượt bị ngắt (đường độc lập)\n\nPhiên tươi VERIFY gặp lệnh bị công cụ ngắt thì:\n\n- dòng run-log của eval đó: `\"exit_code\": null, \"killed_by_tool\": true` (không\n  ghi mã thoát của công cụ như mã thoát của lệnh);\n- verdict báo cáo `BLOCKED`, `reason: bi cong cu giet o <so giay> giay — <eval ids>`\n  (kèm dấu hiệu: timeout tool / output cắt trước dòng tổng kết); `failed_evals`\n  rỗng — người đọc hồ sơ thấy đây là sự cố hạ tầng, chữa bằng chạy lại với trần\n  công cụ đủ dài, không phải sửa sản phẩm.\n\nLệnh bị đẩy sang nền rồi QUÁ trần chờ (`long_running`, vắng thì 30 phút) cũng\nlà sự cố hạ tầng chứ không phải lệnh hỏng: dòng run-log `\"exit_code\": null`,\n`\"cannot_run\": true` (KHÔNG `killed_by_tool` — công cụ không giết nó), verdict\n`BLOCKED`, reason gọi tên việc cần làm (khai `long_running: <phút>` cho eval).\n",
   "contractPath": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/cloud-sync-hong-phai-bao-2a360e/_acceptance/cloud-sync-hong-phai-bao/contract.md",
-  "invokedAt": "2026-12-21T04:25:21Z",
-  "invokedSha": "301e6f7a71dc6dd49cce67ea730644f48e3fc3bf",
+  "invokedAt": "2026-12-21T06:58:37Z",
+  "invokedSha": "2424898e0a2124b22505963c665ae4540e6d0f0d",
   "vungVat": [
     "_acceptance/cloud-sync-hong-phai-bao/card-plain.json",
     "_acceptance/cloud-sync-hong-phai-bao/card.html",
@@ -239,6 +239,8 @@
     "_acceptance/cloud-sync-hong-phai-bao/rang/do-nhip-doc.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/s4-args-r1.json",
+    "_acceptance/cloud-sync-hong-phai-bao/s4-args-r2.json",
+    "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/audit-all.sh",
     "scripts/check-freshness.mjs",
     "scripts/cloud-sync-hong.test.mjs"
@@ -290,9 +292,11 @@
     "_acceptance/cloud-sync-hong-phai-bao/review-findings.md",
     "_acceptance/cloud-sync-hong-phai-bao/run-log.jsonl",
     "_acceptance/cloud-sync-hong-phai-bao/s4-args-r1.json",
+    "_acceptance/cloud-sync-hong-phai-bao/s4-args-r2.json",
     "docs/ops/runtime-map.md",
     "docs/superpowers/plans/2026-12-20-cloud-sync-hong-phai-bao.md",
     "docs/superpowers/specs/2026-12-20-cloud-sync-hong-phai-bao-design.md",
+    "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/audit-all.sh",
     "scripts/check-freshness.mjs",
     "scripts/cloud-sync-hong.test.mjs"
@@ -306,6 +310,8 @@
     "_acceptance/cloud-sync-hong-phai-bao/rang/do-nhip-doc.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/s4-args-r1.json",
+    "_acceptance/cloud-sync-hong-phai-bao/s4-args-r2.json",
+    "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/audit-all.sh",
     "scripts/check-freshness.mjs",
     "scripts/cloud-sync-hong.test.mjs"
@@ -319,8 +325,92 @@
   ],
   "coEvalPaths": true,
   "evalsHash": "10b3c92a5a66d10bd5d4ae281b8806bcf54232ac5ac72e852959bb1c703ad230",
-  "runBaseline": true,
+  "runBaseline": false,
+  "carriedAnalyst": {
+    "fromRound": 2,
+    "nonDiscriminating": []
+  },
   "carriedFindings": [
+    {
+      "file": "scripts/check-freshness.mjs",
+      "title": "Thước mới không được cô lập trong các test CLI cũ (trái khuôn SAO_LUU_THU_MUC / NHIP_SONG_THU_MUC); luật giữ đỏ và treo của vòng này còn đổi cả mã thoát của VH2-AC-4",
+      "severity": "high",
+      "plain": "Một số bài kiểm tra cũ của lệnh kiểm độ tươi có thể báo đỏ hoặc cho kết quả khác nhau tuỳ tình trạng đồng bộ cloud thật trên máy thu. Sản phẩm chạy cho người dùng vẫn đúng, chỉ có phép kiểm tự động dễ báo sai.",
+      "can_cu": "Người dùng không gặp lỗi trực tiếp, chỉ gây báo đỏ giả cho người phát triển, và sửa bằng một việc nhỏ riêng sau này.",
+      "proposal": "new-contract",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/check-freshness.mjs",
+      "title": "Chế độ đầy đủ nuốt kết quả «Đồng bộ cloud: hỏng» và không gửi webhook khi DB local không nối được, đúng lúc sync-cloud hỏng vì DB local",
+      "severity": "medium",
+      "plain": "Khi cơ sở dữ liệu trên máy thu sập, lệnh kiểm đầy đủ chỉ báo không chạy được và không nhắc việc đồng bộ cloud đang hỏng, cũng không gửi báo động. Người dùng vẫn có thể chạy riêng lệnh kiểm đồng bộ cloud để thấy cảnh báo.",
+      "can_cu": "Lúc DB sập người vận hành đã thấy lỗi rõ ràng ở lệnh đó và có đường chạy riêng để biết tình trạng đồng bộ, nên ghi nhận là hạn chế đã biết.",
+      "proposal": "known-limits",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/check-freshness.mjs",
+      "title": "Dòng «Đồng bộ cloud» luôn in ở chế độ đầy đủ làm đỏ VH2-AC-4 trong scripts/nhip-song-db.test.mjs, tới HEAD vẫn chưa sửa",
+      "severity": "high",
+      "plain": "Bài kiểm tra nhịp sống của nguồn thu S03 sẽ báo đỏ vì lệnh kiểm nay có thêm một dòng đồng bộ cloud. Người dùng không bị ảnh hưởng, chỉ phép kiểm tự động cần cập nhật.",
+      "can_cu": "Dòng thêm là có chủ đích theo hợp đồng nên chỉ cần chỉnh lại bài kiểm tra cũ, người dùng không mất gì.",
+      "proposal": "new-contract",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/cloud-sync-hong.test.mjs",
+      "title": "Hình dạng 4 (âm tính một mình, không đối chứng dương): AC-8 kiểm WEBHOOK_URL=[] trong hộp vốn không đặt WEBHOOK_URL",
+      "severity": "medium",
+      "plain": "Bài kiểm tra chưa chứng minh được là lệnh soát toàn hệ thống không gửi báo động ra ngoài khi biến báo động đã được đặt sẵn. Nếu có người sửa nhầm, cảnh báo có thể bị gửi dư mỗi lần soát.",
+      "can_cu": "Hậu quả chỉ là có thể thêm vài tin báo dư, không mất dữ liệu, và dễ phát hiện cùng gỡ về sau.",
+      "proposal": "known-limits",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/cloud-sync-hong.test.mjs",
+      "title": "Hình dạng 6 (gốc cây): AC-8 không phân biệt gốc log với gốc cây, vì trong hộp LOG_ROOT luôn trùng ROOT",
+      "severity": "medium",
+      "plain": "Bài kiểm tra chưa phân biệt được việc lệnh soát đọc nhật ký ở thư mục chính hay thư mục làm việc tạm. Nếu sai, lệnh soát chạy từ nhánh làm việc sẽ luôn báo không đo được.",
+      "can_cu": "Lỗi nếu có chỉ làm dòng đồng bộ cloud hiện không đo được, người dùng thấy ngay và chạy lại từ thư mục chính được.",
+      "proposal": "known-limits",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs",
+      "title": "Hình dạng 3 (chuỗi có mặt thay vì quan hệ): E9b không nối dòng lệnh in ra với nhật ký của checkout chính (còn từ vòng 1)",
+      "severity": "low",
+      "plain": "Phép kiểm trên máy thu chỉ xác nhận lệnh có in một dòng đồng bộ cloud, chưa chứng minh số lượt in ra khớp với nhật ký thật. Người dùng có thể thấy số lượt sai mà phép kiểm vẫn xanh.",
+      "can_cu": "Đường đọc nhật ký đã được ghim bằng phép kiểm khác nên rủi ro thấp và chỉ ảnh hưởng độ tin của bằng chứng.",
+      "proposal": "known-limits",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/cloud-sync-hong.test.mjs",
+      "title": "Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): node giả của AC-8 in dòng chép tay, không rút từ dongCloudSync (còn từ vòng 1)",
+      "severity": "low",
+      "plain": "Nếu sau này đổi chữ của dòng cảnh báo đồng bộ cloud, lệnh soát toàn hệ thống có thể xếp ca hỏng thành cảnh báo nhẹ mà bài kiểm tra vẫn xanh. Người dùng khi đó sẽ thấy mức báo thấp hơn thực tế.",
+      "can_cu": "Chỉ xảy ra khi ai đó đổi chữ dòng báo, và chữ này được ghi là giao diện cố định nên khả năng thấp.",
+      "proposal": "known-limits",
+      "fromRound": 2,
+      "tepDoi": true
+    },
+    {
+      "file": "scripts/cloud-sync-hong.test.mjs",
+      "title": "Hình dạng 4 (không ghim thông điệp): chiều đỏ «đếm cả bước khác» của AC-1 khớp mẫu /xen dòng/ có trong mọi thông điệp của kiemChuoi",
+      "severity": "low",
+      "plain": "Một ca kiểm tra chưa chứng minh chắc là nó đỏ đúng vì lý do đếm nhầm bước phụ. Người dùng không bị ảnh hưởng.",
+      "can_cu": "Chỉ là độ chặt của bài kiểm tra, các ca kề bên đã phủ phần chính, sửa tốn công mà lợi ích rất nhỏ.",
+      "proposal": "wont-fix",
+      "fromRound": 2,
+      "tepDoi": true
+    },
     {
       "file": "scripts/check-freshness.mjs",
       "title": "Lệnh đầy đủ check-freshness luôn in thêm dòng «Đồng bộ cloud», làm đỏ chắc chắn test hồi quy VH2-AC-4 trong scripts/nhip-song-db.test.mjs (chưa sửa)",
@@ -438,17 +528,22 @@
     "_acceptance/cloud-sync-hong-phai-bao/rang/do-nhip-doc.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/rang/log-that.mjs",
     "_acceptance/cloud-sync-hong-phai-bao/s4-args-r1.json",
+    "_acceptance/cloud-sync-hong-phai-bao/s4-args-r2.json",
     "app/package.json",
     "app/tests/s03-len-cong.test.tsx",
     "app/tests/sellers-chip.test.tsx",
+    "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/audit-all.sh",
     "scripts/check-freshness.mjs",
-    "scripts/cloud-sync-hong.test.mjs"
+    "scripts/ci-db-init-thu-lai.test.mjs",
+    "scripts/ci-db-init.mjs",
+    "scripts/cloud-sync-hong.test.mjs",
+    "scripts/lib/thu-lai-vai.mjs"
   ],
   "thuocChup": {
-    "sha": "301e6f7a71dc6dd49cce67ea730644f48e3fc3bf",
-    "n": 673,
-    "digest": "a5aa6f59a8e70a012055dab0e39abb1e0b73f3950fd9f8d4a5996378e6e4b73f",
+    "sha": "2424898e0a2124b22505963c665ae4540e6d0f0d",
+    "n": 674,
+    "digest": "a901366b0890fe59e490a36e9415b636cafa9c2cea9df70ac3a39dc0cf35c946",
     "tep": {
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.test.mjs": "5f9a257576e65bb964b6bb0d11c4c6bc2ef0b8e3a1ba1d567a29832c3d71c99a",
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.test.mjs": "1f6fe636bf6cd80ea2fce99edc2248cee4eb64f72973657b99ae372c59b30163",
@@ -985,7 +1080,7 @@
       "pipeline/scripts/thuoc-tinh-s06-nguon-khac.test.mjs": "3dde738fbe46111b333636448ec2d876c55829edd13ef7dcd76d0cfb874a282f",
       "pipeline/scripts/tin-rao-gan-khu-vuc.test.mjs": "b7e0dccb57b9fbf52afb04c8e43f3d368803715e1cd4fa9f70ffaf30ff0268ee",
       "pipeline/scripts/tinh-cu.test.mjs": "d0dd18289559df144dbc13efc5cd8a16ef02b9ae1a4e1e18b8ea4a2f88bca8a6",
-      "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs": "09f67dbf6a18a6243952311066f522263f7772a6aaed39ffb8318e17748a02df",
+      "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs": "0f232bc2077a57f0c57ea5f9c49aaee46afc1979e9ebced57023e8ff3134ad15",
       "pipeline/scripts/transform-zalo-loai-tin.test.mjs": "9adc802a648d8541a5458413bff881112ece12c74b2a331c11bcf0dad84bb23b",
       "pipeline/scripts/truong-du-an-tren-tin.test.mjs": "7958d9aac6a71edb58024b8577a0576ec0f282a70a80e989f7d66c6398e1718b",
       "pipeline/scripts/tu-vung-du-an.test.mjs": "6ee15c79c0d60ecbc41b815544ebfdda753a7641b793580a1e81a19fd662a676",
@@ -1051,10 +1146,11 @@
       "scripts/chuoi-ket-noi-gia.test.mjs": "64af60ec1692128ebbe797ac67f00207a39b5eb03c7a4873cd134d713c0cdefa",
       "scripts/ci-bo-qua-data-api.test.mjs": "1c91f98a5998f71dd8b832656de4e02d183df2bd38203ec6a0b1ed4f9b6b3638",
       "scripts/ci-bo-qua-df-ac-3.test.mjs": "8fd923f94cf976f98fc380936e1dfc9c983abac57bd8171c7e3705b2823389ef",
+      "scripts/ci-db-init-thu-lai.test.mjs": "363d44c43c31d77eb20733ab7f336e72f6460e5e94c1bef39b28a8f1ec62632f",
       "scripts/ci-test-local.test.mjs": "9d60d4ce37a3791aa8fe07604b1a57bee5312d98ae183f78cc7987d4043d3dba",
       "scripts/ci-test-module.test.mjs": "072c362e2eb03ee23797d2d0f3953d5cdaed1eec2852814e40af1da63318e65d",
       "scripts/cloud-sync-do.test.mjs": "6fc8c794dd6bc7a2dfbfe1288c508458215fc181ac1f1f7a140006c703e556bb",
-      "scripts/cloud-sync-hong.test.mjs": "3f3f9dcf1f9d359eaac49316cefad3261e7ae069076731cc1025ea0d04a07465",
+      "scripts/cloud-sync-hong.test.mjs": "08945c0b70751340e1a9fa50565fa12e22131d2db92954a143fe6da9c02b1da7",
       "scripts/cloud-sync-nhip.test.mjs": "1eec83c9cb912b3714a090cb1d77e238922e3c64fc2e26ce23080e1fdb28f612",
       "scripts/data-api-ten-nguon.test.mjs": "77664f099fe3728ed82bad2b2f61c96607fe84f67c628fc435096287c7fb2d84",
       "scripts/db-sao-luu.test.mjs": "4cfac5707c6760707e0c105cec5d801b197a3d6c3fad389ea62290e52775dfa9",
@@ -1126,7 +1222,7 @@
     }
   },
   "cayChup": {
-    "sha": "301e6f7a71dc6dd49cce67ea730644f48e3fc3bf",
+    "sha": "2424898e0a2124b22505963c665ae4540e6d0f0d",
     "ban": {},
     "chuaTheoDoi": []
   },
