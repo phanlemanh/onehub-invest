@@ -9,6 +9,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { chayCau } from "./lib/thu-lai-vai.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pg = createRequire(path.join(ROOT, "app/package.json"))("pg");
@@ -99,7 +100,7 @@ try {
       // Từng câu như psql: tệp ngoài danh sách dừng ở câu lỗi đầu; tệp đã khai chạy tiếp qua câu lỗi (như máy local).
       for (const q of tachCau(readFileSync(path.join(MIG, f), "utf8"))) {
         try {
-          await db.query(q);
+          await chayCau(db, q, { ten: f });
         } catch (e) {
           err = err ?? e.message.split("\n")[0];
           if (!khai) break;
