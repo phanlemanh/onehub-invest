@@ -84,7 +84,30 @@ Chạm trần làn là dừng vì hết giờ, không phải ca đỏ: không s�
 Trước lượt đo (giám sát đo 21/12 14:09Z, hai khe đang chấm): đĩa máy ảo còn 146 trên 295 GB, RAM còn dùng được 77 trên 94 GB, tải 3,7 trên
 18 nhân.
 
-[ĐO] RAM container, đĩa máy ảo, cỡ một bản DB; lượt 2 phần và 3 phần: phút, giờ từng ca so với trung vị một phần.
+**Lượt ba phần** (khe M5-4, 21/12 15:02:52–15:41:16Z, chia cứng ba danh sách bằng `probes/do-chia-phan.mjs`, chưa phải mã sản phẩm; một lượt
+`pipeline_that` của khe khác chạy suốt cùng lúc). Số thô: `_acceptance/pipeline-that-chia-phan/evidence/do-3-phan/`.
+
+- Xanh, 37 dòng đạt, 0 đỏ, 0 bỏ qua, đúng bằng lượt một phần. Cả lượt **38,3 phút**, so với trung vị 96 phút.
+- Ba phần chạy 34,1, 38,0 và 33,5 phút. Ca dài nhất 31,8 phút là sàn: thêm phần thứ tư không xuống dưới mức ấy.
+- Mỗi DB lượt 7,6 GB, dựng khoảng 20 giây. Đĩa máy ảo từ 154 GB xuống thấp nhất khoảng 120 GB, về 153 GB sau lượt.
+- RAM container 35 GB lúc đầu, cao nhất đo được khoảng 47 trên 94 GB. Tải máy 4,0–8,4 trên 18 nhân.
+
+| Ca | Trung vị một phần (phút) | Lượt ba phần (phút) |
+|---|---|---|
+| DO1-AC-6 | 29,2 | 31,8 |
+| SLT-DC-7, SLT-DC-9 | 20,8 | 25,2 |
+| AC-8 | 11,7 | 12,1 |
+| AC-5 | 7,7 | 8,5 |
+| AC-6 | 7,6 | 8,0 |
+| AC-4 | 7,5 | 8,3 |
+| DO1-AC-9 | 4,3 | 4,6 |
+| AC-9 | 3,8 | 4,2 |
+| SLT-DC-10 | 1,6 | 1,8 |
+| Cộng | 94,2 | 104,4 |
+
+Từng ca chậm đi khoảng 11%, riêng SLT-DC-7/9 chậm 21% (1.511 giây, vẫn dưới trần 1.800). Một lượt nên chưa biết dao động.
+
+[ĐO] Lượt hai phần; ảnh hưởng tới lượt của khe khác.
 
 ## Thấy mà không sửa
 
