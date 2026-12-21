@@ -136,6 +136,15 @@ Quét không gian ca theo khuôn ma trận test (chiều × giá trị), trục:
 ## Notes
 
 - Hàng chỉ đọc nhật ký ở máy thu: không DDL, không ghi dữ liệu, không lên cloud.
+- LỜI CŨ VÀ LỜI MỚI CỦA AC-1..AC-3, CHỜ MẠNH DUYỆT (lời cũ: bản 20/12, commit 5a0adff82):
+  - AC-1. Cũ: từ 2 lượt hỏng bắt đầu trong 60 phút gần nhất thì đỏ; một hỏng một tốt là ổn. Mới: hai lượt đã xong gần nhất đều hỏng thì
+    đỏ, giữ tới khi có một lượt tốt. Lý do: luật cũ nói «ổn» với sự cố 16/12 (hai lượt quá trần liền nhau), và luật cửa sổ 60 phút (kể cả
+    khi tính theo giờ kết thúc) nói «ổn» 60 lần khi hai lượt gần nhất đều hỏng, đo trên nhật ký 17/11–21/12.
+  - AC-2. Cũ: chỉ đếm thêm lượt chết trước khi in giờ. Mới: đếm cả lượt bị giết giữa chừng, và một lượt đủ 60 phút chưa xong thì đỏ ngay.
+    Lý do: lượt mới không mở khi lượt cũ còn sống, nên sync treo nhiều giờ vẫn ra «ổn» hay «không đo được».
+  - AC-3. Cũ: 60 phút là cửa sổ đếm lượt hỏng. Mới: 60 phút là mức chờ cho lượt chưa xong và cho số quá cũ. Lý do: theo AC-1 mới. Phần
+    chặn cấu hình sai giữ nguyên.
+- KHÔNG CÓ BƯỚC ÁP: không migration, không ghi dữ liệu, không plist, không khởi động lại dịch vụ. Gộp rồi kéo main ở checkout chính là đủ.
 - HẠN CHẾ NÊU ĐẦU TIÊN TRÊN THẺ: khi DB máy thu không nối được, lệnh `check-freshness` đầy đủ không in dòng «Đồng bộ cloud: hỏng» và không
   gửi webhook, đúng lúc cần báo nhất (Ngoài-4, Ngoài-12). Lệnh `--chi-cloud-sync` không cần DB nên vẫn báo đúng. VH18 là hàng nên nhận sửa,
   sổ d-20261221T065833Z-19.
