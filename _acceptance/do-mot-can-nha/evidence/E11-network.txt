@@ -1,0 +1,1 @@
+ego-browser driver: no network capture

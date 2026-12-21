@@ -346,6 +346,11 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   (`do3-kiem-nguoc`, tỉ lệ đúng + cận dưới Wilson). Người sửa = nhãn người khác giá trị + phát biểu `hitl` ghi đè khác giá trị
   (`nguoi_sua_de`); hai đường đang chạy đều không có lối người rút (Mạnh chốt 09/11). Xem ở `/ops/quality` khối «Làm giàu». Áp 086
   lên DB máy thu: lời riêng của Mạnh.
+- **Đo Một Căn Nhà (DO2, do-mot-can-nha, 21/12)**: `pipeline/do-mot-can-nha.mjs`, chạy trong `do-hang-ngay.mjs` (SAVEPOINT, lỗi chỉ
+  `JOB WARN [do2]`), ghi bốn nhóm `do2-*`: gắn đúng theo mức căn/trục/toà từ mẫu soát tin–căn (lát `do2-tin-can`, 8 thẻ/ngày, người
+  soát ở `/ops/labels`), tách nhầm (cặp nghi tách lệch ≤ 1 m² và ≤ 3 % giá — Hỏi-1 Cổng Phạm vi 21/12) và gộp nhầm (thẻ cặp
+  `gom:do2-` ở `/ops/review`, ≤ 2 + 2/ngày, chép số GT4), độ trễ ngừng rao mỗi nguồn; lát thị trường/phường/dự án/toà (+ trục) kèm ô
+  «Chưa gắn». Xem ở `/ops/quality` khối «Một Căn Nhà». Không migration. Số «gắn đúng» chỉ có sau khi người soát mẫu mỗi tuần.
 - **Thang bậc 08/11 chạy hằng ngày (thang-bac-moi-b0-b5, 09/11)**: 087 viết lại bậc theo FRAMING §3.4 — B0 Có lời khai · B1
   Tin · B2 Định vị · B3 Gắn căn · B4 Làm giàu · B5 Sống. Một tập đơn vị `data_level_units()` cho `610_data_level.sql` và DO1: mọi
   tin S03/S05/S06 chưa gắn căn (kể cả tin trong cụm — gom cụm không cho bậc) + căn danh bạ có tin gắn; hai vị từ chờ bảng nối
