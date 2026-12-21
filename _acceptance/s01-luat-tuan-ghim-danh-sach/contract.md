@@ -61,9 +61,10 @@ phiên s02 ở `claudedp-2112-6`. Mã do phiên s02 (làn ZCode) viết; nhánh 
   AC-1, AC-2 (vế ghim), AC-1 (vế lỗi), AC-5, AC-7, AC-8 (vế không in tên) — và 4 ca xanh là các ca giữ hành vi cũ (không
   ghim còn 7; tệp ID; đủ 20 đợt; bước bản danh sách lỗi thì dừng).
 - AC-11: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết
-  S01, script tuần, tệp test mới và dòng executor thêm vào `_acceptance/config.yaml`. Không migration, không đổi
-  DATA-CONTRACT, không plist/launchd, không script chạy theo lịch khác. `cd collector && npm run check && npm test` xanh,
-  số ca từ 305 trở lên.
+  S01, script tuần, tệp test mới, dòng executor thêm vào `_acceptance/config.yaml`, một hàng nối hồ sơ thêm vào
+  `docs/plan/lo-trinh.json` (hạng T2, 11 tiêu chí) và hai tệp máy sinh từ hồ sơ (`LO-TRINH.html`, `PRODUCT-MAP.md`). Không
+  migration, không đổi DATA-CONTRACT, không plist/launchd, không script chạy theo lịch khác. `cd collector && npm run check
+  && npm test` xanh, số ca từ 305 trở lên.
 
 ## Coverage
 

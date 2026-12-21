@@ -78,7 +78,7 @@ evals:
     executor: script
     cmd: config:executors.test.s01_ghim_pham_vi
     paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs]
-    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_ghim_*'; 'script tuần giữ số lô (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize'; 'tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu'; 'script tuần không thêm tên nguồn'; 'tự kiểm: 3 tệp giả ngoài ranh giới → đều bị từ chối (đúng)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'CONFIG ĐỔI NGOÀI', 'SCRIPT TUÂN ĐỔI', 'SCRIPT TUÂN THÊM TÊN NGUỒN', 'TỆP TEST CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; '_acceptance/config.yaml: chỉ thêm 6 dòng executor s01_ghim_*'; 'lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, 11 tiêu chí bằng hợp đồng'; 'script tuần giữ số đợt (seq 1 20), giờ ngủ (sleep 3) và lời gọi finalize'; 'tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng bộ thu'; 'script tuần không thêm tên nguồn'; 'tự kiểm: 4 tệp giả ngoài ranh giới → đều bị từ chối (đúng)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI ', 'THIẾU TỆP ĐỔI', 'CONFIG ĐỔI NGOÀI', 'LỘ TRÌNH SAI', 'SCRIPT TUẦN ĐỔI', 'SCRIPT TUẦN THÊM TÊN NGUỒN', 'TỆP TEST CHÉP TÊN NGUỒN', 'TỰ KIỂM HỎNG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-11

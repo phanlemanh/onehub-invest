@@ -11,6 +11,7 @@ Gộp PR chưa đồng nghĩa đang chạy: lượt tuần đọc `collector/dis
 | `pipeline/scripts/weekly-collect.sh` | launchd chạy thẳng bằng bash | KHÔNG — `git pull` xong thì có hiệu lực từ lượt kế |
 | `collector/src/test/s01-ghim-danh-sach.test.ts` | chỉ khi chạy test | không |
 | `_acceptance/s01-luat-tuan-ghim-danh-sach/**`, `_acceptance/config.yaml` | hồ sơ nghiệm thu | không |
+| `docs/plan/lo-trinh.json`, `LO-TRINH.html`, `PRODUCT-MAP.md` | hàng nối hồ sơ với lộ trình và hai bản vẽ máy sinh | không |
 
 Không migration, không đổi DATA-CONTRACT, không đổi plist, không cần khởi động lại dịch vụ nào.
 
