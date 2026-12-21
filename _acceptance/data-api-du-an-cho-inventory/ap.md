@@ -52,19 +52,24 @@ node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0 $(printf -- '--them-ma %s ' ~/.lo
 Từ lúc 180 có mặt, mỗi lượt `cloud-sync` tự làm tươi sổ khi sổ cũ hơn 6 giờ. Lượt ấy chen vào giữa hai lệnh trên thì không hỏng gì: mã đã chụp vẫn được
 thêm ở lệnh thứ hai, vì `--neu-cu 0` không nhìn tuổi sổ. Lệnh thứ hai in «đang có lượt làm tươi khác» nghĩa là nó chưa thêm mã nào: chờ một phút rồi chạy lại.
 
-**Số chạy thử.** Lấy từ E5 (`rang/chay.sh so-du-an-that`, bản chép DB máy thu trên M5): **chưa đo, điền trước Cổng Bằng chứng.** Số đếm 21/12 trên DB máy thu
-để so: 706 dự án đang dùng, 913 toà, 0 dự án thiếu tỉnh, 30 tên khác của 17 dự án.
+**Số chạy thử.** Lấy từ E5 (`rang/chay.sh so-du-an-that`, bản chép DB máy thu trên M5, commit `3da077f`, 21/12): đạt, mọi dòng khớp câu đếm viết riêng, lượt thứ hai 0 dòng đổi.
+Cột giữa đếm chỉ đọc trên DB máy thu 22/12 bằng cùng luật; bản chép M5 và máy thu ra cùng số.
 
-| Dòng | Đếm 21/12 | E5 | Áp thật |
+| Dòng | Đếm máy thu | E5 | Áp thật |
 |---|---:|---:|---:|
-| dự án active | 706 | chưa đo | |
-| dự án thiếu tỉnh | 0 | chưa đo | |
-| tổng toà | chưa đếm riêng | chưa đo | |
-| tổng căn | 305.881 | chưa đo | |
-| tên khác | 30 | chưa đo | |
-| giây một lượt | | chưa đo | |
+| dự án active | 706 | 706 | |
+| dự án thiếu tỉnh | 0 | 0 | |
+| tổng toà | 865 | 865 | |
+| tổng căn | 287.207 | 287.207 | |
+| tên khác | 30 trước khi lọc | 25 sau khi lọc | |
+| giây một lượt | | 6,7 rồi 5,5 | |
 
-Lệch quá 1 % ở dòng dự án, toà, căn thì dừng và báo.
+Lệch quá 1 % so với cột E5 ở dòng dự án, toà, căn thì dừng và báo.
+
+**Vì sao 865 toà, không phải 913.** 48 toà (23.183 căn) của hai dự án treo sâu hơn một cấp: 31 toà ở phân khu con của phân khu, 17 toà ở nút toà. Luật sẵn
+có của data-api (từ DN4) chỉ nhận toà treo ở dự án hoặc phân khu trực tiếp, nên `/v1/properties` cũng trả `projectId` rỗng cho 48 toà ấy. Sổ theo đúng luật đó để
+hai đường nói cùng một số; `buildingCount` và `unitCount` của hai dự án này vì thế thấp hơn thật. Số 305.881 căn ở bảng phủ của hợp đồng đếm cả phân khu
+con của phân khu, nên cao hơn 18.674 căn.
 
 **Sao lưu trước.** Migration chỉ tạo hai bảng và một view mới, không đổi bảng nào đang có. Trước khi áp, câu dưới phải ra ba dòng trống:
 
@@ -116,7 +121,7 @@ cloud docs/ops/cloud-grant-2026-12-21-so-du-an-sync-swap.sql
 ```
 
 **Số chạy thử.** E7 (`rang/chay.sh ddl-cloud`): hai tệp áp hai lần liền trên lược đồ thử, cột khớp view của máy thu, `anon` và `authenticated` không đọc được, `sync_swap`
-có đúng ba quyền. **Chưa chạy, chờ M5.**
+có đúng ba quyền. Đạt 4/4 ca trên M5 (commit `3da077f`, 21/12).
 
 **Sao lưu trước.** Bảng chưa có trên cloud, không có dữ liệu để sao lưu. Trước khi áp, câu dưới phải ra `null`; khác thì dừng:
 
@@ -151,7 +156,7 @@ node pipeline/sync-cloud.mjs
 ```
 
 **Số chạy thử.** E6 (`rang/chay.sh sync`): bảng có mặt thì sync chép đủ và chép lại không đổi gì; cloud chưa có bảng thì bỏ qua đúng một dòng; tên nguồn
-lọt qua bước che thì cả lượt dừng; một tên trùng mã nguồn thì lượt chỉ bỏ sổ dự án, bảng khác vẫn đi. **Chưa chạy, chờ M5.** Số dòng dự kiến: bằng số dòng sổ máy thu ở B1 (khoảng 706).
+lọt qua bước che thì cả lượt dừng; một tên trùng mã nguồn thì lượt chỉ bỏ sổ dự án, bảng khác vẫn đi. Đạt 29/29 ca trên M5 (commit `3da077f`, 21/12). Số dòng dự kiến: bằng số dòng sổ máy thu ở B1 (khoảng 706).
 
 **Sao lưu trước.** Bảng cloud rỗng (vừa tạo ở B2), không có gì để sao lưu. Các bảng khác đi như mọi lượt sync hằng ngày.
 
@@ -209,7 +214,7 @@ bản mẫu trước khi đẩy, kẻo `/v1/projects` của bản mẫu trả 50
    ```
 
 **Số chạy thử.** E9, E10, E11 (route trên bản chép DB máy thu, diễn lại bản sao của đối tác), E13 (DB mẫu, lệnh nâng, lùi), E15 (lệnh kiểm sau dưới đây trên data-api thật
-dựng ở DB thử). **Chưa chạy, chờ M5.** Đích sau khi đẩy: phiên bản `0.3.0`; số dự án bằng số dòng `active` của sổ; 0 mã mất.
+dựng ở DB thử). Đạt trên M5 (commit `3da077f`, 21/12): E9 và E11 18/18 ca, E10 8/8, E13 5/5 và 18/18 cùng nâng, chạy lại, lùi; E15 6/6. Đích sau khi đẩy: phiên bản `0.3.0`; số dự án bằng số dòng `active` của sổ; 0 mã mất.
 
 **Sao lưu trước.** Ghi mã bản đang chạy của hai project (Vercel → Deployments, dòng «Current») vào mục «Đã làm» cuối tệp này; đó là chỗ lùi. DB bản mẫu chỉ có dữ liệu bịa và
 khoá thử; lệnh nâng chạy trong một giao dịch, tự kiểm số khoá giữ nguyên, lệch thì lùi hết.

@@ -27,6 +27,11 @@ delete process.env.LISTING_KEY_SECRET;
 process.env.NODE_ENV = "test";
 const ENV_GOC = process.env.MEDIA_PUBLIC_BASE_URL;
 // Bảng giả ở schema riêng đứng trước public — phải đặt trước khi nạp client (pg đọc PGOPTIONS lúc mở kết nối).
+// AC-2 quét cả đường danh bạ: thiếu khoá băm (DN4) hay sổ dự án rỗng (PB41) thì chúng trả 503.
+// Chỉ đặt khoá cho route, không gọi datKhoaThu(): nó ghi `options` vào URL, mà `options` của URL thắng PGOPTIONS ngay dưới.
+process.env.DANH_BA_HMAC_KEY ||= randomBytes(24).toString("hex");
+const { baoDamSoDuAn } = await import("./ban-chieu-db.js");
+await baoDamSoDuAn();
 process.env.PGOPTIONS = `${process.env.PGOPTIONS ?? ""} -c search_path=pb4_thu,public`.trim();
 
 const { pool } = await import("../src/db/client.js");
