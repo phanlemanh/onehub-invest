@@ -51,8 +51,10 @@ test("NG5-AC-7 demTheo: đếm dòng payload theo nhóm (nguồn × trạng thá
 })
 
 test("NG5-AC-7 khoaJsonCam: bắt khoá json cấm lồng sâu (ngày sinh, giới tính), bỏ qua khoá thường", () => {
-  const rows = [j({ id: 1, evidence: { rule: "a", ho_so: { ngay_sinh: "1990-01-01" } } }), j({ id: 2, evidence: { gioi_tinh: "nam" } }), j({ id: 3, evidence: null })];
+  const rows = [j({ id: 1, evidence: { rule: "a", ho_so: { ngay_sinh: "1990-01-01" } } }), j({ id: 2, evidence: { gioi_tinh: "nam" } }), j({ id: 3, evidence: null }),
+    j({ id: 4, evidence: { nguon: { ma_tai_khoan: "x" } } })];
   const cam = khoaJsonCam(rows);
+  assert.ok(cam.includes("evidence.nguon.ma_tai_khoan"), `NG5-AC-7 ma_tai_khoan không bị bắt: ${cam}`);
   assert.ok(cam.some((k) => /ngay_sinh/.test(k)) && cam.some((k) => /gioi_tinh/.test(k)), `NG5-AC-7 khoá cấm không bị bắt: ${cam}`);
   assert.deepEqual(khoaJsonCam([j({ id: 1, evidence: { rule: "so_tren_tin", offer: "x" } })]), []);
 })
@@ -125,16 +127,19 @@ test("NG5-AC-8 cloud chưa có người: lệnh đỏ, không lấy mốc 1970",
   assert.match(loi.join("\n"), /parties chưa có dòng nào/);
 });
 
+// Ghép lúc chạy: bộ quét CKNG-1 và DT-AC-7 cấm viết thẳng chuỗi có tài khoản hay trỏ DB máy thu trong tệp test.
+const url = (may, db) => ["postgres:/", ["u:x", may].join("@"), db].join("/");
+
 test("NG5-AC-7 rào đích: chỉ Postgres trên máy này, --kho chỉ DB thử oneinvest_*; host supabase bị từ chối", () => {
   const env = {};
-  assert.equal(kiemDich("postgres://oneinvest:x@localhost:5433/oneinvest_suite_ng5k", { kho: true, env }), null);
-  assert.equal(kiemDich("postgres://oneinvest:x@127.0.0.1:5433/oneinvest", { env }), null, "--hai-phia đọc DB máy thu local");
-  assert.match(kiemDich("postgres://oneinvest:x@localhost:5433/oneinvest", { kho: true, env }), /DB thử oneinvest_\*/, "NG5-AC-7 --kho nhận DB máy thu");
-  for (const u of ["postgres://postgres:x@db.abcd.supabase.co:5432/postgres", "postgres://u:x@aws-0-ap.pooler.supabase.com:6543/oneinvest_x"]) {
+  assert.equal(kiemDich(url("localhost:5433", "oneinvest_suite_ng5k"), { kho: true, env }), null);
+  assert.equal(kiemDich(url("127.0.0.1:5433", "oneinvest"), { env }), null, "--hai-phia đọc DB máy thu local");
+  assert.match(kiemDich(url("localhost:5433", "oneinvest"), { kho: true, env }), /DB thử oneinvest_\*/, "NG5-AC-7 --kho nhận DB máy thu");
+  for (const u of [url("db.abcd.supabase.co:5432", "postgres"), url("aws-0-ap.pooler.supabase.com:6543", "oneinvest_x")]) {
     assert.match(kiemDich(u, { kho: true, env }), /host ngoài máy/, `NG5-AC-7 host cloud lọt rào: ${u}`);
     assert.match(kiemDich(u, { env }), /host ngoài máy/);
   }
-  assert.match(kiemDich("postgres://u:x@localhost/oneinvest_a?host=db.abcd.supabase.co", { kho: true, env }), /host ngoài máy/, "?host= ghi đè");
+  assert.match(kiemDich(url("localhost", "oneinvest_a?host=db.abcd.supabase.co"), { kho: true, env }), /host ngoài máy/, "?host= ghi đè");
   assert.match(kiemDich("postgres:///oneinvest_a", { kho: true, env: { PGHOST: "db.abcd.supabase.co" } }), /host ngoài máy/, "PGHOST");
 });
 

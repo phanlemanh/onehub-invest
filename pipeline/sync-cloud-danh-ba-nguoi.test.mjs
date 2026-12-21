@@ -13,8 +13,8 @@ import pg from "pg";
 import { findSourceNames, nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import {
-  BANG_NGUOI, BANG_TUY_CHON, CLOUD_ALLOW, DDL_NGUOI, FILL, LOCAL_ONLY_ROWS, MAU_COT_CAM_RE, MIGRATION_PARTY_ALIASES, RENAME, leakGate,
-  localReadSql, localTypes, piiColumnLeaks, syncOnce,
+  BANG_NGUOI, BANG_TUY_CHON, CLOUD_ALLOW, DDL_NGUOI, FILL, LOCAL_ONLY_ROWS, MAU_COT_CAM_RE, MIGRATION_PARTY_ALIASES, NHANH_COT_CAM, RENAME,
+  leakGate, localReadSql, localTypes, piiColumnLeaks, syncOnce,
 } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -289,12 +289,12 @@ async function cloudLuocDo() {
 let CL;
 /** Mở giao dịch với search_path là lược đồ cloud thử: câu dò không ghi lược đồ (to_regclass('t')) cũng nhìn đúng «cloud». */
 const batDau = async () => { await c.query("BEGIN"); await c.query(`SET LOCAL search_path TO ${CL.S}`); };
-async function caCloud(cay) {
+async function caCloud(cay, soat = piiColumnLeaks) {
   CL ??= await cloudLuocDo();
   await batDau();
   try {
     if (cay) await cay(CL.S);
-    return await piiColumnLeaks(CL.exec);
+    return await soat(CL.exec);
   } finally {
     await c.query("ROLLBACK");
   }
@@ -323,6 +323,43 @@ for (const [o, cay, mong] of [
 ]) {
   test(`NG5-AC-4/${o}: đúng một vi phạm có tên`, coDb, async () => {
     assert.deepEqual((await caCloud(cay)).sort(), [...mong].sort(), `NG5-AC-4 ca ${o}`);
+  });
+}
+
+// Ma trận nhánh × vị trí của mẫu cấm. Bảng nhánh viết tay ở đây, không đọc từ mã: nhánh nào chỉ có một bên là đỏ. Mỗi ô chạy hai chiều:
+// mã thật bắt đúng một vi phạm có tên; bản đột biến bỏ đúng nhánh ấy thì ô không còn bị bắt.
+const NHANH = {
+  birth: "birth_note", dob: "dob", gender: "gender", ngay_sinh: "ngay_sinh", gioi_tinh: "gioi_tinh", zalo_uid: "zalo_uid", zalo_id: "zalo_id",
+  zalo_user_id: "zalo_user_id", zalo_account: "zalo_account", ma_tai_khoan: "ma_tai_khoan",
+};
+const VI_TRI = {
+  "tên cột": [(S, k) => c.query(`ALTER TABLE ${S}.market_metrics ADD COLUMN ${k} text`), (k) => `cột cấm lên cloud (luật 6): market_metrics.${k}`],
+  "party_roles.evidence": [(S, k) => c.query(`INSERT INTO ${S}.party_roles (id, party_key, evidence) VALUES (1, '${P1}', $1)`, [JSON.stringify({ offer_id: "x", [k]: "x" })]),
+    (k) => `khoá json cấm lên cloud (luật 6): party_roles.evidence.${k} = 1 dòng`],
+  "party_contacts.evidence": [(S, k) => c.query(`INSERT INTO ${S}.party_contacts (id, party_key, kind, value, evidence) VALUES (1, '${P1}', 'sdt', '+84590000001', $1)`,
+    [JSON.stringify({ offer_id: "x", [k]: "x" })]), (k) => `khoá json cấm lên cloud (luật 6): party_contacts.evidence.${k} = 1 dòng`],
+};
+
+test("NG5-AC-4/ma-tran đủ nhánh: bảng nhánh của test bằng NHANH_COT_CAM của mã", () => {
+  assert.deepEqual([...NHANH_COT_CAM].sort(), Object.keys(NHANH).sort(), "NG5-AC-4 nhánh mẫu cấm chưa có hàng trong ma trận");
+});
+
+for (const [nhanh, khoa] of nhan(NHANH)) {
+  test(`NG5-AC-4/ma-tran ${nhanh}: ba vị trí đều bị bắt; bỏ nhánh thì cả ba lọt`, coDb, async () => {
+    const goc = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8");
+    const phan = goc.split(`"${nhanh}"`);
+    assert.equal(phan.length, 2, `đột biến: "${nhanh}" phải có đúng một chỗ trong sync-cloud.mjs`);
+    const tep = new URL(`./.ng5-dot-bien-${nhanh}-${process.pid}.mjs`, import.meta.url);
+    writeFileSync(tep, phan.join('"ng5_khong_bao_gio_khop"'));
+    try {
+      const { piiColumnLeaks: dotBien } = await import(tep.href);
+      for (const [viTri, [cay, mong]] of nhan(VI_TRI)) {
+        assert.deepEqual(await caCloud((S) => cay(S, khoa)), [mong(khoa)], `NG5-AC-4 ${nhanh} × ${viTri} không bị bắt`);
+        assert.deepEqual(await caCloud((S) => cay(S, khoa), dotBien), [], `NG5-AC-4 chiều đỏ ${nhanh} × ${viTri}: bỏ nhánh mà vẫn bắt — ô không phân biệt`);
+      }
+    } finally {
+      rmSync(tep, { force: true });
+    }
   });
 }
 
@@ -356,7 +393,7 @@ test("NG5-AC-4/gate: cột cấm trên cloud → lượt dừng ở pha gate, kh
 
 test("NG5-AC-4/chieu-do: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → ca b đỏ «NG5-AC-4 cột cấm không bị bắt»", coDb, async () => {
   const goc = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8");
-  const dong = 'export const MAU_COT_CAM = "(birth|dob|gender|ngay_sinh|gioi_tinh|zalo_(uid|id|user_id|account))";';
+  const dong = 'export const MAU_COT_CAM = `(${NHANH_COT_CAM.join("|")})`;';
   assert.ok(goc.includes(dong), "đột biến: không thấy dòng MAU_COT_CAM trong sync-cloud.mjs");
   const tep = new URL(`./.ng5-dot-bien-${process.pid}.mjs`, import.meta.url);
   writeFileSync(tep, goc.replace(dong, 'export const MAU_COT_CAM = "(ng5_khong_bao_gio_khop)";'));
