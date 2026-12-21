@@ -78,7 +78,6 @@ evals:
   - id: E10
     criterion: AC-6
     executor: ui-check
-    ref: config:executors.design.ui_check
     layer: ui-observed
     paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**]
     steps:
