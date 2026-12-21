@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { diaChiDb, dotBienMoiTruong, gomLanThu, ngayDo, tinhThe, xepThe } from "../lib/nguon-kho.mjs";
+import { diaChiDb, dotBienMoiTruong, gomLanThu, ngayDo, themLanRong, tinhThe, xepThe } from "../lib/nguon-kho.mjs";
 
 const lan = (dong, luc, bang = "stg_a") => ({ snapshot_id: `snap-${luc}`, luc, theo_bang: { [bang]: dong }, dong });
 const nguon = (status, stg_tables = ["stg_a", "stg_b"]) => ({ code: "K91", status, stg_tables });
@@ -46,6 +46,18 @@ test("NK2-AC-4 một lần thu → không có biến động", () => {
 });
 test("NK2-AC-4 chiều đỏ: ngưỡng 10% làm ca 949 mất co-rut (thước bắt được đột biến ngưỡng)", () => {
   assert.deepEqual(ma(haiLan(949, { dotBien: "nguong-10" })), [], "ngưỡng 10% không bật ở −5,1% — ca 949 ở trên đỏ khi ngưỡng đổi");
+});
+
+test("NK2-AC-4 lần thu mới nạp 0 dòng → co-rut −100%; lần rỗng cũ hơn lần có dòng thì không đổi gì; hai lần rỗng không che lần có dòng", () => {
+  const co = [lan(900, "2026-12-01T00:00:00.000Z"), lan(1000, "2026-12-02T00:00:00.000Z")];
+  const rong = (...luc) => luc.map((l) => ({ snapshot_id: `rong-${l}`, luc: l }));
+  const the = (r) => tinhThe(nguon("active", ["stg_a"]), themLanRong(co, r));
+  const t = the(rong("2026-12-04T00:00:00.000Z", "2026-12-03T00:00:00.000Z"));
+  assert.deepEqual([t.status, t.detail.canh_bao[0]?.ly_do, t.detail.lan_gan, t.detail.lan_truoc, t.detail.tong_dong],
+    ["fail", "lần gần nhất ít hơn lần trước 1.000 dòng (−100,0%)", { luc: "2026-12-04T00:00:00.000Z", theo_bang: {}, dong: 0 },
+      { luc: "2026-12-02T00:00:00.000Z", dong: 1000 }, 1900]);
+  const cu = the(rong("2026-12-01T12:00:00.000Z"));
+  assert.deepEqual([cu.status, cu.detail.lan_gan.dong, cu.detail.lan_truoc.dong], ["pass", 1000, 900]);
 });
 
 // Phụ trợ dùng chung của AC-2/AC-7: thứ tự lần thu và thứ tự thẻ.

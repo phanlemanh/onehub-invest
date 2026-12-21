@@ -170,6 +170,26 @@ test("NK2-AC-4 cấy lần thu 30 dòng sau 40 → co-rut fail; cấy 40 → kh�
   }
 });
 
+test("NK2-AC-4 lần thu mới nạp 0 dòng → co-rut −100%, lần gần nhất là chính nó; đột biến bỏ lần rỗng → thẻ vẫn đạt", async () => {
+  await nen();
+  await nguon("K91", "active", ["nk2_t_a"]);
+  await c.query("UPDATE source_registry SET source_ids = '{nk2-thu}' WHERE code = 'K91'");
+  await lanThu("nk2-s1", "2026-12-01T00:00:00Z", { nk2_t_a: 40 });
+  await lanThu("nk2-s2", "2026-12-02T00:00:00Z", {});
+  // Nguồn không khai source_ids: snapshot 0 dòng không nhận ra được — giới hạn đã khai, ca ghim hành vi đang có.
+  await nguon("K92", "active", ["nk2_t_b"]);
+  await lanThu("nk2-s1", null, { nk2_t_b: 40 });
+  await trongGiaoDich(async () => {
+    await buocNguonKho({ client: c, write: true });
+    const ds = Object.fromEntries((await dongKho()).map((r) => [r.entity, r]));
+    assert.deepEqual([ds.K91.status, ds.K91.detail.canh_bao.map((x) => x.ly_do), ds.K91.detail.lan_gan, ds.K91.detail.lan_truoc.dong],
+      ["fail", ["lần gần nhất ít hơn lần trước 40 dòng (−100,0%)"], { luc: "2026-12-02T00:00:00.000Z", theo_bang: {}, dong: 0 }, 40], "NK2-AC-4 lần thu 0 dòng");
+    assert.deepEqual([ds.K92.status, ds.K92.detail.lan_gan.dong], ["pass", 40], "NK2-AC-4 nguồn không khai source_ids giữ hành vi cũ");
+    const dot = (await tinhNguonKho(c, { dotBien: "bo-lan-rong" })).find((t) => t.code === "K91");
+    assert.deepEqual([dot.status, dot.detail.lan_gan.dong], ["pass", 40], "NK2-AC-4 đối chứng: bỏ lần rỗng thì thẻ trở lại đạt");
+  });
+});
+
 test("NK2-AC-5 snapshot_id mang tên thật không vào detail; tên thật trong bảng khai → không ghi, JOB WARN; sổ rỗng → dừng", async () => {
   const { rows: [so] } = await c.query("SELECT real_name FROM source_registry WHERE real_name IS NOT NULL AND length(real_name) >= 4 ORDER BY code LIMIT 1");
   assert.ok(so, "NK2-AC-5 DB thử phải có ít nhất một tên nguồn thật trong sổ (hạt giống migration)");
@@ -225,6 +245,9 @@ test("NK2-AC-6 bước lỗi chỉ JOB WARN: mã thoát và dòng do3-* như lư
   // Mốc dương: lượt lành phải lành thật — DO3 thoát 0 và ghi dòng do3-* — thì phép «bằng lượt lành» mới có nghĩa.
   assert.equal(lanh.status, 0, `NK2-AC-6 lượt lành phải thoát 0: ${lanh.stderr}`);
   assert.ok(d1.length > 0, "NK2-AC-6 lượt lành phải có dòng do3-*");
+  // Xoá dòng của lượt lành trước: dòng do3-* đọc ở dưới phải do CHÍNH lượt lỗi ghi, không phải còn sót từ lượt trước.
+  await c.query("DELETE FROM dq_check_results WHERE check_name LIKE 'do3-%'");
+  assert.equal((await do3()).length, 0, "NK2-AC-6 trước lượt lỗi không còn dòng do3-* nào");
   const loi = job(["--write"], { NK2_DOT_BIEN: "loi" });
   assert.deepEqual([loi.status, await do3()], [lanh.status, d1], "NK2-AC-6 mã thoát và dòng do3-* bằng lượt lành");
   assert.equal((loi.stderr.match(/JOB WARN \[nguon-kho\]/g) ?? []).length, 1, `NK2-AC-6 đúng một dòng JOB WARN: ${loi.stderr}`);

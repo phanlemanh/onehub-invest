@@ -119,6 +119,11 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
 
   const k91 = chu(doanThe(html, "K91"))
   assert.match(k91, /Cần xử lý/, "K91 Badge đỏ")
+  // Giờ thu ghim bằng chữ viết sẵn: snapshot cuối của K91 thu 2026-12-02T00:00Z = 07:00 giờ VN. Đối chứng: thẻ mang giờ lần trước thì đỏ.
+  const GIO_K91 = /Lần thu gần nhất 2026-12-02 07:00 \(GMT\+7\)/
+  assert.match(k91, GIO_K91, "K91 lần thu gần nhất đúng giờ")
+  const saiGio = { ok: true as const, data: { ...kq.data, the: kq.data.the.map((t) => (t.code === "K91" ? { ...t, lanGan: { ...t.lanGan!, luc: t.lanTruoc!.luc } } : t)) } }
+  assert.doesNotMatch(chu(doanThe(await veKhoi(saiGio), "K91")), GIO_K91, "đối chứng: thẻ hiện giờ của lần trước phải đỏ")
   assert.match(k91, /Dòng nạp lần đó 30 /, "K91 dòng nạp lần gần nhất")
   assert.match(k91, /−10 dòng \(−25,0\s?%\)/, "K91 biến động có dấu và phần trăm")
   assert.match(k91, /Tổng dòng · 1 bảng nạp 70 /, "K91 tổng dòng")

@@ -29,7 +29,7 @@ export function ngayDo(now, { dotBien } = {}) {
 
 /**
  * Gom số đếm (code, bang, snapshot_id, dong) thành các lần thu theo nguồn. Lần thu = một snapshot_id có dòng ở ít nhất một bảng
- * nạp. Thứ tự: theo giờ thu (`airbnb_snapshots.collected_at`); snapshot không có giờ coi là cũ hơn mọi snapshot có giờ, giữa
+ * nạp (lần thu mới nạp 0 dòng thêm sau, `themLanRong`). Thứ tự: theo giờ thu (`airbnb_snapshots.collected_at`); snapshot không có giờ coi là cũ hơn mọi snapshot có giờ, giữa
  * chúng theo chuỗi snapshot_id — snapshot thiếu siêu dữ liệu không bao giờ thành «lần gần nhất» thay một lần có giờ.
  * @returns {Map<string, {snapshot_id: string, luc: string|null, theo_bang: Record<string, number>, dong: number}[]>}
  */
@@ -45,6 +45,19 @@ export function gomLanThu(dem, gio = new Map()) {
   const ra = new Map();
   for (const [code, ds] of theoNguon) ra.set(code, [...ds.values()].sort(soLan));
   return ra;
+}
+
+/**
+ * Lần thu mới nạp 0 dòng: snapshot đã đánh dấu nạp mà không để dòng nào ở mọi bảng nạp. Chỉ tính cái mới nhất, và chỉ khi nó mới
+ * hơn mọi lần có dòng — nhờ vậy nó thành «lần gần nhất» 0 dòng và co-rut bật (−100%), còn «lần trước» vẫn là lần có dòng cuối
+ * cùng; hai lần rỗng liền nhau không che nhau, và lần có dòng sau đó vẫn so với lần có dòng trước.
+ * @param {{snapshot_id: string, luc: string}[]} rong snapshot 0 dòng có giờ, của một nguồn
+ */
+export function themLanRong(lanThu, rong = []) {
+  const moi = [...rong].sort((a, b) => (a.luc < b.luc ? -1 : a.luc > b.luc ? 1 : 0)).at(-1);
+  const gan = lanThu.at(-1);
+  if (!moi || (gan?.luc && moi.luc <= gan.luc)) return lanThu;
+  return [...lanThu, { snapshot_id: moi.snapshot_id, luc: moi.luc, theo_bang: {}, dong: 0 }];
 }
 
 function soLan(a, b) {
@@ -126,8 +139,20 @@ export async function tinhNguonKho(client, { dotBien } = {}) {
   // Đột biến `dem-bo-bang` (chỉ cho thước AC-2, AC-9): mỗi nguồn bỏ số đếm của bảng nạp xếp cuối — phép so với câu đếm độc lập phải đỏ.
   const botBang = new Map();
   if (dotBien === "dem-bo-bang") for (const r of dem) if (!botBang.has(r.code) || r.bang > botBang.get(r.code)) botBang.set(r.code, r.bang);
+  // Snapshot 0 dòng nhận theo `source_ids` của sổ nguồn. Nguồn có snapshot ghi dưới tên không nằm trong source_ids (S09, S16 —
+  // giới hạn đã khai của hồ sơ) thì không thấy được ở đây. Nguồn chưa có bảng nạp nào có thật thì không xét: nap-0-dong,
+  // bang-thieu, chua-khai-bang-nap đã nói.
+  const { rows: rongRows } = await client.query(`SELECT s.code, a.snapshot_id, a.collected_at
+      FROM source_registry s JOIN airbnb_snapshots a ON a.source = ANY (s.source_ids)
+     WHERE s.family = 'stock' AND a.collected_at IS NOT NULL
+       AND EXISTS (SELECT 1 FROM unnest(s.stg_tables) b WHERE NOT EXISTS (SELECT 1 FROM kho_bang_thieu t WHERE t.code = s.code AND t.bang = b))
+       AND NOT EXISTS (SELECT 1 FROM kho_dem d WHERE d.code = s.code AND d.snapshot_id = a.snapshot_id)`);
+  const rong = new Map();
+  if (dotBien !== "bo-lan-rong") for (const r of rongRows) {
+    (rong.get(r.code) ?? rong.set(r.code, []).get(r.code)).push({ snapshot_id: r.snapshot_id, luc: new Date(r.collected_at).toISOString() });
+  }
   const lan = gomLanThu(dotBien === "dem-bo-bang" ? dem.filter((r) => r.bang !== botBang.get(r.code)) : dem, gio);
-  return nguon.map((n) => tinhThe(n, lan.get(n.code) ?? [], thieu.filter((t) => t.code === n.code).map((t) => t.bang), { dotBien }));
+  return nguon.map((n) => tinhThe(n, themLanRong(lan.get(n.code) ?? [], rong.get(n.code)), thieu.filter((t) => t.code === n.code).map((t) => t.bang), { dotBien }));
 }
 
 /** Soát tầng A: sổ tên nguồn rỗng → dừng; một chuỗi (khoá hay giá trị) trúng tên thật → ném `LO TEN NGUON`. */

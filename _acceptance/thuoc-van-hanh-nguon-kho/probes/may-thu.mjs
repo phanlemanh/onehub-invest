@@ -23,8 +23,8 @@ const loi = [];
 const kiem = (dung, cau) => { if (!dung) loi.push(cau); };
 
 // ---- 1. Đếm độc lập ----
-const { rows: so } = await c.query(`SELECT code, status, coalesce(stg_tables, '{}') AS bang FROM source_registry WHERE family = 'stock' ORDER BY code`);
-const { rows: gioRows } = await c.query(`SELECT snapshot_id, collected_at FROM airbnb_snapshots`);
+const { rows: so } = await c.query(`SELECT code, status, coalesce(stg_tables, '{}') AS bang, coalesce(source_ids, '{}') AS ids FROM source_registry WHERE family = 'stock' ORDER BY code`);
+const { rows: gioRows } = await c.query(`SELECT snapshot_id, source, collected_at FROM airbnb_snapshots`);
 const gio = new Map(gioRows.map((r) => [r.snapshot_id, r.collected_at ? new Date(r.collected_at).toISOString() : null]));
 const docLap = new Map();
 for (const n of so) {
@@ -47,10 +47,18 @@ for (const n of so) {
   }
   // Cũ → mới: có giờ xếp theo giờ, thiếu giờ coi là cũ hơn, cùng hạng thì theo chuỗi snapshot.
   const ds = [...lan.values()].sort((a, b) => (a.luc === b.luc ? (a.s < b.s ? -1 : a.s > b.s ? 1 : 0) : a.luc === null ? -1 : b.luc === null ? 1 : a.luc < b.luc ? -1 : 1));
+  // Số lần thu có dòng mà tên nguồn của snapshot không nằm trong source_ids: ở nguồn ấy lần thu 0 dòng không nhận ra được.
+  const nguonCua = new Map(gioRows.map((r) => [r.snapshot_id, r.source]));
+  const ngoaiSo = ds.filter((l) => !n.ids.includes(nguonCua.get(l.s))).length;
+  // Lần thu mới nạp 0 dòng: snapshot đã đánh dấu, thuộc source_ids của nguồn, không dòng ở bảng nào, mới hơn mọi lần có dòng.
+  const coBang = bang.some((b) => !thieu.includes(b));
+  const rong = coBang ? gioRows.filter((r) => r.collected_at && n.ids.includes(r.source) && !lan.has(r.snapshot_id)).map((r) => gio.get(r.snapshot_id)).sort() : [];
+  const soRong = rong.length;
+  if (rong.length && !(ds.at(-1)?.luc && rong.at(-1) <= ds.at(-1).luc)) ds.push({ s: null, luc: rong.at(-1), theoBang: {}, dong: 0 });
   const tong = Object.values(tongBang).reduce((a, x) => a + x, 0);
   const coRutCap = ds.slice(1).filter((l, i) => ds[i].luc && l.luc && l.dong * 100 < ds[i].dong * (100 - CO_RUT_PHAN_TRAM)).length;
   const soCap = ds.slice(1).filter((l, i) => ds[i].luc && l.luc).length;
-  docLap.set(n.code, { ...n, bang, thieu, thieuCot, ds, tong, tongBang, coRutCap, soCap });
+  docLap.set(n.code, { ...n, bang, thieu, thieuCot, ds, tong, tongBang, coRutCap, soCap, ngoaiSo, soRong });
 }
 
 // ---- 2. Kỳ vọng ghi TRƯỚC khi chạy bước (S07, S10) ----
@@ -80,6 +88,7 @@ const soThe = (td, d) => {
   const gan = d.ds.at(-1);
   const lech = [];
   if ((td.lan_gan?.dong ?? 0) !== (gan?.dong ?? 0)) lech.push(`${d.code}: dòng nạp lần gần ${td.lan_gan?.dong} ≠ đếm độc lập ${gan?.dong ?? 0}`);
+  if ((td.lan_gan?.luc ?? null) !== (gan?.luc ?? null)) lech.push(`${d.code}: lần thu gần nhất ${td.lan_gan?.luc ?? "—"} ≠ đếm độc lập ${gan?.luc ?? "—"}`);
   if (td.tong_dong !== d.tong) lech.push(`${d.code}: tổng dòng ${td.tong_dong} ≠ đếm độc lập ${d.tong}`);
   return lech;
 };
@@ -106,6 +115,24 @@ if (hai.length) {
   kiem(bat.length === hai.length, `đối chứng không đỏ đủ: ${doiChung}`);
 } else loi.push(`đối chứng không dựng được: ${doiChung}`);
 
+// Đối chứng giờ: thẻ mang giờ của lần trước thì CHÍNH soThe phải nêu ô «lần thu gần nhất».
+const coTruoc = tap.filter((d) => the.has(d.code) && d.ds.length >= 2 && d.ds.at(-1).luc !== d.ds.at(-2).luc);
+const batGio = coTruoc.filter((d) => {
+  const t = the.get(d.code).d;
+  return soThe({ ...t, lan_gan: { ...t.lan_gan, luc: d.ds.at(-2).luc } }, d).some((l) => l.includes("lần thu gần nhất"));
+}).map((d) => d.code);
+kiem(coTruoc.length > 0 && batGio.length === coTruoc.length, `đối chứng giờ không đỏ đủ: bắt ${batGio.length}/${coTruoc.length}`);
+doiChung += ` · thẻ mang giờ lần trước: phép so bắt ${batGio.length}/${coTruoc.length} nguồn (${batGio.join(", ")})`;
+// Đối chứng lần thu 0 dòng trên số thật, trong giao dịch hoàn lại: cấy một snapshot 0 dòng mới nhất cho từng nguồn có source_ids.
+const coTen = tap.filter((d) => d.ids.length && d.ds.at(-1)?.dong > 0);
+await c.query("BEGIN");
+for (const d of coTen) await c.query(
+  "INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', $2, now() + interval '1 day', '{}')", [`nk2-doi-chung-${d.code}`, d.ids[0]]);
+const cay = new Map((await tinhNguonKho(c)).map((t) => [t.code, t]));
+await c.query("ROLLBACK");
+const batRong = coTen.filter((d) => cay.get(d.code)?.detail.lan_gan?.dong === 0 && cay.get(d.code)?.detail.canh_bao.some((x) => x.ma === "co-rut")).map((d) => d.code);
+kiem(coTen.length > 0 && batRong.length === coTen.length, `cấy lần thu 0 dòng: chỉ bật co-rut ở ${batRong.join(", ") || "không nguồn nào"} / ${coTen.map((d) => d.code).join(", ")}`);
+
 // ---- 6. Bảng + co rút lịch sử ----
 const fmt = (n) => (n ?? 0).toLocaleString("vi-VN");
 const dongBang = [...docLap.values()].map((d) => {
@@ -123,6 +150,9 @@ const md = [
   `Lúc: ${new Date().toISOString()} · nguồn họ kho: ${so.length} · thẻ: ${the.size} · tập so (active có bảng thật): ${tap.map((d) => d.code).join(", ")}`,
   `Kỳ vọng ghi trước: ${JSON.stringify(KY_VONG)} · đối chứng: ${doiChung}`,
   `Bảng có mà thiếu cột snapshot_id (tính là bang-thieu): ${thieuCot.join(", ") || "không có"}`,
+  `Cấy lần thu mới 0 dòng: co-rut bật ở ${batRong.length}/${coTen.length} nguồn (${batRong.join(", ")})`,
+  `Lần thu có dòng mà snapshot không thuộc source_ids của sổ (0 dòng ở đó không nhận ra được): ${tap.map((d) => `${d.code} ${d.ngoaiSo}/${d.ds.length}`).join(" · ")}`,
+  `Snapshot 0 dòng trong lịch sử: ${tap.map((d) => `${d.code} ${d.soRong}`).join(" · ")}`,
   coThuongTruc.length ? `**Cờ «co-rut thường trực»: ${coThuongTruc.join(", ")}** — cần một dòng sổ quyết định (đổi đơn vị so hoặc giữ) trước Cổng Bằng chứng.` : "Cờ «co-rut thường trực»: không nguồn nào.",
   "",
   "| Mã | Trạng thái | Lần thu gần nhất | Dòng nạp | Tổng | Cặp co > 5% | Cảnh báo |",
