@@ -2732,8 +2732,48 @@
     "K8",
     "K11",
     "K12",
-    "K13"
+    "K13",
+    "K14"
    ]
+  }
+ },
+ "nguon_do": {
+  "ghi_chu": "K14: gọi isAuthenticVerifier và tepLenhCua của kit trên evals.yaml bảy hàng, đối chiếu dòng verifier của báo cáo; sau mốc chốt",
+  "du_bao": 12,
+  "bi_tu_choi": 11,
+  "sot": 0,
+  "hang": {
+   "BT9": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+   ],
+   "GT6": [
+    "E10"
+   ],
+   "NK2": [
+    "E13"
+   ],
+   "DO2": [
+    "E3",
+    "E11",
+    "E16"
+   ],
+   "HT68": [],
+   "HT27": [],
+   "NG5": []
+  },
+  "du_bao_ma_qua": {
+   "NG5": [
+    "E10"
+   ]
+  },
+  "BT9": {
+   "canh_bao_dau": "2026-12-20T19:24:14Z",
+   "hook_chan": "2026-12-21T10:12:34Z"
   }
  }
 }

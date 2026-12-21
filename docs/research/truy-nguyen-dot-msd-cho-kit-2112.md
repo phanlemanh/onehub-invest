@@ -1,7 +1,7 @@
 # Truy nguyên đợt MSD: thời gian mất vào đâu, và kit cần sửa gì
 
 Đợt Delivery Loop `msd-nam-vong`, kit 3.10.0, mở 20/12/2026 13:43Z. **Số chốt lúc 21/12/2026 08:22Z; đợt khi đó vẫn đang chạy.**
-Mục K9, K13 và «Khoá có sẵn mà chưa bật» có thêm sự việc sau mốc, tới 09:18Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
+Mục K9, K13, K14 và «Khoá có sẵn mà chưa bật» có thêm sự việc sau mốc, tới 10:19Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
 
 ## Kết luận
 
@@ -172,6 +172,7 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 | K11 | Bộ phát lịch chết ở nhịp đầu do vòng nạp module | 1 | 1,3 | lỗi kit, đã tái hiện |
 | K12 | Tác tử chép sai `verified_commit` | 1 | sửa tay | lỗi kit |
 | K13 | `pre_push_premerge` xếp hồ sơ làn V chờ ký vào lớp phải chặn | 4 trên 7 lần CI đỏ | chưa xảy ra, khoá đang tắt | lỗi kit, đã gọi thử hàm |
+| K14 | Nguồn đo không hợp lệ chỉ bị chặn sau khi người ký | 11 eval ở 4 hàng | chưa biết, tới 137 | lỗi kit; kho né được bằng cách khai |
 
 ### K1. Chạy tiếp sau khi đã đỏ
 
@@ -341,6 +342,32 @@ CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín s
   `product-map.mjs --check`.
 - **Đề nghị:** thêm hàng làn V chờ ký vào bảng; chạy thêm bước kiểm bản đồ sản phẩm khi kho có tệp ấy.
 
+### K14. Nguồn đo không hợp lệ chỉ bị chặn sau khi người đã ký
+
+Giám sát nêu ca này lúc 10:17Z ngày 21/12; phiên truy nguyên đã kiểm lại trên mã kit và báo cáo của bảy hàng.
+
+- **Nguyên nhân:** luật «nguồn đo phải là khoá config hoặc tệp lệnh» (`isAuthenticVerifier`,
+  `acceptance-gate/3.10.0/lib/evidence-core.cjs:1163`) chỉ áp khi báo cáo mang kết luận PASS. Trước đó báo cáo là `PENDING-JUDGMENT`, nên
+  `recheck-evidence.cjs:82` thoát 0 ngay. Lượt ghim lại của BT9 vì vậy vẫn in «recheck-evidence xanh» dù báo cáo có sáu nguồn không hợp
+  lệ. Thẻ Cổng Bằng chứng (`gate-card.js`) cũng không hỏi luật này.
+- **Dạng 1, lệnh chữ kiểu `cd X && node --test …`:** `s4-args` tìm tệp lệnh từ gốc kho nên không thấy tệp nằm trong `X`, và đuôi `.ts`
+  không được nhận. Nó in một dòng cảnh báo rồi vẫn sinh tệp (`F/scripts/s4-args.mjs:234-243`); lượt chấm ghi `verifier: không có nguồn`
+  (`F/workflows/acceptance-verify.js:488`). Gặp ở BT9 E1–E6 và GT6 E10.
+- **Dạng 2, eval `ui-check` không khai `ref`:** nhánh trên chỉ xét eval có `cmd`, nên dạng này không có cả cảnh báo. Tác tử tổng hợp tự
+  điền. NK2 E13 và DO2 E3, E11, E16 được điền `config:executors.ui-check`, khoá không tồn tại. NG5 E10 cùng dạng nhưng tác tử điền một tệp
+  lệnh có thật, nên qua. Cùng một cách khai mà kết quả tuỳ tác tử.
+- **Diễn biến ở BT9:** cảnh báo in ra lần đầu 19:24Z ngày 20/12 và lặp lại ở các lần sinh args sau; phiên không nhắc tới. Mạnh ký, rồi hook
+  chặn lúc 10:12Z ngày 21/12, tức 14,8 giờ sau. Khi đó đã xong hai vòng chấm và lượt ghim lại 136,8′.
+- **Kiểm sớm được không:** gọi đúng hàm của kit trên `evals.yaml` của bảy hàng, không chạy phép đo nào, thì chỉ ra 12 eval. 11 eval trong đó
+  đúng là bị từ chối, eval thứ 12 là NG5 E10. Không sót eval nào.
+- **Phút mất:** chưa biết. Phép đo của BT9 đã chạy thật và xanh; lúc 10:19Z hàng đang khai lại sáu khoá và chạy lại sáu lệnh. Nếu phải ghim
+  lại trọn thì mất thêm khoảng 137′.
+- **Đề nghị:** `s4-args` dừng, gọi tên eval, khi nguồn đo không hợp lệ; xét cả `ui-check`. Tốt hơn nữa là kiểm lúc duyệt evals ở Cổng Phạm
+  vi, bằng một lệnh nhẹ riêng, vì móc `chan-s4` không cho chạy `s4-args` khi phiên chưa giữ khoá `s4`. Thẻ Cổng Bằng chứng nên gọi cùng
+  hàm này trước khi mời ký.
+- **Kho làm được ngay:** khai `ref:` cho mọi eval `ui-check` (bộ đọc của `s4-args` nhận trường này; chưa chạy thử), và trỏ `cmd` qua khoá
+  config hoặc một tệp `.sh`, `.mjs`.
+
 ## Khoá có sẵn mà chưa bật
 
 Thêm chiều 21/12 theo câu hỏi của Mạnh. Kit 3.10.0 có 99 khoá trong sổ (`acceptance-gate/3.10.0/scripts/so-khoa.cjs`); kho và đợt đã khai
@@ -365,8 +392,8 @@ Số phút là **mô phỏng trên 35 lượt đã chạy**, chưa bật thật 
 | `duong_nen_doc_lai` | vắng | đo đường nền | chưa đo; ba hàng HT68, NK2, HT27 cùng commit gốc nên có chỗ dùng lại | cần lời riêng của Mạnh |
 | `tep_chu_ho_so`, nhóm `gop_*`, `chuyen_gop` | vắng | lúc gộp | không đo được: chưa hàng nào của đợt gộp ở mốc chốt | |
 
-**Đếm trên 13 phát hiện K:** khoá trị trọn 2 (K2 đã bật, K9), trị một phần 5 (K1, K3, K5, K6, K10), không trị 6 (K4, K7, K8, K11, K12, K13;
-phải sửa kit). **Đếm trên 8 việc của kho ở mục dưới:** 5 việc đã xong; trong 3 việc còn mở, khoá trị 2 (`suite_paths`, bộ `scripts/`) và
+**Đếm trên 14 phát hiện K:** khoá trị trọn 2 (K2 đã bật, K9), trị một phần 5 (K1, K3, K5, K6, K10), không trị 7 (K4, K7, K8, K11, K12, K13,
+K14; phải sửa kit). **Đếm trên 8 việc của kho ở mục dưới:** 5 việc đã xong; trong 3 việc còn mở, khoá trị 2 (`suite_paths`, bộ `scripts/`) và
 không trị được việc lớn nhất là `pipeline_that`.
 
 Ghi chú cách đo:
