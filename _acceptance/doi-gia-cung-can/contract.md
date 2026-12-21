@@ -56,8 +56,11 @@ chỉ khác giá (123 giảm, 34 tăng, 8 lên xuống). Audit 09–10/11 đếm
 - **AC-8** (con số trên dữ liệu thật, cross-layer) Given bản chép DB máy thu, When bật cả hai công tắc và chạy lượt nạp, Then số cặp (người,
   loại, mã căn đầy đủ) có từ hai tin S03 đang sống mà các tin chỉ khác giá và thuộc phần Hỏi-5 cho gộp giảm từ số nền đo bằng cùng lệnh với
   GT6 tắt về 0 (bản chép 13/12 trước GT5: 165 cặp chỉ khác giá, 15 đủ trường, 60 thiếu phân khu, 90 thiếu số phòng hay diện tích; số nền
-  với GT5 bật phải nằm trong khoảng 180–300 — Mạnh duyệt 21/12 sau khi bản chép đo 242, lệch thì lệnh thoát 1); mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
-  GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp. Cùng lượt in số tin gộp từ hai bài trở lên mà diện tích
+  phải lớn hơn 0 và in kèm ngày của bản chép — đo được 242 trên bản chép 13/12 và 303 trên bản chép 20/12 với GT5 bật); số tin giảm khớp
+  đúng số tin đã gộp: mỗi tin cũ nằm trọn trong đúng một tin mới, lệch thì lệnh thoát 1 (Mạnh duyệt 21/12, thay khoảng 180–300);
+  mỗi cặp còn hai tin trở lên được lệnh in kèm lý do (khác diện tích · số phòng · phân khu · tập mã · bản chữ thiếu trường). Chiều đỏ: chạy lệnh với
+  GT6 tắt thì số cặp chỉ khác giá > 0, lệnh thoát 1, thông điệp ghim số cặp; chuyển một bài sang tin khác trong ảnh chụp thì phép gộp khớp
+  thoát 1, thông điệp ghim `offer_id`. Cùng lượt in số tin gộp từ hai bài trở lên mà diện tích
   trống dù có bài ghi diện tích: phải 0 (bản chép 13/12 với GT5 bật, trước GT6: 4 trên 11.529).
 - **AC-9** (không phá bậc dữ liệu và lượt nạp) Given bản chép DB máy thu, When áp migration rồi chạy lượt nạp bật hai lần, Then lượt hai không
   đổi tập bài mỗi tin, giá, hay số dòng lịch sử; mỗi tin S03 có số dòng `price_change` bằng đúng số lần giá đổi trong chuỗi bài (đếm bằng

@@ -38,6 +38,30 @@ BEGIN
     FROM dep JOIN pg_class c ON c.oid = dep.oid JOIN pg_namespace n ON n.oid = c.relnamespace
    WHERE dep.lvl > 0
    GROUP BY c.oid, n.nspname, c.relname, c.relkind;
+  -- DROP VIEW mất theo chú thích và quyền của view (sale_offers và mọi view phụ thuộc): lưu thành lệnh, chạy lại sau khi dựng.
+  CREATE TEMP TABLE lui176_kem ON COMMIT DROP AS
+  WITH vw AS (
+    SELECT oid, ten FROM lui176_phu
+    UNION ALL SELECT 'sale_offers'::regclass::oid, 'public.sale_offers'
+  )
+  SELECT format('COMMENT ON VIEW %s IS %L', vw.ten, d.description) AS lenh
+    FROM vw JOIN pg_description d ON d.objoid = vw.oid AND d.classoid = 'pg_class'::regclass AND d.objsubid = 0
+  UNION ALL
+  SELECT format('COMMENT ON COLUMN %s.%I IS %L', vw.ten, a.attname, d.description)
+    FROM vw JOIN pg_description d ON d.objoid = vw.oid AND d.classoid = 'pg_class'::regclass AND d.objsubid > 0
+    JOIN pg_attribute a ON a.attrelid = vw.oid AND a.attnum = d.objsubid
+   WHERE NOT (vw.oid = 'sale_offers'::regclass
+              AND a.attname IN ('original_list_price', 'previous_list_price', 'price_change_timestamp'))
+  UNION ALL
+  SELECT format('GRANT %s ON %s TO %s%s', x.privilege_type, vw.ten,
+                CASE WHEN x.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(x.grantee)) END,
+                CASE WHEN x.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END)
+    FROM vw JOIN pg_class c ON c.oid = vw.oid CROSS JOIN LATERAL aclexplode(c.relacl) x
+   WHERE x.grantee <> c.relowner;
+  IF EXISTS (SELECT 1 FROM pg_class c WHERE c.reloptions IS NOT NULL
+              AND (c.oid = 'sale_offers'::regclass OR c.oid IN (SELECT oid FROM lui176_phu))) THEN
+    RAISE EXCEPTION '176-lui: có view mang tuỳ chọn (reloptions) — lùi tay';
+  END IF;
   IF EXISTS (SELECT 1 FROM lui176_phu WHERE relkind <> 'v') THEN
     RAISE EXCEPTION '176-lui: có đối tượng phụ thuộc sale_offers không phải view thường — lùi tay';
   END IF;
@@ -48,6 +72,9 @@ BEGIN
   EXECUTE 'CREATE VIEW sale_offers AS ' || replace(dinh_nghia, dung, E'\n   FROM sale_offer_records');
   FOR v IN SELECT * FROM lui176_phu ORDER BY lvl, ten LOOP
     EXECUTE format('CREATE VIEW %s AS %s', v.ten, v.dinh_nghia);
+  END LOOP;
+  FOR v IN SELECT lenh FROM lui176_kem LOOP
+    EXECUTE v.lenh;
   END LOOP;
 END $lui$;
 

@@ -95,10 +95,11 @@ evals:
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
       Lệnh đếm viết bằng SQL và hàm đọc riêng, không gọi gomHaiTang. Cùng lệnh đếm số cặp (người, loại, mã căn đầy đủ) có từ hai tin sống
-      chỉ khác giá, tách theo độ đủ trường: GT6 tắt in số nền phần đủ trường, nằm trong khoảng ghi ở hợp đồng (lệch thì thoát 1); GT6 bật
-      phần ấy về 0; mỗi cặp còn lại in kèm lý do; in số tin S03 đang sống trước và sau. Cùng lượt đếm tin gộp từ hai bài trở lên có diện
+      chỉ khác giá, tách theo độ đủ trường: GT6 tắt in số nền kèm ngày bản chép, phải lớn hơn 0 (bằng 0 thì thoát 1); GT6 bật
+      phần ấy về 0; số tin giảm bằng đúng số tin đã gộp, mỗi tin cũ nằm trọn trong đúng một tin mới (lệch thì thoát 1); mỗi cặp còn lại in kèm lý do; in số tin S03 đang sống trước và sau. Cùng lượt đếm tin gộp từ hai bài trở lên có diện
       tích trống mà một bài của nó ghi diện tích (diện tích từng bài đọc bằng bộ đọc của transform): phải 0, nền 4 trên bản chép 13/12. Chiều
-      đỏ: chạy phần kiểm với GT6 tắt thì thoát 1, thông điệp ghim số cặp.
+      đỏ: chạy phần kiểm với GT6 tắt thì thoát 1, thông điệp ghim số cặp; chuyển một bài sang tin khác trong ảnh chụp thì phép gộp khớp
+      thoát 1, thông điệp ghim offer_id.
 
   - id: E9
     criterion: AC-9

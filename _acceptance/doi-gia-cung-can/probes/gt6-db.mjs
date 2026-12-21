@@ -17,7 +17,7 @@
 //   s06-trigger                               E5: trong giao dịch ROLLBACK, đổi price_vnd một tin S06: không biến phiên +1 dòng, biến bat +0
 //   dem-cap [--kiem]                          E8: SQL + hàm đọc riêng (không gọi gomHaiTang/gomDoiGia): cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin
 //                                             sống, tách theo độ đủ trường; tin gộp có diện tích trống mà một bài ghi diện tích. Không cờ: số nền
-//                                             phần gộp được phải trong 180–300 (hợp đồng AC-8). --kiem: phần ấy phải 0 và diện tích trống phải 0
+//                                             phần gộp được phải lớn hơn 0, in kèm ngày bản chép. --kiem: phần ấy phải 0 và diện tích trống phải 0
 //   kiem-lich-su [--tu <ISO>] [--pha xoa|them] E9: đếm độc lập trên mọi tin S03 sống (số dòng price_change = số lần giá đổi trong chuỗi bài,
 //                                             price_vnd = giá bài mới nhất, previous_list_price ↔ có đổi), view có ba cột, 0 dòng không khoá bài
 //                                             từ --tu, căn B5 nhờ lịch sử có hai mốc giá khác nhau. --pha: phá trong giao dịch ROLLBACK → phải thoát 1
@@ -380,7 +380,8 @@ if (lenh === "ap") {
       else if (ds.every((x) => x.pn.length && x.dt.length)) dem.gop_thieu_phan_khu++;
       else dem.gop_thieu_pn_dt++;
     }
-    return { tin: tin.length, tuHaiBai, dtRong, dem, lyDo };
+    const ngay = new Date((await c.query("SELECT max(captured_at) AS t FROM stg_zalo_posts")).rows[0].t).toISOString();
+    return { tin: tin.length, tuHaiBai, dtRong, dem, lyDo, ngay };
   });
   console.log(`tin S03 đang sống: ${kq.tin} · tin từ hai bài trở lên ${kq.tuHaiBai} · tin gộp diện tích trống mà có bài ghi diện tích: ${kq.dtRong}`);
   console.log(`cặp (người, loại, mã căn đầy đủ) có ≥ 2 tin: ${kq.dem.cap_tu_hai_tin} · chỉ khác giá (Hỏi-5 cho gộp) ${kq.dem.gop_duoc} ` +
@@ -390,9 +391,9 @@ if (lenh === "ap") {
     if (kq.dem.gop_duoc) { console.log(`ĐỎ: còn ${kq.dem.gop_duoc} cặp chỉ khác giá sau lượt GT6 (mong 0)`); process.exit(1); }
     if (kq.dtRong) { console.log(`ĐỎ: ${kq.dtRong} tin gộp diện tích trống dù có bài ghi diện tích (mong 0)`); process.exit(1); }
     console.log("đạt: 0 cặp chỉ khác giá · 0 tin gộp mất diện tích");
-  } else if (kq.dem.gop_duoc < 180 || kq.dem.gop_duoc > 300) {
-    console.log(`ĐỎ: số nền cặp chỉ khác giá ${kq.dem.gop_duoc} ngoài khoảng 180–300 của hợp đồng AC-8`); process.exit(1);
-  } else console.log(`đạt: số nền ${kq.dem.gop_duoc} trong khoảng 180–300`);
+  } else if (!kq.dem.gop_duoc) {
+    console.log("ĐỎ: số nền cặp chỉ khác giá bằng 0 — không có gì để GT6 gộp, phép đo không có ô dương"); process.exit(1);
+  } else console.log(`đạt: số nền ${kq.dem.gop_duoc} lớn hơn 0 · bản chép có bài mới nhất ${kq.ngay}`);
 } else if (lenh === "kiem-lich-su") {
   const tu = a.includes("--tu") ? a[a.indexOf("--tu") + 1] : null;
   const pha = a.includes("--pha") ? a[a.indexOf("--pha") + 1] : null;
