@@ -30,7 +30,9 @@ mỗi nguồn mỗi ngày (chạy lại trong ngày ghi đè dòng của ngày �
 
 ### 2.1 Lần thu và số đếm
 
-- Lần thu = một `snapshot_id` có dòng ở ít nhất một bảng nạp của nguồn. Giờ của lần thu = `airbnb_snapshots.collected_at`
+- Lần thu = một `snapshot_id` có dòng ở ít nhất một bảng nạp của nguồn; thêm một ca (21/12, sau lượt chấm 4): snapshot MỚI NHẤT của
+  nguồn mà không để dòng nào ở mọi bảng nạp cũng là lần thu gần nhất, 0 dòng, nên `co-rut` bật −100%. Ca này nhận nguồn qua
+  `airbnb_snapshots.source` có trong `source_registry.source_ids`; tên chưa khai thì không nhận ra (S09, S16 hôm nay). Giờ của lần thu = `airbnb_snapshots.collected_at`
   của snapshot đó; vắng thì `max(captured_at)` không dùng — xếp theo chuỗi `snapshot_id` (có dấu thời gian) và ghi `luc: null`.
 - Số dòng nạp của lần thu = tổng số dòng có `snapshot_id` đó trên mọi bảng nạp đã khai, kèm số theo từng bảng.
 - Tổng dòng = tổng mọi dòng của mọi bảng nạp.

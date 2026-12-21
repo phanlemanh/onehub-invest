@@ -53,7 +53,7 @@ không màn nào khác hiện nó và báo cáo ngày không đếm nó. Xoá c�
 Sau lượt job đo kế:
 
 ```bash
-docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT entity, status, detail->>'tong_dong' AS tong, detail->'lan_gan'->>'dong' AS lan_gan, checked_at FROM dq_check_results WHERE check_name = 'kho-luot-thu' ORDER BY checked_at DESC, entity LIMIT 12"
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT entity, status, detail::jsonb->>'tong_dong' AS tong, detail::jsonb->'lan_gan'->>'dong' AS lan_gan, checked_at FROM dq_check_results WHERE check_name = 'kho-luot-thu' ORDER BY checked_at DESC, entity LIMIT 12"
 ```
 
 ```bash

@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống hoặc kho co rút. CÒN MỘT ĐIỂM HỞ: một lần thu mới nạp được 0 dòng thì thẻ không báo đỏ, vẫn hiện «Đạt» với số của lần trước; đo trên bản chép dữ liệu thật ngày 21/12 thì chưa nguồn nào đang bị che như vậy. MỘT ĐIỂM CHỜ MẠNH DUYỆT: nhánh thêm tên «Nguồn kho» vào danh sách khối được hiện trên trang Thu thập ở cloud, danh sách do ca kiểm ON3-AC-4 (hồ sơ o-kpi-chi-do-local) giữ. Đã duyệt: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự (cùng PR 812); ca SLT-DC-10 nới từ 120 lên 240 giây (Mạnh gõ «Duyệt nới trần» ở phiên HT68, đã vào main qua PR 815).",
+  "feature_plain": "Trang Thu thập của Ops có thêm khối «Nguồn kho»: mỗi nguồn kho một thẻ cho biết lần thu gần nhất, số dòng đã nạp, biến động so với lần trước, và báo đỏ khi nguồn đã ký nạp mà bảng nạp trống, khi kho co rút, hay khi lần thu mới nhất nạp 0 dòng. MỤC MẠNH CẦN THẤY: báo cáo ngày KHÔNG báo nguồn kho đỏ. Người chỉ đọc báo cáo ngày sẽ không biết một nguồn kho đang hỏng, phải mở trang Thu thập. Lý do: S10 đang đỏ thật (co 41%), đếm vào thì báo cáo đỏ mỗi ngày tới lần thu kế. CÓ THỂ ĐỎ OAN: nếu S10 quay lại kiểu thu mỗi dự án một lần, mà dự án thu cuối không có căn, thẻ S10 sẽ đỏ tới lần thu kế; lịch sử S10 có 121 lần thu 0 dòng, đều của kiểu thu cũ. CÒN HỞ: lần thu nạp 0 dòng của S09 và S16 chưa nhận ra được, vì sổ nguồn chưa khai đủ tên lần thu của hai nguồn này (S09 13/14 lần, S16 7/7 lần). MỘT ĐIỂM CHỜ MẠNH DUYỆT: nhánh thêm tên «Nguồn kho» vào danh sách khối được hiện trên trang Thu thập ở cloud, danh sách do ca kiểm ON3-AC-4 (hồ sơ o-kpi-chi-do-local) giữ. Đã duyệt: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự (cùng PR 812); ca SLT-DC-10 nới từ 120 lên 240 giây (Mạnh gõ «Duyệt nới trần» ở phiên HT68, đã vào main qua PR 815).",
   "will_do": [
     {
       "id": "AC-1",
@@ -15,7 +15,7 @@
     },
     {
       "id": "AC-4",
-      "p": "Sẽ báo đỏ «co rút» khi một lần thu ít hơn lần trước quá 5%, nêu số dòng và phần trăm."
+      "p": "Sẽ báo đỏ «co rút» khi một lần thu ít hơn lần trước quá 5%, kể cả lần thu nạp 0 dòng, nêu số dòng và phần trăm."
     },
     {
       "id": "AC-6",
