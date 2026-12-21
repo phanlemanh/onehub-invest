@@ -1,0 +1,108 @@
+{
+ "feature_plain": "Đối tác Inventory giữ được một bản sao danh sách dự án của VNRE: đọc trọn một lần, mỗi ngày chỉ lấy phần đổi, và mã dự án đã lưu luôn tra được.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ ghi mọi dự án đủ điều kiện công bố vào một sổ, kèm tỉnh, phường, số căn và mức tin cậy; hôm nay là 706 dự án."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ mã dự án tra được mãi: hết tin rao vẫn còn, gộp thì chỉ sang dự án nhận, ngừng thì nói là ngừng."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ đóng giờ cho mỗi dự án khi thông tin của nó đổi; giá và quỹ căn không tính vì đã có ngày riêng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ trả tên gọi khác đã lọc, như «ocp1», «smart city»; bỏ tên phường, tên trùng và mọi dấu vết nguồn."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ đưa sổ lên cloud bằng đường đồng bộ có sẵn; sổ hỏng hay chưa có thì phần còn lại vẫn đồng bộ bình thường."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ cho đối tác tìm theo tên, lọc theo tỉnh, và thấy thêm bảy trường mới; trường cũ giữ nguyên."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ cho đối tác lấy đúng phần đổi từ lần gọi trước mà không sót; thử bằng cách diễn lại một đối tác qua nhiều lượt cập nhật."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ trả lời rõ khi hỏi một mã đã gộp hay đã ngừng, thay vì báo không tìm thấy."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có đủ trong tài liệu, nhật ký thay đổi, trang Điều khoản và bản mẫu để đối tác thử bằng khoá thử."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ soạn tờ áp từng bước để đưa lên vnre.io, mỗi bước có cách lùi và lệnh kiểm."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG làm đường để đối tác gửi đề xuất dự án, toà, căn mới."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG dọn dữ liệu danh bạ (gập dự án trùng, sửa tên gọi khác)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG đổi cách tra toà theo dự án đã gộp."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG chạm cloud, không triển khai, không cấp khoá, không trả lời trên issue khi anh chưa cho lời riêng."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét mười tình huống của một mã dự án, từ lúc chưa công bố tới khi gộp, ngừng rồi sống lại (AC-1 tới AC-3)."
+  },
+  {
+   "i": 1,
+   "p": "Đã xét bảy kiểu lời gọi của đối tác, gồm cả tham số sai (AC-6 tới AC-8)."
+  },
+  {
+   "i": 2,
+   "p": "Đã xét cả đường đi, từ danh bạ trên máy thu tới bản mẫu cho đối tác thử (AC-1, AC-5, AC-6, AC-9)."
+  },
+  {
+   "i": 3,
+   "p": "Đã xét những thứ không được ra ngoài: tên nguồn, mã nguồn, từ khoá dò tin (AC-4, AC-5)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản đầu lấy giờ đổi và giá trị từ hai nơi lệch nhịp, Inventory có thể giữ thông tin sai mãi. Đã sửa: cả hai nằm trong cùng một dòng sổ."
+  },
+  {
+   "i": 1,
+   "p": "Mã giao ra khi triển khai trước có thể mất nếu dự án hết tin rao trước khi sổ ra đời. Đã sửa: chụp danh sách mã hai lần và đưa vào sổ. Mã hiện ra rồi mất giữa hai lần chụp vẫn sót."
+  },
+  {
+   "i": 2,
+   "p": "Dự án gộp hai lần liên tiếp thì Inventory vẫn trỏ về dự án cũ. Đã sửa: đổi dự án nhận cũng tính là thay đổi."
+  },
+  {
+   "i": 3,
+   "p": "Một lượt đọc hụt có thể làm hàng trăm dự án thành ngừng. Đã sửa: quá 20 dự án một lượt thì dừng, không ghi."
+  },
+  {
+   "i": 4,
+   "p": "Máy đã tự quyết hai điều có lối khác. Đã sửa: việc phần đổi không báo giá thành Hỏi-4 cho anh; tra mã đã gộp theo đúng cách của căn hiện có."
+  },
+  {
+   "i": 5,
+   "p": "Tài liệu và tìm bằng tên cũ chưa có phép đo. Đã thêm."
+  }
+ ],
+ "scope_plain": "Vòng này dừng ở mã đã chấm và tờ áp; đưa lên vnre.io là các lời riêng của anh."
+}

@@ -256,9 +256,10 @@
         "PB36",
         "PB37",
         "PB38",
-        "PB40"
+        "PB40",
+        "PB41"
       ],
-      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512."
+      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512. 21/12: thêm PB41 (đường tìm dự án cho Inventory, issue 822), đợt du-an-cho-inventory-2112."
     },
     {
       "ma": "MSB",
@@ -10093,6 +10094,37 @@
         "pipeline/sync-cloud.mjs"
       ],
       "ghi_chu": "Hạng T3: DDL và ghi dữ liệu trên cloud, tiền gọi model, cấu hình project vnre-data-api. Hàng vận hành: chạy sau khi AC4 gộp (cổng ảnh mang cờ không giữ dữ liệu). MỖI bước cloud cần lời riêng của Mạnh khi tới. Lượt dựng chạy trên Mac mini dưới khoá s4. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở."
+    },
+    {
+      "ma": "PB41",
+      "slug": "data-api-du-an-cho-inventory",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB41"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "DN4",
+        "DN8"
+      ],
+      "cau_giao": "Lập trình viên của khách API nạp trọn danh sách dự án của VNRE một lần rồi mỗi ngày chỉ lấy phần đổi, tìm được dự án theo tên hay tên khác, và mã dự án đã lưu vẫn tra được sau khi dự án bị gộp hay ngừng",
+      "bat_khi": "Trên DB thử: chạy lại cùng updatedSince ra cùng kết quả, bản sao dựng từ lượt trọn cộng các lượt phần đổi khớp danh bạ, dự án gộp trả status merged kèm mergedInto; sau triển khai: /v1/projects trên vnre.io từ 404 lên 200 với số dự án bằng sổ dự án máy thu (21/12 đo 706)",
+      "vi_sao": "Issue 822 (Inventory, 21/12): phiếu nhập DT-11 cần chọn dự án thay vì gõ tay; Mạnh gõ «Đọc pr822 rồi mở phiên thực hiện» 21/12 13:43:59Z. Đường /v1/projects có từ DN4 nhưng chưa có tên khác, tỉnh, số căn, trạng thái, giờ đổi; 458 dự án chỉ đứng trong danh sách nhờ đang có tin rao (không toà, không quỹ căn), nên hết tin là mã biến mất khỏi API.",
+      "vung": [
+        "db/migrations",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lam-tuoi-ban-chieu.mjs",
+        "pipeline/tests",
+        "pipeline/scripts",
+        "data-api/src",
+        "data-api/test",
+        "data-api/db",
+        "data-api/seed.sql"
+      ],
+      "ghi_chu": "Hạng T3: migration mới (số do GS cấp), DDL và quyền trên cloud, sync-cloud. Mỗi bước cloud, khoá Vercel, /sync-public cần lời riêng của Mạnh theo ap.md. Yêu cầu 3 của issue (đường ghi đề xuất) ngoài hàng này. Chưa nằm trong đợt msd-nam-vong: GS xếp khe chấm."
     },
     {
       "ma": "PB31",

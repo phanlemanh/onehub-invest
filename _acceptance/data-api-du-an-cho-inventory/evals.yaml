@@ -1,0 +1,103 @@
+schema_version: 1
+slug: data-api-du-an-cho-inventory
+evals:
+  - id: E1
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh vong-doi
+    expected: "exit 0; hàm thuần tinhSoDuAn, không DB: ma trận viết trước 8 ca a–h của AC-2 cộng ca chuỗi vòng, số assert = 9 ca × (status, merged_into, còn dòng); mọi merged_into trỏ dòng active của sổ đầu ra; phanh: 21 dự án cùng rời active → không ghi, thông điệp ghim 'phanh: 21', 20 dự án → ghi (đối chứng dương), tập nút rỗng → không ghi, cho phép đúng 21 → ghi, cho phép 20 → không ghi. Chiều đỏ cùng fixture: bản sao hàm coi vắng tập công bố là retired → ca 'a-het-tin' đỏ, thông điệp ghim 'a-het-tin: chờ active'"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E2
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh gio-doi
+    expected: "exit 0; danh sách trường rút từ PROJECT_KEYS của data-api trừ projectId và modificationTimestamp, không viết tay: mỗi trường một ca đổi → đúng dòng ấy đổi giờ, dòng kia giữ; sáu trường builderPrice*, inventory* → giờ không đổi; A gộp vào B rồi B gộp vào C → dòng A giữ status, đổi merged_into và đổi giờ; đồng hồ lùi 1 giờ → giờ mới vẫn lớn hơn giờ lớn nhất cũ. Chiều đỏ: thêm một khoá lạ vào PROJECT_KEYS của bản sao → test đỏ gọi tên khoá chưa xếp nhóm"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs, data-api/src/contract/project.ts]
+  - id: E3
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ten-khac
+    expected: "exit 0; sáu loại bí danh của AC-4, mỗi loại một ca: chỉ bí danh thường được giữ (đối chứng dương); tên nguồn lấy từ bộ nạp tên nguồn của kho, không viết tay, thông điệp không in giá trị; đổi tên dự án → tên cũ có trong alternate_names, đổi lại tên cũ → tên ấy rời danh sách. Chiều đỏ: tắt bộ lọc tên khu → ca 'ten-khu' đỏ"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E4
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-db
+    long_running: 30
+    expected: "exit 0; DB thử dựng từ migration: dự án có hồ sơ, chỉ có toà, chỉ có toà dưới phân khu, không có gì → đúng ba dòng active; mã dự án không có gì đưa qua --them-ma → thêm đúng một dòng active; tỉnh, phường, số căn (chỉ căn active), bậc bằng câu SQL độc lập trên bảng gốc; dự án thuộc hai tỉnh → iso_region null; làm tươi lần hai → 0 dòng đổi, giờ không đổi; view registry_projects có đúng danh sách cột được phép; áp migration lần hai không lỗi. Chiều đỏ: tắt một căn → đúng một dòng đổi unit_count"
+    paths: [db/migrations/*so_du_an_cong_khai*, pipeline/lam-tuoi-so-du-an.mjs, pipeline/tests/so-du-an.itest.mjs]
+  - id: E5
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-that
+    long_running: 30
+    expected: "exit 0 trên bản chép DB máy thu ở M5: số dòng active của sổ = số dự án có hồ sơ hoặc có toà đếm bằng SQL độc lập (21/12: 706); 0 dòng thiếu tỉnh; tổng unit_count bằng tổng căn active theo dự án; 0 giá trị name, alternate_names mang tên nguồn hay trùng mã nguồn sống; in số tên khác được giữ và số giây một lượt làm tươi; lượt hai 0 dòng đổi. Lệch → exit 1 in hai số"
+    paths: [db/migrations/*so_du_an_cong_khai*, pipeline/lam-tuoi-so-du-an.mjs, pipeline/scripts/dem-so-du-an.mjs]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh sync
+    long_running: 30
+    expected: "exit 0; cloud giả, cùng fixture: sổ đã làm tươi → chép trọn, cột gửi = danh sách cho phép; cloud thiếu bảng, máy thu chưa áp migration, sổ rỗng → mỗi ca đúng một dòng 'bỏ qua registry_projects' và bảng khác vẫn tráo; cấy tên nguồn thật vào name và vào một phần tử alternate_names → giá trị gửi không còn chữ rõ, tắt bước che → lượt dừng nêu bảng.cột; cấy mã nguồn sống → dừng nêu bảng.cột, không in giá trị; bộ DN4 của tệp này vẫn xanh"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
+  - id: E7
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ddl-cloud
+    long_running: 30
+    expected: "exit 0; tệp DDL và tệp quyền áp hai lần không lỗi; (tên, kiểu) cột bảng cloud = view registry_projects đọc từ information_schema; has_table_privilege anon, authenticated = false; sync_swap có SELECT, INSERT, DELETE. Chiều đỏ: bỏ một cột khỏi bản sao DDL → ca 'cot-khop' đỏ nêu tên cột"
+    paths: [docs/ops/cloud-schema-catchup-*-so-du-an.sql, docs/ops/cloud-grant-*-so-du-an-sync-swap.sql, db/migrations/*so_du_an_cong_khai*, pipeline/tests/so-du-an-ddl.itest.mjs]
+  - id: E8
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh tac-vu
+    expected: "exit 0; chạy scripts/cloud-sync.sh với các bước giả: làm tươi sổ thoát 1 → tác vụ thoát 0 và có dòng 'JOB WARN [cloud-sync] bước lam-tuoi-so-du-an'; sync giả thoát 1 → tác vụ thoát 1 (đối chứng); sổ còn non → một dòng 'còn non', không ghi; bước làm tươi đứng sau dòng job_run sync-cloud và không qua job_run"
+    paths: [scripts/cloud-sync.sh, pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs]
+  - id: E9
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api
+    long_running: 30
+    expected: "exit 0; DB chỉ có bảng chiếu, registry_projects chép từ view thật sau khi chạy bước làm tươi thật: không updatedSince → chỉ active; khoá mỗi phần tử đúng PROJECT_KEY_NAMES; các trường cũ của ba dự án mẫu bằng giá trị trong projects.test.ts của DN4; sửa thẳng project_public_profiles và registry_buildings mà không làm tươi → chỉ sáu trường giá, quỹ căn đổi theo; lọc tỉnh đơn và ghép với q, limit, offset cho đúng tập; 'VN-HN ' sai khuôn, 'Hanoi' → 400 BAD_REQUEST; q bằng bí danh bị lọc khỏi alternateNames vẫn ra dự án, dự án đổi tên qua bước làm tươi thật rồi tìm bằng tên cũ vẫn ra (vế q của AC-4); xoá bảng registry_projects → 503 DIRECTORY_UNAVAILABLE"
+    paths: [data-api/src/routes/projects.ts, data-api/src/contract/project.ts, data-api/src/contract/ban-chieu.ts, data-api/test/projects.test.ts, data-api/test/ban-chieu-db.ts]
+  - id: E10
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-sao
+    long_running: 30
+    expected: "exit 0; diễn lại một bên gọi: đọc trọn, rồi tám lượt công bố (mới, đổi tên, hết tin, gộp A vào B, B gộp tiếp vào C, ngừng, sống lại, hồ sơ đi A→B→A với một lần chép bảng ở giữa hai lượt làm tươi) qua bước làm tươi thật và phép chép bảng; sau mỗi lượt gọi updatedSince bằng meta.asOf đã lưu → bản sao bằng lần đọc trọn mới của API (danh sách không mốc và updatedSince=1970) từng dòng, từng trường (trừ sáu trường giá, quỹ căn); đệm còn nóng khi bảng vừa tráo → asOf và dòng cùng bản cũ; bảng tráo giữa hai trang → asOf hai trang khác nhau, đọc lại từ đầu thì đủ; hai lời gọi cùng mốc bằng nhau từng byte; lượt không đổi gì → rỗng; limit=1 ghép lại đủ, không trùng; ba dạng mốc sai → 400. Chiều đỏ: bên gọi dùng đồng hồ của mình với độ trễ công bố → bản sao lệch, test ghim 'mốc đồng hồ riêng sót'"
+    paths: [data-api/src/routes/projects.ts, pipeline/lam-tuoi-so-du-an.mjs, data-api/test/projects-phan-doi.test.ts, data-api/test/ban-chieu-db.ts]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api
+    long_running: 30
+    expected: "exit 0; cùng lượt E9: mã merged → 404 MERGED, mergedInto là một mã active gọi lại ra 200; mã retired → 404 RETIRED; dự án hết tin, hết hồ sơ → 200 (đối chứng); mã phân khu và mã dự án chưa từng công bố → 404 NOT_FOUND; mã nguồn → 400 SOURCE_CODE_NOT_ACCEPTED như cũ"
+    paths: [data-api/src/routes/projects.ts, data-api/test/projects.test.ts, data-api/test/ban-chieu-db.ts]
+  - id: E12
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh tai-lieu
+    expected: "exit 0; không DB: /openapi.json có updatedSince, stateOrProvince, q ở /v1/projects, mọi khoá của PROJECT_KEYS có mô tả, schema meta có asOf; mô tả của updatedSince, meta.asOf, modificationTimestamp nêu đủ ba điều của AC-9, bỏ từng điều khỏi bản sao → test đỏ gọi tên điều ấy; RETIRED có trong bảng mã lỗi; phiên bản 0.3.0 bằng mục đầu nhật ký và mục ấy nêu /v1/projects; đoạn «Danh bạ dự án.» của trang Điều khoản bằng khối DIEU-KHOAN-DU-AN của design doc từng chữ, năm đoạn cũ bằng khối trích của PB30; 0 tên nguồn thật. Chiều đỏ: đổi một chữ trong bản sao đoạn → test đỏ gọi tên đoạn"
+    paths: [data-api/src/contract/openapi.ts, data-api/src/contract/project.ts, data-api/src/docs/tham-chieu.ts, data-api/test/docs-tham-chieu.test.ts, data-api/test/openapi-tai-lieu.test.ts, docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md]
+  - id: E13
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-mau
+    long_running: 30
+    expected: "exit 0; DB mẫu dựng từ schema.sql + seed.sql bằng đúng lệnh dựng bản mẫu của kho, khoá thử vnre_test_: /v1/projects 200 có dự án active kèm tên khác; updatedSince=2000-01-01T00:00:00Z trả đủ ba trạng thái, dự án merged có mergedInto tra được; không khoá → 401"
+    paths: [data-api/db/schema.sql, data-api/seed.sql, data-api/scripts/**, data-api/test/ban-mau.test.ts, data-api/src/routes/projects.ts]
+  - id: E14
+    criterion: AC-10
+    executor: judgment
+    inputs: [_acceptance/data-api-du-an-cho-inventory/ap.md, docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md]
+    paths: [_acceptance/data-api-du-an-cho-inventory/ap.md]
+    question: "Tệp ap.md có đủ năm thứ (lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau) cho từng bước B1–B4 của design doc, có nêu bảng trên cloud phải có trước khi triển khai mã và hai lần chụp mã đã giao ra, và lệnh kiểm sau có in số dự án của vnre.io cạnh số dòng sổ máy thu không?"
+    expected: "PASS khi đủ mọi vế; bước nào cần lời riêng của Mạnh được ghi rõ là cần lời riêng"
+  - id: E15
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh lenh-kiem-sau
+    long_running: 30
+    expected: "exit 0; lệnh kiểm sau của ap.md chạy với một data-api thật dựng trên DB thử: in số dự án active, số dòng phần đổi, số dòng sổ và thoát 0; sổ có thêm một dòng mà API chưa có → thoát 1 in hai số; một mã trong bản chụp mà API trả NOT_FOUND → thoát 1 in số mã mất; API 503 → thoát 1 in DIRECTORY_UNAVAILABLE"
+    paths: [pipeline/scripts/do-danh-ba-cloud.mjs, pipeline/scripts/do-danh-ba-cloud.test.mjs]
