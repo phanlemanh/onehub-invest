@@ -150,6 +150,16 @@ export async function ghiNguonKho(client, the, { now, ngay, dotBien }) {
   }
 }
 
+/**
+ * Địa chỉ DB của bước. Chỉ job chạy bằng chính `process.env` mới có mặc định (DB máy thu, cùng địa chỉ với bước DO3); người gọi
+ * đưa `env` riêng mà thiếu DATABASE_URL thì ném lỗi — không tự rơi về DB chung (DT-AC-7).
+ */
+export function diaChiDb(env) {
+  if (env === process.env) return process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+  if (!env.DATABASE_URL) throw new Error("bước nguồn kho: env riêng thiếu DATABASE_URL — không tự trỏ về DB chung");
+  return env.DATABASE_URL;
+}
+
 /** Đột biến nhận từ môi trường: chỉ «loi», còn lại bỏ. */
 export const dotBienMoiTruong = (env) => (env.NK2_DOT_BIEN === "loi" ? "loi" : undefined);
 
@@ -163,7 +173,7 @@ export async function buocNguonKho({ client = null, write = false, env = process
   if (dotBien === "loi") throw new Error("đột biến NK2_DOT_BIEN=loi — ép lỗi bước nguồn kho");
   const ngay = ngayDo(now, { dotBien });
   const rieng = !client;
-  const c = client ?? new pg.Client({ connectionString: env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  const c = client ?? new pg.Client({ connectionString: diaChiDb(env) });
   if (rieng) await c.connect();
   try {
     if (rieng) {
