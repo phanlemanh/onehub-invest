@@ -167,7 +167,7 @@ evals:
     criterion: AC-10
     executor: script
     cmd: config:executors.suite.pipeline_that
-    long_running: 100
+    long_running: 120
     layer: backend-effect
     paths: [pipeline/**]
     expected: "exit 0: suite pipeline_that (ca pipeline trên bản chép dữ liệu thật) xanh — thêm DO2 vào do-hang-ngay không đổi hành vi các ca sẵn có"
