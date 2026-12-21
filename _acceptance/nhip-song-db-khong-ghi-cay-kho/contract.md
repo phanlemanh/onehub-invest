@@ -28,6 +28,11 @@ chụp `captureOpsFacts` cùng mốc `OPS_FACTS_NOW`, nhưng khối `aiCalls` l�
 lần. Giám sát đợt MSD phán lối sửa tận gốc (20/12) và mở vùng thêm `pipeline/lib/ai-calls.mjs`, `pipeline/push-ops-facts.mjs`
 — AC-4. Đường đẩy số liệu vận hành lên cloud đổi đúng một chỗ: khối `aiCalls` tính cửa sổ theo mốc của lượt.
 
+Thêm sau lượt chấm 3 (21/12, Mạnh duyệt «Round 4, lối (a)»): E3 đỏ 9/10 vì cùng lớp lỗi ở khối `records24h` —
+`readRecords24h` (`scripts/lib/ops-local.mjs`) đếm bản thu 24 giờ theo `now()` của DB. AC-4 mở rộng ra khối ấy, và thêm phép
+đo trọn đường qua `push-ops-facts` thật (phản biện round 3: E4 chỉ kiểm chữ SQL, không bắt dây nối mốc). Vùng thêm
+`scripts/lib/ops-local.mjs`, `pipeline/lib/ops-facts-moc.test.mjs` và hai chuỗi đột biến trong `app/tests/` trỏ dòng gọi cũ.
+
 ## Criteria
 
 ### AC-1 — Cây kho không đổi trong và sau lượt chạy
@@ -55,13 +60,19 @@ Then cả 10 lượt cả hai lệnh đều thoát 0 (10 / 10 xanh), hai khoản
 và mỗi lượt in mã thoát cùng mốc giờ đầu/cuối của cả hai lệnh; `ca.sh 1 3` chạy riêng một lần trước đó làm đối chứng nền —
 đối chứng nền đỏ là lỗi hạ tầng, không tính là HT68 đỏ.
 
-### AC-4 — Khối aiCalls tính cửa sổ theo mốc của lượt, các lời gọi khác giữ như cũ
-Given `readAiCalls` trong `pipeline/lib/ai-calls.mjs` và một client ghi lại câu SQL cùng tham số,
-When gọi `readAiCalls(client, 30, <mốc>)`, rồi gọi `readAiCalls(client, 30)` không mốc,
-Then lời gọi có mốc gửi câu không còn `now()`, cửa sổ là (mốc − 30 ngày, mốc] — chặn cả đầu dưới lẫn đầu trên bằng tham số
-`$2`, tham số `[30, <mốc ISO>]`; lời gọi không mốc gửi đúng `AI_CALLS_SQL` với `[30]` như trước (chữ `AI_CALLS_SQL` không đổi,
-bản chép trong app vẫn khớp); `pipeline/push-ops-facts.mjs` truyền mốc `now` đang có của lượt, không đổi cửa sổ 30 ngày hay
-cột trả về; và đột biến bỏ qua mốc hoặc bỏ đầu trên làm ca đỏ với đúng thông điệp ghim.
+### AC-4 — Hai khối có cửa sổ thời gian (aiCalls, records24h) tính theo mốc của lượt, các lời gọi khác giữ như cũ
+Given `readAiCalls` trong `pipeline/lib/ai-calls.mjs`, `readRecords24h` trong `scripts/lib/ops-local.mjs` và một client ghi
+lại câu SQL cùng tham số,
+When gọi mỗi hàm có mốc rồi không mốc,
+Then lời gọi có mốc gửi câu không còn `now()`: `readAiCalls` cửa sổ (mốc − 30 ngày, mốc] với tham số `[30, <mốc ISO>]`,
+`readRecords24h` cửa sổ (mốc − 24 giờ, mốc] với tham số `[<mốc ISO>]` — cả hai chặn đầu dưới lẫn đầu trên; lời gọi không mốc
+gửi đúng câu cũ (`AI_CALLS_SQL` với `[30]`, `RECORDS_24H_SQL` không tham số; chữ `AI_CALLS_SQL` không đổi, bản chép trong app
+vẫn khớp; `readRecords24h` không mốc vẫn bằng `getSourceFeedHealth().items24h` của app); và đột biến bỏ qua mốc hoặc bỏ đầu
+trên làm ca đỏ với đúng thông điệp ghim.
+Given lược đồ tạm có bản thu S03 và cuộc gọi AI cấy hai bên biên cửa sổ quanh mốc M1 (năm 2001) và M2 = M1 + 2 giờ,
+When chạy `pipeline/push-ops-facts.mjs` thật với `OPS_FACTS_NOW` = M1, M2, rồi M1 lần nữa,
+Then bản tin mang `records24h` S03 = 2 và cuộc của việc cấy = 1 ở M1, 3 và 2 ở M2, lần chụp lại M1 ra đúng số cũ; bản sao
+`push-ops-facts` bỏ mốc ở một khối thì số khối ấy lệch còn khối kia giữ nguyên.
 
 ## Coverage
 

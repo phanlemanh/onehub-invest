@@ -69,7 +69,7 @@ describe("ON22-AC-3 bản ghi 24h một định nghĩa", () => {
     ready()
     // S01 có một snapshot 30 giờ trước — đếm cả nó là lệch định nghĩa
     const f = mutantPush("ngoai-24h.mjs", (s: string) =>
-      s.replace("bySource: await readRecords24h(client)", 'bySource: (await readRecords24h(client)).map((x) => (x.code === "S01" ? { ...x, n: x.n + 1 } : x))'))
+      s.replace("bySource: await readRecords24h(client, now)", 'bySource: (await readRecords24h(client, now)).map((x) => (x.code === "S01" ? { ...x, n: x.n + 1 } : x))'))
     assert.deepEqual(await diff((await push({ script: f })).payload), ["S01"])
   })
 })
