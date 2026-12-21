@@ -17,6 +17,7 @@
     "scripts/do-ngan-sach-yeu-cau.test.mjs",
     "scripts/dong-dau-dia-chi.test.mjs",
     "scripts/so-luot-chay.test.mjs",
+    "scripts/so-luot-chay-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gc3-ui-db.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",

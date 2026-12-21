@@ -1655,6 +1655,7 @@ executors:
     bt22_e7: "bash db/db-thu.sh oneinvest_suite_bt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern='^E7 ' scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"
     bt22_e8: "node scripts/thuoc-vong-phut/that.mjs"   # BT22 E8 — buộc DB máy thu (Mac mini), chỉ đọc
     slc_db: "bash db/db-thu.sh oneinvest_suite_slc --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay.test.mjs"   # BT5 so-luot-chay-s06 E1, E3–E7, E9
+    slc_thuan: "node --test pipeline/scripts/so-luot-chay-thuan.test.mjs"   # BT5 so-luot-chay-s06 E2, E8 — không DB
     gt4_nen: "cd agent && node --import tsx scripts/gt4-nhan-nen.ts --kiem"
     vng_chan_doan: "node pipeline/scripts/label-nhap-ghep-chan-doan.mjs --kiem _acceptance/va-nhap-ghep-luu-dang-tra-loi/evidence"   # va-nhap-ghep-luu-dang-tra-loi E6 — đếm lại dang-sau.jsonl, khớp bảng chan-doan.md, object ≥ 95%, 0 cắt max_tokens, không chữ, sha tổ tiên HEAD
     vng_hoi_quy: "bash pipeline/scripts/label-nhap-ghep-hoi-quy.sh"   # va-nhap-ghep-luu-dang-tra-loi E8 — test cũ PL35 chỉ thêm dòng (trừ dòng ghim trần 600), ba tệp test xanh

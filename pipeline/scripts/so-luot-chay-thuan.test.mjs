@@ -1,0 +1,144 @@
+// so-luot-chay-thuan.test.mjs — BT5 so-luot-chay-s06: ca KHÔNG DB của sổ lượt chạy (khai job, bộ đọc dòng `JOB STEP`). CI chạy tệp này.
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { docLog } from "../so-luot-chay/doc.mjs";
+import { JOBS } from "../so-luot-chay/job.mjs";
+
+const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const TMP = mkdtempSync(path.join(tmpdir(), "slc-thuan-"));
+after(() => rmSync(TMP, { recursive: true, force: true }));
+
+const JOB = "chotot-daily";
+const bam = (b) => createHash("sha256").update(b).digest("hex");
+const log = (...dong) => Buffer.from(dong.map((d) => `${d}\n`).join(""), "utf8");
+
+// Năm dòng của một lượt thật trước ZC29, chép nguyên văn từ log máy thu (21/12) — không có giờ.
+const LUOT_CU = [
+  "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 646 nhanh 0",
+  "JOB STEP [chotot-daily] bước transform-media mã 0 giây 21 nhanh 0",
+  "JOB STEP [chotot-daily] bước refresh-bait-gap mã 0 giây 23 nhanh 0",
+  "JOB STEP [chotot-daily] bước resolve-properties mã 0 giây 10 nhanh 0",
+  "JOB STEP [chotot-daily] bước xep-hang-gia mã 0 giây 24 nhanh 0",
+];
+
+test("SLC-AC-2 dòng cũ không giờ: đủ năm bước, đúng bước, mã, giây; hai ô giờ trống", () => {
+  const { rows, rejects } = docLog(log("mở đầu lượt", ...LUOT_CU, "kết thúc"), JOB);
+  assert.deepEqual(rejects, []);
+  assert.deepEqual(rows.map((r) => [r.step, r.exitCode, r.seconds, r.fastRun, r.startedAt, r.endedAt, r.lineNo, r.repeatNo]), [
+    ["transform-chotot", 0, 646, false, null, null, 2, 1],
+    ["transform-media", 0, 21, false, null, null, 3, 1],
+    ["refresh-bait-gap", 0, 23, false, null, null, 4, 1],
+    ["resolve-properties", 0, 10, false, null, null, 5, 1],
+    ["xep-hang-gia", 0, 24, false, null, null, 6, 1],
+  ]);
+});
+
+test("SLC-AC-2 dòng có luc: kết thúc đúng luc, bắt đầu bằng kết thúc trừ số giây; mã khác 0 và lượt nhanh đọc đúng", () => {
+  const { rows, rejects } = docLog(log("JOB STEP [chotot-daily] bước transform-media mã 7 giây 62 nhanh 1 luc 2026-12-21T22:31:02Z"), JOB);
+  assert.deepEqual(rejects, []);
+  assert.equal(rows.length, 1);
+  const [r] = rows;
+  assert.deepEqual([r.step, r.exitCode, r.seconds, r.fastRun], ["transform-media", 7, 62, true]);
+  assert.equal(r.endedAt.toISOString(), "2026-12-21T22:31:02.000Z");
+  assert.equal(r.startedAt.toISOString(), "2026-12-21T22:30:00.000Z");
+});
+
+test("SLC-AC-2 dòng của job khác, kể cả tên bắt đầu giống, không vào dòng đọc được lẫn dòng lỗi", () => {
+  const { rows, rejects } = docLog(log(
+    "JOB STEP [chotot-daily-2] bước transform-chotot mã 0 giây 1 nhanh 0",
+    "JOB STEP [zalo-import] bước import mã 0 giây 1 nhanh 0",
+    "JOB FAIL [chotot-daily] bước transform-chotot mã 7",
+    LUOT_CU[0],
+  ), JOB);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].lineNo, 4);
+  assert.deepEqual(rejects, []);
+});
+
+test("SLC-AC-2 vị trí tính bằng byte khi log có chữ tiếng Việt đứng trước; dấu băm là của byte dòng", () => {
+  const buf = log("Đã nạp 1.203 tin, bỏ 4 tin trùng — xong", ...LUOT_CU);
+  const { rows } = docLog(buf, JOB);
+  assert.equal(rows.length, 5);
+  for (const [i, r] of rows.entries()) {
+    const dong = Buffer.from(LUOT_CU[i], "utf8");
+    assert.deepEqual(buf.subarray(r.offset, r.offset + dong.length), dong);
+    assert.equal(r.lineHash, bam(dong));
+  }
+});
+
+test("SLC-AC-2 dòng thường có byte hỏng không làm bộ đọc lỗi và không đổi kết quả", () => {
+  const hong = Buffer.concat([Buffer.from("tiến độ "), Buffer.from([0xff, 0x00, 0xc4]), Buffer.from(" 40%\n")]);
+  const { rows, rejects } = docLog(Buffer.concat([hong, log(...LUOT_CU)]), JOB);
+  assert.deepEqual(rejects, []);
+  assert.deepEqual(rows.map((r) => r.lineHash), docLog(log(...LUOT_CU), JOB).rows.map((r) => r.lineHash));
+  assert.equal(rows[0].offset, hong.length);
+});
+
+test("SLC-AC-2 dòng giống hệt nhau được đánh số lần xuất hiện, riêng cho từng nội dung", () => {
+  const { rows } = docLog(log(...LUOT_CU, ...LUOT_CU, LUOT_CU[0]), JOB);
+  assert.deepEqual(rows.map((r) => r.repeatNo), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3]);
+});
+
+test("SLC-AC-3 dòng ghim sai khuôn thành dòng lỗi có số dòng và 120 ký tự đầu, không bị bỏ im lặng", () => {
+  const sai = [
+    "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây",
+    "tiền tố lạ JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 1 nhanh 0",
+    "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 1 nhanh 0 luc 2026-02-30T00:00:00Z",
+    "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 1 nhanh 0 luc 2026-12-21T25:00:00Z",
+    `JOB STEP [chotot-daily] bước ${"x".repeat(200)} thừa`,
+    "JOB STEP [chotot-daily] bước a\u0000b mã 0 giây 1 nhanh 2",
+  ];
+  const { rows, rejects } = docLog(log(LUOT_CU[0], ...sai), JOB);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rejects.map((r) => r.lineNo), [2, 3, 4, 5, 6, 7]);
+  assert.equal(rejects[0].head, sai[0]);
+  assert.equal(rejects[4].head, sai[4].slice(0, 120));
+  assert.ok(rejects[5].head.includes("a\uFFFDb") && !rejects[5].head.includes("\u0000"), "byte NUL phải được thay trước khi vào Postgres");
+  assert.equal(rejects[2].lineHash, bam(Buffer.from(sai[2], "utf8")));
+  assert.ok(rejects.every((r) => r.repeatNo === 1));
+});
+
+test("SLC-AC-3 dòng cuối chưa có dấu xuống dòng thì chưa đọc; log rỗng ra hai danh sách rỗng", () => {
+  const { rows, rejects } = docLog(Buffer.from(`${LUOT_CU[0]}\n${LUOT_CU[1].slice(0, 40)}`, "utf8"), JOB);
+  assert.deepEqual([rows.length, rejects.length], [1, 0]);
+  assert.deepEqual(docLog(Buffer.alloc(0), JOB), { rows: [], rejects: [] });
+});
+
+test("SLC-AC-3 giá trị Postgres không nhận được (NUL trong tên bước, số quá lớn) là dòng lỗi, không làm hỏng cả lượt nạp", () => {
+  const { rows, rejects } = docLog(log(
+    "JOB STEP [chotot-daily] bước a\u0000b mã 0 giây 1 nhanh 0",
+    "JOB STEP [chotot-daily] bước transform-chotot mã 0 giây 99999999999 nhanh 0",
+    LUOT_CU[0],
+  ), JOB);
+  assert.deepEqual([rows.length, rejects.map((r) => r.lineNo)], [1, [1, 2]]);
+});
+
+/** Dãy bước rút từ chính tệp bọc, so với khai của job. */
+function kiemChuoiBuoc(chuTepBoc, khai) {
+  const buoc = [...chuTepBoc.matchAll(new RegExp(`^job_run ${khai.job} (\\S+)`, "gm"))].map((m) => m[1]);
+  assert.ok(buoc.length > 0, "không rút được bước nào từ tệp bọc");
+  assert.deepEqual(buoc, khai.steps, "SLC-AC-7 chuỗi bước lệch tệp bọc");
+}
+
+test("SLC-AC-7 khai job đúng tên, nguồn, log và chuỗi bước của tệp bọc", () => {
+  assert.equal(JOBS.length, 1);
+  const [khai] = JOBS;
+  assert.deepEqual([khai.job, khai.source, khai.log], [JOB, "S06", "pipeline/logs/chotot.log"]);
+  const chu = readFileSync(path.join(GOC, "scripts/chotot-daily.sh"), "utf8");
+  kiemChuoiBuoc(chu, khai);
+  assert.throws(() => kiemChuoiBuoc(`${chu}\njob_run ${JOB} buoc-moi node x.mjs\n`, khai), /SLC-AC-7 chuỗi bước lệch tệp bọc/);
+});
+
+test("SLC-AC-7 bộ đọc không đổi nội dung hay mtime của log", () => {
+  const tep = path.join(TMP, "chotot.log");
+  writeFileSync(tep, log(...LUOT_CU));
+  const truoc = [bam(readFileSync(tep)), statSync(tep).mtimeMs];
+  assert.equal(docLog(readFileSync(tep), JOB).rows.length, 5);
+  assert.deepEqual([bam(readFileSync(tep)), statSync(tep).mtimeMs], truoc);
+});
