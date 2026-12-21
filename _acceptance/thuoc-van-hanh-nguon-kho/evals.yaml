@@ -80,6 +80,7 @@ evals:
   - id: E10
     criterion: AC-7
     executor: test
+    layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/thuoc-van-hanh-nguon-kho/probes/app.sh NK2-AC-7
     paths: [app/src/lib/nguon-kho.ts, app/src/components/ops/collections/nguon-kho*, app/src/components/ops/collections/collections-view.tsx, app/src/components/ops/collections/collections-content.tsx, app/tests/nguon-kho*]
