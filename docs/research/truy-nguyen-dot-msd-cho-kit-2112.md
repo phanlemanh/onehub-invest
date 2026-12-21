@@ -1,7 +1,7 @@
 # Truy nguyên đợt MSD: thời gian mất vào đâu, và kit cần sửa gì
 
 Đợt Delivery Loop `msd-nam-vong`, kit 3.10.0, mở 20/12/2026 13:43Z. **Số chốt lúc 21/12/2026 08:22Z; đợt khi đó vẫn đang chạy.**
-Mục K9, K13, K14 và «Khoá có sẵn mà chưa bật» có thêm sự việc sau mốc, tới 10:19Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
+Mục K9, K13 tới K16 và «Khoá có sẵn mà chưa bật» có thêm sự việc sau mốc, tới 11:48Z, ghi rõ từng chỗ; các bảng phút không đổi. Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
 
 ## Kết luận
 
@@ -17,6 +17,7 @@ Mục K9, K13, K14 và «Khoá có sẵn mà chưa bật» có thêm sự việc
    chép dữ liệu cũ). Mục «Việc của kho này» tách riêng.
 6. **Khoá có sẵn đáng bật nhất là `suites_from_ci`: mô phỏng bớt 1.037 phút, tức 30% thời gian chấm.** Khoá đứng kế trong thứ tự bật,
    `pre_push_premerge`, thì chưa nên bật: nó không tránh được lần đỏ nào của đợt và sẽ chặn đẩy hồ sơ đang chờ ký (K13).
+   Sau khi viết ý này, Mạnh đã quyết không bật `suites_from_ci`, và `pre_push_premerge` đã bật trên `main` (xem mục «Khoá có sẵn»).
 
 So với chạy tay: chưa có số đo chạy tay của cùng bảy hàng, nên tài liệu này không kết luận kit nhanh hay chậm hơn. Nó cho biết trần
 cải thiện: bỏ được phần phí thì cùng số lượt có ích chỉ cần khoảng 1.422 phút chấm.
@@ -171,8 +172,10 @@ có thể tránh trong đợt này; các dòng có thể chồng nhau.
 | K10 | Chẩn đoán và thông báo sai | nhiều | không đo được | lỗi kit |
 | K11 | Bộ phát lịch chết ở nhịp đầu do vòng nạp module | 1 | 1,3 | lỗi kit, đã tái hiện |
 | K12 | Tác tử chép sai `verified_commit` | 1 | sửa tay | lỗi kit |
-| K13 | `pre_push_premerge` xếp hồ sơ làn V chờ ký vào lớp phải chặn | 4 trên 7 lần CI đỏ | chưa xảy ra, khoá đang tắt | lỗi kit, đã gọi thử hàm |
+| K13 | `pre_push_premerge` xếp hồ sơ làn V chờ ký vào lớp phải chặn | 4 trên 7 lần CI đỏ | chưa xảy ra; khoá đã bật từ 11:21Z | lỗi kit, đã gọi thử hàm |
 | K14 | Nguồn đo không hợp lệ chỉ bị chặn sau khi người ký | 11 eval ở 4 hàng | chưa biết, tới 137 | lỗi kit; kho né được bằng cách khai |
+| K15 | Tác tử tự dừng bộ test ở phút 30 dù đề bài ghi 180 | 1 trên 30 lần | 81, chưa kể chờ khoá | lỗi kit: đề bài có hai câu trái nhau |
+| K16 | Chấm lại sau BLOCKED mang nhầm kết quả của lượt trước nữa | 1 lần thật (HT68), 1 lần P2 chặn kịp | lỗ an toàn, không tính bằng phút | lỗi kit, đã dựng lại |
 
 ### K1. Chạy tiếp sau khi đã đỏ
 
@@ -338,7 +341,9 @@ CI chạy trọn `scripts/*.test.mjs`. `_acceptance/config.yaml:12` khai chín s
 - **Nguyên nhân:** bảng «dở theo thiết kế» ở `F/scripts/truoc-khi-day.mjs:36-43` không có mẫu câu này, nên kit xếp nó vào lớp «tránh được» và
   chặn đẩy. Đã gọi đúng hàm `phanLop` của kit với hai dòng thật: cả hai ra `null`, tức chặn; dòng chờ ký Cổng 2 thường thì ra `cho-ky`.
   Chưa bật khoá để thử trọn đường.
-- **Hệ quả nếu bật ngay:** hồ sơ làn V không đẩy lên được để người xem và ký. Ba lần đỏ vì bản đồ thì móc không bắt, vì nó không chạy
+- **Khoá nay đã bật** trên `main` từ 11:21Z ngày 21/12 (PR [820](https://github.com/phanlemanh/onehub-invest/pull/820)). Nhánh nào đã lấy `main` ấy mà có hồ sơ
+  làn V chờ ký thì có thể gặp; chưa thấy ca nào.
+- **Hệ quả khi bật:** hồ sơ làn V không đẩy lên được để người xem và ký. Ba lần đỏ vì bản đồ thì móc không bắt, vì nó không chạy
   `product-map.mjs --check`.
 - **Đề nghị:** thêm hàng làn V chờ ký vào bảng; chạy thêm bước kiểm bản đồ sản phẩm khi kho có tệp ấy.
 
@@ -368,11 +373,61 @@ Giám sát nêu ca này lúc 10:17Z ngày 21/12; phiên truy nguyên đã kiểm
 - **Kho làm được ngay:** khai `ref:` cho mọi eval `ui-check` (bộ đọc của `s4-args` nhận trường này; chưa chạy thử), và trỏ `cmd` qua khoá
   config hoặc một tệp `.sh`, `.mjs`.
 
+### K15. Tác tử chấm tự dừng bộ test ở phút 30 dù đề bài ghi 180
+
+Giám sát nêu ca này và ca K16 lúc 11:46Z ngày 21/12; phiên truy nguyên đã kiểm lại trên nhật ký lượt, bản ghi tác tử và mã kit.
+
+- **Bằng chứng:** NK2 lượt 5, `pipeline_that` khởi chạy 11:04:22Z. Đề bài kit sinh ghi 180 phút bốn lần, trong đó có `HAN_PHUT=180` của lệnh
+  chờ. Lúc 11:18Z và 11:34Z tác tử tìm chữ `long_running` trong hồ sơ, không thấy số phút nào, rồi tự gõ `kill` cả cây lệnh lúc 11:34:33Z.
+  Lệnh chờ của kit khi đó vẫn báo chưa xong, chưa hề báo quá hạn. Lượt thành BLOCKED với lý do «khai long_running trong evals.yaml».
+- **Nguyên nhân:** đề bài có hai câu trái nhau. Phần đầu ghi đúng 180 phút lấy từ `suite_long_running`. Phần cuối chép nguyên khối luật chung,
+  có câu «số phút eval khai ở long_running (vắng thì 30 phút)» (`acceptance-gate/3.10.0/skills/acceptance/references/tool-kill-rule.md:34`,
+  nối vào đề ở `F/workflows/acceptance-verify.js:1469-1475`). Bộ test không phải eval nên luôn «vắng».
+- **Tần suất:** từ 14/12 tới 11:48Z ngày 21/12 có 30 lần `pipeline_that` chạy quá phút 30 và đã có kết luận, cùng loại đề, cùng model. 29 lần
+  tác tử chờ tới khi lệnh kết thúc hoặc hết hạn khai; 1 lần tự dừng. NK2 lượt 4 chờ 96′, DO2 lượt 3 chờ 104′, cả hai xanh.
+- **Phút mất:** 30,5′ chạy dở. Cả lượt 5 dài 80,9′ phải chấm lại gần trọn (xem K16). Chưa kể thời gian chờ khoá: từ 11:47Z hàng đứng chờ
+  khoá `s4`, giám sát dự kiến khoảng 13:45Z mới có.
+- **Đề nghị:** đề bài cho lệnh dài chỉ mang một số phút: bỏ câu «vắng thì 30 phút», hoặc thay bằng số đã khai. Và để máy bắt: tác tử khai
+  «không chạy được» khi lệnh chờ chưa báo quá hạn và chưa tới số phút khai thì chạy lại riêng lệnh ấy, không kết luận cả lượt.
+- **Kho làm được ngay:** thêm một dòng chú thích số phút vào `evals.yaml` để tác tử tìm thấy. NK2 đã thêm lúc 11:47Z; chưa có lượt nào chứng
+  minh cách này đủ.
+
+### K16. Chấm lại sau BLOCKED có thể mang nhầm kết quả của lượt trước nữa
+
+- **Nguyên nhân:** `s4-args` tính «tệp đã sửa» từ mốc người gọi đưa vào `--carry-anchor` (`F/scripts/s4-args.mjs:687-692`). `carry-plan` thì lấy
+  kết quả cũ theo số lượt, `round − 1` (`F/scripts/carry-plan.mjs:238-242`; bộ test cũng vậy, dòng 347). Chấm lại sau BLOCKED giữ nguyên số
+  lượt, nên nếu neo ở sha của lượt BLOCKED thì hai bên nói về hai sha khác nhau: kit so tệp từ lượt 5 nhưng mang kết quả của lượt 4.
+  `carry-plan` có in ra `anchorSha` là sha thật của kết quả nó mang (dòng 274), nhưng không chỗ nào so với mốc đã đưa vào.
+- **Dựng lại:** gọi đúng `carry-plan` của kit trên bản chép nhánh NK2, không chạy phép đo nào.
+
+  | Mốc đưa vào | Mang sang | Đúng hay nhầm |
+  |---|---|---|
+  | sha lượt 5 (BLOCKED) | 11 eval, đều từ lượt 4 | 10 nhầm: tệp trong `paths` của chúng đã đổi từ lượt 4. Chỉ E8 đúng |
+  | sha lượt 4 | E8 | đúng |
+
+  Kết quả khớp với hai tệp args mà P2 sinh thử. P2 nhận ra và không dùng mốc sai.
+- **Đã xảy ra thật ở HT68:** lần chấm lại lượt 4 lúc 02:51Z ngày 21/12 neo ở sha lượt BLOCKED. E1 mang từ lượt 2, E2 từ lượt 3, dù
+  `scripts/lib/ops-local.mjs` và `pipeline/push-ops-facts.mjs` đã đổi. Hai eval ấy có chạy xanh ở chính lần BLOCKED, nên kết luận không sai,
+  nhưng dòng bằng chứng trỏ về lần chạy trên mã cũ. Lượt 5 của HT68 chạy lại mọi eval, nên bằng chứng cuối không dính.
+- **Vì sao dễ mắc:** hướng dẫn chấm lại sau BLOCKED (`F/skills/feature-loop/SKILL.md:522`) không nói neo vào đâu; thông báo của `s4-args` chỉ
+  ghi «sha dòng round trước». Không thấy lưới nào phía sau đối chiếu lại: trong gói `acceptance-gate`, chỉ `acceptance-gold.mjs` đọc trường
+  `carried_from_round`.
+- **Sửa đúng thì còn nhanh hơn:** cho `carry-plan` đọc kết quả theo sha của mốc, kể cả của lần BLOCKED cùng lượt. Mô phỏng trên NK2: mang được cả
+  13 eval, hợp lệ, gồm E13, eval mà theo P2 buộc phải chờ khoá `s4`. Hiện neo đúng thì chỉ mang được E8.
+- **Đề nghị tối thiểu:** `s4-args` dừng, gọi tên hai sha, khi mốc đưa vào khác `anchorSha`.
+- **Bật `suite_paths` thì lỗi lan sang bộ test:** gọi thử `planSuites` với vùng `app/**`, neo ở lượt BLOCKED thì `app_ui` được mang từ lượt 4 dù
+  `app/tests/nguon-kho.test.tsx` đã đổi. Nên sửa lỗi này trước khi bật khoá ấy.
+- **Cách né ngay:** sau BLOCKED, neo ở sha của lượt có số nhỏ hơn một, không neo ở sha của lượt BLOCKED; không chắc thì dùng `--no-carry`.
+
 ## Khoá có sẵn mà chưa bật
 
 Thêm chiều 21/12 theo câu hỏi của Mạnh. Kit 3.10.0 có 99 khoá trong sổ (`acceptance-gate/3.10.0/scripts/so-khoa.cjs`); kho và đợt đã khai
 46, còn 53 vắng. Phần lớn khoá vắng thuộc thiết kế, tri thức, trợ lý quyết định, không liên quan các mục K ở trên. Bảng dưới chỉ giữ
 khoá chạm đúng vấn đề đã đo.
+
+**Cập nhật 11:21Z:** PR [820](https://github.com/phanlemanh/onehub-invest/pull/820) đã gộp, theo lời Mạnh lúc 10:21Z. Trong bảng dưới, bốn khoá
+`suites_after_evals`, `repin_scope: diff`, `pre_push_premerge`, `duong_nen_doc_lai` nay đã bật. Mạnh cũng nói rõ **không bật `suites_from_ci`**,
+nên 1.037 phút ở dòng đầu chỉ còn là số tham khảo. Cột «Hiện tại» giữ trạng thái trước 11:21Z.
 
 Số phút là **mô phỏng trên 35 lượt đã chạy**, chưa bật thật khoá nào. Các dòng có phần chồng nhau, không cộng thẳng.
 
@@ -392,8 +447,8 @@ Số phút là **mô phỏng trên 35 lượt đã chạy**, chưa bật thật 
 | `duong_nen_doc_lai` | vắng | đo đường nền | chưa đo; ba hàng HT68, NK2, HT27 cùng commit gốc nên có chỗ dùng lại | cần lời riêng của Mạnh |
 | `tep_chu_ho_so`, nhóm `gop_*`, `chuyen_gop` | vắng | lúc gộp | không đo được: chưa hàng nào của đợt gộp ở mốc chốt | |
 
-**Đếm trên 14 phát hiện K:** khoá trị trọn 2 (K2 đã bật, K9), trị một phần 5 (K1, K3, K5, K6, K10), không trị 7 (K4, K7, K8, K11, K12, K13,
-K14; phải sửa kit). **Đếm trên 8 việc của kho ở mục dưới:** 5 việc đã xong; trong 3 việc còn mở, khoá trị 2 (`suite_paths`, bộ `scripts/`) và
+**Đếm trên 16 phát hiện K:** khoá trị trọn 2 (K2 đã bật, K9), trị một phần 5 (K1, K3, K5, K6, K10), không trị 9 (K4, K7, K8, K11, K12, K13,
+K14, K15, K16; phải sửa kit). **Đếm trên 8 việc của kho ở mục dưới:** 5 việc đã xong; trong 3 việc còn mở, khoá trị 2 (`suite_paths`, bộ `scripts/`) và
 không trị được việc lớn nhất là `pipeline_that`.
 
 Ghi chú cách đo:
@@ -433,6 +488,8 @@ Ghi chú cách đo:
 - Lợi ích của mọi khoá ở mục «Khoá có sẵn mà chưa bật»: mô phỏng trên dữ liệu đã có, chưa bật thật.
 - `duong_nen_doc_lai`: chưa đo được giờ bắt đầu của từng lượt đường nền. Móc `chan-s4` chặn cả lệnh chỉ đọc nhật ký vì trong lệnh có tên
   script đo đường nền.
+- K15: vì sao đúng lần ấy tác tử theo câu 30 phút còn 29 lần khác thì không: bản ghi không giữ phần suy nghĩ của nó.
+- K16: mới gọi `carry-plan` và `planSuites`; phần `s4-args` đọc từ mã và từ hai tệp args P2 đã sinh, vì phiên này không giữ khoá để chạy lệnh ấy.
 - Phần giữ khe không thấy lượt: không biết bao nhiêu là lệnh chạy tay.
 - Kết quả của bốn trong năm lượt đang chạy lúc chốt (lượt của NK2 đã đạt lúc 09:08Z, xem K9).
 - Số 170′ ghim lại của NK2: ước của giám sát.

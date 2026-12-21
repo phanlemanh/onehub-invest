@@ -2733,7 +2733,22 @@
     "K11",
     "K12",
     "K13",
-    "K14"
+    "K14",
+    "K15",
+    "K16"
+   ]
+  },
+  "bat_sau_do": {
+   "pr": 820,
+   "luc": "2026-12-21T11:21:23Z",
+   "khoa": [
+    "suites_after_evals",
+    "repin_scope",
+    "pre_push_premerge",
+    "duong_nen_doc_lai"
+   ],
+   "khong_bat": [
+    "suites_from_ci"
    ]
   }
  },
@@ -2774,6 +2789,54 @@
   "BT9": {
    "canh_bao_dau": "2026-12-20T19:24:14Z",
    "hook_chan": "2026-12-21T10:12:34Z"
+  }
+ },
+ "tu_dung_phut_30": {
+  "ghi_chu": "K15: lần pipeline_that chạy quá phút 30, đề có câu «vắng thì 30 phút», từ 14/12 tới 11:48Z 21/12; sau mốc chốt",
+  "da_ket_luan": 30,
+  "cho_du": 29,
+  "tu_dung": 1,
+  "chua_ket_luan": 2,
+  "NK2_luot_5": {
+   "khoi_chay": "2026-12-21T11:04:22Z",
+   "tu_dung": "2026-12-21T11:34:33Z",
+   "phut_khai": 180,
+   "phut_chay": 30.5,
+   "ca_luot_phut": 80.9
+  },
+  "doi_chung": {
+   "NK2_luot_4": 96.3,
+   "DO2_luot_3": 104.4
+  }
+ },
+ "mang_nham": {
+  "ghi_chu": "K16: gọi carry-plan.mjs của kit trên bản chép nhánh; sau mốc chốt",
+  "NK2_luot_5": {
+   "neo_luot_BLOCKED": {
+    "mang": 11,
+    "nham": 10,
+    "dung": [
+     "E8"
+    ]
+   },
+   "neo_luot_4": {
+    "mang": 1,
+    "nham": 0
+   },
+   "doc_theo_sha_moc": {
+    "mang": 13,
+    "nham": 0
+   }
+  },
+  "HT68_luot_4": {
+   "luc": "2026-12-21T02:51:46Z",
+   "neo": "4519c96a7",
+   "sha_that": "0788c675c",
+   "mang_nham": [
+    "E1",
+    "E2"
+   ],
+   "bang_chung_cuoi_dinh": false
   }
  }
 }
