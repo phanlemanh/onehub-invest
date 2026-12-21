@@ -7,11 +7,11 @@
     },
     {
       "id": "AC-2",
-      "p": "Sẽ gộp tin cùng người, cùng mã toà + căn mà chỉ khác giá thành một tin; mã chỉ có toà hay không có mã vẫn để riêng theo giá."
+      "p": "Sẽ gộp tin cùng người, cùng mã toà + căn mà chỉ khác giá thành một tin. Mã trông như tên toà (kiểu S1.06) chỉ gộp khi mọi bài ghi cùng một tầng; mã chỉ có toà hay không có mã vẫn để riêng theo giá."
     },
     {
       "id": "AC-3",
-      "p": "Sẽ gộp tin chỉ có toà + trục cùng diện tích khi bài ghi cùng tầng (theo Hỏi-2)."
+      "p": "Sẽ gộp tin chỉ có toà + trục cùng diện tích khi bài ghi cùng tầng. Còn một kẽ: tin có bài ghi tầng lẫn bài không ghi vẫn được gộp; trên dữ liệu thật chưa có tin nào rơi vào."
     },
     {
       "id": "AC-4",
@@ -31,7 +31,7 @@
     },
     {
       "id": "AC-8",
-      "p": "Sẽ đưa số cặp cùng người, cùng mã căn chỉ khác giá trên bản chép thật về 0; cặp nào còn tách thì in lý do. Số tin gộp bị trống diện tích dù có bài ghi cũng về 0 (hiện 4)."
+      "p": "Đã đưa số cặp cùng người, cùng mã căn chỉ khác giá trên bản chép thật từ 329 về 0; cặp nào còn tách thì in lý do. Số tin gộp bị trống diện tích dù có bài ghi là 0."
     },
     {
       "id": "AC-10",
