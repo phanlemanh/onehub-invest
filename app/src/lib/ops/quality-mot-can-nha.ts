@@ -19,10 +19,10 @@ export type TachNham = SoTuan & {
 }
 export type GopNham = SoTuan & {
   status: string; can_nhieu_tin: number; cap_cung_can: number; lat?: LatNhom; ten_soat?: string
-  gt4: { k: number | null; n: number | null; ti_le: number | null; nguon: string } | null; ly_do_gt4?: string
+  gt4: { k: number | null; n: number | null; ti_le: number | null; tuan?: string; nguon: string } | null; ly_do_gt4?: string
 }
 type PhanVi = { n: number; p50: number | null; p90: number | null; lat?: LatNhom }
-export type TreNgungRao = { status: string; luat_v6: "co" | "chua-ap"; nguong_ngay: number; roi_chao: PhanVi; ton_dong: PhanVi; ten_soat?: string }
+export type TreNgungRao = { status: string; luat_v6: "co" | "chua-ap"; nguong_ngay: number; roi_chao: PhanVi; roi_chao_truoc?: PhanVi; ton_dong: PhanVi; ten_soat?: string }
 
 export const MUC_GAN = [
   { value: "can", label: "Căn" },
@@ -32,6 +32,8 @@ export const MUC_GAN = [
 export const NGUON_TRE = ["S03", "S05", "S06"] as const
 /** Liên kết soát mẫu khi một mức chưa có thẻ đã soát. */
 export const HREF_SOAT = "/ops/labels?lat=do2-tin-can"
+/** Liên kết duyệt thẻ cặp khi tách nhầm, gộp nhầm chưa có thẻ đã duyệt. */
+export const HREF_DUYET = "/ops/review"
 
 export type MotCanNha = {
   ngay: string

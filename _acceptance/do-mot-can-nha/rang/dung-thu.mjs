@@ -50,7 +50,9 @@ try {
   for (let j = 0; j < 2; j++) await tin(c, { muc: "can", toa: "R2", truc: "05", tang: "12", can: "unt_r2_05_12", dt: 81 + j * 9 });
   for (let j = 0; j < 3; j++) await tin(c, { muc: "can", toa: "R2", truc: "07", tang: "3", can: "unt_r2_07_3", dt: 55 + j * 6 });
   for (const tuoi of [25, 33, 48]) await tin(c, { nguon: "S06", thay: `${luiNgay(NGAY, tuoi)}T05:00:00Z`, area: null });
-  for (const tre of [3, 9]) await tin(c, { nghi: `${luiNgay(NGAY, 1)}T03:00:00Z`, thay: `${luiNgay(NGAY, 1 + tre)}T03:00:00Z` });
+  // 18 giờ UTC hôm trước = 1 giờ sáng giờ VN của NGAY: luôn thuộc tuần ISO của NGAY, kể cả khi NGAY là thứ Hai.
+  for (const tre of [3, 9]) await tin(c, { muc: "toa", toa: "S2.01", duAn: 7, area: "vn-thu-p2", nghi: `${luiNgay(NGAY, 1)}T18:00:00Z`, thay: `${luiNgay(NGAY, 1 + tre)}T18:00:00Z` });
+  for (const tre of [4, 12]) await tin(c, { nghi: `${luiNgay(NGAY, 8)}T18:00:00Z`, thay: `${luiNgay(NGAY, 8 + tre)}T18:00:00Z` });
   await tin(c, {});
   // Người soát thử: tuần trước mọi thẻ toà và trục, tuần này chỉ thẻ toà; mỗi lượt một thẻ toà sai tên.
   for (const [ngay, muc] of [[luiNgay(NGAY, 7), ["toa", "truc"]], [NGAY, ["toa"]]]) {

@@ -299,7 +299,19 @@ test("DO2-AC-5 gộp nhầm: căn 3 tin, Khác căn k/n, chép số GT4 kèm ngu
     assert.equal(gop.detail.can_nhieu_tin, 1);
     assert.equal(gop.detail.cap_cung_can, 3);
     assert.deepEqual([gop.detail.nay.k, gop.detail.nay.n], [1, 2]);
-    assert.deepEqual(gop.detail.gt4, { k: 2, n: 9, ti_le: 2 / 9, nguon: `gt4-gom-mu:gop-nham:${tuan}` });
+    assert.deepEqual(gop.detail.gt4, { k: 2, n: 9, ti_le: 2 / 9, tuan, nguon: `gt4-gom-mu:gop-nham:${tuan}` });
+    // GT4 ghi số của tuần VỪA QUA: chỉ có dòng tuần trước thì lấy dòng ấy kèm tuần của nó; dòng cũ hơn không thế chỗ.
+    const tTruoc = tuanIso(luiNgay(D, 7)), kiemGt4 = (g) => {
+      if (g.detail.gt4?.nguon !== `gt4-gom-mu:gop-nham:${tTruoc}` || g.detail.gt4.tuan !== tTruoc) throw new Error("GT4 TUAN TRUOC MAT");
+    };
+    await c.query("UPDATE dq_check_results SET detail = $1 WHERE check_name = 'gt4-gom-mu'", [JSON.stringify({ tuan: tTruoc, k: 1, n: 8, ti_le: 1 / 8 })]);
+    [, gop] = await tachGop(c, D);
+    kiemGt4(gop);
+    assert.equal(gop.detail.gt4.n, 8);
+    const chiNay = (await tachGop(c, D, { dotBien: "gt4-chi-tuan-nay" }))[1];
+    assert.throws(() => kiemGt4(chiNay), /GT4 TUAN TRUOC MAT/);
+    await c.query("UPDATE dq_check_results SET detail = $1 WHERE check_name = 'gt4-gom-mu'", [JSON.stringify({ tuan: tuanIso(luiNgay(D, 14)), k: 1, n: 8, ti_le: 1 / 8 })]);
+    assert.equal((await tachGop(c, D))[1].detail.gt4, null, "dòng GT4 hai tuần trước là thiếu");
     await c.query("DELETE FROM dq_check_results WHERE check_name = 'gt4-gom-mu'");
     [, gop] = await tachGop(c, D);
     assert.equal(gop.detail.gt4, null);
@@ -347,7 +359,46 @@ test("DO2-AC-6 độ trễ ngừng rao: p50/p90 rời chào, tồn đọng quá 
   });
 });
 
+const kiemS06 = (dong) => {
+  if (dong.find((r) => r.entity === "S06").detail.ton_dong.n !== 1) throw new Error("S06 GIO DANG LA LAN THAY");
+};
+const kiemV6 = (dong) => {
+  const d = dong.find((r) => r.entity === "S03").detail;
+  if (d.roi_chao.n !== 2 || d.ton_dong.n !== 1) throw new Error("ROI CHAO SOT LUAT V6");
+};
+test("DO2-AC-6 lần thấy cuối S06 là lần thu; tin luật V6 ghi ngừng rao là rời chào, không là tồn đọng; đổi khoá không là rời chào; tuần trước", coDb, async () => {
+  await trongThu(async (c) => {
+    const luc = (d) => `${luiNgay(D, d)}T03:00:00Z`; // D là thứ Năm: tuần này từ D−3, tuần trước D−10 … D−4
+    // S06: đăng 60 ngày trước, thu lại 3 ngày trước → còn rao; thu lần cuối 30 ngày trước → tồn đọng 30 ngày.
+    await tin(c, { nguon: "S06", thay: luc(60), thu: luc(3) });
+    await tin(c, { nguon: "S06", thay: luc(60), thu: luc(30) });
+    await tin(c, { nguon: "S06", thay: luc(50), thu: luc(12), nghi: luc(2), lyDoNghi: "het_trong_luot" });
+    // S03: luật V6 ghi hôm qua (trễ 24), ghi tuần trước, đã rút vì thấy lại (vẫn tồn đọng), nghỉ thường (trễ 4), đổi khoá.
+    await tin(c, { thay: luc(25), v6: luc(1) });
+    await tin(c, { thay: luc(30), v6: luc(5) });
+    await tin(c, { thay: luc(28), v6: luc(2), v6Rut: luc(1) });
+    await tin(c, { thay: luc(6), nghi: luc(2), lyDoNghi: "het_trong_luot" });
+    await tin(c, { thay: luc(6), nghi: luc(2), lyDoNghi: "doi_khoa" });
+    const dong = await treNgungRao(c, D), d = (s) => dong.find((r) => r.entity === s).detail;
+    kiemS06(dong);
+    kiemV6(dong);
+    assert.deepEqual([d("S06").ton_dong.p50, d("S06").roi_chao.n, d("S06").roi_chao.p50], [30, 1, 10]);
+    assert.deepEqual([d("S03").roi_chao.p50, d("S03").ton_dong.p50], [14, 28], "trễ 24 và 4 ngày; tin rút phát biểu vẫn tồn đọng 28 ngày");
+    assert.deepEqual(d("S03").roi_chao_truoc, { n: 1, p50: 25, p90: 25 });
+    assert.deepEqual(d("S05").roi_chao_truoc, { n: 0, p50: null, p90: null });
+    // Chiều đỏ.
+    const gioDang = await treNgungRao(c, D, { dotBien: "s06-gio-dang" });
+    assert.throws(() => kiemS06(gioDang), /S06 GIO DANG LA LAN THAY/);
+    const boV6 = await treNgungRao(c, D, { dotBien: "bo-luat-v6" });
+    assert.throws(() => kiemV6(boV6), /ROI CHAO SOT LUAT V6/);
+  });
+});
+
 // ---------------- DO2-AC-7 ----------------
+const kiemNghi = (dong) => {
+  const l = dong.find((r) => r.check_name === "do2-tre-ngung-rao" && r.entity === "S03").detail.roi_chao.lat;
+  if (l.toa.o.bld_Z00 !== 1 || l.du_an.o["7"] !== 1 || l.toa.o["chua-gan"] !== 1) throw new Error("TIN NGHI MAT VI TRI");
+};
 test("DO2-AC-7 lát: bốn chiều (+ trục), ô chua-gan, tổng ô = tổng chung, 35 toà → 30 + khac; lệch → fail lat-lech", coDb, async () => {
   await trongThu(async (c) => {
     for (let i = 0; i < 35; i++) await tin(c, { muc: "toa", toa: `Z${String(i).padStart(2, "0")}`, dt: 40 + (i % 3), area: i % 2 ? "vn-thu-p1" : "vn-thu-p2", duAn: i < 5 ? 7 : undefined });
@@ -355,6 +406,10 @@ test("DO2-AC-7 lát: bốn chiều (+ trục), ô chua-gan, tổng ô = tổng c
     for (let i = 0; i < 4; i++) await tin(c, { muc: "truc", toa: "TR", truc: `0${i + 1}`, dt: 80 + i });
     await tin(c, { muc: "can", toa: "TR", truc: "01", tang: "3", dt: 90 });
     for (const tuoi of [30, 45]) await tin(c, { nguon: "S06", thay: `${luiNgay(D, tuoi)}T05:00:00Z` });
+    // Hai tin nghỉ trong tuần: một tin gắn toà + dự án lúc nghỉ (phát biểu bị rút ở đêm kế), một tin đã mất nơi gắn trước khi nghỉ.
+    const nghi = `${luiNgay(D, 2)}T03:00:00Z`, thay = `${luiNgay(D, 5)}T03:00:00Z`;
+    await tin(c, { muc: "toa", toa: "Z00", duAn: 7, nghi, thay, rut: `${luiNgay(D, 1)}T20:00:00Z` });
+    await tin(c, { muc: "toa", toa: "Z01", duAn: 7, nghi, thay, rut: `${luiNgay(D, 3)}T20:00:00Z` });
     await rutMau(c, D, { write: true });
     const { rows: the } = await c.query("SELECT item_id, draft FROM eval_label_items WHERE lat = $1", [LAT_DO2]);
     for (const t of the) await nhan(c, t.item_id, { building: t.draft.cach_doc["gan-can"].o.building, stack: t.draft.cach_doc["gan-can"].o.stack, floor: t.draft.cach_doc["gan-can"].o.floor });
@@ -384,7 +439,10 @@ test("DO2-AC-7 lát: bốn chiều (+ trục), ô chua-gan, tổng ô = tổng c
     const s06 = kq.dong.find((r) => r.check_name === "do2-tre-ngung-rao" && r.entity === "S06");
     assert.equal(s06.detail.ton_dong.lat.toa.o["chua-gan"], 2, "tin S06 không gắn danh bạ vào chua-gan");
     assert.equal(s06.detail.ton_dong.lat.du_an.o["chua-gan"], 2);
+    kiemNghi(kq.dong);
     // Chiều đỏ.
+    const matViTri = await doMotCanNha(c, D, { dotBien: "nghi-mat-vi-tri" });
+    assert.throws(() => kiemNghi(matViTri.dong), /TIN NGHI MAT VI TRI/);
     const roi = await doMotCanNha(c, D, { dotBien: "roi-o-lat" });
     assert.ok(roi.dong.some((r) => r.status === "fail" && r.detail.ten_soat === "lat-lech"));
     const boChua = await doMotCanNha(c, D, { dotBien: "bo-chua-gan" });

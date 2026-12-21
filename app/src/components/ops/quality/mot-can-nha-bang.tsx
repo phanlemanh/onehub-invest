@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 
 import { Badge } from "@/components/reui/badge"
@@ -7,7 +8,7 @@ import { FramePanel } from "@/components/reui/frame"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { nhanO as nhanODo1 } from "@/lib/do-hang-ngay"
 import { fmtInt, fmtPct } from "@/lib/format"
-import { HREF_SOAT, type LatNhom, MUC_GAN, type MotCanNha, NGUON_TRE, type TiLe } from "@/lib/ops/quality-mot-can-nha"
+import { HREF_DUYET, HREF_SOAT, type LatNhom, MUC_GAN, type MotCanNha, NGUON_TRE, type TiLe } from "@/lib/ops/quality-mot-can-nha"
 
 /**
  * Bảng số của khối «Một Căn Nhà» (DO2): bảng chỉ đọc trong FramePanel của khối (không lồng Frame). `dotBien` chỉ dùng trong test
@@ -19,13 +20,15 @@ type ChieuLat = "thi_truong" | "phuong" | "du_an" | "toa"
 /** Nhãn ô lát: «Chưa gắn» cho ô không vị trí, còn lại theo DO1 (khu vực theo tên, «Khác»). */
 export const nhanO = (k: string, areaNames: Record<string, string> = {}) => (k === "chua-gan" ? "Chưa gắn" : nhanODo1(k, areaNames))
 
-function OTiLe({ t, dotBien, soat = false }: { t: TiLe | undefined; dotBien?: DotBienMotCanNha; soat?: boolean }) {
+type DuongSoat = { href: string; chu: string }
+
+function OTiLe({ t, dotBien, soat }: { t: TiLe | undefined; dotBien?: DotBienMotCanNha; soat?: DuongSoat }) {
   if (!t) {
     if (dotBien === "chua-soat-hien-0") return <span className="tabular-nums">{fmtPct(0)}</span>
     return (
       <span className="flex flex-wrap items-center gap-1" data-chua-soat="">
         <Badge variant="secondary">chưa soát</Badge>
-        {soat ? <Link href={HREF_SOAT} className="text-primary text-xs underline-offset-4 hover:underline">Soát mẫu</Link> : null}
+        {soat ? <Link href={soat.href} className="text-primary text-xs underline-offset-4 hover:underline">{soat.chu}</Link> : null}
       </span>
     )
   }
@@ -43,24 +46,67 @@ function OChenh({ chenh, coYNghia }: { chenh: number | null; coYNghia: boolean }
   return coYNghia ? <Badge variant="info-light">{chu} · có ý nghĩa</Badge> : <span className="text-muted-foreground tabular-nums">{chu}</span>
 }
 
-type Hang = { id: string; nhom: string; ten: string; nay: TiLe | undefined; truoc: TiLe | undefined; chenh: number | null; coYNghia: boolean; ghi: string; soat?: boolean }
+/** Một phần của hàng: mức gắn (căn, trục, toà), mã nguồn, hay phần duy nhất không nhãn. */
+type Phan = { id: string; nhan?: string; nay: ReactNode; truoc: ReactNode; chenh: ReactNode }
+type Hang = { id: string; ten: string; ghi: string; phan: Phan[] }
 
-function hangSo(m: MotCanNha): Hang[] {
-  const ra: Hang[] = MUC_GAN.map(({ value, label }) => {
-    const g = m.ganDung[value]
-    return { id: `gan-${value}`, nhom: "Gắn đúng theo mức", ten: label, nay: g?.nay ?? undefined, truoc: g?.truoc ?? undefined,
-      chenh: g?.chenh ?? null, coYNghia: !!g?.co_y_nghia, ghi: "", soat: true }
-  })
-  const t = m.tach
-  ra.push({ id: "tach", nhom: "Tách nhầm", ten: "Cặp nghi tách là cùng căn", nay: t?.nay ?? undefined, truoc: t?.truoc ?? undefined,
-    chenh: t?.chenh ?? null, coYNghia: !!t?.co_y_nghia,
-    ghi: t ? `${fmtInt(t.cap_nghi_tach)} cặp nghi · cùng người ${fmtInt(t.cung_nguoi)} · khác ${fmtInt(t.khac_nguoi)} · chưa rõ ${fmtInt(t.chua_ro_nguoi)}` : "" })
-  const g = m.gop
-  const gt4 = g?.gt4 && g.gt4.ti_le !== null ? ` · GT4 ${fmtPct(g.gt4.ti_le)} (${fmtInt(g.gt4.k)}/${fmtInt(g.gt4.n)})` : g ? " · GT4 chưa có" : ""
-  ra.push({ id: "gop", nhom: "Gộp nhầm", ten: "Cặp cùng căn là khác căn", nay: g?.nay ?? undefined, truoc: g?.truoc ?? undefined,
-    chenh: g?.chenh ?? null, coYNghia: !!g?.co_y_nghia,
-    ghi: g ? `${fmtInt(g.can_nhieu_tin)} căn nhiều tin · ${fmtInt(g.cap_cung_can)} cặp${gt4}` : "" })
-  return ra
+const SOAT_MAU: DuongSoat = { href: HREF_SOAT, chu: "Soát mẫu" }
+const DUYET_CAP: DuongSoat = { href: HREF_DUYET, chu: "Duyệt cặp" }
+type SoTuan = { nay: TiLe; truoc: TiLe; chenh: number | null; co_y_nghia: boolean }
+const phanTiLe = (id: string, g: SoTuan | null | undefined, soat: DuongSoat, dotBien?: DotBienMotCanNha, nhan?: string): Phan => ({
+  id, nhan, nay: <OTiLe t={g?.nay ?? undefined} dotBien={dotBien} soat={soat} />, truoc: <OTiLe t={g?.truoc ?? undefined} />,
+  chenh: <OChenh chenh={g?.chenh ?? null} coYNghia={!!g?.co_y_nghia} />,
+})
+
+const soNgay = (v: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(v)
+const ngayChu = (v: number | null) => (v === null ? "—" : `${soNgay(v)} ngày`)
+
+function OTre({ v }: { v: { n: number; p50: number | null; p90: number | null } | undefined }) {
+  if (!v?.n) return <span className="text-muted-foreground">không có tin rời chào</span>
+  return (
+    <span className="flex flex-col gap-0.5 tabular-nums">
+      <span>{ngayChu(v.p50)} <span className="text-muted-foreground text-xs">({fmtInt(v.n)} tin)</span></span>
+      <span className="text-muted-foreground text-xs">p90 {ngayChu(v.p90)}</span>
+    </span>
+  )
+}
+
+/** Bốn hàng của khối: Gắn đúng theo mức (ba mức), Tách nhầm, Gộp nhầm, Độ trễ ngừng rao (p50 mỗi mã nguồn). */
+function hangSo(m: MotCanNha, dotBien?: DotBienMotCanNha): Hang[] {
+  const t = m.tach, g = m.gop
+  const gt4 = g?.gt4 && g.gt4.ti_le !== null
+    ? ` · GT4 ${g.gt4.tuan ? `tuần ${g.gt4.tuan} ` : ""}${fmtPct(g.gt4.ti_le)} (${fmtInt(g.gt4.k)}/${fmtInt(g.gt4.n)})` : g ? " · GT4 chưa có" : ""
+  return [
+    { id: "gan", ten: "Gắn đúng theo mức", ghi: "Tin máy gắn khớp nơi người soát điền",
+      phan: MUC_GAN.map(({ value, label }) => phanTiLe(value, m.ganDung[value], SOAT_MAU, dotBien, label)) },
+    { id: "tach", ten: "Tách nhầm", phan: [phanTiLe("tach", t, DUYET_CAP, dotBien)],
+      ghi: t ? `${fmtInt(t.cap_nghi_tach)} cặp nghi · cùng người ${fmtInt(t.cung_nguoi)} · khác ${fmtInt(t.khac_nguoi)} · chưa rõ ${fmtInt(t.chua_ro_nguoi)}` : "" },
+    { id: "gop", ten: "Gộp nhầm", phan: [phanTiLe("gop", g, DUYET_CAP, dotBien)],
+      ghi: g ? `${fmtInt(g.can_nhieu_tin)} căn nhiều tin · ${fmtInt(g.cap_cung_can)} cặp${gt4}` : "" },
+    { id: "tre", ten: "Độ trễ ngừng rao", ghi: "p50 số ngày từ lần thấy cuối tới lúc ghi nhận",
+      phan: NGUON_TRE.map((src) => {
+        const v = m.tre[src], nay = v?.roi_chao.p50 ?? null, truoc = v?.roi_chao_truoc?.p50 ?? null
+        const c = nay === null || truoc === null ? null : nay - truoc
+        return { id: src, nhan: src, nay: <OTre v={v?.roi_chao} />, truoc: <OTre v={v?.roi_chao_truoc} />,
+          chenh: <span className="text-muted-foreground tabular-nums">{c === null ? "—" : `${c > 0 ? "+" : ""}${ngayChu(c)}`}</span> }
+      }) },
+  ]
+}
+
+/** Ô nhiều phần: mỗi phần một dòng cao bằng nhau, nhãn đứng trước số ở mọi cột. */
+function OPhan({ phan, cot }: { phan: Phan[]; cot: "nay" | "truoc" | "chenh" }) {
+  return (
+    <TableCell className="align-top" data-cot={cot}>
+      <div className="flex flex-col gap-2">
+        {phan.map((p) => (
+          <div key={p.id} className="flex min-h-10 items-start gap-2" data-phan={p.id}>
+            {p.nhan ? <span className="text-muted-foreground w-8 shrink-0">{p.nhan}</span> : null}
+            {p[cot]}
+          </div>
+        ))}
+      </div>
+    </TableCell>
+  )
 }
 
 export function BangSo({ m, dotBien }: { m: MotCanNha; dotBien?: DotBienMotCanNha }) {
@@ -77,17 +123,17 @@ export function BangSo({ m, dotBien }: { m: MotCanNha; dotBien?: DotBienMotCanNh
           </TableRow>
         </TableHeader>
         <TableBody>
-          {hangSo(m).map((h) => (
+          {hangSo(m, dotBien).map((h) => (
             <TableRow key={h.id} data-hang={h.id}>
-              <TableCell>
+              <TableCell className="align-top">
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-sm">{h.nhom} · {h.ten}</span>
+                  <span className="text-sm">{h.ten}</span>
                   {h.ghi ? <span className="text-muted-foreground text-xs">{h.ghi}</span> : null}
                 </span>
               </TableCell>
-              <TableCell><OTiLe t={h.nay} dotBien={dotBien} soat={h.soat} /></TableCell>
-              <TableCell><OTiLe t={h.truoc} /></TableCell>
-              <TableCell><OChenh chenh={h.chenh} coYNghia={h.coYNghia} /></TableCell>
+              <OPhan phan={h.phan} cot="nay" />
+              <OPhan phan={h.phan} cot="truoc" />
+              <OPhan phan={h.phan} cot="chenh" />
             </TableRow>
           ))}
         </TableBody>
@@ -96,12 +142,10 @@ export function BangSo({ m, dotBien }: { m: MotCanNha; dotBien?: DotBienMotCanNh
   )
 }
 
-const ngayChu = (v: number | null) => (v === null ? "—" : `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(v)} ngày`)
-
 export function BangTre({ m }: { m: MotCanNha }) {
   return (
     <FramePanel className="flex flex-col gap-2" data-bang="do2-tre">
-      <p className="text-sm font-medium">Độ trễ ngừng rao</p>
+      <p className="text-sm font-medium">Rời chào và tồn đọng theo nguồn</p>
       <Table>
         <TableHeader>
           <TableRow>

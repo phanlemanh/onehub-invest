@@ -97,6 +97,7 @@ export const SCAN_FILES = [
   "src/components/ops/labels/anh-bai.tsx",
   "src/components/ops/labels/label-form.tsx",
   "src/components/ops/labels/bang-so.tsx",
+  "src/components/ops/labels/bao-da-luu.tsx",
   "src/components/ops/labels/bang-truong-hop.tsx",
   "src/components/ops/labels/chon-nhom.tsx",
   "src/components/ops/labels/label-form-nhom.tsx",

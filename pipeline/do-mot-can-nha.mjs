@@ -72,17 +72,65 @@ export function soatLat(lat, tong) {
   return null;
 }
 
-/** Vị trí lát của tin (thị trường, phường, dự án, toà, trục) — kể cả tin đã nghỉ (đọc sale_offer_records). */
-export async function viTriTin(client, ids) {
+/** Nơi gắn của tin ĐÃ NGHỈ: ba view gắn chỉ nhận tin sống, và bước ghép rút phát biểu của tin nghỉ ở đêm kế — nên đọc phát biểu
+ *  còn hiệu lực TẠI LÚC NGHỈ (created_at ≤ retired_at < retracted_at). Một giá trị duy nhất mới nhận; toà chữ bài trước toà quy ước. */
+const SQL_VI_TRI_NGHI = `
+  WITH RECURSIVE goc AS (
+    SELECT id AS node_id, id AS cur_id, node_type, parent_id, 0 AS sau FROM asset_nodes
+    UNION ALL
+    SELECT g.node_id, n.id, n.node_type, n.parent_id, g.sau + 1 FROM goc g JOIN asset_nodes n ON n.id = g.parent_id
+     WHERE g.node_type <> 'project' AND g.sau < 16),
+  du_an_goc AS (SELECT node_id, cur_id AS root_id FROM goc WHERE node_type = 'project'),
+  tin AS (SELECT offer_id, source, post_ids, property_type, originating_system_key, retired_at FROM sale_offer_records
+           WHERE offer_id = ANY ($1) AND retired_at IS NOT NULL),
+  pb AS (SELECT t.offer_id, f.field, f.value, f.rule_id
+           FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) AS p(post_id)
+           JOIN field_assertions f ON f.subject_key = t.source || ':' || p.post_id
+            AND f.field IN ('project_node_id', 'universal_property_id', 'universal_property_sub_id')
+            AND f.created_at <= t.retired_at AND (f.retracted_at IS NULL OR f.retracted_at > t.retired_at)
+          WHERE t.source IN ('S03', 'S05')),
+  du_an AS (
+    SELECT pb.offer_id, d.root_id FROM pb JOIN du_an_goc d ON d.node_id = CASE WHEN pb.value ~ '^[0-9]+$' THEN pb.value::bigint END
+     WHERE pb.field = 'project_node_id'
+    UNION
+    SELECT t.offer_id, d.root_id FROM tin t
+      JOIN stg_chotot_ads c ON c.list_id::text = t.originating_system_key
+      JOIN registry_aliases a ON a.source = 'S06' AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.object_key LIKE 'node:%'
+       AND a.value = 'du_an/' || (c.payload ->> 'projectid')
+      JOIN du_an_goc d ON d.node_id = substring(a.object_key FROM 6)::bigint
+     WHERE t.source = 'S06' AND t.property_type = 'apartment'),
+  toa AS (
+    SELECT DISTINCT pb.offer_id, b.building_key, pb.rule_id <> 'quy-uoc-nhom-toa' AS chu_bai
+      FROM pb JOIN buildings b ON b.upi = pb.value AND b.status = 'active'
+     WHERE pb.field = 'universal_property_id'),
+  toa_chon AS (
+    SELECT offer_id, min(building_key) AS building_key FROM toa x
+     WHERE chu_bai OR NOT EXISTS (SELECT 1 FROM toa y WHERE y.offer_id = x.offer_id AND y.chu_bai)
+     GROUP BY offer_id HAVING count(DISTINCT building_key) = 1),
+  truc AS (
+    SELECT offer_id, min(split_part(value, ':', 1)) AS stack_key FROM pb WHERE field = 'universal_property_sub_id'
+     GROUP BY offer_id HAVING count(DISTINCT split_part(value, ':', 1)) = 1)
+  SELECT t.offer_id, (SELECT min(root_id)::text FROM du_an d WHERE d.offer_id = t.offer_id HAVING count(DISTINCT root_id) = 1) AS project_node_id,
+         k.building_key, CASE WHEN k.building_key IS NOT NULL THEN s.stack_key END AS stack_key
+    FROM tin t LEFT JOIN toa_chon k USING (offer_id) LEFT JOIN truc s USING (offer_id)`;
+
+/** Vị trí lát của tin (thị trường, phường, dự án, toà, trục). Tin sống: view offer_registry_link; tin đã nghỉ: nơi gắn lúc nghỉ. */
+export async function viTriTin(client, ids, { dotBien } = {}) {
   if (!ids.length) return new Map();
   const { rows } = await client.query(
-    `SELECT r.offer_id, w.id AS ward_id, m.id AS market_id, l.project_node_id::text AS project_node_id, l.building_key, l.stack_key
+    `SELECT r.offer_id, r.retired_at IS NOT NULL AS nghi, w.id AS ward_id, m.id AS market_id, l.project_node_id::text AS project_node_id,
+            l.building_key, l.stack_key
        FROM sale_offer_records r
        LEFT JOIN areas w ON w.id = r.area_id AND w.region_type = 'submarket'
        LEFT JOIN areas m ON m.id = w.parent_id AND m.region_type = 'market'
        LEFT JOIN offer_registry_link l ON l.offer_id = r.offer_id
       WHERE r.offer_id = ANY ($1)`, [ids]);
-  return new Map(rows.map((r) => [r.offer_id, r]));
+  const ra = new Map(rows.map((r) => [r.offer_id, r]));
+  const nghi = rows.filter((r) => r.nghi).map((r) => r.offer_id);
+  if (nghi.length && dotBien !== "nghi-mat-vi-tri") {
+    for (const r of (await client.query(SQL_VI_TRI_NGHI, [nghi])).rows) Object.assign(ra.get(r.offer_id), r);
+  }
+  return ra;
 }
 
 // ---------------- Mẫu soát cặp tin–căn (AC-1) ----------------
@@ -329,11 +377,14 @@ export async function tachGop(client, ngay, { dotBien } = {}) {
   const canN = new Map();
   for (const c of cung) { canN.set(c.unit_key, (canN.get(c.unit_key) ?? new Set()).add(c.a).add(c.b)); }
   const gopNay = kn(theNay, "do2-nghi-gop", "rejected"), gopTruoc = kn(theTruoc, "do2-nghi-gop", "rejected");
+  // GT4 chạy đầu tuần và ghi số của tuần VỪA QUA → lấy dòng mới nhất của tuần này hay tuần trước, kèm tuần của chính nó; cũ hơn là thiếu.
   const { rows: [g4] } = await client.query(
     `SELECT detail::jsonb AS d FROM dq_check_results WHERE check_name = 'gt4-gom-mu' AND entity = 'gop-nham'
-        AND detail::jsonb ->> 'tuan' = $1 ORDER BY checked_at DESC LIMIT 1`, [tuan]);
+        AND detail::jsonb ->> 'tuan' = ANY ($1) ORDER BY detail::jsonb ->> 'tuan' DESC, checked_at DESC LIMIT 1`,
+    [dotBien === "gt4-chi-tuan-nay" ? [tuan] : [tuan, truoc]]);
   const gop = { tuan, tuan_truoc: truoc, can_nhieu_tin: canN.size, cap_cung_can: cung.length, ...soTuan(gopNay, gopTruoc),
-    gt4: g4 ? { k: g4.d.k ?? null, n: g4.d.n ?? null, ti_le: g4.d.ti_le ?? null, nguon: `gt4-gom-mu:gop-nham:${tuan}` } : null,
+    gt4: g4 ? { k: g4.d.k ?? null, n: g4.d.n ?? null, ti_le: g4.d.ti_le ?? null, tuan: g4.d.tuan,
+      nguon: `gt4-gom-mu:gop-nham:${g4.d.tuan}` } : null,
     lat: latDo2(cung.map((c) => viTri.get(c.a) ?? {}), { dotBien }) };
   if (!g4) gop.ly_do_gt4 = "chua-co-dong-gt4";
   if (!gopNay) gop.ly_do = "chua-soat";
@@ -350,27 +401,51 @@ const phanVi = (xs, p) => {
   const s = [...xs].sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i);
   return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
 };
-/** Một dòng do2-tre-ngung-rao mỗi nguồn: tin rời chào trong tuần (ngày từ lần thấy cuối) và tồn đọng (tin sống quá 21 ngày). */
+/** Lần thấy cuối của tin `r`, cùng nghĩa với luật ngừng rao (085): S06 lấy lần thu cuối, vì last_seen của S06 là giờ đăng tin. */
+const LAN_THAY = (dotBien) => (dotBien === "s06-gio-dang" ? "r.last_seen" : `greatest(r.last_seen, (SELECT max(s.captured_at) FROM stg_chotot_ads s
+  WHERE r.source = 'S06' AND r.originating_system_key ~ '^[0-9]{1,18}$' AND s.list_id = r.originating_system_key::bigint))`);
+/** Tin sống đã được luật V6 ghi ngừng rao (phát biểu còn hiệu lực): lúc ghi nhận là created_at. */
+const SQL_V6 = `SELECT evidence ->> 'offer_id' AS offer_id, (evidence ->> 'lan_thay_cuoi')::timestamptz AS lan, min(created_at) AS luc
+    FROM field_assertions WHERE field = 'offer_status' AND value = 'withdrawn' AND rule_id LIKE 'khong-thay-lai:%' AND retracted_at IS NULL
+   GROUP BY 1, 2`;
+
+/** Tin ghi nhận rời chào trong [tu, den): tin nghỉ (không tính đổi khoá, có tin kế) và tin luật V6 ghi ngừng rao. */
+async function tinRoiChao(client, tu, den, { dotBien } = {}) {
+  const { rows } = await client.query(
+    `SELECT r.offer_id, r.source, extract(epoch FROM r.retired_at - ${LAN_THAY(dotBien)}) / 86400 AS ngay_tre FROM sale_offer_records r
+      WHERE r.source = ANY ($1) AND r.retired_at IS NOT NULL AND r.superseded_by IS NULL AND r.retired_reason IS DISTINCT FROM 'doi_khoa'
+        AND (r.retired_at + interval '7 hours')::date >= $2::date AND (r.retired_at + interval '7 hours')::date < $3::date`, [NGUON_TRE, tu, den]);
+  if (dotBien === "bo-luat-v6") return rows;
+  const { rows: v6 } = await client.query(
+    `WITH v AS (${SQL_V6}) SELECT r.offer_id, r.source, extract(epoch FROM v.luc - v.lan) / 86400 AS ngay_tre
+       FROM v JOIN sale_offers r ON r.offer_id = v.offer_id
+      WHERE r.source = ANY ($1) AND (v.luc + interval '7 hours')::date >= $2::date AND (v.luc + interval '7 hours')::date < $3::date`,
+    [NGUON_TRE, tu, den]);
+  return [...rows, ...v6];
+}
+
+/** Một dòng do2-tre-ngung-rao mỗi nguồn: tin ghi nhận rời chào trong tuần (ngày từ lần thấy cuối; kèm n, p50, p90 tuần trước) và
+ *  tồn đọng (tin sống quá 21 ngày không thấy lại mà chưa được ghi ngừng rao). */
 export async function treNgungRao(client, ngay, { dotBien } = {}) {
   const tu = dauTuan(ngay), den = luiNgay(tu, -7);
   const { rows: [h] } = await client.query("SELECT to_regproc('ghi_khong_thay_lai') IS NOT NULL AS co");
   const nguong = dotBien === "ton-dong-sai-nguong" ? 7 : NGUONG_TON_DONG_NGAY;
-  const { rows: roi } = await client.query(
-    `SELECT offer_id, source, extract(epoch FROM retired_at - last_seen) / 86400 AS ngay_tre FROM sale_offer_records
-      WHERE source = ANY ($1) AND retired_at IS NOT NULL AND superseded_by IS NULL
-        AND (retired_at + interval '7 hours')::date >= $2::date AND (retired_at + interval '7 hours')::date < $3::date`, [NGUON_TRE, tu, den]);
+  const roi = await tinRoiChao(client, tu, den, { dotBien }), roiTruoc = await tinRoiChao(client, luiNgay(tu, 7), tu, { dotBien });
   const { rows: ton } = await client.query(
-    `SELECT offer_id, source, $2::date - (last_seen + interval '7 hours')::date AS tuoi FROM sale_offers
-      WHERE source = ANY ($1) AND (last_seen + interval '7 hours')::date < $2::date - $3::int`, [NGUON_TRE, ngay, nguong]);
-  const viTri = await viTriTin(client, [...new Set([...roi, ...ton].map((r) => r.offer_id))]);
+    `WITH v AS (${SQL_V6}), x AS (SELECT r.offer_id, r.source, (${LAN_THAY(dotBien)} + interval '7 hours')::date AS thay FROM sale_offers r WHERE r.source = ANY ($1))
+     SELECT offer_id, source, $2::date - thay AS tuoi FROM x WHERE thay < $2::date - $3::int
+        ${dotBien === "bo-luat-v6" ? "" : "AND NOT EXISTS (SELECT 1 FROM v WHERE v.offer_id = x.offer_id)"}`, [NGUON_TRE, ngay, nguong]);
+  const viTri = await viTriTin(client, [...new Set([...roi, ...ton].map((r) => r.offer_id))], { dotBien });
   return NGUON_TRE.map((src) => {
     const r = roi.filter((x) => x.source === src), t = ton.filter((x) => x.source === src);
+    const treTruoc = roiTruoc.filter((x) => x.source === src).map((x) => Number(x.ngay_tre));
     const ngayTre = r.map((x) => Number(x.ngay_tre)), tuoi = t.map((x) => Number(x.tuoi));
     const rong0 = dotBien === "p50-0-khi-rong" ? 0 : null;
     const detail = {
       tuan: tuanIso(ngay), luat_v6: h.co ? "co" : "chua-ap", nguong_ngay: NGUONG_TON_DONG_NGAY,
       roi_chao: { n: r.length, p50: phanVi(ngayTre, 0.5) ?? rong0, p90: phanVi(ngayTre, 0.9) ?? rong0,
         lat: latDo2(r.map((x) => viTri.get(x.offer_id) ?? {}), { dotBien }) },
+      roi_chao_truoc: { n: treTruoc.length, p50: phanVi(treTruoc, 0.5), p90: phanVi(treTruoc, 0.9) },
       ton_dong: { n: t.length, p50: phanVi(tuoi, 0.5), p90: phanVi(tuoi, 0.9),
         lat: latDo2(t.map((x) => viTri.get(x.offer_id) ?? {}), { dotBien }) },
     };

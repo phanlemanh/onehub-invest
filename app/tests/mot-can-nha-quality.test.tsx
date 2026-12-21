@@ -150,7 +150,8 @@ const DONG: Dong[] = [
   ["do2-tach-nham", "tat-ca", "pass", { tuan: "2026-W52", nay: tiLe(1, 2), truoc: null, chenh: null, co_y_nghia: false, cap_nghi_tach: 5, cung_nguoi: 2, khac_nguoi: 1, chua_ro_nguoi: 2, lat: lat0 }],
   ["do2-gop-nham", "tat-ca", "skip", { tuan: "2026-W52", nay: null, truoc: null, chenh: null, co_y_nghia: false, ly_do: "chua-soat", can_nhieu_tin: 1, cap_cung_can: 3, gt4: null, ly_do_gt4: "chua-co-dong-gt4", lat: lat0 }],
   ...["S03", "S05", "S06"].map((s): Dong => ["do2-tre-ngung-rao", s, "pass", { tuan: "2026-W52", luat_v6: "chua-ap", nguong_ngay: 21,
-    roi_chao: { n: 0, p50: null, p90: null, lat: lat0 }, ton_dong: { n: 3, p50: 40, p90: 55, lat: lat0 } }]),
+    roi_chao: s === "S03" ? { n: 4, p50: 7, p90: 23.7, lat: lat0 } : { n: 0, p50: null, p90: null, lat: lat0 },
+    roi_chao_truoc: s === "S03" ? { n: 2, p50: 9, p90: 12 } : { n: 0, p50: null, p90: null }, ton_dong: { n: 3, p50: 40, p90: 55, lat: lat0 } }]),
 ]
 
 async function trongBangTam(fn: (c: pg.Client) => Promise<void>) {
@@ -175,8 +176,19 @@ async function ve(data: MotCanNha | null, lat: "tong" | "toa" = "tong", dotBien?
   return veCay(<Khoi data={data} lat={lat} dotBien={dotBien} />)
 }
 function kiemChuaSoat(v: { q: (s: string) => Element[] }) {
-  const can = v.q('[data-hang="gan-can"] td')[1]
+  const can = v.q('[data-hang="gan"] [data-cot="nay"] [data-phan="can"]')[0]
   if (!can?.querySelector("[data-chua-soat]") || /0[,.]0\s?%/.test(can.textContent ?? "")) throw new Error("CHUA SOAT HIEN 0")
+}
+
+/** Đúng bốn hàng theo hợp đồng AC-8, đúng thứ tự. */
+function kiemBonHang(v: { q: (s: string) => Element[] }) {
+  const ten = v.q('[data-bang="do2-so"] tbody tr').map((r) => r.querySelector("td span span")?.textContent)
+  if (ten.join(" · ") !== "Gắn đúng theo mức · Tách nhầm · Gộp nhầm · Độ trễ ngừng rao") throw new Error(`KHONG DU BON HANG: ${ten.join(" · ")}`)
+}
+/** Tách nhầm (bản dựng: đã duyệt tuần này) không có liên kết; Gộp nhầm chưa soát có đường tới /ops/review. */
+function kiemDuyet(v: { q: (s: string) => Element[] }) {
+  if (!v.q('[data-hang="gop"] [data-cot="nay"] a[href="/ops/review"]').length) throw new Error("THIEU DUONG DUYET")
+  assert.equal(v.q('[data-hang="tach"] a').length, 0)
 }
 
 test("DO2-AC-8 khối Một Căn Nhà: loader đọc ngày mới nhất, bốn hàng, chưa soát kèm liên kết, Alert luật V6, Empty, bảng phụ trục, bảng chung không lặp do2", coDb, async () => {
@@ -192,13 +204,16 @@ test("DO2-AC-8 khối Một Căn Nhà: loader đọc ngày mới nhất, bốn h
     assert.equal(m.ngay, "2026-12-24", "đọc ngày mới nhất")
     assert.equal(m.ganDung.truc?.nay?.n, 3)
     const v = await ve(m)
-    for (const h of ["gan-can", "gan-truc", "gan-toa", "tach", "gop"]) assert.ok(v.q(`[data-hang="${h}"]`).length, `thiếu hàng ${h}`)
-    assert.match(v.html, /Gắn đúng theo mức/)
-    assert.match(v.html, /Tách nhầm/)
-    assert.match(v.html, /Gộp nhầm/)
-    assert.match(v.html, /Độ trễ ngừng rao/)
+    kiemBonHang(v)
+    assert.deepEqual(v.q('[data-hang="gan"] [data-cot="nay"] [data-phan]').map((x) => x.getAttribute("data-phan")), ["can", "truc", "toa"])
+    const treO = (cot: string, src: string) => v.q(`[data-hang="tre"] [data-cot="${cot}"] [data-phan="${src}"]`)[0]?.textContent ?? ""
+    assert.match(treO("nay", "S03"), /7 ngày \(4 tin\)p90 23,7 ngày/)
+    assert.match(treO("truoc", "S03"), /9 ngày \(2 tin\)/)
+    assert.match(treO("chenh", "S03"), /-2 ngày/)
+    assert.match(treO("nay", "S06"), /không có tin rời chào/)
     kiemChuaSoat(v)
-    assert.ok(v.q('[data-hang="gan-can"] a[href="/ops/labels?lat=do2-tin-can"]').length, "liên kết soát mẫu")
+    assert.ok(v.q('[data-hang="gan"] [data-phan="can"] a[href="/ops/labels?lat=do2-tin-can"]').length, "liên kết soát mẫu")
+    kiemDuyet(v)
     assert.match(v.q("[data-do2-luat-v6]")[0]?.textContent ?? "", /Luật ngừng rao chưa chạy/)
     const toa = await ve(m, "toa")
     assert.ok(toa.q('[data-bang="do2-lat-truc"]').length, "lát Toà có bảng phụ theo trục")
@@ -215,6 +230,8 @@ test("DO2-AC-8 khối Một Căn Nhà: loader đọc ngày mới nhất, bốn h
     assert.throws(() => kiemChung(lap), /DO2 LAP BANG CHUNG/)
     const hien0 = await ve(m, "tong", "chua-soat-hien-0")
     assert.throws(() => kiemChuaSoat(hien0), /CHUA SOAT HIEN 0/)
+    assert.throws(() => kiemDuyet(hien0), /THIEU DUONG DUYET/)
+    assert.throws(() => kiemBonHang({ q: (s) => (s.includes("tbody") ? v.q(s).slice(1) : v.q(s)) }), /KHONG DU BON HANG/)
   })
 })
 
