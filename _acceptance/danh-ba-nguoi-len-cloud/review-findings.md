@@ -1,37 +1,63 @@
-# Review findings: danh-ba-nguoi-len-cloud (round 4)
+# Review findings: danh-ba-nguoi-len-cloud (round 5)
 
 ## Trong hợp đồng
 
-- **Bằng chứng của party_roles vẫn mang mã tin, mã bài đọc từ ảnh lên cloud; bộ soát trước khi gửi không thấy** — `pipeline/sync-cloud.mjs:757` · medium · AC: AC-9
-  ADR-0018 mục 6 giữ tin S03 đọc từ ảnh ở máy thu. `locNguoiTinAnh` gỡ mã tin ảnh khỏi `evidence` chỉ khi `t === "party_contacts"`, `soatNguoiTinAnh` cũng chỉ soát `evidence` của bảng đó, và `maAnhTrongBangChung` (dòng 729) chỉ đọc `offer_ids`, `post_ids`, không đọc `offer_id`. Vai lại ghi bằng chứng dạng `{ offer_id, field, post_ids }` (`pipeline/lib/danh-ba-nguoi.mjs:145`), và `giaiNguoi` ưu tiên bản ghi đang sống. Vì vậy, khi một chủ thể có bản ghi chữ đã nghỉ và bản ghi ảnh đang sống (đúng cảnh thứ bảy trong ma trận NG5-AC-9), `subject_key` nằm trong `ngoaiSub` nên dòng vai được gửi, kèm mã tin ảnh và mã bài ảnh.  Đã chạy hàm thuần với dòng `party_roles` có evidence `{offer_id:"offANH", post_ids:["baiANH"]}` và subject thuộc `ngoaiSub`: `locNguoiTinAnh` trả `{}`, dòng giữ nguyên, `soatNguoiTinAnh` trả `[]`. Test không lộ vì fixture chỉ chèn vai từ bản ghi đầu tiên của chủ thể (bản chữ), và phép kiểm mã ảnh chỉ đọc `party_contacts`. Chưa đếm số dòng như vậy trên dữ liệu thật.
-- **Tờ áp bước 4: lệnh chạy khô ghi «trên máy thu» bị chính lệnh từ chối** — `_acceptance/danh-ba-nguoi-len-cloud/ap.md:121` · medium · AC: AC-5
-  AGENTS.md đòi hồ sơ áp có lệnh áp và số chạy thử dùng được. Bước 4 bảo «Chạy khô trước trên máy thu» bằng `node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho`. Không đặt `DATABASE_URL` thì lệnh dùng DB `oneinvest`, và `kiemDich` chỉ nhận `oneinvest_<...>` với `--kho`. Đã gọi `kiemDich` với DB `oneinvest`: trả «--kho chỉ chạy trên DB thử oneinvest_*, không phải «oneinvest»», tức lệnh thoát 2. Người áp theo đúng tờ này không có số chạy khô ngay trước khi bật công tắc, mà bật công tắc chính là lượt đẩy đầu lên cloud. Dạng chạy được là lệnh bọc của `ng5_kho` trong `_acceptance/config.yaml:714` (`bash db/db-thu.sh oneinvest_suite_ng5k --chay node ... --kho`), cần DB lượt chép từ DB máy thu; tờ áp không ghi điều đó ở phần lệnh.
-- **AC-9: người chỉ từng có tin ảnh nhưng vai đã rút (số trên tin ảnh đổi) vẫn lên cloud kèm SĐT, bộ soát không thấy** — `pipeline/sync-cloud.mjs:712` · medium · AC: AC-9
-  nguonNguoi chỉ xếp một người vào `cham` khi người ấy khớp định danh HIỆN TẠI của tin ảnh, hoặc có vai với `retracted_at IS NULL`. Khi số đọc trên một tin ảnh không người gửi đổi từ A sang B, dung-nguoi tạo người mới cho B và rút vai của người A (lý do `thay-boi-luot`, SQL.rutVai trong lib/danh-ba-nguoi.mjs). Bí danh `sdt` của A vẫn sống. Người A khi đó không thuộc `giu` lẫn `lan`, nên dòng `parties`, `party_aliases` (số A đọc từ ảnh) và hai bảng hoạt động nếu có đều đi lên cloud. Vai đã rút của A trỏ tin ảnh vẫn nằm trong DB và chứng minh nguồn duy nhất là tin ảnh; chính dòng vai đó lại bị giữ ở máy thu.  Đã chạy nguonNguoi, locNguoiTinAnh, soatNguoiTinAnh của nhánh với truy vấn giả (không DB): trước khi số đổi, người X bị giữ cả parties, alias, role (0 dòng lên). Sau khi số đổi và vai rút, parties 1 dòng và party_aliases 1 dòng lên cloud, chỉ role ở lại, bộ soát trả []. Chưa đếm trên DB máy thu có bao nhiêu người như vậy.  Bộ soát trước khi gửi dùng cùng tập `n`, còn CTE_TIN_ANH của do-danh-ba-nguoi-cloud.mjs (dòng 63) cũng lọc `r.retracted_at IS NULL`, nên E7 báo khớp. Ma trận chín cảnh của E12 không có cảnh vai đã rút. Trái AC-9 (mọi nguồn trên máy thu đều là tin ảnh thì ở lại). Hướng sửa: tính cả vai đã rút trên anhSub khi dựng `cham`, sửa CTE tương ứng, thêm cảnh vào ma trận.
-- **Tờ áp bước 4: lệnh chạy khô ghi «trên máy thu» bị chính lệnh từ chối, thoát 2** — `_acceptance/danh-ba-nguoi-len-cloud/ap.md:121` · low · AC: AC-5
-  Bước 4 yêu cầu chạy khô trước trên máy thu bằng `node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho`. Không đặt DATABASE_URL thì lệnh lấy DB mặc định `oneinvest`, còn kiemDich với `--kho` chỉ nhận tên `oneinvest_*`. Đã gọi kiemDich với đúng URL mặc định: trả «--kho chỉ chạy trên DB thử oneinvest_*, không phải «oneinvest»», main đặt exitCode 2. Bước tiền kiểm ngay trước khi bật công tắc đẩy lượt đầu lên cloud vì thế không chạy được như đã viết. Lệnh đúng là dạng của executor ng5_kho: `bash db/db-thu.sh oneinvest_suite_ng5k --chay node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho`.
-- **Hình dạng 2 (fixture viết tay lệch bên ghi thật): cảnh «một chủ thể, bản ghi chữ đã nghỉ» của NG5-AC-9 tự dựng evidence của party_roles từ tin chữ, trong khi bộ dựng danh bạ lấy từ tin ảnh đang sống** — `pipeline/sync-cloud-danh-ba-nguoi.test.mjs:492` · medium · AC: AC-9
-  phuAnh chèn thẳng party_roles với evidence { offer_id, post_ids } của bản ghi ĐẦU TIÊN mỗi chủ thể (`if (!vaiDaCo.has(sub))`, dòng 491-493). Ở cảnh n=8 (dòng 453: tin chữ đã nghỉ + tin ảnh đang sống, cùng sub s8), bản ghi đầu là tin chữ nên evidence trong fixture sạch.  Bên ghi thật làm ngược lại. `giaiNguoi` trong pipeline/lib/danh-ba-nguoi.mjs (`ghiVai`, chú thích «bằng chứng lấy từ bản ghi sống») thay evidence bằng bản ghi sống khi bản cũ đã nghỉ, tức là tin ảnh. Tôi đã chạy `giaiNguoi` thuần, không DB, trên đúng cặp tin này: vai ra evidence = {offer_id: tin ảnh, post_ids: [bài ảnh]}.  Đưa dòng ấy qua `locNguoiTinAnh` thì nó đi nguyên, và `soatNguoiTinAnh` trả []. Lý do: cả hai hàm chỉ gạt hay soát mã tin ảnh ở party_contacts, còn chủ thể này thuộc `ngoaiSub`. Vậy mã tin ảnh và mã bài ảnh có thể lên cloud qua party_roles.evidence mà ca vẫn xanh.  Các assert ở dòng 531-534 cũng chỉ nhìn evidence của party_contacts, nên không có gì lộ chỗ này. Fixture phải lấy vai từ giaiNguoi/dungNguoi (rút từ writer, đọc bằng reader).
+Không có finding nào map được vào AC.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Tờ áp bước 1: lệnh kiểm sau so số dòng view 177 với một dòng bảng không khớp, làm theo thì luôn phải dừng**
+- **evals.yaml: paths của E12, E7, E6 và E10 thiếu tệp mà luật AC-9 và câu đọc /ops/people dựa vào, nên sửa các tệp ấy không làm bằng chứng hoá cũ**
+  Người dùng thấy gì: Nếu sau này ai đó sửa vài tệp phụ trợ của danh bạ người, hồ sơ nghiệm thu vẫn báo còn mới và không buộc chấm lại. Người dùng cuối không thấy gì ngay, nhưng một lỗi có thể lọt qua mà không bị bắt.
+  Căn cứ: Hậu quả chỉ là bỏ sót việc chấm lại về sau, không làm lộ hay mất dữ liệu hôm nay, và thêm vài dòng khai báo sau này vẫn rẻ.
+  file: `_acceptance/danh-ba-nguoi-len-cloud/evals.yaml`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Cách lùi bước 4 không xử lý sổ băm: TRUNCATE ở cloud rồi bật lại thì lượt tăng dần chỉ gửi dòng đổi, cloud thiếu gần hết danh bạ mà vẫn báo «sync xong»**
+  Người dùng thấy gì: Nếu phải lùi rồi bật lại danh bạ người trên cloud khi hệ thống đang chạy kiểu tăng dần, cloud có thể thiếu gần hết danh bạ mà vẫn báo đồng bộ xong. Đội vận hành sẽ thấy danh bạ trống hoặc thiếu người cho tới lượt đồng bộ trọn kế tiếp.
+  Căn cứ: Chỉ xảy ra khi phải lùi rồi bật lại và đang ở chế độ tăng dần, hôm nay chưa kích hoạt, dữ liệu gốc không mất và một lượt chép trọn sẽ khôi phục.
+  file: `_acceptance/danh-ba-nguoi-len-cloud/ap.md`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): NG5-AC-5/ap-md tuyên «mọi lệnh --kho trong tờ áp» nhưng bộ lọc bỏ đúng dạng dòng đã mang lỗi**
+  Người dùng thấy gì: Một lỗi đã từng sửa trong tờ hướng dẫn áp có thể quay lại mà bài kiểm tra tự động không báo. Người dùng cuối không bị ảnh hưởng trực tiếp.
+  Căn cứ: Chỉ ảnh hưởng độ chặt của một bài kiểm tra hồi quy, tờ hướng dẫn được người đọc soát trước khi áp thật, nên chi phí sửa không đáng.
+  file: `pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hình dạng 5 (tuyên quét lớp, thiếu ô): ma trận NG5-AC-9 không có cảnh nào cho liên hệ đọc từ chữ bài (so_trong_bai), nhánh chứng cứ `baiChu` không ca nào chạm**
+  Người dùng thấy gì: Một nhánh quyết định số liên hệ nào của người được lên cloud không có bài kiểm tra tự động bảo vệ. Nếu nhánh đó hỏng sau này, số liên hệ có thể lên hoặc ở lại sai mà không ai biết.
+  Căn cứ: Chưa có bằng chứng nhánh này đang sai, chỉ thiếu lưới bảo vệ, và nó vẫn được đo trên dữ liệu thật ở bước chạy khô nên rủi ro hiện tại thấp.
+  file: `pipeline/sync-cloud-danh-ba-nguoi.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (assert một giá trị có mặt trong khi lời hứa là quan hệ): chiều đỏ «bỏ luật mặc định ở lại» hứa «ma trận đỏ đúng cảnh ấy» nhưng chỉ assert một ô > 0**
+  Người dùng thấy gì: Bài kiểm tra chứng minh luật giữ người ở lại máy thu hơi lỏng: nó chỉ biết có người lọt khi bỏ luật, không chỉ ra đúng cảnh nào. Người dùng cuối không thấy gì.
+  Căn cứ: Luật vẫn được các ca khác kiểm, chỗ lỏng chỉ ở mức chẩn đoán khi lỗi xảy ra, nên sửa không mang lại bảo vệ mới đáng kể.
+  file: `pipeline/sync-cloud-danh-ba-nguoi.test.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Tờ áp bước 1: lệnh kiểm sau so số dòng view 177 với một dòng bảng không khớp, làm theo thì luôn phải dừng (r4 · tệp đã đổi)**
   Người dùng thấy gì: Người áp theo tờ hướng dẫn sẽ thấy phép kiểm số dòng báo lệch và dừng lại dù dữ liệu đúng, phải tự đối chiếu lại bằng số khác.
   Căn cứ: Chỉ làm người áp dừng nhầm một bước và hỏi lại, không làm mất hay lộ dữ liệu; ghi chú sửa số trong tờ áp rẻ và làm được bất cứ lúc nào trước khi áp.
   file: `_acceptance/danh-ba-nguoi-len-cloud/ap.md`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): NG5-AC-11/du-vi-pham tuyên «mỗi bảng, mỗi luật cấy một dòng» nhưng bỏ sót luật, và danh sách không bị so với danh sách của mã**
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): NG5-AC-11/du-vi-pham tuyên «mỗi bảng, mỗi luật cấy một dòng» nhưng bỏ sót luật, và danh sách không bị so với danh sách của mã (r4 · tệp đã đổi)**
   Người dùng thấy gì: Nếu sau này có người thêm một luật chặn dữ liệu cấm mà quên cấy ca thử, bài kiểm vẫn xanh nên có thể lọt một chỗ rò mà không ai biết.
   Căn cứ: Hiện chưa có dữ liệu nào lộ, chỉ là lưới an toàn mỏng hơn lời hứa; ghi rõ giới hạn rồi bổ sung ca thử sau rẻ hơn nhiều so với chặn việc đẩy lên.
   file: `pipeline/sync-cloud-danh-ba-nguoi.test.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): NG5-AC-10 grep lệnh bật/tắt công tắc trong ap.md, còn nhánh CLI --cong-tac-nguoi không ca nào chạy**
+- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): NG5-AC-10 grep lệnh bật/tắt công tắc trong ap.md, còn nhánh CLI --cong-tac-nguoi không ca nào chạy (r4 · tệp đã đổi)**
   Người dùng thấy gì: Lệnh bật hoặc tắt chia sẻ danh bạ lên cloud chưa được thử chạy thật; nếu bị đảo nghĩa thì người áp có thể bật khi định tắt.
   Căn cứ: Việc bật có lời riêng của người duyệt và có dòng ghi vết, nên sai sẽ bị thấy ngay và tắt lại được; thêm một ca thử rẻ và có thể làm sau.
   file: `pipeline/sync-cloud-danh-ba-nguoi.test.mjs`
@@ -142,5 +168,9 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   file: `app/tests/ho-so-360-nguoi.test.tsx`
   severity: low
   Đề xuất: known-limits
+
+## Chưa adversarial-verify (refuter chết)
+
+Không có.
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
