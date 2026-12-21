@@ -11,7 +11,9 @@
       sửa `pipeline/sync-cloud.mjs`, nên lượt đẩy đầu xếp sau nó (giám sát, 21/12).
 - [ ] Chạy khô lại trên `main` lúc đó, bản chép DB máy thu mới (lệnh `--kho` ở `ap.md` bước 4). Điền số mới vào bảng dưới.
 - [ ] Đọc chỗ trống gói Supabase. Cỡ dự kiến lớn hơn nửa chỗ trống thì dừng.
-- [ ] Đọc thời lượng 100 lượt đồng bộ gần nhất (mục «Rủi ro cần quyết»).
+- [ ] Đo lại thời lượng 100 lượt đồng bộ gần nhất, gồm các lượt sau DO2 và HT69 (mục «Rủi ro thời gian»). Phần tính vào trần, lượt dài nhất
+      nhân 1,252 mà trên 1.350 giây thì báo giám sát trước khi trình.
+- [ ] Lượt đẩy đầu có giờ ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
 
 ## Ba việc xin
 
@@ -50,16 +52,40 @@ Lời 1 và 2 có thể cho cùng lúc. Lời 3 nên cho riêng, sau khi đã ki
 Tên nguồn thật 0, cột cấm 0, dòng còn mã tin ảnh 0. Cỡ này đo trên bảng mới nạp; mỗi lượt đồng bộ trọn xoá rồi chèn lại, nên cỡ thật giữa
 hai lần dọn có thể lớn hơn. Đo lại sau hai lượt đầu.
 
-## Rủi ro cần quyết trước lời 3: lượt đồng bộ dài hơn
+## Rủi ro thời gian của lời 3 (giám sát chọn 21/12: đẩy như hiện nay, có ngưỡng dừng)
 
-- **Đo được** (nhật ký `cloud-sync.log`, 100 lượt gần nhất tới 21/12 16:46Z, đều là lượt trọn): giữa 820 giây, p90 918, dài nhất 1.129.
-  Trần một lượt trọn là 1.500 giây; đã có hai lượt đỏ vì quá trần (16/12). Pha tráo 163 tới 183 giây, trần 300.
-- **Ước, chưa đo:** sáu bảng thêm 564.517 dòng vào 2.239.669 dòng, tức 25%. Nếu thời gian tăng theo số dòng thì lượt giữa khoảng 1.000 giây,
-  lượt dài nhất khoảng 1.400 giây, sát trần. Số đo thật chỉ có ở lượt đẩy đầu.
-- **Hậu quả nếu quá trần:** lượt ấy dừng, cloud giữ dữ liệu cũ, không mất gì; mọi bảng trên cloud chậm một nhịp.
-- **Ngưỡng dừng đề xuất:** sau lượt đầu, tổng trên 1.350 giây hoặc pha tráo trên 270 giây thì tắt công tắc và báo giám sát, không nâng trần.
-- Trước khi trình, giám sát chọn: chấp nhận theo ngưỡng trên, hay bật đồng bộ tăng dần trước. Đồng bộ tăng dần có sẵn trong mã nhưng đang
-  tắt; bật nó là một quyết định riêng.
+**Trần nào bọc bước nào** (đọc `pipeline/sync-cloud.mjs` hàm `syncOnce` và `scripts/cloud-sync.sh`):
+
+| Trần | Bọc | Không bọc |
+|---|---|---|
+| 1.500 giây, lượt trọn (`CLOUD_SYNC_TRAN_TRON_GIAY`) | Riêng `sync-cloud`, từ đầu lượt tới lúc tráo xong: catalog, gate-pre, read, so, che, scan, stage, swap | `so-ghi`, `gate` sau tráo; mọi bước khác của tác vụ |
+| 300 giây | Riêng pha tráo (swap), và không quá phần còn lại của trần 1.500 | |
+| 45 giây | Riêng bước soát sau tráo (gate). Quá trần này thì lượt báo đỏ nhưng dữ liệu ĐÃ lên cloud | |
+| Không có trần | Cả tác vụ `cloud-sync.sh`: `refresh-data-flow`, `push-ops-facts`, các bước đo, gồm `do-hang-ngay` của DO2 | |
+
+`do-hang-ngay` chậm thêm vì DO2 (106 và 79 giây ở hai lượt cuối, trước đó giữa 40) không ăn vào trần 1.500; nó chỉ làm cả tác vụ dài hơn.
+
+**Dư địa** (100 lượt trọn, 19/12 10:35Z tới 21/12 16:46Z; đo được, trừ hai cột «với NG5» là ước theo số dòng, nhân 1,252):
+
+| Giây | Giữa | p90 | Dài nhất | Với NG5: giữa | Với NG5: dài nhất |
+|---|---:|---:|---:|---:|---:|
+| Phần tính vào trần 1.500 | 772 | 868 | 1.075 | 962 | 1.343 |
+| Pha tráo (trần 300) | 174 | 179 | 183 | 218 | 229 |
+| `tổng` in trong nhật ký | 820 | 918 | 1.129 | 1.012 | 1.397 |
+| Cả tác vụ `cloud-sync.sh` | 979 | 1.097 | 1.459 | chưa ước | chưa ước |
+
+- Còn dư địa: lượt giữa còn khoảng 540 giây, lượt chậm nhất còn khoảng 157 giây. Trong 100 lượt, nhân 1,252 thì 0 lượt vượt trần.
+- Năm lượt chậm nhất đều trên 1.000 giây và đều rơi vào 21/12. Nguyên nhân chưa tìm; không có số đo tải máy đi kèm.
+- Ước này coi mọi dòng nặng như nhau, chưa có số đo thật. Nó chưa tính bước soát sau tráo: bước ấy có trần 45 giây riêng, nay dài nhất 37 giây;
+  NG5 gộp câu hỏi (đo một lần 8,3 giây khi cloud chưa có sáu bảng), chưa đo khi sáu bảng có dữ liệu.
+- Nhịp hai lượt hiện nay giữa 31 phút, dài nhất 48. Tác vụ dài thêm thì nhịp có thể giãn thêm; chưa ước được bao nhiêu.
+- Quá trần thì giao dịch tráo lùi trọn: cloud giữ dữ liệu cũ, mọi bảng trên cloud chậm một nhịp.
+
+**Ngưỡng dừng:** sau lượt đẩy đầu và hai lượt kế, đọc dòng `sync xong` trong `cloud-sync.log`. Cộng catalog, gate-pre, read, so, che, scan,
+stage, swap (đúng phần trần 1.500 bọc). Tổng ấy trên **1.350 giây**, hoặc swap trên **270 giây**, hoặc gate trên **40 giây** thì tắt công tắc và
+báo giám sát. Không nâng trần. Đồng bộ tăng dần chỉ xét khi chạm ngưỡng. Tắt công tắc chỉ dừng gửi; dòng đã lên vẫn ở cloud.
+
+**Giờ đẩy:** ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
 
 ## Nhắc cho người áp (giới hạn đã biết của vòng 5)
 
