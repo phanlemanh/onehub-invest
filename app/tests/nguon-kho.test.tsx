@@ -222,7 +222,8 @@ test("NK2-AC-8 cloud: trang và GET /api/v1/ops/collections cùng số với má
     kiemSach(await veKhoi(data.nguonKho, true), "khối cloud")
     // Bản tin máy thu lùi 46′: số giữ nguyên nhưng mờ, khối không badge xanh (luật số cũ ON3-AC-4, ADR-0014).
     const soXanh = (h: string) => (doanKhoi(h).match(/bg-success\/10/g) ?? []).length
-    assert.equal(soXanh(html), 1, "đối chứng: bản tin tươi thì thẻ K96 «Đạt» xanh")
+    // DB chép từ máy thu có thêm nguồn thật đang đạt: đối chứng soi đúng thẻ thử, không đếm cả khối.
+    assert.match(doanThe(html, "K96"), /bg-success\/10/, "đối chứng: bản tin tươi thì thẻ K96 «Đạt» xanh")
     const datMoc = (phut: number) => admin.query(`UPDATE "${S}".ops_heartbeat SET payload = jsonb_set(payload, '{pushedAt}', to_jsonb($1::text)), pushed_at = $1::timestamptz`,
       [new Date(Date.now() - phut * 60_000).toISOString()])
     await datMoc(46)
