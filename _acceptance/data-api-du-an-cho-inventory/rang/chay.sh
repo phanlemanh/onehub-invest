@@ -37,5 +37,9 @@ case "$CHE_DO" in
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41e --chay bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api trong; fi
     cd data-api
     NODE_THEM="--import tsx" chay_ca '^(DN4|PB41-api)' 18 test/projects.test.ts ;;
+  ban-sao)
+    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41f --chay bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-sao trong; fi
+    cd data-api
+    NODE_THEM="--import tsx" chay_ca '^PB41-ban-sao/' 8 test/projects-phan-doi.test.ts ;;
   *) echo "chay.sh: chế độ lạ «${CHE_DO}»" >&2; exit 2 ;;
 esac

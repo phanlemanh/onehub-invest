@@ -6,7 +6,7 @@
  *   dungDbBanChieu(bang)    lược đồ `dn4_<pid>` chỉ gồm BẢNG chép từ các view/bảng public trong danh sách (bỏ cột geometry), trả URL
  *                           có `search_path` CHỈ là lược đồ ấy — bảng gốc `buildings`, `units`, `registry_aliases`… không thấy được,
  *                           đúng như cloud.
- *   congBoSoDuAn(schema)    PB41: chạy bước làm tươi sổ dự án THẬT trên danh bạ của lược đồ thử rồi tráo bảng `registry_projects` của nó.
+ *   congBoSoDuAn(schema)    PB41: lamTuoiSo (bước làm tươi sổ dự án THẬT trên danh bạ của lược đồ thử) rồi traoBangSo (tráo bảng của nó).
  *   baoDamSoDuAn()          PB41: cho test chạy thẳng trên lược đồ public — sổ có ít nhất một dòng (sổ rỗng thì route trả 503).
  */
 import { randomBytes } from "node:crypto";
@@ -99,22 +99,33 @@ export async function baoDamSoDuAn(url = process.env.DATABASE_URL ?? ""): Promis
 }
 
 /**
- * PB41: một lần công bố như thật — `lamTuoiSoDuAn` của máy thu đọc danh bạ, ghi sổ; rồi như sync-cloud, bảng `registry_projects` của lược
- * đồ thử được tráo trọn từ view trong một giao dịch. Lược đồ thử đứng trước public trong search_path: nút, phường, toà, hồ sơ test vừa
- * sửa ở lược đồ thử là đầu vào; căn, bí danh nguồn, từ điển tên nguồn và sổ là bảng public của DB lượt.
+ * PB41: bước làm tươi sổ THẬT của máy thu trên danh bạ của lược đồ thử. Lược đồ thử đứng trước public trong search_path: nút, phường, toà,
+ * hồ sơ test vừa sửa ở đó là đầu vào; căn, bí danh nguồn, từ điển tên nguồn và sổ là bảng public của DB lượt.
  */
-export async function congBoSoDuAn(schema: string, urlGoc = process.env.DATABASE_URL ?? ""): Promise<void> {
+export async function lamTuoiSo(schema: string, urlGoc = process.env.DATABASE_URL ?? ""): Promise<void> {
   const tep = new URL("../../pipeline/lam-tuoi-so-du-an.mjs", import.meta.url).href;
   const { lamTuoiSoDuAn } = await import(tep);
   await voiDbLuot(urlGoc, async (c) => {
     await c.query("SELECT set_config('search_path', $1, false)", [`${schema}, public`]);
     const { ket } = await lamTuoiSoDuAn({ client: c, neuCuGiay: 0, log: () => {} });
-    if (ket !== "da-lam-tuoi") throw new Error(`congBoSoDuAn: bước làm tươi trả «${ket}»`);
+    if (ket !== "da-lam-tuoi") throw new Error(`lamTuoiSo: bước làm tươi trả «${ket}»`);
+  });
+}
+
+/** PB41: như sync-cloud — bảng `registry_projects` của lược đồ thử được tráo trọn từ view sổ trong một giao dịch. */
+export async function traoBangSo(schema: string, urlGoc = process.env.DATABASE_URL ?? ""): Promise<void> {
+  await voiDbLuot(urlGoc, async (c) => {
     await c.query("BEGIN");
     await c.query(`TRUNCATE ${schema}.registry_projects`);
     await c.query(`INSERT INTO ${schema}.registry_projects SELECT * FROM public.registry_projects`);
     await c.query("COMMIT");
   });
+}
+
+/** PB41: một lần công bố = làm tươi rồi chép bảng. */
+export async function congBoSoDuAn(schema: string, urlGoc = process.env.DATABASE_URL ?? ""): Promise<void> {
+  await lamTuoiSo(schema, urlGoc);
+  await traoBangSo(schema, urlGoc);
 }
 
 /** Lược đồ `dn4_<pid>` chứa bảng chép từ `bang`; URL trỏ lược đồ ấy; `don` xoá lược đồ. */
