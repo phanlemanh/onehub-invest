@@ -50,7 +50,8 @@ export const HOP_DONG = {
   nguon: {
     "S01": {
       ma: "S01",
-      city: "hanoi",
+      // đối chiếu cả kho (2012-4 lần 6): bản thật ở ba thành phố
+      city: ["hanoi", "hcmc", "vn"],
       schemaVersions: [1, 2, 3, 4], // máy thu có v1, v2, v4; v3 kênh khác dùng cùng hình dạng
       // GỘP hai nguồn máy kiểm của S01 (tra tên thật qua sổ): bản liệt kê và
       // danh sách tham chiếu — chỉ khai kinds CÓ bản chứng trong 30 ngày
@@ -61,16 +62,34 @@ export const HOP_DONG = {
         listing: ["discoverySnapshot", "hasCalendar", "hasPdp", "hasPrice", "hasState"],
         "listing-ref": ["city", "method", "page"],
       },
+      // 2012-4 lần 6 (1): version 1 cũ hơn — chưa có hai trường (đếm 100% toàn
+      // kho: listing v1 483 item chỉ có 4 trường; listing-ref v1 1563 item page 99%)
+      metaTheoVersion: {
+        "1": {
+          listing: ["discoverySnapshot", "hasCalendar", "hasPdp", "hasState"],
+          "listing-ref": ["city", "method"],
+        },
+      },
       payloadBatBuoc: {
         listing: ["calendar", "deferredState", "pdpSections", "url"],
         "listing-ref": ["href", "price", "title"],
+      },
+      // 2012-4 lần 6 (1): payload cũng lệch theo version — listing-ref v1 chưa
+      // mang giá (đếm 100%: 1.563 item v1 hanoi chỉ href+title; các version sau đủ ba)
+      payloadBatBuocTheoVersion: {
+        "1": { "listing-ref": ["href", "title"] },
       },
     },
 
     "S02": {
       ma: "S02",
-      city: "vn",
+      // đối chiếu cả kho (2012-4 lần 6): bản v1 tháng 10 ở ba thành phố
+      city: ["hanoi", "hcmc", "vn"],
       schemaVersions: [1, 2, 3, 4], // nội bộ hiệu chuẩn — dùng nội bộ không phải lý do đứng ngoài hợp đồng (2112-5)
+      // 2012-4 lần 6 (3): hai bản đầu của version 1 KHÔNG thuộc khuôn hiện hành
+      // (kinds không mang mẫu v2-, meta không có apiPath) — ghi rõ ngoài khuôn
+      // kèm lý do + khoảng ngày; bộ kiểm và ca đầu-cuối bỏ qua đúng khoảng này
+      ngoaiKhuon: { "1": { lyDo: "khuôn trước khuôn v2 — kinds khác, meta khác", tuNgay: "2026-10-18", denNgay: "2026-10-18" } },
       // kinds thật mang chuỗi v2- ở GIỮA (trước nó còn chữ) — khai là CHỨA,
       // không phải tiền tố (2012-4 lần 5 điểm 3); kiểm chặt: sau chuỗi phải còn loại
       kinds: { chua: ["v2-"] },
@@ -86,6 +105,15 @@ export const HOP_DONG = {
       kinds: ["post"],
       // đếm 100% từ 316.229 item post (32185 bản, 30 ngày):
       metaBatBuoc: { post: ["agent", "city", "group", "kev", "ts"] },
+      // 2012-4 lần 6 (1): trường bắt buộc xét THEO schemaVersion — version 1
+      // chưa có trường kev (đếm 100% trên 9.583 post của 3.025 bản v1: chỉ
+      // agent/city/group/ts); version 3 trở lên dùng khai thường ở trên
+      metaTheoVersion: { "1": { post: ["agent", "city", "group", "ts"] } },
+      // payload v1 chưa có bốn trường (đếm 100% 9.583 post v1: agent_id, group, text;
+      // bốn trường còn lại chỉ 99%); v3 trở lên đủ bảy trường như khai thường
+      payloadBatBuocTheoVersion: {
+        "1": { post: ["agent_id", "group", "text"] },
+      },
       payloadBatBuoc: { post: ["agent_id", "conversationId", "group", "media", "senderId", "senderName", "text"] },
       // LƯU Ý đã BÁO LL: sv6 còn 35 bản mang 17.223 item KHÔNG CÓ kind — ngoài
       // khai kinds; không khai kind cho chúng (đợi LL phán bổ sung hay bộ thu sửa).
@@ -167,7 +195,9 @@ export const HOP_DONG = {
       schemaVersions: [4, 8], // 8 hiện hành (DA29); snapshot 10/11 mang 4 — cùng hình dạng
       kinds: ["stock_table", "project_tree"],
       metaBatBuoc: {
-        stock_table: ["request", "endpoint", "rows", "projectLabel"],
+        // 2012-4 lần 6: đếm 100% theo version+mốc — bản v4 đầu tháng 11 chưa có
+        // nhãn dự án (mỗi mốc thêm trường), chỉ bốn trường này có mọi bản
+        stock_table: ["endpoint", "request", "rows"],
         project_tree: ["from"],
       },
       // (không khai một-trong-hai: bộ khai mở rộng chứa trọn bộ gốc — luật thừa,
@@ -238,10 +268,27 @@ export function khopKind(khai, kind) {
   return false;
 }
 
-/** Meta bắt buộc của một kind: khai "kind" riêng, khai "*" áp cho mọi kind. */
-export function metaBatBuocCua(khai, kind) {
+/** Meta bắt buộc của một kind — xét THEO schemaVersion nếu khai
+ *  metaTheoVersion (vd S03 v1 chưa có trường kev), không thì khai thường. */
+export function metaBatBuocCua(khai, kind, version) {
+  const tv = khai.metaTheoVersion?.[String(version)];
+  if (tv) {
+    if (tv[kind] !== undefined) return tv[kind];
+    if (tv["*"] !== undefined) return tv["*"];
+    return null;
+  }
   const b = khai.metaBatBuoc ?? {};
   if (b[kind] !== undefined) return b[kind];
   if (b["*"] !== undefined) return b["*"];
   return null; // không khai theo kind — meta tuỳ chọn (khuôn chung đã kiểm)
+}
+
+/** Bản (mốc finishedAt) có nằm ngoài khuôn khai rõ của (nguồn, version)?
+ *  Khuôn ngoaiKhuon ghi lý do + khoảng ngày — bộ kiểm và ca đầu-cuối bỏ qua. */
+export function ngoaiKhuon(khai, version, moc) {
+  const o = khai?.ngoaiKhuon?.[String(version)];
+  if (!o) return null;
+  const ngay = String(moc ?? "").slice(0, 10);
+  if (ngay >= o.tuNgay && ngay <= o.denNgay) return o.lyDo;
+  return null;
 }

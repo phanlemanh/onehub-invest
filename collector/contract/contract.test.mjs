@@ -16,7 +16,7 @@ import { join, basename } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
-import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khopKind } from "./hop-dong.mjs";
+import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khopKind, ngoaiKhuon } from "./hop-dong.mjs";
 import { kiemSnapshot, docBangTen } from "./kiem.mjs";
 
 const KHO_MAY_THU = process.env.ZK_SNAPSHOT_ROOT
@@ -272,7 +272,31 @@ for (const nguon of CAC_NGUON_DANG_THU) {
 
 // ---- (3) cấy lỗi vào bản chép fixture — bộ kiểm từ chối kèm tên trường ----
 
-const CAC_CA = CO_SNAP_10 ? [
+// 2012-4 lần 6 (5): bộ bản thu GIẢ nhỏ trong thư mục tạm (không chữ thật, chỉ
+// mã S0x) — ca cấy lỗi luôn chạy kể cả khi không có kho (CI chứng được)
+function dungFixtureS10() {
+  const goc = join(tmpdir(), `bt3-gia-${Math.random().toString(36).slice(2)}`);
+  const tam = join(goc, "vn__s10-bang-hang__gia-a");
+  mkdirSync(tam, { recursive: true });
+  const items = [{
+    source: "s10-bang-hang", sourceId: "ma-gia-1", kind: "stock_table",
+    fetchedAt: "2026-12-21T12:00:00.000Z", payload: { doi: 1 },
+    meta: { request: "yeu-cau-gia", endpoint: "/duong-dan-gia", rows: 1, projectLabel: "du-an-gia" },
+  }];
+  const zip = gzipSync(Buffer.from(JSON.stringify(items)));
+  const m = {
+    snapshotId: "vn__s10-bang-hang__gia-a", city: "vn", source: "s10-bang-hang",
+    startedAt: "2026-12-21T11:59:00.000Z", finishedAt: "2026-12-21T12:00:00.000Z",
+    schemaVersion: 4, counts: { items: 1 }, coverage: {},
+    files: [{ name: "items-0001.json.gz", sha256: bam(zip), bytes: zip.length }],
+  };
+  writeFileSync(join(tam, "items-0001.json.gz"), zip);
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify(m));
+  const don = () => rmSync(goc, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  return { tam, don, m, items, tepTen: "items-0001.json.gz" };
+}
+
+const CAC_CA = [
   ["thiếu trường bắt buộc 'sourceId' trên item đầu", (m, items) => {
     const i = structuredClone(items); delete i[0].sourceId; return { m, i };
   }, (out) => out.includes("'sourceId'")],
@@ -282,20 +306,26 @@ const CAC_CA = CO_SNAP_10 ? [
   ["schemaVersion lạ 99 (ngoài bảng hợp lệ)", (m, items) => {
     const mm = structuredClone(m); mm.schemaVersion = 99; return { m: mm, i: items };
   }, (out) => out.includes("schemaVersion")],
-] : [];
+  ["sha lệch: đổi bytes items không cập nhật checksum", (m, items) => {
+    const i = structuredClone(items); i[0].meta.rows = 999; return { m, i, giuSha: true };
+  }, (out) => out.includes("checksum")],
+];
 
 for (const [tenCa, sua, kyVong] of CAC_CA) {
-  test(`(3) cấy lỗi: ${tenCa} → bộ kiểm từ chối kèm tên trường (đỏ trước xanh sau)`, () => {
-    const { tam, don } = banChep(SNAP_10);
+  test(`(3) cấy lỗi trên bản thu giả: ${tenCa} → bộ kiểm từ chối kèm tên trường (đỏ trước xanh sau)`, () => {
+    const fx = dungFixtureS10();
+    const { tam, don } = { tam: fx.tam, don: fx.don };
     try {
-      const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
-      const items = JSON.parse(gunzipSync(readFileSync(join(tam, tepTen))).toString("utf8"));
-      const { m, i } = sua(docManifest(tam), items, tepTen);
+      // bản giả nguyên bản phải ĐẠT (đỏ trước xanh sau)
+      const kqGoc = kiemSnapshot(fx.tam, BANG_TEN ?? new Map());
+      assert.equal(kqGoc.thoat, 0, `bản giả nguyên bản phải đạt:\n${kqGoc.stdout.slice(0, 400)}`);
+      const { m, i, giuSha } = sua(fx.m, fx.items, fx.tepTen);
       const zip = gzipSync(Buffer.from(JSON.stringify(i)));
-      const shaMoi = bam(zip);
-      writeFileSync(join(tam, tepTen), zip);
-      const f = m.files.find((x) => x.name === tepTen);
-      f.sha256 = shaMoi; f.bytes = zip.length;
+      const f = m.files.find((x) => x.name === fx.tepTen);
+      // giuSha: ghi bytes mới nhưng GIỮ checksum cũ — checksum phải sai
+      f.sha256 = giuSha ? m.files.find((x) => x.name === fx.tepTen).sha256 : bam(zip);
+      f.bytes = zip.length;
+      writeFileSync(join(tam, fx.tepTen), zip);
       writeFileSync(join(tam, "manifest.json"), JSON.stringify(m));
       const kq = kiemSnapshot(tam, BANG_TEN ?? new Map());
       assert.notEqual(kq.thoat, 0, `lỗi đã cấy phải bị từ chối:\n${kq.stdout.slice(0, 400)}`);
@@ -459,3 +489,69 @@ for (const [nguon, kindMuon] of CA_CAY) {
     } finally { don(); }
   });
 }
+
+// ---- (3k) 2012-4 lần 6 (4): mỗi cặp thành phố × nguồn × schemaVersion mà bảng
+// khai hợp lệ — bản ĐẦU và bản CUỐI phải ĐẠT (chạy bộ kiểm trên bản thật)
+// In bảng từng cặp để XONG ghi số đạt/hỏng/bỏ qua.
+/** Khai hợp đồng của một cặp key "thành phố · nguồn-máy-kiểm · vN": khoá sNN
+ *  khớp thẳng, mã gộp tra bảng tên. */
+function timKhai(key) {
+  const phan = key.split(" · ");
+  const ten = phan[1];
+  const ma = maCuaTen(ten);
+  return ma ? HOP_DONG.nguon[ma] ?? null : null;
+}
+
+test("(3k) bản đầu và bản cuối của mọi cặp thành phố × nguồn × schemaVersion khai hợp lệ phải ĐẠT", { skip: skipKho }, () => {
+  const pairs = new Map();
+  for (const thanh of docKho()) {
+    const d = join(KHO_MAY_THU, thanh);
+    let ds = [];
+    try { ds = readdirSync(d); } catch { continue; }
+    for (const t of ds) {
+      const phan = t.split("__");
+      if (phan.length < 3 || phan[0] !== thanh) continue;
+      const duong = join(d, t);
+      const mp = join(duong, "manifest.json");
+      if (!existsSync(mp)) continue;
+      const m = JSON.parse(readFileSync(mp, "utf8"));
+      const ma = maCuaTen(phan[1]);
+      if (!ma || !(ma in HOP_DONG.nguon)) continue;
+      const khai = HOP_DONG.nguon[ma];
+      const khopCity = Array.isArray(khai.city) ? khai.city.includes(thanh) : khai.city === thanh;
+      if (!khopCity || !khai.schemaVersions.includes(m.schemaVersion)) continue;
+      const moc = m.finishedAt ?? m.startedAt ?? "";
+      if (ngoaiKhuon(khai, m.schemaVersion, moc)) continue; // khoảng ngoài khuôn khai rõ — bỏ qua
+      const key = `${thanh} · ${phan[1]} · v${m.schemaVersion}`;
+      if (!pairs.has(key)) pairs.set(key, []);
+      pairs.get(key).push({ duong, moc });
+    }
+  }
+  const bang = [];
+  const boQuaBanKhac = [];
+  for (const [key, cac] of [...pairs.entries()].sort()) {
+    cac.sort((a, b) => (a.moc < b.moc ? -1 : 1));
+    const chon = cac.length === 1 ? [cac[0]] : [cac[0], cac[cac.length - 1]];
+    for (const ch of chon) {
+      // bản máy-kiểm khác cùng mã sổ (kinds không khớp khai) không thuộc hợp đồng — bỏ qua đếm
+      const tep = readdirSync(ch.duong).find((x) => /^items-\d+\.json\.gz$/.test(x));
+      let thuocHopDong = true;
+      if (tep) {
+        const it = JSON.parse(gunzipSync(readFileSync(join(ch.duong, tep))).toString("utf8"));
+        const mang = Array.isArray(it) ? it : it.items;
+        const khaiCuaKey = timKhai(key);
+        if (khaiCuaKey && mang.length > 0 && !mang.some((x) => khopKind(khaiCuaKey, x.kind))) {
+          boQuaBanKhac.push(`${key} · ${ch.moc.slice(0, 16)}`);
+          continue;
+        }
+      }
+      const kq = kiemSnapshot(ch.duong, BANG_TEN ?? new Map());
+      bang.push({ key, moc: ch.moc.slice(0, 16), trangThai: kq.trangThai ?? "hong" });
+      assert.equal(kq.thoat, 0, `${key} — bản ${ch.moc.slice(0, 16)} phải ĐẠT:\n${kq.stdout.slice(0, 300)}`);
+      assert.equal(kq.trangThai, "dat", `${key} — bản ${ch.moc.slice(0, 16)} phải trạng thái ĐẠT`);
+    }
+  }
+  console.log(`  bảng ${bang.length} lượt kiểm trên ${pairs.size} cặp thành phố × nguồn × version:`);
+  for (const b of bang) console.log(`    ${b.key} · ${b.moc} · ${b.trangThai}`);
+  if (boQuaBanKhac.length) console.log(`    bỏ qua ${boQuaBanKhac.length} lượt (máy-kiểm khác cùng mã sổ, kinds không thuộc khai): ${boQuaBanKhac.join(", ")}`);
+});

@@ -21,7 +21,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { realpathSync } from "node:fs";
-import { HOP_DONG, khopKieu, khopKind, metaBatBuocCua, KHOA_SNN, KHOA_TRA_SO } from "./hop-dong.mjs";
+import { HOP_DONG, khopKieu, khopKind, metaBatBuocCua, ngoaiKhuon, KHOA_SNN, KHOA_TRA_SO } from "./hop-dong.mjs";
 
 const duong = process.argv[2];
 
@@ -92,7 +92,11 @@ function timKhongThu(ten, bangTen) {
   if (khongPhanDuoc) {
     const khongThu = timKhongThu(tenThuMucNguon, bangTen);
     const maSo = bangTen?.get(tenThuMucNguon ?? "") ?? null;
-    if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
+    const oKhuon = khai === null && maSo
+      ? ngoaiKhuon(HOP_DONG.nguon[maSo], manifest.schemaVersion, manifest.finishedAt ?? manifest.startedAt)
+      : null;
+    if (oKhuon) lyDoBoQua = `ngoài khuôn khai rõ (version ${manifest.schemaVersion}): ${oKhuon}`;
+    else if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
     else if (bangTen === null && !KHOA_SNN(tenThuMucNguon ?? "")) lyDoBoQua = "không nối được sổ nguồn";
     else if (maSo) lyDoBoQua = `nguồn ${maSo} ngoài bảng máy kiểm`;
     else lyDoBoQua = "nguồn ngoài sổ nguồn";
@@ -184,7 +188,9 @@ function timKhongThu(ten, bangTen) {
         }
       }
       // payload bắt buộc THEO KIND (2012-4 lần 4 điểm 2)
-      const payloadKhai = (khai.payloadBatBuoc?.[it.kind] ?? khai.payloadBatBuoc?.["*"]) ?? null;
+      // payload bắt buộc THEO KIND và THEO schemaVersion (S01 v1 chưa có trường giá)
+      const payloadKhai = (khai.payloadBatBuocTheoVersion?.[String(manifest.schemaVersion)]?.[it.kind]
+        ?? khai.payloadBatBuoc?.[it.kind] ?? khai.payloadBatBuoc?.["*"]) ?? null;
       if (payloadKhai) {
         const mangKhai = khai.payloadMang?.[it.kind] ?? [];
         for (const truong of payloadKhai) {
@@ -197,7 +203,7 @@ function timKhongThu(ten, bangTen) {
       }
       // 2012-4 lần 5 (1): khai metaBatBuoc rỗng [] KHÔNG có nghĩa «đạt luôn» —
       // khi kind khai metaMotTrongHai thì phải khớp ít nhất một bộ, bất kể [] hay không
-      const bang = metaBatBuocCua(khai, it.kind);
+      const bang = metaBatBuocCua(khai, it.kind, manifest.schemaVersion);
       const haiHai = khai.metaMotTrongHai?.[it.kind];
       const coKhai = (Array.isArray(bang) && bang.length > 0) || Array.isArray(haiHai);
       if (!coKhai) continue; // không khai gì — meta tuỳ chọn, khuôn chung đã kiểm
