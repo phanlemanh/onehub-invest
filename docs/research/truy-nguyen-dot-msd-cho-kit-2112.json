@@ -1,0 +1,2580 @@
+{
+ "moc_chot": "2026-12-21T08:22:00Z",
+ "mo_dot": "2026-12-20T13:43:00Z",
+ "kit": "delivery-loop 3.10.0",
+ "luu_y": "Nhóm là phán đoán theo một nguyên nhân chính; phút, mã thoát, giờ là số đo. sha null: bản ghi lượt không có.",
+ "tong_luot": 35,
+ "tong_phut": 3481.6,
+ "phut_theo_nhom": {
+  "that": {
+   "luot": 9,
+   "phut": 1422.3
+  },
+  "tran30": {
+   "luot": 7,
+   "phut": 534.2
+  },
+  "loi_kho": {
+   "luot": 5,
+   "phut": 618.9
+  },
+  "tran90": {
+   "luot": 5,
+   "phut": 615.4
+  },
+  "khoi_lai": {
+   "luot": 6,
+   "phut": 5.1
+  },
+  "giet_nham": {
+   "luot": 3,
+   "phut": 285.7
+  }
+ },
+ "phut_theo_hang": {
+  "HT68": {
+   "bat_dau": "12-20T15:17",
+   "tong": 1024.8,
+   "cham_that": 198.8,
+   "cham_phi": 544.5,
+   "dang_cham": 74.2,
+   "cho_khe": 20.5,
+   "cho_nguoi": 115.2,
+   "con": 71.6
+  },
+  "NG5": {
+   "bat_dau": "12-20T15:17",
+   "tong": 1024.8,
+   "cham_that": 319.6,
+   "cham_phi": 200.2,
+   "dang_cham": 0,
+   "cho_khe": 233.1,
+   "cho_nguoi": 93.3,
+   "con": 178.6
+  },
+  "GT6": {
+   "bat_dau": "12-20T15:17",
+   "tong": 1024.8,
+   "cham_that": 435.6,
+   "cham_phi": 1.7,
+   "dang_cham": 82.8,
+   "cho_khe": 28.5,
+   "cho_nguoi": 432.1,
+   "con": 44.1
+  },
+  "HT27": {
+   "bat_dau": "12-20T15:17",
+   "tong": 1024.8,
+   "cham_that": 0,
+   "cham_phi": 551.6,
+   "dang_cham": 81.3,
+   "cho_khe": 261.5,
+   "cho_nguoi": 0,
+   "con": 130.4
+  },
+  "NK2": {
+   "bat_dau": "12-20T15:40",
+   "tong": 1001.6,
+   "cham_that": 0,
+   "cham_phi": 478.9,
+   "dang_cham": 100.8,
+   "cho_khe": 93.8,
+   "cho_nguoi": 50.5,
+   "con": 277.6
+  },
+  "DO2": {
+   "bat_dau": "12-20T16:20",
+   "tong": 961.2,
+   "cham_that": 156.6,
+   "cham_phi": 89.4,
+   "dang_cham": 0,
+   "cho_khe": 129.3,
+   "cho_nguoi": 414.6,
+   "con": 171.3
+  },
+  "BT9": {
+   "bat_dau": "12-20T16:20",
+   "tong": 961.2,
+   "cham_that": 311.8,
+   "cham_phi": 192.7,
+   "dang_cham": 82,
+   "cho_khe": 140.7,
+   "cho_nguoi": 0,
+   "con": 234
+  }
+ },
+ "luot": [
+  {
+   "hang": "HT68",
+   "round": 1,
+   "bat_dau": "2026-12-20T15:38:37.398Z",
+   "ket_thuc": "2026-12-20T16:36:55.489Z",
+   "phut": 58.3,
+   "ket_cuc": "REJECT",
+   "sha": "e3c0fc147c487c8e321681bd4729776c6c3e2658",
+   "nhom": "that",
+   "nguyen_nhan": "AC-2 dùng now() trong thước (lỗi có từ trước), app_ui",
+   "suite": {
+    "agent": {
+     "phut": [
+      7.7
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.4
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      20.8
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.1
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.1
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.5
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      15.3
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "GT6",
+   "round": 1,
+   "bat_dau": "2026-12-20T15:48:57.225Z",
+   "ket_thuc": "2026-12-20T18:54:56.758Z",
+   "phut": 186,
+   "ket_cuc": "REJECT",
+   "sha": "870745351e16dcf5d02478c37be1ad6fd48dad73",
+   "nhom": "that",
+   "nguyen_nhan": "phép đo E1, E8, E9 của hàng; kèm bản chép DB M5 cũ",
+   "suite": {
+    "agent": {
+     "phut": [
+      6
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.7
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      10.9
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      70.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_a": {
+     "phut": [
+      11.3
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.3
+     ],
+     "ma_thoat": 1
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": 1,
+   "bat_dau": "2026-12-20T16:06:30.582Z",
+   "ket_thuc": "2026-12-20T17:11:26.780Z",
+   "phut": 64.9,
+   "ket_cuc": "BLOCKED",
+   "sha": "639472662efe507659d09ce2b1216ff727ea1c03",
+   "nhom": "tran30",
+   "nguyen_nhan": "trần 30 phút; kèm bản chép DB M5 cũ",
+   "suite": {
+    "agent": {
+     "phut": [
+      5.9
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      9.8
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      0.9
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.3
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      31.5
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "NK2",
+   "round": 1,
+   "bat_dau": "2026-12-20T16:36:59.339Z",
+   "ket_thuc": "2026-12-20T17:48:12.027Z",
+   "phut": 71.2,
+   "ket_cuc": "BLOCKED",
+   "sha": "25d543d1e3da0e16d0446afc9ed4750b30a09277",
+   "nhom": "tran30",
+   "nguyen_nhan": "trần 30 phút; kèm E13 và ba suite đỏ thật",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.3
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.7
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      11.2
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.8
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.3
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_that": {
+     "phut": [
+      30.4
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 2,
+   "bat_dau": "2026-12-20T16:42:57.027Z",
+   "ket_thuc": "2026-12-20T18:01:47.823Z",
+   "phut": 78.8,
+   "ket_cuc": "BLOCKED",
+   "sha": "4cdc107cd3af65a37140c4858a390f8eb44973c6",
+   "nhom": "tran30",
+   "nguyen_nhan": "pipeline_that chạm trần mặc định 30 phút",
+   "suite": {
+    "agent": {
+     "phut": [
+      8.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.4
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      16.7
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.1
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.1
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.6
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      28
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "NK2",
+   "round": 2,
+   "bat_dau": "2026-12-20T18:00:17.821Z",
+   "ket_thuc": "2026-12-20T20:05:03.560Z",
+   "phut": 124.8,
+   "ket_cuc": "REJECT",
+   "sha": "c13ff40dc51c90d9c7ca82bd4ac9a3317ba8f6d5",
+   "nhom": "loi_kho",
+   "nguyen_nhan": "bản chép DB trên M5 cũ (13/12)",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.2
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      11.8
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      12.4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      73.2
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 3,
+   "bat_dau": "2026-12-20T18:06:03.400Z",
+   "ket_thuc": "2026-12-20T19:08:12.652Z",
+   "phut": 62.2,
+   "ket_cuc": "BLOCKED",
+   "sha": "50f08098ddb74fb797d72576f65bfbc86a15b7b4",
+   "nhom": "tran30",
+   "nguyen_nhan": "pipeline_that chạm trần 30 phút trên nhánh chưa có PR 810; kèm một phép đo của hàng sai",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.4
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      11.3
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      0.9
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      25
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "NG5",
+   "round": 1,
+   "bat_dau": "2026-12-20T18:06:41.997Z",
+   "ket_thuc": "2026-12-20T19:14:23.682Z",
+   "phut": 67.7,
+   "ket_cuc": "BLOCKED",
+   "sha": "7da3f29c28cb344678f1fe916a590d1667639988",
+   "nhom": "tran30",
+   "nguyen_nhan": "trần 30 phút; kèm đỏ thật agent, app_ui, pipeline_a, pipeline_b",
+   "suite": {
+    "agent": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 1
+    },
+    "app": {
+     "phut": [
+      0.4
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      16.5
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.2,
+      0.5
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.4
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      3.9
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_that": {
+     "phut": [
+      28.4
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 3,
+   "bat_dau": "2026-12-20T19:13:23.662Z",
+   "ket_thuc": "2026-12-20T21:29:46.314Z",
+   "phut": 136.4,
+   "ket_cuc": "BLOCKED",
+   "sha": "f02bfdef2a21439465f791c5056389c4896947a0",
+   "nhom": "tran90",
+   "nguyen_nhan": "pipeline_that chạm trần 90 phút của kho",
+   "suite": {
+    "agent": {
+     "phut": [
+      5.9
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.4
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      12.6
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.7
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      90.3
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": 1,
+   "bat_dau": "2026-12-20T19:23:49.462Z",
+   "ket_thuc": "2026-12-20T21:34:17.493Z",
+   "phut": 130.5,
+   "ket_cuc": "BLOCKED",
+   "sha": "f35910e50ec0f5c8a6e96a11fd9f85b097a6a59f",
+   "nhom": "tran90",
+   "nguyen_nhan": "trần 90 phút; kèm app_ui treo",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.4
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      14
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.7
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      90.3
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": null,
+   "bat_dau": "2026-12-20T19:30:02.686Z",
+   "ket_thuc": "2026-12-20T19:30:54.320Z",
+   "phut": 0.9,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "843e3ca3c152c6c4e3620ef8d06a2cfa9f2e45b5",
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "đổi khe s4 sang phu",
+   "suite": {
+    "agent": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": 1,
+   "bat_dau": "2026-12-20T19:33:00.463Z",
+   "ket_thuc": "2026-12-20T21:13:01.569Z",
+   "phut": 100,
+   "ket_cuc": "BLOCKED",
+   "sha": "843e3ca3c152c6c4e3620ef8d06a2cfa9f2e45b5",
+   "nhom": "tran30",
+   "nguyen_nhan": "trần 30 phút",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.7
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      13.3
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.5
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      31.4
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "NG5",
+   "round": null,
+   "bat_dau": "2026-12-20T19:33:36.711Z",
+   "ket_thuc": "2026-12-20T21:45:32.059Z",
+   "phut": 131.9,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "8461cb17dbe6bc850f53fe4ad482efb0683bee16",
+   "nhom": "tran90",
+   "nguyen_nhan": "trần 90 phút, phiên dừng lượt",
+   "suite": {
+    "agent": {
+     "phut": [
+      9.1
+     ],
+     "ma_thoat": null
+    },
+    "app": {
+     "phut": [
+      1.1
+     ],
+     "ma_thoat": null
+    },
+    "app_ui": {
+     "phut": [
+      14.8
+     ],
+     "ma_thoat": null
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.1
+     ],
+     "ma_thoat": null
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": null
+    },
+    "dc1": {
+     "phut": [
+      1.2
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.8
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      90.3
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "NK2",
+   "round": null,
+   "bat_dau": "2026-12-20T20:10:24.989Z",
+   "ket_thuc": "2026-12-20T22:16:07.688Z",
+   "phut": 125.7,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "7fcca386758f93bb4a05c03c6d064e8085df4a3a",
+   "nhom": "tran90",
+   "nguyen_nhan": "trần 90 phút, phiên dừng lượt",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.3
+     ],
+     "ma_thoat": null
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": null
+    },
+    "app_ui": {
+     "phut": [
+      13.2
+     ],
+     "ma_thoat": null
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": null
+    },
+    "portal_static": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.2
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      90.3
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": null,
+   "bat_dau": "2026-12-20T21:16:19.376Z",
+   "ket_thuc": "2026-12-20T22:47:11.534Z",
+   "phut": 90.9,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "6337d79dd48374b000b7e9e7ff5fab7e6cd6598d",
+   "nhom": "tran90",
+   "nguyen_nhan": "E11 chạm trần 90 phút",
+   "suite": {
+    "agent": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      90.3
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 3,
+   "bat_dau": "2026-12-20T21:47:04.123Z",
+   "ket_thuc": "2026-12-21T00:07:33.139Z",
+   "phut": 140.5,
+   "ket_cuc": "REJECT",
+   "sha": "0788c675c9a28bf4e33fbe093a26e57f31bce577",
+   "nhom": "that",
+   "nguyen_nhan": "số 24 giờ tính theo mốc, lỗi thật",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.3
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.2
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.8
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      95.2
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": 1,
+   "bat_dau": "2026-12-20T21:47:19.418Z",
+   "ket_thuc": "2026-12-21T00:01:58.461Z",
+   "phut": 134.7,
+   "ket_cuc": "REJECT",
+   "sha": "cad7b4d484767fcf47d8d538c04c1ff70ec2c267",
+   "nhom": "loi_kho",
+   "nguyen_nhan": "pipeline_a: ci-db-init đụng vai toàn cụm",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.3
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      9.9
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      95.1
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "NG5",
+   "round": 2,
+   "bat_dau": "2026-12-20T21:48:00.194Z",
+   "ket_thuc": "2026-12-21T00:26:34.514Z",
+   "phut": 158.6,
+   "ket_cuc": "REJECT",
+   "sha": "67ed28caf09de9054be694572532c56fb45d4315",
+   "nhom": "that",
+   "nguyen_nhan": "test của hàng và rào AC-9",
+   "suite": {
+    "agent": {
+     "phut": [
+      7
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.1
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.4,
+      0.8
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_that": {
+     "phut": [
+      113.5
+     ],
+     "ma_thoat": 1
+    }
+   }
+  },
+  {
+   "hang": "NK2",
+   "round": 3,
+   "bat_dau": "2026-12-20T22:18:36.635Z",
+   "ket_thuc": "2026-12-21T00:36:55.143Z",
+   "phut": 138.3,
+   "ket_cuc": "REJECT",
+   "sha": "76c3659112a284e74eb074d0ee5ea96c27e6b4f2",
+   "nhom": "loi_kho",
+   "nguyen_nhan": "app_ui SD-AC-6 treo khoá",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.6
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      13.6
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.4
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.2
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      94.3
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": 1,
+   "bat_dau": "2026-12-20T22:49:12.565Z",
+   "ket_thuc": "2026-12-21T01:41:18.822Z",
+   "phut": 172.1,
+   "ket_cuc": "REJECT",
+   "sha": "3de14d70d3dfbbced94b9a35f765a30351e0fa9a",
+   "nhom": "that",
+   "nguyen_nhan": "E8, AC-5; kèm app_ui treo",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.4
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.4
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.2
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      92.3
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_a": {
+     "phut": [
+      13.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.4
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "GT6",
+   "round": 2,
+   "bat_dau": "2026-12-21T00:09:44.648Z",
+   "ket_thuc": "2026-12-21T04:19:21.803Z",
+   "phut": 249.6,
+   "ket_cuc": "REJECT",
+   "sha": "86dad71183dcd878f22e6c467f70984aa43a4cd7",
+   "nhom": "that",
+   "nguyen_nhan": "số nền, E9, test của hàng; kèm app_ui treo",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.6
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      13.9
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.5
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      94.7
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_a": {
+     "phut": [
+      11.4
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.2
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "DO2",
+   "round": 1,
+   "bat_dau": "2026-12-21T00:23:26.217Z",
+   "ket_thuc": "2026-12-21T01:52:52.187Z",
+   "phut": 89.4,
+   "ket_cuc": "BLOCKED",
+   "sha": "a0cfc5051de954026f324a2a16b278f2add534f1",
+   "nhom": "tran30",
+   "nguyen_nhan": "trần 30 phút; kèm E3, E11, pipeline_a đỏ thật",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.3
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      12.1
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      42.1
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": null,
+   "bat_dau": "2026-12-21T00:30:46.663Z",
+   "ket_thuc": "2026-12-21T01:50:46.452Z",
+   "phut": 80,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "f3c2d8cacc58eb6ddbe15000ea1cbbe49d7f1f19",
+   "nhom": "loi_kho",
+   "nguyen_nhan": "app_ui SL1-AC-8 treo",
+   "suite": {
+    "agent": {
+     "phut": [
+      7.6
+     ],
+     "ma_thoat": null
+    },
+    "app": {
+     "phut": [
+      0.4
+     ],
+     "ma_thoat": null
+    },
+    "app_ui": {
+     "phut": [
+      17.6
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      12.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_b": {
+     "phut": [
+      4.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 4,
+   "bat_dau": "2026-12-21T00:40:44.001Z",
+   "ket_thuc": "2026-12-21T02:46:11.781Z",
+   "phut": 125.5,
+   "ket_cuc": "BLOCKED",
+   "sha": "4519c96a7d9e96003f0bfc772bb9812216f1a470",
+   "nhom": "giet_nham",
+   "nguyen_nhan": "phiên khác kill nhầm tiến trình ở phút 79",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.8
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      13.2
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      80.1
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": null,
+   "bat_dau": "2026-12-21T01:49:21.484Z",
+   "ket_thuc": "2026-12-21T01:50:22.389Z",
+   "phut": 1,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "1b698b6bd8d633b5c4857ee84cba6402cbaa65c9",
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "giám sát bảo dừng",
+   "suite": {
+    "pipeline_that": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "NG5",
+   "round": null,
+   "bat_dau": "2026-12-21T01:53:42.482Z",
+   "ket_thuc": "2026-12-21T01:54:07.157Z",
+   "phut": 0.4,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "f60a46b2d32a0ab919b6277f1c4c0cc679e772c2",
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "giám sát bảo khoan",
+   "suite": {
+    "agent": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "BT9",
+   "round": 2,
+   "bat_dau": "2026-12-21T02:38:34.181Z",
+   "ket_thuc": "2026-12-21T04:58:07.331Z",
+   "phut": 139.6,
+   "ket_cuc": "PENDING-JUDGMENT",
+   "sha": "49f4fd69c2c7f4ba1436f36bee1ef7537a04960b",
+   "nhom": "that",
+   "nguyen_nhan": "đạt; sau đó CI đỏ CKNG-1",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.7
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.2
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.2
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_that": {
+     "phut": [
+      96.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_a": {
+     "phut": [
+      11.7
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.5
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "NG5",
+   "round": 3,
+   "bat_dau": "2026-12-21T02:38:43.866Z",
+   "ket_thuc": "2026-12-21T05:19:43.890Z",
+   "phut": 161,
+   "ket_cuc": "PENDING-JUDGMENT",
+   "sha": "6891405a6056ecbddc05367b10609fc79044e725",
+   "nhom": "that",
+   "nguyen_nhan": "đạt",
+   "suite": {
+    "agent": {
+     "phut": [
+      8.2
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      19.6
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3,
+      0.6
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      12
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      3.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      109
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": null,
+   "bat_dau": "2026-12-21T02:50:03.003Z",
+   "ket_thuc": "2026-12-21T02:50:46.732Z",
+   "phut": 0.7,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": null,
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "tự dừng để đổi tham số chay_rieng",
+   "suite": {
+    "agent": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "DO2",
+   "round": 2,
+   "bat_dau": "2026-12-21T02:50:41.519Z",
+   "ket_thuc": "2026-12-21T05:27:15.457Z",
+   "phut": 156.6,
+   "ket_cuc": "REJECT",
+   "sha": "06338e3c9cd237505dea4a8bd85aed018fe631ef",
+   "nhom": "that",
+   "nguyen_nhan": "lỗi của hàng",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      18
+     ],
+     "ma_thoat": 1
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.3
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      11.9
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      106.1
+     ],
+     "ma_thoat": 0
+    }
+   }
+  },
+  {
+   "hang": "HT68",
+   "round": 4,
+   "bat_dau": "2026-12-21T02:53:10.489Z",
+   "ket_thuc": "2026-12-21T05:14:14.271Z",
+   "phut": 141.1,
+   "ket_cuc": "REJECT",
+   "sha": "44f27b29d70dbcddb8249a9dc2ba8d123ff8a817",
+   "nhom": "loi_kho",
+   "nguyen_nhan": "ci-db-init đụng vai toàn cụm, trần 120 giây của SLT-DC-10",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.5
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.8
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.2
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      9.9
+     ],
+     "ma_thoat": 1
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      96.4
+     ],
+     "ma_thoat": 1
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": 2,
+   "bat_dau": "2026-12-21T04:27:02.075Z",
+   "ket_thuc": "2026-12-21T06:48:17.518Z",
+   "phut": 141.3,
+   "ket_cuc": "BLOCKED",
+   "sha": "301e6f7a71dc6dd49cce67ea730644f48e3fc3bf",
+   "nhom": "giet_nham",
+   "nguyen_nhan": "pkill của tác tử chấm NK2 giết vỏ bọc lệnh; suite thật 37/37 xanh",
+   "suite": {
+    "agent": {
+     "phut": [
+      6.9
+     ],
+     "ma_thoat": 0
+    },
+    "app": {
+     "phut": [
+      0.6
+     ],
+     "ma_thoat": 0
+    },
+    "app_ui": {
+     "phut": [
+      15.1
+     ],
+     "ma_thoat": 0
+    },
+    "ui_lint_rules": {
+     "phut": [
+      0.3
+     ],
+     "ma_thoat": 0
+    },
+    "portal_static": {
+     "phut": [
+      0.2
+     ],
+     "ma_thoat": 0
+    },
+    "dc1": {
+     "phut": [
+      1.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      10.5
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_b": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": 0
+    },
+    "pipeline_that": {
+     "phut": [
+      100.2
+     ],
+     "ma_thoat": "cr"
+    }
+   }
+  },
+  {
+   "hang": "NK2",
+   "round": null,
+   "bat_dau": "2026-12-21T06:20:15.841Z",
+   "ket_thuc": "2026-12-21T06:39:12.011Z",
+   "phut": 18.9,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "4952a91b267d57c2701072563c7db5d531cd332e",
+   "nhom": "giet_nham",
+   "nguyen_nhan": "pkill của chính tác tử chấm lượt này giết suite, lượt phải dừng",
+   "suite": {
+    "agent": {
+     "phut": [
+      4.1
+     ],
+     "ma_thoat": null
+    },
+    "app": {
+     "phut": [
+      0.5
+     ],
+     "ma_thoat": null
+    },
+    "app_ui": {
+     "phut": [
+      14.1
+     ],
+     "ma_thoat": null
+    },
+    "pipeline_a": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "GT6",
+   "round": null,
+   "bat_dau": "2026-12-21T06:56:03.785Z",
+   "ket_thuc": "2026-12-21T06:57:44.637Z",
+   "phut": 1.7,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": null,
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "dừng để lấy bản nới trần",
+   "suite": {
+    "pipeline_that": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  },
+  {
+   "hang": "HT27",
+   "round": null,
+   "bat_dau": "2026-12-21T06:57:18.628Z",
+   "ket_thuc": "2026-12-21T06:57:42.469Z",
+   "phut": 0.4,
+   "ket_cuc": "dừng giữa chừng",
+   "sha": "7a888752d90eaa33db2d83b14868c5a162e277fd",
+   "nhom": "khoi_lai",
+   "nguyen_nhan": "dừng để lấy bản nới trần",
+   "suite": {
+    "agent": {
+     "phut": [
+      null
+     ],
+     "ma_thoat": null
+    }
+   }
+  }
+ ],
+ "dang_chay_luc_chot": [
+  {
+   "hang": "HT68",
+   "tu": "07:07:48",
+   "khe": "s4"
+  },
+  {
+   "hang": "GT6",
+   "tu": "06:59:11",
+   "khe": "phu-3"
+  },
+  {
+   "hang": "HT27",
+   "tu": "07:00:42",
+   "khe": "phu"
+  },
+  {
+   "hang": "NK2",
+   "tu": "06:41:14",
+   "khe": "phu-4"
+  },
+  {
+   "hang": "BT9 ghim lại",
+   "tu": "khoảng 07:00",
+   "khe": "phu-2"
+  }
+ ],
+ "khe": {
+  "s4": {
+   "mo": 1024.9,
+   "giu": 1000.3,
+   "pct_giu": 98,
+   "co_luot": 811.8,
+   "giu_khong_luot": 188.5,
+   "trong": 24.6,
+   "trong_co_don_hop_le": 3.2,
+   "trong_co_don_bat_ky": 3.2,
+   "so_lan_cap": 10
+  },
+  "phu": {
+   "mo": 1020.1,
+   "giu": 996.8,
+   "pct_giu": 98,
+   "co_luot": 956.4,
+   "giu_khong_luot": 40.3,
+   "trong": 23.3,
+   "trong_co_don_hop_le": 0.3,
+   "trong_co_don_bat_ky": 15.5,
+   "so_lan_cap": 7
+  },
+  "phu-2": {
+   "mo": 997.8,
+   "giu": 922.8,
+   "pct_giu": 92,
+   "co_luot": 874.8,
+   "giu_khong_luot": 48,
+   "trong": 75,
+   "trong_co_don_hop_le": 0.4,
+   "trong_co_don_bat_ky": 42.9,
+   "so_lan_cap": 10
+  },
+  "phu-3": {
+   "mo": 968.5,
+   "giu": 909.8,
+   "pct_giu": 94,
+   "co_luot": 805.2,
+   "giu_khong_luot": 104.7,
+   "trong": 58.6,
+   "trong_co_don_hop_le": 0.5,
+   "trong_co_don_bat_ky": 26,
+   "so_lan_cap": 9
+  },
+  "phu-4": {
+   "mo": 957.7,
+   "giu": 928.6,
+   "pct_giu": 97,
+   "co_luot": 872.3,
+   "giu_khong_luot": 56.3,
+   "trong": 29.1,
+   "trong_co_don_hop_le": 0.4,
+   "trong_co_don_bat_ky": 19.5,
+   "so_lan_cap": 7
+  }
+ },
+ "don_xin_khoa": [
+  {
+   "day": "LL",
+   "xin": "2026-12-20T15:21:54.000Z",
+   "cap": "2026-12-20T15:21:55.407Z",
+   "khe": "phu",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-20T15:31:28.000Z",
+   "cap": "2026-12-20T15:31:30.609Z",
+   "khe": "s4",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-20T15:40:22.000Z",
+   "cap": "2026-12-20T15:40:25.710Z",
+   "khe": "phu",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P2",
+   "xin": "2026-12-20T15:44:07.000Z",
+   "cap": "2026-12-20T15:44:10.772Z",
+   "khe": "phu-2",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "U1",
+   "xin": "2026-12-20T15:45:12.000Z",
+   "cap": "2026-12-20T15:47:10.859Z",
+   "khe": "phu",
+   "phut_cho": 2,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-20T15:47:44.000Z",
+   "cap": "2026-12-20T16:02:21.084Z",
+   "khe": "phu-2",
+   "phut_cho": 14.6,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-20T16:07:44.000Z",
+   "cap": "2026-12-20T16:13:31.110Z",
+   "khe": "phu-3",
+   "phut_cho": 5.8,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P2",
+   "xin": "2026-12-20T16:21:49.000Z",
+   "cap": "2026-12-20T16:24:16.358Z",
+   "khe": "phu-4",
+   "phut_cho": 2.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P4",
+   "xin": "2026-12-20T16:22:56.000Z",
+   "cap": "2026-12-20T16:47:26.640Z",
+   "khe": "phu-3",
+   "phut_cho": 24.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-20T16:40:55.000Z",
+   "cap": "2026-12-20T16:40:56.491Z",
+   "khe": "s4",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-20T16:47:50.000Z",
+   "cap": "2026-12-20T18:02:48.985Z",
+   "khe": "s4",
+   "phut_cho": 75,
+   "chi_may_chinh": true
+  },
+  {
+   "day": "P5",
+   "xin": "2026-12-20T16:52:24.000Z",
+   "cap": "2026-12-20T17:09:02.169Z",
+   "khe": "phu-3",
+   "phut_cho": 16.6,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-20T17:15:13.000Z",
+   "cap": "2026-12-20T17:15:17.188Z",
+   "khe": "phu-2",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-20T17:15:56.000Z",
+   "cap": "2026-12-20T19:21:19.543Z",
+   "khe": "phu-3",
+   "phut_cho": 125.4,
+   "chi_may_chinh": true
+  },
+  {
+   "day": "P5",
+   "xin": "2026-12-20T17:15:20.000Z",
+   "cap": "2026-12-20T19:19:05.277Z",
+   "khe": "s4",
+   "phut_cho": 123.8,
+   "chi_may_chinh": true
+  },
+  {
+   "day": "P2",
+   "xin": "2026-12-20T17:58:02.000Z",
+   "cap": "2026-12-20T17:58:02.978Z",
+   "khe": "phu-2",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-20T18:02:46.000Z",
+   "cap": "2026-12-20T18:02:49.002Z",
+   "khe": "phu-4",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-20T19:10:42.000Z",
+   "cap": "2026-12-20T19:10:44.311Z",
+   "khe": "phu",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-20T19:29:50.000Z",
+   "cap": "2026-12-20T19:29:54.681Z",
+   "khe": "phu-4",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-20T19:30:19.000Z",
+   "cap": "2026-12-20T19:31:10.567Z",
+   "khe": "s4",
+   "phut_cho": 0.9,
+   "chi_may_chinh": true
+  },
+  {
+   "day": "P5",
+   "xin": "2026-12-20T19:31:05.000Z",
+   "cap": "2026-12-20T19:31:10.579Z",
+   "khe": "phu-4",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P2",
+   "xin": "2026-12-20T20:08:05.000Z",
+   "cap": "2026-12-20T20:08:10.449Z",
+   "khe": "phu-2",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-20T21:45:25.000Z",
+   "cap": "2026-12-20T21:45:27.230Z",
+   "khe": "phu-3",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "U1",
+   "xin": "2026-12-20T23:42:06.000Z",
+   "cap": "2026-12-21T00:08:34.879Z",
+   "khe": "phu",
+   "phut_cho": 26.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P4",
+   "xin": "2026-12-21T00:07:05.000Z",
+   "cap": "2026-12-21T00:13:55.005Z",
+   "khe": "phu-3",
+   "phut_cho": 6.8,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-21T00:14:21.000Z",
+   "cap": "2026-12-21T00:28:36.234Z",
+   "khe": "s4",
+   "phut_cho": 14.3,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-21T00:27:52.000Z",
+   "cap": "2026-12-21T00:37:55.447Z",
+   "khe": "phu-2",
+   "phut_cho": 10.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-21T00:29:25.000Z",
+   "cap": "2026-12-21T01:51:36.845Z",
+   "khe": "s4",
+   "phut_cho": 82.2,
+   "chi_may_chinh": true
+  },
+  {
+   "day": "FX",
+   "xin": "2026-12-21T01:50:02.000Z",
+   "cap": "2026-12-21T01:51:56.837Z",
+   "khe": "phu-4",
+   "phut_cho": 1.9,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P5",
+   "xin": "2026-12-21T02:36:47.000Z",
+   "cap": "2026-12-21T02:36:47.968Z",
+   "khe": "phu-4",
+   "phut_cho": 0,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-21T02:37:11.000Z",
+   "cap": "2026-12-21T04:24:24.944Z",
+   "khe": "phu",
+   "phut_cho": 107.2,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P2",
+   "xin": "2026-12-21T03:28:35.000Z",
+   "cap": "2026-12-21T04:59:40.695Z",
+   "khe": "phu-4",
+   "phut_cho": 91.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "U1",
+   "xin": "2026-12-21T04:25:44.000Z",
+   "cap": "2026-12-21T05:15:11.023Z",
+   "khe": "phu-2",
+   "phut_cho": 49.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-21T05:17:27.000Z",
+   "cap": "2026-12-21T05:25:11.206Z",
+   "khe": "phu-3",
+   "phut_cho": 7.7,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P4",
+   "xin": "2026-12-21T05:34:49.000Z",
+   "cap": "2026-12-21T05:58:21.900Z",
+   "khe": "phu-3",
+   "phut_cho": 23.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P5",
+   "xin": "2026-12-21T06:40:01.000Z",
+   "cap": "2026-12-21T06:40:12.759Z",
+   "khe": "phu-2",
+   "phut_cho": 0.2,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "U1",
+   "xin": "2026-12-21T06:55:16.000Z",
+   "cap": "2026-12-21T06:55:23.056Z",
+   "khe": "phu-3",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P1",
+   "xin": "2026-12-21T06:54:50.000Z",
+   "cap": "2026-12-21T06:54:53.062Z",
+   "khe": "phu",
+   "phut_cho": 0.1,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "LL",
+   "xin": "2026-12-21T06:56:19.000Z",
+   "cap": "2026-12-21T07:06:29.116Z",
+   "khe": "s4",
+   "phut_cho": 10.2,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "P4",
+   "xin": "2026-12-21T07:07:32.000Z",
+   "cap": null,
+   "khe": null,
+   "phut_cho": 74.5,
+   "chi_may_chinh": false
+  },
+  {
+   "day": "N1",
+   "xin": "2026-12-21T07:12:48.000Z",
+   "cap": null,
+   "khe": null,
+   "phut_cho": 69.2,
+   "chi_may_chinh": false
+  }
+ ],
+ "suite_chay_lai": {
+  "agent": {
+   "lan": 28,
+   "phut": 181.39999999999995,
+   "thua": 2,
+   "phutThua": 13.899999999999999,
+   "xanhtruoc": 19
+  },
+  "app": {
+   "lan": 28,
+   "phut": 15.2,
+   "thua": 6,
+   "phutThua": 2.8,
+   "xanhtruoc": 21
+  },
+  "app_ui": {
+   "lan": 28,
+   "phut": 412.00000000000006,
+   "thua": 2,
+   "phutThua": 32.8,
+   "xanhtruoc": 8
+  },
+  "ui_lint_rules": {
+   "lan": 26,
+   "phut": 5.6000000000000005,
+   "thua": 8,
+   "phutThua": 1.4999999999999998,
+   "xanhtruoc": 19
+  },
+  "portal_static": {
+   "lan": 25,
+   "phut": 5.100000000000002,
+   "thua": 8,
+   "phutThua": 1.7,
+   "xanhtruoc": 18
+  },
+  "pipeline_a": {
+   "lan": 27,
+   "phut": 310.8,
+   "thua": 4,
+   "phutThua": 46.4,
+   "xanhtruoc": 14
+  },
+  "pipeline_b": {
+   "lan": 27,
+   "phut": 111.9,
+   "thua": 4,
+   "phutThua": 17.099999999999998,
+   "xanhtruoc": 15
+  },
+  "pipeline_that": {
+   "lan": 27,
+   "phut": 1986.3999999999999,
+   "thua": 3,
+   "phutThua": 279.3,
+   "xanhtruoc": 11
+  }
+ },
+ "su_kien_theo_loai": {
+  "mo-dot": 1,
+  "pha": 1,
+  "chay": 2,
+  "hang-ke": 26,
+  "doi-ke-hoach": 31,
+  "cap": 44,
+  "yeu-cau": 45,
+  "trung-tep": 13,
+  "bo-fetch": 9,
+  "may-phu-xong": 298,
+  "nha": 39,
+  "gia-han": 42,
+  "dung-quyen": 8,
+  "gop": 12,
+  "thieu-cho": 31,
+  "loi-nhip": 2,
+  "khoa-khong-nhip": 2,
+  "cho-nguoi": 8,
+  "hoi-chu-kho": 4,
+  "may-phu-dung": 9,
+  "rut": 2,
+  "may-phu-hong": 1
+ },
+ "giam_sat": {
+  "SendMessage": 160,
+  "Bash": 496,
+  "Monitor_dat": 34,
+  "Monitor_het_han": 28,
+  "danh_thuc_30_phut": 34,
+  "don_gia_han": {
+   "tong": 30,
+   "may_tu_duyet": 6,
+   "giam_sat_xu": 24
+  }
+ }
+}

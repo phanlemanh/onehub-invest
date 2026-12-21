@@ -1,0 +1,441 @@
+# Truy nguyên đợt MSD: thời gian mất vào đâu, và kit cần sửa gì
+
+Đợt Delivery Loop `msd-nam-vong`, kit 3.10.0, mở 20/12/2026 13:43Z. **Số chốt lúc 21/12/2026 08:22Z; đợt khi đó vẫn đang chạy.**
+Chỉ đọc và đo: không sửa kit, không sửa mã sản phẩm. Mọi giờ là UTC. Số liệu thô: `truy-nguyen-dot-msd-cho-kit-2112.json`.
+
+## Kết luận
+
+1. **59% thời gian chấm không cho kết quả dùng được.** 35 lượt chấm đã kết thúc tốn 3.482 phút; 2.059 phút là phí. Chỉ 2 lượt
+   tới được bước chờ người ký, và một trong hai (BT9) lên PR thì đỏ CI.
+2. **Trần thời gian là chỗ mất lớn nhất: 12 lượt, 1.150 phút.** Bộ test `pipeline_that` cần 71–113 phút. Kit mặc định cắt ở
+   30 phút; kho nâng lên 90 phút, vẫn dưới mức cần. Kit có sẵn số đo thời lượng nhưng không dùng để báo trước.
+3. **Sự cố 06:24Z ngày 21/12 gần như chắc chắn do một lệnh `pkill` của tác tử chấm.** Lệnh ấy trên macOS khớp vỏ lệnh nền của mọi
+   phiên Claude Code cùng máy. Đã tái hiện phần khớp mẫu. Cộng một lần `kill` nhầm khác, mất 286 phút.
+4. **Khe chấm gần như luôn có chủ (92–98%), nên cấp khe nhanh hơn không giúp nhiều.** Muốn nhanh phải bớt phút phí trong lượt.
+5. **Một phần lớn là việc của kho này, không phải của kit**: 5 lượt, 619 phút hỏng vì test dùng chung (đụng vai DB, ca treo, bản
+   chép dữ liệu cũ). Mục «Việc của kho này» tách riêng.
+
+So với chạy tay: chưa có số đo chạy tay của cùng bảy hàng, nên tài liệu này không kết luận kit nhanh hay chậm hơn. Nó cho biết trần
+cải thiện: bỏ được phần phí thì cùng số lượt có ích chỉ cần khoảng 1.422 phút chấm.
+
+## Phút phí theo nhóm
+
+Quy tắc: mỗi lượt vào đúng một nhóm theo nguyên nhân chính khiến lượt không dùng được. Lượt trả về lỗi thật của hàng, hoặc đạt,
+tính là có ích. Phút là số đo; việc xếp nhóm là phán đoán của người đọc hồ sơ.
+
+| Nhóm | Lượt | Phút | Chủ của việc sửa |
+|---|---:|---:|---|
+| Có ích: bắt đúng lỗi của hàng (7 lượt) hoặc đạt (2 lượt) | 9 | 1.422,3 | — |
+| Chạm trần 30′ mặc định | 7 | 534,2 | kit; kho cũng thiếu khai `long_running` |
+| Lỗi trong test dùng chung | 5 | 618,9 | kho |
+| Chạm trần 90′ do kho khai | 5 | 615,4 | kho chọn số; kit không kiểm số ấy |
+| Bị phiên khác giết | 3 | 285,7 | kit (2 lượt, 160,2′); thao tác của phiên (1 lượt, 125,5′) |
+| Khởi rồi dừng trong hai phút | 6 | 5,1 | điều phối |
+| **Tổng** | **35** | **3.481,6** | **phí 2.059,3 (59%)** |
+
+Bốn lượt chạm trần 30′ cũng có lỗi thật của hàng (NG5 18:06, NK2 16:36, DO2 00:23, HT68 18:06), nên phần 534,2′ là mức cao nhất
+quy được cho trần, không phải mức chắc chắn tiết kiệm. Hai lượt có ích của GT6 cũng lẫn lỗi test chung.
+
+## Câu 1: mỗi hàng mất thời gian vào đâu
+
+Phút, từ lúc hàng được giao cho dãy tới mốc chốt. Mỗi phút chỉ tính một lần, ưu tiên: chấm, rồi chờ người, rồi chờ khoá, phần còn
+lại là viết mã và mọi việc khác. Đoạn 13:43–15:17Z là dựng đợt, chưa dãy nào nhận hàng nên không nằm trong bảng.
+
+| Hàng | Tổng | Viết mã và việc khác | Chờ khoá | Chấm có ích | Chấm phí | Đang chấm lúc chốt | Chờ người |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| HT68 | 1025 | 72 | 21 | 199 | 545 | 74 | 115 |
+| NG5 | 1025 | 179 | 233 | 320 | 200 | 0 | 93 |
+| GT6 | 1025 | 44 | 29 | 436 | 2 | 83 | 432 |
+| HT27 | 1025 | 130 | 262 | 0 | 552 | 81 | 0 |
+| NK2 | 1002 | 278 | 94 | 0 | 479 | 101 | 51 |
+| DO2 | 961 | 171 | 129 | 157 | 89 | 0 | 415 |
+| BT9 | 961 | 234 | 141 | 312 | 193 | 82 | 0 |
+| **Cả bảy** | **7.023** | **1.108 (16%)** | **907 (13%)** | **1.422 (20%)** | **2.059 (29%)** | **421 (6%)** | **1.106 (16%)** |
+
+- HT27 và NK2 chưa có lượt chấm nào có ích: 552′ và 479′.
+- Chờ người đo từ lúc sổ đợt ghi câu hỏi tới lúc sổ quyết định ghi lời đáp. Dài nhất: DO2 415′ và GT6 281′ (qua đêm), GT6 151′,
+  HT68 101′, NG5 93′.
+- «Viết mã và việc khác» là phần dư, suy ra chứ không đo trực tiếp.
+
+Tên hàng: NK2 thẻ vận hành nguồn kho · HT68 test nhịp sống không ghi vào cây kho · HT27 đồng bộ cloud hỏng phải báo · GT6 đổi giá
+cùng căn · BT9 một cửa gọi model · DO2 đo Một Căn Nhà · NG5 danh bạ Người lên cloud.
+
+### Dòng thời gian 35 lượt
+
+| Hàng | Bắt đầu | Kết thúc | Phút | Kết cục | Nhóm | Vì sao |
+|---|---|---|---:|---|---|---|
+| HT68 | 20/12 15:38 | 20/12 16:36 | 58,3 | REJECT | có ích | AC-2 dùng now() trong thước (lỗi có từ trước), app_ui |
+| GT6 | 20/12 15:48 | 20/12 18:54 | 186 | REJECT | có ích | phép đo E1, E8, E9 của hàng; kèm bản chép DB M5 cũ |
+| HT27 | 20/12 16:06 | 20/12 17:11 | 64,9 | BLOCKED | trần 30′ | trần 30 phút; kèm bản chép DB M5 cũ |
+| NK2 | 20/12 16:36 | 20/12 17:48 | 71,2 | BLOCKED | trần 30′ | trần 30 phút; kèm E13 và ba suite đỏ thật |
+| HT68 | 20/12 16:42 | 20/12 18:01 | 78,8 | BLOCKED | trần 30′ | pipeline_that chạm trần mặc định 30 phút |
+| NK2 | 20/12 18:00 | 20/12 20:05 | 124,8 | REJECT | lỗi test chung của kho | bản chép DB trên M5 cũ (13/12) |
+| HT68 | 20/12 18:06 | 20/12 19:08 | 62,2 | BLOCKED | trần 30′ | pipeline_that chạm trần 30 phút trên nhánh chưa có PR 810; kèm một phép đo của hàng sai |
+| NG5 | 20/12 18:06 | 20/12 19:14 | 67,7 | BLOCKED | trần 30′ | trần 30 phút; kèm đỏ thật agent, app_ui, pipeline_a, pipeline_b |
+| HT68 | 20/12 19:13 | 20/12 21:29 | 136,4 | BLOCKED | trần 90′ | pipeline_that chạm trần 90 phút của kho |
+| HT27 | 20/12 19:23 | 20/12 21:34 | 130,5 | BLOCKED | trần 90′ | trần 90 phút; kèm app_ui treo |
+| BT9 | 20/12 19:30 | 20/12 19:30 | 0,9 | dừng giữa chừng | khởi rồi dừng ngay | đổi khe s4 sang phu |
+| BT9 | 20/12 19:33 | 20/12 21:13 | 100 | BLOCKED | trần 30′ | trần 30 phút |
+| NG5 | 20/12 19:33 | 20/12 21:45 | 131,9 | dừng giữa chừng | trần 90′ | trần 90 phút, phiên dừng lượt |
+| NK2 | 20/12 20:10 | 20/12 22:16 | 125,7 | dừng giữa chừng | trần 90′ | trần 90 phút, phiên dừng lượt |
+| BT9 | 20/12 21:16 | 20/12 22:47 | 90,9 | dừng giữa chừng | trần 90′ | E11 chạm trần 90 phút |
+| HT68 | 20/12 21:47 | 21/12 00:07 | 140,5 | REJECT | có ích | số 24 giờ tính theo mốc, lỗi thật |
+| HT27 | 20/12 21:47 | 21/12 00:01 | 134,7 | REJECT | lỗi test chung của kho | pipeline_a: ci-db-init đụng vai toàn cụm |
+| NG5 | 20/12 21:48 | 21/12 00:26 | 158,6 | REJECT | có ích | test của hàng và rào AC-9 |
+| NK2 | 20/12 22:18 | 21/12 00:36 | 138,3 | REJECT | lỗi test chung của kho | app_ui SD-AC-6 treo khoá |
+| BT9 | 20/12 22:49 | 21/12 01:41 | 172,1 | REJECT | có ích | E8, AC-5; kèm app_ui treo |
+| GT6 | 21/12 00:09 | 21/12 04:19 | 249,6 | REJECT | có ích | số nền, E9, test của hàng; kèm app_ui treo |
+| DO2 | 21/12 00:23 | 21/12 01:52 | 89,4 | BLOCKED | trần 30′ | trần 30 phút; kèm E3, E11, pipeline_a đỏ thật |
+| HT27 | 21/12 00:30 | 21/12 01:50 | 80 | dừng giữa chừng | lỗi test chung của kho | app_ui SL1-AC-8 treo |
+| HT68 | 21/12 00:40 | 21/12 02:46 | 125,5 | BLOCKED | bị phiên khác giết | phiên khác kill nhầm tiến trình ở phút 79 |
+| BT9 | 21/12 01:49 | 21/12 01:50 | 1 | dừng giữa chừng | khởi rồi dừng ngay | giám sát bảo dừng |
+| NG5 | 21/12 01:53 | 21/12 01:54 | 0,4 | dừng giữa chừng | khởi rồi dừng ngay | giám sát bảo khoan |
+| BT9 | 21/12 02:38 | 21/12 04:58 | 139,6 | PENDING-JUDGMENT | có ích | đạt; sau đó CI đỏ CKNG-1 |
+| NG5 | 21/12 02:38 | 21/12 05:19 | 161 | PENDING-JUDGMENT | có ích | đạt |
+| HT68 | 21/12 02:50 | 21/12 02:50 | 0,7 | dừng giữa chừng | khởi rồi dừng ngay | tự dừng để đổi tham số chay_rieng |
+| DO2 | 21/12 02:50 | 21/12 05:27 | 156,6 | REJECT | có ích | lỗi của hàng |
+| HT68 | 21/12 02:53 | 21/12 05:14 | 141,1 | REJECT | lỗi test chung của kho | ci-db-init đụng vai toàn cụm, trần 120 giây của SLT-DC-10 |
+| HT27 | 21/12 04:27 | 21/12 06:48 | 141,3 | BLOCKED | bị phiên khác giết | pkill của tác tử chấm NK2 giết vỏ bọc lệnh; suite thật 37/37 xanh |
+| NK2 | 21/12 06:20 | 21/12 06:39 | 18,9 | dừng giữa chừng | bị phiên khác giết | pkill của chính tác tử chấm lượt này giết suite, lượt phải dừng |
+| GT6 | 21/12 06:56 | 21/12 06:57 | 1,7 | dừng giữa chừng | khởi rồi dừng ngay | dừng để lấy bản nới trần |
+| HT27 | 21/12 06:57 | 21/12 06:57 | 0,4 | dừng giữa chừng | khởi rồi dừng ngay | dừng để lấy bản nới trần |
+
+Đang chạy lúc chốt: HT68 (từ 07:07), GT6 (06:59), HT27 (07:00), NK2 (06:41), BT9 ghim lại (khoảng 07:00). DO2 và NG5 đang chờ khe.
+
+## Câu 3: khe và máy
+
+| Khe | Phút mở | Có chủ | Có lượt chạy | Giữ mà không thấy lượt | Trống | Trống khi có đơn nhận được | Trống khi có đơn bất kỳ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `s4` | 1024,9 | 98% | 79% | 188,5 | 24,6 | 3,2 | 3,2 |
+| `phu` | 1020,1 | 98% | 94% | 40,3 | 23,3 | 0,3 | 15,5 |
+| `phu-2` | 997,8 | 92% | 88% | 48 | 75 | 0,4 | 42,9 |
+| `phu-3` | 968,5 | 94% | 83% | 104,7 | 58,6 | 0,5 | 26 |
+| `phu-4` | 957,7 | 97% | 91% | 56,3 | 29,1 | 0,4 | 19,5 |
+
+- **Giữ mà không thấy lượt: 438′**, trong đó `s4` 188,5′. Đây là mức cao nhất: lệnh chạy tay trên máy chính không để dấu trong sổ,
+  nên một phần có thể vẫn đang làm việc. Hai khoảng dài nhất đều của NG5: 05:19–06:25 (65,9′) và 01:54–02:38 (44,6′).
+- **Trống trong khi có đơn chờ: khoảng 107′**, gần như trọn vì đơn đánh dấu chỉ nhận máy chính. Đơn nhận được khe thì khe trống
+  chưa tới 5′ cả đợt: bộ phát lịch cấp nhanh.
+- **CPU của máy phụ khoảng 34% khi đủ bốn khe** là số giám sát đưa, phiên này không đo lại (không được chạm máy phụ). Nếu đúng thì
+  nút thắt là các suite chạy nối đuôi trong từng lượt, không phải sức máy.
+- Bốn khe phụ là một máy và một cụm Postgres. Lệnh đụng vai toàn cụm của hai lượt va nhau: đó là lỗi `ci-db-init` (2 lượt, 275,8′).
+
+## Câu 4: chấm lại trọn khi đổi một chỗ nhỏ
+
+- `pipeline_that` khởi 27 lần có đo phút, tốn **1.986′, 57% tổng thời gian chấm**. 13 lần chạy trọn (70,9–113,5′), 12 lần bị cắt ở
+  trần, 1 lần bị giết, 1 lần được bỏ qua đúng.
+- Suite chạy lại dù vùng đọc không đổi so với lần xanh gần nhất: **395,5′**. Trong đó `pipeline_that` 279,3′ (3 lần), `pipeline_a`
+  46,4′, `app_ui` 32,8′, `pipeline_b` 17,1′, `agent` 13,9′, còn lại 6′.
+- Lượt chạy tiếp sau khi đã có suite đỏ: **1.555′ ở 18 lượt**. `app_ui` là suite đỏ đầu tiên ở 14 trong 18 lượt ấy.
+- `scripts/suite-neu-doi.mjs` so với gốc chung với `main`, không so với lượt xanh trước. Vì vậy hàng đã chạm vùng một lần thì mọi lượt
+  sau đều chạy lại suite ấy.
+
+Các con số ở câu 4 chồng lên nhau và chồng lên bảng phút phí. Không cộng chúng lại.
+
+## Câu 5: việc giám sát làm tay
+
+Đếm từ sổ đợt và nhật ký phiên giám sát, 13:43Z tới mốc chốt.
+
+| Việc | Số lần | Kit làm được không |
+|---|---:|---|
+| Đơn xin gia hạn phải trả lời tay | 24 trong 30 | Được: dùng ước trong đơn lúc cấp (K6) |
+| Đơn gia hạn ghi sai tên tài nguyên khi giữ khe phụ | 9 | Được: suy từ khoá đang giữ |
+| Dựng hoặc sửa tay tệp đơn để chỉ nhận máy chính | 5 | Được: thêm cờ (K7) |
+| Đặt lại Monitor vì hết hạn 30′ | 28 lần hết hạn | Chủ yếu là giới hạn của ứng dụng |
+| Giải thích «ssh thoát 255» là chạm trần 90′ | 4 | Được: in đúng lý do (K10) |
+| Dừng lượt vừa khởi để lấy bản sửa hay đổi khe | 6 | Một phần |
+| Tin nhắn gửi các dãy | 160 | Có 47 tin nhắc tới lấy main hay cherry-pick, 18 tin gia hạn, 18 tin lệnh chờ, 17 tin chọn khe |
+| Lệnh shell | 496 | 135 lệnh đọc khoá hay sổ đợt |
+
+Số tin theo chủ đề đếm bằng từ khoá, một tin có thể vào hai chủ đề.
+
+## Phát hiện cho kit, xếp theo phút
+
+Đường dẫn tính từ thư mục plugin `delivery-loop`; `D` = `dispatch/3.10.0/scripts`, `F` = `feature-loop/3.10.0`. «Phút» là mức cao nhất
+có thể tránh trong đợt này; các dòng có thể chồng nhau.
+
+| Mã | Phát hiện | Lần | Phút tối đa | Kết luận |
+|---|---|---:|---:|---|
+| K1 | Lượt chạy tiếp mọi suite sau khi đã đỏ | 18 | 1.555 | thiết kế có chủ ý, đắt với suite dài |
+| K2 | Trần thời gian không đối chiếu với thời lượng đã đo | 12 | 1.150 | lỗi kit và kho cùng góp |
+| K3 | Suite không đổi vùng đọc vẫn chạy lại | 8 suite | 396 | kho thiếu khai; kit im lặng |
+| K4 | Tác tử chấm được tự gõ `pkill`, `kill` | 1 | 160 | lỗi kit |
+| K5 | Đỏ hạ tầng của test bị tính là lỗi của hàng | 4 lượt | 539 | thiếu ở kit; gốc lỗi ở kho |
+| K6 | Khoá luôn cấp 90′ dù đơn ghi ước dài hơn | 24 đơn | không đo được | lỗi kit |
+| K7 | Đơn không khai được «chỉ nhận máy chính» | 5 | 107 | lỗi kit |
+| K8 | Lượt BLOCKED dù suite xong, mã 0 | 1 | 141 | lỗi kit, lộ ra do K4 |
+| K9 | Kit không so suite được chấm với job CI | 1 PR | 1 vòng PR | kho khai thiếu; kit không cảnh báo |
+| K10 | Chẩn đoán và thông báo sai | nhiều | không đo được | lỗi kit |
+| K11 | Bộ phát lịch chết ở nhịp đầu do vòng nạp module | 1 | 1,3 | lỗi kit, đã tái hiện |
+| K12 | Tác tử chép sai `verified_commit` | 1 | sửa tay | lỗi kit |
+
+### K1. Chạy tiếp sau khi đã đỏ
+
+- **Bằng chứng:** 18 lượt REJECT hay BLOCKED chạy thêm 1.555′ sau suite đỏ đầu tiên. NK2 18:00 thêm 106′, GT6 00:09 thêm 134′, DO2
+  02:50 thêm 132′.
+- **Đánh đổi:** chạy hết thì gom được mọi lỗi trong một lượt. Dừng ngay thì có thể cần thêm lượt.
+- **Đề nghị:** xếp suite ngắn trước. Trước khi vào suite khai `long_running`, nếu đã có đỏ không phải hạ tầng thì dừng và trả
+  REJECT; cho kho tắt bằng cấu hình.
+- **Đo đã sửa:** chạy `dodau.mjs` ở phụ lục trên đợt sau, so 1.555′ trên 18 lượt.
+
+### K2. Trần thời gian mù số đo
+
+- **Triệu chứng:** 7 lượt chết ở 30′, 5 lượt chết ở 90′. Suite bị cắt không để lại kết quả nào dùng được, phải chạy lại từ đầu.
+- **Bằng chứng:** mặc định 30′ nằm ở `acceptance-gate/3.10.0/skills/acceptance/references/tool-kill-rule.md`, nạp qua
+  `F/scripts/s4-args.mjs:997`; chỉ là lời trong đề bài, không có cảnh báo trước khi chạy. Lệnh chờ quá hạn thì giết cả cây:
+  `F/workflows/acceptance-verify.js:1066-1096`. Trong khi đó sổ đợt đã có thời lượng thật từng lệnh (`D/may-phu.mjs:474`, trường `chang`).
+- **Tái hiện:** khai suite cần 100′ với `long_running` 90; lượt chạy đủ 90′ rồi BLOCKED.
+- **Đề nghị:** trước khi chạy, so trần với thời lượng dài nhất đã thấy của cùng lệnh; trần thấp hơn thì báo và đề nghị số mới.
+  Chạm trần mà nhật ký vẫn có dòng mới thì gia hạn thay vì giết.
+- **Giới hạn:** lần đầu chưa có số đo thì không cảnh báo được. Lượt chạy thử một lần trước khi mở đợt sẽ lấp chỗ này.
+- **Đo đã sửa:** số lượt có `__QUA_HAN` bằng 0 ở đợt có suite trên 60′.
+
+### K3. Mang suite xanh sang lượt sau
+
+- **Bằng chứng:** `F/scripts/carry-plan.mjs:345-384` mang được suite khi kho khai `feature_loop.suite_paths`. Kho này không khai, và
+  `F/scripts/s4-args.mjs:781` không báo gì. Danh sách suite mang sang rỗng ở cả 35 lượt.
+- **Chia phút:** 286,7′ là giữa hai round, có thể lấy lại chỉ bằng việc kho khai (suy từ mã, chưa chạy thử). 108,8′ là thử lại cùng
+  round: `carry-plan.mjs` chỉ nhìn round trước nên không mang được dù đã khai.
+- **Đề nghị:** báo một dòng khi kho không khai và suite trên 10′. Cho phép mang cả từ lượt BLOCKED cùng round, khi suite xanh ở sha cũ và
+  phần đổi không chạm vùng của nó.
+
+### K4. Tác tử chấm giết lệnh của mọi phiên
+
+- **Triệu chứng:** 21/12 06:24:18Z, sáu lệnh nền của năm phiên cùng dừng (năm lệnh mã 144, một lệnh mã 143). HT27 mất lượt 141,3′,
+  NK2 mất lượt 18,9′. Giám sát, DO2 và NG5 mất lệnh chờ hay Monitor.
+- **Nguyên nhân:** lúc 06:24:11,952Z tác tử chấm E13 của NK2 gửi chuỗi lệnh có đoạn:
+
+  ```text
+  kill 28599; sleep 2; pkill -f "next-server" -P 28599
+  ```
+
+  `pkill` của macOS ngừng đọc cờ sau mẫu đầu tiên, nên `-P` và `28599` thành hai mẫu nữa. Vỏ của mọi lệnh nền Claude Code có chuỗi
+  `pwd -P` trong dòng lệnh, nên khớp mẫu `-P`.
+- **Đo được:** trên macOS 27.2.1, `pgrep -f "<mẫu không tồn tại>" -P 999999` trả 14 tiến trình, cả 14 là zsh có `pwd -P`. Đặt cờ trước
+  mẫu thì trả 0. Trong nhật ký phiên chính, không lệnh nền nào khởi trước 06:24:18 còn sống qua giờ ấy.
+- **Suy ra:** lệnh nằm đúng trong khoảng chạy của nó (gửi 06:24:11,952, trả về 06:24:19,104) khi các tiến trình chết. Không có dấu
+  vết hệ điều hành ghi ai gửi tín hiệu, nên đây là kết luận rất chắc chứ không phải bản ghi trực tiếp. Chưa giải thích được vì sao
+  mã là 144 thay vì 143.
+- **Đã loại trừ:** ứng dụng khởi động lại, máy ngủ, thiếu bộ nhớ, người bấm dừng.
+- **Vì sao là lỗi kit:** đề bài của tác tử chấm cấm đổi nhánh và sửa mã (`F/workflows/acceptance-verify.js:1469`) nhưng không cấm giết tiến
+  trình theo mẫu; `F/agents/cham-ui.md` chỉ cấm công cụ sửa tệp. Trường hợp thứ hai cùng loại: 02:37:00Z phiên DO2 chạy `kill` nhầm
+  pid của HT68, mất 125,5′; đó là thao tác tay, không phải tác tử của kit.
+- **Đề nghị:** kit tự dựng và tự dọn máy chủ xem thử, giữ pid của mình. Hook chặn `pkill`, `killall` và `kill` với pid không có thư mục làm việc
+  trong worktree của phiên.
+- **Đo đã sửa:** một tác tử chấm gõ lệnh trên bị chặn, lệnh nền của phiên khác còn sống.
+
+### K5. Đỏ hạ tầng của test bị tính là lỗi của hàng
+
+- **Bằng chứng:** bốn lượt có kết cục REJECT chỉ vì test chung: NK2 18:00 (124,8′), HT27 21:47 (134,7′), NK2 22:18 (138,3′), HT68 02:53 (141,1′).
+  Luật miễn đếm ở `F/scripts/s4-args.mjs:594-633` chỉ nhận BLOCKED, nên REJECT loại này vẫn ăn vào trần ba round. NK2 phải
+  xin lượt thứ tư, HT68 xin lượt thứ tư và thứ năm.
+- **Về nghi vấn «trần ba round tính cả lượt hỏng hạ tầng»:** đúng một phần. BLOCKED do hạ tầng không bị đếm, nhưng chỉ được miễn một lần.
+- **Kit đã biết mà không dùng:** đường nền của HT27 và BT9 ghi `app_ui` đỏ sẵn trước khi viết mã. `F/skills/feature-loop/SKILL.md:310`
+  nói đỏ ấy không phải lỗi của vòng, nhưng `s4-args.mjs` không đọc kết quả đường nền.
+- **Đề nghị:** khi suite đỏ, so tên ca đỏ với đường nền; mọi ca đều đỏ sẵn thì ra nhãn riêng, không đếm round. Trước khi vào suite dài,
+  nếu có ca đỏ sẵn chưa gỡ thì hỏi giám sát.
+- **Giới hạn:** `ci-db-init` chỉ đỏ khi hai lượt chạm nhau, đường nền không thấy trước được.
+
+### K6. Hạn khoá bỏ qua ước của đơn
+
+- **Bằng chứng:** `D/ghi.mjs:109` ghi `uoc_phut` vào đơn. `D/phat-lich.mjs:211` đặt hạn bằng `cfg.han_thue_phut[don.loai]`, không đọc ước.
+  Sau đó `D/yeu-cau.mjs:66-78` chỉ tự duyệt gia hạn tới 60′, nên 24 trong 30 đơn phải chờ giám sát.
+- **Đề nghị:** hạn = số lớn hơn giữa mặc định và ước của đơn, có trần do đợt đặt.
+- **Đo đã sửa:** đơn ước 200′ nhận hạn 200′; số đơn gia hạn giám sát phải trả lời gần 0.
+
+### K7. Đơn không khai được «chỉ nhận máy chính»
+
+- **Bằng chứng:** `D/lich.mjs:31-35` đọc `khong_phu`, nhưng `D/ghi.mjs:104-116` và lệnh `xin` ở `D/dieu-phoi.mjs:437` không có cờ nào ghi trường ấy.
+- **Hậu quả:** NG5, BT9, HT27 nhận khe phụ rồi phải nhả ngay; giám sát sửa tay tệp đơn 5 lần. Một cờ đặt tay không ai gỡ làm HT27 chờ 125′
+  (17:15–19:21Z).
+- **Đề nghị:** thêm `--chi-may-chinh "<lý do>"`, in lý do ở lệnh trạng thái và nhắc khi khe phụ trống mà đơn còn mang cờ.
+
+### K8. Có mã thoát mà vẫn BLOCKED
+
+- **Bằng chứng:** HT27 04:27. Vỏ bọc trên máy chính chết lúc 06:24:18Z, suite trên máy phụ chạy tiếp, xong 06:44:17Z với 37/37 ca xanh.
+  Sổ đợt có `may-phu-xong` mã 0. Lượt vẫn BLOCKED vì chỉ tin dòng `__EXIT` do vỏ bọc ghi (`F/workflows/acceptance-verify.js:1066-1096`).
+- **Đề nghị:** thiếu `__EXIT` thì đọc `may-phu-xong` cùng khe, slug, sha và mã lệnh. Hiện sự kiện chưa mang sha và lệnh
+  (`D/may-phu.mjs:474`), nên phải thêm hai trường ấy trước.
+
+### K9. Chấm xong mà CI vẫn đỏ
+
+- **Bằng chứng:** BT9 qua chấm rồi đỏ PR [813](https://github.com/phanlemanh/onehub-invest/pull/813) ở ca CKNG-1 trong bộ test `scripts/`.
+  `_acceptance/config.yaml:12` khai chín suite, không có `scripts`.
+- **Trường hợp thứ hai:** tác tử soát của HT27 nêu ở cả bốn lượt có bước soát rằng thay đổi làm đỏ một ca trong `scripts/`, mức cao, ngoài hợp đồng. Lượt
+  cuối ghi «vẫn chưa sửa». Kit không chạy lệnh kiểm và không chặn.
+- **Kết luận:** phần khai thiếu là của kho. Phần của kit là không nói ra khoảng trống.
+- **Đề nghị:** `s4-args` liệt kê lệnh test trong workflow CI không có trong `suite_keys`. Finding mức cao có nêu tên ca test thì chạy đúng ca ấy
+  trước khi kết luận.
+
+### K10. Chẩn đoán và thông báo sai
+
+- **`mo-chip` cho phiên còn sống:** `D/tiep-tuc.mjs:120-160` chỉ coi phiên sống khi có nhịp gọi công cụ. DO2 lúc 07:21Z đang chờ khe bằng
+  lệnh nền còn sống từ 07:08Z vẫn bị báo mở phiên mới. Đề nghị: lệnh chờ sống tính là phiên sống.
+- **`ssh thoát 255`:** `may-phu-dung` ghi chuỗi này 6 lần; bốn lần đầu thật ra là lệnh bị cắt ở trần 90′. Đề nghị: ghi `qua-han`.
+- **Thiếu chỗ giả:** 31 sự kiện `thieu-cho`, tất cả ghi khi `s4` đang có chủ, không làm mất phút khe nào. Nhu cầu lấy theo dung lượng cả máy
+  đổi trong lượt trước rồi nhân 1,5 (`D/suc-khoe.mjs:102-107`, `D/do-lan.mjs:57-60`). Đề nghị: chỉ ghi khi nó thật sự chặn một lần cấp.
+- **Gọi script chấm bị từ chối:** 9 lần đầu phiên, công cụ Workflow từ chối đường trong bộ đệm plugin; mỗi phiên tự chép script về worktree.
+
+### K11. Vòng nạp module làm chết bộ phát lịch
+
+- **Bằng chứng:** `D/phat-lich.mjs:910` chờ `vong()` ở mức module. Nhịp ấy nạp `gop.mjs` (`D/phat-lich.mjs:537`), và `D/gop.mjs:28` nạp ngược
+  `phat-lich.mjs`. Hai bên chờ nhau; Node in «Detected unsettled top-level await» và thoát mã 13.
+- **Điều kiện:** nhịp đầu có việc gộp để xét, tức có tệp chờ người bấm gộp, hoặc `auto_merge` bật và có hàng đã ký.
+- **Tái hiện:** hai tệp. `a.mjs`: `export const X=1; async function v(){await import('./b.mjs')} await v();`. `b.mjs`: `import {X} from './a.mjs';`.
+  Chạy `node a.mjs` ra mã 13.
+- **Mất:** bộ phát lịch chết 15:17:04, chạy lại 15:18:23. Giám sát phải tắt `auto_merge` lúc khởi để đi vòng.
+- **Đề nghị:** chuyển hằng và hàm dùng chung sang tệp thứ ba; bọc phần chạy trong `main()`.
+
+### K12. Sai `verified_commit`
+
+- **Bằng chứng:** `F/workflows/acceptance-verify.js:2594` tính đúng mã commit bằng máy, rồi đề bài ở dòng 2616 giao tác tử chép lại. Bước sửa sau cùng
+  (dòng 2679) ép lại trường người ký và `verifier`, không ép `verified_commit`. HT27 bị chép sai hai ký tự, phiên sửa tay và ghi sổ.
+- **Đề nghị:** ghi đè dòng `verified_commit` bằng giá trị đã tính ở đúng bước ấy.
+
+## Việc của kho này
+
+| Việc | Phút mất | Trạng thái ở mốc chốt |
+|---|---:|---|
+| `ci-db-init` đụng vai toàn cụm khi hai lượt chạy cùng máy phụ | 275,8 | đã gộp PR [814](https://github.com/phanlemanh/onehub-invest/pull/814) |
+| `app_ui` treo ở SD-AC-6 và SL1-AC-8 | 218,3 | đã gộp PR [812](https://github.com/phanlemanh/onehub-invest/pull/812) |
+| Bản chép DB trên máy phụ cũ từ 13/12, làm đỏ ON12-AC-5 | 124,8 | chép mới 20/12 19:14Z; chưa có bước kiểm tuổi trước đợt |
+| Khai `pipeline_that` 90′ khi thực cần 71–113′ | 615,4 | đã nâng 180′, PR [811](https://github.com/phanlemanh/onehub-invest/pull/811) |
+| Chưa khai `feature_loop.suite_paths` | tới 286,7 | chưa làm |
+| `suite_keys` thiếu bộ test `scripts/` | 1 PR đỏ | chưa làm |
+| `pipeline_that` nối đuôi, chiếm 57% thời gian chấm | 1.986 tổng | chưa làm; tách hay rút ngắn là việc lợi nhất của kho |
+| Trần 120 giây của ca SLT-DC-10 | gộp trong 141,1 của HT68 | đã nới 240 giây, PR [815](https://github.com/phanlemanh/onehub-invest/pull/815) |
+
+## Điều chưa xác minh
+
+- Ai gửi tín hiệu lúc 06:24:18Z: không có bản ghi trực tiếp, chỉ có trùng giờ, phép khớp mẫu và việc không lệnh nào sống sót.
+- CPU máy phụ 34%: số của giám sát.
+- Lợi ích của việc khai `suite_paths`: đọc mã, chưa chạy.
+- Phần giữ khe không thấy lượt: không biết bao nhiêu là lệnh chạy tay.
+- Kết quả của năm lượt đang chạy lúc chốt.
+- So sánh với chạy tay: chưa có số nền.
+
+Ba việc đã gửi kit trước đó (delivery-loop#156, #157, #158 và tệp đề nghị chấm trọn trên máy phụ) không nhắc lại ở đây.
+
+## Phụ lục: script đo
+
+Đầu vào trong thư mục `$S`: `wf/<HÀNG>--<mã lượt>.json` là bản ghi Workflow của từng phiên chấm; `snap/su-kien.jsonl` là bản chép sổ sự kiện của đợt.
+Chạy từ gốc kho, ví dụ `S=<thư mục> node $S/khe.mjs`. Giờ xin khoá trong `khe.mjs` và giờ chờ người trong `q1.mjs` gõ từ sổ đợt; đợt khác phải thay.
+Kit ghi sự kiện `xin` vào sổ thì bỏ được phần gõ tay ấy.
+
+### tong.mjs
+
+```js
+import fs from 'fs';import {execFileSync} from 'child_process';
+const S=process.env.S; // thư mục tạm chứa wf/ và snap/
+const {quyetDinh,VUNG,trongVung}=await import(process.cwd()+'/scripts/suite-neu-doi.mjs');
+const MOC=Date.parse('2026-12-21T08:22:00Z');const T=x=>Date.parse(x);const ph=x=>Math.round(x/6000)/10;
+const DAY={HT68:'LL',NG5:'N1',GT6:'U1',HT27:'P1',NK2:'P2',DO2:'P4',BT9:'P5'};
+const L=[];for(const f of fs.readdirSync(S+'/wf')){const o=JSON.parse(fs.readFileSync(S+'/wf/'+f));L.push({h:f.split('--')[0],id:o.runId,o,t0:o.startTime,t1:o.startTime+o.durationMs})}
+L.sort((a,b)=>a.t0-b.t0);
+const ten=l=>{const lab=l.label||'';let m;return lab};
+// prompt co lenh? 
+const suiteCua=(o)=>{const R={};for(const a of o.workflowProgress.filter(x=>x.type=='workflow_agent'&&/suite-neu-doi/.test(x.label||''))){R[a.label]??=[];R[a.label].push(a)}return R};
+export {S,L,DAY,MOC,T,ph,quyetDinh,VUNG,trongVung,suiteCua};
+if(process.argv[2]=='nhan'){const s=new Set();for(const l of L)for(const a of l.o.workflowProgress)if(a.label&&/machine/.test(a.label))s.add(l.h+'|'+a.label);console.log([...s].join('\n'));const o=L[6].o;console.log(JSON.stringify(o.result.runLog||[]).slice(0,3000));console.log(Object.keys(o.result),Object.keys(o.args||{}))}
+```
+
+### luot.mjs
+
+```js
+import {S,L,MOC,T,ph,quyetDinh,VUNG,trongVung} from './tong.mjs';import fs from 'fs';import {execFileSync} from 'child_process';
+const TEN=['agent','app','app_ui','pipeline_a','pipeline_b','pipeline_that','ui_lint_rules','portal_static'];
+const lenh=a=>(a.promptPreview||'');
+export const X=[];
+for(const l of L){const o=l.o;const su={};
+ for(const a of o.workflowProgress.filter(x=>x.type=='workflow_agent'&&/^machine/.test(x.label||''))){
+  const m=lenh(a).match(/suite-neu-doi\.mjs (\w+) --/)||(a.label.match(/suite-neu-doi\.mjs (agent|app|app_ui) --/));let k=m?m[1]:/ui_lint_r/.test(a.label)?'ui_lint_rules':/portal_st/.test(a.label)?'portal_static':/cd app && bash/.test(a.label)?'dc1':null;
+  if(!k){if(/suite-neu-doi/.test(a.label))k='?pipeline';else continue}
+  const t0=a.startedAt,d=a.durationMs??null;(su[k]??=[]).push({t0,phut:d?ph(d):null,state:a.state})}
+ const rl=(o.result?.runLog||[]).map(x=>{try{return JSON.parse(x)}catch{return{}}});
+ const sha=rl.find(x=>x.sha)?.sha||o.args?.generated_sha||(typeof o.args==='string'?(JSON.parse(o.args).generated_sha):null);
+ const ma={};for(const r of rl){const m=(r.cmd||'').match(/suite-neu-doi\.mjs (\w+) --/);if(m)ma[m[1]]=r.exit_code??(r.cannot_run?'cr':null)}
+ X.push({h:l.h,id:l.id,t0:l.t0,t1:l.t1,phut:ph(l.t1-l.t0),status:o.status,verdict:o.result?.verdict||null,sha,su,ma,rl:rl.length,round:rl.find(x=>x.round)?.round})}
+if(process.argv[2]!=='im'&&process.argv[1].endsWith('luot.mjs'))for(const x of X)console.log(x.h,x.id.slice(0,11),'r'+x.round,new Date(x.t0).toISOString().slice(5,16),x.phut,x.verdict||x.status,(x.sha||'').slice(0,8),Object.entries(x.su).map(([k,v])=>k+':'+v.map(z=>z.phut).join('+')+'('+(x.ma[k]??'')+')').join(' '));
+```
+
+### q4.mjs
+
+```js
+import {X} from './luot.mjs';import {quyetDinh,VUNG,trongVung,ph} from './tong.mjs';import {execFileSync} from 'child_process';import fs from 'fs';
+const git=(...a)=>{try{return execFileSync('git',a,{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{return null}};
+for(const x of X){const p=x.su['?pipeline'];if(p){const dau=p[0].t0-x.t0<60000&&(x.h=='GT6'||x.h=='BT9');const k=dau?['pipeline_that','pipeline_a','pipeline_b']:['pipeline_a','pipeline_b','pipeline_that'];p.forEach((q,i)=>x.su[k[i]]=[q]);delete x.su['?pipeline']}}
+const tong={},that=[];let R=[];
+for(const h of [...new Set(X.map(x=>x.h))]){let xs=X.filter(x=>x.h==h).sort((a,b)=>a.t0-b.t0);const xanh={};
+ for(const x of xs){const full=x.sha&&git('rev-parse','--verify',x.sha+'^{commit}');
+  for(const [k,v] of Object.entries(x.su)){if(!VUNG[k])continue;const m=v.reduce((s,z)=>s+(z.phut||0),0);
+   tong[k]??={lan:0,phut:0,thua:0,phutThua:0,xanhtruoc:0};if(m>0.05){tong[k].lan++;tong[k].phut+=m}
+   if(k=='pipeline_that'&&m)that.push([h,new Date(x.t0).toISOString().slice(5,16),m,x.ma[k]??null]);
+   if(xanh[k]&&full&&m>0.05){tong[k].xanhtruoc++;const d=(git('diff','--no-renames','--name-only',xanh[k].sha,full)||'').split('\n').filter(Boolean);const cham=d.filter(t=>trongVung(t,['scripts/suite-neu-doi.mjs',...VUNG[k]]));
+     if(!cham.length){tong[k].thua++;tong[k].phutThua+=m;}
+     R.push([h,k,xanh[k].khi,new Date(x.t0).toISOString().slice(5,16),m,cham.length,cham.slice(0,3).join(' ')])}
+  }
+  for(const k in x.ma)if(x.ma[k]===0&&full)xanh[k]={sha:full,khi:new Date(x.t0).toISOString().slice(5,16)};
+ }}
+if(process.argv[1].endsWith('q4.mjs')){console.table(tong);for(const r of R.filter(r=>r[1]=='pipeline_that'||r[5]==0))console.log(r.join(' | '));console.log(that.map(x=>x.join(' ')).join('\n'));
+const gs={};for(const x of X)gs[x.h]=(gs[x.h]||0)+x.phut;console.log(gs)}
+export {X,tong,R,that};
+```
+
+### khe.mjs
+
+```js
+import fs from 'fs';import {S,L,DAY,MOC,T,ph} from './tong.mjs';
+const E=fs.readFileSync(S+'/snap/su-kien.jsonl','utf8').trim().split('\n').map(JSON.parse);
+const KHE=['s4','phu','phu-2','phu-3','phu-4'];const MO={s4:T('2026-12-20T15:17:06Z')};
+const G=[];const mo={};
+for(const e of E){if(e.loai=='cap'&&KHE.includes(e.tai_nguyen)){MO[e.tai_nguyen]??=T(e.luc);mo[e.tai_nguyen]={khe:e.tai_nguyen,phien:e.phien,don:e.don,t0:T(e.luc)}}
+ if(e.loai=='nha'&&mo[e.tai_nguyen]){G.push({...mo[e.tai_nguyen],t1:T(e.luc),ma:e.ma});delete mo[e.tai_nguyen]}}
+for(const k in mo)G.push({...mo[k],t1:MOC,dang:true});
+// don xin (tu lenh xin trong transcript + don GS dung)
+const D=[['LL','2026-12-20T15:21:54'],['LL','2026-12-20T15:31:28'],['N1','2026-12-20T15:40:22'],['P2','2026-12-20T15:44:07'],['U1','2026-12-20T15:45:12'],['P1','2026-12-20T15:47:44'],['N1','2026-12-20T16:07:44'],['P2','2026-12-20T16:21:49'],['P4','2026-12-20T16:22:56'],['LL','2026-12-20T16:40:55'],['N1','2026-12-20T16:47:50','chinh'],['P5','2026-12-20T16:52:24'],['P1','2026-12-20T17:15:13'],['P1','2026-12-20T17:15:56','bo-co'],['P5','2026-12-20T17:15:20','chinh'],['P2','2026-12-20T17:58:02'],['LL','2026-12-20T18:02:46'],['LL','2026-12-20T19:10:42'],['N1','2026-12-20T19:29:50'],['N1','2026-12-20T19:30:19','chinh'],['P5','2026-12-20T19:31:05'],['P2','2026-12-20T20:08:05'],['P1','2026-12-20T21:45:25'],['U1','2026-12-20T23:42:06'],['P4','2026-12-21T00:07:05'],['P1','2026-12-21T00:14:21'],['LL','2026-12-21T00:27:52'],['N1','2026-12-21T00:29:25','chinh'],['FX','2026-12-21T01:50:02'],['P5','2026-12-21T02:36:47'],['P1','2026-12-21T02:37:11'],['P2','2026-12-21T03:28:35'],['U1','2026-12-21T04:25:44'],['LL','2026-12-21T05:17:27'],['P4','2026-12-21T05:34:49'],['P5','2026-12-21T06:40:01'],['U1','2026-12-21T06:55:16'],['P1','2026-12-21T06:54:50'],['LL','2026-12-21T06:56:19'],['P4','2026-12-21T07:07:32'],['N1','2026-12-21T07:12:48']].map(([p,t,c])=>({p,t:T(t+'Z'),chinh:c=='chinh',boCo:c=='bo-co'}));
+const caps=E.filter(e=>e.loai=='cap'&&KHE.includes(e.tai_nguyen));
+for(const d of D){const c=caps.find(e=>e.phien==d.p&&T(e.luc)>=d.t-3000&&(!d.chinh||e.tai_nguyen=='s4')&&!e._d);if(c){c._d=1;d.cap=T(c.luc);d.khe=c.tai_nguyen}else d.cap=MOC}
+// hoat dong
+const A=[];for(const l of L)A.push({p:DAY[l.h],t0:l.t0,t1:l.t1,k:'wf'});
+for(const [p,t] of [['LL','2026-12-21T07:07:48'],['U1','2026-12-21T06:59:11'],['P1','2026-12-21T07:00:42'],['P2','2026-12-21T06:41:14'],['P5','2026-12-21T07:00:00']])A.push({p,t0:T(t+'Z'),t1:MOC,k:'dang'});
+for(const e of E)if(e.loai=='may-phu-xong'&&e.chang?.chay_s){const t1=T(e.luc);A.push({p:e.phien,khe:e.tai_nguyen,t0:t1-e.chang.chay_s*1000,t1,k:'phu'})}
+const hop=(ds,a,b)=>{let r=0,c=a;for(const x of ds.filter(x=>x.t1>a&&x.t0<b).sort((x,y)=>x.t0-y.t0)){const u=Math.max(c,x.t0),v=Math.min(b,x.t1);if(v>u){r+=v-u;c=v}}return r};
+const ho=(ds,a,b)=>{const R=[];let c=a;for(const x of ds.filter(x=>x.t1>a&&x.t0<b).sort((x,y)=>x.t0-y.t0)){if(x.t0>c+300000)R.push([c,x.t0]);c=Math.max(c,x.t1)}if(b>c+300000)R.push([c,b]);return R};
+const f=x=>new Date(x).toISOString().slice(11,16);const out={};
+for(const k of KHE){const gs=G.filter(g=>g.khe==k);const m=MOC-MO[k];const giu=gs.reduce((s,g)=>s+g.t1-g.t0,0);let chay=0,phu=0;const hh=[];
+ for(const g of gs){const a=A.filter(x=>x.p==g.phien&&(!x.khe||x.khe==k));chay+=hop(a,g.t0,g.t1);phu+=hop(A.filter(x=>x.k=='phu'&&x.p==g.phien&&x.khe==k),g.t0,g.t1);for(const z of ho(a,g.t0,g.t1))hh.push(g.phien+' '+f(z[0])+'–'+f(z[1])+' '+ph(z[1]-z[0])+'′')}
+ // trong co don cho
+ let tr=[],c=MO[k];for(const g of gs.sort((a,b)=>a.t0-b.t0)){if(g.t0-c>1000)tr.push([c,g.t0]);c=g.t1}if(MOC-c>1000)tr.push([c,MOC]);
+ let cho=0,choMoi=0;for(const [a,b] of tr){const ds=D.map(d=>({t0:d.t,t1:d.cap,chinh:d.chinh,boCo:d.boCo}));cho+=hop(ds.filter(d=>k=='s4'||!(d.chinh||d.boCo)),a,b);choMoi+=hop(ds,a,b)}
+ out[k]={mo:ph(m),giu:ph(giu),pct_giu:Math.round(giu/m*100),co_luot:ph(chay),giu_khong_luot:ph(giu-chay),trong:ph(m-giu),trong_co_don_hop_le:ph(cho),trong_co_don_bat_ky:ph(choMoi),so_lan_cap:gs.length};
+ if(process.argv[1].endsWith('khe.mjs')){console.log(k,'trong',tr.filter(z=>z[1]-z[0]>120000).map(z=>f(z[0])+'–'+f(z[1])+' '+ph(z[1]-z[0])).join(' · '));console.log('   giu khong luot',hh.join(' · '))}}
+if(process.argv[1].endsWith('khe.mjs')){console.table(out);for(const d of D)console.log(d.p,f(d.t),'→',f(d.cap),ph(d.cap-d.t),d.khe||'-',d.chinh?'chi-may-chinh':'');const c={};for(const d of D){c[d.p]=(c[d.p]||0)+d.cap-d.t}for(const k in c)console.log(k,ph(c[k]))}
+export {out,D,G,A,hop,E};
+```
+
+### dodau.mjs
+
+```js
+import {X} from './q4.mjs';let tong=0;
+for(const x of X){if(!['REJECT','BLOCKED'].includes(x.verdict))continue;const r=[];for(const [k,v] of Object.entries(x.su))if(typeof x.ma[k]=='number'&&x.ma[k]!==0){const z=v.at(-1);r.push([z.t0+z.phut*60000,k])}
+ if(!r.length)continue;r.sort((a,b)=>a[0]-b[0]);const sau=(x.t1-r[0][0])/60000;tong+=sau;console.log(x.h,new Date(x.t0).toISOString().slice(5,16),x.verdict,r[0][1],'do o phut',((r[0][0]-x.t0)/60000).toFixed(0),'con chay them',sau.toFixed(0),'cac do',r.map(z=>z[1]).join())}
+console.log('tong',tong.toFixed(0))
+```
+
+### q1.mjs
+
+```js
+import {X} from './q4.mjs';import {D,E,A} from './khe.mjs';import {DAY,MOC,T,ph} from './tong.mjs';
+const THAT=new Set(['HT68 12-20T15:38','HT68 12-20T21:47','NG5 12-20T21:48','NG5 12-21T02:38','GT6 12-20T15:48','GT6 12-21T00:09','DO2 12-21T02:50','BT9 12-20T22:49','BT9 12-21T02:38']);
+const NG={HT68:[['2026-12-21T00:09:30','2026-12-21T00:24:17'],['2026-12-21T05:15:27','2026-12-21T06:55:49']],NG5:[['2026-12-21T05:23:11','2026-12-21T06:56:29']],GT6:[['2026-12-20T19:00:44','2026-12-20T23:41:56'],['2026-12-21T04:24:45','2026-12-21T06:55:40']],NK2:[['2026-12-21T02:38:08','2026-12-21T03:28:36']],DO2:[['2026-12-20T16:47:37','2026-12-20T23:42:18']],HT27:[],BT9:[]};
+const slug={HT68:'nhip-song-db-khong-ghi-cay-kho',NG5:'danh-ba-nguoi-len-cloud',GT6:'doi-gia-cung-can',HT27:'cloud-sync-hong-phai-bao',NK2:'thuoc-van-hanh-nguon-kho',DO2:'do-mot-can-nha',BT9:'mot-cua-goi-model'};
+export const Q1={};
+for(const h in slug){const bd=T(E.find(e=>e.loai=='hang-ke'&&e.hang==slug[h])?.luc||'2026-12-20T15:17:06Z');const n=Math.floor((MOC-bd)/6000);const k=new Array(n).fill('con');
+ const to=(a,b,v)=>{for(let i=Math.max(0,Math.floor((a-bd)/6000));i<Math.min(n,Math.floor((b-bd)/6000));i++)k[i]=v};
+ for(const d of D.filter(d=>d.p==DAY[h]))to(d.t,d.cap,'cho_khe');
+ for(const [a,b] of NG[h])to(T(a+'Z'),T(b+'Z'),'cho_nguoi');
+ for(const a of A.filter(a=>a.k=='dang'&&a.p==DAY[h]))to(a.t0,a.t1,'dang_cham');
+ for(const x of X.filter(x=>x.h==h))to(x.t0,x.t1,THAT.has(h+' '+new Date(x.t0).toISOString().slice(5,16))?'cham_that':'cham_phi');
+ const c={bat_dau:new Date(bd).toISOString().slice(5,16),tong:n/10};for(const v of ['cham_that','cham_phi','dang_cham','cho_khe','cho_nguoi','con'])c[v]=Math.round(k.filter(z=>z==v).length)/10;Q1[h]=c}
+if(process.argv[1].endsWith('q1.mjs')){console.table(Q1);const s={};for(const h in Q1)for(const k in Q1[h])if(typeof Q1[h][k]=='number')s[k]=(s[k]||0)+Q1[h][k];console.log(s)}
+```
