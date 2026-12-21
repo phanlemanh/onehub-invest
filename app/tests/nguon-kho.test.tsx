@@ -50,6 +50,7 @@ before(async () => {
     await nguon("K93", "active", []) // chưa khai bảng nạp → vàng
     await nguon("K94", "draft", ["nk2app_a"]) // mờ
     await nguon("K96", "active", ["nk2app_c"]) // đạt: 20 → 20
+    await nguon("K97", "active", ["nk2app_c"]) // thẻ đạt liền sau K96, như các nguồn thật trên DB chép từ máy thu
     // Một tên nguồn thật giả trong sổ (họ flow, không thành thẻ) — để vế «không chứa tên thật» của AC-8 có cái mà soát.
     await admin.query("INSERT INTO source_registry (code, real_name, label_vi, status, family) VALUES ('K95', $1, 'K95', 'active', 'flow')", [TEN_GIA])
     for (const [i, n] of [[0, 40], [1, 30]] as const) {
@@ -101,8 +102,8 @@ function kiemThuTu(html: string) {
     assert.ok(THU_TU[the[i - 1].status] <= THU_TU[the[i].status], `thứ tự thẻ sai ở ${the[i - 1].code} (${the[i - 1].status}) trước ${the[i].code} (${the[i].status})`)
   return the
 }
-/** Một thẻ: đoạn markup từ mốc thẻ tới mốc thẻ kế. */
-const doanThe = (html: string, code: string) => html.split(`data-nguon-kho-the="${code}"`)[1]?.split("data-nguon-kho-the=")[0] ?? ""
+/** Một thẻ: đoạn markup từ mốc thẻ tới mốc thẻ kế, bỏ thẻ HTML mở dở của thẻ kế (nó mang lớp của thẻ kế). */
+const doanThe = (html: string, code: string) => (html.split(`data-nguon-kho-the="${code}"`)[1]?.split("data-nguon-kho-the=")[0] ?? "").replace(/<[^<>]*$/, "")
 
 test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, Badge kèm lý do; trống kèm lệnh; lỗi có Thử lại", async () => {
   ready()
@@ -114,7 +115,7 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   const { rows: kho } = await admin.query<{ code: string }>("SELECT code FROM source_registry WHERE family = 'stock' ORDER BY code")
   assert.deepEqual(the.map((t) => t.code).sort(), kho.map((r) => r.code), "mỗi nguồn họ kho đúng một thẻ")
   assert.deepEqual(the.filter((t) => t.code.startsWith("K9")).map((t) => [t.code, t.status]),
-    [["K91", "fail"], ["K92", "fail"], ["K93", "warn"], ["K96", "pass"], ["K94", "skip"]], "trạng thái thẻ thử")
+    [["K91", "fail"], ["K92", "fail"], ["K93", "warn"], ["K96", "pass"], ["K97", "pass"], ["K94", "skip"]], "trạng thái thẻ thử")
 
   const k91 = chu(doanThe(html, "K91"))
   assert.match(k91, /Cần xử lý/, "K91 Badge đỏ")
@@ -127,7 +128,7 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   assert.match(chu(doanThe(html, "K93")), /Cảnh báo.*chưa khai bảng nạp trong sổ nguồn/, "K93 vàng kèm lý do")
   assert.match(chu(doanThe(html, "K94")), /Không đo: mã nguồn đang «Chưa thu»/, "K94 mờ kèm lý do bằng nhãn trạng thái mã nguồn")
   // Trạng thái mã nguồn hiện bằng nhãn CONTEXT.md, không bằng mã enum thô của source_registry.status.
-  for (const ma of ["K91", "K92", "K93", "K94", "K95", "K96"]) {
+  for (const ma of ["K91", "K92", "K93", "K94", "K95", "K96", "K97"]) {
     const doan = doanThe(html, ma)
     if (doan) assert.doesNotMatch(chu(doan), /\b(active|draft|paused|completed|retired)\b/, `${ma} không hiện mã trạng thái thô`)
   }
