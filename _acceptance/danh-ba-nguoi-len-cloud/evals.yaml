@@ -95,3 +95,34 @@ evals:
     paths: [app/src/components/ops/people/**, app/src/app/ops/people/**]
     expected: "exit 0; design-gate (a11y/slop) xanh trên từng tệp giao diện vòng chạm"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; ma trận viết trước, chín cảnh người × sáu bảng (chỉ tin ảnh; tin ảnh đã nghỉ; chuỗi gộp chỉ tin ảnh; tin ảnh không người gửi; chỉ tin chữ; tin ảnh và tin chữ; một chủ thể có bản ghi chữ đã nghỉ; chuỗi có vai S06; không truy được nguồn), mỗi ô số dòng lên cloud giả bằng số viết tay; phép đếm SQL viết riêng của lệnh đo ra đúng tập dòng vắng khỏi payload; bằng chứng liên hệ gửi đi không mang mã tin ảnh, vẫn mang mã tin chữ; cấy một dòng vào payload của từng bảng → bộ soát ra đúng «<bảng> = 1», đối chứng người chỉ có tin chữ → 0; máy thu chưa áp 119 → chép như cũ, có sổ mà thiếu view → dừng, 0 câu nạp; chiều đỏ: bỏ bước lọc → lượt dừng ở pha scan nêu đủ sáu bảng, 0 câu nạp"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; ba kiểu tắt (chưa có dòng, dòng mới nhất tắt, bat không phải boolean) × cloud có bảng hay chưa: 0 câu nạp bảng Người, đúng một dòng nêu công tắc, số lời gọi cloud bằng lượt không có sáu bảng, sale_offers vẫn nạp; dòng mới nhất bật → sáu bảng được nạp; tắt mà cloud có cột cấm → vẫn dừng ở pha gate; ghi công tắc: mỗi lần một dòng ops_audit có lý do, thiếu lý do hay giá trị lạ → từ chối và không ghi; chiều đỏ: bỏ vế đọc công tắc → «NG5-AC-10 tắt mà vẫn gửi bảng Người»"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; trên lược đồ cloud thử cấy một dòng vào từng bảng và từng luật → danh sách vi phạm bằng danh sách viết tay; thêm mười hai bảng thô → số lời gọi không đổi, không quá 14; LEAK_GATE_TRAN_S = 45; câu gộp quên trả ba mục → hỏi riêng, vẫn đủ vi phạm; chiều đỏ: bỏ bước hỏi riêng → mất đúng ba vi phạm ấy"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ng5_soat
+    expected: "exit 0; lệnh đo đếm đúng số lời gọi và số giây của bước soát; ở lượt kiểm hai phía, bước soát quá 45 giây → LỆCH có tên, dưới trần → không. Số thật trên cloud không đo trong S4 (phán GS 21/12: không thêm lượt đọc trên cloud): đã đo một lần 21/12 07:07Z, ghi ở ap.md bước 4; sau gộp đọc từ nhật ký lượt sync"
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

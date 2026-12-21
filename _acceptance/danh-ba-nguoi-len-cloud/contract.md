@@ -61,6 +61,17 @@ cloud (Hỏi-7). DDL cloud và lượt ghi đầu chờ lời riêng của Mạn
   thái, số bí danh theo loại, số vai, số liên hệ trên cloud bằng máy thu cùng giờ (lệch ≤ số dòng mới giữa hai lần đọc), `leakGate` 0 vi
   phạm; ô số người trên `/ops/people` của bản cloud đổi từ «Chỉ ở máy thu» lên N, N bằng đếm máy thu cùng giờ; một người thật của đội
   đăng nhập mở được hồ sơ một người (ghi tên người quan sát, không tạo tài khoản thử trên cloud).
+- AC-9: Given người, bí danh, vai và liên hệ mà mọi nguồn trên máy thu đều là tin S03 đọc từ ảnh (ADR-0018 mục 6), When lượt sync đọc, Then
+  các dòng ấy ở lại máy thu, kèm dòng tổng hợp của người ấy; người còn tin khác (tính cả chuỗi gộp) thì lên cloud và chỉ mang bí danh, vai,
+  liên hệ có nguồn ngoài tin ảnh; tin ảnh đã nghỉ tính như tin ảnh đang sống. Cấy một dòng như vậy vào payload thì bộ soát trước khi gửi
+  dừng lượt, nêu bảng và số dòng, không dòng nào rời máy. Máy thu chưa áp 119 thì lượt chạy như cũ.
+- AC-10: Given công tắc nhóm bảng Người, When chưa ai bật (mặc định) hoặc đã tắt, Then lượt sync không gửi dòng nào của sáu bảng Người, không
+  thêm lời gọi cloud nào so với lượt không có sáu bảng, không đỏ khi cloud chưa có bảng, in đúng một dòng nêu công tắc; các bảng khác chép
+  như cũ; bộ soát cột cấm vẫn chạy. Bật thì chép như AC-2. Mỗi lần bật hay tắt ghi một dòng `ops_audit` có lý do; `ap.md` ghi bước bật là
+  bước cần lời riêng của Mạnh.
+- AC-11: Given bước soát rò rỉ sau tráo, When cloud có đủ sáu bảng Người, Then số lời gọi không tăng theo số bảng được soát (câu hỏi gộp),
+  không vi phạm nào bị mất so với soát từng bảng, bảng nào câu gộp không trả lời thì hỏi riêng bảng ấy; trần `LEAK_GATE_TRAN_S` giữ 45 giây;
+  đo trên cloud thật (chỉ đọc) in số lời gọi và số giây, hồ sơ ghi cạnh số trước đó.
 
 ## Coverage
 
@@ -70,8 +81,11 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
   chứng) → AC-6 (Hỏi-7).
 - Loại bí danh: `ten` · `tai_khoan_nguon` · `sdt` · `sdt_bam` · bí danh vật khác → AC-1, AC-2.
 - Loại liên hệ: `sdt` · `chat_profile` → AC-2, AC-4.
+- Nguồn của người: chỉ tin ảnh · tin ảnh và tin khác · chỉ tin khác · không truy được nguồn; tin sống · tin nghỉ; đứng riêng · trong chuỗi
+  gộp → AC-9.
+- Công tắc: chưa có dòng · tắt · bật; cloud có bảng · chưa có bảng → AC-10.
 - Trạng thái người: `active` · `merged` · `split` · `retired` → AC-7, AC-8 (đếm theo trạng thái).
-- Lớp: view máy thu → payload → che → soát → cloud bảng → leak gate → trang → đo sau áp → AC-1 … AC-8.
+- Lớp: view máy thu → payload → che → soát → cloud bảng → leak gate → trang → đo sau áp → AC-1 … AC-11.
 - Tầng A: tên nguồn trong giá trị · ngày sinh, giới tính · Zalo · hồ sơ người dùng app → AC-3, AC-4.
 - Vai trên cloud: owner · admin · ops · Người xem · chưa đăng nhập → AC-6.
 - Đếm lại sau NG0 và NG1: đã đếm 19/12 (bảng phủ ca, mục «Đếm lại 19/12»); lượt khô in lại số trên bản chép cùng snapshot → AC-7.
@@ -101,6 +115,8 @@ Trục (vật «một dòng danh bạ Người × một đường lên cloud»):
 - Hỏi-8 (Mạnh chọn ở Cổng 1.5 ngày 19/12, nguyên văn «duyệt kế hoạch, Hỏi-8 lối c»): mã tài khoản S03 không lên cloud vẫn giữ (Hỏi-6), nhưng
   view `party_aliases` không lọc nó; bước sync giữ các dòng ấy ở máy thu và leak gate đỏ khi một dòng như vậy có trên cloud. Để máy thu
   đọc `party_aliases` mà kết quả giữ nguyên (AC-6). Chữ AC-1, AC-2, AC-4 sửa theo lời này.
+- AC-9, AC-10, AC-11 thêm ngày 21/12 sau vòng 3, Mạnh chọn «Duyệt cả hai» (cho chấm vòng 4 và đưa ba chỗ này vào hợp đồng). AC-9: số đếm ở
+  hai bảng tổng hợp của người còn tin khác vẫn tính cả tin ảnh, theo vế «vẫn tính vào số giá» của ADR-0018 mục 6; chỗ này nêu ở thẻ ký.
 - Hỏi-1 … Hỏi-7: ở thiết kế, mục «Hỏi».
 - 19/12: NG0, NG1, NG2 (#794), NG3 (#798), DN8 (#792) đã vào main — điều kiện lối a đủ; Mạnh mở lại NG5 để khép MSB.
 - Thứ tự (GS phán 05/12, lối a): S3 đứng sau NG0, NG1, NG2, NG3 vào main (AC-6 sửa tệp NG2, NG3 viết lại; AC-7 đếm trên bản có NG0,

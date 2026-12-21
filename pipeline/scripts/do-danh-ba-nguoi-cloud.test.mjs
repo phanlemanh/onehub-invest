@@ -9,7 +9,9 @@ import { test } from "node:test";
 import {
   BANG,
   DOI_MONG,
-  SQL_DEM_THANG,
+  doSoat,
+  oLaiTinAnh,
+  sqlDemThang,
   TRAN_DOC_GIAY,
   chayHaiPhia,
   demTheo,
@@ -36,7 +38,8 @@ test("NG5-AC-7 phang + soBang: lệch theo khoá phẳng, dung sai, khoá chỉ 
   assert.deepEqual(soBang(a, b, { nhan: ["máy thu", "cloud"] }).at(0), "nguoi.S03·active: máy thu 10 ≠ cloud 12");
 })
 
-test("NG5-AC-7 SQL_DEM_THANG: đủ sáu bảng Người, viết tay độc lập (không đọc view 177, không dùng LOCAL_ONLY_ROWS)", () => {
+test("NG5-AC-7 sqlDemThang: đủ sáu bảng Người, viết tay độc lập (không đọc view 177, không dùng LOCAL_ONLY_ROWS)", () => {
+  const SQL_DEM_THANG = sqlDemThang(Object.fromEntries(BANG.map((t) => [t, []])));
   assert.deepEqual(Object.keys(SQL_DEM_THANG).sort(), [...BANG].sort());
   assert.match(SQL_DEM_THANG.party_aliases, /FROM registry_aliases/, "NG5-AC-7 bí danh phải đếm trên bảng khung");
   assert.doesNotMatch(SQL_DEM_THANG.party_aliases, /party_aliases/);
@@ -118,7 +121,7 @@ test("NG5-AC-8 dung sai từng ô: người mới chỉ nới ô người, khôn
 });
 
 test("NG5-AC-8 cloud chưa có người: lệnh đỏ, không lấy mốc 1970", async () => {
-  const dem = (sql) => (/^SELECT count\(\*\)::int AS n FROM/.test(sql) ? [{ n: 0 }] : []);
+  const dem = (sql) => (/^SELECT count\(\*\)::int AS n FROM/.test(sql) ? [{ n: 0 }] : /to_regclass/.test(sql) ? [{ co: false }] : []);
   const client = { query: async (sql) => ({ rows: dem(sql) }) };
   const cloud = async (sql) => (/max\(created_at\)/.test(sql) ? [{ nguoi: null, bi_danh: null, vai: null, lien_he: null }] : dem(sql));
   const loi = [];
@@ -150,4 +153,39 @@ test("NG5-AC-7 mọi CREATE TABLE trong thước E7 nằm trong lược đồ t�
   assert.ok(cau.length >= 1);
   for (const c of cau) assert.match(c, /^CREATE TABLE \$\{s\}\./, `NG5-AC-7 CREATE TABLE ngoài lược đồ tạm: ${c}`);
   assert.doesNotMatch(src, /ALTER TABLE|DROP TABLE/, "NG5-AC-7 thước E7 không được ALTER/DROP bảng");
+});
+
+test("NG5-AC-9 sqlDemThang: khoá ở lại (đếm riêng) bị trừ khỏi đúng bảng của nó; hai bảng tổng hợp trừ theo người", () => {
+  const q = sqlDemThang({ parties: ["pty_A"], party_aliases: ["7"], party_roles: ["8"], party_contacts: ["9"], party_activity_stats: [], party_activity_weeks: [] });
+  assert.match(q.parties, /party_key NOT IN \('pty_A'\)/);
+  assert.match(q.party_aliases, /id::text NOT IN \('7'\)/);
+  assert.match(q.party_roles, /id::text NOT IN \('8'\)/);
+  assert.match(q.party_contacts, /id::text NOT IN \('9'\)/);
+  for (const t of ["party_activity_stats", "party_activity_weeks"]) assert.match(q[t], /party_key NOT IN \('pty_A'\)/);
+});
+
+test("NG5-AC-9 oLaiTinAnh: máy thu chưa áp 119 → không hỏi câu nào khác, không khoá nào ở lại", async () => {
+  const hoi = [];
+  const r = await oLaiTinAnh(async (sql) => { hoi.push(sql); return [{ co: false }]; });
+  assert.equal(hoi.length, 1);
+  assert.deepEqual(r, Object.fromEntries(BANG.map((t) => [t, []])));
+});
+
+test("NG5-AC-11 doSoat: đếm lời gọi và giây của bước soát, trả nguyên danh sách vi phạm", async () => {
+  let t = 0;
+  const r = await doSoat({ exec: async () => [], gio: () => (t += 8300) - 8300, sc: { leakGate: async (e) => { await e("a"); await e("b"); return ["media=1"]; } } });
+  assert.deepEqual(r, { leaks: ["media=1"], goi: 2, giay: 8.3 });
+});
+test("NG5-AC-11 --hai-phia: bước soát quá trần 45 giây → LỆCH có tên; dưới trần thì không", async () => {
+  const dem = (sql) => (/^SELECT count\(\*\)::int AS n FROM/.test(sql) ? [{ n: 0 }] : /to_regclass/.test(sql) ? [{ co: false }] : []);
+  const cloud = async (sql) => (/max\(created_at\)/.test(sql) ? [{ nguoi: "2026-12-20T00:00:00Z", bi_danh: 1, vai: 1, lien_he: 1 }] : dem(sql));
+  const chay = async (giay) => {
+    const loi = [];
+    let t = 0;
+    const rc = await chayHaiPhia({ client: { query: async (sql) => ({ rows: dem(sql) }) }, cloud, exec: async () => [], out: () => {}, err: (l) => loi.push(l),
+      gio: () => (t += giay * 1000) - giay * 1000, sync: { LEAK_GATE_TRAN_S: 45, leakGate: async () => [] } });
+    return { rc, loi };
+  };
+  assert.deepEqual(await chay(30), { rc: 0, loi: [] });
+  assert.deepEqual(await chay(46), { rc: 1, loi: ["LỆCH leakGate: 46.0s quá trần 45s"] });
 });

@@ -712,6 +712,7 @@ executors:
     ng5_sync: "bash db/db-thu.sh oneinvest_suite_ng5s --chay node --test --test-concurrency=1 pipeline/sync-cloud-danh-ba-nguoi.test.mjs"   # danh-ba-nguoi-len-cloud E2–E4 — sync với cloud giả, bộ che, bộ soát cột cấm
     ng5_ddl: "bash db/db-thu.sh oneinvest_suite_ng5d --chay node --test --test-concurrency=1 pipeline/tests/danh-ba-nguoi-ddl.itest.mjs"   # danh-ba-nguoi-len-cloud E5 — tệp DDL cloud khớp CLOUD_ALLOW, ap.md đủ năm mục
     ng5_kho: "bash db/db-thu.sh oneinvest_suite_ng5k --chay node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho"   # danh-ba-nguoi-len-cloud E7 — lượt khô trên bản chép trọn DB máy thu; ngoài CI
+    ng5_soat: "node --test pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs"   # danh-ba-nguoi-len-cloud E15 — ca thuần của lệnh đo: đếm lời gọi, trần 45 giây; không DB, không cloud
     ng5_cloud: "node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia"   # danh-ba-nguoi-len-cloud E9 — chạy trong lượt áp sau lời Mạnh, chỉ đọc cloud
     da13_view: "bash db/db-thu.sh oneinvest_suite_da13v --chay node --test --test-concurrency=1 pipeline/tests/trang-du-an.itest.mjs"   # trang-du-an-invest E1–E3 — view hồ sơ dự án trên lược đồ cấy, đột biến trên bản sao câu view
     da13_sync: "bash db/db-thu.sh oneinvest_suite_da13s --chay node --test --test-concurrency=1 pipeline/sync-cloud-trang-du-an.test.mjs"   # trang-du-an-invest E14 — sync với cloud giả, bộ soát rò

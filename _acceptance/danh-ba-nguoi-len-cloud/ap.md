@@ -9,11 +9,12 @@ cách lùi, lệnh kiểm sau. Lệch số thì dừng và báo, không tự s�
 | 1 | Máy thu: migration 177 (view `party_aliases`) | chữ ký Cổng Bằng chứng (áp lên DB máy thu) |
 | 2 | Cloud: DDL sáu bảng Người + cột `sale_offers.originating_system_key` + nhãn `ref_lookup` | **lời riêng của Mạnh** — DDL cloud |
 | 3 | Cloud: quyền `sync_swap` trên sáu bảng | **lời riêng của Mạnh** — quyền role trên cloud |
-| 4 | Lượt sync thật đầu tiên chở sáu bảng Người | **lời riêng của Mạnh** — ghi dữ liệu cloud (lượt đẩy đầu) |
+| 4 | Máy thu: **bật công tắc** `cloud-sync:danh-ba-nguoi`; lượt sync kế (tự chạy mỗi 15 phút) là lượt đẩy đầu | **lời riêng của Mạnh** — ghi dữ liệu cloud (lượt đẩy đầu) |
 
-Thứ tự: bước 1 trước bước 4 (máy thu chưa có view thì lượt sync bỏ qua `party_aliases` với một dòng nêu
-`db/migrations/177_party_aliases.sql`, năm bảng kia vẫn lên). Bước 2, 3 trước bước 4 (chưa có bảng cloud thì sync bỏ qua sáu bảng, mỗi
-bảng một dòng nêu tệp DDL — `BANG_TUY_CHON`). Bản app gộp cùng PR này: trước bước 2, `/ops/people` trên cloud vẫn hiện «Chỉ ở máy thu»
+Gộp PR không đẩy gì: công tắc mặc định TẮT (không dòng `ops_audit` nào = tắt). Khi tắt, lượt sync bỏ sáu bảng Người trước câu hỏi đầu
+tiên tới cloud, in một dòng nêu công tắc, không đòi cloud có bảng. Vì `cloud-sync` tự chạy mỗi 15 phút, chính việc bật công tắc là lượt đẩy
+đầu: chỉ bật khi có lời riêng của Mạnh cho bước 4, và khi bước 1, 2, 3 đã kiểm xong. Bật trước bước 2 thì lượt sync bỏ qua sáu bảng, mỗi
+bảng một dòng nêu tệp DDL (`BANG_TUY_CHON`); bật trước bước 1 thì bỏ qua `party_aliases`, năm bảng kia lên. Bản app gộp cùng PR này: trước bước 2, `/ops/people` trên cloud vẫn hiện «Chỉ ở máy thu»
 (component giữ kiểm `localOnlyTable("parties")`), không lỗi.
 
 **Cỡ và chỗ trống.** Cỡ dự kiến trên cloud, kể cả chỉ mục, ước bằng `pg_total_relation_size` của bảng máy thu nhân tỉ lệ dòng gửi /
@@ -118,8 +119,15 @@ table_name IN ('parties', 'party_aliases', 'party_roles', 'party_contacts', 'par
 ## Bước 4 — Lượt sync thật đầu tiên (lời riêng của Mạnh)
 
 **Lệnh áp.** Chạy khô trước trên máy thu (không gọi cloud): `node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho` (E7) — số dòng gửi
-mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm. Rồi lượt `cloud-sync` kế của launchd tự chép sáu bảng; chạy tay thì
-`node pipeline/sync-cloud.mjs`.
+mỗi bảng bằng đếm thẳng, 0 tên nguồn, 0 cột cấm (lệnh này đo như thể công tắc đã bật, trên DB thử). Rồi bật công tắc ở máy thu, ghi rõ
+lời Mạnh vào lý do; lượt `cloud-sync` kế của launchd tự chép sáu bảng:
+
+```bash
+node pipeline/sync-cloud.mjs --cong-tac-nguoi bat --ly-do "Mạnh cho đẩy lượt đầu, <giờ và lời nguyên văn>"
+```
+
+Dòng của người chỉ có nguồn là tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6): nhật ký lượt in số dòng ở lại theo bảng, và bộ soát trước
+khi gửi dừng lượt nếu còn sót một dòng.
 
 **Số chạy thử.** Đếm trên bản chép DB máy thu ở M5 (DB lượt `db/db-thu.sh`, 20/12), sau khi áp 177:
 
@@ -151,16 +159,28 @@ Liên hệ gửi chỉ loại `sdt`; bí danh gửi không có `tai_khoan_nguon`
   `party_aliases` 24,77 · `party_roles` 52,27 · `party_contacts` 0,45 · `party_activity_stats` 23,17 · `party_activity_weeks` 14,32.
   Số này thay số ước theo tỉ lệ dòng (148,7 MB) cho ngưỡng dừng của bước 2.
 
+**Bước soát rò rỉ sau tráo** (trần 45 giây, giữ nguyên). Trước vòng này, 200 lượt sync xong gần nhất trong `cloud-sync.log` (16/12 19:35Z tới
+21/12 05:19Z): ngắn nhất 28,0 giây, giữa 30,4, p90 33,1, p95 34,2, dài nhất 42,7; cả nhật ký có hai lượt đỏ vì quá trần (07/12, 18/12). Sau khi
+gộp câu hỏi, đo một lần trên cloud thật lúc 21/12 07:07Z (chỉ đọc): 10 lời gọi, 8,3 giây, 0 vi phạm. Sau gộp, số thật đọc từ mục `gate` của dòng
+«sync xong» trong `cloud-sync.log`, không chạy thêm lượt đọc nào. Khi cloud có sáu bảng Người thì thêm hai lời gọi cho dòng cấm và khoá
+json; `--hai-phia` ở «Lệnh kiểm sau» in lại số lời gọi và số giây.
+
 **Sao lưu trước.** Sáu bảng cloud rỗng (bước 2). Chụp số dòng `sale_offers` cloud trước lượt (cột mới chỉ thêm giá trị, không đổi số dòng).
 
-**Cách lùi.** Cloud: `TRUNCATE parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks;` rồi bỏ sáu
-tên khỏi `FILL` (PR lùi) — nếu không, lượt kế chép lại. Dừng gấp không cần PR: lùi bước 2 (sync bỏ qua bảng vắng).
+**Cách lùi.** Tắt công tắc trước, để lượt kế không chép lại; tắt chỉ dừng gửi, dòng đã lên vẫn nằm ở cloud:
+
+```bash
+node pipeline/sync-cloud.mjs --cong-tac-nguoi tat --ly-do "lùi NG5: <lý do>"
+```
+
+Rồi xoá dòng ở cloud bằng `TRUNCATE parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks;` (lời
+riêng của Mạnh: xoá dữ liệu cloud).
 
 **Lệnh kiểm sau.**
 
 ```bash
 node pipeline/sync-cloud.mjs --kiem-anon
-node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai phía cùng giờ, leakGate 0
+node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai phía cùng giờ, leakGate 0, số giây bước soát
 ```
 
 Đích: đếm người theo nguồn × trạng thái, bí danh theo loại, vai, liên hệ ở hai phía lệch không quá số dòng mới giữa hai lần đọc;
@@ -172,3 +192,7 @@ node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia     # E9: đếm hai
   của Hỏi-1 (`sdt_bam` không lên cloud), không phải lỗi. Ở máy thu trang vẫn hiện như trước vòng: `people-nguon.ts` cộng các dòng
   bí danh Người ngoài ba loại từ bảng khung vào view 177, chỉ khi không ở cloud (GS phán lối a, 20/12). Bộ soát đường cloud đỏ khi
   bảng `party_aliases` trên cloud có một dòng ngoài ba loại.
+- Số đếm trong `party_activity_stats`, `party_activity_weeks` của người còn tin khác vẫn tính cả tin đọc từ ảnh (ADR-0018 mục 6: tin ảnh vẫn
+  tính vào số). Bí danh, vai, liên hệ của người dính tin ảnh mà không truy được nguồn khác thì ở lại máy thu, nên hồ sơ ở cloud có thể ít
+  dòng hơn máy thu.
+- Tắt công tắc không xoá dòng đã lên cloud; trang trên cloud khi ấy hiện dữ liệu của lượt sync cuối.

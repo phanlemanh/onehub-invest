@@ -12,14 +12,16 @@
 //   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --hai-phia
 //       (E9, chỉ trong lượt áp sau lời riêng của Mạnh) cùng hàm đếm nhóm ở máy thu (REPEATABLE READ READ ONLY) và cloud (mỗi câu là
 //       SELECT trong BEGIN READ ONLY); lệch ≤ số người mới ở máy thu sau giờ tạo mới nhất trên cloud cộng chênh hai lần đọc máy thu;
-//       leakGate của sync-cloud 0 vi phạm.
+//       leakGate của sync-cloud 0 vi phạm, in số lời gọi và số giây so trần của bước soát (AC-11).
 //
+// Dòng ở lại máy thu vì chỉ có nguồn tin S03 đọc từ ảnh (AC-9) được đếm bằng CTE_TIN_ANH, viết riêng, không gọi phần lọc của sync-cloud.
 // Chỉ in số đếm, không in giá trị ô. Thoát 0 khớp, 1 lệch hay lỗi, 2 sai đích.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { MAU_COT_CAM_RE } from "../sync-cloud.mjs";
+import { RULE_QUA_NGUOI } from "../lib/nap-079.mjs";
 import { ALIAS_KIND } from "../lib/vocab.generated.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -31,19 +33,79 @@ export const TRAN_DOC_GIAY = 60;
 /** Ba loại bí danh lên cloud, dựng từ hằng sinh (lint từ vựng cấm viết tay danh sách mã). */
 const BA_LOAI = [ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ");
 
-/** Bí danh Người ở máy thu, viết tay trên bảng khung — KHÔNG đọc view 177, KHÔNG dùng LOCAL_ONLY_ROWS (đếm độc lập). */
-const BI_DANH_MAY_THU = `(SELECT id, kind, source FROM registry_aliases
-  WHERE object_key LIKE 'pty\\_%' AND kind IN (${BA_LOAI}) AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03'))`;
+/**
+ * AC-9 viết lại bằng SQL, độc lập với phần JS của sync-cloud (không gọi nguonNguoi, rutDinhDanh): nguồn của từng người dính tin S03 đọc từ
+ * ảnh. `giu` = người cuối chuỗi chỉ có tin ảnh; `lan` = có cả tin khác. Bảng sổ bài ảnh vắng (chưa áp 119) → dùng LOC_TRONG.
+ */
+const CTE_TIN_ANH = `WITH RECURSIVE
+ chuoi (party_key, cuoi) AS (SELECT party_key, party_key FROM parties WHERE status <> 'merged' OR merged_into IS NULL
+   UNION ALL SELECT p.party_key, ch.cuoi FROM parties p JOIN chuoi ch ON p.merged_into = ch.party_key WHERE p.status = 'merged'),
+ tin AS MATERIALIZED (SELECT offer_id, 'S03:' || originating_system_key AS sub, seller_phone, post_ids,
+     field_provenance->'seller_phone'->>'rule_id' AS luat_so,
+     cardinality(post_ids) > 0 AND (SELECT count(*) FROM unnest(post_ids) b) =
+       (SELECT count(*) FROM unnest(post_ids) b JOIN s03_image_post_reads r ON r.post_id = b AND r.outcome = 'accepted') AS anh
+   FROM sale_offer_records WHERE source = 'S03'),
+ sub_ngoai AS (SELECT DISTINCT sub FROM tin WHERE anh IS NOT TRUE),
+ sub_anh AS (SELECT DISTINCT sub FROM tin WHERE anh AND sub NOT IN (SELECT sub FROM sub_ngoai WHERE sub IS NOT NULL)),
+ bai AS MATERIALIZED (SELECT DISTINCT ON (post_id) post_id, btrim(sender_id) AS gui, nullif(btrim(sender_name), '') AS ten FROM stg_zalo_posts
+   WHERE agent_id = 'openclaw-hook' AND post_id IN (SELECT unnest(post_ids) FROM tin) ORDER BY post_id, captured_at DESC),
+ so AS (SELECT offer_id, btrim(seller_phone) AS so, anh FROM tin WHERE nullif(btrim(seller_phone), '') IS NOT NULL AND luat_so IS DISTINCT FROM '${RULE_QUA_NGUOI}'),
+ qua_tk AS (SELECT DISTINCT t.offer_id, t.anh IS TRUE AS anh, ch.cuoi, b.gui FROM tin t CROSS JOIN LATERAL unnest(t.post_ids) p(id)
+   JOIN bai b ON b.post_id = p.id JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'tai_khoan_nguon' AND a.value = b.gui AND a.retired_at IS NULL
+   JOIN chuoi ch ON ch.party_key = a.object_key),
+ qua_so AS (SELECT s.anh IS TRUE AS anh, ch.cuoi FROM so s JOIN registry_aliases a ON a.source = 'S03' AND a.kind = 'sdt' AND a.value = s.so AND a.retired_at IS NULL
+   JOIN chuoi ch ON ch.party_key = a.object_key),
+ cham AS (SELECT cuoi FROM qua_tk WHERE anh UNION SELECT cuoi FROM qua_so WHERE anh
+   UNION SELECT ch.cuoi FROM party_roles r JOIN chuoi ch USING (party_key) WHERE r.retracted_at IS NULL AND r.subject_key IN (SELECT sub FROM sub_anh)),
+ ngoai AS (SELECT cuoi FROM qua_tk WHERE NOT anh UNION SELECT cuoi FROM qua_so WHERE NOT anh
+   UNION SELECT ch.cuoi FROM party_roles r JOIN chuoi ch USING (party_key) WHERE r.retracted_at IS NULL
+     AND (r.subject_key NOT LIKE 'S03:%' OR r.subject_key IN (SELECT sub FROM sub_ngoai))
+   UNION SELECT ch.cuoi FROM registry_aliases a JOIN chuoi ch ON ch.party_key = a.object_key WHERE a.source <> 'S03'),
+ giu AS (SELECT ch.party_key FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham EXCEPT SELECT cuoi FROM ngoai)),
+ lan AS (SELECT ch.party_key, ch.cuoi FROM chuoi ch WHERE ch.cuoi IN (SELECT cuoi FROM cham INTERSECT SELECT cuoi FROM ngoai)),
+ ten_ngoai AS (SELECT DISTINCT q.cuoi, (SELECT b.ten FROM unnest(t.post_ids) WITH ORDINALITY p(id, i) JOIN bai b ON b.post_id = p.id AND b.gui = q.gui
+     WHERE b.ten IS NOT NULL ORDER BY p.i LIMIT 1) AS ten FROM qua_tk q JOIN tin t USING (offer_id) WHERE NOT q.anh),
+ anh_ma AS (SELECT offer_id AS ma FROM tin WHERE anh UNION SELECT unnest(post_ids) FROM tin WHERE anh),
+ o_lai AS (
+   SELECT 'parties' AS bang, party_key AS khoa FROM giu
+   UNION ALL SELECT 'party_activity_stats', s.party_key FROM party_activity_stats s JOIN giu USING (party_key)
+   UNION ALL SELECT 'party_activity_weeks', w.party_key || w.week_start FROM party_activity_weeks w JOIN giu USING (party_key)
+   UNION ALL SELECT 'party_roles', r.id::text FROM party_roles r WHERE r.party_key IN (SELECT party_key FROM giu) OR r.subject_key IN (SELECT sub FROM sub_anh)
+     OR (r.party_key IN (SELECT party_key FROM lan) AND r.subject_key LIKE 'S03:%' AND r.subject_key NOT IN (SELECT sub FROM sub_ngoai WHERE sub IS NOT NULL))
+   UNION ALL SELECT 'party_aliases', a.id::text FROM registry_aliases a WHERE a.object_key LIKE 'pty\\_%' AND (a.object_key IN (SELECT party_key FROM giu)
+     OR (a.source = 'S03' AND a.kind = 'sdt' AND a.object_key IN (SELECT party_key FROM lan) AND a.value NOT IN (SELECT so FROM so WHERE anh IS NOT TRUE))
+     OR (a.source = 'S03' AND a.kind = 'ten' AND EXISTS (SELECT 1 FROM lan l WHERE l.party_key = a.object_key
+          AND NOT EXISTS (SELECT 1 FROM ten_ngoai n WHERE n.cuoi = l.cuoi AND n.ten = a.value))))
+   UNION ALL SELECT 'party_contacts', c.id::text FROM party_contacts c WHERE c.party_key IN (SELECT party_key FROM giu)
+     OR EXISTS (SELECT 1 FROM lan l WHERE l.party_key = c.party_key
+       AND NOT EXISTS (SELECT 1 FROM qua_tk q JOIN so s USING (offer_id) WHERE NOT q.anh AND q.cuoi = l.cuoi AND s.so = c.value)
+       AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(c.evidence->'offer_ids', '[]') || coalesce(c.evidence->'post_ids', '[]')) e(ma)
+         WHERE e.ma NOT IN (SELECT ma FROM anh_ma)))
+ )
+ SELECT bang, khoa FROM o_lai`;
 
-/** Câu đếm thẳng mỗi bảng ở máy thu: đúng tập dòng phải lên cloud. */
-export const SQL_DEM_THANG = Object.freeze({
-  parties: "SELECT count(*)::int AS n FROM parties",
-  party_aliases: `SELECT count(*)::int AS n FROM registry_aliases
-    WHERE object_key LIKE 'pty\\_%' AND kind IN (${BA_LOAI}) AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')`,
-  party_roles: "SELECT count(*)::int AS n FROM party_roles",
-  party_contacts: "SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt'",
-  party_activity_stats: "SELECT count(*)::int AS n FROM party_activity_stats",
-  party_activity_weeks: "SELECT count(*)::int AS n FROM party_activity_weeks",
+/** Khoá phải ở lại máy thu theo bảng (AC-9), tính bằng SQL riêng. `query(sql)` trả mảng dòng; chưa áp 119 → không dòng nào. */
+export async function oLaiTinAnh(query) {
+  const ra = Object.fromEntries(BANG.map((t) => [t, []]));
+  if (!(await query("SELECT to_regclass('s03_image_post_reads') IS NOT NULL AS co"))[0].co) return ra;
+  for (const r of await query(CTE_TIN_ANH)) ra[r.bang].push(r.khoa);
+  return ra;
+}
+const tapSql = (ds) => (ds.length ? `(${ds.map((x) => `'${String(x).replace(/'/g, "''")}'`).join(",")})` : "(NULL)");
+const tru = (cot, ds) => (ds.length ? ` AND ${cot} NOT IN ${tapSql(ds)}` : "");
+
+/** Bí danh Người ở máy thu, viết tay trên bảng khung — KHÔNG đọc view 177, KHÔNG dùng LOCAL_ONLY_ROWS (đếm độc lập). */
+const biDanhMayThu = (oLai) => `(SELECT id, kind, source FROM registry_aliases
+  WHERE object_key LIKE 'pty\\_%' AND kind IN (${BA_LOAI}) AND NOT (kind = 'tai_khoan_nguon' AND source = 'S03')${tru("id::text", oLai.party_aliases)})`;
+
+/** Câu đếm thẳng mỗi bảng ở máy thu: đúng tập dòng phải lên cloud, đã trừ dòng AC-9 giữ lại. */
+export const sqlDemThang = (oLai) => ({
+  parties: `SELECT count(*)::int AS n FROM parties WHERE TRUE${tru("party_key", oLai.parties)}`,
+  party_aliases: `SELECT count(*)::int AS n FROM ${biDanhMayThu(oLai)} a`,
+  party_roles: `SELECT count(*)::int AS n FROM party_roles WHERE TRUE${tru("id::text", oLai.party_roles)}`,
+  party_contacts: `SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt'${tru("id::text", oLai.party_contacts)}`,
+  party_activity_stats: `SELECT count(*)::int AS n FROM party_activity_stats WHERE TRUE${tru("party_key", oLai.parties)}`,
+  party_activity_weeks: `SELECT count(*)::int AS n FROM party_activity_weeks WHERE TRUE${tru("party_key", oLai.parties)}`,
 });
 
 /** Ca đổi của E7: số dòng gửi / khoá xoá mong đợi theo bảng (bảng vắng = 0). */
@@ -142,14 +204,16 @@ export const dongSo = (nhan, a, b) => `${nhan}: payload ${a} · đếm thẳng $
  * Đếm nhóm của danh bạ Người (E9, cũng in ở E7). `query(sql)` trả mảng dòng. Máy thu: bí danh từ bảng khung (viết tay), liên hệ lọc
  * kind 'sdt'; cloud: bảng party_aliases, party_contacts như đã nạp.
  */
-export async function demNhom(query, { cloud }) {
-  const biDanh = cloud ? "party_aliases" : BI_DANH_MAY_THU;
-  const lienHe = cloud ? "party_contacts" : "(SELECT * FROM party_contacts WHERE kind = 'sdt')";
+export async function demNhom(query, { cloud, oLai = null }) {
+  const giu = cloud ? null : (oLai ?? (await oLaiTinAnh(query)));
+  const biDanh = cloud ? "party_aliases" : biDanhMayThu(giu);
+  const lienHe = cloud ? "party_contacts" : `(SELECT * FROM party_contacts WHERE kind = 'sdt'${tru("id::text", giu.party_contacts)})`;
+  const nguoi = cloud ? "" : tru("party_key", giu.parties), vai = cloud ? "" : tru("id::text", giu.party_roles);
   const ra = { nguoi: {}, biDanh: {}, taiKhoan: {} };
-  for (const r of await query("SELECT source, status, count(*)::int AS n FROM parties GROUP BY 1, 2")) ra.nguoi[`${r.source}·${r.status}`] = r.n;
+  for (const r of await query(`SELECT source, status, count(*)::int AS n FROM parties WHERE TRUE${nguoi} GROUP BY 1, 2`)) ra.nguoi[`${r.source}·${r.status}`] = r.n;
   for (const r of await query(`SELECT kind, count(*)::int AS n FROM ${biDanh} a GROUP BY 1`)) ra.biDanh[r.kind] = r.n;
   for (const r of await query(`SELECT source, count(*)::int AS n FROM ${biDanh} a WHERE kind = 'tai_khoan_nguon' GROUP BY 1`)) ra.taiKhoan[r.source] = r.n;
-  ra.vai = (await query("SELECT count(*)::int AS n FROM party_roles"))[0].n;
+  ra.vai = (await query(`SELECT count(*)::int AS n FROM party_roles WHERE TRUE${vai}`))[0].n;
   ra.lienHe = (await query(`SELECT count(*)::int AS n FROM ${lienHe} c`))[0].n;
   return ra;
 }
@@ -183,8 +247,10 @@ async function demThang(client) {
   const ra = {};
   await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
   try {
-    for (const [t, sql] of Object.entries(SQL_DEM_THANG)) ra[t] = (await client.query(sql)).rows[0].n;
-    ra.nhom = await demNhom(async (sql) => (await client.query(sql)).rows, { cloud: false });
+    const hoi = async (sql) => (await client.query(sql)).rows;
+    ra.oLai = await oLaiTinAnh(hoi);
+    for (const [t, sql] of Object.entries(sqlDemThang(ra.oLai))) ra[t] = (await hoi(sql))[0].n;
+    ra.nhom = await demNhom(hoi, { cloud: false, oLai: ra.oLai });
     ra.tatCaTaiKhoan = Object.fromEntries((await client.query(
       `SELECT source, count(*)::int AS n FROM registry_aliases WHERE object_key LIKE 'pty\\_%' AND kind = 'tai_khoan_nguon' GROUP BY 1`,
     )).rows.map((r) => [r.source, r.n]));
@@ -195,16 +261,16 @@ async function demThang(client) {
 }
 
 /** Ba dòng đổi trên DB thử, mỗi dòng giữ bản cũ để khôi phục. Trả { cu } hoặc ném khi DB không đủ dòng để đổi. */
-async function doiBaDong(client) {
+async function doiBaDong(client, diDuoc) {
   const cu = {};
   await client.query("BEGIN");
   try {
     const { rows: p } = await client.query(
       `SELECT a.party_key, b.party_key AS vao FROM parties a JOIN parties b ON b.source = a.source AND b.party_key <> a.party_key
-       WHERE a.status = 'active' AND b.status = 'active' ORDER BY a.party_key, b.party_key LIMIT 1`,
+       WHERE a.status = 'active' AND b.status = 'active' AND a.source <> 'S03' ORDER BY a.party_key, b.party_key LIMIT 1`,
     );
-    const { rows: c } = await client.query(`SELECT id FROM party_contacts WHERE kind = 'sdt' AND retracted_at IS NULL ORDER BY id LIMIT 1`);
-    const { rows: v } = await client.query("SELECT row_to_json(r)::text AS j, id FROM party_roles r ORDER BY id LIMIT 1");
+    const { rows: c } = await client.query(`SELECT id FROM party_contacts WHERE kind = 'sdt' AND retracted_at IS NULL AND id::text = ANY($1) ORDER BY id LIMIT 1`, [diDuoc.contacts]);
+    const { rows: v } = await client.query("SELECT row_to_json(r)::text AS j, id FROM party_roles r WHERE subject_key NOT LIKE 'S03:%' ORDER BY id LIMIT 1");
     if (!p.length || !c.length || !v.length) throw new Error("DB thử thiếu dòng để đổi (cần hai người active cùng nguồn, một liên hệ SĐT chưa rút, một vai)");
     cu.party = p[0].party_key;
     cu.contact = c[0].id;
@@ -287,7 +353,7 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   const { demThoDuLieu } = await import("../../scripts/do-ten-nguon-cloud.mjs");
   const { docSourceNameEntries } = await import("../lib/source-name-entries.mjs");
   const entries = await docSourceNameEntries(client);
-  const lan = (kieu, so) => sc.syncOnce({ local: client, exec: sc.execKho, log: () => {}, kho: true, sourceEntries: entries, fill: [...BANG], kieu, so });
+  const lan = (kieu, so) => sc.syncOnce({ local: client, exec: sc.execKho, log: () => {}, kho: true, sourceEntries: entries, fill: [...BANG], batNguoi: true, kieu, so });
 
   const a = await lan("tron", { trangThai: "rong", bang: new Map() });
   const thang = await demThang(client);
@@ -297,6 +363,7 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   // Số đếm của payload (đã che, đã soát)
   const payload = Object.fromEntries(BANG.map((t) => [t, a.soGui[t] ?? 0]));
   for (const t of BANG) out(dongSo(t, payload[t], thang[t]));
+  out(`ở lại máy thu vì chỉ có nguồn tin ảnh (AC-9, đếm bằng SQL riêng): ${BANG.map((t) => `${t} ${thang.oLai[t].length}`).join(" · ")}`);
   const pNguoi = demTheo(a.data.get("parties"), (o) => `${o.source}·${o.status}`);
   const pBiDanh = demTheo(a.data.get("party_aliases"), (o) => o.kind);
   const pTaiKhoan = demTheo((a.data.get("party_aliases") ?? []).filter((r) => JSON.parse(r).kind === "tai_khoan_nguon"), (o) => o.source);
@@ -328,7 +395,8 @@ export async function chayKho({ client, out = console.log, err = console.error, 
   out(`lượt tăng dần ngay sau: gửi ${Object.values(tangDan.gui).reduce((x, y) => x + y, 0)} · xoá ${Object.values(tangDan.xoa).reduce((x, y) => x + y, 0)}`);
 
   // Ca đổi ba dòng → lượt tăng dần trên cùng sổ → khôi phục → lượt tăng dần phải về 0.
-  const cu = await doiBaDong(client);
+  // Dòng đổi chọn trong phần đã lên và ngoài S03: đổi một dòng không được kéo theo dòng khác qua luật tin ảnh (AC-9).
+  const cu = await doiBaDong(client, { contacts: (a.data.get("party_contacts") ?? []).map((r) => String(JSON.parse(r).id)) });
   let doi, khoiPhuc;
   try {
     doi = tongBang(await lan("tang-dan", so));
@@ -365,11 +433,13 @@ export async function mocCloud(cloud) {
 export async function dongMoi(local, moc) {
   const sau = (cot, v) => (v == null ? "TRUE" : `${cot} > ${Number(v)}`);
   const ra = { nguoi: {}, biDanh: {}, taiKhoan: {} };
-  for (const r of await local(`SELECT source, status, count(*)::int AS n FROM parties WHERE created_at > '${new Date(moc.nguoi).toISOString()}'::timestamptz GROUP BY 1, 2`)) ra.nguoi[`${r.source}·${r.status}`] = r.n;
+  const oLai = await oLaiTinAnh(local);
+  const BI_DANH_MAY_THU = biDanhMayThu(oLai);
+  for (const r of await local(`SELECT source, status, count(*)::int AS n FROM parties WHERE created_at > '${new Date(moc.nguoi).toISOString()}'::timestamptz${tru("party_key", oLai.parties)} GROUP BY 1, 2`)) ra.nguoi[`${r.source}·${r.status}`] = r.n;
   for (const r of await local(`SELECT kind, count(*)::int AS n FROM ${BI_DANH_MAY_THU} a WHERE ${sau("id", moc.biDanh)} GROUP BY 1`)) ra.biDanh[r.kind] = r.n;
   for (const r of await local(`SELECT source, count(*)::int AS n FROM ${BI_DANH_MAY_THU} a WHERE kind = 'tai_khoan_nguon' AND ${sau("id", moc.biDanh)} GROUP BY 1`)) ra.taiKhoan[r.source] = r.n;
-  ra.vai = (await local(`SELECT count(*)::int AS n FROM party_roles WHERE ${sau("id", moc.vai)}`))[0]?.n ?? 0;
-  ra.lienHe = (await local(`SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt' AND ${sau("id", moc.lienHe)}`))[0]?.n ?? 0;
+  ra.vai = (await local(`SELECT count(*)::int AS n FROM party_roles WHERE ${sau("id", moc.vai)}${tru("id::text", oLai.party_roles)}`))[0]?.n ?? 0;
+  ra.lienHe = (await local(`SELECT count(*)::int AS n FROM party_contacts WHERE kind = 'sdt' AND ${sau("id", moc.lienHe)}${tru("id::text", oLai.party_contacts)}`))[0]?.n ?? 0;
   return ra;
 }
 
@@ -383,7 +453,15 @@ export function dungSaiTungO(may1, may2, moi) {
 
 export const cloudQuery = (exec) => async (sql) => exec(`BEGIN READ ONLY; ${sql}`);
 
-export async function chayHaiPhia({ client, cloud, exec, out = console.log, err = console.error, sync = null }) {
+/** AC-11: chạy bước soát rò rỉ thật, đếm lời gọi và giây. */
+export async function doSoat({ sc, exec, gio = () => Date.now() }) {
+  let goi = 0;
+  const t0 = gio();
+  const leaks = await sc.leakGate((sql, o) => { goi++; return exec(sql, o); });
+  return { leaks, goi, giay: (gio() - t0) / 1000 };
+}
+
+export async function chayHaiPhia({ client, cloud, exec, out = console.log, err = console.error, sync = null, gio = undefined }) {
   const sc = sync ?? (await import("../sync-cloud.mjs"));
   const local = async (sql) => (await client.query(sql)).rows;
   const docMay = async () => {
@@ -409,12 +487,22 @@ export async function chayHaiPhia({ client, cloud, exec, out = console.log, err 
   out(`cloud: ${JSON.stringify(phang(cl))}`);
   out(`dung sai từng ô (chênh hai lần đọc máy thu + dòng mới của đúng bảng ấy sau dòng mới nhất trên cloud): ${JSON.stringify(dungSai)}`);
   const lech = soBang(may2, cl, { dungSai, nhan: ["máy thu", "cloud"] });
-  const leaks = await sc.leakGate(exec);
-  out(`leakGate: ${leaks.length} vi phạm`);
+  const { leaks, goi, giay } = await doSoat({ sc, exec, gio });
+  out(`leakGate: ${leaks.length} vi phạm · ${goi} lời gọi · ${giay.toFixed(1)}s (trần ${sc.LEAK_GATE_TRAN_S}s)`);
+  if (giay > sc.LEAK_GATE_TRAN_S) lech.push(`leakGate: ${giay.toFixed(1)}s quá trần ${sc.LEAK_GATE_TRAN_S}s`);
   for (const l of leaks) lech.push(`leakGate: ${l}`);
   for (const l of lech) err(`LỆCH ${l}`);
   if (!lech.length) out("khớp: cloud = máy thu cùng giờ trong dung sai; leakGate 0");
   return lech.length ? 1 : 0;
+}
+
+async function khoaCloud() {
+  const { readFile } = await import("node:fs/promises");
+  const { homedir } = await import("node:os");
+  const env = await readFile(`${homedir()}/.oneinvest/cloud.env`, "utf8");
+  const token = process.env.SUPABASE_MGMT_TOKEN ?? env.match(/SUPABASE_MGMT_TOKEN=(\S+)/)?.[1];
+  if (!token) throw new Error("thiếu SUPABASE_MGMT_TOKEN trong ~/.oneinvest/cloud.env");
+  return token;
 }
 
 async function main() {
@@ -436,12 +524,7 @@ async function main() {
     }
     if (a.includes("--hai-phia")) {
       const { mgmtExec } = await import("../sync-cloud.mjs");
-      const { readFile } = await import("node:fs/promises");
-      const { homedir } = await import("node:os");
-      const env = await readFile(`${homedir()}/.oneinvest/cloud.env`, "utf8");
-      const token = process.env.SUPABASE_MGMT_TOKEN ?? env.match(/SUPABASE_MGMT_TOKEN=(\S+)/)?.[1];
-      if (!token) throw new Error("thiếu SUPABASE_MGMT_TOKEN trong ~/.oneinvest/cloud.env");
-      const exec = mgmtExec(token);
+      const exec = mgmtExec(await khoaCloud());
       process.exitCode = await chayHaiPhia({ client, cloud: cloudQuery(exec), exec });
       return;
     }

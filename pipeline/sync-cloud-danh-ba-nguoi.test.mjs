@@ -12,9 +12,11 @@ import pg from "pg";
 
 import { findSourceNames, nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+import { oLaiTinAnh } from "./scripts/do-danh-ba-nguoi-cloud.mjs";
 import {
   BANG_NGUOI, BANG_TUY_CHON, CLOUD_ALLOW, DDL_NGUOI, FILL, LOCAL_ONLY_ROWS, MAU_COT_CAM_RE, MIGRATION_PARTY_ALIASES, NHANH_COT_CAM, RENAME,
-  leakGate, localReadSql, localTypes, piiColumnLeaks, syncOnce,
+  CONG_TAC_NGUOI, LEAK_GATE_TRAN_S, congTacNguoi, ghiCongTacNguoi, leakGate, localReadSql, localTypes, nguonNguoi, piiColumnLeaks,
+  soatNguoiTinAnh, syncOnce,
 } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -48,10 +50,13 @@ const chen = (S, t, dong) => c.query(`INSERT INTO ${S}.${t} (${Object.keys(dong)
   Object.values(dong));
 
 /** Bộ dòng chuẩn của sáu bảng Người; `thay`: { bảng: [dòng] } thay bộ mặc định của bảng đó. */
-async function phuNguoi({ thay = {}, bo = [] } = {}) {
+async function phuNguoi({ thay = {}, bo = [], congTac = [{ bat: true, ly_do: "ng5" }] } = {}) {
   const bang = BANG_NGUOI.filter((t) => !bo.includes(t));
   const S = await phuRong(bang);
   await c.query(`CREATE TABLE ${S}.sale_offers AS SELECT * FROM public.sale_offers ORDER BY offer_id LIMIT 3`);
+  // AC-10: công tắc đi qua đúng đường đọc của lượt thật (bảng ops_audit), không ép bằng tham số. Mảng = các dòng theo thứ tự ghi.
+  await c.query(`CREATE TABLE ${S}.ops_audit AS SELECT * FROM public.ops_audit LIMIT 0`);
+  for (const [i, detail] of congTac.entries()) await chen(S, "ops_audit", { id: i + 1, actor: "ng5", action: CONG_TAC_NGUOI, env: "local", detail: JSON.stringify(detail) });
   const goc = {
     parties: [{ party_key: P1, source: "S06", status: "active" }, { party_key: P2, source: "S03", status: "active" }],
     party_aliases: [
@@ -81,7 +86,9 @@ async function phuNguoi({ thay = {}, bo = [] } = {}) {
 function cloudGia({ vang = [], camThem = [] } = {}) {
   const theoBang = new Map();
   let soStage = 0;
+  const goi = [];
   const exec = async (sql) => {
+    goi.push(sql);
     if (/INSERT INTO sync_stage\.rows/.test(sql)) {
       const m = sql.match(/(\$sync_[A-Za-z0-9]+\$)([\s\S]*)\1::jsonb/);
       const tbl = sql.match(/SELECT '[^']*', '([^']+)', x FROM/)[1];
@@ -105,23 +112,35 @@ function cloudGia({ vang = [], camThem = [] } = {}) {
     if (/to_regclass\('public\./.test(sql)) return [{ r: null }];
     return [];
   };
-  return { exec, theoBang, soStage: () => soStage };
+  return { exec, theoBang, goi, soStage: () => soStage };
 }
 
-async function chayLuot(S, { fill = [...BANG_NGUOI, "sale_offers"], che = true, ...gia } = {}) {
+async function chayLuot(S, { fill = [...BANG_NGUOI, "sale_offers"], che = true, sync = syncOnce, ...gia } = {}) {
   const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${S},public` });
   await l.connect();
   const cg = cloudGia(gia);
   const log = [];
   let loi = null;
   try {
-    await syncOnce({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill, kieu: "tron", ghiSoBat: false, che });
+    await sync({ local: l, exec: cg.exec, log: (s) => log.push(String(s)), fill, kieu: "tron", ghiSoBat: false, che });
   } catch (e) {
     loi = e;
   } finally {
     await l.end();
   }
-  return { loi, theoBang: cg.theoBang, soStage: cg.soStage(), log };
+  return { loi, theoBang: cg.theoBang, soStage: cg.soStage(), log, goi: cg.goi };
+}
+/** Bản sao sync-cloud.mjs với một dòng bị đổi, xoá sau khi nạp. */
+async function banDotBien(ten, tu, sang) {
+  const goc = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8");
+  assert.equal(goc.split(tu).length, 2, `đột biến ${ten}: dòng cần đổi phải có đúng một lần trong sync-cloud.mjs`);
+  const tep = new URL(`./.ng5-dot-bien-${ten}-${process.pid}.mjs`, import.meta.url);
+  writeFileSync(tep, goc.replace(tu, () => sang));
+  try {
+    return await import(tep.href);
+  } finally {
+    rmSync(tep, { force: true });
+  }
 }
 const toiTrao = (r) => assert.ok(r.loi && /NG5-DUNG-O-SWAP/.test(r.loi.message), `lượt phải nạp xong và tới câu tráo, dừng ở ${r.loi?.phase}: ${r.loi?.message}`);
 
@@ -413,4 +432,268 @@ test("NG5-AC-4/chieu-do: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → c
   } finally {
     rmSync(tep, { force: true });
   }
+});
+
+// ───── AC-9 (E12): người chỉ có nguồn là tin S03 đọc từ ảnh ở lại máy thu ─────
+const pk = (n) => `pty_01JZN9AN${String(n).padStart(16, "0")}`.slice(0, 30);
+const soE = (n) => `+8459100${String(n).padStart(4, "0")}`;
+/**
+ * Ma trận viết trước số chạy: mỗi hàng một cảnh, `len` là số dòng phải lên ở [parties, party_aliases, party_roles, party_contacts,
+ * party_activity_stats, party_activity_weeks]. `tin`: các bản ghi tin { anh, nghi?, so?, tk?, ten?, sub? }.
+ */
+const CANH = [
+  { ten: "chỉ tin ảnh", n: 1, tin: [{ anh: true, tk: "a1", ten: "t1", so: 1 }], len: [0, 0, 0, 0, 0, 0] },
+  { ten: "chỉ tin ảnh đã nghỉ", n: 2, tin: [{ anh: true, nghi: true, tk: "a2", ten: "t2", so: 2 }], len: [0, 0, 0, 0, 0, 0] },
+  { ten: "chuỗi gộp chỉ tin ảnh", n: 3, gopSo: true, tin: [{ anh: true, tk: "a3", ten: "t3", so: 3 }], len: [0, 0, 0, 0, 0, 0] },
+  { ten: "tin ảnh không người gửi, chỉ có số", n: 4, tin: [{ anh: true, so: 4 }], len: [0, 0, 0, 0, 0, 0] },
+  { ten: "chỉ tin chữ", n: 5, tin: [{ tk: "a5", ten: "t5", so: 5 }], len: [2, 2, 1, 1, 1, 1] },
+  // Người có một tin ảnh (tên cũ, số 6) và một tin chữ (tên mới, số 7): tên cũ, số 6, vai tin ảnh ở lại.
+  { ten: "tin ảnh và tin chữ", n: 6, gopSo: true, tin: [{ anh: true, tk: "a6", ten: "t6cu", so: 6 }, { tk: "a6", ten: "t6moi", so: 7 }], len: [3, 2, 1, 1, 1, 1] },
+  // Cùng chủ thể có bản ghi nghỉ là tin chữ và bản ghi sống là tin ảnh: chủ thể có nguồn ngoài tin ảnh.
+  { ten: "một chủ thể, bản ghi chữ đã nghỉ", n: 8, tin: [{ nghi: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }, { anh: true, tk: "a8", ten: "t8", so: 8, sub: "s8" }], len: [2, 2, 1, 1, 1, 1] },
+  { ten: "tin ảnh, chuỗi gộp có vai S06", n: 9, vaiS06: true, tin: [{ anh: true, tk: "a9", ten: "t9", so: 9 }], len: [1, 0, 1, 0, 1, 1] },
+  { ten: "không truy được nguồn, không dính tin ảnh", n: 10, tin: [], tenRieng: "t10", len: [1, 1, 0, 0, 1, 1] },
+];
+let idA = 910000000;
+/** Dựng cảnh vào lược đồ phủ: tin, bài, sổ bài ảnh, danh bạ khung lẫn view party_aliases (cùng dòng). Mỗi số là một người theo SĐT. */
+async function phuAnh(canh = CANH) {
+  const S = await phuNguoi({ thay: Object.fromEntries(BANG_NGUOI.map((t) => [t, []])) });
+  for (const t of ["sale_offer_records", "stg_zalo_posts", "s03_image_post_reads", "registry_aliases"]) await c.query(`CREATE TABLE ${S}.${t} AS SELECT * FROM public.${t} LIMIT 0`);
+  const cua = new Map(); // party_key → tên cảnh
+  const nguoi = async (key, ten, merged_into = null) => {
+    cua.set(key, ten);
+    await chen(S, "parties", { party_key: key, source: "S03", status: merged_into ? "merged" : "active", merged_into });
+  };
+  const biDanh = async (object_key, kind, value) => {
+    const d = { id: ++idA, object_key, kind, value, source: "S03" };
+    await chen(S, "registry_aliases", d);
+    await chen(S, "party_aliases", d);
+  };
+  for (const x of canh) {
+    const chinh = pk(x.n * 100);
+    const coTk = x.tin.some((t) => t.tk) || !x.tin.length;
+    if (coTk) {
+      await nguoi(chinh, x.ten);
+      for (const tk of new Set(x.tin.map((t) => t.tk))) await biDanh(chinh, "tai_khoan_nguon", `ng5${HAT}${tk}`);
+      for (const ten of new Set([...x.tin.map((t) => t.ten), x.tenRieng].filter(Boolean))) await biDanh(chinh, "ten", `ng5 ${ten}`);
+    }
+    for (const so of new Set(x.tin.map((t) => t.so))) {
+      const k = pk(x.n * 100 + so);
+      await nguoi(k, x.ten, x.gopSo ? chinh : null);
+      await biDanh(k, "sdt", soE(so));
+    }
+    const vaiDaCo = new Set();
+    for (const [i, t] of x.tin.entries()) {
+      const offer_id = `ng5off${HAT}_${x.n}_${i}`, bai = `ng5bai${HAT}_${x.n}_${i}`, sub = `ng5${t.sub ?? `${x.n}_${i}`}${HAT}`;
+      await chen(S, "sale_offer_records", { offer_id, source: "S03", originating_system_key: sub, seller_phone: soE(t.so), post_ids: [bai], retired_at: t.nghi ? "2026-12-01" : null });
+      if (t.tk) await chen(S, "stg_zalo_posts", { post_id: bai, agent_id: "openclaw-hook", sender_id: `ng5${HAT}${t.tk}`, sender_name: `ng5 ${t.ten}` });
+      if (t.anh) await chen(S, "s03_image_post_reads", { post_id: bai, outcome: "accepted" });
+      const giu = t.tk ? chinh : pk(x.n * 100 + t.so);
+      if (!vaiDaCo.has(sub)) await chen(S, "party_roles", { id: ++idA, party_key: giu, role: "nguoi_dang", subject_key: `S03:${sub}`, evidence: { offer_id, post_ids: [bai] } });
+      vaiDaCo.add(sub);
+      if (t.tk && !x.tin.slice(0, i).some((u) => u.so === t.so)) {
+        const cung = x.tin.map((u, j) => [u, j]).filter(([u]) => u.so === t.so).map(([, j]) => j);
+        await chen(S, "party_contacts", { id: ++idA, party_key: giu, kind: "sdt", value: soE(t.so), rule_id: "so_tren_tin",
+          evidence: { post_ids: cung.map((j) => `ng5bai${HAT}_${x.n}_${j}`), n_bai: cung.length, offer_ids: cung.map((j) => `ng5off${HAT}_${x.n}_${j}`) } });
+      }
+    }
+    if (x.vaiS06) await chen(S, "party_roles", { id: ++idA, party_key: chinh, role: "nguoi_dang", subject_key: `S06:ng5${HAT}`, evidence: { offer_id: "x" } });
+    const k = coTk ? chinh : pk(x.n * 100 + x.tin[0].so);
+    await chen(S, "party_activity_stats", { party_key: k, source: "S03" });
+    await chen(S, "party_activity_weeks", { party_key: k, week_start: "2026-12-14" });
+  }
+  return { S, cua };
+}
+/** Số dòng lên của từng cảnh, theo thứ tự BANG_NGUOI. */
+const demCanh = (theoBang, cua) => Object.fromEntries(CANH.map(({ ten }) => [ten,
+  BANG_NGUOI.map((t) => (theoBang.get(t) ?? []).filter((d) => cua.get(d.party_key ?? d.object_key) === ten).length)]));
+const HANG_LOC = "      const oLai = nguonN ? Object.entries(locNguoiTinAnh(data, nguonN)) : []; // NG5:loc-tin-anh";
+
+test("NG5-AC-9/ma-tran: người, bí danh, vai, liên hệ chỉ có nguồn tin ảnh ở lại; người còn tin khác chỉ lên phần ngoài tin ảnh", coDb, async () => {
+  const { S, cua } = await phuAnh();
+  const r = await chayLuot(S);
+  toiTrao(r);
+  assert.deepEqual(demCanh(r.theoBang, cua), Object.fromEntries(CANH.map((x) => [x.ten, x.len])), "NG5-AC-9 số dòng lên theo cảnh × bảng");
+  assert.ok(r.log.some((x) => /danh bạ Người chỉ có nguồn tin ảnh, ở lại máy: parties \d+/.test(x)), "NG5-AC-9 lượt phải in số dòng ở lại");
+  // Phép đếm SQL riêng của lệnh đo (E7) ra đúng tập dòng vắng khỏi payload; mã tài khoản S03 không bao giờ lên nên không so.
+  await c.query(`SET search_path TO ${S}, public`);
+  try {
+    const oLai = await oLaiTinAnh(async (sql) => (await c.query(sql)).rows);
+    const khoa = { parties: "party_key", party_activity_stats: "party_key", party_activity_weeks: "party_key || week_start" };
+    for (const t of BANG_NGUOI) {
+      const tat = (await c.query(`SELECT ${khoa[t] ?? "id::text"} AS k FROM ${t}${t === "party_aliases" ? " WHERE kind <> 'tai_khoan_nguon'" : ""}`)).rows.map((x) => x.k);
+      const len = new Set((r.theoBang.get(t) ?? []).map((d) => (t === "party_activity_weeks" ? d.party_key + d.week_start : String(d.id ?? d.party_key))));
+      assert.deepEqual(oLai[t].filter((k) => tat.includes(k)).sort(), tat.filter((k) => !len.has(k)).sort(), `NG5-AC-9 ${t}: đếm SQL riêng lệch payload`);
+    }
+  } finally {
+    await c.query("RESET search_path");
+  }
+  // Người lẫn: bằng chứng gửi đi không mang mã tin, mã bài ảnh.
+  const chu = JSON.stringify((r.theoBang.get("party_contacts") ?? []).map((d) => d.evidence));
+  for (const m of [`ng5off${HAT}_6_0`, `ng5bai${HAT}_6_0`, `ng5off${HAT}_8_1`]) assert.ok(!chu.includes(m), "NG5-AC-9 bằng chứng liên hệ còn mã tin ảnh");
+  assert.ok(chu.includes(`ng5off${HAT}_8_0`), "NG5-AC-9 đối chứng: mã tin chữ phải còn trong bằng chứng");
+});
+
+test("NG5-AC-9/chieu-do: bỏ bước lọc → bộ soát trước khi gửi dừng ở pha scan, nêu bảng và số dòng, không câu nạp nào", coDb, async () => {
+  const { S } = await phuAnh();
+  const m = await banDotBien("loc-anh", HANG_LOC, "      const oLai = [];");
+  const r = await chayLuot(S, { sync: m.syncOnce });
+  assert.equal(r.loi?.phase, "scan", `NG5-AC-9 dòng tin ảnh không bị bộ soát bắt: ${r.loi?.phase}: ${r.loi?.message}`);
+  assert.match(r.loi.message, /chỉ từ tin S03 đọc từ ảnh.*parties = \d+, party_aliases = \d+, party_roles = \d+, party_contacts = \d+, party_activity_stats = \d+, party_activity_weeks = \d+/);
+  assert.equal(r.soStage, 0, "NG5-AC-9 không câu nạp nào khi soát dừng");
+});
+
+test("NG5-AC-9/cay-mot-dong: cấy một dòng vào payload từng bảng → đúng một vi phạm nêu bảng ấy; đối chứng dòng của người tin chữ → 0", coDb, async () => {
+  const { S } = await phuAnh();
+  const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${S},public` });
+  await l.connect();
+  try {
+    const n = await nguonNguoi(l);
+    for (const t of BANG_NGUOI) {
+      const cot = t === "party_aliases" ? "object_key" : "party_key";
+      const lay = async (k) => (await l.query(`SELECT row_to_json(x)::text AS j FROM ${t} x WHERE ${cot} = $1 LIMIT 1`, [k])).rows.map((r) => r.j);
+      assert.deepEqual(soatNguoiTinAnh(new Map([[t, await lay(pk(100))]]), n), [`${t} = 1`], `NG5-AC-9 ${t}: một dòng cấy phải đỏ`);
+      const sach = await lay(pk(500));
+      assert.equal(sach.length, 1, `NG5-AC-9 ${t}: đối chứng phải có dòng`);
+      assert.deepEqual(soatNguoiTinAnh(new Map([[t, sach]]), n), [], `NG5-AC-9 ${t}: đối chứng tin chữ`);
+    }
+  } finally {
+    await l.end();
+  }
+});
+
+test("NG5-AC-9/chua-ap-119: máy thu chưa có sổ bài ảnh → lượt chạy như cũ; có sổ mà thiếu view → dừng trước khi gửi", coDb, async () => {
+  const { S } = await phuAnh(CANH.filter((x) => x.n === 5));
+  await c.query(`DROP TABLE ${S}.s03_image_post_reads`);
+  await c.query("ALTER VIEW public.s03_image_offer_ids RENAME TO ng5_view_119");
+  try {
+    const dung = await chayLuot(S);
+    assert.match(dung.loi?.message ?? "", /thiếu view s03_image_offer_ids/, "NG5-AC-9 thiếu view phải dừng");
+    assert.equal(dung.soStage, 0);
+    await c.query("ALTER TABLE public.s03_image_post_reads RENAME TO ng5_so_119");
+    const r = await chayLuot(S);
+    toiTrao(r);
+    assert.equal((r.theoBang.get("parties") ?? []).length, 2, "NG5-AC-9 chưa áp 119 thì chép như cũ");
+  } finally {
+    await c.query("ALTER TABLE IF EXISTS public.ng5_so_119 RENAME TO s03_image_post_reads");
+    await c.query("ALTER VIEW public.ng5_view_119 RENAME TO s03_image_offer_ids");
+  }
+});
+
+// ───── AC-10 (E13): công tắc mặc định tắt ─────
+const loiTat = (r) => {
+  const loi = [];
+  if (BANG_NGUOI.some((t) => r.theoBang.has(t))) loi.push("NG5-AC-10 tắt mà vẫn gửi bảng Người");
+  if (r.log.filter((x) => x.includes(`công tắc ${CONG_TAC_NGUOI} đang tắt`)).length !== 1) loi.push("NG5-AC-10 phải có đúng một dòng nêu công tắc");
+  if (r.log.some((x) => x.includes("cloud chưa có bảng"))) loi.push("NG5-AC-10 tắt mà vẫn hỏi bảng Người ở cloud");
+  if (!(r.theoBang.get("sale_offers") ?? []).length) loi.push("NG5-AC-10 bảng khác phải chép như cũ");
+  return loi;
+};
+for (const [ten, congTac] of [
+  ["chưa có dòng nào", []],
+  ["dòng mới nhất tắt", [{ bat: true, ly_do: "x" }, { bat: false, ly_do: "y" }]],
+  ["bat không phải boolean", [{ bat: "true", ly_do: "x" }]],
+]) {
+  for (const cloud of ["có bảng", "chưa có bảng"]) {
+    test(`NG5-AC-10/tat/${ten}/cloud ${cloud}: không gửi, không thêm lời gọi, một dòng nêu công tắc`, coDb, async () => {
+      const vang = cloud === "có bảng" ? [] : [...BANG_NGUOI];
+      const r = await chayLuot(await phuNguoi({ congTac }), { vang });
+      toiTrao(r);
+      assert.deepEqual(loiTat(r), []);
+      const nen = await chayLuot(await phuNguoi({ congTac }), { vang, fill: ["sale_offers"] });
+      toiTrao(nen);
+      assert.equal(r.goi.length, nen.goi.length, "NG5-AC-10 số lời gọi cloud phải bằng lượt không có sáu bảng");
+    });
+  }
+}
+test("NG5-AC-10/bat: dòng mới nhất bật → sáu bảng được gửi, không dòng công tắc", coDb, async () => {
+  const r = await chayLuot(await phuNguoi({ congTac: [{ bat: false, ly_do: "x" }, { bat: true, ly_do: "y" }] }));
+  toiTrao(r);
+  for (const t of BANG_NGUOI) assert.ok((r.theoBang.get(t) ?? []).length > 0, `NG5-AC-10 bật mà ${t} không được gửi`);
+  assert.ok(!r.log.some((x) => x.includes(CONG_TAC_NGUOI)));
+});
+test("NG5-AC-10/tat-van-soat: công tắc tắt, cloud có cột cấm → lượt vẫn dừng ở pha gate", coDb, async () => {
+  const r = await chayLuot(await phuNguoi({ congTac: [] }), { camThem: [{ t: "market_metrics", c: "birth_date" }] });
+  assert.equal(r.loi?.phase, "gate", "NG5-AC-10 bộ soát cột cấm không được theo công tắc");
+});
+test("NG5-AC-10/chieu-do: bỏ vế đọc công tắc → «NG5-AC-10 tắt mà vẫn gửi bảng Người»", coDb, async () => {
+  const m = await banDotBien("cong-tac", "if (nguoi.length && !(batNguoi ?? (local ? await congTacNguoi(local) : false))) {", "if (false) {");
+  const r = await chayLuot(await phuNguoi({ congTac: [] }), { sync: m.syncOnce });
+  toiTrao(r);
+  assert.ok(loiTat(r).includes("NG5-AC-10 tắt mà vẫn gửi bảng Người"));
+});
+test("NG5-AC-10/ghi: bật, tắt mỗi lần một dòng ops_audit có lý do; thiếu lý do hay giá trị lạ → từ chối, không ghi", coDb, async () => {
+  const S = await phuNguoi({ congTac: [] });
+  // Bảng phủ không có chuỗi id; câu ghi thật chạy trên bảng thật trong giao dịch ROLLBACK.
+  await c.query("BEGIN");
+  try {
+    await c.query("DELETE FROM public.ops_audit WHERE action = $1", [CONG_TAC_NGUOI]);
+    const dong = async () => (await c.query("SELECT detail FROM public.ops_audit WHERE action = $1 ORDER BY id", [CONG_TAC_NGUOI])).rows.map((r) => r.detail);
+    assert.equal(await congTacNguoi(c), false, "NG5-AC-10 mặc định tắt");
+    await ghiCongTacNguoi(c, { bat: true, lyDo: " lời riêng " });
+    assert.equal(await congTacNguoi(c), true);
+    await ghiCongTacNguoi(c, { bat: false, lyDo: "dừng" });
+    assert.equal(await congTacNguoi(c), false);
+    assert.deepEqual(await dong(), [{ bat: true, ly_do: "lời riêng" }, { bat: false, ly_do: "dừng" }]);
+    for (const sai of [{ bat: true }, { bat: true, lyDo: " " }, { bat: true, lyDo: "--tron" }, { bat: null, lyDo: "x" }]) await assert.rejects(ghiCongTacNguoi(c, sai), /--cong-tac-nguoi/);
+    assert.equal((await dong()).length, 2, "NG5-AC-10 lần bị từ chối không ghi dòng nào");
+  } finally {
+    await c.query("ROLLBACK");
+    await c.query(`DROP SCHEMA IF EXISTS ${S} CASCADE`);
+  }
+});
+
+test("NG5-AC-10/ap-md: tờ áp ghi bước bật công tắc cần lời riêng của Mạnh, kèm lệnh bật và lệnh tắt", () => {
+  const ap = readFileSync(new URL("../_acceptance/danh-ba-nguoi-len-cloud/ap.md", import.meta.url), "utf8");
+  assert.match(ap, /\| 4 \| Máy thu: \*\*bật công tắc\*\* `cloud-sync:danh-ba-nguoi`[^\n]*\*\*lời riêng của Mạnh\*\*/, "NG5-AC-10 ap.md thiếu bước bật cần lời riêng");
+  for (const gt of ["bat", "tat"]) assert.match(ap, new RegExp(`sync-cloud\\.mjs --cong-tac-nguoi ${gt} --ly-do `), `NG5-AC-10 ap.md thiếu lệnh ${gt}`);
+});
+
+// ───── AC-11 (E14): số lời gọi của bước soát rò rỉ ─────
+/** leakGate trên lược đồ cloud thử sau khi cấy; `boDong(k)` true → câu gộp «quên» trả dòng k. */
+async function soatDem(cay, { gate = leakGate, boDong = () => false } = {}) {
+  CL ??= await cloudLuocDo();
+  await batDau();
+  let goi = 0;
+  try {
+    if (cay) await cay(CL.S);
+    const leaks = await gate(async (sql) => { goi++; return (await CL.exec(sql)).filter((r) => !("k" in r && "v" in r && boDong(r.k))); });
+    return { leaks, goi };
+  } finally {
+    await c.query("ROLLBACK");
+  }
+}
+const BANG_SOAT = ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", "media_anh_kiem", "field_assertions", "registry_aliases",
+  "offer_project", "offer_building", "offer_unit"];
+const TANG_A = ["user_events", "user_profile", "review_queue"];
+const cayMoi = (them = []) => async (S) => {
+  for (const t of [...BANG_SOAT, ...TANG_A, "stg_ng5_a", ...them]) { await c.query(`CREATE TABLE ${S}.${t} (x int)`); await c.query(`INSERT INTO ${S}.${t} VALUES (1)`); }
+  await c.query(`INSERT INTO ${S}.party_contacts (id, party_key, kind, value, evidence) VALUES (1, '${P1}', 'chat_profile', 'x', '{"dob": "x"}')`);
+  await c.query(`INSERT INTO ${S}.party_aliases (id, object_key, kind, value, source) VALUES (1, '${P2}', 'tai_khoan_nguon', 'x', 'S03')`);
+  await c.query(`INSERT INTO ${S}.party_roles (id, party_key, evidence) VALUES (1, '${P1}', '{"zalo_uid": "x"}')`);
+};
+const MONG_LEAK = [...BANG_SOAT.map((t) => `${t}=1`), "stg_ng5_a=1", ...TANG_A.map((t) => `bảng tầng A có dòng: ${t}=1`),
+  "dòng chỉ ở máy thu có trên cloud: party_contacts (liên hệ không phải SĐT) = 1", "dòng chỉ ở máy thu có trên cloud: party_aliases (mã tài khoản S03) = 1",
+  "khoá json cấm lên cloud (luật 6): party_contacts.evidence.dob = 1 dòng", "khoá json cấm lên cloud (luật 6): party_roles.evidence.zalo_uid = 1 dòng"].sort();
+/** Vi phạm do cấy: bỏ dòng nền của lược đồ thử (DB lượt không có role anon). */
+const boNen = async (leaks) => { const nen = (await soatDem()).leaks; return leaks.filter((x) => !nen.includes(x)).sort(); };
+
+test("NG5-AC-11/du-vi-pham: mỗi bảng, mỗi luật cấy một dòng → câu gộp nêu đủ như soát từng bảng; trần giữ 45 giây", coDb, async () => {
+  assert.equal(LEAK_GATE_TRAN_S, 45, "NG5-AC-11 trần không được nâng");
+  assert.deepEqual(await boNen((await soatDem(cayMoi())).leaks), MONG_LEAK);
+});
+test("NG5-AC-11/so-loi-goi: thêm mười hai bảng thô vẫn đúng ngần ấy lời gọi, không quá 14", coDb, async () => {
+  const it = await soatDem(cayMoi());
+  const nhieu = await soatDem(cayMoi(Array.from({ length: 12 }, (_, i) => `stg_ng5_them_${i}`)));
+  assert.equal(nhieu.goi, it.goi, "NG5-AC-11 số lời gọi tăng theo số bảng");
+  assert.ok(it.goi <= 14, `NG5-AC-11 bước soát gọi ${it.goi} lần, quá 14`);
+});
+test("NG5-AC-11/thieu-dong: câu gộp quên trả một bảng → hỏi riêng bảng ấy, vi phạm vẫn nêu; chiều đỏ: bỏ bước hỏi riêng thì mất", coDb, async () => {
+  const quen = new Set(["media", "review_queue", "party_aliases (mã tài khoản S03)"]);
+  const boDong = (k) => quen.has(k);
+  assert.deepEqual(await boNen((await soatDem(cayMoi(), { boDong })).leaks), MONG_LEAK, "NG5-AC-11 thiếu dòng trả lời bị đọc thành sạch");
+  const m = await banDotBien("hoi-rieng", "for (const { k } of muc) if (!ra.has(k)) ra.set(k, await rieng(k));", "");
+  const con = await boNen((await soatDem(cayMoi(), { boDong, gate: m.leakGate })).leaks);
+  assert.deepEqual(MONG_LEAK.filter((x) => !con.includes(x)), ["bảng tầng A có dòng: review_queue=1", "dòng chỉ ở máy thu có trên cloud: party_aliases (mã tài khoản S03) = 1", "media=1"].sort(),
+    "NG5-AC-11 chiều đỏ: bản bỏ bước hỏi riêng phải mất đúng ba vi phạm");
 });
