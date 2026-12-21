@@ -74,6 +74,11 @@ curl -s https://vnre.io/openapi.json | grep -c '"/v1/projects"'
 curl -s -o /dev/null -w '%{http_code}\n' https://vnre.io/health
 ```
 
+**Đã làm 21/12** (Mạnh gõ «Cho đẩy data-api lên vnre.io, chỉ phần data-api», rồi «đã đặt xong» cho A1): kho công khai `2aca8a988` → `7403a153d`,
+cây `f084d64b3`. Hai project dựng xong từ `7403a153d`: bản thật `dpl_52iSWzaP3D8L4z2Rqi7gaG7gwRcw`, bản mẫu `dpl_2mtjnvjJzWozZkM9RmFS3GnKp2Gk`. `/health` 200, `/docs` 200,
+`/openapi.json` có `/v1/projects`, gọi không khoá trả 401. Bản trước để lùi: thật `dpl_Emm5NB9VozwXkkw53Xv7xRDta2ra`, mẫu
+`dpl_5Nk6UYCMicYauTgMyLza6KGevETp`.
+
 **Lùi:** Vercel → Deployments → bản đã ghi ở A1 → «Promote to Production». Kho công khai không cần lùi.
 
 **Biết trước:** bản mẫu dùng chung kho nên cũng dựng lại. Từ lúc ấy tới khi A3 xong, hai đường danh bạ của `sandbox.vnre.io` trả 503;
@@ -83,18 +88,10 @@ các đường khác không đổi.
 
 458 trong 706 dự án chỉ có mặt nhờ còn tin rao, nên mã giao ra hôm nay có thể vắng ngày mai. Tệp chụp này giúp sổ của chặng B giữ chúng.
 
-Mạnh chạy trong một tab terminal trên Mac mini, dán khoá thật khi được hỏi:
+Mạnh chạy trong một tab terminal trên Mac mini, dán khoá thật khi được hỏi (chữ không hiện ra):
 
 ```bash
-cd ~/dev/onehub-invest/.claude/worktrees/pb41-tim-du-an-7b900a
-```
-
-```bash
-read -rs "VNRE_KHOA_DO?Khoá thật: " && export VNRE_KHOA_DO && echo "đã nhận"
-```
-
-```bash
-MA_NGUON_THU=$(docker exec -e PGOPTIONS='-c default_transaction_read_only=on' one-invest-db psql -U oneinvest -d oneinvest -Atc "SELECT regexp_replace(value,'^du_an/','') FROM registry_aliases WHERE kind='ma_nguon' AND retired_at IS NULL AND source ~ '^S[0-9]{2}\$' AND object_key LIKE 'node:%' AND length(value) BETWEEN 12 AND 30 ORDER BY id LIMIT 1") node _acceptance/data-api-du-an-cho-inventory/chang-a/chup-ma.mjs --dich 706
+bash ~/dev/onehub-invest/.claude/worktrees/pb41-tim-du-an-7b900a/_acceptance/data-api-du-an-cho-inventory/chang-a/kiem-sau.sh
 ```
 
 Đạt khi có ba dòng `ĐẠT` và dòng `đã ghi 706 mã`:
@@ -103,13 +100,7 @@ MA_NGUON_THU=$(docker exec -e PGOPTIONS='-c default_transaction_read_only=on' on
 - `số dự án`: 706 ±1%. Tờ áp cũ của DN8 ghi 564; số ấy đã cũ. Lệch vì tin vừa đổi thì báo số thật, không sửa đích cho khớp.
 - `khoá danh bạ khớp máy thu`: `400 SOURCE_CODE_NOT_ACCEPTED`. Trả `200` là khoá dán ở A1 sai.
 
-Rồi đo toà và tra nhà bằng lệnh có sẵn:
-
-```bash
-node ~/dev/onehub-invest/pipeline/scripts/do-danh-ba-cloud.mjs --base https://vnre.io
-```
-
-Đạt khi các đường đều `200` và thoát 0. Xong thì xoá khoá khỏi tab: `unset VNRE_KHOA_DO`.
+Cùng lệnh ấy đo luôn các đường toà bằng `do-danh-ba-cloud.mjs`: đạt khi các đường đều `200`, dòng cuối là `XONG`.
 
 ## A3 — Nâng DB bản mẫu
 
