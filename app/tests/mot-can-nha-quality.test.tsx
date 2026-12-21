@@ -224,3 +224,41 @@ test("DO2-AC-8 loader ném lỗi: vùng của khối nằm trong RegionError (Al
   const re = readFileSync(join(APP, "src/components/states/region-error.tsx"), "utf8")
   assert.match(re, /Thử lại/)
 })
+
+test("DO2-AC-2 lưu xong: lát do2-tin-can sang bài kế rồi trang kế báo «Đã lưu nhãn» đúng một lần; lát khác không báo", async () => {
+  const { LabelFormNhom } = await import("../src/components/ops/labels/label-form-nhom")
+  const { BaoDaLuu } = await import("../src/components/ops/labels/bao-da-luu")
+  const React = await import("react")
+  const { createRoot } = await import("react-dom/client")
+  const goc = globalThis.fetch
+  /** Trang kế mở ra: cây mới, cùng sessionStorage của tab (StrictMode chạy effect hai lần như bản dev). */
+  const trangKe = async () => {
+    const cau: string[] = []
+    document.body.innerHTML = "<div id=root></div>"
+    const root = createRoot(document.getElementById("root")!)
+    await React.act(async () => { root.render(<React.StrictMode><BaoDaLuu bao={(s) => cau.push(s)} /></React.StrictMode>) })
+    await React.act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    await React.act(async () => root.unmount())
+    return cau
+  }
+  const gui: unknown[] = []
+  globalThis.fetch = (async (_u: string, init: RequestInit) => { gui.push(JSON.parse(String(init.body))); return new Response("{}", { status: 200 }) }) as unknown as typeof fetch
+  try {
+    for (const [lat, bao] of [[LAT, ["Đã lưu nhãn"]], ["hai-khu-truc", []]] as const) {
+      const viec: string[] = []
+      document.body.innerHTML = "<div id=root></div>"
+      const root = createRoot(document.getElementById("root")!)
+      const nhap = nhapChoLat(lat, DRAFT)
+      await React.act(async () => root.render(<LabelFormNhom lat={lat} tin={tin(lat, nhap) as never} hrefXem="/xem" hrefTinKe="/ke"
+        diToi={(h) => viec.push(h)} />))
+      const nut = [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Lưu và sang bài kế"))
+      assert.ok(nut, "thiếu nút Lưu và sang bài kế")
+      await React.act(async () => { nut.click(); await new Promise((r) => setTimeout(r, 30)) })
+      assert.deepEqual(viec, ["/ke"], `lát ${lat}`)
+      await React.act(async () => root.unmount())
+      assert.deepEqual(await trangKe(), [...bao], `lát ${lat}: trang kế báo`)
+      assert.deepEqual(await trangKe(), [], `lát ${lat}: mở lại không báo nữa`)
+    }
+    assert.equal(gui.length, 2)
+  } finally { globalThis.fetch = goc }
+})

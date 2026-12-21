@@ -108,7 +108,7 @@ evals:
       - "Bản chạy: dev server của worktree nối DB thử oneinvest_p4_do2; _acceptance/do-mot-can-nha/rang/dung-thu.mjs dựng dữ liệu NGUỒN (tin, liên kết danh bạ, thẻ, nhãn — số bịa) rồi chạy pipeline/do-hang-ngay.mjs --write thật, nên khối đọc đúng dòng pipeline ghi, không dòng do2-* dựng tay. Phiên Ops đã đăng nhập sẵn ở ego lite — mở bằng ego-browser, không đăng nhập lại, không tạo hay sửa tài khoản."
       - "/ops/quality 1280 px sáng, cuộn tới khối «Một Căn Nhà» → evidence/E11-step1.png"
       - "Bấm lát «Toà» → evidence/E11-step2.png; ghi URL (có ?lat-do=toa)"
-      - "Cùng khối 1280 px tối → evidence/E11-step3.png"
+      - "Cùng khối 1280 px tối → evidence/E11-step3.png (đổi nền xong chờ 1 giây rồi mới chụp: chữ bảng chuyển màu dần)"
       - "Khổ 375 px sáng → evidence/E11-step4.png; ghi document.documentElement.scrollWidth và clientWidth"
     expected: "Khối 'Một Căn Nhà' dưới 'Làm giàu' có bốn hàng với tuần này, tuần trước, n, cận Wilson; ô chưa soát hiện chữ 'chưa soát' kèm liên kết, không 0 %; Alert vàng 'Luật ngừng rao chưa chạy' khi cờ chua-ap; lát Toà có bảng phụ theo trục và ô 'Chưa gắn'; tối đọc được, không chữ chìm; 375 px không cuộn ngang trang (scrollWidth = clientWidth), bảng cuộn trong khung."
     evidence_required: [screenshot, observed, verified_at]
@@ -161,3 +161,14 @@ evals:
       - "Bấm «Cùng căn» → evidence/E16-step2.png; rồi chạy node pipeline/do-hang-ngay.mjs --write trên DB thử và ghi k/n của dòng do2-tach-nham tuần này"
     expected: "Thẻ gom:do2- hiện bằng GomCard: nhãn phía tiếng Việt (nghi tách hay nghi gộp), hai bản chữ đã che SĐT, ba nút Cùng căn, Khác căn, Không biết; bấm xong thẻ rời hàng chờ; sau lượt --write dòng do2-tach-nham tuần này có k/n = 1/1."
     evidence_required: [screenshot, observed, verified_at]
+  # Vòng 1 BLOCKED vì suite pipeline_that quá trần chờ 30′: eval này trỏ đúng lệnh suite để lượt chấm nhận long_running (cùng cách với
+  # bai-anh-thanh-tin-s03 E13, GS phán 30/11). Không thêm hay đổi tiêu chí nào.
+  - id: E17
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.suite.pipeline_that
+    long_running: 100
+    layer: backend-effect
+    paths: [pipeline/**]
+    expected: "exit 0: suite pipeline_that (ca pipeline trên bản chép dữ liệu thật) xanh — thêm DO2 vào do-hang-ngay không đổi hành vi các ca sẵn có"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

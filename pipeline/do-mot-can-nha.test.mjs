@@ -12,7 +12,7 @@ import pg from "pg";
 
 import { datLai, dungLuocDo, nhan, tin } from "../_acceptance/do-mot-can-nha/rang/fixture.mjs";
 import {
-  capNghiTach, chonMauDo2, doMotCanNha, dungTheCap, ganDung, LAT_DO2, rutMau, tachGop, TRAN_MAU, treNgungRao,
+  capNghiTach, chonMauDo2, doMotCanNha, dungTheCap, dungTheoMuc, ganDung, LAT_DO2, rutMau, tachGop, TRAN_MAU, treNgungRao,
 } from "./do-mot-can-nha.mjs";
 import { chayDo2, coGhi, doHangNgay } from "./do-hang-ngay.mjs";
 import { chanLo, tuanIso } from "./lib/do-hang-ngay.mjs";
@@ -164,6 +164,18 @@ test("DO2-AC-3 gắn đúng theo mức: toà 4/3, trục 3/2, căn 2/1; tuần k
     const khongChuan = await ganDung(c, D, { dotBien: "toa-khong-chuan" });
     assert.throws(() => kiemGanDung(khongChuan, { toa: [4, 3] }), /TOA KHONG CHUAN/);
   });
+});
+
+test("DO2-AC-3 tầng: chỉ khớp khi cả hai bên đọc ra tầng; tầng không đọc được không bao giờ là đúng", () => {
+  const may = (floor) => ({ building: "R1", stack: "08", floor }), nguoi = (floor) => ({ building: "R1", stack: "8", floor });
+  const kiem = (f) => {
+    if (f(may(null), nguoi("tầng nào đó"), "can") || f(may("??"), nguoi("không rõ"), "can")) throw new Error("TANG NULL LA DUNG");
+  };
+  assert.equal(dungTheoMuc(may("12"), nguoi("12"), "can"), true);
+  assert.equal(dungTheoMuc(may("12"), nguoi("13"), "can"), false);
+  assert.equal(dungTheoMuc(may("12"), nguoi(null), "can"), false);
+  kiem(dungTheoMuc);
+  assert.throws(() => kiem((a, b, m) => dungTheoMuc(a, b, m, { dotBien: "tang-null-la-dung" })), /TANG NULL LA DUNG/);
 });
 
 // ---------------- DO2-AC-4 ----------------

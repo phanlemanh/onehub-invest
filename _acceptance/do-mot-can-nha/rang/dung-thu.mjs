@@ -2,6 +2,8 @@
 // DB đích (mặc định oneinvest_p4_do2) phải dạng oneinvest_<…> khác oneinvest, dựng mới từ migration (scripts/ci-db-init.mjs).
 // Bảng nguồn của DO2 nằm ở lược đồ do2_thu (rang/fixture.mjs: ba view gắn thay bằng bảng, view thật dựng lại), và search_path
 // MẶC ĐỊNH của DB đặt do2_thu, public — dev server, hàm lưu nhãn, route duyệt và do-hang-ngay đều đi qua cùng bảng ấy.
+// Ba trạng thái E11 cần nhìn cùng lúc: mức toà đã soát tuần này lẫn tuần trước (n, cận Wilson), mức trục và căn chưa soát (thẻ còn chờ
+// ở /ops/labels), luật ngừng rao chưa áp (gỡ hàm ghi_khong_thay_lai của DB thử — máy thu cũng chưa áp 085).
 // Rồi chạy pipeline/do-hang-ngay.mjs --write thật: khối /ops/quality đọc đúng dòng pipeline ghi, không dòng do2-* dựng tay.
 // Chạy (khi giữ s4 hoặc khe phụ — có DDL trên cụm :5433):
 //   node _acceptance/do-mot-can-nha/rang/dung-thu.mjs [--db oneinvest_p4_do2] [--ngay YYYY-MM-DD] [--xoa]
@@ -10,7 +12,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { datLai, dungLuocDo, LUOC_DO, tin } from "./fixture.mjs";
+import { rutMau } from "../../../pipeline/do-mot-can-nha.mjs";
+import { datLai, dungLuocDo, LUOC_DO, nhan, tin } from "./fixture.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
@@ -49,7 +52,18 @@ try {
   for (const tuoi of [25, 33, 48]) await tin(c, { nguon: "S06", thay: `${luiNgay(NGAY, tuoi)}T05:00:00Z`, area: null });
   for (const tre of [3, 9]) await tin(c, { nghi: `${luiNgay(NGAY, 1)}T03:00:00Z`, thay: `${luiNgay(NGAY, 1 + tre)}T03:00:00Z` });
   await tin(c, {});
+  // Người soát thử: tuần trước mọi thẻ toà và trục, tuần này chỉ thẻ toà; mỗi lượt một thẻ toà sai tên.
+  for (const [ngay, muc] of [[luiNgay(NGAY, 7), ["toa", "truc"]], [NGAY, ["toa"]]]) {
+    const { the } = await rutMau(c, ngay, { write: true });
+    let sai = false;
+    for (const t of the.filter((x) => muc.includes(x.muc))) {
+      const { rows: [{ o }] } = await c.query("SELECT draft -> 'cach_doc' -> 'gan-can' -> 'o' AS o FROM eval_label_items WHERE item_id = $1", [t.item_id]);
+      await nhan(c, t.item_id, t.muc === "toa" && !sai ? { ...o, building: "Toà khác" } : o);
+      if (t.muc === "toa") sai = true;
+    }
+  }
   await c.query("COMMIT");
+  await c.query("DROP FUNCTION IF EXISTS public.ghi_khong_thay_lai CASCADE");
   await c.query(`ALTER DATABASE ${TEN} SET search_path = ${LUOC_DO}, public`);
 } finally {
   await c.end();

@@ -154,7 +154,11 @@ export function dungTheoMuc(nhap, nguoi, muc, { dotBien } = {}) {
     ? dotBien === "trong-la-dung"
     : !trong(nhap.stack) && chuanTruc(String(nhap.stack)) !== null && chuanTruc(String(nhap.stack)) === chuanTruc(String(nguoi.stack));
   if (muc === "truc") return toaOk && trucDung;
-  return toaOk && trucDung && !trong(nguoi.floor) && chuanTang(String(nhap.floor)) === chuanTang(String(nguoi.floor));
+  // Tầng không đọc được ở một trong hai bên (chuanTang trả null) là không khớp, không phải «null bằng null».
+  const tang = trong(nhap.floor) || trong(nguoi.floor) ? null : chuanTang(String(nhap.floor));
+  const tangDung = dotBien === "tang-null-la-dung" ? chuanTang(String(nhap.floor)) === chuanTang(String(nguoi.floor))
+    : tang !== null && tang === chuanTang(String(nguoi.floor));
+  return toaOk && trucDung && tangDung;
 }
 
 /** Thẻ soát đã có nhãn người, kèm nhãn mới nhất mỗi ô. */
