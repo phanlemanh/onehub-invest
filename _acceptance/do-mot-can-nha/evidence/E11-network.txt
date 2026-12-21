@@ -1,1 +1,1 @@
-app-origin: no network tool (ego-browser driver)
+ego-browser driver: no network capture

@@ -1,116 +1,163 @@
-# Review findings: do-mot-can-nha (round 1)
+# Review findings: do-mot-can-nha (round 2)
 
 ## Trong hợp đồng
 
-- **dungTheoMuc mức căn: tầng của người nhập không đọc được vẫn tính là đúng khi máy không có tầng** — `pipeline/do-mot-can-nha.mjs:157` · low · AC: AC-3
-  Nhánh mức 'can' so sánh `chuanTang(String(nhap.floor)) === chuanTang(String(nguoi.floor))` mà không có chặn `!== null` như nhánh trục (dòng 155). chuanTang trả null cho chuỗi không đọc được. Khi tầng máy gắn là null, chuanTang('null') ra null; nếu người ghi một tầng không đọc được (ví dụ «trệt», «PH»), vế phải cũng ra null, nên null === null cho true và thẻ được tính 'gắn đúng'. Hai tầng khác nhau mà cùng không đọc được cũng bị coi là khớp. Cần thêm điều kiện `chuanTang(String(nhap.floor)) !== null`, giống cách đã làm với trục.
+- **Ô GT4 của «Gộp nhầm» luôn trống trong chạy đêm: DO2 tra dòng gt4-gom-mu theo tuần này, còn GT4 chỉ ghi tuần vừa xong** — `pipeline/do-mot-can-nha.mjs:334` · medium · AC: AC-5
+  tachGop đọc `gt4-gom-mu` với `detail.tuan = tuanIso(ngay)`, tức tuần chứa ngày đo. Bộ ghi GT4 (agent/src/enrich/gom-mu-s03/luot.ts:25) mặc định `tuan = tuanTruoc(bayGio)`, tuần ISO vừa xong (agent/scripts/gom-mu-s03.ts:3 cũng ghi vậy). Trong tuần W chỉ có dòng tới W-1, nên lượt đêm của ngày D thuộc W không tìm thấy dòng. Kết quả: `gt4 = null`, `ly_do_gt4 = 'chua-co-dong-gt4'`, màn luôn hiện «GT4 chưa có» dù thước GT4 đã chạy; phần chép số GT4 của AC-5 không có tác dụng. Test không bắt được vì do-mot-can-nha.test.mjs:296 chèn tay một dòng GT4 của tuần này, thứ bộ ghi thật không sinh theo mặc định. Hướng sửa: đọc dòng GT4 mới nhất có tuần <= tuần này (hoặc tuần trước) và ghi kèm tuần của nó.
+- **Ô «chưa soát» của Tách nhầm và Gộp nhầm thiếu đường tới /ops/review** — `app/src/components/ops/quality/mot-can-nha-bang.tsx:55` · medium · AC: AC-8
+  AC-8 đòi ô «chưa soát» kèm đường tới `/ops/labels?lat=do2-tin-can` hay `/ops/review`. Chỉ ba hàng gắn đúng đặt `soat: true`, và OTiLe chỉ biết một đích là HREF_SOAT. Hàng `tach` và `gop` không có liên kết nào (thấy ở evidence/E11-step1.png), dù tỉ lệ của chúng chỉ có số khi người duyệt thẻ `gom:do2-…` ở /ops/review. Đây cũng là trạng thái trống không có hành động, trái luật ReUI 5. Test DO2-AC-8 chỉ kiểm liên kết ở hàng `gan-can` nên vẫn xanh.
+- **Độ trễ ngừng rao đo theo retired_at nên bỏ sót tin bị luật V6 ghi ngừng rao, kể cả khi luat_v6 = 'co'** — `pipeline/do-mot-can-nha.mjs:359` · high · AC: AC-6
+  treNgungRao đếm «rời chào» bằng `sale_offer_records.retired_at IS NOT NULL` và đếm «tồn đọng» trên view `sale_offers` (retired_at IS NULL), không đọc `offer_status`. Luật ngừng rao (db/migrations/085, ghi_khong_thay_lai) chỉ ghi phát biểu offer_status='withdrawn'; đầu migration ghi rõ «không nghỉ tin», nên retired_at không bao giờ được đặt.  Kịch bản hỏng: áp 085, chạy trang-thai-chao, hàng nghìn tin S03/S05/S06 chuyển withdrawn. Lúc đó `luat_v6`='co' và Alert trên màn biến mất, nhưng roi_chao.n không tăng vì các tin ấy. Chúng vẫn nằm nguyên trong ton_dong dù đã được ghi nhận ngừng rao. Màn báo luật đã chạy trong khi số không phản ánh luật.  Chiều ngược lại: câu này đếm mọi retired_at có superseded_by NULL, không lọc retired_reason. Tin nghỉ vì 'doi_khoa', hay tin S03/S05 'het_trong_luot' do transform không còn sinh ra, đều bị tính là «rời chào». Migration 059/085 chỉ coi 'het_trong_luot' của S06 là withdrawn.  Test AC-6 không bắt được: nó chỉ tạo một hàm giả `ghi_khong_thay_lai` rồi kiểm cờ, không có tin offer_status='withdrawn' nào.
+- **S06: last_seen là giờ đăng tin, không phải lần thấy cuối, nên tồn đọng và độ trễ S06 sai** — `pipeline/do-mot-can-nha.mjs:363` · high · AC: AC-6
+  ton_dong lấy `sale_offers.last_seen` làm «lần thấy cuối» cho cả ba nguồn. Với S06, pipeline/transform-chotot.mjs:213 ghi `seen = ad.list_time ?? ad.captured_at`, tức là giờ đăng tin. Migration 085 cũng ghi rõ: «S06: lần thấy cuối = lần quét cuối (stg_chotot_ads.captured_at; last_seen của S06 là ngày đăng tin)», và luật V6 dùng greatest(last_seen, captured_at).  Kịch bản hỏng: tin S06 đăng 30 ngày trước, vẫn thấy ở lượt quét hôm nay, bị đếm là «không thấy lại quá 21 ngày». Con số tồn đọng S06 (152.785 trong thiết kế) và p50/p90 tuổi thực chất đo tuổi tin đăng. Độ trễ rời chào S06 (`retired_at - last_seen`, dòng 359) cũng bị cộng thêm toàn bộ thời gian tin còn sống. AC-6 yêu cầu «tin sống không thấy lại quá 21 ngày».
+- **Số GT4 tra theo tuần hiện tại trong khi GT4 chỉ đo tuần vừa xong, nên ô GT4 luôn rỗng** — `pipeline/do-mot-can-nha.mjs:333` · medium · AC: AC-5
+  tachGop tìm dòng `gt4-gom-mu`/`gop-nham` có `detail.tuan = tuanIso(ngay)`, tức tuần đang chạy. Lượt GT4 mặc định lấy `tuan = o.tuan ?? tuanTruoc(now)` (agent/src/enrich/gom-mu-s03/luot.ts:25; thuan.ts:98 ghi «Tuần ISO vừa xong»). Vì vậy dòng của tuần W chỉ được ghi trong tuần W+1.  Kịch bản hỏng: ở mọi ngày của tuần W, dòng tuần W chưa tồn tại. `gt4` luôn là null, `ly_do_gt4`='chua-co-dong-gt4', và màn luôn hiện «GT4 chưa có», kể cả khi GT4 chạy đều mỗi tuần. Sang tuần W+1 thì DO2 đã chuyển sang hỏi tuần W+1. Phép so này không bao giờ hiện số khi chạy theo lịch.  Test AC-5 vẫn xanh vì tự chèn một dòng GT4 mang đúng tuần hiện tại, điều mà lượt GT4 mặc định không làm. Cần tra tuần trước hoặc dòng GT4 mới nhất, kèm tuần của nó.
+- **Lát dự án và toà của tin rời chào luôn dồn hết vào «Chưa gắn»** — `pipeline/do-mot-can-nha.mjs:80` · medium · AC: AC-7
+  viTriTin ghi là lấy vị trí «kể cả tin đã nghỉ (đọc sale_offer_records)», nhưng project_node_id, building_key và stack_key lấy qua LEFT JOIN `offer_registry_link`. View này JOIN `sale_offers` (retired_at IS NULL; migration 148), nên tin đã nghỉ không bao giờ có dòng.  Hệ quả: `roi_chao.lat.du_an` và `roi_chao.lat.toa` của mọi nguồn luôn là 100% `chua-gan`, dù tin từng gắn toà. Cột «Rời chào» ở lát Dự án và Toà trên màn vì thế sai. Thẻ soát do2-tin-can có tin đã nghỉ sau khi rút mẫu cũng rơi khỏi ô toà, dự án, trục đúng trong `do2-gan-dung`. Phép tự soát tổng ô không bắt được vì tổng vẫn khớp.  Hồ sơ đã ghi nhận mục này (decisions.jsonl d-20261221T021814Z-19, để người quyết ở Cổng Bằng chứng), nhưng mã hiện tại vẫn cho số sai.
+- **Hàng «Tách nhầm» và «Gộp nhầm» chưa soát không có đường tới /ops/review như AC-8** — `app/src/components/ops/quality/mot-can-nha-bang.tsx:63` · low · AC: AC-8
+  AC-8 yêu cầu ô «chưa soát» kèm đường tới `/ops/labels?lat=do2-tin-can` hay `/ops/review`. Trong hangSo, chỉ ba hàng «Gắn đúng theo mức» đặt `soat: true`. Hàng `tach` và `gop` không đặt, và OTiLe chỉ biết một đích cố định là HREF_SOAT (/ops/labels). Khi tuần chưa có thẻ cặp nào được duyệt, hai hàng này chỉ hiện Badge «chưa soát», không có liên kết để đi duyệt thẻ. Không có chuỗi `/ops/review` nào trong khối.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Chú thích JSDoc của khối GT4 bị đẩy lên đầu hàm MotCanNhaKhoi**
-  Người dùng thấy gì: Người dùng không thấy gì khác trên màn hình. Chỉ người đọc mã thấy mô tả của khối này nằm nhầm chỗ.
-  Căn cứ: Không ảnh hưởng người dùng và không mất dữ liệu; sửa lúc nào cũng rẻ nên không cần mở việc riêng.
-  file: `app/src/app/ops/quality/page.tsx`
-  severity: low
-  Đề xuất: wont-fix
+- **Lát Dự án, Toà, Trục hiện khoá danh bạ thô thay cho tên**
+  Người dùng thấy gì: Ở các bảng chia theo dự án, toà và trục, người vận hành thấy chuỗi mã khó đọc thay vì tên, nên khó biết toà hay dự án nào đang bị tách nhầm.
+  Căn cứ: Số vẫn đúng và vẫn dùng được, chỉ khó đọc; người vận hành có thể tra tên bằng tay, và sửa sau không làm mất dữ liệu.
+  file: `app/src/components/ops/quality/mot-can-nha-bang.tsx`
+  severity: medium
+  Đề xuất: known-limits
 
-- **cheChuThe chép luật che SĐT/URL từ agent nhưng thiếu test giữ hai bản khớp nhau**
-  Người dùng thấy gì: Hôm nay thẻ cặp che số điện thoại đúng. Nếu sau này luật che ở nơi khác được sửa mà bản này không sửa theo, hai loại thẻ có thể che khác nhau và không ai được báo.
-  Căn cứ: Chưa có hậu quả với người dùng lúc này; rủi ro chỉ phát sinh khi luật che đổi, nên ghi lại để người đổi luật nhớ sửa cả hai chỗ.
+- **Dòng do2-* tự soát lệch (status fail, ten_soat) không hiện trên /ops/quality**
+  Người dùng thấy gì: Khi phép tự soát phát hiện số bị lệch, màn Chất lượng vẫn vẽ số như bình thường, nên người xem không biết số đó sai.
+  Căn cứ: Số sai trông như số đúng có thể dẫn tới quyết định sai, nhưng chỉ xảy ra khi phép soát đã bắt lệch, và dòng lệch vẫn còn trong dữ liệu để tra.
+  file: `app/src/components/ops/quality/mot-can-nha-bang.tsx`
+  severity: medium
+  Đề xuất: new-contract
+
+- **Màn gắn nhãn hiện mã nội bộ «Nháp máy · gan-can»**
+  Người dùng thấy gì: Trên màn gắn nhãn, huy hiệu nháp hiện một mã kỹ thuật không dấu thay cho chữ tiếng Việt.
+  Căn cứ: Chỉ là chữ chưa đẹp, không ảnh hưởng chức năng hay dữ liệu, và sửa sau rất rẻ.
   file: `pipeline/do-mot-can-nha.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **dung-thu.mjs DROP/CREATE DATABASE trên bất kỳ máy chủ nào DATABASE_URL trỏ tới, không chặn máy ngoài**
-  Người dùng thấy gì: Công cụ dựng cơ sở dữ liệu thử có thể xoá và tạo lại dữ liệu trên máy chủ khác nếu ai đó trỏ nhầm cấu hình. Người dùng cuối không bị ảnh hưởng, nhưng người vận hành có thể mất dữ liệu ở nơi trỏ nhầm.
-  Căn cứ: Hậu quả có thể nặng (mất dữ liệu không lùi được) nhưng chỉ khi chạy tay với cấu hình sai; chỉ là công cụ nghiệm thu nên ghi cảnh báo là đủ.
-  file: `_acceptance/do-mot-can-nha/rang/dung-thu.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **BangLat trả null khi lát rỗng, vùng dữ liệu không có trạng thái rỗng như khối anh em**
-  Người dùng thấy gì: Khi chọn một lát không có số nào, khung hiện trống trơn, không có chữ giải thích. Người xem có thể tưởng trang hỏng.
-  Căn cứ: Chỉ làm khó hiểu chứ không mất hay sai dữ liệu, người xem tải lại hoặc chọn lát khác là xong; hiếm gặp vì dữ liệu mới luôn có ô chưa gắn.
+- **Chữ trên màn gọi trơn mã việc «GT4»**
+  Người dùng thấy gì: Hàng Gộp nhầm hiện mã việc nội bộ thay cho tên khối quen thuộc, nên người đọc có thể không hiểu.
+  Căn cứ: Chỉ ảnh hưởng cách đọc chữ, không sai số và không mất dữ liệu; đổi chữ sau rất rẻ.
   file: `app/src/components/ops/quality/mot-can-nha-bang.tsx`
   severity: low
   Đề xuất: known-limits
 
-- **viTriTin không lấy được dự án/toà/trục của tin đã nghỉ, nên lát «rời chào» dồn hết vào ô chua-gan**
-  Người dùng thấy gì: Ở số đo độ trễ tin ngừng rao, mọi tin đã rời chào đều bị tính là «chưa gắn» khi xem theo dự án hoặc toà. Người xem thấy số trông đủ nhưng không biết dự án hay toà nào có tin nghỉ chậm.
-  Căn cứ: Số hiện ra sai lệch mà không có cảnh báo nên dễ bị tin nhầm, nhưng chỉ là chiều xem chi tiết, tổng chung vẫn đúng; sửa cần đổi nguồn đọc vị trí nên đáng làm thành việc riêng.
-  file: `pipeline/do-mot-can-nha.mjs`
+- **Hiện phần trăm và chênh khi mẫu dưới 5, trái mẫu IT_MAU của hai khối anh em**
+  Người dùng thấy gì: Khi mẫu rất ít, màn vẫn hiện phần trăm như 100 %, dễ gây hiểu lầm so với các khối khác trên cùng trang vốn ghi «ít mẫu».
+  Căn cứ: Màn có kèm số mẫu và cận tin cậy nên người đọc kỹ vẫn thấy mẫu nhỏ; không mất dữ liệu và sửa sau rẻ.
+  file: `app/src/components/ops/quality/mot-can-nha-bang.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Chú thích JSDoc của khối GT4 nằm nhầm trên MotCanNhaKhoi**
+  Người dùng thấy gì: Một chú thích trong mã nằm nhầm chỗ; người dùng cuối không thấy gì.
+  Căn cứ: Không tác động tới người dùng; chi phí sửa không đáng mở việc riêng.
+  file: `app/src/app/ops/quality/page.tsx`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Dòng do2-* tự soát lệch (status = 'fail') không hiện ở đâu trên /ops/quality**
+  Người dùng thấy gì: Khi phép tự soát bắt được số lệch, trang Chất lượng không báo gì, người xem vẫn tin số hiển thị.
+  Căn cứ: Số sai có thể bị tin nhầm, nhưng chỉ khi xảy ra lệch, và dòng lệch vẫn lưu trong dữ liệu để tra.
+  file: `app/src/components/ops/quality/mot-can-nha-bang.tsx`
   severity: medium
   Đề xuất: new-contract
 
-- **Hình 5 (tuyên quét lớp, chỉ có điểm-case): ma trận lát AC-7 dựng động từ đầu ra, không viết trước, chỉ chặn mt.length >= 10**
-  Người dùng thấy gì: Nếu sau này một dòng số đo biến mất khỏi kết quả, bài kiểm tra có thể vẫn báo xanh. Người xem trang chất lượng có thể thiếu một chỉ số mà không ai hay.
-  Căn cứ: Không làm sai gì hôm nay, chỉ giảm độ tin của lưới an toàn; ghi lại và siết khi có đợt sửa phần này.
+- **Hình 5 (tuyên quét lớp, thiếu ma trận viết trước): DO2-AC-7 dựng ma trận từ chính đầu ra, chỉ chặn mt.length >= 10**
+  Người dùng thấy gì: Bài kiểm tra của phần chia lát khá lỏng, nên có thể bỏ lọt việc mất một dòng số mà vẫn báo xanh.
+  Căn cứ: Không gây lỗi trực tiếp cho người dùng, chỉ giảm độ tin của bằng chứng; có thể siết sau.
   file: `pipeline/do-mot-can-nha.test.mjs`
   severity: high
   Đề xuất: known-limits
 
-- **Hình 2 (fixture viết tay đúng khuôn bên đọc): ngày D-4 «chưa soát» ở AC-10 được UPDATE tay theo đúng điều kiện duong-do.sql đọc**
-  Người dùng thấy gì: Bài kiểm tra chuỗi ngày liên tiếp dùng dữ liệu sửa tay nên chưa chứng minh câu đo khớp với dòng mà hệ thống thật ghi. Nếu hai bên lệch, bộ đếm «bảy ngày liên tiếp» có thể đếm sai.
-  Căn cứ: Rủi ro nằm ở độ tin của phép đo sống, không làm mất dữ liệu; có thể kiểm lại khi đo trên dữ liệu thật.
-  file: `pipeline/do-mot-can-nha.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình 1 (đo chỉ dẫn thay vì đầu ra): «--thu không ghi» và «mã thoát» được chứng bằng regex trên mã nguồn main()**
-  Người dùng thấy gì: Bài kiểm tra chưa chạy lệnh thật để xác nhận chế độ thử không ghi gì. Nếu về sau lệnh lỡ ghi ở chế độ thử, bài kiểm tra có thể không bắt được.
-  Căn cứ: Hôm nay lệnh chạy đúng, chỉ thiếu bảo chứng chắc; ghi lại và để người sửa lệnh này sau chạy tay kiểm.
-  file: `pipeline/do-mot-can-nha.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình 1 (đo chỉ dẫn thay vì đầu ra): ca «loader ném lỗi → Alert + Thử lại» chỉ grep văn bản page.tsx và region-error.tsx**
-  Người dùng thấy gì: Chưa có bài kiểm tra nào thật sự làm số đo lỗi rồi nhìn màn hình. Nếu màn lỗi hỏng, người xem có thể thấy trang trống thay vì nút Thử lại.
-  Căn cứ: Chỉ ảnh hưởng khi có lỗi và người dùng tải lại trang là xong; nên xem tay một lần khi nghiệm thu.
-  file: `app/tests/mot-can-nha-quality.test.tsx`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình 3 (assert chuỗi có mặt, lời hứa là quan hệ): giá trị nháp trục/tầng của thẻ AC-1 chỉ khớp regex, không đối với tin của thẻ**
-  Người dùng thấy gì: Bài kiểm tra chưa chứng minh trục và tầng điền sẵn trên thẻ soát đúng là của tin đó. Nếu gán nhầm, người soát thấy nháp sai và phải sửa tay nhiều hơn.
-  Căn cứ: Hậu quả nhẹ vì người soát thấy và sửa được ngay, không mất dữ liệu; chỉ làm tỉ lệ đồng ý với máy kém tin cậy nếu lỗi xảy ra.
+- **Hình 5 (tuyên quét lớp, ô rỗng): AC-7 kiểm lát của gộp nhầm và rời chào trên tập 0 phần tử, nên «tổng ô = tổng chung» là 0 = 0**
+  Người dùng thấy gì: Phép kiểm tổng các lát cho gộp nhầm và rời chào chạy trên dữ liệu rỗng nên không chứng minh được số đúng.
+  Căn cứ: Chỉ làm bằng chứng yếu, không làm sai số trên màn; bổ sung ca dữ liệu sau được.
   file: `pipeline/do-mot-can-nha.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
 - **Hình 5 (tuyên quét lớp, chỉ có điểm-case): «đúng thứ tự md5 trong mỗi mức» chỉ kiểm mức căn**
-  Người dùng thấy gì: Cách chọn tin để soát ở mức trục và toà chưa được kiểm tra bằng bài kiểm tra. Nếu chọn lệch, mẫu soát có thể thiên về một số tin nhất định.
-  Căn cứ: Không mất dữ liệu, chỉ có nguy cơ mẫu soát kém ngẫu nhiên; có thể kiểm lại bằng một lần đối chiếu thủ công.
+  Người dùng thấy gì: Bài kiểm tra chỉ xác nhận thứ tự chọn mẫu cho mức căn, không cho mức trục và toà.
+  Căn cứ: Sai thứ tự chỉ làm mẫu soát khác đi chứ không mất dữ liệu; bổ sung kiểm tra sau rẻ.
   file: `pipeline/do-mot-can-nha.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình 2 (fixture viết tay đúng khuôn bên đọc): dòng do2-* của AC-8 dựng tay cho loader, khứ hồi E15 chỉ phủ ganDung.truc**
-  Người dùng thấy gì: Khối «Một Căn Nhà» được thử với dữ liệu viết tay cho phần tách nhầm, gộp nhầm và độ trễ. Nếu phía ghi đổi tên trường, màn hình có thể hiện trống mà bài kiểm tra vẫn xanh.
-  Căn cứ: Màn hình sẽ lộ ngay khi xem thật và không mất dữ liệu; nguy cơ chỉ xuất hiện khi phía ghi số đổi khuôn.
+- **Hình 3 (assert chuỗi có mặt, lời hứa là quan hệ): ô nháp trục, tầng của thẻ AC-1 chỉ khớp regex, không đối với tin của thẻ**
+  Người dùng thấy gì: Bài kiểm tra ô nháp chỉ xem định dạng, không chắc nháp đúng là của tin trên thẻ.
+  Căn cứ: Chưa có lỗi thật được chỉ ra; chỉ là bằng chứng lỏng, người soát vẫn thấy và sửa nháp được.
+  file: `pipeline/do-mot-can-nha.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 2 (fixture viết tay đúng khuôn bên đọc): ngày D-4 «chưa soát» ở AC-10 được UPDATE tay theo điều kiện duong-do.sql đọc**
+  Người dùng thấy gì: Bài kiểm tra chuỗi ngày liên tiếp dựng tay ngày «chưa soát» thay vì để hệ thống tự sinh ra.
+  Căn cứ: Không gây sai cho người dùng; chỉ làm bằng chứng kém chặt, bổ sung sau được.
+  file: `pipeline/do-mot-can-nha.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 1 (đo chỉ dẫn thay vì đầu ra): «--thu không ghi» và mã thoát của lệnh được chứng bằng regex trên mã nguồn main()**
+  Người dùng thấy gì: Chế độ chạy thử không ghi dữ liệu chỉ được kiểm bằng cách đọc mã, chưa chạy thật.
+  Căn cứ: Chưa có bằng chứng ghi nhầm; rủi ro chỉ nếu mã hỏng mà bài kiểm vẫn xanh, và bổ sung kiểm tra sau rẻ.
+  file: `pipeline/do-mot-can-nha.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 1 (đo chỉ dẫn thay vì đầu ra): ca «loader ném lỗi → Alert + Thử lại» chỉ grep văn bản page.tsx và region-error.tsx**
+  Người dùng thấy gì: Bài kiểm tra trạng thái lỗi của khối chỉ đọc chữ trong mã, chưa mô phỏng lỗi thật.
+  Căn cứ: Không chứng minh hiển thị lỗi sai, chỉ là bằng chứng yếu; bổ sung sau được.
   file: `app/tests/mot-can-nha-quality.test.tsx`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình 1 (đo chính tay test, không đo đầu ra): «bộ chặn là chanLo» chứng bằng chanLo.name**
-  Người dùng thấy gì: Một dòng kiểm tra luôn đúng nên không chứng gì thêm. Người dùng không bị ảnh hưởng.
-  Căn cứ: Chặn rò rỉ đã được chứng bằng bản phá riêng nên dòng thừa này không làm yếu thêm gì; chỉ là rác trong bài kiểm tra.
+- **Hình 2 (fixture viết tay đúng khuôn bên đọc): dòng do2-* của AC-8 dựng tay, khứ hồi E15 chỉ phủ ganDung.truc**
+  Người dùng thấy gì: Bài kiểm tra màn dùng dữ liệu mẫu viết tay, nên nếu phía ghi đổi tên trường thì bài vẫn xanh.
+  Căn cứ: Rủi ro chỉ khi hai phía lệch về sau; chưa có lỗi thật, bổ sung kiểm tra khứ hồi sau được.
+  file: `app/tests/mot-can-nha-quality.test.tsx`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 2 (fixture viết tay đúng khuôn bên đọc): DRAFT của AC-2 chép tay khuôn dungNhapDo2, khứ hồi E15 cũng không đọc nháp**
+  Người dùng thấy gì: Bài kiểm tra ô điền sẵn dùng nháp viết tay, chưa chứng minh nháp thật do hệ thống ghi hiện đúng.
+  Căn cứ: Chưa có lỗi thật; nếu lệch thì chỉ ô điền sẵn trống và người soát tự gõ được.
+  file: `app/tests/mot-can-nha-quality.test.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình 5 + hình 4 (tuyên quét lớp, âm tính không đối chứng): AC-4 «không chạm» bỏ field_assertions, asset_nodes và không có bản phá**
+  Người dùng thấy gì: Bài kiểm tra «không sửa dữ liệu tin» chỉ băm một phần các bảng đã hứa và chưa có ca thử phá.
+  Căn cứ: Chưa thấy lệnh ghi nhầm; chỉ là bằng chứng chưa trọn, bổ sung kiểm tra sau được.
+  file: `pipeline/do-mot-can-nha.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 4 (âm tính một mình): detail và thẻ «không chứa» tên người đăng, tên nguồn thật, labeler mà không có đối chứng dương**
+  Người dùng thấy gì: Bài kiểm tra «không lộ tên người đăng, tên nguồn» thiếu ca thử phá cho ba loại thông tin này, nên chưa chắc bộ chặn bắt được.
+  Căn cứ: Chưa có rò thật được chỉ ra, nhưng vì liên quan thông tin nhạy cảm nên nên bổ sung ca thử phá sớm.
+  file: `pipeline/do-mot-can-nha.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình 1 (đo tên hàm thay vì đầu ra): «bộ chặn là chanLo» chứng bằng chanLo.name của import trong chính test**
+  Người dùng thấy gì: Một phép kiểm trong bài test luôn đúng dù hệ thống dùng bộ chặn nào; người dùng không thấy gì.
+  Căn cứ: Hành vi chặn rò đã được ca khác thử qua bản phá, nên không đáng mở việc riêng.
   file: `pipeline/do-mot-can-nha.test.mjs`
   severity: low
   Đề xuất: wont-fix
 
-- **Hình 4 (assert âm tính một mình): detail không chứa tên người đăng, labeler, tên nguồn thật mà không có đối chứng dương**
-  Người dùng thấy gì: Chưa có bản phá chứng minh việc chặn thật sự bắt được tên người đăng hay tên nguồn thật. Nếu bộ chặn hỏng, tên có thể lọt vào số đo mà bài kiểm tra vẫn xanh.
-  Căn cứ: Rò tên nguồn hay người đăng là hậu quả nặng về quyền riêng tư và không thu hồi được, nên đáng thêm bản phá khi có dịp, dù hôm nay chưa thấy rò.
-  file: `pipeline/do-mot-can-nha.test.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình 2 (fixture viết tay đúng khuôn bên đọc): DRAFT của AC-2 chép tay khuôn dungNhapDo2 thay vì lấy từ writer**
-  Người dùng thấy gì: Màn soát được thử với nháp viết tay chứ không phải nháp do hệ thống thật sinh ra. Nếu khuôn nháp đổi, ô điền sẵn trên màn soát có thể trống mà bài kiểm tra vẫn xanh.
-  Căn cứ: Người soát vẫn nhập tay được nên không chặn công việc và không mất dữ liệu; chỉ rủi ro khi khuôn nháp đổi.
-  file: `app/tests/mot-can-nha-quality.test.tsx`
+- **Hình 4 (âm tính không đo được): E14 hứa stdout không có dãy 9 chữ số, nhưng do-that.sh che dãy số trước khi in và không soát gì**
+  Người dùng thấy gì: Bước chạy thật che mọi dãy số trước khi kiểm, nên không chứng minh được lệnh không in số điện thoại.
+  Căn cứ: Chưa có bằng chứng lệnh in số điện thoại; chỉ là phép kiểm vô hiệu, có thể bổ sung đếm trước khi che.
+  file: `_acceptance/do-mot-can-nha/rang/do-that.sh`
   severity: low
   Đề xuất: known-limits
 

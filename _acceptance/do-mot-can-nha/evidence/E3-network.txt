@@ -1,1 +1,1 @@
-n-a (driver): ego-browser khong co API doc network/console
+network: khong doc duoc (ego-browser khong co read_network_requests); fetch hook khong bat duoc request

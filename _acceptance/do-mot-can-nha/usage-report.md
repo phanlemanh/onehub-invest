@@ -49,3 +49,58 @@ wall: 5365s
 - **claude-sonnet-5-5**: 8 agent · 74 calls · out 55,712 · in 148 · cache_read 6,747,245 · cache_create 591,419
 - **claude-haiku-5-5**: 14 agent · 56 calls · out 29,731 · in 112 · cache_read 1,952,127 · cache_create 813,827
 
+### S4 round 2 — wf_ce45ee35-269 (31 agent, 195,639 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 65 | 68,218 | 130 | 5,780,536 | 6365 |
+| review:conventions | claude-opus-5-5 | 10 | 17,297 | 22 | 1,259,042 | 132 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 16,437 | 4 | 76,986 | 88 |
+| review:bugs | claude-opus-5-5 | 9 | 15,591 | 18 | 1,036,842 | 129 |
+| review:measurement | claude-opus-5-5 | 5 | 10,509 | 10 | 469,311 | 81 |
+| ui:E11 | claude-sonnet-5-5 | 14 | 8,840 | 28 | 1,422,412 | 85 |
+| triage | claude-sonnet-5-5 | 2 | 8,319 | 4 | 54,740 | 52 |
+| ui:E16 | claude-sonnet-5-5 | 17 | 7,726 | 34 | 1,738,952 | 91 |
+| ui:E3 | claude-sonnet-5-5 | 13 | 6,400 | 26 | 1,284,361 | 62 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 9 | 5,562 | 18 | 356,833 | 1082 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 4,664 | 6 | 107,654 | 37 |
+| machine:bash _acceptance/do-mot-can-nha/rang/cha | claude-haiku-5-5 | 4 | 3,724 | 8 | 149,824 | 210 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 2,076 | 4 | 46,527 | 14 |
+| machine:bash _acceptance/do-mot-can-nha/rang/cha | claude-haiku-5-5 | 2 | 1,865 | 4 | 46,513 | 28 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,724 | 4 | 46,531 | 15 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,445 | 4 | 46,529 | 33 |
+| machine:bash _acceptance/do-mot-can-nha/rang/cha | claude-haiku-5-5 | 2 | 1,366 | 4 | 46,510 | 23 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 4 | 1,272 | 8 | 103,990 | 715 |
+| refute:do-mot-can-nha.mjs | claude-sonnet-5-5 | 4 | 1,245 | 8 | 148,247 | 17 |
+| refute:mot-can-nha-bang.tsx | claude-sonnet-5-5 | 4 | 1,224 | 10 | 151,052 | 15 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 1,138 | 4 | 7,072 | 389 |
+| refute:do-mot-can-nha.mjs | claude-sonnet-5-5 | 4 | 1,133 | 8 | 147,975 | 17 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 1,077 | 4 | 46,566 | 77 |
+| refute:do-mot-can-nha.mjs | claude-sonnet-5-5 | 3 | 1,066 | 6 | 95,482 | 12 |
+| refute:do-mot-can-nha.mjs | claude-sonnet-5-5 | 3 | 1,038 | 6 | 97,967 | 14 |
+| refute:do-mot-can-nha.mjs | claude-sonnet-5-5 | 3 | 1,016 | 6 | 93,414 | 12 |
+| refute:mot-can-nha-bang.tsx | claude-sonnet-5-5 | 4 | 973 | 8 | 143,818 | 14 |
+| machine:bash _acceptance/do-mot-can-nha/rang/cha | claude-haiku-5-5 | 2 | 954 | 4 | 46,515 | 24 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 717 | 4 | 46,526 | 243 |
+| chep-anh:ui | claude-haiku-5-5 | 2 | 678 | 4 | 41,681 | 9 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 345 | 4 | 42,103 | 7 |
+
+
+wall: 9393s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 13 | 91,138 | 6,770,472 | 9219 | 02:50:41 | 05:24:21 |
+| review | 3 | 43,397 | 2,765,195 | 132 | 02:50:41 | 02:52:53 |
+| ui | 3 | 22,966 | 4,445,725 | 238 | 02:50:41 | 02:54:40 |
+| baseline | 1 | 4,664 | 107,654 | 37 | 02:50:41 | 02:51:18 |
+| chep-anh | 1 | 678 | 41,681 | 9 | 05:24:21 | 05:24:30 |
+| triage | 1 | 8,319 | 54,740 | 52 | 05:24:30 | 05:25:22 |
+| refute | 7 | 7,695 | 877,955 | 18 | 05:25:22 | 05:25:40 |
+| capture | 1 | 345 | 42,103 | 7 | 05:25:40 | 05:25:47 |
+| synthesize | 1 | 16,437 | 76,986 | 88 | 05:25:47 | 05:27:15 |
+
+- **claude-haiku-5-5**: 14 agent · 102 calls · out 91,816 · in 204 · cache_read 6,812,153 · cache_create 852,177
+- **claude-opus-5-5**: 3 agent · 24 calls · out 43,397 · in 50 · cache_read 2,765,195 · cache_create 605,853
+- **claude-sonnet-5-5**: 14 agent · 78 calls · out 60,426 · in 158 · cache_read 5,605,163 · cache_create 892,706
+
