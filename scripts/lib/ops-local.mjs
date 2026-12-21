@@ -27,14 +27,27 @@ const SNAP_OF = {
   S06: ["chotot-ads"],
 };
 
-/** Bản ghi 24 giờ theo mã: mọi mã trong source_registry, theo thứ tự mã. Bảng vắng → ném. */
-export async function readRecords24h(client) {
-  const { rows: reg } = await client.query(`SELECT code FROM source_registry ORDER BY code`);
-  const { rows: snaps } = await client.query(
-    `SELECT source, max(collected_at) AS last, count(*) FILTER (
+/** Câu đếm bản thu 24 giờ — cùng câu với getSourceFeedHealth của app (cửa sổ theo now() của DB). */
+export const RECORDS_24H_SQL = `SELECT source, max(collected_at) AS last, count(*) FILTER (
        WHERE collected_at >= now() - interval '24 hours') AS n24
-     FROM airbnb_snapshots WHERE source IS NOT NULL GROUP BY source`,
-  );
+     FROM airbnb_snapshots WHERE source IS NOT NULL GROUP BY source`;
+
+// Bản có mốc (HT68): cửa sổ (mốc − 24 giờ, mốc] theo tham số $1 thay cho now() của DB, để hai lần chụp cùng mốc
+// OPS_FACTS_NOW ra cùng số kể cả khi bản thu trượt khỏi cửa sổ giữa hai lần. Dựng từ RECORDS_24H_SQL; thay không trúng thì
+// chuỗi rỗng và readRecords24h ném lúc gọi (measure() của push-ops-facts chỉ đánh lỗi khối records24h).
+const CHO_MOC_24H = "WHERE collected_at >= now() - interval '24 hours'";
+export const RECORDS_24H_SQL_MOC = RECORDS_24H_SQL.includes(CHO_MOC_24H)
+  ? RECORDS_24H_SQL.replace(CHO_MOC_24H, "WHERE collected_at >= $1::timestamptz - interval '24 hours' AND collected_at <= $1::timestamptz")
+  : "";
+
+/** Bản ghi 24 giờ theo mã: mọi mã trong source_registry, theo thứ tự mã. Bảng vắng → ném. `now` vắng → cửa sổ theo now()
+ * của DB như cũ (khớp app); có → theo mốc ấy. */
+export async function readRecords24h(client, now = null) {
+  if (now != null && !RECORDS_24H_SQL_MOC) throw new Error("ops-local: không dựng được bản có mốc từ RECORDS_24H_SQL");
+  const { rows: reg } = await client.query(`SELECT code FROM source_registry ORDER BY code`);
+  const { rows: snaps } = now == null
+    ? await client.query(RECORDS_24H_SQL)
+    : await client.query(RECORDS_24H_SQL_MOC, [new Date(now).toISOString()]);
   const bySource = new Map(snaps.map((s) => [s.source, Number(s.n24)]));
   return reg.map(({ code }) => ({
     code,

@@ -14,6 +14,7 @@ import { LABEL_FIELDS_NHOM, moTaLatKhaiO, nhanO, oCuaLat } from "@/lib/labels-no
 import type { DongThuanTruong, NhomCuaLat, TienDo, TinGan } from "@/lib/labels-queries"
 import { fmtInt, fmtVnDateTime } from "@/lib/format"
 
+import { BaoDaLuu } from "./bao-da-luu"
 import { AnhBai } from "./anh-bai"
 import { AgreementTable } from "./agreement-table"
 import { BangTruongHop } from "./bang-truong-hop"
@@ -186,6 +187,7 @@ export function LabelsView(props: Props) {
       : []
   return (
     <div className="flex flex-col gap-6">
+      <BaoDaLuu />
       <PageHeader
         crumbs={CRUMBS}
         title="Gắn nhãn"

@@ -3,7 +3,7 @@
 // Không ghi DB. Thư mục bản thu, WEBHOOK, bên nhận facts đều là đồ tạm ở máy này.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -17,7 +17,9 @@ import { findSourceNames } from "../pipeline/lib/mask-source-names.mjs";
 const DB_URL = chotDbThu({ ten: "nhip-song-db.test", khiThieu: "bo-qua" });
 const GOC = path.join(import.meta.dirname, "..");
 const CLI = path.join(GOC, "scripts/check-freshness.mjs");
-const DOI_CHUNG = path.join(GOC, `scripts/.nhip-doi-chung-${process.pid}.mjs`);
+// Bản đối chứng sống trong thư mục tạm NGOÀI kho (HT68): ghi vào scripts/ của cây làm ca BT1-AC-1 của ranh-gioi.test.mjs đỏ khi
+// hai tệp chạy song song. Dựng ở `before`, dọn cùng `tam`.
+let DOI_CHUNG;
 const tam = [];
 const lam = (tien) => { const d = mkdtempSync(path.join(tmpdir(), tien)); tam.push(d); return d; };
 const pg = createRequire(new URL("../app/package.json", import.meta.url))("pg");
@@ -29,6 +31,14 @@ before(async () => {
   // Đối chứng neo sha CỐ ĐỊNH: cha thứ nhất của commit đưa VH2 vào nhánh chính (#685 = 20ef485855f6…). Bản trước lấy merge-base
   // HEAD..origin/main: sau khi VH2 vào main, bản «trước» cũng in dòng nhịp nên ô song chữ lệch (giám sát chốt 18/12).
   const base = "2de2ce5e8d985d1e69a6a0188f6cbf00c74eecac";
+  // <tmp>/scripts/.nhip-doi-chung.mjs là tệp thật; <tmp>/scripts/lib và <tmp>/app là symlink về kho. Node ESM giải module theo
+  // đường thật, nên ./lib/*.mjs và ../app/package.json (pg) của bản cũ trỏ đúng tệp trong kho như khi tệp còn nằm ở scripts/, và
+  // import.meta.url bên trong lib (GOC_KHO của sao-luu-ngoai-may.mjs) vẫn là gốc kho. rmSync(recursive) gỡ liên kết, không đi theo.
+  const g = realpathSync(lam("nhip-doi-chung-"));
+  mkdirSync(path.join(g, "scripts"));
+  symlinkSync(path.join(GOC, "scripts/lib"), path.join(g, "scripts/lib"));
+  symlinkSync(path.join(GOC, "app"), path.join(g, "app"));
+  DOI_CHUNG = path.join(g, "scripts/.nhip-doi-chung.mjs");
   writeFileSync(DOI_CHUNG, execFileSync("git", ["show", `${base}:scripts/check-freshness.mjs`], { cwd: GOC, encoding: "utf8" }));
   client = new pg.Client({ connectionString: DB_URL });
   await client.connect();
@@ -41,7 +51,6 @@ before(async () => {
 });
 after(async () => {
   await client?.end();
-  rmSync(DOI_CHUNG, { force: true });
   for (const d of tam) { try { chmodSync(d, 0o755); } catch { /* bỏ */ } rmSync(d, { recursive: true, force: true }); }
 });
 
