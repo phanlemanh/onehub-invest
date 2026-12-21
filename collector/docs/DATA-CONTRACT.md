@@ -356,8 +356,57 @@ Luật đọc (bên nạp):
 4. Thu nhiều đêm thì mỗi đêm một snapshot mới (một dự án thu lại ở snapshot sau là dòng mới);
    chọn bản mới nhất theo `captured_at` là việc của bước đọc stg.
 
+## Nguồn S01 — bộ thu chi tiết: bản ghi căn (v17, claudedp-2112-28)
+
+Bộ thu chi tiết của S01 (cùng mã nguồn với bộ thu danh sách) ghi `kind = "listing"`, một item mỗi căn,
+`manifest.schemaVersion = 17` từ lượt kế sau khi gộp. **Chỉ bộ thu chi tiết ghi 17**: số khai ở
+`Collector.schemaVersion` của bộ thu; hằng mặc định của lõi không đổi nên bộ thu danh sách của S01 và mọi nguồn
+khác vẫn ghi số cũ. `coverage.notes` của manifest ghi ba số đo: «nguồn giá: khối đặt phòng x · phản hồi trang y ·
+không có giá: z».
+
+| Khoá `payload` | Nội dung | Khi nào có |
+|---|---|---|
+| `url` | URL trang căn đã nạp (kèm cửa sổ ngày hỏi giá) | luôn |
+| `deferredState` | JSON nhúng `#data-deferred-state-0` nguyên vẹn | luôn (null nếu không đọc được) |
+| `pdpSections` | thân phản hồi các phần của trang, nguyên vẹn | luôn (null nếu không tới) |
+| `calendar` | thân phản hồi lịch 12 tháng, nguyên vẹn | luôn (null nếu không tới) |
+| `pdpBookIt` | **v17**: thân phản hồi khối đặt phòng, nguyên vẹn — nơi duy nhất trên trang còn mang giá từ 13/12/2026 | **luôn có khoá**; `null` khi phản hồi không tới |
+| `httpStatus`, `pageTitle`, `pageOutcome` | mã trạng thái, tiêu đề tài liệu chính, cờ phân loại (`live` · `gone` · `empty`) | chỉ lượt theo tệp ID |
+
+Luật bất biến: `pdpBookIt` thuộc **cùng một lần nạp** với `pdpSections` và `calendar` được ghi. Bộ thu nạp lại một
+trang theo hai lối (trang trống nạp lại một lần; không có giá ở cửa sổ mặc định thì nạp lại theo cửa sổ có chỗ
+trống): khi lần hai được chọn để ghi thì cả ba khoá của lần hai, khi vẫn không có giá thì cả ba của lần một. Căn đã
+rời, căn trống vẫn thành item và vẫn có khoá `pdpBookIt` (thân nếu bắt được, nếu không `null`).
+
+Luật đọc giá (bên nạp và bên transform):
+
+1. `pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price` là giá **TỔNG cho số
+   đêm của cửa sổ đã hỏi**, không phải giá một đêm (`displayPriceStyle = TOTAL_ONLY`). Số đêm nằm ở
+   `primaryLine.qualifier` («cho 1 đêm», «cho 2 đêm»). Giá một đêm = chia `primaryLine.price` cho số đêm ở
+   `qualifier`, hoặc lấy ở `structuredDisplayPrice.explanationData.priceDetails[].items[].description`
+   («2 đêm x 1.515.491 ₫»). Bản thu 08/12/2026 có sẵn cả hai hình «cho 1 đêm» và «cho 2 đêm».
+2. Khoá giá nằm trong `structuredDisplayPrice` (`primaryLine.price`, `primaryLine.discountedPrice`,
+   `primaryLine.priceString` hoặc `priceString`); chuỗi giá ghi nguyên văn của nguồn — số, khoảng trắng không
+   ngắt (U+00A0), dấu ₫.
+3. Trước 13/12/2026 (các bản `schemaVersion` 4): giá nằm ở
+   `pdpSections.data.presentation.stayProductDetailPage.sections.sections[].section.structuredDisplayPrice` của
+   các khối `BookItSection`; từ 13/12 các khối này chỉ còn `__typename`. Bản thu từ 13/12 tới khi v17 chạy không
+   lưu phản hồi khối đặt phòng nên không lấy lại được giá — phải thu lại.
+4. Danh sách gợi ý của nguồn (các căn khác) là một phản hồi riêng; bộ thu không bắt, không ghi.
+5. `meta.hasPrice` chỉ là cờ «bộ thu đọc được một giá hợp lệ»; không ghi chuỗi giá vào `meta`.
+
+**Bên nạp phải chấp nhận `schemaVersion` 17** cho bộ thu chi tiết S01 (bên nạp của nguồn này hiện nhận
+`{1..11}`): chưa nhận thì mọi bản thu v17 bị từ chối nạp. Chỉ dựng lại bản dựng của collector sau khi bên nạp trên
+`main` đã nhận 17.
+
 ## Lịch sử phiên bản
 
+- **schemaVersion 17 (2026-12-22, claudedp-2112-28 — S01 bộ thu chi tiết: thêm khoá `payload.pdpBookIt`)**: bản
+  ghi căn của bộ thu chi tiết S01 thêm `payload.pdpBookIt` = thân phản hồi khối đặt phòng nguyên vẹn (nơi duy nhất
+  trên trang còn mang giá từ 13/12/2026), `null` khi phản hồi không tới, cùng lần nạp với `pdpSections` — khuôn ở
+  mục «Nguồn S01 — bộ thu chi tiết». Chỉ bộ thu chi tiết S01 ghi `manifest.schemaVersion = 17` (khai ở
+  `Collector.schemaVersion`); bộ thu danh sách S01 và nguồn khác không đổi. `meta` không thêm trường. **Bên nạp
+  phải chấp nhận 17** (hiện nhận `{1..11}`) — chưa nhận thì bản thu v17 bị từ chối nạp.
 - **schemaVersion 16 (2026-11-24, claudedp-2411-3 và claudedp-2411-5 — S09 quỹ căn + căn cao tầng theo tầng)**: nguồn
   `s09-danh-ba` thêm hai kind `quy-can` (B4, 394 dự án) và `can-cao-tang` (gói 2 Hà Nội + B3 ngoài
   Hà Nội) — khuôn ở mục «Mở rộng v16». RawItem không thêm trường chung; payload nguyên văn;

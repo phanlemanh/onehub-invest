@@ -13,7 +13,8 @@ import type { Collector, RawItem } from "../core/types.js";
  *     (isCalendarResponseUrl), cùng hình dữ liệu theo ngày.
  *  4. XHR StaysPdpBookItQuery  — khối đặt phòng: nơi duy nhất trên trang còn mang giá từ 21/12/2026 (đo
  *     claudedp-2112-25; sửa ở claudedp-2112-28). Giá đọc ở readPrice: phản hồi này trước, rồi pdpSections
- *     của bản cũ; không đọc giá trong danh sách căn tương tự.
+ *     của bản cũ; không đọc giá trong danh sách căn tương tự. Thân phản hồi lưu nguyên vẹn ở payload.pdpBookIt
+ *     (DATA-CONTRACT v17; null khi không tới), cùng lần nạp với pdpSections.
  *
  * ID đầu vào lấy từ snapshot tìm kiếm (discovery) mới nhất của cùng city; hoặc — từ 29/11 (claudedp-2911-5,
  * nấc 1) — từ tệp danh sách ID đặt ở S01_LISTING_ID_FILE (một ID mỗi dòng): thử 100 căn lấy mã từ
@@ -89,6 +90,9 @@ export const airbnbListing: Collector = {
   description:
     "Listing details + 12-month calendar (airbnb.com.vn /rooms, system Chrome headful, batch + resume)",
   requestsPerSecond: 0.35, // trang listing nặng hơn search
+  // DATA-CONTRACT v17 (claudedp-2112-28): bản ghi căn thêm khoá payload.pdpBookIt. Chỉ bộ thu chi tiết S01 ghi 17 —
+  // khai ở đây, hằng mặc định của lõi (core/storage.ts) không đổi nên bộ thu danh sách S01 và nguồn khác vẫn ghi số cũ.
+  schemaVersion: 17,
   async collect(ctx) {
     const { city, rateLimit, log, checkpoint, paths } = ctx;
 
@@ -500,8 +504,10 @@ type KetQuaGhi = Exclude<PageOutcome, "chan">;
 /** Cờ `payload.pageOutcome`: giá trị tiếng Anh, ổn định cho pipeline đọc trên stg. */
 const PAGE_OUTCOME: Record<KetQuaGhi, string> = { song: "live", daRoi: "gone", trong: "empty" };
 
-/** Một item căn: dữ liệu trang nguyên vẹn (bốn khoá cũ) + meta có sẵn. Có `outcome` (lối tệp ID) thì thêm ba
- *  khoá bộ thu ghi kèm (xem đầu tệp); lượt cũ không có nên payload như trước. */
+/** Một item căn: dữ liệu trang nguyên vẹn + meta có sẵn. `pdpBookIt` là thân phản hồi khối đặt phòng (DATA-CONTRACT
+ *  v17) của CÙNG một lần nạp với `pdpSections` — mọi lối vào vòng thu đều dựng item bằng hàm này từ một trang đã nạp
+ *  nguyên vẹn, kể cả căn đã rời, căn trống; phản hồi không tới thì ghi null, không bỏ khoá. Có `outcome` (lối tệp ID)
+ *  thì thêm ba khoá bộ thu ghi kèm (xem đầu tệp); lượt cũ không có nên payload như trước. */
 const listingItem = (
   id: string,
   r: LoadedPage,
@@ -518,6 +524,7 @@ const listingItem = (
     deferredState: r.state,
     pdpSections: r.pdp,
     calendar: r.cal,
+    pdpBookIt: r.bookIt ?? null,
     ...(outcome ? { httpStatus: r.status, pageTitle: r.title, pageOutcome: PAGE_OUTCOME[outcome] } : {}),
   },
   meta: {

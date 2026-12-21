@@ -1,11 +1,11 @@
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { chromium } from "playwright-core";
 
 import { airbnbListing, collectBatch, type LoadPage, type LoadedPage } from "../collectors/airbnb-listing.js";
@@ -633,4 +633,197 @@ test("collect (trang giả): thời gian chờ — phản hồi khối đặt ph
   assert.ok(b.st.tDanhGia >= b.st.tGiai.bookIt!, `phải chờ khối đặt phòng (${b.st.tDanhGia} >= ${b.st.tGiai.bookIt})`);
   assert.ok(b.st.tDanhGia - b.st.tGiai.bookIt! < 5_000);
   assert.equal(b.items[0]?.meta?.hasPrice, true);
+});
+
+// ---------- khoá payload.pdpBookIt (DATA-CONTRACT v17) và schemaVersion 17 ----------
+
+// Bộ lập lịch thật bỏ lượt ngoài cửa sổ giờ hoạt động và ngủ jitter sau mỗi nhịp: tắt cả hai cho hai ca manifest.
+process.env.CONDUCT_WINDOW = "off";
+process.env.CONDUCT_JITTER = "0";
+
+const KHOA_MOI = "pdpBookIt";
+type Payload = Record<string, unknown>;
+const payloadCua = (item: { payload: unknown } | undefined): Payload | undefined => item?.payload as Payload | undefined;
+
+test("pdpBookIt: hàng đợi bản danh sách — item mang thân phản hồi khối đặt phòng nguyên vẹn ở payload.pdpBookIt", async () => {
+  const kq = await collectGia({ pdp: 15, cal: 40, bookIt: 5 }, theMoi(), ["1001"]);
+  const pl = payloadCua(kq.items[0]);
+  assert.ok(pl && KHOA_MOI in pl, "khoá pdpBookIt phải có mặt trong payload");
+  assert.deepEqual(pl[KHOA_MOI], BOOK_IT_GIA);
+  assert.deepEqual(pl.pdpSections, PDP_KHONG_GIA, "cùng lần nạp với pdpSections");
+});
+
+test("pdpBookIt: phản hồi không tới — khoá vẫn có và bằng null, ở cả lối hàng đợi và lối tệp ID", async () => {
+  const kq = await collectGia({ pdp: 15, cal: 40, bookIt: "khong-toi" }, theMoi(), ["1001"]);
+  const pl = payloadCua(kq.items[0]);
+  assert.ok(pl && KHOA_MOI in pl, "không bỏ khoá khi phản hồi không tới");
+  assert.equal(pl[KHOA_MOI], null);
+  for (const fromIdFile of [false, true]) {
+    const { items } = await collectBatch(
+      base(loadGia({ "1001": { pdp: PDP_KHONG_GIA, cal: lichRong(), bookIt: null } }), { fromIdFile }),
+    );
+    const p = payloadCua(items[0]);
+    assert.ok(p && KHOA_MOI in p, `lối ${fromIdFile ? "tệp ID" : "hàng đợi"}: khoá có mặt`);
+    assert.equal(p?.[KHOA_MOI], null, `lối ${fromIdFile ? "tệp ID" : "hàng đợi"}: null`);
+  }
+});
+
+/** Trang căn đã rời: nguồn trả trang thường kèm JSON nhúng có lỗi và chỗ chuyển hướng /404 (đo 29/11) — không có mã căn thật. */
+const stateDaRoi = (): unknown => {
+  const sections = { sections: [], metadata: { errorData: { redirectUrl: "https://example.test/404" } } };
+  const page = { stayProductDetailPage: { sections } };
+  const loi = { name: "NiobeError", graphQLErrors: [{ message: "Permission denied for id gia" }] };
+  return { niobeClientData: [{ 0: "StaysPdpSections:{…}", 1: { data: { presentation: page }, error: loi } }] };
+};
+
+test("pdpBookIt: lối tệp ID — căn còn sống mang thân phản hồi; căn đã rời, căn trống vẫn có khoá (thân nếu bắt được, nếu không null)", async () => {
+  const song = await collectBatch(
+    base(loadGia({ "1001": { pdp: PDP_KHONG_GIA, cal: lichRong(), bookIt: BOOK_IT_GIA } }), { fromIdFile: true }),
+  );
+  assert.deepEqual(payloadCua(song.items[0])?.[KHOA_MOI], BOOK_IT_GIA);
+  // căn đã rời: JSON nhúng báo lỗi, không có phản hồi các phần của trang; khối đặt phòng bắt được nhưng không có giá
+  const daRoi = await collectBatch(
+    base(
+      loadGia({ "1001": { state: stateDaRoi(), pdp: null, cal: null, status: 200, title: "Oups", bookIt: BOOK_IT_RONG } }),
+      { fromIdFile: true },
+    ),
+  );
+  assert.equal(payloadCua(daRoi.items[0])?.pageOutcome, "gone");
+  assert.ok(KHOA_MOI in (payloadCua(daRoi.items[0]) ?? {}), "căn đã rời vẫn có khoá");
+  assert.deepEqual(payloadCua(daRoi.items[0])?.[KHOA_MOI], BOOK_IT_RONG);
+  // căn trống: trang 200 không có dữ liệu, nạp lại vẫn trống
+  const trong = await collectBatch(
+    base(
+      loadGia({
+        "1001": [
+          { state: null, pdp: null, cal: null, status: 200 },
+          { state: null, pdp: null, cal: null, status: 200 },
+        ],
+      }),
+      { fromIdFile: true },
+    ),
+  );
+  assert.equal(payloadCua(trong.items[0])?.pageOutcome, "empty");
+  assert.ok(KHOA_MOI in (payloadCua(trong.items[0]) ?? {}), "căn trống vẫn có khoá");
+  assert.equal(payloadCua(trong.items[0])?.[KHOA_MOI], null);
+});
+
+test("pdpBookIt: lối nạp lại trang trống (tệp ID) — thân phản hồi thuộc lần nạp được ghi (lần hai), không lẫn lần một", async () => {
+  const { items } = await collectBatch(
+    base(
+      loadGia({
+        "1001": [
+          // lần một trống hẳn (không bắt được nguồn nào — có khối đặt phòng thì trang không còn là «trống»)
+          { state: null, pdp: null, cal: null, status: 200, bookIt: null },
+          { state: { listing: true }, pdp: PDP_GIA_CU, cal: lichRong(), status: 200, bookIt: BOOK_IT_GIA },
+        ],
+      }),
+      { fromIdFile: true },
+    ),
+  );
+  const pl = payloadCua(items[0]);
+  assert.deepEqual(pl?.[KHOA_MOI], BOOK_IT_GIA, "thân phản hồi của lần hai");
+  assert.deepEqual(pl?.pdpSections, PDP_GIA_CU, "pdpSections cũng của lần hai");
+  assert.deepEqual(pl?.deferredState, { listing: true });
+});
+
+test("pdpBookIt: lối nạp lại theo cửa sổ — lần hai có giá thì ghi thân phản hồi và pdpSections của lần hai; lần hai không có giá thì giữ cả hai của lần một", async () => {
+  const pdpLanHai = { ...banSao(PDP_KHONG_GIA as object), lan: 2 };
+  // lần hai có giá: item là của lần hai
+  const a = await collectBatch(
+    base(
+      loadGia({
+        "1001": [
+          { pdp: PDP_KHONG_GIA, cal: lichCoCuaSo(), bookIt: BOOK_IT_RONG },
+          { pdp: pdpLanHai, cal: lichRong(), bookIt: BOOK_IT_GIA },
+        ],
+      }),
+    ),
+  );
+  const pa = payloadCua(a.items[0]);
+  assert.deepEqual(pa?.[KHOA_MOI], BOOK_IT_GIA, "thân phản hồi của lần hai");
+  assert.deepEqual(pa?.pdpSections, pdpLanHai, "pdpSections của lần hai");
+  // lần hai vẫn không có giá: item là của lần một
+  const b = await collectBatch(
+    base(
+      loadGia({
+        "1001": [
+          { pdp: PDP_KHONG_GIA, cal: lichCoCuaSo(), bookIt: BOOK_IT_RONG },
+          { pdp: pdpLanHai, cal: null, bookIt: null },
+        ],
+      }),
+    ),
+  );
+  const pb = payloadCua(b.items[0]);
+  assert.deepEqual(pb?.[KHOA_MOI], BOOK_IT_RONG, "thân phản hồi của lần một");
+  assert.deepEqual(pb?.pdpSections, PDP_KHONG_GIA, "pdpSections của lần một");
+  assert.ok(pb?.calendar, "lịch lần một được giữ");
+});
+
+/** Chạy BỘ LẬP LỊCH THẬT (lõi ghi manifest và tệp item) với trình duyệt giả hoặc bộ thu giả; thư mục tạm; không mạng. */
+async function chayLichGia(args: { collector: unknown; tienTo: string; kichBan?: KichBan; the?: TrangMang }) {
+  const { runCollector } = await import("../core/scheduler.js");
+  const snapshotRoot = await mkdtemp(join(tmpdir(), "s01-bat-gia-lich-"));
+  const launchGoc = chromium.launch;
+  if (args.kichBan && args.the) {
+    const { page } = browserGia(args.kichBan, args.the);
+    chromium.launch = (async () => ({ newPage: async () => page, close: async () => {} })) as never;
+    assert.notEqual(chromium.launch, launchGoc, "phải thay được chromium.launch — không được mở Chrome thật");
+    const dir = join(snapshotRoot, "hanoi", TEN_BAN);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "items-0001.json.gz"), gzipSync(Buffer.from(JSON.stringify([{ sourceId: "1001" }]))));
+  }
+  const cu = Object.entries(process.env).filter(([k]) => k === "S01_LISTING_ID_FILE" || k === "S01_DISCOVERY_SNAPSHOT" || /LISTING_BATCH$/u.test(k));
+  for (const [k] of cu) delete process.env[k];
+  const an = console.log;
+  console.log = () => {};
+  try {
+    await runCollector({
+      city: { id: "hanoi", name: "Hà Nội", country: "vn", center: [105.8, 21.0] },
+      collector: args.collector as never,
+      snapshotRoot,
+      stateDir: snapshotRoot,
+    });
+    const ten = readdirSync(join(snapshotRoot, "hanoi")).find((n) => n.startsWith(args.tienTo));
+    assert.ok(ten, "bộ lập lịch đã sinh snapshot của bộ thu này");
+    const thuMucBan = join(snapshotRoot, "hanoi", ten ?? "");
+    const manifest = JSON.parse(readFileSync(join(thuMucBan, "manifest.json"), "utf8"));
+    const items = JSON.parse(gunzipSync(readFileSync(join(thuMucBan, "items-0001.json.gz"))).toString("utf8"));
+    return { manifest, items };
+  } finally {
+    console.log = an;
+    chromium.launch = launchGoc;
+    for (const [k, v] of cu) process.env[k] = v;
+    await rm(snapshotRoot, { recursive: true, force: true });
+  }
+}
+
+test("manifest: bộ lập lịch thật ghi schemaVersion 17 cho bộ thu chi tiết S01; item trong bản ghi mang payload.pdpBookIt", async () => {
+  const { manifest, items } = await chayLichGia({
+    collector: airbnbListing,
+    tienTo: `hanoi__${airbnbListing.id}__`,
+    kichBan: { pdp: 15, cal: 40, bookIt: 5 },
+    the: theMoi(),
+  });
+  assert.equal(manifest.schemaVersion, 17);
+  assert.equal(items.length, 1);
+  assert.deepEqual(payloadCua(items[0])?.[KHOA_MOI], BOOK_IT_GIA);
+});
+
+test("manifest: bộ thu không khai schemaVersion vẫn ghi 4, hằng mặc định của lõi vẫn 4; bộ thu danh sách S01 không khai số", async () => {
+  const { SNAPSHOT_SCHEMA_VERSION } = await import("../core/storage.js");
+  const { airbnbDiscovery } = await import("../collectors/airbnb-discovery.js");
+  assert.equal(SNAPSHOT_SCHEMA_VERSION, 4, "hằng mặc định của lõi không đổi");
+  assert.equal(airbnbDiscovery.schemaVersion, undefined, "bộ thu danh sách S01 không khai số riêng");
+  const boThuGia = {
+    id: "gia-khong-khai",
+    description: "bộ thu giả không khai schemaVersion",
+    requestsPerSecond: 1,
+    collect: async () => ({
+      items: [{ source: "gia-khong-khai", sourceId: "1", kind: "listing", fetchedAt: new Date().toISOString(), payload: { a: 1 } }],
+      coverage: { discovered: 1, captured: 1, failed: 0, methods: {}, notes: [] },
+    }),
+  };
+  const { manifest } = await chayLichGia({ collector: boThuGia, tienTo: "hanoi__gia-khong-khai__" });
+  assert.equal(manifest.schemaVersion, 4);
 });
