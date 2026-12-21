@@ -1,0 +1,29 @@
+# Trọn scripts/check-freshness.test.mjs trước và sau dòng sửa ca HT48-AC-10 — chạy trên M5
+#
+# HT27 thêm import "./lib/canh-bao/doc-nguon.mjs" vào check-freshness.mjs; ca này chép tệp ấy ra thư mục tạm mà chưa đổi đường import mới.
+# CI bỏ qua cả tệp test khi thiếu DATABASE_URL, nên lượt này là bằng chứng.
+# Hai cây cùng commit 14dd2af708b7e631be2222461a523678b1c5e61b (origin/main); cây «sau» chỉ thêm một dòng .replace vào tệp test.
+# Lệnh: bash db/db-thu.sh oneinvest_suite_ht27<truoc|sau> --chay node --test scripts/check-freshness.test.mjs
+# Kết thúc cả hai: 2026-12-21T18:15:01Z. Mã thoát: trước 1, sau 0. DB lượt xoá sau lượt.
+
+== truoc
+▶ HT48-AC-10 không tới DB
+  ✔ HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống (113.971417ms)
+  ✖ HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con» (1.07225ms)
+✖ HT48-AC-10 không tới DB (115.143209ms)
+ℹ tests 103
+ℹ pass 102
+ℹ fail 1
+ℹ skipped 0
+✖ HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con» (1.07225ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<thư mục tạm>/freshness-gt-U7IL8m/lib/canh-bao/doc-nguon.mjs' imported from <thư mục tạm>/freshness-gt-U7IL8m/check-freshness-bo-loi-con.mjs
+
+== sau
+▶ HT48-AC-10 không tới DB
+  ✔ HT48-AC-10 không tới DB: thoát 1, dòng «check-freshness: không chạy được — <mã>» và từng lỗi con, không dòng trống (115.868542ms)
+  ✔ HT48-AC-10 chiều đỏ: bỏ in lỗi con thì ca đỏ, nêu «lỗi con» (61.398667ms)
+✔ HT48-AC-10 không tới DB (177.415542ms)
+ℹ tests 103
+ℹ pass 103
+ℹ fail 0
+ℹ skipped 0
