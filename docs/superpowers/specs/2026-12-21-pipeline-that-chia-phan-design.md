@@ -63,6 +63,13 @@ lại sau cùng theo khuôn `✖ <tên> (<ms>)` mà `scripts/pipeline-that-hang-
 
 Đổi trần là đổi phép đo của hồ sơ đã ký, nên là câu hỏi cho Mạnh ở Cổng Phạm vi. Trần chỉ quyết khi nào ca bị cắt, không đổi điều ca kiểm.
 
+## Trần của cả làn chấm
+
+Trần giờ của từng ca và trần của cả làn (`--tran-phut` của lệnh ghim lại) là hai thứ khác nhau. Làn nào có bộ test này thì trần làn phải ít nhất
+bằng số đo cả làn cộng 25%. Số để ước trên Mac mini, nơi vẫn chạy một phần: riêng bộ này khoảng 105–110 phút (giám sát ước 21/12, lượt ghim BT9
+chưa kết thúc lúc ghi). Lượt ấy đặt trần 170 phút cho cả làn; tới phút 145 bộ này vẫn chưa xong, còn ba bộ test và 11 phép kiểm phía sau.
+Chạm trần làn là dừng vì hết giờ, không phải ca đỏ: không sửa mã, không tự chạy lại.
+
 ## Số đo trên M5
 
 [ĐO] RAM container, đĩa máy ảo, cỡ một bản DB; lượt 2 phần và 3 phần: phút, giờ từng ca so với trung vị một phần.
