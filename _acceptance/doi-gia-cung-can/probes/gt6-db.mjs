@@ -369,7 +369,7 @@ if (lenh === "ap") {
       const pk = motVal((x) => { const p = PK.tapPhanKhu(x.b.text ?? "", tuDien); return p.length ? p.join(",") : null; });
       const du = [...lop].some((l) => M.MA_DAY_DU.has(l));
       const moiBai = ds.every((x) => x.pr.floor != null);
-      const theoTang = !du && (lop.has("toa-truc") || (lop.has("toa-hoac-can") && moiBai)) && tang.length === 1;
+      const theoTang = !du && (lop.has("toa-truc") || lop.has("toa-hoac-can")) && moiBai && tang.length === 1;
       if (!du && !theoTang) continue;
       const k = [s, t.kind ?? "?", ma.join(","), ...(theoTang ? [tang[0]] : [])].join("|");
       nhom.set(k, [...(nhom.get(k) ?? []), { gia: t.price_vnd == null ? null : String(t.price_vnd), pn, dt, pk }]);

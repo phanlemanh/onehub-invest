@@ -162,7 +162,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
  *   - pn, dt, pk (tập phân khu) = giá trị có mặt duy nhất của các bài — hai giá trị khác nhau là xung, tin đứng nguyên;
  *   - tang (it.floor) cùng luật, nhưng tầng xung chỉ làm tầng thành vắng (chỉ lớp trục đọc tầng).
  * Tin đủ điều kiện: có mã lớp MA_DAY_DU (Hỏi-1), hoặc mã lớp `toa-truc` kèm tầng (Hỏi-2: trục chỉ bỏ giá khi cùng tầng).
- * Mã lớp `toa-hoac-can` (S1.06, S106: dạng tên toà) chỉ đủ điều kiện khi MỌI bài của tin ghi tầng và cùng một tầng.
+ * Mã lớp `toa-truc` và `toa-hoac-can` (S1.06, S106: dạng tên toà) chỉ đủ điều kiện khi MỌI bài của tin ghi tầng và cùng một tầng.
  * Nhóm theo `nguoi|loai|ma`, thêm `|tang` khi tin không có mã căn đầy đủ. Trong nhóm gộp tham lam theo bài neo: tin vào cụm đầu tiên mà mỗi trường
  * pn, dt, pk hoặc vắng một bên hoặc bằng nhau (Hỏi-5); cụm nhận tin thì lấp trường còn thiếu, nên không bắc cầu A~B~C khi A≁C.
  * @param {Array<{items: object[], banChu: number}>} tinGt5 kết quả gomHaiTang
@@ -183,7 +183,7 @@ export function gomDoiGia(tinGt5, { tuDien, gatSo }) {
     const lop = new Set(ma.map(lopMa));
     const coDu = [...lop].some((l) => MA_DAY_DU.has(l));
     const moiBaiCoTang = t.items.every((it) => it.floor != null);
-    const theoTang = !coDu && (lop.has("toa-truc") || (lop.has("toa-hoac-can") && moiBaiCoTang)) && !tang.xung && tang.v != null;
+    const theoTang = !coDu && (lop.has("toa-truc") || lop.has("toa-hoac-can")) && moiBaiCoTang && !tang.xung && tang.v != null;
     const duDieuKien = (coDu || theoTang) && !pn.xung && !dt.xung && !pk.xung && !nguoi.startsWith("bai:");
     return duDieuKien ? { khoa: [nguoi, dau.kind ?? "?", ma.join(","), ...(theoTang ? [tang.v] : [])].join("|"), f: { pn: pn.v, dt: dt.v, pk: pk.v } } : null;
   };

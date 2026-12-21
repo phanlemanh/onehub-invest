@@ -37,7 +37,8 @@ evals:
     paths: ["pipeline/lib/gom-tin*.mjs"]
     expected: >
       Ba ô trục cộng diện tích (cùng tầng, khác tầng, thiếu tầng), một assert mỗi ô theo luật Hỏi-2. Chiều đỏ: bản đột biến bỏ điều kiện tầng
-      thì ô khác tầng đỏ, thông điệp ghim tên ô.
+      thì ô khác tầng đỏ, thông điệp ghim tên ô. Thêm từ vòng 5 (Mạnh duyệt sửa lỗi AC-3 của vòng 4): ô trục mà một bài trong tin không ghi
+      tầng ra hai tin, đối chứng mọi bài ghi tầng ra một tin; bản đột biến bỏ vế «mọi bài ghi tầng» cho riêng trục làm đỏ đúng ô ấy.
 
   - id: E4
     criterion: AC-4

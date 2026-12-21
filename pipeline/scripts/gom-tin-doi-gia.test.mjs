@@ -85,6 +85,13 @@ test("GT6-AC-3 cùng tầng → 1 tin", () => assert.equal(gt6(cap(TRUC(12))).le
 test("GT6-AC-3 khác tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRUC(15))).length, 2, "GT6-AC-3 khác tầng: mong 2 tin"));
 test("GT6-AC-3 thiếu tầng → 2 tin", () => assert.equal(gt6(cap(TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng: mong 2 tin"));
 test("GT6-AC-3 thiếu tầng một bên → 2 tin", () => assert.equal(gt6(cap(TRUC(12), TRUC(null))).length, 2, "GT6-AC-3 thiếu tầng một bên: mong 2 tin"));
+// Báo cáo vòng 4 (AC-3, mức vừa): khoá tầng hai của GT5 không có tầng, nên một tin GT5 cùng giá có thể gồm bài tầng 12 và bài không ghi
+// tầng; bài thiếu tầng có thể là căn khác cùng trục. Trục chỉ gộp khi MỌI bài của tin ghi tầng, như mã dạng tên toà.
+test("GT6-AC-3 trục, một bài trong tin thiếu tầng → không gộp", () => {
+  const tin = (gia, ...tang) => ({ banChu: 1, doiGia: false, items: tang.map((x, i) => bai(TRUC(x).replace("{gia}", gia), { ngay: i + 1 })) });
+  assert.equal(gomDoiGia([tin("3,0 tỷ", 12, 12), tin("2,9 tỷ", 12)], OPTS).length, 1, "đối chứng: mọi bài ghi tầng 12 thì gộp");
+  assert.equal(gomDoiGia([tin("3,0 tỷ", 12, null), tin("2,9 tỷ", 12)], OPTS).length, 2, "GT6-AC-3 trục, một bài thiếu tầng: mong 2 tin");
+});
 
 // ---- AC-2 mã dạng tên toà: chỉ gộp khi MỌI bài ghi cùng tầng (tên toà không phải mã căn, CONTEXT.md «Tòa») ----
 const TEN_TOA = (ma, tang) => `Bán căn Origami ${ma}${tang ? ` tầng ${tang}` : ""} 2pn 69m2 giá {gia}`;

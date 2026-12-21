@@ -38,7 +38,7 @@ toà + căn đã chỉ đúng một căn trong cùng người. Khuyến nghị (
 | `toa-so-dai` | `A1205` | toà và số căn viết liền, 4 số | đầy đủ |
 | `toa-hoac-ma-tin` | `AB1234` | 2–3 chữ + 4–6 số: toà dài hay mã tin của môi giới | đầy đủ (Hỏi-1) |
 | `ma-tin` | `ABCD12345` | mã tin của môi giới | đầy đủ (Hỏi-1) |
-| `toa-truc` | `S2XX13` | toà + trục, chưa có tầng | theo §2.2 |
+| `toa-truc` | `S2XX13` | toà + trục, chưa có tầng | theo §2.2; từ vòng 5, chỉ gộp khi mọi bài ghi cùng tầng |
 | `toa` | `S2`, `B12` | chỉ toà | KHÔNG |
 
 Mã tin môi giới ổn định qua các lần đổi giá của cùng một căn (môi giới giữ mã khi sửa giá) nên là chứng cứ cùng căn mạnh; nó chỉ có nghĩa
