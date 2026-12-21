@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 49f4fd69c2c7f4ba1436f36bee1ef7537a04960b
+verified_commit: ac39933204b2b9eb51fe998e014698659b17e009
 human_signoff:
 ---
 
@@ -218,3 +218,7 @@ none — mọi eval chạy một lần, xác định, không có phương sai.
 
 Round 1: có phát hiện trong và ngoài hợp đồng, trả về triển khai (xem review-findings.md vòng 1).
 Round 2: toàn bộ eval máy xanh; còn một phát hiện trong hợp đồng ở AC-10 (bộ soát so-truoc-sau không so mã bản sau với cây đang chấm) và các mục ngoài hợp đồng chờ người quyết. Verdict PENDING-JUDGMENT.
+
+### Re-pin lần 1 — 2026-12-21, do sua chuoi ket noi gia trong test, gop main 2d8328f73, noi tran SLT-DC-10 da duyet
+run_id: repin-20261221T065848Z-91949
+sha: ac39933204b2b9eb51fe998e014698659b17e009 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
