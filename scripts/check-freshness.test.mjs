@@ -1266,6 +1266,7 @@ describe("HT48-AC-10 không tới DB", () => {
       .replace('"./lib/freshness.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "freshness.mjs")).href))
       .replace('"./lib/sao-luu-ngoai-may.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "sao-luu-ngoai-may.mjs")).href))
       .replace('"./lib/nhip-song.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "nhip-song.mjs")).href))
+      .replace('"./lib/canh-bao/doc-nguon.mjs"', JSON.stringify(pathToFileURL(path.join(HERE, "lib", "canh-bao", "doc-nguon.mjs")).href)) // HT27
       .replace('new URL("../app/package.json", import.meta.url)', `new URL(${JSON.stringify(pathToFileURL(path.join(HERE, "..", "app", "package.json")).href)})`);
     assert.ok(!pha.includes('new URL("../app/package.json", import.meta.url)'), "khuôn nạp pg lệch mã nguồn");
     const f = path.join(SCRATCH, "check-freshness-bo-loi-con.mjs");
