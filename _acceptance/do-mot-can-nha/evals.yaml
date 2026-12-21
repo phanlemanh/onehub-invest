@@ -136,7 +136,7 @@ evals:
     cmd: bash _acceptance/do-mot-can-nha/rang/chay.sh that
     chay_rieng: true
     layer: backend-effect
-    long_running: true
+    long_running: 60
     paths: [pipeline/do-mot-can-nha.mjs, pipeline/do-hang-ngay.mjs, _acceptance/do-mot-can-nha/rang/**]
     expected: "exit 0; dựng DB thử oneinvest_p4_do2_that chép DB máy thu (M5: oneinvest_may_thu; máy khác: oneinvest qua db/db-thu.sh), từ chối đích không dạng oneinvest_<…> (thoát 2); chạy do-hang-ngay.mjs --write ngày D trên bản chép; in số: dòng do2-* theo check_name (đủ bốn), cap_nghi_tach > 0, 'cap-vi-du: co' (offer_3cbed8a9ffbec502 / offer_33cd107365c787fc nằm trong danh sách cặp nghi tách), thẻ do2-tin-can ngày D > 0, do2-tre-ngung-rao S06 ton_dong > 0, luat_v6 khớp có hay không hàm ghi_khong_thay_lai trên bản chép; stdout không có dãy 9 chữ số liên tiếp; xoá DB thử khi xong. Chiều đỏ: cặp ví dụ vắng → thoát 1 'CAP VI DU VANG'; thiếu một nhóm dòng → thoát 1 'THIEU <check_name>'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
