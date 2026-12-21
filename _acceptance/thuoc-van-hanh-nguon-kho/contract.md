@@ -5,7 +5,7 @@ slug: thuoc-van-hanh-nguon-kho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, api]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-20T15:57:29Z
 design_doc: docs/superpowers/specs/2026-12-20-thuoc-van-hanh-nguon-kho-design.md
