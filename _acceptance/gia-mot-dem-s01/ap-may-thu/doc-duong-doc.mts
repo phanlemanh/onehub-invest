@@ -1,6 +1,6 @@
-// doc-duong-doc.ts — HT76 E6: đọc giá qua ĐƯỜNG ĐỌC THẬT, không viết lại câu truy vấn: hàm `getKpis`, `getListingDetail` của app và
+// doc-duong-doc.mts — HT76 E6: đọc giá qua ĐƯỜNG ĐỌC THẬT, không viết lại câu truy vấn: hàm `getKpis`, `getListingDetail` của app và
 // route `/v1/listings/:listingKey` của data-api (app Hono dựng trong tiến trình, chế độ mở như test của data-api).
-//   cd app && DATABASE_URL=… node --import tsx ../_acceptance/gia-mot-dem-s01/ap-may-thu/doc-duong-doc.ts <căn 2 đêm> <căn 1 đêm>
+//   cd app && DATABASE_URL=… node --import tsx ../_acceptance/gia-mot-dem-s01/ap-may-thu/doc-duong-doc.mts <căn 2 đêm> <căn 1 đêm>
 // In một dòng JSON: ADR hai thị trường, giá mỗi căn ở app và data-api, tần suất giá của data-api.
 process.env.NODE_ENV = "test";
 delete process.env.VERCEL;
@@ -10,7 +10,7 @@ delete process.env.LISTING_KEY_SECRET;
 
 const [id2, id1] = process.argv.slice(2);
 if (!id2 || !id1 || !process.env.DATABASE_URL) {
-  console.error("dùng: DATABASE_URL=… doc-duong-doc.ts <căn 2 đêm> <căn 1 đêm>");
+  console.error("dùng: DATABASE_URL=… doc-duong-doc.mts <căn 2 đêm> <căn 1 đêm>");
   process.exit(2);
 }
 

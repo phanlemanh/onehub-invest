@@ -1,4 +1,4 @@
-// so-doc.mjs — HT76 E6: so hai lần đọc (trước, sau lệnh áp) của doc-duong-doc.ts. Thoát 1 khi một điểm đọc sai.
+// so-doc.mjs — HT76 E6: so hai lần đọc (trước, sau lệnh áp) của doc-duong-doc.mts. Thoát 1 khi một điểm đọc sai.
 //   node so-doc.mjs <đọc trước.json> <đọc sau.json> <ap.md> <căn 2 đêm> <căn 1 đêm>
 import { readFileSync } from "node:fs";
 import { soChayThu } from "./so-ap.mjs";

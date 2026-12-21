@@ -78,7 +78,7 @@ doc)
            WHERE s.snapshot_id LIKE 'hanoi\_\_%' AND l.price_listed IS NOT NULL AND s.payload::text LIKE '%cho 1 đêm%'
              AND s.payload::text NOT LIKE '%cho 2 đêm%' ORDER BY l.id LIMIT 1")
   [ -n "$ID2" ] && [ -n "$ID1" ] || { echo "không tìm được căn 2 đêm và căn 1 đêm trên bản chép" >&2; exit 2; }
-  DOC() { (cd "$GOC/app" && node --import tsx "$HS/ap-may-thu/doc-duong-doc.ts" "$ID2" "$ID1"); }
+  DOC() { (cd "$GOC/app" && node --import tsx "$HS/ap-may-thu/doc-duong-doc.mts" "$ID2" "$ID1"); }
   DOC > "$TAM/doc-truoc.json"
   khoi 1 | chay_khoi
   DOC > "$TAM/doc-sau.json"
