@@ -1,7 +1,8 @@
 // so-luot-chay-thuan.test.mjs — BT5 so-luot-chay-s06: ca KHÔNG DB của sổ lượt chạy (khai job, bộ đọc dòng `JOB STEP`). CI chạy tệp này.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, accessSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -185,4 +186,41 @@ test("SLC-AC-5 gom lượt: khoá đã có thì thêm hậu tố, không nhập 
   assert.deepEqual(khoa(gom([dong("b1", null, null, 0)], { daCo, cuoi: { runKey: "log:0#2", stepNo: 3, endedAt: null } })), ["log:0#3"]);
   assert.deepEqual([...daCo], ["log:0", "log:0#2"]);
   assert.deepEqual(khoa(gom([dong("b1", null, null, 5), dong("b1", null, null, 5)])), ["log:5", "log:5#2"]);
+});
+
+const MUC_AP = ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"];
+/** Hồ sơ áp phải có đủ năm mục, mục nào cũng có nội dung: thiếu một thì chữ ký không phủ việc áp. */
+function kiemHoSoAp(chu) {
+  const muc = new Map(chu.split(/^## /m).slice(1).map((m) => {
+    const [dau, ...than] = m.split("\n");
+    return [dau.replace(/^\d+\. /, "").trim(), than.join("\n").trim()];
+  }));
+  const thieu = MUC_AP.filter((m) => !muc.get(m));
+  if (thieu.length) throw new Error(`SLC-AC-9 hồ sơ áp thiếu mục: ${thieu.join(", ")}`);
+}
+
+test("SLC-AC-9 hồ sơ áp đủ năm mục có nội dung; chiều đỏ: bỏ hay để rỗng một mục thì đỏ gọi tên", () => {
+  const chu = readFileSync(path.join(GOC, "_acceptance/so-luot-chay-s06/ap-may-thu.md"), "utf8");
+  kiemHoSoAp(chu);
+  assert.throws(() => kiemHoSoAp(chu.replace(/^## \d+\. Cách lùi$/m, "## 4. Khác")), /SLC-AC-9 hồ sơ áp thiếu mục: Cách lùi$/);
+  assert.throws(() => kiemHoSoAp(chu.replace(/(^## \d+\. Lệnh kiểm sau\n)[\s\S]*/m, "$1")), /SLC-AC-9 hồ sơ áp thiếu mục: Lệnh kiểm sau$/);
+});
+
+const docPlist = (tep) => JSON.parse(execFileSync("python3", ["-c",
+  "import json,plistlib,sys; print(json.dumps(plistlib.load(open(sys.argv[1],'rb')), default=str))", tep], { encoding: "utf8" }));
+
+test("SLC-AC-9 tệp mẫu lịch: 15 phút, gọi chay.sh có thật và chạy được, log riêng; không tệp nào tự cài", () => {
+  const dir = path.join(GOC, "pipeline/so-luot-chay");
+  const p = docPlist(path.join(dir, "com.oneinvest.so-luot-chay.plist"));
+  assert.equal(p.Label, "com.oneinvest.so-luot-chay");
+  assert.equal(p.StartInterval, 900);
+  assert.equal(p.ProgramArguments.at(-1), "__ROOT__/pipeline/so-luot-chay/chay.sh");
+  accessSync(p.ProgramArguments.at(-1).replace("__ROOT__", GOC), constants.X_OK);
+  assert.match(p.StandardErrorPath, /^__ROOT__\/pipeline\/logs\/[^/]+\.log$/);
+  assert.equal(p.StandardOutPath, p.StandardErrorPath);
+  const cron = path.join(GOC, "pipeline/cron");
+  const lichKhac = readdirSync(cron).filter((f) => f.endsWith(".plist"));
+  assert.ok(lichKhac.length > 0, "không đọc được lịch nào ở pipeline/cron");
+  for (const f of lichKhac) assert.ok(!readFileSync(path.join(cron, f), "utf8").includes(path.basename(p.StandardErrorPath)), `${f} dùng chung log`);
+  for (const f of readdirSync(dir)) assert.doesNotMatch(readFileSync(path.join(dir, f), "utf8"), /launchctl/, f);
 });

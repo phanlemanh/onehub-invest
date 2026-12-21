@@ -122,6 +122,19 @@ test("SLC-AC-1 cùng dòng, cùng lần xuất hiện không vào hai lần; mã
   await assert.rejects(chen(client, { line_hash: "c", source_code: "chotot" }), (e) => e.constraint === "job_step_runs_source_check");
 });
 
+test("SLC-AC-1 khối lùi trong hồ sơ áp bỏ sạch ba tên, rồi áp lại được", async () => {
+  const { client } = await schemaRieng("lui");
+  await chen(client);
+  const hoSo = readFileSync(path.join(GOC, "_acceptance/so-luot-chay-s06/ap-may-thu.md"), "utf8");
+  const khoi = hoSo.split(/^## \d+\. Cách lùi$/m)[1]?.match(/```sql\n([\s\S]*?)```/)?.[1];
+  assert.ok(khoi, "không thấy khối sql ở mục Cách lùi");
+  await client.query(khoi);
+  const con = async () => (await client.query("SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NOT NULL", [Object.keys(COT)])).rows.length;
+  assert.equal(await con(), 0);
+  await client.query(sql178());
+  assert.equal(await con(), 3);
+});
+
 test("SLC-AC-1 không tên nào trong ba tên nằm trong danh sách đẩy lên cloud", () => {
   assert.ok(FILL.includes("areas"), "không đọc được danh sách FILL thật");
   for (const ten of Object.keys(COT)) assert.ok(!FILL.includes(ten), `${ten} nằm trong FILL`);
