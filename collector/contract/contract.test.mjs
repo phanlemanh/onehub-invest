@@ -16,7 +16,7 @@ import { join, basename } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
-import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO } from "./hop-dong.mjs";
+import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khopKind } from "./hop-dong.mjs";
 import { kiemSnapshot, docBangTen } from "./kiem.mjs";
 
 const KHO_MAY_THU = process.env.ZK_SNAPSHOT_ROOT
@@ -141,7 +141,7 @@ test("(0) khuôn hợp đồng tự nhất quán: meta khai đủ, kinds khai đ
       && k.schemaVersions.every((v) => Number.isInteger(v) && v > 0), `${nguon}: schemaVersions phải là mảng số dương`);
     const ks = k.kinds;
     if (Array.isArray(ks)) assert.ok(ks.length > 0, `${nguon}: phải khai ít nhất một kind`);
-    else assert.ok(Array.isArray(ks?.tienTo) && ks.tienTo.length > 0, `${nguon}: kinds phải là mảng hoặc khai tiền tố`);
+    else assert.ok(Array.isArray(ks?.chua) && ks.chua.length > 0, `${nguon}: kinds phải là mảng hoặc khai chứa`);
     // metaBatBuoc rỗng toàn nguồn = meta tuỳ chọn; khai "*" áp mọi kind (S02);
     // khai theo kind thì kind nào trong kinds phải có bộ khai tương ứng
     const metaTheoKind = Object.keys(k.metaBatBuoc ?? {}).length > 0;
@@ -149,6 +149,11 @@ test("(0) khuôn hợp đồng tự nhất quán: meta khai đủ, kinds khai đ
       for (const kind of ks)
         assert.ok(k.metaBatBuoc[kind] !== undefined, `${nguon}: kind '${kind}' thiếu khai metaBatBuoc`);
   }
+  // 2012-4 lần 5 (3): khuôn chứa của S02 — đúng nghĩa contains, chặt phần sau mẫu
+  const khop02 = khopKind(HOP_DONG.nguon["S02"], "x-v2-loai");
+  assert.equal(khop02, true, "kind chứa v2- và còn loại sau mẫu phải khớp");
+  assert.equal(khopKind(HOP_DONG.nguon["S02"], "x-v2-"), false, "chuỗi kết thúc ngay sau v2- phải từ chối");
+  assert.equal(khopKind(HOP_DONG.nguon["S02"], "khong-co-mau"), false, "kind không chứa mẫu phải từ chối");
 });
 
 // ---- (1) bảng nguồn × schemaVersion — đếm từ snapshot thật trên máy thu ----
@@ -382,25 +387,62 @@ test("(3f) cấy city 'hcm': đổi cả tên thư mục lẫn manifest → từ
   } finally { rmSync(tamCha, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); }
 });
 
+// ---- (3h) 2012-4 lần 5 (1): cấy meta RỖNG vào item can-thap-tang (khai
+// metaBatBuoc [] + có metaMotTrongHai) → phải ĐỎ — không khớp bộ nào
+test("(3h) cấy meta rỗng vào item can-thap-tang S09 → từ chối kèm tên trường bộ một-trong-hai", { skip: skipKho }, () => {
+  // quét các bản gần nhất tìm item can-thap-tang (bản 16/12 quỹ-can không có kind này)
+  const cac09 = cacSnapshotCua("s09-danh-ba")
+    .map((duong) => ({ duong, tg: docManifest(duong).finishedAt ?? docManifest(duong).startedAt ?? "" }))
+    .sort((a, b) => (a.tg < b.tg ? 1 : -1));
+  let ban = null, vi = -1, tepTen = null, items = null;
+  for (const c of cac09.slice(0, 40)) {
+    const tep = readdirSync(c.duong).find((x) => /^items-\d+\.json\.gz$/.test(x));
+    if (!tep) continue;
+    const it = JSON.parse(gunzipSync(readFileSync(join(c.duong, tep))).toString("utf8"));
+    const mang = Array.isArray(it) ? it : it.items;
+    const vt = mang.findIndex((x) => x.kind === "can-thap-tang");
+    if (vt >= 0) { ban = c; vi = vt; tepTen = tep; items = mang; break; }
+  }
+  assert.ok(ban, "kho phải có snapshot S09 có item can-thap-tang (ca 3h cần mẫu)");
+  const { tam, don } = banChep(ban.duong);
+  try {
+    // tepTen/items/vi đã chọn từ bản nguồn
+    items[vi].meta = {}; // cấy meta rỗng
+    ghiLai(tam, items, tepTen);
+    const kq = kiemSnapshot(tam, BANG_TEN ?? new Map());
+    assert.notEqual(kq.thoat, 0, `meta rỗng với khai một-trong-hai phải từ chối:\n${kq.stdout.slice(0, 400)}`);
+    assert.ok(kq.stdout.includes("'duAnId'"), `phải gọi tên trường bộ:\n${kq.stdout.slice(0, 400)}`);
+  } finally { don(); }
+});
+
 // ---- (3g) 2012-4 lần 4 (3): mỗi nguồn mới một ca cấy lỗi thiếu trường meta
 //      RIÊNG của nguồn → bộ kiểm từ chối kèm tên trường (đỏ trước xanh sau) ----
 const CA_CAY = [["S01", "listing"], ["S02", null], ["S03", "post"], ["S06", "ad"]];
 for (const [nguon, kindMuon] of CA_CAY) {
   const skip = skipKho || (KHOA_TRA_SO(nguon) && CA_KHO_SO);
   test(`(3g) ${nguon}: cấy thiếu trường meta riêng của nguồn → từ chối kèm tên trường`, { skip }, () => {
-    const ban = banCoItemGanNhat(nguon);
-    assert.ok(ban, `${nguon}: không có snapshot nào có item để cấy lỗi`);
+    const khai = HOP_DONG.nguon[nguon];
+    // quét các bản gần nhất (theo mốc) tìm item thuộc kind có khai — kho đổi liên tục,
+    // bản gần nhất có items không chắc chứa kind có khai
+    const cac = cacSnapshotCua(nguon)
+      .map((duong) => ({ duong, tg: docManifest(duong).finishedAt ?? docManifest(duong).startedAt ?? "" }))
+      .sort((a, b) => (a.tg < b.tg ? 1 : -1));
+    let ban = null, vi = -1, tepTen = null, items = null;
+    for (const c of cac.slice(0, 40)) {
+      const tep = readdirSync(c.duong).find((x) => /^items-\d+\.json\.gz$/.test(x));
+      if (!tep) continue;
+      const it = JSON.parse(gunzipSync(readFileSync(join(c.duong, tep))).toString("utf8"));
+      const mang = Array.isArray(it) ? it : it.items;
+      const vt = mang.findIndex((x) => {
+        const bo = khai.metaBatBuoc[x.kind] ?? khai.metaBatBuoc["*"];
+        return kindMuon ? x.kind === kindMuon : bo !== undefined;
+      });
+      if (vt >= 0) { ban = c; vi = vt; tepTen = tep; items = mang; break; }
+    }
+    assert.ok(ban, `${nguon}: không tìm thấy item thuộc kind có khai metaBatBuoc trong 40 bản gần nhất`);
     const { tam, don } = banChep(ban.duong);
     try {
-      const tepTen = readdirSync(tam).find((x) => /^items-\d+\.json\.gz$/.test(x));
-      const items = JSON.parse(gunzipSync(readFileSync(join(tam, tepTen))).toString("utf8"));
-      const khai = HOP_DONG.nguon[nguon];
-      const kindsKhai = Array.isArray(khai.kinds) ? khai.kinds : null;
-      const vi = items.findIndex((it) => {
-        const bo = khai.metaBatBuoc[it.kind] ?? khai.metaBatBuoc["*"];
-        return kindMuon ? it.kind === kindMuon : bo !== undefined;
-      });
-      assert.ok(vi >= 0, `${nguon}: phải có item thuộc kind có khai metaBatBuoc`);
+      // tepTen/items/vi đã chọn từ bản nguồn — dùng đúng bản đó
       const kind = items[vi].kind;
       const bo = khai.metaBatBuoc[kind] ?? khai.metaBatBuoc["*"];
       assert.ok(Array.isArray(bo) && bo.length > 0, `${nguon}: kind '${kind}' phải khai ít nhất một trường meta bắt buộc`);

@@ -71,8 +71,9 @@ export const HOP_DONG = {
       ma: "S02",
       city: "vn",
       schemaVersions: [1, 2, 3, 4], // nội bộ hiệu chuẩn — dùng nội bộ không phải lý do đứng ngoài hợp đồng (2112-5)
-      // kinds dạng v2-<loại> — kiểm bằng TIỀN TỐ (2112-22), không liệt kê
-      kinds: { tienTo: ["v2-"] },
+      // kinds thật mang chuỗi v2- ở GIỮA (trước nó còn chữ) — khai là CHỨA,
+      // không phải tiền tố (2012-4 lần 5 điểm 3); kiểm chặt: sau chuỗi phải còn loại
+      kinds: { chua: ["v2-"] },
       // 8 kind trong 30 ngày (24 bản) — tất cả cùng hình dạng:
       metaBatBuoc: { "*": ["apiPath"] },
       payloadBatBuoc: { "*": ["data", "method", "reqBody", "url"] },
@@ -169,10 +170,8 @@ export const HOP_DONG = {
         stock_table: ["request", "endpoint", "rows", "projectLabel"],
         project_tree: ["from"],
       },
-      metaMotTrongHai: {
-        // từ lượt 11/11 có duAn/phanKhu; trước đó không có — cả hai cùng hợp lệ
-        stock_table: [["request", "endpoint", "rows", "projectLabel"], ["request", "endpoint", "rows", "projectLabel", "duAn", "phanKhu"]],
-      },
+      // (không khai một-trong-hai: bộ khai mở rộng chứa trọn bộ gốc — luật thừa,
+      // bỏ theo 2012-4 lần 5 điểm 1; meta bắt buộc xét theo metaBatBuoc như thường)
     },
 
     "s16-thuoc-tinh": {
@@ -226,11 +225,16 @@ export function khopKieu(giaTri, kieu) {
 }
 
 /** Kind khớp khai kinds của một nguồn: mảng → nằm trong danh sách; khai
- *  `{ tienTo: [...] }` → chứa một trong các tiền tố (S02 dạng v2-<loại>). */
+ *  `{ chua: [...] }` → chứa một trong các chuỗi VÀ còn loại đứng sau chuỗi
+ *  (S02: kinds thật mang v2- ở giữa — 2012-4 lần 5: contains đúng nghĩa,
+ *  chuỗi kết thúc ngay sau mẫu thì từ chối). */
 export function khopKind(khai, kind) {
   const ks = khai?.kinds;
   if (Array.isArray(ks)) return ks.includes(kind);
-  if (ks && Array.isArray(ks.tienTo)) return ks.tienTo.some((p) => typeof kind === "string" && kind.includes(p));
+  if (ks && Array.isArray(ks.chua)) {
+    if (typeof kind !== "string") return false;
+    return ks.chua.some((p) => { const i = kind.indexOf(p); return i >= 0 && kind.length > i + p.length; });
+  }
   return false;
 }
 

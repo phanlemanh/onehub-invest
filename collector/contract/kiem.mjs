@@ -58,6 +58,16 @@ export function kiemSnapshot(duongNguon, bangTen) {
   const in_ = (s) => { out += s + "\n"; };
   const dung = (nhom, ghiChu) => { out += `ĐẠT  [${nhom}] ${ghiChu}\n`; };
 
+/** Nguồn có trong danh sách không thu? Khoá khớp thẳng tên thư mục, hoặc mã
+ *  sổ trùng khai `ma` của một dòng không-thu. */
+function timKhongThu(ten, bangTen) {
+  for (const [khoa, k] of Object.entries(HOP_DONG.khongThu ?? {})) {
+    if (khoa === ten) return true;
+    if (k.ma && bangTen && ten && bangTen.get(ten) === k.ma) return true;
+  }
+  return false;
+}
+
   const manifest = JSON.parse(readFileSync(join(duongNguon, "manifest.json"), "utf8"));
   // (1712-4 mở lại 1): tên nguồn từ TÊN THƯ MỚC rồi SO với manifest.source —
   // gán từ manifest thì phép so là so với chính nó, không bắt được lệch.
@@ -76,13 +86,23 @@ export function kiemSnapshot(duongNguon, bangTen) {
   }
   const khongPhanDuoc = !khai;
 
-  const boQuaTen = () => { canhBao(1); };
+  // 2012-4 lần 5 (2): nguồn không kiểm sâu phải kết luận BỎ QUA kèm lý do —
+  // ngoài sổ · không nối được sổ · nằm trong danh sách không thu
+  let lyDoBoQua = null;
+  if (khongPhanDuoc) {
+    const khongThu = timKhongThu(tenThuMucNguon, bangTen);
+    const maSo = bangTen?.get(tenThuMucNguon ?? "") ?? null;
+    if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
+    else if (bangTen === null && !KHOA_SNN(tenThuMucNguon ?? "")) lyDoBoQua = "không nối được sổ nguồn";
+    else if (maSo) lyDoBoQua = `nguồn ${maSo} ngoài bảng máy kiểm`;
+    else lyDoBoQua = "nguồn ngoài sổ nguồn";
+  }
 
   // ---- Nhóm 1: manifest theo khuôn ----
   if (khongPhanDuoc) {
-    // Không phải nguồn sNN và không phân được qua sổ — bỏ qua có tên (2112-22).
-    in_("CẢNH BÁO: nguồn chưa có trong sổ nguồn — bỏ qua kiểm có tên (đếm riêng)");
-    boQuaTen();
+    // Không kiểm sâu — bỏ qua có tên, kết luận BỎ QUA (2112-22 + 2012-4 lần 5).
+    in_(`BỎ QUA kiểm có tên: ${lyDoBoQua}`);
+    canhBao(1);
   } else {
     const soTepItems = (manifest.files ?? []).filter((f) => /^items-\d+\.json\.gz$/.test(f.name)).length;
     const soItemKhai = manifest.counts?.items ?? 0;
@@ -175,19 +195,30 @@ export function kiemSnapshot(duongNguon, bangTen) {
             in_lech(lech, `item #${i}: payload.${truong} phải là mảng`);
         }
       }
+      // 2012-4 lần 5 (1): khai metaBatBuoc rỗng [] KHÔNG có nghĩa «đạt luôn» —
+      // khi kind khai metaMotTrongHai thì phải khớp ít nhất một bộ, bất kể [] hay không
       const bang = metaBatBuocCua(khai, it.kind);
-      if (bang === null) continue; // kind không khai meta bắt buộc — khuôn chung đã kiểm
-      demMetaTong++;
-      const thieu = bang.filter((t) => it.meta?.[t] === undefined);
       const haiHai = khai.metaMotTrongHai?.[it.kind];
-      let du = thieu.length === 0;
-      if (!du && Array.isArray(haiHai)) {
-        // khuôn cho phép MỘT TRONG HAI bộ trường (vd can-thap-tang 19/11 vs bù 20/11)
-        du = haiHai.some((bo) => bo.every((t) => it.meta?.[t] !== undefined));
-        if (du) thieu.length = 0;
+      const coKhai = (Array.isArray(bang) && bang.length > 0) || Array.isArray(haiHai);
+      if (!coKhai) continue; // không khai gì — meta tuỳ chọn, khuôn chung đã kiểm
+      demMetaTong++;
+      let du = true;
+      if (Array.isArray(haiHai)) {
+        const khopBo = haiHai.find((bo) => bo.every((t) => it.meta?.[t] !== undefined));
+        if (!khopBo) {
+          du = false;
+          const boDau = haiHai[0] ?? [];
+          in_lech(lech, `item #${i}: meta không khớp bộ nào của khai một-trong-hai cho kind '${it.kind}' (cần đủ '${boDau.join("', '")}' hoặc một bộ khai khác)`);
+        }
+      }
+      if (du && Array.isArray(bang) && bang.length > 0) {
+        const thieu = bang.filter((t) => it.meta?.[t] === undefined);
+        if (thieu.length > 0) {
+          du = false;
+          for (const t of thieu) in_lech(lech, `item #${i}: meta thiếu trường bắt buộc '${t}' cho kind '${it.kind}'`);
+        }
       }
       if (du) demMetaDung++;
-      else for (const t of thieu) in_lech(lech, `item #${i}: meta thiếu trường bắt buộc '${t}' cho kind '${it.kind}'`);
     }
     if (demMetaTong > 0)
       in_(`meta theo kind: đạt ${demMetaDung}/${demMetaTong}`);
@@ -196,15 +227,16 @@ export function kiemSnapshot(duongNguon, bangTen) {
   // ---- Kết luận ----
   const soLech = lech.length;
   for (const l of lech) in_(`LỆCH ${l}`);
+  if (khongPhanDuoc) {
+    in_(`KẾT QUẢ: BỎ QUA (${lyDoBoQua})${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
+    return { thoat: 0, stdout: out, soCanhBao, trangThai: "bo-qua" };
+  }
   if (soLech === 0) {
-    const gc = khongPhanDuoc
-      ? "bỏ qua kiểm có tên (nguồn ngoài sổ — 2112-22)"
-      : `nguồn sổ ${ma}, schemaVersion ${manifest.schemaVersion}, ${tongItem} item khớp bản máy kiểm`;
-    in_(`KẾT QUẢ: ĐẠT — snapshot khớp bản máy kiểm (${gc})${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
-    return { thoat: 0, stdout: out, soCanhBao };
+    in_(`KẾT QUẢ: ĐẠT — snapshot khớp bản máy kiểm (nguồn sổ ${ma}, schemaVersion ${manifest.schemaVersion}, ${tongItem} item khớp bản máy kiểm)${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
+    return { thoat: 0, stdout: out, soCanhBao, trangThai: "dat" };
   }
   in_(`KẾT QUẢ: HỎNG — ${soLech} lệch`);
-  return { thoat: 1, stdout: out, soCanhBao };
+  return { thoat: 1, stdout: out, soCanhBao, trangThai: "hong" };
 }
 
 // trợ giúp nhỏ: đẩy lệch (tách để dòng kiểm giữ gọn)
