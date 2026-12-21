@@ -273,9 +273,31 @@ const dongCua = async (tep: string): Promise<string[]> => {
   return s === "" ? [] : s.trimEnd().split("\n");
 };
 
+/** Dòng tổng kết của một lượt bộ thu — lấy từ chính mã nguồn scheduler.ts rồi thay ô bằng giá trị mẫu. Khoá hình dạng
+ *  script tuần đang đọc tên bản: bộ thu đổi dòng này thì ca ghim đỏ ở đây, không chờ tới lượt tuần mới biết. */
+async function dongTongKet(items: number, files: number, snapshotId: string): Promise<string> {
+  const s = await readFile(fileURLToPath(new URL("../../src/core/scheduler.ts", import.meta.url)), "utf8");
+  const m = s.match(/`([^`]*file\(s\)[^`]*)`/u);
+  assert.ok(m, "scheduler.ts phải còn dòng tổng kết có «file(s)»");
+  const giaTri: Record<string, string> = {
+    "manifest.counts.items": String(items),
+    "manifest.files.length": String(files),
+    "manifest.snapshotId": snapshotId,
+  };
+  let soO = 0;
+  const dong = m[1].replace(/\$\{([^}]+)\}/gu, (_toanBo, bieuThuc: string) => {
+    soO++;
+    assert.ok(bieuThuc in giaTri, `scheduler.ts đổi hình dạng dòng tổng kết (ô mới «${bieuThuc}») — sửa script tuần kèm`);
+    return giaTri[bieuThuc];
+  });
+  assert.equal(soO, Object.keys(giaTri).length, "scheduler.ts đổi số ô của dòng tổng kết — sửa script tuần kèm");
+  return dong;
+}
+
 /** Chạy script tuần thật trong cây giả. Trả về mã thoát, nội dung log tuần, số lô chi tiết đã gọi và biến ghim
- *  của từng lô. */
+ *  của từng lô. Discovery giả in dòng tổng kết theo đúng hình dạng bộ thu thật. */
 async function chayTuan(cay: CayTuan, moiTruong: Record<string, string> = {}) {
+  const dongDiscovery = moiTruong.FAKE_DISCOVERY_DONE ?? `[${DISCOVERY_ID}/hanoi] ${await dongTongKet(246, 1, TEN_TUAN)}`;
   const r = spawnSync("bash", [join(cay.root, "pipeline", "scripts", "weekly-collect.sh"), "hanoi"], {
     env: {
       ...process.env,
@@ -287,7 +309,7 @@ async function chayTuan(cay: CayTuan, moiTruong: Record<string, string> = {}) {
       FAKE_KE_HOACH: cay.keHoach,
       FAKE_DISCOVERY_ID: DISCOVERY_ID,
       FAKE_LISTING_ID: airbnbListing.id,
-      FAKE_DISCOVERY_DONE: `[${DISCOVERY_ID}/hanoi] done: 246 items, 1 file(s) → ${TEN_TUAN}`,
+      FAKE_DISCOVERY_DONE: dongDiscovery,
       ...moiTruong,
     },
     encoding: "utf8",
