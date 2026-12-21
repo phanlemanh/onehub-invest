@@ -38,7 +38,7 @@ evals:
     executor: test
     cmd: cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs
     paths: [agent/src/runtime/cua-dong.ts, pipeline/lib/cua-agent.mjs, pipeline/lib/cua-agent.test.mjs, agent/tests/cua-mot-loi.test.ts]
-    expected: "exit 0; 'BT9-E6 …' ok (dòng sẵn sàng, id khớp, dòng hỏng lớp khac, dòng kết da_chi, việc không khai san:false thoát 2); năm ca 'CUA-AGENT …' ok: đối số, nhiều lời song song khớp id, san:false → LoiMoCua cau-hinh, chết giữa lời → lop chet cho lời đang chờ và lời sau (không treo), chết trước sẵn sàng → LoiMoCua chet."
+    expected: "exit 0; 'BT9-E6 …' ok (dòng sẵn sàng, id khớp, dòng hỏng lớp khac, dòng kết da_chi, việc không khai san:false thoát 2); sáu ca 'CUA-AGENT …' ok: ống stdin vỡ EPIPE trước close → lop chet, không sập tiến trình gọi; đối số, nhiều lời song song khớp id, san:false → LoiMoCua cau-hinh, chết giữa lời → lop chet cho lời đang chờ và lời sau (không treo), chết trước sẵn sàng → LoiMoCua chet."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -59,10 +59,10 @@ evals:
     criterion: AC-8
     executor: script
     chay_rieng: true
-    cmd: bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test tests/ops-nhan-theo-context.test.tsx
+    cmd: bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs && cd app && node --import tsx --test --test-name-pattern 'ON12-AC-4 ' tests/ops-nhan-theo-context.test.tsx
     long_running: 60
     paths: [pipeline/scripts/bench-extraction.mjs, pipeline/lib/cua-agent.mjs, agent/src/runtime/cua-dong.ts, agent/src/runtime/cua.ts, agent/src/runtime/loop.ts, _acceptance/mot-cua-goi-model/probes/bench-cua.mjs, app/tests/ops-nhan-theo-context.test.tsx]
-    expected: "exit 0; bench-cua in «bench-cua: đạt»: không cờ → dòng regex F1, «llm: chưa bật (--llm)», không mở cửa, hai dòng dq_check_results; --llm → cửa giả nhận đối số bench-extraction --max-tokens 800, đúng 2 lời (dừng sau het-tien), mỗi lời kieu_ra json-object trace bench/…, in «dừng vì het-tien» và model của cửa; nguồn bench không còn OLLAMA; ca nối vòng với tiến trình cửa THẬT (agent/src/runtime/cua-dong.ts) và máy chủ Anthropic giả: máy chủ nhận đúng 3 POST /v1/messages model claude-haiku-5-5 x-api-key giả max_tokens 800, bench in «llm lỗi gọi: 1/3» (lời 2 là object hỏng, cửa báo loi_ra), không dừng giữa chừng, bảng ai_calls thật (052) của DB dùng một lần thêm đúng 3 dòng viec bench-extraction trace bench/…. Test app ops-nhan-theo-context ok (chuỗi bench đọc được giữ nguyên). Chiều đỏ: bản main (Ollama, không --llm) → «BENCH CON OLLAMA»."
+    expected: "exit 0; bench-cua in «bench-cua: đạt»: không cờ → dòng regex F1, «llm: chưa bật (--llm)», không mở cửa, hai dòng dq_check_results; --llm → cửa giả nhận đối số bench-extraction --max-tokens 800, đúng 2 lời (dừng sau het-tien), mỗi lời kieu_ra json-object trace bench/…, in «dừng vì het-tien» và model của cửa; nguồn bench không còn OLLAMA; ca nối vòng với tiến trình cửa THẬT (agent/src/runtime/cua-dong.ts) và máy chủ Anthropic giả: máy chủ nhận đúng 3 POST /v1/messages model claude-haiku-5-5, khoá giả ở x-api-key hay Authorization Bearer, max_tokens 800, bench in «llm lỗi gọi: 1/3» (lời 2 là object hỏng, cửa báo loi_ra), không dừng giữa chừng, bảng ai_calls thật (052) của DB dùng một lần thêm đúng 3 dòng viec bench-extraction trace bench/…. Test app ops-nhan-theo-context ca ON12-AC-4 ok (chuỗi bench đọc được giữ nguyên trong tệp bên ghi); các ca khác của tệp ấy, gồm ON12-AC-5 cần dữ liệu máy thu, chạy ở suite app_ui. Chiều đỏ: bản main (Ollama, không --llm) → «BENCH CON OLLAMA»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9

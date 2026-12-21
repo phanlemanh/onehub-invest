@@ -61,6 +61,9 @@ export async function moCuaAgent({ viec, root = ROOT, tranUsd, maxTokens, chay =
   };
   tt.on("close", (ma, tin) => ketThuc(`tiến trình cửa thoát ${ma ?? tin}`));
   tt.on("error", (e) => ketThuc(e.message));
+  // Cửa chết ngay sau dòng trả của lời trước: lời kế ghi vào ống đã đóng (EPIPE) trước khi sự kiện close tới — không có
+  // listener thì Node ném lỗi ngoài và tiến trình gọi sập, bỏ lối lớp chet.
+  tt.stdin?.on("error", (e) => ketThuc(e.message));
   await pSan;
   let id = 0;
   const goi = (loi) => {

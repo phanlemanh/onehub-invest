@@ -91,6 +91,28 @@ test("CUA-AGENT tiến trình chết giữa lời → lời đang chờ và lờ
   assert.equal(await cua.dong(), null);
 });
 
+test("CUA-AGENT ống stdin vỡ (EPIPE) trước sự kiện close → lời đó và lời sau nhận lop chet, không sập tiến trình gọi", async () => {
+  const g = cuaGia(() => OK());
+  const chay = (root, ds) => {
+    const tt = g.chay(root, ds);
+    const ghi = tt.stdin.write.bind(tt.stdin);
+    let n = 0;
+    // Lời thứ hai: tiến trình cửa đã chết sau lời một, ống ghi vỡ; close chưa tới.
+    tt.stdin.write = (...a) => {
+      if (++n === 1) return ghi(...a);
+      process.nextTick(() => tt.stdin.emit("error", Object.assign(new Error("write EPIPE"), { code: "EPIPE" })));
+      return false;
+    };
+    return tt;
+  };
+  const cua = await moCuaAgent({ viec: "viec-thu", chay });
+  assert.equal((await cua.goi({ system: "s", input: "1" })).ok, true);
+  const d = await cua.goi({ system: "s", input: "2" });
+  assert.equal(d.lop, "chet", "EPIPE KHONG THANH LOP CHET");
+  assert.match(d.loi, /EPIPE/);
+  assert.equal((await cua.goi({ system: "s", input: "3" })).lop, "chet");
+});
+
 test("CUA-AGENT tiến trình chết trước dòng sẵn sàng → LoiMoCua chet", async () => {
   const chay = () => {
     const tt = new EventEmitter();

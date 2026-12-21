@@ -5,7 +5,7 @@
 // (agent/src/runtime/cua-dong.ts) và máy chủ Anthropic giả trên 127.0.0.1 — đối chiếu khuôn bench đọc với khuôn cửa ghi, và sổ
 // ai_calls thật của DB dùng một lần (052) nhận đúng một dòng mỗi lời. Không gọi model, không mạng ngoài máy.
 //   bash db/db-thu.sh oneinvest_suite_bt9 --chay-trong node _acceptance/mot-cua-goi-model/probes/bench-cua.mjs
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -93,7 +93,7 @@ const sv = createServer((req, res) => {
   let b = "";
   req.on("data", (d) => (b += d));
   req.on("end", () => {
-    ghi.push({ url: req.url, xkey: req.headers["x-api-key"], body: JSON.parse(b) });
+    ghi.push({ url: req.url, xkey: req.headers["x-api-key"], auth: req.headers.authorization, body: JSON.parse(b) });
     const t = ghi.length === 2 ? '{"kind":"rent_lt","priceVnd":8000000' : '{"kind":"sale","priceVnd":2900000000,"pricePerm2Vnd":null,"areaM2":70,"bedrooms":2,"phuong":null}';
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(OBJ(t)));
@@ -105,12 +105,19 @@ writeFileSync(cauHinh, JSON.stringify({ phien_ban: 1, mac_dinh: "haiku", tu_lui:
 const demSo = () => Number(execFileSync("node", ["-e", `const pg=require("pg");const c=new pg.Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query("SELECT count(*)::int n FROM ai_calls WHERE viec='bench-extraction' AND trace LIKE 'bench/%'")).then(r=>{console.log(r.rows[0].n);return c.end()})`], { cwd: path.join(ROOT, "pipeline"), encoding: "utf8" }).trim());
 const soTruoc = demSo();
 const envThat = { ...process.env, SNAPSHOT_ROOT: tam, CUA_NODE: "", MODEL_AGENT_CAU_HINH: cauHinh, ANTHROPIC_BASE_URL: `http://127.0.0.1:${sv.address().port}`, ANTHROPIC_API_KEY: "khoa-gia-bench", AI_GATEWAY_API_KEY: "" };
-const c3 = await new Promise((r) => { const p = spawnSync("node", [BENCH, "--llm"], { cwd: path.join(ROOT, "pipeline"), env: envThat, encoding: "utf8" }); r(p); });
+// spawn bất đồng bộ: máy chủ giả sống trong chính tiến trình này — spawnSync chặn vòng sự kiện, máy chủ không trả lời được lời nào.
+const c3 = await new Promise((r) => {
+  const p = spawn("node", [BENCH, "--llm"], { cwd: path.join(ROOT, "pipeline"), env: envThat });
+  let stdout = "", stderr = "";
+  p.stdout.setEncoding("utf8").on("data", (x) => { stdout += x; });
+  p.stderr.setEncoding("utf8").on("data", (x) => { stderr += x; });
+  p.on("close", (status) => r({ status, stdout, stderr }));
+});
 await new Promise((r) => sv.close(r));
 console.log(c3.stdout.trim());
 can(c3.status === 0, `CUA THAT: thoat ${c3.status} ${c3.stderr}`);
 can(ghi.length === 3, `CUA THAT: may chu gia nhan ${ghi.length} loi != 3`);
-can(ghi.every((g) => g.url === "/v1/messages" && g.xkey === "khoa-gia-bench" && g.body.model === "claude-haiku-5-5" && g.body.max_tokens === 800), "CUA THAT: loi toi nha cung cap sai duong, khoa, model hay max_tokens 800");
+can(ghi.every((g) => g.url === "/v1/messages" && (g.xkey === "khoa-gia-bench" || g.auth === "Bearer khoa-gia-bench") && g.body.model === "claude-haiku-5-5" && g.body.max_tokens === 800), `CUA THAT: loi toi nha cung cap sai duong, khoa, model hay max_tokens 800: ${JSON.stringify(ghi.map((g) => ({ url: g.url, xkey: g.xkey, auth: g.auth, model: g.body.model, max_tokens: g.body.max_tokens })))}`);
 can(/llm lỗi gọi: 1\/3/.test(c3.stdout), "CUA THAT: bench phai dem dung 1 loi (dau ra hong) tren 3");
 can(!/dừng vì/.test(c3.stdout), "CUA THAT: bench khong duoc dung giua chung");
 const soMoi = demSo() - soTruoc;
