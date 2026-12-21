@@ -1,0 +1,24 @@
+{"feature_plain":"Độ tươi của S10 (bảng hàng chủ đầu tư) tính từ lần thu gần nhất có căn, nên một lượt thu ra 0 căn thôi hiện «tươi 0 giờ».",
+"will_do":[
+{"id":"AC-1","p":"Sẽ bỏ qua lượt thu 0 căn khi tính tuổi S10: lần có căn đã 193 giờ thì báo quá hạn, 168 giờ thì hiện 168 giờ chứ không phải 1 giờ."},
+{"id":"AC-2","p":"Sẽ báo S10 «chưa có dữ liệu» và để lệnh kiểm độ tươi thoát lỗi khi chưa lượt nào nạp được căn."},
+{"id":"AC-4","p":"Sẽ giữ kết quả như cũ khi lượt thu có căn: tươi tới đúng 192 giờ, kể cả khi vài dự án trong lượt đã hết hàng."},
+{"id":"AC-5","p":"Sẽ giữ nguyên kết quả của mọi nguồn khác, kiểm cả trên bản chép dữ liệu thật."},
+{"id":"AC-6","p":"Sẽ cho lệnh kiểm, trang Ops ở máy thu và khối số liệu gửi trang Ops trên cloud cùng một kết quả S10."}],
+"wont_do":[
+{"id":"AC-3","p":"Sẽ KHÔNG coi lượt chỉ thu được tên dự án là lượt có căn."},
+{"id":"OOS-1","p":"Sẽ KHÔNG báo đỏ chỉ vì một dự án hết hàng."},
+{"id":"OOS-2","p":"Sẽ KHÔNG đổi cách đo S11: nguồn này đang tạm dừng và chưa có bảng riêng."},
+{"id":"OOS-3","p":"Sẽ KHÔNG bắt lượt thu thiếu một phần: chỉ cần một dự án có căn là S10 tươi."},
+{"id":"OOS-4","p":"Sẽ KHÔNG sửa bộ thu, bộ nạp hay hạn 192 giờ của S10."}],
+"coverage_plain":[
+{"i":0,"p":"Bản thu mới nhất: đủ bốn dạng (có căn, chỉ tên dự án, không gì, không có bản thu), lấy từ các nhánh ghi của bộ nạp (AC-1 tới AC-4)."},
+{"i":1,"p":"Lần có căn trước đó: trong hạn, quá hạn và chưa từng có (AC-1, AC-2, AC-4)."},
+{"i":2,"p":"Nơi đọc: lệnh kiểm, trang Ops và khối số liệu gửi cloud (AC-6)."},
+{"i":3,"p":"Nguồn: S10 và mọi nguồn còn lại trong sổ (AC-5)."}],
+"gap_probe_plain":[
+{"i":0,"p":"Máy từng tự chọn lúc nào S10 đỏ dù hai câu trong đề bài trái nhau. Đã chuyển thành câu Hỏi-1."},
+{"i":1,"p":"Sổ từng ghi «chỉ có một cách», nhưng còn cách báo sớm theo khoảng 24 giờ. Đã đưa vào Hỏi-1; số lần cách ấy báo nhầm chưa đếm."},
+{"i":2,"p":"Khối số liệu gửi cloud chưa được đo ở đủ ba trạng thái của S10. Đã thêm phép đo."},
+{"i":3,"p":"Chưa ghi trang Ops ở máy thu đổi lúc nào. Đã ghi: chỉ đổi khi app chạy bản mới, kèm lệnh kiểm sau khi gộp. Không chụp ảnh trang vì giao diện không đổi."},
+{"i":4,"p":"Dữ liệu thử chèn tay, và chưa đếm số thật ở máy thu. Đã thêm phép đo đi qua bộ nạp thật; phần đếm chờ khoá, phải xong trước khi mời ký."}]}

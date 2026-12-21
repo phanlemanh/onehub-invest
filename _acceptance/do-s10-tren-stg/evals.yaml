@@ -1,0 +1,62 @@
+schema_version: 1
+feature_slug: do-s10-tren-stg
+# Ca «FR1-AC-n» nằm ở mức ngoài cùng của tệp test (không lồng describe). E1–E5 dùng chung một lệnh trên DB của riêng lượt; không chạm DB
+# máy thu. «Bản trước vòng» = scripts/lib/freshness.mjs ở sha cố định 9b7f744026098022e17cccffd4243b8a5c52ac5e (khuôn HT48-AC-4), ca tự
+# kiểm tệp ấy chưa nhắc stg_s10_stock. Dòng căn trong mẫu dữ liệu chèn vào bảng chép khuôn từ bảng thật (LIKE … INCLUDING ALL).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ FR1-AC-1 lượt 0 căn không làm mới tuổi: 193 giờ stale, 168 giờ fresh — CLI và app' (hai tuổi × hai bản = 4 ô, mỗi ô assert số hàng, tuổi, trạng thái; ô 193 khớp nguyên văn dòng chữ); '✔ chiều đỏ FR1-AC-1: bản trước vòng ra fresh 1 giờ ở cả hai ô'; should-NOT-fire: '✖ FR1-AC-1'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.mjs, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ FR1-AC-2 bản thu mới, bảng căn rỗng: S10 none, lệnh thoát 1' — chạy lệnh thật bằng tiến trình con trên lược đồ tạm mọi nguồn khác tươi, stderr có đúng dòng 'S10: chưa có dữ liệu ở bảng nạp của nguồn' và không nêu mã nào khác; '✔ đối chứng FR1-AC-2: thêm một dòng căn thì cùng lệnh thoát 0'; '✔ chiều đỏ FR1-AC-2: bản trước vòng ra S10 fresh trên cùng dữ liệu'; should-NOT-fire: '✖ FR1-AC-2'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs, pipeline/import-airbnb.mjs, pipeline/lib/s10-bang-hang.mjs]
+    expected: "exit 0; '✔ FR1-AC-3 bản thu chỉ có tên dự án không tính: none, và stale 193 giờ khi có bản thu cũ có căn — CLI và app', sổ mẫu khai stg_tables của S10 đúng hai bảng như migration 122 (ca đọc giá trị từ chính tệp 122); '✔ FR1-AC-3 qua bộ nạp thật: bản thu có tên dự án và 0 căn thì none, thêm bản thu có căn thì fresh' — hai thư mục bản thu dựng trong hộp, chạy pipeline/import-airbnb.mjs trên DB lượt, ca assert trước khi đo rằng bộ nạp ghi 1 dòng airbnb_snapshots, ≥1 dòng stg_s10_project, 0 dòng stg_s10_stock cho bản thu đầu; '✔ chiều đỏ FR1-AC-3: bản phá bỏ câu riêng của S10 để đo theo stg_tables thì S10 ra fresh'; should-NOT-fire: '✖ FR1-AC-3'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
+    expected: "exit 0; hai ca biên có sẵn '✔ GT-AC-4 S10 tuổi = SLO → fresh' và '✔ GT-AC-4 S10 tuổi = SLO+1 → stale' trên mẫu có dòng căn; '✔ FR1-AC-4 một lượt có dự án 0 căn và dự án có căn: fresh 2 giờ'; '✔ FR1-AC-4 nạp lại hôm nay bản thu 193 giờ vẫn stale'; '✔ chiều đỏ FR1-AC-4: bản phá lấy max(loaded_at) thì ca nạp lại ra fresh'; should-NOT-fire: '✖ FR1-AC-4', '✖ GT-AC-4 S10'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs]
+    expected: "exit 0; '✔ FR1-AC-5 mọi mã trừ S10 trùng bản trước vòng từng hàng' trên mẫu đủ mã đang đo, S05 và S11 bật active, ở hai bản, ca in danh sách mã đã so và danh sách ấy bằng tập mã active của mẫu trừ S10; '✔ FR1-AC-5 dữ liệu thật: mã khác trùng bản trước vòng, tuổi S10 bằng số tính độc lập' (số độc lập: lấy hai bảng rồi tính trong JS, không dùng câu đo) — KHÔNG có dòng bỏ qua «FR1-AC-5: DB không có bản thu S10 có căn»; '✔ chiều đỏ FR1-AC-5: bản phá đổi câu đo S11 theo S10 thì ca nêu S11'; should-NOT-fire: '✖ FR1-AC-5'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.nk_db
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/check-freshness.test.mjs, scripts/freshness-parity.test.mjs]
+    expected: "exit 0; '✔ SL-AC-1 hằng + SQL hai bản bằng nhau' (có sẵn, nay phủ câu đo S10 mới); '✔ FR1-AC-6 ba trạng thái S10: CLI và app cùng hàng, tóm tắt /ops đếm S10 đạt đúng ở trạng thái đầu' — đọc trên lược đồ tạm có dữ liệu, chữ tóm tắt so nguyên văn 'k/n nguồn đạt SLO' ở cả ba trạng thái; '✔ chiều đỏ FR1-AC-6: bản app giữ câu đo cũ thì ca nêu S10'; should-NOT-fire: '✖ FR1-AC-6', '✖ SL-AC-1'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ht35_s08l_vai
+    long_running: 40
+    paths: [scripts/lib/freshness.mjs, pipeline/scripts/ops-facts-fixture.mjs, pipeline/push-ops-facts.mjs, pipeline/scripts/ops-facts-so-tong-hop.test.mjs]
+    expected: "exit 0; '✔ ON22-AC-2 khối freshness bằng từng hàng check-freshness --json cùng now' và '✔ ON22-AC-2 bản sao đổi SLO một mã → phép so bắt đúng mã' (có sẵn) xanh trên mẫu đã chép khuôn bảng stg_s10_stock; '✔ FR1-AC-6 khối ops-facts: ba trạng thái S10 đúng tuổi và trạng thái viết trước' — mẫu CÓ chèn dòng căn, ba ô (fresh 2 giờ · stale 193 giờ kèm lượt 0 căn 1 giờ · none); '✔ chiều đỏ FR1-AC-6: khối dùng câu đo cũ thì ca nêu S10'; mọi ca khác của tệp giữ kết quả như trước vòng; should-NOT-fire: 'relation \"stg_s10_stock\" does not exist', '✖ ON22-AC-2', '✖ FR1-AC-6'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
