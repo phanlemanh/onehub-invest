@@ -1,0 +1,75 @@
+# HT72 bộ test dài chia phần song song — thiết kế
+
+Trạng thái: nháp trước Cổng Phạm vi. Ô ghi «[ĐO]» chờ lượt đo trên M5.
+
+## Vì sao
+
+Bộ test `pipeline_that` (34 ca cần dữ liệu thật) mất trung vị 96 phút mỗi lượt trên M5 (13 lượt, 81–106 phút). Chín ca chiếm 99,7%
+giờ, chạy nối tiếp. Dựng DB lượt chỉ 18–36 giây. Chia ba phần chạy cùng lúc thì lượt còn khoảng 34 phút (ước). Giờ máy tổng không
+giảm, chỉ giảm giờ chờ. HT71 (không chạy lại khi không cần) đã đo và chỉ cứu 4 lượt trong 26 ngày.
+
+## Ca có tách được không
+
+Đọc ba tệp test giữ chín ca nặng: mỗi ca mở giao dịch riêng, tự chèn dữ liệu mồi, hoàn lại ở cuối; không ca nào đọc kết quả ca khác.
+Chúng nối tiếp vì `--test-concurrency=1` và cùng xin khoá `pg_advisory_xact_lock(33033)`. Khoá ấy sống trong từng DB, nên chạy song
+song trên một DB vẫn xếp hàng. Mỗi phần phải có DB lượt riêng.
+
+## Lối đã chọn: hàng đợi ca, nhiều DB lượt
+
+Sửa `pipeline/chay-that.mjs`; `db/db-thu.sh` chỉ thêm một biến đưa ra cho lệnh. Lệnh trong `config.yaml` và `pipeline/package.json` nguyên byte.
+
+1. `db-thu.sh --chay` dựng DB lượt thứ nhất như hôm nay rồi gọi `node chay-that.mjs`.
+2. `chay-that` chia danh sách thành **đơn vị**: mỗi ca nặng khai tên là một đơn vị; các ca còn lại của cùng một tệp là một đơn vị. Tên ca
+   nặng không còn trong danh sách thì thoát 2, gọi tên. Đơn vị xếp nặng trước.
+3. Thợ 1 dùng DB lượt sẵn có và bắt đầu ngay. Thợ 2, 3 được mở **lần lượt**: mỗi thợ là một lời gọi `db-thu.sh
+   oneinvest_suite_pipeline_that_p<i> --chay node chay-that.mjs --giu-db`, tiến trình ấy in URL của DB rồi đứng giữ DB. Mở lần lượt để
+   phép soát đĩa của `db-thu.sh` thấy các bản trước.
+4. Thợ rảnh thì lấy đơn vị kế: `node --test --test-concurrency=1` với đúng mẫu tên và tệp của đơn vị, `DATABASE_URL` của thợ.
+5. Hết hàng đợi: tắt các tiến trình giữ DB (SIGTERM, `db-thu.sh` tự xoá DB), in tổng.
+
+**Đủ ca.** Mỗi mục của danh sách thuộc đúng một đơn vị. Sau mỗi đơn vị, mọi tên ca của nó phải có dòng kết quả trong đầu ra; thiếu thì
+lượt đỏ và gọi tên. Hôm nay mẫu tên không khớp ca nào thì `node --test` vẫn thoát 0.
+
+**Đầu ra.** Mỗi đơn vị in trọn khối khi xong, có tiêu đề thợ và giây. Dòng tổng `ℹ tests`, `ℹ pass`, `ℹ fail`… của từng đơn vị được đổi tiền
+tố; chỉ một bộ dòng tổng mang khuôn cũ ở cuối. Lý do: bên đọc cũ tìm đúng dòng `ℹ fail 0`, một đơn vị xanh sẽ che đơn vị đỏ. Ca đỏ được liệt
+lại sau cùng theo khuôn `✖ <tên> (<ms>)` mà `scripts/pipeline-that-hang-ngay.mjs` đang bóc.
+
+**Số thợ.**
+
+| Điều kiện | Số thợ |
+|---|---|
+| `DATABASE_URL` không phải DB lượt `oneinvest_suite_pipeline_that_<pid>` ở cụm :5433 | 1 |
+| Vai `may-thu` (Mac mini, hoặc không đọc được vai) | 1, đi đúng đường mã hôm nay |
+| Vai `may-phat-trien` (M5) | [ĐO] (đề xuất 3) |
+| Đĩa trống không đủ thêm một bản cộng 10 GB, hoặc số DB `pipeline_that` đang sống trên cụm đã tới trần [ĐO] | bớt thợ, in lý do |
+| Dựng DB thợ phụ hỏng | bớt thợ, in lý do; ca vẫn nằm trong hàng đợi |
+
+**Dừng giữa chừng.** SIGTERM/SIGINT được chuyển tới mọi con. Tiến trình giữ DB tự thoát khi tiến trình mẹ không còn, nên SIGKILL mẹ cũng không
+để lại DB.
+
+## Lối đã loại
+
+- **Chia cứng ba danh sách theo số phút ghi sẵn:** cân bằng phụ thuộc số phút, dữ liệu lớn lên là lệch; một phần không dựng được DB là mất ca hay
+  đỏ cả lượt. Hàng đợi chỉ cần thứ tự.
+- **Ba khoá bộ test trong `config.yaml`:** đổi `config.yaml` làm mọi nhánh mất quyền mang sang, và kit chạy các bộ test nối tiếp trong một khe.
+- **Song song trên một DB:** khoá 33033 làm ca xếp hàng, không nhanh hơn.
+
+## Trần giờ của hai ca
+
+| Ca | Trần nay | Cao nhất đo được | Đề xuất |
+|---|---|---|---|
+| SLT-DC-7, SLT-DC-9 | 1.800 giây | 1.782 (Mac mini), 1.413 (M5) | 2.700 giây (1,5 lần) |
+| AC-8 thước dư lượng | 900 giây | 842 (Mac mini), 787 (M5) | 1.350 giây (1,6 lần) |
+
+Đổi trần là đổi phép đo của hồ sơ đã ký, nên là câu hỏi cho Mạnh ở Cổng Phạm vi. Trần chỉ quyết khi nào ca bị cắt, không đổi điều ca kiểm.
+
+## Số đo trên M5
+
+[ĐO] RAM container, đĩa máy ảo, cỡ một bản DB; lượt 2 phần và 3 phần: phút, giờ từng ca so với trung vị một phần.
+
+## Thấy mà không sửa
+
+SLT-DC-7/9 dài nhanh hơn dữ liệu. Từ 247 nghìn lên 508 nghìn bài, ca từ khoảng 350 lên khoảng 1.250 giây. Trong đó câu `demChiGom` của chính ca
+test (`post_ids <@ $1` với mảng mọi bài mới nhận loại) tăng từ 10 lên 50 giây, đúng dáng số dòng nhân số bài, nhưng chỉ là 4% giờ của ca.
+Phần còn lại ở ba lượt transform nối nhau trong một giao dịch; nhật ký không tách được từng lượt nên **chưa rõ câu nào**. AC-8 cũng ba lượt
+transform mà chỉ khoảng 740 giây, nên nghi vào lượt bật và lượt tắt lại, nơi rất nhiều tin đổi loại.
