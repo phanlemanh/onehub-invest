@@ -1,10 +1,13 @@
 ## Trong hợp đồng
 
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc, không round-trip): ca AC-4 chỉ kiểm chữ SQL gửi cho client giả, không lần nào chạy bản có mốc trên Postgres, cũng không kiểm push-ops-facts có truyền mốc** — `pipeline/lib/ai-calls.test.mjs:64` · medium · AC: AC-4
+  `clientGhi` (dòng 64) là client viết tay: ghi lại `{sql, params}` rồi luôn trả `{ rows: [] }`. Cả ba ca HT68 (dòng 65–85) chỉ so chuỗi: `sql === AI_CALLS_SQL_MOC`, regex `c\.at >= \$2::timestamptz ...`, và params `[30, ISO]`. Không ca nào cho `AI_CALLS_SQL_MOC` chạy qua Postgres rồi đọc lại bằng `dongNhom`/`tomTat`. Vậy chưa có phép đo nào chứng minh câu có mốc chạy được (ép kiểu `$2::timestamptz` cùng với `$1::int`) và cửa sổ (mốc − 30 ngày, mốc] lọc đúng dòng. Đường gián tiếp cũng không bù được chỗ hở này. VH2-AC-5 (scripts/nhip-song-db.test.mjs, chạy qua E2/E3) so `deepEqual(boGio(khac), boGio(khacDc))`. Nếu câu có mốc lỗi trên DB, `measure()` của push-ops-facts.mjs (dòng 157–164) bắt lỗi và cả hai lần chụp cùng ra khối `aiCalls` `{error: "không đo được: …"}`, nên phép so bằng nhau vẫn xanh. Vế «push-ops-facts.mjs truyền mốc now của lượt» của AC-4 (contract) cũng không có assert nào. E4 khai `pipeline/push-ops-facts.mjs` trong `paths` nhưng chỉ chạy `node --test pipeline/lib/ai-calls.test.mjs`, tệp này không import push-ops-facts. Nếu sửa ngược dòng 243 về `readAiCalls(client, 30)` thì E4 vẫn xanh. Chỉ E3 có thể bắt việc đó, và chỉ theo xác suất: chập chờn gốc khoảng 2/10, nên 10 lượt vẫn xanh hết với xác suất khoảng 0,8^10 ≈ 11%.
+
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **E2 expected tả bản phá dựng bằng sed nhưng probe dùng grep -vF**
+- **E2 expected tả bản phá dựng bằng sed nhưng probe dùng grep -vF (r3 · tệp đã đổi)**
   Người dùng thấy gì: Lời mô tả cách kiểm trong hồ sơ nghiệm thu nói một đằng, cách kiểm thật làm một nẻo, dù kết quả giống nhau. Người đọc hồ sơ có thể thấy lệch, nhưng sản phẩm không bị ảnh hưởng.
   Căn cứ: Hậu quả nhẹ: chỉ là chữ trong hồ sơ, không mất dữ liệu, người dùng không gặp lỗi; sửa sau rất rẻ khi có lượt chấm kế.
   file: `_acceptance/nhip-song-db-khong-ghi-cay-kho/evals.yaml`
