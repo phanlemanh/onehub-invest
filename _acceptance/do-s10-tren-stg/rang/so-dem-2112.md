@@ -14,7 +14,11 @@ Tổng 363 bản thu: 69 có căn · 173 chỉ có tên dự án · 121 không c
 | 10/12 | 1 | 1 | 0 | 0 | 11:25:00 | 11:25:00 |
 | 14/12 | 1 | 1 | 0 | 0 | 02:56:54 | 02:56:54 |
 
-Rút ra:
+**Sau giờ bản chép:** 21/12 12:15Z máy thu nạp thêm hai bản S10 (theo báo cáo của làn thu, chưa đo lại ở đây): bản đủ của 14/12 gồm 113.504
+dòng, 34 dự án; bản 21/12 gồm 115.803 dòng, 37 dự án. Bản 14/12 thiếu cũ (55.537 dòng, 21 dự án) vẫn còn. Bảng căn tăng từ 370.360 lên
+599.667 dòng. Mọi số trong tệp này chỉ đúng cho bản chép 20/12 19:14Z; số kỳ vọng sau khi gộp phải đếm lại bằng `dem-may-thu.sql`.
+
+Rút ra, trên bản chép ấy:
 
 - **Lỗi đã xảy ra thật.** Ngày 24/11 có một bản thu chỉ có tên dự án; lần có căn gần nhất là 11/11, cách 13 ngày. Câu đo cũ tính S10 tươi từ
   24/11; câu mới tính quá hạn tới lượt 01/12.

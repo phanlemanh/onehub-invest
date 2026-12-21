@@ -88,9 +88,11 @@ Quét tay theo bảng phủ ca của thiết kế mục 3 (một câu SQL, ba b�
   nhất có dòng». Hai câu khác nhau khi lượt 0 căn chạy lúc lần có căn trước đó còn trong 192 giờ. AC-1 đang viết theo khuyến nghị (đỏ khi
   lần có căn quá 192 giờ): thu đều mỗi tuần thì lượt hỏng đỏ sau khoảng 24 giờ; thu tay lại ngay sau lượt tốt thì muộn nhất 192 giờ. Trên
   sáu ngày thu đã có, hai lối cho cùng kết quả. Chọn lối kia thì ô 168 giờ của AC-1 đổi thành «stale» và thêm một luật riêng cho S10.
-- Số ở máy thu đếm 21/12 trên bản chép ở M5 (`rang/so-dem-2112.md`): 363 bản thu, 69 có căn, 173 chỉ có tên dự án, 121 không có gì. Lỗi đã
-  xảy ra thật: ngày 24/11 một bản thu chỉ có tên dự án làm S10 tươi trong khi lần có căn đã 13 ngày. Gộp xong S10 không đổi màu.
-- Nêu để biết, ngoài phạm vi: lượt đủ gần nhất của S10 là 01/12 (121 bản thu); hai lượt sau mỗi lượt một bản thu mà S10 vẫn tươi.
+- Số ở máy thu đếm trên bản chép ở M5 lúc 20/12 19:14Z (`rang/so-dem-2112.md`): 363 bản thu, 69 có căn, 173 chỉ có tên dự án, 121 không có gì. Lỗi đã
+  xảy ra thật: ngày 24/11 một bản thu chỉ có tên dự án làm S10 tươi trong khi lần có căn đã 13 ngày. Trên bản chép ấy, gộp xong S10 không đổi màu.
+- 21/12 12:15Z máy thu nạp thêm bản đủ của 14/12 và bản 21/12, đều có căn. Không tiêu chí nào ghi cứng số của máy thu nên hợp đồng không
+  đổi; số kỳ vọng sau khi gộp phải đếm lại.
+- Nêu để biết, ngoài phạm vi: trên bản chép ấy, hai lượt 10/12 và 14/12 mỗi lượt chỉ có một bản thu mà S10 vẫn tươi.
 - Đường nền hạ tầng chưa chạy: bộ kiểm chạm DB, cần khoá.
 - Cần thêm năm tệp vào vùng: `app/src/lib/freshness.ts`, `scripts/check-freshness.test.mjs`, `scripts/freshness-parity.test.mjs`,
   `pipeline/scripts/ops-facts-fixture.mjs`, `pipeline/scripts/ops-facts-so-tong-hop.test.mjs`. Lý do từng tệp ở thiết kế mục 4.

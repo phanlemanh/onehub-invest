@@ -21,4 +21,4 @@
 {"i":1,"p":"Sổ từng ghi «chỉ có một cách», nhưng còn cách báo sớm theo khoảng 24 giờ. Đã đưa vào Hỏi-1; đếm trên sáu ngày thu đã có thì hai cách cho cùng kết quả."},
 {"i":2,"p":"Khối số liệu gửi cloud chưa được đo ở đủ ba trạng thái của S10. Đã thêm phép đo."},
 {"i":3,"p":"Chưa ghi trang Ops ở máy thu đổi lúc nào. Đã ghi: chỉ đổi khi app chạy bản mới, kèm lệnh kiểm sau khi gộp. Không chụp ảnh trang vì giao diện không đổi."},
-{"i":4,"p":"Dữ liệu thử chèn tay, và chưa đếm số thật ở máy thu. Đã thêm phép đo đi qua bộ nạp thật; và đã đếm: 363 bản thu, chỉ 69 có căn. Gộp xong S10 không đổi màu."}]}
+{"i":4,"p":"Dữ liệu thử chèn tay, và chưa đếm số thật ở máy thu. Đã thêm phép đo đi qua bộ nạp thật; và đã đếm trên bản chép ngày 20/12: 363 bản thu, chỉ 69 có căn. Số sau khi gộp sẽ đếm lại, vì máy thu vừa nạp thêm hai bản."}]}

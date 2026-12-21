@@ -57,7 +57,8 @@ tên dự án, 121 không có gì. Cột số đếm theo ngày thu.
 | một lượt: dự án này 0 căn, dự án kia có căn | bất kỳ | tuổi của bản thu có căn cuối | trẻ hơn khoảng 11 phút | 2 ngày (11/11: 33/120; 01/12: 34/121) | AC-4 |
 | không có bản thu nào | — | chưa có dữ liệu | như nhau | ngoài phạm vi, vì ca KSL-AC-3 đã giữ | — |
 
-Gộp xong S10 không đổi màu: bản thu mới nhất (14/12 02:56:54Z) có căn. Không có lượt mới thì cả hai câu đo cùng quá hạn từ 22/12 02:56:54Z.
+Trên bản chép ấy, gộp xong S10 không đổi màu: bản thu mới nhất (14/12 02:56:54Z) có căn. Sau giờ chép, máy thu đã nạp thêm hai bản có căn
+(21/12 12:15Z), nên số kỳ vọng sau khi gộp phải đếm lại.
 
 Ai đọc đầu ra này: `check-freshness` (mã thoát, webhook), `bao-cao-ngay`, `push-ops-facts` rồi `/ops` trên cloud, `/ops` và
 `/ops/collections` ở máy thu. Khuôn hàng trả ra không đổi, nên bên đọc không phải sửa.
