@@ -124,7 +124,12 @@ function kiemAc6({ rows, theo, ids }: { rows: DongDeal[]; theo: TheoTin; ids: Id
 // Một giao dịch, một lượt bước đêm, ba phép đo trên cùng dữ liệu (fix/sd-ac-6-cham, GS 02/12): bản trước mở ba giao dịch và chạy
 // bước đêm ba lần (127–133 s một mình, quá trần 180 s khi app_ui chạy song song — đỏ CG7b, CG19). Bước đêm không đọc view `sellers`
 // (chỉ đếm để in), nên đặt view đột biến SAU bước đêm cho đúng kết quả như đặt trước; view đột biến nằm trong một savepoint lùi ngay.
-test("SD-AC-6 chip Căn giá tốt có số tin người bán", { timeout: 180_000 }, async (t) => {
+// Ca giữ khoá 33033 suốt bước đêm trên toàn DB; ở pha song song của npm test, các ca khác cùng khoá (SL1-AC-8, TL-AC-2..5) đứng
+// chờ và quá trần 120 s của chúng. npm test chạy ca này ở pha tuần tự ngay sau, cùng DB lượt (app/package.json scripts.test, như
+// doi-chieu-dem-dai). Biến riêng, không dùng ONEHUB_SUITE_CHUNG: executor đã ký ht3_sd6 đặt biến đó và phải chạy ca thật.
+const PHA_SONG_SONG = process.env.ONEHUB_PHA_SONG_SONG === "1" ? "chạy ở pha tuần tự của npm test" : false;
+
+test("SD-AC-6 chip Căn giá tốt có số tin người bán", { skip: PHA_SONG_SONG, timeout: 180_000 }, async (t) => {
   if (process.env.CI) return t.skip("cần DB máy thu có tin thật và thước phường — CI chỉ có lược đồ");
   const that = (await import(pathToFileURL(join(PIPE, "refresh-bait-gap.mjs")).href)) as BuocDem;
   const sai = await banNoiKhoaBam();
