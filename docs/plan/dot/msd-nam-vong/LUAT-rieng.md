@@ -76,6 +76,13 @@ không chép nội dung sang kho này. Vùng tệp khai bằng tên tệp, khôn
 - Gộp bằng `gh pr merge --merge --match-head-commit <sha>`, rồi `git -C ~/dev/onehub-invest pull --ff-only origin main`.
 - Hồ sơ cũ không ghim lại hàng loạt: chỉ ghim khi lưới trước-gộp của một PR gọi tên.
 
+### Mặc-ký (`tro_ly_quyet_dinh.mac_ky`, bật 21/12, HT70)
+- `khong_bao_gio` chỉ so VÙNG MÃ. Ký cổng, xoá dữ liệu, gửi tin nhóm, tiền không có vùng mã riêng, nên lưới của chúng là lời khai:
+  câu ở bước thiết kế thuộc các việc ấy **luôn hỏi người**, và khai trung thực trong `can_cu` của dòng sổ: `kho_dao: true`; gửi
+  tin hay đưa gì ra ngoài kho thêm `"ra_ngoai":true`; tiền thêm `"tien":true`. Không chắc thì khai `kho_dao: true`.
+- Câu không khớp loại nào trong danh mục của kit thì để trống `loai_cau`, không gán đại.
+- T3 luôn cần Mạnh ở Cổng Phạm vi. Hồ sơ có món mặc-ký mà chưa có chữ ký người ở Cổng Bằng chứng thì người bấm gộp.
+
 ### Chờ người
 Thợ đứng chờ người thì tự ghi `node <thư mục đợt>/loi/dieu-phoi.mjs yeu-cau can-nguoi --chan --noi-dung '{"tieu_de":"<cần gì>"}'`.
 Giám sát gom mọi quyết định cổng thành một bảng năm cột mỗi lần báo Mạnh.

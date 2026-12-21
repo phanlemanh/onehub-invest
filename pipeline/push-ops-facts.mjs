@@ -233,14 +233,14 @@ async function main() {
   // phép đo trỏ mốc giờ và thư mục tạm — plist launchd không đặt chúng.
   const now = process.env.OPS_FACTS_NOW ? new Date(process.env.OPS_FACTS_NOW) : new Date();
   const freshnessBlock = await measure(async () => ({ rows: await readFreshness(client, { now }) }));
-  const records24hBlock = await measure(async () => ({ bySource: await readRecords24h(client) }));
+  const records24hBlock = await measure(async () => ({ bySource: await readRecords24h(client, now) }));
   const reviewQueueBlock = await measure(() => readReviewQueue(client));
   // ON5: hai cột S03 của «Luồng 7 ngày» — đúng 7 ngày VN tính tới mốc đo, ngày rỗng = 0 (định nghĩa ở lib/ops-flow.mjs).
   const luong7Block = await measure(async () => ({ days: await luong7(client, { now: now.getTime() }) }));
   const dataFlowBlock = await measure(() => readDataFlow(client));
   // PL29 `so-cuoc-goi-ai`: sổ cuộc gọi AI 30 ngày, chỉ số + tên việc/model/ngày (không nội dung prompt). Bảng ai_calls
   // (052) chưa áp → ném, khối ghi `error` — trang hiện «không đo được», không vẽ 0.
-  const aiCallsBlock = await measure(() => readAiCalls(client, 30));
+  const aiCallsBlock = await measure(() => readAiCalls(client, 30, now));
   await client.end();
   const [lockdownBlock, jobsBlock] = await Promise.all([
     measure(() => readLockdown({ root: ROOT, agentLogDir: process.env.OPENCLAW_LOG_DIR ?? "/tmp/openclaw", now })),
