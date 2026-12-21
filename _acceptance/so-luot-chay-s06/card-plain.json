@@ -1,0 +1,107 @@
+{
+ "feature_plain": "Người vận hành biết lượt S06 nào hỏng và hỏng ở bước nào bằng một câu hỏi vào cơ sở dữ liệu của máy thu, thay cho đọc nhật ký dài 1,4 MB.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ thêm hai bảng và một bảng tổng hợp mới, chỉ ở máy thu; gỡ sạch được bằng một câu lệnh."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ ghi mỗi bước của mỗi lượt S06 thành một dòng: tên bước, giờ bắt đầu, giờ xong, thời lượng, kết quả."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ có lệnh kiểm cho biết bao nhiêu phần trăm dòng nhật ký đã vào sổ, và gọi tên dòng còn thiếu."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ nạp lại bao nhiêu lần cũng không nhân đôi dòng nào, và không sót dòng nào."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ nói rõ từng lượt: xong, hỏng ở bước nào, bị cắt giữa chừng, hay đang chạy."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo người qua bộ cảnh báo đang có khi việc nạp hỏng; mỗi dòng nhật ký lỗi chỉ báo một lần."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ nguyên lịch sử khi nhật ký bị cắt bớt hay thay tệp mới."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có sẵn mẫu lịch chạy 15 phút một lần và hồ sơ áp đủ năm mục; vòng này chưa cài lịch."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG đổi một dòng nào của các lượt chạy đang có."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG thấy lượt chết ngay lúc thu hoặc nạp tệp, vì hai bước đầu ấy không in dòng nào; từ 17/11 tới nay chưa có lượt nào như vậy trên 69."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG phủ lượt thu tin mới vài phút một lần, lượt thu số điện thoại và các lượt của nguồn khác; việc đó là BT6 sổ lượt chạy mọi job."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG có màn hình nào trên Ops; việc đó là BT6b lượt chạy trên Ops."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG đoán giờ cho 345 dòng nhật ký cũ; ô giờ của chúng để trống."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG đổi con số 0% trong bảng sáu số của khung ba tầng; BT6 đổi khi phủ đủ mọi lượt."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sẽ KHÔNG tự cài lịch hay tự áp lên máy thu; đó là bước triển khai sau khi gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Dạng dòng nhật ký: đã phủ dòng cũ, dòng mới có giờ, dòng hỏng và dòng đang ghi dở; đối chiếu với 345 dòng thật."
+  },
+  {
+   "i": 1,
+   "p": "Kết cục của lượt: đã phủ xong, hỏng một bước, hỏng nhiều bước, bị cắt, còn dở; riêng hỏng trước bước đầu tiên có ghi dòng thì nằm ngoài phạm vi."
+  },
+  {
+   "i": 2,
+   "p": "Tình trạng tệp nhật ký: đã phủ viết thêm, bị cắt, bị thay, bị mất. Kho chưa có luật dọn nhật ký nên danh sách này chưa đối chiếu được với nguồn nào."
+  },
+  {
+   "i": 3,
+   "p": "Lần nạp: đã phủ lần đầu, lặp lại, hai lượt cùng lúc, và máy chưa có bảng."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Chưa có bằng chứng bộ cảnh báo sẽ thấy khi việc nạp hỏng. Đã kiểm trong mã: nó tự tìm mọi lịch đã cài trên máy. Thêm phép đo đi trọn từ lịch tới lời báo."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo «không đổi lượt chạy nào» sẽ báo sai khi việc khác chạy lại nó. Đã ghim phép đo vào đúng phần thay đổi của việc này."
+  },
+  {
+   "i": 2,
+   "p": "Hai bước xong cùng một giây có thể mất một dòng, hai lượt cùng giây có thể bị nhập làm một. Đã đổi cách nhận dạng dòng và thêm ca đo cho từng trường hợp."
+  },
+  {
+   "i": 3,
+   "p": "Một dòng nhật ký hỏng sẽ báo 96 lần mỗi ngày và lệnh kiểm không bao giờ đạt. Đã đổi thành báo một lần, và lệnh kiểm đếm riêng dòng hỏng."
+  },
+  {
+   "i": 4,
+   "p": "Câu hỏi mẫu bỏ sót lượt bị giết giữa chừng. Đã thêm trạng thái «bị cắt» và đưa vào câu hỏi mẫu."
+  }
+ ]
+}
