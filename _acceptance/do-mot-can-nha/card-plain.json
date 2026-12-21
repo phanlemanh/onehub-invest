@@ -50,7 +50,7 @@
       "p": "Sẽ chứng đi trọn vòng: người lưu nhãn trên màn soát → số gắn đúng đổi → khối trên trang Chất lượng đọc đúng số ấy."
     }
   ],
-  "scope_plain": "Phần để ngoài: máy thu chưa chạy luật ngừng rao, nên số độ trễ còn thiếu tin và màn ghi rõ «Luật ngừng rao chưa chạy»; bật luật ấy là việc riêng, cần lời của anh.",
+  "scope_plain": "Phần để ngoài: máy thu chưa chạy luật ngừng rao, nên số độ trễ còn thiếu tin và màn ghi rõ «Luật ngừng rao chưa chạy»; bật luật ấy là việc riêng, cần lời của anh. Lượt kiểm trước chữ ký đã chạy 21/12 lúc 20:52 giờ Việt Nam và tự bỏ qua, vì mã và phép đo không đổi từ lượt chấm ba.",
   "wont_do": [
     {
       "id": "OOS-1",
