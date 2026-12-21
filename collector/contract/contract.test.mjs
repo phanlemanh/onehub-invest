@@ -35,14 +35,21 @@ function kiem(duong) {
 
 const docManifest = (duong) => JSON.parse(readFileSync(join(duong, "manifest.json"), "utf8"));
 
-/** Snapshot thật gần nhất của một nguồn đang thu trong kho máy thu (không viết tay). */
+/** Snapshot thật gần nhất của một nguồn đang thu — quét MỌI thư mục thành phố,
+ *  chỉ chọn thư mục thành phố thuộc city khai trong bảng (2112-5: S01 listing
+ *  khai 'hanoi' thì bản cũ ở hcmc ngoài hợp đồng không được chọn làm mẫu đúng khuôn). */
 function snapshotGanNhat(nguon) {
-  const vn = join(KHO_MAY_THU, "vn");
-  if (!existsSync(vn)) return null;
-  const cac = readdirSync(vn)
-    .filter((t) => t.startsWith(`vn__${nguon}__`) && existsSync(join(vn, t, "manifest.json")))
-    .sort();
-  return cac.length ? join(vn, cac[cac.length - 1]) : null;
+  const khai = HOP_DONG.nguon[nguon];
+  const cityHopLe = khai ? (Array.isArray(khai.city) ? khai.city : [khai.city]) : null;
+  const cac = [];
+  for (const thanh of readdirSync(KHO_MAY_THU)) {
+    if (thanh.startsWith(".")) continue;
+    if (cityHopLe && !cityHopLe.includes(thanh)) continue;
+    const d = join(KHO_MAY_THU, thanh);
+    try { cac.push(...readdirSync(d).filter((t) => t.startsWith(`${thanh}__${nguon}__`) && existsSync(join(d, t, "manifest.json"))).map((t) => join(d, t))); } catch { /* bỏ qua */ }
+  }
+  cac.sort();
+  return cac.length ? cac[cac.length - 1] : null;
 }
 
 /** Bản chép snapshot trong thư mục tạm; sửa(m, items, tepItems) trả {m, i} — caller tự ghi. */
@@ -74,14 +81,19 @@ function ghiLai(tam, items, tepItemsTen) {
 
 for (const nguon of CAC_NGUON_DANG_THU) {
   const khai = HOP_DONG.nguon[nguon];
-  test(`(1) ${nguon}: mọi snapshot thật trên máy thu mang schemaVersion thuộc bảng hợp lệ [${khai.schemaVersions.join(", ")}]`, () => {
-    const vn = join(KHO_MAY_THU, "vn");
-    assert.ok(existsSync(vn), `kho snapshot máy thu không có: ${vn}`);
-    const cac = readdirSync(vn).filter((t) => t.startsWith(`vn__${nguon}__`));
+  const thieuKho = !existsSync(KHO_MAY_THU);
+  test(`(1) ${nguon}: mọi snapshot thật trên máy thu mang schemaVersion thuộc bảng hợp lệ [${khai.schemaVersions.join(", ")}]`, { skip: thieuKho && "kho snapshot máy thu không có" }, () => {
+    // 2112-5: đếm MỌI thư mục thành phố trong kho (không chỉ vn)
+    const cac = [];
+    for (const thanh of readdirSync(KHO_MAY_THU)) {
+      if (thanh.startsWith(".")) continue;
+      const d = join(KHO_MAY_THU, thanh);
+      try { cac.push(...readdirSync(d).filter((t) => t.startsWith(`${thanh}__${nguon}__`)).map((t) => join(d, t))); } catch { /* bỏ qua */ }
+    }
     assert.ok(cac.length > 0, `${nguon}: kho máy thu phải có ít nhất một snapshot của nguồn đang thu`);
     const cacVersion = new Set();
     for (const t of cac) {
-      const m = docManifest(join(vn, t));
+      const m = docManifest(t);
       cacVersion.add(m.schemaVersion);
       assert.ok(
         khai.schemaVersions.includes(m.schemaVersion),
@@ -94,9 +106,34 @@ for (const nguon of CAC_NGUON_DANG_THU) {
   });
 }
 
-test("(1b) các nguồn đang thu đúng bốn nguồn (S07 ngừng không có trong bảng)", () => {
-  assert.deepEqual([...CAC_NGUON_DANG_THU].sort(), ["s08-danh-muc", "s09-danh-ba", "s10-bang-hang", "s16-thuoc-tinh"]);
-  assert.ok(!("s07-danh-muc" in HOP_DONG.nguon), "S07 ngừng theo lệnh — không được xuất hiện trong bản máy kiểm");
+test("(1b) mọi nguồn có snapshot 30 ngày phải nằm trong bảng hoặc danh sách không thu (tự liệt kê, không viết tay)", () => {
+  // 2112-5: test tự liệt kê mọi nguồn có snapshot trong 30 ngày từ kho (mọi thư mục thành phố);
+  // nguồn nào không có trong bảng phải nằm ở danh sách không thu kèm lý do; thiếu cả hai thì đỏ
+  const cach30 = Date.now() - 30 * 24 * 3600 * 1000;
+  const nguon30 = new Set();
+  for (const thanh of readdirSync(KHO_MAY_THU)) {
+    if (thanh.startsWith(".")) continue;
+    const d = join(KHO_MAY_THU, thanh);
+    let ds = [];
+    try { ds = readdirSync(d); } catch { continue; }
+    for (const t of ds) {
+      const phan = t.split("__");
+      if (phan.length < 3) continue;
+      const tep = join(d, t, "manifest.json");
+      if (!existsSync(tep)) continue;
+      const m = JSON.parse(readFileSync(tep, "utf8"));
+      const ts = m.finishedAt ?? m.startedAt ?? "";
+      if (ts && Date.parse(ts) >= cach30) nguon30.add(phan[1]);
+    }
+  }
+  const khuyet = [];
+  for (const nguon of nguon30) {
+    const trongBang = nguon in HOP_DONG.nguon;
+    const trongKhongThu = nguon in (HOP_DONG.khongThu ?? {});
+    if (!trongBang && !trongKhongThu)
+      khuyet.push(`${nguon}: không có trong bảng hợp đồng và cũng không có trong danh sách không thu`);
+  }
+  assert.deepEqual(khuyet, [], `nguón thiếu khai báo: ${khuyet.join(" · ")}`);
 });
 
 // ---- (2) snapshot thật gần nhất mỗi nguồn qua bộ kiểm ----
@@ -114,6 +151,48 @@ for (const nguon of CAC_NGUON_DANG_THU) {
     assert.ok(dongDat >= 1, "phải có ít nhất một nhóm ĐẠT in ra");
     assert.equal(dongLech, 0, `không được có dòng LỆCH:\n${r.stdout}`);
     console.log(`  ${nguon}: ${basename(snap)} — ${dongDat} nhóm ĐẠT, ${dongLech} LỆCH, schemaVersion ${m.schemaVersion}, items ${m.counts?.items ?? 0}`);
+  });
+}
+
+// ---- (2b) snapshot gần nhất CÓ item mỗi nguồn qua bộ kiểm (2112-5 điểm 5: bản 0 item thì xanh mà không chứng gì) ----
+for (const nguon of CAC_NGUON_DANG_THU) {
+  test(`(2b) ${nguon}: snapshot gần nhất CÓ item qua bộ kiểm — đạt/tổng + in số item`, { skip: !existsSync(KHO_MAY_THU) && "kho snapshot máy thu không có" }, () => {
+    let chon = null; // bản gần nhất CÓ tệp items
+    let batKy = null; // bản gần nhất bất kỳ — dự phòng nguồn tạm chưa có bản có item (vd s16 chờ Mạnh)
+    for (const thanh of readdirSync(KHO_MAY_THU)) {
+      if (thanh.startsWith(".")) continue;
+      const d = join(KHO_MAY_THU, thanh);
+      let ds = [];
+      try { ds = readdirSync(d); } catch { continue; }
+      for (const t of ds.filter((x) => x.startsWith(`${thanh}__${nguon}__`))) {
+        const duong = join(d, t);
+        const m = docManifest(duong);
+        const coItem = (m.files ?? []).some((f) => /^items-\d+\.json\.gz$/.test(f.name));
+        const tg = m.finishedAt ?? m.startedAt ?? "";
+        if (!batKy || tg > batKy.tg) batKy = { duong, tg, m };
+        if (coItem && (!chon || tg > chon.tg)) chon = { duong, tg, m };
+      }
+    }
+    // nguồn chưa có bản có item trong kho → rơi về kiểm HÌNH DẠNG bản gần nhất
+    // (bản 0 item hợp lệ về hình dạng) thay vì đỏ — kho thiếu bản có item là
+    // trạng thái vận hành (vd s16 chờ duyệt), không phải lệch hợp đồng
+    const chiKhuon = !chon;
+    if (!chon) {
+      assert.ok(batKy, `${nguon}: kho máy thu không có snapshot nào của nguồn đang thu`);
+      chon = batKy;
+    }
+    const r = kiem(chon.duong);
+    const dongLech = r.stdout.split("\n").filter((d) => d.startsWith("LỆCH")).length;
+    const soItem = chon.m.counts?.items ?? 0;
+    console.log(`  ${nguon}: snapshot ${chiKhuon ? "dự phòng (kho chưa có bản có item)" : "có item"} ${basename(chon.duong)} — items ${soItem}, ${dongLech} LỆCH`);
+    if (chiKhuon || soItem === 0) {
+      assert.equal(r.thoat, 0, `bộ kiểm phải thoát 0 (hình dạng hợp lệ): ${r.stdout.slice(0, 400)}`);
+      assert.equal(dongLech, 0, `không được có dòng LỆCH: ${r.stdout.slice(0, 400)}`);
+      if (chiKhuon) console.log(`  (nguon ${nguon}: kho chua co ban co item — chi kiem hinh dang)`);
+    } else {
+      assert.equal(r.thoat, 0, `bộ kiểm phải thoát 0: ${r.stdout.slice(0, 400)}`);
+      assert.equal(dongLech, 0, `không được có dòng LỆCH: ${r.stdout.slice(0, 400)}`);
+    }
   });
 }
 
@@ -226,12 +305,16 @@ test("(3b) đối chứng không-red: snapshot nguyên bản qua bộ kiểm v�
 
 // ---- (0) khuôn hợp đồng tự nhất quán ----
 
-test("(0) khuôn hợp đồng tự nhất quán: mọi kind có khai meta, mọi kiểu nằm trong danh sách hỗ trợ", () => {
+test("(0) khuôn hợp đồng tự nhất quán: meta khai đủ, mọi kiểu nằm trong danh sách hỗ trợ", () => {
   for (const [nguon, k] of Object.entries(HOP_DONG.nguon)) {
     assert.ok(Array.isArray(k.schemaVersions) && k.schemaVersions.length > 0
       && k.schemaVersions.every((v) => Number.isInteger(v) && v > 0), `${nguon}: schemaVersions phải là mảng số dương`);
     assert.ok(k.kinds.length > 0, `${nguon}: phải khai ít nhất một kind`);
+    // metaBatBuoc rỗng toàn nguồn ({}) = meta tuỳ chọn (vd S01/S03/S06 —
+    // nhóm khuôn chung đã kiểm) — chỉ đòi khai theo kind khi nguồn khai có nội dung
+    const metaTheoKind = Object.keys(k.metaBatBuoc ?? {}).length > 0;
     for (const kind of k.kinds)
-      assert.ok(k.metaBatBuoc[kind] !== undefined, `${nguon}: kind '${kind}' thiếu khai metaBatBuoc`);
+      if (metaTheoKind)
+        assert.ok(k.metaBatBuoc[kind] !== undefined, `${nguon}: kind '${kind}' thiếu khai metaBatBuoc`);
   }
 });

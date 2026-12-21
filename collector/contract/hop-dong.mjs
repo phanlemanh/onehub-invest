@@ -97,6 +97,46 @@ export const HOP_DONG = {
       },
     },
 
+    "airbnb-listing": {
+      ma: "S01",
+      city: "hanoi",
+      schemaVersions: [1, 2, 3, 4], // máy thu có v1, v2, v4; v3 kênh khác dùng cùng hình dạng
+      kinds: ["listing", "calendar", "search-page"],
+      metaBatBuoc: {}, // meta tuỳ chọn — RawItem chung đã kiểm ở nhóm khuôn chung
+    },
+
+    "airbnb-discovery": {
+      ma: "S01",
+      city: "hanoi",
+      schemaVersions: [1, 2, 3, 4],
+      kinds: ["listing-ref"],
+      metaBatBuoc: {},
+    },
+
+    "airdna-research": {
+      ma: "S02",
+      city: "vn",
+      schemaVersions: [1, 2, 3, 4], // nội bộ hiệu chuẩn — dùng nội bộ không phải lý do đứng ngoài hợp đồng (2112-5)
+      kinds: ["airdna-v2-market", "airdna-v2-score", "airdna-v2-submarkets", "airdna-v2-timeseries", "airdna-v2-map-listings"],
+      metaBatBuoc: {},
+    },
+
+    "zalo-agent": {
+      ma: "S03",
+      city: "hanoi",
+      schemaVersions: [1, 3, 4, 6], // v3 meta.kev, v6 meta.albumMeta; máy thu có 1, 3, 4, 6
+      kinds: ["post"],
+      metaBatBuoc: {},
+    },
+
+    "chotot-ads": {
+      ma: "S06",
+      city: ["binh-duong", "da-nang", "hai-phong", "hanoi", "hcmc"], // năm thành phố
+      schemaVersions: [1],
+      kinds: ["ad"],
+      metaBatBuoc: {},
+    },
+
     "s16-thuoc-tinh": {
       ma: "S16",
       city: "vn",
@@ -110,6 +150,18 @@ export const HOP_DONG = {
 
   // Nguồn KHÔNG có trong bảng: s07-danh-muc (Mạnh chốt ngừng hẳn 04/12,
   // claudedp-0312-33) — không phải nguồn đang thu.
+
+  // Danh sách KHÔNG THU (claudedp-2112-5 + 1112-3): nguồn có/không có snapshot
+  // trong 30 ngày nhưng không phải nguồn đang thu — kèm lý do và ngày cuối.
+  khongThu: {
+    "s07-danh-muc": { lyDo: "Mạnh chốt ngừng hẳn 04/12 (claudedp-0312-33)", ngayCuoi: "2026-12-03" },
+    "s05": { lyDo: "không có snapshot trong kho (nguồn tạm dừng từ trước)", ngayCuoi: null },
+    "s16-vinhomes-market": { lyDo: "GĐ1 cũ — đã thay bằng s16-thuoc-tinh GĐ2", ngayCuoi: "2026-12-01" },
+    "s03-tu-lieu-drive": { lyDo: "không còn lượt mới (tư liệu Drive)", ngayCuoi: "2026-12-12" },
+    "s17-thua-dinh-gia": { lyDo: "làn zk chuối cũ — chưa có lượt mới", ngayCuoi: "2026-11-25" },
+    "s09-du-an": { lyDo: "khuôn API v13 cũ — đã thay bằng s09-danh-ba v15/v16", ngayCuoi: null },
+    "s11-nn1-du-an": { lyDo: "không còn lượt mới", ngayCuoi: null },
+  },
 };
 
 /** Các nguồn đang thu (thứ tự ổn định để test/probe duyệt). */

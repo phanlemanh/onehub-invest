@@ -51,8 +51,12 @@ if (!khai) {
   }
   if (manifest.source !== nguon)
     lech.push(`manifest: source '${manifest.source}' không khớp tên nguồn từ tên thư mục '${nguonTuTen}'`);
-  if (khai && manifest.city !== cityKhai)
-    lech.push(`manifest: city '${manifest.city}' không khớp city khai trong bảng máy kiểm ('${cityKhai}')`);
+  // city khai có thể là MẢNG (vd S06 thu năm thành phố) — thuộc mảng là khớp
+  const khopCityKhai = Array.isArray(cityKhai)
+    ? cityKhai.includes(manifest.city)
+    : manifest.city === cityKhai;
+  if (khai && !khopCityKhai)
+    lech.push(`manifest: city '${manifest.city}' không khớp city khai trong bảng máy kiểm ('${Array.isArray(cityKhai) ? cityKhai.join(", ") : cityKhai}')`);
   if (khai && cityTuTen && manifest.city !== cityTuTen)
     lech.push(`manifest: city '${manifest.city}' không khớp tiền tố city của tên thư mục ('${cityTuTen}')`);
   if (!khai.schemaVersions.includes(manifest.schemaVersion))
