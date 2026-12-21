@@ -1402,10 +1402,10 @@ async function hoiGop(exec, muc, rieng) {
   for (const { k } of muc) if (!ra.has(k)) ra.set(k, await rieng(k));
   return ra;
 }
-/** Bảng nào trong `ten` có mặt ở cloud — một lời gọi. */
-async function bangCo(exec, ten) {
+/** Bảng nào trong `ten` có mặt ở cloud — một lời gọi. `tran`: câu hỏi riêng dùng tên trần, đúng dạng mà cổng cũ vẫn hỏi (DC-AC-9 giữ). */
+async function bangCo(exec, ten, { tran = false } = {}) {
   const cau = (t) => `to_regclass(${lit(`public.${t}`)})::text`;
-  const r = await hoiGop(exec, [...new Set(ten)].map((t) => ({ k: t, sql: cau(t) })), async (t) => (await exec(`SELECT ${cau(t)} AS r`))[0]?.r);
+  const r = await hoiGop(exec, [...new Set(ten)].map((t) => ({ k: t, sql: cau(t) })), async (t) => (await exec(`SELECT ${tran ? `to_regclass(${lit(t)})::text` : cau(t)} AS r`))[0]?.r);
   return new Set([...r].filter(([, v]) => v).map(([t]) => t));
 }
 /** Số dòng của từng mục { k, t, dk } — một lời gọi. */
@@ -1431,7 +1431,7 @@ export async function leakGate(exec) {
   );
   for (const { table_name } of stg) checks.push(table_name);
   // Bảng VẮNG MẶT ở cloud = sạch tuyệt đối — hỏi có mặt trước (tránh 42P01), rồi đếm; mỗi bước một lời gọi (NG5 AC-11).
-  const coMat = await bangCo(exec, checks);
+  const coMat = await bangCo(exec, checks, { tran: true });
   const dem = await demGop(exec, checks.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
   for (const [t, n] of dem) if (Number(n) > 0) leaks.push(`${t}=${n}`);
   const airdna = await exec(
