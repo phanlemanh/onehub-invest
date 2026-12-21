@@ -236,3 +236,23 @@ describe("HT48-AC-5 hai bản độ tươi khớp ở hai ngưỡng", () => {
     assert.ok(problems.some((p) => p.startsWith("S02")), `ân hạn lệch phải làm hàng S02 lệch: ${problems.join(" | ")}`);
   });
 });
+
+// FR1 do-s10-tren-stg: S10 đo trên bảng căn ở cả hai bản. Ca có dữ liệu thật ở check-freshness.test.mjs; đây là phần không cần DB.
+/** Lỗi câu đo S10 của một bản: phải nối bảng căn, không nhắc bảng tên dự án, lấy giờ thu, lọc nguồn; S11 vẫn ở mức bản thu. */
+function s10Loi(ten, probes) {
+  const out = [];
+  const s10 = norm(probes.S10?.sql ?? "");
+  if (!/FROM stg_s10_stock k JOIN airbnb_snapshots s USING \(snapshot_id\)/.test(s10)) out.push(`${ten}: S10 không nối bảng căn`);
+  if (s10.includes("stg_s10_project")) out.push(`${ten}: S10 đọc bảng tên dự án`);
+  if (!s10.includes("max(s.collected_at)")) out.push(`${ten}: S10 không lấy giờ thu`);
+  if (!s10.includes("s.source = ANY($1)")) out.push(`${ten}: S10 không lọc nguồn`);
+  if (/stg_/.test(probes.S11.sql)) out.push(`${ten}: S11 không còn đo mức bản thu`);
+  return out;
+}
+test("FR1-AC-6 câu đo S10 nối bảng căn ở hai bản, S11 giữ mức bản thu", () => {
+  assert.deepEqual([...s10Loi("app", app.PROBES), ...s10Loi("CLI", cli.PROBES)], []);
+});
+test("chiều đỏ FR1-AC-6 câu đo: bản đo mức bản thu thì ca nêu S10", () => {
+  assert.deepEqual(s10Loi("app", { ...app.PROBES, S10: app.PROBES.S11 }),
+    ["app: S10 không nối bảng căn", "app: S10 không lấy giờ thu", "app: S10 không lọc nguồn"]);
+});

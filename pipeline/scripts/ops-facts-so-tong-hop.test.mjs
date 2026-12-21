@@ -132,6 +132,55 @@ describe("ON22-AC-2 độ tươi một định nghĩa", () => {
   });
 });
 
+// FR1 do-s10-tren-stg: khối freshness gọi thẳng bản CLI — ba trạng thái của S10 với giá trị viết trước, trên lược đồ riêng có dòng căn.
+const S10_BA = [
+  ["có căn mới", [[2, true]], [["vn", 2, "fresh"]]],
+  ["có căn quá hạn, lượt 0 căn mới", [[193, true], [1, false]], [["vn", 193, "stale"]]],
+  ["chưa từng có căn", [[1, false]], [[null, null, "none"]]],
+];
+/** Đẩy bản tin ở từng trạng thái; trả chỗ lệch «<ô>: S10 <hàng>». Nguồn S10 của sổ chép đổi thành tên thử, không dùng tên thật. */
+async function s10KhoiLoi(schema, script) {
+  await makeOpsSchema(admin, schema);
+  await withFlow(schema);
+  await withAiCalls(schema);
+  const sua = await admin.query(`UPDATE "${schema}".source_registry SET status = 'active', source_ids = '{fr1-s10}', cadence_hours = 192,
+    slo_hours = NULL, measured_markets = NULL WHERE code = 'S10'`);
+  assert.equal(sua.rowCount, 1, "sổ nguồn phải có dòng S10");
+  const out = [];
+  for (const [o, thu, mong] of S10_BA) {
+    const now = new Date();
+    await admin.query(`DELETE FROM "${schema}".stg_s10_stock`);
+    await admin.query(`DELETE FROM "${schema}".airbnb_snapshots WHERE source = 'fr1-s10'`);
+    for (const [i, [h, can]] of thu.entries()) {
+      await admin.query(`INSERT INTO "${schema}".airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'fr1-s10', $2, '{}')`,
+        [`fr1-${i}`, new Date(now.getTime() - h * 3.6e6)]);
+      if (can) await admin.query(`INSERT INTO "${schema}".stg_s10_stock (stock_id, source_id, project_id, block_type, snapshot_id, raw_row)
+        VALUES ($1, $2, '1', 177, $3, 'x')`, [String(i), `s10:${i}`, `fr1-${i}`]);
+    }
+    const r = await run({ script, env: { DATABASE_URL: schemaUrl(schema), OPS_FACTS_NOW: now.toISOString() } });
+    assert.equal(r.code, 0, `${o}: ${r.stderr.slice(0, 800)}`);
+    const b = r.payload.blocks.freshness;
+    assert.equal(b.error, undefined, `${o}: khối freshness không đo được`);
+    const co = b.rows.filter((x) => x.code === "S10").map((x) => [x.city, x.ageHours, x.status]);
+    if (JSON.stringify(co) !== JSON.stringify(mong)) out.push(`${o}: S10 ${JSON.stringify(co)}`);
+  }
+  return out;
+}
+test("FR1-AC-6 khối ops-facts: ba trạng thái S10 đúng tuổi và trạng thái viết trước", async () => {
+  const schema = `on22_pipe_fr1_${process.pid}`;
+  extra.push(schema);
+  assert.deepEqual(await s10KhoiLoi(schema), []);
+});
+test("chiều đỏ FR1-AC-6: khối dùng câu đo cũ thì ca nêu S10", async () => {
+  const schema = `on22_pipe_fr1_do_${process.pid}`;
+  extra.push(schema);
+  const f = mutantPush("s10-cau-cu.mjs", (s) => s.replace("rows: await readFreshness(client, { now })",
+    "rows: await readFreshness({ query: (q, a) => client.query(String(q).includes(\"stg_s10_stock\") ? \"SELECT city, max(collected_at) AS last FROM airbnb_snapshots WHERE source = ANY($1) GROUP BY city\" : q, a) }, { now })"));
+  assert.deepEqual(await s10KhoiLoi(schema, f), [
+    'có căn quá hạn, lượt 0 căn mới: S10 [["vn",1,"fresh"]]', 'chưa từng có căn: S10 [["vn",1,"fresh"]]',
+  ]);
+});
+
 describe("ON22-AC-4 thẻ chờ duyệt", () => {
   // Thẻ Ghép căn đang chờ đóng băng (V7): mồi có 2 thẻ Ghép căn chờ, bản tin không đếm.
   const WANT = { byType: [{ type: "agent_output", n: 2 }, { type: "data_quality", n: 1 }], total: 3 };

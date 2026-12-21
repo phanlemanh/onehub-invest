@@ -44,7 +44,8 @@ const HAI_NGUONG = Object.keys(HIEN).filter((k) => HIEN[k].slo_hours !== null);
 const PROBE_SLO = Object.fromEntries(Object.entries(SLO_HOURS).filter(([k]) => k in PROBES));
 const NOW = new Date("2026-10-23T12:00:00Z");
 const ago = (h) => new Date(NOW.getTime() - h * 3.6e6).toISOString();
-const TABLES = ["source_registry", "airbnb_snapshots", "airdna_markets", "stg_zalo_posts", "stg_chotot_ads", "stg_s08_inventory"];
+const TABLES = ["source_registry", "airbnb_snapshots", "airdna_markets", "stg_zalo_posts", "stg_chotot_ads", "stg_s08_inventory",
+  "stg_s10_stock", "stg_s10_project"];
 const CANARY = "REALNAME-CANARY";
 // source_ids canh — không literal nguồn thật nào trong tệp này
 const IDS = {
@@ -118,6 +119,8 @@ function baseFixture() {
       { id: 2, snap: "hcmc__s06__1", at: ago(10) },
     ],
     s08: [{ id: "s08u1", snap: "vn__s08__1", at: ago(2) }],
+    s10: [{ id: "9001", snap: "vn__s10__1" }], // FR1: S10 đo trên bản thu có căn
+    s10DuAn: [], // FR1: dòng tên dự án S10 — không tính là căn
   };
 }
 
@@ -159,6 +162,13 @@ async function seed(c, schema, f) {
   for (const u of f.s08 ?? []) {
     await q(`INSERT INTO §.stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload)
              VALUES ($1, $2, 'p1', 'notSold', 'x', '{}')`, [u.id, u.snap]);
+  }
+  for (const u of f.s10 ?? []) {
+    await q(`INSERT INTO §.stg_s10_stock (stock_id, source_id, project_id, block_type, snapshot_id, raw_row, loaded_at)
+             VALUES ($1, $2, '1', 177, $3, 'x', $4)`, [u.id, `s10:${u.id}`, u.snap, u.nap ?? NOW.toISOString()]);
+  }
+  for (const u of f.s10DuAn ?? []) {
+    await q(`INSERT INTO §.stg_s10_project (project_id, project_label, snapshot_id) VALUES ($1, 'x', $2)`, [u.id, u.snap]);
   }
   // NK1: bảng nạp nguồn kho (S09, S16) — chỉ dựng khi fixture có dòng cho chúng.
   if (f.stgRows) {
@@ -1641,4 +1651,313 @@ describe("NK5-AC-7 dữ liệu thật", () => {
     await assert.rejects(chay, /S07 sau áp phải đang thu|bỏ qua/);
     if (boQua) t.skip(boQua);
   });
+});
+
+// ======================================================================================================== FR1 ==
+// do-s10-tren-stg: S10 đo trên bản thu có dòng ở bảng căn (stg_s10_stock), không đo mức bản thu. Ca ở mức ngoài cùng, hai bản
+// (CLI, app) cùng lược đồ tạm. Hàm «…Loi» trả danh sách chỗ lệch có tên bản và mã: rỗng là đạt, chiều đỏ đòi đúng danh sách.
+
+/** Bản NGAY TRƯỚC FR1. Sha cố định, cùng lẽ với SHA_TRUOC_HT48. */
+const SHA_TRUOC_FR1 = "9b7f744026098022e17cccffd4243b8a5c52ac5e";
+async function banTruocFr1() {
+  const { execFileSync } = await import("node:child_process");
+  const ma = execFileSync("git", ["show", `${SHA_TRUOC_FR1}:scripts/lib/freshness.mjs`], { cwd: HERE, encoding: "utf8" });
+  assert.ok(!ma.includes("stg_s10_stock"), "bản làm thước đã nhắc stg_s10_stock — không phải bản trước FR1");
+  const f = path.join(SCRATCH, "freshness-truoc-fr1.mjs");
+  writeFileSync(f, ma);
+  return import(pathToFileURL(f).href);
+}
+/** Đọc độ tươi của từng bản trên lược đồ cấy từ `f`, trong giao dịch ROLLBACK. */
+async function fr1Of(f, ban = HAI_BAN) {
+  const schema = `freshness_fr1_${process.pid}_${++seq}`;
+  await client.query("BEGIN");
+  try {
+    await seed(client, schema, f);
+    await client.query(`SET LOCAL search_path TO "${schema}"`);
+    const out = {};
+    for (const [ten, mod] of ban) out[ten] = await mod.readFreshness(client, { now: NOW });
+    return out;
+  } finally {
+    await client.query("ROLLBACK");
+  }
+}
+/** Mẫu S10 dựng lại từ đầu, nguồn khác giữ nguyên «tươi». `thu`: [giờ trước, có căn?, có tên dự án?] của từng bản thu S10. */
+function fr1Fixture(thu, { stg } = {}) {
+  const f = baseFixture();
+  f.snapshots = f.snapshots.filter((s) => s.source !== IDS.S10[0]);
+  f.s10 = [];
+  f.s10DuAn = [];
+  thu.forEach(([h, can, ten], i) => {
+    const id = `vn__s10__fr1_${i}`;
+    f.snapshots.push({ id, city: "vn", source: IDS.S10[0], at: ago(h) });
+    if (can) f.s10.push({ id: String(9100 + i), snap: id });
+    if (ten) f.s10DuAn.push({ id: "1", snap: id });
+  });
+  if (stg) f.registry.find((r) => r.code === "S10").stg = stg;
+  return f;
+}
+const hangS10 = (rows) => rows.filter((r) => r.code === "S10").map((r) => [r.city, r.ageHours, r.status]);
+/** Chạy bảng ô viết trước [tên ô, mẫu, hàng S10 mong đợi]; mỗi chỗ lệch một dòng «<bản> <ô>: S10 …». */
+async function fr1Loi(o, ban = HAI_BAN) {
+  const out = [];
+  for (const [ten, f, mong] of o) {
+    for (const [b, rows] of Object.entries(await fr1Of(f, ban))) {
+      const co = JSON.stringify(hangS10(rows));
+      if (co !== JSON.stringify(mong)) out.push(`${b} ${ten}: S10 ${co}`);
+    }
+  }
+  return out;
+}
+
+const FR1_AC1 = () => [
+  ["ô 193", fr1Fixture([[193, true], [1, false]]), [["vn", 193, "stale"]]],
+  ["ô 168", fr1Fixture([[168, true], [1, false]]), [["vn", 168, "fresh"]]],
+];
+test("FR1-AC-1 lượt 0 căn không làm mới tuổi: 193 giờ stale, 168 giờ fresh — CLI và app", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi(FR1_AC1()), []);
+  for (const [ten, rows] of Object.entries(await fr1Of(FR1_AC1()[0][1])))
+    assert.equal(moTa(one(rows, "S10", "vn")), "S10/vn: quá hạn — 193 giờ (SLO 192 giờ)", ten);
+});
+test("chiều đỏ FR1-AC-1: bản trước vòng ra fresh 1 giờ ở cả hai ô", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi(FR1_AC1(), [["truoc", await banTruocFr1()]]),
+    ['truoc ô 193: S10 [["vn",1,"fresh"]]', 'truoc ô 168: S10 [["vn",1,"fresh"]]']);
+});
+
+/** Dòng gọi tên mã trong stderr của lệnh thật (dòng thước khác không mở đầu bằng mã). */
+const dongMa = (stderr) => stderr.split("\n").filter((l) => /^S\d{2}\b/.test(l));
+const KHONG_CLOUD_SYNC = { CLOUD_SYNC_LOG: path.join(NHIP_RONG, "khong-co.log") };
+test("FR1-AC-2 bản thu mới, bảng căn rỗng: S10 none, lệnh thoát 1", async (t) => {
+  if (needDb(t)) return;
+  const f = fr1Fixture([[1, false]]);
+  assert.deepEqual(await fr1Loi([["rỗng", f, [[null, null, "none"]]]]), []);
+  await withSchema(f, async (schema) => {
+    const chu = await cli(schema, [], KHONG_CLOUD_SYNC);
+    assert.deepEqual([chu.code, dongMa(chu.stderr)], [1, ["S10: chưa có dữ liệu ở bảng nạp của nguồn"]], chu.stderr);
+    const js = await cli(schema, ["--json"], KHONG_CLOUD_SYNC);
+    assert.deepEqual([js.code, hangS10(JSON.parse(js.stdout))], [1, [[null, null, "none"]]]);
+  });
+});
+test("đối chứng FR1-AC-2: thêm một dòng căn thì cùng lệnh thoát 0", async (t) => {
+  if (needDb(t)) return;
+  await withSchema(fr1Fixture([[1, true]]), async (schema) => {
+    const chu = await cli(schema, [], KHONG_CLOUD_SYNC);
+    assert.deepEqual([chu.code, dongMa(chu.stderr)], [0, []], chu.stderr);
+  });
+});
+test("chiều đỏ FR1-AC-2: bản trước vòng ra S10 fresh trên cùng dữ liệu", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi([["rỗng", fr1Fixture([[1, false]]), [[null, null, "none"]]]], [["truoc", await banTruocFr1()]]),
+    ['truoc rỗng: S10 [["vn",1,"fresh"]]']);
+});
+
+/** Hai bảng nạp của S10 đọc từ chính tệp migration 122 — sổ mẫu khai đúng như máy thu. */
+function stgS10Cua122() {
+  const m = doc122().match(/\('S10', '\{([^}]+)\}'::text\[\]\)/);
+  assert.ok(m, "không thấy dòng stg_tables của S10 trong migration 122");
+  return m[1].split(",");
+}
+const FR1_AC3 = () => {
+  const stg = stgS10Cua122();
+  assert.deepEqual(stg, ["stg_s10_project", "stg_s10_stock"], "migration 122 khai S10 khác hai bảng đã biết");
+  return [
+    ["chỉ tên", fr1Fixture([[1, false, true]], { stg }), [[null, null, "none"]]],
+    ["chỉ tên + cũ có căn", fr1Fixture([[193, true, true], [1, false, true]], { stg }), [["vn", 193, "stale"]]],
+  ];
+};
+test("FR1-AC-3 bản thu chỉ có tên dự án không tính: none, và stale 193 giờ khi có bản thu cũ có căn — CLI và app", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi(FR1_AC3()), []);
+});
+test("chiều đỏ FR1-AC-3: bản phá bỏ câu riêng của S10 để đo theo stg_tables thì S10 ra fresh", async (t) => {
+  if (needDb(t)) return;
+  const pha = await napBanPha("s10-theo-so", /\n  S10: \{\n[\s\S]*?\n  \},/, "");
+  assert.ok(!("S10" in pha.PROBES), "bản phá phải mất câu riêng của S10");
+  assert.deepEqual(await fr1Loi(FR1_AC3(), [["CLI", pha]]),
+    ['CLI chỉ tên: S10 [["vn",1,"fresh"]]', 'CLI chỉ tên + cũ có căn: S10 [["vn",1,"fresh"]]']);
+});
+
+// Tên ống S10 mà bộ nạp thật nhận (ALLOWLIST của import-airbnb.mjs) — cùng lẽ với S06_PIPE.
+const S10_PIPE = "s10-bang-hang";
+/** Bản thu S10 đúng DATA-CONTRACT cho bộ nạp thật: một dự án có tên, `coCan` = trang trả về có một dòng căn hay không. */
+function s10Snapshot(ts, { finishedAt, coCan }) {
+  const name = `vn__${S10_PIPE}__${ts}`;
+  const dir = path.join(SCRATCH, name);
+  mkdirSync(dir, { recursive: true });
+  const items = [{
+    source: S10_PIPE, sourceId: "p1-bt177", kind: "stock_table", fetchedAt: finishedAt,
+    payload: { html: coCan ? '<tr class="p_row"><td data-url="/x?stock_id=9201">A-01</td></tr>' : "", cond: {} },
+    meta: { request: { project_id: "1", block_type: "177", price_max: "999", area_max: "999" }, duAn: "Dự án thử", projectLabel: "Dự án thử" },
+  }];
+  const gz = gzipSync(Buffer.from(JSON.stringify(items)));
+  writeFileSync(path.join(dir, "items-0001.json.gz"), gz);
+  writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({
+    schemaVersion: 11, snapshotId: name, city: "vn", source: S10_PIPE, finishedAt,
+    files: [{ name: "items-0001.json.gz", sha256: createHash("sha256").update(gz).digest("hex") }],
+  }));
+  return { name, dir };
+}
+/** Chạy bộ nạp THẬT pipeline/import-airbnb.mjs với search_path trỏ schema tạm. */
+function importS10(schema, dir) {
+  const u = new URL(DB_URL);
+  u.searchParams.set("options", `-c search_path=${schema}`);
+  return new Promise((resolve) => {
+    const c = spawn(process.execPath, [path.join(PIPE, "import-airbnb.mjs"), dir], { cwd: PIPE, env: { ...process.env, DATABASE_URL: u.toString() } });
+    let ra = "";
+    c.stdout.on("data", (d) => { ra += d; });
+    c.stderr.on("data", (d) => { ra += d; });
+    c.on("close", (code) => resolve({ code, ra }));
+  });
+}
+test("FR1-AC-3 qua bộ nạp thật: bản thu có tên dự án và 0 căn thì none, thêm bản thu có căn thì fresh", async (t) => {
+  if (needDb(t)) return;
+  const rong = s10Snapshot("2026-10-23T110000", { finishedAt: ago(1), coCan: false });
+  const co = s10Snapshot("2026-10-23T100000", { finishedAt: ago(2), coCan: true });
+  const f = fr1Fixture([], { stg: stgS10Cua122() });
+  f.registry.find((r) => r.code === "S10").ids = [S10_PIPE];
+  await withSchema(f, async (schema) => {
+    const dem = async (id) => Object.fromEntries(await Promise.all(["airbnb_snapshots", "stg_s10_project", "stg_s10_stock"].map(async (b) =>
+      [b, (await client.query(`SELECT count(*)::int AS n FROM "${schema}".${b} WHERE snapshot_id = $1`, [id])).rows[0].n])));
+    const doHaiBan = async () => {
+      await client.query(`SET search_path TO "${schema}"`);
+      try {
+        const out = [];
+        for (const [ten, mod] of HAI_BAN) out.push([ten, hangS10(await mod.readFreshness(client, { now: NOW }))]);
+        return out;
+      } finally { await client.query("RESET search_path"); }
+    };
+    const a = await importS10(schema, rong.dir);
+    assert.equal(a.code, 0, a.ra.slice(0, 800));
+    assert.deepEqual(await dem(rong.name), { airbnb_snapshots: 1, stg_s10_project: 1, stg_s10_stock: 0 }, "bộ nạp ghi bản thu 0 căn khác điều ca này giả định");
+    assert.deepEqual(await doHaiBan(), HAI_BAN.map(([ten]) => [ten, [[null, null, "none"]]]));
+    const b = await importS10(schema, co.dir);
+    assert.equal(b.code, 0, b.ra.slice(0, 800));
+    assert.equal((await dem(co.name)).stg_s10_stock, 1, b.ra.slice(0, 800));
+    assert.deepEqual(await doHaiBan(), HAI_BAN.map(([ten]) => [ten, [["vn", 2, "fresh"]]]));
+  });
+});
+
+test("FR1-AC-4 một lượt có dự án 0 căn và dự án có căn: fresh 2 giờ", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi([["trộn", fr1Fixture([[2, true, true], [1, false, true]]), [["vn", 2, "fresh"]]]]), []);
+});
+/** Bản thu 193 giờ, dòng căn nạp lại đúng lúc đo (loaded_at = NOW). */
+const FR1_NAP_LAI = () => {
+  const f = fr1Fixture([[193, true]]);
+  f.s10[0].nap = NOW.toISOString();
+  return [["nạp lại", f, [["vn", 193, "stale"]]]];
+};
+test("FR1-AC-4 nạp lại hôm nay bản thu 193 giờ vẫn stale", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1Loi(FR1_NAP_LAI()), []);
+});
+test("chiều đỏ FR1-AC-4: bản phá lấy max(loaded_at) thì ca nạp lại ra fresh", async (t) => {
+  if (needDb(t)) return;
+  const pha = await napBanPha("s10-gio-nap", "max(s.collected_at) AS last\n          FROM stg_s10_stock k", "max(k.loaded_at) AS last\n          FROM stg_s10_stock k");
+  assert.deepEqual(await fr1Loi(FR1_NAP_LAI(), [["CLI", pha]]), ['CLI nạp lại: S10 [["vn",0,"fresh"]]']);
+});
+
+/** Mẫu đủ mã đang đo, S05 và S11 bật lại, S10 có thêm bản thu 0 căn (nên riêng S10 phải khác bản trước). Trả mã đã so và mã lệch. */
+async function fr1NguonKhac(ban) {
+  const f = nkFixture();
+  f.snapshots.push({ id: "vn__s10__0can", city: "vn", source: IDS.S10[0], at: ago(1) });
+  let active = [];
+  const kq = await nkOf(f, {
+    ban: [["truoc", await banTruocFr1()], ...ban],
+    sua: async (q) => {
+      await q("UPDATE source_registry SET status = 'active' WHERE code IN ('S05','S11')");
+      active = (await q("SELECT code FROM source_registry WHERE status = 'active' ORDER BY code")).rows.map((r) => r.code);
+    },
+  });
+  const cua = (rows, ma) => JSON.stringify(rows.filter((r) => r.code === ma));
+  const daSo = [...new Set(kq.truoc.map((r) => r.code))].filter((c) => c !== "S10").sort();
+  const lech = [];
+  for (const [ten] of ban) {
+    assert.notEqual(cua(kq[ten], "S10"), cua(kq.truoc, "S10"), `${ten}: mẫu không làm S10 khác bản trước — phép so không có gì để thấy`);
+    for (const ma of daSo) if (cua(kq[ten], ma) !== cua(kq.truoc, ma)) lech.push(`${ten} ${ma}`);
+    if (kq[ten].length !== kq.truoc.length) lech.push(`${ten} số hàng`);
+  }
+  return { active, daSo, lech };
+}
+test("FR1-AC-5 mọi mã trừ S10 trùng bản trước vòng từng hàng", async (t) => {
+  if (needDb(t)) return;
+  const { active, daSo, lech } = await fr1NguonKhac(HAI_BAN);
+  t.diagnostic(`mã đã so: ${daSo.join(", ")}`);
+  assert.deepEqual(daSo, active.filter((c) => c !== "S10"));
+  for (const ma of ["S05", "S11"]) assert.ok(daSo.includes(ma), `${ma} phải nằm trong tập đã so`);
+  assert.deepEqual(lech, []);
+});
+test("chiều đỏ FR1-AC-5: bản phá đổi câu đo S11 theo S10 thì ca nêu S11", async (t) => {
+  if (needDb(t)) return;
+  const pha = await napBanPha("s11-theo-s10", "S11: {\n    sql: `SELECT city, max(collected_at) AS last FROM airbnb_snapshots",
+    "S11: {\n    sql: `SELECT city, max(collected_at) AS last FROM stg_s10_stock JOIN airbnb_snapshots USING (snapshot_id)");
+  assert.deepEqual((await fr1NguonKhac([["CLI", pha]])).lech, ["CLI S11"]);
+});
+test("FR1-AC-5 dữ liệu thật: mã khác trùng bản trước vòng, tuổi S10 bằng số tính độc lập", async (t) => {
+  if (needDb(t)) return;
+  // Số độc lập: lấy hai bảng rồi tính trong JS — không dùng câu đo.
+  const so = (await client.query("SELECT status, source_ids, cadence_hours, measured_markets FROM public.source_registry WHERE code = 'S10'")).rows[0];
+  const thu = (await client.query("SELECT snapshot_id, city, source, collected_at FROM public.airbnb_snapshots")).rows;
+  const coCan = new Set((await client.query("SELECT DISTINCT snapshot_id FROM public.stg_s10_stock")).rows.map((r) => r.snapshot_id));
+  const cuoi = {};
+  for (const r of thu) {
+    if (!so?.source_ids.includes(r.source) || !coCan.has(r.snapshot_id)) continue;
+    const city = r.city.replace(/^vn-(?=.)/, "");
+    if (so.measured_markets && !so.measured_markets.includes(city)) continue;
+    if (!cuoi[city] || r.collected_at > cuoi[city]) cuoi[city] = r.collected_at;
+  }
+  if (Object.keys(cuoi).length === 0) return t.skip("FR1-AC-5: DB không có bản thu S10 có căn");
+  assert.equal(so.status, "active", "S10 trong sổ phải đang đo");
+  const now = new Date();
+  const mong = Object.entries(cuoi).sort(([a], [b]) => a.localeCompare(b)).map(([city, at]) => {
+    const h = Math.floor((now.getTime() - at.getTime()) / 3.6e6);
+    return [city, h, h <= so.cadence_hours ? "fresh" : "stale"];
+  });
+  const khac = (rows) => rows.filter((r) => r.code !== "S10");
+  const truoc = khac(await (await banTruocFr1()).readFreshness(client, { now }));
+  assert.ok(truoc.length >= 3, "dữ liệu thật phải có hàng của mã khác để so");
+  for (const [ten, mod] of HAI_BAN) {
+    const rows = await mod.readFreshness(client, { now });
+    assert.deepEqual(khac(rows), truoc, `${ten}: mã khác lệch bản trước vòng`);
+    assert.deepEqual(hangS10(rows), mong, `${ten}: tuổi S10 lệch số tính độc lập`);
+  }
+  t.diagnostic(`S10 thật: ${JSON.stringify(mong)} · ${coCan.size} bản thu có căn · ${truoc.length} hàng mã khác`);
+});
+
+// Ba trạng thái viết trước: [ô, bản thu S10, hàng S10, chữ tóm tắt /ops] — mẫu có 8 mã đang đo, bảy mã kia tươi.
+const FR1_BA = [
+  ["có căn mới", [[2, true]], [["vn", 2, "fresh"]], "8/8 nguồn đạt SLO"],
+  ["có căn quá hạn, lượt 0 căn mới", [[193, true], [1, false]], [["vn", 193, "stale"]], "7/8 nguồn đạt SLO"],
+  ["chưa từng có căn", [[1, false]], [[null, null, "none"]], "7/8 nguồn đạt SLO"],
+];
+/** Chỗ lệch giữa CLI và bản app ở ba trạng thái, kèm chữ tóm tắt của bản app. */
+async function fr1BaTrangThai(banApp) {
+  const out = [];
+  for (const [o, thu, mong, chu] of FR1_BA) {
+    const kq = await fr1Of(fr1Fixture(thu), [["CLI", { readFreshness }], ["app", banApp]]);
+    if (JSON.stringify(hangS10(kq.CLI)) !== JSON.stringify(mong)) out.push(`CLI ${o}: S10 ${JSON.stringify(hangS10(kq.CLI))}`);
+    const s = (rows) => JSON.stringify(rows.filter((r) => r.code === "S10"));
+    if (s(kq.app) !== s(kq.CLI)) out.push(`app ${o}: S10 lệch CLI`);
+    const co = banApp.sloSummaryText(banApp.summarizeFreshness(kq.app));
+    if (co !== chu) out.push(`app ${o}: tóm tắt «${co}»`);
+  }
+  return out;
+}
+test("FR1-AC-6 ba trạng thái S10: CLI và app cùng hàng, tóm tắt /ops đếm S10 đạt đúng ở trạng thái đầu", async (t) => {
+  if (needDb(t)) return;
+  assert.deepEqual(await fr1BaTrangThai(appFresh), []);
+});
+test("chiều đỏ FR1-AC-6: bản app giữ câu đo cũ thì ca nêu S10", async (t) => {
+  if (needDb(t)) return;
+  const goc = readFileSync(path.join(HERE, "..", "app", "src", "lib", "freshness.ts"), "utf8");
+  const pha = goc.replace("SELECT s.city, max(s.collected_at) AS last\n          FROM stg_s10_stock k JOIN airbnb_snapshots s USING (snapshot_id)\n          WHERE s.source = ANY($1) GROUP BY s.city",
+    "SELECT city, max(collected_at) AS last FROM airbnb_snapshots\n          WHERE source = ANY($1) GROUP BY city");
+  assert.notEqual(pha, goc, "khuôn đột biến không khớp bản app");
+  const f = path.join(SCRATCH, "freshness-fr1-app-cu.ts");
+  writeFileSync(f, pha);
+  assert.deepEqual(await fr1BaTrangThai(await import(pathToFileURL(f).href)), [
+    "app có căn quá hạn, lượt 0 căn mới: S10 lệch CLI", "app có căn quá hạn, lượt 0 căn mới: tóm tắt «8/8 nguồn đạt SLO»",
+    "app chưa từng có căn: S10 lệch CLI", "app chưa từng có căn: tóm tắt «8/8 nguồn đạt SLO»",
+  ]);
 });
