@@ -212,7 +212,6 @@ async function luotDotBien(bangLuat, khoa) {
 for (const [ten, bangLuat, khoa, thongDiep] of [
   ["bỏ LOCAL_ONLY_ROWS.party_contacts", LOCAL_ONLY_ROWS, "party_contacts", "NG5-AC-2 chat_profile lọt payload"],
   ["bỏ LOCAL_ONLY_ROWS.party_aliases", LOCAL_ONLY_ROWS, "party_aliases", "NG5-AC-2 mã tài khoản S03 lọt payload"],
-  ["bỏ CLOUD_ALLOW.party_roles", CLOUD_ALLOW, "party_roles", "NG5-AC-2 run_id lọt payload"],
 ]) {
   test(`NG5-AC-2/chieu-do: ${ten} → «${thongDiep}»`, coDb, async () => {
     const r = await luotDotBien(bangLuat, khoa);
@@ -221,6 +220,21 @@ for (const [ten, bangLuat, khoa, thongDiep] of [
     assert.ok(loi.includes(thongDiep), `NG5-AC-2 chiều đỏ «${ten}» không ra thông điệp ghim; ra: ${loi.join("; ") || "(không lỗi)"}`);
   });
 }
+
+test("NG5-AC-2/chieu-do: bỏ CLOUD_ALLOW.party_roles → bộ soát dừng nêu run_id chưa khai; khai cả ở đó thì «NG5-AC-2 run_id lọt payload»", coDb, async () => {
+  const chan = await luotDotBien(CLOUD_ALLOW, "party_roles");
+  assert.equal(chan.loi?.phase, "scan", "NG5-AC-2 cột chưa khai phải dừng ở pha scan");
+  assert.match(chan.loi.message, /party_roles\.run_id chưa khai/, "NG5-AC-2 thông điệp phải nêu run_id chưa khai");
+  assert.equal((chan.theoBang.get("party_roles") ?? []).length, 0, "NG5-AC-2 dừng thì 0 dòng vai được nạp");
+  COT_SOAT_NGUOI.party_roles.cot.push("run_id");
+  try {
+    const r = await luotDotBien(CLOUD_ALLOW, "party_roles");
+    toiTrao(r);
+    assert.ok(kiemPayload(r.theoBang).includes("NG5-AC-2 run_id lọt payload"), "NG5-AC-2 phép soát payload không thấy run_id");
+  } finally {
+    COT_SOAT_NGUOI.party_roles.cot.pop();
+  }
+});
 
 test("NG5-AC-2/bo-qua-cloud: cloud chưa có sáu bảng Người → sáu dòng nêu tệp DDL, sale_offers vẫn nạp", coDb, async () => {
   const r = await chayLuot(await phuNguoi(), { vang: [...BANG_NGUOI] });
