@@ -4,6 +4,7 @@ import type { Context } from "hono";
 import { pool } from "../db/client.js";
 import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
 import { BANG_PROPERTIES } from "../contract/ban-chieu.js";
+import { SQL_DU_AN_GAN_NHAT, SQL_TOA_CUA_DU_AN } from "../lib/du-an-gan-nhat.js";
 
 /**
  * GET /v1/properties… — Property (danh bạ nhà): toà và căn của danh bạ vật thể (ADR-0016), PB6.
@@ -116,17 +117,16 @@ export async function laMaNguon(gtri: string[], kemNut: string[] = []): Promise<
 async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   const ra = new Map<string, Json>();
   if (keys.length === 0) return ra;
-  const [toa, dem, tinQ] = await Promise.all([
+  const [toa, duAnQ, dem, tinQ] = await Promise.all([
     pool.query(
-      `SELECT b.building_key, b.universal_property_id AS upi, b.building_name, b.catalog_tier, b.iso_region,
-              n.id AS n_id, n.node_type, n.name AS n_name, n.area_ids,
-              p.id AS p_id, p.node_type AS p_type, p.name AS p_name
+      `SELECT b.building_key, b.universal_property_id AS upi, b.building_name, b.catalog_tier, b.iso_region, n.area_ids
          FROM registry_buildings b
          JOIN asset_nodes n ON n.id = b.region_node_id
-         LEFT JOIN asset_nodes p ON p.id = n.parent_id
         WHERE b.building_key = ANY($1)`,
       [keys],
     ),
+    // PB42: dự án và phân khu theo luật «dự án gần toà nhất» (L11) — một chỗ viết ở lib/du-an-gan-nhat.ts.
+    pool.query(SQL_DU_AN_GAN_NHAT, [keys]),
     pool.query(
       `SELECT building_key, count(*)::int AS n FROM registry_units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
       [keys],
@@ -137,6 +137,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
     ),
   ]);
   const demCua = new Map(dem.rows.map((r) => [String(r.building_key), Number(r.n)]));
+  const duAnCua = new Map(duAnQ.rows.map((r) => [String(r.building_key), r]));
   const tin = new Map(tinQ.rows.map((r) => [String(r.building_key), Number(r.n)]));
 
   // Phường: nút toà nằm trong đúng một phường thì lấy tên phường.
@@ -154,14 +155,10 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   for (const r of toa.rows) {
     const k = String(r.building_key);
     const buildingName = r.building_name == null ? null : String(r.building_name);
-    // Dự án / phân khu theo ADR-0013 §2: dự án → SubdivisionName, phân khu → ComplexName.
-    let du_an: { id: number; name: string } | null = null;
-    let complexName: string | null = null;
-    if (r.node_type === "project") du_an = { id: Number(r.n_id), name: String(r.n_name) };
-    if (r.node_type === "subzone") {
-      complexName = String(r.n_name);
-      if (r.p_type === "project") du_an = { id: Number(r.p_id), name: String(r.p_name) };
-    }
+    // Dự án / phân khu theo ADR-0013 §2 và L11: dự án gần toà nhất → SubdivisionName, phân khu hay cụm gần toà nhất → ComplexName.
+    const g = duAnCua.get(k);
+    const du_an = g?.du_an_id != null ? { id: Number(g.du_an_id), name: String(g.du_an_ten) } : null;
+    const complexName = g?.complex_name != null ? String(g.complex_name) : null;
     const phuong = (Array.isArray(r.area_ids) ? (r.area_ids as string[]) : []).filter((a) => tenPhuong.has(a));
     ra.set(k, {
       universalPropertyId: String(r.upi),
@@ -176,7 +173,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
       catalogTier: String(r.catalog_tier),
       unitCount: demCua.get(k) ?? 0,
       activeListingCount: tin.get(k) ?? 0,
-      _nut: { type: r.node_type, du_an },
+      _nut: { du_an },
     });
   }
   for (const v of ra.values()) {
@@ -241,14 +238,9 @@ export async function duAnTheo(vao: string): Promise<{ id: number } | "mo-ho" | 
   return khop[0] ? { id: Number(khop[0].id) } : null;
 }
 
-/** building_key của một dự án trong bản chiếu (nút hiệu lực là dự án hoặc phân khu con trực tiếp). */
+/** building_key của một dự án trong bản chiếu: toà có dự án gần nhất là nó (PB42, L11) — toà của dự án con không thuộc dự án cha. */
 export async function toaCuaDuAn(duAnId: number): Promise<string[]> {
-  const { rows } = await pool.query(
-    `SELECT b.building_key FROM registry_buildings b JOIN asset_nodes n ON n.id = b.region_node_id
-      WHERE n.id = $1 OR (n.node_type = 'subzone' AND n.parent_id = $1)
-      ORDER BY b.building_key`,
-    [duAnId],
-  );
+  const { rows } = await pool.query(SQL_TOA_CUA_DU_AN, [duAnId]);
   return rows.map((r) => String(r.building_key));
 }
 
