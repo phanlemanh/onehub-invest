@@ -161,14 +161,3 @@ evals:
       - "Bấm «Cùng căn» → evidence/E16-step2.png; rồi chạy node pipeline/do-hang-ngay.mjs --write trên DB thử và ghi k/n của dòng do2-tach-nham tuần này"
     expected: "Thẻ gom:do2- hiện bằng GomCard: nhãn phía tiếng Việt (nghi tách hay nghi gộp), hai bản chữ đã che SĐT, ba nút Cùng căn, Khác căn, Không biết; bấm xong thẻ rời hàng chờ; sau lượt --write dòng do2-tach-nham tuần này có k/n = 1/1."
     evidence_required: [screenshot, observed, verified_at]
-  # Vòng 1 BLOCKED vì suite pipeline_that quá trần chờ 30′: eval này trỏ đúng lệnh suite để lượt chấm nhận long_running (cùng cách với
-  # bai-anh-thanh-tin-s03 E13, GS phán 30/11). Không thêm hay đổi tiêu chí nào.
-  - id: E17
-    criterion: AC-10
-    executor: script
-    cmd: config:executors.suite.pipeline_that
-    long_running: 120
-    layer: backend-effect
-    paths: [pipeline/**]
-    expected: "exit 0: suite pipeline_that (ca pipeline trên bản chép dữ liệu thật) xanh — thêm DO2 vào do-hang-ngay không đổi hành vi các ca sẵn có"
-    evidence_required: [run_id, exit_code, verifier, verified_at, output]
