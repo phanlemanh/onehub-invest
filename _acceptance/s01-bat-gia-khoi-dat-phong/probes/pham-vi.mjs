@@ -61,13 +61,21 @@ const doi = [
     ...git("ls-files", "--others", "--exclude-standard").split("\n"),
   ]),
 ].filter(Boolean);
+// Hai tệp do lúc chấm sinh ra (sổ chạy, báo cáo bằng chứng) có mặt hay không tùy thời điểm chạy phép đo — không kể.
+const VAT_CHAM = new RegExp(`^_acceptance/${SLUG}/(?:run-log\\.jsonl|evidence-report\\.md)$`, "u");
+let vatCham = 0;
 for (const f of doi) {
+  if (VAT_CHAM.test(f)) {
+    vatCham++;
+    continue;
+  }
   if (hopLe(f)) console.log(`ok ${f}`);
   else {
     console.log(`NGOAI PHAM VI ${f.replaceAll(TEN, "S01")}`);
     loi++;
   }
 }
+console.log(`vật hồ sơ do lúc chấm sinh ra (run-log.jsonl, evidence-report.md): ${vatCham} tệp có mặt, không kể`);
 for (const f of [BO_THU, TEP_TEST, ...FIXTURE, "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md"]) {
   if (!doi.includes(f)) {
     console.log(`THIẾU TỆP ĐỔI ${f.replaceAll(TEN, "S01")}`);
