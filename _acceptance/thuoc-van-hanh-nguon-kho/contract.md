@@ -5,7 +5,7 @@ slug: thuoc-van-hanh-nguon-kho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, api]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-20T15:57:29Z
 design_doc: docs/superpowers/specs/2026-12-20-thuoc-van-hanh-nguon-kho-design.md
@@ -97,3 +97,20 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `NK
 - Ngoài-22 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu thẻ nêu thiếu hoặc sai tên bảng nhưng đúng nguồn, người vận hành có thể nhận lý do chưa đủ chính xác. — `_acceptance/thuoc-van-hanh-nguon-kho/probes/may-thu.mjs`
 - Năm mục máy định tuyến ở trên đã hết ở bản trình ký: Ngoài-1, Ngoài-11, Ngoài-13 (chữ thẻ cũ — `card-plain.json` và `card.html` đã dựng lại sau lượt chấm 5) và
   Ngoài-18, Ngoài-19 (báo cáo ngày đếm `kho-luot-thu` vào Q1 — commit e3a94ad4b đã bỏ dòng ấy khỏi Q1).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: Thẻ người ký mở ra đọc còn nói lần thu 0 dòng không báo đỏ, trong khi hệ thống đã báo đỏ. Người ký có thể quyết định dựa trên thông tin cũ.
+  - Ngoài-2: Bộ kiểm thử để lại vài nguồn giả trong DB thử, có thể làm một số bài kiểm thử khác của Ops lúc xanh lúc đỏ. Người dùng thật không bị ảnh hưởng.
+  - Ngoài-5: Phép thử trên bản chép dữ liệu thật báo cảnh báo lần thu 0 dòng bật ở cả bốn nguồn, nhưng với S09 và S16 thật có thể không bật. Kết quả nghiệm thu tỏ ra chắc hơn thực tế.
+  - Ngoài-6: Phép thử không kiểm thẻ có nêu đúng tên bảng thiếu hay không. Hiện không nguồn nào thiếu bảng nên chưa gây hại.
+  - Ngoài-7: Kiểm thử đảm bảo báo cáo ngày không đếm kiểm nguồn kho vào số đỏ chỉ đọc chữ trong mã, nên sau này có thể lệch mà không bị bắt.
+  - Ngoài-9: Lần thu thiếu giờ ghi chưa được kiểm đúng như tên ca tuyên, nên thứ tự có thể sai ở ca hiếm mà không bị bắt.
+  - Ngoài-11: Thẻ đưa cho người ký còn nói một điểm hở đã được sửa, và không nhắc hai giới hạn đang có. Người ký có thể quyết định dựa trên mô tả sai về sản phẩm.
+  - Ngoài-13: Câu mở đầu thẻ ký vẫn nói lần thu 0 dòng không báo đỏ trong khi sản phẩm đã báo đỏ. Thẻ cũng không nói hai nguồn vẫn không nhận ra lần thu rỗng.
+  - Ngoài-14: Bản đo nói cả bốn nguồn kho đều báo đỏ khi một lần thu nạp 0 dòng, nhưng với hai nguồn thật thì cảnh báo này sẽ không bật. Người vận hành có thể tin là đã được cảnh báo trong khi thật ra không.
+  - Ngoài-15: Phép kiểm việc báo cáo ngày không đếm nguồn kho đỏ chỉ đọc chữ trong mã chứ không đo số báo cáo thật. Sửa sai cách đếm có thể vẫn qua phép kiểm.
+  - Ngoài-17: Nếu bước đo nguồn kho hỏng nhiều ngày mà công việc vẫn chạy xanh, trang Thu thập vẫn hiện thẻ «Đạt» xanh của những ngày trước; người xem chỉ thấy dòng giờ đo nhỏ để nhận ra.
+  - Ngoài-18: Báo cáo ngày sẽ đếm thêm cảnh báo kho co rút vào chỉ số kiểm dữ liệu đỏ, nên chỉ số này khó về 0 dù không có lỗi chất lượng mới.
+  - Ngoài-19: Mỗi ngày báo cáo sẽ lại tính nguồn kho đang co rút là một dòng kiểm đỏ, làm điều phối nhận việc lặp dù không có sự cố mới.
+  - Ngoài-20: Phép kiểm xác nhận không ai sửa đường đồng bộ lên cloud có thể báo sạch sai khi nhánh đã trùng nhánh gốc; người dùng không thấy ảnh hưởng trực tiếp.
+  - Ngoài-21: Ca lần thu thiếu giờ chưa được kiểm chặt, nên nếu sai thì thẻ có thể hiện giờ thu trống hoặc xếp lần thu lệch mà không ai biết sớm.
+  - Ngoài-22: Nếu thẻ nêu thiếu hoặc sai tên bảng nhưng đúng nguồn, người vận hành có thể nhận lý do chưa đủ chính xác.
