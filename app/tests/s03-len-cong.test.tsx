@@ -39,7 +39,8 @@ async function withTx<T>(fn: (c: pg.Client, ca: Ca) => Promise<T>): Promise<T> {
     const { rows: [{ ward }] } = await c.query(
       "SELECT id AS ward FROM areas WHERE parent_id = $1 AND region_type = 'submarket' ORDER BY id LIMIT 1", [THI_TRUONG])
     const ca = await gieo(c, ward)
-    await c.query(`CREATE TEMP VIEW sale_offers AS SELECT * FROM public.sale_offers WHERE offer_id LIKE '${TAG}%'`)
+    // Lọc theo khoá chính, không LIKE: ca giữ khoá 33033 tới ROLLBACK, câu đọc chậm ở đây là hàng chờ của ca khác.
+    await c.query(`CREATE TEMP VIEW sale_offers AS SELECT * FROM public.sale_offers WHERE offer_id IN ('${ca.s03}', '${ca.s06}')`)
     ;(pool as unknown as { query: unknown }).query = c.query.bind(c)
     return await fn(c, ca)
   } finally {
