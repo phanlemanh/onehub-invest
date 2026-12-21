@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-import { buocNguonKho, TEN_KIEM } from "../lib/nguon-kho.mjs";
+import { buocNguonKho, tinhNguonKho, TEN_KIEM } from "../lib/nguon-kho.mjs";
 import { ngayVn } from "../lib/do-hang-ngay.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -125,9 +125,12 @@ test("NK2-AC-2 ba lần thu trên hai bảng: lần gần, lần trước, biế
     const thuc = { lan_gan: d.lan_gan, lan_truoc_dong: d.lan_truoc.dong, bien_dong: d.bien_dong.dong, tong_dong: d.tong_dong, lan_thu: d.lan_thu };
     assert.deepEqual(thuc, ky, "NK2-AC-2 số trên dòng lệch câu đếm độc lập");
     assert.equal(d.bien_dong.ti_le, Math.round(((k.gan_a + k.gan_b - k.truoc) / k.truoc) * 10000) / 10000, "NK2-AC-2 ti_le");
-    // Chiều đỏ: câu đếm bỏ bảng nk2_t_b lệch tổng — phép so trên bắt được.
-    const { rows: [bo] } = await c.query("SELECT count(*)::int AS n FROM nk2_t_a");
-    assert.notEqual(bo.n, d.tong_dong, "NK2-AC-2 đối chứng: đếm thiếu một bảng phải lệch (khoá tong_dong)");
+    // Chiều đỏ: bên đếm bỏ một bảng (đột biến dem-bo-bang của bước thật) → CHÍNH phép so trên ném, thông điệp nêu khoá lệch.
+    const [dot] = await tinhNguonKho(c, { dotBien: "dem-bo-bang" });
+    const thucDot = { lan_gan: dot.detail.lan_gan, lan_truoc_dong: dot.detail.lan_truoc?.dong, bien_dong: dot.detail.bien_dong?.dong,
+      tong_dong: dot.detail.tong_dong, lan_thu: dot.detail.lan_thu };
+    assert.throws(() => assert.deepEqual(thucDot, ky, "NK2-AC-2 số trên dòng lệch câu đếm độc lập"),
+      (e) => /lệch câu đếm độc lập/.test(e.message) && /tong_dong/.test(e.message), "NK2-AC-2 đối chứng: đếm bỏ một bảng phải làm phép so đỏ nêu tong_dong");
     // Snapshot thiếu giờ: có mặt trong số lần thu, luc null, không thành lần gần.
     // Lần thiếu giờ được đếm (lan_thu 3, dòng của nó vào tong_dong) mà không thành lần gần hay lần trước: cả hai mang giờ
     // của hai snapshot có airbnb_snapshots — xếp nó là mới nhất thì lan_gan.luc thành null và ca này đỏ.
@@ -219,6 +222,9 @@ test("NK2-AC-6 bước lỗi chỉ JOB WARN: mã thoát và dòng do3-* như lư
     AND (checked_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = '${homNay}' ORDER BY 1, 2, 3`)).rows;
   const lanh = job();
   const d1 = await do3();
+  // Mốc dương: lượt lành phải lành thật — DO3 thoát 0 và ghi dòng do3-* — thì phép «bằng lượt lành» mới có nghĩa.
+  assert.equal(lanh.status, 0, `NK2-AC-6 lượt lành phải thoát 0: ${lanh.stderr}`);
+  assert.ok(d1.length > 0, "NK2-AC-6 lượt lành phải có dòng do3-*");
   const loi = job(["--write"], { NK2_DOT_BIEN: "loi" });
   assert.deepEqual([loi.status, await do3()], [lanh.status, d1], "NK2-AC-6 mã thoát và dòng do3-* bằng lượt lành");
   assert.equal((loi.stderr.match(/JOB WARN \[nguon-kho\]/g) ?? []).length, 1, `NK2-AC-6 đúng một dòng JOB WARN: ${loi.stderr}`);

@@ -63,7 +63,10 @@ export function docThe(r: Dong): TheNguonKho {
   const gan = d.lan_gan as Record<string, unknown> | null | undefined
   const truoc = d.lan_truoc as Record<string, unknown> | null | undefined
   const bd = d.bien_dong as Record<string, unknown> | null | undefined
-  const cb = Array.isArray(d.canh_bao) ? (d.canh_bao as Record<string, unknown>[]) : []
+  // Phần tử không phải object (null, chuỗi…) bị bỏ — một cảnh báo hỏng không được làm sập cả khối.
+  const cb = Array.isArray(d.canh_bao)
+    ? (d.canh_bao as unknown[]).filter((c): c is Record<string, unknown> => c !== null && typeof c === "object" && !Array.isArray(c))
+    : []
   return {
     code: r.entity,
     status: (TRANG_THAI.has(r.status) ? r.status : "fail") as TheNguonKho["status"],

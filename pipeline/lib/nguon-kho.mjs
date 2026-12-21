@@ -53,6 +53,9 @@ function soLan(a, b) {
   return a.snapshot_id < b.snapshot_id ? -1 : a.snapshot_id > b.snapshot_id ? 1 : 0;
 }
 
+/** «38.683» — số đếm theo vi-VN (chấm ngăn nghìn), cùng cách hiện của fmtInt trên thẻ. */
+const soDem = (n) => new Intl.NumberFormat("vi-VN").format(n);
+
 /** «5,1» — một chữ số thập phân, dấu phẩy. */
 const phanTram = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
 
@@ -80,7 +83,7 @@ export function tinhThe(nguon, lanThu = [], bangThieu = [], { dotBien } = {}) {
     const nguong = dotBien === "nguong-10" ? 10 : NGUONG_CO_RUT;
     // So bằng số nguyên: gan < truoc × (100 − ngưỡng)/100 ⇔ gan·100 < truoc·(100 − ngưỡng). Đúng 5% không bật.
     if (gan && truoc && gan.dong * 100 < truoc.dong * (100 - nguong)) {
-      canhBao.push({ ma: "co-rut", muc: "do", ly_do: `lần gần nhất ít hơn lần trước ${truoc.dong - gan.dong} dòng (−${phanTram(((truoc.dong - gan.dong) / truoc.dong) * 100)}%)` });
+      canhBao.push({ ma: "co-rut", muc: "do", ly_do: `lần gần nhất ít hơn lần trước ${soDem(truoc.dong - gan.dong)} dòng (−${phanTram(((truoc.dong - gan.dong) / truoc.dong) * 100)}%)` });
     }
   }
   const status = !active ? "skip" : canhBao.some((c) => c.muc === "do") ? "fail" : canhBao.length ? "warn" : "pass";
@@ -120,7 +123,10 @@ export async function tinhNguonKho(client, { dotBien } = {}) {
   const { rows: gioRows } = await client.query(
     "SELECT snapshot_id, collected_at FROM airbnb_snapshots WHERE snapshot_id = ANY ($1::text[])", [[...new Set(dem.map((r) => r.snapshot_id))]]);
   const gio = new Map(gioRows.filter((r) => r.collected_at).map((r) => [r.snapshot_id, new Date(r.collected_at).toISOString()]));
-  const lan = gomLanThu(dem, gio);
+  // Đột biến `dem-bo-bang` (chỉ cho thước AC-2, AC-9): mỗi nguồn bỏ số đếm của bảng nạp xếp cuối — phép so với câu đếm độc lập phải đỏ.
+  const botBang = new Map();
+  if (dotBien === "dem-bo-bang") for (const r of dem) if (!botBang.has(r.code) || r.bang > botBang.get(r.code)) botBang.set(r.code, r.bang);
+  const lan = gomLanThu(dotBien === "dem-bo-bang" ? dem.filter((r) => r.bang !== botBang.get(r.code)) : dem, gio);
   return nguon.map((n) => tinhThe(n, lan.get(n.code) ?? [], thieu.filter((t) => t.code === n.code).map((t) => t.bang), { dotBien }));
 }
 

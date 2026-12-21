@@ -122,7 +122,12 @@ test("NK2-AC-7 máy thu: một thẻ mỗi nguồn họ kho, thứ tự, số, B
   assert.match(doanThe(html, "K91"), /data-canh-bao="co-rut"/)
   assert.match(chu(doanThe(html, "K92")), /đã khai 1 bảng nạp, 0 dòng/, "K92 câu lý do nap-0-dong")
   assert.match(chu(doanThe(html, "K93")), /Cảnh báo.*chưa khai bảng nạp trong sổ nguồn/, "K93 vàng kèm lý do")
-  assert.match(chu(doanThe(html, "K94")), /Không đo.*nguồn draft/, "K94 mờ kèm lý do")
+  assert.match(chu(doanThe(html, "K94")), /Không đo: mã nguồn đang «Chưa thu»/, "K94 mờ kèm lý do bằng nhãn trạng thái mã nguồn")
+  // Trạng thái mã nguồn hiện bằng nhãn CONTEXT.md, không bằng mã enum thô của source_registry.status.
+  for (const ma of ["K91", "K92", "K93", "K94", "K95"]) {
+    const doan = doanThe(html, ma)
+    if (doan) assert.doesNotMatch(chu(doan), /\b(active|draft|paused|completed|retired)\b/, `${ma} không hiện mã trạng thái thô`)
+  }
 
   // Chiều đỏ: xếp ngược (mờ trước đỏ) → kiemThuTu phải ném.
   const nguoc = { ok: true as const, data: { ...kq.data, the: [...kq.data.the].reverse() } }

@@ -12,6 +12,7 @@ import { Frame, FramePanel } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { fmtInt, fmtPct, fmtVnDateTime } from "@/lib/format"
+import { sourceStatusLabel } from "@/lib/source-status-labels"
 import type { NguonKhoKetQua, TheNguonKho } from "@/lib/nguon-kho"
 import { cn } from "@/lib/utils"
 
@@ -41,7 +42,7 @@ function TheKho({ t }: { t: TheNguonKho }) {
     <FramePanel className={cn("flex min-w-0 flex-col gap-3", t.status === "skip" && "text-muted-foreground")} data-nguon-kho-the={t.code} data-status={t.status}>
       <div className="flex min-w-0 items-center gap-2">
         <span className="text-foreground text-sm font-semibold tracking-tight">{t.code}</span>
-        <span className="text-muted-foreground truncate text-xs">{t.trangThaiNguon}</span>
+        <span className="text-muted-foreground truncate text-xs">{sourceStatusLabel(t.trangThaiNguon).label}</span>
         <Badge variant={nhan.variant} className="ms-auto">{nhan.label}</Badge>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
@@ -63,8 +64,8 @@ function TheKho({ t }: { t: TheNguonKho }) {
             </li>
           ))}
         </ul>
-      ) : t.status === "skip" && t.lyDo ? (
-        <p className="text-xs">Không đo: {t.lyDo}</p>
+      ) : t.status === "skip" ? (
+        <p className="text-xs">Không đo: mã nguồn đang «{sourceStatusLabel(t.trangThaiNguon).label}»</p>
       ) : null}
     </FramePanel>
   )

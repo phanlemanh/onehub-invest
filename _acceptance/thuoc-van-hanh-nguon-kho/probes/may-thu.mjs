@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "../../../pipeline/node_modules/pg/lib/index.js";
 
-import { buocNguonKho } from "../../../pipeline/lib/nguon-kho.mjs";
+import { buocNguonKho, tinhNguonKho } from "../../../pipeline/lib/nguon-kho.mjs";
 
 const GOC = join(import.meta.dirname, "..", "..", "..");
 const URL_ = process.env.DATABASE_URL ?? "";
@@ -75,12 +75,18 @@ const the = new Map(dong.map((r) => [r.entity, { status: r.status, d: JSON.parse
 kiem(the.size === so.length, `số thẻ ${the.size} ≠ số nguồn họ kho ${so.length}`);
 const tap = [...docLap.values()].filter((d) => d.status === "active" && d.bang.some((b) => !d.thieu.includes(b)));
 kiem(tap.length > 0, "tập nguồn active có bảng nạp có thật rỗng — phép so vô nghĩa");
+// Một phép so dùng chung cho thẻ thật (mục 4) và thẻ đột biến (mục 5): trả danh sách ô lệch so với câu đếm độc lập.
+const soThe = (td, d) => {
+  const gan = d.ds.at(-1);
+  const lech = [];
+  if ((td.lan_gan?.dong ?? 0) !== (gan?.dong ?? 0)) lech.push(`${d.code}: dòng nạp lần gần ${td.lan_gan?.dong} ≠ đếm độc lập ${gan?.dong ?? 0}`);
+  if (td.tong_dong !== d.tong) lech.push(`${d.code}: tổng dòng ${td.tong_dong} ≠ đếm độc lập ${d.tong}`);
+  return lech;
+};
 for (const d of tap) {
   const t = the.get(d.code);
   if (!t) { loi.push(`${d.code}: không có thẻ`); continue; }
-  const gan = d.ds.at(-1);
-  kiem((t.d.lan_gan?.dong ?? 0) === (gan?.dong ?? 0), `${d.code}: dòng nạp lần gần ${t.d.lan_gan?.dong} ≠ đếm độc lập ${gan?.dong ?? 0}`);
-  kiem(t.d.tong_dong === d.tong, `${d.code}: tổng dòng ${t.d.tong_dong} ≠ đếm độc lập ${d.tong}`);
+  for (const l of soThe(t.d, d)) kiem(false, l);
 }
 const tapTu = (ma) => [...the].filter(([, t]) => (t.d.canh_bao ?? []).some((x) => x.ma === ma)).map(([k]) => k).sort();
 const nap0 = [...docLap.values()].filter((d) => d.status === "active" && d.bang.length && d.tong === 0).map((d) => d.code).sort();
@@ -89,14 +95,15 @@ kiem(JSON.stringify(tapTu("nap-0-dong")) === JSON.stringify(nap0), `tập nap-0-
 kiem(JSON.stringify(tapTu("bang-thieu")) === JSON.stringify(thieuDL), `tập bang-thieu ${tapTu("bang-thieu")} ≠ độc lập ${thieuDL}`);
 for (const [k, v] of Object.entries(KY_VONG)) kiem(the.get(k)?.status === v, `${k}: trạng thái ${the.get(k)?.status} ≠ kỳ vọng ghi trước ${v}`);
 
-// ---- 5. Đối chứng: câu đếm bỏ một bảng phải lệch ở nguồn có ≥ 2 bảng có dòng ----
-const hai = [...docLap.values()].find((d) => Object.values(d.tongBang).filter((x) => x > 0).length >= 2);
-let doiChung = "không có nguồn hai bảng có dòng";
-if (hai) {
-  const bo = Object.entries(hai.tongBang).find(([, x]) => x > 0)[0];
-  const lech = (the.get(hai.code)?.d.tong_dong ?? 0) - (hai.tong - hai.tongBang[bo]);
-  doiChung = `${hai.code} bỏ một bảng → lệch ${lech}`;
-  kiem(lech !== 0, `đối chứng không lệch: ${doiChung}`);
+// ---- 5. Đối chứng dương: bên đếm bỏ một bảng (đột biến dem-bo-bang của chính bước) → phép so mục 4 phải bắt được ----
+// Chỉ đọc: tinhNguonKho không ghi. Nguồn trong tập so có ≥ 2 bảng có dòng thì bỏ bảng xếp cuối làm tổng lệch.
+const hai = tap.filter((d) => Object.values(d.tongBang).filter((x) => x > 0).length >= 2);
+let doiChung = "không có nguồn hai bảng có dòng trong tập so";
+if (hai.length) {
+  const theDot = new Map((await tinhNguonKho(c, { dotBien: "dem-bo-bang" })).map((t) => [t.code, t.detail]));
+  const bat = hai.filter((d) => theDot.has(d.code) && soThe(theDot.get(d.code), d).length > 0).map((d) => d.code);
+  doiChung = `đếm bỏ một bảng: phép so bắt ${bat.length}/${hai.length} nguồn hai bảng (${bat.join(", ")})`;
+  kiem(bat.length === hai.length, `đối chứng không đỏ đủ: ${doiChung}`);
 } else loi.push(`đối chứng không dựng được: ${doiChung}`);
 
 // ---- 6. Bảng + co rút lịch sử ----
