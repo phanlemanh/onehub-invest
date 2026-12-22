@@ -106,6 +106,16 @@ export function oBacGiam(truoc, sau, { nguongPct = 2, toiThieu = 50, giamToiThie
 }
 
 /**
+ * Kiểm có màn riêng, không tính vào Q1 «Dòng kiểm DQ đỏ»: `kho-luot-thu` (NK2) là thẻ nguồn kho ở /ops/collections — một nguồn
+ * co rút giữ đỏ tới lần thu kế (nhịp tuần), nên đếm ở đây là báo cáo đỏ mỗi ngày vì một việc đã có chỗ xem.
+ */
+export const KIEM_NGOAI_Q1 = new Set(["kho-luot-thu"]);
+
+/** Dòng kiểm đỏ tính vào Q1, từ trạng thái mới nhất của mỗi (kiểm, đối tượng). */
+export const dongDoQ1 = (rows) =>
+  rows.filter((r) => r.status === "fail" && !KIEM_NGOAI_Q1.has(r.check_name)).map((r) => ({ nhan: `${r.check_name}:${r.entity}` }));
+
+/**
  * Tách ô «đã biết» khỏi số tính đỏ: liên lạc hay giám sát đã nhận và đang xử lý thì báo cáo không đánh đỏ lại mỗi
  * sáng. `daBietCfg` = [{ id, o, ly_do, den }] trong muc-tieu.json; `o` khớp nguyên văn trường `nhan` của mục; hết hạn
  * (`den` < ngày báo cáo) thì tính lại.

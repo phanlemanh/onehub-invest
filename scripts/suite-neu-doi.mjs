@@ -82,6 +82,8 @@ const LOI_PIPELINE = [
   "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
   // pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs (TS1 E2) đọc bảng giá trị viết trước của hồ sơ để soát miền hai trường mới.
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
+  // pipeline/do-mot-can-nha.test.mjs (DO2) nạp bộ dựng dữ liệu bịa và chạy câu đo đường đo của hồ sơ.
+  "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):

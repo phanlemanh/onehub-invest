@@ -130,6 +130,12 @@ executors:
     zc28_dot_bien: "node _acceptance/s01-bat-lich-can-da-roi/probes/dot-bien.mjs"   # s01-bat-lich-can-da-roi E6 — ba bản phá trên bản chép
     zc28_pham_vi: "node _acceptance/s01-bat-lich-can-da-roi/probes/pham-vi.mjs"   # s01-bat-lich-can-da-roi E8 — tệp đổi trong ranh giới
     zc28_pipeline: "cd pipeline && npm test"   # s01-bat-lich-can-da-roi E9b — cần DB của lượt (db-thu.sh --chay, khoá s4); đối chứng origin/main
+    s01_ghim_test: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-ghim-danh-sach.test.js"   # s01-luat-tuan-ghim-danh-sach E1, E2, E4–E8 — 14 ca: hàm chọn bản, collect() với trình duyệt giả, script tuần thật với npm giả; không DB, không mạng
+    s01_ghim_do_lai: "cd collector && npx tsc -p tsconfig.json && cd .. && node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs"   # s01-luat-tuan-ghim-danh-sach E3 — dựng lại lượt 20/12 bằng bản thu thật (chỉ máy thu; checkpoint chép vào bộ nhớ, trình duyệt giả)
+    s01_ghim_dot_bien: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/dot-bien.mjs"   # s01-luat-tuan-ghim-danh-sach E9 — chín bản phá trên bản chép
+    s01_ghim_do_truoc: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs"   # s01-luat-tuan-ghim-danh-sach E10 — mã cũ + test mới: 10 đỏ, 4 xanh; mã mới 14/14
+    s01_ghim_pham_vi: "node _acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs"   # s01-luat-tuan-ghim-danh-sach E11 — tệp đổi trong ranh giới
+    s01_ghim_collector: "cd collector && npm run check && npm test"   # s01-luat-tuan-ghim-danh-sach E12 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá
     zc30_pham_vi: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/pham-vi.mjs"   # thu-duoi-s06-transform-khi-dung-som E3 — tệp đổi trong vùng, không exit trần trong vòng vùng
@@ -534,6 +540,8 @@ executors:
     ns09_test: "bash db/db-thu.sh oneinvest_suite_nap_s09 --chay node --test pipeline/tests/import-s09.test.mjs"   # nap-s09 E1–E3 — bộ nạp S09 trên DB thử: nạp, nạp lại, ba lý do bỏ, chốt chặn và đối chứng --may-thu
     jst_unit: "node --test scripts/job-step-thoi-luong.test.mjs"   # job-step-ghi-thoi-luong E1–E9 — cây tạm chép job-step.sh + tệp bọc thật, node/sleep giả, không DB
     jst_regress: "node --test scripts/job-exit.test.mjs scripts/s03-nap-nhanh.test.mjs scripts/zalo-import-job.test.mjs scripts/zalo-import-job-nhe.test.mjs scripts/enrich-buoc-job.test.mjs"   # job-step-ghi-thoi-luong E10 — lưới hồi quy dòng cũ của năm bộ test job
+    jsg_doc: "node --test scripts/job-step-gio-doc.test.mjs"   # job-step-gio-dong-ho (ZC29) E1, E4, E6, E10 — bộ ghi thật + bộ đo lượt đêm + lưới quét neo cuối dòng + phạm vi diff, không DB
+    do_luot_dem: "bash _acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.test.sh"   # job-step-gio-dong-ho (ZC29) E5 — năm log mẫu + khứ hồi AC-9 trên đầu ra thật của tệp bọc, không DB
     ht13_chia_tran: "node --test --test-concurrency=1 scripts/zalo-import-chia-tran-zcode.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E1–E7 — lưới chia trần phần A của ZCode (bản sao script, node giả, không DB)
     ht13_tran: "node --test --test-concurrency=1 scripts/zalo-import-tran.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E3b, E4, E8a — trần #519 + ca quan hệ HT13 (chừa chỗ cho enrich)
     ht13_luoi: "node --test --test-concurrency=1 scripts/zalo-import-tran-zcode.test.mjs scripts/zalo-import-job.test.mjs scripts/zalo-import-job-nhe.test.mjs scripts/zalo-import-job-lan.test.mjs scripts/enrich-buoc-job.test.mjs scripts/job-step-thoi-luong.test.mjs scripts/job-exit.test.mjs"   # tran-tong-luot-dem-va-tran-doc-gop E8b — lưới hồi quy tệp bọc + JST-AC-8
@@ -616,6 +624,12 @@ executors:
     s06gc_viec_db: "cd pipeline && bash ../db/db-thu.sh oneinvest_suite_s06gc --chay-trong node --test scripts/thu-so-s06-viec.test.mjs"   # s06-thu-so-goc-co-dinh E4 — bốn ca có DB của danh sách việc, cụm dùng một lần
     s06gc_e2e: "cd pipeline && node --test scripts/thu-so-s06-e2e.itest.mjs"   # s06-thu-so-goc-co-dinh E5 — Chrome thật ngoài màn hình + máy chủ giả; DB :5433 lược đồ tạm — chỉ chạy khi giữ s4
     s06gc_ap: "node _acceptance/s06-thu-so-goc-co-dinh/probes/do.mjs --ap"   # s06-thu-so-goc-co-dinh E6 — tờ áp đủ năm thứ, đúng thứ tự bốn bước
+    bt9_e1: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E1 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E1
+    bt9_e2: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E2 |BT9-E5 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E2
+    bt9_e3: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E3 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E3
+    bt9_e4: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E4
+    bt9_e5: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"   # mot-cua-goi-model E5
+    bt9_e6: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"   # mot-cua-goi-model E6
   script:
     dsm_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsmt --chay node --import tsx tests/danh-sach-moi-gioi-that.ts"   # danh-sach-moi-gioi E9, E14 — bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc); DB chung hay thiếu bảng NG1 → thoát 2
     dsm_e9: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme9 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e9"   # danh-sach-moi-gioi E9 (AC-9) — vế đếm độc lập trên bản chép DB máy thu, tách khỏi E14 để mã thoát không gán chéo
