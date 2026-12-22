@@ -5,7 +5,7 @@ slug: gia-mot-dem-s01
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-gia-mot-dem-s01-design.md
@@ -68,6 +68,8 @@ Source input: docs/plan/lo-trinh.json HT76; phiên giám sát giao 22/12 giờ V
 - Đồng bộ cloud chạy mỗi 15 phút: áp máy thu xong là số mới tự lên cổng công khai.
 - Vế «số mới tới cloud» chỉ kiểm được sau khi áp, bằng bước 5 của hồ sơ áp; phép đo trước áp dừng ở bản chép DB máy thu.
 - Gộp sau ZC29. Bộ thu v17 dựng `dist` sau khi hàng này vào `main`.
+- Sau lượt chấm 1 đã sửa bốn mục đầu của danh sách ngay dưới (rào DB, khối lùi ở cửa sổ mới, chú thích tệp đặt lại giá đêm, lệnh áp nuốt lỗi) bằng `98495fe2f` và
+  `401fc1978`; ở báo cáo lượt 2 chúng là Ngoài-3 tới Ngoài-6. Hai dòng cuối danh sách đánh số theo lượt 2.
 - Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu người chạy trỏ nhầm bộ kiểm vào một kho dữ liệu khác hai tên bị chặn, bộ kiểm sẽ ghi thật và đổi giá, xoá bảng chỉ số ở đó. — `pipeline/scripts/s01-gia.itest.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành mở cửa sổ mới để lùi hoặc kiểm sau khi áp sẽ gặp lệnh không chạy được, và phải tự tìm lại chỗ để bản sao lưu. — `_acceptance/gia-mot-dem-s01/ap-may-thu/ap.md`
 - Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành đọc ghi chú đầu tệp có thể chạy thêm bước mà hồ sơ áp cấm, làm xuất hiện thêm căn ngoài phạm vi. — `_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql`
@@ -75,3 +77,5 @@ Source input: docs/plan/lo-trinh.json HT76; phiên giám sát giao 22/12 giờ V
 - Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này lượt cập nhật giá ngừng in cảnh báo, bộ kiểm vẫn báo đạt và người vận hành không biết căn nào bị mất giá. — `pipeline/scripts/s01-gia.test.mjs`
 - Ngoài-6 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Đêm chưa có giá có thể không được điền giá, nhất là ở TP.HCM, mà bộ kiểm không phát hiện. — `pipeline/scripts/s01-gia.itest.mjs`
 - Ngoài-9 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm chưa chứng minh được rằng nó sẽ phát hiện khi bản thu mới bị từ chối hoặc giá bị lấy sai chỗ. — `pipeline/scripts/s01-gia.itest.mjs`
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu lúc lùi giá đang có việc khác đọc bảng chỉ số lâu, lệnh lùi sẽ chờ không có hạn và trang Ops cùng cổng trên máy thu có thể treo theo trong lúc đó. — `_acceptance/gia-mot-dem-s01/ap-may-thu/ap.md`
+- Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này chốt giữ việc áp giá theo kiểu được cả hoặc không ghi gì bị hỏng, bộ kiểm vẫn báo đạt và người vận hành có thể áp dở dang mà không biết trước. — `_acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh`

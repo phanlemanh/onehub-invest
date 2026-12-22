@@ -94,7 +94,8 @@ Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai
 
 Cần lời Mạnh lúc lùi, vì cloud cũng đổi theo. **Hoàn PR trên `main` trước**, xong trước 19:30 Chủ nhật; còn mã mới trên `main` thì lượt tuần kế
 đổi lại giá Hà Nội. Rồi nạp hai tệp vào bảng tạm, đặt lại giá và tính lại 300, 400, 410, cũng trong một giao dịch. Mục này chỉ dùng khi đã
-in `ĐÃ ÁP TRỌN` mà phải quay về. Chạy được ở cửa sổ mới. Lệnh tự dừng, không ghi gì,
+in `ĐÃ ÁP TRỌN` mà phải quay về. Chạy được ở cửa sổ mới. Bắt đầu ngay sau dòng `sync xong` như mục 1: khối này không tự hết giờ chờ khoá như lệnh áp,
+đang chờ thì để chờ, đừng ngắt cửa sổ, vì `psql` trong container có thể vẫn chạy tiếp. Lệnh tự dừng, không ghi gì,
 khi bản sao lưu thiếu dòng (`SAO LƯU DỞ`) hay khi giá đang có đã bằng bản sao lưu (`KHONG CO GI DE LUI`, tức bản ấy chụp sau khi áp):
 
 ```bash
