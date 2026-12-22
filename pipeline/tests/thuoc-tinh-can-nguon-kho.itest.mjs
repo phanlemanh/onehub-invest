@@ -176,11 +176,11 @@ ca("DA77-AC-5 chiều đỏ: hạ ngưỡng về 0 thì phép đo báo ghi từ 
   assert.throws(() => kiemNguong(ds), /ghi từ nhóm chưa đạt/);
 });
 test("DA77-AC-5 ghi hay rút vào DB tên oneinvest thiếu --db-that thì thoát 2 trước khi nối; cờ sai thoát 2", () => {
-  const goi = (...a) => spawnSync(process.execPath, [LENH, ...a], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest" } });
+  const goi = (...a) => spawnSync(process.execPath, [LENH, ...a], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest" } });
   for (const a of [["--ghi"], ["--rut", "S08"]]) { const r = goi(...a); assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /--db-that/); }
   assert.equal(goi("--ghi", "--db-that").status, 1, "có cờ thì đi tới bước nối (cổng 1 không ai nghe)");
   for (const a of [["--rut"], ["--rut", "S16"], ["--rut", "S08", "--ghi"], ["--la"]]) assert.equal(goi(...a).status, 2, a.join(" "));
-  const xa = spawnSync(process.execPath, [LENH], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x:x@vi-du.invalid:5432/oneinvest_thu" } });
+  const xa = spawnSync(process.execPath, [LENH], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://vi-du.invalid:5432/oneinvest_thu" } });
   assert.equal(xa.status, 2);
 });
 const nap16 = async (snap, luc, du, ma, x) => {
