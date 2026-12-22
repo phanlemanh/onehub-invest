@@ -1,0 +1,33 @@
+schema_version: 1
+slug: tran-ca-test-theo-so-do
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E1
+    paths: ["pipeline/scripts/test-posts.test.mjs", "_acceptance/tran-ca-test-theo-so-do/rang/so-do.json"]
+    expected: "Nạp tệp test với bộ ghi thay cho node:test, không chạy thân ca và không nối DB: trần của AC-2, AC-4, AC-5, AC-6, AC-8 là 1.350.000 ms, của AC-3 và AC-9 là 900.000 ms; mỗi trần mới đạt luật của so-do.json (số thật nhân 1,25, số bị cắt nhân 1,5); cạnh trần có số đo, máy, ngày. Chiều đỏ trên bản sao: một ca còn 900.000 thì đỏ, gọi tên ca; bỏ dòng số đo thì đỏ, nêu thiếu nguồn."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E2
+    paths: ["scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/tran-ca-test-theo-so-do/rang/so-do.json"]
+    expected: "Lượt con giả thoát ngay và ghi lại trần nhận được: mọi lượt con nhận 2.700.000 ms; đếm số lượt con mỗi ca thực gọi (3, 3, 1) rồi so trần ca bằng số ấy nhân 2.700.000. Chiều đỏ trên bản sao: trần lượt con còn 1.800.000 thì đỏ; trần ca KDM-AC-3 còn 5.400.000 thì đỏ, gọi tên ca."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E3
+    paths: ["pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs"]
+    expected: "Bản sao rút trần cũ và trần mới cùng một tỉ lệ. Máy bận: truy vấn giả và lượt con giả chạy giữa hai trần thì xanh với trần mới, đỏ với trần cũ. Treo thật, test-posts với DB giả không bao giờ trả lời: năm ca đỏ vì hết giờ, đúng tên. Treo thật, KDM với lượt con giả sinh thêm một tiến trình cháu như db-thu.sh: ca đỏ, thông điệp có chữ quá trần, số giây và tên lượt con; lúc đang chạy đếm được cả con lẫn cháu, sau khi ca đỏ đếm bằng 0. Đối chứng: lượt con thoát sai mã thật thì đỏ bằng câu cũ, không có chữ quá trần."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E4
+    paths: ["pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/tran-ca-test-theo-so-do/rang/moc.json"]
+    expected: "Từ commit gốc tới commit chốt của moc.json: tệp đổi ngoài _acceptance/tran-ca-test-theo-so-do, docs, PRODUCT-MAP.md và LO-TRINH.html đúng là hai tệp test. Mỗi tệp test bỏ chú thích và thay giá trị trần bằng ký hiệu thì giống bản gốc từng dòng, trừ đúng khối báo quá trần liệt sẵn trong phép đo. Chiều đỏ trên kho giả, mỗi ô in đúng dòng hay tệp: sửa một assert; đổi tham số một lượt con mà giữ assert; thêm return sớm; đặt skip; sửa _acceptance/config.yaml."
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E5
+    paths: ["pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/tran-ca-test-theo-so-do/evidence/m5-pipeline-that.txt", "_acceptance/tran-ca-test-theo-so-do/evidence/m5-kdm.txt"]
+    expected: "Đọc đầu ra hai lượt thật trên M5, mỗi tệp mang băm của hai tệp test bằng băm trong cây: mã 0, ℹ fail 0, ℹ skipped 0, đủ tên ca của danh sách; mỗi ca của hai tệp không quá 80% trần, và mỗi lượt con KDM không quá 80% của 2.700 giây (thời lượng từng lượt con do bộ chạy của phép đo ghi). Chiều đỏ trên bản sao: một ca 85% trần thì đỏ, gọi tên ca; băm lệch thì đỏ."
