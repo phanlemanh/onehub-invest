@@ -73,3 +73,12 @@ evals:
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, scripts/canh-bao-job.test.mjs, scripts/canh-bao-day.test.mjs, _acceptance/don-bao-dong-gia/rang/**]
     expected: "Chạy trên máy thu; máy không có launchd com.oneinvest thì thoát 2 kèm một dòng lý do. Một lượt --thu với launchctl thật, --trang-thai trỏ bản chép trong thư mục tạm, và DATABASE_URL trỏ một cổng đóng để lượt khô không đọc DB (chỉnh 22/12 theo duyệt Cổng 1.5): 18/18 job có kết cục hoặc «chưa chạy từ lúc khởi động», 0 dòng «không đo được», dưới 30 giây; gh giả đứng đầu PATH ghi 0 lời gọi; băm state/canh-bao-day.json thật không đổi do lượt này (so với hai mốc giờ của lượt launchd). Rồi node --test scripts/canh-bao-day.test.mjs xanh trọn, và git diff origin/main -- scripts/canh-bao-day.test.mjs rỗng. In số khoá đỏ của lượt khô để nộp hồ sơ áp. Chiều đỏ: launchctl giả thoát 1 đặt trước PATH → thoát 1 với «không đo được»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    chay_rieng: true
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi scripts/lib/canh-bao/**) không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30. Thêm sau Cổng 1.5, GS phán 22/12"
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
