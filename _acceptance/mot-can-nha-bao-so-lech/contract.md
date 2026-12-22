@@ -5,7 +5,9 @@ slug: mot-can-nha-bao-so-lech
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-21-mot-can-nha-bao-so-lech-design.md
 lo_trinh_ma: DO4
 ---
