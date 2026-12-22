@@ -11,7 +11,7 @@ rõ cả hai: DB máy thu và cloud.
 - Có lời áp của Mạnh cho DB máy thu và cloud TRƯỚC khi gộp PR. Gộp mà chưa có lời thì lượt tuần tự đổi một phần số.
 - PR HT76 đã vào `main`, checkout chính đã kéo. Chạy dưới khoá `s4` của máy thu; giám sát chạy.
 - Không trùng lượt tuần S01 (Chủ nhật 19:30 giờ VN) và các job đêm.
-- PR BT5 vào `main` trước PR HT76: HT76 đổi `pipeline/test-nua.json`, vào trước thì làm cũ bằng chứng của BT5.
+- PR HT76 vào `main` trước PR BT5: HT76 đổi `pipeline/test-nua.json`, nên BT5 ghim lại bằng chứng sau khi HT76 và HT69 đã vào (giám sát phán 22/12).
 - **Áp HT76 trước khi bật sáu bảng danh bạ Người lên cloud (NG5).** Bật trước thì lượt đẩy cloud dài thêm (ước 975 giây, dài nhất 1.346 trên trần
   1.500 giây) và phải đo lại thời lượng trước khi áp HT76.
 - Áp trong cùng ngày gộp. Để quá 19:30 Chủ nhật 27/12 thì lượt tuần tự đổi giá thẻ căn Hà Nội, còn ADR và TP.HCM giữ số cũ.
