@@ -14,14 +14,14 @@
 // trong sổ: in «S0x: chưa có trong sổ nguồn» + số đếm, bỏ qua có tên, BÁO LL
 // (không tự ghi vào sổ).
 // Không ghi gì vào snapshot; không đụng DB ngoài một truy vấn chỉ đọc sổ nguồn.
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, basename, dirname } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { realpathSync } from "node:fs";
-import { HOP_DONG, khopKieu, khopKind, khuonCua, khongThuCua, conMien, ngoaiKhuon, KHOA_SNN } from "./hop-dong.mjs";
+import { HOP_DONG, khopKieu, khopKind, khuonCua, khongThuCua, conMien, ngoaiKhuon, mocCua, duongTepAnToan, KHOA_SNN } from "./hop-dong.mjs";
 
 const duong = process.argv[2];
 
@@ -87,15 +87,17 @@ export function kiemSnapshot(duongNguon, bangTen) {
   // 2012-4 lần 5 (2): nguồn không kiểm sâu phải kết luận BỎ QUA kèm lý do —
   // ngoài sổ · không nối được sổ · nằm trong danh sách không thu · ngoài khuôn khai rõ
   let lyDoBoQua = null;
+  const moc = mocCua(manifest, tenThuMuc);
   if (!khongPhanDuoc) {
     // 2012-4 lần 7 (1): khai TỒN TẠI nhưng bản thuộc khoảng ngoài khuôn khai rõ → BỎ QUA
-    const oK = ngoaiKhuon(khai, manifest.schemaVersion, manifest.finishedAt ?? manifest.startedAt);
+    const oK = ngoaiKhuon(khai, manifest.schemaVersion, moc);
     if (oK) lyDoBoQua = `ngoài khuôn khai rõ (version ${manifest.schemaVersion}): ${oK}`;
   } else {
     const khongThu = khongThuCua(tenThuMucNguon ?? "", bangTen);
     const maSo = bangTen?.get(tenThuMucNguon ?? "") ?? null;
-    if (khongThu && !conMien(khongThu, manifest.finishedAt ?? manifest.startedAt)) {
-      in_(`LỆCH nguồn ${khongThu.ma}: đã khai không thu${khongThu.ngayCuoi ? ` từ sau ${khongThu.ngayCuoi}` : ""} mà có bản mới — khai khuôn vào bảng`);
+    if (khongThu && !conMien(khongThu, moc)) {
+      if (!moc) in_(`LỆCH nguồn ${khongThu.ma}: đã khai không thu mà bản không có mốc giờ (finishedAt, startedAt, tên thư mục)`);
+      else in_(`LỆCH nguồn ${khongThu.ma}: đã khai không thu${khongThu.ngayCuoi ? ` từ sau ${khongThu.ngayCuoi}` : ""} mà có bản mới — khai khuôn vào bảng`);
       in_("KẾT QUẢ: HỎNG — 1 lệch");
       return { thoat: 1, stdout: out, soCanhBao, trangThai: "hong" };
     }
@@ -120,6 +122,8 @@ export function kiemSnapshot(duongNguon, bangTen) {
       if (giaTri === undefined) in_lech(lech, `manifest: thiếu trường bắt buộc '${truong}'`);
       else if (!khopKieu(giaTri, kieu)) in_lech(lech, `manifest: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
     }
+    for (const [truong, kieu] of Object.entries(HOP_DONG.manifest.tuYChon))
+      if (manifest[truong] !== undefined && !khopKieu(manifest[truong], kieu)) in_lech(lech, `manifest: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
     if (typeof manifest.counts?.items !== "number")
       in_lech(lech, "manifest: counts.items thiếu hoặc không phải số");
     if (manifest.source !== tenThuMucNguon)
@@ -143,6 +147,7 @@ export function kiemSnapshot(duongNguon, bangTen) {
         if (f[truong] === undefined) in_lech(lech, `manifest.files '${f.name}': thiếu trường bắt buộc '${truong}'`);
         else if (!khopKieu(f[truong], kieu)) in_lech(lech, `manifest.files '${f.name}': trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
       }
+      if (typeof f.name === "string" && !duongTepAnToan(f.name)) in_lech(lech, `manifest.files '${f.name}': trường 'name' không phải đường tệp trong bản thu`);
     }
   }
 
@@ -151,8 +156,10 @@ export function kiemSnapshot(duongNguon, bangTen) {
   const items = [];
   if (lyDoBoQua === null) {
     for (const f of tepKhai) {
+      if (typeof f.name !== "string" || !duongTepAnToan(f.name)) continue; // đã gọi tên ở nhóm 1
       const tep = join(duongNguon, f.name);
       if (!existsSync(tep)) { in_lech(lech, `files: tệp khai trong manifest nhưng không có trên đĩa`); continue; }
+      if (!statSync(tep).isFile()) { in_lech(lech, `manifest.files '${f.name}': trường 'name' trỏ vào thứ không phải tệp`); continue; }
       const buf = readFileSync(tep);
       const bam = createHash("sha256").update(buf).digest("hex");
       if (bam !== f.sha256) { in_lech(lech, `files: checksum sai '${f.name}'`); continue; }
@@ -207,9 +214,14 @@ export function kiemSnapshot(duongNguon, bangTen) {
       const sellerKhai = khai.sellerBatBuocTheoVersion?.[String(manifest.schemaVersion)];
       if (sellerKhai && !khopKieu(it.seller, "object")) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc 'seller'`); ok = false; }
       else if (sellerKhai) {
-        const { phone, phoneStatus } = HOP_DONG.seller;
-        for (const t of sellerKhai) if (it.seller[t] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc 'seller.${t}'`); ok = false; }
-        if (it.seller.phone != null && !phone.test(it.seller.phone)) { in_lech(lech, `item #${soThuTu}: seller.phone không đúng khuôn +84`); ok = false; }
+        const { kieu, phone, phoneStatus } = HOP_DONG.seller;
+        for (const t of sellerKhai) {
+          const giaTri = it.seller[t];
+          if (giaTri === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc 'seller.${t}'`); ok = false; }
+          else if (kieu[t] && ((t === "accountRef" && giaTri === "") || !khopKieu(giaTri, kieu[t]))) { in_lech(lech, `item #${soThuTu}: seller.${t} rỗng, null hay sai kiểu (kỳ vọng ${kieu[t]})`); ok = false; }
+        }
+        if (it.seller.phoneStatus === "available" && it.seller.phone === null) { in_lech(lech, `item #${soThuTu}: seller.phone null mà phoneStatus là available`); ok = false; }
+        if (it.seller.phone != null && !(typeof it.seller.phone === "string" && phone.test(it.seller.phone))) { in_lech(lech, `item #${soThuTu}: seller.phone không đúng khuôn +84`); ok = false; }
         if (it.seller.phoneStatus !== undefined && !phoneStatus.includes(it.seller.phoneStatus)) { in_lech(lech, `item #${soThuTu}: seller.phoneStatus không thuộc danh sách giá trị`); ok = false; }
       }
       if (ok) demItemDung++;
@@ -261,9 +273,11 @@ export function kiemSnapshot(duongNguon, bangTen) {
         const khopBo = haiHai.find((bo) => bo.every((t) => it.meta?.[t] !== undefined));
         if (!khopBo) {
           du = false;
-          const boDau = haiHai[0] ?? [];
-          in_lech(lech, `item #${i}: meta không khớp bộ nào của khai một-trong-hai cho kind '${it.kind}' (cần đủ '${boDau.join("', '")}' hoặc một bộ khai khác)`);
+          // gọi tên trường thiếu của từng bộ, bộ gần khớp nhất đứng đầu
+          const thieu = haiHai.map((bo) => bo.filter((t) => it.meta?.[t] === undefined)).sort((a, b) => a.length - b.length);
+          in_lech(lech, `item #${i}: meta không khớp bộ nào của khai một-trong-hai cho kind '${it.kind}' (thiếu ${thieu.map((ds) => `'${ds.join("', '")}'`).join(" hoặc ")})`);
         }
+        if (khopBo && !xetTruong("meta", khopBo, k.kieuMeta)) du = false; // trường của bộ khớp: đúng kiểu, null chỉ khi bảng cho phép
       }
       if (!xetTruong("meta", bang, k.kieuMeta)) du = false;
       if (du) demMetaDung++;

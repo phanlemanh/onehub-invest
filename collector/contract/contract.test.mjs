@@ -478,12 +478,12 @@ test("(12) S03 bản tải bù ảnh 25/11: ĐẠT; thiếu mediaFiles thì đ�
 });
 
 // ---- (13) nguồn đã khai không thu: chỉ miễn cho bản tới ngày cuối đã khai ----
-function dungNguonNgung(ten, ngay, bang) {
+function dungNguonNgung(ten, ngay, bang, moc, duoi = "gia-f") {
   const goc = join(tmpdir(), `bt3-gia-ngung-${Math.random().toString(36).slice(2)}`);
-  const id = `vn__${ten}__gia-f`; const tam = join(goc, id);
+  const id = `vn__${ten}__${duoi}`; const tam = join(goc, id);
   mkdirSync(tam, { recursive: true });
   writeFileSync(join(tam, "manifest.json"), JSON.stringify({
-    snapshotId: id, city: "vn", source: ten, startedAt: `${ngay}T00:00:00.000Z`, finishedAt: `${ngay}T00:01:00.000Z`, schemaVersion: 4, counts: { items: 0 }, coverage: {}, files: [],
+    snapshotId: id, city: "vn", source: ten, startedAt: ngay ? `${ngay}T00:00:00.000Z` : moc, finishedAt: ngay ? `${ngay}T00:01:00.000Z` : moc, schemaVersion: 4, counts: { items: 0 }, coverage: {}, files: [],
   }));
   const kq = kiemSnapshot(tam, new Map(bang));
   rmSync(goc, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
@@ -495,4 +495,82 @@ test("(13) nguồn không thu: bản cũ BỎ QUA; bản mới hơn ngày cuối
   tuChoi(dungNguonNgung("bo-thu-gia-s05", "2026-12-20", [["bo-thu-gia-s05", "S05"]]), "S05");
   const la = dungNguonNgung("s09-kenh-moi", "2026-11-01", [["s09-kenh-moi", "S09"]]);
   assert.ok(la.stdout.includes("BỎ QUA (nguồn S09 ngoài bảng máy kiểm)"), la.stdout);
+});
+
+// ---- (14) dòng tệp trong manifest: thiếu, sai kiểu, đường tệp ra ngoài bản thu → gọi tên trường, không ném ----
+test("(14) manifest.files: name, sha256, bytes thiếu hay sai kiểu, name trỏ thư mục hay ra ngoài bản thu → HỎNG gọi tên trường, không ném", () => {
+  for (const [sua, chu] of [
+    [(f) => { delete f.name; }, "'name'"], [(f) => { f.name = 5; }, "'name'"], [(f) => { f.name = null; }, "'name'"], [(f) => { f.name = ""; }, "'name'"],
+    [(f) => { f.name = "."; }, "'name'"], [(f) => { f.name = "../manifest.json"; }, "'name'"], [(f) => { f.name = "/etc/hosts"; }, "'name'"], [(f) => { f.name = "media"; }, "'name'"],
+    [(f) => { delete f.sha256; }, "'sha256'"], [(f) => { f.sha256 = 5; }, "'sha256'"], [(f) => { delete f.bytes; }, "'bytes'"], [(f) => { f.bytes = "9"; }, "'bytes'"],
+  ]) {
+    const fx = dungFixtureS10();
+    try { mkdirSync(join(fx.tam, "media")); ghiBan(fx, fx.items, (m) => sua(m.files[0])); tuChoi(kiemSnapshot(fx.tam, null), chu); } finally { fx.don(); }
+  }
+  // tệp ảnh nằm trong thư mục con của bản thu là đường hợp lệ (kho thật có hơn 547.000 dòng như vậy)
+  const fx = dungFixtureS10();
+  try {
+    mkdirSync(join(fx.tam, "media")); const anh = Buffer.from("anh"); writeFileSync(join(fx.tam, "media", "a.jpg"), anh);
+    ghiBan(fx, fx.items, (m) => m.files.push({ name: "media/a.jpg", sha256: bam(anh), bytes: anh.length }));
+    assert.equal(kiemSnapshot(fx.tam, null).trangThai, "dat");
+  } finally { fx.don(); }
+});
+
+// ---- (15) mốc giờ ISO 8601 có Z; error là chữ; bản không có mốc giờ thì không được miễn ----
+test("(15) mốc giờ không phải ISO 8601 có Z, error sai kiểu → từ chối gọi tên; nguồn không thu mà bản không có mốc giờ → HỎNG", () => {
+  for (const xau of ["1", "Dec 21 2026", "hom qua 1", "2026-12-21", "2026-12-21T12:00:00+07:00", "2026-13-40T12:00:00Z"]) {
+    for (const t of ["startedAt", "finishedAt"]) {
+      const fx = dungFixtureS10();
+      try { ghiBan(fx, fx.items, (m) => { m[t] = xau; }); tuChoi(kiemSnapshot(fx.tam, null), `'${t}'`); } finally { fx.don(); }
+    }
+    const fx = dungFixtureS10();
+    try { const it = structuredClone(fx.items); it[0].fetchedAt = xau; ghiBan(fx, it); tuChoi(kiemSnapshot(fx.tam, null), "'fetchedAt'"); } finally { fx.don(); }
+  }
+  for (const g of [5, null, {}]) {
+    const fx = dungFixtureS10();
+    try { ghiBan(fx, fx.items, (m) => { m.error = g; }); tuChoi(kiemSnapshot(fx.tam, null), "'error'"); } finally { fx.don(); }
+  }
+  const fx = dungFixtureS10();
+  try { ghiBan(fx, fx.items, (m) => { m.error = "đứt giữa chừng"; m.finishedAt = "2026-12-21T12:00:00Z"; }); assert.equal(kiemSnapshot(fx.tam, null).trangThai, "dat"); } finally { fx.don(); }
+  for (const moc of [null, undefined, "1", "2026-12-01 lạ"]) {
+    const kq = dungNguonNgung("s07-danh-muc", null, [], moc);
+    tuChoi(kq, "S07"); assert.ok(kq.stdout.includes("mốc giờ"), kq.stdout);
+  }
+  // lượt đứt ghi null cả hai mốc (kho thật có một bản S16 như vậy): lấy ngày trong tên thư mục
+  assert.equal(dungNguonNgung("s07-danh-muc", null, [], null, "2026-12-01T001036198").trangThai, "bo-qua");
+  tuChoi(dungNguonNgung("s07-danh-muc", null, [], null, "2026-12-20T001036198"), "S07");
+});
+
+// ---- (16) S09 nhà thấp tầng: meta theo một trong hai bộ, trường của bộ khớp cũng phải khác null và đúng kiểu ----
+function dungFixtureThapTang(meta) {
+  const fx = dungFixtureS10(); const id = "vn__s09-danh-ba__gia-g"; const tam = join(fx.tam, "..", id); mkdirSync(tam);
+  const item = { source: "s09-danh-ba", sourceId: "ma-gia-9", kind: "can-thap-tang", fetchedAt: "2026-12-21T12:00:00.000Z", payload: { code: 0, data: [], meta: {} }, meta };
+  const zip = gzipSync(Buffer.from(JSON.stringify([item])));
+  writeFileSync(join(tam, "items-0001.json.gz"), zip);
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify({ ...fx.m, snapshotId: id, source: "s09-danh-ba", schemaVersion: 15, files: [{ name: "items-0001.json.gz", sha256: bam(zip), bytes: zip.length }] }));
+  const kq = kiemSnapshot(tam, null); fx.don(); return kq;
+}
+test("(16) S09 can-thap-tang: từng trường của cả hai bộ meta bị bỏ, đặt null, sai kiểu → từ chối gọi tên trường", () => {
+  const cacBo = [
+    { duAnId: "1", khuId: "2", khuTen: null, size: 50, soCanNhan: 3, canDuTrang: true }, // 91 bản ghi 19/11, khuTen null ở cả 91
+    { duAnId: "1", khuId: "2", tienTo: "A", tongNguon: 9, soCanNhan: 3 }, // 8.215 bản ghi bù 20/11
+  ];
+  for (const bo of cacBo) {
+    const lanh = dungFixtureThapTang(bo); assert.equal(lanh.trangThai, "dat", lanh.stdout);
+    for (const t of Object.keys(bo)) {
+      const thieu = { ...bo }; delete thieu[t]; tuChoi(dungFixtureThapTang(thieu), `'${t}'`);
+      tuChoi(dungFixtureThapTang({ ...bo, [t]: {} }), `'${t}'`);
+      if (t !== "khuTen") tuChoi(dungFixtureThapTang({ ...bo, [t]: null }), `'${t}'`);
+    }
+  }
+});
+
+// ---- (17) seller phiên bản 5: giá trị của mọi trường, không chỉ số máy ----
+test("(17) seller: accountRef, displayName, seenAt sai giá trị, «available» mà không có số → từ chối gọi tên trường", () => {
+  for (const [sua, chu] of [
+    [(s) => { s.accountRef = null; }, "seller.accountRef"], [(s) => { s.accountRef = ""; }, "seller.accountRef"], [(s) => { s.accountRef = 7; }, "seller.accountRef"],
+    [(s) => { s.displayName = 5; }, "seller.displayName"], [(s) => { s.seenAt = "rac"; }, "seller.seenAt"], [(s) => { s.seenAt = null; }, "seller.seenAt"],
+    [(s) => { s.phone = 84900000000; }, "seller.phone"], [(s) => { s.phone = null; }, "seller.phone"], [(s) => { s.phoneStatus = null; }, "seller.phoneStatus"],
+  ]) tuChoi(dungFixtureS06So((i) => sua(i.seller)), chu);
+  assert.equal(dungFixtureS06So((i) => { i.seller.displayName = "Tên giả"; }).trangThai, "dat");
 });

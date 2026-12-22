@@ -150,8 +150,10 @@ export const KIEU_TRUONG = {
     },
     "can-thap-tang": {
       meta: {
-        "string": ["duAnId", "khuId"],
-        "number": ["soCanNhan"],
+        "string": ["duAnId", "khuId", "tienTo"],
+        "string|null": ["khuTen"], // null ở cả 91 bản ghi bộ 19/11
+        "number": ["size", "soCanNhan", "tongNguon"],
+        "boolean": ["canDuTrang"],
         "any": ["loi"],
       },
       payload: {
@@ -290,8 +292,9 @@ export const HOP_DONG = {
 
   // Khối seller (DATA-CONTRACT «seller.phoneStatus»): xét ở phiên bản khai sellerBatBuocTheoVersion.
   seller: {
+    kieu: { accountRef: "string", displayName: "string|null", seenAt: "iso" },
     phoneStatus: ["available", "hidden_by_source", "not_tried", "error"],
-    phone: /^\+84\d{8,10}$/, // hoặc null khi chưa có số
+    phone: /^\+84\d{8,10}$/, // hoặc null khi chưa có số; «available» thì phải có số
   },
 
   // KHÓA NGUỒN: mã S0x thuần (S01…) hoặc mã nguồn máy kiểm dạng sNN-<việc>
@@ -529,11 +532,20 @@ export function khopKieu(giaTri, kieu) {
   if (kieu.includes("|")) return kieu.split("|").some((k) => khopKieu(giaTri, k));
   if (kieu === "any") return giaTri !== undefined;
   if (kieu === "null") return giaTri === null;
-  if (kieu === "iso") return typeof giaTri === "string" && !Number.isNaN(Date.parse(giaTri));
+  if (kieu === "iso") return typeof giaTri === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(giaTri) && !Number.isNaN(Date.parse(giaTri));
   if (kieu === "sha256hex") return typeof giaTri === "string" && /^[0-9a-f]{64}$/.test(giaTri);
   if (kieu === "array") return Array.isArray(giaTri);
   if (kieu === "object") return giaTri !== null && typeof giaTri === "object" && !Array.isArray(giaTri);
   return typeof giaTri === kieu;
+}
+
+/** Đường tệp khai trong manifest: tương đối, nằm trong bản thu (media/a.jpg được, «..», «.», đường tuyệt đối thì không). */
+export const duongTepAnToan = (ten) => ten !== "" && !ten.startsWith("/") && !ten.includes("\\") && !ten.split("/").some((d) => d === "" || d === "." || d === "..");
+
+/** Mốc của một bản thu: finishedAt, rồi startedAt, rồi ngày trong tên thư mục (lượt đứt có thể ghi null cả hai); null khi không có gì. */
+export function mocCua(manifest, tenThuMuc) {
+  for (const m of [manifest.finishedAt, manifest.startedAt]) if (khopKieu(m, "iso")) return m;
+  return /__(\d{4}-\d\d-\d\d)T\d{6}/.exec(tenThuMuc)?.[1] ?? null;
 }
 
 /** Kind khớp khai kinds của một nguồn: mảng → nằm trong danh sách; khai
@@ -565,7 +577,7 @@ export function metaBatBuocCua(khai, kind, version) {
   return null; // không khai theo kind — meta tuỳ chọn (khuôn chung đã kiểm)
 }
 
-/** Bản (mốc finishedAt) có nằm ngoài khuôn khai rõ của (nguồn, version)?
+/** Bản (mốc của mocCua) có nằm ngoài khuôn khai rõ của (nguồn, version)?
  *  Khuôn ngoaiKhuon ghi lý do + khoảng ngày — bộ kiểm và ca đầu-cuối bỏ qua. */
 export function ngoaiKhuon(khai, version, moc) {
   const o = khai?.ngoaiKhuon?.[String(version)];
@@ -601,4 +613,4 @@ export function khongThuCua(ten, bangTen) {
 }
 const khoaMa = (ma) => (ma && KHOA_TRA_SO(ma) ? HOP_DONG.khongThu[ma] ?? null : null);
 /** Bản có mốc `moc` còn được miễn theo dòng «không thu» ấy không. */
-export const conMien = (dong, moc) => dong.ngayCuoi !== null && String(moc ?? "").slice(0, 10) <= dong.ngayCuoi;
+export const conMien = (dong, moc) => dong.ngayCuoi !== null && Boolean(moc) && moc.slice(0, 10) <= dong.ngayCuoi;
