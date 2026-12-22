@@ -4,6 +4,7 @@
 // khuôn đóng → soát tầng A → gửi repository_dispatch tới kho riêng tư.
 //
 //   node scripts/canh-bao-day.mjs [--thu] [--gio-gia <ISO>] [--goc <dir>] [--home <dir>] [--trang-thai <tệp>] [--kho <o/r>]
+//   VH5: lượt thật (không --gio-gia) xét thêm kết cục job nền qua launchctl và thước «Đồng bộ cloud» (scripts/canh-bao-day/goi-lenh.mjs).
 //   node scripts/canh-bao-day.mjs --kiem-quyen | --kiem-thu-hoi [--kho <o/r>]   (VH17: phép thử quyền token, chạy qua bọc token)
 //
 // Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / kho điều phối bị cấm / gh lỗi ·
@@ -13,6 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { taoGoiLenh } from "./canh-bao-day/goi-lenh.mjs";
 import { KHOA_LUOT_HONG, xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { NGUON_MAC_DINH, docAiCallsPg, docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi, KHO_MAC_DINH, LoiGui, taoBoGui } from "./lib/canh-bao/gui.mjs";
@@ -20,6 +22,7 @@ import { layKhoa, traKhoa } from "./lib/canh-bao/khoa-luot.mjs";
 import { soan } from "./lib/canh-bao/soan.mjs";
 import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
 import { docTrangThai, ghiTrangThai, lapViec } from "./lib/canh-bao/so-viec.mjs";
+import { laKhoaVH5, xetJob } from "./lib/canh-bao/xet-job.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -130,12 +133,32 @@ async function luot(o) {
   const dangMo = new Set([...Object.keys(trangThai.dieuKien), ...issueMo]);
   const { do: doMap, warn, khongXet } = xet(tinHieu, bayGio, { jobBat: JOB_BAT, dangMo, phaThu });
   dong.push(...warn);
+  // VH5: kết cục job nền do launchd khởi. Vắng goiLenh (mọi test cũ, lượt đồng hồ giả) thì không đọc job.
+  let jobMoi = trangThai.job;
+  if (o.goiLenh) {
+    // o.bangJob, o.chuaBat: chỗ tiêm của test (nhãn giả thay nhãn mang tên nguồn) — lượt thật không truyền.
+    const bang = o.bangJob ? { bang: o.bangJob, chuaBat: o.chuaBat ?? [] } : {};
+    const j = xetJob({ goiLenh: o.goiLenh, trangThai: trangThai.job, dangMo, bayGio, thuMucLog: o.thuMucLog ?? path.join(goc, "pipeline/logs"), cloudSyncLog: o.cloudSyncLog, ...bang });
+    for (const [khoa, v] of j.do) doMap.set(khoa, v);
+    for (const khoa of j.khongXet) khongXet.add(khoa);
+    dong.push(...j.warn);
+    if (thu) for (const t of j.tomTat) dong.push(`thu: job ${t.ten} — ${t.chu}`);
+    jobMoi = j.trangThaiMoi;
+  }
   // Lượt lỗi khoá thường không ghi được trạng thái → issue khoa-luot-hong chỉ còn trong issueMo. Gieo nó vào trạng thái
   // cũ để khi khoá lành, luật hồi hai lượt vẫn đóng được (Review Focus 1 của kế hoạch). Chỉ khoá này: mồ côi chung là OOS.
   const cuDieuKien = { ...trangThai.dieuKien };
   if (issueMo.has(KHOA_LUOT_HONG) && !cuDieuKien[KHOA_LUOT_HONG]) {
     const luc = bayGio.toISOString();
     cuDieuKien[KHOA_LUOT_HONG] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: null };
+  }
+  // VH5: khoá job của bảng chỉ còn trong issueMo (mất tệp trạng thái) — gieo như trên để job hồi thì đóng được.
+  if (o.goiLenh) {
+    for (const khoa of issueMo) {
+      if (!laKhoaVH5(khoa) || cuDieuKien[khoa]) continue;
+      const luc = bayGio.toISOString();
+      cuDieuKien[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: null };
+    }
   }
   const { viec, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: cuDieuKien, issueMo, bayGio, phaThu });
 
@@ -168,7 +191,7 @@ async function luot(o) {
   }
   if (!thu) {
     try {
-      ghiTrangThai(tepTrangThai, { kho, dieuKien: moi, vach: vachNuocMoi });
+      ghiTrangThai(tepTrangThai, { kho, dieuKien: moi, vach: vachNuocMoi, ...(jobMoi ? { job: jobMoi } : {}) });
     } catch (e) {
       // Không để lượt chết vì ngoại lệ sau khi đã gửi (VH1c AC-2): nói ra mã lỗi, mã thoát 5.
       dong.push(`canh-bao: LỖI GHI TRẠNG THÁI ${e?.code ?? "UNKNOWN"}`);
@@ -195,6 +218,8 @@ function thamSo(argv) {
   if (o.bayGio && Number.isNaN(o.bayGio.getTime())) throw new Error("canh-bao-day: --gio-gia không phải ISO");
   // Chiều đỏ của harness chỉ mở khi chạy đồng hồ giả — lượt thật không bao giờ đọc biến này.
   if (o.bayGio && process.env.CANH_BAO_PHA_THU) o.phaThu = process.env.CANH_BAO_PHA_THU;
+  // VH5: lượt thật đọc launchd; đồng hồ giả không đi với kết cục thật (mọi test cũ gọi CLI đều truyền --gio-gia).
+  if (!o.kiemQuyen && !o.kiemThuHoi && !o.bayGio) o.goiLenh = taoGoiLenh();
   return o;
 }
 
