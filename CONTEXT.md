@@ -1060,6 +1060,14 @@ _Avoid_: bản cloud, lên cloud
 - Code: `hook (oneinvest-zalo-pipe)` · RESO: —
 _Avoid_: cổng Kev
 
+**Nguồn kho**: Nguồn họ «kho» trong sổ nguồn (`source_registry.family = stock`) — danh mục dự án, toà, căn mà mỗi lần thu chụp lại cả kho, khác nguồn tin rao; trang Thu thập có khối «Nguồn kho» mỗi nguồn một thẻ (NK2, ROADMAP §3 mục 58).
+- Code: `stock`, `nguonKho`, `kho-luot-thu` · RESO: —
+_Avoid_: nguồn tồn, inventory source
+
+**Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
+- Code: `co-rut` · RESO: —
+_Avoid_: shrink, tụt kho
+
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
