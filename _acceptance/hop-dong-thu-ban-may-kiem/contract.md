@@ -1,0 +1,89 @@
+---
+schema_version: 1
+feature: Hợp đồng thu có bản máy kiểm — khuôn manifest và bản ghi thô của từng nguồn đang thu, mọi schemaVersion còn hợp lệ, cùng một lệnh kiểm một snapshot
+slug: hop-dong-thu-ban-may-kiem
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli]
+status: draft
+approved_by:
+approved_at:
+---
+
+# Acceptance Contract: hop-dong-thu-ban-may-kiem
+
+## Context
+
+Bộ thu và đường ống gặp nhau ở snapshot. Hôm nay khuôn của snapshot chỉ là văn bản `collector/docs/DATA-CONTRACT.md`; phép so
+`schemaVersion` nằm rải ở 62 tệp. ADR-0020 đòi bản máy kiểm trước khi khối thu thành kho riêng.
+
+Vòng này thêm một bảng khuôn (`collector/contract/hop-dong.mjs`) và một lệnh chỉ đọc
+(`node collector/contract/kiem.mjs <thư mục snapshot>`). Lệnh chưa gắn vào lượt thu hay lượt nạp nào, nên gộp xong không lượt chạy nào
+đổi. Hàng nền: không con số nào trên màn đổi; số đổi là «nguồn đang thu có khuôn máy kiểm», từ 0 lên 8.
+
+Phiên zk (làn ZCode) viết mã qua tám lần nộp, bản cuối `dcbfb8540`. Khi dựng hồ sơ, LL đo lại trên kho thật và sửa bốn lỗ: thiếu hẳn
+kênh số người bán S06; `meta` null được cho đạt; manifest vỡ làm lệnh ném lỗi máy; bản có thành phố hay phiên bản ngoài bảng bị test kho
+lặng lẽ bỏ qua.
+
+Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-1712-4`, `claudedp-2012-4` trên kênh điều phối.
+
+## Criteria
+
+- AC-1: Given một thư mục snapshot, When chạy lệnh kiểm, Then in đúng một kết luận: ĐẠT (thoát 0), HỎNG kèm tên từng trường lệch (thoát
+  1), hoặc BỎ QUA kèm lý do (thoát 0, không in ĐẠT); bản thu không đổi byte nào; văn bản hợp đồng trỏ tới lệnh này.
+- AC-2: Given kho thật của máy thu, When kiểm bản mới nhất và bản mới nhất có bản ghi của tám nguồn đang thu (S01, S02, S03, S06, S08,
+  S09, S10, S16) cùng trọn kho riêng của kênh số người bán S06, Then mọi bản ĐẠT; ít nhất bảy nguồn đạt trên bản có bản ghi thật, nguồn
+  nào chưa có bản như vậy thì in rõ.
+- AC-3: Given mọi bản thu của các nguồn ấy trong kho, When chạy test kho, Then không bản nào mang thành phố hay `schemaVersion` ngoài
+  bảng; mỗi cặp thành phố × nguồn × phiên bản có bản đầu, bản cuối và năm bản rải đều không HỎNG; trọn bản phiên bản 1 của S02 và S03
+  không HỎNG; bản BỎ QUA chỉ là bản nằm trong khoảng ngày đã khai kèm lý do.
+- AC-4: Given bản thu giả lành của từng nguồn × phiên bản × loại bản ghi, When cấy một lỗi khuôn chung (thiếu hay sai kiểu trường của
+  manifest, tệp, bản ghi; `schemaVersion` lạ; băm, số byte, số bản ghi, tên bản lệch; bản ghi null; tệp không phải mảng), Then lệnh từ
+  chối và gọi đúng tên trường; bản lành, bản 0 bản ghi và bản có `error` vẫn ĐẠT.
+- AC-5: Given cùng các bản giả ấy, When bỏ lần lượt từng trường riêng mà bảng đòi ở `meta`, `payload`, `seller`, hoặc đặt giá trị ngoài
+  danh sách, Then lệnh từ chối và gọi đúng tên trường, với mọi trường đã khai chứ không phải vài trường mẫu.
+- AC-6: Given một nguồn đang có bản mới trong 30 ngày, When nguồn ấy không có trong bảng và cũng không trong danh sách không thu, Then
+  test kho đỏ và gọi tên mã nguồn; tên thư mục chưa có trong sổ nguồn thì được đếm và in ra.
+- AC-7: Given bốn tệp của hợp đồng thu, When so với tên thư mục nguồn thật trong kho, Then không tệp nào chứa tên thật; mọi nguồn ghi
+  bằng mã `S0x`.
+- AC-8: Given máy không có kho bản thu và không nối được DB, When chạy `npm test` của `collector`, Then test bản giả chạy đủ, không bỏ
+  ca nào; test kho nằm ở lệnh riêng `npm run kiem-kho` và ở máy ấy thì bỏ qua có lý do, không đỏ, không báo xanh.
+- AC-9: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng sáu tệp: bốn tệp ở `collector/contract/`, `DATA-CONTRACT.md` và
+  `collector/package.json` (chỉ hai lệnh test); không lượt thu, bước nạp, cổng hay API nào gọi lệnh này; lệnh không có thao tác ghi.
+
+## Coverage
+
+Trục: nguồn × thành phố × phiên bản. Số đếm từ mọi manifest trong kho máy thu sáng 22/12, không từ fixture.
+
+| Nguồn | Phiên bản có thật (số bản) | Ca kiểm |
+|---|---|---|
+| S01, hai bộ thu | v1 (58) · v2 (24) · v3 (3) · v4 (247) | AC-2, AC-3 |
+| S01 bộ thu chi tiết | v17: chưa có bản thật, chờ ZC34 gộp | AC-4, AC-5 trên bản giả |
+| S02 | v1 (12) · v2 (3) · v3 (3) · v4 (49) | AC-2, AC-3 |
+| S03 | v1 (3.025) · v3 (2.825) · v4 (24.278) · v6 (30.605) | AC-2, AC-3; phiên bản 3, 4, 6 kiểm mẫu bảy bản |
+| S06 tin rao, năm thành phố | v1 (731) | AC-2, AC-3 |
+| S06 kênh số người bán, kho riêng | v5 (29; thêm 103 bản ở hai kho cũ) | AC-2 kiểm trọn 29 bản |
+| S08 | v4 (8) | AC-2, AC-3 |
+| S09 danh bạ | v15 (6) · v16 (10) | AC-2, AC-3 |
+| S10 | v4 (486) · v8 (1) | AC-2, AC-3 |
+| S16 thuộc tính | v14 (1, không có bản ghi) | AC-2 in «CHƯA CÓ»; khuôn bản ghi mới chứng trên bản giả |
+| Nguồn đã ngừng hoặc chưa có lượt mới (S05, S07, S11, S17, bản cũ của S03, S09, S16) | có bản cũ | BỎ QUA có tên, AC-1, AC-6 |
+| Tên thư mục chưa có trong sổ nguồn | bản cũ tháng 10 | ngoài phạm vi: đếm và in, AC-6 |
+
+Ai đọc đầu ra này phía sau: hôm nay chưa ai, lệnh chỉ chạy bằng tay. Ba hàng đứng trên nó: BT4 test hợp đồng hai phía, BT13b khối thu tự
+đứng, BT21 chuẩn đầu ra của nguồn.
+
+## Out of scope
+
+- Gắn lệnh kiểm vào lượt thu hay lượt nạp. Đó là BT4 và BT21; tới lúc ấy một bản thu sai khuôn vẫn vào kho như hôm nay.
+- Chạy test này trên CI. CI của kho chưa có phần nào cho `collector`; BT4 đòi hai bộ test xanh trên CI.
+- Kiểm nội dung trường có đúng nghĩa không (giá, diện tích, số điện thoại của ai). Lệnh chỉ kiểm hình dạng.
+- Quét trọn 60.000 bản S03 ở mỗi lần chạy: phiên bản 3, 4, 6 kiểm mẫu.
+- Hồ sơ người bán S03 (`s03-ho-so`, phiên bản 7): bộ thu có mã nhưng kho chưa có bản nào.
+
+## Notes
+
+- Đo AC-2, AC-3, AC-6, AC-7 cần kho bản thu nên chỉ chạy ở Mac mini; AC-2, AC-3, AC-6 đọc sổ nguồn bằng một câu SELECT. M5 không có kho.
+- Mọi bằng chứng in ra đều che tên thư mục nguồn, vì kho git công khai.
+- Triển khai chỉ là gộp vào `main`: không DB, không dịch vụ, không lịch. Lùi: hoàn lại commit gộp.
+- ZC34 (bộ thu S01 đọc giá đặt phòng) ghi phiên bản 17; bảng đã khai sẵn nên hàng nào gộp trước cũng được.
