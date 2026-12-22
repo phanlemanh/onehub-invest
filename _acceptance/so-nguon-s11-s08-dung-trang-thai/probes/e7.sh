@@ -9,14 +9,20 @@ set -uo pipefail
 HS=so-nguon-s11-s08-dung-trang-thai; CONG=3463; TEN=oneinvest_ht11
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$GOC" || exit 2
 RA=".acceptance-runs/$HS"; mkdir -p "$RA"
-export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$TEN"
+CT=one-invest-db
+if [ -n "${E7_DIEN_TAP:-}" ]; then  # diễn tập trong db-thu.sh --chay-trong: DB $TEN của container dùng một lần, không chép, không xoá DB
+  CT="${DB_THU_CONTAINER:-}"
+  [[ "$CT" == one-invest-db-thu-* && "${DATABASE_URL:-}" =~ @127\.0\.0\.1:[0-9]+/$TEN$ && "$DATABASE_URL" != *:5433/* ]] || { echo "e7: diễn tập chỉ chạy trên container dùng một lần" >&2; exit 2; }
+else export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$TEN"; fi
 unset WEBHOOK_URL
 buoc() { local t0 n="$1" r; t0=$(date +%s); shift; "$@"; r=$?; echo "e7: $n mã $r, $(( $(date +%s) - t0 )) giây"; return $r; }
-ap179() { docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -q -d "$TEN" -v ON_ERROR_STOP=1 -1 < db/migrations/179_so_nguon_s08_s07.sql; }
+ap179() { docker exec -i -e PGPASSWORD=oneinvest "$CT" psql -U oneinvest -h localhost -q -d "$TEN" -v ON_ERROR_STOP=1 -1 < db/migrations/179_so_nguon_s08_s07.sql; }
 # next dev tự ghi app/next-env.d.ts và tạo app/AGENTS.md; để lại thì lưới «cây đổi trong lượt chấm» đỏ.
 giu_tep() { cp app/next-env.d.ts "$RA/e7-next-env.giu"; [ -e app/AGENTS.md ] && : > "$RA/e7-agents.co" || rm -f "$RA/e7-agents.co"; }
 tra_tep() { [ -f "$RA/e7-next-env.giu" ] || return 0; cmp -s "$RA/e7-next-env.giu" app/next-env.d.ts || cp "$RA/e7-next-env.giu" app/next-env.d.ts
   [ -e "$RA/e7-agents.co" ] || rm -f app/AGENTS.md; rm -f "$RA/e7-next-env.giu" "$RA/e7-agents.co"; }
+chep_db() { [ -n "${E7_DIEN_TAP:-}" ] || bash db/db-thu.sh "$TEN"; }
+xoa_db() { [ -n "${E7_DIEN_TAP:-}" ] || bash db/db-thu.sh "$TEN" --xoa; }
 cho_app() { local i; for i in $(seq 1 90); do curl -fsS -o /dev/null "http://localhost:$CONG/login" 2>/dev/null && return 0; sleep 1; done; tail -5 "$RA/e7-dev.log"; return 1; }
 case "${1:-}" in
   chuan-bi)
@@ -30,8 +36,10 @@ case "${1:-}" in
     python3 -c 'import subprocess,sys
 p=subprocess.Popen(["npm","--prefix","app","run","dev","--","-p",sys.argv[1]],stdin=subprocess.DEVNULL,stdout=open(sys.argv[2]+"/e7-dev.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
 open(sys.argv[2]+"/e7-dev.pid","w").write(str(p.pid))' $CONG "$RA"
-    buoc "chép DB" bash db/db-thu.sh "$TEN" && buoc "áp 179" ap179 \
+    buoc "chép DB" chep_db && buoc "áp 179" ap179 \
       && buoc "đo nguồn kho" node pipeline/do-lam-giau.mjs --write > "$RA/e7-do.log" 2>&1; r=$?; grep '^e7:' "$RA/e7-do.log"; [ $r -eq 0 ] || exit 1
+    # bước nguồn kho không bao giờ ném: hỏng chỉ thành một dòng JOB WARN, thoát 0 mà không ghi số
+    grep 'JOB WARN \[nguon-kho\]' "$RA/e7-do.log" && { echo "e7: bước nguồn kho không ghi số" >&2; exit 1; }
     buoc "bảng đối chiếu" app/node_modules/.bin/tsx --tsconfig app/tsconfig.json _acceptance/$HS/probes/ban-chep.mts doi-chieu || exit 1
     buoc "chờ app" cho_app || exit 1
     P=$(lsof -nP -tiTCP:$CONG -sTCP:LISTEN | head -1); echo "e7: pid $P · cwd $(lsof -a -p "$P" -d cwd -Fn | sed -n 's/^n//p') · sha $(git rev-parse HEAD)" ;;
@@ -45,6 +53,6 @@ open(sys.argv[2]+"/e7-dev.pid","w").write(str(p.pid))' $CONG "$RA"
     tra_tep
     rm -f "$RA/e7-dev.pid" .claude/ops-test-account.json
     lsof -nP -iTCP:$CONG -sTCP:LISTEN >/dev/null 2>&1 && echo "e7: cổng $CONG vẫn có người nghe" >&2
-    buoc "xoá DB" bash db/db-thu.sh "$TEN" --xoa ;;
+    buoc "xoá DB" xoa_db ;;
   *) echo "cách dùng: e7.sh <chuan-bi|dung|chup|xoa>" >&2; exit 2 ;;
 esac
