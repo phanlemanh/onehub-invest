@@ -24,7 +24,7 @@ evals:
     executor: test
     cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E4
     paths: ["pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/tran-ca-test-theo-so-do/rang/moc.json"]
-    expected: "Từ commit gốc tới commit chốt của moc.json: tệp đổi ngoài _acceptance/tran-ca-test-theo-so-do, docs, PRODUCT-MAP.md và LO-TRINH.html đúng là hai tệp test. Mỗi tệp test bỏ chú thích và thay giá trị trần bằng ký hiệu thì giống bản gốc từng dòng, trừ đúng khối báo quá trần liệt sẵn trong phép đo. Chiều đỏ trên kho giả, mỗi ô in đúng dòng hay tệp: sửa một assert; đổi tham số một lượt con mà giữ assert; thêm return sớm; đặt skip; sửa _acceptance/config.yaml."
+    expected: "Từ commit gốc tới commit chốt của moc.json: tệp đổi ngoài _acceptance/tran-ca-test-theo-so-do, sổ _acceptance/so-gioi-han.tsv, docs, PRODUCT-MAP.md và LO-TRINH.html đúng là hai tệp test. Mỗi tệp test bỏ chú thích và thay giá trị trần bằng ký hiệu thì giống bản gốc từng dòng, trừ đúng khối báo quá trần liệt sẵn trong phép đo. Chiều đỏ trên kho giả, mỗi ô in đúng dòng hay tệp: sửa một assert; đổi tham số một lượt con mà giữ assert; thêm return sớm; đặt skip; sửa _acceptance/config.yaml."
   - id: E5
     criterion: AC-5
     executor: script

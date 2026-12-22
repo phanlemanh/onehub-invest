@@ -8940,6 +8940,27 @@
       ]
     },
     {
+      "ma": "HT83",
+      "slug": "rut-ngan-hai-bo-test-dai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "HT78"
+      ],
+      "cau_giao": "Hai bộ test dài thôi đọc lại cả kho bài S03 nhiều lần: ba lượt con của KDM-AC-3 dùng chung một lượt nền, test-posts chỉ đọc tập bài cần cho ca",
+      "bat_khi": "Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ",
+      "vi_sao": "HT78 chỉ nới trần, chưa chữa gốc: giờ chạy tăng theo số bài. Kho bài S03 từ 124 nghìn (lượt 11/11) lên 474 nghìn (18/12) và 520 nghìn (22/12), khoảng 10 nghìn bài mỗi ngày; lượt con KDM trung bình 1.369 giây ở lượt xanh 21/12, chạm trần 1.800 giây 3 trong 4 lần từ 18/12. Ước chừng bốn tuần nữa (khoảng 19/01) KDM lại tới 80% trần mới 2.700 giây; ước tính theo tỉ lệ thuận, chưa đo đường tăng. Gánh luôn trần 45 phút bọc tệp KDM ở E3 của do-san-sl1-kdm và phần cắt giao dịch khi ca test-posts hết trần. GS cấp mã 22/12, chưa mở việc; hàng nền, miễn số trên màn.",
+      "vung": [
+        "pipeline/scripts/test-posts.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.mjs"
+      ]
+    },
+    {
       "ma": "ZC29",
       "slug": "job-step-gio-dong-ho",
       "dot": "tin-tuc-thoi-2411",
