@@ -68,7 +68,8 @@ Q "COPY (SELECT id, price_listed FROM listing_records WHERE id LIKE 'abnb\_%') T
 ```
 
 Không thấy dòng `SAO LƯU ĐỦ` thì không áp. Tệp `truoc-ht76.du` ghi tên và số dòng của bản sao lưu đủ gần nhất; mục 4 chỉ lùi theo tệp ấy. Đã áp rồi thì
-không chạy lại khối này.
+không chạy lại khối này. Lỡ chạy lại thì sửa ngay `truoc-ht76.du` về đúng một dòng `<đường bản chụp trước khi áp> <số dòng -can.tsv> <số dòng -dem.tsv>`
+(hai tệp cũ vẫn còn), nếu không mục 4 sẽ lùi về giá sau khi áp.
 
 Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai cột này.
 
