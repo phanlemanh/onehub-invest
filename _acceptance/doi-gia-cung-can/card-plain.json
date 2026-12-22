@@ -61,7 +61,7 @@
     },
     {
       "id": "OOS-5",
-      "p": "Chưa bật công tắc trên máy thu; việc bật là hồ sơ áp riêng sau khi GT5 bật."
+      "p": "Gộp xong không áp gì lên DB máy thu: chưa bật công tắc và cũng chưa áp migration 176. Cả hai để ở hàng bật, có chữ ký riêng, sau khi ba lỗi trong hợp đồng đã sửa và có bằng chứng."
     }
   ],
   "scope_plain": "Năm phần để ngoài vòng này:",
