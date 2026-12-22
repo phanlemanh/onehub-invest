@@ -1,6 +1,7 @@
 // soan.mjs — nội dung issue chỉ từ KHUÔN ĐÓNG (AC-4): mã điều kiện, tên điều kiện, mã S0x, giờ VN + UTC, ngưỡng, lý do
 // heartbeat, tín hiệu (từ vựng cố định), dòng runbook. Không bao giờ chép dòng log thô.
 import { NGUONG } from "./dieu-kien.mjs";
+import { BANG_JOB, BUOC_MODEL, TEN_JOB } from "./job.mjs";
 
 export const TEN_DIEU_KIEN = Object.freeze({
   s03: "Kênh S03 đứt",
@@ -23,13 +24,48 @@ const NGUONG_CHU = Object.freeze({
 });
 
 const VIEC_CHU = Object.freeze({ mo: "mở", nhac: `nhắc (còn đỏ sau ${NGUONG.nhacGio} giờ)`, dong: "đã hồi — đóng" });
-export const TU_TIN_HIEU = Object.freeze(["L6(a)", "L6(b)", "L6(d)", "heartbeat-DOWN", "L5b", "facts", "ai_calls", "AUTH-FAIL", "JOB-FAIL", "KHOA-LUOT"]);
+export const TU_TIN_HIEU = Object.freeze([
+  "L6(a)",
+  "L6(b)",
+  "L6(d)",
+  "heartbeat-DOWN",
+  "L5b",
+  "facts",
+  "ai_calls",
+  "AUTH-FAIL",
+  "JOB-FAIL",
+  "KHOA-LUOT",
+  // VH5: kết cục launchd, deadlock trong lượt, thước Đồng bộ cloud (HT27), bước đọc model kéo dài.
+  "LAUNCHD",
+  "DEADLOCK",
+  "DONG-BO-CLOUD",
+  "BUOC-MODEL",
+]);
+
+// VH5: khoá job-fail:<tên> của bảng job — tên chỉ lấy từ TEN_JOB (không bao giờ từ nhật ký hay nhãn launchd).
+const tenJobCua = (khoa) => {
+  const t = khoa.startsWith("job-fail:") ? khoa.slice("job-fail:".length) : null;
+  return t && TEN_JOB.includes(t) ? t : null;
+};
+const DOC_NHAT_KY = new Set(BANG_JOB.filter((j) => j.nhatKy).map((j) => j.ten));
+/** Ngưỡng của một tên job VH5, bằng chữ. */
+export function nguongJob(t) {
+  if (BUOC_MODEL.includes(t)) return `hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ`;
+  const j = BANG_JOB.find((x) => x.ten === t);
+  return `${j.nguong} lượt đỏ liền${DOC_NHAT_KY.has(t) ? ", hoặc một lượt có deadlock" : ""}${t === "cloud-sync" ? ", hoặc thước Đồng bộ cloud đỏ" : ""}`;
+}
+const maThoat = (j) =>
+  j.biDung ? `bị hệ thống dừng${Number.isInteger(j.tinHieu) ? ` (tín hiệu ${j.tinHieu})` : ""}` : Number.isInteger(j.ma) ? String(j.ma) : "chưa có";
 export const RUNBOOK = "docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6";
+/** VH5: mục «Job hỏng» của runbook bộ đẩy — bảng tên trong issue → job → việc cần làm. */
+export const RUNBOOK_JOB = "docs/ops/canh-bao-day.md §Job hỏng";
 
 export const goc = (khoa) => (khoa.startsWith("auth-fail-") ? "auth-fail" : khoa.startsWith("job-fail:") ? "job-fail" : khoa);
 
 const RE_KHOA = String.raw`(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong)`;
 const RE_MA_LOI = /^[A-Z0-9]+$/;
+const RE_TEN_JOB = TEN_JOB.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+const nguongVH5 = TEN_JOB.map((t) => nguongJob(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const RE_ISO = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z`;
 const ten = Object.values(TEN_DIEU_KIEN).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const nguong = Object.values(NGUONG_CHU).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -38,6 +74,12 @@ const tu = TU_TIN_HIEU.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join
 /** Mỗi dòng của tiêu đề và thân phải khớp trọn một regex dưới đây. */
 export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^\[canh-bao\] (?:${ten})(?: — S\d{2})?$`),
+  new RegExp(String.raw`^\[canh-bao\] Job nền thất bại — (?:${RE_TEN_JOB})$`),
+  new RegExp(String.raw`^Điều kiện: Job nền thất bại — (?:${RE_TEN_JOB})$`),
+  new RegExp(String.raw`^Ngưỡng: (?:${nguongVH5})$`),
+  /^Mã thoát: (?:-?\d+|bị hệ thống dừng(?: \(tín hiệu \d+\))?|chưa có)$/,
+  /^Lượt đỏ liền: \d+$/,
+  new RegExp(String.raw`^Đỏ từ: \d{2}:\d{2} \d{2}/\d{2}/\d{4} giờ VN \(${RE_ISO}\)$`),
   new RegExp(String.raw`^canh-bao-khoa: ${RE_KHOA}$`),
   new RegExp(String.raw`^Việc: (?:${Object.values(VIEC_CHU).map((s) => s.replace(/[()]/g, "\\$&")).join("|")})$`),
   new RegExp(String.raw`^Điều kiện: (?:${ten})(?: — nguồn S\d{2})?$`),
@@ -47,6 +89,7 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^Lý do heartbeat: (?:session|stopped|unknown)$`),
   /^Mã lỗi: [A-Z0-9]+$/,
   new RegExp(String.raw`^Runbook: ${RUNBOOK.replace(/[.§]/g, "\\$&")}$`),
+  new RegExp(String.raw`^Runbook: ${RUNBOOK_JOB.replace(/[.§]/g, "\\$&")}$`),
   /^$/,
 ]);
 
@@ -60,6 +103,8 @@ function gioVN(iso) {
 export function soan(viec) {
   const g = goc(viec.khoa);
   const nhan = TEN_DIEU_KIEN[g];
+  const tj = tenJobCua(viec.khoa);
+  if (tj) return soanJob(viec, tj);
   const sx = viec.nguon && /^S\d{2}$/.test(viec.nguon) && g !== "s03" ? viec.nguon : null;
   const tieu_de = `[canh-bao] ${nhan}${sx ? ` — ${sx}` : ""}`;
   const tinHieu = (viec.tinHieu ?? []).filter((x) => TU_TIN_HIEU.includes(x));
@@ -75,4 +120,23 @@ export function soan(viec) {
     `Runbook: ${RUNBOOK}`,
   ].join("\n");
   return { tieu_de, than };
+}
+
+/** VH5: issue của một job trong bảng. Chữ chỉ từ TEN_JOB, ngưỡng của bảng và các số của `viec.job`. */
+function soanJob(viec, tj) {
+  const tinHieu = (viec.tinHieu ?? []).filter((x) => TU_TIN_HIEU.includes(x));
+  const j = viec.job;
+  const coSo = j && (viec.viec === "mo" || viec.viec === "nhac");
+  const than = [
+    `canh-bao-khoa: ${viec.khoa}`,
+    `Việc: ${VIEC_CHU[viec.viec]}`,
+    `Điều kiện: Job nền thất bại — ${tj}`,
+    `Lúc: ${gioVN(viec.luc)} giờ VN (${new Date(viec.luc).toISOString()})`,
+    `Ngưỡng: ${nguongJob(tj)}`,
+    ...(coSo ? [`Mã thoát: ${maThoat(j)}`, `Lượt đỏ liền: ${Number.isInteger(j.lien) && j.lien >= 0 ? j.lien : 0}`] : []),
+    ...(coSo && j.tu && !Number.isNaN(new Date(j.tu).getTime()) ? [`Đỏ từ: ${gioVN(j.tu)} giờ VN (${new Date(j.tu).toISOString()})`] : []),
+    `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,
+    `Runbook: ${RUNBOOK_JOB}`,
+  ].join("\n");
+  return { tieu_de: `[canh-bao] Job nền thất bại — ${tj}`, than };
 }

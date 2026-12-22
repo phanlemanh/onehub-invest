@@ -162,3 +162,54 @@ sang kho nhận. Thứ tự đầy đủ, số đo và cách lùi: `_acceptance/
 5. Mạnh thu hồi token cũ; `--kiem-thu-hoi` trên tệp cũ trả 401; Mạnh xoá tệp cũ.
 6. Người vận hành xoá `.github/workflows/canh-bao.yml` và `.github/canh-bao/xu-ly.mjs` khỏi `phanlemanh/onehub-coord`, đóng tay issue
    `canh-bao` còn mở ở đó sau khi issue mới đã có ở kho nhận.
+
+## Job hỏng
+
+Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do launchd khởi (`launchctl list`, `launchctl print`, chỉ đọc) và mở issue
+`[canh-bao] Job nền thất bại — <tên>` khi một job đỏ đủ ngưỡng. Lượt gõ tay không được launchd đếm, nên không mở mà cũng không
+đóng issue. Bảng job nằm ở `scripts/lib/canh-bao/job.mjs`; ba job mang tên nguồn thật chỉ có băm của nhãn trong mã.
+
+| Tên trong issue | Job | Ngưỡng | Việc cần làm |
+|---|---|---|---|
+| `cloud-sync` | đồng bộ cloud mỗi 28′ | 2 lượt liền, một lượt deadlock, hoặc thước «Đồng bộ cloud» đỏ | đọc `pipeline/logs/cloud-sync.log` ở lượt đỏ; bước `sync-cloud` hỏng thì xem mục cloud-sync của `docs/ops/runtime-map.md` |
+| `s03-nap-15phut` | nạp nhanh S03 mỗi 15′ | 2 lượt liền, hoặc một lượt deadlock | đọc `pipeline/logs/s03-nap-15phut.log`; deadlock thì xem hàng VH7 |
+| `s03-nap-dem` | job nạp đêm của S03 | 1, hoặc một lượt deadlock | đọc nhật ký của job nạp đêm S03; dòng `401`, `402`, `het-tien`, `khoa` hay `thieu-khoa` thì xem ví và khoá model |
+| `thu-duoi-s06` | thu đuôi S06 | 6 lượt liền | báo làn ZT |
+| `ops-apply` | áp lệnh Ops kéo từ cloud | 6 lượt liền | `docs/ops/runtime-map.md`, mục ops-apply |
+| `s06-ngay` | job ngày của S06 | 1 | báo làn ZT |
+| `s02-ngay` | job ngày của S02 | 1 | báo phiên `s02` |
+| `smoke` | phép thử khói hằng ngày | 1 | đọc nhật ký smoke |
+| `collector` | bộ thu chung | 1 | báo ZV |
+| `s08-danh-muc` | thu S08 | 1 | báo ZK |
+| `s09-danh-ba` | thu S09 | 1 | báo ZK; lượt gõ tay xanh không đóng issue |
+| `s10-bang-hang` | thu S10 | 1 | báo ZK |
+| `s16-thuoc-tinh` | thu S16 | 1, trừ mã 40 (mất phiên, đã có cảnh báo đăng nhập) | báo ZK |
+| `thu-so-s06` | thu số S06 | 1, trừ mã 2 (dừng theo luật: captcha, bị chặn) | báo ZT |
+| `do-chi-tieu-thu` | đo chỉ tiêu thu | 1 | báo LL |
+| `sao-luu-ssd` | sao lưu ra SSD | 1 | đọc nhật ký lỗi `<nhãn>.err.log` của job trong `~/Library/Logs/onehub/` trên máy thu (ổ SSD chưa cắm, hết chỗ, khoá); script ở `~/onehub-backups/bin/`, ngoài kho này; báo phiên giám sát |
+| `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
+| `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
+| `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
+| `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
+| `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
+
+Chưa bật, có lý do trong mã: job nạp S05 (đỏ vì chờ khoá nạp chung), hai job canh kênh S03 (đã có điều kiện riêng),
+`collector-api` (thường trực, không có lượt), `canh-bao-day` (chính bộ đẩy).
+
+Đóng issue: issue đóng sau hai lượt bộ đẩy liền nhau không còn đỏ, tức sau khi một lượt do launchd khởi thoát 0. Muốn đóng sớm thì
+chờ lịch kế tiếp, hoặc chạy `launchctl kickstart gui/$(id -u)/com.oneinvest.<nhãn>` — việc của làn sở hữu job, không phải của bộ đẩy.
+Lượt chạy tay ngoài launchd không đóng issue. Khởi động lại máy làm số lượt về 0: chuỗi đỏ giữ nguyên tới lượt lịch đầu tiên.
+
+Dòng `WARN canh-bao: JOB FAIL mới của job «…» — job chưa bật cảnh báo (chờ VH5), chỉ ghi nhật ký` là của đường JOB FAIL cũ, vẫn còn in
+cả với job đã có ở bảng trên. Bỏ qua chữ «chưa bật»: job có mở issue hay không chỉ theo bảng trên.
+
+Dòng nhật ký mới:
+
+- `WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này` — launchctl lỗi hay quá giờ; issue job đang mở giữ nguyên.
+- `WARN canh-bao: job «<tên>» không đo được — …` — một nhãn vắng hay đầu ra lạ khuôn; issue của job đó giữ nguyên.
+- `WARN canh-bao: nhãn launchd «<nhãn>» không ở bảng bật hay chưa bật — chưa theo dõi` — job mới chưa được xếp bảng; thêm vào
+  `job.mjs`.
+- `canh-bao: <tên> mã <n> — trạng thái đã biết, không tính` — mã không tính của job (bảng trên).
+- `WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <giờ>` — lượt chỉ hỏng vì model, không tính lượt đỏ của job.
+  Hết tiền, khoá bị từ chối hay thiếu khoá không thuộc dòng này: lượt ấy là lượt đỏ thật của job.
+- `WARN canh-bao: thước Đồng bộ cloud không đo được — …` / `… trả đầu ra lạ — giữ issue` — lệnh thước không cho kết luận.
