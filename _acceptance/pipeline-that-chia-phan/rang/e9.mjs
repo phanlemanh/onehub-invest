@@ -1,10 +1,13 @@
 // e9.mjs — hồ sơ pipeline-that-chia-phan, E9 (AC-2 trên container thật). CHỈ chạy trên máy phát triển, trong khe giám sát cấp.
-// Danh sách ca giả: mỗi ca mở giao dịch trên DB của thợ và giữ pg_sleep. Hai thợ (một DB phụ). Bốn kịch bản:
+// Danh sách ca giả: mỗi ca mở giao dịch trên DB của thợ và giữ pg_sleep. Hai thợ (một DB phụ). Sáu kịch bản:
 //   SIGTERM mẹ khi thợ phụ đang chạy ca → sau 15 giây không còn DB nào của lượt, không còn node --test của lượt;
 //   SIGKILL mẹ khi thợ phụ đang chạy ca → như trên;
-//   SIGTERM và SIGKILL mẹ khi máy chủ đang chép DB phụ → như trên sau 90 giây.
-// Đối chứng: trước khi giết thấy tiến trình node --test của lượt; hai kịch bản đầu đếm được ít nhất hai DB của lượt, hai kịch bản sau
-// thấy phiên CREATE DATABASE của DB phụ đang chạy trên cụm. Chiều đỏ: bản sao bỏ phần theo dõi mẹ và lệnh giết nhóm → DB phụ và tiến
+//   SIGTERM và SIGKILL mẹ khi máy chủ đang chép DB phụ → như trên sau 90 giây;
+//   dừng cả cây như bộ chấm (SIGTERM mọi tiến trình, 10 giây sau SIGKILL thứ còn sống) khi máy chủ đang chép DB phụ, và khi đang chép DB
+//   của chính lượt → như trên sau 90 giây. Kịch bản cuối là ca sót DB thật ngày 22/12 (evidence/m5-dut-mang-2212.txt).
+// Kịch bản «đang dựng» dừng chờ khi 10 giây liền không còn phiên chép, DB, tiến trình test nào của lượt.
+// Đối chứng: trước khi giết thấy tiến trình node --test của lượt; hai kịch bản đầu đếm được ít nhất hai DB của lượt, bốn kịch bản sau
+// thấy phiên CREATE DATABASE của DB ấy đang chạy trên cụm (kịch bản cuối chưa có tiến trình test để thấy). Chiều đỏ: bản sao bỏ phần theo dõi mẹ và lệnh giết nhóm → DB phụ và tiến
 // trình test còn sau SIGKILL; rồi tự dọn của chính nó.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +20,8 @@ const DX = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql",
 const sql = (q) => execFileSync("docker", [...DX, q], { encoding: "utf8" }).trim();
 const coDb = (ten) => ten.length ? sql(`SELECT string_agg(datname, ',') FROM pg_database WHERE datname IN (${ten.map((t) => `'${t}'`).join(",")})`).split(",").filter(Boolean) : [];
 const con = (pid) => spawnSync("pgrep", ["-P", String(pid)], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number);
+const caCay = (pid) => [pid, ...con(pid).flatMap(caCay)];
+const guiCay = (ds, tin) => { for (const p of ds) { try { process.kill(p, tin); } catch { /* đã hết */ } } };
 const lenhCua = (pid) => spawnSync("ps", ["-ww", "-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
 // Mẫu mở bằng `[-]`: bắt đầu bằng `--` thì pgrep đọc là cờ, thoát 2 và không in gì.
 const mauTest = (kho) => `[-]-test.*${kho}`;
@@ -69,7 +74,7 @@ ${ten.map((t) => `test(${JSON.stringify(t)}, async () => {
   return { k, ds, urlLog, ten };
 }
 
-/** Một kịch bản. `luc`: "dang-chay" | "dang-dung". Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết, chep: thấy phiên chép DB phụ, testTruoc: thấy tiến trình test trước khi giết }. */
+/** Một kịch bản. `luc`: "dang-chay" | "dang-dung" (DB phụ) | "dang-dung-chinh" (DB của chính lượt). `tin` "CAY" là dừng cả cây như bộ chấm. Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết, chep: thấy phiên chép, testTruoc: thấy tiến trình test trước khi giết }. */
 async function kichBan({ tin, luc, han, doi = null }) {
   const g = cay(doi);
   const kho = khoGia();
@@ -78,14 +83,15 @@ async function kichBan({ tin, luc, han, doi = null }) {
   const ngoai = spawn("bash", [path.join(g, "db/db-thu.sh"), "oneinvest_suite_pipeline_that", "--chay", process.execPath, path.join(g, "pipeline/chay-that.mjs"),
     "--danh-sach", kho.ds, "--goc", kho.k], { env, stdio: "ignore" });
   const ten = [`oneinvest_suite_pipeline_that_${ngoai.pid}`];
+  const chinh = luc === "dang-dung-chinh";
   let me = null, phu = null;
-  for (let i = 0; i < 900 && !(me && phu); i++) {
+  for (let i = 0; i < 900 && !chinh && !(me && phu); i++) {
     await ngu(200);
     // Chỉ nhận tiến trình node của bộ chạy: lúc dựng DB, db-thu.sh tách bash con mang cùng dòng lệnh (có chữ chay-that.mjs) rồi thoát.
     me = con(ngoai.pid).find((p) => /^\S*node\s+\S*chay-that\.mjs\s+--danh-sach\s/.test(lenhCua(p))) ?? null;
     if (me) phu ??= con(me).find((p) => /^bash\s+\S*db-thu\.sh\s+oneinvest_suite_pipeline_that_p2\s/.test(lenhCua(p))) ?? null;
   }
-  if (!me || !phu) {
+  if (!chinh && (!me || !phu)) {
     const thay = (pid) => con(pid).map((p) => `${p} ${lenhCua(p).slice(0, 160)}`).join(" | ");
     console.log(`E9 dò: ngoài ${ngoai.pid} (${ngoai.exitCode ?? "đang chạy"}) con: ${thay(ngoai.pid)}${me ? ` · con của mẹ: ${thay(me)}` : ""}`);
     if (me) process.kill(me, "SIGTERM");
@@ -93,7 +99,7 @@ async function kichBan({ tin, luc, han, doi = null }) {
     await ngu(15_000);
     throw new Error(`không thấy tiến trình mẹ (${me ?? "không"}) hay thợ phụ (${phu ?? "không"}) sau 180 giây — đã gửi SIGTERM để dọn`);
   }
-  ten.push(`oneinvest_suite_pipeline_that_p2_${phu}`);
+  if (!chinh) ten.push(`oneinvest_suite_pipeline_that_p2_${phu}`);
   let truoc = 0;
   if (luc === "dang-chay") {
     for (let i = 0; i < 900; i++) {
@@ -107,29 +113,38 @@ async function kichBan({ tin, luc, han, doi = null }) {
   if (luc === "dang-dung") {
     for (let i = 0; i < 1200 && !chep; i++) { chep = dangChep(ten[1]) > 0 && testCua(kho.k) !== ""; if (!chep) await ngu(100); }
   }
+  if (chinh) for (let i = 0; i < 1200 && !chep; i++) { chep = dangChep(ten[0]) > 0; if (!chep) await ngu(100); }
   const testTruoc = testCua(kho.k) !== "";
-  process.kill(me, tin);
   const t0 = Date.now();
-  let conDb = ten, conTest = "x";
+  if (tin === "CAY") {
+    const goc = chinh ? ngoai.pid : me;
+    const cu = caCay(goc);
+    guiCay(cu, "SIGTERM");
+    await ngu(10_000);
+    guiCay(new Set([...cu, ...cu.flatMap(caCay)]), "SIGKILL");
+  } else process.kill(me, tin);
+  let conDb = ten, conTest = "x", yen = 0;
   while (Date.now() - t0 < han) {
     await ngu(1000);
     conDb = coDb(ten);
     conTest = testCua(kho.k);
     if (luc === "dang-chay" && !conDb.length && !conTest) break;
+    if (luc !== "dang-chay") { yen = !conDb.length && !conTest && !dangChep(ten.at(-1)) ? yen + 1 : 0; if (yen >= 10) break; }
   }
   return { g, kho, ten, con: coDb(ten), test: testCua(kho.k), truoc, chep, testTruoc, ngoai };
 }
 
 const loi = [];
-for (const [tin, luc, han] of [["SIGTERM", "dang-chay", 15_000], ["SIGKILL", "dang-chay", 15_000], ["SIGTERM", "dang-dung", 90_000], ["SIGKILL", "dang-dung", 90_000]]) {
+for (const [tin, luc, han] of [["SIGTERM", "dang-chay", 15_000], ["SIGKILL", "dang-chay", 15_000], ["SIGTERM", "dang-dung", 90_000], ["SIGKILL", "dang-dung", 90_000],
+  ["CAY", "dang-dung", 90_000], ["CAY", "dang-dung-chinh", 90_000]]) {
   const kq = await kichBan({ tin, luc, han });
-  const nhan = `${tin} mẹ khi ${luc === "dang-chay" ? "thợ phụ đang chạy ca" : "DB phụ đang dựng"}`;
-  if (!kq.testTruoc) loi.push(`${nhan}: đối chứng — trước khi giết không thấy tiến trình node --test nào của lượt`);
-  if (luc === "dang-dung" && !kq.chep) loi.push(`${nhan}: đối chứng — không bắt được phiên CREATE DATABASE của DB phụ`);
+  const nhan = `${tin === "CAY" ? "dừng cả cây" : `${tin} mẹ`} khi ${{ "dang-chay": "thợ phụ đang chạy ca", "dang-dung": "DB phụ đang dựng", "dang-dung-chinh": "DB của chính lượt đang dựng" }[luc]}`;
+  if (luc !== "dang-dung-chinh" && !kq.testTruoc) loi.push(`${nhan}: đối chứng — trước khi giết không thấy tiến trình node --test nào của lượt`);
+  if (luc !== "dang-chay" && !kq.chep) loi.push(`${nhan}: đối chứng — không bắt được phiên CREATE DATABASE của DB ấy`);
   if (luc === "dang-chay" && kq.truoc < 2) loi.push(`${nhan}: đối chứng — trước khi giết chỉ đếm được ${kq.truoc} DB của lượt`);
-  if (kq.con.length) loi.push(`${nhan}: DB thợ phụ còn sau ${han / 1000} giây: ${kq.con.join(", ")}`);
+  if (kq.con.length) loi.push(`${nhan}: DB của lượt còn sau ${han / 1000} giây: ${kq.con.join(", ")}`);
   if (kq.test) loi.push(`${nhan}: còn tiến trình node --test của lượt: ${kq.test.replace(/\n/g, " ")}`);
-  const truoc = luc === "dang-chay" ? `DB trước ${kq.truoc}` : `phiên chép DB phụ ${kq.chep ? "đang chạy lúc giết" : "KHÔNG thấy"}`;
+  const truoc = luc === "dang-chay" ? `DB trước ${kq.truoc}` : `phiên chép DB ấy ${kq.chep ? "đang chạy lúc giết" : "KHÔNG thấy"}`;
   console.log(`E9 ${nhan}: ${truoc}, DB còn ${kq.con.length}; tiến trình test trước ${kq.testTruoc ? "có" : "không"}, còn ${kq.test ? "có" : "không"}`);
 }
 
