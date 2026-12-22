@@ -59,10 +59,10 @@ git -C ~/dev/onehub-invest status --short | grep -v 'dist.bak-'                 
 
 Không gọi nguồn để thử: phép thử đã chạy trên worktree bằng trình duyệt giả và bản thu sẵn có.
 
-## Số chạy thử (trên worktree, 22/12/2026)
+## Số chạy thử (trên worktree, 23/12/2026)
 
-- Tệp test mới 30/30 (23 ca của vòng đầu, 7 ca của vòng mở lại); mã cũ cùng tệp test 27 đỏ / 3 xanh (ba ca giữ hành vi cũ);
-  hai mươi mốt bản phá đều bị bắt (12 chỗ bắt giá, 9 chỗ khoá và `schemaVersion`).
+- Tệp test mới 35/35; mã cũ cùng tệp test 30 đỏ / 5 xanh (năm ca giữ hành vi cũ);
+  hai mươi lăm bản phá đều bị bắt (16 chỗ bắt giá, 9 chỗ khoá và `schemaVersion`).
 - Cách đọc mới với cách cũ trên bản thu thật 08/12 (100 item, 62 có giá): giống nhau 100/100.
 - Trọn bộ collector: xem `_acceptance/s01-bat-gia-khoi-dat-phong/evidence-report.md` (eval E13).
 - Chưa đo được nếu không gọi nguồn: thời gian chờ thêm thật mỗi trang. Suy từ bản ghi 21/12 (phản hồi khối đặt phòng tới

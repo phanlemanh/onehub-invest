@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // do-truoc.mjs — s01-bat-gia-khoi-dat-phong AC-10 (đỏ trước, xanh sau): tệp test mới chạy trên MÃ CŨ của bộ thu (điểm
-// chung với origin/main) phải đỏ đúng 28 ca của hành vi mới và xanh đúng 4 ca giữ hành vi cũ; trên mã mới 32/32 xanh.
+// chung với origin/main) phải đỏ đúng 30 ca của hành vi mới và xanh đúng 5 ca giữ hành vi cũ; trên mã mới 35/35 xanh.
 // Mỗi ca đỏ được in kèm lý do (dòng lỗi đầu tiên của báo cáo). Mười ca gọi thẳng hàm readPrice, priceOf đỏ trên mã cũ vì mã
 // cũ chưa có hàm ấy: chúng không chứng minh hành vi mới bằng chiều đỏ này, chiều đỏ của chúng nằm ở dot-bien.mjs.
 // Chạy trên bản chép trong thư mục tạm — không sửa cây làm việc, không DB, không nạp trang nguồn.
@@ -12,7 +12,7 @@ import { banChep, bienDichVaChay, docGit, don, BO_THU, repo, SO_CA } from "./cay
 const base = execFileSync("git", ["-C", repo, "merge-base", "HEAD", "origin/main"], { encoding: "utf8" }).trim();
 console.log(`mã cũ lấy tại điểm chung ${base.slice(0, 9)}`);
 
-// Hai mươi tám ca của hành vi mới — đỏ trên mã cũ (22 ca về chỗ bắt giá, 6 ca về khoá payload và schemaVersion 17).
+// Ba mươi ca của hành vi mới — đỏ trên mã cũ (23 ca về chỗ bắt giá, 7 ca về khoá payload và schemaVersion 17).
 const DO = [
   "readPrice: có phản hồi khối đặt phòng mang giá",
   "readPrice: chỉ có phản hồi cũ",
@@ -41,13 +41,16 @@ const DO = [
   "pdpBookIt: lối tệp ID",
   "pdpBookIt: lối nạp lại trang trống",
   "pdpBookIt: lối nạp lại theo cửa sổ",
+  "thân lỗi (tệp ID)",
+  "chiều ngược: khối đặt phòng có hình căn",
   "manifest: bộ lập lịch thật ghi schemaVersion 17",
 ];
-// Bốn ca giữ hành vi cũ — xanh trên cả hai bản (ca canh hồi quy).
+// Năm ca giữ hành vi cũ — xanh trên cả hai bản (ca canh hồi quy).
 const GIU = [
   "collectBatch: ca 2 — chỉ phản hồi cũ mang giá",
   "collectBatch: ca 4 — không có giá nào → item vẫn được ghi",
   "collect (trang giả): địa chỉ trang mang cửa sổ ngày",
+  "thân lỗi (hàng đợi)",
   "manifest: bộ thu không khai schemaVersion vẫn ghi 4",
 ];
 if (DO.length + GIU.length !== SO_CA) {
@@ -94,14 +97,14 @@ const kiem = (nhan, dk, chiTiet) => {
   const dung = doSet.length === DO.length && DO.every((c) => doSet.filter((n) => n.includes(c)).length === 1);
   const giu = xanhSet.length === GIU.length && GIU.every((c) => xanhSet.filter((n) => n.includes(c)).length === 1);
   kiem(
-    "mã cũ: đúng 28 ca đỏ, mỗi ca đỏ là một ca của hành vi mới",
+    "mã cũ: đúng 30 ca đỏ, mỗi ca đỏ là một ca của hành vi mới",
     r.status !== 0 && r.bienDich === 0 && dung,
     `${doSet.length} ca đỏ${dung ? "" : ` — lệch: ${doSet.filter((n) => !DO.some((c) => n.includes(c))).join(" | ") || DO.filter((c) => !doSet.some((n) => n.includes(c))).join(" | ")}`}`,
   );
-  kiem("mã cũ: đúng 4 ca xanh, đều là ca giữ hành vi cũ", giu, `${xanhSet.length} ca xanh: ${xanhSet.map((n) => n.slice(0, 44)).join(" · ")}`);
+  kiem("mã cũ: đúng 5 ca xanh, đều là ca giữ hành vi cũ", giu, `${xanhSet.length} ca xanh: ${xanhSet.map((n) => n.slice(0, 44)).join(" · ")}`);
   const ld = lyDo(r.out);
   const thieuHam = doSet.filter((n) => /phải xuất hàm (readPrice|priceOf)/u.test(ld.get(n) ?? ""));
-  kiem("mã cũ: đúng 10 ca đỏ chỉ vì chưa có hàm đọc giá, 18 ca đỏ vì hành vi", thieuHam.length === 10 && doSet.length - thieuHam.length === 18, `${thieuHam.length} ca thiếu hàm, ${doSet.length - thieuHam.length} ca vì hành vi`);
+  kiem("mã cũ: đúng 10 ca đỏ chỉ vì chưa có hàm đọc giá, 20 ca đỏ vì hành vi", thieuHam.length === 10 && doSet.length - thieuHam.length === 20, `${thieuHam.length} ca thiếu hàm, ${doSet.length - thieuHam.length} ca vì hành vi`);
   for (const c of DO) {
     const ten = doSet.find((n) => n.includes(c));
     console.log(`   ✖ ${ten?.slice(0, 96)} ← ${ld.get(ten ?? "") ?? "(không đọc được lý do)"}`);

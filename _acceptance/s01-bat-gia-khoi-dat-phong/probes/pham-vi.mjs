@@ -295,10 +295,10 @@ else {
   const soAC = (doc(`_acceptance/${SLUG}/contract.md`).match(/^- AC-\d+:/gmu) ?? []).map((x) => x.replace(/^- /u, "").replace(/:$/u, ""));
   const { parseEvals } = createRequire(import.meta.url)(resolve(ROOT, "lib", "eval-yaml.cjs"));
   const ev = parseEvals(chu, ["criterion", "executor", "cmd", "expected", "paths"], (x) => String(x).trim().replace(/^"|"$/gu, ""));
-  const idDung = ev.length === 16 && ev.every((e, i) => e.id === `E${i + 1}`);
+  const idDung = ev.length === 17 && ev.every((e, i) => e.id === `E${i + 1}`);
   const truongDung = ev.every((e) => /^AC-\d+$/u.test(e.criterion) && soAC.includes(e.criterion) && e.cmd.startsWith("config:executors.test.s01_gia_") && e.expected.length > 20 && e.paths.length > 0);
   const phu = soAC.every((ac) => ev.some((e) => e.criterion === ac));
-  if (g.length === 0 && idDung && truongDung && phu) console.log(`khai báo eval: 16 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ ${soAC.length}/${soAC.length} tiêu chí`);
+  if (g.length === 0 && idDung && truongDung && phu) console.log(`khai báo eval: 17 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ ${soAC.length}/${soAC.length} tiêu chí`);
   else {
     console.log(`Khai báo eval hỏng (${g.join("; ") || "cấu trúc"} · eval: ${ev.map((e) => e.id).join(",")} · tiêu chí chưa phủ: ${soAC.filter((ac) => !ev.some((e) => e.criterion === ac)).join(",") || "không"})`);
     loi++;

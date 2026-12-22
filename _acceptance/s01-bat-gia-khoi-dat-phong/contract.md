@@ -55,14 +55,17 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
 - AC-4: Given không có giá nào ở hai phản hồi, When bộ thu ghi căn, Then căn vẫn thành item với `meta.hasPrice` sai, dòng
   log `price=—`, được đếm riêng vào `noPrice` (không trộn vào số nạp lại cửa sổ). Given danh sách gợi ý của nguồn mang giá
   của căn khác, Then không lấy giá của căn khác ở bất kỳ đâu: hàm đọc trả rỗng khi nhánh ấy đứng trước hoặc sau khối giá
-  của căn, ở cả cách đọc theo cấu trúc lẫn mẫu chữ lối cũ; vòng thu ra `hasPrice` 0 · `noPrice` 1 và log không in giá của
+  của căn, ở cả cách đọc theo cấu trúc (căn khác mang khối giá có cấu trúc như của căn) lẫn mẫu chữ lối cũ; vòng thu ra `hasPrice` 0 · `noPrice` 1 và log không in giá của
   căn khác.
 - AC-5: Given hai lối nạp lại sẵn có, When trang nạp lại, Then cách đọc mới vẫn được dùng cho trang lần hai: (a) không có
   giá ở cửa sổ mặc định mà lịch có cửa sổ → nạp lại đúng một lần theo cửa sổ ấy, lần hai có giá ở khối đặt phòng thì lấy
   (`priceRetried` 1, `hasPrice` 1), vẫn không có thì `noPrice` 1 · `priceRetried` 1 và vẫn ghi một item; (b) lối tệp ID,
   trang trống lần đầu → nạp lại một lần, lần hai có khối đặt phòng mang giá thì đọc được (`empty` 0, `emptyRetried` 1).
 - AC-6: Given trang 200 mà chỉ bắt được phản hồi khối đặt phòng, When phân loại, Then căn còn sống (`pageOutcome` =
-  `live`), không nạp lại, giá được đọc — không xếp vào «trống».
+  `live`), không nạp lại, giá được đọc — không xếp vào «trống»; khối có hình của căn mà chưa có giá cũng vậy. Given phản
+  hồi ấy là thân báo lỗi (không có `data.node.pdpPresentation.bookIt`), Then kết quả y như khi phản hồi không tới: lối
+  hàng đợi 0 item, lỗi 1, ID không vào danh sách đã thu nên lượt sau thu lại; lối tệp ID nạp lại một lần rồi ghi item
+  `empty`, vẫn đánh dấu đã thu như căn trống trước nay; thân lỗi vẫn ghi nguyên ở `payload.pdpBookIt`.
 - AC-7: Given lời chờ khối đặt phòng (thời hạn 20 giây) đặt trước khi nạp trang, chạy song song với lời chờ các phần của
   trang và của lịch, When phản hồi tới, Then thời gian chờ thêm của trang bằng khoảng từ phản hồi cuối cùng trong hai phản
   hồi kia tới khối đặt phòng, không âm: phản hồi tới trước lịch (đo 21/12: sớm hơn 0,80 giây) thì thêm 0 giây; tới sau cùng
@@ -70,18 +73,19 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   trình duyệt giả: khối đặt phòng tới trước lịch → trang trở về ngay sau lịch (dưới 5 giây); tới sau cùng → trở về sau nó.
 - AC-8: Given một đợt thu, When dòng số đo của lượt và dòng log được in, Then `hasPrice = priceFromBookIt + priceFromSections`
   và `noPrice + hasPrice = alive`; dòng log từng căn nêu nguồn `(bookIt)` hay `(pdpSections)`.
-- AC-9: Given bản chép của mã bị phá tại một trong hai mươi mốt chỗ — mười hai chỗ về chỗ bắt giá (bỏ lời chờ khối đặt
-  phòng · đặt lời chờ sau khi cuộn · lấy giá của căn khác · ưu tiên phản hồi cũ · không đếm riêng căn không giá · nguồn
-  trang chưa tính khối đặt phòng · quên đọc sau lần nạp lại trang trống · quên đọc ở lần nạp lại cửa sổ · bỏ dòng số đo
-  nguồn giá · log không nêu nguồn · nhận mọi chuỗi là giá · không chờ khối đặt phòng khi nó tới sau cùng) và chín chỗ về
+- AC-9: Given bản chép của mã bị phá tại một trong hai mươi lăm chỗ — mười sáu chỗ về chỗ bắt giá (bỏ lời chờ khối đặt
+  phòng · đặt lời chờ sau khi cuộn · lấy giá của căn khác theo cấu trúc · lấy giá của căn khác theo mẫu chữ · ưu tiên phản hồi cũ · không đếm riêng căn không giá · nguồn
+  trang chưa tính khối đặt phòng · thân lỗi được tính là có dữ liệu · quên đọc sau lần nạp lại trang trống · quên đọc ở lần nạp lại cửa sổ · bỏ dòng số đo
+  nguồn giá · log không nêu nguồn · nhận mọi chuỗi là giá · không chờ khối đặt phòng khi nó tới sau cùng · không đỡ lỗi hết giờ của
+  lời chờ · bỏ tham số ngày khỏi địa chỉ trang) và chín chỗ về
   khoá `pdpBookIt` với `schemaVersion` (bỏ khoá ở lối hàng đợi · bỏ khoá ở lối tệp ID · bỏ khoá khi phản hồi không tới ·
   lấy thân phản hồi của lần một ở lối nạp lại cửa sổ · lấy thân phản hồi của lần một ở lối nạp lại trang trống · bỏ thân
   phản hồi ở căn đã rời và căn trống · bỏ `schemaVersion` 17 · bộ thu danh sách cùng ghi 17 · nâng hằng mặc định của
-  lõi), When chạy tệp test, Then mỗi bản phá làm đỏ đúng ca của nó; bản không phá 30/30 xanh.
-- AC-10: Given mã cũ (điểm chung với `origin/main`) và tệp test mới, When chạy tệp test, Then đúng 27 ca đỏ — mọi ca của
-  hành vi mới — và 3 ca xanh là các ca giữ hành vi cũ (chỉ phản hồi cũ mang giá thì item có giá; không có giá nào thì vẫn
+  lõi), When chạy tệp test, Then mỗi bản phá làm đỏ đúng ca của nó; bản không phá 35/35 xanh.
+- AC-10: Given mã cũ (điểm chung với `origin/main`) và tệp test mới, When chạy tệp test, Then đúng 30 ca đỏ — mọi ca của
+  hành vi mới, trong đó 10 ca đỏ chỉ vì mã cũ chưa có hàm đọc giá — và 5 ca xanh là các ca giữ hành vi cũ (chỉ phản hồi cũ mang giá thì item có giá; không có giá nào thì vẫn
   ghi item, `meta.hasPrice` sai, log `price=—`; bộ thu không khai `schemaVersion` thì manifest vẫn ghi 4, bộ thu danh sách
-  không khai số). Trên mã cũ, ca «danh sách gợi ý có giá của căn khác» đỏ vì mã cũ tính giá của căn khác là giá của căn.
+  không khai số; địa chỉ trang mang cửa sổ ngày mặc định; thân lỗi ở lối hàng đợi không thành item). Trên mã cũ, ca «danh sách gợi ý có giá của căn khác» đỏ vì mã cũ tính giá của căn khác là giá của căn.
 - AC-11: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết
   S01, tệp test mới, bốn fixture bản lược, bốn dòng của tệp test của vòng `claudedp-0812-4` (hai khẳng định ghím bộ khoá
   payload của lối hàng đợi cộng khoá mới), tệp test nối bộ thu với lệnh kiểm hợp đồng thu
@@ -91,7 +95,7 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   kèm cửa sổ ngày của từng chỗ. Khuôn item chỉ
   thêm đúng một khoá `payload.pdpBookIt` (bốn khoá payload cũ và ba khoá của lối tệp ID không đổi; `meta` không thêm
   trường). Không migration, không plist/launchd, không checkpoint, không bản thu, không DB, không `pipeline/`.
-  `cd collector && npm run check && npm test` xanh, số ca từ 345 trở lên.
+  `cd collector && npm run check && npm test` xanh, số ca từ 350 trở lên.
 - AC-12: Given bốn lối vào vòng thu (hàng đợi bản danh sách; tệp ID với căn còn sống, căn đã rời, căn trống; nạp lại trang
   trống; nạp lại theo cửa sổ), When bộ thu ghi một item, Then `payload.pdpBookIt` luôn có khoá và bằng thân phản hồi khối
   đặt phòng của CÙNG lần nạp với `pdpSections` được ghi (lần hai được chọn thì cả hai của lần hai; vẫn không có giá thì cả

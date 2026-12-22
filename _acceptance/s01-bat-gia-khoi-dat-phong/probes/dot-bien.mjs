@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-9: hai mươi bốn bản phá, mỗi bản phải làm đỏ đúng ca của nó; bản thật
-// 32/32 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra: mười lăm bản về chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy
+// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-9: hai mươi lăm bản phá, mỗi bản phải làm đỏ đúng ca của nó; bản thật
+// 35/35 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra: mười sáu bản về chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy
 // giá căn khác, ưu tiên sai nguồn, quên đếm riêng, …); chín bản về khoá payload.pdpBookIt ở bốn lối vào vòng thu và
 // schemaVersion 17 của bộ thu chi tiết. Chạy trên bản chép trong thư mục tạm — không sửa cây làm việc, không
 // DB, không nạp trang nguồn.
@@ -53,9 +53,15 @@ const BAN = [
   { ten: "khong-dem-rieng-khong-gia", tu: "          stats.noPrice++;\n", sang: "", ca: ["collectBatch: ca 4 — không có giá nào, lịch không có cửa sổ"] },
   {
     ten: "nguon-chua-tinh-khoi-dat-phong",
-    tu: "const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal || r.bookIt);",
-    sang: "const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal);",
-    ca: ["trang chỉ có phản hồi khối đặt phòng"],
+    tu: "Boolean(r.state || r.pdp || r.cal || bookItCoDuLieu(r.bookIt));",
+    sang: "Boolean(r.state || r.pdp || r.cal);",
+    ca: ["trang chỉ có phản hồi khối đặt phòng", "chiều ngược: khối đặt phòng có hình căn"],
+  },
+  {
+    ten: "than-loi-tinh-la-co-du-lieu",
+    tu: "|| bookItCoDuLieu(r.bookIt));",
+    sang: "|| r.bookIt);",
+    ca: ["thân lỗi (tệp ID)", "thân lỗi (hàng đợi)"],
   },
   { ten: "quen-doc-sau-nap-lai-trang-trong", tu: "        gia = readPrice(r.pdp, r.bookIt);\n", sang: "        gia = readPrice(r.pdp);\n", ca: ["trang trống lần đầu"] },
   { ten: "quen-doc-lan-hai-cua-so", tu: "const g2 = readPrice(r2.pdp, r2.bookIt);", sang: "const g2 = readPrice(r2.pdp);", ca: ["nạp lại một lần theo cửa sổ"] },
@@ -191,5 +197,5 @@ for (const b of BAN) {
     } else console.log(`BẮT ${b.ten}: đỏ đúng ${b.ca.length} ca («${b.ca.map((c) => c.slice(0, 44)).join("», «")}»; ${r.do.length} ca đỏ)`);
   }
 }
-console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá: 15 chỗ bắt giá, 9 khoá payload và schemaVersion)`);
+console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá: 16 chỗ bắt giá, 9 khoá payload và schemaVersion)`);
 process.exit(doSo ? 1 : 0);
