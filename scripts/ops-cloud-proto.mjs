@@ -116,7 +116,10 @@ async function main() {
     await c.query(`DROP SCHEMA IF EXISTS "${SCHEMA}" CASCADE`);
     if (mode === "drop") return console.log(`đã xoá lược đồ ${SCHEMA}`);
     await c.query(`CREATE SCHEMA "${SCHEMA}"`);
-    const { rows } = await c.query(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1`);
+    // Cả view (vd `listings`): trang đọc chúng như bảng, thiếu một cái là trang đổ. View của tiện ích PostGIS thì bỏ.
+    const { rows } = await c.query(`SELECT k.relname AS tablename FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
+      WHERE n.nspname = 'public' AND k.relkind IN ('r', 'p', 'v', 'm')
+        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = k.oid AND d.deptype = 'e') ORDER BY 1`);
     for (const { tablename: t } of rows) {
       if (KHONG_LEN_CLOUD.test(t)) continue;
       await c.query(`CREATE TABLE "${SCHEMA}"."${t}" (LIKE public."${t}" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`);

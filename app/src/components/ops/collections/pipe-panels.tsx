@@ -43,7 +43,7 @@ function CloudPipePanel({ kenh, stale, coBanTin, funnel, s03 }: OngS03Cloud & { 
         {kenh !== null && !kenh.connected ? (
           <Alert variant="destructive">
             <CircleAlertIcon aria-hidden="true" />
-            <AlertTitle>
+            <AlertTitle className="line-clamp-none">
               Kênh {s03} đứt{kenh.downSince ? ` từ ${fmtVnDateTime(kenh.downSince)}` : ""}
             </AlertTitle>
             <AlertDescription>Đăng nhập lại ở cổng Ops trên máy thu.</AlertDescription>

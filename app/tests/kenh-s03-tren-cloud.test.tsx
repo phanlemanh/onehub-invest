@@ -229,6 +229,13 @@ const DOI: [string, (q: Payload) => void, string][] = [
   ["cảnh báo lệch bật", (q) => { q.health.driftAlert24h = true }, "cảnh báo lệch danh sách của ống S03"],
 ]
 const doi = (goc: Payload, f: (q: Payload) => void) => { const q = structuredClone(goc); f(q); return q }
+/** Bản tin có đúng một nguồn trễ SLO làm đối chứng thứ tự: DB của lượt có ngày mọi nguồn đều trong hạn. Không chọn S02 (trang ẩn). */
+const coNguonTre = (goc: Payload) => doi(goc, (q) => {
+  const rows = q.blocks.freshness.rows as Row[]
+  const code = rows.map((r) => r.code).find((c) => c !== "S02")
+  assert.ok(code, "bản tin không có nguồn nào — không dựng được đối chứng")
+  for (const r of rows) Object.assign(r, r.code === code ? { status: "stale", ageHours: 100, sloHours: 48 } : { status: "fresh", ageHours: 1, sloHours: 48 })
+})
 
 describe("VH3-AC-1 đứt", () => {
   const CA: [Ten, number][] = [["dut45", 45], ["dut34h", 34 * 60]]
@@ -250,7 +257,7 @@ describe("VH3-AC-1 đứt", () => {
     ready()
     let n = 0
     for (const [k, phut] of CA) {
-      await ingest(tin[k])
+      await ingest(coNguonTre(tin[k]))
       const { rows: [r] } = await admin.query(`SELECT payload->'health' AS h FROM "${S_CLOUD}".ops_heartbeat WHERE id = 'primary'`)
       assert.equal(r.h.connected, false, `${k}: bản tin mang kênh đứt`)
       assert.equal(r.h.downSince, T0(phut), `${k}: bản tin mang giờ đứt`)

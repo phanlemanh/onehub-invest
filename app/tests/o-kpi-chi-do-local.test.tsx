@@ -373,7 +373,8 @@ describe("ON3-AC-4 vùng đo trên máy thu không dựng trên cloud", () => {
       const h = await renderCollections()
       // ON5 (luong-7-ngay-dung-so): bảng «Luồng 7 ngày qua» dựng trên cloud khi đã có bản tin (khối luong7), như lưới job.
       const choPhep = name === "chưa có bản tin" ? CLOUD_HEADINGS : [...CLOUD_HEADINGS, "Luồng 7 ngày qua", "Cần chú ý"]
-      assert.deepEqual(headings(h).filter((x) => !choPhep.includes(x)), [], `${name}: vùng ngoài bản tin không được dựng`)
+      // Bản tin mang tên vai trò của nguồn thì tiêu đề khung ống là «Ống S03 · <vai trò>» — vai trò là dữ liệu, không ghim.
+      assert.deepEqual(headings(h).map((x) => x.replace(/^Ống S03 · .+$/, "Ống S03")).filter((x) => !choPhep.includes(x)), [], `${name}: vùng ngoài bản tin không được dựng`)
       assert.equal(headings(h).includes("Luồng 7 ngày qua"), name !== "chưa có bản tin", `${name}: bảng luồng chỉ khi có bản tin`)
       assert.equal(headings(h).includes("Cần chú ý"), name !== "chưa có bản tin", `${name}: danh sách việc chỉ khi có bản tin`)
       assert.equal(headings(h).includes("Máy móc"), name !== "chưa có bản tin", `${name}: lưới job chỉ khi có bản tin`)

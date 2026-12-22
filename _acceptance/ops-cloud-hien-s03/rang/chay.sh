@@ -8,4 +8,7 @@ ca="${1:?dùng: chay.sh AC-<1..7>}"
 cd "$ROOT/app"
 out="$(mktemp)"; trap 'rm -f "$out"' EXIT
 bash ../db/db-thu.sh oneinvest_suite_vh3 --chay node --import tsx --test --test-concurrency=1 --test-name-pattern="^VH3-$ca " tests/kenh-s03-tren-cloud.test.tsx | tee "$out"
-grep -qE "^(ℹ|#) pass [1-9]" "$out" || { echo "chay.sh: không ca nào của $ca được chạy" >&2; exit 1; }
+# node --test tính chính tệp là một test đạt khi mẫu không khớp ca nào, nên đếm dòng của đúng ca, không đọc tổng «pass».
+n=$(grep -cE "^[[:space:]]*(✔|ok [0-9]+ -) VH3-$ca " "$out" || true)
+[ "$n" -gt 0 ] && ! grep -qE "^(ℹ|#) skipped [1-9]" "$out" || { echo "chay.sh: $ca có $n ca đạt, hoặc có ca bị bỏ qua" >&2; exit 1; }
+echo "chay.sh: $ca $n ca đạt"
