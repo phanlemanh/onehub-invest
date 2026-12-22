@@ -54,6 +54,23 @@ Số tính trước bằng câu đo chỉ đọc (21/12, bản chép DB máy thu
 | ADR trước → sau | 2.021.469 → 1.338.530 | 3.561.195 → 2.237.362 | 1.475.518 → 1.120.176 |
 | RevPAR trước → sau | 314.512 → 208.256 | 692.102 → 434.821 | 177.871 → 135.035 |
 
+**Số này còn đúng tới đâu.** Lấy ở bản chép ngày 21/12; chạy lại ngày 22/12 trên bản chép máy thu lúc 04:49 giờ VN vẫn khớp từng đồng. Ba tệp tính chỉ số không
+phụ thuộc ngày chạy, nên số chỉ đổi khi máy thu nạp thêm bản thu S01, hay căn S01 đổi phường, đổi trạng thái.
+
+**Lệnh áp đòi khớp sáu số:** ADR và RevPAR sau áp của ba thị trường, từng đồng. Số căn và số đêm đổi giá chỉ để đối chiếu bằng mắt, lệch thì lệnh không tự dừng.
+
+**Ngày áp phải chạy thử lại, trước khi xin lời áp của Mạnh** và trước khi gộp PR. Chạy dưới khoá `s4`, ở worktree của PR, trên bản chép mới của máy thu:
+
+```bash
+bash db/db-thu.sh oneinvest_suite_ht76_ngay
+DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_ht76_ngay node _acceptance/gia-mot-dem-s01/ap-may-thu/ap-mot-giao-dich.mjs --thu
+bash db/db-thu.sh oneinvest_suite_ht76_ngay --xoa
+```
+
+- In `CHẠY THỬ XONG`: sáu số còn đúng, xin lời áp với bảng trên.
+- In `LECH SO CHAY THU`: máy thu đã khác. Không xin lời áp, không áp. Tìm nguyên nhân, sửa bảng trên theo số mới, và Mạnh phải thấy số mới trước khi cho lời.
+  Lời đã cho theo số cũ không phủ số mới.
+
 ## 3. Sao lưu trước
 
 ```bash
