@@ -10568,6 +10568,29 @@
         "pipeline/scripts/weekly-collect.sh"
       ],
       "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
+    },
+    {
+      "ma": "ZC33",
+      "slug": "s05-tam-dung-cong-tac",
+      "dot": "s05-tam-dung-2112",
+      "nhom": "collector",
+      "phu": [
+        "ZC33"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Khi nguồn S05 đang tạm dừng, lượt lịch S05 thoát 0 ngay sau bước thu, trước khoá và bước nạp; bộ thu chỉ trả mã 42 khi lượt lịch bật công tắc S05_MA_TAM_DUNG=1, gọi tay vẫn như cũ",
+      "bat_khi": "Lượt lịch S05 khi nguồn tạm dừng: nhật ký ghi bước thu, script thoát 0, không giữ khoá, không chạy nạp; nguồn mở thì chạy đủ như cũ; đọc trạng thái tạm dừng lỗi thì vẫn chặn (đóng khi ngờ)",
+      "vi_sao": "Lời giao claudedp-2112-15 (LL, 21/12): S05 tạm dừng mà lượt lịch vẫn nạp và báo lỗi giả; ZV viết mã ở nhánh zcode/zv-s05-tam-dung-thoat-som, LL soát đạt 22/12. GS cấp mã ZC33 22/12, chọn thêm hàng ngay trên nhánh.",
+      "vung": [
+        "pipeline/apify-facebook-collector.mjs",
+        "pipeline/scripts/s05-ma-tam-dung.test.mjs",
+        "scripts/apify-facebook-daily.sh",
+        "scripts/apify-facebook-daily.test.mjs"
+      ],
+      "ghi_chu": "Hàng do LL ghi lúc dựng hồ sơ, 2026-12-22. Triển khai chỉ là gộp main: lượt lịch chạy script từ checkout chính, không plist mới, không khởi động lại dịch vụ."
     }
   ],
   "chan_troi": [
