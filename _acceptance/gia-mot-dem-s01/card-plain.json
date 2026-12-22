@@ -1,5 +1,5 @@
 {
- "feature_plain": "Giá một đêm của căn thuê ngắn hạn S01 sẽ là giá một đêm thật. Hôm nay 734 trên 1.001 căn đang mang tổng tiền của 2 đêm. Sửa xong, ADR Hà Nội trên cổng Invest từ 2,02 xuống 1,34 triệu, TP.HCM từ 3,56 xuống 2,24 triệu, Hải Phòng từ 1,48 xuống 1,12 triệu.",
+ "feature_plain": "Giá một đêm của căn thuê ngắn hạn S01 là giá một đêm thật. Hôm nay 734 trên 1.001 căn có giá đang mang tổng tiền của 2 đêm. Chạy thử trên bản chép dữ liệu thật đã đúng; chưa ghi gì lên máy thu hay cloud. Áp xong, ADR Hà Nội trên cổng Invest từ 2,02 xuống 1,34 triệu, TP.HCM từ 3,56 xuống 2,24 triệu, Hải Phòng từ 1,48 xuống 1,12 triệu.",
  "will_do": [
   {
    "id": "AC-1",
