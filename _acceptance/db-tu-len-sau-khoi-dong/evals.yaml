@@ -70,6 +70,7 @@ evals:
     executor: test
     cmd: config:executors.suite.pipeline_that
     long_running: 180
+    paths: [scripts/colima-tu-len/**, docs/ops/runtime-map.md, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi scripts/**) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 21–30 (vòng 1, 2 của hồ sơ này). GS phán 22/12."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7

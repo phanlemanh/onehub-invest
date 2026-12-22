@@ -111,3 +111,4 @@ Quét tay theo bảng phủ ca của thiết kế mục 5:
 - Ngoài-18 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép so số dòng bảng có thể báo đúng là phát hiện lệch trong khi thực ra bản chép để so không hề được tạo. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
 - Ngoài-19 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Ca thử không chứng minh được rằng quy tắc không dời tệp khi máy ảo còn sống đang thực sự có tác dụng. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
 - Ngoài-20 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm chỉ đọc dòng mã mà chưa chạy thử xem tệp cấu hình sinh ra có trỏ đúng thư mục chính của máy thu hay không. — `scripts/colima-tu-len/cai.test.mjs`
+- Ngoài-1 và Ngoài-4 đã xử lý ngày 22/12, sau lượt chấm 3 và trước chữ ký: E9 đã khai `paths`. Số đo ở dòng sổ cùng ngày trong `decisions.jsonl`.

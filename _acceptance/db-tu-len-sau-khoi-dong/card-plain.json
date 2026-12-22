@@ -1,5 +1,5 @@
 {
- "feature_plain": "Sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, DB máy thu tự lên, không cần ai bật tay.",
+ "feature_plain": "Sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, DB máy thu tự lên, không cần ai bật tay. Chữ ký này cho gộp mã; cài và diễn tập trên Mac mini cần lời riêng của anh.",
  "will_do": [
   {
    "id": "AC-1",
@@ -119,5 +119,7 @@
    "i": 12,
    "p": "Con số 2 phút là ước. Đã ghi rõ có thể kéo dài hơn, và số thật lấy từ lần thử trên M5."
   }
- ]
+ ],
+ "scope_plain": "Các phần dưới đây đã cắt từ Cổng Phạm vi, không đổi. Cài tác vụ và diễn tập trên Mac mini chưa làm và không nằm trong chữ ký này.",
+ "analyst_plain": "Một phép kiểm trong bảng (E9) là phép kiểm hạ tầng: nó chạy bộ thử dữ liệu của pipeline để chắc việc này không làm hỏng gì, không chấm tiêu chí nào. Vùng tệp của nó được khai sau lượt chấm. Sau khi ký, main đổi ở phần pipeline không còn buộc chấm lại hồ sơ này."
 }
