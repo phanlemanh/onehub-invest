@@ -11,8 +11,8 @@ evals:
     executor: test
     cmd: config:executors.test.slm_db
     chay_rieng: true
-    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
-    expected: "exit 0; ca SLM-AC-1 dựng DB từ migration tới 178, nạp log S06 mẫu có đủ lượt ok, failed, incomplete, chụp mọi ô và mọi trạng thái, áp 182 hai lần: mọi ô cũ và mọi trạng thái bằng ảnh chụp, ô lịch đúng, nạp lại thêm 0. Chiều đỏ: hai dòng cùng nội dung ở hai lịch mà khoá thiếu lịch thì đỏ «thiếu dòng»; tệp lùi khi có dòng lịch khác thoát khác 0 và số dòng không đổi"
+    paths: ["db/migrations/182*", "db/migrations/lui/lui-182.sql", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
+    expected: "exit 0; ca SLM-AC-1 dựng DB từ migration tới 178, nạp log S06 mẫu có đủ lượt ok, failed, incomplete, chụp mọi ô và trạng thái, áp 182 hai lần: mọi ô cũ và trạng thái bằng ảnh chụp, ô lịch đúng, nạp lại thêm 0. Rồi nạp đủ sáu lịch và lùi: lược đồ bằng 178, số dòng và nội dung không đổi, nap.mjs của sha gốc nạp tiếp S06 đúng. Chiều đỏ: khoá thiếu lịch thì hai dòng cùng nội dung ở hai lịch đỏ «thiếu dòng»; hai lịch có dòng trùng khoá cũ thì lùi dừng, in số dòng trùng, không đổi gì; mã mới trên lược đồ 178 thoát 2 «chưa áp 182», 0 dòng ghi"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -20,7 +20,7 @@ evals:
     cmd: config:executors.test.slm_db
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "scripts/lib/job-step.sh", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
-    expected: "exit 0; ca SLM-AC-2: log sinh bằng job_step thật cho cả bảy mục, nạp qua tiến trình thật, đọc lại từng ô bằng giá trị biết trước; --kiem 0. Chiều đỏ: xoá một dòng sổ thì --kiem thoát 1 và in «thiếu dòng» đúng số dòng"
+    expected: "exit 0; ca SLM-AC-2: log sinh bằng job_step thật cho cả bảy mục, nạp qua tiến trình thật, đọc lại từng ô bằng giá trị biết trước; --kiem 0 và số lượt 7 ngày bằng số lượt đã sinh, lượt 8 ngày tuổi không được đếm, lượt không giờ vào ô không rõ ngày. Chiều đỏ: xoá một dòng sổ thì --kiem thoát 1 và in «thiếu dòng» đúng mục, đúng số dòng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -28,15 +28,15 @@ evals:
     cmd: config:executors.test.slm_db
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
-    expected: "exit 0; ca SLM-AC-3: hai log S03 xen kẽ giờ, nạp theo hai thứ tự, số lượt mỗi lịch bằng số lượt nạp riêng. Chiều đỏ: gom theo tên job (bản phá) thì đỏ «lượt lẫn lịch»"
+    expected: "exit 0; ca SLM-AC-3: hai log S03 xen kẽ giờ và log có tác vụ con lồng trong lượt cha, nạp theo hai thứ tự, số lượt mỗi mục bằng số lượt nạp riêng; tác vụ con hỏng thì lượt cha vẫn ok. Chiều đỏ: bản phá gom chỉ theo tên và bản phá gom chỉ theo lịch đều phải đỏ «lượt lẫn»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: test
     cmd: config:executors.test.slm_db
     chay_rieng: true
-    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
-    expected: "exit 0; ca SLM-AC-4: ma trận viết trước, mỗi mục khai báo × mỗi dạng của trục B một ô, số assert bằng số ô; mỗi lượt nạp hai cách (một lần trọn, và từng dòng một) ra cùng trạng thái. Chiều đỏ: lượt S03 có giờ mà thiếu bước thứ sáu, lượt S05 chỉ có bước thu, lượt cloud-sync chỉ có bước đầu đều phải là incomplete; bản phá coi chuỗi cũ hợp lệ cho dòng có giờ thì ca đỏ"
+    paths: ["db/migrations/182*", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
+    expected: "exit 0; ca SLM-AC-4: ma trận viết trước, mỗi mục khai báo × mỗi dạng của trục B một ô, số assert bằng số ô; mỗi lượt nạp một lần trọn và nạp từng dòng một, ghim trạng thái sau TỪNG dòng, không bước nào ra ok rồi rút lại. Chiều đỏ: cloud-sync chỉ có ha-bung-het-han, S05 chỉ có bước thu, S03 thiếu bước thứ sáu sau khi bước ấy đã từng xuất hiện đều phải là incomplete; bản phá nhận chuỗi cũ ở mọi vị trí thì ca đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -51,13 +51,13 @@ evals:
     cmd: config:executors.script.slm_log_that
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "_acceptance/so-luot-chay-moi-job/probes/**"]
-    expected: "exit 0 trên M5 với bản chép log thật: lần đầu dưới 60 giây, nạp lại dưới 5 giây và thêm 0 dòng, --kiem 0 ở cả bảy mục; cắt đầu log rồi nạp thì dòng cũ còn nguyên, không dòng trùng. Chiều đỏ: hạ trần xuống 1 mili giây thì phép đo phải đỏ «vượt trần»; thiếu bản chép log thì thoát 3, không xanh"
+    expected: "exit 0 trên M5 với bản chép log thật: lần đầu dưới 60 giây, nạp lại dưới 5 giây và thêm 0 dòng, --kiem 0 ở cả bảy mục; số lượt theo trạng thái của từng mục bằng số của bộ đếm viết riêng, không nhập doc.mjs hay gom.mjs, trên cùng bản chép; cắt đầu log giữa một lượt và thay tệp log thì dòng cũ còn nguyên, không dòng trùng, trạng thái lượt ấy đúng. Chiều đỏ: hạ trần xuống 1 mili giây thì đỏ «vượt trần»; sửa một trạng thái trong sổ thì đỏ «lệch số lượt» gọi tên mục; thiếu bản chép log thì thoát 3, không xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: test
     cmd: config:executors.test.slm_thuan
-    paths: ["pipeline/so-luot-chay/**", "scripts/*.sh", "pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs"]
+    paths: ["pipeline/so-luot-chay/**", "scripts/cloud-sync.sh", "scripts/zalo-import-daily.sh", "scripts/*-daily.sh", "pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs"]
     expected: "exit 0; ca SLM-AC-7 so chuỗi bước của từng mục với tệp bọc. Chiều đỏ: bản sao tệp bọc thêm một bước thì đỏ và gọi tên job"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
@@ -65,7 +65,7 @@ evals:
     executor: script
     cmd: config:executors.script.slm_diff
     paths: ["pipeline/so-luot-chay/**", "_acceptance/so-luot-chay-moi-job/probes/**"]
-    expected: "exit 0; đọc diff git giữa sha gốc và sha mã cuối ghi trong hồ sơ: dưới scripts/, collector/, pipeline/cron/ chỉ có scripts/ranh-gioi/luat.json; sau-so.mjs chạy trên cây của sha mã cuối in số 1 «chưa đo ở đây», trên cây của sha gốc in «0%»; 0 tên thật của nguồn. Chiều đỏ: cây tạm chạm thêm một tệp scripts/, hoặc cấy một tên giả lập vào danh sách tên, thì đỏ đúng luật"
+    expected: "exit 0; đọc tệp đổi ở từng commit của vòng giữa sha gốc và sha mã cuối ghi trong hồ sơ, bỏ commit gộp và commit đến từ main: dưới scripts/, collector/, pipeline/cron/ chỉ có scripts/ranh-gioi/luat.json; sau-so.mjs trên cây sha mã cuối in số 1 trạng thái «chưa đo ở đây» kèm «có sổ», trên cây sha gốc in «0%»; 0 tên thật của nguồn. Chiều đỏ trên kho tạm: nhánh tự đổi thêm một tệp scripts/ thì đỏ, cấy tên giả lập vào danh sách tên thì đỏ; đối chứng: gộp main có đổi scripts/ thì vẫn xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
@@ -73,5 +73,5 @@ evals:
     cmd: config:executors.test.slm_db
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs", "_acceptance/so-luot-chay-moi-job/ap-may-thu.md"]
-    expected: "exit 0; ca SLM-AC-8: gỡ log của một mục và cấy dòng lệch khuôn vào mục khác, các mục còn lại nạp đủ, mã khác 0, thông điệp gọi tên đúng mục; hồ sơ áp có đủ năm phần, thiếu một phần thì đỏ gọi tên phần ấy"
+    expected: "exit 0; ca SLM-AC-8: gỡ log của một mục và cấy dòng lệch khuôn vào mục khác, các mục còn lại nạp đủ, mã khác 0, thông điệp gọi tên đúng mục; rút lệnh áp và lệnh lùi từ hồ sơ áp, chạy nguyên văn trên DB dùng một lần, cả hai thoát 0 và lược đồ về đúng hai phía. Chiều đỏ: hồ sơ thiếu khối lệnh lùi thì ca đỏ gọi tên khối ấy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

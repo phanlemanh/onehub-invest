@@ -23,45 +23,55 @@ Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-
 ## Criteria
 
 - AC-1: Given sổ đang có dòng của S06 theo migration 178, When áp migration 182 rồi áp lại, Then mỗi dòng cũ còn nguyên giá trị và nhận
-  đúng lịch của nó, trạng thái mọi lượt cũ không đổi, lần áp thứ hai không đổi gì, và nạp lại log cũ thêm 0 dòng; tệp lùi trả lược đồ 178
-  khi sổ chỉ có dòng S06, còn khi có dòng của lịch khác thì dừng và nói vì sao, không xoá dòng nào.
+  đúng lịch của nó, trạng thái mọi lượt cũ không đổi, lần áp thứ hai không đổi gì, và nạp lại log cũ thêm 0 dòng; tệp lùi chạy được cả khi sổ
+  đã có dòng của đủ sáu lịch, trả lược đồ 178 mà không mất dòng nào; mã mới gặp lược đồ 178 thì dừng và nói chưa áp 182, không ghi dòng nào.
 - AC-2: Given log của sáu lịch, gồm dòng do `job_step` thật sinh, When chạy bộ nạp, Then mỗi dòng `JOB STEP` thành đúng một dòng sổ có đủ
   lịch, tên trong dòng ghim, mã nguồn (trống khi tác vụ liên nguồn), bước, mã thoát, thời lượng; `--kiem` in cho từng mục số dòng log, số dòng
-  sổ, phần trăm, và thoát 0 chỉ khi không thiếu dòng nào; gỡ một dòng sổ thì đỏ và gọi tên mục ấy.
-- AC-3: Given hai lịch S03 cùng in một tên và lượt của chúng xen kẽ theo giờ, When nạp cả hai log theo thứ tự bất kỳ, Then không lượt nào
-  chứa bước của lịch kia, và số lượt của mỗi lịch bằng số lượt khi nạp riêng.
-- AC-4: Given các lượt đủ mọi dạng ở trục B, When hỏi `job_runs`, Then lượt đúng một dạng hợp lệ là `ok` (đủ chuỗi nay; chuỗi cũ ở dòng
-  không giờ; `cloud-sync` một bước hoặc bốn bước), lượt có bước hỏng là `failed` kèm bước hỏng đầu tiên, mọi lượt khác đã qua hai giờ là
-  `incomplete` — gồm lượt S05 chết khi chờ khoá và lượt S03 mới thiếu bước thứ sáu.
+  sổ, phần trăm, số lượt 7 ngày gần nhất hỏi được và số lượt không rõ ngày, thoát 0 chỉ khi không thiếu dòng nào.
+- AC-3: Given hai lịch S03 cùng in một tên với lượt xen kẽ theo giờ, và một log chứa dòng của tác vụ con lồng trong lượt của tác vụ cha, When nạp
+  theo thứ tự bất kỳ, Then không lượt nào chứa bước của lịch khác hay tác vụ khác, số lượt của mỗi mục bằng số lượt khi nạp riêng, và tác vụ con
+  hỏng không làm lượt của tác vụ cha thành hỏng.
+- AC-4: Given các lượt đủ mọi dạng ở trục B, When hỏi `job_runs` sau mỗi dòng nạp, Then lượt đủ chuỗi là `ok`; lượt đúng một dạng ngắn hợp lệ
+  là `open` cho tới khi có lượt mới hơn hoặc quá hai giờ rồi mới `ok`; chuỗi cũ chỉ tính cho lượt đứng trước lần đầu bước mới xuất hiện; lượt có
+  bước hỏng là `failed` kèm bước hỏng đầu tiên; mọi lượt khác quá hai giờ là `incomplete`, gồm lượt S05 chết khi chờ khoá.
 - AC-5: Given các lịch đang cài thật và hai danh sách khai báo (có sổ, chưa đo), When chạy `nap.mjs --phu`, Then lệnh in số lịch có sổ, số
   lịch chưa đo kèm tên, lý do, làn phải sửa, và số lịch chạy liên tục không có lượt; còn lịch chưa đo thì không dòng nào in 100% cho cả máy;
   lịch cài mà không có trong danh sách nào, hoặc khai mà không còn cài, thì thoát khác 0 và gọi tên.
-- AC-6: Given bản chép log thật của sáu lịch, When nạp lần đầu rồi nạp lại, Then lượt nạp lại xong trong 5 giây và lần đầu trong 60 giây;
-  log bị cắt đầu hay thay tệp giữa hai lượt thì dòng cũ còn nguyên, dòng mới vào đủ, không dòng nào trùng.
-- AC-7: Given diff của vòng, Then trong `scripts/`, `collector/`, `pipeline/cron/` chỉ một tệp đổi là `scripts/ranh-gioi/luat.json`, và thước sáu số
-  in số thứ nhất là «có sổ» thay cho «0%, chưa có sổ»; chuỗi bước khai ở `job.mjs` bằng đúng dãy bước trong từng tệp bọc, thêm một bước vào
-  bản sao tệp bọc thì phép kiểm đỏ và gọi tên lịch; không tên thật của nguồn nào có trong tệp của vòng.
+- AC-6: Given bản chép log thật của sáu lịch, When nạp lần đầu rồi nạp lại, Then số lượt theo trạng thái của mỗi mục bằng số do một bộ đếm viết
+  riêng tính trên cùng bản chép; lượt nạp lại xong trong 5 giây, lần đầu trong 60 giây; log bị cắt đầu giữa một lượt hay bị thay tệp thì dòng cũ
+  còn nguyên, dòng mới vào đủ, không dòng nào trùng, và lượt bị cắt ngang vẫn ra đúng trạng thái.
+- AC-7: Given các commit của vòng, không kể phần gộp từ main, Then trong `scripts/`, `collector/`, `pipeline/cron/` chỉ một tệp đổi là
+  `scripts/ranh-gioi/luat.json`, và thước sáu số in trạng thái số thứ nhất là «chưa đo ở đây» kèm «có sổ» thay cho «0%»; chuỗi bước khai ở `job.mjs`
+  bằng đúng dãy bước trong từng tệp bọc, thêm một bước vào bản sao tệp bọc thì phép kiểm đỏ và gọi tên lịch; không tên thật của nguồn nào có
+  trong tệp của vòng.
 - AC-8: Given một mục có log vắng hoặc lệch khuôn, When chạy bộ nạp, Then các mục khác vẫn nạp đủ, mã thoát khác 0 và thông điệp gọi tên
-  đúng mục hỏng; hồ sơ áp có đủ lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau.
+  đúng mục hỏng; lệnh áp và lệnh lùi ghi trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
+
 
 ## Coverage
 
 Bảng phủ lịch và hình dạng lượt, số đếm từ máy thật: design doc §2, §3.
 
 - Trục A — lịch: có sổ | in giờ mà chưa khai | chưa in giờ | chạy liên tục | lạ [thước CE: mọi tệp `com.oneinvest.*` đang cài, 25 lịch]
-- Trục B — hình dạng lượt: đủ chuỗi nay | đủ chuỗi cũ, dòng không giờ | dạng ngắn hợp lệ | thiếu bước | hỏng [thước CE: 3.752 lượt gom từ bốn log, cộng mọi nhánh bỏ bước trong tệp bọc]
+- Trục B — hình dạng lượt: đủ chuỗi nay | đủ chuỗi cũ | dạng ngắn hợp lệ | đang chạy | thiếu bước | hỏng [thước CE: 3.752 lượt gom từ bốn log, cộng mọi nhánh bỏ bước trong tệp bọc]
 - Trục C — quan hệ log và job: một-một | hai log cùng tên job | hai job trong một log [thước CE: đếm tên job trong từng log]
 - Trục D — trạng thái log: nối thêm | cắt đầu | thay tệp | vắng [thước CE: [CE chưa kiểm chứng] kho chưa có luật xoay log]
 
 ## Đường đo
 
-- Thước: mọi dòng `JOB STEP` của sáu lịch có trong sổ · số từ: `nap.mjs --kiem` trên máy thu sau khi áp · bảo đảm bởi: AC-2
+- Thước: mọi dòng `JOB STEP` của sáu lịch có trong sổ, và số lượt 7 ngày gần nhất hỏi được · số từ: `nap.mjs --kiem` trên máy thu sau khi áp ·
+  bảo đảm bởi: AC-2
 - Thước: số thứ nhất của ADR-0020 rời «0%, chưa có sổ» · số từ: `node scripts/ranh-gioi/sau-so.mjs` · bảo đảm bởi: AC-7
 - Thước: số lịch chưa đo, có tên và làn sửa · số từ: `nap.mjs --phu` · bảo đảm bởi: AC-5
 
+Hợp đồng hẹp hơn ngưỡng của ô ở hai chỗ, nói rõ để người duyệt thấy: 100% tính trên 6 trong 25 lịch, và 7 ngày chỉ đủ số từ 29/12, vì dòng
+trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không in phần trăm; phần trăm lấy từ `--kiem`.
+
 ## Out of scope
 
-- «Chạy xong, không có dữ liệu mới»: dòng `JOB STEP` không mang số dòng thu được, phải đọc manifest của bản thu; đề nghị một hàng riêng.
+- Lượt chạy xong mà không có dữ liệu mới: hàng riêng BT30 «lượt thu không có dòng mới», chưa mở (giám sát phán 23/12). Dòng `JOB STEP` không
+  mang số dòng thu được, phải đọc manifest của bản thu. Số đo cho hàng ấy: hai lượt S16 ngày 06/12 và 22/12 đều thu 0, hỏng 4 mã, vẫn thoát 0.
+- Lượt S05 chết khi chờ khoá nạp (80 trên 142 lượt trong log): hàng ZC33. Vòng này chỉ ghi các lượt ấy là `incomplete`.
 - Bọc `job_step` cho 19 lịch chưa in giờ: lịch của ZCode đi qua lời giao (design doc §6); bốn lịch của làn Claude không đổi ở vòng này (design doc §4).
 - Tự báo số phần trăm trong 7 ngày lên một màn: BT6b. Vòng này chỉ có lệnh.
 - Đưa sổ lên cloud: BT6b.
@@ -70,4 +80,8 @@ Bảng phủ lịch và hình dạng lượt, số đếm từ máy thật: desi
 
 ## Notes
 
-- Hàng nền, miễn số trên màn. Ngưỡng của ô ghi «100% lượt của mọi job»: vòng này đạt 100% cho lịch có in giờ, và gọi tên phần còn lại.
+- Hàng nền, miễn số trên màn.
+- Vòng này sửa bộ thử của BT5 (`pipeline/scripts/so-luot-chay.test.mjs`): ca SLC-AC-1 ghim nguyên danh sách cột nên đỏ khi thêm cột. Chỉ thêm cột
+  mới vào danh sách, không bỏ khẳng định nào.
+- Giới hạn đã biết: `cloud-sync` chết đúng giữa bước thứ tư và thứ năm (vài lệnh `date`) trông giống dạng bốn bước hợp lệ; lượt chỉ có `sync-cloud`
+  đến ngay sau một lượt chết ở bước đầu thì bị gộp với lượt ấy và ra `incomplete`.
