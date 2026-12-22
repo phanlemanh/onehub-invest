@@ -1,120 +1,120 @@
 {
- "feature_plain": "Số liệu của một căn (diện tích, hướng, loại nhà, phòng ngủ) từ bốn nguồn kho được hiểu theo cùng một nghĩa, so được với nhau, và chỗ S16 đang trống được bù bằng số đã thu từ S10 và S08.",
- "will_do": [
-  {
-   "id": "AC-1",
-   "p": "Sẽ nhận ra cùng một căn dù các nguồn viết mã khác kiểu dấu, mà không lẫn hai căn có mã gần giống nhau."
-  },
-  {
-   "id": "AC-2",
-   "p": "Sẽ đọc đúng nghĩa từng con số diện tích: nhà thấp tầng là sàn và đất, căn hộ là thông thuỷ và tim tường."
-  },
-  {
-   "id": "AC-3",
-   "p": "Sẽ đưa hướng, loại nhà, phòng ngủ về cùng một cách ghi; chữ lạ thì bỏ qua và đếm lại."
-  },
-  {
-   "id": "AC-4",
-   "p": "Sẽ có một lệnh cho biết mỗi nguồn khớp S16 bao nhiêu phần trăm ở từng dự án, và bù được bao nhiêu chỗ trống."
-  },
-  {
-   "id": "AC-5",
-   "p": "Sẽ chỉ bù từ nguồn đã khớp S16 đủ ngưỡng ở đúng dự án đó, và chỉ vào chỗ đang trống; hai nguồn nói khác nhau thì để trống."
-  },
-  {
-   "id": "AC-6",
-   "p": "Sẽ luôn giữ số của S16 khi S16 có số; phần đã bù gỡ ra được bằng một lệnh."
-  },
-  {
-   "id": "AC-7",
-   "p": "Sẽ hiện trên trang dự án của Danh bạ căn nào có số từ nguồn nào, và không đẩy gì thêm lên cloud."
-  },
-  {
-   "id": "AC-8",
-   "p": "Sẽ thử trên bản sao dữ liệu thật trước, đếm lại bằng cách độc lập, và dừng nếu bù được dưới 650 chỗ trống."
-  },
-  {
-   "id": "AC-9",
-   "p": "Sẽ có một trang quy ước ghi nghĩa từng cột của bốn nguồn và điều kiện mở lại thu S17."
-  }
- ],
- "wont_do": [
-  {
-   "id": "OOS-1",
-   "p": "Chưa nạp căn S17 đã thu; phần này bù được 22.219 chỗ trống ở Grand Park và là việc kế tiếp (DA78 nạp thuộc tính căn S17)."
-  },
-  {
-   "id": "OOS-2",
-   "p": "Không thu lại S17 trong việc này."
-  },
-  {
-   "id": "OOS-3",
-   "p": "Chưa bù cho chín dự án chưa có căn trong danh bạ, gồm Sài Gòn Park, Hạ Long, Cần Giờ; chỉ đếm sẵn."
-  },
-  {
-   "id": "OOS-4",
-   "p": "Smart City vẫn trống 19.574 căn, vì chưa nguồn nào đang giữ có số."
-  },
-  {
-   "id": "OOS-5",
-   "p": "Không tạo căn mới, không đổi toà, không ghi tầng hay giá."
-  },
-  {
-   "id": "OOS-6",
-   "p": "Màn chưa chỉ rõ từng con số lấy từ nguồn nào, chỉ hiện các nguồn của cả căn."
-  },
-  {
-   "id": "OOS-7",
-   "p": "Không đưa số liệu này lên cloud hay cổng Invest."
-  }
- ],
- "scope_plain": "Việc này làm nền trước: bù 723 chỗ trống, đều từ S08; S10 hôm nay bù 0 vì chưa dự án nào của nguồn này được nối vào danh bạ. Phần lớn chỗ trống nằm ở hai việc sau nó.",
- "coverage_plain": [
-  {
-   "i": 0,
-   "p": "Đủ bốn nguồn kho được giao; S17 có quy ước ngay, phần nạp để việc sau."
-  },
-  {
-   "i": 1,
-   "p": "Đủ mã căn và bảy thuộc tính mà danh bạ đang giữ cho một căn."
-  },
-  {
-   "i": 2,
-   "p": "Có cả căn hộ, nhà thấp tầng và 201 căn không rõ loại (không bù)."
-  },
-  {
-   "i": 3,
-   "p": "Tính trên cả 147.268 mã căn S16 ở 14 dự án, có số hay đang trống."
-  },
-  {
-   "i": 4,
-   "p": "Mọi kết quả so đều có cách xử: đủ khớp, chưa đủ khớp, ít mẫu, hai nguồn nói khác nhau."
-  },
-  {
-   "i": 5,
-   "p": "Theo hết đời một con số: ghi lần đầu, chạy lại, S16 có số sau, nguồn đổi số, gỡ ra."
-  }
- ],
- "gap_probe_plain": [
-  {
-   "i": 0,
-   "p": "Bản nháp cho S10 và S08 làm chứng cho nhau khi thiếu số S16. Đã bỏ: đo ra khi hai nguồn này trùng nhau, diện tích sàn vẫn lệch S16 ở 14% căn."
-  },
-  {
-   "i": 1,
-   "p": "Chưa nói lệch bao nhiêu mét vuông thì vẫn coi là khớp. Đã đưa vào câu hỏi 1 (0,5 m²) và có ca thử ngay sát mức đó."
-  },
-  {
-   "i": 2,
-   "p": "Cách kiểm «số S16 không đổi» làm theo cả căn nên sẽ báo sai nhầm. Đã đổi sang kiểm từng con số."
-  },
-  {
-   "i": 3,
-   "p": "Diện tích tim tường chưa có trong bảng số chỗ trống. Đã thêm: hôm nay bù được 0."
-  },
-  {
-   "i": 4,
-   "p": "Chưa có mức tối thiểu, nên bù được 40 chỗ cũng tính là xong. Đã đặt sàn 900 lúc duyệt; đếm trên kho thật ra 723, nên Mạnh hạ sàn xuống 650 sau khi thấy số."
-  }
- ]
+  "feature_plain": "Số liệu của một căn (diện tích, hướng, loại nhà, phòng ngủ) từ bốn nguồn kho được hiểu theo cùng một nghĩa và so được với nhau; 723 chỗ S16 đang trống được bù bằng số đã thu từ S08. S10 hôm nay bù 0 chỗ.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ nhận ra cùng một căn dù các nguồn viết mã khác kiểu dấu, mà không lẫn hai căn có mã gần giống nhau."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đọc đúng nghĩa từng con số diện tích: nhà thấp tầng là sàn và đất, căn hộ là thông thuỷ và tim tường."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ đưa hướng, loại nhà, phòng ngủ về cùng một cách ghi; chữ lạ thì bỏ qua và đếm lại."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ có một lệnh cho biết mỗi nguồn khớp S16 bao nhiêu phần trăm ở từng dự án, và bù được bao nhiêu chỗ trống."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ chỉ bù từ nguồn đã khớp S16 đủ ngưỡng ở đúng dự án đó, và chỉ vào chỗ đang trống; hai nguồn nói khác nhau thì để trống."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ luôn giữ số của S16 khi S16 có số; phần đã bù gỡ ra được bằng một lệnh."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ hiện trên trang dự án của Danh bạ căn nào có số từ nguồn nào, và không đẩy gì thêm lên cloud."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ thử trên bản sao dữ liệu thật trước, đếm lại bằng cách độc lập, và dừng nếu bù được dưới 650 chỗ trống."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ có một trang quy ước ghi nghĩa từng cột của bốn nguồn và điều kiện mở lại thu S17."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "Chưa nạp căn S17 đã thu; phần này bù được 22.219 chỗ trống ở Grand Park và là việc kế tiếp (DA78 nạp thuộc tính căn S17)."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không thu lại S17 trong việc này."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Chưa bù cho chín dự án chưa có căn trong danh bạ, gồm Sài Gòn Park, Hạ Long, Cần Giờ; chỉ đếm sẵn."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Smart City vẫn trống 19.574 căn, vì chưa nguồn nào đang giữ có số."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không tạo căn mới, không đổi toà, không ghi tầng hay giá."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Màn chưa chỉ rõ từng con số lấy từ nguồn nào, chỉ hiện các nguồn của cả căn."
+    },
+    {
+      "id": "OOS-7",
+      "p": "Không đưa số liệu này lên cloud hay cổng Invest."
+    }
+  ],
+  "scope_plain": "Bù 723 chỗ trống, đều từ S08; S10 bù 0 vì chưa dự án nào của nguồn này được nối vào danh bạ (việc DA79). Số bù chỉ hiện ở máy thu, không lên cloud. Sàn 650 được Mạnh hạ từ 900 sau khi đã đếm ra 723.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Đủ bốn nguồn kho được giao; S17 có quy ước ngay, phần nạp để việc sau."
+    },
+    {
+      "i": 1,
+      "p": "Đủ mã căn và bảy thuộc tính mà danh bạ đang giữ cho một căn."
+    },
+    {
+      "i": 2,
+      "p": "Có cả căn hộ, nhà thấp tầng và 201 căn không rõ loại (không bù)."
+    },
+    {
+      "i": 3,
+      "p": "Tính trên cả 147.268 mã căn S16 ở 14 dự án, có số hay đang trống."
+    },
+    {
+      "i": 4,
+      "p": "Mọi kết quả so đều có cách xử: đủ khớp, chưa đủ khớp, ít mẫu, hai nguồn nói khác nhau."
+    },
+    {
+      "i": 5,
+      "p": "Theo hết đời một con số: ghi lần đầu, chạy lại, S16 có số sau, nguồn đổi số, gỡ ra."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Bản nháp cho S10 và S08 làm chứng cho nhau khi thiếu số S16. Đã bỏ: đo ra khi hai nguồn này trùng nhau, diện tích sàn vẫn lệch S16 ở 14% căn."
+    },
+    {
+      "i": 1,
+      "p": "Chưa nói lệch bao nhiêu mét vuông thì vẫn coi là khớp. Đã đưa vào câu hỏi 1 (0,5 m²) và có ca thử ngay sát mức đó."
+    },
+    {
+      "i": 2,
+      "p": "Cách kiểm «số S16 không đổi» làm theo cả căn nên sẽ báo sai nhầm. Đã đổi sang kiểm từng con số."
+    },
+    {
+      "i": 3,
+      "p": "Diện tích tim tường chưa có trong bảng số chỗ trống. Đã thêm: hôm nay bù được 0."
+    },
+    {
+      "i": 4,
+      "p": "Chưa có mức tối thiểu, nên bù được 40 chỗ cũng tính là xong. Đã đặt sàn 900 lúc duyệt; đếm trên kho thật ra 723, nên Mạnh hạ sàn xuống 650 sau khi thấy số."
+    }
+  ]
 }

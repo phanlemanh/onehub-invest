@@ -5,7 +5,7 @@ slug: chuan-hoa-thuoc-tinh-can
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-chuan-hoa-thuoc-tinh-can-design.md
@@ -83,3 +83,20 @@ Dưới 650 ô thì hàng không đạt.
 
 - Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md` và chữ ký Cổng Bằng chứng.
 - S16 thắng về cấu trúc danh bạ (ROADMAP §3 mục 54) và về giá trị thuộc tính.
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sau khi dự án S10 được nối vào danh bạ, nếu lần thu mới chỉ có một loại khối thì các số đã bù của loại khối kia có thể bị rút dù vẫn đúng. Người xem sẽ thấy ô trống trở lại mà không có cảnh báo. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sổ khai báo dữ liệu ghi sai tên chuẩn quốc tế cho loại nhà của S10. Số trên màn không đổi, nhưng người làm việc sau có thể hiểu nhầm. — `pipeline/mappings.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sổ giới hạn còn tính các lỗi đã sửa và lỗi ghi trùng như đang tồn tại. Người quyết dựa vào sổ sẽ thấy nhiều giới hạn hơn thực tế. — `_acceptance/so-gioi-han.tsv`
+- Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Khi dự án S10 đã nối, một lần thu thiếu một loại khối có thể làm mất các số đúng của loại kia trên trang dự án mà không báo gì. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành chạy lệnh ghi trên máy thiếu dữ liệu nguồn có thể tưởng đã ghi xong, trong khi không ô nào được bù. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành yêu cầu rút cả hai nguồn trong một lần thì chỉ một nguồn được rút mà không được báo. Nếu sau đó làm bước lùi tiếp theo, số bù còn lại có thể theo lên bản trên cloud. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép tự kiểm tên trường chuẩn không còn soát các dòng diện tích của S08 nhưng vẫn báo đạt. Gõ sai tên ở đó sẽ không bị phát hiện. — `pipeline/mappings.yaml`
+- Ngoài-8 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Tài liệu khai báo nguồn S10 gọi sai tên chuẩn của loại nhà. Dữ liệu hiển thị không đổi. — `pipeline/mappings.yaml`
+- Ngoài-9 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này phần chặn lệnh rút gõ sai bị gỡ mất, bộ thử tự động vẫn báo đạt. Người vận hành có thể không được chặn khi gõ nhầm. — `pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs`
+- Ngoài-10 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Đường lấy diện tích căn cao tầng từ S08 chưa được thử trên dữ liệu thật dạng lưu trữ. Nếu nó đọc sai, các ô đó sẽ trống mà không ai hay. — `pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ thử không phát hiện được nếu số phòng vệ sinh từ S08 bị mất hẳn. Ô đó sẽ để trống mà không báo. — `pipeline/tests/thuoc-tinh-can-chuan.test.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép thử không thật sự chứng được rằng tên toà và số tin theo toà giữ nguyên sau khi bù số. — `pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs`
+- Ngoài-13 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép soát tự động vẫn báo đạt nếu sau này ai đó khai nhầm nghĩa diện tích đất cho căn cao tầng. — `_acceptance/chuan-hoa-thuoc-tinh-can/probes/tai-lieu.mjs`
+- Ngoài-15 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép kiểm rằng việc này không đụng đường đẩy dữ liệu lên cloud có thể báo đạt mà thật ra chưa so gì, nhất là khi chạy lại sau khi gộp. — `_acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh`
+- Ngoài-16 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Khi chạy lại trên bản dữ liệu đã có số bù, phép kiểm báo đạt cho một so sánh chưa hề làm. Người đọc kết quả có thể tin nhầm. — `_acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.mjs`
+- Ngoài-17 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ thử chưa soát đúng bản in mà người vận hành thấy. Nếu sau này bản in lộ mã căn hay tên nguồn thật thì có thể không bị bắt. — `pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs`
+- Ngoài-18 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép kiểm trên bản chép không chứng được rằng số bù lấy đúng từ lần thu mới nhất. Nếu lệnh lấy nhầm số cũ, người xem có thể thấy số lỗi thời. — `_acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.mjs`

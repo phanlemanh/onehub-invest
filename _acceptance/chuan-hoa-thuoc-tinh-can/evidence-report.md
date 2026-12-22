@@ -1,23 +1,23 @@
 ---
 schema_version: 2
 feature_slug: chuan-hoa-thuoc-tinh-can
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that': Lenh suite-neu-doi (pipeline_that, npm run test:that) da khoi chay o nen nhung CHUA co dong __EXIT= sau khoang 12-15 phut cho (7 lan cho lien tiep, khong bi cong cu giet). Log dung o mot dong ket qua test cuoi cung va khong tien them, co dau hieu bi treo. Chua dat moc 180 phut cua quy trinh nen khong co PASS/FAIL. Tien trinh van con chay nen; can xem lai nhat ky hoac kiem tra tien trinh truoc khi ket luan. Khong sua code, khong doi branch."
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ddb00d5092d28e7e6b1bd0e3fc17bf57068c1850
+verified_commit: d2063839a4363b4010bae9882753ac3378ba72a6
 human_signoff:
 ---
 
 # Evidence Report: chuan-hoa-thuoc-tinh-can
 
-Vòng 2. Mười eval máy và tám lệnh suite đã xong và xanh. Một lệnh suite (`pipeline_that`) chưa chạy xong lúc ngừng chờ, nên không có kết quả đạt hay không đạt cho lệnh đó và kết luận chung là BLOCKED. `failed_evals` để trống. Phần soát mã vòng này không ghi lỗi nào trong hợp đồng; các mục ngoài hợp đồng nằm ở `review-findings.md`.
+Vòng 2. Mười eval máy và chín lệnh suite đều xanh. Lượt đầu của vòng 2 dừng ở BLOCKED vì lệnh suite `pipeline_that` chưa chạy xong. Lượt chạy lại đã có kết quả của lệnh đó: 37 ca đạt trên M5, thời lượng khoảng 109 phút. Trong lệnh này một ca chỉ chạy được trên máy thu đã bị bỏ qua (ON22-AC-10, thuộc `pipeline/scripts/ops-facts-so-tong-hop.test.mjs`).
 
-Việc cần làm: xem nhật ký `.acceptance-runs/chuan-hoa-thuoc-tinh-can/s4-lenh-dai/r2-l16-1-20261222134620.log` và tiến trình còn chạy nền, rồi chạy lại lệnh đó.
+Phần soát mã không ghi lỗi nào trong hợp đồng. Có 18 mục ngoài hợp đồng chờ người định tuyến ở `review-findings.md`; một số mục trùng nội dung với nhau.
 
-Giờ chạy chính xác của từng lệnh không được truyền sang bước soạn báo cáo, nên `verified_at` chỉ ghi ngày.
+`verified_at` là mốc khởi làn lệnh dài của lượt chạy lại, đọc từ tên tệp nhật ký `r2-l9-1-20261222145702.log` và `r2-l16-1-20261222145702.log`. Đây không phải giờ kết thúc của từng lệnh.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -39,9 +39,9 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
-    ℹ duration_ms 47.846458
+    ℹ duration_ms 41.775083
 
     __EXIT=0
 
@@ -50,9 +50,9 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
-    ℹ duration_ms 49.717708
+    ℹ duration_ms 47.127917
 
     __EXIT=0
 
@@ -61,9 +61,9 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
-    ℹ duration_ms 47.989917
+    ℹ duration_ms 46.747792
 
     __EXIT=0
 
@@ -72,7 +72,7 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
     may-phu-xuat-xu: M5 phu
 
@@ -83,7 +83,7 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
     may-phu-xuat-xu: M5 phu
 
@@ -94,7 +94,7 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
     may-phu-xuat-xu: M5 phu
 
@@ -105,7 +105,7 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/app.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
     may-phu-xuat-xu: M5 phu
 
@@ -116,21 +116,27 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
-    ℹ duration_ms 1449.674875
+    ℹ duration_ms 923.638333
 
     __EXIT=0
 
 - eval: E9
-  run_id: r2-l9-1-20261222134620
+  run_id: minted-chuan-hoa-thuoc-tinh-can-E9-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
+    ok tổng 723 ô, sàn 650
+    ok băm 424046 ô S16 có số không đổi sau khi ghi
+    ok bản chiếu lên cloud sau --ghi: 0 dòng lệch
+    ok chiều đỏ: bỏ lớp lọc thì 607 căn của bản chiếu mang số bù (4.7 s)
+    ok --ghi lần hai: thêm 0, rút 0
+    ok sau --rut băm view bằng trước khi ghi
+    may-thu: đạt · 723 ô bù · 7 ô chờ căn
     may-phu-xuat-xu: M5 phu
-
     __EXIT=0
 
 - eval: E10
@@ -138,7 +144,7 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-hoa-thuoc-tinh-can/probes/tai-lieu.sh
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
   output: |
     tai-lieu: 56 ô bảng khớp thư viện · 4 điều kiện S17 · mappings S08, S10 · ap.md đủ 5 mục
 
@@ -149,47 +155,47 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-test_that-r2
-  verified_at: 2026-12-22T13:46:20Z
-  trang_thai: chưa chạy xong, không có mã thoát (BLOCKED, xem reason)
+  exit_code: 0
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
   run_id: minted-chuan-hoa-thuoc-tinh-can-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-22T13:46:20Z
+  verified_at: 2026-12-22T14:57:02Z
 
 ## Known limits
 
@@ -197,20 +203,13 @@ Giờ chạy chính xác của từng lệnh không được truyền sang bư�
 
 ## Analyst
 
-Eval không phân biệt (xanh ở cả nhánh lẫn baseline): none — không eval nào được ghi là xanh ở cả hai phía. Baseline không đo được cho eval nào (tất cả là n-a), nên vòng này cũng chưa chứng được các eval đỏ trên code cũ.
+carried tu round 2 — baseline khong do lai round nay
+
+Eval không phân biệt (xanh ở cả nhánh lẫn baseline): none. Không eval nào được ghi là xanh ở cả hai phía. Baseline cũng không đo được eval nào, nên chưa chứng được các eval này đỏ trên code cũ.
 
 ### Baseline khong do
 
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-1: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-2: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-3: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-4: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-5: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-6: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/app.sh DA77-AC-7: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/app.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.sh: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/tai-lieu.sh: bo qua baseline: tep _acceptance/chuan-hoa-thuoc-tinh-can/probes/tai-lieu.sh co o cay dang kiem nhung chua co o merge-base 619e2029c0702043d16e689b6f46f8332a2d6d20 — eval moi, chay tren code cu khong phan biet gi
+Lý do ghi ở lần đo baseline cuối: các tệp probe của E1 đến E10 (`thuan.sh`, `db.sh`, `app.sh`, `pham-vi.sh`, `may-thu.sh`, `tai-lieu.sh`) chưa có ở merge-base `619e2029c0702043d16e689b6f46f8332a2d6d20`. Đây là eval mới, chạy trên code cũ không phân biệt được gì.
 
 ## Variance
 
@@ -220,5 +219,5 @@ none — không eval nào chạy nhiều lần có kết quả lẫn lộn.
 
 Round 1: E1 đến E10 và các lệnh suite đều xanh; REJECT do lỗi soát mã nằm trong hợp đồng (AC-7: phát biểu nguồn kho vẫn lên cloud qua bản chiếu và E8 không đo được; AC-5: rào --db-that bị bỏ qua khi chuỗi kết nối không ghi tên DB). Trả về bước làm mã.
 
-Round 2: E1 đến E10 và tám lệnh suite xanh, soát mã không ghi lỗi trong hợp đồng; BLOCKED vì lệnh suite pipeline_that chưa chạy xong lúc ngừng chờ.
+Round 2: lượt đầu BLOCKED vì lệnh suite pipeline_that chưa chạy xong lúc ngừng chờ. Lượt chạy lại: E1 đến E10 và chín lệnh suite xanh, soát mã không ghi lỗi trong hợp đồng.
 

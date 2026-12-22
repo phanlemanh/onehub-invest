@@ -25,7 +25,7 @@ node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --ghi --db-that
 
 ## 2. Số chạy thử
 
-Đếm trên DB máy thu 22/12 16:04–16:06 giờ VN, chỉ đọc, bằng SQL viết riêng (`probes/dem-doc-lap.sql`). Lượt chấm E9 chạy lại trên bản chép và in bảng thật.
+Đếm trên DB máy thu 22/12 16:04–16:06 giờ VN, chỉ đọc, bằng SQL viết riêng (`probes/dem-doc-lap.sql`). Lượt chấm E9 trên bản chép DB máy thu (M5, vòng 2) ra đúng bảng này.
 
 | Dự án | Trường | Nguồn | Ô bù |
 |---|---|---|---:|
@@ -37,6 +37,9 @@ node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --ghi --db-that
 | **Tổng** | | | **723** |
 
 Phát biểu của S16 trước khi ghi: 441.193 dòng, 84.822 căn. Số dòng ghi có thể nhiều hơn số ô vài dòng, vì căn hai hướng có hai dòng.
+
+Lượt E9 ghi: `--ghi` 3,0 giây, thêm 730 dòng (723 ô bù và 7 ô chờ căn), rút 0; ghi lần hai thêm 0, rút 0; `--rut S08` rút 730, view về đúng như
+trước. 424.046 ô S16 có số không đổi. S10 bù 0 ô: 0 trên 34 dự án S10 trong bảng nạp đã nối vào danh bạ. Bản chiếu lên cloud lệch 0 dòng trước, sau 181 và sau `--ghi`.
 
 ## 3. Sao lưu trước
 
