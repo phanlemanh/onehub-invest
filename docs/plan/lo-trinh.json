@@ -8904,6 +8904,32 @@
       "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
+      "ma": "HT79",
+      "slug": "nang-kit-3-11-0",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT79"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0",
+      "bat_khi": "Tệp chép CI trùng byte thẻ v3.11.0; lưới trước-gộp bản cũ và bản mới in cùng kết quả trên cùng một cây; không hồ sơ nào của nhánh đang mở phải ghim lại vì bản nâng",
+      "vi_sao": "3.11.0 không chấm lại từ đầu khi bản sửa không chạm sản phẩm, và không chạy lại eval đã xanh sau lượt kẹt vì hạ tầng. Lời Mạnh 22/12 ở phiên kit: «Nếu chọn điểm để nâng cấp giữa đợt MSD được không?», «Chuyển kế hoạch».",
+      "vung": [
+        ".claude/settings.json",
+        "lib/**",
+        "scripts/pre-merge-check.sh",
+        "scripts/so-khoa.cjs",
+        "scripts/check-lo-trinh.sh",
+        "scripts/design-floor/**",
+        "scripts/don-hex-tho.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Gộp chỉ sau khi HT72 vào main, trong khoảng ngừng do giám sát mở: docs/plan/nang-kit-3-11-0.md. Hạng T3 vì chạm .claude/settings.json. Dưới mục tiêu cỡ: một kết quả, không gộp với HT70 vì HT70 bật khoá."
+    },
+    {
       "ma": "HT75",
       "slug": "ca-thu-s06-khong-truot-thoi-diem",
       "dot": "nen-ba-tang-1512",

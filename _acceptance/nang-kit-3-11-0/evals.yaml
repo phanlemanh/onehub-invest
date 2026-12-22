@@ -1,0 +1,48 @@
+schema_version: 1
+feature_slug: nang-kit-3-11-0
+# Không eval nào chạm DB. E5 cần gói acceptance-gate 3.11.0 trong bộ đệm của máy chấm; thiếu thì thoát 2, không in ok thay.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E1
+    paths: [.claude/settings.json, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   settings.json ghim v3.11.0, phần còn lại trùng nền'. Chiều đỏ cùng hàm: bản nền cho 'ref là v3.10.0', bản xoá permissions cho 'khác nền ở permissions'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E2
+    paths: [scripts/*.cjs, scripts/*.mjs, scripts/pre-merge-check.sh, lib/*.cjs, skills/acceptance/references/*.md, _acceptance/nang-kit-3-11-0/rang/do.mjs, _acceptance/nang-kit-3-11-0/rang/tep-v3.11.0.txt]
+    expected: "exit 0; dòng 'ok   34/34 tệp chép CI trùng thẻ v3.11.0' (băm git từng tệp so với bảng băm lấy từ thẻ). Chiều đỏ trên bản chép tạm: đặt lưới của nền thì 'lệch scripts/pre-merge-check.sh', xoá tệp mới thì 'thiếu lib/khoa-mac-dinh.cjs'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E3
+    long_running: 10
+    paths: [scripts/pre-merge-check.sh, scripts/*.cjs, lib/*.cjs, _acceptance/config.yaml, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   lưới 3.10.0 và lưới của nhánh cùng mã a/a, n/n dòng, lệch 0' với n > 500 (hai lưới chạy trọn kho trên cùng cây, cùng --base 619e2029c). Chiều đỏ: bản chép bỏ lib/khoa-mac-dinh.cjs in NOTE nêu 'thiếu lib/khoa-mac-dinh.cjs'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E4
+    paths: [_acceptance/config.yaml, .github/workflows/acceptance-gate.yml, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   N tệp đổi, không tệp nào là config.yaml, workflow hay hồ sơ khác' với N > 0. Chiều đỏ cùng hàm: thêm _acceptance/config.yaml hay một tệp của hồ sơ HT65 vào danh sách thì nêu đúng tệp ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E5
+    paths: [scripts/check-lo-trinh.sh, scripts/don-hex-tho.test.mjs, scripts/design-floor-vung.test.mjs, scripts/design-floor/test-helpers.mjs, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; ba dòng ok: không đường gói nào còn 3.10.0 dưới scripts/ và .claude/; ba tệp test chạy với gói 3.11.0, 0 đỏ, 0 bỏ; check-lo-trinh static không dòng đỏ nào ngoài răng phủ. Chiều đỏ: bản nền của check-lo-trinh.sh bị nêu 'còn 3.10.0'. Máy chưa có gói 3.11.0 thì thoát 2 'thiếu tiền đề'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: judgment
+    inputs: [docs/plan/nang-kit-3-11-0.md]
+    question: "Tệp này có đủ các bước sau, đúng thứ tự, mỗi bước cài hay kiểm có lệnh chép chạy được không: điều kiện trước khoảng ngừng; ngừng cấp lượt và lệnh xác nhận khe trống trên cả hai máy; sao lưu trước khi cài; gộp PR; lệnh nâng và lệnh kiểm riêng cho M5 và cho Mac mini; nâng lõi của đợt từ gói mới; thử một dãy trước khi cấp lại? Mục «Lùi về 3.10.0» có nói phải đưa 3.11.0 ra khỏi bộ đệm, và có lệnh khôi phục khớp với chỗ đã sao lưu không?"
+    paths: [docs/plan/nang-kit-3-11-0.md]
+    expected: "Mọi vế có, mỗi vế trích được một dòng của tệp; đường sao lưu ở bước 3 trùng đường ở mục lùi."
+    evidence_required: [run_id, verdict, rationale]
