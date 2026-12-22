@@ -22,7 +22,7 @@ chỉ thêm dữ liệu chưa dùng được.
 4. **Loại nhà.** Nhãn S10: Liền kề, Song Lập, Đơn Lập, Tứ Lập, Biệt thự, LK-Góc, LK-Xẻ Khe → `house`; Shophouse, TMDV → `commercial`; «Mới
    CĐT» chỉ cho biết cao tầng → `apartment`; nhãn khác, trống → không ghi.
 5. **Khoá mã căn.** Bỏ dấu tiếng Việt, Đ → D, viết hoa, mỗi cụm ký tự ngoài chữ và số thành một gạch. Không suy tầng 12A, 8A thành số. Chỉ ghép
-   trong cùng nút dự án (`s10_project_links`, `s08_project_links`, bảng nối S16).
+   trong cùng nút dự án (liên kết trạng thái `noi` ở `s08_project_links`, `s10_project_links` hoặc `project_links`; hai bảng bù nhau nên đọc cả hai; bảng nối S16).
 6. **S16 luôn thắng.** Nguồn khác ghi lớp `observed`, phương pháp `e1_rule`; S16 giữ `fact`. View `v_unit_thuoc_tinh` xếp theo lớp trước rồi
    mới tới giờ thu, nên S10 thu sau S16 vẫn không đè.
 
@@ -58,9 +58,9 @@ stg_s08_inventory ────┘        └─► pipeline/scripts/thuoc-tinh-c
 
 | Việc | Hàng | Con số | Chờ gì |
 |---|---|---|---|
-| Quy ước, lệnh đối chiếu, bù từ S10 và S08 vào căn đang có | **DA77** (hàng này) | khoảng 1.200 ô | không |
+| Quy ước, lệnh đối chiếu, bù từ S10 và S08 vào căn đang có | **DA77** (hàng này) | 723 ô trên DB (đều từ S08) | không |
 | Nạp căn S17 đã thu, bù Grand Park, thêm S17 vào lệnh đối chiếu | **DA78** (mới) | 22.219 ô | DA77; migration và mục S17 trong DATA-CONTRACT |
-| Nối chín dự án S16 còn lại, chạy lại lệnh DA77 | **DA79** (chân trời) | 2.453 ô ở nhóm đạt; thêm 8.385 ô nếu nhận S10 trùng S08 | LC1 → DA12 |
+| Nối dự án S10 và chín dự án S16 còn lại, chạy lại lệnh DA77 | **DA79** (chân trời) | 2.453 ô ở nhóm đạt; thêm 8.385 ô nếu nhận S10 trùng S08 | LC1 → DA12 |
 | Thu lại S17 cho Smart City | làn thu | 19.574 căn trống | điều kiện §6 |
 
 - **DA58**: phần căn của nó chuyển sang DA78, DA58 giữ phần thửa đất (giám sát đồng ý 22/12, đã sửa hàng DA58).
@@ -93,5 +93,6 @@ stg_s08_inventory ────┘        └─► pipeline/scripts/thuoc-tinh-c
 - Số ở bảng phủ ca tính từ tệp đã thu, chưa phải từ DB máy thu. Lượt chạy thử đếm lại; số ghi thật có thể nhỏ hơn vì vài mã S16 chưa có căn
   (18/11: OP3 có 4.599 căn trên 6.053 mã). Việc đầu tiên sau khi duyệt là đếm lại trên DB máy thu, chỉ đọc,
   in riêng hai số: ô bù được (mã S16 đã có căn) và mã S16 chưa có căn trong danh bạ; ô bù được dưới 900 thì dừng, báo Mạnh trước khi viết tiếp.
+  **Đã đếm 22/12 16:05 giờ VN:** 723 ô (bảng phủ ca §6). Mạnh: «Làm tiếp, sàn 650».
 - S16 cũng có thể sai: độ khớp đo hai nguồn nói giống nhau, không đo số thật ngoài đời.
 - Màn hiện danh sách nguồn của cả căn, chưa ghi nguồn cho từng ô.

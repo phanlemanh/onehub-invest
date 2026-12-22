@@ -10672,7 +10672,7 @@
         "DA40"
       ],
       "cau_giao": "Thuộc tính căn của S16, S10, S08, S17 theo một quy ước chung so được với nhau, và số S10, S08 đã thu bù vào ô S16 đang trống của căn có trong danh bạ",
-      "bat_khi": "Lệnh đối chiếu in độ khớp từng nguồn ở từng dự án; trên trang dự án của Danh bạ máy thu, khoảng 1.200 ô thuộc tính đang trống có số (sàn 85, đất 89, hướng 325, loại nhà 174, phòng ngủ 527), số của S16 không đổi",
+      "bat_khi": "Lệnh đối chiếu in độ khớp từng nguồn ở từng dự án; trên trang dự án của Danh bạ máy thu, 723 ô thuộc tính đang trống có số, đều từ S08 (phòng ngủ 527, sàn 85, đất 85, hướng 26; sàn nghiệm thu 650), số của S16 không đổi",
       "vi_sao": "Mạnh 22/12: gom lại, làm chuẩn hoá dữ liệu trước khi thu lại S17. Cùng một cột mang nghĩa khác nhau ở nhà cao tầng và thấp tầng nên hôm nay chưa bù chéo được.",
       "vung": [
         "pipeline/lib/thuoc-tinh-can-chuan.mjs",
@@ -12850,13 +12850,13 @@
     {
       "ma": "DA79",
       "dot": "chuan-hoa-thuoc-tinh-can-2212",
-      "cau_giao": "Chín dự án S16 chưa nối vào danh bạ được nối, và lệnh DA77 chạy lại để bù thuộc tính từ S10, S08",
+      "cau_giao": "Dự án S10 và chín dự án S16 chưa nối vào danh bạ được nối, và lệnh DA77 chạy lại để bù thuộc tính từ S10, S08",
       "ly_do": "Chín dự án này gần như toàn nhà thấp tầng; nối trước khi có luật nhà-toà sẽ đúc toà cỡ khu",
       "phu": [
         "DA79"
       ],
       "mo_lai_khi": "DA12 (thap-tang-moi-nha-mot-toa) đã giao và áp lên DB máy thu",
-      "ghi_chu": "Đo 22/12: 2.453 ô ở nhóm đạt ngưỡng 90% so với S16, 8.385 ô chỉ có S10 trùng S08 (cần Mạnh quyết có nhận không), 33.408 mã căn (bảng phủ ca DA77 §2)."
+      "ghi_chu": "Đo 22/12: 2.453 ô ở nhóm đạt ngưỡng 90% so với S16, 8.385 ô chỉ có S10 trùng S08 (cần Mạnh quyết có nhận không), 33.408 mã căn (bảng phủ ca DA77 §2). Nhận thêm việc nối dự án S10 (22/12): cả 120 mã dự án S10 chưa nối; riêng Ocean Park 3 có 470 ô ở nhóm đạt chờ nối S10 và chờ 1.426 mã S16 có căn (§6)."
     }
   ],
   "da_bac": [

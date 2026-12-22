@@ -21,8 +21,12 @@ migration. Mạnh 22/12: «Gom lại tạm chưa mở S17 lại mà làm chuẩn
 
 Source input: lời giao của giám sát 22/12 (hàng DA77). Số đo: `bang-phu-ca.md`.
 
-**Ô nào đổi trên màn:** trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), khoảng 1.200 ô thuộc tính đang trống có số: sàn 85, đất 89,
-hướng 325, loại nhà 174, phòng ngủ 527, tim tường 0, WC 0 (đếm từ tệp đã thu; dưới 900 ô thì hàng không đạt). Lệnh đo: `node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`, trước và sau khi ghi.
+**Ô nào đổi trên màn:** trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), 723 ô thuộc tính đang trống có số, đếm trên DB máy thu 22/12 (bảng phủ
+ca §6): Grand Park phòng ngủ 497, hướng 26; Ocean Park 1 phòng ngủ 30; Ocean Park 2 sàn 85, đất 85. **Cả 723 ô đều từ S08; S10 hôm nay bù 0 ô**, vì cả 120 mã
+dự án S10 chưa nối vào danh bạ (việc nối ở hàng DA79). Lệnh đo: `node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`, trước và sau khi ghi.
+
+**Sàn đã hạ sau khi thấy số đo:** bản duyệt sáng 22/12 ước khoảng 1.200 ô từ tệp đã thu và đặt sàn 900. Đếm trên DB ra 723, máy dừng, Mạnh gõ «Làm tiếp, sàn 650».
+Dưới 650 ô thì hàng không đạt.
 
 ## Criteria
 
@@ -35,7 +39,7 @@ hướng 325, loại nhà 174, phòng ngủ 527, tim tường 0, WC 0 (đếm t�
 - AC-3: Given hướng, loại nhà, phòng ngủ, WC của S10, S08, When chuẩn hoá, Then hướng tiếng Việt (dạng tắt và dạng đủ) ra tám mã, căn hai hướng ra hai
   mã; nhãn loại S10 ra ba mã theo thiết kế §2.4; chữ lạ hay trống thì không phát biểu và được đếm theo lý do; mã trùng trong một nguồn mà khác giá trị
   (diện tích: khác nhau dù chỉ 0,1 m²) thì riêng trường đó không phát biểu.
-- AC-4: Given DB có bảng nạp ba nguồn, When chạy lệnh không cờ, Then lệnh in mỗi nhóm so (nguồn × dự án × cao/thấp × trường) số căn so được, số khớp, tỉ lệ và
+- AC-4: Given DB có bảng nạp ba nguồn và dự án nguồn nối vào danh bạ ở một trong hai bảng nối (`s08_project_links`, `s10_project_links` hay `project_links`), When chạy lệnh không cờ, Then lệnh in mỗi nhóm so (nguồn × dự án × cao/thấp × trường) số căn so được, số khớp, tỉ lệ và
   phán đạt, dưới ngưỡng hay thiếu mẫu, chỉ theo so sánh với S16; diện tích lệch tới 0,5 m² là khớp; dưới 30 căn so được là thiếu mẫu dù S10 và S08 trùng nhau,
   và số ô «trùng hai nguồn» được in riêng; in số ô thuộc tính bù được và số ô chờ căn theo dự án; không ghi dòng
   nào; đầu ra không có mã căn, tên nguồn thật hay tên snapshot.
@@ -49,7 +53,7 @@ hướng 325, loại nhà 174, phòng ngủ 527, tim tường 0, WC 0 (đếm t�
   không phải mốc S10; dự án không có phát biểu mới thì mọi số như trước; `sync-cloud` không đẩy thêm bảng hay dòng nào.
 - AC-8: Given bản chép DB máy thu, When chạy đối chiếu, `--ghi`, `--ghi` lần hai rồi `--rut`, Then số căn được bù mỗi trường bằng câu đếm SQL độc lập trên
   cùng bản chép; bảy trường đều có trần là 105% số ở
-  bảng phủ ca §2 (tim tường và WC là 0) và tổng không dưới 900 ô, ngoài khoảng thì dừng và nêu trường; băm tập (căn, trường, giá trị view) của mọi ô S16 có số
+  bảng phủ ca §6 (loại nhà, tim tường và WC là 0) và tổng không dưới 650 ô, ngoài khoảng thì dừng và nêu trường; băm tập (căn, trường, giá trị view) của mọi ô S16 có số
   trước khi ghi không đổi sau khi ghi, kể cả ở căn chỉ có một phần số S16; lần hai 0 dòng; sau `--rut` băm view bằng trước khi ghi; bảng số thật thay cho số ước trong hồ sơ áp.
 - AC-9: Given vòng xong, When đọc tài liệu, Then `docs/architecture/quy-uoc-thuoc-tinh-can.md` có bảng nghĩa cột bốn nguồn, khoá mã căn, thứ tự thắng, ngưỡng
   và bốn điều kiện mở lại thu S17; `mappings.yaml` S08, S10 khai đúng nghĩa theo cao thấp tầng và `vocab.mjs --check` xanh; `ap.md` có lệnh áp, số chạy thử,
@@ -70,6 +74,7 @@ hướng 325, loại nhà 174, phòng ngủ 527, tim tường 0, WC 0 (đếm t�
 - Thu lại S17: chỉ mở khi đủ bốn điều kiện ở thiết kế §6.
 - Bù cho chín dự án S16 chưa có căn trong danh bạ: chờ LC1, DA12 rồi DA79; hàng này chỉ đếm.
 - Smart City: 19.574 căn vẫn trống vì chưa nguồn nào đang giữ có số.
+- Nối dự án S10 vào danh bạ: hàng DA79. Hôm nay lệnh in S10 là 0 dự án đã nối; nối xong chạy lại lệnh là đối chiếu và bù được.
 - Tạo căn mới, đổi cây toà, ghi tầng, giá hay trạng thái quỹ căn.
 - Ghi nguồn cho từng ô trên màn: màn vẫn hiện danh sách nguồn của cả căn.
 - Đưa thuộc tính căn lên cloud hay cổng Invest.
