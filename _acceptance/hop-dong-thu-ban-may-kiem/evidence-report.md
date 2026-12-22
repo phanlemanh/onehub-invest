@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: hop-dong-thu-ban-may-kiem
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 516343012ba6c440111399f77c617a4cf552e1f6
-human_signoff:
+human_signoff: Mạnh 2026-12-22
 ---
 
 # Evidence Report: hop-dong-thu-ban-may-kiem
@@ -16,6 +16,8 @@ human_signoff:
 còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
 
 còn 1 mục trong hợp đồng chưa định đoạt (AC-10) — người quyết ở Cổng Bằng chứng
+
+Định đoạt 22/12: Mạnh chọn ghi giới hạn rồi ký; mục AC-10 nằm ở Known limits của hợp đồng.
 
 Round 3. Mười một eval máy đều đạt, không eval nào trượt. Verdict của vòng (tính sẵn) là PENDING-JUDGMENT, chờ người quyết. Review còn ghi một phát hiện nằm trong hợp đồng ở AC-10 và mười sáu mục ngoài hợp đồng, xem `review-findings.md`. E11 đạt không đóng phát hiện AC-10: theo review, phép đo ấy chỉ cấy bản của tám nguồn trong bảng, không cấy thư mục nguồn ngoài bảng.
 

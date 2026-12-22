@@ -5,7 +5,7 @@ slug: hop-dong-thu-ban-may-kiem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 ---
@@ -106,3 +106,21 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
   - Sổ giới hạn còn ghi `manifest.error` chưa được kiểm, dù đã kiểm từ 22/12.
   - Phép đo AC-4 không tách được hai phép so thành phố, không cấy ca `manifest.source` lệch tên thư mục; ca (6d) xanh nhờ một lệch khác khi
     danh sách tệp có dòng null. Lệnh hiện vẫn từ chối đúng cả ba.
+  - AC-10, mục trong hợp đồng: tên thật của S16 đời trước (8 bản) còn hiện trong dòng lỗi của lệnh kiểm kho khi tệp mô tả của bản ấy không đọc được;
+    22/12 không tệp nào trong 72.312 tệp rơi vào ca này. Đề xuất sửa ở BT4.
+  - Ngoài-1: S03: tin nhắn nhóm thiếu người gửi (bộ thu ghi null) làm cả bản thu hợp lệ bị báo HỎNG. Phải xử lý trước khi gắn lệnh vào lượt thu.
+  - Ngoài-2: S09 quỹ căn: một dự án lấy không được dữ liệu thì cả lượt thu bị báo HỎNG. Phải xử lý trước khi gắn lệnh vào lượt thu.
+  - Ngoài-3: S06 kênh số người bán: bản tải bù ghi mã tin dạng số nên bị báo HỎNG. Phải xử lý trước khi gắn lệnh vào lượt thu.
+  - Ngoài-4: S09: bảng khuôn và `DATA-CONTRACT.md` nói khác nhau ở ba loại bản ghi `can-cao-tang`, `quy-can`, `can-thap-tang`. Phải thống nhất trước khi gắn lệnh vào lượt thu.
+  - Ngoài-5: Ghi chú trong bảng khuôn S06 nói `region` không khai, trong khi bảng khai nó là bắt buộc; bảng đúng, ghi chú sai.
+  - Ngoài-6: Tệp dữ liệu hỏng thì vẫn có một dòng «ĐẠT … 0 item» trước kết luận HỎNG; kết luận cuối và mã thoát đúng.
+  - Ngoài-7: Không đọc được sổ nguồn thì bản mới của thư mục đời cũ bị bỏ qua với lý do sai «nguồn ngoài sổ nguồn».
+  - Ngoài-8: S10 phiên bản 8 và S09 phiên bản 15: vài trường `meta` xưa nay luôn có mà bảng chưa đòi, nên thiếu vẫn ĐẠT.
+  - Ngoài-9: Phép đo AC-3 bỏ trọn loại bản ghi danh sách của S01 phiên bản 4 khi so trường; kiểm trọn kho thì không sót.
+  - Ngoài-10: Bản giả của S16, S01, S09 dựng từ chính bảng khuôn, nên không lộ chỗ bộ thu thật ghi khác bảng.
+  - Ngoài-11: Phép đo AC-9 «đúng sáu tệp» so theo commit ghim, không thấy tệp đổi sau commit ấy.
+  - Ngoài-12: Phép đo AC-9 «chưa nơi nào gọi lệnh» chỉ dò sáu thư mục và một kiểu gọi.
+  - Ngoài-13: Phép đo AC-1 chỉ kiểm có dòng kết luận, không kiểm chỉ có đúng một dòng.
+  - Ngoài-14: Phép đo AC-4 chưa thử sai kiểu ở ba trường manifest `snapshotId`, `source`, `coverage`.
+  - Ngoài-15: Phép đo AC-4 không tách được từng phép so thành phố và tên nguồn của manifest.
+  - Ngoài-16: Ca thử (6d) xanh nhờ một lệch khác, chưa chứng riêng danh sách tệp có dòng null.
