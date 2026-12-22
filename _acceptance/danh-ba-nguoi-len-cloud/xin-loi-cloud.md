@@ -1,6 +1,6 @@
 # Tờ xin lời riêng: NG5 danh bạ Người lên cloud, phần chạm cloud
 
-**Trạng thái: soạn sẵn 21/12, cập nhật 23/12 01:20 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
+**Trạng thái: soạn sẵn 21/12, cập nhật 23/12 02:50 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
 `ap.md`, bước 2, 3, 4, trừ các chỗ đổi ở mục «Đổi so với bản 22/12».
 
 ## Chỉ trình khi đủ các điều này
@@ -15,6 +15,8 @@
       ngay trước khi áp nếu đã qua hơn một ngày.
 - [x] (đo xong 23/12) Đo lại thời lượng 100 lượt đồng bộ gần nhất, gồm các lượt sau DO2 và HT69 (mục «Rủi ro thời gian»). Phần tính vào trần, lượt dài nhất
       nhân 1,252 mà trên 1.350 giây thì báo giám sát trước khi trình.
+- [ ] HT85 (bật lại đồng bộ tăng dần của HT10) đã bật và chạy ổn ít nhất hai ngày. Chưa đủ hai ngày thì chưa xin lời 3 (giám sát phán 23/12).
+- [ ] Soát mã tin gốc trên dữ liệu lúc đó. Lần soát 23/12 01:16 giờ VN: 0 trên 241.148 mã khớp tên nguồn thật (S06 dạng số, S03 và S05 dạng băm).
 - [ ] Lượt đẩy đầu có giờ ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
 
 ## Ba việc xin
@@ -81,20 +83,41 @@ Nhật ký 763 lượt trọn, không chạm DB. Thay bảng «Dư địa» củ
 
 | Giây, phần tính vào trần 1.500 | Lượt giữa | Lượt chậm nhất | Ngưỡng dừng |
 |---|---:|---:|---:|
-| Hiện nay (100 lượt) | 781 | 1.075 | 1.350 |
-| Với NG5, cộng theo giá đo được | khoảng 950 | khoảng 1.260–1.310 | 1.350 |
-| Với NG5, nhân 1,252 (cận trên) | khoảng 980 | 1.346 | 1.350 |
+| Hiện nay (100 lượt) | 781 | 1.075 | 1.200 |
+| Với NG5, cộng theo giá đo được | khoảng 950 | khoảng 1.260–1.310 | 1.200 |
+| Với NG5, nhân 1,252 (cận trên) | khoảng 980 | 1.346 | 1.200 |
 
 - Giá đo được: 25,4 giây mỗi 100 nghìn dòng, từ lần hai bảng danh bạ lên cloud 19/12 (thêm 736.801 dòng). NG5 lấy tròn 600 nghìn dòng.
 - Bốn lượt sau HT69: 759–795 giây, không đổi thấy được.
-- Giám sát phán 23/12: chưa đủ dư để bật. HT85 đồng bộ bỏ qua bảng không đổi làm trước lời 3.
-- Chưa chạy khô lại số dòng NG5; làm sau khi HT85 tách hằng dùng chung khỏi `sync-cloud.mjs`.
+- Giám sát phán 23/12: lượt giữa ước 950 giây thì được; lượt chậm nhất ước 1.310 quá sát mức 1.350 nên **không coi là đã đạt**. HT85 làm trước lời 3.
+- HT85 giảm số lượt trọn trong ngày, không làm một lượt trọn nhẹ đi: mỗi ngày vẫn còn ít nhất một lượt trọn để đối soát.
+- Có lượt chậm bất thường không do NG5: hai lượt 16/12 (15:56Z và 16:41Z) vượt trần 1.500 giây dù mới gửi khoảng 1,44 triệu dòng, các lượt sát
+  trước và sau khoảng 600 giây. Chưa rõ vì sao. Vì vậy một lượt chậm sau khi bật chưa chắc do NG5, nhưng vẫn tắt trước rồi tìm hiểu sau.
+- Chưa chạy khô lại số dòng NG5; làm sau khi tách hằng dùng chung khỏi `sync-cloud.mjs`.
 
-**Ngưỡng dừng:** sau lượt đẩy đầu và hai lượt kế, đọc dòng `sync xong` trong `cloud-sync.log`. Cộng catalog, gate-pre, read, so, che, scan,
-stage, swap (đúng phần trần 1.500 bọc). Tổng ấy trên **1.350 giây**, hoặc swap trên **270 giây**, hoặc gate trên **40 giây** thì tắt công tắc và
-báo giám sát. Không nâng trần. Đồng bộ tăng dần chỉ xét khi chạm ngưỡng. Tắt công tắc chỉ dừng gửi; dòng đã lên vẫn ở cloud.
+### Lượt vượt trần để nguyên dữ liệu cũ trên cloud: đã kiểm bằng mã
 
-**Giờ đẩy:** ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
+Đọc `pipeline/sync-cloud.mjs` trên `main` tại `eadfe2033`:
+
+- **Vượt trần trước bước ghi:** `kiemTran` dừng ở các dòng 1862, 1946, 1973, 2003, 2026. Lúc đó mới ghi vào bảng tạm `sync_stage.rows`, dọn ở dòng 1994;
+  chưa bảng nào cổng đọc bị chạm.
+- **Vượt trần trong bước ghi:** toàn bộ xoá và chèn nằm trong một giao dịch, `BEGIN` dòng 982 tới `COMMIT` dòng 1030, hạn của giao dịch là phần trần còn
+  lại (dòng 983 và 2030). Câu cuối trước `COMMIT` kiểm tổng thời gian (dòng 1029, hàm ở dòng 965). Quá hạn thì Postgres lùi trọn (dòng 1237, 2044).
+- **Ca thật:** hai lượt 16/12 nêu trên dừng trong bước ghi với mã «quá trần 1500 s trong tráo»; lượt 17:24Z ngay sau đó xong bình thường.
+
+Hai ca câu trên không phủ:
+
+- Mất kết nối đúng lúc `COMMIT`: không biết cloud đã đổi hay chưa. Dữ liệu là bản cũ trọn hoặc bản mới trọn, không lẫn; sổ băm bị đánh dấu hỏng để
+  lượt kế chép trọn (dòng 2056).
+- Bộ soát sau khi ghi (`gate`) báo lỗi hay quá 45 giây: dữ liệu mới đã ở trên cloud rồi. Lượt báo đỏ không có nghĩa là cloud còn bản cũ.
+
+Mức 1.350 và 1.200 giây không có trong mã; mã chỉ dừng ở 1.500. Hai mức này do người hoặc phiên theo dõi đọc nhật ký rồi tắt công tắc.
+
+**Ngưỡng dừng (giám sát siết 23/12, thay mức 1.350):** từ lượt đẩy đầu, mọi lượt trọn, đọc dòng `sync xong` trong `cloud-sync.log`. Cộng catalog,
+gate-pre, read, so, che, scan, stage, swap (đúng phần trần 1.500 bọc). Tổng ấy trên **1.200 giây**, hoặc swap trên **270 giây**, hoặc gate trên
+**40 giây**, hoặc lượt hỏng vì quá trần, thì tắt công tắc NG5 và báo giám sát. Không nâng trần. Tắt công tắc chỉ dừng gửi; dòng đã lên vẫn ở cloud.
+
+**Giờ đẩy:** giờ vắng ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini. Lượt đẩy đầu phải là lượt trọn: khoảng 600 nghìn dòng vượt xa trần của lượt tăng dần.
 
 ## Nhắc cho người áp (giới hạn đã biết của vòng 5)
 
