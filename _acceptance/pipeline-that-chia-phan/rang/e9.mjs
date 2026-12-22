@@ -21,7 +21,15 @@ const sql = (q) => execFileSync("docker", [...DX, q], { encoding: "utf8" }).trim
 const coDb = (ten) => ten.length ? sql(`SELECT string_agg(datname, ',') FROM pg_database WHERE datname IN (${ten.map((t) => `'${t}'`).join(",")})`).split(",").filter(Boolean) : [];
 const con = (pid) => spawnSync("pgrep", ["-P", String(pid)], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number);
 const caCay = (pid) => [pid, ...con(pid).flatMap(caCay)];
-const guiCay = (ds, tin) => { for (const p of ds) { try { process.kill(p, tin); } catch { /* đã hết */ } } };
+const gio = () => new Date().toISOString().slice(0, 19) + "Z";
+/** Ghi giờ, tín hiệu, pid/nhóm của từng tiến trình sắp nhận. Bộ chạy tự giết nhóm của tiến trình test nên in cả nhóm ấy. */
+const ghiTin = (tin, ds) => {
+  const r = spawnSync("ps", ["-ww", "-o", "pid=,pgid=,command=", "-p", [...ds].join(",") || "0"], { encoding: "utf8" }).stdout.trim();
+  console.log(`E9 tín hiệu ${gio()} ${tin} → ${r.split("\n").filter(Boolean).map((l) => { const [p, g, ...c] = l.trim().split(/\s+/); return `${p}/nhóm ${g} ${path.basename(c[0])} ${path.basename(c[1] ?? "")}`; }).join(" · ") || "không tiến trình nào"}`);
+};
+const guiCay = (ds, tin) => { ghiTin(tin, ds); for (const p of ds) { try { process.kill(p, tin); } catch { /* đã hết */ } } };
+/** Như pkill -f, nhưng in danh sách trước khi gửi. */
+const guiMau = (mau, tin) => guiCay(spawnSync("pgrep", ["-f", mau], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number), tin);
 const lenhCua = (pid) => spawnSync("ps", ["-ww", "-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
 // Mẫu mở bằng `[-]`: bắt đầu bằng `--` thì pgrep đọc là cờ, thoát 2 và không in gì.
 const mauTest = (kho) => `[-]-test.*${kho}`;
@@ -76,6 +84,7 @@ ${ten.map((t) => `test(${JSON.stringify(t)}, async () => {
 
 /** Một kịch bản. `luc`: "dang-chay" | "dang-dung" (DB phụ) | "dang-dung-chinh" (DB của chính lượt). `tin` "CAY" là dừng cả cây như bộ chấm. Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết, chep: thấy phiên chép, testTruoc: thấy tiến trình test trước khi giết }. */
 async function kichBan({ tin, luc, han, doi = null }) {
+  console.log(`E9 bắt đầu ${gio()} ${tin} · ${luc}`);
   const g = cay(doi);
   const kho = khoGia();
   const env = { ...process.env, CHAY_THAT_CA_NANG: JSON.stringify(kho.ten), CHAY_THAT_SO_THO: "2" };
@@ -94,8 +103,7 @@ async function kichBan({ tin, luc, han, doi = null }) {
   if (!chinh && (!me || !phu)) {
     const thay = (pid) => con(pid).map((p) => `${p} ${lenhCua(p).slice(0, 160)}`).join(" | ");
     console.log(`E9 dò: ngoài ${ngoai.pid} (${ngoai.exitCode ?? "đang chạy"}) con: ${thay(ngoai.pid)}${me ? ` · con của mẹ: ${thay(me)}` : ""}`);
-    if (me) process.kill(me, "SIGTERM");
-    else spawnSync("pkill", ["-TERM", "-P", String(ngoai.pid)]);
+    guiCay(me ? [me] : con(ngoai.pid), "SIGTERM");
     await ngu(15_000);
     throw new Error(`không thấy tiến trình mẹ (${me ?? "không"}) hay thợ phụ (${phu ?? "không"}) sau 180 giây — đã gửi SIGTERM để dọn`);
   }
@@ -122,7 +130,10 @@ async function kichBan({ tin, luc, han, doi = null }) {
     guiCay(cu, "SIGTERM");
     await ngu(10_000);
     guiCay(new Set([...cu, ...cu.flatMap(caCay)]), "SIGKILL");
-  } else process.kill(me, tin);
+  } else {
+    ghiTin("cây trước khi giết", caCay(me));
+    guiCay([me], tin);
+  }
   let conDb = ten, conTest = "x", yen = 0;
   while (Date.now() - t0 < han) {
     await ngu(1000);
@@ -135,6 +146,7 @@ async function kichBan({ tin, luc, han, doi = null }) {
 }
 
 const loi = [];
+ghiTin("(không gửi) chính E9 và tiến trình cha", [process.pid, process.ppid]);
 for (const [tin, luc, han] of [["SIGTERM", "dang-chay", 15_000], ["SIGKILL", "dang-chay", 15_000], ["SIGTERM", "dang-dung", 90_000], ["SIGKILL", "dang-dung", 90_000],
   ["CAY", "dang-dung", 90_000], ["CAY", "dang-dung-chinh", 90_000]]) {
   const kq = await kichBan({ tin, luc, han });
@@ -155,10 +167,10 @@ const dot = await kichBan({ tin: "SIGKILL", luc: "dang-chay", han: 15_000,
 if (!dot.test) loi.push("tự kiểm: bản sao bỏ lệnh giết nhóm mà không còn tiến trình test sau SIGKILL — chiều đỏ rỗng");
 if (!dot.con.some((d) => d.includes("_p2_"))) loi.push("tự kiểm: bản sao bỏ theo dõi mẹ mà DB thợ phụ không còn sau SIGKILL — chiều đỏ rỗng");
 else console.log(`E9 chiều đỏ: bản sao bỏ theo dõi mẹ để lại ${dot.con.join(", ")}${dot.test ? " và tiến trình test" : ""} (đúng kỳ vọng) — tự dọn`);
-spawnSync("pkill", ["-TERM", "-f", `${dot.g}/pipeline/chay-that.mjs --giu-db`]);
+guiMau(`${dot.g}/pipeline/chay-that.mjs --giu-db`, "SIGTERM");
 for (let i = 0; i < 60 && coDb(dot.ten).length; i++) await ngu(1000);
 if (coDb(dot.ten).length) loi.push(`tự dọn hỏng: còn ${coDb(dot.ten).join(", ")}`);
-spawnSync("pkill", ["-KILL", "-f", mauTest(dot.kho.k)]);
+guiMau(mauTest(dot.kho.k), "SIGKILL");
 await ngu(1000);
 if (testCua(dot.kho.k)) loi.push("tự dọn hỏng: còn tiến trình test của chiều đỏ");
 
