@@ -43,13 +43,15 @@ const MONG = {
 };
 
 /** Bảng mong đợi của sổ hiện hành: MONG (122), mã 140 chạm lấy nhịp của 140, rồi 149 (NK5) khi sổ đã áp — nhận biết bằng bảng
- * danh bạ của S09; 149 đòi S09 đúng hai bảng, S07 nhịp 48 khi đang thu. */
+ * danh bạ của S09; 149 đòi S09 đúng hai bảng, S07 nhịp 48 khi đang thu hay tạm dừng (179 dừng S07 mà giữ nhịp). 179 (HT11): S08 đã
+ * khai bảng nạp thì đòi đúng hai bảng, khai thiếu là lệch. */
 export function mongHienHanh(rows, da140) {
   const mong = Object.fromEntries(Object.entries(MONG).map(([k, v]) => [k, da140[k] ? { ...v, cadence_hours: da140[k].cadence_hours } : v]));
   if (rows.find((r) => r.code === "S09")?.stg_tables?.includes("stg_s09_danh_ba")) {
     mong.S09 = { ...mong.S09, stg_tables: ["stg_s09_item", "stg_s09_danh_ba"] };
-    if (rows.find((r) => r.code === "S07")?.status === "active") mong.S07 = { ...mong.S07, cadence_hours: 48 };
+    if (["active", "paused"].includes(rows.find((r) => r.code === "S07")?.status)) mong.S07 = { ...mong.S07, cadence_hours: 48 };
   }
+  if (rows.find((r) => r.code === "S08")?.stg_tables?.length) mong.S08 = { ...mong.S08, stg_tables: ["stg_s08_inventory", "stg_s08_project"] };
   return mong;
 }
 
@@ -224,7 +226,7 @@ describe("NK-AC-1 migration 122", () => {
     assert.deepEqual(soVoiMong(rows, lech, { boTangA }), ["S06: cadence_hours lệch bảng mong đợi"]);
     // Dựng lại lỗi cũ: so với bảng 122 trần khi sổ đã áp 140 thì S02 phải đỏ; sổ tụt về nhịp cũ 840 thì bảng hiện hành cũng bắt.
     if (Object.keys(await doc140NeuCo()).length) {
-      const tho = { ...MONG, S09: mong.S09, S07: mong.S07 };
+      const tho = { ...MONG, S09: mong.S09, S07: mong.S07, S08: mong.S08 };
       assert.deepEqual(soVoiMong(rows, tho, { boTangA }), ["S02: cadence_hours lệch bảng mong đợi"]);
       const tut = rows.map((r) => (r.code === "S02" ? { ...r, cadence_hours: 840 } : r));
       assert.deepEqual(soVoiMong(tut, mong, { boTangA }), ["S02: cadence_hours lệch bảng mong đợi"]);
@@ -239,6 +241,19 @@ describe("NK-AC-1 migration 122", () => {
     // Thiếu dòng S09 thì đỏ gọi tên.
     assert.deepEqual(soVoiMong(rows.filter((r) => r.code !== "S09"), mong, { boTangA }), ["S09: không có dòng"]);
   });
+});
+
+// ---- HT11: bảng mong đợi nhận sổ trước và sau 179 (ca thuần, không DB) ----
+test("HT11-AC-8 bảng mong đợi nhận sổ trước và sau 179", () => {
+  const so = (s08, s07) => Object.entries(mongHienHanh([{ code: "S09", stg_tables: ["stg_s09_item", "stg_s09_danh_ba"] }, s08, s07], {}));
+  const lay = (s08, s07, ma) => Object.fromEntries(so(s08, s07))[ma];
+  const HAI = ["stg_s08_inventory", "stg_s08_project"];
+  const s07 = { code: "S07", status: "paused" };
+  assert.equal(lay({ code: "S08", stg_tables: [] }, s07, "S08").stg_tables, undefined);     // trước 179: đòi rỗng
+  assert.deepEqual(lay({ code: "S08", stg_tables: HAI }, s07, "S08").stg_tables, HAI);
+  assert.deepEqual(lay({ code: "S08", stg_tables: HAI.slice(0, 1) }, s07, "S08").stg_tables, HAI); // khai thiếu: vẫn đòi đủ
+  assert.equal(lay({ code: "S08", stg_tables: HAI }, s07, "S07").cadence_hours, 48);
+  assert.equal(lay({ code: "S08", stg_tables: HAI }, { code: "S07", status: "draft" }, "S07").cadence_hours, null);
 });
 
 // ---- HT48 vòng 2: bỏ so tầng A chỉ trên bản chép máy thu, chỉ hai cột (ca thuần, không DB, giá trị giả) ----
