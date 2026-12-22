@@ -1,0 +1,100 @@
+{
+ "feature_plain": "Khi máy thu khởi động lại mà DB không tự lên, anh nhận được đúng một cảnh báo. Và lần sau ai cài thêm job nền mà quên đưa vào danh sách theo dõi thì phép kiểm tự động báo ngay. Mã này khi gộp là chạy luôn; không dừng DB, không đụng dịch vụ nền.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ mở đúng một cảnh báo khi job tự bật lại DB hỏng, và tự đóng khi job chạy tốt lại."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ nhận ra job hỏng ngay sau khi máy khởi động lại hoặc đăng nhập lại. Hôm nay trường hợp này có thể im lặng, vì job chỉ chạy một lượt mỗi lần nên số lượt trước và sau giống nhau."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi rõ trong tài liệu: nhận cảnh báo này thì đọc gì, làm gì, bước nào cần lời của anh, và làm sao để cảnh báo đóng."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ chạy thử trên máy thu thật trước khi anh ký kết quả: đọc đủ mọi job, không gửi cảnh báo nào."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG báo nhầm khi mới nâng bản, khi có người chạy tay bộ cảnh báo, hay khi không đọc được số lượt."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chặn job nền mới bị quên: kho có dấu vết của nó mà danh sách theo dõi chưa có thì phép kiểm tự động đỏ và chỉ ra tệp nào."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG bỏ hay làm yếu ca kiểm nào của việc cảnh báo job hỏng (VH5): sáu ca chỉ đổi con số ghi cứng. Lần sau thêm job chỉ phải sửa ba chỗ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG chấm lại hồ sơ VH5 đã ký, trừ khi anh chọn khác ở Hỏi-1."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG gửi cảnh báo khi gặp job lạ trên máy thu: vẫn chỉ ghi nhật ký tại máy."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG sửa job tự bật lại DB, và không khởi động lại Mac mini để thử."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG phủ trường hợp gỡ rồi cài lại riêng một job khi đang dùng máy: lúc ấy có người ngồi đó."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG báo được khi chưa ai đăng nhập sau lúc máy khởi động lại: khi đó cả job lẫn bộ cảnh báo đều chưa chạy."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "24 job đang cài trên máy thu: 18 đang theo dõi, 5 chủ ý chưa theo dõi, 1 bị lọt. Tám job không có dấu vết cài đặt trong kho nên phép kiểm mới không thấy; cả tám đã được theo dõi (AC-1, AC-4, AC-7)."
+  },
+  {
+   "i": 1,
+   "p": "Số lượt chạy sau khi máy khởi động lại: tăng, bằng, giảm hoặc về 0. Trường hợp bằng là chỗ đang hở (AC-2)."
+  },
+  {
+   "i": 2,
+   "p": "Bộ cảnh báo có thấy lúc job đang chạy hay không, hoặc job chưa kịp nạp (AC-2)."
+  },
+  {
+   "i": 3,
+   "p": "Các trường hợp thiếu số để so: mới nâng bản, đọc lỗi, chạy tay (AC-3)."
+  },
+  {
+   "i": 4,
+   "p": "Cảnh báo đang mở lúc máy khởi động lại: job tốt thì đóng, vẫn hỏng thì giữ và không mở thêm cái thứ hai (AC-2, AC-3)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản đầu bỏ sót trường hợp đăng xuất rồi đăng nhập lại. Đã đổi cách nhận biết, phủ cả hai."
+  },
+  {
+   "i": 1,
+   "p": "Bản đầu dựa vào đồng hồ máy nên có thể báo nhầm khi đồng hồ được chỉnh. Đã bỏ hẳn đồng hồ."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo từng chưa chứng được sáu ca VH5 còn nguyên tác dụng. Nay mỗi ca bị cấy một lỗi riêng và phải bắt được."
+  },
+  {
+   "i": 3,
+   "p": "Chưa đo việc cảnh báo tự đóng sau khi máy khởi động lại. Đã thêm."
+  },
+  {
+   "i": 4,
+   "p": "Phép kiểm chạy tự động từng dựa vào một bản mã cũ, về sau dễ đỏ oan. Đã tách ra phép đo riêng."
+  }
+ ],
+ "scope_plain": "Tám job mà phép kiểm mới không thấy được nêu tên trong hồ sơ, ghi là giới hạn đã biết."
+}
