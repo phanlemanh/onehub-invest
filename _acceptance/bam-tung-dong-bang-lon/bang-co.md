@@ -85,3 +85,9 @@ bảng thật, dạng chữ thường và dạng `to_jsonb`:
   là `registry_aliases` 0,111 GiB, tức 11%.
 - Chưa đo vì là view: `listings`, `sellers`, `registry_buildings`, `offer_area_band`, `offer_registry_link`, `project_public_profiles`,
   `party_aliases`; `check-cloud-sync.mjs` có băm chúng.
+
+## E3 chạy lại sau lượt chấm thì đỏ
+
+22/12, sau khi ghi bằng chứng: E3 đỏ ở dòng «cả kho đổi đúng 3 tệp» vì `_acceptance/so-gioi-han.tsv`, sổ máy tự thêm hàng sau lượt chấm,
+không nằm trong danh sách ngoài phạm vi của phép đo. Hai dòng còn lại vẫn đạt: mỗi tệp test bằng bản nền sau đúng một phép thay câu băm.
+Không sửa phép đo sau khi chấm; cùng nhóm với mục Ngoài-1 (E3 neo vào `main` nên không bền sau khi gộp).

@@ -72,5 +72,5 @@
    "p": "Câu mô tả độ phủ nói quá. Đã viết lại đúng phép quét."
   }
  ],
- "scope_plain": "Phép quét AC-4 còn hở: bốn mục soát mã nêu gom về hai chỗ, là vài cách viết câu băm nó không bắt được và danh sách bảng gõ tay còn thiếu. Đo bù mọi bảng thật: bảng bị bỏ sót lớn nhất chỉ bằng 11% giới hạn; bảy view chưa đo."
+ "scope_plain": "Phép quét AC-4 còn hở: bốn mục soát mã nêu gom về hai chỗ, là vài cách viết câu băm nó không bắt được và danh sách bảng gõ tay còn thiếu. Đo bù mọi bảng thật: bảng bị bỏ sót lớn nhất chỉ bằng 11% giới hạn; bảy view chưa đo. Phép đo phạm vi E3 đạt ở lượt chấm, nhưng chạy lại sau đó thì đỏ vì sổ giới hạn máy tự ghi không nằm trong danh sách cho phép; ba tệp test vẫn đúng một câu đổi mỗi tệp. Đề xuất giao HT81 sửa cả hai phép đo."
 }
