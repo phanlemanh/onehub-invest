@@ -11,7 +11,7 @@
     },
     {
       "id": "AC-3",
-      "p": "Sẽ gộp tin chỉ có toà + trục cùng diện tích khi bài ghi cùng tầng. Còn một kẽ: tin có bài ghi tầng lẫn bài không ghi vẫn được gộp; trên dữ liệu thật chưa có tin nào rơi vào."
+      "p": "Sẽ gộp tin chỉ có toà + trục cùng diện tích khi mọi bài của tin đều ghi cùng một tầng; thiếu tầng ở một bài thì vẫn là hai tin."
     },
     {
       "id": "AC-4",

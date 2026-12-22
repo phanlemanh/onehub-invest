@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 79f7ddddb47e09fdbfdd84e88c216cbce1811845
+verified_commit: ea3e363eb2e7b49f46c37881b0d2a4d622e455c5
 human_signoff:
 ---
 
@@ -15,9 +15,11 @@ human_signoff:
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
 
-còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+còn 5 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
 
-Vòng 4. Mọi phép đo máy xanh; verdict là PENDING-JUDGMENT vì còn một lỗi trong hợp đồng (AC-3, nhánh toà + trục không đòi mọi bài ghi tầng) chưa được người quyết, xem `review-findings.md` mục «Trong hợp đồng».
+
+
+Vòng 5. Mọi phép đo máy đều đạt. Verdict là PENDING-JUDGMENT vì bước soát còn 5 mục trong hợp đồng chưa được người quyết. Năm mục này gộp thành ba vấn đề: lịch sử giá không đối soát lại (AC-9, hai mục), tắt công tắc sau khi đã bật (AC-1, hai mục), bài mới nhất chỉ ghi giá trên mét vuông (AC-4, một mục). Xem `review-findings.md` mục «Trong hợp đồng».
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -36,145 +38,145 @@ Vòng 4. Mọi phép đo máy xanh; verdict là PENDING-JUDGMENT vì còn một 
 ## Evidence
 
 - eval: E1
-  run_id: minted-doi-gia-cung-can-E1-r4
+  run_id: minted-doi-gia-cung-can-E1-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/cong-tac.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 - eval: E2
-  run_id: minted-doi-gia-cung-can-E2-r4
+  run_id: minted-doi-gia-cung-can-E2-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/ham-gom.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
     XANH: ham-gom
 
 - eval: E3
-  run_id: minted-doi-gia-cung-can-E3-r4
+  run_id: minted-doi-gia-cung-can-E3-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/ham-gom.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
     XANH: ham-gom
 
 - eval: E4
-  run_id: minted-doi-gia-cung-can-E4-r4
+  run_id: minted-doi-gia-cung-can-E4-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
     XANH: lich-su-gia
 
 - eval: E5
-  run_id: minted-doi-gia-cung-can-E5-r4
+  run_id: r5-l4-1-20261222152148
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/lich-su-db.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 - eval: E6
-  run_id: minted-doi-gia-cung-can-E6-r4
+  run_id: minted-doi-gia-cung-can-E6-r5
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
     XANH: lich-su-gia
 
 - eval: E7
-  run_id: minted-doi-gia-cung-can-E7-r4
+  run_id: r5-l5-1-20261222152148
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/duong-noi.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 - eval: E8
-  run_id: minted-doi-gia-cung-can-E8-r4
+  run_id: r5-l6-1-20261222152148
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/chi-so.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 - eval: E9
-  run_id: minted-doi-gia-cung-can-E9-r4
+  run_id: r5-l7-1-20261222152148
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/doi-gia-cung-can/probes/hai-luot.sh
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 - eval: E10
-  run_id: minted-doi-gia-cung-can-E10-r4
+  run_id: minted-doi-gia-cung-can-E10-r5
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.gt6_vocab
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    ℹ duration_ms 2142.075958
+    ℹ duration_ms 2250.994375
 
 - eval: E11
-  run_id: minted-doi-gia-cung-can-E11-r4
+  run_id: r5-l9-1-20261222152148
   exit_code: 0
   baseline: red
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-2 phu-2
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r4
+  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-doi-gia-cung-can-SUITE-lint-r4
+  run_id: minted-doi-gia-cung-can-SUITE-lint-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r4
+  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-doi-gia-cung-can-SUITE-test_a-r4
+  run_id: minted-doi-gia-cung-can-SUITE-test_a-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-doi-gia-cung-can-SUITE-test_b-r4
+  run_id: minted-doi-gia-cung-can-SUITE-test_b-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-doi-gia-cung-can-SUITE-test_lint_rules-r4
+  run_id: minted-doi-gia-cung-can-SUITE-test_lint_rules-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r4
+  run_id: minted-doi-gia-cung-can-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-doi-gia-cung-can-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r4
+  run_id: minted-doi-gia-cung-can-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r5
   exit_code: 0
-  verified_at: 2026-12-21T12:58:45Z
+  verified_at: 2026-12-22T15:21:48Z
 
 ## Known limits
 
@@ -182,17 +184,17 @@ Vòng 4. Mọi phép đo máy xanh; verdict là PENDING-JUDGMENT vì còn một 
 
 ## Analyst
 
-none — mọi eval feature đã đo baseline đều không phân biệt sai; E11 đỏ trên baseline (có phân biệt), E1 đến E10 không đo được baseline vì là eval mới (xem dưới). Lệnh suite xanh cả hai phía là regression-guard bình thường, không liệt kê.
+none — không eval feature nào đạt trên cả HEAD lẫn baseline. E11 đỏ trên baseline (có phân biệt). E1 đến E10 không đo được baseline vì là eval mới (xem dưới), nên chưa có số đo phân biệt cho chúng. Lệnh suite xanh cả hai phía là regression-guard bình thường, không liệt kê.
 
 Baseline khong do
-- bash _acceptance/doi-gia-cung-can/probes/cong-tac.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/cong-tac.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/ham-gom.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/ham-gom.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/lich-su-db.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/lich-su-db.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/duong-noi.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/duong-noi.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/chi-so.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/chi-so.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/doi-gia-cung-can/probes/hai-luot.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/hai-luot.sh co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
-- cd pipeline && node --test scripts/vocab.test.mjs scripts/doi-gia-reso.test.mjs: bo qua baseline: tep pipeline/scripts/doi-gia-reso.test.mjs co o cay dang kiem nhung chua co o merge-base 69343d2d66d685c92e9a5e7bc5d4bfacb950d0e0 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/cong-tac.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/cong-tac.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/ham-gom.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/ham-gom.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/lich-su-gia.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/lich-su-db.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/lich-su-db.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/duong-noi.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/duong-noi.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/chi-so.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/chi-so.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/doi-gia-cung-can/probes/hai-luot.sh: bo qua baseline: tep _acceptance/doi-gia-cung-can/probes/hai-luot.sh co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
+- cd pipeline && node --test scripts/vocab.test.mjs scripts/doi-gia-reso.test.mjs: bo qua baseline: tep pipeline/scripts/doi-gia-reso.test.mjs co o cay dang kiem nhung chua co o merge-base 1c389fe40e3bce8f4ecc5f8b799ed32e693b8dfb — eval moi, chay tren code cu khong phan biet gi
 
 ## Judge
 
@@ -204,5 +206,6 @@ none — mọi eval chạy một lần, xác định (runs 1), không có pass_r
 
 ## Iterations
 
-Round 3: bằng chứng vòng 3 bị REJECT dù mọi phép đo xanh, vì bốn điểm phép đo trong hợp đồng. Trả về triển khai (siết mã dạng tên toà chỉ gộp khi cùng tầng, siết bốn phép đo, mở vòng 4 theo lời Mạnh).
-Round 4: mọi eval E1 đến E11 và tám lệnh suite xanh trên commit 79f7ddddb; verdict PENDING-JUDGMENT vì còn một lỗi trong hợp đồng ở AC-3 (nhánh toà + trục không đòi mọi bài ghi tầng) chờ người quyết ở Cổng 2.
+Round 3: bằng chứng bị trả về dù mọi phép đo đạt, vì bốn điểm phép đo trong hợp đồng. Siết mã dạng tên toà chỉ gộp khi cùng tầng, siết bốn phép đo, mở vòng 4 theo lời Mạnh.
+Round 4: mọi eval E1 đến E11 và tám lệnh suite đạt trên commit 79f7ddddb; còn một lỗi trong hợp đồng ở AC-3 (nhánh toà + trục không đòi mọi bài ghi tầng). Người quyết ở Cổng Bằng chứng trả về sửa và mở vòng 5, vượt trần ba vòng.
+Round 5: nhánh toà + trục đã đòi mọi bài ghi tầng; mọi eval E1 đến E11 và tám lệnh suite đạt trên commit ea3e363eb. Hai lần chạy dở dang trước đó không có kết luận và không tính là một vòng (sổ quyết định, ngày 22/12). Còn 5 mục trong hợp đồng ở AC-1, AC-4, AC-9 chờ người quyết.

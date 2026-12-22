@@ -32,7 +32,7 @@ P < db/migrations/176_doi_gia_cung_can.sql   # lần hai phải sạch
 
 ## 3. Số chạy thử
 
-Đo ở vòng chấm 4, cây 79f7ddddb, trên M5, bản chép DB máy thu có bài mới nhất 2026-12-20T16:56:30Z.
+Đo ở lượt chấm 5, cây ea3e363eb, trên M5, bản chép DB máy thu có bài mới nhất 2026-12-20T16:56:30Z.
 
 | Đo | Kết quả | Từ đâu |
 |---|---|---|
@@ -51,6 +51,10 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 
 Chạy trong một giao dịch. Khi công tắc chưa từng bật thì lùi rồi áp lại không để lại gì. Đã từng bật thì KHÔNG lùi rồi áp lại: lịch sử giá theo
 bài sẽ ghi hai lần (mục đã khai ở `review-findings.md`); hồ sơ bật phải xử lý trước.
+
+Hồ sơ bật còn phải sửa trước khi bật ba vấn đề trong hợp đồng của lượt chấm 5: bài nạp muộn để lại dòng lịch sử giá sai (AC-9); tắt công
+tắc sau khi đã bật để lại ba cột tín hiệu cũ và một dòng đổi giá giả (AC-1); bài mới nhất chỉ ghi giá trên mét vuông thì tin giữ giá cũ (AC-4).
+Diện tích và giá trên mét vuông của tin tính lại ngay khi GT5 bật, kể cả lúc GT6 tắt: hồ sơ bật GT5 phải đo phần đổi ấy.
 
 ## 5. Lệnh kiểm sau
 
