@@ -47,8 +47,8 @@ function dungFixtureS10() {
   mkdirSync(tam, { recursive: true });
   const items = [{
     source: "s10-bang-hang", sourceId: "ma-gia-1", kind: "stock_table",
-    fetchedAt: "2026-12-21T12:00:00.000Z", payload: { doi: 1 },
-    meta: { request: "yeu-cau-gia", endpoint: "/duong-dan-gia", rows: 1, projectLabel: "du-an-gia" },
+    fetchedAt: "2026-12-21T12:00:00.000Z", payload: { html: "<tr>", order_by: null, total_record: 1, html_options_TCBG: "" },
+    meta: { request: { q: 1 }, endpoint: "/duong-dan-gia", rows: 1, projectLabel: "du-an-gia" },
   }];
   const zip = gzipSync(Buffer.from(JSON.stringify(items)));
   const m = {
@@ -253,7 +253,7 @@ function dungFixtureS01Gia() {
     source: "bo-thu-gia-s01", sourceId: "ma-gia-2", kind: "listing",
     fetchedAt: "2026-12-21T12:00:00.000Z",
     payload: { calendar: {}, deferredState: {}, pdpSections: {}, url: "u", pdpBookIt: null },
-    meta: { discoverySnapshot: "d", hasCalendar: true, hasPdp: true, hasPrice: null, hasState: true },
+    meta: { discoverySnapshot: "d", hasCalendar: true, hasPdp: true, hasPrice: true, hasState: true },
   }];
   const zip = gzipSync(Buffer.from(JSON.stringify(items)));
   const m = {
@@ -371,7 +371,7 @@ function dungFixtureS06So(sua, version = 5) {
   const id = "vn__bo-thu-gia-s06__gia-d"; const tam = join(goc, id);
   mkdirSync(tam, { recursive: true });
   const item = {
-    source: "bo-thu-gia-s06", sourceId: "ma-gia-4", kind: "ad", fetchedAt: "2026-12-22T01:00:00.000Z", payload: { list_id: 1 },
+    source: "bo-thu-gia-s06", sourceId: "ma-gia-4", kind: "ad", fetchedAt: "2026-12-22T01:00:00.000Z", payload: { list_id: "1" },
     seller: { accountRef: "S06:1", displayName: null, phone: "+84900000000", phoneStatus: "available", seenAt: "2026-12-22T01:00:00.000Z" },
   };
   sua?.(item);
@@ -411,4 +411,88 @@ test("(10c) phần nới của phiên bản 5 không lan sang phiên bản 1 c�
   const kq = dungFixtureS06So(undefined, 1);
   assert.equal(kq.thoat, 1);
   assert.ok(kq.stdout.includes("'meta'") && kq.stdout.includes("city khai trong bảng"), kq.stdout);
+});
+
+// ---- (11) trường bắt buộc: không null, đúng kiểu (kiểu và quyền null khai theo số đếm trọn kho 22/12) ----
+const ghiBan = (fx, items, suaM) => {
+  const zip = gzipSync(Buffer.from(JSON.stringify(items)));
+  const m = structuredClone(fx.m);
+  m.counts.items = items.length; m.files[0].sha256 = bam(zip); m.files[0].bytes = zip.length;
+  suaM?.(m);
+  writeFileSync(join(fx.tam, fx.tepTen), zip);
+  writeFileSync(join(fx.tam, "manifest.json"), JSON.stringify(m));
+};
+const tuChoi = (kq, chu) => {
+  assert.equal(kq.thoat, 1, `${chu} phải từ chối:\n${kq.stdout}`);
+  assert.ok(kq.stdout.split("\n").some((d) => d.startsWith("LỆCH") && d.includes(chu)), `phải gọi ${chu}:\n${kq.stdout}`);
+};
+
+test("(11a) trường payload hay meta bắt buộc mang null, sai kiểu → từ chối gọi tên; trường được phép null thì ĐẠT", () => {
+  for (const [sua, chu] of [
+    [(i) => { i.payload = {}; }, "'html'"],
+    [(i) => { i.payload.html = null; }, "'html'"],
+    [(i) => { i.payload.total_record = "9"; }, "'total_record'"],
+    [(i) => { i.meta.rows = null; }, "'rows'"],
+    [(i) => { i.meta.request = "chữ"; }, "'request'"],
+  ]) {
+    const fx = dungFixtureS10();
+    try { const it = structuredClone(fx.items); sua(it[0]); ghiBan(fx, it); tuChoi(kiemSnapshot(fx.tam, null), chu); } finally { fx.don(); }
+  }
+  const fx = dungFixtureS10();
+  try { const it = structuredClone(fx.items); it[0].payload.order_by = null; ghiBan(fx, it); assert.equal(kiemSnapshot(fx.tam, null).trangThai, "dat"); } finally { fx.don(); }
+});
+
+test("(11b) counts.items thiếu hay sai kiểu → từ chối gọi counts.items", () => {
+  for (const counts of [{}, { items: "1" }, { items: null }]) {
+    const fx = dungFixtureS10();
+    try { ghiBan(fx, fx.items, (m) => { m.counts = counts; }); tuChoi(kiemSnapshot(fx.tam, null), "counts.items"); } finally { fx.don(); }
+  }
+});
+
+// ---- (12) kênh tải bù ảnh S03 (coverage.loai): bản ghi không có kind, vẫn hợp lệ ----
+function dungFixtureS03(loai, sua) {
+  const goc = join(tmpdir(), `bt3-gia-s03-${Math.random().toString(36).slice(2)}`);
+  const id = "hanoi__bo-thu-gia-s03__gia-e"; const tam = join(goc, id);
+  mkdirSync(tam, { recursive: true });
+  const item = {
+    source: "bo-thu-gia-s03", sourceId: "ma-gia-5", fetchedAt: "2026-11-22T01:00:00.000Z",
+    payload: { group: "g", author: "a", text: "", senderName: "n", senderId: "1", conversationId: "2", media: [], agent_id: "x" },
+    meta: { mediaFiles: [] },
+  };
+  sua?.(item);
+  const zip = gzipSync(Buffer.from(JSON.stringify([item])));
+  writeFileSync(join(tam, "items-0001.json.gz"), zip);
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify({
+    snapshotId: id, city: "hanoi", source: "bo-thu-gia-s03", startedAt: "2026-11-25T01:00:00.000Z", finishedAt: "2026-11-25T01:01:00.000Z",
+    schemaVersion: 6, counts: { items: 1, failed: 0 }, coverage: loai ? { loai } : {}, files: [{ name: "items-0001.json.gz", sha256: bam(zip), bytes: zip.length }],
+  }));
+  const kq = kiemSnapshot(tam, new Map([["bo-thu-gia-s03", "S03"]]));
+  rmSync(goc, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  return kq;
+}
+test("(12) S03 bản tải bù ảnh 25/11: ĐẠT; thiếu mediaFiles thì đỏ; cùng bản ghi ấy ở lượt thường thì đỏ vì thiếu kind", () => {
+  const kq = dungFixtureS03("tai-bu-anh-2511");
+  assert.equal(kq.trangThai, "dat", kq.stdout);
+  tuChoi(dungFixtureS03("tai-bu-anh-2511", (i) => { delete i.meta.mediaFiles; }), "'mediaFiles'");
+  tuChoi(dungFixtureS03(null), "'kind'");
+});
+
+// ---- (13) nguồn đã khai không thu: chỉ miễn cho bản tới ngày cuối đã khai ----
+function dungNguonNgung(ten, ngay, bang) {
+  const goc = join(tmpdir(), `bt3-gia-ngung-${Math.random().toString(36).slice(2)}`);
+  const id = `vn__${ten}__gia-f`; const tam = join(goc, id);
+  mkdirSync(tam, { recursive: true });
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify({
+    snapshotId: id, city: "vn", source: ten, startedAt: `${ngay}T00:00:00.000Z`, finishedAt: `${ngay}T00:01:00.000Z`, schemaVersion: 4, counts: { items: 0 }, coverage: {}, files: [],
+  }));
+  const kq = kiemSnapshot(tam, new Map(bang));
+  rmSync(goc, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  return kq;
+}
+test("(13) nguồn không thu: bản cũ BỎ QUA; bản mới hơn ngày cuối thì HỎNG gọi mã nguồn; nguồn lạ cùng mã không được miễn lây", () => {
+  assert.equal(dungNguonNgung("s07-danh-muc", "2026-12-01", []).trangThai, "bo-qua");
+  tuChoi(dungNguonNgung("s07-danh-muc", "2026-12-20", []), "S07");
+  tuChoi(dungNguonNgung("bo-thu-gia-s05", "2026-12-20", [["bo-thu-gia-s05", "S05"]]), "S05");
+  const la = dungNguonNgung("s09-kenh-moi", "2026-11-01", [["s09-kenh-moi", "S09"]]);
+  assert.ok(la.stdout.includes("BỎ QUA (nguồn S09 ngoài bảng máy kiểm)"), la.stdout);
 });

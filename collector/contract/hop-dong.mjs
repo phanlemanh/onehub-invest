@@ -11,6 +11,251 @@
 // Nguồn s07-danh-muc KHÔNG có trong bảng này: Mạnh chốt ngừng hẳn 04/12
 // (claudedp-0312-33) — không còn là nguồn đang thu.
 
+// KIỂU của từng trường bắt buộc: nguồn → loại bản ghi → nhóm → kiểu → trường. Đếm TRỌN kho máy thu 22/12/2026 (71.607 bản, hơn 5 triệu
+// bản ghi): trường có mặt ở 100% bản ghi, ghi đúng các kiểu đã gặp; «null» chỉ có khi đã gặp null; «any» = mới gặp null hay chưa đủ mẫu.
+export const KIEU_TRUONG = {
+  "S01": {
+    "listing": {
+      meta: {
+        "string": ["discoverySnapshot"],
+        "boolean": ["hasCalendar", "hasPdp", "hasPrice", "hasState"],
+      },
+      payload: {
+        "string": ["url"],
+        "object": ["deferredState"],
+        "object|null": ["calendar", "pdpSections"],
+        "any": ["pdpBookIt"],
+      },
+    },
+    "listing-ref": {
+      meta: {
+        "string": ["city", "method"],
+        "number": ["page"],
+      },
+      payload: {
+        "string": ["href"],
+        "string|null": ["title"],
+        "any": ["price"],
+      },
+    },
+  },
+  "S02": {
+    "*": {
+      meta: {
+        "string": ["apiPath"],
+      },
+      payload: {
+        "string": ["method", "url"],
+        "object|null": ["reqBody"],
+        "object": ["data"],
+      },
+    },
+  },
+  "S03": {
+    "post": {
+      meta: {
+        "string": ["agent", "city", "group", "ts"],
+        "object": ["kev"],
+      },
+      payload: {
+        "string": ["agent_id", "conversationId", "group", "senderId", "senderName", "text"],
+        "array|null": ["media"],
+      },
+    },
+    "tai-bu-anh-2511": {
+      meta: {
+        "array": ["mediaFiles"],
+      },
+      payload: {
+        "string": ["agent_id", "author", "conversationId", "group", "senderId", "senderName", "text"],
+        "array": ["media"],
+      },
+    },
+  },
+  "S06": {
+    // kênh số người bán (phiên bản 5): list_id là chuỗi — đếm 4.855 bản ghi ở kho riêng
+    "ad@5": {
+      meta: {},
+      payload: {
+        "string": ["list_id"],
+      },
+    },
+    "ad": {
+      meta: {
+        "string": ["city", "st"],
+        "number": ["cg", "page"],
+      },
+      payload: {
+        "number": ["account_id", "ad_id", "area", "category", "contain_videos", "list_id", "number_of_images", "region"],
+        "string": ["account_name", "account_oid", "body", "category_name", "date", "size_unit_string", "state", "status", "subject", "type"],
+        "array": ["ad_features", "ad_labels", "business_days", "cta_buttons", "fee_type", "image_thumbnails", "images", "inspection_images",
+          "label_campaigns", "params", "pty_characteristics", "special_display_images", "specific_service_offered", "videos"],
+        "object": ["feature_params", "seller_info"],
+        "boolean": ["is_show_price_diff"],
+      },
+    },
+  },
+  "s08-danh-muc": {
+    "inventory_unit": {
+      meta: {
+        "string": ["city", "productCode", "projectId", "projectType", "source", "state"],
+      },
+      payload: {
+        "string": ["fund_groups_sell_code", "price_description", "product_code", "product_name", "project_code", "project_name", "project_type",
+          "state", "state_line", "state_line_name", "subdivision_name"],
+        "number": ["apartment_price", "price_per_meter", "project_id", "total_area", "total_records"],
+        "string|null": ["apartment_type_name", "base_direction_name", "delivery_standard_name", "number_of_room", "number_of_wc", "row_code",
+          "row_name"],
+        "number|null": ["built_up_area", "carpet_area", "construction_area", "early_payment_price", "land_area"],
+        "boolean": ["is_not_show"],
+      },
+    },
+    "inventory_unit/detail": {
+      meta: {
+        "string": ["city", "productCode", "projectId", "projectType", "source", "state"],
+      },
+      payload: {
+        "object": ["project_info"],
+        "array": ["image_data", "img_360_data", "link_general", "link_utility"],
+      },
+    },
+    "project_catalog": {
+      meta: {
+        "string": ["city", "productCode", "projectId", "projectType", "source", "state"],
+      },
+      payload: {
+        "number": ["area", "favorite_count", "investor_rel", "max_apartment_price", "min_apartment_price", "out_of_stock", "project_id", "sequence",
+          "view_count"],
+        "string": ["investor", "project_address", "project_code", "project_name", "project_slogan", "project_slug", "project_type", "published_date",
+          "share_content", "state"],
+        "string|null": ["total_area"],
+        "object": ["avatar"],
+        "boolean": ["is_favourite", "is_hot"],
+        "number|null": ["total_sale"],
+        "any": ["distribution_level"],
+      },
+    },
+  },
+  "s09-danh-ba": {
+    "can-cao-tang": {
+      meta: {
+        "string": ["duAnId", "duong", "tangId", "tangTen", "toaId", "toaTen"],
+        "number": ["soCan", "status"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+      },
+    },
+    "can-thap-tang": {
+      meta: {
+        "string": ["duAnId", "khuId"],
+        "number": ["soCanNhan"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+        "object": ["meta"],
+      },
+    },
+    "danh-muc": {
+      meta: {
+        "string": ["duong"],
+        "number": ["soDuAn", "status"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+      },
+    },
+    "khu-thap-tang": {
+      meta: {
+        "string": ["duAnId", "duAnTen", "duong"],
+        "number": ["soKhu", "status"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+      },
+    },
+    "quy-can": {
+      meta: {
+        "string": ["duAnId", "duong"],
+        "number": ["size", "soCanNhan", "status", "tongNguon", "trang"],
+        "any": ["loi"],
+      },
+      payload: {
+        "array": ["data"],
+        "object": ["meta"],
+      },
+    },
+    "tang": {
+      meta: {
+        "string": ["duAnId", "duong", "toaId", "toaTen"],
+        "number": ["soTang", "status"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+      },
+    },
+    "toa": {
+      meta: {
+        "string": ["duAnId", "duAnTen", "duong"],
+        "number": ["soToa", "status"],
+        "any": ["loi"],
+      },
+      payload: {
+        "number": ["code"],
+        "array": ["data"],
+      },
+    },
+  },
+  "s10-bang-hang": {
+    "project_tree": {
+      meta: {
+        "string": ["from"],
+      },
+      payload: {
+        "array": ["items"],
+      },
+    },
+    "stock_table": {
+      meta: {
+        "object": ["request"],
+        "string": ["endpoint", "projectLabel"],
+        "number": ["rows"],
+        "boolean": ["sessionLoggedIn"],
+      },
+      payload: {
+        "string": ["html", "html_options_TCBG"],
+        "string|null": ["order_by"],
+        "number": ["total_record"],
+      },
+    },
+  },
+  "s16-thuoc-tinh": {
+    "mngt-can-chi-tiet": {
+      meta: {
+        "string": ["duAn", "khu", "toa"],
+      },
+      payload: {
+        "string": ["areaClusterAlias", "balconyDirection", "deliveryStatus", "direction", "floorNumber", "floors", "furnitureStatus", "heightType",
+          "houseStatus", "houseStyle", "juridicalStatus", "khu", "proj", "projectAlias", "propertyType", "tower", "unitNumber"],
+        "array": ["editableFields"],
+        "number": ["areaBuilding", "areaUsing", "bathroom", "bedroom", "initialInvestmentCost", "investmentCapital", "purchaseDate", "purchasePrice",
+          "salePrice"],
+      },
+    },
+  },
+};
+const tenTruong = (khoa, loai, nhom) => Object.values(KIEU_TRUONG[khoa][loai][nhom]).flat();
+
 export const HOP_DONG = {
   // Khuôn manifest chung (mọi nguồn): các trường bắt buộc và kiểu của chúng.
   // `error` TUỲ CHỌN — snapshot có `error` vẫn hợp lệ về hình dạng (DATA-CONTRACT
@@ -125,8 +370,15 @@ export const HOP_DONG = {
         "1": { post: ["agent_id", "group", "text"] },
       },
       payloadBatBuoc: { post: ["agent_id", "conversationId", "group", "media", "senderId", "senderName", "text"] },
-      // LƯU Ý đã BÁO LL: sv6 còn 35 bản mang 17.223 item KHÔNG CÓ kind — ngoài
-      // khai kinds; không khai kind cho chúng (đợi LL phán bổ sung hay bộ thu sửa).
+      // LL phán 22/12: 35 bản tải bù ảnh ngày 25/11 (17.223 bản ghi, pipeline/backfill-s03-media-2511.mjs) là bản HỢP LỆ — DATA-CONTRACT
+      // «Quy tắc tiêu thụ» mục 7 đòi nạp lại chúng. Bản ghi không có kind, meta chỉ mang mediaFiles; nhận diện bằng coverage.loai.
+      khuonTheoLoai: {
+        "tai-bu-anh-2511": {
+          khongKind: true,
+          metaBatBuoc: tenTruong("S03", "tai-bu-anh-2511", "meta"),
+          payloadBatBuoc: tenTruong("S03", "tai-bu-anh-2511", "payload"),
+        },
+      },
     },
 
     "S06": {
@@ -160,12 +412,18 @@ export const HOP_DONG = {
     "s08-danh-muc": {
       ma: "S08",
       city: "vn",
-      schemaVersions: [1, 2, 3, 4], // v4 hiện hành (inventory_unit + project_catalog); 1–3 cũ cùng hình dạng
+      schemaVersions: [4], // kho chỉ có v4 (8 bản); số khác chưa có bản nào để đối chiếu
       kinds: ["inventory_unit", "project_catalog"],
       metaBatBuoc: {
         inventory_unit: ["city", "source", "projectId", "projectType", "state", "productCode"],
         project_catalog: ["city", "source", "projectId", "projectType", "state", "productCode"],
       },
+      // căn: trường theo trạng thái — bản chi tiết (detail) mang khối khác hẳn dòng hàng (notSold, sold)
+      payloadBatBuoc: {
+        inventory_unit: tenTruong("s08-danh-muc", "inventory_unit", "payload"),
+        project_catalog: tenTruong("s08-danh-muc", "project_catalog", "payload"),
+      },
+      nhanhTheoMeta: { inventory_unit: { truong: "state", nhanh: { detail: "inventory_unit/detail" } } },
       metaEnum: { inventory_unit: { state: ["notSold", "sold", "detail"] }, project_catalog: { state: ["catalog"] } },
     },
 
@@ -199,11 +457,11 @@ export const HOP_DONG = {
       // {code, data}; quy-can trả {data, meta} — khai chung "code" cho mọi kind
       // là sai (đã làm (2)/(2b) đỏ trên bản quỹ căn)
       payloadBatBuoc: {
+        "danh-muc": ["code", "data"], toa: ["code", "data"], tang: ["code", "data"], "khu-thap-tang": ["code", "data"],
+        "can-thap-tang": ["code", "data", "meta"],
         "can-cao-tang": ["code", "data"],
         "quy-can": ["data", "meta"],
       },
-      // trường payload phải là MẢNG (S02 data là object — quy tắc theo khai, không cứng)
-      payloadMang: { "can-cao-tang": ["data"], "quy-can": ["data"] },
     },
 
     "s10-bang-hang": {
@@ -217,6 +475,10 @@ export const HOP_DONG = {
         stock_table: ["endpoint", "request", "rows"],
         project_tree: ["from"],
       },
+      payloadBatBuoc: {
+        stock_table: tenTruong("s10-bang-hang", "stock_table", "payload"),
+        project_tree: tenTruong("s10-bang-hang", "project_tree", "payload"),
+      },
       // (không khai một-trong-hai: bộ khai mở rộng chứa trọn bộ gốc — luật thừa,
       // bỏ theo 2012-4 lần 5 điểm 1; meta bắt buộc xét theo metaBatBuoc như thường)
     },
@@ -224,29 +486,29 @@ export const HOP_DONG = {
     "s16-thuoc-tinh": {
       ma: "S16",
       city: "vn",
-      schemaVersions: [12, 14], // 12 nháp 13–14/11 (chờ duyệt, bất biến); 14 thuộc tính căn (ghim)
+      schemaVersions: [14], // 14 thuộc tính căn (ghim); bản nháp 12 nằm ở thư mục GĐ1, thuộc danh sách không thu
       kinds: ["mngt-can-chi-tiet"],
       metaBatBuoc: {
         "mngt-can-chi-tiet": ["duAn", "khu", "toa"],
       },
+      // đếm trên 107.047 bản ghi cùng loại ở thư mục GĐ1 (18–27/11); thư mục hiện hành mới có một bản 0 bản ghi
+      payloadBatBuoc: { "mngt-can-chi-tiet": tenTruong("s16-thuoc-tinh", "mngt-can-chi-tiet", "payload") },
     },
   },
 
   // Nguồn KHÔNG có trong bảng: s07-danh-muc (Mạnh chốt ngừng hẳn 04/12,
   // claudedp-0312-33) — không phải nguồn đang thu.
 
-  // Danh sách KHÔNG THU (claudedp-2112-5 + 1112-3): nguồn có/không có snapshot
-  // trong 30 ngày nhưng không phải nguồn đang thu — kèm lý do và ngày cuối.
-  // Khoá sNN-thuần không tên thật ghi thẳng; mã còn lại tra sổ lúc chạy
-  // (khoá trung tính + `ma` trỏ mã sổ; 2112-22).
+  // Danh sách KHÔNG THU (claudedp-2112-5 + 1112-3). Khoá sNN-… khớp ĐÚNG tên thư mục; khoá «S05» khớp mã sổ của thư mục chưa có trong bảng.
+  // Chỉ miễn cho bản tới hết `ngayCuoi`: nguồn thu lại thì bản mới HỎNG, tới khi có người khai khuôn. `null` = chưa từng có bản.
   khongThu: {
     "s07-danh-muc": { ma: "S07", lyDo: "Mạnh chốt ngừng hẳn 04/12 (claudedp-0312-33)", ngayCuoi: "2026-12-03" },
-    "s05": { ma: "S05", lyDo: "không có snapshot trong kho (nguồn tạm dừng từ trước)", ngayCuoi: null },
-    "s16-gd1": { ma: "S16", lyDo: "GĐ1 cũ — đã thay bằng GĐ2 (khoá s16-thuoc-tinh)", ngayCuoi: "2026-12-01" },
+    S05: { ma: "S05", lyDo: "nguồn tạm dừng, không có snapshot trong kho", ngayCuoi: null },
+    S16: { ma: "S16", lyDo: "GĐ1 cũ — đã thay bằng GĐ2 (khoá s16-thuoc-tinh)", ngayCuoi: "2026-12-01" },
     "s03-tu-lieu-drive": { ma: "S03", lyDo: "không còn lượt mới (tư liệu Drive)", ngayCuoi: "2026-11-12" },
     "s17-thua-dinh-gia": { ma: "S17", lyDo: "làn zk chuối cũ — chưa có lượt mới", ngayCuoi: "2026-11-25" },
-    "s09-du-an": { ma: "S09", lyDo: "khuôn API v13 cũ — đã thay bằng s09-danh-ba v15/v16", ngayCuoi: null },
-    "s11-nn1-du-an": { ma: "S11", lyDo: "không còn lượt mới", ngayCuoi: null },
+    "s09-du-an": { ma: "S09", lyDo: "khuôn API v13 cũ — đã thay bằng s09-danh-ba v15/v16", ngayCuoi: "2026-11-13" },
+    "s11-nn1-du-an": { ma: "S11", lyDo: "không còn lượt mới", ngayCuoi: "2026-11-10" },
   },
 };
 
@@ -264,6 +526,9 @@ export const KIEU_HOP_LE = ["string", "number", "object", "array", "iso", "sha25
 
 /** Kiểm một giá trị khớp kiểu khai trong hợp đồng. */
 export function khopKieu(giaTri, kieu) {
+  if (kieu.includes("|")) return kieu.split("|").some((k) => khopKieu(giaTri, k));
+  if (kieu === "any") return giaTri !== undefined;
+  if (kieu === "null") return giaTri === null;
   if (kieu === "iso") return typeof giaTri === "string" && !Number.isNaN(Date.parse(giaTri));
   if (kieu === "sha256hex") return typeof giaTri === "string" && /^[0-9a-f]{64}$/.test(giaTri);
   if (kieu === "array") return Array.isArray(giaTri);
@@ -309,3 +574,31 @@ export function ngoaiKhuon(khai, version, moc) {
   if (ngay >= o.tuNgay && ngay <= o.denNgay) return o.lyDo;
   return null;
 }
+
+/** Khuôn riêng của một bản ghi: các trường bắt buộc ở meta, payload và kiểu của chúng — một nơi quyết theo khoá nguồn, loại bản ghi,
+ *  schemaVersion, nhánh theo meta (S08) và loại lượt (coverage.loai). */
+export function khuonCua(khoa, { kind, version, loai, meta }) {
+  const khai = HOP_DONG.nguon[khoa];
+  const rieng = khai.khuonTheoLoai?.[loai];
+  const nh = rieng ? null : khai.nhanhTheoMeta?.[kind];
+  const nhanh = nh?.nhanh[meta?.[nh.truong]];
+  const bang = KIEU_TRUONG[khoa] ?? {};
+  const kieuBang = (rieng ? bang[loai] : bang[`${kind}@${version}`] ?? bang[nhanh ?? kind] ?? bang["*"]) ?? {};
+  const kieu = (nhom) => Object.fromEntries(Object.entries(kieuBang[nhom] ?? {}).flatMap(([k, ds]) => ds.map((t) => [t, k])));
+  return {
+    khongKind: rieng?.khongKind === true && kind === undefined,
+    meta: (rieng ? rieng.metaBatBuoc : metaBatBuocCua(khai, kind, version)) ?? [],
+    payload: (rieng ? rieng.payloadBatBuoc
+      : nhanh ? tenTruong(khoa, nhanh, "payload")
+        : khai.payloadBatBuocTheoVersion?.[String(version)]?.[kind] ?? khai.payloadBatBuoc?.[kind] ?? khai.payloadBatBuoc?.["*"]) ?? [],
+    kieuMeta: kieu("meta"), kieuPayload: kieu("payload"),
+  };
+}
+
+/** Dòng «không thu» của một thư mục nguồn ngoài bảng; null khi không có dòng nào. */
+export function khongThuCua(ten, bangTen) {
+  return HOP_DONG.khongThu[ten] ?? (KHOA_SNN(ten) && ten in HOP_DONG.nguon ? null : khoaMa(bangTen?.get(ten))) ?? null;
+}
+const khoaMa = (ma) => (ma && KHOA_TRA_SO(ma) ? HOP_DONG.khongThu[ma] ?? null : null);
+/** Bản có mốc `moc` còn được miễn theo dòng «không thu» ấy không. */
+export const conMien = (dong, moc) => dong.ngayCuoi !== null && String(moc ?? "").slice(0, 10) <= dong.ngayCuoi;

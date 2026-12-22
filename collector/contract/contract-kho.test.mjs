@@ -18,7 +18,7 @@ import { join, basename } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir, homedir } from "node:os";
-import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO } from "./hop-dong.mjs";
+import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khongThuCua, conMien } from "./hop-dong.mjs";
 import { kiemSnapshot, docBangTen } from "./kiem.mjs";
 
 const KHO_MAY_THU = process.env.ZK_SNAPSHOT_ROOT
@@ -164,42 +164,28 @@ for (const nguon of CAC_NGUON_DANG_THU) {
   });
 }
 
-test("(1b) mọi nguồn có snapshot 30 ngày phải nằm trong bảng hoặc danh sách không thu (tự liệt kê, không viết tay)", { skip: skipKho }, () => {
-  // 2112-5: tự liệt kê mọi nguồn có snapshot trong 30 ngày từ kho (mọi thư mục
-  // thành phố); trong bảng HOẶC khongThu thì qua; thiếu khai thì đỏ.
-  // 2112-22: nguồn không phân được mã (không sNN, không có trong sổ) → in
-  // cảnh báo kèm số đếm rồi bỏ qua có tên (không tự ghi vào sổ nguồn).
+test("(1b) mọi thư mục nguồn có bản trong 30 ngày phải có khuôn trong bảng; dòng không thu chỉ miễn bản tới ngày cuối đã khai", { skip: skipKho || CA_KHO_SO }, () => {
+  // so theo TỪNG thư mục nguồn, không theo mã: một mã có thể vừa có thư mục đang thu, vừa có thư mục đã ngừng
   const cach30 = Date.now() - 30 * 24 * 3600 * 1000;
-  const nguon30 = new Set();
-  const khongTrongSo = new Set();
+  const khuyet = new Set(); const ngoaiSo = new Set();
   for (const thanh of docKho()) {
-    const d = join(KHO_MAY_THU, thanh);
     let ds = [];
-    try { ds = readdirSync(d); } catch { continue; }
+    try { ds = readdirSync(join(KHO_MAY_THU, thanh)); } catch { continue; }
     for (const t of ds) {
       const phan = t.split("__");
-      if (phan.length < 3 || phan[0] !== thanh) continue;
-      const tep = join(d, t, "manifest.json");
-      if (!existsSync(tep)) continue;
-      const m = JSON.parse(readFileSync(tep, "utf8"));
-      const ts = m.finishedAt ?? m.startedAt ?? "";
-      if (ts && Date.parse(ts) >= cach30) {
-        const ma = maCuaTen(phan[1]);
-        if (ma) nguon30.add(ma);
-        else khongTrongSo.add(phan[1]);
-      }
+      if (phan.length < 3 || phan[0] !== thanh || !existsSync(join(KHO_MAY_THU, thanh, t, "manifest.json"))) continue;
+      if (maCuaTen(phan[1]) in HOP_DONG.nguon) continue;
+      const m = docManifest(join(KHO_MAY_THU, thanh, t));
+      const moc = m.finishedAt ?? m.startedAt ?? "";
+      if (!moc || Date.parse(moc) < cach30) continue;
+      const dong = khongThuCua(phan[1], BANG_TEN);
+      if (dong && conMien(dong, moc)) continue;
+      const ma = dong?.ma ?? BANG_TEN.get(phan[1]);
+      if (ma) khuyet.add(ma); else ngoaiSo.add(phan[1]);
     }
   }
-  if (khongTrongSo.size)
-    console.warn(`  CẢNH BÁO: ${khongTrongSo.size} nguồn chưa có trong sổ nguồn (bỏ qua có tên, cần BÁO LL)`);
-  const khuyet = [];
-  for (const nguon of nguon30) {
-    const trongBang = nguon in HOP_DONG.nguon;
-    const trongKhongThu = Object.values(HOP_DONG.khongThu ?? {}).some((k) => k.ma === nguon);
-    if (!trongBang && !trongKhongThu)
-      khuyet.push(`${nguon}: không có trong bảng hợp đồng và cũng không có trong danh sách không thu`);
-  }
-  assert.deepEqual(khuyet, [], `nguồn thiếu khai báo: ${khuyet.join(" · ")}`);
+  assert.deepEqual([...khuyet].sort(), [], "nguồn đang có bản mới mà không có khuôn trong bảng");
+  assert.equal(ngoaiSo.size, 0, `${ngoaiSo.size} thư mục có bản mới mà chưa có trong sổ nguồn`);
 });
 
 // ---- (2) snapshot thật gần nhất mỗi nguồn qua bộ kiểm ----

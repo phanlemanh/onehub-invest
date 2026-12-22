@@ -7,8 +7,12 @@ pipeline (giai đoạn validate/ingest) chỉ nhận theo hợp đồng này.
 
 Khuôn manifest, khuôn bản ghi và mọi `schemaVersion` còn hợp lệ của từng nguồn đang thu nằm ở `contract/hop-dong.mjs`. Kiểm một
 snapshot, chỉ đọc: `node collector/contract/kiem.mjs <thư mục snapshot>` — thoát 0 khi ĐẠT hoặc BỎ QUA kèm lý do, 1 khi HỎNG kèm tên
-trường. Kiểm kho máy thu: `cd collector && npm run kiem-kho`. Kênh số người bán S06 (phiên bản 5) ghi kho riêng, cũng kiểm bằng lệnh này. Tăng `schemaVersion` hay thêm trường bắt buộc ở tệp này thì sửa
-`contract/hop-dong.mjs` trong cùng thay đổi. `RawItem.meta` là đối tượng, không bao giờ null; chỉ kênh số S06 được vắng `meta`.
+trường. Kiểm kho máy thu: `cd collector && npm run kiem-kho`. Kênh số người bán S06 (phiên bản 5) ghi kho riêng, cũng kiểm bằng lệnh này.
+
+Trường bắt buộc phải có mặt, đúng kiểu, và chỉ được null khi bảng `KIEU_TRUONG` cho phép (bảng đếm từ trọn kho 22/12/2026). Tăng
+`schemaVersion`, thêm trường bắt buộc hay cho một trường được null thì sửa `contract/hop-dong.mjs` trong cùng thay đổi. `RawItem.meta`
+không bao giờ null; chỉ kênh số S06 được vắng `meta`. Bản tải bù ảnh S03 (`coverage.loai = tai-bu-anh-2511`) có khuôn riêng, bản ghi không
+có `kind`. Nguồn đã ngừng thu nằm ở `khongThu` kèm ngày cuối: có bản mới hơn ngày ấy thì lệnh báo HỎNG tới khi khai khuôn.
 
 ## Raw snapshot layout (bất biến sau khi ghi)
 
