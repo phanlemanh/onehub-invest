@@ -5967,6 +5967,50 @@
     },
     {
       "dot": "sau-soat-nguon-2011",
+      "ma": "BT27",
+      "slug": "co-rut-nguon-kho-theo-kieu-lan-thu",
+      "nhom": "do-luong",
+      "phu": [
+        "BT27"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Thẻ nguồn kho S09 và S16 so co rút theo từng kiểu lần thu, mỗi kiểu với bảng nạp của nó, không so hai kiểu như cùng một kho",
+      "bat_khi": "Trên DB máy thu: hai lần thu khác kiểu của S09 hay S16 liền nhau thì cảnh báo co rút không bật khi không bảng nào mất dòng; cấy một lần thu cùng kiểu ít dòng hơn lần trước thì cảnh báo bật; đầu ra chỉ mang mã S0x",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-4 ở Cổng Bằng chứng NK2 (22/12): cảnh báo co rút của S09 và S16 có thể đỏ oan hoặc che co rút thật.",
+      "vung": [
+        "pipeline/lib/nguon-kho.mjs"
+      ]
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
+      "ma": "BT28",
+      "slug": "bao-cao-ngay-q1-khong-dem-nguon-kho",
+      "nhom": "do-luong",
+      "phu": [
+        "BT28"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Phép đo của báo cáo ngày khẳng định chỉ số Q1 (dòng kiểm dữ liệu đỏ 26 giờ) không đếm dòng kiểm nguồn kho, đo trên số gom ra chứ không đọc chữ trong mã",
+      "bat_khi": "Cấy một dòng kiểm nguồn kho đỏ vào dữ liệu thử thì Q1 của báo cáo ngày không đổi; cấy một dòng kiểm khác đỏ thì Q1 tăng một",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-12 ở Cổng Bằng chứng NK2 (22/12): báo cáo ngày đã thôi đếm nguồn kho đỏ vào Q1 mà không phép chấm nào của hồ sơ kiểm việc đó.",
+      "vung": [
+        "scripts/lib/bao-cao-ngay.mjs",
+        "scripts/bao-cao-ngay.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
       "ma": "CG19",
       "slug": "deals-cloud-tai-cham",
       "nhom": "ops-deals",
@@ -8836,6 +8880,26 @@
         "scripts/nhip-song-db.test.mjs",
         "scripts/ranh-gioi.test.mjs"
       ]
+    },
+    {
+      "ma": "HT75",
+      "slug": "ca-thu-s06-khong-truot-thoi-diem",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT75"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca thử S06 không trượt thời điểm: ca W8 của bộ thu số S06 chỉ gửi TERM sau khi bộ thu giả báo đã sẵn sàng nhận tín hiệu, nên CI không đỏ vì máy chạy chậm",
+      "bat_khi": "Bộ thu giả được làm chậm trước lúc gắn bộ bắt tín hiệu: bản cũ của ca W8 đỏ «143 !== 130», bản mới xanh; chạy riêng W8 20 lượt liền: 20 / 20 xanh; hai ca đối chứng của W8 vẫn đỏ đúng chỗ",
+      "vi_sao": "ci-test của main tại 376fa51c9 đỏ 21/12 vì W8 (scripts/thu-so-s06-run.test.mjs:382) nhận mã 143 thay vì 130; PR gộp ở commit ấy không chạm scripts/ và main ngay trước đó xanh. GS cấp mã 21/12.",
+      "vung": [
+        "scripts/thu-so-s06-run.test.mjs"
+      ],
+      "ghi_chu": "Chưa mở vòng. Tệp ca thử nằm trong paths của một eval ở hồ sơ đã ký s06-dung-som: sửa nó thì phải ghim lại hồ sơ ấy trong cùng PR. Không sửa wrapper scripts/thu-so-s06-run.sh. Nguyên nhân suy từ mã ca và thời lượng 112 ms, chưa tái hiện."
     },
     {
       "ma": "HT74",

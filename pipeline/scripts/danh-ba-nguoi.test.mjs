@@ -8,7 +8,9 @@ import {
   moiKhoaNguoi, rutDinhDanh,
 } from "../lib/danh-ba-nguoi.mjs";
 
-const BON_BANG = ["parties", "registry_aliases", "registry_events", "party_roles"];
+// Bảng danh bạ chỉ ở máy thu. Từ NG5 (danh-ba-nguoi-len-cloud, hợp đồng Mạnh ký) parties và party_roles lên cloud;
+// rào vế (a) của AC-9 thu hẹp về hai bảng còn local theo phán GS (sửa phạm vi test của hồ sơ đã ký ho-nguoi-theo-nguon).
+const BANG_CHI_LOCAL = ["registry_aliases", "registry_events"];
 
 /** Khoá giả tất định để so người: pty_T0001, … */
 function khoaGia() {
@@ -106,9 +108,10 @@ test("AC-5 chiều đỏ: luật theo lối khác của Hỏi-4 (gắn SĐT vào
 // ---- AC-9: chỉ local, không suy, không tầng A ----
 
 test("AC-9 chỉ local, không suy, không tầng A", () => {
-  const giao = (ds) => ds.filter((t) => BON_BANG.includes(t));
-  assert.deepEqual(giao(FILL), [], "AC-9 sync-cloud đẩy bảng danh bạ");
-  assert.deepEqual(giao(["sale_offers", "parties"]), ["parties"], "chiều đỏ: danh sách mẫu có parties");
+  const giao = (ds) => ds.filter((t) => BANG_CHI_LOCAL.includes(t));
+  assert.deepEqual(giao(FILL), [], "AC-9 sync-cloud đẩy bảng danh bạ chỉ ở máy thu");
+  assert.deepEqual(giao(["sale_offers", "registry_aliases"]), ["registry_aliases"], "chiều đỏ: danh sách mẫu có registry_aliases");
+  assert.deepEqual(giao(["parties", "registry_events"]), ["registry_events"], "chiều đỏ: danh sách mẫu có registry_events");
   assert.deepEqual(VAI_GHI, ["nguoi_dang"]);
   const { kq } = maTranAC5(giaiNguoi);
   const ppSinh = [...new Set(kq.vai.map((v) => v.method))];
