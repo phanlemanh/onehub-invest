@@ -5,7 +5,7 @@ slug: chuan-hoa-thuoc-tinh-can
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-chuan-hoa-thuoc-tinh-can-design.md
