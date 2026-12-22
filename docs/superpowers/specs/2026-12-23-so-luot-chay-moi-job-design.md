@@ -1,7 +1,7 @@
 # BT6 sổ lượt chạy mọi job — nháp thiết kế
 
-Trạng thái: NHÁP cho giám sát đọc, chưa có hợp đồng, chưa qua Cổng Phạm vi. Dựng trên BT5 (`docs/superpowers/specs/2026-12-21-so-luot-chay-s06-design.md`,
-migration 178). Số đếm: đọc launchd và log thật trên máy thu, khoảng 04:00 ngày 23/12/2026, chỉ đọc, không chạm DB.
+Trạng thái: nháp, giám sát đã đồng ý hướng (23/12, 04:00), chưa qua Cổng Phạm vi. Dựng trên BT5 (`docs/superpowers/specs/2026-12-21-so-luot-chay-s06-design.md`,
+migration 178). Số đếm: đọc launchd và log thật trên máy thu, khoảng 04:00 ngày 23/12/2026, chỉ đọc, không chạm DB. Bốn log gom ra 3.752 lượt.
 
 ## 1. Việc này làm ra cái gì
 
@@ -14,9 +14,10 @@ mọi lịch chưa in dòng ấy. Dùng lại bảng, view và bộ nạp của 
 |---|---|---|---|
 | Đã có sổ | 1 | S06 hằng ngày | giữ |
 | In `JOB STEP`, chưa khai | 5 | `cloud-sync` · `s03-nap-15phut` · `zalo-import` · S05 hằng ngày · `so-luot-chay` | khai vào `job.mjs` |
-| Làn thu, chưa in | 9 | S02 hằng ngày · S06 thu đuôi · S06 thu số · S08, S09, S10, S16 hằng tuần · thu hằng tuần · đo chỉ tiêu thu | liệt tên, lý do, làn sửa: ZCode |
-| Vận hành trong kho, chưa in | 7 | cảnh báo · colima tự lên · áp lệnh Ops · smoke · nhịp tim S03 · canh gateway S03 · collector API | liệt tên; collector API chạy liên tục nên không có «lượt» |
-| Tệp chạy nằm ngoài kho, chưa in | 3 | ba lịch sao lưu SSD | liệt tên |
+| ZCode, theo lịch, chưa in | 11 | S02 hằng ngày · thu hằng tuần · smoke · S06 thu đuôi · S08 hằng tuần · S06 thu số, S09, S10, S16 (bốn tệp bọc nằm ngoài kho) · nhịp tim S03 · canh gateway S03 | liệt tên, lý do; lời giao ở §6 |
+| ZCode, chạy liên tục | 1 | collector API | liệt tên; không có «lượt» |
+| Làn Claude, chưa in | 4 | đẩy cảnh báo · tự lên DB · áp lệnh Ops · đo chỉ tiêu thu (tệp ở thư mục không commit) | liệt tên; không bọc ở vòng này, xem §4 |
+| Sao lưu, chưa in | 3 | ba lịch sao lưu ra SSD (tệp nằm ngoài kho) | liệt tên; chưa rõ làn |
 
 Lịch mang tên nguồn thật chỉ ghi bằng mã `S0x` trong kho này; khớp với nhãn thật trên máy bằng băm.
 
@@ -26,7 +27,7 @@ Lịch mang tên nguồn thật chỉ ghi bằng mã `S0x` trong kho này; khớ
 
 | Log | Dòng | Bước hỏng có thật | Hình dạng phải xử |
 |---|---|---|---|
-| `cloud-sync` | 17.090 | có, ví dụ `sync-cloud` 200 lần | đủ 11 bước ở 1.553 trên 1.556 lượt; mã cho phép lượt chỉ chạy một bước khi dấu bước phụ còn mới, log chưa có lượt xanh nào như vậy |
+| `cloud-sync` | 17.090 | có, ví dụ `sync-cloud` 200 lần | 1.553 trên 1.555 lượt đủ 11 bước, hai lượt còn lại chết giữa chừng. Tệp bọc còn cho hai dạng tốt chưa từng xảy ra: chỉ `sync-cloud` (dấu bước phụ còn mới), và bốn bước đầu (bảy bước đo đã có tác vụ riêng) |
 | `s03-nap-15phut` | 11.853 | có, 87 dòng | chuỗi từng có 5 bước, nay 6 (thêm `phuong-tu-du-an`) |
 | `zalo-import` | 272 | có, 6 dòng | như trên, thêm hai bước cuối; lồng hai dòng của job con `doc-gop-hang-ngay` |
 | S05 hằng ngày | 325 | có, 1 dòng | 80 trên 142 lượt chỉ có bước thu, vì chết ở chỗ chờ khoá nạp |
@@ -36,27 +37,40 @@ Ba điều rút ra:
 
 1. **Luật «đủ bước» của BT5 đúng với S05, giữ nguyên.** 80 lượt chỉ có bước thu đều là lượt chết thật: tệp bọc chờ khoá nạp quá 5 phút rồi
    thoát 1, bước đổi dữ liệu không chạy. `incomplete` là câu trả lời đúng. Lượt chết ở đoạn không in `JOB STEP` nên sổ không nêu được lý do.
-2. **Chuỗi bước đổi theo thời gian.** Lượt S03 cũ đủ 5 trên 5 bước không được thành thiếu bước vì nay chuỗi có 6.
+2. **Chuỗi bước đổi theo thời gian.** Lượt S03 cũ đủ 5 trên 5 bước không được thành thiếu bước vì nay chuỗi có 6. Bước thứ sáu thêm ngày 21/11, còn dòng
+   ghim có giờ từ 22/12, nên chuỗi cũ chỉ áp cho dòng không có giờ. Lượt mới mà thiếu bước ấy vẫn là `incomplete`.
 3. **Hai lịch S03 cùng in tên job `zalo-import-daily`.** Dòng không trùng nhau (ô `nhanh` khác nhau, đo: 0 dòng chung), nhưng BT5 gom lượt theo
    tên job, nên nạp hai log xen kẽ sẽ trộn lượt. Sổ cần phân biệt theo lịch.
 
 Đã đo và loại: đọc cả bốn log mất 0,14 giây, nên đọc trọn tệp mỗi 15 phút vẫn ổn.
 
-## 4. Hướng đề xuất
+## 4. Thiết kế
 
-- `job.mjs` khai theo LỊCH: nhãn lịch, tên job trong log, tệp log, chuỗi bước hiện hành, các chuỗi cũ; riêng `cloud-sync` thêm dạng một bước khi bước phụ còn mới.
-- Một danh sách `CHUA_IN` cho 19 lịch còn lại: mã, lý do, làn phải sửa.
-- Lệnh `nap.mjs --phu` so launchd thật với hai danh sách; lịch lạ thì đỏ và gọi tên. In hai số tách nhau: phần trăm lượt tra được của job
-  có in giờ, và số lịch chưa đo. Không gộp thành một con số 100%.
-- Không sửa tệp bọc nào của làn thu. Cần thì ghi lời giao để LL chuyển.
+- **Khai báo theo lịch** (`job.mjs`): mã lịch, tên trong dòng ghim, mã nguồn, tệp log, chuỗi bước nay, chuỗi cũ (chỉ cho dòng không giờ), các
+  dạng ngắn hợp lệ. Sáu lịch cho bảy mục, vì log `zalo-import` chứa thêm `doc-gop-hang-ngay`.
+- **Migration 182** (số do giám sát cấp): hai bảng của BT5 thêm cột `schedule`; dòng cũ nhận lịch S06; khoá chống trùng thành
+  (`schedule`, `job`, `line_hash`, `repeat_no`). Bảng bước thêm `ends_run`: bộ nạp đánh dấu bước mà tại đó dãy bước của lượt đúng bằng một
+  dạng hợp lệ. View `job_runs` thêm `schedule`, gom theo lịch, và coi lượt là `ok` khi không bước nào hỏng và bước cuối có `ends_run`. Dòng
+  cũ để trống ô ấy và giữ luật đếm bước của BT5.
+- **Đọc trọn log mỗi lượt, không nhớ vị trí.** Giám sát đề nghị nạp từ vị trí cũ; số đo cho thấy chưa cần: log lớn nhất 46 MB đọc và tách
+  dòng hết 0,07 giây. Nhớ vị trí thêm một trạng thái phải đúng khi log bị cắt hay thay. Trần 5 giây của AC-6 là chỗ biết khi nào phải đổi.
+- **Lệnh `--phu`** so lịch đang cài với hai danh sách `JOBS` và `CHUA_IN` (19 lịch: lý do, làn phải sửa). In riêng ba số: lịch có sổ, lịch chưa
+  đo, lịch chạy liên tục. Lịch lạ hoặc lịch khai mà không còn cài thì đỏ. Nhãn mang tên thật của nguồn nằm trong kho ở dạng băm.
+- **Số thứ nhất của ADR-0020**: `scripts/ranh-gioi/luat.json` khai tên bảng sổ. Thước ấy không nối DB, nên nó đổi từ «0%, chưa có sổ» sang «có
+  sổ, cần DB máy thu»; phần trăm thật do `nap.mjs --kiem` in trên máy thu.
+- **Không bọc thêm tác vụ nào ở vòng này.** Bốn lịch của làn Claude nằm ở bốn tệp, mỗi tệp vướng một việc riêng: đẩy cảnh báo đang do HT82 sửa,
+  tác vụ áp lệnh Ops chạy mỗi phút (1.440 dòng mỗi ngày), tác vụ tự lên DB chạy lúc DB chưa có, tệp đo chỉ tiêu thu không nằm trong kho.
+
+**Giới hạn đã biết.** Lượt `cloud-sync` chết đúng giữa bước thứ tư và thứ năm trông giống dạng bốn bước hợp lệ; khoảng ấy chỉ có vài lệnh `date`.
 
 ## 5. «Chạy xong, không có dữ liệu mới» (giám sát đề nghị đưa vào)
 
-Khuyến nghị tách thành hàng riêng. Dòng `JOB STEP` không mang số dòng thu được; thông tin ấy nằm ở `manifest.json` của bản thu, và lịch S16
+Đề nghị tách thành hàng riêng; ghi ở Out of scope của hợp đồng, chờ người duyệt ở Cổng Phạm vi. Dòng `JOB STEP` không mang số dòng thu được; thông tin ấy nằm ở `manifest.json` của bản thu, và lịch S16
 không in `JOB STEP`. Đưa vào đây là thêm một bộ đọc thứ hai. Ba kết quả hàng ấy phải tách: hàng đợi rỗng · thử mà hỏng hết · mất phiên
 hay bị chặn. Lượt S16 ngày 06/12 và 22/12 là loại thứ hai (0 thu, 4 hỏng, mã thoát 0), nên không được làm nguồn trông tươi.
 
-## 6. Còn phải làm trước khi có hợp đồng
+## 6. Lời giao cho làn thu (soạn sẵn để LL chuyển sau khi vòng này gộp)
 
-- Quyết cách phân biệt lịch trong sổ: thêm cột bằng migration mới, hay ghi tên lịch vào ô `job`. Lối đầu đổi hạng thành T3 như BT5.
-- Tra tri thức của kho, đường nền, quét hình thái tiêu chí.
+Mười một lịch của ZCode ở §2 chưa in dòng `JOB STEP`. Đề nghị ZCode bọc các bước của từng tệp bằng `job_run` hoặc `job_step` trong
+`scripts/lib/job-step.sh`, giữ nguyên thứ tự và mã thoát, rồi báo chuỗi bước để làn Claude khai vào `job.mjs`. Bốn tệp bọc nằm ngoài kho phải đưa vào
+kho trước. Kiểm: sau một lượt thật, `nap.mjs --phu` hết liệt lịch ấy ở nhóm chưa đo.
