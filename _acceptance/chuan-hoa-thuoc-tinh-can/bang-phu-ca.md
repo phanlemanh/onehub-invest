@@ -101,3 +101,31 @@ không mất ô nào, vì cả 1.200 ô ở năm dự án đã nối đều so �
 | 80%, 0,5 m² | 1.445 | 4.202 |
 | 90%, lệch tới 0,1 m² | 1.115 | 2.015 |
 | 90%, lệch tới 1 m² | 1.200 | 4.115 |
+
+## 6. Đếm lại trên DB máy thu (22/12/2026, 16:04–16:06 giờ VN, chỉ đọc)
+
+Lệnh: `probes/dem-doc-lap.sql` (SQL viết riêng, không gọi thư viện của hàng), cùng ngưỡng 90%, 30 căn, 0,5 m². Các bảng ở trên tính từ tệp và giả định dự án S10
+đã nối vào danh bạ. Trên DB thì chưa: cả 120 mã dự án S10 đều «chưa nối».
+
+| Trường hợp | Ô bù được (căn đã có) | Ô chờ căn, nhóm đạt |
+|---|---:|---:|
+| Tệp đã thu (§2) | 1.200 | — |
+| **DB, chỉ liên kết dự án đang có hiệu lực** | **723** | 7 |
+| DB, giả sử nối thêm S10 ở Ocean Park 1, 2, 3 | 748 | 470 |
+
+723 ô gồm, đều từ S08: Grand Park phòng ngủ 497, hướng 26; Ocean Park 1 phòng ngủ 30; Ocean Park 2 sàn 85, đất 85. Loại nhà, tim tường và WC là 0.
+
+Vì sao hụt 477 ô: ở Ocean Park 3, 477 ô của tệp (hướng 299, loại nhà 174, đất 4) thì 470 ô rơi vào mã S16 chưa có căn trong danh bạ, 7 ô còn lại chờ nối S10.
+
+| Dự án | Mã S16 | Đã có căn | Chưa có căn | Mơ hồ toà |
+|---|---:|---:|---:|---:|
+| Grand Park | 38.063 | 37.999 | 64 | 0 |
+| Ocean Park 1 | 35.022 | 34.201 | 821 | 0 |
+| Smart City | 22.120 | 22.119 | 0 | 1 |
+| Ocean Park 2 | 12.600 | 12.413 | 178 | 9 |
+| Ocean Park 3 | 6.053 | 4.599 | 1.426 | 28 |
+| Chín dự án chưa nối | 33.408 | 0 | 32.567 | 841 |
+
+- Liên kết dự án S08 nằm ở hai bảng bù nhau: `s08_project_links` (Ocean Park 1, Grand Park) và `project_links` (Ocean Park 2, 3 và dự án khác). Lệnh phải đọc cả hai.
+- Ô đang trống ở căn đã có tại Grand Park: WC 37.563, hướng 9.683, phòng ngủ 2.023. Đây là chỗ S17 đã thu bù được (hàng DA78).
+- Phát biểu thuộc tính căn đang sống chỉ có của S16: 441.193 dòng, 84.822 căn.
