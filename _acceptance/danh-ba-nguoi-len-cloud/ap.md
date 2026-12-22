@@ -62,6 +62,9 @@ số thứ tư = 0. Đừng so với bảng ở bước 4: bảng ấy đếm m�
 
 ## Bước 2 — Cloud: DDL sáu bảng (lời riêng của Mạnh)
 
+> **Sửa 23/12:** không dùng lệnh `node -e` và `--kiem-anon` dưới đây. Dùng `ap-cloud.mjs` theo bảng ở `xin-loi-cloud.md`, mục «Đổi so với bản 22/12»: lệnh ấy
+> không nạp `sync-cloud.mjs`, và để cột của `sale_offers` sang bước 4.
+
 **Lệnh áp** — tệp `docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql` (`DDL_NGUOI`) qua Management API, khoá ở
 `~/.oneinvest/cloud.env`, không in khoá:
 

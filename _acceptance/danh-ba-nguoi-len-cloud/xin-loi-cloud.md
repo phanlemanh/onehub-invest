@@ -1,17 +1,19 @@
 # Tờ xin lời riêng: NG5 danh bạ Người lên cloud, phần chạm cloud
 
-**Trạng thái: soạn sẵn 21/12, CHƯA trình, CHƯA chạy lệnh nào.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
-`ap.md`, bước 2, 3, 4; tờ này không chép lại để hai chỗ không lệch nhau.
+**Trạng thái: soạn sẵn 21/12, cập nhật 23/12 01:20 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
+`ap.md`, bước 2, 3, 4, trừ các chỗ đổi ở mục «Đổi so với bản 22/12».
 
 ## Chỉ trình khi đủ các điều này
 
-- [ ] NG5 đã vào `main` và checkout chính trên máy thu đã kéo về.
-- [ ] Bước 1 của `ap.md` (migration 177 trên DB máy thu) đã áp và kiểm khớp.
-- [ ] HT69 chặn tin ảnh lên cloud (PR https://github.com/phanlemanh/onehub-invest/pull/821) đã vào `main` và một lượt đồng bộ sau đó đã xong. HT69 cùng
+- [x] NG5 đã vào `main` và checkout chính trên máy thu đã kéo về.
+- [x] Bước 1 của `ap.md` (migration 177 trên DB máy thu) đã áp và kiểm khớp.
+- [x] HT69 chặn tin ảnh lên cloud (PR https://github.com/phanlemanh/onehub-invest/pull/821) đã vào `main` và một lượt đồng bộ sau đó đã xong. HT69 cùng
       sửa `pipeline/sync-cloud.mjs`, nên lượt đẩy đầu xếp sau nó (giám sát, 21/12).
 - [ ] Chạy khô lại trên `main` lúc đó, bản chép DB máy thu mới (lệnh `--kho` ở `ap.md` bước 4). Điền số mới vào bảng dưới.
-- [ ] Đọc chỗ trống gói Supabase. Cỡ dự kiến lớn hơn nửa chỗ trống thì dừng.
-- [ ] Đo lại thời lượng 100 lượt đồng bộ gần nhất, gồm các lượt sau DO2 và HT69 (mục «Rủi ro thời gian»). Phần tính vào trần, lượt dài nhất
+- [x] Đọc chỗ trống gói Supabase. Cỡ dự kiến lớn hơn nửa chỗ trống thì dừng. Đọc 22/12 06:02Z: đĩa cấp cho dự án 8 GB, đang dùng 5,05 GB, còn
+      trống 3,36 GB; riêng DB 1,60 GB. Cỡ dự kiến 140 MB, bằng khoảng 4 % chỗ trống, dưới ngưỡng dừng (nửa chỗ trống là 1,68 GB). Đọc lại
+      ngay trước khi áp nếu đã qua hơn một ngày.
+- [x] (đo xong 23/12) Đo lại thời lượng 100 lượt đồng bộ gần nhất, gồm các lượt sau DO2 và HT69 (mục «Rủi ro thời gian»). Phần tính vào trần, lượt dài nhất
       nhân 1,252 mà trên 1.350 giây thì báo giám sát trước khi trình.
 - [ ] Lượt đẩy đầu có giờ ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
 
@@ -19,9 +21,9 @@
 
 | Lời | Việc | Tác động |
 |---|---|---|
-| 1 | Tạo sáu bảng Người trên cloud, thêm một cột vào `sale_offers`, thêm nhãn tra cứu | Bảng rỗng, khách và người dùng đăng nhập không đọc được |
+| 1 | Tạo sáu bảng Người trên cloud, thêm nhãn tra cứu | Bảng rỗng, khách không đọc được; trang `/ops/people` trên cloud đổi thành danh sách 0 người |
 | 2 | Cấp quyền đọc, chèn, xoá trên sáu bảng cho role đồng bộ `sync_swap` | Không có quyền sửa; không role nào khác đổi |
-| 3 | Bật công tắc `cloud-sync:danh-ba-nguoi` | Lượt đồng bộ kế tự đẩy dữ liệu: đây chính là lượt đẩy đầu |
+| 3 | Thêm cột mã tin gốc vào `sale_offers`, bật công tắc `cloud-sync:danh-ba-nguoi` | Lượt đồng bộ kế tự đẩy dữ liệu: đây chính là lượt đẩy đầu |
 
 Lời 1 và 2 có thể cho cùng lúc. Lời 3 nên cho riêng, sau khi đã kiểm xong lời 1 và 2.
 
@@ -52,34 +54,41 @@ Lời 1 và 2 có thể cho cùng lúc. Lời 3 nên cho riêng, sau khi đã ki
 Tên nguồn thật 0, cột cấm 0, dòng còn mã tin ảnh 0. Cỡ này đo trên bảng mới nạp; mỗi lượt đồng bộ trọn xoá rồi chèn lại, nên cỡ thật giữa
 hai lần dọn có thể lớn hơn. Đo lại sau hai lượt đầu.
 
-## Rủi ro thời gian của lời 3 (giám sát chọn 21/12: đẩy như hiện nay, có ngưỡng dừng)
+## Đổi so với bản 22/12 (soát 23/12 01:10 giờ VN)
 
-**Trần nào bọc bước nào** (đọc `pipeline/sync-cloud.mjs` hàm `syncOnce` và `scripts/cloud-sync.sh`):
+1. **Lệnh áp mới, không nạp `sync-cloud.mjs`:** `node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs`. Lệnh cũ ở `ap.md` bước 2 là `node -e 'import(...)'`, đúng
+   kiểu đã khởi nhầm lượt đồng bộ thật lúc 17:08 ngày 22/12. Không dùng lệnh cũ, và không dùng `sync-cloud.mjs --kiem-anon` để kiểm: phần `kiem-bang` đã kiểm quyền
+   của khách trên sáu bảng.
+2. **Cột `sale_offers.originating_system_key` chuyển sang lời 3.** Cột này đã nằm trong danh sách được phép lên cloud, nay không gửi chỉ vì cloud chưa có
+   cột (nhật ký in một dòng mỗi lượt). Tạo cột là lượt đồng bộ kế tự gửi mã tin gốc của khoảng 240 nghìn tin, dù công tắc vẫn tắt.
+3. **Có bảng rỗng là trang cloud đổi ngay.** `/ops/people` hiện «Chỉ ở máy thu» khi cloud không có bảng `parties`. Có bảng rỗng thì trang hiện danh sách
+   0 người; các bộ lọc theo khu, dự án đọc cột ở mục 2 nên báo lỗi. Vì vậy ba lời nên áp liền nhau trong một buổi.
 
-| Trần | Bọc | Không bọc |
-|---|---|---|
-| 1.500 giây, lượt trọn (`CLOUD_SYNC_TRAN_TRON_GIAY`) | Riêng `sync-cloud`, từ đầu lượt tới lúc tráo xong: catalog, gate-pre, read, so, che, scan, stage, swap | `so-ghi`, `gate` sau tráo; mọi bước khác của tác vụ |
-| 300 giây | Riêng pha tráo (swap), và không quá phần còn lại của trần 1.500 | |
-| 45 giây | Riêng bước soát sau tráo (gate). Quá trần này thì lượt báo đỏ nhưng dữ liệu ĐÃ lên cloud | |
-| Không có trần | Cả tác vụ `cloud-sync.sh`: `refresh-data-flow`, `push-ops-facts`, các bước đo, gồm `do-hang-ngay` của DO2 | |
+Thứ tự áp trong buổi ấy, mỗi bước kiểm xong mới sang bước kế:
 
-`do-hang-ngay` chậm thêm vì DO2 (106 và 79 giây ở hai lượt cuối, trước đó giữa 40) không ăn vào trần 1.500; nó chỉ làm cả tác vụ dài hơn.
+| Bước | Lệnh (`ap-cloud.mjs`) | Kiểm sau | Lùi |
+|---|---|---|---|
+| Trước | `--chay truoc` | 0 bảng, 0 cột, 0 quyền, có role; ghi lại danh sách nhãn | |
+| Lời 1 | `--chay bang --loi "…"` | `--chay kiem-bang`: 6 bảng, 69 cột, 0 dòng, 0 quyền khách, 24 nhãn, 0 cột tin | `--chay lui-bang --loi "…"` (từ chối khi bảng đã có dòng; nhãn để lại) |
+| Lời 2 | `--chay quyen --loi "…"` | `--chay kiem-quyen`: 18 quyền, 0 quyền thừa, 6 bảng | `--chay lui-quyen --loi "…"` |
+| Lời 3 | `--chay cot --loi "…"`, rồi bật công tắc theo `ap.md` bước 4 | `--chay kiem-cot`: 1; rồi các phép kiểm của `ap.md` bước 4 | Tắt công tắc; `--chay lui-cot --loi "…"` |
 
-**Dư địa** (100 lượt trọn, 19/12 10:35Z tới 21/12 16:46Z; đo được, trừ hai cột «với NG5» là ước theo số dòng, nhân 1,252):
+Chạy thử 23/12 trên một Postgres 17 tạm, có quyền mặc định mở cho khách như Supabase: áp hai lần, kiểm và lùi ra đúng các số trên. Chưa gọi cloud lần nào.
 
-| Giây | Giữa | p90 | Dài nhất | Với NG5: giữa | Với NG5: dài nhất |
-|---|---:|---:|---:|---:|---:|
-| Phần tính vào trần 1.500 | 772 | 868 | 1.075 | 962 | 1.343 |
-| Pha tráo (trần 300) | 174 | 179 | 183 | 218 | 229 |
-| `tổng` in trong nhật ký | 820 | 918 | 1.129 | 1.012 | 1.397 |
-| Cả tác vụ `cloud-sync.sh` | 979 | 1.097 | 1.459 | chưa ước | chưa ước |
+## Rủi ro thời gian, đo lại 23/12
 
-- Còn dư địa: lượt giữa còn khoảng 540 giây, lượt chậm nhất còn khoảng 157 giây. Trong 100 lượt, nhân 1,252 thì 0 lượt vượt trần.
-- Năm lượt chậm nhất đều trên 1.000 giây và đều rơi vào 21/12. Nguyên nhân chưa tìm; không có số đo tải máy đi kèm.
-- Ước này coi mọi dòng nặng như nhau, chưa có số đo thật. Nó chưa tính bước soát sau tráo: bước ấy có trần 45 giây riêng, nay dài nhất 37 giây;
-  NG5 gộp câu hỏi (đo một lần 8,3 giây khi cloud chưa có sáu bảng), chưa đo khi sáu bảng có dữ liệu.
-- Nhịp hai lượt hiện nay giữa 31 phút, dài nhất 48. Tác vụ dài thêm thì nhịp có thể giãn thêm; chưa ước được bao nhiêu.
-- Quá trần thì giao dịch tráo lùi trọn: cloud giữ dữ liệu cũ, mọi bảng trên cloud chậm một nhịp.
+Nhật ký 763 lượt trọn, không chạm DB. Thay bảng «Dư địa» của bản 22/12.
+
+| Giây, phần tính vào trần 1.500 | Lượt giữa | Lượt chậm nhất | Ngưỡng dừng |
+|---|---:|---:|---:|
+| Hiện nay (100 lượt) | 781 | 1.075 | 1.350 |
+| Với NG5, cộng theo giá đo được | khoảng 950 | khoảng 1.260–1.310 | 1.350 |
+| Với NG5, nhân 1,252 (cận trên) | khoảng 980 | 1.346 | 1.350 |
+
+- Giá đo được: 25,4 giây mỗi 100 nghìn dòng, từ lần hai bảng danh bạ lên cloud 19/12 (thêm 736.801 dòng). NG5 lấy tròn 600 nghìn dòng.
+- Bốn lượt sau HT69: 759–795 giây, không đổi thấy được.
+- Giám sát phán 23/12: chưa đủ dư để bật. HT85 đồng bộ bỏ qua bảng không đổi làm trước lời 3.
+- Chưa chạy khô lại số dòng NG5; làm sau khi HT85 tách hằng dùng chung khỏi `sync-cloud.mjs`.
 
 **Ngưỡng dừng:** sau lượt đẩy đầu và hai lượt kế, đọc dòng `sync xong` trong `cloud-sync.log`. Cộng catalog, gate-pre, read, so, che, scan,
 stage, swap (đúng phần trần 1.500 bọc). Tổng ấy trên **1.350 giây**, hoặc swap trên **270 giây**, hoặc gate trên **40 giây** thì tắt công tắc và
