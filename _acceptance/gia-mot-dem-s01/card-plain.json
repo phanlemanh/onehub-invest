@@ -1,0 +1,103 @@
+{
+ "feature_plain": "Sửa giá một đêm của căn thuê ngắn hạn S01 cho đúng. Trước đây hệ thống lấy tổng tiền nhiều đêm làm giá một đêm: 734 trên 1.001 căn có giá đang mang tổng của 2 đêm. Vì vậy ADR giảm khoảng một phần ba (Hà Nội 34%, TP.HCM 37%, Hải Phòng 24%) là sửa cho đúng, không phải thị trường giảm. ADR trước → sau: Hà Nội 2.021.469 → 1.338.530 đ; TP.HCM 3.561.195 → 2.237.362 đ; Hải Phòng 1.475.518 → 1.120.176 đ. RevPAR trước → sau: Hà Nội 314.512 → 208.256 đ; TP.HCM 692.102 → 434.821 đ; Hải Phòng 177.871 → 135.035 đ. Chạy thử lại lúc 18:13 tối 22/12 trên bản chép mới của máy thu: sáu số trên khớp từng đồng. Cần anh cho hai lời: ký bằng chứng, và lời áp. Lời áp phủ việc ghi giá mới lên DB máy thu; số mới rồi tự lên cloud, cổng Invest và API ở lượt đồng bộ kế, khoảng 15 phút. Lệnh áp ghi tất cả trong một lần: hỏng giữa chừng hay lệch số chạy thử thì không ghi gì. Muốn lùi sau khi áp thì cần lời riêng của anh, vì cloud cũng đổi theo. Trong danh sách ngoài hợp đồng, Ngoài-3 tới Ngoài-6 là mục của lượt chấm trước và đã sửa. Chữ «máy đã đi tiếp» ở cuối thẻ là chữ mẫu, không thay hai lời trên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ lấy tổng tiền sau giảm giá chia cho đúng số đêm trang nguồn in (Hỏi-1)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ đọc được bản thu kiểu mới (phiên bản 17), nơi giá nằm ở khối đặt phòng, kịp cho lượt thu Chủ nhật 27/12."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ đặt lại một lần giá các đêm đang mang tổng cũ, rồi tính lại ADR, RevPAR, doanh thu. Về sau giá căn đổi không làm đổi số của tháng đã qua."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chạy thử trọn trên bản chép dữ liệu thật: không căn nào còn mang tổng, ngoài giá thì không thông tin nào của căn đổi."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ kiểm số mới tới đúng trang thị trường, trang căn và API."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có đường lùi đã chạy thử: lùi xong mọi số về đúng như trước khi áp. Áp xong thì kiểm cả trên cổng công khai."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG đoán khi trang không nói rõ bao nhiêu đêm: để trống giá và cảnh báo. Căn đang có giá mà lần thu mới không có thì cũng cảnh báo."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không giữ giá cũ khi lần thu sau trống giá, không làm mới giá đã cũ. Đó là hàng BT26."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa phía thu. Phiên thu S01 đang làm phần ấy."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không lọc giá treo bất thường. Một căn Hà Nội để giá 20,1 triệu một đêm vẫn kéo ADR lên khoảng 187 nghìn."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi chữ hay bố cục trên cổng Invest, không thêm ghi chú «số đã sửa» (Hỏi-2)."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không ghi gì lên máy thu hay cloud, và không gộp, khi anh chưa cho lời áp. Em xin lời ấy ở Cổng Bằng chứng (Hỏi-2)."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Chưa cho đêm sắp tới theo giá mới của căn. Giữ như hôm nay, để BT26 quyết."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Nhãn số đêm trên 1.211 căn đang rao: 267 căn cho 1 đêm, 734 căn cho 2 đêm, 210 căn không có giá. Chưa gặp nhãn nào khác, vẫn thử thêm 3 đêm, 7 đêm và nhãn lạ."
+  },
+  {
+   "i": 1,
+   "p": "Căn đang giảm giá và không giảm, có và không có đơn giá in sẵn: đủ chín kiểu gặp trong dữ liệu thật."
+  },
+  {
+   "i": 2,
+   "p": "Ba chỗ trang có thể in giá. Kiểu mới chưa có bản thu nào trong kho nên thử bằng mẫu lấy từ một phản hồi thật ngày 21/12."
+  },
+  {
+   "i": 3,
+   "p": "Mọi nơi mang giá: căn, đêm, chỉ số phường và thị trường, trang Invest, API."
+  },
+  {
+   "i": 4,
+   "p": "Ba nhóm bản thu: Hà Nội, TP.HCM và nhóm chung cả nước. Lượt tuần chỉ chạy Hà Nội, nên lúc áp phải chạy đủ ba."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp tự quyết cho giá mới ghi đè cả đêm đã qua, làm số tháng cũ trên cổng đổi theo mỗi lần chủ nhà đổi giá. Đã bỏ: chỉ sửa một lần lúc áp."
+  },
+  {
+   "i": 1,
+   "p": "Gộp xong thì lượt thu tuần tự đổi một phần số dù anh chưa cho lời. Đã đưa vào Hỏi-2: chỉ gộp khi anh đã cho lời áp, và áp ngay trong buổi ấy."
+  },
+  {
+   "i": 2,
+   "p": "Căn đang có giá có thể mất giá mà không ai biết, nếu trang thu lại không có giá. Đã thêm cảnh báo và bước đọc thử bản thu mới trước Chủ nhật. Việc giữ giá cũ vẫn để BT26."
+  },
+  {
+   "i": 3,
+   "p": "Chưa có bước kiểm số trên cổng công khai. Đã thêm vào hồ sơ áp; bước này chỉ làm được sau khi áp."
+  },
+  {
+   "i": 4,
+   "p": "Phép đo có thể báo đạt dù bỏ trống 100 căn. Đã siết: căn nào trang có giá thì kho phải có giá."
+  }
+ ]
+}

@@ -51,6 +51,10 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs (DA15) đọc hồ sơ: trích DD 2.1, tờ áp, lùi.
   "_acceptance/kho-thuoc-tinh-du-an/**",
+  // HT69 mang hộ: test của BT5 (sổ lượt chạy S06) và GT6 (đổi giá cùng căn) đọc ba tệp này; hai hàng ấy không được đổi scripts/ hoặc đã chấm xong.
+  "_acceptance/so-luot-chay-s06/ap-may-thu.md",
+  "_acceptance/so-luot-chay-s06/contract.md",
+  "_acceptance/doi-gia-cung-can/discovery/dd-2.1-trich.json",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
@@ -84,6 +88,8 @@ const LOI_PIPELINE = [
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
   // pipeline/do-mot-can-nha.test.mjs (DO2) nạp bộ dựng dữ liệu bịa và chạy câu đo đường đo của hồ sơ.
   "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
+  // pipeline/scripts/s01-gia.test.mjs, s01-gia.itest.mjs (HT76) đọc mẫu phản hồi thật và câu đặt lại giá đêm của tờ áp.
+  "_acceptance/gia-mot-dem-s01/mau/**", "_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
