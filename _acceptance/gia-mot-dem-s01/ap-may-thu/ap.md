@@ -95,8 +95,9 @@ tail -40 pipeline/logs/cloud-sync.log                                 # lượt 
 ```
 
 Rồi kiểm cổng công khai, chỉ đọc: ADR và RevPAR trên trang Hà Nội, TP.HCM, Hải Phòng bằng mục 2; một căn 2 đêm và một căn 1 đêm ở mỗi thành phố có giá
-bằng giá trên máy thu. Sau một giờ mà cổng còn số cũ thì báo, không tự sửa cloud. Lượt đồng bộ đầu nặng hơn thường lệ vì khoảng 257 nghìn dòng đêm đổi giá; hỏng
-thì không ghi dở, lượt sau chạy lại.
+bằng giá trên máy thu. Sau một giờ mà cổng còn số cũ thì báo, không tự sửa cloud. Lượt đẩy đầu không nặng hơn thường
+lệ: mọi lượt đều gửi và tráo trọn 419.020 đêm dù giá có đổi hay không. Trần 1.500 giây; 741 lượt từ 05/12 tới 22/12 có trung vị 590 giây, lâu nhất 1.129 giây.
+Lượt nào hỏng thì không ghi dở, lượt sau chạy lại.
 
 Khi bộ thu v17 đã dựng, trước lượt tuần đầu của nó: thu thử vài căn, nạp, chạy transform, xem dòng đếm có căn ra giá từ khối đặt phòng.
 Không ra giá thì báo làn thu trước 19:30 Chủ nhật.

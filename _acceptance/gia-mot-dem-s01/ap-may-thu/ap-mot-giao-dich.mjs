@@ -6,7 +6,7 @@
 // ngoài phạm vi của hàng.
 // Bản thu cuối của căn: hanoi thắng hcmc thắng vn, mới nhất trong tiền tố (cùng luật với do-gia-mot-dem.mjs --kiem-sau).
 // Căn có số tiền mà không đọc được nhãn, hay căn đang có giá bị làm trống → in CẢNH BÁO, lùi, thoát 1, không ghi gì.
-//   DATABASE_URL=postgres://… node _acceptance/gia-mot-dem-s01/ap-may-thu/ap-mot-giao-dich.mjs [--thu]
+//   DATABASE_URL=postgres://… node _acceptance/gia-mot-dem-s01/ap-may-thu/ap-mot-giao-dich.mjs [--thu] [--so-ap <ap.md khác, chỉ để thử chiều lệch số>]
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,7 @@ const pg = createRequire(new URL("../../../pipeline/package.json", import.meta.u
 const url = process.env.DATABASE_URL;
 if (!url) { console.error("thiếu DATABASE_URL"); process.exit(2); }
 const thu = process.argv.includes("--thu");
+const iAp = process.argv.indexOf("--so-ap");
 
 const tep = (x) => fileURLToPath(new URL(x, import.meta.url));
 /** Các tệp SQL chạy sau bước giá căn, đúng thứ tự. 410 tự mở/đóng giao dịch: bỏ hai dòng ấy để cả lượt nằm trong giao dịch này. */
@@ -63,12 +64,14 @@ try {
     );
     console.log(`giá căn: ${rowCount} căn đổi giá trên ${ids.length} căn S01 đang sống${thu ? " (chạy thử, lùi)" : ""}`);
     const x0 = await maGiaoDich();
+    let khoaTu = 0; // 300 mở đầu bằng TRUNCATE: từ đây tới khi đóng giao dịch, mọi câu đọc ba bảng chỉ số phải chờ
     for (const f of CAC_TEP) {
+      if (!khoaTu && f.includes("300_metrics")) khoaTu = performance.now();
       await c.query(docSql(f));
       console.log(`xong ${f.split("/").pop()}`);
     }
     if (rowCount > 0 && (await maGiaoDich()) !== x0) throw new Error("giao dịch bị đóng giữa chừng — có tệp SQL tự COMMIT");
-    const mong = soChayThu(tep("./ap.md"));
+    const mong = soChayThu(iAp > 0 ? process.argv[iAp + 1] : tep("./ap.md"));
     const { rows: hien } = await c.query(
       `SELECT area_id, round(sum(revenue) / NULLIF(sum(booked_nights), 0))::float8 adr,
               round(sum(revenue) / NULLIF(sum(booked_nights) + sum(available_nights), 0))::float8 revpar
@@ -81,6 +84,7 @@ try {
       ma = 1;
     }
     await c.query(thu || ma ? "ROLLBACK" : "COMMIT");
+    console.log(`giữ khoá bảng chỉ số ${((performance.now() - khoaTu) / 1000).toFixed(1)} giây`);
     if (!ma) console.log(thu ? "CHẠY THỬ XONG: đã lùi, không ghi gì" : "ĐÃ ÁP TRỌN: giá căn, giá đêm và ba bảng chỉ số ghi cùng một lúc");
   }
 } catch (e) {

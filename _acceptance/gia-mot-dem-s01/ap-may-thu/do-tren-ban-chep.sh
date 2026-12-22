@@ -94,6 +94,12 @@ lui)
   Q "ALTER TABLE listing_stats DROP CONSTRAINT ht76_hong" > /dev/null
   for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ] || { echo "AP DO DANG: 410 hỏng mà bảng $t đã đổi" >&2; exit 1; }; done
   echo "chiều đỏ: 410 hỏng giữa chừng → lệnh áp thoát khác 0, 5/5 bảng y như trước"
+  # chiều đỏ: ADR Hà Nội ở mục 2 lệch một đồng → lệnh áp phải lùi hết
+  node -e 'const fs=require("fs");const s=fs.readFileSync(process.argv[1],"utf8");const r=s.replace(/^(\| ADR trước → sau \| [\d.]+ → )([\d.]+)/m,(_,a,b)=>a+(Number(b.replace(/\./g,""))+1));if(r===s)process.exit(2);fs.writeFileSync(process.argv[2],r)' "$AP" "$TAM/ap-lech.md"
+  if node "$HS/ap-may-thu/ap-mot-giao-dich.mjs" --so-ap "$TAM/ap-lech.md" > "$TAM/lech.log" 2>&1; then echo "AP LECH SO MA THOAT 0: mục 2 lệch một đồng mà lệnh áp vẫn ghi" >&2; exit 1; fi
+  grep -q "LECH SO CHAY THU: adr vn-hanoi" "$TAM/lech.log" || { cat "$TAM/lech.log" >&2; echo "lệnh áp đỏ mà không vì số lệch" >&2; exit 1; }
+  for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ] || { echo "AP DO DANG: số lệch mà bảng $t đã đổi" >&2; exit 1; }; done
+  echo "chiều đỏ: mục 2 lệch một đồng → lệnh áp thoát khác 0, 5/5 bảng y như trước"
   { khoi 3; khoi 1; echo "node '$DO' --kiem-sau"; echo "echo \"\$B\" > '$TAM/B'"; } | chay_khoi
   for t in $NAM; do [ "$(bam "$t")" != "$(cat "$TAM/h0-$t")" ] || { echo "bảng $t không đổi sau áp — so hai trạng thái giống nhau" >&2; exit 1; }; done
   B=$(cat "$TAM/B")
