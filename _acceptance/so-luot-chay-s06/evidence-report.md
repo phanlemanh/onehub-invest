@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 60a2be915fefeba6fe76373d69d271cb8b1f3933
+verified_commit: 171e4a4d6c98d2a35deb29a1a7b3e563fa587641
 human_signoff: Mạnh 2026-12-22
 ---
 
@@ -225,3 +225,7 @@ Round 2: chạy lại E2, E8, E10, E11, E13 và các lệnh suite trên 114441c3
 ### Re-pin lần 1 — 2026-12-22, do lấy main có NG5 (migration 177, sync-cloud, test-nua.json)
 run_id: repin-20261222T064426Z-36923
 sha: 60a2be915fefeba6fe76373d69d271cb8b1f3933 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · giữ theo phần đổi từ 114441c (paths không giao phần đổi, không chạy lại): E2←minted-so-luot-chay-s06-E2-r2, E4←minted-so-luot-chay-s06-E4-r1, E7←minted-so-luot-chay-s06-E7-r1, E8←minted-so-luot-chay-s06-E8-r2, E10←minted-so-luot-chay-s06-E10-r2, E12←minted-so-luot-chay-s06-E12-r1 · chạy lại theo phần đổi: E1 (vùng bị chạm: db/migrations/177_party_aliases.sql), E3 (vùng bị chạm: db/migrations/177_party_aliases.sql), E5 (vùng bị chạm: db/migrations/177_party_aliases.sql), E6 (vùng bị chạm: db/migrations/177_party_aliases.sql), E9 (vùng bị chạm: db/migrations/177_party_aliases.sql), E11 (vùng bị chạm: _acceptance/so-luot-chay-s06/diff-vong.json), E13 (lệnh trùng một suite chung — suite luôn chạy)
+
+### Re-pin lần 2 — 2026-12-22, do lấy main có HT69 (sync-cloud, suite-neu-doi, test-nua.json); chạy trên M5
+run_id: repin-20261222T182823Z-86878
+sha: 171e4a4d6c98d2a35deb29a1a7b3e563fa587641 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: db/db-thu.sh), E2 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E3 (vùng bị chạm: db/db-thu.sh), E4 (vùng bị chạm: db/db-thu.sh), E5 (vùng bị chạm: db/db-thu.sh), E6 (vùng bị chạm: db/db-thu.sh), E7 (vùng bị chạm: db/db-thu.sh), E8 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E9 (vùng bị chạm: db/db-thu.sh), E10 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E11 (vùng bị chạm: _acceptance/so-luot-chay-s06/diff-vong.json), E12 (vùng bị chạm: db/db-thu.sh), E13 (lệnh trùng một suite chung — suite luôn chạy)
