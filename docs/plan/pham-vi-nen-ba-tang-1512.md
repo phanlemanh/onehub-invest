@@ -44,6 +44,7 @@ nguon: onehub-invest-tri-thuc:wiki/dot/nen-ba-tang-1512.md#a84d6d72612cc62d4fea8
 - `BT14` — nhập mã chéo trái bảng luật về 0 và rào chuyển từ chỉ đo sang chặn — xong khi: 20 chỗ hôm nay còn 0; cấy một chỗ nhập mã chéo thì CI đỏ kèm tên tệp
 - `BT21` — chuẩn đầu ra của nguồn thành dữ liệu: một lệnh in cho từng nguồn đang thu bốn ô đạt hay không (đúng khuôn theo hợp đồng thu, tươi trong hạn, đủ so với vũ trụ đã khai, trong nhịp và trần đã duyệt), ngưỡng đọc từ sổ nguồn — xong khi: mỗi nguồn đang thu có đủ bốn ô trên dữ liệu máy thu; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x
 - `BT22` — thước vòng phút: một lệnh chỉ đọc in độ trễ từ lúc bài S03 vào máy tới lúc tin đã làm giàu có trên API, chia bốn chặng (thu và nạp, thành tin, model đọc, lên cloud), p50 và p90 theo ngày — xong khi: lệnh in đủ bốn chặng cho 7 ngày trên dữ liệu máy thu; tổng bốn chặng khớp độ trễ đầu cuối của cùng tập tin; tin chưa qua bước model đọc được đếm riêng, không rơi khỏi mẫu; đầu ra chỉ mang mã S0x
+- `HT73` — DB máy thu tự lên sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, không cần ai bật tay (thêm 21/12, giám sát mở sau sự cố 17/12)
 - `BT15` — cắt đôi ba lệnh chạy hằng ngày còn lại (S02, S05, S03) — chờ BT8 chạy ổn
 - `BT16` — dời khối thu sang kho riêng, giữ lịch sử; máy thu chạy từ bản của kho thu — chờ mốc khối thu đứng riêng khép và lời riêng của Mạnh
 - `BT17` — các chỗ kiểm schemaVersion rải ở 62 tệp đọc từ bản máy kiểm, không còn danh sách phiên bản viết tay — chờ BT4
