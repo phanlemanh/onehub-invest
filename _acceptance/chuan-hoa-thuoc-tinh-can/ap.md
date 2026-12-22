@@ -3,6 +3,10 @@
 Chạy sau khi PR gộp, từ checkout chính ở `main`, trên DB máy thu. Một migration (181) chỉ áp ở DB máy thu, không DDL cloud, không khởi động lại dịch vụ. Thứ tự bắt buộc: sao lưu, 181, đối chiếu, rồi mới ghi; lệnh ghi tự từ chối khi chưa có 181. Lệch số quá mức ghi ở
 mục 5 thì dừng và báo, không tự sửa cho khớp. Lời cần có: chữ ký Cổng Bằng chứng.
 
+**Chỉ chạy `--ghi` đúng một lần. Không chạy lại `--ghi` trước khi hàng DA80 xong.** Lệnh đọc S08 ở lần thu mới nhất của từng dự án, nên căn nào đã rời bảng hàng S08
+từ sau lượt ghi thì lượt `--ghi` kế rút số đã bù của căn đó, dù số vẫn đúng. Lệnh chỉ chạy tay, không nằm trong lịch nào. Đo trên bản chép ở M5 ngày 23/12: đọc theo
+từng dự án bù 723 ô, đọc theo từng mã căn thì 790 ô; DA80 sửa cách đọc này kèm trần số ô mới. Lượt đối chiếu không cờ chỉ đọc, chạy lại lúc nào cũng được.
+
 ## 1. Lệnh áp
 
 Sao lưu theo mục 3, rồi áp migration 181 để số bù không theo bản chiếu lên cloud. Tệp chỉ thay hai view, chạy dưới một giây:
@@ -76,5 +80,5 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost
 ```
 
 - Số dòng S16 bằng số đếm ngay trước khi ghi.
-- Chạy lại lệnh ở mục 1 lần nữa: in «cần thêm 0, rút 0».
+- Chạy lại lệnh đối chiếu ở mục 1 (không cờ, không `--ghi`): in «cần thêm 0, rút 0». In «rút» lớn hơn 0 thì không ghi, báo giám sát.
 - Mở `/ops/registry` của Grand Park ở máy thu: căn được bù hiện nhãn S16 và S08; dòng đầu trang vẫn là «S16 · thu» với ngày thu S16.
