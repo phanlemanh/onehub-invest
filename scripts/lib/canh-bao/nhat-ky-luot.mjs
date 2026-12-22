@@ -64,6 +64,9 @@ export function docKhoang(tep, tu, { tranByte = 8 * MB } = {}) {
 
 // Dòng mở lượt cloud-sync; dòng kết lượt của hai job nạp S03 (nhãn gói không ghi ở đây: nhãn mang tên nguồn).
 const RE_MO_CLOUD = /^(?:JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ: chạy lúc )/;
+// job_step in dòng STEP sau khi lệnh chạy, nên lỗi của bước ĐẦU (ha-bung-het-han) đứng TRƯỚC dòng mở: lượt bắt đầu ngay sau dòng
+// chốt cuối của lượt trước, không ở chính dòng mở. Lượt trước luôn khép bằng một trong ba khuôn dòng này.
+const RE_CHOT_CLOUD = /^(?:JOB |bước đo: |bước phụ: )/;
 const RE_KET = {
   "s03-nap-15phut": /^(?:lượt nhanh: bỏ đọc gộp|.*❌ nạp fail)/,
   "s03-nap-dem": /^JOB STEP \[[^\]]+\] bước enrich-run /,
@@ -90,7 +93,12 @@ function cacDong(chu) {
 export function catLuot(ten, chu, dangChay) {
   const ds = cacDong(chu);
   if (ten === "cloud-sync") {
-    const mo = ds.filter((d) => RE_MO_CLOUD.test(d.l)).map((d) => d.dau);
+    const mo = [];
+    let chot = 0; // hết dòng chốt gần nhất
+    for (const d of ds) {
+      if (RE_MO_CLOUD.test(d.l)) mo.push(chot);
+      if (RE_CHOT_CLOUD.test(d.l)) chot = d.cuoi;
+    }
     if (!dangChay) return { luot: chu.slice(mo.at(-1) ?? 0), phanSau: chu.length };
     // Đang chạy: lượt đang chạy bắt đầu ở dòng mở cuối; lượt đã xong là đoạn ngay trước nó.
     const cuoi = mo.at(-1) ?? chu.length;
@@ -115,6 +123,14 @@ export function catLuot(ten, chu, dangChay) {
 
 const RE_BUOC = /^JOB (STEP|FAIL) \[([^\]]+)\] bước (\S+) mã (-?\d+)/;
 const DAU_DB = [/deadlock detected/, /ECONNREFUSED/, /recovery mode/, /Connection terminated/, /terminating connection/];
+// Mẫu soát ghi lại mã của lệnh đọc gộp con. Chỉ mã 1 trơn là lỗi gọi model (mọi lời gọi hỏng); 2 là cấu hình
+// sai, 5 là thiếu khoá, mã khác là hỏng lạ — đều là lỗi thật. Mã 1 kèm vết ngăn xếp là chương trình con vỡ, kèm dòng JOB FAIL là lượt đọc
+// dừng vì khoá bị từ chối: cũng là lỗi thật, như ở bước đọc gộp hằng ngày.
+const RE_MAU_SOAT = /doc-gop-s03 chay lỗi \(mã (-?\d+|[^)]*)\):?([^]*?)(?=\nJOB (?:STEP|FAIL) |$)/g;
+const mauSoatLoiModel = (luot) => {
+  const ds = [...luot.matchAll(RE_MAU_SOAT)];
+  return ds.length > 0 && ds.every((m) => m[1] === "1" && !/^\s+at |\bError:|JOB FAIL \[doc-gop-s03\]/m.test(m[2]));
+};
 const dem = (chu, s) => chu.split(s).length - 1;
 
 /**
@@ -132,7 +148,7 @@ export function xetChu(luot, { ma, biDung, tron }) {
     if (!m || BUOC_MODEL.includes(m[2])) continue;
     const buoc = m[3];
     const mb = Number(m[4]);
-    // Mã 75 của đọc gộp: đã có lượt khác giữ khoá, bỏ lượt này — không phải hỏng.
+    // Mã 75 của đọc gộp: hết giờ, dừng sạch giữa chừng — tệp bọc cũng đi tiếp, không tính lỗi. (Mã 6, lượt khác giữ khoá, vẫn là hỏng.)
     if (mb === 0 || (buoc === "doc-gop-hang-ngay" && mb === 75)) {
       if (m[1] === "STEP") xanh.add(buoc);
     } else if (!hong.has(buoc)) hong.set(buoc, mb);
@@ -145,7 +161,7 @@ export function xetChu(luot, { ma, biDung, tron }) {
       const conHong = luot.split("\n").filter((l) => /^JOB FAIL \[doc-gop-hang-ngay\] bước hom-/.test(l)).length;
       return dem(luot, "moi loi goi hong (") >= Math.max(1, conHong);
     }
-    if (b.buoc === "mau-soat-cuon-chieu") return luot.includes("doc-gop-s03 chay lỗi (mã");
+    if (b.buoc === "mau-soat-cuon-chieu") return mauSoatLoiModel(luot);
     if (b.buoc === "enrich-run") return b.ma === 3;
     return false;
   };

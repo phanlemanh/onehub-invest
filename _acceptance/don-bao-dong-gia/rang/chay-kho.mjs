@@ -20,7 +20,8 @@ import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync,
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BANG_JOB, TIEN_TO } from "../../../scripts/lib/canh-bao/job.mjs";
+import { BANG_JOB, TIEN_TO, bamNhan } from "../../../scripts/lib/canh-bao/job.mjs";
+import { docEntries, soat } from "../../../scripts/lib/canh-bao/soat.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const TRAN_GIAY = 30;
@@ -101,6 +102,14 @@ if (khongDo.length) loi.push(`${khongDo.length} dòng «không đo được»: $
 if (k.giay >= TRAN_GIAY) loi.push(`chạy ${k.giay.toFixed(1)} giây, quá ${TRAN_GIAY}`);
 if (k.goiGh) loi.push(`${k.goiGh} lời gọi gh`);
 if (k.truoc.bam !== k.sau.bam && k.truoc.runs === k.sau.runs) loi.push("tệp trạng thái thật đổi mà không có lượt launchd chen giữa");
+// AC-8: nhãn THẬT của ba job S03, S06, S02 mang tên nguồn — đọc từ launchd của máy, không in ra; bộ soát tầng A phải chặn từng nhãn.
+const nhanThat = ds.stdout.split("\n").map((l) => l.split("\t")[2]).filter((n) => n?.startsWith(TIEN_TO));
+let chanNhan = 0;
+for (const ten of ["s03-nap-dem", "s06-ngay", "s02-ngay"]) {
+  const n = nhanThat.find((x) => bamNhan(x) === BANG_JOB.find((j) => j.ten === ten).bamNhan);
+  if (n && soat([{ than: `Job nền thất bại — ${n.slice(TIEN_TO.length)}` }], docEntries(ROOT)).chan.length > 0) chanNhan++;
+  else loi.push(`bộ soát tầng A không chặn nhãn launchd thật của ${ten}`);
+}
 const diff = spawnSync("git", ["-C", ROOT, "diff", "--quiet", "origin/main", "--", "scripts/canh-bao-day.test.mjs"]);
 if (diff.status !== 0) loi.push("scripts/canh-bao-day.test.mjs khác origin/main");
 
@@ -108,6 +117,7 @@ for (const x of job) console.log(`  ${x.ten}: ${x.chu}`);
 const mo = [...k.ra.matchAll(/^thu: mo (job-fail:\S+)$/gm)].map((m) => m[1]);
 const nhac = [...k.ra.matchAll(/^thu: nhac (job-fail:\S+)$/gm)].map((m) => m[1]);
 console.log(`chay-kho: khoá job đỏ của lượt khô — mở ${mo.length}${mo.length ? ` (${mo.join(", ")})` : ""}, nhắc ${nhac.length}${nhac.length ? ` (${nhac.join(", ")})` : ""}`);
+console.log(`chay-kho: bộ soát tầng A chặn ${chanNhan}/3 nhãn launchd thật (S03, S06, S02)`);
 if (loi.length) {
   console.log(`chay-kho: KHÔNG ĐẠT — ${loi.join(" · ")}`);
   process.exit(1);

@@ -26,7 +26,7 @@ import { laKhoaVH5, xetJob } from "./lib/canh-bao/xet-job.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Job bật cảnh báo issue — RỖNG tới khi VH5 dọn báo động giả (sổ quyết định VH1). */
+/** Đường JOB FAIL cũ của VH1: để rỗng. Job nền báo qua launchd theo bảng của VH5 (lib/canh-bao/job.mjs), không qua danh sách này. */
 export const JOB_BAT = Object.freeze([]);
 /** Mã thoát khi khoá lượt hỏng (lượt vẫn chạy không khoá) hoặc không ghi được trạng thái — VH1c AC-2. */
 export const MA_KHOA_HONG = 5;

@@ -165,9 +165,16 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   // Khoá bước model: đỏ khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ (không so với giờ hiện tại).
   for (const b of BUOC_MODEL) {
     const sb = tt.buoc[b];
-    if (!sb || !(sb.lien >= 1) || !sb.tu || !sb.cuoi) continue;
-    if (new Date(sb.cuoi).getTime() - new Date(sb.tu).getTime() >= BUOC_MODEL_GIO * 3600e3) {
-      doMap.set(khoaJob(b), { nguon: null, tinHieu: ["BUOC-MODEL"], job: { ma: sb.ma, biDung: false, tinHieu: null, lien: sb.lien, tu: sb.tu } });
+    const khoa = khoaJob(b);
+    const mo = dangMo.has(khoa);
+    if (!sb) {
+      if (mo) khongXet.add(khoa); // mất trạng thái: chưa thấy lượt nào của bước này — không biết đã hồi chưa
+      continue;
+    }
+    if (!(sb.lien >= 1) || !sb.tu || !sb.cuoi) continue;
+    // Issue đang mở thì một lần hỏng cũng giữ nó mở (đếm có thể vừa bắt đầu lại sau khi mất trạng thái).
+    if (mo || new Date(sb.cuoi).getTime() - new Date(sb.tu).getTime() >= BUOC_MODEL_GIO * 3600e3) {
+      doMap.set(khoa, { nguon: null, tinHieu: ["BUOC-MODEL"], job: { ma: sb.ma, biDung: false, tinHieu: null, lien: sb.lien, tu: sb.tu } });
     }
   }
   return { do: doMap, warn, khongXet, trangThaiMoi: tt, tomTat };
