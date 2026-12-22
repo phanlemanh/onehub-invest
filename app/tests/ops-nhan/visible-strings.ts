@@ -59,6 +59,7 @@ export const SCAN_FILES = [
   "src/components/ops/collections/lenh-gan-day.tsx",
   "src/components/ops/collections/lenh-nguon-dialog.tsx",
   "src/components/ops/collections/lockdown-grid.tsx",
+  "src/components/ops/collections/nguon-kho.tsx",
   "src/components/ops/collections/nguon-va-lenh.tsx",
   "src/components/ops/collections/pipe-panels.tsx",
   "src/components/ops/collections/section.tsx",

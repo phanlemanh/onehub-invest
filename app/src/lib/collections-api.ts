@@ -16,10 +16,12 @@ import type { User } from "@/lib/auth";
 import { getCloudOpsView } from "@/lib/ops-cloud";
 import { xemDinhDanhThu } from "@/lib/ops-access";
 import { freshnessLocalOnly } from "@/lib/ops-queries";
+import { pool } from "@/lib/db";
+import { docNguonKhoHoacNull } from "@/lib/nguon-kho";
 
 /** Thân `GET /api/v1/ops/collections` (bề mặt máy của trang "Thu thập", ADR-0007 DCA). */
 export async function docThuThap(days: number, { laCloud }: { laCloud?: boolean } = {}) {
-  const [flow, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, zaloAccounts] = await Promise.all([
+  const [flow, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, zaloAccounts, nguonKho] = await Promise.all([
     docLuong(days, laCloud ?? (await freshnessLocalOnly())),
     readGateFunnel(),
     readSchedulerStatus(),
@@ -28,8 +30,10 @@ export async function docThuThap(days: number, { laCloud }: { laCloud?: boolean 
     readZaloAllowlist(),
     readZaloHealth(),
     getZaloAccountsFromFacts(),
+    // NK2: dòng kho-luot-thu (mã nguồn + số đếm), cùng bộ đọc với khối «Nguồn kho» của trang.
+    docNguonKhoHoacNull(pool),
   ]);
-  return { generatedAt: new Date().toISOString(), flow, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, zaloAccounts };
+  return { generatedAt: new Date().toISOString(), flow, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, zaloAccounts, nguonKho };
 }
 
 /**

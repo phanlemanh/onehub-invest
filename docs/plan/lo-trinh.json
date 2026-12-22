@@ -328,6 +328,7 @@
         "PL22",
         "PL31b",
         "HT68",
+        "HT74",
         "ZC29"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng này bị vòng học chặn: tin chỉ đầy ở ô máy đã được tự áp. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TT2, PL22 dời từ MSV2-sau (PL22 cùng thước với BT7, BT8); PL31b từ hàng chưa có mốc (sổ tiền model, cần trước khi TT2 chạy 24/7). Việc đang dở ở mốc khác mà vòng này cần: PB40 (MSA-sau), AC5 (MS5c-sau). Chờ điều kiện: BT15. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận ZC29 (dòng JOB STEP ghi giờ đồng hồ, đo khúc «tệp snapshot → bảng nạp» của S03; Mạnh «mang sang MSD»); ghim đỏ vì test chập chờn BT1-AC-1 × nhip-song-db, sửa test trước. 20/12: thêm HT68 (test nhịp sống không ghi tệp tạm vào cây kho) đứng trước ZC29, vì ghim lại ZC29 đỏ do ca chập chờn này."
@@ -5966,6 +5967,50 @@
     },
     {
       "dot": "sau-soat-nguon-2011",
+      "ma": "BT27",
+      "slug": "co-rut-nguon-kho-theo-kieu-lan-thu",
+      "nhom": "do-luong",
+      "phu": [
+        "BT27"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Thẻ nguồn kho S09 và S16 so co rút theo từng kiểu lần thu, mỗi kiểu với bảng nạp của nó, không so hai kiểu như cùng một kho",
+      "bat_khi": "Trên DB máy thu: hai lần thu khác kiểu của S09 hay S16 liền nhau thì cảnh báo co rút không bật khi không bảng nào mất dòng; cấy một lần thu cùng kiểu ít dòng hơn lần trước thì cảnh báo bật; đầu ra chỉ mang mã S0x",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-4 ở Cổng Bằng chứng NK2 (22/12): cảnh báo co rút của S09 và S16 có thể đỏ oan hoặc che co rút thật.",
+      "vung": [
+        "pipeline/lib/nguon-kho.mjs"
+      ]
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
+      "ma": "BT28",
+      "slug": "bao-cao-ngay-q1-khong-dem-nguon-kho",
+      "nhom": "do-luong",
+      "phu": [
+        "BT28"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Phép đo của báo cáo ngày khẳng định chỉ số Q1 (dòng kiểm dữ liệu đỏ 26 giờ) không đếm dòng kiểm nguồn kho, đo trên số gom ra chứ không đọc chữ trong mã",
+      "bat_khi": "Cấy một dòng kiểm nguồn kho đỏ vào dữ liệu thử thì Q1 của báo cáo ngày không đổi; cấy một dòng kiểm khác đỏ thì Q1 tăng một",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-12 ở Cổng Bằng chứng NK2 (22/12): báo cáo ngày đã thôi đếm nguồn kho đỏ vào Q1 mà không phép chấm nào của hồ sơ kiểm việc đó.",
+      "vung": [
+        "scripts/lib/bao-cao-ngay.mjs",
+        "scripts/bao-cao-ngay.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
       "ma": "CG19",
       "slug": "deals-cloud-tai-cham",
       "nhom": "ops-deals",
@@ -8859,6 +8904,28 @@
         "pipeline/lib/anh-cong-khai-mau.mjs"
       ],
       "ghi_chu": "T3 vì chạm pipeline/sync-cloud.mjs. Gộp sau NG5 (cùng tệp). Loại 199 dòng khỏi cloud và xoá 193 tệp trên thùng là hai câu hỏi riêng ở Cổng Phạm vi. Tới khi xong không chạy lệnh dựng ảnh công khai."
+    },
+    {
+      "ma": "HT74",
+      "slug": "chan-chay-tran-test-moc-ops",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT74"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [
+        "HT68"
+      ],
+      "cau_giao": "Tệp test pipeline/lib/ops-facts-moc.test.mjs có rào chotDbThu: chạy trần thì bỏ qua hoặc dừng, không nối DB máy thu",
+      "bat_khi": "Chạy trần tệp test với DATABASE_URL trỏ DB tên oneinvest hoặc không đặt biến: không lần nối nào tới :5433; chạy qua db/db-thu.sh: đủ ca như trước và xanh",
+      "vi_sao": "Mục Ngoài-1 của HT68, Mạnh chọn «mở hợp đồng mới» 21/12: tệp có lệnh dựng rồi xoá lược đồ tạm mà không có rào, chạy trần là ghi vào DB dùng chung của máy thu.",
+      "vung": [
+        "pipeline/lib/ops-facts-moc.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Mở sau ZC29 (GS phán 21/12)."
     },
     {
       "ma": "ZC29",
