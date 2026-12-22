@@ -22,9 +22,9 @@ Mong đợi: `com.oneinvest.canh-bao-day: đã nạp`; dòng cuối `canh-bao-bo
 ## 2. Số chạy thử
 
 - **Lượt khô trên máy thu** (`node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs`, mã của nhánh, nhật ký và launchd thật, trạng
-  thái chép ra thư mục tạm, 0 lời gọi `gh`). Lượt 21/12 lúc 23:3x UTC: 18/18 job có kết cục, 16 job `mã 0`, `s09-danh-ba` và
-  `s16-thuoc-tinh` «chưa chạy từ lúc khởi động», 0 dòng «không đo được», dưới 1 giây. Khoá job sẽ mở ở lượt đầu: **0**. Lượt chấm
-  S4 chạy lại lệnh này và ghi số mới vào hồ sơ bằng chứng.
+  thái chép ra thư mục tạm, 0 lời gọi `gh`). Lượt 22/12 lúc 09:13 VN: 18/18 job có kết cục; 16 job `mã 0`, `thu-so-s06` mã 2 (mã
+  không tính), `s09-danh-ba` «chưa chạy từ lúc khởi động»; 0 dòng «không đo được»; 0,5 giây. Khoá job sẽ mở ở lượt đầu: **0**.
+  Lượt chấm S4 chạy lại lệnh này và ghi số mới vào hồ sơ bằng chứng.
 - **Phát lại 14 ngày** (08–21/12, ca `VH5-AC-9` của `scripts/canh-bao-job.test.mjs`): 13 issue, cloud-sync 8, s03-nap-15phut 2,
   s03-nap-dem 1, s09-danh-ba 1, thu-so-s06 1 — khoảng một issue mỗi ngày; mọi issue trừ S09 tự đóng trong cửa sổ. Cùng số khi
   chạy thước «Đồng bộ cloud» thật.
