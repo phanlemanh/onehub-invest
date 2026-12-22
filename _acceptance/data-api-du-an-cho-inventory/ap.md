@@ -6,15 +6,19 @@ lệnh kiểm sau. Số thật lệch số chạy thử thì dừng và báo, kh
 | Bước | Việc | Lời cần có | Dòng gõ |
 |---|---|---|---|
 | B1 | Máy thu: migration 180 và lần làm tươi sổ đầu tiên | chữ ký Cổng Bằng chứng phủ bước này | — |
-| B2 + B3 | Cloud: tạo bảng `registry_projects`, quyền `sync_swap`; lượt đồng bộ kế tự chép sổ lên | **lời riêng của Mạnh** (DDL, quyền, ghi dữ liệu cloud) | `Cho tạo bảng sổ dự án trên cloud và chép sổ lên` |
+| B2 | Cloud: tạo bảng `registry_projects`, cấp quyền cho role đồng bộ `sync_swap` | **lời riêng của Mạnh** (DDL, quyền cloud) | `Cho tạo bảng sổ dự án trên cloud` |
+| B3 | Lượt đồng bộ đầu: chép sổ dự án lên cloud | **lời riêng của Mạnh** (ghi dữ liệu cloud) | `Cho chép sổ dự án lên cloud` |
 | B4 | Đẩy riêng phần data-api bản 0.3.0; nâng DB bản mẫu | **lời riêng của Mạnh** (deploy, ghi DB bản mẫu) | `Cho đẩy data-api 0.3.0 lên vnre.io và nâng DB bản mẫu` |
+| A4 | Cấp khoá thật cho Inventory | **Mạnh tự bấm trên Ops**; phiên Claude không bấm, không cầm khoá | bấm là lời |
+
+Bản tóm để xin lời, mỗi việc một mục: `xin-loi-cloud.md` cùng thư mục.
 
 Ba điều bắt buộc:
 
 - **Bảng trên cloud có đủ dòng trước, mã sau.** Mã 0.3.0 chạy khi chưa có bảng, hay bảng rỗng, thì `/v1/projects` trả 503. B4 chỉ bắt đầu khi
   lệnh kiểm sau của B3 đạt.
 - **B2 kéo theo B3.** Trước B2, `sync-cloud` bỏ qua bảng này bằng một dòng nhật ký. Bảng vừa có trên cloud thì lượt đồng bộ kế (khoảng 40
-  phút một lượt) tự chép, không đợi ai. Vì vậy hai bước đi chung một lời; không xin B2 riêng.
+  phút một lượt) tự chép, không đợi ai và không có công tắc giữ lại. Vì vậy hai việc có hai lời riêng, nhưng **chỉ chạy B2 khi đã có cả hai lời**.
 - **Hai lần chụp mã đã giao ra.** Lần một ngay sau A2: xong 21/12, 706 mã. Lần hai ngay trước lần làm tươi đầu ở B1. Mã nào từng trả cho đối tác
   mà không có trong sổ thì sau B4 sẽ thành 404 `NOT_FOUND`, trong khi trang nhật ký công khai hứa mã đã trả ra luôn tra được.
 
@@ -109,7 +113,14 @@ Mọi mã đã chụp phải có trong sổ; câu dưới in số mã thiếu c�
 for f in ~/.local/share/onehub/pb41/ma-da-giao-*.json; do q "SELECT count(*) FROM jsonb_array_elements_text('$(cat "$f")'::jsonb) m WHERE NOT EXISTS (SELECT 1 FROM registry_projects r WHERE r.project_node_id = m::bigint)"; done
 ```
 
-## B2 — Cloud: bảng và quyền (lời riêng của Mạnh, phủ luôn B3)
+## B2 — Cloud: bảng và quyền (lời riêng của Mạnh; chỉ chạy khi đã có cả lời của B3)
+
+**Chọn lúc.** Hai lệnh dưới gõ liền nhau, khi không lượt đồng bộ nào đang chạy. Lượt nào đọc danh sách bảng sau lệnh thứ nhất mà tráo dữ liệu trước
+lệnh thứ hai thì hỏng vì thiếu quyền; cloud giữ dữ liệu cũ và lượt kế tự chạy lại. Câu dưới không in gì là được:
+
+```bash
+pgrep -fl 'pipeline/sync-cloud.mjs'
+```
 
 **Lệnh áp**, đúng thứ tự:
 
@@ -148,7 +159,7 @@ hoi "SELECT privilege_type FROM information_schema.role_table_grants WHERE grant
 node pipeline/sync-cloud.mjs --kiem-anon
 ```
 
-## B3 — Lượt đồng bộ đầu chở sổ (nằm trong lời của B2)
+## B3 — Lượt đồng bộ đầu chở sổ (lời riêng của Mạnh)
 
 **Lệnh áp.** Không gõ gì: lượt `cloud-sync` kế của launchd tự chép. Cần ngay thì chạy tay, khi không lượt nào đang chạy:
 
@@ -158,6 +169,15 @@ node pipeline/sync-cloud.mjs
 
 **Số chạy thử.** E6 (`rang/chay.sh sync`): bảng có mặt thì sync chép đủ và chép lại không đổi gì; cloud chưa có bảng thì bỏ qua đúng một dòng; tên nguồn
 lọt qua bước che thì cả lượt dừng; một tên trùng mã nguồn thì lượt chỉ bỏ sổ dự án, bảng khác vẫn đi. Đạt 29/29 ca trên M5 (commit `3da077f`, 21/12). Số dòng dự kiến: bằng số dòng sổ máy thu ở B1 (khoảng 706).
+
+Chạy khô trên DB máy thu sau B1, trước B2 (chỉ đọc, không gọi cloud). Lệnh đọc trọn mọi bảng nên phải xin lượt máy trước. Dòng `registry_projects:` phải bằng số
+dòng sổ ở B1, dòng `kho đếm thô độc lập trên payload đã che` phải là 0:
+
+```bash
+node pipeline/sync-cloud.mjs --kho
+```
+
+**Ai thấy gì.** Chưa ai: bản 0.2.0 đang chạy không đọc bảng này. Đối tác chỉ thấy thay đổi sau B4.
 
 **Sao lưu trước.** Bảng cloud rỗng (vừa tạo ở B2), không có gì để sao lưu. Các bảng khác đi như mọi lượt sync hằng ngày.
 
@@ -249,6 +269,29 @@ Bản mẫu, phải ra `3` (ba trạng thái dự án mẫu):
 
 ```bash
 (set -a; . ~/.config/onehub/neon-ban-mau.env; set +a; curl -s -H "Authorization: Bearer $VNRE_TEST_KEY" 'https://sandbox.vnre.io/v1/projects?updatedSince=2000-01-01T00:00:00Z' | node -pe 'JSON.parse(require("fs").readFileSync(0)).meta.total')
+```
+
+## A4 — Cấp khoá thật cho Inventory (Mạnh tự bấm)
+
+Không phụ thuộc B1–B4: bản 0.2.0 đang chạy đã trả lời được bằng khoá thật. Quy trình đầy đủ ở `docs/ops/cap-khoa-doi-tac.md`.
+
+**Lệnh áp.** Ops cloud → Khách API, bằng tài khoản owner:
+
+1. Xem danh sách khách. Đã có `Inventory` thì mở hàng ấy, không thêm khách mới.
+2. «Thêm khách»: tên `Inventory`, loại «Đối tác». Bấm lưu là khoá thật có hiệu lực ngay, hiện đúng một lần. Chép vào trình quản lý mật khẩu.
+3. «Sửa thoả thuận» ngay sau đó: chỉ giữ lớp **L0**, tin có liên hệ **0**. Mặc định của đối tác mở cả L0–L3 và 2.000 tin có số người bán mỗi ngày, nên **chưa gửi khoá
+   khi chưa xong bước này và lệnh kiểm sau**.
+
+**Số chạy thử.** Khoá thử cùng thoả thuận trên bản mẫu, 21/12: `/v1/me` 200 với `["L0"]`; ba đường dự án, nhà, thị trường 200; `/v1/listings` 403 `LAYER_NOT_GRANTED`.
+
+**Sao lưu trước.** Chỉ thêm dòng mới, không đổi khách nào đang có. Ghi lại số khách đang hiện trên trang trước khi bấm.
+
+**Cách lùi.** Mở hàng khách → «Thu hồi» khoá, hoặc «Tắt khách». Khoá trả 401 muộn nhất sau 60 giây. Khoá đã thu hồi không bật lại được, phải cấp khoá mới.
+
+**Lệnh kiểm sau.** Mạnh chạy, dán khoá khi được hỏi (chữ không hiện). Chờ 60 giây sau khi sửa thoả thuận. Dòng đầu phải là `live ["L0"] 0`, dòng hai phải là `403`:
+
+```bash
+bash -c 'read -rsp "Dán khoá: " K; echo; curl -s https://vnre.io/v1/me -H "Authorization: Bearer $K" | node -e "const d=JSON.parse(require(\"fs\").readFileSync(0)).data; console.log(d.environment, JSON.stringify(d.layers), d.quota.dailyContactListings)"; curl -s -o /dev/null -w "%{http_code}\n" "https://vnre.io/v1/listings?limit=1" -H "Authorization: Bearer $K"'
 ```
 
 ## Sau B4
