@@ -9,6 +9,8 @@
 // Đối chứng: trước khi giết thấy tiến trình node --test của lượt; hai kịch bản đầu đếm được ít nhất hai DB của lượt, bốn kịch bản sau
 // thấy phiên CREATE DATABASE của DB ấy đang chạy trên cụm (kịch bản cuối chưa có tiến trình test để thấy). Chiều đỏ: bản sao bỏ phần theo dõi mẹ và lệnh giết nhóm → DB phụ và tiến
 // trình test còn sau SIGKILL; rồi tự dọn của chính nó.
+// `node e9.mjs --lap <n>`: chỉ lặp cảnh dừng cả cây n lần, đổi thời điểm trong lúc chép (0 tới 8 giây) và thứ tự gửi tín hiệu (mẹ trước, con
+// trước, xáo trộn); đỏ khi sót DB hay tiến trình ở bất kỳ lần nào. Dùng cho lỗi tranh nhau mà một lần chạy không thấy.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -83,7 +85,7 @@ ${ten.map((t) => `test(${JSON.stringify(t)}, async () => {
 }
 
 /** Một kịch bản. `luc`: "dang-chay" | "dang-dung" (DB phụ) | "dang-dung-chinh" (DB của chính lượt). `tin` "CAY" là dừng cả cây như bộ chấm. Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết, chep: thấy phiên chép, testTruoc: thấy tiến trình test trước khi giết }. */
-async function kichBan({ tin, luc, han, doi = null }) {
+async function kichBan({ tin, luc, han, doi = null, tre = 0, thuTu = "me-truoc" }) {
   console.log(`E9 bắt đầu ${gio()} ${tin} · ${luc}`);
   const g = cay(doi);
   const kho = khoGia();
@@ -122,13 +124,21 @@ async function kichBan({ tin, luc, han, doi = null }) {
     for (let i = 0; i < 1200 && !chep; i++) { chep = dangChep(ten[1]) > 0 && testCua(kho.k) !== ""; if (!chep) await ngu(100); }
   }
   if (chinh) for (let i = 0; i < 1200 && !chep; i++) { chep = dangChep(ten[0]) > 0; if (!chep) await ngu(100); }
+  if (tre) await ngu(tre);
+  const conChep = luc !== "dang-chay" && dangChep(ten.at(-1)) > 0;
   const testTruoc = testCua(kho.k) !== "";
   const t0 = Date.now();
+  let donXong = null; // ms từ tín hiệu tới khi mọi tiến trình của cây đã tự hết
   if (tin === "CAY") {
     const goc = chinh ? ngoai.pid : me;
     const cu = caCay(goc);
+    if (thuTu === "con-truoc") cu.reverse();
+    if (thuTu === "xao") cu.sort(() => Math.random() - 0.5);
     guiCay(cu, "SIGTERM");
-    await ngu(10_000);
+    while (Date.now() - t0 < 10_000) {
+      await ngu(100);
+      if (donXong === null && !cu.some((p) => { try { process.kill(p, 0); return true; } catch { return false; } })) donXong = Date.now() - t0;
+    }
     guiCay(new Set([...cu, ...cu.flatMap(caCay)]), "SIGKILL");
   } else {
     ghiTin("cây trước khi giết", caCay(me));
@@ -142,7 +152,25 @@ async function kichBan({ tin, luc, han, doi = null }) {
     if (luc === "dang-chay" && !conDb.length && !conTest) break;
     if (luc !== "dang-chay") { yen = !conDb.length && !conTest && !dangChep(ten.at(-1)) ? yen + 1 : 0; if (yen >= 10) break; }
   }
-  return { g, kho, ten, con: coDb(ten), test: testCua(kho.k), truoc, chep, testTruoc, ngoai };
+  return { g, kho, ten, con: coDb(ten), test: testCua(kho.k), truoc, chep, testTruoc, ngoai, conChep, donXong };
+}
+
+const LAP = process.argv.includes("--lap") ? Number(process.argv[process.argv.indexOf("--lap") + 1]) : 0;
+if (LAP) {
+  const TRE = [0, 300, 700, 1200, 2000, 3000, 4000, 5000, 6500, 8000], THU_TU = ["me-truoc", "con-truoc", "xao"];
+  let hong = 0, dangChepDem = 0; const gio10 = [];
+  for (let i = 0; i < LAP; i++) {
+    const luc = i % 3 === 2 ? "dang-dung-chinh" : "dang-dung", tre = TRE[i % TRE.length], thuTu = THU_TU[Math.floor(i / 2) % 3];
+    const kq = await kichBan({ tin: "CAY", luc, han: 90_000, tre, thuTu });
+    const xau = kq.con.length || kq.test || !kq.chep || kq.donXong === null;
+    if (xau) hong++;
+    if (kq.conChep) dangChepDem++;
+    gio10.push(kq.donXong ?? Infinity);
+    console.log(`E9 lặp ${i + 1}/${LAP} · ${luc} · trễ ${tre} ms (${kq.conChep ? "còn đang chép" : "vừa chép xong"}) · ${thuTu}: DB còn ${kq.con.length}${kq.con.length ? ` (${kq.con.join(", ")})` : ""}, tiến trình test còn ${kq.test ? "có" : "không"}, dọn xong sau ${kq.donXong ?? "HƠN 10000"} ms${xau ? " — ĐỎ" : ""}`);
+  }
+  gio10.sort((a, b) => a - b);
+  console.log(`E9 lặp: ${LAP - hong}/${LAP} sạch · ${dangChepDem} lần tín hiệu tới lúc còn đang chép · dọn xong trung vị ${gio10[LAP >> 1]} ms, lâu nhất ${gio10.at(-1)} ms (ân hạn của bộ chấm 10000)`);
+  process.exit(hong ? 1 : 0);
 }
 
 const loi = [];
