@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 114441c3c73f7f5ec90f7d6ed74439290ff9fd34
+verified_commit: 60a2be915fefeba6fe76373d69d271cb8b1f3933
 human_signoff:
 ---
 
@@ -221,3 +221,7 @@ none — every multi-run eval is uniform
 Round 1: không eval nào trượt; lệnh suite pipeline_a đỏ một ca («AC-3 không còn khuôn cũ», gọi tên pipeline/scripts/so-luot-chay-thuan.test.mjs), và lượt soát ghi một lỗ hổng phép đo ở AC-7 (phép kiểm chuỗi bước bỏ sót cách thêm bước). Trả về thi công.
 
 Round 2: chạy lại E2, E8, E10, E11, E13 và các lệnh suite trên 114441c3c73f7f5ec90f7d6ed74439290ff9fd34; E1, E3, E4, E5, E6, E7, E9, E12 mang sang từ round 1 (chấm trên 967d47975e34d394d3f59960cf18394bd4e1bc1b). Tất cả đạt.
+
+### Re-pin lần 1 — 2026-12-22, do lấy main có NG5 (migration 177, sync-cloud, test-nua.json)
+run_id: repin-20261222T064426Z-36923
+sha: 60a2be915fefeba6fe76373d69d271cb8b1f3933 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · giữ theo phần đổi từ 114441c (paths không giao phần đổi, không chạy lại): E2←minted-so-luot-chay-s06-E2-r2, E4←minted-so-luot-chay-s06-E4-r1, E7←minted-so-luot-chay-s06-E7-r1, E8←minted-so-luot-chay-s06-E8-r2, E10←minted-so-luot-chay-s06-E10-r2, E12←minted-so-luot-chay-s06-E12-r1 · chạy lại theo phần đổi: E1 (vùng bị chạm: db/migrations/177_party_aliases.sql), E3 (vùng bị chạm: db/migrations/177_party_aliases.sql), E5 (vùng bị chạm: db/migrations/177_party_aliases.sql), E6 (vùng bị chạm: db/migrations/177_party_aliases.sql), E9 (vùng bị chạm: db/migrations/177_party_aliases.sql), E11 (vùng bị chạm: _acceptance/so-luot-chay-s06/diff-vong.json), E13 (lệnh trùng một suite chung — suite luôn chạy)
