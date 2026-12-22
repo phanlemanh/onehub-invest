@@ -32,6 +32,9 @@ nhận gì. Báo giám sát, không chạy tiếp tay. Riêng 450 chạy sau khi
 trước khi số mới rời máy. Không cần tạm dừng tác vụ đẩy cloud: nó đọc DB trong một lần chụp nên chỉ thấy trọn số cũ hoặc trọn số mới. Lượt đẩy lỡ chụp ngay trước
 lúc áp mà đọc ba bảng chỉ số sau lúc áp thì thấy bảng rỗng; chốt chặn tụt dừng lượt ấy, lượt sau gửi đủ.
 
+Ba bảng chỉ số bị khoá khoảng **1,2 giây** (đo 22/12 trên bản chép ở Mac mini), nên trang Ops và cổng chạy trên máy thu chỉ chờ chừng ấy. Đang có lượt
+đẩy cloud đọc ba bảng ấy thì lệnh áp chờ tối đa hai phút rồi lùi; chạy lại sau.
+
 Không chạy ba transform thay bước giá căn: transform `hcmc` tạo thêm 34 căn TP.HCM có bản thu ngày 07/11 mà chưa từng qua transform (đo 22/12 trên bản
 chép), ngoài phạm vi của hàng.
 
