@@ -89,6 +89,16 @@ function chayMaTran({ HOP_DONG, khuonCua, kiemSnapshot }) {
         thu(() => {}, "snapshotId", "snapshotId lệch", { suaM: (m) => { m.snapshotId += "x"; } });
         thu(() => {}, "items khai 2", "số bản ghi lệch", { suaM: (m) => { m.counts.items = 2; } });
         for (const g of [undefined, "1", null]) thu(() => {}, "counts.items", "số bản ghi không phải số", { suaM: (m) => { m.counts.items = g; } });
+        for (const t of Object.keys(HOP_DONG.manifest.filesMoiDong)) {
+          thu(() => {}, `'${t}'`, "dòng tệp thiếu trường", { suaM: (m) => { delete m.files[0][t]; } });
+          for (const g of [null, t === "bytes" ? "9" : 7]) thu(() => {}, `'${t}'`, "dòng tệp sai kiểu", { suaM: (m) => { m.files[0][t] = g; } });
+        }
+        for (const g of [".", "../manifest.json", ""]) thu(() => {}, "'name'", "đường tệp ra ngoài", { suaM: (m) => { m.files[0].name = g; } });
+        for (const g of ["1", "Dec 21 2026"]) {
+          for (const t of ["startedAt", "finishedAt"]) thu(() => {}, `'${t}'`, "mốc giờ không ISO", { suaM: (m) => { m[t] = g; } });
+          thu((i) => { i.fetchedAt = g; }, "'fetchedAt'", "mốc giờ không ISO");
+        }
+        for (const [t, k] of Object.entries(HOP_DONG.manifest.tuYChon)) thu(() => {}, `'${t}'`, "trường tuỳ chọn sai kiểu", { suaM: (m) => { m[t] = saiKieu(k); } });
         thu(() => {}, "bytes", "bytes lệch", { suaM: (m) => { m.files[0].bytes += 1; } });
         thu(() => {}, "checksum", "băm lệch", { suaTep: (z) => Buffer.concat([z, Buffer.from([0])]) });
         thu(() => {}, "không có trên đĩa", "thiếu tệp", { suaM: (m) => { m.files[0].name = "items-0002.json.gz"; } });
@@ -108,8 +118,17 @@ function chayMaTran({ HOP_DONG, khuonCua, kiemSnapshot }) {
           thu((i) => { delete i.seller; }, "'seller'", "thiếu seller");
           thu((i) => { i.seller.phone = "0900000000"; }, "seller.phone", "seller sai khuôn");
           thu((i) => { i.seller.phoneStatus = "la"; }, "seller.phoneStatus", "seller sai khuôn");
+          for (const [t, g] of [["accountRef", null], ["accountRef", ""], ["accountRef", 7], ["displayName", 5], ["seenAt", "rac"], ["seenAt", null], ["phone", null], ["phone", 84900000000], ["phoneStatus", null]])
+            thu((i) => { i.seller[t] = g; }, `seller.${t}`, "seller sai giá trị");
         }
         if (boHai) { thu((i) => { i.meta = {}; }, `'${boHai[0][0]}'`, "không khớp bộ nào"); }
+        // mỗi trường của mỗi bộ một-trong-hai: bỏ, null, sai kiểu (danh sách trường đọc từ bảng, bản lành của đúng bộ ấy đã ĐẠT ở trên)
+        for (const [b, ds] of (boHai ?? []).entries()) for (const t of ds) {
+          const thuBo = (sua, lop) => { const i = lam(b); sua(i); doPhai(dung(ma, khai, v, [i]), `'${t}'`, lop, `${n} bộ ${b + 1} ${lop} ${t}`); };
+          thuBo((i) => { delete i.meta[t]; }, "thiếu trường của bộ");
+          if (!(kieuMeta[t] ?? "").includes("null")) thuBo((i) => { i.meta[t] = null; }, "trường của bộ null");
+          thuBo((i) => { i.meta[t] = {}; }, "trường của bộ sai kiểu");
+        }
         thu((i) => { i.kind = "loai-la"; }, "kind", "loại bản ghi lạ");
       }
     }
@@ -129,13 +148,17 @@ try {
   const pha = AC === "BT3-AC-4"
     ? [["bản zk nộp", execFileSync("git", ["-C", ROOT, "show", `${BAN_ZK}:collector/contract/kiem.mjs`], { encoding: "utf8" }), "meta null", that.bo],
        ["bỏ so băm", thayCho(kiem, "if (bam !== f.sha256)", "if (false)"), "băm lệch", null],
+       ["bỏ xét dòng tệp", thayCho(kiem, "Object.entries(HOP_DONG.manifest.filesMoiDong)", "[]"), "dòng tệp thiếu trường", null],
+       ["mốc giờ đọc lỏng", kiem, "mốc giờ không ISO", null, thayCho(hd, '/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$/.test(giaTri) && ', "")],
        ["bỏ so phiên bản", thayCho(kiem, "if (!khai.schemaVersions.includes(manifest.schemaVersion))", "if (false)"), "phiên bản lạ", null]]
     : [["bỏ xét trường meta", thayCho(kiem, 'if (!xetTruong("meta", bang, k.kieuMeta)) du = false;', ""), "thiếu meta", null],
        ["bỏ xét trường payload", thayCho(kiem, 'xetTruong("payload", k.payload, k.kieuPayload);', ""), "thiếu payload", null],
        ["bỏ xét kiểu và null", thayCho(kiem, "kieu[t] ? !khopKieu(giaTri, kieu[t]) : giaTri === null", "false"), "payload null", null],
+       ["bỏ xét kiểu của bộ", thayCho(kiem, 'if (khopBo && !xetTruong("meta", khopBo, k.kieuMeta)) du = false;', ""), "trường của bộ null", null],
+       ["bỏ xét giá trị seller", thayCho(kiem, "else if (kieu[t] && (", "else if (false && ("), "seller sai giá trị", null],
        ["bỏ bộ một-trong-hai", thayCho(kiem, "if (!khopBo) {", "if (false) {"), "không khớp bộ nào", null]];
-  for (const [ten, ma, lop, so] of pha) {
-    const r = chayMaTran(await nap(ma, hd)); const n = r.lot.filter((x) => x.lop === lop).length;
+  for (const [ten, ma, lop, so, bangPha] of pha) {
+    const r = chayMaTran(await nap(ma, bangPha ?? hd)); const n = r.lot.filter((x) => x.lop === lop).length;
     console.log(`chiều đỏ, ${ten}: lọt ${dem(r.lot)}`);
     if (!n || (so !== null && n !== so)) loi.push(`chiều đỏ ${ten}: chờ lọt lớp «${lop}»${so ? ` đúng ${so}` : ""}, thấy ${n}`);
   }

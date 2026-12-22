@@ -2,8 +2,8 @@
 # pham-vi.sh — BT3-AC-9: mã của vòng chỉ là bộ kiểm và văn bản hợp đồng; không lượt thu nào gọi tới nó.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-GOC=bcb3bb0c3d529709d086390acf55fd6b2dd0d360 # main lúc nhánh lấy lần cuối
-CUOI=6192e009b2556ebabdca02acf2b92f1e0f61f14a # commit mã cuối của vòng
+GOC=ed59a0926db9c999daab40b75dc4b9dcfe233ecd # main lúc nhánh lấy lần cuối
+CUOI=0857448143859f232533d329327a10809af64aec # commit mã cuối của vòng
 CHO='collector/contract/contract-kho.test.mjs
 collector/contract/contract.test.mjs
 collector/contract/hop-dong.mjs

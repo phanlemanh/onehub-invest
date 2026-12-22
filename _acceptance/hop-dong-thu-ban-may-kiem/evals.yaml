@@ -32,14 +32,14 @@ evals:
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs BT3-AC-4
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs]
-    expected: "exit 0, cuối «BT3-AC-4 đạt». «8 nguồn, 44 bộ nguồn × phiên bản × loại; 132 bản lành ĐẠT trừ 0; 1802 ô cấy lỗi, lọt 0». Chiều đỏ trên cùng ma trận: bản zk nộp (dcbfb8540) lọt «meta null 44», «manifest sai kiểu 44» và «số bản ghi không phải số 132»; bỏ so băm lọt «băm lệch 44»; bỏ so phiên bản lọt «phiên bản lạ 44»."
+    expected: "exit 0, cuối «BT3-AC-4 đạt». «8 nguồn, 44 bộ nguồn × phiên bản × loại; 132 bản lành ĐẠT trừ 0; 2638 ô cấy lỗi, lọt 0». Chiều đỏ trên cùng ma trận: bản zk nộp (dcbfb8540) lọt «meta null 44», «manifest sai kiểu 44» và «số bản ghi không phải số 132»; bỏ so băm lọt «băm lệch 44»; bỏ so phiên bản lọt «phiên bản lạ 44»; bỏ xét dòng tệp lọt «dòng tệp thiếu trường 132»; mốc giờ đọc lỏng lọt «mốc giờ không ISO 264»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs BT3-AC-5
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs]
-    expected: "exit 0, cuối «BT3-AC-5 đạt». «106 bản lành ĐẠT trừ 0; 1329 ô cấy lỗi, lọt 0»: mỗi trường bị bỏ, đặt null, đặt sai kiểu. Danh sách ô sinh từ chính bảng nên không thấy chỗ bảng khai thiếu; chỗ ấy E3 so với bản ghi thật. Chiều đỏ: bỏ xét meta lọt «thiếu meta 172»; bỏ xét payload lọt «thiếu payload 274»; bỏ xét kiểu và null lọt «payload null 218»; bỏ bộ một-trong-hai lọt «không khớp bộ nào 2»."
+    expected: "exit 0, cuối «BT3-AC-5 đạt». «106 bản lành ĐẠT trừ 0; 1402 ô cấy lỗi, lọt 0»: mỗi trường bị bỏ, đặt null, đặt sai kiểu. Danh sách ô sinh từ chính bảng nên không thấy chỗ bảng khai thiếu; chỗ ấy E3 so với bản ghi thật. Chiều đỏ: bỏ xét meta lọt «thiếu meta 172»; bỏ xét payload lọt «thiếu payload 274»; bỏ xét kiểu và null lọt «payload null 218»; bỏ bộ một-trong-hai lọt «không khớp bộ nào 2»; bỏ xét kiểu của bộ lọt «trường của bộ null 20»; bỏ xét giá trị seller lọt «seller sai giá trị 6»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -60,7 +60,7 @@ evals:
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs BT3-AC-8
     paths: [collector/contract/**, collector/package.json, _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs]
-    expected: "exit 0, cuối «BT3-AC-8 đạt». HOME tạm, DB cổng chết, không kho: test bản giả 27 xanh, 0 đỏ, 0 bỏ qua; test kho mọi ca bỏ qua, 0 đỏ, 0 xanh; npm test gọi test bản giả và không gọi test kho. Chiều đỏ: một ca test kho ném khi vắng kho, hay báo xanh, thì dòng «ĐỎ»."
+    expected: "exit 0, cuối «BT3-AC-8 đạt». HOME tạm, DB cổng chết, không kho: test bản giả 31 xanh, 0 đỏ, 0 bỏ qua; test kho mọi ca bỏ qua, 0 đỏ, 0 xanh; npm test gọi test bản giả và không gọi test kho. Chiều đỏ: một ca test kho ném khi vắng kho, hay báo xanh, thì dòng «ĐỎ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
@@ -75,5 +75,5 @@ evals:
     cmd: config:executors.test.collector
     long_running: 20
     paths: [collector/src/**, collector/contract/**, collector/package.json]
-    expected: "exit 0. Trọn bộ test của collector: 305 ca cũ và 27 ca của hợp đồng thu, 0 đỏ, 0 bỏ qua. Khoảng ba phút."
+    expected: "exit 0. Trọn bộ test của collector: 305 ca cũ và 31 ca của hợp đồng thu, 0 đỏ, 0 bỏ qua. Khoảng ba phút."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
