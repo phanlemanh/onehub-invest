@@ -24,6 +24,11 @@ const tep = (x) => fileURLToPath(new URL(x, import.meta.url));
 /** Các tệp SQL chạy sau bước giá căn, đúng thứ tự. 410 tự mở/đóng giao dịch: bỏ hai dòng ấy để cả lượt nằm trong giao dịch này. */
 const CAC_TEP = ["./dat-lai-gia-dem.sql", ...["300_metrics", "400_breakdowns", "410_listing_stats"].map((f) => `../../../pipeline/sql/${f}.sql`)];
 const docSql = (x) => readFileSync(tep(x), "utf8").replace(/^(BEGIN|COMMIT);[ \t]*$/gm, "");
+const CAU = CAC_TEP.map((f) => [f.split("/").pop(), docSql(f)]);
+// tệp SQL tự đóng giao dịch thì số dở được ghi trước khi kịp lùi: từ chối trước khi chạm DB
+for (const [ten, sql] of CAU) {
+  if (/^\s*(BEGIN|COMMIT|ROLLBACK|START\s+TRANSACTION)\b[^;\n]*;/im.test(sql)) { console.error(`DỪNG: ${ten} tự mở hay đóng giao dịch — không ghi gì`); process.exit(2); }
+}
 const maGiaoDich = async () => (await c.query("SELECT pg_current_xact_id_if_assigned()::text AS x")).rows[0].x;
 
 const c = new pg.Client({ connectionString: url });
@@ -66,10 +71,10 @@ try {
     console.log(`giá căn: ${rowCount} căn đổi giá trên ${ids.length} căn S01 đang sống${thu ? " (chạy thử, lùi)" : ""}`);
     const x0 = await maGiaoDich();
     let khoaTu = 0; // 300 mở đầu bằng TRUNCATE: từ đây tới khi đóng giao dịch, mọi câu đọc ba bảng chỉ số phải chờ
-    for (const f of CAC_TEP) {
-      if (!khoaTu && f.includes("300_metrics")) khoaTu = performance.now();
-      await c.query(docSql(f));
-      console.log(`xong ${f.split("/").pop()}`);
+    for (const [ten, sql] of CAU) {
+      if (!khoaTu && ten.startsWith("300_metrics")) khoaTu = performance.now();
+      await c.query(sql);
+      console.log(`xong ${ten}`);
     }
     if (rowCount > 0 && (await maGiaoDich()) !== x0) throw new Error("giao dịch bị đóng giữa chừng — có tệp SQL tự COMMIT");
     const mong = soChayThu(iAp > 0 ? process.argv[iAp + 1] : tep("./ap.md"));

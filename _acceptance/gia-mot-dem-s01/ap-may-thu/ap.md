@@ -18,6 +18,8 @@ rõ cả hai: DB máy thu và cloud.
 
 ## 1. Lệnh áp
 
+**Chạy mục 3 (sao lưu) trước**, thấy dòng `SAO LƯU ĐỦ` rồi mới chạy khối này.
+
 ```bash
 cd ~/dev/onehub-invest/pipeline
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
@@ -60,12 +62,13 @@ B=~/onehub-backups/db/truoc-ht76-$(date -u +%Y%m%dT%H%M%SZ)
 Q(){ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -Atc "$1"; }
 Q "COPY (SELECT id, price_listed FROM listing_records WHERE id LIKE 'abnb\_%') TO STDOUT" > $B-can.tsv \
   && Q "COPY (SELECT listing_id, night, price FROM nights WHERE listing_id LIKE 'abnb\_%') TO STDOUT" > $B-dem.tsv \
-  && [ $(wc -l < $B-can.tsv) = $(Q "SELECT count(*) FROM listing_records WHERE id LIKE 'abnb\_%'") ] \
-  && [ $(wc -l < $B-dem.tsv) = $(Q "SELECT count(*) FROM nights WHERE listing_id LIKE 'abnb\_%'") ] \
-  && echo "SAO LƯU ĐỦ: $B"
+  && NC=$(Q "SELECT count(*) FROM listing_records WHERE id LIKE 'abnb\_%'") && ND=$(Q "SELECT count(*) FROM nights WHERE listing_id LIKE 'abnb\_%'") \
+  && [ $(wc -l < $B-can.tsv) = $NC ] && [ $(wc -l < $B-dem.tsv) = $ND ] \
+  && echo "$B $NC $ND" > ~/onehub-backups/db/truoc-ht76.du && echo "SAO LƯU ĐỦ: $B"
 ```
 
-Không thấy dòng `SAO LƯU ĐỦ` thì không áp.
+Không thấy dòng `SAO LƯU ĐỦ` thì không áp. Tệp `truoc-ht76.du` ghi tên và số dòng của bản sao lưu đủ gần nhất; mục 4 chỉ lùi theo tệp ấy. Đã áp rồi thì
+không chạy lại khối này.
 
 Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai cột này.
 
@@ -73,19 +76,26 @@ Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai
 
 Cần lời Mạnh lúc lùi, vì cloud cũng đổi theo. **Hoàn PR trên `main` trước**, xong trước 19:30 Chủ nhật; còn mã mới trên `main` thì lượt tuần kế
 đổi lại giá Hà Nội. Rồi nạp hai tệp vào bảng tạm, đặt lại giá và tính lại 300, 400, 410, cũng trong một giao dịch. Mục này chỉ dùng khi đã
-in `ĐÃ ÁP TRỌN` mà phải quay về. Chạy được ở cửa sổ mới: lệnh tự lấy bản sao lưu mới nhất và in tên; tên phải trùng dòng `SAO LƯU ĐỦ`:
+in `ĐÃ ÁP TRỌN` mà phải quay về. Chạy được ở cửa sổ mới. Lệnh tự dừng, không ghi gì,
+khi bản sao lưu thiếu dòng (`SAO LƯU DỞ`) hay khi giá đang có đã bằng bản sao lưu (`KHONG CO GI DE LUI`, tức bản ấy chụp sau khi áp):
 
 ```bash
 cd ~/dev/onehub-invest/pipeline
 P(){ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -q; }
-B=$(ls -t ~/onehub-backups/db/truoc-ht76-*-can.tsv | head -1); B=${B%-can.tsv}; echo "lùi từ: $B"
-docker cp $B-can.tsv one-invest-db:/tmp/ht76-can.tsv && docker cp $B-dem.tsv one-invest-db:/tmp/ht76-dem.tsv && {
+read -r B NC ND < ~/onehub-backups/db/truoc-ht76.du && echo "lùi từ: $B" \
+  && { { [ $(wc -l < $B-can.tsv) = $NC ] && [ $(wc -l < $B-dem.tsv) = $ND ]; } || { echo "SAO LƯU DỞ: $B thiếu dòng, không lùi"; false; }; } \
+  && docker cp $B-can.tsv one-invest-db:/tmp/ht76-can.tsv && docker cp $B-dem.tsv one-invest-db:/tmp/ht76-dem.tsv && {
 cat <<'SQL'
 BEGIN;
 CREATE TEMP TABLE can(id text PRIMARY KEY, gia numeric) ON COMMIT DROP;
 CREATE TEMP TABLE dem(id text, night date, gia numeric, PRIMARY KEY (id, night)) ON COMMIT DROP;
 \copy can FROM '/tmp/ht76-can.tsv'
 \copy dem FROM '/tmp/ht76-dem.tsv'
+DO $ht$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM can c JOIN listing_records l ON l.id = c.id WHERE l.price_listed IS DISTINCT FROM c.gia)
+     AND NOT EXISTS (SELECT 1 FROM dem d JOIN nights n ON n.listing_id = d.id AND n.night = d.night WHERE n.price IS DISTINCT FROM d.gia)
+  THEN RAISE EXCEPTION 'KHONG CO GI DE LUI: giá đang có đã bằng bản sao lưu'; END IF;
+END $ht$;
 UPDATE listing_records l SET price_listed = c.gia FROM can c WHERE c.id = l.id AND l.price_listed IS DISTINCT FROM c.gia;
 UPDATE nights n SET price = d.gia FROM dem d WHERE d.id = n.listing_id AND d.night = n.night AND n.price IS DISTINCT FROM d.gia;
 SQL
@@ -100,9 +110,11 @@ Không thấy dòng `ĐÃ LÙI TRỌN` thì lệnh lùi chưa ghi gì; báo, kh�
 ```bash
 cd ~/dev/onehub-invest
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
-node _acceptance/gia-mot-dem-s01/do/do-gia-mot-dem.mjs --kiem-sau --so-ap _acceptance/gia-mot-dem-s01/ap-may-thu/ap.md   # 0 căn lệch bản thô chia số đêm, 0 đêm khác giá căn, ADR và RevPAR bằng mục 2
-tail -40 pipeline/logs/cloud-sync.log                                 # lượt đồng bộ kế xong, không JOB FAIL
+node _acceptance/gia-mot-dem-s01/do/do-gia-mot-dem.mjs --kiem-sau --so-ap _acceptance/gia-mot-dem-s01/ap-may-thu/ap.md
+tail -40 pipeline/logs/cloud-sync.log
 ```
+
+Dòng đầu phải ra 0 căn lệch bản thô chia số đêm, 0 đêm khác giá căn, ADR và RevPAR bằng mục 2. Nhật ký phải thấy lượt đồng bộ kế xong, không `JOB FAIL`.
 
 Rồi kiểm cổng công khai, chỉ đọc: ADR và RevPAR trên trang Hà Nội, TP.HCM, Hải Phòng bằng mục 2; một căn 2 đêm và một căn 1 đêm ở mỗi thành phố có giá
 bằng giá trên máy thu. Sau một giờ mà cổng còn số cũ thì báo, không tự sửa cloud. Lượt đẩy đầu không nặng hơn thường

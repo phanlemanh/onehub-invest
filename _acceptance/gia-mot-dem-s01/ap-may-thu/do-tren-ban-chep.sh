@@ -5,7 +5,8 @@
 # ap  — E5: kiểm trước, lệnh áp (khối 1), kiểm sau so mục 2; cột khác của căn, số đêm, tập đêm trống không đổi.
 # doc — E6: đọc giá qua hàm thật của app và route /v1/listings của data-api trước và sau lệnh áp.
 # lui — E7: sao lưu (khối 3) → áp (khối 1) → kiểm sau (khối 5) → lùi (khối 4); năm bảng về đúng như trước, so bằng băm. Mỗi lý do dừng
-#       của lệnh áp (bước SQL hỏng, CẢNH BÁO, sáu ô số lệch) và lệnh lùi hỏng giữa chừng có một ca đỏ: thoát khác 0, năm bảng không đổi.
+#       của lệnh áp (bước SQL hỏng, CẢNH BÁO, sáu ô số lệch) và của lệnh lùi (SQL hỏng, bản sao lưu dở,
+#       bản sao lưu chụp sau khi áp) có một ca đỏ: thoát khác 0, năm bảng không đổi. Chưa có ca cho chờ khoá quá 120 giây.
 set -euo pipefail
 CHE_DO=${1:?dùng: do-tren-ban-chep.sh ap|doc|lui}
 GOC=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -13,8 +14,8 @@ HS=$GOC/_acceptance/gia-mot-dem-s01
 AP=$HS/ap-may-thu/ap.md
 DO=$HS/do/do-gia-mot-dem.mjs
 : "${DATABASE_URL:?chạy dưới bash db/db-thu.sh oneinvest_suite_ht76 --chay …}"
-DB=${DATABASE_URL##*/}; DB=${DB%%\?*}
-[[ $DB =~ ^oneinvest_suite_[a-z0-9_]+$ ]] || { echo "từ chối: DB «$DB» không phải DB của lượt (oneinvest_suite_*)" >&2; exit 2; }
+DB=${DATABASE_URL%%\?*}; DB=${DB##*/}
+[[ $DB =~ ^oneinvest_suite_[a-z0-9_]+$ ]] || { echo "từ chối: DB «${DB}» không phải DB của lượt (oneinvest_suite_*)" >&2; exit 2; }
 TAM=$(mktemp -d); trap 'rm -rf "$TAM"' EXIT
 export PG_TU=$GOC/pipeline/package.json
 # node_modules gitignored: mượn của checkout chính khi worktree chưa có
@@ -29,7 +30,10 @@ khoi() {
     | sed -e "s#~/dev/onehub-invest#$GOC#g" -e "s#5433/oneinvest\$#5433/$DB#" -e "s#5433/oneinvest\([^_[:alnum:]]\)#5433/$DB\1#g" \
           -e "s#-d oneinvest #-d $DB #g" -e "s#~/onehub-backups/db#$TAM#g"
 }
-chay_khoi() { local s; s=$(cat); [ -n "$s" ] || { echo "khối rỗng — ap.md đổi khuôn?" >&2; exit 2; }; bash -euo pipefail -c "$s"; }
+chay_khoi() { local s; s=$(cat); [ -n "$s" ] || { echo "khối rỗng — ap.md đổi khuôn?" >&2; exit 2; }
+  # khối sau khi đổi đích mà còn trỏ DB chung thì không chạy
+  if printf '%s\n' "$s" | grep -Eq '5433/oneinvest([^_]|$)|-d +oneinvest( |$)|127\.0\.0\.1|--dbname|~/onehub-backups'; then echo "khối của ap.md còn trỏ DB hay thư mục thật — không chạy" >&2; exit 2; fi
+  bash -euo pipefail -c "$s"; }
 
 # Băm một bảng, bỏ cột giờ tính.
 bam() {
@@ -133,6 +137,15 @@ lui)
   Q "ALTER TABLE listing_stats ADD CONSTRAINT ht76_hong CHECK (false) NOT VALID" > /dev/null
   khoi 4 | phai_do "lệnh lùi hỏng giữa chừng" ht76_hong h1
   Q "ALTER TABLE listing_stats DROP CONSTRAINT ht76_hong" > /dev/null
+  # 5. bản sao lưu dở: tệp giá đêm cụt một dòng
+  read -r B _ < "$TAM/truoc-ht76.du"; cp "$B-dem.tsv" "$TAM/dem-du"; sed '$d' "$TAM/dem-du" > "$B-dem.tsv"
+  khoi 4 | phai_do "bản sao lưu cụt một dòng" "SAO LƯU DỞ" h1
+  cp "$TAM/dem-du" "$B-dem.tsv"
+  # 6. sao lưu lần nữa SAU khi áp rồi lùi: bản ấy mang giá mới, phải từ chối chứ không báo đã lùi
+  cp "$TAM/truoc-ht76.du" "$TAM/du-dung"; khoi 3 | chay_khoi > /dev/null
+  [ "$(cat "$TAM/truoc-ht76.du")" != "$(cat "$TAM/du-dung")" ] || { echo "bản sao lưu thứ hai trùng tên bản đầu — ca đỏ 6 rỗng" >&2; exit 1; }
+  khoi 4 | phai_do "bản sao lưu chụp sau khi áp" "KHONG CO GI DE LUI" h1
+  cp "$TAM/du-dung" "$TAM/truoc-ht76.du"
   # chiều đỏ: lùi thiếu câu giá đêm thì giá đêm không về như trước
   khoi 4 | grep -v '^UPDATE nights' | chay_khoi
   [ "$(bam dem)" != "$(cat "$TAM/h0-dem")" ] || { echo "LUI THIEU GIA DEM: thước không bắt được lùi thiếu bước giá đêm" >&2; exit 1; }
