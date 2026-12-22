@@ -110,12 +110,16 @@ async function main() {
     let ma = 0;
     for (const khai of JOBS) {
       const log = values.log ?? path.join(GOC, khai.log);
+      // Job này hỏng thì job sau vẫn chạy; giữ mã khác 0 đầu tiên, như job_run của scripts/lib/job-step.sh.
+      let maJob;
       try {
-        ma ||= await motJob(client, khai, { kiemSo: values.kiem, log, thu: values.thu });
+        maJob = await motJob(client, khai, { kiemSo: values.kiem, log, thu: values.thu });
       } catch (e) {
         if (e.path !== log) throw e;
-        throw new LoiBiet(`log vắng: ${path.basename(log)} (${e.code})`, 2);
+        console.error(`so-luot-chay: log vắng: ${path.basename(log)} (${e.code})`);
+        maJob = 2;
       }
+      ma ||= maJob;
     }
     return ma;
   } finally {

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -357,6 +357,59 @@ test("SLC-AC-4 --thu chạy trọn rồi không ghi gì; gọi qua đường sym
   const kq = await nap(url, log, [], path.join(d, "kho/pipeline/so-luot-chay/nap.mjs"));
   assert.equal(kq.ma, 0, kq.ra);
   assert.equal(await dem(client), 5);
+});
+
+/** Nạp, nạp lại rồi kiểm bằng tiến trình thật: tệp log phải còn nguyên nội dung và giờ sửa. */
+async function kiemLogNguyen(url, tep = NAP) {
+  const log = tepLog(luot(L1) + "dòng của lệnh khác\n");
+  const cu = new Date("2026-12-01T00:00:00Z");
+  utimesSync(log, cu, cu);
+  const dau = () => [createHash("sha256").update(readFileSync(log)).digest("hex"), statSync(log).mtimeMs, statSync(log).size];
+  const truoc = dau();
+  for (const args of [[], [], ["--kiem"], ["--thu"]]) {
+    const kq = await nap(url, log, args, tep);
+    assert.equal(kq.ma, 0, kq.ra);
+  }
+  if (JSON.stringify(dau()) !== JSON.stringify(truoc)) throw new Error("SLC-AC-7 bộ nạp đổi tệp log");
+}
+
+test("SLC-AC-7 bộ nạp chạy thật không đổi nội dung hay giờ sửa của log; chiều đỏ: bản sao chạm vào log thì đỏ", async () => {
+  await kiemLogNguyen((await schemaRieng("nguyen")).url);
+  const doc = "docLog(readFileSync(log), job)";
+  for (const [i, cham] of ["utimesSync(log, new Date(), new Date())", 'appendFileSync(log, "x\\n")'].entries()) {
+    const tep = napPha({ "nap.mjs": [doc, `docLog(((await import("node:fs")).${cham}, readFileSync(log)), job)`] });
+    await assert.rejects(kiemLogNguyen((await schemaRieng(`nguyendo${i}`)).url, tep), /SLC-AC-7 bộ nạp đổi tệp log/);
+  }
+});
+
+test("nhiều job: job trước có dòng lỗi, thiếu dòng hay vắng log thì job sau vẫn được nạp và so; giữ mã khác 0 đầu tiên", async () => {
+  const d = thuMucTam();
+  const log = tepLog(luot(L1), d);
+  const truoc = path.join(d, "truoc.log");
+  writeFileSync(truoc, "JOB STEP [job-truoc] bước b1 mã\n");
+  const khai = (ten) => path.join(path.basename(d), ten);
+  const tep = napPha({ "job.mjs": ["export const JOBS = [\n", `export const JOBS = [\n  { job: "job-truoc", source: "S05", log: ${JSON.stringify(khai("truoc.log"))}, steps: ["b1"] },\n`] });
+  writeFileSync(path.join(path.dirname(tep), "job.mjs"), pha(readFileSync(path.join(path.dirname(tep), "job.mjs"), "utf8"), '"pipeline/logs/chotot.log"', JSON.stringify(khai("chotot.log"))));
+  const chay = (url, ...args) => chayLenh(process.execPath, [tep, ...args], { DATABASE_URL: url });
+
+  const a = await schemaRieng("haijob");
+  const loi = await chay(a.url);
+  assert.equal(loi.ma, 3, loi.ra);
+  assert.match(loi.ra, /chotot-daily: thêm 5 dòng bước/);
+  assert.equal(await dem(a.client), 5);
+  await a.client.query("DELETE FROM job_step_runs WHERE step_no = 2");
+  const so = await chay(a.url, "--kiem");
+  assert.equal(so.ma, 1, so.ra);
+  assert.match(so.ra, /job-truoc: /);
+  assert.match(so.ra, /chotot-daily: trong log 5 · trong sổ 4/);
+
+  rmSync(truoc);
+  const b = await schemaRieng("haijobvang");
+  const vang = await chay(b.url);
+  assert.equal(vang.ma, 2, vang.ra);
+  assert.match(vang.ra, /so-luot-chay: log vắng: truoc\.log/);
+  assert.equal(await dem(b.client), 5);
+  assert.ok(readFileSync(log, "utf8").length > 0);
 });
 
 // ---- Kiểm 100 % ----
