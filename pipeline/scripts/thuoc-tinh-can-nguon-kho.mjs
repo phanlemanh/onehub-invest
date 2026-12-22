@@ -212,11 +212,12 @@ export function inBang(kq, kh) {
   return ra.join("\n");
 }
 
-function chanDich(url, ghiVao, dbThat) {
+/** `tenDb` là tên DB mà pg thật sự nối (Client.database): URL không ghi tên thì pg lấy PGDATABASE hay tên người dùng. */
+function chanDich(url, tenDb, ghiVao, dbThat) {
   const u = new URL(url.replace(/^postgres(ql)?:/, "http:"));
   const host = process.env.PGHOST ?? u.searchParams.get("host") ?? u.hostname;
   if (!["localhost", "127.0.0.1", "::1", "[::1]", ""].includes(host)) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: máy chủ ngoài máy này bị chặn"), { ma: 2 });
-  if (ghiVao && u.pathname.replace(/^\//, "") === "oneinvest" && !dbThat) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: ghi vào DB máy thu cần --db-that"), { ma: 2 });
+  if (ghiVao && tenDb === "oneinvest" && !dbThat) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: ghi vào DB máy thu cần --db-that"), { ma: 2 });
 }
 
 async function main() {
@@ -228,8 +229,8 @@ async function main() {
   const nguonRut = i >= 0 ? a[i + 1] : null;
   if (i >= 0 && (coGhi || !LUAT[nguonRut])) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: --rut nhận S08 hoặc S10, không đi cùng --ghi"), { ma: 2 });
   const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
-  chanDich(url, coGhi || i >= 0, a.includes("--db-that"));
   const c = new pg.Client({ connectionString: url });
+  chanDich(url, c.database, coGhi || i >= 0, a.includes("--db-that"));
   await c.connect();
   try {
     await c.query(coGhi || i >= 0 ? "BEGIN" : "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");

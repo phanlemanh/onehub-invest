@@ -179,6 +179,11 @@ test("DA77-AC-5 ghi hay rút vào DB tên oneinvest thiếu --db-that thì thoá
   const goi = (...a) => spawnSync(process.execPath, [LENH, ...a], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest" } });
   for (const a of [["--ghi"], ["--rut", "S08"]]) { const r = goi(...a); assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /--db-that/); }
   assert.equal(goi("--ghi", "--db-that").status, 1, "có cờ thì đi tới bước nối (cổng 1 không ai nghe)");
+  // URL không ghi tên DB: pg lấy PGDATABASE, rồi tên người dùng. Rào phải xét tên DB mà pg thật sự nối.
+  const goiKhongTen = (url, env, ...a) => spawnSync(process.execPath, [LENH, ...a], { encoding: "utf8", env: { ...process.env, PGDATABASE: undefined, PGUSER: undefined, ...env, DATABASE_URL: url } });
+  for (const [url, env] of [["postgres://oneinvest@127.0.0.1:1", {}], ["postgres://127.0.0.1:1", { PGUSER: "oneinvest" }], ["postgres://ai-do@127.0.0.1:1/", { PGDATABASE: "oneinvest" }]]) {
+    for (const a of [["--ghi"], ["--rut", "S08"]]) { const r = goiKhongTen(url, env, ...a); assert.equal(r.status, 2, `DA77-AC-5 URL không tên DB lọt rào: ${r.stderr}`); assert.match(r.stderr, /--db-that/); }
+  }
   for (const a of [["--rut"], ["--rut", "S16"], ["--rut", "S08", "--ghi"], ["--la"]]) assert.equal(goi(...a).status, 2, a.join(" "));
   const xa = spawnSync(process.execPath, [LENH], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://vi-du.invalid:5432/oneinvest_thu" } });
   assert.equal(xa.status, 2);
