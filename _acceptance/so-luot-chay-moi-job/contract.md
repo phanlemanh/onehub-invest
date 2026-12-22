@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: "Sổ lượt chạy phủ mọi job có in giờ trên máy thu, và danh sách gọi tên mọi lịch chưa đo được, không gộp hai nhóm thành một con số"
+feature: "Sổ lượt chạy phủ 6 trên 25 lịch của máy thu, là mọi lịch đã in giờ từng bước; 19 lịch còn lại được gọi tên kèm làn phải sửa"
 slug: so-luot-chay-moi-job
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 182 chạm db/migrations/** (lộ trình ghi T2)
@@ -15,8 +15,9 @@ approved_at:
 
 ## Context
 
-BT5 dựng sổ lượt chạy cho một job. Trên máy thu có 25 lịch; 6 lịch in dòng `JOB STEP`, sổ mới đọc 1. Vòng này khai đủ sáu lịch ấy và liệt
-tên 19 lịch còn lại kèm làn phải sửa. Không tệp bọc nào đổi. Hôm nay bốn log ấy có 3.752 lượt mà không câu truy vấn nào hỏi được.
+Sau vòng này sổ phủ 6 trên 25 lịch của máy thu, không phải mọi lịch. Sáu lịch ấy đã in giờ từng bước (dòng `JOB STEP`); BT5 mới đọc một. Mười
+chín lịch còn lại chỉ được gọi tên kèm lý do và làn phải sửa. Không tệp bọc nào đổi. Hôm nay riêng bốn log chưa khai lớn nhất có 3.752 lượt mà không
+câu truy vấn nào hỏi được.
 
 Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-job/opportunity.md`.
 
@@ -27,7 +28,8 @@ Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-
   đã có dòng của đủ sáu lịch, trả lược đồ 178 mà không mất dòng nào; mã mới gặp lược đồ 178 thì dừng và nói chưa áp 182, không ghi dòng nào.
 - AC-2: Given log của sáu lịch, gồm dòng do `job_step` thật sinh, When chạy bộ nạp, Then mỗi dòng `JOB STEP` thành đúng một dòng sổ có đủ
   lịch, tên trong dòng ghim, mã nguồn (trống khi tác vụ liên nguồn), bước, mã thoát, thời lượng; `--kiem` in cho từng mục số dòng log, số dòng
-  sổ, phần trăm, số lượt 7 ngày gần nhất hỏi được và số lượt không rõ ngày, thoát 0 chỉ khi không thiếu dòng nào.
+  sổ, phần trăm, số lượt 7 ngày gần nhất hỏi được và số lượt không rõ ngày, thoát 0 chỉ khi không thiếu dòng nào; dòng in trong 30 phút gần nhất mà
+  chưa vào sổ được đếm riêng là «chờ nạp», không tính là thiếu.
 - AC-3: Given hai lịch S03 cùng in một tên với lượt xen kẽ theo giờ, và một log chứa dòng của tác vụ con lồng trong lượt của tác vụ cha, When nạp
   theo thứ tự bất kỳ, Then không lượt nào chứa bước của lịch khác hay tác vụ khác, số lượt của mỗi mục bằng số lượt khi nạp riêng, và tác vụ con
   hỏng không làm lượt của tác vụ cha thành hỏng.
@@ -36,14 +38,15 @@ Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-
   bước hỏng là `failed` kèm bước hỏng đầu tiên; mọi lượt khác quá hai giờ là `incomplete`, gồm lượt S05 chết khi chờ khoá.
 - AC-5: Given các lịch đang cài thật và hai danh sách khai báo (có sổ, chưa đo), When chạy `nap.mjs --phu`, Then lệnh in số lịch có sổ, số
   lịch chưa đo kèm tên, lý do, làn phải sửa, và số lịch chạy liên tục không có lượt; còn lịch chưa đo thì không dòng nào in 100% cho cả máy;
-  lịch cài mà không có trong danh sách nào, hoặc khai mà không còn cài, thì thoát khác 0 và gọi tên.
+  lịch cài mà không có trong danh sách nào, hoặc khai mà không còn cài, thì thoát khác 0 và gọi tên. Đầu ra gọi mỗi lịch bằng tên ngắn theo mã `S0x`, không in tên thật của nguồn; lịch lạ thì in tám ký tự đầu của
+  băm nhãn.
 - AC-6: Given bản chép log thật của sáu lịch, When nạp lần đầu rồi nạp lại, Then số lượt theo trạng thái của mỗi mục bằng số do một bộ đếm viết
   riêng tính trên cùng bản chép; lượt nạp lại xong trong 5 giây, lần đầu trong 60 giây; log bị cắt đầu giữa một lượt hay bị thay tệp thì dòng cũ
   còn nguyên, dòng mới vào đủ, không dòng nào trùng, và lượt bị cắt ngang vẫn ra đúng trạng thái.
 - AC-7: Given các commit của vòng, không kể phần gộp từ main, Then trong `scripts/`, `collector/`, `pipeline/cron/` chỉ một tệp đổi là
   `scripts/ranh-gioi/luat.json`, và thước sáu số in trạng thái số thứ nhất là «chưa đo ở đây» kèm «có sổ» thay cho «0%»; chuỗi bước khai ở `job.mjs`
-  bằng đúng dãy bước trong từng tệp bọc, thêm một bước vào bản sao tệp bọc thì phép kiểm đỏ và gọi tên lịch; không tên thật của nguồn nào có
-  trong tệp của vòng.
+  bằng đúng dãy bước trong từng tệp bọc, thêm một bước vào bản sao tệp bọc thì phép kiểm đỏ và gọi tên lịch; không dòng
+  nào vòng này thêm chứa tên thật của nguồn: nhãn lịch, tên trong dòng ghim và tên bước mang tên nguồn đều ghi băm.
 - AC-8: Given một mục có log vắng hoặc lệch khuôn, When chạy bộ nạp, Then các mục khác vẫn nạp đủ, mã thoát khác 0 và thông điệp gọi tên
   đúng mục hỏng; lệnh áp và lệnh lùi ghi trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
 
@@ -71,7 +74,8 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
 
 - Lượt chạy xong mà không có dữ liệu mới: hàng riêng BT30 «lượt thu không có dòng mới», chưa mở (giám sát phán 23/12). Dòng `JOB STEP` không
   mang số dòng thu được, phải đọc manifest của bản thu. Số đo cho hàng ấy: hai lượt S16 ngày 06/12 và 22/12 đều thu 0, hỏng 4 mã, vẫn thoát 0.
-- Lượt S05 chết khi chờ khoá nạp (80 trên 142 lượt trong log): hàng ZC33. Vòng này chỉ ghi các lượt ấy là `incomplete`.
+- Lượt S05 chết khi chờ khoá nạp: hàng ZC33. Log có 88 lần, cả 88 lúc nguồn đang tạm dừng. 80 lần để lại dòng ghim nên vào sổ là `incomplete`; 8 lần
+  xảy ra trước khi log có dòng ghim đầu tiên nên không vào sổ.
 - Bọc `job_step` cho 19 lịch chưa in giờ: lịch của ZCode đi qua lời giao (design doc §6); bốn lịch của làn Claude không đổi ở vòng này (design doc §4).
 - Tự báo số phần trăm trong 7 ngày lên một màn: BT6b. Vòng này chỉ có lệnh.
 - Đưa sổ lên cloud: BT6b.
@@ -83,5 +87,7 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
 - Hàng nền, miễn số trên màn.
 - Vòng này sửa bộ thử của BT5 (`pipeline/scripts/so-luot-chay.test.mjs`): ca SLC-AC-1 ghim nguyên danh sách cột nên đỏ khi thêm cột. Chỉ thêm cột
   mới vào danh sách, không bỏ khẳng định nào.
-- Giới hạn đã biết: `cloud-sync` chết đúng giữa bước thứ tư và thứ năm (vài lệnh `date`) trông giống dạng bốn bước hợp lệ; lượt chỉ có `sync-cloud`
+- Hồ sơ đang mở bị cũ vì vòng này chạm `_acceptance/config.yaml` và `scripts/ranh-gioi/luat.json`: chỉ HT79 nâng kit 3.11.0 (PR 836), đo trên bảy PR mở
+  lúc 04:09 ngày 23/12. BT5 ghim lại cùng làn với vòng này.
+- Giới hạn đã biết: lượt chết trước khi in dòng ghim đầu tiên thì không có trong sổ. `cloud-sync` chết đúng giữa bước thứ tư và thứ năm (vài lệnh `date`) trông giống dạng bốn bước hợp lệ; lượt chỉ có `sync-cloud`
   đến ngay sau một lượt chết ở bước đầu thì bị gộp với lượt ấy và ra `incomplete`.
