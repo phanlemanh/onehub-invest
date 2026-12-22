@@ -1,0 +1,66 @@
+{
+ "data": {
+  "presentation": {
+   "stayProductDetailPage": {
+    "sections": {
+     "sections": [
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "BOOK_IT_FLOATING_FOOTER",
+       "section": {
+        "__typename": "BookItSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "POLICIES_DEFAULT",
+       "section": {
+        "__typename": "PoliciesSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "BOOK_IT_SIDEBAR",
+       "section": {
+        "__typename": "BookItSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "BOOK_IT_NAV",
+       "section": {
+        "__typename": "BookItSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "CANCELLATION_POLICY_PICKER_MODAL",
+       "section": {
+        "__typename": "CancellationPolicyPickerSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "pluginPointId": "BOOK_IT_CALENDAR_SHEET",
+       "section": {
+        "__typename": "BookItSection"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "node": {
+   "__typename": "DemandStayListing",
+   "pdpPresentation": {
+    "bookIt": {
+     "__typename": "StandardBookIt",
+     "availability": {
+      "__typename": "BookItAvailability",
+      "eligibility": null
+     }
+    }
+   }
+  }
+ }
+}
