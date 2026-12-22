@@ -11,6 +11,8 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { giaMotDem } from "../../../pipeline/lib/s01-gia.mjs";
+
 const SLUG = "s01-bat-gia-khoi-dat-phong";
 const TEN = ["air", "bnb"].join(""); // tên nguồn thật không viết nguyên văn trong tệp này
 /** HỎI s02-2112-2 đã có lời trả lời (claudedp, 22/12/2026): thêm một khoá `payload.pdpBookIt` vào bản ghi căn,
@@ -102,7 +104,6 @@ const banCu = cu(BO_THU);
 const GIU_DONG = [
   "const defaultCi = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);",
   "const defaultCo = new Date(Date.now() + 32 * 864e5).toISOString().slice(0, 10);",
-  "const url = `https://www.",
   "await page.goto(url, { waitUntil: \"domcontentloaded\", timeout: NAV_TIMEOUT });",
   "const NAV_TIMEOUT = 45_000;",
   "requestsPerSecond: 0.35,",
@@ -113,17 +114,24 @@ const GIU_DONG = [
   "chromium.launch({ channel: \"chrome\", headless: false })",
 ];
 const dem = (s, x) => s.split(x).length - 1;
-const lechGiu = GIU_DONG.filter((x) => dem(moi, x) !== dem(banCu, x));
-const soLanGoi = (s) => dem(s, "await load(");
+/** Trọn dòng địa chỉ trang, tới hết `check_out` — so bằng nhau, không đếm đoạn đầu dòng (vòng 7: xoá tham số ngày vẫn qua). */
+const dongUrl = (s) => s.match(/^\s*const url = `https:\/\/www\..*$/gmu) ?? [];
+const urlDung = (s) => dongUrl(s).length === 1 && dongUrl(s)[0] === dongUrl(banCu)[0] && dongUrl(s)[0].includes("&check_in=${ci}&check_out=${co}`");
+const lechGiuCua = (s) => [...GIU_DONG.filter((x) => dem(s, x) !== dem(banCu, x)), ...(urlDung(s) ? [] : ["địa chỉ trang"])];
+const lechGiu = lechGiuCua(moi);
+/** Các lời nạp trang kèm tham số cửa sổ ngày, theo thứ tự. */
+const loiGoi = (s) => s.match(/await load\([^)]*\)/gu) ?? [];
+const soLanGoi = (s) => loiGoi(s).length;
 const itemMoi = layKhoi(moi, "const listingItem = (", "\n});\n");
 const itemCu = layKhoi(banCu, "const listingItem = (", "\n});\n");
 const khuonDung = DOI_HOP_DONG
   ? itemMoi !== null && itemMoi === itemCu.replace("    calendar: r.cal,\n", `    calendar: r.cal,\n    ${KHOA_MOI}: r.bookIt ?? null,\n`)
   : itemMoi !== null && itemMoi === itemCu;
-if (lechGiu.length === 0 && soLanGoi(moi) === soLanGoi(banCu))
-  console.log(`bộ thu giữ ${GIU_DONG.length} dòng nhịp/số trang/tham số ngày và ${soLanGoi(moi)} chỗ nạp trang như bản cũ`);
+const phaUrl = lechGiuCua(moi.replace("&check_in=${ci}&check_out=${co}", ""));
+if (lechGiu.length === 0 && phaUrl.length === 1 && loiGoi(moi).join("|") === loiGoi(banCu).join("|"))
+  console.log(`bộ thu giữ ${GIU_DONG.length + 1} dòng nhịp/số trang/tham số ngày và ${soLanGoi(moi)} chỗ nạp trang kèm cửa sổ ngày như bản cũ (bản phá xoá check_in, check_out: bị bắt)`);
 else {
-  console.log(`BỘ THU ĐỔI NHỊP, SỐ TRANG HAY THAM SÁU NGÀY (${lechGiu.length} dòng lệch; chỗ nạp trang ${soLanGoi(banCu)} → ${soLanGoi(moi)})`);
+  console.log(`BỘ THU ĐỔI NHỊP, SỐ TRANG HAY THAM SỐ NGÀY (${lechGiu.length} dòng lệch; chỗ nạp trang ${soLanGoi(banCu)} → ${soLanGoi(moi)})`);
   loi++;
 }
 if (khuonDung) console.log(DOI_HOP_DONG ? `khuôn item: chỉ thêm đúng một khoá payload.${KHOA_MOI} (null khi phản hồi không tới)` : "khuôn item giữ nguyên như bản cũ (không thêm khoá nào)");
@@ -143,6 +151,40 @@ if (DOI_HOP_DONG) {
   console.log("DATA-CONTRACT ĐỔI KHI CHƯA CÓ LỜI TRẢ LỜI HỎI");
   loi++;
 } else console.log("DATA-CONTRACT không đổi");
+// Luật đọc giá trong tài liệu (AC-12): ba câu của luật, và ví dụ bằng số phải ra đúng kết quả của bộ đọc giá đang chạy.
+{
+  const phang = (s) => s.replace(/\s+/gu, " ");
+  /** Lỗi của mục S01 v17 trong một bản tài liệu; mảng rỗng là đúng. */
+  const loiLuatGia = (tl) => {
+    const s = phang(layKhoi(tl, "## Nguồn S01 — bộ thu chi tiết: bản ghi căn (v17", "**Bên nạp phải chấp nhận") ?? "");
+    const g = [];
+    if (!s.includes("`pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine` mang giá **TỔNG cho số đêm của cửa sổ đã hỏi**, không phải giá một đêm")) g.push("không nói giá là tổng");
+    if (!s.includes("Giá một đêm = tổng sau giảm chia cho số đêm ở `qualifier`")) g.push("không nói cách ra giá một đêm");
+    if (!s.includes("**Không dùng đơn giá in sẵn** «N đêm x P»")) g.push("không cấm đơn giá in sẵn");
+    const vd = s.match(/Ví dụ: tổng «([^»]+)» với nhãn «([^»]+)» → (\d+) đồng một đêm/u);
+    if (!vd) g.push("không có ví dụ bằng số");
+    else {
+      const primaryLine = { price: vd[1], qualifier: vd[2] };
+      const kq = giaMotDem({ pdpBookIt: { data: { node: { pdpPresentation: { bookIt: { structuredDisplayPrice: { primaryLine } } } } } } });
+      if (kq.gia !== Number(vd[3])) g.push(`ví dụ ghi ${vd[3]}, bộ đọc giá ra ${kq.gia}`);
+    }
+    return g;
+  };
+  const tl = doc("collector/docs/DATA-CONTRACT.md");
+  const g = loiLuatGia(tl);
+  const PHA = [
+    ["gọi tổng là giá một đêm", "mang giá **TỔNG cho số đêm của\n   cửa sổ đã hỏi**, không phải giá một đêm", "mang giá **một đêm**"],
+    ["bỏ phép chia", "Giá một đêm = tổng sau giảm chia cho số đêm ở `qualifier`", "Giá một đêm = tổng sau giảm"],
+    ["cho dùng đơn giá in sẵn", "**Không dùng đơn giá in sẵn**", "**Được dùng đơn giá in sẵn**"],
+    ["ví dụ sai số", "→ 1515491 đồng một đêm", "→ 3030982 đồng một đêm"],
+  ];
+  const song = PHA.filter(([, a, b]) => tl.split(a).length !== 2 || loiLuatGia(tl.replace(a, b)).length !== 1).map(([ten]) => ten);
+  if (g.length === 0 && song.length === 0) console.log(`DATA-CONTRACT, luật đọc giá: tổng theo số đêm, chia ra giá một đêm, cấm đơn giá in sẵn; ví dụ bằng số khớp bộ đọc giá đang chạy (${PHA.length} bản phá tài liệu đều bị bắt)`);
+  else {
+    console.log(`LUẬT ĐỌC GIÁ TRONG DATA-CONTRACT SAI (${[...g, ...song.map((x) => `bản phá sống: ${x}`)].join("; ")})`);
+    loi++;
+  }
+}
 // schemaVersion 17: khai đúng một lần ở bộ thu chi tiết; bộ thu danh sách và hằng mặc định của lõi không đổi
 const soKhai = dem(moi, "  schemaVersion: 17,\n");
 const hangLoiDoi = dongDoi(LOI_STORAGE);

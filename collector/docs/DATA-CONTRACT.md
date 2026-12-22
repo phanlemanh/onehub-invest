@@ -384,21 +384,23 @@ không có giá: z».
 | `pdpBookIt` | **v17**: thân phản hồi khối đặt phòng, nguyên vẹn — nơi duy nhất trên trang còn mang giá từ 13/12/2026 | **luôn có khoá**; `null` khi phản hồi không tới |
 | `httpStatus`, `pageTitle`, `pageOutcome` | mã trạng thái, tiêu đề tài liệu chính, cờ phân loại (`live` · `gone` · `empty`) | chỉ lượt theo tệp ID |
 
-Luật bất biến: `pdpBookIt` thuộc **cùng một lần nạp** với `pdpSections` và `calendar` được ghi. Bộ thu nạp lại một
-trang theo hai lối (trang trống nạp lại một lần; không có giá ở cửa sổ mặc định thì nạp lại theo cửa sổ có chỗ
-trống): khi lần hai được chọn để ghi thì cả ba khoá của lần hai, khi vẫn không có giá thì cả ba của lần một. Căn đã
-rời, căn trống vẫn thành item và vẫn có khoá `pdpBookIt` (thân nếu bắt được, nếu không `null`).
+Luật bất biến: `pdpBookIt` thuộc **cùng một lần nạp** với `url`, `deferredState` và `pdpSections` được ghi. Bộ thu nạp
+lại một trang theo hai lối (trang trống nạp lại một lần; không có giá ở cửa sổ mặc định thì nạp lại theo cửa sổ có
+chỗ trống): khi lần hai được chọn để ghi thì các khoá ấy của lần hai, khi vẫn không có giá thì của lần một.
+**Ngoại lệ là `calendar`**: ở lối nạp lại theo cửa sổ, lịch của lần hai không tới thì item giữ lịch của lần một; item
+không có dấu nào cho biết đã giữ. Căn đã rời, căn trống vẫn thành item và vẫn có khoá `pdpBookIt` (thân nếu bắt được,
+nếu không `null`).
 
 Luật đọc giá (bên nạp và bên transform):
 
-1. `pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price` là giá **TỔNG cho số
-   đêm của cửa sổ đã hỏi**, không phải giá một đêm (`displayPriceStyle = TOTAL_ONLY`). Số đêm nằm ở
-   `primaryLine.qualifier` («cho 1 đêm», «cho 2 đêm»). Giá một đêm = chia `primaryLine.price` cho số đêm ở
-   `qualifier`, hoặc lấy ở `structuredDisplayPrice.explanationData.priceDetails[].items[].description`
-   («2 đêm x 1.515.491 ₫»). Bản thu 08/12/2026 có sẵn cả hai hình «cho 1 đêm» và «cho 2 đêm».
-2. Khoá giá nằm trong `structuredDisplayPrice` (`primaryLine.price`, `primaryLine.discountedPrice`,
-   `primaryLine.priceString` hoặc `priceString`); chuỗi giá ghi nguyên văn của nguồn — số, khoảng trắng không
-   ngắt (U+00A0), dấu ₫.
+1. `pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine` mang giá **TỔNG cho số đêm của
+   cửa sổ đã hỏi**, không phải giá một đêm (`displayPriceStyle = TOTAL_ONLY`). Số đêm nằm ở `primaryLine.qualifier`
+   («cho 1 đêm», «cho 2 đêm»). Giá một đêm = tổng sau giảm chia cho số đêm ở `qualifier`, làm tròn tới đồng; tổng sau
+   giảm là `discountedPrice`, không có thì `price`, không có nữa thì `priceString`. **Không dùng đơn giá in sẵn**
+   «N đêm x P» ở `explanationData`: P có lúc là giá trước giảm. Bộ đọc đang chạy: `pipeline/lib/s01-gia.mjs` (HT76).
+   Ví dụ: tổng «3.030.982 ₫» với nhãn «cho 2 đêm» → 1515491 đồng một đêm. Bản thu 08/12/2026 có sẵn cả hai hình
+   «cho 1 đêm» và «cho 2 đêm».
+2. Chuỗi giá ghi nguyên văn của nguồn — số, khoảng trắng không ngắt (U+00A0), dấu ₫.
 3. Trước 13/12/2026 (các bản `schemaVersion` 4): giá nằm ở
    `pdpSections.data.presentation.stayProductDetailPage.sections.sections[].section.structuredDisplayPrice` của
    các khối `BookItSection`; từ 13/12 các khối này chỉ còn `__typename`. Bản thu từ 13/12 tới khi v17 chạy không

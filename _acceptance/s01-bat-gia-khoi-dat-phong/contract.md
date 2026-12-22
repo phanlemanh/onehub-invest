@@ -87,7 +87,8 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   payload của lối hàng đợi cộng khoá mới), tệp test nối bộ thu với lệnh kiểm hợp đồng thu
   (`s01-hop-dong-thu.test.ts`), một kiểu trong `collector/contract/hop-dong.mjs` (`deferredState` của S01 được null), dòng
   executor thêm vào `_acceptance/config.yaml`, một hàng nối hồ sơ thêm vào `docs/plan/lo-trinh.json` (hạng T2, 12 tiêu chí), hai tệp máy sinh từ hồ sơ (`LO-TRINH.html`, `PRODUCT-MAP.md`) và
-  DATA-CONTRACT chỉ thêm dòng. Bộ thu giữ nguyên 11 dòng nhịp, số trang, tham số ngày và 3 chỗ nạp trang. Khuôn item chỉ
+  DATA-CONTRACT chỉ thêm dòng. Bộ thu giữ nguyên 11 dòng nhịp, số trang, tham số ngày (trọn dòng địa chỉ trang) và 3 chỗ nạp trang
+  kèm cửa sổ ngày của từng chỗ. Khuôn item chỉ
   thêm đúng một khoá `payload.pdpBookIt` (bốn khoá payload cũ và ba khoá của lối tệp ID không đổi; `meta` không thêm
   trường). Không migration, không plist/launchd, không checkpoint, không bản thu, không DB, không `pipeline/`.
   `cd collector && npm run check && npm test` xanh, số ca từ 345 trở lên.
@@ -97,8 +98,10 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   hai của lần một); phản hồi không tới thì bằng `null`, không bỏ khoá; căn đã rời, căn trống vẫn có khoá (thân nếu bắt
   được, nếu không `null`). Given bộ lập lịch thật chạy bộ thu chi tiết, Then manifest ghi `schemaVersion` 17 và item trong
   bản ghi mang khoá ấy; Given bộ thu không khai số và bộ thu danh sách của S01, Then vẫn ghi 4, hằng mặc định của lõi vẫn
-  4. Given DATA-CONTRACT, Then có mục lịch sử v17 và bảng payload của S01 nêu rõ `primaryLine.price` là giá TỔNG cho số
-  đêm ở `qualifier` («cho 1 đêm», «cho 2 đêm»), giá một đêm phải chia theo `qualifier` hoặc lấy ở `explanationData`.
+  4. Given DATA-CONTRACT, Then có mục lịch sử v17 và bảng payload của S01 nêu rõ giá ở
+  `primaryLine` là giá TỔNG cho số đêm ở `qualifier` («cho 1 đêm», «cho 2 đêm»), giá một đêm là tổng sau giảm chia cho số
+  đêm, không dùng đơn giá in sẵn «N đêm x P»; ví dụ bằng số trong tài liệu ra đúng kết quả của bộ đọc giá đang chạy
+  (`pipeline/lib/s01-gia.mjs`).
   Given bản thu do vòng thu và bộ lập lịch thật ghi ra ở tám hình (hàng đợi: đủ phản hồi, khối đặt phòng không tới, chỉ có
   khối đặt phòng; tệp ID: ba hình ấy, căn đã rời, trang trống), When chạy lệnh kiểm hợp đồng thu, Then cả tám ĐẠT ở phiên
   bản 17; bỏ khoá `pdpBookIt` hay ghi `deferredState` sai kiểu thì HỎNG và gọi đúng tên trường.
@@ -151,8 +154,8 @@ Bỏ morphological-scan — năm trục liệt kê tay ở trên, phép đo đ�
   trước khi nạp trang nên không nối tiếp thời gian); nếu phản hồi không tới, trang chờ thêm tới thời hạn 20 giây của lời
   chờ, trừ thời điểm hai phản hồi kia đã tới xong — nhiều nhất 20 giây một trang, và không vượt lời chờ lịch 25 giây.
 - Luật đọc giá cho bên phía sau: `primaryLine.price` là giá TỔNG cho số đêm ở `qualifier` (bản thật có cả «cho 1 đêm» và
-  «cho 2 đêm»); giá một đêm = chia cho số đêm ấy, hoặc lấy ở `explanationData.priceDetails[].items[].description`. Chuỗi
-  giá của nguồn ghi nguyên văn (số, khoảng trắng U+00A0, dấu ₫).
+  «cho 2 đêm»); giá một đêm = tổng sau giảm chia cho số đêm ấy. Không dùng đơn giá in sẵn «N đêm x P», như bộ đọc giá HT76.
+  Chuỗi giá của nguồn ghi nguyên văn (số, khoảng trắng U+00A0, dấu ₫).
 - Số trên màn sau triển khai, đo ở bản chi tiết mới nhất sau lượt 27/12 (lệnh ở `trien-khai.md`): `manifest.schemaVersion`
   bằng 17; `coverage.notes` có «giá: a/b» với a lớn hơn 0 (từ 13/12 tới 20/12: 0/108 item); item còn sống có
   `payload.pdpBookIt` khác `null`.

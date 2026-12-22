@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-9: hai mươi mốt bản phá, mỗi bản phải làm đỏ đúng ca của nó; bản thật
-// 30/30 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra: mười hai bản về chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy
+// dot-bien.mjs — s01-bat-gia-khoi-dat-phong AC-9: hai mươi bốn bản phá, mỗi bản phải làm đỏ đúng ca của nó; bản thật
+// 32/32 xanh. Mỗi bản phá là MỘT lỗi thật có thể xảy ra: mười lăm bản về chỗ bắt giá (bỏ lời chờ, đặt lời chờ muộn, lấy
 // giá căn khác, ưu tiên sai nguồn, quên đếm riêng, …); chín bản về khoá payload.pdpBookIt ở bốn lối vào vòng thu và
 // schemaVersion 17 của bộ thu chi tiết. Chạy trên bản chép trong thư mục tạm — không sửa cây làm việc, không
 // DB, không nạp trang nguồn.
@@ -32,15 +32,16 @@ const BAN = [
     ca: ["collect (trang giả): ca 3"],
   },
   {
-    ten: "lay-gia-can-tuong-tu",
+    // Hai lớp lọc phá RIÊNG: phá gộp thì màu đỏ của lớp mẫu chữ che việc lớp theo cấu trúc không có ca nào (vòng 7).
+    ten: "lay-gia-can-tuong-tu-theo-cau-truc",
     tu: "    for (const [k, x] of Object.entries(o)) if (!laNhanhGoiY(k)) visit(x, depth + 1);",
     sang: "    for (const [k, x] of Object.entries(o)) visit(x, depth + 1);",
-    them: [
-      {
-        tu: "  for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (!laNhanhGoiY(k)) ra[k] = boNhanhGoiY(x);",
-        sang: "  for (const [k, x] of Object.entries(v as Record<string, unknown>)) ra[k] = boNhanhGoiY(x);",
-      },
-    ],
+    ca: ["readPrice: căn tương tự mang khối giá có cấu trúc"],
+  },
+  {
+    ten: "lay-gia-can-tuong-tu-theo-mau-chu",
+    tu: "  for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (!laNhanhGoiY(k)) ra[k] = boNhanhGoiY(x);",
+    sang: "  for (const [k, x] of Object.entries(v as Record<string, unknown>)) ra[k] = boNhanhGoiY(x);",
     ca: ["readPrice: ca 4 — không có giá nào, danh sách căn tương tự", "collectBatch: ca 4 — danh sách căn tương tự có giá"],
   },
   {
@@ -77,6 +78,13 @@ const BAN = [
     sang: "      const [pdpR, calR] = await Promise.all([pdpP, calP]);\n      const bookItR = await Promise.race([bookItP, calP]);",
     ca: ["collect (trang giả): thời gian chờ"],
   },
+  {
+    ten: "khong-do-loi-het-gio",
+    tu: '.waitForResponse((r) => r.url().includes("StaysPdpBookItQuery"), { timeout: 20_000 })\n        .catch(() => null);\n',
+    sang: '.waitForResponse((r) => r.url().includes("StaysPdpBookItQuery"), { timeout: 20_000 });\n',
+    ca: ["phản hồi khối đặt phòng không tới", "pdpBookIt: phản hồi không tới"],
+  },
+  { ten: "bo-tham-so-ngay", tu: "&check_in=${ci}&check_out=${co}", sang: "", ca: ["collect (trang giả): địa chỉ trang mang cửa sổ ngày"] },
   // ---- chín bản phá của lời mở lại: khoá payload.pdpBookIt ở bốn lối, null khi không tới, cùng lần nạp, schemaVersion 17 ----
   {
     ten: "bo-khoa-o-loi-hang-doi",
@@ -136,7 +144,7 @@ let doSo = 0;
 const im = (x) => String(x).split(BO_THU.split("/").pop().replace("-listing.ts", "")).join("S01");
 const dongDau = (out) => im((out.trim().split("\n")[0] ?? "").replaceAll(BO_THU, "bộ thu chi tiết S01"));
 
-// bản thật: 23/23 xanh trên bản chép không phá
+// bản thật xanh hết trên bản chép không phá
 {
   const t = banChep();
   const r = bienDichVaChay(t);
@@ -183,5 +191,5 @@ for (const b of BAN) {
     } else console.log(`BẮT ${b.ten}: đỏ đúng ${b.ca.length} ca («${b.ca.map((c) => c.slice(0, 44)).join("», «")}»; ${r.do.length} ca đỏ)`);
   }
 }
-console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá: 12 chỗ bắt giá, 9 khoá payload và schemaVersion)`);
+console.log(doSo ? `DOT-BIEN-GIA ĐỎ (${doSo})` : `DOT-BIEN-GIA OK (${BAN.length} bản phá: 15 chỗ bắt giá, 9 khoá payload và schemaVersion)`);
 process.exit(doSo ? 1 : 0);

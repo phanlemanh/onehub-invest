@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 export const repo = fileURLToPath(new URL("../../..", import.meta.url));
 export const BO_THU = "collector/src/collectors/airbnb-listing.ts";
 export const TEP_TEST = "s01-bat-gia-khoi-dat-phong.test.js";
-export const SO_CA = 30;
+export const SO_CA = 32;
 /** Bộ thu danh sách S01 (cùng tên gốc với bộ thu chi tiết) và tệp hằng schemaVersion của lõi — chỉ để phá, không đổi. */
 export const BO_THU_DS = BO_THU.replace(/-listing\.ts$/u, "-discovery.ts");
 export const LOI_STORAGE = "collector/src/core/storage.ts";

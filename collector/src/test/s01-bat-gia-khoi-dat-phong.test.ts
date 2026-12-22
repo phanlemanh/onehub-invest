@@ -75,14 +75,19 @@ type Pdp = { data: Record<string, unknown> & { node?: Node } };
 /** Hình GHÉP: nhánh «căn tương tự» nằm trong pdpSections (đúng chỗ nó nằm trong phản hồi gợi ý thật:
  *  data.node.pdpPresentation). Trên trang thật danh sách gợi ý là một phản hồi riêng mà bộ thu không bắt — ở đây ghép
  *  vào để thử luật «không lấy giá căn tương tự» ở nơi giá được đọc. `truoc` = nhánh đứng trước các khối của căn. */
-const pdpCoCanTuongTu = (pdp: unknown, truoc: boolean): unknown => {
+const pdpCoCanTuongTu = (pdp: unknown, truoc: boolean, ds: unknown[] = canTuongTu()): unknown => {
   const g = banSao(pdp as Pdp);
   const node: Node = g.data.node ?? { __typename: "DemandStayListing" };
-  node.pdpPresentation = { ...node.pdpPresentation, similarListings: canTuongTu() };
+  node.pdpPresentation = { ...node.pdpPresentation, similarListings: ds };
   const conLai = Object.fromEntries(Object.entries(g.data).filter(([k]) => k !== "node"));
   g.data = truoc ? { node, ...conLai } : { ...conLai, node };
   return g;
 };
+
+/** Căn tương tự mang khối giá CÓ CẤU TRÚC như khối của căn (hình dựng; bản ghi 21/12 chỉ có một khoá `price` đứng lẻ):
+ *  cách đọc theo cấu trúc chỉ thấy hình này, nên thiếu nó thì lớp lọc ở cách đọc ấy không được thử. */
+const canTuongTuCoKhoiGia = (): unknown[] =>
+  canTuongTu().map((x) => ({ ...(x as object), structuredDisplayPrice: { primaryLine: { price: GIA_CAN_KHAC, qualifier: "cho 2 đêm" } } }));
 
 type Container = { section: Record<string, unknown> };
 
@@ -172,6 +177,15 @@ test("readPrice: nhánh căn tương tự đứng trước khối giá → vẫn
   sanSang();
   assert.deepEqual(readPrice?.(pdpCoCanTuongTu(PDP_GIA_CU, true)), { price: GIA, from: "pdpSections" });
   assert.deepEqual(readPrice?.(pdpCoCanTuongTu(PDP_GIA_CU, false)), { price: GIA, from: "pdpSections" });
+});
+
+test("readPrice: căn tương tự mang khối giá có cấu trúc → không lấy ở cách đọc theo cấu trúc, đứng trước hay sau khối của căn", () => {
+  sanSang();
+  for (const truoc of [true, false]) {
+    const nhan = truoc ? "đứng trước" : "đứng sau";
+    assert.equal(readPrice?.(pdpCoCanTuongTu(PDP_KHONG_GIA, truoc, canTuongTuCoKhoiGia()), BOOK_IT_RONG), null, `căn không có giá, nhánh ${nhan}`);
+    assert.deepEqual(readPrice?.(pdpCoCanTuongTu(PDP_GIA_CU, truoc, canTuongTuCoKhoiGia())), { price: GIA, from: "pdpSections" }, `căn có giá, nhánh ${nhan}`);
+  }
 });
 
 test("readPrice: trang giả cũ (một cặp price đứng lẻ) và biến thể khoá giá → vẫn đọc được", () => {
@@ -458,6 +472,9 @@ type Kieu = "pdp" | "cal" | "bookIt" | "khac";
 type KichBan = { pdp: number; cal: number; bookIt: number | "khong-toi" };
 type TrangMang = { pdp: unknown; cal: unknown; bookIt: unknown };
 
+/** Lỗi hết thời gian chờ như trình duyệt thật: waitForResponse của playwright NÉM TimeoutError, không trả null. */
+const loiHetGio = (): Error => Object.assign(new Error("page.waitForResponse: Timeout exceeded"), { name: "TimeoutError" });
+
 /** Trình duyệt giả cho collect(): phản hồi chỉ tới SAU khi cuộn (evaluate). Lời chờ phải đặt trước goto — đặt sau thì
  *  ghi vi phạm vào `loi` (lỗi ném trong lời chờ bị bộ thu nuốt nên không dùng lỗi). */
 function browserGia(kich: KichBan, the: TrangMang) {
@@ -470,8 +487,9 @@ function browserGia(kich: KichBan, the: TrangMang) {
     daToi: new Set<Kieu>(),
     tGiai: {} as Partial<Record<Kieu, number>>,
     goi: [] as string[],
+    url: [] as string[],
   };
-  const doi = {} as Partial<Record<Kieu, { resolve: (v: unknown) => void }>>;
+  const doi = {} as Partial<Record<Kieu, { resolve: (v: unknown) => void; reject: (e: Error) => void }>>;
   /** Phân loại lời chờ của bộ thu bằng cách thử đúng một URL cho mỗi loại — bộ thu gọi r.url() như với Response thật. */
   const phanLoai = (pred: (r: { url: () => string }) => boolean): Kieu => {
     if (pred({ url: () => URL_BOOKIT })) return "bookIt";
@@ -493,18 +511,19 @@ function browserGia(kich: KichBan, the: TrangMang) {
         st.loi.push("có lời chờ không khớp URL nào");
         return Promise.resolve(null);
       }
-      // Phản hồi đã đi qua rồi thì lời chờ đặt sau đó không bao giờ thấy nó — kết thúc bằng null ngay.
-      if (st.daToi.has(k)) return Promise.resolve(null);
-      return new Promise((resolve) => {
-        doi[k] = { resolve: (v: unknown) => resolve(v) };
-        // Hết thời gian chờ như trình duyệt thật thì lời chờ kết thúc bằng null — test không bao giờ treo.
-        const hen = setTimeout(() => resolve(null), opts?.timeout ?? 20_000);
+      // Phản hồi đã đi qua rồi thì lời chờ đặt sau đó không bao giờ thấy nó — hết giờ ngay.
+      if (st.daToi.has(k)) return Promise.reject(loiHetGio());
+      return new Promise((resolve, reject) => {
+        doi[k] = { resolve: (v: unknown) => resolve(v), reject };
+        // Hết thời gian chờ thì lời chờ ném lỗi — test không bao giờ treo.
+        const hen = setTimeout(() => reject(loiHetGio()), opts?.timeout ?? 20_000);
         hen.unref?.();
       });
     },
     goto: async (url: string) => {
       st.daGoto = true;
       st.goi.push(String(new URL(url).pathname.split("/").pop() ?? ""));
+      st.url.push(url);
       return { status: () => 200 };
     },
     evaluate: async () => {
@@ -512,10 +531,10 @@ function browserGia(kich: KichBan, the: TrangMang) {
       setTimeout(() => giai("pdp", the.pdp), kich.pdp);
       setTimeout(() => giai("cal", the.cal), kich.cal);
       if (kich.bookIt === "khong-toi")
-        // Phản hồi không tới: lời chờ kết thúc bằng null như khi hết thời gian chờ của trình duyệt thật.
+        // Phản hồi không tới: lời chờ hết giờ và ném lỗi như trình duyệt thật (rút 20 giây còn 5 ms).
         setTimeout(() => {
           st.tGiai.bookIt = performance.now();
-          doi.bookIt?.resolve(null);
+          doi.bookIt?.reject(loiHetGio());
         }, 5);
       else setTimeout(() => giai("bookIt", the.bookIt), kich.bookIt);
     },
@@ -618,6 +637,16 @@ test("collect (trang giả): phản hồi khối đặt phòng không tới → 
   assert.equal(kq.items[0]?.meta?.hasPrice, false);
   assert.match(String(kq.coverage.notes?.[1]), /khối đặt phòng 0 · phản hồi trang 0 · không có giá: 1/u);
   assert.equal(kq.st.goi.length, 1, "lịch không có cửa sổ thì không nạp lại");
+});
+
+test("collect (trang giả): địa chỉ trang mang cửa sổ ngày mặc định — nhận phòng 30 ngày tới, trả phòng 32 ngày tới (ca giữ hành vi cũ)", async () => {
+  const ngay = (n: number): string => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const truoc = [ngay(30), ngay(32)];
+  const kq = await collectGia({ pdp: 15, cal: 40, bookIt: 5 }, theMoi(), ["1001"]);
+  const q = new URL(kq.st.url[0] ?? "").searchParams;
+  const co = [q.get("check_in"), q.get("check_out")];
+  // Lượt chạy vắt qua nửa đêm UTC thì ngày tính sau lượt cũng đúng.
+  assert.ok([truoc, [ngay(30), ngay(32)]].some((x) => x.join() === co.join()), `cửa sổ ngày trong địa chỉ: ${co.join(" → ")}`);
 });
 
 test("collect (trang giả): thời gian chờ — phản hồi khối đặt phòng tới trước lịch thì collect trở về sau lịch; tới sau cùng thì chờ nó", async () => {
