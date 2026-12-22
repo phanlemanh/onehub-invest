@@ -28,16 +28,16 @@
   {
    "id": "AC-8",
    "p": "Sẽ chạy được phần kiểm cơ bản trên máy không có kho bản thu và không có cơ sở dữ liệu."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chỉ thêm bảng khuôn và lệnh kiểm; lượt thu, lượt nạp và mọi màn giữ nguyên."
   }
  ],
  "wont_do": [
   {
    "id": "AC-7",
    "p": "Sẽ KHÔNG ghi tên thật của nguồn nào vào kho công khai, chỉ mã S0x."
-  },
-  {
-   "id": "AC-9",
-   "p": "Sẽ KHÔNG đổi lượt thu, lượt nạp hay màn nào: chưa ai gọi lệnh này tự động."
   },
   {
    "id": "OOS-1",
@@ -68,55 +68,63 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "S01, hai bộ thu: 332 bản, bốn phiên bản."
+   "p": "Đếm theo nguồn, nơi thu và phiên bản khuôn, từ kho thật sáng 22/12."
   },
   {
    "i": 1,
-   "p": "S01 bộ thu chi tiết phiên bản 17: chưa có bản thật, mới thử trên bản giả."
+   "p": "S01, hai bộ thu: 332 bản, bốn phiên bản."
   },
   {
    "i": 2,
-   "p": "S02: 67 bản, bốn phiên bản."
+   "p": "S01 bộ thu chi tiết phiên bản 17: chưa có bản thật, mới thử trên bản giả."
   },
   {
    "i": 3,
-   "p": "S03: hơn 60.000 bản, bốn phiên bản, kiểm hết."
+   "p": "S02: 67 bản, bốn phiên bản."
   },
   {
    "i": 4,
-   "p": "S03 tải bù ảnh ngày 25/11: 35 bản, kiểm hết, có khuôn riêng."
+   "p": "S03: hơn 60.000 bản, bốn phiên bản, kiểm hết."
   },
   {
    "i": 5,
-   "p": "S06 tin rao: 731 bản ở năm thành phố."
+   "p": "S03 tải bù ảnh ngày 25/11: 35 bản, kiểm hết, có khuôn riêng."
   },
   {
    "i": 6,
-   "p": "S06 số người bán: kiểm trọn 29 bản ở kho đang dùng."
+   "p": "S06 tin rao: 731 bản ở năm thành phố."
   },
   {
    "i": 7,
-   "p": "S08: 8 bản."
+   "p": "S06 số người bán: kiểm trọn 29 bản ở kho đang dùng."
   },
   {
    "i": 8,
-   "p": "S09: 16 bản, hai phiên bản."
+   "p": "S08: 8 bản."
   },
   {
    "i": 9,
-   "p": "S10: 487 bản, hai phiên bản."
+   "p": "S09: 16 bản, hai phiên bản."
   },
   {
    "i": 10,
-   "p": "S16: bản hiện có còn rỗng; khuôn dựa trên 107.047 bản ghi thật ở thư mục đời trước."
+   "p": "S10: 487 bản, hai phiên bản."
   },
   {
    "i": 11,
-   "p": "Nguồn đã ngừng hoặc chưa có lượt mới: bỏ qua, có nêu tên lý do."
+   "p": "S16: bản hiện có còn rỗng; khuôn dựa trên 107.047 bản ghi thật ở thư mục đời trước."
   },
   {
    "i": 12,
+   "p": "Nguồn đã ngừng hoặc chưa có lượt mới: bỏ qua, có nêu tên lý do."
+  },
+  {
+   "i": 13,
    "p": "Chín bộ thu thử cũ chưa có trong sổ nguồn: chỉ đếm; có bản mới là báo đỏ."
+  },
+  {
+   "i": 14,
+   "p": "Chưa ai dùng kết quả tự động; ba việc sau đứng trên lệnh này: BT4, BT13b, BT21."
   }
  ],
  "gap_probe_plain": [

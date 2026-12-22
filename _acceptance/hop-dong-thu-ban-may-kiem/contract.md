@@ -31,13 +31,12 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
 ## Criteria
 
 - AC-1: Given một thư mục snapshot, When chạy lệnh kiểm, Then in đúng một kết luận: ĐẠT (thoát 0), HỎNG kèm tên từng trường lệch (thoát
-  1), hoặc BỎ QUA kèm lý do (thoát 0, không in ĐẠT); bản thu không đổi byte nào; văn bản hợp đồng trỏ tới lệnh này.
+  1), hoặc BỎ QUA kèm lý do (thoát 0, không in ĐẠT); bản thu không đổi byte nào; `DATA-CONTRACT.md` trỏ tới lệnh này.
 - AC-2: Given kho thật của máy thu, When kiểm bản mới nhất và bản mới nhất có bản ghi của tám nguồn đang thu (S01, S02, S03, S06, S08,
   S09, S10, S16) cùng trọn kho riêng của kênh số người bán S06, Then mọi bản ĐẠT; ít nhất bảy nguồn đạt trên bản có bản ghi thật, nguồn
   nào chưa có bản như vậy thì in rõ.
-- AC-3: Given mọi bản thu của các nguồn ấy trong kho, When kiểm trọn kho, Then không bản nào HỎNG, kể cả 35 bản tải bù ảnh S03 ngày
-  25/11; bản BỎ QUA chỉ là bảy bản nằm trong khoảng đã khai kèm lý do; không còn trường nội dung nào có ở mọi bản ghi thật mà bảng bỏ
-  khai.
+- AC-3: Given mọi bản thu của các nguồn ấy trong kho, When kiểm trọn kho, Then mọi bản ĐẠT, kể cả 35 bản tải bù ảnh S03 ngày 25/11; ngoại
+  lệ duy nhất là bảy bản BỎ QUA nằm trong khoảng đã khai kèm lý do; mọi trường nội dung có ở mọi bản ghi thật đều được bảng khai.
 - AC-4: Given bản thu giả lành của từng nguồn × phiên bản × loại bản ghi, When cấy một lỗi khuôn chung (thiếu hay sai kiểu trường của
   manifest, tệp, bản ghi; `schemaVersion` lạ; băm, số byte, số bản ghi, tên bản lệch; bản ghi null; tệp không phải mảng), Then lệnh từ
   chối và gọi đúng tên trường; bản lành, bản 0 bản ghi và bản có `error` vẫn ĐẠT.
@@ -54,26 +53,21 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
 
 ## Coverage
 
-Trục: nguồn × thành phố × phiên bản. Số đếm từ mọi manifest trong kho máy thu sáng 22/12, không từ fixture.
-
-| Nguồn | Phiên bản có thật (số bản) | Ca kiểm |
-|---|---|---|
-| S01, hai bộ thu | v1 (58) · v2 (24) · v3 (3) · v4 (247) | AC-2, AC-3 |
-| S01 bộ thu chi tiết | v17: chưa có bản thật, chờ ZC34 gộp | AC-4, AC-5 trên bản giả |
-| S02 | v1 (12) · v2 (3) · v3 (3) · v4 (49) | AC-2, AC-3 |
-| S03 | v1 (3.025) · v3 (2.825) · v4 (24.278) · v6 (30.589) | AC-2, AC-3 |
-| S03 tải bù ảnh 25/11, bản ghi không có `kind` | v6 (35 bản, 17.223 bản ghi) | AC-3, khuôn riêng theo `coverage.loai` |
-| S06 tin rao, năm thành phố | v1 (731) | AC-2, AC-3 |
-| S06 kênh số người bán, kho riêng | v5 (29; thêm 103 bản ở hai kho cũ) | AC-2 kiểm trọn 29 bản |
-| S08 | v4 (8) | AC-2, AC-3 |
-| S09 danh bạ | v15 (6) · v16 (10) | AC-2, AC-3 |
-| S10 | v4 (486) · v8 (1) | AC-2, AC-3 |
-| S16 thuộc tính | v14 (1, không có bản ghi) | AC-2 in «CHƯA CÓ»; khuôn bản ghi đếm từ 107.047 bản ghi cùng loại ở thư mục đời trước |
-| Nguồn đã ngừng hoặc chưa có lượt mới (S05, S07, S11, S17, bản cũ của S03, S09, S16) | có bản cũ | BỎ QUA có tên, AC-1, AC-6 |
-| Tên thư mục chưa có trong sổ nguồn | chín tên, chỉ có bản cũ hơn 30 ngày | ngoài phạm vi: đếm và in; có bản mới thì đỏ, AC-6 |
-
-Ai đọc đầu ra này phía sau: hôm nay chưa ai, lệnh chỉ chạy bằng tay. Ba hàng đứng trên nó: BT4 test hợp đồng hai phía, BT13b khối thu tự
-đứng, BT21 chuẩn đầu ra của nguồn.
+- Trục: nguồn × thành phố × phiên bản. Số bản đếm từ mọi manifest trong kho máy thu sáng 22/12, không từ fixture.
+- S01, hai bộ thu: v1 (58) · v2 (24) · v3 (3) · v4 (247) → AC-2, AC-3
+- S01 bộ thu chi tiết: v17: chưa có bản thật, chờ ZC34 gộp → AC-4, AC-5 trên bản giả
+- S02: v1 (12) · v2 (3) · v3 (3) · v4 (49) → AC-2, AC-3
+- S03: v1 (3.025) · v3 (2.825) · v4 (24.278) · v6 (30.589) → AC-2, AC-3
+- S03 tải bù ảnh 25/11, bản ghi không có `kind`: v6 (35 bản, 17.223 bản ghi) → AC-3, khuôn riêng theo `coverage.loai`
+- S06 tin rao, năm thành phố: v1 (731) → AC-2, AC-3
+- S06 kênh số người bán, kho riêng: v5 (29; thêm 103 bản ở hai kho cũ) → AC-2 kiểm trọn 29 bản
+- S08: v4 (8) → AC-2, AC-3
+- S09 danh bạ: v15 (6) · v16 (10) → AC-2, AC-3
+- S10: v4 (486) · v8 (1) → AC-2, AC-3
+- S16 thuộc tính: v14 (1, không có bản ghi) → AC-2 in «CHƯA CÓ»; khuôn bản ghi đếm từ 107.047 bản ghi cùng loại ở thư mục đời trước
+- Nguồn đã ngừng hoặc chưa có lượt mới (S05, S07, S11, S17, bản cũ của S03, S09, S16): có bản cũ → BỎ QUA có tên, AC-1, AC-6
+- Tên thư mục chưa có trong sổ nguồn: chín tên, chỉ có bản cũ hơn 30 ngày → ngoài phạm vi: đếm và in; có bản mới thì đỏ, AC-6
+- Ai đọc đầu ra này phía sau: hôm nay chưa ai, lệnh chỉ chạy bằng tay. Ba hàng đứng trên nó: BT4 test hợp đồng hai phía, BT13b khối thu tự đứng, BT21 chuẩn đầu ra của nguồn.
 
 ## Out of scope
 
