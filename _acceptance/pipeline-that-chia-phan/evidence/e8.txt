@@ -1,5 +1,4 @@
 sha 50a4d9286ab29ab1604217369ca6c6f3931d25df
-dung-worktree-cham: /Users/manhphan/dev/worktrees.noindex/may-phu-onehub-invest ← /Users/manhphan/dev/onehub-invest
 ✔ DT-AC-1 lệnh nhận DB của riêng lượt, DB xoá khi xong, DB chung không nhận lệnh ghi (333.326792ms)
 ✔ DT-AC-1 URL đang trỏ DB chung thì vẫn đổi sang DB riêng (946.411792ms)
 ✔ DT-AC-1 URL DB chung không có tên đăng nhập vẫn đổi sang DB riêng (409.833917ms)
