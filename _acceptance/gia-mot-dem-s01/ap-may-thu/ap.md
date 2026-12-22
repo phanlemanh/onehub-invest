@@ -54,7 +54,7 @@ Số tính trước bằng câu đo chỉ đọc (21/12, bản chép DB máy thu
 | ADR trước → sau | 2.021.469 → 1.338.530 | 3.561.195 → 2.237.362 | 1.475.518 → 1.120.176 |
 | RevPAR trước → sau | 314.512 → 208.256 | 692.102 → 434.821 | 177.871 → 135.035 |
 
-**Số này còn đúng tới đâu.** Lấy ở bản chép ngày 21/12; chạy lại ngày 22/12 trên bản chép máy thu lúc 14:45 giờ VN vẫn khớp từng đồng. Ba tệp tính chỉ số không
+**Số này còn đúng tới đâu.** Lấy ở bản chép ngày 21/12; chạy lại ngày 22/12 trên bản chép máy thu lúc 14:45 và lúc 18:13 giờ VN vẫn khớp từng đồng. Ba tệp tính chỉ số không
 phụ thuộc ngày chạy, nên số chỉ đổi khi máy thu nạp thêm bản thu S01, hay căn S01 đổi phường, đổi trạng thái.
 
 **Lệnh áp đòi khớp sáu số:** ADR và RevPAR sau áp của ba thị trường, từng đồng. Số căn và số đêm đổi giá chỉ để đối chiếu bằng mắt, lệch thì lệnh không tự dừng.
