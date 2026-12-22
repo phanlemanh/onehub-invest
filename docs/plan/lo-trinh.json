@@ -8840,6 +8840,30 @@
       ]
     },
     {
+      "ma": "HT69",
+      "slug": "chan-tin-anh-len-cloud",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT69"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Dòng con và ảnh công khai của tin S03 đọc từ bài chỉ có ảnh ở lại máy thu, không lên cloud",
+      "bat_khi": "Trên DB máy thu, câu đọc đồng bộ của media_public và offer_area_band trả 0 dòng của tin đọc từ ảnh (20/12: 199 và 0); bỏ mục lọc của một bảng con bất kỳ thì bộ test CI đỏ, nêu tên bảng; lượt dựng ảnh công khai không tạo dòng hay tệp nào cho tin đọc từ ảnh",
+      "vi_sao": "Mạnh chốt 19/11 (ADR-0018 mục 6): tin đọc từ ảnh ở lại máy thu. Hai bảng con thêm sau không có mục lọc; test canh đỏ đúng mà không nằm trong CI (phiên FX thấy 21/12). GS duyệt phạm vi bốn mục và cấp mã 21/12.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/sync-cloud.test.mjs",
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/scripts/do-anh-cong-khai.mjs",
+        "pipeline/lib/anh-cong-khai-mau.mjs"
+      ],
+      "ghi_chu": "T3 vì chạm pipeline/sync-cloud.mjs. Gộp sau NG5 (cùng tệp). Loại 199 dòng khỏi cloud và xoá 193 tệp trên thùng là hai câu hỏi riêng ở Cổng Phạm vi. Tới khi xong không chạy lệnh dựng ảnh công khai."
+    },
+    {
       "ma": "HT73",
       "slug": "db-tu-len-sau-khoi-dong",
       "dot": "nen-ba-tang-1512",
