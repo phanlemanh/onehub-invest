@@ -154,11 +154,15 @@ test("SLC-AC-3 giá trị Postgres không nhận được (NUL trong tên bướ
   assert.deepEqual([rows.length, rejects.map((r) => r.lineNo)], [1, [1, 2]]);
 });
 
-/** Dãy bước rút từ chính tệp bọc, so với khai của job. */
+/**
+ * Dãy bước rút từ chính tệp bọc, so với khai của job. Lấy MỌI lời gọi ghi dòng JOB STEP ngoài chú thích, dù thụt lề,
+ * đứng sau lệnh khác hay tên job viết kiểu khác: lời gọi nào không đọc ra đúng tên job thì cũng là lệch.
+ */
 function kiemChuoiBuoc(chuTepBoc, khai) {
-  const buoc = [...chuTepBoc.matchAll(new RegExp(`^job_run ${khai.job} (\\S+)`, "gm"))].map((m) => m[1]);
-  assert.ok(buoc.length > 0, "không rút được bước nào từ tệp bọc");
-  assert.deepEqual(buoc, khai.steps, "SLC-AC-7 chuỗi bước lệch tệp bọc");
+  const ma = chuTepBoc.replace(/(^|\s)#.*$/gm, "$1");
+  const goi = [...ma.matchAll(/\bjob_(?:run|step|step_ghi)\s+(\S+)\s+(\S+)/g)].map((m) => [m[1], m[2]]);
+  assert.ok(goi.length > 0, "không rút được bước nào từ tệp bọc");
+  assert.deepEqual(goi, khai.steps.map((b) => [khai.job, b]), "SLC-AC-7 chuỗi bước lệch tệp bọc");
 }
 
 test("SLC-AC-7 khai job đúng tên, nguồn, log và chuỗi bước của tệp bọc", () => {
@@ -167,7 +171,20 @@ test("SLC-AC-7 khai job đúng tên, nguồn, log và chuỗi bước của tệ
   assert.deepEqual([khai.job, khai.source, khai.log], [JOB, "S06", "pipeline/logs/chotot.log"]);
   const chu = readFileSync(path.join(GOC, "scripts/chotot-daily.sh"), "utf8");
   kiemChuoiBuoc(chu, khai);
-  assert.throws(() => kiemChuoiBuoc(`${chu}\njob_run ${JOB} buoc-moi node x.mjs\n`, khai), /SLC-AC-7 chuỗi bước lệch tệp bọc/);
+  // Chiều đỏ theo LỚP «mọi cách tệp bọc ghi thêm một bước», không theo một dạng viết.
+  const them = {
+    "đầu dòng": `job_run ${JOB} buoc-moi node x.mjs`,
+    "thụt lề trong if": `if true; then\n  job_run ${JOB} buoc-moi node x.mjs\nfi`,
+    "sau &&": `true && job_run ${JOB} buoc-moi node x.mjs`,
+    "job_step": `job_step ${JOB} buoc-moi node x.mjs`,
+    "job_step_ghi": `job_step_ghi ${JOB} buoc-moi 0 1`,
+    "tên job trong nháy": `job_run "${JOB}" buoc-moi node x.mjs`,
+    "tên job qua biến": 'job_run "$TEN_JOB" buoc-moi node x.mjs',
+  };
+  for (const [cach, dong] of Object.entries(them)) {
+    assert.throws(() => kiemChuoiBuoc(`${chu}\n${dong}\n`, khai), /SLC-AC-7 chuỗi bước lệch tệp bọc/, `lọt: ${cach}`);
+  }
+  kiemChuoiBuoc(`${chu}\n# job_run ${JOB} buoc-cu node x.mjs\ntrue # job_run ${JOB} buoc-cu\n`, khai);
 });
 
 test("SLC-AC-7 bộ đọc không đổi nội dung hay mtime của log", () => {
@@ -240,7 +257,7 @@ test("SLC-AC-9 hồ sơ áp đủ năm mục có nội dung; chiều đỏ: bỏ
 });
 
 const docPlist = (tep) => JSON.parse(execFileSync("python3", ["-c",
-  "import json,plistlib,sys; print(json.dumps(plistlib.load(open(sys.argv[1],'rb')), default=str))", tep], { encoding: "utf8" }));
+  "import json,plistlib,sys; print(json.dumps(plistlib.loads(sys.stdin.buffer.read()), default=str))"], { input: readFileSync(tep), encoding: "utf8" }));
 
 test("SLC-AC-9 tệp mẫu lịch: 15 phút, gọi chay.sh có thật và chạy được, log riêng; không tệp nào tự cài", () => {
   const dir = path.join(GOC, "pipeline/so-luot-chay");
