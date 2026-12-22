@@ -68,6 +68,8 @@ Reads raw snapshots from `../collector/snapshots/` → validates → transforms 
 | scripts/soat-noi-s06.mjs | DA7 AC-6: soát bất biến nối S06, chỉ đọc — mã ≥10 tin thiếu trạng thái, cặp lệch tỉnh, cặp không kiểm được tỉnh, nút đúc không xã cấp phường (đỏ, thoát 1); nút xác minh cấp tỉnh chỉ cảnh báo; `--doi-nguoi-quyet` đỏ khi còn mã chưa người quyết |
 | scripts/noi-s06-ranh-gioi.mjs | DA7 AC-8: quét diff nhánh so `origin/main` — câu ghi chỉ nhắm bốn bảng, không đổi migration, app, sync-cloud, view; `--doi-chung` chạy bốn bản phá trên git worktree tạm (thoát 1 = đỏ đúng) |
 | scripts/do-noi-s06.mjs | DA7 AC-7: thước kho trên bản chép DB máy thu (`oneinvest_<việc>`, từ chối DB khác) — thẻ lượt hai, tờ điền theo đề xuất, áp, soát, so probe `_acceptance/noi-du-an-s06/probes/dem-noi-s06.sql` |
+| scripts/do-tin-anh-len-cloud.mjs | Thước HT69 (AC-8): số dòng `media_public`, `offer_area_band` gửi cloud trước và sau bộ lọc tin đọc từ ảnh, đếm độc lập «còn sót», «tin thường mất»; `--db <tên>`, giao dịch chỉ đọc, chỉ in số; thoát 0 đạt · 1 lệch · 3 không có tin đọc từ ảnh để đo |
+| scripts/don-anh-tin-anh.mjs | HT69: gỡ ảnh công khai của tin đọc từ ảnh khỏi thùng. Mặc định CHỈ ĐẾM; xoá cần `--loi-manh`, `--sao-luu <thư mục ngoài kho>`, `--dich supabase` (chỉ trên DB máy thu `oneinvest`; DB khác thì dừng), và sổ băm đồng bộ cho thấy cloud đã bỏ dòng; đứt giữa vòng xoá tệp → `--tiep <tệp sao lưu>`; khoá tư vấn chung với `anh-cong-khai.mjs` (`KHOA_ANH_CONG_KHAI`). Chạy theo `_acceptance/chan-tin-anh-len-cloud/ap.md` bước 4 |
 | finalize-hanoi.sh | Full pipeline: import → reassign-areas → transform → 300/400/410 |
 
 ## SQL Files (execute in order)
