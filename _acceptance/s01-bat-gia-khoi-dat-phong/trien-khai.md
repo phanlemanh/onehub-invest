@@ -1,4 +1,4 @@
-# Tờ triển khai — s01-bat-gia-khoi-dat-phong (claudedp-2112-28, vòng mở lại 22/12/2026)
+# Tờ triển khai — ZC34 bộ thu S01 đọc giá đặt phòng (s01-bat-gia-khoi-dat-phong, claudedp-2112-28, vòng mở lại 22/12/2026)
 
 Chỉ áp khi có `tin GIAO` triển khai riêng (cần lời Mạnh). Đích: xong trước Chủ nhật 27/12/2026 19:30 giờ VN — lượt tuần kế,
 để bản chi tiết 27/12 có giá trở lại. Gộp PR chưa đồng nghĩa đang chạy: lượt đọc `collector/dist` (bản dựng) ở checkout chính.

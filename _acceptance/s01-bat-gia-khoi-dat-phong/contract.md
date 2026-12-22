@@ -12,7 +12,7 @@ approved_by:
 approved_at:
 ---
 
-# Acceptance Contract: s01-bat-gia-khoi-dat-phong
+# Acceptance Contract: s01-bat-gia-khoi-dat-phong — ZC34 bộ thu S01 đọc giá đặt phòng
 
 ## Context
 
@@ -34,6 +34,8 @@ sách gợi ý» là các căn khác mà nguồn đề xuất ở cuối trang; 
 
 Source input: kênh điều phối, lời giao `claudedp-2112-28` (21/12/2026 23:45 giờ VN), trả lời `s02-2112-2` và lời mở lại
 (22/12/2026), lấy kết luận từ `claudedp-2112-25`. Mã do phiên s02 (làn ZCode) viết; nhánh `zcode/s02-s01-bat-gia-book-it`.
+Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claudedp-2212-6`, 22/12/2026): tên gọi của việc là
+«ZC34 bộ thu S01 đọc giá đặt phòng»; slug của hồ sơ và của hàng lộ trình giữ nguyên.
 
 ## Criteria
 
