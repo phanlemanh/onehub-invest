@@ -343,7 +343,6 @@
       "hang": [
         "BT5",
         "BT6",
-        "VH7",
         "VH5",
         "GT7",
         "HD18",
@@ -353,7 +352,7 @@
         "DO2",
         "GT6"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc ở mốc khác mà vòng này cần: GT5, GT6 (MS4). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH7, VH5 dời từ MSV1-sau; GT7, HD18 và GT4 (đã giao) từ MS4-sau; DV8, HT39, DO2 từ hàng chưa có mốc. Chờ điều kiện: BT23, BT24. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận GT6 từ MS4 (Mạnh «Mang GT6 sang MSD»); soát lại kế hoạch trước S3."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc ở mốc khác mà vòng này cần: GT5, GT6 (MS4). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH7, VH5 dời từ MSV1-sau; GT7, HD18 và GT4 (đã giao) từ MS4-sau; DV8, HT39, DO2 từ hàng chưa có mốc. Chờ điều kiện: BT23, BT24. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận GT6 từ MS4 (Mạnh «Mang GT6 sang MSD»); soát lại kế hoạch trước S3. 21/12: VH7 ra khỏi mốc, hoãn có điều kiện mở lại (giám sát; docs/research/deadlock-ghi-tin-2112.md)."
     },
     {
       "ma": "MSD4",
@@ -388,13 +387,12 @@
         "VHZ2",
         "VHZ3",
         "HT27",
-        "VH18",
         "TVN1",
         "VHZ4",
         "HT16",
         "LC3"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: thời gian từ lúc hỏng tới lúc có người biết, theo nguồn (S03 đứt: 35 phút, đã giao ở MSV1); số nguồn có lượt chạy 7 ngày trên Ops (15/12: 0). Việc ở mốc khác mà vòng này cần: VH5 (MSD3). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH3, VH6, VH8, VHZ2, VHZ3, HT27, TVN1 và VHZ4 (đã giao) dời từ MSV1-sau; HT16, LC3 từ hàng chưa có mốc. Chờ điều kiện: BT20. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: thời gian từ lúc hỏng tới lúc có người biết, theo nguồn (S03 đứt: 35 phút, đã giao ở MSV1); số nguồn có lượt chạy 7 ngày trên Ops (15/12: 0). Việc ở mốc khác mà vòng này cần: VH5 (MSD3). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH3, VH6, VH8, VHZ2, VHZ3, HT27, TVN1 và VHZ4 (đã giao) dời từ MSV1-sau; HT16, LC3 từ hàng chưa có mốc. Chờ điều kiện: BT20. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 21/12: VH18 gộp vào VH5 (MSD3)."
     },
     {
       "ma": "MSD6",
@@ -512,48 +510,24 @@
       "dot": "van-hanh-on-dinh-1411",
       "nhom": "l08-dut-thi-biet",
       "phu": [
-        "D6"
+        "D6",
+        "VH18"
       ],
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 9,
-      "dung_tren": [
-        "VH1"
-      ],
-      "cau_giao": "Job launchd chỉ thoát khác 0 khi có lỗi thật: bước đo hay đọc model (mau-soat-cuon-chieu, doc-gop-hang-ngay) lỗi thành WARN có đếm, S10/S11 chưa có bộ nạp hiện «chưa thu» thay «quá hạn», S01 dừng có chủ ý hiện «tạm dừng»",
-      "bat_khi": "Cấy lỗi bước đọc model: cloud-sync và zalo-import thoát 0, dòng WARN có đếm; lặp ≥ N lượt → điều kiện của VH1 bật; cấy lỗi sync-cloud thật: vẫn thoát khác 0 (giữ AU3); check-freshness: S10/S11 «chưa thu», S01 «tạm dừng», không vào danh sách quá hạn; phát lại 7 ngày log: mọi job thoát 0 trừ lỗi thật",
-      "vi_sao": "Đo 14/11: cloud-sync đỏ 38 lượt liền vì bước đọc model, zalo-import đỏ cùng kiểu, S10/S11/S01 đỏ thường trực — đỏ thật không ai phân biệt, và một kênh đẩy gửi mọi thứ này sẽ bị tắt tiếng.",
-      "vung": [
-        "scripts/cloud-sync.sh",
-        "scripts/zalo-import-daily.sh",
-        "scripts/lib/freshness.mjs"
-      ],
-      "ghi_chu": "T3: scripts/cloud-sync.sh (t3_paths). zalo-import-daily.sh chỉ sửa bước transform trở đi (bước thu/nạp là làn thu). Chung scripts/lib/freshness.mjs với VH2 — chạy sau VH2. Không giấu lỗi thật: WARN lặp vẫn vào VH1. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
-    },
-    {
-      "ma": "VH18",
-      "slug": "dong-bo-cloud-day-canh-bao",
-      "dot": "nen-ba-tang-1512",
-      "nhom": "l08-dut-thi-biet",
-      "phu": [
-        "VH18"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 4,
+      "tieu_chi": 10,
       "dung_tren": [
         "VH1",
-        "VH5",
         "HT27"
       ],
-      "cau_giao": "Thước «Đồng bộ cloud» của check-freshness (HT27) đỏ thì bộ đẩy cảnh báo VH1 mở đúng một issue trong kho riêng tư, nhắc lại theo nhịp VH1 và tự đóng khi thước xanh, nên chủ kho được báo mà không cần ai chạy check-freshness",
-      "bat_khi": "Cấy N lượt đồng bộ cloud hỏng liên tiếp trên bản chép log: check-freshness đỏ thước Đồng bộ cloud và một lượt canh-bao-day mở đúng 1 issue (chỉ mã, giờ, tên điều kiện, qua soát tầng A); chạy lại cùng trạng thái không mở issue thứ hai; thước xanh lại thì issue tự đóng; một lượt hỏng lẻ dưới ngưỡng N không mở issue",
-      "vi_sao": "P1 đề nghị 20/12 (việc phụ P1-1 khi làm HT27): HT27 làm check-freshness đỏ nhưng chỉ người chạy lệnh mới thấy. Mạnh gõ 20/12 «Đưa nó vào vòng».",
+      "cau_giao": "Job trên máy thu hỏng thật thì kho cảnh báo riêng tư có đúng một issue, hồi thì tự đóng; lỗi riêng của bước đọc model thành WARN có đếm",
+      "bat_khi": "Phát lại 14 ngày nhật ký thật (08–21/12): 13 issue đúng bảng khai, 0 issue của job báo động giả; lượt theo lịch hỏng vẫn mở issue dù có lượt chạy tay xanh sau đó (ca S09 16/12); thước Đồng bộ cloud của HT27 đỏ thì cùng issue ấy; nội dung không có tên nguồn thật, tên miền, email",
+      "vi_sao": "Đo 21/12: đồng bộ cloud đỏ 45 trên 663 lượt trong 14 ngày, có chuỗi 11 và 8 lượt liền, mà kho cảnh báo không có issue nào từ job hỏng, vì danh sách job được báo còn rỗng.",
       "vung": [
-        "scripts/lib/canh-bao",
-        "scripts/canh-bao-day.mjs"
+        "scripts/canh-bao-day.mjs",
+        "scripts/lib/canh-bao"
       ],
-      "ghi_chu": "Chạy sau VH5 (bật JOB_BAT của VH1) và HT27 (thước Đồng bộ cloud). Không đổi đường gửi tin rời máy của VH1: điều kiện mới đi qua cùng bộ soát tầng A. Lịch chạy canh-bao-day trên máy thu vẫn là bước triển khai VH1b, cần lời riêng của Mạnh."
+      "ghi_chu": "Giám sát đổi phạm vi 21/12 theo số đo: câu giao cũ (dọn báo động giả) phần lớn đã hết từ 15/11. Bật từng job theo danh sách có tên. Gồm VH18 (thước Đồng bộ cloud). Không sửa cloud-sync.sh, zalo-import-daily.sh (33 hồ sơ đã ký trỏ hai tệp ấy): bước model hỏng được nhận ra ở bộ đẩy. Ngoài phạm vi: «chạy xong mà 0 dòng» (BT6), S07 (HT11), khoá nạp chung của job nạp S05 (làn thu). Hạng T3 giữ vì đường gửi tin rời máy. Căn cứ: docs/research/job-hong-thi-bao-2112.md."
     },
     {
       "ma": "VH6",
@@ -575,27 +549,6 @@
         "app/src/app/api/v1/ops/zalo/login"
       ],
       "ghi_chu": "T3: chạm route đăng nhập Zalo dưới app/src/app/api/v1/ops/** (t3_paths); chỉ thêm phần ĐỌC dòng hook sau mốc QR, không đổi luồng đăng nhập. An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Định danh tài khoản thu là tầng A, không hiện, không rời máy. Luật ReUI cho mọi sửa UI. Dưới mục tiêu cỡ: một kết quả hẹp, giữ riêng vì vùng khác hẳn. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
-    },
-    {
-      "ma": "VH7",
-      "slug": "khoa-ghi-properties",
-      "dot": "van-hanh-on-dinh-1411",
-      "nhom": "l08-dut-thi-biet",
-      "phu": [
-        "D8"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 7,
-      "dung_tren": [],
-      "cau_giao": "Các bước ghi properties (lượt đêm S06, lượt nạp nhanh S03, lượt chấm song song) giữ chung một khoá tư vấn: đụng khoá thì chờ có hạn hoặc bỏ lượt có ghi, không còn deadlock trong resolve-properties",
-      "bat_khi": "Itest trên DB của lượt: hai tiến trình resolve-properties chạy cùng lúc → một chờ hay bỏ lượt có dòng log, 0 lỗi deadlock; quá hạn chờ → thoát có mã và dòng «bỏ lượt»; chạy đơn → kết quả như trước; đo thật 14 đêm: 0 deadlock trong log job đêm S06",
-      "vi_sao": "Lượt đêm S06 trước 14/11 hỏng bước resolve-properties do khoá chéo với job khác, không ai được báo.",
-      "vung": [
-        "pipeline/resolve-properties.mjs",
-        "pipeline/lib"
-      ],
-      "ghi_chu": "Script hằng ngày của S06 trong scripts/ chỉ sửa bước resolve trở đi (bước thu/nạp là làn thu). Khuôn bỏ lượt theo --luot-nhanh có sẵn. Dưới mục tiêu cỡ, giữ riêng vì khác vùng. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
     },
     {
       "ma": "VH8",
@@ -12834,6 +12787,16 @@
         "DA10"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "VH7",
+      "dot": "van-hanh-on-dinh-1411",
+      "cau_giao": "Hai bước ghi tin rao (transform-zalo của lượt nạp S03, trang-thai-chao của cloud-sync) giữ chung một khoá tư vấn: bên đến sau chờ có hạn, quá hạn thì bỏ lượt có ghi dòng, không còn deadlock trên sale_offer_records",
+      "ly_do": "Hoãn 21/12 (giám sát): đích cũ (14 đêm 0 deadlock ở resolve-properties) đã đạt khi chưa làm gì, 92 lượt liền từ 05/11; cặp bước ghi tin chỉ đụng ba lần 10–12/12, chín ngày sau không lặp; luật 11 đo trước khi build. Slug cũ khoa-ghi-properties. Vùng dự kiến: pipeline/transform-zalo.mjs, pipeline/trang-thai-chao.mjs, pipeline/lib/write-offers.mjs; làm sau khi GT6 gộp. Số đo: docs/research/deadlock-ghi-tin-2112.md",
+      "phu": [
+        "D8"
+      ],
+      "mo_lai_khi": "transform-zalo hoặc trang-thai-chao hỏng vì deadlock từ một lần trở lên trong 14 ngày"
     }
   ],
   "da_bac": [
@@ -12940,6 +12903,10 @@
     {
       "ma": "HT25",
       "ly_do": "Mạnh «Cắt cả hai» 26/11 09:21Z (phiên GS): đẩy bản chép sang máy phát triển; thay bằng HT32"
+    },
+    {
+      "ma": "VH18",
+      "ly_do": "gộp vào VH5 (giám sát 21/12): thước Đồng bộ cloud của HT27 đỏ thì mở cùng issue, là một tiêu chí của VH5"
     }
   ]
 }
