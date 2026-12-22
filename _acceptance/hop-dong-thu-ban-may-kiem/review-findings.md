@@ -1,139 +1,124 @@
-# Review findings: hop-dong-thu-ban-may-kiem (round 2)
+# Review findings: hop-dong-thu-ban-may-kiem (round 3)
 
 ## Trong hợp đồng
 
-- **Ca (1b) không dùng mocCua nên bản của nguồn mới có hai mốc giờ null bị bỏ qua lặng lẽ** — `collector/contract/contract-kho.test.mjs:180` · low · AC: AC-6
-  Commit 085744814 thêm `mocCua()` (finishedAt, startedAt, rồi ngày trong tên thư mục) và quyết định d-…-18 ghi là phục vụ cả AC-6. kiem.mjs đã dùng hàm này, nhưng ca (1b), phép canh của AC-6, vẫn tự tính `m.finishedAt ?? m.startedAt ?? ""` rồi `if (!moc …) continue`. Một thư mục nguồn chưa khai khuôn, hoặc nguồn đã ngừng thu lại, mà lượt đứt ghi null cả hai mốc thì không bị đếm và test vẫn xanh. Cùng bản ấy của nguồn đã ngừng, lệnh kiem.mjs lại báo HỎNG. Hai nơi quyết mốc khác nhau cho cùng một luật; nên gọi mocCua ở đây.
-- **Đầu ra qua ống bị cắt ở 64 KB: mất dòng «KẾT QUẢ» khi bản thu có nhiều lệch** — `collector/contract/kiem.mjs:321` · medium · AC: AC-1
-  CLI gọi `process.stdout.write(kq.stdout)` rồi `process.exit(kq.thoat)` ngay. Trên macOS, ghi stdout ra ống là bất đồng bộ, nên `process.exit` bỏ phần chưa xả. Đã chạy thử trên máy này (Node 24.21): bản giả S10 có 20.000 bản ghi thiếu `meta.rows`. Ghi ra tệp thì được 1.709.006 byte, dòng cuối là «KẾT QUẢ: HỎNG — 20000 lệch». Qua ống (`| cat`, `| grep`) chỉ còn đúng 65.536 byte, đứt giữa một dòng LỆCH; `grep -c "KẾT QUẢ"` ra 0 ở cả ba lần chạy. Dòng kết luận nằm cuối nên luôn mất trước. Trái AC-1 («in đúng một kết luận»): người dùng `| tail`, `| grep`, hay tiến trình gọi lệnh qua ống, không thấy kết luận. Khoảng 800 dòng lệch là đủ gây lỗi; các bản S08 thật có hơn 21.000 bản ghi. Sửa: đặt `process.exitCode = kq.thoat` thay cho `process.exit`, hoặc thoát trong callback của `write`.
-- **Gọi `kiem.mjs .` trong thư mục bản thu: bản HỎNG được báo BỎ QUA, thoát 0** — `collector/contract/kiem.mjs:72` · medium · AC: AC-4
-  Tên nguồn lấy từ `basename(duongNguon)` mà không chuẩn hoá đường dẫn. Với đối số `.`, `basename` trả «.», `tenThuMucNguon` thành null, nên bộ kiểm coi là nguồn lạ và bỏ hết phần kiểm. Đã chạy thử: `cd` vào bản giả S10 có 20.000 lệch rồi chạy `node kiem.mjs .` thì in «KẾT QUẢ: BỎ QUA (không nối được sổ nguồn)» và thoát 0. Cùng bản ấy đưa bằng đường đầy đủ thì HỎNG, thoát 1. Lý do in ra cũng sai, vì S10 là khoá sNN, không cần sổ. Mọi thư mục có tên không theo khuôn `<city>__<nguồn>__<giờ>` cũng rơi vào nhánh này. Sửa: dùng `basename(resolve(duongNguon))`, và báo HỎNG khi tên thư mục không tách được nguồn.
-- **Ca (1b) lặng lẽ bỏ qua nguồn chưa khai khi manifest ghi null cả hai mốc giờ** — `collector/contract/contract-kho.test.mjs:179` · low · AC: AC-6
-  Ca (1b) tính `moc = m.finishedAt ?? m.startedAt ?? ""` rồi `if (!moc || ...) continue`. Bản không có mốc giờ được coi như bản cũ: không đỏ, không in dòng nào. Vòng này đã thêm `mocCua()` ở hop-dong.mjs, lấy ngày từ tên thư mục cho đúng trường hợp ấy, và kiem.mjs đã dùng, nhưng ca (1b) thì không. Kho thật có một bản như vậy (thư mục S16 đời trước), nên hình dạng này có xảy ra. Nguồn mới, hoặc nguồn đã ngừng mà thu lại, chỉ có lượt đứt với hai mốc null sẽ không làm (1b) đỏ, trái AC-6. Sửa: dùng `mocCua(m, t)`, và đỏ khi không có mốc nào.
-- **`items.push(...mang)` ném RangeError với tệp items trên khoảng 120.000 bản ghi** — `collector/contract/kiem.mjs:179` · low · AC: AC-1
-  Trải cả mảng thành đối số vượt giới hạn ngăn xếp. Đo trên Node 24.21: 120.000 phần tử chạy được, 125.000 thì lỗi. Đã chạy lệnh trên bản giả lành có 200.000 bản ghi trong một tệp: in vết «RangeError: Maximum call stack size exceeded at kiemSnapshot (kiem.mjs:179)», không có dòng KẾT QUẢ nào. `SnapshotWriter` chia lô 1.000 nên kho hôm nay chưa chạm ngưỡng; lỗi chỉ lộ với bản thu do script khác ghi một tệp lớn. Sửa: `for (const x of mang) items.push(x)`.
+- **cheTen bỏ qua mọi tên dạng sNN-…, nên tên thật trong thư mục S16 đời trước vẫn lọt ra dòng lỗi của kiem-kho** — `collector/contract/kiem.mjs:57` · medium · AC: AC-10
+  cheTen có `if (!ten || KHOA_SNN(ten)) continue;`, dựa trên giả định ghi ở dòng 53 rằng khoá sNN-<việc> không chứa tên thật. Giả định này sai với kho hiện có: thư mục S16 đời trước (8 bản) có dạng «s16-<tên thật>» và không nằm trong danh sách CHO_PHEP của probes/kho.mjs. Tên này có trong TEN_KIN hay sổ nguồn vẫn bị bỏ qua khi che.  Đã tái hiện bằng kho giả và sổ giả, dùng đúng tên thư mục ấy, đặt manifest.json chmod 000 rồi chạy `node --test --test-name-pattern='^\(1b\)' contract-kho.test.mjs`. Ca (1b) in nguyên «Error: EACCES: permission denied, open '…/vn__s16-<tên thật>__…/manifest.json'», dù ca đã đi qua lớp bọc che(). Điều này trái AC-10 («không in tên thật của nguồn, kể cả trong dòng lỗi»).  Phép đo AC-10 không bắt được vì banHong chỉ cấy bản của tám khoá trong HOP_DONG.nguon, không cấy thư mục nguồn ngoài bảng.  Cách sửa: chỉ miễn che cho các khoá sNN- đã khai trong HOP_DONG.nguon hay khongThu, không miễn theo khuôn tên.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **S16: bộ thu trong kho ghi item.source = "s16-mngt", bộ kiểm đòi item.source bằng tên thư mục nên mọi bản có dữ liệu sẽ HỎNG**
-  Người dùng thấy gì: Lần thu S16 đầu tiên có dữ liệu sẽ bị lệnh kiểm báo hỏng toàn bộ, dù dữ liệu vẫn nạp được.
-  Căn cứ: Hậu quả hiện tại nhẹ vì chưa lượt thu hay nạp nào gọi lệnh kiểm và không mất dữ liệu, nhưng phải xử lý trước khi gắn lệnh vào lượt chạy.
-  file: `collector/contract/kiem.mjs`
-  severity: high
-  Đề xuất: known-limits
+- **S03 post: bảng cấm null ở `senderId`, `senderName`, `conversationId`, trong khi collector API cố ý ghi null khi tin thiếu dữ kiện**
+    Người dùng thấy gì: Một tin nhắn nhóm thiếu thông tin người gửi có thể làm cả bản thu hợp lệ bị báo hỏng.
+    Căn cứ: Chưa lượt chạy nào dùng phép kiểm này và không mất dữ liệu, nhưng nên ghi vào danh sách phải xử lý trước khi gắn vào lượt thu.
+    file: `collector/contract/hop-dong.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **S01 listing: bảng cấm payload.deferredState null, trong khi bộ thu cố ý ghi null cho căn đã rời hoặc trống**
-  Người dùng thấy gì: Một lượt thu S01 hợp lệ có căn đã gỡ hoặc trang trống sẽ bị báo hỏng cả bản.
-  Căn cứ: Báo hỏng nhầm nhưng chưa chặn gì vì lệnh chỉ chạy bằng tay, không mất hay lộ dữ liệu; cần xử lý trước khi gắn vào lượt thu.
-  file: `collector/contract/hop-dong.mjs`
-  severity: high
-  Đề xuất: known-limits
+- **S09 `quy-can`: một lời gọi hỏng ghi `payload` null kèm `meta.loi`, đúng DATA-CONTRACT, nhưng bộ kiểm báo HỎNG cả bản thu**
+    Người dùng thấy gì: Chỉ cần một dự án lấy dữ liệu không được, cả lượt thu quỹ căn sẽ bị báo hỏng dù phần còn lại vẫn tốt.
+    Căn cứ: Hôm nay phép kiểm chỉ chạy tay nên chưa chặn gì, nhưng phải xử lý trước khi gắn vào lượt thu.
+    file: `collector/contract/kiem.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **S09 quy-can: bảng đòi meta.duong và meta.status mà bộ thu trong kho không ghi**
-  Người dùng thấy gì: Lượt thu quỹ căn S09 kế tiếp bằng bộ thu hiện có sẽ bị báo hỏng ở mọi bản ghi.
-  Căn cứ: Chưa lượt chạy nào gọi lệnh kiểm nên không mất dữ liệu; cần thống nhất giữa bộ thu và hợp đồng trước khi gắn lệnh vào lượt chạy.
-  file: `collector/contract/hop-dong.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **Kênh số người bán S06 (v5): bảng đòi `payload.list_id` là chuỗi, nhưng bộ ghi thứ hai `pipeline/bu-seller-v5.mjs` ghi số**
+    Người dùng thấy gì: Các bản tải bù số người bán, dù hợp lệ, sẽ bị phép kiểm báo hỏng.
+    Căn cứ: Không mất hay lộ dữ liệu và chưa có gì bị chặn vì phép kiểm chỉ chạy tay, nhưng nên sửa trước khi dựa vào kết quả kiểm cho kênh này.
+    file: `collector/contract/hop-dong.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **Bảng nhận schemaVersion 17 cho S01 nhưng DATA-CONTRACT không khai số này và đang dành số kế tiếp sau 16 cho S17**
-  Người dùng thấy gì: Người cấp số phiên bản cho nguồn S17 đọc tài liệu có thể cấp trùng một số đã dùng cho S01.
-  Căn cứ: Chỉ là tài liệu lệch, người dùng cuối không thấy gì, và thêm một dòng khai là gỡ được.
-  file: `collector/contract/hop-dong.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **S09: bảng máy kiểm lệch DATA-CONTRACT ở `can-cao-tang`, `quy-can` và `can-thap-tang`; bản ghi viết đúng văn bản bị từ chối**
+    Người dùng thấy gì: Người làm bộ thu theo đúng tài liệu hợp đồng vẫn có thể bị phép kiểm báo hỏng, vì tài liệu và phép kiểm nói khác nhau.
+    Căn cứ: Dữ liệu đang có trong kho không bị ảnh hưởng; sửa sau được, nhưng cần thống nhất hai bản trước khi gắn vào lượt thu.
+    file: `collector/contract/hop-dong.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **Bộ kiểm in nguyên `kind` của S02, tức in tên nguồn thật (tầng A); lớp che trong phép đo cũng không bắt được**
-  Người dùng thấy gì: Khi một bản S02 thiếu trường, thông báo lỗi hiện tên thật của nguồn, và nếu dán vào hồ sơ hay kênh tin thì tên ấy lộ ra ngoài.
-  Căn cứ: Có nguy cơ lộ tên nguồn thật lên kho công khai, đã lộ thì khó thu hồi, nên đáng làm riêng sớm.
-  file: `collector/contract/kiem.mjs`
-  severity: medium
-  Đề xuất: new-contract
+- **Ghi chú ở S06 nói `region` không được khai, nhưng ngay dưới đó bảng khai `region` là bắt buộc**
+    Người dùng thấy gì: Người bảo trì đọc ghi chú có thể bỏ nhầm một mục đang bắt buộc hoặc tưởng phép kiểm sai.
+    Căn cứ: Kết quả kiểm hôm nay không đổi và làm rõ ghi chú sau này rất rẻ.
+    file: `collector/contract/hop-dong.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **`npm run kiem-kho` in thẳng tên thư mục nguồn thật ra console và vào thông điệp lỗi**
-  Người dùng thấy gì: Lệnh kiểm kho dùng hằng ngày in tên thật của các nguồn, nên nhật ký dán vào yêu cầu gộp hay kênh tin sẽ lộ tên.
-  Căn cứ: Có nguy cơ lộ tên nguồn thật ra nơi công khai và khó thu hồi, nên đáng xử lý riêng sớm.
-  file: `collector/contract/contract-kho.test.mjs`
-  severity: medium
-  Đề xuất: new-contract
+- **Bản HỎNG vì tệp items sai băm hay không đọc được vẫn in «ĐẠT [item] snapshot 0 item (hợp lệ về hình dạng)»**
+    Người dùng thấy gì: Khi tệp dữ liệu bị hỏng, màn kết quả vẫn có một dòng nói bản thu rỗng và hợp lệ, trái với kết luận hỏng ở cuối.
+    Căn cứ: Kết luận cuối vẫn đúng nên người đọc trọn kết quả không bị lừa, chỉ người lọc từng dòng mới hiểu nhầm.
+    file: `collector/contract/kiem.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **DATA-CONTRACT tự mâu thuẫn về `RawItem.meta`: đoạn mới coi là bắt buộc, khuôn RawItem vẫn ghi «tùy chọn»**
-  Người dùng thấy gì: Người viết bộ thu mới đọc tài liệu có thể bỏ phần thông tin kèm theo rồi bị lệnh kiểm từ chối.
-  Căn cứ: Chỉ là một chú thích tài liệu cũ, không mất hay lộ dữ liệu, sửa sau rất rẻ.
-  file: `collector/docs/DATA-CONTRACT.md`
-  severity: low
-  Đề xuất: known-limits
+- **Mất sổ nguồn: bản mới của thư mục sNN- ngoài bảng được báo «BỎ QUA (nguồn ngoài sổ nguồn)», dù sổ chưa hề được đọc**
+    Người dùng thấy gì: Khi không đọc được sổ nguồn, một nguồn đã ngừng thu mà có bản mới lại bị bỏ qua với lý do sai là nguồn chưa đăng ký.
+    Căn cứ: Chỉ xảy ra khi mất sổ nguồn và với thư mục đời cũ; không lộ dữ liệu, chạy lại khi sổ đọc được là ra đúng.
+    file: `collector/contract/kiem.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **Khuôn số điện thoại người bán lỏng hơn DATA-CONTRACT: nhận 8 tới 10 chữ số thay vì đúng 9**
-  Người dùng thấy gì: Số điện thoại người bán bị cụt hoặc thừa một chữ số vẫn được coi là đạt.
-  Căn cứ: Bên ghi hiện chỉ sinh đúng độ dài nên khó xảy ra, và siết lại sau rất rẻ.
-  file: `collector/contract/hop-dong.mjs`
-  severity: low
-  Đề xuất: known-limits
+- **S10 v8 và S09 v15: trường meta có ở 100% bản ghi thật, có khai kiểu, nhưng bảng không đòi, nên thiếu vẫn ĐẠT**
+    Người dùng thấy gì: Một số thông tin đi kèm bản ghi xưa nay luôn có, nếu bị mất hoặc sai thì phép kiểm vẫn báo đạt.
+    Căn cứ: Không ảnh hưởng nội dung chính của bản ghi, và bổ sung sau rẻ.
+    file: `collector/contract/hop-dong.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **S10: bảng thiếu schemaVersion 11 mà DATA-CONTRACT đã khai cho chính nguồn này**
-  Người dùng thấy gì: Một bản S10 ghi theo số phiên bản đã công bố trong tài liệu sẽ bị từ chối.
-  Căn cứ: Kho chưa có bản nào mang số ấy, không mất dữ liệu, và thêm một số vào bảng là gỡ được.
-  file: `collector/contract/hop-dong.mjs`
-  severity: low
-  Đề xuất: known-limits
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): phép so «trường có ở mọi bản ghi thật» bỏ trọn loại S01 v4 listing mà vẫn báo 0**
+    Người dùng thấy gì: Bằng chứng báo không sót trường nào nhưng thực ra có một nhóm bản ghi chưa được so; hiện kiểm trọn thì vẫn không sót.
+    Căn cứ: Sản phẩm hôm nay đúng, chỉ độ tin của bằng chứng yếu hơn lời ghi, nên cần cho người ký biết.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/quet-tron.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **Sổ giới hạn ghi may-5 còn «song» dù manifest.error đã được kiểm ở commit 085744814**
-  Người dùng thấy gì: Người ký đọc sổ sẽ tưởng còn một giới hạn mà thực ra đã được sửa.
-  Căn cứ: Chỉ sai thông tin trong sổ, không ảnh hưởng dữ liệu hay người dùng, đóng một dòng là xong.
-  file: `_acceptance/so-gioi-han.tsv`
-  severity: low
-  Đề xuất: known-limits
+- **Hình dạng 2 (fixture viết theo khuôn bên đọc, không rút từ bộ ghi): bản lành của S16, S01, S09 dựng từ chính bảng nên ĐẠT, còn bản ghi do bộ thu thật ghi ra thì HỎNG**
+    Người dùng thấy gì: Phép thử bằng dữ liệu giả không phát hiện được chỗ bộ thu thật ghi khác khuôn, nên bản thu mới có thể bị báo hỏng.
+    Căn cứ: Ba hậu quả cụ thể đã được ghi nhận, chưa lượt chạy nào dùng phép kiểm, và thử bằng bản ghi thật có thể làm khi gắn vào lượt thu.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **S16: mọi bản ghi do bộ thu đang đăng ký ghi ra sẽ bị báo HỎNG vì `source` khác tên thư mục**
-  Người dùng thấy gì: Lần thu S16 đầu tiên có dữ liệu sẽ bị báo hỏng toàn bộ và làm lệnh kiểm kho đỏ theo.
-  Căn cứ: Chưa lượt thu hay nạp nào gọi lệnh kiểm nên không mất dữ liệu, nhưng phải xử lý trước lượt S16 có dữ liệu.
-  file: `collector/contract/kiem.mjs`
-  severity: high
-  Đề xuất: known-limits
+- **Hình dạng 6 (đo ref ghim cứng thay vì cây đang kiểm): phép «đúng sáu tệp» của AC-9 không thấy tệp đổi sau commit đã ghim**
+    Người dùng thấy gì: Nếu sau này có thay đổi thêm ngoài phạm vi, bằng chứng vẫn báo chỉ đổi đúng phần đã khai.
+    Căn cứ: Người dùng không thấy khác biệt nào hôm nay và thay đổi thêm vẫn lộ ra khi soát trước lúc gộp.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/pham-vi.sh`
+    severity: medium
+    Đề xuất: known-limits
 
-- **S09 `quy-can`: bảng đòi `meta.duong` và `meta.status` mà bộ thu đang đăng ký không ghi**
-  Người dùng thấy gì: Lượt thu quỹ căn S09 kế tiếp bằng bộ thu hiện có sẽ bị báo hỏng ở mọi bản ghi.
-  Căn cứ: Báo hỏng nhầm nhưng lệnh chưa gắn vào lượt chạy nào nên không mất dữ liệu; cần thống nhất trước khi gắn.
-  file: `collector/contract/hop-dong.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): «không lượt thu, bước nạp hay cổng nào gọi bộ kiểm» chỉ quét sáu thư mục và một kiểu gọi**
+    Người dùng thấy gì: Bằng chứng nói không nơi nào gọi phép kiểm, nhưng mới dò một phần các nơi có thể gọi.
+    Căn cứ: Không có tác động tới người dùng hay dữ liệu khi chưa có lời gọi thật.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/pham-vi.sh`
+    severity: low
+    Đề xuất: known-limits
 
-- **S01 `listing`: `deferredState` không được null, trong khi bộ thu cố ý ghi null cho căn đã rời hoặc trang trống**
-  Người dùng thấy gì: Lượt thu S01 có căn đã gỡ hoặc trang trống sẽ bị báo hỏng dù hợp lệ.
-  Căn cứ: Đã ghi trong sổ giới hạn, không mất hay lộ dữ liệu vì lệnh chỉ chạy bằng tay.
-  file: `collector/contract/hop-dong.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **Hình dạng 3 (assert chuỗi có mặt thay vì quan hệ): AC-1 hứa «in đúng một kết luận» nhưng chỉ kiểm chuỗi KẾT QUẢ có mặt**
+    Người dùng thấy gì: Nếu sau này phép kiểm in hai kết luận trái nhau thì bộ thử vẫn báo đạt.
+    Căn cứ: Sản phẩm hôm nay đúng; đây là lưới bắt lỗi về sau, siết lại rẻ.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **Sổ giới hạn vẫn ghi «manifest.error không bao giờ được kiểm» là còn sống, dù mã đã sửa**
-  Người dùng thấy gì: Người ký đọc sổ sẽ hiểu sai tình trạng vì một giới hạn đã sửa vẫn ghi là còn.
-  Căn cứ: Không ảnh hưởng dữ liệu hay người dùng, chỉ cần đóng một dòng.
-  file: `_acceptance/so-gioi-han.tsv`
-  severity: low
-  Đề xuất: known-limits
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): «manifest sai kiểu» liệt kê tay, thiếu snapshotId, source, coverage**
+    Người dùng thấy gì: Ba thông tin ở phiếu mô tả bản thu chưa được thử trường hợp sai dạng, nên nếu sau này phép kiểm bỏ sót thì không ai thấy.
+    Căn cứ: Hôm nay phép kiểm vẫn hoạt động đúng, bổ sung ca thử sau rẻ.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs`
+    severity: medium
+    Đề xuất: known-limits
 
-- **Hình dạng 3 (assert chuỗi có mặt thay vì đúng quan hệ): 44 ô «city ngoài bảng» của ma trận AC-4 không phân biệt được hai phép so city**
-  Người dùng thấy gì: Nếu sau này một phép kiểm thành phố bị hỏng, bộ đo có thể vẫn báo đạt mà không ai biết.
-  Căn cứ: Lệnh hiện vẫn kiểm đúng, không ảnh hưởng dữ liệu, và siết phép đo sau là rẻ.
-  file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **Hình dạng 3 (assert chuỗi có mặt thay vì đúng quan hệ): ô «city ngoài bảng» và «source» không tách được từng phép so của manifest**
+    Người dùng thấy gì: Bộ thử không tách được vài phép so về thành phố và tên nguồn, nên mất một phép sẽ khó phát hiện.
+    Căn cứ: Đã được chọn ghi giới hạn và phép kiểm hiện vẫn từ chối đúng.
+    file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): không ô nào, không ca nào cấy `manifest.source` lệch tên thư mục**
-  Người dùng thấy gì: Nếu phép kiểm tên nguồn bị mất sau này, bản thu ghi sai tên nguồn có thể lọt mà không phép đo nào báo.
-  Căn cứ: Hiện lệnh vẫn từ chối đúng, rủi ro chỉ là về sau, và thêm ca đo rất rẻ.
-  file: `_acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs`
-  severity: medium
-  Đề xuất: known-limits
+- **Hình dạng 3 (không ghim đúng thông điệp): ca (6d) nói thử «files có dòng null» nhưng xanh nhờ một lệch khác**
+    Người dùng thấy gì: Một ca thử về danh sách tệp có dòng trống đang đạt vì lý do khác, chưa chứng minh đúng điều nó nói.
+    Căn cứ: Đã được chọn ghi giới hạn và phép kiểm hiện vẫn từ chối đúng.
+    file: `collector/contract/contract.test.mjs`
+    severity: low
+    Đề xuất: known-limits
 
-- **Hình dạng 3 (assert chuỗi có mặt, không ghim đúng thông điệp): ca (6d) nói thử «files có dòng null» nhưng xanh nhờ một lệch khác**
-  Người dùng thấy gì: Nếu phép kiểm danh sách tệp có dòng trống bị hỏng sau này, không phép đo nào phát hiện.
-  Căn cứ: Lệnh hiện vẫn kiểm đúng, không ảnh hưởng dữ liệu, sửa ca test sau là rẻ.
-  file: `collector/contract/contract.test.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-⚠ Cụm ngoài vùng phủ: 2/22 lỗi rơi vào file không bộ đo nào phủ (_acceptance/so-gioi-han.tsv) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
