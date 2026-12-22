@@ -37,7 +37,7 @@ nhận gì. Báo giám sát, không chạy tiếp tay. Riêng 450 chạy sau khi
 trước khi số mới rời máy. Không cần tạm dừng tác vụ đẩy cloud: lượt mở sau khi áp thấy trọn số mới. Chỉ lượt đẩy đã chụp DB ngay trước
 lúc áp rồi mới đọc ba bảng chỉ số là thấy bảng rỗng; chốt chặn tụt dừng lượt ấy, lượt sau gửi đủ.
 
-Ba bảng chỉ số bị khoá khoảng **1,2 giây** (đo 22/12 trên bản chép ở Mac mini), nên trang Ops và cổng chạy trên máy thu chỉ chờ chừng ấy. Đang có lượt
+Ba bảng chỉ số bị khoá khoảng **1,3 giây** (đo 22/12 trên bản chép ở Mac mini, ba lần từ 0,9 tới 1,3), nên trang Ops và cổng chạy trên máy thu chỉ chờ chừng ấy. Đang có lượt
 đẩy cloud đọc ba bảng ấy thì lệnh áp chờ tối đa hai phút rồi lùi; chạy lại sau.
 
 Không chạy ba transform thay bước giá căn: transform `hcmc` tạo thêm 34 căn TP.HCM có bản thu ngày 07/11 mà chưa từng qua transform (đo 22/12 trên bản
@@ -54,12 +54,12 @@ Số tính trước bằng câu đo chỉ đọc (21/12, bản chép DB máy thu
 | ADR trước → sau | 2.021.469 → 1.338.530 | 3.561.195 → 2.237.362 | 1.475.518 → 1.120.176 |
 | RevPAR trước → sau | 314.512 → 208.256 | 692.102 → 434.821 | 177.871 → 135.035 |
 
-**Số này còn đúng tới đâu.** Lấy ở bản chép ngày 21/12; chạy lại ngày 22/12 trên bản chép máy thu lúc 04:49 giờ VN vẫn khớp từng đồng. Ba tệp tính chỉ số không
+**Số này còn đúng tới đâu.** Lấy ở bản chép ngày 21/12; chạy lại ngày 22/12 trên bản chép máy thu lúc 14:45 giờ VN vẫn khớp từng đồng. Ba tệp tính chỉ số không
 phụ thuộc ngày chạy, nên số chỉ đổi khi máy thu nạp thêm bản thu S01, hay căn S01 đổi phường, đổi trạng thái.
 
 **Lệnh áp đòi khớp sáu số:** ADR và RevPAR sau áp của ba thị trường, từng đồng. Số căn và số đêm đổi giá chỉ để đối chiếu bằng mắt, lệch thì lệnh không tự dừng.
 
-**Ngày áp phải chạy thử lại, trước khi xin lời áp của Mạnh** và trước khi gộp PR. Chạy dưới khoá `s4`, ở worktree của PR, trên bản chép mới của máy thu:
+**Ngày áp phải chạy thử lại, trước khi xin lời áp của Mạnh** và trước khi gộp PR. Chạy dưới khoá `s4`, ở worktree của PR, trên bản chép mới của máy thu (138 giây, đo 22/12):
 
 ```bash
 bash db/db-thu.sh oneinvest_suite_ht76_ngay
