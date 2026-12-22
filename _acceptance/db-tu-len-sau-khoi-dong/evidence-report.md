@@ -1,147 +1,183 @@
 ---
 schema_version: 2
 feature_slug: db-tu-len-sau-khoi-dong
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "Lệnh `node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'` là lệnh dài CHƯA XONG: tác tử dừng chờ ở dấu __CHUA_XONG, chưa có dòng mã thoát. Cần chạy lại với hạn chờ dài hơn, không phải sửa mã."
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7b6b187847bdc75c9155adf38e17b335bfffa6cf
+verified_commit: 8fef49fc73ec09412710d4840f84a0bef3bcf613
 human_signoff:
 ---
 
 # Evidence Report: db-tu-len-sau-khoi-dong
 
-Round 2. Nội dung thay trọn round cũ; lịch sử round nằm ở mục Iterations.
+Round 3. Nội dung thay trọn round cũ; lịch sử round nằm ở mục Iterations.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
 | E1 | AC-1 | script | PASS |
 | E2 | AC-2 | script | PASS |
-| E3 | AC-3 | test | PASS (mang từ vòng 1) |
+| E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E8 | AC-5 | script | PASS |
-| E7 | AC-6 | judgment | PASS (đề xuất của hội đồng, chờ người chốt) |
+| E9 | AC-2 | test | PASS |
+| E7 | AC-6 | judgment | PASS |
 
 không chạy theo hồ sơ: E5, E6
+
+## Analyst
+
+none — không eval nào đạt ở cả HEAD lẫn đường nền (danh sách eval không-phân-biệt rỗng). E1, E2, E3, E4, E8 không đo được trên đường nền (lý do ở dưới). E9 ghi baseline đỏ, nhưng theo lời khai trong evals.yaml đây là eval hạ tầng, không chấm lời tiêu chí nào.
+
+### Baseline khong do
+
+- bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dau-vet: bo qua baseline: tep _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh co o cay dang kiem nhung chua co o merge-base 376fa51c9bf23ff9946ded3d0da4d4f5a4474b00 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh khong-cham-nham: bo qua baseline: tep _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh co o cay dang kiem nhung chua co o merge-base 376fa51c9bf23ff9946ded3d0da4d4f5a4474b00 — eval moi, chay tren code cu khong phan biet gi
+- node --test --test-name-pattern '^HT73-AC-[23] ' scripts/colima-tu-len/chay.test.mjs: bo qua baseline: tep scripts/colima-tu-len/chay.test.mjs co o cay dang kiem nhung chua co o merge-base 376fa51c9bf23ff9946ded3d0da4d4f5a4474b00 — eval moi, chay tren code cu khong phan biet gi
+- node --test --test-name-pattern '^HT73-AC-[45] ' scripts/colima-tu-len/cai.test.mjs: bo qua baseline: tep scripts/colima-tu-len/cai.test.mjs co o cay dang kiem nhung chua co o merge-base 376fa51c9bf23ff9946ded3d0da4d4f5a4474b00 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dien-tap: bo qua baseline: tep _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh co o cay dang kiem nhung chua co o merge-base 376fa51c9bf23ff9946ded3d0da4d4f5a4474b00 — eval moi, chay tren code cu khong phan biet gi
 
 ## Evidence
 
 - eval: E1
-  run_id: b3clj0nne
+  run_id: r3-l1-1-20261221214711
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
   output: |
+    colima version 0.10.3 · limactl version 2.2.0 · macOS 27.0.1
+    ĐẠT  máy ảo thật, context Docker, ~/.ssh/config, LaunchAgents không đổi
+    ĐẠT  20 container sống lâu của M5 không bị khởi động lại
+    ĐẠT  không sót gì của máy ảo thử
+    KẾT: ĐẠT
     may-phu-xuat-xu: M5 phu
 
 - eval: E2
-  run_id: bg5ulznk1
+  run_id: bk9pdj2f1
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
   output: |
+    ĐẠT  đủ dòng, cùng băm
+    ĐẠT  chiều đỏ của bộ so: xoá một dòng thì báo LỆCH (99999 2151ac31ae5063…)
+    ĐẠT  tiến trình lạ còn sống
+    ĐẠT  không sót gì của máy ảo thử
+    KẾT: ĐẠT
     may-phu-xuat-xu: M5 phu
 
 - eval: E3
-  run_id: minted-db-tu-len-sau-khoi-dong-E3-r1
+  run_id: minted-db-tu-len-sau-khoi-dong-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: scripts/colima-tu-len/chay.test.mjs
-  verified_at: 2026-12-21T18:15:06Z
-  carried_from_round: 1
-  # carry-forward tu round 1 — delta khong cham paths cua eval
+  verified_at: 2026-12-21T21:47:11Z
+  output: |
+    ℹ duration_ms 24986.390417
 
 - eval: E4
-  run_id: minted-db-tu-len-sau-khoi-dong-E4-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: scripts/colima-tu-len/cai.test.mjs
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
   output: |
-    ℹ duration_ms 43651.722791
+    ℹ duration_ms 47505.436625
 
 - eval: E8
-  run_id: minted-db-tu-len-sau-khoi-dong-E8-r2
+  run_id: r3-l5-1-20261221214711
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
   output: |
+    ĐẠT  Postgres được tắt êm, không phải hồi phục
+    ĐẠT  bảng thử còn đủ dòng, cùng băm
+    ĐẠT  thoát 1, in ĐÃ LÙI hoặc CẦN NGƯỜI
+    ĐẠT  không lúc nào có hai tiến trình giữ máy ảo (nhiều nhất 1)
+    KẾT: ĐẠT
+    may-phu-xuat-xu: M5 phu
+
+- eval: E9
+  run_id: minted-db-tu-len-sau-khoi-dong-E9-r3
+  exit_code: 0
+  baseline: red
+  verifier: config:executors.suite.pipeline_that
+  verified_at: 2026-12-21T21:47:11Z
+  output: |
+    suite-neu-doi: chạy pipeline_that — đổi docs/ops/runtime-map.md
+    chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
+    ℹ tests 37
+    ℹ pass 37
+    ℹ fail 0
+    ℹ skipped 0
     may-phu-xuat-xu: M5 phu
 
 - eval: E7
   judged_by: hội đồng ba judge (fresh context)
   verdict: PASS
-  rationale: Mục «DB local tự khởi động» của runtime-map.md có đủ sáu điều, khớp chay.sh và db-khong-tu-len-1712.md; mọi chỗ nói về khởi động lại colima đều cần lời của Mạnh, không câu nào cho agent tự làm.
+  verified_at: 2026-12-21T21:47:11Z
+  rationale: Cả ba judge đề xuất PASS — mục «DB local tự khởi động» của runtime-map.md có đủ sáu điều, khớp hai tệp kia, không câu nào cho agent tự khởi động lại colima. Đây là đề xuất, người chốt ở Cổng 2.
   human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-lint-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_a-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_b-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_that-r2
-  exit_code: 1
-  verified_at: 2026-12-21T20:02:36Z
-  # CHƯA XONG: tác tử dừng chờ ở dấu __CHUA_XONG, chưa có dòng mã thoát. Nhật ký: .acceptance-runs/db-tu-len-sau-khoi-dong/s4-lenh-dai/r2-l10-1-20261221200236.log
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_lint_rules-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
+  run_id: minted-db-tu-len-sau-khoi-dong-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
   exit_code: 0
-  verified_at: 2026-12-21T20:02:36Z
+  verified_at: 2026-12-21T21:47:11Z
 
 ## Judge panel (đề xuất, chưa người chốt)
 
 Đề xuất panel cho E7: PASS. human_override để trống cho người quyết ở Cổng 2.
 
-- domain-correctness: PASS — Mục runtime-map.md dòng 373-423 có đủ sáu điều; các số 60 giây, 10 phút, 5 lượt trùng chay.sh; không câu nào cho agent tự khởi động lại colima.
-- operational-feasibility: PASS — Đủ sáu điều, khớp chay.sh và db-khong-tu-len-1712.md; việc khởi động lại colima đều ghi cần lời của Mạnh.
-- spec-alignment: PASS — Đủ sáu điều, các số và nhãn sh.brew.colima trùng hai tệp kia; mọi chỗ nói khởi động lại colima cần lời của Mạnh (dòng 399, 405, 423).
+- domain-correctness: PASS — Mục runtime-map.md (dòng 373–423) có đủ sáu điều và khớp hai tệp kia. (1) Đăng nhập: dòng 397 và 417. (2) Tác vụ gỡ: dòng 389–392 (dời tệp cũ, thôi sau 60 giây DB ổn định hoặc 10 phút/5 lượt, nhật ký ở pipeline/logs/colima-tu-len.log), khớp chay.sh. (3) Gỡ tay: dòng 400–402 (soát limactl rồi dời cả ba tệp), khớp db-khong-tu-len-1712.md dòng 58–59. (4) Cấm `colima stop --force`: dòng 404, khớp tệp nghiên cứu dòng 56. (5) `colima stop` êm trước khi khởi động lại hay tắt máy: dòng 404–405. (6) Nhãn `sh.brew.colima`: dòng 387, khớp mặc định CTL_NHAN_COLIMA trong chay.sh. Không có câu nào cho agent tự khởi động lại colima. Dòng 399 và 422–423 đều ghi agent không tự làm khi chưa có lời của Mạnh.
+- operational-feasibility: PASS — Mục runtime-map.md dòng 373–423 có đủ sáu điều: cần đăng nhập (397, 417); tác vụ com.oneinvest.colima-tu-len thôi sau 60 giây DB chạy liền, 10 phút hoặc 5 lượt, nhật ký ở pipeline/logs/colima-tu-len.log (389–392); gỡ tay đủ ba tệp sau khi ps không còn limactl (400–401); cấm colima stop --force (404, khớp research dòng 56); colima stop êm trước khi khởi động lại (404–405); nhãn sh.brew.colima (387, 402). Số liệu khớp chay.sh (CTL_ON_DINH=60, CTL_HAN=600, CTL_SO_LUOT=5, ba tệp pid, nhãn mặc định). Việc khởi động lại colima đều gắn với lời của Mạnh (399, 405, 422–423), không có câu nào cho agent tự làm.
+- spec-alignment: PASS — Mục «DB local tự khởi động» có đủ sáu điều (dòng 397, 417 · 389-392 · 400-401 · 404 · 404-405 · 387), và chay.sh khớp. Nhãn mặc định là sh.brew.colima, hạn 600 giây, 5 lượt, chờ DB chạy liền 60 giây, dời cả ba tệp chỉ khi không còn limactl. Mọi câu về việc khởi động lại colima đều ghi cần lời của Mạnh, không có câu nào cho agent tự làm.
 
 ## Known limits
 
 ## Ngoài hợp đồng
 
-## Analyst
-
-carried tu round 1 — baseline khong do lai round nay. Không có eval nào bị liệt kê là không-phân-biệt; lệnh suite xanh cả hai phía là regression-guard bình thường.
+Còn mục ngoài hợp đồng chờ người quyết ở Gate 2 (5 mục mới của round 3 và 15 mục mang từ round trước) — xem review-findings.md.
 
 ## Variance
 
@@ -149,5 +185,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E3 chạy và đạt; các eval còn lại xử lý ở vòng sau (dựng lại từ run-log).
-Round 2: BLOCKED — lệnh dài pipeline_that chưa xong, tác tử dừng chờ ở dấu __CHUA_XONG. Cần chạy lại với hạn chờ dài hơn, không phải sửa mã. E1, E2, E4, E8 đạt; E3 mang từ round 1; E7 đề xuất PASS chờ người chốt.
+Round 1: BLOCKED — lệnh dài pipeline_that chạy quá hạn chờ mặc định; E2 chưa đạt ở lượt đó.
+Round 2: BLOCKED — lệnh pipeline_that vẫn chưa xong; review nêu lỗi trong hợp đồng ở AC-3 (hạn giờ) và AC-5 (lượt đếm dòng sau diễn tập).
+Round 3: PASS — E1, E2, E3, E4, E8, E9 đạt, lệnh suite đạt; E7 đề xuất PASS chờ người chốt. E5, E6 không chạy theo hồ sơ (đo lúc áp).

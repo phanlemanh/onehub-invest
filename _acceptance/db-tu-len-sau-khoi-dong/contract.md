@@ -5,7 +5,7 @@ slug: db-tu-len-sau-khoi-dong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-db-tu-len-sau-khoi-dong-design.md
@@ -92,3 +92,22 @@ Quét tay theo bảng phủ ca của thiết kế mục 5:
 - Vùng cần: `scripts/colima-tu-len/**`, `docs/ops/runtime-map.md`.
 - Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm.
 - Đường nền hạ tầng chưa chạy.
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người dùng cổng không thấy khác gì; người vận hành có thể phải chấm lại hồ sơ này mỗi khi kho có thay đổi không liên quan, mỗi lần có thể kéo dài tới vài giờ. — `_acceptance/db-tu-len-sau-khoi-dong/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này có người sửa phần giới hạn thời gian của tác vụ tự bật DB, phép thử của phần đó có thể không được chạy lại, và lỗi làm tác vụ treo có thể lọt qua. — `scripts/colima-tu-len/cai.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Mỗi khi kho nhận một thay đổi bất kỳ, hồ sơ này bị coi là cũ và phải chấm lại, có thể mất vài giờ và làm chậm việc gộp. — `_acceptance/db-tu-len-sau-khoi-dong/evals.yaml`
+- Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này có người thêm một lệnh tắt chương trình viết theo kiểu khác vào phần giới hạn thời gian, phép thử tự động có thể không phát hiện và một chương trình khác trên máy có thể bị tắt nhầm. — `scripts/colima-tu-len/chay.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Khi dọn sau một lượt thử, bộ thử có thể tắt nhầm một chương trình khác của người dùng nếu số tiến trình cũ đã được máy cấp lại cho chương trình đó. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
+- Ngoài-7 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Tài liệu không nói rõ phiên nào được phép cài và gỡ tác vụ khởi động, nên một agent làm theo đó có thể làm việc thuộc làn khác. — `docs/ops/runtime-map.md`
+- Ngoài-8 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sau lượt diễn tập, người vận hành chạy lệnh kiểm theo tài liệu sẽ thấy báo đỏ dù DB vẫn lành. — `docs/ops/runtime-map.md`
+- Ngoài-9 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Lệnh cài có thể báo đã cài xong dù tác vụ tự khởi động lại DB chưa chạy được, đến lần máy sập sau mới lộ ra. — `scripts/colima-tu-len/cai.sh`
+- Ngoài-10 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu ai đó sửa một số tệp hỗ trợ, bằng chứng đã chấm có thể không bị đánh dấu cũ và không được chạy lại. — `_acceptance/db-tu-len-sau-khoi-dong/evals.yaml`
+- Ngoài-11 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Chạy đúng lệnh ghi trong hồ sơ sẽ luôn bị từ chối, nên phải tự thêm tên dãy mới chạy được. — `_acceptance/db-tu-len-sau-khoi-dong/evals.yaml`
+- Ngoài-12 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Khi diễn tập hỏng và phải lùi, trong một số tình huống DB có thể nằm tắt cho tới khi người bật tay, trong khi thông báo nói đã nạp lại. — `scripts/colima-tu-len/cai.sh`
+- Ngoài-13 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm tự động không bắt được lỗi nếu đường lùi quên dọn các tệp dấu vết cũ, nên lỗi như ngày 17/12 có thể tái hiện mà không ai hay. — `scripts/colima-tu-len/cai.test.mjs`
+- Ngoài-14 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm tự động chưa thử tình huống DB vừa lên đã chết lại, nên nhánh xử lý đó chưa được kiểm chứng. — `scripts/colima-tu-len/cai.test.mjs`
+- Ngoài-15 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm tự động không chứng minh được rằng thiếu tệp cấu hình, sai khung giờ hay sai phiên bản thì diễn tập sẽ bị chặn. — `scripts/colima-tu-len/cai.test.mjs`
+- Ngoài-16 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép đo có thể báo đạt dù không đọc được nhật ký tắt của DB, nên chưa chắc chứng minh được DB tắt êm. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
+- Ngoài-17 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Cảnh thử mô phỏng máy thu có thể báo đạt dù tác vụ khởi động chưa thực sự được nạp. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
+- Ngoài-18 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phép so số dòng bảng có thể báo đúng là phát hiện lệch trong khi thực ra bản chép để so không hề được tạo. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
+- Ngoài-19 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Ca thử không chứng minh được rằng quy tắc không dời tệp khi máy ảo còn sống đang thực sự có tác dụng. — `_acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh`
+- Ngoài-20 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm chỉ đọc dòng mã mà chưa chạy thử xem tệp cấu hình sinh ra có trỏ đúng thư mục chính của máy thu hay không. — `scripts/colima-tu-len/cai.test.mjs`
