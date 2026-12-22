@@ -1,0 +1,5 @@
+E9 SIGTERM mẹ khi thợ phụ đang chạy ca: DB trước 2, còn 0; tiến trình test còn không
+E9 SIGKILL mẹ khi thợ phụ đang chạy ca: DB trước 2, còn 0; tiến trình test còn không
+E9 SIGKILL mẹ khi DB phụ đang dựng: DB trước 0, còn 0; tiến trình test còn không
+E9 chiều đỏ: bản sao bỏ theo dõi mẹ để lại oneinvest_suite_pipeline_that_p2_99227 (đúng kỳ vọng) — tự dọn
+E9 xanh
