@@ -2,7 +2,7 @@
 // Bài mẫu đi qua bộ đọc thật của transform (docBaiS03 → giá/m²); chữ viết ngắn theo dạng bài thật.
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { dungGiaTin } from "../lib/lich-su-gia.mjs";
+import { dungGiaTin, doiSoatLichSu, ghiLichSuGia, donVetDoiGia } from "../lib/lich-su-gia.mjs";
 import { docBaiS03, suyLoaiBaiS03 } from "../transform-zalo.mjs";
 
 let n = 0;
@@ -86,3 +86,88 @@ test("GT6 RF-3 bài không ngày đăng không vào chuỗi, không là bài m�
   bang("RF-3 giá", A, r.priceVnd);
   bang("RF-3 số dòng", 0, r.lichSu.length);
 });
+
+// ---- Trước khi bật (AC-9): lịch sử có khoá bài là dữ liệu dựng lại, mỗi lượt đối soát với chuỗi mới thay vì chỉ thêm ----
+const dongCo = (id, d, o = "o1") => ({ id, offer_id: o, post_id: d.post_id, previous: d.previous, next: d.next, posted_at: d.posted_at });
+const dich = (ls, o = "o1") => ls.map((d) => ({ offer_id: o, ...d }));
+const gon = (r) => ({ them: r.them.map((d) => [d.offer_id, d.post_id, d.previous, d.next]), sua: r.sua.map((d) => [d.id, d.post_id, d.previous, d.next]), rut: r.rut });
+const chuoi = (...bo) => bat(bo.map(([g, d, id]) => bai(G(g), d, id))).lichSu;
+
+test("GT6-AC-9 bài muộn cùng giá mới chen giữa: rút dòng cũ, còn đúng một dòng cho một lần đổi giá", () => {
+  const cu = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  const moi = chuoi(["3,2", 1, "a"], ["3,0", 3, "c"], ["3,0", 5, "b"]);
+  assert.deepEqual(gon(doiSoatLichSu(cu.map((d) => dongCo("7", d)), dich(moi))), { them: [["o1", "c", A, B]], sua: [], rut: ["7"] });
+});
+test("GT6-AC-9 bài muộn giá thứ ba chen giữa: dòng cũ sửa giá trước, thêm dòng của bài muộn", () => {
+  const cu = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  const moi = chuoi(["3,2", 1, "a"], ["3,1", 3, "c"], ["3,0", 5, "b"]);
+  assert.deepEqual(gon(doiSoatLichSu(cu.map((d) => dongCo("7", d)), dich(moi))), { them: [["o1", "c", A, 3.1e9]], sua: [["7", "b", 3.1e9, B]], rut: [] });
+});
+test("GT6-AC-9 bộ đọc giá đổi, chuỗi không còn đổi giá: rút hết dòng cũ của tin", () => {
+  const cu = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  assert.deepEqual(gon(doiSoatLichSu(cu.map((d) => dongCo("7", d)), [])), { them: [], sua: [], rut: ["7"] });
+});
+test("GT6-AC-9 nạp lại y nguyên: không thêm, sửa hay rút (giờ là Date hay chuỗi đều khớp)", () => {
+  const ls = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  const co = ls.map((d) => ({ ...dongCo("7", d), previous: String(d.previous), next: String(d.next), posted_at: new Date(d.posted_at) }));
+  assert.deepEqual(gon(doiSoatLichSu(co, dich(ls))), { them: [], sua: [], rut: [] });
+});
+test("GT6-AC-9 bài chuyển sang tin khác: dòng ở tin cũ bị rút, tin mới có dòng của bài", () => {
+  const ls = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  assert.deepEqual(gon(doiSoatLichSu([dongCo("7", ls[0], "o_cu")], dich(ls))), { them: [["o1", "b", A, B]], sua: [], rut: ["7"] });
+});
+test("GT6-AC-9 lùi 176 rồi áp lại: dòng mất khoá khớp trọn được trả khoá, không ghi lần hai; dòng của trigger 059 giữ nguyên", () => {
+  const ls = chuoi(["3,2", 1, "a"], ["3,0", 5, "b"]);
+  const matKhoa = { ...dongCo("7", ls[0]), post_id: null };
+  const trigger = { ...dongCo("8", ls[0]), post_id: null, posted_at: ngayIso(20) };
+  assert.deepEqual(gon(doiSoatLichSu([matKhoa, trigger], dich(ls))), { them: [], sua: [["7", "b", A, B]], rut: [] });
+});
+
+/** Client giả ghi lại câu SQL; `dap(sql)` trả { rows, rowCount }. */
+const clientGhi = (dap) => { const cau = []; return { cau, query: async (sql, p) => { cau.push([sql, p]); return dap(sql) ?? { rows: [], rowCount: 0 }; } }; };
+test("GT6-AC-9 bộ ghi: tin không còn đổi giá vẫn được đối soát (lichSu rỗng không thoát sớm)", async () => {
+  const c = clientGhi((sql) => (/^\s*SELECT/.test(sql) ? { rows: [{ id: "7", offer_id: "o1", post_id: "b", previous: String(A), next: String(B), posted_at: new Date(ngayIso(5)) }], rowCount: 1 } : { rows: [], rowCount: 1 }));
+  assert.deepEqual(await ghiLichSuGia(c, [{ offer_id: "o1", postIds: ["a", "b"], lichSu: [] }]), { them: 0, sua: 0, rut: 1 });
+  assert.ok(c.cau.some(([sql, p]) => /DELETE FROM history_transactional/.test(sql) && p[0].includes("7")), "thiếu câu rút dòng 7");
+});
+
+// ---- Trước khi bật (AC-1): tắt sau khi đã bật thì dọn vết ----
+const coVet = (n) => (sql) => (/information_schema/.test(sql) ? { rows: [{ co: true }] } : /^\s*(UPDATE|DELETE)/.test(sql) ? { rows: [], rowCount: n } : { rows: [], rowCount: 0 });
+test("GT6-AC-1 lượt tắt có vết lượt bật: xoá ba tín hiệu, rút dòng có khoá bài, chặn trigger 059 ở lượt ấy", async () => {
+  const c = clientGhi(coVet(3));
+  assert.deepEqual(await donVetDoiGia(c), { tinHieu: 3, dong: 3 });
+  const sql = c.cau.map(([s]) => s).join("\n");
+  assert.match(sql, /previous_list_price = NULL/, "không xoá tín hiệu");
+  assert.match(sql, /onehub\.gia_tu_bai/, "trigger 059 không bị chặn ở lượt dọn vết");
+});
+test("GT6-AC-1 lượt tắt không có vết: trigger 059 chạy như thường", async () => {
+  const c = clientGhi(coVet(0));
+  assert.deepEqual(await donVetDoiGia(c), { tinHieu: 0, dong: 0 });
+  assert.ok(!c.cau.some(([s]) => /onehub\.gia_tu_bai/.test(s)), "chặn trigger khi không có vết là mất lần đổi giá thật của GT5");
+});
+test("GT6-AC-1 DB chưa áp 176: không chạm gì", async () => {
+  const c = clientGhi((sql) => (/information_schema/.test(sql) ? { rows: [{ co: false }] } : null));
+  assert.deepEqual(await donVetDoiGia(c), { tinHieu: 0, dong: 0 });
+  assert.equal(c.cau.length, 1, "chưa áp 176 mà vẫn chạy câu ghi");
+});
+
+// ---- Trước khi bật: giá/m² người rao tự viết không bị tính đè khi diện tích của tin là diện tích của chính bài lấy giá ----
+// Đo 23/12 trên bản chép: GT5 bật, GT6 tắt thì 228 tin đổi giá/m² dù cùng giá, cùng diện tích; hai tin đọc nhầm 1 m² nhảy lên 2,8 tỷ/m².
+for (const doiGia of [false, true]) {
+  const o = `[GT6 ${doiGia ? "bật" : "tắt"}]`;
+  const it = (id, ngay, priceVnd, areaM2, pricePerm2Vnd) => ({ priceVnd, areaM2, pricePerm2Vnd, post: { post_id: id, posted_at: ngayIso(ngay) } });
+  const m2 = (...ds) => dungGiaTin(ds, { doiGia, hasPhuong: true }).pricePerm2;
+  test(`GT6 giá/m² ${o}: bài ghi cả giá lẫn giá/m² → giữ số người rao viết`, () => bang("giá/m²", 46e6, m2(it("a", 1, A, 69, 46e6))));
+  test(`GT6 giá/m² ${o}: diện tích đọc nhầm 1 m² → không thành hàng tỷ mỗi m²`, () => bang("giá/m²", 41e6, m2(it("a", 1, 2.799e9, 1, 41e6))));
+  // Hai tin thật của lượt đo 23/12 (giá 2,799 tỷ và 2,75 tỷ, diện tích đọc thành 1 m²), ở dạng bài không tự ghi giá/m².
+  for (const gia of [2.799e9, 2.75e9]) {
+    test(`GT17 giá/m² ${o}: ${gia / 1e9} tỷ trên 1 m² mà bài không ghi giá/m² → để trống, giá giữ nguyên`, () => {
+      const g = dungGiaTin([it("a", 1, gia, 1, gia)], { doiGia, hasPhuong: true });
+      assert.deepEqual([g.pricePerm2, g.priceVnd, g.areaM2], [null, gia, 1]);
+    });
+  }
+  test(`GT17 giá/m² ${o}: đúng 1 tỷ/m² còn giữ, quá 1 tỷ/m² thì trống`, () =>
+    assert.deepEqual([m2(it("a", 1, 50e9, 50, null)), m2(it("a", 1, 50.5e9, 50, null))], [1e9, null]));
+  test(`GT6 giá/m² ${o}: diện tích lấy từ bài khác → tính lại`, () => bang("giá/m²", Math.round(A / 72), m2(it("a", 1, A, 69, 46e6), it("b", 4, A, 72, null))));
+  test(`GT6 giá/m² ${o}: bài lấy giá không ghi diện tích → tính từ diện tích của tin`, () => bang("giá/m²", Math.round(A / 72), m2(it("a", 1, A, null, 46e6), it("b", 4, A, 72, null))));
+}

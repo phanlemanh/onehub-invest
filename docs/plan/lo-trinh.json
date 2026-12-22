@@ -4704,6 +4704,31 @@
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
+      "ma": "GT17",
+      "slug": "bat-doi-gia-cung-can",
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT6"
+      ],
+      "phu": [
+        "GT17"
+      ],
+      "cau_giao": "Bật đổi giá cùng căn trên máy thu: gom hai tầng rồi gộp tin đổi giá, bằng một lệnh có kiểm điều kiện, sau khi ba lỗi của GT6 đã sửa và giá trên mét vuông người rao viết được giữ",
+      "bat_khi": "Trên máy thu, cặp tin S03 cùng người, cùng mã căn chỉ khác giá về 0; bật rồi tắt cho kết quả như chưa từng bật; bật gom hai tầng không đổi giá trên mét vuông của tin nào có cùng giá và diện tích",
+      "vi_sao": "Lượt chấm 5 của GT6 (22/12): bài nạp muộn để lại lịch sử giá sai, tắt công tắc để lại dấu cũ, bài chỉ ghi giá trên mét vuông làm mất giá mới. Đo 23/12 trên bản chép: bật GT5 bằng mã của GT6 thì 228 tin đổi sai giá trên mét vuông.",
+      "vung": [
+        "pipeline/transform-zalo.mjs",
+        "pipeline/cong-tac-gom-tin.mjs",
+        "pipeline/lib/gom-tin*.mjs",
+        "pipeline/lib/lich-su-gia.mjs"
+      ],
+      "ghi_chu": "Giám sát cấp mã 23/12. Áp 176 cùng hàng này. Một chữ ký phủ cả hai công tắc, áp hai chặng: 176, gom hai tầng, một lượt nạp, kiểm; đúng mới bật đổi giá. Từ khi GT6 vào main tới khi hàng này gộp: không bật gom hai tầng.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
       "ma": "GT7",
       "slug": "ngan-bai-da-gop",
       "hang": "T2",

@@ -1,0 +1,117 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+slug: bat-doi-gia-cung-can
+# Lệnh chạm DB chỉ chạy trên M5 (DB lượt từ bản chép) hoặc dưới khoá s4. probes/ viết ở S3 từ bản đo tạm đã chạy 23/12.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/gia-m2.sh
+    long_running: 60
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "pipeline/lib/gom-tin*.mjs"]
+    expected: >
+      Ba lượt nạp trên một DB thử, hai tầng bật, đổi giá tắt: mã 1c389fe40, mã 49cb0508f, mã đang chấm. Mã đang chấm so 1c389fe40: price_perm2 chỉ khác ở
+      tin có area_m2 khác, số tin ấy lớn hơn 0; price_vnd, tập bài, confidence, tập dòng lịch sử bằng nhau. In số tin mỗi loại, số tin quá 1 tỷ/m² (phải 0) và số tin để trống vì trần. Chiều đỏ: cùng phép so trên mã
+      49cb0508f thoát 1 và in số tin lệch lớn hơn 0.
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: cd pipeline && node --test scripts/lich-su-gia.test.mjs
+    paths: ["pipeline/lib/lich-su-gia*.mjs", "pipeline/scripts/lich-su-gia.test.mjs"]
+    expected: >
+      exit 0. Hai ca 2,799 tỷ và 2,75 tỷ trên 1 m², bài không ghi giá/m², ra price_perm2 trống; ca 1 m² mà bài có ghi 41 triệu/m² thì giữ 41 triệu, giá và diện tích giữ nguyên; đúng 1 tỷ/m² giữ, quá thì trống; cả GT6 bật lẫn tắt. Bốn ca nguồn
+      của giá/m² (AC-1). Chiều đỏ: bỏ trần trong bản sao thì hai ca đầu đỏ, thông điệp ghim giá trị mong và thấy.
+  - id: E3
+    criterion: AC-3
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/ba-loi.sh
+    long_running: 30
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "pipeline/tests/doi-gia-transform.itest.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      itest doi-gia-transform trên DB thử, exit 0: hai ô bài muộn, dòng price_change có khoá bài bằng chuỗi dựng lại. Chiều đỏ: chạy cùng ca trên trọn cây
+      49cb0508f thì cả hai ô đỏ vì dòng lệch; đỏ vì lỗi nhập mã không tính.
+  - id: E4
+    criterion: AC-4
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/bat-tat-lui.sh
+    long_running: 90
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/*.mjs", "db/migrations/176_*.sql", "db/migrations/lui/176_*.sql"]
+    expected: >
+      Trên bản chép: chưa từng bật → bật → tắt → bật lại. Tắt so chưa từng bật và bật lại so lần bật đầu: 0 tin khác ở tập bài, price_vnd, price_perm2, ba cột tín hiệu; tập
+      dòng price_change (tin, bài, giá cũ, giá mới, giờ) bằng nhau hai chiều. Cấy một dòng 059 cùng giá cũ, giá mới với một lần đổi: còn nguyên id và mọi cột sau bật, tắt. Chiều đỏ: lượt tắt bằng mã 49cb0508f thì thoát 1, ghim số tin còn tín hiệu.
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: cd pipeline && node --test scripts/gom-tin-doi-gia.test.mjs
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/scripts/gom-tin-doi-gia.test.mjs"]
+    expected: >
+      exit 0; mỗi ô một assert: lệch quá 2% đứng riêng, trong 2% gộp, không có diện tích đứng riêng, cụm không có giá đồng không loại tin nào. Chiều đỏ: bỏ bước loại trong bản
+      sao thì ô lệch đỏ, ghim tên ô.
+  - id: E6
+    criterion: AC-6
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/bat-tat-lui.sh
+    long_running: 90
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/*.mjs", "db/migrations/176_*.sql", "db/migrations/lui/176_*.sql"]
+    expected: >
+      Cùng lượt E4, sau khi bật lại: áp lui/176, áp 176, nạp. 0 tin khác, tập dòng price_change (tin, bài, giá cũ, giá mới, giờ) bằng trước khi lùi. Chiều đỏ: nạp bằng mã 49cb0508f thì
+      số dòng tăng, thoát 1, ghim hai số.
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: cd pipeline && node --test scripts/cong-tac-gom-tin.test.mjs
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs"]
+    expected: >
+      exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó.
+  - id: E8
+    criterion: AC-7
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh
+    long_running: 20
+    layer: backend-effect
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      Trên DB thử, đếm dòng ops_audit trước và sau mỗi lần gọi: hồ sơ chưa ký → 3, +0; hai tầng tắt → 3, +0; chưa có 176 → 3, +0; đổi giá đang bật mà bật hai tầng → 3, +0;
+      lượt nạp đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. GT17 mới ký Cổng Phạm vi (approved) → 3, +0. Hồ sơ đã ký là tệp
+      dựng trong cây riêng ở thư mục tạm, không đụng hồ sơ thật. Điều kiện checkout chính đo ở E7, vì DB thử không mang tên oneinvest.
+  - id: E9
+    criterion: AC-8
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/khong-lui.sh
+    long_running: 120
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/*.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      Trên bản chép, trong cây riêng có hồ sơ dựng như E8 (hồ sơ thật không đổi), bật bằng lệnh của AC-7 (dòng công tắc mang người ghi cong-tac-gom-tin), nạp hai lần: in cặp gộp, cặp tách vì AC-5, cặp còn sót; còn sót bằng 0 (nền lớn hơn 0), kiem-lich-su đạt, 0 offer_id mất đường nối, lượt hai không đổi.
+      Dùng lại gt6-db.mjs của hồ sơ GT6. Chiều đỏ: chèn một dòng trùng thì thoát 1, ghim offer_id.
+  - id: E10
+    criterion: AC-8
+    executor: test
+    chay_rieng: true
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/transform-zalo.mjs"]
+    expected: "exit 0, «ℹ fail 0»: bộ test pipeline trên dữ liệu thật."
+  - id: E11
+    criterion: AC-9
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/hai-chang.sh
+    long_running: 90
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/*.mjs", "pipeline/cong-tac-gom-tin.mjs", "pipeline/xep-hang-gia.mjs", "db/migrations/176_*.sql"]
+    expected: >
+      Trên bản chép, trong cây riêng có hồ sơ dựng: mã 1c389fe40 rồi mã đang chấm, chưa có 176, tắt cả hai → 0 khác theo tập bài và theo tập dòng lịch sử; áp 176, bật hai tầng;
+      tắt lại; bật cả hai; tắt đổi giá; bật lại; tắt thẳng hai tầng. Mỗi lần lùi so theo tập bài với lúc trước khi bật: loại, giá, giá/m², diện tích, độ tin cậy 0 khác; phường, dự án, số phòng
+      ngủ in số tin khác, mỗi trường không quá 10; Căn giá tốt lệch không quá 2% (mốc 45 ngày cố định cho cả lượt). Mỗi lượt chạy phuong-tu-du-an, refresh-bait-gap, xep-hang-gia và in số tin
+      sống, tin nhiều bài, tin nghỉ, tin và dòng bán S03 trên Căn giá tốt; 0 offer_id mất đường nối. Chiều đỏ: treo-do ghim offer_id; đổi giá một tin ở bản sao thì phép so theo tập bài thoát 1.

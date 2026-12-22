@@ -18,8 +18,8 @@ if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB_URL)) {
 }
 const MIG = readFileSync(new URL("../../db/migrations/176_doi_gia_cung_can.sql", import.meta.url), "utf8");
 const SNAP = "hanoi__zalo-agent__2099-12-18T000000";
-const MAU = "Bán căn hộ S1.06 2pn 69m2 giá {gia}";
-const GIA = { A: ["3,2 tỷ", 3_200_000_000], B: ["3,0 tỷ", 3_000_000_000] };
+const MAU = "Bán căn hộ S1.0612 2pn 69m2 giá {gia}"; // mã căn đầy đủ: mã toà + trục đòi mọi bài ghi tầng nên không tới nhánh gộp
+const GIA = { A: ["3,2 tỷ", 3_200_000_000], B: ["3,0 tỷ", 3_000_000_000], C: ["3,1 tỷ", 3_100_000_000], M: ["40tr/m2", null] };
 
 let c;
 before(async () => { c = new pg.Client({ connectionString: DB_URL }); await c.connect(); });
@@ -181,5 +181,71 @@ test("GT6 RF-4 offer_id đổi giữa hai lượt (hai tin GT5 gộp thành mộ
     assert.equal(ls.filter((r) => r.khoa === b.post_id).length, 1, `RF-4: bài B phải có đúng một dòng lịch sử có khoá, thấy ${ls.filter((r) => r.khoa === b.post_id).length}`);
     const cu = truoc.filter((k) => k !== sau[0].offer_id);
     assert.equal(ls.filter((r) => cu.includes(r.resource_record_key) && r.khoa != null).length, 0, "RF-4: khoá cũ (tin đã nghỉ) nhận dòng lịch sử có khoá bài");
+  });
+});
+
+// ---- Trước khi bật: ba lỗi của lượt chấm 5 (AC-9 bài muộn, AC-1 bật rồi tắt, AC-4 giá/m²) và lùi 176 rồi áp lại ----
+const BAT = { gom: "bat", doiGia: "bat" };
+const cap3 = (ls) => ls.map((r) => [r.khoa, r.previous_value, r.new_value]).sort();
+const S = (g) => String(GIA[g][1]);
+
+for (const [ten, giua, mong] of [
+  ["giá thứ ba", "C", (c, b) => [[c, S("A"), S("C")], [b, S("C"), S("B")]]],
+  ["cùng giá mới", "B", (c) => [[c, S("A"), S("B")]]],
+]) {
+  test(`GT6-AC-9 bài muộn ${ten} chen giữa: lịch sử bằng chuỗi dựng lại`, async () => {
+    await ca(async () => {
+      const a = await bai("A", 1), b = await bai("B", 5);
+      await nap(BAT);
+      assert.deepEqual(cap3(await lichSu([a.post_id, b.post_id])), [[b.post_id, S("A"), S("B")]], "trước bài muộn");
+      const c1 = await bai(giua, 3);
+      const ids = [a.post_id, b.post_id, c1.post_id];
+      await nap(BAT);
+      const tin = await tinSong(ids);
+      assert.equal(tin.length, 1, "vẫn một tin");
+      const ls = await lichSu(ids);
+      assert.deepEqual(cap3(ls), mong(c1.post_id, b.post_id).sort());
+      assert.equal(String(tin[0].previous_list_price), [...ls].sort((x, y) => x.modification_timestamp - y.modification_timestamp).at(-1).previous_value, "tín hiệu khớp dòng cuối");
+    });
+  });
+}
+
+test("GT6-AC-1 bật rồi tắt = chưa từng bật; bật lại ra đúng như lần bật đầu", async () => {
+  await ca(async () => {
+    const ds = [await bai("A", 1), await bai("B", 5), await bai("A", 9)];
+    const ids = ds.map((x) => x.post_id);
+    await nap({ gom: "bat", doiGia: "tat" });
+    const chuaBat = await chup(ids);
+    await nap(BAT);
+    const bat1 = await chup(ids);
+    assert.equal(bat1.coKhoa, 2, "đối chứng: lượt bật có hai dòng theo bài");
+    await nap({ gom: "bat", doiGia: "tat" });
+    assert.deepEqual(await chup(ids), chuaBat, "tắt sau khi bật phải bằng lúc chưa từng bật");
+    await nap(BAT);
+    assert.deepEqual(await chup(ids), bat1, "bật lại phải bằng lần bật đầu");
+  });
+});
+
+test("GT6-AC-4 bài mới nhất chỉ ghi giá/m² thấp hơn hẳn: thành tin riêng mang đúng giá/m²", async () => {
+  await ca(async () => {
+    const a = await bai("A", 1), m = await bai("M", 5);
+    await nap(BAT);
+    const tin = await nhieu(`SELECT post_ids, price_vnd, price_perm2 FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL
+                              AND post_ids && $1::text[]`, [[a.post_id, m.post_id]]);
+    assert.equal(tin.length, 2, "giá 40tr/m2 khác 3,2 tỷ / 69 m²: hai tin");
+    assert.equal(Number(tin.find((t) => t.post_ids.includes(m.post_id)).price_perm2), 40_000_000);
+  });
+});
+
+test("GT6 lùi 176 rồi áp lại, bật tiếp: không nhân đôi dòng lịch sử", async () => {
+  await ca(async () => {
+    const a = await bai("A", 1), b = await bai("B", 5);
+    const ids = [a.post_id, b.post_id];
+    await nap(BAT);
+    const truoc = cap3(await lichSu(ids));
+    await c.query(readFileSync(new URL("../../db/migrations/lui/176_doi_gia_cung_can.sql", import.meta.url), "utf8"));
+    await c.query(MIG);
+    await nap(BAT);
+    assert.deepEqual(cap3(await lichSu(ids)), truoc);
   });
 });

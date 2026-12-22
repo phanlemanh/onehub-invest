@@ -132,3 +132,20 @@ test("GT6 tin không mã đầy đủ giữ nguyên object GT5", () => {
   const ra = gomDoiGia(tin, OPTS);
   assert.ok(ra.every((t) => tin.includes(t) && t.doiGia === false), "tin không đổi phải là chính object GT5");
 });
+
+// ---- Trước khi bật (AC-4): bài chỉ ghi giá/m² mang giá khác thì không được nuốt vào tin rồi mất giá ----
+const M2 = "Bán căn Origami S1.0612 2pn 69m2 giá {gia}";
+const boGia = (...bo) => bo.map(([gia, ngay]) => bai(M2.replace("{gia}", gia), { ngay }));
+const dang = (tin) => tin.map((t) => t.items.map((it) => it.post.posted_at.slice(8, 10)).join("+")).sort();
+const O_M2 = [
+  ["bài mới nhất chỉ ghi giá/m² thấp hơn hẳn → đứng riêng", [["3,2 tỷ", 1], ["40tr/m2", 5]], ["01", "05"]],
+  ["bài chỉ ghi giá/m² khớp giá đang rao (làm tròn) → vẫn gộp", [["3,2 tỷ", 1], ["46tr/m2", 5]], ["01+05"]],
+  ["khớp giá lúc ấy dù sau đó giá đổi → vẫn gộp", [["3,2 tỷ", 1], ["46tr/m2", 3], ["3,0 tỷ", 5]], ["01+03+05"]],
+  ["bài giá/m² lệch ở giữa đứng riêng, hai bài giá đồng vẫn gộp", [["3,2 tỷ", 1], ["40tr/m2", 3], ["3,0 tỷ", 5]], ["01+05", "03"]],
+  ["bài đầu chỉ ghi giá/m² lệch giá bài sau → đứng riêng", [["40tr/m2", 1], ["3,2 tỷ", 5]], ["01", "05"]],
+];
+for (const [o, bo, mong] of O_M2) test(`GT6-AC-4 ${o}`, () => assert.deepEqual(dang(gt6(boGia(...bo))), mong));
+test("GT6-AC-4 bài chỉ ghi giá/m², cả tin không có diện tích: không so được giá → đứng riêng", () => {
+  const ds = [bai("Bán căn Origami S1.0612 2pn giá 3,2 tỷ"), bai("Bán căn Origami S1.0612 2pn giá 46tr/m2", { ngay: 5 })];
+  assert.equal(gt6(ds).length, 2);
+});
