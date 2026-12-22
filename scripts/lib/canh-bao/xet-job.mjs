@@ -87,6 +87,8 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
     if (!d) continue;
     const st = { lien: null, tu: null, ma: null, biDung: false, tinHieu: null, deadlock: false, ...tt.job[j.ten] };
     const kc = ketCuc(st.xong, d, j.boQua);
+    // Số lượt vừa xong kể từ vạch; không biết khi chưa có vạch hay số lượt tụt (khởi động lại máy).
+    const soXong = st.vach !== undefined && st.vach !== null && d.xong > st.xong ? d.xong - st.xong : undefined;
     st.xong = d.xong;
     tomTat.push({ ten: j.ten, chu: d.xong > 0 ? (d.biDung ? "bị hệ thống dừng" : `mã ${d.ma}`) : "chưa chạy từ lúc khởi động" });
 
@@ -96,7 +98,7 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
     if (tep && kc !== null) {
       const k = docKhoang(tep, st.vach ?? undefined);
       if (k) {
-        const c = catLuot(j.ten, k.chu, d.dangChay);
+        const c = catLuot(j.ten, k.chu, d.dangChay, soXong);
         x = xetChu(c.luot, { ma: d.ma, biDung: d.biDung, tron: k.tron });
         st.vach = d.dangChay ? k.den - Buffer.byteLength(k.chu.slice(c.phanSau)) : k.den;
       }
@@ -114,8 +116,8 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
     } else if (kc === "xanh" || kc === "do") {
       Object.assign(st, { lien: 0, tu: null, deadlock: false, ma: d.ma, biDung: false, tinHieu: null });
     }
-    // Bước model: chỉ lượt xanh hay lượt chỉ-lỗi-model đổi đếm; lượt lỗi thật không đổi.
-    if (x && (kc === "xanh" || x.chiModel)) {
+    // Bước model: thấy bước chạy xanh ở bất kỳ lượt nào (kể cả lượt đỏ vì bước khác) là hồi; chỉ lượt chỉ-lỗi-model cộng đếm hỏng.
+    if (x) {
       for (const b of x.buocXanh) if (BUOC_MODEL.includes(b)) tt.buoc[b] = { lien: 0, tu: null, cuoi: luc, ma: 0 };
       if (x.chiModel) {
         for (const b of x.buocHong) {

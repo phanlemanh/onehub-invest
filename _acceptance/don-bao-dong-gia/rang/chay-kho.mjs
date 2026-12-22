@@ -13,6 +13,7 @@
  *
  *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs            # lượt đo
  *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs --pha launchctl   # chiều đỏ: launchctl giả thoát 1 đứng đầu PATH → thoát 1
+ *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs --pha soat        # chiều đỏ: bộ soát tầng A thiếu tên của chính nguồn ấy → thoát 1
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -27,8 +28,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const TRAN_GIAY = 30;
 const LC = "/bin/launchctl";
 const pha = process.argv.includes("--pha") ? process.argv[process.argv.indexOf("--pha") + 1] : null;
-if (pha !== null && pha !== "launchctl") {
-  console.log(`chay-kho: --pha chỉ nhận «launchctl»`);
+if (pha !== null && pha !== "launchctl" && pha !== "soat") {
+  console.log(`chay-kho: --pha chỉ nhận «launchctl» hay «soat»`);
   process.exit(2);
 }
 
@@ -105,9 +106,10 @@ if (k.truoc.bam !== k.sau.bam && k.truoc.runs === k.sau.runs) loi.push("tệp tr
 // AC-8: nhãn THẬT của ba job S03, S06, S02 mang tên nguồn — đọc từ launchd của máy, không in ra; bộ soát tầng A phải chặn từng nhãn.
 const nhanThat = ds.stdout.split("\n").map((l) => l.split("\t")[2]).filter((n) => n?.startsWith(TIEN_TO));
 let chanNhan = 0;
-for (const ten of ["s03-nap-dem", "s06-ngay", "s02-ngay"]) {
+// Phải chặn VÌ đúng mã nguồn ấy: danh sách tên rỗng hay chặn vì lý do khác không chứng minh nhãn bị nhận ra.
+for (const [ten, ma] of [["s03-nap-dem", "S03"], ["s06-ngay", "S06"], ["s02-ngay", "S02"]]) {
   const n = nhanThat.find((x) => bamNhan(x) === BANG_JOB.find((j) => j.ten === ten).bamNhan);
-  if (n && soat([{ than: `Job nền thất bại — ${n.slice(TIEN_TO.length)}` }], docEntries(ROOT)).chan.length > 0) chanNhan++;
+  if (n && soat([{ than: `Job nền thất bại — ${n.slice(TIEN_TO.length)}` }], docEntries(ROOT).filter((e) => pha !== "soat" || e.code !== ma)).chan.some((c) => c.code === ma)) chanNhan++;
   else loi.push(`bộ soát tầng A không chặn nhãn launchd thật của ${ten}`);
 }
 const diff = spawnSync("git", ["-C", ROOT, "diff", "--quiet", "origin/main", "--", "scripts/canh-bao-day.test.mjs"]);

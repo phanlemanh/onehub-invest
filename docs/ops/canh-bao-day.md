@@ -173,7 +173,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 |---|---|---|---|
 | `cloud-sync` | đồng bộ cloud mỗi 28′ | 2 lượt liền, một lượt deadlock, hoặc thước «Đồng bộ cloud» đỏ | đọc `pipeline/logs/cloud-sync.log` ở lượt đỏ; bước `sync-cloud` hỏng thì xem mục cloud-sync của `docs/ops/runtime-map.md` |
 | `s03-nap-15phut` | nạp nhanh S03 mỗi 15′ | 2 lượt liền, hoặc một lượt deadlock | đọc `pipeline/logs/s03-nap-15phut.log`; deadlock thì xem hàng VH7 |
-| `s03-nap-dem` | job nạp đêm của S03 | 1, hoặc một lượt deadlock | đọc nhật ký của job nạp đêm S03 |
+| `s03-nap-dem` | job nạp đêm của S03 | 1, hoặc một lượt deadlock | đọc nhật ký của job nạp đêm S03; dòng `401`, `402`, `het-tien`, `khoa` hay `thieu-khoa` thì xem ví và khoá model |
 | `thu-duoi-s06` | thu đuôi S06 | 6 lượt liền | báo làn ZT |
 | `ops-apply` | áp lệnh Ops kéo từ cloud | 6 lượt liền | `docs/ops/runtime-map.md`, mục ops-apply |
 | `s06-ngay` | job ngày của S06 | 1 | báo làn ZT |
@@ -189,7 +189,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `sao-luu-ssd` | sao lưu ra SSD | 1 | xem `docs/ops/` mục sao lưu |
 | `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như trên |
 | `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như trên |
-| `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway, ví trả trước): xem ví và model đang cấu hình |
+| `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
 
@@ -208,4 +208,5 @@ Dòng nhật ký mới:
   `job.mjs`.
 - `canh-bao: <tên> mã <n> — trạng thái đã biết, không tính` — mã không tính của job (bảng trên).
 - `WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <giờ>` — lượt chỉ hỏng vì model, không tính lượt đỏ của job.
+  Hết tiền, khoá bị từ chối hay thiếu khoá không thuộc dòng này: lượt ấy là lượt đỏ thật của job.
 - `WARN canh-bao: thước Đồng bộ cloud không đo được — …` / `… trả đầu ra lạ — giữ issue` — lệnh thước không cho kết luận.

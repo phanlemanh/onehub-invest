@@ -79,11 +79,14 @@ Lượt đỏ được coi là «chỉ lỗi model» khi đủ ba vế, đọc t
 {`doc-gop-hang-ngay`, `mau-soat-cuon-chieu`, `enrich-run`}; mỗi bước có dấu lỗi model của nó (`moi loi goi hong (`,
 `doc-gop-s03 chay lỗi (mã`, mã 3); không có dấu DB (deadlock, từ chối kết nối, recovery mode, kết nối bị ngắt). Thiếu một vế, kể cả
 không đọc được nhật ký, là lỗi thật. Hết tiền (mã 4) và thiếu khoá (mã 5) vẫn là lỗi thật vì cần người.
+Hai thứ ấy cùng khoá bị từ chối cũng nhận qua chữ của nhật ký, vì `enrich-run` và mẫu soát gói chúng trong mã 3 và mã 1: dòng lùi đường
+`chuyen-duong … (het-tien|khoa|thieu-khoa`, dòng `JOB FAIL [doc-gop-s03] het-tien|khoa`, dòng `✗ LLM:` mang 401, 402, 403 hay chữ hết credit.
+Ngày đọc gộp thoát 75 (hết giờ, dừng sạch) không tính là hỏng.
 
 Lượt chỉ lỗi model: in `WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <giờ>`, và lượt ấy tính như
 lượt xanh đối với job: cắt chuỗi đỏ, đóng issue đang mở, vì mọi bước ngoài model đã chạy được. Bước ấy hỏng
 liền, từ lần hỏng đầu tới lần hỏng gần nhất cách nhau từ 20 giờ (tức ít nhất hai lần hỏng, không so với giờ hiện tại) → mở issue
-`job-fail:<bước>`; đóng khi bước có dòng mã 0. 20 giờ để hai đêm đọc gộp liền nhau chạm ngưỡng còn một đêm lẻ thì không. Hỏng hàng loạt trong một giờ vẫn do điều kiện `model-hong` của VH1 báo.
+`job-fail:<bước>`; đóng, và đếm về 0, khi bước có dòng mã 0 — kể cả trong lượt đỏ vì bước khác. 20 giờ để hai đêm đọc gộp liền nhau chạm ngưỡng còn một đêm lẻ thì không. Hỏng hàng loạt trong một giờ vẫn do điều kiện `model-hong` của VH1 báo.
 
 ## 6. Thước «Đồng bộ cloud» của HT27 (gồm VH18)
 
@@ -111,6 +114,8 @@ Tín hiệu mới: `LAUNCHD`, `DEADLOCK`, `DONG-BO-CLOUD`, `BUOC-MODEL`. Tên jo
 - Job chạy mỗi phút (`ops-apply`) được lấy mẫu mỗi 5 phút.
 - Máy khởi động lại rồi job chạy xong ngay trong cùng quãng 5 phút giữa hai lần đọc, và số lượt đúng bằng số cũ: sót một kết cục.
 - `launchctl print` không phải giao diện Apple cam kết; đổi khuôn thì thành «không đo được» và in WARN.
+- Deadlock mà bước chỉ in mã `40P01`, không in `deadlock detected` (`enrich-run` làm vậy), vẫn mở issue theo ngưỡng của job nhưng không mang
+  tín hiệu `DEADLOCK`.
 - Job treo mãi không thoát, và «chạy xong mà 0 dòng» (BT6), không thuộc hàng này.
 
 ## 10. Bật và lùi
