@@ -47,7 +47,7 @@ stg_s08_inventory ────┘        └─► pipeline/scripts/thuoc-tinh-c
                                    ─► field_assertions ─► v_unit_thuoc_tinh ─► /ops/registry/[nodeId]
 ```
 
-- Không migration: bảng phát biểu, trường, trigger và view của 113 đã đủ. `rule_id` riêng mỗi nguồn vì chỉ mục phát biểu sống không chứa nguồn.
+- (Đổi sau vòng chấm 1: có migration 181, chỉ lọc số bù khỏi hai view của bản chiếu lên cloud, không đổi bảng.) Không migration: bảng phát biểu, trường, trigger và view của 113 đã đủ. `rule_id` riêng mỗi nguồn vì chỉ mục phát biểu sống không chứa nguồn.
 - Lượt sau: chèn dòng mới, rút dòng không còn đúng (S16 đã có số, nhóm tụt dưới ngưỡng, giá trị nguồn đổi). Không chạm dòng của S16.
 - S10 đọc snapshot mới nhất của từng dự án đã nối; S08 đọc snapshot mới nhất của từng dự án.
 - Dự án có mã S16 mà chưa có căn: lệnh đếm «chờ căn» theo trường. Khi DA12 xong và dự án được nối, chạy lại đúng lệnh này là bù.

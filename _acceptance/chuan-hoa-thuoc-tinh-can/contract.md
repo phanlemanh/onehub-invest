@@ -16,8 +16,8 @@ design_doc: docs/superpowers/specs/2026-12-22-chuan-hoa-thuoc-tinh-can-design.md
 ## Context
 
 Bốn nguồn kho ghi cùng một căn bằng những cột mang nghĩa khác nhau, nên chưa so được và chưa bù được chỗ S16 thiếu. Hàng này đặt một quy ước,
-dựng lệnh đối chiếu đo độ khớp từng nguồn ở từng dự án, rồi bù ô S16 trống bằng S10 và S08 ở nơi độ khớp đạt ngưỡng. Không thu thêm, không
-migration. Mạnh 22/12: «Gom lại tạm chưa mở S17 lại mà làm chuẩn hoá dữ liệu trước khi thu lại».
+dựng lệnh đối chiếu đo độ khớp từng nguồn ở từng dự án, rồi bù ô S16 trống bằng S10 và S08 ở nơi độ khớp đạt ngưỡng. Không thu thêm.
+Sau vòng chấm 1 có thêm migration 181, chỉ ở DB máy thu, để số bù không theo bản danh bạ lên cloud (AC-7). Mạnh 22/12: «Gom lại tạm chưa mở S17 lại mà làm chuẩn hoá dữ liệu trước khi thu lại».
 
 Source input: lời giao của giám sát 22/12 (hàng DA77). Số đo: `bang-phu-ca.md`.
 

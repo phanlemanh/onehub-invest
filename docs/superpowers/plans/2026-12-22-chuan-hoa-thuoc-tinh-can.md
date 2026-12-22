@@ -9,7 +9,7 @@
 
 ## Ràng buộc chung
 
-- Không migration, không đổi `sync-cloud.mjs`, `push-ops-facts.mjs`. Không ghi hay rút phát biểu nào ngoài `rule_id` `ttc-s10`, `ttc-s08`.
+- (Đổi sau vòng chấm 1: có migration 181, chỉ lọc số bù khỏi hai view của bản chiếu lên cloud, không đổi bảng.) Không migration, không đổi `sync-cloud.mjs`, `push-ops-facts.mjs`. Không ghi hay rút phát biểu nào ngoài `rule_id` `ttc-s10`, `ttc-s08`.
 - Đạt: ≥ 30 căn so được với S16, ≥ 90% khớp, diện tích lệch ≤ 0,5 m². S10 trùng S08 chỉ đếm.
 - Phát biểu mới: `Unit`, lớp `observed`, phương pháp `e1_rule`. Đầu ra không mã căn, tên nguồn thật, tên snapshot; dự án in bằng tên ngắn.
 - Test chạm DB chỉ trên cụm dùng một lần (`db/db-thu.sh … --chay-trong`). Bản chép DB máy thu: M5, hỏi giám sát trước.
