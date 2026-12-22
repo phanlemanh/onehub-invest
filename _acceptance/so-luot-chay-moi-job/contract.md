@@ -50,6 +50,8 @@ Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-
 - AC-8: Given một mục có log vắng hoặc lệch khuôn, When chạy bộ nạp, Then các mục khác vẫn nạp đủ, mã thoát khác 0 và thông điệp gọi tên
   đúng mục hỏng; lệnh áp và lệnh lùi ghi trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
 
+- AC-9: Given bộ thử của BT5 đã ký, When vòng này sửa nó vì migration 182 thêm cột, Then thay đổi chỉ là thêm tên cột mới vào danh sách cột mong
+  đợi và đổi câu báo «chưa áp»; không ca nào, không khẳng định nào bị bỏ, nới hay bỏ qua, và mọi phép đo của BT5 vẫn xanh.
 
 ## Coverage
 
@@ -58,7 +60,7 @@ Bảng phủ lịch và hình dạng lượt, số đếm từ máy thật: desi
 - Trục A — lịch: có sổ | in giờ mà chưa khai | chưa in giờ | chạy liên tục | lạ [thước CE: mọi tệp `com.oneinvest.*` đang cài, 25 lịch]
 - Trục B — hình dạng lượt: đủ chuỗi nay | đủ chuỗi cũ | dạng ngắn hợp lệ | đang chạy | thiếu bước | hỏng [thước CE: 3.752 lượt gom từ bốn log, cộng mọi nhánh bỏ bước trong tệp bọc]
 - Trục C — quan hệ log và job: một-một | hai log cùng tên job | hai job trong một log [thước CE: đếm tên job trong từng log]
-- Trục D — trạng thái log: nối thêm | cắt đầu | thay tệp | vắng [thước CE: [CE chưa kiểm chứng] kho chưa có luật xoay log]
+- Trục D — trạng thái log: nối thêm | cắt đầu | thay tệp | vắng [thước CE: quét newsyslog và mọi lệnh cắt log trong kho ngày 23/12 — chỉ log canh gateway S03 bị cắt, không thuộc sáu lịch]
 
 ## Đường đo
 
@@ -85,8 +87,6 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
 ## Notes
 
 - Hàng nền, miễn số trên màn.
-- Vòng này sửa bộ thử của BT5 (`pipeline/scripts/so-luot-chay.test.mjs`): ca SLC-AC-1 ghim nguyên danh sách cột nên đỏ khi thêm cột. Chỉ thêm cột
-  mới vào danh sách, không bỏ khẳng định nào.
 - Hồ sơ đang mở bị cũ vì vòng này chạm `_acceptance/config.yaml` và `scripts/ranh-gioi/luat.json`: chỉ HT79 nâng kit 3.11.0 (PR 836), đo trên bảy PR mở
   lúc 04:09 ngày 23/12. BT5 ghim lại cùng làn với vòng này.
 - Giới hạn đã biết: lượt chết trước khi in dòng ghim đầu tiên thì không có trong sổ. `cloud-sync` chết đúng giữa bước thứ tư và thứ năm (vài lệnh `date`) trông giống dạng bốn bước hợp lệ; lượt chỉ có `sync-cloud`

@@ -1,0 +1,111 @@
+{
+ "feature_plain": "Sau vòng này, anh hỏi được «lượt nào hỏng, ở bước nào, mất bao lâu» cho 6 trên 25 lịch chạy tự động ở máy thu. 19 lịch còn lại mới chỉ được gọi tên kèm bên phải sửa. Duyệt phạm vi này xong còn một lần nữa anh duyệt kế hoạch, rồi máy mới viết mã.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ thêm cột «thuộc lịch nào» vào sổ lượt chạy đang có, giữ nguyên mọi dòng cũ, và lùi lại được mà không mất dòng nào."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ ghi đủ mọi bước của sáu lịch vào sổ, kèm một lệnh so sổ với nhật ký chạy: thiếu dòng nào thì báo đỏ và gọi tên."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tách đúng lượt của hai lịch nạp S03 đang dùng chung một tên, để lượt của lịch này không lẫn vào lịch kia."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ ghi mỗi lượt là tốt, hỏng, dở dang hay đang chạy; lượt đang chạy không bị báo tốt sớm rồi rút lại."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ có một lệnh nói thẳng «sổ phủ 6 trên 25 lịch» và liệt tên 19 lịch chưa đo; có lịch mới mà chưa ai khai thì báo đỏ."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ nạp lại xong trong 5 giây trên nhật ký thật, và vẫn đúng khi nhật ký bị cắt hay bị thay."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ không đụng tệp chạy của lịch nào, và không để tên thật của nguồn lọt vào kho công khai."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ nạp tiếp các lịch khác khi nhật ký của một lịch hỏng, và báo đúng tên lịch hỏng; lệnh áp và lệnh lùi được chạy thử trước."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ sửa bộ kiểm anh đã ký ở BT5, vì sổ có thêm cột: chỉ thêm tên cột mới và đổi một câu báo, không bỏ phép kiểm nào. Hồ sơ BT5 được chấm lại cùng vòng này."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Chưa phân biệt «chạy xong mà không có dữ liệu mới» với «chạy tốt»; việc này tách thành hàng BT30, chưa mở. Ví dụ đang có: hai lượt S16 ngày 06/12 và 22/12 không thu được gì mà vẫn báo xong."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa lịch S05 hay chết vì chờ khoá (88 lần, đều lúc nguồn tạm dừng); việc đó thuộc hàng ZC33. Sổ chỉ ghi 80 lượt có dấu vết là dở dang."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa 19 lịch chưa ghi giờ từng bước. Phần của ZCode đi bằng lời giao sau khi gộp."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Chưa có màn nào hiện các con số này; màn thuộc hàng BT6b."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Chưa đưa sổ lên cloud; cũng thuộc BT6b."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sổ nói lượt dở dang thiếu bước nào, chưa nói được vì sao chết."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Vòng này không tự cài lịch hay đổi cơ sở dữ liệu ở máy thu; việc đó làm sau khi gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét đủ 25 lịch đang cài: có sổ, chưa có sổ, chạy liên tục, và lịch lạ."
+  },
+  {
+   "i": 1,
+   "p": "Đã xét sáu dạng của một lượt chạy, rút từ 3.752 lượt thật và mọi nhánh bỏ bước trong tệp chạy."
+  },
+  {
+   "i": 2,
+   "p": "Đã xét cả hai lịch chung một tên và hai tác vụ ghi vào chung một nhật ký."
+  },
+  {
+   "i": 3,
+   "p": "Đã xét nhật ký được nối thêm, bị cắt, bị thay, bị mất. Hiện không nơi nào cắt nhật ký của sáu lịch này."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hai chỗ nói ngược nhau về lượt chỉ chạy một bước, và sổ có thể báo tốt khi lượt còn đang chạy. Đã sửa: lượt chưa chắc xong thì để là đang chạy."
+  },
+  {
+   "i": 1,
+   "p": "Con số 100% có thể bị hiểu là cho cả máy. Đã sửa: hợp đồng nói rõ 6 trên 25 lịch, và truy vấn 7 ngày chỉ đủ số từ 29/12."
+  },
+  {
+   "i": 2,
+   "p": "Không phép kiểm nào soát kết quả trên nhật ký thật. Đã sửa: so với một bộ đếm viết riêng."
+  },
+  {
+   "i": 3,
+   "p": "Một phép kiểm có thể đỏ oan khi việc khác gộp trước. Đã sửa: chỉ xét thay đổi của chính vòng này."
+  },
+  {
+   "i": 4,
+   "p": "Bản nháp cũ không lùi được sau lượt nạp đầu tiên. Đã sửa: lùi được khi sổ có đủ sáu lịch, không mất dòng."
+  }
+ ]
+}

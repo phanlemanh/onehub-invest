@@ -113,11 +113,12 @@ lịch khai mà không cài in `lịch vắng: <tên ngắn>`; có một trong h
 
 ### Task 6: Số thứ nhất, phép đo của hồ sơ, hồ sơ áp
 
-**Files:** Modify `scripts/ranh-gioi/luat.json` (`"so_luot_chay": { "bang": "job_step_runs" }`), `_acceptance/config.yaml` (bốn khoá `slm_*`); Create
-`_acceptance/so-luot-chay-moi-job/probes/{log-that.sh,dem-rieng.py,diff-vong.mjs}`, `_acceptance/so-luot-chay-moi-job/ap-may-thu.md`.
+**Files:** Modify `scripts/ranh-gioi/luat.json` (`"so_luot_chay": { "bang": "job_step_runs" }`), `_acceptance/config.yaml` (năm khoá `slm_*`); Create
+`_acceptance/so-luot-chay-moi-job/probes/{log-that.sh,dem-rieng.py,diff-vong.mjs,bo-thu-bt5.sh}`, `_acceptance/so-luot-chay-moi-job/ap-may-thu.md`.
 
 - [ ] Chạy `node --test scripts/ranh-gioi.test.mjs` trước và sau khi đổi `luat.json`; ca nào ghim «0%» của kho thật thì báo giám sát trước khi sửa.
 - [ ] `diff-vong.mjs`: đọc tệp đổi ở từng commit không phải commit gộp trên nhánh, giữa hai sha ghi trong `diff-vong.json`; có ca tự thử trên kho tạm theo E8.
+- [ ] `bo-thu-bt5.sh`: so bộ thử BT5 giữa hai sha theo E10 rồi chạy trọn bộ thử ấy; có hai ca phá trên bản sao.
 - [ ] `dem-rieng.py`: đếm lượt theo trạng thái từ log, không dùng mã Node của vòng. `log-that.sh`: thiếu bản chép log thì thoát 3; đo hai trần; cắt đầu, thay tệp.
 - [ ] `ap-may-thu.md` đủ năm phần, khối lệnh áp và lùi nằm giữa hai mốc để E9 rút ra chạy.
 - [ ] Bản chép log thật đưa sang M5: xin giám sát đường chép trước khi làm. Commit.

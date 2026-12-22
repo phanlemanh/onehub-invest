@@ -5,6 +5,7 @@ feature_slug: so-luot-chay-moi-job
 #   slm_db: bash db/db-thu.sh oneinvest_suite_slm --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay-moi-job.test.mjs
 #   slm_log_that: bash _acceptance/so-luot-chay-moi-job/probes/log-that.sh   (chạy ở M5, bản chép log)
 #   slm_diff: node _acceptance/so-luot-chay-moi-job/probes/diff-vong.mjs
+#   slm_bt5: bash _acceptance/so-luot-chay-moi-job/probes/bo-thu-bt5.sh   (cụm dùng một lần)
 evals:
   - id: E1
     criterion: AC-1
@@ -74,4 +75,12 @@ evals:
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs", "_acceptance/so-luot-chay-moi-job/ap-may-thu.md"]
     expected: "exit 0; ca SLM-AC-8: gỡ log của một mục và cấy dòng lệch khuôn vào mục khác, các mục còn lại nạp đủ, mã khác 0, thông điệp gọi tên đúng mục; rút lệnh áp và lệnh lùi từ hồ sơ áp, chạy nguyên văn trên DB dùng một lần, cả hai thoát 0 và lược đồ về đúng hai phía. Chiều đỏ: hồ sơ thiếu khối lệnh lùi thì ca đỏ gọi tên khối ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.slm_bt5
+    chay_rieng: true
+    paths: ["pipeline/scripts/so-luot-chay.test.mjs"]
+    expected: "exit 0; so bộ thử BT5 ở sha gốc với sha mã cuối ghi trong hồ sơ: số ca và số lời gọi assert không giảm, không có skip hay todo mới, mọi dòng bị bớt đều có dòng thay cùng chỗ chỉ khác ở tên cột mới hoặc câu «chưa áp»; rồi chạy trọn bộ thử BT5 bằng lệnh đã ký, 0 ca đỏ, 0 ca bỏ qua. Chiều đỏ trên bản sao: bỏ một assert thì đỏ «mất khẳng định», thêm skip thì đỏ «ca bị bỏ qua»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
