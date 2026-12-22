@@ -320,7 +320,7 @@ function dungFixtureS01Gia() {
   const items = [{
     source: "bo-thu-gia-s01", sourceId: "ma-gia-2", kind: "listing",
     fetchedAt: "2026-12-21T12:00:00.000Z",
-    payload: { calendar: {}, deferredState: {}, pdpSections: {}, url: "u", khoaPhu: null },
+    payload: { calendar: {}, deferredState: {}, pdpSections: {}, url: "u", pdpBookIt: null },
     meta: { discoverySnapshot: "d", hasCalendar: true, hasPdp: true, hasPrice: null, hasState: true },
   }];
   const zip = gzipSync(Buffer.from(JSON.stringify(items)));
@@ -365,7 +365,7 @@ test("(8b) bản giả S01 v17 khoá phụ null → vẫn ĐẠT", () => {
   const fx = dungFixtureS01Gia();
   try {
     const items = structuredClone(fx.items);
-    items[0].payload.khoaPhu = null; // mặt nhưng null
+    items[0].payload.pdpBookIt = null; // mặt nhưng null
     const zip = gzipSync(Buffer.from(JSON.stringify(items)));
     const m = structuredClone(fx.m);
     m.files[0].sha256 = bam(zip); m.files[0].bytes = zip.length;
@@ -380,7 +380,7 @@ test("(8c) đỏ trước khai mới: v17 thiếu khoá phụ → từ chối g�
   const fx = dungFixtureS01Gia();
   try {
     const items = structuredClone(fx.items);
-    delete items[0].payload.khoaPhu;
+    delete items[0].payload.pdpBookIt;
     const zip = gzipSync(Buffer.from(JSON.stringify(items)));
     const m = structuredClone(fx.m);
     m.files[0].sha256 = bam(zip); m.files[0].bytes = zip.length;
@@ -388,6 +388,40 @@ test("(8c) đỏ trước khai mới: v17 thiếu khoá phụ → từ chối g�
     writeFileSync(join(fx.tam, "manifest.json"), JSON.stringify(m));
     const kq = kiemSnapshot(fx.tam, new Map([["bo-thu-gia-s01", "S01"]]));
     assert.notEqual(kq.thoat, 0, "v17 thiếu khoá phụ phải từ chối");
-    assert.ok(kq.stdout.includes("khoaPhu"), `phải gọi tên khoá:\n${kq.stdout.slice(0, 300)}`);
+    assert.ok(kq.stdout.includes("pdpBookIt"), `phải gọi tên khoá phụ thật:\n${kq.stdout.slice(0, 300)}`);
+  } finally { fx.don(); }
+});
+
+// ---- (9) 2012-4 lần 8 (B): bản ngoài khuôn khai rõ → BỎ QUÁ và KHÔNG kiểm item ----
+function dungFixtureS02Gia() {
+  const goc = join(tmpdir(), `bt3-gia-s02-${Math.random().toString(36).slice(2)}`);
+  const tam = join(goc, "hanoi__bo-thu-gia-s02__gia-c");
+  mkdirSync(tam, { recursive: true });
+  const items = [{
+    source: "bo-thu-gia-s02", sourceId: "ma-gia-3", kind: "loai-khac",
+    fetchedAt: "2026-10-18T05:30:00.000Z", payload: { x: 1 }, meta: { apiPath: "/gia" },
+  }];
+  const zip = gzipSync(Buffer.from(JSON.stringify(items)));
+  const m = {
+    snapshotId: "hanoi__bo-thu-gia-s02__gia-c", city: "hanoi", source: "bo-thu-gia-s02",
+    startedAt: "2026-10-18T05:29:00.000Z", finishedAt: "2026-10-18T05:30:00.000Z",
+    schemaVersion: 1, counts: { items: 1 }, coverage: {},
+    files: [{ name: "items-0001.json.gz", sha256: bam(zip), bytes: zip.length }],
+  };
+  writeFileSync(join(tam, "items-0001.json.gz"), zip);
+  writeFileSync(join(tam, "manifest.json"), JSON.stringify(m));
+  const don = () => rmSync(goc, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  return { tam, don };
+}
+
+test("(9a) bản ngoài khuôn khai rõ → BỎ QUÁ, không kiểm item (0 lệch, thoát 0)", () => {
+  const fx = dungFixtureS02Gia();
+  try {
+    const kq = kiemSnapshot(fx.tam, new Map([["bo-thu-gia-s02", "S02"]]));
+    assert.equal(kq.thoat, 0, "ngoài khuôn khai vẫn thoát 0");
+    assert.equal(kq.trangThai, "bo-qua", `trạng thái phải bo-qua:\n${kq.stdout.slice(0, 300)}`);
+    assert.equal(kq.stdout.split("\n").filter((d) => d.startsWith("LỆCH")).length, 0,
+      `ngoài khuôn không được có LỆCH:\n${kq.stdout.slice(0, 300)}`);
+    assert.ok(kq.stdout.includes("BỎ QUA (ngoài khuôn khai rõ"), `kết luận phải BỎ QUÁ kèm lý do:\n${kq.stdout.slice(0, 300)}`);
   } finally { fx.don(); }
 });

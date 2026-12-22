@@ -455,26 +455,52 @@ test("(3k) bản đầu, bản cuối và 5 bản rải (cặp ≤ 12 bản thì
       for (let i = 1; i <= 5; i++) giua.push(cac[Math.round((i * (cac.length - 1)) / 6)]);
       chon = [cac[0], ...giua, cac[cac.length - 1]];
     }
+    // 2012-4 lần 8 (C): bỏ lọc kinds — gọi kiemSnapshot thẳng, chỉ nhận ĐẠT
+    // hoặc BỎ QUÁ có lý do khai rõ (ngoài khuôn / không-thu / ngoài bảng)
     for (const ch of chon) {
-      // bản máy-kiểm khác cùng mã sổ (kinds không khớp khai) không thuộc hợp đồng — bỏ qua đếm
-      const tep = readdirSync(ch.duong).find((x) => /^items-\d+\.json\.gz$/.test(x));
-      let thuocHopDong = true;
-      if (tep) {
-        const it = JSON.parse(gunzipSync(readFileSync(join(ch.duong, tep))).toString("utf8"));
-        const mang = Array.isArray(it) ? it : it.items;
-        const khaiCuaKey = timKhai(key);
-        if (khaiCuaKey && mang.length > 0 && !mang.some((x) => khopKind(khaiCuaKey, x.kind))) {
-          boQuaBanKhac.push(`${key} · ${ch.moc.slice(0, 16)}`);
-          continue;
-        }
-      }
       const kq = kiemSnapshot(ch.duong, BANG_TEN ?? new Map());
       bang.push({ key, moc: ch.moc.slice(0, 16), trangThai: kq.trangThai ?? "hong" });
-      assert.equal(kq.thoat, 0, `${key} — bản ${ch.moc.slice(0, 16)} phải ĐẠT:\n${kq.stdout.slice(0, 300)}`);
-      assert.equal(kq.trangThai, "dat", `${key} — bản ${ch.moc.slice(0, 16)} phải trạng thái ĐẠT`);
+      assert.equal(kq.thoat, 0, `${key} — bản ${ch.moc.slice(0, 16)} phải thoát 0:\n${kq.stdout.slice(0, 300)}`);
+      assert.ok(kq.trangThai === "dat" || kq.trangThai === "bo-qua",
+        `${key} — bản ${ch.moc.slice(0, 16)} phải ĐẠT hoặc BỎ QUÁ:\n${kq.stdout.slice(0, 300)}`);
+      if (kq.trangThai === "bo-qua")
+        assert.ok(kq.stdout.includes("BỎ QUẢ ("), `bỏ qua phải kèm lý do khai:\n${kq.stdout.slice(0, 300)}`);
     }
   }
   console.log(`  bảng ${bang.length} lượt kiểm trên ${pairs.size} cặp thành phố × nguồn × version:`);
   for (const b of bang) console.log(`    ${b.key} · ${b.moc} · ${b.trangThai}`);
-  if (boQuaBanKhac.length) console.log(`    bỏ qua ${boQuaBanKhac.length} lượt (máy-kiểm khác cùng mã sổ, kinds không thuộc khai): ${boQuaBanKhac.join(", ")}`);
+});
+
+// ---- (3m) 2012-4 lần 8 (C): TRỌN các bản S02 v1 và S03 v1 — đòi 0 HỎNG ----
+test("(3m) trọn các bản S02 v1 và S03 v1 qua bộ kiểm — 0 HỎNG", { skip: skipKho }, () => {
+  const cac = [];
+  for (const thanh of docKho()) {
+    const d = join(KHO_MAY_THU, thanh);
+    let ds = [];
+    try { ds = readdirSync(d); } catch { continue; }
+    for (const t of ds) {
+      const phan = t.split("__");
+      if (phan.length < 3 || phan[0] !== thanh) continue;
+      const ma = maCuaTen(phan[1]);
+      if (ma !== "S02" && ma !== "S03") continue;
+      const duong = join(d, t);
+      const mp = join(duong, "manifest.json");
+      if (!existsSync(mp)) continue;
+      const m = JSON.parse(readFileSync(mp, "utf8"));
+      if (m.schemaVersion !== 1) continue;
+      cac.push({ duong, moc: m.finishedAt ?? m.startedAt ?? "", key: `${thanh} · ${phan[1]}` });
+    }
+  }
+  assert.ok(cac.length >= 3000, `hai họ bản v1 phải đủ lớn (thấy ${cac.length})`);
+  const dem = { dat: 0, "bo-qua": 0, hong: 0 };
+  const hong = [];
+  for (const c of cac) {
+    const kq = kiemSnapshot(c.duong, BANG_TEN ?? new Map());
+    const tt = kq.trangThai ?? "hong";
+    dem[tt] = (dem[tt] ?? 0) + 1;
+    if (tt === "hong") hong.push(`${c.key} · ${c.moc.slice(0, 16)}`);
+  }
+  console.log(`  trọn hai họ v1: ${cac.length} bản — ĐẠT ${dem.dat} · BỎ QUÁ ${dem["bo-qua"]} · HỎNG ${dem.hong}`);
+  if (hong.length) console.log(`  lượt hỏng: ${hong.join(", ")}`);
+  assert.equal(dem.hong, 0, `hai họ bản v1 phải 0 HỎNG:\n${hong.join(", ")}`);
 });

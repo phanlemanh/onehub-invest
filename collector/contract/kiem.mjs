@@ -142,7 +142,7 @@ function timKhongThu(ten, bangTen) {
   // ---- Nhóm 2: sha256 từng tệp items (Quy tắc tiêu thụ mục 2 — chỉ đọc) ----
   let tongItem = 0, itemLoi = 0;
   const items = [];
-  if (khai) {
+  if (lyDoBoQua === null) {
     for (const f of manifest.files ?? []) {
       const tep = join(duongNguon, f.name);
       if (!existsSync(tep)) { in_lech(lech, `files: tệp khai trong manifest nhưng không có trên đĩa`); continue; }
@@ -174,7 +174,7 @@ function timKhongThu(ten, bangTen) {
 
   // ---- Nhóm 3: từng item theo khuôn chung ----
   let demItemDung = 0;
-  if (khai) {
+  if (lyDoBoQua === null) {
     if (tongItem === 0) dung("item", "snapshot 0 item (hợp lệ về hình dạng — vd lượt hết việc)");
     items.forEach((it, soThuTu) => {
       // 2012-4 lần 7 (3): item null → HỎNG kèm lệch, không ném
@@ -203,7 +203,7 @@ function timKhongThu(ten, bangTen) {
 
   // ---- Nhóm 4: meta + payload bắt buộc theo kind ----
   let demMetaDung = 0, demMetaTong = 0;
-  if (khai) {
+  if (lyDoBoQua === null) {
     for (const [i, it] of items.entries()) {
       if (it === null || typeof it !== "object") continue; // đã lệch ở khuôn chung — không ném
       // metaEnum (S08 state): giá trị liệt kê theo kind
@@ -263,7 +263,8 @@ function timKhongThu(ten, bangTen) {
   // ---- Kết luận ----
   const soLech = lech.length;
   for (const l of lech) in_(`LỆCH ${l}`);
-  if (khongPhanDuoc) {
+  // 2012-4 lần 8 (B): mọi lý do bỏ qua (không chỉ ngoài-sổ) → BỎ QUÁ, thoát 0
+  if (lyDoBoQua !== null) {
     in_(`KẾT QUẢ: BỎ QUA (${lyDoBoQua})${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
     return { thoat: 0, stdout: out, soCanhBao, trangThai: "bo-qua" };
   }

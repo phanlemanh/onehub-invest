@@ -76,8 +76,8 @@ export const HOP_DONG = {
       },
       payloadBatBuocTheoVersion: {
         "1": { "listing-ref": ["href", "title"] },
-        // v17: như v4 cộng khoá phụ — khoá có mặt (giá trị có thể null)
-        "17": { listing: ["calendar", "deferredState", "pdpSections", "url", "khoaPhu"] },
+        // v17: như v4 cộng khoá phụ thật (bộ thu chi tiết 2112-28) — có mặt, có thể null
+        "17": { listing: ["calendar", "deferredState", "pdpSections", "url", "pdpBookIt"] },
       },
     },
 
@@ -103,6 +103,10 @@ export const HOP_DONG = {
       city: "hanoi",
       schemaVersions: [1, 3, 4, 6], // v3 meta.kev, v6 media album; máy thu có 1, 3, 4, 6
       kinds: ["post"],
+      // 2012-4 lần 8 (C): năm bản bài-thử 18–19/10 (mỗi bản 420 item hai loại
+      // tin bán/thuê — kinds ngoài khai, không phải bản thu thật) — khai ngoài
+      // khuôn kèm lý do + khoảng ngày; bộ kiểm trả BỎ QUÁ cho đúng khoảng này
+      ngoaiKhuon: { "1": { lyDo: "bản bài-thử hai loại tin — kinds ngoài khai", tuNgay: "2026-10-18", denNgay: "2026-10-19" } },
       // đếm 100% từ 316.229 item post (32185 bản, 30 ngày):
       metaBatBuoc: { post: ["agent", "city", "group", "kev", "ts"] },
       // 2012-4 lần 6 (1): trường bắt buộc xét THEO schemaVersion — version 1
