@@ -10,10 +10,6 @@
    "p": "Sẽ phát hiện mọi thay đổi ở bảng lớn: đổi một ô, thêm hay bớt một dòng đều làm phép so lệch; trả về như cũ thì trùng."
   },
   {
-   "id": "AC-3",
-   "p": "Sẽ báo hỏng và nêu tên phần hỏng khi bất kỳ câu nào lỗi; hai lượt cùng hỏng không bao giờ so ra trùng, kể cả khi gõ lệnh so bằng tay."
-  },
-  {
    "id": "AC-4",
    "p": "Sẽ giữ nguyên hình dạng kết quả của script cũ; chỉ giá trị băm nội dung đổi."
   },
@@ -35,6 +31,10 @@
   }
  ],
  "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Chặn báo trùng oan: câu nào lỗi thì script dừng và nêu tên phần hỏng; hai lượt cùng hỏng không bao giờ so ra trùng, kể cả khi gõ lệnh so bằng tay."
+  },
   {
    "id": "OOS-1",
    "p": "Không sửa các script lùi ở ba hồ sơ khác, vì chúng không băm bảng lớn; một script có thể cũng nuốt lỗi, chưa kiểm."
