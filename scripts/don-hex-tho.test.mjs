@@ -16,7 +16,8 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "3936e3d0316293d55e6ddc5b68e2f82d4c91683a";
 // Chép nguyên văn từ design-floor-s4.mjs (acceptance-gate 3.11.0); DHT-AC-1 (d) đối chiếu nguồn khi máy có kit.
 const RE_HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?!\w)/g;
-const KIT_S4 = path.join(homedir(), ".claude/plugins/cache/delivery-loop/acceptance-gate/3.11.0/scripts/design-floor-s4.mjs");
+const KIT = process.env.ACCEPTANCE_GATE_KIT || path.join(homedir(), ".claude/plugins/cache/delivery-loop/acceptance-gate/3.11.0");
+const KIT_S4 = path.join(KIT, "scripts/design-floor-s4.mjs");
 const SURFACE = ["app/src/app", "app/src/components"];
 const VENDOR = ["ui", "reui", "blocks", "examples"].map((d) => `app/src/components/${d}/`);
 const DUOI = /\.(tsx?|css)$/;
