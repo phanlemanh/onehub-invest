@@ -1,0 +1,161 @@
+{
+ "db": {
+  "db": "oneinvest_may_thu",
+  "luc": "2026-12-21T19:02:16.854Z"
+ },
+ "can": {
+  "vn-hanoi": {
+   "can": 815,
+   "co_gia": 629,
+   "tong_2_dem": 477,
+   "mot_dem": 152,
+   "khac": 0,
+   "co_gia_khong_nhan": 0,
+   "lech_ban_tho": 0
+  },
+  "vn-hcmc": {
+   "can": 393,
+   "co_gia": 369,
+   "tong_2_dem": 255,
+   "mot_dem": 114,
+   "khac": 0,
+   "co_gia_khong_nhan": 0,
+   "lech_ban_tho": 0
+  },
+  "vn-hai-phong": {
+   "can": 3,
+   "co_gia": 3,
+   "tong_2_dem": 2,
+   "mot_dem": 1,
+   "khac": 0,
+   "co_gia_khong_nhan": 0,
+   "lech_ban_tho": 0
+  }
+ },
+ "hinh_gia": {
+  "một ô giá · bằng đơn giá × đêm · cho 2 đêm": 470,
+  "một ô giá · bằng đơn giá × đêm · cho 1 đêm": 220,
+  "ô giá sau giảm · thấp hơn đơn giá × đêm · cho 2 đêm": 133,
+  "ô giá sau giảm · bằng đơn giá × đêm · cho 1 đêm": 19,
+  "một ô giá · thấp hơn đơn giá × đêm · cho 2 đêm": 112,
+  "không có ô giá": 210,
+  "một ô giá · thấp hơn đơn giá × đêm · cho 1 đêm": 9,
+  "ô giá sau giảm · bằng đơn giá × đêm · cho 2 đêm": 19,
+  "ô giá sau giảm · thấp hơn đơn giá × đêm · cho 1 đêm": 19
+ },
+ "gia_dem": [
+  {
+   "tt": "vn-hai-phong",
+   "dem": 1095,
+   "trong": 0,
+   "bang_niem_yet": 1095,
+   "khac_niem_yet": 0,
+   "can_khac": 0,
+   "co_gia_can_trong": 0
+  },
+  {
+   "tt": "vn-hanoi",
+   "dem": 279225,
+   "trong": 58035,
+   "bang_niem_yet": 221190,
+   "khac_niem_yet": 0,
+   "can_khac": 0,
+   "co_gia_can_trong": 0
+  },
+  {
+   "tt": "vn-hcmc",
+   "dem": 138700,
+   "trong": 7300,
+   "bang_niem_yet": 131400,
+   "khac_niem_yet": 0,
+   "can_khac": 0,
+   "co_gia_can_trong": 0
+  }
+ ],
+ "so_truoc_sau": [
+  {
+   "tt": "vn-hai-phong",
+   "can_vao_mau": 3,
+   "dem_dat": 132,
+   "adr_nay": 1475518,
+   "adr_moi": 1120176,
+   "adr_moi_truoc_giam": 1120176,
+   "can_co_giam": 0,
+   "dem_doi_gia": 730,
+   "revpar_nay": 177871,
+   "revpar_moi": 135035,
+   "gia_tv_nay": 1153261,
+   "gia_tv_moi": 989784,
+   "dt_tv_nay": 78818052,
+   "dt_tv_moi": 39409026
+  },
+  {
+   "tt": "vn-hanoi",
+   "can_vao_mau": 606,
+   "dem_dat": 34414,
+   "adr_nay": 2021469,
+   "adr_moi": 1338530,
+   "adr_moi_truoc_giam": 1382479,
+   "can_co_giam": 189,
+   "dem_doi_gia": 165710,
+   "revpar_nay": 314512,
+   "revpar_moi": 208256,
+   "gia_tv_nay": 1252691,
+   "gia_tv_moi": 690000,
+   "dt_tv_nay": 40400625,
+   "dt_tv_moi": 24031966
+  },
+  {
+   "tt": "vn-hcmc",
+   "can_vao_mau": 360,
+   "dem_dat": 25537,
+   "adr_nay": 3561195,
+   "adr_moi": 2237362,
+   "adr_moi_truoc_giam": 2330187,
+   "can_co_giam": 105,
+   "dem_doi_gia": 90155,
+   "revpar_nay": 692102,
+   "revpar_moi": 434821,
+   "gia_tv_nay": 1800000,
+   "gia_tv_moi": 1078015.5,
+   "dt_tv_nay": 100761666.5,
+   "dt_tv_moi": 68303300
+  }
+ ],
+ "dang_hien": [
+  {
+   "area_id": "vn-hai-phong",
+   "adr": 1475518,
+   "revpar": 177871
+  },
+  {
+   "area_id": "vn-hanoi",
+   "adr": 2021469,
+   "revpar": 314512
+  },
+  {
+   "area_id": "vn-hcmc",
+   "adr": 3561195,
+   "revpar": 692102
+  }
+ ],
+ "dang_hien_can": [
+  {
+   "tt": "vn-hai-phong",
+   "can": 3,
+   "dt_tv": 78818052
+  },
+  {
+   "tt": "vn-hanoi",
+   "can": 606,
+   "dt_tv": 40400625
+  },
+  {
+   "tt": "vn-hcmc",
+   "can": 360,
+   "dt_tv": 100761666.5
+  }
+ ],
+ "ngoai_s01": [],
+ "cot_dem_s01": "listing_id,snapshot_id,night,available,min_nights"
+}
