@@ -5,7 +5,7 @@ slug: don-bao-dong-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-don-bao-dong-gia-design.md
@@ -121,3 +121,10 @@ issue ở kho cảnh báo; hàng VH7 đọc issue `DEADLOCK` làm điều kiện
 - Phần AC-7 viết sau khi HT27 (PR 817) vào `main`.
 - Hồ sơ áp (nộp ở Cổng Bằng chứng): lệnh áp là kéo `main` ở checkout chính · số chạy khô từ AC-10 · sao lưu `state/canh-bao-day.json` · lùi
   bằng PR đảo · kiểm sau bằng một lượt `--thu` và số issue nhãn `canh-bao`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - AC-1: launchd đặt lại bộ đếm rồi job chạy tới đúng số lượt cũ trước lần đọc kế thì lượt ấy bị bỏ qua; job hỏng không ai được báo tới lượt sau, job hồi thì issue còn mở.
+  - Ngoài-1: nhật ký 08–21/12 trên máy thu bị xoay hay cắt thì bộ test chung có thể đỏ dù không ai đổi mã.
+  - Ngoài-2: đổi chữ nhật ký của job đồng bộ cloud hay job nạp S03 có thể làm nhận sai lỗi khoá dữ liệu và lỗi model mà không bước kiểm nào báo.
+  - Ngoài-3: nhật ký bộ đẩy vẫn in «job chưa bật cảnh báo» cho job đã bật; cảnh báo vẫn tới người.
+  - Ngoài-4: lời nhắc mất mã thoát, số lượt đỏ hay giờ đỏ đầu thì bộ test chưa phát hiện.
+  - Ngoài-5: phần đóng issue sau khi mất tệp trạng thái chưa có phép đo riêng; hỏng thì issue treo, phải đóng tay.
