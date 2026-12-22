@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
+import { LocalOnlyAlert } from "@/components/ops/local-only-alert"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { fmtInt } from "@/lib/format"
@@ -28,7 +29,7 @@ const LOC: { tt: TrangThaiLoc; nhan: string; dem: "tatCa" | "dangRao" | "daNghi"
 export async function VungTin({ partyKey, loc }: { partyKey: string; loc: { tt: TrangThaiLoc; trang: number } }) {
   const v = await layVung(() => docTin(partyKey, loc))
   if (!v.ok) return <VungHong vung="danh-sach-tin" />
-  const { rows, dem, tong, trang, soTrang } = v.data
+  const { rows, dem, tong, trang, soTrang, chiMayThu } = v.data
   return (
     <VungKhung vung="danh-sach-tin" mo="Mọi tin của người này, mới thấy nhất trước. Bấm loại tin để mở trang một căn." id="danh-sach-tin">
       <div className="flex flex-col gap-4">
@@ -43,11 +44,15 @@ export async function VungTin({ partyKey, loc }: { partyKey: string; loc: { tt: 
               render={<Link href={duongTin(partyKey, l.tt, 1)} />}
               data-ho-so-loc={l.tt}
             >
-              {l.nhan} · <span className="tabular-nums">{fmtInt(dem[l.dem])}</span>
+              {l.nhan} · <span className="tabular-nums">{dem[l.dem] == null ? "—" : fmtInt(dem[l.dem])}</span>
             </Button>
           ))}
         </ButtonGroup>
-        {rows.length === 0 ? (
+        {chiMayThu ? (
+          <div data-ho-so-chi-may-thu="tin-nghi">
+            <LocalOnlyAlert title="Chỉ ở máy thu">Tin đã nghỉ chỉ có ở máy thu; máy chủ chỉ giữ tin đang rao. Mở cổng Ops trên máy thu để xem.</LocalOnlyAlert>
+          </div>
+        ) : rows.length === 0 ? (
           dem.tatCa === 0 ? (
             <VungTrong tieuDe="Người này chưa có tin nào" mo="Tin xuất hiện khi lượt dựng danh bạ gắn vai Người đăng cho người này." />
           ) : (
