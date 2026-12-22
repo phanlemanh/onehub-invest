@@ -5,7 +5,7 @@ slug: s01-bat-gia-khoi-dat-phong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: implemented
 veto_state: mo
 veto_opened_at: 2026-12-21T17:16:31Z
 approved_by:
@@ -84,12 +84,13 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   không khai số). Trên mã cũ, ca «danh sách gợi ý có giá của căn khác» đỏ vì mã cũ tính giá của căn khác là giá của căn.
 - AC-11: Given nhánh so với điểm chung `origin/main`, When liệt kê tệp đổi, Then ngoài vật hồ sơ chỉ có tệp bộ thu chi tiết
   S01, tệp test mới, bốn fixture bản lược, bốn dòng của tệp test của vòng `claudedp-0812-4` (hai khẳng định ghím bộ khoá
-  payload của lối hàng đợi cộng khoá mới), dòng executor thêm vào `_acceptance/config.yaml`, một hàng nối hồ sơ thêm vào
-  `docs/plan/lo-trinh.json` (hạng T2, 12 tiêu chí), hai tệp máy sinh từ hồ sơ (`LO-TRINH.html`, `PRODUCT-MAP.md`) và
+  payload của lối hàng đợi cộng khoá mới), tệp test nối bộ thu với lệnh kiểm hợp đồng thu
+  (`s01-hop-dong-thu.test.ts`), một kiểu trong `collector/contract/hop-dong.mjs` (`deferredState` của S01 được null), dòng
+  executor thêm vào `_acceptance/config.yaml`, một hàng nối hồ sơ thêm vào `docs/plan/lo-trinh.json` (hạng T2, 12 tiêu chí), hai tệp máy sinh từ hồ sơ (`LO-TRINH.html`, `PRODUCT-MAP.md`) và
   DATA-CONTRACT chỉ thêm dòng. Bộ thu giữ nguyên 11 dòng nhịp, số trang, tham số ngày và 3 chỗ nạp trang. Khuôn item chỉ
   thêm đúng một khoá `payload.pdpBookIt` (bốn khoá payload cũ và ba khoá của lối tệp ID không đổi; `meta` không thêm
   trường). Không migration, không plist/launchd, không checkpoint, không bản thu, không DB, không `pipeline/`.
-  `cd collector && npm run check && npm test` xanh, số ca từ 335 trở lên.
+  `cd collector && npm run check && npm test` xanh, số ca từ 345 trở lên.
 - AC-12: Given bốn lối vào vòng thu (hàng đợi bản danh sách; tệp ID với căn còn sống, căn đã rời, căn trống; nạp lại trang
   trống; nạp lại theo cửa sổ), When bộ thu ghi một item, Then `payload.pdpBookIt` luôn có khoá và bằng thân phản hồi khối
   đặt phòng của CÙNG lần nạp với `pdpSections` được ghi (lần hai được chọn thì cả hai của lần hai; vẫn không có giá thì cả
@@ -98,6 +99,9 @@ Giám sát cấp mã ZC34 sau khi soát vòng (BÁO `claudedp-2212-4` và `claud
   bản ghi mang khoá ấy; Given bộ thu không khai số và bộ thu danh sách của S01, Then vẫn ghi 4, hằng mặc định của lõi vẫn
   4. Given DATA-CONTRACT, Then có mục lịch sử v17 và bảng payload của S01 nêu rõ `primaryLine.price` là giá TỔNG cho số
   đêm ở `qualifier` («cho 1 đêm», «cho 2 đêm»), giá một đêm phải chia theo `qualifier` hoặc lấy ở `explanationData`.
+  Given bản thu do vòng thu và bộ lập lịch thật ghi ra ở tám hình (hàng đợi: đủ phản hồi, khối đặt phòng không tới, chỉ có
+  khối đặt phòng; tệp ID: ba hình ấy, căn đã rời, trang trống), When chạy lệnh kiểm hợp đồng thu, Then cả tám ĐẠT ở phiên
+  bản 17; bỏ khoá `pdpBookIt` hay ghi `deferredState` sai kiểu thì HỎNG và gọi đúng tên trường.
 
 ## Coverage
 
@@ -127,13 +131,18 @@ Bỏ morphological-scan — năm trục liệt kê tay ở trên, phép đo đ�
 
 ## Out of scope
 
-- Bên nạp nhận `schemaVersion` 17 (hiện nhận `{1..11}`) và bước transform đọc giá từ `payload.pdpBookIt`: làn Claude.
-  Đây là điều kiện trước khi dựng lại bản dựng của collector — không thì bản thu 27/12 bị từ chối nạp.
+- Bên nạp nhận `schemaVersion` 17 và bước transform đọc giá từ `payload.pdpBookIt`: làn Claude, đã xong ở HT76 (vào `main`
+  21:35 và áp ở máy thu 21:39 ngày 22/12/2026, giờ VN) — điều kiện trước khi dựng lại bản dựng của collector đã đạt.
+- Gắn lệnh kiểm hợp đồng thu vào lượt thu hay bước nạp: hàng sau của BT3.
 - Chạy thử 25 căn, dựng lại bản dựng ở checkout chính, lượt theo tệp ID: chờ lời riêng.
 - Nhịp, số trang, cửa sổ ngày, số đợt; plist, launchd; migration; DB; `pipeline/`.
 
 ## Notes
 
+- 23/12/2026, sau khi lấy `main` có BT3 hợp đồng thu có bản máy kiểm (giám sát giao): chạy lệnh kiểm trên bản do bộ thu này
+  ghi ra thì bốn trên tám hình bị báo HỎNG, vì bảng khuôn không cho `deferredState` null còn bộ thu ghi null cho căn đã rời
+  và trang không có dữ liệu. Sửa bảng ngay trong nhánh này, thêm E16; bộ thu không đổi. Việc này gỡ hai mục «phải xử lý trước
+  khi gắn lệnh vào lượt thu» của hồ sơ BT3 về S01.
 - Thay đổi hành vi có thể thấy khi vận hành: (1) căn của trang hình mới có giá trở lại: `meta.hasPrice` đúng, dòng log
   từng căn in giá kèm nguồn; (2) dòng số đo của lượt thêm ba số: «nguồn giá: khối đặt phòng x · phản hồi trang y · không
   có giá: z»; (3) căn không có giá vẫn thành item và được đếm riêng; (4) bản ghi căn có thêm khoá `payload.pdpBookIt`

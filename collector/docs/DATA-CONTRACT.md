@@ -406,9 +406,11 @@ Luật đọc giá (bên nạp và bên transform):
 4. Danh sách gợi ý của nguồn (các căn khác) là một phản hồi riêng; bộ thu không bắt, không ghi.
 5. `meta.hasPrice` chỉ là cờ «bộ thu đọc được một giá hợp lệ»; không ghi chuỗi giá vào `meta`.
 
-**Bên nạp phải chấp nhận `schemaVersion` 17** cho bộ thu chi tiết S01 (bên nạp của nguồn này hiện nhận
-`{1..11}`): chưa nhận thì mọi bản thu v17 bị từ chối nạp. Chỉ dựng lại bản dựng của collector sau khi bên nạp trên
-`main` đã nhận 17.
+**Bên nạp phải chấp nhận `schemaVersion` 17** cho bộ thu chi tiết S01: chưa nhận thì mọi bản thu v17 bị từ chối nạp.
+Bên nạp trên `main` nhận `{1..11, 17}` từ 22/12/2026 (HT76).
+
+Bản máy kiểm (`contract/hop-dong.mjs`) đòi `pdpBookIt` có mặt ở phiên bản 17 và cho `deferredState`, `pdpSections`,
+`calendar`, `pdpBookIt` được null: căn đã rời và trang trống không có phản hồi nào mà vẫn thành bản ghi.
 
 ## Lịch sử phiên bản
 
@@ -417,7 +419,7 @@ Luật đọc giá (bên nạp và bên transform):
   trên trang còn mang giá từ 13/12/2026), `null` khi phản hồi không tới, cùng lần nạp với `pdpSections` — khuôn ở
   mục «Nguồn S01 — bộ thu chi tiết». Chỉ bộ thu chi tiết S01 ghi `manifest.schemaVersion = 17` (khai ở
   `Collector.schemaVersion`); bộ thu danh sách S01 và nguồn khác không đổi. `meta` không thêm trường. **Bên nạp
-  phải chấp nhận 17** (hiện nhận `{1..11}`) — chưa nhận thì bản thu v17 bị từ chối nạp.
+  phải chấp nhận 17** (nhận từ 22/12/2026, HT76). Bản máy kiểm cho `deferredState` của S01 được null.
 - **schemaVersion 16 (2026-11-24, claudedp-2411-3 và claudedp-2411-5 — S09 quỹ căn + căn cao tầng theo tầng)**: nguồn
   `s09-danh-ba` thêm hai kind `quy-can` (B4, 394 dự án) và `can-cao-tang` (gói 2 Hà Nội + B3 ngoài
   Hà Nội) — khuôn ở mục «Mở rộng v16». RawItem không thêm trường chung; payload nguyên văn;

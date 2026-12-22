@@ -146,6 +146,7 @@ executors:
     s01_gia_dot_bien: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs"   # s01-bat-gia-khoi-dat-phong E9 — hai mươi mốt bản phá trên bản chép
     s01_gia_do_truoc: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/do-truoc.mjs"   # s01-bat-gia-khoi-dat-phong E10 — mã cũ + test mới: 27 đỏ, 3 xanh; mã mới 30/30
     s01_gia_pham_vi: "node _acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs"   # s01-bat-gia-khoi-dat-phong E12 — tệp đổi trong ranh giới
+    s01_gia_hop_dong: "cd collector && npx tsc -p tsconfig.json && node --test --test-reporter=spec dist/test/s01-hop-dong-thu.test.js"   # s01-bat-gia-khoi-dat-phong E16 — bản thu do bộ thu thật ghi ra qua lệnh kiểm hợp đồng thu; không DB, không mạng
     s01_gia_collector: "cd collector && npm run check && npm test"   # s01-bat-gia-khoi-dat-phong E13 — trọn bộ collector, không DB
     zc30_test: "node --test scripts/thu-duoi-s06.test.mjs"   # thu-duoi-s06-transform-khi-dung-som E1 — 43 ca, shim node, không DB, không mạng
     zc30_dot_bien: "node _acceptance/thu-duoi-s06-transform-khi-dung-som/probes/dot-bien.mjs"   # thu-duoi-s06-transform-khi-dung-som E2 — chiều đỏ: wrapper trước ZC30 + ba bản phá

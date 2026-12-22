@@ -27,6 +27,9 @@ const BO_THU = `collector/src/collectors/${TEN}-listing.ts`;
 const TEP_TEST = "collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts";
 /** Tệp test của vòng claudedp-0812-4: chỉ được đổi đúng hai khẳng định ghím bộ khoá payload của lối hàng đợi (cộng khoá mới). */
 const TEP_TEST_CU = "collector/src/test/s01-hang-doi-id.test.ts";
+/** Tệp test nối bộ thu với lệnh kiểm hợp đồng thu của BT3, và bảng khuôn của lệnh ấy (lấy main 23/12/2026). */
+const TEP_TEST_HD = "collector/src/test/s01-hop-dong-thu.test.ts";
+const BANG_KHUON = "collector/contract/hop-dong.mjs";
 const FIXTURE = [
   "collector/src/test/fixtures/s01-khoi-dat-phong-gia.json",
   "collector/src/test/fixtures/s01-pdp-gia-cu.json",
@@ -37,6 +40,8 @@ const CHO_PHEP = [
   new RegExp(`^${BO_THU.replaceAll(".", "\\.")}$`, "u"),
   new RegExp(`^${TEP_TEST.replaceAll(".", "\\.")}$`, "u"),
   new RegExp(`^${TEP_TEST_CU.replaceAll(".", "\\.")}$`, "u"),
+  new RegExp(`^${TEP_TEST_HD.replaceAll(".", "\\.")}$`, "u"),
+  new RegExp(`^${BANG_KHUON.replaceAll(".", "\\.")}$`, "u"),
   ...FIXTURE.map((f) => new RegExp(`^${f.replaceAll(".", "\\.")}$`, "u")),
   new RegExp(`^_acceptance/${SLUG}/`, "u"),
   /^_acceptance\/config\.yaml$/u,
@@ -84,7 +89,7 @@ for (const f of doi) {
   }
 }
 console.log(`vật hồ sơ do lúc chấm sinh ra (run-log.jsonl, evidence-report.md): ${vatCham} tệp có mặt, không kể`);
-for (const f of [BO_THU, TEP_TEST, ...FIXTURE, "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md"]) {
+for (const f of [BO_THU, TEP_TEST, TEP_TEST_HD, BANG_KHUON, ...FIXTURE, "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md"]) {
   if (!doi.includes(f)) {
     console.log(`THIẾU TỆP ĐỔI ${f.replaceAll(TEN, "S01")}`);
     loi++;
@@ -162,6 +167,21 @@ else {
   }
 }
 
+// ---- 2c. bảng khuôn của lệnh kiểm: chỉ một thay đổi — kiểu của deferredState của S01 thêm null (kèm một dòng chú thích) ----
+{
+  const DOI_KHUON = [
+    '-        "object": ["deferredState"],',
+    '-        "object|null": ["calendar", "pdpSections"],',
+    '+        "object|null": ["calendar", "deferredState", "pdpSections"],',
+  ];
+  const d = dongDoi(BANG_KHUON).filter((l) => !/^\+\s*\/\/ /u.test(l));
+  if (d.length === DOI_KHUON.length && DOI_KHUON.every((l) => d.includes(l))) console.log("bảng khuôn của lệnh kiểm: chỉ cho deferredState của S01 được null, không đổi gì khác");
+  else {
+    console.log(`BẢNG KHUÔN ĐỔI NHIỀU HƠN (${d.length} dòng)`);
+    loi++;
+  }
+}
+
 // ---- 3. fixture: JSON hợp lệ, không mã phiên/thông tin căn khác, không tên nguồn ----
 const NHAY_CAM = /logging|trace|session|token|cookie|host|RGVtYW5k|U2VydGlv|http|airdna|airbnb/iu;
 let fixtureOk = 0;
@@ -188,9 +208,8 @@ for (const f of FIXTURE) {
 if (fixtureOk === FIXTURE.length) console.log(`bốn fixture: JSON hợp lệ, đã rút gọn, không mã phiên, không thông tin căn khác, không tên nguồn`);
 
 // ---- 4. tệp test: tên nguồn thật chỉ ở đường dẫn import và tên đối tượng bộ thu ----
-const test = doc(TEP_TEST);
-const conLai = test.replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "").replaceAll(`${TEN}Discovery`, "").replaceAll(`${TEN}-discovery.js`, "");
-if (!new RegExp(TEN, "iu").test(conLai)) console.log("tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng hai bộ thu (chi tiết, danh sách)");
+const conLai = [TEP_TEST, TEP_TEST_HD].map(doc).join("\n").replaceAll(`${TEN}Listing`, "").replaceAll(`${TEN}-listing.js`, "").replaceAll(`${TEN}Discovery`, "").replaceAll(`${TEN}-discovery.js`, "");
+if (!new RegExp(TEN, "iu").test(conLai)) console.log("hai tệp test chỉ ghi tên nguồn ở đường dẫn import và tên đối tượng hai bộ thu (chi tiết, danh sách)");
 else {
   console.log("TỆP TEST CHÉP TÊN NGUỒN");
   loi++;
@@ -234,10 +253,10 @@ else {
   const soAC = (doc(`_acceptance/${SLUG}/contract.md`).match(/^- AC-\d+:/gmu) ?? []).map((x) => x.replace(/^- /u, "").replace(/:$/u, ""));
   const { parseEvals } = createRequire(import.meta.url)(resolve(ROOT, "lib", "eval-yaml.cjs"));
   const ev = parseEvals(chu, ["criterion", "executor", "cmd", "expected", "paths"], (x) => String(x).trim().replace(/^"|"$/gu, ""));
-  const idDung = ev.length === 15 && ev.every((e, i) => e.id === `E${i + 1}`);
+  const idDung = ev.length === 16 && ev.every((e, i) => e.id === `E${i + 1}`);
   const truongDung = ev.every((e) => /^AC-\d+$/u.test(e.criterion) && soAC.includes(e.criterion) && e.cmd.startsWith("config:executors.test.s01_gia_") && e.expected.length > 20 && e.paths.length > 0);
   const phu = soAC.every((ac) => ev.some((e) => e.criterion === ac));
-  if (g.length === 0 && idDung && truongDung && phu) console.log(`khai báo eval: 15 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ ${soAC.length}/${soAC.length} tiêu chí`);
+  if (g.length === 0 && idDung && truongDung && phu) console.log(`khai báo eval: 16 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ ${soAC.length}/${soAC.length} tiêu chí`);
   else {
     console.log(`Khai báo eval hỏng (${g.join("; ") || "cấu trúc"} · eval: ${ev.map((e) => e.id).join(",")} · tiêu chí chưa phủ: ${soAC.filter((ac) => !ev.some((e) => e.criterion === ac)).join(",") || "không"})`);
     loi++;

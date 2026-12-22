@@ -6,9 +6,9 @@ Cùng một lần dựng lại này áp luôn mã ghim bản danh sách của `s
 
 ## Điều kiện bắt buộc trước khi dựng (từ lời mở lại của điều phối)
 
-Bản ghi căn từ vòng này mang `schemaVersion` 17. **Bên nạp trên `main` phải nhận 17 TRƯỚC** — hiện nó nhận đúng
-`{1..11}` (`SUPPORTED_SCHEMA_VERSIONS` trong `pipeline/import-airbnb.mjs`, làn Claude). Chưa nhận mà đã dựng lại bản dựng
-thì mọi bản thu mới bị từ chối nạp: lượt 27/12 mất chi tiết của tuần ấy. Kiểm trước khi làm bước nào dưới đây:
+Bản ghi căn từ vòng này mang `schemaVersion` 17. **Bên nạp trên `main` phải nhận 17 TRƯỚC** — đã đạt từ HT76
+(vào `main` 21:35 ngày 22/12/2026 giờ VN: `SUPPORTED_SCHEMA_VERSIONS` trong `pipeline/import-airbnb.mjs` là `{1..11, 17}`).
+Chưa nhận mà đã dựng lại bản dựng thì mọi bản thu mới bị từ chối nạp: lượt 27/12 mất chi tiết của tuần ấy. Kiểm trước khi làm bước nào dưới đây:
 
 ```bash
 grep -nE "^export const SUPPORTED_SCHEMA_VERSIONS = .*\\b17\\b" ~/dev/onehub-invest/pipeline/import-airbnb.mjs   # phải in đúng một dòng (17 nằm trong danh sách); rỗng = chưa nhận
@@ -22,7 +22,8 @@ Không thấy 17 thì DỪNG, báo điều phối; không tự sửa `pipeline/`
 |---|---|---|
 | `collector/src/collectors/airbnb-listing.ts` | launchd gọi `npm run collect` → `node dist/cli.js`, tức đọc `collector/dist` | **CÓ** — phải dựng lại `collector/dist` ở checkout chính, và chỉ sau điều kiện trên. Không dựng thì vẫn chạy mã cũ (0 giá) |
 | `collector/docs/DATA-CONTRACT.md` | hợp đồng dữ liệu (mục S01 bộ thu chi tiết v17, dòng lịch sử v17) | không |
-| `collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts`, bốn tệp `collector/src/test/fixtures/s01-*.json` | chỉ khi chạy test | không |
+| `collector/contract/hop-dong.mjs` | lệnh kiểm hợp đồng thu, chạy tay; chưa lượt thu nào gọi | không |
+| `collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts`, `s01-hop-dong-thu.test.ts`, bốn tệp `collector/src/test/fixtures/s01-*.json` | chỉ khi chạy test | không |
 | `_acceptance/s01-bat-gia-khoi-dat-phong/**`, `_acceptance/config.yaml` | hồ sơ nghiệm thu | không |
 | `docs/plan/lo-trinh.json`, `LO-TRINH.html`, `PRODUCT-MAP.md` | hàng nối hồ sơ với lộ trình và hai bản vẽ máy sinh | không |
 
