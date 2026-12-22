@@ -5,7 +5,7 @@ slug: so-luot-chay-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: db/migrations/** khớp t3_paths (lộ trình ghi T2)
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-21-so-luot-chay-s06-design.md
 approved_by: Mạnh
 approved_at: 2026-12-21
@@ -86,5 +86,7 @@ Bảng phủ ca đủ ô, số đếm từ log thật và cột người đọc 
 ## Notes
 
 - Hàng nền, miễn số trên màn.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: việc nạp sổ lượt chạy không hiện trong danh sách việc chạy nền trên trang Ops; nó hỏng hay ngừng chạy thì phải mở nhật ký mới biết.
 - Dữ liệu thật chưa có ca hỏng nào có dòng ghim, nên ca hỏng trong test do `job_step` thật sinh.
 - Tên job `chotot-daily` chỉ nằm ở máy thu; BT6b phải hiện mã S06 thay cho tên này.
