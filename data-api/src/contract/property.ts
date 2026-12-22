@@ -32,16 +32,16 @@ export type KhoaHopDong = {
 
 /** Phần tử toà — `GET /v1/properties/<UniversalPropertyId>` và mỗi phần tử của `GET /v1/properties?project=`. */
 export const BUILDING_KEYS: readonly KhoaHopDong[] = [
-  { key: "universalPropertyId", resource: "Building", ddField: "UniversalPropertyId", type: "string", why: "UPI của toà (ADR-0013 §3, ADR-0016 §4)" },
+  { key: "universalPropertyId", resource: "Building", ddField: "UniversalPropertyId", type: "string", why: "UPI của toà" },
   { key: "buildingKey", resource: "Building", ddField: "BuildingKey", type: "string", why: "khoá mờ bld_… của danh bạ" },
   { key: "buildingName", resource: "Building", ddField: "BuildingName", type: "string", why: "tên toà, lấy từ nguồn có thứ tự ưu tiên cao nhất còn tên toà" },
-  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu (ADR-0013 §2)" },
-  { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "dự án (ADR-0013 §2)" },
+  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu" },
+  { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "dự án" },
   { key: "projectId", resource: "extension", type: "integer", why: "id nút dự án của kho — khoá để gọi ?project=" },
   { key: "city", resource: "Building", ddField: "City", type: "string", lookup: "City", localValue: "tên phường/xã (ADR-0013 §4: địa chỉ VN chỉ còn phường/xã + tỉnh)", why: "phường của toà khi nút toà nằm trong đúng một phường" },
-  { key: "stateOrProvince", resource: "Building", ddField: "StateOrProvince", type: "string", lookup: "StateOrProvince", localValue: "mã ISO 3166-2:VN (DD chỉ có bang Mỹ, Canada)", why: "tỉnh theo ISO 3166-2 (ADR-0013 §4)" },
+  { key: "stateOrProvince", resource: "Building", ddField: "StateOrProvince", type: "string", lookup: "StateOrProvince", localValue: "mã ISO 3166-2:VN (DD chỉ có bang Mỹ, Canada)", why: "tỉnh theo ISO 3166-2, vd VN-HN" },
   { key: "country", resource: "Building", ddField: "Country", type: "string", lookup: "Country", why: "luôn VN" },
-  { key: "catalogTier", resource: "extension", type: "string", why: "bậc danh mục của toà: xac_minh · suy_ra_manh · mot_loi_khai (ADR-0016)" },
+  { key: "catalogTier", resource: "extension", type: "string", why: "bậc danh mục của toà: xac_minh (đã xác minh) · suy_ra_manh (suy ra mạnh) · mot_loi_khai (mới có một lời khai)" },
   { key: "unitCount", resource: "extension", type: "integer", why: "số căn active của toà" },
   { key: "activeListingCount", resource: "extension", type: "integer", why: "số tin đang rao gắn toà (làm tươi 10 phút)" },
 ];

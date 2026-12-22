@@ -447,24 +447,23 @@ test("PB41-tai-lieu/khuon: mọi khoá dự án có mô tả, trả lời khai m
   assert.equal(tinh.schema.pattern, "^VN-[A-Z0-9]{2,3}$");
 });
 
-/** Dấu vết ghi chú nội bộ trong chữ công khai: mã quyết định, mã việc, mục tài liệu, «lời <ngày>». */
-const GHI_CHU_NOI_BO = /ADR-\d+|ROADMAP|\bPB\d+|\bDA\d+|§|lời \d{1,2}\/\d{1,2}/;
-/** Mọi chữ mô tả của đường dự án: schema Project, ProjectListMeta, hai đường /v1/projects. */
+/** Dấu vết ghi chú nội bộ trong chữ công khai: mã quyết định, mã việc, mục tài liệu, số migration, «lời <ngày>». */
+const GHI_CHU_NOI_BO = /ADR-\d+|ROADMAP|\bPB\d+|\bDA\d+|§|migration \d+|lời \d{1,2}\/\d{1,2}/;
+/** Mọi chữ của cả tài liệu, không riêng đường dự án. */
 function kiemGhiChu(doc: Doc): string[] {
   const loi: string[] = [];
   const di = (x: any, cho: string): void => {
     if (typeof x === "string") { if (GHI_CHU_NOI_BO.test(x)) loi.push(`PB41 ghi chú nội bộ ở ${cho}`); return; }
     if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) di(v, `${cho}.${k}`);
   };
-  for (const ten of ["Project", "ProjectListMeta"]) di(doc.components.schemas[ten], ten);
-  for (const duong of ["/v1/projects", "/v1/projects/{projectId}"]) di(doc.paths[duong], duong);
+  for (const [ten, x] of Object.entries(doc)) di(x, ten);
   return loi;
 }
 
-test("PB41-tai-lieu/khong-ghi-chu-noi-bo: mô tả đường dự án không mang mã quyết định, mã việc hay ngày chốt", async () => {
+test("PB41-tai-lieu/khong-ghi-chu-noi-bo: /openapi.json không mang mã quyết định, mã việc, số migration hay ngày chốt", async () => {
   const doc = await docQuaApp({});
   assert.deepEqual(kiemGhiChu(doc), []);
   const hong = chep(doc);
   hong.components.schemas.Project.properties.slug.description += " (ADR-0013 §2)";
-  assert.deepEqual(kiemGhiChu(hong), ["PB41 ghi chú nội bộ ở Project.properties.slug.description"]);
+  assert.deepEqual(kiemGhiChu(hong), ["PB41 ghi chú nội bộ ở components.schemas.Project.properties.slug.description"]);
 });
