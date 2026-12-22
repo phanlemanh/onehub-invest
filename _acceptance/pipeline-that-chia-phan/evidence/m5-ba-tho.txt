@@ -1,12 +1,12 @@
 bam pipeline/chay-that.mjs ca762821c92d6983e6fef7da55cc77e791f572b6e4dc00b51703fd948563eb4e
-bam db/db-thu.sh 6fc23e0aa86e2d8d56ca5a4b157b8a0c1ae4320188c19d759821d1cf0b4e67f5
+bam db/db-thu.sh 1fe82a8b879054db25d2b77a4824a282e191e6d714652912f853360cd79b1e77
 vai may-phat-trien
-sha e8aa1d38fba1a661ed1c1923b59bd5f321f09930
-khe_khac_db oneinvest_suite_pipeline_that_47029
-ram_truoc 34.79GiB / 94.11GiB
-dia_truoc 162
-tai_truoc 1.72 4.08 4.75
-bat_dau 2026-12-22T00:30:20Z
+sha 1bae8527e97682e018843ea1ba62721a5310061b
+khe_khac_db oneinvest_suite_agent_56754
+ram_truoc 36.24GiB / 94.11GiB
+dia_truoc 161
+tai_truoc 4.35 3.71 3.63
+bat_dau 2026-12-22T03:37:37Z
 --- đầu ra ---
 
 > test:that
@@ -14,10 +14,10 @@ bat_dau 2026-12-22T00:30:20Z
 
 chay-that: vai may-phat-trien — bỏ qua 1 ca chỉ máy thu
 chay-that: bỏ qua (chỉ máy thu) — pipeline/scripts/ops-facts-so-tong-hop.test.mjs — ON22-AC-10 máy thu thật, chế độ khô: năm khối có measured_at, freshness bằng check-freshness, 0 chỗ chặn, đầu ra chỉ tên khối + trạng thái — chạy push-ops-facts thật trên log, ~/.oneinvest, cấu hình OpenClaw, launchctl có job thật của máy thu — máy phát triển không có và luật cấm chạy push-ops-facts thật ở đó
-chay-that: tối đa 3 thợ — vai may-phat-trien, DB lượt oneinvest_suite_pipeline_that_24177
-chay-that: thợ 2 sẵn sàng trên oneinvest_suite_pipeline_that_p2_24492
-chay-that: thợ 3 sẵn sàng trên oneinvest_suite_pipeline_that_p3_24813
-── thợ 3 · đơn vị 3/15 «AC-8 thước dư lượng bắt được tin giả» (pipeline/scripts/test-posts.test.mjs) · 713 s · mã 0
+chay-that: tối đa 3 thợ — vai may-phat-trien, DB lượt oneinvest_suite_pipeline_that_85053
+chay-that: thợ 2 sẵn sàng trên oneinvest_suite_pipeline_that_p2_86186
+chay-that: thợ 3 sẵn sàng trên oneinvest_suite_pipeline_that_p3_86620
+── thợ 3 · đơn vị 3/15 «AC-8 thước dư lượng bắt được tin giả» (pipeline/scripts/test-posts.test.mjs) · 873 s · mã 0
 posts: 508479 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
 parse: 1128 high, 203720 medium, 270346 fail — coverage 0.2%
 giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":10,"thue-tren-100-trieu":338}
@@ -79,7 +79,7 @@ loại tin phi lý: 23 tin {"phong-qua-nho":2,"thieu-dien-tich":11,"dien-tich-ng
   broker: (tên đã lược) — 1 tin, gap giữa 98.9%, đa kênh=false
   broker: (tên đã lược) — 4 tin, gap giữa 98.3%, đa kênh=false
   broker: (tên đã lược) — 1 tin, gap giữa 94.8%, đa kênh=false
-✔ AC-8 thước dư lượng bắt được tin giả (713002.170333ms)
+✔ AC-8 thước dư lượng bắt được tin giả (872964.701ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -87,8 +87,8 @@ loại tin phi lý: 23 tin {"phong-qua-nho":2,"thieu-dien-tich":11,"dien-tich-ng
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 713166.272292
-── thợ 3 · đơn vị 4/15 «AC-5 lượt sạch và lượt toàn thử» (pipeline/scripts/test-posts.test.mjs) · 480 s · mã 0
+  [đơn vị] duration_ms 873196.184167
+── thợ 3 · đơn vị 4/15 «AC-5 lượt sạch và lượt toàn thử» (pipeline/scripts/test-posts.test.mjs) · 486 s · mã 0
 posts: 508479 (gạt 0 post thử {})
 parse: 1128 high, 203720 medium, 270346 fail — coverage 0.2%
 giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":10,"thue-tren-100-trieu":338}
@@ -130,7 +130,7 @@ tin nhiều SĐT: 0
 loại hình: 0 phát biểu, rút 164441
 thẻ nhóm: 43 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0}, hoà giải tin {"chuBaiThang":0,"chuBaiBatDong":0,"theBatDong":0,"theGiuHienTai":0,"xungLuatKhac":0}, rút 0 theo bản thẻ + 0 theo lượt + 0 dòng DV6, ghi lại 0 dòng DV6 theo ý định DV6 (0 bài DV6 không còn muốn), ô bỏ {"duAn":0,"areaId":0,"phanKhu":0}
 đặc điểm từ chữ: 0 phát biểu
-✔ AC-5 lượt sạch và lượt toàn thử (479841.462708ms)
+✔ AC-5 lượt sạch và lượt toàn thử (485565.476833ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -138,21 +138,21 @@ thẻ nhóm: 43 thẻ đã duyệt, 0 phát biểu {"the":0,"chu_bai":0,"bo":0},
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 480015.585833
-── thợ 2 · đơn vị 2/15 «SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction» (pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs) · 1290 s · mã 0
+  [đơn vị] duration_ms 485734.027792
+── thợ 2 · đơn vị 2/15 «SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction» (pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs) · 1444 s · mã 0
 SLT-DC-KHOA lưới máy chủ (ca 7/9): trần 2700 s → transaction_timeout 2730s
 SLT-DC-9 tắt {"ban":5118,"ban_duoi_300tr":52} · bật {"ban":7117,"ban_duoi_300tr":52} · nguồn {"chu-bai":114369,"tin-hieu-chu":25243,"don-vi-gia":64852,"the-nhom":4449,"boi-canh-nhom":791,"yeu-cau":50128,"bo":220226,"ro":26946,"quang-cao":1046,"gia-tu-1-ty":438}
 SLT-DC-9 thuê từ 1 tỷ (trước lọc giá phi lý): tắt 3 · bật 3
 ▶ SLT-DC đối chiếu trên DB máy thu (ROLLBACK)
   ▶ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction
-    ✔ SLT-DC-9 tin bán S03 tăng ≥ 30%, thuê ≥ 1 tỷ và bán < 300 triệu không tăng (1.553541ms)
-    ✔ SLT-DC-9 tập Yêu cầu mẫu không bài nào thành tin (52.70475ms)
+    ✔ SLT-DC-9 tin bán S03 tăng ≥ 30%, thuê ≥ 1 tỷ và bán < 300 triệu không tăng (1.093083ms)
+    ✔ SLT-DC-9 tập Yêu cầu mẫu không bài nào thành tin (183.752375ms)
 SLT-DC-7 nhóm ≥ 2 bài 12105 · lệch 0
-    ✔ SLT-DC-7 nhóm gộp không lẫn bài khác PN hay khác DT (4903.15275ms)
+    ✔ SLT-DC-7 nhóm gộp không lẫn bài khác PN hay khác DT (5735.242125ms)
 SLT-DC-9 tin chỉ gồm bài suy loại: còn sống 0 · bản ghi (gồm đã rút) 7524
-    ✔ SLT-DC-9 chạy lại với suy loại tắt: tin chỉ gồm bài suy loại đều bị rút (48641.047875ms)
-  ✔ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (1289735.444167ms)
-✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (1289736.054458ms)
+    ✔ SLT-DC-9 chạy lại với suy loại tắt: tin chỉ gồm bài suy loại đều bị rút (49308.850417ms)
+  ✔ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (1443706.442ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (1443707.080458ms)
   [đơn vị] tests 5
   [đơn vị] suites 1
   [đơn vị] pass 5
@@ -160,8 +160,8 @@ SLT-DC-9 tin chỉ gồm bài suy loại: còn sống 0 · bản ghi (gồm đã
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 1289902.239917
-── thợ 3 · đơn vị 5/15 «AC-6 bait gap tính lại» (pipeline/scripts/test-posts.test.mjs) · 499 s · mã 0
+  [đơn vị] duration_ms 1443913.968
+── thợ 3 · đơn vị 5/15 «AC-6 bait gap tính lại» (pipeline/scripts/test-posts.test.mjs) · 479 s · mã 0
 posts: 508480 (gạt 1266 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1261})
 parse: 1129 high, 203720 medium, 270346 fail — coverage 0.2%
 giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":10,"thue-tren-100-trieu":338}
@@ -181,7 +181,7 @@ ruler: apartment=176 phường, commercial=64 phường, house=239 phường, la
 bait_gap_pct: cập nhật 3958 offers P1
 không chấm: chua-ro-loai=1178 thieu-thuoc-cung-loai=221
 sellers (view): 19072 người bán
-loại tin phi lý: 23 tin {"thieu-dien-tich":11,"phong-qua-nho":2,"dien-tich-ngoai-khoang":9,"phong-ngu-ngoai-khoang":1}
+loại tin phi lý: 23 tin {"thieu-dien-tich":11,"dien-tich-ngoai-khoang":9,"phong-qua-nho":2,"phong-ngu-ngoai-khoang":1}
   broker: (tên đã lược) — 1 tin, gap giữa 98.9%, đa kênh=false
   broker: (tên đã lược) — 4 tin, gap giữa 98.3%, đa kênh=false
   broker: (tên đã lược) — 1 tin, gap giữa 94.8%, đa kênh=false
@@ -204,11 +204,11 @@ ruler: apartment=176 phường, commercial=64 phường, house=239 phường, la
 bait_gap_pct: cập nhật 3959 offers P1
 không chấm: chua-ro-loai=1178 thieu-thuoc-cung-loai=221
 sellers (view): 19072 người bán
-loại tin phi lý: 23 tin {"phong-qua-nho":2,"thieu-dien-tich":11,"dien-tich-ngoai-khoang":9,"phong-ngu-ngoai-khoang":1}
+loại tin phi lý: 23 tin {"dien-tich-ngoai-khoang":9,"phong-qua-nho":2,"thieu-dien-tich":11,"phong-ngu-ngoai-khoang":1}
   broker: (tên đã lược) — 1 tin, gap giữa 98.9%, đa kênh=false
   broker: (tên đã lược) — 4 tin, gap giữa 98.3%, đa kênh=false
   broker: (tên đã lược) — 1 tin, gap giữa 94.8%, đa kênh=false
-✔ AC-6 bait gap tính lại (499220.117042ms)
+✔ AC-6 bait gap tính lại (478326.138083ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -216,8 +216,8 @@ loại tin phi lý: 23 tin {"phong-qua-nho":2,"thieu-dien-tich":11,"dien-tich-ng
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 499435.033208
-── thợ 2 · đơn vị 6/15 «AC-4 rút offer giả qua đối soát» (pipeline/scripts/test-posts.test.mjs) · 491 s · mã 0
+  [đơn vị] duration_ms 478513.577167
+── thợ 2 · đơn vị 6/15 «AC-4 rút offer giả qua đối soát» (pipeline/scripts/test-posts.test.mjs) · 477 s · mã 0
 posts: 508480 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
 parse: 1129 high, 203720 medium, 270346 fail — coverage 0.2%
 giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":10,"thue-tren-100-trieu":338}
@@ -248,7 +248,7 @@ tầng: 25446 phát biểu, rút 0
 gán số qua người đăng: đổi 4103 · gán 4103 (so_tren_tin=3576 so_trong_bai=527) · rút 0 · bỏ dấu 0
 đối soát: {"kept":0,"links":0,"moved":0,"stale":1,"merged":0,"source":"S03","reapplied":0,"candidates":0,"links_journaled":0}
 offers ghi: 16451 (SĐT: 863 người bán)
-✔ AC-4 rút offer giả qua đối soát (490579.924334ms)
+✔ AC-4 rút offer giả qua đối soát (476298.862167ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -256,9 +256,9 @@ offers ghi: 16451 (SĐT: 863 người bán)
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 490711.063334
-── thợ 1 · đơn vị 1/15 «DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng» (pipeline/scripts/do-hang-ngay.test.mjs) · 1813 s · mã 0
-✔ DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng (1813076.224958ms)
+  [đơn vị] duration_ms 476459.7935
+── thợ 1 · đơn vị 1/15 «DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng» (pipeline/scripts/do-hang-ngay.test.mjs) · 2002 s · mã 0
+✔ DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng (2001437.29075ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -266,13 +266,13 @@ offers ghi: 16451 (SĐT: 863 người bán)
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 1813174.398541
-── thợ 1 · đơn vị 9/15 «SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0» (pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs) · 108 s · mã 0
+  [đơn vị] duration_ms 2001531.339667
+── thợ 1 · đơn vị 9/15 «SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0» (pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs) · 112 s · mã 0
 SLT-DC-KHOA lưới máy chủ (ca 10): trần 240 s → transaction_timeout 270s
 SLT-DC-10 lần một 30 · lần hai 0 · --thu 0 · tầng {"chu-bai":{"co":10120,"chon":10},"moi-nhan":{"co":8593,"chon":10},"van-bo":{"co":126710,"chon":10}}
 ▶ SLT-DC đối chiếu trên DB máy thu (ROLLBACK)
-  ✔ SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 (107420.732584ms)
-✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (107421.349625ms)
+  ✔ SLT-DC-10 lát s03-loai-tin: lần một thêm n, lần hai cùng seed thêm 0, --thu thêm 0 (112258.494458ms)
+✔ SLT-DC đối chiếu trên DB máy thu (ROLLBACK) (112259.12175ms)
   [đơn vị] tests 1
   [đơn vị] suites 1
   [đơn vị] pass 1
@@ -280,7 +280,7 @@ SLT-DC-10 lần một 30 · lần hai 0 · --thu 0 · tầng {"chu-bai":{"co":10
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 107562.839084
+  [đơn vị] duration_ms 112413.684292
 ── thợ 1 · đơn vị 10/15 «pipeline/scripts/test-posts.test.mjs» (pipeline/scripts/test-posts.test.mjs) · 1 s · mã 0
 FB posts: 100 (gạt 1 post thử {"group":1})
 parse: 21 high, 36 medium, 19 fail — coverage 21.0%
@@ -294,7 +294,7 @@ dedup: 31 unique offers
 tin nhiều SĐT: 1
 đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
 S05 offers ghi: 31 (SĐT: 22 người bán)
-✔ AC-3 transform S05 dùng cùng bộ lọc (680.648792ms)
+✔ AC-3 transform S05 dùng cùng bộ lọc (727.685584ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -302,17 +302,17 @@ S05 offers ghi: 31 (SĐT: 22 người bán)
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 763.669042
+  [đơn vị] duration_ms 815.058083
 ── thợ 1 · đơn vị 11/15 «pipeline/scripts/deals-phi-ly.test.mjs» (pipeline/scripts/deals-phi-ly.test.mjs) · 0 s · mã 0
-✔ DP-AC-2 loaiTinPhiLy (110.413708ms)
-✔ DP-AC-2 tập toàn tin hợp lý không ghi audit (76.795208ms)
+✔ DP-AC-2 loaiTinPhiLy (101.729708ms)
+✔ DP-AC-2 tập toàn tin hợp lý không ghi audit (74.951959ms)
 ruler: apartment=1 phường (phường × loại, n≥5)
 bait_gap_pct: cập nhật 9 offers P1
 không chấm: chua-ro-loai=0 thieu-thuoc-cung-loai=0
 sellers (view): 1 người bán
 loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoai-khoang":1}
   broker: (tên đã lược) — 4 tin, gap giữa 25%, đa kênh=false
-✔ DP-AC-2 refreshBaitGap giữ registry người bán (82.024083ms)
+✔ DP-AC-2 refreshBaitGap giữ registry người bán (78.920875ms)
   [đơn vị] tests 3
   [đơn vị] suites 0
   [đơn vị] pass 3
@@ -320,10 +320,10 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 334.486334
+  [đơn vị] duration_ms 320.427125
 ── thợ 1 · đơn vị 12/15 «pipeline/scripts/install-collector-api.test.mjs» (pipeline/scripts/install-collector-api.test.mjs) · 0 s · mã 0
-✔ cài thật: ghi plist vào LaunchAgents của HOME giả, plutil sạch, chmod 600, chỉ IN lệnh launchctl (45.244208ms)
-✔ 2610-5: tạo thư mục pipeline/logs (khuôn install-*.sh) + sed lỗi không đè plist cũ (60.890292ms)
+✔ cài thật: ghi plist vào LaunchAgents của HOME giả, plutil sạch, chmod 600, chỉ IN lệnh launchctl (47.625375ms)
+✔ 2610-5: tạo thư mục pipeline/logs (khuôn install-*.sh) + sed lỗi không đè plist cũ (52.670667ms)
   [đơn vị] tests 2
   [đơn vị] suites 0
   [đơn vị] pass 2
@@ -331,22 +331,22 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 145.552041
-── thợ 1 · đơn vị 13/15 «pipeline/scripts/reassign-areas.test.mjs» (pipeline/scripts/reassign-areas.test.mjs) · 16 s · mã 0
-✔ AU9-AC-1 chỉ ranh giới cấp 6 thành phường (1079.131834ms)
-✔ AU9-AC-1 ranh giới cấp 4 bao Hà Nội không vào areas (994.493875ms)
-✔ AU9-AC-2 phường cấp 6 nằm ngoài polygon market bị bỏ, in tên (1057.260792ms)
-✔ AU9-AC-2 market chưa có polygon → không chốt, in cảnh báo (986.912625ms)
-✔ AU9-AC-3 dọn khu vực lạc (1199.094875ms)
-✔ AU9-AC-3 khu vực lạc có saved_markets thì giữ (1018.538041ms)
-✔ AU9-AC-3 khu vực lạc có properties thì giữ; market_asset_stats là cache thì xoá cùng khu vực (2661.898833ms)
-✔ AU9-AC-4 chạy lần hai không đổi gì (2659.13875ms)
-✔ AU9-AC-9 snapshot mất tag admin_level → dừng, không xoá gì (408.804458ms)
-✔ AU9-AC-9 snapshot còn dưới một nửa số phường → dừng, không xoá gì (402.492958ms)
-✔ AU9-AC-5 DQ area_con_ngoai_cha fail khi có con ngoài cha (73.522958ms)
-✔ AU9-AC-5 DQ area_con_ngoai_cha pass trên dữ liệu sạch (1287.772583ms)
-✔ AU9-AC-10 không cờ: khu vực lạc và metrics còn nguyên, listing vẫn gán lại (1258.665708ms)
-✔ AU9-AC-10 có cờ: khu vực lạc bị xoá (1270.259334ms)
+  [đơn vị] duration_ms 140.94475
+── thợ 1 · đơn vị 13/15 «pipeline/scripts/reassign-areas.test.mjs» (pipeline/scripts/reassign-areas.test.mjs) · 17 s · mã 0
+✔ AU9-AC-1 chỉ ranh giới cấp 6 thành phường (1143.407875ms)
+✔ AU9-AC-1 ranh giới cấp 4 bao Hà Nội không vào areas (1022.482542ms)
+✔ AU9-AC-2 phường cấp 6 nằm ngoài polygon market bị bỏ, in tên (1110.394375ms)
+✔ AU9-AC-2 market chưa có polygon → không chốt, in cảnh báo (1310.368458ms)
+✔ AU9-AC-3 dọn khu vực lạc (1318.32475ms)
+✔ AU9-AC-3 khu vực lạc có saved_markets thì giữ (1254.520417ms)
+✔ AU9-AC-3 khu vực lạc có properties thì giữ; market_asset_stats là cache thì xoá cùng khu vực (2155.091417ms)
+✔ AU9-AC-4 chạy lần hai không đổi gì (2557.47825ms)
+✔ AU9-AC-9 snapshot mất tag admin_level → dừng, không xoá gì (444.748791ms)
+✔ AU9-AC-9 snapshot còn dưới một nửa số phường → dừng, không xoá gì (401.968791ms)
+✔ AU9-AC-5 DQ area_con_ngoai_cha fail khi có con ngoài cha (70.6435ms)
+✔ AU9-AC-5 DQ area_con_ngoai_cha pass trên dữ liệu sạch (1272.428875ms)
+✔ AU9-AC-10 không cờ: khu vực lạc và metrics còn nguyên, listing vẫn gán lại (1261.656417ms)
+✔ AU9-AC-10 có cờ: khu vực lạc bị xoá (1300.436541ms)
   [đơn vị] tests 14
   [đơn vị] suites 0
   [đơn vị] pass 14
@@ -354,10 +354,10 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 16427.236708
+  [đơn vị] duration_ms 16700.086125
 ── thợ 1 · đơn vị 14/15 «pipeline/scripts/ops-apply-plist.test.mjs» (pipeline/scripts/ops-apply-plist.test.mjs) · 0 s · mã 0
-✔ SS-AC-6 plist neo node bằng __NODE__, không còn /usr/bin/env (6.929ms)
-✔ SS-AC-7 chạy đúng dòng cài của runtime-map vào thư mục tạm: node tuyệt đối chạy dưới PATH launchd (47.589125ms)
+✔ SS-AC-6 plist neo node bằng __NODE__, không còn /usr/bin/env (6.395625ms)
+✔ SS-AC-7 chạy đúng dòng cài của runtime-map vào thư mục tạm: node tuyệt đối chạy dưới PATH launchd (48.238875ms)
   [đơn vị] tests 2
   [đơn vị] suites 0
   [đơn vị] pass 2
@@ -365,12 +365,12 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 99.264583
+  [đơn vị] duration_ms 97.424
 ── thợ 1 · đơn vị 15/15 «pipeline/scripts/assert-rut-thay.test.mjs» (pipeline/scripts/assert-rut-thay.test.mjs) · 0 s · mã 0
 ▶ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK)
-  ✔ PL20-E7 ghi khác giá trị cùng bộ: dòng ghep-toa giữ sống, dòng không rule bị rút (11.703791ms)
-  ✔ chiều đỏ PL20-E7: bản phá bỏ điều kiện chừa → dòng ghep-toa bị rút, đỏ (7.567084ms)
-✔ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK) (27.519166ms)
+  ✔ PL20-E7 ghi khác giá trị cùng bộ: dòng ghep-toa giữ sống, dòng không rule bị rút (13.099459ms)
+  ✔ chiều đỏ PL20-E7: bản phá bỏ điều kiện chừa → dòng ghep-toa bị rút, đỏ (8.910708ms)
+✔ PL20 câu rút chừa dòng bước gắn toà (ROLLBACK) (29.838458ms)
   [đơn vị] tests 2
   [đơn vị] suites 1
   [đơn vị] pass 2
@@ -378,9 +378,9 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 86.854792
-── thợ 3 · đơn vị 7/15 «DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer» (pipeline/scripts/do-hang-ngay.test.mjs) · 285 s · mã 0
-✔ DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer (284751.504708ms)
+  [đơn vị] duration_ms 89.152833
+── thợ 3 · đơn vị 7/15 «DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer» (pipeline/scripts/do-hang-ngay.test.mjs) · 274 s · mã 0
+✔ DO1-AC-9 detail các dòng do1-* qua bộ ghi không mang chữ bài, trích, người đăng, labeler, tên nguồn; số đi qua writer (273791.955209ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -388,8 +388,8 @@ loại tin phi lý: 3 tin {"phong-qua-nho":1,"thieu-dien-tich":1,"dien-tich-ngoa
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 284839.894959
-── thợ 2 · đơn vị 8/15 «AC-9 stg không đổi» (pipeline/scripts/test-posts.test.mjs) · 257 s · mã 0
+  [đơn vị] duration_ms 273879.009583
+── thợ 2 · đơn vị 8/15 «AC-9 stg không đổi» (pipeline/scripts/test-posts.test.mjs) · 239 s · mã 0
 posts: 508479 (gạt 1265 post thử {"agent":1,"group":2,"noi-dung":2,"snapshot-source":1260})
 parse: 1128 high, 203720 medium, 270346 fail — coverage 0.2%
 giá phi lý (không thành offer): {"thue-tu-1-ty":2,"ban-tren-100-ty":10,"thue-tren-100-trieu":338}
@@ -411,7 +411,7 @@ dedup: 30 unique offers
 tin nhiều SĐT: 1
 đối soát: {"kept":0,"links":0,"moved":0,"stale":0,"merged":0,"source":"S05","reapplied":0,"candidates":0,"links_journaled":0}
 S05 offers ghi: 30 (SĐT: 21 người bán)
-✔ AC-9 stg không đổi (256587.13325ms)
+✔ AC-9 stg không đổi (238968.049292ms)
   [đơn vị] tests 1
   [đơn vị] suites 0
   [đơn vị] pass 1
@@ -419,8 +419,8 @@ S05 offers ghi: 30 (SĐT: 21 người bán)
   [đơn vị] cancelled 0
   [đơn vị] skipped 0
   [đơn vị] todo 0
-  [đơn vị] duration_ms 256797.662416
-── tổng 15 đơn vị trên 3 thợ · 2058 s
+  [đơn vị] duration_ms 239137.062292
+── tổng 15 đơn vị trên 3 thợ · 2177 s
 ℹ tests 37
 ℹ suites 3
 ℹ pass 37
@@ -428,47 +428,49 @@ S05 offers ghi: 30 (SĐT: 21 người bán)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2058292
+ℹ duration_ms 2176788
 --- hết ---
-tai_phut 2026-12-22T00:31:20Z 4.07 4.27 4.77 | ram 35.9GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:32:21Z 5.76 4.75 4.91 | ram 35.62GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:33:22Z 5.51 4.85 4.94 | ram 37.98GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:34:23Z 6.53 5.29 5.10 | ram 41.51GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:35:24Z 6.15 5.40 5.15 | ram 40.44GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:36:25Z 5.46 5.32 5.13 | ram 40.93GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:37:26Z 5.54 5.35 5.15 | ram 40.61GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:38:27Z 5.60 5.43 5.20 | ram 40.66GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:39:28Z 6.24 5.64 5.29 | ram 40.3GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:40:30Z 6.40 5.80 5.37 | ram 40.22GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:41:31Z 6.15 5.84 5.42 | ram 40.2GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:42:32Z 6.66 6.10 5.54 | ram 40.56GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:43:33Z 5.86 5.97 5.53 | ram 37.03GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:44:34Z 5.42 5.80 5.49 | ram 37.26GiB / 94.11GiB | db oneinvest_suite_agent_48710,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:45:35Z 5.80 5.77 5.50 | ram 37.27GiB / 94.11GiB | db oneinvest_suite_agent_48710,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:46:36Z 5.38 5.67 5.48 | ram 43.9GiB / 94.11GiB | db oneinvest_suite_agent_48710,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:47:37Z 5.97 5.77 5.53 | ram 43.9GiB / 94.11GiB | db oneinvest_suite_agent_48710,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:48:38Z 5.15 5.55 5.46 | ram 43.9GiB / 94.11GiB | db oneinvest_suite_agent_48710,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:49:39Z 6.42 5.76 5.54 | ram 44GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_54545,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:50:41Z 6.41 5.90 5.61 | ram 43.65GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:51:42Z 5.16 5.63 5.52 | ram 37.65GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:52:43Z 5.01 5.50 5.48 | ram 36.09GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:53:44Z 5.96 5.63 5.53 | ram 36.45GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:54:45Z 6.79 5.92 5.64 | ram 42.61GiB / 94.11GiB | db oneinvest_suite_agent_59453,oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:55:46Z 6.56 6.07 5.72 | ram 45.1GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:56:47Z 6.99 6.31 5.83 | ram 45.8GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:57:48Z 7.48 6.56 5.95 | ram 45.54GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:58:49Z 8.27 7.04 6.18 | ram 45.69GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T00:59:51Z 6.95 6.89 6.18 | ram 39.98GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T01:00:52Z 7.65 7.03 6.28 | ram 36.68GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T01:01:53Z 7.03 6.98 6.31 | ram 36.69GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T01:02:54Z 7.14 7.01 6.36 | ram 40.85GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
-tai_phut 2026-12-22T01:03:55Z 6.39 6.80 6.32 | ram 43.98GiB / 94.11GiB | db oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_47029,oneinvest_suite_pipeline_that_62294,oneinvest_suite_pipeline_that_72657,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
+tai_phut 2026-12-22T03:38:37Z 7.15 4.52 3.93 | ram 36.62GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:39:38Z 10.62 5.88 4.47 | ram 35.87GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:40:39Z 10.92 6.86 4.93 | ram 36.8GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:41:40Z 11.00 7.61 5.34 | ram 39.81GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:42:41Z 10.67 8.14 5.71 | ram 44.47GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:43:43Z 9.22 8.25 5.91 | ram 40.57GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:44:44Z 9.10 8.43 6.14 | ram 40.38GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:45:45Z 11.56 9.13 6.55 | ram 40.74GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:46:46Z 9.85 9.23 6.77 | ram 40.32GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:47:47Z 6.74 8.44 6.65 | ram 40.59GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:48:48Z 7.55 8.34 6.73 | ram 40.59GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:49:49Z 6.90 8.04 6.73 | ram 42.95GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:50:50Z 8.82 8.23 6.88 | ram 42.42GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:51:51Z 10.14 8.86 7.22 | ram 44.5GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_dc1_18615,oneinvest_suite_dc1_19499,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:52:53Z 9.22 8.82 7.32 | ram 42.64GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_ht76_21207,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:53:54Z 9.33 8.87 7.44 | ram 39.2GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_ht76_23018,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:54:55Z 8.22 8.62 7.44 | ram 38.84GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_ht76_23018,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:55:56Z 6.80 8.18 7.35 | ram 38.77GiB / 94.11GiB | db oneinvest_suite_app_87705,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:56:57Z 6.71 7.90 7.30 | ram 41.58GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:57:58Z 6.22 7.56 7.22 | ram 41.46GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T03:58:59Z 5.27 7.08 7.06 | ram 40.8GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:00:00Z 5.40 6.85 6.98 | ram 40.94GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:01:01Z 5.56 6.65 6.90 | ram 40.22GiB / 94.11GiB | db oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:02:03Z 6.21 6.59 6.85 | ram 38.16GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:03:04Z 7.01 6.80 6.91 | ram 36.3GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:04:05Z 6.65 6.73 6.88 | ram 40.53GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:05:06Z 6.91 6.80 6.90 | ram 42.4GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:06:07Z 6.29 6.65 6.83 | ram 41.81GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:07:08Z 6.21 6.61 6.80 | ram 41.51GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:08:09Z 5.63 6.41 6.72 | ram 42.33GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:09:10Z 5.99 6.38 6.68 | ram 39.46GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:10:11Z 6.44 6.47 6.69 | ram 35.69GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:11:13Z 6.14 6.34 6.63 | ram 35.61GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:12:14Z 7.27 6.68 6.74 | ram 36.64GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_49834,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
+tai_phut 2026-12-22T04:13:15Z 8.44 7.15 6.91 | ram 40.04GiB / 94.11GiB | db oneinvest_suite_pipeline_that_34314,oneinvest_suite_pipeline_that_49834,oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
 ma 0
-giay 2075
-ket_thuc 2026-12-22T01:05:01Z
-db_cua_luot oneinvest_suite_pipeline_that_24177,oneinvest_suite_pipeline_that_p2_24492,oneinvest_suite_pipeline_that_p3_24813
+giay 2191
+ket_thuc 2026-12-22T04:14:14Z
+db_cua_luot oneinvest_suite_pipeline_that_85053,oneinvest_suite_pipeline_that_p2_86186,oneinvest_suite_pipeline_that_p3_86620
 db_con_lai 0
-ram_sau 36.31GiB / 94.11GiB
-dia_sau 147
-tai_sau 6.98 6.93 6.41
-ghi_chu 13 dòng «broker:» đã lược tên người trước khi commit (kho công khai); băm bản gốc b210de2ebb322207e6f70fde90227a4f3daa24920aa4465d609f05fe1ee1af56
+ram_sau 35.34GiB / 94.11GiB
+dia_sau 154
+ghi_chu 13 dòng «broker:» đã lược tên người trước khi commit (kho công khai); băm bản gốc 3eccc53f90dc2da2a9999302117a7ca1494aecf58875fedb541e63bb734d48e0
+tai_sau 6.14 6.77 6.79
