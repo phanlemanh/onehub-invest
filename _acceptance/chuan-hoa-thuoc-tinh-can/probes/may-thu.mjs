@@ -14,7 +14,9 @@ const TRAN = { living_area: 89, building_area_total: 0, lot_size_area: 89, direc
 const loi = [];
 const kiem = (dung, chu) => { console.log(`${dung ? "ok" : "ĐỎ"} ${chu}`); if (!dung) loi.push(chu); };
 const LENH = new URL("../../../pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs", import.meta.url).pathname;
-const lenh = (...a) => { const ra = execFileSync("node", [LENH, ...a, "--json"], { encoding: "utf8", maxBuffer: 1 << 26 }).trim().split("\n"); return { json: JSON.parse(ra.pop()), chu: ra.join("\n") }; };
+// lệnh của hàng chạy với môi trường tối thiểu, HOME trỏ chỗ không có: không khoá cloud nào tới được nó
+const MT = { PATH: process.env.PATH, DATABASE_URL: URL_DB, HOME: "/khong-co", ...(process.env.TZ ? { TZ: process.env.TZ } : {}) };
+const lenh = (...a) => { const ra = execFileSync("node", [LENH, ...a, "--json"], { env: MT, encoding: "utf8", maxBuffer: 1 << 26 }).trim().split("\n"); return { json: JSON.parse(ra.pop()), chu: ra.join("\n") }; };
 const demDocLap = () => {
   const ra = execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", process.env.DB_THU_CONTAINER ?? "one-invest-db", "psql", "-U", "oneinvest", "-h", "localhost", "-At",
     "-d", DB, "-v", "ON_ERROR_STOP=1", "-v", "nguong=0.9", "-v", "mau=30", "-v", "lech=0.5", "-f", "-"], { input: readFileSync(new URL("dem-doc-lap.sql", import.meta.url)), encoding: "utf8", maxBuffer: 1 << 26 });

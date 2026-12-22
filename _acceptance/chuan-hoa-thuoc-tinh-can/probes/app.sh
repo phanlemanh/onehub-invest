@@ -3,8 +3,9 @@
 set -uo pipefail
 [ "${1:-}" = DA77-AC-7 ] || { echo "cách dùng: app.sh DA77-AC-7" >&2; exit 2; }
 cd "$(dirname "$0")/../../../app" || exit 2
-RA="$(mktemp)"; trap 'rm -f "$RA"' EXIT
-bash ../db/db-thu.sh oneinvest_suite_da77_app --chay-trong node --import tsx --test --test-concurrency=1 --test-reporter=spec \
+source ../_acceptance/chuan-hoa-thuoc-tinh-can/probes/khong-cloud.sh
+RA="$(mktemp)"; trap 'rm -rf "$RA" "$NHA_TRONG"' EXIT
+bash ../db/db-thu.sh oneinvest_suite_da77_app --chay-trong "${KHONG_CLOUD[@]}" node --import tsx --test --test-concurrency=1 --test-reporter=spec \
   tests/thuoc-tinh-can.test.tsx tests/thuoc-tinh-can-rut.test.tsx 2>&1 | tee "$RA"
 MA_THOAT=${PIPESTATUS[0]}
 [ "$MA_THOAT" -eq 0 ] || exit "$MA_THOAT"

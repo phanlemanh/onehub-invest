@@ -5,8 +5,9 @@ set -uo pipefail
 MA="${1:-}"
 [[ "$MA" =~ ^DA77-AC-[456]$ ]] || { echo "cách dùng: db.sh DA77-AC-<4|5|6>" >&2; exit 2; }
 cd "$(dirname "$0")/../../.." || exit 2
-RA="$(mktemp)"; trap 'rm -f "$RA"' EXIT
-bash db/db-thu.sh "oneinvest_suite_da77_${MA##*-}" --chay-trong node --test --test-concurrency=1 --test-reporter=spec \
+source _acceptance/chuan-hoa-thuoc-tinh-can/probes/khong-cloud.sh
+RA="$(mktemp)"; trap 'rm -rf "$RA" "$NHA_TRONG"' EXIT
+bash db/db-thu.sh "oneinvest_suite_da77_${MA##*-}" --chay-trong "${KHONG_CLOUD[@]}" node --test --test-concurrency=1 --test-reporter=spec \
   --test-name-pattern="^$MA " pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs 2>&1 | tee "$RA"
 MA_THOAT=${PIPESTATUS[0]}
 [ "$MA_THOAT" -eq 0 ] || exit "$MA_THOAT"
