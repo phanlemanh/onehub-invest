@@ -10095,6 +10095,37 @@
       "ghi_chu": "Hạng T3: DDL và ghi dữ liệu trên cloud, tiền gọi model, cấu hình project vnre-data-api. Hàng vận hành: chạy sau khi AC4 gộp (cổng ảnh mang cờ không giữ dữ liệu). MỖI bước cloud cần lời riêng của Mạnh khi tới. Lượt dựng chạy trên Mac mini dưới khoá s4. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở."
     },
     {
+      "ma": "PB42",
+      "slug": "du-an-cho-toa-treo-sau",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB42"
+      ],
+      "hang": "T2",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB41"
+      ],
+      "cau_giao": "Lập trình viên của khách API gọi /v1/properties theo toà, theo dự án hay theo mã căn đều thấy cùng một dự án cho 48 toà đang thiếu dự án (31 toà ở cụm dưới phân khu, 17 toà ở nút loại building), và buildingCount, unitCount của sổ dự án khớp danh bạ: hai đường leo tới dự án gần toà nhất bằng một luật",
+      "bat_khi": "Trên bản chép DB máy thu ở M5: tổng toà mọi dự án của sổ bằng số toà danh bạ (22/12: 913, đang 865), tổng căn 310.390; API dựng như cloud trả 31 toà cụm cho dự án mã 1 và 17 toà nút building cho dự án mã 16; chỉ hai dòng sổ đổi (dự án 1 và 16); test đối chiếu hai đường đỏ khi một bên dùng luật hai cấp",
+      "vi_sao": "PB41 giữ luật hai cấp (toà ở nút dự án hoặc phân khu con trực tiếp), nên 48 toà, 23.183 căn đang dùng không có projectId và hai dự án đếm thiếu. Luật L11 (mo-hinh-danh-ba-du-an.md §3.2): SubdivisionName là dự án gần toà nhất. Mạnh duyệt Cổng Phạm vi 22/12 (Hỏi-1 gán 17 toà nút building cho dự án 16 ngay, Hỏi-2 chỉ dự án gần nhất, Hỏi-3 gộp trước lần triển khai data-api kế).",
+      "vung": [
+        "data-api/src/lib/du-an-gan-nhat.ts",
+        "data-api/src/routes/properties.ts",
+        "data-api/src/routes/projects.ts",
+        "data-api/src/contract/property.ts",
+        "data-api/src/docs/tham-chieu.ts",
+        "data-api/test",
+        "pipeline/lam-tuoi-so-du-an.mjs",
+        "pipeline/lam-tuoi-so-du-an.test.mjs",
+        "pipeline/scripts/dem-so-du-an.mjs",
+        "pipeline/tests/so-du-an.itest.mjs"
+      ],
+      "ghi_chu": "Hạng T2: không migration, không DDL cloud. Sổ dự án tự lên cloud qua cloud-sync; /v1/properties chỉ đổi khi triển khai data-api (lời riêng của Mạnh). Phần A (route) dựng trên main; phần B (sổ dự án, đối chiếu, đếm trên bản chép, tài liệu 0.3.1) sau khi PB41 gộp. Sửa loại ba nút building vẫn là DA8. GS cho PB42 tự thêm hàng 22/12."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
