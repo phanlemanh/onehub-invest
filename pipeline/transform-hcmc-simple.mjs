@@ -1,7 +1,10 @@
 import pg from "pg";
 import { ganPhuongTheoToaDo, slugify } from "./lib/osm.mjs";
+import { giaMotDem, tongHopGia } from "./lib/s01-gia.mjs";
 
-const client = new pg.Client({ connectionString: "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+const client = new pg.Client({
+  connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
+});
 await client.connect();
 
 // 1. Lấy staging listings HCMC (mới nhất per listing)
@@ -11,6 +14,14 @@ const { rows: stg } = await client.query(
    ORDER BY listing_id, snapshot_id DESC`
 );
 console.log(`staging: ${stg.length}`);
+
+// Giá căn hiện có — để cảnh báo khi lần thu mới làm trống giá (HT76 AC-2).
+const { rows: giaCuRows } = await client.query(
+  `SELECT id, price_listed::float8 AS gia FROM listing_records WHERE id = ANY ($1::text[])`,
+  [stg.map((r) => `abnb_${r.listing_id}`)],
+);
+const giaCu = new Map(giaCuRows.map((r) => [r.id, r.gia]));
+const dongGia = [];
 
 // 2. Insert listings với area_id = 'vn-hcmc' (market itself, sẽ reassign sau)
 let n = 0, fail = 0;
@@ -23,19 +34,12 @@ for (const r of stg) {
   const log = meta?.loggingContext?.eventDataLogging ?? {};
   const ogTitle = meta?.seoFeatures?.ogTags?.ogTitle?.content?.localizedString ?? null;
 
-  // price
-  let priceListed = null;
-  for (const s of sections?.sections ?? []) {
-    const line = s?.section?.structuredDisplayPrice?.primaryLine;
-    if (line?.discountedPrice ?? line?.price) {
-      const raw = line.discountedPrice ?? line.price;
-      const digits = String(raw).replace(/[^\d]/g, "");
-      priceListed = digits ? Number(digits) : null;
-      break;
-    }
-  }
+  // giá một đêm = tổng của kỳ chia số đêm trên nhãn (HT76, lib/s01-gia.mjs)
+  const giaKq = giaMotDem(r.payload);
+  const priceListed = giaKq.gia;
 
   const id = `abnb_${r.listing_id}`;
+  dongGia.push({ id, kq: giaKq, giaCu: giaCu.get(id) ?? null });
   try {
     await client.query(
       `INSERT INTO listings (id, area_id, name, room_type, bedrooms, accommodates,
@@ -68,6 +72,9 @@ for (const r of stg) {
   } catch (e) { fail++; }
 }
 console.log(`listings: ${n} OK, ${fail} fail`);
+const bao = tongHopGia(dongGia);
+console.log(bao.dong);
+for (const dong of bao.canhBao) console.warn(dong);
 
 // 3. Point-in-polygon reassign — chỉ vào phường hợp lệ (bỏ khu vực lạc), hàm dùng chung của lib/osm.mjs
 const assigned = await ganPhuongTheoToaDo(client, "vn-hcmc");

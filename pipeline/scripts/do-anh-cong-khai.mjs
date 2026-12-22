@@ -3,7 +3,7 @@
 //   node pipeline/scripts/do-anh-cong-khai.mjs [--thu-muc <đích thu-muc>] [--goc <kho thô>]
 //   node pipeline/scripts/do-anh-cong-khai.mjs --ban-chep        (E8: chỉ đo trên tập tin mẫu lệnh dựng vừa ghi, mau-ids.json)
 // In: tin đang chào · có ảnh đầu có tệp (khi có --goc hay kho thô ở máy) · đã xét · công khai · loại theo lý do · tỉ lệ tin có ảnh
-// công khai · cỡ trung bình ảnh thu nhỏ (khi có --thu-muc) · số object_key đúng khuôn · số chuỗi mang host nguồn trong media_public.
+// công khai (mẫu số bỏ tin đọc từ ảnh — chúng ở lại máy thu, in riêng một dòng) · cỡ trung bình ảnh thu nhỏ (khi có --thu-muc) · số object_key đúng khuôn · số chuỗi mang host nguồn trong media_public.
 // Tập host rút LÚC CHẠY từ media.media_url — lệnh không bao giờ in host. Quét cả host đầy đủ lẫn từng NHÃN host (phần trước nhãn cuối,
 // từ NHAN_MIN ký tự), trên media_key, object_key, resource_record_key của media_public.
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -15,6 +15,7 @@ import pg from "pg";
 import { duongTep } from "../anh-cong-khai.mjs";
 import { bamMedia, DB_MAU, TEP_MAU_IDS, THU_MUC_MAU } from "../lib/anh-cong-khai-mau.mjs";
 import { gocAnh } from "../lib/vlm-anh.mjs";
+import { dieuKienTinAnh } from "../sync-cloud.mjs";
 
 const KHUON = /^[A-Za-z0-9_-]{8,128}\.webp$/;
 /**
@@ -28,6 +29,12 @@ export const NHAN_MIN = 5;
 export const DAU_BANG = "nguồn | kind | tin đang chào | có ảnh đầu có tệp | đã xét | công khai | tỉ lệ | loại theo lý do";
 export function dongIn(r) {
   return `${r.source} | ${r.kind} | ${r.tin} | ${r.co_tep ?? "—"} | ${r.da_xet} | ${r.cong_khai} | ${(100 * r.ti_le).toFixed(1)}% | ${JSON.stringify(r.ly_do)}`;
+}
+
+/** Dòng «tin đọc từ ảnh» in riêng dưới bảng: các tin này ở lại máy thu, không vào tỉ lệ (HT69). */
+export function dongTinAnh(bang) {
+  const o = bang.filter((r) => r.tin_anh > 0).map((r) => `${r.source} ${r.kind} ${r.tin_anh}`);
+  return `tin đọc từ ảnh (ở lại máy thu, không vào tỉ lệ): ${o.length ? o.join(" · ") : "0"}`;
 }
 
 /** Host của các URL (chữ thường), bỏ «www.». */
@@ -53,22 +60,32 @@ export function demChuoiCoHost(chuoi, hosts) {
 
 /**
  * Số đo; mọi số theo nguồn × kind. `offerIds` (lượt mẫu): mọi số tin chỉ tính trên tập ấy — tỉ lệ khi đó là tỉ lệ của mẫu.
+ * `tin` = tin đang chào (cả tin đọc từ ảnh), `tin_anh` = tin đọc từ ảnh; mọi số còn lại và tỉ lệ bỏ tin đọc từ ảnh (HT69).
  * Dòng media_public, khuôn, host, cỡ ảnh tính trên toàn bảng (bảng chỉ có dòng do lượt dựng ghi).
  */
 export async function doAnh(client, { goc = null, thuMuc = null, offerIds = null } = {}) {
   const ids = offerIds ?? null;
+  const { laTinAnh } = await dieuKienTinAnh(client);
+  const boTinAnh = `AND NOT (${laTinAnh("o.offer_id")})`;
   const { rows } = await client.query(`
     SELECT o.source, o.kind, count(*)::int AS tin,
            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM media_anh_kiem k JOIN media m ON m.media_key = k.media_key WHERE m.resource_record_key = o.offer_id))::int AS da_xet,
            count(*) FILTER (WHERE EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id))::int AS cong_khai
-      FROM sale_offers o WHERE o.source IN ('S03', 'S06') AND ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) GROUP BY 1, 2 ORDER BY 1, 2`, [ids]);
+      FROM sale_offers o WHERE o.source IN ('S03', 'S06') AND ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) ${boTinAnh} GROUP BY 1, 2 ORDER BY 1, 2`, [ids]);
+  const { rows: anh } = await client.query(`SELECT o.source, o.kind, count(*)::int AS n FROM sale_offers o
+     WHERE o.source IN ('S03', 'S06') AND ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) AND ${laTinAnh("o.offer_id")} GROUP BY 1, 2 ORDER BY 1, 2`, [ids]);
+  const khoaO = (r) => `${r.source}|${r.kind}`;
+  const soAnh = new Map(anh.map((a) => [khoaO(a), a.n]));
+  const tinAnh = (r) => soAnh.get(khoaO(r)) ?? 0;
+  // Ô chỉ có tin đọc từ ảnh vẫn có dòng: tin đang chào > 0, không tin nào trong mẫu số.
+  for (const a of anh) if (!rows.some((r) => khoaO(r) === khoaO(a))) rows.push({ source: a.source, kind: a.kind, tin: 0, da_xet: 0, cong_khai: 0 });
   const { rows: lyDo } = await client.query(`
     SELECT o.source, o.kind, k.ket_qua, count(*)::int AS n FROM media_anh_kiem k JOIN media m ON m.media_key = k.media_key
-      JOIN sale_offers o ON o.offer_id = m.resource_record_key WHERE ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) GROUP BY 1, 2, 3`, [ids]);
+      JOIN sale_offers o ON o.offer_id = m.resource_record_key WHERE ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) ${boTinAnh} GROUP BY 1, 2, 3`, [ids]);
   const coTep = new Map();
   if (goc) {
     const { rows: m } = await client.query(`SELECT o.source, o.kind, o.offer_id, m.local_file FROM sale_offers o JOIN media m ON m.resource_record_key = o.offer_id
-      WHERE o.source IN ('S03', 'S06') AND m.local_file IS NOT NULL AND ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[]))`, [ids]);
+      WHERE o.source IN ('S03', 'S06') AND m.local_file IS NOT NULL AND ($1::text[] IS NULL OR o.offer_id = ANY ($1::text[])) ${boTinAnh}`, [ids]);
     const tin = new Map();
     for (const r of m) if (duongTep(goc, r.local_file)?.coTep) tin.set(r.offer_id, `${r.source}|${r.kind}`);
     for (const k of tin.values()) coTep.set(k, (coTep.get(k) ?? 0) + 1);
@@ -80,7 +97,7 @@ export async function doAnh(client, { goc = null, thuMuc = null, offerIds = null
   if (thuMuc) for (const k of new Set(pub.map((p) => p.object_key))) { const f = join(thuMuc, k); if (existsSync(f)) { co += statSync(f).size; n++; } }
   return {
     bang: rows.map((r) => ({
-      ...r, co_tep: goc ? coTep.get(`${r.source}|${r.kind}`) ?? 0 : null,
+      ...r, tin: r.tin + tinAnh(r), tin_anh: tinAnh(r), co_tep: goc ? coTep.get(`${r.source}|${r.kind}`) ?? 0 : null,
       ly_do: Object.fromEntries(lyDo.filter((x) => x.source === r.source && x.kind === r.kind).map((x) => [x.ket_qua, x.n])),
       ti_le: r.tin ? r.cong_khai / r.tin : 0,
     })),
@@ -106,6 +123,7 @@ async function main() {
     if (offerIds) console.log(`phạm vi: ${offerIds.length} tin mẫu của lượt dựng (mau-ids.json) — tỉ lệ dưới đây là tỉ lệ của mẫu`);
     console.log(DAU_BANG);
     for (const r of d.bang) console.log(dongIn(r));
+    console.log(dongTinAnh(d.bang));
     console.log(`media_public: ${d.dong_public} dòng, object_key đúng khuôn ${d.dung_khuon}, chuỗi mang host nguồn ${d.co_host}`);
     console.log(`cỡ trung bình ảnh thu nhỏ: ${d.co_trung_binh_kb === null ? "—" : `${d.co_trung_binh_kb.toFixed(1)} KB`}`);
     if (d.co_host > 0 || d.dung_khuon !== d.dong_public) process.exitCode = 1;

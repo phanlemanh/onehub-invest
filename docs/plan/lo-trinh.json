@@ -8836,6 +8836,30 @@
       ]
     },
     {
+      "ma": "HT69",
+      "slug": "chan-tin-anh-len-cloud",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT69"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Dòng con và ảnh công khai của tin S03 đọc từ bài chỉ có ảnh ở lại máy thu, không lên cloud",
+      "bat_khi": "Trên DB máy thu, câu đọc đồng bộ của media_public và offer_area_band trả 0 dòng của tin đọc từ ảnh (20/12: 199 và 0); bỏ mục lọc của một bảng con bất kỳ thì bộ test CI đỏ, nêu tên bảng; lượt dựng ảnh công khai không tạo dòng hay tệp nào cho tin đọc từ ảnh",
+      "vi_sao": "Mạnh chốt 19/11 (ADR-0018 mục 6): tin đọc từ ảnh ở lại máy thu. Hai bảng con thêm sau không có mục lọc; test canh đỏ đúng mà không nằm trong CI (phiên FX thấy 21/12). GS duyệt phạm vi bốn mục và cấp mã 21/12.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/sync-cloud.test.mjs",
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/scripts/do-anh-cong-khai.mjs",
+        "pipeline/lib/anh-cong-khai-mau.mjs"
+      ],
+      "ghi_chu": "T3 vì chạm pipeline/sync-cloud.mjs. Gộp sau NG5 (cùng tệp). Loại 199 dòng khỏi cloud và xoá 193 tệp trên thùng là hai câu hỏi riêng ở Cổng Phạm vi. Tới khi xong không chạy lệnh dựng ảnh công khai."
+    },
+    {
       "ma": "HT73",
       "slug": "db-tu-len-sau-khoi-dong",
       "dot": "nen-ba-tang-1512",
@@ -10677,6 +10701,30 @@
         "pipeline/scripts/weekly-collect.sh"
       ],
       "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
+    },
+    {
+      "ma": "HT76",
+      "slug": "gia-mot-dem-s01",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "pipeline",
+      "phu": [
+        "HT76"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Giá một đêm của căn thuê ngắn hạn S01 trên máy thu, cổng Invest và data-api là giá một đêm thật: tổng của kỳ chia đúng số đêm mà trang nguồn in",
+      "bat_khi": "Trên DB máy thu mọi căn S01 có giá đều bằng tổng của bản thu cuối chia số đêm ở nhãn; giá các đêm đang mang tổng cũ được đặt lại; bộ nạp nhận bản thu phiên bản 17 và đọc giá ở khối đặt phòng; trang không có nhãn số đêm thì giá trống",
+      "vi_sao": "LL phát hiện 21/12, GS đọc mã xác nhận: transform lấy tổng cả kỳ làm giá một đêm. Đo 21/12 trên bản chép DB máy thu: 734 trên 1.001 căn có giá đang mang tổng của 2 đêm. Đích: gộp trước 26/12, kịp lượt tuần 27/12 19:30 giờ VN.",
+      "vung": [
+        "pipeline/transform-airbnb.mjs",
+        "pipeline/transform-hcmc-simple.mjs",
+        "pipeline/import-airbnb.mjs",
+        "pipeline/import-chotot.mjs",
+        "pipeline/lib/s01-gia.mjs"
+      ],
+      "ghi_chu": "GS giao P4 22/12 (giờ VN). Không gộp trước ZC29 (phủ pipeline/**). Phía thu ở claudedp-2112-28 (s02). Ghi máy thu và đẩy cloud chờ lời Mạnh."
     }
   ],
   "chan_troi": [
