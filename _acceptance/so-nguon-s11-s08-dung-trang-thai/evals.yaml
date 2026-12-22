@@ -53,6 +53,7 @@ evals:
     paths: [db/migrations/179_so_nguon_s08_s07.sql, db/migrations/lui/lui-179.sql, scripts/so-nguon-s08.test.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh]
     expected: "Dòng S08, S07 lấy từ probes/s08-truoc.json, probes/s07-truoc.json. Sổ trước 179 so với sổ sau 179 rồi lui-179: bằng nhau từng ô trên mọi dòng. Ca hai: sau 179 người vận hành sửa note và khai thêm bảng thì lui-179 giữ hai ô ấy. Ca ba và bốn: sau 179 người vận hành sửa reason, hoặc chỉ sửa resume_when của S07 thì lui-179 không đổi ô nào của S07. Chiều đỏ: bản lui bỏ điều kiện giá trị thì ca hai đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # Các bước của E7 gói sẵn: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/e7.sh dung | chup <thư mục ảnh> | xoa
   - id: E7
     criterion: AC-7
     executor: ui-check
