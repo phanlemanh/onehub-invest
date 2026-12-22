@@ -13,6 +13,8 @@ dat() {
   local u; u="$(cat "$GIU")"
   # chuỗi kết nối chỉ trỏ cụm dùng một lần; không in ra
   TEST_DATABASE_URL_ADMIN="$u" DATABASE_URL="$u" node "$ROOT/scripts/ops-cloud-proto.mjs" "$@" | sed 's/ DATABASE_URL=.*//'
+  # trang giữ bản tin 30 giây trong bộ nhớ đệm; chờ hết đệm để không chụp trúng bản cũ
+  if [ -z "${NHIN_DAU:-}" ]; then sleep 31; echo "nhin: đã đổi, đăng nhập lại ở /login"; fi
 }
 case "${1:?dùng: nhin.sh dung [cổng] | dut | noi | do-tre | cu | thieu}" in
   dung)
@@ -25,9 +27,11 @@ case "${1:?dùng: nhin.sh dung [cổng] | dut | noi | do-tre | cu | thieu}" in
       set -euo pipefail
       printf "%s" "$DATABASE_URL" > "$GIU"
       node "$ROOT/scripts/dev-ops-account.mjs" >/dev/null
-      bash "$ROOT/_acceptance/ops-cloud-hien-s03/rang/nhin.sh" dut
+      NHIN_DAU=1 bash "$ROOT/_acceptance/ops-cloud-hien-s03/rang/nhin.sh" dut
       echo "nhin: mở dev server cổng $CONG_WEB"
       cd "$ROOT/app"; unset CI
+      # HOME rỗng: thiếu bản tin thì trang rơi về đọc nhật ký cổng ở HOME, mà máy này có nhật ký thật
+      HOME="$(mktemp -d)"; export HOME
       export VERCEL=1 DATABASE_URL="$DATABASE_URL?options=-c%20search_path%3Dops_cloud_proto"
       exec node node_modules/next/dist/bin/next dev -p "$CONG_WEB"' &
     con=$!
