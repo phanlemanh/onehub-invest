@@ -40,10 +40,16 @@ fi
 if [ -n "\${SHIM_IN_NGAY:-}" ]; then
   echo "DUNG NGAY — chan-\${SHIM_IN_NGAY} (Retry-After 69743 giay) · S06_DUNG_NGAY=\${SHIM_IN_NGAY}"
 fi
+# ép trễ (W17): 0.5 → chậm rồi ghi dấu đã chậm; giu → đứng yên trong khe (chưa gắn bẫy) tới khi bị giết, trần 20 giây
+case "\${SHIM_TRE:-}" in
+  0.5) sleep 0.5; : > "${logGoi}.cham-thu" ;;
+  giu) for _ in $(seq 400); do sleep 0.05; done ;;
+esac
+# tệp pid ghi SAU khi gắn bẫy: nó là dấu «sẵn sàng nhận tín hiệu» mà guiTERM chờ
 case "\${SHIM_TREO:-0}" in
-  1) echo "$$" > "${logGoi}.pid"; trap 'exit 143' TERM INT; sleep 60 >/dev/null 2>&1 & wait $!; exit 0 ;;
-  2) echo "$$" > "${logGoi}.pid"; trap '' TERM INT; while :; do sleep 1; done ;;
-  3) echo "$$" > "${logGoi}.pid"; trap 'sleep 2 >/dev/null 2>&1; exit 130' TERM INT; sleep 60 >/dev/null 2>&1 & wait $!; exit 0 ;;
+  1) trap 'exit 143' TERM INT; echo "$$" > "${logGoi}.pid"; sleep 60 >/dev/null 2>&1 & wait $!; exit 0 ;;
+  2) trap '' TERM INT; echo "$$" > "${logGoi}.pid"; while :; do sleep 1; done ;;
+  3) trap 'sleep 2 >/dev/null 2>&1; exit 130' TERM INT; echo "$$" > "${logGoi}.pid"; sleep 60 >/dev/null 2>&1 & wait $!; exit 0 ;;
 esac
 if [ "\${SHIM_GOI_GIU:-0}" = "1" ]; then ( sleep 25 ) & fi   # tiến trình cháu giữ stdout (ống) 25 giây
 exit "\${SHIM_RC:-0}"
@@ -59,7 +65,15 @@ if [ "$1" = "-f" ]; then echo "khong-phai-so"; exit 0; fi
 exec /usr/bin/stat "$@"
 `;
 
-function moiTruong(doi = [], { gnuStat = false } = {}) {
+// Mốc gắn bẫy của script: đúng hai dòng liền nhau, TERM trước INT. Bản chép ghi dấu `.bay` ngay sau mốc để
+// guiTERM biết script đã gắn bẫy; mốc thiếu, thừa hay đảo thứ tự thì ném lỗi THƯỜNG gọi tên mốc.
+const MOC_BAY = "trap 'chuyen_tin_hieu TERM' TERM\ntrap 'chuyen_tin_hieu INT' INT\n";
+const TRE_SCRIPT = {
+  "0.5": 'sleep 0.5; : > "$LOG_GOI.cham-script"\n',
+  giu: "for _ in $(seq 400); do sleep 0.05; done\n", // đứng yên trong khe tới khi bị giết, trần 20 giây
+};
+
+function moiTruong(doi = [], { gnuStat = false, envThem = {}, treScript = "" } = {}) {
   const home = mkdtempSync(join(tmpdir(), "thusos06-"));
   TAT_CA.push(home);
   const bin = join(home, "bin");
@@ -74,6 +88,9 @@ function moiTruong(doi = [], { gnuStat = false } = {}) {
     if (!ma.includes(tim)) throw new Error(`mốc đột biến không còn trong wrapper: «${tim.slice(0, 44)}»`);
     ma = ma.replace(tim, thay);
   }
+  const soMoc = ma.split(MOC_BAY).length - 1;
+  if (soMoc !== 1) throw new Error(`mốc gắn bẫy phải có đúng một chỗ (hai dòng trap TERM rồi INT liền nhau), thấy ${soMoc}`);
+  ma = ma.replace(MOC_BAY, `${treScript ? TRE_SCRIPT[treScript] : ""}${MOC_BAY}: > "$LOG_GOI.bay"\n`);
   const wrapper = join(root, "scripts", "thu-so-s06-run.sh");
   writeFileSync(wrapper, ma, { mode: 0o755 });
   const logGoi = join(home, "goi");
@@ -103,6 +120,7 @@ function moiTruong(doi = [], { gnuStat = false } = {}) {
     THU_SO_S06_NGAY: NGAY,
     THU_SO_S06_TRUC_TIEN: "1",
     LOG_GOI: logGoi,
+    ...envThem,
   };
   const doc = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
   const mt = {
@@ -129,9 +147,23 @@ function moiTruong(doi = [], { gnuStat = false } = {}) {
     },
     doi(p, ms = 15_000) {
       return new Promise((res, rej) => {
-        const t = setTimeout(() => rej(new assert.AssertionError({ message: "quá hạn chờ wrapper thoát" })), ms);
+        const t = setTimeout(() => {
+          const nhan = /wrapper nhận (TERM|INT)/.test(mt.log()) ? "đã" : "chưa";
+          rej(new assert.AssertionError({ message: `quá hạn chờ wrapper thoát · ${nhan} nhận tín hiệu` }));
+        }, ms);
         p.once("close", (code) => { clearTimeout(t); res(code); });
       });
+    },
+    // chỗ DUY NHẤT gửi TERM: chờ bộ thu giả (tệp pid) và script (dấu .bay) đều gắn bẫy xong, rồi mới gửi.
+    // Quá hạn là lỗi THƯỜNG — ca đối chứng không bao giờ tính nó là bắt được lỗi.
+    async guiTERM(p, { doiSanSang = true } = {}) {
+      if (doiSanSang) {
+        const dau = [`${logGoi}.pid`, `${logGoi}.bay`];
+        for (let i = 0; i < 600 && !dau.every((f) => existsSync(f)); i++) await new Promise((r) => setTimeout(r, 50));
+        const thieu = dau.filter((f) => !existsSync(f));
+        if (thieu.length) throw new Error(`quá hạn chờ dấu sẵn sàng (30 s): thiếu ${thieu.map((f) => f.slice(logGoi.length)).join(", ")}`);
+      }
+      p.kill("SIGTERM");
     },
     // dọn sau một kịch bản: diệt bộ thu giả (nó lờ TERM) → wrapper tự kết thúc; vẫn sống thì KILL
     async donSau(p) {
@@ -144,7 +176,17 @@ function moiTruong(doi = [], { gnuStat = false } = {}) {
   return mt;
 }
 
-/** Ca «-đỏ»: `hamKiem` (đúng phần kiểm của ca dương, nhận hàm dựng môi trường) phải NÉM lỗi khẳng định trên bản đột biến. */
+/** Chữ của một lỗi khẳng định: lời, kèm «thật !== mong đợi» khi có (assert.equal có lời riêng thì lời không mang hai số). */
+// Gộp về một dòng để mẫu chữ và lời báo lệch đọc được trên một dòng nhật ký.
+const chuLoi = (e) => {
+  if (!e) return "";
+  const cap = `${e.actual} !== ${e.expected}`;
+  const them = (e.actual !== undefined || e.expected !== undefined) && !String(e.message).includes(cap);
+  return `${e.message}${them ? ` · ${cap}` : ""}`.replace(/\s+/g, " ").trim();
+};
+
+/** Ca «-đỏ»: `hamKiem` (đúng phần kiểm của ca dương, nhận hàm dựng môi trường) phải NÉM lỗi khẳng định trên bản đột biến.
+ *  `tuy.chu` (mẫu) ghim chữ của lỗi: đỏ vì chữ khác thì ca đối chứng không đạt. */
 function chungMinhDoi(ten, doi, hamKiem, tuy = {}) {
   const boQua = tuy.chiDarwin && process.platform !== "darwin"
     ? "đột biến thứ tự stat tương đương trên GNU coreutils 9.1 (stat -f <dạng BSD> thoát 1 nên vẫn rơi về -c) — chỉ có ý nghĩa nơi GNU thoát 0 với chữ rác (ZC27), mô phỏng bằng stat giả trên macOS"
@@ -153,6 +195,7 @@ function chungMinhDoi(ten, doi, hamKiem, tuy = {}) {
     let loi = null;
     try { await hamKiem(() => moiTruong(doi, tuy)); } catch (e) { loi = e; }
     assert.equal(loi?.code, "ERR_ASSERTION", loi ? `lệch kiểu khác (${loi.code ?? loi.name}): ${loi.message}` : "bản đột biến vẫn qua — test không bắt được lỗi này");
+    if (tuy.chu) assert.match(chuLoi(loi), tuy.chu, `chữ lỗi lệch mẫu ${tuy.chu}: «${chuLoi(loi)}»`);
   });
 }
 
@@ -261,7 +304,7 @@ const kiemW5 = (moi) => {
   assert.equal(existsSync(mt.khoa), false);
 };
 test("W5 chống chạy chồng: khoá còn giữ bởi tiến trình sống → bỏ lượt, bộ thu không được gọi; khoá sót (pid chết) → nhận lại và chạy", () => { kiemW5(moiTruong); });
-chungMinhDoi("W5", [['kill -0 "$PID_CU" 2>/dev/null; then', "false; then"]], kiemW5);
+chungMinhDoi("W5", [['kill -0 "$PID_CU" 2>/dev/null; then', "false; then"]], kiemW5, { chu: /lượt trước còn chạy → không gọi bộ thu/ });
 // lượt trước vừa lấy khoá (mkdir xong) nhưng chưa ghi pid — dựng bằng tiến trình nền ghi pid sau 0,4 giây
 const moCuaSoKhoa = (moi) => {
   const mt = moi();
@@ -274,7 +317,7 @@ const moCuaSoKhoa = (moi) => {
   assert.match(mt.log(), /bỏ lượt — lượt trước còn chạy/);
 };
 test("W5 cửa sổ khoá: lượt trước vừa lấy khoá, chưa kịp ghi pid → chờ một nhịp rồi đọc lại, không giật khoá", () => { moCuaSoKhoa(moiTruong); });
-chungMinhDoi("W5 cửa sổ khoá", [["{ sleep 1; PID_CU=", "{ PID_CU="]], moCuaSoKhoa);
+chungMinhDoi("W5 cửa sổ khoá", [["{ sleep 1; PID_CU=", "{ PID_CU="]], moCuaSoKhoa, { chu: /không được coi là khoá sót khi lượt trước mới lấy khoá/ });
 const kiemW5Treo = (moi) => {
   const mt = moi();
   mkdirSync(mt.khoa, { recursive: true }); // lượt trước đang giữ khoá
@@ -285,20 +328,26 @@ const kiemW5Treo = (moi) => {
   assert.match(mt.log(), /nghi treo/);
 };
 test("W5 nghi treo: lượt trước còn sống quá hạn TREO_PHUT → không chạy chồng, thoát 3, log ghi rõ", () => { kiemW5Treo(moiTruong); });
-chungMinhDoi("W5 nghi treo", [['[ "$TUOI_PHUT" -ge "$TREO_PHUT" ]', "false"]], kiemW5Treo);
-test("W5 chạy chồng thật: hai wrapper cùng lúc, bộ thu đầu còn treo → wrapper sau bỏ lượt; dừng wrapper đầu bằng TERM → bộ thu nhận tín hiệu, thoát 143, ghi dấu", async () => {
-  const mt = moiTruong();
+chungMinhDoi("W5 nghi treo", [['[ "$TUOI_PHUT" -ge "$TREO_PHUT" ]', "false"]], kiemW5Treo, { chu: /quá hạn thì thoát 3 để launchd thấy/ });
+// `gui` là bước gửi TERM: mặc định chờ cả hai bên gắn bẫy; ca W17-đỏ/W18-đỏ truyền bước chờ cũ để tái hiện trượt
+const GUI_MOI = (mt, p) => mt.guiTERM(p);
+const GUI_CU = (mt, p) => mt.guiTERM(p, { doiSanSang: false });
+const kiemW5ChayChong = async (moi, gui = GUI_MOI) => {
+  const mt = moi();
   const a = mt.mo([], { SHIM_TREO: "1" });
-  await mt.doiGoi(1);
-  const b = mt.chay([]);
-  assert.equal(b.status, 0);
-  assert.equal(mt.soGoi(), 1, "wrapper sau không gọi bộ thu");
-  assert.match(mt.log(), /bỏ lượt — lượt trước còn chạy/);
-  a.kill("SIGTERM");
-  assert.equal(await mt.doi(a), 143);
-  assert.equal(existsSync(mt.mark), true);
-  assert.equal(existsSync(mt.khoa), false);
-});
+  try {
+    await mt.doiGoi(1);
+    const b = mt.chay([]);
+    assert.equal(b.status, 0);
+    assert.equal(mt.soGoi(), 1, "wrapper sau không gọi bộ thu");
+    assert.match(mt.log(), /bỏ lượt — lượt trước còn chạy/);
+    await gui(mt, a);
+    assert.equal(await mt.doi(a), 143);
+    assert.equal(existsSync(mt.mark), true);
+    assert.equal(existsSync(mt.khoa), false);
+  } finally { await mt.donSau(a); }
+};
+test("W5 chạy chồng thật: hai wrapper cùng lúc, bộ thu đầu còn treo → wrapper sau bỏ lượt; dừng wrapper đầu bằng TERM → bộ thu nhận tín hiệu, thoát 143, ghi dấu", async () => { await kiemW5ChayChong(moiTruong); });
 
 // ─── W6 tệp env tầng A ───
 const kiemW6 = (moi, ten = "644") => {
@@ -369,7 +418,7 @@ chungMinhDoi("W7", [['[ ! -x "${ONEHUB_BROWSER_CFT}" ]', "false"]], (moi) => kie
 chungMinhDoi("W7", [['if [ "${S06_TIN_TRONG_NGAY:-}" != "4" ]; then', "if false; then"]], (moi) => kiemW7(moi, { S06_TIN_TRONG_NGAY: "3" }));
 
 // ─── W8 wrapper nhận tín hiệu ───
-const kiemW8 = async (moi) => {
+const kiemW8 = async (moi, gui = GUI_MOI) => {
   const don = [];
   try {
     // (a) bộ thu nhận TERM, flush rồi thoát 130 — wrapper chờ, không KILL
@@ -378,7 +427,7 @@ const kiemW8 = async (moi) => {
     const donA = () => mt.donSau(a);
     don.push(donA);
     await mt.doiGoi(1);
-    a.kill("SIGTERM");
+    await gui(mt, a);
     assert.equal(await mt.doi(a), 130, "tín hiệu phải tới được bộ thu; nó flush xong rồi thoát 130");
     assert.match(mt.log(), /wrapper nhận TERM — chuyển cho bộ thu/);
     assert.doesNotMatch(mt.log(), /KILL/, "bộ thu dừng kịp hạn thì không bị KILL");
@@ -390,8 +439,8 @@ const kiemW8 = async (moi) => {
     const b = mt.mo([], { SHIM_TREO: "2", THU_SO_S06_CHO_THU: "1" });
     don.push(() => mt.donSau(b));
     await mt.doiGoi(1);
+    await gui(mt, b);
     const t0 = Date.now();
-    b.kill("SIGTERM");
     assert.equal(await mt.doi(b, 8000), 137);
     assert.ok(Date.now() - t0 < 6000, "hết hạn phải KILL — wrapper không được treo giữ khoá");
     assert.match(mt.log(), /KILL để nhả khoá/);
@@ -400,8 +449,61 @@ const kiemW8 = async (moi) => {
   } finally { for (const d of don) await d(); }
 };
 test("W8 wrapper nhận TERM → chuyển cho bộ thu rồi chờ nó xong: flush xong thoát 130, ghi dấu; bộ thu lờ TERM thì hết hạn chờ bị KILL (137), vẫn ghi dấu, nhả khoá", async () => { await kiemW8(moiTruong); });
-chungMinhDoi("W8", [['kill -s "$1" "$CON_PID" 2>/dev/null', ":"]], kiemW8);
-chungMinhDoi("W8", [['kill -KILL "$CON_PID" 2>/dev/null', ":"]], kiemW8);
+// mẫu chữ ghim của hai ca đối chứng W8 (probe ghim-chu.sh tráo hai hằng này để chứng phép ghim có răng)
+const CHU_W8_KHONG_CHUYEN = /137 !== 130/;
+const CHU_W8_KHONG_KILL = /quá hạn chờ wrapper thoát · đã nhận tín hiệu/;
+chungMinhDoi("W8", [['kill -s "$1" "$CON_PID" 2>/dev/null', ":"]], kiemW8, { chu: CHU_W8_KHONG_CHUYEN });
+chungMinhDoi("W8", [['kill -KILL "$CON_PID" 2>/dev/null', ":"]], kiemW8, { chu: CHU_W8_KHONG_KILL });
+
+// ─── W17, W18 ép trễ: TERM chỉ đi khi hai bên đã gắn bẫy, máy chậm cũng vậy ───
+// Ba bước gửi TERM: W5 chạy chồng, W8 (a) bộ thu dừng kịp, W8 (b) bộ thu lờ TERM — gọi đúng hai hàm kiểm của W5, W8.
+const chayBaBuoc = async (tuy, gui = GUI_MOI) => {
+  const cac = [];
+  const moi = () => { const mt = moiTruong([], tuy); cac.push(mt); return mt; };
+  await kiemW5ChayChong(moi, gui);
+  await kiemW8(moi, gui);
+  return cac;
+};
+test("W17 ép trễ bộ thu giả: chậm 0,5 giây giữa «đã được gọi» và gắn bẫy → W5 chạy chồng, W8 dừng kịp, W8 lờ TERM đều xanh, cả ba đã thật sự bị chậm", async () => {
+  const cac = await chayBaBuoc({ envThem: { SHIM_TRE: "0.5" } });
+  assert.equal(cac.length, 3, "ba bước gửi TERM");
+  for (const mt of cac) assert.ok(existsSync(`${mt.logGoi}.cham-thu`), "bộ thu giả phải đã bị chậm ở bước này");
+});
+test("W17-đỏ: bước chờ cũ, bộ thu giả đứng trong khe tới khi TERM tới → W8 đỏ «143 !== 130» như CI ngày 21/12", async () => {
+  let loi = null;
+  const cac = [];
+  try {
+    await kiemW8(() => { const mt = moiTruong([], { envThem: { SHIM_TRE: "giu" } }); cac.push(mt); return mt; }, GUI_CU);
+  } catch (e) { loi = e; }
+  assert.equal(loi?.code, "ERR_ASSERTION", loi ? `lệch kiểu khác: ${loi.message}` : "bước chờ cũ vẫn qua — ca không tái hiện được trượt");
+  assert.match(chuLoi(loi), /143 !== 130/);
+  assert.equal(existsSync(`${cac[0].logGoi}.pid`), false, "bộ thu giả chưa gắn bẫy khi TERM tới — lỗi đến từ khe gắn bẫy");
+});
+test("W18 ép trễ script: chậm 0,5 giây giữa khởi bộ thu và gắn bẫy → ba bước đều xanh, cả ba đã thật sự bị chậm", async () => {
+  const cac = await chayBaBuoc({ treScript: "0.5" });
+  assert.equal(cac.length, 3, "ba bước gửi TERM");
+  for (const mt of cac) assert.ok(existsSync(`${mt.logGoi}.cham-script`), "script phải đã bị chậm ở bước này");
+});
+test("W18-đỏ: bước chờ cũ, script đứng trong khe tới khi TERM tới → W5 và W8 đỏ «quá hạn chờ wrapper thoát · chưa nhận tín hiệu»", async () => {
+  const moi = () => moiTruong([], { treScript: "giu" });
+  for (const [ten, kiem] of [["W5", kiemW5ChayChong], ["W8", kiemW8]]) {
+    let loi = null;
+    try { await kiem(moi, GUI_CU); } catch (e) { loi = e; }
+    assert.equal(loi?.code, "ERR_ASSERTION", loi ? `${ten} lệch kiểu khác: ${loi.message}` : `${ten}: bước chờ cũ vẫn qua`);
+    assert.match(chuLoi(loi), /quá hạn chờ wrapper thoát · chưa nhận tín hiệu/, ten);
+  }
+});
+test("W18 mất mốc: hai dòng gắn bẫy của script thiếu, thừa hay đảo thứ tự → dựng môi trường ném lỗi gọi tên mốc", () => {
+  const term = "trap 'chuyen_tin_hieu TERM' TERM\n";
+  const int = "trap 'chuyen_tin_hieu INT' INT\n";
+  for (const [ten, doi] of [
+    ["thiếu dòng INT", [[term + int, term]]],
+    ["thừa một cặp", [[term + int, term + int + term + int]]],
+    ["đảo thứ tự", [[term + int, int + term]]],
+  ]) {
+    assert.throws(() => moiTruong(doi), (e) => e.code !== "ERR_ASSERTION" && /mốc gắn bẫy/.test(e.message), ten);
+  }
+});
 
 // ─── W9 không chứa địa chỉ nguồn ───
 const kiemW9 = (moi) => {
