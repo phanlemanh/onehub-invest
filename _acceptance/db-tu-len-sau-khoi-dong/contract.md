@@ -5,7 +5,7 @@ slug: db-tu-len-sau-khoi-dong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-db-tu-len-sau-khoi-dong-design.md

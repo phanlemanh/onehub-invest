@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8fef49fc73ec09412710d4840f84a0bef3bcf613
-human_signoff:
+verified_commit: 21da760f4b331ce23e985857350b239ceaa91482
+human_signoff: Mạnh 2026-12-22
 ---
 
 # Evidence Report: db-tu-len-sau-khoi-dong
@@ -188,3 +188,7 @@ none — every multi-run eval is uniform
 Round 1: BLOCKED — lệnh dài pipeline_that chạy quá hạn chờ mặc định; E2 chưa đạt ở lượt đó.
 Round 2: BLOCKED — lệnh pipeline_that vẫn chưa xong; review nêu lỗi trong hợp đồng ở AC-3 (hạn giờ) và AC-5 (lượt đếm dòng sau diễn tập).
 Round 3: PASS — E1, E2, E3, E4, E8, E9 đạt, lệnh suite đạt; E7 đề xuất PASS chờ người chốt. E5, E6 không chạy theo hồ sơ (đo lúc áp).
+
+### Re-pin lần 1 — 2026-12-22, do khai vùng tệp cho E9 trước chữ ký, lấy main ed59a0926
+run_id: repin-20261222T063727Z-92778
+sha: 21da760f4b331ce23e985857350b239ceaa91482 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E5, E6 · ngoài làn máy: E7 · diff chạm vật đo ngoài làn máy: E7 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-6 · giữ theo phần đổi từ 8fef49f (paths không giao phần đổi, không chạy lại): E1←r3-l1-1-20261221214711, E2←bk9pdj2f1, E3←minted-db-tu-len-sau-khoi-dong-E3-r3, E4←minted-db-tu-len-sau-khoi-dong-E4-r3, E8←r3-l5-1-20261221214711 · chạy lại theo phần đổi: E9 (lệnh trùng một suite chung — suite luôn chạy)
