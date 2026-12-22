@@ -1,6 +1,9 @@
 // node --test scripts/job-step-thoi-luong.test.mjs
 // job-step-ghi-thoi-luong: mỗi bước của job nạp in một dòng ghim ra stderr kèm giây treo —
-//   JOB STEP [<job>] bước <nhãn> mã <n> giây <s> nhanh <c>
+//   JOB STEP [<job>] bước <nhãn> mã <n> giây <s> nhanh <c>[ luc <ISO UTC>]
+// ZC29 (claudedp-0512-13): trường `luc` (giờ đồng hồ ISO UTC) ở CUỐI dòng ghim — trường
+// thêm ở cuối nên bộ đọc substring cũ (startsWith "JOB STEP ", tách cột theo vị trí
+// giữa, regex không neo đáy) đọc được cả dòng mới lẫn dòng cũ trong log đã có.
 // Vòng KHÔNG mở và KHÔNG ghi tệp nào: hai plist của job nạp đã đổ cả stdout lẫn stderr vào log
 // riêng của từng lượt (s03-nap-15phut.log, zalo-import.log), nên dòng ghim đã nằm sẵn trong một
 // tệp đọc được.
@@ -64,14 +67,14 @@ function chayThan(root, than, opts) {
 
 const dongGhim = (err) => err.split("\n").filter((l) => /^JOB STEP /.test(l));
 const dongHong = (err) => err.split("\n").filter((l) => /^JOB FAIL /.test(l));
-const KHUON = /^JOB STEP \[[^\]]+\] bước \S+ mã \d+ giây \d+ nhanh [01]$/;
+const KHUON = /^JOB STEP \[[^\]]+\] bước \S+ mã \d+ giây \d+ nhanh [01]( luc \S+)?$/;
 
 function buoc(err, nhan) {
   const d = dongGhim(err).find((l) => l.includes(` bước ${nhan} `));
   assert.ok(d, `không có dòng ghim cho bước ${nhan}:\n${err}`);
-  const m = /mã (\d+) giây (\d+) nhanh ([01])$/.exec(d);
+  const m = /mã (\d+) giây (\d+) nhanh ([01])( luc (\S+))?$/.exec(d);
   assert.ok(m, `dòng ghim sai khuôn: ${d}`);
-  return { dong: d, ma: Number(m[1]), giay: Number(m[2]), nhanh: Number(m[3]) };
+  return { dong: d, ma: Number(m[1]), giay: Number(m[2]), nhanh: Number(m[3]), luc: m[5] ?? null };
 }
 
 /** Ảnh chụp cây: đường → "cỡ:mtimeMs", duyệt đệ quy. */
@@ -106,12 +109,48 @@ test("JST-AC-1 bước mã 0: đúng một dòng ghim, không JOB FAIL, stdout k
   assert.equal(r.status, 0);
   const g = dongGhim(r.stderr);
   assert.equal(g.length, 1, `phải đúng một dòng ghim, có ${g.length}:\n${r.stderr}`);
-  assert.match(g[0], /^JOB STEP \[jst-thu\] bước xanh mã 0 giây \d+ nhanh [01]$/);
+  assert.match(g[0], /^JOB STEP \[jst-thu\] bước xanh mã 0 giây \d+ nhanh [01]( luc \S+)?$/);
   assert.equal(dongHong(r.stderr).length, 0, "bước xanh không được có dòng JOB FAIL");
 
   // stdout phải bằng ĐÚNG BYTE đầu ra của chính lệnh ấy khi chạy không qua job_step
   const truc = spawnSync("/bin/echo", ["xin-chao"], { encoding: "utf8" });
   assert.equal(r.stdout, truc.stdout);
+});
+
+// ---------------------------------------------------------------- ZC29-GIO --
+test("ZC29-GIO-1 dòng ghim có luc ISO UTC ở cuối dòng", () => {
+  const root = cayLib();
+  const r = chayThan(root, `job_step jst-thu xanh /bin/echo xin-chao`);
+
+  const d = buoc(r.stderr, "xanh");
+  assert.match(d.dong, / luc \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, `thiếu luc ISO UTC ở cuối: ${d.dong}`);
+  const t = Date.parse(d.luc);
+  assert.ok(!Number.isNaN(t), `luc không parse được thành giờ: ${d.luc}`);
+  assert.ok(Math.abs(t - Date.now()) < 120_000, `luc lệch đồng hồ máy quá 2 phút: ${d.luc}`);
+});
+
+test("ZC29-GIO-2 bộ đọc substring cũ vẫn đọc đúng dòng mới có luc", () => {
+  const root = cayLib();
+  const r = chayThan(root, `job_step jst-thu xanh /bin/echo xin-chao`);
+
+  const d = buoc(r.stderr, "xanh");
+  // bộ đọc cũ (job-exit.test.mjs, canh-bao-day.test.mjs): dòng bắt đầu bằng "JOB STEP ",
+  // tách mã/giây/nhanh bằng regex KHÔNG neo đáy — trường thêm ở cuối không làm vỡ.
+  assert.ok(d.dong.startsWith("JOB STEP "));
+  const m = /mã (\d+) giây (\d+) nhanh ([01])/.exec(d.dong);
+  assert.ok(m, `bộ đọc cũ không đọc được dòng mới: ${d.dong}`);
+  assert.equal(Number(m[1]), d.ma);
+  assert.equal(Number(m[2]), d.giay);
+  assert.equal(Number(m[3]), d.nhanh);
+});
+
+test("ZC29-GIO-3 dòng ghim cũ không luc vẫn qua khuôn và bộ đọc", () => {
+  // dòng trong log đã có (trước ZC29) — phải đọc được như cũ, không đòi luc.
+  const dongCu = "JOB STEP [zalo-import-daily] bước transform-zalo mã 0 giây 127 nhanh 1";
+  assert.match(dongCu, KHUON);
+  const m = /mã (\d+) giây (\d+) nhanh ([01])( luc (\S+))?$/.exec(dongCu);
+  assert.ok(m, `dòng cũ sai khuôn: ${dongCu}`);
+  assert.equal(m[5], undefined, "dòng cũ không được có luc");
 });
 
 // ---------------------------------------------------------------- JST-AC-2 --
@@ -317,7 +356,7 @@ test("chiều đỏ: bản đột biến làm đúng ca tương ứng đỏ", ()
       ].join("\n")).status === 4,
     ],
     "JST-AC-5 dòng ghim thiếu cột nhanh": [
-      (s) => s.replace(/ nhanh \$nhanh"/, '"'),
+      (s) => s.replace(/ nhanh \$nhanh/, ""),
       (root) => !KHUON.test(dongGhim(chayThan(root, `job_step jst-thu a /usr/bin/true`).stderr)[0]),
     ],
     "JST-AC-5 cột nhanh không theo đúng chuỗi 1": [
@@ -351,6 +390,13 @@ test("chiều đỏ: bản đột biến làm đúng ca tương ứng đỏ", ()
           env: { PATH: `${bin}:/usr/bin:/bin`, DEM: path.join(bin, ".dem") },
         });
         return / giây -\d+ /.test(r.stderr);
+      },
+    ],
+    "ZC29 mất luc cuối dòng ghim": [
+      (s) => s.replace(" luc $(date -u +%Y-%m-%dT%H:%M:%SZ)", ""),
+      (root) => {
+        const g = dongGhim(chayThan(root, `job_step jst-thu a /usr/bin/true`).stderr);
+        return g.length > 0 && !g.every((l) => / luc \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(l));
       },
     ],
   };
@@ -737,7 +783,7 @@ test("JST-AC-9 hai lượt: dãy lời gọi và mã thoát bằng bản origin/
     assert.ok(r.goi.length > 0, `[${ten}] bản đối chứng phải gọi ít nhất một bước`);
 
     // tín hiệu thứ hai, CHỈ có ở bản sau vòng: cột nhanh trên dòng ghim
-    const cot = dongGhim(r.err).map((l) => Number(/ nhanh ([01])$/.exec(l)[1]));
+    const cot = dongGhim(r.err).map((l) => Number(/ nhanh ([01])(?: luc \S+)?$/.exec(l)[1]));
     assert.deepEqual([...new Set(cot)], [nhanh], `[${ten}] mọi dòng ghim phải mang nhanh ${nhanh}`);
     // truoc-lan-claude chỉ có ở bản sau vòng nên nằm NGOÀI phép so đối chứng ở trên
     assert.ok(dongGhim(r.err).some((l) => l.includes(" bước truoc-lan-claude ")));
@@ -779,7 +825,7 @@ test("chiều đỏ tệp bọc: bản đột biến làm đúng ca tương ứn
       }],
     ["JST-AC-9 cột nhanh sai ở lượt 00:00",
       (s) => s.replace(/^export S03_LUOT_NHANH="\$LUOT_NHANH"$/m, 'export S03_LUOT_NHANH=1'),
-      (root) => dongGhim(chayBoc(root, []).err).some((l) => / nhanh 1$/.test(l))],
+      (root) => dongGhim(chayBoc(root, []).err).some((l) => / nhanh 1( luc \S+)?$/.test(l))],
   ];
 
   for (const [ten, doi, doDo] of o) {
