@@ -269,7 +269,8 @@ const laGia = (v: unknown): v is string => typeof v === "string" && /^[\d.,\s]+\
 
 /** Giá ở phản hồi khối đặt phòng (StaysPdpBookItQuery): data.node.pdpPresentation.bookIt.structuredDisplayPrice.
  *  Từ 13/12/2026 khối này là nơi duy nhất trên trang còn mang giá (đo 21/12/2026, claudedp-2112-25); displayPriceStyle
- *  TOTAL_ONLY nghĩa là đây là giá tổng cho cửa sổ ngày, giá mỗi đêm nằm ở explanationData. */
+ *  TOTAL_ONLY nghĩa là đây là giá tổng cho cửa sổ ngày; giá mỗi đêm do pipeline chia theo số đêm ở qualifier, không
+ *  lấy đơn giá in sẵn ở explanationData. */
 const giaTuKhoiDatPhong = (bookIt: unknown): string | null => {
   const sdp = (bookIt as any)?.data?.node?.pdpPresentation?.bookIt?.structuredDisplayPrice;
   const line = sdp?.primaryLine;
