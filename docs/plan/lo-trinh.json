@@ -8904,6 +8904,28 @@
       "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
+      "ma": "HT80",
+      "slug": "bam-tung-dong-bang-lon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT80"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Test so trọn bảng lớn trên bản chép DB máy thu băm từng dòng rồi mới gộp, nên không đỏ khi chữ của bảng vượt 1 GB",
+      "bat_khi": "Trên bản chép DB máy thu mới, ca AC-5 của agent/tests/cham-bong-bo-sung-tin.test.ts xanh dù field_assertions dài hơn 1 GB chữ; đổi một ô của một dòng thì phép so vẫn đỏ",
+      "vi_sao": "Lượt chấm HT79 ngày 22/12 đỏ một ca agent không do HT79: chữ của field_assertions vượt 1 GB, quá mức một chuỗi Postgres chứa được. Mọi hàng chạy bộ agent trên bản chép mới đều đỏ theo. GS cấp mã 22/12.",
+      "vung": [
+        "agent/tests/cham-bong-bo-sung-tin.test.ts",
+        "agent/tests/nhan-bac-s03-db.itest.ts",
+        "pipeline/tests/the-dia-chi-nhom.itest.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Chỉ đổi cách băm trong test. Dưới mục tiêu cỡ: chặn lượt chấm của hàng khác nên đi riêng."
+    },
+    {
       "ma": "HT75",
       "slug": "ca-thu-s06-khong-truot-thoi-diem",
       "dot": "nen-ba-tang-1512",
