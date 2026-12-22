@@ -8913,7 +8913,7 @@
       ],
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 6,
+      "tieu_chi": 7,
       "dung_tren": [],
       "cau_giao": "Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0",
       "bat_khi": "Tệp chép CI trùng byte thẻ v3.11.0; lưới trước-gộp bản cũ và bản mới in cùng kết quả trên cùng một cây; không hồ sơ nào của nhánh đang mở phải ghim lại vì bản nâng",
