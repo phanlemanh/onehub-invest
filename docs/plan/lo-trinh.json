@@ -8970,6 +8970,27 @@
       "ghi_chu": "Hàng nền, miễn số trên màn. Mở sau ZC29 (GS phán 21/12)."
     },
     {
+      "ma": "HT72",
+      "slug": "pipeline-that-chia-phan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Bộ test pipeline_that trên máy phát triển chạy nhiều phần cùng lúc, mỗi phần một DB lượt riêng, đủ đúng tập ca của ci-bo-qua.json; một ca đỏ thì cả lượt đỏ và nêu tên ca",
+      "bat_khi": "Trên M5 khi khe khác cũng đang chạy: một lượt pipeline_that đủ ca, xanh, dưới 45 phút (trung vị 13 lượt ngày 21/12 là 96 phút); hợp các phần bằng danh sách, không trùng, không sót; không DB lượt nào còn sau lượt; Mac mini vẫn chạy một phần như trước; lệnh trong _acceptance/config.yaml không đổi",
+      "vi_sao": "Chín ca chiếm 99,7% giờ của lượt 96 phút, chạy nối tiếp vì chung một DB và một khoá. Thay cách của HT71 (dùng lại kết quả lượt trước qua suite_paths): đo 26/11–21/12 cách ấy chỉ cứu 4 lượt trong 26 ngày. GS cấp mã và giao 21/12; hàng nền, miễn số trên màn, không gắn mốc.",
+      "vung": [
+        "pipeline/chay-that.mjs",
+        "db/db-thu.sh",
+        "scripts/pipeline-that.test.mjs",
+        "pipeline/scripts/test-posts.test.mjs",
+        "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs"
+      ]
+    },
+    {
       "ma": "ZC29",
       "slug": "job-step-gio-dong-ho",
       "dot": "tin-tuc-thoi-2411",
