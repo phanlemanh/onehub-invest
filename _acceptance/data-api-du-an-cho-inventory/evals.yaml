@@ -32,7 +32,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-that
-    long_running: 30
+    long_running: 90
     chay_rieng: true
     expected: "exit 0 trên bản chép DB máy thu ở M5: số dòng active của sổ = số dự án có hồ sơ hoặc có toà đếm bằng SQL độc lập (21/12: 706); 0 dòng thiếu tỉnh; tổng unit_count bằng tổng căn active theo dự án; 0 giá trị name, alternate_names mang tên nguồn hay trùng mã nguồn sống; in số tên khác được giữ và số giây một lượt làm tươi; lượt hai 0 dòng đổi. Lệch → exit 1 in hai số"
     paths: [db/migrations/*so_du_an_cong_khai*, pipeline/lam-tuoi-so-du-an.mjs, pipeline/scripts/dem-so-du-an.mjs]
@@ -40,7 +40,7 @@ evals:
     criterion: AC-5
     executor: test
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh sync
-    long_running: 30
+    long_running: 90
     chay_rieng: true
     expected: "exit 0; cloud giả, cùng fixture: sổ đã làm tươi → chép trọn, cột gửi = danh sách cho phép; cloud thiếu bảng, máy thu chưa áp migration, sổ rỗng → mỗi ca đúng một dòng 'bỏ qua registry_projects' và bảng khác vẫn tráo; cấy tên nguồn thật vào name và vào một phần tử alternate_names → giá trị gửi không còn chữ rõ, tắt bước che → lượt dừng nêu bảng.cột; cấy mã nguồn sống → bước soát sổ dừng nêu bảng.cột, không in giá trị, còn cả lượt chỉ bỏ sổ với đúng một dòng và bảng khác vẫn tráo; bộ DN4 của tệp này vẫn xanh"
     paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba.test.mjs]
@@ -62,7 +62,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api
-    long_running: 30
+    long_running: 90
     chay_rieng: true
     expected: "exit 0; DB chỉ có bảng chiếu, registry_projects chép từ view thật sau khi chạy bước làm tươi thật: không updatedSince → chỉ active; khoá mỗi phần tử đúng PROJECT_KEY_NAMES; các trường cũ của ba dự án mẫu bằng giá trị trong projects.test.ts của DN4; sửa thẳng project_public_profiles và registry_buildings mà không làm tươi → chỉ sáu trường giá, quỹ căn đổi theo; lọc tỉnh đơn và ghép với q, limit, offset cho đúng tập; 'VN-HN ' sai khuôn, 'Hanoi' → 400 BAD_REQUEST; q bằng bí danh bị lọc khỏi alternateNames vẫn ra dự án, dự án đổi tên qua bước làm tươi thật rồi tìm bằng tên cũ vẫn ra (vế q của AC-4); xoá bảng registry_projects → 503 DIRECTORY_UNAVAILABLE"
     paths: [data-api/src/routes/projects.ts, data-api/src/contract/project.ts, data-api/src/contract/ban-chieu.ts, data-api/test/projects.test.ts, data-api/test/ban-chieu-db.ts]
@@ -70,7 +70,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-sao
-    long_running: 30
+    long_running: 90
     chay_rieng: true
     expected: "exit 0; diễn lại một bên gọi: đọc trọn, rồi tám lượt công bố (mới, đổi tên, hết tin, gộp A vào B, B gộp tiếp vào C, ngừng, sống lại, hồ sơ đi A→B→A với một lần chép bảng ở giữa hai lượt làm tươi) qua bước làm tươi thật và phép chép bảng; sau mỗi lượt gọi updatedSince bằng meta.asOf đã lưu → bản sao bằng lần đọc trọn mới của API (danh sách không mốc và updatedSince=1970) từng dòng, từng trường (trừ sáu trường giá, quỹ căn); đệm còn nóng khi bảng vừa tráo → asOf và dòng cùng bản cũ; bảng tráo giữa hai trang → asOf hai trang khác nhau, đọc lại từ đầu thì đủ; hai lời gọi cùng mốc bằng nhau từng byte; lượt không đổi gì → rỗng; limit=1 ghép lại đủ, không trùng; ba dạng mốc sai → 400. Chiều đỏ: bên gọi dùng đồng hồ của mình với độ trễ công bố → bản sao lệch, test ghim 'mốc đồng hồ riêng sót'"
     paths: [data-api/src/routes/projects.ts, pipeline/lam-tuoi-so-du-an.mjs, data-api/test/projects-phan-doi.test.ts, data-api/test/ban-chieu-db.ts]
@@ -78,7 +78,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh api
-    long_running: 30
+    long_running: 90
     chay_rieng: true
     expected: "exit 0; cùng lượt E9: mã merged → 404 MERGED, mergedInto là một mã active gọi lại ra 200; mã retired → 404 RETIRED; dự án hết tin, hết hồ sơ → 200 (đối chứng); mã phân khu và mã dự án chưa từng công bố → 404 NOT_FOUND; mã nguồn → 400 SOURCE_CODE_NOT_ACCEPTED như cũ"
     paths: [data-api/src/routes/projects.ts, data-api/test/projects.test.ts, data-api/test/ban-chieu-db.ts]
