@@ -4,7 +4,8 @@
 #   bash db/db-thu.sh oneinvest_suite_ht76 --chay bash _acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh ap|doc|lui
 # ap  — E5: kiểm trước, lệnh áp (khối 1), kiểm sau so mục 2; cột khác của căn, số đêm, tập đêm trống không đổi.
 # doc — E6: đọc giá qua hàm thật của app và route /v1/listings của data-api trước và sau lệnh áp.
-# lui — E7: sao lưu (khối 3) → áp (khối 1) → kiểm sau → lùi (khối 4); năm bảng về đúng như trước, so bằng băm.
+# lui — E7: sao lưu (khối 3) → áp (khối 1) → kiểm sau (khối 5) → lùi (khối 4); năm bảng về đúng như trước, so bằng băm. Mỗi lý do dừng
+#       của lệnh áp (bước SQL hỏng, CẢNH BÁO, sáu ô số lệch) và lệnh lùi hỏng giữa chừng có một ca đỏ: thoát khác 0, năm bảng không đổi.
 set -euo pipefail
 CHE_DO=${1:?dùng: do-tren-ban-chep.sh ap|doc|lui}
 GOC=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -13,7 +14,7 @@ AP=$HS/ap-may-thu/ap.md
 DO=$HS/do/do-gia-mot-dem.mjs
 : "${DATABASE_URL:?chạy dưới bash db/db-thu.sh oneinvest_suite_ht76 --chay …}"
 DB=${DATABASE_URL##*/}; DB=${DB%%\?*}
-case $DB in oneinvest|oneinvest_may_thu|"") echo "từ chối: DB «$DB» không phải DB của lượt" >&2; exit 2;; esac
+[[ $DB =~ ^oneinvest_suite_[a-z0-9_]+$ ]] || { echo "từ chối: DB «$DB» không phải DB của lượt (oneinvest_suite_*)" >&2; exit 2; }
 TAM=$(mktemp -d); trap 'rm -rf "$TAM"' EXIT
 export PG_TU=$GOC/pipeline/package.json
 # node_modules gitignored: mượn của checkout chính khi worktree chưa có
@@ -87,28 +88,56 @@ doc)
 lui)
   chuan_hoa_chi_so   # ba bảng chỉ số của bản chép có thể cũ hơn giá đêm: tính lại một lần để «trước» là trạng thái nhất quán
   for t in $NAM; do bam "$t" > "$TAM/h0-$t"; done
-  # chiều đỏ: bước cuối (410) hỏng giữa chừng → lệnh áp phải thoát khác 0 và cả năm bảng y như trước, không để số dở cho lượt đẩy cloud
+  y_nguyen() { local t; for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/$1-$t")" ] || { echo "GHI DO DANG: $2 mà bảng $t đã đổi" >&2; exit 1; }; done; }
+  # phai_do <ca> <mẫu grep phải có> <mốc băm h0|h1> — chạy lệnh ở stdin: phải thoát khác 0, vì đúng lý do ấy, và năm bảng y như mốc
+  phai_do() {
+    if chay_khoi > "$TAM/do.log" 2>&1; then echo "HONG MA THOAT 0: $1 mà lệnh vẫn báo xong" >&2; exit 1; fi
+    grep -q "$2" "$TAM/do.log" || { cat "$TAM/do.log" >&2; echo "lệnh đỏ mà không vì $1" >&2; exit 1; }
+    y_nguyen "$3" "$1"; echo "chiều đỏ: $1 → thoát khác 0, 5/5 bảng không đổi"
+  }
+  AP_LENH="node '$HS/ap-may-thu/ap-mot-giao-dich.mjs'"
+  # 1. bước SQL cuối (410) hỏng giữa chừng
   Q "ALTER TABLE listing_stats ADD CONSTRAINT ht76_hong CHECK (false) NOT VALID" > /dev/null
-  if khoi 1 | chay_khoi > "$TAM/hong.log" 2>&1; then echo "AP HONG MA THOAT 0: 410 hỏng mà lệnh áp vẫn báo xong" >&2; exit 1; fi
-  grep -q ht76_hong "$TAM/hong.log" || { cat "$TAM/hong.log" >&2; echo "lệnh áp đỏ mà không vì bước 410 cấy hỏng" >&2; exit 1; }
+  khoi 1 | phai_do "410 hỏng giữa chừng" ht76_hong h0
   Q "ALTER TABLE listing_stats DROP CONSTRAINT ht76_hong" > /dev/null
-  for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ] || { echo "AP DO DANG: 410 hỏng mà bảng $t đã đổi" >&2; exit 1; }; done
-  echo "chiều đỏ: 410 hỏng giữa chừng → lệnh áp thoát khác 0, 5/5 bảng y như trước"
-  # chiều đỏ: ADR Hà Nội ở mục 2 lệch một đồng → lệnh áp phải lùi hết
-  node -e 'const fs=require("fs");const s=fs.readFileSync(process.argv[1],"utf8");const r=s.replace(/^(\| ADR trước → sau \| [\d.]+ → )([\d.]+)/m,(_,a,b)=>a+(Number(b.replace(/\./g,""))+1));if(r===s)process.exit(2);fs.writeFileSync(process.argv[2],r)' "$AP" "$TAM/ap-lech.md"
-  if node "$HS/ap-may-thu/ap-mot-giao-dich.mjs" --so-ap "$TAM/ap-lech.md" > "$TAM/lech.log" 2>&1; then echo "AP LECH SO MA THOAT 0: mục 2 lệch một đồng mà lệnh áp vẫn ghi" >&2; exit 1; fi
-  grep -q "LECH SO CHAY THU: adr vn-hanoi" "$TAM/lech.log" || { cat "$TAM/lech.log" >&2; echo "lệnh áp đỏ mà không vì số lệch" >&2; exit 1; }
-  for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ] || { echo "AP DO DANG: số lệch mà bảng $t đã đổi" >&2; exit 1; }; done
-  echo "chiều đỏ: mục 2 lệch một đồng → lệnh áp thoát khác 0, 5/5 bảng y như trước"
-  { khoi 3; khoi 1; echo "node '$DO' --kiem-sau"; echo "echo \"\$B\" > '$TAM/B'"; } | chay_khoi
+  # 2. CẢNH BÁO: một căn đang có giá mà bản thu mang nhãn lạ «cho 2 tuần»
+  Q "DROP TABLE IF EXISTS ht76_tho; CREATE TABLE ht76_tho AS SELECT s.snapshot_id, s.listing_id, s.payload FROM stg_abnb_listings s
+      WHERE s.listing_id = (SELECT s2.listing_id FROM stg_abnb_listings s2 JOIN listings l ON l.id = 'abnb_' || s2.listing_id
+        WHERE s2.snapshot_id LIKE 'hanoi\_\_%' AND l.price_listed IS NOT NULL AND s2.payload::text LIKE '%cho 2 đêm%'
+          AND s2.snapshot_id = (SELECT max(m.snapshot_id) FROM stg_abnb_listings m WHERE m.listing_id = s2.listing_id AND m.snapshot_id LIKE 'hanoi\_\_%')
+        ORDER BY 1 LIMIT 1);
+     UPDATE stg_abnb_listings s SET payload = replace(s.payload::text, 'cho 2 đêm', 'cho 2 tuần')::jsonb FROM ht76_tho t WHERE t.snapshot_id = s.snapshot_id AND t.listing_id = s.listing_id" > /dev/null
+  khoi 1 | phai_do "một căn có nhãn lạ (CẢNH BÁO)" "DỪNG: có CẢNH BÁO" h0
+  grep -q "cho 2 tuần" "$TAM/do.log" || { cat "$TAM/do.log" >&2; echo "CẢNH BÁO không nêu nhãn đã cấy" >&2; exit 1; }
+  Q "UPDATE stg_abnb_listings s SET payload = t.payload FROM ht76_tho t WHERE t.snapshot_id = s.snapshot_id AND t.listing_id = s.listing_id" > /dev/null
+  # 3. số mục 2 lệch một đồng: cả sáu ô một lượt (phép so phải gọi tên đủ sáu), rồi chỉ ô cuối (một ô lệch cũng đủ dừng)
+  lech() { node -e '
+    const fs = require("fs"), [vao, ra, chi] = process.argv.slice(1); let n = 0;
+    const r = fs.readFileSync(vao, "utf8").split("\n").map((d) => !/^\| (ADR|RevPAR) trước → sau \|/.test(d) ? d
+      : d.replace(/→ ([\d.]+)(?= \|)/g, (g, x) => (++n, chi === "het" || n === Number(chi) ? "→ " + (Number(x.replace(/\./g, "")) + 1) : g))).join("\n");
+    if (n !== 6) { console.error(`mục 2 có ${n} ô số, cần 6`); process.exit(2); }
+    fs.writeFileSync(ra, r)' "$AP" "$TAM/ap-lech.md" "$1"; }
+  lech het; echo "$AP_LENH --so-ap '$TAM/ap-lech.md'" | phai_do "sáu ô số mục 2 lệch một đồng" "LECH SO CHAY THU" h0
+  for tt in vn-hanoi vn-hcmc vn-hai-phong; do for k in adr revpar; do
+    grep -q "LECH SO CHAY THU: $k $tt " "$TAM/do.log" || { echo "SOT O SO: lệnh áp không so $k $tt với mục 2" >&2; exit 1; }
+  done; done
+  lech 6; echo "$AP_LENH --so-ap '$TAM/ap-lech.md'" | phai_do "chỉ ô RevPAR Hải Phòng lệch một đồng" "LECH SO CHAY THU: revpar vn-hai-phong" h0
+  # đường xanh: từng khối của ap.md chạy ở một shell riêng, không bơm biến — khối nào thiếu biến thì đỏ ở đây
+  khoi 3 | chay_khoi > "$TAM/k3"; cat "$TAM/k3"; grep -q "SAO LƯU ĐỦ" "$TAM/k3"
+  khoi 1 | chay_khoi
+  khoi 5 > "$TAM/k5"; grep -q -- '--kiem-sau --so-ap' "$TAM/k5" || { echo "khối 5 của ap.md không còn lệnh kiểm sau kèm --so-ap" >&2; exit 2; }
+  grep -v '^tail ' "$TAM/k5" | chay_khoi   # bỏ dòng xem nhật ký đồng bộ: bản chép không có lượt đẩy cloud
   for t in $NAM; do [ "$(bam "$t")" != "$(cat "$TAM/h0-$t")" ] || { echo "bảng $t không đổi sau áp — so hai trạng thái giống nhau" >&2; exit 1; }; done
-  B=$(cat "$TAM/B")
-  dau_lui() { echo "B='$B'"; khoi 1 | grep '^P()'; echo "cd '$GOC/pipeline'"; }
+  for t in $NAM; do bam "$t" > "$TAM/h1-$t"; done
+  # 4. lệnh lùi hỏng giữa chừng: năm bảng y như ngay sau áp
+  Q "ALTER TABLE listing_stats ADD CONSTRAINT ht76_hong CHECK (false) NOT VALID" > /dev/null
+  khoi 4 | phai_do "lệnh lùi hỏng giữa chừng" ht76_hong h1
+  Q "ALTER TABLE listing_stats DROP CONSTRAINT ht76_hong" > /dev/null
   # chiều đỏ: lùi thiếu câu giá đêm thì giá đêm không về như trước
-  { dau_lui; khoi 4 | grep -v '^UPDATE nights'; } | chay_khoi
+  khoi 4 | grep -v '^UPDATE nights' | chay_khoi
   [ "$(bam dem)" != "$(cat "$TAM/h0-dem")" ] || { echo "LUI THIEU GIA DEM: thước không bắt được lùi thiếu bước giá đêm" >&2; exit 1; }
   echo "chiều đỏ: lùi thiếu câu giá đêm → giá đêm khác trước áp (LUI THIEU GIA DEM bắt được)"
-  { dau_lui; khoi 4; } | chay_khoi
+  khoi 4 | chay_khoi
   n=0; for t in $NAM; do if [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ]; then n=$((n + 1)); else echo "bảng $t sau lùi khác trước áp" >&2; fi; done
   echo "E7 lùi: $n/5 bảng về đúng như trước áp"
   [ "$n" = 5 ]

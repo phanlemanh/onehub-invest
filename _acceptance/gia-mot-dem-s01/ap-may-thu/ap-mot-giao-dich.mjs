@@ -1,6 +1,7 @@
 // ap-mot-giao-dich.mjs — HT76: áp trọn trong MỘT giao dịch: giá căn S01 → giá đêm (dat-lai-gia-dem.sql) → 300, 400, 410 → so ADR,
-// RevPAR ba thị trường với mục 2 của ap.md → COMMIT. Bước nào lỗi hay số lệch thì lùi hết, thoát 1: lượt đẩy cloud đọc DB trong một
-// lần chụp, nên không bao giờ thấy số dở.
+// RevPAR ba thị trường với mục 2 của ap.md → COMMIT. Bước nào lỗi hay số lệch thì lùi hết, thoát 1.
+// 300, 400, 410 dùng TRUNCATE: lượt đẩy cloud chụp DB ngay trước COMMIT rồi đọc ba bảng chỉ số sau đó sẽ thấy bảng RỖNG. Lớp chặn ca ấy
+// là chốt tụt của sync-cloud (shrinkVerdict), không phải lần chụp — đừng nới chốt ấy vì tin rằng lượt đẩy luôn thấy số trọn.
 // Giá căn lấy từ bản thu cuối bằng chính hàm giá của transform (pipeline/lib/s01-gia.mjs). Chỉ ghi `listing_records.price_listed`
 // của căn đã có trong view `listings`: không tạo căn, không đổi cột khác. Chạy ba transform thay cho bước này thì tạo thêm căn TP.HCM có bản thu mà chưa từng qua transform (đo 22/12: 34 căn) —
 // ngoài phạm vi của hàng.

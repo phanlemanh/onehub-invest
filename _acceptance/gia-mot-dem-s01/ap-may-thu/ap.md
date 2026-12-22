@@ -11,6 +11,9 @@ rõ cả hai: DB máy thu và cloud.
 - Có lời áp của Mạnh cho DB máy thu và cloud TRƯỚC khi gộp PR. Gộp mà chưa có lời thì lượt tuần tự đổi một phần số.
 - PR HT76 đã vào `main`, checkout chính đã kéo. Chạy dưới khoá `s4` của máy thu; giám sát chạy.
 - Không trùng lượt tuần S01 (Chủ nhật 19:30 giờ VN) và các job đêm.
+- PR BT5 vào `main` trước PR HT76: HT76 đổi `pipeline/test-nua.json`, vào trước thì làm cũ bằng chứng của BT5.
+- **Áp HT76 trước khi bật sáu bảng danh bạ Người lên cloud (NG5).** Bật trước thì lượt đẩy cloud dài thêm (ước 975 giây, dài nhất 1.346 trên trần
+  1.500 giây) và phải đo lại thời lượng trước khi áp HT76.
 - Áp trong cùng ngày gộp. Để quá 19:30 Chủ nhật 27/12 thì lượt tuần tự đổi giá thẻ căn Hà Nội, còn ADR và TP.HCM giữ số cũ.
 
 ## 1. Lệnh áp
@@ -29,8 +32,8 @@ thị trường với mục 2 → ghi. Xong thì in `ĐÃ ÁP TRỌN`.
 nhận gì. Báo giám sát, không chạy tiếp tay. Riêng 450 chạy sau khi đã ghi: 450 hỏng thì giá và chỉ số vẫn đúng, chỉ chạy lại dòng 450.
 
 **Bắt đầu ngay sau dòng `sync xong` của `pipeline/logs/cloud-sync.log`.** Lượt đẩy cloud kế mở sau khoảng 18 phút (đo 22/12), đủ để áp và chạy mục 5
-trước khi số mới rời máy. Không cần tạm dừng tác vụ đẩy cloud: nó đọc DB trong một lần chụp nên chỉ thấy trọn số cũ hoặc trọn số mới. Lượt đẩy lỡ chụp ngay trước
-lúc áp mà đọc ba bảng chỉ số sau lúc áp thì thấy bảng rỗng; chốt chặn tụt dừng lượt ấy, lượt sau gửi đủ.
+trước khi số mới rời máy. Không cần tạm dừng tác vụ đẩy cloud: lượt mở sau khi áp thấy trọn số mới. Chỉ lượt đẩy đã chụp DB ngay trước
+lúc áp rồi mới đọc ba bảng chỉ số là thấy bảng rỗng; chốt chặn tụt dừng lượt ấy, lượt sau gửi đủ.
 
 Ba bảng chỉ số bị khoá khoảng **1,2 giây** (đo 22/12 trên bản chép ở Mac mini), nên trang Ops và cổng chạy trên máy thu chỉ chờ chừng ấy. Đang có lượt
 đẩy cloud đọc ba bảng ấy thì lệnh áp chờ tối đa hai phút rồi lùi; chạy lại sau.
@@ -70,9 +73,12 @@ Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai
 
 Cần lời Mạnh lúc lùi, vì cloud cũng đổi theo. **Hoàn PR trên `main` trước**, xong trước 19:30 Chủ nhật; còn mã mới trên `main` thì lượt tuần kế
 đổi lại giá Hà Nội. Rồi nạp hai tệp vào bảng tạm, đặt lại giá và tính lại 300, 400, 410, cũng trong một giao dịch. Mục này chỉ dùng khi đã
-in `ĐÃ ÁP TRỌN` mà phải quay về; chạy ở cùng cửa sổ với mục 1 và 3 (dùng `$B` và `P`):
+in `ĐÃ ÁP TRỌN` mà phải quay về. Chạy được ở cửa sổ mới: lệnh tự lấy bản sao lưu mới nhất và in tên; tên phải trùng dòng `SAO LƯU ĐỦ`:
 
 ```bash
+cd ~/dev/onehub-invest/pipeline
+P(){ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -q; }
+B=$(ls -t ~/onehub-backups/db/truoc-ht76-*-can.tsv | head -1); B=${B%-can.tsv}; echo "lùi từ: $B"
 docker cp $B-can.tsv one-invest-db:/tmp/ht76-can.tsv && docker cp $B-dem.tsv one-invest-db:/tmp/ht76-dem.tsv && {
 cat <<'SQL'
 BEGIN;
@@ -93,6 +99,7 @@ Không thấy dòng `ĐÃ LÙI TRỌN` thì lệnh lùi chưa ghi gì; báo, kh�
 
 ```bash
 cd ~/dev/onehub-invest
+export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
 node _acceptance/gia-mot-dem-s01/do/do-gia-mot-dem.mjs --kiem-sau --so-ap _acceptance/gia-mot-dem-s01/ap-may-thu/ap.md   # 0 căn lệch bản thô chia số đêm, 0 đêm khác giá căn, ADR và RevPAR bằng mục 2
 tail -40 pipeline/logs/cloud-sync.log                                 # lượt đồng bộ kế xong, không JOB FAIL
 ```

@@ -31,7 +31,7 @@ before(async () => {
   c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
   const { rows: [{ db }] } = await c.query("SELECT current_database() AS db");
-  if (db === "oneinvest" || db === "oneinvest_may_thu") throw new Error(`DATABASE_URL trỏ ${db} — thước HT76 ghi dữ liệu, chỉ chạy trên DB của riêng lượt`);
+  if (!/^oneinvest_suite_[a-z0-9_]+$/.test(db)) throw new Error(`DATABASE_URL trỏ ${db} — thước HT76 ghi dữ liệu, chỉ chạy trên DB của riêng lượt`);
 });
 after(async () => { await c?.end(); });
 
