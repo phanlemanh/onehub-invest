@@ -14,9 +14,9 @@ import { MAP_FILES_MONG } from "./lib/map-files-mong.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "3936e3d0316293d55e6ddc5b68e2f82d4c91683a";
-// Chép nguyên văn từ design-floor-s4.mjs (acceptance-gate 3.10.0); DHT-AC-1 (d) đối chiếu nguồn khi máy có kit.
+// Chép nguyên văn từ design-floor-s4.mjs (acceptance-gate 3.11.0); DHT-AC-1 (d) đối chiếu nguồn khi máy có kit.
 const RE_HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?!\w)/g;
-const KIT_S4 = path.join(homedir(), ".claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0/scripts/design-floor-s4.mjs");
+const KIT_S4 = path.join(homedir(), ".claude/plugins/cache/delivery-loop/acceptance-gate/3.11.0/scripts/design-floor-s4.mjs");
 const SURFACE = ["app/src/app", "app/src/components"];
 const VENDOR = ["ui", "reui", "blocks", "examples"].map((d) => `app/src/components/${d}/`);
 const DUOI = /\.(tsx?|css)$/;
@@ -77,8 +77,8 @@ describe("DHT-AC-1 không còn hex thô trong mã giao diện ngoài vendor", ()
     assert.deepEqual(quetHex(t, dong.join("\n")), [`${t}:6 #123456`]);
   });
 
-  test("DHT-AC-1 (d) regex của test trùng RE_HEX của design-floor S4 (kit 3.10.0)", (t) => {
-    if (!existsSync(KIT_S4)) return t.skip("không có acceptance-gate 3.10.0 ở máy này — ca ghim regex chỉ chạy ở máy có kit");
+  test("DHT-AC-1 (d) regex của test trùng RE_HEX của design-floor S4 (kit 3.11.0)", (t) => {
+    if (!existsSync(KIT_S4)) return t.skip("không có acceptance-gate 3.11.0 ở máy này — ca ghim regex chỉ chạy ở máy có kit");
     const m = readFileSync(KIT_S4, "utf8").match(/export const RE_HEX = \/(.+)\/g;/);
     assert.ok(m, "design-floor-s4.mjs không còn dòng «export const RE_HEX» — kit đổi khuôn, xem lại test");
     assert.equal(RE_HEX.source, m[1]);
