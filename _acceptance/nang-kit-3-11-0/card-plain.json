@@ -1,0 +1,61 @@
+{
+ "feature_plain": "Nâng bộ công cụ làm việc của các dãy (Delivery Loop) từ 3.10.0 lên 3.11.0 trên kho và hai máy, trong một khoảng ngừng, có đường lùi.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ ghim bản 3.11.0 cho kho; quyền và rào chắn máy giữ nguyên."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chép đủ 34 tệp kiểm tra của bản 3.11.0 vào kho, trùng từng byte với bản phát hành."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ giữ nguyên phán quyết của lưới kiểm trước khi gộp: bản cũ và bản mới nói cùng một điều trên cùng một kho."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có một công cụ sao lưu, nâng và lùi; đứt giữa chừng thì chạy lại được."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có bản hướng dẫn từng bước cho khoảng ngừng, mỗi bước nói khi nào là đạt."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG đụng cấu hình nghiệm thu, CI hay hồ sơ của việc khác."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG để script nào của kho còn trỏ bản cũ, và không làm đỏ thêm phép kiểm nào."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa cài gì lên M5 hay Mac mini; việc đó làm trong khoảng ngừng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không bật thêm tính năng tuỳ chọn nào của bản mới."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa hồ sơ của lần nâng 3.10.0; hai phép đo của nó sẽ đỏ vì hứa đúng số bản cũ."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Để nguyên một dòng chú thích «3.10.0» trong tệp CI."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không sửa bốn chỗ vốn đã đỏ từ trước."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảy chỗ mà bản nâng chạm, mỗi chỗ một tiêu chí. Công cụ nâng và lùi đã diễn trong cấu hình tạm, chưa chạy lần nào trên cấu hình thật của hai máy."
+  }
+ ]
+}
