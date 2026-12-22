@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 GOC=ed59a0926db9c999daab40b75dc4b9dcfe233ecd # main lúc nhánh lấy lần cuối
-CUOI=0857448143859f232533d329327a10809af64aec # commit mã cuối của vòng
+CUOI=61dafca14be05b5031f24520895f31a63a469789 # commit mã cuối của vòng
 CHO='collector/contract/contract-kho.test.mjs
 collector/contract/contract.test.mjs
 collector/contract/hop-dong.mjs

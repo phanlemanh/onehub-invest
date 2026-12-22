@@ -144,12 +144,15 @@ if (AC === "BT3-AC-10") {
     const kq = banHong.map((x) => ({ ma: x.ma, r: lenh(nguyen, x.d) }));
     for (const { ma, r } of kq) doi(r.status === 1 && /^LỆCH /m.test(r.stdout) && demTen(r.chu) === 0, `lệnh kiểm trên bản hỏng ${ma}: ${r.stdout.split("\n").filter((l) => l.startsWith("LỆCH")).length} dòng lệch, ${demTen(r.chu)} chỗ in tên thật`);
     doi(kq.some((x) => x.r.stdout.includes("'S02-v2-") || x.r.stdout.includes("S02v2-") || /kind '[^']*S02[^']*v2-/.test(x.r.stdout)), "loại bản ghi S02 in bằng mã S02");
-    const khoTest = (c, kho) => { const r = spawnSync(process.execPath, ["--test", "--test-reporter=spec", join(c, "contract-kho.test.mjs")], { encoding: "utf8", timeout: 600000, maxBuffer: 1 << 28, env: { ...process.env, ZK_SNAPSHOT_ROOT: kho } }); return { ...r, chu: r.stdout + r.stderr, so: (k) => Number(new RegExp(`ℹ ${k} (\\d+)`).exec(r.stdout)?.[1] ?? -1) }; };
-    const that = khoTest(HD, KHO);
+    const khoTest = (c, kho) => new Promise((xong) => { // ba lượt chạy song song
+      const p = spawn(process.execPath, ["--test", "--test-reporter=spec", join(c, "contract-kho.test.mjs")], { env: { ...process.env, ZK_SNAPSHOT_ROOT: kho } }); let chu = "";
+      for (const o of [p.stdout, p.stderr]) { o.setEncoding("utf8"); o.on("data", (b) => { chu += b; }); }
+      p.on("close", (status) => xong({ status, chu, so: (k) => Number(new RegExp(`ℹ ${k} (\\d+)`).exec(chu)?.[1] ?? -1) }));
+    });
+    const [that, doKho, lo] = await Promise.all([khoTest(HD, KHO), khoTest(nguyen, khoTam), khoTest(boChe, khoTam)]);
     doi(that.status === 0 && that.so("pass") >= 38 && demTen(that.chu) === 0, `lệnh kiểm kho trên kho thật: ${that.so("pass")} ca xanh, ${that.chu.length} ký tự in ra, ${demTen(that.chu)} chỗ in tên thật`);
-    const doKho = khoTest(nguyen, khoTam);
     doi(doKho.status !== 0 && doKho.so("fail") >= 8 && demTen(doKho.chu) === 0, `lệnh kiểm kho trên kho hỏng: ${doKho.so("fail")} ca đỏ, ${doKho.chu.length} ký tự in ra, ${demTen(doKho.chu)} chỗ in tên thật`);
-    const d1 = banHong.reduce((a, x) => a + demTen(lenh(boChe, x.d).chu), 0); const d2 = demTen(khoTest(boChe, khoTam).chu);
+    const d1 = banHong.reduce((a, x) => a + demTen(lenh(boChe, x.d).chu), 0); const d2 = demTen(lo.chu);
     doi(d1 > 0 && d2 > 0, `chiều đỏ, bỏ bước che: lệnh kiểm lộ ${d1} chỗ, lệnh kiểm kho lộ ${d2} chỗ`);
   } finally { rmSync(g, { recursive: true, force: true }); }
   ket();
