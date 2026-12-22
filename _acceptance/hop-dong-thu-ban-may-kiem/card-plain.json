@@ -1,36 +1,156 @@
 {
  "feature_plain": "Một lệnh cho biết ngay một bản thu có đúng khuôn đã hẹn giữa bộ thu và đường ống hay không, và sai ở trường nào.",
  "will_do": [
-  {"id": "AC-1", "p": "Sẽ trả lời rõ một trong ba: đạt, hỏng kèm tên trường, hoặc bỏ qua kèm lý do; chỉ đọc, không đụng bản thu."},
-  {"id": "AC-2", "p": "Sẽ đạt trên bản thu mới nhất của cả tám nguồn đang thu, gồm kênh lấy số người bán S06."},
-  {"id": "AC-3", "p": "Sẽ đúng với các bản thu cũ: mọi nguồn, mọi nơi, mọi phiên bản khuôn còn hợp lệ."},
-  {"id": "AC-4", "p": "Sẽ từ chối bản thu thiếu trường, sai kiểu, sai phiên bản hay lệch tệp, và gọi tên trường."},
-  {"id": "AC-5", "p": "Sẽ kiểm hết các trường riêng của từng nguồn, không chỉ vài trường mẫu."},
-  {"id": "AC-6", "p": "Sẽ báo đỏ khi có nguồn mới đang thu mà chưa ai khai khuôn."},
-  {"id": "AC-8", "p": "Sẽ chạy được phần kiểm cơ bản trên máy không có kho bản thu và không có cơ sở dữ liệu."}
+  {
+   "id": "AC-1",
+   "p": "Sẽ trả lời rõ một trong ba: đạt, hỏng kèm tên trường, hoặc bỏ qua kèm lý do; chỉ đọc, không đụng bản thu."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ đạt trên bản thu mới nhất của cả tám nguồn đang thu, gồm kênh lấy số người bán S06."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ đúng với mọi bản thu cũ: đã quét hết hơn 62.000 bản của tám nguồn, không bản nào hỏng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ từ chối bản thu thiếu trường, sai kiểu, sai phiên bản hay lệch tệp, và gọi tên trường."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ kiểm mọi trường luôn có của từng nguồn: thiếu, rỗng hay sai kiểu đều bị từ chối."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo đỏ khi có nguồn mới, hoặc nguồn đã ngừng thu lại, mà chưa ai khai khuôn."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ chạy được phần kiểm cơ bản trên máy không có kho bản thu và không có cơ sở dữ liệu."
+  }
  ],
  "wont_do": [
-  {"id": "AC-7", "p": "Sẽ KHÔNG ghi tên thật của nguồn nào vào kho công khai, chỉ mã S0x."},
-  {"id": "AC-9", "p": "Sẽ KHÔNG đổi lượt thu, lượt nạp hay màn nào: chưa ai gọi lệnh này tự động."},
-  {"id": "OOS-1", "p": "Sẽ KHÔNG tự chặn bản thu sai khuôn lúc thu hay lúc nạp; việc đó là BT4 và BT21."},
-  {"id": "OOS-2", "p": "Sẽ KHÔNG chạy trên máy kiểm của GitHub; phần ấy làm ở BT4."},
-  {"id": "OOS-3", "p": "Sẽ KHÔNG kiểm giá, diện tích hay số điện thoại có đúng không; chỉ kiểm hình dạng dữ liệu."},
-  {"id": "OOS-4", "p": "Sẽ KHÔNG quét hết hơn 57.000 bản S03 phiên bản 3, 4, 6; mỗi phiên bản kiểm bảy bản rải đều."},
-  {"id": "OOS-5", "p": "Sẽ KHÔNG khai khuôn hồ sơ người bán S03: có mã thu nhưng chưa có bản nào để đối chiếu."}
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG ghi tên thật của nguồn nào vào kho công khai, chỉ mã S0x."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ KHÔNG đổi lượt thu, lượt nạp hay màn nào: chưa ai gọi lệnh này tự động."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG tự chặn bản thu sai khuôn lúc thu hay lúc nạp; việc đó là BT4 và BT21."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG chạy trên máy kiểm của GitHub; phần ấy làm ở BT4."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG kiểm giá, diện tích hay số điện thoại có đúng không; chỉ kiểm hình dạng dữ liệu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG kiểm trường chỉ có ở một phần tin; chỉ đòi trường mà mọi tin đều có."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG quét hết kho ở lệnh dùng hằng ngày; lệnh ấy kiểm mẫu, quét hết là ở lượt chấm."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sẽ KHÔNG khai khuôn hồ sơ người bán S03: có mã thu nhưng chưa có bản nào để đối chiếu."
+  }
  ],
  "scope_plain": "Gộp xong không lượt chạy nào đổi; không cần cài đặt, không ghi dữ liệu.",
  "coverage_plain": [
-  {"i": 0, "p": "S01, hai bộ thu: 332 bản, bốn phiên bản."},
-  {"i": 1, "p": "S01 bộ thu chi tiết phiên bản 17: chưa có bản thật, mới thử trên bản giả."},
-  {"i": 2, "p": "S02: 67 bản, bốn phiên bản."},
-  {"i": 3, "p": "S03: hơn 60.000 bản, bốn phiên bản; phiên bản 1 kiểm trọn, ba phiên bản kia kiểm mẫu."},
-  {"i": 4, "p": "S06 tin rao: 731 bản ở năm thành phố."},
-  {"i": 5, "p": "S06 số người bán: kiểm trọn 29 bản ở kho đang dùng."},
-  {"i": 6, "p": "S08: 8 bản."},
-  {"i": 7, "p": "S09: 16 bản, hai phiên bản."},
-  {"i": 8, "p": "S10: 487 bản, hai phiên bản."},
-  {"i": 9, "p": "S16: mới có một bản và bản ấy rỗng, nên khuôn bản ghi chỉ chứng được trên bản giả."},
-  {"i": 10, "p": "Nguồn đã ngừng hoặc chưa có lượt mới: bỏ qua, có nêu tên lý do."},
-  {"i": 11, "p": "Vài bộ thu thử hồi tháng 10 chưa có trong sổ nguồn: chỉ đếm và in ra."}
+  {
+   "i": 0,
+   "p": "S01, hai bộ thu: 332 bản, bốn phiên bản."
+  },
+  {
+   "i": 1,
+   "p": "S01 bộ thu chi tiết phiên bản 17: chưa có bản thật, mới thử trên bản giả."
+  },
+  {
+   "i": 2,
+   "p": "S02: 67 bản, bốn phiên bản."
+  },
+  {
+   "i": 3,
+   "p": "S03: hơn 60.000 bản, bốn phiên bản, kiểm hết."
+  },
+  {
+   "i": 4,
+   "p": "S03 tải bù ảnh ngày 25/11: 35 bản, kiểm hết, có khuôn riêng."
+  },
+  {
+   "i": 5,
+   "p": "S06 tin rao: 731 bản ở năm thành phố."
+  },
+  {
+   "i": 6,
+   "p": "S06 số người bán: kiểm trọn 29 bản ở kho đang dùng."
+  },
+  {
+   "i": 7,
+   "p": "S08: 8 bản."
+  },
+  {
+   "i": 8,
+   "p": "S09: 16 bản, hai phiên bản."
+  },
+  {
+   "i": 9,
+   "p": "S10: 487 bản, hai phiên bản."
+  },
+  {
+   "i": 10,
+   "p": "S16: bản hiện có còn rỗng; khuôn dựa trên 107.047 bản ghi thật ở thư mục đời trước."
+  },
+  {
+   "i": 11,
+   "p": "Nguồn đã ngừng hoặc chưa có lượt mới: bỏ qua, có nêu tên lý do."
+  },
+  {
+   "i": 12,
+   "p": "Chín bộ thu thử cũ chưa có trong sổ nguồn: chỉ đếm; có bản mới là báo đỏ."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "35 bản thu bù ảnh S03 là hợp lệ mà lệnh báo hỏng. Đã cho khuôn riêng và kiểm đủ cả 35 bản."
+  },
+  {
+   "i": 1,
+   "p": "Phép báo «có nguồn mới chưa khai» gần như không bao giờ báo. Đã sửa và thử năm tình huống, đều báo đúng tên."
+  },
+  {
+   "i": 2,
+   "p": "Ba nguồn chưa khai trường nội dung nào nên mất hết nội dung vẫn được báo đạt. Đã khai theo số đếm trên toàn kho."
+  },
+  {
+   "i": 3,
+   "p": "Trường rỗng hoặc sai kiểu vẫn được cho đạt. Nay bị từ chối, trừ trường mà dữ liệu thật vốn có lúc rỗng."
+  },
+  {
+   "i": 4,
+   "p": "Phép đo phạm vi soi một bản mã cũ. Nay soi đúng bản sẽ gộp."
+  },
+  {
+   "i": 5,
+   "p": "Phép dò tên thật bỏ sót một kiểu viết. Đã bịt."
+  },
+  {
+   "i": 6,
+   "p": "S16 có dữ liệu thật ở thư mục đời trước. Khuôn nay dựa trên 107.047 bản ghi ấy."
+  },
+  {
+   "i": 7,
+   "p": "Căn cứ để LL sửa mã của zk trích thiếu một vế. Đã ghi lại cho đủ."
+  }
  ]
 }

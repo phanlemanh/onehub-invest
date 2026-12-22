@@ -25,8 +25,13 @@ async function nap(kiem, hopDong) {
   return { ...(await import(pathToFileURL(join(d, "hop-dong.mjs")))), ...(await import(pathToFileURL(join(d, "kiem.mjs")))) };
 }
 
-function chayMaTran({ HOP_DONG, metaBatBuocCua, kiemSnapshot }) {
+const MAU = { string: "a", number: 1, boolean: true, object: {}, array: [], any: 1 };
+const mau = (kieu) => structuredClone(MAU[(kieu ?? "any").split("|")[0]]);
+const saiKieu = (kieu) => (!kieu || kieu.includes("any") ? undefined : structuredClone(MAU[["number", "string", "object", "array"].find((k) => !kieu.split("|").includes(k))]));
+
+function chayMaTran({ HOP_DONG, khuonCua, kiemSnapshot }) {
   const kq = { goc: 0, o: 0, lot: [], sai: [], nguon: new Set(), bo: 0 };
+  let loaiLuot;
   const dung = (ma, khai, v, items, { suaM, suaTep, ten: tenRieng } = {}) => {
     const ten = tenRieng ?? (/^S\d\d$/.test(ma) ? `gia-${ma.toLowerCase()}` : ma);
     const city = [khai.cityTheoVersion?.[String(v)] ?? khai.city].flat()[0];
@@ -34,7 +39,7 @@ function chayMaTran({ HOP_DONG, metaBatBuocCua, kiemSnapshot }) {
     const than = Array.isArray(items) ? items.map((x) => (x && typeof x === "object" ? { source: ten, ...x } : x)) : items;
     const z = gzipSync(JSON.stringify(than));
     const m = { snapshotId: id, city, source: ten, startedAt: "2026-12-21T00:00:00.000Z", finishedAt: "2026-12-21T00:01:00.000Z",
-      schemaVersion: v, counts: { items: Array.isArray(than) ? than.length : 0 }, coverage: {},
+      schemaVersion: v, counts: { items: Array.isArray(than) ? than.length : 0 }, coverage: loaiLuot ? { loai: loaiLuot } : {},
       files: [{ name: "items-0001.json.gz", sha256: bam(z), bytes: z.length }] };
     suaM?.(m);
     writeFileSync(join(d, "items-0001.json.gz"), suaTep ? suaTep(z) : z);
@@ -47,26 +52,30 @@ function chayMaTran({ HOP_DONG, metaBatBuocCua, kiemSnapshot }) {
     const goi = r.stdout.split("\n").some((x) => x.startsWith("LỆCH") && x.includes(chu));
     if (r.thoat !== 1 || r.trangThai !== "hong" || !goi) kq.lot.push({ lop, nhan: `${nhan}: ${r.trangThai}` });
   };
+  // mỗi loại bản ghi một bộ; loại có nhánh theo meta (S08) thêm mỗi giá trị một bộ; loại lượt riêng (S03 tải bù ảnh) một bộ ở phiên bản mới nhất
+  const cacBo = (khai, v) => {
+    const kinds = Array.isArray(khai.kinds) ? khai.kinds : [`gia-${khai.kinds.chua[0]}loai`];
+    const bo = kinds.flatMap((kind) => { const nh = khai.nhanhTheoMeta?.[kind]; return nh ? khai.metaEnum[kind][nh.truong].map((g) => ({ kind, ep: { [nh.truong]: g } })) : [{ kind, ep: {} }]; });
+    return v === khai.schemaVersions.at(-1) ? [...bo, ...Object.keys(khai.khuonTheoLoai ?? {}).map((loai) => ({ loai, ep: {} }))] : bo;
+  };
   for (const [ma, khai] of Object.entries(HOP_DONG.nguon)) for (const v of khai.schemaVersions)
-    for (const kind of Array.isArray(khai.kinds) ? khai.kinds : [`gia-${khai.kinds.chua[0]}loai`]) {
-      kq.bo++; kq.nguon.add(khai.ma);
-      const meta = metaBatBuocCua(khai, kind, v) ?? [];
-      const boHai = khai.metaMotTrongHai?.[kind];
-      const payload = khai.payloadBatBuocTheoVersion?.[String(v)]?.[kind] ?? khai.payloadBatBuoc?.[kind] ?? khai.payloadBatBuoc?.["*"] ?? [];
-      const mang = khai.payloadMang?.[kind] ?? []; const liet = khai.metaEnum?.[kind] ?? {};
-      const lam0 = (bo = 0) => ({ sourceId: "ma-1", kind, fetchedAt: "2026-12-21T00:00:30.000Z",
-        meta: Object.fromEntries([...meta, ...(boHai?.[bo] ?? [])].map((t) => [t, liet[t]?.[0] ?? 1])),
-        payload: Object.fromEntries(payload.map((t) => [t, mang.includes(t) ? [] : 1])) });
+    for (const { kind, loai, ep } of cacBo(khai, v)) {
+      kq.bo++; kq.nguon.add(khai.ma); loaiLuot = loai;
+      const k = khuonCua(ma, { kind, version: v, loai, meta: ep }); const { meta, payload, kieuMeta, kieuPayload } = k;
+      const boHai = khai.metaMotTrongHai?.[kind]; const liet = khai.metaEnum?.[kind] ?? {};
+      const lam0 = (bo = 0) => ({ sourceId: "ma-1", ...(kind ? { kind } : {}), fetchedAt: "2026-12-21T00:00:30.000Z",
+        meta: { ...Object.fromEntries([...meta, ...(boHai?.[bo] ?? [])].map((t) => [t, liet[t]?.[0] ?? mau(kieuMeta[t])])), ...ep },
+        payload: Object.fromEntries(payload.map((t) => [t, mau(kieuPayload[t])])) });
       const seller = khai.sellerBatBuocTheoVersion?.[String(v)];
       const lamGoc = lam0; const lam = (bo) => (seller ? { ...lamGoc(bo), seller: { accountRef: "a", displayName: null, phone: "+84900000000", phoneStatus: "available", seenAt: "2026-12-21T00:00:30.000Z" } } : lamGoc(bo));
       const metaTuyChon = khai.metaTuyChonVersion?.includes(v);
-      const n = `${khai.ma} v${v} ${kind}`;
+      const n = `${khai.ma} v${v} ${kind ?? loai}${Object.values(ep).map((x) => `/${x}`).join("")}`;
       const thu = (sua, chu, lop, tuy) => { const i = lam(); const them = sua(i); doPhai(dung(ma, khai, v, them ?? [i], tuy), chu, lop, `${n} ${lop} ${chu}`); };
       if (AC === "BT3-AC-4") {
         xanh(dung(ma, khai, v, [lam()]), `${n} nguyên bản`);
         xanh(dung(ma, khai, v, []), `${n} 0 bản ghi`);
         xanh(dung(ma, khai, v, [lam()], { suaM: (m) => { m.error = "lượt đứt giữa chừng"; } }), `${n} có error`);
-        for (const t of ["source", "sourceId", "kind", "fetchedAt", "payload", ...(metaTuyChon ? [] : ["meta"])]) thu((i) => { i[t] = undefined; if (t === "source") return [{ ...i, source: undefined }]; }, `'${t}'`, "bản ghi thiếu trường");
+        for (const t of ["source", "sourceId", ...(kind ? ["kind"] : []), "fetchedAt", "payload", ...(metaTuyChon ? [] : ["meta"])]) thu((i) => { i[t] = undefined; if (t === "source") return [{ ...i, source: undefined }]; }, `'${t}'`, "bản ghi thiếu trường");
         for (const [t, g] of [["sourceId", 7], ["fetchedAt", "hôm qua"], ["payload", []], ["payload", null], ["meta", "chữ"], ["meta", []]]) thu((i) => { i[t] = g; }, `'${t}'`, "bản ghi sai kiểu");
         thu((i) => { i.meta = null; }, "'meta'", "meta null");
         thu((i) => { i.sourceId = ""; }, "'sourceId'", "sourceId rỗng");
@@ -79,6 +88,7 @@ function chayMaTran({ HOP_DONG, metaBatBuocCua, kiemSnapshot }) {
         thu(() => {}, "city", "city ngoài bảng", { suaM: (m) => { m.city = "noi-khac"; } });
         thu(() => {}, "snapshotId", "snapshotId lệch", { suaM: (m) => { m.snapshotId += "x"; } });
         thu(() => {}, "items khai 2", "số bản ghi lệch", { suaM: (m) => { m.counts.items = 2; } });
+        for (const g of [undefined, "1", null]) thu(() => {}, "counts.items", "số bản ghi không phải số", { suaM: (m) => { m.counts.items = g; } });
         thu(() => {}, "bytes", "bytes lệch", { suaM: (m) => { m.files[0].bytes += 1; } });
         thu(() => {}, "checksum", "băm lệch", { suaTep: (z) => Buffer.concat([z, Buffer.from([0])]) });
         thu(() => {}, "không có trên đĩa", "thiếu tệp", { suaM: (m) => { m.files[0].name = "items-0002.json.gz"; } });
@@ -86,7 +96,12 @@ function chayMaTran({ HOP_DONG, metaBatBuocCua, kiemSnapshot }) {
         for (let b = 0; b < (boHai?.length ?? 1); b++) xanh(dung(ma, khai, v, [lam(b)]), `${n} bộ ${b + 1}`);
         for (const t of meta) thu((i) => { delete i.meta[t]; }, `'${t}'`, "thiếu meta");
         for (const t of payload) thu((i) => { delete i.payload[t]; }, `'${t}'`, "thiếu payload");
-        for (const t of mang) thu((i) => { i.payload[t] = {}; }, `payload.${t}`, "payload không phải mảng");
+        for (const [nhom, ds, kieu] of [["meta", meta, kieuMeta], ["payload", payload, kieuPayload]]) for (const t of ds) {
+          const choNull = (kieu[t] ?? "").split("|").some((x) => x === "null" || x === "any");
+          if (!choNull) thu((i) => { i[nhom][t] = null; }, `'${t}'`, `${nhom} null`);
+          else { const i = lam(); i[nhom][t] = null; xanh(dung(ma, khai, v, [i]), `${n} ${nhom}.${t} null được phép`); }
+          const g = saiKieu(kieu[t]); if (g !== undefined) thu((i) => { i[nhom][t] = g; }, `'${t}'`, `${nhom} sai kiểu`);
+        }
         for (const t of Object.keys(liet)) thu((i) => { i.meta[t] = "giá trị lạ"; }, `meta.${t}`, "meta ngoài danh sách");
         for (const t of seller ?? []) thu((i) => { delete i.seller[t]; }, `'seller.${t}'`, "thiếu seller");
         if (seller) {
@@ -115,8 +130,9 @@ try {
     ? [["bản zk nộp", execFileSync("git", ["-C", ROOT, "show", `${BAN_ZK}:collector/contract/kiem.mjs`], { encoding: "utf8" }), "meta null", that.bo],
        ["bỏ so băm", thayCho(kiem, "if (bam !== f.sha256)", "if (false)"), "băm lệch", null],
        ["bỏ so phiên bản", thayCho(kiem, "if (!khai.schemaVersions.includes(manifest.schemaVersion))", "if (false)"), "phiên bản lạ", null]]
-    : [["bỏ đòi meta", thayCho(kiem, "if (thieu.length > 0)", "if (false)"), "thiếu meta", null],
-       ["bỏ đòi payload", thayCho(kiem, "if (payloadKhai) {", "if (false) {"), "thiếu payload", null],
+    : [["bỏ xét trường meta", thayCho(kiem, 'if (!xetTruong("meta", bang, k.kieuMeta)) du = false;', ""), "thiếu meta", null],
+       ["bỏ xét trường payload", thayCho(kiem, 'xetTruong("payload", k.payload, k.kieuPayload);', ""), "thiếu payload", null],
+       ["bỏ xét kiểu và null", thayCho(kiem, "kieu[t] ? !khopKieu(giaTri, kieu[t]) : giaTri === null", "false"), "payload null", null],
        ["bỏ bộ một-trong-hai", thayCho(kiem, "if (!khopBo) {", "if (false) {"), "không khớp bộ nào", null]];
   for (const [ten, ma, lop, so] of pha) {
     const r = chayMaTran(await nap(ma, hd)); const n = r.lot.filter((x) => x.lop === lop).length;

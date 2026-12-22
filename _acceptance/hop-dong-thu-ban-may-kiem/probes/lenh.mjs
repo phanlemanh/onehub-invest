@@ -16,13 +16,13 @@ const bam = (b) => createHash("sha256").update(b).digest("hex");
 const env = { PATH: process.env.PATH, HOME: goc, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", ZK_SNAPSHOT_ROOT: join(goc, "collector", "snapshots") };
 const loi = []; const doi = (b, t) => { console.log(`${b ? "đạt" : "ĐỎ"}: ${t}`); if (!b) loi.push(t); };
 
-function dung(ten, sua) {
+function dung(ten, sua, ngay = "2026-12-22") {
   const id = `vn__${ten}__2026-12-22T000000000`; const d = join(goc, `b${readdirSync(goc).length}`, id); mkdirSync(d, { recursive: true });
-  const items = [{ source: ten, sourceId: "ma-1", kind: "stock_table", fetchedAt: "2026-12-22T00:00:00.000Z", payload: {}, meta: { endpoint: "e", request: "r", rows: 1 } }];
+  const items = [{ source: ten, sourceId: "ma-1", kind: "stock_table", fetchedAt: "2026-12-22T00:00:00.000Z", payload: { html: "<tr>", order_by: null, total_record: 1, html_options_TCBG: "" }, meta: { endpoint: "e", request: {}, rows: 1 } }];
   sua?.(items[0]);
   const z = gzipSync(JSON.stringify(items)); writeFileSync(join(d, "items-0001.json.gz"), z);
   writeFileSync(join(d, "manifest.json"), JSON.stringify({ snapshotId: id, city: "vn", source: ten, startedAt: "2026-12-22T00:00:00.000Z",
-    finishedAt: "2026-12-22T00:01:00.000Z", schemaVersion: 8, counts: { items: 1 }, coverage: {}, files: [{ name: "items-0001.json.gz", sha256: bam(z), bytes: z.length }] }));
+    finishedAt: `${ngay}T00:01:00.000Z`, schemaVersion: 8, counts: { items: 1 }, coverage: {}, files: [{ name: "items-0001.json.gz", sha256: bam(z), bytes: z.length }] }));
   return d;
 }
 const anh = (d) => readdirSync(d).sort().map((t) => `${t} ${bam(readFileSync(join(d, t)))} ${statSync(join(d, t)).mtimeMs}`).join("\n");
@@ -36,8 +36,10 @@ if (AC === "BT3-AC-1") {
   doi(hong.status === 1 && hong.stdout.includes("KẾT QUẢ: HỎNG") && /LỆCH .*'rows'/.test(hong.stdout), "bản thiếu trường: thoát 1, «KẾT QUẢ: HỎNG», gọi tên 'rows'");
   const so = chay(dung("nguon-chua-biet"));
   doi(so.status === 0 && so.stdout.includes("KẾT QUẢ: BỎ QUA (không nối được sổ nguồn)") && !so.stdout.includes("ĐẠT"), "không nối được sổ nguồn: «BỎ QUA» kèm lý do, không in ĐẠT");
-  const cu = chay(dung("s07-danh-muc"));
-  doi(cu.status === 0 && cu.stdout.includes("KẾT QUẢ: BỎ QUA (nằm trong danh sách không thu)"), "nguồn đã ngừng: «BỎ QUA» kèm lý do");
+  const cu = chay(dung("s07-danh-muc", null, "2026-12-01"));
+  doi(cu.status === 0 && cu.stdout.includes("KẾT QUẢ: BỎ QUA (nằm trong danh sách không thu)"), "nguồn đã ngừng, bản cũ: «BỎ QUA» kèm lý do");
+  const lai = chay(dung("s07-danh-muc"));
+  doi(lai.status === 1 && /LỆCH nguồn S07/.test(lai.stdout), "nguồn đã ngừng mà có bản mới: thoát 1, gọi tên S07");
   const v = dung("s10-bang-hang"); writeFileSync(join(v, "manifest.json"), "{"); const vo = chay(v);
   doi(vo.status === 1 && vo.stdout.includes("LỆCH manifest") && !vo.stderr.includes("at "), "manifest vỡ: thoát 1, gọi tên manifest, không vết lỗi máy");
   const sai = chay(); doi(sai.status === 1 && sai.stderr.includes("dùng:"), "không đưa thư mục: thoát 1, in cách dùng");
@@ -47,7 +49,7 @@ if (AC === "BT3-AC-1") {
   const t = (tep) => spawnSync(process.execPath, ["--test", "--test-reporter=tap", join(ROOT, "collector/contract", tep)], { env, encoding: "utf8", timeout: 60000 });
   const so = (r, k) => Number(new RegExp(`^# ${k} (\\d+)`, "m").exec(r.stdout)?.[1] ?? -1);
   const a = t("contract.test.mjs");
-  doi(a.status === 0 && so(a, "pass") === 23 && so(a, "fail") === 0 && so(a, "skipped") === 0, `test bản giả: ${so(a, "pass")} xanh, ${so(a, "fail")} đỏ, ${so(a, "skipped")} bỏ qua (chờ 23, 0, 0)`);
+  doi(a.status === 0 && so(a, "pass") === 27 && so(a, "fail") === 0 && so(a, "skipped") === 0, `test bản giả: ${so(a, "pass")} xanh, ${so(a, "fail")} đỏ, ${so(a, "skipped")} bỏ qua (chờ 27, 0, 0)`);
   const b = t("contract-kho.test.mjs");
   doi(b.status === 0 && so(b, "fail") === 0 && so(b, "pass") === 0 && so(b, "skipped") === so(b, "tests") && so(b, "tests") >= 38, `test kho khi không có kho: ${so(b, "skipped")} trên ${so(b, "tests")} ca bỏ qua có lý do, ${so(b, "fail")} đỏ, ${so(b, "pass")} xanh`);
   const pk = JSON.parse(readFileSync(join(ROOT, "collector/package.json"), "utf8")).scripts;

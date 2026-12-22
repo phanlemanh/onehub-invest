@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 GOC=bcb3bb0c3d529709d086390acf55fd6b2dd0d360 # main lúc nhánh lấy lần cuối
-CUOI=6be290534fa88965692483eec7bee1aaad13adf2 # commit mã cuối của vòng
+CUOI=6192e009b2556ebabdca02acf2b92f1e0f61f14a # commit mã cuối của vòng
 CHO='collector/contract/contract-kho.test.mjs
 collector/contract/contract.test.mjs
 collector/contract/hop-dong.mjs
@@ -18,4 +18,11 @@ GOI="$(git grep -lE 'contract/(kiem|hop-dong)' "$CUOI" -- collector/src pipeline
 [ -z "$GOI" ] || { echo "ĐỎ BT3-AC-9 có mã chạy thật gọi bộ kiểm:"; echo "$GOI"; exit 1; }
 GHI="$(git show "$CUOI:collector/contract/kiem.mjs" | grep -nE 'writeFile|appendFile|unlink|rmSync|rename|mkdir|INSERT|UPDATE |DELETE ' || true)"
 [ -z "$GHI" ] || { echo "ĐỎ BT3-AC-9 bộ kiểm có lệnh ghi:"; echo "$GHI"; exit 1; }
+# bản đang chấm phải chính là bản đã ghim, tới khi vòng vào main
+if ! git merge-base --is-ancestor "$CUOI" origin/main; then
+  LECH="$(git diff --name-only "$CUOI" HEAD -- collector/contract collector/package.json; git diff --name-only HEAD -- collector/contract collector/package.json)"
+  [ -z "$LECH" ] || { echo "ĐỎ BT3-AC-9 mã đổi sau commit đã ghim:"; echo "$LECH"; exit 1; }
+  GOI="$(git grep -lE 'contract/(kiem|hop-dong)' HEAD -- collector/src pipeline scripts app/src agent/src data-api/src || true)"
+  [ -z "$GOI" ] || { echo "ĐỎ BT3-AC-9 có mã chạy thật gọi bộ kiểm:"; echo "$GOI"; exit 1; }
+fi
 echo "BT3-AC-9 đạt: đúng sáu tệp; package.json chỉ đổi lệnh test và kiem-kho; không lượt thu, bước nạp hay cổng nào gọi bộ kiểm; bộ kiểm không có lệnh ghi"

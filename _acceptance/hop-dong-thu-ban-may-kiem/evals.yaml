@@ -9,7 +9,7 @@ evals:
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs BT3-AC-1
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, collector/docs/DATA-CONTRACT.md, _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs]
-    expected: "exit 0, tám dòng «đạt:», cuối «BT3-AC-1 đạt». Lệnh chạy như tiến trình thật, DB trỏ cổng chết: bản lành thoát 0 và không đổi byte, giờ sửa; bản thiếu meta.rows thoát 1, dòng LỆCH gọi 'rows'; hai lý do BỎ QUA không in ĐẠT; manifest vỡ thoát 1 không vết lỗi máy; không đối số thoát 1. Chiều đỏ: hai ca HỎNG nằm ngay trong lượt; should-NOT-fire: dòng bắt đầu «ĐỎ»."
+    expected: "exit 0, chín dòng «đạt:», cuối «BT3-AC-1 đạt». Lệnh chạy như tiến trình thật, DB trỏ cổng chết: bản lành thoát 0 và không đổi byte, giờ sửa; bản thiếu meta.rows thoát 1, dòng LỆCH gọi 'rows'; hai lý do BỎ QUA không in ĐẠT; nguồn đã ngừng mà có bản mới thoát 1 gọi S07; manifest vỡ thoát 1 không vết lỗi máy; không đối số thoát 1. Chiều đỏ: ba ca HỎNG nằm ngay trong lượt; should-NOT-fire: dòng bắt đầu «ĐỎ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -23,50 +23,51 @@ evals:
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs BT3-AC-3
     chay_rieng: true
-    paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, collector/contract/contract-kho.test.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs]
-    expected: "exit 0, cuối «BT3-AC-3 đạt». Test kho từ 38 ca xanh, 0 đỏ, 0 bỏ qua; dòng «mọi cặp thành phố × nguồn × phiên bản» ghi số lượt, số cặp, số BỎ QUA, 0 HỎNG; dòng «trọn bản phiên bản 1 của S02, S03» từ 3.000 bản, HỎNG 0. Chiều đỏ nằm trong bộ test: ca (3c) tới (3h) cấy lỗi vào bản chép của bản thật và đòi bị từ chối kèm tên trường. should-NOT-fire: ca nào bị bỏ qua thì đỏ."
+    long_running: 15
+    paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, collector/contract/contract-kho.test.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/quet-tron.mjs]
+    expected: "exit 0, cuối «BT3-AC-3 đạt». Quét trọn kho, khoảng hai phút rưỡi: mỗi nguồn × phiên bản một dòng số bản, số bản ghi; «trọn kho, nguồn trong bảng» trên 60.000 bản, BỎ QUA không quá 7, HỎNG 0; «S03 tải bù ảnh 25/11: 35 trên 35 bản ĐẠT»; «trường payload có ở mọi bản ghi thật mà bảng không khai: 0 loại bản ghi». Test kho từ 38 ca xanh, 0 đỏ, 0 bỏ qua; dòng «mọi cặp thành phố × nguồn × phiên bản» ghi số lượt, số cặp, số BỎ QUA, 0 HỎNG; dòng «trọn bản phiên bản 1 của S02, S03» từ 3.000 bản, HỎNG 0. Chiều đỏ: bảng bỏ khai payload S10 thì phép so gọi total_record; trong bộ test, ca (3c) tới (3h) cấy lỗi vào bản chép của bản thật và đòi bị từ chối kèm tên trường. should-NOT-fire: ca nào bị bỏ qua thì đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs BT3-AC-4
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs]
-    expected: "exit 0, cuối «BT3-AC-4 đạt». «8 nguồn, 48 bộ nguồn × phiên bản × loại; 144 bản lành ĐẠT trừ 0; 1823 ô cấy lỗi, lọt 0». Chiều đỏ trên cùng ma trận: bản zk nộp (dcbfb8540) lọt «meta null 48» và «manifest sai kiểu 48»; bỏ so băm lọt «băm lệch 48»; bỏ so phiên bản lọt «phiên bản lạ 48»."
+    expected: "exit 0, cuối «BT3-AC-4 đạt». «8 nguồn, 44 bộ nguồn × phiên bản × loại; 132 bản lành ĐẠT trừ 0; 1802 ô cấy lỗi, lọt 0». Chiều đỏ trên cùng ma trận: bản zk nộp (dcbfb8540) lọt «meta null 44», «manifest sai kiểu 44» và «số bản ghi không phải số 132»; bỏ so băm lọt «băm lệch 44»; bỏ so phiên bản lọt «phiên bản lạ 44»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs BT3-AC-5
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/ma-tran.mjs]
-    expected: "exit 0, cuối «BT3-AC-5 đạt». «50 bản lành ĐẠT trừ 0; 388 ô cấy lỗi, lọt 0», danh sách ô sinh từ chính bảng. Chiều đỏ: bỏ đòi meta lọt «thiếu meta 199»; bỏ đòi payload lọt «thiếu payload 119»; bỏ bộ một-trong-hai lọt «không khớp bộ nào 2»."
+    expected: "exit 0, cuối «BT3-AC-5 đạt». «106 bản lành ĐẠT trừ 0; 1329 ô cấy lỗi, lọt 0»: mỗi trường bị bỏ, đặt null, đặt sai kiểu. Danh sách ô sinh từ chính bảng nên không thấy chỗ bảng khai thiếu; chỗ ấy E3 so với bản ghi thật. Chiều đỏ: bỏ xét meta lọt «thiếu meta 172»; bỏ xét payload lọt «thiếu payload 274»; bỏ xét kiểu và null lọt «payload null 218»; bỏ bộ một-trong-hai lọt «không khớp bộ nào 2»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs BT3-AC-6
     paths: [collector/contract/hop-dong.mjs, collector/contract/contract-kho.test.mjs, _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs]
-    expected: "exit 0, cuối «BT3-AC-6 đạt». Ca (1b) xanh trên kho thật; một dòng ghi nhận số tên thư mục chưa có trong sổ nguồn. should-NOT-fire: nguồn trong danh sách không thu, hay chỉ có bản cũ hơn 30 ngày, thì không đỏ. Chiều đỏ: gỡ S06 khỏi bảng của bản chép thì ca (1b) đỏ và gọi tên S06."
+    expected: "exit 0, cuối «BT3-AC-6 đạt». Ca (1b) xanh trên kho thật. Chiều đỏ, năm kho giả kèm sổ giả: nguồn mới có mã gọi S98; thư mục lạ gọi «chưa có trong sổ nguồn»; nguồn đã ngừng thu lại gọi S07; bảng mất S03 gọi S03; bảng mất S06 gọi S06. should-NOT-fire: nguồn đã khai có bản mới, thư mục lạ chỉ có bản 60 ngày trước, đều xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs BT3-AC-7
     paths: [collector/contract/**, _acceptance/hop-dong-thu-ban-may-kiem/probes/kho.mjs]
-    expected: "exit 0, cuối «BT3-AC-7 đạt». Bốn tệp, 0 chỗ khớp tên nguồn thật; chỉ in số đếm. Chiều đỏ: cấy một tên thật vào bản chép trong bộ nhớ thì bắt được."
+    expected: "exit 0, cuối «BT3-AC-7 đạt». Bốn tệp, 0 chỗ khớp tên nguồn thật; chỉ in số đếm. Tên kiểu sNN- chỉ được miễn khi có trong danh sách viết tay. Chiều đỏ: cấy một tên thật vào bản chép trong bộ nhớ, trong ghi chú hay làm khoá có ngoặc kép, đều bắt được."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: script
     cmd: node _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs BT3-AC-8
     paths: [collector/contract/**, collector/package.json, _acceptance/hop-dong-thu-ban-may-kiem/probes/lenh.mjs]
-    expected: "exit 0, cuối «BT3-AC-8 đạt». HOME tạm, DB cổng chết, không kho: test bản giả 23 xanh, 0 đỏ, 0 bỏ qua; test kho mọi ca bỏ qua, 0 đỏ, 0 xanh; npm test gọi test bản giả và không gọi test kho. Chiều đỏ: một ca test kho ném khi vắng kho, hay báo xanh, thì dòng «ĐỎ»."
+    expected: "exit 0, cuối «BT3-AC-8 đạt». HOME tạm, DB cổng chết, không kho: test bản giả 27 xanh, 0 đỏ, 0 bỏ qua; test kho mọi ca bỏ qua, 0 đỏ, 0 xanh; npm test gọi test bản giả và không gọi test kho. Chiều đỏ: một ca test kho ném khi vắng kho, hay báo xanh, thì dòng «ĐỎ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
     executor: script
     cmd: bash _acceptance/hop-dong-thu-ban-may-kiem/probes/pham-vi.sh
     paths: [collector/contract/**, collector/package.json, collector/docs/DATA-CONTRACT.md, _acceptance/hop-dong-thu-ban-may-kiem/probes/pham-vi.sh]
-    expected: "exit 0, «BT3-AC-9 đạt: đúng sáu tệp». Chiều đỏ, ghim câu: «tệp đổi khác sáu tệp đã khai», «package.json đổi ngoài hai lệnh», «có mã chạy thật gọi bộ kiểm», «bộ kiểm có lệnh ghi»."
+    expected: "exit 0, «BT3-AC-9 đạt: đúng sáu tệp». Chiều đỏ, ghim câu: «tệp đổi khác sáu tệp đã khai», «package.json đổi ngoài hai lệnh», «có mã chạy thật gọi bộ kiểm», «bộ kiểm có lệnh ghi», «mã đổi sau commit đã ghim» (trước khi vòng vào main, mã ở đầu nhánh phải là mã đã ghim)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8
@@ -74,5 +75,5 @@ evals:
     cmd: config:executors.test.collector
     long_running: 20
     paths: [collector/src/**, collector/contract/**, collector/package.json]
-    expected: "exit 0. Trọn bộ test của collector: 305 ca cũ và 23 ca của hợp đồng thu, 0 đỏ, 0 bỏ qua. Khoảng ba phút."
+    expected: "exit 0. Trọn bộ test của collector: 305 ca cũ và 27 ca của hợp đồng thu, 0 đỏ, 0 bỏ qua. Khoảng ba phút."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
