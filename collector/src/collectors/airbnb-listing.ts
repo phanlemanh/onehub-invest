@@ -8,11 +8,11 @@ import type { Collector, RawItem } from "../core/types.js";
  * Chi tiết listing + calendar 12 tháng từ trang /rooms/<id> (public).
  * Bắt 4 nguồn mỗi trang (kỹ thuật Scrapfly 2026):
  *  1. #data-deferred-state-0  — JSON nhúng: chi tiết listing
- *  2. XHR StaysPdpSections     — các phần của trang; tới trước 21/12/2026 còn mang giá (khối BookItSection)
+ *  2. XHR StaysPdpSections     — các phần của trang; tới trước 13/12/2026 còn mang giá (khối BookItSection)
  *  3. XHR lịch — availability 12 tháng theo ngày. Nguồn có hơn một tên truy vấn lịch
  *     (isCalendarResponseUrl), cùng hình dữ liệu theo ngày.
- *  4. XHR StaysPdpBookItQuery  — khối đặt phòng: nơi duy nhất trên trang còn mang giá từ 21/12/2026 (đo
- *     claudedp-2112-25; sửa ở claudedp-2112-28). Giá đọc ở readPrice: phản hồi này trước, rồi pdpSections
+ *  4. XHR StaysPdpBookItQuery  — khối đặt phòng: nơi duy nhất trên trang còn mang giá từ 13/12/2026 (đo ngày
+ *     21/12/2026, claudedp-2112-25; sửa ở claudedp-2112-28). Giá đọc ở readPrice: phản hồi này trước, rồi pdpSections
  *     của bản cũ; không đọc giá trong danh sách căn tương tự. Thân phản hồi lưu nguyên vẹn ở payload.pdpBookIt
  *     (DATA-CONTRACT v17; null khi không tới), cùng lần nạp với pdpSections.
  *
@@ -160,10 +160,10 @@ export const airbnbListing: Collector = {
 
     /** Một lượt goto + bắt bốn nguồn. Kèm mã trạng thái và tiêu đề của tài liệu chính để phân loại
      *  căn đã rời (404) và nguồn chặn (403/429, trang thử thách).
-     *  Khối đặt phòng (StaysPdpBookItQuery) là phản hồi riêng từ 21/12/2026 (claudedp-2112-25): đo trên một trang,
-     *  nó tới 0,09 giây TRƯỚC StaysPdpSections, sau phản hồi đầu 2,46 giây. Lời chờ đặt trước goto như hai lời kia
-     *  nên phản hồi tới sau khi cuộn vẫn bắt được; ba lời chờ chạy song song nên thời gian chờ mỗi trang không thêm
-     *  (lời dài nhất vẫn là 25 giây của lịch). */
+     *  Khối đặt phòng (StaysPdpBookItQuery) là phản hồi riêng, nơi duy nhất còn mang giá từ 13/12/2026; đo 21/12/2026
+     *  (claudedp-2112-25) trên một trang: nó tới 0,09 giây TRƯỚC StaysPdpSections, sau phản hồi đầu 2,46 giây. Lời chờ
+     *  đặt trước goto như hai lời kia nên phản hồi tới sau khi cuộn vẫn bắt được; ba lời chờ chạy song song nên thời gian
+     *  chờ mỗi trang không thêm (lời dài nhất vẫn là 25 giây của lịch). */
     const fetchOnce: LoadPage = async (id, ci, co) => {
       const url = `https://www.airbnb.com.vn/rooms/${id}?adults=1&check_in=${ci}&check_out=${co}`;
       await rateLimit.take();
@@ -268,8 +268,8 @@ export const airbnbListing: Collector = {
 const laGia = (v: unknown): v is string => typeof v === "string" && /^[\d.,\s]+\s*₫/u.test(v);
 
 /** Giá ở phản hồi khối đặt phòng (StaysPdpBookItQuery): data.node.pdpPresentation.bookIt.structuredDisplayPrice.
- *  Từ 21/12/2026 (đo claudedp-2112-25) khối này là nơi duy nhất trên trang còn mang giá; displayPriceStyle TOTAL_ONLY
- *  nghĩa là đây là giá tổng cho cửa sổ ngày, giá mỗi đêm nằm ở explanationData. */
+ *  Từ 13/12/2026 khối này là nơi duy nhất trên trang còn mang giá (đo 21/12/2026, claudedp-2112-25); displayPriceStyle
+ *  TOTAL_ONLY nghĩa là đây là giá tổng cho cửa sổ ngày, giá mỗi đêm nằm ở explanationData. */
 const giaTuKhoiDatPhong = (bookIt: unknown): string | null => {
   const sdp = (bookIt as any)?.data?.node?.pdpPresentation?.bookIt?.structuredDisplayPrice;
   const line = sdp?.primaryLine;
@@ -496,7 +496,16 @@ export function shouldStopOnErrors(errors: number, batchSize: number): boolean {
   return batchSize > 0 && errors >= Math.max(1, Math.ceil(0.1 * batchSize));
 }
 
-const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal || r.bookIt);
+/** Thân phản hồi khối đặt phòng có DỮ LIỆU CỦA CĂN: có đối tượng ở data.node.pdpPresentation.bookIt — kể cả khi chưa có
+ *  giá (khối chỉ còn phần khả năng đặt). Thân báo lỗi của nguồn ({ errors: [...], data: null }) không tính: tính nó thì căn
+ *  lỗi thành «live», ID vào danh sách đã thu và lượt sau không thu lại (claudedp-2112-28, chấm vòng 7 trả lại). Thân lỗi
+ *  vẫn được ghi nguyên vẹn ở payload.pdpBookIt. */
+const bookItCoDuLieu = (bookIt: unknown): boolean => {
+  const k = (bookIt as any)?.data?.node?.pdpPresentation?.bookIt;
+  return typeof k === "object" && k !== null && !Array.isArray(k);
+};
+
+const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal || bookItCoDuLieu(r.bookIt));
 
 /** Kết quả phân loại được ghi vào bản thô — «chan» không ghi item (lượt dừng ở căn bị chặn). */
 type KetQuaGhi = Exclude<PageOutcome, "chan">;

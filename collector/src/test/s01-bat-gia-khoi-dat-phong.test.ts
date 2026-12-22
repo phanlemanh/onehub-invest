@@ -789,6 +789,83 @@ test("pdpBookIt: lối nạp lại theo cửa sổ — lần hai có giá thì g
   assert.ok(pb?.calendar, "lịch lần một được giữ");
 });
 
+// ---------- thân phản hồi báo lỗi của khối đặt phòng (claudedp-2112-28, chấm vòng 7 trả lại) ----------
+// Thân báo lỗi của nguồn không có data.node.pdpPresentation.bookIt nên KHÔNG phải là dữ liệu của căn. Nếu tính nó là
+// «có nguồn» thì căn lỗi thành «live», ID vào danh sách đã thu và lượt sau không thu lại. Ở cả hai lối, thân lỗi phải
+// cho đúng kết quả như khi phản hồi không tới (bookIt null); thân lỗi vẫn ghi nguyên vẹn ở payload.pdpBookIt.
+
+const THAN_LOI: { nhan: string; than: unknown }[] = [
+  { nhan: "thân lỗi, data null", than: { errors: [{ message: "Could not resolve listing" }], data: null } },
+  { nhan: "thân lỗi, data không có khối của căn", than: { errors: [{ message: "Could not resolve listing" }], data: { node: null } } },
+];
+/** Đối chứng: cùng trang mà phản hồi khối đặt phòng không tới. */
+const KHONG_TOI = { nhan: "phản hồi không tới", than: null };
+const TRANG_KHONG_NGUON = (bookIt: unknown): Record<string, unknown> => ({ state: null, pdp: null, cal: null, status: 200, bookIt });
+
+/** Nạp trang giả trả CÙNG một trang ở mọi lần gọi (để thử «nạp lại vẫn vậy»); `lan` nhận một phần tử mỗi lần gọi. */
+function loadMotTrang(trangX: Record<string, unknown>, lan: number[]): LoadPage {
+  return async () => {
+    lan.push(1);
+    return trang(trangX);
+  };
+}
+
+test("thân lỗi (tệp ID): trang 200, không có nguồn nào, khối đặt phòng trả thân báo lỗi → nạp lại một lần, vẫn vậy thì «empty», vẫn ghi item và vẫn đánh dấu đã thu như khi phản hồi không tới", async () => {
+  for (const { nhan, than } of [...THAN_LOI, KHONG_TOI]) {
+    const lan: number[] = [];
+    const daThu: string[] = [];
+    const { items, stats } = await collectBatch(
+      base(loadMotTrang(TRANG_KHONG_NGUON(than), lan), { fromIdFile: true, onCaptured: (id) => void daThu.push(id) }),
+    );
+    assert.equal(lan.length, 2, `${nhan}: phải nạp lại đúng một lần`);
+    assert.equal(stats.emptyRetried, 1, nhan);
+    assert.equal(stats.empty, 1, nhan);
+    assert.equal(stats.alive, 0, `${nhan}: không được tính là còn sống`);
+    assert.equal(stats.errors, 0, `${nhan}: căn trống không tính là lỗi`);
+    assert.equal(items.length, 1, `${nhan}: căn trống vẫn thành item`);
+    const pl = payloadCua(items[0]);
+    assert.equal(pl?.pageOutcome, "empty", nhan);
+    assert.deepEqual(daThu, ["1001"], `${nhan}: căn trống ở lối tệp ID vẫn được đánh dấu đã thu (thiết kế cũ)`);
+    assert.deepEqual(pl?.[KHOA_MOI], than, `${nhan}: payload.pdpBookIt ghi đúng thân bắt được — thân lỗi cũng ghi nguyên`);
+  }
+});
+
+test("thân lỗi (hàng đợi): trang 200, không có nguồn nào, khối đặt phòng trả thân báo lỗi → 0 item, lỗi 1, không đánh dấu đã thu — y như khi phản hồi không tới", async () => {
+  for (const { nhan, than } of [...THAN_LOI, KHONG_TOI]) {
+    const lan: number[] = [];
+    const daThu: string[] = [];
+    const { log, dong } = thuLog();
+    const { items, stats } = await collectBatch(
+      base(loadMotTrang(TRANG_KHONG_NGUON(than), lan), { log, onCaptured: (id) => void daThu.push(id) }),
+    );
+    assert.equal(lan.length, 1, `${nhan}: lối hàng đợi không nạp lại`);
+    assert.equal(items.length, 0, `${nhan}: căn không có dữ liệu không thành item`);
+    assert.equal(stats.errors, 1, nhan);
+    assert.equal(stats.alive, 0, nhan);
+    assert.deepEqual(daThu, [], `${nhan}: ID không vào danh sách đã thu — lượt sau thu lại`);
+    assert.match(dong.join("\n"), /FAIL không bắt được nguồn nào/u, `${nhan}: log ghi lỗi như khi không có nguồn nào`);
+  }
+});
+
+test("chiều ngược: khối đặt phòng có hình căn nhưng chưa có giá, đứng một mình → vẫn «live» ở cả lối tệp ID và lối hàng đợi", async () => {
+  // lối tệp ID: có dữ liệu căn nên không nạp lại, không xếp vào «trống»
+  const calls: string[] = [];
+  const tepId = await collectBatch(
+    base(loadGia({ "1001": { state: null, pdp: null, cal: null, bookIt: BOOK_IT_RONG } }, calls), { fromIdFile: true }),
+  );
+  assert.equal(calls.length, 1, "có dữ liệu căn thì không nạp lại");
+  assert.equal(tepId.stats.alive, 1);
+  assert.equal(tepId.stats.empty, 0);
+  assert.equal(tepId.stats.errors, 0);
+  assert.equal(tepId.items[0]?.meta?.hasPrice, false, "chưa có giá");
+  assert.equal(payloadCua(tepId.items[0])?.pageOutcome, "live");
+  // lối hàng đợi: thành item, đếm vào noPrice, không tính là lỗi
+  const hangDoi = await collectBatch(base(loadGia({ "1001": { state: null, pdp: null, cal: null, bookIt: BOOK_IT_RONG } })));
+  assert.equal(hangDoi.items.length, 1);
+  assert.equal(hangDoi.stats.errors, 0);
+  assert.equal(soDo(hangDoi.stats).noPrice, 1);
+});
+
 /** Chạy BỘ LẬP LỊCH THẬT (lõi ghi manifest và tệp item) với trình duyệt giả hoặc bộ thu giả; thư mục tạm; không mạng. */
 async function chayLichGia(args: { collector: unknown; tienTo: string; kichBan?: KichBan; the?: TrangMang }) {
   const { runCollector } = await import("../core/scheduler.js");
