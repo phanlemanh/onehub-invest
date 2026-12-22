@@ -104,5 +104,13 @@
    "p": "Tài liệu và tìm bằng tên cũ chưa có phép đo. Đã thêm."
   }
  ],
- "scope_plain": "Vòng này dừng ở mã đã chấm và tờ áp; đưa lên vnre.io là các lời riêng của anh."
+ "scope_plain": "Vòng này dừng ở mã đã chấm và tờ áp; đưa lên vnre.io là các lời riêng của anh.",
+ "decisions": [
+  {
+   "id": "E14",
+   "q": "Tờ áp chặng B đã đủ rõ để làm theo và lùi lại được chưa?",
+   "why": "Tờ này là thứ được làm theo từng dòng khi áp lên máy thu và cloud. Ba người chấm máy đều đề xuất đạt."
+  }
+ ],
+ "analyst_plain": "Bảy phép đo chạy lại ở vòng 2 không có số so với code cũ, vì phép đo mới sinh cùng việc này."
 }
