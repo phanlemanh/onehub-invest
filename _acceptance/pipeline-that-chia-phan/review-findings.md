@@ -1,47 +1,54 @@
-# Review findings — pipeline-that-chia-phan, round 1
+# Review findings: pipeline-that-chia-phan (round 2)
 
 ## Trong hợp đồng
 
-- **Phép kiểm «không còn tiến trình test» của AC-2 (E2, E9) luôn xanh: pgrep nhận mẫu `--test…` như một cờ sai** — `_acceptance/pipeline-that-chia-phan/rang/e9.mjs:20` · high · AC: AC-2
-  `testCua` gọi `spawnSync("pgrep", ["-f", `--test.*${kho}`])`, và `tienTrinhCua` ở scripts/pipeline-that-chia.test.mjs:236 cũng viết như vậy. Mẫu bắt đầu bằng `--` mà không có dấu `--` ngăn cách, nên pgrep đọc nó là cờ.  Đã chạy thử trên máy này với một tiến trình sống có dòng lệnh khớp mẫu: - `pgrep -f "--test.*ptc-kho-XYZ"` in `pgrep: illegal option -- -`, mã 2, stdout rỗng. - `pgrep -f -- "--test.*ptc-kho-XYZ"` ra đúng pid.  Mã không xem `status` hay stderr, nên chuỗi rỗng luôn được hiểu là «không còn tiến trình». Hậu quả: 1. Vế «không còn tiến trình test nào của lượt» của AC-2 chưa hề được đo. Các dòng «tiến trình test còn không» trong evidence/e9.txt và khẳng định `sot === ""` của E2 vẫn xanh dù tiến trình còn sống. 2. Hai lệnh dọn `pkill -KILL -f --test.*…` (e9.mjs:128, pipeline-that-chia.test.mjs:265) hỏng cùng cách. Đã thử: mã 2, tiến trình vẫn sống. 3. Không có chiều đỏ nào cho vế này nên lỗi không lộ; chiều đỏ hiện có chỉ đo DB.  Cần thêm `--` trước mẫu, coi mã khác 0 và 1 là lỗi, thêm chiều đỏ có tiến trình test sót, rồi chạy lại E2 và E9 để lấy bằng chứng mới.
-- **SIGTERM mẹ khi DB thợ phụ đang dựng để sót DB lượt trên cụm, trái hạn 90 giây của AC-2** — `pipeline/chay-that.mjs:244` · medium · AC: AC-2
-  `tat()` gửi SIGTERM ngay cho mọi `thoPhu[].con`, kể cả thợ phụ mà `db-thu.sh` còn đang ở bước `createdb -T`. Lúc đó db-thu.sh mới có `trap xoa_db EXIT`, chưa có trap TERM. Bash thoát ngay và chạy `dropdb --if-exists` khi CREATE DATABASE chưa commit, nên lệnh xoá không thấy DB. Tiến trình `docker exec createdb` không nhận tín hiệu, chạy tiếp và tạo xong DB sau đó.  Đã tái hiện bằng db-thu.sh và chay-that.mjs thật với docker giả có createdb mất 8 giây (chưa thử trên Postgres thật): - 08:27:55 createdb p2 bắt đầu - 08:27:56 SIGTERM mẹ - 08:27:56 dropdb p2 (không có) - 08:28:03 createdb p2 xong - `oneinvest_suite_pipeline_that_p2_<pid>` còn lại sau khi cả lượt đã thoát  Trên M5 mỗi bản khoảng 7,6 GB và dựng 18–36 giây cho mỗi thợ phụ, nên cửa sổ này không nhỏ. DB sót chiếm đĩa và một suất của TRAN_DB = 4 cho tới khi một lượt db-thu.sh sau dọn mồ côi. AC-2 đòi DB phụ mất trong 90 giây khi mẹ chết lúc đang dựng, nhưng E9 chỉ thử SIGKILL ở mốc «dang-dung», không thử SIGTERM. Đường hết hạn 900 giây ở dòng 298–302 cũng gửi SIGTERM kiểu này.  Hướng sửa: với thợ phụ chưa sẵn sàng thì không gửi SIGTERM mà để `--giu-db` tự thoát khi mẹ mất, hoặc cho db-thu.sh hoãn TERM tới khi createdb xong. Thêm kịch bản SIGTERM × dang-dung vào E9.
-- **SIGTERM/SIGINT mẹ khi DB thợ phụ đang createdb: dropdb chạy trước khi createdb xong, DB thợ phụ bị bỏ lại trên cụm** — `pipeline/chay-that.mjs:244` · medium · AC: AC-2
-  `tat()` gửi SIGTERM tới mọi `thoPhu[].con`, kể cả thợ còn đang dựng (con được đẩy vào thoPhu ở dòng 288, trước khi DB sẵn sàng). Lúc đó db-thu.sh đang chờ `docker exec … createdb -T` ở tiền cảnh và chưa đặt trap TERM (trap TERM chỉ đặt sau createdb), nên bash chết ngay và chạy trap EXIT `xoa_db`. `dropdb --if-exists` chạy khi DB chưa tồn tại, không lỗi, còn `docker exec createdb` là tiến trình mồ côi vẫn chạy tiếp tới xong.  Đã dựng lại bằng docker giả có createdb _p2_ mất 5 giây, chạy chay-that.mjs thật rồi SIGTERM mẹ. Nhật ký: `…924 createdb p2 BAT DAU`, `…925 SIGTERM me`, `…925 dropdb p2`, `…929 createdb p2 XONG`. Không có dropdb nào sau đó, chay-that thoát 143. Chưa thử trên Postgres thật.  Hậu quả: một bản chép cỡ DB lượt nằm lại tới khi một lượt `--chay` sau chạy don_mo_coi, trái AC-2 (sau SIGTERM không còn DB thợ phụ; hạn 90 giây khi DB phụ đang dựng). DB sót cũng được tính vào TRAN_DB và chiếm đĩa. Nhánh hết hạn 900 giây ở dòng 302 dùng cùng cách kill nên có cùng lỗi.  E2 và E9 không bắt được: kịch bản «đang dựng» của E9 chỉ thử SIGKILL mẹ, khi đó db-thu.sh không bị giết nên tự dọn đúng. Hướng sửa: với thợ chưa sẵn sàng, chờ createdb xong rồi mới cho dừng, hoặc để db-thu.sh bẫy TERM trong lúc createdb và dropdb sau khi createdb kết thúc.
-- **Phép kiểm «không còn tiến trình node --test» của E9 luôn xanh: pgrep từ chối mẫu bắt đầu bằng «--», lỗi bị nuốt thành chuỗi rỗng** — `_acceptance/pipeline-that-chia-phan/rang/e9.mjs:20` · medium · AC: AC-2
-  `testCua` gọi `spawnSync("pgrep", ["-f", `--test.*${kho}`])`. pgrep của macOS hiểu `--test…` là cờ. Chạy thử với một tiến trình khớp đang sống: status 2, stdout rỗng, stderr `pgrep: illegal option -- -`; đổi mẫu thành `[-]-test.*…` thì ra đúng pid. Mã chỉ đọc `.stdout.trim()`, không xét status hay stderr, nên hàm luôn trả "" và `kq.test` không bao giờ đỏ.  Vì vậy vế «không còn tiến trình test nào của lượt» của AC-2 chưa hề được đo, và các dòng «tiến trình test còn không» trong evidence/e9.txt là kết quả rỗng. Lệnh dọn `pkill -KILL -f --test.*` ở dòng 128 cũng hỏng im lặng vì cùng lý do. Không có chiều đỏ nào cho vế này nên tự kiểm không lộ ra.  Sửa: dùng mẫu `[-]-test.*…` (hoặc chèn `--` trước mẫu) và coi status khác 0 và 1 là lỗi, rồi chạy lại E9 trên M5.
-- **E2 cùng lỗi pgrep: khẳng định «còn tiến trình test sau SIGTERM/SIGKILL» không thể đỏ** — `scripts/pipeline-that-chia.test.mjs:236` · medium · AC: AC-2
-  `tienTrinhCua` cũng gọi `pgrep -f "--test.*<kho>"`. Trên macOS lệnh thoát 2 với `illegal option -- -` và stdout rỗng, nên `sot` luôn là "" và `assert.equal(sot, "", …)` ở dòng 275 luôn đạt, kể cả khi bộ chạy để sót node --test. Vòng chờ ở dòng 262 cũng thoát sớm vì coi như đã hết tiến trình, và `pkill` dọn ở dòng 265 mang cùng mẫu hỏng.  Đã thử trên bản sao với mẫu sửa thành `[-]-test.*…`: bốn ca E2 vẫn xanh. Tức là hành vi dọn tiến trình của chay-that.mjs hiện đúng trong kịch bản này; lỗi nằm ở phép kiểm, nó sẽ không bắt được nếu sau này phần giết nhóm của `--canh` bị hỏng.
-- **Hình dạng 4 (âm tính một mình): phép dò «không còn tiến trình node --test» luôn rỗng vì pgrep báo lỗi cờ (E9)** — `_acceptance/pipeline-that-chia-phan/rang/e9.mjs:20` · high · AC: AC-2
-  `testCua` gọi `pgrep -f "--test.*<kho>"` không có `--` ngăn cờ. Mẫu bắt đầu bằng `--` nên pgrep của macOS hiểu là cờ. Đã chạy thử khi có một `node --test --test-concurrency=1 <kho>/x.test.mjs` đang sống: mã 2, stdout rỗng, stderr «pgrep: illegal option -- -»; thêm `--` thì ra đúng pid. Mã chỉ đọc stdout, không xét status, nên `testCua` luôn trả chuỗi rỗng. Vì vậy `if (kq.test) loi.push(...)` (dòng 116) không bao giờ đỏ, và câu «tiến trình test còn không» trong evidence/e9.txt không đo được gì. Không có đối chứng dương (đếm được tiến trình test trước khi giết), và chiều đỏ cũng chỉ xét DB. Vế AC-2 «không còn tiến trình test nào của lượt» do đó chưa được đo trên container thật. `pkill -KILL -f "--test.*…"` ở dòng 128 dính cùng lỗi nên bước dọn cũng không chạy.
-- **Hình dạng 4 (âm tính một mình): `assert.equal(sot, "")` của E2 luôn đúng vì pgrep báo lỗi cờ** — `scripts/pipeline-that-chia.test.mjs:236` · high · AC: AC-2
-  `tienTrinhCua` gọi `pgrep -f "--test.*${g}"`, cùng lỗi như e9.mjs: pgrep của macOS thoát 2 «illegal option -- -», stdout rỗng kể cả khi tiến trình đang chạy (đã chạy thử). Assert ở dòng 275 `assert.equal(sot, "", "còn tiến trình test sau …")` vì vậy xanh vô điều kiện cho cả SIGTERM lẫn SIGKILL. Điều kiện thoát vòng chờ `!tienTrinhCua(kho.g)` cũng luôn đúng, và `if (sot) pkill` ở dòng 265 không bao giờ chạy. Không có chỗ nào khẳng định hàm này thấy tiến trình trước khi giết, cũng không có chiều đỏ cho phần giết nhóm tiến trình của `--canh`: bỏ phần ấy thì test vẫn xanh.
-- **Hình dạng 4 (âm tính một mình): kịch bản «SIGKILL mẹ khi DB phụ đang dựng» của E9 không chứng minh DB phụ từng được dựng** — `_acceptance/pipeline-that-chia-phan/rang/e9.mjs:98` · medium · AC: AC-2
-  Với `luc === "dang-dung"`, mã giết mẹ ngay khi thấy tiến trình bash db-thu.sh của p2, không chờ hay kiểm createdb đã bắt đầu. `truoc` giữ nguyên 0 và chỉ được gán ở nhánh `dang-chay`; đối chứng ở dòng 114 cũng loại kịch bản này. Trước createdb, db-thu.sh còn chạy don_mo_coi, df và giu_mau_moi. Assert duy nhất là sau 90 giây không còn DB `…_p2_<pid>`, và nó cũng xanh khi db-thu dừng trước createdb hoặc DB chưa từng tồn tại. evidence/e9.txt ghi đúng cảnh này: «DB trước 0, còn 0». Thiếu bước quan sát DB p2 xuất hiện (hoặc createdb đang chạy) trong khoảng 90 giây.
+- **Đường nhiều thợ gọi process.exit khi stdout (pipe) chưa xả hết: mất dòng tổng, tên ca đỏ và «ℹ fail»** — `pipeline/chay-that.mjs:340` · medium · AC: AC-3
+  `chayDonVi` ghi cả đầu ra của một đơn vị bằng một lần `process.stdout.write` (dòng 264). Cuối `nhieuTho`, mã in khối tổng rồi gọi ngay `process.exit(do_ ? 1 : 0)`. Trên macOS, stdout là pipe thì ghi bất đồng bộ, nên `process.exit` bỏ phần còn trong bộ đệm.  Bình thường vòng chờ thợ phụ xoá DB (dòng 316) vô tình cho đủ thời gian xả. Khi không có thợ phụ nào (bớt thợ vì trần DB hoặc đĩa, hay hàng đợi hết trước khi mở thợ), `Promise.all([])` xong ngay và phần cuối bị cắt.  Đã chạy thử `chay-that.mjs` thật với docker giả, vai may-phat-trien, DB_THU_DB khớp URL, một ca đỏ in khoảng 560 KB, đọc qua `spawnSync`. Cả 4 lần đều nhận đúng 65.536 byte, không có dòng `── tổng`, không có `ℹ fail 1`, không có `✖ <tên ca>`; mã thoát vẫn là 1. Cùng ca ấy qua đường một thợ (vai may-thu) và qua bản ở commit gốc (stdio inherit) đều ra đủ.  Hậu quả: lượt đỏ mà bên đọc không có tên ca đỏ hay dòng tổng, trái AC-3. Điều kiện là đơn vị xong cuối in hơn 64 KB, ví dụ một assert deepEqual lệch lớn; lượt M5 đã đo chỉ khoảng 8 KB mỗi đơn vị nên chưa gặp. Các ca E3 dùng ca giả in ít nên không bắt được.  Hướng sửa: đặt `process.exitCode` rồi để tiến trình tự hết, hoặc chờ callback của lần `process.stdout.write` cuối trước khi thoát. Đường một thợ (dòng 127) cũng gọi `process.exit` ngay sau khi ghi nên nên sửa cùng cách; thử với bên đọc nhanh thì chưa mất dữ liệu.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Hình dạng 4 (âm tính một mình): E6 nói «đủ ca» nhưng chỉ kiểm sự vắng mặt của vài chuỗi, không đối chiếu danh sách ca**
-  Người dùng thấy gì: Việc xác nhận lượt chạy trên M5 đủ mọi ca đang dựa vào chính bộ chạy tự báo. Nếu bộ chạy báo sai, bước kiểm bằng chứng không tự phát hiện được.
-  Căn cứ: Người dùng chưa gặp hậu quả nào và không lộ hay mất dữ liệu; việc thiếu ca đã có chốt riêng trong bộ chạy, còn bước đối chiếu độc lập có thể bổ sung sau.
-  file: `_acceptance/pipeline-that-chia-phan/rang/e6.mjs`
-  severity: high
-  Đề xuất: known-limits
-
-- **Hình dạng 5 (tuyên quét lớp nhưng chỉ có điểm): ma trận E4 vai × DATABASE_URL thiếu ô, và «ô một thợ» chỉ đo một ô**
-  Người dùng thấy gì: Một số tổ hợp máy và nơi chứa dữ liệu chưa được thử về số phần chạy song song. Nếu sau này có thay đổi làm sai ở các tổ hợp đó, bộ kiểm có thể không báo.
-  Căn cứ: Chưa thấy hành vi sai nào, không ảnh hưởng dữ liệu người dùng, và bổ sung các tổ hợp còn thiếu về sau là việc rẻ.
-  file: `scripts/pipeline-that-chia.test.mjs`
+- **Lượt đỏ vì ca tự bỏ qua vẫn in «ℹ fail 0», nên bên đọc theo dòng tổng hiểu là xanh**
+  Người dùng thấy gì: Khi lượt kiểm đỏ vì có ca tự bỏ qua, dòng tổng vẫn ghi không có ca hỏng. Ai hoặc công cụ nào chỉ đọc dòng tổng có thể tưởng lượt đã đạt.
+  Căn cứ: Lượt vẫn báo đỏ và nêu tên ca bị bỏ qua, không mất hay lộ dữ liệu; chỉ bên đọc riêng dòng tổng mới bị nhầm.
+  file: `pipeline/chay-that.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 (không ghim thông điệp): các ô «bớt thợ» của E5 chỉ đếm dòng, không kiểm lý do**
-  Người dùng thấy gì: Khi lượt chạy phải giảm số phần, bộ kiểm không xác nhận lý do in ra có đúng không. Người đọc có thể nhận một lời giải thích sai mà không được cảnh báo.
-  Căn cứ: Hậu quả nhẹ vì mọi ca vẫn chạy và không mất dữ liệu; siết phép kiểm về sau là việc rẻ.
-  file: `scripts/pipeline-that-chia.test.mjs`
+- **`--canh` và tiến trình mẹ không xử lý SIGHUP: nhóm `node --test` tách rời bị bỏ lại khi cả nhóm nhận tín hiệu treo máy**
+  Người dùng thấy gì: Đóng cửa sổ dòng lệnh hoặc phiên bị treo giữa chừng có thể để lại tiến trình kiểm chạy ngầm trên máy.
+  Căn cứ: Chỉ ảnh hưởng máy phát triển, tốn tài nguyên tạm thời, người dùng tự tắt tiến trình được và không mất dữ liệu thật.
+  file: `pipeline/chay-that.mjs`
   severity: low
   Đề xuất: known-limits
 
-⚠ Cụm ngoài vùng phủ: 5/11 lỗi rơi vào file không bộ đo nào phủ (_acceptance/pipeline-that-chia-phan/rang/e9.mjs, _acceptance/pipeline-that-chia-phan/rang/e6.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+- **m5-luot.sh ghi «db_con_lai 0» khi câu đếm DB bị lỗi**
+  Người dùng thấy gì: Nếu việc đếm cơ sở dữ liệu tạm bị trục trặc, bản bằng chứng vẫn ghi là đã dọn sạch dù chưa đếm được.
+  Căn cứ: Chỉ xảy ra khi riêng bước đếm hỏng, ảnh hưởng độ tin của bằng chứng chứ không ảnh hưởng dữ liệu người dùng, sửa sau rẻ.
+  file: `_acceptance/pipeline-that-chia-phan/rang/m5-luot.sh`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 4 (âm tính một mình): «0 DB của lượt còn lại» của E6 xanh cả khi không dò được DB nào của lượt**
+  Người dùng thấy gì: Phép kiểm việc dọn dẹp có thể báo đạt cả khi không nhận ra được cơ sở dữ liệu tạm nào để đếm. Kết quả của lượt đo hiện tại không bị ảnh hưởng.
+  Căn cứ: Bằng chứng đang trình có đủ danh sách để đếm; rủi ro chỉ ở lần đo sau, không mất hay lộ dữ liệu.
+  file: `_acceptance/pipeline-that-chia-phan/rang/e6.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (chuỗi có mặt thay cho quan hệ): «khe khác đang chạy lượt chấm» chỉ được kiểm bằng một chuỗi không rỗng lúc khởi**
+  Người dùng thấy gì: Phép kiểm chưa thật sự chứng minh lượt đo diễn ra lúc máy đang bận việc khác; một dấu vết cũ cũng được tính là đạt.
+  Căn cứ: Số đo hiện có cho thấy máy đã có tải song song, nên hậu quả chỉ là phép kiểm lỏng cho các lần đo sau.
+  file: `_acceptance/pipeline-that-chia-phan/rang/e6.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên nhiều ca, chỉ có một điểm): E7 khai chiều đỏ «bản sao còn 1.800.000» và «HEAD khác commit chốt» nhưng không chạy**
+  Người dùng thấy gì: Một số tình huống mà phép kiểm hứa sẽ bắt được thì chưa từng được thử, nên chưa chắc chúng được phát hiện nếu xảy ra.
+  Căn cứ: Giới hạn giờ hiện tại vẫn đúng, không ảnh hưởng người dùng hay dữ liệu, bổ sung ca thử sau tốn ít công.
+  file: `_acceptance/pipeline-that-chia-phan/rang/e7-e8.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+⚠ Cụm ngoài vùng phủ: 4/7 lỗi rơi vào file không bộ đo nào phủ (_acceptance/pipeline-that-chia-phan/rang/m5-luot.sh, _acceptance/pipeline-that-chia-phan/rang/e6.mjs, _acceptance/pipeline-that-chia-phan/rang/e7-e8.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
