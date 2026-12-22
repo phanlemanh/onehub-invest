@@ -1,0 +1,129 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+feature_slug: danh-ba-nguoi-len-cloud
+# Mọi DB thử theo tên oneinvest_suite_ng5* (db-thu.sh); DB chung hay DB máy thu sống → thoát 2 có tên. Không eval nào ghi lên cloud
+# trước lời riêng của Mạnh (E9 khai not-run). Không in tên nguồn thật, tên người, SĐT: chỉ số đếm và mã.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ng5_view
+    chay_rieng: true
+    expected: "exit 0 trên lược đồ cấy của lượt: ma trận viết trước: năm loại object_key (pty, prc, bld, stk, unt) × bốn kind (ten, tai_khoan_nguon, sdt, sdt_bam) × hai nguồn (S03, S06), mỗi ô một dòng sống và một dòng nghỉ, ghi qua bộ dựng danh bạ thật (dung-nguoi) cho phần pty, không chèn tay vào view; view party_aliases có đúng các dòng pty_ × (ten, tai_khoan_nguon, sdt), kể cả dòng nghỉ và tai_khoan_nguon S03 (Hỏi-8 lối c: lọc ở bước sync), 0 dòng sdt_bam, 0 dòng vật khác; mỗi ô một assert tên NG5-AC-1/<ô>; số dòng bằng câu đếm thẳng viết tay trên registry_aliases (không đọc view); chụp băm nội dung (md5 theo khoá) và định nghĩa pg_catalog của mọi bảng có sẵn trước và sau migration → không đổi; áp migration hai lần không lỗi, danh mục giống nhau; dòng đầu tệp chứa lệnh lùi, chạy lệnh lùi → danh mục về như trước; chiều đỏ 1: đột biến view bỏ điều kiện kind → «NG5-AC-1 sdt_bam lọt party_aliases»; chiều đỏ 2: đột biến bỏ điều kiện object_key → «NG5-AC-1 bí danh vật khác lọt party_aliases»; chiều đỏ 3: đột biến thêm vế lọc S03 vào view → «NG5-AC-1 view lọc mã tài khoản S03, máy thu mất kết quả»"
+    paths: [db/migrations/*party_aliases*, pipeline/tests/danh-ba-nguoi-len-cloud.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; cloud giả ghi lại câu SQL: FILL chứa parties, party_aliases, party_roles, party_contacts, party_activity_stats, party_activity_weeks; CLOUD_ALLOW có mục cho cả sáu; payload mỗi bảng chỉ gồm cột của CLOUD_ALLOW (đọc khoá JSON trong câu stage), không run_id; party_contacts cấy hai dòng sdt và một dòng chat_profile → payload chỉ hai dòng sdt (localReadSql thật có mệnh đề LOCAL_ONLY_ROWS); party_aliases cấy một tai_khoan_nguon S03 và một S06 → payload chỉ dòng S06, chiều đỏ: bỏ mệnh đề LOCAL_ONLY_ROWS của party_aliases → «NG5-AC-2 mã tài khoản S03 lọt payload»; cấy thêm một cột birth_note vào parties máy thu → không có trong payload; cloud giả thiếu bảng Người → lượt xong exit 0, đúng một dòng cảnh báo mỗi bảng nêu tệp docs/ops/cloud-schema-catchup-*-danh-ba-nguoi.sql, các bảng khác vẫn có câu stage; máy thu chưa áp migration (không có view party_aliases) → lượt xong exit 0, đúng một dòng cảnh báo nêu migration, các bảng khác vẫn có câu stage; chiều đỏ 1: bỏ mục LOCAL_ONLY_ROWS của party_contacts → «NG5-AC-2 chat_profile lọt payload»; chiều đỏ 2: bỏ mục CLOUD_ALLOW của party_roles → dừng ở pha scan nêu «party_roles.run_id chưa khai», 0 dòng vai được nạp; khai thêm run_id ở COT_SOAT_NGUOI → «NG5-AC-2 run_id lọt payload»"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; token tên nguồn đọc từ source_registry của lượt cấy vào party_aliases.value (kind ten) ở hai dạng (tên miền đầy đủ, biến thể nameVariants) và vào party_roles.evidence (một khoá json và một giá trị json): payload gửi value NULL cho cả hai bí danh ấy, ô json mang mã S0x, findSourceNames trên payload = 0; bí danh ten không chứa tên nguồn gửi nguyên văn (đối chứng dương); lối thử tắt che → PhaseError pha scan nêu «party_aliases.value» (và «party_roles.evidence» ở ca thứ hai), exec cloud giả không nhận câu stage nào"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; cloud giả là lược đồ trên DB thử, mỗi ca một lần cấy rồi gỡ: (a) cột ngoài CLOUD_ALLOW ở parties → đúng một vi phạm «cột ngoài danh sách cho phép: parties.<cột>»; (b) cột birth_date ở một bảng public không phải bảng Người (vd market_metrics) → một vi phạm nêu bảng và cột; (c) cột gioi_tinh, (d) cột zalo_uid → mỗi ca một vi phạm; (e) một dòng party_contacts kind chat_profile → một vi phạm; (f) một dòng registry_aliases → một vi phạm; (f2) một dòng party_aliases kind tai_khoan_nguon source S03 → một vi phạm; (g) một dòng party_contacts kind sdt có evidence {\"dob\":…} và một dòng party_roles có evidence {\"zalo_uid\":…} → mỗi dòng một vi phạm nêu bảng, cột, khoá; (h) đối chứng dương: cột has_zalo, cột zalo_display_name và khoá evidence post_ids → 0 vi phạm, ghim thông điệp «NG5-AC-4 hồ sơ Zalo không là trường cấm»; (i) cloud sạch → 0 vi phạm; ca (b) qua gatePii thì lượt dừng ở pha gate, exec không nhận câu stage nào; chiều đỏ: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → ca (b) đỏ «NG5-AC-4 cột cấm không bị bắt»"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: config:executors.script.ng5_ddl
+    chay_rieng: true
+    expected: "exit 0; tệp catchup áp hai lần liền lên lược đồ trống của lượt (db-thu, có bảng ref_lookup như cloud) không lỗi; cột của mỗi bảng Người bằng đúng CLOUD_ALLOW (đọc information_schema, so module sync-cloud thật); khoá chính như máy thu; 0 ràng buộc FOREIGN KEY; có bốn chỉ mục đọc; có REVOKE cho anon, authenticated (has_table_privilege anon SELECT = false); nhãn ref_lookup mà people.ts đọc đều có (đếm theo lookup_name × lookup_value lấy từ câu đọc), chạy lại không nhân dòng; tệp không tạo quan hệ nào khác (đếm pg_class trước, sau); ap.md có năm mục có tên: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; chiều đỏ: thêm một cột vào CLOUD_ALLOW mà không vào catchup → ca nêu tên cột lệch"
+    paths: [docs/ops/cloud-schema-catchup-*-danh-ba-nguoi.sql, pipeline/sync-cloud.mjs, _acceptance/danh-ba-nguoi-len-cloud/ap.md, pipeline/tests/danh-ba-nguoi-ddl.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ng5_app
+    chay_rieng: true
+    expected: "exit 0; trên DB thử dựng theo khuôn cloud (sáu bảng Người, sale_offers là bảng, offer_registry_link; không có sale_offer_records, offer_project, registry_events) cấy ba người (một S03 có tên, SĐT, tài khoản; một S06; một merged) kèm tin và gắn dự án, VERCEL=1, render máy chủ thật của /ops/people (không lọc; lọc dự án; lọc khu; lọc Sẵn sàng gọi) và /ops/people/<party_key> (mọi vùng): không có chữ «Chỉ ở máy thu» ở cấp trang, 0 lỗi quan hệ không tồn tại (42P01); số tin và dự án của người cấy bằng số cấy trên sale_offers, offer_registry_link (Hỏi-7); vùng lịch sử gộp hiện «Chỉ ở máy thu»; trên DB khuôn máy thu (không VERCEL) cùng dòng cấy, kết quả các câu đọc bằng trước khi đổi (so với bản sao câu cũ); ba vai owner, admin, ops thấy giá trị bí danh; vai Người xem theo Hỏi-2 (bản nháp theo khuyến nghị: thấy số đếm và mã, HTML không chứa tên, SĐT, tài khoản cấy); chưa đăng nhập → «Cần đăng nhập ops»; DB không có bảng parties (VERCEL=1) → «Chỉ ở máy thu»; soát tệp: people.ts, people-ho-so.ts, people-loc.ts không còn chuỗi registry_aliases; chiều đỏ: đột biến giữ vế VERCEL → «NG5-AC-6 cloud vẫn chặn danh bạ»"
+    paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**, app/tests/danh-ba-nguoi-len-cloud.test.tsx, pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.ng5_kho
+    chay_rieng: true
+    long_running: 25
+    expected: "exit 0 trên bản chép trọn DB máy thu (DB thử oneinvest_*, sau NG0 và NG1), lượt khô --kho (mọi biến đường cloud trỏ 127.0.0.1:1): số dòng mỗi bảng Người trong payload = câu đếm thẳng viết tay cùng snapshot, đã trừ dòng AC-9 giữ lại đếm bằng SQL riêng (in số ở lại theo bảng; công tắc coi như bật; in hai số cạnh nhau, theo bảng, theo nguồn × trạng thái cho parties, theo kind cho party_aliases); bộ soát tên nguồn 0 vi phạm; 0 cột cấm; 0 dòng payload còn mã tin ảnh (dò bằng SQL và phép dò riêng); in cỡ payload (MB, số mẻ) và giây pha đọc của các bảng Người, ≤ 60 s; ngay sau, lượt tăng dần trên sổ vừa ghi gửi 0 dòng ở mọi bảng Người; rồi trên cùng DB thử đổi status một người sang merged (merged_into một người khác), đặt retracted_at một liên hệ, xoá một vai → lượt tăng dần kế gửi đúng hai dòng đổi và một khoá xoá, in theo loại; nạp tệp DDL cloud vào lược đồ tạm cùng DB và chép payload vào, in pg_total_relation_size từng bảng kể cả chỉ mục; in số dòng merged, số dòng hai bảng NG1 (đếm lại sau NG0, NG1) và tai_khoan_nguon theo nguồn. Ngoài CI"
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, db/migrations/*party_aliases*]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ng5_ca_cu
+    expected: "exit 0; hồi quy sync-cloud có sẵn (sync-cloud.test.mjs, sync-cloud-pii.test.mjs, soat-tang-a.test.mjs) xanh, không đổi nghĩa ca cũ: thêm bảng Người không làm đỏ ca nào"
+    paths: [pipeline/sync-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ng5_cloud
+    status: not-run
+    expected: "Chạy trong lượt áp sau lời riêng của Mạnh (ap.md mục «lệnh kiểm sau»), không chạy trong S4 vì cloud chưa có bảng Người. exit 0: số người theo nguồn × trạng thái, số bí danh theo kind, số vai, số liên hệ trên cloud = máy thu cùng giờ (cùng hàm đếm của E7), lệch ≤ số dòng mới giữa hai lần đọc; leakGate 0 vi phạm; đọc ô số người trên /ops/people của bản cloud (trước áp: «Chỉ ở máy thu»; sau: N) và so với đếm máy thu cùng giờ; một người thật của đội đăng nhập mở hồ sơ một người, ghi tên người quan sát và ảnh (không tạo tài khoản thử trên cloud); mọi câu cloud là SELECT trong BEGIN READ ONLY"
+    paths: [pipeline/scripts/do-danh-ba-nguoi-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-6
+    executor: ui-check
+    layer: ui-observed
+    paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**]
+    steps:
+      - "Bản chạy: dev server của worktree ở http://localhost:3456 với DATABASE_URL trỏ bản chép trọn DB máy thu đã áp migration của vòng (DB thử oneinvest_*, ghi tên DB) và VERCEL=1; tạo tài khoản thử theo vai trên chính DB thử (node scripts/dev-ops-account.mjs --vai ops, rồi --vai viewer; DATABASE_URL đặt tường minh) và đăng nhập vai ops qua scripts/ui-capture-login.mjs; mỗi ảnh ghi role đọc từ DB; không lên thì FAIL «bản chạy không lên»"
+      - "1280 px sáng: /ops/people → evidence/E10-step1.png; ghi số người trên màn; ngay sau chạy câu đếm của E7 trên cùng DB, ghi số, lệch phải 0"
+      - "1280 px sáng: bấm mã người hàng đầu → hồ sơ → evidence/E10-step2.png"
+      - "Đăng xuất, đăng nhập tài khoản thử vai Người xem, 1280 px sáng: /ops/people → evidence/E10-step3.png; hồ sơ người ấy → evidence/E10-step4.png"
+      - "Soát mọi ảnh: che thanh bên (email đăng nhập); không ngày sinh, giới tính, mã Zalo; thấy thì FAIL «ảnh lộ dữ liệu không rời máy»"
+    expected: "Trang và hồ sơ hiện ở chế độ cloud, không có «Chỉ ở máy thu»; số người trên màn bằng số đếm cùng DB; vai Người xem đúng Hỏi-2 (bản nháp: mã pty_ hiện, ô tên và bí danh «Ẩn với vai Người xem»); ảnh sạch"
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E11
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.design.ng5_gate
+    paths: [app/src/components/ops/people/**, app/src/app/ops/people/**]
+    expected: "exit 0; design-gate (a11y/slop) xanh trên từng tệp giao diện vòng chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; người, bí danh, vai, liên hệ của mọi cảnh do bộ dựng thật ghi (dungNguoi, dungLienLac), trừ một vai S06 chèn tay và hai bảng tổng hợp; ma trận viết trước, mười hai cảnh × sáu bảng (chỉ tin ảnh; tin ảnh đã nghỉ; chuỗi gộp chỉ tin ảnh; tin ảnh không người gửi; chỉ tin chữ; tin ảnh và tin chữ; một chủ thể có bản ghi chữ đã nghỉ; người có vai S06; số trên tin chữ đổi nên không truy được nguồn; số trên tin ảnh đổi; một chủ thể mà bản ảnh của người gửi khác; cùng số ở tin ảnh và tin chữ), mỗi ô số dòng lên cloud giả bằng số viết tay; phép đếm SQL viết riêng của lệnh đo ra đúng tập dòng vắng khỏi payload; dò mọi chuỗi của payload: 0 mã tin ảnh, mã tin chữ vẫn còn; cấy một dòng vào payload của từng bảng → «<bảng> = 1», đối chứng người chỉ có tin chữ → 0; danh sách cột soát bằng đúng CLOUD_ALLOW, cấy ba loại mã vào từng cột và từng khoá JSON của sáu bảng → đúng một vi phạm nêu bảng, cột hay khoá chưa khai → vi phạm có tên; máy thu chưa áp 119 → chép như cũ, có sổ mà thiếu view → dừng, 0 câu nạp; chiều đỏ: bỏ bước lọc → dừng ở pha scan nêu đủ sáu bảng; bỏ bước gỡ mã → dừng, nêu party_roles.evidence và party_contacts.evidence; bỏ luật mặc định ở lại → cảnh số trên tin ảnh đổi lọt lên; 0 câu nạp khi dừng"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; ba kiểu tắt (chưa có dòng, dòng mới nhất tắt, bat không phải boolean) × cloud có bảng hay chưa: 0 câu nạp bảng Người, đúng một dòng nêu công tắc, số lời gọi cloud bằng lượt không có sáu bảng, sale_offers vẫn nạp; dòng mới nhất bật → sáu bảng được nạp; tắt mà cloud có cột cấm → vẫn dừng ở pha gate; ghi công tắc: mỗi lần một dòng ops_audit có lý do, thiếu lý do hay giá trị lạ → từ chối và không ghi; chiều đỏ: bỏ vế đọc công tắc → «NG5-AC-10 tắt mà vẫn gửi bảng Người»"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ng5_sync
+    chay_rieng: true
+    expected: "exit 0; trên lược đồ cloud thử cấy một dòng vào từng bảng và từng luật → danh sách vi phạm bằng danh sách viết tay; thêm mười hai bảng thô → số lời gọi không đổi, không quá 14; LEAK_GATE_TRAN_S = 45; câu gộp quên trả ba mục → hỏi riêng, vẫn đủ vi phạm; chiều đỏ: bỏ bước hỏi riêng → mất đúng ba vi phạm ấy"
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-11
+    executor: script
+    cmd: config:executors.script.ng5_soat
+    expected: "exit 0; lệnh đo đếm đúng số lời gọi và số giây của bước soát; ở lượt kiểm hai phía, bước soát quá 45 giây → LỆCH có tên, dưới trần → không. Số thật trên cloud không đo trong S4 (phán GS 21/12: không thêm lượt đọc trên cloud): đã đo một lần 21/12 07:07Z, ghi ở ap.md bước 4; sau gộp đọc từ nhật ký lượt sync"
+    paths: [_acceptance/danh-ba-nguoi-len-cloud/ap.md, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
