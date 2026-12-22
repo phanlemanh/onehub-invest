@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 89e4353c859fd2bb6ae74813ed105a4adf5881f9
+verified_commit: 2632e3f4fa6fc36d0e15100e5a5c1fe083194bab
 human_signoff: Mạnh 2026-12-22
 ---
 
@@ -248,3 +248,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất (mọi eval chạ
 ## Iterations
 
 Round 5: mọi eval chạy lại xanh trên commit đã ghim; E1, E10, E11 mang từ round 3 vì delta không chạm paths của chúng; E9 không chạy theo hồ sơ.
+
+### Re-pin lần 1 — 2026-12-22, do sửa chuỗi DSN DB chung trong test NG5 cho quét DT-AC-7, lấy main bcb3bb0c3
+run_id: repin-20261222T033132Z-46058
+sha: 2632e3f4fa6fc36d0e15100e5a5c1fe083194bab · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · không chạy theo hồ sơ: E9 · ngoài làn máy: E10 · AC không có chốt máy: AC-8 · giữ theo phần đổi từ 89e4353 (paths không giao phần đổi, không chạy lại): E1←minted-danh-ba-nguoi-len-cloud-E1-r3, E2←minted-danh-ba-nguoi-len-cloud-E2-r5, E3←minted-danh-ba-nguoi-len-cloud-E3-r5, E4←minted-danh-ba-nguoi-len-cloud-E4-r5, E5←minted-danh-ba-nguoi-len-cloud-E5-r5, E6←minted-danh-ba-nguoi-len-cloud-E6-r5, E7←minted-danh-ba-nguoi-len-cloud-E7-r5, E8←minted-danh-ba-nguoi-len-cloud-E8-r5, E12←minted-danh-ba-nguoi-len-cloud-E12-r5, E13←minted-danh-ba-nguoi-len-cloud-E13-r5, E14←minted-danh-ba-nguoi-len-cloud-E14-r5 · chạy lại theo phần đổi: E11 (lệnh mang biến shell — không biết lệnh đọc tệp nào), E15 (vùng bị chạm: pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs)
