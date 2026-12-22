@@ -116,5 +116,6 @@ evals:
     executor: test
     cmd: config:executors.suite.pipeline_that
     long_running: 180
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, pipeline/package.json, pipeline/tests/tin-anh-len-cloud.itest.mjs, pipeline/scripts/tin-anh-luoc-do.test.mjs, db/migrations/**, .github/workflows/ci-test.yml, pipeline/anh-cong-khai.mjs, pipeline/scripts/do-anh-cong-khai.mjs, pipeline/lib/anh-cong-khai-mau.mjs, pipeline/scripts/do-tin-anh-len-cloud.mjs, pipeline/scripts/don-anh-tin-anh.mjs, pipeline/scripts/anh-cong-khai.itest.mjs, pipeline/sync-cloud-gan-tin.test.mjs, pipeline/lib/day-anh.mjs, pipeline/scripts/don-anh-tin-anh.test.mjs]
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/anh-cong-khai.mjs) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (vòng 2 của hồ sơ này). GS phán 22/12, theo mẫu E9 của HT73."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
