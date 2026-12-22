@@ -379,9 +379,30 @@ khoảng 8 giờ; sáng 23/10 policy được đặt tay. Từ vòng này policy
 Chuỗi tự khởi động khi máy khởi động lại:
 
 ```
-đăng nhập macOS → LaunchAgent homebrew.mxcl.colima (RunAtLoad, `colima start -f`)
+đăng nhập macOS → LaunchAgent sh.brew.colima (RunAtLoad, `colima start -f`)
 → VM colima → dockerd → one-invest-db (restart: unless-stopped khai trong db/docker-compose.yml)
+đăng nhập macOS → LaunchAgent com.oneinvest.colima-tu-len (RunAtLoad, chạy một lần) → gỡ tệp số tiến trình cũ khi colima không lên
 ```
+
+Nhãn `sh.brew.colima` là của máy thu từ khi dựng Mac mini; tài liệu và hồ sơ trước đó ghi `homebrew.mxcl.colima`.
+
+**Tác vụ gỡ** (HT73, `scripts/colima-tu-len/chay.sh`). Sau lần máy tắt đột ngột, Lima có thể đọc số tiến trình cũ trong `ha.pid`, `vz.pid` thành «máy ảo đang chạy»
+khi số ấy nay thuộc chương trình khác, rồi colima lỗi và launchd không thử lại (17/12 DB chết thêm 25 phút, `docs/research/db-khong-tu-len-1712.md`). Tác vụ chuyển các
+tệp số cũ hơn giờ khởi động máy sang `~/.oneinvest/colima-tu-len/` rồi gọi lại tác vụ colima. Máy ảo đang sống thì nó chỉ chờ, không dời tệp, không gọi gì. Nó
+thôi khi DB chạy liền 60 giây (thoát 0), hoặc sau 10 phút hay 5 lượt colima (thoát 1, cần người xem). Nhật ký: `~/dev/onehub-invest/pipeline/logs/colima-tu-len.log`.
+Cài, gỡ (không dừng DB; cần lời của Mạnh): `bash scripts/colima-tu-len/cai.sh cai --that`, `… go --that`; thiếu `--that` thì chỉ in kế hoạch.
+
+**DB không lên sau khi máy khởi động lại** — xem theo thứ tự:
+
+1. Đã có người đăng nhập vào máy chưa. Chưa thì colima và tác vụ gỡ đều chưa chạy.
+2. `tail -20 ~/dev/onehub-invest/pipeline/logs/colima-tu-len.log`: tác vụ còn đang thử (tối đa 10 phút) hay đã ghi `THÔI`.
+3. Đã thôi mà lỗi colima là «failed to get Info … connection refused»: gỡ tay. Đây là việc khởi động lại colima nên cần lời của Mạnh, agent không tự làm.
+   - `ps -axww -o pid,command | grep '[l]imactl'` phải không còn dòng nào. Còn dòng nào thì dừng, không dời tệp: dời lúc máy ảo còn sống sẽ sinh máy ảo thứ hai ghi cùng đĩa DB.
+   - Chuyển cả ba tệp sang chỗ khác, không xoá: `~/.colima/_lima/colima/ha.pid`, `~/.colima/_lima/colima/vz.pid`, `~/.colima/_lima/_networks/user-v2/usernet_user-v2.pid`.
+   - `launchctl kickstart gui/$(id -u)/sh.brew.colima`.
+
+Không dùng `colima stop --force` khi đang mắc lỗi này: nó gửi lệnh giết tới đúng số ghi trong tệp, tức là giết nhầm chương trình lạ. Trước khi chủ động khởi động lại hay tắt
+máy, dừng máy ảo êm bằng `colima stop` (Mạnh gõ, hoặc agent khi có lời của Mạnh) để các tệp số được dọn.
 
 - Kiểm (chỉ đọc, chạy lúc nào cũng được): `bash scripts/check-db-autostart.sh live` — policy của container
   đang chạy, `RunAtLoad` của LaunchAgent colima, và LaunchAgent đang nạp. Thước còn `static`, `diff`,
@@ -398,8 +419,8 @@ Chuỗi tự khởi động khi máy khởi động lại:
   - `docker stop one-invest-db` có chủ đích thì container KHÔNG tự bật lại sau lần Docker khởi động kế
     tiếp — đúng nghĩa `unless-stopped`; bật lại bằng `docker start one-invest-db`.
   - Bằng chứng «Docker khởi động lại → DB lên lại» đo trên Docker riêng tạm; chưa diễn tập trên colima của
-    máy (dừng cùng lúc DB và các container dự án khác). Diễn tập là việc Mạnh chọn giờ làm tay; agent không
-    tự khởi động lại colima hay Docker của máy. Diễn tập xong chạy lại lệnh `live`.
+    máy. Diễn tập bằng `cai.sh dien-tap --that --day <dãy>` (DB ngừng một lần, script tự soát điều kiện), chỉ khi Mạnh đã cho
+    khung giờ; agent không tự khởi động lại colima hay Docker của máy. Diễn tập xong chạy lại lệnh `live`.
 
 ## DB local trong volume `onehub_pgdata` (2026-10-29, `_acceptance/db-vao-volume/`)
 
@@ -509,6 +530,12 @@ giữa chuỗi) thì launchd thấy 0.
   hoặc `… bước push-ops-facts …` — `grep 'JOB FAIL' pipeline/logs/cloud-sync.log`; zalo-import: `JOB FAIL [zalo-import-daily]
   bước transform-zalo mã 1` — `grep 'JOB FAIL' pipeline/logs/zalo-import.log`). Bộ chạy bước:
   `scripts/lib/job-step.sh` (`job_run` — chạy tiếp, giữ mã hỏng đầu tiên).
+- **Thước «Đồng bộ cloud» (HT27 `cloud-sync-hong-phai-bao`):** `check-freshness` xem các lượt bước `sync-cloud` gần nhất trong
+  `pipeline/logs/cloud-sync.log` (dòng `sync bắt đầu` và `JOB STEP [cloud-sync] bước sync-cloud mã <n> giây <s>`; lượt mất dòng kết
+  tính là hỏng). 2 lượt gần nhất đều hỏng thì đỏ tới khi có một lượt tốt; một lượt 60′ chưa có dòng kết cũng đỏ. Đỏ thì thoát 1, dòng
+  `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi số lượt bằng `CLOUD_SYNC_HONG_N`, mức chờ bằng `CLOUD_SYNC_HONG_PHUT`,
+  đổi tệp bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có
+  job nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
 - **Còn nuốt lỗi, đang chờ:**
   - Đoạn **nạp** của `chotot-daily.sh` (`import-chotot` không kiểm mã) và `apify-facebook-daily.sh`
     (`import-airbnb … || true`, state vẫn nhảy qua snapshot hỏng) — làn ZCode, yêu cầu `P3-1` của đợt

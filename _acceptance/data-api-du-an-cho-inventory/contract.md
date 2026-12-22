@@ -5,7 +5,7 @@ slug: data-api-du-an-cho-inventory
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, docs]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md

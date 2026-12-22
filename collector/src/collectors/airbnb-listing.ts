@@ -18,6 +18,9 @@ import type { Collector, RawItem } from "../core/types.js";
  * (danh sách đưa vào là phạm vi đã chọn, không cắt âm thầm); biến quy mô có sẵn của bộ thu vẫn ghi đè nếu đặt.
  * checkpoint ghi các id đã fetch, mỗi lối một khoá (doneKeyFor) → mỗi lần chạy xử lý một batch (resume được).
  *
+ * Hàng đợi discovery lấy từ đúng một bản danh sách (claudedp-2112-12): biến S01_DISCOVERY_SNAPSHOT ghim tên bản
+ * cho cả vòng lô của lượt tuần; không đặt thì lấy bản mới nhất theo tên, như trước.
+ *
  * Theo tệp ID, căn đã rời và căn trống vẫn thành item (claudedp-0812-4): bản thô giữ đủ dữ liệu trang, diễn giải
  * và việc lọc nằm ở pipeline. payload của căn có thêm ba khoá bộ thu ghi kèm: `httpStatus`, `pageTitle` (mã trạng
  * thái và tiêu đề của tài liệu chính — căn cứ phân loại) và cờ `pageOutcome` («live» còn sống, «gone» đã rời,
@@ -27,6 +30,7 @@ import type { Collector, RawItem } from "../core/types.js";
 const BATCH_ENV = "AIRBNB_LISTING_BATCH";
 const DEFAULT_BATCH = 25;
 const NAV_TIMEOUT = 45_000;
+const DISCOVERY_PIN_ENV = "S01_DISCOVERY_SNAPSHOT";
 
 /** Quy mô một lượt. Hàng đợi cũ: biến môi trường BATCH_ENV, mặc định 25. Theo tệp ID: mặc định bằng đúng
  *  số ID của tệp — lần đầu chạy nấc 1 (29/11 10:40) điều hành đặt nhầm tên biến nên lượt chỉ 25 căn và phải dừng. */
@@ -64,6 +68,19 @@ export function remainingCount(ids: ReadonlySet<string>, doneIds: ReadonlySet<st
   return n;
 }
 
+/**
+ * Bản danh sách (snapshot discovery) nào tạo hàng đợi của lượt discovery (claudedp-2112-12). `dirs` đã xếp theo
+ * tên. Không ghim → bản mới nhất, như trước. Ghim → đúng bản đó: lượt tuần chạy từng lô bằng một tiến trình riêng,
+ * và bản thử 20:00 hằng ngày (1 trang, 18 căn) xếp sau bản tuần (15 trang, khoảng 250 căn) — lô nào bắt đầu sau
+ * 20:00:05 lấy nhầm bản thử (lượt 20/12: hàng đợi còn 7 căn thay vì 110). Ghim tên không có trong thư mục thì dừng
+ * ở đây, trước khi gọi nguồn — không lặng lẽ rơi về bản mới nhất.
+ */
+export function pickDiscoveryDir(dirs: readonly string[], pin: string | undefined): string {
+  if (!pin) return dirs[dirs.length - 1];
+  if (!dirs.includes(pin)) throw new Error(`bản danh sách được ghim không có trong thư mục: «${pin}»`);
+  return pin;
+}
+
 export const airbnbListing: Collector = {
   id: "airbnb-listing",
   description:
@@ -72,7 +89,7 @@ export const airbnbListing: Collector = {
   async collect(ctx) {
     const { city, rateLimit, log, checkpoint, paths } = ctx;
 
-    // ---- Hàng đợi: tệp ID đưa từ ngoài, hoặc ID từ snapshot discovery mới nhất ----
+    // ---- Hàng đợi: tệp ID đưa từ ngoài, hoặc ID từ bản discovery được ghim (không ghim thì bản mới nhất) ----
     const idFile = process.env.S01_LISTING_ID_FILE ?? "";
     let ids = new Set<string>();
     let idSource: string;
@@ -85,7 +102,8 @@ export const airbnbListing: Collector = {
         .filter((d) => d.startsWith(`${city.id}__airbnb-discovery__`))
         .sort();
       if (dirs.length === 0) throw new Error(`không có snapshot airbnb-discovery cho ${city.id}`);
-      const discoveryDir = join(cityDir, dirs[dirs.length - 1]);
+      const discoveryDirName = pickDiscoveryDir(dirs, process.env[DISCOVERY_PIN_ENV]);
+      const discoveryDir = join(cityDir, discoveryDirName);
 
       for (const f of (await readdir(discoveryDir)).filter((f) => f.startsWith("items-"))) {
         const batch: RawItem[] = JSON.parse(
@@ -93,7 +111,7 @@ export const airbnbListing: Collector = {
         );
         for (const it of batch) ids.add(it.sourceId);
       }
-      idSource = dirs[dirs.length - 1];
+      idSource = discoveryDirName;
     }
 
     // Danh sách đã thu của ĐÚNG lối: lối tệp ID có khoá riêng, không đọc và không ghi doneIds của lượt discovery.

@@ -50,6 +50,8 @@ import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { entriesFromTokens, guardValues, tokensFromEntries } from "./lib/tier-a-guard.mjs";
 import { kiemBangDay, soatDuLieu, thongDiepS16, tokenS16 } from "./lib/s16-soat.mjs";
+import { ALIAS_KIND } from "./lib/vocab.generated.mjs";
+import { KENH_NGUON, SQL as SQL_NGUOI, khoaBiDanh, nguoiCuoi, rutDinhDanh } from "./lib/danh-ba-nguoi.mjs";
 
 const REF = "smqpqiigzulwpmrsrhci";
 export const MGMT = `https://api.supabase.com/v1/projects/${REF}/database/query`;
@@ -59,6 +61,13 @@ const LOCAL_URL =
 // local → cloud: bảng airdna_* đổi tên trung tính ref_calib_* (C4 SPL —
 // không tên nguồn tầng A trong DB chia sẻ; app đọc qua rewriter db.ts)
 export const RENAME = (t) => t.replace(/^airdna_/, "ref_calib_");
+// NG5 danh-ba-nguoi-len-cloud: sáu bảng danh bạ Người lên cloud cho /ops/people (vai ops trở lên). parties đứng trước năm bảng con.
+// party_aliases ở máy thu là VIEW của migration 177 (bí danh Người trên registry_aliases), trên cloud là bảng.
+export const BANG_NGUOI = Object.freeze(["parties", "party_aliases", "party_roles", "party_contacts", "party_activity_stats", "party_activity_weeks"]);
+/** Tệp DDL cloud của sáu bảng Người — áp sau lời riêng của Mạnh (_acceptance/danh-ba-nguoi-len-cloud/ap.md). */
+export const DDL_NGUOI = "docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql";
+/** Migration máy thu dựng view party_aliases — máy thu chưa áp thì lượt bỏ qua đúng bảng ấy với một dòng. */
+export const MIGRATION_PARTY_ALIASES = "db/migrations/177_party_aliases.sql";
 export const FILL = [
   "areas",
   "listings",
@@ -76,6 +85,7 @@ export const FILL = [
   "registry_units",
   "registry_code_hashes",
   "registry_building_listing_counts",
+  ...BANG_NGUOI,
   "properties",
   "property_offers",
   "area_sources",
@@ -128,6 +138,9 @@ export const CLOUD_ALLOW = {
     // CG12 huong-view-noi-that (170): cột view lọc /ops/deals — mảng mã trục, không mang tên nguồn; bằng chứng (field_provenance) ở lại
     // máy. Cloud chưa có cột (chưa áp tệp catch-up 2026-12-02-huong-view) thì sync bỏ cột kèm một dòng «lệch schema».
     "view",
+    // NG5 (Plan Task 2): khoá tin tại nguồn để party_roles.subject_key (<S0x>:<khoá>) nối được sang tin trên cloud. Chỉ lên khi cloud có
+    // cột (ALTER trong DDL_NGUOI); ô đi qua bộ che HT26 như mọi ô chữ.
+    "originating_system_key",
   ],
   sellers: ["phone_hash", "sources", "n_ads", "first_seen", "last_seen", "flags"],
   properties: [
@@ -137,6 +150,18 @@ export const CLOUD_ALLOW = {
     "price_history", "seller_phone_hash", "features", "enrichment_log",
     "confidence", "n_sources", "stable_key",
   ],
+  // NG5: sáu bảng Người — cột mới của bảng Người mặc định ở lại máy. run_id (mã lượt nội bộ) của party_roles, party_contacts ở lại.
+  parties: ["party_key", "status", "merged_into", "source", "created_at"],
+  party_aliases: ["id", "object_key", "kind", "value", "source", "first_seen", "retired_at"],
+  party_roles: ["id", "party_key", "role", "subject_key", "evidence_tier", "method", "evidence", "observed_at", "retracted_at", "retract_reason"],
+  party_contacts: ["id", "party_key", "kind", "value", "evidence_tier", "method", "rule_id", "evidence", "observed_at", "created_at",
+    "retracted_at", "retract_reason"],
+  // Hai bảng NG1 (migration 151): trọn cột, không cột nào khớp mẫu cấm.
+  party_activity_stats: ["party_key", "source", "n_offers_active", "n_offers_unknown", "n_offers_retired", "n_sale_active", "n_rent_active",
+    "n_offers_new_30d", "first_seen", "last_seen", "main_area_id", "main_area_offers", "n_areas", "main_project_node_id",
+    "main_project_offers", "n_projects", "sale_price_p25", "sale_price_p50", "sale_price_p75", "rent_price_p25", "rent_price_p50",
+    "rent_price_p75", "active_weeks_13", "contact_level", "potential_score", "potential_evidence", "as_of", "run_id"],
+  party_activity_weeks: ["party_key", "week_start", "n_new_offers", "n_new_sale", "n_new_rent", "as_of", "run_id"],
 };
 // Cột KHÔNG BAO GIỜ lên cloud dù ai thêm vào CLOUD_ALLOW: xuất xứ phân xử trỏ phát biểu, trích chữ bài, quy tắc nguồn (CG12 AC-7).
 export const COT_CAM_CLOUD = { sale_offers: ["field_provenance"] };
@@ -311,6 +336,58 @@ export function cheCotNguoiBan(rows, entries) {
   return dem;
 }
 
+/**
+ * NG5 AC-3: giá trị bí danh `ten` của party_aliases chứa tên nguồn thật thành `null` (luật 6, lời 02/11 — cùng luật tên người bán
+ * của sale_offers, cùng bộ cheNguoiBan). Che tại chỗ trên dòng JSON đã đọc; bí danh loại khác để bộ che HT26 lo. Trả số ô đã che.
+ * Từ điển rỗng → che hết bí danh tên (đóng chặt, như cheCotNguoiBan).
+ */
+export function cheBiDanhTen(rows, entries) {
+  let n = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const o = JSON.parse(rows[i]);
+    if (o.kind !== "ten" || o.value == null || cheNguoiBan(o.value, entries) !== null) continue;
+    o.value = null;
+    rows[i] = JSON.stringify(o);
+    n++;
+  }
+  return n;
+}
+
+/** NG5: migration máy thu của từng bảng Người — bảng vắng ở máy thu thì lượt bỏ qua nó với một dòng nêu tệp. */
+export const MIGRATION_BANG_NGUOI = Object.freeze({
+  parties: "db/migrations/055_danh_ba_nguoi.sql",
+  party_aliases: MIGRATION_PARTY_ALIASES,
+  party_roles: "db/migrations/055_danh_ba_nguoi.sql",
+  party_contacts: "db/migrations/079_lien_lac_nguoi.sql",
+  party_activity_stats: "db/migrations/151_party_activity_stats.sql",
+  party_activity_weeks: "db/migrations/151_party_activity_stats.sql",
+});
+/** Bảng Người trong danh sách đẩy mà máy thu chưa có (chưa áp migration). */
+export async function bangNguoiVangMayThu(local, fill = FILL) {
+  const can = BANG_NGUOI.filter((t) => fill.includes(t));
+  if (!can.length || !local) return [];
+  const { rows } = await local.query(`SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NULL`, [can]);
+  return rows.map((r) => r.t);
+}
+
+// ---- NG5 AC-10: công tắc nhóm bảng Người (dòng ops_audit ở máy thu, mặc định TẮT, cùng nếp danh-ba:gop-sdt) ----
+
+/** action của dòng công tắc trong ops_audit; detail = { bat: boolean, ly_do }. Bật là lượt đẩy đầu — cần lời riêng của Mạnh (ap.md). */
+export const CONG_TAC_NGUOI = "cloud-sync:danh-ba-nguoi";
+/** Công tắc đang bật? Dòng id lớn nhất thắng; chỉ `detail.bat === true` là bật — không bảng, không dòng, giá trị lạ đều là tắt. */
+export async function congTacNguoi(local) {
+  if (!(await local.query("SELECT to_regclass('ops_audit') IS NOT NULL AS co")).rows[0]?.co) return false;
+  const { rows } = await local.query("SELECT detail FROM ops_audit WHERE action = $1 ORDER BY id DESC LIMIT 1", [CONG_TAC_NGUOI]);
+  return rows[0]?.detail?.bat === true;
+}
+/** Ghi một dòng công tắc ở máy thu. Tắt chỉ dừng gửi: dòng đã ở cloud giữ nguyên tới khi có người xoá (ap.md «Cách lùi»). */
+export async function ghiCongTacNguoi(local, { bat, lyDo }) {
+  if (typeof bat !== "boolean") throw new Error("--cong-tac-nguoi chỉ nhận bat | tat");
+  if (typeof lyDo !== "string" || !lyDo.trim() || lyDo.startsWith("--")) throw new Error("--cong-tac-nguoi cần --ly-do «…» (ghi vào ops_audit)");
+  await local.query("INSERT INTO ops_audit (actor, action, env, detail) VALUES ('sync-cloud', $1, 'local', $2::jsonb)",
+    [CONG_TAC_NGUOI, JSON.stringify({ bat, ly_do: lyDo.trim() })]);
+}
+
 /** Cảnh báo một dòng cho lượt sync; null khi không che gì. Không bao giờ chứa giá trị. */
 export function maskedSellerWarning({ name, phone }) {
   return name || phone ? `che định danh nguồn ở sale_offers: ${name} tên, ${phone} số` : null;
@@ -347,8 +424,8 @@ export const CHILD_OF_LIVE = {
   property_offers: ["offer_id", "sale_offers", "offer_id"],
   offer_price_rank: ["offer_id", "sale_offers", "offer_id"],
   offer_area_band: ["offer_id", "sale_offers", "offer_id"],
-  // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
-  // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
+  // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. Mỗi bảng con của sale_offers ở đây phải có mục trong
+  // IMAGE_ONLY_ROWS (tin đọc từ ảnh ở lại máy thu) — test HT69-AC-2 đỏ khi thiếu.
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
   // AC1 anh-tin-cong-khai: ảnh công khai chỉ lên cùng tin sống (tin rút, gộp, nghỉ thì dòng ảnh không lên).
   media_public: ["resource_record_key", "sale_offers", "offer_id"],
@@ -373,6 +450,8 @@ export const BANG_TUY_CHON = new Map([
   ["registry_units", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
   ["registry_code_hashes", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
   ["registry_building_listing_counts", "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql"],
+  // NG5: sáu bảng Người chờ DDL cloud (lời riêng của Mạnh, Hỏi-4); trước lượt áp, sync bỏ qua đúng chúng với một dòng.
+  ...BANG_NGUOI.map((t) => [t, DDL_NGUOI]),
 ]);
 
 // ── DN4: bản chiếu danh bạ ────────────────────────────────────────────────────────────────────────────────────────────
@@ -578,7 +657,13 @@ export const bangCamTrongFill = (fill = FILL) => BANG_CAM_FILL.filter((t) => fil
 if (bangCamTrongFill().length) throw new Error(`FILL chứa bảng cấm lên cloud: ${bangCamTrongFill().join(",")}`);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
-export const LOCAL_ONLY_ROWS = { dq_check_results: `${q("check_name")} IS DISTINCT FROM 's03-moc-ngay'` };
+export const LOCAL_ONLY_ROWS = {
+  dq_check_results: `${q("check_name")} IS DISTINCT FROM 's03-moc-ngay'`,
+  // NG5: liên hệ chỉ lên dòng SĐT; hồ sơ chat (chat_profile, sau là hồ sơ Zalo của NG4) ở lại máy thu (AGENTS.md luật 6).
+  party_contacts: `${q("kind")} = 'sdt'`,
+  // NG5 Hỏi-8 lối c (Mạnh 19/12): view giữ mã tài khoản S03 cho máy thu; dòng ấy không rời máy.
+  party_aliases: `NOT (${q("kind")} = 'tai_khoan_nguon' AND ${q("source")} = 'S03')`,
+};
 
 /**
  * GT9 bai-anh-thanh-tin-s03 (ADR-0018, Hỏi-1 Mạnh 19/11): tin S03 đọc từ bài chỉ có ảnh ở lại máy thu, kéo theo dòng con của nó, nhà chỉ
@@ -591,6 +676,9 @@ export const IMAGE_ONLY_ROWS = {
   offer_price_rank: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   // VT1 (offer_registry_link, con của tin sống): dòng gắn căn của tin đọc từ ảnh ở lại máy thu cùng tin (d-…-45).
   offer_registry_link: `${q("offer_id")} NOT IN (${TIN_ANH})`,
+  // HT69 (chan-tin-anh-len-cloud): ảnh công khai và dải diện tích của tin đọc từ ảnh ở lại máy thu cùng tin.
+  media_public: `${q("resource_record_key")} NOT IN (${TIN_ANH})`,
+  offer_area_band: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   // Nhà ở lại khi gắn ít nhất một tin đọc từ ảnh mà không gắn tin SỐNG nào khác. Vế «tin khác» chỉ đếm tin sống: dòng
   // property_offers trỏ tin đã nghỉ không kéo nhà lên cloud (S4 vòng 1, rò nhà chỉ có tin ảnh + tin nghỉ). Nhà không gắn tin ảnh
   // nào giữ nguyên đường cũ, kể cả nhà chỉ còn tin nghỉ.
@@ -602,6 +690,22 @@ export const IMAGE_ONLY_ROWS = {
   sellers: `${q("phone_hash")} NOT IN (SELECT ${q("seller_phone_hash")} FROM ${q("sale_offers")}
     WHERE ${q("seller_phone_hash")} IS NOT NULL GROUP BY 1 HAVING bool_and(${q("offer_id")} IN (${TIN_ANH})))`,
 };
+
+/** HT69: bảng con của tin được phép lên cloud cả dòng của tin đọc từ ảnh — bảng → lý do. Rỗng theo Hỏi-1 (Mạnh 21/12). */
+export const NGOAI_LE_TIN_ANH = Object.freeze({});
+
+/**
+ * HT69: bảng con của sale_offers trong FILL mà mục IMAGE_ONLY_ROWS thiếu, rỗng hay so sai cột — rỗng là sạch. Hàm thuần, chạy trong
+ * `npm test` nên bảng con thêm sau này mà quên bộ lọc thì CI đỏ.
+ * @param {{ con?: Record<string, string[]>, loc?: Record<string, string>, fill?: string[], ngoaiLe?: Record<string, string> }} [o]
+ * @returns {string[]}
+ */
+export function bangConThieuLocTinAnh({ con = CHILD_OF_LIVE, loc = IMAGE_ONLY_ROWS, fill = FILL, ngoaiLe = NGOAI_LE_TIN_ANH } = {}) {
+  return Object.entries(con)
+    .filter(([t, [cot, cha]]) => cha === "sale_offers" && fill.includes(t) && !ngoaiLe[t] && loc[t] !== `${q(cot)} NOT IN (${TIN_ANH})`)
+    .map(([t]) => t)
+    .sort();
+}
 
 /**
  * GT9: bộ lọc tin đọc từ ảnh cho câu đọc local, dò view 119 trên chính DB sắp đọc. syncOnce và thước AC-8 cùng gọi hàm này, để
@@ -618,6 +722,197 @@ export async function locTinAnh(local) {
     throw new Error("GT9: có sổ s03_image_post_reads mà thiếu view s03_image_offer_ids — dừng đồng bộ, không đẩy tin đọc từ ảnh lên cloud");
   }
   return { coAnh: anh?.ok === true };
+}
+
+/**
+ * HT69: điều kiện SQL «tin này là tin đọc từ ảnh» cho các bộ chạy ở máy thu (dựng ảnh công khai, thước, lô mẫu, lệnh dọn), dựng từ
+ * CHÍNH mệnh đề IMAGE_ONLY_ROWS.sale_offers để luật có một chỗ. Đi qua locTinAnh nên có sổ bài ảnh mà thiếu view thì ném; DB chưa áp
+ * 119 thì điều kiện là `false`. Chỉ tính tin sống (sale_offers là view tin sống).
+ * @param {{ query: (sql: string) => Promise<{ rows: any[] }> }} local
+ * @returns {Promise<{ laTinAnh: (cot: string) => string }>} `cot`: biểu thức SQL mang mã tin
+ */
+export async function dieuKienTinAnh(local) {
+  const { coAnh } = await locTinAnh(local);
+  return {
+    laTinAnh: (cot) => (coAnh ? `${cot} IN (SELECT ${q("offer_id")} FROM ${q("sale_offers")} WHERE NOT (${IMAGE_ONLY_ROWS.sale_offers}))` : "false"),
+  };
+}
+
+// ---- NG5 AC-9: dữ liệu Người suy từ tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6) ----
+// Mặc định là Ở LẠI: người và từng dòng nguồn S03 chỉ lên cloud khi chỉ ra được một nguồn ngoài tin ảnh. Không đi tìm dấu tin ảnh để chặn:
+// dấu ấy mất khi số trên tin đổi hay vai bị rút, nên người chỉ từng có tin ảnh lọt lên (S4 vòng 4).
+
+/** Tin S03 của máy thu, cả tin nghỉ; `anh` = mọi bài của tin là bài ảnh đã nhận (định nghĩa view 119, mở sang tin nghỉ). */
+const SQL_TIN_S03 = `SELECT o.offer_id, o.source, o.originating_system_key, o.seller_ref, o.seller_name, o.seller_phone, o.post_ids, o.field_provenance,
+    (cardinality(o.post_ids) > 0 AND NOT EXISTS (SELECT 1 FROM unnest(o.post_ids) AS p(post_id)
+       WHERE NOT EXISTS (SELECT 1 FROM s03_image_post_reads r WHERE r.post_id = p.post_id AND r.outcome = 'accepted'))) IS TRUE AS anh
+  FROM sale_offer_records o WHERE o.source = 'S03'`;
+/** Bài trong bằng chứng liên hệ còn thấy ở stg và không phải bài ảnh đã nhận: nguồn chữ của số ghi trong bài. */
+const SQL_BAI_CHU = `SELECT DISTINCT e.id FROM party_contacts c
+    CROSS JOIN LATERAL jsonb_array_elements_text(CASE WHEN jsonb_typeof(c.evidence->'post_ids') = 'array' THEN c.evidence->'post_ids' ELSE '[]' END) e(id)
+    JOIN stg_zalo_posts s ON s.post_id = e.id
+    LEFT JOIN s03_image_post_reads r ON r.post_id = e.id AND r.outcome = 'accepted' WHERE r.post_id IS NULL`;
+const khoaChuThe = (t) => `${t.source}:${t.originating_system_key}`;
+/** Bảng Người mà mỗi dòng thuộc đúng một người, và cột mang khoá người. */
+const COT_NGUOI = Object.freeze({ parties: "party_key", party_aliases: "object_key", party_roles: "party_key", party_contacts: "party_key",
+  party_activity_stats: "party_key", party_activity_weeks: "party_key" });
+
+/**
+ * Danh sách ĐÓNG mọi cột của sáu bảng Người lên cloud. `json`: khoá được khai của ô JSON trên dòng nguồn S03. Mọi ô chữ của mọi cột đều được
+ * soát mã tin, mã bài, khoá chủ thể của tin ảnh; ô JSON còn được gỡ mã trước khi gửi. Cột hay khoá JSON mới chưa khai ở đây thì bộ soát dừng
+ * lượt: người thêm phải nói nó có mang dấu tin hay không.
+ */
+export const COT_SOAT_NGUOI = Object.freeze({
+  parties: { cot: ["party_key", "status", "merged_into", "source", "created_at"], json: {} },
+  party_aliases: { cot: ["id", "object_key", "kind", "value", "source", "first_seen", "retired_at"], json: {} },
+  party_roles: { cot: ["id", "party_key", "role", "subject_key", "evidence_tier", "method", "observed_at", "retracted_at", "retract_reason"],
+    json: { evidence: ["offer_id", "field", "post_ids"] } },
+  party_contacts: { cot: ["id", "party_key", "kind", "value", "evidence_tier", "method", "rule_id", "observed_at", "created_at", "retracted_at", "retract_reason"],
+    json: { evidence: ["post_ids", "n_bai", "n_bai_ngan", "offer_ids"] } },
+  party_activity_stats: { cot: ["party_key", "source", "n_offers_active", "n_offers_unknown", "n_offers_retired", "n_sale_active", "n_rent_active",
+    "n_offers_new_30d", "first_seen", "last_seen", "main_area_id", "main_area_offers", "n_areas", "main_project_node_id", "main_project_offers",
+    "n_projects", "sale_price_p25", "sale_price_p50", "sale_price_p75", "rent_price_p25", "rent_price_p50", "rent_price_p75", "active_weeks_13",
+    "contact_level", "potential_score", "as_of", "run_id"],
+    json: { potential_evidence: ["luat", "evidence_tier", "method", "hoat_dong", "lien_he", "n_offers_new_30d", "active_weeks_13", "contact_level"] } },
+  party_activity_weeks: { cot: ["party_key", "week_start", "n_new_offers", "n_new_sale", "n_new_rent", "as_of", "run_id"], json: {} },
+});
+
+/**
+ * Chứng cứ «có nguồn ngoài tin ảnh», đọc trong snapshot của lượt. Đơn vị của người là người cuối chuỗi gộp.
+ * `ngoai`: người có ít nhất một nguồn ngoài tin ảnh (tin S03 khác khớp định danh hiện tại, vai sống ghi từ tin khác, nguồn khác S03).
+ * Bốn tập còn lại là chứng cứ của từng dòng: vai (chủ thể × người), số, tên, liên hệ. `maAnh`: mã không được có trong ô nào của payload.
+ */
+export async function nguonNguoi(local) {
+  const { rows: tins } = await local.query(SQL_TIN_S03);
+  const { rows: nguoi } = await local.query("SELECT party_key, source, status, merged_into FROM parties");
+  const gopVao = new Map(nguoi.filter((r) => r.status === "merged" && r.merged_into).map((r) => [r.party_key, r.merged_into]));
+  const cuoi = (k) => nguoiCuoi(gopVao, k);
+  const nguonCua = new Map(nguoi.map((r) => [r.party_key, r.source]));
+  const biDanh = new Map((await local.query(
+    `SELECT object_key, kind, value FROM registry_aliases WHERE retired_at IS NULL AND source = 'S03' AND object_key LIKE 'pty\\_%' AND kind = ANY($1)`,
+    [[ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt]])).rows.map((a) => [khoaBiDanh("S03", a.kind, a.value, a.object_key), a.object_key]));
+  const baiTheoId = new Map((await local.query(SQL_NGUOI.bai, [[...new Set(tins.flatMap((t) => t.post_ids ?? []))], Object.keys(KENH_NGUON)])).rows
+    .map((b) => [b.post_id, { source: KENH_NGUON[b.agent_id], sender_id: b.sender_id, sender_name: b.sender_name }]));
+  const n = { cuoi, nguonCua, ngoai: new Set(), vaiNgoai: new Set(), sdtNgoai: new Set(), tenNgoai: new Set(), lienHeNgoai: new Set(),
+    tinNgoai: new Set(tins.filter((t) => !t.anh).map((t) => t.offer_id)),
+    baiChu: new Set((await local.query(SQL_BAI_CHU)).rows.map((r) => r.id)), maAnh: new Set() };
+  for (const t of tins.filter((x) => !x.anh)) {
+    const d = rutDinhDanh(t, baiTheoId);
+    for (const tk of d.taiKhoan) {
+      const k = biDanh.get(khoaBiDanh("S03", ALIAS_KIND.tai_khoan_nguon, tk.value));
+      if (!k) continue;
+      n.ngoai.add(cuoi(k));
+      n.vaiNgoai.add(`${khoaChuThe(t)}|${cuoi(k)}`);
+      if (tk.ten) n.tenNgoai.add(`${cuoi(k)}|${tk.ten}`);
+      if (d.sdt) n.lienHeNgoai.add(`${cuoi(k)}|${d.sdt}`);
+    }
+    if (!d.sdt) continue;
+    n.sdtNgoai.add(d.sdt);
+    const k = biDanh.get(khoaBiDanh("S03", ALIAS_KIND.sdt, d.sdt));
+    if (!k) continue;
+    n.ngoai.add(cuoi(k));
+    if (!d.taiKhoan.length) n.vaiNgoai.add(`${khoaChuThe(t)}|${cuoi(k)}`);
+  }
+  // Nguồn khác S03 (người, bí danh, vai) và vai sống mà bộ dựng ghi từ một tin không phải tin ảnh.
+  for (const r of nguoi) if (r.source !== "S03") n.ngoai.add(cuoi(r.party_key));
+  for (const r of (await local.query("SELECT DISTINCT object_key FROM registry_aliases WHERE source <> 'S03' AND object_key LIKE 'pty\\_%'")).rows) n.ngoai.add(cuoi(r.object_key));
+  for (const r of (await local.query(`SELECT party_key, subject_key LIKE 'S03:%' AS s03, evidence->>'offer_id' AS offer_id FROM party_roles WHERE retracted_at IS NULL`)).rows) {
+    if (!r.s03 || n.tinNgoai.has(r.offer_id)) n.ngoai.add(cuoi(r.party_key));
+  }
+  // Khoá chủ thể vào danh sách cấm chỉ khi mọi bản ghi của nó là tin ảnh (tin chữ nghỉ có thể giữ cùng khoá).
+  const chuTheNgoai = new Set(tins.filter((t) => !t.anh).map(khoaChuThe));
+  for (const t of tins.filter((x) => x.anh)) {
+    for (const m of [t.offer_id, ...t.post_ids]) n.maAnh.add(m);
+    if (t.originating_system_key != null && !chuTheNgoai.has(khoaChuThe(t))) n.maAnh.add(khoaChuThe(t)).add(t.originating_system_key);
+  }
+  return n;
+}
+
+const danhSach = (x) => (Array.isArray(x) ? x : []);
+/** Dòng `o` của bảng Người `t` phải ở lại máy thu: người, hay chính dòng nguồn S03 ấy, không chứng được nguồn ngoài tin ảnh. */
+export function dongChiTuTinAnh(t, o, n) {
+  const k = o[COT_NGUOI[t]];
+  const cuoi = n.cuoi(k);
+  if (!n.ngoai.has(cuoi)) return true;
+  if (t === "party_roles" && o.subject_key.startsWith("S03:")) return !(n.vaiNgoai.has(`${o.subject_key}|${cuoi}`) || n.tinNgoai.has(o.evidence?.offer_id));
+  if (t === "party_aliases" && o.source === "S03") {
+    if (o.kind === ALIAS_KIND.sdt) return !n.sdtNgoai.has(o.value);
+    if (o.kind === ALIAS_KIND.ten) return o.value != null && !n.tenNgoai.has(`${cuoi}|${o.value}`); // tên mang tên nguồn đã về NULL
+    // Mã tài khoản S03 không bao giờ lên: LOCAL_ONLY_ROWS và leakGate giữ, không phải luật này.
+  }
+  if (t === "party_contacts" && n.nguonCua.get(k) === "S03") {
+    return !(n.lienHeNgoai.has(`${cuoi}|${o.value}`) || danhSach(o.evidence?.offer_ids).some((x) => n.tinNgoai.has(x))
+      || danhSach(o.evidence?.post_ids).some((x) => n.baiChu.has(x)));
+  }
+  return false;
+}
+
+const TACH_MA = /[\s,;|"'()[\]{}]+/;
+const laMaAnh = (v, n) => n.maAnh.has(v) || (TACH_MA.test(v) && v.split(TACH_MA).some((x) => n.maAnh.has(x)));
+/** Mã của tin ảnh ở bất kỳ cấp nào của một ô (chữ, số, khoá JSON). */
+function coMaAnh(v, n) {
+  if (v == null || typeof v === "boolean") return false;
+  if (typeof v !== "object") return laMaAnh(String(v), n);
+  if (Array.isArray(v)) return v.some((x) => coMaAnh(x, n));
+  return Object.entries(v).some(([k, x]) => laMaAnh(k, n) || coMaAnh(x, n));
+}
+/** Ô JSON sau khi gỡ mọi phần tử và khoá mang mã tin ảnh. */
+function boMaAnh(v, n) {
+  if (Array.isArray(v)) return v.filter((x) => typeof x === "object" || !coMaAnh(x, n)).map((x) => boMaAnh(x, n));
+  if (v == null || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).filter(([k, x]) => !laMaAnh(k, n) && (typeof x === "object" || !coMaAnh(x, n))).map(([k, x]) => [k, boMaAnh(x, n)]));
+}
+/** Cột của dòng còn mang mã tin ảnh. Cột số đếm và khoá số không phải ô chữ nên chỉ soát trong ô JSON. */
+const cotMangMaAnh = (o, n) => Object.keys(o).filter((c) => (typeof o[c] === "string" || typeof o[c] === "object") && coMaAnh(o[c], n));
+const laDongS03 = (t, o, n) => (t === "party_roles" ? o.subject_key.startsWith("S03:") : t === "party_activity_stats" ? o.source === "S03" : n.nguonCua.get(o[COT_NGUOI[t]]) === "S03");
+/** Cột, khoá JSON của dòng chưa khai trong COT_SOAT_NGUOI. */
+function chuaKhai(t, o, n) {
+  const { cot, json } = COT_SOAT_NGUOI[t];
+  const ra = Object.keys(o).filter((c) => !cot.includes(c) && !(c in json));
+  for (const [c, khoa] of Object.entries(json)) {
+    if (o[c] && typeof o[c] === "object" && laDongS03(t, o, n)) ra.push(...Object.keys(o[c]).filter((k) => !khoa.includes(k)).map((k) => `${c}.${k}`));
+  }
+  return ra;
+}
+
+/** Bỏ khỏi payload các dòng phải ở lại; dòng còn đi thì ô JSON gỡ mã tin, mã bài ảnh. Trả số dòng ở lại theo bảng. */
+export function locNguoiTinAnh(data, n) {
+  const oLai = {};
+  for (const t of Object.keys(COT_NGUOI)) {
+    const rows = data.get(t);
+    if (!rows?.length) continue;
+    const di = [];
+    for (const j of rows) {
+      const o = JSON.parse(j);
+      if (dongChiTuTinAnh(t, o, n)) continue;
+      const mang = cotMangMaAnh(o, n);
+      if (mang.some((c) => !(c in COT_SOAT_NGUOI[t].json))) continue; // mã ở ô chữ: không gỡ từng phần được, cả dòng ở lại
+      for (const c of mang) o[c] = boMaAnh(o[c], n);
+      di.push(mang.length ? JSON.stringify(o) : j);
+    }
+    if (di.length < rows.length) oLai[t] = rows.length - di.length;
+    data.set(t, di);
+  }
+  return oLai;
+}
+/** Bộ soát trước khi gửi, chạy trên dòng sắp nạp: «bảng = số dòng» phải ở lại, «bảng.cột = số dòng» còn mã tin ảnh, «bảng.cột chưa khai». */
+export function soatNguoiTinAnh(data, n) {
+  const loi = [];
+  for (const t of Object.keys(COT_NGUOI)) {
+    let so = 0;
+    const theoCot = new Map();
+    const la = new Set();
+    for (const j of data.get(t) ?? []) {
+      const o = JSON.parse(j);
+      for (const c of chuaKhai(t, o, n)) la.add(c);
+      if (dongChiTuTinAnh(t, o, n)) { so++; continue; }
+      for (const c of cotMangMaAnh(o, n)) theoCot.set(c, (theoCot.get(c) ?? 0) + 1);
+    }
+    if (so) loi.push(`${t} = ${so}`);
+    for (const [c, k] of theoCot) loi.push(`${t}.${c} = ${k}`);
+    for (const c of la) loi.push(`${t}.${c} chưa khai`);
+  }
+  return loi;
 }
 
 /** Lõi của childFilterSql: bảng con theo cha sống, dòng chỉ ở máy thu, tin đọc từ ảnh khi `coAnh`. */
@@ -790,7 +1085,7 @@ END $chk$;`);
 export const LEAK_GATE_TRAN_S = 45;
 
 /** HT10: khoá của bảng mà cloud không khai khoá chính (ở máy thu là view; bảng cloud của chúng giữ cột này làm khoá). Tên cloud. */
-export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"] });
+export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"], party_aliases: ["id"] });
 
 /** HT10: khoá chính theo catalog MÁY THU cho lượt khô (không đọc catalog cloud); view lấy KHOA_VIEW. Trả { bảng cloud: [cột] }. */
 export async function khoaMayThu(local, fill, cloudOf) {
@@ -1230,6 +1525,32 @@ export async function pool(items, n, fn) {
   if (failed) throw failed;
 }
 
+/**
+ * NG5 AC-11: hỏi nhiều việc trong MỘT lời gọi — mỗi mục { k, sql } với `sql` là một biểu thức vô hướng; trả Map k → giá trị. Mục mà câu
+ * gộp không trả dòng thì hỏi riêng bằng `rieng(k)`: thiếu câu trả lời không bao giờ được đọc thành «sạch».
+ */
+async function hoiGop(exec, muc, rieng) {
+  const ra = new Map();
+  if (!muc.length) return ra;
+  const rows = await exec(muc.map(({ k, sql }) => `SELECT ${lit(k)} AS k, (${sql}) AS v`).join(" UNION ALL "));
+  const co = new Set(muc.map((m) => m.k));
+  for (const r of rows ?? []) if (co.has(r.k)) ra.set(r.k, r.v);
+  for (const { k } of muc) if (!ra.has(k)) ra.set(k, await rieng(k));
+  return ra;
+}
+/** Bảng nào trong `ten` có mặt ở cloud — một lời gọi. `tran`: câu hỏi riêng dùng tên trần, đúng dạng mà cổng cũ vẫn hỏi (DC-AC-9 giữ). */
+async function bangCo(exec, ten, { tran = false } = {}) {
+  const cau = (t) => `to_regclass(${lit(`public.${t}`)})::text`;
+  const r = await hoiGop(exec, [...new Set(ten)].map((t) => ({ k: t, sql: cau(t) })), async (t) => (await exec(`SELECT ${tran ? `to_regclass(${lit(t)})::text` : cau(t)} AS r`))[0]?.r);
+  return new Set([...r].filter(([, v]) => v).map(([t]) => t));
+}
+/** Số dòng của từng mục { k, t, dk } — một lời gọi. */
+async function demGop(exec, muc) {
+  const cau = ({ t, dk }) => `SELECT count(*)::int AS n FROM public.${q(t)}${dk ? ` WHERE ${dk}` : ""}`;
+  const theo = new Map(muc.map((m) => [m.k, m]));
+  return hoiGop(exec, muc.map((m) => ({ k: m.k, sql: cau(m) })), async (k) => (await exec(cau(theo.get(k))))[0].n);
+}
+
 /** Leak gate — tầng A / thô phải vắng hoặc 0 dòng ở cloud; seller_ref chỉ dạng S0x;
  * anon/authenticated không vào được sync_stage; cột bảng người bán ⊆ CLOUD_ALLOW, bảng tầng A rỗng (NT2).
  * Trả danh sách vi phạm (rỗng = PASS). */
@@ -1245,13 +1566,10 @@ export async function leakGate(exec) {
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'stg_%'`,
   );
   for (const { table_name } of stg) checks.push(table_name);
-  for (const t of checks) {
-    // Bảng VẮNG MẶT ở cloud = sạch tuyệt đối — check existence trước (tránh 42P01).
-    const ex = await exec(`SELECT to_regclass(${lit(t)})::text AS r`);
-    if (!ex[0].r) continue;
-    const r = await exec(`SELECT count(*)::int AS n FROM public.${q(t)}`);
-    if (r[0].n > 0) leaks.push(`${t}=${r[0].n}`);
-  }
+  // Bảng VẮNG MẶT ở cloud = sạch tuyệt đối — hỏi có mặt trước (tránh 42P01), rồi đếm; mỗi bước một lời gọi (NG5 AC-11).
+  const coMat = await bangCo(exec, checks, { tran: true });
+  const dem = await demGop(exec, checks.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
+  for (const [t, n] of dem) if (Number(n) > 0) leaks.push(`${t}=${n}`);
   const airdna = await exec(
     `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'airdna%'`,
   );
@@ -1271,25 +1589,68 @@ export async function leakGate(exec) {
 /** Bảng tầng A (AGENTS.md luật 6: hồ sơ người dùng app, user_events/user_profile, review_queue) — có ở cloud thì phải 0 dòng. */
 export const TIER_A_TABLES = ["user_events", "user_profile", "review_queue"];
 
+/** NG5 (Hỏi-5): mẫu tên cột và khoá json cấm lên cloud theo chữ luật 6 — ngày sinh, giới tính (lời 18/11), mã tài khoản Zalo (lời
+ * 28/11). Hồ sơ Zalo (has_zalo, zalo_display_name, ảnh đại diện) không khớp: lời 28/11 cho lớp L3 nhận nó.
+ * `ma_tai_khoan` là tên thật kho dùng cho mã tài khoản Zalo (080, lib/lien-lac-ho-so.mjs) — vòng 3 thiếu nó. Mỗi nhánh thêm ở đây phải
+ * có hàng trong ma trận NG5-AC-4 của sync-cloud-danh-ba-nguoi.test.mjs, không thì ca «đủ nhánh» đỏ. */
+export const NHANH_COT_CAM = Object.freeze([
+  "birth", "dob", "gender", "ngay_sinh", "gioi_tinh", "zalo_uid", "zalo_id", "zalo_user_id", "zalo_account", "ma_tai_khoan",
+]);
+export const MAU_COT_CAM = `(${NHANH_COT_CAM.join("|")})`;
+export const MAU_COT_CAM_RE = new RegExp(MAU_COT_CAM, "i");
+/** NG5: cột json của bảng Người được soát khoá cấm từng dòng («bộ soát đường cloud đỏ khi cấy một dòng»). */
+export const COT_JSON_NGUOI = Object.freeze({ party_roles: "evidence", party_contacts: "evidence" });
+/** NG5: dòng phải ở lại máy thu — có trên cloud là vi phạm (gương của LOCAL_ONLY_ROWS và view 177, viết lại độc lập). Mỗi bảng một
+ * danh sách [điều kiện, tên]. Bí danh ngoài ba loại (hôm nay chỉ `sdt_bam`) không lên cloud theo Hỏi-1; ở máy thu trang Người vẫn đọc
+ * chúng (people-nguon.ts, GS phán lối a 20/12) — luật này bắt ai nối nhầm đường máy thu vào sync. */
+export const DONG_CAM_CLOUD = Object.freeze({
+  party_contacts: [["kind <> 'sdt'", "liên hệ không phải SĐT"]],
+  party_aliases: [
+    ["kind = 'tai_khoan_nguon' AND source = 'S03'", "mã tài khoản S03"],
+    [`kind NOT IN (${[ALIAS_KIND.ten, ALIAS_KIND.tai_khoan_nguon, ALIAS_KIND.sdt].map((k) => `'${k}'`).join(", ")})`, "bí danh ngoài ba loại, như sdt_bam"],
+  ],
+});
+
+/** NG5 AC-4: vế cột cấm — lọc bằng JS cùng mẫu, để kết quả không phụ thuộc bên trả lời có áp mệnh đề WHERE hay không. */
+const cotCam = (cols) => cols.filter(({ c }) => MAU_COT_CAM_RE.test(c)).map(({ t, c }) => `cột cấm lên cloud (luật 6): ${t}.${c}`);
+
+/** NG5 AC-4: vế dòng chỉ ở máy thu và khoá json cấm của các bảng Người có mặt ở cloud (`coMat`). Tối đa hai lời gọi. */
+async function dongNguoiLeaks(exec, coMat) {
+  const leaks = [];
+  const luat = Object.entries(DONG_CAM_CLOUD).filter(([t]) => coMat.has(t))
+    .flatMap(([t, ds]) => ds.map(([dk, ten]) => ({ k: `${t} (${ten})`, t, dk })));
+  for (const [k, n] of await demGop(exec, luat)) if (Number(n) > 0) leaks.push(`dòng chỉ ở máy thu có trên cloud: ${k} = ${n}`);
+  const json = Object.entries(COT_JSON_NGUOI).filter(([t]) => coMat.has(t));
+  if (json.length) {
+    // Lọc dòng bằng regex trên chữ json trước (rẻ), rồi bóc khoá ở mọi tầng của đúng các dòng ấy.
+    const khoa = await exec(json.map(([t, cot]) => `SELECT ${lit(t)} AS t, k, count(*)::int AS n FROM (
+        SELECT (regexp_matches(${q(cot)}::text, '"([^"]*)"\\s*:', 'g'))[1] AS k FROM public.${q(t)}
+         WHERE ${q(cot)}::text ~* ${lit(`"[^"]*${MAU_COT_CAM}[^"]*"\\s*:`)}) x
+      WHERE k ~* ${lit(MAU_COT_CAM)} GROUP BY k`).join(" UNION ALL "));
+    for (const { t, k, n } of khoa) if (COT_JSON_NGUOI[t] && MAU_COT_CAM_RE.test(k)) leaks.push(`khoá json cấm lên cloud (luật 6): ${t}.${COT_JSON_NGUOI[t]}.${k} = ${n} dòng`);
+  }
+  return leaks;
+}
+
 /** NT2 (soat-tang-a-moi-duong-len-cloud): cột cloud của bảng người bán phải ⊆ CLOUD_ALLOW — cột ngoài danh sách (kể cả
  * đang rỗng) là chỗ một bản ghi sau đổ PII lên được; bảng tầng A có ở cloud phải rỗng. Phạm vi cột theo Hỏi-2 = A: chỉ ba
  * bảng có CLOUD_ALLOW (bảng sync khác không có danh sách cột — PROXY). Trả danh sách vi phạm (rỗng = sạch). */
 export async function piiColumnLeaks(exec) {
   const leaks = [];
   const tables = Object.keys(CLOUD_ALLOW);
+  // Một câu cho hai vế: cột của bảng có danh sách cho phép, và cột khớp mẫu cấm ở mọi bảng public (NG5 AC-4).
   const cols = await exec(`SELECT table_name AS t, column_name AS c FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = ANY(ARRAY[${tables.map((t) => lit(RENAME(t))).join(",")}])
+    WHERE table_schema = 'public' AND (table_name = ANY(ARRAY[${tables.map((t) => lit(RENAME(t))).join(",")}]) OR column_name ~* ${lit(MAU_COT_CAM)})
     ORDER BY table_name, ordinal_position`);
   for (const { t, c } of cols) {
-    const allow = CLOUD_ALLOW[tables.find((x) => RENAME(x) === t)];
-    if (!allow.includes(c)) leaks.push(`cột ngoài danh sách cho phép: ${t}.${c}`);
+    const goc = tables.find((x) => RENAME(x) === t);
+    if (goc && !CLOUD_ALLOW[goc].includes(c)) leaks.push(`cột ngoài danh sách cho phép: ${t}.${c}`);
   }
-  for (const t of TIER_A_TABLES) {
-    const [ex] = await exec(`SELECT to_regclass(${lit(`public.${t}`)})::text AS r`);
-    if (!ex?.r) continue;
-    const [r] = await exec(`SELECT count(*)::int AS n FROM public.${q(t)}`);
-    if (r.n > 0) leaks.push(`bảng tầng A có dòng: ${t}=${r.n}`);
-  }
+  leaks.push(...cotCam(cols));
+  const coMat = await bangCo(exec, [...Object.keys(DONG_CAM_CLOUD), ...Object.keys(COT_JSON_NGUOI), ...TIER_A_TABLES]);
+  leaks.push(...(await dongNguoiLeaks(exec, coMat)));
+  const tangA = await demGop(exec, TIER_A_TABLES.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
+  for (const [t, n] of tangA) if (Number(n) > 0) leaks.push(`bảng tầng A có dòng: ${t}=${n}`);
   return leaks;
 }
 
@@ -1373,8 +1734,9 @@ async function gateAnon(exec) {
  * `exec(sql, opts)` → mảng dòng của câu cuối. Ném PhaseError (`err.phase`) khi gãy.
  * `sourceEntries`: từ điển che ({ code, realName, wholeOnly }); vắng thì đọc source_registry local. `kho` (lượt khô, HT26 AC-5): đọc +
  * che + soát, KHÔNG một lời gọi exec nào — cột lấy từ catalog local, bỏ pha catalog/gate/chặn tụt/nạp/tráo; trả thêm `data`.
+ * `batNguoi` (NG5 AC-10): vắng → đọc công tắc ops_audit của máy thu (mặc định tắt); true → coi như bật, CHỈ cho lượt khô đo trước lúc bật.
  * `che: false` chỉ cho lối thử (đối chứng «bỏ bước che» của AC-2/AC-3) — đường chạy thật không bao giờ đặt. */
-export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true, co = {}, now = () => new Date(), env = process.env, tranGiay = null, kieu: kieuEp = null, so: soVao = null, ghiSoBat = !kho, moc = {} } = {}) {
+export async function syncOnce({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true, batNguoi, co = {}, now = () => new Date(), env = process.env, tranGiay = null, kieu: kieuEp = null, so: soVao = null, ghiSoBat = !kho, moc = {} } = {}) {
   const timings = {};
   // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
   let bien;
@@ -1440,6 +1802,17 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       log(`  bỏ qua ${vang.join(", ")} — máy thu chưa áp db/migrations/173_danh_ba_len_cloud.sql`);
       boKhoiFill(vang);
     }
+    // NG5 AC-10: công tắc tắt → sáu bảng Người rời danh sách TRƯỚC câu hỏi catalog nào của cloud: không ghi, không thêm lời gọi, không đòi
+    // cloud có bảng. Bộ soát cột cấm (piiColumnLeaks) không theo công tắc.
+    const nguoi = BANG_NGUOI.filter((t) => fill.includes(t));
+    if (nguoi.length && !(batNguoi ?? (local ? await congTacNguoi(local) : false))) {
+      log(`  bỏ qua ${nguoi.length} bảng danh bạ Người — công tắc ${CONG_TAC_NGUOI} đang tắt`);
+      boKhoiFill(nguoi);
+    }
+    // NG5: bảng Người máy thu chưa có (khoảng giữa lúc gộp main và lúc áp 177) → bỏ qua đúng bảng ấy, mỗi bảng một dòng.
+    const vangNguoi = await bangNguoiVangMayThu(local, fill);
+    for (const t of vangNguoi) log(`  bỏ qua ${t} — máy thu chưa áp ${MIGRATION_BANG_NGUOI[t]}`);
+    if (vangNguoi.length) boKhoiFill(vangNguoi);
     // DN8: bản chiếu còn là view (chưa áp 175), chưa làm tươi hay rỗng → bỏ cả bốn bảng với một dòng, cloud giữ dòng cũ.
     const con = BAN_CHIEU_MOI.filter((t) => fill.includes(t));
     if (!con.length || !local) return;
@@ -1529,6 +1902,7 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   let tokens = sourceTokens;
   let entries = sourceEntries;
   let so, tuDien, lyDoKieu, s16Tok;
+  let nguonN = null;
   try {
     await local.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     readAt = (await local.query("SELECT transaction_timestamp()::text AS t")).rows[0].t;
@@ -1583,6 +1957,12 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
       const { rows } = await local.query(localReadSql(t, list, locAnh));
       data.set(ct, send.length ? rows.map((r) => r.j) : []);
     }
+    // NG5 AC-9: cùng snapshot — dòng Người không chứng được nguồn ngoài tin S03 đọc từ ảnh rời payload ngay sau khi đọc.
+    if (locAnh.coAnh && BANG_NGUOI.some((t) => fill.includes(t))) {
+      nguonN = await nguonNguoi(local);
+      const oLai = nguonN ? Object.entries(locNguoiTinAnh(data, nguonN)) : []; // NG5:loc-tin-anh
+      if (oLai.length) log(`  danh bạ Người không có nguồn ngoài tin ảnh, ở lại máy: ${oLai.map(([t, k]) => `${t} ${k}`).join(", ")}`);
+    }
     // DA33 AC-9: token S16 đọc trong cùng snapshot; soát trên dòng sắp gửi sau bước so sổ (HT10).
     s16Tok = await tokenS16(local);
     // DN4 AC-2, AC-8: soát bản chiếu trong cùng snapshot với dòng vừa đọc.
@@ -1636,6 +2016,11 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
   // 2b. che tên nguồn ở mọi ô của mọi bảng (HT26) — trước bộ chặn; số ô che theo bảng.cột, không giá trị.
   let daChe = {};
   if (che) {
+    // NG5 AC-3: bí danh tên chứa tên nguồn → NULL trước bộ che HT26 (HT26 sẽ thay bằng mã; luật 6 đòi NULL như tên người bán).
+    if (fill.includes("party_aliases")) {
+      const n = cheBiDanhTen(data.get(cloudOf.get("party_aliases")) ?? [], sourceTokens ? entriesFromTokens(tokens) : entries);
+      if (n) warn(`che định danh nguồn ở party_aliases.value (bí danh tên): ${n} giá trị → NULL`);
+    }
     try {
       daChe = cheDuLieu(data, entries, { columns });
     } catch (e) {
@@ -1649,6 +2034,9 @@ export async function syncOnce({ local, exec, log = console.log, runId = newRunI
 
   // 3. soát tên nguồn MỌI bảng (khoá cấp dòng = tên cột không tính) + chặn tụt
   assertNoSourceNames(data, tokens, { columns });
+  // NG5 AC-9: soát lại đúng các dòng sắp nạp, độc lập với bước lọc ở trên có chạy hay không.
+  const tuAnh = nguonN ? soatNguoiTinAnh(data, nguonN) : [];
+  if (tuAnh.length) throw new PhaseError("scan", `danh bạ Người có dòng không chứng được nguồn ngoài tin S03 đọc từ ảnh trong payload: ${tuAnh.join(", ")} — dừng trước khi gửi (ADR-0018 mục 6)`);
   lap("scan");
   kiemTran("scan");
   // counts = mọi dòng đọc được (chặn tụt, nhật ký); soGui/soXoa = dòng nạp staging dưới `t` và khoá vắng dưới `-t` (HT10).
@@ -1914,6 +2302,23 @@ async function main() {
     await local.connect();
     try {
       process.exitCode = process.argv.includes("--do-toc") ? await runDoToc({ local }) : await runKho({ local });
+    } finally {
+      await local.end();
+    }
+    return;
+  }
+  if (process.argv.includes("--cong-tac-nguoi")) {
+    // NG5 AC-10: ghi công tắc ở máy thu, không đọc khoá cloud, không gọi cloud.
+    const sau = (co) => process.argv[process.argv.indexOf(co) + 1];
+    const gt = sau("--cong-tac-nguoi");
+    const local = new pg.Client({ connectionString: LOCAL_URL, types: localTypes });
+    await local.connect();
+    try {
+      await ghiCongTacNguoi(local, { bat: gt === "bat" ? true : gt === "tat" ? false : null, lyDo: process.argv.includes("--ly-do") ? sau("--ly-do") : "" });
+      console.log(`công tắc ${CONG_TAC_NGUOI}: ${(await congTacNguoi(local)) ? "bật" : "tắt"}`);
+    } catch (e) {
+      console.error(`sync-cloud: ${e.message}`);
+      process.exitCode = 2;
     } finally {
       await local.end();
     }

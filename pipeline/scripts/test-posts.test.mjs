@@ -321,7 +321,8 @@ test("AC-6 bait gap tính lại", { timeout: 900_000 }, async () => {
   });
 });
 
-test("AC-8 thước dư lượng bắt được tin giả", { timeout: 900_000 }, async () => {
+// HT72 (pipeline-that-chia-phan AC-7, Mạnh duyệt 22/12): 1.350 s = 1,5 lần số cao nhất đã đo (842 s Mac mini).
+test("AC-8 thước dư lượng bắt được tin giả", { timeout: 1_350_000 }, async () => {
   await withTx(async (c) => {
     // Đưa DB trong giao dịch về trạng thái đã dọn, rồi lấy mốc ngay trước khi chèn p.
     await runTransformZalo(c);
