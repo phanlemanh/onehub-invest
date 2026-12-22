@@ -16,7 +16,7 @@ const DX = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql",
 const sql = (q) => execFileSync("docker", [...DX, q], { encoding: "utf8" }).trim();
 const coDb = (ten) => ten.length ? sql(`SELECT string_agg(datname, ',') FROM pg_database WHERE datname IN (${ten.map((t) => `'${t}'`).join(",")})`).split(",").filter(Boolean) : [];
 const con = (pid) => spawnSync("pgrep", ["-P", String(pid)], { encoding: "utf8" }).stdout.split("\n").filter(Boolean).map(Number);
-const lenhCua = (pid) => spawnSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
+const lenhCua = (pid) => spawnSync("ps", ["-ww", "-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout.trim();
 const testCua = (kho) => spawnSync("pgrep", ["-f", `--test.*${kho}`], { encoding: "utf8" }).stdout.trim();
 
 const vai = spawnSync(process.execPath, ["-e", `import("${path.join(GOC, "scripts/lib/vai-may.mjs")}").then((m) => console.log(m.vaiMay()))`], { encoding: "utf8" }).stdout.trim();
@@ -76,7 +76,14 @@ async function kichBan({ tin, luc, han, doi = null }) {
     me ??= con(ngoai.pid).find((p) => lenhCua(p).includes("chay-that.mjs"));
     if (me) phu ??= con(me).find((p) => lenhCua(p).includes("oneinvest_suite_pipeline_that_p2"));
   }
-  if (!me || !phu) throw new Error("không thấy tiến trình mẹ hay thợ phụ sau 180 giây");
+  if (!me || !phu) {
+    const thay = (pid) => con(pid).map((p) => `${p} ${lenhCua(p).slice(0, 160)}`).join(" | ");
+    console.log(`E9 dò: ngoài ${ngoai.pid} (${ngoai.exitCode ?? "đang chạy"}) con: ${thay(ngoai.pid)}${me ? ` · con của mẹ: ${thay(me)}` : ""}`);
+    if (me) process.kill(me, "SIGTERM");
+    else spawnSync("pkill", ["-TERM", "-P", String(ngoai.pid)]);
+    await ngu(15_000);
+    throw new Error(`không thấy tiến trình mẹ (${me ?? "không"}) hay thợ phụ (${phu ?? "không"}) sau 180 giây — đã gửi SIGTERM để dọn`);
+  }
   ten.push(`oneinvest_suite_pipeline_that_p2_${phu}`);
   let truoc = 0;
   if (luc === "dang-chay") {

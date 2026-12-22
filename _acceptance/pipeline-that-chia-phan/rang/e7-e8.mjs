@@ -65,7 +65,8 @@ function khoGia(doiNhanh, { gop = false, sauGop = null } = {}) {
   git(k, "init", "-q", "-b", "main");
   git(k, "config", "user.email", "t@t"); git(k, "config", "user.name", "t");
   const ghi = (tep, nd) => { mkdirSync(path.dirname(path.join(k, tep)), { recursive: true }); writeFileSync(path.join(k, tep), nd); };
-  const ban = (tep, rev) => git(GOC, "show", `${rev}:${tep}`);
+  // Bỏ chuỗi kết nối có mật khẩu khỏi bản chép: hook chặn khoá của máy công ty (M5) từ chối commit chứa nó. Hai mốc cùng đổi nên diff không đổi.
+  const ban = (tep, rev) => git(GOC, "show", `${rev}:${tep}`).replace(/postgres:\/\/[^"\s`]*/g, "postgres://gia");
   const moc = JSON.parse(readFileSync(path.join(GOC, "_acceptance/pipeline-that-chia-phan/rang/moc.json"), "utf8"));
   for (const t of [TEP_79, TEP_AC8]) ghi(t, ban(t, moc.goc));
   for (const t of NGOAI) ghi(t, `# ${t}\n`);
