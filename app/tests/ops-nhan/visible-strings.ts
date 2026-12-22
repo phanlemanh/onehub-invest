@@ -50,6 +50,7 @@ export const SCAN_FILES = [
   "src/components/ops/api-clients/dialog-them-khach.tsx",
   "src/components/ops/api-clients/dialog-thoa-thuan.tsx",
   "src/components/ops/collections/attention-list.tsx",
+  "src/components/ops/collections/cloud-attention.ts",
   "src/components/ops/collections/collections-content.tsx",
   "src/components/ops/collections/collections-tiles.tsx",
   "src/components/ops/collections/collections-view.tsx",
