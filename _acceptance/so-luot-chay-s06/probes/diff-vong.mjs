@@ -77,6 +77,14 @@ function khoGia() {
     git(kho, "checkout", "-q", "vong");
     git(kho, "-c", "user.name=thu", "-c", "user.email=thu@thu.test", "-c", "core.hooksPath=/dev/null", "merge", "-q", "--no-edit", "main");
     cham(kho, vong());
+    // Mỗi thư mục cấm một ca riêng, hoàn lại rồi mới thử thư mục sau: phép diff cộng dồn nên để chung thì ca sau xanh nhờ ca trước.
+    for (const duong of ["collector/src/a.ts", "pipeline/cron/a.plist"]) {
+      ghi(duong, "x\n");
+      commit(duong);
+      doi();
+      git(kho, "reset", "-q", "--hard", "HEAD^");
+    }
+    cham(kho, vong());
     git(kho, "mv", "scripts/job.sh", "doi-cho.sh");
     commit("doi cho");
     doi();

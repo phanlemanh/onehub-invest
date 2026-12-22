@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: so-luot-chay-s06
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Ba khoá lệnh đặt ở bước viết mã (_acceptance/config.yaml):
 #   slc_thuan: node --test pipeline/scripts/so-luot-chay-thuan.test.mjs             (không DB, CI cũng chạy)
 #   slc_diff:  node _acceptance/so-luot-chay-s06/probes/diff-vong.mjs                (không DB, đọc git)
@@ -10,14 +11,14 @@ evals:
     executor: test
     cmd: config:executors.test.slc_db
     chay_rieng: true
-    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", pipeline/sync-cloud.mjs, pipeline/scripts/so-luot-chay.test.mjs]
+    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", pipeline/sync-cloud.mjs, pipeline/scripts/so-luot-chay.test.mjs, "_acceptance/so-luot-chay-s06/ap-may-thu.md"]
     expected: "exit 0; ca SLC-AC-1 trên cụm dùng một lần dựng từ migration: cột của job_step_runs, job_step_rejects và job_runs đọc từ information_schema bằng danh sách viết trước trong test; áp tệp migration lần hai trên bảng đang có 3 dòng → không lỗi, băm nội dung bảng không đổi; chèn dòng chỉ có ended_at và dòng chỉ có started_at → cả hai bị từ chối bởi đúng tên ràng buộc, còn dòng đủ hai giờ và dòng trống cả hai được nhận (đối chứng dương); chạy khối lùi rút từ ap-may-thu.md → to_regclass của ba tên đều trống, rồi áp lại được; FILL nhập từ pipeline/sync-cloud.mjs không chứa ba tên. Chiều đỏ: bản sao migration bỏ ràng buộc → đỏ ghim «SLC-AC-1 giờ trống một nửa lọt vào sổ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: config:executors.test.slc_thuan
-    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay-thuan.test.mjs, scripts/lib/job-step.sh]
+    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay-thuan.test.mjs, scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay-log-that.mjs]
     expected: "exit 0; ca SLC-AC-2 thuần: log sinh bằng cách source NGUYÊN scripts/lib/job-step.sh trong bash, chạy job_step thật cho bước mã 0, bước mã 7, bước ngủ 2 giây và một bước của job khác, cộng 5 dòng cũ chép nguyên văn từ log máy thu. Bộ đọc trả đúng số dòng của job; từng trường so với giá trị test biết trước (mã, giây) và với đồng hồ của test (luc nằm giữa giờ khởi và giờ xong); started_at = luc − giây; dòng cũ có hai giờ trống; dòng job khác không có mặt. Chiều đỏ cùng fixture: bộ đọc đột biến neo đuôi «nhanh [01]$» bỏ sót dòng có luc → đỏ ghim «SLC-AC-2 thiếu dòng có luc»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -25,7 +26,7 @@ evals:
     executor: test
     cmd: config:executors.test.slc_db
     chay_rieng: true
-    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay.test.mjs]
+    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", scripts/lib/job-step.sh, pipeline/scripts/so-luot-chay.test.mjs, pipeline/scripts/so-luot-chay-log-that.mjs]
     expected: "exit 0; ca SLC-AC-2 qua DB: nap.mjs chạy như tiến trình thật trên cùng log của E2, đọc lại bằng SELECT, từng ô bằng giá trị biết trước; source_code = S06; ended_at đọc ra đúng thời điểm UTC khi phiên DB đặt múi giờ Asia/Ho_Chi_Minh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -88,4 +89,21 @@ evals:
     cmd: config:executors.script.slc_diff
     paths: ["_acceptance/so-luot-chay-s06/diff-vong.json", "_acceptance/so-luot-chay-s06/probes/diff-vong.mjs"]
     expected: "exit 0; diff-vong.json ghi sha gốc và sha mã cuối của vòng; sha gốc = git merge-base origin/main <sha mã cuối>, tính lúc ghi, sau lần lấy main cuối; ghi lại sau MỖI bản sửa mã. Lệnh đòi sha gốc là tổ tiên của sha cuối. Lệnh chạy git diff --name-only giữa ĐÚNG hai sha ấy, không dùng HEAD hay origin/main, nên kết quả như nhau trên main và trên mọi nhánh sau. Không đường nào dưới scripts/, collector/, pipeline/cron/; danh sách không rỗng và có tệp migration mới (đối chứng dương). Sha vắng trong kho → thoát 2, không xanh. Kho giả có nhánh lấy main mang thay đổi scripts/ của hàng khác → xanh (thay đổi ấy nằm ở main, không phải của vòng). Chiều đỏ (--doi-chung): cùng hàm trên cặp sha của một commit cũ có sửa scripts/chotot-daily.sh → bắt được, ghim «SLC-AC-7 vòng đổi tệp job»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.slc_db
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay.test.mjs]
+    expected: "exit 0; ca SLC-AC-7 qua tiến trình thật: nap.mjs chạy bốn lần trên cùng một log (nạp, nạp lại, --kiem, --thu) → băm nội dung, cỡ và giờ sửa của tệp log y như trước. Chiều đỏ, hai bản sao bộ nạp cùng fixture: một bản chỉ đổi giờ sửa, một bản ghi thêm chữ → cả hai đỏ ghim «SLC-AC-7 bộ nạp đổi tệp log». Đo thêm ngoài E8, vì bộ đọc của E8 chỉ nhận nội dung nên tự nó không thể chạm tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    chay_rieng: true
+    paths: ["db/migrations/**", "pipeline/so-luot-chay/**", pipeline/scripts/so-luot-chay.test.mjs, pipeline/scripts/so-luot-chay-thuan.test.mjs, pipeline/scripts/so-luot-chay-log-that.mjs, pipeline/test-nua.json]
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu) không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30. GS phán 22/12."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
