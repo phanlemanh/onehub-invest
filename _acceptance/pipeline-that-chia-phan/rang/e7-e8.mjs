@@ -53,14 +53,16 @@ export function loiE8(kho, moc, main = "origin/main") {
   const doi = git(kho, "diff", "--name-only", moc.goc, moc.chot).split("\n").filter(Boolean);
   const loi = NGOAI.filter((t) => doi.includes(t)).map((t) => `tệp ngoài vùng đổi giữa commit gốc và commit chốt: ${t}`);
   if (!daGop(kho, moc.chot, main)) {
-    const sau = git(kho, "diff", "--name-only", moc.chot, "HEAD").split("\n").filter(Boolean);
-    for (const t of NGOAI.filter((x) => sau.includes(x))) loi.push(`tệp ngoài vùng đổi sau commit chốt (nhánh chưa vào main): ${t}`);
+    // So với điểm nhánh lấy main gần nhất, không so với commit chốt: nhánh lấy main về thì tệp hàng khác đã đổi trên main không phải của hồ sơ này.
+    const nen = git(kho, "merge-base", "HEAD", main).trim();
+    const sau = git(kho, "diff", "--name-only", nen, "HEAD").split("\n").filter(Boolean);
+    for (const t of NGOAI.filter((x) => sau.includes(x))) loi.push(`tệp ngoài vùng do nhánh này đổi (nhánh chưa vào main): ${t}`);
   }
   return loi;
 }
 
 /** Kho giả: commit gốc có đủ tệp, nhánh đổi theo `doiNhanh`; `gop` thì main chứa commit chốt rồi `sauGop` đổi thêm trên main. */
-function khoGia(doiNhanh, { gop = false, sauGop = null } = {}) {
+function khoGia(doiNhanh, { gop = false, sauGop = null, layMain = false, sauLay = null } = {}) {
   const k = mkdtempSync(path.join(tmpdir(), "ptc-e78-"));
   git(k, "init", "-q", "-b", "main");
   git(k, "config", "user.email", "t@t"); git(k, "config", "user.name", "t");
@@ -81,6 +83,11 @@ function khoGia(doiNhanh, { gop = false, sauGop = null } = {}) {
     git(k, "checkout", "-q", "main"); git(k, "merge", "-q", "--no-ff", "-m", "gop", "nhanh");
     if (sauGop) { sauGop(ghi, k); git(k, "add", "-A"); git(k, "commit", "-qm", "hang sau"); }
   }
+  if (layMain) { // main đổi tệp ngoài vùng, nhánh lấy main về; `sauLay` là phần nhánh tự sửa thêm sau đó
+    git(k, "checkout", "-q", "main"); ghi("_acceptance/config.yaml", "# hàng khác đổi trên main\n"); git(k, "add", "-A"); git(k, "commit", "-qm", "hang khac");
+    git(k, "checkout", "-q", "nhanh"); git(k, "merge", "-q", "--no-ff", "-m", "lay main", "main");
+    if (sauLay) { sauLay(ghi, k); git(k, "add", "-A"); git(k, "commit", "-qm", "sua them"); }
+  }
   return { k, moc: { goc, chot } };
 }
 
@@ -100,6 +107,14 @@ function tuKiem(e) {
     : khoGia(null, { gop: true, sauGop: (ghi) => ghi("_acceptance/config.yaml", "# hàng sau\n") });
   const lSau = ham(sau.k, sau.moc, "main");
   if (lSau.length) loi.push(`đối chứng (đã gộp, hàng sau sửa) phải xanh mà đỏ: ${JSON.stringify(lSau)}`);
+  if (e === "E8") {
+    const lay = khoGia(null, { layMain: true });
+    const lLay = ham(lay.k, lay.moc, "main");
+    if (lLay.length) loi.push(`đối chứng (nhánh lấy main, hàng khác đã đổi tệp ngoài vùng) phải xanh mà đỏ: ${JSON.stringify(lLay)}`);
+    const them = khoGia(null, { layMain: true, sauLay: (ghi) => ghi("scripts/db-thu.test.mjs", "# nhánh tự sửa\n") });
+    const lThem = ham(them.k, them.moc, "main");
+    if (!lThem.some((l) => l.includes("scripts/db-thu.test.mjs"))) loi.push(`chiều đỏ (nhánh tự sửa sau khi lấy main) không đỏ: ${JSON.stringify(lThem)}`);
+  }
   return loi;
 }
 

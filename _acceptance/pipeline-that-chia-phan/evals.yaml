@@ -50,7 +50,7 @@ evals:
     cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E8
     paths: ["_acceptance/pipeline-that-chia-phan/rang/moc.json", "pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that.test.mjs", "scripts/vai-may.test.mjs", "scripts/pipeline-that-hang-ngay.test.mjs", "scripts/suite-neu-doi.test.mjs", "scripts/db-thu.test.mjs"]
     chay_rieng: true
-    expected: "Từ commit gốc tới commit chốt không có config.yaml, package.json hay năm tệp test canh trong diff; năm tệp ấy chạy xanh trên cây hiện tại. Chiều đỏ trên kho giả: nhánh sửa config.yaml → ghim tên tệp. Đối chứng: kho giả đã gộp, hàng sau sửa config.yaml → vẫn xanh."
+    expected: "Từ commit gốc tới commit chốt không có config.yaml, package.json hay năm tệp test canh trong diff; năm tệp ấy chạy xanh trên cây hiện tại. Chiều đỏ trên kho giả: nhánh sửa config.yaml → ghim tên tệp. Đối chứng: kho giả đã gộp, hàng sau sửa config.yaml → vẫn xanh; nhánh lấy main trong khi hàng khác đã đổi config.yaml trên main → vẫn xanh, còn nhánh tự sửa một tệp canh sau đó → đỏ, gọi tên tệp."
   - id: E9
     criterion: AC-2
     executor: script
