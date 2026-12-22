@@ -853,6 +853,11 @@ chào mà không thấy lại quá 21 ngày. Khi máy thu chưa có luật ngừ
 - Code: `dq_check_results` `do2-tre-ngung-rao` (`luat_v6`) · RESO: —
 _Avoid_: tin chết, độ trễ hết hạn
 
+**Lệch tự soát**: nhãn của một số mà máy tự cộng lại không khớp — mỗi lượt đo cộng các ô theo khu vực rồi so với số chung. Số vẫn
+hiện; nhãn đứng cạnh số ấy (ở tab khu vực: đầu cột) kèm tên phép soát, nghĩa là chưa tin được số này.
+- Code: `dq_check_results` `status = 'fail'` + `ten_soat`; `app/src/lib/ops/quality-mot-can-nha.ts` `lechCua`; khối «Làm giàu», «Một Căn Nhà» · RESO: —
+_Avoid_: lỗi dữ liệu, sai số
+
 **Một Căn Nhà (khối)**: khối của «Chất lượng dữ liệu» dưới «Làm giàu» hiện gắn đúng theo mức, tách nhầm, gộp nhầm, độ trễ ngừng
 rao; lát dùng chung `lat-do`, lát Toà thêm bảng phụ theo trục; ô không vị trí là «Chưa gắn».
 - Code: `app/src/lib/ops/quality-mot-can-nha.ts`, `app/src/components/ops/quality/mot-can-nha.tsx` · RESO: —
