@@ -72,7 +72,7 @@ function motLuot() {
     const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/canh-bao-day.mjs"), "--thu", "--goc", GOC, "--trang-thai", tepThu], {
       encoding: "utf8",
       timeout: 60_000,
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong" },
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, DATABASE_URL: "postgres://127.0.0.1:1/khong" },
     });
     const giay = (Date.now() - t0) / 1000;
     const sau = { bam: bam(), runs: soLuotBoDay() };
