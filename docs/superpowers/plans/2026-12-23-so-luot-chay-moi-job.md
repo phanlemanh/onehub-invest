@@ -96,7 +96,7 @@ Dòng in của `--kiem`: `<tên ngắn>: trong log N · trong sổ M (P%) · ch�
 `chưa áp 182 (db/migrations/182_so_luot_chay_theo_lich.sql)`, không ghi gì.
 
 - [ ] Viết ca `SLM-AC-2`: bảy mục, đọc lại từng ô; biên 29 và 31 phút của «chờ nạp»; lượt 8 ngày tuổi không đếm; xoá một dòng sổ thì mã 1.
-- [ ] Viết ca `SLM-AC-8`: một log vắng, một log lệch khuôn, năm mục còn lại nạp đủ; mã khác 0; gọi đúng tên ngắn. Ca lược đồ 178: mã 2, 0 dòng ghi.
+- [ ] Viết ca `SLM-AC-8`: một log vắng, một log lệch khuôn, năm mục còn lại nạp đủ; mã khác 0; gọi đúng tên ngắn. Đối chứng: mọi log lành thì mã 0, không gọi tên mục nào. Ca lược đồ 178: mã 2, 0 dòng ghi.
 - [ ] Chạy, đỏ; viết mã; xanh, kèm bộ thử BT5. Commit.
 
 ### Task 5: Lệnh `--phu`

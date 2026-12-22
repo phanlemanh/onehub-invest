@@ -74,7 +74,7 @@ evals:
     cmd: config:executors.test.slm_db
     chay_rieng: true
     paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs", "_acceptance/so-luot-chay-moi-job/ap-may-thu.md"]
-    expected: "exit 0; ca SLM-AC-8: gỡ log của một mục và cấy dòng lệch khuôn vào mục khác, các mục còn lại nạp đủ, mã khác 0, thông điệp gọi tên đúng mục; rút lệnh áp và lệnh lùi từ hồ sơ áp, chạy nguyên văn trên DB dùng một lần, cả hai thoát 0 và lược đồ về đúng hai phía. Chiều đỏ: hồ sơ thiếu khối lệnh lùi thì ca đỏ gọi tên khối ấy"
+    expected: "exit 0; ca SLM-AC-8: gỡ log của một mục và cấy dòng lệch khuôn vào mục khác, các mục còn lại nạp đủ, mã khác 0, thông điệp gọi tên đúng mục; đối chứng: log cả sáu mục lành thì mã 0 và không gọi tên mục nào; rút lệnh áp và lệnh lùi từ hồ sơ áp, chạy nguyên văn trên DB dùng một lần, cả hai thoát 0 và lược đồ về đúng hai phía. Chiều đỏ: hồ sơ thiếu khối lệnh lùi thì ca đỏ gọi tên khối ấy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-9
