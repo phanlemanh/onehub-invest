@@ -71,5 +71,6 @@
    "i": 6,
    "p": "Câu mô tả độ phủ nói quá. Đã viết lại đúng phép quét."
   }
- ]
+ ],
+ "scope_plain": "Phép quét AC-4 còn hở: bốn mục soát mã nêu gom về hai chỗ, là vài cách viết câu băm nó không bắt được và danh sách bảng gõ tay còn thiếu. Đo bù mọi bảng thật: bảng bị bỏ sót lớn nhất chỉ bằng 11% giới hạn; bảy view chưa đo."
 }

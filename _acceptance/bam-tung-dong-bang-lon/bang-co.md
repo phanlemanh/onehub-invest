@@ -63,4 +63,25 @@ Không đổi hai thước này. `check-cloud-sync` tới trần khi số tin ra
 `dau-van-tay.sh` của `danh-ba-s16-thang-cau-truc/lui`, `nap-s16-vao-danh-ba/lui`, `nap-s09-toa-tang-vao-danh-ba/ap-may-thu` và
 `nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu` băm trọn `field_assertions`; bản dùng `to_jsonb` ghép tới 2,237 GiB. Câu băm nằm trong
 `echo "… $(…)"` nên lỗi 54000 không làm script dừng: trước và sau cùng ra dòng trống, và phép so báo «trùng». Lệnh `s37_that` trong
-`_acceptance/config.yaml` còn gọi bản đầu tiên. Chưa chạy lại để tái hiện; suy từ mã và cỡ bảng.
+`_acceptance/config.yaml` còn gọi bản đầu tiên.
+
+Tái hiện 22/12 21:42, đang giữ khoá máy chính, hai nửa:
+
+1. Chạy nguyên bốn script với lệnh `docker` giả luôn trả lỗi ở câu băm `field_assertions` (không chạm DB): cả bốn thoát mã 0, dòng
+   `field_assertions` trống, `diff` bản trước và bản sau báo trùng.
+2. Lấy đúng câu mà script của `nap-s16-vao-danh-ba` sinh ra, chạy trên DB máy thu trong phiên chỉ đọc: `54000 out of memory`, «Cannot
+   enlarge string buffer containing 1073741519 bytes by 419 more bytes», sau 8,2 giây.
+
+Chưa chạy câu thật của ba script còn lại, và chưa kiểm các kết luận «trùng» từng ghi trong bốn hồ sơ có rơi vào lỗi này không: việc của HT81.
+
+## Đo bù sau lượt chấm: mọi bảng thật của DB máy thu
+
+Soát mã ở lượt chấm nêu đúng: danh sách bảng mà E4 đo là gõ tay và còn thiếu. Đo bù 22/12 22:37 trong phiên chỉ đọc, đang giữ khoá, cả 127
+bảng thật, dạng chữ thường và dạng `to_jsonb`:
+
+- Vượt 80% của 1 GiB chỉ có bốn bảng: `field_assertions` (1,028 · 2,239 GiB), `stg_chotot_ads` (2,019 · 1,990), `stg_calendar`
+  (0,410 · 1,304), `stg_s10_stock` (0,872 · 1,289). `stg_abnb_listings` đứng sát dưới, 0,793 GiB.
+- Các bảng thật mà soát mã nêu là E4 bỏ sót (`check-cloud-sync.mjs`, `dien-tich-suy-ra-db.sh`, `noi-du-an-s06-quyet.itest.mjs`): lớn nhất
+  là `registry_aliases` 0,111 GiB, tức 11%.
+- Chưa đo vì là view: `listings`, `sellers`, `registry_buildings`, `offer_area_band`, `offer_registry_link`, `project_public_profiles`,
+  `party_aliases`; `check-cloud-sync.mjs` có băm chúng.
