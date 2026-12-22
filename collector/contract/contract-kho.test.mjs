@@ -17,8 +17,8 @@ import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, cpSync, ex
 import { join, basename } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
-import { tmpdir } from "node:os";
-import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khopKind, ngoaiKhuon } from "./hop-dong.mjs";
+import { tmpdir, homedir } from "node:os";
+import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO } from "./hop-dong.mjs";
 import { kiemSnapshot, docBangTen } from "./kiem.mjs";
 
 const KHO_MAY_THU = process.env.ZK_SNAPSHOT_ROOT
@@ -408,17 +408,9 @@ for (const [nguon, kindMuon] of CA_CAY) {
 // ---- (3k) 2012-4 lần 6 (4): mỗi cặp thành phố × nguồn × schemaVersion mà bảng
 // khai hợp lệ — bản ĐẦU và bản CUỐI phải ĐẠT (chạy bộ kiểm trên bản thật)
 // In bảng từng cặp để XONG ghi số đạt/hỏng/bỏ qua.
-/** Khai hợp đồng của một cặp key "thành phố · nguồn-máy-kiểm · vN": khoá sNN
- *  khớp thẳng, mã gộp tra bảng tên. */
-function timKhai(key) {
-  const phan = key.split(" · ");
-  const ten = phan[1];
-  const ma = maCuaTen(ten);
-  return ma ? HOP_DONG.nguon[ma] ?? null : null;
-}
-
 test("(3k) bản đầu, bản cuối và 5 bản rải (cặp ≤ 12 bản thì kiểm toàn bộ) của mọi cặp thành phố × nguồn × version khai hợp lệ phải ĐẠT", { skip: skipKho }, () => {
   const pairs = new Map();
+  const ngoaiBang = [];
   for (const thanh of docKho()) {
     const d = join(KHO_MAY_THU, thanh);
     let ds = [];
@@ -434,16 +426,16 @@ test("(3k) bản đầu, bản cuối và 5 bản rải (cặp ≤ 12 bản thì
       if (!ma || !(ma in HOP_DONG.nguon)) continue;
       const khai = HOP_DONG.nguon[ma];
       const khopCity = Array.isArray(khai.city) ? khai.city.includes(thanh) : khai.city === thanh;
-      if (!khopCity || !khai.schemaVersions.includes(m.schemaVersion)) continue;
+      // bản ngoài bảng thì đỏ và gọi tên mã, không lặng lẽ bỏ qua
+      if (!khopCity || !khai.schemaVersions.includes(m.schemaVersion)) { ngoaiBang.push(`${ma} · ${thanh} · v${m.schemaVersion}`); continue; }
       const moc = m.finishedAt ?? m.startedAt ?? "";
-      if (ngoaiKhuon(khai, m.schemaVersion, moc)) continue; // khoảng ngoài khuôn khai rõ — bỏ qua
       const key = `${thanh} · ${phan[1]} · v${m.schemaVersion}`;
       if (!pairs.has(key)) pairs.set(key, []);
       pairs.get(key).push({ duong, moc });
     }
   }
+  assert.deepEqual([...new Set(ngoaiBang)], [], "bản thu có thành phố hay phiên bản ngoài bảng");
   const bang = [];
-  const boQuaBanKhac = [];
   for (const [key, cac] of [...pairs.entries()].sort()) {
     cac.sort((a, b) => (a.moc < b.moc ? -1 : 1));
     // 2012-4 lần 7 (1): đầu + cuối + 5 bản rải đều; cặp ≤ 12 bản kiểm TOÀN BỘ
@@ -456,15 +448,15 @@ test("(3k) bản đầu, bản cuối và 5 bản rải (cặp ≤ 12 bản thì
       chon = [cac[0], ...giua, cac[cac.length - 1]];
     }
     // 2012-4 lần 8 (C): bỏ lọc kinds — gọi kiemSnapshot thẳng, chỉ nhận ĐẠT
-    // hoặc BỎ QUÁ có lý do khai rõ (ngoài khuôn / không-thu / ngoài bảng)
+    // hoặc BỎ QUA có lý do khai rõ (ngoài khuôn / không-thu / ngoài bảng)
     for (const ch of chon) {
       const kq = kiemSnapshot(ch.duong, BANG_TEN ?? new Map());
       bang.push({ key, moc: ch.moc.slice(0, 16), trangThai: kq.trangThai ?? "hong" });
       assert.equal(kq.thoat, 0, `${key} — bản ${ch.moc.slice(0, 16)} phải thoát 0:\n${kq.stdout.slice(0, 300)}`);
       assert.ok(kq.trangThai === "dat" || kq.trangThai === "bo-qua",
-        `${key} — bản ${ch.moc.slice(0, 16)} phải ĐẠT hoặc BỎ QUÁ:\n${kq.stdout.slice(0, 300)}`);
+        `${key} — bản ${ch.moc.slice(0, 16)} phải ĐẠT hoặc BỎ QUA:\n${kq.stdout.slice(0, 300)}`);
       if (kq.trangThai === "bo-qua")
-        assert.ok(kq.stdout.includes("BỎ QUẢ ("), `bỏ qua phải kèm lý do khai:\n${kq.stdout.slice(0, 300)}`);
+        assert.ok(kq.stdout.includes("BỎ QUA ("), `bỏ qua phải kèm lý do khai:\n${kq.stdout.slice(0, 300)}`);
     }
   }
   console.log(`  bảng ${bang.length} lượt kiểm trên ${pairs.size} cặp thành phố × nguồn × version:`);
@@ -500,7 +492,23 @@ test("(3m) trọn các bản S02 v1 và S03 v1 qua bộ kiểm — 0 HỎNG", { 
     dem[tt] = (dem[tt] ?? 0) + 1;
     if (tt === "hong") hong.push(`${c.key} · ${c.moc.slice(0, 16)}`);
   }
-  console.log(`  trọn hai họ v1: ${cac.length} bản — ĐẠT ${dem.dat} · BỎ QUÁ ${dem["bo-qua"]} · HỎNG ${dem.hong}`);
+  console.log(`  trọn hai họ v1: ${cac.length} bản — ĐẠT ${dem.dat} · BỎ QUA ${dem["bo-qua"]} · HỎNG ${dem.hong}`);
   if (hong.length) console.log(`  lượt hỏng: ${hong.join(", ")}`);
   assert.equal(dem.hong, 0, `hai họ bản v1 phải 0 HỎNG:\n${hong.join(", ")}`);
+});
+
+// ---- (2c) kênh số người bán S06: kho riêng ngoài collector/snapshots, lịch ba lượt mỗi ngày ----
+const KHO_SO_S06 = join(homedir(), ".oneinvest", "thu-so-s06", "seller-v5", "vn");
+test("(2c) trọn kho số người bán S06 (phiên bản 5) qua bộ kiểm — 0 HỎNG", {
+  skip: skipKho || CA_KHO_SO || (!existsSync(KHO_SO_S06) && "không có kho số S06 trên máy"),
+}, () => {
+  const cac = readdirSync(KHO_SO_S06).filter((t) => t.split("__").length >= 3 && existsSync(join(KHO_SO_S06, t, "manifest.json")));
+  assert.ok(cac.length > 0, "kho số S06 phải có bản");
+  let soItem = 0;
+  for (const t of cac) {
+    const kq = kiemSnapshot(join(KHO_SO_S06, t), BANG_TEN);
+    assert.equal(kq.trangThai, "dat", kq.stdout.slice(0, 400));
+    soItem += docManifest(join(KHO_SO_S06, t)).counts.items;
+  }
+  console.log(`  kho số S06: ${cac.length} bản ĐẠT, ${soItem} bản ghi`);
 });

@@ -3,6 +3,13 @@
 Hai repo không chia sẻ code. Collector cam kết các hình dạng sau; one-invest
 pipeline (giai đoạn validate/ingest) chỉ nhận theo hợp đồng này.
 
+## Bản máy kiểm (BT3)
+
+Khuôn manifest, khuôn bản ghi và mọi `schemaVersion` còn hợp lệ của từng nguồn đang thu nằm ở `contract/hop-dong.mjs`. Kiểm một
+snapshot, chỉ đọc: `node collector/contract/kiem.mjs <thư mục snapshot>` — thoát 0 khi ĐẠT hoặc BỎ QUA kèm lý do, 1 khi HỎNG kèm tên
+trường. Kiểm kho máy thu: `cd collector && npm run kiem-kho`. Kênh số người bán S06 (phiên bản 5) ghi kho riêng, cũng kiểm bằng lệnh này. Tăng `schemaVersion` hay thêm trường bắt buộc ở tệp này thì sửa
+`contract/hop-dong.mjs` trong cùng thay đổi. `RawItem.meta` là đối tượng, không bao giờ null; chỉ kênh số S06 được vắng `meta`.
+
 ## Raw snapshot layout (bất biến sau khi ghi)
 
 ```

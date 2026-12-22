@@ -68,8 +68,16 @@ function timKhongThu(ten, bangTen) {
   return false;
 }
 
-  const manifest = JSON.parse(readFileSync(join(duongNguon, "manifest.json"), "utf8"));
-  // (1712-4 mở lại 1): tên nguồn từ TÊN THƯ MỚC rồi SO với manifest.source —
+  let manifest = null;
+  try { manifest = JSON.parse(readFileSync(join(duongNguon, "manifest.json"), "utf8")); } catch { /* báo ngay dưới */ }
+  if (manifest === null || typeof manifest !== "object" || Array.isArray(manifest)) {
+    in_("LỆCH manifest: không đọc được JSON thành đối tượng");
+    in_("KẾT QUẢ: HỎNG — 1 lệch");
+    return { thoat: 1, stdout: out, soCanhBao, trangThai: "hong" };
+  }
+  // Dòng tệp khai đọc được; phần sai kiểu được gọi tên ở nhóm 1.
+  const tepKhai = (Array.isArray(manifest.files) ? manifest.files : []).filter((f) => f !== null && typeof f === "object");
+  // (1712-4 mở lại 1): tên nguồn từ TÊN THƯ MỤC rồi SO với manifest.source —
   // gán từ manifest thì phép so là so với chính nó, không bắt được lệch.
   const tenThuMuc = basename(duongNguon);
   const phanTach = tenThuMuc.split("__");
@@ -108,7 +116,7 @@ function timKhongThu(ten, bangTen) {
     in_(`BỎ QUA kiểm có tên: ${lyDoBoQua}`);
     canhBao(1);
   } else {
-    const soTepItems = (manifest.files ?? []).filter((f) => /^items-\d+\.json\.gz$/.test(f.name)).length;
+    const soTepItems = tepKhai.filter((f) => /^items-\d+\.json\.gz$/.test(f.name)).length;
     const soItemKhai = manifest.counts?.items ?? 0;
     if (soItemKhai > 0 && soTepItems === 0)
       in_lech(lech, `manifest.files: thiếu tệp items (counts.items = ${soItemKhai} nhưng không có tệp items nào)`);
@@ -123,7 +131,7 @@ function timKhongThu(ten, bangTen) {
     if (manifest.snapshotId !== tenThuMuc)
       in_lech(lech, `manifest: snapshotId không khớp tên thư mục`);
     // city khai trong bảng là chuẩn so; tiền tố tên thư mục là phép so phụ
-    const cityKhai = khai.city;
+    const cityKhai = khai.cityTheoVersion?.[String(manifest.schemaVersion)] ?? khai.city;
     const khopCity = Array.isArray(cityKhai) ? cityKhai.includes(manifest.city) : manifest.city === cityKhai;
     if (!khopCity)
       in_lech(lech, `manifest: city không khớp city khai trong bảng máy kiểm ('${Array.isArray(cityKhai) ? cityKhai.join(", ") : cityKhai}')`);
@@ -131,7 +139,9 @@ function timKhongThu(ten, bangTen) {
       in_lech(lech, `manifest: city không khớp tiền tố city của tên thư mục`);
     if (!khai.schemaVersions.includes(manifest.schemaVersion))
       in_lech(lech, `manifest: schemaVersion ${manifest.schemaVersion} không nằm trong danh sách hợp lệ [${khai.schemaVersions.join(", ")}] của nguồn`);
-    for (const f of manifest.files ?? []) {
+    if (Array.isArray(manifest.files) && tepKhai.length !== manifest.files.length)
+      in_lech(lech, "manifest.files: có dòng không phải đối tượng");
+    for (const f of tepKhai) {
       for (const [truong, kieu] of Object.entries(HOP_DONG.manifest.filesMoiDong)) {
         if (f[truong] === undefined) in_lech(lech, `manifest.files '${f.name}': thiếu trường bắt buộc '${truong}'`);
         else if (!khopKieu(f[truong], kieu)) in_lech(lech, `manifest.files '${f.name}': trường '${truong}' sai kiểu (kỳ vọng ${kieu})`);
@@ -143,7 +153,7 @@ function timKhongThu(ten, bangTen) {
   let tongItem = 0, itemLoi = 0;
   const items = [];
   if (lyDoBoQua === null) {
-    for (const f of manifest.files ?? []) {
+    for (const f of tepKhai) {
       const tep = join(duongNguon, f.name);
       if (!existsSync(tep)) { in_lech(lech, `files: tệp khai trong manifest nhưng không có trên đĩa`); continue; }
       const buf = readFileSync(tep);
@@ -185,15 +195,22 @@ function timKhongThu(ten, bangTen) {
       }
       let ok = true;
       for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
+        if (it[truong] === undefined && truong === "meta" && khai.metaTuyChonVersion?.includes(manifest.schemaVersion)) continue;
         if (it[truong] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc '${truong}'`); ok = false; continue; }
-        // 2012-4 lần 7 (2): meta null giữ hợp lệ ở khuôn chung (nhóm meta xét riêng)
-        if (truong === "meta" && it.meta === null) continue;
         if (!khopKieu(it[truong], kieu)) { in_lech(lech, `item #${soThuTu}: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`); ok = false; }
         // 2012-4 lần 7 (2): định danh rỗng cũng là lệch (không chỉ undefined)
         if (truong === "sourceId" && it.sourceId === "") { in_lech(lech, `item #${soThuTu}: trường 'sourceId' rỗng`); ok = false; }
       }
       if (it.source !== tenThuMucNguon) { in_lech(lech, `item #${soThuTu}: source không khớp nguồn snapshot`); ok = false; }
       if (!khopKind(khai, it.kind)) { in_lech(lech, `item #${soThuTu}: kind không thuộc danh sách kinds của nguồn`); ok = false; }
+      const sellerKhai = khai.sellerBatBuocTheoVersion?.[String(manifest.schemaVersion)];
+      if (sellerKhai && !khopKieu(it.seller, "object")) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc 'seller'`); ok = false; }
+      else if (sellerKhai) {
+        const { phone, phoneStatus } = HOP_DONG.seller;
+        for (const t of sellerKhai) if (it.seller[t] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc 'seller.${t}'`); ok = false; }
+        if (it.seller.phone != null && !phone.test(it.seller.phone)) { in_lech(lech, `item #${soThuTu}: seller.phone không đúng khuôn +84`); ok = false; }
+        if (it.seller.phoneStatus !== undefined && !phoneStatus.includes(it.seller.phoneStatus)) { in_lech(lech, `item #${soThuTu}: seller.phoneStatus không thuộc danh sách giá trị`); ok = false; }
+      }
       if (ok) demItemDung++;
       else itemLoi++;
     });
@@ -235,8 +252,7 @@ function timKhongThu(ten, bangTen) {
       const haiHai = khai.metaMotTrongHai?.[it.kind];
       const coKhai = (Array.isArray(bang) && bang.length > 0) || Array.isArray(haiHai);
       if (!coKhai) continue; // không khai gì — meta tuỳ chọn, khuôn chung đã kiểm
-      // 2012-4 lần 7 (2): meta bắt buộc bằng null thì GIỮ là hợp lệ (S09 có kind meta null)
-      if (it.meta === null) { demMetaTong++; demMetaDung++; continue; }
+      if (it.meta === null) { demMetaTong++; continue; } // đã lệch ở khuôn chung
       demMetaTong++;
       let du = true;
       if (Array.isArray(haiHai)) {
@@ -263,7 +279,7 @@ function timKhongThu(ten, bangTen) {
   // ---- Kết luận ----
   const soLech = lech.length;
   for (const l of lech) in_(`LỆCH ${l}`);
-  // 2012-4 lần 8 (B): mọi lý do bỏ qua (không chỉ ngoài-sổ) → BỎ QUÁ, thoát 0
+  // 2012-4 lần 8 (B): mọi lý do bỏ qua (không chỉ ngoài-sổ) → BỎ QUA, thoát 0
   if (lyDoBoQua !== null) {
     in_(`KẾT QUẢ: BỎ QUA (${lyDoBoQua})${soCanhBao ? ` · cảnh báo ${soCanhBao}` : ""}`);
     return { thoat: 0, stdout: out, soCanhBao, trangThai: "bo-qua" };

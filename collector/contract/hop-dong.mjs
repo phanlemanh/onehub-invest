@@ -43,6 +43,12 @@ export const HOP_DONG = {
     },
   },
 
+  // Khối seller (DATA-CONTRACT «seller.phoneStatus»): xét ở phiên bản khai sellerBatBuocTheoVersion.
+  seller: {
+    phoneStatus: ["available", "hidden_by_source", "not_tried", "error"],
+    phone: /^\+84\d{8,10}$/, // hoặc null khi chưa có số
+  },
+
   // KHÓA NGUỒN: mã S0x thuần (S01…) hoặc mã nguồn máy kiểm dạng sNN-<việc>
   // (không chứa tên thật). `ma` là mã sổ nguồn để tra `source_ids` lúc chạy.
   // meta/payload bắt buộc THEO KIND — đếm 100% trên các bản trong 30 ngày
@@ -105,7 +111,7 @@ export const HOP_DONG = {
       kinds: ["post"],
       // 2012-4 lần 8 (C): năm bản bài-thử 18–19/10 (mỗi bản 420 item hai loại
       // tin bán/thuê — kinds ngoài khai, không phải bản thu thật) — khai ngoài
-      // khuôn kèm lý do + khoảng ngày; bộ kiểm trả BỎ QUÁ cho đúng khoảng này
+      // khuôn kèm lý do + khoảng ngày; bộ kiểm trả BỎ QUA cho đúng khoảng này
       ngoaiKhuon: { "1": { lyDo: "bản bài-thử hai loại tin — kinds ngoài khai", tuNgay: "2026-10-18", denNgay: "2026-10-19" } },
       // đếm 100% từ 316.229 item post (32185 bản, 30 ngày):
       metaBatBuoc: { post: ["agent", "city", "group", "kev", "ts"] },
@@ -126,7 +132,14 @@ export const HOP_DONG = {
     "S06": {
       ma: "S06",
       city: ["binh-duong", "da-nang", "hai-phong", "hanoi", "hcmc"], // năm thành phố
-      schemaVersions: [1],
+      // 1 = bộ thu tin (hai lệnh thu, ghi collector/snapshots); 5 = kênh số người bán (pipeline/thu-so-s06.mjs, ghi kho riêng
+      // ~/.oneinvest/thu-so-s06/seller-v5): thành phố «vn», không có meta, có seller. Đếm 22/12 trên 132 bản, 20.752 bản ghi.
+      schemaVersions: [1, 5],
+      cityTheoVersion: { "5": "vn" },
+      metaTuyChonVersion: [5],
+      metaTheoVersion: { "5": { ad: [] } },
+      payloadBatBuocTheoVersion: { "5": { ad: ["list_id"] } },
+      sellerBatBuocTheoVersion: { "5": ["accountRef", "displayName", "phone", "phoneStatus", "seenAt"] },
       kinds: ["ad"],
       // đếm 100% từ 3.320.874 item ad (531 bản, 30 ngày); `region` chỉ 17%,
       // `region_v2` 83% — KHÔNG khai (báo LL theo 2112-5)
