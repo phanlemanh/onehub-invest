@@ -205,23 +205,57 @@ if [ "${2:-}" = "--chay" ]; then
   if [ -n "$con_gb" ] && [ "$con_gb" -lt 10 ]; then echo "db-thu: đĩa VM còn $con_gb GB, dưới 10 GB — không chép DB thử, lệnh không chạy"; exit 4; fi
   giu_mau_moi
   DB="${TEN}_$$"
-  xoa_db() { "${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$DB" >/dev/null 2>&1 || echo "db-thu: chưa xoá được $DB"; }
+  # Bị dừng giữa lúc chép: phiên CREATE DATABASE trên máy chủ vẫn chạy tới xong dù client đã chết, còn dropdb chưa thấy DB đó. Cắt
+  # phiên ấy (Postgres tự bỏ bản chép dở) rồi mới xoá; chờ chép xong thì quá ân hạn của bên dừng lượt và DB nằm lại (M5, 22/12).
+  CON=        # lệnh nền đang chờ: lượt chép, rồi lệnh của lượt
+  DUNG=       # mã thoát khi đã nhận tín hiệu dừng
+  CHEP_XONG=
+  # Chỉ đặt cờ và báo cho lệnh nền, KHÔNG exit ở đây: tín hiệu dừng thứ hai tới đúng lúc xoa_db vừa bắt đầu mà gặp `exit` thì bước dọn
+  # bị bỏ ngang (đo 4/400 lần khi hai SIGTERM cách nhau dưới 3 ms; lượt chấm 22/12 sót DB như vậy).
+  nhan_dung() { DUNG=$1; [ -z "$CON" ] || kill -TERM "$CON" 2>/dev/null || true; }
+  cat_phien_chep() {
+    "${PSQL[@]}" -d postgres -c "SELECT /* db-thu-cat-chep */ count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND starts_with(query, 'CREATE DATABASE $DB ')" 2>/dev/null || true
+  }
+  xoa_db() {
+    local yen=0
+    trap '' TERM INT  # bên gọi có thể gửi tín hiệu dừng lần nữa: bước dọn phải chạy trọn
+    if [ -z "$CHEP_XONG" ]; then
+      # Năm lần liền không thấy phiên nào: client vừa khởi có thể chưa kịp nối vào máy chủ. Hỏi không được (rỗng) thì không tính là yên.
+      for _ in $(seq 1 60); do
+        case "$(cat_phien_chep)" in 0) yen=$((yen + 1)) ;; *) yen=0 ;; esac
+        [ "$yen" -lt 5 ] || break
+        sleep 0.3
+      done
+    fi
+    "${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$DB" >/dev/null 2>&1 || echo "db-thu: chưa xoá được $DB"
+  }
   trap xoa_db EXIT
-  # Mẫu vừa được bên khác thay thì chép lại một lần.
+  trap 'nhan_dung 143' TERM
+  trap 'nhan_dung 130' INT
+  # Mẫu vừa được bên khác thay thì chép lại một lần. Chép ở nền rồi wait để tín hiệu dừng được xử lý ngay, không đợi chép xong.
   for lan in 1 2 3; do
-    "${DX[@]}" createdb -U oneinvest -h localhost -T "$MAU" "$DB" && break
+    [ -z "$DUNG" ] || exit "$DUNG"
+    "${DX[@]}" createdb -U oneinvest -h localhost -T "$MAU" "$DB" &
+    CON=$!
+    r=0
+    [ -n "$DUNG" ] || wait "$CON" || r=$?
+    [ -z "$DUNG" ] || exit "$DUNG"
+    CON=
+    [ "$r" -ne 0 ] || { CHEP_XONG=1; break; }
     [ "$lan" -lt 3 ] || { echo "db-thu: chép $MAU sang $DB lỗi ba lần"; exit 1; }
     sleep 3
   done
   export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$DB"
   export TEST_DATABASE_URL_ADMIN="$DATABASE_URL"  # các test tự CREATE DATABASE nối vào đây, không nối vào DB chung
+  export DB_THU_DB="$DB"  # pipeline-that-chia-phan: bộ chạy nhận ra DB lượt do chính db-thu dựng thì mới mở thêm thợ
+  [ -z "$DUNG" ] || exit "$DUNG"
   "$@" &
-  con=$!
-  trap 'kill -TERM "$con" 2>/dev/null; exit 143' TERM
-  trap 'kill -TERM "$con" 2>/dev/null; exit 130' INT
+  CON=$!
   r=0
-  wait "$con" || r=$?
-  exit "$r"
+  if [ -z "$DUNG" ]; then wait "$CON" || r=$?
+  else kill -TERM "$CON" 2>/dev/null || true; sleep 0.5; kill -TERM "$CON" 2>/dev/null || true  # lần đầu có thể rơi vào lúc bash con chưa thay bằng lệnh
+  fi
+  exit "${DUNG:-$r}"
 fi
 
 if [ "${2:-}" = "--neu-chua-co" ] && "${DX[@]}" psql -U oneinvest -h localhost -d "$TEN" -Atc "SELECT 1 FROM sale_offer_records LIMIT 1" 2>/dev/null | /usr/bin/grep -q 1; then

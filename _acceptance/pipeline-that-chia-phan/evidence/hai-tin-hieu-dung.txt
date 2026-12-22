@@ -1,0 +1,10 @@
+Lỗi E9 vòng 2 (AC-2): DB thợ phụ còn sau khi dừng cả cây lúc đang chép. Giờ UTC, 2026-12-22.
+Nhật ký lượt chấm: 05:50:28 SIGTERM cả cây; 05:50:36 DB p2_91570 chưa có mặt; 05:51:36 có mặt; 05:50:38 không còn tiến trình nào.
+  => phiên chép không bị cắt, và bước dọn của db-thu.sh đã kết thúc sớm.
+Cơ chế: chay-that.mjs nhận SIGTERM rồi chuyển tiếp cho db-thu.sh, nên db-thu.sh nhận hai lần. Lần hai tới đúng lúc bước dọn vừa bắt đầu
+  (trước lệnh chặn tín hiệu) thì bẫy `exit 143` cắt ngang bước dọn.
+Đo bằng probes/hai-tin-hieu-dung.mjs, docker giả, hai SIGTERM cách nhau 0–5 ms lúc đang chép:
+  db-thu.sh ở 2488d292d (bản chấm vòng 2): sót DB 7/300
+  db-thu.sh ở d7066efcb (bản sửa):         sót DB 0/300
+Giới hạn: nhật ký vòng 2 khớp cơ chế này nhưng không ghi tín hiệu thứ hai, nên đây là suy luận có dựng lại được, không phải bắt tận tay.
+E9, E8 trên M5 với bản sửa: xanh (e9.txt, e8.txt, 06:02 tới 06:08).
