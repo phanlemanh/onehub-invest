@@ -5,56 +5,56 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E1"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E1
     paths: ["pipeline/chay-that.mjs", "scripts/ci-bo-qua.json", "scripts/pipeline-that-chia.test.mjs"]
     expected: "Kho giả sáu ca ở ba tệp, docker giả: với 1, 2, 3, 4 thợ tập ca có dòng kết quả deepEqual danh sách, mỗi ca đúng một lần; danh sách thật với hai vai: hợp các đơn vị deepEqual tập chạy. Vai may-thu với một ca của danh sách không có trong tệp test → mã khác 0, ghim «ca không có kết quả: <tên>»; đủ ca thì thoát 0. Một ca tự bỏ qua ở thợ 2 → mã khác 0, ghim «ca bị bỏ qua: <tên>». Chiều đỏ: bản sao bỏ một đơn vị khỏi hàng đợi → ghim «ca không có kết quả: <tên>»; bản sao coi dòng bỏ qua là đạt → ghim «ca bị bỏ qua mà lượt xanh»; tên ca nặng sai → thoát 2 gọi tên."
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E2"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E2
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that-chia.test.mjs"]
     expected: "Docker giả ghi mọi lệnh: ba thợ thấy ba DATABASE_URL khác nhau, không URL nào là oneinvest hay oneinvest_may_thu; bốn kết cục xanh, đỏ, SIGTERM, SIGKILL mẹ đều có lệnh dropdb cho từng DB thợ phụ. DB thật mất hay chưa thì E9 đo. Chiều đỏ: bản sao bỏ phần theo dõi tiến trình mẹ → ghim «DB thợ phụ còn sau SIGKILL»."
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E3"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E3
     paths: ["pipeline/chay-that.mjs", "scripts/pipeline-that-hang-ngay.mjs", "scripts/pipeline-that-chia.test.mjs"]
     expected: "Lượt lành: KHÔNG in dòng ca đỏ nào, mã 0. Một ca đỏ ở thợ 2: mã khác 0, đúng một dòng ℹ fail và số là 1, ℹ tests bằng tổng; hàm caDo của lượt soát hằng ngày bóc ra đúng tên ca đỏ từ 40 dòng cuối; đơn vị tự giết bằng SIGKILL → mã khác 0, gọi tên ca. Chiều đỏ: bản sao để nguyên dòng tổng của đơn vị → ghim «nhiều hơn một dòng ℹ fail»; bản sao chỉ lấy mã của thợ 1 → ghim «ca đỏ bị che»."
   - id: E4
     criterion: AC-4
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E4"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E4
     paths: ["pipeline/chay-that.mjs", "scripts/lib/vai-may.mjs", "scripts/pipeline-that-chia.test.mjs", "_acceptance/pipeline-that-chia-phan/rang/moc.json"]
     expected: "Ma trận viết trước vai × DATABASE_URL (may-thu, vắng tệp, may-phat-trien × DB lượt, DB CI, DB hồ sơ khác, không đặt) deepEqual số thợ; ô một thợ không gọi docker và đối số node --test bằng danh sách sinh từ chay-that.mjs ở commit gốc của moc.json (đọc bằng git show, không đọc main). Chiều đỏ: bản sao coi mọi URL là DB lượt → ghim «dựng thêm DB trên cụm lạ»; bản sao thêm một cờ vào lời gọi một thợ → ghim cờ ấy."
   - id: E5
     criterion: AC-5
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E5"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E5
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that-chia.test.mjs"]
     expected: "Docker giả, hai bên biên: đĩa còn đúng một bản cộng 25 GB → mở thợ, thiếu 1 GB → bớt thợ; 3 bản đang sống → mở thợ, 4 bản → bớt thợ; createdb của thợ phụ lỗi → bớt thợ. Mỗi ô chạy đủ ca, mã 0; ô bớt thợ có đúng một dòng nêu lý do. Đối chứng: đủ chỗ → ba thợ. Chiều đỏ: bản sao bỏ phép soát đĩa → ghim «mở thợ khi thiếu đĩa»; bản sao đổi sàn 25 thành 10 → đỏ ở ô thiếu 1 GB."
   - id: E6
     criterion: AC-6
     executor: script
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E6"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E6
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "_acceptance/pipeline-that-chia-phan/evidence/m5-ba-tho.txt"]
     expected: "Tệp đầu ra lượt M5 mang băm nội dung của chay-that.mjs và db-thu.sh bằng băm trong cây, vai may-phat-trien, ba thợ, ít nhất một DB lượt của khe khác lúc khởi, đủ ca, ℹ fail 0, ℹ skipped 0, ℹ pass bằng ℹ tests, giờ của chín ca nặng, dưới 2.700 giây (đúng 2.701 giây thì KHÔNG được xanh), 0 DB của lượt còn lại, có RAM và đĩa trước, sau; thiếu một thứ → thoát 1 gọi tên. Chiều đỏ tự chạy trên năm bản sao hỏng: băm cũ, fail 1, skipped 1, 2.701 giây, còn DB."
   - id: E7
     criterion: AC-7
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E7"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E7
     paths: ["_acceptance/pipeline-that-chia-phan/rang/moc.json"]
     expected: "Diff hai tệp test từ commit gốc tới commit chốt của moc.json chỉ gồm số trần và dòng chú thích; trần đọc ra 2.700.000 và 1.350.000 ms (bản sao còn 1.800.000 thì KHÔNG được xanh); lưới máy chủ tính từ trần cộng 30 giây. Nhánh chưa vào main mà tệp ở HEAD khác bản ở commit chốt → đỏ. Chiều đỏ trên kho giả: đổi thêm một dòng assert → ghim dòng ấy. Đối chứng: kho giả đã gộp, hàng sau sửa tệp test → vẫn xanh."
   - id: E8
     criterion: AC-8
     executor: test
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E8"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E8
     paths: ["_acceptance/pipeline-that-chia-phan/rang/moc.json", "pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that.test.mjs", "scripts/vai-may.test.mjs", "scripts/pipeline-that-hang-ngay.test.mjs", "scripts/suite-neu-doi.test.mjs", "scripts/db-thu.test.mjs"]
     chay_rieng: true
     expected: "Từ commit gốc tới commit chốt không có config.yaml, package.json hay năm tệp test canh trong diff; năm tệp ấy chạy xanh trên cây hiện tại. Chiều đỏ trên kho giả: nhánh sửa config.yaml → ghim tên tệp. Đối chứng: kho giả đã gộp, hàng sau sửa config.yaml → vẫn xanh."
   - id: E9
     criterion: AC-2
     executor: script
-    cmd: "bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E9"
+    cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E9
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh"]
     chay_rieng: true
     expected: "Trên container thật với danh sách ca giả đang giữ giao dịch pg_sleep: SIGTERM và SIGKILL mẹ khi thợ phụ đang chạy ca → sau 15 giây pg_database không còn DB nào của lượt và không còn tiến trình node --test của lượt; SIGKILL mẹ khi DB phụ đang dựng → như vậy sau 90 giây. Đối chứng: trước khi giết đếm được ít nhất hai DB của lượt. Chiều đỏ: bản sao bỏ phần theo dõi mẹ → ghim «DB thợ phụ còn sau SIGKILL», rồi tự dọn DB của chính nó."
