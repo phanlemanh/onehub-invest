@@ -32,6 +32,12 @@ const LAM_TUOI_MS = 10 * 60 * 1000;
 const TRAN_LIMIT = 100;
 const KHUON_TINH = /^VN-[A-Z0-9]{2,3}$/;
 const KHUON_GIO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+/** Mốc giờ thành mili giây, NaN khi sai khuôn. `Date.parse` tự dời ngày không có thật (31/02 → 03/03), nên phải so lại ngày. */
+function docGio(moc: string): number {
+  const gio = KHUON_GIO.test(moc) ? Date.parse(moc) : NaN;
+  const ngay = moc.slice(0, 10);
+  return !Number.isNaN(gio) && new Date(`${ngay}T00:00:00Z`).toISOString().startsWith(ngay) ? gio : NaN;
+}
 
 const loi = (c: Context, status: 400 | 404 | 503, code: string, message: string, them: Json = {}) =>
   c.json({ error: { code, message, ...them } }, status);
@@ -119,10 +125,10 @@ projectsRoute.get("/", async (c) => {
     return loi(c, 400, "BAD_REQUEST", "stateOrProvince phải là mã ISO 3166-2 của tỉnh, vd VN-HN");
   }
   const moc = c.req.query("updatedSince");
-  const tuGio = moc === undefined ? null : KHUON_GIO.test(moc) ? Date.parse(moc) : NaN;
+  const tuGio = moc === undefined ? null : docGio(moc);
   if (tuGio !== null && Number.isNaN(tuGio)) {
     return loi(c, 400, "BAD_REQUEST",
-      "updatedSince phải là giờ ISO 8601 có múi giờ, vd 2026-12-21T03:00:00Z. Dùng múi giờ dạng +07:00 thì mã hoá dấu cộng thành %2B");
+      "updatedSince phải là giờ ISO 8601 có múi giờ, ngày có thật, vd 2026-12-21T03:00:00Z. Dùng múi giờ dạng +07:00 thì mã hoá dấu cộng thành %2B");
   }
   const q = (c.req.query("q") ?? "").trim();
   if (q && (await laMaNguon([], [q]))) return loi(c, 400, "SOURCE_CODE_NOT_ACCEPTED", "Không nhận mã của nguồn — dùng tên dự án");

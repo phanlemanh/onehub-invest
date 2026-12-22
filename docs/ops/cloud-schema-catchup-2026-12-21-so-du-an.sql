@@ -2,8 +2,9 @@
 -- án mà /v1/projects của data-api đọc. Cột bằng view registry_projects của db/migrations/180_so_du_an_cong_khai.sql (máy thu là VIEW,
 -- cloud là BẢNG; sync-cloud ghi theo khoá project_node_id). Áp CHỈ theo _acceptance/data-api-du-an-cho-inventory/ap.md, sau khi PR gộp,
 -- qua Management API, khi có lời riêng của Mạnh gõ ở phiên giữ việc.
--- Trước khi áp, sync-cloud bỏ qua bảng này (BANG_TUY_CHON) với một dòng và /v1/projects đọc theo câu cũ. Không khoá ngoại: sổ giữ cả
--- dự án đã gộp, đã ngừng. Quyền đọc: data-api đọc bằng chủ bảng, không mở cho anon, authenticated. Áp lại được.
+-- Trước khi áp, sync-cloud bỏ qua bảng này (BANG_TUY_CHON) với một dòng. Bản data-api 0.2.0 không đọc bảng này; từ 0.3.0, chưa có bảng
+-- hay bảng rỗng thì /v1/projects trả 503 DIRECTORY_UNAVAILABLE. Vì vậy phải áp tệp này và đợi lượt sync chép đủ dòng trước khi đẩy data-api 0.3.0.
+-- Không khoá ngoại: sổ giữ cả dự án đã gộp, đã ngừng. Quyền đọc: data-api đọc bằng chủ bảng, không mở cho anon, authenticated. Áp lại được.
 -- Lùi: DROP TABLE IF EXISTS registry_projects; (không bảng nào tham chiếu; máy thu còn nguyên sổ, lượt sync sau bỏ qua bảng).
 
 CREATE TABLE IF NOT EXISTS registry_projects (

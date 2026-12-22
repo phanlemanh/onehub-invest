@@ -45,7 +45,8 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
   { key: "streetName", resource: "Property", ddField: "StreetName", type: "string", why: "tên đường trên tin (street_raw)" },
   { key: "stories", resource: "Property", ddField: "Stories", type: "integer", why: "số tầng của nhà (stories)" },
   { key: "frontageLength", resource: "Property", ddField: "FrontageLength", type: "number", why: "mặt tiền, mét (frontage_length)" },
-  { key: "subdivisionName", resource: "Property", ddField: "SubdivisionName", type: "string", why: "tên dự án: nút cấp du_an của bảng hạng giá → asset_nodes.name (câu nối CG7); null khi không có" },
+  // Câu nối CG7: nút cấp du_an của bảng hạng giá → asset_nodes.name.
+  { key: "subdivisionName", resource: "Property", ddField: "SubdivisionName", type: "string", why: "tên dự án của tin; null khi không có" },
   { key: "onMarketTimestamp", resource: "Property", ddField: "OnMarketTimestamp", type: "string", why: "lần đầu thấy tin" },
   { key: "media", resource: "Property", ddField: "Media", type: "array", why: "ảnh kho riêng đọc từ bảng ánh xạ kho riêng (URL = gốc thùng công khai + tên tệp), không bao giờ URL ảnh của nguồn; null khi tin không có ảnh kho riêng, hoặc kho riêng chưa bật" },
   { key: "lastSeenTimestamp", resource: "extension", type: "string", why: "lần cuối thấy tin — không cùng nghĩa ModificationTimestamp" },

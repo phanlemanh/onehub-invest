@@ -25,7 +25,7 @@ case "$CHE_DO" in
   tai-lieu)
     node scripts/data-api-ten-nguon.mjs
     cd data-api
-    NODE_THEM="--import tsx" chay_ca '^(PB41-tai-lieu/|PB27-|PB29-|PB30-)' 32 test/openapi-tai-lieu.test.ts test/docs-tham-chieu.test.ts test/docs.test.ts ;;
+    NODE_THEM="--import tsx" chay_ca '^(PB41-tai-lieu/|PB27-|PB29-|PB30-)' 34 test/openapi-tai-lieu.test.ts test/docs-tham-chieu.test.ts test/docs.test.ts ;;
   ban-mau)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41g --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-mau trong; fi
     cd data-api
@@ -35,7 +35,7 @@ case "$CHE_DO" in
     node _acceptance/data-api-du-an-cho-inventory/chang-a/thu-nang-db.mjs ;;
   lenh-kiem-sau)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41h --chay bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh lenh-kiem-sau trong; fi
-    chay_ca '^(PB41-kiem-sau|DN4-AC-10)' 6 pipeline/scripts/do-danh-ba-cloud.test.mjs ;;
+    chay_ca '^(PB41-kiem-sau|DN4-AC-10)' 8 pipeline/scripts/do-danh-ba-cloud.test.mjs ;;
   so-du-an-db)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41a --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh so-du-an-db trong; fi
     chay_ca '^PB41-so-du-an-db/' 10 pipeline/tests/so-du-an.itest.mjs ;;
