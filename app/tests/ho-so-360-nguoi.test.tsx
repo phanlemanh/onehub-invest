@@ -105,6 +105,8 @@ before(async () => {
   )
   await sc.connect()
   await sc.query(readFileSync(join(ROOT, "db/migrations/055_danh_ba_nguoi.sql"), "utf8"))
+  // NG5: view bí danh Người (177) — câu đọc của people*.ts đọc party_aliases.
+  await sc.query(readFileSync(join(ROOT, "db/migrations/177_party_aliases.sql"), "utf8"))
   const m060 = readFileSync(join(ROOT, "db/migrations/060_sdt_e164.sql"), "utf8")
   await sc.query(m060.slice(m060.indexOf("-- ---- 1."), m060.indexOf("-- ---- 2.")))
   const m079 = readFileSync(join(ROOT, "db/migrations/079_lien_lac_nguoi.sql"), "utf8")
@@ -248,6 +250,7 @@ async function banDot(tu: string, thanh: string): Promise<typeof import("../src/
   const dot = goc
     .replace(tu, () => thanh)
     .replace(/from "\.\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/${ten}.ts`)).href}"`)
+    .replace(/from "\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/ops/${ten}.ts`)).href}"`)
     .replace(`from "react"`, `from "${pathToFileURL(createRequire(join(APP, "package.json")).resolve("react")).href}"`)
   const f = join(mkdtempSync(join(tmpdir(), "hs-dot-")), "people-ho-so.ts")
   writeFileSync(f, dot)
@@ -407,7 +410,7 @@ test("HS-AC-3 vùng hoạt động: phường và dự án theo tin sống, dòn
   assert.ok(h.includes("Phường Một 5") && h.includes("Phường Ba 1") && !h.includes("Phường Bốn"))
   assert.match(h, /2 tin chưa biết phường/)
   assert.match(chu(vung(await trang(ADMIN, P.W), "vung-hoat-dong")), /Chưa biết vùng hoạt động/)
-  const dot = await banDot("   WHERE o.retired_at IS NULL\n)\nSELECT 'phuong'", ")\nSELECT 'phuong'")
+  const dot = await banDot("   WHERE ${tinSong(n, \"o\")}\n)\nSELECT 'phuong'", ")\nSELECT 'phuong'")
   const lot = await dot.docVungHoatDong(P.B, sc)
   assert.throws(() => assert.ok(!lot.phuong.some((p) => p.areaId === "vn-thu-p4"), "HS-AC-3 tin nghỉ lọt vào vùng"), /HS-AC-3 tin nghỉ lọt vào vùng/)
 })
@@ -461,12 +464,12 @@ test("HS-AC-5 lịch sử: tuần NG1 khớp bảng tuần, sự kiện mới nh
   const loai = [...h.matchAll(/data-ho-so-su-kien="([a-z-]+)"/g)].map((m) => m[1])
   for (const l of ["gop", "tach", "nghi", "bi-danh-moi", "bi-danh-nghi", "tin-dau"]) assert.ok(loai.includes(l), `HS-AC-5 thiếu sự kiện ${l}`)
   const { docLichSu } = await import("../src/lib/ops/people-ho-so")
-  const ls = await docLichSu(P.A, null, sc)
+  const { suKien: ls } = await docLichSu(P.A, null, sc)
   assert.deepEqual(ls.map((e) => e.at), [...ls.map((e) => e.at)].sort().reverse(), "HS-AC-5 thứ tự")
   assert.match(chu(h), /2026-11-11 00:00 \(GMT\+7\)/, "HS-AC-5 giờ Việt Nam: gộp lúc 17:00Z ngày 10/11 là ngày 11/11")
   assert.doesNotMatch(chu(h), /Tuần từ —/, "HS-AC-5 tuần mất ngày")
   const dot = await banDot("  for (const e of ev.rows) {", "  for (const e of [] as typeof ev.rows) {")
-  const thieu = await dot.docLichSu(P.A, null, sc)
+  const { suKien: thieu } = await dot.docLichSu(P.A, null, sc)
   assert.throws(() => assert.ok(thieu.some((e) => e.loai === "gop"), "HS-AC-5 thiếu sự kiện gộp"), /HS-AC-5 thiếu sự kiện gộp/)
 })
 
@@ -492,7 +495,7 @@ test("HS-AC-6 chân dung: tỉ lệ bán/thuê, khoảng giá NG1, khu chính, p
   assert.match(h, /Gợi ý mở lời: Chủ yếu bán căn hộ, giá bán .*, ở Phường Một\./)
   const chiBan = chu(vung(await trang(ADMIN, P.H), "chan-dung"))
   assert.ok(chiBan.includes("Giá bán") && !chiBan.includes("Giá thuê"), "HS-AC-6 người chỉ bán có dòng thuê")
-  const dot = await banDot("   WHERE o.retired_at IS NULL\n)\nSELECT 'phuong'", ")\nSELECT 'phuong'")
+  const dot = await banDot("   WHERE ${tinSong(n, \"o\")}\n)\nSELECT 'phuong'", ")\nSELECT 'phuong'")
   const lech = await dot.docPhanRa(P.A, sc)
   assert.throws(
     () => assert.deepEqual(theoLoai(lech.loaiNha), Object.fromEntries(dem.map((d) => [d.l, d.n])), "HS-AC-6 phân bố loại nhà lệch"),
@@ -527,7 +530,8 @@ test("HS-AC-7 bằng chứng, người đã gộp, năm vai qua page thật, ch�
     const { PersonContent } = await import("../src/components/ops/people/person-content")
     await assert.rejects(PersonContent({ user: ADMIN, partyKey: sai }), (e: unknown) => /NEXT_HTTP_ERROR_FALLBACK;404|NEXT_NOT_FOUND/.test(String((e as { digest?: string }).digest ?? e)))
   }
-  // Chỗ chạy: cloud và DB thiếu bảng → «Chỉ ở máy thu», 0 truy vấn tới bảng người.
+  // Chỗ chạy: DB thiếu bảng → «Chỉ ở máy thu», 0 truy vấn tới bảng người. NG5 (danh-ba-nguoi-len-cloud) bỏ vế VERCEL=1: có bảng
+  // thì cloud đọc hồ sơ như máy thu.
   const { pool } = await import("../src/lib/db")
   const goc = pool.query.bind(pool)
   let soTruyVan = 0
@@ -536,16 +540,16 @@ test("HS-AC-7 bằng chứng, người đã gộp, năm vai qua page thật, ch�
     return (goc as (...x: unknown[]) => unknown)(text, ...rest)
   }
   try {
-    process.env.VERCEL = "1"
-    assert.match(await trang(ADMIN, P.A), /Chỉ ở máy thu/)
-    delete process.env.VERCEL
     await sc.query(`ALTER TABLE parties RENAME TO parties_vang`)
     try {
       assert.match(await trang(ADMIN, P.A), /Chỉ ở máy thu/)
     } finally {
       await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)
     }
-    assert.equal(soTruyVan, 0, "HS-AC-7 cloud vẫn truy vấn")
+    assert.equal(soTruyVan, 0, "HS-AC-7 thiếu bảng vẫn truy vấn")
+    process.env.VERCEL = "1"
+    assert.doesNotMatch(await trang(ADMIN, P.A), /Chỉ ở máy thu/, "HS-AC-7 VERCEL=1 có bảng mà không đọc hồ sơ")
+    delete process.env.VERCEL
   } finally {
     delete process.env.VERCEL
     ;(pool as unknown as { query: unknown }).query = goc

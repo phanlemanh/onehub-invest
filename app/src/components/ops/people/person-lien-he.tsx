@@ -19,7 +19,7 @@ export async function VungLienHe({ partyKey, source, xem, entries }: { partyKey:
   if (!lh.ok) return <VungHong vung="lien-he" />
   const { ten, so, taiKhoan, soTinSong } = lh.data
   const ng1 = ng.ok ? ng.data : null
-  const chu = (kind: string, v: string) => hienBiDanh(kind, v, entries, xem)
+  const chu = (kind: string, v: string | null) => hienBiDanh(kind, v, entries, xem)
   const diem = ng1 ? loiGiaiDiem(ng1.potentialScore, ng1.potentialEvidence) : null
   return (
     <VungKhung vung="lien-he" mo="Ai, gọi số nào, từ bao giờ.">
