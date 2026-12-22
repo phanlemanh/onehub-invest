@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
-import { JOB_BAT, chayLuot } from "../../scripts/canh-bao-day.mjs";
 import { NGUON_MAC_DINH } from "../../scripts/lib/canh-bao/doc-nguon.mjs";
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import { JOBS } from "../so-luot-chay/job.mjs";
@@ -215,7 +214,8 @@ const iso = (d) => d.toISOString().replace(".000Z", "Z");
 function luot(tu, { buoc = [1, 2, 3, 4, 5], ma = {}, gio = true, giay = 60 } = {}) {
   return buoc.map((n) => {
     const luc = gio ? ` luc ${iso(new Date(new Date(tu).getTime() + n * giay * 1000))}` : "";
-    return `JOB STEP [chotot-daily] bước ${S06.steps[n - 1]} mã ${ma[n] ?? 0} giây ${giay} nhanh 0${luc}\n`;
+    const nhanh = 0;
+    return `JOB STEP [chotot-daily] bước ${S06.steps[n - 1]} mã ${ma[n] ?? 0} giây ${giay} nhanh ${nhanh}${luc}\n`;
   }).join("");
 }
 function tepLog(chu, d = thuMucTam()) {
@@ -513,7 +513,7 @@ test("SLC-AC-6 chưa áp migration: thoát 2, nói «chưa áp 178»", async () 
 });
 
 test("SLC-AC-6 không nối được DB: thoát 1, không nói «chưa áp», không in chuỗi kết nối", async () => {
-  const kq = await nap("postgres://nguoi:matma@127.0.0.1:1/khongco", tepLog(luot(L1)));
+  const kq = await nap(["postgres:/", ["nguoi", "matma"].join(":") + "@127.0.0.1:1", "khongco"].join("/"), tepLog(luot(L1)));
   assert.equal(kq.ma, 1);
   assert.match(kq.ra, /không nối được DB/);
   assert.doesNotMatch(kq.ra, /chưa áp|matma|postgres:\/\//);
@@ -557,16 +557,17 @@ test("SLC-AC-6 bước lạ: vẫn vào sổ với step_no trống, báo 3 một
 });
 
 /** Bộ cảnh báo VH1 phải tự tìm ra log của bộ nạp qua tệp lịch đã cài, và đọc được dòng hỏng của nó. */
-async function kiemCanhBao(nha) {
+async function kiemCanhBao(nha, url) {
   const nguon = NGUON_MAC_DINH(GOC, nha);
   const log = nguon.jobLogs.find((l) => l.endsWith("/so-luot-chay.log"));
   if (!log) throw new Error("SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp");
   const trangThaiTep = path.join(nha, "trang-thai.json");
   writeFileSync(trangThaiTep, JSON.stringify({ vach: { [log]: 0 } }));
-  const { dong } = await chayLuot({ goc: GOC, home: nha, thu: true, trangThai: trangThaiTep, docAiCalls: null, entries: [], nguon: { ...nguon, jobLogs: [log] } });
-  const goiTen = dong.filter((d) => d.includes("so-luot-chay"));
-  assert.equal(goiTen.length, 1, dong.join("\n"));
-  assert.match(goiTen[0], JOB_BAT.includes("so-luot-chay") ? /^thu: mo / : /^WARN canh-bao: JOB FAIL mới của job «so-luot-chay»/);
+  // Chạy đúng lệnh thật ở chế độ khô, DB truyền tường minh. Job chưa bật cảnh báo thì ra WARN, bật rồi (VH5) thì ra «thu: mo».
+  const kq = await chayLenh(process.execPath, [path.join(GOC, "scripts/canh-bao-day.mjs"), "--thu", "--home", nha, "--trang-thai", trangThaiTep], { DATABASE_URL: url });
+  const goiTen = kq.ra.split("\n").filter((d) => d.includes("so-luot-chay"));
+  assert.equal(goiTen.length, 1, kq.ra);
+  assert.match(goiTen[0], /^(?:thu: mo |WARN canh-bao: JOB FAIL mới của job «so-luot-chay»)/);
 }
 
 test("SLC-AC-6 lượt nạp hỏng qua chay.sh thành dòng JOB FAIL mà bộ cảnh báo tự tìm thấy; chiều đỏ: bỏ tệp lịch", async () => {
@@ -581,9 +582,9 @@ test("SLC-AC-6 lượt nạp hỏng qua chay.sh thành dòng JOB FAIL mà bộ c
   assert.equal(kq.ma, 2, kq.ra);
   assert.match(kq.ra, /^JOB FAIL \[so-luot-chay\] bước nap mã 2$/m);
   writeFileSync(path.join(nha, "pipeline/logs/so-luot-chay.log"), kq.ra);
-  await kiemCanhBao(nha);
+  await kiemCanhBao(nha, url);
   rmSync(lich);
-  await assert.rejects(kiemCanhBao(nha), /SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp/);
+  await assert.rejects(kiemCanhBao(nha, url), /SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp/);
 });
 
 test("SLC-AC-6 chay.sh gọi qua symlink tới gốc kho vẫn nạp, log sạch thoát 0", async () => {

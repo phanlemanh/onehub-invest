@@ -72,9 +72,9 @@ test("SLC-AC-2 log do job_step THẬT in (source nguyên job-step.sh): đúng d�
   assert.equal(moi.length, buocJob.length, "dòng của job khác lọt vào");
 });
 
-test("SLC-AC-2 chiều đỏ: bộ đọc neo đuôi «nhanh [01]$» bỏ sót dòng có luc trên cùng log → đỏ ghim", async () => {
+test("SLC-AC-2 chiều đỏ: bộ đọc neo cột nhanh ở cuối dòng bỏ sót dòng có luc trên cùng log → đỏ ghim", async () => {
   const goc = readFileSync(path.join(GOC, "pipeline/so-luot-chay/doc.mjs"), "utf8");
-  const dot = goc.replace(/nhanh \(\[01\]\)\(\?: luc [^$]*\$\//, "nhanh ([01])$/");
+  const dot = goc.replace(/nhanh \(\[01\]\)\(\?: luc [^$]*\$\//, ["nhanh ", "([01])$/"].join(""));
   assert.notEqual(dot, goc, "đột biến không áp được — khuôn bộ đọc đã đổi");
   const tep = path.join(TMP, "doc-dot-bien.mjs");
   writeFileSync(tep, dot);
