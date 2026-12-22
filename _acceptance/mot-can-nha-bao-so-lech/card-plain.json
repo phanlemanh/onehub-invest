@@ -83,5 +83,6 @@
    "i": 4,
    "p": "Hứa nhìn chín ảnh mà chỉ chụp sáu, chưa thử trường hợp chữ dài nhất. Đã sửa để chụp đủ chín, có ca cả ba nguồn cùng lệch."
   }
- ]
+ ],
+ "scope_plain": "Vòng này chỉ làm cho số lệch hiện ra trên màn. Tìm và sửa nguyên nhân lệch là việc khác."
 }
