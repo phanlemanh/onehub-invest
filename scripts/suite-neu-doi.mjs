@@ -51,6 +51,10 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs (DA15) đọc hồ sơ: trích DD 2.1, tờ áp, lùi.
   "_acceptance/kho-thuoc-tinh-du-an/**",
+  // HT69 mang hộ: test của BT5 (sổ lượt chạy S06) và GT6 (đổi giá cùng căn) đọc ba tệp này; hai hàng ấy không được đổi scripts/ hoặc đã chấm xong.
+  "_acceptance/so-luot-chay-s06/ap-may-thu.md",
+  "_acceptance/so-luot-chay-s06/contract.md",
+  "_acceptance/doi-gia-cung-can/discovery/dd-2.1-trich.json",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.
@@ -82,6 +86,10 @@ const LOI_PIPELINE = [
   "_acceptance/gop-nguoi-dang-va-nguoi-mang-so-s06/probes/dem-doc-lap.sql",
   // pipeline/scripts/thuoc-tinh-s06-luoc-do.test.mjs (TS1 E2) đọc bảng giá trị viết trước của hồ sơ để soát miền hai trường mới.
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
+  // pipeline/do-mot-can-nha.test.mjs (DO2) nạp bộ dựng dữ liệu bịa và chạy câu đo đường đo của hồ sơ.
+  "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
+  // pipeline/scripts/s01-gia.test.mjs, s01-gia.itest.mjs (HT76) đọc mẫu phản hồi thật và câu đặt lại giá đêm của tờ áp.
+  "_acceptance/gia-mot-dem-s01/mau/**", "_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
@@ -112,6 +120,8 @@ const VUNG_THAT = [
   "docs/ops/cloud-schema-catchup-2026-12-05-trang-du-an.sql",
   // pipeline/sync-cloud.mjs (DN4) trỏ tệp DDL cloud của bốn bảng chiếu danh bạ trong BANG_TUY_CHON.
   "docs/ops/cloud-schema-catchup-2026-12-16-danh-ba-api.sql",
+  // pipeline/sync-cloud.mjs (NG5) trỏ tệp DDL cloud của danh bạ Người trong BANG_TUY_CHON.
+  "docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql",
   // pipeline/lib/tong-hop-nguoi.mjs (NG1) đọc phép đếm độc lập của hồ sơ khi chạy --doi-chieu.
   "_acceptance/tong-hop-theo-nguoi/probes/dem-doc-lap.sql",
   // pipeline/label-sample.mjs (GCQ1) nạp bộ đo quy ước nhóm khi chọn mẫu theo nhóm.

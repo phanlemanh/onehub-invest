@@ -308,6 +308,7 @@
         "FR1",
         "NK2",
         "HT11",
+        "HT73",
         "HT7",
         "ZC25",
         "PL40"
@@ -328,6 +329,7 @@
         "PL22",
         "PL31b",
         "HT68",
+        "HT74",
         "ZC29"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng này bị vòng học chặn: tin chỉ đầy ở ô máy đã được tự áp. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TT2, PL22 dời từ MSV2-sau (PL22 cùng thước với BT7, BT8); PL31b từ hàng chưa có mốc (sổ tiền model, cần trước khi TT2 chạy 24/7). Việc đang dở ở mốc khác mà vòng này cần: PB40 (MSA-sau), AC5 (MS5c-sau). Chờ điều kiện: BT15. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận ZC29 (dòng JOB STEP ghi giờ đồng hồ, đo khúc «tệp snapshot → bảng nạp» của S03; Mạnh «mang sang MSD»); ghim đỏ vì test chập chờn BT1-AC-1 × nhip-song-db, sửa test trước. 20/12: thêm HT68 (test nhịp sống không ghi tệp tạm vào cây kho) đứng trước ZC29, vì ghim lại ZC29 đỏ do ca chập chờn này."
@@ -341,7 +343,6 @@
       "hang": [
         "BT5",
         "BT6",
-        "VH7",
         "VH5",
         "GT7",
         "HD18",
@@ -351,7 +352,7 @@
         "DO2",
         "GT6"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc ở mốc khác mà vòng này cần: GT5, GT6 (MS4). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH7, VH5 dời từ MSV1-sau; GT7, HD18 và GT4 (đã giao) từ MS4-sau; DV8, HT39, DO2 từ hàng chưa có mốc. Chờ điều kiện: BT23, BT24. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận GT6 từ MS4 (Mạnh «Mang GT6 sang MSD»); soát lại kế hoạch trước S3."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc ở mốc khác mà vòng này cần: GT5, GT6 (MS4). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH7, VH5 dời từ MSV1-sau; GT7, HD18 và GT4 (đã giao) từ MS4-sau; DV8, HT39, DO2 từ hàng chưa có mốc. Chờ điều kiện: BT23, BT24. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận GT6 từ MS4 (Mạnh «Mang GT6 sang MSD»); soát lại kế hoạch trước S3. 21/12: VH7 ra khỏi mốc, hoãn có điều kiện mở lại (giám sát; docs/research/deadlock-ghi-tin-2112.md)."
     },
     {
       "ma": "MSD4",
@@ -386,13 +387,12 @@
         "VHZ2",
         "VHZ3",
         "HT27",
-        "VH18",
         "TVN1",
         "VHZ4",
         "HT16",
         "LC3"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: thời gian từ lúc hỏng tới lúc có người biết, theo nguồn (S03 đứt: 35 phút, đã giao ở MSV1); số nguồn có lượt chạy 7 ngày trên Ops (15/12: 0). Việc ở mốc khác mà vòng này cần: VH5 (MSD3). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH3, VH6, VH8, VHZ2, VHZ3, HT27, TVN1 và VHZ4 (đã giao) dời từ MSV1-sau; HT16, LC3 từ hàng chưa có mốc. Chờ điều kiện: BT20. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: thời gian từ lúc hỏng tới lúc có người biết, theo nguồn (S03 đứt: 35 phút, đã giao ở MSV1); số nguồn có lượt chạy 7 ngày trên Ops (15/12: 0). Việc ở mốc khác mà vòng này cần: VH5 (MSD3). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH3, VH6, VH8, VHZ2, VHZ3, HT27, TVN1 và VHZ4 (đã giao) dời từ MSV1-sau; HT16, LC3 từ hàng chưa có mốc. Chờ điều kiện: BT20. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 21/12: VH18 gộp vào VH5 (MSD3)."
     },
     {
       "ma": "MSD6",
@@ -510,48 +510,24 @@
       "dot": "van-hanh-on-dinh-1411",
       "nhom": "l08-dut-thi-biet",
       "phu": [
-        "D6"
+        "D6",
+        "VH18"
       ],
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 9,
-      "dung_tren": [
-        "VH1"
-      ],
-      "cau_giao": "Job launchd chỉ thoát khác 0 khi có lỗi thật: bước đo hay đọc model (mau-soat-cuon-chieu, doc-gop-hang-ngay) lỗi thành WARN có đếm, S10/S11 chưa có bộ nạp hiện «chưa thu» thay «quá hạn», S01 dừng có chủ ý hiện «tạm dừng»",
-      "bat_khi": "Cấy lỗi bước đọc model: cloud-sync và zalo-import thoát 0, dòng WARN có đếm; lặp ≥ N lượt → điều kiện của VH1 bật; cấy lỗi sync-cloud thật: vẫn thoát khác 0 (giữ AU3); check-freshness: S10/S11 «chưa thu», S01 «tạm dừng», không vào danh sách quá hạn; phát lại 7 ngày log: mọi job thoát 0 trừ lỗi thật",
-      "vi_sao": "Đo 14/11: cloud-sync đỏ 38 lượt liền vì bước đọc model, zalo-import đỏ cùng kiểu, S10/S11/S01 đỏ thường trực — đỏ thật không ai phân biệt, và một kênh đẩy gửi mọi thứ này sẽ bị tắt tiếng.",
-      "vung": [
-        "scripts/cloud-sync.sh",
-        "scripts/zalo-import-daily.sh",
-        "scripts/lib/freshness.mjs"
-      ],
-      "ghi_chu": "T3: scripts/cloud-sync.sh (t3_paths). zalo-import-daily.sh chỉ sửa bước transform trở đi (bước thu/nạp là làn thu). Chung scripts/lib/freshness.mjs với VH2 — chạy sau VH2. Không giấu lỗi thật: WARN lặp vẫn vào VH1. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
-    },
-    {
-      "ma": "VH18",
-      "slug": "dong-bo-cloud-day-canh-bao",
-      "dot": "nen-ba-tang-1512",
-      "nhom": "l08-dut-thi-biet",
-      "phu": [
-        "VH18"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 4,
+      "tieu_chi": 10,
       "dung_tren": [
         "VH1",
-        "VH5",
         "HT27"
       ],
-      "cau_giao": "Thước «Đồng bộ cloud» của check-freshness (HT27) đỏ thì bộ đẩy cảnh báo VH1 mở đúng một issue trong kho riêng tư, nhắc lại theo nhịp VH1 và tự đóng khi thước xanh, nên chủ kho được báo mà không cần ai chạy check-freshness",
-      "bat_khi": "Cấy N lượt đồng bộ cloud hỏng liên tiếp trên bản chép log: check-freshness đỏ thước Đồng bộ cloud và một lượt canh-bao-day mở đúng 1 issue (chỉ mã, giờ, tên điều kiện, qua soát tầng A); chạy lại cùng trạng thái không mở issue thứ hai; thước xanh lại thì issue tự đóng; một lượt hỏng lẻ dưới ngưỡng N không mở issue",
-      "vi_sao": "P1 đề nghị 20/12 (việc phụ P1-1 khi làm HT27): HT27 làm check-freshness đỏ nhưng chỉ người chạy lệnh mới thấy. Mạnh gõ 20/12 «Đưa nó vào vòng».",
+      "cau_giao": "Job trên máy thu hỏng thật thì kho cảnh báo riêng tư có đúng một issue, hồi thì tự đóng; lỗi riêng của bước đọc model thành WARN có đếm",
+      "bat_khi": "Phát lại 14 ngày nhật ký thật (08–21/12): 13 issue đúng bảng khai, 0 issue của job báo động giả; lượt theo lịch hỏng vẫn mở issue dù có lượt chạy tay xanh sau đó (ca S09 16/12); thước Đồng bộ cloud của HT27 đỏ thì cùng issue ấy; nội dung không có tên nguồn thật, tên miền, email",
+      "vi_sao": "Đo 21/12: đồng bộ cloud đỏ 45 trên 663 lượt trong 14 ngày, có chuỗi 11 và 8 lượt liền, mà kho cảnh báo không có issue nào từ job hỏng, vì danh sách job được báo còn rỗng.",
       "vung": [
-        "scripts/lib/canh-bao",
-        "scripts/canh-bao-day.mjs"
+        "scripts/canh-bao-day.mjs",
+        "scripts/lib/canh-bao"
       ],
-      "ghi_chu": "Chạy sau VH5 (bật JOB_BAT của VH1) và HT27 (thước Đồng bộ cloud). Không đổi đường gửi tin rời máy của VH1: điều kiện mới đi qua cùng bộ soát tầng A. Lịch chạy canh-bao-day trên máy thu vẫn là bước triển khai VH1b, cần lời riêng của Mạnh."
+      "ghi_chu": "Giám sát đổi phạm vi 21/12 theo số đo: câu giao cũ (dọn báo động giả) phần lớn đã hết từ 15/11. Bật từng job theo danh sách có tên. Gồm VH18 (thước Đồng bộ cloud). Không sửa cloud-sync.sh, zalo-import-daily.sh (33 hồ sơ đã ký trỏ hai tệp ấy): bước model hỏng được nhận ra ở bộ đẩy. Ngoài phạm vi: «chạy xong mà 0 dòng» (BT6), S07 (HT11), khoá nạp chung của job nạp S05 (làn thu). Hạng T3 giữ vì đường gửi tin rời máy. Căn cứ: docs/research/job-hong-thi-bao-2112.md."
     },
     {
       "ma": "VH6",
@@ -573,27 +549,6 @@
         "app/src/app/api/v1/ops/zalo/login"
       ],
       "ghi_chu": "T3: chạm route đăng nhập Zalo dưới app/src/app/api/v1/ops/** (t3_paths); chỉ thêm phần ĐỌC dòng hook sau mốc QR, không đổi luồng đăng nhập. An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Định danh tài khoản thu là tầng A, không hiện, không rời máy. Luật ReUI cho mọi sửa UI. Dưới mục tiêu cỡ: một kết quả hẹp, giữ riêng vì vùng khác hẳn. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
-    },
-    {
-      "ma": "VH7",
-      "slug": "khoa-ghi-properties",
-      "dot": "van-hanh-on-dinh-1411",
-      "nhom": "l08-dut-thi-biet",
-      "phu": [
-        "D8"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 7,
-      "dung_tren": [],
-      "cau_giao": "Các bước ghi properties (lượt đêm S06, lượt nạp nhanh S03, lượt chấm song song) giữ chung một khoá tư vấn: đụng khoá thì chờ có hạn hoặc bỏ lượt có ghi, không còn deadlock trong resolve-properties",
-      "bat_khi": "Itest trên DB của lượt: hai tiến trình resolve-properties chạy cùng lúc → một chờ hay bỏ lượt có dòng log, 0 lỗi deadlock; quá hạn chờ → thoát có mã và dòng «bỏ lượt»; chạy đơn → kết quả như trước; đo thật 14 đêm: 0 deadlock trong log job đêm S06",
-      "vi_sao": "Lượt đêm S06 trước 14/11 hỏng bước resolve-properties do khoá chéo với job khác, không ai được báo.",
-      "vung": [
-        "pipeline/resolve-properties.mjs",
-        "pipeline/lib"
-      ],
-      "ghi_chu": "Script hằng ngày của S06 trong scripts/ chỉ sửa bước resolve trở đi (bước thu/nạp là làn thu). Khuôn bỏ lượt theo --luot-nhanh có sẵn. Dưới mục tiêu cỡ, giữ riêng vì khác vùng. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
     },
     {
       "ma": "VH8",
@@ -5966,6 +5921,50 @@
     },
     {
       "dot": "sau-soat-nguon-2011",
+      "ma": "BT27",
+      "slug": "co-rut-nguon-kho-theo-kieu-lan-thu",
+      "nhom": "do-luong",
+      "phu": [
+        "BT27"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Thẻ nguồn kho S09 và S16 so co rút theo từng kiểu lần thu, mỗi kiểu với bảng nạp của nó, không so hai kiểu như cùng một kho",
+      "bat_khi": "Trên DB máy thu: hai lần thu khác kiểu của S09 hay S16 liền nhau thì cảnh báo co rút không bật khi không bảng nào mất dòng; cấy một lần thu cùng kiểu ít dòng hơn lần trước thì cảnh báo bật; đầu ra chỉ mang mã S0x",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-4 ở Cổng Bằng chứng NK2 (22/12): cảnh báo co rút của S09 và S16 có thể đỏ oan hoặc che co rút thật.",
+      "vung": [
+        "pipeline/lib/nguon-kho.mjs"
+      ]
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
+      "ma": "BT28",
+      "slug": "bao-cao-ngay-q1-khong-dem-nguon-kho",
+      "nhom": "do-luong",
+      "phu": [
+        "BT28"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "NK2"
+      ],
+      "cau_giao": "Phép đo của báo cáo ngày khẳng định chỉ số Q1 (dòng kiểm dữ liệu đỏ 26 giờ) không đếm dòng kiểm nguồn kho, đo trên số gom ra chứ không đọc chữ trong mã",
+      "bat_khi": "Cấy một dòng kiểm nguồn kho đỏ vào dữ liệu thử thì Q1 của báo cáo ngày không đổi; cấy một dòng kiểm khác đỏ thì Q1 tăng một",
+      "vi_sao": "Mạnh chọn «mở hợp đồng mới» cho Ngoài-12 ở Cổng Bằng chứng NK2 (22/12): báo cáo ngày đã thôi đếm nguồn kho đỏ vào Q1 mà không phép chấm nào của hồ sơ kiểm việc đó.",
+      "vung": [
+        "scripts/lib/bao-cao-ngay.mjs",
+        "scripts/bao-cao-ngay.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "dot": "sau-soat-nguon-2011",
       "ma": "CG19",
       "slug": "deals-cloud-tai-cham",
       "nhom": "ops-deals",
@@ -8837,6 +8836,114 @@
       ]
     },
     {
+      "ma": "HT69",
+      "slug": "chan-tin-anh-len-cloud",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT69"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "cau_giao": "Dòng con và ảnh công khai của tin S03 đọc từ bài chỉ có ảnh ở lại máy thu, không lên cloud",
+      "bat_khi": "Trên DB máy thu, câu đọc đồng bộ của media_public và offer_area_band trả 0 dòng của tin đọc từ ảnh (20/12: 199 và 0); bỏ mục lọc của một bảng con bất kỳ thì bộ test CI đỏ, nêu tên bảng; lượt dựng ảnh công khai không tạo dòng hay tệp nào cho tin đọc từ ảnh",
+      "vi_sao": "Mạnh chốt 19/11 (ADR-0018 mục 6): tin đọc từ ảnh ở lại máy thu. Hai bảng con thêm sau không có mục lọc; test canh đỏ đúng mà không nằm trong CI (phiên FX thấy 21/12). GS duyệt phạm vi bốn mục và cấp mã 21/12.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/sync-cloud.test.mjs",
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/scripts/do-anh-cong-khai.mjs",
+        "pipeline/lib/anh-cong-khai-mau.mjs"
+      ],
+      "ghi_chu": "T3 vì chạm pipeline/sync-cloud.mjs. Gộp sau NG5 (cùng tệp). Loại 199 dòng khỏi cloud và xoá 193 tệp trên thùng là hai câu hỏi riêng ở Cổng Phạm vi. Tới khi xong không chạy lệnh dựng ảnh công khai."
+    },
+    {
+      "ma": "HT73",
+      "slug": "db-tu-len-sau-khoi-dong",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT73"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "DB máy thu tự lên sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, không cần ai bật tay",
+      "bat_khi": "Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên",
+      "vi_sao": "17/12 máy sập và khởi động lại, colima thoát lỗi, DB chết tới khi có người bật tay. Mọi bộ thu nạp vào DB đều đứng. GS mở hàng 21/12, ưu tiên trên HT7.",
+      "vung": [
+        "scripts/colima-tu-len/**",
+        "docs/ops/runtime-map.md"
+      ],
+      "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
+    },
+    {
+      "ma": "HT75",
+      "slug": "ca-thu-s06-khong-truot-thoi-diem",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT75"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca thử S06 không trượt thời điểm: ca W8 của bộ thu số S06 chỉ gửi TERM sau khi bộ thu giả báo đã sẵn sàng nhận tín hiệu, nên CI không đỏ vì máy chạy chậm",
+      "bat_khi": "Bộ thu giả được làm chậm trước lúc gắn bộ bắt tín hiệu: bản cũ của ca W8 đỏ «143 !== 130», bản mới xanh; chạy riêng W8 20 lượt liền: 20 / 20 xanh; hai ca đối chứng của W8 vẫn đỏ đúng chỗ",
+      "vi_sao": "ci-test của main tại 376fa51c9 đỏ 21/12 vì W8 (scripts/thu-so-s06-run.test.mjs:382) nhận mã 143 thay vì 130; PR gộp ở commit ấy không chạm scripts/ và main ngay trước đó xanh. GS cấp mã 21/12.",
+      "vung": [
+        "scripts/thu-so-s06-run.test.mjs"
+      ],
+      "ghi_chu": "Chưa mở vòng. Tệp ca thử nằm trong paths của một eval ở hồ sơ đã ký s06-dung-som: sửa nó thì phải ghim lại hồ sơ ấy trong cùng PR. Không sửa wrapper scripts/thu-so-s06-run.sh. Nguyên nhân suy từ mã ca và thời lượng 112 ms, chưa tái hiện."
+    },
+    {
+      "ma": "HT74",
+      "slug": "chan-chay-tran-test-moc-ops",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT74"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 2,
+      "dung_tren": [
+        "HT68"
+      ],
+      "cau_giao": "Tệp test pipeline/lib/ops-facts-moc.test.mjs có rào chotDbThu: chạy trần thì bỏ qua hoặc dừng, không nối DB máy thu",
+      "bat_khi": "Chạy trần tệp test với DATABASE_URL trỏ DB tên oneinvest hoặc không đặt biến: không lần nối nào tới :5433; chạy qua db/db-thu.sh: đủ ca như trước và xanh",
+      "vi_sao": "Mục Ngoài-1 của HT68, Mạnh chọn «mở hợp đồng mới» 21/12: tệp có lệnh dựng rồi xoá lược đồ tạm mà không có rào, chạy trần là ghi vào DB dùng chung của máy thu.",
+      "vung": [
+        "pipeline/lib/ops-facts-moc.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Mở sau ZC29 (GS phán 21/12)."
+    },
+    {
+      "ma": "HT72",
+      "slug": "pipeline-that-chia-phan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Bộ test pipeline_that trên máy phát triển chạy nhiều phần cùng lúc, mỗi phần một DB lượt riêng, đủ đúng tập ca của ci-bo-qua.json; một ca đỏ thì cả lượt đỏ và nêu tên ca",
+      "bat_khi": "Trên M5 khi khe khác cũng đang chạy: một lượt pipeline_that đủ ca, xanh, dưới 45 phút (trung vị 13 lượt ngày 21/12 là 96 phút); hợp các phần bằng danh sách, không trùng, không sót; không DB lượt nào còn sau lượt; Mac mini vẫn chạy một phần như trước; lệnh trong _acceptance/config.yaml không đổi",
+      "vi_sao": "Chín ca chiếm 99,7% giờ của lượt 96 phút, chạy nối tiếp vì chung một DB và một khoá. Thay cách của HT71 (dùng lại kết quả lượt trước qua suite_paths): đo 26/11–21/12 cách ấy chỉ cứu 4 lượt trong 26 ngày. GS cấp mã và giao 21/12; hàng nền, miễn số trên màn, không gắn mốc.",
+      "vung": [
+        "pipeline/chay-that.mjs",
+        "db/db-thu.sh",
+        "scripts/pipeline-that.test.mjs",
+        "pipeline/scripts/test-posts.test.mjs",
+        "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs"
+      ]
+    },
+    {
       "ma": "ZC29",
       "slug": "job-step-gio-dong-ho",
       "dot": "tin-tuc-thoi-2411",
@@ -10546,6 +10653,52 @@
         ".github/workflows/**"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn. Không mốc. 20 chỗ: đường ống → lệnh 11, cổng → đường ống 3, agent → cổng 2, đường ống → cổng 2, đường ống → API 2."
+    },
+    {
+      "ma": "ZC31",
+      "slug": "s01-luat-tuan-ghim-danh-sach",
+      "dot": "s01-luat-tuan-2112",
+      "nhom": "collector",
+      "phu": [
+        "s01-luat-tuan-ghim-danh-sach"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [],
+      "cau_giao": "Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu (ghim tên bản qua biến môi trường của bộ thu) và dừng vòng thu khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng",
+      "bat_khi": "Dựng lại lượt 20/12 bằng bản thu thật: không ghim còn 7 căn (như lượt thật), ghim bản tuần còn 110 căn với checkpoint hiện nay; đợt ra 0 item thì vòng dừng, không ghi thêm bản rỗng; thiếu biến ghim thì bộ thu chạy như trước",
+      "vi_sao": "Lời giao claudedp-2112-12 (LL, 21/12): lượt tuần 20/12 để sót 110 căn và ghi 19 đợt rỗng vì bản thử 20:00 đè hàng đợi; đích kịp lượt 27/12 19:30. Mã = slug theo dạng máy thêm của scripts/lo-trinh.mjs --them-hang; LL cấp mã ZC khi tích hợp nếu cần.",
+      "vung": [
+        "collector/src/collectors/airbnb-listing.ts",
+        "collector/src/test/s01-ghim-danh-sach.test.ts",
+        "pipeline/scripts/weekly-collect.sh"
+      ],
+      "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
+    },
+    {
+      "ma": "HT76",
+      "slug": "gia-mot-dem-s01",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "pipeline",
+      "phu": [
+        "HT76"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Giá một đêm của căn thuê ngắn hạn S01 trên máy thu, cổng Invest và data-api là giá một đêm thật: tổng của kỳ chia đúng số đêm mà trang nguồn in",
+      "bat_khi": "Trên DB máy thu mọi căn S01 có giá đều bằng tổng của bản thu cuối chia số đêm ở nhãn; giá các đêm đang mang tổng cũ được đặt lại; bộ nạp nhận bản thu phiên bản 17 và đọc giá ở khối đặt phòng; trang không có nhãn số đêm thì giá trống",
+      "vi_sao": "LL phát hiện 21/12, GS đọc mã xác nhận: transform lấy tổng cả kỳ làm giá một đêm. Đo 21/12 trên bản chép DB máy thu: 734 trên 1.001 căn có giá đang mang tổng của 2 đêm. Đích: gộp trước 26/12, kịp lượt tuần 27/12 19:30 giờ VN.",
+      "vung": [
+        "pipeline/transform-airbnb.mjs",
+        "pipeline/transform-hcmc-simple.mjs",
+        "pipeline/import-airbnb.mjs",
+        "pipeline/import-chotot.mjs",
+        "pipeline/lib/s01-gia.mjs"
+      ],
+      "ghi_chu": "GS giao P4 22/12 (giờ VN). Không gộp trước ZC29 (phủ pipeline/**). Phía thu ở claudedp-2112-28 (s02). Ghi máy thu và đẩy cloud chờ lời Mạnh."
     }
   ],
   "chan_troi": [
@@ -12682,6 +12835,16 @@
         "DA10"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "VH7",
+      "dot": "van-hanh-on-dinh-1411",
+      "cau_giao": "Hai bước ghi tin rao (transform-zalo của lượt nạp S03, trang-thai-chao của cloud-sync) giữ chung một khoá tư vấn: bên đến sau chờ có hạn, quá hạn thì bỏ lượt có ghi dòng, không còn deadlock trên sale_offer_records",
+      "ly_do": "Hoãn 21/12 (giám sát): đích cũ (14 đêm 0 deadlock ở resolve-properties) đã đạt khi chưa làm gì, 92 lượt liền từ 05/11; cặp bước ghi tin chỉ đụng ba lần 10–12/12, chín ngày sau không lặp; luật 11 đo trước khi build. Slug cũ khoa-ghi-properties. Vùng dự kiến: pipeline/transform-zalo.mjs, pipeline/trang-thai-chao.mjs, pipeline/lib/write-offers.mjs; làm sau khi GT6 gộp. Số đo: docs/research/deadlock-ghi-tin-2112.md",
+      "phu": [
+        "D8"
+      ],
+      "mo_lai_khi": "transform-zalo hoặc trang-thai-chao hỏng vì deadlock từ một lần trở lên trong 14 ngày"
     }
   ],
   "da_bac": [
@@ -12788,6 +12951,10 @@
     {
       "ma": "HT25",
       "ly_do": "Mạnh «Cắt cả hai» 26/11 09:21Z (phiên GS): đẩy bản chép sang máy phát triển; thay bằng HT32"
+    },
+    {
+      "ma": "VH18",
+      "ly_do": "gộp vào VH5 (giám sát 21/12): thước Đồng bộ cloud của HT27 đỏ thì mở cùng issue, là một tiêu chí của VH5"
     }
   ]
 }

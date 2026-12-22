@@ -587,7 +587,7 @@ _Avoid_: ruler
 - Code: `bait_gap_pct` · RESO: không có — chỉ số P4
 _Avoid_: bait gap
 
-**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt).
+**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt). Với S01 là tổng tiền của kỳ trang in (sau giảm giá, trước thuế) chia số đêm trên nhãn «cho N đêm»; không có nhãn số đêm thì để trống, không đoán (HT76, `pipeline/lib/s01-gia.mjs`).
 - Code: `price_listed` · RESO: không có mô hình STR
 
 ## Chỉ số
@@ -835,6 +835,29 @@ ra, Danh mục CĐT). Khối «Làm giàu» của «Chất lượng dữ liệu�
 - Code: `pipeline/do-lam-giau.mjs`, `dq_check_results` `do3-thay-doi`, `enrichment_value_state`, `enrichment_value_change`, `app/src/lib/ops/quality-lam-giau.ts` · RESO: —
 _Avoid_: enrich (trên UI), bổ sung dữ liệu
 
+**Mẫu soát tin–căn**: mỗi ngày tối đa 8 tin S03 đang gắn ở mức căn (≤ 2), trục (≤ 3) hay toà, rút theo băm cố định của ngày; màn
+«Gắn nhãn» hiện ba ô Toà, Trục, Tầng điền sẵn chỗ máy đã gắn, người sửa chỗ sai rồi lưu. Ra «gắn đúng theo mức» mỗi tuần kèm cận
+Wilson; tuần chưa có thẻ đã soát hiện «chưa soát», không bao giờ 0 %.
+- Code: DO2 `do-mot-can-nha`, lát `do2-tin-can`, `pipeline/do-mot-can-nha.mjs`, `dq_check_results` `do2-gan-dung` · RESO: —
+_Avoid_: mẫu mù, audit căn
+
+**Tách nhầm**: một căn thật thành nhiều căn trong danh bạ. Đo trên cặp nghi tách — hai tin cùng toà, cùng loại tin, cùng phòng ngủ,
+lệch diện tích ≤ 1 m² và giá ≤ 3 %, khác khoá căn — chia theo cùng người đăng · khác người · chưa rõ; tỉ lệ là phần thẻ cặp người
+duyệt «Cùng căn». **Gộp nhầm**: nhiều căn thật thành một — phần thẻ cặp cùng khoá căn người duyệt «Khác căn», đặt cạnh thước gom
+tuần của GT4. Thẻ cặp mang mã `gom:do2-<tuần>:` và nhãn phía «Nghi tách — có thể cùng căn» hay «Nghi gộp — có thể khác căn».
+- Code: `dq_check_results` `do2-tach-nham`, `do2-gop-nham`, `review_queue` `gom:do2-…` · RESO: —
+_Avoid_: duplicate, trùng căn (dùng «tách nhầm» hay «gộp nhầm»)
+
+**Độ trễ ngừng rao**: số ngày từ lần thấy cuối tới lúc tin rời chào trong tuần (p50, p90 mỗi nguồn), cạnh «tồn đọng» — tin còn
+chào mà không thấy lại quá 21 ngày. Khi máy thu chưa có luật ngừng rao (085) khối hiện «Luật ngừng rao chưa chạy».
+- Code: `dq_check_results` `do2-tre-ngung-rao` (`luat_v6`) · RESO: —
+_Avoid_: tin chết, độ trễ hết hạn
+
+**Một Căn Nhà (khối)**: khối của «Chất lượng dữ liệu» dưới «Làm giàu» hiện gắn đúng theo mức, tách nhầm, gộp nhầm, độ trễ ngừng
+rao; lát dùng chung `lat-do`, lát Toà thêm bảng phụ theo trục; ô không vị trí là «Chưa gắn».
+- Code: `app/src/lib/ops/quality-mot-can-nha.ts`, `app/src/components/ops/quality/mot-can-nha.tsx` · RESO: —
+_Avoid_: dashboard danh bạ
+
 **Quy ước nhóm**: cách viết riêng của một nhóm S03 (tên toà viết tắt, đơn vị giá, cách ghi tầng), khai trên thẻ quy ước và người
 duyệt. Mỗi ô là một thẻ × một trường; ô chỉ được bật khi đo trên bài có nhãn người đạt ngưỡng.
 - Code: `group_writing_convention_status`, `pipeline/scripts/do-quy-uoc-nhom.mjs`, `dq_check_results` `gcq1-quy-uoc` · RESO: —
@@ -1036,6 +1059,14 @@ _Avoid_: bản cloud, lên cloud
 **Hook S03**: Bộ nhận tin trong OpenClaw đẩy mỗi tin nhóm S03 vào cổng nhận tin :9210; phễu trên trang Thu thập đếm tin nó thấy, tin đẩy được và tin vào bảng thô (KEV2).
 - Code: `hook (oneinvest-zalo-pipe)` · RESO: —
 _Avoid_: cổng Kev
+
+**Nguồn kho**: Nguồn họ «kho» trong sổ nguồn (`source_registry.family = stock`) — danh mục dự án, toà, căn mà mỗi lần thu chụp lại cả kho, khác nguồn tin rao; trang Thu thập có khối «Nguồn kho» mỗi nguồn một thẻ (NK2, ROADMAP §3 mục 58).
+- Code: `stock`, `nguonKho`, `kho-luot-thu` · RESO: —
+_Avoid_: nguồn tồn, inventory source
+
+**Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
+- Code: `co-rut` · RESO: —
+_Avoid_: shrink, tụt kho
 
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —

@@ -370,7 +370,7 @@ listings:
       rationale: "extension accommodates (api_extensions.listing)"
     price_listed:
       dd: LeaseAmount
-      note: "giá niêm yết một đêm, VND; LeaseAmountFrequency = Daily"
+      note: "giá niêm yết một đêm, VND; LeaseAmountFrequency = Daily. S01: tổng của kỳ trang in (sau giảm, trước thuế) chia số đêm trên nhãn (HT76, lib/s01-gia.mjs)"
     minimum_nights:
       dd: null
       rationale: "extension minimumNights (api_extensions.listing)"

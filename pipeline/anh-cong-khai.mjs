@@ -8,6 +8,8 @@
 // `lo_nguon`, `qua_nho`, `loi_doc` là kết luận, không xét lại. Khoá công khai qua `soatKhoaCongKhai` trước khi ghi: suy được từ cột
 // nào thì ném lỗi nêu tên cột. Đếm bỏ theo tin: `tin_nghi`, `khong_tep` (tin không ảnh nào có tệp); ảnh lẻ: `anh_khong_tep`,
 // `ngoai_goc`. Không in URL, host, chữ bài.
+// Tin S03 đọc từ bài chỉ có ảnh ở lại máy thu (ADR-0018 mục 6, HT69): lượt dựng bỏ qua, chỉ đếm `tin_anh`. Điều kiện lấy từ
+// `dieuKienTinAnh` của sync-cloud — cùng một luật với lượt đồng bộ; DB có sổ bài ảnh mà thiếu view thì lượt dừng trước mọi việc.
 //   node pipeline/anh-cong-khai.mjs --dich thu-muc --thu-muc <dir> [--nguon S03] [--model haiku]
 //   node pipeline/anh-cong-khai.mjs --ban-chep --mau 200 --hat 20261202 --nguon S03 --dich thu-muc   (E8, chỉ Mac mini dưới s4)
 import { execFileSync } from "node:child_process";
@@ -18,10 +20,11 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, MODEL_DUOC_PHEP, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
-import { taoDich } from "./lib/day-anh.mjs";
+import { KHOA_ANH_CONG_KHAI, taoDich } from "./lib/day-anh.mjs";
 import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
+import { dieuKienTinAnh } from "./sync-cloud.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
 
@@ -47,6 +50,9 @@ export function duongTep(goc, local) {
 export async function dungAnhCongKhai(client, o) {
   // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
   if (!MODEL_DUOC_PHEP.includes(o.model)) throw new Error(`lệnh dựng: model «${o.model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
+  if (!(await client.query("SELECT pg_try_advisory_xact_lock_shared(hashtext($1)) AS duoc", [KHOA_ANH_CONG_KHAI])).rows[0].duoc)
+    throw new Error("lệnh dựng: lệnh dọn ảnh (don-anh-tin-anh.mjs) đang chạy — dừng, chạy lại sau");
+  const { laTinAnh } = await dieuKienTinAnh(client);
   const goc = o.goc ?? gocAnh();
   const nguon = o.nguon ?? ["S03", "S06"];
   // AC2 che-nguon-chua-khoa-anh: khoá và tên tệp sinh lại tới khi không trùng tên nguồn nào của từ điển đọc từ DB (cùng hàm nạp
@@ -54,13 +60,17 @@ export async function dungAnhCongKhai(client, o) {
   const tuDien = await docSourceNameEntries(client);
   if (!tuDien.length) throw new Error("lệnh dựng: từ điển tên nguồn rỗng — không sinh khoá");
   const sinhKhoa = o.khoaCongKhai ?? (() => khoaCongKhai(tuDien, { ngauNhien: o.ngauNhien }));
-  const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, tin_nghi: 0, khong_tep: 0, anh_khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0,
+  const dem = { tin: 0, cong_khai: 0, het_ba_luot: 0, tin_nghi: 0, tin_anh: 0, khong_tep: 0, anh_khong_tep: 0, ngoai_goc: 0, day_loi: 0, goi_model: 0,
     dung_lai: 0, giay_to: 0, lo_nguon: 0, qua_nho: 0, loi_doc: 0, loi_model: 0 };
   // Tin nghỉ có ảnh: không xét, chỉ đếm (sale_offers là view tin sống — tin nghỉ không vào câu chọn dưới).
   dem.tin_nghi = (await client.query(
     `SELECT count(DISTINCT r.offer_id)::int AS n FROM sale_offer_records r JOIN media m ON m.resource_record_key = r.offer_id
       WHERE r.retired_at IS NOT NULL AND r.source = ANY ($1::text[]) AND ($2::text[] IS NULL OR r.offer_id = ANY ($2::text[]))
         AND NOT EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = r.offer_id)`, [nguon, o.offerIds ?? null])).rows[0].n;
+  // Tin đọc từ ảnh: không xét, chỉ đếm — ảnh của nó không rời máy thu.
+  dem.tin_anh = (await client.query(
+    `SELECT count(*)::int AS n FROM sale_offers o WHERE ($2::text[] IS NULL OR o.offer_id = ANY ($2::text[])) AND o.source = ANY ($1)
+        AND ${laTinAnh("o.offer_id")}`, [nguon, o.offerIds ?? null])).rows[0].n;
   const { rows } = await client.query(
     `SELECT o.offer_id, o.source, m.media_key, m.media_url, m.media_order, m.local_file, k.ket_qua, k.noi_dung_sha256, k.public_media_key
        FROM sale_offers o
@@ -68,6 +78,7 @@ export async function dungAnhCongKhai(client, o) {
        LEFT JOIN media_anh_kiem k ON k.media_key = m.media_key
       WHERE o.source = ANY ($1::text[]) AND ($2::text[] IS NULL OR o.offer_id = ANY ($2::text[]))
         AND NOT EXISTS (SELECT 1 FROM media_public p WHERE p.resource_record_key = o.offer_id)
+        AND NOT (${laTinAnh("o.offer_id")})
       ORDER BY o.offer_id, m.media_order, m.media_key`, [nguon, o.offerIds ?? null]);
   const theoTin = new Map();
   for (const r of rows) { if (!theoTin.has(r.offer_id)) theoTin.set(r.offer_id, []); theoTin.get(r.offer_id).push(r); }
