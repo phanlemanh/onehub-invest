@@ -5,7 +5,7 @@ slug: so-nguon-s11-s08-dung-trang-thai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-21-so-nguon-s11-s08-dung-trang-thai-design.md
 approved_by: Mạnh
 approved_at: 2026-12-21
@@ -85,3 +85,8 @@ Thước đủ: mỗi bên đọc `stg_tables` tìm được bằng `grep -rn st
 - Nhánh lấy `main` sau khi NK2 (PR 816) gộp rồi mới viết mã; AC-3 và AC-7 gọi mã của NK2.
 - Áp lên DB máy thu chỉ sau khi NK2 đã gộp và kiểm sau áp xong. Không áp thì gộp không đổi gì trên màn.
 - `scripts/so-nguon-kho.test.mjs` đòi S08 có bảng nạp rỗng và chạy trên bản chép DB máy thu; không sửa cùng PR thì ca ấy đỏ ngay sau khi áp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: Sau này nếu có người sửa phần báo cáo ngày hay bảng nguồn trên trang Thu thập, hệ thống không tự đòi kiểm lại hai việc đã nghiệm thu này.
+  - Ngoài-2: Việc kiểm trang Thu thập trên màn hình điện thoại luôn báo đạt dù trang có bị tràn ngang.
+  - Ngoài-3: Việc kiểm thẻ nguồn chỉ xem con số có xuất hiện đâu đó trên thẻ, nên thẻ hiện nhầm ô hoặc ngược chiều tăng giảm vẫn được báo đạt.
+  - Ngoài-4: Ca thử nút «Bật lại» S07 dùng dữ liệu viết tay; cách ghi lệnh bật lại đổi về sau thì ca này không phát hiện.

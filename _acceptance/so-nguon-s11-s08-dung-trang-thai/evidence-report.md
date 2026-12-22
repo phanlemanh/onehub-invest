@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: f52e17f757802d3cd62a425288d6578d123537dc
-human_signoff:
+human_signoff: Mạnh 2026-12-22
 ---
 
 # Evidence Report: so-nguon-s11-s08-dung-trang-thai
