@@ -8882,6 +8882,26 @@
       ]
     },
     {
+      "ma": "HT75",
+      "slug": "ca-thu-s06-khong-truot-thoi-diem",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT75"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca thử S06 không trượt thời điểm: ca W8 của bộ thu số S06 chỉ gửi TERM sau khi bộ thu giả báo đã sẵn sàng nhận tín hiệu, nên CI không đỏ vì máy chạy chậm",
+      "bat_khi": "Bộ thu giả được làm chậm trước lúc gắn bộ bắt tín hiệu: bản cũ của ca W8 đỏ «143 !== 130», bản mới xanh; chạy riêng W8 20 lượt liền: 20 / 20 xanh; hai ca đối chứng của W8 vẫn đỏ đúng chỗ",
+      "vi_sao": "ci-test của main tại 376fa51c9 đỏ 21/12 vì W8 (scripts/thu-so-s06-run.test.mjs:382) nhận mã 143 thay vì 130; PR gộp ở commit ấy không chạm scripts/ và main ngay trước đó xanh. GS cấp mã 21/12.",
+      "vung": [
+        "scripts/thu-so-s06-run.test.mjs"
+      ],
+      "ghi_chu": "Chưa mở vòng. Tệp ca thử nằm trong paths của một eval ở hồ sơ đã ký s06-dung-som: sửa nó thì phải ghim lại hồ sơ ấy trong cùng PR. Không sửa wrapper scripts/thu-so-s06-run.sh. Nguyên nhân suy từ mã ca và thời lượng 112 ms, chưa tái hiện."
+    },
+    {
       "ma": "HT74",
       "slug": "chan-chay-tran-test-moc-ops",
       "dot": "nen-ba-tang-1512",
