@@ -1,0 +1,80 @@
+---
+schema_version: 1
+feature: Thuộc tính căn của bốn nguồn kho về một quy ước, so được với nhau, và số đã thu bù vào chỗ S16 trống
+slug: chuan-hoa-thuoc-tinh-can
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli, docs]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-22-chuan-hoa-thuoc-tinh-can-design.md
+---
+
+# Acceptance Contract: chuan-hoa-thuoc-tinh-can
+
+## Context
+
+Bốn nguồn kho ghi cùng một căn bằng những cột mang nghĩa khác nhau, nên chưa so được và chưa bù được chỗ S16 thiếu. Hàng này đặt một quy ước,
+dựng lệnh đối chiếu đo độ khớp từng nguồn ở từng dự án, rồi bù ô S16 trống bằng S10 và S08 ở nơi độ khớp đạt ngưỡng. Không thu thêm, không
+migration. Mạnh 22/12: «Gom lại tạm chưa mở S17 lại mà làm chuẩn hoá dữ liệu trước khi thu lại».
+
+Source input: lời giao của giám sát 22/12 (hàng DA77). Số đo: `bang-phu-ca.md`.
+
+**Ô nào đổi trên màn:** trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), khoảng 1.200 ô thuộc tính đang trống có số: sàn 85, đất 89,
+hướng 325, loại nhà 174, phòng ngủ 527, tim tường 0, WC 0 (đếm từ tệp đã thu; dưới 900 ô thì hàng không đạt). Lệnh đo: `node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`, trước và sau khi ghi.
+
+## Criteria
+
+- AC-1: Given mã căn của hai nguồn trong cùng nút dự án, When ghép, Then khoá bỏ dấu tiếng Việt, đổi Đ thành D, viết hoa và đổi mỗi cụm dấu
+  phân cách thành một gạch; `XQ-102` và `XQ1-02` là hai khoá khác nhau; tầng `12A`, `8A` giữ nguyên chữ; hai mã S16 cùng khoá trong một dự án thì
+  không căn nào của cặp được bù và lệnh đếm chúng; không ghép qua hai nút dự án khác nhau dù trùng mã.
+- AC-2: Given một dòng S10 hay S08, When áp luật nguồn, Then diện tích vào đúng trường theo nhà cao tầng hay thấp tầng như bảng phủ ca §1; cao hay
+  thấp lấy theo S16, thiếu thì `project_type` của S08, thiếu nữa thì loại sản phẩm S10; `block_type` không được đọc; không rõ cao thấp thì không
+  phát biểu; số 0 hay âm là chưa có; S08 cao tầng thiếu `carpet_area` không lấy `land_area` thay.
+- AC-3: Given hướng, loại nhà, phòng ngủ, WC của S10, S08, When chuẩn hoá, Then hướng tiếng Việt (dạng tắt và dạng đủ) ra tám mã, căn hai hướng ra hai
+  mã; nhãn loại S10 ra ba mã theo thiết kế §2.4; chữ lạ hay trống thì không phát biểu và được đếm theo lý do; mã trùng trong một nguồn mà khác giá trị
+  (diện tích: khác nhau dù chỉ 0,1 m²) thì riêng trường đó không phát biểu.
+- AC-4: Given DB có bảng nạp ba nguồn, When chạy lệnh không cờ, Then lệnh in mỗi nhóm so (nguồn × dự án × cao/thấp × trường) số căn so được, số khớp, tỉ lệ và
+  phán đạt, dưới ngưỡng hay thiếu mẫu, chỉ theo so sánh với S16; diện tích lệch tới 0,5 m² là khớp; dưới 30 căn so được là thiếu mẫu dù S10 và S08 trùng nhau,
+  và số ô «trùng hai nguồn» được in riêng; in số ô thuộc tính bù được và số ô chờ căn theo dự án; không ghi dòng
+  nào; đầu ra không có mã căn, tên nguồn thật hay tên snapshot.
+- AC-5: Given kết quả đối chiếu, When chạy `--ghi`, Then chỉ nhóm so đạt ngưỡng đã duyệt được dùng, chỉ bù vào trường S16 trống của căn có trong danh bạ; mỗi ô một
+  phát biểu: S10 và S08 cùng đạt và khớp nhau trong 0,5 m² thì lấy nguồn có tỉ lệ cao hơn, bằng nhau thì S08, lệch quá thì không ghi; mỗi phát biểu lớp `observed`, phương pháp `e1_rule`, `rule_id` theo nguồn, `evidence` có mã nguồn, tên cột
+  nguồn, tỉ lệ và cỡ mẫu của nhóm so; chạy lại trên cùng dữ liệu thêm 0 dòng, rút 0 dòng; ghi vào DB máy thu đòi cờ `--db-that`.
+- AC-6: Given căn đã có phát biểu S10 hay S08, When S16 có giá trị cho trường đó, dù thu trước hay thu sau, Then view trả giá trị S16; lượt `--ghi` kế rút
+  phát biểu thừa, rút cả phát biểu của nhóm so tụt dưới ngưỡng và giá trị nguồn đã đổi, có lý do; `--rut S10` hay `--rut S08` rút hết phát biểu của đúng nguồn đó
+  và view về như trước khi ghi; không lượt nào đổi phát biểu của S16.
+- AC-7: Given căn mang thuộc tính của hai nguồn, When trang dự án Danh bạ đọc, Then căn hiện đủ mã nguồn; dòng «S16 · thu …» đầu trang vẫn là mốc thu S16,
+  không phải mốc S10; dự án không có phát biểu mới thì mọi số như trước; `sync-cloud` không đẩy thêm bảng hay dòng nào.
+- AC-8: Given bản chép DB máy thu, When chạy đối chiếu, `--ghi`, `--ghi` lần hai rồi `--rut`, Then số căn được bù mỗi trường bằng câu đếm SQL độc lập trên
+  cùng bản chép; bảy trường đều có trần là 105% số ở
+  bảng phủ ca §2 (tim tường và WC là 0) và tổng không dưới 900 ô, ngoài khoảng thì dừng và nêu trường; băm tập (căn, trường, giá trị view) của mọi ô S16 có số
+  trước khi ghi không đổi sau khi ghi, kể cả ở căn chỉ có một phần số S16; lần hai 0 dòng; sau `--rut` băm view bằng trước khi ghi; bảng số thật thay cho số ước trong hồ sơ áp.
+- AC-9: Given vòng xong, When đọc tài liệu, Then `docs/architecture/quy-uoc-thuoc-tinh-can.md` có bảng nghĩa cột bốn nguồn, khoá mã căn, thứ tự thắng, ngưỡng
+  và bốn điều kiện mở lại thu S17; `mappings.yaml` S08, S10 khai đúng nghĩa theo cao thấp tầng và `vocab.mjs --check` xanh; `ap.md` có lệnh áp, số chạy thử,
+  sao lưu trước, cách lùi, lệnh kiểm sau.
+
+## Coverage
+
+- Trục nguồn: S16 | S10 | S08 | S17 [thước CE: bốn nguồn kho trong lời giao DA77; S17 vào quy ước, phần nạp và bù ở DA78]
+- Trục thuộc tính: mã căn | sàn | tim tường | đất | hướng | loại nhà | phòng ngủ | WC [thước CE: bảy trường của `v_unit_thuoc_tinh` (113) và khoá]
+- Trục nhà: cao tầng | thấp tầng | không rõ [thước CE: `height_type` S16, `project_type` S08, 201 căn S10 không rõ]
+- Trục trạng thái ô S16: có số | trống, căn có trong danh bạ | trống, chưa có căn [thước CE: 147.268 mã ở 14 dự án, bảng phủ ca §2]
+- Trục kết quả nhóm so: đạt | dưới ngưỡng | thiếu mẫu | hai nguồn lệch [thước CE: mọi nhánh của luật chấm nhóm]
+- Trục vòng đời phát biểu: ghi lần đầu | chạy lại | S16 có số sau | nhóm tụt ngưỡng | nguồn đổi số | rút [thước CE: cột `retracted_at` và lớp của `field_assertions`]
+
+## Out of scope
+
+- Nạp căn S17 đã thu và bù 22.219 ô ở Grand Park: hàng DA78, cần migration.
+- Thu lại S17: chỉ mở khi đủ bốn điều kiện ở thiết kế §6.
+- Bù cho chín dự án S16 chưa có căn trong danh bạ: chờ LC1, DA12 rồi DA79; hàng này chỉ đếm.
+- Smart City: 19.574 căn vẫn trống vì chưa nguồn nào đang giữ có số.
+- Tạo căn mới, đổi cây toà, ghi tầng, giá hay trạng thái quỹ căn.
+- Ghi nguồn cho từng ô trên màn: màn vẫn hiện danh sách nguồn của cả căn.
+- Đưa thuộc tính căn lên cloud hay cổng Invest.
+
+## Notes
+
+- Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md` và chữ ký Cổng Bằng chứng.
+- S16 thắng về cấu trúc danh bạ (ROADMAP §3 mục 54) và về giá trị thuộc tính.

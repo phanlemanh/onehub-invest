@@ -1,0 +1,86 @@
+schema_version: 1
+feature_slug: chuan-hoa-thuoc-tinh-can
+# thuan.sh: node --test thuần, không DB. db.sh: cụm PostGIS dùng một lần từ migration (db-thu.sh --chay-trong). may-thu.sh: bản chép DB
+# máy thu của riêng lượt, xoá khi xong. Không eval nào chạm DB dùng chung hay in mã căn, tên nguồn thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-1
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/tests/thuoc-tinh-can-chuan.test.mjs]
+    expected: "Bảng ca viết trước: XQ-102 và XQ1-02 hai khoá; ĐX1-102 và ĐX11-02 hai khoá; Đ và D một khoá; dấu chấm, gạch, khoảng trắng cùng vị trí một khoá; 12A, 8A giữ chữ; hai mã S16 cùng khoá thì cả hai không được bù và số đếm là 2; mã trùng ở hai nút dự án không ghép. Chiều đỏ: tiêm khoá bỏ hết dấu phân cách thì ca XQ đỏ với thông điệp «khoá gộp nhầm»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-2
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/tests/thuoc-tinh-can-chuan.test.mjs]
+    expected: "Ma trận nguồn (S10, S08) × nhà (cao, thấp, không rõ) × cột diện tích, giá trị mong đợi viết tay từ bảng phủ ca §1; cao thấp theo thứ tự S16, S08, loại S10 kể cả khi ba bên mâu thuẫn; dòng S10 đổi block_type 177 sang 178 cho kết quả y nguyên; 0, âm, trống không phát biểu; S08 cao tầng chỉ có land_area không ra living_area. Chiều đỏ: tiêm luật đọc theo tên cột thì ca S10 thấp tầng đỏ «sàn vào sai trường»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/thuan.sh DA77-AC-3
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/tests/thuoc-tinh-can-chuan.test.mjs]
+    expected: "Tám hướng ở dạng tắt (S10) và dạng đủ (S08), căn hai hướng ra hai mã, chữ lạ ra lý do; mười nhãn loại S10 đúng mã ở thiết kế §2.4, nhãn trống và nhãn lạ ra lý do; phòng ngủ, WC 0 không phát biểu; mã trùng khác đất nhưng cùng hướng thì mất đất, còn hướng. Chiều đỏ: đổi một cặp hướng trong bảng thì ca đó đỏ nêu tên hướng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-4
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
+    expected: "Dữ liệu cấy có nhóm 27/30 (đạt), 26/30 (dưới), 29/29 (thiếu mẫu), và nhóm 29 căn so S16 lệch gần hết trong khi S10 với S08 trùng nhau (vẫn là thiếu mẫu, đếm ở dòng trùng hai nguồn, 0 ô bù); cặp diện tích lệch đúng 0,5 m² là khớp, 0,51 m² là lệch; phán in ra đúng bốn nhánh; số bù và số chờ căn bằng số cấy; băm field_assertions trước và sau bằng nhau; đầu ra không chứa mã căn, tên snapshot hay tên nguồn đã cấy. Chiều đỏ: cấy một căn lệch thêm vào nhóm 27/30 thì phán thành dưới ngưỡng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-5
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
+    expected: "Sau --ghi: chỉ căn S16 trống ở nhóm đạt có phát biểu mới; nhóm dưới ngưỡng, thiếu mẫu, hai nguồn lệch, mã trùng lệch, căn chưa có trong danh bạ đều 0 dòng; mọi dòng mới observed, e1_rule, rule_id đúng nguồn, evidence đủ khoá; S10 85,2 và S08 85,4 cùng đạt ra đúng một dòng của nguồn có tỉ lệ cao hơn, tỉ lệ bằng nhau thì S08; 85,2 và 86 thì 0 dòng; lượt hai thêm 0 rút 0; DB tên oneinvest thiếu --db-that thoát 2 trước khi ghi. Chiều đỏ: hạ ngưỡng về 0 bằng tham số của test thì nhóm dưới ngưỡng có dòng và ca đỏ «ghi từ nhóm chưa đạt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-6
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
+    expected: "S16 ghi qua lệnh DA40 thật, một lần với giờ thu trước S10 và một lần sau: view trả S16 cả hai lần; --ghi kế rút dòng thừa có lý do; nhóm tụt ngưỡng và giá trị nguồn đổi đều rút dòng cũ; --rut S10 rút hết ttc-s10, giữ ttc-s08; rút cả hai thì băm view bằng băm trước khi ghi; băm dòng S16 không đổi suốt ca. Chiều đỏ: ghi S10 ở lớp fact bằng tham số của test thì ca «S16 thắng khi thu trước» đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/app.sh DA77-AC-7
+    paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/tests/thuoc-tinh-can.test.tsx]
+    expected: "Trên DB của riêng lượt, dòng S10 ghi bằng lệnh thật với giờ thu sau S16: căn trả nguon gồm S10 và S16; lanThu của ô phủ vẫn là giờ S16; dự án không có dòng S10, S08 trả kết quả y như bản chưa sửa; các ca DA40, DA67 sẵn có xanh. Chiều đỏ: bỏ điều kiện lọc mốc thì lanThu là giờ S10 và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh
+    paths: [pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, db/migrations/**]
+    expected: "Diff so với merge-base với origin/main không chạm sync-cloud.mjs, push-ops-facts.mjs, db/migrations; field_assertions và v_unit_thuoc_tinh không có trong danh sách đẩy của sync-cloud (đọc hằng thật). Chiều đỏ: chạy cùng phép kiểm trên cây tạm có field_assertions trong danh sách đẩy thì thoát 1 nêu tên bảng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 30
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.sh
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu*]
+    expected: "Trên bản chép DB máy thu: đối chiếu, --ghi, --ghi lần hai, --rut cả hai nguồn. Số căn bù mỗi trường bằng câu SQL viết riêng của probe (không gọi thư viện của hàng); bảng trần đủ bảy trường, 105% của sàn 85, đất 89, hướng 325, loại 174, phòng ngủ 527, tim tường 0, WC 0; trường không có trần thì đỏ; tổng dưới 900 thì đỏ «dưới sàn» nêu dự án; băm tập (căn, trường, giá trị view) của mọi ô S16 có số không đổi, in cỡ tập và số căn có một phần số S16; lần hai thêm 0 rút 0; sau --rut băm view bằng trước; in bảng số gộp theo dự án × trường × nguồn và số chờ căn. Chiều đỏ: đổi một diện tích trong bản chép sau khi ghi thì phép so với SQL riêng đỏ nêu trường; chèn một dòng S10 lớp fact, giờ thu mới hơn, vào ô S16 đã có số của căn có một phần số thì băm đổi và đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/tai-lieu.sh
+    paths: [docs/architecture/quy-uoc-thuoc-tinh-can.md, pipeline/mappings.yaml, _acceptance/chuan-hoa-thuoc-tinh-can/ap.md]
+    expected: "node pipeline/vocab.mjs --check thoát 0; mappings.yaml mục S08 khai construction_area và land_area theo cao thấp tầng, có mục S10; bảng nghĩa cột trong tài liệu quy ước khớp hằng của thư viện (probe so từng ô); tài liệu có đủ bốn điều kiện mở S17 với ngưỡng số; ap.md có đủ năm mục không trống. Chiều đỏ: đổi một ô bảng trong bản tạm của tài liệu thì probe thoát 1 nêu ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

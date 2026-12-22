@@ -10655,6 +10655,60 @@
         "pipeline/scripts/weekly-collect.sh"
       ],
       "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-21. Triển khai cần dựng lại collector/dist ở checkout chính và lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
+    },
+    {
+      "ma": "DA77",
+      "slug": "chuan-hoa-thuoc-tinh-can",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA77"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "DA40"
+      ],
+      "cau_giao": "Thuộc tính căn của S16, S10, S08, S17 theo một quy ước chung so được với nhau, và số S10, S08 đã thu bù vào ô S16 đang trống của căn có trong danh bạ",
+      "bat_khi": "Lệnh đối chiếu in độ khớp từng nguồn ở từng dự án; trên trang dự án của Danh bạ máy thu, khoảng 1.200 ô thuộc tính đang trống có số (sàn 85, đất 89, hướng 325, loại nhà 174, phòng ngủ 527), số của S16 không đổi",
+      "vi_sao": "Mạnh 22/12: gom lại, làm chuẩn hoá dữ liệu trước khi thu lại S17. Cùng một cột mang nghĩa khác nhau ở nhà cao tầng và thấp tầng nên hôm nay chưa bù chéo được.",
+      "vung": [
+        "pipeline/lib/thuoc-tinh-can-chuan.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs",
+        "pipeline/tests/thuoc-tinh-can-*",
+        "pipeline/mappings.yaml",
+        "app/src/lib/ops/thuoc-tinh-can.ts",
+        "app/tests/thuoc-tinh-can.test.tsx",
+        "docs/architecture/quy-uoc-thuoc-tinh-can.md"
+      ]
+    },
+    {
+      "ma": "DA78",
+      "slug": "nap-thuoc-tinh-can-s17",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA78"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "DA77"
+      ],
+      "cau_giao": "Căn S17 đã thu có bảng nạp và đi qua quy ước DA77, bù phòng tắm và hướng còn trống của căn Grand Park, và lệnh đối chiếu đo được S17",
+      "bat_khi": "Số căn S17 trong bảng nạp bằng số trong snapshot đã thu; ở Grand Park tối đa 19.840 ô WC và 2.378 ô hướng đang trống có số, hướng mang nhãn suy ra",
+      "vi_sao": "Là chỗ bù lớn nhất cho căn đang có trong danh bạ, và là điều kiện 1, 2 để mở lại thu S17 (thiết kế DA77 §6).",
+      "vung": [
+        "db/migrations",
+        "pipeline/import-s17*",
+        "pipeline/lib/s17*",
+        "pipeline/lib/thuoc-tinh-can-chuan.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs",
+        "collector/docs/DATA-CONTRACT.md"
+      ],
+      "ghi_chu": "Đề xuất từ S1 của DA77: nhận phần căn của DA58, DA58 giữ phần thửa đất. Số migration xin giám sát khi mở. Mục S17 trong DATA-CONTRACT do làn thu đề xuất."
     }
   ],
   "chan_troi": [
@@ -12791,6 +12845,17 @@
         "DA10"
       ],
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
+    },
+    {
+      "ma": "DA79",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "cau_giao": "Chín dự án S16 chưa nối vào danh bạ được nối, và lệnh DA77 chạy lại để bù thuộc tính từ S10, S08",
+      "ly_do": "Chín dự án này gần như toàn nhà thấp tầng; nối trước khi có luật nhà-toà sẽ đúc toà cỡ khu",
+      "phu": [
+        "DA79"
+      ],
+      "mo_lai_khi": "DA12 (thap-tang-moi-nha-mot-toa) đã giao và áp lên DB máy thu",
+      "ghi_chu": "Đo 22/12: 2.453 ô ở nhóm đạt ngưỡng 90% so với S16, 8.385 ô chỉ có S10 trùng S08 (cần Mạnh quyết có nhận không), 33.408 mã căn (bảng phủ ca DA77 §2)."
     }
   ],
   "da_bac": [
