@@ -51,3 +51,43 @@ wall: 8981s
 - **claude-opus-5-6**: 3 agent · 24 calls · out 41,945 · in 48 · cache_read 2,907,593 · cache_create 595,734
 - **claude-sonnet-5-6**: 7 agent · 23 calls · out 38,213 · in 46 · cache_read 973,795 · cache_create 461,192
 
+wf_1fa66f68-63b — S4 round 2: 26 agent
+label                                        model              calls       out        in  cache_read     s
+review:bugs                                  claude-opus-5-6       10    15,953        20   1,491,110   146
+review:conventions                           claude-opus-5-6       11    15,423        22   1,633,406   256
+review:measurement                           claude-opus-5-6        6    14,440        12     697,952   115
+synthesize:report                            claude-sonnet-5-6      4    12,809         8     242,212    70
+machine:node scripts/suite-neu-doi.mjs pipel claude-haiku-5-5      11    11,924        22     552,922   958
+baseline:diffBase                            claude-sonnet-5-6      3     8,632         6     115,771    59
+triage                                       claude-sonnet-5-6      2     5,190         4      49,330    29
+machine:node scripts/suite-neu-doi.mjs app_u claude-haiku-5-5       8     4,791        16     313,184  1085
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       4     4,335         8     151,906   179
+machine:node scripts/suite-neu-doi.mjs pipel claude-haiku-5-5       5     3,789        10     155,098   798
+machine:node scripts/suite-neu-doi.mjs pipel claude-haiku-5-5       2     3,011         4      46,859   254
+machine:node scripts/suite-neu-doi.mjs porta claude-haiku-5-5       2     2,117         4      46,860    13
+machine:node scripts/suite-neu-doi.mjs app - claude-haiku-5-5       2     1,609         4      46,862    30
+machine:node scripts/suite-neu-doi.mjs ui_li claude-haiku-5-5       2     1,462         4      46,864    12
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2     1,369         4      46,862    22
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2     1,349         4      46,862    23
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2     1,214         4      46,862    23
+machine:node scripts/suite-neu-doi.mjs agent claude-haiku-5-5       2     1,186         4       7,072   381
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2     1,106         4      46,789    18
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2       910         4      46,790     7
+machine:cd app && bash ../db/db-thu.sh onein claude-haiku-5-5       2       857         4      46,899    71
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2       855         4      46,795     6
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2       847         4      46,795     7
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2       806         4      46,795     6
+machine:bash _acceptance/chuan-hoa-thuoc-tin claude-haiku-5-5       2       721         4      46,862    22
+capture:provenance                           claude-sonnet-5-6      2       524         4      41,987     5
+— wall 4018s theo vai trò —
+  review         3 agent · out    45,816 · wall   256s · 13:48:09 → 13:52:25
+  machine       19 agent · out    44,258 · wall  3914s · 13:48:09 → 14:53:23
+  baseline       1 agent · out     8,632 · wall    59s · 13:48:09 → 13:49:08
+  triage         1 agent · out     5,190 · wall    29s · 14:53:23 → 14:53:52
+  capture        1 agent · out       524 · wall     5s · 14:53:52 → 14:53:57
+  synthesize     1 agent · out    12,809 · wall    70s · 14:53:57 → 14:55:07
+— tổng theo model —
+  claude-opus-5-6: 3 agent · 27 calls · out 45,816 · in 54 · cache_read 3,822,468 · cache_create 701,462
+  claude-sonnet-5-6: 4 agent · 11 calls · out 27,155 · in 22 · cache_read 449,300 · cache_create 273,453
+  claude-haiku-5-5: 19 agent · 58 calls · out 44,258 · in 116 · cache_read 1,835,938 · cache_create 1,012,721
+  TỔNG: 26 agent · 96 calls · out 117,229 · in 192 · cache_read 6,107,706
