@@ -1,5 +1,5 @@
 {
- "feature_plain": "Bộ test dài nhất của kho (34 ca chạy trên bản chép dữ liệu thật) chạy ba phần cùng lúc trên máy M5, nên mỗi lượt chấm bớt chờ khoảng một giờ. Đo thử một lượt: 38,3 phút thay vì 96 phút, đủ 37 dòng đạt, không ca nào bị bỏ qua.",
+ "feature_plain": "Bộ test dài nhất của kho nay chạy tối đa ba phần cùng lúc trên máy M5, và tự bớt phần khi các khe chấm khác đang mở nhiều bản dữ liệu của bộ này. Khe khác mở 0 hoặc 1 bản: ba phần, gần 40 phút (đo thật). Mở 2 bản: hai phần, 56 phút (đo thật). Từ 3 bản: một phần, khoảng 96 phút như trước.",
  "will_do": [
   {
    "id": "AC-1",
@@ -52,7 +52,7 @@
    "p": "Sẽ KHÔNG dùng lại kết quả lượt trước (HT71, Mạnh đã cho dừng 21/12)."
   }
  ],
- "scope_plain": "Giới hạn của số đo: mới một lượt; đo bằng cách chia cứng ba danh sách, chưa phải mã thật; lượt hai phần chỉ là ước, chưa đo; chưa biết lượt của khe khác chậm đi bao nhiêu; mỗi ca chậm thêm khoảng 11%, riêng ca suy loại tin 21%, còn cách ngưỡng cũ 289 giây.",
+ "scope_plain": "Không làm nhanh từng ca; không chia phần trên Mac mini (vẫn khoảng 117 phút); không chia các bộ test khác; không dùng lại kết quả lượt trước (cách của HT71, đã dừng).",
  "coverage_plain": [
   {
    "i": 0,
