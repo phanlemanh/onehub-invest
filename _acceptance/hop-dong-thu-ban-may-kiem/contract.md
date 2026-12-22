@@ -36,7 +36,7 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
   S09, S10, S16) cùng trọn kho riêng của kênh số người bán S06, Then mọi bản ĐẠT; ít nhất bảy nguồn đạt trên bản có bản ghi thật, nguồn
   nào chưa có bản như vậy thì in rõ.
 - AC-3: Given mọi bản thu của các nguồn ấy trong kho, When kiểm trọn kho, Then mọi bản ĐẠT, kể cả 35 bản tải bù ảnh S03 ngày 25/11; ngoại
-  lệ duy nhất là bảy bản BỎ QUA nằm trong khoảng đã khai kèm lý do; mọi trường nội dung có ở mọi bản ghi thật đều được bảng khai.
+  lệ duy nhất là mười hai bản BỎ QUA nằm trong khoảng đã khai kèm lý do; mọi trường nội dung có ở mọi bản ghi thật đều được bảng khai.
 - AC-4: Given bản thu giả lành của từng nguồn × phiên bản × loại bản ghi, When cấy một lỗi khuôn chung (thiếu hay sai kiểu trường của
   manifest, tệp, bản ghi; `schemaVersion` lạ; băm, số byte, số bản ghi, tên bản lệch; bản ghi null; tệp không phải mảng), Then lệnh từ
   chối và gọi đúng tên trường; bản lành, bản 0 bản ghi và bản có `error` vẫn ĐẠT.
@@ -85,5 +85,8 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
 - Khuôn siết theo dữ liệu đã gặp: nguồn bỏ một trường xưa nay luôn có thì lệnh báo HỎNG. Đó là chủ ý; chưa lượt chạy nào gọi lệnh nên chưa
   chặn gì.
 - Mọi bằng chứng in ra đều che tên thư mục nguồn, vì kho git công khai.
+- Sửa 22/12 chiều, Mạnh đồng ý («Sửa thành 12»): AC-3 ghi bảy bản, số đúng là mười hai (S02 bốn, S03 tám, đều ngày 18–19/10). Số cũ đo
+  bằng bảng tên chép tay thiếu một tên thư mục đời đầu của S03. Cùng lý do, hai số ở Coverage đọc lại là: S03 v1 3.030 bản; bốn tên thư
+  mục chưa có trong sổ nguồn, không phải chín.
 - Triển khai chỉ là gộp vào `main`: không DB, không dịch vụ, không lịch. Lùi: hoàn lại commit gộp.
 - ZC34 (bộ thu S01 đọc giá đặt phòng) ghi phiên bản 17; bảng đã khai sẵn nên hàng nào gộp trước cũng được.

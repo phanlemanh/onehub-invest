@@ -89,7 +89,7 @@ if (AC === "BT3-AC-3") {
   else {
     const { "ngoài bảng": ngoai, ...trong } = q.nhom; const cong = (k) => Object.values(trong).reduce((a, e) => a + e[k], 0);
     for (const [k, e] of Object.entries(trong).sort()) console.log(`  ${k}: ${e.ban} bản, ${e.item} bản ghi — ĐẠT ${e.dat}, BỎ QUA ${e["bo-qua"]}, HỎNG ${e.hong}`);
-    doi(cong("ban") > 60000 && cong("hong") === 0 && cong("bo-qua") <= 7, `trọn kho, nguồn trong bảng: ${cong("ban")} bản, ĐẠT ${cong("dat")}, BỎ QUA ${cong("bo-qua")}, HỎNG ${cong("hong")}`);
+    doi(cong("ban") > 60000 && cong("hong") === 0 && cong("bo-qua") === 12, `trọn kho, nguồn trong bảng: ${cong("ban")} bản, ĐẠT ${cong("dat")}, BỎ QUA ${cong("bo-qua")}, HỎNG ${cong("hong")}`);
     doi(ngoai?.hong === 0 && ngoai.dat === 0, `ngoài bảng: ${ngoai?.ban} bản cũ, BỎ QUA hết`);
     doi(trong["S03 v6 tải bù ảnh"]?.dat === 35, `S03 tải bù ảnh 25/11: ${trong["S03 v6 tải bù ảnh"]?.dat} trên 35 bản ĐẠT`);
     doi(q.thua.length === 0, `trường payload có ở mọi bản ghi thật mà bảng không khai: ${q.thua.length} loại bản ghi${q.thua.length ? ` — ${q.thua.map(([k, c]) => `${k}: ${c.slice(0, 5)}`).join("; ")}` : ""}`);
