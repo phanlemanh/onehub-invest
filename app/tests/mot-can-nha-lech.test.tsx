@@ -182,9 +182,11 @@ test("DO4-AC-1 lượt thật: chỉ số có nhãn trên màn bằng dòng do2-
   const roi = await luotThat({ soat: true, dotBien: "roi-o-lat" })
   const mong = mongTu(roi.dong)
   assert.ok(mong.size >= 1, "bản phá phải ghi ít nhất một dòng lệch")
-  assert.ok([...mong.values()].every(([t]) => t === LAT_LECH))
+  // Bản phá rơi một ô: nguồn có tin thì tổng lát lệch, nguồn chỉ có ô «Chưa gắn» thì mất chính ô ấy — cả hai tên đều phải có chữ.
+  assert.ok([...mong.values()].every(([t]) => Object.values(TEN_SOAT).includes(t)), "dòng lệch mang mã chưa có chữ")
+  assert.ok([...mong.values()].some(([t]) => t === LAT_LECH), "không dòng nào lệch tổng lát")
   kiemTong(ve(roi.m), mong)
-  console.log(`DO4-AC-1 lượt thật: ${mong.size} dòng lệch (${[...mong.keys()].join(", ")}) → đúng ${[...mong.keys()].flatMap((k) => CHO_TONG[k]).length} nhãn`)
+  console.log(`DO4-AC-1 lượt thật: ${mong.size} dòng lệch (${[...mong].map(([k, [t]]) => `${k}: ${t}`).join(", ")}) → đúng ${[...mong.keys()].flatMap((k) => CHO_TONG[k]).length} nhãn`)
 })
 
 test("DO4-AC-1 từng dòng: một dòng lệch thì chỉ chỉ số ấy có nhãn, 8/8; bốn bản phá đều đỏ", async () => {
