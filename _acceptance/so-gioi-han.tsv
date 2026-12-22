@@ -1,1 +1,2 @@
 id	slug	sev	class	status	closed_by	dup_of	note	due	item_key
+so-luot-chay-s06#may-1	so-luot-chay-s06	medium	khac	song			Plist của job mới nằm ngoài pipeline/cron nên màn job trên Ops sẽ không bao giờ thấy lịch com.oneinvest.so-luot-chay [máy sinh từ review-findings.md]		Plist của job mới nằm ngoài pipeline/cron nên màn job trên Ops sẽ không bao giờ thấy lịch com.oneinvest.so-luot-chay @ pipeline/so-luot-chay/com.oneinvest.so-luot-chay.plist
