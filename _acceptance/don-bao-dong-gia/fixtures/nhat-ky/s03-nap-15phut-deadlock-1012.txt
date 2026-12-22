@@ -1,0 +1,23 @@
+JOB STEP [s03-import-daily] bước truoc-lan-claude mã 0 giây 3 nhanh 1
+JOB STEP [s03-import-daily] bước transform-s03 mã 0 giây 273 nhanh 1
+JOB STEP [s03-import-daily] bước phuong-tu-du-an mã 0 giây 4 nhanh 1
+JOB STEP [s03-import-daily] bước transform-media mã 0 giây 4 nhanh 1
+JOB STEP [s03-import-daily] bước refresh-bait-gap mã 0 giây 22 nhanh 1
+JOB STEP [s03-import-daily] bước xep-hang-gia mã 0 giây 21 nhanh 1
+lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)
+JOB STEP [s03-import-daily] bước truoc-lan-claude mã 0 giây 2 nhanh 1
+deadlock detected
+JOB STEP [s03-import-daily] bước transform-s03 mã 1 giây 129 nhanh 1
+JOB FAIL [s03-import-daily] bước transform-s03 mã 1
+JOB STEP [s03-import-daily] bước phuong-tu-du-an mã 0 giây 3 nhanh 1
+JOB STEP [s03-import-daily] bước transform-media mã 0 giây 4 nhanh 1
+JOB STEP [s03-import-daily] bước refresh-bait-gap mã 0 giây 20 nhanh 1
+JOB STEP [s03-import-daily] bước xep-hang-gia mã 0 giây 19 nhanh 1
+lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)
+JOB STEP [s03-import-daily] bước truoc-lan-claude mã 0 giây 2 nhanh 1
+JOB STEP [s03-import-daily] bước transform-s03 mã 0 giây 237 nhanh 1
+JOB STEP [s03-import-daily] bước phuong-tu-du-an mã 0 giây 4 nhanh 1
+JOB STEP [s03-import-daily] bước transform-media mã 0 giây 4 nhanh 1
+JOB STEP [s03-import-daily] bước refresh-bait-gap mã 0 giây 18 nhanh 1
+JOB STEP [s03-import-daily] bước xep-hang-gia mã 0 giây 19 nhanh 1
+lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)
