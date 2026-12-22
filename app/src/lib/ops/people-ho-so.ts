@@ -5,9 +5,12 @@ import type { ChoroplethArea } from "@/components/finder/choropleth-map"
 
 import { pool } from "../db"
 import { CONTACT_RULE, type RegistryEventKind } from "../vocab.generated"
+import { bangBiDanh, bangTin, coSuKienDanhBa, docNguon, duAnCuaTin, tinNghi, tinSong, type NguonTin } from "./people-nguon"
 
 /**
- * Hồ sơ 360 một người (NG2 `ho-so-360-nguoi`) — mọi câu đọc của /ops/people/[partyKey]. Chỉ SELECT, chỉ ở máy thu.
+ * Hồ sơ 360 một người (NG2 `ho-so-360-nguoi`) — mọi câu đọc của /ops/people/[partyKey]. Chỉ SELECT. Chạy ở máy thu và trên
+ * cloud (NG5): bảng tin, vị từ tin sống và quan hệ dự án lấy theo nguồn (`people-nguon.ts`); sự kiện gộp/tách (`registry_events`)
+ * và tin đã nghỉ chỉ ở máy thu — trên cloud dữ liệu trả về mang cờ `chiMayThu` thay vì số rỗng.
  * Đọc theo chuỗi gộp như NG1 (`pipeline/sql/430_party_activity_stats.sql`): tập khoá của người K = K cùng mọi khoá đã gộp
  * mà `merged_into` (mọi bậc) dẫn về K. Số tổng hợp đọc nguyên văn hai bảng NG1, không tính lại (luật 10); danh sách tin và
  * phân rã phường, dự án, loại nhà đọc thẳng trên tin của MỘT người (Hỏi-4, GS phán 05/12).
@@ -56,12 +59,12 @@ const CHUOI = `chuoi (k) AS (
   SELECT p.party_key FROM parties p JOIN chuoi c ON p.merged_into = c.k WHERE p.status = 'merged'
 )`
 
-/** Bản ghi tin của người: vai sống của tập khoá, nối khoá tin theo khuôn của NG1; tin nghỉ vẫn có (lọc ở câu dùng). */
-const TIN_CUA = `tin_cua AS (
+/** Bản ghi tin của người: vai sống của tập khoá, nối khoá tin theo khuôn của NG1; tin nghỉ vẫn có ở máy thu (lọc ở câu dùng). */
+const tinCua = (n: NguonTin) => `tin_cua AS (
   SELECT DISTINCT o.offer_id
     FROM party_roles r
     JOIN chuoi c ON c.k = r.party_key
-    JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
+    JOIN ${bangTin(n)} o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
    WHERE r.role = 'nguoi_dang' AND r.retracted_at IS NULL
 )`
 
@@ -197,8 +200,8 @@ function ngay(v: Date | string): string {
 // ---- Thẻ liên hệ ----
 
 export type SoLienHe = { value: string; canCu: string }
-/** `soTinSong`: số khoá tin của vai sống trong chuỗi (thước của nhãn môi giới). */
-export type LienHe = { ten: string[]; so: SoLienHe[]; taiKhoan: string[]; soTinSong: number }
+/** `soTinSong`: số khoá tin của vai sống trong chuỗi (thước của nhãn môi giới). Tên NULL = bí danh tên đã che trên cloud. */
+export type LienHe = { ten: (string | null)[]; so: SoLienHe[]; taiKhoan: string[]; soTinSong: number }
 
 // Khoá là mã luật liên lạc của sổ từ vựng (contact_rule); nhãn ngắn riêng cho thẻ liên hệ, nên không dùng LABELS_VI.
 const CAN_CU: Record<string, string> = {
@@ -218,10 +221,11 @@ export function nhanCanCu(rule: string): string {
  * Giá trị thô — bên dựng áp quyền xem (`hienBiDanh`, `telHref`).
  */
 export async function docLienHe(key: string, q: Q = pool): Promise<LienHe> {
+  const BD = bangBiDanh(await docNguon(q))
   const [bd, lh, dem] = await Promise.all([
-    q.query<{ kind: string; value: string }>(
+    q.query<{ kind: string; value: string | null }>(
       `WITH RECURSIVE ${CHUOI}
-       SELECT a.kind, a.value FROM registry_aliases a JOIN chuoi c ON c.k = a.object_key
+       SELECT a.kind, a.value FROM ${BD} a JOIN chuoi c ON c.k = a.object_key
         WHERE a.retired_at IS NULL ORDER BY a.first_seen DESC, a.id DESC`,
       [key],
     ),
@@ -248,11 +252,11 @@ export async function docLienHe(key: string, q: Q = pool): Promise<LienHe> {
   const ten = [...new Set(bd.rows.filter((a) => a.kind === "ten").map((a) => a.value))]
   const soMap = new Map<string, string>()
   for (const c of lh) if (c.kind === "sdt" && !soMap.has(c.value)) soMap.set(c.value, nhanCanCu(c.rule_id))
-  for (const a of bd.rows) if (a.kind === "sdt" && !soMap.has(a.value)) soMap.set(a.value, CAN_CU_DANH_BA)
+  for (const a of bd.rows) if (a.kind === "sdt" && a.value != null && !soMap.has(a.value)) soMap.set(a.value, CAN_CU_DANH_BA)
   const taiKhoan = [
     ...new Set([
       ...lh.filter((c) => c.kind === "chat_profile").map((c) => c.value),
-      ...bd.rows.filter((a) => a.kind === "tai_khoan_nguon").map((a) => a.value),
+      ...bd.rows.flatMap((a) => (a.kind === "tai_khoan_nguon" && a.value != null ? [a.value] : [])),
     ]),
   ]
   return { ten, so: [...soMap].map(([value, canCu]) => ({ value, canCu })), taiKhoan, soTinSong: dem.rows[0]?.n ?? 0 }
@@ -276,21 +280,24 @@ export function loiGiaiDiem(score: number | null, ev: Record<string, unknown> | 
 // Nhánh dự án lọc view offer_project bằng `offer_id = ANY(ARRAY(…))` thay cho JOIN: điều kiện ấy đẩy được xuống trong view (qua
 // UNION ALL và GROUP BY offer_id), JOIN thì view tính trên mọi tin S03/S05 mỗi lần gọi (đo 18/12 trên DB máy thu: người S06
 // 13.183 vai 1.687 ms → 224 ms, cùng kết quả). E14 chặn trung vị 1.000 ms.
-export const SQL_PHAN_RA = `WITH RECURSIVE ${CHUOI}, ${TIN_CUA},
+export const sqlPhanRa = (n: NguonTin) => `WITH RECURSIVE ${CHUOI}, ${tinCua(n)},
 song AS (
-  SELECT o.offer_id, o.area_id, o.property_type FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id
-   WHERE o.retired_at IS NULL
+  SELECT o.offer_id, o.area_id, o.property_type FROM tin_cua t JOIN ${bangTin(n)} o ON o.offer_id = t.offer_id
+   WHERE ${tinSong(n, "o")}
 )
 SELECT 'phuong' AS truc, s.area_id AS khoa, a.name AS ten, count(*)::int AS so
   FROM song s LEFT JOIN areas a ON a.id = s.area_id GROUP BY s.area_id, a.name
 UNION ALL
 SELECT 'du_an', op.project_node_id::text, n.name, count(*)::int
-  FROM offer_project op
+  FROM ${duAnCuaTin(n)} op
   LEFT JOIN asset_nodes n ON n.id = op.project_node_id
  WHERE op.offer_id = ANY (ARRAY(SELECT offer_id FROM song)) AND op.status = 'mot_du_an'
  GROUP BY op.project_node_id, n.name
 UNION ALL
 SELECT 'loai', s.property_type, NULL, count(*)::int FROM song s GROUP BY s.property_type`
+
+/** Câu phân rã ở máy thu (giữ tên cũ cho thước E14 của NG2). */
+export const SQL_PHAN_RA = sqlPhanRa({ cloud: false, coBiDanh: true })
 
 export type PhanRa = {
   phuong: { areaId: string; ten: string; soTin: number }[]
@@ -302,7 +309,7 @@ export type PhanRa = {
 const theoSo = <T extends { soTin: number; ten: string }>(a: T, b: T) => b.soTin - a.soTin || a.ten.localeCompare(b.ten, "vi")
 
 export async function docPhanRa(key: string, q: Q = pool): Promise<PhanRa> {
-  const { rows } = await q.query<{ truc: string; khoa: string | null; ten: string | null; so: number }>(SQL_PHAN_RA, [key])
+  const { rows } = await q.query<{ truc: string; khoa: string | null; ten: string | null; so: number }>(sqlPhanRa(await docNguon(q)), [key])
   const phuong = rows.filter((r) => r.truc === "phuong" && r.khoa != null).map((r) => ({ areaId: r.khoa as string, ten: r.ten ?? (r.khoa as string), soTin: r.so }))
   const duAn = rows.filter((r) => r.truc === "du_an" && r.khoa != null).map((r) => ({ nodeId: r.khoa as string, ten: r.ten ?? (r.khoa as string), soTin: r.so }))
   // Loại nhà NULL và `unknown` gom một dòng «chưa biết» (AC-6).
@@ -373,7 +380,10 @@ export type DanhSachTin = {
   tong: number
   trang: number
   soTrang: number
-  dem: { tatCa: number; dangRao: number; daNghi: number }
+  /** `daNghi` null: cloud không giữ tin đã nghỉ. */
+  dem: { tatCa: number; dangRao: number; daNghi: number | null }
+  /** Lọc «Đã nghỉ» trên cloud: tin nghỉ chỉ ở máy thu, vùng hiện «Chỉ ở máy thu» thay vì bảng rỗng. */
+  chiMayThu: boolean
 }
 
 /** Giá/m² (Hỏi-5) chỉ khi có cả giá và m² dương. */
@@ -383,15 +393,18 @@ export function giaM2(gia: number | null, m2: number | null): number | null {
 
 /** Tin của người theo trạng thái, 50 dòng mỗi trang; không trả khoá tin (AC-4). */
 export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number }, q: Q = pool): Promise<DanhSachTin> {
+  const n = await docNguon(q)
+  const TIN = bangTin(n)
   const { rows: d } = await q.query<{ tat_ca: number; dang_rao: number; da_nghi: number }>(
-    `WITH RECURSIVE ${CHUOI}, ${TIN_CUA}
-     SELECT count(*)::int AS tat_ca, count(*) FILTER (WHERE o.retired_at IS NULL)::int AS dang_rao,
-            count(*) FILTER (WHERE o.retired_at IS NOT NULL)::int AS da_nghi
-       FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id`,
+    `WITH RECURSIVE ${CHUOI}, ${tinCua(n)}
+     SELECT count(*)::int AS tat_ca, count(*) FILTER (WHERE ${tinSong(n, "o")})::int AS dang_rao,
+            count(*) FILTER (WHERE ${tinNghi(n, "o")})::int AS da_nghi
+       FROM tin_cua t JOIN ${TIN} o ON o.offer_id = t.offer_id`,
     [key],
   )
-  const dem = { tatCa: d[0]?.tat_ca ?? 0, dangRao: d[0]?.dang_rao ?? 0, daNghi: d[0]?.da_nghi ?? 0 }
-  const tong = loc.tt === "dang-rao" ? dem.dangRao : loc.tt === "da-nghi" ? dem.daNghi : dem.tatCa
+  const dem = { tatCa: d[0]?.tat_ca ?? 0, dangRao: d[0]?.dang_rao ?? 0, daNghi: n.cloud ? null : (d[0]?.da_nghi ?? 0) }
+  if (n.cloud && loc.tt === "da-nghi") return { dem, tong: 0, trang: 1, soTrang: 1, rows: [], chiMayThu: true }
+  const tong = loc.tt === "dang-rao" ? dem.dangRao : loc.tt === "da-nghi" ? (dem.daNghi ?? 0) : dem.tatCa
   const soTrang = Math.max(1, Math.ceil(tong / TIN_MOI_TRANG))
   const trang = loc.trang > soTrang ? 1 : loc.trang
   const { rows } = await q.query<{
@@ -400,21 +413,21 @@ export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number
   }>(
     // Dự án lọc view offer_project theo đúng 50 mã tin của trang (`= ANY`, đẩy được xuống trong view); gọi view mỗi dòng thì
     // view tính lại trên mọi tin S03/S05 (đo 18/12: người S06 lớn nhất 1.213 ms).
-    `WITH RECURSIVE ${CHUOI}, ${TIN_CUA},
+    `WITH RECURSIVE ${CHUOI}, ${tinCua(n)},
      trang AS (
-       SELECT o.offer_id, o.retired_at IS NULL AS song, o.kind, lk.label_vi AS kind_label, o.property_type, lp.label_vi AS property_label,
+       SELECT o.offer_id, ${tinSong(n, "o")} AS song, o.kind, lk.label_vi AS kind_label, o.property_type, lp.label_vi AS property_label,
               o.price_vnd, o.area_m2, a.name AS phuong, o.first_seen, o.last_seen
-         FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id
+         FROM tin_cua t JOIN ${TIN} o ON o.offer_id = t.offer_id
          LEFT JOIN areas a ON a.id = o.area_id
          LEFT JOIN ref_lookup lk ON lk.lookup_name = 'kind' AND lk.lookup_value = o.kind
          LEFT JOIN ref_lookup lp ON lp.lookup_name = 'property_type' AND lp.lookup_value = o.property_type
-        WHERE $2::text = 'tat-ca' OR (($2::text = 'dang-rao') = (o.retired_at IS NULL))
+        WHERE $2::text = 'tat-ca' OR (($2::text = 'dang-rao') = (${tinSong(n, "o")}))
         ORDER BY o.last_seen DESC, o.offer_id
         LIMIT $3 OFFSET $4
      ),
      du_an AS (
        SELECT DISTINCT ON (op.offer_id) op.offer_id, n.name
-         FROM offer_project op JOIN asset_nodes n ON n.id = op.project_node_id
+         FROM ${duAnCuaTin(n)} op JOIN asset_nodes n ON n.id = op.project_node_id
         WHERE op.offer_id = ANY (ARRAY(SELECT offer_id FROM trang)) AND op.status = 'mot_du_an'
         ORDER BY op.offer_id, n.name
      )
@@ -427,6 +440,7 @@ export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number
     tong,
     trang,
     soTrang,
+    chiMayThu: false,
     rows: rows.map((r) => {
       const gia = so(r.price_vnd)
       const m2 = so(r.area_m2)
@@ -455,27 +469,33 @@ export async function docTin(key: string, loc: { tt: TrangThaiLoc; trang: number
 export type LoaiSuKien = "tin-dau" | RegistryEventKind | "bi-danh-moi" | "bi-danh-nghi"
 export type SuKien = { at: string; loai: LoaiSuKien; chu: string }
 
+/** `chiMayThu`: DB không có `registry_events` (cloud) — sự kiện gộp, tách, nghỉ của danh bạ chỉ xem được ở máy thu. */
+export type LichSu = { suKien: SuKien[]; chiMayThu: boolean }
+
 /** Dòng sự kiện: tin đầu tiên, gộp/tách/nghỉ của danh bạ, bí danh mới hay nghỉ — mới nhất trước. */
-export async function docLichSu(key: string, ng1: Ng1 | null, q: Q = pool): Promise<SuKien[]> {
+export async function docLichSu(key: string, ng1: Ng1 | null, q: Q = pool): Promise<LichSu> {
+  const [n, coSuKien] = await Promise.all([docNguon(q), coSuKienDanhBa(q)])
   const [ev, bd, dau] = await Promise.all([
-    q.query<{ kind: string; label: string | null; object_key: string; related_keys: string[] | null; at: Date }>(
-      `WITH RECURSIVE ${CHUOI}
-       SELECT e.kind, l.label_vi AS label, e.object_key, e.related_keys, e.at FROM registry_events e
-         LEFT JOIN ref_lookup l ON l.lookup_name = 'registry_event_kind' AND l.lookup_value = e.kind
-        WHERE e.object_key IN (SELECT k FROM chuoi) OR e.related_keys && ARRAY(SELECT k FROM chuoi)`,
-      [key],
-    ),
+    coSuKien
+      ? q.query<{ kind: string; label: string | null; object_key: string; related_keys: string[] | null; at: Date }>(
+          `WITH RECURSIVE ${CHUOI}
+           SELECT e.kind, l.label_vi AS label, e.object_key, e.related_keys, e.at FROM registry_events e
+             LEFT JOIN ref_lookup l ON l.lookup_name = 'registry_event_kind' AND l.lookup_value = e.kind
+            WHERE e.object_key IN (SELECT k FROM chuoi) OR e.related_keys && ARRAY(SELECT k FROM chuoi)`,
+          [key],
+        )
+      : Promise.resolve({ rows: [] as { kind: string; label: string | null; object_key: string; related_keys: string[] | null; at: Date }[] }),
     q.query<{ label: string | null; kind: string; first_seen: Date; retired_at: Date | null }>(
       `WITH RECURSIVE ${CHUOI}
-       SELECT l.label_vi AS label, a.kind, a.first_seen, a.retired_at FROM registry_aliases a JOIN chuoi c ON c.k = a.object_key
+       SELECT l.label_vi AS label, a.kind, a.first_seen, a.retired_at FROM ${bangBiDanh(n)} a JOIN chuoi c ON c.k = a.object_key
          LEFT JOIN ref_lookup l ON l.lookup_name = 'alias_kind' AND l.lookup_value = a.kind`,
       [key],
     ),
     ng1?.firstSeen
       ? Promise.resolve({ rows: [{ dau: new Date(ng1.firstSeen) }] })
       : q.query<{ dau: Date | null }>(
-          `WITH RECURSIVE ${CHUOI}, ${TIN_CUA}
-           SELECT min(o.first_seen) AS dau FROM tin_cua t JOIN sale_offer_records o ON o.offer_id = t.offer_id`,
+          `WITH RECURSIVE ${CHUOI}, ${tinCua(n)}
+           SELECT min(o.first_seen) AS dau FROM tin_cua t JOIN ${bangTin(n)} o ON o.offer_id = t.offer_id`,
           [key],
         ),
   ])
@@ -495,7 +515,7 @@ export async function docLichSu(key: string, ng1: Ng1 | null, q: Q = pool): Prom
     ds.push({ at: a.first_seen.toISOString(), loai: "bi-danh-moi", chu: `Bí danh mới: ${ten}` })
     if (a.retired_at) ds.push({ at: a.retired_at.toISOString(), loai: "bi-danh-nghi", chu: `Bí danh nghỉ: ${ten}` })
   }
-  return ds.sort((x, y) => y.at.localeCompare(x.at))
+  return { suKien: ds.sort((x, y) => y.at.localeCompare(x.at)), chiMayThu: !coSuKien }
 }
 
 // ---- Chân dung ----
@@ -517,18 +537,20 @@ export function cauGoiY(c: { ban: number | null; thue: number | null; loaiNhieuN
 
 // ---- Bằng chứng ----
 
-export type BiDanhHoSo = { kind: string; label: string; value: string; source: string; firstSeen: string; retired: boolean; gopTu: string | null }
+export type BiDanhHoSo = { kind: string; label: string; value: string | null; source: string; firstSeen: string; retired: boolean; gopTu: string | null }
 export type LienLacHoSo = { kind: string; kindLabel: string; value: string; canCu: string; tierLabel: string; observedAt: string; rut: boolean }
 export type VaiTheoCach = { methodLabel: string; tierLabel: string; so: number }
-export type BangChung = { biDanh: BiDanhHoSo[]; lienLac: LienLacHoSo[]; vai: VaiTheoCach[]; soVaiRut: number; soSuKien: number }
+/** `soSuKien` null: DB không có `registry_events` (cloud). */
+export type BangChung = { biDanh: BiDanhHoSo[]; lienLac: LienLacHoSo[]; vai: VaiTheoCach[]; soVaiRut: number; soSuKien: number | null }
 
 /** Bí danh (cả của khoá đã gộp vào người, ghi «gộp từ»), phát biểu liên lạc (cả đã rút), số vai rút, số sự kiện. */
 export async function docBangChung(key: string, q: Q = pool): Promise<BangChung> {
+  const [n, coSuKien] = await Promise.all([docNguon(q), coSuKienDanhBa(q)])
   const [bd, lh, vai, dem] = await Promise.all([
-    q.query<{ object_key: string; kind: string; label: string | null; value: string; source: string; first_seen: Date; retired_at: Date | null }>(
+    q.query<{ object_key: string; kind: string; label: string | null; value: string | null; source: string; first_seen: Date; retired_at: Date | null }>(
       `WITH RECURSIVE ${CHUOI}
        SELECT a.object_key, a.kind, l.label_vi AS label, a.value, a.source, a.first_seen, a.retired_at
-         FROM registry_aliases a JOIN chuoi c ON c.k = a.object_key
+         FROM ${bangBiDanh(n)} a JOIN chuoi c ON c.k = a.object_key
          LEFT JOIN ref_lookup l ON l.lookup_name = 'alias_kind' AND l.lookup_value = a.kind
         ORDER BY a.retired_at NULLS FIRST, (a.object_key <> $1), a.first_seen, a.id`,
       [key],
@@ -557,12 +579,16 @@ export async function docBangChung(key: string, q: Q = pool): Promise<BangChung>
         GROUP BY r.method, lm.label_vi, r.evidence_tier, lt.label_vi ORDER BY so DESC, r.method`,
       [key],
     ),
-    q.query<{ rut: number; su_kien: number }>(
+    q.query<{ rut: number; su_kien: number | null }>(
       `WITH RECURSIVE ${CHUOI}
        SELECT (SELECT count(*) FROM party_roles r JOIN chuoi c ON c.k = r.party_key
                 WHERE r.role = 'nguoi_dang' AND r.retracted_at IS NOT NULL)::int AS rut,
-              (SELECT count(*) FROM registry_events e
-                WHERE e.object_key IN (SELECT k FROM chuoi) OR e.related_keys && ARRAY(SELECT k FROM chuoi))::int AS su_kien`,
+              ${
+                coSuKien
+                  ? `(SELECT count(*) FROM registry_events e
+                WHERE e.object_key IN (SELECT k FROM chuoi) OR e.related_keys && ARRAY(SELECT k FROM chuoi))::int`
+                  : "NULL::int"
+              } AS su_kien`,
       [key],
     ),
   ])
@@ -587,6 +613,6 @@ export async function docBangChung(key: string, q: Q = pool): Promise<BangChung>
     })),
     vai: vai.rows.map((v) => ({ methodLabel: v.method_label ?? v.method, tierLabel: v.tier_label ?? v.evidence_tier, so: v.so })),
     soVaiRut: dem.rows[0]?.rut ?? 0,
-    soSuKien: dem.rows[0]?.su_kien ?? 0,
+    soSuKien: coSuKien ? (dem.rows[0]?.su_kien ?? 0) : null,
   }
 }

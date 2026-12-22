@@ -1,0 +1,82 @@
+### Result
+{
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "bodyScrollWidth": 1440,
+  "innerWidth": 1440,
+  "regionW": 1152,
+  "regionScrollW": 1150,
+  "regionClientW": 1150,
+  "overflowInRegion": 0,
+  "n": 12,
+  "cards": [
+    {
+      "code": "S10",
+      "status": "fail",
+      "text": "S10 active Cần xử lý Lần thu gần nhất 2026-12-14 09:56 (GMT+7) Dòng nạp lần đó 55.597 So lần trước −38.683 dòng (−41,0%) Tổng dòng · 2 bảng nạp 370.865 Đỏ lần gần nhất ít hơn lần trước 38683 dòng (−41,0%)"
+    },
+    {
+      "code": "S08",
+      "status": "warn",
+      "text": "S08 active Cảnh báo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Vàng chưa khai bảng nạp trong sổ nguồn"
+    },
+    {
+      "code": "S07",
+      "status": "pass",
+      "text": "S07 active Đạt Lần thu gần nhất 2026-12-03 14:54 (GMT+7) Dòng nạp lần đó 9 So lần trước +5 dòng (+125,0%) Tổng dòng · 3 bảng nạp 13.073"
+    },
+    {
+      "code": "S09",
+      "status": "pass",
+      "text": "S09 active Đạt Lần thu gần nhất 2026-12-17 00:06 (GMT+7) Dòng nạp lần đó 42 So lần trước ±0 dòng (±0,0%) Tổng dòng · 2 bảng nạp 34.707"
+    },
+    {
+      "code": "S16",
+      "status": "pass",
+      "text": "S16 active Đạt Lần thu gần nhất 2026-11-28 02:47 (GMT+7) Dòng nạp lần đó 5.369 So lần trước +4.858 dòng (+950,7%) Tổng dòng · 5 bảng nạp 294.120"
+    },
+    {
+      "code": "S04",
+      "status": "skip",
+      "text": "S04 completed Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn completed"
+    },
+    {
+      "code": "S11",
+      "status": "skip",
+      "text": "S11 paused Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn paused"
+    },
+    {
+      "code": "S12",
+      "status": "skip",
+      "text": "S12 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+    },
+    {
+      "code": "S13",
+      "status": "skip",
+      "text": "S13 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+    },
+    {
+      "code": "S14",
+      "status": "skip",
+      "text": "S14 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+    },
+    {
+      "code": "S15",
+      "status": "skip",
+      "text": "S15 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+    },
+    {
+      "code": "S17",
+      "status": "skip",
+      "text": "S17 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+    }
+  ],
+  "loi": false,
+  "trong": false,
+  "dark": true,
+  "scheme": true
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => { const d=document.documentElement; const r=document.querySelector(\'[data-nguon-kho]\'); const cards=[...document.querySelectorAll(\'[data-nguon-kho-the]\')].map(e=>({code:e.getAttribute(\'data-nguon-kho-the\'),status:e.getAttribute(\'data-status\'),text:e.innerText.replace(/\\s+/g,\' \').slice(0,400)})); const bad=[...document.querySelectorAll(\'*\')].filter(e=>e.scrollWidth>e.clientWidth+1 && r && r.contains(e)).length; return {scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,bodyScrollWidth:document.body.scrollWidth,innerWidth:innerWidth,regionW:r&&r.getBoundingClientRect().width,regionScrollW:r&&r.scrollWidth,regionClientW:r&&r.clientWidth,overflowInRegion:bad,n:cards.length,cards,loi:!!document.querySelector(\'[data-nguon-kho-loi]\'),trong:!!document.querySelector(\'[data-nguon-kho-trong]\'),dark:document.documentElement.classList.contains(\'dark\'),scheme:matchMedia(\'(prefers-color-scheme: dark)\').matches}; }');
+```

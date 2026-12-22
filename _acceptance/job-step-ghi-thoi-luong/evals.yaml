@@ -33,6 +33,8 @@ evals:
     criterion: AC-5
     executor: test
     cmd: config:executors.test.jst_unit
+    status: not-run
+    superseded_by: job-step-gio-dong-ho#AC-1
     paths: [scripts/lib/job-step.sh, scripts/job-step-thoi-luong.test.mjs]
     expected: "exit 0; ma trận cờ viết trước BỐN ô trên cùng cây tạm, mỗi ô chạy ba bước: S03_LUOT_NHANH=1 → mọi dòng JOB STEP kết thúc bằng ` nhanh 1`; biến KHÔNG đặt → ` nhanh 0`; S03_LUOT_NHANH=0 → ` nhanh 0`; S03_LUOT_NHANH=true → ` nhanh 0` (chỉ đúng chuỗi `1` mới là lượt nhanh). Mỗi ô còn đòi cả ba dòng khớp NGUYÊN khuôn /^JOB STEP \\[[^\\]]+\\] bước \\S+ mã [0-9]+ giây [0-9]+ nhanh [01]$/ — không thừa, không thiếu trường nào. Chiều đỏ CÙNG fixture: bản sao job-step.sh đột biến bỏ trường `nhanh` khỏi dòng → cả bốn ô đỏ ghim «JST-AC-5 dòng JOB STEP thiếu cột nhanh»; bản sao coi mọi giá trị khác rỗng là lượt nhanh → ô S03_LUOT_NHANH=true và ô =0 đỏ ghim «JST-AC-5 cột nhanh không theo đúng chuỗi 1»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
