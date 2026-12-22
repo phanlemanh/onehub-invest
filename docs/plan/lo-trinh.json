@@ -308,6 +308,7 @@
         "FR1",
         "NK2",
         "HT11",
+        "HT73",
         "HT7",
         "ZC25",
         "PL40"
@@ -8880,6 +8881,27 @@
         "scripts/nhip-song-db.test.mjs",
         "scripts/ranh-gioi.test.mjs"
       ]
+    },
+    {
+      "ma": "HT73",
+      "slug": "db-tu-len-sau-khoi-dong",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT73"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "DB máy thu tự lên sau khi Mac mini khởi động lại đột ngột và có người đăng nhập, không cần ai bật tay",
+      "bat_khi": "Trên Mac mini, đặt lại đúng dấu vết của lần máy sập 17/12 (ba tệp số tiến trình của Lima trỏ một tiến trình lạ còn sống) rồi để launchd nạp lại tác vụ colima: DB trả lời trong 3 phút, không ai gõ thêm lệnh, tiến trình lạ còn nguyên",
+      "vi_sao": "17/12 máy sập và khởi động lại, colima thoát lỗi, DB chết tới khi có người bật tay. Mọi bộ thu nạp vào DB đều đứng. GS mở hàng 21/12, ưu tiên trên HT7.",
+      "vung": [
+        "scripts/colima-tu-len/**",
+        "docs/ops/runtime-map.md"
+      ],
+      "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
       "ma": "HT75",
