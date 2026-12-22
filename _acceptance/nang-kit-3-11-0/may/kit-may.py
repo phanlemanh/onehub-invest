@@ -4,7 +4,8 @@
 Phạm vi: bản ghi cấp user, và bản ghi cấp project hay local dưới ~/dev/onehub-invest. Bản ghi của kho khác thì `nang` không chạm.
 Chợ trên máy theo đầu nhánh của kho kit, không ghim thẻ: `nang` đọc số bản của chợ, khác 3.11.0 thì dừng khi chưa cài gói nào.
 `lui` dời mọi bản cao hơn 3.10.0 khỏi bộ đệm (không xoá), vì bộ dò của kit lấy bản cao nhất nằm trong bộ đệm; kho khác trên
-máy cũng mất các bản ấy, nên mọi bản ghi cao hơn 3.10.0 về 3.10.0 và lệnh in tên từng kho bị kéo theo.
+máy cũng mất các bản ấy, nên mọi bản ghi cao hơn 3.10.0 về như lúc sao lưu, hoặc về 3.10.0 nếu lúc ấy đã cao hơn hay chưa có;
+lệnh in tên từng kho bị kéo theo.
 Trên M5: ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - <lệnh>' < kit-may.py"""
 import hashlib, json, os, shutil, subprocess, sys, time
 CU, MOI = '3.10.0', '3.11.0'
