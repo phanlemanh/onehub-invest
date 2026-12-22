@@ -1,0 +1,323 @@
+sha 339b0f441e4d77a07761fb91c49c0a71da92f931
+bam db/db-thu.sh 9c38562a7139245f2ed674fd5985c75d2e3277fa547f5f5a16be7c07ba4f77b1
+bat_dau 2026-12-22T07:15:47Z
+E9 bắt đầu 2026-12-22T07:15:47Z CAY · dang-dung
+E9 bắt đầu 2026-12-22T07:15:47Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:16:17Z SIGTERM → 59354/nhóm 54311 node chay-that.mjs · 59356/nhóm 54311 node chay-that.mjs · 59370/nhóm 59370 node --test · 59409/nhóm 59370 node --test-concurrency=1 · 59461/nhóm 54311 bash db-thu.sh · 59562/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:16:20Z SIGTERM → 59355/nhóm 54311 node chay-that.mjs · 59357/nhóm 54311 node chay-that.mjs · 59369/nhóm 59369 node --test · 59410/nhóm 59369 node --test-concurrency=1 · 59460/nhóm 54311 bash db-thu.sh · 59563/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:16:27Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:16:30Z SIGKILL → không tiến trình nào
+E9 lặp 1/100 · dang-dung · trễ 0 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2208 ms
+E9 bắt đầu 2026-12-22T07:16:38Z CAY · dang-dung-chinh
+E9 lặp 2/100 · dang-dung · trễ 2960 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2123 ms
+E9 bắt đầu 2026-12-22T07:16:41Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:16:45Z SIGTERM → 61453/nhóm 54311 bash db-thu.sh · 61477/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:16:55Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:17:01Z SIGTERM → 63473/nhóm 54311 node chay-that.mjs · 63496/nhóm 54311 node chay-that.mjs · 63499/nhóm 63499 node --test · 63500/nhóm 63499 node --test-concurrency=1 · 63518/nhóm 54311 bash db-thu.sh · 63605/nhóm 54311 docker exec
+E9 lặp 3/100 · dang-dung-chinh · trễ 5920 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2054 ms
+E9 bắt đầu 2026-12-22T07:17:07Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:17:11Z SIGKILL → không tiến trình nào
+E9 lặp 4/100 · dang-dung · trễ 880 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2165 ms
+E9 bắt đầu 2026-12-22T07:17:22Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:17:30Z SIGTERM → 65648/nhóm 54311 bash db-thu.sh · 65710/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:17:32Z SIGTERM → 66189/nhóm 54311 node chay-that.mjs · 66191/nhóm 54311 node chay-that.mjs · 66194/nhóm 66194 node --test · 66195/nhóm 66194 node --test-concurrency=1 · 66205/nhóm 54311 bash db-thu.sh · 66275/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:17:40Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:17:42Z SIGKILL → không tiến trình nào
+E9 lặp 6/100 · dang-dung-chinh · trễ 6800 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2061 ms
+E9 bắt đầu 2026-12-22T07:17:51Z CAY · dang-dung
+E9 lặp 5/100 · dang-dung · trễ 3840 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2209 ms
+E9 bắt đầu 2026-12-22T07:17:54Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:18:25Z SIGTERM → 72302/nhóm 54311 node chay-that.mjs · 72303/nhóm 54311 node chay-that.mjs · 72306/nhóm 72306 node --test · 72307/nhóm 72306 node --test-concurrency=1 · 72339/nhóm 54311 bash db-thu.sh · 72422/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:18:30Z SIGTERM → 72648/nhóm 54311 node chay-that.mjs · 72663/nhóm 54311 node chay-that.mjs · 72680/nhóm 72680 node --test · 72710/nhóm 72680 node --test-concurrency=1 · 72743/nhóm 54311 bash db-thu.sh · 72804/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:18:35Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:18:40Z SIGKILL → không tiến trình nào
+E9 lặp 7/100 · dang-dung · trễ 1760 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2239 ms
+E9 bắt đầu 2026-12-22T07:18:46Z CAY · dang-dung-chinh
+E9 lặp 8/100 · dang-dung · trễ 4720 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2108 ms
+E9 bắt đầu 2026-12-22T07:18:52Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:18:54Z SIGTERM → 73791/nhóm 54311 bash db-thu.sh · 73815/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:19:04Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:19:11Z SIGTERM → 75681/nhóm 54311 node chay-that.mjs · 75682/nhóm 54311 node chay-that.mjs · 75687/nhóm 75687 node --test · 75688/nhóm 75687 node --test-concurrency=1 · 75707/nhóm 54311 bash db-thu.sh · 75781/nhóm 54311 docker exec
+E9 lặp 9/100 · dang-dung-chinh · trễ 7680 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2107 ms
+E9 bắt đầu 2026-12-22T07:19:16Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:19:21Z SIGKILL → không tiến trình nào
+E9 lặp 10/100 · dang-dung · trễ 2640 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2118 ms
+E9 bắt đầu 2026-12-22T07:19:33Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:19:34Z SIGTERM → 79183/nhóm 54311 bash db-thu.sh · 79416/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:19:37Z SIGTERM → 78488/nhóm 54311 node chay-that.mjs · 78498/nhóm 54311 node chay-that.mjs · 78501/nhóm 78501 node --test · 78506/nhóm 78501 node --test-concurrency=1 · 78554/nhóm 54311 bash db-thu.sh · 78618/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:19:44Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:19:47Z SIGKILL → không tiến trình nào
+E9 lặp 12/100 · dang-dung-chinh · trễ 560 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2160 ms
+E9 bắt đầu 2026-12-22T07:19:56Z CAY · dang-dung
+E9 lặp 11/100 · dang-dung · trễ 5600 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2111 ms
+E9 bắt đầu 2026-12-22T07:19:58Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:20:22Z SIGTERM → 84531/nhóm 54311 node chay-that.mjs · 84532/nhóm 54311 node chay-that.mjs · 84535/nhóm 84535 node --test · 84536/nhóm 84535 node --test-concurrency=1 · 84596/nhóm 54311 bash db-thu.sh · 84671/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:20:28Z SIGTERM → 84916/nhóm 54311 node chay-that.mjs · 84918/nhóm 54311 node chay-that.mjs · 84936/nhóm 84936 node --test · 84968/nhóm 84936 node --test-concurrency=1 · 84978/nhóm 54311 bash db-thu.sh · 85062/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:20:32Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:20:38Z SIGKILL → không tiến trình nào
+E9 lặp 13/100 · dang-dung · trễ 3520 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2224 ms
+E9 bắt đầu 2026-12-22T07:20:44Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:20:46Z SIGTERM → 86367/nhóm 54311 bash db-thu.sh · 86410/nhóm 54311 docker exec
+E9 lặp 14/100 · dang-dung · trễ 6480 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2092 ms
+E9 bắt đầu 2026-12-22T07:20:50Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:20:56Z SIGKILL → không tiến trình nào
+E9 lặp 15/100 · dang-dung-chinh · trễ 1440 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2074 ms
+E9 bắt đầu 2026-12-22T07:21:08Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:21:23Z SIGTERM → 90568/nhóm 54311 node chay-that.mjs · 90584/nhóm 54311 node chay-that.mjs · 90609/nhóm 90609 node --test · 90626/nhóm 90609 node --test-concurrency=1 · 90636/nhóm 54311 bash db-thu.sh · 90728/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:21:33Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:21:43Z SIGTERM → 93202/nhóm 54311 node chay-that.mjs · 93203/nhóm 54311 node chay-that.mjs · 93236/nhóm 93236 node --test · 93254/nhóm 93236 node --test-concurrency=1 · 93266/nhóm 54311 bash db-thu.sh · 93360/nhóm 54311 docker exec
+E9 lặp 16/100 · dang-dung · trễ 4400 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2182 ms
+E9 bắt đầu 2026-12-22T07:21:45Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:21:48Z SIGTERM → 93828/nhóm 54311 bash db-thu.sh · 93855/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:21:53Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:21:58Z SIGKILL → không tiến trình nào
+E9 lặp 17/100 · dang-dung · trễ 7360 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2112 ms
+E9 bắt đầu 2026-12-22T07:22:05Z CAY · dang-dung
+E9 lặp 18/100 · dang-dung-chinh · trễ 2320 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2062 ms
+E9 bắt đầu 2026-12-22T07:22:09Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:22:36Z SIGTERM → 98926/nhóm 54311 node chay-that.mjs · 98934/nhóm 54311 node chay-that.mjs · 98945/nhóm 98945 node --test · 98968/nhóm 98945 node --test-concurrency=1 · 98994/nhóm 54311 bash db-thu.sh · 99088/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:22:38Z SIGTERM → 99773/nhóm 54311 node chay-that.mjs · 99774/nhóm 54311 node chay-that.mjs · 99777/nhóm 99777 node --test · 99786/nhóm 99777 node --test-concurrency=1 · 99827/nhóm 54311 bash db-thu.sh · 99895/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:22:46Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:22:48Z SIGKILL → không tiến trình nào
+E9 lặp 19/100 · dang-dung · trễ 5280 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2077 ms
+E9 bắt đầu 2026-12-22T07:22:58Z CAY · dang-dung-chinh
+E9 lặp 20/100 · dang-dung · trễ 240 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2118 ms
+E9 bắt đầu 2026-12-22T07:22:59Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:23:01Z SIGTERM → 2073/nhóm 54311 bash db-thu.sh · 2107/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:23:11Z SIGKILL → không tiến trình nào
+E9 lặp 21/100 · dang-dung-chinh · trễ 3200 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 1978 ms
+E9 bắt đầu 2026-12-22T07:23:23Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:23:26Z SIGTERM → 4255/nhóm 54311 node chay-that.mjs · 4256/nhóm 54311 node chay-that.mjs · 4259/nhóm 4259 node --test · 4260/nhóm 4259 node --test-concurrency=1 · 4270/nhóm 54311 bash db-thu.sh · 4361/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:23:36Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:23:45Z SIGTERM → 6546/nhóm 54311 node chay-that.mjs · 6547/nhóm 54311 node chay-that.mjs · 6550/nhóm 6550 node --test · 6558/nhóm 6550 node --test-concurrency=1 · 6593/nhóm 54311 bash db-thu.sh · 6659/nhóm 54311 docker exec
+E9 lặp 22/100 · dang-dung · trễ 6160 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2124 ms
+E9 bắt đầu 2026-12-22T07:23:48Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:23:53Z SIGTERM → 6981/nhóm 54311 bash db-thu.sh · 7005/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:23:55Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:24:03Z SIGKILL → không tiến trình nào
+E9 lặp 23/100 · dang-dung · trễ 1120 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2210 ms
+E9 bắt đầu 2026-12-22T07:24:06Z CAY · dang-dung
+E9 lặp 24/100 · dang-dung-chinh · trễ 4080 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2502 ms
+E9 bắt đầu 2026-12-22T07:24:14Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:24:36Z SIGTERM → 11020/nhóm 54311 node chay-that.mjs · 11035/nhóm 54311 node chay-that.mjs · 11041/nhóm 11041 node --test · 11042/nhóm 11041 node --test-concurrency=1 · 11069/nhóm 54311 bash db-thu.sh · 11146/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:24:43Z SIGTERM → 12368/nhóm 54311 node chay-that.mjs · 12369/nhóm 54311 node chay-that.mjs · 12372/nhóm 12372 node --test · 12373/nhóm 12372 node --test-concurrency=1 · 12383/nhóm 54311 bash db-thu.sh · 12445/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:24:46Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:24:53Z SIGKILL → không tiến trình nào
+E9 lặp 25/100 · dang-dung · trễ 7040 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2228 ms
+E9 bắt đầu 2026-12-22T07:24:58Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:25:03Z SIGTERM → 13393/nhóm 54311 bash db-thu.sh · 13471/nhóm 54311 docker exec
+E9 lặp 26/100 · dang-dung · trễ 2000 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2112 ms
+E9 bắt đầu 2026-12-22T07:25:05Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:25:13Z SIGKILL → không tiến trình nào
+E9 lặp 27/100 · dang-dung-chinh · trễ 4960 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2091 ms
+E9 bắt đầu 2026-12-22T07:25:25Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:25:29Z SIGTERM → 16747/nhóm 54311 node chay-that.mjs · 16748/nhóm 54311 node chay-that.mjs · 16751/nhóm 16751 node --test · 16774/nhóm 16751 node --test-concurrency=1 · 16800/nhóm 54311 bash db-thu.sh · 16868/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:25:39Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:25:44Z SIGTERM → 18774/nhóm 54311 node chay-that.mjs · 18782/nhóm 54311 node chay-that.mjs · 18816/nhóm 18816 node --test · 18817/nhóm 18816 node --test-concurrency=1 · 18829/nhóm 54311 bash db-thu.sh · 18898/nhóm 54311 docker exec
+E9 lặp 28/100 · dang-dung · trễ 7920 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2225 ms
+E9 bắt đầu 2026-12-22T07:25:50Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:25:54Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:25:57Z SIGTERM → 19361/nhóm 54311 bash db-thu.sh · 19393/nhóm 54311 docker exec
+E9 lặp 29/100 · dang-dung · trễ 2880 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2150 ms
+E9 bắt đầu 2026-12-22T07:26:06Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:26:07Z SIGKILL → không tiến trình nào
+E9 lặp 30/100 · dang-dung-chinh · trễ 5840 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2096 ms
+E9 bắt đầu 2026-12-22T07:26:18Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:26:22Z SIGTERM → 21745/nhóm 54311 node chay-that.mjs · 21746/nhóm 54311 node chay-that.mjs · 21750/nhóm 21750 node --test · 21767/nhóm 21750 node --test-concurrency=1 · 21826/nhóm 54311 bash db-thu.sh · 21917/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:26:32Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:26:40Z SIGTERM → 23443/nhóm 54311 node chay-that.mjs · 23444/nhóm 54311 node chay-that.mjs · 23447/nhóm 23447 node --test · 23448/nhóm 23447 node --test-concurrency=1 · 23458/nhóm 54311 bash db-thu.sh · 23536/nhóm 54311 docker exec
+E9 lặp 31/100 · dang-dung · trễ 800 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2122 ms
+E9 bắt đầu 2026-12-22T07:26:43Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:26:50Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:26:51Z SIGTERM → 24143/nhóm 54311 bash db-thu.sh · 24183/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:27:01Z SIGKILL → không tiến trình nào
+E9 lặp 32/100 · dang-dung · trễ 3760 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2109 ms
+E9 bắt đầu 2026-12-22T07:27:01Z CAY · dang-dung
+E9 lặp 33/100 · dang-dung-chinh · trễ 6720 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2162 ms
+E9 bắt đầu 2026-12-22T07:27:12Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:27:23Z SIGTERM → 27407/nhóm 54311 node chay-that.mjs · 27416/nhóm 54311 node chay-that.mjs · 27419/nhóm 27419 node --test · 27420/nhóm 27419 node --test-concurrency=1 · 27437/nhóm 54311 bash db-thu.sh · 27539/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:27:33Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:27:38Z SIGTERM → 28815/nhóm 54311 node chay-that.mjs · 28830/nhóm 54311 node chay-that.mjs · 28841/nhóm 28841 node --test · 28842/nhóm 28841 node --test-concurrency=1 · 28866/nhóm 54311 bash db-thu.sh · 28924/nhóm 54311 docker exec
+E9 lặp 34/100 · dang-dung · trễ 1680 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2215 ms
+E9 bắt đầu 2026-12-22T07:27:44Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:27:48Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:27:52Z SIGTERM → 29453/nhóm 54311 bash db-thu.sh · 29478/nhóm 54311 docker exec
+E9 lặp 35/100 · dang-dung · trễ 4640 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2018 ms
+E9 bắt đầu 2026-12-22T07:27:59Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:28:02Z SIGKILL → không tiến trình nào
+E9 lặp 36/100 · dang-dung-chinh · trễ 7600 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2027 ms
+E9 bắt đầu 2026-12-22T07:28:13Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:28:17Z SIGTERM → 31679/nhóm 54311 node chay-that.mjs · 31718/nhóm 54311 node chay-that.mjs · 31729/nhóm 31729 node --test · 31730/nhóm 31729 node --test-concurrency=1 · 31741/nhóm 54311 bash db-thu.sh · 31841/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:28:27Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:28:35Z SIGTERM → 33369/nhóm 54311 node chay-that.mjs · 33392/nhóm 54311 node chay-that.mjs · 33395/nhóm 33395 node --test · 33396/nhóm 33395 node --test-concurrency=1 · 33406/nhóm 54311 bash db-thu.sh · 33468/nhóm 54311 docker exec
+E9 lặp 37/100 · dang-dung · trễ 2560 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2174 ms
+E9 bắt đầu 2026-12-22T07:28:39Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:28:40Z SIGTERM → 33951/nhóm 54311 bash db-thu.sh · 33975/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:28:45Z SIGKILL → không tiến trình nào
+E9 tín hiệu 2026-12-22T07:28:50Z SIGKILL → không tiến trình nào
+E9 lặp 38/100 · dang-dung · trễ 5520 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2076 ms
+E9 bắt đầu 2026-12-22T07:28:57Z CAY · dang-dung
+E9 lặp 39/100 · dang-dung-chinh · trễ 480 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 1954 ms
+E9 bắt đầu 2026-12-22T07:29:02Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:29:27Z SIGTERM → 38523/nhóm 54311 node chay-that.mjs · 38561/nhóm 54311 node chay-that.mjs · 38564/nhóm 38564 node --test · 38565/nhóm 38564 node --test-concurrency=1 · 38613/nhóm 54311 bash db-thu.sh · 38668/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:29:37Z SIGKILL → không tiến trình nào
+E9 lặp 40/100 · dang-dung · trễ 3440 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2122 ms
+E9 bắt đầu 2026-12-22T07:29:49Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:29:50Z SIGTERM → 42389/nhóm 54311 bash db-thu.sh · 42443/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:30:01Z SIGKILL → không tiến trình nào
+E9 lặp 42/100 · dang-dung-chinh · trễ 1360 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2038 ms
+E9 bắt đầu 2026-12-22T07:30:12Z CAY · dang-dung
+E9 dò: ngoài 35288 (đang chạy) con: 38952 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 38953 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 38952 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:32:36Z SIGTERM → 38952/nhóm 54311 node chay-that.mjs
+E9 lặp 41/100 — ĐỎ: không thấy tiến trình mẹ (38952) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:32:51Z CAY · dang-dung
+E9 dò: ngoài 45976 (đang chạy) con: 49226 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 49279 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 49226 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:33:46Z SIGTERM → 49226/nhóm 54311 node chay-that.mjs
+E9 lặp 43/100 — ĐỎ: không thấy tiến trình mẹ (49226) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:34:01Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:34:04Z SIGTERM → 5445/nhóm 54311 bash db-thu.sh · 5499/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:34:14Z SIGKILL → không tiến trình nào
+E9 lặp 45/100 · dang-dung-chinh · trễ 2240 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2032 ms
+E9 bắt đầu 2026-12-22T07:34:25Z CAY · dang-dung
+E9 dò: ngoài 88032 (đang chạy) con: 91374 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 91412 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 91374 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:36:27Z SIGTERM → 91374/nhóm 54311 node chay-that.mjs
+E9 lặp 44/100 — ĐỎ: không thấy tiến trình mẹ (91374) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:36:42Z CAY · dang-dung
+E9 dò: ngoài 9286 (đang chạy) con: 13586 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 13587 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 13586 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:38:00Z SIGTERM → 13586/nhóm 54311 node chay-that.mjs
+E9 lặp 46/100 — ĐỎ: không thấy tiến trình mẹ (13586) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:38:15Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:38:19Z SIGTERM → 68842/nhóm 54311 bash db-thu.sh · 68936/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:38:29Z SIGKILL → không tiến trình nào
+E9 lặp 48/100 · dang-dung-chinh · trễ 3120 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2221 ms
+E9 bắt đầu 2026-12-22T07:38:41Z CAY · dang-dung
+E9 dò: ngoài 45161 (đang chạy) con: 48608 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 48616 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 48608 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:40:16Z SIGTERM → 48608/nhóm 54311 node chay-that.mjs
+E9 lặp 47/100 — ĐỎ: không thấy tiến trình mẹ (48608) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:40:31Z CAY · dang-dung
+E9 dò: ngoài 73193 (đang chạy) con: 78175 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 78198 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 78175 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:42:13Z SIGTERM → 78175/nhóm 54311 node chay-that.mjs
+E9 lặp 49/100 — ĐỎ: không thấy tiến trình mẹ (78175) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:42:28Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:42:33Z SIGTERM → 32659/nhóm 54311 bash db-thu.sh · 32745/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:42:43Z SIGKILL → không tiến trình nào
+E9 lặp 51/100 · dang-dung-chinh · trễ 4000 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2030 ms
+E9 bắt đầu 2026-12-22T07:42:54Z CAY · dang-dung
+E9 dò: ngoài 2516 (đang chạy) con: 6196 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 6204 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 6196 -- /Users/manhpha
+E9 tín hiệu 2026-12-22T07:44:05Z SIGTERM → 6196/nhóm 54311 node chay-that.mjs
+E9 lặp 50/100 — ĐỎ: không thấy tiến trình mẹ (6196) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:44:20Z CAY · dang-dung
+E9 dò: ngoài 36866 (đang chạy) con: 40549 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 40559 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 40549 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:46:30Z SIGTERM → 40549/nhóm 54311 node chay-that.mjs
+E9 lặp 52/100 — ĐỎ: không thấy tiến trình mẹ (40549) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:46:45Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:46:50Z SIGTERM → 96082/nhóm 54311 bash db-thu.sh · 96136/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:47:00Z SIGKILL → không tiến trình nào
+E9 lặp 54/100 · dang-dung-chinh · trễ 4880 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2090 ms
+E9 bắt đầu 2026-12-22T07:47:12Z CAY · dang-dung
+E9 dò: ngoài 58738 (đang chạy) con: 61985 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 61993 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 61985 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:47:58Z SIGTERM → 61985/nhóm 54311 node chay-that.mjs
+E9 lặp 53/100 — ĐỎ: không thấy tiến trình mẹ (61985) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:48:13Z CAY · dang-dung
+E9 dò: ngoài 407 (đang chạy) con: 3684 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 3693 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 3684 -- /Users/manhpha
+E9 tín hiệu 2026-12-22T07:50:49Z SIGTERM → 3684/nhóm 54311 node chay-that.mjs
+E9 lặp 55/100 — ĐỎ: không thấy tiến trình mẹ (3684) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:51:04Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:51:10Z SIGTERM → 61335/nhóm 54311 bash db-thu.sh · 61397/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:51:20Z SIGKILL → không tiến trình nào
+E9 lặp 57/100 · dang-dung-chinh · trễ 5760 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2108 ms
+E9 bắt đầu 2026-12-22T07:51:31Z CAY · dang-dung
+E9 dò: ngoài 15654 (đang chạy) con: 21033 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 21036 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 21033 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:51:50Z SIGTERM → 21033/nhóm 54311 node chay-that.mjs
+E9 lặp 56/100 — ĐỎ: không thấy tiến trình mẹ (21033) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:52:05Z CAY · dang-dung
+E9 dò: ngoài 65676 (đang chạy) con: 69087 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 69096 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 69087 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:55:07Z SIGTERM → 69087/nhóm 54311 node chay-that.mjs
+E9 lặp 58/100 — ĐỎ: không thấy tiến trình mẹ (69087) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:55:22Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:55:29Z SIGTERM → 25902/nhóm 54311 bash db-thu.sh · 25957/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:55:39Z SIGKILL → không tiến trình nào
+E9 dò: ngoài 72330 (đang chạy) con: 75508 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 75539 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 75508 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:55:42Z SIGTERM → 75508/nhóm 54311 node chay-that.mjs
+E9 lặp 60/100 · dang-dung-chinh · trễ 6640 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2129 ms
+E9 bắt đầu 2026-12-22T07:55:51Z CAY · dang-dung
+E9 lặp 59/100 — ĐỎ: không thấy tiến trình mẹ (75508) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:55:57Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T07:56:17Z SIGTERM → 32767/nhóm 54311 node chay-that.mjs · 32768/nhóm 54311 node chay-that.mjs · 32771/nhóm 32771 node --test · 32774/nhóm 32771 node --test-concurrency=1 · 32837/nhóm 54311 bash db-thu.sh · 32930/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:56:27Z SIGKILL → không tiến trình nào
+E9 lặp 61/100 · dang-dung · trễ 1600 ms (còn đang chép) · me-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2253 ms
+E9 bắt đầu 2026-12-22T07:56:38Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T07:56:46Z SIGTERM → 36279/nhóm 54311 bash db-thu.sh · 36333/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T07:56:56Z SIGKILL → không tiến trình nào
+E9 lặp 63/100 · dang-dung-chinh · trễ 7520 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2025 ms
+E9 bắt đầu 2026-12-22T07:57:08Z CAY · dang-dung
+E9 dò: ngoài 29998 (đang chạy) con: 33654 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 33655 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 33654 -- /Users/manhph
+E9 tín hiệu 2026-12-22T07:59:34Z SIGTERM → 33654/nhóm 54311 node chay-that.mjs
+E9 lặp 62/100 — ĐỎ: không thấy tiến trình mẹ (33654) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T07:59:49Z CAY · dang-dung
+E9 dò: ngoài 41070 (đang chạy) con: 44663 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 44694 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 44663 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:00:45Z SIGTERM → 44663/nhóm 54311 node chay-that.mjs
+E9 lặp 64/100 — ĐỎ: không thấy tiến trình mẹ (44663) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:01:00Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T08:01:01Z SIGTERM → 126/nhóm 54311 docker exec · 99971/nhóm 54311 bash db-thu.sh
+E9 tín hiệu 2026-12-22T08:01:11Z SIGKILL → không tiến trình nào
+E9 lặp 66/100 · dang-dung-chinh · trễ 400 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2053 ms
+E9 bắt đầu 2026-12-22T08:01:22Z CAY · dang-dung
+E9 dò: ngoài 83266 (đang chạy) con: 86938 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 86977 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 86938 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:03:25Z SIGTERM → 86938/nhóm 54311 node chay-that.mjs
+E9 lặp 65/100 — ĐỎ: không thấy tiến trình mẹ (86938) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:03:40Z CAY · dang-dung
+E9 dò: ngoài 3736 (đang chạy) con: 8172 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 8210 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 8172 -- /Users/manhpha
+E9 tín hiệu 2026-12-22T08:04:55Z SIGTERM → 8172/nhóm 54311 node chay-that.mjs
+E9 lặp 67/100 — ĐỎ: không thấy tiến trình mẹ (8172) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:05:10Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T08:05:12Z SIGTERM → 64262/nhóm 54311 bash db-thu.sh · 64317/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T08:05:22Z SIGKILL → không tiến trình nào
+E9 lặp 69/100 · dang-dung-chinh · trễ 1280 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2118 ms
+E9 bắt đầu 2026-12-22T08:05:33Z CAY · dang-dung
+E9 dò: ngoài 40258 (đang chạy) con: 44238 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 44246 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 44238 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:07:10Z SIGTERM → 44238/nhóm 54311 node chay-that.mjs
+E9 lặp 68/100 — ĐỎ: không thấy tiến trình mẹ (44238) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:07:25Z CAY · dang-dung
+E9 dò: ngoài 68137 (đang chạy) con: 72384 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 72385 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 72384 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:09:05Z SIGTERM → 72384/nhóm 54311 node chay-that.mjs
+E9 lặp 70/100 — ĐỎ: không thấy tiến trình mẹ (72384) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:09:20Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T08:09:23Z SIGTERM → 29008/nhóm 54311 bash db-thu.sh · 29062/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T08:09:33Z SIGKILL → không tiến trình nào
+E9 lặp 72/100 · dang-dung-chinh · trễ 2160 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 2007 ms
+E9 bắt đầu 2026-12-22T08:09:44Z CAY · dang-dung
+E9 dò: ngoài 99071 (đang chạy) con: 3683 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 3684 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 3683 -- /Users/manhpha
+E9 tín hiệu 2026-12-22T08:10:58Z SIGTERM → 3683/nhóm 54311 node chay-that.mjs
+E9 lặp 71/100 — ĐỎ: không thấy tiến trình mẹ (3683) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:11:13Z CAY · dang-dung
+E9 dò: ngoài 32978 (đang chạy) con: 37295 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 37296 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 37295 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:13:17Z SIGTERM → 37295/nhóm 54311 node chay-that.mjs
+E9 lặp 73/100 — ĐỎ: không thấy tiến trình mẹ (37295) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:13:32Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T08:13:36Z SIGTERM → 90939/nhóm 54311 bash db-thu.sh · 90994/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T08:13:46Z SIGKILL → không tiến trình nào
+E9 lặp 75/100 · dang-dung-chinh · trễ 3040 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2041 ms
+E9 bắt đầu 2026-12-22T08:13:57Z CAY · dang-dung
+E9 dò: ngoài 55228 (đang chạy) con: 59642 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 59643 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 59642 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:14:44Z SIGTERM → 59642/nhóm 54311 node chay-that.mjs
+E9 lặp 74/100 — ĐỎ: không thấy tiến trình mẹ (59642) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:14:59Z CAY · dang-dung
+E9 dò: ngoài 95081 (đang chạy) con: 99241 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 99264 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 99241 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:17:27Z SIGTERM → 99241/nhóm 54311 node chay-that.mjs
+E9 lặp 76/100 — ĐỎ: không thấy tiến trình mẹ (99241) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:17:42Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T08:17:47Z SIGTERM → 53307/nhóm 54311 bash db-thu.sh · 53363/nhóm 54311 docker exec
+E9 tín hiệu 2026-12-22T08:17:57Z SIGKILL → không tiến trình nào
+E9 lặp 78/100 · dang-dung-chinh · trễ 3920 ms (còn đang chép) · xao: DB còn 0, tiến trình test còn không, dọn xong sau 1979 ms
+E9 bắt đầu 2026-12-22T08:18:08Z CAY · dang-dung
+E9 dò: ngoài 10242 (đang chạy) con: 14584 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --danh-sach <tmp> · con của mẹ: 14585 ~/.local/node-v24.21.0/bin/node ~/dev/worktrees-2.noindex/may-phu-onehub-invest/pipeline/chay-that.mjs --canh 14584 -- /Users/manhph
+E9 tín hiệu 2026-12-22T08:18:30Z SIGTERM → 14584/nhóm 54311 node chay-that.mjs
+E9 lặp 77/100 — ĐỎ: không thấy tiến trình mẹ (14584) hay thợ phụ (không) sau 180 giây — đã gửi SIGTERM để dọn
+E9 bắt đầu 2026-12-22T08:18:45Z CAY · dang-dung
+--- ghi chú (2026-12-22T08:21Z) ---
+Lượt lặp dừng tay ở lần 78/100. 54 lần sạch, 24 lần «không thấy thợ phụ»; không lần nào sót DB hay tiến trình.
+Cả 24 lần là kịch bản cần DB phụ; kịch bản DB của chính lượt vẫn sạch suốt. Từ 07:20Z và 07:26Z hai khe khác chạy pipeline_that, từ 08:08Z là ba.
+Trần của bộ chạy là bốn DB pipeline_that trên cụm; hai làn lặp cộng khe khác thì chạm trần, bộ chạy không mở thợ phụ.
+Chứng lại 08:20Z trên M5 (ba DB của khe khác đang sống): «bớt thợ — cụm đã có 4 DB pipeline_that đang sống (trần 4); chạy với 1 thợ».
+Lúc dừng lượt lặp, kit gửi TERM cho cả cây khi hai kịch bản đang dở: 22 giây sau không còn DB, tiến trình nào của lượt.

@@ -1,0 +1,113 @@
+{
+ "N": 3,
+ "luc": "2026-12-21T15:02:57.349Z",
+ "dung": null,
+ "giay": 2297,
+ "dia": [
+  153.8,
+  146.3,
+  138.7,
+  131.1,
+  153.2
+ ],
+ "kq": [
+  {
+   "phan": 1,
+   "uoc": 31.2,
+   "ma": 0,
+   "batDau": 1,
+   "giay": 2049,
+   "soCa": 27,
+   "ca": [
+    [
+     "✔",
+     "DO1-AC-6 chuyển bậc trên DB: lập mốc, bả",
+     1907
+    ],
+    [
+     "✔",
+     "SLT-DC-10 lát s03-loai-tin: lần một thêm",
+     108
+    ],
+    [
+     "✔",
+     "SLT-DC đối chiếu trên DB máy thu (ROLLBA",
+     108
+    ]
+   ],
+   "dem": "tests 26 pass 26 fail 0 skipped 0"
+  },
+  {
+   "phan": 2,
+   "uoc": 32.1,
+   "ma": 0,
+   "batDau": 17,
+   "giay": 2279,
+   "soCa": 3,
+   "ca": [
+    [
+     "✔",
+     "AC-4 rút offer giả qua đối soát",
+     497
+    ],
+    [
+     "✔",
+     "AC-9 stg không đổi",
+     251
+    ],
+    [
+     "✔",
+     "SLT-DC-7 nhóm gộp không lẫn bài khác PN ",
+     5
+    ],
+    [
+     "✔",
+     "SLT-DC-9 chạy lại với suy loại tắt: tin ",
+     52
+    ],
+    [
+     "✔",
+     "SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại",
+     1511
+    ],
+    [
+     "✔",
+     "SLT-DC đối chiếu trên DB máy thu (ROLLBA",
+     1511
+    ]
+   ],
+   "dem": "tests 7 pass 7 fail 0 skipped 0"
+  },
+  {
+   "phan": 3,
+   "uoc": 31.3,
+   "ma": 0,
+   "batDau": 36,
+   "giay": 2012,
+   "soCa": 4,
+   "ca": [
+    [
+     "✔",
+     "DO1-AC-9 detail các dòng do1-* qua bộ gh",
+     275
+    ],
+    [
+     "✔",
+     "AC-5 lượt sạch và lượt toàn thử",
+     510
+    ],
+    [
+     "✔",
+     "AC-6 bait gap tính lại",
+     480
+    ],
+    [
+     "✔",
+     "AC-8 thước dư lượng bắt được tin giả",
+     726
+    ]
+   ],
+   "dem": "tests 4 pass 4 fail 0 skipped 0"
+  }
+ ]
+}
