@@ -72,12 +72,12 @@ Ai đọc đầu ra này phía sau, khi S05 tạm dừng:
 - Mở lại nguồn S05. Trạng thái nguồn không đổi ở vòng này.
 - Lượt S05 khi nguồn mở mà khoá bận: vẫn chờ tối đa 5 phút rồi thoát 1 như cũ.
 - Đổi cách tính tin S05 khi nguồn tạm dừng, ví dụ sửa luật đọc rồi chạy lại 30 tin cũ: phải gọi `transform-fb` bằng tay.
-- Đổi lịch chạy. Lịch đang cài trên máy thu (bốn lượt mỗi ngày, cài 21/10) khác tệp lịch trong kho (06:00 Thứ Ba, Thứ Sáu, đổi 25/10,
-  chưa cài). Phải cài lại trước khi mở nguồn S05, vì mỗi lượt thu thật tốn tiền; việc ấy của phiên ZV, giao riêng.
+- Cài lại lịch trong mã của vòng này. Lịch đang cài trên máy thu (bốn lượt mỗi ngày, cài 21/10) khác tệp lịch trong kho (06:00 Thứ Ba,
+  Thứ Sáu, đổi 25/10, chưa cài). Bước cài lại nằm ở `ap-may-thu.md` phần B, chờ lời riêng của Mạnh; chưa làm thì không mở nguồn S05.
 
 ## Notes
 
-- Triển khai chỉ là gộp vào `main`: lịch chạy script từ checkout chính. Không cài lịch mới, không khởi động lại dịch vụ, không ghi DB.
+- Triển khai chỉ là gộp vào `main`: lịch chạy script từ checkout chính. Không khởi động lại dịch vụ, không ghi DB. Hồ sơ áp: `ap-may-thu.md`.
 - Kiểm sau khi gộp, trên bốn lượt kế (một ngày): mỗi lượt có dòng `JOB STEP [apify-facebook-daily] bước apify-facebook-collector mã 0` và
   dòng «S05 tạm dừng theo vòng đời», không có «bận >5′»; bản S03 có trước 06:00 đã vào kho trước 08:00. Lùi: hoàn lại commit gộp.
 - Hồ sơ đã ký liên quan: `cong-tac-that` AC-1, AC-5 (tạm dừng thoát 0, DB lỗi thoát khác 0), `khoa-nap-s05-paused` AC-6 (thu hỏng vẫn nạp),

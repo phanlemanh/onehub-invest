@@ -41,10 +41,10 @@
   },
   {
    "id": "OOS-4",
-   "p": "Sẽ KHÔNG đổi lịch chạy ở việc này. Lịch đang cài chạy 4 lượt mỗi ngày, khác lịch hai lượt mỗi tuần đã chốt; phải cài lại trước khi mở S05 để khỏi tốn tiền."
+   "p": "Sẽ KHÔNG tự cài lại lịch chạy. Lịch đang cài chạy 4 lượt mỗi ngày thay vì 2 lượt mỗi tuần đã chốt; em xin lời riêng của anh ở Cổng Bằng chứng, chưa cài thì chưa mở S05."
   }
  ],
- "scope_plain": "Gộp xong là có hiệu lực; không cài lịch mới, không khởi động lại gì, không ghi dữ liệu.",
+ "scope_plain": "Gộp xong là có hiệu lực; không khởi động lại gì, không ghi dữ liệu.",
  "coverage_plain": [
   {
    "i": 0,
