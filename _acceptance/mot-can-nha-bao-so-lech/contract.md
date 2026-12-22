@@ -5,7 +5,7 @@ slug: mot-can-nha-bao-so-lech
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-21-mot-can-nha-bao-so-lech-design.md
@@ -69,3 +69,8 @@ Ngưỡng SỐNG của `opportunity.md`, từng vế:
 - Không migration, không ghi dữ liệu; gộp xong là có trên cả hai cổng Ops, không có bước áp tay.
 - Tệp mã trùng với hồ sơ DO2 đã ký (`mot-can-nha*.tsx`, `quality-mot-can-nha.ts`): gộp vòng này làm bằng chứng DO2 cũ, phải ghim lại DO2 trong
   cùng PR; ba phép nhìn của DO2 (E3, E11, E16) không chạy được trong làn ghim.
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành không thấy gì khác trên màn. Về sau nếu cách đo số thay đổi, một phần bằng chứng nghiệm thu có thể vẫn được coi là còn mới dù đã cũ. — `_acceptance/mot-can-nha-bao-so-lech/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành trang Ops không bị ảnh hưởng. Người chạy nghiệm thu, nếu dừng công cụ xem màn theo một cách nhất định, có thể để lại máy chủ thử và cơ sở dữ liệu tạm chạy ngầm, làm lượt kiểm sau phải chờ hoặc hỏng. — `_acceptance/mot-can-nha-bao-so-lech/rang/nhin.sh`
+- Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Màn hình người vận hành thấy không đổi. Rủi ro là sau này sửa cách đo mà hồ sơ nghiệm thu cũ vẫn được coi là còn hiệu lực. — `_acceptance/mot-can-nha-bao-so-lech/evals.yaml`
+- Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hôm nay người dùng không bị gì. Nhưng nếu sau này một phép kiểm bị đổi tên hay xoá, bộ nghiệm thu vẫn báo đạt, và lỗi ở nhãn lệch có thể lọt tới người vận hành mà không ai biết. — `_acceptance/mot-can-nha-bao-so-lech/rang/chay.sh`
+- Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Ở các tab khu vực, nếu một số bị lệch mà không rõ tên phép soát, người vận hành thấy nhãn lệch kèm tên phần như «Căn». Trường hợp này, và trường hợp tên phép soát lạ ở cột gộp nhiều phần, chưa được kiểm tự động. — `app/tests/mot-can-nha-lech.test.tsx`
