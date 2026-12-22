@@ -29,7 +29,7 @@
   },
   {
    "id": "OOS-3",
-   "p": "Không sửa bốn script kiểm đường lùi nằm trong hồ sơ đã ký, dù chúng cũng gặp lỗi này và có thể báo «trùng» nhầm; giám sát sẽ xếp việc riêng."
+   "p": "Không sửa bốn script kiểm đường lùi nằm trong hồ sơ đã ký, dù chúng cũng gặp lỗi này và có thể báo «trùng» nhầm; việc riêng là HT81."
   },
   {
    "id": "OOS-4",
@@ -45,7 +45,7 @@
  "gap_probe_plain": [
   {
    "i": 0,
-   "p": "Sót bốn script kiểm đường lùi cũng gặp lỗi này. Để ngoài phạm vi, báo giám sát mở việc riêng."
+   "p": "Sót bốn script kiểm đường lùi cũng gặp lỗi này. Để ngoài phạm vi, việc riêng là HT81."
   },
   {
    "i": 1,

@@ -35,7 +35,7 @@ lần chấm. Tệp mới xuất hiện mà chưa xét thì E4 đỏ. Bảng c�
 - `gom-mu-s03-db.itest.ts` và `kho-thuoc-tinh-du-an.test.mjs`: cũng băm bảng lớn, nhưng chạy trên DB trống dựng từ migration.
 - Hai thước chạy thật `check-cloud-sync.mjs` và `kiem-tin-rao-gan-khu-vuc.mjs`: chỉ báo cỡ; bảng lớn nhất chúng băm ở 61% và 46%.
 - Bốn script `dau-van-tay.sh` trong bốn hồ sơ đã ký cũng băm trọn `field_assertions`, và nuốt lỗi truy vấn nên có thể báo «trùng» nhầm. Sửa
-  chúng là sửa hồ sơ đã ký: báo GS mở hàng riêng, chi tiết ở `bang-co.md`.
+  chúng là sửa hồ sơ đã ký: hàng riêng HT81, chi tiết ở `bang-co.md`.
 - Tăng tốc bộ agent, và cảnh báo sớm khi bảng khác gần trần.
 
 ## Known limits

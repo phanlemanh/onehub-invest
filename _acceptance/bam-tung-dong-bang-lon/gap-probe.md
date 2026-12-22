@@ -9,7 +9,7 @@ p2: 4
 ## Findings
 | Sev | Artifact | Thiếu gì | Kịch bản fail | Thước đo | Xử lý |
 |---|---|---|---|---|---|
-| P1 | bảng cỡ | Sót bốn script dấu vân tay băm trọn field_assertions, nuốt lỗi truy vấn | Đường lùi hỏng mà vẫn báo trùng | đọc hồ sơ | accepted: ngoài phạm vi vì nằm trong hồ sơ đã ký; ghi ở Out of scope, báo GS mở hàng riêng |
+| P1 | bảng cỡ | Sót bốn script dấu vân tay băm trọn field_assertions, nuốt lỗi truy vấn | Đường lùi hỏng mà vẫn báo trùng | đọc hồ sơ | accepted: ngoài phạm vi vì nằm trong hồ sơ đã ký; ghi ở Out of scope, hàng HT81 |
 | P1 | evals | E4 dựa vào danh sách tự khai | Test mới băm trọn bảng lớn mà E4 vẫn xanh | E4 | fixed: E4 tự quét mã, tệp chưa xét thì đỏ; đo cả dạng to_jsonb |
 | P1 | evals | E3 không xét tệp cấu hình và tệp chưa theo dõi | Đổi ngưỡng trong cấu hình mà E3 vẫn xanh | E3 | fixed: E3 xét cả kho, kể cả tệp chưa theo dõi |
 | P2 | evals | E1 xanh trên bản chép cũ còn dưới trần | Không chứng minh gì | E1 | fixed: dưới trần thì đỏ |
