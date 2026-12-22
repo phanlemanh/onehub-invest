@@ -127,22 +127,29 @@ def issue(ds, nguong): return [c for c in chuoi(ds) if len(c) >= nguong or any(x
 
 def s05():
     """Job nạp S05 (CHƯA BẬT ở VH5) — chỉ cho đối chứng E9. Tệp nhật ký tìm theo băm tên (kho công khai không chép tên nguồn).
-    Lượt = nhóm dòng JOB STEP mở bằng bước thu đầu tiên; giờ = mã snapshot gần nhất trước lượt; đỏ khi một bước mã khác 0."""
+    Lượt mở bằng dòng JOB STEP của bước thu (bước đầu của script). Đỏ khi một bước mã khác 0, hoặc khi lượt dừng ở vòng chờ khoá
+    nạp chung: script in «❌ khoá … bận» rồi thoát 1, KHÔNG in dòng JOB STEP nào nữa. Giờ: lượt nạp lấy mã snapshot cuối nó nạp;
+    lượt dừng ở khoá không in giờ nào nên rải đều giữa hai lượt có giờ hai bên (ước lượng, chỉ thứ tự là thật)."""
     tep = next((f for f in sorted(os.listdir(L)) if hashlib.sha256(f.encode()).hexdigest() == BAM_LOG_S05), None)
     if not tep: return []
     ra, cur, d, dau = [], None, None, None
     for l in doc(tep):
         m = re.search(r'__(2026-\d\d-\d\dT\d{4})', l)
         if m: d = m.group(1)
+        if l.startswith('❌ khoá ') and ' bận ' in l and cur: cur['do'] = True; continue
         b = re.match(r'JOB STEP \[[^\]]+\] bước (\S+) mã (\d+)', l)
         if not b: continue
         dau = dau or b.group(1)
-        if b.group(1) == dau and not (cur and cur['buoc'] == [dau]):
+        if b.group(1) == dau:
             if cur: ra.append(cur)
-            cur = {'d': d, 'do': False, 'buoc': []}
-        if cur is None: continue
-        cur['buoc'].append(b.group(1)); cur['do'] |= b.group(2) != '0'
+            cur = {'d': None, 'do': False}
+        elif cur: cur['d'] = d
+        if cur: cur['do'] |= b.group(2) != '0'
     if cur: ra.append(cur)
+    co = [i for i, r in enumerate(ra) if r['d']]
+    for a, b in zip(co, co[1:]):
+        t0, t1 = _dt(_iso(ra[a]['d'])), _dt(_iso(ra[b]['d']))
+        for i in range(a + 1, b): ra[i]['d'] = _ra(t0 + (t1 - t0) * (i - a) / (b - a))
     return [{'bd': _iso(r['d']), 'kt': _iso(r['d']), 'ma': 1 if r['do'] else 0, 'dl': False} for r in ra if trong(r['d'])]
 # Tệp nhật ký và nhãn gói của job nạp đêm S03 mang tên nguồn thật (tầng A, kho công khai): nhận theo băm sha256.
 BAM_LOG_DEM = '50d1de305b27cb04d0dc3eeea4e18965abc4db6f895d51c7c1171c8892771af2'

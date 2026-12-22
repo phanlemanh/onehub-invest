@@ -186,9 +186,9 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `s16-thuoc-tinh` | thu S16 | 1, trừ mã 40 (mất phiên, đã có cảnh báo đăng nhập) | báo ZK |
 | `thu-so-s06` | thu số S06 | 1, trừ mã 2 (dừng theo luật: captcha, bị chặn) | báo ZT |
 | `do-chi-tieu-thu` | đo chỉ tiêu thu | 1 | báo LL |
-| `sao-luu-ssd` | sao lưu ra SSD | 1 | xem `docs/ops/` mục sao lưu |
-| `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như trên |
-| `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như trên |
+| `sao-luu-ssd` | sao lưu ra SSD | 1 | đọc nhật ký lỗi `<nhãn>.err.log` của job trong `~/Library/Logs/onehub/` trên máy thu (ổ SSD chưa cắm, hết chỗ, khoá); script ở `~/onehub-backups/bin/`, ngoài kho này; báo phiên giám sát |
+| `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
+| `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
 | `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
@@ -199,6 +199,9 @@ Chưa bật, có lý do trong mã: job nạp S05 (đỏ vì chờ khoá nạp ch
 Đóng issue: issue đóng sau hai lượt bộ đẩy liền nhau không còn đỏ, tức sau khi một lượt do launchd khởi thoát 0. Muốn đóng sớm thì
 chờ lịch kế tiếp, hoặc chạy `launchctl kickstart gui/$(id -u)/com.oneinvest.<nhãn>` — việc của làn sở hữu job, không phải của bộ đẩy.
 Lượt chạy tay ngoài launchd không đóng issue. Khởi động lại máy làm số lượt về 0: chuỗi đỏ giữ nguyên tới lượt lịch đầu tiên.
+
+Dòng `WARN canh-bao: JOB FAIL mới của job «…» — job chưa bật cảnh báo (chờ VH5), chỉ ghi nhật ký` là của đường JOB FAIL cũ, vẫn còn in
+cả với job đã có ở bảng trên. Bỏ qua chữ «chưa bật»: job có mở issue hay không chỉ theo bảng trên.
 
 Dòng nhật ký mới:
 

@@ -26,7 +26,9 @@ const coTep = (tep) => {
 export function trangThaiJobRong(x) {
   const o = x && typeof x === "object" ? x : {};
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu: typeof o.thuoc?.tu === "string" ? o.thuoc.tu : null } };
+  const tu = typeof o.thuoc?.tu === "string" ? o.thuoc.tu : null;
+  // `biet`: thước đã từng cho kết luận (đỏ hay hết) kể từ lúc có tệp trạng thái. Mất tệp thì về false.
+  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true } };
 }
 
 /** Đọc kết quả lệnh thước `check-freshness.mjs --chi-cloud-sync`: "do" | "het" | "khong-do" | "la". */
@@ -149,6 +151,7 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   const kcs = khoaJob("cloud-sync");
   if (csLog && bang.some((j) => j.ten === "cloud-sync")) {
     const kq = docThuoc(goiLenh.thuoc({ log: csLog, bayGio }));
+    if (kq === "do" || kq === "het") tt.thuoc.biet = true;
     if (kq === "do") tt.thuoc.tu = tt.thuoc.tu ?? luc;
     else if (kq === "het") tt.thuoc.tu = null;
     else if (kq === "khong-do") warn.push("WARN canh-bao: thước Đồng bộ cloud không đo được — không mở, giữ issue thước đã mở");
@@ -161,7 +164,9 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
         doMap.set(kcs, { nguon: null, tinHieu: ["DONG-BO-CLOUD"], job: { ma: null, biDung: false, tinHieu: null, lien: st.lien ?? 0, tu: tt.thuoc.tu } });
       }
       khongXet.delete(kcs);
-    } else if (kq === "la" && dangMo.has(kcs) && !doMap.has(kcs)) khongXet.add(kcs);
+    } else if ((kq === "la" || (kq === "khong-do" && !tt.thuoc.biet)) && dangMo.has(kcs) && !doMap.has(kcs)) {
+      khongXet.add(kcs); // đầu ra lạ, hay mất trạng thái mà thước chưa kết luận: không biết thước đã hết đỏ chưa
+    }
   }
 
   // Khoá bước model: đỏ khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ (không so với giờ hiện tại).

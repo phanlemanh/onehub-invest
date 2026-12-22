@@ -12,6 +12,8 @@
  * của cây này với `--goc <checkout chính>` — mặc định `~/dev/onehub-invest`, đổi bằng biến CHAY_KHO_GOC.
  *
  *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs            # lượt đo
+ * Lượt đo tự chạy ba đối chứng trước khi kết luận: `gh` giả ghi được lời gọi qua đúng PATH của lượt khô; chính lệnh này với
+ * `--pha launchctl` phải thoát 1 với «không đo được»; và với `--pha vang` (launchctl list không có nhãn nào của kho) phải thoát 2.
  *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs --pha launchctl   # chiều đỏ: launchctl giả thoát 1 đứng đầu PATH → thoát 1
  *   node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs --pha soat        # chiều đỏ: bộ soát tầng A thiếu tên của chính nguồn ấy → thoát 1
  */
@@ -28,13 +30,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const TRAN_GIAY = 30;
 const LC = "/bin/launchctl";
 const pha = process.argv.includes("--pha") ? process.argv[process.argv.indexOf("--pha") + 1] : null;
-if (pha !== null && pha !== "launchctl" && pha !== "soat") {
-  console.log(`chay-kho: --pha chỉ nhận «launchctl» hay «soat»`);
+if (pha !== null && !["launchctl", "soat", "vang"].includes(pha)) {
+  console.log(`chay-kho: --pha chỉ nhận «launchctl», «soat» hay «vang»`);
   process.exit(2);
 }
 
 const lc = (...a) => spawnSync(LC, a, { encoding: "utf8", timeout: 5000 });
-const ds = lc("list");
+const ds = pha === "vang" ? { status: 0, stdout: "PID\tStatus\tLabel\n" } : lc("list");
 if (ds.status !== 0 || !/\scom\.oneinvest\./.test(ds.stdout ?? "")) {
   console.log("chay-kho: máy này không có nhãn launchd com.oneinvest — không phải máy thu, không chạy lượt khô");
   process.exit(2);
@@ -70,16 +72,21 @@ function motLuot() {
     if (existsSync(tepThat)) copyFileSync(tepThat, tepThu);
 
     const truoc = { bam: bam(), runs: soLuotBoDay() };
+    // Đối chứng: gọi `gh` qua đúng PATH ấy bằng cách lượt khô gọi (spawn theo tên) phải để lại một dòng; rồi xoá sổ.
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, DATABASE_URL: "postgres://127.0.0.1:1/khong" };
+    spawnSync(process.execPath, ["-e", 'require("node:child_process").spawnSync("gh", ["doi-chung"])'], { env });
+    const ghGhi = existsSync(ghLog) && readFileSync(ghLog, "utf8") === "doi-chung\n";
+    rmSync(ghLog, { force: true });
     const t0 = Date.now();
     const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/canh-bao-day.mjs"), "--thu", "--goc", GOC, "--trang-thai", tepThu], {
       encoding: "utf8",
       timeout: 60_000,
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, DATABASE_URL: "postgres://127.0.0.1:1/khong" },
+      env,
     });
     const giay = (Date.now() - t0) / 1000;
     const sau = { bam: bam(), runs: soLuotBoDay() };
     const ra = `${r.stdout ?? ""}${r.stderr ?? ""}`;
-    return { r, ra, giay, truoc, sau, goiGh: existsSync(ghLog) ? readFileSync(ghLog, "utf8").trim().split("\n").filter(Boolean).length : 0 };
+    return { r, ra, giay, truoc, sau, ghGhi, goiGh: existsSync(ghLog) ? readFileSync(ghLog, "utf8").trim().split("\n").filter(Boolean).length : 0 };
   } finally {
     rmSync(d, { recursive: true, force: true });
   }
@@ -101,8 +108,18 @@ const la = job.filter((x) => !/^(mã \d+|bị hệ thống dừng|chưa chạy t
 if (la.length) loi.push(`kết cục lạ: ${la.map((x) => `${x.ten} ${x.chu}`).join("; ")}`);
 if (khongDo.length) loi.push(`${khongDo.length} dòng «không đo được»: ${khongDo[0]}`);
 if (k.giay >= TRAN_GIAY) loi.push(`chạy ${k.giay.toFixed(1)} giây, quá ${TRAN_GIAY}`);
+if (!k.ghGhi) loi.push("gh giả không ghi được lời gọi đối chứng — «0 lời gọi gh» không nói lên gì");
 if (k.goiGh) loi.push(`${k.goiGh} lời gọi gh`);
+if (pha === null) {
+  const p = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--pha", "launchctl"], { encoding: "utf8", timeout: 120_000 });
+  if (p.status !== 1 || !/KHÔNG ĐẠT .*không đo được/.test(p.stdout ?? "")) loi.push(`chiều đỏ launchctl giả thoát 1: mong thoát 1 với «không đo được», ra ${p.status}`);
+  else console.log("chay-kho: chiều đỏ launchctl giả thoát 1 → thoát 1 với «không đo được»");
+  const v = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--pha", "vang"], { encoding: "utf8", timeout: 60_000 });
+  if (v.status !== 2 || (v.stdout ?? "").trim().split("\n").length !== 1) loi.push(`máy không có nhãn của kho: mong thoát 2 kèm một dòng, ra ${v.status}`);
+  else console.log("chay-kho: máy không có nhãn của kho → thoát 2 kèm một dòng");
+}
 if (k.truoc.bam !== k.sau.bam && k.truoc.runs === k.sau.runs) loi.push("tệp trạng thái thật đổi mà không có lượt launchd chen giữa");
+if (k.truoc.bam !== k.sau.bam && k.truoc.runs !== k.sau.runs) loi.push("ba lần đo đều có lượt launchd chen giữa — chưa chứng được trạng thái thật không đổi, chạy lại");
 // AC-8: nhãn THẬT của ba job S03, S06, S02 mang tên nguồn — đọc từ launchd của máy, không in ra; bộ soát tầng A phải chặn từng nhãn.
 const nhanThat = ds.stdout.split("\n").map((l) => l.split("\t")[2]).filter((n) => n?.startsWith(TIEN_TO));
 let chanNhan = 0;

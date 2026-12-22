@@ -63,12 +63,30 @@ khô ở bước 2 (0 nếu không job nào hỏng giữa hai lần đo). Lệch
 
 Theo dõi tuần đầu: số issue «Job nền thất bại» mỗi tuần, so với mức gần một mỗi ngày của bước 2.
 
+Bộ xử lý gói tin đang cài ở kho cảnh báo trùng từng byte với `scripts/canh-bao-day/cai-xu-ly.mjs` của nhánh (so băm 22/12), nên không cần
+cài lại gì ở kho ấy.
+
 ## 6. Cách lùi
 
 ```bash
-git -C ~/dev/onehub-invest revert --no-edit <sha gộp>   # qua PR revert như mọi lần vào main
+# trong một worktree của Claude, KHÔNG BAO GIỜ trong checkout chính: hook không chặn git revert, commit lùi sẽ nằm lại ở main tại máy
+# và lượt pull --ff-only sau đó hỏng. <sha gộp> là merge commit nên cần -m 1
+git fetch origin main && git switch -c fix/lui-don-bao-dong-gia origin/main
+git revert --no-edit -m 1 <sha gộp> && git push -u origin fix/lui-don-bao-dong-gia
+gh pr create --base main --title "revert(ops): VH5 job hỏng thì báo (don-bao-dong-gia)" --body "Lùi VH5."
+# sau khi PR lùi gộp:
+git -C ~/dev/onehub-invest pull --ff-only origin main
 cp -p ~/dev/onehub-invest/state/canh-bao-day.json.truoc-vh5 ~/dev/onehub-invest/state/canh-bao-day.json
 ```
 
 Mã cũ chỉ đọc `dieuKien`, `vach`, `kho` của tệp trạng thái và bỏ qua khoá `job`, nên chép lại bản sao lưu là đủ, không bắt buộc.
 Issue «Job nền thất bại» đang mở không tự đóng sau khi lùi (mã cũ không biết khoá ấy): đóng tay ở kho nhận.
+
+## 7. Việc sau, không thuộc hồ sơ này
+
+- `scripts/lib/canh-bao/dieu-kien.mjs:101` vẫn in «job chưa bật cảnh báo (chờ VH5)» cho job đã bật. Chỉ là chữ trong nhật ký tại máy, không
+  ảnh hưởng việc mở hay đóng issue; tệp nằm ngoài vùng của hàng này, runbook đã dặn bỏ qua câu ấy.
+- `enrich-run` in mã lỗi `40P01` mà không in chữ `deadlock detected`, nên deadlock ở bước ấy không được báo ngay lần đầu; nó vẫn tính
+  vào ngưỡng của job.
+- Bộ test `thuoc-dang-den-invest.db` đỏ 3/15 từ trước trên `main`; giám sát giữ việc này.
+- Ca KDM-AC-3 vượt trần 30 phút mỗi lượt con trên M5; hồ sơ này không đổi tệp nào nó đọc.
