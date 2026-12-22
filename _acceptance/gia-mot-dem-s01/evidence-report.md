@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b0dd232eb5180ac917043ac4a36a1cf766fa1608
-human_signoff:
+human_signoff: Mạnh 2026-12-22
 ---
 
 # Evidence Report: gia-mot-dem-s01

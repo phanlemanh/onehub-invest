@@ -5,7 +5,7 @@ slug: gia-mot-dem-s01
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-gia-mot-dem-s01-design.md
@@ -79,3 +79,14 @@ Source input: docs/plan/lo-trinh.json HT76; phiên giám sát giao 22/12 giờ V
 - Ngoài-9 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bộ kiểm chưa chứng minh được rằng nó sẽ phát hiện khi bản thu mới bị từ chối hoặc giá bị lấy sai chỗ. — `pipeline/scripts/s01-gia.itest.mjs`
 - Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu lúc lùi giá đang có việc khác đọc bảng chỉ số lâu, lệnh lùi sẽ chờ không có hạn và trang Ops cùng cổng trên máy thu có thể treo theo trong lúc đó. — `_acceptance/gia-mot-dem-s01/ap-may-thu/ap.md`
 - Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này chốt giữ việc áp giá theo kiểu được cả hoặc không ghi gì bị hỏng, bộ kiểm vẫn báo đạt và người vận hành có thể áp dở dang mà không biết trước. — `_acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh`
+- Lời áp: Mạnh gõ trong câu ký 2026-12-22 «áp lên DB máy thu và cloud: đồng ý»; phủ đúng lệnh ở `ap-may-thu/ap.md`. Lùi cần lời riêng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: lệnh lùi không có hạn chờ khoá; gặp lúc việc khác đang đọc bảng chỉ số thì trang Ops và cổng trên máy thu có thể đứng theo.
+  - Ngoài-2: hai chốt chống tệp SQL tự đóng giao dịch trong lệnh áp chưa có ca đỏ; hỏng chốt thì bộ kiểm vẫn báo đạt.
+  - Ngoài-3: rào tên DB của bộ kiểm từng chỉ chặn hai tên; đã đổi sang danh sách cho phép ở `98495fe2f`.
+  - Ngoài-4: khối lùi và khối kiểm sau từng không chạy được ở cửa sổ mới; đã sửa ở `98495fe2f`.
+  - Ngoài-5: chú thích đầu tệp đặt lại giá đêm từng chỉ sai trình tự; đã sửa ở `98495fe2f`.
+  - Ngoài-6: lệnh áp từng nuốt lỗi của bước tính chỉ số; đã sửa ở `401fc1978`.
+  - Ngoài-7: ca kiểm dòng CẢNH BÁO dùng kết quả dựng tay; transform ngừng in cảnh báo thì bộ kiểm không biết.
+  - Ngoài-8: chưa có ca kiểm đêm trống được điền giá, nhất là ở TP.HCM.
+  - Ngoài-11: bộ kiểm chưa chứng minh được nó sẽ đỏ khi bản thu v17 bị từ chối hoặc giá lấy sai chỗ.
