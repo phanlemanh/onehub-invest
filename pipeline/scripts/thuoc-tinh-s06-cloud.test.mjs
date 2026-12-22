@@ -60,15 +60,43 @@ test("tờ áp cloud đủ năm mục và trích nguyên văn lời Hỏi-2", ()
   for (const c of COT) assert.ok(AP.includes(c), `ap.md không nhắc ${c}`);
 });
 
-test("diff nhánh không thêm lời gọi DDL hay Management API vào tệp mã (không lệnh cloud nào chạy trong vòng)", () => {
-  const laTepMa = (f) => /\.(mjs|cjs|js|ts|tsx|sh)$/.test(f) && !f.startsWith("_acceptance/")
-    && !/(^|\/)(tests?|__tests__|fixtures?)\//.test(f) && !/\.(test|itest|spec)\.[a-z]+$/.test(f);
-  const laDongDdl = (l) => l.startsWith("+") && /api\.supabase\.com|ALTER TABLE|CREATE TABLE|DROP TABLE/i.test(l);
-  const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).trim();
-  const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: GOC, encoding: "utf8" }).split("\n").filter(Boolean).filter(laTepMa);
-  for (const f of tep) {
-    const hit = execFileSync("git", ["diff", base, "HEAD", "--", f], { cwd: GOC, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 })
-      .split("\n").find(laDongDdl);
-    assert.equal(hit, undefined, `${f} thêm lời gọi DDL hay Management API: ${hit}`);
+// Phạm vi «trong vòng» của rào này là đúng các tệp mã PR #717 (hồ sơ thuoc-tinh-nguon-s06) đã đổi. Bản đầu quét mọi tệp mã
+// của diff merge-base..HEAD, nên sau khi gộp nó chặn mọi nhánh về sau, kể cả DDL trên lược đồ tạm của DB thử (NG5 vòng 1).
+// GS thu hẹp ngày 20/12 (sổ quyết định danh-ba-nguoi-len-cloud); regex và chiều đỏ giữ nguyên.
+const TEP_HO_SO = Object.freeze([
+  "agent/src/vocab.generated.ts",
+  "app/src/components/listing/offer-body.tsx",
+  "app/src/lib/offers-filters.ts",
+  "app/src/lib/offers-public.ts",
+  "app/src/lib/vocab.generated.ts",
+  "pipeline/lib/dac-trung-s06.mjs",
+  "pipeline/lib/nap-045.mjs",
+  "pipeline/lib/vocab.generated.mjs",
+  "pipeline/sync-cloud.mjs",
+  "pipeline/transform-chotot.mjs",
+  "scripts/suite-neu-doi.mjs",
+]);
+const laDongDdl = (l) => l.startsWith("+") && /api\.supabase\.com|ALTER TABLE|CREATE TABLE|DROP TABLE/i.test(l);
+
+/** Dòng DDL đầu tiên mỗi tệp của hồ sơ trong diff; `diffCua(f)` trả chữ diff của tệp f. */
+function dongDdlHoSo(tepDoi, diffCua) {
+  const ra = [];
+  for (const f of tepDoi.filter((x) => TEP_HO_SO.includes(x))) {
+    const hit = diffCua(f).split("\n").find(laDongDdl);
+    if (hit !== undefined) ra.push(`${f}: ${hit}`);
   }
+  return ra;
+}
+
+test("diff nhánh không thêm lời gọi DDL hay Management API vào tệp mã của hồ sơ (không lệnh cloud nào chạy trong vòng)", () => {
+  const base = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: GOC, encoding: "utf8" }).trim();
+  const tep = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { cwd: GOC, encoding: "utf8" }).split("\n").filter(Boolean);
+  const diffCua = (f) => execFileSync("git", ["diff", base, "HEAD", "--", f], { cwd: GOC, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  assert.deepEqual(dongDdlHoSo(tep, diffCua), [], "tệp của hồ sơ thêm lời gọi DDL hay Management API");
+});
+
+test("chiều đỏ: tệp của hồ sơ thêm ALTER TABLE thì rào đỏ; tệp ngoài hồ sơ không thuộc phạm vi rào", () => {
+  const diff = { "pipeline/sync-cloud.mjs": "+  await exec(\"ALTER TABLE public.sale_offers ADD COLUMN x text\");", "pipeline/scripts/khac.mjs": "+ALTER TABLE t DISABLE TRIGGER g" };
+  assert.deepEqual(dongDdlHoSo(Object.keys(diff), (f) => diff[f]), ["pipeline/sync-cloud.mjs: +  await exec(\"ALTER TABLE public.sale_offers ADD COLUMN x text\");"]);
+  assert.deepEqual(dongDdlHoSo(["pipeline/sync-cloud.mjs"], () => "+// không có DDL"), []);
 });
