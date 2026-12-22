@@ -66,4 +66,5 @@ evals:
     chay_rieng: true
     long_running: 180
     expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/**) không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (HT69 vòng 2). GS phán 22/12"
+    paths: [pipeline/lib/s01-gia.mjs, pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/transform-airbnb.mjs, pipeline/transform-hcmc-simple.mjs, pipeline/scripts/s01-gia.test.mjs, pipeline/scripts/s01-gia.itest.mjs, pipeline/sql/300_metrics.sql, pipeline/sql/400_breakdowns.sql, pipeline/sql/410_listing_stats.sql, _acceptance/gia-mot-dem-s01/ap-may-thu/**, _acceptance/gia-mot-dem-s01/do/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
