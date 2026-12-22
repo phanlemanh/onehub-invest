@@ -1,3 +1,4 @@
+import { LocalOnlyAlert } from "@/components/ops/local-only-alert"
 import { Badge } from "@/components/reui/badge"
 import { Timeline, TimelineContent, TimelineHeader, TimelineItem, TimelineSeparator, TimelineTitle } from "@/components/reui/timeline"
 import { fmtVnDateTime } from "@/lib/format"
@@ -21,7 +22,7 @@ export async function VungLichSu({ partyKey }: { partyKey: string }) {
   const ls = await layVung(() => docLichSu(partyKey, ng1))
   if (!ls.ok || !ng.ok) return <VungHong vung="lich-su" />
   const weeks = ng1?.weeks ?? []
-  const suKien = ls.data
+  const { suKien, chiMayThu } = ls.data
   return (
     <VungKhung vung="lich-su" mo="Tin mới theo tuần và các lần danh bạ đổi về người này.">
       <div className="flex flex-col gap-6">
@@ -29,6 +30,11 @@ export async function VungLichSu({ partyKey }: { partyKey: string }) {
           <PersonTuanChart weeks={weeks} />
         ) : (
           <p className="text-muted-foreground text-sm" data-ho-so-chua-ng1="">{CHUA_CO_NG1}</p>
+        )}
+        {chiMayThu && (
+          <div data-ho-so-chi-may-thu="su-kien">
+            <LocalOnlyAlert title="Chỉ ở máy thu">Sự kiện gộp, tách của danh bạ chỉ có ở máy thu. Mở cổng Ops trên máy thu để xem.</LocalOnlyAlert>
+          </div>
         )}
         {suKien.length === 0 ? (
           <VungTrong tieuDe="Chưa có sự kiện nào" mo="Sự kiện xuất hiện khi người này có tin đầu, bí danh mới hay được gộp, tách." />

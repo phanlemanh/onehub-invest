@@ -587,7 +587,7 @@ _Avoid_: ruler
 - Code: `bait_gap_pct` · RESO: không có — chỉ số P4
 _Avoid_: bait gap
 
-**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt).
+**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt). Với S01 là tổng tiền của kỳ trang in (sau giảm giá, trước thuế) chia số đêm trên nhãn «cho N đêm»; không có nhãn số đêm thì để trống, không đoán (HT76, `pipeline/lib/s01-gia.mjs`).
 - Code: `price_listed` · RESO: không có mô hình STR
 
 ## Chỉ số
