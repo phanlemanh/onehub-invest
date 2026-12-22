@@ -19,18 +19,25 @@ rõ cả hai: DB máy thu và cloud.
 cd ~/dev/onehub-invest/pipeline
 export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
 P(){ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -q; }
-# giá căn S01 đang sống từ bản thu cuối (hanoi thắng hcmc thắng vn) bằng hàm giá của transform; CẢNH BÁO thì lùi, thoát 1, dừng ở đây
-node ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-can.mjs \
-  && P < ../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql \
-  && for f in 300_metrics 400_breakdowns 410_listing_stats 450_dq_checks; do P < sql/$f.sql; done
+node ../_acceptance/gia-mot-dem-s01/ap-may-thu/ap-mot-giao-dich.mjs && P < sql/450_dq_checks.sql
 ```
 
-Bước giá căn in `CẢNH BÁO` thì tự lùi, không ghi gì, và khối dừng; báo, không chạy tiếp tay. Không chạy ba transform thay bước này: transform
-`hcmc` tạo thêm 34 căn TP.HCM có bản thu ngày 07/11 mà chưa từng qua transform (đo 22/12 trên bản chép), ngoài phạm vi của hàng.
+Lệnh `node` làm trọn trong **một giao dịch**: giá căn đang sống từ bản thu cuối (hanoi thắng hcmc thắng vn) → giá đêm → 300, 400, 410 → so ADR, RevPAR ba
+thị trường với mục 2 → ghi. Xong thì in `ĐÃ ÁP TRỌN`.
+
+**Dừng giữa chừng thì không có gì để lùi.** Gặp lỗi, `CẢNH BÁO`, hay số khác mục 2 thì lệnh lùi hết và thoát 1: DB máy thu y như trước, cloud không
+nhận gì. Báo giám sát, không chạy tiếp tay. Riêng 450 chạy sau khi đã ghi: 450 hỏng thì giá và chỉ số vẫn đúng, chỉ chạy lại dòng 450.
+
+**Bắt đầu ngay sau dòng `sync xong` của `pipeline/logs/cloud-sync.log`.** Lượt đẩy cloud kế mở sau khoảng 18 phút (đo 22/12), đủ để áp và chạy mục 5
+trước khi số mới rời máy. Không cần tạm dừng tác vụ đẩy cloud: nó đọc DB trong một lần chụp nên chỉ thấy trọn số cũ hoặc trọn số mới. Lượt đẩy lỡ chụp ngay trước
+lúc áp mà đọc ba bảng chỉ số sau lúc áp thì thấy bảng rỗng; chốt chặn tụt dừng lượt ấy, lượt sau gửi đủ.
+
+Không chạy ba transform thay bước giá căn: transform `hcmc` tạo thêm 34 căn TP.HCM có bản thu ngày 07/11 mà chưa từng qua transform (đo 22/12 trên bản
+chép), ngoài phạm vi của hàng.
 
 ## 2. Số chạy thử
 
-Số dưới là số tính trước bằng câu đo chỉ đọc (21/12, bản chép DB máy thu). Trước Cổng Bằng chứng thay bằng số của chính lệnh áp trên bản chép mới nhất.
+Số tính trước bằng câu đo chỉ đọc (21/12, bản chép DB máy thu); lệnh áp trên bản chép ra đúng các số này. Lệnh áp tự đọc hai dòng ADR, RevPAR để so.
 
 | | Hà Nội | TP.HCM | Hải Phòng |
 |---|---|---|---|
@@ -45,21 +52,26 @@ Số dưới là số tính trước bằng câu đo chỉ đọc (21/12, bản 
 mkdir -p ~/onehub-backups/db
 B=~/onehub-backups/db/truoc-ht76-$(date -u +%Y%m%dT%H%M%SZ)
 Q(){ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -h localhost -U oneinvest -d oneinvest -v ON_ERROR_STOP=1 -Atc "$1"; }
-Q "COPY (SELECT id, price_listed FROM listing_records WHERE id LIKE 'abnb\_%') TO STDOUT" > $B-can.tsv
-Q "COPY (SELECT listing_id, night, price FROM nights WHERE listing_id LIKE 'abnb\_%') TO STDOUT" > $B-dem.tsv
-wc -l $B-can.tsv $B-dem.tsv      # phải bằng count(*) của hai câu trên
+Q "COPY (SELECT id, price_listed FROM listing_records WHERE id LIKE 'abnb\_%') TO STDOUT" > $B-can.tsv \
+  && Q "COPY (SELECT listing_id, night, price FROM nights WHERE listing_id LIKE 'abnb\_%') TO STDOUT" > $B-dem.tsv \
+  && [ $(wc -l < $B-can.tsv) = $(Q "SELECT count(*) FROM listing_records WHERE id LIKE 'abnb\_%'") ] \
+  && [ $(wc -l < $B-dem.tsv) = $(Q "SELECT count(*) FROM nights WHERE listing_id LIKE 'abnb\_%'") ] \
+  && echo "SAO LƯU ĐỦ: $B"
 ```
+
+Không thấy dòng `SAO LƯU ĐỦ` thì không áp.
 
 Ba bảng chỉ số không cần sao lưu: tính lại được trọn từ hai cột này.
 
 ## 4. Cách lùi
 
 Cần lời Mạnh lúc lùi, vì cloud cũng đổi theo. **Hoàn PR trên `main` trước**, xong trước 19:30 Chủ nhật; còn mã mới trên `main` thì lượt tuần kế
-đổi lại giá Hà Nội. Rồi nạp hai tệp vào bảng tạm, đặt lại giá trong một giao dịch, rồi chạy lại 300, 400, 410:
+đổi lại giá Hà Nội. Rồi nạp hai tệp vào bảng tạm, đặt lại giá và tính lại 300, 400, 410, cũng trong một giao dịch. Mục này chỉ dùng khi đã
+in `ĐÃ ÁP TRỌN` mà phải quay về; chạy ở cùng cửa sổ với mục 1 và 3 (dùng `$B` và `P`):
 
 ```bash
-docker cp $B-can.tsv one-invest-db:/tmp/ht76-can.tsv && docker cp $B-dem.tsv one-invest-db:/tmp/ht76-dem.tsv
-P <<'SQL'
+docker cp $B-can.tsv one-invest-db:/tmp/ht76-can.tsv && docker cp $B-dem.tsv one-invest-db:/tmp/ht76-dem.tsv && {
+cat <<'SQL'
 BEGIN;
 CREATE TEMP TABLE can(id text PRIMARY KEY, gia numeric) ON COMMIT DROP;
 CREATE TEMP TABLE dem(id text, night date, gia numeric, PRIMARY KEY (id, night)) ON COMMIT DROP;
@@ -67,16 +79,18 @@ CREATE TEMP TABLE dem(id text, night date, gia numeric, PRIMARY KEY (id, night))
 \copy dem FROM '/tmp/ht76-dem.tsv'
 UPDATE listing_records l SET price_listed = c.gia FROM can c WHERE c.id = l.id AND l.price_listed IS DISTINCT FROM c.gia;
 UPDATE nights n SET price = d.gia FROM dem d WHERE d.id = n.listing_id AND d.night = n.night AND n.price IS DISTINCT FROM d.gia;
-COMMIT;
 SQL
-for f in 300_metrics 400_breakdowns 410_listing_stats; do P < sql/$f.sql; done
+sed -E '/^(BEGIN|COMMIT);$/d' sql/300_metrics.sql sql/400_breakdowns.sql sql/410_listing_stats.sql && printf 'COMMIT;\n\\echo ĐÃ LÙI TRỌN\n'
+} | P
 ```
+
+Không thấy dòng `ĐÃ LÙI TRỌN` thì lệnh lùi chưa ghi gì; báo, không chạy tiếp tay.
 
 ## 5. Lệnh kiểm sau
 
 ```bash
 cd ~/dev/onehub-invest
-node _acceptance/gia-mot-dem-s01/do/do-gia-mot-dem.mjs --kiem-sau     # 0 căn lệch bản thô chia số đêm, 0 đêm khác giá căn; in ADR, RevPAR để so mục 2
+node _acceptance/gia-mot-dem-s01/do/do-gia-mot-dem.mjs --kiem-sau --so-ap _acceptance/gia-mot-dem-s01/ap-may-thu/ap.md   # 0 căn lệch bản thô chia số đêm, 0 đêm khác giá căn, ADR và RevPAR bằng mục 2
 tail -40 pipeline/logs/cloud-sync.log                                 # lượt đồng bộ kế xong, không JOB FAIL
 ```
 

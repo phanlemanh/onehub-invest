@@ -87,6 +87,13 @@ doc)
 lui)
   chuan_hoa_chi_so   # ba bảng chỉ số của bản chép có thể cũ hơn giá đêm: tính lại một lần để «trước» là trạng thái nhất quán
   for t in $NAM; do bam "$t" > "$TAM/h0-$t"; done
+  # chiều đỏ: bước cuối (410) hỏng giữa chừng → lệnh áp phải thoát khác 0 và cả năm bảng y như trước, không để số dở cho lượt đẩy cloud
+  Q "ALTER TABLE listing_stats ADD CONSTRAINT ht76_hong CHECK (false) NOT VALID" > /dev/null
+  if khoi 1 | chay_khoi > "$TAM/hong.log" 2>&1; then echo "AP HONG MA THOAT 0: 410 hỏng mà lệnh áp vẫn báo xong" >&2; exit 1; fi
+  grep -q ht76_hong "$TAM/hong.log" || { cat "$TAM/hong.log" >&2; echo "lệnh áp đỏ mà không vì bước 410 cấy hỏng" >&2; exit 1; }
+  Q "ALTER TABLE listing_stats DROP CONSTRAINT ht76_hong" > /dev/null
+  for t in $NAM; do [ "$(bam "$t")" = "$(cat "$TAM/h0-$t")" ] || { echo "AP DO DANG: 410 hỏng mà bảng $t đã đổi" >&2; exit 1; }; done
+  echo "chiều đỏ: 410 hỏng giữa chừng → lệnh áp thoát khác 0, 5/5 bảng y như trước"
   { khoi 3; khoi 1; echo "node '$DO' --kiem-sau"; echo "echo \"\$B\" > '$TAM/B'"; } | chay_khoi
   for t in $NAM; do [ "$(bam "$t")" != "$(cat "$TAM/h0-$t")" ] || { echo "bảng $t không đổi sau áp — so hai trạng thái giống nhau" >&2; exit 1; }; done
   B=$(cat "$TAM/B")
