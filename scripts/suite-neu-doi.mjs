@@ -51,6 +51,10 @@ const LOI_PIPELINE = [
   "_acceptance/the-dia-chi-nhom-s03/ap-may-thu/**",
   // pipeline/scripts/kho-thuoc-tinh-du-an.test.mjs (DA15) đọc hồ sơ: trích DD 2.1, tờ áp, lùi.
   "_acceptance/kho-thuoc-tinh-du-an/**",
+  // HT69 mang hộ: test của BT5 (sổ lượt chạy S06) và GT6 (đổi giá cùng căn) đọc ba tệp này; hai hàng ấy không được đổi scripts/ hoặc đã chấm xong.
+  "_acceptance/so-luot-chay-s06/ap-may-thu.md",
+  "_acceptance/so-luot-chay-s06/contract.md",
+  "_acceptance/doi-gia-cung-can/discovery/dd-2.1-trich.json",
   // pipeline/tests/dien-tich-suy-ra.itest.mjs (GC2 E5) áp tệp lùi của migration 154.
   "_acceptance/dien-tich-suy-ra-toa-truc/lui/**",
   // pipeline/tests/offer-area-band.itest.mjs (GC3 E1) áp tệp lùi của view 158.

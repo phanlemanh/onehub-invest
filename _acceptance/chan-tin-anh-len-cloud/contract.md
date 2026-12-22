@@ -107,5 +107,7 @@ Quét tay theo bốn trục rời (sổ: «bỏ coverage-scan»), số đếm t�
 - Gộp sau NG5; đo lại AC-8 trên DB máy thu thật dưới khoá `s4` trước khi gộp.
 - Vòng 2 (Mạnh trả lại ở Cổng Bằng chứng 21/12, «Trả lại sửa»): sửa AC-4 cho phép quét chạy thật trên CI; nâng Ngoài-1, Ngoài-2 thành
   AC-10; Ngoài-3 vào giới hạn đã biết.
+- HT69 mang hộ ba dòng bảng vùng của BT5 và GT6 (`LOI_PIPELINE` trong `scripts/suite-neu-doi.mjs`), không đổi hành vi sản phẩm: giám sát
+  phán 22/12, sau khi Mạnh duyệt phạm vi; không thêm hay sửa tiêu chí nào.
 - Known limits (Ngoài-3 vòng 1): test cửa (c) của lệnh dọn ghi sổ băm đồng bộ bằng tay đúng khuôn bên đọc, không đi qua bộ ghi sổ thật của lượt đồng bộ
   (`pipeline/tests/tin-anh-len-cloud.itest.mjs`, hàm `ghiSoBam`): sổ băm đổi khuôn sau này thì cửa (c) có thể mù mà test không báo.
