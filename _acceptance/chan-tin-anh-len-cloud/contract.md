@@ -5,7 +5,7 @@ slug: chan-tin-anh-len-cloud
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-21-chan-tin-anh-len-cloud-design.md
 lo_trinh_ma: HT69
 approved_by: Mạnh
@@ -111,3 +111,10 @@ Quét tay theo bốn trục rời (sổ: «bỏ coverage-scan»), số đếm t�
   phán 22/12, sau khi Mạnh duyệt phạm vi; không thêm hay sửa tiêu chí nào.
 - Known limits (Ngoài-3 vòng 1): test cửa (c) của lệnh dọn ghi sổ băm đồng bộ bằng tay đúng khuôn bên đọc, không đi qua bộ ghi sổ thật của lượt đồng bộ
   (`pipeline/tests/tin-anh-len-cloud.itest.mjs`, hàm `ghiSoBam`): sổ băm đổi khuôn sau này thì cửa (c) có thể mù mà test không báo.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: Sau khi dọn ảnh công khai, lệnh không tự ghi việc xoá theo lời cho phép nào; lúc chạy thật phải ghi tay lời ấy vào hồ sơ áp.
+  - Ngoài-2: Ai gỡ phần dựng DB thử của CI thì lượt chấm trên máy có thể báo bỏ qua thay vì đỏ; CI trên GitHub vẫn bắt.
+  - Ngoài-3: Sổ giới hạn từng ghi hai lỗi đã sửa như còn sống; đã đóng hai hàng ấy lúc đóng gói vòng 3.
+  - Ngoài-4: Chạy tiếp lệnh dọn với tên thùng đặt sai nhưng có thật thì lệnh báo xong dù chưa xoá tệp nào; lúc chạy thật phải đối chiếu số tệp đã xoá.
+  - Ngoài-5: Cùng việc với Ngoài-3: hai hàng đã sửa còn ghi là sống; đã đóng lúc đóng gói vòng 3.
+  - Ngoài-6: Sổ băm đổi khuôn sau này thì chốt chặn của lệnh dọn có thể mất tác dụng mà bài kiểm không báo (cùng giới hạn với Ngoài-3 vòng 1).
