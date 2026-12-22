@@ -1,36 +1,36 @@
 ---
 schema_version: 2
 feature_slug: so-luot-chay-s06
-verdict: REJECT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 967d47975e34d394d3f59960cf18394bd4e1bc1b
+verified_commit: 114441c3c73f7f5ec90f7d6ed74439290ff9fd34
 human_signoff:
 ---
 
 # Evidence Report: so-luot-chay-s06
 
-Cả 13 eval đều đạt. Vòng bị trả lại vì một lệnh suite không gắn eval bị đỏ: `node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'`. Ca trượt là «AC-3 không còn khuôn cũ» trong `pipeline/scripts/entrypoint-symlink.test.mjs`, gọi tên tệp mới của vòng này, `pipeline/scripts/so-luot-chay-thuan.test.mjs`. Đọc mã cho thấy nguyên nhân khả dĩ: bộ quét bắt tệp có cả `argv[1]` lẫn `import.meta.url`, và tệp ấy có `sys.argv[1]` trong chuỗi lệnh Python (dòng 243) cùng `import.meta.url` (dòng 16). Chưa chạy thử bản sửa.
+Round 2: 13 eval đều đạt và các lệnh suite không gắn eval đều đạt. Round này chạy lại E2, E8, E10, E11, E13 cùng các lệnh suite. E1, E3, E4, E5, E6, E7, E9, E12 mang sang từ round 1.
 
-Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt` trong `s4-args.json`), không phải giờ xong của từng lệnh.
+Giờ `verified_at` của các khối chạy ở round này là giờ khởi lượt chấm (`invokedAt` trong `s4-args.json`), không phải giờ xong của từng lệnh. Khối mang sang giữ giờ của round 1.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS |
+| E1 | AC-1 | test | PASS (mang từ vòng 1) |
 | E2 | AC-2 | test | PASS |
-| E3 | AC-2 | test | PASS |
-| E4 | AC-3 | test | PASS |
-| E5 | AC-4 | test | PASS |
-| E6 | AC-5 | test | PASS |
-| E7 | AC-6 | test | PASS |
+| E3 | AC-2 | test | PASS (mang từ vòng 1) |
+| E4 | AC-3 | test | PASS (mang từ vòng 1) |
+| E5 | AC-4 | test | PASS (mang từ vòng 1) |
+| E6 | AC-5 | test | PASS (mang từ vòng 1) |
+| E7 | AC-6 | test | PASS (mang từ vòng 1) |
 | E8 | AC-7 | test | PASS |
-| E9 | AC-8 | test | PASS |
+| E9 | AC-8 | test | PASS (mang từ vòng 1) |
 | E10 | AC-9 | test | PASS |
 | E11 | AC-7 | script | PASS |
-| E12 | AC-7 | test | PASS |
+| E12 | AC-7 | test | PASS (mang từ vòng 1) |
 | E13 | AC-1 | test | PASS |
 
 ## Evidence
@@ -41,17 +41,18 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E2
-  run_id: minted-so-luot-chay-s06-E2-r1
+  run_id: minted-so-luot-chay-s06-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.slc_thuan
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
   output: |
-    ℹ duration_ms 4284.257125
+    ℹ duration_ms 4240.342458
 
 - eval: E3
   run_id: minted-so-luot-chay-s06-E3-r1
@@ -59,8 +60,9 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-so-luot-chay-s06-E4-r1
@@ -68,8 +70,9 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-so-luot-chay-s06-E5-r1
@@ -77,8 +80,9 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-so-luot-chay-s06-E6-r1
@@ -86,8 +90,9 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-so-luot-chay-s06-E7-r1
@@ -95,17 +100,18 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E8
-  run_id: minted-so-luot-chay-s06-E8-r1
+  run_id: minted-so-luot-chay-s06-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.slc_thuan
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
   output: |
-    ℹ duration_ms 4284.257125
+    ℹ duration_ms 4240.342458
 
 - eval: E9
   run_id: minted-so-luot-chay-s06-E9-r1
@@ -113,26 +119,27 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E10
-  run_id: minted-so-luot-chay-s06-E10-r1
+  run_id: minted-so-luot-chay-s06-E10-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.slc_thuan
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
   output: |
-    ℹ duration_ms 4284.257125
+    ℹ duration_ms 4240.342458
 
 - eval: E11
-  run_id: minted-so-luot-chay-s06-E11-r1
+  run_id: minted-so-luot-chay-s06-E11-r2
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.slc_diff
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
   output: |
-    SLC-AC-7 đạt: 31 tệp đổi, không tệp job nào · kho giả và đối chứng đạt
+    SLC-AC-7 đạt: 35 tệp đổi, không tệp job nào · kho giả và đối chứng đạt
 
 - eval: E12
   run_id: minted-so-luot-chay-s06-E12-r1
@@ -140,67 +147,60 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
   baseline: n-a
   verifier: config:executors.test.slc_db
   verified_at: 2026-12-22T01:01:43Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-4 phu-4
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E13
-  run_id: minted-so-luot-chay-s06-E13-r1
+  run_id: minted-so-luot-chay-s06-E13-r2
   exit_code: 0
-  baseline: red
+  baseline: n-a
   verifier: config:executors.suite.pipeline_that
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
   output: |
-    may-phu-xuat-xu: M5 phu
+    may-phu-xuat-xu: M5-4 phu-4
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-so-luot-chay-s06-SUITE-lint-r1
+  run_id: minted-so-luot-chay-s06-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-so-luot-chay-s06-SUITE-test_a-r1
-  exit_code: 1
-  verified_at: 2026-12-22T01:01:43Z
-  output: |
-    ℹ pass 943
-    ℹ fail 1
-    ℹ skipped 21
-    test at scripts/entrypoint-symlink.test.mjs:134:1
-    ✖ AC-3 không còn khuôn cũ
-      AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal
-      'AC-3 còn lối vào khuôn cũ: pipeline/scripts/so-luot-chay-thuan.test.mjs'
+  run_id: minted-so-luot-chay-s06-SUITE-test_a-r2
+  exit_code: 0
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-so-luot-chay-s06-SUITE-test_b-r1
+  run_id: minted-so-luot-chay-s06-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-so-luot-chay-s06-SUITE-test_lint_rules-r1
+  run_id: minted-so-luot-chay-s06-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-so-luot-chay-s06-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-so-luot-chay-s06-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-so-luot-chay-s06-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-22T01:01:43Z
+  verified_at: 2026-12-22T03:58:10Z
 
 ## Known limits
 
@@ -208,13 +208,9 @@ Giờ `verified_at` ở mọi khối là giờ khởi lượt chấm (`invokedAt
 
 ## Analyst
 
-none — không eval nào được đo là xanh ở cả hai phía. Chỉ E13 có số đo baseline (red); mười hai eval còn lại là n-a, nên chưa có số đo về khả năng phân biệt của chúng. E13 là eval hạ tầng, không chấm tiêu chí nào; `s4-args.json` liệt `scripts/suite-neu-doi.mjs` ở mục `coVangEval.mergeBase`, nên chữ red của nó có thể chỉ do lệnh chưa có trên cây cũ.
+carried tu round 1 — baseline khong do lai round nay
 
-### Baseline khong do
-
-- bash db/db-thu.sh oneinvest_suite_slc --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay.test.mjs: bo qua baseline: tep pipeline/scripts/so-luot-chay.test.mjs co o cay dang kiem nhung chua co o merge-base 59ad2d93a19167520b24dc347d91d5c25e7c26ce — eval moi, chay tren code cu khong phan biet gi
-- node --test pipeline/scripts/so-luot-chay-thuan.test.mjs: bo qua baseline: tep pipeline/scripts/so-luot-chay-thuan.test.mjs co o cay dang kiem nhung chua co o merge-base 59ad2d93a19167520b24dc347d91d5c25e7c26ce — eval moi, chay tren code cu khong phan biet gi
-- node _acceptance/so-luot-chay-s06/probes/diff-vong.mjs: bo qua baseline: tep _acceptance/so-luot-chay-s06/probes/diff-vong.mjs co o cay dang kiem nhung chua co o merge-base 59ad2d93a19167520b24dc347d91d5c25e7c26ce — eval moi, chay tren code cu khong phan biet gi
+none — danh sách eval không phân biệt được mang sang là rỗng. Ở round 1 chỉ E13 có số đo baseline (red); các eval còn lại là n-a, nên chưa có số đo về khả năng phân biệt của chúng. E13 là eval hạ tầng, không chấm tiêu chí nào, và chữ red của round 1 có thể chỉ do lệnh chưa có trên cây cũ.
 
 ## Variance
 
@@ -222,4 +218,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: không eval nào trượt; lệnh suite pipeline_a đỏ một ca («AC-3 không còn khuôn cũ», gọi tên pipeline/scripts/so-luot-chay-thuan.test.mjs). Trả về thi công. Lượt soát còn ghi một lỗ hổng phép đo trong hợp đồng ở AC-7 (xem review-findings.md).
+Round 1: không eval nào trượt; lệnh suite pipeline_a đỏ một ca («AC-3 không còn khuôn cũ», gọi tên pipeline/scripts/so-luot-chay-thuan.test.mjs), và lượt soát ghi một lỗ hổng phép đo ở AC-7 (phép kiểm chuỗi bước bỏ sót cách thêm bước). Trả về thi công.
+
+Round 2: chạy lại E2, E8, E10, E11, E13 và các lệnh suite trên 114441c3c73f7f5ec90f7d6ed74439290ff9fd34; E1, E3, E4, E5, E6, E7, E9, E12 mang sang từ round 1 (chấm trên 967d47975e34d394d3f59960cf18394bd4e1bc1b). Tất cả đạt.
