@@ -111,3 +111,10 @@ evals:
     chay_rieng: true
     expected: "exit 0; lệnh kiểm sau của ap.md chạy với một data-api thật dựng trên DB thử: in số dự án active, số dòng phần đổi, số dòng sổ và thoát 0; sổ có thêm một dòng mà API chưa có → thoát 1 in hai số; một mã trong bản chụp mà API trả NOT_FOUND → thoát 1 in số mã mất; API 503 → thoát 1 in DIRECTORY_UNAVAILABLE"
     paths: [pipeline/scripts/do-danh-ba-cloud.mjs, pipeline/scripts/do-danh-ba-cloud.test.mjs]
+  - id: E16
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/sync-cloud.mjs và migration 180) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (lỗi kit ghi 22/12, theo mẫu của HT69 và HT73)."
+    paths: [pipeline/sync-cloud.mjs, db/migrations/180_so_du_an_cong_khai.sql]
