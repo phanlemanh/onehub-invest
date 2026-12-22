@@ -17,11 +17,12 @@ import { giaMotDem } from "../lib/s01-gia.mjs";
 const { SnapshotWriter } = await import(new URL("../../collector/src/core/storage.ts", import.meta.url).href);
 
 const PIPE = fileURLToPath(new URL("..", import.meta.url));
-const HO_SO = new URL("../../_acceptance/gia-mot-dem-s01/", import.meta.url);
-const SQL_DAT_LAI = readFileSync(new URL("ap-may-thu/dat-lai-gia-dem.sql", HO_SO), "utf8");
+// Đường viết trọn từng chỗ: phép quét S4V-AC-5 so chúng với bảng vùng ở scripts/suite-neu-doi.mjs.
+const MAU = new URL("../../_acceptance/gia-mot-dem-s01/mau/", import.meta.url);
+const SQL_DAT_LAI = readFileSync(new URL("../../_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql", import.meta.url), "utf8");
 const sqlPipe = (ten) => readFileSync(join(PIPE, "sql", ten), "utf8");
-const MAU_DAT_PHONG = JSON.parse(readFileSync(new URL("mau/s01-khoi-dat-phong-gia.json", HO_SO), "utf8"));
-const MAU_KHONG_GIA = JSON.parse(readFileSync(new URL("mau/s01-pdp-khong-gia.json", HO_SO), "utf8"));
+const MAU_DAT_PHONG = JSON.parse(readFileSync(new URL("s01-khoi-dat-phong-gia.json", MAU), "utf8"));
+const MAU_KHONG_GIA = JSON.parse(readFileSync(new URL("s01-pdp-khong-gia.json", MAU), "utf8"));
 
 const DB_URL = process.env.DATABASE_URL;
 let c;

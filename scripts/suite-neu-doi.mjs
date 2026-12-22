@@ -84,6 +84,8 @@ const LOI_PIPELINE = [
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
   // pipeline/do-mot-can-nha.test.mjs (DO2) nạp bộ dựng dữ liệu bịa và chạy câu đo đường đo của hồ sơ.
   "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
+  // pipeline/scripts/s01-gia.test.mjs, s01-gia.itest.mjs (HT76) đọc mẫu phản hồi thật và câu đặt lại giá đêm của tờ áp.
+  "_acceptance/gia-mot-dem-s01/mau/**", "_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
