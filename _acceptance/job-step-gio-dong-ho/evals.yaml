@@ -1,0 +1,73 @@
+schema_version: 1
+feature_slug: job-step-gio-dong-ho
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.jsg_doc
+    paths: [scripts/lib/job-step.sh, scripts/job-step-gio-doc.test.mjs]
+    expected: "exit 0; ca JSG-AC-1 source NGUYÊN scripts/lib/job-step.sh trong bash, chạy hai bước qua job_step thật: `cham` (/bin/sleep 2, sleep thật) và `hong` (thoát 3). Cả hai dòng ghim khớp NGUYÊN khuôn /^JOB STEP \\[([^\\]]+)\\] bước (\\S+) mã (\\d+) giây (\\d+) nhanh ([01]) luc (\\S+)$/; luc khớp ISO UTC giây có Z; giờ khởi và giờ xong đo bằng Date.now() làm tròn XUỐNG giây (Math.floor) cho giờ khởi, LÊN cho giờ xong, cùng độ phân giải với luc; luc của `cham` nằm trong [giờ khởi + 2, giờ xong + 1] giây; luc − giây lệch giờ khởi không quá 1 giây (ổn định: 20 lần chạy liên tiếp 17/12 đều xanh); dòng JOB STEP của `hong` đứng trước dòng `JOB FAIL [<job>] bước hong mã 3` nguyên văn. Thông điệp ghim: «JSG-AC-1 dòng ghim sai khuôn mới», «JSG-AC-1 luc không phải giờ kết thúc bước», «JSG-AC-1 giờ bắt đầu suy ra lệch». Ca JSG-AC-1 «một bộ ghi»: quét `git ls-files` (bỏ test, _acceptance/, node_modules) tìm dòng mã IN dòng ghim (/\\b(?:echo|printf|console\\.\\w+|\\.write)\\b.*JOB STEP \\[/) → đúng một chỗ, ở scripts/lib/job-step.sh; chiều đỏ cùng ca: một echo dòng ghim viết tay và một console.error dòng ghim bị bắt, một regex ĐỌC dòng ghim không bị bắt; thông điệp ghim «JSG-AC-1 có bộ ghi dòng ghim ngoài job_step_ghi»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.jst_unit
+    paths: [scripts/lib/job-step.sh, scripts/job-step-thoi-luong.test.mjs]
+    expected: "exit 0; ca ZC29-GIO-1 của ZV: dòng ghim của bước xanh kết thúc bằng / luc \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/, parse được thành giờ, lệch đồng hồ máy dưới 2 phút. Chiều đỏ CÙNG fixture trong ca «chiều đỏ: bản đột biến làm đúng ca tương ứng đỏ»: bản sao job-step.sh bỏ ` luc $(date …)` → đỏ ghim «ZC29 mất luc cuối dòng ghim»; các ô đột biến JST-AC-5 cũ (thiếu cột nhanh, cột nhanh không theo chuỗi 1) vẫn đỏ đúng tên. Các ca JST-AC-7 và JST-AC-9 cùng tệp chạy tệp bọc lượt nạp THẬT ở lượt nhanh (ba kết cục của buoc_nhanh gồm đụng khoá) và lượt 00:00, trên dòng ghim có luc."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.jst_unit
+    paths: [scripts/lib/job-step.sh, scripts/job-step-thoi-luong.test.mjs]
+    expected: "exit 0; ca ZC29-GIO-2: dòng mới có luc qua bộ đọc tiền tố startsWith(\"JOB STEP \") và regex không neo đáy /mã (\\d+) giây (\\d+) nhanh ([01])/ cho đúng mã, giây, cột nhanh như bộ đọc neo; ca ZC29-GIO-3: dòng cũ `JOB STEP [<job>] bước transform-zalo mã 0 giây 127 nhanh 1` khớp KHUON với luc vắng. Các ca JST-AC-1..9 của hồ sơ job-step-ghi-thoi-luong trong cùng tệp vẫn xanh trên dòng có luc."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.jsg_doc
+    paths: [_acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.sh, scripts/lib/job-step.sh, scripts/job-step-gio-doc.test.mjs]
+    expected: "exit 0; ba ca JSG-AC-3. (1) Log = lượt cũ (hai dòng không luc, 3600 + 7200 giây) rồi lượt mới do job_step thật sinh (truoc-lan-claude, transform-zalo, một dòng nhanh 1 của lượt nhanh, refresh-bait-gap) → bộ đo in /^lượt 00:00 gần nhất: 3 bước, [0-2] giây \\(0h00m\\) — ĐẠT$/, mã 0: chấm lượt mới, không cộng dòng nhanh 1. (2) Thứ tự ngược → «2 bước, 10800 giây (3h00m) — ĐẠT»: dòng cũ vẫn đọc. (3) Chiều đỏ CÙNG fixture: bản sao bộ đo đổi đuôi neo về ` nhanh 0$/` như trước vòng → chấm lượt cũ 10800 giây, phép khẳng định đỏ ghim «JSG-AC-3 bộ đo bỏ sót dòng có luc»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.do_luot_dem
+    paths: [_acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.sh, _acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.test.sh, scripts/lib/job-step.sh, scripts/zalo-import-daily.sh, scripts/zalo-import-tran.test.mjs]
+    expected: "exit 0, dòng cuối DO-LUOT-DEM OK; năm log mẫu viết trước (không luc) cho đúng năm kết luận cũ, tổng lượt 5h38m bằng 20280 giây, và dòng «ok  khứ hồi AC-9 (3 ca)»: khứ hồi chạy trên đầu ra THẬT của tệp bọc lượt nạp nên giờ đọc dòng có luc. Đối chứng đã đo 17/12 trên cây ZC29 TRƯỚC khi sửa bộ đo: ca «AC-9 khứ hồi: lượt cắt ở vòng hồ sơ» đỏ với «AC-9 chấm nhầm lượt cũ … 10800 giây (3h00m) — ĐẠT»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.jsg_doc
+    paths: ["scripts/**", "pipeline/**", "collector/**", "agent/**", "_acceptance/**/ap-may-thu/**", "_acceptance/**/probes/**"]
+    expected: "exit 0; ca JSG-AC-4 quét mọi tệp `git ls-files` có đuôi .sh .mjs .cjs .js .ts .tsx .py .awk (trừ chính tệp test, trừ node_modules, đòi hơn 100 tệp) bằng hai họ mẫu: neo cột nhanh cuối dòng (`nhanh 0$`, `nhanh [01]$`, `nhanh ([01])$`, `nhanh \\d+$`, `nhanh (\\d+)$`) và lấy token cuối trên dòng nói về dòng ghim (`$NF`, `.at(-1)`, `.pop()`, `.endsWith(` cùng dòng với `JOB STEP` hay ` nhanh 0|1|nháy`) → danh sách chỗ bắt rỗng. Ma trận viết trước của ca chiều đỏ và ô dương: tám mẫu đột biến (awk `nhanh 0$`, regex `nhanh ([01])$`, `nhanh [01]$`, `nhanh \\d+$`, `nhanh (\\d+)$`, awk `$NF` trên dòng JOB STEP, `.at(-1)` trên dòng ghim, `.endsWith(\" nhanh 1\")`) đều bị bắt; năm mẫu đúng (awk `nhanh 0( luc [^ ]+)?$`, regex `nhanh ([01])(?: luc \\S+)?$`, regex không neo đáy, `ngay.at(-1)` không liên quan, `!nhanh.endsWith(\"main\")` của biến nhánh git) không bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.jst_regress
+    paths: [scripts/lib/job-step.sh, scripts/zalo-import-daily.sh, scripts/job-exit.test.mjs, scripts/s03-nap-nhanh.test.mjs, scripts/zalo-import-job.test.mjs, scripts/zalo-import-job-nhe.test.mjs, scripts/enrich-buoc-job.test.mjs]
+    expected: "exit 0; năm bộ test job (job-exit, s03-nap-nhanh, zalo-import-job, zalo-import-job-nhe, enrich-buoc-job) xanh trên dòng ghim có luc: dòng JOB FAIL, BỎ LƯỢT, dãy bước và mã thoát không đổi; PL34-AC-4 đếm 18 tệp nhắc tên job lượt nạp: bộ test mới được kê vào sổ TEP_NHAC đúng một dòng, số đếm 17 → 18, theo lệ các hồ sơ trước (GT0 16 → 17)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ht13_chia_tran
+    paths: [scripts/lib/job-step.sh, scripts/zalo-import-daily.sh, scripts/zalo-import-chia-tran-zcode.test.mjs]
+    expected: "exit 0; lưới chia trần của ZCode xanh, gồm hai khẳng định dòng 230 và 247 ZV nới sang `nhanh 0( luc \\S+)?$`."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ht13_tran
+    paths: [scripts/lib/job-step.sh, scripts/zalo-import-daily.sh, scripts/zalo-import-tran.test.mjs, _acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/do-luot-dem.sh]
+    expected: "exit 0; trần thời gian lượt nạp và các ca AC-9 khứ hồi bộ đo lượt đêm xanh trên đầu ra thật có luc."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.jsg_doc
+    paths: ["scripts/**", "pipeline/cron/**", "_acceptance/s03-tran-thoi-gian-luot-nap/ap-may-thu/**", "_acceptance/job-step-ghi-thoi-luong/evals.yaml"]
+    expected: "exit 0; ca JSG-AC-6 so với mốc tách nhánh `git merge-base origin/main HEAD` (không với đỉnh origin/main, để main đi tiếp không làm ca đỏ oan): `git diff --name-only <mốc>` không có tệp ngoài danh sách được đổi; dòng mã (bỏ chú thích, dòng trống) của diff -U0 scripts/lib/job-step.sh, nếu có, là ĐÚNG hai dòng: bớt dòng echo cũ và thêm dòng echo có ` luc $(date -u +%Y-%m-%dT%H:%M:%SZ)`; diff của tệp bọc lượt nạp và pipeline/cron/ rỗng; diff do-luot-dem.sh có 0 hoặc 4 dòng mã, mỗi dòng chỉ khác ở đuôi neo. Chiều đỏ: bộ lọc dòng mã bắt một dòng mã lạ `local nhanh=1` và bỏ dòng chú thích, dòng trống; tệp bọc và plist không thuộc danh sách được đổi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
