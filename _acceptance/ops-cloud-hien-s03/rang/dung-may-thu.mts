@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url"
 const dich = process.argv[2]
 if (!dich) throw new Error("dùng: dung-may-thu.mts <thư mục đích>")
 const app = process.cwd()
-process.env.DATABASE_URL = "postgres://khong-dung@127.0.0.1:1/khong_dung" // lib/db dựng pool lúc import; không câu nào được chạy
+process.env.DATABASE_URL = "postgres://127.0.0.1:1/khong_dung" // lib/db dựng pool lúc import; không câu nào được chạy
 delete process.env.VERCEL
 
 const NOW = Date.parse("2026-12-21T05:00:00Z")

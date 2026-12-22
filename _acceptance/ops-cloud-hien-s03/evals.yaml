@@ -5,6 +5,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-1
+    chay_rieng: true
     layer: backend-effect
     expected: "exit 0; ca 'VH3-AC-1 đứt' xanh ở hai chuỗi đứt viết trước (45 phút; 34 giờ, vắt qua ba ngày UTC), in 2/2: nhật ký tạm → push-ops-facts thật → route ingest thật → trang thật chế độ máy chủ; dòng ops_heartbeat mang health.connected=false và downSince=T0; khung ống có «Kênh đứt», Alert có «đứt từ» + T0 giờ VN; mục «Đứt» đứng trước mọi mục «Trễ SLO» (bản tin có ≥ 1 nguồn trễ làm đối chứng); 0 xanh trong khung ống. Chiều đỏ cùng fixture: bản sao dùng lại CLOUD_EMPTY.zaloHealth → bắt, ghim «thiếu Kênh đứt»; bản sao lấy lastHeartbeatAt thay downSince → bắt, ghim «sai giờ đứt»; bản sao parseLog chỉ đọc nhịp trong 24 giờ → bắt ở chuỗi 34 giờ, cùng thông điệp"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, pipeline/lib/ops-flow.mjs, _acceptance/ops-cloud-hien-s03/rang/**]
@@ -13,6 +14,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-2
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-2 nối' xanh: ≥ 1 badge xanh trong khung ống, giờ nhịp cuối giờ VN có mặt, 0 «đứt từ» toàn trang, KHÔNG có mục kênh S03. Chiều đỏ: bản tin có downSince của chuỗi cũ còn sót (connected=true, đặt trên bản tin thật) mà bản sao bỏ điều kiện connected=false → bắt, ghim «đứt từ trên kênh đang nối»"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -20,6 +22,7 @@ evals:
     criterion: AC-3
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-3
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-3 dò trễ' xanh với ma trận viết trước 3 dòng {tuổi nhịp lúc đo 20′ (biên, KHÔNG báo trễ), 21′; bản tin lùi 44′ với nhịp 5′}: 20′ xanh, 21′ 0 xanh + «Dò trễ» + mục «Dò kênh S03 trễ», 44′ xanh và 0 «Dò trễ»; in 3/3. Chiều đỏ: bản sao tô xanh chỉ theo connected → bắt, ghim «xanh khi bộ dò chết»; bản sao tính tuổi nhịp theo giờ xem → bắt, ghim «dò trễ giả»"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -27,6 +30,7 @@ evals:
     criterion: AC-4
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-4
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-4 cũ' xanh trên hai bản tin thật lùi 46′ (đứt, nối): 1 Alert số cũ, chữ nhãn giữ nguyên, 0 xanh ở hai vùng, 0 «Mọi thứ ổn»; đối chứng cùng bản tin không lùi của ca nối: ≥ 1 xanh. Chiều đỏ: bản sao khung ống không nhận cờ cũ → bắt, ghim «xanh trên số cũ»"
     paths: [app/src/lib/ops-cloud.ts, app/src/lib/ops-facts.ts, app/src/components/ops/collections/**, app/src/components/ops/facts-status.tsx, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -34,6 +38,7 @@ evals:
     criterion: AC-5
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-5
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-5 hỏng' xanh, in 10/10 theo đúng mười ca đánh số của AC-5 (chín ca sau sửa đúng một khoá trên bản tin thật); ca 1–8 có «Chưa có tín hiệu sống», 0 xanh trong khung ống, 0 «Mọi thứ ổn»; ca 9–10 có «Kênh đứt», 0 «đứt từ», 0 «Invalid», 0 «NaN». Đối chứng dương: cùng bản tin thật chưa sửa → «Kênh kết nối» xanh. Chiều đỏ: bản sao nhận connected bằng Boolean() → bắt ở ca 5, ghim «chuỗi thành nối»; bản sao bỏ kiểm kiểu số của tuổi nhịp → bắt ở ca 6–8, ghim «xanh khi không biết tuổi nhịp»"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -41,6 +46,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-6
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-6 kết luận' xanh: bản tin thật đặt mọi nguồn trong hạn, mọi lớp ok, 0 lượt tự trả lời, nhóm vừa có bài, kênh nối, hai cảnh báo tắt → «Mọi thứ ổn» (đối chứng dương); rồi ma trận 10 dòng, mỗi dòng đổi đúng một đầu vào {khối nguồn lỗi, khối nguồn cũ, khối khoá an toàn lỗi, khối khoá an toàn cũ, một lớp ok=null, khối nhóm lỗi, khối nhóm cũ, thiếu health, cảnh báo im lặng bật, cảnh báo lệch bật} → KHÔNG «Mọi thứ ổn», có «Chưa kết luận được» và tên phần ấy; in 11/11. Ca 'VH3-AC-6 có việc mà thiếu phần' xanh: cùng 10 dòng cộng một mục việc từ đầu vào khác → đầu khung vẫn nêu tên phần; in 10/10. Ca 'VH3-AC-6 đủ việc': bản tin có nguồn trễ, lớp hỏng, 2 lượt tự trả lời, nhóm im 73 giờ, kênh đứt → đúng 5 loại mục, thứ tự theo mức. Chiều đỏ: bản sao kết luận chỉ theo số việc bằng 0 → bắt cả 10 dòng, ghim «ổn khi chưa đo»; bản sao chỉ nêu phần thiếu khi danh sách rỗng → bắt, ghim «giấu phần chưa đo»"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -48,6 +54,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: bash _acceptance/ops-cloud-hien-s03/rang/chay.sh AC-7
+    chay_rieng: true
     expected: "exit 0; ca 'VH3-AC-7 cảnh báo 24 giờ' xanh: nhật ký tạm có dòng im lặng và dòng lệch danh sách nên bản tin thật mang hai cờ true (xác nhận trước); khung ống có dòng nêu từng cảnh báo và «xem ở máy thu», 0 badge và 0 mục từ hai cảnh báo; nhật ký không có hai dòng ấy → dòng này vắng (đối chứng). Ca 'VH3-AC-7 phần còn lại' xanh ở hai trạng thái có, không bản tin: chữ Alert và việc dựng danh sách đúng từng trạng thái. Chiều đỏ: bản sao truyền hai cờ vào issuesOf → bắt, ghim «cờ 24 giờ thành mục»; bản sao bỏ dòng cảnh báo → bắt, ghim «giấu cảnh báo ống S03»"
     paths: [app/src/lib/ops-cloud.ts, app/src/components/ops/collections/**, app/tests/kenh-s03-tren-cloud.test.tsx, _acceptance/ops-cloud-hien-s03/rang/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
