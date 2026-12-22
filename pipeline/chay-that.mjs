@@ -27,6 +27,8 @@ import { VAI_PHAT_TRIEN, vaiMay } from '../scripts/lib/vai-may.mjs';
 const THIS = fileURLToPath(import.meta.url);
 const pipe = dirname(THIS);
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+/** Chờ stdout xả hết: stdout là ống thì ghi bất đồng bộ, process.exit ngay sẽ cắt mất tên ca đỏ và dòng tổng. */
+const xaRa = () => new Promise((r) => process.stdout.write('', () => r()));
 const conSong = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const maTin = (sig) => 128 + (constants.signals[sig] ?? 1);
 
@@ -124,6 +126,7 @@ async function chinh() {
       for (const t of doThem) console.log(`✖ ${t} (0ms)`);
       console.log(`chay-that: ĐỎ — ${doThem.length} ca không được kiểm`);
     }
+    await xaRa();
     process.exit(kq.ma !== 0 ? kq.ma : doThem.length ? 1 : 0);
   }
   await nhieuTho({ goc, chay, mauTen, NODE, soTho, t0 });
@@ -337,6 +340,7 @@ async function nhieuTho({ goc, chay, mauTen, NODE, soTho, t0 }) {
   for (const k of KHOA_TONG) console.log(`ℹ ${k} ${tong[k]}`);
   console.log(`ℹ duration_ms ${Date.now() - t0}`);
   const do_ = doTen.length > 0 || loi.length > 0 || ketQua.some((k) => k.ma !== 0);
+  await xaRa();
   process.exit(do_ ? 1 : 0);
 }
 

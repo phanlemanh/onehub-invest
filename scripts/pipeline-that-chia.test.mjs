@@ -31,7 +31,7 @@ function banSao(doi = (s) => s, tep = "pipeline/chay-that.mjs") {
 }
 
 /**
- * Kho giả: `ca` là mảng { tep, ten, ms, kieu } (kieu: "dat" | "do" | "bo" | "chet" | "khong" — «khong» chỉ có tên trong chú thích).
+ * Kho giả: `ca` là mảng { tep, ten, ms, kieu } (kieu: "dat" | "do" | "doDai" (đỏ, in hơn 500 KB) | "bo" | "chet" | "khong" — «khong» chỉ có tên trong chú thích).
  * Mỗi ca in URL của DB nó thấy vào tệp `url.log` (một dòng `<tên>\t<url>`) và pid tổ tiên vào `pid.log`.
  */
 function khoGia(ca) {
@@ -45,6 +45,7 @@ function khoGia(ca) {
     const than = ds.map((c) => {
       if (c.kieu === "khong") return `// ${c.ten}`;
       const hanh = c.kieu === "do" ? `throw new Error("đỏ cố ý");`
+        : c.kieu === "doDai" ? `console.log(("đầu ra dài ".repeat(8) + "\\n").repeat(5000)); throw new Error("đỏ cố ý");`
         : c.kieu === "bo" ? `t.skip("bỏ qua cố ý");`
         : c.kieu === "chet" ? `process.kill(process.ppid, "SIGKILL");`
         : "";
@@ -375,6 +376,18 @@ test("E2 chiều đỏ: bản sao db-thu.sh không cắt phiên đang chép → 
   assert.throws(() => assert.deepEqual(con, [], "DB còn sau khi dừng lúc đang chép"), /DB còn sau khi dừng lúc đang chép/);
 });
 
+// Bước dọn mở bằng 1 giây chờ, nên tín hiệu thứ hai (mẹ chuyển tiếp) chắc chắn rơi vào khe trước `trap '' TERM INT`.
+const CHAM_DON = (s) => s.replace("    trap '' TERM INT  # bên gọi", "    sleep 1\n    trap '' TERM INT  # bên gọi");
+test("E2 hai tín hiệu dừng sát nhau, tín hiệu sau rơi vào đầu bước dọn → DB thợ 2 vẫn được dọn", async () => {
+  const { con } = await gietLucChep({ cach: "cay", goc: banSao(CHAM_DON, "db/db-thu.sh") });
+  assert.deepEqual(con, [], "DB còn sau hai tín hiệu dừng");
+});
+test("E2 chiều đỏ: bản sao để bẫy tín hiệu tự exit → DB còn sau hai tín hiệu dừng", async () => {
+  const g = banSao((s) => CHAM_DON(s).replace("trap 'nhan_dung 143' TERM", "trap 'exit 143' TERM"), "db/db-thu.sh");
+  const { con } = await gietLucChep({ cach: "cay", goc: g });
+  assert.throws(() => assert.deepEqual(con, [], "DB còn sau hai tín hiệu dừng"), /DB còn sau hai tín hiệu dừng/);
+});
+
 // ── E3 · AC-3 đỏ không bị che ────────────────────────────────────────────────────────────────────────────────────────────────
 const demDong = (out, k) => [...out.matchAll(new RegExp(`^ℹ ${k} (\\d+)$`, "gm"))].map((m) => Number(m[1]));
 
@@ -405,6 +418,19 @@ test("E3 một ca đỏ ở thợ 2: mã khác 0, một dòng ℹ fail = 1, ℹ 
   const r = chayLuot(khoGia(ca), dockerGia(), { ...nang(["CA-1 dài", "CA-2 đỏ"]), CHAY_THAT_SO_THO: "2" });
   assert.match(r.out, /── thợ 2 · đơn vị 2\/3/, r.tat);
   assert.deepEqual(loiMotCaDo(r, "CA-2 đỏ", 3), []);
+});
+
+// Cụm đã đủ DB nên không mở thợ phụ: không có bước chờ dọn DB nào vô tình cho ống kịp xả.
+const caDoDai = (goc) => chayLuot(khoGia([{ tep: "pipeline/a.test.mjs", ten: "CA-1 đỏ dài", ms: 100, kieu: "doDai" }]), dockerGia({ song: 4 }),
+  { ...nang(["CA-1 đỏ dài"]), CHAY_THAT_SO_THO: "2" }, { goc });
+test("E3 ca đỏ in hơn 500 KB: tên ca đỏ và dòng tổng vẫn tới bên đọc", () => {
+  const r = caDoDai(ROOT);
+  assert.ok(r.out.length > 400_000, `đối chứng: đầu ra phải dài (${r.out.length})`);
+  assert.deepEqual(loiMotCaDo(r, "CA-1 đỏ dài", 1), []);
+});
+test("E3 chiều đỏ: bản sao thoát ngay không chờ xả → mất dòng ℹ fail", () => {
+  const r = caDoDai(banSao((s) => s.replace("  await xaRa();\n  process.exit(do_ ? 1 : 0);", "  process.exit(do_ ? 1 : 0);")));
+  assert.ok(loiMotCaDo(r, "CA-1 đỏ dài", 1).includes("nhiều hơn một dòng ℹ fail (0)"), "đầu ra không bị cắt — chiều đỏ rỗng");
 });
 
 test("E3 đơn vị bị giết bằng SIGKILL → mã khác 0, gọi tên ca", () => {
