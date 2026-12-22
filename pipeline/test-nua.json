@@ -75,7 +75,8 @@
     "scripts/kho-thuoc-tinh-du-an.test.mjs",
     "scripts/thuoc-tinh-s06-cloud.test.mjs",
     "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
-    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs"
+    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
+    "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
