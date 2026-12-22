@@ -13,7 +13,7 @@ if (!["BT3-AC-1", "BT3-AC-8"].includes(AC)) { console.error("dùng: lenh.mjs <BT
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const goc = mkdtempSync(join(tmpdir(), "bt3-lenh-"));
 const bam = (b) => createHash("sha256").update(b).digest("hex");
-const env = { PATH: process.env.PATH, HOME: goc, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", ZK_SNAPSHOT_ROOT: join(goc, "collector", "snapshots") };
+const env = { PATH: process.env.PATH, HOME: goc, DATABASE_URL: "postgres://127.0.0.1:1/x", ZK_SNAPSHOT_ROOT: join(goc, "collector", "snapshots") };
 const loi = []; const doi = (b, t) => { console.log(`${b ? "đạt" : "ĐỎ"}: ${t}`); if (!b) loi.push(t); };
 
 function dung(ten, sua, ngay = "2026-12-22") {
