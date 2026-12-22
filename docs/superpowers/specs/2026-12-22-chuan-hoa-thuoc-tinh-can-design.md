@@ -63,7 +63,7 @@ stg_s08_inventory ────┘        └─► pipeline/scripts/thuoc-tinh-c
 | Nối chín dự án S16 còn lại, chạy lại lệnh DA77 | **DA79** (chân trời) | 2.453 ô ở nhóm đạt; thêm 8.385 ô nếu nhận S10 trùng S08 | LC1 → DA12 |
 | Thu lại S17 cho Smart City | làn thu | 19.574 căn trống | điều kiện §6 |
 
-- **DA58**: phần căn của nó chuyển sang DA78, DA58 giữ phần thửa đất.
+- **DA58**: phần căn của nó chuyển sang DA78, DA58 giữ phần thửa đất (giám sát đồng ý 22/12, đã sửa hàng DA58).
 - **CH7** (thư viện chuẩn hoá chung): khoá mã căn ở đây chỉ một nơi dùng, chưa đủ điều kiện mở CH7.
 - **DA71** (tầng từ mã S16): độc lập; vòng này không ghi tầng.
 - **ZC11** (dòng S10 thiếu mã dự án): không chặn, vì chỉ đọc dòng thuộc dự án đã nối.
@@ -91,6 +91,7 @@ stg_s08_inventory ────┘        └─► pipeline/scripts/thuoc-tinh-c
 ## 8. Giới hạn đã biết
 
 - Số ở bảng phủ ca tính từ tệp đã thu, chưa phải từ DB máy thu. Lượt chạy thử đếm lại; số ghi thật có thể nhỏ hơn vì vài mã S16 chưa có căn
-  (18/11: OP3 có 4.599 căn trên 6.053 mã). Việc đầu tiên sau khi duyệt là đếm lại trên DB máy thu, chỉ đọc; dưới 900 ô thì dừng, báo Mạnh trước khi viết tiếp.
+  (18/11: OP3 có 4.599 căn trên 6.053 mã). Việc đầu tiên sau khi duyệt là đếm lại trên DB máy thu, chỉ đọc,
+  in riêng hai số: ô bù được (mã S16 đã có căn) và mã S16 chưa có căn trong danh bạ; ô bù được dưới 900 thì dừng, báo Mạnh trước khi viết tiếp.
 - S16 cũng có thể sai: độ khớp đo hai nguồn nói giống nhau, không đo số thật ngoài đời.
 - Màn hiện danh sách nguồn của cả căn, chưa ghi nguồn cho từng ô.

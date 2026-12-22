@@ -7093,15 +7093,16 @@
       "vai": "nen",
       "tieu_chi": 9,
       "dung_tren": [],
-      "cau_giao": "Thửa đất và căn thẩm định giá S17 vào stg máy thu theo DATA-CONTRACT, không mang tầng A",
-      "bat_khi": "Số thửa và căn S17 trong stg bằng số trong snapshot đã thu, 0 cột tầng A",
-      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P1; migration 128.",
+      "cau_giao": "Thửa đất S17 vào stg máy thu theo DATA-CONTRACT, không mang tầng A",
+      "bat_khi": "Số thửa S17 trong stg bằng số trong snapshot đã thu, 0 cột tầng A",
+      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P1. Số migration xin giám sát khi mở.",
       "vung": [
-        "db/migrations/128_*",
+        "db/migrations",
         "pipeline/import-s17*",
         "pipeline/lib/s17*",
         "collector/docs/DATA-CONTRACT.md"
-      ]
+      ],
+      "ghi_chu": "Chỉ thửa đất. Phần căn chuyển sang DA78 nap-thuoc-tinh-can-s17 (giám sát đồng ý 22/12)."
     },
     {
       "ma": "DA59",
@@ -10708,7 +10709,7 @@
         "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs",
         "collector/docs/DATA-CONTRACT.md"
       ],
-      "ghi_chu": "Đề xuất từ S1 của DA77: nhận phần căn của DA58, DA58 giữ phần thửa đất. Số migration xin giám sát khi mở. Mục S17 trong DATA-CONTRACT do làn thu đề xuất."
+      "ghi_chu": "Nhận phần căn của DA58 (giám sát đồng ý 22/12), DA58 giữ thửa đất. Số migration xin giám sát sau Cổng Phạm vi. Mục S17 trong DATA-CONTRACT đi qua điều phối liên làn."
     }
   ],
   "chan_troi": [
