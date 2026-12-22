@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -191,4 +192,57 @@ test("PB41-kiem-sau/ma-da-giao: đọc hết trang, tra riêng mã vắng, MERGE
   const mat = await chay([1, 901, 902]);
   assert.deepEqual([mat.ma, mat.dong.includes("ma-mat 2")], [1, true], mat.dong.join("\n"));
   assert.equal((await chay([])).ma, 1, "PB41 tệp mã rỗng không được coi là đạt");
+});
+
+// Không cần DB: chạy kiem-sau.sh thật với data-api giả và lệnh docker giả. Bỏ qua phép thử khoá danh bạ thì không được báo đạt.
+test("PB41-kiem-sau/ma-nguon-thu: không đọc được mã nguồn thử → thoát 2, không gọi API, không in XONG", async () => {
+  let goi = 0, chan = true;
+  const may = createServer((q, r) => {
+    goi += 1;
+    const u = new URL(q.url, "http://gia");
+    const tra = (ma, than) => { r.writeHead(ma, { "content-type": "application/json" }); r.end(JSON.stringify(than)); };
+    if (chan && u.searchParams.get("q") === "MA-THU-CUA-NGUON") return tra(400, { error: { code: "SOURCE_CODE_NOT_ACCEPTED" } });
+    const o = Number(u.searchParams.get("offset") ?? 0), l = Number(u.searchParams.get("limit") ?? 50);
+    const data = Array.from({ length: Math.max(0, Math.min(l, 706 - o)) }, (_, i) => ({ projectId: o + i + 1, buildingCount: 1, universalPropertyId: "u" }));
+    tra(200, { data, meta: { total: 706 } });
+  });
+  await new Promise((r) => may.listen(0, "127.0.0.1", r));
+  const chay = (docker) => new Promise((xong) => {
+    const thu = mkdtempSync(join(tam, "kiem-sau-"));
+    writeFileSync(join(thu, "docker"), `#!/bin/sh\n${docker}\n`, { mode: 0o755 });
+    const p = spawn("bash", [`${ROOT}_acceptance/data-api-du-an-cho-inventory/chang-a/kiem-sau.sh`, `http://127.0.0.1:${may.address().port}`],
+      { env: { ...process.env, HOME: thu, PATH: `${thu}:${process.env.PATH}` } });
+    let ra = "";
+    p.stdout.on("data", (d) => { ra += d; });
+    p.stderr.on("data", (d) => { ra += d; });
+    p.on("close", (ma) => xong({ ma, ra }));
+    p.stdin.on("error", () => {}); // lệnh dừng trước khi hỏi khoá thì ống đóng sớm
+    p.stdin.end("vnre_live_gia\n");
+  });
+  try {
+    for (const [ten, docker] of [["docker hỏng", "exit 1"], ["truy vấn ra rỗng", "exit 0"]]) {
+      goi = 0;
+      const r = await chay(docker);
+      assert.equal(r.ma, 2, `PB41 ${ten} phải thoát 2:\n${r.ra}`);
+      assert.doesNotMatch(r.ra, /XONG/, `PB41 ${ten} mà vẫn báo đạt:\n${r.ra}`);
+      assert.match(r.ra, /mã nguồn thử/, `PB41 ${ten} phải nói thiếu gì:\n${r.ra}`);
+      assert.equal(goi, 0, `PB41 ${ten} thì chưa được gọi API`);
+    }
+    const du = await chay("echo MA-THU-CUA-NGUON");
+    assert.equal(du.ma, 0, `PB41 đủ hai phép kiểm phải thoát 0:\n${du.ra}`);
+    assert.match(du.ra, /ĐẠT khoá danh bạ khớp máy thu[\s\S]*XONG/);
+    assert.ok(!du.ra.includes("MA-THU-CUA-NGUON"), "PB41 không in mã nguồn thử");
+    chan = false;
+    const lech = await chay("echo MA-THU-CUA-NGUON");
+    assert.equal(lech.ma, 1, `PB41 khoá danh bạ lệch phải thoát 1:\n${lech.ra}`);
+  } finally {
+    may.close();
+  }
+});
+
+test("PB41-kiem-sau/thu-tu: tệp tạo bảng trên cloud nói đúng — chưa có bảng thì /v1/projects trả 503, nên bảng và dữ liệu đi trước mã", () => {
+  const chu = readFileSync(`${ROOT}docs/ops/cloud-schema-catchup-2026-12-21-so-du-an.sql`, "utf8").split("\n").filter((d) => d.startsWith("--")).join(" ");
+  assert.doesNotMatch(chu, /câu cũ/);
+  assert.match(chu, /503 DIRECTORY_UNAVAILABLE/);
+  assert.match(chu, /trước khi đẩy data-api 0\.3\.0/);
 });

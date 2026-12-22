@@ -8,7 +8,7 @@
  * bản thật → rỗng, bản chép bị phá một chỗ → đúng thông điệp.
  */
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -447,13 +447,19 @@ test("PB41-tai-lieu/khuon: mọi khoá dự án có mô tả, trả lời khai m
   assert.equal(tinh.schema.pattern, "^VN-[A-Z0-9]{2,3}$");
 });
 
-/** Dấu vết ghi chú nội bộ trong chữ công khai: mã quyết định, mã việc, mục tài liệu, số migration, «lời <ngày>». */
-const GHI_CHU_NOI_BO = /ADR-\d+|ROADMAP|\bPB\d+|\bDA\d+|§|migration \d+|lời \d{1,2}\/\d{1,2}/;
+/** Dấu vết ghi chú nội bộ trong chữ công khai: mã quyết định, mục tài liệu, số migration, «lời <ngày>». */
+const GHI_CHU_NOI_BO = /ADR-\d+|ROADMAP|§|migration \d+|lời \d{1,2}\/\d{1,2}/;
+/** Mã việc bắt theo HÌNH (một tới bốn chữ hoa rồi số), không theo danh sách tiền tố; ba mốc không có số thì gọi tên. */
+const MA_VIEC = /\b[A-Z]{1,4}\d+[A-Za-z0-9]*\b|\b[A-Z]{2,4}\.\d+|\b(?:MSA|MSB|DBG)\b/g;
+/** Cùng hình mà không phải mã việc: lớp dữ liệu, mã nguồn, tên thuật toán; «A-Z0-9» là lớp ký tự trong pattern. */
+const KHONG_PHAI_MA = /^(?:L[0-3]|S\d{2}|S0x|SHA256)$/;
+const maViecTrong = (chu: string): string[] => (chu.replaceAll("A-Z0-9", "").match(MA_VIEC) ?? []).filter((x) => !KHONG_PHAI_MA.test(x));
+const coGhiChu = (chu: string): boolean => GHI_CHU_NOI_BO.test(chu) || maViecTrong(chu).length > 0;
 /** Mọi chữ của cả tài liệu, không riêng đường dự án. */
 function kiemGhiChu(doc: Doc): string[] {
   const loi: string[] = [];
   const di = (x: any, cho: string): void => {
-    if (typeof x === "string") { if (GHI_CHU_NOI_BO.test(x)) loi.push(`PB41 ghi chú nội bộ ở ${cho}`); return; }
+    if (typeof x === "string") { if (coGhiChu(x)) loi.push(`PB41 ghi chú nội bộ ở ${cho}`); return; }
     if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) di(v, `${cho}.${k}`);
   };
   for (const [ten, x] of Object.entries(doc)) di(x, ten);
@@ -466,4 +472,37 @@ test("PB41-tai-lieu/khong-ghi-chu-noi-bo: /openapi.json không mang mã quyết 
   const hong = chep(doc);
   hong.components.schemas.Project.properties.slug.description += " (ADR-0013 §2)";
   assert.deepEqual(kiemGhiChu(hong), ["PB41 ghi chú nội bộ ở components.schemas.Project.properties.slug.description"]);
+});
+
+test("PB41-tai-lieu/ma-viec-moi-tien-to: mẫu quét bắt mọi mã đang có trong lộ trình của kho", (t) => {
+  const tep = path.join(GOC, "../docs/plan/lo-trinh.json");
+  if (!existsSync(tep)) return t.skip("bản công khai không có tệp lộ trình");
+  const ma = new Set<string>();
+  const di = (x: any): void => {
+    if (!x || typeof x !== "object") return;
+    if (typeof x.ma === "string") ma.add(x.ma);
+    Object.values(x).forEach(di);
+  };
+  di(JSON.parse(readFileSync(tep, "utf8")));
+  assert.ok(ma.size > 500, `PB41 chỉ đọc được ${ma.size} mã`);
+  assert.deepEqual([...ma].filter((m) => !coGhiChu(`tên dự án (câu nối ${m}); null khi không có`)), []);
+  for (const x of ["lớp L0, L3", "mã S0x hoặc S01", "^VN-[A-Z0-9]{2,3}$", "số E.164", "HMAC-SHA256", "2026-12-21T03:00:00Z"]) {
+    assert.ok(!coGhiChu(x), `PB41 bắt nhầm «${x}»`);
+  }
+});
+
+test("PB41-tai-lieu/khong-ghi-chu-o-trang: mọi trang /docs và README không mang ghi chú nội bộ", async () => {
+  const doc = async (duong: string) => {
+    const r = await app.request(duong);
+    assert.equal(r.status, 200, duong);
+    return r.text();
+  };
+  const trang = new Set(["/docs", ...[...(await doc("/docs")).matchAll(/href="(\/docs[^"#]*)"/g)].map((m) => m[1])]);
+  assert.ok(trang.size >= 9, `PB41 chỉ thấy ${trang.size} trang`);
+  const chu = new Map<string, string>([["README.md", readFileSync(path.join(GOC, "README.md"), "utf8")]]);
+  for (const d of trang) chu.set(d, await doc(d));
+  const lech = (m: Map<string, string>) => [...m].filter(([, x]) => coGhiChu(x)).map(([ten, x]) => `${ten}: ${maViecTrong(x).join(" ")}`);
+  assert.deepEqual(lech(chu), []);
+  const hong = new Map(chu).set("/docs/errors", `${chu.get("/docs/errors")} (HT69)`);
+  assert.deepEqual(lech(hong), ["/docs/errors: HT69"]);
 });

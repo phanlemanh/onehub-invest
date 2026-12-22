@@ -395,10 +395,11 @@ test("PB41-api/moc: +07:00 thô → 400 dặn mã hoá; bản mã hoá bằng Z;
   const b = await tim("&updatedSince=2026-12-21T03:00:00Z");
   assert.equal(a.status, 200);
   assert.deepEqual(a.than, b.than);
-  for (const x of ["hôm qua", "2026-12-21", "2026-12-21T10:00:00", "2026-13-41T10:00:00Z", ""]) {
+  for (const x of ["hôm qua", "2026-12-21", "2026-12-21T10:00:00", "2026-13-41T10:00:00Z", "2026-02-31T00:00:00Z", "2026-04-31T10:00:00+07:00", "2027-02-29T00:00:00Z", ""]) {
     const r = await goi(`/v1/projects?updatedSince=${encodeURIComponent(x)}`);
     assert.deepEqual([r.status, r.than.error?.code], [400, "BAD_REQUEST"], `«${x}»`);
   }
+  assert.equal((await goi("/v1/projects?updatedSince=2028-02-29T00:00:00Z")).status, 200, "29/02 của năm nhuận là ngày có thật");
   const sau = await goi("/v1/projects?updatedSince=2099-01-01T00:00:00Z");
   assert.deepEqual([sau.status, sau.than.data, sau.than.meta.total], [200, [], 0]);
   const { rows } = await pool.query("SELECT max(modified_at) AS m FROM registry_projects");
