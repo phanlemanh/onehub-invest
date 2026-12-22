@@ -16,8 +16,8 @@ awk -v tran="$TRAN" '
   /TRẦN THỜI GIAN TẮT/ { cho_tat=1 }
   /TIMEOUT: phần nạp vượt trần .* tại snapshot/ { bat=1; tong=0; buoc=0; cat=$0; cho_cat=""; tat=cho_tat; cho_tat=0; next }
   /TIMEOUT: phần nạp vượt trần .* tại hồ sơ/ { cho_cat=$0; next }
-  /^JOB STEP \[zalo-import-daily\] bước truoc-lan-claude .* nhanh 0$/ { bat=1; tong=0; cat=cho_cat; cho_cat=""; buoc=0; tat=cho_tat; cho_tat=0 }
-  bat && /^JOB STEP \[zalo-import-daily\] bước .* nhanh 0$/ { for (i=1;i<=NF;i++) if ($i=="giây") tong+=$(i+1); buoc++ }
+  /^JOB STEP \[zalo-import-daily\] bước truoc-lan-claude .* nhanh 0( luc [^ ]+)?$/ { bat=1; tong=0; cat=cho_cat; cho_cat=""; buoc=0; tat=cho_tat; cho_tat=0 }
+  bat && /^JOB STEP \[zalo-import-daily\] bước .* nhanh 0( luc [^ ]+)?$/ { for (i=1;i<=NF;i++) if ($i=="giây") tong+=$(i+1); buoc++ }
   bat && /TIMEOUT: lượt vượt trần/ { cat=$0 }
   END {
     if (!bat) { print "CHƯA CÓ lượt 00:00 nào mang dòng JOB STEP trong log"; exit 2 }

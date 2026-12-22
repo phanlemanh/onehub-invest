@@ -324,6 +324,7 @@ const TEP_NHAC = [
   "pipeline/scripts/media-wiring.test.mjs",
   "scripts/enrich-buoc-job.test.mjs",
   "scripts/job-step-thoi-luong.test.mjs",   // job-step-ghi-thoi-luong: dòng ghim thời lượng
+  "scripts/job-step-gio-doc.test.mjs",   // ZC29 job-step-gio-dong-ho: bộ đọc dòng ghim có luc
   "scripts/nap-argmax.test.mjs",
   "scripts/nap-ts-order.test.mjs",
   "scripts/phuong-tu-du-an-chuoi.test.mjs",   // DA45: bước phường trong chuỗi nạp S03
@@ -354,9 +355,9 @@ function soTepNhac(thay, ke) {
   assert.deepEqual(thay, [...ke].sort(), "PL34-AC-4 tập tệp kê có tệp không còn nhắc zalo-import-daily");
 }
 
-test("PL34-AC-4 tập tệp: mọi tệp test nhắc zalo-import-daily đúng bằng mười bảy tệp kê trước (s03-len-nhanh-nac-1 thêm hai, CG9 thêm một, job-step-ghi-thoi-luong thêm một, 1711-4 trần thời gian thêm một, 1911-2 test trần ZCode thêm một, DA45 thêm một, 2311-5 lưới chia trần thêm một, ZC20 replay thêm một, GT0 ma-album-s03 thêm một); thiếu một thì đỏ gọi tên", () => {
+test("PL34-AC-4 tập tệp: mọi tệp test nhắc zalo-import-daily đúng bằng mười tám tệp kê trước (s03-len-nhanh-nac-1 thêm hai, CG9 thêm một, job-step-ghi-thoi-luong thêm một, 1711-4 trần thời gian thêm một, 1911-2 test trần ZCode thêm một, DA45 thêm một, 2311-5 lưới chia trần thêm một, ZC20 replay thêm một, GT0 ma-album-s03 thêm một, ZC29 giờ đồng hồ thêm một); thiếu một thì đỏ gọi tên", () => {
   const thay = quetTepNhac();
-  assert.equal(thay.length, 17, `PL34-AC-4 số tệp quét: ${thay.join(", ")}`);
+  assert.equal(thay.length, 18, `PL34-AC-4 số tệp quét: ${thay.join(", ")}`);
   soTepNhac(thay, TEP_NHAC);
   assert.throws(() => soTepNhac(thay, TEP_NHAC.filter((f) => f !== "scripts/nap-argmax.test.mjs")),
     /PL34-AC-4 tệp test nhắc zalo-import-daily chưa kê: scripts\/nap-argmax\.test\.mjs/);
