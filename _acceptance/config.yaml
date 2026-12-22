@@ -637,7 +637,10 @@ executors:
     bt9_e4: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E4 |BT9-E6 ' tests/cua-mot-loi.test.ts"   # mot-cua-goi-model E4
     bt9_e5: "cd agent && node --import tsx --test --test-name-pattern 'BT9-E6 ' tests/cua-mot-loi.test.ts && cd ../pipeline && node --test lib/cua-agent.test.mjs"   # mot-cua-goi-model E5
     bt9_e6: "cd pipeline && node --test scripts/label-nhap-ghep-dang.test.mjs scripts/goi-thang-anthropic.test.mjs scripts/tap-nhan-hai-khu.test.mjs"   # mot-cua-goi-model E6
+    slc_db: "bash db/db-thu.sh oneinvest_suite_slc --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay.test.mjs"   # BT5 so-luot-chay-s06 E1, E3–E7, E9
+    slc_thuan: "node --test pipeline/scripts/so-luot-chay-thuan.test.mjs"   # BT5 so-luot-chay-s06 E2, E8 — không DB
   script:
+    slc_diff: "node _acceptance/so-luot-chay-s06/probes/diff-vong.mjs"   # BT5 so-luot-chay-s06 E11 — vòng không đổi tệp job (đo giữa hai sha ghi trong diff-vong.json)
     dsm_that: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsmt --chay node --import tsx tests/danh-sach-moi-gioi-that.ts"   # danh-sach-moi-gioi E9, E14 — bản chép DB máy thu (DB thử oneinvest_*, chỉ đọc); DB chung hay thiếu bảng NG1 → thoát 2
     dsm_e9: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme9 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e9"   # danh-sach-moi-gioi E9 (AC-9) — vế đếm độc lập trên bản chép DB máy thu, tách khỏi E14 để mã thoát không gán chéo
     dsm_e14: "cd app && bash ../db/db-thu.sh oneinvest_suite_dsme14 --chay node --import tsx tests/danh-sach-moi-gioi-that.ts --chi-e14"   # danh-sach-moi-gioi E14 (AC-3) — thời gian các câu thật trên bản chép trọn DB máy thu, trần 1.000 ms
