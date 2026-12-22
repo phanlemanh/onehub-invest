@@ -28,7 +28,9 @@
 - **Có mặt trong bộ đệm là được dùng.** `resolve-plugin.mjs` lấy số bản cao nhất nằm trong `~/.claude/plugins/cache`, không xét bản nào
   đang cài hay kho ghim bản nào. Vì vậy KHÔNG cài 3.11.0 lên M5 khi còn lượt chấm ở đó, và lùi phải đưa 3.11.0 ra khỏi bộ đệm.
 - **Mac mini đang lẫn hai bản từ 16:58 ngày 22/12** (3.11.0 cài ở cấp user, ngoài hàng này): lệnh 3.10.0 không kèm `--ag-root` ghép với
-  acceptance-gate 3.11.0. Theo diff và phép so lưới ở trên, phần acceptance-gate không đổi phán quyết với cấu hình của kho.
+  acceptance-gate 3.11.0. Đã so giá trị mọi khoá trên cấu hình của kho và của mọi worktree đang mở: cách ghép ấy không lệch khoá nào.
+- **Phiên đang mở cũng có thể nạp gói 3.11.0**, dù worktree của nó ghi 3.10.0 (đã thấy ở hai phiên chiều 22/12). Lượt chấm gọi bằng đường
+  gói 3.11.0 thì M5 báo thiếu bản: khe ấy bị coi là hỏng 15 phút và lượt quay về Mac mini. Tới khoảng ngừng, lệnh chấm phải ghi đường 3.10.0.
 - `ref` trong `.claude/settings.json` là lời khai của kho, không giữ được bản trên máy.
 - Nhánh đang mở không cần lấy `main` riêng cho bản nâng. CI chấm trên bản gộp thử với `main`.
 
