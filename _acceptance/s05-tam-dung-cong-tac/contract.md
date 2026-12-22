@@ -5,7 +5,7 @@ slug: s05-tam-dung-cong-tac
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-22
 ---
