@@ -73,8 +73,9 @@ async function kichBan({ tin, luc, han, doi = null }) {
   let me = null, phu = null;
   for (let i = 0; i < 900 && !(me && phu); i++) {
     await ngu(200);
-    me ??= con(ngoai.pid).find((p) => lenhCua(p).includes("chay-that.mjs"));
-    if (me) phu ??= con(me).find((p) => lenhCua(p).includes("oneinvest_suite_pipeline_that_p2"));
+    // Chỉ nhận tiến trình node của bộ chạy: lúc dựng DB, db-thu.sh tách bash con mang cùng dòng lệnh (có chữ chay-that.mjs) rồi thoát.
+    me = con(ngoai.pid).find((p) => /^\S*node\s+\S*chay-that\.mjs\s+--danh-sach\s/.test(lenhCua(p))) ?? null;
+    if (me) phu ??= con(me).find((p) => /^bash\s+\S*db-thu\.sh\s+oneinvest_suite_pipeline_that_p2\s/.test(lenhCua(p))) ?? null;
   }
   if (!me || !phu) {
     const thay = (pid) => con(pid).map((p) => `${p} ${lenhCua(p).slice(0, 160)}`).join(" | ");
