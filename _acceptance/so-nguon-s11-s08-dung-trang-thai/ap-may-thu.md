@@ -43,6 +43,9 @@ mkdir -p ~/onehub-backups/db && (umask 077; docker exec -e PGPASSWORD=oneinvest 
 | Mục quá hạn trong báo cáo ngày | 8 | 7, bớt S07/vn |
 | Sau `lui-179.sql` | — | lệch 0 ô so với trước 179 |
 
+Lượt chấm vòng 1 (2026-12-22, bản chép cùng máy, `evidence-report.md`) ra cùng số ở mọi hàng, trừ một hàng phụ thuộc giờ đo: mục quá hạn trong báo cáo
+ngày là 9 trước và 8 sau, vì có thêm một nguồn khác quá hạn. Khi áp, so phần bớt (đúng một mục S07/vn), không so số tuyệt đối.
+
 ## 5. Cách lùi
 
 ```bash
