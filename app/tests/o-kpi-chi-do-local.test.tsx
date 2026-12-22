@@ -130,7 +130,8 @@ const headings = (h: string) => [...h.matchAll(/role="heading"[^>]*>([^<]*)</g)]
  * tin (khuôn đổi ở lượt 3, sổ d-16). */
 // «Lệnh gần đây» (TV4b) đọc sổ Lệnh của cloud (change_requests), không đọc bản tin — dựng ở mọi trạng thái bản tin.
 // NK2: khối «Nguồn kho» đọc dòng `kho-luot-thu` của `dq_check_results` đã đồng bộ lên cloud, nên đứng cạnh các vùng đọc bản tin.
-const CLOUD_HEADINGS = ["Sức khoẻ nguồn", "Nguồn kho", "Khoá an toàn &amp; hạ tầng thu", "Máy móc", "Lệnh gần đây"]
+// VH3 (ops-cloud-hien-s03): khung ống S03 đọc khoá `health` của bản tin, dựng ở mọi trạng thái; «Cần chú ý» chỉ dựng khi đã có bản tin.
+const CLOUD_HEADINGS = ["Sức khoẻ nguồn", "Nguồn kho", "Khoá an toàn &amp; hạ tầng thu", "Máy móc", "Lệnh gần đây", "Ống S03"]
 const NO_CLOUD_VIEW = { rel: "src/components/ops/collections/collections-view.tsx", fn: (s: string) => s.replace("if (props.cloud) return <CloudCollections", "if (false) return <CloudCollections") }
 
 /** Đạt SLO tính độc lập với bên đọc: nguồn đạt khi mọi hàng của nó tươi; mã có hàng chưa khai SLO không đếm. */
@@ -371,9 +372,10 @@ describe("ON3-AC-4 vùng đo trên máy thu không dựng trên cloud", () => {
       await set()
       const h = await renderCollections()
       // ON5 (luong-7-ngay-dung-so): bảng «Luồng 7 ngày qua» dựng trên cloud khi đã có bản tin (khối luong7), như lưới job.
-      const choPhep = name === "chưa có bản tin" ? CLOUD_HEADINGS : [...CLOUD_HEADINGS, "Luồng 7 ngày qua"]
+      const choPhep = name === "chưa có bản tin" ? CLOUD_HEADINGS : [...CLOUD_HEADINGS, "Luồng 7 ngày qua", "Cần chú ý"]
       assert.deepEqual(headings(h).filter((x) => !choPhep.includes(x)), [], `${name}: vùng ngoài bản tin không được dựng`)
       assert.equal(headings(h).includes("Luồng 7 ngày qua"), name !== "chưa có bản tin", `${name}: bảng luồng chỉ khi có bản tin`)
+      assert.equal(headings(h).includes("Cần chú ý"), name !== "chưa có bản tin", `${name}: danh sách việc chỉ khi có bản tin`)
       assert.equal(headings(h).includes("Máy móc"), name !== "chưa có bản tin", `${name}: lưới job chỉ khi có bản tin`)
       assert.equal(alertTitles(h).filter((t) => t === "Phần còn lại của trang chưa có số trên máy chủ").length, 1, `${name}: một Alert gom vùng trên máy thu`)
       assert.equal(localCount(h), name === "chưa có bản tin" ? 1 : 0, `${name}: chữ chỉ-local đúng số lần`)
