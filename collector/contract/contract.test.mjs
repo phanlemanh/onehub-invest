@@ -3,7 +3,9 @@
 // Ca kho thật ở contract-kho.test.mjs (npm run kiem-kho).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, chmodSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -573,4 +575,69 @@ test("(17) seller: accountRef, displayName, seenAt sai giá trị, «available»
     [(s) => { s.phone = 84900000000; }, "seller.phone"], [(s) => { s.phone = null; }, "seller.phone"], [(s) => { s.phoneStatus = null; }, "seller.phoneStatus"],
   ]) tuChoi(dungFixtureS06So((i) => sua(i.seller)), chu);
   assert.equal(dungFixtureS06So((i) => { i.seller.displayName = "Tên giả"; }).trangThai, "dat");
+});
+
+// ---- (18) lệnh chạy như tiến trình thật: đường tương đối, đầu ra dài qua ống, tệp nhiều bản ghi ----
+const LENH = fileURLToPath(new URL("./kiem.mjs", import.meta.url));
+const chayLenh = (doiSo, cwd) => spawnSync(process.execPath, [LENH, doiSo], { cwd, encoding: "utf8", maxBuffer: 1 << 28, timeout: 60000,
+  env: { PATH: process.env.PATH, DATABASE_URL: "postgres://127.0.0.1:1/x", ZK_SNAPSHOT_ROOT: join(tmpdir(), "khong-co-kho", "collector", "snapshots") } });
+
+test("(18a) gọi lệnh bằng đường tương đối «.»: bản hỏng vẫn HỎNG, bản lành vẫn ĐẠT", () => {
+  const fx = dungFixtureS10();
+  try {
+    const a = chayLenh(".", fx.tam); assert.equal(a.status, 0, a.stdout); assert.ok(a.stdout.includes("KẾT QUẢ: ĐẠT"), a.stdout);
+    const it = structuredClone(fx.items); delete it[0].meta.rows; ghiBan(fx, it);
+    const b = chayLenh(".", fx.tam); assert.equal(b.status, 1, b.stdout); assert.match(b.stdout, /LỆCH .*'rows'/);
+  } finally { fx.don(); }
+});
+
+test("(18b) tên thư mục không tách được thành phố, nguồn, giờ → HỎNG, không bỏ qua", () => {
+  for (const ten of ["ban-thu", "vn__s10-bang-hang", "vn____gia-a", "__s10-bang-hang__gia-a", "vn__s10-bang-hang__"]) {
+    const goc = join(tmpdir(), `bt3-gia-ten-${Math.random().toString(36).slice(2)}`); const tam = join(goc, ten); mkdirSync(tam, { recursive: true });
+    try {
+      writeFileSync(join(tam, "manifest.json"), JSON.stringify({ snapshotId: ten, city: "vn", source: "s10-bang-hang", startedAt: "2026-12-21T12:00:00Z", finishedAt: "2026-12-21T12:00:00Z", schemaVersion: 4, counts: { items: 0 }, coverage: {}, files: [] }));
+      for (const bang of [null, new Map()]) tuChoi(kiemSnapshot(tam, bang), "tên thư mục");
+    } finally { rmSync(goc, { recursive: true, force: true }); }
+  }
+});
+
+test("(18c) nhiều lệch, đầu ra hơn 64 KB qua ống: in đủ từng dòng LỆCH và dòng KẾT QUẢ", () => {
+  const fx = dungFixtureS10();
+  try {
+    const n = 20000; ghiBan(fx, Array.from({ length: n }, () => { const i = structuredClone(fx.items[0]); delete i.meta.rows; return i; }));
+    const r = chayLenh(fx.tam, tmpdir()); const dong = r.stdout.split("\n");
+    assert.equal(r.status, 1); assert.ok(r.stdout.length > 1 << 20);
+    assert.equal(dong.filter((d) => d.startsWith("LỆCH")).length, n);
+    assert.ok(dong.includes(`KẾT QUẢ: HỎNG — ${n} lệch`), dong.at(-2));
+  } finally { fx.don(); }
+});
+
+test("(18d) một tệp 200.000 bản ghi: vẫn ra kết luận, không ném", () => {
+  const fx = dungFixtureS10();
+  try { ghiBan(fx, Array(200000).fill(fx.items[0])); const kq = kiemSnapshot(fx.tam, null); assert.equal(kq.trangThai, "dat", kq.stdout.slice(0, 300)); } finally { fx.don(); }
+});
+
+// ---- (19) kết quả chỉ gọi nguồn bằng mã S0x ----
+test("(19a) loại bản ghi, tên tệp mang tên nguồn → kết quả in mã nguồn, không in tên", () => {
+  const goc = join(tmpdir(), `bt3-gia-kin-${Math.random().toString(36).slice(2)}`); const ten = "hanggia-bo-thu"; const id = `hanoi__${ten}__gia-h`; const tam = join(goc, id);
+  mkdirSync(tam, { recursive: true });
+  try {
+    const zip = gzipSync(JSON.stringify([{ source: ten, sourceId: "1", kind: "hangGia-v2-loai", fetchedAt: "2026-12-21T12:00:00.000Z", payload: {}, meta: {} }]));
+    writeFileSync(join(tam, "items-0001.json.gz"), zip);
+    writeFileSync(join(tam, "manifest.json"), JSON.stringify({ snapshotId: id, city: "hanoi", source: ten, startedAt: "2026-12-21T12:00:00Z", finishedAt: "2026-12-21T12:00:00Z", schemaVersion: 4, counts: { items: 1 }, coverage: {},
+      files: [{ name: "items-0001.json.gz", sha256: bam(zip), bytes: zip.length }, { name: `${ten}.txt`, bytes: 1 }] }));
+    const kq = kiemSnapshot(tam, new Map([[ten, "S02"]]));
+    tuChoi(kq, "'apiPath'"); assert.ok(kq.stdout.includes("cho kind 'S02-v2-loai'") && kq.stdout.includes("'S02.txt'"), kq.stdout);
+    assert.ok(!/hanggia/i.test(kq.stdout), "không được in tên nguồn");
+  } finally { rmSync(goc, { recursive: true, force: true }); }
+});
+
+test("(19b) tệp của bản thu không đọc được → HỎNG gọi trường, không vết lỗi máy mang đường dẫn", () => {
+  const fx = dungFixtureS10();
+  try {
+    chmodSync(join(fx.tam, fx.tepTen), 0o000);
+    const r = chayLenh(fx.tam, tmpdir());
+    assert.equal(r.status, 1); assert.match(r.stdout, /LỆCH files 'items-0001\.json\.gz': không đọc được tệp/); assert.ok(r.stdout.includes("KẾT QUẢ: HỎNG"));
+    assert.ok(!r.stderr.includes(fx.tam) && !r.stderr.includes("    at "), r.stderr);
+  } finally { fx.don(); }
 });

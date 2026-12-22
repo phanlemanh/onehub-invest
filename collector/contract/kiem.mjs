@@ -15,7 +15,7 @@
 // (không tự ghi vào sổ).
 // Không ghi gì vào snapshot; không đụng DB ngoài một truy vấn chỉ đọc sổ nguồn.
 import { readFileSync, existsSync, statSync } from "node:fs";
-import { join, basename, dirname } from "node:path";
+import { join, basename, dirname, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -38,8 +38,8 @@ export async function docBangTen(kho = process.env.ZK_SNAPSHOT_ROOT ?? KHO_MAC_D
     const db = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
     const c = new pg.Client({ connectionString: db });
     await c.connect();
-    const r = await c.query("SELECT code, source_ids FROM source_registry");
-    await c.end();
+    let r;
+    try { r = await c.query("SELECT code, source_ids FROM source_registry"); } finally { await c.end(); }
     const bang = new Map();
     for (const dong of r.rows) for (const ten of dong.source_ids ?? []) if (!bang.has(ten)) bang.set(ten, dong.code);
     return bang;
@@ -48,9 +48,38 @@ export async function docBangTen(kho = process.env.ZK_SNAPSHOT_ROOT ?? KHO_MAC_D
   }
 }
 
+/** Thay tên nguồn thật trong chữ sắp in bằng mã S0x (tên không có mã: «nguồn ẩn»), không phân biệt hoa thường.
+ *  Tên thư mục nguồn khớp nguyên; từ đầu của tên (loại bản ghi của S02 mở bằng từ ấy) khớp khi dài từ ba chữ, tên ba chữ phải đứng riêng.
+ *  Khoá dạng sNN-<việc> không chứa tên thật nên giữ nguyên. `cacTen`: Map tên → mã. */
+export function cheTen(chu, cacTen) {
+  const thay = [];
+  for (const [ten, ma] of cacTen) {
+    if (!ten || KHOA_SNN(ten)) continue;
+    const dau = ten.split("-")[0];
+    thay.push([ten, ma, false]);
+    if (dau !== ten && dau.length >= 3) thay.push([dau, ma, dau.length === 3]);
+  }
+  thay.sort((a, b) => b[0].length - a[0].length);
+  return thay.reduce((x, [t, ma, rieng]) => {
+    const mau = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return x.replace(new RegExp(rieng ? `(?<![a-z0-9])${mau}(?![a-z0-9])` : mau, "gi"), () => ma ?? "nguồn ẩn");
+  }, chu);
+}
+
 /** BỘ KIỂM THUẦN — nhận bảng tên (Map tên thư mục → mã sổ) qua tham số.
- *  Trả { thoat, stdout, soCanhBao }: thoát 0 khi đạt HOẶC chỉ có cảnh báo bỏ qua. */
+ *  Trả { thoat, stdout, soCanhBao }: thoát 0 khi đạt HOẶC chỉ có cảnh báo bỏ qua.
+ *  `stdout` đã thay tên nguồn thật bằng mã. */
 export function kiemSnapshot(duongNguon, bangTen) {
+  // resolve: đường «.» hay đường tương đối vẫn ra đúng tên thư mục
+  const tenThuMuc = basename(resolve(duongNguon));
+  const kq = kiemMotBan(duongNguon, tenThuMuc, bangTen);
+  const cacTen = new Map(bangTen ?? []);
+  const tenNguon = tenThuMuc.split("__")[1];
+  if (tenNguon && !cacTen.has(tenNguon)) cacTen.set(tenNguon, null);
+  return { ...kq, stdout: cheTen(kq.stdout, cacTen) };
+}
+
+function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
   const lech = [];
   let soCanhBao = 0;
   const canhBao = (n) => { soCanhBao += n; };
@@ -69,16 +98,19 @@ export function kiemSnapshot(duongNguon, bangTen) {
   const tepKhai = (Array.isArray(manifest.files) ? manifest.files : []).filter((f) => f !== null && typeof f === "object");
   // (1712-4 mở lại 1): tên nguồn từ TÊN THƯ MỤC rồi SO với manifest.source —
   // gán từ manifest thì phép so là so với chính nó, không bắt được lệch.
-  const tenThuMuc = basename(duongNguon);
   const phanTach = tenThuMuc.split("__");
-  const tenThuMucNguon = phanTach.length >= 2 ? phanTach[1] : null;
-  const tenThuMucCity = phanTach.length >= 1 ? phanTach[0] : null;
+  if (phanTach.length < 3 || phanTach.some((x) => x === "")) {
+    in_("LỆCH manifest: tên thư mục không tách được thành <thành phố>__<nguồn>__<giờ>");
+    in_("KẾT QUẢ: HỎNG — 1 lệch");
+    return { thoat: 1, stdout: out, soCanhBao, trangThai: "hong" };
+  }
+  const [tenThuMucCity, tenThuMucNguon] = phanTach;
 
   // Phân khai: khoá sNN khớp thẳng tên thư mục; còn lại tra bảng tên (sổ).
   let ma = null;
   for (const k of Object.keys(HOP_DONG.nguon)) if (KHOA_SNN(k) && k === tenThuMucNguon) { ma = k; break; }
   let khai = ma ? HOP_DONG.nguon[ma] : null;
-  if (!ma && bangTen && tenThuMucNguon && bangTen.has(tenThuMucNguon)) {
+  if (!ma && bangTen && bangTen.has(tenThuMucNguon)) {
     ma = bangTen.get(tenThuMucNguon);
     khai = HOP_DONG.nguon[ma] ?? null;
   }
@@ -93,8 +125,8 @@ export function kiemSnapshot(duongNguon, bangTen) {
     const oK = ngoaiKhuon(khai, manifest.schemaVersion, moc);
     if (oK) lyDoBoQua = `ngoài khuôn khai rõ (version ${manifest.schemaVersion}): ${oK}`;
   } else {
-    const khongThu = khongThuCua(tenThuMucNguon ?? "", bangTen);
-    const maSo = bangTen?.get(tenThuMucNguon ?? "") ?? null;
+    const khongThu = khongThuCua(tenThuMucNguon, bangTen);
+    const maSo = bangTen?.get(tenThuMucNguon) ?? null;
     if (khongThu && !conMien(khongThu, moc)) {
       if (!moc) in_(`LỆCH nguồn ${khongThu.ma}: đã khai không thu mà bản không có mốc giờ (finishedAt, startedAt, tên thư mục)`);
       else in_(`LỆCH nguồn ${khongThu.ma}: đã khai không thu${khongThu.ngayCuoi ? ` từ sau ${khongThu.ngayCuoi}` : ""} mà có bản mới — khai khuôn vào bảng`);
@@ -102,7 +134,7 @@ export function kiemSnapshot(duongNguon, bangTen) {
       return { thoat: 1, stdout: out, soCanhBao, trangThai: "hong" };
     }
     if (khongThu) lyDoBoQua = "nằm trong danh sách không thu";
-    else if (bangTen === null && !KHOA_SNN(tenThuMucNguon ?? "")) lyDoBoQua = "không nối được sổ nguồn";
+    else if (bangTen === null && !KHOA_SNN(tenThuMucNguon)) lyDoBoQua = "không nối được sổ nguồn";
     else if (maSo) lyDoBoQua = `nguồn ${maSo} ngoài bảng máy kiểm`;
     else lyDoBoQua = "nguồn ngoài sổ nguồn";
   }
@@ -136,7 +168,7 @@ export function kiemSnapshot(duongNguon, bangTen) {
     const khopCity = Array.isArray(cityKhai) ? cityKhai.includes(manifest.city) : manifest.city === cityKhai;
     if (!khopCity)
       in_lech(lech, `manifest: city không khớp city khai trong bảng máy kiểm ('${Array.isArray(cityKhai) ? cityKhai.join(", ") : cityKhai}')`);
-    if (tenThuMucCity && manifest.city !== tenThuMucCity)
+    if (manifest.city !== tenThuMucCity)
       in_lech(lech, `manifest: city không khớp tiền tố city của tên thư mục`);
     if (!khai.schemaVersions.includes(manifest.schemaVersion))
       in_lech(lech, `manifest: schemaVersion ${manifest.schemaVersion} không nằm trong danh sách hợp lệ [${khai.schemaVersions.join(", ")}] của nguồn`);
@@ -160,7 +192,8 @@ export function kiemSnapshot(duongNguon, bangTen) {
       const tep = join(duongNguon, f.name);
       if (!existsSync(tep)) { in_lech(lech, `files: tệp khai trong manifest nhưng không có trên đĩa`); continue; }
       if (!statSync(tep).isFile()) { in_lech(lech, `manifest.files '${f.name}': trường 'name' trỏ vào thứ không phải tệp`); continue; }
-      const buf = readFileSync(tep);
+      let buf = null;
+      try { buf = readFileSync(tep); } catch (e) { in_lech(lech, `files '${f.name}': không đọc được tệp (${e.code ?? "lỗi đọc"})`); continue; }
       const bam = createHash("sha256").update(buf).digest("hex");
       if (bam !== f.sha256) { in_lech(lech, `files: checksum sai '${f.name}'`); continue; }
       // 2012-4 lần 7 (2): bytes phải khớp kích thước tệp thật
@@ -176,7 +209,7 @@ export function kiemSnapshot(duongNguon, bangTen) {
           continue;
         }
         const mang = Array.isArray(doc) ? doc : doc.items;
-        items.push(...mang);
+        for (const it of mang) items.push(it); // không trải mảng: tệp trên khoảng 120.000 bản ghi làm tràn ngăn xếp
       }
     }
     tongItem = items.length;
@@ -318,6 +351,6 @@ if (chayTrucTiep) {
     console.error("sổ nguồn không nối được — nguồn tra-sổ sẽ bỏ qua có tên (0 đỏ, 2112-22)");
   // 2012-4 lần 7 (4): truyền NULL (không Map rỗng) — lý do bỏ qua đúng «không nối được sổ nguồn»
   const kq = kiemSnapshot(duong, bangTen);
-  process.stdout.write(kq.stdout);
-  process.exit(kq.thoat);
+  // thoát sau khi ống đã nhận hết: process.exit ngay thì macOS cắt đầu ra ở 64 KB
+  process.stdout.write(kq.stdout, () => process.exit(kq.thoat));
 }

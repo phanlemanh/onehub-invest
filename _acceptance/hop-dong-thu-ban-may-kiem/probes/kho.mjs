@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// kho.mjs <BT3-AC-2|BT3-AC-3|BT3-AC-6|BT3-AC-7> — đo trên KHO THẬT của máy thu, chỉ đọc; sổ nguồn đọc bằng một câu SELECT.
+// kho.mjs <BT3-AC-2|BT3-AC-3|BT3-AC-6|BT3-AC-7|BT3-AC-10> — đo trên KHO THẬT của máy thu, chỉ đọc; sổ nguồn đọc bằng một câu SELECT.
 // Thiếu kho hay không nối được sổ thì ĐỎ, không bỏ qua. Mọi dòng in ra đã che tên thư mục nguồn (kho git công khai): chỉ mã S0x.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync, symlinkSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir, homedir, cpus } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const AC = process.argv[2];
-if (!/^BT3-AC-[2367]$/.test(AC ?? "")) { console.error("dùng: kho.mjs <BT3-AC-2|BT3-AC-3|BT3-AC-6|BT3-AC-7>"); process.exit(2); }
+if (!/^BT3-AC-([2367]|10)$/.test(AC ?? "")) { console.error("dùng: kho.mjs <BT3-AC-2|BT3-AC-3|BT3-AC-6|BT3-AC-7|BT3-AC-10>"); process.exit(2); }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const HD = join(ROOT, "collector/contract");
 const KHO = process.env.ZK_SNAPSHOT_ROOT ?? "/Users/manhphan/dev/onehub-invest/collector/snapshots";
@@ -25,7 +27,10 @@ const trongMa = readFileSync(join(HD, "hop-dong.mjs"), "utf8");
 // tên thư mục kiểu sNN-<việc> được phép ghi trong kho công khai: danh sách viết tay, thêm tên mới là một quyết định
 const CHO_PHEP = ["s03-tu-lieu-drive", "s07-danh-muc", "s08-danh-muc", "s09-danh-ba", "s09-du-an", "s10-bang-hang", "s11-nn1-du-an", "s16-thuoc-tinh", "s17-thua-dinh-gia"];
 const tenKin = [...theoTen.keys()].filter((t) => !CHO_PHEP.includes(t)).sort((a, b) => b.length - a.length);
-const che = (s) => tenKin.reduce((x, t) => x.split(t).join("<tên ẩn>"), s);
+// dấu tên nguồn: tên thư mục trọn vẹn và từ đầu của nó (loại bản ghi của S02 mở bằng từ ấy); từ ba chữ phải đứng riêng
+const dauTen = [...new Set(tenKin.filter((t) => !/^s\d\d-/.test(t)).map((t) => t.split("-")[0]).filter((t) => t.length >= 3))];
+const mauTen = new RegExp([...tenKin, ...dauTen.filter((t) => t.length > 3), ...dauTen.filter((t) => t.length === 3).map((t) => `(?<![a-z0-9])${t}(?![a-z0-9])`)].join("|"), "gi");
+const che = (s) => s.replace(mauTen, "<tên ẩn>"); const demTen = (s) => (s.match(mauTen) ?? []).length;
 const so = (r, k) => Number(new RegExp(`^# ${k} (\\d+)`, "m").exec(r.stdout)?.[1] ?? -1);
 const chayTest = (thuMuc, mau) => spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...(mau ? [`--test-name-pattern=${mau}`] : []), join(thuMuc, "contract-kho.test.mjs")],
   { encoding: "utf8", timeout: 170000, maxBuffer: 1 << 26, env: { ...process.env, ZK_SNAPSHOT_ROOT: KHO } });
@@ -112,6 +117,44 @@ if (AC === "BT3-AC-3") {
   ket();
 }
 
+if (AC === "BT3-AC-10") {
+  // bản hỏng cấy từ bản THẬT của từng nguồn, giữ nguyên tên thư mục thật, đặt trong một kho tạm; app/ nối về kho thật để mượn pg
+  const g = mkdtempSync(join(tmpdir(), "bt3-kin-")); const khoTam = join(g, "collector", "snapshots");
+  try {
+    mkdirSync(khoTam, { recursive: true }); symlinkSync(join(KHO, "../../app"), join(g, "app"));
+    const banHong = [];
+    for (const [ma, khai] of Object.entries(HOP_DONG.nguon)) {
+      const ban = [...theoTen].filter(([t]) => maCua(t) === ma).flatMap(([, x]) => x).sort((a, b) => (a.luc < b.luc ? 1 : -1)); let m = null; let x = null;
+      for (const y of ban) { try { const mm = JSON.parse(readFileSync(join(y.d, "manifest.json"), "utf8")); if (!m || (mm.counts.items > 0 && !(m.counts.items > 0))) { m = mm; x = y; } if (m.counts.items > 0) break; } catch { /* bản không có manifest */ } }
+      if (!x) { doi(false, `${khai.ma}: không có bản để cấy`); continue; }
+      const f = m.files.find((y) => /^items-/.test(y.name)); let items = [];
+      if (f) { const a = JSON.parse(gunzipSync(readFileSync(join(x.d, f.name))).toString("utf8")); items = (Array.isArray(a) ? a : a.items).slice(0, 30); }
+      if (!items.length) items = [{ source: m.source, kind: khai.kinds[0] }];
+      for (const it of items) { it.meta = {}; it.payload = {}; delete it.fetchedAt; }
+      const d = join(khoTam, m.city, x.d.split("/").pop()); mkdirSync(d, { recursive: true });
+      const z = gzipSync(JSON.stringify(items)); writeFileSync(join(d, "items-0001.json.gz"), z); writeFileSync(join(d, "khoa.bin"), "x"); chmodSync(join(d, "khoa.bin"), 0);
+      writeFileSync(join(d, "manifest.json"), JSON.stringify({ ...m, counts: { items: 9 }, files: [{ name: "items-0001.json.gz", bytes: 1, sha256: createHash("sha256").update(z).digest("hex") }, { name: "khoa.bin", bytes: 1, sha256: "0" }, { name: `${m.source}.txt` }] }));
+      banHong.push({ ma: khai.ma, d });
+    }
+    // hai bản chép: nguyên bản, và bản bỏ bước che (chiều đỏ)
+    const banMa = (ten, sua) => { const c = join(g, ten); mkdirSync(c); for (const t of ["hop-dong.mjs", "kiem.mjs", "contract-kho.test.mjs"]) { const chu = readFileSync(join(HD, t), "utf8"); writeFileSync(join(c, t), sua && t === "kiem.mjs" ? sua(chu) : chu); } return c; };
+    const goChe = (chu) => { const p = chu.replace("export function cheTen(chu, cacTen) {", "export function cheTen(chu, cacTen) { return chu;"); if (p === chu) throw new Error("KHÔNG TÌM THẤY CHỖ PHÁ"); return p; };
+    const nguyen = banMa("nguyen"); const boChe = banMa("bo-che", goChe);
+    const lenh = (c, d) => { const r = spawnSync(process.execPath, [join(c, "kiem.mjs"), d], { encoding: "utf8", timeout: 60000, env: { ...process.env, ZK_SNAPSHOT_ROOT: khoTam } }); return { ...r, chu: r.stdout + r.stderr }; };
+    const kq = banHong.map((x) => ({ ma: x.ma, r: lenh(nguyen, x.d) }));
+    for (const { ma, r } of kq) doi(r.status === 1 && /^LỆCH /m.test(r.stdout) && demTen(r.chu) === 0, `lệnh kiểm trên bản hỏng ${ma}: ${r.stdout.split("\n").filter((l) => l.startsWith("LỆCH")).length} dòng lệch, ${demTen(r.chu)} chỗ in tên thật`);
+    doi(kq.some((x) => x.r.stdout.includes("'S02-v2-") || x.r.stdout.includes("S02v2-") || /kind '[^']*S02[^']*v2-/.test(x.r.stdout)), "loại bản ghi S02 in bằng mã S02");
+    const khoTest = (c, kho) => { const r = spawnSync(process.execPath, ["--test", "--test-reporter=spec", join(c, "contract-kho.test.mjs")], { encoding: "utf8", timeout: 600000, maxBuffer: 1 << 28, env: { ...process.env, ZK_SNAPSHOT_ROOT: kho } }); return { ...r, chu: r.stdout + r.stderr, so: (k) => Number(new RegExp(`ℹ ${k} (\\d+)`).exec(r.stdout)?.[1] ?? -1) }; };
+    const that = khoTest(HD, KHO);
+    doi(that.status === 0 && that.so("pass") >= 38 && demTen(that.chu) === 0, `lệnh kiểm kho trên kho thật: ${that.so("pass")} ca xanh, ${that.chu.length} ký tự in ra, ${demTen(that.chu)} chỗ in tên thật`);
+    const doKho = khoTest(nguyen, khoTam);
+    doi(doKho.status !== 0 && doKho.so("fail") >= 8 && demTen(doKho.chu) === 0, `lệnh kiểm kho trên kho hỏng: ${doKho.so("fail")} ca đỏ, ${doKho.chu.length} ký tự in ra, ${demTen(doKho.chu)} chỗ in tên thật`);
+    const d1 = banHong.reduce((a, x) => a + demTen(lenh(boChe, x.d).chu), 0); const d2 = demTen(khoTest(boChe, khoTam).chu);
+    doi(d1 > 0 && d2 > 0, `chiều đỏ, bỏ bước che: lệnh kiểm lộ ${d1} chỗ, lệnh kiểm kho lộ ${d2} chỗ`);
+  } finally { rmSync(g, { recursive: true, force: true }); }
+  ket();
+}
+
 // BT3-AC-6: mọi thư mục nguồn có bản trong 30 ngày phải có khuôn; kho thật xanh, bốn kho giả đỏ gọi đúng tên, một kho giả xanh
 const a = chayTest(HD, "^\\(1b\\)");
 doi(a.status === 0 && so(a, "pass") === 1, "kho thật: không nguồn nào có bản mới trong 30 ngày mà thiếu khuôn");
@@ -120,11 +163,11 @@ console.log(`ghi nhận: ${[...theoTen].filter(([t]) => maCua(t) === null).lengt
 const tam = mkdtempSync(join(tmpdir(), "bt3-kho-"));
 try {
   // kho giả kèm sổ nguồn giả: bộ kiểm mượn pg ở <gốc kho>/app, nên đặt một pg giả ở đó
-  const caGia = (nhan, { ten, ngay, soNguon = [], go }) => {
+  const caGia = (nhan, { ten, ngay, soNguon = [], go, khongMoc, gio = "gia" }) => {
     const g = mkdtempSync(join(tam, "g-")); const pg = join(g, "app", "node_modules", "pg"); mkdirSync(pg, { recursive: true });
     writeFileSync(join(g, "app", "package.json"), "{}"); writeFileSync(join(pg, "package.json"), '{"name":"pg","main":"i.js"}');
     writeFileSync(join(pg, "i.js"), `exports.Client = class { async connect() {} async end() {} async query() { return { rows: ${JSON.stringify(soNguon.map(([code, t]) => ({ code, source_ids: [t] })))} }; } };`);
-    const id = `vn__${ten}__gia`; const luc = new Date(Date.now() - ngay * 864e5).toISOString(); mkdirSync(join(g, "collector", "snapshots", "vn", id), { recursive: true });
+    const id = `vn__${ten}__${gio}`; const luc = khongMoc ? null : new Date(Date.now() - ngay * 864e5).toISOString(); mkdirSync(join(g, "collector", "snapshots", "vn", id), { recursive: true });
     writeFileSync(join(g, "collector", "snapshots", "vn", id, "manifest.json"), JSON.stringify({ snapshotId: id, city: "vn", source: ten, startedAt: luc, finishedAt: luc, schemaVersion: 1, counts: { items: 0 }, coverage: {}, files: [] }));
     const c = join(g, "c"); mkdirSync(c); for (const t of ["kiem.mjs", "contract-kho.test.mjs"]) writeFileSync(join(c, t), readFileSync(join(HD, t)));
     const ma = go ? trongMa.replace(`\n    "${go}": {`, `\n    "S9${go[2]}": {`) : trongMa; if (go && ma === trongMa) throw new Error("KHÔNG TÌM THẤY CHỖ PHÁ");
@@ -135,9 +178,12 @@ try {
   doPhai("nguồn mới có mã trong sổ", { ten: "bo-gia-moi", ngay: 1, soNguon: [["S98", "bo-gia-moi"]] }, "S98");
   doPhai("thư mục mới chưa có trong sổ", { ten: "bo-gia-la", ngay: 1 }, "chưa có trong sổ nguồn");
   doPhai("nguồn đã ngừng thu lại", { ten: "s07-danh-muc", ngay: 1 }, "S07");
+  const tenGio = (n) => new Date(Date.now() - n * 864e5).toISOString().replace(/[:.Z]/g, "");
+  doPhai("nguồn mới, manifest không có mốc giờ nào", { ten: "bo-gia-moi", soNguon: [["S98", "bo-gia-moi"]], khongMoc: true }, "S98");
+  doPhai("nguồn mới, chỉ tên thư mục có ngày (hôm qua)", { ten: "bo-gia-moi", soNguon: [["S98", "bo-gia-moi"]], khongMoc: true, gio: tenGio(1) }, "S98");
   doPhai("bảng mất S03", { ten: "bo-gia-s03", ngay: 1, soNguon: [["S03", "bo-gia-s03"]], go: "S03" }, "S03");
   doPhai("bảng mất S06", { ten: "bo-gia-s06", ngay: 1, soNguon: [["S06", "bo-gia-s06"]], go: "S06" }, "S06");
-  for (const [nhan, ca] of [["nguồn đã khai, bản mới", { ten: "bo-gia-s03", ngay: 1, soNguon: [["S03", "bo-gia-s03"]] }], ["thư mục lạ, bản 60 ngày trước", { ten: "bo-gia-la", ngay: 60 }]]) {
+  for (const [nhan, ca] of [["nguồn đã khai, bản mới", { ten: "bo-gia-s03", ngay: 1, soNguon: [["S03", "bo-gia-s03"]] }], ["thư mục lạ, bản 60 ngày trước", { ten: "bo-gia-la", ngay: 60 }], ["thư mục lạ, không mốc giờ, tên thư mục ghi 60 ngày trước", { ten: "bo-gia-la", khongMoc: true, gio: tenGio(60) }]]) {
     const r = caGia(nhan, ca); doi(r.status === 0 && so(r, "pass") === 1 && so(r, "skipped") === 0, `không đỏ oan, ${nhan}: xanh`); }
 } finally { rmSync(tam, { recursive: true, force: true }); }
 ket();

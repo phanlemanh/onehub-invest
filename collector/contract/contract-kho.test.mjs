@@ -11,15 +11,15 @@
 // (source_registry.source_ids) lúc chạy — docBangTen() một truy vấn chỉ đọc;
 // khoá sNN (s08-…) khớp thẳng. Sổ không nối → nguồn tra-sổ SKIP, 0 đỏ.
 // Chỉ đọc mọi snapshot; không đụng DB ngoài truy vấn đọc sổ.
-import { test } from "node:test";
+import { test as caGoc } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, cpSync, existsSync, chmodSync } from "node:fs";
 import { join, basename } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir, homedir } from "node:os";
-import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khongThuCua, conMien } from "./hop-dong.mjs";
-import { kiemSnapshot, docBangTen } from "./kiem.mjs";
+import { HOP_DONG, CAC_NGUON_DANG_THU, KHOA_TRA_SO, khongThuCua, conMien, mocCua } from "./hop-dong.mjs";
+import { kiemSnapshot, docBangTen, cheTen } from "./kiem.mjs";
 
 const KHO_MAY_THU = process.env.ZK_SNAPSHOT_ROOT
   ?? "/Users/manhphan/dev/onehub-invest/collector/snapshots";
@@ -50,6 +50,24 @@ const skipKho = trangThaiKho.thieu
 const docKho = () => {
   try { return readdirSync(KHO_MAY_THU).filter((t) => !t.startsWith(".")); } catch { return []; }
 };
+
+// Mọi dòng in ra và mọi dòng lỗi chỉ gọi nguồn bằng mã S0x: che tên thật lấy từ sổ và từ chính kho.
+const TEN_KIN = new Map(BANG_TEN ?? []);
+for (const thanh of docKho()) {
+  let ds = [];
+  try { ds = readdirSync(join(KHO_MAY_THU, thanh)); } catch { continue; }
+  for (const t of ds) { const phan = t.split("__"); if (phan.length >= 3 && phan[0] === thanh && !TEN_KIN.has(phan[1])) TEN_KIN.set(phan[1], null); }
+}
+const che = (chu) => cheTen(String(chu), TEN_KIN);
+const inRa = (chu) => console.log(che(chu));
+/** Ca test: lỗi ném ra (kể cả lỗi đọc tệp mang đường dẫn) được che trước khi bộ chạy test in. */
+const test = (ten, tuyChon, chay) => caGoc(ten, tuyChon, () => {
+  try { chay(); } catch (e) {
+    const loi = new Error(che(e.message)); loi.stack = che(e.stack ?? "");
+    for (const k of ["actual", "expected"]) if (e[k] !== undefined) loi[k] = JSON.parse(che(JSON.stringify(e[k])));
+    throw loi;
+  }
+});
 
 const bam = (buf) => createHash("sha256").update(buf).digest("hex");
 
@@ -146,7 +164,7 @@ for (const nguon of CAC_NGUON_DANG_THU) {
     const cac = cacSnapshotCua(nguon);
     if (cac.length === 0) {
       // mã đang thu chưa có bản thật — báo bằng console (đếm qua (2b)/(2)) thay vì đỏ
-      console.warn(`  CẢNH BÁO: ${nguon}: chưa có trong sổ nguồn hoặc kho chưa có bản (bỏ qua có tên)`);
+      inRa(`  CẢNH BÁO: ${nguon}: chưa có trong sổ nguồn hoặc kho chưa có bản (bỏ qua có tên)`);
       return;
     }
     const cacVersion = new Set();
@@ -160,7 +178,7 @@ for (const nguon of CAC_NGUON_DANG_THU) {
     }
     for (const v of cacVersion)
       assert.ok(khai.schemaVersions.includes(v), `bảng hợp lệ thiếu version ${v} đang có trên máy`);
-    console.log(`  ${nguon}: ${cac.length} snapshot, versions trên máy [${[...cacVersion].sort().join(", ")}]`);
+    inRa(`  ${nguon}: ${cac.length} snapshot, versions trên máy [${[...cacVersion].sort().join(", ")}]`);
   });
 }
 
@@ -176,8 +194,8 @@ test("(1b) mọi thư mục nguồn có bản trong 30 ngày phải có khuôn t
       if (phan.length < 3 || phan[0] !== thanh || !existsSync(join(KHO_MAY_THU, thanh, t, "manifest.json"))) continue;
       if (maCuaTen(phan[1]) in HOP_DONG.nguon) continue;
       const m = docManifest(join(KHO_MAY_THU, thanh, t));
-      const moc = m.finishedAt ?? m.startedAt ?? "";
-      if (!moc || Date.parse(moc) < cach30) continue;
+      const moc = mocCua(m, t); // không có mốc nào (hai mốc lẫn tên thư mục) thì không chứng được là bản cũ: tính như bản mới
+      if (moc && Date.parse(moc) < cach30) continue;
       const dong = khongThuCua(phan[1], BANG_TEN);
       if (dong && conMien(dong, moc)) continue;
       const ma = dong?.ma ?? BANG_TEN.get(phan[1]);
@@ -203,7 +221,7 @@ for (const nguon of CAC_NGUON_DANG_THU) {
     assert.equal(kq.thoat, 0, `bộ kiểm phải thoát 0 (đạt) cho snapshot đúng khuôn:\n${kq.stdout}`);
     assert.ok(dongDat >= 1, "phải có ít nhất một nhóm ĐẠT in ra");
     assert.equal(dongLech, 0, `không được có dòng LỆCH:\n${kq.stdout}`);
-    console.log(`  ${nguon}: ${basename(snap)} — ${dongDat} nhóm ĐẠT, ${dongLech} LỆCH, schemaVersion ${m.schemaVersion}, items ${m.counts?.items ?? 0}`);
+    inRa(`  ${nguon}: ${basename(snap).split("__")[2]} — ${dongDat} nhóm ĐẠT, ${dongLech} LỆCH, schemaVersion ${m.schemaVersion}, items ${m.counts?.items ?? 0}`);
   });
 }
 
@@ -228,10 +246,10 @@ for (const nguon of CAC_NGUON_DANG_THU) {
     const kq = kiemSnapshot(chon.duong, BANG_TEN ?? new Map());
     const dongLech = kq.stdout.split("\n").filter((d) => d.startsWith("LỆCH")).length;
     const soItem = chon.m.counts?.items ?? 0;
-    console.log(`  ${nguon}: snapshot ${chiKhuon ? "dự phòng (kho chưa có bản có item)" : "có item"} ${basename(chon.duong)} — items ${soItem}, ${dongLech} LỆCH`);
+    inRa(`  ${nguon}: snapshot ${chiKhuon ? "dự phòng (kho chưa có bản có item)" : "có item"} ${basename(chon.duong).split("__")[2]} — items ${soItem}, ${dongLech} LỆCH`);
     assert.equal(kq.thoat, 0, `bộ kiểm phải thoát 0: ${kq.stdout.slice(0, 400)}`);
     assert.equal(dongLech, 0, `không được có dòng LỆCH: ${kq.stdout.slice(0, 400)}`);
-    if (chiKhuon) console.log(`  (nguon ${nguon}: kho chua co ban co item — chi kiem hinh dang)`);
+    if (chiKhuon) inRa(`  (nguon ${nguon}: kho chua co ban co item — chi kiem hinh dang)`);
   });
 }
 
@@ -445,8 +463,8 @@ test("(3k) bản đầu, bản cuối và 5 bản rải (cặp ≤ 12 bản thì
         assert.ok(kq.stdout.includes("BỎ QUA ("), `bỏ qua phải kèm lý do khai:\n${kq.stdout.slice(0, 300)}`);
     }
   }
-  console.log(`  bảng ${bang.length} lượt kiểm trên ${pairs.size} cặp thành phố × nguồn × version:`);
-  for (const b of bang) console.log(`    ${b.key} · ${b.moc} · ${b.trangThai}`);
+  inRa(`  bảng ${bang.length} lượt kiểm trên ${pairs.size} cặp thành phố × nguồn × version:`);
+  for (const b of bang) inRa(`    ${b.key} · ${b.moc} · ${b.trangThai}`);
 });
 
 // ---- (3m) 2012-4 lần 8 (C): TRỌN các bản S02 v1 và S03 v1 — đòi 0 HỎNG ----
@@ -478,8 +496,8 @@ test("(3m) trọn các bản S02 v1 và S03 v1 qua bộ kiểm — 0 HỎNG", { 
     dem[tt] = (dem[tt] ?? 0) + 1;
     if (tt === "hong") hong.push(`${c.key} · ${c.moc.slice(0, 16)}`);
   }
-  console.log(`  trọn hai họ v1: ${cac.length} bản — ĐẠT ${dem.dat} · BỎ QUA ${dem["bo-qua"]} · HỎNG ${dem.hong}`);
-  if (hong.length) console.log(`  lượt hỏng: ${hong.join(", ")}`);
+  inRa(`  trọn hai họ v1: ${cac.length} bản — ĐẠT ${dem.dat} · BỎ QUA ${dem["bo-qua"]} · HỎNG ${dem.hong}`);
+  if (hong.length) inRa(`  lượt hỏng: ${hong.join(", ")}`);
   assert.equal(dem.hong, 0, `hai họ bản v1 phải 0 HỎNG:\n${hong.join(", ")}`);
 });
 
@@ -496,5 +514,5 @@ test("(2c) trọn kho số người bán S06 (phiên bản 5) qua bộ kiểm �
     assert.equal(kq.trangThai, "dat", kq.stdout.slice(0, 400));
     soItem += docManifest(join(KHO_SO_S06, t)).counts.items;
   }
-  console.log(`  kho số S06: ${cac.length} bản ĐẠT, ${soItem} bản ghi`);
+  inRa(`  kho số S06: ${cac.length} bản ĐẠT, ${soItem} bản ghi`);
 });

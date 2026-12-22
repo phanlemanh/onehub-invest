@@ -5,7 +5,7 @@ slug: hop-dong-thu-ban-may-kiem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-22
 ---
@@ -50,6 +50,7 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
   ca nào; test kho nằm ở lệnh riêng `npm run kiem-kho` và ở máy ấy thì bỏ qua có lý do, không đỏ, không báo xanh.
 - AC-9: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng sáu tệp: bốn tệp ở `collector/contract/`, `DATA-CONTRACT.md` và
   `collector/package.json` (chỉ hai lệnh test); không lượt thu, bước nạp, cổng hay API nào gọi lệnh này; lệnh không có thao tác ghi.
+- AC-10: Lệnh kiểm và lệnh kiểm kho chỉ in mã nguồn S0x, không in tên thật của nguồn, kể cả trong dòng lỗi.
 
 ## Coverage
 
@@ -67,6 +68,8 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
 - S16 thuộc tính: v14 (1, không có bản ghi) → AC-2 in «CHƯA CÓ»; khuôn bản ghi đếm từ 107.047 bản ghi cùng loại ở thư mục đời trước
 - Nguồn đã ngừng hoặc chưa có lượt mới (S05, S07, S11, S17, bản cũ của S03, S09, S16): có bản cũ → BỎ QUA có tên, AC-1, AC-6
 - Tên thư mục chưa có trong sổ nguồn: chín tên, chỉ có bản cũ hơn 30 ngày → ngoài phạm vi: đếm và in; có bản mới thì đỏ, AC-6
+- Chỗ tên nguồn có thể ra màn hình: loại bản ghi, tên tệp trong manifest, tên thư mục bản thu, đường dẫn trong lỗi đọc tệp → AC-10, đo
+  trên bản hỏng cấy từ bản thật của cả tám nguồn và trên lượt kiểm kho đỏ.
 - Ai đọc đầu ra này phía sau: hôm nay chưa ai, lệnh chỉ chạy bằng tay. Ba hàng đứng trên nó: BT4 test hợp đồng hai phía, BT13b khối thu tự đứng, BT21 chuẩn đầu ra của nguồn.
 
 ## Out of scope
@@ -90,3 +93,16 @@ Source input: hàng BT3 của `docs/plan/lo-trinh.json`; lời giao `claudedp-17
   mục chưa có trong sổ nguồn, không phải chín.
 - Triển khai chỉ là gộp vào `main`: không DB, không dịch vụ, không lịch. Lùi: hoàn lại commit gộp.
 - ZC34 (bộ thu S01 đọc giá đặt phòng) ghi phiên bản 17; bảng đã khai sẵn nên hàng nào gộp trước cũng được.
+- Tối 22/12, Mạnh trả lời «Sửa»: sửa bốn lỗi của lượt chấm 2 và thêm AC-10 vào vòng này.
+- Phải xử lý trước khi gắn lệnh vào lượt thu (Mạnh chọn ghi giới hạn 22/12); hôm nay chưa lượt chạy nào gọi lệnh nên chưa chặn gì:
+  - S16: bộ thu ghi `source` của bản ghi khác tên thư mục, nên bản có dữ liệu đầu tiên sẽ bị báo HỎNG.
+  - S01: bảng không cho `deferredState` null, trong khi bộ thu cố ý ghi null cho căn đã rời hoặc trang trống.
+  - S09 quỹ căn: bảng đòi `meta.duong` và `meta.status` theo bản thật trong kho, còn bộ thu hiện có không ghi hai trường này.
+  - S01 phiên bản 17: bảng đã khai mà `DATA-CONTRACT.md` chưa khai; người cấp số cho S17 có thể cấp trùng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - `DATA-CONTRACT.md` còn ghi `RawItem.meta` là tuỳ chọn ở khuôn cũ, trong khi đoạn mới và lệnh kiểm coi là bắt buộc.
+  - Khuôn số máy người bán nhận 8 tới 10 chữ số, lỏng hơn văn bản hợp đồng (đúng 9).
+  - S10: bảng thiếu phiên bản 11 mà văn bản hợp đồng đã khai; kho chưa có bản nào mang số ấy.
+  - Sổ giới hạn còn ghi `manifest.error` chưa được kiểm, dù đã kiểm từ 22/12.
+  - Phép đo AC-4 không tách được hai phép so thành phố, không cấy ca `manifest.source` lệch tên thư mục; ca (6d) xanh nhờ một lệch khác khi
+    danh sách tệp có dòng null. Lệnh hiện vẫn từ chối đúng cả ba.
