@@ -5,7 +5,7 @@ slug: ops-cloud-hien-s03
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-ops-cloud-hien-s03-design.md
@@ -90,3 +90,22 @@ Ngưỡng SỐNG của `opportunity.md`, từng vế:
   tiêu đề vào danh sách ấy, như ON5 đã làm. Lời của tiêu chí và bài đo đã ký của ON3 không đổi.
 - NK2 nguồn kho (PR 816) sửa cùng ba tệp mã của trang Thu thập; khuyến nghị gộp trước, VH3 viết mã sau.
 - HT68 (PR 818) sửa bên ghi của cùng bản tin, không đổi `health`. PR ấy và VH3 không chung tệp mã; `LO-TRINH.html`, `PRODUCT-MAP.md` là tệp sinh.
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Tên các phần «chưa đo được» trên khung «Cần chú ý» không được tự động soát từ ngữ. Sau này có chữ sai từ vựng hay tiếng Anh lọt vào đó thì người vận hành sẽ thấy mà không có gì báo trước. — `app/tests/ops-nhan/visible-strings.ts`
+- Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phần chứng minh rằng kênh đang nối không bị ghi «đứt từ» yếu hơn lời mô tả. Người dùng hiện không thấy khác gì. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bài thử chưa thật sự chứng minh rằng bản tin hỏng tín hiệu kênh thì trang không ghi «Mọi thứ ổn». Nếu sau này lỗi ấy xuất hiện, người vận hành có thể tưởng mọi thứ ổn trong khi không biết kênh ra sao. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bài thử không phát hiện được nếu trang kể thừa các phần «chưa đo được» khi chỉ một phần bị thiếu. Người vận hành khi đó có thể đi kiểm nhầm chỗ. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-6 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Trường hợp chỉ có một trong hai cảnh báo (im lặng hoặc lệch danh sách) chưa được thử ở khung «Ống S03». Nếu trang bỏ sót dòng cảnh báo lúc đó, người vận hành sẽ không biết đã có cảnh báo trong 24 giờ qua. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-7 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Tên các phần «chưa đo được» in đầu khung «Cần chú ý» không được tự động soát từ ngữ, dù hồ sơ ghi là đã soát. Chữ sai từ vựng thêm vào sau này sẽ đến thẳng người vận hành. — `app/tests/ops-nhan/visible-strings.ts`
+- Ngoài-10 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bài thử dùng dòng nhật ký tự viết, không giống hẳn dòng máy thu thật ghi ra. Nếu cách ghi nhật ký đổi, trang có thể ngừng báo đúng trạng thái kênh mà bài thử vẫn báo đạt. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-12 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người vận hành thấy chữ «Dò trễ» và «Chưa kết luận được» mà bảng từ vựng chung chưa giải nghĩa. Bảng ấy còn nói tín hiệu quá hạn nghĩa là kênh đứt, khác với điều trang đang hiện. — `app/src/components/ops/collections/cloud-attention.ts`
+- Ngoài-13 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng. Khi máy chạy chậm, bài kiểm tự động có thể báo hỏng oan và phải chạy lại. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-14 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hiện kênh đang nối không bị hiện giờ đứt cũ. Nhưng bài kiểm không chứng minh được sẽ bắt lỗi đó nếu sau này nó quay lại, dù hồ sơ ghi là bắt được. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-15 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bài kiểm cho bản tin 44 phút tuổi dùng giờ không giống thật nên khó bắt lỗi báo trễ oan. Một ảnh chụp mẫu cũng hiện giờ tín hiệu cuối muộn hơn giờ máy thu ngừng đẩy số. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-16 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu có nguồn đang chạy mà chưa đặt hạn cập nhật, trang vẫn có thể ghi «Mọi thứ ổn» và «Nguồn trong hạn» dù không ai theo dõi nguồn đó trễ hay không. — `app/src/components/ops/collections/cloud-attention.ts`
+- Ngoài-17 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Khi việc đọc số trên máy chủ lỗi thoáng qua, khung Ống S03 có thể ghi 0 tin trong 7 ngày như số thật, khiến người vận hành tưởng ống không nhận được gì. — `app/src/components/ops/collections/pipe-panels.tsx`
+- Ngoài-19 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bài kiểm không chứng minh được rằng bản tin hỏng sẽ không bao giờ khiến trang ghi «Mọi thứ ổn». — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-20 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu sau này trang kể thừa các phần chưa đo được và chỉ người vận hành đi kiểm sai chỗ, bài kiểm vẫn báo đạt. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-21 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Trường hợp chỉ có một trong hai cảnh báo 24 giờ chưa được kiểm trên khung Ống S03, nên nếu dòng cảnh báo bị mất hay sai thì không ai được báo. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-22 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hồ sơ nói bài kiểm bắt được lỗi hiện giờ đứt cũ trên kênh đang nối, nhưng phép kiểm ở mức trang thực ra không bắt đúng lỗi đó. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-24 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu hộp ghi chú «Phần còn lại của trang chưa có số» biến mất, bài kiểm vẫn báo đạt và người xem không còn biết phần nào chưa có số. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Ngoài-25 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hiện trang đọc đúng nhật ký thật. Nếu bên ghi đổi cách viết, bài kiểm có thể vẫn báo đạt trong khi trang không còn thấy cảnh báo. — `app/tests/kenh-s03-tren-cloud.test.tsx`
