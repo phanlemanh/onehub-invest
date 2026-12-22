@@ -66,7 +66,8 @@ function canh() {
   const c = spawn(lenh[0], lenh.slice(1), { stdio: 'inherit', detached: true });
   const nhom = (s) => { try { process.kill(-c.pid, s); } catch { /* nhóm đã hết */ } };
   c.on('error', (e) => { console.error(`chay-that --canh: ${e.message}`); process.exit(1); });
-  c.on('exit', (code, sig) => process.exit(code ?? maTin(sig)));
+  // node --test bị giết thì tệp test con của nó còn sống và giữ DB của thợ: dọn cả nhóm rồi mới báo xong.
+  c.on('exit', (code, sig) => { nhom('SIGKILL'); process.exit(code ?? maTin(sig)); });
   for (const [s, ma] of [['SIGTERM', 143], ['SIGINT', 130]]) {
     process.on(s, () => { nhom('SIGTERM'); setTimeout(() => { nhom('SIGKILL'); process.exit(ma); }, 5000).unref(); });
   }
@@ -246,7 +247,8 @@ async function nhieuTho({ goc, chay, mauTen, NODE, soTho, t0 }) {
     for (const c of dangChay) { try { c.kill('SIGTERM'); } catch { /* đã hết */ } }
     for (const t of thoPhu) { try { t.con.kill('SIGTERM'); } catch { /* đã hết */ } }
     // Chờ thợ phụ xoá DB (db-thu dropdb --force) rồi mới thoát, có hạn.
-    Promise.race([Promise.all(thoPhu.map((t) => t.xong)), new Promise((r) => setTimeout(r, 12000))]).then(() => process.exit(ma));
+    Promise.race([Promise.all(thoPhu.map((t) => t.xong)), new Promise((r) => setTimeout(r, 12000))])
+      .then(() => Promise.race([xaRa(), new Promise((r) => setTimeout(r, 2000))])).then(() => process.exit(ma));
   };
   process.on('SIGTERM', () => tat(143));
   process.on('SIGINT', () => tat(130));
@@ -280,6 +282,7 @@ async function nhieuTho({ goc, chay, mauTen, NODE, soTho, t0 }) {
       let lyDo = null, tho = null;
       try {
         lyDo = await xetCho(process.env.DB_THU_DB);
+        if (dung) return; // lệnh dừng tới lúc đang chờ khoá hay đếm DB: không dựng thêm DB mà không ai dừng
         if (!lyDo) {
           const env = { ...process.env };
           for (const k of ['DATABASE_URL', 'TEST_DATABASE_URL_ADMIN', 'DB_THU_DB']) delete env[k];

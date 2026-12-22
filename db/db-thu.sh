@@ -220,10 +220,10 @@ if [ "${2:-}" = "--chay" ]; then
     local yen=0
     trap '' TERM INT  # bên gọi có thể gửi tín hiệu dừng lần nữa: bước dọn phải chạy trọn
     if [ -z "$CHEP_XONG" ]; then
-      # Ba lần liền không thấy phiên nào: client vừa khởi có thể chưa kịp nối vào máy chủ. Hỏi không được (rỗng) thì không tính là yên.
+      # Năm lần liền không thấy phiên nào: client vừa khởi có thể chưa kịp nối vào máy chủ. Hỏi không được (rỗng) thì không tính là yên.
       for _ in $(seq 1 60); do
         case "$(cat_phien_chep)" in 0) yen=$((yen + 1)) ;; *) yen=0 ;; esac
-        [ "$yen" -lt 3 ] || break
+        [ "$yen" -lt 5 ] || break
         sleep 0.3
       done
     fi
@@ -234,6 +234,7 @@ if [ "${2:-}" = "--chay" ]; then
   trap 'nhan_dung 130' INT
   # Mẫu vừa được bên khác thay thì chép lại một lần. Chép ở nền rồi wait để tín hiệu dừng được xử lý ngay, không đợi chép xong.
   for lan in 1 2 3; do
+    [ -z "$DUNG" ] || exit "$DUNG"
     "${DX[@]}" createdb -U oneinvest -h localhost -T "$MAU" "$DB" &
     CON=$!
     r=0
@@ -247,10 +248,13 @@ if [ "${2:-}" = "--chay" ]; then
   export DATABASE_URL="postgres://oneinvest:oneinvest@localhost:5433/$DB"
   export TEST_DATABASE_URL_ADMIN="$DATABASE_URL"  # các test tự CREATE DATABASE nối vào đây, không nối vào DB chung
   export DB_THU_DB="$DB"  # pipeline-that-chia-phan: bộ chạy nhận ra DB lượt do chính db-thu dựng thì mới mở thêm thợ
+  [ -z "$DUNG" ] || exit "$DUNG"
   "$@" &
   CON=$!
   r=0
-  if [ -n "$DUNG" ]; then kill -TERM "$CON" 2>/dev/null || true; else wait "$CON" || r=$?; fi
+  if [ -z "$DUNG" ]; then wait "$CON" || r=$?
+  else kill -TERM "$CON" 2>/dev/null || true; sleep 0.5; kill -TERM "$CON" 2>/dev/null || true  # lần đầu có thể rơi vào lúc bash con chưa thay bằng lệnh
+  fi
   exit "${DUNG:-$r}"
 fi
 

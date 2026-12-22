@@ -1,16 +1,18 @@
 // e9.mjs — hồ sơ pipeline-that-chia-phan, E9 (AC-2 trên container thật). CHỈ chạy trên máy phát triển, trong khe giám sát cấp.
-// Danh sách ca giả: mỗi ca mở giao dịch trên DB của thợ và giữ pg_sleep. Hai thợ (một DB phụ). Sáu kịch bản:
+// Danh sách ca giả: mỗi ca mở giao dịch trên DB của thợ và giữ pg_sleep. Hai thợ (một DB phụ). Các kịch bản:
 //   SIGTERM mẹ khi thợ phụ đang chạy ca → sau 15 giây không còn DB nào của lượt, không còn node --test của lượt;
 //   SIGKILL mẹ khi thợ phụ đang chạy ca → như trên;
 //   SIGTERM và SIGKILL mẹ khi máy chủ đang chép DB phụ → như trên sau 90 giây;
 //   dừng cả cây như bộ chấm (SIGTERM mọi tiến trình, 10 giây sau SIGKILL thứ còn sống) khi máy chủ đang chép DB phụ, và khi đang chép DB
-//   của chính lượt → như trên sau 90 giây. Kịch bản cuối là ca sót DB thật ngày 22/12 (evidence/m5-dut-mang-2212.txt).
+//   của chính lượt → như trên sau 90 giây. Kịch bản cuối là ca sót DB thật ngày 22/12 (evidence/m5-dut-mang-2212.txt);
+//   hai tín hiệu dừng, tín hiệu thứ hai rơi đúng đầu bước dọn (bản sao db-thu.sh chờ 1 giây ở đầu xoa_db) → như trên; chiều đỏ: bản sao để
+//   bẫy tín hiệu tự `exit` → DB còn, rồi tự dọn. Đây là lỗi E9 đỏ ở vòng chấm 2.
 // Kịch bản «đang dựng» dừng chờ khi 10 giây liền không còn phiên chép, DB, tiến trình test nào của lượt.
 // Đối chứng: trước khi giết thấy tiến trình node --test của lượt; hai kịch bản đầu đếm được ít nhất hai DB của lượt, bốn kịch bản sau
 // thấy phiên CREATE DATABASE của DB ấy đang chạy trên cụm (kịch bản cuối chưa có tiến trình test để thấy). Chiều đỏ: bản sao bỏ phần theo dõi mẹ và lệnh giết nhóm → DB phụ và tiến
 // trình test còn sau SIGKILL; rồi tự dọn của chính nó.
-// `node e9.mjs --lap <n>`: chỉ lặp cảnh dừng cả cây n lần, đổi thời điểm trong lúc chép (0 tới 8 giây) và thứ tự gửi tín hiệu (mẹ trước, con
-// trước, xáo trộn); đỏ khi sót DB hay tiến trình ở bất kỳ lần nào. Dùng cho lỗi tranh nhau mà một lần chạy không thấy.
+// `node e9.mjs --lap <n>`: chỉ lặp cảnh dừng cả cây n lần, thời điểm rải đều 0 tới 8 giây từ lúc thấy phiên chép, đổi thứ tự gửi tín hiệu (mẹ
+// trước, con trước, xáo trộn); hai làn song song, tối đa bốn DB (trần của chay-that.mjs); đỏ khi sót DB hay tiến trình ở bất kỳ lần nào. Dùng cho lỗi tranh nhau mà một lần chạy không thấy.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,14 +48,14 @@ const vai = spawnSync(process.execPath, ["-e", `import("${path.join(GOC, "script
 if (vai !== "may-phat-trien") { console.log(`E9 ĐỎ: vai «${vai}» — eval này chỉ chạy trên máy phát triển, trong khe giám sát cấp`); process.exit(3); }
 
 /** Bản sao cây chạy (tuỳ chọn đột biến). */
-function cay(doi) {
+function cay(doi, tep = "pipeline/chay-that.mjs") {
   if (!doi) return GOC;
   const g = mkdtempSync(path.join(tmpdir(), "ptc-e9-cay-"));
   for (const f of ["pipeline/chay-that.mjs", "scripts/lib/ci-can-du-lieu.mjs", "scripts/lib/vai-may.mjs", "scripts/ci-bo-qua.json", "db/db-thu.sh", "db/dau-luoc-do.sql"]) {
     mkdirSync(path.dirname(path.join(g, f)), { recursive: true });
     copyFileSync(path.join(GOC, f), path.join(g, f));
   }
-  const p = path.join(g, "pipeline/chay-that.mjs");
+  const p = path.join(g, tep);
   const goc = readFileSync(p, "utf8");
   const moi = doi(goc);
   if (moi === goc) throw new Error("đột biến không đổi mã");
@@ -85,12 +87,13 @@ ${ten.map((t) => `test(${JSON.stringify(t)}, async () => {
 }
 
 /** Một kịch bản. `luc`: "dang-chay" | "dang-dung" (DB phụ) | "dang-dung-chinh" (DB của chính lượt). `tin` "CAY" là dừng cả cây như bộ chấm. Trả { con: DB còn, test: tiến trình test còn, truoc: số DB trước khi giết, chep: thấy phiên chép, testTruoc: thấy tiến trình test trước khi giết }. */
-async function kichBan({ tin, luc, han, doi = null, tre = 0, thuTu = "me-truoc" }) {
+async function kichBan({ tin, luc, han, doi = null, tre = 0, thuTu = "me-truoc", tep, khoa, hai = false }) {
   console.log(`E9 bắt đầu ${gio()} ${tin} · ${luc}`);
-  const g = cay(doi);
+  const g = cay(doi, tep);
   const kho = khoGia();
   const env = { ...process.env, CHAY_THAT_CA_NANG: JSON.stringify(kho.ten), CHAY_THAT_SO_THO: "2" };
   for (const k of ["NODE_TEST_CONTEXT", "DATABASE_URL", "TEST_DATABASE_URL_ADMIN", "DB_THU_DB"]) delete env[k];
+  if (khoa) env.CHAY_THAT_KHOA = khoa;
   const ngoai = spawn("bash", [path.join(g, "db/db-thu.sh"), "oneinvest_suite_pipeline_that", "--chay", process.execPath, path.join(g, "pipeline/chay-that.mjs"),
     "--danh-sach", kho.ds, "--goc", kho.k], { env, stdio: "ignore" });
   const ten = [`oneinvest_suite_pipeline_that_${ngoai.pid}`];
@@ -135,6 +138,7 @@ async function kichBan({ tin, luc, han, doi = null, tre = 0, thuTu = "me-truoc" 
     if (thuTu === "con-truoc") cu.reverse();
     if (thuTu === "xao") cu.sort(() => Math.random() - 0.5);
     guiCay(cu, "SIGTERM");
+    if (hai) { await ngu(300); guiCay(cu, "SIGTERM"); }
     while (Date.now() - t0 < 10_000) {
       await ngu(100);
       if (donXong === null && !cu.some((p) => { try { process.kill(p, 0); return true; } catch { return false; } })) donXong = Date.now() - t0;
@@ -157,17 +161,23 @@ async function kichBan({ tin, luc, han, doi = null, tre = 0, thuTu = "me-truoc" 
 
 const LAP = process.argv.includes("--lap") ? Number(process.argv[process.argv.indexOf("--lap") + 1]) : 0;
 if (LAP) {
-  const TRE = [0, 300, 700, 1200, 2000, 3000, 4000, 5000, 6500, 8000], THU_TU = ["me-truoc", "con-truoc", "xao"];
-  let hong = 0, dangChepDem = 0; const gio10 = [];
-  for (let i = 0; i < LAP; i++) {
-    const luc = i % 3 === 2 ? "dang-dung-chinh" : "dang-dung", tre = TRE[i % TRE.length], thuTu = THU_TU[Math.floor(i / 2) % 3];
-    const kq = await kichBan({ tin: "CAY", luc, han: 90_000, tre, thuTu });
-    const xau = kq.con.length || kq.test || !kq.chep || kq.donXong === null;
-    if (xau) hong++;
-    if (kq.conChep) dangChepDem++;
-    gio10.push(kq.donXong ?? Infinity);
-    console.log(`E9 lặp ${i + 1}/${LAP} · ${luc} · trễ ${tre} ms (${kq.conChep ? "còn đang chép" : "vừa chép xong"}) · ${thuTu}: DB còn ${kq.con.length}${kq.con.length ? ` (${kq.con.join(", ")})` : ""}, tiến trình test còn ${kq.test ? "có" : "không"}, dọn xong sau ${kq.donXong ?? "HƠN 10000"} ms${xau ? " — ĐỎ" : ""}`);
-  }
+  const THU_TU = ["me-truoc", "con-truoc", "xao"];
+  let hong = 0, dangChepDem = 0, ke = 0; const gio10 = [];
+  const lan = async (so) => {
+    while (ke < LAP) {
+      const i = ke++;
+      const luc = i % 3 === 2 ? "dang-dung-chinh" : "dang-dung", tre = Math.round((((i * 37) % LAP) / LAP) * 8000), thuTu = THU_TU[Math.floor(i / 2) % 3];
+      let kq;
+      try { kq = await kichBan({ tin: "CAY", luc, han: 90_000, tre, thuTu, khoa: path.join(tmpdir(), `ptc-e9-khoa-${process.pid}-${so}`) }); }
+      catch (e) { hong++; gio10.push(Infinity); console.log(`E9 lặp ${i + 1}/${LAP} — ĐỎ: ${e.message}`); continue; }
+      const xau = kq.con.length || kq.test || !kq.chep || kq.donXong === null;
+      if (xau) hong++;
+      if (kq.conChep) dangChepDem++;
+      gio10.push(kq.donXong ?? Infinity);
+      console.log(`E9 lặp ${i + 1}/${LAP} · ${luc} · trễ ${tre} ms (${kq.conChep ? "còn đang chép" : "vừa chép xong"}) · ${thuTu}: DB còn ${kq.con.length}${kq.con.length ? ` (${kq.con.join(", ")})` : ""}, tiến trình test còn ${kq.test ? "có" : "không"}, dọn xong sau ${kq.donXong ?? "HƠN 10000"} ms${xau ? " — ĐỎ" : ""}`);
+    }
+  };
+  await Promise.all([lan(1), lan(2)]);
   gio10.sort((a, b) => a - b);
   console.log(`E9 lặp: ${LAP - hong}/${LAP} sạch · ${dangChepDem} lần tín hiệu tới lúc còn đang chép · dọn xong trung vị ${gio10[LAP >> 1]} ms, lâu nhất ${gio10.at(-1)} ms (ân hạn của bộ chấm 10000)`);
   process.exit(hong ? 1 : 0);
@@ -201,6 +211,19 @@ if (coDb(dot.ten).length) loi.push(`tự dọn hỏng: còn ${coDb(dot.ten).join
 guiMau(mauTest(dot.kho.k), "SIGKILL");
 await ngu(1000);
 if (testCua(dot.kho.k)) loi.push("tự dọn hỏng: còn tiến trình test của chiều đỏ");
+
+// Hai tín hiệu dừng, tín hiệu thứ hai rơi đúng đầu bước dọn: xanh với bản hiện hành, đỏ với bẫy tín hiệu tự `exit`.
+const choDauDon = (s) => s.replace("    trap '' TERM INT  # bên gọi", "    sleep 1\n    trap '' TERM INT  # bên gọi");
+const haiXanh = await kichBan({ tin: "CAY", luc: "dang-dung", han: 90_000, hai: true, tep: "db/db-thu.sh", doi: choDauDon });
+if (!haiXanh.chep) loi.push("hai tín hiệu: đối chứng — không bắt được phiên CREATE DATABASE");
+if (haiXanh.con.length || haiXanh.test) loi.push(`hai tín hiệu dừng: còn ${haiXanh.con.join(", ") || "tiến trình test"}`);
+console.log(`E9 hai tín hiệu dừng, tín hiệu sau rơi vào đầu bước dọn: DB còn ${haiXanh.con.length}`);
+const haiDo = await kichBan({ tin: "CAY", luc: "dang-dung", han: 90_000, hai: true, tep: "db/db-thu.sh",
+  doi: (s) => choDauDon(s).replace("trap 'nhan_dung 143' TERM", "trap 'exit 143' TERM") });
+if (!haiDo.con.length) loi.push("tự kiểm: bẫy tín hiệu tự exit mà DB vẫn được dọn — chiều đỏ rỗng");
+else console.log(`E9 chiều đỏ: bẫy tín hiệu tự exit để lại ${haiDo.con.join(", ")} (đúng kỳ vọng) — tự dọn`);
+for (const d of haiDo.con) execFileSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "dropdb", "-U", "oneinvest", "-h", "localhost", "--force", "--if-exists", d]);
+if (coDb(haiDo.ten).length) loi.push(`tự dọn hỏng: còn ${coDb(haiDo.ten).join(", ")}`);
 
 for (const l of loi) console.log(`E9 ĐỎ: ${l}`);
 if (!loi.length) console.log("E9 xanh");

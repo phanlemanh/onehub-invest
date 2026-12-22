@@ -31,7 +31,7 @@ function banSao(doi = (s) => s, tep = "pipeline/chay-that.mjs") {
 }
 
 /**
- * Kho giả: `ca` là mảng { tep, ten, ms, kieu } (kieu: "dat" | "do" | "doDai" (đỏ, in hơn 500 KB) | "bo" | "chet" | "khong" — «khong» chỉ có tên trong chú thích).
+ * Kho giả: `ca` là mảng { tep, ten, ms, kieu } (kieu: "dat" | "do" | "doDai" (đỏ, in hơn 500 KB) | "bo" | "chet" | "chetCon" (runner bị giết, tệp test con chạy tiếp 40 giây) | "khong" — «khong» chỉ có tên trong chú thích).
  * Mỗi ca in URL của DB nó thấy vào tệp `url.log` (một dòng `<tên>\t<url>`) và pid tổ tiên vào `pid.log`.
  */
 function khoGia(ca) {
@@ -48,6 +48,7 @@ function khoGia(ca) {
         : c.kieu === "doDai" ? `console.log(("đầu ra dài ".repeat(8) + "\\n").repeat(5000)); throw new Error("đỏ cố ý");`
         : c.kieu === "bo" ? `t.skip("bỏ qua cố ý");`
         : c.kieu === "chet" ? `process.kill(process.ppid, "SIGKILL");`
+        : c.kieu === "chetCon" ? `process.kill(process.ppid, "SIGKILL"); await new Promise((r) => setTimeout(r, 40000));`
         : "";
       return `test(${JSON.stringify(c.ten)}, async (t) => {
   appendFileSync(${JSON.stringify(urlLog)}, ${JSON.stringify(c.ten)} + "\\t" + process.env.DATABASE_URL + "\\t" + process.pid + "\\n");
@@ -66,8 +67,9 @@ function khoGia(ca) {
  * Docker giả cho db-thu.sh và bộ đếm của chay-that: `song` DB pipeline_that đang sống, `co` GB một bản, `dia` GB trống.
  * `cham` { mau, giay }: chép DB có tên khớp glob `mau` lâu chừng ấy và như máy chủ thật — phiên chép (tệp trong `dang/`) chạy tiếp tới
  * xong dù client bị giết (nằm ngoài cây tiến trình của lượt, như máy chủ trong container), DB chỉ có mặt (tệp trong `co/`) khi chép xong, lệnh xoá trước lúc đó không thấy gì; lệnh cắt phiên bỏ bản dở.
+ * `demGiay`, `xoaGiay`: phép đếm DB của chay-that và lệnh dropdb mất chừng ấy giây.
  */
-function dockerGia({ song = 1, co = 8, dia = 100, createdbHong = "", cham = null } = {}) {
+function dockerGia({ song = 1, co = 8, dia = 100, createdbHong = "", cham = null, demGiay = 0, xoaGiay = 0 } = {}) {
   const d = mkdtempSync(path.join(tmpdir(), "ptc-dk-"));
   mkdirSync(path.join(d, "co"));
   mkdirSync(path.join(d, "dang"));
@@ -81,7 +83,7 @@ case "$*" in
   inspect*) echo true ;;
   *shobj_description*) echo "d1 $(date +%s)" ;;
   *md5*) echo d1 ;;
-  *chay-that-dem*) echo "${song}|${co}" ;;
+  *chay-that-dem*) sleep ${demGiay}; echo "${song}|${co}" ;;
   *"datname ~"*) : ;;
   *" df "*) printf 'Avail\\n%sG\\n' ${dia} ;;
   *createdb*) ${createdbHong ? `case "$*" in *${createdbHong}*) echo "createdb hỏng cố ý" >&2; exit 1 ;; esac` : ":"}
@@ -89,7 +91,7 @@ case "$*" in
       ( ( trap '' TERM INT; for _ in $(seq 1 ${cham.giay * 10}); do [ -e "$D/dang/$CUOI" ] || exit 1; sleep 0.1; done; touch "$D/co/$CUOI"; rm -f "$D/dang/$CUOI" ) >/dev/null 2>&1 & )
       while [ -e "$D/dang/$CUOI" ]; do sleep 0.1; done; [ -e "$D/co/$CUOI" ]; exit $? ;; esac` : ":"}
     touch "$D/co/$CUOI" ;;
-  *dropdb*) rm -f "$D/co/$CUOI" ;;
+  *dropdb*) sleep ${xoaGiay}; rm -f "$D/co/$CUOI" ;;
 esac
 exit 0
 `);
@@ -323,7 +325,7 @@ function caCay(pid) {
  * `cach`: "me" gửi `tin` tới mẹ; "cay" như bộ chấm dừng một lệnh — SIGTERM cả cây, 4 giây sau SIGKILL thứ còn sống.
  * `ai`: "tho" là DB thợ 2 (mẹ là chay-that), "chinh" là DB của chính lượt (mẹ là db-thu.sh ngoài cùng, chưa có ca nào chạy).
  */
-async function gietLucChep({ tin = "SIGTERM", cach = "me", ai = "tho", goc = ROOT }) {
+async function gietLucChep({ tin = "SIGTERM", cach = "me", ai = "tho", goc = ROOT, hai = false }) {
   const kho = khoGia(SAU.map((c) => ({ ...c, ms: 30_000 })));
   const dk = dockerGia({ cham: { mau: ai === "tho" ? "*_p2_*" : "*_that_[0-9]*", giay: 8 } });
   const [c, a] = lenhLuot(kho, { goc });
@@ -345,6 +347,7 @@ async function gietLucChep({ tin = "SIGTERM", cach = "me", ai = "tho", goc = ROO
   else {
     const cay = caCay(me);
     gui(cay, "SIGTERM");
+    if (hai) { await ngu(300); gui(cay, "SIGTERM"); }
     await ngu(4000);
     gui(new Set([...cay, ...cay.flatMap(caCay)]), "SIGKILL");
   }
@@ -376,16 +379,83 @@ test("E2 chiều đỏ: bản sao db-thu.sh không cắt phiên đang chép → 
   assert.throws(() => assert.deepEqual(con, [], "DB còn sau khi dừng lúc đang chép"), /DB còn sau khi dừng lúc đang chép/);
 });
 
-// Bước dọn mở bằng 1 giây chờ, nên tín hiệu thứ hai (mẹ chuyển tiếp) chắc chắn rơi vào khe trước `trap '' TERM INT`.
+// Bước dọn mở bằng 1 giây chờ và tín hiệu thứ hai gửi sau 300 ms, nên nó chắc chắn rơi vào khe trước `trap '' TERM INT`.
 const CHAM_DON = (s) => s.replace("    trap '' TERM INT  # bên gọi", "    sleep 1\n    trap '' TERM INT  # bên gọi");
 test("E2 hai tín hiệu dừng sát nhau, tín hiệu sau rơi vào đầu bước dọn → DB thợ 2 vẫn được dọn", async () => {
-  const { con } = await gietLucChep({ cach: "cay", goc: banSao(CHAM_DON, "db/db-thu.sh") });
+  const { con } = await gietLucChep({ cach: "cay", hai: true, goc: banSao(CHAM_DON, "db/db-thu.sh") });
   assert.deepEqual(con, [], "DB còn sau hai tín hiệu dừng");
 });
 test("E2 chiều đỏ: bản sao để bẫy tín hiệu tự exit → DB còn sau hai tín hiệu dừng", async () => {
   const g = banSao((s) => CHAM_DON(s).replace("trap 'nhan_dung 143' TERM", "trap 'exit 143' TERM"), "db/db-thu.sh");
-  const { con } = await gietLucChep({ cach: "cay", goc: g });
+  const { con } = await gietLucChep({ cach: "cay", hai: true, goc: g });
   assert.throws(() => assert.deepEqual(con, [], "DB còn sau hai tín hiệu dừng"), /DB còn sau hai tín hiệu dừng/);
+});
+
+/** SIGTERM mẹ đúng lúc nó đang đếm DB để mở thợ 3; trả các DB được dựng SAU tín hiệu. Xoá DB thợ 2 mất 2 giây nên mẹ còn sống khi đếm xong. */
+async function dungLucXetTho3(goc) {
+  const kho = khoGia(SAU.map((c) => ({ ...c, ms: 30_000 })));
+  const dk = dockerGia({ demGiay: 1, xoaGiay: 2 });
+  const [c, a] = lenhLuot(kho, { goc });
+  const p = spawn(c, a, { env: moiTruong(dk, { ...NANG_SAU, CHAY_THAT_SO_THO: "3" }), stdio: "ignore" });
+  const xong = new Promise((r) => p.on("exit", r));
+  const dem = () => dongLog(dk.log).filter((l) => l.includes("chay-that-dem")).length;
+  for (let i = 0; i < 400 && dem() < 2; i++) await ngu(25);
+  const dong = readFileSync(kho.urlLog, "utf8").split("\n").filter(Boolean);
+  assert.ok(dem() === 2 && dong.length, "đối chứng: phải bắt được lúc đang đếm cho thợ 3");
+  const truoc = dbTaoRa(dk.log);
+  process.kill(pidMe(Number(dong[0].split("\t")[2])), "SIGTERM");
+  await xong;
+  await ngu(1500);
+  return dbTaoRa(dk.log).filter((d) => !truoc.includes(d));
+}
+test("E2 SIGTERM mẹ lúc đang xét mở thợ 3 → không dựng thêm DB nào sau lệnh dừng", async () => {
+  assert.deepEqual(await dungLucXetTho3(ROOT), [], "dựng thêm DB sau lệnh dừng");
+});
+test("E2 chiều đỏ: bản sao không xét lại lệnh dừng trước khi mở thợ → dựng thêm DB sau lệnh dừng", async () => {
+  const moi = await dungLucXetTho3(banSao((s) => s.replace("        if (dung) return; // lệnh dừng", "        // lệnh dừng")));
+  assert.throws(() => assert.deepEqual(moi, [], "dựng thêm DB sau lệnh dừng"), /dựng thêm DB sau lệnh dừng/);
+});
+
+/** Lượt có một đơn vị mà runner bị SIGKILL còn tệp test con chạy tiếp; trả tiến trình con ấy còn sống không khi lượt đã thoát. */
+function runnerChet(goc) {
+  const ca = [{ tep: "pipeline/a.test.mjs", ten: "CA-1", ms: 1500 }, { tep: "pipeline/b.test.mjs", ten: "CA-2 runner chết", ms: 100, kieu: "chetCon" }];
+  const kho = khoGia(ca);
+  const r = chayLuot(kho, dockerGia(), { ...nang(ca.map((c) => c.ten)), CHAY_THAT_SO_THO: "2" }, { goc });
+  const pid = Number(readFileSync(kho.urlLog, "utf8").split("\n").find((l) => l.startsWith("CA-2")).split("\t")[2]);
+  let song = true;
+  try { process.kill(pid, 0); process.kill(pid, "SIGKILL"); } catch { song = false; }
+  return { r, song };
+}
+test("E2 runner của một đơn vị bị giết → lượt đỏ, tiến trình test con không còn khi lượt thoát", () => {
+  const { r, song } = runnerChet(ROOT);
+  assert.notEqual(r.ma, 0, r.tat);
+  assert.match(r.out, /ca không có kết quả: CA-2 runner chết/);
+  assert.equal(song, false, "tiến trình test con còn sau khi lượt thoát");
+});
+test("E2 chiều đỏ: bản sao không dọn nhóm khi runner chết → tiến trình test con còn sau khi lượt thoát", () => {
+  const { song } = runnerChet(banSao((s) => s.replace("{ nhom('SIGKILL'); process.exit(code ?? maTin(sig)); }", "{ process.exit(code ?? maTin(sig)); }")));
+  assert.throws(() => assert.equal(song, false, "tiến trình test con còn sau khi lượt thoát"), /tiến trình test con còn sau khi lượt thoát/);
+});
+
+/** Lần chép đầu hỏng, SIGTERM tới db-thu.sh lúc nó chờ thử lại; trả số lần chép. */
+async function dungGiuaHaiLanChep(goc) {
+  const dk = dockerGia({ createdbHong: "_thu_" });
+  const p = spawn("bash", [path.join(goc, "db/db-thu.sh"), "oneinvest_suite_thu", "--chay", "true"], { env: moiTruong(dk), stdio: "ignore" });
+  const xong = new Promise((r) => p.on("exit", r));
+  const chep = () => dongLog(dk.log).filter((l) => l.includes("createdb")).length;
+  for (let i = 0; i < 200 && !chep(); i++) await ngu(25);
+  await ngu(500);
+  process.kill(p.pid, "SIGTERM");
+  assert.equal(await xong, 143);
+  return chep();
+}
+test("E2 SIGTERM giữa hai lần chép → không mở lần chép mới", async () => {
+  assert.equal(await dungGiuaHaiLanChep(ROOT), 1, "mở lần chép mới sau lệnh dừng");
+});
+test("E2 chiều đỏ: bản sao không xét lệnh dừng ở đầu mỗi lần chép → mở lần chép mới", async () => {
+  const g = banSao((s) => s.replace('for lan in 1 2 3; do\n    [ -z "$DUNG" ] || exit "$DUNG"\n', "for lan in 1 2 3; do\n"), "db/db-thu.sh");
+  const n = await dungGiuaHaiLanChep(g);
+  assert.throws(() => assert.equal(n, 1, "mở lần chép mới sau lệnh dừng"), /mở lần chép mới sau lệnh dừng/);
 });
 
 // ── E3 · AC-3 đỏ không bị che ────────────────────────────────────────────────────────────────────────────────────────────────
