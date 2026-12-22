@@ -59,3 +59,11 @@ evals:
     expected: "exit 0; chạy đúng các khối sao lưu, áp, kiểm sau, lùi rút từ ap.md: kiểm sau xanh; sau lùi, băm từng bảng (giá căn, giá đêm, market_metrics, area_breakdowns, listing_stats, bỏ cột giờ tính) bằng băm trước áp, in 5/5; băm ngay sau áp phải KHÁC băm trước ở cả năm (chặn so hai trạng thái giống nhau). Chiều đỏ: lùi mà bỏ bước giá đêm → bắt, ghim «LUI THIEU GIA DEM»"
     paths: [_acceptance/gia-mot-dem-s01/ap-may-thu/**, pipeline/transform-airbnb.mjs, pipeline/lib/s01-gia.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    chay_rieng: true
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/**) không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (HT69 vòng 2). GS phán 22/12"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
