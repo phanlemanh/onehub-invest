@@ -1,0 +1,65 @@
+schema_version: 1
+feature_slug: kiem-duong-lui-khong-bao-trung-oan
+# E1, E2, E7, E8 đọc bản chép DB máy thu của riêng lượt (db-thu.sh --chay): trên Mac mini cần khoá s4. E3–E6 không chạm DB.
+# Trần của E1, E2 là ước; đo một lượt chụp khi có khoá rồi đặt lại trước lượt chấm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht81 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E1
+    long_running: 25
+    paths: [_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh, _acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh, _acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
+    expected: "exit 0; field_assertions trên bản chép quá 100% của 1 GiB (dưới thì FAIL); bốn script thoát 0, mọi dòng có số bằng count(*) đếm riêng kèm băm 32 ký tự, «0 -» chỉ ở bảng rỗng, «vang» chỉ khi to_regclass trả NULL. Bản cũ của từng script chạy trên cùng bản chép cho cùng số dòng từng bảng và cùng băm lược đồ. Chiều đỏ: bản cũ in dòng field_assertions trống."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht81_e2 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E2
+    long_running: 40
+    paths: [_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh, _acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh, _acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
+    expected: "exit 0; từ chối khi tên DB không mở đầu oneinvest_suite_. Đổi dữ liệu trong giao dịch có COMMIT với session_replication_role = replica, không tắt trigger. Với từng script: đổi một ô, thêm một dòng, bớt một dòng của field_assertions đều làm lệch đúng dòng ấy, không dòng nào khác kể cả luoc_do; trả về thì trùng. Script của danh-ba-s16-thang-cau-truc: chỉ đổi retracted_at và retract_reason thì vẫn trùng. Chiều đỏ, chạy trên một script: bản cũ báo trùng ở cả ba phép đổi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E3
+    paths: [_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh, _acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh, _acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/danh-ba-s16-thang-cau-truc/ap-may-thu.md, _acceptance/nap-s16-vao-danh-ba/ap-may-thu.md, _acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu.md, _acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu.md, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs]
+    expected: "exit 0; docker giả ghi lại mọi câu của lượt sạch rồi cho hỏng lần lượt từng câu theo ba kiểu: thoát 1 không đầu ra, thoát 1 kèm đầu ra dở, thoát 0 mà rỗng. Mỗi lần script thoát khác 0, stderr nêu phần hỏng, và lệnh so rút nguyên văn từ ap-may-thu.md của hồ sơ (gồm bộ lọc «# du») chạy trên hai lượt hỏng vẫn in ra chỗ lệch. In số câu đã thử của từng script. Chiều đỏ cùng hàm: bản cũ bị nêu ở câu băm field_assertions; dòng báo hỏng mở đầu «# du» bị nêu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E4
+    paths: [_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh, _acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh, _acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
+    expected: "exit 0; với docker giả trả cùng dữ liệu, bản cũ (lấy ở commit gốc trong moc.json) và bản mới cho cùng tên dòng và thứ tự ở cả bốn script. Số dòng và băm lược đồ do E1 so trên DB thật. Chiều đỏ: bỏ một bảng, hay đảo hai bảng trong bản mới thì bị nêu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E5
+    paths: [_acceptance/bam-tung-dong-bang-lon/rang/do.mjs, _acceptance/bam-tung-dong-bang-lon/rang/moc.json, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs]
+    expected: "exit 0; phép E3 của HT80 đo khoảng commit đã gộp của HT80 ghi trong moc.json của nó, commit cuối phải nằm trong main (chưa thì FAIL). Trên kho git giả: đạt ở ba ca (vừa gộp, việc sau sửa ba tệp test, máy ghi tệp sổ), đỏ ở hai ca (phần đã gộp kèm một tệp mã khác, kèm một chữ ngoài câu băm). Trên kho thật: đạt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E6
+    paths: [_acceptance/bam-tung-dong-bang-lon/rang/do.mjs, pipeline/tests/noi-du-an-s06-quyet.itest.mjs, pipeline/tests/thuoc-tinh-can-s16.itest.mjs, pipeline/tests/toa-quy-uoc-nhom.itest.mjs, scripts/check-supabase-lock.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs]
+    expected: "exit 0; mỗi dạng băm trọn dòng đều bị quét thấy (truy vấn con, nhiều dòng, bí danh 1, 3 và 6 chữ, to_jsonb, row_to_json, (t.*)::text, ORDER BY không có dấu phẩy trước, UNION ALL); mỗi dạng lành đều không (md5 từng dòng, ghép cột có tên, ép chữ một cột như evidence::text và defaclacl::text lấy từ ba tệp thật). Trên kho thật: noi-du-an-s06-quyet.itest.mjs nằm trong kết quả. Chiều đỏ: biểu thức cũ sót ít nhất bốn dạng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht81_e7 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E7
+    long_running: 15
+    paths: [_acceptance/bam-tung-dong-bang-lon/rang/do.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/check-cloud-sync.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh, agent/tests/vlm-anh-s03-db.itest.ts, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs]
+    expected: "exit 0; bảng rút từ mã của check-cloud-sync.mjs gồm mọi bảng và view của FILL, của dien-tich-suy-ra-db.sh gồm project_area_band và offer_inferred_price_range; bảy view từng chưa đo đều có cỡ. Ba chiều đỏ, sửa trong bộ nhớ: thêm field_assertions vào tệp chưa nhắc nó (vlm-anh-s03-db.itest.ts), thêm vào vòng băm của tệp đã có lý do miễn (dien-tich-suy-ra-db.sh), thêm stg_calendar là bảng để rỗng trên bản chép; cả ba bị nêu tên. Bảng ở 79% thì không bị nêu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht81_e8 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E8
+    long_running: 30
+    paths: [_acceptance/bam-tung-dong-bang-lon/rang/do.mjs, _acceptance/bam-tung-dong-bang-lon/rang/moc.json, agent/tests/cham-bong-bo-sung-tin.test.ts, agent/tests/nhan-bac-s03-db.itest.ts, pipeline/tests/the-dia-chi-nhom.itest.mjs, _acceptance/bam-tung-dong-bang-lon/contract.md, _acceptance/bam-tung-dong-bang-lon/decisions.jsonl, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
+    expected: "exit 0; E1, E3, E4 của HT80 mã 0 trên bản chép của lượt, E2 của HT80 mã 0 trong cụm trống do chính lệnh dựng; bốn dòng tiêu chí trong contract.md của HT80 bằng nguyên văn bản ở commit gốc trong moc.json; sổ của HT80 có dòng trỏ về hồ sơ này."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

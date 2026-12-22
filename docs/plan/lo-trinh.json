@@ -8912,7 +8912,7 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 3,
+      "tieu_chi": 8,
       "dung_tren": [
         "HT80"
       ],
@@ -8923,9 +8923,10 @@
         "_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh",
         "_acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh",
         "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh",
-        "_acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh"
+        "_acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh",
+        "_acceptance/bam-tung-dong-bang-lon/rang/**"
       ],
-      "ghi_chu": "Chưa mở vòng. Tái hiện một script bằng câu chỉ đọc trước khi viết hợp đồng. Bốn hồ sơ đã ký và đã áp xong, nên không gấp hơn HT79. Hàng nền, miễn số trên màn."
+      "ghi_chu": "Đã tái hiện 22/12 (bang-co.md của HT80). Nhận thêm việc sửa phép đo E3, E4 của HT80, sau khi HT80 vào main. Bốn hồ sơ đã ký và đã áp xong, nên không gấp hơn HT79. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "HT75",

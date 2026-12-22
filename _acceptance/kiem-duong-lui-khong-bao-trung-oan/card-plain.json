@@ -1,0 +1,62 @@
+{
+ "feature_plain": "Script kiểm đường lùi sẽ báo hỏng khi nó hỏng, thay vì báo «trùng» như thể DB đã về đúng chỗ cũ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ làm cả bốn script chạy được khi bảng đã dài hơn 1 GB chữ, với số dòng khớp số đếm riêng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ phát hiện mọi thay đổi ở bảng lớn: đổi một ô, thêm hay bớt một dòng đều làm phép so lệch; trả về như cũ thì trùng."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo hỏng và nêu tên phần hỏng khi bất kỳ câu nào lỗi; hai lượt cùng hỏng không bao giờ so ra trùng, kể cả khi gõ lệnh so bằng tay."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên hình dạng kết quả của script cũ; chỉ giá trị băm nội dung đổi."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ sửa phép đo phạm vi của HT80 để nó thôi đỏ oan khi người khác sửa tiếp ba tệp test, mà vẫn bắt được phần sửa quá tay."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ làm phép quét của HT80 bắt được mọi cách viết câu băm trọn bảng mà nó từng bỏ sót, và không bắt nhầm câu lành."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ lấy tên bảng cần đo từ chính mã thay cho danh sách gõ tay, đo cả bảy phần chưa đo ở HT80."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ chạy lại cả bốn phép đo của HT80 bằng bản đã sửa; lời các tiêu chí Mạnh đã duyệt không đổi chữ nào."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Không sửa các script lùi ở ba hồ sơ khác, vì chúng không băm bảng lớn; một script có thể cũng nuốt lỗi, chưa kiểm."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không tạo lại bốn bản lưu cũ, vì DB đã thay đổi nhiều lần nên chúng không còn dùng được."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không diễn tập lại trọn đường áp và lùi của bốn hồ sơ đã áp xong."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không biến phép quét thành bước kiểm ở mọi PR, và không quét thư mục hồ sơ."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Cho hỏng lần lượt từng câu của cả bốn script theo ba kiểu, rồi so bằng đúng lệnh ghi trong từng hồ sơ (AC-3, báo hỏng)."
+  }
+ ],
+ "scope_plain": "Chỉ bắt tay sửa phép đo của HT80 sau khi HT80 được ký và đã gộp."
+}
