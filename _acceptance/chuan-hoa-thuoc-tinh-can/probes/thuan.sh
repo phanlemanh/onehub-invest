@@ -10,4 +10,4 @@ RA="$(mktemp)"; trap 'rm -rf "$RA" "$NHA_TRONG"' EXIT
 "${KHONG_CLOUD[@]}" node --test --test-reporter=spec --test-name-pattern="^$MA " pipeline/tests/thuoc-tinh-can-chuan.test.mjs 2>&1 | tee "$RA"
 MA_THOAT=${PIPESTATUS[0]}
 [ "$MA_THOAT" -eq 0 ] || exit "$MA_THOAT"
-/usr/bin/grep -Eq 'pass [1-9]' "$RA" || { echo "thuan.sh: không ca nào khớp $MA" >&2; exit 1; }
+/usr/bin/grep -Fq "✔ $MA " "$RA" || { echo "thuan.sh: không ca nào khớp $MA" >&2; exit 1; }

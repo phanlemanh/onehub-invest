@@ -1,9 +1,15 @@
 # Tờ áp — DA77 chuẩn hoá thuộc tính căn nguồn kho
 
-Chạy sau khi PR gộp, từ checkout chính ở `main`, trên DB máy thu. Không migration, không đụng cloud, không khởi động lại dịch vụ. Lệch số quá mức ghi ở
+Chạy sau khi PR gộp, từ checkout chính ở `main`, trên DB máy thu. Một migration (181) chỉ áp ở DB máy thu, không DDL cloud, không khởi động lại dịch vụ. Thứ tự bắt buộc: sao lưu, 181, đối chiếu, rồi mới ghi; lệnh ghi tự từ chối khi chưa có 181. Lệch số quá mức ghi ở
 mục 5 thì dừng và báo, không tự sửa cho khớp. Lời cần có: chữ ký Cổng Bằng chứng.
 
 ## 1. Lệnh áp
+
+Sao lưu theo mục 3, rồi áp migration 181 để số bù không theo bản chiếu lên cloud. Tệp chỉ thay hai view, chạy dưới một giây:
+
+```bash
+docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -1 < db/migrations/181_ban_chieu_bo_so_bu.sql
+```
 
 Đối chiếu trước, chỉ đọc, đọc bảng in ra:
 
@@ -50,6 +56,9 @@ node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --rut S08 --db-that
 node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --rut S10 --db-that
 ```
 
+Migration 181 để nguyên được: không có số bù thì bản chiếu trùng từng dòng với trước 181 (E8, E9 đo). Chỉ gỡ khi cần, và chỉ sau hai lệnh rút ở trên: áp lại
+thân `v_toa_l4` và `registry_units` của 173, câu sau đổi tên thành `v_chieu_units`.
+
 ## 5. Lệnh kiểm sau
 
 ```bash
@@ -57,6 +66,12 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost
 ```
 
 - Tổng ô bù từ 650 tới 758; mỗi trường không quá: sàn 89, đất 89, hướng 27, phòng ngủ 553; loại nhà, tim tường, WC là 0. Ngoài khoảng thì lùi theo mục 4 và báo.
+- Số bù không vào bản chiếu lên cloud. Câu sau phải in `0`:
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -At -c "SELECT count(*) FROM (SELECT DISTINCT subject_key, field, value FROM field_assertions WHERE rule_id LIKE 'ttc-%' AND retracted_at IS NULL) f JOIN v_chieu_units u ON u.unit_key = f.subject_key WHERE to_jsonb(u) ->> f.field IS NOT NULL"
+```
+
 - Số dòng S16 bằng số đếm ngay trước khi ghi.
 - Chạy lại lệnh ở mục 1 lần nữa: in «cần thêm 0, rút 0».
 - Mở `/ops/registry` của Grand Park ở máy thu: căn được bù hiện nhãn S16 và S08; dòng đầu trang vẫn là «S16 · thu» với ngày thu S16.

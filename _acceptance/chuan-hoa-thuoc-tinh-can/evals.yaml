@@ -40,7 +40,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-5
     paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
-    expected: "Sau --ghi: chỉ căn S16 trống ở nhóm đạt có phát biểu mới; nhóm dưới ngưỡng, thiếu mẫu, hai nguồn lệch, mã trùng lệch, căn chưa có trong danh bạ đều 0 dòng; mọi dòng mới observed, e1_rule, rule_id đúng nguồn, evidence đủ khoá; S10 85,2 và S08 85,4 cùng đạt ra đúng một dòng của nguồn có tỉ lệ cao hơn, tỉ lệ bằng nhau thì S08; 85,2 và 86 thì 0 dòng; lượt hai thêm 0 rút 0; DB tên oneinvest thiếu --db-that thoát 2 trước khi ghi. Chiều đỏ: hạ ngưỡng về 0 bằng tham số của test thì nhóm dưới ngưỡng có dòng và ca đỏ «ghi từ nhóm chưa đạt»."
+    expected: "Sau --ghi: chỉ căn S16 trống ở nhóm đạt có phát biểu mới; nhóm dưới ngưỡng, thiếu mẫu, hai nguồn lệch, mã trùng lệch, căn chưa có trong danh bạ đều 0 dòng; mọi dòng mới observed, e1_rule, rule_id đúng nguồn, evidence đủ khoá; S10 85,2 và S08 85,4 cùng đạt ra đúng một dòng của nguồn có tỉ lệ cao hơn, tỉ lệ bằng nhau thì S08; 85,2 và 86 thì 0 dòng; lượt hai thêm 0 rút 0; DB tên oneinvest thiếu --db-that thoát 2 trước khi ghi, xét theo tên DB và máy chủ mà pg thật sự nối (URL không ghi tên DB, PGHOST che máy chủ ngoài đều bị chặn). Chiều đỏ: hạ ngưỡng về 0 bằng tham số của test thì nhóm dưới ngưỡng có dòng và ca đỏ «ghi từ nhóm chưa đạt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -64,8 +64,8 @@ evals:
     criterion: AC-7
     executor: script
     cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/pham-vi.sh
-    paths: [pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, db/migrations/**]
-    expected: "Diff so với merge-base với origin/main không chạm sync-cloud.mjs, push-ops-facts.mjs, db/migrations; field_assertions và v_unit_thuoc_tinh không có trong danh sách đẩy của sync-cloud (đọc hằng thật). Chiều đỏ: chạy cùng phép kiểm trên cây tạm có field_assertions trong danh sách đẩy thì thoát 1 nêu tên bảng."
+    paths: [pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, db/migrations/**, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
+    expected: "Diff so với merge-base với origin/main không chạm sync-cloud.mjs, push-ops-facts.mjs; ở db/migrations chỉ đúng tệp 181_ban_chieu_bo_so_bu.sql; field_assertions và v_unit_thuoc_tinh không có trong danh sách đẩy của sync-cloud (đọc hằng thật). Chiều đỏ: chạy cùng phép kiểm trên cây tạm có field_assertions trong danh sách đẩy thì thoát 1 nêu tên bảng. Trên cụm dùng một lần: nội dung registry_units, registry_buildings và ba bảng chiếu còn lại (làm tươi bằng lam_tuoi_ban_chieu thật) trùng từng dòng trước và sau --ghi, số S16 vẫn có trong bản chiếu; trước và sau 181 khi chưa có số bù cũng trùng; --ghi thoát 2 khi một trong hai view chưa có lớp lọc. Chiều đỏ: trả thân v_chieu_units của 173 thì lệch đúng năm căn được bù; trả thân v_toa_l4 của 173 thì một toà rời bản chiếu."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
@@ -74,8 +74,8 @@ evals:
     chay_rieng: true
     long_running: 30
     cmd: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu.sh
-    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu*]
-    expected: "Trên bản chép DB máy thu: đối chiếu, --ghi, --ghi lần hai, --rut cả hai nguồn. Số căn bù mỗi trường bằng câu SQL viết riêng của probe (không gọi thư viện của hàng); bảng trần đủ bảy trường, 105% của sàn 85, đất 85, hướng 26, loại 0, phòng ngủ 527, tim tường 0, WC 0; trường không có trần thì đỏ; tổng dưới 650 thì đỏ «dưới sàn» nêu dự án; băm tập (căn, trường, giá trị view) của mọi ô S16 có số không đổi, in cỡ tập và số căn có một phần số S16; lần hai thêm 0 rút 0; sau --rut băm view bằng trước; in bảng số gộp theo dự án × trường × nguồn và số chờ căn. Chiều đỏ: đổi một diện tích trong bản chép sau khi ghi thì phép so với SQL riêng đỏ nêu trường; chèn một dòng S10 lớp fact, giờ thu mới hơn, vào ô S16 đã có số của căn có một phần số thì băm đổi và đỏ."
+    paths: [pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, _acceptance/chuan-hoa-thuoc-tinh-can/probes/may-thu*, db/migrations/181_ban_chieu_bo_so_bu.sql]
+    expected: "Trên bản chép DB máy thu: đối chiếu, --ghi, --ghi lần hai, --rut cả hai nguồn. Số căn bù mỗi trường bằng câu SQL viết riêng của probe (không gọi thư viện của hàng); bảng trần đủ bảy trường, 105% của sàn 85, đất 85, hướng 26, loại 0, phòng ngủ 527, tim tường 0, WC 0; trường không có trần thì đỏ; tổng dưới 650 thì đỏ «dưới sàn» nêu dự án; băm tập (căn, trường, giá trị view) của mọi ô S16 có số không đổi, in cỡ tập và số căn có một phần số S16; lần hai thêm 0 rút 0; sau --rut băm view bằng trước; in bảng số gộp theo dự án × trường × nguồn và số chờ căn. Chiều đỏ: đổi một diện tích trong bản chép sau khi ghi thì phép so với SQL riêng đỏ nêu trường; chèn một dòng S10 lớp fact, giờ thu mới hơn, vào ô S16 đã có số của căn có một phần số thì băm đổi và đỏ. Vế cloud của AC-7 trên dữ liệu thật: bản chiếu (v_chieu_units, registry_buildings) trước 181, sau 181 và sau --ghi trùng từng dòng; chưa áp 181 thì --ghi thoát 2; chiều đỏ: bỏ lớp lọc thì in số căn của bản chiếu mang số bù, phải lớn hơn 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-9

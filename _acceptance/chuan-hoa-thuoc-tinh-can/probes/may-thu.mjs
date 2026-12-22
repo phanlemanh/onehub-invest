@@ -41,7 +41,29 @@ kiem(COT.every((x) => coHet.includes(x)), "view có đủ bảy cột thuộc t�
 kiem(co.o > 100_000 && co.mot_phan > 0, "tập ô S16 đủ lớn và có căn chỉ có một phần số");
 const viewTruoc = await bamView(), s16Truoc = await bamS16();
 
+// Bản chiếu lên cloud (AC-7): chụp cùng câu ở ba mốc — thân 173 (trước 181), sau 181, sau --ghi. Áp 181 trên chính bản chép; máy thu chỉ áp theo ap.md.
 let t = Date.now();
+const MIG = (ten) => readFileSync(new URL(`../../../db/migrations/${ten}`, import.meta.url), "utf8");
+const than173 = (view, ten) => { const m = MIG("173_danh_ba_len_cloud.sql"); const i = m.indexOf(`CREATE OR REPLACE VIEW ${view} AS`); return m.slice(i, m.indexOf("\n;\n", i)).replace(`VIEW ${view} AS`, `VIEW ${ten} AS`); };
+const boLoc = async () => { await c.query(than173("v_toa_l4", "v_toa_l4")); await c.query(than173("registry_units", "v_chieu_units")); };
+const chup = async (ten) => {
+  await c.query(`CREATE TEMP TABLE ${ten} AS SELECT 'can' AS bang, v::text AS d FROM v_chieu_units v UNION ALL SELECT 'toa', b::text FROM registry_buildings b`);
+  return (await q(`SELECT count(*) FILTER (WHERE bang = 'can')::int AS can, count(*) FILTER (WHERE bang = 'toa')::int AS toa FROM ${ten}`))[0];
+};
+const thua = async (x, y) => (await q(`SELECT count(*)::int AS n FROM (TABLE ${x} EXCEPT ALL TABLE ${y}) z`))[0].n;
+const lechChieu = async (x, y) => (await thua(x, y)) + (await thua(y, x));
+if (co.cu === 0) await boLoc();
+const c1 = await chup("chieu_truoc_181"); console.log(`chụp bản chiếu ${giay(t)} s: ${c1.can} căn, ${c1.toa} toà`);
+if (co.cu === 0) {
+  let tuChoi = 0; try { lenh("--ghi"); } catch (e) { tuChoi = e.status; }
+  kiem(tuChoi === 2, "chưa áp 181 thì --ghi từ chối (thoát 2)");
+}
+await c.query(MIG("181_ban_chieu_bo_so_bu.sql"));
+await chup("chieu_sau_181");
+const l1 = co.cu === 0 ? await lechChieu("chieu_truoc_181", "chieu_sau_181") : 0;
+kiem(c1.can > 50_000 && c1.toa > 0 && l1 === 0, `bản chiếu trước và sau migration 181 khi chưa có số bù: ${l1} dòng lệch`);
+
+t = Date.now();
 const dl = demDocLap();
 console.log(`dem-doc-lap.sql ${giay(t)} s`); t = Date.now();
 const kho = lenh();
@@ -100,6 +122,15 @@ if (ch) {
 const doi = (await bamS16()) !== s16Truoc;
 await c.query("ROLLBACK");
 kiem(Boolean(ch) && doi, "chiều đỏ: dòng S10 lớp fact mới hơn ở ô S16 của căn có một phần số thì băm đổi");
+
+t = Date.now();
+await chup("chieu_sau_ghi");
+const l2 = await lechChieu("chieu_sau_181", "chieu_sau_ghi");
+kiem(l2 === 0, `bản chiếu lên cloud sau --ghi: ${l2} dòng lệch`);
+await c.query("BEGIN"); await boLoc(); await chup("chieu_khong_loc");
+const l3 = await thua("chieu_khong_loc", "chieu_sau_181");
+await c.query("ROLLBACK");
+kiem(l3 > 0, `chiều đỏ: bỏ lớp lọc thì ${l3} căn của bản chiếu mang số bù (${giay(t)} s)`);
 
 const g2 = lenh("--ghi").json;
 kiem(g2.da_ghi.them === 0 && g2.da_ghi.rut === 0, `--ghi lần hai: thêm ${g2.da_ghi.them}, rút ${g2.da_ghi.rut}`);

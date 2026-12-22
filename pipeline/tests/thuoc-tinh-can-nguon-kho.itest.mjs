@@ -1,10 +1,11 @@
-// thuoc-tinh-can-nguon-kho.itest.mjs — hồ sơ chuan-hoa-thuoc-tinh-can (DA77): ca «DA77-AC-4, 5, 6» trên cụm PostGIS dùng một lần.
-// Chạy: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-<4|5|6>. DB phải tên oneinvest_suite_* (db/db-thu.sh --chay-trong).
+// thuoc-tinh-can-nguon-kho.itest.mjs — hồ sơ chuan-hoa-thuoc-tinh-can (DA77): ca «DA77-AC-4, 5, 6, 7» trên cụm PostGIS dùng một lần.
+// Chạy: bash _acceptance/chuan-hoa-thuoc-tinh-can/probes/db.sh DA77-AC-<4|5|6|7>. DB phải tên oneinvest_suite_* (db/db-thu.sh --chay-trong).
 // Mỗi ca một giao dịch ROLLBACK; ca cuối tệp chạy lệnh thật nên COMMIT, cụm dùng một lần tự huỷ. Mã căn, tên snapshot trong tệp là chữ bịa.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import pg from "pg";
@@ -187,6 +188,11 @@ test("DA77-AC-5 ghi hay rút vào DB tên oneinvest thiếu --db-that thì thoá
   for (const a of [["--rut"], ["--rut", "S16"], ["--rut", "S08", "--ghi"], ["--la"]]) assert.equal(goi(...a).status, 2, a.join(" "));
   const xa = spawnSync(process.execPath, [LENH], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://vi-du.invalid:5432/oneinvest_thu" } });
   assert.equal(xa.status, 2);
+  // PGHOST không che được máy chủ ngoài ghi trong URL: pg nối theo URL
+  for (const [url, env] of [["postgres://vi-du.invalid:5432/oneinvest_thu", { PGHOST: "localhost" }], ["postgres:///oneinvest_thu", { PGHOST: "vi-du.invalid" }]]) {
+    const r = goiKhongTen(url, env);
+    assert.deepEqual([r.status, /ngoài máy này/.test(r.stderr)], [2, true], r.stderr);
+  }
 });
 const nap16 = async (snap, luc, du, ma, x) => {
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc]);
@@ -250,6 +256,74 @@ ca("DA77-AC-6 --rut S10 giữ S08; rút cả hai thì view bằng trước khi g
   assert.equal(await rutNguon(c, "S08"), 5);
   assert.deepEqual([await bamView(), await bamPB("rule_id IS NULL")], [view, goc]);
   await assert.rejects(rutNguon(c, "S16"), /S08 hoặc S10/);
+});
+// AC-7, vế cloud: bốn bảng chiếu và registry_buildings là đường duy nhất đưa phát biểu của căn lên cloud (danh sách ở bang-chieu-cloud.md).
+const MIG = (ten) => readFileSync(join(import.meta.dirname, "../../db/migrations", ten), "utf8");
+/** Thân view của 173, trước khi có lớp lọc — chiều đỏ. */
+const than173 = (view, ten = view) => { const m = MIG("173_danh_ba_len_cloud.sql"); const i = m.indexOf(`CREATE OR REPLACE VIEW ${view} AS`); return m.slice(i, m.indexOf("\n;\n", i)).replace(`VIEW ${view} AS`, `VIEW ${ten} AS`); };
+const CHIEU = ["registry_buildings", "registry_building_names", "registry_units", "registry_code_hashes", "registry_building_listing_counts"];
+/** Nội dung bản chiếu như sync-cloud sẽ đọc: làm tươi bằng hàm thật rồi lấy mọi dòng. */
+async function banChieu() {
+  await c.query("SELECT set_config('onehub.danh_ba_khoa', 'khoa-thu-da77', true)");
+  await c.query("SELECT lam_tuoi_ban_chieu()");
+  const ra = {};
+  for (const b of CHIEU) ra[b] = (await q(`SELECT t::text AS d FROM ${b} t ORDER BY 1`)).map((r) => r.d);
+  return ra;
+}
+/** Dự án cho bản chiếu: S08 bù sàn (27/30 khớp) và S16 đã có phòng ngủ ở căn trống; toà có thật trong registry_buildings. */
+const duAnChieu = () => [
+  ...day(30, (i) => ({ ma: `ZA1-${100 + i}`, s16: { san: 200, pn: 3 }, s08: { san: 200, pn: 3 } })),
+  ...day(5, (i) => ({ ma: `ZA2-${100 + i}`, s08: { san: 180, pn: 2 } })),
+];
+/** Ghi số bù bằng đường thật, thêm một phát biểu loại nhà của luật S10 (hôm nay S10 chưa nối dự án nào nên phải cấy) → bản chiếu trước, sau. */
+async function chieuQuaGhi() {
+  const a = await dung("thua", duAnChieu());
+  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { san: 200, pn: 3 });
+  const truoc = await banChieu();
+  const { r, kh } = await chay();
+  assert.deepEqual([r.them, [...new Set(kh.them.map((x) => x.field))].sort()], [10, ["bedrooms", "living_area"]], "tiền đề: có số bù ở hai trường của bản chiếu");
+  await ghi(c, { them: [{ subject_key: a.unit["ZA2-100"], field: "property_type", value: "house", rule_id: "ttc-s10", observed_at: T10, evidence: { nguon: "S10" } }], rut: [] }, "thu");
+  assert.equal(await dat2(a.unit["ZA2-100"]), 180, "tiền đề: máy thu thấy số bù");
+  return { truoc, sau: await banChieu(), can: a.unit["ZA2-100"] };
+}
+const dat2 = async (u) => (await q(`SELECT living_area::float8 AS d FROM v_unit_thuoc_tinh WHERE unit_key = $1`, [u]))[0]?.d ?? null;
+ca("DA77-AC-7 bản chiếu lên cloud trước và sau --ghi trùng từng dòng; số S16 vẫn lên", async () => {
+  const { truoc, sau } = await chieuQuaGhi();
+  assert.ok(truoc.registry_units.length >= 35 && truoc.registry_buildings.length >= 1, "tiền đề: bản chiếu có căn, có toà");
+  assert.ok(truoc.registry_units.some((d) => /,200,3,/.test(d)), `tiền đề: số S16 có trong bản chiếu`);
+  for (const b of CHIEU) assert.deepEqual(sau[b], truoc[b], `DA77-AC-7 bản chiếu ${b} đổi sau --ghi`);
+});
+ca("DA77-AC-7 chiều đỏ: view căn không lọc thì số bù vào registry_units", async () => {
+  await c.query(than173("registry_units", "v_chieu_units"));
+  const { truoc, sau } = await chieuQuaGhi();
+  assert.equal(sau.registry_units.filter((d) => !truoc.registry_units.includes(d)).length, 5, "phải lệch đúng năm căn được bù");
+});
+ca("DA77-AC-7 chiều đỏ: view toà không lọc thì một ô loại nhà làm cả toà rời bản chiếu", async () => {
+  await c.query(than173("v_toa_l4"));
+  const { truoc, sau } = await chieuQuaGhi();
+  assert.equal(truoc.registry_buildings.length - sau.registry_buildings.length, 1);
+  assert.ok(sau.registry_units.length < truoc.registry_units.length);
+});
+ca("DA77-AC-7 khi chưa có số bù, bản chiếu trước và sau migration 181 trùng từng dòng", async () => {
+  await c.query(than173("v_toa_l4")); await c.query(than173("registry_units", "v_chieu_units"));
+  const a = await dung("thua", duAnChieu());
+  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { san: 200, pn: 3 });
+  const truoc = await banChieu();
+  await c.query(MIG("181_ban_chieu_bo_so_bu.sql"));
+  assert.deepEqual(await banChieu(), truoc);
+});
+test("DA77-AC-7 lệnh --ghi từ chối khi một trong hai view chưa có lớp lọc; đối chiếu vẫn chạy", async () => {
+  const goi = (...x) => spawnSync(process.execPath, [LENH, ...x], { encoding: "utf8", env: process.env });
+  try {
+    for (const [view, ten] of [["registry_units", "v_chieu_units"], ["v_toa_l4", "v_toa_l4"]]) {
+      await c.query(than173(view, ten));
+      const r = goi("--ghi");
+      assert.deepEqual([r.status, /áp migration 181 trước/.test(r.stderr), r.stderr.includes(ten)], [2, true, true], r.stderr);
+      assert.equal(goi().status, 0, "đối chiếu không ghi thì không chặn");
+      await c.query(MIG("181_ban_chieu_bo_so_bu.sql"));
+      assert.equal(goi("--ghi").status, 0);
+    }
+  } finally { await c.query(MIG("181_ban_chieu_bo_so_bu.sql")); }
 });
 // Ca cuối tệp: chạy lệnh thật nên COMMIT; field_assertions cấm xoá nên không dọn, cụm dùng một lần tự huỷ.
 test("DA77-AC-5 hai lệnh --ghi chạy chồng: tổng thêm đúng 5 dòng, rồi --rut trả sạch", async () => {

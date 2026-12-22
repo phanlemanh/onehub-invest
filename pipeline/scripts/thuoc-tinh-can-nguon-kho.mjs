@@ -8,6 +8,7 @@
 //     --json      thêm một dòng JSON cuối
 //     --db-that   bắt buộc khi --ghi hay --rut vào DB tên `oneinvest` (DB máy thu)
 // DATABASE_URL (mặc định DB local :5433/oneinvest). Máy chủ ngoài máy này luôn bị chặn.
+// --ghi từ chối (thoát 2) khi bản chiếu danh bạ chưa có lớp lọc của migration 181: số bù chỉ ở máy thu, không lên cloud.
 // Chỉ ghi, rút dòng rule_id ttc-s10, ttc-s08; không chạm phát biểu của S16. Không in mã căn, tên nguồn thật, tên snapshot; dự án in tên ngắn.
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
@@ -212,12 +213,17 @@ export function inBang(kq, kh) {
   return ra.join("\n");
 }
 
-/** `tenDb` là tên DB mà pg thật sự nối (Client.database): URL không ghi tên thì pg lấy PGDATABASE hay tên người dùng. */
-function chanDich(url, tenDb, ghiVao, dbThat) {
-  const u = new URL(url.replace(/^postgres(ql)?:/, "http:"));
-  const host = process.env.PGHOST ?? u.searchParams.get("host") ?? u.hostname;
-  if (!["localhost", "127.0.0.1", "::1", "[::1]", ""].includes(host)) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: máy chủ ngoài máy này bị chặn"), { ma: 2 });
-  if (ghiVao && tenDb === "oneinvest" && !dbThat) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: ghi vào DB máy thu cần --db-that"), { ma: 2 });
+/** Xét máy chủ và tên DB mà pg thật sự nối (Client.host, Client.database), không xét chữ trong URL: phần URL không ghi thì pg lấy từ biến PG*. */
+function chanDich(c, ghiVao, dbThat) {
+  if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(c.host) && !c.host.startsWith("/")) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: máy chủ ngoài máy này bị chặn"), { ma: 2 });
+  if (ghiVao && c.database === "oneinvest" && !dbThat) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: ghi vào DB máy thu cần --db-that"), { ma: 2 });
+}
+
+/** Số bù chỉ ở máy thu (AC-7): hai view tính của bản chiếu lên cloud phải có lớp lọc của migration 181 trước khi ghi. DB chưa có bản chiếu thì qua. */
+async function chanBanChieu(c) {
+  const { rows } = await c.query(`SELECT v FROM unnest(ARRAY['v_toa_l4', 'v_chieu_units']) v
+    WHERE to_regclass('public.v_toa_l4') IS NOT NULL AND coalesce(pg_get_viewdef(to_regclass('public.' || v)), '') !~ 'rule_id.*!~~ ''ttc-%'''`);
+  if (rows.length) throw Object.assign(new Error(`thuoc-tinh-can-nguon-kho: ${rows.map((r) => r.v).join(", ")} chưa bỏ số bù, số bù sẽ lên cloud — áp migration 181 trước`), { ma: 2 });
 }
 
 async function main() {
@@ -230,7 +236,7 @@ async function main() {
   if (i >= 0 && (coGhi || !LUAT[nguonRut])) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: --rut nhận S08 hoặc S10, không đi cùng --ghi"), { ma: 2 });
   const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
   const c = new pg.Client({ connectionString: url });
-  chanDich(url, c.database, coGhi || i >= 0, a.includes("--db-that"));
+  chanDich(c, coGhi || i >= 0, a.includes("--db-that"));
   await c.connect();
   try {
     await c.query(coGhi || i >= 0 ? "BEGIN" : "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
@@ -243,6 +249,7 @@ async function main() {
       if (a.includes("--json")) console.log(JSON.stringify({ rut_nguon: nguonRut, rut: n }));
       return;
     }
+    if (coGhi) await chanBanChieu(c);
     const kq = await tinh(c);
     if (kq.thieu_bang) { await c.query("ROLLBACK"); console.log(`thuoc-tinh-can-nguon-kho: chưa áp đủ migration, thiếu ${kq.thieu_bang.join(", ")}`); return; }
     const kh = keHoach(kq);

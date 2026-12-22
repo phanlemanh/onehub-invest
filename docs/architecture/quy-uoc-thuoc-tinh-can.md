@@ -70,6 +70,9 @@ cùng khoá, hay một mã ở hai toà, thì không bù. Mã trùng trong một
    S10 trùng S08 không thay được S16.
 4. Hai nguồn cùng đạt và khớp nhau thì lấy nguồn có tỉ lệ cao hơn, bằng nhau thì S08. Lệch nhau thì không ghi.
 5. Chạy lại lệnh là cập nhật: S16 có số, nhóm tụt ngưỡng hay nguồn đổi số thì phát biểu cũ được rút, có lý do.
+6. **Số bù chỉ ở máy thu.** Bản chiếu danh bạ lên cloud (`registry_units`, `registry_buildings`) bỏ mọi phát biểu có `rule_id` bắt đầu bằng `ttc-` (migration
+   181); lệnh ghi từ chối khi chưa có lớp lọc ấy. Nguồn thêm sau dùng cùng tiền tố thì mặc định cũng ở lại máy thu. Đưa số bù lên cloud là việc riêng, cần
+   lời của Mạnh.
 
 ## 5. Điều kiện mở lại thu S17
 

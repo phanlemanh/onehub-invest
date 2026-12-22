@@ -31,7 +31,7 @@
   },
   {
    "id": "AC-8",
-   "p": "Sẽ thử trên bản sao dữ liệu thật trước, đếm lại bằng cách độc lập, và dừng nếu bù được dưới 900 chỗ trống."
+   "p": "Sẽ thử trên bản sao dữ liệu thật trước, đếm lại bằng cách độc lập, và dừng nếu bù được dưới 650 chỗ trống."
   },
   {
    "id": "AC-9",
@@ -68,7 +68,7 @@
    "p": "Không đưa số liệu này lên cloud hay cổng Invest."
   }
  ],
- "scope_plain": "Việc này làm nền trước: bù khoảng 1.200 chỗ trống. Phần lớn chỗ trống nằm ở hai việc sau nó.",
+ "scope_plain": "Việc này làm nền trước: bù 723 chỗ trống, đều từ S08; S10 hôm nay bù 0 vì chưa dự án nào của nguồn này được nối vào danh bạ. Phần lớn chỗ trống nằm ở hai việc sau nó.",
  "coverage_plain": [
   {
    "i": 0,
@@ -114,7 +114,7 @@
   },
   {
    "i": 4,
-   "p": "Chưa có mức tối thiểu, nên bù được 40 chỗ cũng tính là xong. Đã đặt sàn 900; chưa đếm được trên kho dữ liệu máy thu vì máy đang bận, đây là việc đầu tiên sau khi duyệt."
+   "p": "Chưa có mức tối thiểu, nên bù được 40 chỗ cũng tính là xong. Đã đặt sàn 900 lúc duyệt; đếm trên kho thật ra 723, nên Mạnh hạ sàn xuống 650 sau khi thấy số."
   }
  ]
 }
