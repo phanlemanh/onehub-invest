@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4f827138c925f451c75c607f3a1e8423c263e776
+verified_commit: 6c85bd5b8907bbb48d9564dbe1eecb3e4d286a03
 human_signoff:
 ---
 
@@ -204,13 +204,13 @@ human_signoff:
     DOI-CHIEU-0812 OK
 
 - eval: E12
-  run_id: minted-s01-bat-gia-khoi-dat-phong-E12-r5
+  run_id: minted-s01-bat-gia-khoi-dat-phong-E12-r6
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.s01_gia_pham_vi
-  verified_at: 2026-12-22T00:31:01.371Z
+  verified_at: 2026-12-22T00:36:45.237Z
   output: |
-    điểm chung với origin/main: b94ffcba4 · hợp đồng đổi: có (điều phối đã trả lời HỎI s02-2112-2)
+    điểm chung với origin/main: e9184c500 · hợp đồng đổi: có (điều phối đã trả lời HỎI s02-2112-2)
     ok LO-TRINH.html
     ok PRODUCT-MAP.md
     ok _acceptance/config.yaml
@@ -301,7 +301,7 @@ human_signoff:
 - E15 chạy «bộ lập lịch thật» với trình duyệt giả trong thư mục tạm: bằng chứng phủ đường mã lập lịch → bộ thu chi tiết → manifest ghi 17, không phủ lượt thu thật trên nguồn sống; manifest v17 thật chỉ xuất hiện sau khi triển khai có điều kiện (trien-khai.md).
 - Các số đo thời gian thật của AC-7 (khối đặt phòng +2,46 giây, lịch +3,26 giây ở trang đo 21/12) lấy từ bản ghi `claudedp-2112-25` như expected đã khai; không phép đo nào trong hồ sơ chứng lại các số đó — E7 chỉ chứng hành vi thứ tự tới trên trình duyệt giả.
 - E13 đo trên cây đã kiểm sạch trước khi chạy (dist/test 32 tệp khớp 32 tệp nguồn, không tệp dán): 335 ca = 305 ca cũ + 23 ca vòng trước + 7 ca mới; tệp test mới chạy đúng một lần trong log. Số «305» của bản trước là số hồ sơ khai, phiên chấm không đo lại độc lập.
-- Bằng chứng của 14 eval còn lại (E1–E11, E13–E15) chạy ở vòng 3 trên sha cha `fb8b6262567a27ab2efca964e16d30f3bff6cd2a`; giữa sha đó và HEAD `4f827138c925f451c75c607f3a1e8423c263e776` (qua hai commit trung gian) phiên chấm kiểm bằng git diff từng đoạn: chỉ `evals.yaml`, `probes/pham-vi.mjs`, `decisions.jsonl`, hai tệp do lúc chấm sinh ra, rồi `docs/plan/lo-trinh.json` (đổi trường `ma` sang `ZC34`), `LO-TRINH.html`, tiêu đề + hai câu Context của `contract.md`, dòng tiêu đề `trien-khai.md` — không tệp nào trong `paths` của 14 eval ấy đổi, nên bằng chứng vòng 3 còn giá trị trên HEAD; E12 được chạy lại ở vòng 4 và vòng 5 trên HEAD.
+- Bằng chứng của 14 eval còn lại (E1–E11, E13–E15) chạy ở vòng 3 trên sha cha `fb8b6262567a27ab2efca964e16d30f3bff6cd2a`; giữa sha đó và HEAD `6c85bd5b8907bbb48d9564dbe1eecb3e4d286a03` (qua hai commit trung gian và một commit merge lấy main tiến 82 commit) phiên chấm kiểm bằng git diff: `git diff --stat fb8b62625..HEAD -- collector/` rỗng — cây `collector/` ở HEAD giống hệt sha chạy 15 eval, và diff từ nhánh sang merge không chứa tệp nào dưới `collector/` hay trong thư mục hồ sơ, nên không `paths` nào của 14 eval ấy đổi; bằng chứng vòng 3 còn giá trị trên HEAD; E12 được chạy lại ở vòng 4, 5 và 6 trên HEAD.
 
 ## Ngoài hợp đồng
 
@@ -324,3 +324,4 @@ Round 2: theo hai phát hiện trên — dọn và dựng lại `collector/dist`
 Round 3: mở lại theo trả lời HỎI `s02-2112-2` của điều phối — (1) item thêm đúng một khoá `payload.pdpBookIt` (thân phản hồi khối đặt phòng nguyên vẹn, `null` khi không tới, cùng lần nạp với `pdpSections` được ghi, đủ bốn lối vào kể cả căn đã rời và căn trống); (2) `schemaVersion` 17 khai ở `Collector.schemaVersion` của bộ thu chi tiết, manifest ghi 17; bộ thu danh sách S01 và hằng mặc định của lõi giữ 4; (3) DATA-CONTRACT chỉ thêm dòng (49 dòng) ghi bảng payload và luật đọc giá tổng theo `qualifier`; (4) tệp test cũ `s01-hang-doi-id.test.ts` đổi đúng bốn dòng (hai khẳng định ghím bộ khoá payload cộng khoá mới — kiểm bằng git diff); (5) phép đo mở rộng: `dot-bien.mjs` 21 bản phá (thêm 9 chỗ khoá payload/schemaVersion, hai bản phá trên `airbnb-discovery.ts` và `core/storage.ts`), `do-truoc.mjs` đòi 27 đỏ / 3 xanh, `pham-vi.mjs` bật `DOI_HOP_DONG` kiểm DATA-CONTRACT, khuôn item một khoá, schemaVersion và tệp test cũ; (6) hồ sơ 12 tiêu chí (AC-12 mới), 15 eval (E14, E15 mới), tờ triển khai thêm điều kiện (chỉ dựng lại bản dựng sau khi bên nạp nhận 17). Rebase lần hai lên `origin/main` (điểm chung `b94ffcba4`); chạy lại đủ 15 eval trên sha `fb8b6262567a27ab2efca964e16d30f3bff6cd2a` — đạt 15/15; E13 đo 335 ca trên cây sạch.
 Round 4: theo phát hiện của phiên chấm về `evals.yaml` ở vòng 3 (expected của E13 thiếu nháy kép đóng, tệp không parse được YAML) — phiên triển khai đóng nháy, thêm vào `expected` của E12 chuỗi «khai báo eval: 15 eval đọc được, mọi chuỗi nháy kép đóng đủ, phủ đủ 12/12 tiêu chí» và cấm chuỗi «Khai báo eval hỏng», thêm mục 7 vào `probes/pham-vi.mjs` (kiểm evals.yaml đọc được, đủ nháy, phủ 12/12 tiêu chí), ghi `decisions.jsonl` dòng 16; chỉ `evals.yaml`, `probes/pham-vi.mjs`, `decisions.jsonl` và hai tệp do lúc chấm sinh ra đổi giữa hai sha (kiểm bằng `git diff fb8b62625..HEAD` — không gì dưới `collector/`, `docs/plan/`, `_acceptance/config.yaml`) nên CHỈ chạy lại E12 (vòng 4, đạt mọi vế expected mới; script kit xác nhận evals.yaml «chuẩn YAML») và giữ bằng chứng vòng 3 cho 14 eval còn lại. `verified_commit` giữ theo luật khuôn là HEAD hiện tại `24d78a7f2e2f952996f7ad9b09173995411f5fb1` (git rev-parse HEAD), khác sha của lượt chạy 14 eval vì chỉ một commit sửa hồ sơ nằm giữa, không đụng `paths` của eval nào trong 14.
 Round 5: giám sát cấp mã việc ZC34 sau khi soát vòng claudedp-2112-28 ĐẠT (BÁO `claudedp-2212-4`, sửa bởi `claudedp-2212-6`) — commit `4f827138c` đổi đúng 5 tệp (phiên chấm kiểm bằng `git diff 007a81fc5..HEAD`): hàng lộ trình đổi trường `ma` từ slug sang `ZC34` và bỏ câu «Mã = slug…» ở `vi_sao` (2 dòng), tiêu đề hợp đồng và tờ triển khai thêm tên gọi «ZC34 bộ thu S01 đọc giá đặt phòng», Context thêm hai câu, `decisions.jsonl` dòng 17, `LO-TRINH.html` vẽ lại; không gì dưới `collector/`, `_acceptance/config.yaml`, `evals.yaml`, `probes/` đổi. Đổi tên gọi không chạm tiêu chí, Coverage hay expected của eval nào — không ghi «Ngoài hợp đồng». Phép phạm vi không kiểm trường `ma` nên chỉ chạy lại E12 (vòng 5, đạt mọi vế expected, đầu ra giống vòng 4 từng dòng); các eval khác không đọc tệp vừa đổi nên giữ bằng chứng vòng 3. `verified_commit` giữ theo luật khuôn là HEAD hiện tại `4f827138c925f451c75c607f3a1e8423c263e776` (git rev-parse HEAD).
+Round 6: PR 830 xung đột với `main` trên GitHub — điều phối chỉ thị lấy main bằng MERGE (không rebase). Commit merge `6c85bd5b8` có hai cha `be2e8eb4e` (nhánh) và `e9184c500` (main mới; main tiến 82 commit từ `b94ffcba4` — phiên chấm kiểm lại: `git diff --stat fb8b62625..HEAD -- collector/` rỗng, cây `collector/` ở HEAD giống hệt sha chạy 15 eval vòng 3; diff từ nhánh sang merge 99 tệp, không tệp nào dưới `collector/` hay trong thư mục hồ sơ). Merge tự động sạch: `lo-trinh.json` giữ hàng của cả hai bên (hàng hồ sơ ma ZC34 nguyên vẹn), `config.yaml` thêm hai executor của main và sáu dòng `s01_gia_*` còn nguyên, `LO-TRINH.html`/`PRODUCT-MAP.md` sinh lại bằng máy. CHỈ chạy lại E12 (vòng 6, đạt mọi vế expected; dòng đầu in điểm chung mới `e9184c500` — expected của E12 không ghim sha điểm chung nên không lệch vế nào); 14 eval khác giữ bằng chứng vòng 3 vì `paths` của chúng nằm dưới `collector/` và `probes/`, cây không đổi từ `fb8b62625` tới HEAD. `verified_commit` giữ theo luật khuôn là HEAD hiện tại `6c85bd5b8907bbb48d9564dbe1eecb3e4d286a03` (git rev-parse HEAD).
