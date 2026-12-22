@@ -40,3 +40,4 @@
 {"ts":"2026-12-21T19:26:21.272Z","sha":"fb8b6262567a27ab2efca964e16d30f3bff6cd2a","round":3,"evalId":"E9","run_id":"minted-s01-bat-gia-khoi-dat-phong-E9-r3","exit_code":0,"cmd":"node _acceptance/s01-bat-gia-khoi-dat-phong/probes/dot-bien.mjs"}
 {"ts":"2026-12-21T19:29:55.777Z","sha":"fb8b6262567a27ab2efca964e16d30f3bff6cd2a","round":3,"evalId":"E13","run_id":"minted-s01-bat-gia-khoi-dat-phong-E13-r3","exit_code":0,"cmd":"cd collector && npm run check && npm test"}
 {"ts":"2026-12-21T19:34:47.366Z","sha":"24d78a7f2e2f952996f7ad9b09173995411f5fb1","round":4,"evalId":"E12","run_id":"minted-s01-bat-gia-khoi-dat-phong-E12-r4","exit_code":0,"cmd":"node _acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs"}
+{"ts":"2026-12-22T00:31:01.371Z","sha":"4f827138c925f451c75c607f3a1e8423c263e776","round":5,"evalId":"E12","run_id":"minted-s01-bat-gia-khoi-dat-phong-E12-r5","exit_code":0,"cmd":"node _acceptance/s01-bat-gia-khoi-dat-phong/probes/pham-vi.mjs"}
