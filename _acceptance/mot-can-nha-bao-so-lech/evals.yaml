@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 slug: mot-can-nha-bao-so-lech
 evals:
@@ -49,3 +50,12 @@ evals:
     expected: "ba trạng thái khớp bảng trạng thái của đặc tả; đủ 9/9 ô trạng thái × khung nhìn; nhãn vàng đứng sát đúng Toà, số cặp của Tách nhầm, S03, S05, S06 và đúng đầu cột; số vẫn đọc được cạnh nhãn; ST-do4-khop không nhãn lệch nào; không chữ đè; 390 px scrollWidth = clientWidth; nền tối đọc rõ"
     paths: [app/src/components/ops/quality/mot-can-nha.tsx, app/src/components/ops/quality/mot-can-nha-bang.tsx, app/src/lib/ops/quality-mot-can-nha.ts]
     evidence_required: [run_id, exit_code, verifier, verified_at, screenshot, observed]
+  - id: E6
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    chay_rieng: true
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi scripts/suite-neu-doi.mjs) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút, theo khuôn giám sát phán 22/12 cho HT73, HT76"
+    paths: [scripts/suite-neu-doi.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
