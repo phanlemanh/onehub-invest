@@ -1,0 +1,90 @@
+schema_version: 1
+slug: s05-tam-dung-cong-tac
+# Lệnh riêng của hồ sơ nằm ở probes/ (luật LENH-HO-SO của kit). lich.mjs, pham-vi.sh không DB; bo-thu.sh chạy trên cụm dùng một lần.
+# lich.mjs so bản mới với bản cũ ở sha gốc b94ffcba4 trên cùng một cây giả, dùng job-step.sh thật.
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs ZC33-AC-1
+    paths: [scripts/apify-facebook-daily.sh, scripts/zalo-import-daily.sh, scripts/lib/job-step.sh, _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs]
+    expected: "exit 0, dòng «ZC33-AC-1 đạt». Hai lượt trên cây giả: khoá do một tiến trình sống giữ, và khoá trống có một bản S03 chờ → thoát 0, chỉ bộ thu được gọi, pid trong khoá và mốc còn nguyên, một dòng JOB STEP mã 0, một dòng tạm dừng, không JOB FAIL. Đối chứng bản cũ cùng cây: khoá bận → thoát 1 «bận >5′»; khoá trống → nạp và ba bước. Sau lượt tạm dừng, script nạp S03 THẬT chạy lượt nhanh trên cùng cây: nạp đúng bản chờ, mốc nhích, rồi transform-zalo; bản cũ nạp hộ mà không có transform-zalo, tin vẫn đợi lượt S03. Chiều đỏ, ghim câu: bản cũ và hai bản phá (bỏ khối thoát; không đặt biến) → «ZC33-AC-1 lượt tạm dừng thoát 1»; hàm bọc trả thẳng 42 → «ZC33-AC-1 lượt tạm dừng in JOB FAIL»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs ZC33-AC-2
+    paths: [scripts/apify-facebook-daily.sh, scripts/lib/job-step.sh, _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs]
+    expected: "exit 0, dòng «ZC33-AC-2 đạt». Bộ thu trả 0, ba lượt (thường, khoá bận, transform-fb hỏng): mã thoát, dãy lời gọi, mốc, khoá, dòng JOB STEP và JOB FAIL bằng bản cũ chạy trên cùng cây; lượt thường gọi đúng năm lời, mốc nhích tới bản mới. Biến chỉ có ở lời gọi bộ thu, vắng ở bốn lời sau. Chiều đỏ: bản phá luôn thoát sớm → «ZC33-AC-2 lượt lịch khác bản cũ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs ZC33-AC-3
+    paths: [scripts/apify-facebook-daily.sh, scripts/lib/job-step.sh, _acceptance/s05-tam-dung-cong-tac/probes/lich.mjs]
+    expected: "exit 0, dòng «ZC33-AC-3 đạt». Bộ thu trả 1, 2, 41, 137: mỗi lượt y như bản cũ, đủ năm lời gọi, một dòng JOB FAIL, thoát bằng đúng mã của bộ thu. Chiều đỏ: bản phá coi mọi mã khác 0 là tạm dừng → «ZC33-AC-3 lượt lịch khác bản cũ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-1
+    executor: test
+    cmd: node --test scripts/apify-facebook-daily.test.mjs
+    paths: [scripts/apify-facebook-daily.sh, scripts/lib/job-step.sh, scripts/apify-facebook-daily.test.mjs]
+    expected: "exit 0; ba ca «2112-15» của ZV xanh: tạm dừng thoát ngay, bật thì đủ bước, lỗi đọc trạng thái không bị coi là tạm dừng. Ca đi kèm mã, giữ cho lần sửa sau; chiều đỏ đo ở E1–E3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh xanh
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/lib/vong-doi.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh]
+    expected: "exit 0, «ℹ pass 3». Bộ thu chạy như tiến trình thật, nguồn tạm dừng trong DB tạm, nhà cung cấp giả: có biến → 42, không biến → 0, mỗi lượt đúng một dòng bỏ qua thu và 0 lời gọi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh xanh
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/lib/vong-doi.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh]
+    expected: "cùng lệnh E5: ca (c), DB trỏ tới cổng đóng → thoát 1 cả khi có biến lẫn khi không."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh do
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh]
+    expected: "exit 0; ba bản sao bộ thu bị phá, mỗi bản đỏ đúng một ca: luôn trả 42 → ca (b); không bao giờ trả 42 → ca (a); lỗi đọc trạng thái mà trả 42 → ca (c, thuộc AC-5). Dòng cuối «ZC33-AC-4 · ZC33-AC-5 chiều đỏ đạt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh hoi-quy
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/lib/vong-doi.mjs, pipeline/scripts/cong-tac-that.test.mjs, pipeline/scripts/cong-tac-that-v2.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh]
+    expected: "exit 0; hai tệp test đã ký của cong-tac-that xanh trọn, «ℹ skipped 0»: lời gọi không có biến giữ mã thoát cũ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/pham-vi.sh
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, scripts/apify-facebook-daily.sh, scripts/apify-facebook-daily.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/pham-vi.sh]
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng bốn tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh noi
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/lib/vong-doi.mjs, scripts/apify-facebook-daily.sh, scripts/lib/job-step.sh, _acceptance/s05-tam-dung-cong-tac/probes/noi.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/bo-thu.sh]
+    expected: "exit 0, «ℹ pass 3». Script lịch THẬT gọi bộ thu THẬT, không thay phần nào giữa hai tệp; DB tạm, nhà cung cấp giả, khoá do tiến trình sống giữ. (1) nguồn tạm dừng → thoát 0, dòng tạm dừng, 0 lời gọi, khoá còn nguyên; (2) đối chứng dương: cùng nhà cung cấp giả, nguồn mở, một nhóm mở → bộ đếm từ 1 lời gọi trở lên, không có dòng tạm dừng; (3) chiều đỏ: bộ thu bị phá bước xét tạm dừng, nguồn tạm dừng → ca (1) đỏ ghim «ZC33-AC-4 lượt tạm dừng vẫn gọi nhà cung cấp»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    chay_rieng: true
+    paths: [pipeline/apify-facebook-collector.mjs, scripts/apify-facebook-daily.sh, pipeline/scripts/s05-ma-tam-dung.test.mjs, scripts/apify-facebook-daily.test.mjs]
+    expected: "exit 0; 0 fail — suite pipeline_that không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30. GS phán 22/12."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

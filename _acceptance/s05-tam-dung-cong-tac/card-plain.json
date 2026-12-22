@@ -1,0 +1,84 @@
+{
+ "feature_plain": "Trong lúc nguồn S05 tạm dừng, lượt thu S05 theo lịch kết thúc ngay và báo bình thường, thay vì chờ khoá 5 phút rồi báo hỏng oan.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ kết thúc êm ngay sau khi biết S05 đang tạm dừng: không chờ khoá, không nạp hộ S03, không để lại dòng báo hỏng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chạy y như trước khi S05 được mở lại, kể cả lúc khoá bận hay một bước phía sau hỏng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chỉ báo riêng «đang tạm dừng» cho lượt chạy theo lịch; ai gọi bộ thu bằng tay vẫn nhận kết quả như cũ."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ vẫn báo hỏng khi không đọc được trạng thái nguồn, không nhầm thành «tạm dừng»."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chỉ đổi bộ thu S05, script lịch S05 và hai tệp test của chúng."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG che lỗi thu thật: thu hỏng thì vẫn báo hỏng và vẫn nạp phần đã có."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG mở lại nguồn S05."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG sửa trường hợp S05 đang mở mà khoá bận: vẫn chờ 5 phút rồi báo hỏng như cũ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG tự tính lại 30 tin S05 cũ trong lúc tạm dừng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG đổi lịch chạy ở việc này. Lịch đang cài chạy 4 lượt mỗi ngày, khác lịch hai lượt mỗi tuần đã chốt; phải cài lại trước khi mở S05 để khỏi tốn tiền."
+  }
+ ],
+ "scope_plain": "Gộp xong là có hiệu lực; không cài lịch mới, không khởi động lại gì, không ghi dữ liệu.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bản S03 mà lượt S05 đang nạp hộ sẽ do lượt nạp S03 tự lấy. Đã đo: không mất bản nào, không tin nào lên muộn hơn."
+  },
+  {
+   "i": 1,
+   "p": "Hai bước tính giá ở cuối lượt S05 vẫn chạy đều trong lượt nạp S03 và lượt thu S06."
+  },
+  {
+   "i": 2,
+   "p": "Bước xử lý riêng của tin S05 nghỉ theo nguồn; 30 tin đang có giữ nguyên."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Chưa nói rõ vì sao bỏ việc nạp hộ S03. Đã thêm lý do và số đo: nạp hộ không làm tin nào lên sớm hơn."
+  },
+  {
+   "i": 1,
+   "p": "Số lượt không khớp lịch ghi trong hồ sơ. Đã tra máy thật: lịch đang cài là 4 lượt mỗi ngày; đã sửa."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo «không gọi nhà cung cấp» có thể xanh giả. Đã thêm ca đối chứng khi nguồn mở."
+  },
+  {
+   "i": 3,
+   "p": "Việc lượt S03 tự lấy bản chờ mới chỉ là lời nói. Đã đo bằng chính script nạp S03."
+  },
+  {
+   "i": 4,
+   "p": "Chưa phép đo nào cho script lịch và bộ thu chạy cùng nhau. Đã thêm."
+  }
+ ]
+}
