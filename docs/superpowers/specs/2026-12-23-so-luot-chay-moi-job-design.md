@@ -17,7 +17,7 @@ mọi lịch chưa in dòng ấy. Dùng lại bảng, view và bộ nạp của 
 | ZCode, theo lịch, chưa in | 11 | S02 hằng ngày · thu hằng tuần · smoke · S06 thu đuôi · S08 hằng tuần · S06 thu số, S09, S10, S16 (bốn tệp bọc nằm ngoài kho) · nhịp tim S03 · canh gateway S03 | liệt tên, lý do; lời giao ở §6 |
 | ZCode, chạy liên tục | 1 | collector API | liệt tên; không có «lượt» |
 | Làn Claude, chưa in | 4 | đẩy cảnh báo · tự lên DB · áp lệnh Ops · đo chỉ tiêu thu (tệp ở thư mục không commit) | liệt tên; không bọc ở vòng này, xem §4 |
-| Sao lưu, chưa in | 3 | ba lịch sao lưu ra SSD (tệp nằm ngoài kho) | liệt tên; chưa rõ làn |
+| Làn LL, chưa in | 3 | ba lịch sao lưu ra SSD (tệp nằm ngoài kho, chưa có bản trong kho) | liệt tên; làn sửa: LL (LL xác nhận 23/12) |
 
 Lịch mang tên nguồn thật chỉ ghi bằng mã `S0x` trong kho này; khớp với nhãn thật trên máy bằng băm.
 

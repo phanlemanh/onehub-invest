@@ -59,7 +59,7 @@ chưa quá hai giờ → `open`; bước cuối có `ends_run` → `ok`; còn l�
 **Interfaces — Produces:**
 - `JOBS: { schedule, label, job, source, steps, oldSteps?, shortForms? }[]`, bảy mục. `label`, `job` và mỗi phần tử của `steps` là chữ thường, hoặc `"sha256:<64 hex>"`
   khi mang tên nguồn. `source` là `S0x` hoặc `null`. `shortForms: string[][]`.
-- `CHUA_IN: { schedule, label, reason, lane, running? }[]`, 19 mục; `lane` ∈ `ZCode | Claude | <làn giữ sao lưu, theo LL>`; `running: true` chỉ cho collector API.
+- `CHUA_IN: { schedule, label, reason, lane, running? }[]`, 19 mục; `lane` ∈ `ZCode | Claude | LL` (12, 4 và 3 lịch); `running: true` chỉ cho collector API.
 - `khopTen(chu: string, khai: string): boolean` ở `lich.mjs`, băm `chu` khi `khai` bắt đầu bằng `sha256:`.
 - `docLich(dir: string): { label, log }[]` ở `lich.mjs`: đọc `com.oneinvest.*.plist`, lấy `Label` và `StandardOutPath` bằng biểu thức chính quy trên XML; tệp nhị
   phân thì ném `lịch không đọc được: <tám ký tự băm tên tệp>`.
