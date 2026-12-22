@@ -8,6 +8,7 @@ set -uo pipefail
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
 RA="${1:?thiếu tệp ra}"
 cd "$GOC"
+rm -f "$RA.out" "$RA.tai"  # phần dở của một lượt bị ngắt trước đó không được lẫn vào lượt này
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
 dbSong() { "${DX[@]}" psql -U oneinvest -h localhost -q -At -d postgres -c "SELECT string_agg(datname, ',' ORDER BY datname) FROM pg_database WHERE datname ~ '^oneinvest_suite_[a-z0-9_]+_[0-9]+\$'"; }
 ram() { docker stats --no-stream --format '{{.MemUsage}}' one-invest-db 2>/dev/null | head -1; }
