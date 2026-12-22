@@ -135,8 +135,8 @@ Phục vụ E8. `independent: false` (dùng Task 1).
 **Files:** Modify `.github/workflows/ci-test.yml` (job `pipeline`), `pipeline/scripts/tin-anh-luoc-do.test.mjs`, `docs/adr/0018-…` dòng 33.
 
 - [x] Ca `HT69-AC-4 chạy thật trên CI`: ma trận `cheDoQuet(env)` bốn ô và soát job `pipeline` (biến `LUOC_DO_DATABASE_URL` trỏ `oneinvest_suite_*`, bước chép DB sau `ci-db-init`, trước `npm test`). Đỏ trước khi sửa job.
-- [x] Job `pipeline`: `CREATE DATABASE oneinvest_suite_luoc_do TEMPLATE oneinvest` sau bước dựng DB; biến cấp job. Trên CI thiếu DB thì ba ca quét đỏ.
-- [ ] Đẩy nhánh; log job `pipeline` trên GitHub có ba ca quét ok, không `# SKIP`.
+- [x] Job `pipeline`: tạo `oneinvest_suite_luoc_do` rỗng rồi áp migration bằng `ci-db-init.mjs` (chép TEMPLATE bị từ chối vì DB mẫu còn phiên khác), sau bước dựng DB; biến cấp job. Trên CI thiếu DB thì ba ca quét đỏ.
+- [x] Đẩy nhánh; log job `pipeline` trên GitHub có ba ca quét ok, không `# SKIP` (job 157228346993, đầu `9f685eed3`, 22/12).
 
 ### Task 9: AC-10 lệnh dọn theo đích và trả lời của thùng
 
