@@ -193,6 +193,10 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   `v_unit_thuoc_tinh`, `v_s16_gia_cdt` (118 loại mã mơ hồ toà); trang `/ops/registry/<id>` hiện ô phủ «Căn có thuộc tính». **Đã áp
   lên máy thu 19/11 15:30–15:52Z**: nạp 95.798, 441.193 phát biểu, 84.822 căn có thuộc tính / 111.331 căn có bí danh S16, khớp số đối
   chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud.
+- Quy ước thuộc tính căn của nguồn kho (DA77, `_acceptance/chuan-hoa-thuoc-tinh-can`, không migration): `docs/architecture/quy-uoc-thuoc-tinh-can.md`
+  cho nghĩa cột S16, S10, S08, S17 theo nhà cao hay thấp tầng, khoá mã căn, ngưỡng (≥ 30 căn so được, ≥ 90% khớp S16, lệch ≤ 0,5 m²) và bốn điều kiện
+  mở lại thu S17. Lệnh `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs` đối chiếu, bù ô S16 trống bằng phát biểu `observed`, rút khi hết đúng; S16
+  luôn thắng. Đếm trên DB máy thu 22/12: bù được 723 ô, đều từ S08; S10 bù 0 ô vì 120 mã dự án chưa nối (DA79). Chưa áp lên máy thu.
 - Ngừng rao khi không thấy lại (V6, `_acceptance/tin-ngung-rao-khong-thay-lai`, migration 085, Q4 Mạnh 08/11): tin sống của S03,
   S05, S06 không thấy lại quá N = 21 ngày (`ngung_rao_sau_ngay`) trong khi nguồn vẫn thu thì nhận phát biểu `offer_status =
   withdrawn` lớp suy luận (`inferred`/`e1_rule`, `rule_id khong-thay-lai:<offer_id>`); đo tới mốc thu, không tới giờ chạy —

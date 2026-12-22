@@ -409,7 +409,7 @@ sources:
   S08:
     label: "danh mục dự án (quỹ căn chủ đầu tư — thông tin dự án công khai, ROADMAP §3 mục 38)"
     staging: stg_s08_inventory
-    transform: null  # chưa có — importer của ZCode (PL10 bước 1) nạp staging trước
+    transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
     method: "field cấu trúc trực tiếp (item inventory_unit, DATA-CONTRACT v4)"
     policy: "thông tin dự án (kể cả giá chủ đầu tư, trạng thái quỹ căn) là công khai — được lên cloud, cổng Invest, API qua danh bạ (mục 38); tên nguồn thật là tầng A, không rời máy; stg_s08_inventory không sync nguyên bảng; căn sơ cấp chưa thành tin trong danh sách Bán (mục 39 Hỏi-3)"
     checked_on: "2026-10-24"  # tra research-local/reso/dd-2.1.json
@@ -419,9 +419,12 @@ sources:
       product_code: "→ UnitNumber (mã căn; tầng/toà tách ở transform — ADR-0013 §2)"
       subdivision_name: "→ Building.ComplexName (phân khu); high_rise lẫn toà → BuildingName"
       apartment_type_name: "→ PropertySubType (chữ nguồn không đồng nhất — chuẩn hoá ở transform)"
-      land_area: "→ LotSizeArea (SquareMeters)"
-      construction_area: "→ BuildingAreaTotal (SquareMeters)"
-      base_direction_name: "→ DirectionFaces"
+      # Nghĩa cột theo nhà cao hay thấp tầng (DA77, docs/architecture/quy-uoc-thuoc-tinh-can.md); project_type cho biết cao hay thấp.
+      land_area: "thấp tầng → LotSizeArea (SquareMeters); cao tầng: không dùng, kể cả khi thiếu carpet_area"
+      construction_area: "thấp tầng → LivingArea (SquareMeters; sàn sử dụng — khớp S16 211/217 căn Ocean Park 2, 22/12), không phải BuildingAreaTotal; cao tầng: không dùng"
+      payload.carpet_area: "cao tầng → LivingArea (SquareMeters; thông thuỷ); thấp tầng: không dùng"
+      payload.built_up_area: "cao tầng → BuildingAreaTotal (SquareMeters; tim tường); thấp tầng: không dùng"
+      base_direction_name: "→ DirectionFaces (cao tầng hướng ban công, thấp tầng hướng cửa)"
       number_of_room: "→ BedroomsTotal"
       number_of_wc: "→ BathroomsTotalInteger"
       apartment_price: "→ ListPrice"
@@ -429,6 +432,22 @@ sources:
     chua_dua_sang_canonical:
       - "early_payment_price — DD không có tương đương; cần extension đủ 6 điều kiện nếu đưa lên"
       - "row_code, state_line, delivery_standard_name, fund_groups_sell_code — giữ ở staging"
+  S10:
+    label: "bảng hàng chủ đầu tư (quỹ căn theo dự án — thông tin dự án công khai, ROADMAP §3 mục 38)"
+    staging: stg_s10_stock
+    transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
+    method: "field bóc theo vị trí ô của bảng hàng (089)"
+    policy: "thông tin dự án là công khai (mục 38); tên nguồn thật là tầng A; stg_s10_stock không sync nguyên bảng"
+    checked_on: "2026-12-22"  # tra research-local/reso/dd-2.1.json
+    fields:
+      unit_number: "→ UnitNumber (mã căn; khoá so theo docs/architecture/quy-uoc-thuoc-tinh-can.md §3)"
+      property_sub_type_raw: "→ PropertyType qua bảng nhãn của quy ước §2; «Mới CĐT» chỉ cho biết cao tầng"
+      lot_size_m2: "cao tầng → LivingArea (SquareMeters; thông thuỷ); thấp tầng → LotSizeArea (SquareMeters)"
+      building_area_m2: "cao tầng → BuildingAreaTotal (SquareMeters; tim tường); thấp tầng → LivingArea (SquareMeters; sàn sử dụng)"
+      direction_faces_raw: "thấp tầng → DirectionFaces; cao tầng: không dùng"
+    chua_dua_sang_canonical:
+      - "block_type — tham số lọc của trang nguồn, không cho biết cao hay thấp tầng; không đọc (sửa lời chú của migration 089)"
+      - "list_price_vnd, status_raw — ngoài phạm vi DA77"
   S16:
     label: "danh mục căn chủ đầu tư (lấy bằng phiên đăng nhập — chỉ nội bộ, ROADMAP §3 mục 48)"
     staging: [stg_s16_item, stg_s16_khu, stg_s16_toa, stg_s16_can, stg_s16_can_chi_tiet]

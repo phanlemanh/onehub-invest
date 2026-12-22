@@ -1,0 +1,86 @@
+# Quy ước thuộc tính căn của nguồn kho
+
+Áp cho S16, S10, S08, S17 khi ghi thuộc tính của một căn trong danh bạ (hàng DA77, chốt phạm vi 2026-12-22). Mã: `pipeline/lib/thuoc-tinh-can-chuan.mjs`
+(quy ước), `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs` (đối chiếu, bù, rút). Trường RESO: `pipeline/mappings.yaml`. Nghĩa trường đích: ADR-0011, DD 2.1.
+
+## 1. Nghĩa cột
+
+Cùng một tên cột mang nghĩa khác nhau ở nhà cao tầng và thấp tầng, nên đọc theo bảng này, không theo tên cột. «—» là không dùng.
+
+<!-- NGHIA-COT: probe tai-lieu.sh so từng ô với hằng NGHIA_COT của thư viện -->
+| Nguồn | Trường | Cao tầng | Thấp tầng |
+|---|---|---|---|
+| S16 | `living_area` | `area_using` | `area_using` |
+| S16 | `building_area_total` | `area_building` | — |
+| S16 | `lot_size_area` | — | `area_building` |
+| S16 | `direction_faces` | `balcony_direction` | `direction` |
+| S16 | `property_type` | `property_type` | `property_type` |
+| S16 | `bedrooms` | `bedroom` | `bedroom` |
+| S16 | `bathrooms` | `bathroom` | `bathroom` |
+| S10 | `living_area` | `lot_size_m2` | `building_area_m2` |
+| S10 | `building_area_total` | `building_area_m2` | — |
+| S10 | `lot_size_area` | — | `lot_size_m2` |
+| S10 | `direction_faces` | — | `direction_faces_raw` |
+| S10 | `property_type` | `property_sub_type_raw` | `property_sub_type_raw` |
+| S10 | `bedrooms` | — | — |
+| S10 | `bathrooms` | — | — |
+| S08 | `living_area` | `carpet_area` | `construction_area` |
+| S08 | `building_area_total` | `built_up_area` | — |
+| S08 | `lot_size_area` | — | `land_area` |
+| S08 | `direction_faces` | `base_direction_name` | `base_direction_name` |
+| S08 | `property_type` | — | — |
+| S08 | `bedrooms` | `number_of_room` | `number_of_room` |
+| S08 | `bathrooms` | `number_of_wc` | `number_of_wc` |
+| S17 | `living_area` | `thông thuỷ` | — |
+| S17 | `building_area_total` | `tim tường` | — |
+| S17 | `lot_size_area` | — | — |
+| S17 | `direction_faces` | `hướng (đảo 180°, nhãn inferred)` | — |
+| S17 | `property_type` | — | — |
+| S17 | `bedrooms` | `phòng ngủ` | — |
+| S17 | `bathrooms` | `WC` | — |
+<!-- /NGHIA-COT -->
+
+- **Cao hay thấp tầng**: lấy `height_type` của S16; thiếu thì `project_type` của S08; thiếu nữa thì nhãn loại của S10. Không rõ thì không ghi gì.
+- `block_type` của S10 là tham số lọc của trang nguồn, không cho biết cao hay thấp. Lời chú ở migration 089 nói khác; bảng này đúng.
+- Hướng: cao tầng là hướng ban công, thấp tầng là hướng cửa. S17 ghi hướng đối diện ban công (đo 98,4% căn Grand Park), nên phải đảo 180° và mang nhãn suy ra.
+- Số 0, số âm, ô trống là chưa có. S08 cao tầng thiếu `carpet_area` thì để trống, không lấy `land_area`.
+
+## 2. Nhãn chữ
+
+| Nhãn S10 | `property_type` |
+|---|---|
+| Liền kề, Song Lập, Đơn Lập, Tứ Lập, Biệt thự, LK-Góc, LK-Xẻ Khe | `house` |
+| Shophouse, TMDV | `commercial` |
+| Mới CĐT | `apartment`, chỉ ở nhà cao tầng |
+| Nhãn khác, trống, hay trái với cao thấp tầng | không ghi, đếm theo lý do |
+
+Hướng nhận dạng tắt (Đ, T, N, B, ĐB, TB, ĐN, TN) và dạng đủ, ra tám mã `direction_faces`. Căn hai hướng ra hai mã. Có một phần không đọc được thì bỏ cả ô.
+
+## 3. Khoá mã căn
+
+Bỏ dấu tiếng Việt, đổi Đ thành D, viết hoa, mỗi cụm ký tự ngoài chữ và số thành một gạch. `XQ-102` và `XQ1-02` là hai khoá khác nhau. Tầng `12A`, `8A` giữ
+nguyên chữ. Chỉ ghép trong cùng nút dự án; liên kết `noi` nằm ở `s08_project_links`, `s10_project_links` hoặc `project_links`, phải đọc cả hai nơi. Hai mã S16
+cùng khoá, hay một mã ở hai toà, thì không bù. Mã trùng trong một nguồn mà khác số thì bỏ đúng trường khác nhau.
+
+## 4. Ai thắng, và khi nào được bù
+
+1. **S16 luôn thắng**, kể cả khi nguồn khác thu sau: S16 ở lớp `fact`, nguồn khác ở lớp `observed` (`e1_rule`, `rule_id` `ttc-s10`, `ttc-s08`).
+2. Nguồn khác chỉ bù vào ô chưa bên nào có số.
+3. **Ngưỡng**: mỗi nhóm so (nguồn × dự án × cao hay thấp × trường) phải có ít nhất 30 căn so được với S16 và khớp ít nhất 90%. Diện tích lệch tới 0,5 m² là khớp.
+   S10 trùng S08 không thay được S16.
+4. Hai nguồn cùng đạt và khớp nhau thì lấy nguồn có tỉ lệ cao hơn, bằng nhau thì S08. Lệch nhau thì không ghi.
+5. Chạy lại lệnh là cập nhật: S16 có số, nhóm tụt ngưỡng hay nguồn đổi số thì phát biểu cũ được rút, có lý do.
+
+## 5. Điều kiện mở lại thu S17
+
+Đủ cả bốn mới mở, đo bằng lệnh đối chiếu sau DA78:
+
+1. S17 đã thu qua được quy ước ở Grand Park: mã căn khớp S16 ≥ 99%, thông thuỷ, tim tường và phòng ngủ ≥ 98%, hướng đối diện ban công ≥ 95%.
+2. DA78 đã áp trên máy thu: số căn S17 trong bảng nạp bằng số trong snapshot, ô bù hiện ở Grand Park.
+3. Có danh sách đếm trước: bao nhiêu trong 19.574 căn Smart City đang trống thuộc phân khu mà S17 có bảng căn.
+4. Thu thử đúng một phân khu Smart City trước; căn trùng với S16 đạt cùng ngưỡng ở điều kiện 1, ít nhất 30 căn so được.
+
+## 6. Giới hạn
+
+- Độ khớp đo hai nguồn nói giống nhau, không đo số thật ngoài đời.
+- Màn hiện danh sách nguồn của cả căn, chưa ghi nguồn cho từng ô.

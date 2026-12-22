@@ -1,7 +1,7 @@
 -- dem-doc-lap.sql — DA77: đếm ô bù được bằng SQL thuần, viết riêng, KHÔNG gọi pipeline/lib/thuoc-tinh-can-chuan.mjs (AC-8, E9).
 -- Chỉ đọc. Không in mã căn, tên nguồn thật, tên snapshot. Hai số tách riêng: ô bù được (mã S16 đã có căn trong danh bạ) và mã S16 chưa có căn.
--- psql -v ON_ERROR_STOP=1 -v nguong=0.9 -v mau=30 -v lech=0.5 -v moi=du_an|can -f dem-doc-lap.sql
---   moi=du_an: S10, S08 lấy lần thu mới nhất của từng dự án · moi=can: lần thu mới nhất có mã căn đó.
+-- psql -v ON_ERROR_STOP=1 -v nguong=0.9 -v mau=30 -v lech=0.5 -f dem-doc-lap.sql
+-- S10, S08 lấy lần thu mới nhất của từng dự án.
 \pset footer off
 \timing on
 \set QUIET on
@@ -77,7 +77,8 @@ CREATE TEMP TABLE r10 ON COMMIT DROP AS
     FROM stg_s10_stock s JOIN noi10 n USING (project_id) WHERE btrim(coalesce(s.unit_number, '')) <> '';
 ANALYZE r10;
 CREATE TEMP TABLE c10 ON COMMIT DROP AS 
-  SELECT *, dense_rank() OVER (PARTITION BY CASE WHEN :'moi' = 'can' THEN du_an || '|' || k ELSE project_id END ORDER BY captured_at::date DESC NULLS LAST, snapshot_id DESC) AS hang FROM r10;
+  SELECT r.*, m.hang FROM r10 r JOIN (SELECT project_id, snapshot_id, row_number() OVER (PARTITION BY project_id ORDER BY max(captured_at) DESC NULLS LAST, snapshot_id DESC) AS hang
+    FROM r10 GROUP BY 1, 2) m USING (project_id, snapshot_id);
 ANALYZE c10;
 CREATE TEMP TABLE r08 ON COMMIT DROP AS 
   SELECT n.du_an, s.snapshot_id, s.project_id, coalesce(s.fetched_at, s.captured_at) AS luc, lower(s.project_type) = 'high_rise' AS cao,
@@ -88,7 +89,8 @@ CREATE TEMP TABLE r08 ON COMMIT DROP AS
     FROM stg_s08_inventory s JOIN noi08 n USING (project_id) WHERE btrim(s.product_code) <> '';
 ANALYZE r08;
 CREATE TEMP TABLE c08 ON COMMIT DROP AS 
-  SELECT *, dense_rank() OVER (PARTITION BY CASE WHEN :'moi' = 'can' THEN du_an || '|' || k ELSE project_id END ORDER BY luc::date DESC NULLS LAST, snapshot_id DESC) AS hang FROM r08;
+  SELECT r.*, m.hang FROM r08 r JOIN (SELECT project_id, snapshot_id, row_number() OVER (PARTITION BY project_id ORDER BY max(luc) DESC NULLS LAST, snapshot_id DESC) AS hang
+    FROM r08 GROUP BY 1, 2) m USING (project_id, snapshot_id);
 ANALYZE c08;
 CREATE TEMP TABLE g10 ON COMMIT DROP AS 
   SELECT du_an, k, CASE WHEN count(DISTINCT dat) = 1 THEN min(dat) END AS dat, CASE WHEN count(DISTINCT xay) = 1 THEN min(xay) END AS xay,

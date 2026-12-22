@@ -179,6 +179,36 @@ test("TTC-AC-10 chiều đỏ: bỏ điều kiện một toà, hay luật mơ h�
   assert.ok(p2.ok && p2.data.trangThai === "co" && p2.data.chuaVaoDanhBa === 2, "TTC-AC-10 bỏ luật mơ hồ toà mà N không đổi — phép đếm không phân biệt")
 })
 
+test("DA77-AC-7 căn được S10 bù: hiện đủ hai mã nguồn, mốc «S16 · thu …» vẫn là giờ S16; chưa có dòng bù thì kết quả y bản cũ; bỏ lọc mốc thì đỏ", async () => {
+  const { ghi: ghiKho, keHoach, tinh: tinhKho } = await import("../../pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs")
+  const MOI = "max(v_luc) FILTER (WHERE co_v AND nguon <@ ARRAY['S16'])"
+  const cu = await lopPha(MOI, "max(v_luc) FILTER (WHERE co_v)")
+  const THU_S16 = "2026-11-18T01:00:00.000Z"
+  await db.query("BEGIN")
+  try {
+    const truoc = await lop.docThuocTinhDuAn([B1, B2], db)
+    assert.deepEqual(truoc, await cu.docThuocTinhDuAn([B1, B2], db), "DA77-AC-7 dự án chưa có dòng bù mà kết quả khác bản cũ")
+    await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ('q__s10', 'vn', 'S10', '2026-12-21T01:00:00Z', '{}')`)
+    await db.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status) VALUES ('S16', $1, $2, 'noi'), ('S10', 'tq', $2, 'noi')`, [DA, nutDuAn])
+    // QA1 khớp S16 ở loại nhà (mẫu so), QA3 trống loại nhà ở S16 nên được S10 bù
+    for (const ma of ["QA1", "QA3"]) {
+      await db.query(`INSERT INTO stg_s10_stock (stock_id, source_id, project_id, block_type, unit_number, property_sub_type_raw, snapshot_id, captured_at, raw_row)
+        VALUES ($1, $1, 'tq', 178, $1, 'Mới CĐT', 'q__s10', '2026-12-21T01:00:00Z', '-')`, [ma])
+    }
+    const r = await ghiKho(db, keHoach(await tinhKho(db, { nguong: { ti_le: 0.9, mau: 1, lech: 0.5 } })), "da77")
+    assert.deepEqual(r, { them: 1, rut: 0 }, "DA77-AC-7 tiền đề: đúng một ô được bù")
+    const kq = await lop.docThuocTinhDuAn([B1, B2], db)
+    assert.ok(kq.thuocTinh.ok && kq.phu.ok && kq.phu.data.trangThai === "co", "DA77-AC-7 đọc lỗi")
+    const c3 = kq.thuocTinh.data.get(can(3))!
+    assert.deepEqual([c3.loaiHinh, [...c3.nguon].sort()], ["apartment", ["S10", "S16"]], "DA77-AC-7 căn được bù thiếu số hay thiếu mã nguồn")
+    assert.deepEqual(kq.thuocTinh.data.get(can(1))!.nguon, ["S16"], "DA77-AC-7 căn không được bù mà đổi nguồn")
+    const mocDung = (x: typeof kq) => assert.equal(x.phu.ok && x.phu.data.trangThai === "co" ? x.phu.data.lanThu : null, THU_S16, "DA77-AC-7 mốc S16 mang giờ thu của S10")
+    mocDung(kq)
+    const doc = await cu.docThuocTinhDuAn([B1, B2], db)
+    assert.throws(() => mocDung(doc), /mốc S16 mang giờ thu của S10/, "DA77-AC-7 bỏ điều kiện lọc mốc mà phép đo không đỏ")
+  } finally { await db.query("ROLLBACK") }
+})
+
 // ---- Mức màn (TTC-AC-9, AC-10): render tĩnh component thật với dữ liệu lớp đọc trả về ----
 const ttMau = (o: Partial<Lop.ThuocTinhCan> = {}): Lop.ThuocTinhCan => ({ unitKey: can(1), thongThuy: 68.5, timTuong: 74.9, datDat: null, phongNgu: 2, wc: 1,
   huong: ["northeast", "northwest"], loaiHinh: "apartment", giaCdt: 2_000_000_000, giaM2ThongThuy: 29_197_080, nguon: ["S16"], lanThu: "2026-11-18T01:00:00.000Z", ...o })
