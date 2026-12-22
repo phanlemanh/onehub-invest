@@ -25,7 +25,7 @@ case "$CHE_DO" in
   tai-lieu)
     node scripts/data-api-ten-nguon.mjs
     cd data-api
-    NODE_THEM="--import tsx" chay_ca '^(PB41-tai-lieu/|PB27-|PB30-)' 18 test/openapi-tai-lieu.test.ts test/docs-tham-chieu.test.ts ;;
+    NODE_THEM="--import tsx" chay_ca '^(PB41-tai-lieu/|PB27-|PB29-|PB30-)' 32 test/openapi-tai-lieu.test.ts test/docs-tham-chieu.test.ts test/docs.test.ts ;;
   ban-mau)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb41g --chay-trong bash _acceptance/data-api-du-an-cho-inventory/rang/chay.sh ban-mau trong; fi
     cd data-api

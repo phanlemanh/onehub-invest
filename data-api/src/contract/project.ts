@@ -16,7 +16,7 @@ import type { KhoaHopDong } from "./property.js";
  */
 export const PROJECT_KEYS: readonly KhoaHopDong[] = [
   { key: "projectId", resource: "extension", type: "integer", why: "id nút dự án của kho — cùng khoá với ?project= của /v1/properties" },
-  { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "tên dự án (ADR-0013 §2)" },
+  { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "tên dự án" },
   { key: "slug", resource: "extension", type: "string", why: "slug của nút dự án, như trang dự án của cổng Invest" },
   { key: "alternateNames", resource: "extension", type: "string[]", why: "tên khác của dự án, gồm tên cũ sau khi đổi tên; mảng rỗng khi không có" },
   { key: "city", resource: "Building", ddField: "City", type: "string", lookup: "City", localValue: "tên phường/xã (ADR-0013 §4: địa chỉ VN chỉ còn phường/xã + tỉnh)", why: "phường của dự án: phường hồ sơ khai, không thì nút nằm trong đúng một phường" },
@@ -29,11 +29,11 @@ export const PROJECT_KEYS: readonly KhoaHopDong[] = [
   { key: "projectScale", resource: "extension", type: "string", why: "quy mô dự án công bố (chữ tự do)" },
   { key: "developmentStatus", resource: "Building", ddField: "DevelopmentStatus", type: "string", lookup: "DevelopmentStatus", localValue: "chữ tự do của nguồn, chưa đổi sang lookup DD", why: "tình trạng xây dựng của dự án" },
   { key: "salesStatus", resource: "extension", type: "string", why: "tình trạng mở bán (vd OnSale) — DD không có trạng thái bán của dự án" },
-  { key: "catalogTier", resource: "extension", type: "string", why: "bậc danh mục của dự án: xac_minh · mot_loi_khai (ADR-0016)" },
+  { key: "catalogTier", resource: "extension", type: "string", why: "bậc danh mục của dự án: xac_minh (đã xác minh) · mot_loi_khai (mới có một lời khai)" },
   { key: "status", resource: "extension", type: "string", why: "trạng thái của mã dự án: active · merged (đã gộp vào mergedInto) · retired (đã ngừng)" },
   { key: "mergedInto", resource: "extension", type: "integer", why: "projectId của dự án nhận khi status là merged; null ở các trạng thái khác" },
   { key: "modificationTimestamp", resource: "Building", ddField: "ModificationTimestamp", type: "string", why: "giờ dòng dự án đổi lần cuối (UTC, ISO 8601 có mili giây); không tính sáu trường giá và quỹ căn" },
-  { key: "builderPriceMinVnd", resource: "extension", type: "number", why: "giá chủ đầu tư thấp nhất (đồng) — công khai theo lời 08/11" },
+  { key: "builderPriceMinVnd", resource: "extension", type: "number", why: "giá chủ đầu tư thấp nhất (đồng)" },
   { key: "builderPriceMaxVnd", resource: "extension", type: "number", why: "giá chủ đầu tư cao nhất (đồng)" },
   { key: "builderPriceAsOf", resource: "extension", type: "string", why: "ngày của giá chủ đầu tư (YYYY-MM-DD)" },
   { key: "inventoryTotal", resource: "extension", type: "integer", why: "tổng số căn của quỹ căn chủ đầu tư" },
