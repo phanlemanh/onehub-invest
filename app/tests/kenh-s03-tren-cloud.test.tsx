@@ -25,7 +25,8 @@ type Payload = Record<string, unknown> & { pushedAt: string; health: Health; blo
 /** Khuôn dòng của nhật ký cổng thật; `phutTruoc` tính lùi từ `now`. */
 const nhip = (now: number, phutTruoc: number, up: boolean) =>
   `${new Date(now - phutTruoc * 60_000).toISOString()} heartbeat zalouser ${up ? "up accs=1/1" : "DOWN accs=a1 reason=session"}`
-const NOW = Date.now()
+/** Đặt lại ngay trước khi chụp bản tin: chạy cả bộ thì bước dựng lược đồ có lúc chờ khoá nhiều phút. */
+let NOW = Date.now()
 /** Giờ đứt viết trước: nhịp DOWN đầu của chuỗi. */
 const T0 = (phut: number) => new Date(NOW - phut * 60_000).toISOString()
 const chuoiDut = (phut: number) => {
@@ -33,7 +34,7 @@ const chuoiDut = (phut: number) => {
   for (let p = phut; p > 0; p -= 15) out.push(nhip(NOW, p, false))
   return out
 }
-const LOG = {
+const dungLog = () => ({
   dut45: chuoiDut(45),
   dut34h: chuoiDut(34 * 60),
   // chuỗi đứt đã qua, rồi nối lại; nhịp cuối 5 phút trước
@@ -44,7 +45,8 @@ const LOG = {
     `${T0(110)} alert drift allowlist lệch nhóm tham gia`,
     nhip(NOW, 5, true),
   ],
-} as const
+})
+let LOG = dungLog()
 type Ten = keyof typeof LOG
 const tin = {} as Record<Ten, Payload>
 
@@ -68,6 +70,8 @@ before(async () => {
     await admin.query(`CREATE TABLE "${S_CLOUD}".ops_audit (LIKE public.ops_audit INCLUDING ALL)`)
     for (const t of CLOUD_SYNCED) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
     await makeOpsSchema(admin, S_LOCAL)
+    NOW = Date.now()
+    LOG = dungLog()
     await Promise.all((Object.keys(LOG) as Ten[]).map(async (k) => { tin[k] = await push(LOG[k]) }))
   } catch (e) {
     setupErr = (e as Error).message
@@ -88,11 +92,12 @@ const ingest = async (payload: Payload) => {
 }
 const clear = () => admin.query(`DELETE FROM "${S_CLOUD}".ops_heartbeat`)
 const shift = (iso: string, min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString()
-/** Cả bản tin lùi `phut` (mốc đẩy + mọi khối); tuổi nhịp lúc đo giữ nguyên. */
+/** Cả bản tin lùi thành `phut` phút tuổi tính tới lúc gọi (mốc đẩy + mọi khối); tuổi nhịp lúc đo giữ nguyên. */
 function lui(p: Payload, phut: number): Payload {
   const q = structuredClone(p)
-  q.pushedAt = shift(q.pushedAt, -phut)
-  for (const b of Object.values(q.blocks)) b.measured_at = shift(b.measured_at, -phut)
+  const lech = (Date.now() - phut * 60_000 - Date.parse(q.pushedAt)) / 60_000
+  q.pushedAt = shift(q.pushedAt, lech)
+  for (const b of Object.values(q.blocks)) b.measured_at = shift(b.measured_at, lech)
   return q
 }
 const sua = (p: Payload, h: Health): Payload => {
