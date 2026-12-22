@@ -1,5 +1,5 @@
 {
- "feature_plain": "Tin mà máy đọc ra từ bài chỉ có ảnh ở lại máy thu trọn vẹn, kể cả ảnh của nó, đúng lời anh chốt 19/11.",
+ "feature_plain": "Tin mà máy đọc ra từ bài chỉ có ảnh ở lại máy thu trọn vẹn, kể cả ảnh của nó, đúng lời anh chốt 19/11. Bản này mang hộ ba dòng bảng vùng của BT5 và GT6 (tệp quyết định bộ test nào chạy), không đổi hành vi sản phẩm.",
  "will_do": [
   {
    "id": "AC-1",
