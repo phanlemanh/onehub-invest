@@ -30,6 +30,8 @@ const LOI_APP = [
   "collector/openclaw/handler.js",
   // app/tests/thuoc-tinh-nguon-s06.test.tsx (TS1) đọc bảng giá trị viết trước của hồ sơ (năm mã nội thất, chín mã pháp lý).
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
+  // app/tests/mot-can-nha-lech.test.tsx (DO4) dựng khối Một Căn Nhà từ dữ liệu viết trước của hồ sơ DO2.
+  "_acceptance/do-mot-can-nha/rang/fixture.mjs",
 ];
 
 const LOI_PIPELINE = [
