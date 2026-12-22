@@ -13,7 +13,7 @@ evals:
     executor: test
     cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E2
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh", "scripts/pipeline-that-chia.test.mjs"]
-    expected: "Docker giả ghi mọi lệnh: ba thợ thấy ba DATABASE_URL khác nhau, không URL nào là oneinvest hay oneinvest_may_thu; bốn kết cục xanh, đỏ, SIGTERM, SIGKILL mẹ đều có lệnh dropdb cho từng DB thợ phụ. DB thật mất hay chưa thì E9 đo. Chiều đỏ: bản sao bỏ phần theo dõi tiến trình mẹ → ghim «DB thợ phụ còn sau SIGKILL»."
+    expected: "Docker giả ghi mọi lệnh: ba thợ thấy ba DATABASE_URL khác nhau, không URL nào là oneinvest hay oneinvest_may_thu; bốn kết cục xanh, đỏ, SIGTERM, SIGKILL mẹ đều có lệnh dropdb cho từng DB thợ phụ và không còn tiến trình test (trước khi giết phải thấy). Dừng đúng lúc DB thợ 2 đang chép (SIGTERM mẹ, SIGTERM cả cây, SIGKILL mẹ): DB ấy từng có mặt trên cụm giả rồi mất. DB thật mất hay chưa thì E9 đo. Chiều đỏ: bản sao bỏ phần theo dõi tiến trình mẹ → ghim «DB thợ phụ còn sau SIGKILL»; bỏ lệnh giết nhóm → ghim «còn tiến trình test sau SIGKILL»; db-thu.sh không chờ phiên đang chép → ghim «DB thợ phụ còn sau SIGTERM lúc đang chép»."
   - id: E3
     criterion: AC-3
     executor: test
@@ -57,4 +57,4 @@ evals:
     cmd: bash _acceptance/pipeline-that-chia-phan/rang/chay.sh E9
     paths: ["pipeline/chay-that.mjs", "db/db-thu.sh"]
     chay_rieng: true
-    expected: "Trên container thật với danh sách ca giả đang giữ giao dịch pg_sleep: SIGTERM và SIGKILL mẹ khi thợ phụ đang chạy ca → sau 15 giây pg_database không còn DB nào của lượt và không còn tiến trình node --test của lượt; SIGKILL mẹ khi DB phụ đang dựng → như vậy sau 90 giây. Đối chứng: trước khi giết đếm được ít nhất hai DB của lượt. Chiều đỏ: bản sao bỏ phần theo dõi mẹ → ghim «DB thợ phụ còn sau SIGKILL», rồi tự dọn DB của chính nó."
+    expected: "Trên container thật với danh sách ca giả đang giữ giao dịch pg_sleep: SIGTERM và SIGKILL mẹ khi thợ phụ đang chạy ca → sau 15 giây pg_database không còn DB nào của lượt và không còn tiến trình node --test của lượt; SIGTERM và SIGKILL mẹ khi máy chủ đang chép DB phụ → như vậy sau 90 giây. Đối chứng: trước khi giết thấy tiến trình node --test của lượt, đếm được ít nhất hai DB của lượt, hoặc (lúc đang dựng) thấy phiên CREATE DATABASE của DB phụ. Chiều đỏ: bản sao bỏ phần theo dõi mẹ và lệnh giết nhóm → DB thợ phụ và tiến trình test còn sau SIGKILL, rồi tự dọn của chính nó."

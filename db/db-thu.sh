@@ -205,8 +205,23 @@ if [ "${2:-}" = "--chay" ]; then
   if [ -n "$con_gb" ] && [ "$con_gb" -lt 10 ]; then echo "db-thu: đĩa VM còn $con_gb GB, dưới 10 GB — không chép DB thử, lệnh không chạy"; exit 4; fi
   giu_mau_moi
   DB="${TEN}_$$"
-  xoa_db() { "${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$DB" >/dev/null 2>&1 || echo "db-thu: chưa xoá được $DB"; }
+  # Bị dừng giữa lúc chép: phiên CREATE DATABASE trên máy chủ vẫn chạy tới xong mà dropdb chưa thấy DB đó. Chờ phiên ấy hết (tối đa
+  # 80 giây) rồi mới xoá.
+  dang_chep() {
+    local n
+    n=$("${PSQL[@]}" -d postgres -c "SELECT /* db-thu-dang-chep */ count(*) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND state = 'active' AND query LIKE 'CREATE DATABASE $DB %'" 2>/dev/null || true)
+    [ -n "$n" ] && [ "$n" != 0 ]
+  }
+  xoa_db() {
+    local i
+    trap '' TERM INT  # bên gọi có thể gửi tín hiệu dừng lần nữa: bước dọn phải chạy trọn
+    for i in $(seq 1 80); do dang_chep || break; sleep 1; done
+    "${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$DB" >/dev/null 2>&1 || echo "db-thu: chưa xoá được $DB"
+  }
   trap xoa_db EXIT
+  # Có trap thì bash đợi createdb trả về rồi mới dừng; không có thì bash chết ngay và dropdb chạy trước khi DB có mặt.
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
   # Mẫu vừa được bên khác thay thì chép lại một lần.
   for lan in 1 2 3; do
     "${DX[@]}" createdb -U oneinvest -h localhost -T "$MAU" "$DB" && break
