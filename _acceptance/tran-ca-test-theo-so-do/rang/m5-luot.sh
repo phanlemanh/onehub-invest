@@ -22,7 +22,9 @@ phan() { local t0=$SECONDS ma=0; "$1" > "$T/$1.out" 2>&1 || ma=$?; { echo "ma $m
 ( while sleep 60; do echo "tai_phut $(date -u +%FT%TZ) $(tai)"; done > "$T/tai" ) & NHIP=$!
 P=(); for x in that ac2 kdm; do phan "$x" & P+=($!); done
 wait "${P[@]}"; kill "$NHIP" 2>/dev/null
-khoi() { echo "=== phần $1 ==="; cat "$T/$1.out"; echo "--- hết ---"; cat "$T/$1.ma"; }
+# Tên người bán ở dòng «broker:» của transform không vào bằng chứng (kho công khai).
+che() { sed -E 's/(broker: ).*( — [0-9]+ tin)/\1(che tên)\2/'; }
+khoi() { echo "=== phần $1 ==="; che < "$T/$1.out"; echo "--- hết ---"; cat "$T/$1.ma"; }
 { cat "$T/dau"; khoi that; khoi ac2; echo "=== tải ==="; cat "$T/tai"; echo "ket_thuc $(date -u +%FT%TZ)"; } > "$EV/m5-pipeline-that.txt"
 { cat "$T/dau"; khoi kdm; cat "$T/luot-con" 2>/dev/null; echo "ket_thuc $(date -u +%FT%TZ)"; } > "$EV/m5-kdm.txt"
 ! cat "$T"/*.ma | grep -q '^ma [1-9]'; KQ=$?
