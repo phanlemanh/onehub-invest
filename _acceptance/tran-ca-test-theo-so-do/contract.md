@@ -5,7 +5,7 @@ slug: tran-ca-test-theo-so-do
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-tran-ca-test-theo-so-do-design.md
@@ -58,3 +58,11 @@ Source input: lời giao của phiên giám sát 22/12 và `docs/plan/lo-trinh.j
 - Hai tệp thuộc `paths` của 38 và 29 hồ sơ đã ký trên `main`; các hồ sơ ấy đã gộp nên không chặn hàng này. Mười bảy hồ sơ đang ở nhánh chưa gộp: không hồ sơ nào khai hai tệp này.
 - AC-5 chạy trên M5 nên không chứng minh cảnh Mac mini bận; cảnh ấy chỉ được kiểm trên bản sao rút ngắn ở AC-3.
 - AC-1 và AC-2 đổi trần của phép đo đã ký nên cần Mạnh duyệt; tiền lệ là HT72 (22/12) và SLT-DC-10 (21/12).
+- Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Ghi chú cạnh giới hạn giờ vẫn nêu số đo cũ, thấp hơn nhiều so với lần chạy mới nhất, nên người đọc sẽ tưởng còn dư nhiều thời gian. Có chỗ thực tế chỉ còn dư khoảng một phút. — `pipeline/scripts/test-posts.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này ai đó sửa công cụ chạy kiểm hoặc danh sách ca bắt buộc, hệ thống không nhắc rằng bằng chứng của hai phép đo đã cũ. — `_acceptance/tran-ca-test-theo-so-do/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Số đo ghi cạnh giới hạn giờ của một ca thấp hơn hai lần so với lần chạy mới nhất, nên người đọc tưởng ca mới dùng khoảng 30% giới hạn trong khi thực tế là 72%. — `pipeline/scripts/test-posts.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Bằng chứng cũ có thể vẫn được coi là còn hiệu lực dù phần công cụ mà nó dựa vào đã đổi, ví dụ việc dọn tiến trình còn sót. — `_acceptance/tran-ca-test-theo-so-do/evals.yaml`
+- Ngoài-5 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép kiểm tự động không phát hiện được nếu số đo trong ghi chú bị gán nhầm sang ca khác. — `_acceptance/tran-ca-test-theo-so-do/rang/chung.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phần thử cảnh máy bận cho một trong hai nhóm ca chỉ giả lập thời gian chờ, nên không phát hiện được nếu bên trong ca có giới hạn khác cắt sớm hơn. — `_acceptance/tran-ca-test-theo-so-do/rang/e3.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép kiểm nói đã soát đủ năm ca nhưng thật ra chỉ soát số đo của bốn ca, ca thứ năm không có số đo ghi kèm. — `_acceptance/tran-ca-test-theo-so-do/rang/chung.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Một phần của phép kiểm thay đổi ngoài phạm vi chưa được chứng minh là sẽ báo đỏ khi có thay đổi thật. — `_acceptance/tran-ca-test-theo-so-do/rang/e4.mjs`
