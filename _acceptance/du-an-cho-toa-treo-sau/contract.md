@@ -5,7 +5,7 @@ slug: du-an-cho-toa-treo-sau
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-du-an-cho-toa-treo-sau-design.md
@@ -102,3 +102,13 @@ Quét tay theo khuôn morphological-scan, trục rút từ số đếm DB ở b�
   `/v1/properties` chỉ đổi khi data-api được triển khai (lời riêng của Mạnh). Thứ tự hai bước là Hỏi-3.
 - Mọi phép đo chạm DB chạy trên DB của riêng lượt trên M5, theo lượt giám sát xếp; không chạy trên Mac mini.
 - Đường nền hạ tầng chưa đo ở S1 vì cùng luật ấy.
+- Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng cổng và đối tác không thấy gì khác. Khi danh bạ của một trong hai dự án được sửa sau này, phép kiểm nghiệm thu có thể báo đỏ dù sản phẩm chạy đúng và làm đội phải dừng lại kiểm tra. — `pipeline/scripts/dem-so-du-an.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Hôm nay người dùng không bị ảnh hưởng. Về sau, một lần sửa cách xác định dự án của toà có thể không được kiểm lại đầy đủ, nên lỗi ở danh sách toà hay dự án dễ lọt tới đối tác. — `_acceptance/du-an-cho-toa-treo-sau/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này có nhóm có tên riêng nằm lồng trong một phân khu, đối tác sẽ nhận tên phân khu lớn thay vì tên nhóm gần toà. Hiện chưa có trường hợp nào như vậy. — `data-api/src/lib/du-an-gan-nhat.ts`
+- Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng. Người chấm đối chiếu hồ sơ với bài kiểm sẽ không tìm thấy đúng tên được nêu, và việc mất một vài bài kiểm có thể không bị phát hiện. — `_acceptance/du-an-cho-toa-treo-sau/evals.yaml`
+- Ngoài-5 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng không thấy gì. Khi đợt sau sửa dữ liệu toà đúng cách, bước kiểm tự động sẽ báo sai và chặn đợt đó cho tới khi được chỉnh. — `pipeline/scripts/dem-so-du-an.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng. Sau khi gộp, một thay đổi không liên quan về sau có thể bị bước kiểm này báo đỏ sai và phải chờ xử lý. — `_acceptance/du-an-cho-toa-treo-sau/rang/chay.sh`
+- Ngoài-7 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng không thấy gì. Trong tình huống hiếm khi công cụ so sánh bị lỗi, bước kiểm vẫn báo đạt dù chưa soát gì. — `_acceptance/du-an-cho-toa-treo-sau/rang/chay.sh`
+- Ngoài-8 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng trực tiếp. Nhưng nếu ai đó đổi giá trị mong đợi trong bài kiểm cũ, bước soát này có thể không phát hiện, nên mức bảo đảm thấp hơn lời hứa trong hồ sơ. — `_acceptance/du-an-cho-toa-treo-sau/rang/chay.sh`
+- Ngoài-9 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Chưa thấy lỗi nào với người dùng. Nếu lọc theo dự án trả thừa một toà ở dự án ngoài cùng, bài kiểm hiện tại sẽ không phát hiện. — `data-api/test/toa-treo-sau.test.ts`
+- Ngoài-10 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Chưa có lỗi nào trong tài liệu đối tác đọc được nêu ra. Nếu sau này câu chữ bị viết ngược ý, bài kiểm tự động sẽ không bắt được. — `data-api/test/docs-tham-chieu.test.ts`
