@@ -5,7 +5,7 @@ slug: ops-cloud-hien-s03
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-ops-cloud-hien-s03-design.md
@@ -109,3 +109,25 @@ Ngưỡng SỐNG của `opportunity.md`, từng vế:
 - Ngoài-22 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hồ sơ nói bài kiểm bắt được lỗi hiện giờ đứt cũ trên kênh đang nối, nhưng phép kiểm ở mức trang thực ra không bắt đúng lỗi đó. — `app/tests/kenh-s03-tren-cloud.test.tsx`
 - Ngoài-24 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Nếu hộp ghi chú «Phần còn lại của trang chưa có số» biến mất, bài kiểm vẫn báo đạt và người xem không còn biết phần nào chưa có số. — `app/tests/kenh-s03-tren-cloud.test.tsx`
 - Ngoài-25 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hiện trang đọc đúng nhật ký thật. Nếu bên ghi đổi cách viết, bài kiểm có thể vẫn báo đạt trong khi trang không còn thấy cảnh báo. — `app/tests/kenh-s03-tren-cloud.test.tsx`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: tên các phần «chưa đo được» trên khung «Cần chú ý» không nằm trong lượt soát từ ngữ tự động.
+  - Ngoài-2: ca thử bản tin 44 phút không bắt được lỗi tính tuổi tín hiệu theo giờ xem; ai sửa sai chỗ ấy thì trang có thể báo «Dò trễ» oan.
+  - Ngoài-3: ca thử chưa chứng minh được sẽ bắt lỗi ghi «đứt từ» cho kênh đang nối; còn một phép kiểm khác giữ điều này.
+  - Ngoài-4: ca thử chưa chứng minh được bản tin hỏng tín hiệu kênh thì trang không ghi «Mọi thứ ổn».
+  - Ngoài-5: ca thử không phát hiện khi trang kể thừa các phần chưa đo được.
+  - Ngoài-6: trường hợp chỉ một trong hai cảnh báo 24 giờ bật chưa có ca thử ở khung Ống S03.
+  - Ngoài-7: cùng lỗi với Ngoài-1.
+  - Ngoài-10: ca thử dùng dòng nhật ký tự viết; bên ghi đổi cách viết thì ca vẫn có thể đạt.
+  - Ngoài-12: «Dò trễ» và «Chưa kết luận được» chưa có trong bảng từ vựng, và định nghĩa «Tín hiệu sống» ở đó khác điều trang đang hiện.
+  - Ngoài-13: ca thử AC-3 từng có thể đỏ oan khi máy chạy chậm; đã sửa ở `cb120c636`.
+  - Ngoài-14: cùng lỗi với Ngoài-3.
+  - Ngoài-15: cùng gốc với Ngoài-2: bản tin lùi giờ trong ca thử không lùi giờ của tín hiệu, nên ảnh mẫu có giờ không khớp nhau.
+  - Ngoài-16: nguồn đang chạy mà chưa khai nhịp thu không bị tính là chưa đo, nên trang vẫn có thể ghi «Mọi thứ ổn».
+  - Ngoài-17: lần đọc số của ống S03 bị lỗi thì khung ống hiện 0 như số thật.
+  - Ngoài-18: cùng lỗi với Ngoài-2.
+  - Ngoài-19: cùng lỗi với Ngoài-4.
+  - Ngoài-20: cùng lỗi với Ngoài-5.
+  - Ngoài-21: cùng lỗi với Ngoài-6.
+  - Ngoài-22: cùng lỗi với Ngoài-3.
+  - Ngoài-24: hộp «Phần còn lại của trang chưa có số» biến mất thì ca thử vẫn đạt.
+  - Ngoài-25: cùng lỗi với Ngoài-10.
