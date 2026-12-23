@@ -305,4 +305,10 @@ Trả lời trên issue 822 cần lời của Mạnh. Khi trả lời, bỏ lờ
   - Trước khi áp: ba vật mới đều trống. Migration 180 áp không lỗi. Làm tươi: 706 dự án, 706 dòng đổi.
   - Lệnh kiểm sau: mọi số khớp cột E5; 0 mã đã chụp thiếu trong sổ, ở cả hai tệp.
   - Lượt chạy khô của sync (B3), 16:46: `registry_projects: 706`, đếm thô 0 tên nguồn, không gọi cloud.
-- B2, B3, B4: chưa.
+- **B2, 23/12 16:53 giờ VN, xong.** Lời Mạnh gõ ở phiên giữ việc: «Cho làm», trả lời câu «Cho tạo bảng sổ dự án trên cloud, chép sổ lên, và xoá bảng ấy nếu phải lùi?».
+  - Trước khi áp: cloud trả `null`, không lượt đồng bộ nào chạy. Hai tệp SQL áp không lỗi.
+  - Kiểm sau: `sync_swap` có đúng DELETE, INSERT, SELECT; `anon`, `authenticated` không đọc được; `--kiem-anon` in sạch.
+- **B3, 23/12 17:14 giờ VN, xong.** Lượt cloud-sync của launchd tự chép (run `20261223095742-a38995`), không chạy tay.
+  - Hai phía bằng nhau: 706 dòng, 706 active, 865 toà, 287.207 căn, giờ đổi `2026-12-23 09:43:09.392+00`; md5 nội dung 18 cột bằng nhau. Bộ soát tên nguồn của lượt đạt.
+  - Chưa phải lùi. API vẫn 0.2.0.
+- B4: chưa.
