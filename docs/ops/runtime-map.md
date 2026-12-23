@@ -435,6 +435,21 @@ lạnh, hạn giữ bản lùi): `docs/ops/db-volume.md`.
 - Trong 7 ngày giữ bản lùi: không chạy `docker compose` từ checkout/worktree còn compose cũ (project `db`) — nó có thể
   xoá bản lùi.
 
+## Kiểm đường lùi của một lượt áp DB (2026-12-23, `_acceptance/kiem-duong-lui-khong-bao-trung-oan/`, HT81)
+
+Chụp dấu vân tay trước khi áp, chụp lại sau khi lùi, rồi so. Khai đúng các bảng mà lượt áp chạm; script chỉ đọc.
+
+```bash
+mkdir -p ~/onehub-backups/db
+bash scripts/dau-van-tay-db.sh oneinvest units stacks field_assertions:bo=retracted_at,retract_reason > ~/onehub-backups/db/van-tay-truoc.txt
+bash scripts/dau-van-tay-db.sh oneinvest units stacks field_assertions:bo=retracted_at,retract_reason | diff ~/onehub-backups/db/van-tay-truoc.txt -
+```
+
+- `diff` không in gì là DB đã về chỗ cũ. In dòng `HONG …` là lượt chụp hỏng, không phải DB lệch: đọc lỗi ở stderr rồi chạy lại.
+- `:bo=cột,cột` bỏ các cột mà đường lùi được phép để khác. `--co-the-vang=<bảng>` cho bảng có thể chưa có; bảng khác mà vắng là hỏng.
+- Đừng chép hay chạy bốn bản `dau-van-tay.sh` cũ trong `_acceptance/`: khi một bảng dài quá 1 GiB chữ (nay là `field_assertions`), chúng in
+  dòng trống mà vẫn thoát 0, nên trước và sau so ra trùng dù DB đã khác. Bản lưu làm bằng script cũ không so được với script này.
+
 ## DB chỉ nghe nội bộ + tham số Postgres (2026-11-24, `_acceptance/db-chi-nghe-noi-bo-va-chinh-postgres/`, HT8)
 
 - **Chỉ nghe 127.0.0.1:5433.** `db/docker-compose.yml` khai `"127.0.0.1:5433:5432"`. Trước đó khai trần `"5433:5432"` và bộ
