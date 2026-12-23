@@ -249,3 +249,36 @@ test("GT6 lùi 176 rồi áp lại, bật tiếp: không nhân đôi dòng lịc
     assert.deepEqual(cap3(await lichSu(ids)), truoc);
   });
 });
+
+// ---- GT17 AC-4: dòng của trigger 059 không bị coi là dòng theo bài ----
+test("GT17-AC-4 dòng 059 trùng giá cũ, giá mới với một lần đổi: còn nguyên id và mọi cột qua bật, tắt", async () => {
+  await ca(async () => {
+    const ids = [(await bai("A", 1)).post_id, (await bai("B", 5)).post_id];
+    await nap(BAT);
+    const [tin] = await tinSong(ids);
+    // Giờ ghi là giờ nạp, không phải giờ đăng bài: đó là dấu duy nhất phân biệt với dòng theo bài mất khoá sau khi lùi 176.
+    const { id } = await mot(`INSERT INTO history_transactional (resource_record_key, field_name, previous_value, new_value, change_type, modification_timestamp)
+      VALUES ($1, 'ListPrice', $2, $3, 'price_change', now()) RETURNING id`, [tin.offer_id, S("A"), S("B")]);
+    const doc = async () => (await mot("SELECT to_jsonb(h) AS dong FROM history_transactional h WHERE id = $1", [id]))?.dong;
+    const goc = await doc();
+    for (const [ten, doiGia, coKhoa] of [["bật", "bat", 1], ["tắt", "tat", 0]]) {
+      await nap({ gom: "bat", doiGia });
+      assert.deepEqual(await doc(), goc, `lượt ${ten}: dòng 059 phải còn nguyên`);
+      assert.equal((await lichSu(ids)).filter((r) => r.khoa != null).length, coKhoa, `lượt ${ten}: số dòng có khoá bài`);
+    }
+  });
+});
+
+test("GT17-AC-4 tắt khi chưa từng có vết mà giá đổi thật: trigger 059 vẫn ghi đúng một dòng", async () => {
+  await ca(async () => {
+    const ids = [(await bai("A", 1)).post_id];
+    await nap({ gom: "bat", doiGia: "tat" });
+    // Dựng lệch: tin đang mang giá B (sửa im, không qua trigger), bài ghi giá A; lượt nạp tắt đưa về A là một lần đổi giá thật.
+    await c.query("SELECT set_config('onehub.gia_tu_bai', 'bat', true)");
+    await c.query("UPDATE sale_offer_records SET price_vnd = $1 WHERE offer_id = $2", [GIA.B[1], (await tinSong(ids))[0].offer_id]);
+    await c.query("SELECT set_config('onehub.gia_tu_bai', '', true)");
+    assert.equal((await lichSu(ids)).length, 0, "đối chứng: chưa có dòng nào trước lượt nạp");
+    await nap({ gom: "bat", doiGia: "tat" });
+    assert.deepEqual((await lichSu(ids)).map((r) => [r.khoa, r.previous_value, r.new_value]), [[null, S("B"), S("A")]]);
+  });
+});
