@@ -42,15 +42,19 @@ case "$CHE_DO" in
     cd data-api
     NODE_THEM="--import tsx" chay_ca '^PB42-chieu-that/' 5 test/toa-treo-sau-that.test.ts ;;
   hoi-quy)
-    if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb42d --chay bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hoi-quy trong; fi
     # Danh sách đóng (evals E10): mọi dòng đổi của năm tệp phải chạm luật gán dự án, không đổi giá trị kỳ vọng nào khác.
     GOC=$(git merge-base HEAD origin/main)
     LECH=$(git diff -U0 "$GOC" -- data-api/test/properties-ban-chieu.test.ts data-api/test/properties.test.ts data-api/test/projects.test.ts \
       data-api/test/dong-ba-route.test.ts pipeline/tests/so-du-an.itest.mjs | /usr/bin/grep -E '^[-+][^-+]' \
       | /usr/bin/grep -v -E 'parent_id|node_type|duAnCuaNut|SQL_DU_AN_GAN_NHAT' || true)
     [ -z "$LECH" ] || { printf '%s\n' "$LECH"; echo "chay.sh hoi-quy: dòng đổi ngoài danh sách đóng"; exit 1; }
-    chay_ca '.' 1 pipeline/tests/so-du-an.itest.mjs
+    # Tệp sổ cấy vùng của riêng nó nên cần DB trống dựng từ migration; bốn tệp route cần bản chép có dữ liệu.
+    bash db/db-thu.sh oneinvest_suite_pb42f --chay-trong bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hoi-quy-so
+    exec bash db/db-thu.sh oneinvest_suite_pb42d --chay bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hoi-quy-route ;;
+  hoi-quy-so)
+    chay_ca '^PB41-so-du-an-db/' 10 pipeline/tests/so-du-an.itest.mjs ;;
+  hoi-quy-route)
     cd data-api
-    NODE_THEM="--import tsx" chay_ca '.' 1 test/properties-ban-chieu.test.ts test/properties.test.ts test/projects.test.ts test/dong-ba-route.test.ts ;;
+    NODE_THEM="--import tsx" chay_ca '.' 45 test/properties-ban-chieu.test.ts test/properties.test.ts test/projects.test.ts test/dong-ba-route.test.ts ;;
   *) echo "chay.sh: chế độ lạ «$CHE_DO»"; exit 2 ;;
 esac
