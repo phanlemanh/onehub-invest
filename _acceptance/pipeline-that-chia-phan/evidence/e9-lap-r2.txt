@@ -1,0 +1,8 @@
+Lượt lặp thứ hai: 60 lần dừng cả cây lúc đang chép, M5 (khe phu), 2026-12-22T09:08Z tới 10:10Z, sha e8cead684.
+Băm git của hai tệp mã trùng lượt đầu (339b0f441): db/db-thu.sh e5670e86a, pipeline/chay-that.mjs d0e44f345.
+Theo cách e9.mjs chia: 40 lần cảnh cần DB phụ, 20 lần cảnh DB của chính lượt (cứ ba lần một).
+Tệp chi tiết từng lần nằm trong worktree chấm trên M5 và đã bị lượt chạy kế dọn mất trước khi chép về. Còn lại phần cuối nhật ký in về máy khởi:
+E9 lặp 58/60 · dang-dung · trễ 1200 ms (còn đang chép) · con-truoc: DB còn 0, tiến trình test còn không, dọn xong sau 2061 ms
+E9 lặp: 60/60 sạch · 60 lần tín hiệu tới lúc còn đang chép · dọn xong trung vị 2107 ms, lâu nhất 2271 ms (ân hạn của bộ chấm 10000)
+ket_thuc 2026-12-22T10:10:31Z ma 0
+ket-thuc 2026-12-22T10:10:34Z rc=0

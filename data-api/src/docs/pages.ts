@@ -97,6 +97,39 @@ export const KET_QUA_MAU = {
   meta: { total: 2, limit: 50 },
 };
 
+/** Kết quả mẫu của `GET /v1/projects` — đủ khoá, đúng thứ tự và kiểu của `PROJECT_KEYS` (test so với `/openapi.json`). */
+export const KET_QUA_MAU_DU_AN = {
+  data: [
+    {
+      projectId: 900001,
+      subdivisionName: "Dự án mẫu",
+      slug: "du-an-mau",
+      alternateNames: ["Khu mẫu Hoàn Kiếm"],
+      city: "Hoàn Kiếm",
+      stateOrProvince: "VN-HN",
+      buildingCount: 4,
+      subzoneCount: 2,
+      unitCount: 1200,
+      builderName: "Chủ đầu tư mẫu",
+      legalStatus: "Sở hữu lâu dài",
+      projectScale: null,
+      developmentStatus: null,
+      salesStatus: "OnSale",
+      catalogTier: "xac_minh",
+      status: "active",
+      mergedInto: null,
+      modificationTimestamp: "2026-12-01T00:00:00.000Z",
+      builderPriceMinVnd: null,
+      builderPriceMaxVnd: null,
+      builderPriceAsOf: null,
+      inventoryTotal: null,
+      inventoryAvailable: null,
+      inventoryAsOf: null,
+    },
+  ],
+  meta: { total: 1, limit: 50, offset: 0, asOf: "2026-12-01T00:00:00.000Z" },
+};
+
 export function trangBatDauNhanh(goc: string, version: string): string {
   const than = `<h1>Bắt đầu nhanh</h1>
 <p>Ba bước để gọi lời gọi đầu tiên.</p>
@@ -117,6 +150,19 @@ khoá. Khoá có tiền tố <code>vnre_live_</code> (khoá thật) hoặc <code
 <pre data-sample="first-call"><code>${thoat(JSON.stringify(KET_QUA_MAU, null, 2))}</code></pre>
 <p>Mỗi thị trường có <code>id</code> dùng làm tham số <code>market</code> cho các đường khác, ví dụ
 <code>/v1/listings?market=vn-hanoi</code>. Mọi đường, tham số và dạng kết quả nằm ở <a href="/docs/reference">Tra cứu API</a>.</p>
+
+<h2>Ví dụ: danh sách dự án</h2>
+<p>Lấy các dự án của một tỉnh (lớp L0), xếp theo tên:</p>
+<pre data-step="projects"><code>${lenh(`curl "${goc}/v1/projects?stateOrProvince=VN-HN&limit=50"`, `-H "Authorization: Bearer ${KHOA_MAU}"`)}</code></pre>
+<p>Kết quả có dạng (dữ liệu trong ví dụ là minh hoạ; trường chưa có dữ liệu trả <code>null</code>):</p>
+<pre data-sample="projects"><code>${thoat(JSON.stringify(KET_QUA_MAU_DU_AN, null, 2))}</code></pre>
+<ul>
+<li>Tìm theo tên, tên khác hay tên cũ: thêm <code>q</code>, không cần gõ dấu.</li>
+<li>Lấy trang sau: tăng <code>offset</code> thêm <code>limit</code> tới khi đủ <code>meta.total</code>; <code>limit</code> tối đa 100.</li>
+<li>Lấy các toà của một dự án: <code>/v1/properties?project=&lt;projectId&gt;</code>.</li>
+<li>Giữ một bản sao: đọc trọn danh sách một lần, không lọc, lưu <code>meta.asOf</code>; lần sau gọi với <code>updatedSince</code> bằng giá trị đã
+lưu để chỉ nhận dự án có thay đổi.</li>
+</ul>
 
 <h2>Lỗi thường gặp</h2>
 <ul>
