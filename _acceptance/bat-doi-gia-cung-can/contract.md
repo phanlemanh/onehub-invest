@@ -140,6 +140,9 @@ Thẻ Cổng Bằng chứng có một mục riêng, lời thường: dừng tron
 `ho-so-ap.md`, viết trước Cổng Bằng chứng, có đủ năm thứ cho từng chặng: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Bản sao lưu phải có bảng phát biểu
 (dự án, số phòng ngủ), vì tắt công tắc không rút phát biểu sinh lúc bật; muốn lùi trọn thì trả bảng ấy rồi nạp lại. Thẻ Cổng Bằng chứng nói rõ chữ ký phủ cả hai công tắc.
 
+**Hồ sơ đã ký bị cũ vì hàng này:** chỉ GT6 (`doi-gia-cung-can`), đo 23/12 trên `main` 6b98a3884. GT5 (`khoa-gom-hai-tang`) và GT9 (`bai-anh-thanh-tin-s03`) đã cũ sẵn trên `main` vì tệp khác, và
+hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại cùng làn trước Cổng Bằng chứng.
+
 ## Out of scope
 
 - Sửa bộ đọc đọc nhầm diện tích thành 1 m²: hàng GT18 «rào diện tích đọc nhầm», chưa mở. Bản chép 20/12 có 5 tin S03 diện tích từ 1 đến 5 m², 2 tin đủ điều kiện hiện trên cổng.
