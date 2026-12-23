@@ -65,13 +65,13 @@ kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên 
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
   - Ngoài-1: ROADMAP còn ghi kho chạy kit 3.10.0 và luật không nâng giữa đợt; cập nhật sau lượt nâng thật.
   - Ngoài-2: trang lộ trình không cho thấy HT79 phải chờ HT72; HT72 đã vào `main` ngày 22/12.
-  - Ngoài-3: phép đo E6 chưa có ca riêng cho câu báo «thiếu thư mục» của lệnh kiểm.
+  - Ngoài-3: phép đo E6 chưa có ca riêng cho câu báo «thiếu thư mục» của lệnh kiểm. Hết từ 23/12: đã bỏ câu ấy, vì thiếu thư mục thì bộ dò chọn bản khác và lệnh kiểm đã đỏ.
   - Ngoài-4: đối chứng «máy chỉ có 3.10.0» của E5 chỉ phân biệt được hai trong ba bộ test; `design-floor-vung` xanh với cả hai bản.
   - Ngoài-5: một ca thử lùi của E6 không kiểm lượt nâng đứng ngay trước nó.
-  - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm, và lệnh lùi dừng ở `bộ dò chọn <gói> 3.11.0.tam-…`. Cách gỡ đã thử 23/12: dời thư mục ấy từ `~/.claude/plugins/cache/delivery-loop/<gói>/` sang `~/.claude/sao-luu-ht79/`, rồi chạy lại `lui`.
+  - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm và lệnh lùi dừng. Hết từ 23/12: `lui` và `nang` tự dời thư mục ấy sang `~/.claude/sao-luu-ht79/`; có ca E6.
 - Known limits — Mạnh nhận khi duyệt sửa công cụ 2026-12-23:
   - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
   - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
   - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.
 - Known limits — thêm khi Mạnh đồng ý sửa AC-6 và chấm thêm một vòng, 2026-12-23, chờ Mạnh nhận khi ký lại:
-  - AC-6: lệnh lùi không tự giữ được máy ở 3.10.0 khi còn worktree ghim v3.11.0, mà `main` đang ghim v3.11.0. Lùi hẳn cần một PR đổi ghim (Mạnh ký) rồi mọi worktree lấy `main`, theo phần B mục lùi của `docs/plan/nang-kit-3-11-0.md`; trước lúc ấy mọi lệnh kit gọi bằng đường `/3.10.0/` viết đủ.
+  - AC-6: lệnh lùi không tự giữ được máy ở 3.10.0 khi còn nơi chưa ghim v3.10.0: các worktree lấy `main` (đang ghim v3.11.0), và trên Mac mini hai kho không ghim bản là `delivery-loop` và `zalo-lookup`. Lùi hẳn cần một PR đổi ghim (Mạnh ký), mọi worktree lấy `main`, và ghim tạm ở kho khác, theo phần B mục lùi của `docs/plan/nang-kit-3-11-0.md`. Trước lúc ấy lệnh kit gọi bằng đường `/3.10.0/` viết đủ, lệnh nào nhận `--ag-root` thì kèm cờ ấy.

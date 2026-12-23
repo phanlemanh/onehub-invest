@@ -76,10 +76,22 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    cd ~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong && git fetch -q origin && git merge-base --is-ancestor $(gh pr view 837 --json mergeCommit -q .mergeCommit.oid) HEAD && bash scripts/pre-merge-check.sh . --base origin/main --slug nang-kit-3-11-0 | grep -E '^(OK|VIOLATION) '
    ```
 
+   **Lượt nâng lại sau 23/12:** bản vá là PR 848, ở worktree khác. Dùng lệnh này, cùng câu «đạt khi»:
+
+   ```bash
+   cd ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit && git fetch -q origin && bash scripts/pre-merge-check.sh . --base origin/main --slug nang-kit-3-11-0 | grep -E '^(OK|VIOLATION) '
+   ```
+
 4. **CI của PR HT79 xanh trọn, trên đúng đầu nhánh của P1.** Đạt khi lệnh in `CI xanh`:
 
    ```bash
    cd ~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong && test $(gh pr view 836 --json headRefOid -q .headRefOid) = $(git rev-parse HEAD) && gh pr checks 836 > /dev/null && echo 'CI xanh'
+   ```
+
+   **Lượt nâng lại sau 23/12**, cùng câu «đạt khi»:
+
+   ```bash
+   cd ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit && test $(gh pr view 848 --json headRefOid -q .headRefOid) = $(git rev-parse HEAD) && gh pr checks 848 > /dev/null && echo 'CI xanh'
    ```
 
 5. **Không hồ sơ nào của nhánh đang mở thành bằng chứng cũ.** Đạt khi lệnh in ít nhất một dòng, và mọi dòng đều kết bằng `không cũ`:
@@ -153,7 +165,13 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    git -C ~/dev/onehub-invest pull --ff-only origin main
    ```
 
-   **Lượt nâng lại sau 23/12:** PR 836 đã gộp, bỏ lệnh gộp ở trên và chỉ kéo `main`. Đạt khi lệnh sau in `công cụ đã có bản vá`; không in thì
+   **Lượt nâng lại sau 23/12:** PR 836 đã gộp. Thay lệnh gộp ở trên bằng lệnh gộp PR 848 dưới đây rồi kéo `main`; PR 848 đã gộp thì chỉ kéo `main`:
+
+   ```bash
+   cd ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit && gh pr merge 848 --merge --match-head-commit $(git rev-parse HEAD)
+   ```
+
+   Đạt khi lệnh sau in `công cụ đã có bản vá`; không in thì
    PR vá chưa vào checkout chính, chưa nâng:
 
    ```bash
@@ -187,9 +205,10 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py nang
    ```
 
-   - `DỪNG: … chạy lại lệnh này để làm nốt`: chạy lại đúng lệnh ấy. Gồm cả `… vẫn ở bản 3.10.0: phiên khác vừa đổi chợ hay sổ cài`.
+   - `DỪNG: … chạy lại lệnh này để làm nốt`: chạy lại đúng lệnh ấy. Gồm cả `… còn ở bản 3.10.0: phiên khác vừa đổi chợ hay sổ cài`.
    - `DỪNG: chưa đưa được chợ về 3.11.0`: xem mạng rồi chạy lại đúng lệnh ấy.
-   - `DỪNG: chợ đang ở …, không phải 3.11.0 — chưa cài gói nào`: máy ấy chưa đổi gì. Máy nào đã nâng thì lùi theo mục dưới, rồi mở lại pha.
+   - `DỪNG: chợ đang ở …, không phải 3.11.0 — lượt này chưa cài gói nào`: kho kit đã phát hành bản khác. Lượt trước đứt giữa chừng thì máy có thể đã
+     nâng dở, xem bằng `kit-may.py xem`. Máy nào đã có 3.11.0 thì lùi theo mục dưới, rồi mở lại pha.
    - `DỪNG: … ra bản …, không phải 3.11.0`: lùi theo mục dưới, trên cả hai máy.
    - `DỪNG: cập nhật chợ hỏng`: chưa cài gì; xem mạng rồi chạy lại đúng lệnh ấy.
    - `DỪNG: chưa đúng bản 3.11.0: … chỗ`: các dòng ngay trên nêu tối đa 12 chỗ. Chạy lại đúng lệnh ấy một lần; vẫn dừng thì lùi cả hai máy.
@@ -291,8 +310,8 @@ Lùi khi bước 5 hay 6 hỏng mà chạy lại không gỡ được, khi một
 `~/.claude/sao-luu-ht79` thì cũng chưa bị nâng: `lui` dừng ở `không có bản sao lưu`, bỏ qua máy ấy. Bước 3 dừng vì `bản sao lưu lệch bộ đệm`
 thì thư mục ấy đã có, và `lui` vẫn chạy.
 
-Có hai phần. Phần A cho đợt chạy lại bằng 3.10.0 trong vài phút. Phần B làm sau, để 3.11.0 không về lại nữa: phiên mở ở worktree nào thì chợ
-của cả máy theo thẻ worktree ấy ghim, mà `main` đang ghim v3.11.0.
+Có hai phần. Phần A cho đợt chạy lại bằng 3.10.0 trong vài phút. Phần B làm sau, để 3.11.0 không về lại nữa. Lý do phải có phần B: phiên mở ở đâu
+thì chợ của cả máy theo ghim của nơi ấy, mà `main` đang ghim v3.11.0, và kho chưa ghim bản thì theo đầu nhánh của kho kit, cũng là 3.11.0.
 
 ### Phần A — chạy lại ngay bằng 3.10.0 (giám sát làm cả bốn bước)
 
@@ -324,13 +343,18 @@ của cả máy theo thẻ worktree ấy ghim, mà `main` đang ghim v3.11.0.
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py lui
    ```
 
-   Phiên đang mở nạp lại gói trong vài giây sau lệnh ấy. Chờ 10 giây rồi kiểm lại, dòng cuối vẫn phải như trên. Kiểm lại lần nữa sau bước 4:
+   Phiên đang mở nạp lại gói trong vài giây sau lệnh ấy. Chờ 10 giây rồi **kiểm cả hai máy**, dòng cuối của mỗi lệnh vẫn phải như trên:
 
    ```bash
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py kiem 3.10.0
    ```
 
-   Ra `bộ dò chọn <gói> 3.11.0` nghĩa là một phiên vừa mở ở worktree ghim v3.11.0 và đưa 3.11.0 về: chạy lại `lui`.
+   ```bash
+   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - kiem 3.10.0' < ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py
+   ```
+
+   Ra `bộ dò chọn <gói> 3.11.0` nghĩa là một phiên vừa mở ở nơi chưa ghim v3.10.0 và đưa 3.11.0 về: chạy lại `lui` ở máy ấy. `lui` dời thư mục gói,
+   nên chỉ chạy khi pha là `tam-dung` và khe trống; đã mở pha rồi thì làm lại từ bước 1.
 3. **Lõi của đợt về 3.10.0.** Đạt khi lệnh cuối in `3.10.0`:
 
    ```bash
@@ -345,10 +369,15 @@ của cả máy theo thẻ worktree ấy ghim, mà `main` đang ghim v3.11.0.
    jq -r .phien_ban ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/loi/PHIEN-BAN.json
    ```
 
-4. **Mở lại phiên các dãy**, thao tác tay như bước 7 của khoảng ngừng. Đạt khi dòng «Base directory for this skill» có `/3.10.0/`. Tới khi xong phần B,
-   nhắn mọi dãy hai điều: mọi lệnh kit gọi bằng đường `/3.10.0/` viết đủ, và không mở phiên mới ở worktree ghim v3.11.0 ngoài các phiên mở lại ở
-   bước này. Mở lại xong thì chạy lại lệnh kiểm của bước 2. Script khởi làn viết tay đã sửa sang 3.11.0 thì đổi số về 3.10.0. Đạt khi lệnh sau
-   không in tệp nào:
+4. **Mở lại phiên các dãy**, thao tác tay như bước 7 của khoảng ngừng, rồi làm theo thứ tự:
+   - Mở lại đủ các phiên. Phần lớn worktree còn ghim v3.11.0, nên việc mở phiên có thể đưa 3.11.0 về.
+   - Chạy lại hai lệnh kiểm của bước 2. Máy nào đỏ thì chạy lại `lui` ở máy ấy; pha vẫn đang `tam-dung`.
+   - Bảo từng phiên vừa mở gọi `/dispatch:status`. Đạt khi dòng «Base directory for this skill» có `/3.10.0/`. Phiên nào ra `/3.11.0/` thì mở lại phiên ấy
+     rồi kiểm lại.
+   - Nhắn mọi dãy ba điều, giữ tới khi xong phần B: lệnh kit gọi bằng đường `/3.10.0/` viết đủ; `s4-args.mjs` và `repin-lane.mjs` kèm thêm
+     `--ag-root ~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0`, vì thiếu cờ ấy thì chúng tự tìm bản cao nhất; không mở thêm phiên mới.
+
+   Script khởi làn viết tay đã sửa sang 3.11.0 thì đổi số về 3.10.0. Đạt khi lệnh sau không in tệp nào:
 
    ```bash
    grep -ls 'delivery-loop.*3\.11\.0\|/3\.11\.0/' ~/.local/share/onehub/cham/*/*.sh
@@ -370,28 +399,26 @@ của cả máy theo thẻ worktree ấy ghim, mà `main` đang ghim v3.11.0.
    jq -r '.extraKnownMarketplaces["delivery-loop"].source.ref' ~/dev/onehub-invest/.claude/settings.json
    ```
 
-2. **Mọi worktree lấy `main`.** Dãy nào giữ worktree nào thì dãy ấy lấy, bằng merge, lúc không có lượt chấm hay ghim đang chạy ở đó. Worktree không còn
-   phiên giữ thì giám sát quyết. Giám sát đếm trên cả hai máy; đạt khi cả hai lệnh không in tệp nào:
+2. **Mọi nơi trên hai máy ghim v3.10.0.** Ba việc, ba người làm:
+   - Worktree của kho này: dãy nào giữ thì dãy ấy lấy `main` bằng merge, lúc không có lượt chấm hay ghim đang chạy ở đó. Không còn phiên giữ thì giám sát quyết.
+   - Kho khác bật kit mà không ghim bản (23/12: `delivery-loop` và `zalo-lookup` trên Mac mini, `onehub-inventory` trên M5): giám sát hỏi Mạnh, vì ngoài kho
+     này. Mạnh đồng ý thì ghim tạm v3.10.0; không thì nhận giới hạn: mỗi lần mở phiên ở đó là phải làm lại bước 3 và 4.
+   - Giám sát đếm trên cả hai máy. Đạt khi không lệnh nào in tệp của kho này; tệp của kho khác còn lại đúng những kho Mạnh đã nhận giới hạn. Bốn thư mục
+     `worktrees*.noindex` trên M5 là cây của máy phụ, không mở phiên ở đó, nên lệnh đã bỏ ra:
 
    ```bash
-   grep -ls '"ref": *"v3.11.0"' ~/dev/onehub-invest/.claude/settings.json ~/dev/onehub-invest/.claude/worktrees/*/.claude/settings.json
+   find ~/dev -maxdepth 6 -name node_modules -prune -o -path '*/.claude/settings.json' -exec jq -r 'select(.extraKnownMarketplaces["delivery-loop"] and .extraKnownMarketplaces["delivery-loop"].source.ref != "v3.10.0") | input_filename' {} +
    ```
 
    ```bash
-   ssh -o BatchMode=yes m5 "bash -c 'grep -ls v3.11.0 ~/dev/onehub-invest/.claude/settings.json ~/dev/onehub-invest/.claude/worktrees/*/.claude/settings.json'"
+   ssh -o BatchMode=yes m5 'find ~/dev -maxdepth 6 \( -name node_modules -o -name "worktrees*.noindex" \) -prune -o -path "*/.claude/settings.json" -exec jq -r "select(.extraKnownMarketplaces[\"delivery-loop\"] and .extraKnownMarketplaces[\"delivery-loop\"].source.ref != \"v3.10.0\") | input_filename" {} +'
    ```
 
-3. **Dọn thư mục 3.11.0.** Giám sát chạy lại hai lệnh `lui` của bước 2 phần A, M5 rồi Mac mini, cùng câu «đạt khi».
-4. **Kiểm.** Giám sát mở một phiên mới ở một worktree vừa lấy `main`, chờ 10 giây, rồi kiểm cả hai máy. Đạt khi dòng cuối của cả hai lệnh là
-   `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.10.0`. Khi ấy mới bỏ hai điều đã nhắn ở bước 4 phần A:
-
-   ```bash
-   python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py kiem 3.10.0
-   ```
-
-   ```bash
-   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - kiem 3.10.0' < ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py
-   ```
+3. **Dọn thư mục 3.11.0.** Giám sát làm lại bước 1 phần A (pha `tam-dung`, khe trống trên cả hai máy), rồi chạy lại hai lệnh `lui` của bước 2 phần A, M5
+   rồi Mac mini, cùng câu «đạt khi».
+4. **Kiểm.** Giám sát mở một phiên mới ở một worktree vừa lấy `main` trên mỗi máy có phiên, chờ 10 giây, rồi chạy lại hai lệnh kiểm của bước 2 phần A. Đạt khi
+   dòng cuối của cả hai là `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.10.0`. Khi ấy bỏ ba điều đã nhắn ở bước 4 phần A và mở lại pha bằng lệnh
+   cuối của bước ấy.
 
 Từ lúc lùi, `scripts/don-hex-tho.test.mjs`, `scripts/design-floor/*.test.mjs` và `check-lo-trinh.sh` không thấy gói 3.11.0; ai chấm các hồ sơ đó thì đặt
 `ACCEPTANCE_GATE_KIT` và `AG` trỏ `~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0`. Không đặt thì một ca của `don-hex-tho` tự bỏ mà không báo đỏ.
