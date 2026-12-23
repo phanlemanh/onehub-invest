@@ -5,7 +5,7 @@ slug: theo-doi-job-db-tu-len
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-theo-doi-job-db-tu-len-design.md
@@ -109,6 +109,6 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 - Gộp chính là áp: bộ đẩy chạy từ checkout chính. Hồ sơ áp đủ năm thứ viết trước Cổng Bằng chứng.
 - Đường nền hạ tầng chưa chạy: bộ test nền chạm DB máy thu nên cần khoá `s4`, giám sát chưa cấp khe cho bước này.
 - Đăng xuất rồi đăng nhập lại suy từ cách launchd dựng lại phiên, chưa thử trên máy thu.
-- Vùng cần: `scripts/lib/canh-bao/**`, `scripts/canh-bao-job.test.mjs`, `scripts/canh-bao-bang-job.test.mjs`, `docs/ops/canh-bao-day.md`, `pipeline/scripts/so-luot-chay.test.mjs` (thêm 23/12, chờ duyệt lại).
+- Vùng cần: `scripts/lib/canh-bao/**`, `scripts/canh-bao-job.test.mjs`, `scripts/canh-bao-bang-job.test.mjs`, `docs/ops/canh-bao-day.md`, `pipeline/scripts/so-luot-chay.test.mjs` (thêm 23/12, Mạnh duyệt lại cùng ngày).
 - Mở lại phạm vi 23/12 sau lần duyệt sáng cùng ngày: chỉ thêm AC-8 và phép đo của nó. AC-1 tới AC-7 giữ nguyên chữ.
 - Dưới mục tiêu cỡ: hàng nhỏ, không có hàng nào cùng tệp để gộp.
