@@ -10,14 +10,14 @@ const re = (s: string, f = "iu") => new RegExp(s, f);
 
 /** Số nhà: «12», «12A», «12bis», «458/3A», «10 - 12», «12/B5», «3,5m». Không ăn vào chữ đứng sau («12/ Ao Đôi» chỉ lấy «12»). */
 const MOT = String.raw`\d+(?:[.,]\d+)?(?:bis|[a-zđ]{1,2}\d*)?(?![\p{L}\d])`;
-const SO = String.raw`${MOT}(?:\s?[/\\_-]\s?(?:${MOT}|[a-zđ]\d+[a-zđ]?(?![\p{L}\d])|(?:x{2,3}|[a-zđ])(?![\p{L}\d])))*`;
-const SAU = String.raw`[\s'’"/\\.;:)_-]*`;
+const SO = String.raw`${MOT}(?:\s?[/\\_–—-]\s?(?:${MOT}|[a-zđ]\d+[a-zđ]?(?![\p{L}\d])|(?:x{2,3}|[a-zđ])(?![\p{L}\d])))*`;
+const SAU = String.raw`[\s'’"/\\.;:)_–—-]*`;
 /** Số đứng trước các chữ này là một phần của tên hay lời tả, không phải số nhà. */
 const KHONG_PHAI_SO_NHA = String.raw`(?!${SAU}(?:tháng|thang|nối dài|cũ|mới|mở rộng|tầng|lầu|mặt tiền)(?!\p{L}))`;
 const HAI_BA_TRUNG = /^2 bà trưng(?!\p{L})/iu;
 
 const NGAY = String.raw`(?:3\s?[/-]\s?2|8\s?[/-]\s?3|26\s?[/-]\s?3|30\s?[/-]\s?4|1\s?[/-]\s?5|19\s?[/-]\s?5|27\s?[/-]\s?7|2\s?[/-]\s?9|23\s?[/-]\s?9|22\s?[/-]\s?12)`;
-const TU_HANH_CHINH = String.raw`(?:phường|quận|huyện|xã(?!\s+đàn)|thị trấn|thị xã|tp(?!\p{L})|t\.p|thành phố|tỉnh(?!\s+lộ)|p\.?\s*\d|q\.?\s*\d|f\.?\s*\d|kp(?!\p{L})|khu phố|tổ\s+\d|ấp(?!\s+bắc)|thôn)`;
+const TU_HANH_CHINH = String.raw`(?:phường|quận|huyện|xã(?!\s+đàn)|thị trấn|thị xã|tp(?!\p{L})|t\.p|thành phố|tỉnh(?!\s+lộ)|p\.?\s*\d|q\.?\s*\d|f\.?\s*\d|kp(?!\p{L})|khu phố|tổ\s+\d|ấp(?!\p{L}|\s+bắc)|thôn(?!\p{L}))`;
 const HANH_CHINH = re(`^${TU_HANH_CHINH}`);
 /** Ngày là trọn phần tên của đoạn: đứng một mình hay sau «Đường», «Kênh»…, và sau nó không còn tên khác. */
 const LA_NGAY = re(String.raw`^(?:(?:đường|phố|đại lộ|đ\.|kênh|mùng|mồng|gần|khu)\s*)*${NGAY}(?=$|\s*[).;-]|\s+(?:nối dài|${TU_HANH_CHINH}))`);
@@ -49,13 +49,13 @@ const CO_CHU_CUM = /^(?:ngõ|ngách|hẻm|hẽm|kiệt)(?!\p{L})/iu;
 
 const CO_CHU_DUONG = /^(?:đường|phố|đại lộ|quốc lộ|tỉnh lộ|hương lộ|ngõ|ngách|hẻm|hẽm|kiệt)(?!\p{L})/iu;
 
-const gonCho = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s,.;:/\\_-]+|[\s,;:/\\_-]+$/g, "");
+const gonCho = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s,.;:/\\_–—-]+|[\s,;:/\\_–—-]+$/g, "");
 const DOI_CHU = /(\d[a-zđ]?)(?=(?:ngõ|ngách|hẻm|kiệt|đường|phố)(?!\p{L}))/giu;
 
 const giuTron = (t: string) => LA_NGAY.test(t) || HAI_BA_TRUNG.test(t);
 /** Bỏ số nhà, số lô đứng đầu một đoạn (giữa hai dấu phẩy). */
 function boDau(doan: string): string {
-  let t = doan;
+  let t = doan.replace(/^[\s–—-]+/, "");
   for (let truoc = ""; t !== truoc && !giuTron(t); ) {
     truoc = t;
     t = gonCho(t.replace(DAU_LO, "").replace(DAU_MA_CHEO, "").replace(DAU_SO, ""));

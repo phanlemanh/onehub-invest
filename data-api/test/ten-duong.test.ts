@@ -66,6 +66,9 @@ const NGO_THEM: Bang = [
   ["Đường 123 Cao Lỗ", "Đường Cao Lỗ"], ["Hẻm 45, Phường 5", null], ["45 Hẻm 12 Đường số 7", "Hẻm Đường số 7"],
 ];
 const BIEN: Bang = [
+  // «Thông» không phải «thôn»; gạch dài đứng đầu hay nối hai số nhà.
+  ["12 Thông Thiên Học", "Thông Thiên Học"], ["Hẻm 45 Thông Tây Hội", "Hẻm Thông Tây Hội"], ["45 thôn Đoài", null],
+  ["– 123 đường Trần Phú", "đường Trần Phú"], ["12 – 14 Lê Lợi", "Lê Lợi"],
   ["", null], ["   ", null], [",", null], ["Lê Lợi".normalize("NFD"), "Lê Lợi"], ["HẺM 45 ĐƯỜNG SỐ 7", "Hẻm ĐƯỜNG SỐ 7"],
   ["Hẻm 45 Đường số 7".normalize("NFD"), "Hẻm Đường số 7"], ["Số 12ngõ 45 Láng", "Ngõ Láng"], ["12-Định Công", "Định Công"],
   ["1/Võ Thị Sáu", "Võ Thị Sáu"], ["12/ Ao Đôi", "Ao Đôi"], ["Ngách 234-Ngọc Thụy", "Ngách Ngọc Thụy"], ["Ngách 12/34Đường Mỹ Đình", "Ngách Đường Mỹ Đình"],
@@ -123,7 +126,7 @@ test("PB43-AC-3 cụm ngõ", () => {
 });
 
 test("PB43 ca biên", () => {
-  assert.equal(soatBang(tenDuong, BIEN, "PB43 ca biên"), 13);
+  assert.equal(soatBang(tenDuong, BIEN, "PB43 ca biên"), 18);
   assert.equal(tenDuong(null), null);
   assert.equal(tenDuong(undefined), null);
   // Chạy lại trên chính đầu ra không đổi thêm gì. Trừ «Hẻm 30/4»: đứng một mình thì 30/4 là số hẻm, không phải ngày.

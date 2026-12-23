@@ -16,7 +16,7 @@ const TRUOC_KIET = new Set(["thường", "thuờng", "thương", "văn", "tuấn
 const NGAY = new Set(["3/2", "8/3", "26/3", "30/4", "1/5", "19/5", "27/7", "2/9", "23/9", "22/12"]);
 const CHI_DUONG = new Set(["đường", "phố", "lộ", "đại", "kênh", "mùng", "mồng", "gần", "khu", "đ"]);
 const SAU_SO = new Set(["tháng", "thang", "nối", "cũ", "mới", "mở", "tầng", "lầu", "mặt"]);
-const laHanhChinh = (s: string) => /^(phường|quận|huyện|xã (?!đàn)|thị trấn|thị xã|tp|t\.p|thành phố|tỉnh (?!lộ)|khu phố|kp|tổ \d|ấp (?!bắc)|thôn|p\.? ?\d|q\.? ?\d|f\.? ?\d)/.test(s);
+const laHanhChinh = (s: string) => /^(phường|quận|huyện|xã (?!đàn)|thị trấn|thị xã|tp|t\.p|thành phố|tỉnh (?!lộ)|khu phố|kp|tổ \d|ấp (?!bắc)|thôn(?!\p{L})|p\.? ?\d|q\.? ?\d|f\.? ?\d)/u.test(s);
 const tach = (v: string) => v.normalize("NFC").toLowerCase().split(/,(?!\d)|(?<!\d),/).map((x) => x.trim().replace(/\s+/g, " ")).filter(Boolean);
 const coSo = (w: string | undefined) => w !== undefined && /^\d/.test(w);
 
@@ -66,7 +66,7 @@ const matChu = (vao: string, ra: string) => {
 };
 /** Ô thành null chỉ khi không có tên đường: bỏ số, chữ cụm, phường quận trở đi thì không còn từ nào. */
 const nullDung = (vao: string) => {
-  const ds = tach(vao), i = ds.findIndex((d) => laHanhChinh(d.replace(/^[^\p{L}]+(?=\p{L})/u, "")));
+  const ds = tach(vao), i = ds.findIndex((d) => laHanhChinh(d.replace(/^(?:\S*\d\S*\s+|[^\p{L}]+(?=\p{L}))+/u, "")));
   return tu((i < 0 ? ds : ds.slice(0, i)).join(" ").replace(/\d+[a-zđ]*/gu, "0 ")).every((x) => BO.has(x));
 };
 
