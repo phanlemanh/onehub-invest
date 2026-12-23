@@ -1,5 +1,7 @@
 schema_version: 1
 slug: so-nha-khong-ra-ngoai
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# E10 long_running 90: đo 23/12 trên M5 lúc bốn khe đều bận mất 64 phút (GS phán khai lệnh dài)
 evals:
   - id: E1
     criterion: AC-1
@@ -64,6 +66,7 @@ evals:
     criterion: AC-9
     executor: ui-check
     layer: ui-observed
+    cmd: config:executors.design.ui_check
     paths: ["app/src/lib/offers-public.ts", "app/src/lib/ten-duong.ts", "app/src/components/listing/**"]
     steps:
       - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
@@ -79,6 +82,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: config:executors.test.dapi_tvt_all
+    long_running: 90
     expected: "exit 0; typecheck và mọi tệp test/*.test.ts của data-api xanh trên DB thử, không SKIP"
     paths: ["data-api/src/**", "data-api/test/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
