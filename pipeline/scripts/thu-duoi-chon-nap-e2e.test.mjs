@@ -129,6 +129,8 @@ test("2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thư
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (d) => (await import("node:fs/promises")).readFile(d, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    mkdirSync(join(root, "scripts", "lib"), { recursive: true }); // ZC36: wrapper nạp scripts/lib/job-step.sh (dòng ghim giờ từng bước)
+    writeFileSync(join(root, "scripts", "lib", "job-step.sh"), await doc(join(WORKTREE, "scripts", "lib", "job-step.sh")));
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
@@ -180,6 +182,8 @@ test("snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (duong) => (await import("node:fs/promises")).readFile(duong, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    mkdirSync(join(root, "scripts", "lib"), { recursive: true }); // ZC36: wrapper nạp scripts/lib/job-step.sh (dòng ghim giờ từng bước)
+    writeFileSync(join(root, "scripts", "lib", "job-step.sh"), await doc(join(WORKTREE, "scripts", "lib", "job-step.sh")));
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
@@ -257,6 +261,8 @@ test("ZC27 một vòng thật sự tới bước chọn-nạp: wrapper gọi b�
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (duong) => (await import("node:fs/promises")).readFile(duong, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    mkdirSync(join(root, "scripts", "lib"), { recursive: true }); // ZC36: wrapper nạp scripts/lib/job-step.sh (dòng ghim giờ từng bước)
+    writeFileSync(join(root, "scripts", "lib", "job-step.sh"), await doc(join(WORKTREE, "scripts", "lib", "job-step.sh")));
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));

@@ -37,6 +37,9 @@ function fixture(script) {
   mkdirSync(join(dest, ".."), { recursive: true });
   copyFileSync(join(REPO, script), dest);
   chmodSync(dest, 0o755);
+  // ZC36 (claudedp-2312-4): bốn tệp bọc đều nạp scripts/lib/job-step.sh (in giờ từng bước) → chép bản thật (làn Claude)
+  mkdirSync(join(root, "scripts/lib"), { recursive: true });
+  copyFileSync(join(REPO, "scripts/lib/job-step.sh"), join(root, "scripts/lib/job-step.sh"));
   // chotot-daily cần thêm: collector giả (thoát 0 = collect xong), import giả,
   // transform/refresh/resolve giả (đếm lượt chạy), logs dir + state
   if (script.includes("chotot-daily")) {
@@ -47,9 +50,6 @@ function fixture(script) {
     }
     mkdirSync(join(root, "pipeline/logs"), { recursive: true });
     writeFileSync(join(root, "pipeline/logs/apify-daily.state"), "2026-01-01T000000\n");
-    // chép job-step.sh thật (làn Claude)
-    mkdirSync(join(root, "scripts/lib"), { recursive: true });
-    copyFileSync(join(REPO, "scripts/lib/job-step.sh"), join(root, "scripts/lib/job-step.sh"));
   }
   return { S, root, dest, runs: join(S, "runs.log"), cleanup: () => rmSync(S, { recursive: true, force: true }) };
 }
@@ -87,21 +87,22 @@ test("v2: vong-doi trả 2 (DB lỗi) → script THOÁT 1 rõ ràng với dòng 
 });
 
 test("v2: vong-doi trả 0 → script VƯỢT cổng sang bước kế (không chết ở thay thế lệnh)", () => {
-  // weekly-with-jitter: sleep ≤30' + exec weekly-collect — vá bản chép: sleep→echo,
-  // exec weekly-collect → echo marker. smoke/airdna: vá bước nặng thành echo.
+  // weekly-with-jitter: sleep ≤30' + một bước thu-tuan gọi weekly-collect (ZC36: qua job_step, trước đó là exec)
+  // — vá bản chép: sleep→echo, lời gọi weekly-collect → echo marker. smoke/airdna: vá bước nặng thành echo.
   const patches = {
     "pipeline/scripts/weekly-with-jitter.sh": (fx) => {
       const p = fx.dest;
       let t = readFileSync(p, "utf8");
       t = t.replace("sleep $((RANDOM % 1800))", 'echo "[vá-test] đã qua cổng, jitter"');
-      t = t.replace(/exec bash .*weekly-collect\.sh.*/, 'echo "[vá-test] tới weekly-collect"');
+      t = t.replace(/(exec bash |job_step collector thu-tuan bash ).*weekly-collect\.sh.*/, 'echo "[vá-test] tới weekly-collect"');
       writeFileSync(p, t);
     },
     "scripts/smoke-daily.sh": (fx) => {
       const p = fx.dest;
       let t = readFileSync(p, "utf8");
       t = t.replace(/LOG="\$\(mktemp -t smoke-daily\)"/, 'LOG=/dev/null');
-      t = t.replace(/if ! \(cd "\$ROOT\/collector".*?fi/s, 'echo "[vá-test] đã qua cổng, tới bước smoke"');
+      // ZC36: bước thu đứng sau job_step (trước đó là `(cd … && …)` viết ngay trong if)
+      t = t.replace(/if ! (\(cd "\$ROOT\/collector"|job_step smoke thu-br).*?fi/s, 'echo "[vá-test] đã qua cổng, tới bước smoke"');
       writeFileSync(p, t);
     },
     "scripts/chotot-daily.sh": (fx) => {

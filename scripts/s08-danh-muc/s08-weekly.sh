@@ -11,6 +11,12 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 
+# ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
+# scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã thoát
+# và chữ in ra không đổi. Tên tác vụ trong dòng ghim: s08-danh-muc; nhãn bước không mang tên nguồn thật.
+# Thiếu thư viện → dừng rõ, không thu «mò» mà không có sổ.
+. "$ROOT/scripts/lib/job-step.sh" || { echo "❌ thiếu scripts/lib/job-step.sh — dừng (fail-closed)" >&2; exit 1; }
+
 ENV_TANG_A="$HOME/.oneinvest/s08.env"
 if [ ! -f "$ENV_TANG_A" ]; then
   echo "❌ thiếu $ENV_TANG_A (tầng A — cấu hình local, xem collector/src/collectors/s08-danh-muc.ts)" >&2
@@ -26,7 +32,7 @@ if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S08 lỗi — dừng (fail-closed
 
 # Thu (đã qua cổng). Chạy theo lịch nên mở cửa sổ conduct; jitter tắt cho REST
 # API đăng nhập hợp lệ ~850 request/lượt (trùng conduct lượt tay 24/10 & 1/11).
-CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
+job_step s08-danh-muc thu env CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
   node "$ROOT"/collector/dist/cli.js collect --city vn --source s08-danh-muc || {
   echo "❌ bước thu S08 lỗi"; exit 1; }
 
@@ -34,6 +40,6 @@ CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
 # bỏ item catalog/detail theo s08RowOf).
 SNAP="$(ls -t "$ROOT"/collector/snapshots/vn 2>/dev/null | grep '^vn__s08-danh-muc__' | head -1)"
 if [ -z "$SNAP" ]; then echo "❌ không thấy snapshot s08-danh-muc sau thu"; exit 1; fi
-node "$ROOT"/pipeline/import-airbnb.mjs "$ROOT"/collector/snapshots/vn/"$SNAP" || {
+job_step s08-danh-muc nap node "$ROOT"/pipeline/import-airbnb.mjs "$ROOT"/collector/snapshots/vn/"$SNAP" || {
   echo "❌ bước nạp S08 lỗi"; exit 1; }
 echo "✅ S08 tuần: thu + nạp xong ($SNAP)"

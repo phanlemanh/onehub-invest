@@ -8,6 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { findSourceNames, sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
 
 const REPO = new URL("../", import.meta.url).pathname.replace(/\/$/, "");
 const LA_MAC = process.platform === "darwin";
@@ -24,6 +25,9 @@ function moiTruong() {
   mkdirSync(goc, { recursive: true });
   // ZC27: THU_DUOI_S06_TEST_WRAPPER = bản wrapper khác để chạy thay (probe đột biến của hồ sơ); vắng → bản trong cây
   writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), readFileSync(process.env.THU_DUOI_S06_TEST_WRAPPER || join(REPO, "scripts", "thu-duoi-s06.sh")));
+  // ZC36 (claudedp-2312-4): wrapper nạp scripts/lib/job-step.sh (dòng ghim giờ từng bước) → chép vào cây tạm
+  mkdirSync(join(root, "scripts", "lib"), { recursive: true });
+  writeFileSync(join(root, "scripts", "lib", "job-step.sh"), readFileSync(join(REPO, "scripts", "lib", "job-step.sh")));
 
   // SHIM node: dispatch theo chuỗi đặc trưng trong argv; mọi lời gọi ghi calls.log
   const log = join(home, "calls.log");
@@ -34,7 +38,7 @@ case "$argv" in
   *source_groups*)                 # truy vấn vùng (đặc trưng riêng — xếp trước, vì nó import vong-doi)
     echo "vung-query" >> "$log"
     echo "\${SHIM_CITIES-hanoi hcmc}"
-    exit 0 ;;
+    exit "\${SHIM_VUNG_RC:-0}" ;;          # ZC36: SHIM_VUNG_RC ≠ 0 → truy vấn vùng hỏng (mặc định 0 như trước)
   *vong-doi.mjs*)
     echo "vong-doi" >> "$log"
     echo "\${SHIM_VD_OUT:-}"
@@ -276,8 +280,8 @@ test("ZC30 ca phá: bỏ transform khỏi thoat_som → ca chính mất điều 
   const ban = readFileSync(join(REPO, "scripts", "thu-duoi-s06.sh"), "utf8");
   const khoi = [
     '  if [ "${DA_NAP:-0}" = "1" ]; then',
-    '    node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \\',
-    '      || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"',
+    '    buoc transform node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \\',
+      '      || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"',
     '  fi',
     '',
   ].join("\n");
@@ -657,3 +661,215 @@ for (const kieu of ["gnu", "bsd"]) {
     } finally { con.kill("SIGKILL"); dung(t); }
   });
 }
+
+// — ZC36 (claudedp-2312-4): in giờ từng bước bằng dòng ghim JOB STEP (scripts/lib/job-step.sh). Bộ thu chạy nền dưới hạn
+// chờ nên wrapper tự đo giây rồi gọi job_step_ghi. Dòng ghim ghi vào SỔ ĐỆM rồi in ra stderr (= log launchd) một lần ở
+// lối thoát, và CHỈ in khi nhịp CÓ VIỆC: có nạp, có bước hỏng, hoặc thoát ≠ 0. Nhịp không có việc in 0 dòng.
+const RE_GHIM = /^JOB STEP \[([^\]]+)\] bước (\S+) mã (\d+) giây (\d+) nhanh ([01]) luc (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/;
+const RE_GHIM_LOI = /^JOB FAIL \[([^\]]+)\] bước (\S+) mã (\d+)$/;
+const buocGhim = (kq) => kq.stderr.split("\n").map((d) => d.match(RE_GHIM)).filter(Boolean).map((m) => ({ job: m[1], buoc: m[2], ma: Number(m[3]) }));
+const dsGhim = (job, ...nhan) => nhan.map((buoc) => ({ job, buoc, ma: 0 }));
+const dayBuoc = (kq) => buocGhim(kq).map((b) => `${b.buoc}:${b.ma}`);
+const dongFail = (kq) => kq.stderr.split("\n").map((d) => d.match(RE_GHIM_LOI)).filter(Boolean).map((m) => `JOB FAIL [${m[1]}] bước ${m[2]} mã ${m[3]}`);
+const dongJob = (kq) => kq.stderr.split("\n").filter((d) => d.startsWith("JOB "));
+/** Mọi dòng «JOB » trong stderr phải là dòng ghim đúng khuôn của thư viện (không dòng lệch, không dòng cắt). */
+const kiemKhuon = (kq) => {
+  const lech = dongJob(kq).filter((d) => !RE_GHIM.test(d) && !RE_GHIM_LOI.test(d));
+  assert.deepEqual(lech, [], `dòng JOB lệch khuôn: ${JSON.stringify(lech)}`);
+};
+const KHONG_CO_VIEC = "không được in dòng JOB nào";
+
+test("ZC36 nhịp lành có nạp → sáu dòng ghim đúng thứ tự (cat-moc, doc-vung, thu, chon-nap, nap, transform) mã 0 ở stderr, thoát 0", () => {
+  const t = moiTruong();
+  const kq = chay(t);
+  assert.equal(kq.status, 0, kq.stderr);
+  assert.deepEqual(buocGhim(kq), dsGhim("thu-duoi-s06", "cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"));
+  assert.deepEqual(dongFail(kq), []);
+  kiemKhuon(kq);
+  assert.ok(!kq.stdout.includes("JOB "), "dòng ghim đi stderr; launchd ghi cả hai đầu ra vào cùng log");
+  assert.match(kq.stdout, /nạp snapshot đuôi .*hcmc__chotot-ads__20261125T060000/, "chữ in ra cũ không đổi");
+  assert.equal(existsSync(`${t.goc}.lock`), false, "vẫn dọn khoá");
+  dung(t);
+});
+
+test("ZC36 bộ thu thoát 3 → dòng thu mã 3 kèm JOB FAIL, in đủ ba bước đã chạy, thoát 3 như trước", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_COLLECT_RC: 3 });
+  assert.equal(kq.status, 3, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:3"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước thu mã 3"]);
+  kiemKhuon(kq);
+  assert.match(kq.stdout, /thu đuôi vùng hcmc thoát 3 — dừng vòng/, "dòng lỗi cũ vẫn in");
+  dung(t);
+});
+
+test("ZC36 nạp lỗi → dòng nap mã 2 kèm JOB FAIL, transform vẫn chạy và có dòng, thoát 1 như trước", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_IMPORT_RC: 2 });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:0", "chon-nap:0", "nap:2", "transform:0"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước nap mã 2"]);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 transform cuối lượt lỗi → dòng transform mã 3 kèm JOB FAIL, thoát 1 như trước", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_TRANSFORM_RC: 3 });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:0", "chon-nap:0", "nap:0", "transform:3"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước transform mã 3"]);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 đọc vùng từ DB lỗi → dòng doc-vung mã 1 kèm JOB FAIL, thoát 1, không tới bước thu", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_VUNG_RC: 1, SHIM_CITIES: "" });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:1"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước doc-vung mã 1"]);
+  assert.deepEqual(docLog(t), ["vong-doi", "moc-tran-200000", "vung-query"], "dừng trước bước thu");
+  assert.match(kq.stdout, /đọc vùng S06 từ DB fail/);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 chọn-nạp tra stg lỗi → dòng chon-nap mã 1 kèm JOB FAIL, thoát 1, không nạp", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_STG_LOI_VUNG: "hcmc" });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:0", "chon-nap:1"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước chon-nap mã 1"]);
+  assert.ok(!docLog(t).some((d) => d.startsWith("import")));
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 thoát sớm sau khi đã nạp (ZC30) → transform khi thoát sớm cũng có dòng ghim; in đủ các bước theo thứ tự thật, thoát 5", () => {
+  const t = moiTruong();
+  const kq = chay(t, { THU_DUOI_S06_VUNG: "hanoi hcmc", SHIM_COLLECT_LOI_VUNG: "hcmc", SHIM_COLLECT_RC: 5 });
+  assert.equal(kq.status, 5, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:0", "chon-nap:0", "nap:0", "thu:5", "transform:0"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước thu mã 5"]);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 quá hạn chờ bộ thu → dòng thu mã 7 kèm JOB FAIL, thoát 7, không tới chọn-nạp", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_COLLECT_TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "1" });
+  assert.equal(kq.status, 7, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:0", "thu:7"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước thu mã 7"]);
+  assert.match(kq.stdout, /quá hạn chờ bộ thu vùng hcmc sau 1 giây/);
+  assert.ok(!docLog(t).some((d) => d.startsWith("import")), "quá hạn thì không tới chọn-nạp");
+  kiemKhuon(kq);
+  dung(t);
+});
+
+test("ZC36 wrapper nhận SIGTERM giữa bước thu → thoát 1 như trước, in các bước đã chạy (cat-moc, doc-vung); bước thu bị ngắt không ghi dòng", async () => {
+  const t = moiTruong();
+  let loi = "";
+  const w = spawn("bash", [join(t.root, "scripts", "thu-duoi-s06.sh")], {
+    env: { ...t.env, SHIM_COLLECT_TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "60" }, stdio: ["ignore", "ignore", "pipe"],
+  });
+  w.stderr.on("data", (x) => { loi += x; });
+  const tep = `${t.log}.collect-pid`;
+  let pidCon = 0;
+  try {
+    for (let i = 0; i < 100 && !existsSync(tep); i++) await new Promise((r) => setTimeout(r, 100));
+    pidCon = Number(readFileSync(tep, "utf8").trim());
+    const dong = new Promise((r) => w.on("close", (code, sig) => r({ code, sig }))); // close: đã nhận hết stderr
+    w.kill("SIGTERM");
+    const kq = await Promise.race([dong, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+    assert.ok(kq, "wrapper phải thoát sau TERM trong 15 giây");
+    assert.equal(kq.code, 1, `thoát 1 như trước, được ${kq.code}/${kq.signal}`);
+    const kem = { stderr: loi };
+    assert.deepEqual(dayBuoc(kem), ["cat-moc:0", "doc-vung:0"], "thoát ≠ 0 → in đủ các bước đã chạy");
+    assert.deepEqual(dongFail(kem), []);
+    kiemKhuon(kem);
+  } finally { if (pidCon && songKhong(pidCon)) process.kill(pidCon, "SIGKILL"); if (w.exitCode === null) w.kill("SIGKILL"); dung(t); }
+});
+
+test("ZC36 nhịp KHÔNG có việc → thoát 0, không in dòng JOB nào dù các bước trước đó đã chạy", async () => {
+  // [tên nhịp, env của ca] — hai nhịp ghi dấu trước khi chạy (xem dưới)
+  const nhip = [
+    ["cổng vòng đời đóng", { SHIM_VD_RC: 3 }, ["vong-doi"]],
+    ["đang nghỉ sau bị chặn", "nghi", []],
+    ["dừng hẳn", "dung-han", []],
+    ["nhường lượt quét đủ", { PGREP_GIA_QUET_DU: "1" }, []],
+    ["không vùng", { SHIM_CITIES: "" }, ["vong-doi", "moc-tran-200000", "vung-query"]],
+    ["thu 0, không có bản để nạp, transform 0", { SHIM_DA_NAP: "hcmc" }, null],
+  ];
+  for (const [ten, sua, loiGoi] of nhip) {
+    const t = moiTruong();
+    if (sua === "nghi") writeFileSync(join(t.goc, "bi-chan.json"), JSON.stringify({ hetLuc: new Date(Date.now() + 20 * 60_000).toISOString() }));
+    if (sua === "dung-han") writeFileSync(join(t.goc, "dung-han.json"), JSON.stringify({ lanTruoc: "x", lanHai: "y" }));
+    const kq = chay(t, typeof sua === "string" ? {} : sua);
+    assert.equal(kq.status, 0, `${ten}: thoát 0 — được ${kq.status} (${kq.stderr})`);
+    assert.deepEqual(dongJob(kq), [], `${ten}: ${KHONG_CO_VIEC}`);
+    const log = docLog(t);
+    if (loiGoi) assert.deepEqual(log, loiGoi, `${ten}: dãy lời gọi không đổi`);
+    else assert.ok(log.some((d) => d.startsWith("transform")) && log.some((d) => d.startsWith("collect")), `${ten}: các bước thu/chọn-nạp/transform ĐÃ chạy (log ${JSON.stringify(log)})`);
+    dung(t);
+  }
+  // khoá bận: lượt trước còn sống
+  const t = moiTruong();
+  const con = spawn("bash", ["-c", "sleep 30"]);
+  try {
+    mkdirSync(`${t.goc}.lock`);
+    writeFileSync(join(`${t.goc}.lock`, "pid"), String(con.pid));
+    await new Promise((r) => setTimeout(r, 200));
+    const kq = chay(t);
+    assert.equal(kq.status, 0, kq.stderr);
+    assert.deepEqual(dongJob(kq), [], `khoá bận: ${KHONG_CO_VIEC}`);
+  } finally { con.kill("SIGTERM"); dung(t); }
+});
+
+test("ZC36 lượt cũ còn sống quá ngưỡng → thoát 8, không in dòng JOB nào (chưa bước nào chạy)", async () => {
+  const t = moiTruong();
+  const con = spawn("bash", ["-c", "sleep 60"]);
+  try {
+    mkdirSync(`${t.goc}.lock`, { recursive: true });
+    writeFileSync(join(`${t.goc}.lock`, "pid"), String(con.pid));
+    const cu = new Date(Date.now() - 11 * 60_000);
+    utimesSync(join(`${t.goc}.lock`, "pid"), cu, cu);
+    await new Promise((r) => setTimeout(r, 200));
+    const kq = chay(t);
+    assert.equal(kq.status, 8, kq.stderr);
+    assert.deepEqual(dongJob(kq), [], KHONG_CO_VIEC);
+  } finally { con.kill("SIGKILL"); dung(t); }
+});
+
+test("ZC36 cổng vòng đời lỗi (RC 1) → thoát 1, không in dòng JOB nào (cổng vòng đời không ghim, như các tệp bọc khác)", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_VD_RC: 1 });
+  assert.equal(kq.status, 1);
+  assert.deepEqual(dongJob(kq), []);
+  dung(t);
+});
+
+test("ZC36 thiếu thư viện job-step.sh → thoát 1, không lời gọi node, không lấy khoá, không dòng JOB", () => {
+  const t = moiTruong();
+  rmSync(join(t.root, "scripts", "lib", "job-step.sh"));
+  const kq = chay(t);
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.match(kq.stderr, /thiếu scripts\/lib\/job-step\.sh/);
+  assert.deepEqual(docLog(t), []);
+  assert.deepEqual(dongJob(kq), []);
+  assert.equal(existsSync(`${t.goc}.lock`), false, "dừng trước khi lấy khoá");
+  dung(t);
+});
+
+test("ZC36 tên tác vụ và nhãn bước không mang tên nguồn thật", () => {
+  // nhãn lấy từ chính các lời gọi trong tệp bọc; danh sách tên thật đọc từ db/migrations qua scripts/lib/tier-a-source-names.mjs
+  const danhSach = sourceRegistrySeeds();
+  assert.ok(findSourceNames(`${danhSach[1].realName}-x`, danhSach).length > 0, "tự kiểm: bộ tìm phải nhận diện được tên thật");
+  const ban = readFileSync(join(REPO, "scripts", "thu-duoi-s06.sh"), "utf8");
+  const nhan = [...ban.matchAll(/(?:buoc_ghi|buoc) (\S+) /g)].map((m) => m[1]).filter((x) => !x.startsWith('"'));
+  assert.ok(nhan.includes("cat-moc") && nhan.includes("thu"), `regex phải bắt được nhãn thật (bắt được ${JSON.stringify(nhan)})`);
+  const tacVu = ban.match(/^TAC_VU=(\S+)/m)?.[1];
+  assert.ok(tacVu, "tệp bọc phải khai TAC_VU (tên tác vụ trong dòng ghim)");
+  for (const x of [...nhan, tacVu]) assert.deepEqual(findSourceNames(x, danhSach), [], `«${x}» phải gọi nguồn bằng mã, không bằng tên thật`);
+});

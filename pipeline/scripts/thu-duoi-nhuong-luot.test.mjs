@@ -33,6 +33,9 @@ test("tiến trình thật khớp scripts/chotot-daily.sh + pgrep thật → nh�
     mkdirSync(join(root, "scripts"), { recursive: true });
     mkdirSync(join(root, "pipeline"), { recursive: true });
     copyFileSync(WRAPPER, join(root, "scripts", "thu-duoi-s06.sh"));
+    // ZC36 (claudedp-2312-4): wrapper nạp scripts/lib/job-step.sh (dòng ghim giờ từng bước) → chép bản thật
+    mkdirSync(join(root, "scripts", "lib"), { recursive: true });
+    copyFileSync(join(WORKTREE, "scripts", "lib", "job-step.sh"), join(root, "scripts", "lib", "job-step.sh"));
     const bin = join(T, "bin"); mkdirSync(bin);
     const log = join(T, "node-calls.log");
     writeFileSync(join(bin, "node"), `#!/bin/sh\necho "$*" >> "${log}"\nexit 3\n`, { mode: 0o755 });

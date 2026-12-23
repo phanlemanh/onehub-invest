@@ -7,6 +7,13 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
+# scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Tệp có set -e nên gọi kiểu
+# `job_step … || exit $?`: gọi trần thì lệnh hỏng làm cả lượt chết TRƯỚC khi in dòng ghim. Thứ tự bước, điều kiện
+# dừng, mã thoát và chữ in ra không đổi. Tên tác vụ trong dòng ghim: s02-ngay (không tên nguồn thật).
+# Thiếu thư viện → dừng rõ, không thu «mò» mà không có sổ.
+. "$ROOT/scripts/lib/job-step.sh" || { echo "❌ thiếu scripts/lib/job-step.sh — dừng (fail-closed)" >&2; exit 1; }
+
 # 2610-13 (TV2b): cổng vòng đời S02 — DUY NHẤT qua pipeline/lib/vong-doi.mjs.
 # Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; lỗi (exit 2) → dừng.
 VD_RC=0
@@ -17,22 +24,23 @@ if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S02 lỗi — dừng (fail-closed
 cd "$ROOT/collector"
 
 # dist có thể mất sau git clean — build nếu thiếu
-[ -f dist/cli.js ] || npm run build
+[ -f dist/cli.js ] || job_step s02-ngay dung npm run build || exit $?
 
-SLICE="$(node "$ROOT/pipeline/airdna-rotate.mjs")"
+SLICE="$(job_step s02-ngay chon-vung node "$ROOT/pipeline/airdna-rotate.mjs")" || exit $?
 if [ -z "$SLICE" ]; then
   echo "$(date -Iseconds) rotation: không còn market nào cần thu"
   exit 0
 fi
 echo "$(date -Iseconds) rotation slice: $SLICE"
 
-AIRDNA_MARKETS="$SLICE" node dist/cli.js collect --city vn --source airdna-research
+job_step s02-ngay thu env AIRDNA_MARKETS="$SLICE" node dist/cli.js collect --city vn --source airdna-research \
+  || exit $?
 
 SNAP="$(ls -td snapshots/vn/vn__airdna-research__* 2>/dev/null | head -1)"
 if [ -n "$SNAP" ]; then
   echo "$(date -Iseconds) transform $SNAP"
-  node "$ROOT/pipeline/transform-airdna.mjs" "$ROOT/collector/$SNAP"
-  node "$ROOT/pipeline/dq-truthful-coverage.mjs"
+  job_step s02-ngay transform node "$ROOT/pipeline/transform-airdna.mjs" "$ROOT/collector/$SNAP" || exit $?
+  job_step s02-ngay do-phu node "$ROOT/pipeline/dq-truthful-coverage.mjs" || exit $?
 else
   echo "$(date -Iseconds) không thấy snapshot mới (ngoài activity window?)" >&2
 fi
