@@ -184,5 +184,5 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 - Điều kiện bật của hợp đồng GT5 («PL20 chấm AC-8 và GT8 đã gộp») đã đạt trên `main`: PL20 AC-8 đạt ở báo cáo Mạnh ký 24/11, GT8 Mạnh ký 02/12.
 - Đứng trên GT6: chỉ mở PR sau khi PR 842 vào `main`. Cùng sửa `pipeline/transform-zalo.mjs`.
 - Test chạm DB và lệnh trên bản chép chỉ chạy trên M5 hoặc dưới khoá s4. Kho công khai: ca thử không chứa chữ bài, tên, SĐT thật.
-- Bộ test pipeline chạy trọn trên M5 ngày 23/12, DB riêng của lượt: nửa a 953 đạt, 21 bỏ qua, 1 đỏ (`cong-tac-gom-tin.test.mjs` chưa xếp vào `test-nua.json`, nay đã xếp, ca ấy đạt khi chạy lại); nửa b 1.203 đạt, 2 bỏ qua, 0 đỏ.
+- Bộ test pipeline chạy trọn trên M5 ngày 23/12 tại c92058bcf (mã có AC-10), DB riêng của lượt: nửa a 1.017 đạt, 21 bỏ qua, 0 đỏ; nửa b 1.239 đạt, 2 bỏ qua, 0 đỏ.
   Ngoài `npm test`, ba ca đỏ sẵn trên `main` và không đụng tới tệp của hàng này: hai ca AC-3 ở `lib/thi-truong.test.mjs`, một ca RTLD-AC-7 ở `lib/thu-lai-deadlock.test.mjs`.
