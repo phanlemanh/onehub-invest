@@ -264,6 +264,33 @@ canonical:
         tên phân khu, cụm «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, cùng luật với building_name_post (PL37, migration 159).
         Khác subzone_node_id (nút Danh bạ đã gắn): cột này là chữ nguyên văn chưa đối chiếu.
       checked_on: "2026-12-02"
+    original_list_price:
+      dd: OriginalListPrice
+      note: "GT6 (migration 176): giá bài đầu của tin S03 khi công tắc gom-tin:doi-gia bật; VND bigint; chỉ máy thu (Hỏi-3)"
+      checked_on: "2026-12-18"
+    previous_list_price:
+      dd: PreviousListPrice
+      note: "GT6 (migration 176): giá ngay trước lần đổi giá gần nhất, vắng khi chưa đổi; tăng hay giảm = so price_vnd với cột này"
+      checked_on: "2026-12-18"
+    price_change_timestamp:
+      dd: PriceChangeTimestamp
+      note: "GT6 (migration 176): posted_at của bài mang lần đổi giá gần nhất (không phải giờ lượt nạp)"
+      checked_on: "2026-12-18"
+
+# --------------------------------------------------------------------------
+# LỊCH SỬ GIÁ, TRẠNG THÁI — bảng `history_transactional` (migration 059, PL19; cột khoá bài 176, GT6) theo resource
+# HistoryTransactional của RESO DD 2.1. Chỉ máy thu, KHÔNG sync cloud.
+# --------------------------------------------------------------------------
+history_transactional:
+  table: history_transactional
+  dd_resource: HistoryTransactional
+  dd_version: "2.1"
+  checked_on: "2026-12-18"
+  fields:
+    originating_system_history_key:
+      dd: OriginatingSystemHistoryKey
+      note: "GT6 (migration 176): post_id của bài mang giá mới — mỗi (tin, trường, bài) một dòng; dòng của trigger 059 để NULL"
+      checked_on: "2026-12-18"
 
 # --------------------------------------------------------------------------
 # LỚP MEDIA — bảng `media` (migration 053, NH1 media-canonical-reso): ảnh tin theo resource Media
