@@ -155,7 +155,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   for (const r of toa.rows) {
     const k = String(r.building_key);
     const buildingName = r.building_name == null ? null : String(r.building_name);
-    // Dự án / phân khu theo ADR-0013 §2 và L11: dự án gần toà nhất → SubdivisionName, phân khu hay cụm gần toà nhất → ComplexName.
+    // Dự án / phân khu theo ADR-0013 §2 và L11: dự án gần toà nhất → SubdivisionName, phân khu của dự án ấy (không phải cụm) → ComplexName.
     const g = duAnCua.get(k);
     const du_an = g?.du_an_id != null ? { id: Number(g.du_an_id), name: String(g.du_an_ten) } : null;
     const complexName = g?.complex_name != null ? String(g.complex_name) : null;

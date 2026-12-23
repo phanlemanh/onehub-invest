@@ -38,6 +38,7 @@ case "$CHE_DO" in
   chieu-that)
     exec bash db/db-thu.sh oneinvest_suite_pb42e --chay bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh chieu-that-trong ;;
   chieu-that-trong)
+    export PB42_DO_THAT=1 # tệp đo chỉ chạy khi có cờ này; thiếu cờ thì năm ca bị bỏ qua và số ca đạt là 0 → đỏ
     cd data-api
     NODE_THEM="--import tsx" chay_ca '^PB42-chieu-that/' 5 test/toa-treo-sau-that.test.ts ;;
   hoi-quy)

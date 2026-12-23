@@ -1,8 +1,8 @@
 /**
- * PB42 (du-an-cho-toa-treo-sau) AC-1, AC-2, AC-3, AC-4 — `/v1/properties` gán dự án gần toà nhất (L11) cho toà treo sâu, trên DB
- * «giống cloud» (bản chiếu + asset_nodes, như properties-ban-chieu.test.ts).
+ * PB42 (du-an-cho-toa-treo-sau) AC-1, AC-2, AC-3, AC-4, AC-6 — `/v1/properties` gán dự án gần toà nhất (L11) cho toà treo sâu, trên DB
+ * «giống cloud» (bản chiếu + asset_nodes, như properties-ban-chieu.test.ts); và khớp với sổ dự án của pipeline (`PB42-hai-duong/`).
  *
- * Chạy (M5, DB của riêng lượt): bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api
+ * Chạy (M5, DB của riêng lượt): bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api | hai-duong
  * Cây cấy (mỗi lượt một hạt):
  *   X (project) ── T_thang
  *    ├─ PK (subzone) ── T_pk
@@ -24,7 +24,8 @@ if (!tenDb.includes("_suite_")) throw new Error(`PB42 từ chối chạy: DATABA
 delete process.env.DATA_API_KEYS;
 process.env.NODE_ENV = "test";
 
-const { datKhoaThu, dungDbBanChieu } = await import("./ban-chieu-db.js");
+const { congBoSoDuAn, datKhoaThu, dungDbBanChieu } = await import("./ban-chieu-db.js");
+const { chayLuatCu } = await import("./luat-du-an-cu.js");
 datKhoaThu();
 const urlGoc = process.env.DATABASE_URL!;
 
@@ -77,8 +78,8 @@ await g.query(`INSERT INTO units (unit_key, building_key, floor, sub_id, catalog
 await g.end();
 
 // ── Bản chiếu, rồi mới import client ────────────────────────────────────────────────────────────────────────────────
-const { BANG_PROPERTIES } = await import("../src/contract/ban-chieu.js");
-const db = await dungDbBanChieu(BANG_PROPERTIES, urlGoc);
+const { BANG_PROJECTS, BANG_PROPERTIES } = await import("../src/contract/ban-chieu.js");
+const db = await dungDbBanChieu([...new Set<string>([...BANG_PROPERTIES, ...BANG_PROJECTS])], urlGoc);
 process.env.DATABASE_URL = db.url;
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
@@ -107,22 +108,22 @@ after(async () => {
   await db.don();
 });
 
-test("PB42-api/cum-upi: toà ở cụm có dự án tổ tiên, complexName là cụm", async () => {
-  assert.deepEqual(ba(await phanTu(TOA.cum)), { projectId: X, subdivisionName: TEN.x, complexName: TEN.cum },
-    "PB42-AC-1 toà ở cụm theo UPI phải mang dự án X và tên cụm");
+test("PB42-api/cum-upi: toà ở cụm có dự án tổ tiên, complexName là phân khu chứa cụm", async () => {
+  assert.deepEqual(ba(await phanTu(TOA.cum)), { projectId: X, subdivisionName: TEN.x, complexName: TEN.pk },
+    "PB42-AC-1 toà ở cụm theo UPI phải mang dự án X và tên phân khu, không phải tên cụm");
 });
 
 test("PB42-api/cum-project: toà ở cụm trong ?project=X mang cùng ba trường", async () => {
   const r = await goi(`/v1/properties?project=${X}&limit=100`);
   const d = (r.than.data as any[]).find((e) => e.buildingKey === TOA.cum);
   assert.ok(d, "PB42-AC-1 ?project=X không có toà ở cụm");
-  assert.deepEqual(ba(d), { projectId: X, subdivisionName: TEN.x, complexName: TEN.cum }, "PB42-AC-1 ba trường lệch theo ?project=");
+  assert.deepEqual(ba(d), { projectId: X, subdivisionName: TEN.x, complexName: TEN.pk }, "PB42-AC-1 ba trường lệch theo ?project=");
 });
 
 test("PB42-api/cum-can: căn của toà ở cụm mang cùng ba trường", async () => {
   const r = await goi(`/v1/properties/${encodeURIComponent(upi(TOA.cum))}/units/${CAN_CUM}`);
   assert.equal(r.status, 200, `PB42-AC-1 căn ${r.status} ${JSON.stringify(r.than)}`);
-  assert.deepEqual(ba(r.than.data), { projectId: X, subdivisionName: TEN.x, complexName: TEN.cum }, "PB42-AC-1 ba trường lệch theo căn");
+  assert.deepEqual(ba(r.than.data), { projectId: X, subdivisionName: TEN.x, complexName: TEN.pk }, "PB42-AC-1 ba trường lệch theo căn");
 });
 
 test("PB42-api/building: toà ở nút loại building có dự án cha, complexName rỗng", async () => {
@@ -163,8 +164,59 @@ test("PB42-api/bien-10-buoc: dự án ở đúng bước 10 còn nhận, bước
 });
 
 test("PB42-api/cay-hong: hết nút, vòng — projectId rỗng, 200, không treo", async () => {
-  for (const [ca, k, cum] of [["het", TOA.het, `PB42 Hết Nút ${HAT}`], ["vong", TOA.vong, `PB42 Vòng 1 ${HAT}`]] as const) {
-    assert.deepEqual(ba(await phanTu(k)), { projectId: null, subdivisionName: null, complexName: cum },
-      `PB42-AC-4 ca ${ca}: projectId phải rỗng, complexName là nút subzone gần nhất`);
+  for (const [ca, k] of [["het", TOA.het], ["vong", TOA.vong]] as const) {
+    assert.deepEqual(ba(await phanTu(k)), { projectId: null, subdivisionName: null, complexName: null },
+      `PB42-AC-4 ca ${ca}: không có dự án thì cả ba trường rỗng`);
   }
+});
+
+test("PB42-api/chieu-do: luật hai cấp làm mất dự án của toà ở cụm; lấy nút subzone gần nhất thì ra tên cụm", async () => {
+  assert.deepEqual(ba(await chayLuatCu(pool, "hai-cap", () => phanTu(TOA.cum))), { projectId: null, subdivisionName: null, complexName: null },
+    `PB42-AC-1 luật hai cấp mà toà ở cụm vẫn có dự án, chờ projectId null thay vì ${X}`);
+  assert.equal((await chayLuatCu(pool, "subzone-gan", () => phanTu(TOA.cum))).complexName, TEN.cum, "PB42-AC-1 luật subzone gần nhất phải ra tên cụm");
+  assert.equal((await phanTu(TOA.cum)).complexName, TEN.pk, "PB42 luật thật phải trở lại sau chiều đỏ");
+});
+
+// ── AC-6: hai đường một số ──────────────────────────────────────────────────────────────────────────────────────────────
+/** Dự án mà hàm thuần của sổ gán cho từng toà cấy, đọc nút thật từ DB. */
+async function duAnTheoSo(): Promise<Map<string, number | null>> {
+  const { duAnCuaNut } = await import(new URL("../../pipeline/lam-tuoi-so-du-an.mjs", import.meta.url).href);
+  const { rows } = await pool.query("SELECT id::int AS id, node_type, parent_id::int AS parent_id FROM asset_nodes");
+  const theoMa = new Map(rows.map((r) => [r.id, r]));
+  return new Map((Object.keys(TOA) as (keyof typeof TOA)[]).map((t) => [TOA[t], duAnCuaNut(NUT_TOA[t], theoMa)]));
+}
+/** Các toà mà hai đường gán khác nhau. */
+async function lechTungToa(): Promise<string[]> {
+  const lech: string[] = [];
+  for (const [k, cho] of await duAnTheoSo()) {
+    const co = (await phanTu(k)).projectId;
+    if (co !== cho) lech.push(k);
+  }
+  return lech.sort();
+}
+
+test("PB42-hai-duong/khop-tung-toa: dự án của từng toà ở route bằng dự án sổ gán; route theo luật hai cấp thì gọi tên toà lệch", async () => {
+  const so = await duAnTheoSo();
+  assert.deepEqual([...so.values()], [X, X, X, X, Y, Z, null, null, null], "PB42-AC-6 tiền đề: sáu toà có dự án, ba toà không");
+  assert.deepEqual(await lechTungToa(), [], "PB42-AC-6 hai đường gán khác dự án");
+  assert.deepEqual(await chayLuatCu(pool, "hai-cap", lechTungToa), [TOA.cum, TOA.bld, TOA.sau10].sort(), "PB42-AC-6 chiều đỏ phải gọi đúng ba toà treo sâu");
+});
+
+test("PB42-hai-duong/tong-so: building_count của sổ vừa làm tươi bằng số toà có projectId ở route", async () => {
+  await congBoSoDuAn(db.schema, urlGoc);
+  xoaBoNhoProperty();
+  const { rows } = await pool.query("SELECT project_node_id::int AS id, building_count, unit_count FROM registry_projects WHERE project_node_id = ANY($1) ORDER BY 1", [[X, Y, Z, W]]);
+  const theoSo = new Map(rows.map((r) => [r.id, r.building_count]));
+  const theoRoute = async () => {
+    const dem = new Map<number, number>();
+    for (const k of Object.values(TOA)) {
+      const id = (await phanTu(k)).projectId;
+      if (id !== null) dem.set(id, (dem.get(id) ?? 0) + 1);
+    }
+    return dem;
+  };
+  assert.deepEqual(theoSo, new Map([[X, 4], [Y, 1], [Z, 1]]), "PB42-AC-6 sổ đếm sai (W không có toà nên không vào sổ)");
+  assert.deepEqual(await theoRoute(), theoSo, "PB42-AC-6 sổ và route đếm khác nhau");
+  for (const [id, n] of theoSo) assert.equal((await toaCua(id)).length, n, `PB42-AC-6 ?project=${id} khác building_count`);
+  assert.equal(rows.find((r) => r.id === X).unit_count, 1, "PB42-AC-5 căn của toà ở cụm phải vào dự án X");
 });

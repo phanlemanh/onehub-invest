@@ -155,6 +155,16 @@ ${hang}
  */
 export const NHAT_KY: readonly { version: string; ngay: string; commit: string; thay_doi: string[] }[] = [
   {
+    version: "0.3.1",
+    ngay: "2026-12-23",
+    commit: "CHO_COMMIT",
+    thay_doi: [
+      "Toà nằm sâu trong dự án (trong một cụm của phân khu chẳng hạn) nay có <code>projectId</code> và <code>subdivisionName</code>: dự án gần toà nhất. Trước đó hai trường này là <code>null</code>.",
+      "<code>complexName</code> của toà trong cụm đổi từ tên cụm sang tên phân khu chứa cụm.",
+      "<code>buildingCount</code>, <code>unitCount</code> của dự án có các toà ấy tăng theo, và <code>/v1/properties?project=</code> trả đủ các toà ấy.",
+    ],
+  },
+  {
     version: "0.3.0",
     ngay: "2026-12-21",
     commit: "82bc3fff98a8121b696cef6c045c81859901309d",

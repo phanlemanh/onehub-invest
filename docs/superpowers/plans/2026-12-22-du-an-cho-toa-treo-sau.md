@@ -24,7 +24,7 @@ Chạy: `bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh api` trên M5 (DB 
 | B2. Test đối chiếu hai đường trên sáu hình dạng đường leo; chiều đỏ khi một bên dùng luật hai cấp | `data-api/test/toa-treo-sau.test.ts` (`^PB42-hai-duong/`) | AC-6 (E7) |
 | B3. Đếm độc lập leo cây bằng SQL riêng; dựng sổ cũ bằng luật hai cấp khi thiếu; assert tập dòng đổi = {1, 16} | `pipeline/scripts/dem-so-du-an.mjs` | AC-7, AC-8 (E8, E12) |
 | B4. Lược đồ chiếu dựng từ bản chép thật + công bố sổ, gọi route | `data-api/test/toa-treo-sau-that.test.ts` (`^PB42-chieu-that/`) | AC-7 (E13) |
-| B5. Câu luật hai cấp trong `projects.test.ts`, `pipeline/tests/so-du-an.itest.mjs`; `routes/projects.ts` dùng A1 nếu PB41 còn giữ luật hai cấp | như cột trái | AC-4, AC-6 (E10) |
+| B5. Không sửa: câu luật hai cấp trong `projects.test.ts`, `pipeline/tests/so-du-an.itest.mjs` chạy trên cây không có toà treo sâu nên vẫn đúng, giữ nguyên làm ca hồi quy; `routes/projects.ts` của PB41 đọc sổ, không còn luật hai cấp | — | AC-4, AC-6 (E10) |
 | B6. Chữ `subdivisionName`, `complexName` («dự án gần toà nhất», «phân khu của dự án ấy, không phải cụm»), nhật ký phiên bản 0.3.1 | `data-api/src/contract/property.ts`, `data-api/src/docs/tham-chieu.ts` | AC-9 (E9) |
 
 ## Chấm

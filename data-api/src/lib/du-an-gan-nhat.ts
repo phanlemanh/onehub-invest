@@ -4,9 +4,10 @@
  *
  * Leo từ nút vùng hiệu lực của toà (`registry_buildings.region_node_id`) theo `parent_id`:
  *   - nút `project` đầu tiên gặp là dự án của toà (dừng leo ở đó — dự án con thắng dự án cha);
- *   - nút `subzone` đầu tiên gặp TRƯỚC dự án là phân khu/cụm của toà (`complexName`);
+ *   - phân khu của toà (`complexName`) là nút `subzone` con trực tiếp của dự án ấy trên đường leo. Cụm nằm dưới phân khu là nút bên
+ *     trong kho, không trả ra ngoài (ROADMAP §3 mục 81): toà ở cụm mang tên phân khu chứa cụm;
  *   - nút loại khác (ba nút `building` cũ, L1 — hàng DA8) leo qua, không là phân khu;
- *   - hết nút, gặp lại nút đã qua (vòng), hay quá `BUOC_TOI_DA` bước → không có dự án; phân khu vẫn là nút `subzone` gần nhất.
+ *   - hết nút, gặp lại nút đã qua (vòng), hay quá `BUOC_TOI_DA` bước → không có dự án, nên cũng không có phân khu.
  *
  * Bản chép của luật này cho sổ dự án nằm ở pipeline (hàm thuần `duAnCuaNut`); test đối chiếu giữ hai bản khớp (AC-6).
  */
@@ -16,8 +17,8 @@ export const BUOC_TOI_DA = 10;
 
 /**
  * CTE `du_an_gan_nhat(building_key, du_an_id, du_an_ten, complex_name)` cho các toà của `registry_buildings` thoả `locToa`
- * (một biểu thức SQL trên bí danh `b`, vd `b.building_key = ANY($1)` hay `TRUE`). Mỗi toà một dòng; không có dự án thì hai cột
- * dự án là NULL. Ghép sau `WITH RECURSIVE`.
+ * (một biểu thức SQL trên bí danh `b`, vd `b.building_key = ANY($1)` hay `TRUE`). Mỗi toà một dòng; không có dự án thì cả ba cột
+ * sau là NULL. Ghép sau `WITH RECURSIVE`.
  */
 export function cteDuAnGanNhat(locToa: string): string {
   return `leo AS (
@@ -32,10 +33,9 @@ export function cteDuAnGanNhat(locToa: string): string {
     du_an_gan_nhat AS (
       SELECT t.building_key, p.nut AS du_an_id, p.name AS du_an_ten, s.name AS complex_name
         FROM (SELECT DISTINCT building_key FROM leo) t
-        LEFT JOIN (SELECT DISTINCT ON (building_key) building_key, nut, name FROM leo
+        LEFT JOIN (SELECT DISTINCT ON (building_key) building_key, nut, name, buoc FROM leo
                     WHERE node_type = 'project' ORDER BY building_key, buoc) p USING (building_key)
-        LEFT JOIN (SELECT DISTINCT ON (building_key) building_key, name FROM leo
-                    WHERE node_type = 'subzone' ORDER BY building_key, buoc) s USING (building_key)
+        LEFT JOIN leo s ON s.building_key = t.building_key AND s.buoc = p.buoc - 1 AND s.node_type = 'subzone'
     )`;
 }
 
