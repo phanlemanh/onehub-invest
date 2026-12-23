@@ -28,7 +28,7 @@ thì hàm để lọt và bộ dò im. Quét thêm dạng chỉ làm danh sách 
 3. **Phép đo không dựa vào danh sách tên.** E7 thêm bất biến: đầu ra là đầu vào bỏ bớt, không thêm chữ, không đảo chỗ, không mất chữ, đúng loại ngõ hay hẻm.
    Trên 218.463 tin chỉ 2 tin trái. Bộ dò «còn lộ» bắt mọi số từ hai chữ số kẹp giữa hai tên, trừ các chữ chỉ đường và đơn vị đã nêu tên.
 4. **Bộ sinh ô có đáp án biết trước** (`data-api/test/sinh-o-dia-chi.ts`): 45 tên đường × 28 cách ghi số × 31 chỗ đứng × 3 kiểu gõ, 111.468 ô, dùng chung cho test
-   thuần và E7. Bản của lượt 2 sai 16.692 ô; bản này sai 0. Bỏ 1.184 ô mỗi kiểu gõ: 1.072 ô số trần ở cuối tên (giữ theo phạm vi) và 112 ô ngày đứng sau lời
+   thuần và E7. Bản của lượt 2 sai 16.692 ô; bản này sai 0. Bỏ 1.904 ô mỗi kiểu gõ: 1.792 ô số trần ở cuối tên (giữ theo phạm vi) và 112 ô ngày đứng sau lời
    tả («Bán nhà 45 30/4», AC-1 chỉ coi ngày là tên khi là trọn phần tên của đoạn).
 
 ## Năm lượt soát độc lập ngoài vòng chấm
@@ -39,13 +39,12 @@ thì hàm để lọt và bộ dò im. Quét thêm dạng chỉ làm danh sách 
 | Soát phép đo | `a24d0ff3c` | 2 lỗ mức cao: E7 không thấy mất tên khi trước tên có số nhà; bộ dò mù cùng chỗ với hàm. Đã sửa |
 | Soát lại cả hai | `3969be2fb` | Không còn lỗi mức cao theo tin thật. 10 bản hàm hỏng vẫn qua được phép đo; sau khi thêm bất biến thì cả 13 bản hỏng của người soát đều đỏ |
 | Soát phần sửa sau `3969be2fb` | `25a48731a` | Không có lỗi mức cao. Danh sách tên quận mới thêm làm lộ số nhà ở phố trùng tên quận («30/4 Cầu Giấy», «A45 Cầu Giấy»), 0 tin thật. Đã bỏ danh sách ấy, chỉ giữ cho «đường <ngày> <thành phố>»; đầu ra trên 25.357 ô thật không đổi ô nào |
-
 | Soát phần sửa sau `25a48731a` | `6f1f4fdc1` | Không có lỗi mức cao. Một nhóm mức vừa, 0 tin thật: ô mở đầu bằng phường, tổ mà số đứng sau tên thì ra trống («Phường 5 Lê Lợi số 45») |
 
 **Sau lượt thứ năm, quét theo thứ tự ghép thay vì theo chỗ đứng tự nghĩ.** `probes/hoan-vi.mts` ghép số nhà, tên đường và tối đa hai phần trong tổ, phường, khu phố, quận,
-thành phố, tỉnh, «mặt tiền» theo mọi thứ tự, ba kiểu ngăn cách. `6f1f4fdc1` sai 13.355 trên 59.724 ô, gần hết là ra trống. Gốc: luật cũ trả trống mỗi khi không chắc phần
+thành phố, tỉnh, «mặt tiền» theo mọi thứ tự, ba kiểu ngăn cách. `6f1f4fdc1` sai 13.355 trên 59.724 ô, ba phần tư là ra trống. Gốc: luật cũ trả trống mỗi khi không chắc phần
 còn lại là tên đường. Nay chỉ trả trống khi phần còn lại toàn là đơn vị hành chính hay tên tỉnh, thành. Bộ sinh của test thêm năm chỗ đứng (111.468 ô, 0 sai).
-Còn 1.205 ô sai trong phép quét thứ tự, không tin thật nào có dạng ấy: số trần sau tên thành phố hay sau phường («Lê Lợi Tổ 5 Vũng Tàu 871»), mã đường kẹp giữa hai dấu
+Còn 1.205 ô sai trong phép quét thứ tự; đếm trên 25.357 ô thật ngày 24/12 không ô nào thuộc các dạng ấy: số trần sau tên thành phố hay sau phường («Lê Lợi Tổ 5 Vũng Tàu 871»), mã đường kẹp giữa hai dấu
 gạch cạnh số nhà («số 871 - D2»), và «đường 30/4 Mặt tiền 871». Đầu ra trên tin thật đổi 11 tin: tám tin từ trống thành có tên khu, hai tin bỏ mã căn, một tin đổi chỗ chữ hẻm.
 
 Bộ dò cũng chặt hơn từ `6f1f4fdc1` (thấy thêm mã nhà đứng đầu), nên đếm 13 tin API và 5 tin trang tin thay vì 12 và 4, trên cùng đầu ra. Tin thêm vào có dạng «G•• ( đường Số •B)».
