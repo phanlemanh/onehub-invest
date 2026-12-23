@@ -1,0 +1,80 @@
+---
+schema_version: 1
+feature: "Một lệnh nói từng nguồn đang thu có đạt bốn chuẩn đầu ra không: đúng khuôn, tươi, đủ, trong nhịp và trần"
+slug: chuan-dau-ra-cua-nguon
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli, config]
+status: draft
+design_doc: docs/superpowers/specs/2026-12-24-chuan-dau-ra-cua-nguon-design.md
+lo_trinh_ma: BT21
+approved_by:
+approved_at:
+---
+
+# Acceptance Contract: chuan-dau-ra-cua-nguon
+
+## Context
+
+Hôm nay chỉ chuẩn «tươi» có lệnh kiểm đọc ngưỡng từ sổ nguồn. «Đúng khuôn» có bộ kiểm từng bản thu (BT3) nhưng chưa ai gọi theo nguồn.
+«Đủ» và «nhịp, trần» chưa có ngưỡng nào trong sổ, và sổ chưa có chỗ ghi. Vòng này thêm chỗ ghi, điền bảng chuẩn Mạnh duyệt ở Cổng Phạm vi
+(design §3.3), và dựng một lệnh in bốn ô cho từng nguồn đang thu.
+
+Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD1); lời giao của giám sát đợt `msd-nam-vong`, 24/12.
+
+## Criteria
+
+- AC-1: Given DB máy thu và kho bản thu thật, When chạy lệnh, Then mỗi nguồn mà sổ ghi đang thu có đúng một dòng với đủ bốn ô, mỗi ô mang
+  một trong bốn kết luận: đạt, lệch, chưa khai chuẩn, không đo được; và ô nào không đạt thì có lý do kèm số đo và ngưỡng.
+- AC-2: Given kho bản thu, When xét ô «đúng khuôn» của một nguồn, Then lệnh kiểm bản mới nhất của từng loại bản thu mà nguồn còn dùng cùng
+  mọi bản trong 24 giờ, ở cả ba kho của S06; một bản hỏng là ô lệch, nêu tên trường và số bản; không kiểm được bản nào thì ô là «không đo được».
+- AC-3: Given cùng DB và cùng giờ, When so ô «tươi» với `check-freshness`, Then hai bên kết luận như nhau ở mọi nguồn đang thu.
+- AC-4: Given ngưỡng «đủ» trong sổ thuộc một trong ba loại (so với tổng nguồn công bố, so với lượt cao nhất trong bốn lượt trước, số tối thiểu), When số đo của
+  nguồn thấp hơn ngưỡng, Then ô «đủ» lệch và nêu số đo, ngưỡng, tên thước; bằng ngưỡng thì đạt.
+- AC-5: Given nhịp và trần trong sổ, When bản thu trên đĩa cho thấy nguồn thu nhiều ngày hơn, nhiều lượt hơn, nhiều bản hơn hay nhiều mục hơn mức đã
+  duyệt trong bảy ngày, xét riêng từng kho, Then ô «nhịp và trần» lệch, nêu ngày và số; và Given S03, When bộ canh ghi số lần dừng khẩn trong bảy ngày quá mức của sổ hay
+  bộ canh không còn chạy, Then ô ấy không đạt.
+- AC-6: Given một nguồn đang thu chưa có ngưỡng, hoặc ngưỡng chưa ghi ai duyệt, When chạy lệnh, Then ô ghi «chưa khai chuẩn», không bao giờ
+  «đạt»; lệnh thoát 1 khi có ô không đạt, thoát 0 khi mọi ô đạt, thoát 2 khi không đọc được sổ nguồn hay kho bản thu;
+  dòng cuối in riêng số nguồn được phán đủ bốn ô và số nguồn đạt cả bốn.
+- AC-7: Given nguồn mà sổ ghi tạm dừng, nháp, đã xong hay ngừng hẳn, When chạy lệnh, Then nguồn hiện đúng trạng thái ấy, không ô nào bị
+  phán và không làm lệnh đỏ; nếu nó vẫn có bản thu mới trong bảy ngày thì dòng ấy nói ra.
+- AC-8: Given tên nguồn thật nằm trong tên thư mục, trong lỗi đọc tệp và trong ghi chú của sổ, When chạy lệnh ở cả hai dạng chữ và JSON,
+  Then đầu ra chỉ mang mã S0x, không có tên thật nào.
+- AC-9: Given sổ nguồn trước vòng, When áp migration hai lần, Then lần hai không đổi ô nào và ô người vận hành đã sửa giữ nguyên; When đổi
+  một ngưỡng trong sổ, Then kết luận của lệnh đổi theo mà không sửa mã; When chạy tệp lùi, Then sổ về như trước.
+- AC-10: Given DB máy thu thật, When chạy lệnh, Then lệnh không ghi gì vào DB hay kho bản thu, không mở kết nối nào ra ngoài máy, và xong
+  dưới 120 giây.
+
+## Coverage
+
+- Trục, đếm từ sổ nguồn và kho bản thu ngày 24/12 (design §3):
+  - Trạng thái nguồn: đang thu (AC-1), tạm dừng, nháp, đã xong, ngừng hẳn (AC-7). Thước đủ: năm giá trị của ràng buộc trong migration 047.
+  - Ô: đúng khuôn (AC-2), tươi (AC-3), đủ (AC-4), nhịp và trần (AC-5). Thước đủ: định nghĩa chuẩn đầu ra ở `docs/plan/muc-tieu-tu-dong-hoa-1512.md`.
+  - Kết luận của ô: đạt, lệch, chưa khai chuẩn, không đo được (AC-1, AC-6).
+- Tích 17 nguồn × 4 ô ở design §3; ô bỏ ghi «ngoài phạm vi, vì».
+
+## Đường đo
+
+- Số đổi: số nguồn đang thu có đủ bốn ô được phán theo chuẩn đã duyệt, từ 0 lên mọi nguồn đang thu. Lệnh:
+  `node scripts/chuan-dau-ra/chuan-dau-ra.mjs`, dòng cuối. AC-1 và AC-6 bảo đảm.
+- Nền 24/12: 0. Sau khi áp: 7 trên 7, hoặc 7 trên 8 khi sổ còn ghi S16 đang thu.
+- Số «đạt cả bốn chuẩn» in cạnh, dự kiến 6 vì S09 lệch khuôn. Thước mốc MSD1 đọc số này, không đọc số được phán.
+- «Đủ bốn ô» là có số và có chuẩn, không phải bốn ô đều đạt: nguồn lệch thật thì lệnh phải đỏ.
+
+## Out of scope
+
+- Gắn lệnh vào lượt thu, lượt nạp hay một lịch chạy; ghi lịch sử từng ngày. Thước «7 ngày liền» của mốc MSD1 cần việc này.
+- Sửa bảng khuôn của BT3 ở chỗ đang báo hỏng oan (hôm nay chỉ còn S09 quỹ căn): thuộc BT4.
+- Đếm số lời gọi thật tới nguồn: bản thu không ghi số này; lệnh đo bằng số ngày, số lượt và số mục.
+- Hiện bốn ô trên Ops, báo đẩy khi lệch.
+- Chỉ số ảnh và tỉ lệ trường theo nguồn (mục chờ C2b), và độ trễ «đăng tới hiện» (đã có thước riêng).
+- Thu lại nguồn đang tạm dừng, đổi lịch hay đổi nhịp thật của bộ thu.
+- Đổi trạng thái S16 trong sổ: đi bằng nút «Tạm dừng» ở `/ops/collections`.
+
+## Notes
+
+- Vòng có một migration, chỉ cho DB máy thu, thêm một cột vào sổ nguồn. Năm thứ của việc áp ở design §5; áp sau khi gộp, theo chữ ký Cổng Bằng chứng.
+- Cột «vũ trụ» của sổ giữ trống, theo ROADMAP §3 mục 58: chỉ nhận số nguồn tự công bố.
+- S09 sẽ hiện lệch khuôn cho tới khi BT4 sửa bảng khuôn. Lệnh đỏ ở đây là đúng thiết kế, không phải lỗi của vòng.
+- Số trong bảng phủ đếm chỉ đọc lúc 03:02 ngày 24/12; không số nào mang tên nguồn, mã tin hay chữ bài.
