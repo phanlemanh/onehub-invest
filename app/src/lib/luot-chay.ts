@@ -74,8 +74,9 @@ export function chuBuoc(l: LuotChay, tongBuoc: number): string {
   return `bước ${l.buoc.so === null ? "lạ" : `${l.buoc.so}/${tongBuoc}`} «${l.buoc.ten}»`
 }
 
-/** Nguồn mà KHÔNG tác vụ nào có sổ: câu trả lời «chưa đo» cho cả nguồn. */
-export function nguonChuaDo(so: Pick<SoLuotChay, "tacVu" | "chuaDo">): string[] {
+/** Nguồn còn lịch chưa có sổ, tách hai nhóm: chưa đo tác vụ nào, và mới đo một phần. */
+export function nguonThieuSo(so: Pick<SoLuotChay, "tacVu" | "chuaDo">): { chua: string[]; motPhan: string[] } {
   const coSo = new Set(so.tacVu.map((t) => t.nguon))
-  return [...new Set(so.chuaDo.map((t) => t.nguon))].filter((n): n is string => n !== null && !coSo.has(n)).sort()
+  const thieu = [...new Set(so.chuaDo.map((t) => t.nguon))].filter((n): n is string => n !== null).sort()
+  return { chua: thieu.filter((n) => !coSo.has(n)), motPhan: thieu.filter((n) => coSo.has(n)) }
 }

@@ -26,20 +26,22 @@ Source input: docs/plan/lo-trinh.json, hàng BT6b; `_acceptance/luot-chay-tren-o
   lượng, kết quả của từng lượt trong bảy ngày VN (hôm nay và sáu ngày trước) bằng câu đếm độc lập trên bảng bước; lượt ngay trước 00:00 giờ VN của ngày đầu
   không được tính, lượt đúng 00:00 được tính; hai lịch cùng một tên tác vụ là hai hàng. (cross-layer)
 - AC-2: Given một lượt nạp có một bước thoát khác 0, When mở trang, Then hàng của tác vụ ấy đứng trong tab «Có lượt hỏng» và nêu giờ, số thứ tự bước, tên bước
-  tiếng Việt; mở ngăn thì đúng lượt ấy có nhãn «Hỏng», cùng bước và mã thoát; lượt có hai bước hỏng thì nêu bước hỏng đầu tiên. (cross-layer)
+  tiếng Việt; mở ngăn thì đúng lượt ấy có nhãn «Hỏng», cùng bước và mã thoát; lượt có hai bước hỏng thì nêu bước hỏng đầu tiên. Ở khổ 375 px và nền tối,
+  tên tác vụ và dải bảy ngày nằm trong tầm nhìn, trang không cuộn ngang. (cross-layer)
 - AC-3: Given lượt xong, dừng giữa chừng và đang chạy, When mở trang, Then mỗi loại có nhãn riêng; lượt dừng giữa chừng nêu bước cuối đã chạy; lượt đang chạy
-  không bị tính là hỏng; màu của một ngày theo kết quả xấu nhất của ngày.
-- AC-4: Given lịch chưa ghi sổ, When mở trang, Then lịch ấy có một hàng «Chưa đo» kèm lý do, và chú thích nêu mọi mã nguồn chưa có tác vụ nào được đo; ngày trước
-  lượt đầu tiên có ghi giờ hiện «chưa ghi giờ», khác với ngày «không có lượt»; lịch khai chưa đo mà sổ đã có lượt thì hiện như đã đo.
-- AC-5: Given tên tác vụ hay tên bước trong sổ mang tên nguồn thật, hoặc chưa có trong danh mục, When trang gửi về trình duyệt, Then không chỗ nào trong HTML hay
-  dữ liệu kèm theo chứa tên thô ấy; bước chưa có nhãn hiện «bước n/N (chưa có nhãn)», tác vụ lạ vẫn có hàng.
+  không bị tính là hỏng; màu của một ngày theo kết quả xấu nhất của ngày. (cross-layer)
+- AC-4: Given lịch chưa ghi sổ, When mở trang, Then lịch ấy có một hàng «Chưa đo» kèm lý do, và chú thích nêu riêng hai nhóm: nguồn chưa đo tác vụ nào, nguồn mới đo một phần; ngày trước
+  lượt đầu tiên có ghi giờ hiện «chưa ghi giờ», khác với ngày «không có lượt»; lịch khai chưa đo mà sổ đã có lượt thì hiện như đã đo. (cross-layer)
+- AC-5: Given tên lịch, tên tác vụ hay tên bước trong sổ mang tên nguồn thật, hoặc chưa có trong danh mục, When trang gửi về trình duyệt, Then không chỗ nào trong HTML hay
+  dữ liệu kèm theo chứa tên thô lấy từ sổ, kể cả tên đã có nhãn; bước chưa có nhãn hiện «bước n/N (chưa có nhãn)», tác vụ lạ vẫn có hàng «Tác vụ chưa có nhãn». (cross-layer)
 - AC-6: Given danh mục của bên ghi sổ thêm, bớt hay đổi một lịch, một bước hoặc thứ tự bước, When bộ thử của app chạy, Then bộ thử đỏ và nêu mục lệch.
 - AC-7: Given sổ trống, sổ không đọc được, câu đọc chậm, hoặc sổ quá 45 phút không có lần nạp mới, When mở trang, Then vùng hiện lần lượt trạng thái trống có nút
-  tải lại, hộp lỗi có «Thử lại», khung chờ, cảnh báo «Sổ lượt chạy ngừng cập nhật» kèm giờ nạp cuối; trong cả bốn ca các vùng khác của trang vẫn hiện.
+  tải lại, hộp lỗi có «Thử lại», khung chờ, cảnh báo «Sổ lượt chạy ngừng cập nhật» kèm giờ nạp cuối; trong cả bốn ca các vùng khác của trang vẫn hiện; sổ
+  đọc lại được thì bấm «Thử lại» ra số. (cross-layer)
 - AC-8: Given trang Thu thập trên máy chủ, When mở trang, Then không câu nào đọc bảng sổ lượt chạy, «lượt chạy 7 ngày» có tên trong hộp «Phần còn lại của trang
   chưa có số trên máy chủ»; vòng này không sửa đường đẩy dữ liệu lên máy chủ, không migration, và không đổi nội dung API Thu thập.
-- AC-9: Given bản chép DB máy thu có sổ của mọi tác vụ, When đọc bằng đúng đường của trang, Then số lượt từng tác vụ bằng câu đếm độc lập trên bản chép; số nguồn có
-  lượt chạy trên màn từ 0 lên 3 (S03, S05, S06); và trên bảng cỡ 90 ngày, câu đọc xong trong 2 giây.
+- AC-9: Given bản chép DB máy thu có sổ của mọi tác vụ, When đọc bằng đúng đường của trang, Then số lượt từng tác vụ và tập nguồn có lượt bằng câu đếm độc lập trên bản chép; số
+  nguồn ấy từ 0 lên 3 theo số ngày 24/12 (S03 phần nạp, S05 thu và nạp, S06 phần chế biến); và trên bảng cỡ 90 ngày, câu đọc xong trong 2 giây.
 
 ## Coverage
 
@@ -65,17 +67,19 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `LC
 - Thước: số lượt trên màn khớp sổ · số từ: câu đếm độc lập trên bảng bước · bảo đảm bởi: AC-1, AC-9
 - Thước: cấy một lượt hỏng ở bước nạp thì màn hiện đúng bước đó · số từ: ca cấy qua bên ghi thật của sổ · bảo đảm bởi: AC-2
 - Thước: có trạng thái trống, đang tải và lỗi · số từ: ca dựng vùng · bảo đảm bởi: AC-7
-- Thước: số nguồn có lượt chạy 7 ngày trên màn, từ 0 · số từ: đếm mã nguồn khác nhau trong kết quả đọc · bảo đảm bởi: AC-9 (vòng này lên 3; lên 8 khi ZC36, ZC37 xong)
+- Thước: số nguồn có lượt chạy 7 ngày trên màn, từ 0 · số từ: đếm mã nguồn khác nhau trong kết quả đọc · bảo đảm bởi: AC-9. Vòng này lên 3 nguồn, 7 trên 25 tác vụ; lịch thu của S06 chưa đo.
+  Mười hai lịch chờ ZC36, ZC37; sáu lịch không chờ hàng nào. Đủ bảy ngày có giờ từ khoảng 29/12
+- Thước: số trên màn máy thu thật · số từ: hai cột số ghi cạnh nhau sau khi gộp (thiết kế §9) · bảo đảm bởi: bước kiểm sau gộp, ghi vào `ap-may-thu.md`
 
 ## Out of scope
 
 - Đưa lượt chạy lên Ops trên máy chủ: cần lời riêng của Mạnh, đi hàng riêng (thiết kế §3).
-- Làm cho S01, S02, S08, S09, S10 và các lịch còn lại ghi giờ từng bước: ZC36, ZC37.
+- Làm cho S01, S02, S08, S09, S10 và hai lịch thu của S06 ghi giờ từng bước: ZC36, ZC37.
 - Lịch thu, bật tắt, lần chạy kế, báo trễ lịch: hàng TV18, đọc từ lịch của máy chứ không từ sổ.
 - Chạy lại một lượt từ màn, xem nhật ký thô, gửi cảnh báo khi hỏng.
 - Lượt trước 22/12: nhật ký không ghi giờ nên không biết thuộc ngày nào.
 
 ## Notes
 
-- S05 đang tạm dừng: 6 trên 8 lượt dừng sau bước thu vì chờ khoá nạp quá 5 phút (hàng ZC33). Màn nói đúng sự thật ấy; không phải lỗi của vòng này.
-- Không ghi DB, không migration, không lịch mới. Áp bằng bản dựng mới của app Ops trên máy thu; lùi bằng hoàn lại PR.
+- S05 mang nhãn «Tạm dừng» nhưng lịch vẫn chạy bốn lần mỗi ngày. 6 trên 8 lượt dừng sau bước thu vì chờ khoá nạp quá 5 phút (hàng ZC33). Màn nói đúng sự thật ấy; không phải lỗi của vòng này.
+- Không ghi DB, không migration, không lịch mới. App Ops trên máy thu mở từ checkout chính khi cần xem, nên gộp và kéo `main` là đủ; lùi bằng hoàn lại PR.

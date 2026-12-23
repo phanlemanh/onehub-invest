@@ -25,14 +25,14 @@ evals:
     executor: script
     cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-3
     paths: [app/src/lib/luot-chay.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*]
-    expected: "Bốn kết quả ra bốn nhãn Xong, Hỏng, Dừng giữa chừng, Đang chạy; dừng giữa chừng nêu «dừng sau bước n/N»; ngày có xong và đang chạy ra màu xong; ngày có dừng và xong ra màu dừng; ngày có hỏng ra màu hỏng; lượt đang chạy không vào số hỏng. Chiều đỏ: đảo thứ tự xấu nhất thì ca đỏ nêu ngày."
+    expected: "Bốn kết quả ra bốn nhãn Xong, Hỏng, Dừng giữa chừng, Đang chạy; dừng giữa chừng nêu «dừng sau bước n/N»; ngày có xong và đang chạy ra màu xong; ngày có dừng và xong ra màu dừng; ngày có hỏng ra màu hỏng; lượt đang chạy không vào số hỏng. Chiều đỏ: đảo thứ tự xấu nhất thì ca đỏ nêu ngày. Phần đi qua sổ thật: E12."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: script
     cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-4
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*]
-    expected: "Mỗi lịch của danh mục chưa đo có một hàng «Chưa đo» kèm đúng câu lý do; chú thích nêu S01, S02, S08, S09, S10 và không nêu S03, S05, S06; ngày trước lượt đầu có giờ đọc «chưa ghi giờ», ngày sau đó không lượt đọc «không có lượt»; cấy lượt cho một lịch khai chưa đo thì hàng ấy có số lượt và mã nguồn rời khỏi chú thích."
+    expected: "Mỗi lịch của danh mục chưa đo có một hàng «Chưa đo» kèm đúng câu lý do; chú thích nêu S01, S02, S08, S09, S10 ở nhóm chưa đo, S03, S06 ở nhóm đo một phần, và không nêu S05; ngày trước lượt đầu có giờ đọc «chưa ghi giờ», ngày sau đó không lượt đọc «không có lượt»; cấy lượt cho một lịch khai chưa đo thì hàng ấy có số lượt và mã nguồn rời khỏi chú thích."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -41,7 +41,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-5
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*]
-    expected: "Sổ có tác vụ và bước mang một tên nguồn giả cấy vào sổ nguồn, cùng một bước lạ và một tác vụ lạ: HTML và dữ liệu truyền xuống thành phần trình duyệt không chứa tên thô nào của sổ ngoài danh mục (quét từng tên); hiện «bước 3/6 (chưa có nhãn)» và hàng «Tác vụ chưa có nhãn». Đối chứng: chính phép quét ấy bắt được tên khi truyền thẳng tên bước xuống. Báo lỗi chỉ in số đếm, không in tên."
+    expected: "Một tên nguồn giả cấy vào cả ba cột của sổ: tên lịch, tên tác vụ, tên bước. Hai nhánh: tên lạ, và tên có nhãn qua băm (danh mục thử có băm của tên giả). Quét mọi giá trị khác nhau của ba cột trong HTML và dữ liệu truyền xuống trình duyệt: 0 lần có mặt, in số tên đã quét. Hiện «bước 3/6 (chưa có nhãn)», hàng «Tác vụ chưa có nhãn», và nhãn của tên giả có băm. Đối chứng: truyền kèm tên gốc của bước đã có nhãn thì phép quét đỏ. Báo lỗi chỉ in số đếm, không in tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -57,7 +57,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-7
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/src/components/ops/collections/collections-*.tsx, app/tests/luot-chay*]
-    expected: "Bảng trống ra trạng thái trống có nút; bỏ view job_runs ra hộp lỗi có «Thử lại» và câu lỗi của DB không xuống trình duyệt; khoá bảng sổ trong lúc đọc: phần đầu trang gửi về có khung chờ và các vùng khác, sau hạn 5 giây vùng ra hộp lỗi; lần nạp cuối 46 phút trước ra cảnh báo kèm giờ, 44 phút trước thì không. Cả bốn ca vẫn có vùng «Nguồn và lệnh»."
+    expected: "Bảng trống ra trạng thái trống có nút; bỏ view job_runs ra hộp lỗi có «Thử lại» và câu lỗi của DB không xuống trình duyệt; khoá bảng sổ trong lúc đọc: phần đầu trang gửi về có khung chờ và các vùng khác, sau hạn 5 giây vùng ra hộp lỗi; lần nạp cuối 46 phút trước ra cảnh báo kèm giờ, 44 phút trước thì không. Cả bốn ca vẫn có vùng «Nguồn và lệnh». Dựng lại view rồi đọc lại: vùng ra số."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -82,7 +82,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/luot-chay-tren-ops/probes/ban-chep.sh
     paths: [app/src/lib/luot-chay*.ts, app/tests/luot-chay*, _acceptance/luot-chay-tren-ops/probes/ban-chep*]
-    expected: "Trên DB của riêng lượt chép từ bản chép DB máy thu: số lượt từng tác vụ của đường đọc bằng câu đếm độc lập, mốc giờ lấy bằng lần nạp cuối của bản chép; tập nguồn có lượt đúng S03, S05, S06; tên không nhận ra bằng 0. Nhân sổ lên ít nhất 400 nghìn dòng: câu đọc dưới 2 giây ở cả ba lần đo, in ba số. Bản chép chưa có sổ theo lịch: thoát 3 kèm câu nói rõ."
+    expected: "Trên DB của riêng lượt chép từ bản chép DB máy thu: số lượt từng tác vụ của đường đọc bằng câu đếm độc lập, mốc giờ lấy bằng lần nạp cuối của bản chép; tập nguồn có lượt bằng tập đếm độc lập, in kèm giờ của bản chép và số nguồn (24/12: 3); tên không nhận ra bằng 0. Nhân sổ lên ít nhất 400 nghìn dòng: câu đọc dưới 2 giây ở cả ba lần đo, in ba số. Bản chép chưa có sổ theo lịch: thoát 3 kèm câu nói rõ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-2
@@ -94,7 +94,26 @@ evals:
       - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, sổ nạp từ nhật ký mẫu có một lượt S03 hỏng ở bước 2, dev server của worktree, tài khoản thử. Không chạm DB máy thu, không in mật khẩu."
       - "1280 px sáng, /ops/collections#luot-chay → evidence/E11-step1.png. Bấm tab «Có lượt hỏng», bấm tên tác vụ hỏng → evidence/E11-step2.png."
       - "375 px tối, cùng vùng → evidence/E11-step3.png; ghi scrollWidth và clientWidth của documentElement; mở ngăn → evidence/E11-step4.png."
+      - "bash _acceptance/luot-chay-tren-ops/probes/man.sh hong-so rồi tải lại trang: hộp lỗi → evidence/E11-step5.png; man.sh lanh-so, bấm «Thử lại»: vùng có số lại → evidence/E11-step6.png."
       - "Dọn: bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa."
     paths: [app/src/components/ops/collections/luot-chay*, app/src/components/ops/collections/collections-view.tsx]
-    expected: "Trang thật có vùng «Lượt chạy 7 ngày»; hàng hỏng đứng đầu, ô đỏ đúng ngày, chữ bước 2/6 «Chuyển bài thành tin»; ngăn hiện đúng lượt với mã thoát 1; ở 375 px thấy tên tác vụ và dải 7 ngày, scrollWidth bằng clientWidth; chữ đọc được ở nền tối."
+    expected: "Trang thật có vùng «Lượt chạy 7 ngày»; hàng hỏng đứng đầu, ô đỏ đúng ngày, chữ bước 2/6 «Chuyển bài thành tin»; ngăn hiện đúng lượt với mã thoát 1; ở 375 px thấy tên tác vụ và dải 7 ngày, scrollWidth bằng clientWidth; chữ đọc được ở nền tối; «Thử lại» đưa vùng từ lỗi về có số."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E12
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-3
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*, db/migrations/182_so_luot_chay_theo_lich.sql]
+    expected: "Nhật ký mẫu nạp qua bên ghi thật có một lượt xong, một lượt hỏng, một lượt dừng sau bước 1, một lượt mới nhất đang ở bước 2: HTML ra đúng bốn nhãn cho đúng bốn lượt. Chiều đỏ: đổi chỗ hai nhãn dừng và đang chạy trong app thì ca đỏ nêu lượt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-4
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*]
+    expected: "Nhật ký mẫu nạp qua bên ghi thật: lượt không có giờ không vào số lượt của ngày nào; hai lịch cùng tên tác vụ có lượt đầu cách nhau hai ngày thì mỗi hàng có mốc «chưa ghi giờ» của riêng nó; một lịch khai chưa đo có một lượt thì hiện như đã đo. Chiều đỏ: gom mốc theo tên tác vụ, bỏ tên lịch, thì ca hai lịch đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

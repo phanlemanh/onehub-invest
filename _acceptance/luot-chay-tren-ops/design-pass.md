@@ -12,13 +12,13 @@ ds_skill: onehub-ui
 states: [day-du, dang-tai, loi, trong, so-cu, may-chu, ngan-luot, tab-hong, chua-do]
 breakpoints: [mobile-375, desktop-1280]
 themes: [light, dark]
-patched: 4
+patched: 5
 deferred: 1
 ---
 # design-pass — luot-chay-tren-ops
 
 Vật mẫu là chính `luot-chay.tsx` và `luot-chay-ngan.tsx` đặt trong khung Ops thật. Số lấy từ nhật ký máy thu lúc 05:52 ngày 24/12, không đọc DB.
-Trang mẫu không nằm trong cây; các vùng khác của trang Thu thập không dựng vì chúng đọc DB.
+Mã bản mẫu nằm ở nhánh cục bộ `proto/luot-chay-tren-ops`, vào nhánh của vòng ở bước viết mã. Trang mẫu không nằm trong cây; các vùng khác của trang Thu thập không dựng vì chúng đọc DB.
 Đo ở 390 px: trang, thân trang và ngăn đều không cuộn ngang; không lỗi trang nào ở 36 ảnh.
 
 ## Ma trận capture
@@ -74,6 +74,7 @@ Trang mẫu không nằm trong cây; các vùng khác của trang Thu thập kh�
 - Trên điện thoại hàng có lượt hỏng nhìn vẫn «Xong» vì cột hỏng nằm ngoài khung: đưa dải 7 ngày lên cột hai.
 - Ngăn trên điện thoại cắt mất cột Kết quả: đưa Kết quả lên trước Thời lượng.
 - Hàng «Hệ thống» chen trước mã nguồn: xếp sau mọi S0x.
+- Chú thích chỉ nêu nguồn chưa đo: thêm nhóm «Mới đo một phần» (S03, S06), theo phát hiện của người phản biện.
 - Dải 7 ngày lệch lề so với tiêu đề cột: canh lại.
 
 ### Nhóm 2 — đòi-đổi-DS/component (chờ Gate 1)

@@ -35,14 +35,17 @@ Sổ lượt chạy chỉ ở DB máy thu; vòng này không đưa nó lên máy
 `app/src/lib/luot-chay-danh-muc.ts` khai nhãn tiếng Việt cho 7 mục đã có sổ và 18 lịch chưa có. Tên trong sổ mà mang tên nguồn thật thì
 danh mục ghi băm `sha256:`; app băm tên đọc được rồi so, như `khopTen` của pipeline.
 
-- Bước không có nhãn: «bước n/N (chưa có nhãn)». Tác vụ lạ: «Tác vụ chưa có nhãn» kèm tên lịch. Không bao giờ đưa tên thô xuống trình duyệt.
+- Bước không có nhãn: «bước n/N (chưa có nhãn)». Tác vụ lạ: «Tác vụ chưa có nhãn», kèm mã nguồn nếu sổ có, và số thứ tự khi có nhiều.
+  Tên lịch, tên tác vụ, tên bước lấy từ sổ không bao giờ xuống trình duyệt, kể cả khi đã có nhãn: máy chủ đổi sang nhãn trước khi truyền.
 - Lịch khai «chưa đo» mà sổ đã có số thì hiện như tác vụ đã đo, không đợi sửa danh mục.
 - Lịch `s16-thuoc-tinh` đã gỡ khỏi máy, nên không đứng trong danh mục app; dòng khai của pipeline sẽ được bỏ trong vòng ZC36.
 - Test so danh mục app với `MUC`, `CHUA_IN` của pipeline: lệch tên lịch, tác vụ, mã nguồn, hay thứ tự bước thì đỏ.
 
+Sáu lịch ở ba dòng sau không chờ hàng nào: chúng sẽ tiếp tục là «Chưa đo».
+
 | Lý do chưa đo | Lịch |
 |---|---|
-| Nhật ký chưa ghi giờ từng bước (chờ ZC36, ZC37) | S01 ×2, S02, S06 ×2, S08, S09, S10, đo chỉ tiêu, sao lưu ×3 |
+| Nhật ký chưa ghi giờ từng bước: 12 lịch, chờ ZC36, ZC37 | S01 ×2, S02, S06 ×2, S08, S09, S10, đo chỉ tiêu, sao lưu ×3 |
 | Chạy quá dày, có cảnh báo riêng | S03 ×2, cảnh báo dây, áp lệnh Ops |
 | Chỉ chạy khi DB chưa lên | bật DB |
 | Chạy liên tục, không chia lượt | cổng nhận tin |
@@ -61,6 +64,11 @@ Số đếm từ nhật ký thật của máy thu lúc 05:52 ngày 24/12, chỉ 
 | Đồng bộ máy chủ | 87 | 84 | 3 (bước 2) | 0 |
 | Nạp sổ lượt chạy | 106 | 106 | 0 | 0 |
 | Lượt không có giờ (trước 22/12) | 3.752 | ngoài phạm vi, vì không biết ngày | | |
+
+Trong 25 tác vụ có 7 đã đo. Ba nguồn có số, nhưng không cùng nghĩa: S05 đo cả bước thu lẫn nạp; S03 đo nạp, đọc gộp; S06 mới đo phần chế biến,
+hai lịch thu của S06 chưa đo. Chú thích trên màn nêu cả nguồn chưa đo lẫn nguồn mới đo một phần.
+
+S05 mang nhãn «Tạm dừng» trong sổ nguồn nhưng lịch vẫn chạy bốn lần mỗi ngày (ROADMAP §2.3); nhãn ấy chỉ tắt đo độ tươi.
 
 Ca chưa gặp trong 7 ngày thật, phải cấy: lượt đang chạy; bước lạ; tác vụ lạ; hai bước cùng hỏng; lượt vắt nửa đêm; sổ ngừng nạp.
 
@@ -147,4 +155,13 @@ Căn cứ: công cụ tra mẫu không nối được hôm 24/12; lấy từ blo
 
 ## 8. Lùi
 
-Hoàn lại PR. Vòng không ghi DB, không migration, không lịch mới. Trang chạy trên máy thu cần bản dựng mới của app Ops; bước ấy theo lệ triển khai sẵn có.
+Hoàn lại PR. Vòng không ghi DB, không migration, không lịch mới.
+
+## 9. Kiểm trên màn thật sau khi gộp
+
+App Ops trên máy thu không chạy thường trực; ai xem thì mở từ checkout chính. Vì vậy không có bước dựng lại, chỉ cần checkout chính đã kéo `main`.
+
+1. Mở: `npm --prefix app run dev -- -p 3456` từ checkout chính, đăng nhập, vào `/ops/collections#luot-chay`.
+2. Đếm trên sổ máy thu (chỉ đọc, dưới khoá s4): số lượt có giờ theo từng tác vụ trong bảy ngày VN, cùng câu đếm của `probes/ban-chep.sh`.
+3. Ghi hai cột số cạnh nhau, kèm giờ, vào `ap-may-thu.md`. Lệch thì báo giám sát, không sửa cho khớp.
+4. Tắt máy chủ đã mở. Không ghi gì vào DB. Lùi: hoàn lại PR rồi kéo `main`.

@@ -17,7 +17,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtInt } from "@/lib/format"
 import {
-  bayNgay, chuBuoc, chuLuc, chuNgay, chuThoiLuong, demKetQua, nguonChuaDo, SO_CU_PHUT,
+  bayNgay, chuBuoc, chuLuc, chuNgay, chuThoiLuong, demKetQua, nguonThieuSo, SO_CU_PHUT,
   type KetQuaLuot, type NgayChay, type SoLuotChay, type SoLuotChayKetQua, type TacVuChay, type TacVuChuaDo,
 } from "@/lib/luot-chay"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
@@ -194,7 +194,7 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
     ],
     [roles, so.nowMs],
   )
-  const vang = nguonChuaDo(so)
+  const thieu = nguonThieuSo(so)
   const coGioTu = so.tacVu.map((t) => t.coGioTu).filter((x): x is number => x !== null)
   const batDau = coGioTu.length ? Math.min(...coGioTu) : null
   const thieuNgay = batDau !== null && so.nowMs - batDau < 7 * 86_400_000
@@ -223,7 +223,8 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
         footnote={
           <>
             {so.napLuc === null ? "" : `Sổ nạp lúc ${chuLuc(so.napLuc)}. `}
-            {vang.length ? `Chưa đo tác vụ nào của ${vang.join(", ")}. ` : ""}
+            {thieu.chua.length ? `Chưa đo tác vụ nào của ${thieu.chua.join(", ")}. ` : ""}
+            {thieu.motPhan.length ? `Mới đo một phần: ${thieu.motPhan.join(", ")}. ` : ""}
             {thieuNgay && batDau !== null ? `Nhật ký chỉ ghi giờ từ ${chuLuc(batDau)}; ngày trước đó để ô nét đứt.` : ""}
           </>
         }
