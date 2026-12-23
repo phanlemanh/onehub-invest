@@ -140,3 +140,14 @@ evals:
     cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
     paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/scripts/gom-tin*.test.mjs"]
     expected: "exit 0, «XANH: ham-gom»: 11 đột biến của GT5 vẫn bị bắt."
+  - id: E15
+    criterion: AC-5
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/ba-loi.sh
+    long_running: 30
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/tests/doi-gia-transform.itest.mjs"]
+    expected: >
+      Cùng lượt E3: ca «GT6-AC-4 bài mới nhất chỉ ghi giá/m² thấp hơn hẳn» của itest cấy hai bài vào DB thử, chạy lượt nạp thật rồi đọc lại DB: hai tin sống, tin chỉ ghi giá/m² mang
+      price_perm2 = 40.000.000. Ca đỏ thì itest thoát khác 0 và lệnh thoát 1. Chiều đỏ của bước loại đo ở E5.
