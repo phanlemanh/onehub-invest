@@ -5,9 +5,9 @@ slug: data-api-du-an-cho-inventory
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, docs]
-status: verified
+status: implemented
 approved_by: Mạnh
-approved_at: 2026-12-21
+approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md
 ---
 
@@ -67,7 +67,8 @@ Source input: issue 822
   gộp, gộp nối chuỗi, ngừng, sống lại, và cả khi hồ sơ hay toà lên cloud giữa hai lượt làm tươi rồi quay về như cũ; `meta.asOf` luôn cùng
   bản với các dòng trả kèm; gọi hai lần cùng `updatedSince`
   trên cùng bản công bố ra cùng kết quả; chưa có gì đổi thì trả danh sách rỗng; phần đổi xếp theo giờ rồi mã và chia trang đủ, không
-  trùng; `updatedSince` sai khuôn hoặc thiếu múi giờ → 400 `BAD_REQUEST`.
+  trùng; `updatedSince` sai khuôn hoặc thiếu múi giờ → 400 `BAD_REQUEST`; mang ngày không có thật (31/02, 31/04, 29/02 của năm không
+  nhuận) → 400 `BAD_REQUEST`, 29/02 của năm nhuận vẫn nhận.
 - AC-8 (tra một mã): Given mã dự án đã gộp hoặc đã ngừng, When gọi `/v1/projects/{projectId}`, Then mã đã gộp trả 404 `MERGED` kèm
   `mergedInto` là một mã đang dùng được, như căn đã gộp hôm nay; mã đã ngừng trả 404 `RETIRED`; mã chưa từng công bố trả 404 `NOT_FOUND`; hết
   tin rao thì vẫn trả 200.
@@ -75,10 +76,14 @@ Source input: issue 822
   ba tham số và mọi trường mới có mô tả, kể cả ba điều: mốc lần sau lấy từ `meta.asOf` đã lưu, `meta.asOf` đổi giữa hai trang thì đọc lại từ đầu, giờ đổi không tính giá
   và quỹ căn; mã lỗi `RETIRED` có trong bảng mã lỗi; nhật ký thay đổi có bản
   0.3.0 nêu `/v1/projects`; trang Điều khoản có đúng đoạn được duyệt ở Cổng Phạm vi (Hỏi-2) và năm đoạn cũ không đổi một chữ; bản mẫu
-  trả ít nhất một dự án mỗi trạng thái và một dự án có tên khác, `/v1/projects?updatedSince=…` chạy được bằng khoá thử.
+  trả ít nhất một dự án mỗi trạng thái và một dự án có tên khác, `/v1/projects?updatedSince=…` chạy được bằng khoá thử;
+  mọi chữ của `/openapi.json`, mọi trang `/docs` và README không mang mã việc, mã quyết định, mục ROADMAP, số migration hay ngày chốt, và
+  phép quét bắt được mọi mã đang có trong `docs/plan/lo-trinh.json`.
 - AC-10 (hồ sơ áp, judgment): Given `ap.md` của hồ sơ này, When người ký đọc, Then mỗi bước của chặng B (migration và làm tươi trên máy thu, DDL
   và quyền cloud, lượt sync đầu, triển khai, bản mẫu) có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau;
   thứ tự buộc «bảng trên cloud trước, mã sau» và hai lần chụp mã đã giao ra được nêu; lệnh kiểm sau in số dự án của vnre.io cạnh số dòng sổ máy thu.
+  Hai vế máy đo (E15): lệnh kiểm sau không đọc được mã nguồn thử thì dừng trước khi gọi API, nói thiếu gì, thoát 2, không báo đạt; tệp tạo
+  bảng trên cloud nói đúng rằng chưa có bảng hay bảng rỗng thì bản 0.3.0 trả 503, nên bảng và dữ liệu đi trước mã.
 
 ## Coverage
 
@@ -103,6 +108,12 @@ Con số chỉ đổi trên vnre.io sau các lời triển khai của Mạnh; v�
 - Dọn dữ liệu danh bạ: gập dự án trùng, sửa bí danh, bổ sung tên khác từ cách các nguồn gọi dự án (DA8, DA12 và hàng danh bạ).
 - `/v1/properties?project=` với mã dự án đã gộp: giữ hành vi hôm nay.
 - Mọi việc trên Supabase, Vercel, `/sync-public`, cấp khoá, và trả lời trên issue 822: lời riêng của Mạnh.
+- Mã việc trong chú thích và tên test của mã nguồn `data-api/` (hơn 1.800 chỗ, cũng lên kho công khai): lệnh chấm của các hồ sơ đã ký gọi test
+  theo chính các tên ấy.
+- Năm giới hạn đã biết Mạnh nhận 23/12 (đánh số theo `review-findings.md` của lượt 2): Ngoài-1 bậc danh bạ chưa có ràng buộc giá trị ở bảng sổ; Ngoài-2
+  `pipeline/mappings.yaml` còn ghi nguồn cũ của năm trường dự án; Ngoài-4 tên dự án đã gộp hay đã ngừng trùng đúng một mã nguồn mới thì sổ
+  ngừng lên cloud tới khi sửa tay; Ngoài-8 chưa có ca chạy liền từ chụp mã tới kiểm mã; Ngoài-9 phép đo đồng bộ dùng sổ dựng tay. Ngoài-10 (ngưỡng 21600
+  đo bằng chữ trong tệp lệnh) được chấp nhận, không sửa.
 
 ## Notes
 
