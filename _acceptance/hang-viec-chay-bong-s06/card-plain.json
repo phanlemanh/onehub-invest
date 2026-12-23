@@ -11,11 +11,11 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ thử luật trên lịch sử thật trước khi bật: 116 lượt đã chạy từ 21/10, phải khớp 115 lượt, lượt còn lại là đêm cơ sở dữ liệu chết."
+   "p": "Sẽ thử luật trên lịch sử thật trước khi bật: 116 lượt đã chạy từ 21/10, phải khớp 115 lượt, lượt còn lại là đêm cơ sở dữ liệu chết. Đây là bằng chứng thêm, không thay cho 7 ngày."
   },
   {
    "id": "AC-5",
-   "p": "Sẽ chỉ so khi lệnh hằng ngày đã chạy xong lượt ấy, và ghi rõ lý do cho mỗi lượt lệch."
+   "p": "Sẽ chỉ so khi lệnh hằng ngày đã chạy xong lượt ấy, và ghi rõ lý do cho mỗi lượt lệch. Ba dạng chưa từng gặp thật (thiếu bước, lỗi giữa chừng, hai lượt chồng nhau) chỉ được thử bằng ca dựng."
   },
   {
    "id": "AC-6",
@@ -23,11 +23,11 @@
   },
   {
    "id": "AC-8",
-   "p": "Sẽ dùng lịch 15 phút đang có của sổ lượt chạy, không thêm lịch; phần mới hỏng thì việc ghi sổ vẫn chạy như cũ và lịch báo lỗi."
+   "p": "Sẽ dùng lịch 15 phút đang có của sổ lượt chạy, không thêm lịch. Phần mới hỏng, treo hay chậm thì việc ghi sổ vẫn như cũ; có công tắc để tắt riêng phần mới."
   },
   {
    "id": "AC-9",
-   "p": "Sẽ thêm ba bảng ở máy thu, lùi lại được; quyết định đã ghi thì không ai sửa hay xoá được."
+   "p": "Sẽ thêm hai bảng ở máy thu, lùi lại được: một bảng ghi mỗi đợt thu, một bảng ghi từng bước của đợt, vì hàng kế phải chạy và ghi kết quả từng bước. Quyết định đã ghi thì không ai sửa hay xoá được."
   }
  ],
  "wont_do": [
@@ -75,7 +75,7 @@
   },
   {
    "i": 1,
-   "p": "Đã xét mọi việc lệnh hằng ngày có thể làm với một đợt, đếm từ 116 lượt thật và mọi lối dừng trong tệp chạy."
+   "p": "Đã xét mọi việc lệnh hằng ngày có thể làm với một đợt, đếm từ 116 lượt thật và mọi lối dừng trong tệp chạy. Thiếu bước, lỗi giữa chừng và chồng nhau chưa có ca thật nào."
   },
   {
    "i": 2,
@@ -83,7 +83,7 @@
   },
   {
    "i": 3,
-   "p": "Đã xét cơ sở dữ liệu chưa đổi, đang chết, danh sách vùng thay đổi và nhật ký bị cắt."
+   "p": "Đã xét cơ sở dữ liệu chưa đổi hay đang chết, phần mới treo hay chậm, công tắc tắt, danh sách vùng thay đổi và nhật ký bị cắt."
   }
  ],
  "gap_probe_plain": [

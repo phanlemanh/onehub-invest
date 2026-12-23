@@ -3,7 +3,7 @@ schema_version: 1
 feature: "Hàng việc chạy bóng cho S06: thấy đợt snapshot mới thì ghi «sẽ chạy bước nào, theo thứ tự nào», rồi tự so với lệnh hằng ngày; không chạy bước nào"
 slug: hang-viec-chay-bong-s06
 owner: phanlemanh@gmail.com
-risk_tier: T3      # máy suy: migration 184 chạm db/migrations/** (lộ trình ghi T2)
+risk_tier: T3      # máy suy: migration 185 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
 status: draft
 design_doc: docs/superpowers/specs/2026-12-24-hang-viec-chay-bong-s06-design.md
@@ -34,28 +34,28 @@ Source input: docs/plan/lo-trinh.json, hàng BT7; `_acceptance/hang-viec-chay-bo
   các số ấy bằng số của một bộ đếm viết riêng. Danh sách vùng từng lúc lấy từ dòng bộ thu in ra, vì DB không giữ lịch sử; phép này không chứng phần đọc danh sách từ DB.
 - AC-5: Given một quyết định đã ghi và lượt của lệnh cũ đã đóng, When nhịp sau đối chiếu với log và sổ, Then kết quả là khớp chỉ khi mọi vùng, mọi bước và thứ tự đều giống;
   lệch thì mang một lý do trong danh sách đóng kèm dấu vết; ca không rơi vào lý do nào là «không rõ»; bước chế biến có mã khác 0 vẫn được so theo thứ tự; lượt chưa đóng
-  thì để trống, chạy tiếp rồi mới so.
+  thì để trống, chạy tiếp rồi mới so; ba dạng chưa có ca thật (thiếu bước, lỗi giữa, hai lượt chồng nhau) đều có ca cấy.
 - AC-6: Given bóng đã bật, When chạy `--bao-cao`, Then lệnh in số lượt của lệnh cũ, khớp, lệch theo lý do, bỏ sót, không rõ, muộn, lượt lệnh cũ hỏng và độ trễ; thoát 0 chỉ khi
   đủ 7 ngày từ mốc, có ít nhất 14 lượt chạy trọn đúng hạn và mọi lượt chạy trọn đều khớp; lượt lệnh cũ hỏng không được tính vào 14; đợt có trước mốc không được
   đếm; chưa đủ thì nói «chưa đủ» và không in kết luận; đặt mốc mới thì số của mốc cũ vẫn in.
-- AC-7: Given mọi đường chạy của bóng, Then bóng không khởi tiến trình nào, không nhập mã của bước nạp hay bước chế biến nào, chỉ ghi vào ba bảng của nó; tệp bọc
+- AC-7: Given mọi đường chạy của bóng, Then bóng không khởi tiến trình nào, không nhập mã của bước nạp hay bước chế biến nào, chỉ ghi vào hai bảng của nó; tệp bọc
   của lệnh hằng ngày và mọi tệp trong `scripts/`, `collector/` không đổi; không dòng nào vòng này thêm mang tên thật của nguồn.
-- AC-8: Given lịch nạp sổ 15 phút, When bóng hỏng, quá 20 giây, hay DB chưa áp 184, Then bước nạp sổ vẫn chạy xong trước và ghi như cũ; bóng hỏng thì lịch thoát khác 0
-  và gọi tên bóng; chưa áp 184 thì in một dòng và lịch thoát 0; gọi kèm đối số thì bóng không chạy; mọi ca thử của BT5 và BT6 giữ nguyên và xanh.
-- AC-9: Given DB đã có migration tới 182, When áp 184 rồi áp lại, Then ba bảng mới có mặt, không bảng cũ nào đổi; tệp lùi bỏ đúng ba bảng ấy; quyết định và mốc đã ghi
-  thì DB từ chối sửa hay xoá, chỉ phần đối chiếu được điền một lần; đường cloud không đọc các bảng này; lệnh trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
+- AC-8: Given lịch nạp sổ 15 phút, When bóng hỏng, treo quá 20 giây, chậm, bị tắt bằng công tắc, hay DB chưa áp 185, Then bước nạp sổ vẫn chạy xong trước và ghi như cũ; bóng hỏng hay
+  quá trần thì lịch thoát mã riêng (20, 21) và gọi tên bóng; đang tắt hay chưa áp 185 thì in một dòng và lịch thoát 0; gọi kèm đối số thì bóng không chạy; mọi ca thử của BT5 và BT6 giữ nguyên và xanh.
+- AC-9: Given DB đã có migration tới 182, When áp 185 rồi áp lại, Then hai bảng mới có mặt, không bảng cũ nào đổi; tệp lùi bỏ đúng hai bảng ấy; quyết định và mốc đã ghi
+  thì DB từ chối sửa hay xoá, chỉ phần đối chiếu được điền một lần; đường cloud không đọc hai bảng này; lệnh trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
 
 ## Coverage
 
-Số trong từng ô đếm từ log và manifest thật: design doc §2.
+Số trong từng ô đếm từ log và manifest thật (design doc §2). Sổ lượt chạy khớp log này 365 trên 365 dòng, nên không hỏi DB.
 
 - Trục A — đợt snapshot: đủ vùng | đủ trừ vùng luôn rỗng | thiếu vùng giữa | thiếu vùng cuối | một vùng, thu thử | lọc vùng | thu số người bán | chưa có manifest | manifest hỏng [thước CE: 354
   đợt của 746 snapshot trên máy thu, cộng mọi nhánh ghi snapshot trong ba bộ thu của S06]
 - Trục B — lệnh cũ đã làm gì với đợt: nạp đủ đúng thứ tự | nạp hỏng | nạp lại bản cũ | chưa đóng | không chạy | thứ tự khác | bước chế biến lỗi | thiếu bước [thước CE: 116 lượt trong
   log, cộng mọi lối thoát trong tệp bọc]
-- Trục C — lúc nhịp bóng rơi vào: giữa lượt thu | sau vùng cuối, lệnh cũ đang chạy | sau khi lệnh cũ xong | hai đợt cùng chờ | lúc mới bật | sau khi bóng nghỉ vài ngày [thước CE: nhịp 15 phút, lượt thu
+- Trục C — lúc nhịp bóng rơi vào: giữa lượt thu | sau vùng cuối, lệnh cũ đang chạy | sau khi lệnh cũ xong | hai đợt cùng chờ, hai lượt chồng nhau | lúc mới bật | sau khi bóng nghỉ vài ngày [thước CE: nhịp 15 phút, lượt thu
   dài khoảng 47 phút, chế biến tới 16 phút]
-- Trục D — máy: đã áp 184 | chưa áp | DB chết | danh sách vùng đổi | log bị cắt [thước CE: mọi đầu vào của một nhịp: thư mục snapshot, log, DB]
+- Trục D — máy: đã áp 185 | chưa áp | DB chết | bóng treo | bóng chậm | công tắc tắt | danh sách vùng đổi | log bị cắt [thước CE: mọi đầu vào của một nhịp: thư mục snapshot, log, DB]
 
 ## Đường đo
 
@@ -64,7 +64,7 @@ Số trong từng ô đếm từ log và manifest thật: design doc §2.
 - Thước: luật đúng trên lịch sử thật trước khi bật · số từ: phép đo E4 trên bản chép · bảo đảm bởi: AC-4
 
 Hàng nền, miễn số trên màn. «Khớp 100%» tính trên lượt lệnh cũ chạy trọn, đòi ít nhất 14 lượt. Lượt lệnh cũ hỏng ở bước nạp không có thứ tự nào để so, nên đếm riêng và in ra
-(Hỏi-1 trên thẻ). Có lượt không khớp thì sửa luật, đặt mốc mới và đo lại; hạn 10 ngày của ô cơ hội có sẵn 3 ngày cho việc đó.
+(Hỏi-1 trên thẻ). Phát lại lịch sử là bằng chứng thêm, không thay 7 ngày (Hỏi-2). Có lượt không khớp thì sửa luật, đặt mốc mới và đo lại; hạn 10 ngày của ô cơ hội có sẵn 3 ngày cho việc đó.
 
 ## Out of scope
 

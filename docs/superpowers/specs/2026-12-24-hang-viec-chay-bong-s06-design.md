@@ -19,12 +19,13 @@ không ghi bước nạp từng vùng, vì tệp bọc không in `JOB STEP` cho 
 | Lượt trong log, thu xong mà không nạp vùng nào (đêm 22/10, DB chết) | 1 trên 116 | quyết định «chạy», đối chiếu «lệch: nạp hỏng» |
 | Lượt có vùng trong danh sách mà không ra snapshot (vùng thứ sáu, bật từ 18/11, luôn 0 tin) | 72 trên 116 | luật chờ, §3 |
 | Lượt có sổ, đủ năm bước chế biến, mọi mã 0 | 73 trên 73 | đối chiếu bước chế biến |
-| Lượt có sổ, thiếu bước hay lỗi giữa | 0 trên 73 | có ca thử, chưa gặp thật |
-| Hai lượt của lệnh hằng ngày chồng nhau | 0; launchd không mở lượt thứ hai khi lượt đầu còn chạy | có ca thử, chưa gặp thật |
+| Lượt có sổ, thiếu bước | 0 trên 73 | ca cấy, chưa có ca thật |
+| Lượt có sổ, lỗi giữa | 0 trên 73 | ca cấy, chưa có ca thật |
+| Hai lượt của lệnh hằng ngày chồng nhau | 0; launchd không mở lượt thứ hai khi lượt đầu còn chạy | ca cấy, chưa có ca thật |
 | Khung giờ lịch không có snapshot mới | 0 từ 12/11 tới 23/12 | báo cáo đếm số lượt trong log, không đếm số đợt |
 | Đợt thu tay, không có trong log (ba đợt đủ vùng, một đợt chỉ có vùng đầu) | 4 | quyết định «chạy», đối chiếu «lệch: ngoài lịch» |
 | Đợt chỉ có một vùng, không phải vùng đầu danh sách (thu thử 24–25/11, một lượt lọc vùng) | 234 | quyết định «bỏ qua» |
-| Vùng có lỗi khi thu | 0 | có ca thử, chưa gặp thật |
+| Vùng có lỗi khi thu | 0 | ca cấy, chưa có ca thật |
 
 Danh sách vùng đã đổi ba lần: hai vùng ở 10 lượt, ba vùng ở 24 lượt, năm vùng ở 10 lượt, sáu vùng ở 72 lượt.
 
@@ -95,7 +96,7 @@ Một lượt đã đóng, có snapshot, mà không có quyết định nào là
 |---|---|
 | 0 | đủ 7 ngày, ít nhất 14 lượt chạy trọn đúng hạn, và mọi lượt chạy trọn đều khớp |
 | 1 | có lượt chạy trọn không khớp (kể cả lệch có lý do), có bỏ sót, hoặc có ca không rõ; gọi tên từng lượt |
-| 2 | chưa áp 184 |
+| 2 | chưa áp 185 |
 | 4 | chưa đủ: thiếu ngày, hoặc dưới 14 lượt chạy trọn đúng hạn |
 
 Lệnh luôn in: số lượt trong log, chạy trọn, khớp, lệch theo từng lý do, bỏ sót, không rõ, muộn, lượt lệnh cũ hỏng, lượt không ra snapshot, độ trễ quyết định, và số của
@@ -103,12 +104,14 @@ các mốc trước. Log bị cắt thì số lượt trong log giảm và đợ
 
 ## 4. Lưu ở đâu
 
-Migration 184, ba bảng, chỉ ở máy thu, không sync cloud, không có trường RESO tương ứng (dữ liệu vận hành):
+Migration 185, hai bảng, chỉ ở máy thu, không sync cloud, không có trường RESO tương ứng (dữ liệu vận hành):
 
 - `work_batches`: chuỗi, mã nguồn, khoá đợt, tên snapshot, danh sách vùng lúc quyết, vùng thiếu, quyết định, lý do, phiên bản luật, giờ đủ điều kiện, giờ quyết; kết
-  quả đối chiếu, lý do lệch, giờ so. Khoá duy nhất (chuỗi, khoá đợt).
+  quả đối chiếu, lý do lệch, giờ so. Khoá duy nhất (chuỗi, khoá đợt). Mốc đo là một dòng của bảng này, quyết định ghi là `moc`.
 - `work_items`: đợt, số thứ tự, tên bước, snapshot. Khoá duy nhất (đợt, số thứ tự). `mode` chỉ nhận `shadow`; BT8 mới mở giá trị khác.
-- `work_shadow_starts`: chuỗi, giờ đặt mốc, phiên bản luật, lý do. Chỉ thêm.
+
+Vì sao hai mà không một: một đợt có tới mười bước, và BT8 phải khoá, chạy, ghi kết quả từng bước một; gói các bước vào một ô mảng thì BT8 phải tách bảng ngay. Vì sao không
+ba: mốc đo chỉ có vài dòng và dùng chung khoá, giờ, phiên bản luật với đợt.
 
 Vì sao không ghi ra tệp: ADR-0020 điều 1 đặt hàng việc trong DB đang có, và BT8 cần đúng bảng này. Giá: hàng lên hạng T3.
 
@@ -117,13 +120,17 @@ Vì sao không ghi ra tệp: ADR-0020 điều 1 đặt hàng việc trong DB đa
 `pipeline/so-luot-chay/chay.sh`, lịch 15 phút đã cài từ BT5. Bước nạp sổ chạy trước như cũ; sau đó, khi lệnh được gọi không kèm đối số, gọi một nhịp bóng.
 
 - Không lịch mới, không chạm launchd, không chạm lệnh hằng ngày.
-- Bóng hỏng không ngăn được bước nạp, vì nạp đã xong. Mã thoát của lịch là mã của bước nạp khi khác 0, không thì mã của bóng, nên bóng hỏng hai nhịp liền thì bộ cảnh
-  báo đang có báo.
-- Chưa áp 184 thì bóng in một dòng và thoát 0: kéo `main` về trước khi áp không làm lịch đỏ. `--bao-cao` lúc ấy thoát 2.
-- Bóng có trần 20 giây cho cả nhịp; quá thì tự dừng, thoát 5.
+- Bóng chạy sau khi bước nạp đã xong và đã có mã thoát, nên bóng hỏng, treo hay chậm không đổi được dòng sổ nào.
+- **Trần riêng 20 giây**, đặt ở ngoài tiến trình bóng, nên bóng treo cứng vẫn bị dừng.
+- **Mã thoát riêng:** bước nạp khác 0 thì lịch mang mã của bước nạp. Bước nạp 0 thì bóng hỏng cho mã 20, quá trần cho mã 21. Dòng in gọi tên bóng.
+- **Công tắc tắt:** có tệp `~/.config/onehub/hang-viec-bong.tat` thì `chay.sh` không gọi bóng, in một dòng, lịch thoát theo bước nạp. Tệp chứ không phải dòng trong DB, để tắt được cả khi mã của bóng
+  hỏng ngay lúc nạp. Quãng tắt hiện thành bỏ sót hay muộn trong báo cáo, không biến mất.
+- Chưa áp 185 thì bóng in một dòng và thoát 0: kéo `main` về trước khi áp không làm lịch đỏ. `--bao-cao` lúc ấy thoát 2.
 - Không in dòng `JOB STEP` cho bóng: chuỗi bước của lịch này đã khai và đã được bộ thử BT6 ghim là một bước. Bóng có sổ riêng ở §4.
 
-Hồ sơ BT5 và BT6 khai `pipeline/so-luot-chay/**` trong `paths`, nên phải ghim lại chung với vòng này. Không sửa ca thử nào của hai hồ sơ ấy.
+**Không ghim lại BT5, BT6.** Hai hồ sơ ấy khai `pipeline/so-luot-chay/**` trong `paths`, nhưng lưới trước gộp chạy thử ngày 24/12 với một diff sửa `chay.sh` vẫn cho
+cả hai là OK, vì hồ sơ của chúng không nằm trong diff của PR. Lời hứa của chúng được giữ bằng bộ thử: E10 và E13 chạy trọn hai bộ ở lượt chấm, CI chạy lại ở PR. Không
+sửa ca thử nào của hai hồ sơ ấy. Trước khi gộp, chạy lại lưới với diff thật.
 
 ## 6. Lối đã loại
 
@@ -136,5 +143,5 @@ Hồ sơ BT5 và BT6 khai `pipeline/so-luot-chay/**` trong `paths`, nên phải 
 
 ## 7. Triển khai
 
-Sau gộp, dưới khoá máy thu: sao lưu không cần (ba bảng mới, không chạm bảng cũ), áp 184, chạy `bong.mjs --thu`, đọc kết quả, rồi để lịch tự gọi. Đồng hồ 7 ngày tính từ mốc mà
-nhịp đầu ghi. Lùi: bỏ ba bảng bằng `db/migrations/lui/lui-184.sql`; bóng tự về «chưa áp 184», không ảnh hưởng bước nạp.
+Sau gộp, dưới khoá máy thu: sao lưu không cần (hai bảng mới, không chạm bảng cũ), áp 185, chạy `bong.mjs --thu`, đọc kết quả, rồi để lịch tự gọi. Đồng hồ 7 ngày tính từ mốc mà
+nhịp đầu ghi. Lùi: bỏ hai bảng bằng `db/migrations/lui/lui-185.sql`; bóng tự về «chưa áp 185», không ảnh hưởng bước nạp.
