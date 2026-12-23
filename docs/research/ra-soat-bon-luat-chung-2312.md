@@ -1,7 +1,7 @@
 # Rà kho onehub-invest theo bốn luật dữ liệu chung (PR 844), 23/12/2026
 
-Mạnh giao ngày 23/12: «Mở phiên mới để rà soát hiện trạng hiện nay so với pr 844». Việc này chỉ đọc. Chưa sửa mã,
-`pipeline/mappings.yaml`, `CONTEXT.md`, ROADMAP hay lộ trình.
+Mạnh giao ngày 23/12: «Mở phiên mới để rà soát hiện trạng hiện nay so với pr 844». Phần rà chỉ đọc, không sửa mã,
+`pipeline/mappings.yaml`, `CONTEXT.md`, ROADMAP hay lộ trình; phần sửa tài liệu là DA82, nêu ở gạch đầu dòng cuối.
 
 - **Mã đọc ở** `main` `88b4d0cd3`, tức sau khi PR 844 gộp. So với mốc `10fe98185` của lời giao chỉ thêm bốn tệp của PR ấy.
 - **Số đếm** lấy từ DB máy thu, chỉ đọc, từ 11:53 tới 13:10 giờ Việt Nam ngày 23/12. Số lấy từ hồ sơ khác thì ghi nguồn và ngày.
@@ -52,6 +52,7 @@ Cần một PR nối tiếp, vì ba lẽ. DA82 sổ luật theo bốn luật chu
 ### Việc sắp ký hoặc sắp trình
 
 Không việc nào đang chờ ký bị bốn luật chặn. Mạnh đã trả lời ở mục 7, nên DA81 và PB42 đi tiếp được sau khi sửa như trong bảng.
+Cột «Đang ở đâu» là lúc rà, trưa 23/12; PB41 đường tìm dự án cho Inventory đã gộp sau đó, lúc 15:21 cùng ngày.
 
 | Việc | Đang ở đâu | Trả lời |
 |---|---|---|
