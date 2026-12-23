@@ -238,7 +238,9 @@ test("BT1-AC-6 lịch chép từ tệp lịch thật chạy tệp vừa thu vừ
 // ---------- AC-7: số 1, số 5 ----------
 
 test("BT1-AC-7 số 1 ở ba thế: chưa khai sổ, khai mà không migration, có migration", () => {
-  const chuaKhai = doMau().so[0];
+  const khongBang = structuredClone(luat);
+  khongBang.so_luot_chay.bang = null;
+  const chuaKhai = doMau({}, khongBang).so[0];
   assert.equal(chuaKhai.gia_tri, "0%");
   assert.equal(chuaKhai.ly_do, "chưa có sổ lượt chạy");
   const coBang = structuredClone(luat);

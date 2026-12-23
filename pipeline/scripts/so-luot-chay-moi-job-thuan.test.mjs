@@ -1,0 +1,235 @@
+// so-luot-chay-moi-job-thuan.test.mjs — BT6 so-luot-chay-moi-job: ca KHÔNG DB (khai báo theo lịch, tìm log, gom lượt, lệnh --phu).
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+
+import { docLog } from "../so-luot-chay/doc.mjs";
+import { ganLuot } from "../so-luot-chay/gom.mjs";
+import { CHUA_IN, MUC } from "../so-luot-chay/job-theo-lich.mjs";
+import { docLich, giaiTen, khopTen, logCua, tenCuoi, tenThat, tenTrongLog } from "../so-luot-chay/lich.mjs";
+import { doPhu, dongPhu } from "../so-luot-chay/phu.mjs";
+import { JOB_STEP_SH } from "./so-luot-chay-log-that.mjs";
+import { GOC, MUC_THAT, bocBuoc, chuPlist, phanLuotNhanh, tepBocCua } from "./so-luot-chay-tep-boc.mjs";
+
+const TMP = mkdtempSync(path.join(os.tmpdir(), "slm-thuan-"));
+after(() => rmSync(TMP, { recursive: true, force: true }));
+const bam = (chu) => createHash("sha256").update(chu).digest("hex");
+let stt = 0;
+const thuMuc = () => {
+  const d = path.join(TMP, String(++stt));
+  mkdirSync(d);
+  return d;
+};
+
+// ---- Khai báo ----
+
+test("danh sách thật: 25 lịch, không trùng nhãn, 6 có sổ, 19 chưa in chia 12, 4, 3 theo làn; một lịch chạy liên tục", () => {
+  const coSo = [...new Set(MUC.map((m) => m.label))];
+  const nhan = [...coSo, ...CHUA_IN.map((m) => m.label)];
+  assert.equal(nhan.length, 25);
+  assert.equal(new Set(nhan).size, 25);
+  assert.deepEqual([MUC.length, coSo.length, CHUA_IN.length], [7, 6, 19]);
+  const lan = Object.groupBy(CHUA_IN, (m) => m.lane);
+  assert.deepEqual(Object.fromEntries(Object.entries(lan).map(([k, v]) => [k, v.length])), { ZCode: 12, Claude: 4, LL: 3 });
+  assert.deepEqual(CHUA_IN.filter((m) => m.running).map((m) => m.schedule), ["collector-api"]);
+  for (const m of [...MUC, ...CHUA_IN]) assert.match(m.label, /^(?:com\.oneinvest\.[\w-]+|sha256:[0-9a-f]{64})$/);
+  for (const m of CHUA_IN) assert.ok(m.reason.length > 0, m.schedule);
+});
+
+test("tên khớp đúng chữ hoặc đúng băm; tên gần giống không khớp; bước ghi băm chỉ đổi khi đã thấy tên thật", () => {
+  const khai = `sha256:${bam("tac-vu-x")}`;
+  assert.deepEqual(["tac-vu-x", "tac-vu-x-2", "tac-vu", khai].map((t) => khopTen(t, khai)), [true, false, false, false]);
+  assert.deepEqual(["cloud-sync", "cloud-sync-do"].map((t) => khopTen(t, "cloud-sync")), [true, false]);
+  assert.deepEqual(giaiTen(["b1", khai], ["b1", "tac-vu-x"]), ["b1", "tac-vu-x"]);
+  assert.deepEqual(giaiTen(["b1", khai], ["b1"]), ["b1", khai]);
+});
+
+test("bảy mục khớp đúng log do job_step thật in; tên gần giống bị bỏ qua", () => {
+  const lenh = MUC_THAT.flatMap((m) => [...m.steps.map((b) => `job_step ${m.job} ${b} true`), `job_step ${m.job}-2 ${m.steps[0]} true`]).join("\n");
+  const kq = spawnSync("bash", ["-c", `. "$1"\n${lenh}`, "sinh", JOB_STEP_SH], { env: { PATH: process.env.PATH } });
+  assert.equal(kq.status, 0);
+  for (const m of MUC_THAT) {
+    const ten = tenThat(kq.stderr, m.khai.job);
+    assert.equal(ten, m.job, m.ten);
+    const { rows, rejects } = docLog(kq.stderr, ten);
+    assert.deepEqual(rejects, []);
+    const soMucCungTen = MUC_THAT.filter((x) => x.job === m.job).flatMap((x) => x.steps).length;
+    assert.equal(rows.length, soMucCungTen, m.ten);
+  }
+  assert.equal(tenThat(Buffer.from("JOB STEP [khac] bước a mã 0 giây 1 nhanh 0\n"), MUC_THAT[1].khai.job), null);
+  assert.deepEqual(["JOB STEP [a] x\nkhác\nJOB STEP [b] y\nJOB STEP [cụt\n", "không có gì\n", "JOB STEP [a"].map((c) => tenCuoi(Buffer.from(c))), ["b", null, null]);
+  assert.deepEqual(tenTrongLog(Buffer.from("x JOB STEP [a\nJOB STEP [b] c\nJOB STEP [b] d\n")), ["b"]);
+});
+
+test("đọc lịch đang cài: lấy nhãn và log; tệp nhị phân mang lỗi bằng băm, không làm hỏng tệp khác; thư mục vắng thì rỗng", () => {
+  const d = thuMuc();
+  writeFileSync(path.join(d, "com.oneinvest.a.plist"), chuPlist("com.oneinvest.a", "/x/a &amp; b.log"));
+  writeFileSync(path.join(d, "com.oneinvest.ten-kin.plist"), Buffer.from("bplist00\u0001\u0002"));
+  writeFileSync(path.join(d, "com.khac.b.plist"), chuPlist("com.khac.b", "/x/b.log"));
+  writeFileSync(path.join(d, "com.oneinvest.c.plist.bak"), chuPlist("com.oneinvest.c", "/x/c.log"));
+  assert.deepEqual(docLich(d), [
+    { label: "com.oneinvest.a", log: "/x/a & b.log" },
+    { label: null, log: null, loi: `lịch không đọc được: ${bam("com.oneinvest.ten-kin.plist").slice(0, 8)}` },
+  ]);
+  assert.deepEqual(docLich(path.join(d, "khong-co")), []);
+});
+
+test("log của mục: theo lịch đang cài, rồi mới tới đường khai; hai đường symlink ra cùng một tệp", () => {
+  const d = thuMuc();
+  mkdirSync(path.join(d, "kho"));
+  writeFileSync(path.join(d, "kho/x.log"), "");
+  symlinkSync(path.join(d, "kho"), path.join(d, "loi-tat"));
+  const muc = { label: `sha256:${bam("com.oneinvest.x")}`, log: "logs/x.log" };
+  const lich = [{ label: "com.oneinvest.x", log: path.join(d, "loi-tat/x.log") }];
+  assert.equal(logCua(muc, lich, d), path.join(d, "loi-tat/x.log"));
+  assert.equal(realpathSync(logCua(muc, lich, d)), realpathSync(path.join(d, "kho/x.log")));
+  assert.equal(path.basename(logCua(muc, lich, d)), "x.log");
+  assert.equal(logCua(muc, [], d), path.join(d, "logs/x.log"));
+  assert.equal(logCua({ label: "com.oneinvest.y" }, lich, d), null);
+});
+
+// ---- Chuỗi bước khai báo so với tệp bọc ----
+
+/** `chu`: chữ tệp bọc, đã cắt theo phần mà lịch ấy chạy. Tác vụ khác trong cùng tệp cũng là lệch. */
+function kiemChuoi(chu, m) {
+  const goi = bocBuoc(chu);
+  const lech = goi.length !== m.steps.length || goi.some(([job, buoc], i) => !khopTen(job, m.job) || !khopTen(buoc, m.steps[i]));
+  if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}`);
+}
+const phanCua = (m, chu) => (m.schedule === "s03-nap-15phut" ? phanLuotNhanh(chu) : chu);
+
+test("SLM-AC-7 chuỗi bước khai của cả bảy mục bằng dãy bước của tệp bọc, không mục nào bị bỏ sót", () => {
+  let so = 0;
+  for (const m of MUC) {
+    kiemChuoi(phanCua(m, tepBocCua(m).chu), m);
+    so += 1;
+  }
+  assert.equal(so, 7);
+});
+
+test("SLM-AC-7 chiều đỏ: bản sao tệp bọc thêm, bớt hay đổi chỗ một bước thì đỏ, gọi tên lịch", () => {
+  for (const m of MUC) {
+    const chu = phanCua(m, tepBocCua(m).chu);
+    const doi = new RegExp(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}$`);
+    const ten = MUC_THAT[MUC.indexOf(m)].job;
+    for (const them of [`job_run ${ten} buoc-moi node x.mjs`, `if true; then\n  job_step ${ten} buoc-moi true\nfi`, 'job_run "$TEN" buoc-moi true', "job_run tac-vu-khac b true"]) {
+      assert.throws(() => kiemChuoi(`${chu}\n${them}\n`, m), doi);
+    }
+    const goi = bocBuoc(chu);
+    assert.throws(() => kiemChuoi(goi.slice(1).map(([j, b]) => `job_run ${j} ${b} x`).join("\n"), m), doi);
+    if (goi.length > 1) assert.throws(() => kiemChuoi(goi.toReversed().map(([j, b]) => `job_run ${j} ${b} x`).join("\n"), m), doi);
+    kiemChuoi(`${chu}\n# job_run ${ten} buoc-cu x\n`, m);
+  }
+});
+
+// ---- Gom lượt ----
+
+const gio = (phut) => new Date(Date.UTC(2026, 11, 23, 0, phut));
+const dong = (step, bd, kt, offset = 0) => ({ step, startedAt: bd === null ? null : gio(bd), endedAt: kt === null ? null : gio(kt), offset });
+const chuoi = (ds, tu = 0) => ds.map((b, i) => dong(b, tu + i, tu + i + 1, tu * 100 + i));
+const gom = (moi, them) => ganLuot(moi, { cuoi: null, daCo: new Set(), ...them });
+const ket = (ds) => ds.map((r) => r.endsRun);
+
+test("SLM-AC-4 dấu kết lượt: đủ chuỗi, dạng ngắn, chuỗi cũ; các chỗ khác đều sai", () => {
+  const cs = MUC_THAT.find((m) => m.schedule === "cloud-sync");
+  assert.deepEqual(ket(gom(chuoi(cs.steps), cs)), cs.steps.map((_, i) => i === 3 || i === 10));
+  assert.deepEqual(ket(gom(chuoi(["sync-cloud"]), cs)), [true]);
+  assert.deepEqual(ket(gom(chuoi(["ha-bung-het-han"]), cs)), [false]);
+  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
+  assert.deepEqual(ket(gom(chuoi(s3.oldSteps), s3)).at(-1), true);
+});
+
+test("SLM-AC-4 chuỗi cũ chỉ tính trước lần đầu bước mới xuất hiện, trong log hay trong sổ", () => {
+  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
+  const moi = [...chuoi(s3.oldSteps, 0), ...chuoi(s3.steps, 20), ...chuoi(s3.oldSteps, 40)];
+  const kq = gom(moi, s3);
+  const cuoiLuot = [...new Set(kq.map((r) => r.runKey))].map((k) => kq.findLast((r) => r.runKey === k).endsRun);
+  assert.deepEqual(cuoiLuot, [true, true, false]);
+  assert.equal(gom(chuoi(s3.oldSteps), { ...s3, daCoBuocMoi: true }).at(-1).endsRun, false);
+});
+
+test("SLM-AC-4 lượt dở trong sổ nối tiếp bằng dãy bước đọc từ sổ; lượt chết ở bước đầu rồi lượt một bước tới sau thì không được coi là xong", () => {
+  const cs = MUC_THAT.find((m) => m.schedule === "cloud-sync");
+  const cuoi = { runKey: "cu", stepNo: 3, endedAt: gio(3), steps: cs.steps.slice(0, 3) };
+  assert.deepEqual(gom([dong("push-ops-facts", 3, 4)], { ...cs, cuoi }).map((r) => [r.runKey, r.endsRun]), [["cu", true]]);
+  assert.deepEqual(gom([dong("push-ops-facts", 3, 4)], { ...cs, cuoi: { ...cuoi, steps: undefined } }).map((r) => r.endsRun), [false]);
+  const gop = gom([dong("ha-bung-het-han", 0, 1), dong("sync-cloud", 15, 16)], cs);
+  assert.deepEqual([new Set(gop.map((r) => r.runKey)).size, ...ket(gop)], [1, false, false]);
+});
+
+// ---- Lệnh --phu ----
+
+/** 25 lịch giả lập: 6 có sổ (một lịch mang hai mục), 18 chưa đo, 1 chạy liên tục. Một nửa khai bằng băm như thật. */
+const nhanGia = (n) => `com.oneinvest.gia-${n}`;
+const khaiGia = (n) => (n % 2 ? `sha256:${bam(nhanGia(n))}` : nhanGia(n));
+const MUC_GIA = [0, 1, 2, 3, 3, 4, 5].map((n) => ({ schedule: `lich-${n}`, label: khaiGia(n) }));
+const CHUA_IN_GIA = Array.from({ length: 19 }, (_, i) => ({ schedule: `lich-${i + 6}`, label: khaiGia(i + 6), reason: `lý do ${i + 6}`, lane: "ZCode", ...(i === 18 && { running: true }) }));
+function caiGia(d, so = 25) {
+  for (let n = 0; n < so; n += 1) writeFileSync(path.join(d, `${nhanGia(n)}.plist`), chuPlist(nhanGia(n), `/x/${n}.log`));
+  return d;
+}
+
+/** Bản sao bộ nạp mang danh sách khai báo giả, chạy như tiến trình thật; không đặt DATABASE_URL. */
+function phuThat(lich) {
+  const d = thuMuc();
+  cpSync(path.join(GOC, "pipeline/so-luot-chay"), path.join(d, "so-luot-chay"), { recursive: true });
+  symlinkSync(path.join(GOC, "pipeline/node_modules"), path.join(d, "node_modules"));
+  writeFileSync(path.join(d, "so-luot-chay/job-theo-lich.mjs"), `export const MUC = ${JSON.stringify(MUC_GIA)};\nexport const CHUA_IN = ${JSON.stringify(CHUA_IN_GIA)};\n`);
+  const kq = spawnSync(process.execPath, [path.join(d, "so-luot-chay/nap.mjs"), "--phu", "--lich", lich], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: d } });
+  return { ma: kq.status, ra: kq.stdout + kq.stderr };
+}
+
+test("SLM-AC-5 đủ 25 lịch: ba con số, mỗi lịch chưa đo một dòng có lý do và làn, không có 100%, thoát 0", () => {
+  const { ma, ra } = phuThat(caiGia(thuMuc()));
+  assert.equal(ma, 0, ra);
+  const dongRa = ra.trimEnd().split("\n");
+  assert.equal(dongRa[0], "sổ phủ 6 trên 25 lịch · chưa đo 18 · chạy liên tục 1");
+  assert.deepEqual(dongRa.slice(1), CHUA_IN_GIA.map((m) => `${m.schedule}: ${m.reason} — ZCode`));
+  assert.doesNotMatch(ra, /100\s?%/);
+});
+
+test("SLM-AC-5 chiều đỏ: lịch lạ, lịch khai mà không cài, tệp không đọc được đều thoát 1 và gọi tên; tên nguồn cấy vào nhãn lạ không lọt ra", () => {
+  const KIN = "tennguongialap";
+  const la = caiGia(thuMuc());
+  writeFileSync(path.join(la, `com.oneinvest.${KIN}.plist`), chuPlist(`com.oneinvest.${KIN}`, `/x/${KIN}.log`));
+  const a = phuThat(la);
+  assert.equal(a.ma, 1);
+  assert.match(a.ra, new RegExp(`^lịch lạ: ${bam(`com.oneinvest.${KIN}`).slice(0, 8)}$`, "m"));
+  assert.ok(!a.ra.includes(KIN), "tên nguồn lọt ra đầu ra");
+  assert.match(a.ra, /^sổ phủ 6 trên 26 lịch · /);
+
+  const vang = caiGia(thuMuc());
+  for (const n of [3, 9]) rmSync(path.join(vang, `${nhanGia(n)}.plist`));
+  const b = phuThat(vang);
+  assert.equal(b.ma, 1);
+  assert.deepEqual(b.ra.match(/^lịch vắng: .*$/gm), ["lịch vắng: lich-3", "lịch vắng: lich-9"]);
+  assert.match(b.ra, /^sổ phủ 5 trên 23 lịch · chưa đo 17 · /);
+
+  const trung = caiGia(thuMuc());
+  writeFileSync(path.join(trung, "com.oneinvest.ban-sao.plist"), chuPlist(nhanGia(3), "/x/khac.log"));
+  const t = phuThat(trung);
+  assert.equal(t.ma, 1);
+  assert.deepEqual(t.ra.match(/^lịch trùng nhãn: .*$/gm), ["lịch trùng nhãn: lich-3"]);
+
+  const hong = caiGia(thuMuc());
+  writeFileSync(path.join(hong, `com.oneinvest.${KIN}.plist`), "bplist00");
+  const c = phuThat(hong);
+  assert.equal(c.ma, 1);
+  assert.match(c.ra, /^lịch không đọc được: [0-9a-f]{8}$/m);
+  assert.ok(!c.ra.includes(KIN));
+});
+
+test("SLM-AC-5 danh sách thật: cài đủ 25 lịch thì 6 trên 25, thoát 0", () => {
+  // Nhãn băm không dựng ngược được, nên thế mỗi nhãn băm bằng một chữ và băm lại chữ ấy.
+  const thay = new Map([...MUC, ...CHUA_IN].map((m, i) => [m.label, `com.oneinvest.the-${i}`]));
+  const doi = (ds) => ds.map((m) => ({ ...m, label: `sha256:${bam(thay.get(m.label))}` }));
+  const kq = doPhu([...thay.values()].map((label) => ({ label, log: null })), { MUC: doi(MUC), CHUA_IN: doi(CHUA_IN) });
+  assert.equal(kq.ma, 0);
+  const { ra, loi } = dongPhu(kq);
+  assert.deepEqual([ra[0], ra.length, loi], ["sổ phủ 6 trên 25 lịch · chưa đo 18 · chạy liên tục 1", 20, []]);
+  assert.ok(readFileSync(path.join(GOC, "pipeline/so-luot-chay/nap.mjs"), "utf8").includes("{ MUC, CHUA_IN }"));
+});
