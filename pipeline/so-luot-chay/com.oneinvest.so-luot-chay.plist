@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.oneinvest.so-luot-chay</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__ROOT__/pipeline/so-luot-chay/chay.sh</string>
+  </array>
+  <!-- BT5: tệp MẪU. Cài đặt do phiên ZV làm sau khi gộp và sau khi áp migration 178 -->
+  <key>StartInterval</key><integer>900</integer>
+  <key>StandardOutPath</key><string>__ROOT__/pipeline/logs/so-luot-chay.log</string>
+  <key>StandardErrorPath</key><string>__ROOT__/pipeline/logs/so-luot-chay.log</string>
+</dict>
+</plist>

@@ -30,6 +30,9 @@ job_run cloud-sync sync-cloud node "$ROOT/pipeline/sync-cloud.mjs"
 # CLOUD_SYNC_CHIEU_TUOI_GIAY (mặc định 72000 = 20 giờ); lượt sync kế gửi bản mới. KHÔNG qua job_run: làm tươi lỗi hay quá giờ chỉ in một
 # dòng JOB WARN, mã thoát của tác vụ giữ đúng mã của lượt sync. Chưa áp 175, bản chiếu còn non, hay đang có lượt khác → bỏ qua, thoát 0.
 node "$ROOT/pipeline/lam-tuoi-ban-chieu.mjs" --neu-cu "${CLOUD_SYNC_CHIEU_TUOI_GIAY:-72000}" || echo "JOB WARN [cloud-sync] bước lam-tuoi-ban-chieu mã $?" >&2
+# PB41 `data-api-du-an-cho-inventory`: làm tươi sổ dự án (danh_ba_so_du_an) khi cũ hơn 6 giờ; lượt sync kế gửi registry_projects. Cùng luật
+# với dòng trên: ngoài job_run, hỏng thì chỉ JOB WARN.
+node "$ROOT/pipeline/lam-tuoi-so-du-an.mjs" --neu-cu "${CLOUD_SYNC_SO_DU_AN_TUOI_GIAY:-21600}" || echo "JOB WARN [cloud-sync] bước lam-tuoi-so-du-an mã $?" >&2
 if [ "$phu" = 0 ]; then exit "$JOB_RC"; fi
 # DF1 `dong-chay-len-cloud`: làm tươi bảng số «Dòng chảy dữ liệu» (data_flow_snapshot, chỉ ở máy thu) TRƯỚC khi
 # push-ops-facts chở nó lên thành khối `dataFlow`. Hỏng thì khối mang computed_at cũ → trang cloud báo số cũ (ADR-0014).
