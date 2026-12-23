@@ -184,24 +184,28 @@ function may(ten, { ghi, coSan = [] } = {}) { // dựng một máy tạm đang �
   // Lệnh giả giữ đúng một tính của lệnh thật: thư mục bản ấy đã có trong bộ đệm thì không chép lại.
   fs.writeFileSync(path.join(bin, 'claude'), `#!/usr/bin/env node
 const fs=require('fs'),p=require('path');const a=process.argv.slice(2),V=process.env.HT79_CHO||'${MOI}',VC=process.env.HT79_CAI||V,GOI=${JSON.stringify(GOI)},loc=(f)=>!${JSON.stringify(DAU)}.includes(p.basename(f));
-if(a[1]==='marketplace'){const x=(...b)=>require('child_process').execFileSync('git',['-C',p.dirname(${JSON.stringify(cho)}),...b],{stdio:'ignore'});x('fetch','-q','--depth','1','origin','main');x('checkout','-qf','FETCH_HEAD');if(V!=='${MOI}')for(const g of GOI)fs.writeFileSync(p.join(${JSON.stringify(cho)},g,'.claude-plugin/plugin.json'),JSON.stringify({name:g,version:V}));process.exit(0)}
+if(a[1]==='marketplace'){const x=(...b)=>require('child_process').execFileSync('git',['-C',p.dirname(${JSON.stringify(cho)}),...b],{stdio:'ignore'});x('fetch','-q','--depth','1','origin',process.env.HT79_THE||'main');x('checkout','-qf','FETCH_HEAD');if(V!=='${MOI}')for(const g of GOI)fs.writeFileSync(p.join(${JSON.stringify(cho)},g,'.claude-plugin/plugin.json'),JSON.stringify({name:g,version:V}));process.exit(0)}
 if(process.env.HT79_HONG===a[2])process.exit(1);
+const doiCho=()=>{for(const x of [['fetch','-q','--depth','1','origin','v${CU}'],['checkout','-qf','FETCH_HEAD']])require('child_process').execFileSync('git',['-C',p.dirname(${JSON.stringify(cho)}),...x],{stdio:'ignore'})};
+if(process.env.HT79_DOI_TRUOC===a[2]){doiCho();process.exit(0)} // phiên ở worktree ghim v3.10.0 mở đúng lúc này: chợ về v3.10.0, lệnh cài không có gì để nâng
 const [g]=a[2].split('@'),s=${JSON.stringify(so)},d=JSON.parse(fs.readFileSync(s)),dich=p.join(${JSON.stringify(dem)},g,VC);
 if(!fs.existsSync(dich))fs.cpSync(p.join(${JSON.stringify(cho)},g),dich,{recursive:true});
 const thuc=(e)=>e.projectPath&&fs.existsSync(e.projectPath)&&fs.realpathSync(e.projectPath),goc=process.cwd().split('/.claude/worktrees/')[0],cho2=d.plugins[a[2]].some((e)=>e.scope==='project'&&a[4]==='project'&&thuc(e)===goc)?goc:process.cwd(); // lệnh thật: đứng trong worktree mà gốc kho có bản ghi thì nâng bản ghi của gốc
 for(const e of d.plugins[a[2]])if(e.scope===a[4]&&(e.scope==='user'||thuc(e)===cho2))Object.assign(e,{version:VC,installPath:dich,lastUpdated:'moi',gitCommitSha:'sha-'+VC});
 if(process.env.HT79_SUA&&a[4]==='project')fs.writeFileSync('.claude/settings.json','{"doi":1}');
-fs.writeFileSync(s,JSON.stringify(d));`, { mode: 0o755 });
+fs.writeFileSync(s,JSON.stringify(d));if(process.env.HT79_DOI_SAU===a[2])doiCho();`, { mode: 0o755 });
   fs.writeFileSync(path.join(t, 'gio/sitecustomize.py'), 'import time\ntime.time = lambda: 1797942604.0\n');
   const chay = ({ HT79_CONG_CU, ...them }, ...a) => { const r = spawnSync('python3', [HT79_CONG_CU ?? path.join(HERE, '../may/kit-may.py'), ...a], { encoding: 'utf8', env: { ...process.env, CLAUDE_CONFIG_DIR: C, HT79_KHO: kho, PYTHONPATH: path.join(t, 'gio'), PATH: `${bin}:${process.env.PATH}`, ...them } }); return { ma: r.status, ra: (r.stdout + r.stderr).trim() }; };
   const docSo = () => JSON.parse(fs.readFileSync(so, 'utf8')).plugins, ghiSo = (f) => { const p = docSo(); f(p); fs.writeFileSync(so, JSON.stringify({ version: 2, plugins: p })); };
   const m = { t, C, dem, kho, wt, so, cho, luu, chay, docSo, ghiSo, chep, goc: docSo(), e,
     xem: (nhan, r, ma, chu, ...them) => { const thieuChu = [].concat(chu).filter((c) => !r.ra.includes(c)), l = [...(r.ma === ma ? [] : [`thoát ${r.ma}, đòi ${ma}`]), ...thieuChu.map((c) => `không in «${c}»`), ...them.flat().filter(Boolean)]; xet(!l.length, `${ten} · ${nhan} ${l.length ? `— ${l.join(' · ')} — cuối: ${r.ra.split('\n').at(-1).slice(0, 160)}` : ''}`); },
+    // Như app: phiên mở ở worktree ghim thẻ khác thì chợ của cả máy theo thẻ ấy. Đã thấy với claude thật ngày 23/12.
+    phienGhim: (v) => { gitO(path.dirname(cho), 'fetch', '-q', '--depth', '1', 'origin', `v${v}`); gitO(path.dirname(cho), 'checkout', '-qf', 'FETCH_HEAD'); m.napLai(); },
     // Như app: sổ cài đổi thì mọi phiên đang mở nạp lại gói, và phiên lấy bản của CHỢ về bộ đệm.
     napLai: () => { for (const g of GOI) { const v = JSON.parse(fs.readFileSync(path.join(cho, g, '.claude-plugin/plugin.json'), 'utf8')).version; if (!fs.existsSync(path.join(dem, g, v))) chep(path.join(cho, g), path.join(dem, g, v)); } },
     // Trạng thái máy, đọc từ sổ và bộ đệm: mảng rỗng là đúng.
     dungMoi: (tru = () => false, nen = m.goc) => GOI.flatMap((g) => [...docSo()[`${g}@delivery-loop`].flatMap((x, i) => { const cu = nen[`${g}@delivery-loop`][i], minh = x.scope === 'user' || `${x.projectPath}/`.startsWith(`${kho}/`); if (tru(x)) return []; return minh ? (x.version === MOI && x.installPath === path.join(dem, g, MOI) ? [] : [`${g} ${x.scope} ở ${x.version}`]) : JSON.stringify(x) === JSON.stringify(cu) ? [] : [`${g} của kho khác bị đổi`]; }), ...(cay(path.join(dem, g, MOI)) === cayThat(g, MOI) ? [] : [`bộ đệm ${g}/${MOI} khác gói thật`])]),
-    dungCu: (mong = m.goc) => GOI.flatMap((g) => [...(JSON.stringify(docSo()[`${g}@delivery-loop`]) === JSON.stringify(mong[`${g}@delivery-loop`]) ? [] : [`sổ của ${g} khác lúc trước khi nâng`]), ...fs.readdirSync(path.join(dem, g)).filter((v) => ![CU, XUA].includes(v)).map((v) => `bộ đệm còn ${g}/${v}`), ...(cay(path.join(dem, g, CU)) === cayThat(g, CU) ? [] : [`bộ đệm ${g}/${CU} khác gói thật`])]) };
+    dungCu: (mong = m.goc) => GOI.flatMap((g) => [...(JSON.stringify(docSo()[`${g}@delivery-loop`]) === JSON.stringify(mong[`${g}@delivery-loop`]) ? [] : [`sổ của ${g} khác lúc trước khi nâng`]), ...fs.readdirSync(path.join(dem, g)).filter((v) => ![CU, XUA].includes(v) && !(v === MOI && fs.readdirSync(path.join(dem, g, v)).every((f) => [...DAU, 'HT79-GIU-CHO.txt'].includes(f)))).map((v) => `bộ đệm còn ${g}/${v}`), ...(cay(path.join(dem, g, CU)) === cayThat(g, CU) ? [] : [`bộ đệm ${g}/${CU} khác gói thật`])]) };
   return m;
 }
 function E6() {
@@ -230,10 +234,12 @@ function E6() {
       m.xem('lùi lần hai trong cùng một giây', m.chay({}, 'lui'), 0, `ở ${CU}`, m.dungCu(mong));
     }
     { // Hai lỗi của Mac mini ngày 23/12: gốc kho cũng có bản ghi; và lùi mà chợ còn ở 3.11.0.
-      const coGoc = { ghi: ({ plugins, e, kho }) => { for (const g of GOI) plugins[`${g}@delivery-loop`].splice(1, 0, e(g, CU, 'project', kho)); } };
+      const coGoc = { ghi: ({ plugins, e, kho }) => { fs.mkdirSync(path.join(kho, '.claude/worktrees/b')+'/.claude', { recursive: true }); for (const g of GOI) { plugins[`${g}@delivery-loop`].splice(1, 0, e(g, CU, 'project', kho)); plugins[`${g}@delivery-loop`].push(e(g, CU, 'project', path.join(kho, '.claude/worktrees/b'))); } } };
       const m = dung('gốc kho có bản ghi', coGoc); m.chay({}, 'sao-luu');
-      m.xem('nâng: bản ghi của worktree theo bản ghi gốc kho', m.chay({}, 'nang'), 0, [`theo gốc kho: knowledge ở ${m.wt}`, `ở ${MOI}`], m.dungMoi()); m.napLai();
+      m.xem('nâng: bản ghi của worktree theo bản ghi gốc kho', m.chay({}, 'nang'), 0, [...GOI.flatMap((g) => ['a', 'b'].map((w) => `theo gốc kho: ${g} ở ${path.join(m.kho, '.claude/worktrees', w)}`)), `ở ${MOI}`], m.dungMoi()); m.napLai();
       m.xem('lùi: chợ về theo, phiên đang mở nạp lại cũng không đưa 3.11.0 về', m.chay({}, 'lui'), 0, `ở ${CU}`, (m.napLai(), m.dungCu()), m.chay({}, 'kiem', CU).ma ? 'kiểm sau khi nạp lại không đạt' : '');
+      m.xem('lùi xong, phiên mở ở worktree ghim v3.11.0 kéo chợ lên: 3.11.0 không vào lại bộ đệm', (m.phienGhim(MOI), m.chay({}, 'kiem', CU)), 0, `ở ${CU}`, m.dungCu());
+      m.xem('lùi lại lần nữa sau đó', m.chay({}, 'lui'), 0, `ở ${CU}`, m.dungCu());
       m.xem('nâng lại từ chợ đã lùi', m.chay({}, 'nang'), 0, `ở ${MOI}`, m.dungMoi());
       fs.rmSync(path.join(m.t, 'x'), { recursive: true, force: true }); const nguon = gitO(path.dirname(m.cho), 'remote', 'get-url', 'origin').trim(), so = fs.readFileSync(m.so, 'utf8'); gitO(path.dirname(m.cho), 'remote', 'set-url', 'origin', path.join(m.t, 'khong-co')); gitO(path.dirname(m.cho), 'tag', '-d', `v${CU}`);
       m.xem('lùi khi mất mạng: dừng, chưa đổi gì', m.chay({}, 'lui'), 1, 'chưa đưa được chợ về', fs.readFileSync(m.so, 'utf8') === so ? '' : 'sổ đã đổi', m.dungMoi()); gitO(path.dirname(m.cho), 'remote', 'set-url', 'origin', nguon);
@@ -259,12 +265,21 @@ json.dump, os.replace = dump, replace
       const a = dung('sổ bị ghi xen', coGoc); a.chay({}, 'sao-luu'); chen(a, 'truoc');
       a.xem('phiên khác ghi giữa lúc đọc và lúc ghi: giữ cả hai', a.chay({}, 'nang'), 0, `ở ${MOI}`, a.dungMoi(), a.docSo()['phien-khac@cho-khac'] ? '' : 'mất bản ghi của phiên khác');
       const b = dung('sổ bị đè lại', coGoc); b.chay({}, 'sao-luu'); chen(b, 'sau');
-      b.xem('phiên khác đè sổ cũ ngay sau lúc ghi: không in ĐẠT, nêu đúng chỗ', b.chay({}, 'nang'), 1, `acceptance-gate ở ${b.wt} `);
+      b.xem('phiên khác đè sổ cũ ngay sau lúc ghi: không in ĐẠT, nêu đúng chỗ, bảo chạy lại', b.chay({}, 'nang'), 1, `acceptance-gate ở ${b.wt} vẫn ở bản ${CU}: phiên khác vừa đổi chợ hay sổ cài — chạy lại`);
       a.ghiSo((p) => { delete p['phien-khac@cho-khac']; });
       a.xem('lúc lùi cũng giữ cả hai', a.chay({}, 'lui'), 0, `ở ${CU}`, a.dungCu(), a.docSo()['phien-khac@cho-khac'] ? '' : 'mất bản ghi của phiên khác');
       chen(b, 'thoi'); b.chay({}, 'nang'); chen(b, 'sau');
       b.xem('bị đè ngay sau lúc lùi: không in ĐẠT, nêu đúng chỗ', b.chay({}, 'lui'), 1, `acceptance-gate ở cấp user là ${MOI}`); chen(b, 'thoi');
       b.xem('chạy lại lệnh lùi thì xong', b.chay({}, 'lui'), 0, `ở ${CU}`, b.dungCu());
+    }
+    { // Phiên khác mở ở worktree ghim v3.10.0 trong lúc nâng: chợ của cả máy bị kéo về 3.10.0.
+      const m = dung('chợ bị đổi giữa chừng'); m.chay({}, 'sao-luu');
+      m.xem('lệnh cập nhật chợ chỉ ra v3.10.0 vì chợ bị ghim, rồi chợ bị kéo về ngay sau gói cuối: vẫn nâng, đúng byte 3.11.0', m.chay({ HT79_THE: `v${CU}`, HT79_DOI_SAU: 'knowledge@delivery-loop' }, 'nang'), 0, `ở ${MOI}`, m.dungMoi());
+      const n = dung('chợ bị đổi trước một gói'); n.chay({}, 'sao-luu');
+      n.xem('dừng, bảo chạy lại chứ không bảo lùi', n.chay({ HT79_DOI_TRUOC: 'dispatch@delivery-loop' }, 'nang'), 1, `dispatch ở cấp user vẫn ở bản ${CU}: phiên khác vừa đổi chợ hay sổ cài — chạy lại`);
+      n.xem('chạy lại thì nâng nốt', n.chay({}, 'nang'), 0, `ở ${MOI}`, n.dungMoi());
+      fs.cpSync(path.join(n.dem, 'roadmap', CU), path.join(n.dem, 'roadmap', MOI), { recursive: true });
+      n.xem('thư mục 3.11.0 chứa mã 3.10.0 thì kiểm đỏ', n.chay({}, 'kiem', MOI), 1, `thư mục roadmap/${MOI} chứa bản ${CU}`);
     }
     { // Lệnh cài ra bản lạ dù chợ ở 3.11.0.
       const m = dung('bản lạ'); m.chay({}, 'sao-luu');

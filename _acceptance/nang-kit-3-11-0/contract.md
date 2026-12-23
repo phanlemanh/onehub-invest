@@ -32,7 +32,7 @@ kho; cài gói trên hai máy làm trong khoảng ngừng theo `docs/plan/nang-k
 
 Trục là bảy chỗ bản nâng chạm (bảng «Đổi gì» của design doc), mỗi chỗ một AC. Tệp chép CI đếm từ khối `INIT-CI-COPY-LIST` của chính
 kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên hai máy thật ngày
-23/12: M5 đạt, Mac mini dừng rồi lùi vì hai lỗi mà lượt diễn chưa bắt; bản vá có ca E6 riêng cho cả hai lỗi, chưa chạy lại trên máy thật.
+23/12: M5 đạt, Mac mini dừng rồi lùi vì hai lỗi mà lượt diễn chưa bắt; bản vá có ca E6 riêng cho cả hai lỗi và cho lỗi thứ ba mà lượt chấm lại tìm ra (chợ đổi theo thẻ của worktree mở phiên), chưa chạy lại trên máy thật.
 
 ## Đường đo
 
@@ -73,3 +73,5 @@ kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên 
   - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
   - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
   - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.
+- Known limits — thêm sau lượt chấm lại 2026-12-23, chờ Mạnh nhận khi ký lại:
+  - AC-6: sau khi lùi, bộ đệm còn một thư mục giữ chỗ tên `3.11.0`, không có gói. Xoá nó, hay Claude Code tự dọn nó sau một thời gian, thì phiên mở ở worktree ghim v3.11.0 lại chép được 3.11.0 về; chạy lại `lui` là có lại.

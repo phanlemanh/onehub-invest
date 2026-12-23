@@ -31,6 +31,10 @@
 
   Đã sửa cả hai. Dựng lại bằng đúng bản Claude của app, tám phiên mở và nhận lệnh nạp lại: nâng, lùi, nâng lại, lùi lại đều đạt. Không cần
   đóng app. Máy thật có 19 phiên, chưa thử đúng số ấy.
+- **Lỗi thứ ba, lượt chấm lại 23/12 thấy trước khi nâng:** phiên mở ở worktree nào thì chợ của cả máy theo thẻ mà worktree ấy ghim. Chiều 23/12 Mac
+  mini có 39 worktree ghim v3.10.0 và 14 ghim v3.11.0, nên chợ đổi qua lại. Lùi xong mà mở phiên ở worktree ghim v3.11.0 thì 3.11.0 về lại; nâng mà
+  chợ bị kéo về giữa chừng thì thư mục 3.11.0 có thể chứa mã 3.10.0. Đã sửa, và thử bằng phiên Claude thật ở cả hai chiều: chợ đổi, máy giữ
+  đúng bản.
 
 ## Điều phải biết trước
 
@@ -40,7 +44,8 @@
   acceptance-gate 3.11.0. Đã so giá trị mọi khoá trên cấu hình của kho và của mọi worktree đang mở: cách ghép ấy không lệch khoá nào.
 - **Phiên đang mở cũng có thể nạp gói 3.11.0** (đã thấy ở phiên của BT3 và của HT11 chiều 22/12; worktree HT11 có ghi 3.10.0). Lượt chấm gọi bằng đường
   gói 3.11.0 thì M5 báo thiếu bản: khe ấy bị coi là hỏng 15 phút và lượt quay về Mac mini. Tới khoảng ngừng, lệnh chấm phải ghi đường 3.10.0.
-- `ref` trong `.claude/settings.json` là lời khai của kho, không giữ được bản trên máy.
+- `ref` trong `.claude/settings.json` không giữ được bản trên máy, nhưng kéo được chợ: phiên mở ở kho nào thì chợ theo thẻ kho ấy ghim. Chợ ở bản
+  nào không quyết bản đang chạy; bộ đệm và sổ cài mới quyết.
 - Nhánh đang mở không cần lấy `main` riêng cho bản nâng. CI chấm trên bản gộp thử với `main`.
 
 Mọi lệnh dưới đây gõ trên Mac mini, chép nguyên dòng. Công cụ là `_acceptance/nang-kit-3-11-0/may/kit-may.py`; lệnh cho M5 đưa công cụ ấy qua `ssh`. Lệnh nào của công cụ
@@ -126,6 +131,9 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
 
 3. **Sao lưu** M5 rồi Mac mini. Đạt khi dòng cuối của mỗi lệnh là `ĐẠT sao lưu: năm gói 3.10.0 trùng byte, ở …`:
 
+   **Lượt nâng lại sau 23/12:** checkout chính đã có công cụ, nên bỏ đoạn `/.claude/worktrees/db-tu-len-sau-khoi-dong` khỏi đường dẫn. Cả hai máy
+   đã có bản sao lưu từ lượt trước; lệnh không ghi đè, chỉ kiểm lại.
+
    ```bash
    ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - sao-luu' < ~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong/_acceptance/nang-kit-3-11-0/may/kit-may.py
    ```
@@ -148,7 +156,7 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    PR vá chưa vào checkout chính, chưa nâng:
 
    ```bash
-   grep -q 'def theo_goc' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && grep -q 'def cho_ve_cu' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && echo 'công cụ đã có bản vá'
+   grep -q 'def theo_goc' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && grep -q 'def giu_cho' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && echo 'công cụ đã có bản vá'
    ```
 
    Đạt khi lệnh sau in `đã gộp và đã kéo về`:
@@ -178,7 +186,8 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py nang
    ```
 
-   - `DỪNG: … chạy lại lệnh này để làm nốt`: chạy lại đúng lệnh ấy.
+   - `DỪNG: … chạy lại lệnh này để làm nốt`: chạy lại đúng lệnh ấy. Gồm cả `… vẫn ở bản 3.10.0: phiên khác vừa đổi chợ hay sổ cài`.
+   - `DỪNG: chưa đưa được chợ về 3.11.0`: xem mạng rồi chạy lại đúng lệnh ấy.
    - `DỪNG: chợ đang ở …, không phải 3.11.0 — chưa cài gói nào`: máy ấy chưa đổi gì. Máy nào đã nâng thì lùi theo mục dưới, rồi mở lại pha.
    - `DỪNG: … ra bản …, không phải 3.11.0`: lùi theo mục dưới, trên cả hai máy.
    - `DỪNG: cập nhật chợ hỏng`: chưa cài gì; xem mạng rồi chạy lại đúng lệnh ấy.
@@ -288,7 +297,9 @@ thì thư mục ấy đã có, và `lui` vẫn chạy.
    - Dựng lại 3.10.0 từ bản sao lưu nếu thư mục ấy mất hay lệch.
    - Đưa mọi bản ghi cao hơn 3.10.0 trong sổ cài về như lúc sao lưu; bản ghi nào lúc ấy đã cao hơn 3.10.0, chưa có, hay trỏ thư mục đã mất thì
      về 3.10.0.
-   - Dời mọi bản cao hơn 3.10.0 khỏi bộ đệm sang `~/.claude/sao-luu-ht79` (không xoá).
+   - Dời mọi bản cao hơn 3.10.0 khỏi bộ đệm sang `~/.claude/sao-luu-ht79` (không xoá), và để lại một thư mục giữ chỗ tên `3.11.0` chỉ có tệp
+     `HT79-GIU-CHO.txt`. Đừng xoá thư mục ấy: nhờ nó mà phiên mở ở worktree ghim v3.11.0 không chép 3.11.0 về lại. Bộ dò của kit bỏ qua nó, và
+     `nang` tự thay nó bằng gói thật.
 
    Phiên khác ghi sổ cài đúng lúc ấy thì lệnh đọc lại rồi làm lại, không đè. `DỪNG: sổ cài bị phiên khác ghi liên tục …`, hay `DỪNG: chưa đúng bản
    3.10.0 …` ngay sau khi lùi: chạy lại đúng lệnh ấy.
@@ -309,7 +320,8 @@ thì thư mục ấy đã có, và `lui` vẫn chạy.
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py lui
    ```
 
-   Phiên đang mở nạp lại gói trong vài giây sau lệnh ấy. Chờ 10 giây rồi kiểm lại, dòng cuối vẫn phải như trên:
+   Phiên đang mở nạp lại gói trong vài giây sau lệnh ấy. Chờ 10 giây rồi kiểm lại, dòng cuối vẫn phải như trên. Kiểm lại lần nữa sau bước 4, khi các
+   phiên đã mở lại; không đạt thì chạy lại `lui`:
 
    ```bash
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py kiem 3.10.0
