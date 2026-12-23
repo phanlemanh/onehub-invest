@@ -1,19 +1,21 @@
 ---
 schema_version: 2
 feature_slug: kiem-duong-lui-khong-bao-trung-oan
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 73f4029ef25700113eef0c6524222c5d76c891fe
-human_signoff:
+human_signoff: Mạnh 2026-12-23
 ---
 
 # Evidence Report: kiem-duong-lui-khong-bao-trung-oan
 
 còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+
+Định đoạt 23/12: Mạnh ký kèm giới hạn; mục AC-6 nằm ở Known limits của hợp đồng.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|

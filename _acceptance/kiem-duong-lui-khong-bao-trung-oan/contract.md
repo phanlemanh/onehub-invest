@@ -5,7 +5,7 @@ slug: kiem-duong-lui-khong-bao-trung-oan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 ---
@@ -67,3 +67,8 @@ kiểu, câu lấy từ chính lượt chạy. Đủ vì tập câu là hữu h�
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: phép đo cỡ bảng E7 không tự chạy lại khi 13 trong 15 tệp được miễn thay đổi.
+  - Ngoài-4: bằng chứng E6, E7 không bị coi là cũ khi một số tệp chúng đọc thay đổi, như `db/db-thu.sh`.
+  - Ngoài-5: phép quét không thấy câu ghép cả dòng qua một biến trung gian; ca lành «script chung» của E6 vì thế không chứng được gì.
+  - AC-6: phép quét sót hai dạng câu băm trọn bảng mà HT80 thấy: bí danh nằm ở chuỗi khác (`pipeline/scripts/check-cloud-sync.mjs`) và phần trừ cột là biến (`pipeline/scripts/don-nhom-hai-lan.itest.mjs`). Hai tệp ấy vẫn được quét thấy nhờ câu khác; tệp mới chỉ dùng một trong hai dạng thì bị bỏ qua.
