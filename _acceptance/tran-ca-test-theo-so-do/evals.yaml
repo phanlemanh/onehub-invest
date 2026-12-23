@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 slug: tran-ca-test-theo-so-do
 evals:
