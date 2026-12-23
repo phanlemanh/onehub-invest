@@ -1,5 +1,5 @@
 {
- "feature_plain": "3.046 căn S16 đang trống trong danh bạ có diện tích, phòng ngủ, hướng; không căn nào rời danh bạ trên cloud.",
+ "feature_plain": "3.046 căn S16 đang trống trong danh bạ có diện tích, phòng ngủ, hướng; không căn nào rời danh bạ trên cloud. Anh cần biết trước khi duyệt: các mốc số trên thẻ này lấy từ một lượt đo tôi chạy bằng khoá quản trị máy M5, ngoài phạm vi khoá ấy; mọi mốc sẽ được đếm lại qua đường chấm bình thường trước khi ghi bất cứ gì.",
  "will_do": [
   {
    "id": "AC-1",
