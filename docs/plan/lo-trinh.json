@@ -11064,7 +11064,7 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 5,
+      "tieu_chi": 3,
       "dung_tren": [],
       "cau_giao": "Hai ca test app thôi đỏ ngẫu nhiên: ca TA-AC-3 không mất số đếm khi đầu ra tiến trình con tới muộn, ca DO3-AC-7 không đỏ khi lượt chạy vắt qua nửa đêm giờ Việt Nam",
       "bat_khi": "Dựng đúng cảnh gây đỏ thì bản cũ đỏ và bản sửa xanh: đầu ra tới sau khi tiến trình con thoát; nửa đêm rơi vào giữa lúc chốt ngày và lúc ghi. Mất số thật trong cùng một ngày vẫn đỏ",
