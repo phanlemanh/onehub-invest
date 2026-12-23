@@ -10977,6 +10977,27 @@
         "pipeline/sql/460_thuoc-do-tre.sql"
       ],
       "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
+    },
+    {
+      "ma": "HT90",
+      "slug": "hai-ca-app-chap-chon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT90"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "Hai ca test app thôi đỏ ngẫu nhiên: ca TA-AC-3 không mất số đếm khi đầu ra tiến trình con tới muộn, ca DO3-AC-7 không đỏ khi lượt chạy vắt qua nửa đêm giờ Việt Nam",
+      "bat_khi": "Dựng đúng cảnh gây đỏ thì bản cũ đỏ và bản sửa xanh: đầu ra tới sau khi tiến trình con thoát; nửa đêm rơi vào giữa lúc chốt ngày và lúc ghi. Mất số thật trong cùng một ngày vẫn đỏ",
+      "vi_sao": "TA-AC-3 đỏ trên CI của PR 856 (23/12); DO3-AC-7 đỏ quanh 00:00 ngày 07/12 và 24/12 trên khe chấm. Mỗi lần đỏ oan tốn một lượt chạy lại. GS cấp mã 24/12.",
+      "vung": [
+        "app/tests/api-surface-tep-an.test.tsx",
+        "app/tests/do-lam-giau.test.tsx"
+      ],
+      "ghi_chu": "Chỉ sửa test, không đụng mã sản phẩm."
     }
   ],
   "chan_troi": [

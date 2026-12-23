@@ -1,0 +1,68 @@
+{
+ "feature_plain": "Hai bài kiểm tự động của app thôi báo đỏ oan, mà vẫn báo đỏ khi sản phẩm hỏng thật.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ để bài kiểm bộ quét API (TA-AC-3) đợi đọc hết đầu ra rồi mới đếm, nên không còn báo «0 tệp» khi máy chậm; bộ quét hỏng thì bài kiểm vẫn đỏ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ để bài kiểm khối Làm giàu (DO3-AC-7) dựng lại số một lần khi lượt chạy vắt qua nửa đêm, nên không còn đỏ oan; mã đếm hỏng thì bài kiểm vẫn đỏ, kể cả lúc nửa đêm."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG đổi tệp sản phẩm nào; người dùng không thấy gì khác."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không ghim lại ba hồ sơ cũ có chạm hai bài kiểm này: chúng đã cũ sẵn trên nhánh chính và lưới trước gộp không đòi."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa một bài kiểm cùng họ ở phần đường ống; nó cũng có thể đỏ lúc nửa đêm nhưng chưa có lần nào được ghi."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa mã dựng số thử hay mã đo làm giàu."
+  }
+ ],
+ "scope_plain": "Vòng này chỉ sửa hai tệp kiểm.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bài kiểm bộ quét API: đã thử đầu ra tới muộn với bản cũ và bản mới, và bộ quét lành với hỏng (AC-1)."
+  },
+  {
+   "i": 1,
+   "p": "Bài kiểm khối Làm giàu: đã thử trọn ngày và vắt nửa đêm, bản cũ và bản mới, mã đếm lành và hỏng (AC-2)."
+  },
+  {
+   "i": 2,
+   "p": "Nửa đêm rơi vào đoạn khác của bài kiểm không làm đỏ; tệ nhất là dựng số thừa một lần."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Phép đo cũ không phát hiện việc hạ ngưỡng của bài kiểm. Đã thêm phép so từng ký tự với bản trước; năm bản làm hỏng đều bị bắt."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo cũ chưa chứng bài kiểm thật dùng cách đợi mới. Đã thêm hai bản làm hỏng đúng chỗ ấy."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo phạm vi chỉ đúng trước khi gộp. Đã sửa để sau khi gộp vẫn đo được."
+  },
+  {
+   "i": 3,
+   "p": "Việc bỏ ghim lại hồ sơ cũ trái lời giao mà chưa có câu trả lời. Giám sát đã phán đồng ý bỏ ngày 24/12."
+  },
+  {
+   "i": 4,
+   "p": "Lượt đo chạy đúng nửa đêm thật có thể đỏ oan. Nay lượt ấy tự chạy lại."
+  }
+ ]
+}
