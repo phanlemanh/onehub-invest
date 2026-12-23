@@ -5,7 +5,7 @@ slug: thuoc-tt1-theo-chu-giu-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-23-thuoc-tt1-theo-chu-giu-cho-design.md
 lo_trinh_ma: HT86
 approved_by: Mạnh
@@ -70,3 +70,9 @@ Source input: lời giao HT86 của giám sát đợt `msd-nam-vong`, 23/12.
 - Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này cơ sở dữ liệu thử không còn được dọn sau mỗi lượt chạy, phép kiểm vẫn có thể báo đạt và rác tích dần trên máy chạy kiểm. — `_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs`
 - Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Ở kỳ dữ liệu ít khác biệt, phép đối chiếu vẫn báo đạt dù chưa chứng minh được nó sẽ phát hiện khi thời điểm tính độ trễ bị sai. — `scripts/thuoc-dang-den-invest-that.mjs`
 - Ngoài-5 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này cách ghi khoảng diện tích thay đổi, phép kiểm vẫn có thể báo đạt trong khi số độ trễ của thước đã sai trên dữ liệu thật. — `scripts/thuoc-dang-den-invest.db.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: Cổng đổi luật tin nào được hiện thì hồ sơ này có thể không tự báo cần đo lại; ai đổi luật ấy phải chạy lại thước.
+  - Ngoài-2: Thước này và thước vòng phút (BT22) lấy mốc khác nhau ở tin S03 chỉ có dải diện tích; không so thẳng hai số.
+  - Ngoài-3: DB thử thôi được dọn sau mỗi lượt thì phép kiểm vẫn có thể báo đạt.
+  - Ngoài-4: Ở kỳ dữ liệu ít khác biệt, phép đối chiếu báo đạt mà chưa chứng minh nó bắt được mốc độ trễ sai.
+  - Ngoài-5: Cách ghi dải diện tích đổi sau này thì phép kiểm vẫn có thể báo đạt dù độ trễ trên dữ liệu thật đã sai.
