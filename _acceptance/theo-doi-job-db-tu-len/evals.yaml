@@ -8,7 +8,7 @@ evals:
     executor: test
     cmd: node --test --test-name-pattern '^HT82-AC-1 ' scripts/canh-bao-bang-job.test.mjs
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, scripts/canh-bao-bang-job.test.mjs]
-    expected: "Qua chayLuot thật với gh giả ghi sổ, launchctl giả, tệp trạng thái thật trên đĩa đọc lại giữa các lượt. Lượt mã 1 → sổ gh có đúng 1 mo khoá job-fail:colima-tu-len; 287 lượt tiếp (chưa tròn một ngày) → vẫn 1 mo, số nhac = 3 (mỗi 6 giờ), 0 dong; rồi lượt mã 0 → đúng 1 dong. 0 dòng WARN «không ở bảng» cho nhãn này. Chiều đỏ: bản sao bảng bỏ dòng colima-tu-len, cùng chuỗi → 0 mo và mỗi lượt một WARN «không ở bảng»"
+    expected: "Qua chayLuot thật với gh giả ghi sổ, launchctl giả, tệp trạng thái thật trên đĩa đọc lại giữa các lượt. Lượt mã 1 → sổ gh có đúng 1 mo khoá job-fail:colima-tu-len; 287 lượt tiếp (chưa tròn một ngày) → vẫn 1 mo, số nhac = 3 (mỗi 6 giờ), 0 dong; rồi lượt mã 0 → đúng 1 dong. 0 dòng WARN «không ở bảng» cho nhãn này. so-luot-chay: đỏ, xanh → 0 mo; đỏ, đỏ → đúng 1 mo khoá job-fail:so-luot-chay, thêm một lượt đỏ vẫn 1 mo; rồi xanh → đúng 1 dong. Chiều đỏ: bản sao đổi ngưỡng so-luot-chay thành 1 → ca đỏ, xanh có 1 mo và bị bắt; bản sao bảng bỏ dòng colima-tu-len, cùng chuỗi → 0 mo và mỗi lượt một WARN «không ở bảng»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -29,7 +29,7 @@ evals:
     executor: test
     cmd: node --test --test-name-pattern '^HT82-AC-4 ' scripts/canh-bao-bang-job.test.mjs
     paths: [scripts/lib/canh-bao/job.mjs, scripts/canh-bao-bang-job.test.mjs, "**/*.plist", scripts/**, pipeline/scripts/**, pipeline/cron/**, collector/scripts/**]
-    expected: "Quét kho thật qua git ls-files: in số tệp plist, số bộ cài, số nhãn mỗi loại; ít nhất 15 nhãn từ plist và ít nhất 8 từ bộ cài (sàn chống quét rỗng); 0 nhãn thiếu. Chiều đỏ, mỗi ca phải nêu đúng tệp: bỏ colima-tu-len khỏi bảng → thiếu đúng 1, ở scripts/colima-tu-len/cai.sh; cây tạm thêm một plist nhãn lạ → thiếu 1; thêm một bộ cài .sh nêu nhãn lạ → thiếu 1; nhãn lạ trong tệp test hay docs → 0 thiếu. Danh sách miễn: mỗi dòng có lý do khác rỗng; thêm dòng miễn mà kho không nêu → đỏ; thêm dòng miễn đã có ở bảng → đỏ"
+    expected: "Quét kho thật qua git ls-files: in số tệp plist, số bộ cài, số nhãn mỗi loại; ít nhất 16 nhãn từ plist và ít nhất 8 từ bộ cài (sàn chống quét rỗng); 0 nhãn thiếu. Chiều đỏ, mỗi ca phải nêu đúng tệp: bỏ colima-tu-len khỏi bảng → thiếu đúng 1, ở scripts/colima-tu-len/cai.sh; bỏ so-luot-chay → thiếu đúng 1, ở pipeline/so-luot-chay/com.oneinvest.so-luot-chay.plist; cây tạm thêm một plist nhãn lạ → thiếu 1; thêm một bộ cài .sh nêu nhãn lạ → thiếu 1; nhãn lạ trong tệp test hay docs → 0 thiếu. Danh sách miễn: mỗi dòng có lý do khác rỗng; thêm dòng miễn mà kho không nêu → đỏ; thêm dòng miễn đã có ở bảng → đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -37,15 +37,15 @@ evals:
     cmd: node --test scripts/canh-bao-job.test.mjs && node _acceptance/theo-doi-job-db-tu-len/rang/bang-va-ca-vh5.mjs
     long_running: 15
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, scripts/canh-bao-job.test.mjs, docs/ops/canh-bao-day.md, _acceptance/theo-doi-job-db-tu-len/rang/bang-va-ca-vh5.mjs]
-    expected: "Bộ test VH5 trọn: 0 ca đỏ. Script chạy trên cây tạm; thiếu commit a4635e5ae thì thoát 2 kèm lý do, không bỏ qua. (1) Tập tên ca VH5 ở a4635e5ae và ở HEAD ghép một-một, 0 ca mất; ca đổi tên phải nằm trong bảng đổi tên viết trước; in diff trọn của tệp test để người đọc; số ca tự bỏ qua không tăng; git diff a4635e5ae -- _acceptance/don-bao-dong-gia rỗng. (2) Ma trận viết trước, mỗi ca bị sửa một lỗi cấy riêng và phải đỏ ở CHÍNH ca ấy, vì khẳng định chứ không vì lỗi nạp mã: bảng so từng dòng ← đổi ngưỡng một dòng; ngưỡng từng job ← bỏ một dòng bảng thật; ca >= thành > ← bản mã bỏ qua một job; nhãn chụp ← thêm nhãn ngoài bản chụp vào bảng chưa bật; nội dung gói ← bộ soạn thiếu một tên; chuỗi trích ← bỏ một dòng không có dữ liệu = 6 ô. (3) Bỏ lần lượt từng dòng của hai bảng thật (19 + 5 = 24 lượt) → 24 lượt đều có ca đỏ vì khẳng định. (4) Thêm job thử ở bảng thật, bảng viết tay và runbook, không sửa gì khác → chạy trọn tệp test VH5: 0 ca đỏ; thiếu dòng runbook → đỏ ở ca runbook; thiếu dòng bảng viết tay → đỏ ở AC-3. (5) Bốn ca đầu của AC-3 chạy qua mã rút bằng git show a4635e5ae và qua mã mới: việc và số đỏ liền bằng nhau"
+    expected: "Bộ test VH5 trọn: 0 ca đỏ. Script chạy trên cây tạm; thiếu commit a4635e5ae thì thoát 2 kèm lý do, không bỏ qua. (1) Tập tên ca VH5 ở a4635e5ae và ở HEAD ghép một-một, 0 ca mất; ca đổi tên phải nằm trong bảng đổi tên viết trước; in diff trọn của tệp test để người đọc; số ca tự bỏ qua không tăng; git diff a4635e5ae -- _acceptance/don-bao-dong-gia rỗng. (2) Ma trận viết trước, mỗi ca bị sửa một lỗi cấy riêng và phải đỏ ở CHÍNH ca ấy, vì khẳng định chứ không vì lỗi nạp mã: bảng so từng dòng ← đổi ngưỡng một dòng; ngưỡng từng job ← bỏ một dòng bảng thật; ca >= thành > ← bản mã bỏ qua một job; nhãn chụp ← thêm nhãn ngoài bản chụp vào bảng chưa bật; nội dung gói ← bộ soạn thiếu một tên; chuỗi trích ← bỏ một dòng không có dữ liệu = 6 ô. (3) Bỏ lần lượt từng dòng của hai bảng thật (20 + 5 = 25 lượt) → 25 lượt đều có ca đỏ vì khẳng định. (4) Thêm job thử ở bảng thật, bảng viết tay và runbook, không sửa gì khác → chạy trọn tệp test VH5: 0 ca đỏ; thiếu dòng runbook → đỏ ở ca runbook; thiếu dòng bảng viết tay → đỏ ở AC-3. (5) Bốn ca đầu của AC-3 chạy qua mã rút bằng git show a4635e5ae và qua mã mới: việc và số đỏ liền bằng nhau"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
     executor: judgment
-    question: "Đọc dòng `colima-tu-len` và đoạn «Đóng issue» ở mục «Job hỏng» của docs/ops/canh-bao-day.md, cùng mục «DB local tự khởi động» của docs/ops/runtime-map.md (trong đó có đoạn «DB không lên sau khi máy khởi động lại»). Người trực vừa nhận issue `Job nền thất bại — colima-tu-len` có biết đủ bốn điều sau mà không phải đoán không: (a) đọc nhật ký nào; (b) theo mục nào của runtime-map để đưa DB lên; (c) bước khởi động lại colima cần lời của Mạnh; (d) sau khi DB đã lên, lệnh nào làm issue đóng, chỉ chạy lúc DB đã lên, và lệnh ấy không đụng máy ảo? Hai tệp có câu nào trái nhau không?"
-    inputs: [docs/ops/canh-bao-day.md, docs/ops/runtime-map.md]
-    paths: [docs/ops/canh-bao-day.md, docs/ops/runtime-map.md]
-    expected: "Đạt khi trích được câu cho cả bốn điều và không có câu trái nhau"
+    question: "Đọc dòng `colima-tu-len` và đoạn «Đóng issue» ở mục «Job hỏng» của docs/ops/canh-bao-day.md, cùng mục «DB local tự khởi động» của docs/ops/runtime-map.md (trong đó có đoạn «DB không lên sau khi máy khởi động lại»). Người trực vừa nhận issue `Job nền thất bại — colima-tu-len` có biết đủ bốn điều sau mà không phải đoán không: (a) đọc nhật ký nào; (b) theo mục nào của runtime-map để đưa DB lên; (c) bước khởi động lại colima cần lời của Mạnh; (d) sau khi DB đã lên, lệnh nào làm issue đóng, chỉ chạy lúc DB đã lên, và lệnh ấy không đụng máy ảo? Dòng `so-luot-chay` có nói đúng nhật ký, nghĩa của mã 1, 2, 3 (đối chiếu lời đầu tệp pipeline/so-luot-chay/nap.mjs) và báo ai không? Các tệp có câu nào trái nhau không?"
+    inputs: [docs/ops/canh-bao-day.md, docs/ops/runtime-map.md, pipeline/so-luot-chay/nap.mjs]
+    paths: [docs/ops/canh-bao-day.md, docs/ops/runtime-map.md, pipeline/so-luot-chay/nap.mjs]
+    expected: "Đạt khi trích được câu cho cả bốn điều, dòng so-luot-chay đúng với mã, và không có câu trái nhau"
     evidence_required: [run_id, verifier, verified_at, rationale]
   - id: E7
     criterion: AC-7
@@ -53,7 +53,7 @@ evals:
     cmd: node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs && node _acceptance/theo-doi-job-db-tu-len/rang/nhan-va-luot-may-thu.mjs
     chay_rieng: true
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, _acceptance/theo-doi-job-db-tu-len/rang/nhan-va-luot-may-thu.mjs]
-    expected: "Chỉ trên Mac mini; máy khác thoát 2 kèm một dòng, không tính là đạt. Lượt khô của VH5: mọi job trong bảng có kết cục, gồm colima-tu-len; 0 dòng «không đo được»; 0 lời gọi gh (gh giả ghi được lời gọi đối chứng); băm tệp trạng thái thật không đổi. Script thứ hai: in số nhãn đang nạp, 0 nhãn ngoài hai bảng (chiều đỏ: bỏ một dòng khỏi bản sao bảng → báo đúng 1, in bằng tên trong bảng hoặc tám chữ băm, không in nhãn); chờ một lượt launchd thật của bộ đẩy, tối đa 6 phút, chỉ bằng launchctl print: số lượt tăng đúng 1 và trạng thái running trong lúc chạy"
+    expected: "Chỉ trên Mac mini; máy khác thoát 2 kèm một dòng, không tính là đạt. Lượt khô của VH5: đủ 20 job trong bảng có kết cục, gồm colima-tu-len và so-luot-chay; 0 dòng «không đo được»; 0 lời gọi gh (gh giả ghi được lời gọi đối chứng); băm tệp trạng thái thật không đổi. Script thứ hai: in số nhãn đang nạp, 0 nhãn ngoài hai bảng (chiều đỏ: bỏ một dòng khỏi bản sao bảng → báo đúng 1, in bằng tên trong bảng hoặc tám chữ băm, không in nhãn); chờ một lượt launchd thật của bộ đẩy, tối đa 6 phút, chỉ bằng launchctl print: số lượt tăng đúng 1 và trạng thái running trong lúc chạy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-7

@@ -8917,18 +8917,19 @@
       "tieu_chi": 7,
       "dung_tren": [
         "VH5",
-        "HT73"
+        "HT73",
+        "BT5"
       ],
       "cau_giao": "Job tự bật lại DB sau khi máy thu khởi động mà hỏng thì kho cảnh báo riêng tư có đúng một issue; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ",
       "bat_khi": "Trạng thái cũ ghi job đã chạy 1 lượt mã 0, máy khởi động lại, job chạy 1 lượt mã 1: mở đúng một issue, kể cả khi bộ đẩy không thấy lúc job đang chạy; bỏ một nhãn có trong plist hay bộ cài khỏi bảng thì test đỏ và nêu tệp; lượt khô trên máy thu đọc đủ mọi job của bảng, 0 nhãn lạ, 0 issue gửi",
-      "vi_sao": "Kiểm sau khi áp VH5 22/12: tác vụ của HT73 cài sau bản chụp nhãn 21/12 nên không ai theo dõi nó. Đo thêm: job chỉ chạy một lượt mỗi lần khởi động thì trước và sau khởi động lại số lượt đều là 1, bộ đẩy có thể không thấy lượt hỏng.",
+      "vi_sao": "Kiểm sau khi áp VH5 22/12: tác vụ của HT73 cài sau bản chụp nhãn 21/12 nên không ai theo dõi nó; DB chết đã có cảnh báo riêng (L5b), hàng này báo bước tự cứu đã thôi. Đo thêm: job chỉ chạy một lượt mỗi lần khởi động thì trước và sau khởi động lại số lượt đều là 1, bộ đẩy có thể không thấy lượt hỏng.",
       "vung": [
         "scripts/canh-bao-job.test.mjs",
         "scripts/canh-bao-bang-job.test.mjs",
         "scripts/lib/canh-bao/**",
         "docs/ops/canh-bao-day.md"
       ],
-      "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền."
+      "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền. 23/12 GS giao thêm: job so-luot-chay (BT5) vào bảng, ngưỡng 2; nhãn backup vào danh sách miễn; ghi chú JOB_BAT cũ ở chay.sh của BT5 là nợ, không sửa ở đây."
     },
     {
       "ma": "HT74",

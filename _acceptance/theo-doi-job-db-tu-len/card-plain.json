@@ -1,9 +1,9 @@
 {
- "feature_plain": "Khi máy thu khởi động lại mà DB không tự lên, anh nhận được đúng một cảnh báo. Và lần sau ai cài thêm job nền mà quên đưa vào danh sách theo dõi thì phép kiểm tự động báo ngay. Mã này khi gộp là chạy luôn; không dừng DB, không đụng dịch vụ nền.",
+ "feature_plain": "Hai job nền trên máy thu đang không ai theo dõi: job tự bật lại DB sau khi máy khởi động, và job nạp sổ lượt chạy. Sau việc này, job nào hỏng thì anh nhận đúng một cảnh báo cho job ấy. Lần sau ai cài thêm job mà quên đưa vào danh sách thì phép kiểm tự động báo. Mã này khi gộp là chạy luôn; không dừng DB, không đụng dịch vụ nền.",
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ mở đúng một cảnh báo khi job tự bật lại DB hỏng, và tự đóng khi job chạy tốt lại."
+   "p": "Sẽ mở đúng một cảnh báo khi job tự bật lại DB hỏng, hoặc khi job nạp sổ lượt chạy hỏng hai lượt liền; tự đóng khi job chạy tốt lại. DB chết thì hôm nay đã có một cảnh báo riêng; cái mới nói thêm rằng máy đã thử tự cứu mà không được."
   },
   {
    "id": "AC-2",
@@ -11,11 +11,11 @@
   },
   {
    "id": "AC-6",
-   "p": "Sẽ ghi rõ trong tài liệu: nhận cảnh báo này thì đọc gì, làm gì, bước nào cần lời của anh, và làm sao để cảnh báo đóng."
+   "p": "Sẽ ghi rõ trong tài liệu cho cả hai job: nhận cảnh báo thì đọc gì, làm gì, bước nào cần lời của anh, và làm sao để cảnh báo đóng."
   },
   {
    "id": "AC-7",
-   "p": "Sẽ chạy thử trên máy thu thật trước khi anh ký kết quả: đọc đủ mọi job, không gửi cảnh báo nào."
+   "p": "Sẽ chạy thử trên máy thu thật trước khi anh ký kết quả: đọc đủ 20 job, không gửi cảnh báo nào."
   }
  ],
  "wont_do": [
@@ -55,7 +55,7 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "24 job đang cài trên máy thu: 18 đang theo dõi, 5 chủ ý chưa theo dõi, 1 bị lọt. Tám job không có dấu vết cài đặt trong kho nên phép kiểm mới không thấy; cả tám đã được theo dõi (AC-1, AC-4, AC-7)."
+   "p": "25 job đang cài trên máy thu: 18 đang theo dõi, 5 chủ ý chưa theo dõi, 2 bị lọt. Tám job không có dấu vết cài đặt trong kho nên phép kiểm mới không thấy; cả tám đã được theo dõi (AC-1, AC-4, AC-7)."
   },
   {
    "i": 1,

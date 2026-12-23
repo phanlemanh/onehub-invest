@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: Job tự bật lại DB sau khi máy thu khởi động mà hỏng thì kho cảnh báo riêng tư có đúng một issue; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ
+feature: Job tự bật lại DB sau khi máy thu khởi động, và job nạp sổ lượt chạy, hỏng thì kho cảnh báo riêng tư có đúng một issue cho job ấy; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ
 slug: theo-doi-job-db-tu-len
 owner: phanlemanh@gmail.com
 risk_tier: T2
@@ -16,7 +16,8 @@ design_doc: docs/superpowers/specs/2026-12-22-theo-doi-job-db-tu-len-design.md
 ## Context
 
 Kiểm sau khi áp VH5 ngày 22/12: 18 trên 18 job đọc được, đúng một nhãn lạ là `com.oneinvest.colima-tu-len`, tác vụ HT73 cài sau bản chụp nhãn. Nó hỏng thì DB máy thu không tự lên
-sau khi khởi động lại, mà không ai được báo.
+sau khi khởi động lại. DB không nghe đã có issue riêng (lớp L5b của watchdog); hàng này báo thêm rằng bước tự cứu đã thôi. Sáng 23/12 có nhãn lạ thứ hai, `com.oneinvest.so-luot-chay` (BT5),
+giám sát giao nhận luôn vào hàng này.
 
 «Bộ đẩy» là `scripts/canh-bao-day.mjs`, launchd chạy mỗi 5 phút. «Số lượt» là số lượt đã xong mà launchd đếm cho một job, về 0 khi máy khởi động lại. «Phiên» là phiên launchd
 của người dùng, dựng lại khi máy khởi động lại hoặc khi đăng xuất rồi đăng nhập. «Bảng viết tay» là danh sách job gõ riêng trong `scripts/canh-bao-job.test.mjs`, không lấy từ mã. «Mã trước hàng này» là commit
@@ -26,10 +27,10 @@ Vai nền: miễn «con số trên màn đổi». Source input: hàng HT82 của
 
 ## Criteria
 
-### AC-1 — Job DB tự lên hỏng thì có đúng một issue, xanh lại thì đóng
+### AC-1 — Hai job mới hỏng đủ ngưỡng thì có đúng một issue mỗi job, xanh lại thì đóng
 Given tác vụ `colima-tu-len` ở bảng theo dõi với ngưỡng 1,
 When lượt của nó thoát mã 1, bộ đẩy chạy tiếp một ngày, rồi một lượt do launchd khởi thoát mã 0,
-Then đúng một issue `Job nền thất bại — colima-tu-len` được mở, nhắc theo nhịp có sẵn, và tự đóng sau lượt mã 0; không có dòng nhãn lạ nào cho tác vụ này nữa.
+Then đúng một issue `Job nền thất bại — colima-tu-len` được mở, nhắc theo nhịp có sẵn, và tự đóng sau lượt mã 0. Với `so-luot-chay` ngưỡng 2: một lượt đỏ rồi xanh thì không issue nào, hai lượt đỏ liền thì đúng một issue, xanh lại thì đóng. Không còn dòng nhãn lạ nào cho hai job này.
 
 ### AC-2 — Hỏng ngay sau khi máy khởi động lại hay đăng nhập lại vẫn báo, dù số lượt trùng số cũ
 Given trạng thái cũ ghi một job đã chạy 1 lượt, rồi phiên launchd dựng lại và job chạy đúng 1 lượt,
@@ -46,11 +47,11 @@ Then không issue nào được mở, chuỗi đỏ đang có không tự tăng 
 ### AC-4 — Job mới có dấu vết trong kho mà chưa xếp bảng thì test đỏ
 Given mọi nhãn `com.oneinvest.*` nêu trong tệp plist hoặc bộ cài của kho,
 When chạy test,
-Then nhãn nào không ở bảng bật, bảng chưa bật hay danh sách miễn có lý do thì test đỏ và nêu tệp chứa nhãn; bỏ `colima-tu-len` khỏi bảng thì đỏ đúng ở `scripts/colima-tu-len/cai.sh`; dòng miễn thừa cũng
+Then nhãn nào không ở bảng bật, bảng chưa bật hay danh sách miễn có lý do thì test đỏ và nêu tệp chứa nhãn; bỏ `colima-tu-len` khỏi bảng thì đỏ đúng ở `scripts/colima-tu-len/cai.sh`, bỏ `so-luot-chay` thì đỏ đúng ở tệp plist của nó; dòng miễn thừa cũng
 đỏ.
 
 ### AC-5 — Các ca của VH5 đổi con số, giữ nguyên ý kiểm
-Given bảy ca của VH5 đỏ khi bảng có thêm một dòng: sáu ca ghi cứng số job, một ca đòi runbook có tên mới,
+Given bảy ca của VH5 đỏ khi bảng có thêm dòng: sáu ca ghi cứng số job, một ca đòi runbook có tên mới,
 When sáu con số ấy rút từ bảng viết tay, và runbook có dòng mới,
 Then không ca nào của VH5 bị gỡ và mọi ca xanh; mỗi ca trong sáu ca ấy vẫn đỏ với một lỗi cấy đúng vào điều nó kiểm; bỏ bất kỳ dòng nào trong hai bảng thật thì có ca đỏ; thêm một job thử chỉ cần sửa bảng thật, bảng
 viết tay và runbook là mọi ca lại xanh.
@@ -58,19 +59,19 @@ viết tay và runbook là mọi ca lại xanh.
 ### AC-6 — Runbook nói đúng việc cần làm khi job này hỏng
 Given issue của `colima-tu-len` vừa mở,
 When người trực đọc dòng của nó ở mục «Job hỏng» trong `docs/ops/canh-bao-day.md`,
-Then biết đọc nhật ký nào và theo mục nào của `docs/ops/runtime-map.md`; biết bước khởi động lại colima cần lời của Mạnh; và biết cách làm issue đóng sau khi DB đã lên mà không đụng máy ảo. (judgment)
+Then biết đọc nhật ký nào và theo mục nào của `docs/ops/runtime-map.md`; biết bước khởi động lại colima cần lời của Mạnh; và biết cách làm issue đóng sau khi DB đã lên mà không đụng máy ảo. Dòng `so-luot-chay` nói đọc nhật ký nào, từng mã thoát nghĩa là gì, và báo ai. (judgment)
 
 ### AC-7 — Lượt khô trên máy thu đọc đủ, không gửi gì
 Given máy thu thật, trạng thái chép ra thư mục tạm,
 When chạy một lượt khô bằng `launchctl` thật và chạy lại bộ test của VH1,
-Then lượt khô đọc được kết cục của mọi job trong bảng, 0 nhãn lạ, 0 lời gọi gửi, tệp trạng thái thật không đổi; ở một lượt launchd thật của bộ đẩy, số lượt của nó tăng đúng 1 và trạng thái là đang chạy; test của VH1 xanh mà không sửa
+Then lượt khô đọc được kết cục của cả 20 job trong bảng, 0 nhãn lạ, 0 lời gọi gửi, tệp trạng thái thật không đổi; ở một lượt launchd thật của bộ đẩy, số lượt của nó tăng đúng 1 và trạng thái là đang chạy; test của VH1 xanh mà không sửa
 ca nào.
 
 ## Coverage
 
-Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của máy thu và từ kho ngày 22/12.
+Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của máy thu và từ kho sáng 23/12.
 
-- Trục nhãn: đang nạp 24 (bật 18, chưa bật 5, lạ 1) · nêu trong plist 15 · nêu trong bộ cài 8 · nạp mà không nêu ở đâu 8 [thước CE: `launchctl list` và `git ls-files`] → AC-1, AC-4, AC-7
+- Trục nhãn: đang nạp 25 (bật 18, chưa bật 5, lạ 2) · nêu trong plist 16 · nêu trong bộ cài 8 · nạp mà không nêu ở đâu 8 [thước CE: `launchctl list` và `git ls-files`] → AC-1, AC-4, AC-7
 - Trục số lượt khi phiên launchd đổi: tăng · bằng · tụt · về 0 [thước CE: mọi quan hệ giữa hai số nguyên không âm] → AC-2, ba ca còn lại đã có ở VH5 và chạy lại ở AC-5
 - Trục bộ đẩy lúc job chạy: thấy · không thấy · nhãn chưa nạp [thước CE: ba câu trả lời của `launchctl`] → AC-2
 - Trục mốc phiên: đủ · thiếu mốc trong trạng thái · không đọc được số lượt bộ đẩy · bộ đẩy gõ tay [thước CE: hai số, mỗi số có hoặc không; bộ đẩy đang chạy hoặc không] → AC-3
@@ -79,7 +80,7 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 ## Đường đo
 
 - Thước: job DB tự lên hỏng ở lần khởi động lại thật kế tiếp thì có issue trong 15 phút sau khi tác vụ thôi · số từ: dòng `THÔI` trong `pipeline/logs/colima-tu-len.log` so với giờ issue ở kho cảnh báo · bảo đảm bởi: AC-1, AC-2
-- Thước: số nhãn lạ trong nhật ký bộ đẩy sau khi áp, từ 1 về 0 · số từ: `grep -c "không ở bảng"` trên các lượt sau giờ áp · bảo đảm bởi: AC-7
+- Thước: số nhãn lạ trong nhật ký bộ đẩy sau khi áp, từ 2 về 0 · số từ: `grep -c "không ở bảng"` trên các lượt sau giờ áp · bảo đảm bởi: AC-7
 
 ## Out of scope
 
@@ -91,6 +92,9 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 
 ## Notes
 
+- DB chết thật thì có thể có nhiều issue cùng lúc: DB không nghe, tác vụ này, và các job cần DB. Hàng này không gom chúng.
+- Ghi nợ, không sửa ở đây: lời ghi chú đầu `pipeline/so-luot-chay/chay.sh` còn nói chờ VH5 thêm job vào `JOB_BAT`. Sửa nó làm cũ bằng chứng của BT5.
+- Hàng đổi `scripts/**` nên làm cũ bằng chứng của HT79 (PR 836): có verdict thì nhắn giám sát trước khi mở PR.
 - Giới hạn đã biết: tám job đang nạp mà kho không nêu nhãn ở đâu — `s09-danh-ba`, `s10-bang-hang`, `s16-thuoc-tinh`, `thu-so-s06`, `do-chi-tieu-thu`, `sao-luu-ssd`, `sao-luu-ssd-kiem`, `sao-luu-ssd-kiem-db`. Cả tám đã
   được theo dõi. Job mới cài theo kiểu ấy thì test không thấy.
 - Gộp chính là áp: bộ đẩy chạy từ checkout chính. Hồ sơ áp đủ năm thứ viết trước Cổng Bằng chứng.

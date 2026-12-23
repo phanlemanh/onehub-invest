@@ -6,9 +6,14 @@ Hồ sơ: `_acceptance/theo-doi-job-db-tu-len/`. Commit gốc để so «trướ
 
 VH5 theo dõi các job nền theo bảng ở `scripts/lib/canh-bao/job.mjs`. Bảng dựng từ danh sách nhãn chụp 21/12; HT73 cài tác vụ
 `com.oneinvest.colima-tu-len` lúc 17:06 ngày 22/12, sau bản chụp. Lượt kiểm sau khi áp VH5 (21:21 ngày 22/12) thấy 18 trên 18 job đọc được và
-đúng một nhãn lạ, chính là tác vụ ấy. Nó hỏng nghĩa là DB máy thu không tự lên sau khi máy khởi động lại, mà không ai được báo.
+đúng một nhãn lạ, chính là tác vụ ấy. Nó hỏng nghĩa là DB máy thu không tự lên sau khi máy khởi động lại.
 
-Chỉ thêm một dòng vào bảng là chưa đủ. Tác vụ chạy đúng một lượt mỗi lần đăng nhập, nên `runs` trước và sau khi máy khởi động lại đều là 1. Bộ đẩy nhận ra
+DB không nghe đã có đường báo khác: lớp L5b của `scripts/zalo-watchdog.sh`, issue «Postgres máy thu không nghe». Đường ấy chỉ nói DB đang chết, và không chạy khi OpenClaw chưa chạy (watchdog thoát
+trước lớp L5b). Dòng mới nói thêm rằng bước tự cứu đã thử và thôi, tức cần người. Khi DB chết thật, người trực có thể nhận nhiều issue: L5b, tác vụ này, và các job cần DB.
+
+Đêm 23/12 có tác vụ thứ hai cùng cảnh: `com.oneinvest.so-luot-chay` (BT5, PR 833), chạy mỗi 15 phút, đã nạp trên máy thu và chưa ở bảng nào. Giám sát giao nhận luôn vào hàng này.
+
+Chỉ thêm dòng vào bảng là chưa đủ. `colima-tu-len` chạy đúng một lượt mỗi lần đăng nhập, nên `runs` trước và sau khi máy khởi động lại đều là 1. Bộ đẩy nhận ra
 lượt mới bằng số lượt tăng hoặc tụt; bằng nhau thì coi như không có gì mới. Chạy hàm `ketCuc` thật (22/12):
 
 | Bộ đẩy đọc được | Kết cục hôm nay |
@@ -33,13 +38,16 @@ launchd đếm lại số lượt của mọi job từ 0 khi phiên người dù
 
 Áp cho mọi job, không riêng `colima-tu-len`: các job ngày cũng có thể gặp ca bằng số lượt.
 
-## 3. Dòng mới trong bảng
+## 3. Hai dòng mới trong bảng
 
 `colima-tu-len`, ngưỡng 1, không mã nào được bỏ qua, không đọc nhật ký. Tác vụ thoát 0 khi DB lên, thoát 1 khi thôi. Chủ: làn Claude (HT73).
 
 Dòng runbook ở `docs/ops/canh-bao-day.md`: đọc `pipeline/logs/colima-tu-len.log`, rồi làm mục «DB không lên sau khi máy khởi động lại» của `docs/ops/runtime-map.md`. Bước
 gỡ tay ở đó khởi động lại colima nên cần lời của Mạnh. Sau khi DB đã lên thì issue chưa tự đóng, vì chưa có lượt launchd nào xanh: chạy
 `launchctl kickstart gui/$(id -u)/com.oneinvest.colima-tu-len`. Lúc DB đang chạy, tác vụ chỉ nhìn rồi thoát 0, không đụng máy ảo.
+
+`so-luot-chay`, ngưỡng 2 (hai lượt liền, khoảng 30 phút), không mã nào được bỏ qua, không đọc nhật ký. Ngưỡng 1 sẽ báo cả mã 3 (có dòng nhật ký lạ), vốn chỉ đỏ đúng một lượt. Runbook: đọc
+`pipeline/logs/so-luot-chay.log`; mã 1 là DB không nối được, mã 2 là thiếu nhật ký nguồn hay chưa áp migration 178, mã 3 là dòng hay bước lạ; báo phiên giám sát.
 
 ## 4. Test chống lọt nhãn mới
 
@@ -51,22 +59,22 @@ Tệp mới `scripts/canh-bao-bang-job.test.mjs` (CI chạy sẵn theo `scripts/
 Nhãn nào không có trong bảng bật, bảng chưa bật hay danh sách miễn thì đỏ, nêu tệp chứa nhãn. Chỉ quét plist là không đủ: `colima-tu-len` không có tệp plist, nhãn do
 `scripts/colima-tu-len/cai.sh` sinh ra.
 
-Danh sách miễn có một dòng, `backup`: bản sao lưu tuần từ 19/10, có plist và bộ cài trong kho nhưng không nạp trên máy thu; ba job `sao-luu-ssd*` đang làm việc ấy. Dòng miễn
+Danh sách miễn có một dòng, `backup`: bản sao lưu tuần từ 19/10, có plist mẫu và bộ cài trong kho nhưng chưa cài trên máy thu; ba job `sao-luu-ssd*` đang làm việc ấy. Dòng miễn
 mà kho không còn nêu nữa, hoặc đã có trong bảng, thì đỏ, để danh sách không thành chỗ giấu.
 
 ## 5. Con số trong bảy ca của VH5
 
-Thêm một dòng vào bảng làm đỏ bảy ca trong `scripts/canh-bao-job.test.mjs`. Sáu ca ghi cứng 18, 21, 23, 36, 63 hay 10 nên phải đổi con số; ca thứ bảy chỉ đỏ vì runbook thiếu dòng mới, mã của nó không đổi.
+Thêm dòng vào bảng làm đỏ bảy ca trong `scripts/canh-bao-job.test.mjs`. Sáu ca ghi cứng 18, 21, 23, 36, 63 hay 10 nên phải đổi con số; ca thứ bảy chỉ đỏ vì runbook thiếu tên mới, mã của nó không đổi.
 Không ca nào bị gỡ, không ý kiểm nào bị nới:
 
 | Ca VH5 | Hôm nay | Sau |
 |---|---|---|
-| AC-3 bảng so từng dòng với bảng viết tay | 18 | độ dài bảng viết tay; vẫn so từng dòng, bảng viết tay thêm một dòng |
+| AC-3 bảng so từng dòng với bảng viết tay | 18 | độ dài bảng viết tay; vẫn so từng dòng, bảng viết tay thêm hai dòng |
 | AC-3 ngưỡng từng job | 36 ca | 2 × số dòng bảng viết tay |
 | AC-3 chiều đỏ `>=` thành `>` | 18 ca đỏ | mọi dòng bảng viết tay |
 | AC-4 mỗi nhãn chụp ở đúng một bảng | hợp hai bảng = 23 nhãn chụp | 23 nhãn chụp vẫn phải đủ, không nhãn nào ở hai bảng; nhãn ngoài bản chụp phải có trong bảng viết tay |
 | AC-8 nội dung từng gói | 63 gói | 3 × (bảng viết tay + ba bước model) |
-| AC-8 runbook đủ tên | tên lấy từ bảng | không đổi mã; đỏ vì runbook chưa có dòng mới |
+| AC-8 runbook đủ tên | tên lấy từ bảng | không đổi mã; đỏ vì runbook chưa có hai dòng mới |
 | AC-9 chuỗi trích | 10 job không có dữ liệu | số dòng bảng viết tay trừ 8 job có dữ liệu |
 
 Mỏ neo là **bảng viết tay**: mất, thêm hay đổi một dòng ở bảng thật mà không sửa bảng viết tay thì đỏ. Mỗi ca bị sửa có một đột biến riêng làm chính ca ấy đỏ (E5). Lần sau thêm job chỉ sửa ba chỗ: bảng thật, bảng viết tay, runbook.
@@ -75,12 +83,12 @@ Hồ sơ VH5 không ghim lại (giám sát chốt 22/12). Báo cáo đã ký c�
 
 ## 6. Bảng phủ ca
 
-Đếm từ `launchctl list` của máy thu và từ kho, 22/12:
+Đếm từ `launchctl list` của máy thu và từ kho (main `284b1ff4d`), 07:00 ngày 23/12:
 
 | Chiều | Giá trị và số | Phủ |
 |---|---|---|
-| Nhãn đang nạp (24) | ở bảng bật 18 · chưa bật 5 · lạ 1 | AC-1, AC-7 |
-| Nhãn nêu trong kho | plist 15 nhãn (16 tệp) · bộ cài 8 nhãn · nạp mà không nêu ở đâu 8 | AC-4; tám nhãn cuối là giới hạn |
+| Nhãn đang nạp (25) | ở bảng bật 18 · chưa bật 5 · lạ 2 | AC-1, AC-7 |
+| Nhãn nêu trong kho | plist 16 nhãn (17 tệp) · bộ cài 8 nhãn · nạp mà không nêu ở đâu 8 | AC-4; tám nhãn cuối là giới hạn |
 | Số lượt của job khi phiên launchd đổi | tăng · bằng · tụt · về 0 | bằng: AC-2; ba ca kia: VH5 AC-1, chạy lại ở AC-5 |
 | Phiên đổi vì | máy khởi động lại · đăng xuất rồi đăng nhập | AC-2: với bộ đẩy hai ca giống hệt nhau |
 | Bộ đẩy lúc job chạy | thấy đang chạy · không thấy · job chưa nạp ở lượt đầu | AC-2 |
