@@ -43,6 +43,7 @@ cách hỏng ở E2. Phần «còn chỗ nào cùng lỗi» do E3 quét mọi t�
 
 ## Notes
 
+- Giới hạn của phép quét E3 (giám sát dặn ghi rõ, 24/12): chỉ đọc 771 trên 815 tệp test ngoài `collector/`. 44 tệp không được đọc nằm ở `_acceptance/` (20), `app/eslint-plugin-onehub-ui/` (15), `agent/probes/` (5) và `app/probes/` (4); lượt chấm soát thêm 44 tệp này, không thấy lỗi. Phép quét cũng chỉ nhận vài cách viết nằm trên một dòng. Câu «không tệp test nào» ở AC-3 và «mọi tệp test» ở Coverage đọc theo giới hạn này.
 - Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép kiểm báo đã soát mọi tệp kiểm thử ngoài phần thu thập, nhưng thực ra sót một phần nhỏ (44 trên 815). Hiện phần sót không có lỗi, nên người dùng không bị ảnh hưởng. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Bằng chứng nói đã soát hết các tệp kiểm thử ngoài phần thu thập, trong khi 44 tệp chưa được soát tự động. Soát tay các tệp đó hiện không thấy lỗi. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
 - Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép soát tự động chỉ đọc một số khu vực trong kho dù ghi là đọc tất cả. Nếu khu vực bị bỏ qua có lỗi cùng loại thì sẽ không được phát hiện, nhưng hiện chưa thấy lỗi nào. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
