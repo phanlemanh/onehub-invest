@@ -5,7 +5,7 @@ slug: thuoc-tt1-theo-chu-giu-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-23-thuoc-tt1-theo-chu-giu-cho-design.md
 lo_trinh_ma: HT86
 approved_by: Mạnh
@@ -65,3 +65,8 @@ Source input: lời giao HT86 của giám sát đợt `msd-nam-vong`, 23/12.
   tên từng ca DB của thước, 0 ca bỏ qua ở tệp này. Thiếu thì không gộp.
 - Ca canh AC-6 không bắt tệp bọc ca trong `if` rồi im lặng khi thiếu DB; chỉ bắt tệp gọi thoát.
 - PR mang kèm bản ghi việc đã làm ở bước 4 của HT69 (giám sát giao 23/12). Chữ ký HT86 không phủ việc nào của HT69.
+- Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Sau này nếu cổng đổi luật tin nào được hiện, hồ sơ nghiệm thu của thước có thể không tự báo cần đo lại, nên con số «đăng tới Invest» có thể lệch cổng một thời gian mà không ai hay. — `_acceptance/thuoc-tt1-theo-chu-giu-cho/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Người so hai thước đo độ trễ có thể tưởng chúng tính cùng một mốc, trong khi với tin thiếu diện tích hai số có thể chênh nhau rất nhiều. — `pipeline/sql/461_thuoc-vong-phut.sql`
+- Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này cơ sở dữ liệu thử không còn được dọn sau mỗi lượt chạy, phép kiểm vẫn có thể báo đạt và rác tích dần trên máy chạy kiểm. — `_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Ở kỳ dữ liệu ít khác biệt, phép đối chiếu vẫn báo đạt dù chưa chứng minh được nó sẽ phát hiện khi thời điểm tính độ trễ bị sai. — `scripts/thuoc-dang-den-invest-that.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu sau này cách ghi khoảng diện tích thay đổi, phép kiểm vẫn có thể báo đạt trong khi số độ trễ của thước đã sai trên dữ liệu thật. — `scripts/thuoc-dang-den-invest.db.test.mjs`

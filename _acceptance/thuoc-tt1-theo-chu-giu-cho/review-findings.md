@@ -1,4 +1,4 @@
-# Review findings: thuoc-tt1-theo-chu-giu-cho (round 1)
+# Review findings: thuoc-tt1-theo-chu-giu-cho (round 2)
 
 ## Trong hợp đồng
 
@@ -8,69 +8,59 @@ Không có.
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Đổi phần chiếu của 460 làm vỡ ca E2 của thước BT22 (thuoc-vong-phut): cả ba chỗ vá chuỗi không còn khớp**
-  Người dùng thấy gì: Phép kiểm đã ký của một thước khác (đo từng phút của đường đi tin) sẽ không còn chạy đúng sau thay đổi này, mà kiểm tra tự động không báo. Người vận hành có thể tưởng thước ấy vẫn đang được canh.
-  Căn cứ: Không mất hay lộ dữ liệu và người dùng cổng không thấy gì, nhưng một phép canh đã ký bị hỏng âm thầm nên cần một việc sửa riêng sớm; sửa rẻ.
-  file: `pipeline/sql/460_thuoc-do-tre.sql`
-  severity: high
-  Đề xuất: new-contract
+- **`paths` của E7, E2 và E3 thiếu tệp nguồn mà phép đo mới đọc, nên lưới «hoá cũ theo paths» không báo khi các tệp ấy đổi**
+  Người dùng thấy gì: Sau này nếu cổng đổi luật tin nào được hiện, hồ sơ nghiệm thu của thước có thể không tự báo cần đo lại, nên con số «đăng tới Invest» có thể lệch cổng một thời gian mà không ai hay.
+  Căn cứ: Không mất hay lộ dữ liệu và người dùng cổng không bị ảnh hưởng; một phần phép kiểm vẫn tự chạy lại, riêng phép đối chiếu trên dữ liệu thật thì phải nhớ chạy tay.
+  file: `_acceptance/thuoc-tt1-theo-chu-giu-cho/evals.yaml`
+  severity: medium
+  Đề xuất: known-limits
 
-- **461 vẫn khai m2 «= san_sang của 460» và tính theo dữ kiện đầu tiên, nay lệch với mốc mới của 460 ở tin S03 có dải**
-  Người dùng thấy gì: Hai thước đo độ trễ có thể cho hai mốc «tin đã đủ thông tin» khác nhau với tin chưa có diện tích mà chỉ có khoảng diện tích. Người đọc số dễ so nhầm hai con số không cùng định nghĩa.
-  Căn cứ: Chỉ ảnh hưởng số đo nội bộ, không chạm tin trên cổng; việc chọn một định nghĩa chung cho hai thước là quyết định của một việc riêng.
+- **Đầu tệp 461 vẫn khai m2 «= san_sang của 460», nay sai với tin S03 thiếu m² có dải**
+  Người dùng thấy gì: Người so hai thước đo độ trễ có thể tưởng chúng tính cùng một mốc, trong khi với tin thiếu diện tích hai số có thể chênh nhau rất nhiều.
+  Căn cứ: Con số hiển thị không đổi, chỉ lời giải thích nội bộ bị lệch; sửa sau rất rẻ.
   file: `pipeline/sql/461_thuoc-vong-phut.sql`
-  severity: medium
-  Đề xuất: new-contract
-
-- **Phép đo E7 thoát 1 (nghĩa là «đỏ») thay vì 2 khi không đo được ở phần 2 và 3**
-  Người dùng thấy gì: Khi máy không đo được (ví dụ không nối được kho dữ liệu), phép kiểm có thể báo như thể số đo sai. Người chạy phải đọc dòng lỗi mới phân biệt được.
-  Căn cứ: Hậu quả nhẹ, chỉ người vận hành gặp, lỗi vẫn hiện ra chứ không bị giấu và chạy lại được; không mất dữ liệu.
-  file: `scripts/thuoc-dang-den-invest-that.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): ba luật dải dtsr-* của 460 chỉ được thử một luật, dtsr-toa**
-  Người dùng thấy gì: Nếu sau này thước bỏ sót một trong hai kiểu khoảng diện tích ít được thử, số độ trễ có thể thấp hơn thật mà các phép kiểm thử vẫn xanh.
-  Căn cứ: Hiện số đo chưa sai, rủi ro chỉ đến khi có người đổi luật; phép đo trên dữ liệu thật bắt được một phần và bổ sung sau thì rẻ.
-  file: `scripts/thuoc-dang-den-invest.db.test.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): dải diện tích chèn bằng INSERT gõ tay, không đi qua ghiDai**
-  Người dùng thấy gì: Nếu cách hệ thống ghi khoảng diện tích đổi đi, phép kiểm thử vẫn kiểm theo kiểu cũ và có thể không báo rằng thước đã đo lệch.
-  Căn cứ: Chưa có gì sai lúc này, chỉ là phép canh yếu hơn khi có thay đổi về sau; phép đo trên dữ liệu thật che được một phần.
-  file: `scripts/thuoc-dang-den-invest.db.test.mjs`
-  severity: low
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): E4 soi chuỗi của bước test GitHub nhưng không chạy lệnh ấy, bỏ bộ lọc ca qua NODE_OPTIONS**
-  Người dùng thấy gì: Nếu về sau có người đưa một ca kiểm của thước vào danh sách bỏ qua trên kiểm tra tự động, phép nghiệm thu này vẫn báo là đủ.
-  Căn cứ: Hiện không ca nào bị bỏ qua và trước khi gộp đã phải đọc nhật ký lượt kiểm thật; người dùng không bị ảnh hưởng.
+- **Hình dạng 4 (assertion âm-tính-một-mình): E4 khẳng định «còn 0 DB oneinvest_suite_tt1_<pid>» mà không có đối chứng dương**
+  Người dùng thấy gì: Nếu sau này cơ sở dữ liệu thử không còn được dọn sau mỗi lượt chạy, phép kiểm vẫn có thể báo đạt và rác tích dần trên máy chạy kiểm.
+  Căn cứ: Chỉ đụng dữ liệu thử, không mất hay lộ dữ liệu thật, người dùng không thấy gì; dọn tay được.
   file: `_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 (thiếu đối chứng bắt buộc): chiều đỏ của E7 tự bỏ qua mà phép đo vẫn in ĐẠT**
-  Người dùng thấy gì: Ở một số kỳ dữ liệu, phép kiểm vẫn báo đạt dù chưa chứng minh được rằng nó sẽ báo hỏng khi mốc thời gian tính sai.
-  Căn cứ: Chỉ làm yếu bằng chứng ở một số kỳ, không làm sai số đang in, không mất dữ liệu; việc bỏ qua có in ra cho người chạy thấy.
+- **Hình dạng 4 (thiếu đối chứng dương bắt buộc): chiều đỏ của E7 tự bỏ qua mà lệnh vẫn in «E9 ĐẠT»**
+  Người dùng thấy gì: Ở kỳ dữ liệu ít khác biệt, phép đối chiếu vẫn báo đạt dù chưa chứng minh được nó sẽ phát hiện khi thời điểm tính độ trễ bị sai.
+  Căn cứ: Hành vi này đã được khai sẵn, chỉ ảnh hưởng độ tin của một phép kiểm nội bộ, không đụng dữ liệu hay người dùng cổng.
   file: `scripts/thuoc-dang-den-invest-that.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): dữ kiện dải chèn bằng INSERT/UPDATE gõ tay, không đi qua ghiDai**
+  Người dùng thấy gì: Nếu sau này cách ghi khoảng diện tích thay đổi, phép kiểm vẫn có thể báo đạt trong khi số độ trễ của thước đã sai trên dữ liệu thật.
+  Căn cứ: Chỉ là rủi ro cho tương lai ở một số đo nội bộ, không mất dữ liệu; đã được ghi nhận từ lượt soát trước.
+  file: `scripts/thuoc-dang-den-invest.db.test.mjs`
   severity: low
   Đề xuất: known-limits
 
 ## Chi tiết kỹ thuật của các mục trên
 
-t1 (nguồn: conventions), `pipeline/sql/460_thuoc-do-tre.sql:60`. Diff thêm `offer_id` vào ba câu SELECT (CTE s06, s03, t) và đổi `fa.fa AS san_sang` thành CASE. Hàm `sql460TungTin()` trong `scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs` (dòng 365-379) vá đúng ba chuỗi cũ và assert mỗi chuỗi xuất hiện đúng một lần. Ở 284b1ff4d mỗi chuỗi có một lần, ở HEAD cả ba không còn lần nào. Chưa chạy ca này trên DB; kết luận từ phép đếm và đọc mã. Eval E2 của hồ sơ đã ký `_acceptance/thuoc-vong-phut` (lệnh bt22_e2) khai tệp 460 trong paths nên cũng thành stale. CI không báo vì tệp nằm ngoài glob `scripts/*.test.mjs` và tự thoát khi thiếu DB_THU_CONTAINER. Gợi ý: cập nhật `sql460TungTin()` theo phần chiếu mới, có thể bỏ hẳn ba chỗ vá.
+t1 (nguồn: conventions, mức medium), `_acceptance/thuoc-tt1-theo-chu-giu-cho/evals.yaml:60`. Kho đặt `risk_tiers.stale_scope: paths` và `repin_scope: diff` (`_acceptance/config.yaml` dòng 21 và 1798): hồ sơ chỉ bị coi là cũ, và eval chỉ được chạy lại, khi diff chạm `paths` của eval. Diff này thêm phụ thuộc mới mà không khai.
 
-t2 (nguồn: conventions), `pipeline/sql/461_thuoc-vong-phut.sql:15`. 460 nay lấy `greatest(fa.fa, dai.luc)` cho tin S03 thiếu m², còn 461 vẫn tính `min(f.created_at)` trên phát biểu chưa rút (dòng 37). Theo design HT86 §2, nhóm này lệch trung vị tới 7.240 phút với tin đăng 16/12. Phép so BT22 sẽ không lộ chỗ lệch nếu đồ thử không có tin mang dải. Chọn một: cho 461 theo cùng định nghĩa, hoặc ghi rõ hai thước cố ý khác nhau.
+E7 (AC-7): `scripts/thuoc-dang-den-invest-that.mjs` nay lấy tập tin cổng bằng `rutVisible()`, đọc `app/src/lib/offers-public.ts`, và qua `docHangSoVisible()` đọc `offers-filters.ts`, `vocab.generated.ts`. `paths` của E7 chỉ có `scripts/thuoc-dang-den-invest*` và `pipeline/sql/460_thuoc-do-tre.sql`. Khi cổng đổi điều kiện hiện (đúng loại thay đổi GC3 đã sinh ra HT86), E7 không bị đánh dấu cũ. E7 buộc DB máy thu nên CI cũng không chạy bù.
 
-t3 (nguồn: bugs), `scripts/thuoc-dang-den-invest-that.mjs:209`. Phần 2 và 3 await ở mức tệp, khối try chỉ có finally, nên lỗi hạ tầng thành lỗi không bắt và trùng mã với chiều đỏ của `--cay-sql-cu`, `--cay-moc-cu`. Đã thử với cổng đóng. Cách sửa: bọc catch, in lý do, trả mã «không đo được».
+E2 (AC-2): ca «mọi luật dải của bên ghi đều vào mốc» lặp theo `TAT_CA_RULE` nhập từ `pipeline/lib/dien-tich-suy-ra.mjs`, và đồ thử dùng `METHOD_VERSION`, `RULE` của tệp ấy. `paths` của E2 không có tệp này (E1 chạy cùng tệp ca cũng thiếu), cũng không có `db/migrations/158_offer_area_band.sql`. Bên ghi thêm một luật `dtsr-*` thì E2 không bị đánh dấu cũ.
 
-t4 (nguồn: measurement), `scripts/thuoc-dang-den-invest.db.test.mjs:113`. CTE `moc_dai` (dòng 49 của 460) liệt kê tay `dtsr-truc`, `dtsr-toa`, `dtsr-phan-khu`; đồ thử AC-1 và AC-2 chỉ ghim `RULE.toa`, dù bên ghi đã export `TAT_CA_RULE`. Câu nền E7 chép tay cùng danh sách (`LUAT_DAI`, dòng 30).
+E3 (AC-3): `rutVisible()` đọc và ca chép cả `offers-filters.ts`, `vocab.generated.ts`, nhưng `paths` chỉ khai `offers-public.ts`.
 
-t5 (nguồn: measurement), `scripts/thuoc-dang-den-invest.db.test.mjs:109`. `caiDai` và vòng rút rồi suy lại dùng INSERT, UPDATE gõ tay; không ca nào gọi `ghiDai` hay `dongPhatBieu` rồi đọc lại bằng 460.
+Với E1–E3, job `scripts` của GitHub vẫn chạy lại các ca nên hậu quả nhẹ hơn; E7 thì không có lớp nào bù. Vòng trước đã bổ sung `paths` cho E3 và E4 vì cùng lý do, ba chỗ này còn sót. Hướng sửa: thêm ba tệp `app/src/lib/` vào E7, `pipeline/lib/dien-tich-suy-ra.mjs` vào E1 và E2, migration 158 vào E2, hai tệp app còn thiếu vào E3.
 
-t6 (nguồn: measurement), `_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs:34`. E4 chỉ soi chuỗi lệnh của bước test rồi tự spawn `node --test`, không mang `NODE_OPTIONS` sinh từ `scripts/ci-bo-qua.json`. Hai tệp `ci-bo-qua.json` và `lib/ci-can-du-lieu.mjs` cũng không nằm trong paths của E4; env cấp workflow không được xét.
+t2 (nguồn: conventions, mức low), `pipeline/sql/461_thuoc-vong-phut.sql:15`. Diff đổi `san_sang` của 460 thành `greatest(min(f.created_at), dai.luc)` cho tin S03 thiếu m², còn 461 vẫn tính `min(f.created_at)` trên phát biểu chưa rút. Sổ quyết định d-20261223T043329Z-14 đã chọn để hai thước khác mốc, và đầu tệp 460 đã ghi điều đó. Nhưng định nghĩa ở đầu tệp 461 vẫn viết «m2 thành tin: phát biểu đầu tiên chưa rút trên mọi bài của tin (= «san_sang» của 460)», nên hai tệp SQL nói ngược nhau về cùng một mốc. Người đọc 461 sẽ so hai số như cùng định nghĩa, trong khi design HT86 §2 đo lệch trung vị tới 7.240 phút ở nhóm tin này. Chỉ cần sửa chú thích của 461 (ghi ngoại lệ tin chỉ có dải), không đổi câu SQL. Lưu ý: 461 nằm ngoài vùng vật của vòng.
 
-t7 (nguồn: measurement), `scripts/thuoc-dang-den-invest-that.mjs:192`. `chieuDo` chỉ in «không phân biệt được ở kỳ này» rồi return khi không ngày S03 nào thoả `phanBiet`; lệnh tt1_e9 chạy không cờ nên hai chế độ `--cay-*` không được chạy riêng.
+t3 (nguồn: measurement, mức medium), `_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs:119`. Dòng 119-120: `SELECT datname … WHERE datname ~ '^oneinvest_suite_tt1_[0-9]+$'` rồi `doi(sot.length === 0, …)`. Đây là phép đo duy nhất cho vế AC-4 «DB ấy bị xoá khi xong, kể cả khi có ca đỏ». Regex tên DB gõ tay ở đây, còn tên thật sinh ở `scripts/lib/thuoc-dang-den-db-rieng.mjs:51` (`oneinvest_suite_tt1_${process.pid}`), hai chỗ không nối với nhau. Không bước nào trong E4 chứng tỏ câu truy vấn từng thấy một DB như thế: không soi giữa lượt, không cấy một DB sót để thấy nó đỏ. Nếu lib đổi tiền tố hay khuôn tên, hoặc hỏi nhầm cụm, câu vẫn trả 0 dòng và in «đạt» dù `xoa()` không chạy. Các ca chạy xanh chỉ chứng tỏ có DB được dựng, không chứng tỏ regex khớp tên DB đó. Cần một đối chứng dương: tạo một DB mang tên ấy hoặc bỏ bước xoá trong một bản sao, rồi phép kiểm phải đỏ và nêu tên DB.
 
-⚠ Cụm ngoài vùng phủ: 2/7 lỗi rơi vào file không bộ đo nào phủ (pipeline/sql/461_thuoc-vong-phut.sql, _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+t4 (nguồn: measurement, mức low), `scripts/thuoc-dang-den-invest-that.mjs:197`. Trong `chieuDo`, khi không ngày S03 nào thoả `phanBiet`, dòng 197 chỉ `return console.log(«không phân biệt được ở kỳ này»)`, không đẩy gì vào `loi`. Lệnh vẫn kết thúc thành công với «E9 ĐẠT». Cả hai chiều đỏ (dòng 203 và 205) đều có thể rơi vào nhánh này; chiều p90 còn đòi n ≥ 20 và lệch trên 25%, nên dễ rơi khi dải đến gần dữ kiện đầu. `evals.yaml` E7 lại khai hai chiều đỏ là điều kiện: `--cay-sql-cu` phải đỏ nêu «S03 <ngày> số tin», `--cay-moc-cu` phải đỏ nêu «S03 <ngày> p90». Lệnh của eval (`tt1_e9`, `_acceptance/config.yaml:1685`) chạy không cờ nên không bao giờ chạy hai chế độ ấy. Ở kỳ dữ liệu như vậy, phép «thước khớp câu nền» đạt mà không có bằng chứng nó phân biệt được mốc sai. Hành vi này có khai ở đầu tệp (dòng 12-13) và đã ghi ở review-findings vòng 1 (t7), mã hiện tại vẫn vậy.
+
+t5 (nguồn: measurement, mức low), `scripts/thuoc-dang-den-invest.db.test.mjs:109`. `caiDai` (dòng 109) tự viết INSERT vào `field_assertions`, và `caiTinS03` (dòng 143) tự viết UPDATE rút dải với lý do gõ tay 'dtsr: dải đổi'. Các cột được điền đúng những gì CTE `moc_dai` của 460 và view 158 lọc: field, rule_id, value_low, created_at, retracted_at. Bên ghi thật là `ghiDai`/`dongPhatBieu` ở `pipeline/lib/dien-tich-suy-ra.mjs`; tệp test chỉ nhập hằng số `METHOD_VERSION`, `RULE`, `TAT_CA_RULE`, không ca nào gọi bên ghi rồi đọc lại bằng 460. Khuôn đã khác bên ghi: evidence chỉ có {muc, n}, trong khi bên ghi có thêm nhom, pn, wc, p10, p90, offer_id và run_id. Mọi ca AC-1 và AC-2 về dải (co_dai, co_dai_som, co_dai_suy_lai, co_m2_con_dai) dựa trên fixture này. Nếu bên ghi đổi cách rút hay suy lại dải (ví dụ sửa dòng tại chỗ thay vì rút rồi chèn), ca «lấy dải đầu tiên, kể cả dòng đã rút» vẫn xanh dù thước đo sai trên dữ liệu thật. Đã ghi ở review-findings vòng 1 (t5), mã hiện tại vẫn vậy.
+
+⚠ Cụm ngoài vùng phủ: 3/5 lỗi rơi vào file không bộ đo nào phủ (_acceptance/thuoc-tt1-theo-chu-giu-cho/evals.yaml, pipeline/sql/461_thuoc-vong-phut.sql, _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
