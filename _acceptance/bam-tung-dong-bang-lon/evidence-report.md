@@ -1,19 +1,24 @@
 ---
 schema_version: 2
 feature_slug: bam-tung-dong-bang-lon
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 65aecd041ab071663dad06a5c8325ceacfdc6755
-human_signoff:
+human_signoff: Mạnh 2026-12-23
 ---
 
 # Evidence Report: bam-tung-dong-bang-lon
 
 còn 4 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+
+Định đoạt 23/12: Mạnh ký kèm giới hạn; bốn mục AC-4 nằm ở Known limits của hợp đồng.
+
+Sửa tay 23/12, Mạnh đồng ý: dòng `verifier` của E1 từ «không có nguồn» thành `db/db-thu.sh`. Lệnh E1 mở bằng `cd agent && bash ../db/db-thu.sh …`
+nên bộ dò của kit không lần ra tệp; lệnh đủ và mã 0 nằm ở `run-log.jsonl`, `run_id` r1-l1-1-20261222144119.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -28,7 +33,7 @@ còn 4 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: r1-l1-1-20261222144119
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2026-12-22T14:41:19Z
   output: |
     ok   ca AC-5 của cham-bong: mã 0, đạt 1, đỏ 0, bỏ 0
