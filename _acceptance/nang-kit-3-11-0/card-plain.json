@@ -57,5 +57,12 @@
    "i": 0,
    "p": "Bảy chỗ mà bản nâng chạm, mỗi chỗ một tiêu chí. Công cụ nâng và lùi đã diễn trong cấu hình tạm, chưa chạy lần nào trên cấu hình thật của hai máy."
   }
+ ],
+ "decisions": [
+  {
+   "id": "E7",
+   "q": "Bản hướng dẫn nâng và lùi đã đủ để giám sát làm theo chưa?",
+   "why": "Hai giám khảo nói đạt, một nói chưa: ở bước thử một dãy, lệnh rút đơn viết lẫn trong câu văn, và lệnh đóng lượt phải lật lại bước 1 để chép. Các bước nâng và lùi đều có lệnh và câu «đạt khi»."
+  }
  ]
 }
