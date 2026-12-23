@@ -1,0 +1,23 @@
+
+Vinhomes Ocean Park 1: 25 → 13
+  giữ: Biển Hồ, Hải Âu, Hải Đăng, Ngọc Trai, San Hô, Sao Biển, The Beverly, The London, The Paris, The Pavilion, The Sapphire, The Zenpark, The Zurich
+  bỏ: {"nghỉ":["London","Paris","Ruby 1","The Sapphire 1","The Sapphire 2"],"loại hàng":["Parking zone","TMDV","Technopark"],"đầu tên toà":["R1","S1","S2"],"bí danh của cụm":["Sapphire 2"]}
+
+Vinhomes Ocean Park 2: 13 → 11
+  giữ: Chà Là, Cọ Xanh, Hải Âu, Kinh Đô Ánh Sáng, The K-town, Little HongKong, Ngọc Trai, San Hô, Sao Biển, The Center Point, Đảo Dừa
+  bỏ: {"tên trùng":["Little HongKong","The K-town"]}
+
+Vinhomes Ocean Park 3: 9 → 8
+  giữ: Phố Biển, The Venice, Thời Đại, Vịnh Thiên Đường, Vịnh Tây, Vịnh Xanh, Ánh Dương, Đảo Ngọc
+  bỏ: {"tên trùng":["The Venice"]}
+
+Vinhomes Smart City: 11 → 8
+  giữ: Canopy, Grand Sapphire, Sakura, Sapphire, Sapphire 3, Sapphire 4, Tonkin, Vinhomes Green Villas
+  bỏ: {"loại hàng":["Nhà để xe","TMDV"],"đầu tên toà":["R1"]}
+
+Vinhomes Grand Park: 24 → 10
+  giữ: 7 LO CN, The Rainbow, The Beverly Solari, The Beverly Solari - The Oasis, The Beverly Solari - The Tropical, The Glory Heights, The Manhattan, The Manhattan Glory, The Opus One, The Origami
+  bỏ: {"nghỉ":["Glory Heights","The Beverly"],"đầu tên toà":["S1","S10","S2","S3","S5","S6","S7","S8","S9"],"loại hàng":["TMDV","TMDV1"],"tên trùng":["The Rainbow"]}
+
+cụm có meta mà tên không dạng mã: 0 · tên dạng mã mà không meta: [ 'Vinhomes Smart City/R1' ]
+mức: [ 'toa', 'vung' ] · tin gắn thẳng cụm: 1696 · tin gắn thẳng loại hàng: 0 · toà dưới loại hàng: 32 căn 2238
