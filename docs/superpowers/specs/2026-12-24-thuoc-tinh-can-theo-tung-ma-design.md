@@ -32,3 +32,47 @@ Ba chỗ đọc «lần thu mới nhất» theo cả nguồn hay cả dự án, 
 
 ## 4. Trần mỗi lượt
 
+Cả hai lệnh có trần cho số dòng thêm và số dòng rút của một lượt `--ghi`. Vượt trần thì huỷ trọn giao dịch, không ghi dòng nào, thoát 3 và in số cần cho từng lý do. Muốn ghi thật thì người
+chạy khai trần mới bằng cờ `--tran-them <n>`, `--tran-rut <n>`; số ấy lấy từ lượt chạy thử và ghi vào `ap.md`. Trần mặc định: ‹TRAN›.
+
+Vì sao trần cả hai chiều: một nhóm so nằm sát ngưỡng 90% có thể đạt ở tuần này rồi tụt ở tuần sau. Hướng ở Ocean Park 2 đang là 83 trên 93 (89,2%); qua ngưỡng thì thêm khoảng 292 ô một lúc, tụt lại
+thì rút từng ấy.
+
+Với lệnh S16 thì thêm và rút đếm bằng số dòng thật của câu ghi trong giao dịch, sau bước giữ ô loại nhà của DA81, nên trần không đoán.
+
+## 5. Lệnh S16 sau DA81
+
+- Mỗi căn mang giờ của lần thu chứa nó. Bước rút «lần thu sau thắng» so theo giờ của từng căn, không theo một mốc chung. Căn không có lần thu mới hơn thì không bị rút, không bị chèn lại.
+- `--snapshot <id>` giữ nguyên nghĩa: chỉ đọc đúng lần thu ấy.
+- Bước giữ ô loại nhà của DA81 nay gặp cả 84.822 căn đã ghi từ tháng 11, trong đó 3.845 shophouse đang mang «mặt bằng». Đầu ra phải tách hai nhóm: «giữ trống» (chưa có loại nhà) và «giữ giá trị
+  cũ» (đã có từ lần thu trước). Chỉ nhóm đầu là việc còn phải làm. Gộp một số thì 519 nhảy lên hơn 4.000 mà không căn nào đổi.
+- Số đo 23/12 trên bản chép: đọc theo từng mã, 0 ô lệch với số đang sống; mọi ô thiếu đều thuộc 3.046 căn của DA81. Sau DA81, chạy lại lệnh hôm nay thêm 0, rút 0. Phần S16 của hàng này là để
+  lần thu sau không bỏ sót.
+
+## 6. Ô «Chưa vào danh bạ»
+
+Câu đọc của trang lấy lần thu mới nhất của từng mã trong các dự án của trang, rồi loại mã đã có căn, mã ở hai toà, mã mơ hồ như cũ. Nhãn và chỗ đặt không đổi. Trang đọc thêm khoảng 100 nghìn dòng
+bảng nạp nên có đo giây trước và sau; ‹GIAY›.
+
+## 7. Khi nào được chạy lại `--ghi`
+
+Lệnh tự chặn, không dựa vào lời dặn:
+
+1. Bản chiếu chưa có lớp lọc của migration 181 thì từ chối (đã có từ DA77).
+2. Vượt trần thêm hay trần rút thì từ chối (mục 4).
+3. Ô loại nhà lấy từ nhãn Shophouse, TMDV của S10 ở nhà thấp tầng: không ghi, đếm là «giữ, chờ DA12». Theo mục 81, shophouse có đất riêng là nhà phố và mã đổi sau DA12. Hôm nay 0 ô, vì chưa dự án S10
+   nào được nối; DA79 nối xong thì các ô khác của S10 vẫn ghi được.
+
+Người chạy còn hai việc, ghi trong `ap.md`: chạy đối chiếu không cờ trước, và báo giám sát khi có dòng rút với lý do ngoài bảng ở mục 3. Lượt ghi đầu sau khi hàng này gộp thêm khoảng ‹THEM-LAI› ô ở máy thu, 0 ô lên
+cloud.
+
+## 8. Ranh giới với DA81 và DA77
+
+| | Ghi gì | Lên cloud | Thứ tự |
+|---|---|---|---|
+| DA81 | thuộc tính S16 của 3.046 căn; để trống 2.258 ô loại nhà | có, 2.766 căn | trước |
+| DA80 | không ghi số S16 nào mới; ‹THEM-LAI› ô bù từ S08 | không | sau, trên mã đã có DA81 |
+| Ghi nốt loại nhà | 2.258 ô | có | sau DA12, chạy lệnh của DA80 |
+
+Hai hàng sửa chung `thuoc-tinh-can-s16.mjs` và lớp đọc của trang, nên DA80 chỉ viết mã khi DA81 đã vào `main`. DA81 bị trả hay cắt thì DA80 vẫn làm được phần trang và phần S08; phần S16 khi ấy phải
+soạn lại, vì chạy lệnh theo từng mã mà chưa có bước giữ ô thì bốn khu thấp tầng rời cloud.
