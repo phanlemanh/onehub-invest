@@ -200,6 +200,10 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   `v_unit_thuoc_tinh`, `v_s16_gia_cdt` (118 loại mã mơ hồ toà); trang `/ops/registry/<id>` hiện ô phủ «Căn có thuộc tính». **Đã áp
   lên máy thu 19/11 15:30–15:52Z**: nạp 95.798, 441.193 phát biểu, 84.822 căn có thuộc tính / 111.331 căn có bí danh S16, khớp số đối
   chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud.
+- Quy ước thuộc tính căn của nguồn kho (DA77, `_acceptance/chuan-hoa-thuoc-tinh-can`, migration 181 giữ số bù khỏi bản chiếu lên cloud): `docs/architecture/quy-uoc-thuoc-tinh-can.md`
+  cho nghĩa cột S16, S10, S08, S17 theo nhà cao hay thấp tầng, khoá mã căn, ngưỡng (≥ 30 căn so được, ≥ 90% khớp S16, lệch ≤ 0,5 m²) và bốn điều kiện
+  mở lại thu S17. Lệnh `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs` đối chiếu, bù ô S16 trống bằng phát biểu `observed`, rút khi hết đúng; S16
+  luôn thắng. Đếm trên DB máy thu 22/12: bù được 723 ô, đều từ S08; S10 bù 0 ô vì 120 mã dự án chưa nối (DA79). Chưa áp lên máy thu.
 - Ngừng rao khi không thấy lại (V6, `_acceptance/tin-ngung-rao-khong-thay-lai`, migration 085, Q4 Mạnh 08/11): tin sống của S03,
   S05, S06 không thấy lại quá N = 21 ngày (`ngung_rao_sau_ngay`) trong khi nguồn vẫn thu thì nhận phát biểu `offer_status =
   withdrawn` lớp suy luận (`inferred`/`e1_rule`, `rule_id khong-thay-lai:<offer_id>`); đo tới mốc thu, không tới giờ chạy —
@@ -598,7 +602,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 34. **Đọc gộp S03 chạy hằng ngày, trần 20 USD/ngày** (07/11, Mạnh «Đồng ý trần 20 usd/ngày. Còn lại theo khuyến nghị»;
     đóng Hỏi-1 của PL30): chạm trần thì dừng có tên. 08/11 Mạnh «1. Bật toàn bộ bài 2. Nghiệm thu sau»: phạm vi là toàn bộ bài
     S03 mới đã khử trùng theo tin (~9.000 bài, ~15 USD/ngày), không chỉ dự án GCM1; đọc lại kho cũ ước tiền và trình riêng; phiên
-    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34.
+    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34. *(Phạm vi của trần: đã thay bởi mục 82, 23/12; trần nay
+    chung cho mọi việc dùng model. Phần còn lại của mục này giữ nguyên.)*
 37. **Danh bạ phường/xã toàn quốc và 150 dự án S08** (08/11, Mạnh «Đồng ý»): nạp đủ 3.321 xã, phường, đặc khu theo mã của
     Cục Thống kê (dữ liệu công, sinh ở repo onehub-quy-hang), tên xã cũ là bí danh, ranh giới OSM khớp vào mã; mở danh bạ
     toà–trục–căn ra 150 dự án của danh mục S08 (từ 08/11 công khai, mục 38). Hàng PX1, PX2.
@@ -627,12 +632,15 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 
 39. **Đối chiếu nhất quán danh bạ dự án** (08/11, Mạnh «Đồng ý với các khuyến nghị», `docs/research/doi-chieu-nhat-quan-0811.md` §5):
     - Hỏi-1: chữ hiển thị «**Dự án**» thay «Khu đô thị» (UI, văn xuôi, tiêu chí, CONTEXT); khu đô thị, đại đô thị là quy mô của dự án.
+      **Đã thay bởi mục 81** (23/12) với tên chỉ gom nhiều dự án, như «Ocean Park»: đó là khu lớn, không phải quy mô.
       **Chỉ đổi nhãn**: mã `project`, `asset_nodes.node_type`, RESO `SubdivisionName`, tên bảng, cột, URL không đổi.
     - Hỏi-2: khác chủ đầu tư hoặc mở bán riêng → dự án con có dự án cha (`parent_id`); cùng chủ đầu tư → phân khu. Ba nút Grand
       Park đổi loại ở hàng DA1, không chặn DB1. ADR-0016 §7 mở kế thừa từ nút vùng (chủ đầu tư, phường).
       **Sửa 10/12** (Mạnh «Theo N5, là cụm», ca Park Hill Premium): «mở bán riêng» không đủ để thành dự án con. Dự án con chỉ khi
       chủ đầu tư hay căn cứ pháp lý riêng (N5, `docs/research/nguyen-tac-phan-loai-du-an-1012.md`); đợt bán cùng chủ đầu tư là
       phân khu hay cụm. So chủ đầu tư theo mã số doanh nghiệp, không theo tên.
+      **Đã thay bởi mục 81** (23/12): vế «hay cụm» và câu so theo mã số doanh nghiệp. Nhóm toà có tên riêng như Park Hill
+      Premium là phân khu; «chủ đầu tư khác» là bên đứng tên mở bán, mã số chỉ là một thông tin.
     - Hỏi-3: căn sơ cấp S08 **chưa** thành tin trong danh sách Bán, thước giá, metrics; giá chủ đầu tư và quỹ căn hiện ở trang dự án,
       danh bạ. Câu «S02, S08 không tính là tin hiển thị được» giữ nguyên.
     - Hỏi-4: gói Invest đẩy sang Quỹ hàng được mang thông tin dự án S08; vẫn không mang tên nguồn, đường dẫn bài gốc (sửa ADR-0017
@@ -1523,21 +1531,25 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
          dòng thấp tầng tới khi 25 «toà» hiện có được tách. DA12 mở từ mục chờ, ngay sau MS3.
       3. **Gập cây về hai tên của DD.** `SubdivisionName` là dự án gần toà nhất (dự án con nếu có). `ComplexName`, `ComplexId`
          là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.
+         **Đã thay bởi mục 81** (23/12): vế «hay cụm» và vế «phân khu đứng trên cụm». `ComplexName` là phân khu; cụm (S1, S2,
+         R1) không trả ra ngoài. Dự án cha vẫn là extension.
       4. **Tin và nhóm so giá theo dự án con.** Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha
-         đủ 10 phiếu.
+         đủ 10 phiếu. **Đã thay bởi mục 81** (23/12) với tên chỉ gom nhiều dự án: «Ocean Park» là khu lớn, chỉ để tìm và lọc.
+         Với dự án cha thật, như Ocean Park 1 của Masteri Waterfront, câu này vẫn đứng.
     - **Bảng luật L1–L12:** `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2, là nơi ghi duy nhất. ADR-0016 thêm câu 12 vào
       «Luật cho mọi việc sau». Tám luật không cần câu hỏi mới vì đã có căn cứ ở mục 22, 39, 40, 44, 54, 56.
     - **Không phủ — vẫn đi cổng hoặc cần lời riêng của Mạnh:**
       - tách 25 «toà» (15.187 căn) trên DB máy thu: hồ sơ áp và Cổng Bằng chứng của DA12, có sao lưu và cách lùi;
       - dãy, lô dùng `TaxBlock`, `TaxLot` của DD hay khai extension: Cổng Phạm vi của DA12;
-      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7;
+      - tách `house` thành `Townhouse` và `SingleFamilyResidence`: vẫn chờ Q7 (**mục 81**, 23/12: tiêu chí tách là cách xây;
+        việc thêm trường vẫn là hàng riêng);
       - mọi DDL hay ghi dữ liệu trên cloud;
       - nhà, đất, phòng, mặt bằng ngoài dự án (114.497 tin): ngoài bộ luật, vẫn theo mục 22, chờ ADR-0016 Đợt 2.
     - **Hàng (giám sát cắt và xếp, chưa vào `lo-trinh.json`):**
       - bộ nạp S16, S09, S10 không đúc toà cho dòng thấp tầng (làm trước);
       - DA12 mở lại, đứng trên việc đó;
       - kiểm hằng đêm L1–L8 vào `dq_check_results`;
-      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4;
+      - DA8 rồi DA38 (dự án cha, dự án con), mang câu 4 (**mục 81** thay câu 4: viết lại câu giao của hai hàng);
       - DA19 lát năm cặp phân khu trùng tên;
       - CG11 đổi nhãn ô «Có hạng cấp toà» thành «Có hạng cấp phân khu, toà».
 72. **Hạn tám mốc theo phương án B, chỉ hàng lõi** (02/12; lời Mạnh nguyên văn «Mốc: B, chỉ hàng lõi», GS chuyển trước 09:56Z): MS5a giữ 05/12; MSV2, MS3 07/12; MSA, MSV1 08/12; MS4 10/12; MS5c 13/12 (CG12 giữ lại: Mạnh duyệt Cổng Phạm vi CG12 cùng ngày; +1 ngày cho một lượt chấm T3 trên M5); MS5b 14/12; MSB 15/12. Hàng cắt sang mốc nối tiếp `<mốc>-sau` chưa có hạn; DA13 bỏ DA10, DA19 khỏi `dung_tren`. GCQ1 về MS4 vì GT2 (lõi) đứng trên nó; GCQ1 bỏ PL18 khỏi `dung_tren` vì đã dựng và đang chấm mà không cần PL18 (GS phán 02/12). Căn cứ, danh sách giữ và cắt: bản kiểm mốc `kiem-moc-20261201.md` §9 (đợt dot0-cam-mau); ghi ở `docs/plan/lo-trinh.json`.
@@ -1614,7 +1626,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       của phiên giám sát. Theo mục 77 điều 6, chỉ BT1, BT2, BT22 (chỉ đọc, chỉ thêm tài liệu) mở vòng trước khi đường găng
       hiện tại khép.
     - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh ở cổng của nó): model trọng tài nhận chữ bài (luật 6); nâng bất kỳ
-      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7; job nền mới và đổi lịch trên máy thu; luật rút
+      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7 *(23/12: đã có lời, mục 82)*; job nền mới và đổi lịch trên máy thu; luật rút
       tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
       API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
 79. **Gom hàng tồn vào sáu mốc MSD; giải ba mốc «phần sau»; dọn mục chờ** (17/12). Việc: chưa có mã · tên ngắn «gom hàng
@@ -1664,6 +1676,130 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       `docs/plan/nang-kit-3-9-0.md`. Vòng nâng kit mang mã HT65, hồ sơ `_acceptance/nang-kit-delivery-loop-3-9-0/`.
     - **20/12 gộp:** HT65 qua Cổng Bằng chứng, gộp PR #803 (main `1db0262f8`); đợt `dot0-cam-mau` đã đóng trước đó cùng ngày.
       Bước 7 (mở đợt MSD) và bước 8 (bật dần khoá) do phiên giám sát chạy kit 3.10.0 làm tiếp.
+
+81. **Bốn luật dữ liệu chung với Inventory, thay mười lời cũ** (23/12). Việc: DA82 · tên ngắn «sổ luật theo bốn luật
+    chung». Sửa mục 39, 71; ADR-0011 Quyết định 2; ADR-0013 §2, §8, §9; ADR-0016 §1, §2, §3; luật L2, L11 của bảng cấu trúc;
+    nguyên tắc N1 (10/12).
+    - **Lời Mạnh ở kho này:** 23/12 lúc 14:06:28 giờ Việt Nam (07:06:28Z), gõ ở phiên rà kho, «Theo khuyến nghị», trả lời bốn
+      câu ở mục 7 của bản rà. Khuyến nghị là lối 1 ở cả bốn câu.
+    - **Lời Mạnh ở kho onehub-inventory**, 23/12, giờ Việt Nam. Chép theo gói PR #844; kho này không đọc được bản ghi phiên bên ấy.
+      - 07:06 «Tạm chốt luật, nhưng tôi muốn còn một phân vùng theo ranh giới địa lý hành chính và đường. Đây là cách phân loại
+        song song ví dụ như Tỉnh -> Phường/Xã để mapping vào nhà, dự án. Một công ty môi giới họ không chỉ hoạt động theo dự án
+        mà còn bên ngoài dự án.»
+      - 07:52 «Tạm chốt. Một điểm nữa đó là loại hình nhà ở và tôi muốn rà lại giữ RESO là chuẩn, chỉ chấp nhận bổ sung thêm nếu
+        đặc trưng riêng của thị trường Việt Nam mà RESO không có, về từ nhãn để hiển thị thì có thể thiết lập trong ứng dụng để
+        hiển thị theo cách gọi ngôn ngữ riêng của mỗi sàn, địa phương. Hãy rà soát.»
+      - 08:45, chốt luật loại hình: «Chốt và còn hạng mục cuối tôi cũng muốn làm rõ đó là Nhà đã hình thành và Nhà chưa hình thành
+        (Hay gọi dự án) Hãy dùng nguyên tắc gốc, chuẩn reso, luật việt nam, thông lệ thị trường để đề xuất.»
+      - 09:22, chốt luật nhà đã, chưa hình thành: «Chốt»
+      - 09:24 «Chốt luôn hai luật dự án và phân vùng địa lý»
+      - gói không ghi giờ: «vnre cũng là một dự án của tôi họ onehub nên gửi tất cả luật đã chốt cùng dữ liệu hành chính kèm
+        những tài liệu liên quan (nếu có) đến kho để vnre đồng bộ.» · «Nên dùng chung danh bạ phường xã để khi đồng bộ nhất
+        quán.»
+    - **Căn cứ:** gói `docs/research/bon-luat-chung-2312/` (chữ đủ của bốn luật ở README §1–§4, đính chính ở §8) và bản rà
+      `docs/research/ra-soat-bon-luat-chung-2312.md`: trong 27 ý, kho khớp 8, lệch 15, chưa có 3, không áp dụng 1.
+    - **Bốn luật, bản gọn:**
+      1. **Dự án.** Với mỗi tên, hỏi lần lượt và dừng ở câu «có» đầu tiên:
+         - có quyết định đầu tư riêng, hoặc do chủ đầu tư khác đứng tên mở bán → **dự án**, kể cả khi nằm trong dự án khác;
+         - chỉ là tên gom nhiều dự án → **khu lớn**, chỉ để tìm và lọc;
+         - một khối nhà có dãy số căn riêng → **toà**;
+         - nhóm toà hoặc nhà trong một dự án → **phân khu**, một cấp, lấy nhóm gần toà nhất;
+         - chỉ là đợt mở bán hoặc loại hàng → tên gọi khác, không phải cấp;
+         - chưa đủ căn cứ → dự án riêng của sàn (việc của phần mềm sàn, kho này không dùng).
+
+         «Chủ đầu tư khác» là bên đứng tên mở bán, không phải công ty đứng sau; tên và mã số công ty vẫn lưu như một thông tin.
+         Căn là đơn vị bán riêng hoặc cho thuê riêng được, kể cả căn chỉ cho thuê. Dự án một toà vẫn lưu cả dự án lẫn toà. Mã
+         không chứa tên, cấp đổi được về sau. Sang RESO: dự án vào `SubdivisionName`, phân khu vào `ComplexName`, toà vào
+         `BuildingName`; khu lớn không có ô riêng và không mượn trường khác.
+      2. **Phân vùng địa lý**, song song với luật dự án. Chỉ hai cấp là tỉnh và phường, xã, theo danh sách nhà nước. Đường ghi
+         riêng, không nằm dưới phường. Mỗi nhà thuộc đúng một phường. Nhà không bắt buộc có dự án. Địa chỉ là tên gọi, không phải
+         mã. Số nhà chỉ dùng trong sàn.
+      3. **Loại hình.** Loại chuẩn lấy đúng từ RESO, không thêm. Tên Việt Nam mà RESO không có nằm ở tầng dưới, mỗi tên gắn đúng
+         một loại chuẩn: liền kề, shophouse, song lập, tứ lập, đơn lập; thêm officetel, condotel khi có sàn bán. Nhà phố hay biệt
+         thự là do cách xây: sát nhau thành dãy là nhà phố (`Townhouse`); đứng riêng, ghép hai hay ghép bốn là nhóm biệt thự
+         (`Single Family Residence`); mặt phố hay trong ngõ không đổi loại. Đất nhận bằng nhóm `Land`. Chữ hiển thị do mỗi sàn
+         đặt, trang khách giữ chữ chung.
+      4. **Nhà đã, chưa hình thành.** Một phép thử: nhà đã xây xong và nghiệm thu chưa. Không biết thì để trống, máy không đoán.
+         «Dự án» chỉ là nơi chốn, không dùng để gọi nhà chưa hình thành. Ghi ở toà hoặc dãy, căn lấy theo, căn nào khác thì ghi
+         riêng; không gán một tình trạng cho cả dự án. Giấy tờ và người bán là chuyện riêng. Nhà chưa hình thành thì hỏi ngày dự
+         kiến nhận nhà, và trang khách nói rõ. Đất không dùng ô này.
+    - **Bốn câu Mạnh chọn cho kho này:**
+      - **Shophouse** có đất riêng là nhà phố; shop chân toà vẫn là mặt bằng. Thứ tự: DA12 thấp tầng mỗi nhà một toà → xem
+        lại view `v_toa_l4` → mới đổi mã; đổi trước thì 12 khu (1.177 căn) rời API (suy từ mã, chưa gọi thử). Tới lúc ấy 3.845
+        căn đã ghi mặt bằng giữ nguyên, 519 căn còn trống để trống. 430 căn nguồn khai thẳng là dịch vụ thương mại vẫn là mặt
+        bằng.
+      - **Cụm** (S1, S2, R1): trả ra ngoài chỉ có phân khu, nên toà S1.05 thuộc The Sapphire (31 toà, 18.674 căn đổi tên, đều ở
+        Ocean Park 1). Cụm giữ bên trong kho để đọc bài chỉ nêu «S1». Nhóm so giá theo phân khu. Cụm có tên riêng như Park Hill
+        Premium thành phân khu.
+      - **«Ocean Park» đứng trơn** là khu lớn, chỉ để tìm và lọc, không đúc thành nút cha. 94 tin giữ Ocean Park 1 vì có căn cứ
+        khác; 84 tin xét lại, không có căn cứ thì để trống dự án. Dự án cha thật vẫn đứng, như Ocean Park 1 của Masteri Waterfront.
+      - **Ba lời cũ thay cả ba** (dòng 1, 8, 9 của bảng dưới). `Room` của tin phòng cho thuê giữ tới khi làm cho thuê phòng.
+    - **Mười lời cũ, đã thay bởi mục này:**
+
+      | # | Lời cũ, nguyên văn | Ghi ở | Nay |
+      |---|---|---|---|
+      | 1 | «So chủ đầu tư theo mã số doanh nghiệp, không theo tên.» | mục 39, sửa 10/12 | So theo bên đứng tên mở bán |
+      | 2 | «đợt bán cùng chủ đầu tư là phân khu hay cụm» | mục 39, sửa 10/12 | Nhóm toà có tên riêng là phân khu; chỉ là đợt bán thì là tên gọi khác |
+      | 3 | «`ComplexName`, `ComplexId` là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension.» | mục 71 câu 3; L11; ADR-0013 §2 | `ComplexName` là phân khu, cụm không trả ra. Dự án cha vẫn là extension |
+      | 4 | «Tin chỉ nêu tên dự án cha («Ocean Park») gắn dự án cha, và chỉ có hạng khi cha đủ 10 phiếu.» | mục 71 câu 4; L2; ADR-0016 §3; câu giao của DA8 | Tên khu lớn không nhận tin. Dự án cha thật vẫn theo lời cũ |
+      | 5 | «khu đô thị, đại đô thị là quy mô của dự án» | mục 39 Hỏi-1 | Vẫn đúng với một dự án, như Grand Park. Tên gom nhiều dự án là khu lớn |
+      | 6 | «Thứ bậc chung hai khu: Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn» | `CONTEXT.md` «Cụm», 24/11 | Trả ra thì không có bậc cụm |
+      | 7 | «năm mã shophouse/thương mại phát biểu commercial ngay» | `_acceptance/thuoc-tinh-can-s16/decisions.jsonl`, 18/11 | Bốn mã shophouse, phần nhà thấp tầng, là nhà phố. Mã dịch vụ thương mại và shop chân toà giữ nguyên |
+      | 8 | «`Condominium`, `Unimproved Land`; `Room` cho phòng trọ» | `_acceptance/data-api-hop-dong-reso-dd-2-1/contract.md`, 27/11 | Đất trả nhóm `Land`, loại con để trống (4.378 tin bán đất) |
+      | 9 | «Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê» | N1, tạm chốt 10/12 | Không đòi quyền sở hữu riêng |
+      | 10 | «`complexName` là tên cụm (phân khu hay cụm gần toà nhất)» | hợp đồng PB42 AC-1, cùng ý ở AC-9, 22/12 | Tên phân khu |
+
+      Vế «mở bán riêng» của mục 39 Hỏi-2 đã bỏ từ 10/12; nay bỏ nốt ở `CONTEXT.md`, L2 và ba ADR. Dòng 7, 8 nằm trong hồ sơ đã
+      ký: không sửa hồ sơ, mã đổi ở hàng riêng.
+    - **Không bị thay:** ba huy hiệu trạng thái của dự án (mục 39), nhưng huy hiệu không nói tình trạng xây của từng căn; mục 71
+      câu 1, câu 2; mục 54 Q-A về dự án con từ hậu tố khu; vế Park Hill Premium không phải dự án con (10/12).
+    - **Chưa chốt** (hỏi Mạnh ở Cổng Phạm vi của hàng chạm tới, không tự suy):
+      - 111 căn shophouse của S16 xây kiểu song lập, đơn lập, biệt thự (61, 35, 15): luật 3 xét cách xây thì ra nhóm biệt thự,
+        câu shophouse thì ra nhà phố.
+      - Nhà thấp tầng trao đổi với Inventory: kho này coi mỗi nhà là một toà (mục 71 câu 2), bên ấy coi dãy là toà và mỗi nhà là
+        căn.
+      - Hai nhóm lồng nhau đều có tên riêng (Diamond Alnata Plus trong Diamond ở Celadon City): luật lấy nhóm gần toà nhất, chưa
+        nói nhóm ngoài còn là gì.
+      - Trung tâm thương mại trong dự án: tài liệu 10/12 (§3.8) để ngoài cây vì không bán căn có sổ riêng. Nay căn không đòi quyền
+        sở hữu riêng, câu ấy chưa được xét lại.
+      - Số nhà: gói ghi luật này là của phần mềm sàn. API và trang tin của kho này bỏ số nhà, số ngõ tới đâu thì chưa hỏi.
+      - Phần giải nghĩa trong gói («Chưa rõ phường», «Ngoài dự án») và cách dùng chung danh bạ phường, xã (README §5) là đề xuất,
+        không phải lời đã chốt.
+    - **Lời này KHÔNG phủ:** đổi mã, dữ liệu hay `pipeline/mappings.yaml` (mỗi hàng đi cổng của nó); lược đồ và dữ liệu trên cloud,
+      gồm danh bạ phường, xã; chữ ký Cổng Bằng chứng của DA77 chuẩn hoá thuộc tính căn.
+    - **Hàng** (giám sát cấp mã và xếp, chưa vào `lo-trinh.json`): mười lăm hàng còn lại ở bảng mục 6 của bản rà.
+      - Việc đang mở phải sửa: PB42 gán dự án cho toà treo sâu đổi AC-1, AC-9 sang tên phân khu trước khi viết mã; DA81 ghi thuộc
+        tính S16 còn thiếu để trống loại nhà của 519 căn shophouse, đo lại rồi trình.
+      - Câu giao viết lại trước khi mở, lý do từng hàng ở mục 1 của bản rà: DA8 ba nút Grand Park và dự án cha · DA11 dự án S07
+        vào bảng nối · DA12 thấp tầng mỗi nhà một toà · DA16 thuộc tính danh mục thành phát biểu đúng cấp · DA38 dự án con từ
+        hậu tố khu · DA47 phân khu Senique và toà treo. Thêm PH5 `property_subtype` theo RESO: ghi tiêu chí tách là cách xây.
+
+82. **Trần chung tiền model: 20 USD mỗi ngày, 500 USD mỗi tháng, cho mọi việc dùng model** (23/12). Việc: chưa có mã · tên ngắn
+    «mục 82 trần chung tiền model». Sửa phạm vi của mục 34.
+    - **Lời Mạnh:** 23/12 lúc 17:30:45 giờ Việt Nam (10:30:45Z), gõ ở phiên báo cáo đợt, «Duyệt trần chung».
+    - **Câu đã hỏi**, nguyên văn, cùng phiên lúc 17:20 (10:20Z):
+      - Câu cuối tin: «Anh duyệt trần chung 20 USD mỗi ngày, 500 USD mỗi tháng cho mọi việc dùng model, hay giữ trần cũ?»
+      - Mục 1 của phần «Cần anh chốt» trong tin ấy: «Trần chung 20 USD mỗi ngày, 500 USD mỗi tháng. Báo cáo trước em ghi TT2 đọc
+        gộp S03 liên tục «chờ anh chốt trần tiền», chưa đủ ý. Anh đã duyệt 20 USD mỗi ngày từ 07/11, nhưng chỉ cho lượt đọc đêm;
+        nay cần mở cho mọi việc và chạy cả ngày.»
+    - **Nội dung:** một trần cộng chung tiền của mọi việc dùng model, tính cả ngày chứ không riêng lượt đêm. Thay phạm vi của lời
+      07/11 (mục 34), vốn chỉ cho lượt đọc đêm. Phần khác của mục 34 giữ nguyên: chạm trần thì dừng có tên; đọc lại kho cũ vẫn ước
+      tiền và trình riêng. Trần nhỏ hơn đã đặt cho từng việc, từng lượt vẫn đứng, nằm trong trần chung.
+    - **Số đã trình cùng câu hỏi:** đang chi khoảng 5,7 USD mỗi ngày; mở đủ các việc khoảng 13,2 USD mỗi ngày (397 USD mỗi tháng);
+      số bài tăng một nửa thì 21,2 USD mỗi ngày, vượt trần, khi đó dừng lần đọc thứ hai trước. Lần đọc một là tiền thật của 22
+      lượt đêm tháng 12; lần đọc hai và phân xử suy từ bộ 48 thẻ, mẫu nhỏ. Bảng tính này chưa gồm bài S05, gói thuê bao Claude Code
+      và ZCode, máy và cloud.
+    - **Model của BT25 model trọng tài:** 23/12 lúc 17:34:55 (10:34:55Z), cùng phiên, Mạnh «Model thứ ba đã duyệt», trả lời câu «BT25
+      model trọng tài dùng model thứ ba đã duyệt, hay model lớn?». Phần giải thích kèm câu hỏi: «em nghiêng về model thứ ba trong ba
+      model anh đã duyệt, khoảng 1,9 USD mỗi ngày. Model lớn như Sonnet 5.6 khoảng 36 USD mỗi ngày, vượt trần vừa duyệt và phải sửa
+      luật về model được đọc bài.» Câu hỏi không nêu tên; bảng tính ở tin 17:20 ghi model ấy là DeepSeek V4.1 Flash, phân xử khi Haiku
+      5.5 và GLM-5.3 Flash đọc lệch nhau. Lời này chọn model, chưa mở BT25 và chưa cho ô nào tự quyết (luật 7, mục 61).
+    - **Hai lời này KHÔNG phủ:**
+      - đổi lịch hay plist launchd (cần lời riêng);
+      - đơn vị tiền ghi sổ, USD hay đồng, của PL31b giá model Gateway: đã hỏi hai lần, Mạnh chưa trả lời;
+      - model ngoài ba model đã duyệt để đọc tin (luật 6, mục 33).
+    - **Thi hành:** HT87 trần chung tiền model. Lúc ghi mục này, trần trong mã còn đặt theo từng việc, từng lượt; chưa có chỗ nào cộng
+      chung theo ngày và tháng, nên trần chung chưa tự chặn được cho tới khi HT87 chạy.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1824,6 +1960,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V29 | NK2 thước vận hành nguồn kho (lát B của §3 mục 58): job đo giờ `do-lam-giau.mjs` cuối mỗi lượt chạy `pipeline/lib/nguon-kho.mjs` + `sql/605_kho_luot_thu.sql`, ghi một dòng `dq_check_results` `kho-luot-thu` mỗi nguồn `family=stock` mỗi ngày VN (lần thu gần nhất, dòng nạp, biến động, tổng; đỏ `nap-0-dong` · `bang-thieu` · `co-rut` > 5%, vàng `chua-khai-bang-nap`; chỉ mã + số đếm, qua `chanLo`); khối «Nguồn kho» trên `/ops/collections` máy thu và máy chủ, khoá `nguonKho` của `GET /api/v1/ops/collections`. Không migration, không đổi sync-cloud/push-ops-facts — `_acceptance/thuoc-van-hanh-nguon-kho` | ✅ Mạnh ký, gộp PR #816 và #829 (22/12), đã áp máy thu |
 | V30 | HT69 chặn tin ảnh lên cloud: tin S03 đọc từ bài chỉ có ảnh giữ cả dòng con lẫn ảnh ở máy thu — `media_public`, `offer_area_band` có bộ lọc, bộ dựng ảnh công khai và thước «tin có ảnh» bỏ qua tin này theo cùng một luật; hai phép soát trong `npm test` bắt bảng con mới quên lọc. Bản chép 20/12: 199 trong 7.823 dòng ảnh rời cloud ở lượt đồng bộ đầu sau gộp. 193 tệp cũ trên thùng: lệnh `pipeline/scripts/don-anh-tin-anh.mjs` (thùng thật chỉ trên DB máy thu; chỉ trả lời «không thấy tệp» đúng khuôn Storage mới tính là đã mất), chờ lời riêng của Mạnh. Phép quét lược đồ chạy thật trên CI (DB thử riêng của job `pipeline`) — `_acceptance/chan-tin-anh-len-cloud` (T3) | 🔄 vòng 2: sửa sau Cổng Bằng chứng |
 | V31 | HT11 thẻ S08 có số thật: migration 179 sửa dữ liệu hai dòng `source_registry` — S08 khai hai bảng nạp `stg_s08_inventory`, `stg_s08_project`, bỏ `reason` cũ, `note` mới; S07 `paused` kèm lý do và điều kiện thu lại (giữ nguyên khi đã có lần bật lại qua Ops hay có bản thu từ 05/12). Thẻ S08 trên `/ops/collections` hết cảnh báo «chưa khai bảng nạp» và hiện số; thẻ S07 «Tạm dừng», vẫn còn lần thu cuối. Không đổi cột, bộ đo, giao diện, sync-cloud — `_acceptance/so-nguon-s11-s08-dung-trang-thai` | 🔄 chưa gộp, chưa áp |
+| V32 | HT86 thước TT1 theo kịp chữ giữ chỗ: `pipeline/sql/460_thuoc-do-tre.sql` đếm cả tin S03 thiếu m² hiện nhờ dải diện tích (GC3), mốc «đủ trường» của tin ấy là muộn hơn giữa dữ kiện đầu tiên và dải đầu tiên (Mạnh duyệt 23/12); tập tin thước bằng đúng tập cổng. Ca DB của thước tự dựng DB riêng ở lượt chấm và CI GitHub, nơi khác thì từng ca bỏ qua có tên; ca canh `scripts/thuoc-dang-den-invest-noi-chay.test.mjs` đỏ khi một tệp `scripts/*.test.mjs` tự thoát mà không khai. Không đổi luật tin nào lên Invest — `_acceptance/thuoc-tt1-theo-chu-giu-cho` | 🔄 chưa gộp |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

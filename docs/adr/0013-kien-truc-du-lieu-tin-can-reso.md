@@ -5,7 +5,8 @@ toà/phân khu) · Kèm theo: `docs/product/FRAMING.md` (mục đích, ba lớp,
 `docs/architecture/reso-khung-phan-loai.md` (bảng field đầy đủ, căn cứ tra DD),
 `docs/architecture/classification-enrich-review.md` (review phân loại + enrich) · **Được sửa bởi ADR-0016** (27/10):
 §1 lớp căn thành danh bạ vật thể nhiều cấp, §3 UPI neo toà hoặc thửa và đúc một lần, §9 thêm extension · **Sửa đổi 02/12**
-(ROADMAP §3 mục 71): §2 gập cây vùng về hai tên của DD 2.1, §9 thêm cấp vùng ngoài DD
+(ROADMAP §3 mục 71): §2 gập cây vùng về hai tên của DD 2.1, §9 thêm cấp vùng ngoài DD · **Sửa đổi 23/12** (ROADMAP §3 mục 81):
+§2 `ComplexName` chỉ là phân khu, khu lớn không có ô; §8 loại con của đất để trống; §9 phân khu đứng trên cụm thôi là extension
 
 > ADR này là **khung mọi việc sau phải bám**: việc nào chạm dữ liệu tin, căn, phân loại, enrich, danh mục, thẻ
 > duyệt hay API đều đọc §«Luật cho mọi việc sau» trước khi thiết kế.
@@ -58,6 +59,14 @@ bán/thuê, người đăng, trạng thái chào) gắn với tin (FRAMING §3.1
 > `SubdivisionName` là dự án **gần toà nhất** (dự án con nếu có); `ComplexName`, `ComplexId` là phân khu hay cụm **gần toà
 > nhất**. Dự án cha và phân khu đứng trên cụm là extension (§9). Tin gắn tới phân khu mà chưa tới toà dùng extension
 > `subzone_node_id`, vì `Property` không có `ComplexName`. Bảng luật cấu trúc đầy đủ: `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2.
+
+> **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81, Mạnh «Theo khuyến nghị»)** — ba vế ở hai khối trên **đã thay bởi mục 81**:
+>
+> - «phân khu hay cụm gần toà nhất» (02/12): `ComplexName`, `ComplexId` là **phân khu** gần toà nhất. Cụm (S1, S2, R1) giữ bên
+>   trong để đọc tin, không trả ra; toà S1.05 trả The Sapphire. Vì vậy phân khu đứng trên cụm thôi là extension.
+> - «mở bán riêng» (11/11): dự án con là phần có quyết định đầu tư riêng, hoặc do chủ đầu tư khác đứng tên mở bán.
+> - Tên chỉ gom nhiều dự án («Ocean Park») là khu lớn, không phải dự án cha: không có ô RESO, không mượn `MLSAreaMajor` hay
+>   trường khác. Dự án cha thật (Ocean Park 1 của Masteri Waterfront) vẫn là extension như 02/12.
 
 Các quy tắc khác của ADR-0011 Qđ 2 giữ nguyên (không suy tầng bậc từ chữ «dự án»; key là slug/node_id, tên chỉ là
 metadata; hai trục địa lý `area` ∥ `asset_nodes`).
@@ -116,6 +125,9 @@ thêm `dd_version` cho từng field. Cách tra: bản JSON máy đọc của RES
   `reso-khung-phan-loai.md` §7 (căn hộ → Residential/ResidentialLease + Condominium/Apartment; nhà → Townhouse /
   SingleFamilyResidence; đất → Land + UnimprovedLand; thương mại → CommercialSale/Lease; CHDV → ResidentialIncome +
   MultiFamily; phòng trọ → ResidentialLease + extension). `unknown` không gửi ra API.
+  **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81)**: vế «đất → Land + UnimprovedLand» **đã thay bởi mục 81**, nay là nhóm Land và loại
+  con để trống, vì RESO chỉ dùng `UnimprovedLand` cho đất thương mại chưa xây. Nhà chia theo cách xây: sát nhau thành dãy là
+  Townhouse; đứng riêng, ghép hai hay ghép bốn là SingleFamilyResidence. Shophouse có đất riêng là nhà; shop chân toà là thương mại.
 - Giá theo khoảng («36XX tỷ») → `ListPriceLow` + `ListPrice`. Giá/m² → `SalePricePerArea` / `LeasePricePerArea` +
   `PricePerAreaUnit`. Diện tích → `LivingArea` hoặc `LotSizeArea` theo `area_basis`, đơn vị `SquareMeters`.
 
@@ -130,7 +142,7 @@ thêm `dd_version` cho từng field. Cách tra: bản JSON máy đọc của RES
 | `ListingIntent` (offer · inquiry · not_listing) | Yêu cầu (bên mua: tìm mua/thuê) không phải `Property`; gần nhất `SavedSearch` |
 | `room` (phòng trọ) | Đã khai từ 025 |
 | UPI kiểu VN (`urn:vnre:upi`) | UPI chuẩn cần số thửa công khai |
-| Cấp vùng ngoài hai tên của DD: dự án cha (`project` có nút con loại `project`), phân khu đứng trên cụm; phân khu trên tin (`subzone_node_id`) | DD 2.1 chỉ có `SubdivisionName` và `Building.ComplexName`, không có cha–con; `Property` không có `ComplexName` (tra 02/12, mục 71) |
+| Cấp vùng ngoài hai tên của DD: dự án cha (`project` có nút con loại `project`), phân khu đứng trên cụm; phân khu trên tin (`subzone_node_id`) | DD 2.1 chỉ có `SubdivisionName` và `Building.ComplexName`, không có cha–con; `Property` không có `ComplexName` (tra 02/12, mục 71). **Sửa 23/12** (mục 81): phân khu đứng trên cụm vào thẳng `ComplexName`, thôi là extension; cụm không xuất |
 
 Extension mới ngoài danh sách này phải được thêm vào đây cùng PR với migration của nó.
 

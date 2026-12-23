@@ -3,6 +3,10 @@
 Mạnh chốt bốn luật này ở kho onehub-inventory và yêu cầu gửi sang đây để hai sản phẩm nói cùng một điều. Gói này chỉ là tài liệu:
 **chưa đổi mã, `pipeline/mappings.yaml`, `CONTEXT.md` hay ROADMAP của kho này.** Mục 6 là danh sách chỗ đang lệch, để kho này xếp hàng.
 
+> **Kho này thêm, 23/12 (DA82 sổ luật theo bốn luật chung).** Bốn luật nay đã vào ROADMAP §3 mục 81, `CONTEXT.md` và ba ADR; mã và
+> `pipeline/mappings.yaml` chưa đổi. Gói có bốn chỗ sai và vài câu dễ hiểu nhầm, đính chính ở [mục 8](#8-đính-chính-của-kho-này). Mục 1–7 giữ
+> nguyên chữ lúc gửi.
+
 Lời Mạnh ngày 23/12, chép đúng chữ:
 
 - Yêu cầu gửi: «vnre cũng là một dự án của tôi họ onehub nên gửi tất cả luật đã chốt cùng dữ liệu hành chính kèm những tài liệu
@@ -123,3 +127,31 @@ Dòng 5 đụng một quyết định cũ của Mạnh (18/11), nên khi mở h�
 4. **Tình trạng xây và ngày dự kiến nhận nhà theo toà.** Xin cùng lúc với dữ liệu toà để khỏi mở hai lần.
 
 Không việc nào ở đây chặn PR 843.
+
+## 8. Đính chính của kho này
+
+Ghi ngày 23/12/2026 ở DA82, theo mục 4 của [bản rà kho](../ra-soat-bon-luat-chung-2312.md).
+
+**Bốn chỗ sai**
+
+| Chỗ | Gói ghi | Đúng là |
+| --- | --- | --- |
+| Mục 6 dòng 7 | `developmentStatus` là chữ tự do của nguồn | View chỉ trả `Complete` hoặc để trống (`db/migrations/164_project_public_profiles.sql:21-24`); ngày 23/12 cả 559 dự án đều trống. Từ đúng của RESO là `Completed` |
+| Mục 6 dòng 5 | `agent/src/agents/context-resolver.ts:76` xếp shophouse là mặt bằng | Dòng ấy chỉ bắt chữ «shop house» viết rời, không bắt «shophouse» viết liền |
+| Mục 7 ý 1 | `city` để trống khi dự án nhiều phường mà chưa có phường chính | Kho không có khái niệm phường chính: view lấy phường có mã nhỏ nhất, không để trống (`db/migrations/164_project_public_profiles.sql:54-60`). Ngày 23/12 chỉ chạm một dự án |
+| [loai-hinh.md](loai-hinh.md) mục 6 | VNRE xếp mọi shophouse vào hàng thương mại | Kho có hai cách: tin S03 và hai lời nhắc model xếp là nhà, đúng như mục 6 dòng 5 ở trên |
+
+**Nên đọc cho đúng**
+
+- Mục 1: «không phải một cấp» là chữ người chép, không có trong lời chốt.
+- Mục 1 dòng 4: nhóm mà tên chỉ là phần đầu tên toà thì không tính là nhóm gần toà nhất. S1.05 thuộc The Sapphire, không thuộc «The Sapphire 1».
+  The Sakura là ví dụ suy ra.
+- Mục 1: khu lớn không có ô riêng, và lời chốt còn vế «không mượn trường khác».
+- Mục 6 dòng 5: «shop chân toà là hàng thương mại» là cách hiểu của người chép lúc gửi. Mạnh chọn đúng như vậy cho kho này lúc 14:06 ngày 23/12.
+
+**Chỗ thiếu.** Mười sáu chỗ, liệt ở mục 4.3 của bản rà. Ba chỗ nặng nhất:
+
+- Luật mới thay mười lời cũ của kho này, không phải hai. Bảng đủ ở ROADMAP §3 mục 81.
+- Đổi loại của shophouse trước khi xong DA12 thấp tầng mỗi nhà một toà thì 12 khu, 1.177 căn, rời API.
+- Hai kho mô hình nhà thấp tầng khác nhau: Inventory coi một dãy là toà và mỗi nhà là căn, kho này coi mỗi nhà là một toà. Hợp đồng API phải nói rõ
+  cách quy đổi; chưa chốt.
