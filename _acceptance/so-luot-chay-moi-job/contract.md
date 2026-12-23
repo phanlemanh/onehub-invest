@@ -93,3 +93,8 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
   lúc 04:09 ngày 23/12. BT5 ghim lại cùng làn với vòng này.
 - Giới hạn đã biết: lượt chết trước khi in dòng ghim đầu tiên thì không có trong sổ. `cloud-sync` chết đúng giữa bước thứ tư và thứ năm (vài lệnh `date`) trông giống dạng bốn bước hợp lệ; lượt chỉ có `sync-cloud`
   đến ngay sau một lượt chết ở bước đầu thì bị gộp với lượt ấy và ra `incomplete`.
+- Giới hạn đã biết: lượt S03 «bỏ lượt vì đụng khoá» hiện là `failed`, vì dòng ghim chỉ mang mã 1. Đo 23/12 trên log lượt 15 phút: 26 trên 2.022 lượt có bước mã
+  khác 0, trong đó 23 lượt chỉ là bỏ lượt, 3 lượt hỏng thật. Sổ không có cột tách hai loại; dòng ngay sau trong log thì tách được. Màn BT6b phải tính chỗ này.
+- Giới hạn đã biết: bộ nạp ngừng quá hai giờ đúng lúc `cloud-sync` mới xong bốn bước thì lượt ấy tạm hiện `ok` tới lần nạp sau. Ngược lại, một bước chạy dài hơn
+  hai giờ làm lượt đang chạy tạm hiện `incomplete` tới khi bước ấy in dòng ghim.
+- Phép dò tên nguồn của AC-7 lấy tên từ migration đã commit nên chỉ dò được S01–S06.
