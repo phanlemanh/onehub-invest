@@ -10419,7 +10419,7 @@
       ],
       "cau_giao": "Người xem tin và lập trình viên của khách API thấy tên đường của tin mà không thấy số nhà, số ngõ; tên đường có số như «3 Tháng 2» vẫn nguyên",
       "bat_khi": "Đo trên bản chép DB máy thu bằng mã thật: tin còn lộ số nhà hay số ngõ ở API từ 10.664 xuống tối đa 30, ở trang tin từ 2.931 xuống tối đa 30 (đo 23/12); không tên đường mang số nào bị cắt",
-      "vi_sao": "Hàng 12, mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md (PR 846): ô đường của S06 lẫn số nhà, API trả nguyên ô, trang tin chỉ cắt số đầu chuỗi. FRAMING §3.3 cấm hiện số nhà người đăng đã giấu. Mức bỏ số nhà CHƯA chốt: ROADMAP §3 mục 81 ghi chưa hỏi Mạnh bỏ tới đâu, Cổng Phạm vi của hàng này hỏi.",
+      "vi_sao": "Hàng 12, mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md (PR 846): ô đường của S06 lẫn số nhà, API trả nguyên ô, trang tin chỉ cắt số đầu chuỗi. FRAMING §3.3 cấm hiện số nhà người đăng đã giấu. Mức bỏ đã chốt ở Cổng Phạm vi 23/12: cả API lẫn trang tin, bỏ cả số ngõ, giữ chữ ngõ, hẻm.",
       "vung": [
         "data-api/src/lib/ten-duong.ts",
         "data-api/src/routes/listings.ts",

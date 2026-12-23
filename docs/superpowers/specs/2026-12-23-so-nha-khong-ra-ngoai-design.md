@@ -52,6 +52,9 @@ Một hàm thuần `tenDuong(raw: string | null): string | null`, gọi lúc tr�
 `data-api/src/lib/ten-duong.ts` và `app/src/lib/ten-duong.ts`. `data-api` được đẩy riêng ra kho công khai nên không import chéo từ `app`;
 kho đã có tiền lệ ở `ma-thi-truong.ts`. Một ca test so hai tệp.
 
+Sửa 24/12, sau lượt chấm 2: việc bảo vệ tên đường mang số (bước 2) làm TRƯỚC mọi phép cắt, bằng cách thay tên ấy bằng một từ giả rồi trả về ở
+cuối; bước 1 cũng bỏ số nhà, số ngõ đứng sau phường, tổ, ấp trong cùng đoạn.
+
 Thứ tự cắt, theo từng đoạn giữa hai dấu phẩy:
 
 1. Đoạn hành chính (phường, quận, huyện, thành phố, ấp, tổ…) giữ nguyên.
