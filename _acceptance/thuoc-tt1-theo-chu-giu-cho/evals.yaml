@@ -57,7 +57,6 @@ evals:
     criterion: AC-7
     executor: script
     cmd: config:executors.script.tt1_e9
-    chay_rieng: true
     paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
     expected: "exit 0 trên DB máy thu, chỉ đọc (buộc Mac mini, dưới s4); in cho từng nguồn × ngày trọn: n, chờ sync, thiếu mốc, p50, p90 của thước cạnh số của câu nền; thước và câu nền đọc CÙNG một ảnh chụp DB (REPEATABLE READ); n + chờ sync + thiếu mốc BẰNG số tin cổng ở mọi ô; p50 và p90 lệch ≤ 10% ở ô có n ≥ 20; ≥ 5 ngày trọn có số cho mỗi nguồn; thiếu mốc ≤ 1% n; lệnh mặc định chạy riêng dưới 120 s. Câu nền lấy từng tin theo VISIBLE của app, tính phân vị bằng JS, không đọc 460. Hai chiều đỏ: --cay-sql-cu chạy 460 của 284b1ff4d thì đỏ nêu «S03 <ngày> số tin»; --cay-moc-cu giữ điều kiện mới, trả mốc về dữ kiện đầu thì đỏ nêu «S03 <ngày> p90»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
