@@ -68,8 +68,8 @@ evals:
     criterion: AC-6
     executor: script
     cmd: bash _acceptance/s05-tam-dung-cong-tac/probes/pham-vi.sh
-    paths: [pipeline/apify-facebook-collector.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, scripts/apify-facebook-daily.sh, scripts/apify-facebook-daily.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/pham-vi.sh]
-    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng bốn tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    paths: [pipeline/apify-facebook-collector.mjs, pipeline/scripts/s05-ma-tam-dung.test.mjs, pipeline/test-nua.json, scripts/apify-facebook-daily.sh, scripts/apify-facebook-daily.test.mjs, scripts/s05-khoa-nap.test.mjs, _acceptance/s05-tam-dung-cong-tac/probes/pham-vi.sh]
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng sáu tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-1

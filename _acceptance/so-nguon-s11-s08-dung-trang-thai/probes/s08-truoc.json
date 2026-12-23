@@ -1,0 +1,10 @@
+{
+  "status": "active",
+  "stg_tables": [],
+  "reason": "Chưa thu — đổi active khi importer S08 vào stg_s08_inventory và SLO_HOURS có S08. Chỉ đọc, ≤1 lần/tuần, chỉ nội bộ (AGENTS.md luật 5); source_ids theo đề xuất bước 0 — sửa nếu collector đặt khác",
+  "note": "Chưa thu — đổi active khi importer S08 vào stg_s08_inventory và SLO_HOURS có S08. Chỉ đọc, ≤1 lần/tuần, chỉ nội bộ (AGENTS.md luật 5); source_ids theo đề xuất bước 0 — sửa nếu collector đặt khác",
+  "resume_when": null,
+  "md5_reason": "7e091393ee68f6ed3a927ed1d19e99ac",
+  "md5_note": "7e091393ee68f6ed3a927ed1d19e99ac",
+  "do_luc": "2026-12-21T12:00:04Z"
+}

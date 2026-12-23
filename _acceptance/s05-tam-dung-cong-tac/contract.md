@@ -39,8 +39,9 @@ Source input: kênh điều phối, lời giao `claudedp-2112-15` (21/12/2026); 
   bỏ qua.
 - AC-5: Given không đọc được trạng thái nguồn vì DB không tới, When gọi bộ thu có hay không có biến, Then thoát 1, không phải 42: đọc
   không được thì vẫn chặn và vẫn báo hỏng.
-- AC-6: Given phần mã của vòng, When liệt kê tệp đổi giữa hai sha ghi trong hồ sơ, Then đúng bốn tệp: bộ thu S05, script lịch S05 và hai
-  tệp test của chúng. Không đổi `scripts/lib/job-step.sh`, script nạp S03, tệp lịch nào, migration nào.
+- AC-6: Given phần mã của vòng, When liệt kê tệp đổi giữa hai sha ghi trong hồ sơ, Then đúng sáu tệp: bộ thu S05, script lịch S05, hai
+  tệp test của chúng, tệp test khoá nạp `scripts/s05-khoa-nap.test.mjs` và bảng chia hai nửa `pipeline/test-nua.json` (hai tệp sau thêm
+  theo lời Mạnh 23/12/2026 «Cho sửa thêm»). Không đổi `scripts/lib/job-step.sh`, script nạp S03, tệp lịch nào, migration nào.
 
 ## Coverage
 
@@ -72,6 +73,8 @@ Ai đọc đầu ra này phía sau, khi S05 tạm dừng:
 - Mở lại nguồn S05. Trạng thái nguồn không đổi ở vòng này.
 - Lượt S05 khi nguồn mở mà khoá bận: vẫn chờ tối đa 5 phút rồi thoát 1 như cũ.
 - Đổi cách tính tin S05 khi nguồn tạm dừng, ví dụ sửa luật đọc rồi chạy lại 30 tin cũ: phải gọi `transform-fb` bằng tay.
+- Khi nguồn S05 mở mà lịch cũ (0, 6, 12, 18 giờ) còn đó, khoá bận vẫn làm lượt S05 thoát 1 và bỏ `transform-fb`: 12 và 18 giờ trùng lượt
+  nhanh S03, 0 giờ trùng lượt đêm S03. Giữ đúng AC-2; cài lại lịch 06:00 Thứ Ba, Thứ Sáu thì tránh được ba giờ ấy.
 - Cài lại lịch trong mã của vòng này. Lịch đang cài trên máy thu (bốn lượt mỗi ngày, cài 21/10) khác tệp lịch trong kho (06:00 Thứ Ba,
   Thứ Sáu, đổi 25/10, chưa cài). Bước cài lại nằm ở `ap-may-thu.md` phần B, chờ lời riêng của Mạnh; chưa làm thì không mở nguồn S05.
 

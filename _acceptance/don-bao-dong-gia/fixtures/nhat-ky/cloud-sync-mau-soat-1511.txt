@@ -1,0 +1,3 @@
+sync bắt đầu 2026-11-15T21:10:26.536Z
+doc-gop-s03 chay lỗi (mã 1)
+JOB FAIL [cloud-sync] bước mau-soat-cuon-chieu mã 1

@@ -15,5 +15,5 @@ export const BANG_PROPERTIES = [
   "areas",
 ] as const;
 
-/** Bảng `/v1/projects` đọc. */
-export const BANG_PROJECTS = ["registry_buildings", "registry_code_hashes", "asset_nodes", "areas", "project_public_profiles"] as const;
+/** Bảng `/v1/projects` đọc: sổ dự án, cộng bí danh để tìm và sáu trường giá, quỹ căn (PB41). */
+export const BANG_PROJECTS = ["registry_projects", "registry_code_hashes", "asset_nodes", "project_public_profiles"] as const;

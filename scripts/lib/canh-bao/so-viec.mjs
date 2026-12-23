@@ -6,7 +6,7 @@ import path from "node:path";
 import { NGUONG } from "./dieu-kien.mjs";
 
 /**
- * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string}} Viec
+ * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}}} Viec
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
@@ -21,13 +21,13 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   for (const [khoa, v] of doMap) {
     const s = cu[khoa];
     if (!s && !dangMoIssue.has(khoa)) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), luc });
       moi[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
       continue;
     }
     const st = s ?? { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
     if (bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), luc });
       moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0 };
     } else moi[khoa] = { ...st, hoiLien: 0 };
   }
@@ -45,14 +45,18 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   return { viec, trangThaiMoi: moi };
 }
 
-/** Tệp trạng thái hỏng JSON → coi như trống + warn (không chết lượt). `kho` (VH17): kho đích lúc ghi; tệp ghi trước VH17 → null. */
+/**
+ * Tệp trạng thái hỏng JSON → coi như trống + warn (không chết lượt). `kho` (VH17): kho đích lúc ghi; tệp ghi trước VH17 → null.
+ * `job` (VH5): trạng thái job nền (số lượt đã xong, chuỗi đỏ, vạch nhật ký); tệp ghi trước VH5 thiếu khoá → null, đọc như trống.
+ */
 export function docTrangThai(tep) {
-  if (!existsSync(tep)) return { trangThai: { dieuKien: {}, vach: {}, kho: null } };
+  if (!existsSync(tep)) return { trangThai: { dieuKien: {}, vach: {}, kho: null, job: null } };
   try {
     const x = JSON.parse(readFileSync(tep, "utf8"));
-    return { trangThai: { dieuKien: x.dieuKien ?? {}, vach: x.vach ?? {}, kho: typeof x.kho === "string" ? x.kho : null } };
+    const job = x.job && typeof x.job === "object" ? x.job : null;
+    return { trangThai: { dieuKien: x.dieuKien ?? {}, vach: x.vach ?? {}, kho: typeof x.kho === "string" ? x.kho : null, job } };
   } catch {
-    return { trangThai: { dieuKien: {}, vach: {}, kho: null }, warn: `WARN canh-bao: tệp trạng thái ${tep} hỏng — coi như trống, khử trùng dựa vào issue đang mở` };
+    return { trangThai: { dieuKien: {}, vach: {}, kho: null, job: null }, warn: `WARN canh-bao: tệp trạng thái ${tep} hỏng — coi như trống, khử trùng dựa vào issue đang mở` };
   }
 }
 
