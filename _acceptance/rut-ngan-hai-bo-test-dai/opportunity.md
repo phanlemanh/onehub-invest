@@ -29,4 +29,4 @@ Vì sao: HT78 chỉ nới trần, chưa chữa gốc: giờ chạy tăng theo s�
 - Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ» chưa?
 - Kết quả nào là SỐNG: [đề xuất] Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ
 - Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ» khi hết timebox
-- Timebox: …
+- Timebox: [đề xuất] hai ngày kể từ khi duyệt phạm vi, gồm một lượt đo khoảng năm giờ trên một khe M5

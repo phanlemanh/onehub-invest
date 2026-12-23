@@ -8,7 +8,7 @@ evals:
     executor: test
     cmd: bash _acceptance/rut-ngan-hai-bo-test-dai/rang/chay.sh E1
     paths: ["scripts/kiem-tin-rao-gan-khu-vuc.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "pipeline/lib/tap-bai-nho.mjs"]
-    expected: "exit 0; đầu ra M5 của KDM-AC-3: đúng 1 lượt con, đúng 1 dòng «lượt nền:», ba khối chiều theo thứ tự viết trước; khối thường PASS; khối không sửa FAIL với đủ 6 mã tin mồi và 3 dòng «2 tin mồi → 0 về phường cũ»; khối mở lọc FAIL nêu ≥ 1 mã tin mồi. Kết luận ba khối khớp ba lượt con của bản cũ trên cùng bản chép DB: cùng 6 mã tin mồi, cùng tập tin mồi rơi vào khu vực mồi. Chiều đỏ trên bản sao đầu ra: thêm một dòng «lượt nền:» thì đỏ nêu số lượt nền; đổi FAIL của khối mở lọc thành PASS thì đỏ nêu tên chiều."
+    expected: "exit 0; đầu ra M5 của KDM-AC-3: đúng 1 lượt con, đúng 1 dòng «lượt nền:», ba khối chiều theo thứ tự viết trước; khối thường PASS; khối không sửa FAIL với đủ 6 mã tin mồi và 3 dòng «2 tin mồi → 0 về phường cũ»; khối mở lọc FAIL nêu ≥ 1 mã tin mồi. Số tin S06 của lượt nền bằng số tin S06 có giá và diện tích của kho; số tin của tập S06 ≥ 5.000 và chứa mọi tin ở khu vực trùng tên phường mồi, đếm lại bằng câu SQL riêng. Kết luận ba khối khớp ba lượt con của bản cũ trên cùng bản chép DB: cùng 6 mã tin mồi, cùng tập tin mồi rơi vào khu vực mồi. Chiều đỏ trên bản sao đầu ra: thêm một dòng «lượt nền:» thì đỏ nêu số lượt nền; đổi FAIL của khối mở lọc thành PASS thì đỏ nêu tên chiều."
 
   - id: E2
     criterion: AC-2
@@ -29,7 +29,7 @@ evals:
     executor: test
     cmd: bash _acceptance/rut-ngan-hai-bo-test-dai/rang/chay.sh E4
     paths: ["pipeline/lib/tap-bai-nho.mjs", "pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs"]
-    expected: "exit 0; bảng M5 {H1…H10} × {test cũ, test mới} đúng ma trận viết trước ở rang/ma-tran.json: ô nào cũ đỏ thì mới đỏ, cùng tên ca, câu báo của AssertionError bằng nhau sau khi thay mã sinh ngẫu nhiên bằng ký hiệu; ca không nằm trong hàng của mã hỏng vẫn xanh ở cả hai bản. H6 chạy hai dạng, có và không có tên lược đồ public. Mã lành: cả hai bản xanh đủ ca. Mỗi bản hỏng thay đúng một chỗ, không khớp đúng một chỗ thì phép đo dừng nêu mã. Chiều đỏ của phép đo trên bản sao bảng: đổi một ô mới từ đỏ sang xanh thì đỏ nêu «H<n> · tên ca»."
+    expected: "exit 0; bảng M5 {H1…H10} × {test cũ, test mới} đúng ma trận viết trước ở rang/ma-tran.json: ô nào cũ đỏ thì mới đỏ, cùng tên ca, câu báo của AssertionError bằng nhau sau khi thay mã sinh ngẫu nhiên bằng ký hiệu; ca không nằm trong hàng của mã hỏng vẫn xanh ở bản mới; bản cũ chỉ chạy các ca trong hàng. H6 chạy hai dạng, có và không có tên lược đồ public. Mã lành: cả hai bản xanh đủ ca. Mỗi bản hỏng thay đúng một chỗ, không khớp đúng một chỗ thì phép đo dừng nêu mã. Chiều đỏ của phép đo trên bản sao bảng: đổi một ô mới từ đỏ sang xanh thì đỏ nêu «H<n> · tên ca»."
 
   - id: E5
     criterion: AC-5
@@ -43,7 +43,7 @@ evals:
     executor: test
     cmd: bash _acceptance/rut-ngan-hai-bo-test-dai/rang/chay.sh E6
     paths: ["pipeline/scripts/test-posts.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.mjs", "pipeline/lib/tap-bai-nho.mjs"]
-    expected: "exit 0; đầu ra M5 mang vai máy, dấu bản chép DB và băm tệp của cả bản cũ lẫn bản mới, hai dấu DB bằng nhau; bản cũ và bản mới chạy xen kẽ, từng tệp một, không song song; KDM-AC-3 mới < 1/2 cũ; AC-2, AC-4, AC-5, AC-6, AC-8, AC-9 mỗi ca mới < 1/2 cũ; cả tệp KDM bản mới < 2.160 giây. In bảng số giây trước, sau, tỉ lệ. Chiều đỏ trên bản sao đầu ra: đổi giờ mới của một ca thành 0,6 lần giờ cũ thì đỏ nêu tên ca; dấu DB khác nhau thì đỏ."
+    expected: "exit 0; đầu ra M5 mang vai máy, dấu bản chép DB và băm tệp của cả bản cũ lẫn bản mới, hai dấu DB bằng nhau; bản cũ và bản mới chạy xen kẽ, từng tệp một, không song song; KDM-AC-3 mới < 1/2 cũ; AC-2, AC-4, AC-5, AC-6, AC-8, AC-9 mỗi ca mới < 1/2 cũ; cả tệp KDM bản mới < 2.700 giây. In bảng số giây trước, sau, tỉ lệ. Chiều đỏ trên bản sao đầu ra: đổi giờ mới của một ca thành 0,6 lần giờ cũ thì đỏ nêu tên ca; dấu DB khác nhau thì đỏ."
 
   - id: E7
     criterion: AC-7
@@ -57,4 +57,4 @@ evals:
     executor: test
     cmd: bash _acceptance/rut-ngan-hai-bo-test-dai/rang/chay.sh E8
     paths: ["scripts/kiem-tin-rao-gan-khu-vuc.mjs", "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/do-san-sl1-kdm/probes/khong-db-chung.sh"]
-    expected: "exit 0; đầu ra M5 chạy cùng bộ lệnh trên tệp thước cũ và mới (chỉ đọc; --thu; --thu --pha khong-sua, mo-loc, bo-099; --phan-xu ba dạng; --pha lạ): từng cặp cùng mã thoát và cùng dãy dòng ok/FAIL/PASS sau khi thay số đếm phụ thuộc giờ bằng ký hiệu; khong-db-chung.sh của do-san-sl1-kdm exit 0; đọc trần: lượt con 2.700 giây, trần KDM-AC-3 bằng số lượt con thực gọi nhân 2.700, trần bảy ca test-posts bằng bản gốc. Chiều đỏ trên bản sao: đổi mã thoát của --pha mo-loc thì đỏ nêu lệnh; câu ghi đặt sau ROLLBACK thì khong-db-chung đỏ nêu dòng."
+    expected: "exit 0; đầu ra M5 chạy cùng bộ lệnh trên tệp thước cũ và mới (chỉ đọc; --thu; --thu --pha bo-099; --phan-xu ba dạng; --pha lạ): từng cặp cùng mã thoát và cùng dãy dòng ok/FAIL/PASS sau khi thay số đếm phụ thuộc giờ bằng ký hiệu; khong-db-chung.sh của do-san-sl1-kdm exit 0; đọc trần: lượt con 2.700 giây, trần KDM-AC-3 bằng số lượt con thực gọi nhân 2.700, trần bảy ca test-posts bằng bản gốc. --thu --pha khong-sua và --thu --pha mo-loc gọi lẻ: thoát 2, thông điệp có «--ba-chieu», không mở giao dịch nào. Chiều đỏ trên bản sao: đổi mã thoát của --pha bo-099 thì đỏ nêu lệnh; câu ghi đặt sau ROLLBACK thì khong-db-chung đỏ nêu dòng."

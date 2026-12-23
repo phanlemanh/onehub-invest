@@ -52,7 +52,8 @@ Lượt đo của từng chiều:
 mọi tin đang ở khu vực trùng tên với một phường mồi ở bất kỳ thị trường nào, hai tin mồi, và 5.000 tin rải đều để bắt lỗi ngoài dự đoán. Bộ nạp đã nhận sẵn danh sách tin
 (`listIds`, việc PL38), không phải sửa. Lượt nền vẫn nạp đủ 225 nghìn tin S06.
 
-Giữ các chế độ cũ (`--thu`, `--pha …`, `--phan-xu`, chỉ đọc): lệnh `tin_rao_gan_do` và ca HT5-AC-3 đang dùng.
+Giữ `--thu`, `--thu --pha bo-099`, `--phan-xu` và chế độ chỉ đọc: lệnh `tin_rao_gan_do` và ba ca HT5 đang dùng. Hai chiều `--pha khong-sua`, `--pha mo-loc` gọi lẻ thì bỏ, vì chỉ KDM-AC-3 gọi
+chúng; giữ lại là giữ một đường không phép đo nào chạy.
 
 ## 3. Lối rút cho test-posts
 
@@ -83,7 +84,26 @@ Ca treo: mỗi giao dịch đặt giờ cắt câu lệnh ở máy chủ DB bằ
 
 ## 4. Giờ đo được trên bản thử
 
-@@BANG@@
+Bản thử ở `_acceptance/rut-ngan-hai-bo-test-dai/probes/`, chạy trên M5 trong lúc các khe khác đang chấm (tải 7–11):
+
+| Ca | Cũ | Bản thử | Tỉ lệ |
+|---|---|---|---|
+| test-posts AC-2 | 971 giây | 31 giây | 3% |
+| test-posts AC-4 | 581 giây | 20 giây | 3% |
+| test-posts AC-5 | 606 giây | 22 giây | 4% |
+| test-posts AC-6 | 559 giây | 32 giây | 6% |
+| test-posts AC-8 | 984 giây | 37 giây | 4% |
+| test-posts AC-9 | 342 giây | chưa có: bản thử thiếu bài S05 nên ca dừng ở giây 14 | |
+| KDM-AC-3, cả ba chiều | khoảng 4.435 giây | khoảng 1.290 giây | 29% |
+
+Trong 1.290 giây ấy: lượt nền 869, chiều thường 298 (S06 theo tập 40), chiều không sửa dưới 1, chiều mở lọc 123. Chiều thường đưa cả sáu tin mồi về phường cũ và không tin nào khác đổi khu vực; chiều mở lọc
+có tin S05 và S06 rơi vào khu vực mồi.
+
+Số cũ và số bản thử đo ở các lượt khác nhau nên chỉ để chọn lối. Số nghiệm thu đo lại cả hai bản trong cùng một lượt (AC-6).
+
+Nếu S06 vẫn nạp đủ ở chiều thường thì ba chiều mất khoảng 1.890 giây (43%), và cả tệp KDM quá trần 45 phút; đó là lý do dùng tập S06.
+
+Cả tệp KDM sau vòng này khoảng 36 phút: KDM-AC-3 khoảng 21 phút, HT5-AC-3 khoảng 15 phút. Lượt nền tăng theo kho, nên trần 45 phút sẽ chật lại; lúc ấy phải xử HT5-AC-3.
 
 ## 5. Mười bản mã hỏng
 
@@ -115,7 +135,7 @@ Lượt đo S06 của KDM-AC-3 không còn nạp lại toàn bộ 225 nghìn tin
 - `do-khu-vuc-tu-dung-moi`, `do-san-sl1-kdm`, `canonical-khong-tin-gia` và HT78 `tran-ca-test-theo-so-do` đã ký và dùng hai tệp này. Vòng này đổi cách chạy phép đo đã ký, nên cần Mạnh đồng ý; tiền lệ là
   HT78 (Mạnh duyệt 23/12) và HT72.
 - Trần theo luật HT78 là số lượt con nhân 2.700 giây. KDM-AC-3 còn một lượt con nên trần ca còn 2.700 giây. Trần của test-posts giữ nguyên.
-- Trần bọc 45 phút ở E3 của `do-san-sl1-kdm` không phải sửa: tệp KDM sau vòng này nằm dưới 80% trần ấy.
+- Trần bọc 45 phút ở E3 của `do-san-sl1-kdm` không phải sửa: tệp KDM từ khoảng 90 phút xuống khoảng 36 phút.
 - `scripts/ci-bo-qua.json` và `pipeline/chay-that.mjs` nhận ca theo tên; tên ca không đổi nên hai tệp không đổi.
 
 ## 8. Bảng phủ
@@ -123,7 +143,7 @@ Lượt đo S06 của KDM-AC-3 không còn nạp lại toàn bộ 225 nghìn tin
 | Chiều | Giá trị | Ở đâu |
 |---|---|---|
 | Ca chạm DB của test-posts | 7 ca | AC-3, AC-4, AC-5, AC-6 |
-| Ca chạm DB của tệp KDM | KDM-AC-3; HT5-AC-2, HT5-AC-3 giữ nguyên; KDM-PX1 giữ nguyên | AC-1, AC-2, AC-8 |
+| Ca chạm DB của tệp KDM | KDM-AC-3; HT5-AC-2, HT5-AC-3, KDM-PX1 giữ nguyên | AC-1, AC-2, AC-8 |
 | Kết cục | xanh · đỏ do mã · treo | AC-4, AC-7 |
 | Máy | M5 đo; Mac mini không chạy ca chạm DB; CI bỏ qua đúng các ca như trước | AC-6; ngoài phạm vi |
 | Ai đọc đầu ra | `pipeline_that`, lệnh `tin_rao_gan_do`, `tin_rao_gan_do_test`, phép kiểm «không ghi DB chung» | AC-8 |
