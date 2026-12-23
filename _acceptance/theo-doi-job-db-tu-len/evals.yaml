@@ -1,7 +1,7 @@
 schema_version: 1
 feature_slug: theo-doi-job-db-tu-len
-# E1–E5 thuần: launchctl và gh giả, đồng hồ giả, không DB, chạy được ở mọi máy. E7 chỉ đọc launchd của máy thu, không gửi gì, không DB. E8 có một ca đọc DB:
-# chạy trên DB lượt ở M5 hoặc khi giữ khoá s4.
+# E1–E5 thuần: launchctl và gh giả, đồng hồ giả, không DB, chạy được ở mọi máy. E7 chỉ đọc launchd của Mac mini, không gửi gì, không DB: không khai chay_rieng để
+# lượt chấm ở khe M5 vẫn chạy nó trên Mac mini. E8 có một ca đọc DB nên khai chay_rieng: chạy trên M5 hoặc khi giữ khoá s4.
 evals:
   - id: E1
     criterion: AC-1
@@ -51,7 +51,6 @@ evals:
     criterion: AC-7
     executor: script
     cmd: node _acceptance/don-bao-dong-gia/rang/chay-kho.mjs && node _acceptance/theo-doi-job-db-tu-len/rang/nhan-va-luot-may-thu.mjs
-    chay_rieng: true
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, _acceptance/theo-doi-job-db-tu-len/rang/nhan-va-luot-may-thu.mjs]
     expected: "Chỉ trên Mac mini; máy khác thoát 2 kèm một dòng, không tính là đạt. Lượt khô của VH5: đủ 20 job trong bảng có kết cục, gồm colima-tu-len và so-luot-chay; 0 dòng «không đo được»; 0 lời gọi gh (gh giả ghi được lời gọi đối chứng); băm tệp trạng thái thật không đổi. Script thứ hai: in số nhãn đang nạp, 0 nhãn ngoài hai bảng (chiều đỏ: bỏ một dòng khỏi bản sao bảng → báo đúng 1, in bằng tên trong bảng hoặc tám chữ băm, không in nhãn); chờ một lượt launchd thật của bộ đẩy, tối đa 6 phút, chỉ bằng launchctl print: số lượt tăng đúng 1 và trạng thái running trong lúc chạy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -59,6 +58,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: git diff --exit-code a4635e5ae -- scripts/canh-bao-day.test.mjs && node --test scripts/canh-bao-day.test.mjs
+    chay_rieng: true
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, scripts/canh-bao-day.test.mjs]
     expected: "Bộ test của VH1 trọn, 0 ca đỏ; tệp test ấy không đổi so với a4635e5ae. Có một ca đọc DB: chạy trên DB lượt ở M5 hoặc khi giữ khoá s4"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
