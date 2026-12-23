@@ -23,6 +23,10 @@ tắt và migration 176 chưa áp. Ba tiêu chí của GT6 chưa đạt trọn k
 30.091 tin S03 đổi giá trên mét vuông so với mã trước GT6. 4 tin đổi đúng, vì có thêm diện tích (Mạnh duyệt sửa 18/12). 228 tin kia bị tính đè lên
 số người rao viết: lệch trung vị 0,5%, 6 tin lệch trên 20%, 2 tin thành khoảng 2,8 tỷ/m² vì diện tích đọc nhầm thành 1 m².
 
+Đo thêm: bật gom hai tầng như mã hiện nay thì tin S03 sống tăng 16.451 → 30.091, và phần lớn mức tăng không phải căn mới. 13.678 tin tăng xếp được gồm 3.526 tin có chữ và 10.152 tin chỉ có ảnh;
+9.659 tin ảnh là bài đăng lại đúng bộ ảnh cũ. Lúc tắt, 11.220 bài chỉ có ảnh gom thành 1.068 tin; bật thì thành 11.220 tin, dù chỉ có 1.560 bộ ảnh khác nhau. Mẫu 60 tin ảnh: 56 cùng bộ ảnh, mọi trường giống hệt.
+Nguồn: bản sửa vòng 3 của GT5 cho mỗi bài chữ rỗng thành một tin riêng (`_acceptance/khoa-gom-hai-tang/decisions.jsonl`, dòng `d-20261218T004124Z-44`, đã ghi trước giá phải trả này). AC-10 chữa.
+
 **Điều kiện từ 23/12 (giám sát):** không bật `gom-tin:hai-tang` khi mã PR 842 đã ở `main` mà GT17 chưa gộp. GT5 không có tờ áp riêng, nên điều kiện
 ghi ở đây và ở sổ số migration.
 
@@ -32,7 +36,7 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
 
 - **AC-1** (giữ giá trên mét vuông người rao viết) (cross-layer) Given bản chép DB máy thu với `gom-tin:hai-tang` bật và `gom-tin:doi-gia` tắt, When chạy lượt nạp
   S03 bằng mã GT17 và bằng mã trước GT6 (`1c389fe40`), Then `price_perm2` chỉ khác ở các tin có thêm diện tích (228 tin về 0, 4 tin có thêm diện tích
-  giữ nguyên trên bản chép 20/12), và giá, tập bài, độ tin cậy, lịch sử giá bằng nhau trên mọi tin. Giá và diện tích của tin cùng lấy từ một bài
+  giữ nguyên trên bản chép 20/12), và giá, tập bài, độ tin cậy, lịch sử giá bằng nhau trên mọi tin có chữ (tin chỉ có ảnh gom lại theo AC-10). Giá và diện tích của tin cùng lấy từ một bài
   thì dùng số bài ấy ghi; diện tích lấy từ bài khác thì tính lại. Chiều đỏ: mã PR 842 (`49cb0508f`) cho 228 tin lệch, lệnh thoát 1, thông điệp
   ghim số tin.
 - **AC-2** (giá trên mét vuông vô lý) Given tin có `price_perm2` sau AC-1 quá 1 tỷ/m², When dựng tin, Then `price_perm2` trống, giá và diện tích giữ nguyên; đúng 1 tỷ/m² thì
@@ -72,6 +76,11 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
     trước khi bật ở loại, giá, giá trên mét vuông, diện tích, độ tin cậy; tin khác ở phường, dự án hay số phòng ngủ thì lệnh in từng trường và tối đa 10 tin mỗi trường; số tin bán S03 trên Căn giá
     tốt lệch không quá 2%. Ba trường ấy do bước phân xử phát biểu và thẻ nhóm quyết, phụ thuộc trạng thái trước lượt nạp (xem «Out of scope»).
   Chiều đỏ: xoá đường nối của một tin nghỉ, và đổi giá một tin, ở bản sao thì lệnh thoát 1, thông điệp ghim tin.
+- **AC-10** (bài đăng lại đúng bộ ảnh) (cross-layer) Given các bài S03 chỉ có ảnh, When `gom-tin:hai-tang` bật, Then các bài có trọn tập băm tệp bằng nhau và cùng nhãn đọc là một tin, kể cả khi người khác đăng lại:
+  tin đứng tên người đăng sớm nhất, như AC-4 của GT9 đã ký. Đứng thành tin riêng: hai bộ ảnh khác nhau dù mọi trường giống nhau · bộ ảnh trùng một phần hay lồng nhau · cùng bộ ảnh mà hai nhãn đọc khác nội dung ·
+  bài không có băm tệp. Bài ảnh không nhập vào tin có chữ. Trên bản chép, đếm theo tập băm tệp (không theo khoá gom): 0 bộ ảnh cùng nhãn nằm ở hai tin, 0 tin mang hai bộ ảnh; lệnh in số bộ còn hai tin vì nhãn khác nội dung
+  và số bài của người đăng sau. Chiều đỏ: mã PR 842 cho hơn 9.000 tin dư; bản đột biến dồn mọi bài ảnh của một người thành một tin (lỗi vòng 3 của GT5) làm đỏ ô hai bộ ảnh; thông điệp ghim số tin mong và thấy.
+  Phép đo đột biến của GT5 (`ham-gom.sh`) vẫn xanh, không sửa thước.
 
 ## Coverage
 
@@ -81,6 +90,8 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
 - **Trục thứ tự bài tới kho**: đúng thứ tự đăng · muộn chen giữa · muộn làm mất một lần đổi (AC-3).
 - **Trục lược đồ**: chưa có 176 (AC-7, AC-9) · có 176 (AC-8) · lùi rồi áp lại (AC-6).
 - **Trục điều kiện bật**: ba hồ sơ, lượt nạp đang chạy, `hai-tang`, 176, `doi-gia`; thiếu từng cái và thiếu cùng lúc (AC-7).
+- **Trục chữ của bài**: có chữ (AC-1, AC-8) · chỉ có ảnh (AC-10).
+- **Trục bộ ảnh**: cùng tập băm · trùng một phần · lồng nhau · khác hẳn · không có băm; cùng nhãn · nhãn khác nội dung; cùng người · khác người (AC-10).
 - **Trục chặng áp**: tắt cả hai → chặng một (AC-9) → chặng hai (AC-8).
 - **Bên đọc phía sau**: `offer_price_rank` và cổng Invest đọc `price_perm2` (AC-1, AC-2); `property_price_history` và bậc B5 đọc lịch sử giá (AC-3,
   AC-4, AC-6, AC-8).
@@ -104,19 +115,31 @@ Thứ tự áp: sao lưu → 176 → `cong-tac-gom-tin.mjs hai-tang bat` → m�
 - **Bất biến, lệch một cũng dừng và lùi chặng ấy bằng lệnh `tat`:** 0 `offer_id` mất đường nối, 0 tin quá 1 tỷ/m², 0 cặp chỉ khác giá còn sót (chặng hai), lịch sử giá khớp phép đếm độc lập (chặng hai).
 - **Số trôi theo ngày:** so với lượt chạy thử trên bản chép lấy trong 24 giờ trước buổi áp, lệch quá 2% thì dừng và báo. Bảng trên là số của bản chép 20/12, để người ký thấy cỡ thay đổi.
 
-Lượt đẩy cloud chạy mỗi 15 phút, nên hồ sơ áp phải có bước giữ nó từ lúc nạp tới khi kiểm xong từng chặng; không giữ được thì không áp. `ho-so-ap.md`, viết trước Cổng Bằng chứng, có đủ năm thứ
-cho từng chặng: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau.
-Thẻ Cổng Bằng chứng nói rõ chữ ký phủ cả hai công tắc.
+**Lượt đẩy cloud phải tạm dừng trong buổi áp.** Lượt ấy chạy mỗi 15 phút và chưa có chốt tạm dừng; khoảng trống giữa hai lượt không đủ để nạp, kiểm và lùi, nên số chưa kiểm có thể lên cổng
+Invest. ZV (qua điều phối liên làn) tạm dừng lịch `com.oneinvest.cloud-sync` trước khi nạp chặng một và bật lại sau khi kiểm xong chặng cuối hoặc sau khi lùi xong. Việc này chỉ làm khi **Mạnh cho phép đích danh**;
+chữ ký Cổng Bằng chứng không tự phủ nó. Không có lời ấy thì không áp. Hàng này không dựng chốt mới.
+Thẻ Cổng Bằng chứng có một mục riêng, lời thường: dừng trong bao lâu, ai dừng, ai bật lại, kiểm đã bật lại bằng gì (lịch có mặt trong launchd và một lượt đẩy kết thúc mã 0 sau giờ bật lại).
+
+`ho-so-ap.md`, viết trước Cổng Bằng chứng, có đủ năm thứ cho từng chặng: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau. Bản sao lưu phải có bảng phát biểu
+(dự án, số phòng ngủ), vì tắt công tắc không rút phát biểu sinh lúc bật; muốn lùi trọn thì trả bảng ấy rồi nạp lại. Thẻ Cổng Bằng chứng nói rõ chữ ký phủ cả hai công tắc.
 
 ## Out of scope
 
 - Sửa bộ đọc đọc nhầm diện tích thành 1 m²: hàng GT18 «rào diện tích đọc nhầm», chưa mở. Bản chép 20/12 có 5 tin S03 diện tích từ 1 đến 5 m², 2 tin đủ điều kiện hiện trên cổng.
   AC-2 chỉ chặn hậu quả ở giá trên mét vuông.
 - Từ chối dòng `ops_audit` gõ tay ở lượt nạp: phép đo đã ký của GT5 và GT6 ghi công tắc bằng dòng như thế. Lượt nạp chỉ cảnh báo (AC-7).
-- Lùi công tắc không trả lại từng byte ở phần suy ra. Đo trên bản chép 20/12: tắt thẳng `hai-tang` thì 4 tin khác phường và dự án, 2 tin khác số phòng ngủ, Căn giá tốt 622 → 615; chỉ tắt
-  `doi-gia` thì 3 tin khác số phòng ngủ, Căn giá tốt không đổi. Bốn tin khác phường có cả khi `doi-gia` chưa từng bật, nên không do hàng này. Bật `hai-tang` còn sinh 2 dòng lịch sử giá của trigger
-  059, tắt không rút. Cách phân xử phụ thuộc trạng thái là việc của lớp phát biểu, cần hàng riêng nếu muốn sửa.
+- Lùi công tắc không trả lại từng byte ở phần suy ra. Đo trên bản chép 20/12: nạp ba lượt liền khi hai công tắc tắt thì 0 tin đổi, nên phần lệch dưới đây là dấu vết của việc bật, không phải số tự trôi.
+  Tắt thẳng `hai-tang`: 4 tin khác phường và dự án, 3 tin khác số phòng ngủ, Căn giá tốt 622 → 615. Nguyên nhân đã chứng bằng thử nghiệm trả từng loại phát biểu về lúc chưa bật rồi nạp lại:
+  - phát biểu dự án: lượt nạp khi bật ghi phát biểu dự án mới lên bài của tin đã tách, tắt không rút (34 dòng mới, 18 dòng cũ đã rút). Trả lại thì 4 tin về đúng phường, dự án cũ;
+  - phát biểu số phòng ngủ: cùng cách, 5 dòng. Trả lại thì 1 tin về đúng, và Căn giá tốt về 622;
+  - 2 tin còn khác số phòng ngủ là tin mang `offer_id` khác lúc trước: phát biểu đời cũ (`legacy`) gắn với một `offer_id` cụ thể (đọc từ `resolve_offer_fields`, chưa đo riêng từng tin).
+  Bảy tin rời Căn giá tốt (`offer_40f3b3533db2ad5a`, `offer_4a8b2efe40b59867`, `offer_6171f2fde8e37822`, `offer_6e4afbd3911b3aaf`, `offer_85bd945cff6fc6ef`, `offer_af20ec536e0f2421`, `offer_e24434758c1102c8`) có chung một lý do: cùng giá 52,5 triệu/m²,
+  đứng đúng ngưỡng 20% rẻ nhất của nhóm dự án 1, hai phòng ngủ. Một tin khác có thêm số phòng ngủ nên nhóm từ 1.141 lên 1.142 tin, hạng của cả bảy từ 20,0% thành 20,1%. Giá của bảy tin không đổi.
+  Rút phát biểu cũ khi tắt là việc của lớp phát biểu, cần hàng riêng nếu muốn sửa. Bật `hai-tang` còn sinh 2 dòng lịch sử giá của trigger 059, tắt không rút.
 - Lần đổi giá thật rơi đúng vào lượt nạp dọn vết sau khi tắt `doi-gia`: lượt ấy chặn trigger 059, nên không có dòng lịch sử cho lần đó. Chỉ một lượt, và chỉ khi có vết để dọn.
+- Một căn hiện hai dòng trên Căn giá tốt vì hai người cùng rao: có từ trước, hàng này không chữa. Trên bản chép 20/12, 213 trong 622 dòng (34%) nhiều khả năng lặp một căn đã có dòng khác; bật gom hai tầng thì vẫn khoảng
+  một phần ba. Đọc tay 25 cặp: 23 cặp rõ là cùng căn (cận Wilson 95%: 75,0–97,8%). Nối hai người rao là việc của bậc Gắn căn (mục 41 Q1).
+- Hai bộ ảnh khác nhau của cùng một căn (442 tin trên bản chép, không trường nào lệch): giữ là hai tin, vì trường do model đọc không đủ chứng cứ cùng căn.
 - Trần giá trên mét vuông cho tin thuê: bản chép có 2 tin thuê trên 5 triệu/m², chưa đủ căn cứ đặt trần riêng.
 - Ba cột tín hiệu lên cloud hay hiện trên Căn giá tốt, cổng Invest: cần lời riêng cho DDL cloud.
 
@@ -127,6 +150,11 @@ Thẻ Cổng Bằng chứng nói rõ chữ ký phủ cả hai công tắc.
 - Hỏi-2: bài chỉ ghi giá trên mét vuông lệch quá 2% thì đứng thành tin riêng (bản chép 20/12: chưa có tin nào rơi vào ca này). Khuyến nghị: đứng riêng, không suy ra giá đồng người rao không viết. Lối khác: nhân với
   diện tích thành giá hiện hành, thì căn còn một dòng nhưng giá hiện là số máy tính ra.
 - Hỏi-3: trần 1 tỷ/m². Khuyến nghị: 1 tỷ; tin S03 cao nhất trên bản chép là 661 triệu/m². Lối khác: 700 triệu, thì chặn chặt hơn nhưng gần số thật hơn.
+- Hỏi-4: bài đăng lại đúng bộ ảnh cũ gom thành một tin (AC-10). Cách tách mỗi bài ảnh thành một tin là bản máy sửa ở vòng 3 của GT5, sổ `d-20261218T004124Z-44`, không phải lựa chọn của Mạnh; dòng sổ ấy đã báo trước
+  số tin có thể tăng. GT5 AC-8 («model không vào khoá») giữ nguyên cho mọi trường model đọc; khoá mới là băm tệp ảnh. Khuyến nghị: gom trước khi bật, vì để nguyên thì bật lên đẻ khoảng 9.660 tin lặp. Lối khác: bật như mã hiện nay
+  và sửa sau, thì số tin S03 phình lên trong lúc chờ; chưa dòng lặp nào trong số ấy lên Căn giá tốt.
 - Điều kiện bật của hợp đồng GT5 («PL20 chấm AC-8 và GT8 đã gộp») đã đạt trên `main`: PL20 AC-8 đạt ở báo cáo Mạnh ký 24/11, GT8 Mạnh ký 02/12.
 - Đứng trên GT6: chỉ mở PR sau khi PR 842 vào `main`. Cùng sửa `pipeline/transform-zalo.mjs`.
 - Test chạm DB và lệnh trên bản chép chỉ chạy trên M5 hoặc dưới khoá s4. Kho công khai: ca thử không chứa chữ bài, tên, SĐT thật.
+- Bộ test pipeline chạy trọn trên M5 ngày 23/12, DB riêng của lượt: nửa a 953 đạt, 21 bỏ qua, 1 đỏ (`cong-tac-gom-tin.test.mjs` chưa xếp vào `test-nua.json`, nay đã xếp, ca ấy đạt khi chạy lại); nửa b 1.203 đạt, 2 bỏ qua, 0 đỏ.
+  Ngoài `npm test`, ba ca đỏ sẵn trên `main` và không đụng tới tệp của hàng này: hai ca AC-3 ở `lib/thi-truong.test.mjs`, một ca RTLD-AC-7 ở `lib/thu-lai-deadlock.test.mjs`.

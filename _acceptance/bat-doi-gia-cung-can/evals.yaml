@@ -13,7 +13,7 @@ evals:
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "pipeline/lib/gom-tin*.mjs"]
     expected: >
       Ba lượt nạp trên một DB thử, hai tầng bật, đổi giá tắt: mã 1c389fe40, mã 49cb0508f, mã đang chấm. Mã đang chấm so 1c389fe40: price_perm2 chỉ khác ở
-      tin có area_m2 khác, số tin ấy lớn hơn 0; price_vnd, tập bài, confidence, tập dòng lịch sử bằng nhau. In số tin mỗi loại, số tin quá 1 tỷ/m² (phải 0) và số tin để trống vì trần. Chiều đỏ: cùng phép so trên mã
+      tin có area_m2 khác, số tin ấy lớn hơn 0; price_vnd, tập bài, confidence, tập dòng lịch sử bằng nhau trên mọi tin có chữ; tin chỉ có ảnh đếm riêng, đo ở E13. In số tin mỗi loại, số tin quá 1 tỷ/m² (phải 0) và số tin để trống vì trần. Chiều đỏ: cùng phép so trên mã
       49cb0508f thoát 1 và in số tin lệch lớn hơn 0.
   - id: E2
     criterion: AC-2
@@ -115,3 +115,28 @@ evals:
       tắt lại; bật cả hai; tắt đổi giá; bật lại; tắt thẳng hai tầng. Mỗi lần lùi so theo tập bài với lúc trước khi bật: loại, giá, giá/m², diện tích, độ tin cậy 0 khác; phường, dự án, số phòng
       ngủ in số tin khác, mỗi trường không quá 10; Căn giá tốt lệch không quá 2% (mốc 45 ngày cố định cho cả lượt). Mỗi lượt chạy phuong-tu-du-an, refresh-bait-gap, xep-hang-gia và in số tin
       sống, tin nhiều bài, tin nghỉ, tin và dòng bán S03 trên Căn giá tốt; 0 offer_id mất đường nối. Chiều đỏ: treo-do ghim offer_id; đổi giá một tin ở bản sao thì phép so theo tập bài thoát 1.
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: cd pipeline && node --test scripts/gom-bai-anh.test.mjs
+    paths: ["pipeline/lib/gom-tin-hai-tang.mjs", "pipeline/lib/bai-anh-thanh-tin.mjs", "pipeline/scripts/gom-bai-anh.test.mjs"]
+    expected: >
+      exit 0. Đi từ xetBaiAnh qua gomHaiTang, mỗi ca một ô: ba bài cùng bộ ảnh → một tin; người khác đăng lại → vào tin ấy; hai bộ khác hẳn, trùng một phần, lồng nhau, không có băm → tin riêng; bài ảnh không nhập vào tin có chữ;
+      cùng bộ ảnh mà nhãn khác nội dung → tin riêng. Chiều đỏ, ghim số tin mong và thấy: bỏ khoá bộ ảnh (mong 1, thấy 3); dồn mọi bài ảnh của một người (mong 2, thấy 1); khoá theo trường model đọc (mong 2, thấy 1).
+  - id: E13
+    criterion: AC-10
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/bat-doi-gia-cung-can/probes/bai-anh.sh
+    long_running: 45
+    layer: backend-effect
+    paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/lib/bai-anh-thanh-tin.mjs"]
+    expected: >
+      Trên bản chép, trong cây riêng có hồ sơ dựng như E8, bật gom hai tầng rồi nạp một lượt. Đếm theo tập băm tệp của sổ dấu vết, không dùng khoá gom: số bài ảnh và số bộ ảnh lớn hơn 0; 0 bộ cùng nhãn nằm ở hai tin; 0 tin mang
+      hai bộ ảnh; in số bộ còn hai tin vì nhãn khác nội dung, số bài của người đăng sau, số bài nhan-xung-dot. Chiều đỏ: cùng phép đếm trên mã 49cb0508f thoát 1, in số tin dư; dời một bài sang tin khác ở bản sao thì vế «hai bộ ảnh» đỏ.
+  - id: E14
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/khoa-gom-hai-tang/probes/ham-gom.sh
+    paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/scripts/gom-tin*.test.mjs"]
+    expected: "exit 0, «XANH: ham-gom»: 11 đột biến của GT5 vẫn bị bắt."

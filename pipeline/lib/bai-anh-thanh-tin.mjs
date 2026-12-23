@@ -180,7 +180,8 @@ export function xetBaiAnh({ posts, parsed, nhan, tep, fromDate, khoaChu }) {
     if (!r.ok) { ghi(p, chon, bam, r.reason); continue; }
     const senderId = neo.get(chon.nhan.label_id) ?? p.sender_id ?? null;
     if (!senderId && !r.doc.phone) { ghi(p, chon, bam, "thieu-nguoi-dang"); continue; }
-    const dong = dongParsed(r.doc, p, senderId);
+    // GT17 AC-10: dấu bộ ảnh cho bước gom hai tầng — trọn tập băm tệp cộng nhãn đã chọn. Trùng một phần hay lồng nhau thì khác dấu; không có băm thì không có dấu.
+    const dong = { ...dongParsed(r.doc, p, senderId), boAnh: bam.length ? `${chon.nhan.label_id}|${[...bam].sort().join(",")}` : null };
     const k = repostKey(dong, dong.post);
     khoaBai.set(p.post_id, k);
     // So trùng theo CẢ người neo (người của tin gộp, AC-4) lẫn người đăng thật của bài: B đăng lại bộ ảnh A đăng trước mà B có tin

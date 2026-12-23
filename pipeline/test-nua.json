@@ -81,6 +81,8 @@
   ],
   "b": [
     "parse.test.mjs",
+    "scripts/cong-tac-gom-tin.test.mjs",
+    "scripts/gom-bai-anh.test.mjs",
     "scripts/airbnb-nghi.test.mjs",
     "scripts/backfill-zalo-media.test.mjs",
     "scripts/bait-gap-sellers.test.mjs",

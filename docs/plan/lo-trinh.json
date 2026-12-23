@@ -4708,7 +4708,7 @@
       "slug": "bat-doi-gia-cung-can",
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 9,
+      "tieu_chi": 10,
       "nhom": "l07-mot-can-mot-dong",
       "dung_tren": [
         "GT6"
@@ -4723,7 +4723,8 @@
         "pipeline/transform-zalo.mjs",
         "pipeline/cong-tac-gom-tin.mjs",
         "pipeline/lib/gom-tin*.mjs",
-        "pipeline/lib/lich-su-gia.mjs"
+        "pipeline/lib/lich-su-gia.mjs",
+        "pipeline/lib/bai-anh-thanh-tin.mjs"
       ],
       "ghi_chu": "Giám sát cấp mã 23/12. Áp 176 cùng hàng này. Một chữ ký phủ cả hai công tắc, áp hai chặng: 176, gom hai tầng, một lượt nạp, kiểm; đúng mới bật đổi giá. Từ khi GT6 vào main tới khi hàng này gộp: không bật gom hai tầng.",
       "dot": "dinh-vi-gom-tin-s03-1011"

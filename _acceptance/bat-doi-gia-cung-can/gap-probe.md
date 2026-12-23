@@ -26,3 +26,16 @@ Một tác tử mới, chỉ đọc thiết kế, hợp đồng, evals, sổ quy
 | P1 | evals | So số dòng thay vì so tập dòng; chiều đỏ E3 có thể đỏ vì lỗi nhập mã | Khoá gắn nhầm bài mà vẫn xanh | So tập dòng hai chiều | Sửa: E1, E4, E6, E11 so tập dòng; E3 đỏ bằng trọn cây cũ |
 | P1 | evals | Lệnh bật đòi GT17 đã ký, mà GT17 chỉ ký sau khi E9, E11 xanh | Không chấm được, hoặc lách bằng dòng gõ tay | Hồ sơ dựng trong cây riêng | Sửa: E9, E11 ghi rõ như E8, đòi dòng công tắc do lệnh ghi |
 | P1 | contract | «Lệch thì dừng» không có ngưỡng; lượt đẩy cloud có thể mang số chưa kiểm lên cổng | Dừng oan, hoặc cổng giữ số sai sau khi đã lùi | Bất biến và số trôi tách riêng | Sửa: hai loại số, ngưỡng 2%; hồ sơ áp phải có bước giữ lượt đẩy cloud |
+
+## Lượt hai: AC-10 (23/12)
+
+Một tác tử mới, chỉ đọc hợp đồng, evals, thiết kế và bản mã thử của AC-10.
+
+| Sev | Artifact | Thiếu gì | Kịch bản fail | Thước đo | Xử lý |
+|---|---|---|---|---|---|
+| P0 | mã thử | Khoá theo mã nhãn gộp hai bộ ảnh chung một tệp | Hai căn chung ảnh logo thành một tin, mất diện tích một căn | Ô trùng một phần, lồng nhau | Sửa: khoá theo trọn tập băm cộng nhãn; E12 thêm ô |
+| P1 | evals | E13 đếm bằng chính khoá gom | Cùng ảnh ra hai tin mà vẫn báo 0 | Đếm theo tập băm tệp | Sửa: E13 đếm độc lập, in số bộ còn hai tin |
+| P1 | evals | E1 đòi tập bài bằng nhau trên mọi tin, trái AC-1 | E1 đỏ đúng chữ | So riêng tin có chữ | Sửa E1 |
+| P1 | mã thử | Hai đột biến của `ham-gom.sh` (GT5) hết bắt được | Thước GT5 báo lệch mã | Chạy lại `ham-gom.sh` | Sửa mã để dòng khoá cũ còn nguyên; thêm E14; đã xanh 11 đột biến |
+| P1 | contract | Bảng «Số đổi trên màn» là số trước AC-10 | Người ký đọc 30.091 | Đo lại bằng mã có AC-10 | Đo lại trọn hai chặng trước khi trình thẻ |
+| P2 | GT9 | Mã nhãn nhỏ nhất so theo chuỗi | Nhãn đại diện đổi khi mã thêm chữ số | Ca 999 và 1000 | Không sửa ở đây: GT9 đã ghi là giới hạn; `offer_id` thừa kế theo bài nên không đổi |
