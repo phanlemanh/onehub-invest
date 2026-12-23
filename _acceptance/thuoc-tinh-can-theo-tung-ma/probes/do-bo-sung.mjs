@@ -18,7 +18,7 @@ const DB = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_may_thu";
 const TAM = mkdtempSync(join(tmpdir(), "da80-"));
 process.on("exit", () => rmSync(TAM, { recursive: true, force: true }));
 cpSync(join(GOC, "pipeline/lib"), join(TAM, "lib"), { recursive: true });
-symlinkSync(join(GOC, "pipeline/node_modules"), join(TAM, "node_modules"));
+symlinkSync(join(GOC, "pipeline/node_modules"), join(TAM, "node_modules")); symlinkSync(join(GOC, "pipeline/sql"), join(TAM, "sql"));
 const goc = readFileSync(join(GOC, "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs"), "utf8");
 const CHO = "const dong = await docNguon(c, nguon, noi);";
 if (goc.split(CHO).length !== 2) throw new Error("do-bo-sung: lệnh đổi khuôn, không thay được chỗ đọc nguồn");
@@ -55,15 +55,16 @@ const napS08 = async (k) => { k.tat = (await k.query(S08)).rows; k.luc = new Map
 const o = {};
 const bu = (che) => phien(async (k, in_) => {
   await napS08(k); k.che = che; const kq = await tinh(k);
-  o[che] = new Map(kq.o.filter((x) => x.unit_key && x.phan === "dat").map((x) => [x.unit_key + "|" + x.field, { d: ngan(x.du_an), f: x.field, gt: String([x.chon.gt].flat()), snap: x.chon.dong.snap, luc: x.chon.dong.luc }]));
-  const mo = Math.max(...k.luc.values()); const roi = [...o[che]].filter(([, v]) => k.luc.get(v.snap) !== mo);
+  o[che] = new Map(kq.o.filter((x) => x.unit_key && x.phan === "dat").map((x) => [x.unit_key + "|" + x.field, { D: x.du_an, d: ngan(x.du_an), f: x.field, gt: String([x.chon.gt].flat()), snap: x.chon.dong.snap, luc: x.chon.dong.luc }]));
+  const mo = new Map(); for (const r of k.tat) if (NOI.has(r.project_id)) { const d = NOI.get(r.project_id); mo.set(d, Math.max(mo.get(d) ?? 0, k.luc.get(r.snap))); } // lần thu mới nhất của từng dự án
+  const roi = [...o[che]].filter(([, v]) => k.luc.get(v.snap) !== mo.get(v.D));
   in_(`== 1 lệnh bù, khoá ${che}: ô ${o[che].size}`, dem([...o[che].values()], (v) => `${v.d} ${v.f}`));
   in_("   bỏ:", JSON.stringify(kq.bo instanceof Map ? [...kq.bo] : kq.bo).slice(0, 600));
   in_(`   giữ vì đã rời: ô ${roi.length}, căn ${new Set(roi.map(([x]) => x.split("|")[0])).size}`, dem(roi, ([, v]) => v.luc.toISOString().slice(0, 10)));
   if (che === "THO") return;
   const ds = k.tat.filter((r) => NOI.has(r.project_id) && r.product_code); const m = new Map();
-  for (const r of ds) { const x = NOI.get(r.project_id) + "|" + khoaMa(r.product_code); if (!m.has(x)) m.set(x, { kieu: new Set(), da: new Set(), lan: 0 }); const y = m.get(x); y.kieu.add(r.product_code.trim().toUpperCase()); y.da.add(r.project_id); y.lan = Math.max(y.lan, k.luc.get(r.snap)); }
-  const v = [...m.values()]; in_(`   mã đã chuẩn hoá ${v.length} · viết hơn một kiểu ${v.filter((x) => x.kieu.size > 1).length} · hơn một mã dự án nguồn ${v.filter((x) => x.da.size > 1).length} · đã rời ${v.filter((x) => x.lan < mo).length}`);
+  for (const r of ds) { const x = NOI.get(r.project_id) + "|" + khoaMa(r.product_code); if (!m.has(x)) m.set(x, { D: NOI.get(r.project_id), kieu: new Set(), da: new Set(), lan: 0 }); const y = m.get(x); y.kieu.add(r.product_code.trim().toUpperCase()); y.da.add(r.project_id); y.lan = Math.max(y.lan, k.luc.get(r.snap)); }
+  const v = [...m.values()]; in_(`   mã đã chuẩn hoá ${v.length} · viết hơn một kiểu ${v.filter((x) => x.kieu.size > 1).length} · hơn một mã dự án nguồn ${v.filter((x) => x.da.size > 1).length} · đã rời ${v.filter((x) => x.lan < mo.get(x.D)).length}`);
 });
 const s16 = () => phien(async (k, in_) => {
   const { rows } = await k.query(`SELECT t.*, s.collected_at AS thu FROM stg_s16_can_chi_tiet t JOIN airbnb_snapshots s USING (snapshot_id)`);
