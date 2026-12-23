@@ -8909,6 +8909,53 @@
       "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
+      "ma": "HT80",
+      "slug": "bam-tung-dong-bang-lon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT80"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Test so trọn bảng lớn trên bản chép DB máy thu băm từng dòng rồi mới gộp, nên không đỏ khi chữ của bảng vượt 1 GB",
+      "bat_khi": "Trên bản chép DB máy thu mới, ca AC-5 của agent/tests/cham-bong-bo-sung-tin.test.ts xanh dù field_assertions dài hơn 1 GB chữ; đổi một ô của một dòng thì phép so vẫn đỏ",
+      "vi_sao": "Lượt chấm HT79 ngày 22/12 đỏ một ca agent không do HT79: chữ của field_assertions vượt 1 GB, quá mức một chuỗi Postgres chứa được. Mọi hàng chạy bộ agent trên bản chép mới đều đỏ theo. GS cấp mã 22/12.",
+      "vung": [
+        "agent/tests/cham-bong-bo-sung-tin.test.ts",
+        "agent/tests/nhan-bac-s03-db.itest.ts",
+        "pipeline/tests/the-dia-chi-nhom.itest.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Chỉ đổi cách băm trong test. Dưới mục tiêu cỡ: chặn lượt chấm của hàng khác nên đi riêng."
+    },
+    {
+      "ma": "HT81",
+      "slug": "kiem-duong-lui-khong-bao-trung-oan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT81"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "HT80"
+      ],
+      "cau_giao": "Script kiểm đường lùi không báo trùng oan: câu truy vấn hỏng thì script dừng và nêu bảng, không in dòng trống để hai lần so ra trùng nhau",
+      "bat_khi": "Trên bản chép DB máy thu có field_assertions dài hơn 1 GB chữ: cả bốn script in băm cho mọi bảng; đổi một dòng của field_assertions thì phép so trước và sau báo lệch; cho một câu truy vấn hỏng thì script thoát khác 0 và nêu tên bảng",
+      "vi_sao": "Lượt phản biện HT80 ngày 22/12 thấy bốn script dau-van-tay.sh băm trọn field_assertions, nay quá mức một chuỗi Postgres chứa được, và nuốt lỗi truy vấn trong echo. Đường lùi hỏng vẫn có thể báo trùng. GS cấp mã 22/12.",
+      "vung": [
+        "_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh",
+        "_acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh",
+        "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh",
+        "_acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh"
+      ],
+      "ghi_chu": "Chưa mở vòng. Tái hiện một script bằng câu chỉ đọc trước khi viết hợp đồng. Bốn hồ sơ đã ký và đã áp xong, nên không gấp hơn HT79. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "HT75",
       "slug": "ca-thu-s06-khong-truot-thoi-diem",
       "dot": "nen-ba-tang-1512",
