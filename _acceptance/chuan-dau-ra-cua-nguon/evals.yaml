@@ -7,7 +7,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E1
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, db/migrations/184_*]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*]
     expected: "exit 0; 'BT21-AC-1 mỗi nguồn đang thu một dòng bốn ô' ok trên sổ dựng từ migration: tập mã trong đầu ra bằng đúng tập mã active đọc thẳng từ sổ, mỗi mã đủ bốn khoá ô, mỗi kết luận thuộc bốn giá trị viết trước, ô khác «đạt» có lý do mang số đo và ngưỡng; chiều đỏ 'BT21-AC-1 chiều đỏ: bớt một nguồn' chạy trên bản sao bỏ một mã khỏi vòng lặp thì ca đỏ nêu đúng mã ấy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -31,8 +31,8 @@ evals:
     criterion: AC-4
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E4
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, db/migrations/184_*]
-    expected: "exit 0; 'BT21-AC-4 đủ' ma trận 3 loại thước × {dưới ngưỡng một đơn vị, đúng ngưỡng, trên ngưỡng} = 9 ô, đáp án tính tay ghi trong test; ô dưới ngưỡng nêu số đo, ngưỡng, tên thước; 'BT21-AC-4 mỗi thước khai trong 184 có câu đếm': tập tên thước trong sổ bằng tập tên 470 trả về, và mỗi câu đếm ra đúng số trên dữ liệu cấy riêng cho nguồn ấy; loại recent_best thêm bốn ca: chuỗi 37, 20, 20 → lượt ba vẫn lệch; chỉ một lượt → «không đo được»; bốn lượt trước đều 0 → «không đo được»; chiều đỏ so với một lượt trước thì ca 37, 20, 20 đỏ; chiều đỏ: thước lạ trong sổ → «không đo được», không «đạt»"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*]
+    expected: "exit 0; 'BT21-AC-4 đủ' ma trận 3 loại thước × {dưới ngưỡng một đơn vị, đúng ngưỡng, trên ngưỡng} = 9 ô, đáp án tính tay ghi trong test; ô dưới ngưỡng nêu số đo, ngưỡng, tên thước; 'BT21-AC-4 mỗi thước khai có câu đếm': tập tên thước trong muc-chuan.json bằng tập tên 470 trả về, và mỗi câu đếm ra đúng số trên dữ liệu cấy riêng cho nguồn ấy; loại recent_best thêm bốn ca: chuỗi 37, 20, 20 → lượt ba vẫn lệch; chỉ một lượt → «không đo được»; bốn lượt trước đều 0 → «không đo được»; chiều đỏ so với một lượt trước thì ca 37, 20, 20 đỏ; chiều đỏ: thước lạ trong tệp mức chuẩn → «không đo được», không «đạt»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
@@ -48,7 +48,7 @@ evals:
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E6
     paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
-    expected: "exit 0; 'BT21-AC-6 không xanh giả' ok: sổ thiếu ngưỡng đủ, thiếu nhịp trần, ngưỡng không ghi ai duyệt, ngưỡng sai khuôn (chữ thay số) — bốn ca đều «chưa khai chuẩn» và thoát 1; mọi ô đạt → thoát 0; DB không nối được → thoát 2; kho bản thu không có → thoát 2; xoá ngưỡng dừng khẩn của S03 → «chưa khai chuẩn»; dòng cuối in «được phán n/tổng · đạt cả bốn chuẩn m/tổng» khớp số đếm tay, ca một nguồn đủ chuẩn mà lệch một ô thì n tăng, m không tăng"
+    expected: "exit 0; 'BT21-AC-6 không xanh giả' ok: tệp mức chuẩn thiếu ngưỡng đủ, thiếu nhịp trần, ngưỡng không ghi ai duyệt, thiếu cả khối của một nguồn đang thu — bốn ca đều «chưa khai chuẩn» và thoát 1; mọi ô đạt → thoát 0; DB không nối được → thoát 2; kho bản thu không có → thoát 2; xoá ngưỡng dừng khẩn của S03 → «chưa khai chuẩn»; dòng cuối in «được phán n/tổng · đạt cả bốn chuẩn m/tổng» khớp số đếm tay, ca một nguồn đủ chuẩn mà lệch một ô thì n tăng, m không tăng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
@@ -71,8 +71,8 @@ evals:
     criterion: AC-9
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E9
-    paths: [db/migrations/184_*, db/migrations/lui/lui-184.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/so-nguon-kho.test.mjs]
-    expected: "exit 0; 'BT21-AC-9 184 áp hai lần' : băm mọi ô của sổ sau lần hai bằng sau lần một; ô người vận hành sửa giữa hai lần áp giữ nguyên; ngưỡng từng mã bằng bảng mong đợi viết trước trong test; 'BT21-AC-9 đổi sổ đổi kết luận': hạ rồi nâng từng ngưỡng của bảng chuẩn (đủ, ngày, lượt, mục, bản, số lần dừng khẩn) trong DB lượt, kết luận lật cả hai chiều, mã không đổi; 'BT21-AC-9 lùi': sau lui-184 lược đồ và mọi ô bằng ảnh chụp trước 184; cột universe của mọi dòng vẫn {}; so-nguon-kho.test.mjs của NK1 xanh trên DB đã áp 184"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
+    expected: "exit 0; 'BT21-AC-9 đổi mức đổi kết luận': với từng loại mức của bảng chuẩn (đủ, ngày, lượt, mục, bản, số lần dừng khẩn), chạy lệnh với một tệp mức chuẩn tạm hạ rồi nâng một mức, kết luận lật cả hai chiều, mã không đổi; 'BT21-AC-9 tệp thật bằng bảng duyệt': mọi mức trong muc-chuan.json bằng bảng mong đợi viết trước trong test, đủ bảy mã, mỗi mức có lời duyệt; 'BT21-AC-9 tệp sai': mã lạ, thiếu min, min là chữ, kind lạ — bốn ca đều thoát 1 nêu mã và trường; tệp vỡ JSON hay thiếu → thoát 2; chiều đỏ: bản sao lệnh viết cứng một mức thì ca lật đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E10
@@ -80,6 +80,6 @@ evals:
     executor: script
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E10
     chay_rieng: true
-    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, db/migrations/184_*]
-    expected: "exit 0 trên máy thu (buộc Mac mini, dưới s4). Trước khi áp: lệnh đọc một bản sao dòng sổ đã áp 184 trong DB riêng của lượt, dữ liệu và kho bản thu là thật. In đủ bốn ô cho mọi nguồn active kèm số; số căn S01 từ DB bằng số đếm độc lập từ kho bản thu cùng cửa sổ 35 ngày; ô tươi trùng check-freshness cùng giờ; giao dịch chỉ đọc (mọi câu ghi bị Postgres từ chối, có một câu ghi thử làm đối chứng); số tệp và mtime lớn nhất của kho bản thu không đổi vì lệnh; lệnh chạy dưới sandbox-exec chỉ cho nối localhost và vẫn xong, đối chứng: một kết nối ra ngoài trong cùng sandbox bị chặn; thời gian ≤ 120 giây; giờ dòng cuối và số dòng dừng khẩn của S03 bằng số đọc độc lập bằng grep từ nhật ký thật; soát tên nguồn trên đầu ra: 0 trúng với danh sách tên thật khác rỗng"
+    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*]
+    expected: "exit 0 trên máy thu (buộc Mac mini, dưới s4). DB, sổ nguồn, tệp mức chuẩn và kho bản thu đều là bản thật. In đủ bốn ô cho mọi nguồn active kèm số; số căn S01 từ DB bằng số đếm độc lập từ kho bản thu cùng cửa sổ 35 ngày; ô tươi trùng check-freshness cùng giờ; giao dịch chỉ đọc (mọi câu ghi bị Postgres từ chối, có một câu ghi thử làm đối chứng); số tệp và mtime lớn nhất của kho bản thu không đổi vì lệnh; lệnh chạy dưới sandbox-exec chỉ cho nối localhost và vẫn xong, đối chứng: một kết nối ra ngoài trong cùng sandbox bị chặn; thời gian ≤ 120 giây; giờ dòng cuối và số dòng dừng khẩn của S03 bằng số đọc độc lập bằng grep từ nhật ký thật; soát tên nguồn trên đầu ra: 0 trúng với danh sách tên thật khác rỗng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

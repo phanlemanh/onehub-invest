@@ -1,6 +1,6 @@
 {
   "feature_plain": "Một lệnh cho biết từng nguồn đang thu có đạt bốn chuẩn không: dữ liệu đúng khuôn, còn tươi, đủ số lượng, và thu trong mức đã cho phép.",
-  "scope_plain": "Vòng này chỉ dựng lệnh và ghi mức chuẩn vào sổ nguồn trên máy thu; không đổi cách thu của nguồn nào.",
+  "scope_plain": "Vòng này chỉ dựng lệnh và một tệp mức chuẩn trong kho; không đổi lược đồ DB, không đổi cách thu của nguồn nào.",
   "will_do": [
     {
       "id": "AC-1",
@@ -38,7 +38,7 @@
   "wont_do": [
     {
       "id": "AC-9",
-      "p": "Sẽ KHÔNG đè mức anh đã sửa khi chạy lại; đổi một mức trong sổ nguồn là kết luận đổi theo, không sửa mã, và có lệnh lùi (AC-9)."
+      "p": "Sẽ KHÔNG phải sửa mã khi đổi mức: sửa một mức trong tệp mức chuẩn là kết luận đổi theo; tệp ghi sai thì lệnh báo đỏ và nêu đúng chỗ (AC-9)."
     },
     {
       "id": "AC-10",

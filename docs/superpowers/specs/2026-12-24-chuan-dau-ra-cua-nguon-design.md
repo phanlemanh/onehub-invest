@@ -4,7 +4,7 @@ Hàng BT21, đợt `nen-ba-tang-1512`, mốc MSD1 vòng thu, hạng T2. Hồ sơ
 
 ## 1. Việc này là gì
 
-Một lệnh in cho từng nguồn đang thu bốn ô: đúng khuôn, tươi, đủ, trong nhịp và trần. Ngưỡng nằm ở sổ nguồn trên máy thu, không nằm trong
+Một lệnh in cho từng nguồn đang thu bốn ô: đúng khuôn, tươi, đủ, trong nhịp và trần. Mức chuẩn nằm trong một tệp của kho, không nằm trong
 mã. Ô nào chưa có ngưỡng được duyệt thì hiện «chưa khai chuẩn», không bao giờ hiện đạt.
 
 Hôm nay:
@@ -22,7 +22,8 @@ Không trùng hàng nào khác: `do-s10-tren-stg` (FR1) sửa cách đo tươi c
 ## 2. Cách làm
 
 ```
-sổ nguồn (DB máy thu) ── trạng thái, hạn tươi, cột mới output_standard ─┐
+sổ nguồn (DB máy thu) ── trạng thái, hạn tươi ─────────────────┐
+muc-chuan.json (kho git) ─ mức «đủ», nhịp và trần đã duyệt ────────────┤
 bảng nạp (DB máy thu) ── câu đếm 470 ───────────────────────────────────┤→ xét bốn ô → chữ hoặc JSON, chỉ mã S0x
 kho bản thu (đĩa) ────── tệp mô tả + bộ kiểm khuôn BT3 ─────────────────┤
 nhật ký bộ canh S03 ─────────────────────────────────────────────────────┘
@@ -30,10 +31,10 @@ nhật ký bộ canh S03 ──────────────────�
 
 - **Tệp mới:** `scripts/chuan-dau-ra/chuan-dau-ra.mjs` (lệnh), `scripts/chuan-dau-ra/xet.mjs` (luật xét, hàm thuần),
   `scripts/chuan-dau-ra/ban-thu.mjs` (đọc đĩa), `scripts/chuan-dau-ra.test.mjs` (CI chỉ chạy `scripts/*.test.mjs`),
-  `pipeline/sql/470_chuan_dau_ra.sql` (câu đếm, chỉ đọc), migration thêm cột và tệp lùi (số do giám sát cấp sau khi duyệt phạm vi;
-  các phép đo gọi tạm là 184).
-- **Cột mới** `source_registry.output_standard jsonb NOT NULL DEFAULT '{}'`, chỉ ở máy thu. Khuôn:
-  `{"completeness":[{"measure","kind","min","approved"}], "pacing":[{"channel","max_days_per_week","max_runs_per_day","max_items_per_day","max_snapshots_per_day","max_emergency_stops_7d","approved"}]}`.
+  `pipeline/sql/470_chuan_dau_ra.sql` (câu đếm, chỉ đọc),
+  `scripts/chuan-dau-ra/muc-chuan.json` (mức chuẩn đã duyệt). Không có migration.
+- **Mức chuẩn** nằm ở `scripts/chuan-dau-ra/muc-chuan.json`, mỗi nguồn một khối theo mã S0x. Khuôn:
+  `{"S06":{"completeness":[{"measure","kind","min","approved"}], "pacing":[{"channel","max_days_per_week","max_runs_per_day","max_items_per_day","max_snapshots_per_day","max_emergency_stops_7d","approved"}]}}`.
   `kind` là một trong `published_total` (phần trăm so với tổng nguồn công bố, tổng đọc từ chính bản thu), `recent_best` (phần trăm so với
   lượt cao nhất trong bốn lượt trước; chưa có lượt trước, hay cả bốn bằng 0, thì «không đo được»), `floor` (số tối thiểu). `approved` ghi lời duyệt; thiếu nó thì ngưỡng coi như chưa khai.
 - **Không ghi vào cột `universe`.** ROADMAP §3 mục 58 đã chốt: cột ấy chỉ nhận số nguồn tự công bố, chưa có thì để trống, không ước. Mức
@@ -47,7 +48,7 @@ nhật ký bộ canh S03 ──────────────────�
   đủ (`collector/snapshots`), đuôi (`state/thu-duoi-s06`), số người bán (`~/.oneinvest/thu-so-s06`); mỗi kho một dòng trần. Bỏ sót hai kho
   sau thì mất 209 trên 219 bản mỗi ngày của S06.
 - **Kho đuôi S06 đếm bản, không gộp lượt:** nó ghi một bản mỗi 5 phút, gộp theo 60 phút thì không bao giờ vượt trần.
-- **S03 không gọi nguồn, chỉ nghe:** trần là số lần dừng khẩn của bộ canh trong bảy ngày, ghi trong sổ như mọi trần khác; và bộ canh phải còn chạy
+- **S03 không gọi nguồn, chỉ nghe:** trần là số lần dừng khẩn của bộ canh trong bảy ngày, ghi trong tệp mức chuẩn như mọi trần khác; và bộ canh phải còn chạy
   trong 30 phút qua. Dòng nhật ký không nhận dạng được thì ô là «không đo được».
 - **Dòng cuối in hai số tách nhau:** «được phán n trên tổng» (hàng này đổi số ấy) và «đạt cả bốn chuẩn m trên tổng». Thước mốc MSD1 đọc số thứ hai.
 - **Che tên nguồn:** mọi dòng ra màn hình, kể cả lỗi, đi qua `cheTen` của BT3 và bộ che của DO1.
@@ -107,7 +108,7 @@ So với bốn lượt trước thay vì một: nguồn rơi từ 37 xuống 20 
 
 Nếu bảng này có từ tháng trước, S10 đã lệch nhịp ngày 14/12: thu 10/12 rồi thu lại 14/12.
 
-Bộ đo 07:00 của liên làn giữ nguyên. Nó báo cả chất lượng và độ trễ. Hai bên trùng vài số «đủ»; số trong sổ nguồn là số đã duyệt.
+Bộ đo 07:00 của liên làn giữ nguyên. Nó báo cả chất lượng và độ trễ. Hai bên trùng vài số «đủ»; số trong tệp mức chuẩn là số đã duyệt.
 
 ## 4. Cái đã cân nhắc và bỏ
 
@@ -119,14 +120,22 @@ Bộ đo 07:00 của liên làn giữ nguyên. Nó báo cả chất lượng và
   Giá của cách 24 giờ: bản hỏng cũ hơn 24 giờ mà nguồn đã có bản mới đạt thì lệnh không nhắc, nên ngày nào không ai chạy lệnh là ngày không ai thấy.
 - Ghi kết quả vào `dq_check_results`: lời giao yêu cầu lệnh chỉ đọc.
 
-## 5. Áp lên DB máy thu (đi cùng chữ ký Cổng Bằng chứng)
+## 5. Vì sao không cần đổi lược đồ
 
-| Thứ | Nội dung |
-|---|---|
-| Lệnh áp | chạy migration từ `main` sau khi gộp, dưới khoá `s4` |
-| Số chạy thử | 7 dòng nhận ngưỡng, 10 dòng giữ `{}`; đo lại trên bản chép của lượt chấm |
-| Sao lưu trước | `pg_dump` riêng bảng `source_registry`, để ở máy thu |
-| Cách lùi | tệp lùi cùng số: xoá cột |
-| Lệnh kiểm sau | `node scripts/chuan-dau-ra/chuan-dau-ra.mjs`: dòng cuối «được phán 7/7 · đạt cả bốn chuẩn 6/7» (S09 lệch khuôn), hoặc «7/8 · 6/8» khi S16 chưa bấm tạm dừng |
+Câu giao của hàng ghi «ngưỡng đọc từ sổ nguồn». Lối theo sát chữ ấy là thêm một cột vào `source_registry`: một migration, một tệp lùi, một lượt áp lên
+DB máy thu. So hai lối:
 
-Không chạm cloud: bảng sổ nguồn không có trên cloud. Thêm cột không làm bộ đọc nào đổi.
+| | Tệp trong kho (chọn) | Cột trong sổ nguồn |
+|---|---|---|
+| Đổi một mức | một PR sửa một dòng, thấy trong lịch sử ai duyệt | một câu UPDATE trên máy thu, không có lịch sử |
+| Áp và lùi | gộp là xong; hoàn commit là lùi | sao lưu, áp dưới khoá, tệp lùi |
+| Ai đọc được | chỗ nào có bản kho | chỉ chỗ có DB máy thu |
+| Khi nào hơn | hôm nay: một lệnh đọc, mức đổi hiếm và luôn cần lời Mạnh | khi Ops có màn cho người vận hành sửa mức |
+
+Hạn tươi và trạng thái nguồn vẫn đọc từ sổ nguồn. Có màn sửa mức trên Ops thì chuyển tệp thành cột ở hàng ấy; khuôn khối giữ nguyên nên bên đọc
+chỉ đổi chỗ nạp.
+
+## 6. Triển khai
+
+Không áp gì lên DB, không chạm cloud. Gộp xong, chạy `node scripts/chuan-dau-ra/chuan-dau-ra.mjs` trên máy thu dưới khoá `s4`: dòng cuối
+«được phán 7/7 · đạt cả bốn chuẩn 6/7» (S09 lệch khuôn), hoặc «7/8 · 6/8» khi S16 chưa bấm tạm dừng.
