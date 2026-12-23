@@ -5,9 +5,9 @@ slug: theo-doi-job-db-tu-len
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
-approved_by: Mạnh
-approved_at: 2026-12-23
+status: draft
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-22-theo-doi-job-db-tu-len-design.md
 ---
 
@@ -67,6 +67,12 @@ When chạy một lượt khô bằng `launchctl` thật và chạy lại bộ t
 Then lượt khô đọc được kết cục của cả 20 job trong bảng, 0 nhãn lạ, 0 lời gọi gửi, tệp trạng thái thật không đổi; ở một lượt launchd thật của bộ đẩy, số lượt của nó tăng đúng 1 và trạng thái là đang chạy; test của VH1 xanh mà không sửa
 ca nào.
 
+### AC-8 — Ca test của BT5 về bộ cảnh báo cho cùng kết quả ở mọi máy
+Given ca `SLC-AC-6` «lượt nạp hỏng qua chay.sh thành dòng JOB FAIL mà bộ cảnh báo tự tìm thấy» trong `pipeline/scripts/so-luot-chay.test.mjs` của BT5 đã ký: nó đọc launchd thật của máy đang chạy và đếm số dòng mang tên job; từ 23/12 nó đỏ
+trên Mac mini, và sau khi hàng này đưa job vào bảng thì nó đỏ ở mọi máy,
+When ca ấy đọc `launchctl` giả, và tách riêng đúng một dòng kê kết cục mà chế độ chạy khô in cho mỗi job trong bảng,
+Then ca xanh ở máy đã nạp nhãn, máy không nạp và máy không có `launchctl`; vẫn đỏ khi bỏ tệp lịch, khi bộ cảnh báo không nêu tên job hỏng, và khi có thêm bất kỳ dòng nào mang tên job. Không ca nào khác của BT5 đổi.
+
 ## Coverage
 
 Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của máy thu và từ kho sáng 23/12.
@@ -77,6 +83,8 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 - Trục mốc phiên: đủ · thiếu mốc trong trạng thái · không đọc được số lượt bộ đẩy · bộ đẩy gõ tay [thước CE: hai số, mỗi số có hoặc không; bộ đẩy đang chạy hoặc không] → AC-3
 - Trục issue lúc sang phiên mới: chưa mở · đang mở, lượt mới tốt · đang mở, lượt mới hỏng [thước CE: hai trạng thái nhân hai kết cục] → AC-2, AC-3
 
+- Trục máy chạy test của BT5: đã nạp nhãn · không nạp · không có `launchctl` · launchd thật [thước CE: ba câu trả lời của `launchctl list` cho một nhãn, cộng máy thật] → AC-8
+
 ## Đường đo
 
 - Thước: job DB tự lên hỏng ở lần khởi động lại thật kế tiếp thì có issue trong 15 phút sau khi tác vụ thôi · số từ: dòng `THÔI` trong `pipeline/logs/colima-tu-len.log` so với giờ issue ở kho cảnh báo · bảo đảm bởi: AC-1, AC-2
@@ -85,6 +93,7 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 ## Out of scope
 
 - Ghim lại hồ sơ VH5: giám sát chốt không ghim; hồ sơ ấy vẫn mô tả đúng commit nó chấm.
+- Ghim lại hồ sơ BT5: như VH5, hồ sơ ấy vẫn mô tả đúng commit nó chấm.
 - Mở issue cho nhãn lạ: vẫn chỉ là dòng nhật ký tại máy thu.
 - Sửa tác vụ `colima-tu-len` hay khởi động lại Mac mini để thử.
 - Gỡ rồi nạp lại riêng một tác vụ trong cùng một phiên đăng nhập.
@@ -100,5 +109,6 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 - Gộp chính là áp: bộ đẩy chạy từ checkout chính. Hồ sơ áp đủ năm thứ viết trước Cổng Bằng chứng.
 - Đường nền hạ tầng chưa chạy: bộ test nền chạm DB máy thu nên cần khoá `s4`, giám sát chưa cấp khe cho bước này.
 - Đăng xuất rồi đăng nhập lại suy từ cách launchd dựng lại phiên, chưa thử trên máy thu.
-- Vùng cần: `scripts/lib/canh-bao/**`, `scripts/canh-bao-job.test.mjs`, `scripts/canh-bao-bang-job.test.mjs`, `docs/ops/canh-bao-day.md`.
+- Vùng cần: `scripts/lib/canh-bao/**`, `scripts/canh-bao-job.test.mjs`, `scripts/canh-bao-bang-job.test.mjs`, `docs/ops/canh-bao-day.md`, `pipeline/scripts/so-luot-chay.test.mjs` (thêm 23/12, chờ duyệt lại).
+- Mở lại phạm vi 23/12 sau lần duyệt sáng cùng ngày: chỉ thêm AC-8 và phép đo của nó. AC-1 tới AC-7 giữ nguyên chữ.
 - Dưới mục tiêu cỡ: hàng nhỏ, không có hàng nào cùng tệp để gộp.

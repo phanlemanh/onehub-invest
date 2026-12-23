@@ -63,3 +63,10 @@ evals:
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, scripts/canh-bao-day.test.mjs]
     expected: "Bộ test của VH1 trọn, 0 ca đỏ; tệp test ấy không đổi so với a4635e5ae. Có một ca đọc DB: chạy trên DB lượt ở M5 hoặc khi giữ khoá s4"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht82_slc --chay-trong node _acceptance/theo-doi-job-db-tu-len/rang/ca-so-luot-chay.mjs
+    paths: [pipeline/scripts/so-luot-chay.test.mjs, pipeline/scripts/so-luot-chay-log-that.mjs, "pipeline/so-luot-chay/**", "scripts/lib/canh-bao/**", scripts/canh-bao-day.mjs, scripts/canh-bao-day/goi-lenh.mjs, _acceptance/theo-doi-job-db-tu-len/rang/ca-so-luot-chay.mjs]
+    expected: "Chạy trên Mac mini khi giữ khoá s4, DB là cụm dùng một lần dựng từ migration, không chạm :5433. Cây tạm rút từ HEAD. (1) Test mới xanh ở ba kiểu máy giả (đã nạp nhãn, không nạp, không có launchctl) và trên launchd thật của Mac mini; mọi ca SLC-AC-6 xanh. (2) Test trước hàng này: trên mã mới đỏ ở cả ba kiểu máy; trên mã cũ đỏ ở máy đã nạp nhãn và xanh ở máy không nạp. (3) Test mới đỏ vì khẳng định khi: bộ cảnh báo không nêu tên job hỏng; in thêm một dòng mang tên job; ca đọc launchctl của máy thay cho launchctl giả. Thiếu commit 284b1ff4d hay thiếu DB thì thoát 2"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
