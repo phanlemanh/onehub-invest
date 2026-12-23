@@ -1,5 +1,5 @@
 /**
- * Tên đường trả ra ngoài (PB43, `_acceptance/so-nha-khong-ra-ngoai`): bỏ số nhà ở mọi chỗ trong ô đường, bỏ số của cụm ngõ, ngách,
+ * Tên đường trả ra ngoài (PB43, hồ sơ so-nha-khong-ra-ngoai): bỏ số nhà ở mọi chỗ trong ô đường, bỏ số của cụm ngõ, ngách,
  * hẻm, kiệt mà giữ chữ của cụm; tên đường tự nó mang số («Đường số 7», «3 Tháng 2», «Đường 30/4», «An Thượng 2») thì nguyên.
  * Không còn tên đường → null. Ô gốc `street_raw` không đổi: Ops và bước gắn căn đọc ô gốc.
  *
