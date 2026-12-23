@@ -118,6 +118,13 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   (`lib/gom-tin-ma.mjs`), phân khu từ danh bạ (`lib/gom-tin-phan-khu.mjs`) và lối B cho bản chữ cùng thiếu đúng các trường
   (Mạnh «GT5 chọn B», 20/11); lượt bật ghi bảng đổi `pipeline/logs/gom-tin-doi-<ISO>.tsv` (post_id, offer_id cũ, offer_id mới).
   Bật trên máy thu là việc riêng sau khi gộp (OOS-5).
+- Đổi giá cùng căn (GT6, `_acceptance/doi-gia-cung-can`, chưa gộp main): sau `gomHaiTang`, công tắc `ops_audit` `gom-tin:doi-gia`
+  (`congTacDoiGia`, chỉ có tác dụng khi hai tầng bật, mặc định tắt) gộp tin cùng người, cùng loại, cùng mã căn đầy đủ khi chỉ khác giá
+  (`gomDoiGia`, `lib/gom-tin-ma.mjs` `lopMa`/`MA_DAY_DU`); mã dạng tên toà (lớp `toa-hoac-can`, S1.06) và toà + trục chỉ gộp khi
+  mọi bài ghi cùng một tầng. Giá tin = giá bài mới nhất; diện tích = bài mới nhất có ghi (theo công tắc hai
+  tầng); ba cột `original_list_price`, `previous_list_price`, `price_change_timestamp` và lịch sử giá theo bài (`history_transactional`
+  khoá `originating_system_history_key` = post_id, `lib/lich-su-gia.mjs`), trigger 059 bỏ qua qua biến phiên `onehub.gia_tu_bai`
+  (migration 176, chỉ máy thu, không sync cloud). Bật trên máy thu là việc riêng sau khi gộp.
 - Gộp trùng S03 vừa tay (`_acceptance/s03-gop-trung-dung`, 27/10): khoá gom repost (`repostKey`, transform-zalo bước 4)
   thiếu phường hoặc diện tích thì thêm người đăng (`sender_id` → SĐT → chữ bài chuẩn hoá) — DB local 349 → 586 tin S03,
   nhóm lớn nhất 177 → 115 bài, đối soát không cho nghỉ tin nào. «Luồng 7 ngày qua» đếm «S03 — bài nhận» bằng đúng tập
