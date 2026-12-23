@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-6",
-   "p": "Sẽ có một công cụ sao lưu, nâng và lùi; đứt giữa chừng thì chạy lại được."
+   "p": "Sẽ có một công cụ sao lưu, nâng và lùi; đứt giữa chừng thì chạy lại được. Lùi xong mà một phiên đưa 3.11.0 về lại thì lệnh kiểm báo đỏ, chạy lại lệnh lùi là sạch."
   },
   {
    "id": "AC-7",
@@ -33,7 +33,7 @@
   },
   {
    "id": "OOS-1",
-   "p": "Chưa cài gì lên M5 hay Mac mini; việc đó làm trong khoảng ngừng."
+   "p": "Chưa nâng lại M5 hay Mac mini; việc đó làm trong khoảng ngừng, sau khi ký."
   },
   {
    "id": "OOS-2",
@@ -55,14 +55,14 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Bảy chỗ mà bản nâng chạm, mỗi chỗ một tiêu chí. Công cụ nâng và lùi đã diễn trong cấu hình tạm, chưa chạy lần nào trên cấu hình thật của hai máy."
+   "p": "Bảy chỗ mà bản nâng chạm, mỗi chỗ một tiêu chí. Lượt nâng thật 23/12 đã lùi vì hai lỗi, đã sửa. Bản sau khi sửa đo bằng 13 máy tạm với lệnh giả, chưa chạy lại trên hai máy thật."
   }
  ],
  "decisions": [
   {
    "id": "E7",
    "q": "Bản hướng dẫn nâng và lùi đã đủ để giám sát làm theo chưa?",
-   "why": "Hai giám khảo nói đạt, một nói chưa: ở bước thử một dãy, lệnh rút đơn viết lẫn trong câu văn, và lệnh đóng lượt phải lật lại bước 1 để chép. Các bước nâng và lùi đều có lệnh và câu «đạt khi»."
+   "why": "Hai giám khảo nói đạt, một nói chưa: vài lệnh cho lượt nâng lại còn trỏ PR và thư mục của lượt trước. Các chỗ ấy và một câu «đạt khi» sai ở phần lùi đã sửa sau khi chấm, chưa chấm lại."
   }
  ]
 }

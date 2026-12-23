@@ -19,10 +19,11 @@
   `scripts/design-floor/gen-registry.test.mjs`. Chạy với gói 3.10.0 cũng đỏ y hệt.
 - **Gói `dispatch` không đổi mã.** `git -C ~/dev/delivery-loop diff --stat v3.10.0 v3.11.0 -- plugins/dispatch` chỉ ra số bản và khuôn
   `LUAT.md` cho đợt mở mới. Vì vậy nâng lõi giữa đợt không đổi cách phát lịch.
-- **Diễn thử công cụ nâng, lùi với `claude` thật** trong thư mục cấu hình tạm (22/12, 20:40, đúng bản công cụ của hồ sơ này): nâng khi chưa
+- **Diễn thử công cụ nâng, lùi với `claude` thật** trong thư mục cấu hình tạm (22/12, 20:40, bản công cụ trước các bản vá 23/12): nâng khi chưa
   sao lưu bị chặn; sao lưu, nâng bản ghi cấp user, project và local, nâng lại khi gói 3.11.0 thiếu tệp, lùi, lùi lần hai đều đạt; 15 lệnh nâng
   mất 10 giây; sổ cài thật của máy không đổi. Ca chợ đã lên bản cao hơn chỉ diễn được với lệnh `claude` giả (E6), vì kho kit chưa có bản nào
-  trên 3.11.0. Chưa chạy lần nào trên cấu hình thật.
+  trên 3.11.0. Bản hiện tại chưa diễn trọn với `claude` thật: 23/12 chỉ diễn lại nâng, lùi, nâng lại, lùi lại sau hai lỗi đầu (gạch dưới); các phần
+  thêm sau đó (đưa chợ về đúng thẻ, dọn thư mục chép dở) mới đo bằng `claude` giả ở E6.
 
 - **Lượt nâng thật 23/12, 14:10:** M5 đạt. Mac mini dừng ở worktree đầu tiên rồi lùi. Hai lỗi của công cụ, lượt diễn 22/12 không bắt được vì sổ cài
   tạm không có bản ghi ở gốc kho và không có phiên app nào mở:
@@ -100,6 +101,12 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    cd ~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong && node _acceptance/nang-kit-3-11-0/rang/do-ho-so-cu.cjs HEAD $(gh pr list --limit 200 --state open --json headRefName -q '.[].headRefName' | grep -v '^chore/nang-kit' | sed 's#^#origin/#') | grep 'có ghim'
    ```
 
+   **Lượt nâng lại sau 23/12**, cùng câu «đạt khi»:
+
+   ```bash
+   cd ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit && node _acceptance/nang-kit-3-11-0/rang/do-ho-so-cu.cjs HEAD $(gh pr list --limit 200 --state open --json headRefName -q '.[].headRefName' | grep -v '^fix/va-cong-cu-nang-kit$' | sed 's#^#origin/#') | grep 'có ghim'
+   ```
+
 6. **Chợ của kho kit vẫn phát hành 3.11.0.** Lệnh cài lấy đầu nhánh chính của kho kit, không lấy theo thẻ. Đạt khi in `"version": "3.11.0"`. Ra
    số khác thì không ngừng cấp lượt: báo Mạnh, vì bản ấy chưa ai soát cho kho này:
 
@@ -144,8 +151,17 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
 
 3. **Sao lưu** M5 rồi Mac mini. Đạt khi dòng cuối của mỗi lệnh là `ĐẠT sao lưu: năm gói 3.10.0 trùng byte, ở …`:
 
-   **Lượt nâng lại sau 23/12:** checkout chính đã có công cụ, nên bỏ đoạn `/.claude/worktrees/db-tu-len-sau-khoi-dong` khỏi đường dẫn. Cả hai máy
-   đã có bản sao lưu từ lượt trước; lệnh không ghi đè, chỉ kiểm lại.
+   **Lượt nâng lại sau 23/12:** dùng hai lệnh này, cùng câu «đạt khi». Cả hai máy đã có bản sao lưu từ lượt trước; lệnh không ghi đè, chỉ kiểm lại.
+
+   ```bash
+   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - sao-luu' < ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit/_acceptance/nang-kit-3-11-0/may/kit-may.py
+   ```
+
+   ```bash
+   python3 ~/dev/onehub-invest/.claude/worktrees/va-cong-cu-nang-kit/_acceptance/nang-kit-3-11-0/may/kit-may.py sao-luu
+   ```
+
+   Lượt đầu:
 
    ```bash
    ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - sao-luu' < ~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong/_acceptance/nang-kit-3-11-0/may/kit-may.py
@@ -178,7 +194,13 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    grep -q 'def theo_goc' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && grep -q 'def cho_ve(ban)' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && echo 'công cụ đã có bản vá'
    ```
 
-   Đạt khi lệnh sau in `đã gộp và đã kéo về`:
+   Và đạt khi lệnh sau in `đã gộp và đã kéo về`:
+
+   ```bash
+   cd ~/dev/onehub-invest && git merge-base --is-ancestor $(gh pr view 848 --json mergeCommit -q .mergeCommit.oid) HEAD && echo 'đã gộp và đã kéo về'
+   ```
+
+   Lượt đầu (PR 836), đạt khi lệnh sau in `đã gộp và đã kéo về`:
 
    ```bash
    cd ~/dev/onehub-invest && git merge-base --is-ancestor $(gh pr view 836 --json mergeCommit -q .mergeCommit.oid) HEAD && ls _acceptance/nang-kit-3-11-0/may/kit-may.py > /dev/null && echo 'đã gộp và đã kéo về'
@@ -372,7 +394,7 @@ thì chợ của cả máy theo ghim của nơi ấy, mà `main` đang ghim v3.1
 4. **Mở lại phiên các dãy**, thao tác tay như bước 7 của khoảng ngừng, rồi làm theo thứ tự:
    - Mở lại đủ các phiên. Phần lớn worktree còn ghim v3.11.0, nên việc mở phiên có thể đưa 3.11.0 về.
    - Chạy lại hai lệnh kiểm của bước 2. Máy nào đỏ thì chạy lại `lui` ở máy ấy; pha vẫn đang `tam-dung`.
-   - Bảo từng phiên vừa mở gọi `/dispatch:status`. Đạt khi dòng «Base directory for this skill» có `/3.10.0/`. Phiên nào ra `/3.11.0/` thì mở lại phiên ấy
+   - Bảo từng phiên vừa mở gọi `/feature-loop:feature-loop` như bước 7 của khoảng ngừng. Đạt khi dòng «Base directory for this skill» có `/3.10.0/`. Phiên nào ra `/3.11.0/` thì mở lại phiên ấy
      rồi kiểm lại.
    - Nhắn mọi dãy ba điều, giữ tới khi xong phần B: lệnh kit gọi bằng đường `/3.10.0/` viết đủ; `s4-args.mjs` và `repin-lane.mjs` kèm thêm
      `--ag-root ~/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0`, vì thiếu cờ ấy thì chúng tự tìm bản cao nhất; không mở thêm phiên mới.
