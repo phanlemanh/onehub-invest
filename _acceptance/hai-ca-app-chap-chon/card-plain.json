@@ -1,5 +1,5 @@
 {
- "feature_plain": "Hai bài kiểm tự động của app thôi báo đỏ oan, mà vẫn báo đỏ khi sản phẩm hỏng thật.",
+ "feature_plain": "Hai bài kiểm tự động của app thôi báo đỏ oan, mà vẫn báo đỏ khi sản phẩm hỏng thật. Lượt chấm 1 bị trả lại vì một bài kiểm của bộ thu S06, không thuộc việc này: bài ấy chưa sửa, còn có thể đỏ ngẫu nhiên, việc HT91 sẽ sửa. Lượt chấm 2 đạt.",
  "will_do": [
   {
    "id": "AC-1",

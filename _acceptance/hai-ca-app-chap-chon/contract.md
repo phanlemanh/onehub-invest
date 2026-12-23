@@ -52,7 +52,10 @@ Source input: lời giao HT90 của giám sát đợt `msd-nam-vong`, 24/12.
 
 ## Notes
 
-- **Máy thông, chưa có chữ ký của Mạnh.** Hồ sơ T2 đi theo làn cửa veto mở của kit, giám sát đợt đồng ý 24/12. Mạnh kéo lại được bất cứ lúc nào.
+- **Chờ Mạnh ký ở Cổng Bằng chứng.** Phạm vi đi theo làn cửa veto mở của kit, giám sát đợt đồng ý 24/12. Lượt chấm 2 đạt, nhưng cửa máy thông của kit
+  báo còn cần người vì báo cáo có một câu ở mục «Ngoài hợp đồng»; giám sát phán đưa Mạnh ký, giữ nguyên báo cáo. Tái hiện: `loi-kit-muc-ngoai-hop-dong.md`.
+- **Lượt chấm 1 bị trả lại vì một ca của bộ thu S06, ngoài hàng này** (`pipeline/scripts/thu-duoi-moc-symlink.test.mjs`): sáu phép đo của hàng đều đạt.
+  Lượt 2 ca ấy xanh mà không sửa gì, nên nó còn có thể đỏ ngẫu nhiên. HT91 sẽ sửa.
 - Không bắt được lần đỏ TA-AC-3 ngoài tự nhiên trên macOS; AC-1 đo bằng cảnh dựng tất định. Thông điệp đỏ nay in mã thoát của tiến trình con,
   để lần sau phân biệt được «đọc sớm» với «con bị giết».
 - Lần đỏ DO3-AC-7 ngày 24/12 không tìm được nhật ký; chỉ biết giờ đỏ. Nguyên nhân ở đây dựa trên nhật ký đêm 07/12 và mã nguồn.
