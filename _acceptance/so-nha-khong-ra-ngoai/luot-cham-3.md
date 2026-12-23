@@ -29,10 +29,12 @@ trả tên đường cụt mà không báo.
 
 ## Số của E7 trên commit này
 
-Nhật ký lưu của E7 trong lượt chấm chỉ còn đoạn cuối. Số dưới lấy từ lượt chạy trọn trên M5 ngay trước đó, cùng commit, cùng bản chép.
+Nhật ký lưu của E7 trong lượt chấm chỉ còn đoạn cuối. Số dưới lấy từ lượt chạy trọn trên M5 ngay trước đó, cùng commit, cùng bản chép; riêng dòng
+«tin bị bỏ số» đếm sau trên bản kéo về.
 
 | | API | Trang tin |
 |---|---|---|
+| Tin bị bỏ số (gồm tin ra trống) | 10.643 | 4.192 |
 | Còn lộ số nhà, số ngõ (trước → sau) | 10.590 → 13 | 3.001 → 5 |
 | Ô thành trống | 2.121 | 204 |
 | Mất phần tên mang số | 0 | 0 |
@@ -42,3 +44,8 @@ Nhật ký lưu của E7 trong lượt chấm chỉ còn đoạn cuối. Số d�
 
 E9 chụp trên Mac mini thay cho M5 (giám sát phán, sổ quyết định dòng 13). Server chạy từ worktree ở cổng 3471 bằng phiên chỉ đọc, kiểm trên chính server
 trước và sau khi chụp; danh sách DB trước và sau lượt giống nhau. Bốn ảnh không có email đăng nhập, không có tên nguồn thật.
+
+## Vì sao hai lượt trước dừng
+
+Lượt 1 (`luot-cham-1.md`): số nhà, số ngõ đứng sau phường, tổ, ấp còn lộ, và bộ dò bỏ qua đúng các đoạn ấy. Lượt 2 (`luot-cham-2.md`): «số N» giữa đoạn còn lộ,
+và tên đường là ngày bị mất khi sau nó có số trần. Cả hai là lỗi mức cao, dừng để sửa. Lượt này chạy tới phán quyết.

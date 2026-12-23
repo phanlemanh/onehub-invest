@@ -107,5 +107,6 @@
    "i": 4,
    "p": "Chưa có ca thử cho «Lý Thường Kiệt», dễ bị nhầm với kiệt trong ngõ. Đã thêm ca thử và phép đếm chữ bị mất trên mọi tin."
   }
- ]
+ ],
+ "scope_plain": "Bốn con số trên 218.463 tin có ô đường mà API trả ra: 10.643 tin bị bỏ số; 2.121 tin thành trống tên đường; 13 tin còn lộ số nhà hay số ngõ (trang tin 5); 21 tin có thể mất số của tên (trang tin 10). Ba lỗi trong hợp đồng ở trên chưa gặp ở tin thật nào đang có, nhưng tin mới có thể gặp. Hai lượt chấm trước dừng giữa chừng vì người soát tìm ra số nhà còn lộ và tên đường bị mất; lượt này chạy trọn. Ảnh màn hình chụp ở Mac mini, không phải M5 như lời đã duyệt."
 }
