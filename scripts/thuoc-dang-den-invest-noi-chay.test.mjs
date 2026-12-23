@@ -100,11 +100,11 @@ test("HT86-AC-5 không có nơi dựng DB: từng ca DB của thước bỏ qua 
 });
 
 test("HT86-AC-5 URL oneinvest bị từ chối trước kết nối đầu; đối chứng: DB thử thì có mở kết nối", () => {
-  const chung = chayTep(TEP_DB, { DATABASE_URL: "postgres://oneinvest:oneinvest@127.0.0.1:1/oneinvest" });
+  const chung = chayTep(TEP_DB, { DATABASE_URL: "postgres://127.0.0.1:1/oneinvest" });
   assert.equal(chung.ma, 2, chung.out);
   assert.match(chung.out, /từ chối — DB 'oneinvest' không phải DB thử/);
   assert.equal(chung.noi, 0);
-  const thu = chayTep(TEP_DB, { DATABASE_URL: "postgres://oneinvest:oneinvest@127.0.0.1:1/oneinvest_suite_x" });
+  const thu = chayTep(TEP_DB, { DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_suite_x" });
   assert.ok(thu.noi > 0, "bộ đếm kết nối không đếm được gì");
   assert.notEqual(thu.ma, 0);
 });
