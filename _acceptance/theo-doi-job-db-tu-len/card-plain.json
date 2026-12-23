@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Hai job nền trên máy thu đang không ai theo dõi: job tự bật lại DB sau khi máy khởi động, và job nạp sổ lượt chạy. Sau việc này, job nào hỏng thì anh nhận đúng một cảnh báo cho job ấy. Lần sau ai cài thêm job mà quên đưa vào danh sách thì phép kiểm tự động báo. Mã này khi gộp là chạy luôn; không dừng DB, không đụng dịch vụ nền. Lần mở lại này chỉ thêm một phần: sửa một ca kiểm của BT5 (AC-8).",
+  "feature_plain": "Job tự bật lại DB sau khi máy khởi động, hoặc job nạp sổ lượt chạy, hỏng thì anh nhận đúng một cảnh báo cho job ấy. Vòng chấm 1 không đạt: ngay sau khi máy khởi động lại, một lượt hỏng có thể bị đếm thành hai và mở cảnh báo nhầm. Đã sửa, có ca kiểm mới gồm 18 tình huống phủ đúng lỗi này; vòng 2 chạy đủ và mọi phép đo đều xanh.",
   "will_do": [
     {
       "id": "AC-1",

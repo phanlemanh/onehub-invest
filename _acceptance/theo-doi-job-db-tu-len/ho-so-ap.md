@@ -16,10 +16,10 @@ cp -p ~/dev/onehub-invest/state/canh-bao-day.json ~/dev/onehub-invest/state/canh
 
 ## 2. Số chạy thử
 
-- Test `HT82-AC-1` tới `HT82-AC-4`: 12 ca xanh. Sáu ô «phiên mới, lượt mới hỏng, số lượt trùng số cũ» đều mở đúng một issue; bản bỏ phần
+- Test `HT82-AC-1` tới `HT82-AC-4`: 13 ca xanh (vòng chấm 2, commit `95d0c2543`). Sáu ô «phiên mới, lượt mới hỏng, số lượt trùng số cũ» đều mở đúng một issue; bản bỏ phần
   nhận phiên mới im lặng ở bốn ô.
 - Nhãn trên máy thu lúc 07:00 ngày 23/12: 25 nhãn đang nạp, 20 ở bảng bật, 5 ở bảng chưa bật, 0 ngoài bảng. Trước hàng này là 2 ngoài bảng.
-- Khoá job sẽ mở ở lượt đầu: xem số của lượt chấm ở `evidence-report.md`. Job mới gặp lần đầu mà lượt gần nhất hỏng thì mở ngay (ngưỡng 1)
+- Lượt chạy khô trên máy thu trưa 23/12: đủ 20 trên 20 job có kết cục, mở 0, nhắc 0. Lúc áp số có thể khác nếu có job vừa hỏng: job mới gặp lần đầu mà lượt gần nhất hỏng thì mở ngay (ngưỡng 1)
   hoặc sau hai lượt đỏ (ngưỡng 2); đó là báo thật, không phải lỗi áp.
 
 ## 3. Lệnh áp
@@ -45,6 +45,9 @@ nguyên rồi `true`, `true`, và số ấy tăng 1 ở lượt sau. Số trên 
 
 Kiểm việc nhận phiên mới trên máy thật chỉ làm được ở lần khởi động lại kế tiếp: sau khi đăng nhập, `job.luotDay` nhỏ hơn số trước đó và
 `colima-tu-len` có kết cục của phiên mới.
+
+Sau khi áp, tránh chạy lại `cai.mjs cai` lúc đang có job hỏng dở: bộ đẩy đếm lại từ đầu nên một lượt hỏng cũ có thể bị tính thêm một lần và mở
+issue sớm. Gặp thì chờ job ấy chạy tốt lại, issue tự đóng.
 
 ## 5. Cách lùi
 

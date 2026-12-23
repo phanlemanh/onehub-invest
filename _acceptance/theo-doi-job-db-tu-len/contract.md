@@ -5,7 +5,7 @@ slug: theo-doi-job-db-tu-len
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-theo-doi-job-db-tu-len-design.md
