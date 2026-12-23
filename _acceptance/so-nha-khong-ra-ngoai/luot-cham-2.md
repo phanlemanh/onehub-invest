@@ -31,20 +31,23 @@ thì hàm để lọt và bộ dò im. Quét thêm dạng chỉ làm danh sách 
    thuần và E7. Bản của lượt 2 sai 16.692 ô; bản này sai 0. Bỏ 1.184 ô mỗi kiểu gõ: 1.072 ô số trần ở cuối tên (giữ theo phạm vi) và 112 ô ngày đứng sau lời
    tả («Bán nhà 45 30/4», AC-1 chỉ coi ngày là tên khi là trọn phần tên của đoạn).
 
-## Ba lượt soát độc lập ngoài vòng chấm
+## Bốn lượt soát độc lập ngoài vòng chấm
 
 | Lượt | Bản | Kết quả |
 |---|---|---|
 | Soát hàm | `a24d0ff3c` | 5 nhóm mức cao («chung cư số N», «Ng. 45», gõ không dấu, «35CL», số nhà trước khu phố hay ấp rồi mới tới tên đường), khoảng 40 dạng gõ khác. Đã sửa, 160 ô khoá vào test |
 | Soát phép đo | `a24d0ff3c` | 2 lỗ mức cao: E7 không thấy mất tên khi trước tên có số nhà; bộ dò mù cùng chỗ với hàm. Đã sửa |
 | Soát lại cả hai | `3969be2fb` | Không còn lỗi mức cao theo tin thật. 10 bản hàm hỏng vẫn qua được phép đo; sau khi thêm bất biến thì cả 13 bản hỏng của người soát đều đỏ |
+| Soát phần sửa sau `3969be2fb` | `25a48731a` | Không có lỗi mức cao. Danh sách tên quận mới thêm làm lộ số nhà ở phố trùng tên quận («30/4 Cầu Giấy», «A45 Cầu Giấy»), 0 tin thật. Đã bỏ danh sách ấy, chỉ giữ cho «đường <ngày> <thành phố>»; đầu ra trên 25.357 ô thật không đổi ô nào |
+
+Bộ dò cũng chặt hơn sau lượt này (thấy thêm mã nhà đứng đầu), nên đếm 13 tin API và 5 tin trang tin thay vì 12 và 4, trên cùng đầu ra. Tin thêm vào có dạng «G•• ( đường Số •B)».
 
 **Để lại, đã biết:** «45 tổ 5, Lê Lợi, Dĩ An» ra trống vì không phân được với «Tổ 28, Trung Mỹ Tây»; «Đường 84 Cao Lỗ» và 61 tin cùng dạng giữ số vì không phân
 được với «Đường 28 Bình Phú»; phép «khoá khác không đổi» của E4 so bản mới với chính bản mới, phần ấy dựa vào bộ test sẵn có ở E10.
 
 ## Tin còn sót, và vì sao chấp nhận
 
-Bộ dò đếm 12 tin ở API và 4 tin ở trang tin (bản kéo về 24/12; trần 30 mỗi mặt). Số thay đổi theo ngày, lượt chấm đo lại.
+Ở `25a48731a` bộ dò đếm 12 tin ở API và 4 tin ở trang tin (bản kéo về 24/12; trần 30 mỗi mặt). Số thay đổi theo ngày, lượt chấm đo lại.
 
 | Dạng còn lại | API | Trang tin | Vì sao |
 |---|---|---|---|

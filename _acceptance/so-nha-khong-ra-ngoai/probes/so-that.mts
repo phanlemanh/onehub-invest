@@ -92,6 +92,8 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
     }
     if (coSo(sach[0]) && !/^\d{1,3}[ -]*(?:cl|tml)$/.test(doan) && !/^(?:22\/12|30\/4|3\/2|19\/5) kdc /.test(doan) && !(SAU_SO.has(sach[1] ?? "") && soLaTen(sach)) && !NGAY.has(sach[0]) && !/^2 bà trưng/.test(doan)) ra.add("nha");
     if (sach[0] === "số" && coSo(sach[1])) ra.add("nha");
+    // «A45 Cầu Giấy», «A1-45 Đống Đa»: mã nhà đứng đầu trước một tên; mã đường đã biết và mã trước tên khu thì không.
+    if (/^[a-zđ]{1,2}(?:\d{2,}[a-zđ]?|\d+-\d+[a-zđ]?)$/.test(sach[0] ?? "") && !MA_DUONG.test(sach[0]) && !/^(?:đ|ta|dc|dn|dd)\d/.test(sach[0]) && /^\p{L}{2,} \p{L}/u.test(sach.slice(1).join(" ")) && !/^(?:khu|kdc|kđt|kcn|nối|mở|cư|phú|tòa|toà)(?!\p{L})/u.test(sach[1]) && !laHanhChinh(sach.slice(1).join(" "))) ra.add("nha");
     if (/^(lô|căn|block|nhà)$/.test(sach[0]) && /\d/.test(sach[1] ?? "") && !(SAU_SO.has(sach[2] ?? "") && soLaTen(sach.slice(1)))) ra.add("nha");
     if (sach[0] === "đường" && /^[1-9]\d{2,}[a-zđ]?$/.test(sach[1] ?? "") && !/^(?:khu|kdc)$/.test(sach[2] ?? "") && !/^đường 100 b[iì]nh th[oớ]i/.test(doan) && /^\p{L}{2,}$/u.test(sach[2] ?? "") && !SAU_SO.has(sach[2]) && !laHanhChinh(sach.slice(2).join(" "))) ra.add("ngo");
   }
@@ -115,7 +117,8 @@ const matPhuong = (vao: string, ra: string) => { const lay = (s: string) => (gon
 /** Phần tên mang số có ở đầu vào mà mất ở đầu ra. */
 function matTen(vao: string, ra: string): string[] {
   const r = gon(ra), mat = [...gon(vao).matchAll(HO)].map((m) => m[0]);
-  for (const d0 of tach(vao)) { const d = boDauO(d0); if (!laHanhChinh(d) && (NGUYEN_DOAN.some((x) => x.test(d)) || DIA_DANH_SO(d))) mat.push(d); }
+  // «LK12, đường Lê Lợi»: mã đứng ngay trước một đoạn mở đầu bằng «đường» là mã nhà, không phải tên.
+  for (const [i, d0] of tach(vao).entries()) { const d = boDauO(d0); if (/^[a-zđ]{1,4}\d+(?:-\d+)?$/u.test(d) && /^(?:đường|phố)(?!\p{L})/u.test(tach(vao)[i + 1] ?? "")) continue; if (!laHanhChinh(d) && (NGUYEN_DOAN.some((x) => x.test(d)) || DIA_DANH_SO(d))) mat.push(d); }
   return mat.filter((x) => !r.includes(x));
 }
 const BO = new Set("số nhà sn lô căn block địa chỉ đc ngõ ngo ngách ngach hẻm hem hẽm hèm hẻn hém hêm nghách kiệt kiet kiêt trong đường phố bis".split(" "));
@@ -149,6 +152,8 @@ function batBien(vao: string, ra: string): string | null {
     if (x.length <= 3 && (/^\d/.test(v1[k + 1] ?? "") || /^\d/.test(v1[k - 1] ?? "")) && !(k === v1.length - 1 && new RegExp(` ${x}$`, "u").test(gon(vao).trim()) && !/\d ?\p{L}+$/u.test(gon(vao).trim()))) continue;
     return "mất chữ";
   }
+  // «33A Nguyễn …» ra «A Nguyễn …»: chữ của số nhà còn sót.
+  if (/^[\s/,.;-]/.test(ra) || [...gon(vao).matchAll(/(?<![\p{L}\d])\d+([a-zđ])(?![\p{L}\d])/gu)].some((m) => new RegExp(`^(?:(?:ngõ|ngách|hẻm|kiệt|đường) )?${m[1]} `, "u").test(gon(ra)) && !new RegExp(`(?<![\\p{L}\\d])${m[1]}(?![\\p{L}\\d])`, "u").test(gon(vao)))) return "sót mẩu của số nhà";
   // Mã mất số («CMT8» ra «CMT», «ĐHT19» ra «ĐHT»): phần chữ còn đứng một mình mà đầu vào không có.
   const tuV = gon(vao).split(/[\s,()]+/), tuR = new Set(gon(ra).split(/[\s,()]+/));
   if (tuV.some((x) => { const m = /^(\p{L}{2,})\d+[a-zđ]?$/u.exec(x); return m && !loaiCua(m[1]) && !BO.has(m[1]) && !tuR.has(x) && tuR.has(m[1]) && !tuV.includes(m[1]); })) return "mất số của mã";
@@ -250,7 +255,7 @@ const doCu = do_("đối chứng phép cũ", hien, PHEP_CU, PHEP_CU), doKiet = d
 const doTrong = do_("đối chứng trống", hien, PHEP_CU, () => null), doSo = do_("đối chứng xoá số", hien, PHEP_CU, (v) => cuaApp(v)?.replace(/\d+/g, "").trim() || null);
 // Bộ sinh dùng chung với test thuần: bộ dò phải thấy TỪNG ô khi cấy, hàm phải làm sạch từng ô mà còn tên đường.
 const O_SINH = [...sinhO(true)];
-const CA_RIENG = ["Hẻm C7D Phạm Hùng", "Hẻm C7, Lê Lợi", "Hẻm KC32/90 Trần Xuân Soạn", "123 mặt tiền Lê Lợi", "Số 45 cũ Lê Lợi", "K664 Lê Lợi", "Chung cư 282 Lê Lợi", "Trần Phú (hoặc 584 Lê Lợi)", "Trần Phú (50 Lê Lợi)", "Garden Hills - 99 Lê Lợi", "Hẻm nhánh 141 Lê Lợi", "Hẻn 45 Lê Lợi", "Lô đất S6-1, Lê Lợi", "Căn hộ P5-0607, Lê Lợi"];
+const CA_RIENG = ["30/4 Cầu Giấy", "3/2 Đống Đa", "A45 Cầu Giấy", "B12 Hải Phòng", "A1-45 Đống Đa", "Quán 45 Cầu Giấy", "Homestay 45 Đống Đa", "Hẻm C7D Phạm Hùng", "Hẻm C7, Lê Lợi", "Hẻm KC32/90 Trần Xuân Soạn", "123 mặt tiền Lê Lợi", "Số 45 cũ Lê Lợi", "K664 Lê Lợi", "Chung cư 282 Lê Lợi", "Trần Phú (hoặc 584 Lê Lợi)", "Trần Phú (50 Lê Lợi)", "Garden Hills - 99 Lê Lợi", "Hẻm nhánh 141 Lê Lợi", "Hẻn 45 Lê Lợi", "Lô đất S6-1, Lê Lợi", "Căn hộ P5-0607, Lê Lợi"];
 const CAY = [...O_SINH.map((o) => o.vao), ...CA_RIENG];
 // Đầu ra của ô sinh xét bằng đáp án dựng sẵn (loiCuaO), không bằng bộ dò: «Hẻm 30/4» là đúng khi đầu vào là «hẻm 871 30/4».
 const cayMu = CAY.filter((x) => !doLo(x).size), cayLo = [...O_SINH.filter((o) => loiCuaO(o, cuaApi(o.vao))).map((o) => o.vao), ...CA_RIENG.filter((x) => { const y = cuaApi(x); return !y || doLo(y).size > 0; })];
