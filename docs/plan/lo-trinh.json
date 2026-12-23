@@ -6328,19 +6328,23 @@
       "phu": [
         "HT11"
       ],
-      "hang": "T2",
+      "hang": "T3",
       "vai": "Người vận hành",
-      "tieu_chi": 5,
+      "tieu_chi": 10,
       "dung_tren": [
-        "NK1"
+        "NK1",
+        "NK2"
       ],
-      "cau_giao": "Người vận hành chạy lệnh đo độ tươi thì không còn thấy S11 đỏ, và chữ lý do của S08 đúng hiện trạng",
-      "bat_khi": "check-freshness không còn dòng S11; registry S11 ở trạng thái tạm dừng; reason của S08 khớp lần thu gần nhất",
-      "vi_sao": "Audit 24/11 H10: S11 hoãn nhưng sổ để active, S08 còn chữ «Chưa thu».",
+      "cau_giao": "Người vận hành mở trang Thu thập và thấy thẻ S08 hiện lần thu gần nhất và số dòng nạp thật, thẻ S07 ghi «Tạm dừng»; lưới độ tươi thôi báo đỏ S07 đã ngừng thu theo lời Mạnh",
+      "bat_khi": "Trên trang Thu thập, thẻ S08 thôi báo «chưa khai bảng nạp», số lần thu, số dòng lần gần nhất và tổng dòng khớp câu đếm riêng trên DB máy thu; sổ nguồn S08 không còn chữ «Chưa thu»; check-freshness từ đỏ S07 sang không còn dòng S07, dòng của nguồn khác giữ nguyên; dữ liệu S07 đã thu còn nguyên",
+      "vi_sao": "Audit 24/11 H10: S11 hoãn nhưng sổ để active, S08 còn chữ «Chưa thu». Hai vế S11 đã xong từ NK1 (migration 122, đo 21/12); vế S08 còn lại, và S08 chưa khai bảng nạp nên thẻ của NK2 vàng dù đã có 9 lần thu. Vế S07 thêm 21/12: Mạnh chốt ngừng thu S07 04/12, nhắc lại 11/12, mà sổ còn để đang thu nên lưới độ tươi đỏ oan (436 giờ, SLO 48).",
       "vung": [
-        "db/migrations/126_*"
+        "db/migrations/179_*",
+        "db/migrations/lui/lui-179.sql",
+        "scripts/so-nguon-kho.test.mjs",
+        "scripts/so-nguon-s08.test.mjs"
       ],
-      "ghi_chu": "Dưới mục tiêu: một migration seed nhỏ, đứng trên cột NK1 nên không gộp."
+      "ghi_chu": "Giám sát đổi câu giao 21/12 (lối A), cấp số migration 179, hạng T3 vì chạm db/migrations. Áp sau khi NK2 đã gộp và kiểm sau áp xong."
     },
     {
       "dot": "sau-audit-2411",

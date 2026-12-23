@@ -5,7 +5,7 @@ slug: bam-tung-dong-bang-lon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 ---
@@ -43,4 +43,10 @@ lần chấm. Tệp mới xuất hiện mà chưa xét thì E4 đỏ. Bảng c�
 - So băm từng dòng dựa vào md5 của mỗi dòng, như bản cũ dựa vào md5 của cả bảng. Hai dòng khác nhau trùng md5 thì không phân biệt được.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: phép đo phạm vi E3 so với `main` ở thời điểm chạy, nên chạy lại sau lượt chấm hay sau khi gộp thì đỏ oan; đừng ghim lại E3. HT81 sửa.
+  - Ngoài-2: phép quét E4 chỉ nhận bí danh bảng dài một, hai chữ; bài kiểm viết cách khác có thể lọt. HT81 sửa.
+  - AC-4: phép quét E4 không thấy câu băm viết qua truy vấn con hay xuống dòng, và kho đang có một tệp như vậy (`noi-du-an-s06-quyet.itest.mjs`, chạy trên DB trống nên chưa vỡ). HT81 sửa.
+  - AC-4: bảng đem đo là danh sách gõ tay, còn thiếu bảng của `check-cloud-sync.mjs` và `dien-tich-suy-ra-db.sh`. Đo bù 22/12: bảng thật lớn nhất bị sót ở 11% trần; bảy view chưa đo. HT81 sửa.
 
