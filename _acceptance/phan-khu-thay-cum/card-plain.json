@@ -1,0 +1,99 @@
+{
+ "feature_plain": "Trang dự án, trang tin và API chỉ còn nói tên phân khu thật. Các tên S1, S2, R1, TMDV, Parking zone, nhà để xe và phân khu đã nghỉ thôi hiện ra ngoài. Số tên ở dòng «Phân khu»: Ocean Park 1 từ 25 còn 13, Ocean Park 2 từ 13 còn 12, Smart City từ 11 còn 8, Grand Park từ 24 còn 11 (bản rà ghi nền 23, đo lại hôm nay là 24).",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ in đúng danh sách tên phân khu trên bốn trang dự án: 13, 12, 8 và 11 tên. Dự án không còn tên nào thì ghi «Chưa có thông tin»."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ bỏ cụm, loại hàng, phân khu đã nghỉ và tên trùng y hệt. Cụm có tên riêng như Park Hill Premium vẫn hiện; hai tên khác nhau không bị gộp (theo Hỏi-4)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho trang Invest, API và sổ dự án dùng cùng một luật. Một bên lệch thì phép kiểm đỏ và gọi tên bên ấy."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ cho số phân khu trong sổ dự án bằng đúng số tên người xem thấy trên trang. Chỉ năm dự án đổi số."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ trả tên phân khu rỗng cho 33 toà nằm dưới TMDV, Parking zone, nhà để xe, Technopark và R1. Dự án của các toà ấy giữ nguyên."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ hiện tên phân khu trên trang tin khi bài chỉ nêu cụm: tin ghi «S1» ở Ocean Park 1 hiện The Sapphire (1.696 tin đang gắn thẳng cụm). Tin đã gắn tới toà không đổi dòng nào."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ ghi vào tài liệu cho đối tác rằng số phân khu không gồm cụm và loại hàng, kèm một mục trong nhật ký thay đổi."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG sửa danh bạ dự án: cụm vẫn nằm trong kho để đọc tin chỉ ghi «S1»."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Tên phân khu của 31 toà nằm trong cụm trên API: PB42 gán dự án cho toà treo sâu đang làm."
+  },
+  {
+   "id": "OOS-2",
+   "p": "The Beverly và hai phân khu Lumiere của Grand Park vẫn chưa đứng ở dòng «Phân khu»; việc ấy chờ DA8."
+  },
+  {
+   "id": "OOS-3",
+   "p": "So giá trên Ops theo phân khu và lời dặn cho model đọc tin là hai việc riêng của bản rà 23/12."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không gộp phân khu trùng trong danh bạ, không đổi cấu trúc dữ liệu ở máy thu hay cloud."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Đưa bản API mới lên chạy thật cần lời riêng của anh."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Loại tên (AC-1, AC-2): cả 85 mục dưới các dự án trong danh bạ đều có chỗ trong bảng phủ, mỗi mục một ô."
+  },
+  {
+   "i": 1,
+   "p": "Chỗ hiện ra ngoài: trang dự án, trang tin, số phân khu, tên phân khu của toà, tài liệu API."
+  },
+  {
+   "i": 2,
+   "p": "Loại dự án: bốn dự án có trang và có phân khu, một dự án có phân khu mà chưa có trang, 555 dự án có trang mà không phân khu."
+  },
+  {
+   "i": 3,
+   "p": "Ba nơi dùng luật: trang Invest, API, sổ dự án (AC-3)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Máy đã tự quyết giữ cả hai tên gần giống dù chưa đủ chứng cứ. Nay thành câu hỏi cho anh (Hỏi-4), nêu cả hai cặp tên."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo chỉ xem số trong sổ dự án, chưa xem số API trả ra. Đã thêm phép gọi API thật."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo bỏ sót tin đã gắn tới toà. Đã quét mọi tin, và ghi rõ các tin ấy giữ nguyên dòng đang hiện."
+  },
+  {
+   "i": 3,
+   "p": "Hợp đồng chỉ in số đếm nên anh không soi được từng tên. Đã in đủ 52 tên còn hiện và các tên thôi hiện."
+  },
+  {
+   "i": 4,
+   "p": "Hai chỗ ghi số mục khác nhau, 82 và 85. Đã thống nhất 85 và đo đủ 85."
+  }
+ ]
+}

@@ -10376,6 +10376,37 @@
       "ghi_chu": "Hạng T3: migration mới (số do GS cấp), DDL và quyền trên cloud, sync-cloud. Mỗi bước cloud, khoá Vercel, /sync-public cần lời riêng của Mạnh theo ap.md. Yêu cầu 3 của issue (đường ghi đề xuất) ngoài hàng này. Chưa nằm trong đợt msd-nam-vong: GS xếp khe chấm."
     },
     {
+      "ma": "DA83",
+      "slug": "phan-khu-thay-cum",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "DA83"
+      ],
+      "hang": "T2",
+      "vai": "Người xem Invest và khách API",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB42"
+      ],
+      "cau_giao": "Người xem Invest và khách API chỉ thấy tên phân khu thật của dự án: cụm (S1, S2, R1), nút đã nghỉ và loại hàng (TMDV, Parking zone) thôi đứng ở dòng «Phân khu» của trang dự án, trang tin, và ở subzoneCount, complexName của API",
+      "bat_khi": "Trên bản chép DB máy thu ở M5: dòng «Phân khu» của Ocean Park 1 từ 25 còn 13 tên, Ocean Park 2 từ 13 còn 12, Smart City từ 11 còn 8, Grand Park từ 24 còn 11; subzoneCount của sổ dự án bằng đúng số tên ấy; 0 tin hiện tên cụm ở dòng «Phân khu» lấy từ Danh bạ; test đối chiếu ba bản luật đỏ khi một bản lệch",
+      "vi_sao": "Hàng 2 mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md; Mạnh «Theo khuyến nghị» 23/12 14:06:28 giờ VN (ROADMAP §3 mục 81): trả ra ngoài chỉ có phân khu, cụm giữ bên trong để đọc tin. Đo 23/12: 1.696 tin gắn thẳng cụm, 32 toà nằm dưới nút loại hàng.",
+      "vung": [
+        "app/src/lib/phan-khu-tra-ra.ts",
+        "app/src/lib/projects-public.ts",
+        "app/src/lib/offers-public.ts",
+        "data-api/src/lib/phan-khu-tra-ra.ts",
+        "data-api/src/lib/du-an-gan-nhat.ts",
+        "data-api/src/routes/properties.ts",
+        "data-api/src/contract/project.ts",
+        "data-api/src/docs/tham-chieu.ts",
+        "pipeline/lib/phan-khu-tra-ra.mjs",
+        "pipeline/lam-tuoi-so-du-an.mjs"
+      ],
+      "ghi_chu": "Hạng T2: không migration, không DDL cloud, không sửa danh bạ. Hạng thành T3 nếu Cổng Phạm vi chọn lối sửa view 164. complexName của 31 toà dưới cụm là việc của PB42; viết mã sau khi PB42 vào main. GS cho DA83 tự thêm hàng 23/12."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
