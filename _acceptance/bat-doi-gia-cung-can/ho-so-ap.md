@@ -12,6 +12,7 @@
 | Mạnh cho phép **đích danh** việc tạm dừng lượt đẩy cloud trong buổi áp. Không có lời này thì không áp | Mạnh |
 | Khoá máy thu mang tên `ap-bat-doi-gia-cung-can` | giám sát |
 | PR đã gộp, checkout chính đã kéo `main`, `pipeline/` không sửa dở | phiên áp |
+| HT89 đã xong: thước của GT5 gom tin hai tầng chạy được trọn và xanh. Chưa xong thì không bật chặng nào | giám sát |
 | Bản chép chạy thử lấy trong 24 giờ trước buổi áp | phiên áp |
 | Bắt đầu từ 22:15 giờ VN, xong trước 23:50 | phiên áp |
 
@@ -182,6 +183,17 @@ sẽ khác bảng này. **Số mong đợi = số lúc chưa bật đo ngay trư
 
 Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × 0,2845. Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
 bài mới: không xét 2%, mà xét bằng `lich_su_lech=0` và lệnh `sau-ap.sh` ra «XANH».
+
+**Thước của GT5 gom tin hai tầng, chạy thử trên mã GT17 (24/12, M5):** `cong-tac.sh` không chạy được trọn. Chỗ cấy lỗi thứ hai của nó neo vào nguyên một dòng `import` mà PR 842 (GT6) đã đổi; `duong-noi.sh` gọi
+`cong-tac.sh` nên đỏ theo. Hỏng từ khi PR 842 vào `main`, không do GT17; giám sát xếp việc sửa vào HT89. Bằng chứng GT5 không ghim lại ở đây vì lưới trước khi gộp không đòi.
+
+| Phép của GT5 | Kết quả trên mã GT17 |
+|---|---|
+| công tắc vắng, công tắc tắt | 17.377 tin, 0 `offer_id` lệch, thành phần tin giống hệt |
+| cấy lỗi thứ nhất (đọc dòng công tắc cũ nhất) | bị bắt |
+| phân khu | 117 trên 117 tin tách đúng; chiều đỏ chưa chạy xong |
+| `ham-gom.sh` | xanh |
+| cấy lỗi thứ hai, công tắc bật trong `cong-tac.sh`, `duong-noi.sh`, `thuoc.sh`, `dang-bai.sh` | chưa có kết quả |
 
 **Lùi đã diễn tập trên cùng bản chép:**
 
