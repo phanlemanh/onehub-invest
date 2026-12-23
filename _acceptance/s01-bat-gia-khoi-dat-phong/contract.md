@@ -5,7 +5,7 @@ slug: s01-bat-gia-khoi-dat-phong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-21T17:16:31Z
 approved_by:
