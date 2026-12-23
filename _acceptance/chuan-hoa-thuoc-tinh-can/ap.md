@@ -7,7 +7,8 @@ mục 5 thì dừng và báo, không tự sửa cho khớp. Lời cần có: ch�
 từ sau lượt ghi thì lượt `--ghi` kế rút số đã bù của căn đó, dù số vẫn đúng. Lệnh chỉ chạy tay, không nằm trong lịch nào. Đo trên bản chép ở M5 ngày 23/12: đọc theo
 từng dự án bù 723 ô, đọc theo từng mã căn thì 790 ô; DA80 sửa cách đọc này kèm trần số ô mới. Lượt đối chiếu không cờ chỉ đọc, chạy lại lúc nào cũng được.
 
-**Sau khi DA79 nối dự án S10, chưa chạy `--ghi` cho S10 tới khi có lời Mạnh về shophouse.** Bảng quy đổi nhãn S10 vẫn xếp Shophouse, TMDV là mặt bằng (commercial)
+**Sau khi DA79 nối dự án S10, chưa chạy `--ghi` cho S10 tới khi đổi xong bảng quy đổi nhãn.** Mạnh chốt 23/12 lúc 14:06 (ROADMAP §3 mục 81):
+shophouse có đất riêng là nhà phố, shop chân toà vẫn là mặt bằng; đổi mã sau khi DA12 xong. Bảng quy đổi nhãn S10 vẫn xếp Shophouse, TMDV là mặt bằng (commercial)
 theo quyết định 18/11, và chữ ký của hàng này không chốt lại điều đó. Lượt áp của hàng này không ghi ô loại nhà nào.
 
 ## 1. Lệnh áp
