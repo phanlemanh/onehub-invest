@@ -1,0 +1,123 @@
+{
+  "feature_plain": "Bài S03 vào máy ban ngày được model đọc trong khoảng 15 phút, thay vì chờ tới nửa đêm.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ có công tắc bật, tắt, mặc định tắt. Gộp mã xong chưa gọi model lời nào ban ngày."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đọc bài mới trước khi dựng tin, để tin có nhãn ngay trong lượt nạp ấy."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ gộp bài trùng trước khi gọi model: mỗi nhóm bài trùng chỉ trả tiền một lần, cả ban ngày lẫn ban đêm."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ báo lỗi đúng mức: vài lời hỏng chỉ cảnh báo; hết tiền hay sai khoá thì báo cần người."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ có một lệnh in độ trễ và số tiền từng ngày, đỏ khi bài ban ngày quá 30 phút hoặc quá trần."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ giữ lượt đọc nửa đêm và các bước nạp chạy như cũ; lượt nửa đêm chỉ bớt gọi lại bài đã đọc."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-4",
+      "p": "Sẽ KHÔNG để model giữ chân việc dựng tin: đọc tối đa 4 phút, quá 5 phút thì cắt, phần dư đọc ở lượt sau."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ KHÔNG chi quá 10 USD mỗi ngày cho phần đọc ban ngày, và không vượt trần chung 20 USD. Chạm trần thì ngừng gọi, lượt nửa đêm đọc nốt, không mất bài."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ KHÔNG chạy chồng lên lượt nửa đêm hay lượt đọc bù."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không nạp thêm bài từ 22 giờ tới 7 giờ (xem Hỏi-4)."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không dựng chỗ chặn trần chung 20 USD: HT87 trần chung tiền model làm, và phải xong trước."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không rút ngắn bước dựng tin và bước đưa lên cloud. Vì vậy cả vòng còn khoảng 35–60 phút, chưa đạt đích 10 phút."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không đổi model, câu hướng dẫn và cách nhận bài trùng."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không đọc lại kho bài cũ, không làm cho nguồn khác."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Tám kiểu bài vào, gồm bài trùng, bài sửa chữ và bài của hôm qua (AC-3, gộp bài trùng)."
+    },
+    {
+      "i": 1,
+      "p": "Lượt đọc vừa sức, quá giờ, bị treo, hoặc không có bài (AC-1 và AC-4, công tắc và giới hạn giờ)."
+    },
+    {
+      "i": 2,
+      "p": "Tiền còn, chạm trần riêng, chạm trần chung, không xét được trần chung, đêm trước chi nhiều (AC-5, trần tiền)."
+    },
+    {
+      "i": 3,
+      "p": "Lượt đọc khác đang chạy hay không (AC-6, không chạy chồng)."
+    },
+    {
+      "i": 4,
+      "p": "Bảy kết cục của một lời gọi model (AC-7, báo lỗi đúng mức)."
+    },
+    {
+      "i": 5,
+      "p": "Công tắc chưa đặt, bật, tắt (AC-1, công tắc)."
+    },
+    {
+      "i": 6,
+      "p": "Lượt nạp 15 phút và lượt nửa đêm (AC-1 và AC-9, giữ nguyên cái đang chạy)."
+    },
+    {
+      "i": 7,
+      "p": "Bài vào ban ngày và ban đêm được đo riêng (AC-8, lệnh đo)."
+    },
+    {
+      "i": 8,
+      "p": "Ảnh có đủ lúc đọc hay không: đã đo, không có ca ảnh về muộn."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Việc đọc trước khi dựng tin làm mọi tin chậm thêm 1,5–3 phút, mà lúc đầu máy tự quyết. Nay thành câu Hỏi-2 cho anh, và độ dài lượt nạp được theo dõi."
+    },
+    {
+      "i": 1,
+      "p": "Trần 10 USD lúc đầu tính cả lượt nửa đêm, nên một đêm chi nhiều sẽ khoá cả ngày hôm sau. Đã sửa: 10 USD chỉ tính phần ban ngày, tổng do trần chung 20 USD giữ."
+    },
+    {
+      "i": 2,
+      "p": "Hai tài liệu phán đích 30 phút theo hai cách khác nhau. Đã thống nhất: phán trên bài vào ban ngày, bài ban đêm in riêng."
+    },
+    {
+      "i": 3,
+      "p": "Lo ngại model đọc khi ảnh chưa về đủ. Đã đo 44.101 ảnh của 7 ngày: không ảnh nào về sau bài, nên không cần sửa."
+    },
+    {
+      "i": 4,
+      "p": "Phép đo trần chung lúc đầu dùng chỗ chặn giả. Đã sửa: đo qua chỗ chặn thật của HT87 trần chung tiền model."
+    }
+  ]
+}

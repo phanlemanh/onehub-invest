@@ -1,0 +1,14 @@
+# 1. Ảnh có mặt lúc bộ thu đóng gói bài? (bài vào máy 16–22/12, giờ UTC của tên gói)
+2026-12-16 {"goi":1089,"bai":11353,"coAnh":6138,"anh":6138,"loi":13,"vang":0,"muon":0,"baiLoi":13}
+2026-12-17 {"goi":980,"bai":9658,"coAnh":5392,"anh":5392,"loi":8,"vang":0,"muon":0,"baiLoi":8}
+2026-12-18 {"goi":1151,"bai":11934,"coAnh":6722,"anh":6722,"loi":21,"vang":0,"muon":0,"baiLoi":21}
+2026-12-19 {"goi":1100,"bai":11542,"coAnh":6624,"anh":6624,"loi":10,"vang":0,"muon":0,"baiLoi":10}
+2026-12-20 {"goi":1109,"bai":11008,"coAnh":5671,"anh":5671,"loi":18,"vang":0,"muon":0,"baiLoi":18}
+2026-12-21 {"goi":1147,"bai":12180,"coAnh":6746,"anh":6746,"loi":13,"vang":0,"muon":0,"baiLoi":13}
+2026-12-22 {"goi":1116,"bai":11731,"coAnh":6808,"anh":6808,"loi":28,"vang":0,"muon":0,"baiLoi":28}
+# 2. Độ dài lượt nạp nhanh (cộng các bước có dòng thời gian)
+lượt đủ bước 101 · từ 2026-12-22T00:00:11Z tới 2026-12-23T10:30:08Z
+hiện nay: p50 495 s · p90 668 s · max 1587 s · quá 900 s: 3
++92 s (p50 mô phỏng): p50 587 s · p90 760 s · quá 900 s: 5/101
++192 s (p90 mô phỏng): p50 687 s · p90 860 s · quá 900 s: 7/101
++300 s (chốt cứng): p50 795 s · p90 968 s · quá 900 s: 14/101

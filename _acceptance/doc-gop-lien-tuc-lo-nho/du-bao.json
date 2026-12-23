@@ -1,0 +1,30 @@
+{
+  "ngay_tinh": "2026-12-02",
+  "hang": {
+    "ma": "TT2",
+    "gio_may": [
+      0.7,
+      5.78
+    ],
+    "phan_tram": 2.45
+  },
+  "moc": {
+    "ten": "MSV2 — tin lên màn nhanh 07/12",
+    "bat_dau": "2026-12-04",
+    "hoan_tat": "2026-12-05",
+    "gio_may": [
+      9.16,
+      36.6
+    ],
+    "gio_cho": 5.72,
+    "gio_cho_do": true,
+    "muc_tieu": "2026-12-07",
+    "hang": [
+      "TT1",
+      "TT2",
+      "TT3",
+      "HT10",
+      "PL38"
+    ]
+  }
+}

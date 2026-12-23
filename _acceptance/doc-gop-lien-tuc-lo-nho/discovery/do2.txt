@@ -1,0 +1,13 @@
+cot_stg
+post_id:text snapshot_id:text group_name:text author_hash:text posted_at:timestamp with time zone text:text captured_at:timestamp with time zone sender_name:text sender_id:text conversation_id:text media:jsonb agent_id:text media_files:jsonb
+cot_snap
+snapshot_id:text city:text source:text collected_at:timestamp with time zone manifest:jsonb
+tho_ngay_va_chu_khac_nhau (7 ngay tron: bai | chu khac nhau | nhan da doc)
+2026-11-25|11175|5333
+2026-11-26|11435|5223
+2026-11-27|10918|4873
+2026-11-28|10082|4183
+2026-11-29|9404|4040
+2026-11-30|9581|4205
+2026-12-01|9950|4632
+2026-12-02|10261|4458

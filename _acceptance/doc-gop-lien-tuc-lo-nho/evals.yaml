@@ -1,0 +1,57 @@
+schema_version: 1
+slug: doc-gop-lien-tuc-lo-nho
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E1
+    paths: ["scripts/zalo-import-daily.sh", "pipeline/doc-gop-lien-tuc.sh", "pipeline/doc-gop-cong-tac.mjs", "agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts"]
+    expected: "Chép tệp bọc thật vào cây tạm, node giả ghi thứ tự lời gọi; DB của riêng lượt cho công tắc. Không dòng công tắc và dòng mới nhất tắt: có dòng «tắt», 0 lời model giả, môi trường không có khoá API vẫn thoát 0, dãy bước còn lại cùng mã thoát bằng đúng dãy của bản trước hàng này. Bật: có lời gọi. Bật rồi tắt: lại 0. Lệnh công tắc thiếu lý do thoát 2, số dòng ops_audit không đổi. Lượt 00:00 không có bước này trong dãy. Chiều đỏ trên bản sao: bản coi vắng dòng là bật thì đỏ «phải tắt khi không có dòng công tắc»."
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E2
+    paths: ["scripts/zalo-import-daily.sh", "pipeline/doc-gop-lien-tuc.sh", "agent/src/enrich/doc-gop-s03/**", "pipeline/lib/bai-anh-thanh-tin.mjs", "pipeline/lib/du-an-tren-tin-s03.mjs"]
+    expected: "Dãy bước của tệp bọc thật: nạp, đọc, transform-zalo; bước đọc giả ngủ 2 giây thì giờ bắt đầu của transform-zalo sau giờ kết thúc bước đọc. Bước đọc giả thoát 1, 4, 5 và bị cắt: transform-zalo và bốn bước sau vẫn chạy. Trên DB của riêng lượt: bài chỉ có ảnh và bài có tên dự án được chayLienTuc ghi nhãn bằng model giả, rồi hàm dựng tin bài ảnh và hàm đọc đầu vào gắn dự án của transform trả ra đúng hai bài ấy; trước khi đọc thì không trả. Chiều đỏ trên bản sao: dời dòng gọi xuống sau transform-zalo thì đỏ «đọc phải xong trước transform-zalo»."
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E3
+    paths: ["agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts", "pipeline/lib/eval-labels.mjs", "pipeline/lib/test-posts.mjs"]
+    expected: "DB của riêng lượt, model giả đếm lời theo bài. Tập bài có đủ tám ca của AC-3, mỗi ca một nhóm có tên. Lô ngày lần một, thêm bài mới và nhập nhóm, lô ngày lần hai, rồi chayHangNgay cho cùng ngày bài: mỗi nhóm đúng 1 lời; nhóm sửa chữ đúng 2 lời (một trước, một sau khi sửa); bài thử và sự kiện 0 lời. Chiều đỏ trên bản sao: trả lượt đêm về luật cũ thì đỏ, gọi tên nhóm «mã nhỏ hơn tới sau»; bỏ khoá băm chữ thì đỏ, gọi tên nhóm «cùng băm»."
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E4
+    paths: ["agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts", "pipeline/doc-gop-lien-tuc.sh"]
+    expected: "Mốc giờ rút theo tỉ lệ bằng biến môi trường của vỏ, và ghim riêng mặc định 240, 300, 4 đọc từ vỏ thật. 60 bài, sức một lô 20: 0 lời phát sau mốc, đang bay lớn nhất 4, thứ tự phát theo giờ vào máy; ba lô đọc đủ 60 bài, không bài nào hai lần. Một lời giả treo mãi: vỏ kết thúc trong chốt cứng cộng 10 giây, không còn tiến trình con, các nhãn ghi trước còn đủ. Chiều đỏ trên bản sao: bỏ chốt cứng thì đỏ «bước phải kết thúc trong chốt cứng»."
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E5
+    paths: ["agent/src/runtime/tran-chung.ts", "agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts", "pipeline/doc-gop-lien-tuc.sh"]
+    expected: "Bước ban ngày đã chi 9,95 USD, mỗi lời 0,01 USD, 20 bài, 4 lời cùng lúc: tiền bước ban ngày không quá 10 USD, một dòng JOB WARN nêu trần riêng và số bài còn lại đúng, mã 0; lượt đêm của ngày chi sau đọc đúng các bài còn lại. Lượt đêm đã chi 14 USD, bước ban ngày chưa chi: vẫn đọc. Trần chung đo bằng lớp thật và bảng tiền thật của HT87 trên DB của riêng lượt, máy chủ model giả ở địa chỉ nội bộ: ghi chi tiêu qua đường ghi thật tới sát 20 USD thì máy chủ giả nhận 0 yêu cầu, JOB WARN nêu trần chung, mã 0; còn trần thì có yêu cầu và tiền của lời ấy có trong bảng tiền của HT87; gỡ bảng tiền thì 0 yêu cầu, JOB FAIL, mã 7. Chiều đỏ trên bản sao: gọi thẳng nhà cung cấp không qua lớp trần thì đỏ «phải qua trần chung»; cộng tiền lượt đêm vào trần riêng thì đỏ «đêm chi nhiều không khoá ban ngày»."
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E6
+    paths: ["agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts", "pipeline/doc-gop-lien-tuc.sh"]
+    expected: "Một kết nối khác giữ khoá đọc gộp: vỏ thật thoát 0, 0 lời, không có chuỗi JOB FAIL ở cả hai luồng ra; nhả khoá rồi chạy lại thì đọc đủ. Cùng lúc khoá bận, hang-ngay và bu thoát 6 kèm dòng JOB FAIL cũ. Chiều đỏ trên bản sao: để mã 6 đi thẳng ra tệp bọc thì đỏ «khoá bận không phải hỏng»."
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E7
+    paths: ["agent/src/enrich/doc-gop-s03/**", "agent/scripts/doc-gop-s03.ts", "pipeline/doc-gop-lien-tuc.sh", "scripts/zalo-import-daily.sh", "scripts/lib/canh-bao/**"]
+    expected: "Bảy ca của AC-7 chạy qua vỏ thật với model giả, nhật ký của lượt đưa vào bộ xét của cảnh báo job: hai ca đầu mã 0, có JOB WARN kèm số, không cảnh báo; ca ba mã 1 và được xếp chỉ-lỗi-model; ca hết tiền mã 4, khoá sai mã 1, thiếu khoá mã 5, không xét được trần mã 7, có JOB FAIL gọi tên và không được xếp chỉ-lỗi-model. Bài JSON hỏng: lô ngày kế 0 lời, lượt đêm đúng 1 lời. Chiều đỏ trên bản sao: bỏ bước mới khỏi danh sách bước model thì đỏ «lỗi model bị tính là hỏng chuỗi nạp» ở ca ba."
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E8
+    paths: ["pipeline/doc-gop-do-tre.mjs"]
+    expected: "DB của riêng lượt với bài và nhãn dựng sẵn của bốn ngày: p50, p90 cả ngày, 07–22h, 22–07h, số đã đọc và chưa đọc, số lời, USD ban ngày và ban đêm bằng đúng số tính tay trong phép đo; p90 07–22h đúng 30 phút là xanh, 30,1 phút là đỏ và mã 1; ngày có p90 07–22h đạt mà p90 cả ngày 64 phút là xanh, số 64 vẫn được in; bước ban ngày chi 10,01 USD là đỏ, lượt đêm chi 14 USD là không đỏ; ngày dở không phán. Đầu ra chữ và --json không chứa mã bài, chữ bài, tên nhóm, tên người của dữ liệu dựng. Giao dịch là READ ONLY. Chiều đỏ trên bản sao: phán bằng p90 cả ngày thì đỏ «bài đêm không được phán» ở ngày có nhiều bài đêm."
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/doc-gop-lien-tuc-lo-nho/rang/chay.sh E9
+    paths: ["scripts/zalo-import-daily.sh", "scripts/lib/canh-bao/**", "scripts/s03-nap-nhanh.test.mjs", "scripts/zalo-import-chia-tran-zcode.test.mjs", "scripts/enrich-buoc-job.test.mjs", "scripts/phuong-tu-du-an-chuoi.test.mjs", "scripts/zalo-import-job-lan.test.mjs", "scripts/job-step-thoi-luong.test.mjs"]
+    expected: "Bộ test của chuỗi nạp S03, chia trần, enrich trong chuỗi, phường từ dự án, thời lượng bước và cảnh báo job thoát 0 với CI=true, không ca nào bỏ qua ngoài danh sách bỏ qua của kho. So với commit gốc: trong các test cũ này chỉ đổi danh sách bước của lượt nhanh và phần dựng cây tạm cần tệp vỏ mới; đổi khác thì đỏ, gọi tên tệp. Suite của kho (agent, app, pipeline) chạy theo feature_loop.suite_keys."
