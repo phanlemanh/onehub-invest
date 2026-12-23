@@ -417,13 +417,13 @@ ca("HT86-AC-1 chiều đỏ: câu đo ở main cũ lệch đúng một trong sá
 });
 
 /** «Đăng → hiện» của từng tin HT86 theo câu đo, phút làm tròn 3 số. Thêm mã tin vào ba phần chiếu của 460 và thay câu tổng kết cuối bằng câu liệt kê tin. */
-async function phutTungTin(goc = readFileSync(SQL_PATH, "utf8")) {
+async function phutTungTin(goc = readFileSync(SQL_PATH, "utf8"), chay = chayChiDoc) {
   const sql = ["SELECT u.nguon, u.hien_duoc, c.dang", "SELECT u.nguon, u.hien_duoc, p.dang", "SELECT m.nguon, m.hien_duoc, m.dang"]
     .reduce((s, a) => thayMot(s, a, a.replace(/^SELECT (\w)\./, "SELECT $1.offer_id, $1.")), goc);
   const i = sql.lastIndexOf("\nSELECT nguon, to_char(ngay");
   assert.ok(i > 0, "không tìm được câu tổng kết của 460");
   const { params } = cauDo({ ngays: [D0], luot: LUOT, hangSo: HANG_SO });
-  const r = await chayChiDoc(c, `${sql.slice(0, i)}
+  const r = await chay(c, `${sql.slice(0, i)}
 SELECT offer_id, round((extract(epoch FROM hien - dang) / 60)::numeric, 3)::float8 AS phut FROM t WHERE hien_duoc AND offer_id LIKE 'offer_tt1_ht86_%'`, params);
   return Object.fromEntries(r.rows.map((x) => [x.offer_id.replace("offer_tt1_ht86_", ""), x.phut]));
 }
@@ -454,17 +454,20 @@ for (const [ten, doi, mong] of DOT_BIEN_MOC) {
   });
 }
 
-/** Đổi luật của dải ở tin «co_dai» lần lượt qua mọi luật bên ghi khai; trả tên luật mà câu đo không lấy làm mốc dải. */
+/** Đổi luật của dải ở tin «co_dai» lần lượt qua mọi luật bên ghi khai; trả tên luật mà câu đo không lấy làm mốc dải.
+ *  Bảng dữ kiện chỉ cho thêm, nên đổi trong một giao dịch tắt trigger rồi lùi trọn. */
 async function luatBiSot(sql) {
   const sot = [];
   const doi = (rule) => c.query("UPDATE field_assertions SET rule_id = $1 WHERE subject_key = 'S03:tt1-p-ht86-co_dai' AND field = 'living_area'", [rule]);
+  await c.query("BEGIN");
   try {
+    await c.query("SET LOCAL session_replication_role = replica");
     for (const rule of TAT_CA_RULE) {
       assert.equal((await doi(rule)).rowCount, 1);
-      if ((await phutTungTin(sql)).co_dai !== DAP_AN_HT86.co_dai) sot.push(rule);
+      if ((await phutTungTin(sql, (cl, cau, ts) => cl.query(cau, ts))).co_dai !== DAP_AN_HT86.co_dai) sot.push(rule);
     }
   } finally {
-    await doi(RULE.toa);
+    await c.query("ROLLBACK");
   }
   return sot;
 }

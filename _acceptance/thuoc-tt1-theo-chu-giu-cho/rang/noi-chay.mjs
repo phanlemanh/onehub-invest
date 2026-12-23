@@ -4,7 +4,7 @@
 //   (b) GitHub: service và bước test của job `scripts` trong .github/workflows/ci-test.yml; CI, GITHUB_ACTIONS=true, không DATABASE_URL.
 // Không phải lượt GitHub thật: nhật ký lượt CI của PR đọc riêng trước khi gộp (Notes của hợp đồng).
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -82,11 +82,9 @@ const B = { GITHUB_ACTIONS: "true", TT1_GITHUB_CONG: u.port };
 
 // bản main cũ: cây tạm mang tệp cũ, phần còn lại trỏ về kho
 const cu = path.join(tam, "cu");
-mkdirSync(path.join(cu, "scripts"), { recursive: true });
+cpSync(path.join(ROOT, "scripts"), path.join(cu, "scripts"), { recursive: true });
 const git = (tep) => execFileSync("git", ["-C", ROOT, "show", `${SHA_CU}:${tep}`], { encoding: "utf8" });
 for (const t of [TEP, "scripts/thuoc-dang-den-invest.mjs"]) writeFileSync(path.join(cu, t), git(t));
-cpSync(path.join(ROOT, "scripts/lib"), path.join(cu, "scripts/lib"), { recursive: true });
-cpSync(path.join(ROOT, "scripts/ci-bo-qua.json"), path.join(cu, "scripts/ci-bo-qua.json"));
 for (const t of ["pipeline", "app"]) symlinkSync(path.join(ROOT, t), path.join(cu, t));
 
 // chiều đỏ của bộ lọc: cây tạm khai thêm một ca của thước vào scripts/ci-bo-qua.json (không cần DB, chỉ xem tên)
