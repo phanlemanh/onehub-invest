@@ -12,7 +12,7 @@ WITH lan AS MATERIALIZED (
 ), bd AS MATERIALIZED (SELECT value, bool_or(object_key LIKE 'unt\_%') AS can FROM registry_aliases WHERE source = 'S16' AND kind = 'ma_nguon' AND retired_at IS NULL GROUP BY value),
 hien AS (SELECT DISTINCT split_part(value, '/', 1) AS du_an FROM bd WHERE NOT can),
 mh AS MATERIALIZED (SELECT du_an || '/' || ma_can AS k FROM v_s16_can WHERE mo_ho)
-SELECT '1 ô ' || right(m.du_an, 14) AS muc, count(*) FILTER (WHERE m.lan = 1) AS hom_nay, count(*) AS theo_ma
+SELECT '1 ô ' || regexp_replace(m.du_an, '^[a-z0-9]+-', '', 'i') AS muc, count(*) FILTER (WHERE m.lan = 1) AS hom_nay, count(*) AS theo_ma
   FROM moi m JOIN hien h USING (du_an) LEFT JOIN bd b ON b.value = m.du_an || '/' || m.ma AND b.can LEFT JOIN mh ON mh.k = m.du_an || '/' || m.ma
  WHERE m.toa = 1 AND b.value IS NULL AND mh.k IS NULL GROUP BY m.du_an ORDER BY 1;
 -- 2. S08 ở dự án đã nối: mã từng thấy, mã còn ở lần thu mới nhất của dự án, mã đã rời.

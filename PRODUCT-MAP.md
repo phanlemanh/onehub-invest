@@ -65,7 +65,7 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-- Ô «Chưa vào danh bạ» và hai lệnh ghi thuộc tính căn đọc lần thu mới nhất của từng mã căn; căn rời bảng hàng không mất số, mỗi lượt ghi có trần (`thuoc-tinh-can-theo-tung-ma`)
+- Ô «Chưa vào danh bạ» và hai lệnh ghi thuộc tính căn đọc lần thu mới nhất của từng mã căn; căn rời bảng hàng không mất số, lượt ghi bất ngờ bị chặn (`thuoc-tinh-can-theo-tung-ma`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

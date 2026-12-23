@@ -11,7 +11,7 @@ evals:
     long_running: 30
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu.sh
     paths: [app/src/lib/ops/thuoc-tinh-can.ts, _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu*, _acceptance/thuoc-tinh-can-theo-tung-ma/probes/dem-doc-lap.sql]
-    expected: "Bản chép DB máy thu, áp 181. Trước khi ghi gì: gọi lớp đọc thật cho từng dự án có bí danh S16, số «Chưa vào danh bạ» bằng dem-doc-lap.sql, số in cạnh mốc 821 · 1.262 · 0 · 0 · 0; ít nhất một dự án khác 0. Bốn số khác của ô phủ và băm mọi dòng của lưới bằng bản lớp đọc ở commit gốc. Chiều đỏ trên cùng bản chép: lớp đọc ở commit gốc ra 4 và 470 thì phép so đỏ nêu dự án."
+    expected: "Bản chép DB máy thu, áp 181. Trước khi ghi gì: gọi lớp đọc thật cho từng dự án có bí danh S16, số «Chưa vào danh bạ» bằng dem-doc-lap.sql, số in cạnh mốc 821 · 1.262 · 0 · 0 · 0; ít nhất một dự án khác 0. Các số khác của ô phủ và băm mọi dòng của lưới bằng bản lớp đọc ở commit gốc của nhánh, là bản đã có DA81. Chiều đỏ trên cùng bản chép: lớp đọc ở commit gốc ra 4 và 470 thì phép so đỏ nêu dự án."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -21,7 +21,7 @@ evals:
     long_running: 30
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu.sh
     paths: [app/src/lib/ops/thuoc-tinh-can.ts, _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu*]
-    expected: "Cùng lượt với E1: dự án nhiều toà nhất, câu cũ và câu mới xen kẽ năm lượt sau một lượt làm nóng; in năm số giây mỗi câu, trung vị câu mới trong trần của AC-2. Chiều đỏ: phép so nhận dãy số giả vượt trần thì đỏ nêu hai trung vị."
+    expected: "Cùng lượt với E1: hai dự án của AC-2, câu cũ và câu mới xen kẽ năm lượt sau một lượt làm nóng; in năm số giây mỗi câu, trung vị câu mới trong trần của AC-2. Chiều đỏ: phép so nhận dãy số giả: chậm hơn 0,50 giây thì đạt, 0,51 giây thì đỏ nêu hai trung vị; không đỏ khi câu mới nhanh hơn."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -30,7 +30,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-3
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs, pipeline/tests/thuoc-tinh-can-s16.itest.mjs, pipeline/tests/thuoc-tinh-can-s16-rut.itest.mjs]
-    expected: "DB cấy bốn lần thu S16: căn chỉ ở lần 1, căn ở lần 1 và 3 đổi diện tích, căn rời ở lần 2 rồi quay lại ở 3, căn chỉ ở lần thu không giờ, căn hai toà ở lần cũ mà một toà ở lần mới và ngược lại. Sau --ghi: giá trị và observed_at từng căn theo lần mới nhất của nó (kết quả viết tay); căn chỉ ở lần 1 giữ nguyên id dòng khi chạy sau lần 3; mã không giờ không có dòng và được đếm; chạy lần hai thêm 0 rút 0; --snapshot lần 1 chỉ thấy mã của lần 1. Các ca DA40, DA48, DA81 sẵn có xanh. Chiều đỏ: bản sao lệnh rút theo một mốc chung thì căn chỉ ở lần 1 mất số và ca đỏ nêu «rút căn không có lần thu mới hơn»."
+    expected: "DB cấy bốn lần thu S16: căn chỉ ở lần 1, căn ở lần 1 và 3 đổi diện tích, căn rời ở lần 2 rồi quay lại ở 3, căn chỉ ở lần thu không giờ, căn có hướng ở lần 1 mà lần 3 bỏ trống, căn mang hai mã có hai giờ thu, căn hai toà ở lần cũ mà một toà ở lần mới và ngược lại. Sau --ghi: giá trị và observed_at từng căn theo lần mới nhất của nó (kết quả viết tay); căn chỉ ở lần 1 giữ nguyên id dòng khi chạy sau lần 3; mã không giờ không có dòng và được đếm; ô bỏ trống có dòng rút nguon-bo-trong; căn hai mã theo giờ mới hơn; chạy lần hai: đếm trong DB, 0 dòng mới, 0 dòng rút; --snapshot trỏ lần không giờ kèm --ghi thoát 2; --snapshot lần 1 chỉ thấy mã của lần 1. Các ca DA40, DA48, DA81 sẵn có xanh. Chiều đỏ: bản sao lệnh rút theo một mốc chung thì căn chỉ ở lần 1 mất số và ca đỏ nêu «rút căn không có lần thu mới hơn»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -48,7 +48,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-5
     paths: [pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs, pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs]
-    expected: "S08 ba lần thu, S10 hai loại khối thu ở hai lần khác nhau: căn rời bảng hàng còn sống cùng id dòng, đếm riêng theo ngày thấy lần cuối; căn nguồn sửa số thì dòng cũ rút với gia-tri-nguon-doi, dòng mới mang giờ thu mới; ca ô thành trống theo AC-5; mã trùng khác số trong cùng lần thu vẫn bỏ, khác số giữa hai lần thu thì không bị coi là trùng; loại khối không có ở lần thu sau vẫn còn số; đầu ra và --json không có mã căn, tên lần thu, tên nguồn đã cấy. Các ca DA77 sẵn có xanh. Chiều đỏ: hai bản sao lệnh, một bản đọc theo dự án thì ca đỏ «rút căn đã rời bảng hàng», một bản gộp chéo lần thu thì ca đỏ «số nguồn sửa bị coi là mã trùng»."
+    expected: "S08 ba lần thu, S10 hai loại khối thu ở hai lần khác nhau: căn rời bảng hàng còn sống cùng id dòng, số căn và số ô đếm riêng theo ngày thấy lần cuối; S10: loại khối không có ở lần thu sau của dự án không bị đếm là rời; mã đổi dấu chấm thành gạch giữa hai lần thu kèm sửa đất thì ra số mới, không ra mã trùng; mã chuyển sang mã dự án nguồn khác cùng dự án S16 cũng vậy; căn nguồn sửa số thì dòng cũ rút với gia-tri-nguon-doi, dòng mới mang giờ thu mới; ô thành trống có dòng rút nguon-bo-trong; bốn nguyên nhân còn lại mỗi nguyên nhân một ca, in đúng tên; mã trùng khác số trong cùng lần thu vẫn bỏ, khác số giữa hai lần thu thì không bị coi là trùng; loại khối không có ở lần thu sau vẫn còn số; đầu ra và --json không có mã căn, tên lần thu, tên nguồn đã cấy. Các ca DA77 sẵn có xanh. Chiều đỏ: ba bản sao lệnh: bản đọc theo dự án đỏ «rút căn đã rời bảng hàng», bản gộp chéo lần thu đỏ «số nguồn sửa bị coi là mã trùng», bản chọn lần thu theo mã thô đỏ ở ca đổi dấu phân cách."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -57,7 +57,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-6
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs]
-    expected: "Gọi lệnh thật bằng tiến trình con, cho cả hai lệnh × thêm và rút × bằng trần, trần cộng một: bằng trần thì ghi, vượt một thì thoát 3, băm field_assertions kể cả dòng đã rút không đổi, đầu ra có số cần và tên cờ; khai cờ đủ thì ghi đúng số đã in; cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối; không cờ thì trần mặc định bằng hằng của hợp đồng. Chiều đỏ: bản sao lệnh bỏ bước so trần thì ca vượt trần ghi được và đỏ."
+    expected: "Gọi lệnh thật bằng tiến trình con, cho cả hai lệnh. Không khai: 100 ô mới thì ghi, 101 thì thoát 3; ô đổi cộng ô mất 100 thì ghi, 101 thì thoát 3 (rút vì mơ hồ toà tính là ô mất); 200 căn S16 thu lại y nguyên thì ghi và in «xác nhận lại»; 101 ô S16 thành trống thì bị chặn. Có khai --du-kien-moi, --du-kien-doi, --du-kien-mat: khớp trong biên thì ghi đúng số đã in; ngoài biên một ô, cả thiếu lẫn thừa, thì thoát 3; khai ô mới mà có 101 ô mất không khai thì vẫn thoát 3. Mọi ca thoát 3: băm field_assertions kể cả dòng đã rút không đổi, đầu ra có số từng loại và tên cờ. Cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối. Chiều đỏ: ba bản sao lệnh: bản bỏ bước so mức thì ca vượt mức ghi được và đỏ; bản đếm theo dòng thì ca thu lại y nguyên đỏ; bản chỉ so chiều thừa thì ca thiếu ô đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -66,7 +66,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-7
     paths: [pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs]
-    expected: "Dự án S10 cấy đã nối, nhóm loại nhà đạt ngưỡng: ô loại nhà nhãn Shophouse, TMDV ở nhà thấp tầng không có dòng, đếm đúng «giữ, chờ DA12»; đất, sàn của chính căn ấy có dòng; Liền kề ra house; Shophouse ở khối cao tầng ra commercial. Chiều đỏ: bản sao lệnh bỏ bước giữ thì ca đỏ nêu số ô."
+    expected: "Dự án S10 cấy đã nối, nhóm loại nhà đạt ngưỡng: ô loại nhà nhãn Shophouse, TMDV ở nhà thấp tầng không có dòng, đếm đúng «giữ, chờ DA12»; đất, sàn của chính căn ấy có dòng; Liền kề ra house; mẫu và số khớp của nhóm so bằng số khi chưa có bước giữ; Shophouse ở khối cao tầng ra commercial. Chiều đỏ: bản sao lệnh bỏ bước giữ thì ca đỏ nêu số ô."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -76,14 +76,14 @@ evals:
     long_running: 30
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu*, _acceptance/thuoc-tinh-can-theo-tung-ma/ap.md]
-    expected: "Cùng lượt với E1, sau phần đọc: ghi bằng lệnh DA77 ở commit gốc, rồi lệnh DA81, đúng thứ tự trên máy thu. Lệnh S16 bản mới: thêm 0, rút 0. Lệnh bù bản mới: số thêm in cạnh mốc của AC-8, rút 0; lần hai 0, 0. Băm bốn bảng của bản chiếu lên cloud và v_s16_gia_cdt trùng trước và sau lệnh bù. Cách lùi rút nguyên từ ap.md đưa v_unit_thuoc_tinh về đúng băm trước khi ghi. Chiều đỏ trên cùng bản chép: chạy lệnh bù ở commit gốc sau lượt ghi mới thì có dòng rút khong-con-can-cu và đỏ nêu số."
+    expected: "Cùng lượt với E1, sau phần đọc: in ngày lần thu mới nhất của từng nguồn; đếm dòng ttc- và dòng S16 của lần thu mới nhất, bằng 0 thì ghi bằng lệnh DA77 ở commit áp DA77 rồi lệnh DA81, đúng thứ tự trên máy thu; đã có thì bỏ qua bước ghi ấy, không ghi lần hai. Lệnh S16 bản mới: 0 ô mới, 0 ô đổi, 0 ô mất; in số mã S16 lần thu mới nhất trên tổng (mốc 5.369 trên 101.167) và «giữ trống», «giữ giá trị cũ» cạnh mốc 2.258 và 3.845. Lệnh bù bản mới: số ô mới bằng SQL độc lập, in cạnh mốc 67; số căn rời, số ô giữ vì đã rời bằng SQL độc lập; rút khong-con-can-cu 0, mọi dòng rút khác có lý do ở bảng của thiết kế; lần hai 0 dòng mới, 0 dòng rút đếm trong DB. Nhóm lệch của doiChieuDanhMuc trước và sau, tăng không quá 30. Băm bốn bảng của bản chiếu lên cloud và v_s16_gia_cdt trùng trước và sau lệnh bù. Cách lùi rút nguyên từ ap.md đưa v_unit_thuoc_tinh về đúng băm trước khi ghi. Chiều đỏ trên cùng bản chép: chạy lệnh bù ở commit gốc sau lượt ghi mới thì có dòng rút khong-con-can-cu và đỏ nêu số."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
     executor: script
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/tai-lieu.sh
     paths: [_acceptance/thuoc-tinh-can-theo-tung-ma/ap.md, docs/architecture/quy-uoc-thuoc-tinh-can.md, pipeline/CLAUDE.md]
-    expected: "ap.md đủ năm mục không trống và mục điều kiện chạy lại; quy-uoc-thuoc-tinh-can.md có luật lần thu mới nhất của từng mã, bảng phân biệt căn rời bảng hàng với nguồn sửa số, trần; pipeline/CLAUDE.md nêu trần của hai lệnh; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
+    expected: "ap.md đủ năm mục không trống và mục điều kiện chạy lại; quy-uoc-thuoc-tinh-can.md có luật lần thu mới nhất của từng mã, bảng phân biệt căn rời bảng hàng với nguồn sửa số, mức 100 và số dự kiến, và luật S10 sau DA79 thay lời cấm trong ap.md của DA77; pipeline/CLAUDE.md nêu mức 100 và cờ số dự kiến của hai lệnh; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-1
@@ -92,7 +92,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/app.sh DA80-AC-1
     paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/tests/thuoc-tinh-can.test.tsx, app/tests/thuoc-tinh-can-rut.test.tsx]
-    expected: "DB cấy ba lần thu: mã chỉ ở lần cũ được đếm; mã hai toà ở lần cũ, một toà ở lần mới được đếm; mã một toà ở lần cũ, hai toà ở lần mới không đếm; mã mơ hồ, mã đã có căn không đếm; mã trùng khác hoa thường đếm một. Các ca DA40, DA48, DA67, DA77, DA81 sẵn có xanh. Chiều đỏ: bản sao lớp đọc chỉ xét lần thu mới nhất của cả nguồn thì ca đỏ nêu số thiếu."
+    expected: "DB cấy ba lần thu: mã chỉ ở lần cũ được đếm; mã hai toà ở lần cũ, một toà ở lần mới được đếm; mã một toà ở lần cũ, hai toà ở lần mới không đếm; mã mơ hồ, mã đã có căn không đếm; mã trùng khác hoa thường đếm một. căn DA81 để trống loại nhà mà chỉ có ở lần thu cũ vẫn hiện «Chưa chốt loại hình». Các ca DA40, DA48, DA67, DA77, DA81 sẵn có xanh. Chiều đỏ: bản sao lớp đọc chỉ xét lần thu mới nhất của cả nguồn thì ca đỏ nêu số thiếu."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-1

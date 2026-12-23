@@ -1,0 +1,135 @@
+{
+ "feature_plain": "Căn đã rời bảng hàng không mất số ở lượt ghi sau, và trang Danh bạ báo đúng 2.083 mã S16 chưa có căn, thay vì 474.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đếm đúng số mã S16 chưa có căn: Ocean Park 1 từ 4 lên 821, Ocean Park 3 từ 470 lên 1.262, ba dự án kia vẫn 0. Các số khác trên trang giữ nguyên."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ghi thuộc tính S16 theo lần thu mới nhất có căn đó. Căn không được thu lại thì giữ số cũ. Chạy hôm nay thì không ô S16 nào đổi."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ báo riêng hai nhóm loại hình: căn còn để trống phải ghi nốt, và căn đang giữ giá trị cũ. Không gộp thành một số gây hiểu nhầm."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ số của căn đã rời bảng hàng S08, và báo có bao nhiêu căn như vậy, thấy lần cuối ngày nào. Nguồn sửa số hay bỏ số thì theo nguồn."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần, cách lùi đã thử trên bản chép. Lượt đầu thêm khoảng 67 ô (đang đo lại theo mã đã chuẩn hoá), không mất ô nào, cloud không đổi. Lệnh ghi chỉ chạy sau khi anh ký Cổng Bằng chứng."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ không để trang Danh bạ chậm đi quá nửa giây ở hai dự án lớn nhất."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chặn lượt ghi bất ngờ: hơn 100 ô mới, hay hơn 100 ô đổi hoặc mất, thì không ghi gì. Lượt lớn có chủ ý phải khai trước số dự kiến, lệch quá 1% hay 5 ô cũng dừng."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ không ghi shophouse thấp tầng của S10 là mặt bằng, chờ DA12 nhà thấp tầng mỗi nhà một toà. Hôm nay chưa có căn nào thuộc ca này."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa ghi số cho 3.046 căn S16 còn thiếu. Việc đó là hàng DA81 ghi thuộc tính S16 còn thiếu, đi trước."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Chưa tạo căn cho 2.083 mã mà ô này đếm. Hàng này chỉ đếm cho đúng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa ghi nốt 2.258 ô loại hình để trống, chưa đổi loại hình shophouse. Làm sau DA12."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Chưa nối dự án S10 vào danh bạ (hàng DA79). S10 ở đây đọc theo từng mã, rộng hơn lời giám sát ngày 23/12; dự án S10 đầu tiên nối xong thì phải đo lại trước khi ghi."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đổi ngưỡng tin cậy đã chốt ở DA77: khớp S16 từ 90%, ít nhất 30 căn so được."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đưa số bù lên cloud, không đổi cấu trúc dữ liệu, không đổi cách đồng bộ."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ ba nguồn mà hai lệnh đọc: S16, S08, S10."
+  },
+  {
+   "i": 1,
+   "p": "Đủ bốn cảnh của một mã qua các lần thu: còn, đã rời, rời rồi quay lại, chỉ có ở lần thu không ghi giờ."
+  },
+  {
+   "i": 2,
+   "p": "Đủ bốn cách một số thay đổi: như cũ, nguồn sửa, nguồn bỏ trống, trước trống nay có."
+  },
+  {
+   "i": 3,
+   "p": "Đủ các cảnh của nhóm so với S16: đủ tin, chưa đủ tin, thiếu mẫu, và đổi từ đủ tin sang không."
+  },
+  {
+   "i": 4,
+   "p": "Đủ các cách chạy lệnh: xem trước, ghi thường, bất ngờ bị chặn, khai số khớp, khai số lệch, chạy lại, lùi."
+  },
+  {
+   "i": 5,
+   "p": "Đủ các kiểu viết mã: như nhau, khác dấu, đổi mã dự án ở nguồn, một căn hai mã."
+  },
+  {
+   "i": 6,
+   "p": "Đủ các nơi đọc số: trang Danh bạ, cloud, giá chủ đầu tư, phần soát diện tích."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Mức chặn ban đầu đếm cả những số chỉ được ghi lại y nguyên, nên lượt nào cũng vượt và ô mất thật bị lẫn. Đã đổi sang đếm ô thật sự mới, đổi, mất."
+  },
+  {
+   "i": 1,
+   "p": "Nguồn viết cùng một mã theo hai kiểu thì hai lần thu bị trộn. Đã chuẩn hoá mã trước khi chọn lần thu."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo có thể vô tình chạy đúng lượt ghi đang bị cấm. Đã buộc kiểm trước, và tính số mong đợi ngay trên bản chép."
+  },
+  {
+   "i": 3,
+   "p": "Mức chặn làm lượt ghi của DA81 không chạy được. Đã thêm lối khai số dự kiến."
+  },
+  {
+   "i": 4,
+   "p": "Sót nhãn «Chưa chốt loại hình» mà DA81 sắp thêm. Đã đưa vào: nhãn cũng xem lần thu mới nhất của từng mã."
+  },
+  {
+   "i": 5,
+   "p": "Hồ sơ ghi sai rằng phần soát diện tích không đọc số bù. Đã sửa và đo riêng, tăng không quá 30 nhóm lệch."
+  },
+  {
+   "i": 6,
+   "p": "Chưa định nghĩa «căn rời bảng hàng» cho S10. Đã định nghĩa, và báo cả số căn lẫn số ô."
+  },
+  {
+   "i": 7,
+   "p": "Lệnh lùi cũ rút luôn 730 dòng của DA77. Đã đổi sang lùi đúng lượt vừa chạy."
+  },
+  {
+   "i": 8,
+   "p": "Vài ca hiếm chưa nói cách xử: lần thu không giờ, căn hai mã, ô chờ DA12, lời cấm cũ về S10. Đã chốt từng ca."
+  },
+  {
+   "i": 9,
+   "p": "Vài con số ghi lệch, và lượt đầu có thể sát mức 100. Đã sửa, và tờ hướng dẫn nói trước cách xử."
+  }
+ ]
+}
