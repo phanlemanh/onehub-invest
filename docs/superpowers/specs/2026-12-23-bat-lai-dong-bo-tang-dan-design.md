@@ -71,29 +71,55 @@ Lượt dùng lại đúng dòng vừa đọc; đổi kiểu và trần sau khi 
 NG5 (khoảng 600.000 dòng) thì tự thành chép trọn.
 
 **(b) Số dòng cloud khác số dòng trong sổ thì chép trọn.** Lượt nào cũng đã đếm dòng từng bảng trên cloud ở đầu lượt. Với bảng có khoá, số ấy phải bằng số dòng sổ. Khác thì in tên bảng, hai số, và
-chép trọn. Không thêm lời gọi cloud nào. Luật này bắt ba ca:
+chép trọn. Không thêm lời gọi cloud nào. Luật này bắt bảng mới có dòng sẵn trên cloud và dòng thêm hay xoá tay trên cloud. Bảng không có khoá không vào sổ và vẫn được chép trọn riêng như HT10. Lượt khô không gọi
+cloud nên bỏ luật này.
 
-- bảng bị bỏ qua ở lượt trọn trước nên mất sổ (sổ dự án khi có tên trùng mã nguồn, bảng NG5 khi công tắc tắt). Không có luật này thì dòng đã bỏ ở máy thu nằm lại trên cloud tới 03:00;
-- lượt trước bị giết sau khi cloud nhận mà chưa kịp ghi sổ, khi số dòng đổi;
-- dòng thêm hay xoá tay trên cloud.
+**(b2) Lượt trọn chỉ thay sổ của bảng nó gửi.** Hôm nay nó xoá cả sổ, nên bảng bị bỏ qua (sổ dự án khi có tên trùng mã nguồn, bảng NG5 khi công tắc tắt) mất sổ dù cloud còn dòng: lượt sau không biết khoá nào phải
+xoá, và lớp chặn ở (d) không có gì để so. Khi sổ hỏng hay từ điển tên nguồn đổi thì giữ khoá của bảng bị bỏ qua nhưng bỏ băm, để lần sau dòng ấy được gửi lại.
 
-Bảng không có khoá không vào sổ và vẫn được chép trọn riêng như HT10. Lượt khô không gọi cloud nên bỏ luật này.
+**(c) Lượt hỏng thì lượt kế làm gì** (giám sát phán 23/12, lần hai). Câu hoán đổi đã ghi mã lượt vào `sync_stage.swaps` trong **cùng giao dịch** với dữ liệu, ở cả hai kiểu lượt và cả hai đường nối. Hàng này cho sổ ở máy thu
+nhớ thêm mã lượt gần nhất cloud đã nhận (`luot_nhan`), ghi cùng giao dịch với sổ. Hai mã phải trùng nhau thì sổ mới đúng với cloud.
 
-**(c) Lượt tăng dần hỏng thì lượt kế chép trọn**, theo phán của giám sát. Cờ ghi kèm pha hỏng, ở một chỗ duy nhất, sau bước ghi sổ, cho cả hai kiểu lượt. Lượt trọn xong thì cờ hết.
+| Lượt trước hỏng ở đâu | Lượt kế |
+|---|---|
+| lúc gửi, chưa gọi hoán đổi (429, 5xx, đứt mạng) | cloud chắc chắn chưa đổi: thử lại tăng dần |
+| trong hay sau lời gọi hoán đổi, mất kết nối, hay tiến trình bị giết | so mã trên cloud với `luot_nhan`: trùng thì cloud chưa nhận, thử lại tăng dần; khác, không có hay không đọc được thì chép trọn |
+| pha khác (đọc, soát, quá trần, hoán đổi có mã lỗi, soát sau khi ghi) | chép trọn |
+| bị chặn vì xoá quá nửa một bảng | xem (d) |
 
-- **Ngoại lệ phải giữ:** lớp chặn «xoá quá nửa số dòng của một bảng» (HT10 AC-7) chỉ có ở lượt tăng dần. Nếu nó dừng rồi lượt kế tự chép trọn thì đúng 15 phút sau thay đổi bị chặn lên cloud mà không ai xem. Vì
-  vậy lớp chặn chạy trước khi chuyển kiểu ở (a), và lượt bị nó dừng không mở đường chép trọn: lượt kế soát lại và dừng tiếp, tới khi người trực gõ `ep-tron` hay tới lượt 03:00 như HT10.
-- **Giới hạn nêu với giám sát:** 26 trên 49 lượt hỏng từ 07/12 là lỗi mạng hay cổng quản trị của cloud lúc gửi. Với loại này giao dịch chưa mở, sổ còn đúng, và chép trọn gửi nhiều hơn hàng trăm lần đúng lúc
-  cloud nghẽn. Đề nghị: loại này thử lại tăng dần, ba lượt liền mới chép trọn. Chưa có phán thì làm theo phán cũ.
+- **Ba lượt liền** được thử lại tăng dần mà vẫn hỏng, vì bất kỳ lý do nào ở hai dòng đầu, thì lượt thứ tư chép trọn. Một lượt xong đặt lại số đếm.
+- **So mã hai lần:** ở đầu lượt để chọn kiểu, và lần nữa **trong** giao dịch hoán đổi tăng dần, sau khi giữ khoá tư vấn. Câu cũ tới muộn, ghi xong sau khi lượt kế đã đọc dấu, thì lần so thứ hai làm lượt kế lùi trọn, và lượt
+  sau nữa chép trọn. Lượt trọn không cần so: nó chép đè mọi bảng nó gửi, và cloud đã từ chối lượt đọc sớm hơn lượt đã ghi.
+- **Hỏng nối nhau không che nhau:** lượt đứt sau khi cloud nhận, rồi lượt chép trọn kế cũng đứt trước khi cloud nhận, thì `luot_nhan` vẫn là mã cũ, vẫn khác dấu trên cloud, nên tiếp tục chép trọn.
+- Máy chưa có bảng sổ thì mọi lượt chép trọn như hôm nay.
 
-**(d) Báo khi đường tăng dần hỏng đi hỏng lại.** Kho cảnh báo chỉ kêu khi hai lượt đỏ liền nhau. Với (c), chuỗi thành đỏ, trọn xanh, đỏ, trọn xanh, không bao giờ kêu. Thước «Đồng bộ cloud» sẵn có đếm thêm:
-từ hai lượt tăng dần hỏng trong 24 giờ, không tính lỗi mạng lúc gửi, thì đỏ. Không thêm tác vụ hay kênh báo mới.
+Số thật từ 07/12: 26 lượt hỏng lúc gửi, **0 lượt** rơi vào ca «không rõ», vì cả 26 dừng trước khi mở kết nối hoán đổi. Trước đó, 27 lượt hoán đổi bị cổng quản trị cắt giữa chừng (26/11–05/12), khi hoán đổi còn đi
+đường cũ. Vậy ca này có thật và phải kiểm.
+
+**(d) Chặn xoá quá nửa số dòng một bảng, ở mọi kiểu lượt.** HT10 chỉ chặn ở lượt tăng dần; lượt chép trọn 03:00 sẽ đẩy đúng thay đổi ấy lên. Nay lớp chặn so khoá của sổ với khoá máy thu ở **mọi** lượt, kể cả khi tăng
+dần đang tắt: tăng dần, 03:00, đổi quá N, vì hỏng, `ep-tron`, `--tron`. Nó chạy trước lớp chặn «tổng dòng tụt» đã có và trước khi gửi dòng nào. Có hiệu lực **từ khi gộp mã**, trước cả lời bật.
+
+- **Bảng nào bị giữ:** bảng mất quá nửa khoá, hay tổng dòng tụt quá nửa. Tên bảng, số khoá xoá, số dòng, giờ bắt đầu ghi vào sổ (`chan`).
+- **Bảng khác có đi tiếp không: không.** Cả lượt dừng, cloud giữ nguyên bản trước của mọi bảng. Các bảng nối nhau bằng khoá ngoại; đẩy một phần thì tin mới trỏ tới căn chưa có, hay cổng hiện hai thời điểm lẫn nhau. Giá: tin
+  mới không lên cloud tới khi có người mở. Ngày 11/12 cloud đứng yên 3 giờ 23 phút vì lớp chặn tổng dòng.
+- **Báo ngay ở đâu:** kho cảnh báo mở một issue riêng cho việc này từ lượt đầu tiên bị chặn, trong khoảng 5 phút, nêu bảng, số khoá xoá và lệnh mở. Khoá riêng, nên issue `cloud-sync` khác đang mở sẵn không che nó. Tên bảng lấy từ
+  danh sách đóng các bảng trên cloud. `xem` in cùng nội dung.
+- **Ai mở, bằng lệnh nào:** người trực máy thu (giám sát hay Mạnh), sau khi đã tìm ra vì sao dòng mất. `node scripts/cloud-sync-kieu.mjs mo-chan --bang <bảng> --xoa <số khoá> --ly-do "<vì sao>"`. Lệnh mở cả hai lớp chặn cho đúng bảng ấy,
+  khi số khoá xoá không vượt số đã gõ; hết hiệu lực sau 24 giờ hoặc khi một lượt ghi xong; ghi một dòng `ops_audit` ở máy thu. Không tác vụ nào tự gọi lệnh này.
+- **Tự hết chặn** khi máy thu có lại dòng đã mất.
+- **Một chỗ vẫn tự qua:** bảng dải diện tích (`offer_area_band`). Hồ sơ HT64 đã ký cho nó co khi lượt nạp ghi rõ số dòng còn lại trong 24 giờ. Phép miễn ấy so số dòng, không cần người xem. Hàng này giữ nguyên lời đã ký.
+- **Giới hạn:** sổ rỗng (lượt đầu, hay mất sổ) thì không có khoá để so, chỉ còn lớp chặn «tổng dòng tụt».
+- **Giá mỗi lượt trọn:** đọc khoá của sổ theo từng khúc, không giữ cả sổ trong bộ nhớ; ước thêm 5–10 giây trên 805.
+- Trong tám cặp chụp ngày 22–23/12, không bảng nào chạm mức này; nhiều nhất là 43 khoá xoá trên 12.882 dòng.
+
+**(d2) Báo khi đường tăng dần hỏng đi hỏng lại.** Kho cảnh báo chỉ kêu khi hai lượt đỏ liền nhau. Với (c), chuỗi thành đỏ, trọn xanh, đỏ, trọn xanh, không bao giờ kêu. Thước «Đồng bộ cloud» sẵn có đếm thêm:
+từ hai lượt tăng dần hỏng trong 24 giờ, không tính lượt hỏng lúc gửi, thì đỏ. Không thêm tác vụ hay kênh báo mới.
 
 **(e) Trần một lượt tăng dần 240 giây**, thay 100, đặt ở tệp cấu hình máy thu. Hôm nay lệnh đồng bộ chỉ đọc công tắc kiểu lượt từ tệp ấy; phải viết thêm để nó đọc cả trần và N. Mặc định 100 giây trong
 mã giữ nguyên. Giá trị sai khuôn thì lượt dừng ngay và nói tên biến; `tat` gỡ được cả hai dòng nên cứu được.
 
-**(f) Bật, tắt bằng một lệnh.** `node scripts/cloud-sync-kieu.mjs bat|tat|xem|ep-tron`. `bat` và `tat` sửa đúng hai dòng của tệp cấu hình, giữ quyền 600, sao lưu trước. `xem` in kiểu đang đặt, trần, trạng
-thái sổ, lượt gần nhất, số lượt tăng dần hỏng trong 24 giờ. `ep-tron` đặt một khoá riêng trong sổ; lượt nào đã đọc khoá ấy ở đầu lượt mới được xoá nó, nên gõ giữa một lượt đang chạy vẫn có hiệu lực ở lượt
+**(f) Bật, tắt bằng một lệnh.** `node scripts/cloud-sync-kieu.mjs bat|tat|xem|ep-tron|mo-chan`. `bat` và `tat` sửa đúng hai dòng của tệp cấu hình, giữ quyền 600, sao lưu trước. `xem` in kiểu đang đặt, trần, trạng
+thái sổ, bảng đang bị chặn, lượt gần nhất, số lượt tăng dần hỏng trong 24 giờ. `ep-tron` đặt một khoá riêng trong sổ; lượt nào đã đọc khoá ấy ở đầu lượt mới được xoá nó, nên gõ giữa một lượt đang chạy vẫn có hiệu lực ở lượt
 kế. Không lệnh nào in nội dung tệp.
 
 **(g) Tách mẫu tên cột cấm** ra `pipeline/lib/cot-cam-cloud.mjs`, để lệnh đo của NG5 không phải nạp tệp đồng bộ. `sync-cloud.mjs` xuất lại đúng tên cũ.
@@ -110,7 +136,9 @@ Số 70 giây không gắn với lý do nào trong sổ HT10. Hai lý do có th�
 
 Vậy nới trần không làm cổng hay cloud chịu hơn hôm nay. Đây là suy từ mã và số dòng, chưa đo trên cloud thật.
 
-## Lùi khi nào (xin Mạnh)
+## Bật thật và lùi (xin Mạnh)
+
+Mọi thời gian ở trên là ước. Lượt bật thật đầu tiên phải đo lại từng pha, rồi mới giữ bật; vượt 240 giây hay lệch số dòng thì tắt ngay.
 
 Người trực tắt tăng dần, về chép trọn, bằng một lệnh khi xảy ra một trong hai:
 
@@ -124,7 +152,6 @@ Phép so số dòng không thấy dòng đủ số mà sai nội dung. Loại �
 - Mỗi ngày vẫn có ít nhất một lượt chép trọn lúc 03:00, và mỗi đợt đổi quá N thêm một lượt.
 - Lượt trọn không nhẹ đi. NG5 làm nó nặng thêm, ước 950 giây, xấu nhất 1.310; mức dừng của NG5 là 1.200 giây.
 - Trong ngày, dòng bị sửa tay trên cloud chỉ được kéo về ở lượt trọn.
-- Lượt bị giết đúng lúc giữa «cloud đã nhận» và «ghi sổ» mà số dòng không đổi thì sổ cũ hơn cloud tới lượt trọn kế (giới hạn HT10 đã nhận).
 
 ## Lợi ích cho người xem (ước)
 

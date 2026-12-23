@@ -1,0 +1,188 @@
+{
+ "feature_plain": "Mỗi lượt đồng bộ chỉ gửi lên cloud phần đã đổi: ước 80–150 giây một lượt thay cho 805 giây hôm nay. Thời gian mới là ước, chưa đo trên cloud thật.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ tự chép trọn ngay trong lượt khi có hơn 200.000 dòng đổi, hoặc khi thời gian còn lại không đủ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ bắt được mọi dòng đổi ở máy thu, kể cả dòng ghi tay ngoài lịch. Dòng bị sửa thẳng trên cloud thì tới lượt chép trọn mới được kéo về."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tự chép trọn khi số dòng một bảng trên cloud khác số đã ghi nhận, để không dòng thừa nào nằm lại."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ biết làm gì sau một lượt hỏng: hỏng lúc gửi thì thử lại phần đổi, ba lượt liền mới chép trọn; đứt đúng lúc ghi mà không chắc cloud đã nhận chưa thì chép trọn."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ bật, tắt, xem tình trạng và ép chép trọn bằng một lệnh; lệnh không in khoá nào ra màn hình."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ dừng lượt gửi phần đổi nào quá 240 giây; cloud giữ bản trước và lượt sau chép trọn. Chưa bật thì chạy như hôm nay."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ đo thời gian và bộ nhớ trên bản chép đầy đủ ở máy M5. Tốc độ cloud thật ghi rõ là chưa đo."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ báo khi có hai lượt gửi phần đổi hỏng trong 24 giờ, dù các lượt chép trọn ở giữa vẫn xong."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ có tờ hướng dẫn áp đủ năm phần, nói rõ bước bật cần lời riêng của anh và lượt bật đầu phải đo lại trước khi giữ bật."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ dừng cả đồng bộ khi một bảng mất quá nửa số dòng, kể cả lượt 03:00, tới khi giám sát hay anh mở bằng lệnh. Báo trong khoảng 5 phút. Tin mới chờ trong lúc đó. Lớp chặn này có hiệu lực ngay khi gộp mã."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG còn nguy cơ khởi động nhầm đồng bộ thật khi chạy lệnh đếm của danh bạ Người (NG5)."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa đổi nhịp đồng bộ từ 15 phút xuống 2 phút."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Chưa làm lượt chép trọn nhanh hơn, và chưa xin ba lời đưa danh bạ Người (NG5) lên cloud."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa giảm số dòng hạng giá đổi sau mỗi lần có tin mới."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi đường gửi, không thêm bảng hay cột nào trên cloud."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Khi một bảng bị chặn thì không đẩy tiếp các bảng còn lại, để tin và căn không lệch nhau."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đổi lời đã ký cho bảng dải diện tích: bảng này được co mà không cần người xem khi lượt nạp ghi rõ số dòng còn lại."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không tự tắt khi chậm: người trực tắt bằng một lệnh."
+  },
+  {
+   "id": "OOS-8",
+   "p": "Chưa phát hiện trong ngày dòng đủ số mà sai nội dung; lượt chép trọn 03:00 mới sửa."
+  }
+ ],
+ "scope_plain": "Duyệt ở đây chưa phải lời bật. Bật thật trên cloud là một lời riêng, xin sau khi vòng có số đo.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ sáu cỡ lượng đổi, từ không dòng nào tới trên ngưỡng, theo số đo ngày 22–23/12."
+  },
+  {
+   "i": 1,
+   "p": "Đủ sáu lý do làm dòng đổi, kể cả ghi tay và sửa thẳng trên cloud."
+  },
+  {
+   "i": 2,
+   "p": "Đủ bảy tình trạng của sổ ghi nhận, kể cả sổ rỗng và bảng bị bỏ qua."
+  },
+  {
+   "i": 3,
+   "p": "Đủ mười hai chỗ một lượt có thể hỏng, kể cả đứt đúng lúc ghi và hai lượt đứt nối nhau."
+  },
+  {
+   "i": 4,
+   "p": "Đủ bảy đường dẫn tới lượt chép trọn khi một bảng đang bị chặn; không đường nào lách được."
+  },
+  {
+   "i": 5,
+   "p": "Đủ bốn trạng thái công tắc: chưa bật, bật, tắt giữa ngày, ép một lượt chép trọn."
+  },
+  {
+   "i": 6,
+   "p": "Đủ bốn nơi đọc nhật ký đồng bộ: thước 24 giờ, thước nhịp, cảnh báo, trang vận hành."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Cảnh báo sẽ không kêu nếu lượt chép trọn xong chen giữa các lượt hỏng. Đã sửa: đếm số lượt hỏng trong 24 giờ."
+  },
+  {
+   "i": 1,
+   "p": "Lớp chặn mất quá nửa số dòng bị vô hiệu sau 15 phút. Đã sửa: mọi kiểu lượt đều chặn."
+  },
+  {
+   "i": 2,
+   "p": "Bảng không có khoá có thể làm lượt nào cũng chép trọn. Đã sửa: luật chỉ áp cho bảng có khoá."
+  },
+  {
+   "i": 3,
+   "p": "Một điều kiện lùi không đo được và câu hỏi cho anh không nêu. Đã sửa: so số dòng ở đầu mỗi lượt, câu hỏi nêu đủ."
+  },
+  {
+   "i": 4,
+   "p": "Lệnh ép chép trọn gõ giữa lượt thì mất tác dụng. Đã sửa: có hiệu lực ở lượt kế."
+  },
+  {
+   "i": 5,
+   "p": "240 giây không đủ cho 200.000 dòng khi máy bận. Đã sửa: tính lại theo 70 lượt thật, thiếu thời gian thì chép trọn sớm."
+  },
+  {
+   "i": 6,
+   "p": "Các lời HT10 đã ký bị đổi mà không nêu. Đã sửa: có bảng riêng ở đầu thẻ."
+  },
+  {
+   "i": 7,
+   "p": "Lượt bị tắt ngang có thể để sót dòng cũ. Đã sửa bằng cách so mã lượt với cloud."
+  },
+  {
+   "i": 8,
+   "p": "Lượt chép trọn hỏng ở bước soát cuối lại không kéo theo chép trọn. Đã sửa."
+  },
+  {
+   "i": 9,
+   "p": "Mức 240 giây đặt trong tệp cấu hình sẽ không được đọc. Đã sửa: nêu rõ phần phải viết."
+  },
+  {
+   "i": 10,
+   "p": "Hai lượt đứt nối nhau có thể che mất dấu cloud đã đổi. Đã sửa: nhớ mã lượt cuối cloud đã nhận."
+  },
+  {
+   "i": 11,
+   "p": "Lệnh mở chặn không mở được khi tổng số dòng cũng tụt. Đã sửa: một lệnh mở cả hai lớp."
+  },
+  {
+   "i": 12,
+   "p": "Một loại lỗi lặp lại không được đếm nên hỏng mãi tới 03:00. Đã sửa: đếm mọi lượt thử lại."
+  },
+  {
+   "i": 13,
+   "p": "Cảnh báo không nêu được tên bảng và im khi đã có cảnh báo khác. Đã sửa: cảnh báo riêng cho việc này."
+  },
+  {
+   "i": 14,
+   "p": "Bảng từng bị bỏ qua thì lọt lớp chặn. Đã sửa: giữ sổ của bảng ấy."
+  },
+  {
+   "i": 15,
+   "p": "Còn hai lối không ai xem. Đã đóng lối khi tắt; lối của bảng dải diện tích giữ vì là lời đã ký."
+  },
+  {
+   "i": 16,
+   "p": "Câu ghi cũ tới muộn có thể làm lệch. Đã sửa: kiểm lại ngay lúc ghi."
+  },
+  {
+   "i": 17,
+   "p": "Lượt chép trọn có thể tốn thêm bộ nhớ. Đã sửa: đọc theo khúc, đo và đặt ngưỡng."
+  }
+ ]
+}

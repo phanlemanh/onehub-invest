@@ -9040,7 +9040,7 @@
       ],
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 10,
+      "tieu_chi": 11,
       "dung_tren": [
         "HT10"
       ],
@@ -9054,6 +9054,8 @@
         "pipeline/sync-cloud-bat-lai-pg.test.mjs",
         "scripts/cloud-sync-kieu*",
         "scripts/do-nhip-cloud-sync*",
+        "scripts/check-freshness.mjs",
+        "scripts/lib/canh-bao/**",
         "pipeline/scripts/do-danh-ba-nguoi-cloud.mjs"
       ],
       "ghi_chu": "GS chốt hướng 23/12. Bật thật trên cloud và mức lùi mới là lời riêng của Mạnh. Chạy ổn ít nhất hai ngày rồi mới xin ba lời cloud của NG5. Không đổi hẹn giờ 15 phút."
