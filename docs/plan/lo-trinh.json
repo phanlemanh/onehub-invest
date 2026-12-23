@@ -256,9 +256,10 @@
         "PB36",
         "PB37",
         "PB38",
-        "PB40"
+        "PB40",
+        "PB41"
       ],
-      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512."
+      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512. 21/12: thêm PB41 (đường tìm dự án cho Inventory, issue 822), đợt du-an-cho-inventory-2112."
     },
     {
       "ma": "MSB",
@@ -8909,6 +8910,32 @@
       "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
+      "ma": "HT79",
+      "slug": "nang-kit-3-11-0",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT79"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0",
+      "bat_khi": "Tệp chép CI trùng byte thẻ v3.11.0; lưới trước-gộp bản cũ và bản mới in cùng kết quả trên cùng một cây; không hồ sơ nào của nhánh đang mở phải ghim lại vì bản nâng",
+      "vi_sao": "3.11.0 không chấm lại từ đầu khi bản sửa không chạm sản phẩm, và không chạy lại eval đã xanh sau lượt kẹt vì hạ tầng. Lời Mạnh 22/12 ở phiên kit: «Nếu chọn điểm để nâng cấp giữa đợt MSD được không?», «Chuyển kế hoạch».",
+      "vung": [
+        ".claude/settings.json",
+        "lib/**",
+        "scripts/pre-merge-check.sh",
+        "scripts/so-khoa.cjs",
+        "scripts/check-lo-trinh.sh",
+        "scripts/design-floor/**",
+        "scripts/don-hex-tho.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Gộp chỉ sau khi HT72 vào main, trong khoảng ngừng do giám sát mở: docs/plan/nang-kit-3-11-0.md. Hạng T3 vì chạm .claude/settings.json. Dưới mục tiêu cỡ: một kết quả, không gộp với HT70 vì HT70 bật khoá."
+    },
+    {
       "ma": "HT80",
       "slug": "bam-tung-dong-bang-lon",
       "dot": "nen-ba-tang-1512",
@@ -9016,6 +9043,47 @@
         "scripts/pipeline-that.test.mjs",
         "pipeline/scripts/test-posts.test.mjs",
         "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs"
+      ]
+    },
+    {
+      "ma": "HT78",
+      "slug": "tran-ca-test-theo-so-do",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "HT72"
+      ],
+      "cau_giao": "Ca test đọc lại cả kho bài S03 không còn đỏ vì hết giờ khi máy bận mà mã đúng; ca treo thật vẫn đỏ và nói rõ là quá trần",
+      "bat_khi": "Trên M5: một lượt pipeline_that và một lượt tệp KDM xanh đủ ca, không ca nào của hai tệp dùng quá 75% trần; cấy một ca treo thì ca ấy đỏ và nêu số trần; không dòng khẳng định nào đổi",
+      "vi_sao": "Ngày 22/12 một ca hết 900 giây làm mất lượt chấm 88 phút của GT6; KDM-AC-3 chạm trần 1.800 giây của lượt con ở 3 trong 4 lần chạy từ 18/12. HT72 đã nới hai ca, hàng này nới nốt phần còn thiếu theo số đo. GS giao 22/12; hàng nền, miễn số trên màn, không gắn mốc.",
+      "vung": [
+        "pipeline/scripts/test-posts.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs"
+      ]
+    },
+    {
+      "ma": "HT83",
+      "slug": "rut-ngan-hai-bo-test-dai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "HT78"
+      ],
+      "cau_giao": "Hai bộ test dài thôi đọc lại cả kho bài S03 nhiều lần: ba lượt con của KDM-AC-3 dùng chung một lượt nền, test-posts chỉ đọc tập bài cần cho ca",
+      "bat_khi": "Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ",
+      "vi_sao": "HT78 chỉ nới trần, chưa chữa gốc: giờ chạy tăng theo số bài. Kho bài S03 từ 124 nghìn (lượt 11/11) lên 474 nghìn (18/12) và 520 nghìn (22/12), khoảng 10 nghìn bài mỗi ngày; lượt con KDM trung bình 1.369 giây ở lượt xanh 21/12, chạm trần 1.800 giây 3 trong 4 lần từ 18/12. Ước chừng bốn tuần nữa (khoảng 19/01) KDM lại tới 80% trần mới 2.700 giây; ước tính theo tỉ lệ thuận, chưa đo đường tăng. Gánh luôn trần 45 phút bọc tệp KDM ở E3 của do-san-sl1-kdm và phần cắt giao dịch khi ca test-posts hết trần. GS cấp mã 22/12, chưa mở việc; hàng nền, miễn số trên màn.",
+      "vung": [
+        "pipeline/scripts/test-posts.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.mjs"
       ]
     },
     {
@@ -10275,6 +10343,37 @@
         "pipeline/sync-cloud.mjs"
       ],
       "ghi_chu": "Hạng T3: DDL và ghi dữ liệu trên cloud, tiền gọi model, cấu hình project vnre-data-api. Hàng vận hành: chạy sau khi AC4 gộp (cổng ảnh mang cờ không giữ dữ liệu). MỖI bước cloud cần lời riêng của Mạnh khi tới. Lượt dựng chạy trên Mac mini dưới khoá s4. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở."
+    },
+    {
+      "ma": "PB41",
+      "slug": "data-api-du-an-cho-inventory",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB41"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "DN4",
+        "DN8"
+      ],
+      "cau_giao": "Lập trình viên của khách API nạp trọn danh sách dự án của VNRE một lần rồi mỗi ngày chỉ lấy phần đổi, tìm được dự án theo tên hay tên khác, và mã dự án đã lưu vẫn tra được sau khi dự án bị gộp hay ngừng",
+      "bat_khi": "Trên DB thử: chạy lại cùng updatedSince ra cùng kết quả, bản sao dựng từ lượt trọn cộng các lượt phần đổi khớp danh bạ, dự án gộp trả status merged kèm mergedInto; sau triển khai: /v1/projects trên vnre.io từ 404 lên 200 với số dự án bằng sổ dự án máy thu (21/12 đo 706)",
+      "vi_sao": "Issue 822 (Inventory, 21/12): phiếu nhập DT-11 cần chọn dự án thay vì gõ tay; Mạnh gõ «Đọc pr822 rồi mở phiên thực hiện» 21/12 13:43:59Z. Đường /v1/projects có từ DN4 nhưng chưa có tên khác, tỉnh, số căn, trạng thái, giờ đổi; 458 dự án chỉ đứng trong danh sách nhờ đang có tin rao (không toà, không quỹ căn), nên hết tin là mã biến mất khỏi API.",
+      "vung": [
+        "db/migrations",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lam-tuoi-ban-chieu.mjs",
+        "pipeline/tests",
+        "pipeline/scripts",
+        "data-api/src",
+        "data-api/test",
+        "data-api/db",
+        "data-api/seed.sql"
+      ],
+      "ghi_chu": "Hạng T3: migration mới (số do GS cấp), DDL và quyền trên cloud, sync-cloud. Mỗi bước cloud, khoá Vercel, /sync-public cần lời riêng của Mạnh theo ap.md. Yêu cầu 3 của issue (đường ghi đề xuất) ngoài hàng này. Chưa nằm trong đợt msd-nam-vong: GS xếp khe chấm."
     },
     {
       "ma": "PB31",
