@@ -290,6 +290,9 @@ thì thư mục ấy đã có, và `lui` vẫn chạy.
      về 3.10.0.
    - Dời mọi bản cao hơn 3.10.0 khỏi bộ đệm sang `~/.claude/sao-luu-ht79` (không xoá).
 
+   Phiên khác ghi sổ cài đúng lúc ấy thì lệnh đọc lại rồi làm lại, không đè. `DỪNG: sổ cài bị phiên khác ghi liên tục …`, hay `DỪNG: chưa đúng bản
+   3.10.0 …` ngay sau khi lùi: chạy lại đúng lệnh ấy.
+
    Bản 3.10.0 trong bộ đệm và bản sao lưu cùng hỏng thì lệnh dừng, chưa đổi sổ và bộ đệm. Dòng cuối phải là
    `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.10.0`.
 
@@ -311,8 +314,6 @@ thì thư mục ấy đã có, và `lui` vẫn chạy.
    ```bash
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py kiem 3.10.0
    ```
-
-   PR HT79 chưa gộp thì checkout chính chưa có công cụ: thay `~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py` bằng `~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong/_acceptance/nang-kit-3-11-0/may/kit-may.py`.
 3. **Lõi của đợt về 3.10.0.** Đạt khi lệnh cuối in `3.10.0`:
 
    ```bash

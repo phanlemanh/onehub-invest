@@ -260,6 +260,11 @@ json.dump, os.replace = dump, replace
       a.xem('phiên khác ghi giữa lúc đọc và lúc ghi: giữ cả hai', a.chay({}, 'nang'), 0, `ở ${MOI}`, a.dungMoi(), a.docSo()['phien-khac@cho-khac'] ? '' : 'mất bản ghi của phiên khác');
       const b = dung('sổ bị đè lại', coGoc); b.chay({}, 'sao-luu'); chen(b, 'sau');
       b.xem('phiên khác đè sổ cũ ngay sau lúc ghi: không in ĐẠT, nêu đúng chỗ', b.chay({}, 'nang'), 1, `acceptance-gate ở ${b.wt} `);
+      a.ghiSo((p) => { delete p['phien-khac@cho-khac']; });
+      a.xem('lúc lùi cũng giữ cả hai', a.chay({}, 'lui'), 0, `ở ${CU}`, a.dungCu(), a.docSo()['phien-khac@cho-khac'] ? '' : 'mất bản ghi của phiên khác');
+      chen(b, 'thoi'); b.chay({}, 'nang'); chen(b, 'sau');
+      b.xem('bị đè ngay sau lúc lùi: không in ĐẠT, nêu đúng chỗ', b.chay({}, 'lui'), 1, `acceptance-gate ở cấp user là ${MOI}`); chen(b, 'thoi');
+      b.xem('chạy lại lệnh lùi thì xong', b.chay({}, 'lui'), 0, `ở ${CU}`, b.dungCu());
     }
     { // Lệnh cài ra bản lạ dù chợ ở 3.11.0.
       const m = dung('bản lạ'); m.chay({}, 'sao-luu');

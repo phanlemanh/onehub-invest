@@ -127,15 +127,19 @@ def lui():
     for g in sua: dat(f'{LUU}/{g}', f'{DEM}/{g}/{CU}', f'{g}-{CU}')  # dựng lại bản cũ TRƯỚC khi bỏ bản mới
     for g in GOI:
         if os.path.exists(o := f'{DEM}/{g}/{CU}/.orphaned_at'): os.remove(o)
-    d, keo = doc(SO), set(); ghi(ten_moi(f'{LUU}/so-truoc-khi-lui'), d); xua = luc_sao_luu()
-    for g, e in ban_ghi(d):
-        if not cao_hon(e['version']): continue
-        c = xua.get((g, e['scope'], e.get('projectPath')))
-        if c and not cao_hon(c['version']) and os.path.isdir(c['installPath']): e.clear(); e.update(c)
-        else:
-            e.update(version=CU, installPath=f'{DEM}/{g}/{CU}'); e.pop('gitCommitSha', None); keo.add(cho(e))
-    for k in sorted(keo): print('kéo theo (trước khi nâng không ở 3.10.0):', k)  # in trước khi ghi: lượt sau không còn thấy chúng
-    sys.stdout.flush(); ghi(SO, d)
+    xua, da_in = luc_sao_luu(), set()
+    for _ in range(5):  # phiên khác ghi sổ giữa chừng thì đọc lại rồi làm lại, không đè
+        tho = open(SO, encoding='utf8').read(); d, keo = json.loads(tho), set(); ghi(ten_moi(f'{LUU}/so-truoc-khi-lui'), d)
+        for g, e in ban_ghi(d):
+            if not cao_hon(e['version']): continue
+            c = xua.get((g, e['scope'], e.get('projectPath')))
+            if c and not cao_hon(c['version']) and os.path.isdir(c['installPath']): e.clear(); e.update(c)
+            else:
+                e.update(version=CU, installPath=f'{DEM}/{g}/{CU}'); e.pop('gitCommitSha', None); keo.add(cho(e))
+        for k in sorted(keo - da_in): print('kéo theo (trước khi nâng không ở 3.10.0):', k)  # in trước khi ghi: lượt sau không còn thấy chúng
+        da_in |= keo; sys.stdout.flush()
+        if ghi(SO, d, tho): break
+    else: dung('sổ cài bị phiên khác ghi liên tục, sổ chưa lùi — chạy lại lệnh này để làm nốt')
     for g in GOI:
         for v in filter(cao_hon, os.listdir(f'{DEM}/{g}')): os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/bo-{g}-{v}'))
     kiem(CU)
