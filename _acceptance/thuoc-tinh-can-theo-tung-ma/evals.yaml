@@ -39,7 +39,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-4
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
-    expected: "DB cấy có shophouse thấp tầng đã mang mặt bằng từ lần thu 1, shophouse chưa có loại nhà ở lần 2, nhà thấp tầng ở toà đang trong bản chiếu: đầu ra và --json có «giữ trống» và «giữ giá trị cũ» đúng từng dự án, lý do; giá trị cũ còn sống cùng id dòng; chạy thử và --ghi in cùng số. Chiều đỏ: bản sao lệnh gộp hai số thì ca đỏ nêu «giữ trống» sai."
+    expected: "DB cấy có shophouse thấp tầng đã mang mặt bằng từ lần thu 1, shophouse chưa có loại nhà ở lần 2, nhà thấp tầng ở toà đang trong bản chiếu: đầu ra và --json có «giữ trống» và «giữ giá trị cũ» đúng từng dự án, lý do; giá trị cũ còn sống cùng id dòng; chạy thử và --ghi in cùng số. Biên: dự án không có ô nào bị giữ thì không in dòng; dự án có đúng một ô thì in 1; căn nguồn không khai loại nhà không bị đếm vào nhóm nào. Chiều đỏ: bản sao lệnh gộp hai số thì ca đỏ nêu «giữ trống» sai."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -57,7 +57,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-6
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs]
-    expected: "Gọi lệnh thật bằng tiến trình con, cho cả hai lệnh. Không khai: 100 ô mới thì ghi, 101 thì thoát 3; ô đổi cộng ô mất 100 thì ghi, 101 thì thoát 3 (rút vì mơ hồ toà tính là ô mất); 200 căn S16 thu lại y nguyên thì ghi và in «xác nhận lại»; 101 ô S16 thành trống thì bị chặn. Có khai --du-kien-moi, --du-kien-doi, --du-kien-mat: khớp trong biên thì ghi đúng số đã in; ngoài biên một ô, cả thiếu lẫn thừa, thì thoát 3; khai ô mới mà có 101 ô mất không khai thì vẫn thoát 3. Mọi ca thoát 3: băm field_assertions kể cả dòng đã rút không đổi, đầu ra có số từng loại và tên cờ. Cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối. Chiều đỏ: ba bản sao lệnh: bản bỏ bước so mức thì ca vượt mức ghi được và đỏ; bản đếm theo dòng thì ca thu lại y nguyên đỏ; bản chỉ so chiều thừa thì ca thiếu ô đỏ."
+    expected: "Gọi lệnh thật bằng tiến trình con, cho cả hai lệnh. Không khai: 100 ô mới thì ghi, 101 thì thoát 3; ô đổi cộng ô mất 100 thì ghi, 101 thì thoát 3 (rút vì mơ hồ toà tính là ô mất); 200 căn S16 thu lại y nguyên thì ghi và in «xác nhận lại»; 101 ô S16 thành trống thì bị chặn. Có khai --du-kien-moi, --du-kien-doi, --du-kien-mat: khai 100 (biên 5 ô) thì 95 và 105 ghi, 94 và 106 thoát 3; khai 1.000 (biên 1%) thì 990 và 1.010 ghi, 989 và 1.011 thoát 3; khai 0 mà có 6 ô thì thoát 3; ca ghi thì số dòng trong DB đúng số đã in; khai ô mới mà có 101 ô mất không khai thì vẫn thoát 3. Mọi ca thoát 3: băm field_assertions kể cả dòng đã rút không đổi, đầu ra có số từng loại và tên cờ. Cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối. Chiều đỏ: ba bản sao lệnh: bản bỏ bước so mức thì ca vượt mức ghi được và đỏ; bản đếm theo dòng thì ca thu lại y nguyên đỏ; bản chỉ so chiều thừa thì ca thiếu ô đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -83,7 +83,7 @@ evals:
     executor: script
     cmd: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/tai-lieu.sh
     paths: [_acceptance/thuoc-tinh-can-theo-tung-ma/ap.md, docs/architecture/quy-uoc-thuoc-tinh-can.md, pipeline/CLAUDE.md]
-    expected: "ap.md đủ năm mục không trống và mục điều kiện chạy lại; quy-uoc-thuoc-tinh-can.md có luật lần thu mới nhất của từng mã, bảng phân biệt căn rời bảng hàng với nguồn sửa số, mức 100 và số dự kiến, và luật S10 sau DA79 thay lời cấm trong ap.md của DA77; pipeline/CLAUDE.md nêu mức 100 và cờ số dự kiến của hai lệnh; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
+    expected: "ap.md đủ năm mục không trống, không còn chữ «điền sau», có mục điều kiện chạy lại, có câu số dự kiến lấy từ hồ sơ đã ký và bảng ô theo dự án × trường để so; quy-uoc-thuoc-tinh-can.md có luật lần thu mới nhất của từng mã, bảng phân biệt căn rời bảng hàng với nguồn sửa số, mức 100 và số dự kiến, và luật S10 sau DA79 thay lời cấm trong ap.md của DA77; pipeline/CLAUDE.md nêu mức 100 và cờ số dự kiến của hai lệnh; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-1
