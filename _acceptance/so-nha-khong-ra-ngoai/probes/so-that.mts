@@ -49,7 +49,7 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
 
 // ── Bất biến trên mọi tin ───────────────────────────────────────────────────────────────────────────────────────────
 const HO = /(?:đường số|phố số|quốc lộ|tỉnh lộ|đường tỉnh|hương lộ|liên khu|liên ấp|đường huyện|vành đai|tháng)\s+\d+[a-zđ]?(?![\p{L}\d])/giu;
-const NGUYEN_DOAN = [/^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5)$/u];
+const NGUYEN_DOAN = [/^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?(?!sn\d)[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5)$/u];
 const gon = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
 /** Phần tên mang số có ở đầu vào mà mất ở đầu ra. */
 function matTen(vao: string, ra: string): string[] {
@@ -64,10 +64,13 @@ const matChu = (vao: string, ra: string) => {
   const co = new Set(tu(ra));
   return tu(vao).some((x) => !co.has(x) && !BO.has(x) && !/^x+$/.test(x)) || kiet(vao) > kiet(ra);
 };
-/** Ô thành null chỉ khi không có tên đường: bỏ số, chữ cụm, phường quận trở đi thì không còn từ nào. */
+/** Phần của một đoạn sau số nhà, chữ cụm và dấu đứng đầu. */
+const sauSo = (d: string) => { const w = d.split(/[\s-]+/); while (w.length && (BO.has(w[0]) || /\d/.test(w[0]) || !/\p{L}/u.test(w[0]))) w.shift(); return w.join(" "); };
+/** Ô thành null chỉ khi không có tên đường: bỏ số, chữ cụm, từ phường quận (tổ, ấp, thôn, khu phố) trở đi thì không còn từ nào.
+ *  Đoạn hành chính mà còn chữ «đường» phía sau thì vẫn có tên đường. */
 const nullDung = (vao: string) => {
-  const ds = tach(vao), i = ds.findIndex((d) => laHanhChinh(d.replace(/^(?:\S*\d\S*\s+|[^\p{L}]+(?=\p{L}))+/u, "")));
-  return tu((i < 0 ? ds : ds.slice(0, i)).join(" ").replace(/\d+[a-zđ]*/gu, "0 ")).every((x) => BO.has(x));
+  const ds = tach(vao), i = ds.findIndex((d) => [d, sauSo(d)].some((x) => laHanhChinh(x) && !/ (?:đường|đại lộ) \p{L}{2,}/u.test(x)));
+  return tu((i < 0 ? ds : ds.slice(0, i)).join(" ").replace(/\d+(?:[a-zđ]{1,2}(?!\p{L}))?/gu, "0 ")).every((x) => BO.has(x));
 };
 
 function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
@@ -88,7 +91,7 @@ function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
     if (gon(a ?? "") !== gon(b)) r.doi++;
     if (matTen(t.d, b).length) { r.matTen++; vd.matTen.push(`${che(t.d)} → ${che(b)}`); }
     if (matChu(t.d, b)) { r.matChu++; vd.matChu.push(`${che(t.d)} → ${che(b)}`); }
-    if (/\p{L}{2,} \d+[a-zđ]?$/u.test(tach(b)[0]) && !gon(b).match(HO)) r.soTran++;
+    if (/\p{L}{2,} \d+[a-zđ]?$/u.test(tach(b)[0]) && !gon(b).match(HO) && !NGUYEN_DOAN.some((x) => x.test(tach(b)[0]))) r.soTran++;
   }
   console.log(`\n== ${ten}: ${r.tin} tin`);
   console.log(`lộ số nhà hay số ngõ: ${r.truoc} → ${r.sau} (trần ${TRAN}) · trước: số nhà ${r.truocNha}, số ngõ ${r.truocNgo}`);

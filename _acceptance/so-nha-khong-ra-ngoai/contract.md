@@ -86,5 +86,5 @@ Source input: hàng 12, mục 6 của `docs/research/ra-soat-bon-luat-chung-2312
 ## Notes
 
 - Không migration, không ghi DB, không đổi `pipeline/`. Không có gì phải áp sau khi gộp.
-- Đường nền chưa chạy trọn: lượt 23/12 trên M5-3, commit `3bcf07bf3`, dừng lúc 17:07 giờ VN để nhường khe. Bộ test `agent`, `app` (lint),
-  `app_ui` và `pipeline_a` xanh; `pipeline_b` dở; bốn bộ sau chưa chạy. Giám sát xếp chạy lại trước khi viết mã.
+- Đường nền chạy trọn 23/12 trên M5, cây `646bf925c` (main `41730598d` cộng hồ sơ, chưa có mã của hàng): bộ test và lưới trước-gộp xanh.
+  Chân đỏ duy nhất là ba tệp kit chép trong kho lệch bản cài: kho đã chép lớp CI của kit 3.11.0 (HT79), đợt còn chạy 3.10.0. Không thuộc hàng này.

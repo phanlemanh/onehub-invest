@@ -31,12 +31,12 @@ const TIN: Record<string, [string, string | null]> = {
   "cụm hẻm": ["Hẻm 9745 Phan Thử", "Hẻm Phan Thử"], "chỉ có số": ["9745", null], "3 Tháng 2": ["3 Tháng 2", "3 Tháng 2"],
 }
 const NHAN = Object.keys(TIN)
-const ma = (n: string) => `pb43_t${NHAN.indexOf(n)}`
+const ma = (n: string) => `offer_pb43t${NHAN.indexOf(n)}`
 
 before(async () => {
   await admin.connect()
   await admin.query(`CREATE SCHEMA "${S}"`)
-  for (const t of ["areas", "sale_offers", "sellers", "asset_nodes"]) await admin.query(`CREATE TABLE "${S}"."${t}" (LIKE public."${t}")`)
+  for (const t of ["areas", "sale_offers", "sellers", "asset_nodes"]) await admin.query(`CREATE TABLE "${S}"."${t}" (LIKE public."${t}" INCLUDING DEFAULTS)`)
   await admin.query(`CREATE TABLE "${S}".offer_registry_link (offer_id text, project_node_id bigint)`)
   await admin.query(`CREATE TABLE "${S}".v_ruler_p2 (area_id text, property_type text, m numeric, n int)`)
   await admin.query(`INSERT INTO "${S}".areas (id, region_type, name, country_code, parent_id) VALUES ($1, 'market', 'Thành phố Thử', 'vn', NULL), ($2, 'ward', 'Phường Thử', 'vn', $1)`, [TT, PH])
@@ -126,6 +126,11 @@ test("PB43-AC-5 tên đường ở bốn đường của app", async () => {
 })
 
 test("PB43-AC-5 trang deal của Ops vẫn đọc ô gốc", async () => {
+  // Bảng hạng giá dựng ở đây, sau ca trên: có dòng thì danh sách deal đọc theo hạng.
+  for (const t of ["offer_price_rank", "property_offers"]) await admin.query(`CREATE TABLE "${S}"."${t}" (LIKE public."${t}" INCLUDING DEFAULTS)`)
+  for (const n of NHAN) await admin.query(
+    `INSERT INTO "${S}".offer_price_rank (offer_id, kind, property_type, thuoc, cap, nut, n, trung_vi, p20, hang_pct, duoi_trung_vi_pct, nhan, can_xac_minh, run_id)
+     VALUES ($1, 'sale', 'apartment', 'gia-m2', 'phuong', $2, 30, 60000000, 50000000, 5, 33, 'gia-tot', false, 'pb43')`, [ma(n), PH])
   const { getDeals } = await import("../src/lib/deals")
   const { rows } = await getDeals()
   assert.deepEqual(Object.fromEntries(rows.map((r) => [r.offerId, r.street])), Object.fromEntries(NHAN.map((n) => [ma(n), TIN[n][0]])))

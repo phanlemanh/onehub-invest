@@ -69,6 +69,8 @@ const BIEN: Bang = [
   // «Thông» không phải «thôn»; gạch dài đứng đầu hay nối hai số nhà.
   ["12 Thông Thiên Học", "Thông Thiên Học"], ["Hẻm 45 Thông Tây Hội", "Hẻm Thông Tây Hội"], ["45 thôn Đoài", null],
   ["– 123 đường Trần Phú", "đường Trần Phú"], ["12 – 14 Lê Lợi", "Lê Lợi"],
+  // Số dính liền tên; tổ đứng trước tên đường; «5/tr» là giá, không phải số nhà.
+  ["45Thành Thái", "Thành Thái"], ["Hẻm 4-Tổ 45 đường Bắc Hải", "Hẻm Tổ 45 đường Bắc Hải"], ["Lô góc giá 5/tr M", "Lô góc giá 5/tr M"], ["Đường 12Bis", "Đường 12Bis"],
   ["", null], ["   ", null], [",", null], ["Lê Lợi".normalize("NFD"), "Lê Lợi"], ["HẺM 45 ĐƯỜNG SỐ 7", "Hẻm ĐƯỜNG SỐ 7"],
   ["Hẻm 45 Đường số 7".normalize("NFD"), "Hẻm Đường số 7"], ["Số 12ngõ 45 Láng", "Ngõ Láng"], ["12-Định Công", "Định Công"],
   ["1/Võ Thị Sáu", "Võ Thị Sáu"], ["12/ Ao Đôi", "Ao Đôi"], ["Ngách 234-Ngọc Thụy", "Ngách Ngọc Thụy"], ["Ngách 12/34Đường Mỹ Đình", "Ngách Đường Mỹ Đình"],
@@ -126,7 +128,7 @@ test("PB43-AC-3 cụm ngõ", () => {
 });
 
 test("PB43 ca biên", () => {
-  assert.equal(soatBang(tenDuong, BIEN, "PB43 ca biên"), 18);
+  assert.equal(soatBang(tenDuong, BIEN, "PB43 ca biên"), 22);
   assert.equal(tenDuong(null), null);
   assert.equal(tenDuong(undefined), null);
   // Chạy lại trên chính đầu ra không đổi thêm gì. Trừ «Hẻm 30/4»: đứng một mình thì 30/4 là số hẻm, không phải ngày.

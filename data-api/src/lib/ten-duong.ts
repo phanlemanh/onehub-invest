@@ -33,7 +33,7 @@ const LIEN = /(?:liên khu|liên ấp|liên tỉnh)\s+\d+\s*[/-]\s*\d+/iu;
 const DUOI_CHEO = re(String.raw`${SO_CUA_TEN}(?:\s?/\s?\d+[a-zđ]?)+(?![\p{L}\d])`, "giu");
 const SO_NHA_GIUA = re(String.raw`(?:số nhà|nhà số)\s*:?\s*${SO}`, "giu");
 const SO_CUOI = re(String.raw`(?<=\S\s)(?<!(?:đường|phố|xá|khu|duong|đ\.|d\.)\s*)số\s+${SO}$`);
-const CHEO = re(String.raw`(?<=\p{L}[\s-]+)\d+[a-zđ]?(?:\s?/\s?\d*[a-zđ]{0,2}\d*(?!\p{L}))+(?![\p{L}\d])`, "giu");
+const CHEO = re(String.raw`(?<=\p{L}[\s-]+)\d+[a-zđ]?(?:\s?/\s?(?:\d*[a-zđ]?\d*|\d+[a-zđ]{2}|[a-zđ]{2}\d+)(?!\p{L}))+(?![\p{L}\d])`, "giu");
 /** «Đường 123 Cao Lỗ»: số từ ba chữ số hay có gạch chéo kẹp giữa «Đường» và một tên khác. */
 const DUONG_KEP = re(String.raw`^(đường)\s+(?:\d{3,}[a-zđ]?|\d+[a-zđ]?(?:/\d+[a-zđ]?)+)\s+(?=\p{L}{2,})(?!(?:nối dài|cũ|mới|mở rộng|${TU_HANH_CHINH})(?!\p{L}))(?:đường\s+)?`);
 
@@ -51,6 +51,10 @@ const CO_CHU_DUONG = /^(?:đường|phố|đại lộ|quốc lộ|tỉnh lộ|h�
 
 const gonCho = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s,.;:/\\_–—-]+|[\s,;:/\\_–—-]+$/g, "");
 const DOI_CHU = /(\d[a-zđ]?)(?=(?:ngõ|ngách|hẻm|kiệt|đường|phố)(?!\p{L}))/giu;
+/** «45Thành Thái»: số dính liền tên viết hoa. Từ hai chữ thường trở lên, để «12Bis», «3Km» đứng ngoài. */
+const DINH_TEN = /(\d)(?=(?!Bis)\p{Lu}\p{Ll}{2,})/gu;
+/** «Tổ 45 đường Bắc Hải»: tổ đứng trước tên đường trong cùng đoạn, nên đoạn vẫn là tên đường. */
+const TO_TRUOC_DUONG = /^tổ\s+\d+[a-zđ]?\s+(?=(?:đường|phố)\s+\p{L}{2,})/iu;
 
 const giuTron = (t: string) => LA_NGAY.test(t) || HAI_BA_TRUNG.test(t);
 /** Bỏ số nhà, số lô đứng đầu một đoạn (giữa hai dấu phẩy). */
@@ -89,7 +93,7 @@ function boCum(doan: string): { con: string; truoc: Cum | null; sau: Cum | null 
 
 export function tenDuong(raw: string | null | undefined): string | null {
   if (raw == null) return null;
-  const doan = raw.normalize("NFC").replace(DOI_CHU, "$1 ").split(/,(?!\d)|(?<!\d),/u).map((d) => d.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const doan = raw.normalize("NFC").replace(DOI_CHU, "$1 ").replace(DINH_TEN, "$1 ").split(/,(?!\d)|(?<!\d),/u).map((d) => d.trim().replace(/\s+/g, " ")).filter(Boolean);
   const goc = doan.join(", ");
   const ra: { chu: string; ten: boolean; cum: Cum | null }[] = [];
   let choTruoc: Cum | null = null;
@@ -103,7 +107,7 @@ export function tenDuong(raw: string | null | undefined): string | null {
       if (cum && ten) ten.cum ??= cum; else if (cum) choTruoc = cum;
       continue;
     }
-    if (HANH_CHINH.test(chu)) { ra.push({ chu, ten: false, cum: null }); continue; }
+    if (HANH_CHINH.test(chu) && !TO_TRUOC_DUONG.test(chu)) { ra.push({ chu, ten: false, cum: null }); continue; }
     // Sau phường, quận thì đoạn không mở đầu bằng chữ chỉ đường là tên tỉnh («…, Thủ Dầu Một, Bình Dương»), không phải tên đường.
     const ten = !ra.some((x) => !x.ten) || CO_CHU_DUONG.test(chu);
     ra.push({ chu, ten, cum: ten ? truoc ?? choTruoc ?? sau : null });
