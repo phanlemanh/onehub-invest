@@ -6,10 +6,10 @@ import { localOnlyTable } from "@/lib/ops-queries"
 import { xemNoiDungTin } from "@/lib/ops-access"
 import { danhBaTongQuan, danhSachNguoi, type LocNguoi } from "@/lib/ops/people"
 import { hoSoDau, layVung } from "@/lib/ops/people-ho-so"
+import { soCheBiDanh } from "@/lib/ops/people-nguon"
 import { chuanHoaLoc, coNg1, danhSachMoiGioi, hangSo, mucLocDuAn, mucLocKhu, type LocChuan } from "@/lib/ops/people-loc"
 import { boLocDuAn, hrefLoc, LOC_TRONG, locTheoKhu, type LocMoiGioi } from "@/lib/ops/people-loc-url"
 import type { SourceNameEntry } from "@/lib/mask-source-names"
-import { getSourceNameEntries } from "@/lib/source-roles"
 
 import { LocDuAn, LocDuAnCho } from "./people-filters"
 import { hangMoiGioi, hangNguoi } from "./people-rows"
@@ -22,8 +22,8 @@ import { DanhSachMoiGioi, PeopleView } from "./people-view"
 import { VungLoi } from "./person-vung-loi"
 
 /**
- * Nội dung /ops/people. Trên cloud (VERCEL=1) hoặc DB không có bảng parties: KHÔNG truy vấn danh bạ (Hỏi-3 của DB2b —
- * bốn bảng chỉ ở máy thu). Bí danh che theo vai và bộ che tên nguồn ngay ở máy chủ. Lỗi truy vấn ném lên RegionError.
+ * Nội dung /ops/people. Chạy ở máy thu và trên cloud (NG5 `danh-ba-nguoi-len-cloud`: sáu bảng Người lên cloud, câu đọc chọn
+ * nguồn tin theo DB). DB không có bảng parties (cloud chưa áp DDL hay chưa đồng bộ lượt đầu): KHÔNG truy vấn danh bạ. Bí danh che theo vai và bộ che tên nguồn ngay ở máy chủ. Lỗi truy vấn ném lên RegionError.
  * Vai không xem được bí danh: bỏ chữ tìm ?q= trước khi truy vấn — lọc trên giá trị thô là đường dò bí danh đã che
  * (che-tim-bi-danh-viewer, Hỏi-1); lọc nguồn và phân trang giữ nguyên.
  *
@@ -31,7 +31,7 @@ import { VungLoi } from "./person-vung-loi"
  * bảng NG1 → danh sách như trước vòng NG3, kèm Alert «Chưa có số tổng hợp».
  */
 export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi | LocMoiGioi }) {
-  if (process.env.VERCEL === "1" || (await localOnlyTable("parties"))) return <PeopleView mode="cloud" />
+  if (await localOnlyTable("parties")) return <PeopleView mode="cloud" />
   const xem = xemNoiDungTin(user)
   if (await coNg1()) return <MoiGioiContent xem={xem} loc={{ ...LOC_TRONG, ...loc }} />
   const boTim = !xem && loc.q.trim() !== ""
@@ -40,7 +40,7 @@ export async function PeopleContent({ user, loc }: { user: User; loc: LocNguoi |
   const [tong, ds, entries] = await Promise.all([
     danhBaTongQuan(),
     danhSachNguoi(locDung),
-    xem ? getSourceNameEntries() : Promise.resolve([]),
+    xem ? soCheBiDanh() : Promise.resolve([]),
   ])
   return (
     <PeopleView
@@ -69,7 +69,7 @@ async function MoiGioiContent({ xem, loc }: { xem: boolean; loc: LocMoiGioi }) {
   const [tong, khu, entries] = await Promise.all([
     danhBaTongQuan(),
     layVung(() => mucLocKhu()),
-    xem ? getSourceNameEntries() : Promise.resolve([]),
+    xem ? soCheBiDanh() : Promise.resolve([]),
   ])
   const locSo: LocChuan = xem ? locC : { ...LOC_TRONG, loaiKhu: null }
   return (

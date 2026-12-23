@@ -1,0 +1,46 @@
+E9 tín hiệu 2026-12-22T12:08:39Z (không gửi) chính E9 và tiến trình cha → 26041/nhóm 26008 node dung-cay.mjs · 26049/nhóm 26008 node e9.mjs
+E9 bắt đầu 2026-12-22T12:08:40Z SIGTERM · dang-chay
+E9 tín hiệu 2026-12-22T12:09:11Z cây trước khi giết → 27317/nhóm 26008 node chay-that.mjs · 27318/nhóm 26008 node chay-that.mjs · 27337/nhóm 27337 node --test · 27360/nhóm 27337 node --test-concurrency=1 · 27370/nhóm 26008 bash db-thu.sh · 27701/nhóm 26008 node chay-that.mjs · 27702/nhóm 26008 node chay-that.mjs · 27703/nhóm 27703 node --test · 27704/nhóm 27703 node --test-concurrency=1
+E9 tín hiệu 2026-12-22T12:09:11Z SIGTERM → 27317/nhóm 26008 node chay-that.mjs
+E9 SIGTERM mẹ khi thợ phụ đang chạy ca: DB trước 2, DB còn 0; tiến trình test trước có, còn không
+E9 bắt đầu 2026-12-22T12:09:14Z SIGKILL · dang-chay
+E9 tín hiệu 2026-12-22T12:09:47Z cây trước khi giết → 29276/nhóm 26008 node chay-that.mjs · 29277/nhóm 26008 node chay-that.mjs · 29280/nhóm 29280 node --test · 29281/nhóm 29280 node --test-concurrency=1 · 29313/nhóm 26008 bash db-thu.sh · 29636/nhóm 26008 node chay-that.mjs · 29637/nhóm 26008 node chay-that.mjs · 29638/nhóm 29638 node --test · 29639/nhóm 29638 node --test-concurrency=1
+E9 tín hiệu 2026-12-22T12:09:47Z SIGKILL → 29276/nhóm 26008 node chay-that.mjs
+E9 SIGKILL mẹ khi thợ phụ đang chạy ca: DB trước 2, DB còn 0; tiến trình test trước có, còn không
+E9 bắt đầu 2026-12-22T12:09:48Z SIGTERM · dang-dung
+E9 tín hiệu 2026-12-22T12:10:06Z cây trước khi giết → 31210/nhóm 26008 node chay-that.mjs · 31219/nhóm 26008 node chay-that.mjs · 31222/nhóm 31222 node --test · 31223/nhóm 31222 node --test-concurrency=1 · 31233/nhóm 26008 bash db-thu.sh · 31311/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:10:06Z SIGTERM → 31210/nhóm 26008 node chay-that.mjs
+E9 SIGTERM mẹ khi DB phụ đang dựng: phiên chép DB ấy đang chạy lúc giết, DB còn 0; tiến trình test trước có, còn không
+E9 bắt đầu 2026-12-22T12:10:20Z SIGKILL · dang-dung
+E9 tín hiệu 2026-12-22T12:10:37Z cây trước khi giết → 33113/nhóm 26008 node chay-that.mjs · 33115/nhóm 26008 node chay-that.mjs · 33140/nhóm 33140 node --test · 33165/nhóm 33140 node --test-concurrency=1 · 33175/nhóm 26008 bash db-thu.sh · 33235/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:10:37Z SIGKILL → 33113/nhóm 26008 node chay-that.mjs
+E9 SIGKILL mẹ khi DB phụ đang dựng: phiên chép DB ấy đang chạy lúc giết, DB còn 0; tiến trình test trước có, còn không
+E9 bắt đầu 2026-12-22T12:11:04Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T12:11:19Z SIGTERM → 35163/nhóm 26008 node chay-that.mjs · 35164/nhóm 26008 node chay-that.mjs · 35167/nhóm 35167 node --test · 35201/nhóm 35167 node --test-concurrency=1 · 35219/nhóm 26008 bash db-thu.sh · 35279/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:11:29Z SIGKILL → không tiến trình nào
+E9 dừng cả cây khi DB phụ đang dựng: phiên chép DB ấy đang chạy lúc giết, DB còn 0; tiến trình test trước có, còn không
+E9 bắt đầu 2026-12-22T12:11:40Z CAY · dang-dung-chinh
+E9 tín hiệu 2026-12-22T12:11:41Z SIGTERM → 35897/nhóm 26008 bash db-thu.sh · 35927/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:11:51Z SIGKILL → không tiến trình nào
+E9 dừng cả cây khi DB của chính lượt đang dựng: phiên chép DB ấy đang chạy lúc giết, DB còn 0; tiến trình test trước không, còn không
+E9 bắt đầu 2026-12-22T12:12:02Z SIGKILL · dang-chay
+E9 tín hiệu 2026-12-22T12:12:34Z cây trước khi giết → 37727/nhóm 26008 node chay-that.mjs · 37750/nhóm 26008 node chay-that.mjs · 37753/nhóm 37753 node --test · 37754/nhóm 37753 node --test-concurrency=1 · 37764/nhóm 26008 bash db-thu.sh · 38071/nhóm 26008 node chay-that.mjs · 38072/nhóm 26008 node chay-that.mjs · 38073/nhóm 38073 node --test · 38074/nhóm 38073 node --test-concurrency=1
+E9 tín hiệu 2026-12-22T12:12:34Z SIGKILL → 37727/nhóm 26008 node chay-that.mjs
+E9 chiều đỏ: bản sao bỏ theo dõi mẹ để lại oneinvest_suite_pipeline_that_p2_37764 và tiến trình test (đúng kỳ vọng) — tự dọn
+E9 tín hiệu 2026-12-22T12:12:49Z SIGTERM → 37764/nhóm 26008 bash db-thu.sh · 38071/nhóm 26008 node chay-that.mjs
+E9 tín hiệu 2026-12-22T12:12:50Z SIGKILL → không tiến trình nào
+E9 bắt đầu 2026-12-22T12:12:51Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T12:13:08Z SIGTERM → 40024/nhóm 26008 node chay-that.mjs · 40029/nhóm 26008 node chay-that.mjs · 40032/nhóm 40032 node --test · 40049/nhóm 40032 node --test-concurrency=1 · 40082/nhóm 26008 bash db-thu.sh · 40142/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:13:09Z SIGTERM → 40024/nhóm 26008 node chay-that.mjs · 40082/nhóm 26008 bash db-thu.sh
+E9 tín hiệu 2026-12-22T12:13:18Z SIGKILL → không tiến trình nào
+E9 hai tín hiệu dừng, tín hiệu sau rơi vào đầu bước dọn: DB còn 0
+E9 bắt đầu 2026-12-22T12:13:30Z CAY · dang-dung
+E9 tín hiệu 2026-12-22T12:13:48Z SIGTERM → 42215/nhóm 26008 node chay-that.mjs · 42216/nhóm 26008 node chay-that.mjs · 42219/nhóm 42219 node --test · 42220/nhóm 42219 node --test-concurrency=1 · 42237/nhóm 26008 bash db-thu.sh · 42306/nhóm 26008 docker exec
+E9 tín hiệu 2026-12-22T12:13:49Z SIGTERM → 42215/nhóm 26008 node chay-that.mjs · 42237/nhóm 26008 bash db-thu.sh
+E9 tín hiệu 2026-12-22T12:13:59Z SIGKILL → không tiến trình nào
+E9 chiều đỏ: bẫy tín hiệu tự exit để lại oneinvest_suite_pipeline_that_p2_42237 (đúng kỳ vọng) — tự dọn
+E9 xanh
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0

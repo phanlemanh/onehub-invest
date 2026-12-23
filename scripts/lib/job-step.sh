@@ -4,7 +4,7 @@
 #   job_step <job> <nhãn> <lệnh…>
 #
 # Chạy lệnh, trả ĐÚNG mã thoát của nó. Mỗi bước in MỘT dòng ghim thời lượng ra stderr:
-#   JOB STEP [<job>] bước <nhãn> mã <n> giây <s> nhanh <c>
+#   JOB STEP [<job>] bước <nhãn> mã <n> giây <s> nhanh <c>[ luc <ISO UTC>]
 # Mã ≠ 0 → in thêm một dòng ghim NGAY SAU nó:
 #   JOB FAIL [<job>] bước <nhãn> mã <n>
 # Hai dòng này là thứ người tìm trong log launchd và phép đo `scripts/job-exit.test.mjs`,
@@ -18,10 +18,13 @@
 # StandardError vào log riêng của từng lượt, nên dòng này nằm sẵn trong một tệp đọc được. Một sổ
 # riêng chỉ thêm một bề mặt hỏng vào đúng job mà phép đo không được phép làm hỏng.
 # Cột `nhanh` = 1 CHỈ khi S03_LUOT_NHANH đúng bằng chuỗi "1" (cờ lượt nạp nhanh 15′).
+# ZC29 (claudedp-0512-13): trường `luc` ở CUỐI dòng ghim = giờ UTC lúc ghi dòng (ISO 8601) —
+# log launchd không có giờ từng lượt nên phép đo trễ từng bước (0512-12) không tách được; trường
+# thêm ở cuối nên bộ đọc substring cũ và dòng cũ trong log đã có không bị vỡ.
 job_step_ghi() {
   local nhanh=0
   if [ "${S03_LUOT_NHANH:-}" = "1" ]; then nhanh=1; fi
-  echo "JOB STEP [$1] bước $2 mã $3 giây $4 nhanh $nhanh" >&2
+  echo "JOB STEP [$1] bước $2 mã $3 giây $4 nhanh $nhanh luc $(date -u +%Y-%m-%dT%H:%M:%SZ)" >&2
 }
 
 job_step() {

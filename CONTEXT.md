@@ -587,7 +587,7 @@ _Avoid_: ruler
 - Code: `bait_gap_pct` · RESO: không có — chỉ số P4
 _Avoid_: bait gap
 
-**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt).
+**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt). Với S01 là tổng tiền của kỳ trang in (sau giảm giá, trước thuế) chia số đêm trên nhãn «cho N đêm»; không có nhãn số đêm thì để trống, không đoán (HT76, `pipeline/lib/s01-gia.mjs`).
 - Code: `price_listed` · RESO: không có mô hình STR
 
 ## Chỉ số
@@ -853,6 +853,11 @@ chào mà không thấy lại quá 21 ngày. Khi máy thu chưa có luật ngừ
 - Code: `dq_check_results` `do2-tre-ngung-rao` (`luat_v6`) · RESO: —
 _Avoid_: tin chết, độ trễ hết hạn
 
+**Lệch tự soát**: nhãn của một số mà máy tự cộng lại không khớp — mỗi lượt đo cộng các ô theo khu vực rồi so với số chung. Số vẫn
+hiện; nhãn đứng cạnh số ấy (ở tab khu vực: đầu cột) kèm tên phép soát, nghĩa là chưa tin được số này.
+- Code: `dq_check_results` `status = 'fail'` + `ten_soat`; `app/src/lib/ops/quality-mot-can-nha.ts` `lechCua`; khối «Làm giàu», «Một Căn Nhà» · RESO: —
+_Avoid_: lỗi dữ liệu, sai số
+
 **Một Căn Nhà (khối)**: khối của «Chất lượng dữ liệu» dưới «Làm giàu» hiện gắn đúng theo mức, tách nhầm, gộp nhầm, độ trễ ngừng
 rao; lát dùng chung `lat-do`, lát Toà thêm bảng phụ theo trục; ô không vị trí là «Chưa gắn».
 - Code: `app/src/lib/ops/quality-mot-can-nha.ts`, `app/src/components/ops/quality/mot-can-nha.tsx` · RESO: —
@@ -1059,6 +1064,14 @@ _Avoid_: bản cloud, lên cloud
 **Hook S03**: Bộ nhận tin trong OpenClaw đẩy mỗi tin nhóm S03 vào cổng nhận tin :9210; phễu trên trang Thu thập đếm tin nó thấy, tin đẩy được và tin vào bảng thô (KEV2).
 - Code: `hook (oneinvest-zalo-pipe)` · RESO: —
 _Avoid_: cổng Kev
+
+**Nguồn kho**: Nguồn họ «kho» trong sổ nguồn (`source_registry.family = stock`) — danh mục dự án, toà, căn mà mỗi lần thu chụp lại cả kho, khác nguồn tin rao; trang Thu thập có khối «Nguồn kho» mỗi nguồn một thẻ (NK2, ROADMAP §3 mục 58).
+- Code: `stock`, `nguonKho`, `kho-luot-thu` · RESO: —
+_Avoid_: nguồn tồn, inventory source
+
+**Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
+- Code: `co-rut` · RESO: —
+_Avoid_: shrink, tụt kho
 
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —

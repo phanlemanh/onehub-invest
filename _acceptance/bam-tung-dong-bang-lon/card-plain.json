@@ -1,0 +1,76 @@
+{
+ "feature_plain": "Ba bộ test so dữ liệu trước và sau sẽ thôi đỏ oan khi bảng quá lớn, mà vẫn so đủ từng dòng.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ làm ba bộ test chạy được trên bản chép mới của DB máy thu, kể cả với bảng đã dài hơn 1 GB chữ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ vẫn phát hiện mọi thay đổi: đổi một ô, thêm hay bớt một dòng, hoán giá trị giữa hai dòng đều bị báo."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ chỉ đổi đúng một câu trong mỗi tệp test, ba tệp; không đụng mã chạy thật, ngưỡng hay cấu hình."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "Chặn lỗi này quay lại từ chỗ khác: quét cả kho mỗi lần chấm, chỗ so nào quá 80% giới hạn thì báo đỏ; chỗ lớn nhất còn lại đang ở 61%."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa hai tệp test chạy trên DB trống, vì chúng không bao giờ gặp lỗi này."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi hai công cụ kiểm đang chạy thật, chỉ báo cỡ bảng: 61% và 46% giới hạn."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa bốn script kiểm đường lùi nằm trong hồ sơ đã ký, dù chúng cũng gặp lỗi này và có thể báo «trùng» nhầm; việc riêng là HT81."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không làm bộ test chạy nhanh hơn, không thêm cảnh báo sớm."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã quét mọi tệp có cách so cũ: 34 tệp, sửa 3, còn 31 đã đo cỡ hoặc có lý do không cần đo. Có tệp mới mà chưa xét thì phép đo báo đỏ."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Sót bốn script kiểm đường lùi cũng gặp lỗi này. Để ngoài phạm vi, việc riêng là HT81."
+  },
+  {
+   "i": 1,
+   "p": "Danh sách chỗ còn lại do người viết tự khai. Đã sửa: máy tự quét mã mỗi lần chấm."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo phạm vi không nhìn tệp cấu hình. Đã sửa: xét cả kho."
+  },
+  {
+   "i": 3,
+   "p": "Phép đo có thể xanh trên bản chép cũ. Đã sửa: bản chép chưa quá giới hạn thì báo đỏ."
+  },
+  {
+   "i": 4,
+   "p": "Bảng cỡ ghi sai nơi chạy của một tệp. Đã sửa."
+  },
+  {
+   "i": 5,
+   "p": "Ba tệp bị xếp nhầm vào nhóm phải đo. Đã sửa."
+  },
+  {
+   "i": 6,
+   "p": "Câu mô tả độ phủ nói quá. Đã viết lại đúng phép quét."
+  }
+ ],
+ "scope_plain": "Phép quét AC-4 còn hở: bốn mục soát mã nêu gom về hai chỗ, là vài cách viết câu băm nó không bắt được và danh sách bảng gõ tay còn thiếu. Đo bù mọi bảng thật: bảng bị bỏ sót lớn nhất chỉ bằng 11% giới hạn; bảy view chưa đo. Phép đo phạm vi E3 đạt ở lượt chấm, nhưng chạy lại sau đó thì đỏ vì sổ giới hạn máy tự ghi không nằm trong danh sách cho phép; ba tệp test vẫn đúng một câu đổi mỗi tệp. Đề xuất giao HT81 sửa cả hai phép đo."
+}

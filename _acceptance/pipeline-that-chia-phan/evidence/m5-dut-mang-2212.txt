@@ -1,0 +1,9 @@
+Lượt E9 vòng 2 bị ngắt vì đứt kết nối tới M5, 2026-12-22 (giờ UTC) — cảnh AC-2 xảy ra ngoài đời, bản db-thu.sh ở commit 0c0ffade2
+03:15:59  kịch bản 1 (SIGTERM mẹ khi thợ phụ đang chạy ca): DB trước 2, DB còn 0; tiến trình test trước có, còn không — đạt
+03:16:02  kịch bản 2 bắt đầu: máy chủ chép DB của chính lượt, oneinvest_suite_pipeline_that_50915; chưa có ca test nào chạy
+03:16:23  kết nối ssh đứt (mã 255); bộ chấm trên M5 dừng cả cây: SIGTERM, hết ân hạn 10 giây thì SIGKILL
+03:18:08  kiểm: 0 tiến trình của lượt còn chạy; oneinvest_suite_pipeline_that_50915 CÒN trên cụm, 0 phiên nối
+03:24:56  kiểm lại: như trên, tiến trình 50915 không còn
+Kết luận: tiến trình dọn đúng, DB của chính lượt bị sót. AC-2 KHÔNG đạt ở cảnh này.
+Cách hiểu (suy từ mã, chưa có nhật ký của db-thu.sh lúc đó): bản ấy chờ phiên chép xong tới 80 giây rồi mới xoá, dài hơn ân hạn 10 giây.
+Sửa: db-thu.sh cắt phiên đang chép ngay khi bị dừng; E2 và E9 thêm cảnh dừng cả cây lúc DB của chính lượt đang chép.

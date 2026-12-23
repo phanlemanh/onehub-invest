@@ -85,3 +85,26 @@ export async function loadMotCanNha(db: Queryable): Promise<MotCanNha | null> {
 
 /** Có nguồn nào ghi luật ngừng rao chưa áp (khối hiện Alert). */
 export const luatChuaAp = (m: MotCanNha) => Object.values(m.tre).some((t) => t?.luat_v6 === "chua-ap")
+
+/** Một phần (mức gắn, mã nguồn; null = chỉ số một phần) có dòng tự soát lệch, kèm tên phép soát bằng chữ (null = dòng không ghi). */
+export type PhanLech = { phan: string | null; ten: string | null }
+
+/** Tên phép soát pipeline ghi ở `ten_soat` (soatDong, soatLat của pipeline/do-mot-can-nha.mjs) → chữ trên màn. */
+export const TEN_SOAT: Readonly<Record<string, string>> = {
+  "lat-lech": "Tổng các ô theo khu vực khác số chung",
+  "chua-gan-mat": "Thiếu ô «Chưa gắn»",
+}
+
+/** Dòng số lệch → một phần tử, còn lại rỗng (pass, skip, vắng dòng). Mã chưa có chữ thì hiện nguyên mã. */
+export function lechCua(dong: { status: string; ten_soat?: string } | null | undefined, phan: string | null = null): PhanLech[] {
+  if (dong?.status !== "fail") return []
+  const ma = dong.ten_soat
+  return [{ phan, ten: ma ? (Object.hasOwn(TEN_SOAT, ma) ? TEN_SOAT[ma] : ma) : null }]
+}
+
+/** Chữ dưới nhãn lệch: các phần cùng tên phép gộp một dòng («Căn, Toà: …»), khác tên thì mỗi tên một dòng. */
+export function chuLech(ds: PhanLech[]): string[] {
+  return [...new Set(ds.map((d) => d.ten))]
+    .map((ten) => [ds.filter((d) => d.ten === ten && d.phan).map((d) => d.phan).join(", "), ten].filter(Boolean).join(": "))
+    .filter(Boolean)
+}

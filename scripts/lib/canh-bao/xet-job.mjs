@@ -1,0 +1,188 @@
+// xet-job.mjs — VH5 (don-bao-dong-gia): xét kết cục các job nền trong một lượt 5 phút của bộ đẩy.
+// Nhận lời gọi lệnh qua `goiLenh` (scripts/canh-bao-day/goi-lenh.mjs, hay bản giả của test) — tệp này không gọi lệnh nào.
+// Trả cùng khuôn với dieu-kien.xet: khoá đang đỏ (`do`), dòng WARN, khoá không xét được; cộng trạng thái job mới để ghi.
+import { statSync } from "node:fs";
+import path from "node:path";
+
+import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
+import { catLuot, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
+
+/** Bước model mở khoá khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ. */
+export const BUOC_MODEL_GIO = 20;
+export const khoaJob = (ten) => `job-fail:${ten}`;
+const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob)]);
+/** Khoá job-fail thuộc bảng VH5 (gồm khoá bước model). */
+export const laKhoaVH5 = (khoa) => KHOA_BANG.has(khoa);
+
+const coTep = (tep) => {
+  try {
+    return statSync(tep).size;
+  } catch {
+    return null;
+  }
+};
+
+/** Trạng thái job đọc từ tệp: thiếu khoá hay sai kiểu thì như trống. */
+export function trangThaiJobRong(x) {
+  const o = x && typeof x === "object" ? x : {};
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const tu = typeof o.thuoc?.tu === "string" ? o.thuoc.tu : null;
+  // `biet`: thước đã từng cho kết luận (đỏ hay hết) kể từ lúc có tệp trạng thái. Mất tệp thì về false.
+  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true } };
+}
+
+/** Đọc kết quả lệnh thước `check-freshness.mjs --chi-cloud-sync`: "do" | "het" | "khong-do" | "la". */
+export function docThuoc(t) {
+  const dong = `${t?.ra ?? ""}\n${t?.loi ?? ""}`.split("\n");
+  const co = (dau) => dong.some((l) => l.startsWith(dau));
+  if (t?.ma === 1 && co("⚠️ Đồng bộ cloud: hỏng")) return "do";
+  if (t?.ma === 0 && co("Đồng bộ cloud: ổn")) return "het";
+  if (t?.ma === 0 && co("Đồng bộ cloud: không đo được")) return "khong-do";
+  return "la";
+}
+
+/**
+ * @param {object} o
+ * @param {{lietKe:()=>string[]|null, inJob:(nhan:string)=>string|null, thuoc:(x:{log:string,bayGio:Date})=>{ma:number|null,ra:string,loi:string}}} o.goiLenh
+ * @param {object} o.trangThai  khoá `job` của tệp trạng thái (có thể vắng)
+ * @param {Set<string>} o.dangMo  khoá đang mở (trạng thái + issue)
+ * @param {Date} o.bayGio
+ * @param {string} o.thuMucLog  thư mục nhật ký job (pipeline/logs của checkout chính)
+ * @param {string} [o.cloudSyncLog]  nhật ký cloud-sync cho lệnh thước (mặc định trong thuMucLog)
+ * @returns {{do: Map<string, object>, warn: string[], khongXet: Set<string>, trangThaiMoi: object, tomTat: {ten:string, chu:string}[]}}
+ */
+export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucLog, cloudSyncLog, bang = BANG_JOB, chuaBat = CHUA_BAT }) {
+  const tt = trangThaiJobRong(trangThai);
+  const doMap = new Map();
+  const warn = [];
+  const khongXet = new Set();
+  const tomTat = [];
+  const luc = bayGio.toISOString();
+  const csLog = cloudSyncLog ?? (thuMucLog ? path.join(thuMucLog, "cloud-sync.log") : null);
+
+  const ds = goiLenh.lietKe();
+  const doc = new Map(); // ten → kết quả đọc launchctl (null = không đo được)
+  if (ds === null) {
+    warn.push("WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này");
+    for (const j of bang) {
+      khongXet.add(khoaJob(j.ten));
+      tomTat.push({ ten: j.ten, chu: "không đo được" });
+    }
+  } else {
+    const theoBam = new Map(ds.map((n) => [bamNhan(n), n]));
+    const biet = new Set([...bang, ...chuaBat].map((j) => j.bamNhan));
+    for (const n of ds) if (!biet.has(bamNhan(n))) warn.push(`WARN canh-bao: nhãn launchd «${n}» không ở bảng bật hay chưa bật — chưa theo dõi`);
+    for (const j of bang) {
+      const nhan = theoBam.get(j.bamNhan);
+      const d = nhan ? docLaunchctl(goiLenh.inJob(nhan)) : null;
+      doc.set(j.ten, d);
+      if (!d) {
+        warn.push(`WARN canh-bao: job «${j.ten}» không đo được — ${nhan ? "launchctl print lỗi hay lạ khuôn" : `không thấy nhãn ${TIEN_TO}*`}`);
+        khongXet.add(khoaJob(j.ten));
+        tomTat.push({ ten: j.ten, chu: "không đo được" });
+      }
+    }
+  }
+
+  for (const j of bang) {
+    const d = doc.get(j.ten);
+    if (!d) continue;
+    const st = { lien: null, tu: null, ma: null, biDung: false, tinHieu: null, deadlock: false, ...tt.job[j.ten] };
+    const kc = ketCuc(st.xong, d, j.boQua);
+    // Số lượt vừa xong kể từ vạch; không biết khi chưa có vạch hay số lượt tụt (khởi động lại máy).
+    const soXong = st.vach !== undefined && st.vach !== null && d.xong > st.xong ? d.xong - st.xong : undefined;
+    st.xong = d.xong;
+    tomTat.push({ ten: j.ten, chu: d.xong > 0 ? (d.biDung ? "bị hệ thống dừng" : `mã ${d.ma}`) : "chưa chạy từ lúc khởi động" });
+
+    // Phần nhật ký của lượt vừa xong (ba job có đọc nhật ký).
+    let x = null;
+    const tep = j.nhatKy && thuMucLog ? tepNhatKy(thuMucLog, j.nhatKy) : null;
+    if (tep && kc !== null) {
+      const k = docKhoang(tep, st.vach ?? undefined);
+      if (k) {
+        const c = catLuot(j.ten, k.chu, d.dangChay, soXong);
+        x = xetChu(c.luot, { ma: d.ma, biDung: d.biDung, tron: k.tron });
+        st.vach = d.dangChay ? k.den - Buffer.byteLength(k.chu.slice(c.phanSau)) : k.den;
+      }
+    } else if (tep && !d.dangChay) {
+      const co = coTep(tep);
+      if (co !== null) st.vach = co;
+    }
+
+    if (kc === "bo-qua") warn.push(`canh-bao: ${j.ten} mã ${d.ma} — trạng thái đã biết, không tính`);
+    else if (kc === "do" && !x?.chiModel) {
+      st.lien = (st.lien ?? 0) + 1;
+      st.tu = st.tu ?? luc;
+      st.deadlock = Boolean(st.deadlock || x?.deadlock);
+      Object.assign(st, { ma: d.ma, biDung: d.biDung, tinHieu: d.tinHieu });
+    } else if (kc === "xanh" || kc === "do") {
+      Object.assign(st, { lien: 0, tu: null, deadlock: false, ma: d.ma, biDung: false, tinHieu: null });
+    }
+    // Bước model: thấy bước chạy xanh ở bất kỳ lượt nào (kể cả lượt đỏ vì bước khác) là hồi; chỉ lượt chỉ-lỗi-model cộng đếm hỏng.
+    if (x) {
+      for (const b of x.buocXanh) if (BUOC_MODEL.includes(b)) tt.buoc[b] = { lien: 0, tu: null, cuoi: luc, ma: 0 };
+      if (x.chiModel) {
+        for (const b of x.buocHong) {
+          const sb = { lien: 0, tu: null, ...tt.buoc[b.buoc] };
+          const moi = { lien: (sb.lien ?? 0) + 1, tu: sb.tu ?? luc, cuoi: luc, ma: b.ma };
+          tt.buoc[b.buoc] = moi;
+          warn.push(`WARN canh-bao: bước model «${b.buoc}» hỏng lần liền ${moi.lien} từ ${moi.tu}`);
+        }
+      }
+    }
+    tt.job[j.ten] = st;
+
+    const khoa = khoaJob(j.ten);
+    const mo = dangMo.has(khoa);
+    if (st.lien === null) {
+      if (mo) khongXet.add(khoa); // RF-3: chưa có kết cục nào từ lúc có trạng thái — không biết đã hồi chưa
+      continue;
+    }
+    if (st.lien >= j.nguong || (st.deadlock && st.lien >= 1) || (mo && st.lien >= 1)) {
+      doMap.set(khoa, {
+        nguon: null,
+        tinHieu: ["LAUNCHD", ...(st.deadlock ? ["DEADLOCK"] : [])],
+        job: { ma: st.ma, biDung: st.biDung, tinHieu: st.tinHieu, lien: st.lien, tu: st.tu },
+      });
+    }
+  }
+
+  // Thước «Đồng bộ cloud» (HT27) cho khoá cloud-sync.
+  const kcs = khoaJob("cloud-sync");
+  if (csLog && bang.some((j) => j.ten === "cloud-sync")) {
+    const kq = docThuoc(goiLenh.thuoc({ log: csLog, bayGio }));
+    if (kq === "do" || kq === "het") tt.thuoc.biet = true;
+    if (kq === "do") tt.thuoc.tu = tt.thuoc.tu ?? luc;
+    else if (kq === "het") tt.thuoc.tu = null;
+    else if (kq === "khong-do") warn.push("WARN canh-bao: thước Đồng bộ cloud không đo được — không mở, giữ issue thước đã mở");
+    else warn.push("WARN canh-bao: thước Đồng bộ cloud trả đầu ra lạ — giữ issue");
+    if (tt.thuoc.tu && kq !== "het") {
+      const v = doMap.get(kcs);
+      if (v) v.tinHieu = [...v.tinHieu, "DONG-BO-CLOUD"];
+      else {
+        const st = tt.job["cloud-sync"] ?? {};
+        doMap.set(kcs, { nguon: null, tinHieu: ["DONG-BO-CLOUD"], job: { ma: null, biDung: false, tinHieu: null, lien: st.lien ?? 0, tu: tt.thuoc.tu } });
+      }
+      khongXet.delete(kcs);
+    } else if ((kq === "la" || (kq === "khong-do" && !tt.thuoc.biet)) && dangMo.has(kcs) && !doMap.has(kcs)) {
+      khongXet.add(kcs); // đầu ra lạ, hay mất trạng thái mà thước chưa kết luận: không biết thước đã hết đỏ chưa
+    }
+  }
+
+  // Khoá bước model: đỏ khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ (không so với giờ hiện tại).
+  for (const b of BUOC_MODEL) {
+    const sb = tt.buoc[b];
+    const khoa = khoaJob(b);
+    const mo = dangMo.has(khoa);
+    if (!sb) {
+      if (mo) khongXet.add(khoa); // mất trạng thái: chưa thấy lượt nào của bước này — không biết đã hồi chưa
+      continue;
+    }
+    if (!(sb.lien >= 1) || !sb.tu || !sb.cuoi) continue;
+    // Issue đang mở thì một lần hỏng cũng giữ nó mở (đếm có thể vừa bắt đầu lại sau khi mất trạng thái).
+    if (mo || new Date(sb.cuoi).getTime() - new Date(sb.tu).getTime() >= BUOC_MODEL_GIO * 3600e3) {
+      doMap.set(khoa, { nguon: null, tinHieu: ["BUOC-MODEL"], job: { ma: sb.ma, biDung: false, tinHieu: null, lien: sb.lien, tu: sb.tu } });
+    }
+  }
+  return { do: doMap, warn, khongXet, trangThaiMoi: tt, tomTat };
+}

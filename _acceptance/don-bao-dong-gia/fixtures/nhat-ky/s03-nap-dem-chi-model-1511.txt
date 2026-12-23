@@ -1,0 +1,5 @@
+moi loi goi hong (2116/2116: GatewayInternalServerError)
+JOB FAIL [doc-gop-hang-ngay] bước hom-qua mã 1
+moi loi goi hong (734/734: GatewayInternalServerError)
+JOB FAIL [doc-gop-hang-ngay] bước hom-kia mã 1
+JOB FAIL [s03-import-daily] bước doc-gop-hang-ngay mã 1

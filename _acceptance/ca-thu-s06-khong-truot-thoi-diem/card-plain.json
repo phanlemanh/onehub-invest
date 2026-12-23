@@ -1,0 +1,139 @@
+{
+  "feature_plain": "Bộ kiểm tự động trên GitHub thôi báo đỏ oan vì máy chạy chậm ở ca thử «dừng lượt thu S06». Ngày 21/12 ca này làm nhánh chính đỏ dù không ai đổi gì ở phần thu. Gốc: ca thử gửi lệnh dừng trước khi bộ thu giả kịp sẵn sàng nhận; chèn trễ 0,5 giây vào đúng chỗ đó thì tái hiện y nguyên lỗi. Chỉ sửa ca thử; bộ thu S06 đang chạy hằng ngày không đổi.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ chờ bộ thu giả sẵn sàng rồi mới gửi lệnh dừng: máy chậm thêm 0,5 giây ca thử vẫn xanh. Có một ca giữ cách chờ cũ để chứng nó đúng là lỗi đã làm CI đỏ."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ chờ cả script thu sẵn sàng, không chỉ bộ thu giả. Script sau này đổi khác chỗ ca thử bám vào thì ca thử báo thẳng tên chỗ bị mất."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ giữ ca thử còn bắt được lỗi thật: năm bản script cố ý làm hỏng đều phải bị bắt, và bắt vì đúng lỗi của từng bản."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chạy trọn tệp 56 ca không đỏ, không bỏ qua ca nào, và lặp 20 lượt nối tiếp đều xanh; script thu, bộ thu và hồ sơ S06 cũ giữ nguyên từng chữ."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG sửa khe khoảng 0,5 mili giây ở script thu thật. Lệnh dừng rơi đúng khe thì ngày đó không có dấu dừng, còn bộ thu chạy tiếp tới hết lượt nên lượt sau có thể chạy chồng. Chỉ chạm khi có người hay máy dừng lượt thu; giám sát đã ghi sổ, chưa có mã hàng."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG canh khe ấy bằng ca thử: khe có rộng ra thì các ca này vẫn xanh."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG đổi điều ca «hai lượt thu chạy chồng» đang đo."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG soát 16 tệp ca thử khác cũng gửi lệnh dừng; có thể còn tệp mắc cùng lỗi."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Không quét nhiều chiều, vì chỉ có ba chỗ gửi lệnh dừng và hai bên nhận."
+    },
+    {
+      "i": 1,
+      "p": "Bên nào sẵn sàng muộn: bộ thu giả (AC-1) và script (AC-2). Đủ vì lệnh dừng chỉ đi qua hai bên này."
+    },
+    {
+      "i": 2,
+      "p": "Mọi chỗ gửi lệnh dừng: ba chỗ, đếm trong tệp; sửa xong còn một chỗ chung (AC-4)."
+    },
+    {
+      "i": 3,
+      "p": "Ca thử còn bắt được lỗi thật: năm bản làm hỏng (AC-3)."
+    },
+    {
+      "i": 4,
+      "p": "Không làm hỏng phần khác: các ca còn lại và phần thu giữ nguyên (AC-4)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Ca chứng lỗi cũ dựa vào số giây nên sẽ tự đỏ khi máy chậm. Đã đổi: giữ đúng chỗ tới khi lệnh dừng đã gửi, không dùng số giây."
+    },
+    {
+      "i": 1,
+      "p": "Còn một đường khác ra cùng chữ lỗi, khi script đứng yên quá 2 giây. Đã ghi vào giới hạn; ca chứng lỗi phân biệt được hai gốc."
+    },
+    {
+      "i": 2,
+      "p": "Không có gì chứng các ca thường ngày dùng cách chờ mới. Đã sửa: cả tệp chỉ còn một chỗ gửi lệnh dừng, có phép đếm."
+    },
+    {
+      "i": 3,
+      "p": "Không biết ép trễ có trúng đủ ba bước không. Đã sửa: mỗi bước phải để lại dấu đã bị chậm."
+    },
+    {
+      "i": 4,
+      "p": "Ép trễ ở script thiếu ca chứng lỗi cũ. Đã thêm."
+    },
+    {
+      "i": 5,
+      "p": "Script đảo thứ tự hai dòng sẵn sàng thì lỗi trở lại. Đã sửa: đảo thứ tự là ca thử báo ngay."
+    },
+    {
+      "i": 6,
+      "p": "Hai lỗi khác nhau cho cùng một chữ. Đã tách chữ."
+    },
+    {
+      "i": 7,
+      "p": "Ba ca bắt lỗi của phần chạy chồng không kiểm lý do đỏ. Đã sửa: cả năm ca đều kiểm."
+    },
+    {
+      "i": 8,
+      "p": "Phép kiểm chữ có thể đạt giả khi thiếu tệp. Đã sửa: bản chưa tráo phải xanh trước."
+    },
+    {
+      "i": 9,
+      "p": "Dấu sẵn sàng ra muộn hơn có thể làm ca khác đọc hụt. Đã soát: chỉ bước dọn dẹp đọc nó."
+    },
+    {
+      "i": 10,
+      "p": "Lặp 20 lượt trên máy rảnh không nói lên gì. Đã sửa: mỗi lượt có cả hai ca ép trễ."
+    },
+    {
+      "i": 11,
+      "p": "Lỗi xảy ra trên GitHub mà không đòi bằng chứng từ đó. Đã thêm: trước khi gộp phải đọc nhật ký CI của chính PR."
+    },
+    {
+      "i": 12,
+      "p": "Lượt chạy trọn tệp không tự đếm ca. Đã sửa: đòi đúng 56 ca."
+    },
+    {
+      "i": 13,
+      "p": "Chỉ thử trường hợp thiếu dòng, chưa thử thừa dòng. Đã thêm."
+    },
+    {
+      "i": 14,
+      "p": "Bộ đếm có thể đỏ oan tuỳ bản Node. Đã sửa cách đếm."
+    },
+    {
+      "i": 15,
+      "p": "Phép đo «không đổi» chưa khai hồ sơ S06 cũ. Đã khai."
+    },
+    {
+      "i": 16,
+      "p": "Khe thật của script chưa có mã theo dõi. Đã ghi rõ là chưa có mã."
+    },
+    {
+      "i": 17,
+      "p": "Chưa nói bộ ca thử không canh khe ấy. Đã ghi vào phần không làm."
+    },
+    {
+      "i": 18,
+      "p": "Chưa nói còn bao nhiêu tệp cùng kiểu. Đã đếm: 16 tệp, chưa soát."
+    }
+  ]
+}

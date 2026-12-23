@@ -54,6 +54,9 @@ jobs:
         env: { POSTGRES_USER: oneinvest, POSTGRES_PASS: oneinvest, POSTGRES_DB: oneinvest }
         ports: ["5433:5432"]
         options: --health-cmd "pg_isready -h localhost -U oneinvest -d oneinvest" --health-interval 3s --health-timeout 3s --health-retries 40
+    env:
+      # HT69 AC-4: phép quét lược đồ (pipeline/scripts/tin-anh-luoc-do.test.mjs) chỉ chạy trên DB tên oneinvest_suite_*; trên CI thiếu DB thì đỏ.
+      LUOC_DO_DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_luoc_do
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,6 +75,15 @@ jobs:
         run: find pipeline -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
       - name: dựng DB trống từ migration
         run: node scripts/ci-db-init.mjs
+      - name: dựng DB riêng cho phép quét lược đồ # HT69 AC-4 — tạo rỗng rồi áp migration (chép TEMPLATE bị từ chối vì DB mẫu còn phiên khác)
+        run: |
+          node -e '
+            const pg = require("./app/node_modules/pg");
+            const c = new pg.Client({ connectionString: "postgres://oneinvest:oneinvest@localhost:5433/postgres" });
+            c.connect().then(() => c.query("CREATE DATABASE oneinvest_suite_luoc_do")).then(() => c.end())
+              .catch((e) => { console.error(e.message); process.exit(1); });
+          '
+          DATABASE_URL="$LUOC_DO_DATABASE_URL" node scripts/ci-db-init.mjs
       - name: test
         working-directory: pipeline
         run: |
