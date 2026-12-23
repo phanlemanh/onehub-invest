@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 585a453c0f23746a4244958a3a0cd88f78dc9d8d
-human_signoff:
+human_signoff: Mạnh 2026-12-23
 ---
 
 # Evidence Report: tran-ca-test-theo-so-do
