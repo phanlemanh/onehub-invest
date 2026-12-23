@@ -112,17 +112,17 @@ Hàng này không thuộc diện miễn của hàng nền: xong khi số trên d
 | Hai: đổi giá | tin bán S03 trên Căn giá tốt | 655 → 647 |
 | Hai: đổi giá | tin có ít nhất một lần đổi giá trong lịch sử theo bài | 0 → 140 |
 
-Đo 23/12 bằng mã có AC-10. **Vì sao tin tăng 3.981:** gom hiện nay dồn nhiều căn khác nhau của một người vào một tin (2.327 tin cũ bị tách). Đọc tay 60 tin tăng lấy ngẫu nhiên, so với tin cùng gốc:
+Đo 23/12 bằng mã có AC-10. **Vì sao tin tăng 3.981:** gom hiện nay dồn nhiều căn khác nhau của một người vào một tin (2.327 tin cũ bị tách). Đọc tay 60 tin tăng lấy ngẫu nhiên, so với tin cùng gốc (một người đọc, phân loại từng tin ở `doc-tay-60-tin-tang.tsv`):
 
 | Đọc tay | Số tin | Tỷ lệ, cận Wilson 95% |
 |---|---|---|
-| rõ khác căn (khác toà, khác khu, khác nội thất) | 21 | 35% (24–48%) |
-| nhiều khả năng cùng căn, chữ bài viết khác nhau hay thiếu trường | 18 | 30% (20–43%) |
+| rõ khác căn (khác toà, khác khu, khác nội thất) | 19 | 32% (21–44%) |
+| nhiều khả năng cùng căn, chữ bài viết khác nhau hay thiếu trường | 20 | 33% (23–46%) |
 | không rõ | 13 | 22% |
 | chỉ có ảnh, khác bộ ảnh | 7 | 12% |
 | không phải tin rao căn | 1 | 2% |
 
-Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng tách nhầm khoảng 800 đến 1.700 tin. Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy.
+Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng tách nhầm khoảng 900 đến 1.800 tin. Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy.
 
 Đối chứng: DB thử riêng nạp ba lượt khi tắt thì 0 tin đổi, Căn giá tốt 622 cả ba lượt. Đường nối: 0 `offer_id` mất nối ở cả hai chặng. Bài ảnh: 11.220 bài là 1.560 bộ ảnh, thành 1.561 tin; một bộ ảnh ở hai tin vì hai nhãn
 đọc khác nội dung; 0 tin mang hai bộ ảnh (trước khi bật có 286 tin như vậy). 35 tin gộp nhiều người đăng, 182 bài của người đăng sau; 177 người đăng đều tra được từ tin.
@@ -156,7 +156,7 @@ Thẻ Cổng Bằng chứng có một mục riêng, lời thường: dừng tron
 - Lần đổi giá thật rơi đúng vào lượt nạp dọn vết sau khi tắt `doi-gia`: lượt ấy chặn trigger 059, nên không có dòng lịch sử cho lần đó. Chỉ một lượt, và chỉ khi có vết để dọn.
 - Một căn hiện hai dòng trên Căn giá tốt vì hai người cùng rao: có từ trước, hàng này không chữa. Trên bản chép 20/12, 213 trong 622 dòng (34%) nhiều khả năng lặp một căn đã có dòng khác; sau hai chặng là
   218 trong 647 dòng. Hàng riêng: GT19 «Căn giá tốt không lặp căn», chưa mở. Đọc tay 25 cặp: 23 cặp rõ là cùng căn (cận Wilson 95%: 75,0–97,8%). Nối hai người rao là việc của bậc Gắn căn (mục 41 Q1).
-- Tin có chữ của cùng một căn mà chữ bài khác nhau hay thiếu trường vẫn đứng riêng (18 trong 60 tin đọc tay): luật «thiếu chứng cứ thì tách» của GT5.
+- Tin có chữ của cùng một căn mà chữ bài khác nhau hay thiếu trường vẫn đứng riêng (20 trong 60 tin đọc tay): luật «thiếu chứng cứ thì tách» của GT5.
 - Hai bộ ảnh khác nhau của cùng một căn (442 tin trên bản chép, không trường nào lệch): giữ là hai tin, vì trường do model đọc không đủ chứng cứ cùng căn.
 - Trần giá trên mét vuông cho tin thuê: bản chép có 2 tin thuê trên 5 triệu/m², chưa đủ căn cứ đặt trần riêng.
 - Ba cột tín hiệu lên cloud hay hiện trên Căn giá tốt, cổng Invest: cần lời riêng cho DDL cloud.
