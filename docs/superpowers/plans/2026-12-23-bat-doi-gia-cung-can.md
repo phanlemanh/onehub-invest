@@ -19,6 +19,7 @@ theo tập bài; bảy lệnh đo đứng trên khung ấy, mỗi lệnh có chi
 - Không sửa `db/migrations/**`, không sửa thước của GT5, GT6, GT9 (`ham-gom.sh`, `gt6-db.mjs`); chỉ gọi lại.
 - Kho công khai: phép đo chỉ in số đếm và `offer_id`; không chữ bài, tên, SĐT, tên nguồn thật.
 - Mọi phép đo mới có cặp hai chiều trên cùng bản chép: vật lành thì xanh, phá vật trong bản sao thì đỏ với thông điệp ghim số hoặc `offer_id`. Đỏ vì lỗi nhập mã không tính.
+- Bản chép DB máy thu trên M5 thay ngày 23/12 khoảng 14:20. Mọi phép đo so hai chiều trên cùng một bản chép; không phép đo nào ghim số của bản 20/12. Một lượt đo không vắt qua lúc thay bản chép.
 - Mốc mã: trước GT6 là `1c389fe40`; mã PR 842 là `49cb0508f`. Mốc 45 ngày của Căn giá tốt cố định bằng `MOC` cho cả lượt.
 - Một lượt nạp S03 trên M5 mất 330–504 giây (đo 23/12). Phép đo nhiều lượt chạy tối đa hai DB thử song song.
 
@@ -68,7 +69,7 @@ Phục vụ E1 (AC-1, AC-2) · independent: true sau Task 1 · verify: `gia-m2.s
 
 - [ ] Một DB, hai tầng bật, đổi giá tắt; nhân thành hai DB chạy song song: `1c389fe40` ở DB một, HEAD ở DB hai; sau đó `49cb0508f` ở DB một.
 - [ ] HEAD so `1c389fe40` trên tin có chữ: giá, tập bài, tin cậy, tập dòng lịch sử 0 khác; mọi tin khác `price_perm2` đều khác `area_m2`, và số ấy lớn hơn 0; 0 tin quá 1 tỷ/m²; in số tin để trống vì trần.
-- [ ] Chiều đỏ: cùng phép so với `49cb0508f` thoát 1, in số tin lệch (nền 228 trên bản chép 20/12). Chạy ở M5; commit.
+- [ ] Chiều đỏ: cùng phép so với `49cb0508f` thoát 1, in số tin lệch, lớn hơn 0 (bản chép 20/12 là 228; số ấy không phải ngưỡng). Chạy ở M5; commit.
 
 ### Task 4: Bật, tắt, bật lại, lùi 176
 
@@ -113,6 +114,7 @@ Phục vụ AC-9, phần «Số đổi trên màn» · independent: false (cần
 - [ ] Mỗi chặng đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước (DB và bảng phát biểu riêng), cách lùi, lệnh kiểm sau. Bất biến lệch một là lùi; số trôi so với lượt chạy thử trong 24 giờ, quá 2% thì dừng và báo.
 - [ ] Giờ áp 22:15–23:50 giờ VN: lịch nạp nhanh chạy 07:00–22:00 mỗi 15 phút, lượt trọn chạy 00:00 (đọc launchd 23/12). Quá 23:50 mà chặng nào chưa kiểm xong thì lùi chặng ấy. Ghi cách biết không lượt nào đang chạy trước mỗi lần kiểm. Lượt nạp trong buổi áp dùng chính `scripts/zalo-import-daily.sh --luot-nhanh`.
 - [ ] Mục tạm dừng `cloud-sync` bằng lời thường: bao lâu, ai dừng, ai bật lại, kiểm đã bật lại bằng gì. Ghi rõ: không có lời đích danh của Mạnh thì không áp.
+- [ ] Đo lại bảng «Số đổi trên màn» của hợp đồng và ca Hỏi-3 trên bản chép mới, ghi cạnh số bản 20/12 mà Mạnh đã duyệt. Ngưỡng của AC-9 (10 tin mỗi trường, 2% Căn giá tốt) giữ nguyên: vượt thì báo đỏ và trình Mạnh, không nới.
 - [ ] Diễn tập chuỗi lệnh trên DB thử; chép số thật vào hồ sơ; commit.
 
 ### Task 8: Khoá sổ trước khi chấm
