@@ -602,7 +602,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 34. **Đọc gộp S03 chạy hằng ngày, trần 20 USD/ngày** (07/11, Mạnh «Đồng ý trần 20 usd/ngày. Còn lại theo khuyến nghị»;
     đóng Hỏi-1 của PL30): chạm trần thì dừng có tên. 08/11 Mạnh «1. Bật toàn bộ bài 2. Nghiệm thu sau»: phạm vi là toàn bộ bài
     S03 mới đã khử trùng theo tin (~9.000 bài, ~15 USD/ngày), không chỉ dự án GCM1; đọc lại kho cũ ước tiền và trình riêng; phiên
-    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34.
+    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34. *(Phạm vi của trần: đã thay bởi mục 82, 23/12; trần nay
+    chung cho mọi việc dùng model. Phần còn lại của mục này giữ nguyên.)*
 37. **Danh bạ phường/xã toàn quốc và 150 dự án S08** (08/11, Mạnh «Đồng ý»): nạp đủ 3.321 xã, phường, đặc khu theo mã của
     Cục Thống kê (dữ liệu công, sinh ở repo onehub-quy-hang), tên xã cũ là bí danh, ranh giới OSM khớp vào mã; mở danh bạ
     toà–trục–căn ra 150 dự án của danh mục S08 (từ 08/11 công khai, mục 38). Hàng PX1, PX2.
@@ -1625,7 +1626,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       của phiên giám sát. Theo mục 77 điều 6, chỉ BT1, BT2, BT22 (chỉ đọc, chỉ thêm tài liệu) mở vòng trước khi đường găng
       hiện tại khép.
     - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh ở cổng của nó): model trọng tài nhận chữ bài (luật 6); nâng bất kỳ
-      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7; job nền mới và đổi lịch trên máy thu; luật rút
+      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7 *(23/12: đã có lời, mục 82)*; job nền mới và đổi lịch trên máy thu; luật rút
       tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
       API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
 79. **Gom hàng tồn vào sáu mốc MSD; giải ba mốc «phần sau»; dọn mục chờ** (17/12). Việc: chưa có mã · tên ngắn «gom hàng
@@ -1772,6 +1773,33 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - Câu giao viết lại trước khi mở, lý do từng hàng ở mục 1 của bản rà: DA8 ba nút Grand Park và dự án cha · DA11 dự án S07
         vào bảng nối · DA12 thấp tầng mỗi nhà một toà · DA16 thuộc tính danh mục thành phát biểu đúng cấp · DA38 dự án con từ
         hậu tố khu · DA47 phân khu Senique và toà treo. Thêm PH5 `property_subtype` theo RESO: ghi tiêu chí tách là cách xây.
+
+82. **Trần chung tiền model: 20 USD mỗi ngày, 500 USD mỗi tháng, cho mọi việc dùng model** (23/12). Việc: chưa có mã · tên ngắn
+    «mục 82 trần chung tiền model». Sửa phạm vi của mục 34.
+    - **Lời Mạnh:** 23/12 lúc 17:30:45 giờ Việt Nam (10:30:45Z), gõ ở phiên báo cáo đợt, «Duyệt trần chung».
+    - **Câu đã hỏi**, nguyên văn, cùng phiên lúc 17:20 (10:20Z):
+      - Câu cuối tin: «Anh duyệt trần chung 20 USD mỗi ngày, 500 USD mỗi tháng cho mọi việc dùng model, hay giữ trần cũ?»
+      - Mục 1 của phần «Cần anh chốt» trong tin ấy: «Trần chung 20 USD mỗi ngày, 500 USD mỗi tháng. Báo cáo trước em ghi TT2 đọc
+        gộp S03 liên tục «chờ anh chốt trần tiền», chưa đủ ý. Anh đã duyệt 20 USD mỗi ngày từ 07/11, nhưng chỉ cho lượt đọc đêm;
+        nay cần mở cho mọi việc và chạy cả ngày.»
+    - **Nội dung:** một trần cộng chung tiền của mọi việc dùng model, tính cả ngày chứ không riêng lượt đêm. Thay phạm vi của lời
+      07/11 (mục 34), vốn chỉ cho lượt đọc đêm. Phần khác của mục 34 giữ nguyên: chạm trần thì dừng có tên; đọc lại kho cũ vẫn ước
+      tiền và trình riêng. Trần nhỏ hơn đã đặt cho từng việc, từng lượt vẫn đứng, nằm trong trần chung.
+    - **Số đã trình cùng câu hỏi:** đang chi khoảng 5,7 USD mỗi ngày; mở đủ các việc khoảng 13,2 USD mỗi ngày (397 USD mỗi tháng);
+      số bài tăng một nửa thì 21,2 USD mỗi ngày, vượt trần, khi đó dừng lần đọc thứ hai trước. Lần đọc một là tiền thật của 22
+      lượt đêm tháng 12; lần đọc hai và phân xử suy từ bộ 48 thẻ, mẫu nhỏ. Bảng tính này chưa gồm bài S05, gói thuê bao Claude Code
+      và ZCode, máy và cloud.
+    - **Model của BT25 model trọng tài:** 23/12 lúc 17:34:55 (10:34:55Z), cùng phiên, Mạnh «Model thứ ba đã duyệt», trả lời câu «BT25
+      model trọng tài dùng model thứ ba đã duyệt, hay model lớn?». Phần giải thích kèm câu hỏi: «em nghiêng về model thứ ba trong ba
+      model anh đã duyệt, khoảng 1,9 USD mỗi ngày. Model lớn như Sonnet 5.6 khoảng 36 USD mỗi ngày, vượt trần vừa duyệt và phải sửa
+      luật về model được đọc bài.» Câu hỏi không nêu tên; bảng tính ở tin 17:20 ghi model ấy là DeepSeek V4.1 Flash, phân xử khi Haiku
+      5.5 và GLM-5.3 Flash đọc lệch nhau. Lời này chọn model, chưa mở BT25 và chưa cho ô nào tự quyết (luật 7, mục 61).
+    - **Hai lời này KHÔNG phủ:**
+      - đổi lịch hay plist launchd (cần lời riêng);
+      - đơn vị tiền ghi sổ, USD hay đồng, của PL31b giá model Gateway: đã hỏi hai lần, Mạnh chưa trả lời;
+      - model ngoài ba model đã duyệt để đọc tin (luật 6, mục 33).
+    - **Thi hành:** HT87 trần chung tiền model. Lúc ghi mục này, trần trong mã còn đặt theo từng việc, từng lượt; chưa có chỗ nào cộng
+      chung theo ngày và tháng, nên trần chung chưa tự chặn được cho tới khi HT87 chạy.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
