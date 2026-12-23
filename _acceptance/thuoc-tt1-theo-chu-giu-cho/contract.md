@@ -5,7 +5,7 @@ slug: thuoc-tt1-theo-chu-giu-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-23-thuoc-tt1-theo-chu-giu-cho-design.md
 lo_trinh_ma: HT86
 approved_by: Mạnh
