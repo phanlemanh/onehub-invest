@@ -170,6 +170,24 @@ tháng: T_tháng + ước ≤ 500 − chừa(nhóm) − (conNgay − 1) × (0 | 
 - [ ] Phát lại tháng 12 qua `xetTran`: 0 lời bị từ chối, hơn 90.000 lời. Tiền tháng 12 so `silver_labels.cost_usd`: lệch tối đa 1%.
 - [ ] Điền năm mục của hồ sơ áp bằng số chạy thử; ghi hai tài liệu; đặt `status: implemented`; commit.
 
+## Gộp và áp lên máy thu
+
+Bước làm mọi lời gọi model bị từ chối là **kéo mã mới về checkout chính khi bảng 183 chưa có**, không phải bước gộp trên GitHub: việc nền của máy thu chạy mã từ checkout chính. Áp bảng trước rồi mới kéo mã thì không có quãng bị từ chối.
+
+| Giờ Việt Nam | Bước | Lời gọi model |
+|---|---|---|
+| 09:00 | Gộp PR. Giữ lượt kéo main ở checkout chính | mã cũ, chạy như thường |
+| ngay sau | Sao lưu `ai_calls`, `ai_model_prices`; áp 183 từ đúng commit vừa gộp | mã cũ, chạy như thường |
+| ngay sau | Kéo main về checkout chính | **từ đây mã mới; bị từ chối nếu bước trên chưa xong** |
+| ngay sau | Lệnh kiểm sau; so tiền tháng với số chạy thử; so `ai_calls` với `ai_spend` từ lúc áp | mã mới, có trần |
+| 11:00 | Hết khung sáng | |
+
+- Khung chính 09:00–11:00: 14 ngày tới 23/12 không có lời gọi model nào từ 05:00 tới 12:59 (`evidence/do-nen.json`, mục `gio`). Khung dự phòng cùng ngày: 19:00–21:00, cũng 0 lời.
+- Trễ quá 21:00 thì không gộp trong ngày, dời sang 09:00 hôm sau. Không bao giờ để lượt đọc 00:00 gặp mã mới mà thiếu bảng.
+- Kéo mã rồi mà áp hỏng: trả checkout chính về commit trước lượt kéo, việc nền chạy lại bằng mã cũ. Lùi cả hai thì trả mã trước, chạy `lui-183.sql` sau.
+- Lời gọi rơi vào giữa lúc áp và lúc kéo mã thì có ở `ai_calls` mà thiếu ở `ai_spend`; bước kiểm so hai sổ, lệch thì dừng và báo.
+- Cổng Ops trên máy chủ lên bản mới ngay khi gộp; tới lượt đẩy bản tin kế của máy thu, trang chưa hiện hai số tiền.
+
 ## Thứ tự
 
 1 → 2 → 3 → 4, rồi 5 → 7 và 6, cuối cùng 8. Làm tuần tự trong một phiên: các task nối nhau qua `tran-chung.ts` và `goi-model.ts`.
