@@ -15,6 +15,11 @@ thay("    // stg_zalo_posts.snapshot_id có khoá ngoại", `    {
       const r = await c.query(\`INSERT INTO \${sc}.stg_zalo_posts SELECT t.* FROM public.stg_zalo_posts t WHERE \${TEST_POST_SQL_T}
         OR (t.post_id, t.snapshot_id) IN (SELECT post_id, snapshot_id FROM public.stg_zalo_posts ORDER BY md5(post_id) LIMIT ${n})\`);
       await c.query(\`ANALYZE \${sc}.stg_zalo_posts\`);
+      const t1 = performance.now();
+      const nghi = await c.query(\`UPDATE sale_offer_records o SET retired_at = now(), retired_reason = 'het_trong_luot'
+        WHERE o.source IN ('S03', 'S05') AND o.retired_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM unnest(o.post_ids) u JOIN \${sc}.stg_zalo_posts t ON t.post_id = u)\`);
+      console.log(\`cho nghỉ ngoài tập: \${nghi.rowCount} tin, \${Math.round(performance.now() - t1)} ms\`);
       console.log(\`tap bai: \${r.rowCount} bài, \${Math.round(performance.now() - t0)} ms\`);
     }
     // stg_zalo_posts.snapshot_id có khoá ngoại`);
