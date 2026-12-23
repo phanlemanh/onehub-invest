@@ -1,0 +1,43 @@
+tin S03 đang sống, vào máy 16–22/12: 2503 · chỉ có ảnh 520 · đủ điều kiện hiện 669
+
+[1a] TIN CHỮ đủ điều kiện hiện: giờ đủ điều kiện so với giờ có nhãn
+tổng 669 · chưa có nhãn 15 · đủ điều kiện TRƯỚC nhãn 652 · sau nhãn 2
+trước nhãn bao lâu (phút): p50 733 · p90 2123
+đã LÊN CLOUD trước khi có nhãn: 643
+trong 2 tin sau nhãn, phường đến từ dự án mà dự án đến từ nhãn: 0 · thành tin sau nhãn: 0
+luật đưa phường của các tin sau nhãn: {"dia-chi-the-nhom":2}
+trễ thêm vì chờ nhãn ở 0 tin ấy (thành tin → đủ điều kiện, phút): p50 - · p90 -
+
+[1b] TIN CHỈ CÓ ẢNH
+tổng 520 · mỗi ngày 74 · đủ trường để hiện 0 · lên cloud, cổng, API: 0 (luật giữ ở máy thu)
+vào máy → thành tin ở máy thu (phút): p50 1114 · p90 2317 · nhãn → thành tin: p50 354 · p90 404
+
+[1c] DỰ ÁN, TOÀ, PHÂN KHU trên tin chữ: lần đầu có là nhờ nhãn hay nhờ luật khác
+tin chữ · project_node_id: có 1843/1983 · chỉ nhờ nhãn 33 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1230 · p90 2490
+tin chữ · universal_property_id: có 723/1983 · chỉ nhờ nhãn 36 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1246 · p90 2386
+tin chữ · subzone_node_id: có 392/1983 · chỉ nhờ nhãn 104 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1157 · p90 2670
+tin chữ đủ điều kiện hiện · project_node_id: có 665/669 · chỉ nhờ nhãn 21 · các tin ấy hiện rồi mới có ô này sau (phút): p50 975 · p90 1275
+tin chữ đủ điều kiện hiện · universal_property_id: có 360/669 · chỉ nhờ nhãn 21 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1260 · p90 2386
+tin chữ đủ điều kiện hiện · subzone_node_id: có 123/669 · chỉ nhờ nhãn 26 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1216 · p90 2430
+
+[2] TRỄ THẬT vào máy → hiện được trên cổng và API, tin chữ đủ điều kiện (phút)
+2026-12-16 n 104 | đầu cuối p50 33 · p90 47 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 25 · p90 31
+2026-12-17 n 127 | đầu cuối p50 38 · p90 167 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 11 · p90 60 | bổ sung trường p50 0 · p90 0 | lên cloud p50 25 · p90 94
+2026-12-18 n 102 | đầu cuối p50 37 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 28 · p90 37
+2026-12-19 n 95 | đầu cuối p50 36 · p90 56 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 18 | bổ sung trường p50 0 · p90 0 | lên cloud p50 21 · p90 35
+2026-12-20 n 57 | đầu cuối p50 36 · p90 55 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 8 · p90 16 | bổ sung trường p50 0 · p90 0 | lên cloud p50 23 · p90 42
+2026-12-21 n 84 | đầu cuối p50 48 · p90 62 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 19 | bổ sung trường p50 0 · p90 0 | lên cloud p50 31 · p90 43
+2026-12-22 n 100 | đầu cuối p50 48 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 23 | bổ sung trường p50 0 · p90 0 | lên cloud p50 33 · p90 44
+7 ngày n 669 | đầu cuối p50 39 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 18 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 43
+vào 07–22h n 636 | đầu cuối p50 38 · p90 59 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 42
+vào 22–07h n 33 | đầu cuối p50 122 · p90 242 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 92 · p90 215 | bổ sung trường p50 0 · p90 0 | lên cloud p50 29 · p90 94
+trung bình cộng được: gom 0.5 + nạp, dựng tin 16.8 + bổ sung trường 5.6 + lên cloud 29.0 = 51.9
+07–22h, đủ trường ngay khi thành tin n 615 | đầu cuối p50 37 · p90 56 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 42
+lượt đồng bộ cloud: dài p50 10 · p90 14 · cách nhau p50 30 · p90 34
+tin thiếu phát biểu: loại hình 0, phường 1 trên 669
+
+[3] MÔ PHỎNG đổi chặng lên cloud trên cùng các tin (giờ đủ điều kiện giữ nguyên số thật)
+tăng dần, hẹn 15′, 130 s: lên cloud p50 14 · p90 14 · đầu cuối p50 26 · p90 33 · riêng 07–22h p50 26 · p90 32
+tăng dần, hẹn 15′, 260 s: lên cloud p50 16 · p90 16 · đầu cuối p50 28 · p90 35 · riêng 07–22h p50 28 · p90 34
+tăng dần, hẹn 2′, 130 s: lên cloud p50 4 · p90 6 · đầu cuối p50 17 · p90 26 · riêng 07–22h p50 16 · p90 23
+TT2 đọc trước khi dựng tin (+92 s mọi tin, nhịp cloud như nay): đầu cuối p50 42 · p90 68

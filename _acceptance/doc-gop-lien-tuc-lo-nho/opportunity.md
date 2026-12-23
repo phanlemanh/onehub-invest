@@ -144,3 +144,22 @@ mở lại là vòng phút tới API, không phải Invest.
 
 Số mới ở `discovery/do-nen-2312.txt` và design §1. Ngưỡng SỐNG và CHẾT đề xuất ngày 03/12 giữ nguyên
 (phán trên bài vào 07–22h). Trần tiền tách hai lớp: bước đọc ban ngày 10 USD, mọi việc cộng lại 20 USD (HT87).
+
+## Kết quả đo điều kiện mở lại (23/12, chiều): KHÔNG sớm hơn, giữ «xếp lại»
+
+Lệnh `discovery/do-hien-2312.mjs`, số ở `do-hien-2312.txt`. Bản chép DB máy thu tới 23/12 06:44Z, tin S03 còn sống, vào máy 16–22/12.
+
+| Nhóm tin | Số tin 7 ngày | Nhãn có làm tin hiện sớm hơn trên cổng và API không |
+|---|---|---|
+| Tin chữ đủ điều kiện hiện | 669 | Không. 652 tin đủ điều kiện trước khi có nhãn, sớm hơn 733 phút (p50); 643 tin đã lên cloud trước nhãn; 15 tin chưa có nhãn; 2 tin sau nhãn nhưng không nhờ nhãn |
+| Tin chỉ có ảnh | 520 | Không. Luật giữ chúng ở máy thu, và 0 tin đủ trường để hiện. Trên máy thu chúng chờ 1.114 phút (p50) mới thành tin |
+| Dự án, toà, phân khu | tối đa 68 lượt ô trên 669 tin (21 · 21 · 26) | Tin không hiện sớm hơn; riêng các ô này chỉ có nhờ nhãn và tới muộn 975–1.260 phút (p50) sau khi tin hiện |
+
+Trễ thật «vào máy → hiện được»: p50 39′, p90 68′ (bài vào 07–22h: 38′ và 59′). Lên cloud chiếm nhiều nhất: p50 26′, p90 43′; nạp và dựng tin
+p50 11′, p90 18′. Đọc trước khi dựng tin như thiết kế TT2 làm p50 thành 42′, tức chậm hơn.
+
+Vì vậy thẻ Cổng Phạm vi trình lúc chiều 23/12 được rút, `decision` giữ `park`. Thiết kế, hợp đồng nháp và phép đo giữ lại để dùng khi nhãn thật sự quyết
+việc tin hiện (vd tin chỉ có ảnh được phép lên cổng).
+
+Giới hạn: chỉ đếm tin còn sống tới 23/12; giờ lên cloud là lượt đồng bộ đầu tiên bắt đầu sau khi tin đủ điều kiện; giá và diện tích không có dấu giờ riêng
+nên coi là có từ lúc tin thành.
