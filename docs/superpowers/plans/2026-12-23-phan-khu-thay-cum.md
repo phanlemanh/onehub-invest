@@ -12,7 +12,8 @@
 
 ## Global Constraints
 
-- **Chưa viết mã tới khi PB42 gán dự án cho toà treo sâu vào `main`**; lấy main bằng merge khi giám sát gọi, rồi đọc lại `du-an-gan-nhat.ts` và `lam-tuoi-so-du-an.mjs` trước Task 1.
+- **Chia hai đợt** (giám sát giao 24/12). Đợt đầu, làm trước PB42 gán dự án cho toà treo sâu: Task 1 và Task 3. Đợt sau, khi PB42 đã vào `main`:
+  Task 2, Task 4, Task 5, vì PB42 sửa `lam-tuoi-so-du-an.mjs`, `du-an-gan-nhat.ts`, `properties.ts` và `tham-chieu.ts`; đọc lại bốn tệp ấy trước.
 - Danh sách đúng là `rang/ten-da-duyet.json`: 13, 12, 8, 8, 11 tên cho dự án 1, 2, 3, 4, 16. Không script nào sinh lại tệp này.
 - Tên dạng mã: `/^[A-Z]{1,2}\d{1,2}$/i`. Loại hàng: `TMDV`, `TMDV<số>`, `Parking zone`, `Nhà để xe`, `Technopark`. Không xét `meta.s09_cum`.
 - Hai tên chỉ gộp khi y hệt, khác nhau tối đa ở hoa thường và khoảng trắng. Rainbow cạnh The Rainbow, Ktown cạnh The K-town: giữ cả hai.
@@ -35,10 +36,10 @@
 - `tenPhanKhuCuaDuAn(nut: Nut[]): string[]` — nhận mọi nút dưới một dự án, trả tên đã bỏ trùng, xếp theo tiếng Việt.
 - `phanKhuCuaNut(id: number, nut: Nut[]): string | null` — leo từ nút qua cụm tới phân khu có tên; loại hàng, nút nghỉ, bí danh của cụm, hết đường → `null`.
 
-- [ ] Viết bảng ca chín ô (E1) và ba bẫy `cum-ten-rieng`, `r1-khong-dau`, `ten-gan-giong`; chạy: đỏ vì thiếu tệp
-- [ ] Viết bản pipeline; E1 xanh; hai bản sao sai (xét theo dấu cụm, gộp bỏ «The») đỏ đúng thông điệp
-- [ ] Chép sang app và data-api; E2 chạy 85 nút của `evidence/do-nen.json` cộng ca dựng; ba bản sao thiếu `Technopark` lần lượt đỏ và gọi tên bản lệch
-- [ ] `tsc` app, data-api sạch; commit
+- [x] Viết bảng ca chín ô (E1) và ba bẫy `cum-ten-rieng`, `r1-khong-dau`, `ten-gan-giong`; chạy: đỏ vì thiếu tệp
+- [x] Viết bản pipeline; E1 xanh; hai bản sao sai (xét theo dấu cụm, gộp bỏ «The») đỏ đúng thông điệp
+- [x] Chép sang app và data-api; E2 chạy 85 nút của `evidence/do-nen.json` cộng ca dựng; ba bản sao thiếu `Technopark` lần lượt đỏ và gọi tên bản lệch
+- [x] `tsc` app, data-api sạch; commit
 
 ### Task 2: sổ dự án
 
@@ -56,8 +57,9 @@
 
 **Interfaces:** Consumes hai hàm của bản app. `subzonesOf` đọc thêm `id, aliases, parent_id, node_type`, `meta.nghi`. `postAndRegistryNames` đọc `n.id, n.node_type`; nút `subzone` thì đọc mọi nút dưới dự án của nó rồi gọi `phanKhuCuaNut`; nút `building` giữ `n.name`.
 
-- [ ] Viết sáu tin cấy của E7(a) và danh sách tên của E4 trên lược đồ tạm; đỏ trên M5 với câu cũ, in «S1, chờ The Sapphire»
-- [ ] Sửa hai hàm; `tsc`, `eslint` sạch; commit
+- [x] Viết sáu tin cấy của E7(a) và danh sách tên của E4 trên lược đồ tạm (`app/tests/phan-khu-thay-cum.test.tsx`)
+- [ ] Chạy tệp ấy trên M5: xanh với mã mới; câu cũ đỏ, in «Phân khu: S1, chờ Phân khu: The Sapphire»
+- [x] Sửa hai hàm; `tsc`, `eslint` sạch; commit
 
 ### Task 4: API và tài liệu
 
