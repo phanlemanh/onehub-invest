@@ -16,6 +16,9 @@ trong danh bạ, cả 3.046 chưa có thuộc tính S16 nào.
 | Thấp tầng | UNDEF | 14 | 108 | nguồn không khai |
 | **Tổng** | | **2.766** | **280** | ghi 661 · giữ 2.258 · không khai 127 |
 
+Bốn khu sẽ rời nếu ghi hết: 1.848 căn của lần thu này, gồm 1.739 nhà thấp tầng và 109 shophouse (Kinh Đô Ánh Sáng 108, Vịnh Thiên Đường 2A 1), không loại nào khác. 109 căn ấy tính vào lý do
+shophouse. 430 căn `COMMERCIAL_SERVICE` nằm ở sáu toà khác.
+
 `ROW_SHOP_HOUSE` có trong luật nhưng lần thu này 0 căn: giữ trong test cấy.
 
 ## 2. Ô ghi và ô giữ
@@ -60,6 +63,6 @@ Bản chiếu ở hai lối đo bằng lệnh bản thử trên DB lượt ở M
 |---|---|---|
 | Trang dự án của Danh bạ, máy thu | `v_unit_thuoc_tinh` | thêm 3.046 căn có số; nhãn «Chưa chốt loại hình» |
 | Bản chiếu lên cloud, rồi API | `v_chieu_units` (sàn, phòng ngủ, WC, loại nhà) | 2.766 căn có thêm số, 0 căn rời |
-| Soát diện tích danh mục với dải của tin (`pipeline/lib/dien-tich-suy-ra.mjs`) | `v_unit_thuoc_tinh` | có thể thêm vài thẻ soát; E1 đếm trước và sau |
-| Lệnh bù của DA77 | bảng nạp S16 và phát biểu | không đổi: DA77 đọc bảng nạp nên đã coi các ô này là S16 có số |
-| Giá chủ đầu tư (`v_s16_gia_cdt`) | bảng nạp S16 | không đổi |
+| Soát diện tích danh mục với dải của tin (`pipeline/lib/dien-tich-suy-ra.mjs`) | `v_unit_thuoc_tinh` | có thể thêm vài thẻ soát; E1 đếm trước và sau, trần thêm 30 |
+| Lệnh bù của DA77 | bảng nạp S16 và phát biểu | không đổi: DA77 đọc bảng nạp nên đã coi các ô này là S16 có số; E1 chạy lại lệnh ấy, phải in thêm 0, rút 0 |
+| Giá chủ đầu tư (`v_s16_gia_cdt`) | bảng nạp S16 | không đổi; E1 băm trước và sau |

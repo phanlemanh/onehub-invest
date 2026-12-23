@@ -11,7 +11,27 @@ evals:
     long_running: 30
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
-    expected: "Trên bản chép DB máy thu: chạy dem-doc-lap.sql trước (câu này không gọi mã của lệnh), rồi chạy thử, --ghi, --ghi lần hai, rồi câu lùi của ap.md. Dòng ghi từng trường, ô giữ từng lý do và từng dự án bằng số của SQL; số căn phải lớn hơn 0 và in cạnh mốc 3.046 · 12.482 · 1.739 · 519; lần hai thêm 0 rút 0. AC-2: năm tập của bản chiếu (toà, tên toà, mã, khoá căn, số tin theo toà) băm trùng trước và sau, v_toa_l4 bằng trước, số căn đổi giá trị bằng số của SQL (mốc 2.766), số ô đang có mà đổi hay mất là 0. AC-9: sau câu lùi, băm v_unit_thuoc_tinh và v_chieu_units bằng trước khi ghi. In số nhóm soát diện tích danh mục trước và sau. Chiều đỏ trên cùng bản chép: bản sao lệnh bỏ bước giữ khu thấp tầng thì v_toa_l4 tăng 4 và đỏ «toà rời bản chiếu»; bản sao bỏ luật shophouse thì ô loại nhà ghi thừa đúng số shophouse của SQL và đỏ nêu số."
+    expected: "Bản chép DB máy thu, áp 181 và chạy lệnh ghi DA77 trước. Chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi, --ghi lần hai. Dòng ghi từng trường, ô giữ từng lý do và từng dự án bằng số của SQL; số căn phải lớn hơn 0 và in cạnh mốc 3.046 · 12.482 · 1.739 · 519; lần hai thêm 0 rút 0; lệnh đối chiếu DA77 in thêm 0, rút 0; băm v_s16_gia_cdt trùng trước và sau; thẻ soát diện tích danh mục tăng không quá 30, in số; in thời gian chạy thử và --ghi. Chiều đỏ trên cùng bản chép: bản sao lệnh bỏ luật shophouse thì ô loại nhà ghi thừa đúng số shophouse của SQL và đỏ nêu số."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 30
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
+    expected: "Cùng lượt với E1, dữ liệu thật: tập toà, tập tên toà, tập mã, tập khoá căn, số tin theo toà của bản chiếu băm trùng trước và sau --ghi; v_toa_l4 bằng trước; số căn đổi giá trị bằng số của SQL (mốc 2.766); số ô đang có mà đổi hay mất là 0. Chiều đỏ: bản sao lệnh bỏ bước giữ khu thấp tầng thì v_toa_l4 tăng 4 và đỏ «toà rời bản chiếu»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 30
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
+    expected: "Cùng lượt với E1: rút nguyên câu lùi từ ap.md, thay run_id của lượt vừa ghi và chạy; băm v_unit_thuoc_tinh và v_chieu_units bằng trước khi ghi, dòng của DA77 còn nguyên; --ghi lại ra đúng số dòng và băm của lượt đầu. Chiều đỏ: câu lùi với run_id khác rút 0 dòng thì phép so băm đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -29,7 +49,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-3
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
-    expected: "Ma trận 11 mã loại nhà và UNDEF × cao, thấp tầng × ba chỗ đứng của toà, kết quả mong đợi viết tay từ bảng phủ ca §1: bốn mã shophouse thấp tầng giữ ở cả ba chỗ đứng; bốn mã nhà thấp tầng giữ khi toà ở bản chiếu, ghi house khi toà đã ngoài; SHOP_HOUSE cao tầng và COMMERCIAL_SERVICE thấp tầng ghi commercial. Mọi ô khác của căn bị giữ có đúng giá trị nguồn. Chiều đỏ: bản sao lệnh giữ cả shophouse cao tầng thì ca đỏ nêu mã."
+    expected: "Ma trận 11 mã loại nhà và UNDEF × cao, thấp tầng × ba chỗ đứng của toà, kết quả mong đợi viết tay từ bảng phủ ca §1: bốn mã shophouse thấp tầng giữ ở cả ba chỗ đứng; bốn mã nhà thấp tầng giữ khi toà ở bản chiếu, ghi house khi toà đã ngoài; SHOP_HOUSE cao tầng và COMMERCIAL_SERVICE thấp tầng ghi commercial. Một toà ở bản chiếu có đủ nhà thấp tầng, shophouse và COMMERCIAL_SERVICE: ba kết quả khác nhau, lý do in ra đúng, mỗi ô một lý do. Mọi ô khác của căn bị giữ có đúng giá trị nguồn. Chiều đỏ: bản sao lệnh giữ cả shophouse cao tầng thì ca đỏ nêu mã."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -47,7 +67,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-5
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
-    expected: "Chạy thử rồi --ghi trên DB cấy: dòng giữ của mỗi khu, mỗi dự án có số ô, lý do và chữ «chạy lại lệnh này sau DA12»; ô ghi cộng ô giữ bằng số ô nguồn có số; hai lượt in cùng bộ số; băm field_assertions không đổi sau chạy thử; --json có đúng tập khoá căn bị giữ kèm lý do; đầu ra không chứa mã căn, tên lần thu, tên nguồn đã cấy. Chiều đỏ: bản sao lệnh bỏ phần in ô giữ thì phép cộng đỏ nêu số ô thiếu."
+    expected: "Chạy thử rồi --ghi trên DB cấy: dòng giữ của mỗi khu, mỗi dự án có số ô, lý do và chữ «ghi nốt sau DA12 và DA80»; ô ghi cộng ô giữ bằng số ô nguồn có số; hai lượt in cùng bộ số; băm field_assertions không đổi sau chạy thử; --json có đúng tập khoá căn bị giữ kèm lý do; đầu ra không chứa mã căn, tên lần thu, tên nguồn đã cấy. Chiều đỏ: bản sao lệnh bỏ phần in ô giữ thì phép cộng đỏ nêu số ô thiếu."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -89,5 +109,5 @@ evals:
     executor: script
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.sh
     paths: [_acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md, pipeline/scripts/thuoc-tinh-can-s16.mjs]
-    expected: "ap.md đủ năm mục không trống; lệnh áp có --ghi --db-that; câu lùi lọc theo run_id và đúng nguồn S16; mục kiểm sau có số căn từng dự án, v_toa_l4 và số căn ở bản chiếu; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục. Vế lùi về đúng như trước đo ở E1."
+    expected: "ap.md đủ năm mục không trống; lệnh áp có --ghi --db-that; câu lùi lọc theo run_id và đúng nguồn S16; mục kiểm sau có số căn từng dự án, v_toa_l4 và số căn ở bản chiếu; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục. Vế lùi đo ở E12."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
