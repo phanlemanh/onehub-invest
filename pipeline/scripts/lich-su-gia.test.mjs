@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { dungGiaTin, doiSoatLichSu, ghiLichSuGia, donVetDoiGia } from "../lib/lich-su-gia.mjs";
 import { docBaiS03, suyLoaiBaiS03 } from "../transform-zalo.mjs";
+import { banSaoMoDun } from "../tests/fixtures/ban-sao-mo-dun.mjs";
 
 let n = 0;
 const ngayIso = (ngay) => (ngay == null ? null : new Date(Date.UTC(2026, 10, ngay, 8)).toISOString());
@@ -16,6 +17,7 @@ function bai(text, ngay, id) {
 }
 const G = (ty) => `Bán căn Origami S1.06 2pn 69m2 giá ${ty} tỷ`;
 const A = 3.2e9, B = 3.0e9;
+const LIB = new URL("../lib/lich-su-gia.mjs", import.meta.url);
 const bat = (items, hasPhuong = true) => dungGiaTin(items, { doiGia: true, hasPhuong });
 const bang = (ten, mong, thay) => assert.equal(thay, mong, `${ten}: mong ${mong}, thấy ${thay}`);
 
@@ -161,9 +163,15 @@ for (const doiGia of [false, true]) {
   test(`GT6 giá/m² ${o}: diện tích đọc nhầm 1 m² → không thành hàng tỷ mỗi m²`, () => bang("giá/m²", 41e6, m2(it("a", 1, 2.799e9, 1, 41e6))));
   // Hai tin thật của lượt đo 23/12 (giá 2,799 tỷ và 2,75 tỷ, diện tích đọc thành 1 m²), ở dạng bài không tự ghi giá/m².
   for (const gia of [2.799e9, 2.75e9]) {
-    test(`GT17 giá/m² ${o}: ${gia / 1e9} tỷ trên 1 m² mà bài không ghi giá/m² → để trống, giá giữ nguyên`, () => {
-      const g = dungGiaTin([it("a", 1, gia, 1, gia)], { doiGia, hasPhuong: true });
-      assert.deepEqual([g.pricePerm2, g.priceVnd, g.areaM2], [null, gia, 1]);
+    const oTran = (dung) => {
+      const g = dung([it("a", 1, gia, 1, gia)], { doiGia, hasPhuong: true });
+      bang("giá/m² quá trần", null, g.pricePerm2);
+      assert.deepEqual([g.priceVnd, g.areaM2], [gia, 1]);
+    };
+    test(`GT17 giá/m² ${o}: ${gia / 1e9} tỷ trên 1 m² mà bài không ghi giá/m² → để trống, giá giữ nguyên`, () => oTran(dungGiaTin));
+    test(`GT17 chiều đỏ ${o}: bỏ trần thì ô ${gia / 1e9} tỷ trên 1 m² đỏ`, async () => {
+      const m = await banSaoMoDun(LIB, "giaM2 != null && giaM2 > TRAN_GIA_M2 ? null : giaM2", "giaM2");
+      assert.throws(() => oTran(m.dungGiaTin), new RegExp(`giá/m² quá trần: mong null, thấy ${gia}`));
     });
   }
   test(`GT17 giá/m² ${o}: đúng 1 tỷ/m² còn giữ, quá 1 tỷ/m² thì trống`, () =>

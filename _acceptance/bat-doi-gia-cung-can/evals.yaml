@@ -28,7 +28,7 @@ evals:
     executor: script
     chay_rieng: true
     cmd: bash _acceptance/bat-doi-gia-cung-can/probes/ba-loi.sh
-    long_running: 30
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/lich-su-gia*.mjs", "pipeline/tests/doi-gia-transform.itest.mjs", "db/migrations/176_*.sql"]
     expected: >
@@ -68,9 +68,10 @@ evals:
     criterion: AC-7
     executor: test
     cmd: cd pipeline && node --test scripts/cong-tac-gom-tin.test.mjs
-    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs"]
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs", "pipeline/scripts/cong-tac-gom-tin.test.mjs"]
     expected: >
-      exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó.
+      exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó. Lệnh thật chạy trong kho git dựng riêng (chỉ pg là giả): worktree,
+      HEAD vượt origin/main, pipeline/ sửa dở, từng hồ sơ trong ba hồ sơ chưa ký hay vắng → 3, nêu đúng điều kiện và tên hồ sơ; bỏ từng vế, rút từng hồ sơ trong bản sao thì ca ấy đỏ.
   - id: E8
     criterion: AC-7
     executor: script
@@ -78,10 +79,10 @@ evals:
     cmd: bash _acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh
     long_running: 20
     layer: backend-effect
-    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "db/migrations/176_*.sql"]
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "db/migrations/176_*.sql", "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh"]
     expected: >
       Trên DB thử, đếm dòng ops_audit trước và sau mỗi lần gọi: hồ sơ chưa ký → 3, +0; hai tầng tắt → 3, +0; chưa có 176 → 3, +0; đổi giá đang bật mà bật hai tầng → 3, +0;
-      lượt nạp đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. GT17 mới ký Cổng Phạm vi (approved) → 3, +0. Hồ sơ đã ký là tệp
+      lượt nạp thật (transform-zalo.mjs) đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. Từng hồ sơ trong ba hồ sơ mới ký Cổng Phạm vi (approved) → 3, +0, nêu tên hồ sơ ấy. Hồ sơ đã ký là tệp
       dựng trong cây riêng ở thư mục tạm, không đụng hồ sơ thật. Điều kiện checkout chính đo ở E7, vì DB thử không mang tên oneinvest.
   - id: E9
     criterion: AC-8
@@ -145,7 +146,7 @@ evals:
     executor: script
     chay_rieng: true
     cmd: bash _acceptance/bat-doi-gia-cung-can/probes/ba-loi.sh
-    long_running: 30
+    long_running: 60
     layer: backend-effect
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/tests/doi-gia-transform.itest.mjs"]
     expected: >

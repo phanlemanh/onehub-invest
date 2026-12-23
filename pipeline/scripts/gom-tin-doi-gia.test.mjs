@@ -6,6 +6,7 @@ import { strict as assert } from "node:assert";
 import { gomHaiTang, gomDoiGia } from "../lib/gom-tin-hai-tang.mjs";
 import { dungTuDien } from "../lib/gom-tin-phan-khu.mjs";
 import { gatSo, docBaiS03, nhanBaiS03, suyLoaiBaiS03, lyDoGiaPhiLy } from "../transform-zalo.mjs";
+import { banSaoMoDun } from "../tests/fixtures/ban-sao-mo-dun.mjs";
 
 const TD = dungTuDien([
   { du_an: "16", name: "The Origami", aliases: [], bi_danh: ["ori"] },
@@ -144,8 +145,32 @@ const O_M2 = [
   ["bài giá/m² lệch ở giữa đứng riêng, hai bài giá đồng vẫn gộp", [["3,2 tỷ", 1], ["40tr/m2", 3], ["3,0 tỷ", 5]], ["01+05", "03"]],
   ["bài đầu chỉ ghi giá/m² lệch giá bài sau → đứng riêng", [["40tr/m2", 1], ["3,2 tỷ", 5]], ["01", "05"]],
 ];
-for (const [o, bo, mong] of O_M2) test(`GT6-AC-4 ${o}`, () => assert.deepEqual(dang(gt6(boGia(...bo))), mong));
-test("GT6-AC-4 bài chỉ ghi giá/m², cả tin không có diện tích: không so được giá → đứng riêng", () => {
+const oM2 = (gom, [o, bo, mong]) => assert.deepEqual(dang(gom(gt5(boGia(...bo)), OPTS)), mong, `ô «${o}»`);
+for (const O of O_M2) test(`GT6-AC-4 ${O[0]}`, () => oM2(gomDoiGia, O));
+const oThieuDt = (gom) => {
   const ds = [bai("Bán căn Origami S1.0612 2pn giá 3,2 tỷ"), bai("Bán căn Origami S1.0612 2pn giá 46tr/m2", { ngay: 5 })];
-  assert.equal(gt6(ds).length, 2);
+  assert.equal(gom(gt5(ds), OPTS).length, 2, "ô «không có diện tích»: mong 2 tin");
+};
+test("GT6-AC-4 bài chỉ ghi giá/m², cả tin không có diện tích: không so được giá → đứng riêng", () => oThieuDt(gomDoiGia));
+// Không bài nào ghi giá đồng thì không có gì để so: hai giá/m² khác nhau vẫn là một tin đổi giá.
+const oKhongGiaDong = (gom) => {
+  const ds = boGia(["46tr/m2", 1], ["40tr/m2", 5]);
+  assert.deepEqual(ds.map((x) => x.priceVnd ?? null), [null, null], "bài mẫu phải không có giá đồng");
+  assert.equal(gt5(ds).length, 2, "GT5 phải ra hai tin");
+  assert.deepEqual(dang(gom(gt5(ds), OPTS)), ["01+05"], "ô «cụm không có giá đồng»: mong 1 tin");
+};
+test("GT17-AC-5 cụm không bài nào ghi giá đồng → không loại tin nào", () => oKhongGiaDong(gomDoiGia));
+
+const LIB = new URL("../lib/gom-tin-hai-tang.mjs", import.meta.url);
+/** Tên các ô đỏ khi chạy bộ ô AC-5 bằng `gom`. */
+const oDo = (gom) => [...O_M2.map((O) => [O[0], () => oM2(gom, O)]), ["không có diện tích", () => oThieuDt(gom)], ["cụm không có giá đồng", () => oKhongGiaDong(gom)]]
+  .filter(([, chay]) => { try { chay(); return false; } catch { return true; } }).map(([o]) => o);
+test("GT17-AC-5 đối chứng: mã đang chấm không ô nào đỏ", () => assert.deepEqual(oDo(gomDoiGia), []));
+test("GT17-AC-5 chiều đỏ: bỏ bước loại tin lệch giá thì đỏ đúng các ô đứng riêng", async () => {
+  const m = await banSaoMoDun(LIB, "const lech = tinGiaM2Lech(c.tin, c.f.dt);", "const lech = new Set();");
+  assert.deepEqual(oDo(m.gomDoiGia), [O_M2[0][0], O_M2[3][0], O_M2[4][0], "không có diện tích"]);
+});
+test("GT17-AC-5 chiều đỏ: bỏ chỗ chặn cụm không có giá đồng thì đỏ đúng ô ấy", async () => {
+  const m = await banSaoMoDun(LIB, "!coGia.length ? [] : ", "");
+  assert.deepEqual(oDo(m.gomDoiGia), ["cụm không có giá đồng"]);
 });

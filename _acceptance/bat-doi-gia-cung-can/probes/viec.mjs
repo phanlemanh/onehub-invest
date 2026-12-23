@@ -4,10 +4,9 @@
 //   con-059 <tệp ra>                     dòng ấy còn nguyên id và mọi cột; khác thì thoát 1
 //   phat-bieu luu | tra                  chép bảng phát biểu dự án, số phòng ngủ của S03; trả về đúng bản chép
 //   doi-gia                              đổi giá một tin S03 sống, in offer_id (chiều đỏ của phép so)
-//   giu-khoa <lệnh…>                     giữ khoá của lượt nạp trong một giao dịch mở rồi chạy lệnh; thoát bằng mã của lệnh
+//   cho-khoa <giây>                      chờ tới khi một phiên khác trên DB giữ khoá tư vấn dạng chung (lượt nạp thật vừa giữ khoá); hết giờ thì thoát 1
 //   cho-ghi <giây>                       chờ tới khi một lượt nạp đang GHI bảng tin trong giao dịch mở; hết giờ thì thoát 1
 //   cho-ranh <giây>                      chờ tới khi không còn phiên nào khác trên DB (tiến trình bị SIGKILL đã lùi xong)
-import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -16,7 +15,7 @@ const pg = createRequire(`${process.cwd()}/pipeline/`)("pg"), [lenh, ...a] = pro
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await c.connect();
 const q = async (s, p) => (await c.query(s, p)).rows;
-const KHOA = "hashtext('gom-tin:cong-tac')", DONG = "SELECT to_jsonb(h) AS j FROM history_transactional h WHERE id = $1";
+const DONG = "SELECT to_jsonb(h) AS j FROM history_transactional h WHERE id = $1";
 const cho = async (giay, dk) => { const han = Date.now() + giay * 1000; while (!(await dk())) { if (Date.now() > han) return false; await new Promise((r) => setTimeout(r, 300)); } return true; };
 const PB = "subject_key LIKE 'S03:%' AND field IN ('project_node_id', 'bedrooms')";
 let ma = 0;
@@ -53,10 +52,10 @@ else if (lenh === "cay-059") {
 } else if (lenh === "doi-gia") {
   console.log((await q(`UPDATE sale_offer_records SET price_vnd = price_vnd + 1000000 WHERE offer_id = (SELECT offer_id FROM sale_offer_records WHERE source = 'S03' AND retired_at IS NULL
     AND price_vnd IS NOT NULL ORDER BY offer_id LIMIT 1) RETURNING offer_id`))[0].offer_id);
-} else if (lenh === "giu-khoa") {
-  await c.query(`BEGIN; SELECT pg_advisory_xact_lock_shared(${KHOA})`);
-  ma = spawnSync(a[0], a.slice(1), { stdio: "inherit" }).status ?? 1;
-  await c.query("ROLLBACK");
+} else if (lenh === "cho-khoa") {
+  const giu = async () => (await q(`SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND mode = 'ShareLock' AND granted AND pid <> pg_backend_pid()
+    AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`)).length > 0;
+  if (!(await cho(Number(a[0]), giu))) { console.log("ĐỎ: hết giờ chờ lượt nạp giữ khoá"); ma = 1; }
 } else if (lenh === "cho-ghi") {
   const dang = async () => (await q(`SELECT 1 FROM pg_locks l JOIN pg_stat_activity s USING (pid) WHERE l.relation = 'sale_offer_records'::regclass AND l.mode = 'RowExclusiveLock'
     AND l.granted AND s.datname = current_database() AND l.pid <> pg_backend_pid()`)).length > 0;

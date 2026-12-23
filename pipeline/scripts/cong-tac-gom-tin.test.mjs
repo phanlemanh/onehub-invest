@@ -2,8 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HO_SO_CAN_KY, congTacGoTay, thieuDeBat, doiCongTac } from "../lib/gom-tin-cong-tac.mjs";
+import { banSaoMoDun } from "../tests/fixtures/ban-sao-mo-dun.mjs";
 
 const DU = Object.freeze({ hoSoThieu: [], co176: true, gom: "bat", doiGia: "tat", dangNap: false, cayChinh: true });
 const [GT17, PL20, GT8] = HO_SO_CAN_KY;
@@ -24,9 +28,30 @@ const O = [
   ["hai-tang", { gom: "tat", dangNap: true }, ["dang-nap"]],
   ["hai-tang", { gom: "tat", doiGia: "bat" }, ["doi-gia-dang-bat"]],
 ];
-for (const [ct, lech, mong] of O) {
-  test(`GT17 điều kiện bật ${ct}: ${JSON.stringify(lech)} → ${mong.length ? mong.join(", ") : "đủ"}`, () =>
-    assert.deepEqual(thieuDeBat(ct, { ...DU, ...lech }).map((x) => x.ma), mong));
+const tenO = ([ct, lech, mong]) => `${ct}: ${JSON.stringify(lech)} → ${mong.length ? mong.join(", ") : "đủ"}`;
+const oDk = (ham, [ct, lech, mong]) => assert.deepEqual(ham(ct, { ...DU, ...lech }).map((x) => x.ma), mong);
+for (const o of O) test(`GT17 điều kiện bật ${tenO(o)}`, () => oDk(thieuDeBat, o));
+
+// Ba hồ sơ viết tay ở đây, không lấy từ hằng của mã đang chấm: rút bớt hằng thì đỏ.
+const BA_HO_SO = ["bat-doi-gia-cung-can", "ghep-tin-vao-danh-muc", "ro-quang-cao-ngoai-so-tin"];
+test("GT17-AC-7 hồ sơ phải ký là đúng ba hồ sơ GT17, PL20, GT8", () => assert.deepEqual([...HO_SO_CAN_KY].sort(), BA_HO_SO));
+
+// Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng các ô có điều kiện ấy, không ô nào khác.
+const LIB = new URL("../lib/gom-tin-cong-tac.mjs", import.meta.url);
+for (const [ma, cu, moi] of [
+  ["ho-so-chua-ky", "const ra = tt.hoSoThieu.map(", "const ra = [].map("],
+  ["cay-khong-chinh", 'if (!tt.cayChinh) them("cay-khong-chinh");', ""],
+  ["gt5-chua-bat", 'if (tt.gom !== "bat") them("gt5-chua-bat");', ""],
+  ["chua-ap-176", 'if (!tt.co176) them("chua-ap-176");', ""],
+  ["doi-gia-dang-bat", 'else if (tt.doiGia === "bat") them("doi-gia-dang-bat");', ""],
+  ["dang-nap", 'if (tt.dangNap) them("dang-nap");', ""],
+]) {
+  test(`GT17-AC-7 chiều đỏ: bỏ điều kiện ${ma} thì đỏ đúng ca của nó`, async () => {
+    const m = await banSaoMoDun(LIB, cu, moi);
+    const mong = O.filter(([, , x]) => x.includes(ma)).map(tenO);
+    assert.ok(mong.length > 0, `không ô nào đo điều kiện ${ma}`);
+    assert.deepEqual(O.filter((o) => { try { oDk(m.thieuDeBat, o); return false; } catch { return true; } }).map(tenO), mong);
+  });
 }
 
 /** Client giả: ghi mọi câu, trả trạng thái khai. */
@@ -100,4 +125,81 @@ for (const [ten, co] of [
     const r = spawnSync(process.execPath, [LENH, ...co], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x:x@localhost:1/x" } });
     assert.equal(r.status, 2, r.stderr);
   });
+}
+
+// ---- Lệnh thật trong kho git dựng riêng: ba vế của «checkout chính» và ba hồ sơ đọc từ đĩa. Chỉ `pg` là giả (tên DB oneinvest, ops_audit rỗng). ----
+const PG_GIA = `export default { Client: class {
+  async connect() {} async end() {}
+  async query(sql) {
+    if (sql.includes("pg_try_advisory")) return { rows: [{ duoc: true, db: "oneinvest" }] };
+    if (sql.includes("INSERT INTO ops_audit")) { console.log("GHI"); return { rows: [{ id: "9" }] }; }
+    if (sql.includes("to_regclass") || sql.includes("information_schema")) return { rows: [{ co: true }] };
+    return { rows: [] };
+  }
+} };`;
+const git = (cay, ...a) => {
+  const r = spawnSync("git", ["-C", cay, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
+  assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`);
+};
+/** Kho dựng riêng: mã công tắc của cây đang chấm, ba hồ sơ đã ký, origin/main = HEAD. `dot` = [tệp, cũ, mới] là bản đột biến. */
+function khoRieng(t, dot) {
+  const goc = realpathSync(mkdtempSync(join(tmpdir(), "gt17-cay-"))), cay = join(goc, "chinh");
+  t.after(() => rmSync(goc, { recursive: true, force: true }));
+  mkdirSync(join(goc, "node_modules/pg"), { recursive: true });
+  writeFileSync(join(goc, "node_modules/pg/package.json"), '{"name":"pg","type":"module","main":"index.js"}');
+  writeFileSync(join(goc, "node_modules/pg/index.js"), PG_GIA);
+  mkdirSync(join(cay, "pipeline"), { recursive: true });
+  cpSync(LENH, join(cay, "pipeline/cong-tac-gom-tin.mjs"));
+  cpSync(fileURLToPath(new URL("../lib", import.meta.url)), join(cay, "pipeline/lib"), { recursive: true, filter: (x) => !x.includes(".dotbien-") });
+  cpSync(fileURLToPath(new URL("../../db/migrations", import.meta.url)), join(cay, "db/migrations"), { recursive: true }); // lib đọc 079 lúc nạp
+  for (const s of BA_HO_SO) ky(cay, s, "signed-off");
+  if (dot) {
+    const [tep, cu, moi] = dot, d = join(cay, "pipeline", tep), chu = readFileSync(d, "utf8");
+    assert.equal(chu.split(cu).length, 2, `đột biến không khớp đúng một chỗ: ${cu}`);
+    writeFileSync(d, chu.replace(cu, () => moi));
+  }
+  git(goc, "init", "-q", "-b", "main", cay);
+  git(cay, "add", "-A"); git(cay, "commit", "-qm", "goc"); git(cay, "update-ref", "refs/remotes/origin/main", "HEAD");
+  return cay;
+}
+function ky(cay, slug, status) {
+  mkdirSync(join(cay, "_acceptance", slug), { recursive: true });
+  writeFileSync(join(cay, "_acceptance", slug, "contract.md"), `---\nstatus: ${status}\n---\n`);
+}
+/** Gọi lệnh thật: [mã thoát, số dòng ghi, các dòng KHÔNG BẬT]. */
+const goi = (cay) => {
+  const r = spawnSync(process.execPath, [join(cay, "pipeline/cong-tac-gom-tin.mjs"), "hai-tang", "bat", "--ly-do", "thử"], { encoding: "utf8" });
+  assert.notEqual(r.status, 1, `lệnh lỗi: ${r.stderr.slice(0, 600)}`);
+  return [r.status, r.stdout.split("GHI").length - 1, r.stderr.split("\n").filter((x) => x.startsWith("KHÔNG BẬT"))];
+};
+const chan = (cay, mau) => {
+  const [ma, ghi, loi] = goi(cay);
+  assert.deepEqual([ma, ghi, loi.length], [3, 0, 1], `mong thoát 3, 0 dòng ghi, một điều kiện thiếu; thấy ${JSON.stringify([ma, ghi, loi])}`);
+  assert.match(loi[0], mau);
+};
+const CHINH = /cay-khong-chinh/;
+const VE = [
+  ["worktree của checkout chính", (cay) => { git(cay, "worktree", "add", "-q", "--detach", join(cay, "../wt")); return join(cay, "../wt"); }, "thuMuc.length === 2 && thuMuc[0] === thuMuc[1]", "true"],
+  ["HEAD vượt origin/main", (cay) => { git(cay, "commit", "-q", "--allow-empty", "-m", "them"); return cay; }, 'git("merge-base", "--is-ancestor", "HEAD", "origin/main").status === 0', "true"],
+  ["pipeline/ có tệp sửa dở", (cay) => { writeFileSync(join(cay, "pipeline/lib/dang-sua.mjs"), "\n"); return cay; }, 'git("status", "--porcelain", "--", "pipeline").stdout === ""', "true"],
+];
+test("GT17-AC-7 lệnh thật ở checkout chính, đã ở origin/main, pipeline/ sạch → bật, ghi một dòng", (t) => assert.deepEqual(goi(khoRieng(t)), [0, 1, []]));
+test("GT17-AC-7 lệnh thật: tệp sửa dở ngoài pipeline/ không chặn", (t) => {
+  const cay = khoRieng(t); writeFileSync(join(cay, "ghi-chu.md"), "x");
+  assert.deepEqual(goi(cay), [0, 1, []]);
+});
+for (const [ten, dung, cu, moi] of VE) {
+  test(`GT17-AC-7 lệnh thật: ${ten} → thoát 3, chỉ thiếu cay-khong-chinh`, (t) => chan(dung(khoRieng(t)), CHINH));
+  test(`GT17-AC-7 chiều đỏ: bỏ vế của «${ten}» thì ca ấy đỏ`, (t) =>
+    assert.throws(() => chan(dung(khoRieng(t, ["cong-tac-gom-tin.mjs", cu, moi])), CHINH), /thấy \[0,1,\[\]\]/));
+}
+for (const slug of BA_HO_SO) {
+  const mau = new RegExp(`ho-so-chua-ky: hồ sơ _acceptance/${slug} `);
+  const chuaKy = (cay) => { ky(cay, slug, "verified"); return cay; };
+  test(`GT17-AC-7 lệnh thật: hồ sơ ${slug} chưa ký → thoát 3, nêu đúng tên`, (t) => chan(chuaKy(khoRieng(t)), mau));
+  test(`GT17-AC-7 lệnh thật: hồ sơ ${slug} không có → thoát 3, nêu đúng tên`, (t) => {
+    const cay = khoRieng(t); rmSync(join(cay, "_acceptance", slug), { recursive: true }); chan(cay, mau);
+  });
+  test(`GT17-AC-7 chiều đỏ: rút ${slug} khỏi danh sách phải ký thì ca ấy đỏ`, (t) =>
+    assert.throws(() => chan(chuaKy(khoRieng(t, ["lib/gom-tin-cong-tac.mjs", `"${slug}"`, `"${BA_HO_SO.find((s) => s !== slug)}"`])), mau), /thấy \[0,1,\[\]\]/));
 }
