@@ -38,6 +38,8 @@ import {
   childFilterSql,
   localReadSql,
   IMAGE_ONLY_ROWS,
+  NGOAI_LE_TIN_ANH,
+  bangConThieuLocTinAnh,
   locTinAnh,
 } from "./sync-cloud.mjs";
 import { banSaoMoDun } from "./tests/fixtures/ban-sao-mo-dun.mjs";
@@ -606,10 +608,10 @@ test("HT10-AC-6/bien: giờ đối soát 0, 23, 03 được nhận — qua bư�
 
 
 // bai-anh-thanh-tin-s03 (_acceptance/bai-anh-thanh-tin-s03) — GT9-AC-8: tin S03 đọc từ ảnh ở lại máy thu khi DB đã áp 119.
-test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì sáu bảng loại tin đọc từ ảnh, bảng con giữ lọc cha sống", () => {
+test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì tám bảng loại tin đọc từ ảnh, bảng con giữ lọc cha sống", () => {
   for (const t of ["sale_offers", "sellers", "properties", "areas"]) assert.equal(childFilterSql(t), childFilterSql(t, { coAnh: false }), t);
   assert.equal(childFilterSql("sale_offers"), "", "chưa áp 119: sale_offers lên đủ như cũ");
-  for (const t of ["sale_offers", "property_offers", "offer_price_rank", "offer_registry_link", "properties", "sellers"]) {
+  for (const t of ["sale_offers", "property_offers", "offer_price_rank", "offer_registry_link", "media_public", "offer_area_band", "properties", "sellers"]) {
     assert.ok(childFilterSql(t, { coAnh: true }).includes('"s03_image_offer_ids"'), `${t} phải lọc tin đọc từ ảnh`);
     assert.ok(localReadSql(t, '"x"', { coAnh: true }).includes(childFilterSql(t, { coAnh: true })), `câu đọc thật của ${t} mang bộ lọc`);
   }
@@ -617,7 +619,8 @@ test("GT9-AC-8 câu đọc: chưa có view 119 thì không đổi; có view thì
     "bảng con giữ lọc cha sống");
   assert.equal(childFilterSql("areas", { coAnh: true }), "", "bảng khác không đổi");
   assert.equal(childFilterSql("dq_check_results", { coAnh: true }), ` WHERE "check_name" IS DISTINCT FROM 's03-moc-ngay'`);
-  assert.deepEqual(Object.keys(IMAGE_ONLY_ROWS).sort(), ["offer_price_rank", "offer_registry_link", "properties", "property_offers", "sale_offers", "sellers"]);
+  assert.deepEqual(Object.keys(IMAGE_ONLY_ROWS).sort(),
+    ["media_public", "offer_area_band", "offer_price_rank", "offer_registry_link", "properties", "property_offers", "sale_offers", "sellers"]);
   for (const t of ["s03_image_read_switch", "s03_image_post_reads", "s03_image_offer_ids"]) assert.ok(!FILL_CG9.includes(t), `${t} không đồng bộ`);
 });
 
@@ -699,4 +702,59 @@ test("GT9-AC-8 syncOnce tự dò view 119 qua locTinAnh rồi nối bộ lọc v
     const v = await lechSyncOnce(await banSaoMoDun(url, cu, moi));
     assert.deepEqual(v, BANG_ANH.map((t) => `${t} (có view 119)`), `GT9-AC-8 đột biến ${ma}: phải lệch ở cả năm bảng khi có view, có [${v.join(", ")}]`);
   }
+});
+
+// chan-tin-anh-len-cloud (_acceptance/chan-tin-anh-len-cloud, HT69): hai bảng con media_public, offer_area_band từng thiếu bộ lọc tin
+// đọc từ ảnh. Kỳ vọng viết tay nguyên câu, không dựng từ mô-đun.
+const HT69_LOC_CHA = {
+  media_public: ` WHERE "resource_record_key" IN (SELECT "offer_id" FROM "sale_offers")`,
+  offer_area_band: ` WHERE "offer_id" IN (SELECT "offer_id" FROM "sale_offers")`,
+};
+const HT69_LOC_ANH = {
+  media_public: ` AND "resource_record_key" NOT IN (SELECT "offer_id" FROM "s03_image_offer_ids")`,
+  offer_area_band: ` AND "offer_id" NOT IN (SELECT "offer_id" FROM "s03_image_offer_ids")`,
+};
+/** Ô (bảng × có view hay chưa) mà mệnh đề WHERE lệch câu viết tay. */
+function ht69LechCauDoc(mod) {
+  const lech = [];
+  for (const t of Object.keys(HT69_LOC_CHA)) for (const coAnh of [false, true]) {
+    const can = HT69_LOC_CHA[t] + (coAnh ? HT69_LOC_ANH[t] : "");
+    if (mod.childFilterSql(t, { coAnh }) !== can || !mod.localReadSql(t, '"x"', { coAnh }).includes(`FROM "${t}"${can})`)) {
+      lech.push(`${t} (${coAnh ? "có" : "chưa có"} view 119)`);
+    }
+  }
+  return lech;
+}
+test("HT69-AC-1 câu đọc hai bảng: media_public, offer_area_band loại tin đọc từ ảnh khi có view, giữ nguyên khi chưa có", async () => {
+  assert.deepEqual(ht69LechCauDoc(await import("./sync-cloud.mjs")), []);
+});
+test("HT69-AC-1 chiều đỏ: bỏ từng mục thì lệch đúng bảng đó", async () => {
+  for (const [t, cot] of [["media_public", "resource_record_key"], ["offer_area_band", "offer_id"]]) {
+    const sao = await banSaoMoDun(new URL("./sync-cloud.mjs", import.meta.url), `  ${t}: \`\${q("${cot}")} NOT IN (\${TIN_ANH})\`,\n`, "");
+    assert.deepEqual(ht69LechCauDoc(sao), [`${t} (có view 119)`]);
+  }
+});
+
+const HT69_BANG_CON = ["media_public", "offer_area_band", "offer_price_rank", "offer_registry_link", "property_offers"];
+test("HT69-AC-2 mọi bảng con của tin có bộ lọc tin đọc từ ảnh", () => {
+  const con = Object.entries(CHILD_OF_LIVE).filter(([t, [, cha]]) => cha === "sale_offers" && FILL_CG9.includes(t)).map(([t]) => t).sort();
+  assert.deepEqual(con, HT69_BANG_CON, "tập bảng con của sale_offers trong FILL đổi — thêm mục IMAGE_ONLY_ROWS rồi sửa danh sách này");
+  assert.deepEqual(NGOAI_LE_TIN_ANH, {}, "ngoại lệ phải rỗng (Hỏi-1, Mạnh 21/12)");
+  const thieu = bangConThieuLocTinAnh();
+  assert.deepEqual(thieu, [], `IMAGE_ONLY_ROWS thiếu bảng con của tin: ${thieu.join(", ")} — dòng con của tin đọc từ ảnh sẽ lên cloud`);
+});
+test("HT69-AC-2 chiều đỏ: bỏ từng mục, mục rỗng, so sai cột, bảng con mới — mỗi ca nêu đúng một bảng", () => {
+  for (const t of HT69_BANG_CON) {
+    const { [t]: _bo, ...loc } = IMAGE_ONLY_ROWS;
+    assert.deepEqual(bangConThieuLocTinAnh({ loc }), [t], `bỏ mục ${t}`);
+  }
+  assert.deepEqual(bangConThieuLocTinAnh({ loc: { ...IMAGE_ONLY_ROWS, media_public: "" } }), ["media_public"], "mục rỗng");
+  assert.deepEqual(bangConThieuLocTinAnh({ loc: { ...IMAGE_ONLY_ROWS, media_public: IMAGE_ONLY_ROWS.sale_offers } }), ["media_public"], "so sai cột");
+  const con = { ...CHILD_OF_LIVE, bang_con_moi: ["offer_id", "sale_offers", "offer_id"] };
+  assert.deepEqual(bangConThieuLocTinAnh({ con, fill: [...FILL_CG9, "bang_con_moi"] }), ["bang_con_moi"], "bảng con mới");
+  assert.deepEqual(bangConThieuLocTinAnh({ con }), [], "bảng ngoài FILL không lên cloud nên không soát");
+});
+test("HT69-AC-2 nằm trong npm test: package.json gọi tệp này", () => {
+  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  assert.ok(pkg.scripts.test.includes("'sync-cloud.test.mjs'"), "npm test của pipeline không chạy sync-cloud.test.mjs");
 });

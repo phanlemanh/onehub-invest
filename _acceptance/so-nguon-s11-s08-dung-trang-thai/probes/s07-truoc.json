@@ -1,0 +1,14 @@
+{
+  "status": "active",
+  "reason": null,
+  "resume_when": null,
+  "cadence_hours": 48,
+  "stg_tables": [
+    "stg_s07_project",
+    "stg_s07_project_card",
+    "stg_s07_sitemap_url"
+  ],
+  "md5_note": "c2f6e4e9c9ed3c3b8380572ebe6137ad",
+  "ban_thu_cuoi": "2026-12-03T07:54:12Z",
+  "do_luc": "2026-12-21T12:05:04Z"
+}

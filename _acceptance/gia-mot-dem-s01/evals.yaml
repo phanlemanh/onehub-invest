@@ -1,0 +1,70 @@
+schema_version: 1
+slug: gia-mot-dem-s01
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern=HT76-AC-1 pipeline/scripts/s01-gia.test.mjs
+    expected: "exit 0; ma trận viết trước 4 số đêm (1, 2, 3, 7) × 2 (có, không ô giá sau giảm) × 3 (đơn giá in sẵn bằng, cao hơn, không có), giá mong đợi ghi bằng số trong bảng ca chứ không tính bằng hàm, in 24/24; hai ca chia lẻ (100.001 ₫ cho 2 đêm → 50.001; 100.000 ₫ cho 3 đêm → 33.333). Chiều đỏ, cùng ca: bản cũ không chia → bắt, ghim «TONG THANH GIA DEM»; bản lấy đơn giá in sẵn → bắt, ghim «LAY DON GIA TRUOC GIAM»; bản chia cứng 2 → bắt, ghim «CHIA CUNG»"
+    paths: [pipeline/lib/s01-gia.mjs, pipeline/scripts/s01-gia.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern=HT76-AC-2 pipeline/scripts/s01-gia.test.mjs
+    expected: "exit 0; tám ca viết trước, giá phải là null và lý do đúng: không nhãn; nhãn «cho 1 tháng»; nhãn «cho 0 đêm»; số tiền «$45»; ô giá rỗng; không ô giá; không ô giá mà payload có danh sách căn tương tự mang giá ₫; payload rỗng — in 8/8. Ca báo cáo: lô 3 căn đọc được, 2 nhãn lạ, 1 thiếu ô giá → dòng đếm đúng và một dòng CẢNH BÁO nêu 2 căn kèm nhãn lạ; lô chỉ thiếu ô giá, chưa căn nào từng có giá → không có dòng CẢNH BÁO; lô có 2 căn đang có giá bị trống → CẢNH BÁO nêu 2 căn. Chiều đỏ: bản giữ đường dự phòng regex → bắt ở ca căn tương tự, ghim «GIA CUA CAN KHAC»; bản coi thiếu nhãn là 1 đêm → bắt, ghim «DOAN SO DEM»"
+    paths: [pipeline/lib/s01-gia.mjs, pipeline/transform-airbnb.mjs, pipeline/scripts/s01-gia.test.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht76 --chay node --test --test-concurrency=1 --test-name-pattern=HT76-AC-3 pipeline/scripts/s01-gia.itest.mjs
+    chay_rieng: true
+    expected: "exit 0; khối đặt phòng lấy hình từ mẫu rút gọn của một phản hồi thật 21/12 do làn thu giao (chép vào _acceptance/gia-mot-dem-s01/mau/, không tự dựng), snapshot dựng bằng SnapshotWriter thật với schemaVersion 17, chạy import-airbnb rồi transform-airbnb như tiến trình riêng trên DB của lượt: khối đặt phòng có giá → stg giữ pdpBookIt bằng đúng JSON đầu vào, giá lấy từ khối ấy; khối null và pdpSections có giá → giá từ pdpSections; hai khối cùng có mà khác số → giá từ khối đặt phòng; cả hai không giá → giá trống; in 4/4. Snapshot bản 12, 13, 14, 15, 16, 18 → bộ nạp thoát khác 0, stg không thêm dòng, in 6/6. Chiều đỏ: danh sách phiên bản trước vòng → ca 17 đỏ, ghim «V17 BI TU CHOI»; bản đọc pdpSections trước → bắt, ghim «SAI THU TU KHOI»"
+    paths: [pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/transform-airbnb.mjs, pipeline/lib/s01-gia.mjs, pipeline/scripts/s01-gia.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht76 --chay node --test --test-concurrency=1 --test-name-pattern=HT76-AC-4 pipeline/scripts/s01-gia.itest.mjs
+    chay_rieng: true
+    expected: "exit 0; căn cấy có 10 đêm mang tổng cũ (4 đêm đã đặt) trong một phường cấy riêng, bản thu cuối «1.000.000 ₫ cho 2 đêm»: sau transform và dat-lai-gia-dem.sql mọi đêm bằng 500.000; sau 300, 400, 410 ADR phường = 500.000, doanh thu = 2.000.000, RevPAR = 200.000, so với số viết trước; lần hai 0 dòng đêm đổi; bản thu sau đổi giá thành 600.000 một đêm → chạy riêng transform thì price_listed 600.000, 10 đêm cũ vẫn 500.000. Chạy với transform-airbnb hanoi, hcmc và transform-hcmc-simple, in 3/3; căn không phải S01 cấy cạnh đó giữ nguyên giá đêm. Chiều đỏ: bỏ câu đặt lại giá đêm → bắt, ghim «DEM GIU TONG CU»; transform ghi đè đêm đã có giá → bắt, ghim «DOI GIA DEM DA QUA»; câu đặt lại sửa cả căn ngoài S01 → bắt, ghim «SUA CAN NGOAI S01»"
+    paths: [pipeline/transform-airbnb.mjs, pipeline/transform-hcmc-simple.mjs, pipeline/lib/s01-gia.mjs, pipeline/sql/300_metrics.sql, pipeline/sql/400_breakdowns.sql, pipeline/sql/410_listing_stats.sql, _acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql, pipeline/scripts/s01-gia.itest.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht76 --chay bash _acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh ap
+    chay_rieng: true
+    long_running: 45
+    expected: "exit 0; trên bản chép DB máy thu, do-gia-mot-dem.mjs --kiem-truoc in số căn 2 đêm > 0, chạy đúng khối lệnh áp rút từ ap.md, rồi --kiem-sau: câu SQL riêng đọc tổng và nhãn từ bản thô, số căn đọc được phải bằng số căn có price_listed, giá trống khi bản thô có giá tính là lệch, căn bản thô không có giá phải trống giá; số lệch = 0, in theo thị trường và theo ba tiền tố bản thu; số đêm khác giá căn = 0; băm mọi cột của listing_records trừ price_listed và cột giờ ghi bằng trước khi áp; số đêm và tập đêm còn trống bằng trước; ADR, RevPAR ba thị trường bằng mục 2 của ap.md từng đồng. Căn cứ dương: lượt không chạy lệnh áp phải đỏ, ghim «CON TONG KY»"
+    paths: [pipeline/transform-airbnb.mjs, pipeline/lib/s01-gia.mjs, _acceptance/gia-mot-dem-s01/ap-may-thu/**, _acceptance/gia-mot-dem-s01/do/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht76 --chay bash _acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh doc
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 45
+    expected: "exit 0; trên cùng bản chép, gọi hàm đọc thật của app (tổng quan thị trường vn-hanoi, vn-hcmc; chi tiết một căn 2 đêm và một căn 1 đêm) và route /v1/listings của data-api cho hai căn ấy, trước và sau lệnh áp: căn 2 đêm trả đúng nửa số cũ (làm tròn đồng), căn 1 đêm không đổi, leaseAmountFrequency vẫn Daily, ADR thị trường bằng mục 2 của ap.md; in 6/6 điểm đọc. Căn cứ dương: đọc trên DB chưa áp phải ra số cũ, nếu bằng số mới thì ghim «DUONG DOC KHONG DOI»"
+    paths: [pipeline/transform-airbnb.mjs, pipeline/lib/s01-gia.mjs, app/src/lib/queries.ts, data-api/src/routes/listings.ts, _acceptance/gia-mot-dem-s01/ap-may-thu/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht76 --chay bash _acceptance/gia-mot-dem-s01/ap-may-thu/do-tren-ban-chep.sh lui
+    chay_rieng: true
+    long_running: 45
+    expected: "exit 0; chạy đúng các khối sao lưu, áp, kiểm sau, lùi rút từ ap.md: kiểm sau xanh; sau lùi, băm từng bảng (giá căn, giá đêm, market_metrics, area_breakdowns, listing_stats, bỏ cột giờ tính) bằng băm trước áp, in 5/5; băm ngay sau áp phải KHÁC băm trước ở cả năm (chặn so hai trạng thái giống nhau). Chiều đỏ: lùi mà bỏ bước giá đêm → bắt, ghim «LUI THIEU GIA DEM»"
+    paths: [_acceptance/gia-mot-dem-s01/ap-may-thu/**, pipeline/transform-airbnb.mjs, pipeline/lib/s01-gia.mjs]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    chay_rieng: true
+    long_running: 180
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/**) không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (HT69 vòng 2). GS phán 22/12"
+    paths: [pipeline/lib/s01-gia.mjs, pipeline/import-airbnb.mjs, pipeline/import-chotot.mjs, pipeline/transform-airbnb.mjs, pipeline/transform-hcmc-simple.mjs, pipeline/scripts/s01-gia.test.mjs, pipeline/scripts/s01-gia.itest.mjs, pipeline/sql/300_metrics.sql, pipeline/sql/400_breakdowns.sql, pipeline/sql/410_listing_stats.sql, _acceptance/gia-mot-dem-s01/ap-may-thu/**, _acceptance/gia-mot-dem-s01/do/**]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
