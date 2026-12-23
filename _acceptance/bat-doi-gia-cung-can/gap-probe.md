@@ -37,5 +37,5 @@ Một tác tử mới, chỉ đọc hợp đồng, evals, thiết kế và bản
 | P1 | evals | E13 đếm bằng chính khoá gom | Cùng ảnh ra hai tin mà vẫn báo 0 | Đếm theo tập băm tệp | Sửa: E13 đếm độc lập, in số bộ còn hai tin |
 | P1 | evals | E1 đòi tập bài bằng nhau trên mọi tin, trái AC-1 | E1 đỏ đúng chữ | So riêng tin có chữ | Sửa E1 |
 | P1 | mã thử | Hai đột biến của `ham-gom.sh` (GT5) hết bắt được | Thước GT5 báo lệch mã | Chạy lại `ham-gom.sh` | Sửa mã để dòng khoá cũ còn nguyên; thêm E14; đã xanh 11 đột biến |
-| P1 | contract | Bảng «Số đổi trên màn» là số trước AC-10 | Người ký đọc 30.091 | Đo lại bằng mã có AC-10 | Đo lại trọn hai chặng trước khi trình thẻ |
+| P1 | contract | Bảng «Số đổi trên màn» là số trước AC-10 | Người ký đọc 30.091 | Đo lại bằng mã có AC-10 | Đã đo lại trọn hai chặng: 16.451 → 20.432 → 20.216 |
 | P2 | GT9 | Mã nhãn nhỏ nhất so theo chuỗi | Nhãn đại diện đổi khi mã thêm chữ số | Ca 999 và 1000 | Không sửa ở đây: GT9 đã ghi là giới hạn; `offer_id` thừa kế theo bài nên không đổi |

@@ -10,7 +10,7 @@ Hàng này sửa các lỗi ấy, làm đường bật có kiểm, rồi bật t
 
 ## 2. Bảng phủ ca
 
-Số đếm trên bản chép DB máy thu ở M5, bài mới nhất 20/12, 30.091 tin S03 sống.
+Số đếm trên bản chép DB máy thu ở M5, bài mới nhất 20/12, 20.432 tin S03 sống khi bật gom hai tầng bằng mã có AC-10 (mã đang ở `main`: 30.091).
 
 | Chiều | Ca | Số tin | Xử lý | Ai đọc phía sau |
 |---|---|---|---|---|

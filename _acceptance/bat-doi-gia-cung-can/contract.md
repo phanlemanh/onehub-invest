@@ -23,7 +23,7 @@ tắt và migration 176 chưa áp. Ba tiêu chí của GT6 chưa đạt trọn k
 30.091 tin S03 đổi giá trên mét vuông so với mã trước GT6. 4 tin đổi đúng, vì có thêm diện tích (Mạnh duyệt sửa 18/12). 228 tin kia bị tính đè lên
 số người rao viết: lệch trung vị 0,5%, 6 tin lệch trên 20%, 2 tin thành khoảng 2,8 tỷ/m² vì diện tích đọc nhầm thành 1 m².
 
-Đo thêm: bật gom hai tầng như mã hiện nay thì tin S03 sống tăng 16.451 → 30.091, và phần lớn mức tăng không phải căn mới. 13.678 tin tăng xếp được gồm 3.526 tin có chữ và 10.152 tin chỉ có ảnh;
+Đo thêm: bật gom hai tầng bằng mã đang ở `main` thì tin S03 sống tăng 16.451 → 30.091, và phần lớn mức tăng không phải căn mới. 13.678 tin tăng xếp được gồm 3.526 tin có chữ và 10.152 tin chỉ có ảnh;
 9.659 tin ảnh là bài đăng lại đúng bộ ảnh cũ. Lúc tắt, 11.220 bài chỉ có ảnh gom thành 1.068 tin; bật thì thành 11.220 tin, dù chỉ có 1.560 bộ ảnh khác nhau. Mẫu 60 tin ảnh: 56 cùng bộ ảnh, mọi trường giống hệt.
 Nguồn: bản sửa vòng 3 của GT5 cho mỗi bài chữ rỗng thành một tin riêng (`_acceptance/khoa-gom-hai-tang/decisions.jsonl`, dòng `d-20261218T004124Z-44`, đã ghi trước giá phải trả này). AC-10 chữa.
 
@@ -102,13 +102,30 @@ Hàng này không thuộc diện miễn của hàng nền: xong khi số trên d
 
 | Chặng | Số đổi | Trước → sau trên bản chép 20/12 |
 |---|---|---|
-| Một: gom hai tầng | tin S03 sống | 16.451 → 30.091 |
-| Một: gom hai tầng | tin S03 từ hai bài trở lên | 12.105 → 13.499 |
+| Một: gom hai tầng | tin S03 sống | 16.451 → 20.432 |
+| | trong đó có chữ | 15.383 → 18.871 |
+| | trong đó chỉ có ảnh (ở lại máy thu, không lên cloud) | 1.068 → 1.561 |
+| Một: gom hai tầng | tin S03 từ hai bài trở lên | 12.105 → 14.592 |
 | Một: gom hai tầng | tin bán S03 trên Căn giá tốt | 622 → 655 |
 | Hai: đổi giá | cặp tin cùng người, cùng căn chỉ khác giá | 329 → 0 |
-| Hai: đổi giá | tin S03 sống | 30.091 → 29.875 |
+| Hai: đổi giá | tin S03 sống | 20.432 → 20.216 |
 | Hai: đổi giá | tin bán S03 trên Căn giá tốt | 655 → 647 |
 | Hai: đổi giá | tin có ít nhất một lần đổi giá trong lịch sử theo bài | 0 → 140 |
+
+Đo 23/12 bằng mã có AC-10. **Vì sao tin tăng 3.981:** gom hiện nay dồn nhiều căn khác nhau của một người vào một tin (2.327 tin cũ bị tách). Đọc tay 60 tin tăng lấy ngẫu nhiên, so với tin cùng gốc:
+
+| Đọc tay | Số tin | Tỷ lệ, cận Wilson 95% |
+|---|---|---|
+| rõ khác căn (khác toà, khác khu, khác nội thất) | 21 | 35% (24–48%) |
+| nhiều khả năng cùng căn, chữ bài viết khác nhau hay thiếu trường | 18 | 30% (20–43%) |
+| không rõ | 13 | 22% |
+| chỉ có ảnh, khác bộ ảnh | 7 | 12% |
+| không phải tin rao căn | 1 | 2% |
+
+Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng tách nhầm khoảng 800 đến 1.700 tin. Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy.
+
+Đối chứng: DB thử riêng nạp ba lượt khi tắt thì 0 tin đổi, Căn giá tốt 622 cả ba lượt. Đường nối: 0 `offer_id` mất nối ở cả hai chặng. Bài ảnh: 11.220 bài là 1.560 bộ ảnh, thành 1.561 tin; một bộ ảnh ở hai tin vì hai nhãn
+đọc khác nội dung; 0 tin mang hai bộ ảnh (trước khi bật có 286 tin như vậy). 35 tin gộp nhiều người đăng, 182 bài của người đăng sau; 177 người đăng đều tra được từ tin.
 
 Thứ tự áp: sao lưu → 176 → `cong-tac-gom-tin.mjs hai-tang bat` → một lượt nạp S03 → kiểm chặng một. Đúng mới sang `doi-gia bat` → một lượt nạp → kiểm chặng hai. Hai loại số khi kiểm:
 
@@ -137,8 +154,9 @@ Thẻ Cổng Bằng chứng có một mục riêng, lời thường: dừng tron
   đứng đúng ngưỡng 20% rẻ nhất của nhóm dự án 1, hai phòng ngủ. Một tin khác có thêm số phòng ngủ nên nhóm từ 1.141 lên 1.142 tin, hạng của cả bảy từ 20,0% thành 20,1%. Giá của bảy tin không đổi.
   Rút phát biểu cũ khi tắt là việc của lớp phát biểu, cần hàng riêng nếu muốn sửa. Bật `hai-tang` còn sinh 2 dòng lịch sử giá của trigger 059, tắt không rút.
 - Lần đổi giá thật rơi đúng vào lượt nạp dọn vết sau khi tắt `doi-gia`: lượt ấy chặn trigger 059, nên không có dòng lịch sử cho lần đó. Chỉ một lượt, và chỉ khi có vết để dọn.
-- Một căn hiện hai dòng trên Căn giá tốt vì hai người cùng rao: có từ trước, hàng này không chữa. Trên bản chép 20/12, 213 trong 622 dòng (34%) nhiều khả năng lặp một căn đã có dòng khác; bật gom hai tầng thì vẫn khoảng
-  một phần ba. Đọc tay 25 cặp: 23 cặp rõ là cùng căn (cận Wilson 95%: 75,0–97,8%). Nối hai người rao là việc của bậc Gắn căn (mục 41 Q1).
+- Một căn hiện hai dòng trên Căn giá tốt vì hai người cùng rao: có từ trước, hàng này không chữa. Trên bản chép 20/12, 213 trong 622 dòng (34%) nhiều khả năng lặp một căn đã có dòng khác; sau hai chặng là
+  218 trong 647 dòng. Hàng riêng: GT19 «Căn giá tốt không lặp căn», chưa mở. Đọc tay 25 cặp: 23 cặp rõ là cùng căn (cận Wilson 95%: 75,0–97,8%). Nối hai người rao là việc của bậc Gắn căn (mục 41 Q1).
+- Tin có chữ của cùng một căn mà chữ bài khác nhau hay thiếu trường vẫn đứng riêng (18 trong 60 tin đọc tay): luật «thiếu chứng cứ thì tách» của GT5.
 - Hai bộ ảnh khác nhau của cùng một căn (442 tin trên bản chép, không trường nào lệch): giữ là hai tin, vì trường do model đọc không đủ chứng cứ cùng căn.
 - Trần giá trên mét vuông cho tin thuê: bản chép có 2 tin thuê trên 5 triệu/m², chưa đủ căn cứ đặt trần riêng.
 - Ba cột tín hiệu lên cloud hay hiện trên Căn giá tốt, cổng Invest: cần lời riêng cho DDL cloud.
@@ -151,7 +169,7 @@ Thẻ Cổng Bằng chứng có một mục riêng, lời thường: dừng tron
   diện tích thành giá hiện hành, thì căn còn một dòng nhưng giá hiện là số máy tính ra.
 - Hỏi-3: trần 1 tỷ/m². Khuyến nghị: 1 tỷ; tin S03 cao nhất trên bản chép là 661 triệu/m². Lối khác: 700 triệu, thì chặn chặt hơn nhưng gần số thật hơn.
 - Hỏi-4: bài đăng lại đúng bộ ảnh cũ gom thành một tin (AC-10). Cách tách mỗi bài ảnh thành một tin là bản máy sửa ở vòng 3 của GT5, sổ `d-20261218T004124Z-44`, không phải lựa chọn của Mạnh; dòng sổ ấy đã báo trước
-  số tin có thể tăng. GT5 AC-8 («model không vào khoá») giữ nguyên cho mọi trường model đọc; khoá mới là băm tệp ảnh. Khuyến nghị: gom trước khi bật, vì để nguyên thì bật lên đẻ khoảng 9.660 tin lặp. Lối khác: bật như mã hiện nay
+  số tin có thể tăng. GT5 AC-8 («model không vào khoá») giữ nguyên cho mọi trường model đọc; khoá mới là băm tệp ảnh. Khuyến nghị: gom trước khi bật, vì để nguyên thì bật lên đẻ khoảng 9.660 tin lặp (30.091 tin thay cho 20.432). Lối khác: bật như mã hiện nay
   và sửa sau, thì số tin S03 phình lên trong lúc chờ; chưa dòng lặp nào trong số ấy lên Căn giá tốt.
 - Điều kiện bật của hợp đồng GT5 («PL20 chấm AC-8 và GT8 đã gộp») đã đạt trên `main`: PL20 AC-8 đạt ở báo cáo Mạnh ký 24/11, GT8 Mạnh ký 02/12.
 - Đứng trên GT6: chỉ mở PR sau khi PR 842 vào `main`. Cùng sửa `pipeline/transform-zalo.mjs`.
