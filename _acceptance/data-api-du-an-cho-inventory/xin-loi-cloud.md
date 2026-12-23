@@ -1,6 +1,6 @@
 # Thẻ lời riêng: PB41 đường tìm dự án cho Inventory, phần cloud
 
-**Trạng thái: soạn lại 23/12 sau khi Mạnh ký Cổng Bằng chứng. Giám sát đã đọc. B1 đã xong 23/12 16:43. Việc 1 và 2 đã có lời Mạnh và đã xong 23/12 17:14, hai phía khớp (`ap.md` «Đã làm»). Việc 3 CHƯA chạy.** Chữ ký Cổng Bằng chứng chỉ phủ bước B1 trên máy
+**Trạng thái: soạn lại 23/12 sau khi Mạnh ký Cổng Bằng chứng. Giám sát đã đọc. B1 đã xong 23/12 16:43. Việc 1 và 2 đã có lời Mạnh và đã xong 23/12 17:14, hai phía khớp (`ap.md` «Đã làm»). Việc 3 đã có lời Mạnh («Cho đẩy») và đã đẩy 23/12 21:22; còn lệnh kiểm bằng khoá thật (`ap.md` «Đã làm»).** Chữ ký Cổng Bằng chứng chỉ phủ bước B1 trên máy
 thu; ba việc dưới đây cần hai lời riêng: một lời cho việc 1 và 2, một lời cho việc 3. Lệnh chép từ `ap.md`; hai chỗ lệch nhau về lệnh thì dừng lại báo. Riêng dòng gõ thì theo thẻ này: `ap.md` còn
 ghi dòng cũ và được giữ nguyên vì là tờ Mạnh đã chấm ở E14.
 
