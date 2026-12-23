@@ -176,7 +176,9 @@ lịch khai mà không cài in `lịch vắng: <tên ngắn>`; có một trong h
   hạ trần xuống 1 mili giây ra «vượt trần», sửa một trạng thái ra «lệch số lượt» gọi tên mục. Đầu ra chỉ có số đếm và tên ngắn.
 - [ ] `ap-may-thu.md` đủ năm phần, khối lệnh áp và lùi nằm giữa hai mốc. `ho-so-ap.sh` rút hai khối ấy chạy nguyên văn trên DB dùng một lần; bản sao thiếu khối lùi thì
   đỏ gọi tên khối. Hồ sơ ghi thứ tự lùi: lùi DB cùng lúc với lùi mã, vì mã BT5 trên lược đồ 182 thoát 1 và không ghi gì.
-- [ ] Thêm vào Notes của hợp đồng hai giới hạn: lượt S03 «bỏ lượt vì đụng khoá» hiện là `failed`, vì dòng ghim chỉ mang mã 1 (đo 23/12 trên log lượt 15 phút: 80 trên 87 bước mã khác 0 là bỏ lượt, tệp bọc không coi là lỗi); bộ nạp ngừng quá hai giờ đúng lúc
+- [ ] Thêm vào Notes của hợp đồng hai giới hạn: lượt S03 «bỏ lượt vì đụng khoá» hiện là `failed`, vì dòng ghim chỉ mang mã 1 (đo 23/12 trên log lượt 15 phút: 26 trên 2.022 lượt có bước
+  mã khác 0, 23 lượt trong đó chỉ là bỏ lượt, 3 lượt hỏng thật). Không cột nào của sổ tách được hai loại; dòng ngay sau trong log tách được cả 87 trên 87 bước
+  (`BỎ LƯỢT [` hoặc `JOB FAIL [`). Bên đọc bị ảnh hưởng: mọi câu truy vấn `job_runs` cho lịch này, và màn BT6b (chưa làm). Bốn log còn lại không có bỏ lượt; bộ nạp ngừng quá hai giờ đúng lúc
   `cloud-sync` mới xong bốn bước thì lượt ấy tạm hiện `ok` cho tới lần nạp sau.
 - [ ] Bản chép log thật đưa sang M5: xin giám sát đường chép trước khi làm. Commit.
 
