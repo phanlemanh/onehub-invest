@@ -97,4 +97,8 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
   khác 0, trong đó 23 lượt chỉ là bỏ lượt, 3 lượt hỏng thật. Sổ không có cột tách hai loại; dòng ngay sau trong log thì tách được. Màn BT6b phải tính chỗ này.
 - Giới hạn đã biết: bộ nạp ngừng quá hai giờ đúng lúc `cloud-sync` mới xong bốn bước thì lượt ấy tạm hiện `ok` tới lần nạp sau. Ngược lại, một bước chạy dài hơn
   hai giờ làm lượt đang chạy tạm hiện `incomplete` tới khi bước ấy in dòng ghim.
+- Giới hạn đã biết: bước đọc gộp của lượt S03 đêm «hết giờ dừng sạch» in mã 75, tệp bọc coi là đi tiếp nhưng sổ hiện lượt ấy là `failed`, và bước hỏng thật phía sau
+  không được nêu tên. Tới 23/12 log chưa có mã 75 nào. Màn BT6b phải tính chỗ này.
+- Giới hạn đã biết: bước mới đứng ĐẦU chuỗi mà chưa khai thì bị gắn vào lượt liền trước (luật của BT5); bộ nạp báo «bước lạ», mã 3, ở lượt thấy lần đầu. Tác vụ con mới lồng
+  giữa lượt của tác vụ cha mà chưa khai thì không được báo; ca SLM-AC-7 bắt được khi tệp bọc ở trong kho đổi.
 - Phép dò tên nguồn của AC-7 lấy tên từ migration đã commit nên chỉ dò được S01–S06.

@@ -442,7 +442,7 @@ test("SLM-AC-4 ma trận 7 mục × 9 dạng × 2 tuổi: nạp trọn và nạp
           await napJob(client, m.khai, { log });
           const { status } = await motTrangThai(client, m);
           // Lượt ba giờ trước là lượt đã dừng hẳn; nạp từng dòng khi ấy không phải cảnh thật nên chỉ xét kết luận cuối.
-          if (!i) assert.ok(!daOk || status !== "open", `${o1}: ra ok rồi rút lại`);
+          if (!i) assert.ok(!daOk || status === "ok", `${o1}: ra ok rồi rút lại`);
           if (!i) daOk ||= status === "ok";
         }
         assert.equal((await motTrangThai(client, m)).status, o.doi[i], `${o1}, nạp từng dòng`);
@@ -555,6 +555,14 @@ test("lịch không cài: mã 2 gọi tên, mục khác vẫn nạp; hai lịch 
   const { "cloud-sync": _, ...conLai } = DU;
   assert.deepEqual(await demLich(client), conLai);
 
+  const trung = await schemaRieng("trungnhan");
+  const may1 = dungMay(logLanh());
+  writeFileSync(path.join(may1.args[1], "com.oneinvest.ban-sao.plist"), chuPlist(mucCua("cloud-sync").label, "/khong/co.log"));
+  const kq1 = await chay(NAP, may1.args, trung.url);
+  assert.equal(kq1.ma, 2, kq1.ra);
+  assert.match(kq1.ra, /^so-luot-chay: lịch trùng nhãn: cloud-sync$/m);
+  assert.deepEqual(await demLich(trung.client), conLai);
+
   const hai = await schemaRieng("cunglog");
   const may2 = dungMay(logLanh());
   const loiTat = path.join(thuMucTam(), "loi-tat.log");
@@ -571,7 +579,19 @@ test("tệp bọc đổi tên tác vụ: log có dòng ghim mà không khớp kh
   const chu = logLanh();
   chu["cloud-sync"] = chu["cloud-sync"].replaceAll("[cloud-sync]", "[cloud-sync-moi]");
   chu["s03-nap-dem"] = luot(mucCua("s03-nap-dem"));
+  const LA = ["cloud-sync: tên tác vụ lạ: dòng JOB STEP mới nhất của log không khớp khai báo nào"];
   const kq = await chay(NAP, dungMay(chu).args, url);
   assert.equal(kq.ma, 3, kq.ra);
-  assert.deepEqual(kq.ra.match(/^.*tên tác vụ lạ.*$/gm), ["cloud-sync: tên tác vụ lạ: log có dòng JOB STEP mà không dòng nào khớp khai báo"]);
+  assert.deepEqual(kq.ra.match(/^.*tên tác vụ lạ.*$/gm), LA);
+
+  // Log thật nối thêm: dòng tên cũ còn nguyên ở trên, tên mới nằm dưới.
+  const noi = await schemaRieng("tenlanoi");
+  const du = logLanh();
+  const may = dungMay({ ...du, "cloud-sync": du["cloud-sync"] + chu["cloud-sync"] });
+  for (const lan of [1, 2]) {
+    const k = await chay(NAP, may.args, noi.url);
+    assert.equal(k.ma, 3, `lượt ${lan}: ${k.ra}`);
+    assert.deepEqual(k.ra.match(/^.*tên tác vụ lạ.*$/gm), LA);
+  }
+  assert.deepEqual(await demLich(noi.client), DU);
 });

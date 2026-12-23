@@ -28,6 +28,15 @@ export function tenTrongLog(buf) {
   return [...ten];
 }
 
+/** Tên tác vụ ở dòng ghim cuối cùng của log; log không có dòng ghim thì `null`. */
+export function tenCuoi(buf) {
+  for (let i = buf.lastIndexOf(GHIM); i !== -1; i = i === 0 ? -1 : buf.lastIndexOf(GHIM, i - 1)) {
+    const [ten] = tenTrongLog(buf.subarray(i, buf.indexOf(0x0a, i) === -1 ? buf.length : buf.indexOf(0x0a, i)));
+    if (ten !== undefined) return ten;
+  }
+  return null;
+}
+
 /** Tên thật của tác vụ khai bằng `khai`, đọc từ dòng ghim; log không có thì `null`. */
 export const tenThat = (buf, khai) => tenTrongLog(buf).find((chu) => khopTen(chu, khai)) ?? null;
 

@@ -23,7 +23,7 @@ import { ganLuot } from "./gom.mjs";
 import { CHUA_IN, MUC } from "./job-theo-lich.mjs";
 import { JOBS } from "./job.mjs";
 import { kiem, phanTram } from "./kiem.mjs";
-import { bamNgan, docLich, giaiTen, khopTen, logCua, tenThat, tenTrongLog } from "./lich.mjs";
+import { bamNgan, docLich, giaiTen, khopTen, logCua, tenCuoi, tenThat, tenTrongLog } from "./lich.mjs";
 import { doPhu, dongPhu } from "./phu.mjs";
 
 const TEP_NAY = fileURLToPath(import.meta.url);
@@ -39,10 +39,11 @@ const CHEN_BUOC = `INSERT INTO job_step_runs
   (job, source_code, step, step_no, steps_expected, exit_code, duration_seconds, fast_run, started_at, ended_at, run_key, log_file, log_offset, line_hash, repeat_no, schedule, ends_run)
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) ON CONFLICT DO NOTHING`;
 const CHEN_LOI = `INSERT INTO job_step_rejects (job, log_file, line_head, line_hash, repeat_no, schedule) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`;
-const LUOT_CUOI = `SELECT c.run_key, c.ended_at, x.step_no, x.steps FROM job_step_runs c
+// Lấy dòng cuối TRƯỚC rồi mới gom bước của lượt ấy: gom cho mọi dòng rồi mới xếp thì log 17 nghìn dòng mất hơn nửa phút.
+const LUOT_CUOI = `SELECT c.run_key, c.ended_at, x.step_no, x.steps
+  FROM (SELECT schedule, job, run_key, ended_at FROM job_step_runs WHERE schedule = $1 AND job = $2 ORDER BY id DESC LIMIT 1) c
   CROSS JOIN LATERAL (SELECT max(step_no) AS step_no, array_agg(step ORDER BY id) AS steps FROM job_step_runs
-    WHERE schedule = c.schedule AND job = c.job AND run_key = c.run_key) x
-  WHERE c.schedule = $1 AND c.job = $2 ORDER BY c.id DESC LIMIT 1`;
+    WHERE schedule = c.schedule AND job = c.job AND run_key = c.run_key) x`;
 
 /** Lỗi biết trước, in đúng câu và thoát đúng mã, không kèm vết lỗi. */
 class LoiBiet extends Error {
@@ -61,9 +62,10 @@ async function doiDaAp(client) {
 
 /**
  * Nạp một mục trong một giao dịch. `loiMoi`, `buocLa` chỉ gồm dòng vào sổ ở chính lượt này. `tenLa`: log có dòng ghim mà không dòng nào của
- * các tác vụ khai trên log ấy (`cungLog`). `ma` là 3 khi một trong ba có thật.
+ * các tác vụ khai trên log ấy (`cungLog`); khi `soCuoi`, cả lúc dòng ghim CUỐI mang tên không khai: log nối thêm nên sau khi tệp bọc đổi tên, dòng
+ * tên cũ vẫn còn đầy trong log. `ma` là 3 khi một trong ba có thật.
  */
-export async function napJob(client, khai, { log, thu = false, cungLog = [khai.job] }) {
+export async function napJob(client, khai, { log, thu = false, cungLog = [khai.job], soCuoi = false }) {
   const { source } = khai;
   const schedule = lichCua(khai);
   await client.query("BEGIN");
@@ -72,8 +74,10 @@ export async function napJob(client, khai, { log, thu = false, cungLog = [khai.j
     await client.query("SELECT pg_advisory_xact_lock(hashtext('so-luot-chay'))");
     const job = (laBam(khai.job) ? tenThat(readFileSync(log), khai.job) : null) ?? khai.job;
     const { rows, rejects } = docLog(readFileSync(log), job);
+    const daKhai = (t) => cungLog.some((j) => khopTen(t, j));
     const ten0 = rows.length + rejects.length === 0 ? tenTrongLog(readFileSync(log)) : [];
-    const tenLa = ten0.length > 0 && !ten0.some((t) => cungLog.some((j) => khopTen(t, j)));
+    const cuoiLog = soCuoi ? tenCuoi(readFileSync(log)) : null;
+    const tenLa = (ten0.length > 0 && !ten0.some(daKhai)) || (cuoiLog !== null && !daKhai(cuoiLog));
     const daCo = (await client.query('SELECT line_hash AS "lineHash", repeat_no AS "repeatNo", run_key, step FROM job_step_runs WHERE schedule = $1 AND job = $2', [schedule, job])).rows;
     const buocThay = [...new Set([...daCo, ...rows].map((r) => r.step))];
     const giai = (ds) => ds && giaiTen(ds, buocThay);
@@ -110,7 +114,7 @@ export async function napJob(client, khai, { log, thu = false, cungLog = [khai.j
   }
 }
 
-async function motJob(client, khai, { kiemSo, log, thu, cungLog }) {
+async function motJob(client, khai, { kiemSo, log, thu, cungLog, soCuoi }) {
   const ten = tenMuc(khai);
   const che = mangTenNguon(khai);
   if (kiemSo) {
@@ -123,11 +127,11 @@ async function motJob(client, khai, { kiemSo, log, thu, cungLog }) {
     for (const d of k.thieu) console.error(`${ten}: ${d}`);
     return k.ma;
   }
-  const { them, buocLa, loiMoi, tenLa, ma } = await napJob(client, khai, { log, thu, cungLog });
+  const { them, buocLa, loiMoi, tenLa, ma } = await napJob(client, khai, { log, thu, cungLog, soCuoi });
   console.log(`${thu ? "chạy thử, không ghi — " : ""}${ten}: thêm ${them} dòng bước`);
   for (const l of loiMoi) console.error(`${ten}: dòng ${l.lineNo} không đọc được${che ? "" : `: ${l.head}`}`);
   for (const b of buocLa) console.error(`${ten}: bước lạ: ${che ? bamNgan(b) : b}`);
-  if (tenLa) console.error(`${ten}: tên tác vụ lạ: log có dòng JOB STEP mà không dòng nào khớp khai báo`);
+  if (tenLa) console.error(`${ten}: tên tác vụ lạ: dòng JOB STEP mới nhất của log không khớp khai báo nào`);
   return ma;
 }
 
@@ -140,7 +144,7 @@ function duongThat(log) {
   }
 }
 
-/** Các mục phải chạy kèm log, và lỗi biết trước khi mở log: lịch không cài, hay hai lịch cùng tác vụ trỏ một log. */
+/** Các mục phải chạy kèm log, và lỗi biết trước khi mở log: lịch không cài, hai tệp lịch cùng nhãn, hay hai lịch cùng tác vụ trỏ một log. */
 function sapMuc({ log, lich }) {
   const cai = log ? [] : docLich(lich);
   const muc = (log ? JOBS : MUC).map((khai) => ({ khai, log: log ?? logCua(khai, cai, GOC) }));
@@ -150,7 +154,12 @@ function sapMuc({ log, lich }) {
       m.loi = `lịch vắng: ${tenMuc(m.khai)}`;
       continue;
     }
+    if (m.khai.label && cai.filter((l) => l.label && khopTen(l.label, m.khai.label)).length > 1) {
+      m.loi = `lịch trùng nhãn: ${tenMuc(m.khai)}`;
+      continue;
+    }
     const that = duongThat(m.log);
+    m.soCuoi = cai.some((l) => l.label && m.khai.label && khopTen(l.label, m.khai.label));
     m.cungLog = muc.filter((x) => x.log && duongThat(x.log) === that).map((x) => x.khai.job);
     const khoa = `${that}\n${m.khai.job}`;
     if (thay.has(khoa)) m.loi = `hai lịch cùng log: ${thay.get(khoa)}, ${tenMuc(m.khai)}`;
@@ -183,7 +192,7 @@ async function main() {
   try {
     await doiDaAp(client);
     let ma = 0;
-    for (const { khai, log, cungLog, loi } of sapMuc(values)) {
+    for (const { khai, log, cungLog, soCuoi, loi } of sapMuc(values)) {
       if (loi) {
         console.error(`so-luot-chay: ${loi}`);
         ma ||= 2;
@@ -192,7 +201,7 @@ async function main() {
       // Job này hỏng thì job sau vẫn chạy; giữ mã khác 0 đầu tiên, như job_run của scripts/lib/job-step.sh.
       let maJob;
       try {
-        maJob = await motJob(client, khai, { kiemSo: values.kiem, log, thu: values.thu, cungLog });
+        maJob = await motJob(client, khai, { kiemSo: values.kiem, log, thu: values.thu, cungLog, soCuoi });
       } catch (e) {
         if (e.path !== log) throw e;
         console.error(`so-luot-chay: log vắng: ${khai.ten ?? path.basename(log)} (${e.code})`);

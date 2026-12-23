@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // ho-so-ap.mjs — BT6 E11 (AC-8). Gọi từ ho-so-ap.sh. Lệnh trong hồ sơ gọi `docker exec … one-invest-db … -d oneinvest`: ở đây một `docker` thay
+// (Khối chạy không có `set -e`, như khi dán vào cửa sổ lệnh: mã thoát chỉ đúng nếu các bước tự nối bằng «&&».)
 // đứng đầu PATH đổi đúng tên container sang cụm dùng một lần, trong cụm ấy có DB tên `oneinvest`. HOME là thư mục tạm. Không lệnh nào tới DB máy thu.
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { MUC_THAT, chuPlist } from "../../../pipeline/scripts/so-luot-chay-tep-b
 const DAY = path.dirname(fileURLToPath(import.meta.url));
 const KHO = path.resolve(DAY, "../../..");
 const CT = process.env.DB_THU_CONTAINER;
-const KHOI = ["SAO-LUU", "AP", "LUI"];
+const KHOI = ["SAO-LUU", "AP", "KIEM", "LUI"];
 const doi = (dung, cau) => {
   if (!dung) throw new Error(cau);
 };
@@ -25,6 +26,7 @@ function rut(chu) {
     const m = new RegExp(`<!-- <<<${k} -->\\n\`\`\`bash\\n([\\s\\S]*?)\\n\`\`\`\\n<!-- ${k}>>> -->`).exec(chu);
     doi(m, `SLM-AC-8 hồ sơ áp thiếu khối ${k}`);
     doi(!/DATABASE_URL|5433/.test(m[1]), `khối ${k} tự đặt địa chỉ DB: không chạy thử được`);
+    doi(!m[1].includes("#"), `khối ${k} có chú thích «#»: dán vào zsh tương tác sẽ hỏng`);
     return [k, m[1]];
   }));
 }
@@ -64,7 +66,7 @@ exec "${that}" "\${a[@]}"
   return env;
 }
 function chay(ten, lenh, env) {
-  const kq = spawnSync("bash", ["--noprofile", "--norc", "-euo", "pipefail", "-c", lenh], { cwd: KHO, env, encoding: "utf8" });
+  const kq = spawnSync("bash", ["--noprofile", "--norc", "-c", lenh], { cwd: KHO, env, encoding: "utf8" });
   if (kq.status !== 0) {
     const che = MUC_THAT.reduce((c, m) => c.replaceAll(m.job, m.schedule), kq.stdout + kq.stderr);
     throw new Error(`SLM-AC-8 khối ${ten} thoát ${kq.status}:\n${che.slice(-1500)}`);
@@ -89,7 +91,7 @@ try {
 
   chay("SAO-LUU", khoi["SAO-LUU"], env);
   const kho = path.join(TMP, "onehub-backups/db");
-  const [luu] = readdirSync(kho);
+  const luu = readdirSync(kho).find((f) => f.startsWith("truoc-bt6-"));
   doi(luu && statSync(path.join(kho, luu)).size > 0 && readFileSync(path.join(kho, luu), "utf8").includes("COPY public.job_step_runs"), "tệp sao lưu trống hoặc thiếu dòng của job_step_runs");
 
   chay("AP", khoi.AP, env);
@@ -99,6 +101,23 @@ try {
   const n = await dem();
   doi(n === 1 + MUC_THAT.reduce((t, m) => t + m.steps.length, 0), `sau khối AP sổ có ${n} dòng`);
 
+  chay("KIEM", khoi.KIEM, env);
+
+  // Bước thử hỏng thì bước nạp không được chạy: cấy một dòng lệch khuôn, dòng mới của lượt kế không được vào sổ.
+  const nhat = path.join(TMP, "so-luot-chay.log");
+  const sach = readFileSync(nhat, "utf8");
+  writeFileSync(nhat, `${sach}${sach.replace(/giây \d+/, "giây 9")}JOB STEP [so-luot-chay] bước cụt\n`);
+  let dung = false;
+  try {
+    chay("AP", khoi.AP, env);
+  } catch {
+    dung = true;
+  }
+  doi(dung && (await dem()) === n, "khối AP vẫn nạp sau khi bước thử báo hỏng");
+  writeFileSync(nhat, sach);
+
+  // Lùi mã đã gỡ tệp lùi khỏi kho: khối LUI chỉ được đọc bản chép ở thư mục sao lưu.
+  doi(!khoi.LUI.includes("db/migrations"), "khối LUI đọc tệp trong kho, mà lùi mã đã gỡ tệp ấy");
   chay("LUI", khoi.LUI, env);
   doi(JSON.stringify(await cot()) === JSON.stringify(cot178), "sau khối LUI lược đồ không về 178");
   doi((await dem()) === n, "khối LUI làm mất dòng");
@@ -112,7 +131,7 @@ try {
     }
     doi(cau === `SLM-AC-8 hồ sơ áp thiếu khối ${k}`, `chiều đỏ lọt: bỏ khối ${k} mà không bị gọi tên`);
   }
-  console.log(`SLM-AC-8 đạt: khối SAO-LUU, AP, LUI chạy nguyên văn, thoát 0 · lược đồ 178 → 182 → 178 · ${n} dòng còn đủ sau khi lùi · bỏ khối nào cũng bị gọi tên`);
+  console.log(`SLM-AC-8 đạt: khối SAO-LUU, AP, KIEM, LUI chạy nguyên văn · bước thử hỏng thì không nạp, thoát 0 · lược đồ 178 → 182 → 178 · ${n} dòng còn đủ sau khi lùi · bỏ khối nào cũng bị gọi tên`);
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;

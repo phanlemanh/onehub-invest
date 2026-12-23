@@ -10,7 +10,7 @@ import { after, test } from "node:test";
 import { docLog } from "../so-luot-chay/doc.mjs";
 import { ganLuot } from "../so-luot-chay/gom.mjs";
 import { CHUA_IN, MUC } from "../so-luot-chay/job-theo-lich.mjs";
-import { docLich, giaiTen, khopTen, logCua, tenThat, tenTrongLog } from "../so-luot-chay/lich.mjs";
+import { docLich, giaiTen, khopTen, logCua, tenCuoi, tenThat, tenTrongLog } from "../so-luot-chay/lich.mjs";
 import { doPhu, dongPhu } from "../so-luot-chay/phu.mjs";
 import { JOB_STEP_SH } from "./so-luot-chay-log-that.mjs";
 import { GOC, MUC_THAT, bocBuoc, chuPlist, phanLuotNhanh, tepBocCua } from "./so-luot-chay-tep-boc.mjs";
@@ -61,6 +61,7 @@ test("bảy mục khớp đúng log do job_step thật in; tên gần giống b�
     assert.equal(rows.length, soMucCungTen, m.ten);
   }
   assert.equal(tenThat(Buffer.from("JOB STEP [khac] bước a mã 0 giây 1 nhanh 0\n"), MUC_THAT[1].khai.job), null);
+  assert.deepEqual(["JOB STEP [a] x\nkhác\nJOB STEP [b] y\nJOB STEP [cụt\n", "không có gì\n", "JOB STEP [a"].map((c) => tenCuoi(Buffer.from(c))), ["b", null, null]);
   assert.deepEqual(tenTrongLog(Buffer.from("x JOB STEP [a\nJOB STEP [b] c\nJOB STEP [b] d\n")), ["b"]);
 });
 
@@ -207,6 +208,12 @@ test("SLM-AC-5 chiều đỏ: lịch lạ, lịch khai mà không cài, tệp kh
   assert.equal(b.ma, 1);
   assert.deepEqual(b.ra.match(/^lịch vắng: .*$/gm), ["lịch vắng: lich-3", "lịch vắng: lich-9"]);
   assert.match(b.ra, /^sổ phủ 5 trên 23 lịch · chưa đo 17 · /);
+
+  const trung = caiGia(thuMuc());
+  writeFileSync(path.join(trung, "com.oneinvest.ban-sao.plist"), chuPlist(nhanGia(3), "/x/khac.log"));
+  const t = phuThat(trung);
+  assert.equal(t.ma, 1);
+  assert.deepEqual(t.ra.match(/^lịch trùng nhãn: .*$/gm), ["lịch trùng nhãn: lich-3"]);
 
   const hong = caiGia(thuMuc());
   writeFileSync(path.join(hong, `com.oneinvest.${KIN}.plist`), "bplist00");
