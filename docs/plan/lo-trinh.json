@@ -344,6 +344,9 @@
       "hang": [
         "BT5",
         "BT6",
+        "ZC36",
+        "ZC37",
+        "BT31",
         "VH5",
         "GT7",
         "HD18",
@@ -10709,12 +10712,83 @@
         "BT5"
       ],
       "cau_giao": "Sổ lượt chạy phủ mọi job đang chạy trên máy thu",
-      "bat_khi": "Trên máy thu: 100% lượt của mọi job trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; job chưa in JOB STEP được liệt tên; số «lượt chạy tra được bằng truy vấn» từ 0% lên 100%",
+      "bat_khi": "Trên máy thu: 100% lượt của sáu lịch đã in JOB STEP trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; 19 lịch còn lại được liệt tên kèm lý do; số lịch có lượt chạy tra được bằng truy vấn từ 1 lên 6 trên 25",
       "vi_sao": "Số thứ nhất trong sáu số của ADR-0020. Mở đường cho màn lượt chạy (BT6b) và agent vận hành (BT20).",
       "vung": [
         "pipeline/so-luot-chay/**"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC36",
+      "slug": "lich-thu-trong-kho-in-gio-tung-buoc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Năm lịch thu có tệp bọc ở trong kho (S02 hằng ngày, thu hằng tuần, S08 hằng tuần, smoke, S06 thu đuôi) in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: số lịch có sổ tăng thêm 5 trên 25 (6 lên 11 khi hàng này gộp trước); trạng thái lượt trong sổ khớp mã thoát của tệp bọc; thứ tự bước và mã thoát không đổi; nhịp S06 thu đuôi không có việc thì không in dòng nào",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; năm lịch này chỉ thiếu dòng JOB STEP trong tệp bọc. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/scripts/weekly-with-jitter.sh",
+        "scripts/*-daily.sh",
+        "scripts/s08-danh-muc/s08-weekly.sh",
+        "scripts/thu-duoi-s06.sh",
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode sửa tệp bọc; làn Claude khai chuỗi bước vào sổ. S06 thu đuôi nổ 2.016 lần mỗi tuần. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC37",
+      "slug": "lich-thu-ngoai-kho-vao-kho-va-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC37"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6",
+        "ZC36"
+      ],
+      "cau_giao": "Bốn lịch thu có tệp bọc ngoài kho (S06 thu số, S09, S10, S16) có bản trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; tệp ấy không mang tên nguồn thật hay khoá; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; tệp bọc của bốn lịch này nằm ngoài kho nên không soát được và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode đưa tệp bọc vào kho (chỗ đặt do vòng của hàng quyết) và sửa; làn Claude khai chuỗi bước vào sổ. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "BT31",
+      "slug": "lich-do-va-sao-luu-vao-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "BT31"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Lịch đo chỉ tiêu thu và ba lịch sao lưu ra SSD có tệp bọc trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; bốn lịch này có tệp bọc ngoài kho và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Đo chỉ tiêu thu: làn Claude; ba lịch sao lưu: điều phối liên làn. Sau ZC36, ZC37 và hàng này sổ phủ 19 trên 25; sáu lịch còn lại theo dõi qua launchd (HT82), không vào sổ. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "BT6b",
@@ -10728,7 +10802,9 @@
       "vai": "Người vận hành",
       "tieu_chi": 8,
       "dung_tren": [
-        "BT6"
+        "BT6",
+        "ZC36",
+        "ZC37"
       ],
       "cau_giao": "Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng",
       "bat_khi": "Trên Ops máy thu: số lượt trên màn khớp sổ lượt chạy; cấy một lượt hỏng ở bước nạp thì màn hiện đúng bước đó; có trạng thái trống, đang tải và lỗi; số nguồn có lượt chạy 7 ngày trên màn từ 0 lên mọi nguồn đang thu",

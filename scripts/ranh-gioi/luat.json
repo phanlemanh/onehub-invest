@@ -48,7 +48,7 @@
   "khong_phai_che_bien": {
     "pipeline/lib/vong-doi.mjs": "cổng vòng đời nguồn: chỉ hỏi nguồn còn được thu không, không chế biến dữ liệu"
   },
-  "so_luot_chay": { "bang": null },
+  "so_luot_chay": { "bang": "job_step_runs" },
   "hop_dong_thu": { "ban_may_kiem": [], "test_ben_thu": [], "test_ben_nap": [] },
   "sau_so": [
     { "so": 1, "ten": "Lượt chạy tra được bằng truy vấn (nguồn, bước, kết quả, thời lượng)", "dich": "100% lượt của nguồn đã chuyển" },
