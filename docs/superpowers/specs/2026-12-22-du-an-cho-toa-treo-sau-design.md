@@ -25,7 +25,7 @@ trong `registry_buildings` tới nút `project` đầu tiên:
 |---|---:|---:|---|---|
 | `project` | 645 | 214.086 | đúng | nhận |
 | `subzone > project` | 220 | 73.121 | đúng | nhận |
-| `subzone > subzone > project` (cụm dưới phân khu) | 31 | 18.674 | **đúng**: thứ bậc «Dự án → Phân khu → Cụm (khi có) → Toà»; L11 gọi cụm là `ComplexName` | **bỏ** |
+| `subzone > subzone > project` (cụm dưới phân khu) | 31 | 18.674 | **đúng**: cụm là nút bên trong kho; trả ra ngoài thì toà thuộc phân khu chứa cụm (mục 81) | **bỏ** |
 | `building > project` (nút loại toà dưới dự án) | 17 | 4.509 | **sai**: L1 «Không nút `building` trong `asset_nodes`» | **bỏ** |
 | Tổng | 913 | 310.390 | | 865 · 287.207 |
 
@@ -40,12 +40,15 @@ Không có toà nào mà đường leo không tới nút `project`. Không nút 
 ## 3. Luật: dự án gần toà nhất
 
 L11 (`docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2): «`SubdivisionName` là dự án gần toà nhất (dự án con nếu có);
-`ComplexName`, `ComplexId` là phân khu hay cụm gần toà nhất». PB42 lấy đúng câu ấy làm luật của cả hai đường:
+`ComplexName` là phân khu, không bao giờ là cụm». Câu sau là bản sửa 23/12 (ROADMAP §3 mục 81, PR 846; gói
+`docs/research/bon-luat-chung-2312/README.md` §1), thay câu «phân khu hay cụm gần toà nhất». PB42 lấy đúng câu ấy làm luật:
 
 1. Bắt đầu ở nút vùng hiệu lực của toà (`registry_buildings.region_node_id`, không đổi view hay cột).
 2. Leo theo `parent_id`. Nút `project` đầu tiên gặp (kể cả chính nút xuất phát) là dự án của toà → `projectId`,
    `subdivisionName`.
-3. Nút `subzone` đầu tiên gặp trước nút dự án ấy là phân khu hay cụm của toà → `complexName`. Không gặp → `null`.
+3. Nút `subzone` ngay dưới nút dự án ấy (nút cuối cùng gặp trước dự án) là phân khu của toà → `complexName`. Các nút `subzone` sâu
+   hơn là cụm, không trả ra. Đường leo không có `subzone` ngay dưới dự án, hay không tới dự án nào → `null`: không có dự án thì không
+   phân biệt được phân khu với cụm (0 toà hôm nay).
 4. Nút loại khác (`building` đời cũ) không là dự án, không là phân khu: leo qua.
 5. Hết đường mà chưa gặp `project`, gặp lại nút đã qua (vòng), hay quá 10 bước → toà không có dự án (`projectId` `null`),
    không lỗi.
@@ -75,14 +78,14 @@ trên cloud phải thêm cột, tức DDL trên cloud, việc cần lời riêng
 
 ## 4. Điều đổi với đối tác
 
-- `/v1/properties`: 31 toà ở cụm có `projectId` = 1, `subdivisionName` = tên dự án 1, `complexName` = tên cụm (đã đúng từ
-  trước). 17 toà ở nút `building` có `projectId` = 16 (theo khuyến nghị của Hỏi-1), `complexName` `null` như hiện nay.
+- `/v1/properties`: 31 toà ở cụm có `projectId` = 1, `subdivisionName` = tên dự án 1, `complexName` đổi từ tên
+  cụm sang tên phân khu chứa cụm (hai phân khu, nút 31 và 34). 17 toà ở nút `building` có `projectId` = 16 (theo khuyến nghị của Hỏi-1), `complexName` `null` như hiện nay.
   `?project=1` và `?project=16` trả thêm đúng những toà ấy.
 - `/v1/projects`: hai dự án 1 và 16 tăng `buildingCount` (+31, +17), `unitCount` (+18.674, +4.509), và đổi giờ ở lượt làm
   tươi đầu sau khi gộp. Các dự án khác không đổi dòng nào.
 - Sau DA8: nếu nút 21, 23 thành dự án con, cùng luật tự đưa 17 toà sang dự án con, không cần sửa mã (L11 «dự án con nếu có»).
 - Nhật ký phiên bản data-api thêm mục 0.3.1. Mô tả trường `subdivisionName`, `complexName` đổi thành «dự án gần toà nhất»,
-  «phân khu hay cụm gần toà nhất».
+  «phân khu của dự án ấy, không phải cụm».
 
 ## 4a. Thứ tự đưa ra (Hỏi-3)
 

@@ -39,7 +39,7 @@ case "$CHE_DO" in
     exec bash db/db-thu.sh oneinvest_suite_pb42e --chay bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh chieu-that-trong ;;
   chieu-that-trong)
     cd data-api
-    NODE_THEM="--import tsx" chay_ca '^PB42-chieu-that/' 4 test/toa-treo-sau-that.test.ts ;;
+    NODE_THEM="--import tsx" chay_ca '^PB42-chieu-that/' 5 test/toa-treo-sau-that.test.ts ;;
   hoi-quy)
     if [ "${2:-}" != trong ]; then exec bash db/db-thu.sh oneinvest_suite_pb42d --chay bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh hoi-quy trong; fi
     # Danh sách đóng (evals E10): mọi dòng đổi của năm tệp phải chạm luật gán dự án, không đổi giá trị kỳ vọng nào khác.

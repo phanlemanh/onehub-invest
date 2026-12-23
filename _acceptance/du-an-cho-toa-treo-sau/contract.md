@@ -5,9 +5,9 @@ slug: du-an-cho-toa-treo-sau
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, docs]
-status: approved
-approved_by: Mạnh
-approved_at: 2026-12-22
+status: draft
+approved_by:
+approved_at:
 design_doc: docs/superpowers/specs/2026-12-22-du-an-cho-toa-treo-sau-design.md
 ---
 
@@ -18,8 +18,12 @@ design_doc: docs/superpowers/specs/2026-12-22-du-an-cho-toa-treo-sau-design.md
 Hàng PB42 gán dự án cho toà treo sâu. 48 toà (23.183 căn đang dùng) của hai dự án không được gán dự án trên data-api, vì luật có từ
 DN4 chỉ nhận toà treo ở dự án hoặc ở phân khu con trực tiếp của dự án. `/v1/properties` trả `projectId`, `subdivisionName` rỗng cho
 48 toà ấy; `/v1/projects` đếm thiếu `buildingCount`, `unitCount` của hai dự án. PB41 giữ luật cũ để hai đường nói cùng một số
-(`_acceptance/data-api-du-an-cho-inventory/ap.md`). Vòng này đổi luật ở cả hai đường cùng lúc thành câu của L11: dự án là
-«dự án gần toà nhất», phân khu là «phân khu hay cụm gần toà nhất» (`docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
+(`_acceptance/data-api-du-an-cho-inventory/ap.md`). Vòng này đổi luật ở cả hai đường cùng lúc: dự án là «dự án gần toà nhất»
+(L11, `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2), và `complexName` của toà là tên phân khu, không bao giờ là tên cụm.
+
+**Mở lại 23/12.** Bản Mạnh duyệt 22/12 ghi `complexName` là «phân khu hay cụm gần toà nhất», theo câu L11 lúc ấy. 23/12 lúc 14:06
+Mạnh chọn «Theo khuyến nghị» ở phiên rà bốn luật chung: trả ra ngoài chỉ có phân khu, cụm (S1, S2, R1) giữ bên trong kho (ROADMAP §3
+mục 81, PR 846). Hai tiêu chí đổi: AC-1 và AC-9. Bảy tiêu chí còn lại giữ nguyên chữ đã duyệt.
 
 Căn cứ: bảng luật L1–L12 (§3.2); đo chỉ đọc trên DB máy thu 22/12 (design doc §2). Đứng trên PB41: S2 chỉ mở khi PB41 đã vào main.
 
@@ -29,7 +33,7 @@ Căn cứ: bảng luật L1–L12 (§3.2); đo chỉ đọc trên DB máy thu 22
 |---|---|---|---|---|
 | Toà treo ở dự án | 645 · 214.086 | đúng | `/v1/properties`, sổ → `/v1/projects` | AC-4 |
 | Toà treo ở phân khu con trực tiếp của dự án | 220 · 73.121 | đúng | như trên | AC-4 |
-| Toà treo ở cụm dưới phân khu (3 cụm, dự án mã 1) | 31 · 18.674 | đúng (Dự án → Phân khu → Cụm → Toà; L11) | Inventory: `projectId`, `?project=`, `buildingCount`, `unitCount` | AC-1, AC-3, AC-5 |
+| Toà treo ở cụm dưới phân khu (3 cụm, dự án mã 1) | 31 · 18.674 | đúng: cụm là nút bên trong, không trả ra ngoài (mục 81) | Inventory: `projectId`, `complexName`, `?project=`, `buildingCount`, `unitCount` | AC-1, AC-3, AC-5 |
 | Toà treo ở nút loại `building` dưới dự án (nút 21, 23 của dự án mã 16) | 17 · 4.509 | sai (L1); dữ liệu sửa ở DA8 | như trên | AC-2, AC-3, AC-5 |
 | Dự án con có cha | 0 (fixture; đón DA8) | L2, L11 | toà về dự án con | AC-4 |
 | Đường leo không tới `project`, vòng, quá sâu | 0 (fixture) | — | không ai: `projectId` rỗng, không lỗi | AC-4 |
@@ -40,7 +44,8 @@ Căn cứ: bảng luật L1–L12 (§3.2); đo chỉ đọc trên DB máy thu 22
 
 - AC-1 (toà ở cụm): Given một toà treo ở cụm, cụm dưới phân khu, phân khu dưới dự án, When gọi `/v1/properties` theo UPI của toà,
   theo `?project=` của dự án và theo mã một căn của toà, Then phần tử toà có `projectId` là mã dự án, `subdivisionName` là tên dự án,
-  `complexName` là tên cụm (phân khu hay cụm gần toà nhất), giống nhau ở cả ba lời gọi.
+  `complexName` là tên phân khu (nút phân khu con trực tiếp của dự án ấy), không phải tên cụm, giống nhau ở cả ba lời gọi. Trên bản
+  chép DB máy thu, 31 toà ở ba cụm mang tên hai phân khu chứa cụm (nút 31, 34), 0 toà mang tên cụm.
 - AC-2 (toà ở nút loại `building`): Given một toà treo ở nút loại `building`, nút đó dưới một dự án, When gọi `/v1/properties` theo
   UPI, Then `projectId`, `subdivisionName` là của dự án ấy và `complexName` là `null` (nút `building` không là phân khu hay cụm).
 - AC-3 (lọc theo dự án): Given dự án X có toà treo thẳng, toà ở phân khu, toà ở cụm, toà ở nút `building`, và một dự án con Y dưới X
@@ -66,8 +71,9 @@ Căn cứ: bảng luật L1–L12 (§3.2); đo chỉ đọc trên DB máy thu 22
   cũ có sẵn, hoặc dựng bằng luật hai cấp ngay trên bản chép trước khi đo), tập dòng đổi đúng bằng {1, 16}; lệch thì thoát khác 0 và
   in mã dự án lệch, không có lối thoát 0 khi chưa đo.
 - AC-9 (tài liệu): Given data-api sau vòng này, When đọc tài liệu tham chiếu và `/openapi.json`, Then mô tả `subdivisionName` nói «dự
-  án gần toà nhất», `complexName` nói «phân khu hay cụm gần toà nhất», và nhật ký phiên bản có mục 0.3.1 nói toà treo sâu nay có dự
-  án, `buildingCount`, `unitCount` của dự án có toà treo sâu tăng; không chữ nào mang tên nguồn thật.
+  án gần toà nhất», `complexName` nói «phân khu của dự án ấy, không phải cụm», và nhật ký phiên bản có mục 0.3.1 nói toà treo sâu nay
+  có dự án, toà ở cụm đổi `complexName` từ tên cụm sang tên phân khu, `buildingCount`, `unitCount` của dự án có toà treo sâu tăng;
+  không chữ nào mang tên nguồn thật.
 
 ## Coverage
 
@@ -87,6 +93,7 @@ Quét tay theo khuôn morphological-scan, trục rút từ số đếm DB ở b�
 - Nút nghỉ nằm giữa đường leo, dự án nghỉ: giữ hành vi PB41 ở từng đường.
 - View `v_toa_nut_vung`, `registry_buildings`, migration, DDL cloud, trang `/ops/registry`.
 - Triển khai data-api, làm tươi sổ trên cloud, `/sync-public`: lời riêng của Mạnh, ngoài vòng.
+- Bỏ cụm ở mọi chỗ khác của API và trang dự án (`subzoneCount`, danh sách phân khu, nhóm so giá): hàng DA83, dãy khác làm.
 
 ## Notes
 
