@@ -191,3 +191,9 @@ Bước làm mọi lời gọi model bị từ chối là **kéo mã mới về 
 ## Thứ tự
 
 1 → 2 → 3 → 4, rồi 5 → 7 và 6, cuối cùng 8. Làm tuần tự trong một phiên: các task nối nhau qua `tran-chung.ts` và `goi-model.ts`.
+
+## Ngoài hợp đồng, không làm ở vòng này
+
+- Bộ cảnh báo còn tên lịch `s16-thuoc-tinh`, giám sát báo lịch này đã gỡ khỏi máy thu 00:13 ngày 24/12. Không tiêu chí nào của hợp đồng nói tới
+  nó, nên vòng này không sửa. Muốn dọn thì cần ba chỗ cùng lúc: `scripts/lib/canh-bao/job.mjs:42`, `docs/ops/canh-bao-day.md:186`, và hai ca ở
+  `scripts/canh-bao-job.test.mjs` (dòng 300, 357–358). Nên là một PR nhỏ riêng.
