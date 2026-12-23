@@ -1,45 +1,71 @@
-# Review findings: nang-kit-3-11-0 (vòng 3)
+# Review findings: nang-kit-3-11-0 (vòng 4)
 
 ## Trong hợp đồng
 
-- **Thư mục giữ chỗ 3.11.0 vẫn bị bộ dò của kit chọn khi bên gọi không truyền --require; `bo_do` thêm --require nên `lui` và `kiem 3.10.0` in ĐẠT mà không thấy** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:60` · high · AC: AC-6
-  Docstring (dòng 9-10) và docs/plan/nang-kit-3-11-0.md dòng 301 khẳng định bộ dò của kit bỏ qua thư mục giữ chỗ vì thiếu tệp. Điều này chỉ đúng khi bên gọi truyền `--require`. Trong resolve-plugin.mjs, `carries` là `requires.every(...)`, nên không có `--require` thì mọi thư mục đều hợp lệ và số bản cao nhất thắng.  Đã tái hiện bằng resolve-plugin.mjs 3.10.0 thật trên bộ đệm tạm gồm acceptance-gate 3.10.0 thật và 3.11.0 chỉ có HT79-GIU-CHO.txt: gọi không `--require` trả `.../acceptance-gate/3.11.0`; gọi có `--require .claude-plugin/plugin.json` trả `.../3.10.0`.  Kit 3.10.0 có bên gọi không truyền `--require`: - feature-loop/3.10.0/scripts/duong-nen.mjs:480 (chân engine của đường nền): `--plugin acceptance-gate --json`. Đọc mã: `cache` thành thư mục giữ chỗ, `bam(cache, tep)` trả null cho mọi tệp engine, khác băm của bản đang chạy, nên ghi `engine-lech` và nền `do`, thoát 1. Tôi chưa chạy trọn duong-nen vì hook của đợt đòi khoá duong-nen. - dispatch/3.10.0/README.md:20: `GOI=$(node .../resolve-plugin.mjs --plugin dispatch)` ra thư mục rỗng, nên mọi lệnh dùng $GOI sau đó hỏng.  Hậu quả: sau khi lùi, đường nền của mọi dãy trên máy đỏ giả ở chân engine, kể cả worktree còn bản chép 3.10.0. Trước diff này `bo_do` gọi không `--require`; diff thêm cờ ấy cùng lúc với thư mục giữ chỗ nên phép kiểm không còn thấy ca này. E6 cũng không bắt được: `dungCu` cho phép thư mục giữ chỗ và chỉ dựa vào `kiem`.  Hướng sửa: `kiem` phải dò cả hai cách gọi (có và không `--require`), và cần cách chặn 3.11.0 khác, hoặc ghi rõ giới hạn này cho người ký thay vì khẳng định bộ dò bỏ qua.
-- **`lui` in ĐẠT nhưng nơi gọi bộ dò không kèm `--require`, hay tự lấy thư mục bản cao nhất, vẫn chọn thư mục giữ chỗ 3.11.0 rỗng** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:60` · high · AC: AC-6
-  Docstring và docs/plan/nang-kit-3-11-0.md nói bộ dò của kit bỏ qua thư mục giữ chỗ vì thiếu tệp. Điều đó chỉ đúng khi nơi gọi truyền `--require`. Bản vá thêm `--require .claude-plugin/plugin.json` vào `bo_do()`, nên phép kiểm không thấy lỗi này.  Đã chạy với HOME tạm có acceptance-gate 3.10.0 thật và thư mục giữ chỗ 3.11.0: - `resolve-plugin.mjs --plugin acceptance-gate` (không `--require`) trả về `.../acceptance-gate/3.11.0`, tức thư mục rỗng. - `node scripts/glossary/acceptance.mjs glossary` sập MODULE_NOT_FOUND. Bỏ thư mục giữ chỗ thì nạp được kit và chạy các phép kiểm. - `node scripts/ui-standards/acceptance.mjs kit-sockets` sập MODULE_NOT_FOUND. Bỏ thư mục giữ chỗ thì PASS. Hai lệnh sau là executor đang khai trong _acceptance/config.yaml (`glossary_*`, `ui_kit_sockets`).  Đọc mã, chưa chạy: chân engine của `feature-loop/3.10.0/scripts/duong-nen.mjs` (khoảng dòng 480) gọi bộ dò không có `--require`, rồi so băm từng tệp engine giữa bản `cache` và bản đang chạy. Thư mục giữ chỗ cho băm null, nên mọi tệp engine bị báo `engine-lech` và đường nền ra đỏ cho mọi hồ sơ trên máy vừa lùi. README của dispatch cũng hướng dẫn giải đường gói không có `--require`.  Máy vừa lùi vì thế có lượt chấm đỏ hoặc sập giả trong khi `lui` và `kiem 3.10.0` báo ĐẠT.
+- **Câu «Đạt khi» ở bước 4 phần A của mục lùi không bao giờ đạt được: `/dispatch:status` là command, không in dòng «Base directory for this skill»** — `docs/plan/nang-kit-3-11-0.md:375` · medium · AC: AC-7
+  Dòng 375 dặn từng phiên vừa mở gọi `/dispatch:status`, đạt khi «dòng «Base directory for this skill» có `/3.10.0/`». Dòng ấy chỉ hiện khi nạp một skill (SKILL.md). Gói dispatch 3.10.0 và 3.11.0 trong bộ đệm chỉ có `commands/` (status.md, open.md, resume.md…), không có thư mục `skills/`.  Đã đối chiếu nhật ký phiên thật. Lệnh `/dieu-phoi:tiep-tuc`, tên cũ của cùng gói và cũng là command, bung ra thẳng nội dung lệnh, không có dòng «Base directory». Mọi dòng «Base directory for this skill» của delivery-loop tìm được trong các phiên của kho đều thuộc feature-loop hoặc acceptance-gate (feature-loop, scope-slice, morphological-scan).  Hậu quả: đây là bước chặn trước khi mở lại pha lúc đang lùi. Giám sát làm đúng tài liệu sẽ không thấy dòng cần thấy ở phiên nào, nên hoặc kẹt, hoặc bỏ qua phép kiểm và không biết phiên nào còn giữ 3.11.0. Nó cũng trái đòi hỏi của AC-7 và E7 là mỗi bước có câu «đạt khi» dùng được.  Mẫu có sẵn ở bước 7 của cùng tệp (dòng 237) dùng `/feature-loop:feature-loop`, là skill thật. Nếu giữ `/dispatch:status` thì phải xét dấu hiệu khác, ví dụ đường `…/dispatch/3.10.0/scripts/dieu-phoi.mjs` trong lệnh mà phiên chạy.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **`nang` sau khi `lui` cài đè lên thư mục giữ chỗ: sổ cài trỏ gói rỗng suốt lượt nâng, và giữ nguyên như vậy nếu lượt dừng giữa chừng**
+- **Mục «Đo trước» vẫn ghi lượt diễn 22/12 dùng «đúng bản công cụ của hồ sơ này» và «Chưa chạy lần nào trên cấu hình thật», cả hai không còn đúng sau bản vá**
+  Người dùng thấy gì: Người đọc kế hoạch có thể tưởng bản công cụ nâng hiện tại đã được diễn trọn với phần mềm thật, trong khi lượt diễn đó thuộc bản trước khi vá.
+  Căn cứ: Chỉ là ghi chép lỗi thời, không làm mất hay lộ dữ liệu; phần hợp đồng đã nói đúng rằng bản vá chưa chạy lại trên máy thật, và sửa câu chữ rất rẻ.
+  file: `docs/plan/nang-kit-3-11-0.md`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): ca «ngắt lúc chép» tự tạo thư mục `3.11.0.tam-99`, không lấy từ chỗ ghi thật là `dat()`**
+  Người dùng thấy gì: Công cụ hiện vẫn dọn được thư mục chép dở, nhưng nếu sau này cách chép đổi thì phép thử vẫn báo đạt và việc lùi bản có thể bị kẹt mà không ai biết trước.
+  Căn cứ: Người dùng chưa gặp hậu quả nào, không mất hay lộ dữ liệu; đây là độ chặt của phép thử cho một công cụ nâng dùng một đợt.
+  file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): ca «cả hai cùng hỏng: dừng, chưa đổi gì» chỉ so sổ cài và bộ đệm, không so chợ**
+  Người dùng thấy gì: Phép thử không phát hiện được nếu sau này lệnh lùi đổi kho gói dùng chung của cả máy rồi mới dừng, trong khi vẫn báo là chưa đổi gì.
+  Căn cứ: Hiện chưa có hành vi sai, chỉ thiếu một phép kiểm cho tình huống hiếm là cả bản sao lưu lẫn bản cũ cùng hỏng; không mất dữ liệu người dùng.
+  file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): hai nơi mở phiên «worktree ghim v3.11.0» và «kho chưa ghim bản» là cùng một commit của chợ giả**
+  Người dùng thấy gì: Tình huống lùi khi có kho khác không ghim phiên bản chưa thực sự được thử riêng, nên kết quả đạt của nó chỉ lặp lại tình huống kia.
+  Căn cứ: Ảnh hưởng nhẹ, chỉ tới độ phủ phép thử; không mất hay lộ dữ liệu, và giới hạn lùi với kho chưa ghim đã được ghi sẵn để người ký biết.
+  file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **`nang` sau khi `lui` cài đè lên thư mục giữ chỗ: sổ cài trỏ gói rỗng suốt lượt nâng, và giữ nguyên như vậy nếu lượt dừng giữa chừng (r3 · tệp đã đổi)**
   Người dùng thấy gì: Nâng lại sau khi đã lùi thì trong lúc đang nâng, hoặc khi lượt nâng dừng dở, các phiên mở hay nạp lại có thể chạy không có kit, kể cả các chốt chặn an toàn.
   Căn cứ: Hậu quả đáng kể nhưng chỉ xảy ra khi đã lùi rồi nâng lại, trong khoảng ngừng cấp lượt chấm, không mất dữ liệu và chạy lại lượt nâng cho xong là hết; ghi rõ để người làm khoảng ngừng biết.
   file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
   severity: medium
   Đề xuất: known-limits
 
-- **Sau `lui`, phiên đang mở nạp lại gói khi chợ ở 3.11.0 thì nạp đúng thư mục giữ chỗ rỗng: mất sạch lệnh và hook của kit, không báo lỗi**
+- **Sau `lui`, phiên đang mở nạp lại gói khi chợ ở 3.11.0 thì nạp đúng thư mục giữ chỗ rỗng: mất sạch lệnh và hook của kit, không báo lỗi (r3 · tệp đã đổi)**
   Người dùng thấy gì: Sau khi lùi, một phiên đang mở nạp lại kit có thể mất sạch lệnh và các chốt chặn mà không có dòng báo lỗi nào, trong khi lệnh lùi vẫn báo đạt.
   Căn cứ: Hậu quả nặng vì các chốt chặn biến mất âm thầm và người dùng khó tự nhận ra, nên đáng được làm thành việc riêng và người ký cần biết trước khi dùng đường lùi.
   file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
   severity: high
   Đề xuất: new-contract
 
-- **Nâng lại sau khi lùi: sổ cài trỏ vào thư mục giữ chỗ rỗng suốt lượt `nang`, và ở lại đó nếu lệnh dừng giữa chừng**
+- **Nâng lại sau khi lùi: sổ cài trỏ vào thư mục giữ chỗ rỗng suốt lượt `nang`, và ở lại đó nếu lệnh dừng giữa chừng (r3 · tệp đã đổi)**
   Người dùng thấy gì: Nếu đã lùi rồi nâng lại, các phiên mở trong lúc nâng, hoặc sau một lượt nâng dừng dở, có thể chạy không có kit mà không được báo.
   Căn cứ: Chỉ xảy ra trên đường lùi rồi nâng lại, không mất dữ liệu và chạy lại cho xong là hết, nên ghi thành hạn chế đã biết là đủ.
   file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): lệnh `claude` giả ghi bản 3.11.0 theo hằng số, không đọc bản của chợ, nên ca «chợ bị kéo về ngay sau gói cuối: vẫn nâng» xanh nhờ lệnh giả**
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): lệnh `claude` giả ghi bản 3.11.0 theo hằng số, không đọc bản của chợ, nên ca «chợ bị kéo về ngay sau gói cuối: vẫn nâng» xanh nhờ lệnh giả (r3 · tệp đã đổi)**
   Người dùng thấy gì: Một ca thử báo đạt cho tình huống mà thực tế công cụ sẽ dừng và yêu cầu chạy lại; người nâng chỉ phải chạy thêm một lần.
   Căn cứ: Người dùng không bị hại vì công cụ dừng an toàn, không mất dữ liệu, chạy lại là được; chỉ phép thử nói quá điều nó chứng minh.
   file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 3 (assert «có mặt» thay cho quan hệ): ca «cả hai cùng hỏng: dừng, chưa đổi gì» chỉ kiểm thư mục 3.11.0 còn tồn tại, mà thư mục giữ chỗ mới thêm cũng mang đúng tên ấy**
+- **Hình dạng 3 (assert «có mặt» thay cho quan hệ): ca «cả hai cùng hỏng: dừng, chưa đổi gì» chỉ kiểm thư mục 3.11.0 còn tồn tại, mà thư mục giữ chỗ mới thêm cũng mang đúng tên ấy (r3 · tệp đã đổi)**
   Người dùng thấy gì: Nếu sau này công cụ lùi lỡ gỡ bản mới trước khi dừng vì bản sao hỏng, bộ thử sẽ không phát hiện.
   Căn cứ: Hiện chưa có hậu quả nào cho người dùng, chỉ là lưới thử hở một chỗ ở tình huống hiếm khi cả hai bản cùng hỏng, sửa sau rẻ.
   file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
