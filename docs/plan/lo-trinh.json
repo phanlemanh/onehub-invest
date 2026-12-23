@@ -9031,6 +9031,34 @@
       "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền. 23/12 GS giao thêm: job so-luot-chay (BT5) vào bảng, ngưỡng 2; nhãn backup vào danh sách miễn; ghi chú JOB_BAT cũ ở chay.sh của BT5 là nợ, không sửa ở đây."
     },
     {
+      "ma": "HT85",
+      "slug": "bat-lai-dong-bo-tang-dan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT85"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "HT10"
+      ],
+      "cau_giao": "Mỗi lượt đồng bộ chỉ gửi lên cloud dòng đã đổi, tự chép trọn khi đổi quá nhiều hay khi lượt trước hỏng, bật tắt bằng một lệnh",
+      "bat_khi": "Trên máy thu, sau lời bật của Mạnh: trung vị thời gian một lượt từ 805 giây xuống dưới 240 giây trong 24 giờ, không quá một lượt vượt trần, số dòng mọi bảng bằng cloud ở lượt đối chiếu 03:00",
+      "vi_sao": "Đo 23/12: lượt chép lại 2,27 triệu dòng mất 805 giây trong khi gần tám giờ chỉ 130.747 dòng đổi. Đường tăng dần của HT10 đã ký, tắt từ 05/12 vì ngưỡng 70 giây. NG5 chờ hàng này.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lib/so-bam-cloud.mjs",
+        "pipeline/lib/cot-cam-cloud.mjs",
+        "pipeline/sync-cloud-bat-lai-pg.test.mjs",
+        "scripts/cloud-sync-kieu*",
+        "scripts/do-nhip-cloud-sync*",
+        "pipeline/scripts/do-danh-ba-nguoi-cloud.mjs"
+      ],
+      "ghi_chu": "GS chốt hướng 23/12. Bật thật trên cloud và mức lùi mới là lời riêng của Mạnh. Chạy ổn ít nhất hai ngày rồi mới xin ba lời cloud của NG5. Không đổi hẹn giờ 15 phút."
+    },
+    {
       "ma": "HT74",
       "slug": "chan-chay-tran-test-moc-ops",
       "dot": "nen-ba-tang-1512",

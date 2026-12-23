@@ -1,0 +1,100 @@
+schema_version: 1
+feature_slug: bat-lai-dong-bo-tang-dan
+# db.sh: cụm PostGIS dùng một lần dựng từ migration (db-thu.sh --chay-trong), DB lượt đóng vai máy thu và một DB đóng vai cloud (bộ thử HT47, HT10).
+# may-thu.sh: bản chép DB máy thu trên M5 và một DB đóng vai cloud, xoá khi xong. Mọi probe bỏ khoá cloud khỏi môi trường; không eval nào gọi cloud thật,
+# đọc tệp cấu hình thật hay in tên nguồn thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-1
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    expected: "N đặt nhỏ bằng biến môi trường. Đổi đúng N dòng: kiểu tang-dan, staging nhận N. Đổi N+1: kiểu tron, dòng nhật ký «đổi <N+1> dòng, quá <N>», số câu SELECT bảng lớn ở máy thu bằng lượt thường (không đọc lại), trần in ra là trần trọn, sổ dựng lại, băm mọi bảng hai phía bằng nhau. Đổi N-1 dòng cha kéo theo 2 dòng con: chép trọn. Khoá xoá cũng tính vào N. Ca mở chậm: giữ pha đọc cho thời gian đã chạy sát trần, 3 dòng đổi với giá mỗi dòng đặt cao: chép trọn, lý do «không đủ thời gian», không SYNC FAIL [tran]. Không khai biến thì N in ra là 200000. Chiều đỏ: bản sao bỏ phép đếm sau khi kéo dòng con thì ca kéo con đỏ «gửi quá N»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-2
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs]
+    expected: "Sau lượt trọn: sửa tay một dòng danh bạ, một dòng đêm, một tin; cho nghỉ một tin có dòng con; tính lại hạng giá có một nhóm đổi số. Lượt tăng dần gửi đúng các dòng ấy, băm từng dòng mọi bảng hai phía bằng nhau. Tính lại hạng giá chỉ đổi giờ và mã lượt: gửi 0. Thêm một cột đã duyệt vào bảng tin rao ở cả hai phía: mọi tin được gửi, cột mới có đúng giá trị trên «cloud»; thêm cột chỉ ở máy thu: gửi 0, có cảnh báo. Sửa tay một dòng trên «cloud»: lượt tăng dần để nguyên, lượt trọn sau 03:00 kéo về. Với mỗi bảng, đổi lần lượt từng cột được gửi (trừ cột giờ chung đã khai): lượt nào cũng gửi dòng đó. Chiều đỏ: bản sao bỏ một cột khỏi băm thì ca từng cột đỏ nêu bảng.cột."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-3
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs]
+    expected: "Sổ dự án có 3 dòng trên «cloud»; lượt trọn bỏ qua nó (cấy tên trùng mã nguồn), rồi máy thu bỏ 1 dòng và hết lý do bỏ qua: lượt kế in «registry_projects: cloud 3, sổ 0», chạy tron, «cloud» còn đúng 2 dòng; lượt sau nữa tang-dan, gửi 0. Cùng ca với một bảng của NG5 khi công tắc bật, tắt, bật. Chèn tay một dòng thừa trên «cloud»: lượt kế nêu bảng và chép trọn. Dừng lượt sau COMMIT, trước ghi sổ, có tin mới: lượt kế chép trọn. Bảng không có khoá đang có dòng: vẫn tang-dan (ca HT10-AC-5/khong-khoa xanh). Lượt khô không đụng luật này. Chiều đỏ: bản sao bỏ luật thì «cloud» còn 3 dòng và ca đỏ «thừa»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-4
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs]
+    expected: "Cấy lỗi vào lượt tăng dần ở từng pha: đọc, soát tên nguồn, bảng co, gửi (502 và 429 giả), ghi có mã lỗi, ghi đứt kết nối, quá trần, soát sau khi ghi. Mỗi ca: lượt hỏng thoát 1, không dòng staging nào còn lại; lượt kế chạy tron và nhật ký có pha đã hỏng; lượt sau nữa tang-dan. Ca riêng 4 tin nghỉ và 4 tin mới (xoá 67 %, tổng không tụt): dừng ở lượt đầu, ở lượt kế, và khi N đặt là 1; «cloud» không đổi; ep-tron thì qua. Hỏng ở pha cấu trúc (trước khi chọn kiểu): sổ giữ nguyên. Lượt trọn hỏng, kể cả ở pha soát sau khi ghi: lượt kế tron. Cấy tên nguồn hay quyền đọc công khai: 0 lời gọi gửi ở cả hai kiểu. Chiều đỏ: bản sao bỏ bước ghi cờ thì lượt kế sau lỗi gửi là tang-dan; bản sao cho lớp chặn xoá mở đường trọn thì «cloud» đổi và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-5
+    paths: [scripts/cloud-sync-kieu.mjs, scripts/cloud-sync-kieu.test.mjs, pipeline/lib/so-bam-cloud.mjs]
+    expected: "Tệp cấu hình giả có tám khoá giả và quyền 600. bat rồi bat lại: thêm đúng hai dòng, các dòng khác trùng từng byte, quyền 600, có bản sao lưu quyền 600; tat: hai dòng biến mất, tệp trùng bản gốc. Tệp không có dòng xuống dòng cuối, và tệp đã có dòng kiểu tron: vẫn đúng. ep-tron rồi hai lượt sync trong cụm thử: tron, rồi tang-dan. ep-tron gõ sau khi một lượt đã đọc sổ: lượt ấy xong vẫn tang-dan, lượt kế tron, lượt sau nữa tang-dan. xem in năm ý. Quét đầu ra của mọi lệnh: 0 lần gặp giá trị khoá giả. Tệp vắng hay quyền sai: thoát 2, không ghi. Chiều đỏ: bản sao ghi lại cả tệp bằng quyền mặc định thì ca quyền đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/db.sh HT85-AC-6
+    paths: [pipeline/sync-cloud.mjs, scripts/cloud-sync-kieu.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs]
+    expected: "Chạy lệnh đồng bộ như một tiến trình với thư mục nhà giả và tệp cấu hình giả vừa bat, đích là máy chủ giả ở máy: nhật ký in kiểu tang-dan, trần 240 s. Tệp chưa bat: tron, trần 1500 s. N đặt trong tệp thì nhật ký in đúng N. Trần sai khuôn: dừng trước mọi lời gọi, nêu tên biến; tat rồi chạy lại thì tron. Đặt trần nhỏ rồi giữ bước ghi quá trần: SYNC FAIL [tran], «cloud» bằng băm trước, sổ mang cờ, lượt kế tron. Chiều đỏ: bản sao chỉ đọc trần từ môi trường tiến trình thì in trần 100 s và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 45
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.sh
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu*]
+    expected: "Bản chép DB máy thu trên M5 và DB đóng vai cloud, số bảng bằng số bảng lượt thật (thiếu thì thoát 3, nêu bảng). Năm lượt: trọn · không gì đổi (gửi 0) · đổi khoảng 10.000 · khoảng 130.000 · 200.000 dòng, in thời gian từng pha và số dòng từng bảng. Phần đọc, nạp sổ, so băm của lượt không gì đổi không quá 75 giây. Sau mỗi lượt số dòng và băm từng bảng hai phía bằng nhau. Dòng cuối in «mạng và cloud thật: chưa đo». Chiều đỏ: sửa một dòng ở DB đóng vai cloud thì phép so đỏ nêu bảng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: node --test pipeline/lib/cot-cam-cloud.test.mjs pipeline/sync-cloud-danh-ba-nguoi.test.mjs pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs
+    paths: [pipeline/lib/cot-cam-cloud.mjs, pipeline/lib/cot-cam-cloud.test.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    expected: "Lần theo mọi câu import của do-danh-ba-nguoi-cloud.mjs, kể cả bắc cầu: không tới sync-cloud.mjs khi chỉ đếm dòng. Mẫu tên cột cấm khai đúng một chỗ; sync-cloud xuất lại cùng đối tượng. Ma trận NG5-AC-4 sẵn có xanh. Chiều đỏ: thêm lại câu import cũ trong cây tạm thì đỏ nêu đường import."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    cmd: node --test scripts/do-nhip-cloud-sync.test.mjs scripts/thuoc-dang-den-invest.test.mjs scripts/cloud-sync-nhip.test.mjs scripts/cloud-sync-hong.test.mjs
+    paths: [scripts/do-nhip-cloud-sync.mjs, scripts/do-nhip-cloud-sync.test.mjs, scripts/thuoc-dang-den-invest.test.mjs, scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs, pipeline/sync-cloud.mjs]
+    expected: "Đoạn nhật ký thật ngày 05/12 (bảy lượt tăng dần) cộng lượt sinh bằng mã mới: ngưỡng 1200 và 240 thì đạt, ngưỡng mặc định thì vượt như HT10. Cờ không phải số thì thoát 2. Sáu lượt xen kẽ tăng dần đỏ, trọn xanh: thước «Đồng bộ cloud» đỏ; cùng chuỗi mà lỗi là mạng lúc gửi: không đỏ; một lượt đỏ trong 24 giờ: không đỏ. Ba dòng mới (đổi quá nhiều, cloud khác sổ, lượt trước hỏng ở pha) không bị đếm thành lượt xong hay lượt hỏng ở thước nhịp, thước 24 giờ, kho cảnh báo, và đuôi nhật ký của trang vận hành. Chiều đỏ: bản sao in dòng mới bằng chữ mở đầu «sync xong» thì số lượt lệch và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/tai-lieu.sh
+    paths: [_acceptance/bat-lai-dong-bo-tang-dan/ap.md, scripts/cloud-sync-kieu.mjs]
+    expected: "ap.md đủ năm mục không trống; mọi lệnh trong đó chạy được với --help hay chế độ xem; bước bật ghi «cần lời riêng của Mạnh»; có việc xem ba lượt đầu, hai điều kiện lùi (quá 240 giây hai lần trong 24 giờ, số dòng cloud khác sổ không có lý do), và lệnh đối chiếu số dòng. Không nêu tên nguồn thật hay giá trị khoá. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    long_running: 40
+    cmd: config:executors.script.ht10_test
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
+    expected: "Mọi ca HT10 sẵn có xanh trên mã mới; ca nào phải đổi vì phán «hỏng thì chép trọn» được nêu tên trong decisions.jsonl trước khi sửa."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
