@@ -21,6 +21,8 @@ const DB_URL = chotDbThu({ ten: "so-luot-chay.test", khiThieu: "bo-qua" });
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const TEP_178 = path.join(GOC, "db/migrations/178_so_luot_chay.sql");
 const sql178 = () => readFileSync(TEP_178, "utf8");
+const TEP_182 = path.join(GOC, "db/migrations/182_so_luot_chay_theo_lich.sql");
+const sql182 = () => readFileSync(TEP_182, "utf8");
 
 let stt = 0;
 const donDep = [];
@@ -28,8 +30,8 @@ after(async () => {
   for (const f of donDep) await f();
 });
 
-/** Schema riêng của một ca. `migration`: chữ SQL áp vào (null = để trống, đóng vai DB chưa áp). `url` dùng cho tiến trình con. */
-async function schemaRieng(ten, { migration = sql178() } = {}) {
+/** Schema riêng của một ca. `migration`: chữ SQL áp vào (null = để trống, đóng vai DB chưa áp), rồi `sau182`. `url` dùng cho tiến trình con. */
+async function schemaRieng(ten, { migration = sql178(), sau182 = sql182() } = {}) {
   const schema = `slc_${ten}_${process.pid}_${++stt}`;
   const url = `${DB_URL}${DB_URL.includes("?") ? "&" : "?"}options=-c%20search_path%3D${schema}`;
   const client = new pg.Client({ connectionString: url });
@@ -40,6 +42,7 @@ async function schemaRieng(ten, { migration = sql178() } = {}) {
   });
   await client.query(`CREATE SCHEMA ${schema}`);
   if (migration !== null) await client.query(migration);
+  if (migration !== null) await client.query(sau182);
   return { client, url, schema };
 }
 
@@ -52,7 +55,7 @@ function pha(chu, tu, thanh) {
 const DONG = {
   job: "chotot-daily", source_code: "S06", step: "transform-chotot", step_no: 1, steps_expected: 5, exit_code: 0, duration_seconds: 3,
   fast_run: false, started_at: "2026-12-20T22:30:00Z", ended_at: "2026-12-20T22:30:03Z", run_key: "r1", log_file: "chotot.log", log_offset: 0,
-  line_hash: "a", repeat_no: 1,
+  line_hash: "a", repeat_no: 1, schedule: "s06-ngay",
 };
 async function chen(client, them = {}) {
   const d = { ...DONG, ...them };
@@ -62,10 +65,10 @@ async function chen(client, them = {}) {
 
 const COT = {
   job_step_runs: ["id", "job", "source_code", "step", "step_no", "steps_expected", "exit_code", "duration_seconds", "fast_run", "started_at",
-    "ended_at", "run_key", "log_file", "log_offset", "line_hash", "repeat_no", "loaded_at"],
-  job_step_rejects: ["id", "job", "log_file", "line_head", "line_hash", "repeat_no", "first_seen_at"],
+    "ended_at", "run_key", "log_file", "log_offset", "line_hash", "repeat_no", "loaded_at", "schedule", "ends_run"],
+  job_step_rejects: ["id", "job", "log_file", "line_head", "line_hash", "repeat_no", "first_seen_at", "schedule"],
   job_runs: ["job", "source_code", "run_key", "started_at", "ended_at", "steps_seen", "steps_expected", "status", "failed_step",
-    "failed_exit_code", "last_step"],
+    "failed_exit_code", "last_step", "schedule"],
 };
 const cotCua = async (client, schema, ten) =>
   (await client.query("SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2 ORDER BY ordinal_position", [schema, ten]))
@@ -94,7 +97,7 @@ test("SLC-AC-1 hai bảng và view đúng cột; áp lại không lỗi, không 
   for (const [ten, cot] of Object.entries(COT)) assert.deepEqual(await cotCua(client, schema, ten), cot, ten);
   for (const i of [1, 2, 3]) await chen(client, { step_no: i, line_hash: `h${i}` });
   const truoc = await bamBang(client);
-  await client.query(sql178());
+  await client.query(sql182());
   assert.equal(await bamBang(client), truoc);
   assert.equal((await client.query("SELECT count(*)::int AS n FROM job_step_runs")).rows[0].n, 3);
 });
@@ -339,8 +342,8 @@ test("SLC-AC-4 hai dòng giống hệt nhau là hai dòng sổ; cùng bước c�
 });
 
 test("SLC-AC-4 chiều đỏ: bỏ khoá duy nhất và bỏ phép tra sổ thì nạp lại sinh dòng trùng", async () => {
-  const thieuKhoa = pha(sql178(), "  CONSTRAINT job_step_runs_line_key UNIQUE (job, line_hash, repeat_no),\n", "");
-  const { client, url } = await schemaRieng("trungdo", { migration: thieuKhoa });
+  const thieuKhoa = pha(sql182(), "ALTER TABLE job_step_runs ADD CONSTRAINT job_step_runs_line_key UNIQUE (schedule, job, line_hash, repeat_no);\n", "");
+  const { client, url } = await schemaRieng("trungdo", { sau182: thieuKhoa });
   const tep = napPha({ "nap.mjs": ["rows.filter((r) => !daNap.has(khoaDong(r)))", "rows"] });
   await assert.rejects(kiemNapLai(client, url, tepLog(luot(L1)), tep), /SLC-AC-4 nạp lại sinh dòng trùng/);
 });
@@ -390,7 +393,7 @@ test("nhiều job: job trước có dòng lỗi, thiếu dòng hay vắng log th
   const khai = (ten) => path.join(path.basename(d), ten);
   const tep = napPha({ "job.mjs": ["export const JOBS = [\n", `export const JOBS = [\n  { job: "job-truoc", source: "S05", log: ${JSON.stringify(khai("truoc.log"))}, steps: ["b1"] },\n`] });
   writeFileSync(path.join(path.dirname(tep), "job.mjs"), pha(readFileSync(path.join(path.dirname(tep), "job.mjs"), "utf8"), '"pipeline/logs/chotot.log"', JSON.stringify(khai("chotot.log"))));
-  const chay = (url, ...args) => chayLenh(process.execPath, [tep, ...args], { DATABASE_URL: url });
+  const chay = (url, ...args) => chayLenh(process.execPath, [tep, "--lich", d, ...args], { DATABASE_URL: url });
 
   const a = await schemaRieng("haijob");
   const loi = await chay(a.url);
@@ -728,8 +731,8 @@ test("SLC-AC-5 hai lượt khởi cùng giây là hai lượt; chiều đỏ: b�
 });
 
 /** Lượt mất dòng bước 2 mà bước cuối xanh không được coi là xanh. */
-async function kiemThieuBuoc(ten, migration) {
-  const { client, url } = await schemaRieng(ten, { migration });
+async function kiemThieuBuoc(ten, sau182) {
+  const { client, url } = await schemaRieng(ten, { sau182 });
   assert.equal((await nap(url, tepLog(luot(L1, { buoc: [1, 3, 4, 5] }) + luot(L2)))).ma, 0);
   const [thieu, du] = await cacLuot(client);
   if (thieu.status === "ok") throw new Error("SLC-AC-5 lượt thiếu bước hiện xanh");
@@ -737,8 +740,8 @@ async function kiemThieuBuoc(ten, migration) {
 }
 
 test("SLC-AC-5 lượt thiếu bước không xanh; chiều đỏ: view chỉ nhìn bước cuối thì đỏ", async () => {
-  await kiemThieuBuoc("thieubuoc", sql178());
-  const lech = pha(sql178(), "count(DISTINCT step_no)::integer ", "max(step_no)::integer ");
+  await kiemThieuBuoc("thieubuoc", sql182());
+  const lech = pha(sql182(), "count(DISTINCT step_no)::integer ", "max(step_no)::integer ");
   await assert.rejects(kiemThieuBuoc("thieubuocdo", lech), /SLC-AC-5 lượt thiếu bước hiện xanh/);
 });
 

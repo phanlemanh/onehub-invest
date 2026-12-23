@@ -28,7 +28,7 @@ bộ nạp tìm log qua tệp lịch đang cài. Gom lượt theo (lịch, tác 
 - Bộ thử BT5 chỉ đổi đúng tám chỗ ở Task 1 và Task 4, theo tiêu chí 9 bản sửa (dưới đây). Không bỏ ca nào, không bỏ khẳng định nào.
 - Những chữ sau của mã BT5 phải giữ nguyên, mỗi chuỗi đúng một chỗ, vì ca chiều đỏ của BT5 phá đúng chuỗi ấy: ở `nap.mjs` là
   `docLog(readFileSync(log), job)` và `rows.filter((r) => !daNap.has(khoaDong(r)))`; ở `doc.mjs` là `if (tach) rows.push({ ...tach, ...vi });` và
-  `createHash("sha256").update(dong)`; ở `gom.mjs` là dòng `for (let n = 2; …)`; ở `job.mjs` là `export const JOBS = [`, `"pipeline/logs/chotot.log"`
+  `createHash("sha256").update(dong)`; ở `gom.mjs` là dòng `for (let n = 2; …)`; ở `job.mjs` là `export const JOBS = [`, đường log của mục S06
   và `"xep-hang-gia"`. Tên ràng buộc khoá vẫn là `job_step_runs_line_key`.
 
 ## Hai tiêu chí phải sửa (chờ Mạnh duyệt cùng kế hoạch)
@@ -140,7 +140,7 @@ Ba tham số đầu giữ như BT5, ba tham số sau vắng thì hành vi y như
 `schedule`, `ends_run`; `kiem()` trả thêm `choNap`, `luot7Ngay`, `khongRoNgay`.
 
 Dòng in của `--kiem`: `<tên mục>: trong log N · trong sổ M (P%) · không đọc được K · chờ nạp C · lượt 7 ngày L · không rõ ngày D`: ba số đầu và chữ của
-BT5 giữ nguyên chỗ. `<tên mục>` là `muc.ten` nếu khai, không thì `muc.job`: mục S06 không khai `ten` nên vẫn in `chotot-daily:` như bộ thử BT5 ghim; sáu mục
+BT5 giữ nguyên chỗ. `<tên mục>` là `muc.ten` nếu khai, không thì `muc.job`: mục S06 không khai `ten` nên vẫn in tên tác vụ như bộ thử BT5 ghim; sáu mục
 mới khai `ten` là tên ngắn, riêng tác vụ lồng là `s03-nap-dem/doc-gop`. Lệnh `--phu` luôn gọi bằng `schedule`. DB trống vẫn nói «chưa áp 178» như BT5. Lược đồ thiếu cột `schedule` thì thoát 2 với câu
 `chưa áp 182 (db/migrations/182_so_luot_chay_theo_lich.sql)`, không ghi gì.
 
