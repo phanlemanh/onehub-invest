@@ -2,7 +2,7 @@
 
 Áp trong **một buổi, hai chặng**: chặng một bật gom hai tầng, kiểm đúng mới sang chặng hai bật đổi giá. Áp sau khi PR gộp, từ `main` ở checkout chính.
 
-**Trạng thái hồ sơ: các ô «chờ đo» điền từ lượt đo trên bản chép mới. Còn một ô «chờ đo» thì chữ ký không phủ việc áp.**
+**Trạng thái hồ sơ: số ở mục 5 đo ngày 23/12. Bản chép chạy thử phải lấy trong 24 giờ trước buổi áp; quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
 
 ## 0. Điều kiện trước khi bắt đầu
 
@@ -147,7 +147,7 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 ```
 
 - Dòng `BATBIEN` phải bằng 0. Khác 0: lùi chặng vừa áp, báo Mạnh, không sửa tay cho khớp.
-- Dòng `SO` so với bảng ở mục 5. Lệch quá 2%: dừng, không sang chặng kế, báo.
+- Dòng `SO` so với số mong đợi tính theo mục 5. Lệch quá 2%: dừng, không sang chặng kế, báo.
 
 **Sau chặng hai**, đếm thêm bằng bộ đo độc lập trên một bản chép của DB vừa áp:
 
@@ -155,20 +155,44 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 bash _acceptance/bat-doi-gia-cung-can/probes/sau-ap.sh "$(cat "$HOME/onehub-backups/gt17-gio-chang-hai.txt")"
 ```
 
-Lệnh chép DB ra một DB thử, đếm rồi xoá nó. Phải in «XANH»: 0 cặp tin chỉ khác giá, lịch sử giá khớp số lần giá đổi đếm từ chữ bài. Dòng «CỔNG» là số tin hiện trên cổng Invest, so với bảng ở
+Lệnh chép DB ra một DB thử, đếm rồi xoá nó. Phải in «XANH»: 0 cặp tin chỉ khác giá, lịch sử giá khớp số lần giá đổi đếm từ chữ bài. Dòng «CỔNG» là số tin hiện trên cổng Invest, so với số mong đợi ở
 mục 5 theo cùng ngưỡng 2%. Ra «ĐỎ» hoặc lệch quá 2% thì lùi chặng hai. Lượt đẩy cloud chỉ được bật lại sau bước này.
 
 ## 5. Số chạy thử
 
 | Số | Đọc ở buổi áp bằng | Bản 20/12 Mạnh đã xem | Bản chép mới: chưa bật | chặng một | chặng hai |
 |---|---|---|---|---|---|
-| tin S03 sống | `tin_s03_song`, mục 4 | 16.451 → 20.432 → 20.216 | chờ đo | chờ đo | chờ đo |
-| tin từ hai bài trở lên | `tin_tu_hai_bai`, mục 4 | 12.105 → 14.592 → chưa ghi | chờ đo | chờ đo | chờ đo |
-| tin bán S03 trên Căn giá tốt | `can_gia_tot_s03`, mục 4 | 622 → 655 → 647 | chờ đo | chờ đo | chờ đo |
-| tin S03 thấy được trên cổng Invest | dòng «CỔNG», `sau-ap.sh` | 3.611 → 3.785 → 3.731 | chờ đo | chờ đo | chờ đo |
-| tin có đổi giá trong lịch sử | `tin_co_doi_gia`, mục 4 | 0 → 0 → 140 | chờ đo | chờ đo | chờ đo |
-| dòng lịch sử giá | `dong_lich_su_gia`, mục 4 | chưa ghi | chờ đo | chờ đo | chờ đo |
-| cặp tin chỉ khác giá | `sau-ap.sh` | 329 → 0 ở chặng hai | chờ đo | chờ đo | chờ đo |
-| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | xem hợp đồng | chờ đo | chờ đo | chờ đo |
+| tin S03 sống | `tin_s03_song`, mục 4 | 16.451 → 20.432 → 20.216 | 17.377 | 21.698 | 21.459 |
+| tin từ hai bài trở lên | `tin_tu_hai_bai`, mục 4 | 12.105 → 14.592 → chưa ghi | 12.798 | 15.510 | 15.351 |
+| tin bán S03 trên Căn giá tốt | `can_gia_tot_s03`, mục 4 | 622 → 655 → 647 | 651 | 691 | 679 |
+| tin S03 thấy được trên cổng Invest | dòng «CỔNG», `sau-ap.sh` | 3.611 → 3.785 → 3.731 | 5.734 | 6.181 | 6.105 |
+| tin có đổi giá trong lịch sử | `tin_co_doi_gia`, mục 4 | 0 → 0 → 140 | 0 | 0 | 154 |
+| dòng lịch sử giá | `dong_lich_su_gia`, mục 4 | chưa ghi | 227 | 229 | 450 |
+| cặp tin chỉ khác giá | `sau-ap.sh` | 329 → 0 ở chặng hai | 229 | 370 | 0 |
+| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | xem hợp đồng | không áp dụng | không áp dụng | 0 |
 
-Giờ bài mới nhất của bản chép, mã cây và máy đo: chờ đo. Thời gian từng bước (sao lưu, 176, một lượt nạp, kiểm): chờ đo ở buổi diễn tập.
+Đo ngày 23/12 trên máy M5 bằng `probes/dien-tap.sh`, mã cây `17229ec02`, bản chép DB máy thu có bài S03 mới nhất lúc 13:44 giờ VN ngày 23/12. Buổi áp chạy trên DB mới hơn, nên số lúc chưa bật
+sẽ khác bảng này. **Số mong đợi = số lúc chưa bật đo ngay trước buổi áp × hệ số dưới đây**, rồi mới xét ngưỡng 2%:
+
+| Số | Hệ số chặng một | Hệ số chặng hai |
+|---|---|---|
+| tin S03 sống | 1,2487 | 1,2349 |
+| tin từ hai bài trở lên | 1,2119 | 1,1995 |
+| tin bán S03 trên Căn giá tốt | 1,0614 | 1,0430 |
+
+Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × 0,2845. Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
+bài mới: không xét 2%, mà xét bằng `lich_su_lech=0` và lệnh `sau-ap.sh` ra «XANH».
+
+**Lùi đã diễn tập trên cùng bản chép:**
+
+| Lùi | Kết quả |
+|---|---|
+| chặng hai về chặng một | 21.698 tin, cùng tập bài, 0 tin khác giá; 3 tin khác số phòng ngủ; Căn giá tốt 690 (chặng một: 691); 221 dòng lịch sử đã ghi được xoá hết |
+| chặng một về lúc chưa bật | 17.377 tin, cùng tập bài, 0 tin khác giá; 4 tin khác khu, 4 tin khác dự án; Căn giá tốt 651, như lúc chưa bật; cổng Invest 5.735 (lúc chưa bật: 5.734) |
+| tắt thẳng cả hai từ chặng hai | 17.377 tin, 0 tin khác giá; 4 tin khác khu, 4 khác dự án, 2 khác số phòng ngủ; Căn giá tốt 651 |
+
+Sau khi lùi chặng một còn 229 dòng lịch sử giá thay cho 227: hai dòng này do lượt nạp thường ghi, không mang khoá bài.
+
+**Thời gian trên M5:** 176 dưới 1 giây; lượt nạp kèm các bước sau nạp 7–8 phút mỗi chặng; lệnh kiểm vài giây, có lần 27 giây; ba phép đếm của `sau-ap.sh` 23 giây, chưa kể bước chép DB. Lùi chặng hai
+khoảng 7 phút, lùi chặng một khoảng 10 phút. Sao lưu trên máy thu mất khoảng 8 phút ở lượt 10/12 (5,5 GB).
+**Chưa đo trên máy thu:** bước chép DB của `sau-ap.sh`.
