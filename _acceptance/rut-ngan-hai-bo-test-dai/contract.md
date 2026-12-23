@@ -60,7 +60,7 @@ Source input: lời giao của phiên giám sát 24/12 và `docs/plan/lo-trinh.j
 
 ## Coverage
 
-- Trục ca: 7 ca chạm DB của test-posts và 3 ca chạm DB của tệp KDM [thước CE: bảng «ca cần bài nào» ở design §3] — AC-1, AC-3, AC-5.
+- Trục ca: 7 ca chạm DB của test-posts và 4 ca chạm DB của tệp KDM (KDM-AC-3 đổi; HT5-AC-2, HT5-AC-3, KDM-PX1 giữ nguyên) [thước CE: bảng «ca cần bài nào» ở design §3] — AC-1, AC-3, AC-5, AC-8.
 - Trục lỗi: mười bản mã hỏng, mỗi nhóm ca ít nhất một [thước CE: bảng cấy ở design §5] — AC-2, AC-4.
 - Trục kết cục: xanh · đỏ do mã · treo quá trần [CE chưa kiểm chứng] — AC-4, AC-7.
 

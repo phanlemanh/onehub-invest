@@ -13,7 +13,8 @@ thay("    // stg_zalo_posts.snapshot_id có khoá ngoại", `    {
       const sc = await luocDoRieng(c, ["stg_zalo_posts"], { tienTo: "tp" });
       const t0 = performance.now();
       const r = await c.query(\`INSERT INTO \${sc}.stg_zalo_posts SELECT t.* FROM public.stg_zalo_posts t WHERE \${TEST_POST_SQL_T}
-        OR (t.post_id, t.snapshot_id) IN (SELECT post_id, snapshot_id FROM public.stg_zalo_posts ORDER BY md5(post_id) LIMIT ${n})\`);
+        OR (t.post_id, t.snapshot_id) IN (SELECT post_id, snapshot_id FROM public.stg_zalo_posts WHERE agent_id = 'apify-facebook' ORDER BY md5(post_id) LIMIT ${n})
+        OR (t.post_id, t.snapshot_id) IN (SELECT post_id, snapshot_id FROM public.stg_zalo_posts WHERE agent_id IS DISTINCT FROM 'apify-facebook' ORDER BY md5(post_id) LIMIT ${n})\`);
       await c.query(\`ANALYZE \${sc}.stg_zalo_posts\`);
       const t1 = performance.now();
       const nghi = await c.query(\`UPDATE sale_offer_records o SET retired_at = now(), retired_reason = 'het_trong_luot'
