@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: theo-doi-job-db-tu-len
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running (chú thích, không đổi phép đo).
 # E1–E5 thuần: launchctl và gh giả, đồng hồ giả, không DB, chạy được ở mọi máy. E7 chỉ đọc launchd của Mac mini, không gửi gì, không DB: không khai chay_rieng để
 # lượt chấm ở khe M5 vẫn chạy nó trên Mac mini. E8 có một ca đọc DB nên khai chay_rieng: chạy trên M5 hoặc khi giữ khoá s4.
 evals:
