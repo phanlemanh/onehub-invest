@@ -1,9 +1,9 @@
 {
- "feature_plain": "Script kiểm đường lùi sẽ báo hỏng khi nó hỏng, thay vì báo «trùng» như thể DB đã về đúng chỗ cũ.",
+ "feature_plain": "Một script chung kiểm đường lùi, dùng cho mọi lần áp sau: hỏng thì báo hỏng, không báo «trùng» như thể DB đã về đúng chỗ cũ.",
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ làm cả bốn script chạy được khi bảng đã dài hơn 1 GB chữ, với số dòng khớp số đếm riêng."
+   "p": "Sẽ có một script chung chạy được khi bảng đã dài hơn 1 GB chữ, với số dòng khớp số đếm riêng."
   },
   {
    "id": "AC-2",
@@ -11,41 +11,37 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ giữ nguyên hình dạng kết quả của script cũ; chỉ giá trị băm nội dung đổi."
+   "p": "Sẽ in cùng bảng, cùng thứ tự và cùng số dòng như bốn script cũ, nên thay được chúng ở lần áp sau."
   },
   {
    "id": "AC-5",
-   "p": "Sẽ sửa phép đo phạm vi của HT80 để nó thôi đỏ oan khi người khác sửa tiếp ba tệp test, mà vẫn bắt được phần sửa quá tay."
+   "p": "Sẽ ghi cách gọi vào tài liệu vận hành, và ghi lời báo «đừng dùng bản cũ» vào sổ của bốn hồ sơ cũ."
   },
   {
    "id": "AC-6",
-   "p": "Sẽ làm phép quét của HT80 bắt được mọi cách viết câu băm trọn bảng mà nó từng bỏ sót, và không bắt nhầm câu lành."
+   "p": "Sẽ quét được mọi cách viết câu băm trọn bảng mà phép quét ở HT80 từng bỏ sót, và không bắt nhầm câu lành."
   },
   {
    "id": "AC-7",
    "p": "Sẽ lấy tên bảng cần đo từ chính mã thay cho danh sách gõ tay, đo cả bảy phần chưa đo ở HT80."
-  },
-  {
-   "id": "AC-8",
-   "p": "Sẽ chạy lại cả bốn phép đo của HT80 bằng bản đã sửa; lời các tiêu chí Mạnh đã duyệt không đổi chữ nào."
   }
  ],
  "wont_do": [
   {
    "id": "AC-3",
-   "p": "Chặn báo trùng oan: câu nào lỗi thì script dừng và nêu tên phần hỏng; hai lượt cùng hỏng không bao giờ so ra trùng, kể cả khi gõ lệnh so bằng tay."
+   "p": "Chặn báo trùng oan: câu nào lỗi thì script dừng và nêu tên phần hỏng; gõ sai tên bảng cũng bị báo. Hai lượt cùng hỏng không bao giờ so ra trùng, kể cả khi gõ lệnh so bằng tay."
   },
   {
    "id": "OOS-1",
-   "p": "Không sửa các script lùi ở ba hồ sơ khác, vì chúng không băm bảng lớn; một script có thể cũng nuốt lỗi, chưa kiểm."
+   "p": "Không sửa bốn script cũ. Chúng vẫn báo trùng oan nếu ai chạy lại hôm nay; bốn hồ sơ ấy đã áp xong."
   },
   {
    "id": "OOS-2",
-   "p": "Không tạo lại bốn bản lưu cũ, vì DB đã thay đổi nhiều lần nên chúng không còn dùng được."
+   "p": "Không sửa phép đo của HT80. Chạy lại phép đo phạm vi của nó vẫn đỏ oan. Lúc Mạnh ký HT80 có ghi «HT81 sửa»; bản này bỏ lời hẹn ấy."
   },
   {
    "id": "OOS-3",
-   "p": "Không diễn tập lại trọn đường áp và lùi của bốn hồ sơ đã áp xong."
+   "p": "Không sửa các script lùi ở ba hồ sơ khác, vì chúng không băm bảng lớn; một script có thể cũng nuốt lỗi, chưa kiểm."
   },
   {
    "id": "OOS-4",
@@ -55,8 +51,8 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Cho hỏng lần lượt từng câu của cả bốn script theo ba kiểu, rồi so bằng đúng lệnh ghi trong từng hồ sơ (AC-3, báo hỏng)."
+   "p": "Cho hỏng lần lượt từng câu của script theo ba kiểu, rồi so bằng cả hai cách người ta vẫn so (AC-3, báo hỏng)."
   }
  ],
- "scope_plain": "Chỉ bắt tay sửa phép đo của HT80 sau khi HT80 được ký và đã gộp."
+ "scope_plain": "Bản này không sửa tệp nào của hồ sơ Mạnh đã ký, chỉ thêm dòng vào sổ quyết định của chúng."
 }
