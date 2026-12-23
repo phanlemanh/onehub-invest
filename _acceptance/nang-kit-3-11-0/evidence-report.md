@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 71ea69a4cee3040ca0cbbb07014fc64579af85cf
+verified_commit: cfadf678f45edcd6110777ffa04f8f0e3955c135
 human_signoff:
 ---
 
@@ -192,3 +192,7 @@ Round 1: E1 đến E6 và chín lệnh suite đạt, E7 chờ người; báo cá
 Round 2: E1 đến E6 và chín lệnh suite đạt; không eval nào hỏng. Hai phát hiện trong hợp đồng ở AC-6 (`lui` không giữ được khi phiên mới kéo chợ theo ref của kho; `nang` và `lui` không xét `ref` của chợ). Trả lại.
 Round 3: E1 đến E6 và chín lệnh suite đạt; không eval nào hỏng. Hai phát hiện mức cao trong hợp đồng ở AC-6 (nơi gọi bộ dò không kèm `--require` vẫn chọn thư mục giữ chỗ 3.11.0, trong khi `lui` và `kiem 3.10.0` báo đạt). Đã hết ba vòng, chuyển người quyết.
 Round 4: chấm thêm một vòng sau khi Mạnh đồng ý sửa AC-6 (theo contract.md). E1 đến E6 và chín lệnh suite đạt; không eval nào hỏng. Một phát hiện mức vừa trong hợp đồng ở AC-7; E7 chờ người, có một phiếu không đạt trong hội đồng.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 59682201f sau vòng chấm 4; chạy trên Mac mini, worktree đã đủ gói cài
+run_id: repin-20261223T212158Z-42961
+sha: cfadf678f45edcd6110777ffa04f8f0e3955c135 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · ngoài làn máy: E7 · diff chạm vật đo ngoài làn máy: E7 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-7 · giữ theo phần đổi từ 71ea69a (paths không giao phần đổi, không chạy lại): E1←minted-nang-kit-3-11-0-E1-r4, E2←minted-nang-kit-3-11-0-E2-r4, E6←minted-nang-kit-3-11-0-E6-r4 · chạy lại theo phần đổi: E3 (vùng bị chạm: _acceptance/config.yaml), E4 (vùng bị chạm: _acceptance/config.yaml), E5 (vùng bị chạm: docs/plan/lo-trinh.json)
