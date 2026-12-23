@@ -5,7 +5,7 @@ slug: theo-doi-job-db-tu-len
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-theo-doi-job-db-tu-len-design.md
@@ -112,3 +112,8 @@ Bảng phủ ca ở design doc mục 6, số đếm từ `launchctl list` của 
 - Vùng cần: `scripts/lib/canh-bao/**`, `scripts/canh-bao-job.test.mjs`, `scripts/canh-bao-bang-job.test.mjs`, `docs/ops/canh-bao-day.md`, `pipeline/scripts/so-luot-chay.test.mjs` (thêm 23/12, Mạnh duyệt lại cùng ngày).
 - Mở lại phạm vi 23/12 sau lần duyệt sáng cùng ngày: chỉ thêm AC-8 và phép đo của nó. AC-1 tới AC-7 giữ nguyên chữ.
 - Dưới mục tiêu cỡ: hàng nhỏ, không có hàng nào cùng tệp để gộp.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - AC-2: máy khởi động lại hai lần trong vài phút và các lượt cảnh báo đầu tiên cũng lỗi thì một lần DB không tự lên có thể không được báo riêng.
+  - Ngoài-1: cài lại bộ cảnh báo lúc đang có job hỏng thì một lượt hỏng cũ có thể bị tính thêm lần nữa và mở cảnh báo sớm.
+  - Ngoài-2: bộ test chưa phủ job có đọc nhật ký ngay sau khi máy khởi động lại; phần ấy bị sửa hỏng thì không có bước kiểm nào báo.
+  - Ngoài-3: phép thử của ca kiểm sổ lượt chạy nhận mọi kiểu lỗi, chưa ghim đúng lý do đỏ.
