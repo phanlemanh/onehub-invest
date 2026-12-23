@@ -49,7 +49,9 @@ phần mới.
 **Bản chép log khác log gốc ở đâu.** `probes/che-log.mjs` giữ nguyên từng byte của dòng `JOB STEP` và dấu xuống dòng; mọi byte khác thành «x», vì log gốc có số
 điện thoại và số định danh. Bộ nạp chỉ đọc dòng có chữ `JOB STEP [`, nên số lượt không đổi; cỡ tệp và số dòng giữ nguyên, nên thời gian đọc vẫn là của khối lượng
 thật. Tên tác vụ và tên bước ở các dòng giữ lại vẫn mang tên nguồn thật của S03, S05, S06, nên bản chép là tầng A: thư mục 700, tệp 600,
-không lên kho git hay kênh nào. Tới 12:00 giờ VN 23/12 bản chép chỉ có trên Mac mini, chưa sang M5. Dọn khi đóng hàng.
+không lên kho git hay kênh nào. Bản chép có ở Mac mini và M5, cùng đường
+`~/.local/share/onehub/log-bt6/`: sang M5 lúc 11:45 giờ VN 23/12/2026 qua đường nội bộ, một lượt duy nhất, bằng khoá quản trị theo lời Mạnh «Cho chép»; 12 tệp, băm hai
+đầu khớp. Khi đóng hàng phải dọn ở cả hai máy; dọn ở M5 cần khoá quản trị nên cần lời riêng.
 
 | Tệp (`~/.local/share/onehub/log-bt6/`, chép 23/12/2026) | sha256 |
 |---|---|
