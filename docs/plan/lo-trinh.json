@@ -9851,6 +9851,30 @@
       "ghi_chu": "Mở từ mục chờ DA12 của đợt danh-ba-du-an-0811 với lời mới (LC4); phần «lô thấp tầng S08» của lời cũ sang mục chờ LC6. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Cỡ 12, không tách: toà mới và việc cho nghỉ 25 «toà» cũ phải cùng một lượt, nếu không sẽ có nhà trùng. T3: migration và ghi lớn trên DB máy thu, qua Cổng 1.5; lời Mạnh 02/12 không phủ việc ghi, chữ ký Cổng Bằng chứng kèm lời áp. Cổng Phạm vi còn hai câu: field cho dãy, lô (TaxBlock, TaxLot của DD 2.1 hay extension) và cách tách (khuyến nghị: sự kiện tach, căn cũ thành bí danh của nhà-toà mới). Tách house thành Townhouse, SingleFamilyResidence vẫn chờ Q7 (PH5). Thứ tự: ngay sau MS3. Sửa 23/12 (DA82, ROADMAP §3 mục 81): số «toà» phải tách đo lại 23/12 là 41, các chỗ ghi 25 ở trên là số cũ. Hàng này không đổi loại hình: 3.845 căn đã ghi mặt bằng giữ nguyên, 519 căn còn trống để trống. Chưa chốt, hỏi ở Cổng Phạm vi: trao đổi với Inventory thì mỗi nhà là toà hay căn."
     },
     {
+      "ma": "DA80",
+      "slug": "thuoc-tinh-can-theo-tung-ma",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA80"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "DA40"
+      ],
+      "cau_giao": "Lệnh ghi và ô «Chưa vào danh bạ» đọc lần thu mới nhất của từng mã căn, thay vì chỉ lần thu mới nhất của cả nguồn",
+      "bat_khi": "Trên máy thu: ô «Chưa vào danh bạ» của Ocean Park 1 từ 4 lên 821, Ocean Park 3 từ 470 lên 1.262, tổng năm trang có ô này từ 474 lên 2.083; lệnh DA77 chạy lại không rút số đã bù của căn đã rời bảng hàng S08",
+      "vi_sao": "Lần thu S16 27/11 chỉ có 3.046 căn mới, nên ô trên trang bỏ sót mã của lần thu 18/11; lệnh DA77 đọc S08 theo dự án nên chạy lại sẽ rút số vẫn đúng.",
+      "vung": [
+        "app/src/lib/ops/thuoc-tinh-can.ts",
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs"
+      ],
+      "ghi_chu": "Giám sát chốt phạm vi 23/12: sửa ô trên trang; lệnh S16 đọc theo từng mã; lệnh DA77 đọc S08 theo từng mã, S10 theo từng cặp dự án và loại khối, kèm trần số ô mới. Soạn tới Cổng Phạm vi 24/12; viết mã sau khi DA81 (ghi-thuoc-tinh-s16-con-thieu) vào main vì chung tệp lệnh S16 và lớp đọc của trang. Tổng 2.307 lên 12.421 ghi lúc đầu gồm cả dự án mà trang không hiện ô này."
+    },
+    {
       "dot": "luat-cau-truc-0212",
       "nhom": "df-dong-chay",
       "ma": "LC19",

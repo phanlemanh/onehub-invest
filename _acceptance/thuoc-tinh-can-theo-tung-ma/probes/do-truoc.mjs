@@ -99,4 +99,6 @@ const { rows: toa } = await c.query(`SELECT split_part(a.value,'/',1) d, array_a
 for (const t of toa) { const ra = [t.d.replace(/^[a-z0-9]+-/i, ""), t.k.length];
   for (const [n, q] of [["cu", cu], ["moi", moi], ["cu", cu], ["moi", moi]]) { const x = Date.now(); const { rows } = await c.query(q, [t.k]); ra.push(`${n}=${rows[0].chua_vao_danh_ba} (${((Date.now() - x) / 1000).toFixed(1)}s, ${rows.length} dong, co_tt ${rows[0].co_thuoc_tinh})`); }
   console.log(ra.join(" | ")); }
+console.log("== đếm độc lập (dem-doc-lap.sql)");
+for (const q of readFileSync(join(import.meta.dirname, "dem-doc-lap.sql"), "utf8").split(/;\s*\n/).map((x) => x.replace(/^\s*(--.*\n)+/, "").trim()).filter((x) => /^WITH/.test(x))) for (const r of (await c.query({ text: q, rowMode: "array" })).rows) console.log("  " + r.join(" | "));
 await c.query("ROLLBACK"); await c.end();
