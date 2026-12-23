@@ -1,6 +1,6 @@
 # HT69 chặn tin ảnh lên cloud — đã áp bước 4 (dọn ảnh), 23/12/2026
 
-Bước 4 của `ap.md`. Chỉ số đếm: không đường công khai, không tên tệp ảnh. Bản đủ nằm ở máy thu, thư mục `~/.local/share/onehub/don-anh-tin-anh/`.
+Bước 4 của `_acceptance/chan-tin-anh-len-cloud/ap.md` (hồ sơ đã ký, giữ nguyên). Chỉ số đếm: không đường công khai, không tên tệp ảnh. Bản đủ nằm ở máy thu, thư mục `~/.local/share/onehub/don-anh-tin-anh/`.
 
 - **Lời Mạnh** (phiên FX, 23/12 07:08 giờ VN), nguyên văn: «dọn ảnh HT69: đồng ý cả hai việc, tải 189 tệp từ thùng công khai về Mac mini
   trước, đủ 189 tệp thì xoá 189 tệp ấy trên thùng và 195 dòng ở máy thu».
