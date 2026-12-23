@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d2063839a4363b4010bae9882753ac3378ba72a6
+verified_commit: 99535ee4005d35b09e8c514ecd7142045a889138
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -223,3 +223,7 @@ Round 1: E1 đến E10 và các lệnh suite đều xanh; REJECT do lỗi soát 
 
 Round 2: lượt đầu BLOCKED vì lệnh suite pipeline_that chưa chạy xong lúc ngừng chờ. Lượt chạy lại: E1 đến E10 và chín lệnh suite xanh, soát mã không ghi lỗi trong hợp đồng.
 
+
+### Re-pin lần 1 — 2026-12-23, do lấy main d30cdb7f9 có migration 176, 178-180 và sync-cloud mới
+run_id: repin-20261223T104946Z-90297
+sha: 99535ee4005d35b09e8c514ecd7142045a889138 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · giữ theo phần đổi từ d206383 (paths không giao phần đổi, không chạy lại): E1←minted-chuan-hoa-thuoc-tinh-can-E1-r2, E2←minted-chuan-hoa-thuoc-tinh-can-E2-r2, E3←minted-chuan-hoa-thuoc-tinh-can-E3-r2, E4←minted-chuan-hoa-thuoc-tinh-can-E4-r2, E5←minted-chuan-hoa-thuoc-tinh-can-E5-r2, E6←minted-chuan-hoa-thuoc-tinh-can-E6-r2, E7←minted-chuan-hoa-thuoc-tinh-can-E7-r2, E9←minted-chuan-hoa-thuoc-tinh-can-E9-r2 · chạy lại theo phần đổi: E8 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E10 (vùng bị chạm: _acceptance/chuan-hoa-thuoc-tinh-can/ap.md)
