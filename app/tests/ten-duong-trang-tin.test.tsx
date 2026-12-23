@@ -96,7 +96,11 @@ async function docBonDuong(o: Offers): Promise<Map<string, { street: string | nu
 function soat(m: Map<string, { street: string | null; html: string | null }>): string[] {
   const loi: string[] = []
   for (const [k, { street, html }] of m) {
-    if (!Object.is(street, TIN[k.split(": tin ")[1]][1]) || html?.includes("9745")) loi.push(`PB43 trang tin lộ số ở ${k}`)
+    const mong = TIN[k.split(": tin ")[1]][1]
+    if (!Object.is(street, mong)) loi.push(`PB43 trang tin lộ số ở ${k}`)
+    // HTML xét riêng: phải CÓ tên đường (để «không chứa số» không xanh vì thẻ thôi vẽ dòng ấy) và không có số đã cấy.
+    if (html?.includes("9745")) loi.push(`PB43 HTML lộ số ở ${k}`)
+    if (html !== null && mong && !html.includes(mong)) loi.push(`PB43 HTML mất tên đường ở ${k}`)
   }
   return loi
 }
@@ -119,6 +123,7 @@ test("PB43-AC-5 tên đường ở bốn đường của app", async () => {
   try {
     const loi = soat(await docBonDuong((await import(tep)) as Offers))
     assert.ok(loi.includes("PB43 trang tin lộ số ở danh sách: tin cụm hẻm") && loi.includes("PB43 trang tin lộ số ở chi tiết: tin số nhà sau chữ"), loi.join("; "))
+    assert.ok(loi.includes("PB43 HTML lộ số ở danh sách: tin cụm hẻm") && loi.includes("PB43 HTML lộ số ở chi tiết: tin số nhà sau chữ"), loi.join("; "))
     assert.ok(loi.includes("PB43 trang tin lộ số ở danh sách: tin 3 Tháng 2"), "phép cắt cũ phải làm hỏng «3 Tháng 2»")
   } finally {
     unlinkSync(tep)

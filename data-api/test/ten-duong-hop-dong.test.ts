@@ -20,13 +20,13 @@ const dongReadme = (s: string) => s.slice(s.indexOf("#### Listing")).split("\n")
 function soatReadme(s: string): string[] {
   const d = dongReadme(s), loi: string[] = [];
   if (/as written on the listing/i.test(d)) loi.push("PB43 README còn hứa nguyên văn");
-  if (!/house numbers/i.test(d) || !/alley numbers/i.test(d) || !/removed/i.test(d)) loi.push("PB43 README chưa nói bỏ số nhà, số ngõ");
+  if (!/house numbers and alley numbers[^.;|]*removed/i.test(d)) loi.push("PB43 README chưa nói bỏ số nhà, số ngõ");
   if (!/`null`/.test(d)) loi.push("PB43 README chưa nói có thể null");
   return loi;
 }
 function soatMoTa(moTa: string): string[] {
   const loi: string[] = [];
-  if (!/bỏ số nhà/.test(moTa) || !/số ngõ/.test(moTa)) loi.push("PB43 openapi chưa nói bỏ số nhà, số ngõ");
+  if (!/bỏ số nhà(?: và|,) số ngõ/.test(moTa)) loi.push("PB43 openapi chưa nói bỏ số nhà, số ngõ");
   if (!/null/.test(moTa)) loi.push("PB43 openapi chưa nói có thể null");
   return loi;
 }
@@ -35,10 +35,13 @@ test("PB43-AC-8 openapi và README nói đúng về streetName", async () => {
   const doc = (await (await app.request("/openapi.json")).json()) as any;
   const p = doc.components?.schemas?.Listing?.properties?.streetName;
   assert.ok(p, "PB43 openapi thiếu streetName");
-  assert.deepEqual(soatMoTa(JSON.stringify(p)), []);
+  // Đọc riêng câu mô tả: kiểu của trường luôn có chữ null nên không được tính là lời nói.
+  assert.deepEqual(soatMoTa(p.description ?? ""), []);
   assert.deepEqual(soatReadme(README), []);
   // Chiều đỏ: dòng README trước hàng này, đặt lại vào đúng chỗ.
   const cu = README.replace(dongReadme(README), "| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |");
   assert.ok(soatReadme(cu).includes("PB43 README còn hứa nguyên văn"));
-  assert.ok(soatMoTa("tên đường trên tin (street_raw)").length === 2);
+  assert.equal(soatMoTa("tên đường trên tin (street_raw)").length, 2);
+  assert.deepEqual(soatMoTa("đã bỏ số nhà, giữ số ngõ; null khi không có"), ["PB43 openapi chưa nói bỏ số nhà, số ngõ"]);
+  assert.deepEqual(soatMoTa((p.description as string).replace(/null/g, "trống")), ["PB43 openapi chưa nói có thể null"]);
 });

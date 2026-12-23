@@ -77,6 +77,35 @@ const BIEN: Bang = [
   ["  Lê   Lợi ,Phường 5 ", "Lê Lợi, Phường 5"],
 ];
 
+/** Danh sách ngày đóng của AC-2, đủ mười ngày. */
+const MUOI_NGAY = ["3/2", "8/3", "26/3", "30/4", "1/5", "19/5", "27/7", "2/9", "23/9", "22/12"];
+const NGAY_CHO_DUNG = (n: string): Bang => [[n, n], [`Đường ${n}`, `Đường ${n}`], [`Đường ${n}, Phường 5`, `Đường ${n}, Phường 5`],
+  [`12 Đường ${n}`, `Đường ${n}`], [`Hẻm 45 Đường ${n}`, `Hẻm Đường ${n}`], [`Đường ${n} số 45`, `Đường ${n}`], [`Đường ${n} 45/6`, `Đường ${n}`],
+  [`${n} Lê Lợi`, "Lê Lợi"], [`Lê Lợi ${n}`, "Lê Lợi"]];
+/** Số nhà đứng SAU tên đường mang số. */
+const HAU_TO = [" 123/45", " số 45", " số nhà 45", " hẻm 45"] as const;
+/** Đơn vị hành chính đứng trước tên đường, cùng đoạn hay khác đoạn. */
+const DON_VI = ["Tổ 5", "Ấp 2", "Khu phố 3", "KP3", "Phường 14", "Xã Tân Lập", "Thôn Đoài"];
+const DON_VI_BANG: Bang = [
+  ...DON_VI.flatMap((dv) => [
+    [`${dv} số nhà 45 đường Lê Lợi`, `${dv} đường Lê Lợi`], [`${dv} số 45 Lê Lợi`, `${dv} Lê Lợi`], [`${dv} 45/6 Lê Lợi`, `${dv} Lê Lợi`],
+    [`${dv} hẻm 45 Lê Lợi`, `${dv} hẻm Lê Lợi`], [`${dv}, 45 Lê Lợi`, `${dv}, Lê Lợi`], [`${dv}, hẻm 45/6 Lê Lợi`, `${dv}, Hẻm Lê Lợi`],
+    [`${dv} hẻm 45`, null], [`45 ${dv}`, null], [dv, dv], [`${dv} đường số 7`, `${dv} đường số 7`],
+  ] as [string, string | null][]),
+  ["12, tổ 5, Lê Lợi, Phường 3", "tổ 5, Lê Lợi, Phường 3"], ["Hẻm 12, tổ 5, Lê Lợi, Phường 3", "tổ 5, Hẻm Lê Lợi, Phường 3"],
+  // Sau tổ, ấp mà không có phường theo sau: tên viết trống là phường, không phải đường.
+  ["45/6 Tổ 28 KP2, Tân Lập", null], ["45, Khu phố 3, P. Tân Lập, TP. Tân An", null], ["45 Phường 5, Tân An, Long An", null], ["ngõ 45 P.Lê Lợi, Tân Lập", "Ngõ P.Lê Lợi, Tân Lập"],
+  ["Ấp 1, Phường Tân Lập (nay là TP Tân An);", "Ấp 1, Phường Tân Lập (nay là TP Tân An);"], ["Ấp 3/4", "Ấp 3/4"],
+];
+const MA_VA_NGOAC: Bang = [
+  ["Hẻm B12/3 Lê Lợi", "Hẻm Lê Lợi"], ["Kiệt K12/3 Lê Lợi", "Kiệt Lê Lợi"], ["Hẻm A12 Lê Lợi", "Hẻm Lê Lợi"], ["Hẻm KC76 Lê Lợi", "Hẻm Lê Lợi"], ["Hẻm C7D Lê Lợi", "Hẻm Lê Lợi"],
+  ["Hẻm D20", "Hẻm D20"], ["Hẻm TL54", "Hẻm TL54"], ["Hẻm 45 TL29", "Hẻm TL29"], ["Hẻm QL22b Kp Tân Lập", "Hẻm QL22b Kp Tân Lập"],
+  ["Lê Lợi (hẻm 45)", "Hẻm Lê Lợi"], ["Lê Lợi (số 45)", "Lê Lợi"], ["(Số 45) Lê Lợi", "Lê Lợi"], ["Số 45 (cũ 12) Lê Lợi", "Lê Lợi"], ["45A Lê Lợi (số mới 1242)", "Lê Lợi"],
+  ["Lê Lợi (nối dài)", "Lê Lợi (nối dài)"], ["Lê Lợi (Quốc lộ 13)", "Lê Lợi (Quốc lộ 13)"],
+  ["123 Mặt Tiền Lê Lợi", "Mặt Tiền Lê Lợi"], ["12/3 mặt tiền Lê Lợi", "mặt tiền Lê Lợi"], ["Nhà số 12 mặt tiền Lê Lợi", "mặt tiền Lê Lợi"], ["Số 45 cũ Lê Lợi", "Lê Lợi"], ["12 mới Lê Lợi", "Lê Lợi"],
+  ["2 mặt tiền Lê Lợi", "2 mặt tiền Lê Lợi"], ["Nhà 2 lầu Lê Lợi", "Nhà 2 lầu Lê Lợi"], ["7 nối dài", "7 nối dài"], ["Quốc lộ 13 cũ", "Quốc lộ 13 cũ"], ["Số 3 Tháng 2", "Số 3 Tháng 2"],
+];
+
 /** So bảng, gom mọi ô sai trước khi đỏ: một lượt chạy thấy hết. Trả số ô đã so. */
 function soatBang(f: Ham, bang: Bang, nhan: string): number {
   const sai = bang.filter(([vao, ra]) => !Object.is(f(vao), ra)).map(([vao, ra]) => `${nhan}: ${vao} (mong ${ra}, được ${f(vao)})`);
@@ -118,6 +147,24 @@ test("PB43-AC-2 tên đường mang số giữ nguyên", () => {
   do_(() => soatGhep((r) => (/đường số \d/iu.test(r ?? "") ? r! : tenDuong(r))), "PB43 còn số nhà: 12 Đường số 7");
 });
 
+test("PB43-AC-2 đủ mười ngày, và số nhà đứng sau tên mang số", () => {
+  let o = 0;
+  for (const n of MUOI_NGAY) o += soatBang(tenDuong, NGAY_CHO_DUNG(n), "PB43 cắt nhầm tên đường");
+  assert.equal(o, 90);
+  o = 0;
+  for (const ten of HO_DAU) o += soatBang(tenDuong, HAU_TO.map((h) => [ten + h, h.includes("hẻm") ? `Hẻm ${ten}` : ten] as const), "PB43 còn số nhà");
+  assert.equal(o, 48);
+  // Bản quên một ngày trong danh sách.
+  do_(() => soatBang((r) => (r === "Đường 2/9" ? null : tenDuong(r)), NGAY_CHO_DUNG("2/9"), "PB43 cắt nhầm tên đường"), "PB43 cắt nhầm tên đường: Đường 2/9");
+});
+
+test("PB43-AC-1, AC-3 số đứng sau phường, tổ, ấp; mã hẻm có chữ; số trong ngoặc", () => {
+  assert.equal(soatBang(tenDuong, DON_VI_BANG, "PB43 còn số nhà"), 78);
+  assert.equal(soatBang(tenDuong, MA_VA_NGOAC, "PB43 còn số ngõ"), 26);
+  // Bản trả nguyên đoạn mở đầu bằng đơn vị hành chính.
+  do_(() => soatBang((r) => (/^(?:tổ|ấp|khu phố|kp|phường|xã|thôn)/iu.test(r ?? "") ? r! : tenDuong(r)), DON_VI_BANG, "PB43 còn số nhà"), "PB43 còn số nhà: Tổ 5 số nhà 45 đường Lê Lợi");
+});
+
 test("PB43-AC-3 cụm ngõ", () => {
   assert.equal(soatBang(tenDuong, NGO, "PB43 còn số ngõ"), 20);
   assert.equal(soatBang(tenDuong, NGO_THEM, "PB43 còn số ngõ"), 16);
@@ -131,6 +178,11 @@ test("PB43 ca biên", () => {
   assert.equal(soatBang(tenDuong, BIEN, "PB43 ca biên"), 22);
   assert.equal(tenDuong(null), null);
   assert.equal(tenDuong(undefined), null);
+  // Chuỗi lặp bất thường: có trần độ dài nên không treo (trước khi có trần, ca đầu chạy 95 giây).
+  for (const x of ["Tổ 5 " + "số 45 ".repeat(2000), "đường 1/2 ".repeat(1000), "hẻm 1/".repeat(3000)]) {
+    const t = performance.now(); tenDuong(x); const ms = performance.now() - t;
+    assert.ok(ms < 1000, `PB43 chạy lâu: ${x.slice(0, 12)}… ${Math.round(ms)} ms`);
+  }
   // Chạy lại trên chính đầu ra không đổi thêm gì. Trừ «Hẻm 30/4»: đứng một mình thì 30/4 là số hẻm, không phải ngày.
-  for (const [vao, ra] of [...SO_NHA, ...GACH_CHEO, ...NGO, ...NGO_THEM, ...BIEN]) { if (ra === "Hẻm 30/4") continue; const a = tenDuong(vao); assert.equal(tenDuong(a), a, `không ổn định: ${vao}`); }
+  for (const [vao, ra] of [...SO_NHA, ...GACH_CHEO, ...NGO, ...NGO_THEM, ...BIEN, ...DON_VI_BANG, ...MA_VA_NGOAC]) { if (ra === "Hẻm 30/4") continue; const a = tenDuong(vao); assert.equal(tenDuong(a), a, `không ổn định: ${vao}`); }
 });
