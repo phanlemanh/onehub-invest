@@ -1,5 +1,5 @@
 {
- "feature_plain": "Sau vòng này, anh hỏi được «lượt nào hỏng, ở bước nào, mất bao lâu» cho 6 trên 25 lịch chạy tự động ở máy thu. 19 lịch còn lại mới chỉ được gọi tên kèm bên phải sửa. Duyệt phạm vi này xong còn một lần nữa anh duyệt kế hoạch, rồi máy mới viết mã.",
+ "feature_plain": "Sổ lượt chạy nay trả lời được «lượt nào hỏng, ở bước nào, mất bao lâu» cho 6 trên 25 lịch chạy tự động ở máy thu; 19 lịch còn lại mới được gọi tên kèm bên phải sửa. Chữ ký ở cổng này kèm luôn lời áp thay đổi cơ sở dữ liệu lên máy thu và lần nạp đầu, sau khi gộp.",
  "will_do": [
   {
    "id": "AC-1",
@@ -107,5 +107,7 @@
    "i": 4,
    "p": "Bản nháp cũ không lùi được sau lượt nạp đầu tiên. Đã sửa: lùi được khi sổ có đủ sáu lịch, không mất dòng."
   }
- ]
+ ],
+ "scope_plain": "Bảy việc dưới đây không nằm trong vòng này, đúng như anh đã duyệt ở Cổng Phạm vi.",
+ "analyst_plain": "Các phép kiểm của vòng này đều mới, nên không chạy được trên mã cũ để so trước và sau. Thay vào đó, các phép kiểm có kèm ca cố ý làm hỏng để thấy nó báo đỏ; tám mục bên trên nêu những chỗ ca ấy còn lỏng."
 }

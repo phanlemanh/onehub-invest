@@ -5,7 +5,7 @@ slug: so-luot-chay-moi-job
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 182 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-23-so-luot-chay-moi-job-design.md
 approved_by: Mạnh
 approved_at: 2026-12-23
