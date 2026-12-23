@@ -19,7 +19,7 @@
   },
   {
    "id": "AC-6",
-   "p": "Sẽ chỉ đổi bộ thu S05, script lịch S05 và hai tệp test của chúng."
+   "p": "Sẽ chỉ đổi đúng sáu tệp: bộ thu S05, script lịch S05, hai tệp test của chúng, thêm một tệp test khoá nạp và bảng chia bộ test (hai tệp sau thêm theo lời anh 23/12)."
   }
  ],
  "wont_do": [
@@ -44,7 +44,7 @@
    "p": "Sẽ KHÔNG tự cài lại lịch chạy. Lịch đang cài chạy 4 lượt mỗi ngày thay vì 2 lượt mỗi tuần đã chốt; em xin lời riêng của anh ở Cổng Bằng chứng, chưa cài thì chưa mở S05."
   }
  ],
- "scope_plain": "Gộp xong là có hiệu lực; không khởi động lại gì, không ghi dữ liệu.",
+ "scope_plain": "Không mở lại nguồn S05. Khi S05 mở mà khoá đang bận thì vẫn chờ 5 phút rồi báo hỏng như cũ; lịch cũ 0, 12 và 18 giờ trùng lượt nạp S03. Không tự tính lại 30 tin S05 cũ. Cài lại lịch S05 trên máy thu cần lời riêng của anh, chữ ký này không phủ: lịch đang cài chạy 4 lượt mỗi ngày thay vì 2 lượt mỗi tuần đã chốt. Chưa cài lại thì không mở nguồn S05.",
  "coverage_plain": [
   {
    "i": 0,
@@ -80,5 +80,6 @@
    "i": 4,
    "p": "Chưa phép đo nào cho script lịch và bộ thu chạy cùng nhau. Đã thêm."
   }
- ]
+ ],
+ "analyst_plain": "Lượt chấm không so được các phép kiểm riêng của việc này với mã cũ, vì chúng là tệp mới, mã cũ chưa có. Phép so tự động chỉ làm được với bộ thử dữ liệu thật (đỏ trên mã cũ)."
 }
