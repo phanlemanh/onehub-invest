@@ -47,6 +47,10 @@ Field RESO đã xác minh (dd.reso.org): `SubdivisionName` (subdivision/communit
 > dự án); phần cùng chủ đầu tư là phân khu. Câu «cấm dùng làm danh pháp» dưới đây chỉ còn nghĩa: không tự suy tầng bậc
 > từ chữ «dự án» trong tin.
 
+> **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81)**: vế «mở bán riêng» ở khối 11/11 **đã thay bởi mục 81**. Dự án con là phần có quyết
+> định đầu tư riêng, hoặc do chủ đầu tư khác đứng tên mở bán; đợt mở bán của cùng chủ đầu tư là tên gọi khác, không phải cấp.
+> «Ocean Park» đứng trơn (Ocean Park 1, 2, 3 gộp lại) là **khu lớn**, chỉ để tìm và lọc, không phải một `project` như bảng dưới ghi.
+
 "**Dự án**" bị cấm dùng làm danh pháp kỹ thuật đứng một mình. Bảng ánh xạ bắt buộc:
 
 | Thị trường gọi | Danh pháp nền tảng | `node_type` | RESO DD |

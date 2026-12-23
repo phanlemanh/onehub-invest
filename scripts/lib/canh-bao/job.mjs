@@ -46,6 +46,10 @@ export const BANG_JOB = Object.freeze(
     { nhan: "sao-luu-ssd", ten: "sao-luu-ssd", nguong: 1 },
     { nhan: "sao-luu-ssd-kiem", ten: "sao-luu-ssd-kiem", nguong: 1 },
     { nhan: "sao-luu-ssd-kiem-db", ten: "sao-luu-ssd-kiem-db", nguong: 1 },
+    // Chạy một lượt mỗi phiên đăng nhập (HT73): kết cục của phiên mới nhận qua số lượt của bộ đẩy, xem xet-job.mjs.
+    { nhan: "colima-tu-len", ten: "colima-tu-len", nguong: 1 },
+    // 15 phút một lượt; mã 3 (dòng nhật ký lạ) chỉ đỏ đúng một lượt nên cần hai lượt liền.
+    { nhan: "so-luot-chay", ten: "so-luot-chay", nguong: 2 },
   ].map(dong),
 );
 
@@ -71,7 +75,7 @@ export const CHUA_BAT = Object.freeze(
   ].map(dong),
 );
 
-/** Mọi tên được phép đứng trong khoá và chữ issue: 18 job + 3 bước model. */
+/** Mọi tên được phép đứng trong khoá và chữ issue: job đã bật + ba bước model. */
 export const TEN_JOB = Object.freeze([...BANG_JOB.map((j) => j.ten), ...BUOC_MODEL]);
 
 /** Tra dòng bảng theo nhãn đầy đủ (com.oneinvest.*). */

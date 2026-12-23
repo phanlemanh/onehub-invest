@@ -21,8 +21,9 @@ import { assignStickyIds } from "./lib/offer-key.mjs";
 import { baiAnhThanhBaiDoc } from "./lib/bai-anh-thanh-tin.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
-import { congTacGom } from "./lib/gom-tin.mjs";
-import { gomHaiTang } from "./lib/gom-tin-hai-tang.mjs";
+import { congTacGom, congTacDoiGia } from "./lib/gom-tin.mjs";
+import { mucTinCay, dungGiaTin, co176, ghiLichSuGia, SQL_LICH_SU } from "./lib/lich-su-gia.mjs";
+import { gomHaiTang, gomDoiGia } from "./lib/gom-tin-hai-tang.mjs";
 import { docTuDienPhanKhu } from "./lib/gom-tin-phan-khu.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
 
@@ -883,9 +884,8 @@ export function ganKhuVuc({ khai, ph, maCoThat }) {
   return { areaId: null, phuong: null };
 }
 
-/** Tin chỉ cấp thị trường có `phuong` trống nên không lên high. */
-export const mucTinCay = ({ hasPrice, hasArea, hasPhuong }) =>
-  hasPrice && hasArea && hasPhuong ? CONFIDENCE.high : hasPrice ? CONFIDENCE.medium : CONFIDENCE.low;
+/** Độ tin cậy của tin: sống ở lib/lich-su-gia.mjs (GT6, bộ dựng giá tin dùng chung); xuất lại để bên đọc cũ không đổi. */
+export { mucTinCay };
 
 /**
  * Gộp khu vực khi một tin có thêm bài. Tin có phường giữ nguyên (khoá gom đã chứa phường). Tin chỉ cấp thị trường: nhận mã đầu tiên có,
@@ -1067,7 +1067,7 @@ export function suyLoaiBaiS03(pr, chu, { mucDich, mucDichThe = null, luatYeuCau 
 
 // `docBaiAnh` (GT9) thay móc bài ảnh CHỈ cho thước: `null` là lượt bỏ móc (AC-1, AC-5 so tin, cột, phát biểu với nó), hàm của bản
 // sao lib là lượt đột biến; đường chạy thật không truyền, luôn dùng baiAnhThanhBaiDoc.
-export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers, docBaiAnh = baiAnhThanhBaiDoc, gom, bangDoi } = {}) {
+export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin = true, khoaNhom = khoaNhomThat, ganSo = ganSdtQuaNguoi, luatYeuCau = null, luatPl43 = LUAT_PL44, chuDoc = chuDocS03, chuKhoaGom = null, nhanBai = nhanBaiS03, ghiTin = writeOffers, docBaiAnh = baiAnhThanhBaiDoc, gom, doiGia, bangDoi } = {}) {
   // GT8: `nhanBai` gắn nhãn bài trước khi gom (tim → Yêu cầu; ro, quang-cao → không thành tin). Test tiêm để đo chiều đỏ;
   // `ghiTin` thay writeOffers CHỈ cho test trên client giả (AC-3) — đường chạy thật dùng writeOffers.
   // PL46: `chuKhoaGom` chỉ để test AC-5 tiêm đột biến «khoá gom băm chữ khác chữ gốc»; đường chạy thật để null (khoá gom theo chữ gốc).
@@ -1169,11 +1169,21 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   // (bản chữ → tin, lib/gom-tin-hai-tang.mjs). `gom` ("bat"|"tat") chỉ cho test và probe; vắng thì đọc công tắc.
   const gomBat = (gom ?? (await congTacGom(client))) === "bat";
   const tinCuaBai = new Map(); // post_id → số thứ tự tin hai tầng (chỉ khi bật)
+  // GT6 (doi-gia-cung-can): công tắc `gom-tin:doi-gia` chỉ có tác dụng khi gom hai tầng bật; DB chưa áp 176 thì chạy như tắt.
+  // `doiGia` ("bat"|"tat") chỉ cho test và probe; vắng thì đọc công tắc.
+  let doiGiaBat = false;
+  if (gomBat && (doiGia ?? (await congTacDoiGia(client))) === "bat") {
+    doiGiaBat = await co176(client);
+    if (!doiGiaBat) console.warn("transform-zalo: chưa áp 176 — bỏ đổi giá (GT6) ở lượt này");
+  }
   if (gomBat) {
     const tuDien = await docTuDienPhanKhu(client);
-    gomHaiTang(parsed.filter((pr) => pr.confidence !== "low"), { tuDien, gatSo })
-      .forEach((t, i) => { for (const it of t.items) tinCuaBai.set(it.post.post_id, i); });
+    let tin = gomHaiTang(parsed.filter((pr) => pr.confidence !== "low"), { tuDien, gatSo });
+    const soGt5 = tin.length;
+    if (doiGiaBat) tin = gomDoiGia(tin, { tuDien, gatSo });
+    tin.forEach((t, i) => { for (const it of t.items) tinCuaBai.set(it.post.post_id, i); });
     console.log(`gom hai tầng: BẬT · ${tinCuaBai.size} bài · từ điển phân khu ${tuDien.length} cụm`);
+    if (doiGiaBat) console.log(`đổi giá (GT6): BẬT · ${soGt5} tin hai tầng → ${tin.length} tin · ${tin.filter((t) => t.doiGia).length} tin gộp`);
   }
   const dedup = new Map();
   for (const pr of parsed) {
@@ -1189,11 +1199,12 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
         bedrooms: pr.bedrooms, phuongRaw: pr.phuong, confidence: pr.confidence,
         firstSeen: pr.post.posted_at, lastSeen: pr.post.posted_at, nReposts: 1,
         postIds: [pr.post.post_id], posts: [{ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang, dacDiem: docDacDiemChu(pr.post.text) }],
-        phone: null, baiSdt: [], sellerName: null, sellerNameAt: null,
+        phone: null, baiSdt: [], sellerName: null, sellerNameAt: null, items: [pr],
       };
       dedup.set(offerId, o);
     } else {
       o.nReposts++;
+      o.items.push(pr);
       gopKhuVuc(o, pr.areaId ?? null);
       o.postIds.push(pr.post.post_id);
       o.posts.push({ post_id: pr.post.post_id, posted_at: pr.post.posted_at, sender_id: pr.post.sender_id, block: pr.block, unit: pr.unit, loaiHinh: pr.loaiHinh, nguonLoaiHinh: pr.nguonLoaiHinh, floor: pr.floor, floorBand: pr.floorBand, trichTang: pr.trichTang, dacDiem: docDacDiemChu(pr.post.text) });
@@ -1206,6 +1217,16 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
     if (ten && (o.sellerNameAt === null || new Date(pr.post.posted_at) >= new Date(o.sellerNameAt))) {
       o.sellerName = ten;
       o.sellerNameAt = pr.post.posted_at;
+    }
+  }
+  // Giá, diện tích, độ tin cậy của tin dựng từ mọi bài khi gom hai tầng bật (lib/lich-su-gia.mjs): diện tích của bài mới nhất có ghi
+  // (lỗi GT5 vòng 5, Mạnh chọn sửa ở GT6 18/12 — chạy theo công tắc hai tầng); giá của bài mới nhất, tín hiệu, chuỗi lịch sử chỉ khi
+  // GT6 bật. Tắt hai tầng: giữ nguyên giá trị của bài đầu như cũ.
+  if (gomBat) {
+    for (const o of dedup.values()) {
+      const g = dungGiaTin(o.items, { doiGia: doiGiaBat, hasPhuong: o.phuongRaw != null });
+      Object.assign(o, { priceVnd: g.priceVnd, areaM2: g.areaM2, pricePerm2: g.pricePerm2, confidence: g.confidence });
+      if (doiGiaBat) o.gia = g;
     }
   }
   console.log(`dedup: ${dedup.size} unique offers (từ ${parsed.filter(p => p.confidence !== "low").length} tin có giá)`);
@@ -1245,6 +1266,9 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
       confidence: o.confidence, first_seen: o.firstSeen, last_seen: o.lastSeen,
       n_reposts: o.nReposts, post_ids: o.postIds, price_tier: "P1", seller_phone: o.phone,
       seller_phone_hash: phoneHash, seller_ref: chonNguoiGuiTin(o.posts), seller_name: o.sellerName,
+      // GT6: ba cột tín hiệu chỉ khi bật; tắt thì không thêm khoá, cột giữ nguyên.
+      ...(doiGiaBat ? { original_list_price: o.gia.originalListPrice, previous_list_price: o.gia.previousListPrice,
+        price_change_timestamp: o.gia.priceChangeTimestamp } : {}),
     });
     if (phoneHash) {
       const s = sellerAgg.get(phoneHash) ?? { n: 0, first: o.firstSeen, last: o.lastSeen };
@@ -1343,6 +1367,8 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   const dongDacDiem = coDacDiem ? phatBieuDacDiemChu("S03", baiDoc, DAC_DIEM_VERSION) : [];
   console.log(coDacDiem ? `đặc điểm từ chữ: ${dongDacDiem.length} phát biểu` : "đặc điểm từ chữ: chưa áp 170 — bỏ qua");
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
+  // GT6: lượt bật tự ghi lịch sử giá theo bài, nên trigger 059 (history_doi_gia) bỏ qua trong giao dịch này (biến phiên cục bộ).
+  if (doiGiaBat) await client.query(SQL_LICH_SU.tatTrigger);
   const { reconcile } = await ghiTin(client, "S03", rows, {
     assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe, ...dongDacDiem],
   });
@@ -1355,6 +1381,10 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   // ngay trong giao dịch này — không có khoảng tin rơi về «Chưa có số» cho cloud-sync chép. Số mới do lượt sau dungNguoi.
   // `ganSo` thay bộ gán CHỈ cho đối chứng của thước.
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
+  if (doiGiaBat) {
+    const { them } = await ghiLichSuGia(client, nhom.map((o) => ({ offer_id: o.offerId, lichSu: o.gia.lichSu })));
+    console.log(`đổi giá: ${nhom.filter((o) => o.gia.lichSu.length).length} tin có đổi giá · ${them} dòng lịch sử mới`);
+  }
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
   return { offers: rows.length, rejected, reconcile, loaiGiaPhiLy, nguonLoai, bai_yeu_cau: baiYeuCau, bai_ro: baiRo, bai_quang_cao: baiQuangCao, bai_doi_khoa: baiDoiKhoa, the_nhom: theNhomDem };
