@@ -1,31 +1,66 @@
-# Review findings: nang-kit-3-11-0 (round 2)
+# Review findings: nang-kit-3-11-0 (vòng 3)
 
 ## Trong hợp đồng
 
-- **`lui` không giữ được: chỉ checkout thẻ trong thư mục chợ, nên phiên mới ở kho đang ghim v3.11.0 kéo chợ và bộ đệm về lại 3.11.0** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:114` · high · AC: AC-6
-  `cho_ve_cu()` chạy `git checkout v3.10.0` trong thư mục chợ. Nó không xét `extraKnownMarketplaces.delivery-loop.source.ref` trong `.claude/settings.json` của kho và `ref` trong `known_marketplaces.json`. Khi hai giá trị này lệch nhau, Claude Code tải lại chợ theo ref của kho lúc mở phiên.  Trên `origin/main` ref đang là `v3.11.0`. Tài liệu lùi vẫn giữ nguyên ref ấy (mục Lùi, bước 5: «Không cần hoàn PR ngay») và còn bảo mở lại phiên các dãy ở bước 4. Trên Mac mini, 13 cây làm việc ghim v3.11.0 và 32 cây ghim v3.10.0. Chỉ cần một phiên ở cây v3.10.0 rồi một phiên ở cây v3.11.0 là chợ quay lại 3.11.0.  Đã tái hiện bằng `claude` 2.1.354 thật, `CLAUDE_CONFIG_DIR` tạm, entrypoint desktop. Đầu vào giống ngay sau khi lùi: chợ 3.10.0, ref đã ghi v3.10.0, bộ đệm chỉ có 3.10.0. Mở một phiên ở kho ghim v3.11.0 rồi gửi `reload_plugins`: chợ thành 3.11.0, ref thành v3.11.0, bộ đệm có thêm 3.11.0. Nếu ref đã ghi sẵn là v3.11.0 thì một phiên đơn lẻ không kéo chợ về.  Hậu quả: bộ dò lấy bản cao nhất trong bộ đệm nên lại chọn 3.11.0 sau khi `lui` đã in ĐẠT. Bước «chờ 10 giây rồi kiểm lại» chạy trước khi mở lại phiên nên không bắt được.  E6 không thấy lỗi này vì `napLai` chỉ giả việc nạp lại từ chợ, không giả việc phiên tải lại chợ theo ref của kho. Câu «Chợ trên máy theo đầu nhánh của kho kit, không ghim thẻ» ở đầu tệp cũng không còn đúng: `known_marketplaces.json` trên Mac mini đang ghi ref v3.11.0.
-- **`nang` và `lui` không xét `ref` của chợ trong known_marketplaces.json: ref v3.10.0 thì `nang` dừng mãi, ref v3.11.0 thì chợ vừa lùi lên lại 3.11.0 ở lần cập nhật kế** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:116` · medium · AC: AC-6
-  Công cụ giả định chợ theo đầu nhánh, không ghim thẻ (docstring dòng 5). `cho_ve_cu()` chỉ `git checkout v3.10.0` trong bản clone, không đụng `ref` trong ~/.claude/plugins/known_marketplaces.json. `nang()` (dòng 94-97) dựa vào `claude plugin marketplace update` để lên 3.11.0, mà lệnh ấy theo đúng `ref`.  Giả định đã hết đúng trên Mac mini: tệp ấy nay có `"ref":"v3.11.0"`, ghi lúc 16:58:25 ngày 23/12, cùng lúc chợ bị clone lại (reflog 16:58:22). Sổ phiên ngày 22/12 còn ghi là không có ref. Tôi không xác định được tiến trình nào đã ghi.  Đã chạy công cụ với claude 2.1.354 thật trong CLAUDE_CONFIG_DIR tạm: (a) ref v3.10.0, chợ 3.10.0: `nang` in `DỪNG: chợ đang ở 3.10.0, không phải 3.11.0 — chưa cài gói nào`. Chạy lại không gỡ được vì ref không đổi. Câu «`nang` tự đưa chợ lên lại» ở docs/plan/nang-kit-3-11-0.md dòng 287 sai trong ca này, và dòng 182 lại hướng dẫn lùi máy đã nâng. (b) ref v3.11.0: `lui` in ĐẠT với chợ 3.10.0, nhưng một lần `claude plugin marketplace update delivery-loop` đưa chợ về 3.11.0. Khi ấy lại có điều kiện mà bản vá muốn chặn: phiên đang mở chép 3.11.0 về bộ đệm.  Ca (a) chưa xảy ra trên máy thật. Nguy cơ là khoảng 28 worktree đang mở còn khai ref v3.10.0 trong .claude/settings.json, còn main khai v3.11.0. E6 không bắt được vì lệnh claude giả luôn `fetch origin main`, không đọc ref.  Hướng sửa: đọc `ref` trước khi nâng và lùi, rồi đặt nó khớp bản đích hoặc dừng với câu nêu đúng nguyên nhân.
+- **Thư mục giữ chỗ 3.11.0 vẫn bị bộ dò của kit chọn khi bên gọi không truyền --require; `bo_do` thêm --require nên `lui` và `kiem 3.10.0` in ĐẠT mà không thấy** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:60` · high · AC: AC-6
+  Docstring (dòng 9-10) và docs/plan/nang-kit-3-11-0.md dòng 301 khẳng định bộ dò của kit bỏ qua thư mục giữ chỗ vì thiếu tệp. Điều này chỉ đúng khi bên gọi truyền `--require`. Trong resolve-plugin.mjs, `carries` là `requires.every(...)`, nên không có `--require` thì mọi thư mục đều hợp lệ và số bản cao nhất thắng.  Đã tái hiện bằng resolve-plugin.mjs 3.10.0 thật trên bộ đệm tạm gồm acceptance-gate 3.10.0 thật và 3.11.0 chỉ có HT79-GIU-CHO.txt: gọi không `--require` trả `.../acceptance-gate/3.11.0`; gọi có `--require .claude-plugin/plugin.json` trả `.../3.10.0`.  Kit 3.10.0 có bên gọi không truyền `--require`: - feature-loop/3.10.0/scripts/duong-nen.mjs:480 (chân engine của đường nền): `--plugin acceptance-gate --json`. Đọc mã: `cache` thành thư mục giữ chỗ, `bam(cache, tep)` trả null cho mọi tệp engine, khác băm của bản đang chạy, nên ghi `engine-lech` và nền `do`, thoát 1. Tôi chưa chạy trọn duong-nen vì hook của đợt đòi khoá duong-nen. - dispatch/3.10.0/README.md:20: `GOI=$(node .../resolve-plugin.mjs --plugin dispatch)` ra thư mục rỗng, nên mọi lệnh dùng $GOI sau đó hỏng.  Hậu quả: sau khi lùi, đường nền của mọi dãy trên máy đỏ giả ở chân engine, kể cả worktree còn bản chép 3.10.0. Trước diff này `bo_do` gọi không `--require`; diff thêm cờ ấy cùng lúc với thư mục giữ chỗ nên phép kiểm không còn thấy ca này. E6 cũng không bắt được: `dungCu` cho phép thư mục giữ chỗ và chỉ dựa vào `kiem`.  Hướng sửa: `kiem` phải dò cả hai cách gọi (có và không `--require`), và cần cách chặn 3.11.0 khác, hoặc ghi rõ giới hạn này cho người ký thay vì khẳng định bộ dò bỏ qua.
+- **`lui` in ĐẠT nhưng nơi gọi bộ dò không kèm `--require`, hay tự lấy thư mục bản cao nhất, vẫn chọn thư mục giữ chỗ 3.11.0 rỗng** — `_acceptance/nang-kit-3-11-0/may/kit-may.py:60` · high · AC: AC-6
+  Docstring và docs/plan/nang-kit-3-11-0.md nói bộ dò của kit bỏ qua thư mục giữ chỗ vì thiếu tệp. Điều đó chỉ đúng khi nơi gọi truyền `--require`. Bản vá thêm `--require .claude-plugin/plugin.json` vào `bo_do()`, nên phép kiểm không thấy lỗi này.  Đã chạy với HOME tạm có acceptance-gate 3.10.0 thật và thư mục giữ chỗ 3.11.0: - `resolve-plugin.mjs --plugin acceptance-gate` (không `--require`) trả về `.../acceptance-gate/3.11.0`, tức thư mục rỗng. - `node scripts/glossary/acceptance.mjs glossary` sập MODULE_NOT_FOUND. Bỏ thư mục giữ chỗ thì nạp được kit và chạy các phép kiểm. - `node scripts/ui-standards/acceptance.mjs kit-sockets` sập MODULE_NOT_FOUND. Bỏ thư mục giữ chỗ thì PASS. Hai lệnh sau là executor đang khai trong _acceptance/config.yaml (`glossary_*`, `ui_kit_sockets`).  Đọc mã, chưa chạy: chân engine của `feature-loop/3.10.0/scripts/duong-nen.mjs` (khoảng dòng 480) gọi bộ dò không có `--require`, rồi so băm từng tệp engine giữa bản `cache` và bản đang chạy. Thư mục giữ chỗ cho băm null, nên mọi tệp engine bị báo `engine-lech` và đường nền ra đỏ cho mọi hồ sơ trên máy vừa lùi. README của dispatch cũng hướng dẫn giải đường gói không có `--require`.  Máy vừa lùi vì thế có lượt chấm đỏ hoặc sập giả trong khi `lui` và `kiem 3.10.0` báo ĐẠT.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **`nang` có thể chép nội dung 3.10.0 vào thư mục 3.11.0 rồi vẫn in ĐẠT, khi chợ bị phiên khác đổi bản giữa chừng**
+- **`nang` sau khi `lui` cài đè lên thư mục giữ chỗ: sổ cài trỏ gói rỗng suốt lượt nâng, và giữ nguyên như vậy nếu lượt dừng giữa chừng**
+  Người dùng thấy gì: Nâng lại sau khi đã lùi thì trong lúc đang nâng, hoặc khi lượt nâng dừng dở, các phiên mở hay nạp lại có thể chạy không có kit, kể cả các chốt chặn an toàn.
+  Căn cứ: Hậu quả đáng kể nhưng chỉ xảy ra khi đã lùi rồi nâng lại, trong khoảng ngừng cấp lượt chấm, không mất dữ liệu và chạy lại lượt nâng cho xong là hết; ghi rõ để người làm khoảng ngừng biết.
+  file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Sau `lui`, phiên đang mở nạp lại gói khi chợ ở 3.11.0 thì nạp đúng thư mục giữ chỗ rỗng: mất sạch lệnh và hook của kit, không báo lỗi**
+  Người dùng thấy gì: Sau khi lùi, một phiên đang mở nạp lại kit có thể mất sạch lệnh và các chốt chặn mà không có dòng báo lỗi nào, trong khi lệnh lùi vẫn báo đạt.
+  Căn cứ: Hậu quả nặng vì các chốt chặn biến mất âm thầm và người dùng khó tự nhận ra, nên đáng được làm thành việc riêng và người ký cần biết trước khi dùng đường lùi.
+  file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
+  severity: high
+  Đề xuất: new-contract
+
+- **Nâng lại sau khi lùi: sổ cài trỏ vào thư mục giữ chỗ rỗng suốt lượt `nang`, và ở lại đó nếu lệnh dừng giữa chừng**
+  Người dùng thấy gì: Nếu đã lùi rồi nâng lại, các phiên mở trong lúc nâng, hoặc sau một lượt nâng dừng dở, có thể chạy không có kit mà không được báo.
+  Căn cứ: Chỉ xảy ra trên đường lùi rồi nâng lại, không mất dữ liệu và chạy lại cho xong là hết, nên ghi thành hạn chế đã biết là đủ.
+  file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): lệnh `claude` giả ghi bản 3.11.0 theo hằng số, không đọc bản của chợ, nên ca «chợ bị kéo về ngay sau gói cuối: vẫn nâng» xanh nhờ lệnh giả**
+  Người dùng thấy gì: Một ca thử báo đạt cho tình huống mà thực tế công cụ sẽ dừng và yêu cầu chạy lại; người nâng chỉ phải chạy thêm một lần.
+  Căn cứ: Người dùng không bị hại vì công cụ dừng an toàn, không mất dữ liệu, chạy lại là được; chỉ phép thử nói quá điều nó chứng minh.
+  file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (assert «có mặt» thay cho quan hệ): ca «cả hai cùng hỏng: dừng, chưa đổi gì» chỉ kiểm thư mục 3.11.0 còn tồn tại, mà thư mục giữ chỗ mới thêm cũng mang đúng tên ấy**
+  Người dùng thấy gì: Nếu sau này công cụ lùi lỡ gỡ bản mới trước khi dừng vì bản sao hỏng, bộ thử sẽ không phát hiện.
+  Căn cứ: Hiện chưa có hậu quả nào cho người dùng, chỉ là lưới thử hở một chỗ ở tình huống hiếm khi cả hai bản cùng hỏng, sửa sau rẻ.
+  file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **`nang` có thể chép nội dung 3.10.0 vào thư mục 3.11.0 rồi vẫn in ĐẠT, khi chợ bị phiên khác đổi bản giữa chừng (r2 · tệp đã đổi)**
   Người dùng thấy gì: Nếu trong lúc nâng có phiên khác đổi chợ về bản cũ, máy có thể báo đã nâng xong nhưng thực chất vẫn chạy mã 3.10.0 dưới nhãn 3.11.0. Người vận hành không có dấu hiệu nào để nhận ra.
   Căn cứ: Hậu quả nặng vì sai mà im lặng, lượt chấm có thể dùng nhầm bản và người dùng khó tự phát hiện, nên đáng một việc riêng làm trước lượt nâng kế.
   file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
   severity: high
   Đề xuất: new-contract
 
-- **Sổ cài bị phiên khác đè ngay sau `theo_goc` thì báo nhầm là «ra bản 3.10.0 … lùi bằng lệnh lui», và tài liệu bảo lùi cả hai máy**
+- **Sổ cài bị phiên khác đè ngay sau `theo_goc` thì báo nhầm là «ra bản 3.10.0 … lùi bằng lệnh lui», và tài liệu bảo lùi cả hai máy (r2 · tệp đã đổi)**
   Người dùng thấy gì: Khi một phiên khác ghi đè đúng lúc đang nâng, công cụ có thể bảo người vận hành lùi cả hai máy, trong khi chỉ cần chạy lại lệnh nâng.
   Căn cứ: Không mất hay lộ dữ liệu và chạy lại được, nhưng nên ghi rõ cho người vận hành để họ không lùi oan.
   file: `_acceptance/nang-kit-3-11-0/may/kit-may.py`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): E6 hứa «gốc kho có bản ghi: nâng xong mọi worktree ở 3.11.0» nhưng máy tạm chỉ có đúng một worktree**
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): E6 hứa «gốc kho có bản ghi: nâng xong mọi worktree ở 3.11.0» nhưng máy tạm chỉ có đúng một worktree (r2 · tệp đã đổi)**
   Người dùng thấy gì: Phép thử chỉ dựng một cây làm việc, nên nếu sau này công cụ chỉ nâng được một trong nhiều cây thì phép thử không báo. Người vận hành sẽ chỉ biết khi nâng trên máy thật.
   Căn cứ: Chưa gây lỗi cho người dùng, chỉ là lưới kiểm còn thưa, và bổ sung sau tốn ít công.
   file: `_acceptance/nang-kit-3-11-0/rang/do.mjs`
