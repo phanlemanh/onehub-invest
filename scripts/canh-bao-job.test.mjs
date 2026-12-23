@@ -282,6 +282,7 @@ test("VH5-AC-1 nối: launchctl lỗi hay lạ khuôn → WARN không đo đư�
 });
 
 // ================================================================= AC-3 ngưỡng từng job
+// Mỏ neo của mọi con số «bao nhiêu job» trong tệp này: gõ tay, không lấy từ mã. Thêm job thì sửa ba chỗ: BANG_JOB, bảng này, runbook.
 const BANG_VIET_TAY = [
   // [nhãn (nhãn mang tên nguồn: tám chữ đầu của băm), tên, ngưỡng, mã không tính]
   ["cloud-sync", "cloud-sync", 2, []],
@@ -302,10 +303,15 @@ const BANG_VIET_TAY = [
   ["sao-luu-ssd", "sao-luu-ssd", 1, []],
   ["sao-luu-ssd-kiem", "sao-luu-ssd-kiem", 1, []],
   ["sao-luu-ssd-kiem-db", "sao-luu-ssd-kiem-db", 1, []],
+  ["colima-tu-len", "colima-tu-len", 1, []],
+  ["so-luot-chay", "so-luot-chay", 2, []],
 ];
+const SO_JOB = BANG_VIET_TAY.length;
+/** Tên trong khoá và chữ issue: job đã bật + ba bước model. */
+const SO_TEN = SO_JOB + 3;
 
-test("VH5-AC-3 thuần: bảng 18 job so từng dòng với bảng viết tay", () => {
-  assert.equal(BANG_JOB.length, 18);
+test("VH5-AC-3 thuần: bảng job so từng dòng với bảng viết tay", () => {
+  assert.equal(BANG_JOB.length, SO_JOB);
   BANG_VIET_TAY.forEach(([nhan, ten, nguong, boQua], i) => {
     const j = BANG_JOB[i];
     assert.deepEqual([j.nhan ?? `băm ${j.bamNhan.slice(0, 8)}`, j.ten, j.nguong, [...j.boQua]], [nhan, ten, nguong, boQua], `dòng ${i + 1} (${ten})`);
@@ -334,7 +340,7 @@ function caNguong(xet1, j, soDo, { xanhSau = true, them = 0 } = {}) {
   return p;
 }
 
-test("VH5-AC-3 ngưỡng: mỗi job chuỗi ngưỡng−1 rồi xanh → 0 mở; chuỗi = ngưỡng → 1 mở, thêm 3 lượt đỏ vẫn 1 (36 ca)", () => {
+test("VH5-AC-3 ngưỡng: mỗi job chuỗi ngưỡng−1 rồi xanh → 0 mở; chuỗi = ngưỡng → 1 mở, thêm 3 lượt đỏ vẫn 1 (hai ca mỗi job)", () => {
   let soCa = 0;
   for (const j of bangThu()) {
     const k = `job-fail:${j.ten}`;
@@ -345,7 +351,7 @@ test("VH5-AC-3 ngưỡng: mỗi job chuỗi ngưỡng−1 rồi xanh → 0 mở;
     assert.ok(p.mo[0].tinHieu.includes("LAUNCHD"));
     soCa++;
   }
-  assert.equal(soCa, 36);
+  assert.equal(soCa, 2 * SO_JOB);
 });
 
 test("VH5-AC-3 mã không tính: thu-so-s06 mã 2, s16-thuoc-tinh mã 40 không đỏ, không hồi, ghi «trạng thái đã biết»", () => {
@@ -391,7 +397,7 @@ test("VH5-AC-3 hồi rồi đỏ lại → issue thứ hai", () => {
   assert.deepEqual([p.so("mo", "job-fail:s10-bang-hang"), p.so("dong", "job-fail:s10-bang-hang")], [2, 1]);
 });
 
-test("VH5-AC-3 chiều đỏ: >= thành > → 18 ca «bằng ngưỡng» đỏ", async () => {
+test("VH5-AC-3 chiều đỏ: >= thành > → mọi ca «bằng ngưỡng» đỏ", async () => {
   const url = banDotBien("scripts/lib/canh-bao/xet-job.mjs", "st.lien >= j.nguong ||", "st.lien > j.nguong ||");
   const { xetJob: xetDB } = await import(url("scripts/lib/canh-bao/xet-job.mjs"));
   let doCa = 0;
@@ -411,7 +417,7 @@ test("VH5-AC-3 chiều đỏ: >= thành > → 18 ca «bằng ngưỡng» đỏ",
     }
     if (mo !== 1) doCa++;
   }
-  assert.equal(doCa, 18, "đột biến phải làm đỏ cả 18 ca bằng ngưỡng");
+  assert.equal(doCa, SO_JOB, "đột biến phải làm đỏ mọi ca bằng ngưỡng");
 });
 
 // ================================================================= AC-4 danh sách có tên
@@ -420,11 +426,14 @@ test("VH5-AC-4 thuần: 23 nhãn chụp 21/12 — mỗi nhãn đúng một bản
   assert.equal(nhan23.length, 23);
   const bat = BANG_JOB.map((j) => j.bamNhan);
   const chua = CHUA_BAT.map((j) => j.bamNhan);
-  assert.equal(new Set([...bat, ...chua]).size, 23, "không nhãn nào ở hai bảng");
-  assert.deepEqual([...bat, ...chua].sort(), [...nhan23].sort(), "hợp hai bảng đúng bằng danh sách chụp");
+  assert.equal(new Set([...bat, ...chua]).size, bat.length + chua.length, "không nhãn nào ở hai bảng");
+  assert.deepEqual([...bat, ...chua].filter((b) => nhan23.includes(b)).sort(), [...nhan23].sort(), "đủ 23 nhãn chụp trong hai bảng");
+  // Nhãn cài sau bản chụp: đúng bằng các dòng của bảng viết tay mà bản chụp không có (dòng «băm …» đều thuộc bản chụp).
+  const themTay = BANG_VIET_TAY.filter(([nhan]) => !nhan.startsWith("băm ")).map(([nhan]) => bamNhan(TIEN_TO + nhan)).filter((b) => !nhan23.includes(b));
+  assert.deepEqual([...bat, ...chua].filter((b) => !nhan23.includes(b)).sort(), themTay.sort(), "nhãn ngoài bản chụp đúng bằng nhãn thêm tay");
   assert.equal(CHUA_BAT.length, 5);
   for (const j of CHUA_BAT) assert.ok(j.lyDo && j.lyDo.trim().length > 0, `${j.ten}: thiếu lý do`);
-  assert.equal(TEN_JOB.length, 21);
+  assert.equal(TEN_JOB.length, SO_TEN);
 });
 
 test("VH5-AC-4 năm nhãn chưa bật đỏ 20 lượt → 0 mở; cloud-sync cùng chuỗi → 1; nhãn lạ → một WARN, 0 gói", async () => {
@@ -1457,8 +1466,8 @@ test("VH5-AC-7 gọi lệnh: tĩnh — goi-lenh.mjs chỉ gọi launchctl (list,
 });
 
 // ================================================================= AC-8 nội dung issue
-/** 63 gói (21 tên × mo/nhac/dong) từ bộ soạn thật. */
-function goi63() {
+/** Mọi gói (mỗi tên × mo/nhac/dong) từ bộ soạn thật. */
+function moiGoi() {
   const ra = [];
   TEN_JOB.forEach((ten, i) => {
     for (const viec of ["mo", "nhac", "dong"]) {
@@ -1477,9 +1486,9 @@ function goi63() {
   return ra;
 }
 
-test("VH5-AC-8 63 gói khớp khuôn đóng, tên đúng bảng, đủ ba dòng số, soát tầng A rỗng, workflow nhận cả 63", () => {
-  const ds = goi63();
-  assert.equal(ds.length, 63);
+test("VH5-AC-8 mọi gói khớp khuôn đóng, tên đúng bảng, đủ ba dòng số, soát tầng A rỗng, workflow nhận hết", () => {
+  const ds = moiGoi();
+  assert.equal(ds.length, 3 * SO_TEN);
   for (const { ten, v, goi } of ds) {
     const p = goi.client_payload;
     const dong = [p.tieu_de, ...p.than.split("\n")];
@@ -1545,12 +1554,12 @@ test("VH5-AC-8 đối chứng dương: nhãn gốc của ba job S03, S06, S02 l�
   }
 });
 
-test("VH5-AC-8 runbook có mục Job hỏng với đủ 21 tên; chiều đỏ: dòng nhật ký thô trong thân lệch khuôn", () => {
+test("VH5-AC-8 runbook có mục Job hỏng với đủ mọi tên; chiều đỏ: dòng nhật ký thô trong thân lệch khuôn", () => {
   const rb = readFileSync(path.join(ROOT, RUNBOOK_JOB.split(" ")[0]), "utf8");
   const muc = rb.slice(rb.indexOf("## Job hỏng"));
   assert.ok(rb.includes("## Job hỏng"), "runbook thiếu mục «Job hỏng»");
   for (const t of TEN_JOB) assert.ok(muc.includes(`\`${t}\``), `runbook thiếu tên ${t}`);
-  const v = goi63()[0].v;
+  const v = moiGoi()[0].v;
   const n = soan(v);
   const lach = `${n.than}\nJOB FAIL [cloud-sync] bước trang-thai-chao mã 1`;
   assert.ok(lach.split("\n").some((l) => !KHUON_DONG.some((re) => re.test(l))), "dòng nhật ký thô phải lệch khuôn đóng");
@@ -1655,7 +1664,7 @@ test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, c
   const batCo = coDuLieu.filter((t) => BANG_JOB.some((j) => j.ten === t));
   assert.equal(batCo.length, 8, "13 đo trên 8 job đã bật có kết cục trích được");
   assert.deepEqual(coDuLieu.filter((t) => !batCo.includes(t)), ["nap-s05"], "ngoài 8 job ấy chỉ có S05, chưa bật, cho đối chứng");
-  assert.equal(khong.length, 10);
+  assert.equal(khong.length, SO_JOB - 8);
   console.log(`job có dữ liệu (${coDuLieu.length}, gồm nap-s05 chưa bật): ${coDuLieu.join(", ")}`);
   console.log(`job không có dữ liệu trong chuỗi (${khong.length}): ${khong.join(", ")}`);
 });

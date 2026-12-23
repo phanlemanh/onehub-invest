@@ -9,6 +9,8 @@ import { catLuot, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
 
 /** Bước model mở khoá khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ. */
 export const BUOC_MODEL_GIO = 20;
+/** Nhãn launchd của chính bộ đẩy — số lượt của nó cho biết phiên launchd đã dựng lại chưa (HT82). */
+const NHAN_BO_DAY = `${TIEN_TO}canh-bao-day`;
 export const khoaJob = (ten) => `job-fail:${ten}`;
 const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob)]);
 /** Khoá job-fail thuộc bảng VH5 (gồm khoá bước model). */
@@ -28,7 +30,9 @@ export function trangThaiJobRong(x) {
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
   const tu = typeof o.thuoc?.tu === "string" ? o.thuoc.tu : null;
   // `biet`: thước đã từng cho kết luận (đỏ hay hết) kể từ lúc có tệp trạng thái. Mất tệp thì về false.
-  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true } };
+  // `luotDay`: số lượt của bộ đẩy ở lượt launchd gần nhất; null khi trạng thái do mã trước HT82 viết.
+  const luotDay = Number.isInteger(o.luotDay) ? o.luotDay : null;
+  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, luotDay };
 }
 
 /** Đọc kết quả lệnh thước `check-freshness.mjs --chi-cloud-sync`: "do" | "het" | "khong-do" | "la". */
@@ -39,6 +43,24 @@ export function docThuoc(t) {
   if (t?.ma === 0 && co("Đồng bộ cloud: ổn")) return "het";
   if (t?.ma === 0 && co("Đồng bộ cloud: không đo được")) return "khong-do";
   return "la";
+}
+
+/**
+ * launchd đếm lại số lượt của mọi job từ 0 khi phiên người dùng dựng lại (máy khởi động lại, đăng xuất rồi đăng nhập). Job chạy một
+ * lượt mỗi phiên thì số lượt trước và sau đều là 1 nên `ketCuc` không thấy gì mới. Trong một phiên, số lượt của chính bộ đẩy tăng ở
+ * mỗi lượt; không tăng nghĩa là phiên mới → số lượt đã biết của mọi job về 0. Chuỗi đỏ và vạch nhật ký giữ nguyên.
+ * Người gõ tay thì launchd không ghi «running»: không so, không ghi mốc.
+ * @returns {boolean} true khi lượt này là lượt đầu nhận ra phiên mới.
+ */
+function nhanPhienMoi(tt, d) {
+  if (d?.dangChay) {
+    const soLuot = d.xong + 1; // docLaunchctl đã trừ lượt đang chạy
+    const phienMoi = tt.luotDay !== null && soLuot <= tt.luotDay;
+    tt.luotDay = soLuot;
+    if (phienMoi) for (const [ten, st] of Object.entries(tt.job)) tt.job[ten] = { ...st, xong: 0 };
+    return phienMoi;
+  }
+  return false;
 }
 
 /**
@@ -62,6 +84,7 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
 
   const ds = goiLenh.lietKe();
   const doc = new Map(); // ten → kết quả đọc launchctl (null = không đo được)
+  let phienMoi = false;
   if (ds === null) {
     warn.push("WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này");
     for (const j of bang) {
@@ -71,6 +94,11 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   } else {
     const theoBam = new Map(ds.map((n) => [bamNhan(n), n]));
     const biet = new Set([...bang, ...chuaBat].map((j) => j.bamNhan));
+    if (ds.includes(NHAN_BO_DAY)) {
+      const d = docLaunchctl(goiLenh.inJob(NHAN_BO_DAY));
+      if (!d) warn.push("WARN canh-bao: không đọc được số lượt của bộ đẩy — lượt này không nhận ra phiên launchd mới");
+      phienMoi = nhanPhienMoi(tt, d);
+    }
     for (const n of ds) if (!biet.has(bamNhan(n))) warn.push(`WARN canh-bao: nhãn launchd «${n}» không ở bảng bật hay chưa bật — chưa theo dõi`);
     for (const j of bang) {
       const nhan = theoBam.get(j.bamNhan);
@@ -89,8 +117,8 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
     if (!d) continue;
     const st = { lien: null, tu: null, ma: null, biDung: false, tinHieu: null, deadlock: false, ...tt.job[j.ten] };
     const kc = ketCuc(st.xong, d, j.boQua);
-    // Số lượt vừa xong kể từ vạch; không biết khi chưa có vạch hay số lượt tụt (khởi động lại máy).
-    const soXong = st.vach !== undefined && st.vach !== null && d.xong > st.xong ? d.xong - st.xong : undefined;
+    // Số lượt vừa xong kể từ vạch; không biết khi chưa có vạch, số lượt tụt, hay vừa sang phiên launchd mới.
+    const soXong = !phienMoi && st.vach !== undefined && st.vach !== null && d.xong > st.xong ? d.xong - st.xong : undefined;
     st.xong = d.xong;
     tomTat.push({ ten: j.ten, chu: d.xong > 0 ? (d.biDung ? "bị hệ thống dừng" : `mã ${d.ma}`) : "chưa chạy từ lúc khởi động" });
 
