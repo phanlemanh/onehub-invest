@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e8ea1ad01ba2c95b31324122f73f79dc1626fe47
+verified_commit: c82ef209588fa228b37568eae56777ff1e65586b
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -188,3 +188,7 @@ none — every multi-run eval is uniform
 
 Round 1: E1–E7 đạt, các lệnh suite đạt (cây 08228ab9f). Bảy phát hiện ngoài hợp đồng. Sau đó nhánh sửa tiếp: trả phần chiếu của 460 về như ở main cho ca BT22, vá ba chỗ hở của phép đo, ghi rõ hai thước khác mốc (sổ quyết định d-20261223T043329Z-12 đến -14).
 Round 2: E1–E7 đạt, các lệnh suite đạt (cây e8ea1ad01). Năm phát hiện ngoài hợp đồng chuyển người quyết.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main c0f8ac261 sau chữ ký
+run_id: repin-20261223T140812Z-91923
+sha: c82ef209588fa228b37568eae56777ff1e65586b · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · giữ theo phần đổi từ e8ea1ad (paths không giao phần đổi, không chạy lại): E1←minted-thuoc-tt1-theo-chu-giu-cho-E1-r2, E2←minted-thuoc-tt1-theo-chu-giu-cho-E2-r2, E3←minted-thuoc-tt1-theo-chu-giu-cho-E3-r2, E5←minted-thuoc-tt1-theo-chu-giu-cho-E5-r2, E7←minted-thuoc-tt1-theo-chu-giu-cho-E7-r2 · chạy lại theo phần đổi: E4 (vùng bị chạm: scripts/suite-neu-doi.mjs), E6 (vùng bị chạm: scripts/canh-bao-bang-job.test.mjs)
