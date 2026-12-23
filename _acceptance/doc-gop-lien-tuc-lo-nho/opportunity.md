@@ -145,21 +145,22 @@ mở lại là vòng phút tới API, không phải Invest.
 Số mới ở `discovery/do-nen-2312.txt` và design §1. Ngưỡng SỐNG và CHẾT đề xuất ngày 03/12 giữ nguyên
 (phán trên bài vào 07–22h). Trần tiền tách hai lớp: bước đọc ban ngày 10 USD, mọi việc cộng lại 20 USD (HT87).
 
-## Kết quả đo điều kiện mở lại (23/12, chiều): KHÔNG sớm hơn, giữ «xếp lại»
+## Kết quả đo điều kiện mở lại (23/12, bản sửa buổi tối)
 
-Lệnh `discovery/do-hien-2312.mjs`, số ở `do-hien-2312.txt`. Bản chép DB máy thu tới 23/12 06:44Z, tin S03 còn sống, vào máy 16–22/12.
+Bản đầu (chiều 23/12) chỉ đếm tin có m² (669) và kết luận «nhãn không làm tin nào hiện sớm hơn». Kết luận ấy **đã rút**: cổng còn hiện 482 tin chỉ có
+dải diện tích. Lệnh `discovery/do-hien-2312.mjs`, số ở `do-hien-2312.txt`; bản chép DB máy thu tới 23/12 06:44Z, tin S03 còn sống, vào máy 16–22/12.
 
-| Nhóm tin | Số tin 7 ngày | Nhãn có làm tin hiện sớm hơn trên cổng và API không |
+| Nhóm tin | Số tin 7 ngày | Vai của nhãn đọc gộp |
 |---|---|---|
-| Tin chữ đủ điều kiện hiện | 669 | Không. 652 tin đủ điều kiện trước khi có nhãn, sớm hơn 733 phút (p50); 643 tin đã lên cloud trước nhãn; 15 tin chưa có nhãn; 2 tin sau nhãn nhưng không nhờ nhãn |
-| Tin chỉ có ảnh | 520 | Không. Luật giữ chúng ở máy thu, và 0 tin đủ trường để hiện. Trên máy thu chúng chờ 1.114 phút (p50) mới thành tin |
-| Dự án, toà, phân khu | tối đa 68 lượt ô trên 669 tin (21 · 21 · 26) | Tin không hiện sớm hơn; riêng các ô này chỉ có nhờ nhãn và tới muộn 975–1.260 phút (p50) sau khi tin hiện |
+| Tin chữ có m² | 669 | Không làm tin hiện sớm hơn: 652 đủ điều kiện trước nhãn, 15 chưa có nhãn, 2 sau nhãn mà không nhờ nhãn |
+| Chỉ có dải, toà hay phân khu từ luật không cần nhãn | 406 (một tin có cả hai nguồn) | Không cần nhãn |
+| Chỉ có dải, toà hay phân khu chỉ nhờ nhãn | 76 (khoảng 11 tin mỗi ngày) | **Cần nhãn**: không có nhãn thì không có dải, tin không hiện |
+| Tin chỉ có ảnh | 520 | Luật giữ ở máy thu, 0 tin lên cổng |
 
-Trễ thật «vào máy → hiện được»: p50 39′, p90 68′ (bài vào 07–22h: 38′ và 59′). Lên cloud chiếm nhiều nhất: p50 26′, p90 43′; nạp và dựng tin
-p50 11′, p90 18′. Đọc trước khi dựng tin như thiết kế TT2 làm p50 thành 42′, tức chậm hơn.
+Trễ vào máy → hiện được, cả 1.151 tin: p50 50′, p90 4.702′. Có m²: 39′ và 68′. Chỉ có dải: 1.771′ và 6.974′, nhưng 329/482 tin nhận dải trong cùng
+khung 16h; phân vị theo ngày chỉ tới một đợt ghi quanh 16h ngày 21/12, chưa rõ nguyên nhân. Riêng tin vào 22/12 (sau đợt ấy): p50 50′, p90 121′, và ít nhất
+90% tin đủ trường trong 4 phút sau khi thành tin.
 
-Vì vậy thẻ Cổng Phạm vi trình lúc chiều 23/12 được rút, `decision` giữ `park`. Thiết kế, hợp đồng nháp và phép đo giữ lại để dùng khi nhãn thật sự quyết
-việc tin hiện (vd tin chỉ có ảnh được phép lên cổng).
+Đối chiếu với thước vòng phút (BT22) trên cùng 1.151 tin: tới lúc đã làm giàu p50 1.038′; tới lúc hiện p50 50′. Hai thước đo hai điểm kết thúc khác nhau.
 
-Giới hạn: chỉ đếm tin còn sống tới 23/12; giờ lên cloud là lượt đồng bộ đầu tiên bắt đầu sau khi tin đủ điều kiện; giá và diện tích không có dấu giờ riêng
-nên coi là có từ lúc tin thành.
+`decision` giữ `park`. Còn thiếu: tách nhóm chỉ có dải trong nhịp thường (từ 21/12 17h) bằng `discovery/do-dai-2312.mjs`, chưa chạy.

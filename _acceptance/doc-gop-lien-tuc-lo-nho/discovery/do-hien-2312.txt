@@ -1,43 +1,68 @@
-tin S03 đang sống, vào máy 16–22/12: 2503 · chỉ có ảnh 520 · đủ điều kiện hiện 669
+tin S03 đang sống, vào máy 16–22/12: 2503 · chỉ có ảnh 520 · đủ điều kiện hiện 1151 (có m² 669, chỉ có dải 482)
 
 [1a] TIN CHỮ đủ điều kiện hiện: giờ đủ điều kiện so với giờ có nhãn
-tổng 669 · chưa có nhãn 15 · đủ điều kiện TRƯỚC nhãn 652 · sau nhãn 2
-trước nhãn bao lâu (phút): p50 733 · p90 2123
-đã LÊN CLOUD trước khi có nhãn: 643
-trong 2 tin sau nhãn, phường đến từ dự án mà dự án đến từ nhãn: 0 · thành tin sau nhãn: 0
-luật đưa phường của các tin sau nhãn: {"dia-chi-the-nhom":2}
+tổng 1151 · chưa có nhãn 18 · đủ điều kiện TRƯỚC nhãn 818 · sau nhãn 315
+trước nhãn bao lâu (phút): p50 623 · p90 2041
+đã LÊN CLOUD trước khi có nhãn: 803
+trong 315 tin sau nhãn, phường đến từ dự án mà dự án đến từ nhãn: 0 · thành tin sau nhãn: 0
+luật đưa phường của các tin sau nhãn: {"dia-chi-the-nhom":315}
 trễ thêm vì chờ nhãn ở 0 tin ấy (thành tin → đủ điều kiện, phút): p50 - · p90 -
+
+[1a'] TÁCH tin có m² và tin CHỈ CÓ DẢI diện tích
+có m²: 669 · chưa có nhãn 15 · đủ điều kiện trước nhãn 652 · sau nhãn 2 (sau nhãn bao lâu, phút: p50 603 · p90 734)
+chỉ có dải: 482 · chưa có nhãn 3 · đủ điều kiện trước nhãn 166 · sau nhãn 313 (sau nhãn bao lâu, phút: p50 3798 · p90 5285)
+chỉ có dải · thành tin → có dải (phút): p50 1713 · p90 6917
+chỉ có dải · giờ VN có dải: {"0h":12,"7h":37,"8h":2,"9h":5,"10h":6,"11h":8,"12h":2,"13h":8,"14h":10,"15h":5,"16h":329,"17h":18,"18h":15,"19h":13,"20h":4,"21h":7,"22h":1}
+chỉ có dải · toà hay phân khu đến từ: {"chỉ từ luật khác":405,"cả hai":1,"chỉ từ nhãn":76}
+luật của các phát biểu ấy (đếm tin): {"universal_property_id:ghep-toa-cot":311,"subzone_node_id:ghep-toa-cot":94,"subzone_node_id:ghep-toa-chu-model":67,"universal_property_id:ghep-toa-chu-model":10,"subzone_node_id:dia-chi-the-nhom":6}
+  chỉ từ luật khác: thành tin → có dải p50 1681 · p90 7008 · nhãn → có dải p50 993 · p90 5234
+  cả hai: thành tin → có dải p50 4412 · p90 4412 · nhãn → có dải p50 3853 · p90 3853
+  chỉ từ nhãn: thành tin → có dải p50 2612 · p90 6634 · nhãn → có dải p50 992 · p90 5275
 
 [1b] TIN CHỈ CÓ ẢNH
 tổng 520 · mỗi ngày 74 · đủ trường để hiện 0 · lên cloud, cổng, API: 0 (luật giữ ở máy thu)
 vào máy → thành tin ở máy thu (phút): p50 1114 · p90 2317 · nhãn → thành tin: p50 354 · p90 404
 
 [1c] DỰ ÁN, TOÀ, PHÂN KHU trên tin chữ: lần đầu có là nhờ nhãn hay nhờ luật khác
-tin chữ · project_node_id: có 1843/1983 · chỉ nhờ nhãn 33 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1230 · p90 2490
-tin chữ · universal_property_id: có 723/1983 · chỉ nhờ nhãn 36 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1246 · p90 2386
-tin chữ · subzone_node_id: có 392/1983 · chỉ nhờ nhãn 104 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1157 · p90 2670
-tin chữ đủ điều kiện hiện · project_node_id: có 665/669 · chỉ nhờ nhãn 21 · các tin ấy hiện rồi mới có ô này sau (phút): p50 975 · p90 1275
-tin chữ đủ điều kiện hiện · universal_property_id: có 360/669 · chỉ nhờ nhãn 21 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1260 · p90 2386
-tin chữ đủ điều kiện hiện · subzone_node_id: có 123/669 · chỉ nhờ nhãn 26 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1216 · p90 2430
+tin chữ · project_node_id: có 1843/1983 · chỉ nhờ nhãn 33 · các tin ấy hiện rồi mới có ô này sau (phút): p50 1245 · p90 2265
+tin chữ · universal_property_id: có 723/1983 · chỉ nhờ nhãn 36 · các tin ấy hiện rồi mới có ô này sau (phút): p50 917 · p90 1396
+tin chữ · subzone_node_id: có 392/1983 · chỉ nhờ nhãn 104 · các tin ấy hiện rồi mới có ô này sau (phút): p50 -1 · p90 1306
+tin chữ đủ điều kiện hiện · project_node_id: có 1147/1151 · chỉ nhờ nhãn 21 · các tin ấy hiện rồi mới có ô này sau (phút): p50 975 · p90 1275
+tin chữ đủ điều kiện hiện · universal_property_id: có 681/1151 · chỉ nhờ nhãn 31 · các tin ấy hiện rồi mới có ô này sau (phút): p50 917 · p90 1396
+tin chữ đủ điều kiện hiện · subzone_node_id: có 287/1151 · chỉ nhờ nhãn 93 · các tin ấy hiện rồi mới có ô này sau (phút): p50 -1 · p90 1306
 
 [2] TRỄ THẬT vào máy → hiện được trên cổng và API, tin chữ đủ điều kiện (phút)
-2026-12-16 n 104 | đầu cuối p50 33 · p90 47 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 25 · p90 31
-2026-12-17 n 127 | đầu cuối p50 38 · p90 167 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 11 · p90 60 | bổ sung trường p50 0 · p90 0 | lên cloud p50 25 · p90 94
-2026-12-18 n 102 | đầu cuối p50 37 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 28 · p90 37
-2026-12-19 n 95 | đầu cuối p50 36 · p90 56 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 18 | bổ sung trường p50 0 · p90 0 | lên cloud p50 21 · p90 35
-2026-12-20 n 57 | đầu cuối p50 36 · p90 55 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 8 · p90 16 | bổ sung trường p50 0 · p90 0 | lên cloud p50 23 · p90 42
-2026-12-21 n 84 | đầu cuối p50 48 · p90 62 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 19 | bổ sung trường p50 0 · p90 0 | lên cloud p50 31 · p90 43
-2026-12-22 n 100 | đầu cuối p50 48 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 23 | bổ sung trường p50 0 · p90 0 | lên cloud p50 33 · p90 44
-7 ngày n 669 | đầu cuối p50 39 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 18 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 43
-vào 07–22h n 636 | đầu cuối p50 38 · p90 59 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 42
-vào 22–07h n 33 | đầu cuối p50 122 · p90 242 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 92 · p90 215 | bổ sung trường p50 0 · p90 0 | lên cloud p50 29 · p90 94
-trung bình cộng được: gom 0.5 + nạp, dựng tin 16.8 + bổ sung trường 5.6 + lên cloud 29.0 = 51.9
+2026-12-16 n 168 | đầu cuối p50 41 · p90 7466 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 17 | bổ sung trường p50 0 · p90 7413 | lên cloud p50 28 · p90 44
+2026-12-17 n 167 | đầu cuối p50 43 · p90 5814 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 11 · p90 49 | bổ sung trường p50 0 · p90 5763 | lên cloud p50 26 · p90 94
+2026-12-18 n 192 | đầu cuối p50 68 · p90 4724 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 12 · p90 17 | bổ sung trường p50 0 · p90 4667 | lên cloud p50 37 · p90 44
+2026-12-19 n 157 | đầu cuối p50 49 · p90 3322 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 10 · p90 18 | bổ sung trường p50 0 · p90 3273 | lên cloud p50 32 · p90 44
+2026-12-20 n 109 | đầu cuối p50 57 · p90 1735 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 10 · p90 17 | bổ sung trường p50 0 · p90 1681 | lên cloud p50 42 · p90 44
+2026-12-21 n 151 | đầu cuối p50 55 · p90 491 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 18 | bổ sung trường p50 0 · p90 431 | lên cloud p50 37 · p90 44
+2026-12-22 n 207 | đầu cuối p50 50 · p90 121 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 13 · p90 29 | bổ sung trường p50 2 · p90 4 | lên cloud p50 32 · p90 44
+7 ngày n 1151 | đầu cuối p50 50 · p90 4702 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 18 | bổ sung trường p50 0 · p90 4652 | lên cloud p50 32 · p90 44
+  có m² n 669 | đầu cuối p50 39 · p90 68 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 18 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 43
+  chỉ có dải n 482 | đầu cuối p50 1771 · p90 6974 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 11 · p90 18 | bổ sung trường p50 1713 · p90 6917 | lên cloud p50 44 · p90 44
+vào 07–22h n 1082 | đầu cuối p50 48 · p90 4698 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 17 | bổ sung trường p50 0 · p90 4637 | lên cloud p50 32 · p90 44
+vào 22–07h n 69 | đầu cuối p50 145 · p90 5466 | gom, đóng gói p50 0 · p90 1 | nạp + dựng tin p50 88 · p90 215 | bổ sung trường p50 2 · p90 5328 | lên cloud p50 35 · p90 48
+trung bình cộng được: gom 0.5 + nạp, dựng tin 17.4 + bổ sung trường 1115.3 + lên cloud 33.3 = 1166.5
 07–22h, đủ trường ngay khi thành tin n 615 | đầu cuối p50 37 · p90 56 | gom, đóng gói p50 1 · p90 1 | nạp + dựng tin p50 11 · p90 17 | bổ sung trường p50 0 · p90 0 | lên cloud p50 26 · p90 42
 lượt đồng bộ cloud: dài p50 10 · p90 14 · cách nhau p50 30 · p90 34
-tin thiếu phát biểu: loại hình 0, phường 1 trên 669
+tin thiếu phát biểu: loại hình 0, phường 1 trên 1151
 
 [3] MÔ PHỎNG đổi chặng lên cloud trên cùng các tin (giờ đủ điều kiện giữ nguyên số thật)
-tăng dần, hẹn 15′, 130 s: lên cloud p50 14 · p90 14 · đầu cuối p50 26 · p90 33 · riêng 07–22h p50 26 · p90 32
-tăng dần, hẹn 15′, 260 s: lên cloud p50 16 · p90 16 · đầu cuối p50 28 · p90 35 · riêng 07–22h p50 28 · p90 34
-tăng dần, hẹn 2′, 130 s: lên cloud p50 4 · p90 6 · đầu cuối p50 17 · p90 26 · riêng 07–22h p50 16 · p90 23
-TT2 đọc trước khi dựng tin (+92 s mọi tin, nhịp cloud như nay): đầu cuối p50 42 · p90 68
+tăng dần, hẹn 15′, 130 s: lên cloud p50 13 · p90 14 · đầu cuối p50 30 · p90 4669 · riêng tin có m² p50 26 · p90 33 · riêng 07–22h p50 29 · p90 4665
+tăng dần, hẹn 15′, 260 s: lên cloud p50 15 · p90 16 · đầu cuối p50 32 · p90 4671 · riêng tin có m² p50 28 · p90 35 · riêng 07–22h p50 31 · p90 4667
+tăng dần, hẹn 2′, 130 s: lên cloud p50 4 · p90 5 · đầu cuối p50 21 · p90 4661 · riêng tin có m² p50 17 · p90 26 · riêng 07–22h p50 20 · p90 4657
+TT2 đọc trước khi dựng tin (+92 s mọi tin, nhịp cloud như nay): đầu cuối p50 52 · p90 4702
+
+[4] ĐỐI CHIẾU với thước vòng phút BT22 (461) trên CÙNG tuần: mốc cuối là lúc tin đã làm giàu, không phải lúc tin hiện
+2026-12-16 n 290 | định nghĩa BT22, tới lúc đã làm giàu: p50 2456 · p90 2776 | trong đó chờ model: p50 2415 · p90 2744 | tới lúc dòng tin có trên cloud: p50 35 · p90 49
+2026-12-17 n 269 | định nghĩa BT22, tới lúc đã làm giàu: p50 964 · p90 1315 | trong đó chờ model: p50 930 · p90 1275 | tới lúc dòng tin có trên cloud: p50 36 · p90 152
+2026-12-18 n 321 | định nghĩa BT22, tới lúc đã làm giàu: p50 1088 · p90 1346 | trong đó chờ model: p50 1050 · p90 1304 | tới lúc dòng tin có trên cloud: p50 37 · p90 56
+2026-12-19 n 277 | định nghĩa BT22, tới lúc đã làm giàu: p50 1072 · p90 1379 | trong đó chờ model: p50 1035 · p90 1335 | tới lúc dòng tin có trên cloud: p50 35 · p90 52
+2026-12-20 n 186 | định nghĩa BT22, tới lúc đã làm giàu: p50 883 · p90 1303 | trong đó chờ model: p50 845 · p90 1276 | tới lúc dòng tin có trên cloud: p50 39 · p90 63
+2026-12-21 n 283 | định nghĩa BT22, tới lúc đã làm giàu: p50 961 · p90 1368 | trong đó chờ model: p50 917 · p90 1322 | tới lúc dòng tin có trên cloud: p50 45 · p90 59
+2026-12-22 n 357 | định nghĩa BT22, tới lúc đã làm giàu: p50 936 · p90 1314 | trong đó chờ model: p50 901 · p90 1275 | tới lúc dòng tin có trên cloud: p50 48 · p90 70
+7 ngày, mẫu BT22 (mọi tin chữ) n 1983 | định nghĩa BT22, tới lúc đã làm giàu: p50 1057 · p90 2429 | trong đó chờ model: p50 1020 · p90 2400 | tới lúc dòng tin có trên cloud: p50 39 · p90 63
+7 ngày, chỉ tin đủ điều kiện hiện n 1151 | định nghĩa BT22, tới lúc đã làm giàu: p50 1038 · p90 2456 | trong đó chờ model: p50 1005 · p90 2415 | tới lúc dòng tin có trên cloud: p50 39 · p90 63
+cùng các tin ấy, tới lúc HIỆN được trên cổng: p50 50 · p90 4702
