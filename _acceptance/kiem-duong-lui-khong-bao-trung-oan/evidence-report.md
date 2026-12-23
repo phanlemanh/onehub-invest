@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 73f4029ef25700113eef0c6524222c5d76c891fe
+verified_commit: 4fdd121687248f240a829da248af1d06ecee567f
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -166,3 +166,7 @@ none — không eval nào chạy nhiều lần.
 ## Iterations
 
 Round 1: mọi eval máy đạt; còn findings của lượt soát (một mục trong hợp đồng về AC-6, các mục ngoài hợp đồng) chờ người quyết ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 8faba5ded, thêm lý do E7 cho test DA77 chạy trên DB trống; chạy trên M5
+run_id: repin-20261223T173257Z-45444
+sha: 4fdd121687248f240a829da248af1d06ecee567f · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs)
