@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ab9d719c7d4b5aed639ddd40d100ba3bbd94f74f
+verified_commit: 20c6161fcfad31a98697659668d7fcc0f0feea27
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -213,3 +213,7 @@ none — không eval nào chạy nhiều lần cho kết quả lẫn.
 
 Round 1: E1–E11 đạt, các lệnh suite đạt; không eval nào hỏng.
 
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 8faba5ded có HT86; BT6 sửa bộ nạp, view và bộ thử mà BT5 đã đo
+run_id: repin-20261223T162504Z-34311
+sha: 20c6161fcfad31a98697659668d7fcc0f0feea27 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · giữ theo phần đổi từ ab9d719 (paths không giao phần đổi, không chạy lại): E1←minted-so-luot-chay-moi-job-E1-r1, E2←minted-so-luot-chay-moi-job-E2-r1, E3←minted-so-luot-chay-moi-job-E3-r1, E4←minted-so-luot-chay-moi-job-E4-r1, E5←minted-so-luot-chay-moi-job-E5-r1, E6←minted-so-luot-chay-moi-job-E6-r1, E7←minted-so-luot-chay-moi-job-E7-r1, E8←minted-so-luot-chay-moi-job-E8-r1, E9←minted-so-luot-chay-moi-job-E9-r1, E10←minted-so-luot-chay-moi-job-E10-r1, E11←minted-so-luot-chay-moi-job-E11-r1
