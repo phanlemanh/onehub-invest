@@ -5,7 +5,7 @@ slug: so-luot-chay-moi-job
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 182 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-23-so-luot-chay-moi-job-design.md
 approved_by: Mạnh
 approved_at: 2026-12-23
@@ -102,3 +102,11 @@ trước 22/12 không ghi giờ. Thước sáu số không nối DB nên không 
 - Giới hạn đã biết: bước mới đứng ĐẦU chuỗi mà chưa khai thì bị gắn vào lượt liền trước (luật của BT5); bộ nạp báo «bước lạ», mã 3, ở lượt thấy lần đầu. Tác vụ con mới lồng
   giữa lượt của tác vụ cha mà chưa khai thì không được báo; ca SLM-AC-7 bắt được khi tệp bọc ở trong kho đổi.
 - Phép dò tên nguồn của AC-7 lấy tên từ migration đã commit nên chỉ dò được S01–S06.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - AC-2 (trong hợp đồng): Khi một lịch đổi tên tác vụ, lệnh so sổ với nhật ký vẫn báo 100% dù các lượt mang tên mới chưa vào sổ; lượt nạp định kỳ thì có báo lỗi và gọi tên lịch ấy.
+  - Ngoài-1: Sau này nếu có người sửa phần nạp sổ, vài phép kiểm có thể không tự chạy lại mà vẫn giữ kết quả đạt cũ.
+  - Ngoài-2: Khối lệnh kiểm sau khi áp có thể trông như thành công dù sổ thiếu dòng; người áp phải chạy riêng từng lệnh và đọc kết quả.
+  - Ngoài-3: Phép nghiệm thu hồ sơ áp báo đạt cả khi bước so sổ sau khi áp thất bại.
+  - Ngoài-4: Chưa có bằng chứng chắc rằng bước chạy thử thấy dòng hỏng thì việc nạp thật bị chặn; phép kiểm có thể đạt vì một lỗi khác.
+  - Ngoài-5: Khai sai tên một lịch thì phép kiểm tự động không phát hiện; chạy lệnh đo độ phủ trên máy thu mới thấy.
+  - Ngoài-7: Trạng thái của lượt đang chạy dở có thể hiện sai mà phép kiểm không bắt được; trạng thái cuối vẫn được kiểm.
