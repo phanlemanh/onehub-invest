@@ -1,5 +1,5 @@
 {
- "feature_plain": "Căn đã rời bảng hàng không mất số ở lượt ghi sau, và trang Danh bạ báo đúng 2.083 mã S16 chưa có căn, thay vì 474.",
+ "feature_plain": "Căn đã rời bảng hàng không mất số ở lượt ghi sau, và trang Danh bạ báo đúng 2.083 mã S16 chưa có căn, thay vì 474. Hàng này viết mã sau khi DA81 ghi thuộc tính S16 còn thiếu vào nhánh chính, nên anh duyệt DA81 trước.",
  "will_do": [
   {
    "id": "AC-1",
@@ -19,7 +19,7 @@
   },
   {
    "id": "AC-8",
-   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần, cách lùi đã thử trên bản chép. Lượt đầu thêm khoảng 67 ô (đang đo lại theo mã đã chuẩn hoá), không mất ô nào, cloud không đổi. Lệnh ghi chỉ chạy sau khi anh ký Cổng Bằng chứng."
+   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần, cách lùi đã thử trên bản chép. Lượt đầu thêm 67 ô của 42 căn, không mất ô nào, cloud không đổi. Lệnh ghi chỉ chạy sau khi anh ký Cổng Bằng chứng."
   }
  ],
  "wont_do": [

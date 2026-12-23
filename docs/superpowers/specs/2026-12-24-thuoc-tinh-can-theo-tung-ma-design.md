@@ -63,7 +63,7 @@ Số ô đếm bằng cách so `v_unit_thuoc_tinh` của các căn bị chạm t
 - Căn mang hai mã S16 thì theo mã có giờ thu mới hơn; không thì hai mã rút của nhau ở mỗi lượt.
 - Bước giữ ô loại nhà của DA81 nay gặp cả 84.822 căn đã ghi từ tháng 11, trong đó 3.845 shophouse đang mang «mặt bằng». Đầu ra phải tách hai nhóm: «giữ trống» (chưa có loại nhà) và «giữ giá trị
   cũ» (đã có từ lần thu trước). Chỉ nhóm đầu là việc còn phải làm. Gộp một số thì 519 nhảy lên hơn 4.000 mà không căn nào đổi.
-- Số đo 23/12 trên bản chép: đọc theo từng mã, 0 ô lệch với số đang sống; mọi ô thiếu đều thuộc 3.046 căn của DA81. Sau DA81, chạy lại lệnh hôm nay thêm 0, rút 0. Phần S16 của hàng này là để
+- Số đo 24/12 qua khe M5: đọc theo từng mã, 0 ô lệch với số đang sống; mọi ô thiếu đều thuộc 3.046 căn của DA81. Sau DA81, chạy lại lệnh hôm nay thêm 0, rút 0. Phần S16 của hàng này là để
   lần thu sau không bỏ sót.
 
 ## 6. Ô «Chưa vào danh bạ»

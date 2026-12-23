@@ -44,8 +44,8 @@ bù của DA77 chạy lại sẽ rút số của căn đã rời bảng hàng S0
   không ghi gì, thoát 3. Ô được xác nhận lại cùng giá trị in riêng, không tính.
 - AC-7: Given dự án S10 đã nối có căn thấp tầng nhãn Shophouse hay TMDV, When `--ghi`, Then ô loại nhà ấy không được ghi, được đếm «giữ, chờ DA12» và vẫn tính vào nhóm so; các ô khác của căn vẫn ghi;
   căn hộ, nhà thấp tầng nhãn khác không bị giữ.
-- AC-8: Given bản chép đã qua lượt ghi của DA77 và DA81, When chạy lệnh bù bản mới, Then số ô mới bằng câu đếm SQL độc lập trên cùng bản chép (mốc 24/12: 67 ô), không dòng nào rút với `khong-con-can-cu`;
-  lượt hai 0 ô mới, 0 ô đổi, 0 ô mất; bản chiếu lên cloud trùng từng dòng trước và sau; nhóm lệch của phần soát diện tích danh mục tăng không quá 30; `ap.md` có đủ lệnh áp, số chạy thử, sao lưu
+- AC-8: Given bản chép đã qua lượt ghi của DA77 và DA81, When chạy lệnh bù bản mới, Then số ô mới bằng câu đếm SQL độc lập trên cùng bản chép (mốc 24/12: 67 ô của 42 căn), không dòng nào rút với `khong-con-can-cu`;
+  lượt hai 0 ô mới, 0 ô đổi, 0 ô mất; bản chiếu lên cloud trùng từng dòng trước và sau; nhóm lệch của phần soát diện tích danh mục tăng không quá 30 (hôm nay 32); `ap.md` có đủ lệnh áp, số chạy thử, sao lưu
   trước, cách lùi đã thử, lệnh kiểm sau và điều kiện chạy lại.
 
 ## Coverage

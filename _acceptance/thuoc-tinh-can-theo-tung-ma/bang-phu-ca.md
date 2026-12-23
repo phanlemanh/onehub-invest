@@ -3,8 +3,8 @@
 Đo 05:10–05:12 giờ VN 24/12 qua khe chấm M5, giao dịch chỉ đọc trên bản chép DB máy thu ngày 20–21/12, bản này chưa có lượt ghi của DA77 và DA81. Bài đo `probes/do-truoc.mjs`, đầu ra
 `probes/do-truoc-2412.txt`. Không fixture viết tay. Không ghi mã căn.
 
-Ba con số còn lấy từ lượt đo 23/12 bằng khoá quản trị M5, ngoài phạm vi khoá: 5.369 trên 101.167 mã S16, «0 ô S16 lệch khi đọc theo từng mã», và các mốc của DA81 (3.046 căn, 2.258 ô, 3.845 căn).
-E8 đếm lại cả ba trước khi ghi bất cứ gì.
+Đo bổ sung 06:12 cùng ngày, cũng qua khe M5: `probes/do-bo-sung.mjs`, đầu ra `probes/do-bo-sung-2412.txt`. Lượt này đếm lại các số S16 từng lấy ngày 23/12 bằng khoá quản trị M5; mọi số khớp. Còn hai mốc của
+hồ sơ DA81 chưa đếm lại ở đây: 2.258 ô để trống và 3.845 căn shophouse; E8 đếm trước khi ghi bất cứ gì.
 
 ## 1. Ô «Chưa vào danh bạ» × dự án
 
@@ -31,6 +31,8 @@ nên mã mà nguồn chưa trả thuộc tính (Smart City còn 19.574) không n
 | Rời, không có ở lần thu mới nhất | 785 | mất số ở lượt ghi sau | giữ số, đếm theo ngày thấy lần cuối |
 | Rời rồi quay lại | 306 | số mất rồi có lại | số giữ suốt |
 | Dự án tụt quá nửa số mã rồi không hồi | 1 dự án | mất số của hơn nửa số căn | giữ số |
+
+Trong 4.165 mã không mã nào bị viết hai kiểu, không mã nào đổi mã dự án ở nguồn. Chọn lần thu theo mã đã chuẩn hoá hay theo mã thô ra cùng 790 ô. Vẫn dùng mã đã chuẩn hoá, vì phần gộp phía sau dùng khoá ấy.
 
 Tính mọi dự án S08 đã nối danh bạ thì 20.414 mã từng thấy, 16.819 còn, 3.595 đã rời.
 
@@ -64,14 +66,14 @@ Nguồn sửa số là có thật nhưng hiếm; nguồn bỏ trống chưa xả
 
 - Theo từng mã, căn rời bảng hàng không còn làm mất ô nào. Lần mất duy nhất (243) là hướng ở Ocean Park 2 tụt dưới 90%: 79 trên 88.
 - Lượt đầu sau lượt ghi của DA77: thêm 67 ô, rút 0, đổi 0. Theo trường: Grand Park phòng ngủ 17, Ocean Park 2 sàn 25, đất 25.
-- 67 trong 790 ô là của căn đã rời bảng hàng, thấy lần cuối từ 24/10 tới 12/12.
+- 67 trong 790 ô là của 42 căn đã rời bảng hàng, thấy lần cuối từ 24/10 tới 12/12.
 - Nhóm gần ngưỡng nhất: hướng Ocean Park 2, 83 trên 93, giữ 292 ô chưa ghi.
 
 ## 5. S16 và S10
 
 | Nguồn | Hôm nay | Sau hàng này |
 |---|---|---|
-| S16 | lệnh ghi chỉ thấy lần thu 27/11, 5.369 trên 101.167 mã; phần tính «ô S16 đã có số» của lệnh bù đã đọc theo từng mã từ DA77 | lệnh ghi thấy đủ; thêm 0, rút 0 sau DA81; phòng cho lần thu sau |
+| S16 | bốn lần thu: 27/11 5.369 mã, 24/11 511, 18/11 95.798, một lần không giờ 5.369 (không mã nào chỉ có ở lần này); lệnh ghi chỉ thấy lần 27/11 trên tổng 101.167 mã; phần tính «ô S16 đã có số» của lệnh bù đã đọc theo từng mã từ DA77 | lệnh ghi thấy đủ; so với số đang sống: 424.046 ô trùng, 0 ô đổi, 0 ô mất, 14.569 ô mới đều thuộc 3.046 căn của DA81; sau DA81 còn 0; phòng cho lần thu sau. Không căn nào mang hai mã |
 | S10 | 0 dự án nối, 0 ô | 0 ô; luật có sẵn cho lúc DA79 nối |
 
 Ô loại nhà mà DA81 để trống: S16 vẫn có số ở bảng nạp nên lệnh bù coi là «S16 đã có», không lấp từ S08 hay S10.
@@ -83,6 +85,6 @@ Nguồn sửa số là có thật nhưng hiếm; nguồn bỏ trống chưa xả
 | Ô phủ và lưới của trang dự án Danh bạ | ô «Chưa vào danh bạ» đổi; 67 ô trống của lưới có số |
 | Bản chiếu `v_chieu_units`, `v_toa_l4` lên cloud | không: migration 181 chặn số bù |
 | `v_s16_gia_cdt` | không: đã đọc theo từng mã, chỉ S16 |
-| Soát diện tích danh mục (`dien-tich-suy-ra`) | có thể: đọc `v_unit_thuoc_tinh` gồm cả số bù, nên căn được bù phòng ngủ vào trung vị theo toà và số phòng; E8 đếm nhóm lệch trước, sau, tăng không quá 30 như DA81 |
+| Soát diện tích danh mục (`dien-tich-suy-ra`) | có thể: đọc `v_unit_thuoc_tinh` gồm cả số bù, nên căn được bù phòng ngủ vào trung vị theo toà và số phòng; hôm nay 32 nhóm lệch; E8 đếm trước, sau, tăng không quá 30 như DA81 |
 | Nhãn «Chưa chốt loại hình» (DA81) | đổi cách đọc: theo lần thu mới nhất của từng mã |
 | Dựng danh bạ S16 (`s16-dung`), S09 | ngoài phạm vi, vì đọc `v_s16_can` là mọi lần thu |
