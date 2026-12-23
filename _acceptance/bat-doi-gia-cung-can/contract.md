@@ -107,8 +107,10 @@ Hàng này không thuộc diện miễn của hàng nền: xong khi số trên d
 | | trong đó chỉ có ảnh (ở lại máy thu, không lên cloud) | 1.068 → 1.561 |
 | Một: gom hai tầng | tin S03 từ hai bài trở lên | 12.105 → 14.592 |
 | Một: gom hai tầng | tin bán S03 trên Căn giá tốt | 622 → 655 |
+| Một: gom hai tầng | tin S03 người mua thấy được trên cổng Invest | 3.611 → 3.785 |
 | Hai: đổi giá | cặp tin cùng người, cùng căn chỉ khác giá | 329 → 0 |
 | Hai: đổi giá | tin S03 sống | 20.432 → 20.216 |
+| Hai: đổi giá | tin S03 người mua thấy được trên cổng Invest | 3.785 → 3.731 |
 | Hai: đổi giá | tin bán S03 trên Căn giá tốt | 655 → 647 |
 | Hai: đổi giá | tin có ít nhất một lần đổi giá trong lịch sử theo bài | 0 → 140 |
 
@@ -126,6 +128,9 @@ Hàng này không thuộc diện miễn của hàng nền: xong khi số trên d
 Khớp 47/60 (kappa 0,70). Không cặp nào một người nói cùng căn mà người kia nói khác căn; 13 chỗ lệch đều dính ô «không rõ», 10 chỗ người 2 nghiêng về cùng căn.
 Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng **tách nhầm từ 32% (người 1: 33%) đến 48% (người 2) mức tăng**; tính cả sai số lấy mẫu (Wilson 95%) là khoảng 900 đến 2.400 tin.
 Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy (câu đầu ở thẻ).
+
+**Người mua thấy bao nhiêu:** trong 3.488 tin có chữ tăng ở chặng một, chỉ 174 tin đủ điều kiện hiện trên cổng Invest (3.611 → 3.785); sau chặng hai còn hơn lúc chưa bật 120 tin (3,3%), gồm 85 tin bán và 35 tin thuê. Đếm bằng đúng
+điều kiện hiện của app (`VISIBLE` ở `app/src/lib/offers-public.ts`), mốc 30 ngày tính từ bài mới nhất của bản chép; tin chỉ có ảnh: 0.
 
 Đối chứng: DB thử riêng nạp ba lượt khi tắt thì 0 tin đổi, Căn giá tốt 622 cả ba lượt. Đường nối: 0 `offer_id` mất nối ở cả hai chặng. Bài ảnh: 11.220 bài là 1.560 bộ ảnh, thành 1.561 tin; một bộ ảnh ở hai tin vì hai nhãn
 đọc khác nội dung; 0 tin mang hai bộ ảnh (trước khi bật có 286 tin như vậy). 35 tin gộp nhiều người đăng, 182 bài của người đăng sau; 177 người đăng đều tra được từ tin.
@@ -170,7 +175,7 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 ## Notes
 
 - Hỏi-1: bật với luật gom hiện nay (thiếu chứng cứ thì tách), chấp nhận khoảng 900 đến 2.400 tin lặp căn trong 20.216 tin S03? Khuyến nghị: bật. Hiện nay 2.327 tin dồn nhiều căn vào một; giá hiện ra là giá của một căn
-  và che các căn kia. Tách dư thì chỉ lặp dòng, và phần lặp trên Căn giá tốt gần như đứng yên: 213/622 dòng trước khi bật, 218/647 sau khi bật. Lối khác: chưa bật, mở hàng giảm tách nhầm trước; khi ấy không có tin lặp thêm,
+  và che các căn kia. Tách dư thì chỉ lặp dòng, và phần lặp trên Căn giá tốt gần như đứng yên: 213/622 dòng trước khi bật, 218/647 sau khi bật. Trên cổng Invest người mua thấy thêm 120 tin S03 (3.611 → 3.731), vì phần lớn tin tăng thiếu giá, diện tích hay khu nên không hiện. Lối khác: chưa bật, mở hàng giảm tách nhầm trước; khi ấy không có tin lặp thêm,
   nhưng căn bị dồn vẫn bị che và lịch sử đổi giá (140 tin) chưa hiện, tới khi hàng mới xong.
 - Hỏi-2: tắt công tắc thì xoá dòng lịch sử giá có khoá bài và ba cột tín hiệu của S03. Khuyến nghị: xoá, vì cả hai dựng lại được từ bài (dòng của trigger 059 không bị xoá) và để lại thì tắt
   không phải đường lùi sạch. Lối khác: giữ lại, thì sau khi tắt lịch sử giá có dòng của tin đã tách.
