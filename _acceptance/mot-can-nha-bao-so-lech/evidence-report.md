@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0be377d7365cb504160b2947b6033a9bd64c1682
+verified_commit: 0f37361199d24c0c1a529f9225fc0fea27ebe94b
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -180,3 +180,7 @@ none — moi multi-run eval deu dong nhat (khong eval nao chay nhieu lan).
 Round 1: E1–E6 và tám lệnh suite đều đạt; không eval nào phải trả về bước viết mã.
 
 Giờ ở các dòng verified_at là mốc khởi lượt chấm (invokedAt trong s4-args.json); giờ riêng của từng lệnh không ghi được.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 10fe98185 có HT80 và VH3; DO4 đổi bốn tệp trong vùng DO2; chạy trên M5
+run_id: repin-20261223T014241Z-50469
+sha: 0f37361199d24c0c1a529f9225fc0fea27ebe94b · suites: 9 lệnh exit 0 · evals: 5/5 eval máy đạt kỳ vọng · ngoài làn máy: E5 · AC không có chốt máy: AC-5 · giữ theo phần đổi từ 0be377d (paths không giao phần đổi, không chạy lại): E1←minted-mot-can-nha-bao-so-lech-E1-r1, E2←minted-mot-can-nha-bao-so-lech-E2-r1, E3←minted-mot-can-nha-bao-so-lech-E3-r1, E4←minted-mot-can-nha-bao-so-lech-E4-r1 · chạy lại theo phần đổi: E6 (lệnh trùng một suite chung — suite luôn chạy)
