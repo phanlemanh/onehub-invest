@@ -11,9 +11,9 @@ const { runTransformFb } = await N("pipeline/transform-fb.mjs");
 const { runTransformChotot } = await N("pipeline/transform-chotot.mjs");
 const { refreshBaitGap } = await N("pipeline/refresh-bait-gap.mjs");
 const { measureResidue } = await N("pipeline/scripts/test-data-residue.mjs");
-const { TEST_POST_SQL_T } = await N("pipeline/scripts/test-data-residue.mjs");
-const { chup, BANG_GHI } = await N("scripts/kiem-tin-rao-gan-khu-vuc.mjs");
-const { coDanhBa } = await N("pipeline/lib/osm.mjs");
+const { luocDoRieng } = await N("pipeline/lib/luoc-do-rieng.mjs");
+const { chup, khongHopLe, BANG_GHI } = await N("scripts/kiem-tin-rao-gan-khu-vuc.mjs");
+const { coDanhBa, phuongHopLe } = await N("pipeline/lib/osm.mjs");
 const pg = createRequire(path.join(ROOT, "app/package.json"))("pg");
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(process.env.DATABASE_URL ?? "")) { console.error("do-gio: chỉ chạy trên DB của lượt"); process.exit(2); }
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
@@ -31,6 +31,30 @@ async function do_(ten, f, top = 0) {
   log(`${new Date().toISOString().slice(11, 19)} ${ten}: ${s(d)} s (DB ${s(tongSql)} · mã ${s(d - tongSql)})${loi}`);
   if (top) for (const [k, [ms, n]] of [...so].sort((a, b) => b[1][0] - a[1][0]).slice(0, top)) log(`     ${s(ms)} s ×${n} ${k}`);
   return r;
+}
+let kqMoLoc = null;
+/** Sáu tin mồi như thước KDM, rồi ba transform chỉ trên bài của tin mồi (cả nhóm của bài) với khu vực mồi mang meta hợp lệ. */
+async function moLocNho(coMa) {
+  const { rows: ung } = await c.query(`SELECT o.offer_id, o.source, o.area_id, o.post_ids FROM sale_offers o JOIN areas a ON a.id = o.area_id
+    WHERE o.source = ANY('{S03,S05,S06}') AND a.parent_id = 'vn-hanoi' AND ${phuongHopLe("a.")} ORDER BY o.source, o.offer_id`);
+  const moi = ["S03", "S05", "S06"].flatMap((s) => ung.filter((r) => r.source === s).slice(0, 2).map((r, i) => ({ ...r, lac: i === 0 })));
+  for (const m of moi) {
+    m.moiArea = m.lac ? `vn-hanoi-0-moi-lac-${m.offer_id}` : `vn-hanoi-zz-moi-khong-osm-${m.offer_id}`;
+    await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code, geom, meta)
+      SELECT $1, 'vn-hanoi', 'submarket', a.name, 'vn', a.geom, '{"source":"osm-phuong"}'::jsonb FROM areas a WHERE a.id = $2`, [m.moiArea, m.area_id]);
+    await c.query("UPDATE sale_offer_records SET area_id = $1 WHERE offer_id = $2", [m.moiArea, m.offer_id]);
+  }
+  const bai = moi.filter((m) => m.source !== "S06").flatMap((m) => m.post_ids);
+  const sc = await luocDoRieng(c, ["stg_zalo_posts"], { tienTo: "ht83" });
+  const r = await c.query(`INSERT INTO ${sc}.stg_zalo_posts SELECT t.* FROM public.stg_zalo_posts t WHERE t.post_id = ANY($1)
+    OR t.conversation_id IN (SELECT conversation_id FROM public.stg_zalo_posts WHERE post_id = ANY($1))`, [bai]);
+  await c.query(`ANALYZE ${sc}.stg_zalo_posts`);
+  await runTransformZalo(c);
+  await runTransformFb(c);
+  await runTransformChotot(c, { listIds: moi.filter((m) => m.source === "S06").flatMap((m) => m.post_ids) });
+  const sau = await chup(c, coMa);
+  const vung = new Set(moi.map((m) => m.moiArea));
+  kqMoLoc = { bai: r.rowCount, moi: moi.map((m) => ({ nguon: m.source, con: sau.has(m.offer_id), roiVaoMoi: vung.has(sau.get(m.offer_id)?.area_id) })), khongHopLe: (await khongHopLe(c, sau)).length };
 }
 const dem = async (q) => (await goc(q)).rows[0].n;
 try {
@@ -51,27 +75,12 @@ try {
   await do_("lượt hai S06", () => runTransformChotot(c), 4);
   await do_("lùi về sau nền", () => c.query("ROLLBACK TO SAVEPOINT sau_nen"));
   await do_("lượt ba S03 (sau lùi)", () => runTransformZalo(c));
+  await c.query("ROLLBACK TO SAVEPOINT sau_nen");
+  await do_("chiều mo-loc trên tập nhỏ", () => moLocNho(coMa), 8);
+  log("   kết quả mo-loc:", JSON.stringify(kqMoLoc));
+  await c.query("ROLLBACK TO SAVEPOINT sau_nen");
   await do_("bait gap", () => refreshBaitGap(c), 3);
   await do_("đo dư lượng", () => measureResidue(c), 3);
   await c.query("ROLLBACK");
 
-  // Tập bài nhỏ: bảng tạm che bảng thật trong phiên này (pg_temp đứng trước trong đường tìm). Mọi bài thử + mẫu 3.000 bài thật.
-  await c.query("BEGIN");
-  await c.query("SELECT pg_advisory_xact_lock(33033)");
-  await napPhatBieu(c);
-  await do_("dựng tập nhỏ", async () => {
-    await c.query("CREATE TEMP TABLE nho ON COMMIT DROP AS SELECT * FROM stg_zalo_posts WHERE false");
-    await c.query(`INSERT INTO nho SELECT p.* FROM stg_zalo_posts p WHERE ${TEST_POST_SQL_T ? TEST_POST_SQL_T.replace(/\bt\./g, "p.") : "false"}`).catch((e) => { throw e; });
-    await c.query("INSERT INTO nho SELECT * FROM stg_zalo_posts ORDER BY md5(post_id) LIMIT 3000");
-    await c.query("CREATE TEMP TABLE stg_zalo_posts (LIKE public.stg_zalo_posts INCLUDING ALL) ON COMMIT DROP");
-    await c.query("INSERT INTO pg_temp.stg_zalo_posts SELECT * FROM nho ON CONFLICT DO NOTHING");
-  }, 4);
-  log("tập nhỏ", await dem("SELECT count(*)::int n FROM stg_zalo_posts"), "bài");
-  await do_("tập nhỏ: lượt một S03", () => runTransformZalo(c), 8);
-  await do_("tập nhỏ: lượt hai S03", () => runTransformZalo(c), 4);
-  await do_("tập nhỏ: bait gap", () => refreshBaitGap(c), 3);
-  await do_("tập nhỏ: đo dư lượng", () => measureResidue(c), 3);
-  await do_("tập nhỏ: S05", () => runTransformFb(c));
-  log("tin S03 sống sau tập nhỏ", await dem("SELECT count(*)::int n FROM sale_offers WHERE source='S03'"));
-  await c.query("ROLLBACK");
 } finally { await c.end(); }
