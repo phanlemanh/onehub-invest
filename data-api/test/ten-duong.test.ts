@@ -231,7 +231,10 @@ test("PB43 ca biên", () => {
   assert.equal(tenDuong(null), null);
   assert.equal(tenDuong(undefined), null);
   // Chuỗi lặp bất thường: có trần độ dài nên không treo (trước khi có trần, ca đầu chạy 95 giây).
-  for (const x of ["Tổ 5 " + "số 45 ".repeat(2000), "đường 1/2 ".repeat(1000), "hẻm 1/".repeat(3000)]) {
+  // Chuỗi ghép từ hai tiếng bất kỳ trong từ vựng địa chỉ: dạng làm biểu thức chạy theo hàm mũ («Đường 30/4 số nhà số nhà … Lê Lợi»).
+  const TIENG = ["số ", "nhà ", "số nhà ", "sn ", "hẻm ", "ngõ ", "lô ", "căn ", "đường ", "phường ", "tổ 5 ", "p5 ", "45 ", "45/", "4-", " - ", "30/4 ", "A1 ", "a", "Vũng Tàu ", "Lê ", "và ", "(", ". "];
+  const LAP = ["", "Đường 30/4 ", "Tổ 5 "].flatMap((dau) => TIENG.flatMap((a) => TIENG.map((b) => (dau + (a + b).repeat(60)).slice(0, 390) + "Lê Lợi")));
+  for (const x of ["Tổ 5 " + "số 45 ".repeat(2000), "đường 1/2 ".repeat(1000), "hẻm 1/".repeat(3000), ...LAP]) {
     const t = performance.now(); tenDuong(x); const ms = performance.now() - t;
     assert.ok(ms < 1000, `PB43 chạy lâu: ${x.slice(0, 12)}… ${Math.round(ms)} ms`);
   }
@@ -254,6 +257,8 @@ const SOAT_LUOT_3: readonly (readonly [string, string | null])[] = [
 ["K45H6/7 Lê Lợi", "Lê Lợi"], ["K45-H6 Lê Lợi", "Lê Lợi"], ["K.45 Lê Lợi", "Lê Lợi"], ["Khóm 5 45 Lê Lợi", "Khóm 5 Lê Lợi"], ["Nhà nguyên căn 45 Lê Lợi", "Nhà nguyên căn Lê Lợi"], ["45 Đ số 7", "Đ số 7"], ["hẻm45 Lê Lợi", "Hẻm Lê Lợi"], ["Ngõ.45 Láng", "Ngõ Láng"], ["số45 Lê Lợi", "Lê Lợi"],
 ["Đại lộ 30/4", "Đại lộ 30/4"], ["45 Phố 30/4", "Phố 30/4"], ["45, Khu phố 5, Lê Lợi, Phường 3", "Khu phố 5, Lê Lợi, Phường 3"], ["Xóm 5 45 Lê Lợi", "Xóm 5 Lê Lợi"], ["Ly Thuong Kiet 45/6", "Ly Thuong Kiet"], ["Võ Tuấn Kiệt 45/6", "Võ Tuấn Kiệt"], ["Khu phố 3 45 Lê Lợi", "Khu phố 3 Lê Lợi"], ["45/6, Quận 8", null], ["Hẽm 45 Lê Lợi", "Hẻm Lê Lợi"], ["45 Lái Thiêu 107", "Lái Thiêu 107"], ["Hẻm 45 Đường 16B", "Hẻm Đường 16B"], ["Số 45 Đường N12", "Đường N12"], ["45 Lê Lợi p5 q3", "Lê Lợi p5 q3"], ["Phường 5 ngõ 45 Lê Lợi", "Phường 5 ngõ Lê Lợi"],
   ["Phường 5 - 45 - Lê Lợi", "Phường 5 - Lê Lợi"], ["45, Tổ 5, Lê Lợi", "Tổ 5, Lê Lợi"], ["45 tổ 5, Lê Lợi, Dĩ An", "tổ 5, Lê Lợi, Dĩ An"], ["Đường 30/4 hẻm 45 Tổ 5", "Hẻm Đường 30/4 Tổ 5"], ["Đường 30/4 45 - 47 Vũng Tàu", "Đường 30/4 - Vũng Tàu"], ["Đường 30/4 Hải Châu Đà Nẵng", "Đường 30/4 Hải Châu Đà Nẵng"], ["Bàu Cát 4 - 45/6", "Bàu Cát 4"], ["Hẻm 45 - 30/4", "Hẻm 30/4"],
+  ["Lê Lợi 45 - 47/2, Phường 5", "Lê Lợi, Phường 5"], ["Hẻm 45 Lê Lợi 12 - 14/2", "Hẻm Lê Lợi"], ["Đường 30/4 - 145", "Đường 30/4"], ["Đường số 10 - 12", "Đường số 10 - 12"], ["Đông Thạnh 12 - 13", "Đông Thạnh 12 - 13"], ["Đường Lê Lợi - 12m", "Đường Lê Lợi - 12m"],
+  ["Tổ 5 Láng ngõ 45 ngách 6", "Tổ 5 ngõ Láng"], ["Phường 5 Láng số 45", "Phường 5 Láng"], ["Phường 5 A45 Lê Lợi", "Phường 5 Lê Lợi"], ["Đường 3/2 45 Đà Lạt", "Đường 3/2 Đà Lạt"],
   // Đơn vị đứng trước, số đứng sau tên: tên đường không được mất.
   ["Phường 5 Lê Lợi số 45", "Phường 5 Lê Lợi"], ["Phường 5 đường 30/4 45 Vũng Tàu", "Phường 5 đường 30/4 Vũng Tàu"], ["Phường 5, Lê Lợi 45 Vũng Tàu", "Phường 5, Lê Lợi Vũng Tàu"], ["45 Phường 5 Lê Lợi", "Phường 5 Lê Lợi"],
   ["Phường 5 D2 số 45", "Phường 5 D2"], ["Phường 5 Lê Lợi hẻm 45", "Phường 5 hẻm Lê Lợi"], ["Phường 5 Lê Lợi, hẻm 45, Quận 3", "Phường 5 hẻm Lê Lợi, Quận 3"], ["45 Phường 5 Gò Vấp", null], ["Phường 5 số 45", null],
