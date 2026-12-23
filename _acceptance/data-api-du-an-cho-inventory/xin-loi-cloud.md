@@ -1,6 +1,6 @@
 # Thẻ lời riêng: PB41 đường tìm dự án cho Inventory, phần cloud
 
-**Trạng thái: soạn lại 23/12 sau khi Mạnh ký Cổng Bằng chứng. CHƯA trình, CHƯA chạy lệnh nào.** Giám sát đọc trước. Chữ ký Cổng Bằng chứng chỉ phủ bước B1 trên máy
+**Trạng thái: soạn lại 23/12 sau khi Mạnh ký Cổng Bằng chứng. Giám sát đã đọc. B1 đã xong 23/12 16:43. Việc 1 và 2 trình Mạnh 23/12 chiều; CHƯA chạy lệnh cloud nào.** Chữ ký Cổng Bằng chứng chỉ phủ bước B1 trên máy
 thu; ba việc dưới đây cần hai lời riêng: một lời cho việc 1 và 2, một lời cho việc 3. Lệnh chép từ `ap.md`; hai chỗ lệch nhau về lệnh thì dừng lại báo. Riêng dòng gõ thì theo thẻ này: `ap.md` còn
 ghi dòng cũ và được giữ nguyên vì là tờ Mạnh đã chấm ở E14.
 
@@ -14,16 +14,19 @@ ghi dòng cũ và được giữ nguyên vì là tờ Mạnh đã chấm ở E14
 
 - **Việc 1 và 2 chung một lời**, vì bảng vừa có là lượt đồng bộ kế tự chép, thường trong khoảng 40 phút, không có công tắc giữ lại.
 - **Lời ấy phủ cả đường lùi:** xoá đúng bảng `registry_projects` trên cloud, chỉ khi phải lùi. Không phủ xoá hay đổi bảng nào khác.
+- **Giới hạn đã biết: số phân khu đang đếm dư.** `subzoneCount` đếm mọi nút loại phân khu ở mọi cấp dưới dự án, gồm cả cụm, nút đã nghỉ và nút loại hàng, nên cao hơn số phân khu thật (thấy ở Ocean
+  Park 1, Grand Park). Bản 0.2.0 đang chạy cũng trả số này, nên không phải lỗi mới. DA83 sửa xong thì dòng tự nhận giờ đổi mới, bên lấy bằng `updatedSince` nhận được số đúng.
+  Số thật lúc làm B1: đúng hai dự án lệch. Grand Park trả 24, trong đó 11 là nút nằm sâu hơn một cấp hoặc đã nghỉ; Ocean Park 1 trả 25, trong đó 8. Chưa tách nút loại hàng.
 - **Việc 3 xin sau**, khi việc 2 đã kiểm khớp số. Đẩy mã trước khi bảng đủ dòng thì `/v1/projects` báo lỗi 503 cho đối tác.
 - Phiên Claude chạy các lệnh. Mạnh chỉ làm một việc ở bước kiểm của việc 3: dán khoá thật khi được hỏi, vì khoá ấy chỉ Mạnh giữ.
 
 ## Chỉ trình khi đủ các điều này
 
-- [ ] PB41 đã vào `main` và checkout chính trên máy thu đã kéo về.
-- [ ] Mạnh đã chạy lần chụp mã thứ hai (`ap.md` B1, một lệnh, dán khoá thật). Việc này phải xong **trước** B1.
-- [ ] B1 đã áp trên máy thu và kiểm khớp: số dự án thật `___`.
-- [ ] Lượt chạy khô `node pipeline/sync-cloud.mjs --kho` trên máy thu (cần khoá máy): dòng `registry_projects:` `___` bằng số ở B1, tên nguồn trong phần sắp gửi `___` phải là 0.
-- [ ] Nếu lượt lấy main có đổi `pipeline/sync-cloud.mjs`, `data-api/` hay hai tệp SQL thì chạy lại phép thử tương ứng. Tới `10fe98185` thì chưa đổi.
+- [x] PB41 đã vào `main` (23/12 15:21, `e61f93a5d`) và checkout chính trên máy thu đã kéo về.
+- [x] Mạnh đã chạy lần chụp mã thứ hai (706 mã, 0 mất, 0 thêm) (`ap.md` B1, một lệnh, dán khoá thật). Việc này phải xong **trước** B1.
+- [x] B1 đã áp trên máy thu 23/12 16:43 và kiểm khớp: 706 dự án, 865 toà, 287.207 căn.
+- [x] Lượt chạy khô `node pipeline/sync-cloud.mjs --kho` trên máy thu (cần khoá máy): dòng `registry_projects:` 706 bằng số ở B1, tên nguồn trong phần sắp gửi 0.
+- [x] Nếu lượt lấy main có đổi `pipeline/sync-cloud.mjs`, `data-api/` hay hai tệp SQL thì chạy lại phép thử tương ứng. Tới `3bcf07bf3` thì chưa đổi.
 
 ## Việc 1: tạo bảng và quyền
 
@@ -125,12 +128,13 @@ ghi dòng cũ và được giữ nguyên vì là tờ Mạnh đã chấm ở E14
 ## Không nằm trong thẻ này
 
 - **Khoá thật cho Inventory:** Mạnh tự bấm trên Ops (`ap.md` A4), làm lúc nào cũng được. Chỉ giữ lớp L0, tin có liên hệ 0.
-- **Trả lời issue 822** sau khi bản 0.3.0 chạy: xin lời riêng.
+- **Trả lời issue 822** sau khi bản 0.3.0 chạy: xin lời riêng. Bản nháp phải có câu: chưa dùng `subzoneCount`, vì số ấy còn đếm dư tới khi DA83 vào.
 
 ## Câu trình (điền số rồi mới gửi)
 
-> PB41 đường tìm dự án cho Inventory đã chạy trên máy thu, sổ có `___` dự án. Xin anh một lời cho phần đầu trên cloud: tạo bảng sổ dự án kèm quyền cho role đồng bộ, để lượt đồng bộ
-> đầu chép `___` dự án lên, và nếu phải lùi thì xoá đúng bảng vừa tạo. Máy thu còn nguyên sổ nên xoá không mất dữ liệu. Đối tác chưa thấy gì đổi. Việc đẩy bản 0.3.0 em xin riêng khi hai
+> PB41 đường tìm dự án cho Inventory đã chạy trên máy thu, sổ có 706 dự án. Xin anh một lời cho phần đầu trên cloud: tạo bảng sổ dự án kèm quyền cho role đồng bộ, để lượt đồng bộ
+> đầu chép 706 dự án lên, và nếu phải lùi thì xoá đúng bảng vừa tạo. Máy thu còn nguyên sổ nên xoá không mất dữ liệu. Đối tác chưa thấy gì đổi. Một giới hạn: số phân khu còn
+> đếm dư ở Ocean Park 1 và Grand Park tới khi việc DA83 vào; sửa xong thì đối tác tự nhận số đúng. Việc đẩy bản 0.3.0 em xin riêng khi hai
 > phía khớp số.
 >
 > Dòng gõ: `Cho tạo bảng sổ dự án trên cloud, chép sổ lên, và xoá bảng ấy nếu phải lùi`

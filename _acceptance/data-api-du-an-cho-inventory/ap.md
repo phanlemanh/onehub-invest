@@ -61,12 +61,12 @@ Cột giữa đếm chỉ đọc trên DB máy thu 22/12 bằng cùng luật; b�
 
 | Dòng | Đếm máy thu | E5 | Áp thật |
 |---|---:|---:|---:|
-| dự án active | 706 | 706 | |
-| dự án thiếu tỉnh | 0 | 0 | |
-| tổng toà | 865 | 865 | |
-| tổng căn | 287.207 | 287.207 | |
-| tên khác | 30 trước khi lọc | 25 sau khi lọc | |
-| giây một lượt | | 6,7 rồi 5,5 | |
+| dự án active | 706 | 706 | 706 |
+| dự án thiếu tỉnh | 0 | 0 | 0 |
+| tổng toà | 865 | 865 | 865 |
+| tổng căn | 287.207 | 287.207 | 287.207 |
+| tên khác | 30 trước khi lọc | 25 sau khi lọc | 25 |
+| giây một lượt | | 6,7 rồi 5,5 | 7,3 |
 
 Lệch quá 1 % so với cột E5 ở dòng dự án, toà, căn thì dừng và báo.
 
@@ -300,4 +300,9 @@ Trả lời trên issue 822 cần lời của Mạnh. Khi trả lời, bỏ lờ
 
 ## Đã làm
 
-Chưa bước nào.
+- **B1, 23/12 16:43 giờ VN, xong.** Từ checkout chính `3bcf07bf3`, dưới khoá `s4`, sau khi lượt cloud-sync kết thúc.
+  - Lần chụp mã thứ hai: Mạnh chạy 16:35, 706 mã, không mất và không thêm mã nào so với lần một.
+  - Trước khi áp: ba vật mới đều trống. Migration 180 áp không lỗi. Làm tươi: 706 dự án, 706 dòng đổi.
+  - Lệnh kiểm sau: mọi số khớp cột E5; 0 mã đã chụp thiếu trong sổ, ở cả hai tệp.
+  - Lượt chạy khô của sync (B3), 16:46: `registry_projects: 706`, đếm thô 0 tên nguồn, không gọi cloud.
+- B2, B3, B4: chưa.
