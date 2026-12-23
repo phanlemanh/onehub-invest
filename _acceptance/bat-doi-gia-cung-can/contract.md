@@ -79,7 +79,7 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
 - **AC-10** (bài đăng lại đúng bộ ảnh) (cross-layer) Given các bài S03 chỉ có ảnh, When `gom-tin:hai-tang` bật, Then các bài có trọn tập băm tệp bằng nhau và cùng nhãn đọc là một tin, kể cả khi người khác đăng lại:
   tin đứng tên người đăng sớm nhất, như AC-4 của GT9 đã ký. Đứng thành tin riêng: hai bộ ảnh khác nhau dù mọi trường giống nhau · bộ ảnh trùng một phần hay lồng nhau · cùng bộ ảnh mà hai nhãn đọc khác nội dung ·
   bài không có băm tệp. Bài ảnh không nhập vào tin có chữ. Trên bản chép, đếm theo tập băm tệp (không theo khoá gom): 0 bộ ảnh cùng nhãn nằm ở hai tin, 0 tin mang hai bộ ảnh; lệnh in số bộ còn hai tin vì nhãn khác nội dung
-  và số bài của người đăng sau. Chiều đỏ: mã PR 842 cho hơn 9.000 tin dư; bản đột biến dồn mọi bài ảnh của một người thành một tin (lỗi vòng 3 của GT5) làm đỏ ô hai bộ ảnh; thông điệp ghim số tin mong và thấy.
+  số tin gộp nhiều người đăng và số bài của người đăng sau; mọi người đăng của các bài ấy tra được từ tin qua danh sách bài, 0 người mất. Chiều đỏ: mã PR 842 cho hơn 9.000 tin dư; bản đột biến dồn mọi bài ảnh của một người thành một tin (lỗi vòng 3 của GT5) làm đỏ ô hai bộ ảnh; thông điệp ghim số tin mong và thấy.
   Phép đo đột biến của GT5 (`ham-gom.sh`) vẫn xanh, không sửa thước.
 
 ## Coverage

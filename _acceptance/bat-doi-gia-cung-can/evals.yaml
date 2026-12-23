@@ -133,7 +133,7 @@ evals:
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/lib/bai-anh-thanh-tin.mjs"]
     expected: >
       Trên bản chép, trong cây riêng có hồ sơ dựng như E8, bật gom hai tầng rồi nạp một lượt. Đếm theo tập băm tệp của sổ dấu vết, không dùng khoá gom: số bài ảnh và số bộ ảnh lớn hơn 0; 0 bộ cùng nhãn nằm ở hai tin; 0 tin mang
-      hai bộ ảnh; in số bộ còn hai tin vì nhãn khác nội dung, số bài của người đăng sau, số bài nhan-xung-dot. Chiều đỏ: cùng phép đếm trên mã 49cb0508f thoát 1, in số tin dư; dời một bài sang tin khác ở bản sao thì vế «hai bộ ảnh» đỏ.
+      hai bộ ảnh; in số bộ còn hai tin vì nhãn khác nội dung, số tin nhiều người đăng, số bài của người đăng sau, số bài nhan-xung-dot; 0 người đăng không tra được từ tin qua danh sách bài (số người lớn hơn 0). Chiều đỏ: cùng phép đếm trên mã 49cb0508f thoát 1, in số tin dư; dời một bài sang tin khác ở bản sao thì vế «hai bộ ảnh» đỏ.
   - id: E14
     criterion: AC-10
     executor: script
