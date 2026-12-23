@@ -5,7 +5,7 @@ slug: nang-kit-3-11-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-nang-kit-3-11-0-design.md
@@ -61,3 +61,11 @@ trên cấu hình thật của hai máy.
   chấm lại: theo diff, phần acceptance-gate không đổi phán quyết với cấu hình của kho; chưa đối chứng từng lượt.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: ROADMAP còn ghi kho chạy kit 3.10.0 và luật không nâng giữa đợt; cập nhật sau lượt nâng thật.
+  - Ngoài-2: trang lộ trình không cho thấy HT79 phải chờ HT72; HT72 đã vào `main` ngày 22/12.
+  - Ngoài-3: phép đo E6 chưa có ca riêng cho câu báo «thiếu thư mục» của lệnh kiểm.
+  - Ngoài-4: đối chứng «máy chỉ có 3.10.0» của E5 chỉ phân biệt được hai trong ba bộ test; `design-floor-vung` xanh với cả hai bản.
+  - Ngoài-5: một ca thử lùi của E6 không kiểm lượt nâng đứng ngay trước nó.
+  - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm, và lệnh lùi dừng ở `bộ dò chọn <gói> 3.11.0.tam-…`. Cách gỡ đã thử 23/12: dời thư mục ấy từ `~/.claude/plugins/cache/delivery-loop/<gói>/` sang `~/.claude/sao-luu-ht79/`, rồi chạy lại `lui`.

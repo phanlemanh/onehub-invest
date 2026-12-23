@@ -1,19 +1,21 @@
 ---
 schema_version: 2
 feature_slug: nang-kit-3-11-0
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: c6d789ebb62875ae1885d0e25b8982c3eb352d77
-human_signoff:
+human_signoff: Mạnh 2026-12-23
 ---
 
 # Evidence Report: nang-kit-3-11-0
 
 còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+
+Định đoạt 23/12: Mạnh ký kèm giới hạn; mục AC-6 nằm ở Known limits của hợp đồng.
 
 Giờ ở các dòng `verified_at` lấy từ dấu giờ trong `run_id` của E3 (`r1-l3-1-20261223030512`); kết quả máy không ghi múi giờ hay giờ riêng cho từng lệnh.
 
@@ -106,7 +108,7 @@ Giờ ở các dòng `verified_at` lấy từ dấu giờ trong `run_id` của E
   required_evidence:
     - Bản docs/plan/nang-kit-3-11-0.md có bước 8.1 đặt lệnh `dieu-phoi.mjs rut <loại>` trong khối mã chép chạy được (nêu rõ từng loại đơn hoặc cách lấy loại từ `ls xin`), sửa trực tiếp trong tệp đó.
     - Cùng tệp, bước 8.4 chép lại ngay tại chỗ khối lệnh `pha tam-dung` và khối `jq -r .pha .../dieu-khien.json` để đóng pha và kiểm «đạt khi in tam-dung», thay cho câu «đóng lại bằng lệnh của bước 1».
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-23 — Đạt
 
 ### Lệnh suite (hồi quy)
 
