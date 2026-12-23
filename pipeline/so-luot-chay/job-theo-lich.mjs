@@ -48,6 +48,8 @@ export const MUC = [...JOBS, ...THEO_LICH];
 
 const CHUA_BOC = "tệp bọc chưa in giờ từng bước";
 const NGOAI_KHO = "tệp bọc nằm ngoài kho, chưa in giờ từng bước";
+// Không đưa vào sổ: nổ quá dày hoặc không có lượt. Bảng job ở scripts/lib/canh-bao/job.mjs canh kết cục của chúng.
+const QUA_LAUNCHD = "theo dõi qua launchd";
 
 /** Lịch chưa đo: lý do và làn phải sửa. `running`: chạy liên tục, không có «lượt» để đếm. */
 export const CHUA_IN = [
@@ -56,16 +58,16 @@ export const CHUA_IN = [
   { schedule: "smoke", label: "com.oneinvest.smoke", reason: CHUA_BOC, lane: "ZCode" },
   { schedule: "thu-duoi-s06", label: "com.oneinvest.thu-duoi-s06", reason: CHUA_BOC, lane: "ZCode" },
   { schedule: "s08-danh-muc", label: "com.oneinvest.s08-danh-muc", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "s03-nhip", label: "sha256:4ec49f9c5bce601e280c0ab1866793a1d7318182236a9a688c5fea17784bd847", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "s03-canh", label: "sha256:49c4f53d65e2c15d78d5b2734fe6d849b1664b0d15610b0b3b65d9e237ed4ca4", reason: CHUA_BOC, lane: "ZCode" },
+  { schedule: "s03-nhip", label: "sha256:4ec49f9c5bce601e280c0ab1866793a1d7318182236a9a688c5fea17784bd847", reason: `${QUA_LAUNCHD}, nổ 15 phút một lần`, lane: "ZCode" },
+  { schedule: "s03-canh", label: "sha256:49c4f53d65e2c15d78d5b2734fe6d849b1664b0d15610b0b3b65d9e237ed4ca4", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "ZCode" },
   { schedule: "thu-so-s06", label: "com.oneinvest.thu-so-s06", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "s16-thuoc-tinh", label: "com.oneinvest.s16-thuoc-tinh", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "collector-api", label: "com.oneinvest.collector-api", reason: "tiến trình thường trực, không có lượt", lane: "ZCode", running: true },
-  { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: CHUA_BOC, lane: "Claude" },
-  { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: "chạy lúc DB chưa lên, chưa in giờ từng bước", lane: "Claude" },
-  { schedule: "ops-apply", label: "com.oneinvest.ops-apply", reason: "chạy mỗi phút, in từng bước sẽ thêm 1.440 dòng mỗi ngày", lane: "Claude" },
+  { schedule: "collector-api", label: "com.oneinvest.collector-api", reason: `${QUA_LAUNCHD}, tiến trình thường trực, không có lượt`, lane: "ZCode", running: true },
+  { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "Claude" },
+  { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: `${QUA_LAUNCHD}, chạy lúc DB chưa lên`, lane: "Claude" },
+  { schedule: "ops-apply", label: "com.oneinvest.ops-apply", reason: `${QUA_LAUNCHD}, nổ mỗi phút`, lane: "Claude" },
   { schedule: "do-chi-tieu-thu", label: "com.oneinvest.do-chi-tieu-thu", reason: NGOAI_KHO, lane: "Claude" },
   { schedule: "sao-luu-ssd", label: "com.oneinvest.sao-luu-ssd", reason: NGOAI_KHO, lane: "LL" },
   { schedule: "sao-luu-ssd-kiem", label: "com.oneinvest.sao-luu-ssd-kiem", reason: NGOAI_KHO, lane: "LL" },
