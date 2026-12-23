@@ -31,7 +31,7 @@ thì hàm để lọt và bộ dò im. Quét thêm dạng chỉ làm danh sách 
    thuần và E7. Bản của lượt 2 sai 16.692 ô; bản này sai 0. Bỏ 1.904 ô mỗi kiểu gõ: 1.792 ô số trần ở cuối tên (giữ theo phạm vi) và 112 ô ngày đứng sau lời
    tả («Bán nhà 45 30/4», AC-1 chỉ coi ngày là tên khi là trọn phần tên của đoạn).
 
-## Sáu lượt soát độc lập ngoài vòng chấm
+## Bảy lượt soát độc lập ngoài vòng chấm
 
 | Lượt | Bản | Kết quả |
 |---|---|---|
@@ -48,9 +48,15 @@ Còn 1.264 ô sai trong phép quét thứ tự (đo sau lượt soát thứ sáu
 gạch cạnh số nhà («số 871 - D2»), và «đường 30/4 Mặt tiền 871». Đầu ra trên tin thật đổi 11 tin: tám tin từ trống thành có tên khu, hai tin bỏ mã căn, một tin đổi chỗ chữ hẻm.
 
 **Lượt soát thứ sáu (`0f9029c88`): không có lỗi mức cao theo tin thật, nhưng có một lỗi treo.** Biểu thức mới bỏ số nhà sau ngày chạy theo hàm mũ với chuỗi gõ lặp «số nhà số nhà …»: ô
-171 ký tự mất 33 giây. Ô đường là chữ người đăng tự gõ, nên một tin cố ý là đủ làm nghẽn. Đã sửa. Test thêm 1.728 chuỗi lặp ghép từ hai tiếng, mỗi chuỗi phải dưới 1 giây;
-dò thêm ngoài test 20.184 chuỗi lặp và 46.900 chuỗi ngẫu nhiên từ chính từ vựng của hàm: chậm nhất 44 ms. Cùng lượt sửa «Lê Lợi 45 - 47/2» (lộ 45), «Đường số 10 - 12» (mất vế
+171 ký tự mất 33 giây. Ô đường là chữ người đăng tự gõ, nên một tin cố ý là đủ làm nghẽn. Đã sửa. Test thêm phép đo tốc độ với chuỗi lặp ghép từ hai tiếng, mỗi chuỗi phải dưới 1 giây. Cùng lượt sửa «Lê Lợi 45 - 47/2» (lộ 45), «Đường số 10 - 12» (mất vế
 sau), «- 12m», phố một tiếng sau phường («Phường 5 Láng số 45»). Đầu ra trên 25.357 ô thật không đổi ô nào.
+
+**Lượt soát thứ bảy (`d6fd6766e`): còn một lỗi treo cùng gốc ở biểu thức xử lý ngoặc** («Lê Lợi (số nhà số nhà …», 149 ký tự mất 4,6 giây), có từ `3969be2fb`; phép đo tốc độ của tôi không có chuỗi mở ngoặc
+nên không thấy. Đã bỏ «số nhà», «nhà số» khỏi danh sách lặp và thêm phần đầu «Lê Lợi (» vào test (2.304 chuỗi). Người soát dò trên bản đã sửa khoảng 1,9 triệu chuỗi dưới 400 ký tự, cả ở hàm lẫn ở từng biểu thức có tên:
+chậm nhất 17 ms. Đầu ra trên 25.357 ô thật không đổi.
+
+Ca hiếm khai để lại, đều 0 tin thật: số trần hai chữ số sau tên có số và dấu gạch giữ nguyên («Đường số 9 - 45»); «CMT8 - 45/6» ra trống; «Phường 5 - 45 - 47 - Lê Lợi» mất số phường;
+mã đường đứng sau khu phố bị coi là mã nhà («KP3 TA28 Thới An»); «Đường 30/4 45 Lê Lợi» ra «Đường 45 Lê Lợi».
 
 Bộ dò cũng chặt hơn từ `6f1f4fdc1` (thấy thêm mã nhà đứng đầu), nên đếm 13 tin API và 5 tin trang tin thay vì 12 và 4, trên cùng đầu ra. Tin thêm vào có dạng «G•• ( đường Số •B)».
 

@@ -233,7 +233,7 @@ test("PB43 ca biên", () => {
   // Chuỗi lặp bất thường: có trần độ dài nên không treo (trước khi có trần, ca đầu chạy 95 giây).
   // Chuỗi ghép từ hai tiếng bất kỳ trong từ vựng địa chỉ: dạng làm biểu thức chạy theo hàm mũ («Đường 30/4 số nhà số nhà … Lê Lợi»).
   const TIENG = ["số ", "nhà ", "số nhà ", "sn ", "hẻm ", "ngõ ", "lô ", "căn ", "đường ", "phường ", "tổ 5 ", "p5 ", "45 ", "45/", "4-", " - ", "30/4 ", "A1 ", "a", "Vũng Tàu ", "Lê ", "và ", "(", ". "];
-  const LAP = ["", "Đường 30/4 ", "Tổ 5 "].flatMap((dau) => TIENG.flatMap((a) => TIENG.map((b) => (dau + (a + b).repeat(60)).slice(0, 390) + "Lê Lợi")));
+  const LAP = ["", "Đường 30/4 ", "Tổ 5 ", "Lê Lợi ("].flatMap((dau) => TIENG.flatMap((a) => TIENG.map((b) => (dau + (a + b).repeat(60)).slice(0, 390) + "Lê Lợi")));
   for (const x of ["Tổ 5 " + "số 45 ".repeat(2000), "đường 1/2 ".repeat(1000), "hẻm 1/".repeat(3000), ...LAP]) {
     const t = performance.now(); tenDuong(x); const ms = performance.now() - t;
     assert.ok(ms < 1000, `PB43 chạy lâu: ${x.slice(0, 12)}… ${Math.round(ms)} ms`);

@@ -141,8 +141,9 @@ const DON_VI_ROI_TEN = re(String.raw`^(?:tổ dân phố|tdp|tổ|xóm|ấp|thô
 const DON_VI_NHO = /^(?:tổ|khóm|tdp|xóm|khu phố|kp|ấp|thôn)(?!\p{L})/iu;
 /** Phần mở đầu của đoạn hành chính: từ chỉ đơn vị kèm số hay chữ đứng liền. */
 const MO_HANH_CHINH = re(String.raw`^(?:p|q|f|kp|khóm|tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|phường|quận|huyện|xã|tp)\.?\s*\d*[a-zđ]?(?:\s?[/-]\s?\d+)?(?!\p{L})`);
-/** Ngoặc chỉ chứa số nhà hay cụm ngõ: số cũ, số mới thì bỏ cả ngoặc, còn lại thì bỏ dấu ngoặc để xét như chữ thường. */
-const NGOAC = re(String.raw`\(\s*((?:(?:(?:số nhà|nhà số|lô đất|căn hộ|số|cũ|mới|sn|nhà|lô|căn|block|${CHU_CUM})\s*)+${MA}|${SO}|[a-zđ]{1,2}\d+(?:/\d+)+)(?:\s*(?:cũ|mới))?)\s*\)`, "giu");
+/** Ngoặc chỉ chứa số nhà hay cụm ngõ: số cũ, số mới thì bỏ cả ngoặc, còn lại thì bỏ dấu ngoặc để xét như chữ thường.
+ * Danh sách lặp không được có «số nhà» cạnh «số» và «nhà»: hai cách ghép cho cùng một chữ làm biểu thức chạy theo hàm mũ. */
+const NGOAC = re(String.raw`\(\s*((?:(?:(?:lô đất|căn hộ|số|cũ|mới|sn|nhà|lô|căn|block|${CHU_CUM})\s*)+${MA}|${SO}|[a-zđ]{1,2}\d+(?:/\d+)+)(?:\s*(?:cũ|mới))?)\s*\)`, "giu");
 const boNgoac = (ca: string, trong: string) => {
   if (re(`^${NGAY}$`).test(trong)) return ca;
   if (/(?:cũ|mới)(?!\p{L})/iu.test(trong)) return " ";
