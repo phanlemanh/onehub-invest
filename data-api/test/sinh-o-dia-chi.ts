@@ -23,12 +23,12 @@ export const CHO: readonly Cho[] = [
   { ten: "sau tên chung cư", dat: (t, x) => `Chung cư Sao Mai ${x} ${t}`, cuoi: true, loiTa: true }, { ten: "sau bán nhà", dat: (t, x) => `Bán nhà ${x} ${t}`, loiTa: true },
 ];
 const KIEU: readonly ((s: string) => string)[] = [(s) => s, (s) => s.toUpperCase(), (s) => s.toLowerCase()];
-export type O = { vao: string; ten: string; so: string; cum: boolean };
+export type O = { vao: string; ten: string; so: string; cum: boolean; quanh: string };
 /** Mọi ô. Ngày có gạch chéo sau một tên khác («Bán nhà 871 30/4») không sinh: AC-1 chỉ coi ngày là tên khi nó là trọn phần tên của đoạn. */
 export function* sinhO(motKieu = false): Generator<O> {
   for (const k of motKieu ? KIEU.slice(0, 1) : KIEU) for (const c of CHO) for (const t of TEN) for (const x of SO) {
     if ((c.cuoi && SO_TRAN.has(x)) || (c.loiTa && /^\d+\/\d+$/.test(t))) continue;
-    yield { vao: k(c.dat(t, x)), ten: t, so: x, cum: /hẻm|ngõ|ngách|kiệt/i.test(x) };
+    yield { vao: k(c.dat(t, x)), ten: t, so: x, cum: /hẻm|ngõ|ngách|kiệt/i.test(x), quanh: c.dat("", "") };
   }
 }
 /** Lỗi của một đầu ra, hay null khi đúng. */
@@ -37,6 +37,10 @@ export function loiCuaO(o: O, ra: string | null): string | null {
   const r = ra.toLowerCase(), t = o.ten.toLowerCase(), viTri = r.indexOf(t);
   if (viTri < 0) return "mất tên đường";
   if (/87[13]|(?<!\d)64/.test(r)) return "còn số";
-  if (o.cum && !/(?:hẻm|ngõ|ngách|kiệt) (?:mặt tiền )?$/.test(r.slice(0, viTri))) return "chữ cụm không đứng trước tên";
+  // Chữ của cụm phải đúng loại đã cấy («kiệt 871» không được ra «Hẻm»), và phần quanh tên (phường, quận, tổ, ấp) còn đủ.
+  const loai = o.so.toLowerCase().match(/hẻm|ngõ|ngách|kiệt/g) ?? [];
+  if (o.cum && !new RegExp(`(?:${loai.join("|")}) (?:mặt tiền )?$`).test(r.slice(0, viTri))) return "chữ cụm không đứng trước tên";
+  const con = new Set(r.split(/[\s,()]+/));
+  if (o.quanh.toLowerCase().split(/[\s,()-]+/).some((x) => x && x !== "nhà" && !con.has(x))) return "mất phần phường, quận, tổ, ấp";
   return null;
 }

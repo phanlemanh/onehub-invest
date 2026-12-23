@@ -20,13 +20,14 @@ const dongReadme = (s: string) => s.slice(s.indexOf("#### Listing")).split("\n")
 function soatReadme(s: string): string[] {
   const d = dongReadme(s), loi: string[] = [];
   if (/as written on the listing/i.test(d)) loi.push("PB43 README còn hứa nguyên văn");
-  if (!/house numbers and alley numbers[^.;|]*removed/i.test(d)) loi.push("PB43 README chưa nói bỏ số nhà, số ngõ");
+  // Dò chữ thì câu phủ định cũng khớp, nên câu «NOT removed», «never null» bị bắt riêng.
+  if (!/house numbers and alley numbers[^.;|]*removed/i.test(d) || /\bnot\b[^.;|]*removed|never/i.test(d)) loi.push("PB43 README chưa nói bỏ số nhà, số ngõ");
   if (!/`null`/.test(d)) loi.push("PB43 README chưa nói có thể null");
   return loi;
 }
 function soatMoTa(moTa: string): string[] {
   const loi: string[] = [];
-  if (!/bỏ số nhà(?: và|,) số ngõ/.test(moTa)) loi.push("PB43 openapi chưa nói bỏ số nhà, số ngõ");
+  if (!/bỏ số nhà(?: và|,) số ngõ/.test(moTa) || /(?:chưa|không) bỏ|không bao giờ/.test(moTa)) loi.push("PB43 openapi chưa nói bỏ số nhà, số ngõ");
   if (!/null/.test(moTa)) loi.push("PB43 openapi chưa nói có thể null");
   return loi;
 }
@@ -41,6 +42,8 @@ test("PB43-AC-8 openapi và README nói đúng về streetName", async () => {
   // Chiều đỏ: dòng README trước hàng này, đặt lại vào đúng chỗ.
   const cu = README.replace(dongReadme(README), "| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |");
   assert.ok(soatReadme(cu).includes("PB43 README còn hứa nguyên văn"));
+  assert.ok(soatReadme(README.replace(dongReadme(README), dongReadme(README).replace(/removed/i, "NOT removed"))).includes("PB43 README chưa nói bỏ số nhà, số ngõ"));
+  assert.equal(soatMoTa("chưa bỏ số nhà và số ngõ; không bao giờ null").length, 1);
   assert.equal(soatMoTa("tên đường trên tin (street_raw)").length, 2);
   assert.deepEqual(soatMoTa("đã bỏ số nhà, giữ số ngõ; null khi không có"), ["PB43 openapi chưa nói bỏ số nhà, số ngõ"]);
   assert.deepEqual(soatMoTa((p.description as string).replace(/null/g, "trống")), ["PB43 openapi chưa nói có thể null"]);

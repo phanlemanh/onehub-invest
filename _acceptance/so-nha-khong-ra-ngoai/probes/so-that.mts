@@ -28,7 +28,9 @@ const tach = (v: string) => v.normalize("NFC").replace(/\u00D0/g, "Đ").toLowerC
 const sauDonVi = (s: string) => s.replace(/^(?:khu phố|thị trấn|thị xã|thành phố|phường|quận|huyện|xã|tỉnh|tổ dân phố(?: số)?|tdp|tổ|xóm|ấp|thôn|kp|tp|t\.p|p|q|f)[. ]*(?:\d+[a-zđ]?(?:[/-]\d+)?(?![\p{L}\d]))?/u, "").trim();
 const MA_DUONG = /^(?:ql|tl|hl|đt|dt|đh|dh|đx|dx|tx|ht|p|q|f)\d/;
 const LOI_TA = new Set("lầu lẩu tầng trệt tấm mặt mt m2 m² pn phòng ngủ wc tỷ tỉ triệu x".split(" "));
-const MO_TA = new Set(["cư", "thể", "tiền", "diện", "ra", "hoặc", "từ", "thông", "đuong", "đồng"]);
+/** Chữ đứng trước một số mà số ấy là tên đường, đơn vị hay mốc. Số kẹp giữa hai tên sau MỌI chữ khác là số nhà: không liệt kê chữ mô tả, vì chữ lạ thì lọt. */
+const TRUOC_SO_LA_TEN = new Set("đường đ đg dg duong dường phố số lộ lô đai ấp khu tổ thôn xóm khóm đội phường quận xã huyện p q f kp kdc kcn ngã nga cụm km đoàn dãy nhựa bao to lọ lo tl ql hl đt dt đh dh đx dx tx ht dn dđ tỉnh lực quốc xăng".split(" "));
+const DIA_DANH_DANH_SO = /(?:thạnh (?:lộc|xuân)|(?:đông|bình) thạnh|hiệp (?:thành|bình)|an (?:thượng|cư)|bàu cát|tân thới (?:nhất|hiệp)|chánh hiệp|tân hiệp|phú đông|mỹ tây|xuân thới \p{L}+|bình hòa|thới an|mỹ phước|vĩnh phú|lái thiêu|bình phú|hòa phú)$/u;
 const coSo = (w: string | undefined) => w !== undefined && /^\d/.test(w);
 /** Mã nhà có thể mở đầu bằng chữ: «số A45», «số nhà B12». */
 const coMa = (w: string | undefined) => w !== undefined && /^[a-zđ]{0,3}\d/.test(w);
@@ -41,7 +43,8 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
   if (!v) return ra;
   // Ngoặc chỉ có số, không phải ngày.
   for (const m of v.matchAll(/\(\s*(\d[\d\s/a-zđ-]*)\)/giu)) if (!NGAY.has(m[1].trim())) ra.add("nha");
-  const cacDoan = tach(v);
+  // «hẻm45», «số45», «Ng. 45», «No.45», «#45»: đưa về dạng có khoảng trắng để không lọt vì cách gõ.
+  const cacDoan = tach(v.replace(/(?<![\p{L}\d])(ngh?)\.\s*(?=\d)/giu, "ngõ ").replace(/(?<![\p{L}\d])(?:no\.|#)\s*(?=\d)/giu, "số ").replace(/(?<![\p{L}\d])(hẻm|hẽm|ngõ|ngách|kiệt|số|sn)[.:]?(?=\d)/giu, "$1 "));
   for (const [thu, doan] of cacDoan.entries()) {
     const hc = laHanhChinh(doan), w = (hc ? sauDonVi(doan) : doan).split(/[\s(]+/).filter(Boolean);
     const sach = w.map((x) => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
@@ -63,7 +66,7 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
       if (/^(đất|hộ)$/.test(t) && /^(lô|căn)$/.test(sach[i - 1] ?? "") && /^[a-zđ]{0,3}\d/.test(sach[i + 1] ?? "") && !/^\d+x$/.test(sach[i + 1]) && !(/^\d+$/.test(sach[i + 1]) && LOI_TA.has(sach[i + 2] ?? ""))) ra.add("nha");
       // Số từ hai chữ số trước một tên mà ngay trước nó là chữ mô tả, dấu ngoặc hay gạch ngang; sau chữ hẻm kèm lời tả cũng vậy.
       const sauT = sach.slice(i + 1).join(" ").replace(/^(?:đường|phố) /, "");
-      const mocTruoc = MO_TA.has(sach[i - 1] ?? "") || /^\(/.test(tho[i] ?? "") || /^[–-]$/.test(tho[i - 1] ?? "") || (i > 1 && NGO.has(sach[0]) && /^(?:nhánh|thông|oto|cụt)$/.test(sach[i - 1]));
+      const mocTruoc = (i > 0 && /\p{L}/u.test(sach[i - 1]) && !/\d/.test(sach[i - 1]) && !TRUOC_SO_LA_TEN.has(sach[i - 1]) && !chiDuong(sach[i - 1]) && !DIA_DANH_DANH_SO.test(sach.slice(0, i).join(" "))) || /^\(/.test(tho[i] ?? "") || /^[–-]$/.test(tho[i - 1] ?? "") || (i > 0 && sach[i - 1] === "cư" && sach[i - 2] === "chung") || (i > 1 && NGO.has(sach[0]) && /^(?:nhánh|thông|oto|cụt)$/.test(sach[i - 1]));
       if (/^\d{2,}[a-zđ]{0,3}(?:-\d+)?$/.test(t) && mocTruoc && (/^\p{L}{2,} \p{L}/u.test(sauT) || (/^(?:tiền|diện)$/.test(sach[i - 1]) && /^[\p{L}\d]/u.test(sauT) && !/^\d+[a-zđ]?(?: (?!tháng|bà trưng)|$)/.test(sach.slice(i + 1).join(" ")) && !/^bà trưng/.test(sauT))) && !laHanhChinh(sach.slice(i + 1).join(" ")) && !LOI_TA.has(sach[i + 1]) && !SAU_SO.has(sach[i + 1]) && sach[i + 1] !== "căn") ra.add("nha");
       // Lô, căn, block kèm mã ở bất kỳ chỗ nào; «quốc lô 50», «đường lô 2» là tên đường.
       if (/^(lô|căn|block)$/.test(t) && !/^(quốc|hương|tỉnh|đường|đại)$/.test(sach[i - 1] ?? "") && /^[a-zđ]{0,3}\d+[a-zđ]?(?:[-/.][a-zđ]?\d+[a-zđ]?)*$/.test(ke ?? "") && !MA_DUONG.test(ke!) && !LOI_TA.has(sach[i + (sach[i + 1] === "số" ? 3 : 2)] ?? "")) ra.add("nha");
@@ -72,7 +75,7 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
       if ((t === "nhà" && sach[i + 1] === "số" && coMa(sach[i + 2])) || (t === "số" && sach[i + 1] === "nhà" && coMa(sach[i + 2]))) ra.add("nha");
       if (/\d[a-zđ]?\/[\da-zđ]*\d/.test(t)) {
         const truoc = sach.slice(0, i), sau = sach.slice(i + 1).join(" ").trim();
-        const ngay = NGAY.has(t) && (truoc.length === 0 || CHI_NGAY.has(truoc.at(-1)!)) && (sau === "" || /^nối dài/.test(sau) || laHanhChinh(sau));
+        const ngay = NGAY.has(t) && (truoc.length === 0 || CHI_NGAY.has(truoc.at(-1)!)) && (sau === "" || /^(?:kdc|kcn|khu|và|giao)(?!\p{L})/u.test(sau) || /^nối dài/.test(sau) || laHanhChinh(sau));
         const lien = /^(khu|ấp|tỉnh)$/.test(truoc.at(-1) ?? "") && truoc.at(-2) === "liên";
         if (!ngay && !lien) ra.add("nha");
       }
@@ -87,7 +90,7 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
       });
       continue;
     }
-    if (coSo(sach[0]) && !(SAU_SO.has(sach[1] ?? "") && soLaTen(sach)) && !NGAY.has(sach[0]) && !/^2 bà trưng/.test(doan)) ra.add("nha");
+    if (coSo(sach[0]) && !/^\d{1,3}[ -]*(?:cl|tml)$/.test(doan) && !/^(?:22\/12|30\/4|3\/2|19\/5) kdc /.test(doan) && !(SAU_SO.has(sach[1] ?? "") && soLaTen(sach)) && !NGAY.has(sach[0]) && !/^2 bà trưng/.test(doan)) ra.add("nha");
     if (sach[0] === "số" && coSo(sach[1])) ra.add("nha");
     if (/^(lô|căn|block|nhà)$/.test(sach[0]) && /\d/.test(sach[1] ?? "") && !(SAU_SO.has(sach[2] ?? "") && soLaTen(sach.slice(1)))) ra.add("nha");
     if (sach[0] === "đường" && /^[1-9]\d{2,}[a-zđ]?$/.test(sach[1] ?? "") && !/^(?:khu|kdc)$/.test(sach[2] ?? "") && !/^đường 100 b[iì]nh th[oớ]i/.test(doan) && /^\p{L}{2,}$/u.test(sach[2] ?? "") && !SAU_SO.has(sach[2]) && !laHanhChinh(sach.slice(2).join(" "))) ra.add("ngo");
@@ -97,14 +100,22 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
 
 // ── Bất biến trên mọi tin ───────────────────────────────────────────────────────────────────────────────────────────
 const HO = /(?:đường số|(?<!dân )phố số|(?<!\p{L})(?:cây|cầu|kênh|đê|tuyến) số|quốc lộ|tỉnh lộ|đường tỉnh|hương lộ|đường huyện|vành đai|tháng)\s+\d+[a-zđ]?(?![\p{L}\d])|liên (?:khu|ấp)\s+\d+(?:\s?[-/]\s?\d+)*(?![\p{L}\d])/giu;
-const NGUYEN_DOAN = [/^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?(?!sn\d)[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5|8\/3|26\/3|27\/7|23\/9|22\/12)$/u, /^đường 100 bình thới$/u];
+const NGUYEN_DOAN = [/^(?:đường\s+)?\d{1,3}\s?-?\s?(?:cl|tml)$/iu, /^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?(?!sn\d)[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5|8\/3|26\/3|27\/7|23\/9|22\/12)$/u, /^đường 100 bình thới$/u];
 const gon = (s: string) => s.normalize("NFC").replace(/\u00D0/g, "Đ").toLowerCase().replace(/\s+/g, " ");
 /** Địa danh kèm số («Thạnh Lộc 29»): cả đoạn là chữ rồi một số, không có chữ chỉ nhà, lô, hẻm. */
 const DIA_DANH_SO = (d: string) => /^(?:\p{L}+ ){2,}\d{1,3}[a-zđ]?$/u.test(d) && !d.split(" ").some((x) => (BO.has(x) && x !== "đường") || /^(?:tiền|diện|đất|hộ|kios|kiot|tầng|tòa|toà)$/.test(x));
+/** Bỏ số nhà, cụm ngõ kèm số ở đầu đoạn: «Hẻm 45 Lái Thiêu 107» còn «lái thiêu 107», để tên phía sau cũng được xét. */
+const boDauO = (d: string) => {
+  let t = d;
+  for (let i = 0; i < 4 && !NGUYEN_DOAN.some((x) => x.test(t)); i++) t = t.replace(/^(?:(?:(?:số nhà|nhà số|sn|số|hẻm|hẽm|ngõ|ngách|kiệt)\s+)+(?:số\s+)?[a-zđ]{0,2}\d\S*|\d\S*)[\s-]+(?!(?:tháng|bà trưng|nối dài)(?!\p{L}))/u, "");
+  return t;
+};
+/** Phần phường, quận có số ở đầu vào phải còn ở đầu ra. */
+const matPhuong = (vao: string, ra: string) => { const lay = (s: string) => (gon(s).replace(/(?:lô|căn hộ|căn|nhà|phòng) p\d\S*/gu, " ").match(/(?<![\p{L}\d])(?:phường|quận|p|q)\.?\s?\d{1,2}(?![\p{L}\d/])/gu) ?? []).map((x) => x.replace(/[.\s]/g, "")); const co = new Set(lay(ra)); return lay(vao).some((x) => !co.has(x)); };
 /** Phần tên mang số có ở đầu vào mà mất ở đầu ra. */
 function matTen(vao: string, ra: string): string[] {
   const r = gon(ra), mat = [...gon(vao).matchAll(HO)].map((m) => m[0]);
-  for (const d of tach(vao)) if (!laHanhChinh(d) && (NGUYEN_DOAN.some((x) => x.test(d)) || DIA_DANH_SO(d))) mat.push(d);
+  for (const d0 of tach(vao)) { const d = boDauO(d0); if (!laHanhChinh(d) && (NGUYEN_DOAN.some((x) => x.test(d)) || DIA_DANH_SO(d))) mat.push(d); }
   return mat.filter((x) => !r.includes(x));
 }
 const BO = new Set("số nhà sn lô căn block địa chỉ đc ngõ ngo ngách ngach hẻm hem hẽm hèm hẻn hém hêm nghách kiệt kiet kiêt trong đường phố bis".split(" "));
@@ -124,6 +135,10 @@ const sauSo = (d: string) => { const w = d.split(/[\s-]+/); while (w.length && (
 const nullDung = (vao: string) => {
   let thayHC = false;
   for (const d of tach(vao)) {
+    // Số thửa, số tờ bản đồ, «so 4» gõ không dấu: không phải tên đường.
+    if (/^\d\S* tổ \d+$/u.test(d)) continue;
+    if (/^(?:(?:thửa|tờ)(?: đất| bản đồ)?|so)(?: số)? \d+$/u.test(d)) continue;
+    if (!laHanhChinh(boDauO(d)) && NGUYEN_DOAN.some((x) => x.test(boDauO(d)))) return false;
     const hc = laHanhChinh(d), than = hc ? sauDonVi(d) : d, con = sauSo(than);
     const coTen = tu(con).some((x) => !BO.has(x)) && !laHanhChinh(con);
     const sauSoNha = hc ? /(?:^| )(?:số nhà|ngõ|ngách|hẻm|kiệt|\d+[a-zđ]?\/\d+)/u.test(than) && /\d[^ ]* +(?:đường |phố )?\p{L}{2,}/u.test(than) && !laHanhChinh(than.replace(/^.*\d[^ ]* +/u, "")) : con !== than;
@@ -134,15 +149,19 @@ const nullDung = (vao: string) => {
 };
 
 function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
-  const r = { tin: ds.length, truoc: 0, truocNha: 0, truocNgo: 0, sau: 0, matTen: 0, matChu: 0, trong: 0, trongLa: 0, soTran: 0, doi: 0 };
-  const vd: Record<string, string[]> = { sot: [], matTen: [], matChu: [], trongLa: [] };
+  const r = { tin: ds.length, truoc: 0, truocNha: 0, truocNgo: 0, sau: 0, sauNha: 0, sauNgo: 0, matPhuong: 0, matTen: 0, matChu: 0, trong: 0, trongLa: 0, soTran: 0, doi: 0 };
+  const vd: Record<string, string[]> = { sot: [], matPhuong: [], matTen: [], matChu: [], trongLa: [] };
   for (const t of ds) {
     if (!t.d?.trim()) continue;
     const a = truoc(t.d), b = f(t.d), lo = doLo(a);
     if (lo.size) r.truoc++;
     if (lo.has("nha")) r.truocNha++;
     if (lo.has("ngo")) r.truocNgo++;
-    if (doLo(b).size) { r.sau++; vd.sot.push(che(b)); }
+    const con = doLo(b);
+    if (con.has("nha")) r.sauNha++;
+    if (con.has("ngo")) r.sauNgo++;
+    if (con.size) { r.sau++; vd.sot.push(che(b)); }
+    if (b !== null && matPhuong(t.d, b)) { r.matPhuong++; vd.matPhuong.push(`${che(t.d)} → ${che(b)}`); }
     if (matTen(t.d, b ?? "").length) { r.matTen++; vd.matTen.push(`${che(t.d)} → ${che(b)}`); }
     if (b === null) {
       if (a !== null) r.trong++;
@@ -154,14 +173,15 @@ function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
     if (/\p{L}{2,} \d+[a-zđ]?$/u.test(tach(b)[0]) && !gon(b).match(HO) && !NGUYEN_DOAN.some((x) => x.test(tach(b)[0]))) r.soTran++;
   }
   console.log(`\n== ${ten}: ${r.tin} tin`);
-  console.log(`lộ số nhà hay số ngõ: ${r.truoc} → ${r.sau} (trần ${TRAN}) · trước: số nhà ${r.truocNha}, số ngõ ${r.truocNgo}`);
-  console.log(`phần tên mang số bị mất: ${r.matTen} · mất chữ của tên đường: ${r.matChu} · ô thành trống: ${r.trong}, sai dạng: ${r.trongLa}`);
+  console.log(`lộ số nhà hay số ngõ: ${r.truoc} → ${r.sau} (trần ${TRAN}) · số nhà ${r.truocNha} → ${r.sauNha}, số ngõ ${r.truocNgo} → ${r.sauNgo}`);
+  console.log(`phần tên mang số bị mất: ${r.matTen} · mất chữ của tên đường: ${r.matChu} · ô thành trống: ${r.trong}, sai dạng: ${r.trongLa} · mất phường, quận: ${r.matPhuong}`);
   console.log(`đổi chữ (không kể trống): ${r.doi} · số trần cuối tên, giữ theo phạm vi: ${r.soTran}`);
   const dem = (x: string[]) => [...x.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((p, q) => q[1] - p[1]).slice(0, 40).map(([k, n]) => `    ${n}× ${k}`).join("\n");
   for (const [k, x] of Object.entries(vd)) if (x.length) console.log(`  [${k}]\n${dem(x)}`);
   const loi: string[] = [];
   if (r.sau > TRAN) loi.push(`PB43 còn lộ: ${ten} ${r.sau} tin`);
   if (r.matTen) loi.push(`PB43 mất phần tên mang số: ${ten} ${r.matTen} tin`);
+  if (r.matPhuong) loi.push(`PB43 mất phường, quận: ${ten} ${r.matPhuong} tin`);
   if (r.matChu) loi.push(`PB43 mất chữ: ${ten} ${r.matChu} tin`);
   if (r.trongLa) loi.push(`PB43 trống sai dạng: ${ten} ${r.trongLa} tin`);
   return { r, loi };

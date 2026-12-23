@@ -15,7 +15,7 @@ const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).tr
 const goc = git("merge-base", "HEAD", "origin/main");
 let sai = 0;
 const kiem = (ok, m) => { console.log(`${ok ? "ok  " : "FAIL"} ${m}`); if (!ok) sai++; };
-const doi = [...new Set([...git("diff", "--name-only", goc).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")].filter(Boolean))].sort();
+const doi = [...new Set([...git("diff", "--no-renames", "--name-only", goc).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")].filter(Boolean))].sort();
 const ngoai = (ds) => ds.filter((f) => !VUNG.some((re) => re.test(f)));
 console.log(`# merge-base ${goc.slice(0, 8)} · ${doi.length} tệp đổi`);
 kiem(ngoai(doi).length === 0, `chỉ chạm vùng của hàng${ngoai(doi).length ? ` — ngoài vùng: ${ngoai(doi).join(", ")}` : ""}`);

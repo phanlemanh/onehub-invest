@@ -26,23 +26,26 @@ const CU_MOI = String.raw`(?:(?:cũ|mới)(?!\p{L})${SAU})?`;
 const DAU_MA_DUONG = "ql|tl|hl|đt|dt|đh|dh|đx|dx|tx|ht";
 const TA_NHA = String.raw`(?:lầu|lẩu|tầng|trệt|tấm|mặt|mt|m2|m²|pn|phòng|ngủ|wc|tỷ|tỉ|triệu|x|xẹt|sẹc|căn|chiều|ô tô|oto)(?!\p{L})`;
 const NOI_DAI = String.raw`(?:nối dài|mở rộng)(?!\p{L})`;
-const TU_HANH_CHINH = String.raw`(?:phường|quận|huyện|xã|thị trấn|thị xã|tp(?!\p{L})|t\.p|thành phố|tỉnh|p\.?\s*\d|q\.?\s*\d|f\.?\s*\d|kp(?!\p{L})|khu phố|tổ\s+\d|tổ dân phố|tdp(?!\p{L})|xóm\s+\d|ấp(?!\p{L})|thôn(?!\p{L}))`;
+const TU_HANH_CHINH = String.raw`(?:phường|quận|huyện|xã|thị trấn|thị xã|tp(?!\p{L})|t\.p|thành phố|tỉnh|[pqf]\.?\s*\d{1,2}(?!\d)|phuong\s+\d|quan\s+\d|kp(?!\p{L})|khu phố|khóm\s+\d|tổ\s+\d|tổ dân phố|tdp(?!\p{L})|xóm\s+\d|ấp(?!\p{L})|thôn(?!\p{L}))`;
 const HANH_CHINH = re(`^${TU_HANH_CHINH}`);
 /** «Lý Thường Kiệt 12», «Võ Văn Kiệt»: chữ «Kiệt» sau các tiếng này là tên người, không phải cụm. */
-const CHU_CUM = String.raw`(?:ngõ|ngo|ngách|ngach|nghách|hẻm|hẽm|hèm|hẻn|hém|hêm|hem|(?<!(?:thường|thuờng|thương|văn|tuấn|anh|thuong|van|tuan)\s+)(?:kiệt|kiêt|kiet))`;
+const CHU_CUM = String.raw`(?:ngõ|ngỏ|ngo|ngách|ngach|nghách|ngạch|hẻm|hẽm|hèm|hẻn|hém|hêm|hem|(?<!(?:thường|thuờng|thương|văn|tuấn|anh|thuong|van|tuan)\s+)(?:kiệt|kiêt|kiet))`;
 
 // ── Bước 1: tên đường mang số ───────────────────────────────────────────────────────────────────────────────────────
-const NGAY = String.raw`(?:3\s?[/-]\s?2|8\s?[/-]\s?3|26\s?[/-]\s?3|30\s?[/-]\s?4|1\s?[/-]\s?5|19\s?[/-]\s?5|27\s?[/-]\s?7|2\s?[/-]\s?9|23\s?[/-]\s?9|22\s?[/-]\s?12)`;
+const NGAY = String.raw`(?:0?3\s?[/-]\s?0?2|0?8\s?[/-]\s?0?3|26\s?[/-]\s?0?3|30\s?[/-]\s?0?4|0?1\s?[/-]\s?0?5|19\s?[/-]\s?0?5|27\s?[/-]\s?0?7|0?2\s?[/-]\s?0?9|23\s?[/-]\s?0?9|22\s?[/-]\s?12)`;
 /** Chữ đứng trước «số N» mà «số N» là tên: loại đường, địa danh đánh số («Cầu Số 5», «Cây Số 9»), và chữ «đường» gõ sai. */
-const CHI_SO = String.raw`(?:đường|đg\.?|dg|(?<!dân\s+)phố|xá|khu|cư|tuyến|hộp|duong|đ\.|d\.|cây|cầu|kênh|đê|ô tô|đuong|đướng|đươfng|đưofng|đưừng|đườnng|đừng)`;
+const CHI_SO = String.raw`(?:đường|đg\.?|dg|(?<!(?:dân|nhà|mặt)\s+)phố|xá|khu|(?<!chung\s+)cư|tuyến|hộp|duong|(?<![\p{L}\d])đ|đ\.|d\.|cây|cầu|kênh|đê|ô tô|đuong|đướng|đươfng|đưofng|đưừng|đườnng|đừng)`;
+/** Mã đường «35CL», «56-TML»: cùng ô thật có «Đường Số 35 - CL», «Đường 56-TML». */
+const MA_DUOI = String.raw`\d{1,3}\s?-?\s?(?:cl|tml)(?![\p{L}\d])`;
 const N = String.raw`\d+[a-zđ]?(?![\p{L}\d])`;
 const TEN_CO_SO = re(String.raw`(?<![\p{L}\d])(?:${[
   String.raw`${CHI_SO}\s*số\s*(?:[a-zđ]{1,2})?\d+[a-zđ]{0,3}(?![\p{L}\d])`,
-  String.raw`(?:đường\s+)?(?:quốc l[ộô]|hương l[ộô]|tỉnh lộ|đường tỉnh|đường huyện|vành đai)\s*${N}`,
-  String.raw`(?:đường\s+)?(?:${DAU_MA_DUONG})\s?${N}`,
-  String.raw`liên (?:khu|ấp|tỉnh|tổ)\s*(?:\d+(?:\s*[-_]\s*\d+)+[a-zđ]?|\d+\s*/\s*\d+[a-zđ]?|${N})(?![\p{L}\d])`,
+  String.raw`(?:đường\s+)?(?:quốc l[ộô]|hương l[ộô]|tỉnh l[ộô]|đường tỉnh|đường huyện|vành đai)\s*(?:\d[.,]\d(?!\d)|${N})`,
+  String.raw`(?:đường\s+)?(?:${DAU_MA_DUONG})(?:\s?|\.\s?|\s?[-–]\s?)${N}`,
+  String.raw`li[êe]n (?:khu|ấp|tỉnh|tổ)\s*(?:\d+(?:\s*[-_]\s*\d+)+[a-zđ]?|\d+\s*/\s*\d+[a-zđ]?|${N})(?![\p{L}\d])`,
   String.raw`(?<!\d\s?/\s?|\d-)\d{1,2}[\s.–-]*(?:tháng(?!\p{L})(?:\s*\d{1,2}(?!\d))?|thang\s*\d{1,2}(?!\d))`,
   String.raw`(?:tháng|thang)\s*\d{1,2}(?!\d)`,
+  String.raw`(?:đường\s+)?(?:số\s+)?${MA_DUOI}`,
   String.raw`(?<!\d\s?/\s?|\d-)2 bà trưng(?!\p{L})`,
   String.raw`huyện (?:trân công chúa|thanh quan)|(?:xã đàn|ấp bắc)(?:\s+\d(?![\p{L}\d/]))?`,
   String.raw`(?:đường\s+)?100 b[ìi]nh th[ớo]i`,
@@ -53,11 +56,11 @@ const TEN_CO_SO = re(String.raw`(?<![\p{L}\d])(?:${[
 const KHONG_CHE = /^100 /u;
 /** «D2», «N9» đứng một mình trong đoạn, sau số nhà hay trước cụm, phường: tên đường đặt bằng mã. */
 const DON_VI_SO = String.raw`(?:p|q|f|kp|tổ|xóm|ấp|khu phố|phường|quận)\.?\s*\d+[a-zđ]?`;
-const MA_TEN = re(String.raw`(?<=^|^(?:${DON_VI_SO}\s+)?(?:(?:số nhà|nhà số|sn|số|lô đất|căn hộ|lô|căn|nhà|block|mặt tiền|đối diện)\s+${MA}|(?:[a-zđ]{1,2}(?=\d+/))?${SO})\s+(?:-\s+)?|${CHU_CUM}\s*(?:số\s*)?${MA}\s+(?:-\s+)?)(?!(?:p|q|f|k|kp|sn)\d)[a-zđ]{1,2}\d+[a-zđ]?(?=$|(?:\s+(?:${CHU_CUM}\s*(?:số\s*)?${MA}|(?:số nhà|nhà số|số|sn)\s*${MA})){0,3}\s*(?:$|[–(-]|${TU_HANH_CHINH}))`, "giu");
+const MA_TEN = re(String.raw`(?<=^|^(?:${DON_VI_SO}\s+)?(?:(?:số nhà|nhà số|sn|số|lô đất|căn hộ|lô|căn|nhà|block|mặt tiền|đối diện)\s+${MA}|(?:[a-zđ]{1,2}(?=\d+/))?${SO})\s+(?:-\s+)?|${CHU_CUM}\s*(?:số\s*)?${MA}\s+(?:-\s+)?)(?!(?:p|q|f|k|kp|sn)\d)[a-zđ]{1,2}\d+[a-zđ]?(?=$|(?:\s+(?:${CHU_CUM}\s*(?:số\s*)?${MA}|(?:số nhà|nhà số|số|sn)\s*${MA})){0,3}\s*(?:$|\(|[–-](?!\d)|${TU_HANH_CHINH}))`, "giu");
 /** Mọi cách ghi số nhà, số cụm: chỉ dùng để xem quanh một ngày còn tên nào khác không. */
 const CACH_GHI = re(String.raw`(?<![\p{L}\d])(?:${CHU_CUM}\s*(?:số\s*)?${MA}|(?:số nhà|nhà số|lô đất|căn hộ|số|sn|lô|căn|nhà|block)\s*:?\s*${MA}|[a-zđ]{1,2}\d+(?:/\d+)+|${SO})`, "giu");
-const TRUOC_NGAY = re(String.raw`(?:^|(?:^|[\s(])(?:đường|phố|đại lộ|đ\.|kênh|mùng|mồng|gần|khu|mặt tiền|mt|đập|tượng đài|đối diện)|[(–-]|^(?:p|q|f|kp|tổ|ấp|xóm|khu phố|phường|quận)\.?\s*\d*[a-zđ]?)\s*$`);
-const SAU_NGAY = re(String.raw`^\s*(?:$|[().;–-]|${NOI_DAI}|${TU_HANH_CHINH})`);
+const TRUOC_NGAY = re(String.raw`(?:^|(?:^|[\s(])(?:đường|duong|phố|pho|đại lộ|đ\.|kênh|mùng|mồng|gần|góc|khu|mặt tiền|mt|đập|tượng đài|đối diện)|[(–-]|^(?:p|q|f|kp|tổ|ấp|xóm|khu phố|phường|quận)\.?\s*\d*[a-zđ]?)\s*$`);
+const SAU_NGAY = re(String.raw`^\s*(?:$|[().;&–-]|(?:và|giao|với|khu|kdc|kcn)(?!\p{L})|${NOI_DAI}|${TU_HANH_CHINH})`);
 const MOT_NGAY = re(String.raw`(?<![\d/-])${NGAY}(?![\d/]|\s?-\s?\d|\p{L})`, "giu");
 
 type Kho = string[];
@@ -74,17 +77,17 @@ function che(doan: string, kho: Kho): string {
 // ── Bước 2: số nhà, số cụm ──────────────────────────────────────────────────────────────────────────────────────────
 /** Số đứng đầu là lời tả hay một phần tên: «7 nối dài», «2 mặt tiền». Từ hai chữ số trở lên trước «mặt tiền», «tầng» là số nhà. */
 const SO_LA_TEN = re(String.raw`^(?:(?:nhà|số|căn)\s+){0,2}(?:\d+[a-zđ]?${SAU}${NOI_DAI}|\d${SAU}(?:tầng|lầu|mặt tiền)(?!\p{L}))`);
-const DAU_SO = re(String.raw`^(?:(?:địa chỉ|đc)\s*:?\s*)?(?:(?:số nhà|nhà số|sn|số)\s*:?\s*${MA}|${SO})(?:\s*(?:[+&]|và)\s*${SO})*(?:\s+(?:bis|[a-d])(?=\s+\p{L}{2,}|$))?${SAU}${CU_MOI}`);
+const DAU_SO = re(String.raw`^(?:(?:địa chỉ|đc)\s*:?\s*)?(?:(?:số nhà|nhà số|sn|số)\s*:?\s*${MA}|${SO})(?:\s*(?:[+&]|và|đến)\s*${SO})*(?:\s+(?:bis|[a-d])(?=\s+\p{L}{2,}|$))?${SAU}${CU_MOI}`);
 const DAU_LO = re(String.raw`^(?:lô đất|căn hộ|lô|căn|nhà|block)\s+(?:số\s+)?(?!\d+x(?!\p{L}))[a-zđ]{0,3}\d[\p{L}\d]*(?:\s?[-/.&]\s?[\p{L}\d]*\d[\p{L}\d]*)*(?![\p{L}\d])${SAU}${CU_MOI}`);
 /** «K123/45 Hoàng Diệu», «B7/12 …»: mã chữ kèm gạch chéo là số nhà; mã trần («D2», «TX22») là tên đường. */
 const DAU_MA_CHEO = re(String.raw`^[a-zđ]{1,2}\s?\d+[a-zđ]?(?:\s?/\s?[a-zđ]?\d+[a-zđ]?\d*)+(?![\p{L}\d])${SAU}`);
 /** «K664 Trưng Nữ Vương»: kiệt viết tắt đứng trước một tên từ hai tiếng; «K20», «K7 Starlake» là tên. */
-const DAU_KIET_TAT = /^k\s?\d{2,}[a-zđ]?\s+(?=\p{L}+\s+\p{L}+)/iu;
+const DAU_KIET_TAT = /^k\.?\s?\d+[a-zđ]?\s?[/-]?\s?h\d+(?:\/\d+)*\s+(?=\p{L}{2,})|^k\.?\s?\d{2,}[a-zđ]?\s+(?=\p{L}+\s+\p{L}+)/iu;
 /**
  * Số nhà có chữ báo trước, hay mã chữ có gạch chéo, ở bất kỳ chỗ nào: «số 45», «số nhà A45», «SN 45», «lô A1-2», «căn A12», «nhà 45», «K45/6».
  * «Đường Lô 2» là tên; «nhà 2 lầu», «nhà 1,5 lầu» là lời tả nên «nhà» chỉ xét số từ hai chữ số; «căn hộ 8X» là tên.
  */
-const CO_CHU_BAO = re(String.raw`(?<![\p{L}\d])(?:(?:(?:số nhà|nhà số|sn)\s*:?\s*|(?<!dân phố\s+)số\s*:?\s*)${MA}(?!\s*${NOI_DAI})(?:\s+${CU_MOI})?|(?<!(?:đường|đại)\s+)(?:lô đất|căn hộ|lô|căn|block)\s+(?:số\s+)?(?!\d+x(?!\p{L}))[a-zđ]{0,3}\d+[a-zđ]?(?:\s?[-/.&]\s?[a-zđ]{0,3}\d+[a-zđ]?)*(?![\p{L}\d])(?!\s*${TA_NHA})|(?:(?<!tòa\s+)nhà\s+|(?<=tòa nhà\s+))(?=\d{2,}(?![.,]))${SO}(?!\s*${TA_NHA})|[a-zđ]{1,2}\d+[a-zđ]?(?:/\d+[a-zđ]?)+(?![\p{L}\d]))`, "giu");
+const CO_CHU_BAO = re(String.raw`(?<![\p{L}\d])(?:(?:(?:số nhà|nhà số|sn)\s*:?\s*|(?<!dân phố\s+)số\s*:?\s*)${MA}(?!\s*${NOI_DAI})(?:\s+${CU_MOI})?|(?<!(?:đường|đại)\s+)(?:lô đất|căn hộ|(?<!tỉnh\s+)lô|(?<!nguyên\s+)căn|block)\s+(?:số\s+)?(?!\d+x(?!\p{L}))[a-zđ]{0,3}\d+[a-zđ]?(?:\s?[-/.&]\s?[a-zđ]{0,3}\d+[a-zđ]?)*(?![\p{L}\d])(?!\s*${TA_NHA})|(?:(?<!tòa\s+)nhà\s+|(?<=tòa nhà\s+))(?=\d{2,}(?![.,]))${SO}(?!\s*${TA_NHA})|[a-zđ]{1,2}\d+[a-zđ]?(?:/\d+[a-zđ]?)+(?![\p{L}\d]))`, "giu");
 /** Số có gạch chéo sau chữ hay sau số; số nhà dính sau tên đã che («Đường số 12/4»), và số trần đứng cuối ngay sau tên đã che («Đường số 7 45»). */
 const CHEO = re(String.raw`(?<=\p{L}[\s-]+|\d[a-zđ]?\s+)\d+[a-zđ]?(?:\s?/\s?(?:\d*[a-zđ]?\d*|\d+[a-zđ]{2}|[a-zđ]{2}\d+)(?!\p{L}))+(?![\p{L}\d])`, "giu");
 const SAU_TEN_CHE = re(String.raw`(?<=${CHE})(?:(?:\s?/\s?\d+[a-zđ]?)+(?![\p{L}\d])|\s+${SO}(?=\s*(?:$|[(–-]|${TU_HANH_CHINH})))`, "giu");
@@ -96,16 +99,16 @@ const DUONG_KEP = re(String.raw`^(đường)\s+(?:[1-9]\d{2,}[a-zđ]?|\d+[a-zđ]
 type Cum = "Ngõ" | "Ngách" | "Hẻm" | "Kiệt";
 const loaiCum = (chu: string): Cum => {
   const c = chu.toLowerCase();
-  return c.startsWith("k") ? "Kiệt" : c.startsWith("h") ? "Hẻm" : c === "ngõ" || c === "ngo" ? "Ngõ" : "Ngách";
+  return c.startsWith("k") ? "Kiệt" : c.startsWith("h") ? "Hẻm" : c === "ngõ" || c === "ngỏ" || c === "ngo" ? "Ngõ" : "Ngách";
 };
-const CUM = re(String.raw`(?:^|(?<=[\s(.-]))(?:(?:đường|trong)\s+(?=\S+\.?\s*(?:số\s*)?\d))?(${CHU_CUM})[.:]?\s*(?:số\s*)?${SO}(?:\s+mét(?!\p{L}))?${SAU}${CU_MOI}`, "giu");
+const CUM = re(String.raw`(?:^|(?<=[\s(.-]))(?:(?:đường|trong)\s+(?=\S+\.?\s*(?:số\s*)?\d))?(${CHU_CUM})[.:]?\s*(?:số\s*)?${SO}(?:\s*(?:[+&]|và|đến)\s*(?:số\s*)?${SO})*(?:\s+[a-d](?=\s+\p{L}{2,}))?(?:\s+mét(?!\p{L}))?${SAU}${CU_MOI}`, "giu");
 /** «Hẻm C7D Phạm Hùng», «Hẻm KC32/90 …»: mã có chữ là số của cụm khi kèm gạch chéo, còn tên đường phía sau hay đứng sau tên đường; «Hẻm D20» là tên. */
 const CUM_MA = re(String.raw`(?:^|(?<=[\s(-]))(${CHU_CUM})\.?\s*(?:số\s*)?[a-zđ]{1,2}\d+[a-zđ]?(?:(?:\s?/\s?\d+[a-zđ]?)+(?![\p{L}\d])${SAU}|\s+(?=\p{L}{2,})(?!${TU_HANH_CHINH})|(?<=[\p{L}\d]\s+${CHU_CUM}\.?\s*(?:số\s*)?[a-zđ]{1,2}\d+[a-zđ]?)(?=$|\s+${TU_HANH_CHINH}))`, "giu");
 /** Đoạn chỉ có cụm và mã: «Hẻm C7» đứng cạnh một đoạn tên đường thì C7 là số hẻm. */
 const CUM_MA_TRON = re(String.raw`^${CHU_CUM}\.?\s*(?:số\s*)?[a-zđ]{1,2}\d+[a-zđ]?$`);
 /** «B10 Ngõ 109 Trường Chinh»: mã đứng ngay trước cụm có số là số nhà. */
 const MA_TRUOC_CUM = re(String.raw`^[a-zđ]{1,2}\d+[a-zđ]?\s+(?=${CHU_CUM}\s*(?:số\s*)?\d[^\s]*\s+\p{L}{2,})`);
-const LOI_TA_TRUOC = /^(?:cần |cho )?(?:nhà|bán|thuê|cuối|đầu|nguyên căn|chung cư|tập thể|đối diện|mặt tiền|gần)(?!\p{L})/iu;
+const LOI_TA_TRUOC = /^(?:cần |cho )?(?:nhà|bán|thuê|cuối|đầu|nguyên căn|chung cư|tập thể|đối diện|mặt tiền|gần|sát|cách|phân lô)(?!\p{L})/iu;
 const CO_CHU_CUM = /^(?:ngõ|ngách|hẻm|hẽm|kiệt)(?!\p{L})/iu;
 const CO_CHU_DUONG = /^(?:đường|phố|đại lộ|ngõ|ngách|hẻm|hẽm|kiệt)(?!\p{L})|^\uA000/iu;
 
@@ -117,11 +120,13 @@ const DOI_CHU = /(\d[a-zđ]?)(?=(?:ngõ|ngách|hẻm|kiệt|đường|phố)(?!\
 const DINH_TEN = /(?<!\p{L}\d*)(\d)(?=(?!Bis)\p{Lu}\p{Ll}{2,})/gu;
 /** «Tổ 45 đường Bắc Hải»: tổ đứng trước tên đường trong cùng đoạn, nên đoạn vẫn là tên đường. */
 const TO_TRUOC_DUONG = /^tổ\s+\d+[a-zđ]?\s+(?=(?:đường|phố)\s+\p{L}{2,})/iu;
+/** «Khu phố 2 đường Trần Phú», «Khu phố 14 Huỳnh Tấn Phát»: sau đơn vị nhỏ còn tên đường trong cùng đoạn. */
+const DON_VI_ROI_TEN = re(String.raw`^(?:tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|kp|khóm)(?:\.?\s*\d+[a-zđ]?\s+(?!${TU_HANH_CHINH})(?=\p{L}{2,}\s+\p{L}|${CHE})|(?!\p{L}).*\s(?:đường|phố)\s+(?=\p{L}{2,}|${CHE}|\d)|(?!\p{L}).*\s${CHE})`);
 
 /** Đơn vị dưới phường: đứng trước tên đường được («Tổ 5, Lê Lợi»), nên không báo hiệu phần còn lại là quận, tỉnh. */
-const DON_VI_NHO = /^(?:tổ|tdp|xóm|khu phố|kp|ấp|thôn)(?!\p{L})/iu;
+const DON_VI_NHO = /^(?:tổ|khóm|tdp|xóm|khu phố|kp|ấp|thôn)(?!\p{L})/iu;
 /** Phần mở đầu của đoạn hành chính: từ chỉ đơn vị kèm số hay chữ đứng liền. */
-const MO_HANH_CHINH = re(String.raw`^(?:p|q|f|kp|tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|phường|quận|huyện|xã|tp)\.?\s*\d*[a-zđ]?(?:\s?[/-]\s?\d+)?(?!\p{L})`);
+const MO_HANH_CHINH = re(String.raw`^(?:p|q|f|kp|khóm|tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|phường|quận|huyện|xã|tp)\.?\s*\d*[a-zđ]?(?:\s?[/-]\s?\d+)?(?!\p{L})`);
 /** Ngoặc chỉ chứa số nhà hay cụm ngõ: số cũ, số mới thì bỏ cả ngoặc, còn lại thì bỏ dấu ngoặc để xét như chữ thường. */
 const NGOAC = re(String.raw`\(\s*((?:(?:(?:số nhà|nhà số|lô đất|căn hộ|số|cũ|mới|sn|nhà|lô|căn|block|${CHU_CUM})\s*)+${MA}|${SO}|[a-zđ]{1,2}\d+(?:/\d+)+)(?:\s*(?:cũ|mới))?)\s*\)`, "giu");
 const boNgoac = (ca: string, trong: string) => {
@@ -130,12 +135,79 @@ const boNgoac = (ca: string, trong: string) => {
   return /^\d/.test(trong) ? ` số ${trong} ` : ` ${trong} `;
 };
 /** «Tổ 5 45 Lê Lợi»: số trần giữa đơn vị có số và một tên. */
-const SO_TRAN_SAU_DON_VI = re(String.raw`(?<=^(?:p|q|f|kp|tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|phường|quận)\.?\s*\d+[a-zđ]?\s+)${SO}(?=\s+\p{L}{2,})(?!${SAU}${NOI_DAI})`, "giu");
+const SO_TRAN_SAU_DON_VI = re(String.raw`(?<=^(?:p|q|f|kp|khóm|tổ dân phố|tdp|tổ|xóm|ấp|thôn|khu phố|phường|quận)\.?\s*\d+[a-zđ]?\s+(?:-\s+)?)${SO}(?=\s+\p{L}{2,})(?!${SAU}${NOI_DAI})`, "giu");
 /** «Thôn Đoài 45 Lê Lợi»: đơn vị gọi bằng tên thì chỉ số từ hai chữ số, vì «Khu phố Phú Hòa 1» là tên. */
 const SO_TRAN_SAU_TEN = re(String.raw`(?<=\p{L}\s+)(?!\d(?:[a-zđ]{1,2})?\s)${SO}(?=\s+\p{L}{2,})(?!${SAU}${NOI_DAI})(?!\s*${TA_NHA})`, "giu");
 
+/** Đưa các cách gõ khác nhau về một: «Ng. 45», «Số.45», «No.45», «so nha 45», «số cũ: 45», «thửa đất số 6», «Lê Lợi/45», «[ngõ 45]». */
+const GO_LAI: readonly [RegExp, string][] = [
+  [/\[([^\]]*\d[^\]]*)\]/g, "($1)"],
+  [/(?<![\p{L}\d])ngh\.\s*(?=\d)/giu, "Ngách "], [/(?<![\p{L}\d])ng\.\s*(?=\d)/giu, "Ngõ "],
+  [/(?<![\p{L}\d])(?:đ\/c|địa chỉ|đc)\s*:\s*/giu, ""],
+  [/(?<![\p{L}\d])(?:so|sô)\s+(?:nha|nhà)(?!\p{L})/giu, "số nhà"],
+  [re(String.raw`(?<![\p{L}\d]|(?:duong|đ\p{L}{0,4}g|dg|cu|cư|khu|pho|phố)\s+)(?:so|sô|no\.|#)\s*(?=\d)`, "giu"), "số "],
+  [/(?<![\p{L}\d])(số nhà|nhà số|số|sn)\s*[.:–-]+\s*(?=\p{L}?\d)/giu, "$1 "],
+  [/(?<![\p{L}\d])(?:số|sn)\s+(?:cũ|mới)\s*:?\s*(?=\p{L}?\d)/giu, "số "],
+  [/(?<=\p{L}{2,}\s\p{L}{2,})\s*(?:\/\s*(?=\d)|\.\s*(?=\d+\/\d))/giu, " số "], [/(?<=\p{L}{2,}\s\p{L}{2,})\s*\/\s*(?=(?:hẻm|ngõ|ngách|kiệt)(?!\p{L}))/giu, " "],
+];
+/** Số dính một tiếng viết thường («45nguyễn trãi», «10an Dương Vương»): tách ra, trừ đơn vị đo và chữ chỉ quy mô. */
+const DINH_THUONG = /(?<![\p{L}\d]\d*)(\d+(?:\/\d+)*)(?=(?!(?:mét|met|xẹt|xet|sẹc|sec|tầng|tang|lầu|lau|lẩu|triệu|trieu|tấn|chỗ|chổ|phút|phut|bis|bước|căn|phòng|cổng|tháng|thang|nền|người)(?!\p{L}))(?:an\s+d|(?=\p{L}{3})\p{L}{0,3}[aeiouyăâêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]\p{L}+\s+\p{L}))/giu;
+/** Số thửa, số tờ bản đồ, số phòng: chỉ đúng một thửa, một phòng như số lô. */
+const THUA_PHONG = re(String.raw`(?<![\p{L}\d])(?:thửa(?:\s+đất)?|tờ(?:\s+bản đồ)?|(?<!hải\s+)phòng|(?<!(?:căn|hộ)\s+)p(?=\d{3}))\s*(?:số\s*)?:?\s*(?:\d{3,}|(?<!phòng\s*(?:số\s*)?)\d+)(?:\s?[/-]\s?\d+)*(?![\p{L}\d])`, "giu");
+
+// ── Chốt cuối: chữ số không nhận ra thì bỏ ──────────────────────────────────────────────────────────────────────────
+/*
+ * Các luật trên bỏ số nhà theo chữ đứng quanh nó, nên một chữ lạ («Biệt thự 45 Lê Lợi») sẽ lọt. Chốt này hỏi ngược lại: chữ số còn
+ * lại phải thuộc một trong các loại dưới, không thì bỏ. Tên đã che không có chữ số nên không bao giờ tới đây.
+ */
+const MOT_SO = /[\p{L}\d]*\d[\p{L}\d]*(?:(?:[.,/\\_+'–-]|\s[-–]\s(?=\d))+[\p{L}\d]*\d[\p{L}\d]*)*/gu;
+const CHU_DUONG = String.raw`(?:đường|đường nhựa|đ\p{L}{1,4}g|dường|đg|dg|đ\.|d\.|duong|(?<!(?:nhà|mặt)\s+)phố|quốc l\p{L}|tỉnh l\p{L}|hương l\p{L}|quoc l\p{L}|tinh l\p{L}|vành đai|đê bao|km)`;
+/** Đơn vị và mốc đứng ngay trước số: «Phường 5», «Khu 6», «Ngã 4», «Tập đoàn 7», «Đường số 7». */
+const SAU_DON_VI = re(String.raw`(?:^|[^\p{L}\d])(?:phường|phuong|p|quận|quan|q|f|huyện|xã|tổ dân phố|tdp|tổ|to|xóm|ấp|âp|ap|thôn|khu phố|khu|khóm|đội|khối|cụm|kp|kdc|kcn|cấp|ngã|nga|tập đoàn|nhánh|giai đoạn|đường lô|(?:${CHU_DUONG}|tổ|ấp|xá|khu|cư|dân phố)\s*s[ốôo])\.?\s*$`);
+/** Địa danh đặt tên đường bằng số: số đứng sau là tên dù phía sau còn chữ («Thạnh Lộc 29 chợ Cầu Đồng»). */
+const SAU_DIA_DANH = /(?:thạnh lộc|thạnh xuân|hiệp thành|an thượng|bàu cát|đông thạnh|tân thới nhất|tân thới hiệp|tân chánh hiệp|tân hiệp|an phú đông|trung mỹ tây|xuân thới (?:thượng|sơn|đông)|bình hòa|thới an|an cư|đa phước|mỹ phước|vĩnh phú|lái thiêu|bình phú)\s*$/iu;
+const SAU_DUONG = re(String.raw`(?:^|[^\p{L}\d])${CHU_DUONG}\s*[.-]?\s*$`);
+/** Chữ báo số nhà đứng ngay trước: số sau nó không được coi là số cuối tên. */
+const SAU_CHU_BAO = re(String.raw`(?:^|[^\p{L}\d])(?:số|so|sô|nhà|căn|lô|sn|thửa|tờ|đất|từ|đến|hoặc|tại|ở|gần|sát|ngay|góc|cách|bán|thuê|dãy|kiot|kios|villa|biệt thự|shophouse|khách sạn|văn phòng|nhà phố|nhà riêng|phòng trọ|tòa nhà|tòa|cao ốc|kho|mt|mb|hxh|mặt phố|${CHU_CUM})\s*$`);
+const DO_DAC = /^\d+(?:[.,]\d+)?\s?(?:m\d*|m2|m²|km|ha|x|xẹt|sẹc|pn|wc|mét|tỷ|tỉ|tr|triệu|lầu|lẩu|tầng|tấn|chỗ|chổ|phút|phut|')$/iu;
+const SAU_DO_DAC = re(String.raw`^(?:'|\s*(?:${TA_NHA}|(?:m|km|ha|tấn|chỗ|chổ|phút|phut|bước|xíu|cây|tr)(?!\p{L})|%))`);
+const HET_TEN = re(String.raw`^\s*(?:$|[().;&–-]|(?:giáp|giao|trong|ngay|gần|sát|vào|qua|đi|ra|cách|cũ|mới|khu|kdc|kđt|kcn|đường|phố)(?!\p{L})|${NOI_DAI}|${TU_HANH_CHINH})`);
+const CON_TEN = /^\s+(?:\p{L}{2,}\s+\p{L}|(?:đường|phố)(?!\p{L})|\uA000)/iu;
+function giuSo(x: string, truoc: string, sau: string): boolean {
+  if (DO_DAC.test(x) || (/^\d+(?:[.,]\d+)?$/.test(x) && SAU_DO_DAC.test(sau))) return true;
+  // Đơn vị viết liền: «P14», «Q10», «KP3»; phòng «P302» thì không.
+  if (/^đ\p{L}{2,4}g\d{1,2}[a-zđ]?$/iu.test(x) || /^(?:p|q|f|kp|phường|quận|ấp|tổ|km)\d{1,2}(?:tb)?(?:[+.,]\d+)?$/iu.test(x)) return true;
+  if (SAU_DON_VI.test(truoc)) return /^\p{L}{0,5}\d{1,3}(?:[a-zđ]|bis)?(?:[.,/-]\d+[a-zđ]?)?(?:[.,]?q\d{1,2})?$/iu.test(x);
+  if (/\/|\\/.test(x)) return false;
+  if (SAU_DIA_DANH.test(truoc)) return /^\d{1,3}[a-zđ]?(?:[-_+]\d{1,2}[a-zđ]?)*$/iu.test(x.replace(/\s/g, ""));
+  if (/^\d/.test(x)) {
+    // «Đường 28 Bình Phú» là tên; từ ba chữ số mà sau còn tên thì là số nhà («đường 551 Lê Văn Khương»).
+    if (SAU_DUONG.test(truoc)) return !(/^\d{3}/.test(x) && CON_TEN.test(sau) && !HET_TEN.test(sau));
+    if (/^\s*$/.test(truoc)) return re(`^\\s*${NOI_DAI}`).test(sau);
+    if (/(?:^|\s)(?:và|&)\s*$/iu.test(truoc) || !/[\p{L}\uA000]\s*[._-]?\s*$/u.test(truoc) || SAU_CHU_BAO.test(truoc)) return false;
+    // Số cuối tên («An Thượng 2», «Đông Thạnh 2-3», «Vành đai 2.5») giữ theo phạm vi; số kẹp giữa hai tên thì chỉ giữ số một chữ số.
+    return /^\d{1,4}[a-zđ]{0,3}(?:[-+.,_]\d{1,2}[a-zđ]?)*$/iu.test(x.replace(/\s/g, "")) && (HET_TEN.test(sau) || /^\d$/.test(x));
+  }
+  // Mã có chữ («D2», «DA1-1», «S2.08», «CT4»): là tên hay mã toà, trừ khi đứng đầu và sau nó là tên đường thì là số nhà.
+  return !(/^\s*$/.test(truoc) && CON_TEN.test(sau) && !HET_TEN.test(sau.replace(/^\s+(?:đường|phố)(?!\p{L})/iu, " x")) && !/^đ\d/iu.test(x) && (/\d{2}|\d-|\d\./.test(x) || /^\s+(?:đường|phố)/iu.test(sau)));
+}
+function chot(doan: string): string {
+  let bo = false;
+  const t = doan.replace(MOT_SO, (x, i: number, ca: string) => {
+    if (giuSo(x, ca.slice(0, i), ca.slice(i + x.length))) return x;
+    bo = true;
+    return " ";
+  });
+  return bo ? gonCho(t.replace(/\(\s*\)/g, " ").replace(/\(\s*[/–-]\s*/g, "(").replace(/\s+([.,;)])/g, "$1")) : doan;
+}
+
+/** «Đỗ Văn Dậy 1/»: số nhà gõ dở, dấu gạch chéo ở cuối đoạn. */
+const SO_BO_DO = /(?<=\p{L}\s*)(?:(?<!\p{L})số\s*)?\d+[a-zđ]?\s*\/+\s*$/iu;
+
 /** Ô dài hơn mức này không phải địa chỉ (dài nhất đo 24/12: dưới 200 ký tự); cắt để chuỗi lặp bất thường không làm hàm chạy lâu. */
 const DAI_NHAT = 400;
+
+const MA_RIENG = /^[a-zđ]{1,3}\d{2,}[a-zđ]?(?:-\d+)?$|^[a-zđ]{1,3}\d+-\d+[a-zđ]?$/iu;
 
 /** Bỏ số nhà, số lô đứng đầu một đoạn (giữa hai dấu phẩy). */
 function boDau(doan: string): string {
@@ -195,6 +267,8 @@ function boCum(doan: string): { con: string; truoc: Cum | null; sau: Cum | null 
     const phanTruoc = ca.slice(0, viTri).replace(CUM, "").trim(), phanSau = ca.slice(viTri + khop.length).replace(CUM, "").trim();
     // «nhà bán hẻm 59 Bùi Tư Toàn»: trước cụm là lời tả thì chữ của cụm ở nguyên chỗ, ngay trước tên đường.
     if (LOI_TA_TRUOC.test(phanTruoc) && /^\p{L}{2,}/u.test(phanSau) && !HANH_CHINH.test(phanSau)) return re(`^${CHU_CUM}`).test(ca.slice(viTri + khop.length)) ? " " : `${loaiCum(chu).toLowerCase()} `;
+    // «ĐHT14B (hẻm 666 Nguyễn Văn Quá)»: cụm trong ngoặc thuộc về tên trong ngoặc.
+    if (/\(\s*$/.test(ca.slice(0, viTri)) && /^\p{L}{2,}/u.test(phanSau)) return `${loaiCum(chu).toLowerCase()} `;
     if (!phanTruoc) truoc = loaiCum(chu); else sau ??= loaiCum(chu);
     return " ";
   };
@@ -205,10 +279,12 @@ function boCum(doan: string): { con: string; truoc: Cum | null; sau: Cum | null 
 export function tenDuong(raw: string | null | undefined): string | null {
   // Toạ độ («10°46'…"N») chỉ đúng vị trí căn hơn cả số nhà.
   if (raw == null || /\d\s*°/.test(raw)) return null;
-  const sach = raw.slice(0, DAI_NHAT).normalize("NFC").replace(KHONG_RONG, "").replace(SO_RONG, (x) => String(x.charCodeAt(0) - 0xff10)).replace(/[\u2044\u2215]/g, "/")
+  const tho = raw.slice(0, DAI_NHAT).normalize("NFC").replace(KHONG_RONG, "").replace(SO_RONG, (x) => String(x.charCodeAt(0) - 0xff10)).replace(/[\u2044\u2215]/g, "/")
     // Chữ «Ð» (U+00D0) hay lẫn vào ô đường thay cho «Đ» (U+0110).
-    .replace(/\u00D0/g, "Đ").replace(/\u00F0/g, "đ").replaceAll(CHE, "").replace(NGOAC, boNgoac).replace(DOI_CHU, "$1 ").replace(DINH_TEN, "$1 ");
-  const kho: Kho = [], doan = sach.split(/,(?!\d)|(?<!\d),/u).map((d) => che(d.replace(/^[\s/.;:–—-]+/, "").trim().replace(/\s+/g, " "), kho)).filter(Boolean);
+    .replace(/\u00D0/g, "Đ").replace(/\u00F0/g, "đ").replaceAll(CHE, "").replace(/^\s*["“”'](.*)["“”']\s*$/u, "$1")
+    .replace(re(String.raw`^[^\p{L}\d(]+(?=\d|số|sn|nhà|lô|căn|no\.|${CHU_CUM}|đ/c)`), "");
+  const sach = GO_LAI.reduce((t, [mau, chu]) => t.replace(mau, chu), tho).replace(NGOAC, boNgoac).replace(DOI_CHU, "$1 ").replace(DINH_TEN, "$1 ").replace(DINH_THUONG, "$1 ").replace(THUA_PHONG, " ");
+  const kho: Kho = [], doan = sach.split(/,(?!\d)|(?<!\d),/u).map((d) => che(d.replace(/^[\s/.;:–—-]+/, "").trim().replace(/\s+/g, " "), kho).replace(SO_BO_DO, "")).filter(Boolean);
   const goc = doan.join(", ");
   const ra: { chu: string; ten: boolean; cum: Cum | null }[] = [];
   let choTruoc: Cum | null = null, ngaySau = -1;
@@ -216,6 +292,8 @@ export function tenDuong(raw: string | null | undefined): string | null {
     const d = DAU_MA_CHEO.test(dGoc) ? gonCho(dGoc.replace(DAU_MA_CHEO, "")) || dGoc : dGoc;
     if (HANH_CHINH.test(d)) { ra.push({ ...boTrongHanhChinh(d), cum: null }); continue; }
     const canhTen = ra.some((x) => x.ten) || (doan[i + 1] !== undefined && !HANH_CHINH.test(doan[i + 1]));
+    // «A45, đường Lê Lợi»: mã đứng riêng ngay trước một đoạn mở đầu bằng «đường» là số nhà.
+    if (MA_RIENG.test(moRa(d, kho)) && /^(?:đường|phố)(?!\p{L})/iu.test(moRa(doan[i + 1] ?? "", kho))) { ngaySau = i + 1; continue; }
     const { con, truoc, sau } = CUM_MA_TRON.test(d) && canhTen ? { con: "", truoc: loaiCum(d), sau: null } : boCum(boDau(d));
     const chu = boSoNha(con);
     if (!/[\p{L}\d]/u.test(chu) || /^(?:đường|phố|số)$/iu.test(chu)) {
@@ -225,7 +303,11 @@ export function tenDuong(raw: string | null | undefined): string | null {
       if (cum && ten) ten.cum ??= cum; else if (cum) choTruoc = cum;
       continue;
     }
-    if (HANH_CHINH.test(chu) && !TO_TRUOC_DUONG.test(chu)) { ra.push({ chu, ten: false, cum: null }); continue; }
+    if (HANH_CHINH.test(chu) && !TO_TRUOC_DUONG.test(chu)) {
+      const { chu: conLai, ten } = boTrongHanhChinh(chu);
+      ra.push({ chu: conLai, ten: ten || DON_VI_ROI_TEN.test(conLai), cum: null });
+      continue;
+    }
     // Sau phường, quận thì đoạn không mở đầu bằng chữ chỉ đường là tên tỉnh («…, Thủ Dầu Một, Bình Dương»), không phải tên đường.
     // Đoạn vừa bỏ số nhà hay số cụm thì vẫn là tên đường («Phường 5, 45 Lê Lợi»); đoạn kẹp giữa tổ, ấp và phường cũng vậy
     // («12, tổ 5, Lê Lợi, Phường 3»), còn sau tổ, ấp mà không có phường theo sau thì là tên phường viết trống («Tổ 28, Trung Mỹ Tây»).
@@ -235,7 +317,8 @@ export function tenDuong(raw: string | null | undefined): string | null {
     ra.push({ chu, ten, cum: ten ? truoc ?? choTruoc ?? sau : null });
     if (ten) choTruoc = null;
   }
-  const ket = ra.map((x) => (x.cum && !CO_CHU_CUM.test(x.chu) ? `${x.cum} ${x.chu}` : x.chu)).join(", ");
+  for (const x of ra) x.chu = chot(x.chu).replace(/\s*\($/, "");
+  const ket = ra.filter((x) => /[\p{L}\d]/u.test(x.chu) && !/^(?:đường|phố|số|thửa đất|tờ bản đồ)$/iu.test(x.chu)).map((x) => (x.cum && !CO_CHU_CUM.test(x.chu) ? `${x.cum} ${x.chu}` : x.chu)).join(", ");
   if (!ket || (ket !== goc && !ra.some((x) => x.ten))) return null;
   return moRa(ket, kho);
 }

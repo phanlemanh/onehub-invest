@@ -23,7 +23,7 @@ const SO_NHA: Bang = [
   ["9/12, Nguyễn Thị Minh Khai, Thuận Giao", "Nguyễn Thị Minh Khai, Thuận Giao"], ["đường Trần Phú số nhà 45", "đường Trần Phú"],
   ["K123/45 Hoàng Diệu", "Hoàng Diệu"], ["45 Xã Đàn", "Xã Đàn"], ["45 Ấp Bắc, Phường 13", "Ấp Bắc, Phường 13"],
   ["Đc: 12/3 Đường Nguyễn Văn Linh", "Đường Nguyễn Văn Linh"],
-  ["12", null], ["Số 12", null], ["45/6", null], ["27CL", null], ["4m", null], ["Lô A1-2", null], [".", null],
+  ["12", null], ["Số 12", null], ["45/6", null], ["27CL", "27CL"], ["4m", null], ["Lô A1-2", null], [".", null],
   ["12, Phường 5, Quận 8", null], ["45/6, Phường Phú Hòa, Thành phố Thủ Dầu Một, Bình Dương", null],
   ["12, Phường 5, Đường Lê Lợi", "Phường 5, Đường Lê Lợi"], ["Số 12 đường", null],
 ];
@@ -237,4 +237,28 @@ test("PB43 ca biên", () => {
   }
   // Chạy lại trên chính đầu ra không đổi thêm gì. Trừ «Hẻm 30/4»: đứng một mình thì 30/4 là số hẻm, không phải ngày.
   for (const [vao, ra] of [...SO_NHA, ...GACH_CHEO, ...NGO, ...NGO_THEM, ...BIEN, ...DON_VI_BANG, ...MA_VA_NGOAC]) { if (ra === "Hẻm 30/4") continue; const a = tenDuong(vao); assert.equal(tenDuong(a), a, `không ổn định: ${vao}`); }
+});
+
+/** Hai người soát ngoài vòng chấm nêu 24/12 trước lượt 3: chữ lạ đứng trước số, cách gõ lạ, và các nhánh luật mà bộ test cũ không chạm. */
+const SOAT_LUOT_3: readonly (readonly [string, string | null])[] = [
+["35CL", "35CL"], ["56-TML", "56-TML"], ["đỗ văn dậy 1/", "đỗ văn dậy"], ["Phạm Văn Chiêu 252/", "Phạm Văn Chiêu"], ["Phạm Văn Chiêu 252/, Phường 5", "Phạm Văn Chiêu, Phường 5"], ["Times City 458 Minh Khai", "Times City Minh Khai"], ["Royal City 72A Nguyễn Trãi", "Royal City Nguyễn Trãi"], ["Saigon Pearl 92 Nguyễn Hữu Cảnh", "Saigon Pearl Nguyễn Hữu Cảnh"],
+...["Nhà phố", "Nhà riêng", "Phòng trọ", "Văn phòng", "Kho", "Tòa", "Cao ốc", "MT", "MB", "HXH", "Gần", "Góc", "Cho thuê", "Biệt thự", "Khách sạn", "Villa", "Shophouse", "Kiot", "Dãy", "Tại", "Ngay"].flatMap((x) => [[`${x} 45 Lê Lợi`, `${x} Lê Lợi`], [`${x} 5 Lê Lợi`, `${x} Lê Lợi`]]),
+["Hẻm nhựa 45 Lê Lợi", "Hẻm nhựa Lê Lợi"], ["Hẻm ba gác 45 Lê Lợi", "Hẻm ba gác Lê Lợi"], ["ngõ nhỏ 45 Láng", "ngõ nhỏ Láng"], ["45 Lê Lợi & 12 Hàm Nghi", "Lê Lợi & Hàm Nghi"], ["45 Lê Lợi và 12 Hàm Nghi", "Lê Lợi và Hàm Nghi"], ["45 Lê Lợi giao 12 Hàm Nghi", "Lê Lợi giao Hàm Nghi"], ["Bình Thạnh 45 Lê Lợi", "Bình Thạnh Lê Lợi"], ["Quận 3 - 45 Lê Lợi", "Quận 3 - Lê Lợi"],
+["Thửa 628", null], ["Thửa đất số 61, tờ bản đồ số 71", null], ["P302 45 Láng", "Láng"], ["Phòng 302, 45 Láng", "Láng"], ["12/3 khu phố 2 đường Trần Phú, phường Tân Lập", "khu phố 2 đường Trần Phú, phường Tân Lập"], ["12/3 ấp 2 đường Trần Phú, xã Tân Kiên", "ấp 2 đường Trần Phú, xã Tân Kiên"], ["45/6 Ấp Tân Tiến đường Lê Lợi", "Ấp Tân Tiến đường Lê Lợi"], ["45 Tổ 5 KP2 đường Lê Lợi", "Tổ 5 KP2 đường Lê Lợi"],
+["10an Duong Vuong P10 Q6", "an Duong Vuong P10 Q6"], ["45/6an dương vương", "an dương vương"], ["530 Tỉnh lô 10.an lạc bình tân", "Tỉnh lô 10.an lạc bình tân"], ["ĐHT14B ( Hẻm 666 Nguyễn Văn Quá)", "ĐHT14B ( hẻm Nguyễn Văn Quá)"], ["Đường n5 Ô Số 9", "Đường n5 Ô"],
+["Chung cư số 45 Lê Lợi, Phường 5", "Chung cư Lê Lợi, Phường 5"], ["Nhà mặt phố số 45 Lê Lợi", "Nhà mặt phố Lê Lợi"], ["Nhà phố số 45 Lê Lợi", "Nhà phố Lê Lợi"], ["Ng. 45/12 P. Vọng, Hà Nội", "Ngõ P. Vọng, Hà Nội"], ["12 Ng. 45 P. Vọng", "Ngõ P. Vọng"], ["Ngh. 12 Ng. 45 Đ. Láng", "Ngõ Đ. Láng"],
+["so 45 Le Loi", "Le Loi"], ["so nha 45 Le Loi", "Le Loi"], ["duong Le Loi so 45", "duong Le Loi"], ["Hem so 45 Le Loi", "Hẻm Le Loi"], ["45, Phuong 5, Quan 3", null], ["45 duong 3/2, quan 10", "duong 3/2, quan 10"], ["Lien khu 4/5", "Lien khu 4/5"], ["Đường 30/04, Phường 5", "Đường 30/04, Phường 5"], ["12 Đường 03/02, Quận 10", "Đường 03/02, Quận 10"], ["Đường 3/2 và Lê Hồng Phong", "Đường 3/2 và Lê Hồng Phong"], ["Góc 3/2 và Lê Hồng Phong", "Góc 3/2 và Lê Hồng Phong"],
+["A45 đường Lê Lợi", "đường Lê Lợi"], ["A45, đường Lê Lợi, Phường 5", "đường Lê Lợi, Phường 5"], ["B2-15 Nguyễn Hữu Thọ", "Nguyễn Hữu Thọ"], ["LK5-12 đường Lê Trọng Tấn", "đường Lê Trọng Tấn"], ["C1-45 Phạm Hùng", "Phạm Hùng"], ["Lê Lợi/45", "Lê Lợi"], ["Lê Lợi/ 45", "Lê Lợi"], ["Lê Lợi/hẻm 45", "Hẻm Lê Lợi"], ["Lê Lợi. 45/6", "Lê Lợi"],
+["📍 45/6 Lê Lợi, P.5", "Lê Lợi, P.5"], ["\"45/6 Lê Lợi\"", "Lê Lợi"], ["• 45 Lê Lợi", "Lê Lợi"], ["#45 Láng", "Láng"], ["No.45 Láng", "Láng"], ["Đ/c: 45 Lê Lợi", "Lê Lợi"], ["📍 Hẻm 45 Lê Lợi", "Hẻm Lê Lợi"], ["Số.45 Láng", "Láng"], ["Số-45 Láng", "Láng"], ["Số nhà - 45 Láng", "Láng"], ["SN.5 Láng", "Láng"], ["sô 45 Láng", "Láng"], ["Số mới 45 Lê Lợi", "Lê Lợi"], ["Số cũ 45, số mới 47 Lê Lợi", "Lê Lợi"], ["45 Lê Lợi (số cũ: 12/3)", "Lê Lợi"], ["45 Lê Lợi, số cũ 47", "Lê Lợi"],
+["45nguyễn trãi", "nguyễn trãi"], ["45/6nguyễn trãi", "nguyễn trãi"], ["hẻm 45nguyễn trãi", "Hẻm nguyễn trãi"], ["Ngỏ 45 Láng", "Ngõ Láng"], ["Ngạch 12 ngõ 45 Láng", "Ngõ Láng"], ["Hẻm 45 và 47 Lê Lợi", "Hẻm Lê Lợi"], ["Hẻm 45 A Lê Lợi", "Hẻm Lê Lợi"], ["45 đến 49 Láng", "Láng"], ["Sát hẻm 45 Lê Lợi", "Sát hẻm Lê Lợi"], ["Phân lô ngõ 45/12 phố Vọng", "Phân lô ngõ phố Vọng"], ["Cách ngõ 45 Láng 50m", "Cách ngõ Láng 50m"], ["Láng (ngõ 45, số 7)", "Ngõ Láng"], ["Láng [ngõ 45]", "Ngõ Láng"],
+["K45H6/7 Lê Lợi", "Lê Lợi"], ["K45-H6 Lê Lợi", "Lê Lợi"], ["K.45 Lê Lợi", "Lê Lợi"], ["Khóm 5 45 Lê Lợi", "Khóm 5 Lê Lợi"], ["Nhà nguyên căn 45 Lê Lợi", "Nhà nguyên căn Lê Lợi"], ["45 Đ số 7", "Đ số 7"], ["hẻm45 Lê Lợi", "Hẻm Lê Lợi"], ["Ngõ.45 Láng", "Ngõ Láng"], ["số45 Lê Lợi", "Lê Lợi"],
+["Đại lộ 30/4", "Đại lộ 30/4"], ["45 Phố 30/4", "Phố 30/4"], ["45, Khu phố 5, Lê Lợi, Phường 3", "Khu phố 5, Lê Lợi, Phường 3"], ["Xóm 5 45 Lê Lợi", "Xóm 5 Lê Lợi"], ["Ly Thuong Kiet 45/6", "Ly Thuong Kiet"], ["Võ Tuấn Kiệt 45/6", "Võ Tuấn Kiệt"], ["Khu phố 3 45 Lê Lợi", "Khu phố 3 Lê Lợi"], ["45/6, Quận 8", null], ["Hẽm 45 Lê Lợi", "Hẻm Lê Lợi"], ["45 Lái Thiêu 107", "Lái Thiêu 107"], ["Hẻm 45 Đường 16B", "Hẻm Đường 16B"], ["Số 45 Đường N12", "Đường N12"], ["45 Lê Lợi p5 q3", "Lê Lợi p5 q3"], ["Phường 5 ngõ 45 Lê Lợi", "Phường 5 ngõ Lê Lợi"],
+  // Tên thật mà bản thử của chốt từng cắt nhầm.
+  ...["Ngã 4 Bảy Hiền", "Đường Đông Thạnh 2-3", "Đường ĐT.741", "Đường ĐX - 042", "Đường Vành Đai 2.5", "Đường Tập đoàn 7 Phước Bình", "Thạnh Lộc 29 chợ cầu đồng", "Đường 107B Khu dân cư số 2 Tân Thạnh Đông- Củ Chi", "Căn hộ 8X Đầm Sen", "D8 KDC Thuận Giao", "2D nối dài", "Đường 5m5", "Đường DA1-1", "Đường Lô 2 Ấp 1", "KCN Vsip2", "Nguyễn Vĩnh Phú 10 & QL13", "Cầu vượt Ngã 6 Gò Vấp", "Đường 28 Bình Phú"].map((x) => [x, x] as const),
+];
+test("PB43 chữ lạ, cách gõ lạ: số không nhận ra thì bỏ, tên có số thì còn", () => {
+  const sai = SOAT_LUOT_3.filter(([v, mong]) => tenDuong(v) !== mong).map(([v, mong]) => `${v} (mong ${mong}, được ${tenDuong(v)})`);
+  assert.deepEqual(sai, []);
+  // Chữ chưa từng thấy đứng trước số nhà: chốt cuối phải bỏ số mà không cần biết chữ ấy.
+  for (const chu of ["Xưởng may", "Quán cà phê", "Homestay", "Zzz"]) assert.equal(tenDuong(`${chu} 45 Lê Lợi`), `${chu} Lê Lợi`, `PB43 số sau chữ lạ còn lộ: ${chu}`);
 });
