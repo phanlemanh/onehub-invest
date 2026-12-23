@@ -1,0 +1,112 @@
+{
+ "feature_plain": "Mọi việc gọi model AI của kho xin tiền ở một chỗ trước khi gọi, cộng chung theo ngày và tháng, và dừng khi chạm 20 USD một ngày hay 500 USD một tháng. Trang «Cuộc gọi AI» hiện tiền thật bằng USD: 30 ngày qua khoảng 164 USD, hôm nay đang ghi «chưa có giá».",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ bắt mọi đường gọi model qua một lớp trần. Đặt trần bằng 0 thì không đường nào gửi được yêu cầu; ai thêm đường mới không qua lớp ấy thì phép kiểm đỏ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ không để tổng tiền vượt 20 USD một ngày hay 500 USD một tháng, kể cả khi hai việc gọi cùng lúc. Ngày và tháng tính theo giờ Việt Nam."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ dừng đọc lần hai và phân xử trước (tối đa 8 USD một ngày), rồi tới việc khác (cộng đọc lần hai tối đa 10 USD), đọc lần một sau cùng (dùng được tới đủ 20 USD)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ tính lời gọi không biết tiền ở mức cao nhất của lời ấy, ví dụ khi quá giờ hay máy tắt giữa chừng. Riêng lời bị nhà cung cấp trả lỗi thì tính 0."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có bảng giá đúng cho ba model đang dùng. Tiền tháng 12 tính từ bảng giá lệch không quá 1% so với tiền ghi lúc đọc."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ báo một lần khi tới 16 USD trong ngày hay 400 USD trong tháng, và báo khi có việc bị dừng vì trần."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ hiện «Hôm nay … / 20 USD» và «Tháng này … / 500 USD» ở trang «Cuộc gọi AI», trên máy thu lẫn cổng Ops trên máy chủ."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ nạp lại tiền đã chi của tháng hiện tại đúng một lần khi áp, không đổi dòng nào của sổ cuộc gọi cũ, và lùi được."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG gọi model khi không ghi được tiền: DB không nối được, model chưa có giá, hay lệnh chạy ngoài máy thu. Lượt đang chạy dừng ngay và nêu lý do."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG làm gãy lượt đọc đêm: phát lại mọi lời gọi của tháng 12 thì không lời nào bị chặn. Khi chạm trần, lượt đêm dừng và đêm sau đọc nốt."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa làm đọc lần hai và phân xử; chỉ chừa sẵn chỗ tiền. Model trọng tài cần lời riêng của anh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không thêm lượt đọc trong ngày hay đổi lịch. Hồ sơ này chỉ mở trần."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Máy M5 không gọi được model thật; muốn mở thì cần hạn mức riêng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không tự đối chiếu với hoá đơn của Anthropic và Vercel."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đổi các trần nhỏ theo lượt hay theo việc đang có, ngoài trần 20 USD của lượt đọc đêm."
+  }
+ ],
+ "scope_plain": "Lời anh đã duyệt lúc 17:30 ngày 23/12: «Duyệt trần chung», 20 USD mỗi ngày, 500 USD mỗi tháng, mọi việc dùng model, chạy cả ngày. Hồ sơ này làm đúng lời ấy.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Nơi gọi: đủ chín tệp gọi nhà cung cấp model và các lệnh đi qua cửa chung, đếm bằng quét mã ngày 23/12."
+  },
+  {
+   "i": 1,
+   "p": "Kết cục của một lời gọi: 12 ca, đếm trên 176.015 lời thật, cộng các ca hỏng dựng tay."
+  },
+  {
+   "i": 2,
+   "p": "Kỳ tính tiền: ngày, tháng, và lúc sang ngày hay sang tháng theo giờ Việt Nam."
+  },
+  {
+   "i": 3,
+   "p": "Gọi cùng lúc: một lời, bốn lời trong một chương trình, và hai chương trình."
+  },
+  {
+   "i": 4,
+   "p": "Nơi chạy: máy thu, máy M5 cùng DB dùng một lần, và máy chủ."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Máy M5 cũng có DB trùng tên với máy thu nên có thể gọi model ngoài trần. Đã sửa: xét cả vai của máy, thiếu thông tin thì từ chối."
+  },
+  {
+   "i": 1,
+   "p": "Hợp đồng không nói đọc lần hai chỉ được 8 USD và việc khác cộng đọc lần hai chỉ được 10 USD. Đã ghi rõ ba mức ở tiêu chí, hình và thẻ."
+  },
+  {
+   "i": 2,
+   "p": "Bộ gọi model tự gửi lại mà không báo, nên có thể cộng thiếu tiền. Đã sửa: mỗi lần gửi được giữ chỗ và cộng riêng."
+  },
+  {
+   "i": 3,
+   "p": "Khi DB hỏng hay chưa áp thay đổi, lượt đêm vẫn chạy qua khoảng 4.000 bài, mỗi bài một lỗi. Đã sửa: dừng ở bài đầu; chỉ gộp khi áp được trong cùng ngày."
+  },
+  {
+   "i": 4,
+   "p": "Phép kiểm mức giữ chỗ gần như không thể đỏ. Đã đổi sang so số chữ và ảnh gửi vào, ước với thật."
+  }
+ ]
+}
