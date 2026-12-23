@@ -91,6 +91,7 @@
     "scripts/thu-duoi-moc-symlink.test.mjs",
     "scripts/cong-tac-that-v2.test.mjs",
     "scripts/cong-tac-that.test.mjs",
+    "scripts/s05-ma-tam-dung.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
     "scripts/do-danh-ba-cloud.test.mjs",
