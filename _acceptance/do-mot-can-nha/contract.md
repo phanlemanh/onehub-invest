@@ -136,3 +136,5 @@ Ngưỡng SỐNG của `opportunity.md`:
 - Ngoài-21 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Chưa chứng minh được rằng bộ chặn thực sự bắt được tên người đăng hay tên nguồn thật nếu chúng lọt vào, dù hiện không thấy lọt. — `pipeline/do-mot-can-nha.test.mjs`
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-21:
   - Ngoài-10: Bộ kiểm không phát hiện được nếu một vài dòng số bị bỏ mất khỏi kết quả, nên có thể thiếu chỉ số mà vẫn báo đạt.
+- Đính chính sau gộp 2026-12-21: «bước đêm» `do-hang-ngay` chạy ở cuối mỗi lượt `cloud-sync`, không phải mỗi đêm một lần; lượt đầu có DO2
+  mất 106 giây, trước đó 41–61 giây. Lời tiêu chí không đổi.

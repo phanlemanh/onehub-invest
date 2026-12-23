@@ -1,7 +1,7 @@
 # ADR-0016: Danh bạ vật thể và người — căn là nút vật thể, listing gắn ở mức sâu nhất biết được
 
 Ngày: 2026-10-27 · Trạng thái: **accepted** (Mạnh duyệt 27/10: «Duyệt khung đã sửa ba điểm, theo các mặc định của em»)
-· Sửa đổi 03/11: §9 (điều kiện ra khỏi máy thu) · Sửa đổi 08/11: §9 (thông tin dự án công khai) · Sửa đổi 06/11: §8 (liên lạc của Người) · Sửa đổi 02/12: §2 (thấp tầng: mỗi nhà một toà), §3 (loại hình không là cấp; dự án cha), luật câu 12 (ROADMAP §3 mục 71) · Sửa đổi: ADR-0013 §1 (lớp căn), §3 (UPI), §9 (sổ extension) · Liên quan: ADR-0007 (SPL), ADR-0011 (RESO-first),
+· Sửa đổi 03/11: §9 (điều kiện ra khỏi máy thu) · Sửa đổi 08/11: §9 (thông tin dự án công khai) · Sửa đổi 06/11: §8 (liên lạc của Người) · Sửa đổi 02/12: §2 (thấp tầng: mỗi nhà một toà), §3 (loại hình không là cấp; dự án cha), luật câu 12 (ROADMAP §3 mục 71) · Sửa đổi 23/12: §1 (khu lớn), §2 (shophouse có đất riêng là nhà phố), §3 (dự án con theo bên đứng tên mở bán; tên khu lớn không nhận tin) (ROADMAP §3 mục 81) · Sửa đổi: ADR-0013 §1 (lớp căn), §3 (UPI), §9 (sổ extension) · Liên quan: ADR-0007 (SPL), ADR-0011 (RESO-first),
 `docs/product/FRAMING.md`, `CONTEXT.md`, ROADMAP §3 mục 22
 
 > Câu hỏi của Mạnh (27/10): «Mô hình của chúng ta là một bất động sản duy nhất và nhiều listing. Có nên tạo một bảng
@@ -55,6 +55,8 @@ và phát biểu theo vật thể.
   sản phẩm cần.
 - Nguồn (`source_registry`) vẫn là tầng A, chỉ ở máy local — không thuộc các danh bạ trên.
 - **Sửa đổi 2026-11-11 (ROADMAP §3 mục 39)**: họ Vùng gọi nút `project` là «Dự án» (khu đô thị, đại đô thị là quy mô); dự án con trỏ dự án cha (§3).
+- **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81)**: tên chỉ gom nhiều dự án («Ocean Park») là **khu lớn**, không phải nút `project` và
+  không phải dự án cha; chỉ để tìm và lọc. Chỗ lưu chốt ở hàng DA8 ba nút Grand Park và dự án cha.
 
 ### 2. Họ Vật thể
 
@@ -83,6 +85,9 @@ và phát biểu theo vật thể.
   - Bẫy từ vựng: «thấp tầng» ở đây không phải `PropertySubcategory` `LowRise` của DD (toà nhiều căn cao 1–3 tầng).
   - Nhà, đất ngoài dự án không đổi: vẫn một vật thể tạm mỗi tin (§6), chờ Đợt 2.
   Bảng luật cấu trúc đầy đủ L1–L12: `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2.
+- **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81)** — loại của shophouse: có đất riêng (thấp tầng) là **nhà phố**; shophouse chân đế vẫn
+  là căn thương mại trong toà. Mã đổi sau DA12 thấp tầng mỗi nhà một toà và sau khi xem lại view `v_toa_l4`; tới lúc
+  ấy dữ liệu đã ghi giữ nguyên.
 
 ### 3. Khung chung của mọi danh bạ vật thể và người
 
@@ -104,6 +109,11 @@ và phát biểu theo vật thể.
 - **Sửa đổi 2026-12-02 (ROADMAP §3 mục 71)**: loại hình (cao tầng, thấp tầng, shophouse) không phải một cấp của cây vùng;
   nguồn tách theo loại hình thì nối về một dự án, tên nguồn là bí danh. Dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ
   suy từ dự án con trở xuống. Tin và nhóm so giá theo dự án con; tin chỉ nêu tên dự án cha thì gắn dự án cha.
+- **Sửa đổi 2026-12-23 (ROADMAP §3 mục 81)**: hai vế ở trên **đã thay bởi mục 81**.
+  - «khác chủ đầu tư hoặc mở bán riêng là dự án con» (11/11): dự án con là phần có quyết định đầu tư riêng, hoặc do chủ đầu tư khác
+    đứng tên mở bán. So theo bên đứng tên mở bán, không theo mã số doanh nghiệp.
+  - «tin chỉ nêu tên dự án cha thì gắn dự án cha» (02/12): chỉ còn đúng với dự án cha thật, như Ocean Park 1 của Masteri
+    Waterfront. Tin chỉ nêu tên khu lớn («Ocean Park») thì để trống dự án khi không có căn cứ khác.
 
 ### 4. UPI (sửa ADR-0013 §3)
 

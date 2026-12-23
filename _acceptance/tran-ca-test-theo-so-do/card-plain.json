@@ -1,0 +1,28 @@
+{
+  "feature_plain": "Lượt chấm không còn hỏng vì hết giờ khi máy bận mà mã đúng: hai bộ kiểm nặng được thêm giờ theo số đo thật, còn ca treo thật vẫn báo đỏ và nói rõ là quá giờ.",
+  "will_do": [
+    { "id": "AC-1", "p": "Sẽ cho bốn ca kiểm bài thử chạy tối đa 1.350 giây thay vì 900, bằng mức anh đã duyệt cho ca cùng nhóm ở HT72." },
+    { "id": "AC-2", "p": "Sẽ cho mỗi lượt con của bộ kiểm khu vực chạy tối đa 2.700 giây thay vì 1.800; giờ của cả ca tính theo số lượt con." },
+    { "id": "AC-3", "p": "Sẽ để ca chạy chậm vì máy bận được xanh; ca treo thật vẫn đỏ, nêu «quá trần» và không để lại tiến trình chạy ngầm." },
+    { "id": "AC-4", "p": "Sẽ giữ nguyên mọi điều các ca đang kiểm: chỉ đổi số giờ, chú thích và câu báo quá giờ, ở đúng hai tệp." },
+    { "id": "AC-5", "p": "Sẽ chạy thật cả hai bộ trên M5: đủ ca, xanh, không ca nào dùng quá 80% số giờ mới." }
+  ],
+  "wont_do": [
+    { "id": "OOS-1", "p": "Chưa làm ca chạy nhanh hơn. Đây mới là cách chữa gốc, cần một hàng riêng ngay sau." },
+    { "id": "OOS-2", "p": "Không nới ca khác. Các ca có số đo đều còn xa trần; 211 ca chưa có nhật ký nên chưa biết." },
+    { "id": "OOS-3", "p": "Không thêm phần cắt phía máy chủ dữ liệu khi ca bài thử treo thật; lượt ấy chỉ dừng ở trần 180 phút của cả bộ." },
+    { "id": "OOS-4", "p": "Không thêm phép canh tự động báo ca sắp chạm trần." }
+  ],
+  "coverage_plain": [
+    { "i": 0, "p": "Đã quét 437 ca có khai giờ tối đa: 51 ca có số đo từ 5 giây, 175 ca dưới 5 giây, 211 ca chưa có nhật ký. Hai nhóm vượt ngưỡng nằm ở AC-1 và AC-2." },
+    { "i": 1, "p": "Đã xét ba tầng giờ tối đa: của ca, của lượt con, của lệnh bọc ngoài (AC-1, AC-2)." },
+    { "i": 2, "p": "Đã phủ bốn kết cục: xanh như cũ, xanh nhờ giờ mới, treo thật, lỗi thật (AC-3, AC-4, AC-5). Danh sách kết cục do người viết tự kê, chưa đối chiếu nguồn ngoài." }
+  ],
+  "gap_probe_plain": [
+    { "i": 0, "p": "Phép so chỉ nhìn câu kiểm nên bỏ lọt việc sửa cách chạy. Đã đổi sang so cả tệp từng dòng." },
+    { "i": 1, "p": "Chưa có phép đo cho đúng cảnh máy bận. Đã thêm cảnh chạy lâu hơn giờ cũ, ngắn hơn giờ mới." },
+    { "i": 2, "p": "Giá ghi cho một ca, chưa phải cả lượt, và không nói giờ mới dùng được bao lâu. Đã ghi đủ: chậm báo đỏ tối đa 30 và 45 phút; ước chừng bốn tuần nữa bộ kiểm khu vực lại sát trần." },
+    { "i": 3, "p": "Câu «không còn ca nào khác» mạnh hơn số đo. Đã nêu rõ 211 ca chưa có nhật ký." },
+    { "i": 4, "p": "Cảnh treo giả đơn giản hơn thật. Đã thêm tiến trình con cháu vào phép thử." }
+  ]
+}
