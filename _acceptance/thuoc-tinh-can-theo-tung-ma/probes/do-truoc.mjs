@@ -36,8 +36,9 @@ const lucSnap = new Map(); for (const r of tat) { const l = lucSnap.get(r.snap);
 const lan = [...lucSnap].sort((a, b) => a[1] - b[1]).map(([s]) => s); const thu = new Map(lan.map((s, i) => [s, i])); const ngay = (i) => lucSnap.get(lan[i]).toISOString().slice(0, 10);
 const co = (v) => v !== null && v !== undefined && String(v).trim() !== "" && !(Number(v) === 0);
 const gom = (ds, k) => { const m = new Map(); for (const r of ds) { const x = k(r); if (!m.has(x)) m.set(x, []); m.get(x).push(r); } return m; };
-let CHE = null, T = 0, noiS08 = new Map();
-globalThis.__DOC = async (_c, nguon, noi) => {
+let noiS08 = new Map(); // luật và lần thu đang phát lại nằm trên chính kết nối (c.che, c.T), nên ba luật chạy song song được
+globalThis.__DOC = async (ket, nguon, noi) => {
+  const CHE = ket.che, T = ket.T;
   if (nguon !== "S08") return new Map();
   noiS08 = noi;
   let ds = tat.filter((r) => thu.get(r.snap) <= T && noi.has(r.project_id)), ra = [];
@@ -52,26 +53,38 @@ globalThis.__DOC = async (_c, nguon, noi) => {
 };
 const cuoi = {};
 const ngan = (d) => d.replace(/^[a-z0-9]+-/i, "");
-for (const che of ["A", "B", "C"]) {
-  CHE = che; let cu = null; console.log(`== luat ${che}: lan | o | them | rut mat | rut doi gia tri | nhom doi phan`); let ph = null;
+async function phatLai(che, c) {
+  c.che = che; const ra = []; const in_ = (...x) => ra.push(x.join(" ")); let cu = null, T; in_(`== luat ${che}: lan | o | them | rut mat | rut doi gia tri | nhom doi phan`); let ph = null;
   for (T = 0; T < lan.length; T++) {
-    const kq = await tinh(c); 
+    c.T = T; const kq = await tinh(c); 
     const o = new Map(kq.o.filter((x) => x.unit_key && x.phan === "dat").map((x) => [x.unit_key + "|" + x.field, [ngan(x.du_an), x.field, String([x.chon.gt].flat()), x.chon.dong.luc]]));
     const p = new Map(kq.nhom.filter((x) => x.n >= 20).map((x) => [`${ngan(x.du_an)}/${x.cao ? "cao" : "thap"}/${x.field}`, [x.phan, x.k, x.n]]));
     let them = 0, mat = 0, doi = 0; if (cu) { for (const [k, v] of o) if (!cu.has(k)) them++; else if (cu.get(k)[2] !== v[2]) doi++; for (const k of cu.keys()) if (!o.has(k)) mat++; }
     const lat = ph ? [...p].filter(([k, v]) => ph.has(k) && ph.get(k)[0] !== v[0]).map(([k, v]) => `${k} ${ph.get(k)[0]}→${v[0]} ${v[1]}/${v[2]}`) : [];
-    console.log(`${ngay(T)} | ${o.size} | ${cu ? them : "-"} | ${cu ? mat : "-"} | ${cu ? doi : "-"} | ${lat.join("; ")}`);
+    in_(`${ngay(T)} | ${o.size} | ${cu ? them : "-"} | ${cu ? mat : "-"} | ${cu ? doi : "-"} | ${lat.join("; ")}`);
     if (T === lan.length - 1) {
       cuoi[che] = o;
-      if (che !== "A") { let t = 0, m = 0, d = 0; for (const [k, v] of o) if (!cuoi.A.has(k)) t++; else if (cuoi.A.get(k)[2] !== v[2]) d++; for (const k of cuoi.A.keys()) if (!o.has(k)) m++; console.log(`  chạy lại sau lượt ghi theo luật A: thêm ${t}, rút mất ${m}, đổi giá trị ${d}`); }
-      const m = new Map(); for (const v of o.values()) { const k = `${v[0]} ${v[1]}`; m.set(k, (m.get(k) ?? 0) + 1); } console.log("  o:", JSON.stringify([...m]));
-      const tu = new Map(); for (const v of o.values()) { const k = v[3].toISOString().slice(0, 10); tu.set(k, (tu.get(k) ?? 0) + 1); } console.log("  o theo lan thay cuoi:", JSON.stringify([...tu].sort()));
-      console.log("  nhom:", [...p].map(([k, v]) => `${k} ${v[1]}/${v[2]} ${v[0]}`).join("; "));
-      const cho = new Map(); for (const x of kq.o) if (x.unit_key && x.phan === "duoi-nguong") { const k = `${ngan(x.du_an)} ${x.field}`; cho.set(k, (cho.get(k) ?? 0) + 1); } console.log("  o duoi nguong:", JSON.stringify([...cho]));
+      const m = new Map(); for (const v of o.values()) { const k = `${v[0]} ${v[1]}`; m.set(k, (m.get(k) ?? 0) + 1); } in_("  o:", JSON.stringify([...m]));
+      const tu = new Map(); for (const v of o.values()) { const k = v[3].toISOString().slice(0, 10); tu.set(k, (tu.get(k) ?? 0) + 1); } in_("  o theo lan thay cuoi:", JSON.stringify([...tu].sort()));
+      in_("  nhom:", [...p].map(([k, v]) => `${k} ${v[1]}/${v[2]} ${v[0]}`).join("; "));
+      const cho = new Map(); for (const x of kq.o) if (x.unit_key && x.phan === "duoi-nguong") { const k = `${ngan(x.du_an)} ${x.field}`; cho.set(k, (cho.get(k) ?? 0) + 1); } in_("  o duoi nguong:", JSON.stringify([...cho]));
     }
     cu = o; ph = p;
   }
+  return ra;
 }
+const ketQua = await Promise.all(["A", "B", "C"].map(async (che) => {
+  const k = new pg.Client({ connectionString: DB }); await k.connect();
+  await k.query("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"); await k.query("SET LOCAL statement_timeout = '180s'");
+  try { return await phatLai(che, k); } finally { await k.query("ROLLBACK").catch(() => {}); await k.end(); }
+}));
+for (const ra of ketQua) console.log(ra.join("\n"));
+for (const che of ["B", "C"]) {
+  let t = 0, m = 0, d = 0; for (const [k, v] of cuoi[che]) if (!cuoi.A.has(k)) t++; else if (cuoi.A.get(k)[2] !== v[2]) d++;
+  for (const k of cuoi.A.keys()) if (!cuoi[che].has(k)) m++;
+  console.log(`chạy lại theo luật ${che} sau lượt ghi theo luật A: thêm ${t}, rút mất ${m}, đổi giá trị ${d}`);
+}
+console.error(`phát lại xong sau ${Math.round(performance.now() / 1000)} giây`);
 // Vòng đời mã và sửa số
 const noi = noiS08;
 const ma = gom(tat.filter((r) => noi.has(r.project_id)), (r) => r.project_id + "|" + r.mm);
@@ -94,10 +107,10 @@ const moi = cu.slice(0, a) + `khoa AS MATERIALIZED (
    WHERE r = 1 GROUP BY du_an, ma HAVING count(DISTINCT toa) = 1
 ),
 ` + cu.slice(b);
-console.log("== ô «Chưa vào danh bạ»: dự án | số toà | câu hôm nay, câu theo từng mã, mỗi câu hai lượt");
+console.log("== ô «Chưa vào danh bạ»: dự án | số toà | câu hôm nay, câu theo từng mã, dự án trên 40 toà đo hai lượt");
 const { rows: toa } = await c.query(`SELECT split_part(a.value,'/',1) d, array_agg(DISTINCT a.object_key) k FROM registry_aliases a WHERE a.source='S16' AND a.kind='ma_nguon' AND a.retired_at IS NULL AND a.object_key LIKE 'bld\\_%' GROUP BY 1 ORDER BY 1`);
 for (const t of toa) { const ra = [t.d.replace(/^[a-z0-9]+-/i, ""), t.k.length];
-  for (const [n, q] of [["cu", cu], ["moi", moi], ["cu", cu], ["moi", moi]]) { const x = Date.now(); const { rows } = await c.query(q, [t.k]); ra.push(`${n}=${rows[0].chua_vao_danh_ba} (${((Date.now() - x) / 1000).toFixed(1)}s, ${rows.length} dong, co_tt ${rows[0].co_thuoc_tinh})`); }
+  for (const [n, q] of [["cu", cu], ["moi", moi], ...(t.k.length > 40 ? [["cu", cu], ["moi", moi]] : [])]) { const x = Date.now(); const { rows } = await c.query(q, [t.k]); ra.push(`${n}=${rows[0].chua_vao_danh_ba} (${((Date.now() - x) / 1000).toFixed(1)}s, ${rows.length} dong, co_tt ${rows[0].co_thuoc_tinh})`); }
   console.log(ra.join(" | ")); }
 console.log("== đếm độc lập (dem-doc-lap.sql)");
 for (const q of readFileSync(join(import.meta.dirname, "dem-doc-lap.sql"), "utf8").split(/;\s*\n/).map((x) => x.replace(/^\s*(--.*\n)+/, "").trim()).filter((x) => /^WITH/.test(x))) for (const r of (await c.query({ text: q, rowMode: "array" })).rows) console.log("  " + r.join(" | "));
