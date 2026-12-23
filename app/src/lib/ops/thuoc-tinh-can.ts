@@ -44,6 +44,7 @@ const CO_113 = `SELECT to_regclass('public.v_unit_thuoc_tinh') IS NOT NULL AS co
 // DA67: MỘT câu cho cả lưới lẫn ô phủ — hai view chỉ dựng một lần. `ket` giữ mọi căn của toà (cả căn không có thuộc tính) để
 // `phu` đếm bằng hàm gộp trên chính nó; dòng lưới là `ket` lọc căn có thuộc tính hay giá, LEFT JOIN sau `phu` nên câu luôn có
 // ít nhất một dòng mang số ô phủ. Mọi số đếm ở SQL (luật 10).
+// DA77: mốc «S16 · thu …» chỉ lấy căn thuần S16 — căn được bù bằng S10, S08 mang giờ thu của nguồn bù, mới hơn S16.
 const SQL_GOP = `
 WITH can AS MATERIALIZED (SELECT u.unit_key FROM units u WHERE u.status = 'active' AND u.building_key = ANY($1::text[])),
 v AS MATERIALIZED (SELECT * FROM v_unit_thuoc_tinh),
@@ -61,7 +62,7 @@ ket AS MATERIALIZED (
 ),
 phu AS (
   SELECT count(*)::int AS trong_danh_ba, (count(*) FILTER (WHERE co_v))::int AS co_thuoc_tinh,
-         (count(*) FILTER (WHERE co_g))::int AS co_gia, max(v_luc) FILTER (WHERE co_v) AS phu_lan_thu
+         (count(*) FILTER (WHERE co_g))::int AS co_gia, max(v_luc) FILTER (WHERE co_v AND nguon <@ ARRAY['S16']) AS phu_lan_thu
     FROM ket
 ),
 da AS (
