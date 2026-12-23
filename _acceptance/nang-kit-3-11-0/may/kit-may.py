@@ -2,10 +2,12 @@
 """HT79 nâng kit 3.11.0: nâng, kiểm và lùi gói Delivery Loop trên MỘT máy. Mọi lệnh chạy lại được sau khi đứt giữa chừng.
   kit-may.py xem | sao-luu | nang | lui | kiem 3.10.0|3.11.0
 Phạm vi: bản ghi cấp user, và bản ghi cấp project hay local dưới ~/dev/onehub-invest. Bản ghi của kho khác thì `nang` không chạm.
-Chợ trên máy theo đầu nhánh của kho kit, không ghim thẻ: `nang` đọc số bản của chợ, khác 3.11.0 thì dừng khi chưa cài gói nào.
+Chợ trên máy theo thẻ mà worktree của phiên mở gần nhất ghim, hay đầu nhánh của kho kit khi chưa ai ghim; phiên khác đổi được nó bất cứ lúc nào.
+`nang` đọc số bản của chợ, còn ở 3.10.0 thì đưa lên thẻ v3.11.0, bản khác nữa thì dừng khi chưa cài gói nào.
 `lui` dời mọi bản cao hơn 3.10.0 khỏi bộ đệm (không xoá), vì bộ dò của kit lấy bản cao nhất nằm trong bộ đệm; kho khác trên
 máy cũng mất các bản ấy, nên mọi bản ghi cao hơn 3.10.0 về như lúc sao lưu, hoặc về 3.10.0 nếu lúc ấy đã cao hơn hay chưa có;
-lệnh in tên từng kho bị kéo theo.
+lệnh in tên từng kho bị kéo theo. Còn worktree ghim v3.11.0, hay kho chưa ghim bản, thì phiên mở ở đó lại đưa 3.11.0 về: `kiem 3.10.0` nêu
+ra, chạy lại `lui` là sạch. Lùi hẳn phải đổi ghim của các nơi ấy trước, theo mục «Lùi về 3.10.0» của docs/plan/nang-kit-3-11-0.md.
 Trên M5: ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - <lệnh>' < kit-may.py"""
 import hashlib, json, os, shutil, subprocess, sys, time
 CU, MOI = '3.10.0', '3.11.0'
@@ -18,9 +20,10 @@ CHO = f'{C}/plugins/marketplaces/delivery-loop'
 
 def dung(m): print('DỪNG:', m); sys.exit(1)
 def doc(p): return json.load(open(p, encoding='utf8'))
-def ghi(p, d):
+def ghi(p, d, tho=None):  # `tho`: chữ của tệp lúc đọc; tệp đã bị ai khác ghi từ lúc ấy thì không đè, trả False
     with open(p + TAM, 'w', encoding='utf8') as f: json.dump(d, f, ensure_ascii=False, indent=2); f.write('\n')
-    os.replace(p + TAM, p)
+    if tho is not None and open(p, encoding='utf8').read() != tho: os.remove(p + TAM); return False
+    os.replace(p + TAM, p); return True
 def cao_hon(v):  # số bản cao hơn 3.10.0
     try: return tuple(map(int, v.split('.'))) > tuple(map(int, CU.split('.')))
     except ValueError: return False
@@ -31,6 +34,9 @@ def ten_moi(goc):  # tên chưa ai dùng, kể cả khi hai lượt rơi cùng m
 def ban_cho():  # số bản chợ đang giữ cho năm gói
     p = [f'{CHO}/plugins/{g}/.claude-plugin/plugin.json' for g in GOI]
     return sorted({doc(x)['version'] if os.path.isfile(x) else 'thiếu' for x in p})
+def ban_goi(goc):  # số bản ghi trong gói; thư mục rỗng hay cây hỏng thì None
+    p = f'{goc}/.claude-plugin/plugin.json'
+    return doc(p)['version'] if os.path.isfile(p) else None
 def ban_ghi(d):  # (gói, bản ghi) của năm gói
     return [(g, e) for g in GOI for e in d['plugins'].get(f'{g}@delivery-loop', [])]
 def cho(e): return e.get('projectPath') or 'cấp ' + e['scope']
@@ -47,7 +53,10 @@ def bam(goc):  # {đường: sha256} của một cây; cây vắng thì rỗng
 def dat(nguon, dich, ten):  # đặt bản chép của `nguon` vào `dich`; cây đang ở đó được dời sang thư mục sao lưu, không xoá
     if os.path.lexists(dich): os.rename(dich, ten_moi(f'{LUU}/hong-{ten}'))
     os.makedirs(os.path.dirname(dich), exist_ok=True); shutil.copytree(nguon, dich + TAM, ignore=shutil.ignore_patterns(*BO)); os.rename(dich + TAM, dich)
-def bo_do(goi):  # bản mà bộ dò của chính kit chọn
+def don_do(g):  # thư mục chép dở của một lượt bị ngắt: bộ dò coi nó là bản cao nhất
+    for v in os.listdir(f'{DEM}/{g}'):
+        if '.tam-' in v: os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/do-{g}-{v}'))
+def bo_do(goi):  # bản mà bộ dò của chính kit chọn; không kèm --require, vì kit có chỗ gọi như vậy và khi ấy thư mục rỗng cũng được chọn
     fl = next((f'{DEM}/feature-loop/{v}/scripts/resolve-plugin.mjs' for v in (CU, MOI) if os.path.isdir(f'{DEM}/feature-loop/{v}')), None)
     if not fl: return 'không có feature-loop'
     r = subprocess.run(['node', fl, '--plugin', goi, '--cache-root', f'{C}/plugins/cache'], capture_output=True, text=True)
@@ -59,7 +68,7 @@ def xem():
         dem = {}
         for x, e in ban_ghi(d):
             if x == g: dem[e['version']] = dem.get(e['version'], 0) + 1
-        co = sorted(v for v in os.listdir(f'{DEM}/{g}') if not v.startswith('.')) if os.path.isdir(f'{DEM}/{g}') else []
+        co = sorted(v + ('' if ban_goi(f'{DEM}/{g}/{v}') else ' (không có gói)') for v in os.listdir(f'{DEM}/{g}') if not v.startswith('.')) if os.path.isdir(f'{DEM}/{g}') else []
         print(f'{g}: bộ đệm {" ".join(co)} · bộ dò chọn {bo_do(g)} · bản ghi {dem}')
 
 def sao_luu():
@@ -76,53 +85,84 @@ def sao_luu():
     if lech: dung('bản sao lưu lệch bộ đệm: ' + ', '.join(lech))
     print(f'ĐẠT sao lưu: năm gói {CU} trùng byte, ở {LUU}')
 
+def theo_goc(g, e):  # CLI chạy trong worktree git thì nâng bản ghi của gốc kho, bỏ sót bản ghi của worktree: chép bản của gốc sang
+    if e['scope'] != 'project': return
+    for _ in range(5):
+        tho = open(SO, encoding='utf8').read(); d = json.loads(tho)
+        cua = [x for h, x in ban_ghi(d) if h == g and x['scope'] == 'project']
+        goc = next((x for x in cua if x['projectPath'] == KHO and x['version'] == MOI), None)
+        sot = [x for x in cua if cho(x) == cho(e) and x['version'] != MOI]
+        if not goc or not sot: return
+        for x in sot: x.update({k: goc[k] for k in ('version', 'installPath', 'lastUpdated', 'gitCommitSha') if k in goc})
+        if ghi(SO, d, tho): print(f'theo gốc kho: {g} ở {cho(e)}'); return
+    dung(f'sổ cài bị phiên khác ghi liên tục, chưa chép được {g} ở {cho(e)} — chạy lại lệnh này để làm nốt')
+
 def nang():
     if not os.path.isdir(LUU): dung('chưa sao lưu')
+    for g in GOI: don_do(g)
     if ban_cho() != [MOI]:
         r = subprocess.run(['claude', 'plugin', 'marketplace', 'update', 'delivery-loop'], capture_output=True, text=True)
         if r.returncode: dung('cập nhật chợ hỏng: ' + (r.stderr + r.stdout).strip()[:300])
-    if ban_cho() != [MOI]: dung(f'chợ đang ở {", ".join(ban_cho())}, không phải {MOI} — chưa cài gói nào')
+    if ban_cho() == [CU]: cho_ve(MOI)  # chợ bị ghim v3.10.0 thì lệnh cập nhật ở trên không đưa lên được
+    if ban_cho() != [MOI]: dung(f'chợ đang ở {", ".join(ban_cho())}, không phải {MOI} — lượt này chưa cài gói nào')
     viec = [(g, e) for g, e in ban_ghi(doc(SO)) if cua_minh(e) and e['version'] != MOI]
     mat = sorted({cho(e) for _, e in viec if e['scope'] != 'user' and not os.path.isdir(e['projectPath'])})
     for g, e in viec:
         if cho(e) in mat: continue
         r = subprocess.run(['claude', 'plugin', 'update', f'{g}@delivery-loop', '--scope', e['scope']], cwd=e.get('projectPath') or C, capture_output=True, text=True)
         if r.returncode: dung(f'{g} ở {cho(e)}: ' + (r.stderr + r.stdout).strip()[:300] + ' — chạy lại lệnh này để làm nốt')
+        theo_goc(g, e)
         la = sorted({x['version'] for h, x in ban_ghi(doc(SO)) if h == g and (x['scope'], cho(x)) == (e['scope'], cho(e))} - {MOI})
+        if la in ([e['version']], [CU]): dung(f'{g} ở {cho(e)} còn ở bản {la[0]}: phiên khác vừa đổi chợ hay sổ cài — chạy lại lệnh này để làm nốt')
         if la: dung(f'{g} ở {cho(e)} ra bản {", ".join(la)}, không phải {MOI} — không cài tiếp; lùi bằng lệnh lui')
     for m in mat: print('bỏ qua, thư mục đã mất:', m)
     for p in sorted({cho(e) for _, e in viec if e['scope'] != 'user'} - set(mat)):
         if subprocess.run(['git', 'diff', '--quiet', '--', '.claude/settings.json'], cwd=p).returncode: print('XEM LẠI: settings.json bị đổi ở', p)
+    if ban_cho() != [MOI]: cho_ve(MOI)  # phiên mở ở worktree ghim v3.10.0 trong lúc cài đã kéo chợ về
     for g in GOI:  # thư mục 3.11.0 thiếu hay chép dở thì đặt lại từ chợ, vì lệnh cài coi nó là đã có
         if bam(f'{DEM}/{g}/{MOI}') != bam(f'{CHO}/plugins/{g}'): dat(f'{CHO}/plugins/{g}', f'{DEM}/{g}/{MOI}', f'{g}-{MOI}'); print('đặt lại từ chợ:', g)
     kiem(MOI)
+
+def cho_ve(ban):  # chợ còn ở bản kia thì mọi phiên Claude đang mở tự chép bản kia về bộ đệm ngay sau khi sổ cài đổi
+    if ban_cho() == [ban]: return
+    for l in (['fetch', '-q', '--depth', '1', 'origin', f'+refs/tags/v{ban}:refs/tags/v{ban}'], ['checkout', '-q', f'v{ban}']):
+        r = subprocess.run(['git', '-C', CHO, *l], capture_output=True, text=True)
+        if r.returncode: dung(f'chưa đưa được chợ về {ban}, xem mạng rồi chạy lại lệnh này: ' + r.stderr.strip()[:200])
+    if ban_cho() != [ban]: dung(f'chợ đang ở {", ".join(ban_cho())}, không phải {ban} — chạy lại lệnh này')
 
 def lui():
     if not os.path.isdir(LUU): dung('không có bản sao lưu')
     b, sua = doc(f'{LUU}/bam.json'), [g for g in GOI if bam(f'{DEM}/{g}/{CU}') != doc(f'{LUU}/bam.json')[g]]
     hong = [g for g in sua if bam(f'{LUU}/{g}') != b[g]]
     if hong: dung(f'bản {CU} và bản sao lưu cùng hỏng ở: {", ".join(hong)} — chưa đổi gì')
+    cho_ve(CU)
     for g in sua: dat(f'{LUU}/{g}', f'{DEM}/{g}/{CU}', f'{g}-{CU}')  # dựng lại bản cũ TRƯỚC khi bỏ bản mới
     for g in GOI:
         if os.path.exists(o := f'{DEM}/{g}/{CU}/.orphaned_at'): os.remove(o)
-    d, keo = doc(SO), set(); ghi(ten_moi(f'{LUU}/so-truoc-khi-lui'), d); xua = luc_sao_luu()
-    for g, e in ban_ghi(d):
-        if not cao_hon(e['version']): continue
-        c = xua.get((g, e['scope'], e.get('projectPath')))
-        if c and not cao_hon(c['version']) and os.path.isdir(c['installPath']): e.clear(); e.update(c)
-        else:
-            e.update(version=CU, installPath=f'{DEM}/{g}/{CU}'); e.pop('gitCommitSha', None); keo.add(cho(e))
-    for k in sorted(keo): print('kéo theo (trước khi nâng không ở 3.10.0):', k)  # in trước khi ghi: lượt sau không còn thấy chúng
-    sys.stdout.flush(); ghi(SO, d)
+    xua, da_in = luc_sao_luu(), set()
+    for _ in range(5):  # phiên khác ghi sổ giữa chừng thì đọc lại rồi làm lại, không đè
+        tho = open(SO, encoding='utf8').read(); d, keo = json.loads(tho), set(); ghi(ten_moi(f'{LUU}/so-truoc-khi-lui'), d)
+        for g, e in ban_ghi(d):
+            if not cao_hon(e['version']): continue
+            c = xua.get((g, e['scope'], e.get('projectPath')))
+            if c and not cao_hon(c['version']) and os.path.isdir(c['installPath']): e.clear(); e.update(c)
+            else:
+                e.update(version=CU, installPath=f'{DEM}/{g}/{CU}'); e.pop('gitCommitSha', None); keo.add(cho(e))
+        for k in sorted(keo - da_in): print('kéo theo (trước khi nâng không ở 3.10.0):', k)  # in trước khi ghi: lượt sau không còn thấy chúng
+        da_in |= keo; sys.stdout.flush()
+        if ghi(SO, d, tho): break
+    else: dung('sổ cài bị phiên khác ghi liên tục, sổ chưa lùi — chạy lại lệnh này để làm nốt')
     for g in GOI:
-        for v in filter(cao_hon, os.listdir(f'{DEM}/{g}')): os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/bo-{g}-{v}'))
+        don_do(g)
+        for v in os.listdir(f'{DEM}/{g}'):
+            if cao_hon(v): os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/bo-{g}-{v}'))
     kiem(CU)
 
 def luc_sao_luu(): return {(g, e['scope'], e.get('projectPath')): e for g, e in ban_ghi(doc(f'{LUU}/installed_plugins.json'))} if os.path.isdir(LUU) else {}
 
 def kiem(ban):
     loi = [f'bộ dò chọn {g} {v}' for g in GOI if (v := bo_do(g)) != ban]
-    loi += [f'thiếu thư mục {g}/{ban}' for g in GOI if not os.path.isdir(f'{DEM}/{g}/{ban}')]
+    loi += [f'thư mục {g}/{ban} chứa bản {v}' for g in GOI if os.path.isdir(d := f'{DEM}/{g}/{ban}') and (v := ban_goi(d) or 'không rõ') != ban]
     xua = luc_sao_luu() if ban == CU else {}  # máy có bản ghi cũ hơn 3.10.0 từ trước: trùng với lúc sao lưu là đã lùi xong
     for g, e in ban_ghi(doc(SO)):
         mat, minh = not os.path.isdir(e['installPath']), cua_minh(e)

@@ -5,7 +5,7 @@ slug: nang-kit-3-11-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: signed-off
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-nang-kit-3-11-0-design.md
@@ -25,14 +25,14 @@ kho; cài gói trên hai máy làm trong khoảng ngừng theo `docs/plan/nang-k
 - AC-3: Given cùng một cây kho, When chạy lưới trước-gộp bản 3.10.0 và bản của nhánh với cùng `--base`, Then hai bản cùng mã thoát và in cùng tập dòng; bản chép thiếu `lib/khoa-mac-dinh.cjs` thì lưới nói ra tệp thiếu.
 - AC-4: Given diff của nhánh so với `main`, When liệt kê tệp đổi, Then không tệp nào là `_acceptance/config.yaml`, workflow CI hay hồ sơ khác.
 - AC-5: Given máy có gói 3.10.0 và 3.11.0, When quét `scripts/`, `.claude/` và chạy các test đọc gói kit, Then không đường gói nào còn trỏ 3.10.0; `don-hex-tho`, `design-floor-vung`, `reuse-plan` đạt và không ca nào bị bỏ; `gen-registry` có cùng tập ca đỏ với hai bản gói; `check-lo-trinh.sh static` không đỏ dòng nào ngoài hai dòng răng phủ vốn đỏ sẵn.
-- AC-6: Given một cấu hình Claude Code tạm đang ở 3.10.0, When chạy `may/kit-may.py` để nâng rồi lùi, Then nâng dừng khi chưa sao lưu, hỏng giữa chừng thì chạy lại nâng nốt, kho khác không bị nâng; lùi đưa bộ dò và sổ cài về 3.10.0, bộ đệm không còn 3.11.0, kể cả khi lùi sau một lượt đứt giữa chừng.
+- AC-6: Given một cấu hình Claude Code tạm đang ở 3.10.0, When chạy `may/kit-may.py` để nâng rồi lùi, Then nâng dừng khi chưa sao lưu, hỏng giữa chừng thì chạy lại nâng nốt, kho khác không bị nâng; lùi đưa bộ dò và sổ cài về 3.10.0 và dời 3.11.0 khỏi bộ đệm, kể cả khi lùi sau một lượt đứt giữa chừng; sau đó một phiên mở ở worktree còn ghim v3.11.0 đưa 3.11.0 về lại thì lệnh kiểm đỏ và nêu tên gói, chạy lại lệnh lùi là sạch.
 - AC-7: Given `docs/plan/nang-kit-3-11-0.md`, When giám sát đọc để làm khoảng ngừng, Then có đủ, đúng thứ tự và có câu «đạt khi»: điều kiện trước, ngừng cấp và xác nhận khe trống, sao lưu, gộp, nâng từng máy, lõi của đợt, lượt thử trước khi mở lại, và cách lùi cho riêng từng máy.
 
 ## Coverage
 
 Trục là bảy chỗ bản nâng chạm (bảng «Đổi gì» của design doc), mỗi chỗ một AC. Tệp chép CI đếm từ khối `INIT-CI-COPY-LIST` của chính
-kit, không liệt kê bằng trí nhớ. `[GIẢ ĐỊNH]` Công cụ ở AC-6 đã diễn với `claude` thật trong cấu hình tạm, chưa chạy lần nào
-trên cấu hình thật của hai máy.
+kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên hai máy thật ngày
+23/12: M5 đạt, Mac mini dừng rồi lùi vì hai lỗi mà lượt diễn chưa bắt; bản vá có ca E6 riêng cho cả hai lỗi và cho lỗi thứ ba mà lượt chấm lại tìm ra (chợ đổi theo thẻ của worktree mở phiên), chưa chạy lại trên máy thật.
 
 ## Đường đo
 
@@ -65,7 +65,13 @@ trên cấu hình thật của hai máy.
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
   - Ngoài-1: ROADMAP còn ghi kho chạy kit 3.10.0 và luật không nâng giữa đợt; cập nhật sau lượt nâng thật.
   - Ngoài-2: trang lộ trình không cho thấy HT79 phải chờ HT72; HT72 đã vào `main` ngày 22/12.
-  - Ngoài-3: phép đo E6 chưa có ca riêng cho câu báo «thiếu thư mục» của lệnh kiểm.
+  - Ngoài-3: phép đo E6 chưa có ca riêng cho câu báo «thiếu thư mục» của lệnh kiểm. Hết từ 23/12: đã bỏ câu ấy, vì thiếu thư mục thì bộ dò chọn bản khác và lệnh kiểm đã đỏ.
   - Ngoài-4: đối chứng «máy chỉ có 3.10.0» của E5 chỉ phân biệt được hai trong ba bộ test; `design-floor-vung` xanh với cả hai bản.
   - Ngoài-5: một ca thử lùi của E6 không kiểm lượt nâng đứng ngay trước nó.
-  - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm, và lệnh lùi dừng ở `bộ dò chọn <gói> 3.11.0.tam-…`. Cách gỡ đã thử 23/12: dời thư mục ấy từ `~/.claude/plugins/cache/delivery-loop/<gói>/` sang `~/.claude/sao-luu-ht79/`, rồi chạy lại `lui`.
+  - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm và lệnh lùi dừng. Hết từ 23/12: `lui` và `nang` tự dời thư mục ấy sang `~/.claude/sao-luu-ht79/`; có ca E6.
+- Known limits — Mạnh nhận khi duyệt sửa công cụ 2026-12-23:
+  - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
+  - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
+  - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.
+- Known limits — thêm khi Mạnh đồng ý sửa AC-6 và chấm thêm một vòng, 2026-12-23, chờ Mạnh nhận khi ký lại:
+  - AC-6: lệnh lùi không tự giữ được máy ở 3.10.0 khi còn nơi chưa ghim v3.10.0: các worktree lấy `main` (đang ghim v3.11.0), và trên Mac mini hai kho không ghim bản là `delivery-loop` và `zalo-lookup`. Lùi hẳn cần một PR đổi ghim (Mạnh ký), mọi worktree lấy `main`, và ghim tạm ở kho khác, theo phần B mục lùi của `docs/plan/nang-kit-3-11-0.md`. Trước lúc ấy lệnh kit gọi bằng đường `/3.10.0/` viết đủ, lệnh nào nhận `--ag-root` thì kèm cờ ấy.
