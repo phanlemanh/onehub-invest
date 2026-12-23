@@ -1,0 +1,19 @@
+[a] bài nhận dải lần đầu theo giờ VN, từ 14/12 (chỉ in giờ có ≥ 150 bài)
+12-20 16h: 229
+12-21 16h: 14457
+12-22 00h: 180
+12-22 07h: 391
+12-23 00h: 181
+12-23 07h: 337
+[b] sổ lượt ghi dải (ops_audit) 21–22/12: lượt đổi ô chặn, hoặc số tin có dải đổi từ 100 trở lên
+12-21 00h tin có dải - → 581 · chặn: rent_lt:phan_khu 217/266 vung-dem; rent_lt:toa 179/239 duoi-nguong
+12-21 16h tin có dải 599 → 3970 · chặn: rent_lt:toa 180/241 duoi-nguong
+số lượt trong sổ: 120 · khoá detail: h,nho,bang,chan,luat,run_id,remaining
+
+[c] thành tin 16/12 → 21/12 17h: 359 tin chỉ có dải
+toà/phân khu từ luật không cần nhãn: 301 · thành tin → có dải p50 3408 · p90 7187 · có dải trước nhãn 61, sau nhãn 237, chưa nhãn 3 · nhãn → có dải p50 3819 · p90 5286 · số phòng ngủ chỉ từ nhãn 0
+toà/phân khu chỉ nhờ nhãn: 58 · thành tin → có dải p50 3318 · p90 7158 · có dải trước nhãn 0, sau nhãn 58, chưa nhãn 0 · nhãn → có dải p50 2438 · p90 5299 · số phòng ngủ chỉ từ nhãn 0
+
+[c] thành tin từ 21/12 17h (nhịp thường): 150 tin chỉ có dải
+toà/phân khu từ luật không cần nhãn: 132 · thành tin → có dải p50 2 · p90 3 · có dải trước nhãn 105, sau nhãn 0, chưa nhãn 27 · nhãn → có dải p50 - · p90 - · số phòng ngủ chỉ từ nhãn 0
+toà/phân khu chỉ nhờ nhãn: 18 · thành tin → có dải p50 783 · p90 1321 · có dải trước nhãn 0, sau nhãn 18, chưa nhãn 0 · nhãn → có dải p50 344 · p90 405 · số phòng ngủ chỉ từ nhãn 0

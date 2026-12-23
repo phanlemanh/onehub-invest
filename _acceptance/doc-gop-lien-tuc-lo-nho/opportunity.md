@@ -158,9 +158,24 @@ dải diện tích. Lệnh `discovery/do-hien-2312.mjs`, số ở `do-hien-2312.
 | Tin chỉ có ảnh | 520 | Luật giữ ở máy thu, 0 tin lên cổng |
 
 Trễ vào máy → hiện được, cả 1.151 tin: p50 50′, p90 4.702′. Có m²: 39′ và 68′. Chỉ có dải: 1.771′ và 6.974′, nhưng 329/482 tin nhận dải trong cùng
-khung 16h; phân vị theo ngày chỉ tới một đợt ghi quanh 16h ngày 21/12, chưa rõ nguyên nhân. Riêng tin vào 22/12 (sau đợt ấy): p50 50′, p90 121′, và ít nhất
+khung 16h; đó là đợt mở ô chặn ngày 21/12 (mục dưới). Riêng tin vào 22/12 (sau đợt ấy): p50 50′, p90 121′, và ít nhất
 90% tin đủ trường trong 4 phút sau khi thành tin.
 
 Đối chiếu với thước vòng phút (BT22) trên cùng 1.151 tin: tới lúc đã làm giàu p50 1.038′; tới lúc hiện p50 50′. Hai thước đo hai điểm kết thúc khác nhau.
 
-`decision` giữ `park`. Còn thiếu: tách nhóm chỉ có dải trong nhịp thường (từ 21/12 17h) bằng `discovery/do-dai-2312.mjs`, chưa chạy.
+### Nhóm chỉ có dải trong nhịp thường, và đợt 16h ngày 21/12
+
+Lệnh `discovery/do-dai-2312.mjs`, số ở `do-dai-2312.txt`. Tin thành từ 21/12 17h tới 23/12 13h44 (bản chép): 150 tin chỉ có dải.
+
+| Toà, phân khu đến từ | Số tin | Thành tin → có dải, p50 / p90 |
+|---|---|---|
+| Luật không cần nhãn | 132 | 2′ / 3′ |
+| Chỉ nhờ nhãn đọc gộp | 18 (khoảng 10 tin mỗi ngày) | 783′ / 1.321′; trong đó từ lúc có nhãn tới lúc có dải 344′ / 405′ |
+
+Đợt 16h ngày 21/12: phép thử ngược của luật dải (HT64) bỏ chặn ô «cho thuê dài hạn × phân khu». Trước đó ô ở vùng đệm với 217/266 tin trúng (81,6%; cần từ
+82% mới mở). Trong một lượt, số tin có dải lên từ 599 thành 3.970. Các tin cũ nhận dải cùng lúc nên trễ của tuần trông rất dài; đó không phải nhịp thường.
+
+Hai điểm kết thúc, trên cùng 1.151 tin tuần 16–22/12: tới lúc hiện p50 50′; tới lúc đã làm giàu (định nghĩa BT22) p50 1.038′.
+
+**Kết luận:** ở nhịp thường, nhãn quyết việc hiện của khoảng 10 tin mỗi ngày. Đọc liên tục cho các tin ấy hiện sớm hơn tối đa khoảng nửa ngày; mọi tin khác không
+đổi. `decision` giữ `park`, không viết tiếp hợp đồng. Chặng kéo được nhiều tin nhất là lên cloud (HT10, HT85).
