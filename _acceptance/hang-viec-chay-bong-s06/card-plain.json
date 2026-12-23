@@ -1,0 +1,112 @@
+{
+ "feature_plain": "Mỗi khi có bản thu S06 mới, máy ghi ra «sẽ chạy bước nào, theo thứ tự nào» rồi tự so với việc lệnh hằng ngày đã làm thật. Nó không chạy bước nào. Sau 7 ngày, một lệnh cho biết nó có quyết đúng hết không, để dám giao việc thật cho nó ở hàng kế.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chờ thu đủ các vùng thường có dữ liệu rồi mới ghi một quyết định: nạp từng vùng, sau đó năm bước chế biến, đúng thứ tự."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ vẫn quyết khi một vùng lỗi lúc thu: chờ tối đa 60 phút, chạy phần đã có và ghi tên vùng thiếu."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ thử luật trên lịch sử thật trước khi bật: 116 lượt đã chạy từ 21/10, phải khớp 115 lượt, lượt còn lại là đêm cơ sở dữ liệu chết."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chỉ so khi lệnh hằng ngày đã chạy xong lượt ấy, và ghi rõ lý do cho mỗi lượt lệch."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có một lệnh báo kết quả 7 ngày; chỉ báo qua khi có ít nhất 14 lượt và mọi lượt chạy trọn đều khớp."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ dùng lịch 15 phút đang có của sổ lượt chạy, không thêm lịch; phần mới hỏng thì việc ghi sổ vẫn chạy như cũ và lịch báo lỗi."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ thêm ba bảng ở máy thu, lùi lại được; quyết định đã ghi thì không ai sửa hay xoá được."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG nhầm các bản thu thử, bản thu lẻ một vùng hay bản đang ghi dở thành lượt hằng ngày."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG chạy bước nào, không đổi lệnh hằng ngày, và không để tên thật của nguồn lọt vào kho công khai."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa để hàng việc chạy thật và chưa cắt đôi lệnh hằng ngày; đó là hàng BT8."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không gồm lượt thu đuôi của S06, vì nó tự nạp và chế biến riêng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa làm cho S02, S03, S05; đó là hàng BT15."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa lệnh hằng ngày để ghi giờ bước nạp từng vùng; đọc dòng có sẵn trong nhật ký."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Chưa quyết có chế biến phần đã thu hay không khi nguồn chặn giữa chừng; BT8 phải quyết. Lịch sử chưa có lượt nào như vậy."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Chưa có màn hình, chỉ có lệnh."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Vòng này không tự đổi cơ sở dữ liệu ở máy thu; việc đó làm sau khi gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét mọi dạng bản thu trên máy thu: 746 bản, gom thành 354 đợt."
+  },
+  {
+   "i": 1,
+   "p": "Đã xét mọi việc lệnh hằng ngày có thể làm với một đợt, đếm từ 116 lượt thật và mọi lối dừng trong tệp chạy."
+  },
+  {
+   "i": 2,
+   "p": "Đã xét nhịp 15 phút rơi vào giữa lúc thu, giữa lúc chế biến, lúc mới bật và sau khi nghỉ vài ngày."
+  },
+  {
+   "i": 3,
+   "p": "Đã xét cơ sở dữ liệu chưa đổi, đang chết, danh sách vùng thay đổi và nhật ký bị cắt."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp có thể báo qua dù không lượt nào khớp. Đã sửa: phải đủ 14 lượt chạy trọn và khớp hết."
+  },
+  {
+   "i": 1,
+   "p": "Lượt cũ trước khi bật có thể bị tính là chạy sống, và không đo lại được khi sai. Đã sửa: có mốc đo, đo lại thì đặt mốc mới."
+  },
+  {
+   "i": 2,
+   "p": "Có thể kết luận sai khi lệnh hằng ngày còn đang chạy. Đã sửa: chỉ so lượt đã xong, hoặc sau 3 giờ."
+  },
+  {
+   "i": 3,
+   "p": "Con số 115 dễ bị hiểu là khớp mọi bước. Đã sửa: 115 trên 116 là thứ tự nạp; các bước chế biến chỉ có sổ ở 73 lượt. Khi đo lại còn thấy vùng thứ sáu luôn rỗng, nên đã đổi luật chờ."
+  },
+  {
+   "i": 4,
+   "p": "Chưa rõ bộ thu ghi gì khi một vùng lỗi. Đã đọc bộ thu và sửa: phép thử dùng chính bộ thu bị cấy lỗi."
+  }
+ ],
+ "scope_plain": "Bảy việc dưới đây không nằm trong vòng này."
+}

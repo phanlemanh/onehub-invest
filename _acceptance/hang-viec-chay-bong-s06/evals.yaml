@@ -1,0 +1,111 @@
+schema_version: 1
+feature_slug: hang-viec-chay-bong-s06
+# Khoá lệnh đặt ở bước viết mã (_acceptance/config.yaml):
+#   hvb_thuan: node --test pipeline/scripts/hang-viec-bong-thuan.test.mjs            (không DB)
+#   hvb_db: bash db/db-thu.sh oneinvest_suite_hvb --chay-trong node --test --test-concurrency=1 pipeline/scripts/hang-viec-bong.test.mjs
+#   hvb_lich_su: bash _acceptance/hang-viec-chay-bong-s06/probes/lich-su.sh   (chạy ở M5, bản chép manifest và log)
+#   hvb_diff: node _acceptance/hang-viec-chay-bong-s06/probes/diff-vong.mjs
+#   hvb_ho_so_ap: bash _acceptance/hang-viec-chay-bong-s06/probes/ho-so-ap.sh   (cụm dùng một lần)
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["db/migrations/184*", "pipeline/hang-viec/**", "pipeline/so-luot-chay/job.mjs", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-1: thư mục snapshot tạm, danh sách sáu vùng, vùng cuối luôn rỗng, năm vùng xong lần lượt, đồng hồ tiêm vào, gọi nhịp qua tiến trình thật sau mỗi vùng: bốn nhịp đầu KHÔNG được ghi dòng nào, sau vùng thứ năm 4 phút vẫn chưa, 6 phút thì một đợt và mười bước đúng thứ tự, gọi lại thêm 0; hai đợt cùng chờ ra hai quyết định theo startedAt. Chiều đỏ: bản phá quyết ngay khi thấy snapshot đầu tiên phải đỏ «quyết sớm»; bản phá đợi vùng cuối danh sách phải đỏ «chờ thừa»; bản phá xếp vùng theo chữ cái phải đỏ «sai thứ tự»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.hvb_thuan
+    paths: ["pipeline/hang-viec/**", "pipeline/scripts/hang-viec-bong-thuan.test.mjs"]
+    expected: "exit 0; ca HVB-AC-2 trên từng ô của trục A không phải lượt hằng ngày: manifest thu thử, lọc vùng, thu số, thiếu finishedAt, JSON hỏng đều ra bỏ qua kèm đúng lý do; thư mục chưa có manifest không vào đợt nào, thêm manifest rồi thì được xét. Chiều đỏ: bản phá bỏ luật đoạn đầu danh sách vùng phải đỏ «đợt thử thành chạy»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["pipeline/hang-viec/**", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-3: manifest do chính bộ thu trên bản chép cây ghi ra, mạng thay bằng bản giả cấy lỗi ở vùng giữa, rồi ở vùng cuối, rồi 429 giữa lượt; thiếu vùng giữa thì quyết ngay khi vùng cuối xong, thiếu vùng cuối thì 59 phút chờ, 61 phút chạy; vùng thiếu có tên trong quyết định và không có bước nạp; vùng tắt giữa lượt thu thì đợt vẫn chạy với vùng còn lại. Chiều đỏ: bản phá bỏ trần 60 phút phải đỏ «đợt treo»; bản phá chỉ đọc vùng của snapshot, không đọc ghi chú, phải đỏ «đợt bị bỏ qua»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: config:executors.script.hvb_lich_su
+    chay_rieng: true
+    paths: ["pipeline/hang-viec/**", "_acceptance/hang-viec-chay-bong-s06/probes/**"]
+    expected: "exit 0; phát lại trên bản chép 746 manifest và log tới 23/12, ba pha nhịp: 354 đợt, 116 lượt (10 lượt hai vùng, 24 ba, 10 năm, 72 sáu), 115 khớp thứ tự nạp, 1 nap-hong, 73 trên 73 lượt có sổ khớp năm bước, 0 bỏ sót, 0 không rõ, 4 ngoài lịch, 234 bỏ qua; bằng từng số của bộ đếm riêng không nhập mã của pipeline/hang-viec; mọi quyết định có giờ nhịp sau giờ xong của snapshot cuối trong nó. Chiều đỏ: đảo thứ tự hai vùng trong một lượt của bản chép log thì ra đúng 1 không rõ; dùng danh sách sáu vùng cho mọi lượt thì số khớp phải khác 115; thiếu bản chép thì thoát 3, không phải 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["db/migrations/184*", "pipeline/hang-viec/**", "pipeline/so-luot-chay/**", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-5: ma trận viết trước, mỗi ô của trục B một lượt, log sinh bằng job_step thật và nạp vào sổ bằng nap.mjs, số assert bằng số ô, kết quả đúng khớp, nap-hong, nap-lai-ban-cu, vung-moi, ngoai-lich hay khong-ro; dừng một lượt giữa thu, giữa nạp, giữa chế biến thì ô đối chiếu trống, chạy tiếp thì khớp; lượt chết thật ở bước nạp thì trước 3 giờ trống, sau 3 giờ nap-hong; quyết định của nhịp này không được đối chiếu trong chính nhịp này. Chiều đỏ: bản phá bỏ luật đóng lượt phải đỏ «kết luận sớm»; đổi chỗ hai bước chế biến thì khong-ro"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["pipeline/hang-viec/**", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-6, mỗi dòng một assert mã thoát: 7 ngày 14 lượt khớp ra 0; 6 ngày 23 giờ ra 4; 13 lượt khớp ra 4; 14 nap-hong ra 4; 14 khớp cộng 1 nap-hong ra 0 và in riêng số ấy; 14 khớp cộng 1 nap-lai-ban-cu ra 1; 14 khớp cộng 1 khong-ro ra 1 và gọi tên lượt; 14 khớp cộng 1 bỏ sót ra 1; bóng nghỉ ba ngày rồi quyết bù thì các lượt ấy là muộn và ra 4; đợt trước mốc và đợt vắt qua mốc không được đếm; gọi giữa lượt đang thu thì bỏ sót 0; log bị cắt ra 4; đặt mốc mới sau ca đỏ rồi đủ 14 lượt ra 0 và vẫn in số mốc cũ; độ trễ in bằng số tính tay. Chiều đỏ: bản phá đếm từ bảng của bóng thay vì từ log phải đỏ ở ca bỏ sót"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.hvb_diff
+    paths: ["_acceptance/hang-viec-chay-bong-s06/diff-vong.json", "_acceptance/hang-viec-chay-bong-s06/probes/diff-vong.mjs"]
+    expected: "exit 0; giữa hai sha của vòng, bỏ phần gộp từ main: 0 tệp trong scripts/, collector/, pipeline/cron/ đổi, 0 dòng thêm mang tên thật của nguồn, bốn tệp thử của BT5 và BT6 không đổi dòng nào. Chiều đỏ: cấy một dòng vào bản sao tệp bọc hằng ngày thì đỏ và gọi tên tệp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["pipeline/hang-viec/**", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-7: cây import của bong.mjs không có node:child_process, không có tệp import hay transform nào của S06; chạy đủ năm chế độ dưới vai DB chỉ được ghi ba bảng thì vẫn xong; số dòng mọi bảng khác không đổi. Chiều đỏ: bản phá gọi một tiến trình con phải đỏ «bóng chạy việc»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["pipeline/hang-viec/**", "pipeline/so-luot-chay/chay.sh", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-8 gọi chay.sh thật trên bản chép cây: bóng thoát 1, bóng treo quá 20 giây, DB chưa có 184: cả ba lần sổ vẫn thêm đủ dòng; mã lịch lần lượt 1, 5, 0 và dòng in gọi tên bóng; nạp thoát 3 thì mã lịch là 3; gọi kèm đối số thì bóng không chạy. Chiều đỏ: bản phá gọi bóng trước bước nạp phải đỏ «sổ thiếu dòng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: test
+    cmd: config:executors.test.slm_db
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-moi-job.test.mjs"]
+    expected: "exit 0; bộ thử BT6 xanh trọn, không ca bỏ qua"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.hvb_db
+    chay_rieng: true
+    paths: ["db/migrations/184*", "db/migrations/lui/lui-184.sql", "pipeline/sync-cloud.mjs", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-9: áp 184 hai lần, lược đồ mọi bảng khác bằng ảnh chụp trước; UPDATE ô quyết định, DELETE đợt, UPDATE hay DELETE mốc, điền đối chiếu lần hai đều bị DB từ chối; lùi thì lược đồ bằng ảnh chụp; danh sách bảng của sync-cloud không có work_batches, work_items, work_shadow_starts. Chiều đỏ: bỏ trigger thì ca sửa quyết định phải đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: config:executors.script.hvb_ho_so_ap
+    chay_rieng: true
+    paths: ["_acceptance/hang-viec-chay-bong-s06/ap-may-thu.md", "_acceptance/hang-viec-chay-bong-s06/probes/ho-so-ap.sh", "db/migrations/184*", "db/migrations/lui/lui-184.sql"]
+    expected: "exit 0; rút nguyên văn lệnh áp, lệnh lùi, lệnh kiểm từ ap-may-thu.md và chạy trên cụm dùng một lần: áp xong --thu in quyết định dự kiến, lùi xong bóng in «chưa áp 184» và thoát 0. Chiều đỏ: thiếu một khối lệnh trong hồ sơ áp thì thoát khác 0"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.slm_bt5
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay.test.mjs", "pipeline/scripts/so-luot-chay-thuan.test.mjs", "_acceptance/so-luot-chay-moi-job/probes/bo-thu-bt5.sh"]
+    expected: "exit 0; bộ thử BT5 chạy trọn trên cụm dùng một lần, không ca nào mất hay bỏ qua"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

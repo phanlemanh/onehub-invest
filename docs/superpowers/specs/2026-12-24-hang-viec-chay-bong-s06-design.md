@@ -1,0 +1,140 @@
+# BT7 hàng việc chạy bóng cho S06 — thiết kế
+
+Hồ sơ: `_acceptance/hang-viec-chay-bong-s06/`. Căn cứ: ADR-0020 điều 1 và 3, `docs/plan/pham-vi-nen-ba-tang-1512.md` hàng BT7, BT8.
+
+## 1. Việc này là gì
+
+Lệnh hằng ngày của S06 (`scripts/` tệp bọc 05:30 và 14:00) nối liền ba đoạn: thu, nạp từng vùng, năm bước chế biến. BT8 sẽ cắt đôi: thu dừng ở «đã ghi
+snapshot», phần sau do hàng việc khởi. BT7 chứng minh trước rằng hàng việc quyết đúng: nó nhìn snapshot mới, ghi vào DB «sẽ chạy những bước nào, theo thứ
+tự nào», rồi so với việc lệnh cũ đã làm thật. **Nó không chạy bước nào và không đổi lệnh hằng ngày.**
+
+## 2. Số đo trước khi thiết kế (24/12/2026, máy thu)
+
+Đếm từ log của lệnh hằng ngày và 746 manifest, gom thành 354 đợt thu. Sổ lượt chạy khớp log này 365 trên 365 dòng lúc 03:07 cùng ngày, nên không hỏi DB. Sổ
+không ghi bước nạp từng vùng, vì tệp bọc không in `JOB STEP` cho bước ấy; thứ tự nạp chỉ log có.
+
+| Dạng | Số lần thật | Ai đọc phía sau |
+|---|---|---|
+| Lượt trong log, nạp đủ các vùng có snapshot, đúng thứ tự vùng | 115 trên 116 | quyết định «chạy», đối chiếu «khớp» |
+| Lượt trong log, thu xong mà không nạp vùng nào (đêm 22/10, DB chết) | 1 trên 116 | quyết định «chạy», đối chiếu «lệch: nạp hỏng» |
+| Lượt có vùng trong danh sách mà không ra snapshot (vùng thứ sáu, bật từ 18/11, luôn 0 tin) | 72 trên 116 | luật chờ, §3 |
+| Lượt có sổ, đủ năm bước chế biến, mọi mã 0 | 73 trên 73 | đối chiếu bước chế biến |
+| Lượt có sổ, thiếu bước hay lỗi giữa | 0 trên 73 | có ca thử, chưa gặp thật |
+| Hai lượt của lệnh hằng ngày chồng nhau | 0; launchd không mở lượt thứ hai khi lượt đầu còn chạy | có ca thử, chưa gặp thật |
+| Khung giờ lịch không có snapshot mới | 0 từ 12/11 tới 23/12 | báo cáo đếm số lượt trong log, không đếm số đợt |
+| Đợt thu tay, không có trong log (ba đợt đủ vùng, một đợt chỉ có vùng đầu) | 4 | quyết định «chạy», đối chiếu «lệch: ngoài lịch» |
+| Đợt chỉ có một vùng, không phải vùng đầu danh sách (thu thử 24–25/11, một lượt lọc vùng) | 234 | quyết định «bỏ qua» |
+| Vùng có lỗi khi thu | 0 | có ca thử, chưa gặp thật |
+
+Danh sách vùng đã đổi ba lần: hai vùng ở 10 lượt, ba vùng ở 24 lượt, năm vùng ở 10 lượt, sáu vùng ở 72 lượt.
+
+Bốn điều quyết định cách làm:
+
+- **Mọi snapshot của một lượt thu mang cùng `startedAt` trong manifest.** Đó là khoá gom đợt.
+- **`coverage.notes` cộng dồn theo thứ tự vùng, kể cả vùng lỗi.** Bộ thu ghi một dòng cho mỗi mục của mỗi vùng dù mục ấy lỗi hay 0 tin
+  (tệp thu của S06, dòng 225); chỉ khi bị nguồn chặn (403, 429) thì vùng đang thu mới thiếu dòng, và lúc ấy cả lượt dừng. Nên dãy vùng của một đợt là các vùng
+  trong `notes` cộng vùng của chính snapshot; dãy ấy là đoạn đầu danh sách vùng ở cả 120 đợt chạy trọn danh sách hay thu tay, và không phải ở cả 234 đợt kia.
+- **Vùng 0 tin thì không có snapshot.** Đợi «vùng cuối danh sách» sẽ đợi mãi: đó là ca của 72 lượt gần nhất.
+- **Hai vùng liền nhau cách nhau nhiều nhất 24,9 phút.** Thấy snapshot đầu tiên chưa đủ để quyết.
+
+## 3. Luật
+
+`pipeline/hang-viec/`, thuần hàm trừ hai tệp cuối:
+
+| Tệp | Việc |
+|---|---|
+| `chuoi.mjs` | khai một chuỗi: S06, lịch `s06-ngay`, loại snapshot (ghi băm), năm bước chế biến lấy từ `pipeline/so-luot-chay/job.mjs`, không chép lại |
+| `dot.mjs` | đọc manifest, gom thành đợt theo `startedAt` |
+| `quyet.mjs` | (đợt, danh sách vùng đang chạy, vùng có snapshot trong 7 ngày trước, giờ hiện tại) → chờ, bỏ qua kèm lý do, hoặc chạy kèm dãy bước |
+| `doi-chieu.mjs` | (quyết định, đoạn log của lượt, dòng sổ) → chưa đóng, khớp, hoặc lệch kèm lý do có dấu vết |
+| `bong.mjs` | lệnh: một nhịp (mặc định), `--thu`, `--phat-lai`, `--bao-cao`, `--dat-moc` |
+
+**Mốc đo.** Nhịp đầu tiên ghi mốc bật vào DB rồi thôi. Từ đó bóng chỉ xét đợt có `startedAt` sau mốc; đợt cũ và đợt đang thu dở lúc bật không bao giờ thành dòng. Gom
+trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợt bị cắt đôi. Phải đo lại thì `--dat-moc "<lý do>"` ghi mốc mới; mốc cũ và số của nó vẫn còn và báo cáo vẫn in.
+
+**Quyết định của một đợt:**
+
+1. Thư mục chưa có `manifest.json`: chưa phải snapshot, không tính. Bộ thu ghi manifest sau cùng. Manifest hỏng, thiếu `finishedAt`: bỏ qua, gọi tên.
+2. Dãy vùng của đợt, bỏ vùng không còn chạy, không phải đoạn đầu của danh sách vùng: bỏ qua, «không phải lượt hằng ngày».
+3. Đã có snapshot của vùng cuối danh sách: chạy ngay.
+4. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
+5. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
+
+Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
+vấn lệnh cũ dùng. Hai đợt chưa quyết cùng lúc thì quyết theo thứ tự `startedAt`, mỗi đợt một quyết định.
+
+Phát lại trên 354 đợt với nhịp 15 phút, thử ba pha nhịp: chờ 5 phút cho 115 khớp ở cả ba; không chờ thì một pha chỉ được 114, vì ngày 12/11 hai vùng vừa bật xong
+sau nhịp; chỉ dùng mức 60 phút cũng 115 nhưng mọi lượt đều trễ hơn một giờ.
+
+**Bóng không nhìn đáp án.** `quyet.mjs` không nhận log hay sổ làm đầu vào. Quyết định ghi xong (COMMIT) ở một nhịp thì nhịp sau mới được đối chiếu, và sau đó không ô nào
+của quyết định đổi được nữa (trigger ở DB chặn). Lệnh cũ chế biến xong trong khoảng 15 phút, nên có lượt bóng quyết sau khi lệnh cũ đã xong; tính độc lập nằm ở chỗ
+bóng không đọc kết quả ấy, không nằm ở giờ giấc. Báo cáo in số lượt như vậy.
+
+**Quyết muộn.** Giờ sớm nhất đủ điều kiện quyết tính lại được từ manifest. Quyết định ghi muộn hơn giờ ấy quá 45 phút (bóng chết rồi sống lại) mang cờ «muộn» và không được
+tính là lượt khớp.
+
+**Khi nào một lượt đã đóng.** Đoạn log của một lượt bắt đầu ở dòng liệt vùng và kết ở dòng liệt vùng kế. Lượt đóng khi đã có dòng của bước chế biến cuối, hoặc đã có
+đoạn kế, hoặc đã 3 giờ kể từ snapshot cuối (cả thu lẫn chế biến dài nhất đo được khoảng một giờ). Lượt chưa đóng thì để trống ô đối chiếu và không tính bỏ sót.
+
+**Đối chiếu.** Đợt gắn với đoạn chứa tên snapshot của nó. Thứ tự nạp lấy từ dòng «manifest ok», thứ tự chế biến lấy từ sổ. Lý do lệch là danh sách đóng, mỗi lý do
+cần một dấu vết:
+
+| Lý do | Dấu vết |
+|---|---|
+| `nap-hong` | thiếu dòng «manifest ok» của ít nhất một vùng, và lượt không có bước chế biến nào |
+| `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
+| `vung-moi` | snapshot tới sau quyết định, của vùng không có snapshot nào trong 7 ngày trước; phần còn lại khớp |
+| `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |
+| `khong-ro` | mọi ca khác |
+
+Một lượt đã đóng, có snapshot, mà không có quyết định nào là `bo-sot`. Vì vậy báo cáo đếm từ log, không đếm từ bảng của chính nó.
+
+**Báo cáo.** `bong.mjs --bao-cao` tính từ mốc mới nhất. Lượt **chạy trọn** là lượt đã đóng, lệnh cũ nạp đủ và tới bước chế biến. Lượt lệnh cũ hỏng ở bước nạp đếm riêng.
+
+| Mã | Khi nào |
+|---|---|
+| 0 | đủ 7 ngày, ít nhất 14 lượt chạy trọn đúng hạn, và mọi lượt chạy trọn đều khớp |
+| 1 | có lượt chạy trọn không khớp (kể cả lệch có lý do), có bỏ sót, hoặc có ca không rõ; gọi tên từng lượt |
+| 2 | chưa áp 184 |
+| 4 | chưa đủ: thiếu ngày, hoặc dưới 14 lượt chạy trọn đúng hạn |
+
+Lệnh luôn in: số lượt trong log, chạy trọn, khớp, lệch theo từng lý do, bỏ sót, không rõ, muộn, lượt lệnh cũ hỏng, lượt không ra snapshot, độ trễ quyết định, và số của
+các mốc trước. Log bị cắt thì số lượt trong log giảm và đợt thành «ngoài lịch», nên báo cáo ra «chưa đủ», không ra mã 0.
+
+## 4. Lưu ở đâu
+
+Migration 184, ba bảng, chỉ ở máy thu, không sync cloud, không có trường RESO tương ứng (dữ liệu vận hành):
+
+- `work_batches`: chuỗi, mã nguồn, khoá đợt, tên snapshot, danh sách vùng lúc quyết, vùng thiếu, quyết định, lý do, phiên bản luật, giờ đủ điều kiện, giờ quyết; kết
+  quả đối chiếu, lý do lệch, giờ so. Khoá duy nhất (chuỗi, khoá đợt).
+- `work_items`: đợt, số thứ tự, tên bước, snapshot. Khoá duy nhất (đợt, số thứ tự). `mode` chỉ nhận `shadow`; BT8 mới mở giá trị khác.
+- `work_shadow_starts`: chuỗi, giờ đặt mốc, phiên bản luật, lý do. Chỉ thêm.
+
+Vì sao không ghi ra tệp: ADR-0020 điều 1 đặt hàng việc trong DB đang có, và BT8 cần đúng bảng này. Giá: hàng lên hạng T3.
+
+## 5. Ai gọi
+
+`pipeline/so-luot-chay/chay.sh`, lịch 15 phút đã cài từ BT5. Bước nạp sổ chạy trước như cũ; sau đó, khi lệnh được gọi không kèm đối số, gọi một nhịp bóng.
+
+- Không lịch mới, không chạm launchd, không chạm lệnh hằng ngày.
+- Bóng hỏng không ngăn được bước nạp, vì nạp đã xong. Mã thoát của lịch là mã của bước nạp khi khác 0, không thì mã của bóng, nên bóng hỏng hai nhịp liền thì bộ cảnh
+  báo đang có báo.
+- Chưa áp 184 thì bóng in một dòng và thoát 0: kéo `main` về trước khi áp không làm lịch đỏ. `--bao-cao` lúc ấy thoát 2.
+- Bóng có trần 20 giây cho cả nhịp; quá thì tự dừng, thoát 5.
+- Không in dòng `JOB STEP` cho bóng: chuỗi bước của lịch này đã khai và đã được bộ thử BT6 ghim là một bước. Bóng có sổ riêng ở §4.
+
+Hồ sơ BT5 và BT6 khai `pipeline/so-luot-chay/**` trong `paths`, nên phải ghim lại chung với vòng này. Không sửa ca thử nào của hai hồ sơ ấy.
+
+## 6. Lối đã loại
+
+- **Một lịch riêng cho bóng:** cần lời riêng của Mạnh để cài; lịch 15 phút đã có đủ.
+- **Móc vào cuối lệnh hằng ngày:** trái đề bài, và lúc ấy đáp án đã có sẵn nên không chứng được gì.
+- **Chỉ phát lại lịch sử, không chạy sống:** phát lại thấy cả snapshot tới sau; vẫn giữ nó làm phép đo thứ hai (AC-4), không thay cho 7 ngày.
+- **Chỉ chờ một mức 60 phút:** đúng trên lịch sử, nhưng mọi lượt trễ thêm một giờ và BT8 kế thừa độ trễ ấy.
+- **Lọc theo giờ lịch 05:30, 14:00:** đổi giờ lịch là hỏng, và lượt chạy bù sẽ bị bỏ.
+- **Vùng thiếu thì nạp lại bản cũ cho giống hệt lệnh cũ:** nạp lại bản cũ không đổi dòng nào; giữ nó chỉ để khớp số thì BT8 kế thừa một bước thừa.
+
+## 7. Triển khai
+
+Sau gộp, dưới khoá máy thu: sao lưu không cần (ba bảng mới, không chạm bảng cũ), áp 184, chạy `bong.mjs --thu`, đọc kết quả, rồi để lịch tự gọi. Đồng hồ 7 ngày tính từ mốc mà
+nhịp đầu ghi. Lùi: bỏ ba bảng bằng `db/migrations/lui/lui-184.sql`; bóng tự về «chưa áp 184», không ảnh hưởng bước nạp.
