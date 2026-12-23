@@ -5,7 +5,7 @@ slug: mot-can-nha-bao-so-lech
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-21-mot-can-nha-bao-so-lech-design.md
@@ -74,3 +74,9 @@ Ngưỡng SỐNG của `opportunity.md`, từng vế:
 - Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Màn hình người vận hành thấy không đổi. Rủi ro là sau này sửa cách đo mà hồ sơ nghiệm thu cũ vẫn được coi là còn hiệu lực. — `_acceptance/mot-can-nha-bao-so-lech/evals.yaml`
 - Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Hôm nay người dùng không bị gì. Nhưng nếu sau này một phép kiểm bị đổi tên hay xoá, bộ nghiệm thu vẫn báo đạt, và lỗi ở nhãn lệch có thể lọt tới người vận hành mà không ai biết. — `_acceptance/mot-can-nha-bao-so-lech/rang/chay.sh`
 - Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Ở các tab khu vực, nếu một số bị lệch mà không rõ tên phép soát, người vận hành thấy nhãn lệch kèm tên phần như «Căn». Trường hợp này, và trường hợp tên phép soát lạ ở cột gộp nhiều phần, chưa được kiểm tự động. — `app/tests/mot-can-nha-lech.test.tsx`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: danh sách tệp canh của E1, E2 thiếu dữ liệu mẫu của DO2 và bước đo pipeline; cách đo đổi thì bằng chứng cũ vẫn có thể được coi là còn mới.
+  - Ngoài-2: dừng công cụ nhìn màn bằng lệnh kill thường có thể để lại máy chủ thử và DB dùng một lần chạy ngầm trên máy chấm, phải dọn tay.
+  - Ngoài-3: cùng lỗi với Ngoài-1: danh sách tệp canh của E1, E2 thiếu tệp mà ca thử chạy thật.
+  - Ngoài-4: lệnh chấm vẫn báo đạt khi không ca thử nào khớp tên; ca bị đổi tên hay xoá thì không ai biết.
+  - Ngoài-5: ở các tab khu vực, dòng lệch thiếu tên phép soát hoặc mang tên lạ ở cột gộp nhiều phần chưa có ca thử.
