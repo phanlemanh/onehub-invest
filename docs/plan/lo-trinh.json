@@ -256,9 +256,10 @@
         "PB36",
         "PB37",
         "PB38",
-        "PB40"
+        "PB40",
+        "PB41"
       ],
-      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512."
+      "ghi_chu": "Tách từ MSA ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MSA khép. 12/12: thêm PB27–PB31 của đợt cong-nha-phat-trien-1212 (ROADMAP §3 mục 76, cổng nhà phát triển ở vnre.io); thứ tự và thời điểm mở do GS xếp, có thể kéo về MSA khi GS phán. 15/12: thêm PB40 (ảnh tin chạy thật qua API), đợt cat-luot-anh-api-1512. 21/12: thêm PB41 (đường tìm dự án cho Inventory, issue 822), đợt du-an-cho-inventory-2112."
     },
     {
       "ma": "MSB",
@@ -343,6 +344,9 @@
       "hang": [
         "BT5",
         "BT6",
+        "ZC36",
+        "ZC37",
+        "BT31",
         "VH5",
         "GT7",
         "HD18",
@@ -350,6 +354,7 @@
         "DV8",
         "HT39",
         "DO2",
+        "DO4",
         "GT6"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: lượt chạy tra được bằng truy vấn (15/12: 0%); dòng lặp căn trong danh sách giá tốt (30/11: tối đa 217 trên 1.680). «Xoá» trong lời Mạnh cắt thành «rút»: rời màn và API, không xoá khỏi kho. Việc ở mốc khác mà vòng này cần: GT5, GT6 (MS4). Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): VH7, VH5 dời từ MSV1-sau; GT7, HD18 và GT4 (đã giao) từ MS4-sau; DV8, HT39, DO2 từ hàng chưa có mốc. Chờ điều kiện: BT23, BT24. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận GT6 từ MS4 (Mạnh «Mang GT6 sang MSD»); soát lại kế hoạch trước S3. 21/12: VH7 ra khỏi mốc, hoãn có điều kiện mở lại (giám sát; docs/research/deadlock-ghi-tin-2112.md)."
@@ -3888,6 +3893,29 @@
       "ghi_chu": "Dùng chung màn soát với DO1; kiểm ngược chạy ở pipeline (luật 10), không gọi model khi không cần."
     },
     {
+      "ma": "DO4",
+      "slug": "mot-can-nha-bao-so-lech",
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "DO2"
+      ],
+      "phu": [
+        "DO4"
+      ],
+      "dot": "mo-hinh-pipeline-0711",
+      "nhom": "do-luong",
+      "cau_giao": "Người vận hành mở khối «Một Căn Nhà» trên /ops/quality và thấy cảnh báo «Lệch tự soát» kèm tên phép soát ở đúng chỉ số có số tự kiểm lệch nhau; chỉ số khớp thì không có cảnh báo",
+      "bat_khi": "Một dòng do2-* có status fail và ten_soat → khối hiện nhãn «Lệch tự soát» và tên phép soát ở đúng chỉ số ấy; mọi dòng pass hoặc skip → không có nhãn; số vẫn hiện như cũ",
+      "vi_sao": "Mạnh ký DO2 đo Một Căn Nhà 21/12 và chọn «mở hợp đồng mới» cho Ngoài-3 và Ngoài-7 (cùng một lỗi): dòng do2-* tự soát lệch không hiện ở đâu trên /ops/quality.",
+      "vung": [
+        "app/src/components/ops/quality",
+        "app/tests"
+      ],
+      "ghi_chu": "Bên đọc đã có sẵn status và ten_soat ở app/src/lib/ops/quality-mot-can-nha.ts; theo mẫu khối «Làm giàu» cùng trang (lam-giau-bang.tsx). Không đổi pipeline. Căn cứ: _acceptance/do-mot-can-nha/review-findings.md, decisions.jsonl."
+    },
+    {
       "ma": "PL31b",
       "slug": "gia-model-gateway",
       "hang": "T3",
@@ -4304,15 +4332,15 @@
       "hang": "T2",
       "vai": "nen",
       "tieu_chi": 10,
-      "cau_giao": "Ba nút Grand Park mang loại theo luật dự án con hay phân khu, Ocean Park 1, 2, 3 có dự án cha Ocean Park, dự án cha vắt nhiều tỉnh không mang tỉnh, xã, UPI, tin chỉ nêu tên dự án cha gắn dự án cha, không còn nút asset_nodes loại building, và lệnh dựng danh bạ vẫn ra cùng toà",
-      "bat_khi": "0 nút node_type = building; mỗi nút đổi loại có bằng chứng chủ đầu tư; dựng lại danh bạ ra cùng số toà và cùng UPI; Ocean Park 1, 2, 3 có parent_id trỏ nút Ocean Park; lệnh dựng danh bạ không dừng vì dự án cha ra hai tỉnh (Ocean Park 1 ở VN-HN, Ocean Park 2 và 3 ở VN-66); nhóm so giá cấp dự án vẫn theo dự án con: bảng hạng cấp dự án trước và sau bằng nhau trên tin đã có hạng (8.695 tin S03, đo 02/12); subdivisionName của data-api vẫn là dự án gần toà nhất; kiểm L1 của LC3 về 0",
-      "vi_sao": "Mục 39 Hỏi-2: khác chủ đầu tư hoặc mở bán riêng → dự án con có cha; cùng chủ đầu tư → phân khu. danh-ba-vat-the.mjs:39-47 đang tìm phân khu bằng node_type = building.",
+      "cau_giao": "Ba nút Grand Park mang loại theo luật dự án con hay phân khu, không còn nút asset_nodes loại building; «Ocean Park» đứng trơn là khu lớn chỉ để tìm và lọc, không là nút dự án cha và không nhận tin; và lệnh dựng danh bạ vẫn ra cùng toà",
+      "bat_khi": "0 nút node_type = building; mỗi nút đổi loại có bằng chứng bên đứng tên mở bán hoặc quyết định đầu tư riêng; dựng lại danh bạ ra cùng số toà và cùng UPI; không có nút dự án tên «Ocean Park» trơn và tên ấy thôi là bí danh của Ocean Park 1; tìm «Ocean Park» ra cả Ocean Park 1, 2, 3; 0 tin gắn dự án chỉ nhờ tên trơn: 84 tin xét lại, không có căn cứ khác thì để trống dự án, 94 tin có căn cứ khác giữ Ocean Park 1 (đo 23/12); tin nêu tên dự án cha thật vẫn gắn dự án cha và chỉ có hạng khi cha đủ 10 phiếu; nhóm so giá cấp dự án vẫn theo dự án con: bảng hạng cấp dự án trước và sau bằng nhau trên tin đã có hạng, trừ các tin xét lại (8.695 tin S03, đo 02/12); subdivisionName của data-api vẫn là dự án gần toà nhất; kiểm L1 của LC3 về 0",
+      "vi_sao": "Mục 39 Hỏi-2: khác chủ đầu tư hoặc mở bán riêng → dự án con có cha; cùng chủ đầu tư → phân khu. danh-ba-vat-the.mjs:39-47 đang tìm phân khu bằng node_type = building. Sửa 23/12 (DA82, ROADMAP §3 mục 81): «Ocean Park» chỉ là tên gom nhiều dự án nên là khu lớn, không phải dự án cha; bỏ phần Ocean Park 1, 2, 3 có cha và phần dự án cha vắt nhiều tỉnh. Dự án con xét theo quyết định đầu tư riêng hoặc bên khác đứng tên mở bán, bỏ vế «mở bán riêng».",
       "vung": [
         "pipeline/danh-ba-vat-the.mjs",
         "pipeline/lib/danh-ba-vat-the.mjs",
         "db/migrations"
       ],
-      "ghi_chu": "Cùng tệp và cùng đứng sau DB1b với DA1; Cổng Phạm vi có thể gộp hai hàng (tổng 12 tiêu chí). Kế hoạch: DA1b. Sửa 09/11 (mục 40): thêm dự án cha Ocean Park vì nhóm S03 chỉ nói tới mức đại đô thị (phiên Định vị S03). Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71, LC7): cỡ 6 lên 10. Thêm dự án cha vắt tỉnh, tin nêu tên dự án cha, nhóm so giá theo dự án con (mục 71 câu 4, đã chốt, không hỏi lại ở Cổng Phạm vi) và cách gập ra RESO (luật L11). Nên đứng sau LC3 để có số trước và sau. Đo 17/12 trên DB máy thu: còn 3 nút node_type = building, 0 nút dự án có cha; hàng chưa giao phần nào.",
+      "ghi_chu": "Cùng tệp và cùng đứng sau DB1b với DA1; Cổng Phạm vi có thể gộp hai hàng (tổng 12 tiêu chí). Kế hoạch: DA1b. Sửa 09/11 (mục 40): thêm dự án cha Ocean Park vì nhóm S03 chỉ nói tới mức đại đô thị (phiên Định vị S03). Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71, LC7): cỡ 6 lên 10. Thêm dự án cha vắt tỉnh, tin nêu tên dự án cha, nhóm so giá theo dự án con (mục 71 câu 4, đã chốt, không hỏi lại ở Cổng Phạm vi) và cách gập ra RESO (luật L11). Nên đứng sau LC3 để có số trước và sau. Đo 17/12 trên DB máy thu: còn 3 nút node_type = building, 0 nút dự án có cha; hàng chưa giao phần nào. Sửa 23/12 (DA82, ROADMAP §3 mục 81): các câu cũ ở trên về dự án cha Ocean Park (09/11, 02/12) hết hiệu lực; dự án cha thật như Ocean Park 1 của Masteri Waterfront thuộc DA38. Khu lớn chưa có chỗ lưu trong mã, chốt ở hàng này; cỡ và hạng xét lại ở Cổng Phạm vi vì có thể cần migration (T3).",
       "phu": [
         "DA8"
       ]
@@ -4377,9 +4405,9 @@
       "hang": "T2",
       "vai": "nen",
       "tieu_chi": 8,
-      "cau_giao": "Dự án S07 vào bảng nối, dự án con xếp theo luật Q2, và địa chỉ, chủ đầu tư, pháp lý, trạng thái của dự án thành phát biểu có nguồn",
-      "bat_khi": "Mọi dự án S07 trong snapshot có trạng thái nối; địa chỉ, chủ đầu tư, pháp lý, trạng thái là phát biểu resource Subdivision, Complex; 0 giá trị ghi thẳng vào asset_nodes.meta",
-      "vi_sao": "Thuộc tính dự án phải đi qua phát biểu để bộ phân xử chọn (ADR-0013 câu 4); S07 là nguồn rộng nhất cho dự án ngoài S08.",
+      "cau_giao": "Dự án S07 vào bảng nối, dự án con xếp theo luật dự án ở mục 81, và địa chỉ, chủ đầu tư, pháp lý, trạng thái của dự án thành phát biểu có nguồn",
+      "bat_khi": "Mọi dự án S07 trong snapshot có trạng thái nối; địa chỉ, chủ đầu tư, pháp lý, trạng thái là phát biểu resource Subdivision, Complex; 0 giá trị ghi thẳng vào asset_nodes.meta; mỗi dự án con có căn cứ là quyết định đầu tư riêng hoặc bên khác đứng tên mở bán; trạng thái của dự án không gán thành tình trạng xây của toà hay căn",
+      "vi_sao": "Thuộc tính dự án phải đi qua phát biểu để bộ phân xử chọn (ADR-0013 câu 4); S07 là nguồn rộng nhất cho dự án ngoài S08. Sửa 23/12 (DA82, ROADMAP §3 mục 81): «luật Q2» là lời 08/11 còn cho «mở bán riêng», nay đã bỏ. Chủ đầu tư so theo bên đứng tên mở bán; tên và mã số công ty vẫn lưu như một thông tin.",
       "vung": [
         "db/migrations",
         "pipeline/mappings.yaml",
@@ -5307,16 +5335,16 @@
       "dung_tren": [
         "DA8"
       ],
-      "cau_giao": "Dự án S08 có hậu tố khu (OCP1, OCP2…) thành nút dự án con có cha theo hậu tố qua thẻ luật theo nguồn, hai dự án con Grand Park đang thiếu cha có cha, mã S08 của dự án con nối vào dự án con thay vì dự án cha, và toà của dự án con nằm dưới dự án con",
-      "bat_khi": "Trên DB máy thu: dự án có cha 0 → ít nhất số dự án S08 có hậu tố khu cộng hai (đo lại số hậu tố lúc mở vòng); hai mã S08 đang nối vào Grand Park chuyển sang dự án con; toà Lakeside và The Senique (6 toà, Ocean Park 1) nằm dưới dự án con trên view nút vùng hiệu lực (cột gốc của toà giữ nguyên, rào chỉ-thêm 082); nút chưa qua thẻ luật thì 0 tin nối; chạy lại không đúc nút trùng; đổi cha của nút dự án có sự kiện và lùi được",
-      "vi_sao": "Mạnh 17/11 Q-A (ROADMAP §3 mục 54). Phân tích 17/11: 0/344 dự án có cha; S08 nối Masteri Centre Point và Lumière Boulevard vào chính Grand Park nên toà và tin của cùng dự án nằm ở hai nhánh. Luật dự án con của mục 39, nút ứng viên của mục 44 Hỏi-1.",
+      "cau_giao": "Dự án có quyết định đầu tư riêng hoặc do chủ đầu tư khác đứng tên mở bán nằm trong dự án lớn thành dự án con có dự án cha, toà và mã S08 của nó nằm ở dự án con; hậu tố khu của S08 (OCP1, OCP2…) chỉ để tìm ứng viên, qua thẻ luật theo nguồn",
+      "bat_khi": "Trên DB máy thu: dự án có cha 0 → bảy dự án đã có nút (Masteri Waterfront, Masteri Lakeside, Masteri Trinity Square, Masteri Era Landmark, Masteri Centre Point, Masteri West Heights, Lumière Evergreen) cộng The Senique; mỗi nút con ghi kèm căn cứ, ca chưa đủ căn cứ ghi lý do và chưa gắn cha; ứng viên từ hậu tố khu mà cùng chủ đầu tư thì không thành dự án con; hai mã S08 đang nối vào Grand Park chuyển sang dự án con khi đủ căn cứ; toà Lakeside và The Senique (6 toà, Ocean Park 1) nằm dưới dự án con trên view nút vùng hiệu lực (cột gốc của toà giữ nguyên, rào chỉ-thêm 082); tin ở toà của Masteri Waterfront đứng tên Masteri Waterfront; nút chưa qua thẻ luật thì 0 tin nối; chạy lại không đúc nút trùng; đổi cha của nút dự án có sự kiện và lùi được",
+      "vi_sao": "Mạnh 17/11 Q-A (ROADMAP §3 mục 54). Phân tích 17/11: 0/344 dự án có cha; S08 nối Masteri Centre Point và Lumière Boulevard vào chính Grand Park nên toà và tin của cùng dự án nằm ở hai nhánh. Luật dự án con của mục 39, nút ứng viên của mục 44 Hỏi-1. Sửa 23/12 (DA82, ROADMAP §3 mục 81): có hậu tố khu chưa đủ thành dự án con; phải có quyết định đầu tư riêng hoặc bên khác đứng tên mở bán. Bảy dự án như vậy đã là nút riêng (42 toà, 23.284 căn, đo 23/12) mà chưa nói nằm trong dự án nào.",
       "vung": [
         "pipeline/noi-du-an-s08.mjs",
         "pipeline/danh-ba-vat-the.mjs",
         "pipeline/lib/danh-ba-vat-the.mjs",
         "db/migrations"
       ],
-      "ghi_chu": "Đứng sau DA8 (ba nút Grand Park đổi loại, Ocean Park 1, 2, 3 có cha) vì cùng tệp và cần luật loại nút của DA8; gộp hai hàng thành 14 tiêu chí, vượt ngưỡng tách nên giữ riêng. Gộp nút trùng tên (Lumière Boulevard hai nút, Lakeview City) là DA19, không làm ở đây. «Trong hệ VGP» (17/11) chỉ là cách chấm TG2, không gộp nút. 18/11 (lời Mạnh ở TG2, «Mở rộng hệ sang OP1»): Masteri Waterfront là dự án con trong hệ Ocean Park 1 (toà M… trong nhóm OP1) — DA38 đúc nút dự án con này có cha OP1 như các dự án con Grand Park; khi nút có, luật «trong hệ» của TG2 (laLac/HE_DU_AN, pipeline) đọc hệ từ danh bạ thay danh sách viết trong mã. Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71): loại hình không phải hậu tố khu: «_CT», «_TT», «THẤP TẦNG» đi DA62 (LC8), không đúc dự án con. Vẫn đứng sau DA8. 17/12: lời Mạnh 10/12 («Theo N5, là cụm», ROADMAP §3 mục 39 phần sửa 10/12) bỏ vế «mở bán riêng»: khu cùng chủ đầu tư là phân khu hay cụm, chỉ thành dự án con khi chủ đầu tư hay pháp lý riêng. Câu giao «hậu tố khu thành dự án con» phải viết lại ở Cổng Phạm vi trước khi mở vòng. Đo 17/12: 0 nút dự án có cha."
+      "ghi_chu": "Đứng sau DA8 (ba nút Grand Park đổi loại, Ocean Park 1, 2, 3 có cha) vì cùng tệp và cần luật loại nút của DA8; gộp hai hàng thành 14 tiêu chí, vượt ngưỡng tách nên giữ riêng. Gộp nút trùng tên (Lumière Boulevard hai nút, Lakeview City) là DA19, không làm ở đây. «Trong hệ VGP» (17/11) chỉ là cách chấm TG2, không gộp nút. 18/11 (lời Mạnh ở TG2, «Mở rộng hệ sang OP1»): Masteri Waterfront là dự án con trong hệ Ocean Park 1 (toà M… trong nhóm OP1) — DA38 đúc nút dự án con này có cha OP1 như các dự án con Grand Park; khi nút có, luật «trong hệ» của TG2 (laLac/HE_DU_AN, pipeline) đọc hệ từ danh bạ thay danh sách viết trong mã. Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71): loại hình không phải hậu tố khu: «_CT», «_TT», «THẤP TẦNG» đi DA62 (LC8), không đúc dự án con. Vẫn đứng sau DA8. 17/12: lời Mạnh 10/12 («Theo N5, là cụm», ROADMAP §3 mục 39 phần sửa 10/12) bỏ vế «mở bán riêng»: khu cùng chủ đầu tư là phân khu hay cụm, chỉ thành dự án con khi chủ đầu tư hay pháp lý riêng. Câu giao «hậu tố khu thành dự án con» phải viết lại ở Cổng Phạm vi trước khi mở vòng. Đo 17/12: 0 nút dự án có cha. Sửa 23/12 (DA82, ROADMAP §3 mục 81): câu giao đã viết lại như lời 17/12 dặn. «Ocean Park 1, 2, 3 có cha» ở trên hết hiệu lực. Nhận phần The Senique từ DA47. Căn cứ của Masteri Lakeside, Masteri Centre Point, Lumière Boulevard còn phải xác minh ở S1. Hai nút Lumière Boulevard trùng tên vẫn là việc của DA19."
     },
     {
       "ma": "DA39",
@@ -5670,15 +5698,15 @@
       "dung_tren": [
         "DA46"
       ],
-      "cau_giao": "Danh bạ có nút phân khu The Senique dưới Ocean Park 1 dựng từ phân khu S08 khai, ba toà S1, S2, SP (9 căn) nằm dưới nút đó, và các toà S08, S09 còn treo thẳng dưới dự án ở Ocean Park 1 và Grand Park được xếp vào phân khu hoặc ghi lý do giữ",
-      "bat_khi": "Trên DB máy thu, đo trên view nút vùng hiệu lực: ba toà S1, S2, SP về nút The Senique; số toà S08, S09 treo thẳng dưới dự án ở hai khu giảm từ số đo lại ở S1 (soát 19/11: 14 toà, gồm ba toà Senique), mỗi toà còn treo có lý do; 0 toà khác đổi nút; dựng lại không sinh nút trùng",
-      "vi_sao": "Soát 19/11 (dãy P2): hai toà «S1», «S2» ở Ocean Park 1 là của S08, S08 khai thuộc The Senique I/II, không phải bản trùng phân khu nên không gộp; ở năm khu có S16 còn 14 toà S08/S09 treo thẳng dưới dự án (Ocean Park 1 bảy, Grand Park bảy).",
+      "cau_giao": "Các toà S08, S09 còn treo thẳng dưới dự án ở Ocean Park 1 và Grand Park được xếp vào phân khu có tên riêng gần toà nhất hoặc ghi lý do giữ; ba toà S1, S2, SP của The Senique để cho dự án con The Senique, không đúc phân khu The Senique",
+      "bat_khi": "Trên DB máy thu, đo trên view nút vùng hiệu lực: số toà S08, S09 treo thẳng dưới dự án ở hai khu, không kể ba toà The Senique, giảm từ số đo lại ở S1 (soát 19/11: 14 toà, gồm ba toà Senique), mỗi toà còn treo có lý do; 0 nút phân khu tên The Senique; 0 toà khác đổi nút; dựng lại không sinh nút trùng",
+      "vi_sao": "Soát 19/11 (dãy P2): hai toà «S1», «S2» ở Ocean Park 1 là của S08, S08 khai thuộc The Senique I/II, không phải bản trùng phân khu nên không gộp; ở năm khu có S16 còn 14 toà S08/S09 treo thẳng dưới dự án (Ocean Park 1 bảy, Grand Park bảy). Sửa 23/12 (DA82, ROADMAP §3 mục 81): The Senique do chủ đầu tư khác đứng tên mở bán nên là dự án con của Ocean Park 1, không phải phân khu; phần ấy sang DA38.",
       "vung": [
         "db/migrations",
         "pipeline/lib/s16-phan-khu.mjs",
         "pipeline/lib/danh-ba-vat-the.mjs"
       ],
-      "ghi_chu": "Chưa giao dãy. Đứng trên DA46 vì cùng cây phân khu Ocean Park 1 và cần bước khớp đã sửa để dựng lại không sinh nút trùng. Sổ giám sát ghi «12 toà treo còn lại» trong khi danh sách liệt 14 toà gồm ba toà Senique: đếm lại ở S1. Hạng T3 như DA46 (ghi nút, đổi toà). Rào chỉ-thêm 082 giữ. Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71): số mốc đo lại 02/12 qua view hiệu lực: 17 toà treo thẳng dưới dự án có phân khu, 14 toà có căn (lời cũ: 14 toà, đo 19/11). Kiểm L6 của LC3 đo số này mỗi đêm."
+      "ghi_chu": "Chưa giao dãy. Đứng trên DA46 vì cùng cây phân khu Ocean Park 1 và cần bước khớp đã sửa để dựng lại không sinh nút trùng. Sổ giám sát ghi «12 toà treo còn lại» trong khi danh sách liệt 14 toà gồm ba toà Senique: đếm lại ở S1. Hạng T3 như DA46 (ghi nút, đổi toà). Rào chỉ-thêm 082 giữ. Sửa 02/12 (luat-cau-truc-0212, ROADMAP §3 mục 71): số mốc đo lại 02/12 qua view hiệu lực: 17 toà treo thẳng dưới dự án có phân khu, 14 toà có căn (lời cũ: 14 toà, đo 19/11). Kiểm L6 của LC3 đo số này mỗi đêm. Sửa 23/12 (DA82, ROADMAP §3 mục 81): tên ngắn và slug giữ để tra được, nhưng hàng không còn đúc nút The Senique; cỡ xét lại ở Cổng Phạm vi."
     },
     {
       "dot": "sau-soat-s03-1911",
@@ -8885,6 +8913,79 @@
       "ghi_chu": "Nguyên nhân gốc và cách sửa: docs/research/db-khong-tu-len-1712.md. Bước áp khởi động lại colima trên máy thu, cần lời riêng của Mạnh và một khung giờ không có bộ thu, không có lượt chấm. Dưới mục tiêu cỡ: không gộp với HT7 vì HT7 chỉ sửa lệnh kiểm, không đụng dịch vụ nền."
     },
     {
+      "ma": "HT79",
+      "slug": "nang-kit-3-11-0",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT79"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0",
+      "bat_khi": "Tệp chép CI trùng byte thẻ v3.11.0; lưới trước-gộp bản cũ và bản mới in cùng kết quả trên cùng một cây; không hồ sơ nào của nhánh đang mở phải ghim lại vì bản nâng",
+      "vi_sao": "3.11.0 không chấm lại từ đầu khi bản sửa không chạm sản phẩm, và không chạy lại eval đã xanh sau lượt kẹt vì hạ tầng. Lời Mạnh 22/12 ở phiên kit: «Nếu chọn điểm để nâng cấp giữa đợt MSD được không?», «Chuyển kế hoạch».",
+      "vung": [
+        ".claude/settings.json",
+        "lib/**",
+        "scripts/pre-merge-check.sh",
+        "scripts/so-khoa.cjs",
+        "scripts/check-lo-trinh.sh",
+        "scripts/design-floor/**",
+        "scripts/don-hex-tho.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Gộp chỉ sau khi HT72 vào main, trong khoảng ngừng do giám sát mở: docs/plan/nang-kit-3-11-0.md. Hạng T3 vì chạm .claude/settings.json. Dưới mục tiêu cỡ: một kết quả, không gộp với HT70 vì HT70 bật khoá."
+    },
+    {
+      "ma": "HT80",
+      "slug": "bam-tung-dong-bang-lon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT80"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [],
+      "cau_giao": "Test so trọn bảng lớn trên bản chép DB máy thu băm từng dòng rồi mới gộp, nên không đỏ khi chữ của bảng vượt 1 GB",
+      "bat_khi": "Trên bản chép DB máy thu mới, ca AC-5 của agent/tests/cham-bong-bo-sung-tin.test.ts xanh dù field_assertions dài hơn 1 GB chữ; đổi một ô của một dòng thì phép so vẫn đỏ",
+      "vi_sao": "Lượt chấm HT79 ngày 22/12 đỏ một ca agent không do HT79: chữ của field_assertions vượt 1 GB, quá mức một chuỗi Postgres chứa được. Mọi hàng chạy bộ agent trên bản chép mới đều đỏ theo. GS cấp mã 22/12.",
+      "vung": [
+        "agent/tests/cham-bong-bo-sung-tin.test.ts",
+        "agent/tests/nhan-bac-s03-db.itest.ts",
+        "pipeline/tests/the-dia-chi-nhom.itest.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Chỉ đổi cách băm trong test. Dưới mục tiêu cỡ: chặn lượt chấm của hàng khác nên đi riêng."
+    },
+    {
+      "ma": "HT81",
+      "slug": "kiem-duong-lui-khong-bao-trung-oan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT81"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "HT80"
+      ],
+      "cau_giao": "Script kiểm đường lùi không báo trùng oan: câu truy vấn hỏng thì script dừng và nêu bảng, không in dòng trống để hai lần so ra trùng nhau",
+      "bat_khi": "Trên bản chép DB máy thu có field_assertions dài hơn 1 GB chữ: cả bốn script in băm cho mọi bảng; đổi một dòng của field_assertions thì phép so trước và sau báo lệch; cho một câu truy vấn hỏng thì script thoát khác 0 và nêu tên bảng",
+      "vi_sao": "Lượt phản biện HT80 ngày 22/12 thấy bốn script dau-van-tay.sh băm trọn field_assertions, nay quá mức một chuỗi Postgres chứa được, và nuốt lỗi truy vấn trong echo. Đường lùi hỏng vẫn có thể báo trùng. GS cấp mã 22/12.",
+      "vung": [
+        "_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh",
+        "_acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh",
+        "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh",
+        "_acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh"
+      ],
+      "ghi_chu": "Chưa mở vòng. Tái hiện một script bằng câu chỉ đọc trước khi viết hợp đồng. Bốn hồ sơ đã ký và đã áp xong, nên không gấp hơn HT79. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "HT75",
       "slug": "ca-thu-s06-khong-truot-thoi-diem",
       "dot": "nen-ba-tang-1512",
@@ -8903,6 +9004,33 @@
         "scripts/thu-so-s06-run.test.mjs"
       ],
       "ghi_chu": "Chưa mở vòng. Tệp ca thử nằm trong paths của một eval ở hồ sơ đã ký s06-dung-som: sửa nó thì phải ghim lại hồ sơ ấy trong cùng PR. Không sửa wrapper scripts/thu-so-s06-run.sh. Nguyên nhân suy từ mã ca và thời lượng 112 ms, chưa tái hiện."
+    },
+    {
+      "ma": "HT82",
+      "slug": "theo-doi-job-db-tu-len",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT82"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "VH5",
+        "HT73",
+        "BT5"
+      ],
+      "cau_giao": "Job tự bật lại DB sau khi máy thu khởi động mà hỏng thì kho cảnh báo riêng tư có đúng một issue; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ",
+      "bat_khi": "Trạng thái cũ ghi job đã chạy 1 lượt mã 0, máy khởi động lại, job chạy 1 lượt mã 1: mở đúng một issue, kể cả khi bộ đẩy không thấy lúc job đang chạy; bỏ một nhãn có trong plist hay bộ cài khỏi bảng thì test đỏ và nêu tệp; lượt khô trên máy thu đọc đủ mọi job của bảng, 0 nhãn lạ, 0 issue gửi",
+      "vi_sao": "Kiểm sau khi áp VH5 22/12: tác vụ của HT73 cài sau bản chụp nhãn 21/12 nên không ai theo dõi nó; DB chết đã có cảnh báo riêng (L5b), hàng này báo bước tự cứu đã thôi. Đo thêm: job chỉ chạy một lượt mỗi lần khởi động thì trước và sau khởi động lại số lượt đều là 1, bộ đẩy có thể không thấy lượt hỏng.",
+      "vung": [
+        "scripts/canh-bao-job.test.mjs",
+        "scripts/canh-bao-bang-job.test.mjs",
+        "scripts/lib/canh-bao/**",
+        "docs/ops/canh-bao-day.md"
+      ],
+      "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền. 23/12 GS giao thêm: job so-luot-chay (BT5) vào bảng, ngưỡng 2; nhãn backup vào danh sách miễn; ghi chú JOB_BAT cũ ở chay.sh của BT5 là nợ, không sửa ở đây."
     },
     {
       "ma": "HT74",
@@ -8945,6 +9073,47 @@
         "scripts/pipeline-that.test.mjs",
         "pipeline/scripts/test-posts.test.mjs",
         "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs"
+      ]
+    },
+    {
+      "ma": "HT78",
+      "slug": "tran-ca-test-theo-so-do",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "HT72"
+      ],
+      "cau_giao": "Ca test đọc lại cả kho bài S03 không còn đỏ vì hết giờ khi máy bận mà mã đúng; ca treo thật vẫn đỏ và nói rõ là quá trần",
+      "bat_khi": "Trên M5: một lượt pipeline_that và một lượt tệp KDM xanh đủ ca, không ca nào của hai tệp dùng quá 75% trần; cấy một ca treo thì ca ấy đỏ và nêu số trần; không dòng khẳng định nào đổi",
+      "vi_sao": "Ngày 22/12 một ca hết 900 giây làm mất lượt chấm 88 phút của GT6; KDM-AC-3 chạm trần 1.800 giây của lượt con ở 3 trong 4 lần chạy từ 18/12. HT72 đã nới hai ca, hàng này nới nốt phần còn thiếu theo số đo. GS giao 22/12; hàng nền, miễn số trên màn, không gắn mốc.",
+      "vung": [
+        "pipeline/scripts/test-posts.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs"
+      ]
+    },
+    {
+      "ma": "HT83",
+      "slug": "rut-ngan-hai-bo-test-dai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "HT78"
+      ],
+      "cau_giao": "Hai bộ test dài thôi đọc lại cả kho bài S03 nhiều lần: ba lượt con của KDM-AC-3 dùng chung một lượt nền, test-posts chỉ đọc tập bài cần cho ca",
+      "bat_khi": "Trên M5, cùng một bản chép DB, đo trước và sau: KDM-AC-3 dưới một nửa giờ cũ, mỗi ca nặng của test-posts dưới một nửa giờ cũ; mỗi điều ca đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ",
+      "vi_sao": "HT78 chỉ nới trần, chưa chữa gốc: giờ chạy tăng theo số bài. Kho bài S03 từ 124 nghìn (lượt 11/11) lên 474 nghìn (18/12) và 520 nghìn (22/12), khoảng 10 nghìn bài mỗi ngày; lượt con KDM trung bình 1.369 giây ở lượt xanh 21/12, chạm trần 1.800 giây 3 trong 4 lần từ 18/12. Ước chừng bốn tuần nữa (khoảng 19/01) KDM lại tới 80% trần mới 2.700 giây; ước tính theo tỉ lệ thuận, chưa đo đường tăng. Gánh luôn trần 45 phút bọc tệp KDM ở E3 của do-san-sl1-kdm và phần cắt giao dịch khi ca test-posts hết trần. GS cấp mã 22/12, chưa mở việc; hàng nền, miễn số trên màn.",
+      "vung": [
+        "pipeline/scripts/test-posts.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs",
+        "scripts/kiem-tin-rao-gan-khu-vuc.mjs"
       ]
     },
     {
@@ -9671,16 +9840,16 @@
       "phu": [
         "LC4"
       ],
-      "cau_giao": "Nhà thấp tầng của S16 vào danh bạ đúng mô hình: khu chủ đầu tư công bố là phân khu, mỗi nhà nguyên căn là một toà có UPI không SubId và không trục, dãy và lô là thuộc tính của nhà; 25 «toà» cỡ khu hiện có được tách",
-      "bat_khi": "Trên DB máy thu: số toà chứa căn mà nguồn khai thấp tầng từ 25 về 0; số nhà-toà thấp tầng từ 0 lên đúng lệnh đếm (trần 15.187); mọi mã căn S16 cũ còn tra được qua bí danh; 0 UPI trùng; toà và căn cao tầng không đổi; lùi được theo hồ sơ áp có sao lưu; kiểm L4 của LC3 về 0",
-      "vi_sao": "Mạnh 02/12 «Theo khuyến nghị», mục 71 câu 2: DA12 mở từ mục chờ, ngay sau MS3. ADR-0016 §2, §4 và DD 2.1: nhà trên lô riêng là bất động sản trọn vẹn, dùng UPI, không SubId. Nguồn kho có nhiều thấp tầng: S16 30.221 căn, S10 khoảng 111 nghìn dòng, S08 9.353 căn.",
+      "cau_giao": "Nhà thấp tầng của S16 vào danh bạ đúng mô hình: khu chủ đầu tư công bố là phân khu, mỗi nhà nguyên căn là một toà có UPI không SubId và không trục, dãy và lô là thuộc tính của nhà; 41 «toà» cỡ khu hiện có được tách, và không khu nào rời API vì lượt tách",
+      "bat_khi": "Trên DB máy thu: số «toà» cỡ khu chứa căn mà nguồn khai thấp tầng từ 41 về 0 (đo 23/12, đo lại ở S1); số nhà-toà thấp tầng từ 0 lên đúng lệnh đếm (trần 15.187); mọi mã căn S16 cũ còn tra được qua bí danh; 0 UPI trùng; toà và căn cao tầng không đổi; lùi được theo hồ sơ áp có sao lưu; kiểm L4 của LC3 về 0; view v_toa_l4 xem lại cùng lượt: 12 khu shophouse (1.177 căn) đang ở trên cloud vẫn còn",
+      "vi_sao": "Mạnh 02/12 «Theo khuyến nghị», mục 71 câu 2: DA12 mở từ mục chờ, ngay sau MS3. ADR-0016 §2, §4 và DD 2.1: nhà trên lô riêng là bất động sản trọn vẹn, dùng UPI, không SubId. Nguồn kho có nhiều thấp tầng: S16 30.221 căn, S10 khoảng 111 nghìn dòng, S08 9.353 căn. Sửa 23/12 (DA82, ROADMAP §3 mục 81): shophouse có đất riêng là nhà phố, nhưng chỉ đổi mã sau hàng này. Đổi trước thì 12 khu rời API, vì v_toa_l4 loại mọi toà có căn «nhà» (suy từ mã, chưa gọi thử).",
       "vung": [
         "pipeline/lib/s16-dung.mjs",
         "pipeline/danh-ba-vat-the.mjs",
         "pipeline/lib/danh-ba-vat-the.mjs",
         "db/migrations"
       ],
-      "ghi_chu": "Mở từ mục chờ DA12 của đợt danh-ba-du-an-0811 với lời mới (LC4); phần «lô thấp tầng S08» của lời cũ sang mục chờ LC6. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Cỡ 12, không tách: toà mới và việc cho nghỉ 25 «toà» cũ phải cùng một lượt, nếu không sẽ có nhà trùng. T3: migration và ghi lớn trên DB máy thu, qua Cổng 1.5; lời Mạnh 02/12 không phủ việc ghi, chữ ký Cổng Bằng chứng kèm lời áp. Cổng Phạm vi còn hai câu: field cho dãy, lô (TaxBlock, TaxLot của DD 2.1 hay extension) và cách tách (khuyến nghị: sự kiện tach, căn cũ thành bí danh của nhà-toà mới). Tách house thành Townhouse, SingleFamilyResidence vẫn chờ Q7 (PH5). Thứ tự: ngay sau MS3."
+      "ghi_chu": "Mở từ mục chờ DA12 của đợt danh-ba-du-an-0811 với lời mới (LC4); phần «lô thấp tầng S08» của lời cũ sang mục chờ LC6. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Cỡ 12, không tách: toà mới và việc cho nghỉ 25 «toà» cũ phải cùng một lượt, nếu không sẽ có nhà trùng. T3: migration và ghi lớn trên DB máy thu, qua Cổng 1.5; lời Mạnh 02/12 không phủ việc ghi, chữ ký Cổng Bằng chứng kèm lời áp. Cổng Phạm vi còn hai câu: field cho dãy, lô (TaxBlock, TaxLot của DD 2.1 hay extension) và cách tách (khuyến nghị: sự kiện tach, căn cũ thành bí danh của nhà-toà mới). Tách house thành Townhouse, SingleFamilyResidence vẫn chờ Q7 (PH5). Thứ tự: ngay sau MS3. Sửa 23/12 (DA82, ROADMAP §3 mục 81): số «toà» phải tách đo lại 23/12 là 41, các chỗ ghi 25 ở trên là số cũ. Hàng này không đổi loại hình: 3.845 căn đã ghi mặt bằng giữ nguyên, 519 căn còn trống để trống. Chưa chốt, hỏi ở Cổng Phạm vi: trao đổi với Inventory thì mỗi nhà là toà hay căn."
     },
     {
       "dot": "luat-cau-truc-0212",
@@ -10206,6 +10375,37 @@
       "ghi_chu": "Hạng T3: DDL và ghi dữ liệu trên cloud, tiền gọi model, cấu hình project vnre-data-api. Hàng vận hành: chạy sau khi AC4 gộp (cổng ảnh mang cờ không giữ dữ liệu). MỖI bước cloud cần lời riêng của Mạnh khi tới. Lượt dựng chạy trên Mac mini dưới khoá s4. Chưa mở vòng, chưa hợp đồng — GS gọi mới mở."
     },
     {
+      "ma": "PB41",
+      "slug": "data-api-du-an-cho-inventory",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB41"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "DN4",
+        "DN8"
+      ],
+      "cau_giao": "Lập trình viên của khách API nạp trọn danh sách dự án của VNRE một lần rồi mỗi ngày chỉ lấy phần đổi, tìm được dự án theo tên hay tên khác, và mã dự án đã lưu vẫn tra được sau khi dự án bị gộp hay ngừng",
+      "bat_khi": "Trên DB thử: chạy lại cùng updatedSince ra cùng kết quả, bản sao dựng từ lượt trọn cộng các lượt phần đổi khớp danh bạ, dự án gộp trả status merged kèm mergedInto; sau triển khai: /v1/projects trên vnre.io từ 404 lên 200 với số dự án bằng sổ dự án máy thu (21/12 đo 706)",
+      "vi_sao": "Issue 822 (Inventory, 21/12): phiếu nhập DT-11 cần chọn dự án thay vì gõ tay; Mạnh gõ «Đọc pr822 rồi mở phiên thực hiện» 21/12 13:43:59Z. Đường /v1/projects có từ DN4 nhưng chưa có tên khác, tỉnh, số căn, trạng thái, giờ đổi; 458 dự án chỉ đứng trong danh sách nhờ đang có tin rao (không toà, không quỹ căn), nên hết tin là mã biến mất khỏi API.",
+      "vung": [
+        "db/migrations",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lam-tuoi-ban-chieu.mjs",
+        "pipeline/tests",
+        "pipeline/scripts",
+        "data-api/src",
+        "data-api/test",
+        "data-api/db",
+        "data-api/seed.sql"
+      ],
+      "ghi_chu": "Hạng T3: migration mới (số do GS cấp), DDL và quyền trên cloud, sync-cloud. Mỗi bước cloud, khoá Vercel, /sync-public cần lời riêng của Mạnh theo ap.md. Yêu cầu 3 của issue (đường ghi đề xuất) ngoài hàng này. Chưa nằm trong đợt msd-nam-vong: GS xếp khe chấm."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
@@ -10513,12 +10713,83 @@
         "BT5"
       ],
       "cau_giao": "Sổ lượt chạy phủ mọi job đang chạy trên máy thu",
-      "bat_khi": "Trên máy thu: 100% lượt của mọi job trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; job chưa in JOB STEP được liệt tên; số «lượt chạy tra được bằng truy vấn» từ 0% lên 100%",
+      "bat_khi": "Trên máy thu: 100% lượt của sáu lịch đã in JOB STEP trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; 19 lịch còn lại được liệt tên kèm lý do; số lịch có lượt chạy tra được bằng truy vấn từ 1 lên 6 trên 25",
       "vi_sao": "Số thứ nhất trong sáu số của ADR-0020. Mở đường cho màn lượt chạy (BT6b) và agent vận hành (BT20).",
       "vung": [
         "pipeline/so-luot-chay/**"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC36",
+      "slug": "lich-thu-trong-kho-in-gio-tung-buoc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Năm lịch thu có tệp bọc ở trong kho (S02 hằng ngày, thu hằng tuần, S08 hằng tuần, smoke, S06 thu đuôi) in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: số lịch có sổ tăng thêm 5 trên 25 (6 lên 11 khi hàng này gộp trước); trạng thái lượt trong sổ khớp mã thoát của tệp bọc; thứ tự bước và mã thoát không đổi; nhịp S06 thu đuôi không có việc thì không in dòng nào",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; năm lịch này chỉ thiếu dòng JOB STEP trong tệp bọc. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/scripts/weekly-with-jitter.sh",
+        "scripts/*-daily.sh",
+        "scripts/s08-danh-muc/s08-weekly.sh",
+        "scripts/thu-duoi-s06.sh",
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode sửa tệp bọc; làn Claude khai chuỗi bước vào sổ. S06 thu đuôi nổ 2.016 lần mỗi tuần. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC37",
+      "slug": "lich-thu-ngoai-kho-vao-kho-va-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC37"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6",
+        "ZC36"
+      ],
+      "cau_giao": "Bốn lịch thu có tệp bọc ngoài kho (S06 thu số, S09, S10, S16) có bản trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; tệp ấy không mang tên nguồn thật hay khoá; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; tệp bọc của bốn lịch này nằm ngoài kho nên không soát được và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode đưa tệp bọc vào kho (chỗ đặt do vòng của hàng quyết) và sửa; làn Claude khai chuỗi bước vào sổ. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "BT31",
+      "slug": "lich-do-va-sao-luu-vao-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "BT31"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Lịch đo chỉ tiêu thu và ba lịch sao lưu ra SSD có tệp bọc trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; bốn lịch này có tệp bọc ngoài kho và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Đo chỉ tiêu thu: làn Claude; ba lịch sao lưu: điều phối liên làn. Sau ZC36, ZC37 và hàng này sổ phủ 19 trên 25; sáu lịch còn lại theo dõi qua launchd (HT82), không vào sổ. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "BT6b",
@@ -10532,7 +10803,9 @@
       "vai": "Người vận hành",
       "tieu_chi": 8,
       "dung_tren": [
-        "BT6"
+        "BT6",
+        "ZC36",
+        "ZC37"
       ],
       "cau_giao": "Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng",
       "bat_khi": "Trên Ops máy thu: số lượt trên màn khớp sổ lượt chạy; cấy một lượt hỏng ở bước nạp thì màn hiện đúng bước đó; có trạng thái trống, đang tải và lỗi; số nguồn có lượt chạy 7 ngày trên màn từ 0 lên mọi nguồn đang thu",
@@ -10724,7 +10997,8 @@
       "phu": [
         "Q7"
       ],
-      "mo_lai_khi": "Đo phương sai thước theo loại cho thấy cần tách"
+      "mo_lai_khi": "Đo phương sai thước theo loại cho thấy cần tách",
+      "ghi_chu": "Sửa 23/12 (DA82, ROADMAP §3 mục 81): tiêu chí tách là cách xây. Sát nhau thành dãy là nhà phố (Townhouse); đứng riêng, ghép hai hay ghép bốn là nhóm biệt thự (Single Family Residence); mặt phố hay trong ngõ không đổi loại. Loại chuẩn lấy đúng từ RESO, tên Việt Nam nằm ở tầng dưới. Shophouse có đất riêng là nhà phố, đổi sau DA12. Chưa chốt: 111 căn shophouse xây kiểu song lập, đơn lập, biệt thự."
     },
     {
       "ma": "PH6",
@@ -11772,12 +12046,13 @@
     {
       "ma": "DA16",
       "dot": "danh-ba-du-an-toan-dien-0911",
-      "cau_giao": "Thuộc tính trong danh mục S08, S09 và S11 (pháp lý, quy mô) thành phát biểu ở đúng cấp: dự án (quy mô, loại hình, chủ đầu tư, bàn giao, loại căn và số căn, phí, điểm toạ độ do nguồn công bố), phân khu, toà (tầng, hầm, thang máy, toạ độ, bàn giao), căn (diện tích kèm cách tính, phòng, hướng, loại căn)",
+      "cau_giao": "Thuộc tính trong danh mục S08, S09 và S11 (pháp lý, quy mô) thành phát biểu ở đúng cấp: dự án (quy mô, loại hình, chủ đầu tư, loại căn và số căn, phí, điểm toạ độ do nguồn công bố), phân khu, toà (tầng, hầm, thang máy, toạ độ, tình trạng xây, ngày bàn giao), căn (diện tích kèm cách tính, phòng, hướng, loại căn, tình trạng xây chỉ khi khác toà)",
       "ly_do": "Hoãn ở lần đặt lại lộ trình 15/11 (ROADMAP §3 mục 53): không nằm trên đường tới mục tiêu «căn giá tốt theo dự án, toà, tầng từ tin S03». Khuôn hàng cũ (bat_khi, vi_sao, vung) ở lịch sử git trước PR này.",
       "phu": [
         "DA16"
       ],
-      "mo_lai_khi": "Một ô của hạng mục liên quan đứng yên hai lượt đo liền, hoặc MS3 đạt"
+      "mo_lai_khi": "Một ô của hạng mục liên quan đứng yên hai lượt đo liền, hoặc MS3 đạt",
+      "ghi_chu": "Sửa 23/12 (DA82, ROADMAP §3 mục 81): tình trạng xây và ngày bàn giao ghi ở toà, căn lấy theo toà, căn nào khác thì ghi riêng; không gán một tình trạng cho cả dự án. Không biết thì để trống. Đã có sẵn ngày bàn giao của 150 toà từ S09 mà chưa dùng (đo 23/12)."
     },
     {
       "ma": "DA17",

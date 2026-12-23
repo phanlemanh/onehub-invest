@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -559,6 +559,16 @@ test("SLC-AC-6 bước lạ: vẫn vào sổ với step_no trống, báo 3 một
   assert.doesNotMatch(hai.ra, /bước lạ/);
 });
 
+// launchctl giả: chỉ có nhãn của bộ nạp, lượt gần nhất thoát 2. Bộ cảnh báo đọc launchd từ VH5, nên để launchd thật của máy chạy test
+// lọt vào thì số dòng mang tên job đổi theo máy.
+const LAUNCHCTL_GIA = `#!/bin/sh
+case "$1" in
+  list) printf 'PID\\tStatus\\tLabel\\n-\\t2\\tcom.oneinvest.so-luot-chay\\n' ;;
+  print) printf '\\tstate = not running\\n\\truns = 1\\n\\tlast exit code = 2\\n' ;;
+  *) exit 64 ;;
+esac
+`;
+
 /** Bộ cảnh báo VH1 phải tự tìm ra log của bộ nạp qua tệp lịch đã cài, và đọc được dòng hỏng của nó. */
 async function kiemCanhBao(nha, url) {
   const nguon = NGUON_MAC_DINH(GOC, nha);
@@ -566,11 +576,20 @@ async function kiemCanhBao(nha, url) {
   if (!log) throw new Error("SLC-AC-6 bộ cảnh báo không thấy log của bộ nạp");
   const trangThaiTep = path.join(nha, "trang-thai.json");
   writeFileSync(trangThaiTep, JSON.stringify({ vach: { [log]: 0 } }));
-  // Chạy đúng lệnh thật ở chế độ khô, DB truyền tường minh. Job chưa bật cảnh báo thì ra WARN, bật rồi (VH5) thì ra «thu: mo».
-  const kq = await chayLenh(process.execPath, [path.join(GOC, "scripts/canh-bao-day.mjs"), "--thu", "--home", nha, "--trang-thai", trangThaiTep], { DATABASE_URL: url });
+  // Chạy đúng lệnh thật ở chế độ khô, DB truyền tường minh, launchctl giả đứng đầu PATH. Job chưa bật cảnh báo thì ra WARN, bật rồi (VH5) thì ra «thu: mo».
+  const bin = path.join(nha, "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(path.join(bin, "launchctl"), LAUNCHCTL_GIA);
+  chmodSync(path.join(bin, "launchctl"), 0o755);
+  const kq = await chayLenh(process.execPath, [path.join(GOC, "scripts/canh-bao-day.mjs"), "--thu", "--home", nha, "--trang-thai", trangThaiTep], { DATABASE_URL: url, PATH: `${bin}:${process.env.PATH}` });
   const goiTen = kq.ra.split("\n").filter((d) => d.includes("so-luot-chay"));
-  assert.equal(goiTen.length, 1, kq.ra);
-  assert.match(goiTen[0], /^(?:thu: mo |WARN canh-bao: JOB FAIL mới của job «so-luot-chay»)/);
+  // Job ở bảng theo dõi (HT82) thì chế độ khô in thêm đúng một dòng kê kết cục launchd; «mã 2» chứng rằng lượt này đọc launchctl giả.
+  // Tách dòng ấy ra, còn lại vẫn phải đúng một dòng: mọi dòng khác mang tên job đều làm ca này đỏ.
+  const ke = goiTen.filter((d) => d.startsWith("thu: job "));
+  assert.deepEqual(ke, ["thu: job so-luot-chay — mã 2"], kq.ra);
+  const bao = goiTen.filter((d) => !ke.includes(d));
+  assert.equal(bao.length, 1, kq.ra);
+  assert.match(bao[0], /^(?:thu: mo |WARN canh-bao: JOB FAIL mới của job «so-luot-chay»)/);
 }
 
 test("SLC-AC-6 lượt nạp hỏng qua chay.sh thành dòng JOB FAIL mà bộ cảnh báo tự tìm thấy; chiều đỏ: bỏ tệp lịch", async () => {
