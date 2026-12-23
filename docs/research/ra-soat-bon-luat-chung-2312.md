@@ -6,6 +6,7 @@ Mạnh giao ngày 23/12: «Mở phiên mới để rà soát hiện trạng hi�
 - **Mã đọc ở** `main` `88b4d0cd3`, tức sau khi PR 844 gộp. So với mốc `10fe98185` của lời giao chỉ thêm bốn tệp của PR ấy.
 - **Số đếm** lấy từ DB máy thu, chỉ đọc, từ 11:53 tới 13:10 giờ Việt Nam ngày 23/12. Số lấy từ hồ sơ khác thì ghi nguồn và ngày.
 - **Gói** là bốn tệp trong [bon-luat-chung-2312](bon-luat-chung-2312/README.md).
+- **Mạnh đã trả lời bốn câu hỏi** lúc 14:06 ngày 23/12: «Theo khuyến nghị», tức lối 1 ở cả bốn (mục 7).
 
 ## 1. Trả lời ngay
 
@@ -48,15 +49,15 @@ Cần một PR nối tiếp, vì ba lẽ:
 
 ### Việc sắp ký hoặc sắp trình
 
-Không việc nào đang chờ ký bị bốn luật chặn. Trong các việc phía sau, DA81 phải khoan, còn PB42 chờ câu trả lời ở hai tiêu chí.
+Không việc nào đang chờ ký bị bốn luật chặn. Mạnh đã trả lời ở mục 7, nên DA81 và PB42 đi tiếp được sau khi sửa như trong bảng.
 
 | Việc | Đang ở đâu | Trả lời |
 |---|---|---|
 | DA77 chuẩn hoá thuộc tính căn | chờ ký Cổng Bằng chứng | **Ký kèm ghi chú.** Nhánh vẫn xếp Shophouse của S10 là mặt bằng (`pipeline/lib/thuoc-tinh-can-chuan.mjs:82` ở nhánh `feat/chuan-hoa-thuoc-tinh-can`). 723 ô sẽ ghi đều từ S08 và không ô nào là loại nhà, nên chữ ký không chốt lại chuyện shophouse. Hồ sơ đã ghi câu này |
 | PB41 đường tìm dự án cho Inventory (PR 843) | đã ký 23/12, chờ lượt gộp | **Giữ nguyên.** Luật mới chỉ thêm việc phía sau: mã phường, dự án mẹ |
 | GT17 bật đổi giá cùng căn | đã duyệt phạm vi 23/12, đang làm | **Giữ nguyên.** Không chạm luật nào |
-| PB42 gán dự án cho toà treo sâu | đã duyệt phạm vi 22/12, chưa viết mã | **Làm phần gán dự án.** Tiêu chí AC-1, AC-9 đòi `complexName` là tên cụm, chờ câu cụm ở mục 7 |
-| DA81 ghi thuộc tính S16 còn thiếu | nháp, chưa trình | **Khoan.** Đợi câu shophouse ở mục 7 rồi đo lại |
+| PB42 gán dự án cho toà treo sâu | đã duyệt phạm vi 22/12, chưa viết mã | **Đi tiếp, sửa hai tiêu chí trước khi viết mã.** AC-1, AC-9 đòi `complexName` là tên cụm; theo câu cụm ở mục 7 thì phải là tên phân khu |
+| DA81 ghi thuộc tính S16 còn thiếu | nháp, chưa trình | **Đo lại rồi trình, sau khi ký DA77.** 519 căn shophouse vẫn để trống loại nhà, nay vì chờ DA12 chứ không phải chờ chốt loại |
 
 PR 845, 840, 836, 830, 827 không chạm bốn luật.
 
@@ -515,7 +516,7 @@ mà làm.
 | 10 | «`complexName` là tên cụm (phân khu hay cụm gần toà nhất)» | 22/12, hợp đồng PB42 AC-1, cùng ý ở AC-9 (nhánh của việc ấy) | Vế cụm | Sửa hai tiêu chí trước khi viết mã. Phần gán dự án giữ nguyên |
 
 Bốn câu ở mục 7 quyết đủ mười dòng này: câu shophouse quyết dòng 7; câu cụm quyết dòng 2, 3, 6, 10; câu Ocean Park quyết dòng 4, 5; câu lời cũ quyết
-dòng 1, 8, 9.
+dòng 1, 8, 9. Mạnh chọn lối 1 ở cả bốn câu, nên cả mười lời đều bị thay.
 
 **Không bị thay**, đã soi: ba huy hiệu trạng thái của dự án (08/11, `docs/ROADMAP.md:649-650`); mục 71 câu 1 và câu 2 về loại hình và nhà thấp tầng;
 mục 54 Q-A về dự án con từ hậu tố khu (17/11, `docs/ROADMAP.md:972-973`), vì dự án mẹ ở đó là Ocean Park 1, 2 thật, chỉ thêm điều kiện chủ đầu tư khác đã
@@ -625,7 +626,8 @@ Ngoài chỗ gói đã nêu, đây là các cặp nói ngược nhau ngay trong 
 
 ## 6. Hàng việc đề xuất
 
-Chỉ là đề xuất; mã hàng do giám sát cấp. Tầng rủi ro theo `_acceptance/config.yaml:1763-1796`.
+Chỉ là đề xuất; mã hàng do giám sát cấp. Tầng rủi ro theo `_acceptance/config.yaml:1763-1796`. Bốn câu ở mục 7 đã có trả lời, nên phụ thuộc nào ghi
+«câu …» thì đã gỡ.
 
 | # | Tên ngắn | Làm ra cái gì | Tầng | Phụ thuộc | Hàng sẵn có đã phủ |
 |---|---|---|---|---|---|
@@ -649,9 +651,26 @@ Chỉ là đề xuất; mã hàng do giám sát cấp. Tầng rủi ro theo `_ac
 **Thứ tự đề nghị.** Hàng 1 trước hết, vì mọi hàng sau dựa vào nó. Rồi tới các hàng làm đổi thứ Inventory sắp nhận: 2, 3, 12. Kế đó 6, 7, 8, 5. DA12
 đi trước hàng 4. Hàng 9 và 10 làm chung một lượt, đúng ý gói là để Inventory khỏi mở hai lần.
 
-## 7. Câu cần Mạnh quyết
+## 7. Bốn câu đã hỏi Mạnh và lời trả lời
 
-Ba câu đầu đang giữ việc khác nên đứng trước. Mỗi câu gọi bằng tên.
+**Mạnh trả lời lúc 14:06:28 giờ Việt Nam ngày 23/12 (07:06:28Z), nguyên văn: «Theo khuyến nghị».** Mạnh gõ ở phiên rà này; giờ lấy từ bản ghi phiên.
+Tức lối 1 ở cả bốn câu.
+
+| Câu | Từ nay | Việc đang bị giữ thì sao |
+|---|---|---|
+| Shophouse | Có đất riêng là nhà phố. Shop chân toà vẫn là mặt bằng. Thứ tự: DA12 thấp tầng mỗi nhà một toà, xem lại `v_toa_l4`, rồi mới đổi mã | DA81 ghi thuộc tính S16 còn thiếu: để trống loại nhà của 519 căn shophouse tới lúc đổi mã, đo lại rồi trình. 3.845 căn đã ghi mặt bằng cũng giữ tới lúc ấy |
+| Cụm | Trả ra ngoài chỉ có phân khu. Cụm giữ bên trong để đọc tin | PB42 gán dự án cho toà treo sâu: AC-1, AC-9 đổi từ tên cụm sang tên phân khu |
+| Ocean Park | Tên đứng trơn là khu lớn, chỉ để tìm và lọc. Thay câu 4 của mục 71 trong ROADMAP | DA8 ba nút Grand Park và dự án cha: viết lại câu giao |
+| Lời cũ | Thay cả ba: so chủ đầu tư theo bên đứng tên mở bán; căn không cần quyền sở hữu riêng; tin bán đất trả nhóm `Land`, loại con để trống | Không giữ việc nào |
+
+Hai điều cần giữ đúng khi dẫn lại lời này:
+
+- **Một vế chưa tính là đã chốt:** 111 căn shophouse xây kiểu song lập, đơn lập, biệt thự. Lối 1 ở dưới xếp chúng vào nhóm biệt thự, nhưng tin hỏi ở chat
+  chỉ nói gọn «căn có đất riêng là nhà phố». Hàng nào làm loại nhà thì hỏi lại vế này ở Cổng Phạm vi.
+- **Lời này chưa phủ:** sửa ROADMAP, `CONTEXT.md` hay mã (hàng ở mục 6 làm, qua cổng của từng hàng); lược đồ và dữ liệu trên cloud; chữ ký Cổng Bằng
+  chứng của DA77; việc đẩy và gộp báo cáo này.
+
+Phần dưới giữ nguyên các câu như lúc hỏi. Ba câu đầu đang giữ việc khác nên đứng trước.
 
 ### Câu shophouse: shophouse có đất riêng là nhà phố hay mặt bằng?
 
@@ -716,8 +735,9 @@ Chưa hỏi ở đây: áp lược đồ danh bạ phường xã lên cloud (hà
   lệch vài chục tin.
 - **Lời gốc của Mạnh** đọc qua ba trang quyết định ở PR 386 của Inventory, không đọc được bản ghi phiên. «Đúng chữ» nghĩa là đúng với ba trang ấy.
 - **Chưa kiểm được:** 278 tên cũ ra nhầm nơi (2,8%); phép so với danh sách 01/07/2025 (22 nơi), vì tệp ấy không có trong kho.
-- **Tên nguồn trong báo cáo này:** soát bằng sổ đủ 42 tên trong DB máy thu, trên báo cáo, từng commit chưa đẩy và lời commit. Kết quả ở
-  `ket-qua-soat-ten-bao-cao.txt`, thư mục ghi chú nói trên. Sửa báo cáo sau lượt ấy thì soát lại trước khi đẩy.
+- **Tên nguồn trong báo cáo này:** soát bằng sổ đủ 42 tên trong DB máy thu, trên báo cáo, từng commit chưa đẩy và lời commit. Kết quả
+  từng lượt ở các tệp `ket-qua-soat-ten-bao-cao*.txt`, thư mục ghi chú nói trên. Mỗi lượt chỉ đúng cho commit ghi trong tệp; sửa thêm thì soát lại trước
+  khi đẩy.
 - **Không chạy bộ test nào.** Việc này không sửa mã.
 
 ## 9. Thấy ngoài phạm vi
