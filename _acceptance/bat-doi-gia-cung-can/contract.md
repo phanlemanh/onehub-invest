@@ -55,7 +55,7 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
 - **AC-5** (bài chỉ ghi giá trên mét vuông; AC-4 của GT6) (cross-layer) Given cụm tin cùng căn có một tin chỉ ghi giá trên mét vuông, When gom, Then quy ra giá đồng
   lệch quá 2% so với giá đang rao lúc ấy, hoặc không có diện tích để so, thì tin đó đứng riêng với giá trên mét vuông của mình; lệch trong 2% thì gộp;
   cụm không bài nào ghi giá đồng thì không loại tin nào. Bài ấy đứng đầu chuỗi thì so với bài giá đồng đầu tiên. Lượt nạp
-  in số tin đứng riêng kiểu này; số trên bản chép ghi ở Hỏi-2. Một assert mỗi ô. Chiều đỏ: bản đột biến bỏ bước loại thì ô lệch đỏ, thông điệp ghim
+  in số tin đứng riêng kiểu này; số trên bản chép ghi ở Hỏi-3. Một assert mỗi ô. Chiều đỏ: bản đột biến bỏ bước loại thì ô lệch đỏ, thông điệp ghim
   tên ô.
 - **AC-6** (lùi 176 rồi áp lại) (cross-layer) Given DB đã nạp với hai công tắc bật, When áp tệp lùi 176, áp lại 176 rồi nạp, Then số dòng `price_change` S03 không đổi,
   mỗi dòng của chuỗi có lại khoá bài, tập bài, giá, tín hiệu bằng trước khi lùi. Chiều đỏ: bộ ghi của PR 842 nhân đôi dòng có khoá bài, lệnh thoát 1,
@@ -78,7 +78,7 @@ Source input: phán của giám sát (U1-18); `_acceptance/doi-gia-cung-can/revi
   Chiều đỏ: xoá đường nối của một tin nghỉ, và đổi giá một tin, ở bản sao thì lệnh thoát 1, thông điệp ghim tin.
 - **AC-10** (bài đăng lại đúng bộ ảnh) (cross-layer) Given các bài S03 chỉ có ảnh, When `gom-tin:hai-tang` bật, Then các bài có trọn tập băm tệp bằng nhau và cùng nhãn đọc là một tin, kể cả khi người khác đăng lại:
   tin đứng tên người đăng sớm nhất, như AC-4 của GT9 đã ký. Đứng thành tin riêng: hai bộ ảnh khác nhau dù mọi trường giống nhau · bộ ảnh trùng một phần hay lồng nhau · cùng bộ ảnh mà hai nhãn đọc khác nội dung ·
-  bài không có băm tệp. Bài ảnh không nhập vào tin có chữ. Trên bản chép, đếm theo tập băm tệp (không theo khoá gom): 0 bộ ảnh cùng nhãn nằm ở hai tin, 0 tin mang hai bộ ảnh; lệnh in số bộ còn hai tin vì nhãn khác nội dung
+  bài không có băm tệp. Bài ảnh không nhập vào tin có chữ. Trên bản chép, đếm theo tập băm tệp (không theo khoá gom): 0 bộ ảnh cùng nhãn nằm ở hai tin, 0 tin mang hai bộ ảnh; lệnh in số bộ còn hai tin vì nhãn khác nội dung,
   số tin gộp nhiều người đăng và số bài của người đăng sau; mọi người đăng của các bài ấy tra được từ tin qua danh sách bài, 0 người mất. Chiều đỏ: mã PR 842 cho hơn 9.000 tin dư; bản đột biến dồn mọi bài ảnh của một người thành một tin (lỗi vòng 3 của GT5) làm đỏ ô hai bộ ảnh; thông điệp ghim số tin mong và thấy.
   Phép đo đột biến của GT5 (`ham-gom.sh`) vẫn xanh, không sửa thước.
 
@@ -112,17 +112,20 @@ Hàng này không thuộc diện miễn của hàng nền: xong khi số trên d
 | Hai: đổi giá | tin bán S03 trên Căn giá tốt | 655 → 647 |
 | Hai: đổi giá | tin có ít nhất một lần đổi giá trong lịch sử theo bài | 0 → 140 |
 
-Đo 23/12 bằng mã có AC-10. **Vì sao tin tăng 3.981:** gom hiện nay dồn nhiều căn khác nhau của một người vào một tin (2.327 tin cũ bị tách). Đọc tay 60 tin tăng lấy ngẫu nhiên, so với tin cùng gốc (một người đọc, phân loại từng tin ở `doc-tay-60-tin-tang.tsv`):
+Đo 23/12 bằng mã có AC-10. **Vì sao tin tăng 3.981:** gom hiện nay dồn nhiều căn khác nhau của một người vào một tin (2.327 tin cũ bị tách). Hai người đọc 60 tin tăng lấy ngẫu nhiên, so với tin cùng gốc: phiên thợ, và một tác tử Haiku không thấy nhãn của người đầu
+(phân loại từng tin ở `doc-tay-60-tin-tang.tsv`, không kèm chữ bài):
 
-| Đọc tay | Số tin | Tỷ lệ, cận Wilson 95% |
-|---|---|---|
-| rõ khác căn (khác toà, khác khu, khác nội thất) | 19 | 32% (21–44%) |
-| nhiều khả năng cùng căn, chữ bài viết khác nhau hay thiếu trường | 20 | 33% (23–46%) |
-| không rõ | 13 | 22% |
-| chỉ có ảnh, khác bộ ảnh | 7 | 12% |
-| không phải tin rao căn | 1 | 2% |
+| Phân loại | Người 1 | Người 2 | Cả hai cùng chọn |
+|---|---|---|---|
+| rõ khác căn (khác toà, khác khu, khác nội thất) | 19 | 17 | 17 |
+| nhiều khả năng cùng căn | 20 | 29 | 19 |
+| không rõ | 13 | 6 | 3 |
+| chỉ có ảnh, khác bộ ảnh | 7 | 7 | 7 |
+| không phải tin rao căn | 1 | 1 | 1 |
 
-Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng tách nhầm khoảng 900 đến 1.800 tin. Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy.
+Khớp 47/60 (kappa 0,70). Không cặp nào một người nói cùng căn mà người kia nói khác căn; 13 chỗ lệch đều dính ô «không rõ», 10 chỗ người 2 nghiêng về cùng căn.
+Vậy bật lên thì tách đúng nhiều căn đang bị dồn, và cũng **tách nhầm từ 32% (người 1: 33%) đến 48% (người 2) mức tăng**; tính cả sai số lấy mẫu (Wilson 95%) là khoảng 900 đến 2.400 tin.
+Luật gom của GT5 chọn tách khi thiếu chứng cứ; hàng này không nới luật ấy (câu đầu ở thẻ).
 
 Đối chứng: DB thử riêng nạp ba lượt khi tắt thì 0 tin đổi, Căn giá tốt 622 cả ba lượt. Đường nối: 0 `offer_id` mất nối ở cả hai chặng. Bài ảnh: 11.220 bài là 1.560 bộ ảnh, thành 1.561 tin; một bộ ảnh ở hai tin vì hai nhãn
 đọc khác nội dung; 0 tin mang hai bộ ảnh (trước khi bật có 286 tin như vậy). 35 tin gộp nhiều người đăng, 182 bài của người đăng sau; 177 người đăng đều tra được từ tin.
@@ -159,19 +162,23 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 - Lần đổi giá thật rơi đúng vào lượt nạp dọn vết sau khi tắt `doi-gia`: lượt ấy chặn trigger 059, nên không có dòng lịch sử cho lần đó. Chỉ một lượt, và chỉ khi có vết để dọn.
 - Một căn hiện hai dòng trên Căn giá tốt vì hai người cùng rao: có từ trước, hàng này không chữa. Trên bản chép 20/12, 213 trong 622 dòng (34%) nhiều khả năng lặp một căn đã có dòng khác; sau hai chặng là
   218 trong 647 dòng. Hàng riêng: GT19 «Căn giá tốt không lặp căn», chưa mở. Đọc tay 25 cặp: 23 cặp rõ là cùng căn (cận Wilson 95%: 75,0–97,8%). Nối hai người rao là việc của bậc Gắn căn (mục 41 Q1).
-- Tin có chữ của cùng một căn mà chữ bài khác nhau hay thiếu trường vẫn đứng riêng (20 trong 60 tin đọc tay): luật «thiếu chứng cứ thì tách» của GT5.
+- Tin có chữ của cùng một căn mà chữ bài khác nhau hay thiếu trường vẫn đứng riêng (20 và 29 trong 60 tin, theo hai người đọc): luật «thiếu chứng cứ thì tách» của GT5.
 - Hai bộ ảnh khác nhau của cùng một căn (442 tin trên bản chép, không trường nào lệch): giữ là hai tin, vì trường do model đọc không đủ chứng cứ cùng căn.
 - Trần giá trên mét vuông cho tin thuê: bản chép có 2 tin thuê trên 5 triệu/m², chưa đủ căn cứ đặt trần riêng.
 - Ba cột tín hiệu lên cloud hay hiện trên Căn giá tốt, cổng Invest: cần lời riêng cho DDL cloud.
 
 ## Notes
 
-- Hỏi-1: tắt công tắc thì xoá dòng lịch sử giá có khoá bài và ba cột tín hiệu của S03. Khuyến nghị: xoá, vì cả hai dựng lại được từ bài (dòng của trigger 059 không bị xoá) và để lại thì tắt
+- Hỏi-1: bật với luật gom hiện nay (thiếu chứng cứ thì tách), chấp nhận khoảng 900 đến 2.400 tin lặp căn trong 20.216 tin S03? Khuyến nghị: bật. Hiện nay 2.327 tin dồn nhiều căn vào một; giá hiện ra là giá của một căn
+  và che các căn kia. Tách dư thì chỉ lặp dòng, và phần lặp trên Căn giá tốt gần như đứng yên: 213/622 dòng trước khi bật, 218/647 sau khi bật. Lối khác: chưa bật, mở hàng giảm tách nhầm trước; khi ấy không có tin lặp thêm,
+  nhưng căn bị dồn vẫn bị che và lịch sử đổi giá (140 tin) chưa hiện, tới khi hàng mới xong.
+- Hỏi-2: tắt công tắc thì xoá dòng lịch sử giá có khoá bài và ba cột tín hiệu của S03. Khuyến nghị: xoá, vì cả hai dựng lại được từ bài (dòng của trigger 059 không bị xoá) và để lại thì tắt
   không phải đường lùi sạch. Lối khác: giữ lại, thì sau khi tắt lịch sử giá có dòng của tin đã tách.
-- Hỏi-2: bài chỉ ghi giá trên mét vuông lệch quá 2% thì đứng thành tin riêng (bản chép 20/12: chưa có tin nào rơi vào ca này). Khuyến nghị: đứng riêng, không suy ra giá đồng người rao không viết. Lối khác: nhân với
-  diện tích thành giá hiện hành, thì căn còn một dòng nhưng giá hiện là số máy tính ra.
-- Hỏi-3: trần 1 tỷ/m². Khuyến nghị: 1 tỷ; tin S03 cao nhất trên bản chép là 661 triệu/m². Lối khác: 700 triệu, thì chặn chặt hơn nhưng gần số thật hơn.
-- Hỏi-4: bài đăng lại đúng bộ ảnh cũ gom thành một tin (AC-10). Cách tách mỗi bài ảnh thành một tin là bản máy sửa ở vòng 3 của GT5, sổ `d-20261218T004124Z-44`, không phải lựa chọn của Mạnh; dòng sổ ấy đã báo trước
+- Hỏi-3: bài chỉ ghi giá trên mét vuông lệch quá 2% thì đứng thành tin riêng (bản chép 20/12: chưa có tin nào rơi vào ca này). Trên cổng Invest người mua
+  không thấy tin ấy (tin không có giá đồng thì không hiện), nên căn vẫn một dòng với giá đồng gần nhất; ở màn nội bộ có thêm một dòng trống ô giá. Khuyến nghị: đứng riêng, không suy ra giá đồng người rao không viết. Lối khác: nhân với diện tích thành giá hiện hành, thì căn còn
+  một dòng nhưng giá hiện là số máy tính ra.
+- Hỏi-4: trần 1 tỷ/m². Khuyến nghị: 1 tỷ; tin S03 cao nhất trên bản chép là 661 triệu/m². Lối khác: 700 triệu, thì chặn chặt hơn nhưng gần số thật hơn.
+- Hỏi-5: bài đăng lại đúng bộ ảnh cũ gom thành một tin (AC-10). Cách tách mỗi bài ảnh thành một tin là bản máy sửa ở vòng 3 của GT5, sổ `d-20261218T004124Z-44`, không phải lựa chọn của Mạnh; dòng sổ ấy đã báo trước
   số tin có thể tăng. GT5 AC-8 («model không vào khoá») giữ nguyên cho mọi trường model đọc; khoá mới là băm tệp ảnh. Khuyến nghị: gom trước khi bật, vì để nguyên thì bật lên đẻ khoảng 9.660 tin lặp (30.091 tin thay cho 20.432). Lối khác: bật như mã hiện nay
   và sửa sau, thì số tin S03 phình lên trong lúc chờ; chưa dòng lặp nào trong số ấy lên Căn giá tốt.
 - Điều kiện bật của hợp đồng GT5 («PL20 chấm AC-8 và GT8 đã gộp») đã đạt trên `main`: PL20 AC-8 đạt ở báo cáo Mạnh ký 24/11, GT8 Mạnh ký 02/12.

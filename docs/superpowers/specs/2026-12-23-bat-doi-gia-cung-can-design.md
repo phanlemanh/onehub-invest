@@ -45,6 +45,6 @@ Số đếm trên bản chép DB máy thu ở M5, bài mới nhất 20/12, 20.43
 ## 5. Lối đã loại
 
 - Từ chối dòng công tắc gõ tay: phép đo đã ký của GT5 và GT6 dựng công tắc bằng dòng ấy. Lượt nạp chỉ cảnh báo.
-- Suy giá đồng từ giá trên mét vuông: giá hiện sẽ là số người rao không viết (Hỏi-2).
+- Suy giá đồng từ giá trên mét vuông: giá hiện sẽ là số người rao không viết (Hỏi-3).
 - Gom bài ảnh theo trường model đọc: hai căn khác nhau cùng giá, cùng số phòng ngủ sẽ thành một tin, trái AC-8 của GT5.
-- Giữ vết khi tắt: tắt không còn là đường lùi sạch (Hỏi-1).
+- Giữ vết khi tắt: tắt không còn là đường lùi sạch (Hỏi-2).
