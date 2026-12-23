@@ -1,17 +1,19 @@
 # Thẻ lời riêng: PB41 đường tìm dự án cho Inventory, phần cloud
 
 **Trạng thái: soạn lại 23/12 sau khi Mạnh ký Cổng Bằng chứng. CHƯA trình, CHƯA chạy lệnh nào.** Giám sát đọc trước. Chữ ký Cổng Bằng chứng chỉ phủ bước B1 trên máy
-thu; ba việc dưới đây mỗi việc cần một lời riêng. Lệnh chép từ `ap.md`; hai chỗ lệch nhau thì theo `ap.md` và dừng lại báo.
+thu; ba việc dưới đây cần hai lời riêng: một lời cho việc 1 và 2, một lời cho việc 3. Lệnh chép từ `ap.md`; hai chỗ lệch nhau về lệnh thì dừng lại báo. Riêng dòng gõ thì theo thẻ này: `ap.md` còn
+ghi dòng cũ và được giữ nguyên vì là tờ Mạnh đã chấm ở E14.
 
 ## Xin gì
 
 | Việc | Tác động khi xong | Dòng gõ |
 |---|---|---|
-| 1. Tạo bảng sổ dự án trên cloud và cấp quyền cho role đồng bộ | Có một bảng rỗng. Khách và người dùng đăng nhập không đọc được | `Cho tạo bảng sổ dự án trên cloud` |
-| 2. Lượt đồng bộ đầu chép sổ dự án lên | Khoảng 706 dòng: tên, tên khác, tỉnh, chủ đầu tư, số toà, số căn. Đối tác chưa thấy gì, vì bản API đang chạy không đọc bảng này | `Cho chép sổ dự án lên cloud` |
+| 1. Tạo bảng sổ dự án trên cloud và cấp quyền cho role đồng bộ | Có một bảng rỗng. Khách và người dùng đăng nhập không đọc được | Chung một lời với việc 2 |
+| 2. Lượt đồng bộ đầu chép sổ dự án lên | Khoảng 706 dòng: tên, tên khác, tỉnh, chủ đầu tư, số toà, số căn. Đối tác chưa thấy gì, vì bản API đang chạy không đọc bảng này | `Cho tạo bảng sổ dự án trên cloud, chép sổ lên, và xoá bảng ấy nếu phải lùi` |
 | 3. Bật đường tìm dự án: đẩy data-api 0.3.0 lên `vnre.io`, nâng DB bản mẫu | Đối tác thấy tên khác, trạng thái, giờ đổi và lấy được phần đổi | `Cho đẩy data-api 0.3.0 lên vnre.io và nâng DB bản mẫu` |
 
-- **Việc 1 và 2 xin cùng lúc.** Bảng vừa có là lượt đồng bộ kế tự chép, thường trong khoảng 40 phút, không có công tắc giữ lại. Chỉ có một trong hai lời thì chưa chạy gì.
+- **Việc 1 và 2 chung một lời**, vì bảng vừa có là lượt đồng bộ kế tự chép, thường trong khoảng 40 phút, không có công tắc giữ lại.
+- **Lời ấy phủ cả đường lùi:** xoá đúng bảng `registry_projects` trên cloud, chỉ khi phải lùi. Không phủ xoá hay đổi bảng nào khác.
 - **Việc 3 xin sau**, khi việc 2 đã kiểm khớp số. Đẩy mã trước khi bảng đủ dòng thì `/v1/projects` báo lỗi 503 cho đối tác.
 - Phiên Claude chạy các lệnh. Mạnh chỉ làm một việc ở bước kiểm của việc 3: dán khoá thật khi được hỏi, vì khoá ấy chỉ Mạnh giữ.
 
@@ -127,7 +129,8 @@ thu; ba việc dưới đây mỗi việc cần một lời riêng. Lệnh chép
 
 ## Câu trình (điền số rồi mới gửi)
 
-> PB41 đường tìm dự án cho Inventory đã chạy trên máy thu, sổ có `___` dự án. Xin anh hai lời: (1) tạo bảng sổ dự án trên cloud kèm quyền cho role đồng bộ, (2) cho lượt đồng bộ đầu
-> chép `___` dự án lên. Bảng có là lượt kế tự chép, nên em chỉ làm khi đủ hai lời. Đối tác chưa thấy gì đổi; lùi bằng cách xoá bảng. Việc đẩy bản 0.3.0 em xin riêng khi hai phía khớp số.
+> PB41 đường tìm dự án cho Inventory đã chạy trên máy thu, sổ có `___` dự án. Xin anh một lời cho phần đầu trên cloud: tạo bảng sổ dự án kèm quyền cho role đồng bộ, để lượt đồng bộ
+> đầu chép `___` dự án lên, và nếu phải lùi thì xoá đúng bảng vừa tạo. Máy thu còn nguyên sổ nên xoá không mất dữ liệu. Đối tác chưa thấy gì đổi. Việc đẩy bản 0.3.0 em xin riêng khi hai
+> phía khớp số.
 >
-> Dòng gõ: `Cho tạo bảng sổ dự án trên cloud; cho chép sổ dự án lên cloud`
+> Dòng gõ: `Cho tạo bảng sổ dự án trên cloud, chép sổ lên, và xoá bảng ấy nếu phải lùi`
