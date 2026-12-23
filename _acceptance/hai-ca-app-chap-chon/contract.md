@@ -5,7 +5,7 @@ slug: hai-ca-app-chap-chon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-23T20:14:50Z
 design_doc: docs/superpowers/specs/2026-12-24-hai-ca-app-chap-chon-design.md
@@ -59,3 +59,9 @@ Source input: lời giao HT90 của giám sát đợt `msd-nam-vong`, 24/12.
 - Không ghi DB máy thu, không chạm cloud, không migration. Gộp là xong, không có bước áp.
 - Kết quả `pre-merge-check.sh . --base origin/main` lúc chốt phạm vi: không vi phạm nào ở ba
   hồ sơ cũ; một vi phạm ở chính hồ sơ này vì còn `status: draft`, hết khi vòng chuyển `implemented`.
+- Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu một lượt kiểm bị ngắt giữa chừng, có thể còn sót một tệp tạm trong thư mục mã của ứng dụng, và người làm có thể vô tình đưa nó vào lần lưu thay đổi kế tiếp. Người dùng sản phẩm không thấy gì khác. — `_acceptance/hai-ca-app-chap-chon/rang/nua-dem.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Về sau nếu ai đó nới lỏng ca kiểm này, phép đối chiếu vẫn có thể báo đạt và không ai được cảnh báo. Hiện tại ca kiểm chưa bị nới. — `_acceptance/hai-ca-app-chap-chon/rang/than-ca.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép đối chiếu hứa rằng các ca kiểm đã ký không bị nới, nhưng chỉ soát một phần; về sau một số chỗ có thể bị nới mà không bị phát hiện. Lần thay đổi này chưa nới chỗ nào. — `_acceptance/hai-ca-app-chap-chon/rang/than-ca.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Nếu lượt kiểm bị ngắt giữa chừng, một tệp kiểm tạm có thể sót lại và bị đưa nhầm vào lần lưu mã sau. Người dùng sản phẩm không thấy gì. — `_acceptance/hai-ca-app-chap-chon/rang/nua-dem.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Sau khi vòng này đã gộp, nếu chạy kiểm lại thì phép soát phạm vi có thể báo lỗi oan hoặc bỏ sót một thay đổi vào sản phẩm. Lượt kiểm trước khi gộp không bị ảnh hưởng. — `_acceptance/hai-ca-app-chap-chon/rang/pham-vi.sh`
+- Ngoài-8 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép kiểm hứa rằng các ca đã ký không bị nới, nhưng nếu ai đó nới một phần điều kiện nằm ngoài chỗ được so thì nó vẫn báo đạt. Hiện tại chưa phần nào bị đổi. — `_acceptance/hai-ca-app-chap-chon/rang/than-ca.mjs`
