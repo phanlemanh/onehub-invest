@@ -260,6 +260,7 @@ const LY_DO = {
   'pipeline/scripts/so-ghep-s06.test.mjs': { field_assertions: [RIENG, '7d0daf9d9944'], stg_chotot_ads: [RIENG, 'b0493a6dcee3'] },
   'pipeline/tests/ghep-tin-truc-can-131.itest.mjs': { field_assertions: ['chỉ ghi và rút phát biểu mẫu; băm view offer_building', '3552c993de56'] },
   'pipeline/tests/noi-du-an-s06-quyet.itest.mjs': { stg_chotot_ads: ['bảng mẫu trong lược đồ da7_fx; băm bốn bảng danh bạ và nối dự án', '32cfa7f39221'] },
+  'pipeline/tests/thuoc-tinh-can-nguon-kho.itest.mjs': { field_assertions: ['DB trống dựng từ migration (db-thu.sh --chay-trong), chỉ có dữ liệu mẫu', 'e639ab992fad'], stg_s10_stock: ['DB trống dựng từ migration (db-thu.sh --chay-trong), chỉ có dữ liệu mẫu', 'ca50e0017d6b'] },
   'pipeline/tests/toa-quy-uoc-nhom.itest.mjs': { field_assertions: ['lọc còn phát biểu của vài bài trước khi ghép', 'c6e1db0ad2fa'] },
   'pipeline/tests/tong-hop-nguoi.itest.mjs': { field_assertions: [RIENG, '4d1cf5c011b2'], stg_chotot_ads: [RIENG, '24f0ca8a53ed'] },
   'scripts/check-freshness.test.mjs': { stg_chotot_ads: ['bảng mẫu trong lược đồ riêng; chỉ băm source_registry', 'eb18015a7ac8'] },
