@@ -21,10 +21,11 @@ dung() { echo "ĐỎ: $*"; exit 2; }
 v() { DATABASE_URL="$(U "$1")" node $P17/viec.mjs "${@:2}"; }
 g6() { DATABASE_URL="$(U "$1")" node $GT6_DB "${@:2}"; }
 ap() { g6 "$1" ap "$2" || dung "không áp được $2"; }
-cay_ma() { local d
-  if [ "$2" = HEAD ]; then cay_rieng d || exit 2; mkdir -p "$d/_acceptance/bat-doi-gia-cung-can"; printf -- '---\nstatus: signed-off\n---\n' > "$d/_acceptance/bat-doi-gia-cung-can/contract.md"
-  else d="$(mktemp -d)/cay"; git worktree add --detach "$d" "$2" >/dev/null 2>&1 || dung "không dựng được cây $2"; ln -s "$(readlink pipeline/node_modules 2>/dev/null || echo "$ROOT/pipeline/node_modules")" "$d/pipeline/node_modules"; fi
-  CAYS+=("$d"); printf -v "$1" '%s' "$d"; }
+cay_ma() { local cay_ra="" # không đặt tên d hay goc: cay_rieng có biến cục bộ trùng tên, printf -v sẽ ghi vào biến của nó
+  if [ "$2" = HEAD ]; then cay_rieng cay_ra || exit 2; mkdir -p "$cay_ra/_acceptance/bat-doi-gia-cung-can"; printf -- '---\nstatus: signed-off\n---\n' > "$cay_ra/_acceptance/bat-doi-gia-cung-can/contract.md"
+  else cay_ra="$(mktemp -d)/cay"; git worktree add --detach "$cay_ra" "$2" >/dev/null 2>&1 || dung "không dựng được cây $2"; ln -s "$(readlink pipeline/node_modules 2>/dev/null || echo "$ROOT/pipeline/node_modules")" "$cay_ra/pipeline/node_modules"; fi
+  [ -d "$cay_ra/pipeline" ] || dung "cây $2 không có pipeline/"
+  CAYS+=("$cay_ra"); printf -v "$1" '%s' "$cay_ra"; }
 db_moi() { DBS+=("$1"); dung_thu "$1" || dung "không chép được DB thử $1"; }
 nhan_db() { DBS+=("$2"); node $GT6_DB nhan "$1" "$2" || dung "không nhân được $1"; phan_tich "$2" || dung "ANALYZE $2"; }
 bat() { DATABASE_URL="$(U "$1")" node "$2/pipeline/cong-tac-gom-tin.mjs" "$3" "$4" --ly-do "phép đo GT17" > "$X/bat-$1.log" 2>&1 || { cut -c1-300 "$X/bat-$1.log"; dung "lệnh $3 $4 không ghi"; }; echo "  $(tail -1 "$X/bat-$1.log")"; }

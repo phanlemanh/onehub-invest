@@ -46,7 +46,7 @@ date -u +%Y-%m-%dT%H:%M:%SZ | tee "$HOME/onehub-backups/gt17-gio-bat-dau.txt"
 
 ## 2. Chặng một: gom hai tầng
 
-Trước mỗi lượt nạp và mỗi lần kiểm: thư mục khoá lượt nạp S03 (`pipeline/logs/*.state.lock`) không có, tức không lượt nào đang chạy.
+Trước mỗi lượt nạp và mỗi lần kiểm: thư mục khoá lượt nạp S03 (`pipeline/logs/apify-daily.state.lock`) không có, tức không lượt nào đang chạy.
 
 **Lệnh áp**, từng lệnh một, lệnh nào thoát khác 0 thì dừng:
 
