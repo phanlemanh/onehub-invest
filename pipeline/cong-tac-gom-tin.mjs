@@ -8,11 +8,16 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { CONG_TAC, HO_SO_CAN_KY, doiCongTac } from "./lib/gom-tin-cong-tac.mjs";
 
-const argv = process.argv.slice(2);
-const [congTac, trangThai] = argv;
-const lyDo = argv.includes("--ly-do") ? argv[argv.indexOf("--ly-do") + 1]?.trim() : null;
-const thu = argv.includes("--thu");
+const [congTac, trangThai, ...co] = process.argv.slice(2);
 const sai = (loi) => { console.error(`cong-tac-gom-tin: ${loi}`); process.exit(2); };
+// Cờ lạ hay tham số thừa thì dừng: `--dry-run` hay `--thu` gõ sai mà bị lờ đi là bật thật.
+let lyDo = null, thu = false;
+while (co.length) {
+  const x = co.shift();
+  if (x === "--thu") thu = true;
+  else if (x === "--ly-do" && lyDo === null) lyDo = co.shift()?.trim() ?? "";
+  else sai(`không nhận «${x}»; chỉ có --ly-do «…» (một lần, trong nháy) và --thu`);
+}
 if (!Object.hasOwn(CONG_TAC, congTac ?? "")) sai(`công tắc phải là ${Object.keys(CONG_TAC).join(" | ")}`);
 if (!["bat", "tat"].includes(trangThai)) sai("trạng thái phải là bat | tat");
 if (!lyDo || lyDo.startsWith("--")) sai("cần --ly-do «…» (ghi vào ops_audit)");

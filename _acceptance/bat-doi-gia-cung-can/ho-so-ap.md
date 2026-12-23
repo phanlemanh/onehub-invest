@@ -22,7 +22,7 @@ Lượt nạp nhanh chạy 07:00–22:00 mỗi 15 phút, lượt trọn chạy 0
 - **Vì sao:** lượt đẩy chạy mỗi 15 phút. Không dừng thì số chưa kiểm có thể lên cổng Invest.
 - **Dừng bao lâu:** từ trước lượt nạp chặng một tới khi kiểm xong chặng cuối hoặc lùi xong, nhiều nhất khoảng 100 phút. Trong lúc ấy cổng Invest giữ số cũ.
 - **Ai dừng, ai bật lại:** phiên vận hành máy thu (ZV), theo lời giao của điều phối liên làn. Phiên áp không tự chạm lịch.
-- **Kiểm đã dừng:** `launchctl list | grep com.oneinvest.cloud-sync` không ra dòng nào, và không còn tiến trình `sync-cloud.mjs`.
+- **Kiểm đã dừng:** `launchctl list | grep "com.oneinvest.cloud-sync$"` không ra dòng nào, và không còn tiến trình `sync-cloud.mjs`.
 - **Kiểm đã bật lại:** lệnh trên ra lại một dòng, và một lượt đẩy bắt đầu sau giờ bật lại kết thúc mã 0 (`JOB STEP [cloud-sync] bước sync-cloud mã 0` trong `pipeline/logs/cloud-sync.log`).
 - Bật lại là việc bắt buộc kể cả khi buổi áp hỏng giữa chừng.
 
@@ -46,7 +46,13 @@ date -u +%Y-%m-%dT%H:%M:%SZ | tee "$HOME/onehub-backups/gt17-gio-bat-dau.txt"
 
 ## 2. Chặng một: gom hai tầng
 
-Trước mỗi lượt nạp và mỗi lần kiểm: thư mục khoá lượt nạp S03 (`pipeline/logs/apify-daily.state.lock`) không có, tức không lượt nào đang chạy.
+Trước mỗi lượt nạp và mỗi lần kiểm, lệnh này phải in «rảnh», tức không lượt nạp S03 nào đang chạy:
+
+```bash
+[ -e pipeline/logs/apify-daily.state.lock ] && echo "đang có lượt nạp, chờ" || echo "rảnh"
+```
+
+Lệnh kiểm ở mục 4 cũng tự từ chối khi một lượt nạp đang ghi (báo «DANGNAP», thoát khác 0).
 
 **Lệnh áp**, từng lệnh một, lệnh nào thoát khác 0 thì dừng:
 
@@ -59,10 +65,15 @@ node pipeline/cong-tac-gom-tin.mjs hai-tang bat --ly-do "GT17 chặng một, M�
 ```
 
 ```bash
-bash scripts/zalo-import-daily.sh --luot-nhanh
+bash scripts/zalo-import-daily.sh --luot-nhanh 2>&1 | tee "$HOME/onehub-backups/gt17-chang-mot.log"
 ```
 
-Lượt nạp in «bỏ lượt» là chưa nạp: chờ lượt kia xong rồi chạy lại. Nhật ký phải có dòng «gom hai tầng: BẬT».
+```bash
+bash _acceptance/bat-doi-gia-cung-can/probes/kiem-luot.sh "$HOME/onehub-backups/gt17-chang-mot.log" chang-mot
+```
+
+Lệnh thứ hai phải in «XANH». Mã thoát 0 của lượt nạp và dòng «gom hai tầng: BẬT» chưa đủ: ở chế độ nhanh, bước đụng khoá thì lùi trọn, in «BỎ LƯỢT» rồi vẫn thoát 0. Ra «ĐỎ»
+thì lượt ấy chưa tính: chờ rảnh rồi chạy lại cả hai lệnh, chưa kiểm số.
 
 **Số chạy thử:** cột «chặng một» của bảng ở mục 5. **Kiểm sau:** mục 4.
 
@@ -72,21 +83,37 @@ Lượt nạp in «bỏ lượt» là chưa nạp: chờ lượt kia xong rồi 
 node pipeline/cong-tac-gom-tin.mjs hai-tang tat --ly-do "GT17 lùi chặng một"
 ```
 
-rồi chạy lại một lượt nạp như trên. 176 để nguyên: khi công tắc tắt thì không gì đọc bốn cột của nó.
+```bash
+bash scripts/zalo-import-daily.sh --luot-nhanh 2>&1 | tee "$HOME/onehub-backups/gt17-lui.log"
+```
+
+```bash
+bash _acceptance/bat-doi-gia-cung-can/probes/kiem-luot.sh "$HOME/onehub-backups/gt17-lui.log" tat
+```
+
+176 để nguyên: khi công tắc tắt thì không gì đọc bốn cột của nó.
 
 ## 3. Chặng hai: đổi giá
 
 Chỉ làm khi chặng một kiểm đúng.
 
 ```bash
+date -u +%Y-%m-%dT%H:%M:%SZ | tee "$HOME/onehub-backups/gt17-gio-chang-hai.txt"
+```
+
+```bash
 node pipeline/cong-tac-gom-tin.mjs doi-gia bat --ly-do "GT17 chặng hai, Mạnh ký Cổng Bằng chứng"
 ```
 
 ```bash
-bash scripts/zalo-import-daily.sh --luot-nhanh
+bash scripts/zalo-import-daily.sh --luot-nhanh 2>&1 | tee "$HOME/onehub-backups/gt17-chang-hai.log"
 ```
 
-Nhật ký phải có dòng «đổi giá (GT6): BẬT». **Số chạy thử:** cột «chặng hai» của bảng ở mục 5. **Kiểm sau:** mục 4.
+```bash
+bash _acceptance/bat-doi-gia-cung-can/probes/kiem-luot.sh "$HOME/onehub-backups/gt17-chang-hai.log" chang-hai
+```
+
+Lệnh thứ hai phải in «XANH», như chặng một. **Số chạy thử:** cột «chặng hai» của bảng ở mục 5. **Kiểm sau:** mục 4.
 
 **Cách lùi chặng hai**, về đúng chặng một; lịch sử giá theo bài mà công tắc đã ghi bị xoá, lượt bật sau dựng lại từ bài:
 
@@ -94,9 +121,16 @@ Nhật ký phải có dòng «đổi giá (GT6): BẬT». **Số chạy thử:**
 node pipeline/cong-tac-gom-tin.mjs doi-gia tat --ly-do "GT17 lùi chặng hai"
 ```
 
-rồi chạy một lượt nạp.
+```bash
+bash scripts/zalo-import-daily.sh --luot-nhanh 2>&1 | tee "$HOME/onehub-backups/gt17-lui-hai.log"
+```
 
-**Lùi cả hai:** chạy lệnh tắt của mục 2 (tắt thẳng `hai-tang` được, kể cả khi `doi-gia` còn bật), rồi một lượt nạp.
+```bash
+bash _acceptance/bat-doi-gia-cung-can/probes/kiem-luot.sh "$HOME/onehub-backups/gt17-lui-hai.log" chang-mot
+```
+
+**Lùi cả hai:** chạy hai lệnh tắt, `doi-gia` trước rồi `hai-tang`, rồi đúng một lượt nạp và lệnh xét nhật ký của mục 2 (`tat`). Bỏ sót lệnh tắt `doi-gia` thì số vẫn lùi đúng, nhưng lần sau
+lệnh bật `hai-tang` từ chối cho tới khi tắt nó.
 
 ### Lùi không trả lại những gì
 
@@ -115,19 +149,26 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 - Dòng `BATBIEN` phải bằng 0. Khác 0: lùi chặng vừa áp, báo Mạnh, không sửa tay cho khớp.
 - Dòng `SO` so với bảng ở mục 5. Lệch quá 2%: dừng, không sang chặng kế, báo.
 
-Sau chặng hai, đếm thêm bằng bộ đo độc lập của GT6 trên một bản chép của DB vừa áp (bộ đo từ chối chạy trên DB thật): 0 cặp tin chỉ khác giá còn sót, lịch sử giá khớp số lần giá
-đổi đếm từ chữ bài. Lệch thì lùi chặng hai.
+**Sau chặng hai**, đếm thêm bằng bộ đo độc lập trên một bản chép của DB vừa áp:
+
+```bash
+bash _acceptance/bat-doi-gia-cung-can/probes/sau-ap.sh "$(cat "$HOME/onehub-backups/gt17-gio-chang-hai.txt")"
+```
+
+Lệnh chép DB ra một DB thử, đếm rồi xoá nó. Phải in «XANH»: 0 cặp tin chỉ khác giá, lịch sử giá khớp số lần giá đổi đếm từ chữ bài. Dòng «CỔNG» là số tin hiện trên cổng Invest, so với bảng ở
+mục 5 theo cùng ngưỡng 2%. Ra «ĐỎ» hoặc lệch quá 2% thì lùi chặng hai. Lượt đẩy cloud chỉ được bật lại sau bước này.
 
 ## 5. Số chạy thử
 
-| Số | Bản 20/12 Mạnh đã xem | Bản chép mới: chưa bật | chặng một | chặng hai |
-|---|---|---|---|---|
-| tin S03 sống | 16.451 → 20.432 → 20.216 | chờ đo | chờ đo | chờ đo |
-| tin từ hai bài trở lên | 12.105 → 14.592 → chưa ghi | chờ đo | chờ đo | chờ đo |
-| tin bán S03 trên Căn giá tốt | 622 → 655 → 647 | chờ đo | chờ đo | chờ đo |
-| tin S03 thấy được trên cổng Invest | 3.611 → 3.785 → 3.731 | chờ đo | chờ đo | chờ đo |
-| tin có đổi giá trong lịch sử | 0 → 0 → 140 | chờ đo | chờ đo | chờ đo |
-| cặp tin chỉ khác giá | 329 → 0 ở chặng hai | chờ đo | chờ đo | chờ đo |
-| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | xem hợp đồng | chờ đo | chờ đo | chờ đo |
+| Số | Đọc ở buổi áp bằng | Bản 20/12 Mạnh đã xem | Bản chép mới: chưa bật | chặng một | chặng hai |
+|---|---|---|---|---|---|
+| tin S03 sống | `tin_s03_song`, mục 4 | 16.451 → 20.432 → 20.216 | chờ đo | chờ đo | chờ đo |
+| tin từ hai bài trở lên | `tin_tu_hai_bai`, mục 4 | 12.105 → 14.592 → chưa ghi | chờ đo | chờ đo | chờ đo |
+| tin bán S03 trên Căn giá tốt | `can_gia_tot_s03`, mục 4 | 622 → 655 → 647 | chờ đo | chờ đo | chờ đo |
+| tin S03 thấy được trên cổng Invest | dòng «CỔNG», `sau-ap.sh` | 3.611 → 3.785 → 3.731 | chờ đo | chờ đo | chờ đo |
+| tin có đổi giá trong lịch sử | `tin_co_doi_gia`, mục 4 | 0 → 0 → 140 | chờ đo | chờ đo | chờ đo |
+| dòng lịch sử giá | `dong_lich_su_gia`, mục 4 | chưa ghi | chờ đo | chờ đo | chờ đo |
+| cặp tin chỉ khác giá | `sau-ap.sh` | 329 → 0 ở chặng hai | chờ đo | chờ đo | chờ đo |
+| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | xem hợp đồng | chờ đo | chờ đo | chờ đo |
 
 Giờ bài mới nhất của bản chép, mã cây và máy đo: chờ đo. Thời gian từng bước (sao lưu, 176, một lượt nạp, kiểm): chờ đo ở buổi diễn tập.

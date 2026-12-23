@@ -4,6 +4,7 @@
 #   bat <db> <cây> <hai-tang|doi-gia> <bat|tat>    gọi lệnh công tắc thật; thoát khác 0 thì dừng phép đo
 #   nap <db> <cây> <nhãn>               một lượt nạp S03 rồi chụp ra $X/<nhãn>.json
 #   chuoi <db> <cây> <nhãn>             lượt nạp kèm ba bước sau nạp của zalo-import-daily.sh (phường theo dự án, bait gap, hạng giá) rồi chụp
+#   cong <db> <nhãn>                    số tin S03 hiện trên cổng Invest · dem_sau_ap <db> <giờ bật đổi giá, ISO>  ba phép đếm độc lập sau chặng hai
 #   chup_noi <db> <nhãn> · treo <db> <nhãn>        ảnh chụp cho phép đường nối của GT6 (cần 176) · 0 offer_id mất đường nối
 #   so <câu> <a> <b> <cờ…>              phép so phải đạt (so_tho: bản trần cho do_ghim) · khong_qua_tran <nhãn> · do_ghim <câu> <mẫu> <lệnh…>  chiều đỏ: lệnh phải thoát 1 và in dòng khớp mẫu
 set -uo pipefail
@@ -46,4 +47,6 @@ khong_qua_tran() {
   node -e 'const n=JSON.parse(require("fs").readFileSync(process.argv[1])).tin.filter(([,t])=>Number(t.gia_m2)>1e9).map(([,t])=>t.offer_id);
     if(n.length){console.log(`ĐỎ: ${n.length} tin quá 1 tỷ/m²: ${n.slice(0,5).join(", ")}`);process.exit(1)}
     console.log("  đạt: 0 tin quá 1 tỷ/m²")' "$X/$1.json" || RC=1; }
+cong() { DATABASE_URL="$(U "$1")" app/node_modules/.bin/tsx --tsconfig app/tsconfig.json $P17/dem-cong.ts "$2" | sed 's/^/  /' || { echo "ĐỎ: đếm cổng Invest lỗi ở $2"; RC=1; }; }
+dem_sau_ap() { cong "$1" "chặng hai"; g6 "$1" dem-cap --kiem || RC=1; g6 "$1" kiem-lich-su --tu "$2" || RC=1; }
 ket() { [ $RC = 0 ] && echo "XANH: $1" || echo "ĐỎ: $1"; exit $RC; }

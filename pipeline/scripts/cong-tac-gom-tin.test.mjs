@@ -90,6 +90,11 @@ for (const [ten, co] of [
   ["trạng thái lạ", ["doi-gia", "on", "--ly-do", "x"]],
   ["thiếu lý do", ["doi-gia", "bat"]],
   ["lý do rỗng", ["doi-gia", "bat", "--ly-do", "--thu"]],
+  ["cờ lạ --dry-run", ["hai-tang", "bat", "--ly-do", "x", "--dry-run"]],
+  ["--thu gõ sai", ["hai-tang", "bat", "--ly-do", "x", "--thử"]],
+  ["tham số thừa", ["hai-tang", "bat", "doi-gia", "--ly-do", "x"]],
+  ["lý do không có nháy", ["hai-tang", "bat", "--ly-do", "chặng", "một"]],
+  ["lý do khai hai lần", ["hai-tang", "bat", "--ly-do", "x", "--ly-do", "y"]],
 ]) {
   test(`GT17 cờ sai (${ten}) → thoát 2 trước khi mở DB`, () => {
     const r = spawnSync(process.execPath, [LENH, ...co], { encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://x:x@localhost:1/x" } });

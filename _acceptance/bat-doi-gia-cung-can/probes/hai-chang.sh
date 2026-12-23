@@ -18,9 +18,9 @@ chup $A sau-ngat; so "kho sau khi ngắt so trước lượt" chua-bat sau-ngat 
 chuoi $A "$NAY" chang-mot; treo $A chua-bat; chup_noi $A chang-mot; g6 $A treo-do "$X/chua-bat-noi.json" || RC=1
 nhan_db $A $B
 ( bat $B "$NAY" doi-gia bat; chuoi $B "$NAY" chang-hai; treo $B chang-mot; chup_noi $B chang-hai
-  bat $B "$NAY" doi-gia tat; chuoi $B "$NAY" tat-doi-gia; treo $B chang-hai; so "tắt đổi giá so chặng một" chang-mot tat-doi-gia "${LUI[@]}"
-  bat $B "$NAY" doi-gia bat; chuoi $B "$NAY" bat-lai
-  bat $B "$NAY" hai-tang tat; chuoi $B "$NAY" tat-thang; so "tắt thẳng hai tầng khi đổi giá còn bật, so lúc chưa bật" chua-bat tat-thang "${LUI[@]}"
+  bat $B "$NAY" doi-gia tat; chuoi $B "$NAY" tat-doi-gia; treo $B chang-hai; chup_noi $B tat-doi-gia; so "tắt đổi giá so chặng một" chang-mot tat-doi-gia "${LUI[@]}"
+  bat $B "$NAY" doi-gia bat; chuoi $B "$NAY" bat-lai; treo $B tat-doi-gia; chup_noi $B bat-lai
+  bat $B "$NAY" hai-tang tat; chuoi $B "$NAY" tat-thang; treo $B bat-lai; so "tắt thẳng hai tầng khi đổi giá còn bật, so lúc chưa bật" chua-bat tat-thang "${LUI[@]}"
   exit $RC ) > "$X/b.log" 2>&1 & NHANH=$!
 bat $A "$NAY" hai-tang tat; chuoi $A "$NAY" tat-mot; treo $A chang-mot; so "tắt hai tầng từ chặng một, so lúc chưa bật" chua-bat tat-mot "${LUI[@]}"
 cp "$X/tat-mot.json" "$X/truoc-pha.json"; ID="$(v $A doi-gia)"; chup $A pha
