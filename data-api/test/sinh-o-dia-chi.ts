@@ -19,6 +19,8 @@ export const CHO: readonly Cho[] = [
   { ten: "đoạn riêng giữa", dat: (t, x) => `${t}, ${x}, Phường 5` }, { ten: "ngoặc", dat: (t, x) => `${t} (${x})` }, { ten: "ngoặc, có phường", dat: (t, x) => `${t} (${x}), Phường 5` },
   { ten: "sau phường", dat: (t, x) => `Phường 5 ${x} ${t}` }, { ten: "sau phường, phẩy", dat: (t, x) => `Phường 5, ${x} ${t}` }, { ten: "sau tổ", dat: (t, x) => `Tổ 5 ${x} ${t}` }, { ten: "sau tổ, đoạn riêng", dat: (t, x) => `Tổ 5, ${x}, ${t}` },
   { ten: "sau ấp", dat: (t, x) => `Ấp 2 ${x} ${t}, Xã Tân Kiên` }, { ten: "sau thôn", dat: (t, x) => `Thôn Đoài, ${x} ${t}` },
+  { ten: "phường trước, số sau tên", dat: (t, x) => `Phường 5 ${t} ${x}`, cuoi: true }, { ten: "phường trước phẩy, số sau tên", dat: (t, x) => `Phường 5, ${t} ${x}`, cuoi: true },
+  { ten: "tổ trước, số giữa tên và phường", dat: (t, x) => `Tổ 5 ${t} ${x}, Phường 5`, cuoi: true }, { ten: "phường hai đầu", dat: (t, x) => `P5 ${t} ${x} Quận 3`, cuoi: true }, { ten: "phường trước, số đoạn riêng", dat: (t, x) => `Phường 5 ${t}, ${x}, Quận 3` },
   { ten: "sau mặt tiền", dat: (t, x) => `Mặt tiền ${x} ${t}` }, { ten: "trước mặt tiền", dat: (t, x) => `${x} mặt tiền ${t}` }, { ten: "sau đối diện", dat: (t, x) => `Đối diện ${x} ${t}` },
   { ten: "sau tên chung cư", dat: (t, x) => `Chung cư Sao Mai ${x} ${t}`, cuoi: true, loiTa: true }, { ten: "sau bán nhà", dat: (t, x) => `Bán nhà ${x} ${t}`, loiTa: true },
 ];

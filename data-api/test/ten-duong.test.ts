@@ -71,7 +71,7 @@ const BIEN: Bang = [
   ["12 Thông Thiên Học", "Thông Thiên Học"], ["Hẻm 45 Thông Tây Hội", "Hẻm Thông Tây Hội"], ["45 thôn Đoài", null],
   ["– 123 đường Trần Phú", "đường Trần Phú"], ["12 – 14 Lê Lợi", "Lê Lợi"],
   // Số dính liền tên; tổ đứng trước tên đường; «5/tr» là giá, không phải số nhà.
-  ["45Thành Thái", "Thành Thái"], ["Hẻm 4-Tổ 45 đường Bắc Hải", "Hẻm Tổ 45 đường Bắc Hải"], ["Lô góc giá 5/tr M", "Lô góc giá 5/tr M"], ["Đường 12Bis", "Đường 12Bis"],
+  ["45Thành Thái", "Thành Thái"], ["Hẻm 4-Tổ 45 đường Bắc Hải", "Tổ 45 hẻm đường Bắc Hải"], ["Lô góc giá 5/tr M", "Lô góc giá 5/tr M"], ["Đường 12Bis", "Đường 12Bis"],
   ["", null], ["   ", null], [",", null], ["Lê Lợi".normalize("NFD"), "Lê Lợi"], ["HẺM 45 ĐƯỜNG SỐ 7", "Hẻm ĐƯỜNG SỐ 7"],
   ["Hẻm 45 Đường số 7".normalize("NFD"), "Hẻm Đường số 7"], ["Số 12ngõ 45 Láng", "Ngõ Láng"], ["12-Định Công", "Định Công"],
   ["1/Võ Thị Sáu", "Võ Thị Sáu"], ["12/ Ao Đôi", "Ao Đôi"], ["Ngách 234-Ngọc Thụy", "Ngách Ngọc Thụy"], ["Ngách 12/34Đường Mỹ Đình", "Ngách Đường Mỹ Đình"],
@@ -95,7 +95,7 @@ const DON_VI_BANG: Bang = [
   ] as [string, string | null][]),
   ["12, tổ 5, Lê Lợi, Phường 3", "tổ 5, Lê Lợi, Phường 3"], ["Hẻm 12, tổ 5, Lê Lợi, Phường 3", "tổ 5, Hẻm Lê Lợi, Phường 3"],
   // Sau tổ, ấp mà không có phường theo sau: tên viết trống là phường, không phải đường.
-  ["45/6 Tổ 28 KP2, Tân Lập", null], ["45, Khu phố 3, P. Tân Lập, TP. Tân An", null], ["45 Phường 5, Tân An, Long An", null], ["ngõ 45 P.Lê Lợi, Tân Lập", "Ngõ P.Lê Lợi, Tân Lập"],
+  ["45/6 Tổ 28 KP2, Tân Lập", "Tổ 28 KP2, Tân Lập"], ["45, Khu phố 3, P. Tân Lập, TP. Tân An", null], ["45 Phường 5, Tân An, Long An", null], ["ngõ 45 P.Lê Lợi, Tân Lập", "Ngõ P.Lê Lợi, Tân Lập"],
   ["Ấp 1, Phường Tân Lập (nay là TP Tân An);", "Ấp 1, Phường Tân Lập (nay là TP Tân An);"], ["Ấp 3/4", "Ấp 3/4"],
 ];
 const MA_VA_NGOAC: Bang = [
@@ -253,6 +253,10 @@ const SOAT_LUOT_3: readonly (readonly [string, string | null])[] = [
 ["45nguyễn trãi", "nguyễn trãi"], ["45/6nguyễn trãi", "nguyễn trãi"], ["hẻm 45nguyễn trãi", "Hẻm nguyễn trãi"], ["Ngỏ 45 Láng", "Ngõ Láng"], ["Ngạch 12 ngõ 45 Láng", "Ngõ Láng"], ["Hẻm 45 và 47 Lê Lợi", "Hẻm Lê Lợi"], ["Hẻm 45 A Lê Lợi", "Hẻm Lê Lợi"], ["45 đến 49 Láng", "Láng"], ["Sát hẻm 45 Lê Lợi", "Sát hẻm Lê Lợi"], ["Phân lô ngõ 45/12 phố Vọng", "Phân lô ngõ phố Vọng"], ["Cách ngõ 45 Láng 50m", "Cách ngõ Láng 50m"], ["Láng (ngõ 45, số 7)", "Ngõ Láng"], ["Láng [ngõ 45]", "Ngõ Láng"],
 ["K45H6/7 Lê Lợi", "Lê Lợi"], ["K45-H6 Lê Lợi", "Lê Lợi"], ["K.45 Lê Lợi", "Lê Lợi"], ["Khóm 5 45 Lê Lợi", "Khóm 5 Lê Lợi"], ["Nhà nguyên căn 45 Lê Lợi", "Nhà nguyên căn Lê Lợi"], ["45 Đ số 7", "Đ số 7"], ["hẻm45 Lê Lợi", "Hẻm Lê Lợi"], ["Ngõ.45 Láng", "Ngõ Láng"], ["số45 Lê Lợi", "Lê Lợi"],
 ["Đại lộ 30/4", "Đại lộ 30/4"], ["45 Phố 30/4", "Phố 30/4"], ["45, Khu phố 5, Lê Lợi, Phường 3", "Khu phố 5, Lê Lợi, Phường 3"], ["Xóm 5 45 Lê Lợi", "Xóm 5 Lê Lợi"], ["Ly Thuong Kiet 45/6", "Ly Thuong Kiet"], ["Võ Tuấn Kiệt 45/6", "Võ Tuấn Kiệt"], ["Khu phố 3 45 Lê Lợi", "Khu phố 3 Lê Lợi"], ["45/6, Quận 8", null], ["Hẽm 45 Lê Lợi", "Hẻm Lê Lợi"], ["45 Lái Thiêu 107", "Lái Thiêu 107"], ["Hẻm 45 Đường 16B", "Hẻm Đường 16B"], ["Số 45 Đường N12", "Đường N12"], ["45 Lê Lợi p5 q3", "Lê Lợi p5 q3"], ["Phường 5 ngõ 45 Lê Lợi", "Phường 5 ngõ Lê Lợi"],
+  ["Phường 5 - 45 - Lê Lợi", "Phường 5 - Lê Lợi"], ["45, Tổ 5, Lê Lợi", "Tổ 5, Lê Lợi"], ["45 tổ 5, Lê Lợi, Dĩ An", "tổ 5, Lê Lợi, Dĩ An"], ["Đường 30/4 hẻm 45 Tổ 5", "Hẻm Đường 30/4 Tổ 5"], ["Đường 30/4 45 - 47 Vũng Tàu", "Đường 30/4 - Vũng Tàu"], ["Đường 30/4 Hải Châu Đà Nẵng", "Đường 30/4 Hải Châu Đà Nẵng"], ["Bàu Cát 4 - 45/6", "Bàu Cát 4"], ["Hẻm 45 - 30/4", "Hẻm 30/4"],
+  // Đơn vị đứng trước, số đứng sau tên: tên đường không được mất.
+  ["Phường 5 Lê Lợi số 45", "Phường 5 Lê Lợi"], ["Phường 5 đường 30/4 45 Vũng Tàu", "Phường 5 đường 30/4 Vũng Tàu"], ["Phường 5, Lê Lợi 45 Vũng Tàu", "Phường 5, Lê Lợi Vũng Tàu"], ["45 Phường 5 Lê Lợi", "Phường 5 Lê Lợi"],
+  ["Phường 5 D2 số 45", "Phường 5 D2"], ["Phường 5 Lê Lợi hẻm 45", "Phường 5 hẻm Lê Lợi"], ["Phường 5 Lê Lợi, hẻm 45, Quận 3", "Phường 5 hẻm Lê Lợi, Quận 3"], ["45 Phường 5 Gò Vấp", null], ["Phường 5 số 45", null],
   // Phố trùng tên quận, thành phố: số đứng trước là số nhà. «Đường <ngày> <thành phố>» thì ngày là tên.
   ["30/4 Cầu Giấy", "Cầu Giấy"], ["3/2 Đống Đa", "Đống Đa"], ["1/5 Hoàng Mai, Phường Tương Mai", "Hoàng Mai, Phường Tương Mai"], ["A45 Cầu Giấy", "Cầu Giấy"], ["B12 Hải Phòng", "Hải Phòng"], ["A1-45 Đống Đa", "Đống Đa"], ["LK12 Hoàng Mai", "Hoàng Mai"],
   ["Quán 45 Cầu Giấy", "Quán Cầu Giấy"], ["Mặt tiền đường 145 Đống Đa", "Mặt tiền đường Đống Đa"], ["45 Đống Đa", "Đống Đa"], ["Đường 30/4 Vũng Tàu", "Đường 30/4 Vũng Tàu"], ["45/6 đường 3/2 Cần Thơ", "đường 3/2 Cần Thơ"], ["Đường 30/4 45/6 Vũng Tàu", "Đường 30/4 Vũng Tàu"], ["Đường 30/4 số 45 Vũng Tàu", "Đường 30/4 Vũng Tàu"], ["Đường 30/4 Vũng Tàu số 45", "Đường 30/4 Vũng Tàu"], ["Đường 30/4 45 Vũng Tàu", "Đường 30/4 Vũng Tàu"], ["Đường 3 Tháng 2 45 Cần Thơ", "Đường 3 Tháng 2 Cần Thơ"], ["Đường số 15 và 20", "Đường số 15 và 20"],
