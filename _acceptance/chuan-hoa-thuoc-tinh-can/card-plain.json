@@ -68,7 +68,7 @@
       "p": "Không đưa số liệu này lên cloud hay cổng Invest."
     }
   ],
-  "scope_plain": "Bù 723 chỗ trống, đều từ S08; S10 bù 0 vì chưa dự án nào của nguồn này được nối vào danh bạ (việc DA79). Số bù chỉ hiện ở máy thu, không lên cloud. Sàn 650 được Mạnh hạ từ 900 sau khi đã đếm ra 723.",
+  "scope_plain": "Bù 723 chỗ trống, đều từ S08; S10 bù 0 vì chưa dự án nào của nguồn này được nối vào danh bạ (việc DA79). Số bù chỉ hiện ở máy thu, không lên cloud. Sàn 650 được Mạnh hạ từ 900 sau khi đã đếm ra 723. Shophouse chưa chốt: bảng quy đổi nhãn S10 vẫn xếp Shophouse, TMDV là mặt bằng (commercial) theo quyết định 18/11, và chữ ký này không chốt lại điều đó. Lượt áp này không ghi ô loại nhà nào. Sau khi DA79 nối dự án S10, chưa chạy lệnh ghi cho S10 tới khi có lời Mạnh về shophouse.",
   "coverage_plain": [
     {
       "i": 0,

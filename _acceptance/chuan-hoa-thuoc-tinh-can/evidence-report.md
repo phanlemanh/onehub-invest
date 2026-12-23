@@ -199,6 +199,8 @@ Phần soát mã không ghi lỗi nào trong hợp đồng. Có 18 mục ngoài 
 
 ## Known limits
 
+- Bảng quy đổi nhãn S10 vẫn xếp Shophouse, TMDV là mặt bằng (commercial) theo quyết định 18/11. Chữ ký này không chốt lại điều đó. Lượt áp này không ghi ô loại nhà nào. Sau khi DA79 nối dự án S10, chưa chạy --ghi cho S10 tới khi có lời Mạnh về shophouse. (Phiên giữ hồ sơ thêm 23/12 theo lời giám sát, sau lượt chấm; không đổi mã, không chấm lại.)
+
 ## Ngoài hợp đồng
 
 ## Analyst

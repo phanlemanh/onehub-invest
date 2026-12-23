@@ -83,6 +83,7 @@ Dưới 650 ô thì hàng không đạt.
 
 - Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md` và chữ ký Cổng Bằng chứng.
 - S16 thắng về cấu trúc danh bạ (ROADMAP §3 mục 54) và về giá trị thuộc tính.
+- Giới hạn đã biết, thêm 23/12 theo lời giám sát: Bảng quy đổi nhãn S10 vẫn xếp Shophouse, TMDV là mặt bằng (commercial) theo quyết định 18/11. Chữ ký này không chốt lại điều đó. Lượt áp này không ghi ô loại nhà nào. Sau khi DA79 nối dự án S10, chưa chạy --ghi cho S10 tới khi có lời Mạnh về shophouse.
 - Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sau khi dự án S10 được nối vào danh bạ, nếu lần thu mới chỉ có một loại khối thì các số đã bù của loại khối kia có thể bị rút dù vẫn đúng. Người xem sẽ thấy ô trống trở lại mà không có cảnh báo. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sổ khai báo dữ liệu ghi sai tên chuẩn quốc tế cho loại nhà của S10. Số trên màn không đổi, nhưng người làm việc sau có thể hiểu nhầm. — `pipeline/mappings.yaml`
 - Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Sổ giới hạn còn tính các lỗi đã sửa và lỗi ghi trùng như đang tồn tại. Người quyết dựa vào sổ sẽ thấy nhiều giới hạn hơn thực tế. — `_acceptance/so-gioi-han.tsv`
