@@ -5,7 +5,7 @@ slug: data-api-du-an-cho-inventory
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-21-data-api-du-an-cho-inventory-design.md
@@ -120,3 +120,12 @@ Con số chỉ đổi trên vnre.io sau các lời triển khai của Mạnh; v�
 - Đổi so với issue: giờ đổi mang tên RESO `modificationTimestamp` thay cho `updatedAt`; `updatedSince` là «sau mốc» và mốc lấy từ `meta.asOf`.
 - Đường nền hạ tầng chưa đo: bộ test chạm DB không chạy trên Mac mini khi chưa có khoá máy; giám sát xếp khe M5 khi tới bước làm.
 - Mọi phép đo chạm DB chạy trên DB của riêng lượt trên M5, không chạm DB máy thu.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Ngoài-1: lộ trình có thêm mã việc kiểu mới thì kết quả «đạt» cũ của phần kiểm tài liệu vẫn được giữ tới lần đo lại.
+  - Ngoài-2: bước kiểm tài liệu chưa chặn ngày chốt hay mã quyết định viết khác kiểu đã biết; tài liệu hiện sạch.
+  - Ngoài-3: lệnh kiểm sau triển khai mới được thử với máy chủ giả; người áp phải đọc kết quả thật.
+  - Ngoài-5: đối tác có thể nhận một bậc xác nhận thứ ba chưa công bố trong tài liệu, không lớp nào chặn lại.
+  - Ngoài-6: bản khai nguồn dữ liệu còn ghi nguồn cũ cho năm thông tin dự án.
+  - Ngoài-8: tên một dự án đã gộp hay đã ngừng trùng đúng mã của nguồn thì danh sách trên cloud ngừng cập nhật tới khi có người sửa tay.
+  - Ngoài-12: chưa có phép thử chạy liền từ bước chụp mã dự án đã giao tới bước kiểm mã.
+  - Ngoài-13: phép thử đưa sổ dự án lên cloud dùng dữ liệu gõ tay, chưa đi từ bước lập sổ thật.
