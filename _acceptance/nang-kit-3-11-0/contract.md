@@ -5,7 +5,7 @@ slug: nang-kit-3-11-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: signed-off
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-nang-kit-3-11-0-design.md
@@ -31,8 +31,8 @@ kho; cài gói trên hai máy làm trong khoảng ngừng theo `docs/plan/nang-k
 ## Coverage
 
 Trục là bảy chỗ bản nâng chạm (bảng «Đổi gì» của design doc), mỗi chỗ một AC. Tệp chép CI đếm từ khối `INIT-CI-COPY-LIST` của chính
-kit, không liệt kê bằng trí nhớ. `[GIẢ ĐỊNH]` Công cụ ở AC-6 đã diễn với `claude` thật trong cấu hình tạm, chưa chạy lần nào
-trên cấu hình thật của hai máy.
+kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên hai máy thật ngày
+23/12: M5 đạt, Mac mini dừng rồi lùi vì hai lỗi mà lượt diễn chưa bắt; bản vá có ca E6 riêng cho cả hai lỗi, chưa chạy lại trên máy thật.
 
 ## Đường đo
 
@@ -69,3 +69,7 @@ trên cấu hình thật của hai máy.
   - Ngoài-4: đối chứng «máy chỉ có 3.10.0» của E5 chỉ phân biệt được hai trong ba bộ test; `design-floor-vung` xanh với cả hai bản.
   - Ngoài-5: một ca thử lùi của E6 không kiểm lượt nâng đứng ngay trước nó.
   - AC-6: việc nâng bị ngắt đúng lúc chép lại một gói thì sót thư mục `3.11.0.tam-…` trong bộ đệm, và lệnh lùi dừng ở `bộ dò chọn <gói> 3.11.0.tam-…`. Cách gỡ đã thử 23/12: dời thư mục ấy từ `~/.claude/plugins/cache/delivery-loop/<gói>/` sang `~/.claude/sao-luu-ht79/`, rồi chạy lại `lui`.
+- Known limits — Mạnh nhận khi duyệt sửa công cụ 2026-12-23:
+  - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
+  - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
+  - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.

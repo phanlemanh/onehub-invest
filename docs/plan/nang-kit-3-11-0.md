@@ -24,6 +24,14 @@
   mất 10 giây; sổ cài thật của máy không đổi. Ca chợ đã lên bản cao hơn chỉ diễn được với lệnh `claude` giả (E6), vì kho kit chưa có bản nào
   trên 3.11.0. Chưa chạy lần nào trên cấu hình thật.
 
+- **Lượt nâng thật 23/12, 14:10:** M5 đạt. Mac mini dừng ở worktree đầu tiên rồi lùi. Hai lỗi của công cụ, lượt diễn 22/12 không bắt được vì sổ cài
+  tạm không có bản ghi ở gốc kho và không có phiên app nào mở:
+  - Nâng: `claude plugin update --scope project` chạy trong worktree lại nâng bản ghi của gốc kho, bản ghi của worktree đứng yên.
+  - Lùi: chợ còn ở 3.11.0. Sổ cài đổi thì app bắt mọi phiên đang mở nạp lại gói, và phiên lấy bản của chợ, nên 3.11.0 có lại sau hai giây.
+
+  Đã sửa cả hai. Dựng lại bằng đúng bản Claude của app, tám phiên mở và nhận lệnh nạp lại: nâng, lùi, nâng lại, lùi lại đều đạt. Không cần
+  đóng app. Máy thật có 19 phiên, chưa thử đúng số ấy.
+
 ## Điều phải biết trước
 
 - **Có mặt trong bộ đệm là được dùng.** `resolve-plugin.mjs` lấy số bản cao nhất nằm trong `~/.claude/plugins/cache`, không xét bản nào
@@ -136,13 +144,31 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    git -C ~/dev/onehub-invest pull --ff-only origin main
    ```
 
+   **Lượt nâng lại sau 23/12:** PR 836 đã gộp, bỏ lệnh gộp ở trên và chỉ kéo `main`. Đạt khi lệnh sau in `công cụ đã có bản vá`; không in thì
+   PR vá chưa vào checkout chính, chưa nâng:
+
+   ```bash
+   grep -q 'def theo_goc' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && grep -q 'def cho_ve_cu' ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py && echo 'công cụ đã có bản vá'
+   ```
+
    Đạt khi lệnh sau in `đã gộp và đã kéo về`:
 
    ```bash
    cd ~/dev/onehub-invest && git merge-base --is-ancestor $(gh pr view 836 --json mergeCommit -q .mergeCommit.oid) HEAD && ls _acceptance/nang-kit-3-11-0/may/kit-may.py > /dev/null && echo 'đã gộp và đã kéo về'
    ```
 
-5. **Nâng M5 rồi Mac mini.** Trước đó chạy lại hai lệnh `ps` của bước 2; cả hai phải không in gì. Đạt khi dòng cuối của mỗi lệnh là `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.11.0`:
+5. **Nâng M5 rồi Mac mini.** Trước đó chạy lại hai lệnh `ps` của bước 2; cả hai phải không in gì. Rồi kiểm cả hai máy tải được thẻ v3.10.0, vì
+   lùi cần thẻ ấy. Đạt khi mỗi lệnh in một dòng có `refs/tags/v3.10.0`; không in thì chưa nâng:
+
+   ```bash
+   git -C ~/.claude/plugins/marketplaces/delivery-loop ls-remote --exit-code origin refs/tags/v3.10.0
+   ```
+
+   ```bash
+   ssh -o BatchMode=yes m5 'git -C ~/.claude/plugins/marketplaces/delivery-loop ls-remote --exit-code origin refs/tags/v3.10.0'
+   ```
+
+   Đạt khi dòng cuối của mỗi lệnh là `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.11.0`:
 
    ```bash
    ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - nang' < ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py
@@ -157,6 +183,8 @@ Trước khi PR HT79 gộp, checkout chính chưa có công cụ, nên bước 3
    - `DỪNG: … ra bản …, không phải 3.11.0`: lùi theo mục dưới, trên cả hai máy.
    - `DỪNG: cập nhật chợ hỏng`: chưa cài gì; xem mạng rồi chạy lại đúng lệnh ấy.
    - `DỪNG: chưa đúng bản 3.11.0: … chỗ`: các dòng ngay trên nêu tối đa 12 chỗ. Chạy lại đúng lệnh ấy một lần; vẫn dừng thì lùi cả hai máy.
+   - `theo gốc kho: <gói> ở <thư mục>`: không phải lỗi. Lệnh cài đã nâng bản ghi của gốc kho thay cho worktree ấy, nên công cụ chép bản của gốc sang.
+   - `DỪNG: sổ cài bị phiên khác ghi liên tục …`: chạy lại đúng lệnh ấy.
    - `đặt lại từ chợ: <gói>`: không phải lỗi, gói ấy trong bộ đệm thiếu hay lệch tệp nên công cụ chép lại.
    - `XEM LẠI: settings.json bị đổi ở <thư mục>`: xem bằng `git -C <thư mục> diff -- .claude/settings.json`, rồi hỏi dãy giữ thư mục ấy trước khi
      trả tệp về.
@@ -254,9 +282,16 @@ Lùi khi bước 5 hay 6 hỏng mà chạy lại không gỡ được, khi một
 thì thư mục ấy đã có, và `lui` vẫn chạy.
 
 1. **Pha `tam-dung` và khe trống**, bằng đúng các lệnh và câu «đạt khi» của bước 1 và 2 ở trên, trừ lệnh mở lại pha: khi đang lùi thì chờ tới khi khe trống.
-2. **Lùi từng máy.** Lệnh dựng lại 3.10.0 từ bản sao lưu nếu thư mục ấy mất hay lệch; đưa mọi bản ghi cao hơn 3.10.0 trong sổ cài về
-   như lúc sao lưu, bản ghi nào lúc ấy đã cao hơn 3.10.0, chưa có, hay trỏ thư mục đã mất thì về 3.10.0; rồi dời mọi bản cao hơn 3.10.0 khỏi bộ đệm sang
-   `~/.claude/sao-luu-ht79` (không xoá). Bản 3.10.0 trong bộ đệm và bản sao lưu cùng hỏng thì lệnh dừng, chưa đổi gì. Dòng cuối phải là `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.10.0`.
+2. **Lùi từng máy.** Lệnh làm bốn việc, theo thứ tự:
+   - Đưa chợ về thẻ v3.10.0 (cần mạng). Chợ còn ở 3.11.0 thì phiên đang mở tự chép 3.11.0 về lại bộ đệm ngay sau khi lùi. `DỪNG: chưa đưa được
+     chợ về …` nghĩa là chưa đổi gì: xem mạng rồi chạy lại đúng lệnh ấy. Chợ dùng chung cho mọi kho trên máy; `nang` tự đưa chợ lên lại.
+   - Dựng lại 3.10.0 từ bản sao lưu nếu thư mục ấy mất hay lệch.
+   - Đưa mọi bản ghi cao hơn 3.10.0 trong sổ cài về như lúc sao lưu; bản ghi nào lúc ấy đã cao hơn 3.10.0, chưa có, hay trỏ thư mục đã mất thì
+     về 3.10.0.
+   - Dời mọi bản cao hơn 3.10.0 khỏi bộ đệm sang `~/.claude/sao-luu-ht79` (không xoá).
+
+   Bản 3.10.0 trong bộ đệm và bản sao lưu cùng hỏng thì lệnh dừng, chưa đổi sổ và bộ đệm. Dòng cuối phải là
+   `ĐẠT kiểm: bộ dò và mọi bản ghi của onehub-invest ở 3.10.0`.
 
    M5, đạt khi dòng cuối như trên:
 
@@ -269,6 +304,12 @@ thì thư mục ấy đã có, và `lui` vẫn chạy.
 
    ```bash
    python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py lui
+   ```
+
+   Phiên đang mở nạp lại gói trong vài giây sau lệnh ấy. Chờ 10 giây rồi kiểm lại, dòng cuối vẫn phải như trên:
+
+   ```bash
+   python3 ~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py kiem 3.10.0
    ```
 
    PR HT79 chưa gộp thì checkout chính chưa có công cụ: thay `~/dev/onehub-invest/_acceptance/nang-kit-3-11-0/may/kit-may.py` bằng `~/dev/onehub-invest/.claude/worktrees/db-tu-len-sau-khoi-dong/_acceptance/nang-kit-3-11-0/may/kit-may.py`.

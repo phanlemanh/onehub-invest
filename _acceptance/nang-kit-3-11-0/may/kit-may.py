@@ -18,9 +18,10 @@ CHO = f'{C}/plugins/marketplaces/delivery-loop'
 
 def dung(m): print('DỪNG:', m); sys.exit(1)
 def doc(p): return json.load(open(p, encoding='utf8'))
-def ghi(p, d):
+def ghi(p, d, tho=None):  # `tho`: chữ của tệp lúc đọc; tệp đã bị ai khác ghi từ lúc ấy thì không đè, trả False
     with open(p + TAM, 'w', encoding='utf8') as f: json.dump(d, f, ensure_ascii=False, indent=2); f.write('\n')
-    os.replace(p + TAM, p)
+    if tho is not None and open(p, encoding='utf8').read() != tho: os.remove(p + TAM); return False
+    os.replace(p + TAM, p); return True
 def cao_hon(v):  # số bản cao hơn 3.10.0
     try: return tuple(map(int, v.split('.'))) > tuple(map(int, CU.split('.')))
     except ValueError: return False
@@ -76,6 +77,18 @@ def sao_luu():
     if lech: dung('bản sao lưu lệch bộ đệm: ' + ', '.join(lech))
     print(f'ĐẠT sao lưu: năm gói {CU} trùng byte, ở {LUU}')
 
+def theo_goc(g, e):  # CLI chạy trong worktree git thì nâng bản ghi của gốc kho, bỏ sót bản ghi của worktree: chép bản của gốc sang
+    if e['scope'] != 'project': return
+    for _ in range(5):
+        tho = open(SO, encoding='utf8').read(); d = json.loads(tho)
+        cua = [x for h, x in ban_ghi(d) if h == g and x['scope'] == 'project']
+        goc = next((x for x in cua if x['projectPath'] == KHO and x['version'] == MOI), None)
+        sot = [x for x in cua if cho(x) == cho(e) and x['version'] != MOI]
+        if not goc or not sot: return
+        for x in sot: x.update({k: goc[k] for k in ('version', 'installPath', 'lastUpdated', 'gitCommitSha') if k in goc})
+        if ghi(SO, d, tho): print(f'theo gốc kho: {g} ở {cho(e)}'); return
+    dung(f'sổ cài bị phiên khác ghi liên tục, chưa chép được {g} ở {cho(e)} — chạy lại lệnh này để làm nốt')
+
 def nang():
     if not os.path.isdir(LUU): dung('chưa sao lưu')
     if ban_cho() != [MOI]:
@@ -88,6 +101,7 @@ def nang():
         if cho(e) in mat: continue
         r = subprocess.run(['claude', 'plugin', 'update', f'{g}@delivery-loop', '--scope', e['scope']], cwd=e.get('projectPath') or C, capture_output=True, text=True)
         if r.returncode: dung(f'{g} ở {cho(e)}: ' + (r.stderr + r.stdout).strip()[:300] + ' — chạy lại lệnh này để làm nốt')
+        theo_goc(g, e)
         la = sorted({x['version'] for h, x in ban_ghi(doc(SO)) if h == g and (x['scope'], cho(x)) == (e['scope'], cho(e))} - {MOI})
         if la: dung(f'{g} ở {cho(e)} ra bản {", ".join(la)}, không phải {MOI} — không cài tiếp; lùi bằng lệnh lui')
     for m in mat: print('bỏ qua, thư mục đã mất:', m)
@@ -97,11 +111,19 @@ def nang():
         if bam(f'{DEM}/{g}/{MOI}') != bam(f'{CHO}/plugins/{g}'): dat(f'{CHO}/plugins/{g}', f'{DEM}/{g}/{MOI}', f'{g}-{MOI}'); print('đặt lại từ chợ:', g)
     kiem(MOI)
 
+def cho_ve_cu():  # chợ còn ở bản mới thì mọi phiên Claude đang mở tự chép bản mới về bộ đệm ngay sau khi sổ cài đổi
+    if ban_cho() == [CU]: return
+    for l in (['fetch', '-q', '--depth', '1', 'origin', f'refs/tags/v{CU}:refs/tags/v{CU}'], ['checkout', '-q', f'v{CU}']):
+        r = subprocess.run(['git', '-C', CHO, *l], capture_output=True, text=True)
+        if r.returncode: dung('chưa đưa được chợ về ' + CU + ', chưa đổi gì: ' + r.stderr.strip()[:200])
+    if ban_cho() != [CU]: dung(f'chợ đang ở {", ".join(ban_cho())}, không phải {CU} — chưa đổi gì')
+
 def lui():
     if not os.path.isdir(LUU): dung('không có bản sao lưu')
     b, sua = doc(f'{LUU}/bam.json'), [g for g in GOI if bam(f'{DEM}/{g}/{CU}') != doc(f'{LUU}/bam.json')[g]]
     hong = [g for g in sua if bam(f'{LUU}/{g}') != b[g]]
     if hong: dung(f'bản {CU} và bản sao lưu cùng hỏng ở: {", ".join(hong)} — chưa đổi gì')
+    cho_ve_cu()
     for g in sua: dat(f'{LUU}/{g}', f'{DEM}/{g}/{CU}', f'{g}-{CU}')  # dựng lại bản cũ TRƯỚC khi bỏ bản mới
     for g in GOI:
         if os.path.exists(o := f'{DEM}/{g}/{CU}/.orphaned_at'): os.remove(o)
