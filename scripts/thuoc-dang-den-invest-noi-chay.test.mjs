@@ -50,6 +50,14 @@ test("HT86-AC-3 chiều đỏ: cổng thêm mã giữ chỗ lạ, hay mất vế
   assert.throws(() => rutVisible(mat), /mã giữ chỗ chưa biết thay: __DIEN_TICH__$/);
 });
 
+test("HT86-AC-3 câu đo giữ nguyên ba phần chiếu mà thước vòng phút BT22 vá để lấy từng tin", () => {
+  const bt22 = readFileSync(path.join(ROOT, "scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs"), "utf8");
+  const va = [...bt22.slice(bt22.indexOf("function sql460TungTin()")).matchAll(/^ {4}\["(SELECT [^"]+)", "SELECT /gm)].map((m) => m[1]);
+  assert.equal(va.length, 3, "không đọc được ba chỗ vá của BT22");
+  const sql = readFileSync(path.join(ROOT, "pipeline/sql/460_thuoc-do-tre.sql"), "utf8");
+  assert.deepEqual(va.filter((s) => sql.split(s).length !== 2), []);
+});
+
 // ---------- AC-5 ----------
 
 /** Tên ca khai trong tệp, đọc từ mã: `ca("…"` và ma trận `ca(\`…${ten}…\``. */

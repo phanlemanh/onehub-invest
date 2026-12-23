@@ -46,6 +46,11 @@ if (args.length && soNgay == null && !cay) {
   process.exit(2);
 }
 const loi = [];
+// Lỗi không bắt ở phần 2, 3 (DB, nhật ký sync, git show) là «không đo được», không phải «đỏ».
+process.on("uncaughtException", (e) => {
+  console.error(`E9: không đo được — ${e.code ?? e.message}`);
+  process.exit(2);
+});
 
 // ---------- phần 1: lệnh mặc định ----------
 if (!cay) {
@@ -162,14 +167,14 @@ function soNen(bang, nen, { in: inRa = false } = {}) {
 }
 
 const goc = readFileSync(SQL_PATH, "utf8");
-const VE_DAI = "greatest(fa.fa, dai.luc)";
+const VE_DAI = "greatest(min(f.created_at), dai.luc)";
 if (goc.split(VE_DAI).length !== 2) {
   console.error("E9: câu đo không còn vế mốc dải để dựng chiều đỏ");
   process.exit(2);
 }
 const sqlCu = execFileSync("git", ["-C", DIR, "show", `${SHA_TRUOC_HT86}:pipeline/sql/460_thuoc-do-tre.sql`], { encoding: "utf8" });
 
-const sqlMocCu = goc.replace(VE_DAI, "fa.fa");
+const sqlMocCu = goc.replace(VE_DAI, "min(f.created_at)");
 const sqlDo = { "--cay-sql-cu": sqlCu, "--cay-moc-cu": sqlMocCu }[cay] ?? goc;
 
 const chinh = await moAnhChup();

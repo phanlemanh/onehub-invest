@@ -24,7 +24,7 @@ evals:
     criterion: AC-3
     executor: test
     cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E3
-    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, app/src/lib/offers-public.ts]
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, app/src/lib/offers-public.ts, pipeline/sql/460_thuoc-do-tre.sql, scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs]
     expected: "exit 0 khi không có DATABASE_URL; 'HT86-AC-3 VISIBLE thay hết mã giữ chỗ' ok trên tệp app thật; 'HT86-AC-3 chiều đỏ' trên bản sao tệp app thêm mã «__LA__» ném lỗi nêu đúng «__LA__», và trên bản sao mất vế thay của __DIEN_TICH__ ném lỗi nêu tên ấy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -33,7 +33,7 @@ evals:
     executor: script
     cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E4
     chay_rieng: true
-    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, .github/workflows/ci-test.yml, scripts/suite-neu-doi.mjs]
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, .github/workflows/ci-test.yml, scripts/suite-neu-doi.mjs, scripts/ci-bo-qua.json, scripts/lib/ci-can-du-lieu.mjs]
     expected: "exit 0; lệnh chạy tệp ca ở hai môi trường dựng đúng như thật, đọc từ mã chứ không gõ lại: (a) DATABASE_URL kiểu oneinvest_ci_scripts_<pid> của bước scripts lượt chấm; (b) không DATABASE_URL, CI=true, GITHUB_ACTIONS=true, Postgres trống ở cổng riêng như service của job. Mỗi nơi: số ca chạy bằng số ca khai trong tệp, skipped 0, in đủ tên; sau lượt còn 0 DB oneinvest_suite_tt1_*; cấy một ca đỏ thì vẫn còn 0 DB và mã khác 0; ở (b) mà cổng Postgres không nối được thì mã khác 0, không skip. Chiều đỏ: tệp ca ở main cũ chạy ở (b) in 0 tên ca, lệnh gọi tên «không ca nào chạy»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 

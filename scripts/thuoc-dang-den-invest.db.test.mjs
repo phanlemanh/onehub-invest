@@ -16,7 +16,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { METHOD_VERSION, RULE } from "../pipeline/lib/dien-tich-suy-ra.mjs";
+import { METHOD_VERSION, RULE, TAT_CA_RULE } from "../pipeline/lib/dien-tich-suy-ra.mjs";
 import { dungDbRieng, noiDung } from "./lib/thuoc-dang-den-db-rieng.mjs";
 import { rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
 import {
@@ -416,8 +416,10 @@ ca("HT86-AC-1 chiều đỏ: câu đo ở main cũ lệch đúng một trong sá
   assert.deepEqual(lech.filter((ten) => !SAU_LOAI.includes(ten)).sort(), ["co_dai_som", "co_dai_suy_lai"], "ngoài sáu loại chỉ lệch hai tin mang dải của ca mốc");
 });
 
-/** «Đăng → hiện» của từng tin HT86 theo câu đo, phút làm tròn 3 số. Thay câu tổng kết cuối của 460 bằng câu liệt kê tin. */
-async function phutTungTin(sql = readFileSync(SQL_PATH, "utf8")) {
+/** «Đăng → hiện» của từng tin HT86 theo câu đo, phút làm tròn 3 số. Thêm mã tin vào ba phần chiếu của 460 và thay câu tổng kết cuối bằng câu liệt kê tin. */
+async function phutTungTin(goc = readFileSync(SQL_PATH, "utf8")) {
+  const sql = ["SELECT u.nguon, u.hien_duoc, c.dang", "SELECT u.nguon, u.hien_duoc, p.dang", "SELECT m.nguon, m.hien_duoc, m.dang"]
+    .reduce((s, a) => thayMot(s, a, a.replace(/^SELECT (\w)\./, "SELECT $1.offer_id, $1.")), goc);
   const i = sql.lastIndexOf("\nSELECT nguon, to_char(ngay");
   assert.ok(i > 0, "không tìm được câu tổng kết của 460");
   const { params } = cauDo({ ngays: [D0], luot: LUOT, hangSo: HANG_SO });
@@ -442,7 +444,7 @@ const thayMot = (sql, a, b) => {
   return sql.replace(a, b);
 };
 const DOT_BIEN_MOC = [
-  ["bỏ vế dải", (s) => thayMot(s, "greatest(fa.fa, dai.luc)", "fa.fa"), ["co_dai"]],
+  ["bỏ vế dải", (s) => thayMot(s, "greatest(min(f.created_at), dai.luc)", "min(f.created_at)"), ["co_dai"]],
   ["lấy lần suy lại", (s) => thayMot(s, "f.value_low IS NOT NULL\n", "f.value_low IS NOT NULL AND f.retracted_at IS NULL\n"), ["co_dai_suy_lai"]],
   ["bỏ điều kiện thiếu m²", (s) => thayMot(thayMot(s, " AND u.hien_duoc AND u.thieu_m2", " AND u.hien_duoc"), "CASE WHEN u.thieu_m2 THEN", "CASE WHEN true THEN"), ["co_m2_con_dai"]],
 ];
@@ -451,6 +453,26 @@ for (const [ten, doi, mong] of DOT_BIEN_MOC) {
     assert.deepEqual(kiemPhut(await phutTungTin(doi(readFileSync(SQL_PATH, "utf8")))), mong);
   });
 }
+
+/** Đổi luật của dải ở tin «co_dai» lần lượt qua mọi luật bên ghi khai; trả tên luật mà câu đo không lấy làm mốc dải. */
+async function luatBiSot(sql) {
+  const sot = [];
+  const doi = (rule) => c.query("UPDATE field_assertions SET rule_id = $1 WHERE subject_key = 'S03:tt1-p-ht86-co_dai' AND field = 'living_area'", [rule]);
+  try {
+    for (const rule of TAT_CA_RULE) {
+      assert.equal((await doi(rule)).rowCount, 1);
+      if ((await phutTungTin(sql)).co_dai !== DAP_AN_HT86.co_dai) sot.push(rule);
+    }
+  } finally {
+    await doi(RULE.toa);
+  }
+  return sot;
+}
+
+ca("HT86-AC-2 mọi luật dải của bên ghi đều vào mốc; chiều đỏ: câu đo bỏ một luật thì nêu đúng luật ấy", async () => {
+  assert.deepEqual(await luatBiSot(), []);
+  for (const rule of TAT_CA_RULE) assert.deepEqual(await luatBiSot(thayMot(readFileSync(SQL_PATH, "utf8"), `'${rule}'`, "'x'")), [rule]);
+});
 
 // ---------- E5 ----------
 

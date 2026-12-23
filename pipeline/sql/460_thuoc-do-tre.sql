@@ -15,7 +15,9 @@
 --             vào mốc: lời Mạnh «TT1: bỏ nhãn đọc gộp khỏi mốc hiện S03» 2026-12-05T10:58Z.
 --             Tin S03 thiếu m² chỉ hiện nhờ dải diện tích (GC3, view offer_area_band): mốc muộn hơn giữa dữ kiện đầu tiên và dữ
 --             kiện dải ĐẦU TIÊN, kể cả dòng dải đã rút (HT86, Mạnh duyệt 23/12). Tin có m² không xét dải.
+--             Thước vòng phút BT22 (461) lấy dữ kiện đầu tiên cho mọi tin, nên hai thước khác mốc ở tin chỉ có dải.
 --   hien      giờ xong của lượt sync đầu tiên có giờ bắt đầu ≥ san_sang
+-- Phần chiếu của s06, s03, t là chữ BT22 vá để lấy từng tin (scripts/thuoc-vong-phut); đổi chữ thì ca E2 của BT22 đỏ.
 -- Tin đạt VISIBLE: có hien → vào n và phân vị; có san_sang mà chưa có lượt → cho_sync; thiếu san_sang → thieu_moc.
 -- Tin không đạt VISIBLE → chua_hien (đếm riêng, không vào phân vị).
 WITH runs AS (
@@ -58,7 +60,7 @@ dai AS (
   GROUP BY u.offer_id
 ),
 s06 AS (
-  SELECT u.offer_id, u.nguon, u.hien_duoc, c.dang, fa.san_sang
+  SELECT u.nguon, u.hien_duoc, c.dang, fa.san_sang
   FROM ung_vien u
   CROSS JOIN LATERAL (
     SELECT min(a.list_time) AS dang FROM stg_chotot_ads a
@@ -71,22 +73,22 @@ s06 AS (
   WHERE u.nguon = 'S06'
 ),
 s03 AS (
-  SELECT u.offer_id, u.nguon, u.hien_duoc, p.dang,
-    CASE WHEN u.thieu_m2 THEN greatest(fa.fa, dai.luc) ELSE fa.fa END AS san_sang
+  SELECT u.nguon, u.hien_duoc, p.dang, fa.fa AS san_sang
   FROM ung_vien u
   CROSS JOIN LATERAL (
     SELECT min(z.posted_at) AS dang FROM stg_zalo_posts z WHERE z.post_id = ANY(u.post_ids)
   ) p
+  LEFT JOIN dai ON dai.offer_id = u.offer_id
   LEFT JOIN LATERAL (
-    SELECT min(f.created_at) AS fa FROM field_assertions f
+    SELECT CASE WHEN u.thieu_m2 THEN greatest(min(f.created_at), dai.luc) ELSE min(f.created_at) END AS fa
+    FROM field_assertions f
     WHERE u.hien_duoc AND f.retracted_at IS NULL
       AND f.subject_key = ANY(ARRAY(SELECT 'S03:' || x FROM unnest(u.post_ids) x))
   ) fa ON true
-  LEFT JOIN dai ON dai.offer_id = u.offer_id
   WHERE u.nguon = 'S03'
 ),
 t AS (
-  SELECT m.offer_id, m.nguon, m.hien_duoc, m.dang, m.san_sang,
+  SELECT m.nguon, m.hien_duoc, m.dang, m.san_sang,
     (m.dang AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS ngay,
     CASE WHEN m.hien_duoc AND m.san_sang IS NOT NULL THEN
       (SELECT r.xong FROM runs r WHERE r.bat_dau >= m.san_sang ORDER BY r.bat_dau LIMIT 1)
