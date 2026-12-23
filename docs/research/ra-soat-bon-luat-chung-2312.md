@@ -7,6 +7,8 @@ Mạnh giao ngày 23/12: «Mở phiên mới để rà soát hiện trạng hi�
 - **Số đếm** lấy từ DB máy thu, chỉ đọc, từ 11:53 tới 13:10 giờ Việt Nam ngày 23/12. Số lấy từ hồ sơ khác thì ghi nguồn và ngày.
 - **Gói** là bốn tệp trong [bon-luat-chung-2312](bon-luat-chung-2312/README.md).
 - **Mạnh đã trả lời bốn câu hỏi** lúc 14:06 ngày 23/12: «Theo khuyến nghị», tức lối 1 ở cả bốn (mục 7).
+- **Cùng PR này có DA82 sổ luật theo bốn luật chung**, tức hàng 1 ở mục 6: ghi luật mới vào ROADMAP §3 mục 81, `CONTEXT.md`, ba ADR, các tài liệu
+  nền và mục đính chính của gói. Phần rà dưới đây giữ như lúc đọc: số dòng và chữ «lệch» ở tầng Quyết định là của `88b4d0cd3`, trước DA82.
 
 ## 1. Trả lời ngay
 
@@ -41,7 +43,7 @@ làm ngược ý ấy, không phải mọi tầng.
 **PR đã gộp lúc 11:56:56 giờ Việt Nam ngày 23/12, do Mạnh tự gộp. Không cần lùi.** Gói chỉ là tài liệu và tự ghi là chưa đổi luật nào của
 kho. Các câu ghi là đã chốt đều đúng chữ với ba trang quyết định bên Inventory.
 
-Cần một PR nối tiếp, vì ba lẽ:
+Cần một PR nối tiếp, vì ba lẽ. DA82 sổ luật theo bốn luật chung làm việc này, cùng PR với báo cáo:
 
 1. Gói có 4 chỗ sai và bỏ sót 16 chỗ (mục 4).
 2. Gói mới nói hai lời cũ của Mạnh bị thay (mã số doanh nghiệp, shophouse). Đếm đủ là mười (mục 3).
@@ -631,7 +633,7 @@ Chỉ là đề xuất; mã hàng do giám sát cấp. Tầng rủi ro theo `_ac
 
 | # | Tên ngắn | Làm ra cái gì | Tầng | Phụ thuộc | Hàng sẵn có đã phủ |
 |---|---|---|---|---|---|
-| 1 | sổ luật theo bốn luật chung | ROADMAP có một mục mới nói luật nào thay lời nào; `CONTEXT.md`, ba ADR, L2, L11, N1 nói cùng một điều, có thêm «Khu lớn»; gói sửa các chỗ ở mục 4 | T1; phần `pipeline/mappings.yaml` T2 | bốn câu ở mục 7 | chưa |
+| 1 | sổ luật theo bốn luật chung | ROADMAP có một mục mới nói luật nào thay lời nào; `CONTEXT.md`, ba ADR, L2, L11, N1 nói cùng một điều, có thêm «Khu lớn»; gói sửa các chỗ ở mục 4 | T1; phần `pipeline/mappings.yaml` T2 | bốn câu ở mục 7 | **DA82, cùng PR này.** Phần `pipeline/mappings.yaml` chưa làm, để các hàng 3, 4 và 9 mang theo |
 | 2 | trả ra phân khu thay cụm | API và trang dự án chỉ nói phân khu; bỏ cụm, nút nghỉ, loại hàng khỏi dòng «Phân khu»: Ocean Park 1 từ 25 còn 13 tên, Grand Park từ 23 còn 11 | T2; T3 nếu sửa view 164 | câu cụm | PB42 một phần; LC17 khu thương mại và chỗ đỗ xe có loại hình riêng một phần |
 | 3 | đất chỉ nhận nhóm Land | 4.378 tin bán đất trả `Land`, loại con trống; bảng tra và hợp đồng API nói theo | T3, vì bảng tra đổi qua migration | câu lời cũ | chưa |
 | 4 | loại nhà theo cách xây | Nhà có loại chuẩn (`Townhouse` hay `Single Family Residence`) và tên Việt Nam ở tầng dưới, gồm shophouse; `v_toa_l4` thôi loại nhà vừa tách. 35.150 tin nhà S06 đang hiện đã đủ để tách nhà phố với biệt thự | T3 | câu shophouse; DA12 | PH5 `property_subtype` theo RESO, cần viết lại câu giao |
@@ -667,8 +669,8 @@ Hai điều cần giữ đúng khi dẫn lại lời này:
 
 - **Một vế chưa tính là đã chốt:** 111 căn shophouse xây kiểu song lập, đơn lập, biệt thự. Lối 1 ở dưới xếp chúng vào nhóm biệt thự, nhưng tin hỏi ở chat
   chỉ nói gọn «căn có đất riêng là nhà phố». Hàng nào làm loại nhà thì hỏi lại vế này ở Cổng Phạm vi.
-- **Lời này chưa phủ:** sửa ROADMAP, `CONTEXT.md` hay mã (hàng ở mục 6 làm, qua cổng của từng hàng); lược đồ và dữ liệu trên cloud; chữ ký Cổng Bằng
-  chứng của DA77; việc đẩy và gộp báo cáo này.
+- **Lời này chưa phủ:** đổi mã, dữ liệu hay `pipeline/mappings.yaml` (hàng ở mục 6 làm, qua cổng của từng hàng); lược đồ và dữ liệu trên cloud; chữ ký
+  Cổng Bằng chứng của DA77; việc đẩy và gộp báo cáo này. Ghi luật vào ROADMAP thì đã nằm trong lối 1 của câu lời cũ.
 
 Phần dưới giữ nguyên các câu như lúc hỏi. Ba câu đầu đang giữ việc khác nên đứng trước.
 

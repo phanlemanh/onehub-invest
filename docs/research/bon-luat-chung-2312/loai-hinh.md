@@ -152,6 +152,8 @@ Hệ quả trên suy ra từ mã, chưa chạy thử. 3i mở ngay sau NT-D, nê
 
 - **Đất: càng để càng đắt.** Nên sửa trước DT-12, vì hàng ấy đưa đất nền thật vào. Để sau thì phải đổi cả dữ liệu của sàn lẫn khuôn trao đổi với VNRE.
 - **Shophouse: hai kho nói khác nhau.** VNRE xếp mọi shophouse vào hàng thương mại (chủ kho duyệt 18/11). Inventory xếp shophouse thấp tầng vào nhà phố (chủ kho duyệt 10/12). Cần khớp trước khi Inventory lấy loại hình từ VNRE; DT-11 chưa lấy.
+  *(VNRE đính chính 23/12, DA82: kho có hai cách chứ không xếp mọi shophouse là hàng thương mại, xem [README mục 8](README.md#8-đính-chính-của-kho-này).
+  Từ 14:06 ngày 23/12 luật hai bên đã khớp; mã VNRE đổi sau DA12 thấp tầng mỗi nhà một toà.)*
 - **Officetel, condotel: chưa vội.** Căn nào lỡ ghi là căn hộ thì sau phải hỏi lại từng căn.
 - **Tên theo sàn: lúc nào cũng được**, miễn 3i giữ đúng mục 4.
 
