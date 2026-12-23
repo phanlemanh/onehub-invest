@@ -346,7 +346,7 @@ async function dauGhi(c: PgClient): Promise<Record<string, string>> {
     WHERE schemaname = 'public' AND relname <> 'ai_calls' ORDER BY relname`);
   const d: Record<string, string> = Object.fromEntries(rows.map((r) => [r.relname, r.n]));
   for (const b of ["sale_offers", "enrichment_proposals", "review_queue", "field_assertions"]) {
-    const { rows: [h] } = await c.query(`SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) AS h FROM ${b} t`);
+    const { rows: [h] } = await c.query(`SELECT md5(coalesce(string_agg(md5(t::text), '|' ORDER BY md5(t::text)), '')) AS h FROM ${b} t`);
     d[`md5:${b}`] = h.h;
   }
   return d;

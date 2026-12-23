@@ -366,6 +366,7 @@ executors:
     dsk_khong_db_chung: "bash _acceptance/do-san-sl1-kdm/probes/khong-db-chung.sh"   # do-san-sl1-kdm AC-4 — thước KDM và test của nó không ghi ngoài giao dịch BEGIN…ROLLBACK
     finder_ranh_gioi: "cd app && node --import tsx --test tests/finder-ranh-gioi.test.tsx"   # AU9 AC-8 — Finder Hà Nội trong polygon Hà Nội, đo trong transaction rồi ROLLBACK; cần DB local
     vocab: "cd pipeline && node --test scripts/vocab.test.mjs scripts/vocab-lint.test.mjs"   # PL6 sổ từ vựng: bộ đọc, bộ sinh, kiểm lệch, lint, khoá tên trường G3 — không cần DB
+    gt6_vocab: "cd pipeline && node --test scripts/vocab.test.mjs scripts/doi-gia-reso.test.mjs"   # doi-gia-cung-can E10 (AC-10) — sổ từ vựng và tên trường DD 2.1, không cần DB
     vocab_db: "cd pipeline && node --test scripts/vocab-db.itest.mjs"   # PL6: migration 043 + --check-db trong giao dịch ROLLBACK — cần DB local :5433
     nap_lai_ba_luot_fk: "cd pipeline && node --test scripts/nap-lai-ba-luot-fk.test.mjs"   # reconcile-tin-con-anh — đối chứng 039 đọc FK từ lược đồ, tin còn ảnh, ROLLBACK
     nap_lai: "cd pipeline && node --test scripts/nap-lai.test.mjs"   # PL14: khoá tin bền, đối soát không xoá, quét DELETE — không cần DB

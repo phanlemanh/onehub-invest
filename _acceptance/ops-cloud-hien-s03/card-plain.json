@@ -1,0 +1,113 @@
+{
+ "feature_plain": "Mở trang Thu thập trên Ops cloud, anh thấy ngay kênh S03 đang chạy hay đã đứt, đứt từ mấy giờ; số cũ hay thiếu thì trang không bao giờ báo xanh hay ghi «Mọi thứ ổn».",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ hiện «Kênh đứt» màu đỏ kèm «đứt từ <giờ>», và đưa việc này lên trên mọi việc trễ trong «Cần chú ý». Thử cả lần đứt 45 phút và 34 giờ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ hiện «Kênh kết nối» màu xanh kèm giờ tín hiệu cuối khi kênh đang chạy, không nhắc lại lần đứt đã qua."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chỉ ghi «Mọi thứ ổn» khi mọi phần đều đo được và số còn mới. Thiếu phần nào thì ghi «Chưa kết luận được» và nêu tên phần đó."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ nói rõ khi trong 24 giờ qua ống S03 có cảnh báo im lặng hay lệch danh sách, và chỉ sang máy thu để xem hiện tại."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ trang Thu thập trên máy thu y như cũ, so từng ký tự."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đọc được trên màn máy tính sáng, tối và trên điện thoại, không đè chữ, không phải cuộn ngang."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG tô xanh khi tín hiệu cuối đã quá 20 phút lúc đo; trang ghi «Dò trễ» (Hỏi-2)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG tô xanh khi số đã cũ quá 45 phút; trang giữ chữ của lần đo cuối và có cảnh báo vàng ở đầu trang."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG hỏng trang hay báo xanh khi số thiếu hoặc sai kiểu; thử mười kiểu hỏng."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa trang trên máy thu, dù trang ấy vẫn xanh khi bộ dò chết và chưa ghi «đứt từ»."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa phần ghi số để hai cảnh báo tự tắt khi ống đã hồi phục; đó là việc riêng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đổi trang tổng quan Ops và đường API của trang Thu thập."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không gửi cảnh báo ra ngoài trang; việc này đã có hàng riêng."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Trạng thái kênh: đang chạy, đứt, không đọc được. Đủ, vì số thật chỉ có hai giá trị, cộng ca hỏng."
+  },
+  {
+   "i": 1,
+   "p": "Tuổi của số: không có, mới, 44 phút, quá 45 phút. Mốc 45 phút là luật đang dùng cho cả Ops cloud."
+  },
+  {
+   "i": 2,
+   "p": "Tuổi tín hiệu lúc đo: tới 20 phút, quá 20 phút, vắng hay sai kiểu. Từ 20/10 chỉ có 3 trong 5.868 khoảng quá 20 phút."
+  },
+  {
+   "i": 3,
+   "p": "Giờ đứt: lần ngắn, lần quá 24 giờ, giờ hỏng, giờ sót lại của lần cũ."
+  },
+  {
+   "i": 4,
+   "p": "Các phần góp vào «Cần chú ý»: thử thiếu từng phần, cả khi danh sách rỗng lẫn khi có việc."
+  },
+  {
+   "i": 5,
+   "p": "Hai cổng: Ops cloud đổi, trang máy thu giữ nguyên."
+  },
+  {
+   "i": 6,
+   "p": "Bỏ ngoài: trang tổng quan Ops và đường API của trang Thu thập."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp giấu hai cảnh báo của ống S03 mà vẫn cho trang ghi «Mọi thứ ổn». Đã sửa: cảnh báo hiện thành một dòng và chặn câu ấy."
+  },
+  {
+   "i": 1,
+   "p": "Bản nháp để máy tự quyết ngoại lệ «Dò trễ», trong khi người dùng nhìn thấy khác biệt. Đã đưa thành Hỏi-2; việc không làm bản bấm được thì nêu lại lý do và kèm hình minh hoạ."
+  },
+  {
+   "i": 2,
+   "p": "Chưa thử ca kênh báo chạy mà không biết tín hiệu cuối từ lúc nào. Đã thêm ba ca; trang ghi «Chưa có tín hiệu sống»."
+  },
+  {
+   "i": 3,
+   "p": "Chỉ thử lần đứt ngắn, trong khi sự cố tháng 11 dài 34 giờ. Đã chạy lại trên dữ liệu thật: giờ đứt ra đúng 08:09 ngày 13/11; thêm ca 34 giờ."
+  },
+  {
+   "i": 4,
+   "p": "Khi danh sách đã có việc, phần chưa đo được có thể bị giấu. Đã thêm bài thử cho ca này."
+  }
+ ],
+ "scope_plain": "Vòng này chỉ đổi trang Thu thập trên Ops cloud.",
+ "decisions_plain": []
+}
