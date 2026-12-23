@@ -5,7 +5,7 @@ slug: so-nha-khong-ra-ngoai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-23-so-nha-khong-ra-ngoai-design.md

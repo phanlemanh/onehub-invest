@@ -1,0 +1,44 @@
+# Lượt chấm 3 — chạy tới phán quyết, vòng cuối
+
+Khởi 03:20, xong 05:09 ngày 24/12 (giờ VN), trên commit `14c9ddc800981b02629fa0dd4720a133b9a3f355`. Phán quyết: `PENDING-JUDGMENT`.
+
+**Mọi phép chấm máy đạt:** E1–E11 và chín bộ test, không ca nào đỏ. E4, E5, E7, E10 và bộ test chạy trên M5; phần còn lại và đối chứng ở Mac mini.
+Đối chứng của E10 vượt trần 180 giây, tám lệnh kia chưa có ở mã cũ, nên lượt này không có đối chứng cũ, mới cho eval nào.
+
+**Lượt soát nêu ba mục trong hợp đồng, mức vừa, chưa sửa.** Giám sát phán không tự sửa sau vòng cuối, nên chúng chờ người quyết ở Cổng Bằng chứng.
+
+## Ba mục ấy chạm bao nhiêu tin thật
+
+Đếm sau lượt chấm, trên chính ô đường của bản chép E7 dùng (mốc 23/12 13:47 giờ VN): 218.463 tin có ô đường, 25.357 dạng ô khác nhau. Đếm bằng phép khác
+với E7: tách mọi tiếng dính ngay sau chữ số ra rồi hỏi tiếng ấy còn ở đầu ra không.
+
+| Mục | Ví dụ | Tin thật đang bị |
+|---|---|---|
+| Số dính liền tên có tiếng đầu hai chữ cái: mất tiếng đầu | «45Lê Lợi» ra «Lợi» | 0 |
+| E7 không thấy kiểu mất chữ ấy | — | 0 tin bị bỏ sót khi đếm lại bằng phép trên |
+| Số đứng trước «Tháng N» được giữ như ngày | «45 Tháng 8» ra «45 Tháng 8» | 0 tin có số lớn hơn 31 trước chữ «tháng» |
+
+- 103 tin có chữ dính sau chữ số. 89 tin giữ đủ; 14 tin mất chữ dính, và đọc từng ô thì chữ mất là phần của số nhà hay lời tả («3xx», «12AB», «48BIS»,
+  «5WC», «12.5ha»), không phải tên đường. Riêng «02Đường Hẻm Số 8» ra trống.
+- Chỉ một tin có số dính liền tiếng hai chữ cái («10an Duong Vuong P10 Q6») và nó ra đúng.
+- Số từ 1 tới 31 trước «Tháng N» ngoài mười ngày của AC-2: 62 tin API, 11 tin trang tin, tám dạng («29 Tháng 3» 55 tin, rồi «27 Tháng 4», «21 Tháng 4»,
+  «21 Tháng 3», «6 tháng 1»). Các dạng này đọc như tên đường là ngày; máy không phân được chúng với số nhà, nên không khẳng định cả 62 tin đều đúng.
+
+**Điều này nói gì và không nói gì.** Ba mục là lỗi thật của hàm. Tin đang có không gặp, nhưng tin mới về hằng ngày có thể gặp: khi ấy trang tin và API
+trả tên đường cụt mà không báo.
+
+## Số của E7 trên commit này
+
+Nhật ký lưu của E7 trong lượt chấm chỉ còn đoạn cuối. Số dưới lấy từ lượt chạy trọn trên M5 ngay trước đó, cùng commit, cùng bản chép.
+
+| | API | Trang tin |
+|---|---|---|
+| Còn lộ số nhà, số ngõ (trước → sau) | 10.590 → 13 | 3.001 → 5 |
+| Ô thành trống | 2.121 | 204 |
+| Mất phần tên mang số | 0 | 0 |
+| Số sau tên bị bỏ, cần đọc (số của tên có thể mất) | 21 | 10 |
+
+## Giao diện
+
+E9 chụp trên Mac mini thay cho M5 (giám sát phán, sổ quyết định dòng 13). Server chạy từ worktree ở cổng 3471 bằng phiên chỉ đọc, kiểm trên chính server
+trước và sau khi chụp; danh sách DB trước và sau lượt giống nhau. Bốn ảnh không có email đăng nhập, không có tên nguồn thật.
