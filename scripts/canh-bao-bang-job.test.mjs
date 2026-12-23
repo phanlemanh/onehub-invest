@@ -83,10 +83,10 @@ function hop({ chay = chayLuot, bo } = {}) {
   const m = mayPhien({ bo });
   const tep = path.join(d, "trang-thai.json");
   let n = 0;
-  const h = { m, tep, dong: [] };
+  const h = { m, tep, dong: [], chay };
   h.goiTay = async () => {
     process.env.FAKE_GH_DIR = d;
-    const r = await chay({
+    const r = await h.chay({
       goc: path.join(d, "goc"), home: path.join(d, "home"), nguon: { ...nguon, jobLogs: [] }, ghBin: gh, trangThai: tep, docAiCalls: null, entries: ENTRIES,
       bangJob: m.bang, chuaBat: m.chuaBat, thuMucLog: nk, bayGio: new Date(T0 + n++ * 5 * 60e3), goiLenh: m.goiLenh,
     });
@@ -125,7 +125,7 @@ async function chayDotBien(tep, cu, moi) {
   writeFileSync(f, s.replace(cu, moi));
   return (await import(pathToFileURL(path.join(d, "scripts/canh-bao-day.mjs")).href)).chayLuot;
 }
-const VE_PHIEN = "tt.luotDay !== null && soLuot <= tt.luotDay";
+const VE_PHIEN = "tt.luotDay !== null && (d.dangChay ? soLuot <= tt.luotDay : soLuot < tt.luotDay)";
 
 // ================================================================= AC-1 hai job mới
 test("HT82-AC-1 colima-tu-len: hỏng → đúng một issue, nhắc theo nhịp trong một ngày, xanh lại thì đóng; không còn dòng nhãn lạ", async () => {
@@ -151,16 +151,19 @@ test("HT82-AC-1 so-luot-chay ngưỡng 2: đỏ rồi xanh → 0 issue; đỏ ha
     h.m.xong("so-luot-chay", 0);
     await h.luot(3);
     const motDo = h.dem("mo", "so-luot-chay");
+    const lienDo = []; // số issue mở thêm ngay sau lượt đỏ thứ nhất, thứ hai, thứ ba
     for (let i = 0; i < 3; i++) {
       h.m.xong("so-luot-chay", 3);
       await h.luot(3);
+      lienDo.push(h.dem("mo", "so-luot-chay") - motDo);
     }
-    const baDo = h.dem("mo", "so-luot-chay") - motDo;
     h.m.xong("so-luot-chay", 0);
     await h.luot(3);
-    return [motDo, baDo, h.dem("dong", "so-luot-chay") - motDo];
+    return [motDo, lienDo, h.dem("dong", "so-luot-chay") - motDo];
   };
-  assert.deepEqual(await chuoi(), [0, 1, 1]);
+  assert.deepEqual(await chuoi(), [0, [0, 1, 1], 1]);
+  const nguong3 = await chayDotBien("xet-job.mjs", "st.lien >= j.nguong ||", 'st.lien >= (j.ten === "so-luot-chay" ? 3 : j.nguong) ||');
+  assert.deepEqual((await chuoi(nguong3))[1], [0, 0, 1], "chiều đỏ: ngưỡng 3 thì lượt đỏ thứ hai còn im");
   const nguong1 = await chayDotBien("xet-job.mjs", "st.lien >= j.nguong ||", 'st.lien >= (j.ten === "so-luot-chay" ? 1 : j.nguong) ||');
   assert.equal((await chuoi(nguong1))[0], 1, "chiều đỏ: ngưỡng 1 thì một lượt đỏ đã mở");
 });
@@ -251,7 +254,7 @@ test("HT82-AC-2 chiều đỏ: bỏ phần nhận phiên mới → các ô số 
 });
 
 test("HT82-AC-2 chiều đỏ: <= thành < → chỉ ô biên đỏ", async () => {
-  const do_ = await doAC2(await chayDotBien("xet-job.mjs", VE_PHIEN, VE_PHIEN.replace("<=", "<")));
+  const do_ = await doAC2(await chayDotBien("xet-job.mjs", VE_PHIEN, VE_PHIEN.replace("soLuot <= ", "soLuot < ")));
   assert.deepEqual(oLech(do_, MONG_AC2), ["biên: phiên trước bộ đẩy chạy đúng một lượt"]);
 });
 
@@ -308,26 +311,79 @@ test("HT82-AC-3 phiên mới: job chạy tốt → 0 issue; đang đỏ mà chư
   assert.deepEqual([h.dem("mo", "cloud-sync"), h.lien("cloud-sync")], [1, 2], "đối chứng dương");
 });
 
+// Lượt đầu của phiên mới không so được mốc thì không được đếm job rồi để lượt sau đếm lại (S4 vòng 1).
+const LUOT_DAU = {
+  "không đọc được số lượt của bộ đẩy": async (h) => {
+    h.m.o.loiBoDay = true;
+    await h.luot(2);
+    h.m.o.loiBoDay = false;
+  },
+  "nhãn bộ đẩy chưa nạp": async (h) => {
+    h.m.vang("canh-bao-day");
+    await h.goiTay();
+    h.m.nap("canh-bao-day");
+  },
+  "người gõ tay trước lượt launchd": async (h) => h.goiTay(),
+};
+/** Phiên trước `truoc` lượt tốt; phiên mới `sau` lượt, lượt cuối hỏng; lượt đầu của bộ đẩy theo LUOT_DAU, rồi sáu lượt launchd thường. */
+async function doLuotDau(chay) {
+  const ra = {};
+  for (const [dau, ca] of Object.entries(LUOT_DAU)) {
+    for (const [ten, mong] of [["cloud-sync", [0, 1]], ["colima-tu-len", [1, 1]]]) {
+      for (const [truoc, sau] of [[3, 1], [1, 1], [1, 2]]) {
+        const h = hop({ chay });
+        for (let i = 0; i < truoc; i++) h.m.xong(ten, 0);
+        await h.luot(4);
+        h.m.phienMoi();
+        for (let i = 0; i < sau; i++) h.m.xong(ten, 1);
+        await ca(h);
+        await h.luot(6);
+        ra[`${dau} · ${ten} · ${truoc} → ${sau}`] = [[h.dem("mo", ten), h.lien(ten)], mong];
+      }
+    }
+  }
+  return ra;
+}
+const lechLuotDau = (r) => Object.keys(r).filter((o) => JSON.stringify(r[o][0]) !== JSON.stringify(r[o][1]));
+
+test("HT82-AC-3 lượt đầu của phiên mới không so được mốc: 18 ô, một lượt hỏng đếm đúng một lần; chiều đỏ từng lối", async () => {
+  const r = await doLuotDau();
+  assert.equal(Object.keys(r).length, 18);
+  assert.deepEqual(lechLuotDau(r), []);
+  const mu = lechLuotDau(await doLuotDau(await chayDotBien("xet-job.mjs", "if (ds === null || moPhien) {", "if (ds === null) {")));
+  assert.ok(mu.length > 0 && mu.every((o) => !o.startsWith("người gõ tay")), `vẫn đếm job khi mù thì phải bắt: ${mu}`);
+  assert.ok(mu.includes("không đọc được số lượt của bộ đẩy · cloud-sync · 3 → 1"), "đúng ca S4 vòng 1 nêu");
+  const tay = lechLuotDau(await doLuotDau(await chayDotBien("xet-job.mjs", VE_PHIEN, "tt.luotDay !== null && d.dangChay && soLuot <= tt.luotDay")));
+  assert.ok(tay.includes("người gõ tay trước lượt launchd · cloud-sync · 3 → 1") && tay.every((o) => o.startsWith("người gõ tay")), `gõ tay không nhận phiên mới thì phải bắt: ${tay}`);
+});
+
+// HT82_MA_CU: đường tới canh-bao-day.mjs của mã trước hàng này (rang/bang-va-ca-vh5.mjs đặt) — khi ấy chính mã cũ ghi tệp trạng thái.
 test("HT82-AC-3 trạng thái của mã cũ: ngay lượt sau có mốc; đọc lỗi thì một WARN mỗi lượt, mốc cũ giữ nguyên", async () => {
-  const h = await dangDo();
-  const moc = h.job().luotDay;
-  assert.equal(moc, 2, "hai lượt launchd");
-  h.suaTrangThai((j) => delete j.luotDay);
+  const maCu = process.env.HT82_MA_CU;
+  const h = await dangDo(maCu ? (await import(pathToFileURL(maCu).href)).chayLuot : undefined);
+  if (maCu) {
+    assert.equal("luotDay" in h.job(), false, "mã cũ không ghi mốc");
+    h.chay = chayLuot;
+  } else {
+    assert.equal(h.job().luotDay, 2, "hai lượt launchd");
+    h.suaTrangThai((j) => delete j.luotDay);
+  }
   await h.luot();
+  assert.deepEqual([h.dem("mo", "cloud-sync"), h.lien("cloud-sync")], [0, 1], "lượt đầu sau khi nâng không đếm lại");
   assert.equal(h.job().luotDay, 3);
   await h.goiTay();
   assert.equal(h.job().luotDay, 3, "gõ tay không ghi mốc");
   h.m.o.loiBoDay = true;
   await h.luot(2);
   assert.equal(h.job().luotDay, 3);
-  assert.equal(h.dong.filter((l) => l === "WARN canh-bao: không đọc được số lượt của bộ đẩy — lượt này không nhận ra phiên launchd mới").length, 2);
+  assert.equal(h.dong.filter((l) => l === "WARN canh-bao: không đọc được số lượt của bộ đẩy — bỏ qua mọi job lượt này, lượt sau xét lại").length, 2);
 });
 
-test("HT82-AC-3 chiều đỏ: bỏ điều kiện đang chạy → ca gõ tay đếm lại; thiếu mốc mà coi như phiên mới → ca chưa có mốc đếm lại", async () => {
-  const boDangChay = await doGiu(await chayDotBien("xet-job.mjs", "if (d?.dangChay) {", "if (d) {"));
+test("HT82-AC-3 chiều đỏ: gõ tay mà so như lượt launchd → ca gõ tay đếm lại; thiếu mốc mà coi như phiên mới → ca chưa có mốc đếm lại", async () => {
+  const boDangChay = await doGiu(await chayDotBien("xet-job.mjs", "d.dangChay ? soLuot <= tt.luotDay : soLuot < tt.luotDay", "soLuot <= tt.luotDay"));
   assert.deepEqual(oLech(boDangChay, MONG_GIU), ["gõ tay bộ đẩy"]);
   assert.equal(boDangChay["gõ tay bộ đẩy"][0], 1, "mở nhầm một issue");
-  const thieuMoc = await doGiu(await chayDotBien("xet-job.mjs", VE_PHIEN, "tt.luotDay === null || soLuot <= tt.luotDay"));
+  const thieuMoc = await doGiu(await chayDotBien("xet-job.mjs", VE_PHIEN, "tt.luotDay === null || soLuot < tt.luotDay"));
   assert.ok(oLech(thieuMoc, MONG_GIU).includes("trạng thái chưa có mốc"));
 });
 

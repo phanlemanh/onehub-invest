@@ -33,6 +33,7 @@ launchd đếm lại số lượt của mọi job từ 0 khi phiên người dù
 - Đầu `xetJob`, đọc `launchctl print` của `com.oneinvest.canh-bao-day` qua lời gọi `inJob` có sẵn. Không thêm lệnh nào, `goi-lenh.mjs` không đổi.
 - Trạng thái job thêm một mốc `luotDay`: số lượt của bộ đẩy ở lượt launchd gần nhất.
 - Job bộ đẩy đang `running` và số lượt không lớn hơn `luotDay` thì là phiên mới: đặt số lượt đã biết của mọi job về 0, một lần. Chuỗi đỏ, giờ đỏ đầu, vạch nhật ký giữ nguyên.
+- Sửa sau vòng chấm 1 (23/12): không đọc được số lượt của bộ đẩy, hoặc nhãn của nó vắng, thì lượt ấy không đếm job nào. Người gõ tay thì số đã xong nhỏ hơn `luotDay` cũng là phiên mới. Nếu không, lượt đầu đếm một lần và lượt sau đếm lại.
 - Người gõ tay bộ đẩy thì launchd ghi `not running`: không so, không ghi mốc, chạy y như VH5. Trạng thái do mã cũ viết (chưa có mốc) và lệnh đọc lỗi cũng vậy.
 - Cách đọc đoạn nhật ký của lượt đầu trong phiên mới giữ như ca «số lượt tụt» của VH5: không biết có bao nhiêu lượt trong đoạn.
 

@@ -190,7 +190,14 @@ async function phan5() {
   writeFileSync(path.join(d, "cu.tar"), execFileSync("git", ["archive", GOC, "scripts/lib/canh-bao", "scripts/canh-bao-day.mjs", "scripts/canh-bao-day/goi-lenh.mjs"], { cwd: ROOT, maxBuffer: 1 << 28 }));
   execFileSync("tar", ["-xf", path.join(d, "cu.tar"), "-C", d]);
   xet(!readFileSync(path.join(d, XET), "utf8").includes("luotDay"), "(5) cây mang mã trước hàng này");
-  const [cu, moi, doi] = await Promise.all([chay(d, T_MOI, "^HT82-AC-3 bốn ca"), chay(ROOT, T_MOI, "^HT82-AC-3 bốn ca"), chay(d, T_MOI, "^HT82-AC-2 phiên mới")]);
+  const NANG = "^HT82-AC-3 trạng thái của mã cũ";
+  const [cu, moi, doi, nang] = await Promise.all([
+    chay(d, T_MOI, "^HT82-AC-3 bốn ca"),
+    chay(ROOT, T_MOI, "^HT82-AC-3 bốn ca"),
+    chay(d, T_MOI, "^HT82-AC-2 phiên mới"),
+    chay(ROOT, T_MOI, NANG, { HT82_MA_CU: path.join(d, "scripts/canh-bao-day.mjs") }),
+  ]);
+  xet(nang.xanh.length === 1 && nang.do.length === 0, "(5) tệp trạng thái do chính mã trước hàng này ghi, mã này đọc tiếp: không đếm lại, có mốc ngay lượt sau");
   xet(cu.xanh.length === 1 && moi.xanh.length === 1, "(5) bốn ca không phải phiên mới: mã trước và mã này cùng cho đúng số việc và số đỏ liền đã khai");
   xet(doi.do.length === 1, "(5) đối chứng: ca phiên mới đỏ trên mã trước hàng này");
 }

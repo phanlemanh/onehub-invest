@@ -49,18 +49,16 @@ export function docThuoc(t) {
  * launchd đếm lại số lượt của mọi job từ 0 khi phiên người dùng dựng lại (máy khởi động lại, đăng xuất rồi đăng nhập). Job chạy một
  * lượt mỗi phiên thì số lượt trước và sau đều là 1 nên `ketCuc` không thấy gì mới. Trong một phiên, số lượt của chính bộ đẩy tăng ở
  * mỗi lượt; không tăng nghĩa là phiên mới → số lượt đã biết của mọi job về 0. Chuỗi đỏ và vạch nhật ký giữ nguyên.
- * Người gõ tay thì launchd không ghi «running»: không so, không ghi mốc.
+ * Người gõ tay thì launchd không ghi «running», số lượt là số đã xong: bằng mốc là cùng phiên, dưới mốc là phiên mới. Phải nhận ra ngay
+ * ở lượt ấy, vì nó cũng đếm job: để lượt launchd sau mới nhận ra thì cùng một lượt job bị đếm hai lần. Cùng phiên thì không ghi mốc.
  * @returns {boolean} true khi lượt này là lượt đầu nhận ra phiên mới.
  */
 function nhanPhienMoi(tt, d) {
-  if (d?.dangChay) {
-    const soLuot = d.xong + 1; // docLaunchctl đã trừ lượt đang chạy
-    const phienMoi = tt.luotDay !== null && soLuot <= tt.luotDay;
-    tt.luotDay = soLuot;
-    if (phienMoi) for (const [ten, st] of Object.entries(tt.job)) tt.job[ten] = { ...st, xong: 0 };
-    return phienMoi;
-  }
-  return false;
+  const soLuot = d.dangChay ? d.xong + 1 : d.xong; // docLaunchctl đã trừ lượt đang chạy
+  const phienMoi = tt.luotDay !== null && (d.dangChay ? soLuot <= tt.luotDay : soLuot < tt.luotDay);
+  if (d.dangChay || phienMoi) tt.luotDay = soLuot;
+  if (phienMoi) for (const [ten, st] of Object.entries(tt.job)) tt.job[ten] = { ...st, xong: 0 };
+  return phienMoi;
 }
 
 /**
@@ -85,8 +83,19 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   const ds = goiLenh.lietKe();
   const doc = new Map(); // ten → kết quả đọc launchctl (null = không đo được)
   let phienMoi = false;
-  if (ds === null) {
-    warn.push("WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này");
+  // Không biết còn phiên cũ hay đã phiên mới thì chưa đếm job nào: số lượt launchd vẫn còn đó, lượt sau đọc được sẽ tính đủ và đúng một lần.
+  let moPhien = false;
+  if (ds !== null) {
+    const d = ds.includes(NHAN_BO_DAY) ? docLaunchctl(goiLenh.inJob(NHAN_BO_DAY)) : null;
+    if (d) phienMoi = nhanPhienMoi(tt, d);
+    else moPhien = ds.includes(NHAN_BO_DAY) || tt.luotDay !== null;
+  }
+  if (ds === null || moPhien) {
+    warn.push(
+      ds === null
+        ? "WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này"
+        : "WARN canh-bao: không đọc được số lượt của bộ đẩy — bỏ qua mọi job lượt này, lượt sau xét lại",
+    );
     for (const j of bang) {
       khongXet.add(khoaJob(j.ten));
       tomTat.push({ ten: j.ten, chu: "không đo được" });
@@ -94,11 +103,6 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   } else {
     const theoBam = new Map(ds.map((n) => [bamNhan(n), n]));
     const biet = new Set([...bang, ...chuaBat].map((j) => j.bamNhan));
-    if (ds.includes(NHAN_BO_DAY)) {
-      const d = docLaunchctl(goiLenh.inJob(NHAN_BO_DAY));
-      if (!d) warn.push("WARN canh-bao: không đọc được số lượt của bộ đẩy — lượt này không nhận ra phiên launchd mới");
-      phienMoi = nhanPhienMoi(tt, d);
-    }
     for (const n of ds) if (!biet.has(bamNhan(n))) warn.push(`WARN canh-bao: nhãn launchd «${n}» không ở bảng bật hay chưa bật — chưa theo dõi`);
     for (const j of bang) {
       const nhan = theoBam.get(j.bamNhan);

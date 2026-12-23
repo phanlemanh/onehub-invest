@@ -1558,7 +1558,10 @@ test("VH5-AC-8 runbook có mục Job hỏng với đủ mọi tên; chiều đ�
   const rb = readFileSync(path.join(ROOT, RUNBOOK_JOB.split(" ")[0]), "utf8");
   const muc = rb.slice(rb.indexOf("## Job hỏng"));
   assert.ok(rb.includes("## Job hỏng"), "runbook thiếu mục «Job hỏng»");
-  for (const t of TEN_JOB) assert.ok(muc.includes(`\`${t}\``), `runbook thiếu tên ${t}`);
+  // So DÒNG BẢNG, không so chữ trong cả mục: đoạn văn cũng nhắc tên job nên mất dòng bảng vẫn thấy tên (HT82).
+  const thieuDong = (chu) => TEN_JOB.filter((t) => !chu.split("\n").some((l) => l.startsWith(`| \`${t}\` |`)));
+  assert.deepEqual(thieuDong(muc), [], "runbook thiếu dòng bảng");
+  for (const t of TEN_JOB) assert.deepEqual(thieuDong(muc.split("\n").filter((l) => !l.startsWith(`| \`${t}\` |`)).join("\n")), [t], `bỏ dòng ${t} thì phải bắt đúng nó`);
   const v = moiGoi()[0].v;
   const n = soan(v);
   const lach = `${n.than}\nJOB FAIL [cloud-sync] bước trang-thai-chao mã 1`;
