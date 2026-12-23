@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tenDuong } from "../src/lib/ten-duong.js";
+import { loiCuaO, sinhO } from "./sinh-o-dia-chi.ts";
 
 type Ham = (raw: string | null | undefined) => string | null;
 type Bang = readonly (readonly [string, string | null])[];
@@ -106,27 +107,18 @@ const MA_VA_NGOAC: Bang = [
   ["2 mặt tiền Lê Lợi", "2 mặt tiền Lê Lợi"], ["Nhà 2 lầu Lê Lợi", "Nhà 2 lầu Lê Lợi"], ["7 nối dài", "7 nối dài"], ["Quốc lộ 13 cũ", "Quốc lộ 13 cũ"], ["Số 3 Tháng 2", "Số 3 Tháng 2"],
 ];
 
-/** Dạng số nhà, số ngõ × chỗ đứng: đầu ra còn tên đường và không còn số của dạng. */
-const DANG = ["45", "45A", "45bis", "45/6", "45/6/7B", "45-47", "Số 45", "Số nhà 45", "nhà số 45", "SN 45", "K45/6", "B12/3", "Lô 45", "Lô A1-2", "Căn 45", "Căn A12", "Block B2", "Nhà 45",
-  "Hẻm 45", "Hèm 45", "Ngõ 45/6", "Ngách 45", "Kiệt 45", "Hẻm C7", "Hẻm B12/3", "ngõ số 45", "Hẻm 4m", "Hẻn 45", "Lô đất S6-1", "Căn hộ P5-0607"];
-const CHO: readonly (readonly [string, (x: string) => string, string])[] = [
-  ["đầu", (x) => `${x} Lê Lợi`, "Lê Lợi"], ["đầu, có đường", (x) => `${x} đường Lê Lợi`, "Lê Lợi"], ["đoạn riêng trước", (x) => `${x}, Lê Lợi, Phường 9`, "Lê Lợi"],
-  ["cuối", (x) => `Lê Lợi ${x}`, "Lê Lợi"], ["cuối đoạn", (x) => `Lê Lợi ${x}, Phường 9`, "Lê Lợi"], ["đoạn riêng sau", (x) => `Lê Lợi, ${x}, Phường 9`, "Lê Lợi"], ["ngoặc", (x) => `Lê Lợi (${x})`, "Lê Lợi"],
-  ...["Phường 9", "Tổ 9", "Ấp 9", "Khu phố 9", "Thôn Đoài"].flatMap((d) => [[`sau ${d}`, (x: string) => `${d} ${x} Lê Lợi`, "Lê Lợi"], [`sau ${d},`, (x: string) => `${d}, ${x} Lê Lợi`, "Lê Lợi"]] as const),
-  ["sau tên có số", (x) => `Đường số 9 ${x}`, "Đường số 9"], ["trước tên có số", (x) => `${x} Đường số 9`, "Đường số 9"], ["trước mặt tiền", (x) => `${x} mặt tiền Lê Lợi`, "Lê Lợi"]];
-/** Số trần ở cuối tên đường: giữ theo phạm vi đã duyệt (cùng dạng với «An Thượng 2»). */
-const GIU = new Set(["45", "45A", "45bis", "45-47"].flatMap((x) => [`cuối|${x}`, `cuối đoạn|${x}`, `sau tên có số|${x}`]));
-function soatMaTran(f: Ham): number {
+/** Chạy hàm trên mọi ô của bộ sinh; trả số ô. */
+function soatSinh(f: Ham): number {
   let o = 0;
-  const sai: string[] = [];
-  for (const x of DANG) for (const [cho, dat, ten] of CHO) {
-    if (GIU.has(`${cho}|${x}`)) continue;
+  const sai = new Map<string, number>(), vd: string[] = [];
+  for (const x of sinhO()) {
     o++;
-    const ra = f(dat(x));
-    if (!ra?.includes(ten)) sai.push(`PB43 mất tên đường: ${dat(x)} (được ${ra})`);
-    else if (/[1-8]/.test(ra)) sai.push(`PB43 còn số: ${dat(x)} (được ${ra})`);
+    const loi = loiCuaO(x, f(x.vao));
+    if (!loi) continue;
+    sai.set(loi, (sai.get(loi) ?? 0) + 1);
+    if (vd.length < 10) vd.push(`PB43 ${loi}: ${x.vao} (được ${f(x.vao)})`);
   }
-  assert.equal(sai.length, 0, sai.join("\n"));
+  assert.equal(sai.size, 0, `${[...sai].map(([k, n]) => `${n} ô ${k}`).join(", ")}\n${vd.join("\n")}`);
   return o;
 }
 
@@ -189,11 +181,13 @@ test("PB43-AC-1, AC-3 số đứng sau phường, tổ, ấp; mã hẻm có ch�
   do_(() => soatBang((r) => (/^(?:tổ|ấp|khu phố|kp|phường|xã|thôn)/iu.test(r ?? "") ? r! : tenDuong(r)), DON_VI_BANG, "PB43 còn số nhà"), "PB43 còn số nhà: Tổ 5 số nhà 45 đường Lê Lợi");
 });
 
-test("PB43-AC-1, AC-3 ma trận dạng số × chỗ đứng", () => {
-  assert.equal(soatMaTran(tenDuong), DANG.length * CHO.length - GIU.size);
-  assert.equal(GIU.size, 12);
-  // Bản chỉ xét «lô» ở đầu chuỗi.
-  do_(() => soatMaTran((r) => (/\S lô 45/iu.test(r ?? "") ? r! : tenDuong(r))), "PB43 còn số: Lê Lợi Lô 45");
+test("PB43-AC-1, AC-2, AC-3 bộ sinh: tên đường × cách ghi số × chỗ đứng × kiểu gõ", () => {
+  assert.ok(soatSinh(tenDuong) >= 90_000);
+  // Bốn bản hỏng, mỗi bản một vế: để lọt «lô», xoá chữ cụm, cắt số của tên, trả trống.
+  do_(() => soatSinh((r) => (/\S lô 871/iu.test(r ?? "") ? r! : tenDuong(r))), "ô còn số");
+  do_(() => soatSinh((r) => tenDuong(r)?.replace(/(?:hẻm|ngõ|ngách) /giu, "") ?? null), "chữ cụm không đứng trước tên");
+  do_(() => soatSinh((r) => tenDuong(r)?.replace(/Đường số 9/giu, "Đường") ?? null), "ô mất tên đường");
+  do_(() => soatSinh((r) => (/Huyện Trân/iu.test(r ?? "") ? null : tenDuong(r))), "ô mất tên đường");
 });
 
 /** Các dạng người soát độc lập tìm ra trên ô thật 24/12 (số đã đổi). */
@@ -205,7 +199,12 @@ const SOAT_DOC_LAP: readonly (readonly [string, string | null])[] = [
   ["Hẻn 958 An Dương Vương", "Hẻm An Dương Vương"], ["Nghách 149 ngõ 285 Đội Cấn", "Ngõ Đội Cấn"], ["Hẻm nhánh 141 Tám Danh", "Hẻm nhánh Tám Danh"],
   ["nhà bán hẻm 59 Bùi Tư Toàn", "nhà bán hẻm Bùi Tư Toàn"], ["B10 Ngõ 109 Trường Chinh", "Ngõ Trường Chinh"], ["D2 hẻm 45", "Hẻm D2"],
   ["720 a Điện Biên Phủ", "Điện Biên Phủ"], ["18 B", null], ["45 bis Lê Lợi", "Lê Lợi"], ["45+47 Lê Lợi", "Lê Lợi"], ["45 và 47 Lê Lợi", "Lê Lợi"],
-  ["Tổ 5, hẻm 45, Lê Lợi", "Tổ 5, Hẻm Lê Lợi"], ["\uFF14\uFF15 Lê Lợi", "Lê Lợi"], ["\u200B45 Lê Lợi", "Lê Lợi"], ["45\u20446 Lê Lợi", "Lê Lợi"], ["Đường N7/12", "Đường N7"],
+  ["Tổ 5, hẻm 45, Lê Lợi", "Tổ 5, Hẻm Lê Lợi"],
+  // Lượt chấm 2 nêu.
+  ["Lê Lợi số 45 Phường 5", "Lê Lợi Phường 5"], ["Lê Lợi số 45 (gần chợ)", "Lê Lợi (gần chợ)"], ["Đường 30/4 45", "Đường 30/4"], ["Đường 3/2 45, Quận 10", "Đường 3/2, Quận 10"], ["Đường số 7 số 45 Phường 5", "Đường số 7 Phường 5"],
+  ["Số 45 Huyện Trân Công Chúa, Phường 8, Vũng Tàu", "Huyện Trân Công Chúa, Phường 8, Vũng Tàu"], ["Hẻm 3 Tháng 2, Quận 10", "Hẻm 3 Tháng 2, Quận 10"], ["Ngõ 19 Tháng 5", "Ngõ 19 Tháng 5"], ["45 Thang Long", "Thang Long"],
+  ["Số nhà A45 Lê Lợi", "Lê Lợi"], ["SN B12, Lê Lợi", "Lê Lợi"], ["Số TA15, Đường Lê Văn Khương", "Đường Lê Văn Khương"],
+  ["số 19 ngách 43 ngõ 140 Trần Phú", "Ngõ Trần Phú"], ["Ngõ 45 Xã Đàn 2", "Ngõ Xã Đàn 2"], ["Đường số 35CL", "Đường số 35CL"], ["Đường số M1", "Đường số M1"], ["\uFF14\uFF15 Lê Lợi", "Lê Lợi"], ["\u200B45 Lê Lợi", "Lê Lợi"], ["45\u20446 Lê Lợi", "Lê Lợi"], ["Đường N7/12", "Đường N7"],
 ];
 test("PB43 dạng do soát độc lập tìm ra", () => {
   for (const [v, mong] of SOAT_DOC_LAP) assert.equal(tenDuong(v), mong, `PB43 soát độc lập: ${v}`);
