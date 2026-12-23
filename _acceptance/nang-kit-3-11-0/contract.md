@@ -25,7 +25,7 @@ kho; cài gói trên hai máy làm trong khoảng ngừng theo `docs/plan/nang-k
 - AC-3: Given cùng một cây kho, When chạy lưới trước-gộp bản 3.10.0 và bản của nhánh với cùng `--base`, Then hai bản cùng mã thoát và in cùng tập dòng; bản chép thiếu `lib/khoa-mac-dinh.cjs` thì lưới nói ra tệp thiếu.
 - AC-4: Given diff của nhánh so với `main`, When liệt kê tệp đổi, Then không tệp nào là `_acceptance/config.yaml`, workflow CI hay hồ sơ khác.
 - AC-5: Given máy có gói 3.10.0 và 3.11.0, When quét `scripts/`, `.claude/` và chạy các test đọc gói kit, Then không đường gói nào còn trỏ 3.10.0; `don-hex-tho`, `design-floor-vung`, `reuse-plan` đạt và không ca nào bị bỏ; `gen-registry` có cùng tập ca đỏ với hai bản gói; `check-lo-trinh.sh static` không đỏ dòng nào ngoài hai dòng răng phủ vốn đỏ sẵn.
-- AC-6: Given một cấu hình Claude Code tạm đang ở 3.10.0, When chạy `may/kit-may.py` để nâng rồi lùi, Then nâng dừng khi chưa sao lưu, hỏng giữa chừng thì chạy lại nâng nốt, kho khác không bị nâng; lùi đưa bộ dò và sổ cài về 3.10.0, bộ đệm không còn 3.11.0, kể cả khi lùi sau một lượt đứt giữa chừng.
+- AC-6: Given một cấu hình Claude Code tạm đang ở 3.10.0, When chạy `may/kit-may.py` để nâng rồi lùi, Then nâng dừng khi chưa sao lưu, hỏng giữa chừng thì chạy lại nâng nốt, kho khác không bị nâng; lùi đưa bộ dò và sổ cài về 3.10.0 và dời 3.11.0 khỏi bộ đệm, kể cả khi lùi sau một lượt đứt giữa chừng; sau đó một phiên mở ở worktree còn ghim v3.11.0 đưa 3.11.0 về lại thì lệnh kiểm đỏ và nêu tên gói, chạy lại lệnh lùi là sạch.
 - AC-7: Given `docs/plan/nang-kit-3-11-0.md`, When giám sát đọc để làm khoảng ngừng, Then có đủ, đúng thứ tự và có câu «đạt khi»: điều kiện trước, ngừng cấp và xác nhận khe trống, sao lưu, gộp, nâng từng máy, lõi của đợt, lượt thử trước khi mở lại, và cách lùi cho riêng từng máy.
 
 ## Coverage
@@ -73,5 +73,5 @@ kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên 
   - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
   - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
   - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.
-- Known limits — thêm sau lượt chấm lại 2026-12-23, chờ Mạnh nhận khi ký lại:
-  - AC-6: sau khi lùi, bộ đệm còn một thư mục giữ chỗ tên `3.11.0`, không có gói. Xoá nó, hay Claude Code tự dọn nó sau một thời gian, thì phiên mở ở worktree ghim v3.11.0 lại chép được 3.11.0 về; chạy lại `lui` là có lại.
+- Known limits — thêm khi Mạnh đồng ý sửa AC-6 và chấm thêm một vòng, 2026-12-23, chờ Mạnh nhận khi ký lại:
+  - AC-6: lệnh lùi không tự giữ được máy ở 3.10.0 khi còn worktree ghim v3.11.0, mà `main` đang ghim v3.11.0. Lùi hẳn cần một PR đổi ghim (Mạnh ký) rồi mọi worktree lấy `main`, theo phần B mục lùi của `docs/plan/nang-kit-3-11-0.md`; trước lúc ấy mọi lệnh kit gọi bằng đường `/3.10.0/` viết đủ.

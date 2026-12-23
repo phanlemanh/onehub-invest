@@ -6,8 +6,8 @@ Chợ trên máy theo thẻ mà worktree của phiên mở gần nhất ghim, ha
 `nang` đọc số bản của chợ, còn ở 3.10.0 thì đưa lên thẻ v3.11.0, bản khác nữa thì dừng khi chưa cài gói nào.
 `lui` dời mọi bản cao hơn 3.10.0 khỏi bộ đệm (không xoá), vì bộ dò của kit lấy bản cao nhất nằm trong bộ đệm; kho khác trên
 máy cũng mất các bản ấy, nên mọi bản ghi cao hơn 3.10.0 về như lúc sao lưu, hoặc về 3.10.0 nếu lúc ấy đã cao hơn hay chưa có;
-lệnh in tên từng kho bị kéo theo. Chỗ của 3.11.0 trong bộ đệm được giữ bằng một thư mục rỗng: phiên mở ở worktree ghim v3.11.0 thấy
-đã có thư mục nên không chép 3.11.0 về, còn bộ dò của kit bỏ qua vì thiếu tệp. `nang` tự thay thư mục ấy bằng gói thật.
+lệnh in tên từng kho bị kéo theo. Còn worktree ghim v3.11.0 thì phiên mở ở đó lại đưa 3.11.0 về: `kiem 3.10.0` nêu ra, chạy lại `lui` là
+sạch. Lùi hẳn phải đổi ghim của kho trước, theo mục «Lùi về 3.10.0» của docs/plan/nang-kit-3-11-0.md.
 Trên M5: ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; python3 - <lệnh>' < kit-may.py"""
 import hashlib, json, os, shutil, subprocess, sys, time
 CU, MOI = '3.10.0', '3.11.0'
@@ -17,7 +17,6 @@ KHO = os.environ.get('HT79_KHO') or os.path.expanduser('~/dev/onehub-invest')
 DEM, SO, LUU = f'{C}/plugins/cache/delivery-loop', f'{C}/plugins/installed_plugins.json', f'{C}/sao-luu-ht79'
 TAM = f'.tam-{os.getpid()}'
 CHO = f'{C}/plugins/marketplaces/delivery-loop'
-GIU = 'HT79-GIU-CHO.txt'
 
 def dung(m): print('DỪNG:', m); sys.exit(1)
 def doc(p): return json.load(open(p, encoding='utf8'))
@@ -35,7 +34,7 @@ def ten_moi(goc):  # tên chưa ai dùng, kể cả khi hai lượt rơi cùng m
 def ban_cho():  # số bản chợ đang giữ cho năm gói
     p = [f'{CHO}/plugins/{g}/.claude-plugin/plugin.json' for g in GOI]
     return sorted({doc(x)['version'] if os.path.isfile(x) else 'thiếu' for x in p})
-def ban_goi(goc):  # số bản ghi trong gói; thư mục giữ chỗ hay cây hỏng thì None
+def ban_goi(goc):  # số bản ghi trong gói; thư mục rỗng hay cây hỏng thì None
     p = f'{goc}/.claude-plugin/plugin.json'
     return doc(p)['version'] if os.path.isfile(p) else None
 def ban_ghi(d):  # (gói, bản ghi) của năm gói
@@ -54,10 +53,10 @@ def bam(goc):  # {đường: sha256} của một cây; cây vắng thì rỗng
 def dat(nguon, dich, ten):  # đặt bản chép của `nguon` vào `dich`; cây đang ở đó được dời sang thư mục sao lưu, không xoá
     if os.path.lexists(dich): os.rename(dich, ten_moi(f'{LUU}/hong-{ten}'))
     os.makedirs(os.path.dirname(dich), exist_ok=True); shutil.copytree(nguon, dich + TAM, ignore=shutil.ignore_patterns(*BO)); os.rename(dich + TAM, dich)
-def bo_do(goi):  # bản mà bộ dò của chính kit chọn
+def bo_do(goi):  # bản mà bộ dò của chính kit chọn; không kèm --require, vì kit có chỗ gọi như vậy và khi ấy thư mục rỗng cũng được chọn
     fl = next((f'{DEM}/feature-loop/{v}/scripts/resolve-plugin.mjs' for v in (CU, MOI) if os.path.isdir(f'{DEM}/feature-loop/{v}')), None)
     if not fl: return 'không có feature-loop'
-    r = subprocess.run(['node', fl, '--plugin', goi, '--require', '.claude-plugin/plugin.json', '--cache-root', f'{C}/plugins/cache'], capture_output=True, text=True)
+    r = subprocess.run(['node', fl, '--plugin', goi, '--cache-root', f'{C}/plugins/cache'], capture_output=True, text=True)
     return os.path.basename(r.stdout.strip()) if r.returncode == 0 else 'hỏng: ' + r.stderr.strip()[:80]
 
 def xem():
@@ -66,7 +65,7 @@ def xem():
         dem = {}
         for x, e in ban_ghi(d):
             if x == g: dem[e['version']] = dem.get(e['version'], 0) + 1
-        co = sorted(v + ('' if ban_goi(f'{DEM}/{g}/{v}') else ' (giữ chỗ)') for v in os.listdir(f'{DEM}/{g}') if not v.startswith('.')) if os.path.isdir(f'{DEM}/{g}') else []
+        co = sorted(v + ('' if ban_goi(f'{DEM}/{g}/{v}') else ' (không có gói)') for v in os.listdir(f'{DEM}/{g}') if not v.startswith('.')) if os.path.isdir(f'{DEM}/{g}') else []
         print(f'{g}: bộ đệm {" ".join(co)} · bộ dò chọn {bo_do(g)} · bản ghi {dem}')
 
 def sao_luu():
@@ -127,17 +126,6 @@ def cho_ve(ban):  # chợ còn ở bản kia thì mọi phiên Claude đang mở
         if r.returncode: dung(f'chưa đưa được chợ về {ban}, xem mạng rồi chạy lại lệnh này: ' + r.stderr.strip()[:200])
     if ban_cho() != [ban]: dung(f'chợ đang ở {", ".join(ban_cho())}, không phải {ban} — chạy lại lệnh này')
 
-def giu_cho(g):  # dời gói 3.11.0 đi và để lại thư mục rỗng cùng tên; phiên khác chen vào chép lại thì dời tiếp
-    d = f'{DEM}/{g}/{MOI}'
-    for _ in range(5):
-        if os.path.lexists(d):
-            if ban_goi(d) is None and os.path.isfile(f'{d}/{GIU}'): return
-            os.rename(d, ten_moi(f'{LUU}/bo-{g}-{MOI}'))
-        try: os.mkdir(d)
-        except FileExistsError: continue
-        with open(f'{d}/{GIU}', 'w', encoding='utf8') as f: f.write('Đã lùi về 3.10.0. Thư mục này chặn Claude Code chép 3.11.0 về lại; đừng xoá. Lệnh nang tự thay nó.\n')
-    dung(f'phiên khác chép {g} {MOI} về bộ đệm liên tục — chạy lại lệnh này để làm nốt')
-
 def lui():
     if not os.path.isdir(LUU): dung('không có bản sao lưu')
     b, sua = doc(f'{LUU}/bam.json'), [g for g in GOI if bam(f'{DEM}/{g}/{CU}') != doc(f'{LUU}/bam.json')[g]]
@@ -162,8 +150,7 @@ def lui():
     else: dung('sổ cài bị phiên khác ghi liên tục, sổ chưa lùi — chạy lại lệnh này để làm nốt')
     for g in GOI:
         for v in os.listdir(f'{DEM}/{g}'):
-            if cao_hon(v) and v != MOI: os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/bo-{g}-{v}'))
-        giu_cho(g)
+            if cao_hon(v): os.rename(f'{DEM}/{g}/{v}', ten_moi(f'{LUU}/bo-{g}-{v}'))
     kiem(CU)
 
 def luc_sao_luu(): return {(g, e['scope'], e.get('projectPath')): e for g, e in ban_ghi(doc(f'{LUU}/installed_plugins.json'))} if os.path.isdir(LUU) else {}
