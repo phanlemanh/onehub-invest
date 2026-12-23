@@ -139,7 +139,7 @@ Cả bốn luật đều lấy mốc nghiệm thu, nên luật này không phả
 
 ## 6. Thông lệ thị trường
 
-- **Việt Nam:** trang dự án lọc theo «Đã bàn giao, Đang mở bán, Sắp mở bán» (một trang danh mục dự án). Đó là trạng thái của dự án, không phải của căn. Sơ cấp, thứ cấp được hiểu là bán lần đầu hay bán lại (Batdongsan).
+- **Việt Nam:** trang dự án lọc theo «Đã bàn giao, Đang mở bán, Sắp mở bán» (một trang danh mục dự án). Đó là trạng thái của dự án, không phải của căn. Sơ cấp, thứ cấp được hiểu là bán lần đầu hay bán lại (một trang rao tin).
 - **Dubai:** chưa xây hay sẵn ở là một trục, mua của chủ đầu tư hay mua lại là trục khác ([Property Finder](https://www.propertyfinder.ae/blog/off-plan-properties)).
 - **Mỹ:** nhà mới xây và năm xây tính theo giấy cho phép sử dụng ([Canopy MLS](https://support.canopymls.com/kb/article/96-how-to-list-new-construction-in-canopy-mls/)).
 

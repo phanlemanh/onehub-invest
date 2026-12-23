@@ -107,7 +107,7 @@ Bản 01/07/2025 không được chép vào đây: nó cũ hơn, và có thêm m
 | 4 | `pipeline/mappings.yaml:508`, `:1210`; `data-api/src/contract/property.ts:79`; `data-api/src/contract/listing.ts:108`; `data-api/README.md:173`; ADR-0013 dòng 117 | Mọi loại đất ghi `Unimproved Land` | Nhóm `Land`, loại con để trống. RESO chỉ dùng `Unimproved Land` cho đất thương mại chưa xây |
 | 5 | `pipeline/lib/thuoc-tinh-can-s16.mjs:7` (Mạnh duyệt Hỏi-4, 18/11), `pipeline/lib/yeu-cau.mjs:125`, `agent/src/agents/context-resolver.ts:76` xếp shophouse là mặt bằng; hai lời nhắc trong `agent/src/enrich/` xếp là nhà | Hai cách trong cùng một kho | Shophouse có đất riêng là nhà phố; shop chân toà là hàng thương mại |
 | 6 | `pipeline/mappings.yaml:507` ghi nhà riêng là `Townhouse`; `:1208` để trống vì chưa phân biệt được | Hai chỗ khác nhau, chờ Q7 | Câu 3 của luật loại hình trả lời được Q7: phân theo cách xây |
-| 7 | `developmentStatus` ở `/v1/projects` | Chữ tự do của nguồn, ở cấp dự án | Giữ làm huy hiệu của dự án được, nhưng không suy ra tình trạng của căn. Tình trạng nằm ở toà: `certificate_of_occupancy_yn` đã khai ở `pipeline/mappings.yaml` đúng là phép thử của luật |
+| 7 | `developmentStatus` ở `/v1/projects` | Chữ tự do của nguồn, ở cấp dự án | Giữ làm huy hiệu của dự án được, nhưng không suy ra tình trạng của căn. Tình trạng nằm ở toà: `certificate_of_occupancy_yn` (`pipeline/mappings.yaml:1098`) đúng là phép thử của luật, nhưng dòng ấy đang cho ghi ở cả dự án và phân khu; theo luật thì chỉ ghi ở toà |
 
 Dòng 5 đụng một quyết định cũ của Mạnh (18/11), nên khi mở hàng cần nêu lại cho Mạnh, không tự đổi.
 
