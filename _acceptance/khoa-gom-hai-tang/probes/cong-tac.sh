@@ -14,7 +14,7 @@
 # kết nối; còn sót thì DB nằm trong sổ ~/.local/share/onehub/gt5-db-thu và lượt probe kế quét xoá (dung-thu.sh).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT"
-D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs
+D=_acceptance/khoa-gom-hai-tang/probes/gt5-db.mjs; DB_CAY=_acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs  # HT89: neo khớp đúng một chỗ, không neo vào dòng import
 . _acceptance/khoa-gom-hai-tang/probes/dung-thu.sh  # dung_thu: nguồn chép theo GT5_NGUON (M5: oneinvest_may_thu)
 . _acceptance/khoa-gom-hai-tang/probes/cay-rieng.sh  # mã nhánh chạy và bị cấy đột biến trong cây riêng (S4 vòng 4: E1, E7, E9 song song)
 RA="${GT5_RA:-$(mktemp -d)}"; WT="$(mktemp -d)/main"; HAU="${GT5_HAU:-$$}"; BASE=oneinvest_gt5_ct_$HAU; BAT=oneinvest_gt5_bat_$HAU
@@ -43,22 +43,14 @@ DATABASE_URL="$(U $BASE)" node $D cong-tac bat "dong cu"; DATABASE_URL="$(U $BAS
 chay $BASE "$F2"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s3.json"; node $D so-sanh "$RA/s1.json" "$RA/s3.json" bang || RC=1
 echo "== đột biến A: đọc dòng công tắc cũ nhất"
 node $D nhan $BASE ${BASE}_a >/dev/null || { echo "ĐỎ: không nhân được bản làm việc ${BASE}_a"; exit 2; }
-python3 - "$F1" <<'PY' || { echo "ĐỎ: không cấy được đột biến A (neo lệch)"; exit 2; }
-import sys; p=sys.argv[1]; t=open(p).read(); assert "ORDER BY id DESC LIMIT 1" in t; open(p,"w").write(t.replace("ORDER BY id DESC LIMIT 1","ORDER BY id ASC LIMIT 1"))
-PY
+node $DB_CAY A "$F1" || { echo "ĐỎ: không cấy được đột biến A (neo lệch)"; exit 2; }
 chay ${BASE}_a "$F2"; cp "$B1" "$F1"; DATABASE_URL="$(U ${BASE}_a)" node $D chup "$RA/sa.json"
 if node $D so-sanh "$RA/s1.json" "$RA/sa.json" bang >"$RA/a.txt"; then cat "$RA/a.txt"; echo "ĐỎ: thước mù — đột biến đọc dòng cũ nhất không bị bắt"; RC=1
 else grep -E "ĐỎ" "$RA/a.txt" | sed 's/^ĐỎ/đạt (đột biến A bị bắt)/'; fi
 node $D xoa ${BASE}_a >/dev/null || { echo "ĐỎ: không xoá được ${BASE}_a"; exit 2; }
 echo "== đột biến B: bộ tìm mã mới chạy cả khi tắt"
 node $D nhan $BASE ${BASE}_b >/dev/null || { echo "ĐỎ: không nhân được bản làm việc ${BASE}_b"; exit 2; }
-python3 - "$F2" <<'PY' || { echo "ĐỎ: không cấy được đột biến B (neo lệch)"; exit 2; }
-import sys; p=sys.argv[1]; t=open(p).read()
-a=': repostKey(pr, chuKhoaGom ? '; i='import { congTacGom } from "./lib/gom-tin.mjs";'; assert t.count(a) == 1 and t.count(i) == 1
-t=t.replace(a, ': repostKey({ ...pr, ma: [...new Set([...(pr.ma ?? []), ...maMoiDB(gatSo(pr.post.text ?? ""))])] }, chuKhoaGom ? ')
-t=t.replace(i, i + '\nimport { maMoi as maMoiDB } from "./lib/gom-tin-ma.mjs";')
-open(p,"w").write(t)
-PY
+node $DB_CAY B "$F2" || { echo "ĐỎ: không cấy được đột biến B (neo lệch)"; exit 2; }
 chay ${BASE}_b "$F2"; cp "$B2" "$F2"; DATABASE_URL="$(U ${BASE}_b)" node $D chup "$RA/sb.json"
 if node $D so-sanh "$RA/s1.json" "$RA/sb.json" bang >"$RA/b.txt"; then cat "$RA/b.txt"; echo "ĐỎ: thước mù — đột biến bộ tìm mã khi tắt không bị bắt"; RC=1
 else grep -E "ĐỎ" "$RA/b.txt" | sed 's/^ĐỎ/đạt (đột biến B bị bắt)/'; fi
