@@ -92,6 +92,7 @@ Ngoài phạm vi, vì không phải ô đường: tầng, chữ bài, ảnh, và
 ## 6. Sau khi gộp
 
 - **Trang tin:** đổi khi bản app mới lên Vercel. Không cần áp gì lên DB.
-- **API:** `vnre.io` đang chạy bản 0.2.0 (đọc `/health` 23/12), chưa có mã này. Đối tác thấy thay đổi khi bản mới được triển khai; lần
-  triển khai ấy cần lời riêng của Mạnh. Hàng không tăng `API_VERSION`: 0.3.0 trên `main` chưa triển khai, thay đổi đi cùng nó.
+- **API:** `vnre.io` chạy bản 0.3.0 từ 21:22 ngày 23/12 (đính chính 24/12: lúc viết thiết kế là 0.2.0), chưa có mã này. Đối tác thấy
+  thay đổi khi bản kế được triển khai; lần triển khai ấy cần lời riêng của Mạnh. Hàng không tăng `API_VERSION` và không sửa nhật ký thay
+  đổi công khai: số phiên bản và dòng nhật ký cho `streetName` làm ở một PR nhỏ lúc triển khai (`_acceptance/so-nha-khong-ra-ngoai/ap.md`).
 - **Cách lùi:** hoàn lại một commit. Dữ liệu gốc không đổi.
