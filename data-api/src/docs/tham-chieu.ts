@@ -157,7 +157,7 @@ export const NHAT_KY: readonly { version: string; ngay: string; commit: string; 
   {
     version: "0.3.1",
     ngay: "2026-12-23",
-    commit: "CHO_COMMIT",
+    commit: "74173c53344db821ceebb24def62f6afe95e82f6",
     thay_doi: [
       "Toà nằm sâu trong dự án (trong một cụm của phân khu chẳng hạn) nay có <code>projectId</code> và <code>subdivisionName</code>: dự án gần toà nhất. Trước đó hai trường này là <code>null</code>.",
       "<code>complexName</code> của toà trong cụm đổi từ tên cụm sang tên phân khu chứa cụm.",
