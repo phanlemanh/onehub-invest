@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { FactsStaleAlert, FactsStamp } from "@/components/ops/facts-status"
 import { LocalOnlyAlert } from "@/components/ops/local-only-alert"
 import { AttentionList, issuesOf } from "@/components/ops/collections/attention-list"
@@ -55,6 +57,8 @@ export type CollectionsData = {
   actor?: string
   /** NK2: khối «Nguồn kho» (dòng `kho-luot-thu`); vắng → khối không dựng (ca thử cũ). */
   nguonKho?: NguonKhoKetQua
+  /** BT6b: vùng «Lượt chạy 7 ngày», chỉ ở máy thu; tự tải trong Suspense riêng nên không giữ chân phần còn lại của trang. */
+  luotChay?: ReactNode
 }
 
 /** ON6 (luật 5): số bản ghi S02 không rời server — hàng S02 truyền xuống component client (FeedsGrid, CollectionsTiles,
@@ -71,7 +75,7 @@ function anSoS02(feeds: SourceFeedHealth[]): SourceFeedHealth[] {
  */
 export function CollectionsView(props: CollectionsData) {
   if (props.cloud) return <CloudCollections {...props} cloud={props.cloud} />
-  const { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles = {}, vai = "viewer", actor = "", nguonKho } = props
+  const { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles = {}, vai = "viewer", actor = "", nguonKho, luotChay } = props
   const factsAgeMin = factsPushedAt ? Math.round((nowMs - new Date(factsPushedAt).getTime()) / 60_000) : null
   const lastPostHours = zaloHealth.lastPostAt ? Math.round((nowMs - new Date(zaloHealth.lastPostAt).getTime()) / 3_600_000) : null
   const issues = issuesOf({ feeds: feedHealth, layers: lockdown.layers, agentTurnsToday: lockdown.agentTurnsToday, zalo: zaloHealth, groups: zaloGroups, factsAgeMin, nowMs, roles })
@@ -93,6 +97,7 @@ export function CollectionsView(props: CollectionsData) {
       </div>
       {/* Máy thu: lưới đọc source_registry trực tiếp — lệnh áp trước lúc render đã có trong số, mốc là lúc render. */}
       <NguonVaLenh feeds={anSoS02(feedHealth)} vai={vai} actor={actor} factsPushedAt={new Date(nowMs).toISOString()} />
+      {luotChay}
       {nguonKho ? <NguonKho ketQua={nguonKho} /> : null}
       <LockdownGrid layers={lockdown.layers} lastWatchdogAt={lockdown.lastWatchdogAt} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
