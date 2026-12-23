@@ -93,6 +93,6 @@ Bốn ô có số lời thật, không tính ô trùng, cộng lại đúng 176.
 - Cỡ 10 tiêu chí, trong mục tiêu của kit, cho cả hai hàng.
 - Đọc `ai_spend` lên cloud: chỉ số tổng trong khối `aiCalls` có sẵn của bản tin máy thu; không DDL và không bảng mới trên cloud.
 - Từ lúc gộp tới lúc áp migration 183, mọi lời gọi model trên máy thu bị từ chối. Vì vậy chỉ gộp khi áp được trong cùng ngày, trước lượt đọc 00:00.
-- Ba mức 8, 10, 20 USD ở AC-3 theo đề xuất kèm lời duyệt trần, giám sát chốt; đổi bằng một tệp cấu hình, không phải viết lại mã.
+- Ba mức 8, 10, 20 USD ở AC-3 theo đề xuất kèm lời duyệt trần, giám sát đã chốt 23/12; đổi bằng một tệp cấu hình, không phải viết lại mã.
 - Việc áp lên DB máy thu đi theo chữ ký Cổng Bằng chứng; hồ sơ áp (lệnh, số chạy thử, sao lưu, lùi, kiểm sau) viết ở bước chấm.
 - Chưa chạy đường nền ở S1.
