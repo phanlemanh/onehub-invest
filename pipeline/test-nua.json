@@ -19,6 +19,8 @@
     "scripts/do-lech-s03-s06.test.mjs",
     "scripts/do-ngan-sach-yeu-cau.test.mjs",
     "scripts/dong-dau-dia-chi.test.mjs",
+    "scripts/so-luot-chay.test.mjs",
+    "scripts/so-luot-chay-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gc3-ui-db.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
@@ -169,6 +171,9 @@
     "import-s09-danh-ba.test.mjs",
     "scripts/dien-tich-suy-ra-db.test.mjs",
     "scripts/muc-gan.test.mjs",
-    "scripts/do-sync-ban-chieu.test.mjs"
+    "scripts/do-sync-ban-chieu.test.mjs",
+    "scripts/doi-gia-reso.test.mjs",
+    "scripts/gom-tin-doi-gia.test.mjs",
+    "scripts/lich-su-gia.test.mjs"
   ]
 }
