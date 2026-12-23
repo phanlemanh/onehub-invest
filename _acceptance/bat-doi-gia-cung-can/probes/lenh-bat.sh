@@ -12,7 +12,7 @@ o() { local n0 n1 ma th; n0=$(v $A dem-cong-tac); lenh "${@:5}" > "$X/o.log" 2>&
   if [ $ma = "$2" ] && [ $((n1 - n0)) = "$3" ] && [ "${th:--}" = "$4" ]; then echo "  ${1}: thoát ${ma}, +$((n1 - n0)) dòng, thiếu ${th:--}"
   else echo "ĐỎ: ${1}: thoát ${ma} (mong ${2}), +$((n1 - n0)) dòng (mong ${3}), thiếu ${th:--} (mong ${4})"; tail -3 "$X/o.log" | cut -c1-300; RC=1; fi; }
 for hs in bat-doi-gia-cung-can ghep-tin-vao-danh-muc ro-quang-cao-ngoai-so-tin; do f="$NAY/_acceptance/$hs/contract.md"; cp "$f" "$X/hs"
-  printf -- '---\nstatus: approved\n---\n' > "$f"; o "hồ sơ ${hs} chưa ký" 3 0 ho-so-chua-ky hai-tang bat
+  printf -- '---\nstatus: approved\n---\nKý xong thì đầu tệp ghi status: signed-off.\n' > "$f"; o "hồ sơ ${hs} chưa ký" 3 0 ho-so-chua-ky hai-tang bat
   grep -q "_acceptance/${hs} " "$X/o.log" || { echo "ĐỎ: lệnh không nêu tên hồ sơ ${hs}"; RC=1; }; cp "$X/hs" "$f"; done
 ap $A $M176; o "hai tầng đang tắt" 3 0 gt5-chua-bat doi-gia bat
 o "chỉ thử, đủ điều kiện" 0 0 - hai-tang bat --thu

@@ -30,8 +30,8 @@ ID="$(sql -c "SELECT offer_id FROM sale_offer_records WHERE source = 'S03' AND r
 sql -q -c "UPDATE sale_offer_records SET price_perm2 = 1000000001 WHERE offer_id = '$ID'"; do_ghim "đặt một tin quá 1 tỷ/m²" "^BATBIEN qua_1_ty_m2=1 \{$ID\}" kiem_do; sql -q -c "UPDATE sale_offer_records SET price_perm2 = $CUM2 WHERE offer_id = '$ID'"
 DONG="$(sql -F ' ' -c "SELECT h.id, h.resource_record_key, h.new_value FROM history_transactional h JOIN sale_offer_records r ON r.offer_id = h.resource_record_key AND r.source = 'S03' WHERE h.originating_system_history_key IS NOT NULL ORDER BY h.id DESC LIMIT 1")"; read -r HID ID MOI <<< "$DONG"
 sql -q -c "UPDATE history_transactional SET new_value = (new_value::bigint + 1)::text WHERE id = $HID"; do_ghim "sửa một dòng lịch sử giá" "^BATBIEN lich_su_lech=1 \{$ID\}" kiem_do; sql -q -c "UPDATE history_transactional SET new_value = '$MOI' WHERE id = $HID"
-v $A giu-khoa sleep 60 & GIU=$!; for _ in 1 2 3 4 5 6 7 8 9 10; do [ "$(sql -c "SELECT count(*) FROM pg_locks l JOIN pg_database d ON d.oid = l.database WHERE l.locktype = 'advisory' AND l.granted AND d.datname = current_database()")" != 0 ] && break; sleep 1; done
-do_ghim "có lượt nạp đang giữ khoá" "DANGNAP: có lượt nạp S03 đang chạy" kiem_khoa; giet_cay $GIU; wait $GIU 2>/dev/null
+DATABASE_URL="$(U $A)" node "$NAY/pipeline/transform-zalo.mjs" > "$X/giu.log" 2>&1 & GIU=$!; v $A cho-khoa 120 || { RC=1; tail -3 "$X/giu.log" | cut -c1-200; }  # lượt nạp thật giữ khoá; giết thì giao dịch tự lùi
+do_ghim "có lượt nạp đang giữ khoá" "DANGNAP: có lượt nạp S03 đang chạy" kiem_khoa; kill -KILL $GIU 2>/dev/null; wait $GIU 2>/dev/null; v $A cho-ranh 120 || RC=1
 kiem "chặng hai, sau khi trả lại các chỗ phá"
 bat $A "$NAY" doi-gia tat; t0=$SECONDS; chuoi $A "$NAY" lui-hai; echo "  lượt nạp và bước sau nạp: $((SECONDS - t0))s"; kiem "lùi chặng hai"
 bat $A "$NAY" hai-tang tat; chuoi $A "$NAY" lui-mot; kiem "lùi chặng một"

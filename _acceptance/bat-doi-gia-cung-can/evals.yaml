@@ -51,8 +51,8 @@ evals:
     cmd: cd pipeline && node --test scripts/gom-tin-doi-gia.test.mjs
     paths: ["pipeline/lib/gom-tin*.mjs", "pipeline/scripts/gom-tin-doi-gia.test.mjs"]
     expected: >
-      exit 0; mỗi ô một assert: lệch quá 2% đứng riêng, trong 2% gộp, không có diện tích đứng riêng, cụm không có giá đồng không loại tin nào. Chiều đỏ: bỏ bước loại trong bản
-      sao thì ô lệch đỏ, ghim tên ô.
+      exit 0; mỗi ô một assert: lệch quá 2% đứng riêng, trong 2% gộp, không có diện tích đứng riêng, cụm không có giá đồng không loại tin nào; lệch lên, và so với giá
+      đang rao sau một lần đổi giá. Chiều đỏ: bỏ bước loại, bỏ chiều lệch lên, so với bài đầu trong bản sao thì đỏ đúng ô, ghim tên ô.
   - id: E6
     criterion: AC-6
     executor: script
@@ -68,10 +68,10 @@ evals:
     criterion: AC-7
     executor: test
     cmd: cd pipeline && node --test scripts/cong-tac-gom-tin.test.mjs
-    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs", "pipeline/scripts/cong-tac-gom-tin.test.mjs"]
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs", "pipeline/lib/lich-su-gia.mjs", "pipeline/scripts/cong-tac-gom-tin.test.mjs"]
     expected: >
-      exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó. Lệnh thật chạy trong kho git dựng riêng (chỉ pg là giả): worktree,
-      HEAD vượt origin/main, pipeline/ sửa dở, từng hồ sơ trong ba hồ sơ chưa ký hay vắng → 3, nêu đúng điều kiện và tên hồ sơ; bỏ từng vế, rút từng hồ sơ trong bản sao thì ca ấy đỏ.
+      exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó. Lệnh thật, cả hai công tắc, chạy trong kho git dựng riêng (chỉ pg là giả): worktree,
+      HEAD vượt origin/main, pipeline/ sửa dở, từng hồ sơ trong ba hồ sơ chưa ký hay vắng → 3, nêu đúng điều kiện và tên hồ sơ; thiếu cùng lúc thì in đủ mọi điều kiện; bỏ từng vế, rút từng hồ sơ trong bản sao thì ca ấy đỏ.
   - id: E8
     criterion: AC-7
     executor: script
@@ -79,7 +79,7 @@ evals:
     cmd: bash _acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh
     long_running: 20
     layer: backend-effect
-    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "db/migrations/176_*.sql", "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh"]
+    paths: ["pipeline/cong-tac-gom-tin.mjs", "pipeline/lib/gom-tin-cong-tac.mjs", "pipeline/lib/gom-tin.mjs", "pipeline/lib/lich-su-gia.mjs", "pipeline/transform-zalo.mjs", "db/migrations/176_*.sql", "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh", "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs", "_acceptance/bat-doi-gia-cung-can/probes/khung.sh"]
     expected: >
       Trên DB thử, đếm dòng ops_audit trước và sau mỗi lần gọi: hồ sơ chưa ký → 3, +0; hai tầng tắt → 3, +0; chưa có 176 → 3, +0; đổi giá đang bật mà bật hai tầng → 3, +0;
       lượt nạp thật (transform-zalo.mjs) đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. Từng hồ sơ trong ba hồ sơ mới ký Cổng Phạm vi (approved) → 3, +0, nêu tên hồ sơ ấy. Hồ sơ đã ký là tệp

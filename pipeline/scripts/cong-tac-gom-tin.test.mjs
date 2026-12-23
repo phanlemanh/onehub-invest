@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,7 +87,7 @@ test("GT17 đủ điều kiện thì ghi đúng một dòng, mang trạng thái 
 });
 test("GT17 tắt không cần điều kiện nào", async () => {
   const c = gia({ ...DU, co176: false, gom: "tat", doiGia: "bat", dangNap: true });
-  const kq = await doiCongTac(c, { congTac: "doi-gia", bat: false, lyDo: "lùi", hoSoThieu: [GT17], cayChinh: true });
+  const kq = await doiCongTac(c, { congTac: "doi-gia", bat: false, lyDo: "lùi", hoSoThieu: [GT17], cayChinh: false });
   assert.deepEqual([kq.id, dongGhi(c).length], ["9", 1]);
 });
 
@@ -134,11 +134,14 @@ const PG_GIA = `export default { Client: class {
     if (sql.includes("pg_try_advisory")) return { rows: [{ duoc: true, db: "oneinvest" }] };
     if (sql.includes("INSERT INTO ops_audit")) { console.log("GHI"); return { rows: [{ id: "9" }] }; }
     if (sql.includes("to_regclass") || sql.includes("information_schema")) return { rows: [{ co: true }] };
+    if (sql.includes("gom-tin:hai-tang") && process.argv.includes("doi-gia")) return { rows: [{ id: "1", detail: { bat: true } }] };
     return { rows: [] };
   }
 } };`;
+/** Biến GIT_* của tiến trình gọi (hook git) sẽ hướng git sang kho khác: bỏ hết. */
+const MOI_TRUONG = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
 const git = (cay, ...a) => {
-  const r = spawnSync("git", ["-C", cay, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
+  const r = spawnSync("git", ["-C", cay, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", env: MOI_TRUONG });
   assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`);
 };
 /** Kho dựng riêng: mã công tắc của cây đang chấm, ba hồ sơ đã ký, origin/main = HEAD. `dot` = [tệp, cũ, mới] là bản đột biến. */
@@ -164,42 +167,56 @@ function khoRieng(t, dot) {
 }
 function ky(cay, slug, status) {
   mkdirSync(join(cay, "_acceptance", slug), { recursive: true });
-  writeFileSync(join(cay, "_acceptance", slug, "contract.md"), `---\nstatus: ${status}\n---\n`);
+  writeFileSync(join(cay, "_acceptance", slug, "contract.md"), `---\nstatus: ${status}\n---\nKý xong thì đầu tệp ghi status: signed-off.\n`);
 }
 /** Gọi lệnh thật: [mã thoát, số dòng ghi, các dòng KHÔNG BẬT]. */
-const goi = (cay) => {
-  const r = spawnSync(process.execPath, [join(cay, "pipeline/cong-tac-gom-tin.mjs"), "hai-tang", "bat", "--ly-do", "thử"], { encoding: "utf8" });
+const goi = (cay, congTac) => {
+  const r = spawnSync(process.execPath, [join(cay, "pipeline/cong-tac-gom-tin.mjs"), congTac, "bat", "--ly-do", "thử"], { encoding: "utf8", env: MOI_TRUONG });
   assert.notEqual(r.status, 1, `lệnh lỗi: ${r.stderr.slice(0, 600)}`);
   return [r.status, r.stdout.split("GHI").length - 1, r.stderr.split("\n").filter((x) => x.startsWith("KHÔNG BẬT"))];
 };
-const chan = (cay, mau) => {
-  const [ma, ghi, loi] = goi(cay);
-  assert.deepEqual([ma, ghi, loi.length], [3, 0, 1], `mong thoát 3, 0 dòng ghi, một điều kiện thiếu; thấy ${JSON.stringify([ma, ghi, loi])}`);
-  assert.match(loi[0], mau);
+const chan = (cay, congTac, ...mau) => {
+  const [ma, ghi, loi] = goi(cay, congTac);
+  assert.deepEqual([ma, ghi, loi.length], [3, 0, mau.length], `mong thoát 3, 0 dòng ghi, ${mau.length} điều kiện thiếu; thấy ${JSON.stringify([ma, ghi, loi])}`);
+  mau.forEach((m, i) => assert.match(loi[i], m));
 };
+const BAT_DUOC = /thấy \[0,1,\[\]\]/; // bản đột biến: lệnh lẽ ra bị chặn lại bật được
 const CHINH = /cay-khong-chinh/;
+const LENH_TEP = "cong-tac-gom-tin.mjs", SACH = 'git("status", "--porcelain", "--", "pipeline").stdout === ""';
 const VE = [
-  ["worktree của checkout chính", (cay) => { git(cay, "worktree", "add", "-q", "--detach", join(cay, "../wt")); return join(cay, "../wt"); }, "thuMuc.length === 2 && thuMuc[0] === thuMuc[1]", "true"],
-  ["HEAD vượt origin/main", (cay) => { git(cay, "commit", "-q", "--allow-empty", "-m", "them"); return cay; }, 'git("merge-base", "--is-ancestor", "HEAD", "origin/main").status === 0', "true"],
-  ["pipeline/ có tệp sửa dở", (cay) => { writeFileSync(join(cay, "pipeline/lib/dang-sua.mjs"), "\n"); return cay; }, 'git("status", "--porcelain", "--", "pipeline").stdout === ""', "true"],
+  ["worktree của checkout chính", (cay) => { git(cay, "worktree", "add", "-q", "--detach", join(cay, "../wt")); return join(cay, "../wt"); }, "thuMuc.length === 2 && thuMuc[0] === thuMuc[1]"],
+  ["HEAD vượt origin/main", (cay) => { git(cay, "commit", "-q", "--allow-empty", "-m", "them"); return cay; }, 'git("merge-base", "--is-ancestor", "HEAD", "origin/main").status === 0'],
+  ["pipeline/ có tệp mới chưa theo dõi", (cay) => { writeFileSync(join(cay, "pipeline/lib/dang-sua.mjs"), "\n"); return cay; }, SACH],
+  ["pipeline/ có tệp đã theo dõi bị sửa", (cay) => { appendFileSync(join(cay, "pipeline/lib/gom-tin-ma.mjs"), "\n"); return cay; }, SACH],
 ];
-test("GT17-AC-7 lệnh thật ở checkout chính, đã ở origin/main, pipeline/ sạch → bật, ghi một dòng", (t) => assert.deepEqual(goi(khoRieng(t)), [0, 1, []]));
-test("GT17-AC-7 lệnh thật: tệp sửa dở ngoài pipeline/ không chặn", (t) => {
-  const cay = khoRieng(t); writeFileSync(join(cay, "ghi-chu.md"), "x");
-  assert.deepEqual(goi(cay), [0, 1, []]);
-});
-for (const [ten, dung, cu, moi] of VE) {
-  test(`GT17-AC-7 lệnh thật: ${ten} → thoát 3, chỉ thiếu cay-khong-chinh`, (t) => chan(dung(khoRieng(t)), CHINH));
-  test(`GT17-AC-7 chiều đỏ: bỏ vế của «${ten}» thì ca ấy đỏ`, (t) =>
-    assert.throws(() => chan(dung(khoRieng(t, ["cong-tac-gom-tin.mjs", cu, moi])), CHINH), /thấy \[0,1,\[\]\]/));
-}
-for (const slug of BA_HO_SO) {
-  const mau = new RegExp(`ho-so-chua-ky: hồ sơ _acceptance/${slug} `);
-  const chuaKy = (cay) => { ky(cay, slug, "verified"); return cay; };
-  test(`GT17-AC-7 lệnh thật: hồ sơ ${slug} chưa ký → thoát 3, nêu đúng tên`, (t) => chan(chuaKy(khoRieng(t)), mau));
-  test(`GT17-AC-7 lệnh thật: hồ sơ ${slug} không có → thoát 3, nêu đúng tên`, (t) => {
-    const cay = khoRieng(t); rmSync(join(cay, "_acceptance", slug), { recursive: true }); chan(cay, mau);
+const hoSoCuaO = (slug) => new RegExp(`ho-so-chua-ky: hồ sơ _acceptance/${slug} `);
+const chuaKy = (cay, slug) => { ky(cay, slug, "verified"); return cay; };
+
+for (const ct of ["hai-tang", "doi-gia"]) {
+  test(`GT17-AC-7 lệnh thật ${ct}: checkout chính, đã ở origin/main, pipeline/ sạch, tệp sửa dở ngoài pipeline/ → bật, ghi một dòng`, (t) => {
+    const cay = khoRieng(t); writeFileSync(join(cay, "ghi-chu.md"), "x");
+    assert.deepEqual(goi(cay, ct), [0, 1, []]);
   });
-  test(`GT17-AC-7 chiều đỏ: rút ${slug} khỏi danh sách phải ký thì ca ấy đỏ`, (t) =>
-    assert.throws(() => chan(chuaKy(khoRieng(t, ["lib/gom-tin-cong-tac.mjs", `"${slug}"`, `"${BA_HO_SO.find((s) => s !== slug)}"`])), mau), /thấy \[0,1,\[\]\]/));
+  for (const [ten, dung, ve] of VE) {
+    test(`GT17-AC-7 lệnh thật ${ct}: ${ten} → thoát 3, chỉ thiếu cay-khong-chinh`, (t) => chan(dung(khoRieng(t)), ct, CHINH));
+    test(`GT17-AC-7 chiều đỏ ${ct}: bỏ vế của «${ten}» thì ca ấy đỏ`, (t) =>
+      assert.throws(() => chan(dung(khoRieng(t, [LENH_TEP, ve, "true"])), ct, CHINH), BAT_DUOC));
+  }
+  for (const slug of BA_HO_SO) {
+    test(`GT17-AC-7 lệnh thật ${ct}: hồ sơ ${slug} chưa ký → thoát 3, nêu đúng tên`, (t) => chan(chuaKy(khoRieng(t), slug), ct, hoSoCuaO(slug)));
+    test(`GT17-AC-7 lệnh thật ${ct}: hồ sơ ${slug} không có → thoát 3, nêu đúng tên`, (t) => {
+      const cay = khoRieng(t); rmSync(join(cay, "_acceptance", slug), { recursive: true }); chan(cay, ct, hoSoCuaO(slug));
+    });
+    test(`GT17-AC-7 chiều đỏ ${ct}: rút ${slug} khỏi danh sách phải ký thì ca ấy đỏ`, (t) =>
+      assert.throws(() => chan(chuaKy(khoRieng(t, ["lib/gom-tin-cong-tac.mjs", `"${slug}"`, `"${BA_HO_SO.find((s) => s !== slug)}"`]), slug), ct, hoSoCuaO(slug)), BAT_DUOC));
+  }
+  test(`GT17-AC-7 lệnh thật ${ct}: thiếu cùng lúc hai hồ sơ và checkout chính → in đủ ba điều kiện`, (t) =>
+    chan(VE[1][1](chuaKy(chuaKy(khoRieng(t), HO_SO_CAN_KY[0]), HO_SO_CAN_KY[2])), ct, hoSoCuaO(HO_SO_CAN_KY[0]), hoSoCuaO(HO_SO_CAN_KY[2]), CHINH));
+  test(`GT17-AC-7 chiều đỏ ${ct}: lệnh không chuyển trạng thái hồ sơ, checkout chính cho ${ct} thì ca của nó đỏ`, (t) => {
+    const noi = "hoSoThieu, cayChinh });";
+    assert.throws(() => chan(chuaKy(khoRieng(t, [LENH_TEP, noi, `hoSoThieu: congTac === "${ct}" ? [] : hoSoThieu, cayChinh });`]), GT17), ct, hoSoCuaO(GT17)), BAT_DUOC);
+    assert.throws(() => chan(VE[1][1](khoRieng(t, [LENH_TEP, noi, `hoSoThieu, cayChinh: congTac === "${ct}" || cayChinh });`])), ct, CHINH), BAT_DUOC);
+  });
 }
+test("GT17-AC-7 chiều đỏ: nhận chữ signed-off ở thân hồ sơ là đã ký thì ca chưa ký đỏ", (t) =>
+  assert.throws(() => chan(chuaKy(khoRieng(t, [LENH_TEP, "/^status:\\s*signed-off\\s*$/m", "/signed-off/"]), GT17), "hai-tang", hoSoCuaO(GT17)), BAT_DUOC));

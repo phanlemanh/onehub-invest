@@ -160,7 +160,10 @@ for (const doiGia of [false, true]) {
   const it = (id, ngay, priceVnd, areaM2, pricePerm2Vnd) => ({ priceVnd, areaM2, pricePerm2Vnd, post: { post_id: id, posted_at: ngayIso(ngay) } });
   const m2 = (...ds) => dungGiaTin(ds, { doiGia, hasPhuong: true }).pricePerm2;
   test(`GT6 giá/m² ${o}: bài ghi cả giá lẫn giá/m² → giữ số người rao viết`, () => bang("giá/m²", 46e6, m2(it("a", 1, A, 69, 46e6))));
-  test(`GT6 giá/m² ${o}: diện tích đọc nhầm 1 m² → không thành hàng tỷ mỗi m²`, () => bang("giá/m²", 41e6, m2(it("a", 1, 2.799e9, 1, 41e6))));
+  test(`GT6 giá/m² ${o}: diện tích đọc nhầm 1 m² → không thành hàng tỷ mỗi m²`, () => {
+    const g = dungGiaTin([it("a", 1, 2.799e9, 1, 41e6)], { doiGia, hasPhuong: true });
+    assert.deepEqual([g.pricePerm2, g.priceVnd, g.areaM2], [41e6, 2.799e9, 1]);
+  });
   // Hai tin thật của lượt đo 23/12 (giá 2,799 tỷ và 2,75 tỷ, diện tích đọc thành 1 m²), ở dạng bài không tự ghi giá/m².
   for (const gia of [2.799e9, 2.75e9]) {
     const oTran = (dung) => {
