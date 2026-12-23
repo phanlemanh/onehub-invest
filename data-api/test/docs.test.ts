@@ -310,3 +310,40 @@ test("PB29-AC-9 openapi không có /docs", async () => {
   const coDocs = Object.keys(doc.paths ?? {}).filter((p) => p.startsWith("/docs"));
   assert.deepEqual(coDocs, [], `PB29 openapi có đường tài liệu: ${coDocs.join(", ")}`);
 });
+
+// ── PB41: ví dụ danh sách dự án ở Bắt đầu nhanh ──────────────────────────────────────────────────────────────────────
+/** Soát ví dụ: một lệnh gọi /v1/projects có khoá đặt chỗ, chỉ dùng tham số đã khai; kết quả mẫu đủ khoá và đúng kiểu của hợp đồng. */
+function soatViDuDuAn(goc: string, html: string, doc: any): string[] {
+  const loi: string[] = [];
+  const ds = rutLenh(html).filter((l) => l.buoc === "projects");
+  if (ds.length !== 1) return [`PB41 ví dụ dự án: ${ds.length} lệnh`];
+  const u = new URL(/curl "([^"]+)"/.exec(ds[0].lenh)?.[1] ?? "x:");
+  if (u.origin !== goc || u.pathname !== "/v1/projects") loi.push(`PB41 ví dụ dự án: đường ${u.origin}${u.pathname}`);
+  const khai = doc.paths["/v1/projects"].get.parameters.map((p: any) => p.name);
+  for (const k of u.searchParams.keys()) if (!khai.includes(k)) loi.push(`PB41 ví dụ dự án: tham số lạ ${k}`);
+  if (!ds[0].lenh.endsWith('-H "Authorization: Bearer YOUR_API_KEY"')) loi.push("PB41 ví dụ dự án: thiếu khoá đặt chỗ");
+  const mau = JSON.parse(boThoat(/<pre data-sample="projects"><code>([\s\S]*?)<\/code><\/pre>/.exec(html)?.[1] ?? "{}"));
+  const { Project, ProjectListMeta } = doc.components.schemas;
+  const soat = (ten: string, schema: any, v: any): void => {
+    const khoa = Object.keys(schema.properties);
+    if (Object.keys(v ?? {}).join() !== khoa.join()) return void loi.push(`PB41 ví dụ dự án: ${ten} lệch khoá`);
+    for (const k of khoa) {
+      const kieu = [schema.properties[k].type].flat();
+      const la = v[k] === null ? "null" : Array.isArray(v[k]) ? "array" : typeof v[k];
+      if (!kieu.includes(la) && !(la === "number" && kieu.includes("integer") && Number.isInteger(v[k]))) loi.push(`PB41 ví dụ dự án: ${ten}.${k} kiểu ${la}`);
+    }
+  };
+  soat("data[0]", Project, mau.data?.[0]);
+  soat("meta", ProjectListMeta, mau.meta);
+  return loi;
+}
+
+test("PB41-tai-lieu/vi-du-du-an: Bắt đầu nhanh có lệnh lấy danh sách dự án và kết quả mẫu đúng hợp đồng", async () => {
+  const goc = "https://vnre.io";
+  const html = await (await app.request(`${goc}/docs/quickstart`)).text();
+  const doc = (await (await app.request("/openapi.json")).json()) as any;
+  assert.deepEqual(soatViDuDuAn(goc, html, doc), []);
+  // Chiều đỏ cùng trang: đổi tên một khoá, đổi tên một tham số.
+  assert.deepEqual(soatViDuDuAn(goc, html.replace("&quot;buildingCount&quot;", "&quot;soToa&quot;"), doc), ["PB41 ví dụ dự án: data[0] lệch khoá"]);
+  assert.deepEqual(soatViDuDuAn(goc, html.replace("stateOrProvince=", "tinh="), doc), ["PB41 ví dụ dự án: tham số lạ tinh"]);
+});
