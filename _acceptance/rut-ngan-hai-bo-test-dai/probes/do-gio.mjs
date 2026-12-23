@@ -35,7 +35,7 @@ async function do_(ten, f, top = 0) {
 let kqMoLoc = null;
 /** Sáu tin mồi như thước KDM, rồi ba transform chỉ trên bài của tin mồi (cả nhóm của bài) với khu vực mồi mang meta hợp lệ. */
 async function moLocNho(coMa) {
-  const { rows: ung } = await c.query(`SELECT o.offer_id, o.source, o.area_id, o.post_ids FROM sale_offers o JOIN areas a ON a.id = o.area_id
+  const { rows: ung } = await c.query(`SELECT o.offer_id, o.source, o.area_id, o.post_ids, r.originating_system_key AS osk FROM sale_offers o JOIN sale_offer_records r USING (offer_id) JOIN areas a ON a.id = o.area_id
     WHERE o.source = ANY('{S03,S05,S06}') AND a.parent_id = 'vn-hanoi' AND ${phuongHopLe("a.")} ORDER BY o.source, o.offer_id`);
   const moi = ["S03", "S05", "S06"].flatMap((s) => ung.filter((r) => r.source === s).slice(0, 2).map((r, i) => ({ ...r, lac: i === 0 })));
   for (const m of moi) {
@@ -51,7 +51,7 @@ async function moLocNho(coMa) {
   await c.query(`ANALYZE ${sc}.stg_zalo_posts`);
   await runTransformZalo(c);
   await runTransformFb(c);
-  await runTransformChotot(c, { listIds: moi.filter((m) => m.source === "S06").flatMap((m) => m.post_ids) });
+  await runTransformChotot(c, { listIds: moi.filter((m) => m.source === "S06").map((m) => m.osk) });
   const sau = await chup(c, coMa);
   const vung = new Set(moi.map((m) => m.moiArea));
   kqMoLoc = { bai: r.rowCount, moi: moi.map((m) => ({ nguon: m.source, con: sau.has(m.offer_id), roiVaoMoi: vung.has(sau.get(m.offer_id)?.area_id) })), khongHopLe: (await khongHopLe(c, sau)).length };
