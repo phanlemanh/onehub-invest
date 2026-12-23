@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: doi-gia-cung-can
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: ea3e363eb2e7b49f46c37881b0d2a4d622e455c5
-human_signoff:
+human_signoff: Mạnh 2026-12-23
 ---
 
 # Evidence Report: doi-gia-cung-can

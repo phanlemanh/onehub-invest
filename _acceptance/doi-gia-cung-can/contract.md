@@ -5,7 +5,7 @@ slug: doi-gia-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-18
 design_doc: docs/superpowers/specs/2026-12-18-doi-gia-cung-can-design.md
@@ -107,3 +107,17 @@ Trục và ô lấy từ bảng phủ ca `discovery/bang-phu-ca.md`, số đếm
 - GT5 và GT6 cùng sửa `pipeline/lib/gom-tin-hai-tang.mjs` và `pipeline/transform-zalo.mjs`: GT6 viết mã sau khi GT5 gộp.
 - Test chạm DB và các lệnh trên bản chép chỉ chạy trên M5 hoặc dưới khoá s4.
 - Migration số 176 (giám sát cấp 18/12; giữ số này kể cả khi 175 của DN8 vào main trước).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - Trong hợp đồng, AC-9: khi bật công tắc, bài nạp muộn chen vào giữa chuỗi giá để lại dòng lịch sử giá sai hoặc dư.
+  - Trong hợp đồng, AC-1: tắt công tắc sau khi đã bật còn để lại ba cột tín hiệu cũ và có thể sinh một dòng đổi giá không có thật.
+  - Trong hợp đồng, AC-4: khi bật công tắc, bài mới nhất chỉ ghi giá trên mét vuông thì giá mới bị mất, tin giữ giá cũ.
+  - Ngoài-1: Một bộ kiểm tự động cho việc gộp tin đổi giá đã cũ và không được chạy, nên nó không canh được lỗi nào về sau. Người dùng chưa thấy gì khác.
+  - Ngoài-2: Nếu gỡ tính năng rồi cài lại và bật lên, mỗi lần đổi giá trong lịch sử của tin có thể hiện hai lần.
+  - Ngoài-3: Một bộ kiểm tự động dùng ví dụ đã lỗi thời và không được chạy, nên không canh được việc gộp tin đổi giá. Người dùng chưa thấy gì khác.
+  - Ngoài-4: Với tin mới gom từ nhiều bài khác giá, lịch sử ghi giá ban đầu bằng giá mới nhất, nên người xem lịch sử thấy giá rao đầu không đúng.
+  - Ngoài-5: Một số tin ghi cả giá tổng lẫn giá mỗi mét vuông sẽ hiện giá mỗi mét vuông do máy tính lại, khác con số người rao viết, kể cả khi tính năng đổi giá đang tắt.
+  - Ngoài-6: Phép kiểm việc tin gộp giữ đúng mã tin cũ có thể báo đạt dù không xét trường hợp nào. Nếu có sai, đường dẫn cũ tới tin có thể trỏ nhầm mà không ai biết.
+  - Ngoài-7: Phép kiểm tin gộp không bị mất diện tích có thể luôn báo không lỗi ngay cả khi phép đếm hỏng.
+  - Ngoài-8: Phép kiểm trên dữ liệu thật không phát hiện được trường hợp hai căn khác nhau bị gộp thành một tin.
+  - Ngoài-9: Một bộ kiểm tự động dùng ví dụ đã lỗi thời và không được chạy, nên lớp bảo vệ này coi như không có. Người dùng chưa thấy gì khác.
+  - Ngoài-11: Phép kiểm rằng không có dòng lịch sử thừa do cơ chế cũ sinh ra chưa được chứng minh là bắt được lỗi.
