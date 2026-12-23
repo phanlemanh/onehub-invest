@@ -602,7 +602,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 34. **Đọc gộp S03 chạy hằng ngày, trần 20 USD/ngày** (07/11, Mạnh «Đồng ý trần 20 usd/ngày. Còn lại theo khuyến nghị»;
     đóng Hỏi-1 của PL30): chạm trần thì dừng có tên. 08/11 Mạnh «1. Bật toàn bộ bài 2. Nghiệm thu sau»: phạm vi là toàn bộ bài
     S03 mới đã khử trùng theo tin (~9.000 bài, ~15 USD/ngày), không chỉ dự án GCM1; đọc lại kho cũ ước tiền và trình riêng; phiên
-    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34.
+    nghiệm thu PL30 làm sau khi DO1 có số đo hằng ngày. Hàng PL34. *(Phạm vi của trần: đã thay bởi mục 82, 23/12; trần nay
+    chung cho mọi việc dùng model. Phần còn lại của mục này giữ nguyên.)*
 37. **Danh bạ phường/xã toàn quốc và 150 dự án S08** (08/11, Mạnh «Đồng ý»): nạp đủ 3.321 xã, phường, đặc khu theo mã của
     Cục Thống kê (dữ liệu công, sinh ở repo onehub-quy-hang), tên xã cũ là bí danh, ranh giới OSM khớp vào mã; mở danh bạ
     toà–trục–căn ra 150 dự án của danh mục S08 (từ 08/11 công khai, mục 38). Hàng PX1, PX2.
@@ -1625,7 +1626,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       của phiên giám sát. Theo mục 77 điều 6, chỉ BT1, BT2, BT22 (chỉ đọc, chỉ thêm tài liệu) mở vòng trước khi đường găng
       hiện tại khép.
     - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh ở cổng của nó): model trọng tài nhận chữ bài (luật 6); nâng bất kỳ
-      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7; job nền mới và đổi lịch trên máy thu; luật rút
+      ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7 *(23/12: đã có lời, mục 82)*; job nền mới và đổi lịch trên máy thu; luật rút
       tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
       API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
 79. **Gom hàng tồn vào sáu mốc MSD; giải ba mốc «phần sau»; dọn mục chờ** (17/12). Việc: chưa có mã · tên ngắn «gom hàng
@@ -1772,6 +1773,33 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - Câu giao viết lại trước khi mở, lý do từng hàng ở mục 1 của bản rà: DA8 ba nút Grand Park và dự án cha · DA11 dự án S07
         vào bảng nối · DA12 thấp tầng mỗi nhà một toà · DA16 thuộc tính danh mục thành phát biểu đúng cấp · DA38 dự án con từ
         hậu tố khu · DA47 phân khu Senique và toà treo. Thêm PH5 `property_subtype` theo RESO: ghi tiêu chí tách là cách xây.
+
+82. **Trần chung tiền model: 20 USD mỗi ngày, 500 USD mỗi tháng, cho mọi việc dùng model** (23/12). Việc: chưa có mã · tên ngắn
+    «mục 82 trần chung tiền model». Sửa phạm vi của mục 34.
+    - **Lời Mạnh:** 23/12 lúc 17:30:45 giờ Việt Nam (10:30:45Z), gõ ở phiên báo cáo đợt, «Duyệt trần chung».
+    - **Câu đã hỏi**, nguyên văn, cùng phiên lúc 17:20 (10:20Z):
+      - Câu cuối tin: «Anh duyệt trần chung 20 USD mỗi ngày, 500 USD mỗi tháng cho mọi việc dùng model, hay giữ trần cũ?»
+      - Mục 1 của phần «Cần anh chốt» trong tin ấy: «Trần chung 20 USD mỗi ngày, 500 USD mỗi tháng. Báo cáo trước em ghi TT2 đọc
+        gộp S03 liên tục «chờ anh chốt trần tiền», chưa đủ ý. Anh đã duyệt 20 USD mỗi ngày từ 07/11, nhưng chỉ cho lượt đọc đêm;
+        nay cần mở cho mọi việc và chạy cả ngày.»
+    - **Nội dung:** một trần cộng chung tiền của mọi việc dùng model, tính cả ngày chứ không riêng lượt đêm. Thay phạm vi của lời
+      07/11 (mục 34), vốn chỉ cho lượt đọc đêm. Phần khác của mục 34 giữ nguyên: chạm trần thì dừng có tên; đọc lại kho cũ vẫn ước
+      tiền và trình riêng. Trần nhỏ hơn đã đặt cho từng việc, từng lượt vẫn đứng, nằm trong trần chung.
+    - **Số đã trình cùng câu hỏi:** đang chi khoảng 5,7 USD mỗi ngày; mở đủ các việc khoảng 13,2 USD mỗi ngày (397 USD mỗi tháng);
+      số bài tăng một nửa thì 21,2 USD mỗi ngày, vượt trần, khi đó dừng lần đọc thứ hai trước. Lần đọc một là tiền thật của 22
+      lượt đêm tháng 12; lần đọc hai và phân xử suy từ bộ 48 thẻ, mẫu nhỏ. Bảng tính này chưa gồm bài S05, gói thuê bao Claude Code
+      và ZCode, máy và cloud.
+    - **Model của BT25 model trọng tài:** 23/12 lúc 17:34:55 (10:34:55Z), cùng phiên, Mạnh «Model thứ ba đã duyệt», trả lời câu «BT25
+      model trọng tài dùng model thứ ba đã duyệt, hay model lớn?». Phần giải thích kèm câu hỏi: «em nghiêng về model thứ ba trong ba
+      model anh đã duyệt, khoảng 1,9 USD mỗi ngày. Model lớn như Sonnet 5.6 khoảng 36 USD mỗi ngày, vượt trần vừa duyệt và phải sửa
+      luật về model được đọc bài.» Câu hỏi không nêu tên; bảng tính ở tin 17:20 ghi model ấy là DeepSeek V4.1 Flash, phân xử khi Haiku
+      5.5 và GLM-5.3 Flash đọc lệch nhau. Lời này chọn model, chưa mở BT25 và chưa cho ô nào tự quyết (luật 7, mục 61).
+    - **Hai lời này KHÔNG phủ:**
+      - đổi lịch hay plist launchd (cần lời riêng);
+      - đơn vị tiền ghi sổ, USD hay đồng, của PL31b giá model Gateway: đã hỏi hai lần, Mạnh chưa trả lời;
+      - model ngoài ba model đã duyệt để đọc tin (luật 6, mục 33).
+    - **Thi hành:** HT87 trần chung tiền model. Lúc ghi mục này, trần trong mã còn đặt theo từng việc, từng lượt; chưa có chỗ nào cộng
+      chung theo ngày và tháng, nên trần chung chưa tự chặn được cho tới khi HT87 chạy.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1932,6 +1960,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V29 | NK2 thước vận hành nguồn kho (lát B của §3 mục 58): job đo giờ `do-lam-giau.mjs` cuối mỗi lượt chạy `pipeline/lib/nguon-kho.mjs` + `sql/605_kho_luot_thu.sql`, ghi một dòng `dq_check_results` `kho-luot-thu` mỗi nguồn `family=stock` mỗi ngày VN (lần thu gần nhất, dòng nạp, biến động, tổng; đỏ `nap-0-dong` · `bang-thieu` · `co-rut` > 5%, vàng `chua-khai-bang-nap`; chỉ mã + số đếm, qua `chanLo`); khối «Nguồn kho» trên `/ops/collections` máy thu và máy chủ, khoá `nguonKho` của `GET /api/v1/ops/collections`. Không migration, không đổi sync-cloud/push-ops-facts — `_acceptance/thuoc-van-hanh-nguon-kho` | ✅ Mạnh ký, gộp PR #816 và #829 (22/12), đã áp máy thu |
 | V30 | HT69 chặn tin ảnh lên cloud: tin S03 đọc từ bài chỉ có ảnh giữ cả dòng con lẫn ảnh ở máy thu — `media_public`, `offer_area_band` có bộ lọc, bộ dựng ảnh công khai và thước «tin có ảnh» bỏ qua tin này theo cùng một luật; hai phép soát trong `npm test` bắt bảng con mới quên lọc. Bản chép 20/12: 199 trong 7.823 dòng ảnh rời cloud ở lượt đồng bộ đầu sau gộp. 193 tệp cũ trên thùng: lệnh `pipeline/scripts/don-anh-tin-anh.mjs` (thùng thật chỉ trên DB máy thu; chỉ trả lời «không thấy tệp» đúng khuôn Storage mới tính là đã mất), chờ lời riêng của Mạnh. Phép quét lược đồ chạy thật trên CI (DB thử riêng của job `pipeline`) — `_acceptance/chan-tin-anh-len-cloud` (T3) | 🔄 vòng 2: sửa sau Cổng Bằng chứng |
 | V31 | HT11 thẻ S08 có số thật: migration 179 sửa dữ liệu hai dòng `source_registry` — S08 khai hai bảng nạp `stg_s08_inventory`, `stg_s08_project`, bỏ `reason` cũ, `note` mới; S07 `paused` kèm lý do và điều kiện thu lại (giữ nguyên khi đã có lần bật lại qua Ops hay có bản thu từ 05/12). Thẻ S08 trên `/ops/collections` hết cảnh báo «chưa khai bảng nạp» và hiện số; thẻ S07 «Tạm dừng», vẫn còn lần thu cuối. Không đổi cột, bộ đo, giao diện, sync-cloud — `_acceptance/so-nguon-s11-s08-dung-trang-thai` | 🔄 chưa gộp, chưa áp |
+| V32 | HT86 thước TT1 theo kịp chữ giữ chỗ: `pipeline/sql/460_thuoc-do-tre.sql` đếm cả tin S03 thiếu m² hiện nhờ dải diện tích (GC3), mốc «đủ trường» của tin ấy là muộn hơn giữa dữ kiện đầu tiên và dải đầu tiên (Mạnh duyệt 23/12); tập tin thước bằng đúng tập cổng. Ca DB của thước tự dựng DB riêng ở lượt chấm và CI GitHub, nơi khác thì từng ca bỏ qua có tên; ca canh `scripts/thuoc-dang-den-invest-noi-chay.test.mjs` đỏ khi một tệp `scripts/*.test.mjs` tự thoát mà không khai. Không đổi luật tin nào lên Invest — `_acceptance/thuoc-tt1-theo-chu-giu-cho` | 🔄 chưa gộp |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |
