@@ -6,7 +6,7 @@ owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
 design_doc: docs/superpowers/specs/2026-12-24-thu-muc-tam-rieng-ca-moc-s06-design.md
-status: implemented
+status: machine-cleared
 veto_state: mo
 veto_opened_at: 2026-12-23T22:18:44Z
 approved_by:
@@ -42,3 +42,8 @@ cách hỏng ở E2. Phần «còn chỗ nào cùng lỗi» do E3 quét mọi t�
 ## Known limits
 
 ## Notes
+
+- Ngoài-1 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép kiểm báo đã soát mọi tệp kiểm thử ngoài phần thu thập, nhưng thực ra sót một phần nhỏ (44 trên 815). Hiện phần sót không có lỗi, nên người dùng không bị ảnh hưởng. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Bằng chứng nói đã soát hết các tệp kiểm thử ngoài phần thu thập, trong khi 44 tệp chưa được soát tự động. Soát tay các tệp đó hiện không thấy lỗi. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép soát tự động chỉ đọc một số khu vực trong kho dù ghi là đọc tất cả. Nếu khu vực bị bỏ qua có lỗi cùng loại thì sẽ không được phát hiện, nhưng hiện chưa thấy lỗi nào. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-23, đề xuất S4 known-limits): Phép soát chỉ nhận ra vài cách viết phổ biến của lỗi đặt tên thư mục tạm theo giờ, nên cách viết khác có thể lọt. Chưa thấy tệp nào đang mắc theo các cách đó. — `_acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs`
