@@ -68,10 +68,13 @@ function dungBanChep(ref, dich) {
   execFileSync('tar', ['-x', '-C', dich], { input: tar });
   return path.join(dich, 'scripts/pre-merge-check.sh');
 }
+// `printf … | grep -q` khớp sớm thì grep đóng ống, bash than «Broken pipe» ra stderr tuỳ lúc máy bận. Lưới không bật pipefail nên phán quyết
+// không đổi, và hai bản có cùng câu ấy. Chỉ bỏ đúng dòng này.
+const NHIEU = /^\S*pre-merge-check\.sh: line \d+: printf: write error: Broken pipe$/;
 const chayLuoi = (sh, them = []) => new Promise((xong) => {
   const c = spawn('bash', [sh, GOC, '--base', NEN, ...them], { cwd: GOC, stdio: ['ignore', 'pipe', 'pipe'] }); let o = '', e = '';
   c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { e += d; });
-  c.on('close', (ma) => xong({ ma, dong: (o + e).trim().split('\n') }));
+  c.on('close', (ma) => { const tat = (o + e).trim().split('\n'), dong = tat.filter((d) => !NHIEU.test(d)); xong({ ma, dong, nhieu: tat.length - dong.length }); });
 });
 async function E3() {
   const t = tam();
@@ -86,6 +89,8 @@ async function E3() {
     const lech = soDong(cu.dong, moi.dong);
     phaPhaiDo(soDong(cu.dong, moi.dong.map((d, i) => (i === 100 ? d + ' [SUA]' : d))), '[SUA]');
     xet(cu.dong.length > 500 && cu.dong.length === moi.dong.length && cu.ma === moi.ma && !lech.length, `lưới ${CU} và lưới của nhánh cùng mã ${cu.ma}/${moi.ma}, ${cu.dong.length}/${moi.dong.length} dòng, lệch ${lech.length} ${lech.slice(0, 3).join(' | ')}`);
+    const la = ['/t/scripts/pre-merge-check.sh: line 9: printf: write error: No space left on device', '/t/scripts/pre-merge-check.sh: line 9: x: command not found', 'VIOLATION [a]: Broken pipe'];
+    xet(la.every((d) => !NHIEU.test(d)), `chỉ bỏ dòng «Broken pipe» của printf (${cu.nhieu}/${moi.nhieu} dòng); lỗi khác của lưới vẫn được so`);
     phaPhaiDo(hu.dong.filter((d) => d.startsWith('NOTE [config]')), 'thiếu lib/khoa-mac-dinh.cjs');
   } finally { fs.rmSync(t, { recursive: true, force: true }); }
 }
