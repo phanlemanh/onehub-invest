@@ -1,4 +1,5 @@
 # PB42 du-an-cho-toa-treo-sau — mọi lệnh riêng đi qua rang/chay.sh <chế độ>; chế độ có DB chỉ chạy trên M5 (DB của riêng lượt).
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running (chú thích, không đổi phép đo).
 schema_version: 1
 slug: du-an-cho-toa-treo-sau
 evals:

@@ -5,7 +5,7 @@ slug: du-an-cho-toa-treo-sau
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, docs]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-22-du-an-cho-toa-treo-sau-design.md
