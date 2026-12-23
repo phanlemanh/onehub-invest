@@ -90,11 +90,11 @@
   },
   {
    "i": 5,
-   "p": "Tập tin S06 có thể thiếu tin đang ở khu vực khác. Đã giải thích và đo thật trên cả kho."
+   "p": "Tập tin S06 có thể thiếu tin đang ở khu vực khác. Đã đo trên cả kho: 1.043 tin liên quan, không tin nào nằm ngoài tập."
   },
   {
    "i": 6,
-   "p": "Chưa ai chứng minh cách cho nghỉ tin nhanh cho cùng kết quả như cách cũ. Đã thêm phép so hai cách."
+   "p": "Chưa ai chứng minh cách cho nghỉ tin nhanh cho cùng kết quả như cách cũ. Đã so từng cột, thấy lý do nghỉ bị ghi sai và đã sửa; dữ liệu tin nay giống nhau."
   },
   {
    "i": 7,

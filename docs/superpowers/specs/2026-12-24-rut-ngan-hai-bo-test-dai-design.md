@@ -52,7 +52,8 @@ Lượt đo của từng chiều:
 phường thật cùng tên. Ngay sau lượt nền, khu vực của mỗi tin chính là kết quả bộ nạp vừa tính; vì vậy «tin đang ở khu vực trùng tên với một phường mồi, ở bất kỳ thị trường nào» đã gồm mọi tin rơi vào
 mồi được. Tập thêm hai tin mồi và 5.000 tin rải đều để bắt lỗi ngoài dự đoán. Bộ nạp đã nhận sẵn danh sách tin (`listIds`, việc PL38), không phải sửa.
 
-@@KIEMTAP@@
+Đo thật trên cả kho ngày 24/12: mở lọc rồi nạp đủ như bản cũ, 1.043 tin S06 rơi vào khu vực mồi, 0 tin nằm ngoài tập (tập có 7.125 tin). Hai tin mồi mà bản cũ nêu là tin S05 loại «lạc» và tin S06 loại
+«không hợp lệ»; bản thử ba chiều nêu đúng hai tin ấy.
 
 Chiều mở lọc dựng tập bài S03, S05 bằng cùng hàm ở §3, gồm cả bước cho nghỉ trước.
 
@@ -70,12 +71,13 @@ Tập bài gồm: mọi bài thử đang có trong kho · 2.000 bài thật củ
 như không có bài S05, bộ nạp S05 dừng vì «lượt nạp rỗng», và hai ca đỏ; nên phải lấy theo kênh.
 
 **Phải cho nghỉ trước các tin ngoài tập.** Bộ nạp cho nghỉ tin không còn trong lượt, và với mỗi tin như vậy nó quét lại mọi tin sống để tìm tin kế. Khoảng 14 nghìn tin mất 431 giây, tức thu nhỏ bài mà
-không làm bước này thì chỉ dời chỗ chậm. Khi dựng tập, một câu gộp cho nghỉ luôn các tin S03, S05 không có bài nào trong tập (dưới 2 giây), cùng lý do nghỉ như bộ nạp ghi.
+không làm bước này thì chỉ dời chỗ chậm. Khi dựng tập, một câu gộp cho nghỉ luôn các tin S03, S05 không có bài nào trong tập (dưới 2 giây). Lý do nghỉ tính bằng đúng biểu thức của bộ nạp: `het_trong_luot` hoặc `doi_khoa`.
 
 Chỉ cho nghỉ trước các tin không có bài nào trong tập. Bộ nạp tìm tin kế bằng cách so bài chung với tin sống trong lượt, nên với các tin này nó không bao giờ tìm ra tin kế, và chỉ làm ba việc: đánh dấu nghỉ,
 đóng thẻ chờ duyệt của tin, ghi một dòng nhật ký. Câu gộp làm việc đầu; hai việc sau không ca nào đọc.
 
-@@NGHI@@
+Đo thật trên tập bài của test-posts, so từng cột sau lượt nạp S03 và S05: câu gộp 22 giây, bộ nạp tự làm 195 giây. Tin, liên kết căn, ứng viên ghép và đề xuất giống hệt nhau, trừ mã phát biểu trong cột xuất xứ của 14 tin; mã này được
+cấp lại ở mỗi lượt, và test AC-2 vốn đã bỏ nó khi so. Khác biệt còn lại đúng như dự kiến: 811 thẻ chờ duyệt của tin ngoài tập không bị đóng. Bản thử đầu ghi mọi tin một lý do `het_trong_luot` nên lệch với bộ nạp; đã sửa ở thiết kế.
 
 Từng ca cần gì ở kho bài:
 
@@ -93,7 +95,7 @@ Hàm dựng tập nằm ở một tệp chung `pipeline/lib/tap-bai-nho.mjs`, ha
 Ca treo: hiện nay ca hết trần thì `node:test` báo đỏ nhưng câu lệnh vẫn chạy và giữ khoá 33033, ca kế chờ theo. Cắt theo từng câu không đủ: câu treo khởi muộn thì bị cắt muộn, còn ca treo bằng nghìn câu ngắn
 thì không bao giờ bị cắt. Dùng `transaction_timeout` của Postgres 17 (máy đang chạy 17.7), đặt bằng trần của ca ngay sau khi mở giao dịch: hết hạn thì máy chủ đóng kết nối, hoàn lại giao dịch và nhả khoá.
 
-@@CAT@@
+Đo thật: đặt hạn 6 giây rồi chạy một vòng câu ngắn, máy chủ cắt sau 6,0 giây và kết nối khác lấy được khoá 33033 ngay.
 
 ## 4. Giờ đo được trên bản thử
 
