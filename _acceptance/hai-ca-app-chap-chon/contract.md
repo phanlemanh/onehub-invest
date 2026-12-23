@@ -5,7 +5,9 @@ slug: hai-ca-app-chap-chon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: implemented
+veto_state: mo
+veto_opened_at: 2026-12-23T20:14:50Z
 design_doc: docs/superpowers/specs/2026-12-24-hai-ca-app-chap-chon-design.md
 lo_trinh_ma: HT90
 approved_by:
@@ -50,6 +52,7 @@ Source input: lời giao HT90 của giám sát đợt `msd-nam-vong`, 24/12.
 
 ## Notes
 
+- **Máy thông, chưa có chữ ký của Mạnh.** Hồ sơ T2 đi theo làn cửa veto mở của kit, giám sát đợt đồng ý 24/12. Mạnh kéo lại được bất cứ lúc nào.
 - Không bắt được lần đỏ TA-AC-3 ngoài tự nhiên trên macOS; AC-1 đo bằng cảnh dựng tất định. Thông điệp đỏ nay in mã thoát của tiến trình con,
   để lần sau phân biệt được «đọc sớm» với «con bị giết».
 - Lần đỏ DO3-AC-7 ngày 24/12 không tìm được nhật ký; chỉ biết giờ đỏ. Nguyên nhân ở đây dựa trên nhật ký đêm 07/12 và mã nguồn.
