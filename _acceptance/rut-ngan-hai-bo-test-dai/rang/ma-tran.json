@@ -1,0 +1,18 @@
+{
+  "_": "Ma trận viết trước Cổng Phạm vi. Mỗi bản hỏng sửa đúng một chỗ trên bản sao cây mã. do = các ca phải đỏ ở CẢ bản test cũ lẫn bản mới. Bản cũ xanh ở một ô ghi do là phép đo đỏ, không phải ô được bỏ qua.",
+  "tong": { "ban_hong": 11, "o_do_moi_ban": 16 },
+  "ban": [
+    { "ma": "H1", "tep": "pipeline/lib/test-posts.mjs", "hong": "thôi gạt bài thử của kênh S03", "do": ["AC-2", "AC-4", "AC-5", "AC-6", "AC-8"] },
+    { "ma": "H2", "tep": "pipeline/lib/test-posts.mjs", "hong": "thôi gạt bài thử của kênh S05", "do": ["AC-3 S05"] },
+    { "ma": "H3", "tep": "pipeline/lib/write-offers.mjs", "hong": "không cho nghỉ tin vắng lượt", "do": ["AC-4", "AC-8"] },
+    { "ma": "H4", "tep": "pipeline/lib/test-posts.mjs", "hong": "luôn ghi dòng từ chối bài thử, kể cả khi không gạt bài nào", "do": ["AC-5"] },
+    { "ma": "H5", "tep": "pipeline/lib/write-offers.mjs", "hong": "lượt nạp rỗng trả về êm, không dừng", "do": ["AC-5"] },
+    { "ma": "H6a", "tep": "pipeline/transform-zalo.mjs", "hong": "bộ nạp sửa một dòng bài, câu ghi không tên lược đồ", "do": ["AC-9"] },
+    { "ma": "H6b", "tep": "pipeline/transform-zalo.mjs", "hong": "bộ nạp sửa một dòng bài, câu ghi có public.", "do": ["AC-9"] },
+    { "ma": "H7", "tep": "pipeline/scripts/test-data-residue.mjs", "hong": "thước dư lượng không đếm người bán của bài thử", "do": ["AC-8"] },
+    { "ma": "H8", "tep": "pipeline/refresh-bait-gap.mjs", "hong": "không chấm tin P1 so với thước phường", "do": ["AC-6"] },
+    { "ma": "H9", "tep": "pipeline/lib/osm.mjs", "hong": "bộ đọc phường thôi lọc khu vực lạc và không hợp lệ", "do": ["KDM-AC-3"] },
+    { "ma": "H10", "tep": "scripts/kiem-tin-rao-gan-khu-vuc.mjs", "hong": "thước không báo tin trỏ khu vực không hợp lệ", "do": ["KDM-AC-3"] }
+  ],
+  "chuan_hoa_cau_bao": ["mã offer_… → ‹tin›", "mã bài t_pl2_… → ‹bài›", "giây và mili-giây → ‹giờ›", "số đếm đứng một mình trong diff của AC-5 và AC-8 → ‹số›"]
+}

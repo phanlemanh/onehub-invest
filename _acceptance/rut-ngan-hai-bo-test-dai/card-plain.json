@@ -1,0 +1,136 @@
+{
+ "feature_plain": "Hai bộ kiểm chạy lâu nhất của kho thôi đọc lại cả kho bài nhiều lần, nên mỗi lượt đủ hai bộ bớt khoảng hai giờ chờ, mà vẫn bắt được các lỗi đang bắt.",
+ "scope_plain": "Vòng này chỉ đổi cách hai bộ kiểm chạy; bộ nạp tin và dữ liệu thật không đổi.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chạy ba phép thử của bộ kiểm khu vực sau một lần nạp cả kho, thay cho ba lần; ba kết luận giống hệt trước (AC-1)."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ bảo đảm phép thử trước không để lại dấu cho phép thử sau; có dấu thì bộ kiểm báo đỏ và nêu tên phép thử (AC-2)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho sáu phép kiểm bài thử chỉ đọc khoảng ba nghìn bài thay cho hơn nửa triệu, trong đó có đủ mọi bài thử đang nằm trong kho (AC-3)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ thử lại trên mười một bản mã cố ý làm hỏng: bản kiểm cũ báo đỏ ở đâu thì bản mới phải báo đỏ ở đúng đó, đủ 16 chỗ (AC-4)."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ nguyên tên mọi phép kiểm và từng câu kiểm; máy so hai bản và đếm số câu thật sự chạy (AC-5)."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chạy dưới một nửa giờ cũ ở từng phép kiểm nặng, đo bản cũ và bản mới cùng máy, cùng dữ liệu; cả bộ kiểm khu vực dưới 45 phút (AC-6)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ tự cắt phép kiểm bị treo, để phép kiểm sau chạy được trong vòng 10 giây (AC-7)."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ nguyên các lệnh đo cũ của bộ kiểm khu vực: cùng kết luận, cùng số đếm (AC-8)."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG rút ngắn một phép kiểm khu vực khác, dài khoảng 15 phút, vì nó cần cách nạp riêng ngay từ đầu."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG đụng ba phép kiểm dài khác, thuộc các việc khác."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG hạ các giới hạn giờ vừa nới ở HT78; chờ vài tuần số đo mới."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG làm bộ nạp tin thật chạy nhanh hơn."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ mọi phép kiểm có đọc dữ liệu của hai bộ: bảy phép ở bộ bài thử, bốn phép ở bộ khu vực; đếm thẳng từ mã."
+  },
+  {
+   "i": 1,
+   "p": "Mười một kiểu hỏng, mỗi phép kiểm có đọc dữ liệu ít nhất một kiểu. Danh sách do máy chọn, không phải mọi lỗi có thể có."
+  },
+  {
+   "i": 2,
+   "p": "Đủ bốn kết cục: xanh, đỏ vì mã hỏng, treo ở một câu lệnh, treo ở nhiều câu lệnh ngắn."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bằng chứng cũ có thể vẫn được coi là mới sau khi bộ nạp đổi. Đã sửa: ghim thêm các tệp bộ nạp chính; phần không ghim được nêu thành giới hạn."
+  },
+  {
+   "i": 1,
+   "p": "Cách cắt phép kiểm bị treo không cắt được hết các kiểu treo. Đã sửa: cắt theo giờ của cả phép kiểm, thử ba kiểu treo."
+  },
+  {
+   "i": 2,
+   "p": "Câu hỏi cho anh nói thiếu phần mất đi. Đã sửa: kê đủ ba điều mất."
+  },
+  {
+   "i": 3,
+   "p": "Phép đo chỉ xem cỡ tập bài, không xem thật sự đọc bao nhiêu. Đã sửa: đếm số dòng đọc ở bảng thật."
+  },
+  {
+   "i": 4,
+   "p": "Hai cách đếm bài thử dựa cùng một câu lệnh nên không thấy bài bị sót. Đã sửa: so từng mã bài trên cả kho."
+  },
+  {
+   "i": 5,
+   "p": "Tập tin S06 có thể thiếu tin đang ở khu vực khác. Đã giải thích và đo thật trên cả kho."
+  },
+  {
+   "i": 6,
+   "p": "Chưa ai chứng minh cách cho nghỉ tin nhanh cho cùng kết quả như cách cũ. Đã thêm phép so hai cách."
+  },
+  {
+   "i": 7,
+   "p": "Không ghim số chỗ phải báo đỏ, nên thiếu một chỗ vẫn xanh. Đã sửa: viết trước bảng 16 chỗ."
+  },
+  {
+   "i": 8,
+   "p": "Câu kiểm còn chữ nhưng có thể không chạy. Đã sửa: đếm số câu kiểm thật sự chạy."
+  },
+  {
+   "i": 9,
+   "p": "Hai vế của điều đầu tiên chưa có phép đo. Đã thêm."
+  },
+  {
+   "i": 10,
+   "p": "Giờ của lượt đo ghi thấp hơn thật. Đã sửa từ năm lên sáu giờ, có bảng từng phần."
+  },
+  {
+   "i": 11,
+   "p": "Số phép kiểm có đọc dữ liệu ghi ba con số khác nhau. Đã thống nhất."
+  },
+  {
+   "i": 12,
+   "p": "Một phép kiểm chưa có số thử, một tỉ lệ tính sai. Đã đo thêm và sửa."
+  },
+  {
+   "i": 13,
+   "p": "Kiểu xoá sạch cả bảng không bị đếm. Đã thêm phép so số dòng."
+  },
+  {
+   "i": 14,
+   "p": "Khi so đầu ra cũ và mới thì che mất số đếm. Đã sửa: chỉ che số giây."
+  },
+  {
+   "i": 15,
+   "p": "Hạn hai ngày không ai theo dõi. Đã ghi mốc bắt đầu và người xét."
+  }
+ ]
+}

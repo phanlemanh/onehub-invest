@@ -48,9 +48,15 @@ Lượt đo của từng chiều:
 | Không sửa | không nạp | không nạp |
 | Mở lọc | tập bài: mọi bài cùng nhóm với bài của tin mồi | tập S06 |
 
-**Vì sao tập S06 đủ.** Bộ nạp S06 chọn khu vực bằng cách khớp tên phường. Khu vực mồi mang đúng tên của sáu phường, nên chỉ tin thuộc phường trùng tên mới rơi vào mồi được. Tập S06 gồm
-mọi tin đang ở khu vực trùng tên với một phường mồi ở bất kỳ thị trường nào, hai tin mồi, và 5.000 tin rải đều để bắt lỗi ngoài dự đoán. Bộ nạp đã nhận sẵn danh sách tin
-(`listIds`, việc PL38), không phải sửa. Lượt nền vẫn nạp đủ 225 nghìn tin S06.
+**Vì sao tập S06 đủ.** Bộ nạp S06 chọn khu vực bằng cách khớp tên phường ở tin nguồn, kể cả bí danh. Khu vực mồi mang đúng tên của sáu phường, nên tin nào khớp được khu vực mồi thì cũng khớp được
+phường thật cùng tên. Ngay sau lượt nền, khu vực của mỗi tin chính là kết quả bộ nạp vừa tính; vì vậy «tin đang ở khu vực trùng tên với một phường mồi, ở bất kỳ thị trường nào» đã gồm mọi tin rơi vào
+mồi được. Tập thêm hai tin mồi và 5.000 tin rải đều để bắt lỗi ngoài dự đoán. Bộ nạp đã nhận sẵn danh sách tin (`listIds`, việc PL38), không phải sửa.
+
+@@KIEMTAP@@
+
+Chiều mở lọc dựng tập bài S03, S05 bằng cùng hàm ở §3, gồm cả bước cho nghỉ trước.
+
+Mỗi khối chiều kết bằng dòng kết luận và mã thoát của riêng nó, nên test dựng lại đúng ba đối tượng `{ code, out }` như trước và giữ nguyên từng chữ mọi câu kiểm cũ. Mã thoát chung của lượt con kiểm sau cùng.
 
 Giữ `--thu`, `--thu --pha bo-099`, `--phan-xu` và chế độ chỉ đọc: lệnh `tin_rao_gan_do` và ba ca HT5 đang dùng. Hai chiều `--pha khong-sua`, `--pha mo-loc` gọi lẻ thì bỏ, vì chỉ KDM-AC-3 gọi
 chúng; giữ lại là giữ một đường không phép đo nào chạy.
@@ -60,11 +66,16 @@ chúng; giữ lại là giữ một đường không phép đo nào chạy.
 Dùng `pipeline/lib/luoc-do-rieng.mjs` đã có: trong giao dịch của ca, dựng một lược đồ riêng đứng trước `public`, chép rỗng đúng bảng `stg_zalo_posts` rồi đổ **tập bài** vào. Mọi câu đọc
 bài của bộ nạp không ghi tên lược đồ, nên tự đọc bản riêng. Mã bộ nạp không đổi.
 
-Tập bài gồm: mọi bài thử đang có trong kho · 2.000 bài thật của mỗi kênh, chọn theo băm mã bài nên lần nào cũng ra cùng tập · bài mồi của ca. Bản thử đầu lấy 2.000 bài chung hai kênh thì gần
+Tập bài gồm: mọi bài thử đang có trong kho · 2.000 bài thật của mỗi kênh, chọn theo băm mã bài nên lần nào cũng ra cùng tập · bài mồi của ca. Ca AC-3 của S05 không dùng tập: nó chỉ mất 1 giây, dựng tập còn chậm hơn. Bản thử đầu lấy 2.000 bài chung hai kênh thì gần
 như không có bài S05, bộ nạp S05 dừng vì «lượt nạp rỗng», và hai ca đỏ; nên phải lấy theo kênh.
 
 **Phải cho nghỉ trước các tin ngoài tập.** Bộ nạp cho nghỉ tin không còn trong lượt, và với mỗi tin như vậy nó quét lại mọi tin sống để tìm tin kế. Khoảng 14 nghìn tin mất 431 giây, tức thu nhỏ bài mà
 không làm bước này thì chỉ dời chỗ chậm. Khi dựng tập, một câu gộp cho nghỉ luôn các tin S03, S05 không có bài nào trong tập (dưới 2 giây), cùng lý do nghỉ như bộ nạp ghi.
+
+Chỉ cho nghỉ trước các tin không có bài nào trong tập. Bộ nạp tìm tin kế bằng cách so bài chung với tin sống trong lượt, nên với các tin này nó không bao giờ tìm ra tin kế, và chỉ làm ba việc: đánh dấu nghỉ,
+đóng thẻ chờ duyệt của tin, ghi một dòng nhật ký. Câu gộp làm việc đầu; hai việc sau không ca nào đọc.
+
+@@NGHI@@
 
 Từng ca cần gì ở kho bài:
 
@@ -76,11 +87,13 @@ Từng ca cần gì ở kho bài:
 | AC-6 | mọi bài thử, hai bài mồi, thước giá phường | thước giá tính từ tin S06, tập này không đụng |
 | AC-8 | mọi bài thử, một bài mồi | số đo so với mốc của chính lượt |
 | AC-9 | bảng bài có dòng của cả hai kênh | thêm phép đếm: bảng bài thật trong `public` có 0 dòng thêm, sửa, xoá trong giao dịch (bộ đếm của DB) |
-| AC-3 | một bài mồi S05, vài bài S05 thật | như AC-4 |
 
 Hàm dựng tập nằm ở một tệp chung `pipeline/lib/tap-bai-nho.mjs`, hai bộ test cùng gọi.
 
-Ca treo: mỗi giao dịch đặt giờ cắt câu lệnh ở máy chủ DB bằng trần của ca. Hiện nay ca hết trần thì `node:test` báo đỏ nhưng câu lệnh vẫn chạy và giữ khoá 33033, ca kế chờ theo.
+Ca treo: hiện nay ca hết trần thì `node:test` báo đỏ nhưng câu lệnh vẫn chạy và giữ khoá 33033, ca kế chờ theo. Cắt theo từng câu không đủ: câu treo khởi muộn thì bị cắt muộn, còn ca treo bằng nghìn câu ngắn
+thì không bao giờ bị cắt. Dùng `transaction_timeout` của Postgres 17 (máy đang chạy 17.7), đặt bằng trần của ca ngay sau khi mở giao dịch: hết hạn thì máy chủ đóng kết nối, hoàn lại giao dịch và nhả khoá.
+
+@@CAT@@
 
 ## 4. Giờ đo được trên bản thử
 
@@ -93,7 +106,7 @@ Bản thử ở `_acceptance/rut-ngan-hai-bo-test-dai/probes/`, chạy trên M5 
 | test-posts AC-5 | 606 giây | 22 giây | 4% |
 | test-posts AC-6 | 559 giây | 32 giây | 6% |
 | test-posts AC-8 | 984 giây | 37 giây | 4% |
-| test-posts AC-9 | 342 giây | chưa có: bản thử thiếu bài S05 nên ca dừng ở giây 14 | |
+| test-posts AC-9 | 342 giây | 17 giây | 5% |
 | KDM-AC-3, cả ba chiều | khoảng 4.435 giây | khoảng 1.290 giây | 29% |
 
 Trong 1.290 giây ấy: lượt nền 869, chiều thường 298 (S06 theo tập 40), chiều không sửa dưới 1, chiều mở lọc 123. Chiều thường đưa cả sáu tin mồi về phường cũ và không tin nào khác đổi khu vực; chiều mở lọc
@@ -101,34 +114,39 @@ có tin S05 và S06 rơi vào khu vực mồi.
 
 Số cũ và số bản thử đo ở các lượt khác nhau nên chỉ để chọn lối. Số nghiệm thu đo lại cả hai bản trong cùng một lượt (AC-6).
 
-Nếu S06 vẫn nạp đủ ở chiều thường thì ba chiều mất khoảng 1.890 giây (43%), và cả tệp KDM quá trần 45 phút; đó là lý do dùng tập S06.
+Nếu S06 vẫn nạp đủ ở chiều thường thì ba chiều mất khoảng 2.070 giây (47%), và cả tệp KDM khoảng 50 phút, quá trần 45 phút; đó là lý do dùng tập S06.
 
 Cả tệp KDM sau vòng này khoảng 36 phút: KDM-AC-3 khoảng 21 phút, HT5-AC-3 khoảng 15 phút. Lượt nền tăng theo kho, nên trần 45 phút sẽ chật lại; lúc ấy phải xử HT5-AC-3.
 
-## 5. Mười bản mã hỏng
+## 5. Mười một bản mã hỏng
 
-Mỗi bản sửa đúng một chỗ trên bản sao cây mã, không đụng cây thật. Chạy với test cũ và test mới; bản nào cũ đỏ thì mới phải đỏ, đúng ca, cùng câu báo.
+Mỗi bản sửa đúng một chỗ trên bản sao cây mã, không đụng cây thật. Chạy với test cũ và test mới; đủ 16 ô phải đỏ ở cả hai bản, đúng ca, cùng câu báo. Bảng máy đọc: `rang/ma-tran.json`.
 
 | Mã | Chỗ hỏng | Ca phải đỏ |
 |---|---|---|
-| H1 | bộ đọc bài thôi gạt bài thử của kênh S03 | AC-2, AC-4, AC-5, AC-6 |
+| H1 | bộ đọc bài thôi gạt bài thử của kênh S03 | AC-2, AC-4, AC-5, AC-6, AC-8 |
 | H2 | bộ đọc bài thôi gạt bài thử của kênh S05 | AC-3 nguồn S05 |
-| H3 | bước cho nghỉ tin không chạy | AC-4 |
-| H4 | luôn ghi dòng «từ chối bài thử», kể cả khi không có | AC-5 |
-| H5 | lượt nạp rỗng không dừng | AC-5 |
-| H6 | bộ nạp S03 sửa một dòng bài, viết không tên lược đồ và viết có `public.` | AC-9 |
+| H3 | không cho nghỉ tin vắng lượt | AC-4, AC-8 |
+| H4 | luôn ghi dòng «từ chối bài thử», kể cả khi không gạt bài nào | AC-5 |
+| H5 | lượt nạp rỗng trả về êm, không dừng | AC-5 |
+| H6a, H6b | bộ nạp S03 sửa một dòng bài: câu ghi không tên lược đồ, và câu ghi có `public.` | AC-9 |
 | H7 | thước dư lượng không đếm người bán | AC-8 |
 | H8 | bước so giá không chấm tin S03 | AC-6 |
-| H9 | bộ đọc phường thôi lọc khu vực lạc và không hợp lệ | KDM-AC-3, chiều thường |
-| H10 | thước KDM luôn coi khu vực là hợp lệ | KDM-AC-3, hai chiều đỏ |
+| H9 | bộ đọc phường thôi lọc khu vực lạc và không hợp lệ | KDM-AC-3 |
+| H10 | thước KDM không báo tin trỏ khu vực không hợp lệ | KDM-AC-3 |
 
-H6 dạng `public.` là chỗ tập nhỏ có thể làm mù: bản cũ bắt được vì đọc thẳng `public`, bản mới chỉ bắt được nhờ phép đếm mới ở AC-9.
+H6b là chỗ tập nhỏ có thể làm mù: bản cũ bắt được vì đọc thẳng bảng thật, bản mới chỉ bắt được nhờ phép đếm mới ở AC-9 (bộ đếm dòng thêm, sửa, xoá của giao dịch, và số dòng của bảng để bắt cả TRUNCATE).
+
+Mười một bản này do máy chọn để mỗi ca có ít nhất một, không phải danh sách mọi lỗi mà bản cũ có thể bắt. Ma trận viết từ việc đọc mã; ô nào khi chạy thật mà bản cũ không đỏ thì phép đo dừng và báo, không tự sửa
+ma trận cho khớp.
 
 ## 6. Điều mất đi
 
-Sáu ca của test-posts trước đây vô tình nạp cả kho, nên một bài có chữ lạ làm bộ nạp chết thì chúng cũng đỏ. Điều ấy còn được bắt ở lượt nền của KDM-AC-3, ở SLT-DC, và ở job nạp mỗi 15 phút.
+1. Sáu ca của test-posts trước đây vô tình nạp cả kho, nên một bài có chữ lạ làm bộ nạp chết, hay một lỗi chỉ lộ khi dữ liệu lớn, thì chúng cũng đỏ. Tập bài chỉ bằng khoảng 0,6% kho.
+2. Chiều thường và chiều mở lọc của KDM không còn nạp lại toàn bộ 225 nghìn tin S06 sau khi thả mồi.
+3. Lưới 5.000 tin rải đều là 2,2% của S06: lỗi chạm 30 tin thì có khoảng 49% cơ hội lộ, chạm 135 tin thì khoảng 95%.
 
-Lượt đo S06 của KDM-AC-3 không còn nạp lại toàn bộ 225 nghìn tin sau khi thả mồi; phần ngoài tập chỉ còn được kiểm ở lượt nền, lúc chưa có mồi.
+Phần còn canh trên cả kho: lượt nền của KDM-AC-3 (S03, S05, S06), chiều thường (S03, S05), SLT-DC (S03), và job nạp mỗi 15 phút sau khi mã đã gộp.
 
 ## 7. Hồ sơ bị ảnh hưởng
 
@@ -147,3 +165,18 @@ Lượt đo S06 của KDM-AC-3 không còn nạp lại toàn bộ 225 nghìn tin
 | Kết cục | xanh · đỏ do mã · treo | AC-4, AC-7 |
 | Máy | M5 đo; Mac mini không chạy ca chạm DB; CI bỏ qua đúng các ca như trước | AC-6; ngoài phạm vi |
 | Ai đọc đầu ra | `pipeline_that`, lệnh `tin_rao_gan_do`, `tin_rao_gan_do_test`, phép kiểm «không ghi DB chung» | AC-8 |
+
+## 9. Giờ của lượt đo lấy bằng chứng
+
+Chạy một lần trên một khe M5, khoảng sáu giờ. Mã lành của AC-4 lấy từ phần đo giờ, không chạy lại.
+
+| Phần | Cách chạy | Ước |
+|---|---|---|
+| KDM-AC-3 bản cũ, cả tệp KDM bản mới | lần lượt | 74 + 36 phút |
+| Sáu ca test-posts bản cũ, bản mới | lần lượt | 67 + 3 phút |
+| Mười một bản hỏng với test cũ | ba làn | khoảng 210 phút máy |
+| Mười một bản hỏng với test mới, hai bản hỏng của AC-2 | ba làn | khoảng 95 phút máy |
+| Đường cũ của thước, bản cũ và mới; cho nghỉ hai cách; ca treo | ba làn | khoảng 100 phút máy |
+
+Bằng chứng ghim băm các tệp trong `paths` của tám phép đo. Bộ nạp còn gọi nhiều tệp khác và SQL trong DB; những thứ ấy đổi thì phép đo không tự đỏ, vì băm hết thì mọi PR của làn nạp đều buộc chạy lại sáu giờ. Bản mới
+của test vẫn chạy thật ở mỗi lượt `pipeline_that`.
