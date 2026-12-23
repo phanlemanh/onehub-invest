@@ -93,7 +93,8 @@ nhớ thêm mã lượt gần nhất cloud đã nhận (`luot_nhan`), ghi cùng 
 - **Hỏng nối nhau không che nhau:** lượt đứt sau khi cloud nhận, rồi lượt chép trọn kế cũng đứt trước khi cloud nhận, thì `luot_nhan` vẫn là mã cũ, vẫn khác dấu trên cloud, nên tiếp tục chép trọn.
 - Máy chưa có bảng sổ thì mọi lượt chép trọn như hôm nay.
 
-Số thật từ 07/12: 26 lượt hỏng lúc gửi, **0 lượt** rơi vào ca «không rõ», vì cả 26 dừng trước khi mở kết nối hoán đổi. Trước đó, 27 lượt hoán đổi bị cổng quản trị cắt giữa chừng (26/11–05/12), khi hoán đổi còn đi
+Số thật từ 07/12 tới 04:10 ngày 24/12: 27 lượt hỏng lúc gửi, **0 lượt** rơi vào ca «không rõ», vì cả 27 dừng trước khi mở kết nối hoán đổi. 10 trong 27 lượt là lỗi 429 (nhà cung cấp chặn tạm vì quá nhiều
+yêu cầu), dù mã đã tự gọi lại trong lượt. Ca mới nhất: lượt 02:26 ngày 24/12 hỏng ở bước đẩy bảng tạm lúc 02:33, lượt kế xong. Với luật này lượt kế chỉ gửi lại phần đổi thay vì chép trọn. Trước đó, 27 lượt hoán đổi bị cổng quản trị cắt giữa chừng (26/11–05/12), khi hoán đổi còn đi
 đường cũ. Vậy ca này có thật và phải kiểm.
 
 **(d) Chặn xoá quá nửa số dòng một bảng, ở mọi kiểu lượt.** HT10 chỉ chặn ở lượt tăng dần; lượt chép trọn 03:00 sẽ đẩy đúng thay đổi ấy lên. Nay lớp chặn so khoá của sổ với khoá máy thu ở **mọi** lượt, kể cả khi tăng

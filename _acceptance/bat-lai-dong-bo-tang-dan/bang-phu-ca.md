@@ -32,12 +32,12 @@ Số đếm từ sổ băm và nhật ký của máy thu, 22–23/12, chỉ đ�
 | Bảng bị bỏ qua ở lượt trọn rồi có lại | sổ dự án, 706 dòng; sáu bảng NG5 | giữ sổ của bảng ấy, dòng đã bỏ vẫn rời cloud | AC-3, AC-11 |
 | Từ điển tên nguồn đổi | 0 lần trong ngày đo | chép trọn (HT10) | HT10 |
 
-## 3. Lượt hỏng (49 lượt từ 07/12, đều là lượt trọn)
+## 3. Lượt hỏng (50 lượt từ 07/12 tới 04:10 ngày 24/12, đều là lượt trọn)
 
 | Pha | Số | Lượt kế | AC |
 |---|---:|---|---|
-| gửi, trước lời gọi hoán đổi: 429, 5xx, đứt mạng | 26 | tăng dần; ba lượt liền thì chép trọn | AC-4 |
-| mất kết nối trong hay sau lời gọi hoán đổi | 0 trên 26 từ 07/12; 27 lượt bị cổng quản trị cắt trong 26/11–05/12 | so mã lượt với cloud; khác hay không đọc được thì chép trọn | AC-4 |
+| gửi, trước lời gọi hoán đổi: 429 (10 lượt, mới nhất 02:26 ngày 24/12), 5xx, đứt mạng, 401 | 27 | tăng dần; ba lượt liền thì chép trọn | AC-4 |
+| mất kết nối trong hay sau lời gọi hoán đổi | 0 trên 27 từ 07/12; 27 lượt bị cổng quản trị cắt trong 26/11–05/12 | so mã lượt với cloud; khác hay không đọc được thì chép trọn | AC-4 |
 | soát tên nguồn | 11 | chép trọn, và dừng ở cùng bộ soát tới khi có người sửa | AC-4 |
 | bảng co bất thường (tổng dòng tụt) | 8, đều bảng dải diện tích ngày 11/12, trước HT64 | dừng tới khi người mở; dải diện tích có dòng sổ hợp lệ thì qua | AC-11 |
 | xoá quá nửa số dòng một bảng mà tổng không tụt | 0 trong tám cặp chụp, nhiều nhất 43 trên 12.882 | dừng ở mọi kiểu lượt tới khi người mở | AC-11 |
