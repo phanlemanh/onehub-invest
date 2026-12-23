@@ -10,6 +10,10 @@
    "p": "Sẽ trả nhóm Đất cho cả tin cho thuê đất, nay đang để trống. Chờ anh chọn ở Hỏi-1."
   },
   {
+   "id": "AC-3",
+   "p": "Sẽ giữ nguyên loại hình của mọi tin không phải đất."
+  },
+  {
    "id": "AC-4",
    "p": "Sẽ để trống loại con của căn mang loại đất trong danh bạ, và hai bản bảng đổi nói giống nhau."
   },
@@ -22,26 +26,22 @@
    "p": "Sẽ đo trên dữ liệu thật: số tin mang tên sai về 0, không trường nào khác của tin nào đổi."
   },
   {
-   "id": "AC-7",
-   "p": "Sẽ viết lại tài liệu API: đất nhận ra bằng nhóm Đất, loại con để trống."
-  },
-  {
    "id": "AC-8",
    "p": "Sẽ ghi thay đổi này vào trang nhật ký của API ở bản kế sau 0.3.1, đúng lời đã hứa với khách."
   },
   {
    "id": "AC-9",
    "p": "Sẽ giữ trang tin và Ops như cũ: người xem vẫn thấy chữ «Đất»."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chỉ sửa phần loại hình đất của API, sổ từ vựng và tài liệu; các phép thử cũ vẫn xanh."
   }
  ],
  "wont_do": [
   {
-   "id": "AC-3",
-   "p": "Sẽ KHÔNG đổi loại hình của tin nào khác ngoài đất."
-  },
-  {
-   "id": "AC-10",
-   "p": "Chặn mọi tệp ngoài phần loại hình đất của API, sổ từ vựng và tài liệu."
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG để tài liệu API còn nêu tên sai; tài liệu chỉ cách nhận ra tin đất bằng nhóm Đất."
   },
   {
    "id": "OOS-1",
