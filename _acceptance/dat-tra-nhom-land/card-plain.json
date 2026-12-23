@@ -3,11 +3,11 @@
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ trả tin bán đất với nhóm Đất và để trống loại con, ở cả ba cách lấy tin."
+   "p": "Sẽ trả tin bán đất với nhóm Đất và để trống loại con, ở cả ba cách lấy tin: 15.371 tin, trong đó 4.366 tin đang hiện trên trang."
   },
   {
    "id": "AC-2",
-   "p": "Sẽ trả nhóm Đất cho cả tin cho thuê đất, nay đang để trống. Chờ anh chọn ở Hỏi-1."
+   "p": "Sẽ trả nhóm Đất cho cả 671 tin cho thuê đất, nay đang để trống. Chờ anh chọn ở Hỏi-1."
   },
   {
    "id": "AC-3",
@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ để trống loại con của căn mang loại đất trong danh bạ, và hai bản bảng đổi nói giống nhau."
+   "p": "Sẽ để trống loại con của căn mang loại đất trong danh bạ. Hôm nay chưa có căn nào như vậy."
   },
   {
    "id": "AC-5",
@@ -23,7 +23,7 @@
   },
   {
    "id": "AC-6",
-   "p": "Sẽ đo trên dữ liệu thật: số tin mang tên sai về 0, không trường nào khác của tin nào đổi."
+   "p": "Sẽ đo trên dữ liệu thật: số tin mang tên sai từ 15.371 về 0, không trường nào khác của tin nào đổi."
   },
   {
    "id": "AC-8",

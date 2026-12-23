@@ -13,3 +13,11 @@ in_("phát biểu loại đất trên Unit (kể cả đã rút)", "SELECT count
 in_("bảng tra ref_lookup, trục loại hình: mã|giá trị chuẩn|nhãn|riêng", "SELECT lookup_value, coalesce(standard_lookup_value,'(trống)'), label_vi, is_local FROM ref_lookup WHERE lookup_name='property_type' ORDER BY sort_order;");
 in_("cột chữ của sale_offers", "SELECT string_agg(column_name, ', ' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_name='sale_offers' AND table_schema='public';");
 in_("view, hàm trong DB có nhắc standard_lookup_value", "SELECT 'view '||viewname FROM pg_views WHERE definition ILIKE '%standard_lookup_value%' UNION ALL SELECT 'hàm '||proname FROM pg_proc WHERE prokind='f' AND prosrc ILIKE '%standard_lookup_value%';");
+// Vì sao bản rà 23/12 ghi 4.378 và 268: cắt tin đất theo điều kiện «đang hiện» của trang tin (VISIBLE ở app/src/lib/offers-public.ts).
+in_("tin đất theo điều kiện: loại tin|API trả|thấy trong 30 ngày|đang hiện trên trang tin", `WITH moc AS (SELECT max(last_seen) m FROM sale_offers)
+  SELECT o.kind, count(*), count(*) FILTER (WHERE o.last_seen >= moc.m - interval '30 days'),
+    count(*) FILTER (WHERE o.last_seen >= moc.m - interval '30 days' AND o.price_vnd > 0 AND o.area_id IS NOT NULL
+      AND (o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))
+      AND (o.kind <> 'sale' OR o.price_vnd >= 500000000) AND (o.kind <> 'rent_lt' OR (o.price_vnd >= 500000 AND o.price_vnd < 500000000)))
+  FROM sale_offers o, moc WHERE o.property_type='land' AND o.kind IN ('sale','rent_lt') AND o.source NOT IN ${AN} GROUP BY 1;`);
+in_("tin phòng cho thuê theo 30 ngày (bản rà ghi 16.982)", "WITH moc AS (SELECT max(last_seen) m FROM sale_offers) SELECT count(*), count(*) FILTER (WHERE o.last_seen >= moc.m - interval '30 days') FROM sale_offers o, moc WHERE o.property_type='room' AND o.kind='rent_lt' AND o.source NOT IN " + AN + ";");

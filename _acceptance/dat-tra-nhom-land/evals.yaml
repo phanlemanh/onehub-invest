@@ -47,7 +47,7 @@ evals:
     executor: script
     chay_rieng: true
     cmd: node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/dat-tra-nhom-land/probes/so-that.mts
-    expected: "exit 0 trên M5, bản chép oneinvest_may_thu, phiên chỉ đọc (máy khác → thoát 3); dựng phần tử của MỌI tin bán và thuê dài hạn API trả bằng hàm phanTu của cây đang chấm và của commit mốc (rang/moc.txt), so từng khoá. In 'Unimproved Land: <trước> → 0' với số trước ≥ 4.000, số tin nhóm Land trước → sau, số tin có khoá khác đổi = 0, số tin không phải đất bị đổi = 0. Chiều đỏ cùng dữ liệu: đưa hàm ở commit mốc vào vai bản mới → thoát 1 với 'PB44 còn tin mang Unimproved Land'"
+    expected: "exit 0 trên M5, bản chép oneinvest_may_thu, phiên chỉ đọc (máy khác → thoát 3); dựng phần tử của MỌI tin bán và thuê dài hạn API trả bằng hàm phanTu của cây đang chấm và của commit mốc (rang/moc.txt), so từng khoá. In 'Unimproved Land: <trước> → 0' với số trước ≥ 10.000, số tin nhóm Land trước → sau, số tin có khoá khác đổi = 0, số tin không phải đất bị đổi = 0. Chiều đỏ cùng dữ liệu: đưa hàm ở commit mốc vào vai bản mới → thoát 1 với 'PB44 còn tin mang Unimproved Land'"
     paths: ["data-api/src/contract/listing.ts", "data-api/src/routes/listings.ts", "_acceptance/dat-tra-nhom-land/probes/so-that.mts", "_acceptance/dat-tra-nhom-land/probes/doc-ban-chep.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7

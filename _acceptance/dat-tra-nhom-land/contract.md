@@ -27,14 +27,15 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
 
 ## Bảng phủ ca
 
-Số của bản rà 23/12 (`docs/research/ra-soat-bon-luat-chung-2312.md`, C4); đếm lại trên M5 trước khi trình.
+Đếm 24/12 trên bản chép DB máy thu ở M5 (tin thấy sau cùng: 23/12 13:47 giờ Việt Nam), `probes/do-nen.mjs`. Bản rà 23/12 ghi 4.378 và 268: đó là tin
+**đang hiện** trên trang tin; API trả cả tin cũ nên số bị chạm lớn hơn. Cloud, nơi `vnre.io` đọc, chưa đếm.
 
 | Ô | Số đếm | Hôm nay trả | Sau hàng này | Ai đọc đầu ra này phía sau | AC |
 |---|---:|---|---|---|---|
-| Tin bán đất | 4.378 | `Land` · `Unimproved Land` | `Land` · trống | khách API, Inventory | AC-1, AC-6 |
-| Tin cho thuê đất | 268 | trống · trống | `Land` · trống (Hỏi-1) | khách API, Inventory | AC-2, AC-6 |
-| Căn danh bạ mang loại đất | đang đếm | `Unimproved Land` | trống | khách API | AC-4 |
-| Tin loại khác, mọi loại tin | phần còn lại | như bảng cũ | không đổi | khách API | AC-3, AC-6 |
+| Tin bán đất API trả (đang hiện 4.366; trong bộ lọc giá tốt từ 5%: 4.853) | 15.371 | `Land` · `Unimproved Land` | `Land` · trống | khách API, Inventory | AC-1, AC-6 |
+| Tin cho thuê đất API trả (đang hiện 270) | 671 | trống · trống | `Land` · trống (Hỏi-1) | khách API, Inventory | AC-2, AC-6 |
+| Căn danh bạ mang loại đất, trong 310.392 căn | 0 | `Unimproved Land` | trống | khách API | AC-4 |
+| Tin loại khác, bán và thuê dài hạn | 226.598 | như bảng cũ | không đổi | khách API | AC-3, AC-6 |
 | Dòng «đất» của bảng tra ở DB máy thu | 1 | `UnimprovedLand` | `Land (PropertyType)` | chỉ lệnh so DB với sổ | AC-5 |
 | Tin đất trên trang tin và Ops | — | chữ «Đất» | chữ «Đất» | người mua, người vận hành | AC-9 |
 
@@ -52,7 +53,7 @@ Số của bản rà 23/12 (`docs/research/ra-soat-bon-luat-chung-2312.md`, C4);
 - AC-5: Given DB có mọi migration trước đó, When áp migration của hàng, Then đúng một dòng bảng tra đổi (loại hình · đất) sang `Land
   (PropertyType)`, nhãn «Đất» giữ nguyên; áp lần hai không đổi gì; lệnh so DB với sổ từ vựng ra 0 lệch; tệp lùi trả đúng dòng cũ.
 - AC-6: Given bản chép DB máy thu trên M5, When dựng mọi tin bán và thuê dài hạn mà API trả bằng mã mới và mã cũ, Then số tin mang
-  `Unimproved Land` từ 4.378 xuống 0, số tin nhóm `Land` từ 4.378 lên 4.646, và không trường nào khác của tin nào đổi. Số đếm lại lúc
+  `Unimproved Land` từ 15.371 xuống 0, số tin nhóm `Land` từ 15.371 lên 16.042, và không trường nào khác của tin nào đổi. Số đếm lại lúc
   chấm vì tin thay đổi hằng ngày.
 - AC-7: Given `/openapi.json`, các trang `/docs` và README của API, When đọc phần loại hình của tin và của căn, Then không chỗ nào còn nêu
   `Unimproved Land` (trừ dòng nhật ký kể thay đổi). Phần tin rao, ở cả mô tả trường lẫn README, có câu «Land listings carry no
@@ -70,7 +71,7 @@ Số của bản rà 23/12 (`docs/research/ra-soat-bon-luat-chung-2312.md`, C4);
 
 | Mạnh chọn | Tiêu chí đổi | Phép đo đổi |
 |---|---|---|
-| Hỏi-1: để tin cho thuê đất trống nhóm như hôm nay | bỏ AC-2; AC-3 còn một ô đổi; AC-6 số nhóm `Land` giữ 4.378; AC-7 câu dẫn chỉ nói tin bán | bỏ E2; sửa E3, E6, E7 |
+| Hỏi-1: để tin cho thuê đất trống nhóm như hôm nay | bỏ AC-2; AC-3 còn một ô đổi; AC-6 số nhóm `Land` giữ 15.371; AC-7 câu dẫn chỉ nói tin bán | bỏ E2; sửa E3, E6, E7 |
 
 ## Coverage
 

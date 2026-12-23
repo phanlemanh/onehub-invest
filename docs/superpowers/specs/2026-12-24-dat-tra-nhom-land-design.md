@@ -16,7 +16,7 @@ Dò `git grep -i unimproved` và mọi bên đọc `property_type`, `standard_lo
 | Bên đọc | Đọc gì | Đổi gì |
 |---|---|---|
 | `/v1/listings`: danh sách, chi tiết, lọc giá tốt | `BANG_LOAI_HINH` ở `data-api/src/contract/listing.ts:109` | loại con thành trống |
-| `/v1/properties`: căn trong danh bạ | `PROPERTY_SUB_TYPE` ở `data-api/src/contract/property.ts:79`, bản sao ở `pipeline/mappings.yaml:1229` | đổi bảng; số căn đang mang loại đất: xem mục «Số đo nền» |
+| `/v1/properties`: căn trong danh bạ | `PROPERTY_SUB_TYPE` ở `data-api/src/contract/property.ts:79`, bản sao ở `pipeline/mappings.yaml:1229` | đổi bảng; hôm nay 0 căn mang loại đất |
 | Bộ lọc của API | không có tham số lọc theo loại hình | không đổi |
 | `/v1/price-stats`, `/v1/markets`, `/v1/projects` | không trả loại con | không đổi |
 | Tài liệu: `/openapi.json`, `/docs`, `data-api/README.md:174` | chữ mô tả lấy `Unimproved Land` làm ví dụ | viết lại |
@@ -81,4 +81,16 @@ Một dòng bảng tra. Hồ sơ áp viết ở S3 với đủ năm thứ: lện
 
 Bản chép DB máy thu trên M5, chỉ đọc, `_acceptance/dat-tra-nhom-land/probes/do-nen.mjs`.
 
-Chưa đếm lại: chờ khe M5. Số tạm lấy từ bản rà 23/12: 4.378 tin bán đất, 268 tin cho thuê đất.
+Đo 24/12; tin thấy sau cùng trong bản chép là 23/12 13:47 giờ Việt Nam.
+
+| | Bán đất | Cho thuê đất |
+|---|---:|---:|
+| API trả, gồm cả tin cũ | 15.371 | 671 |
+| Thấy trong 30 ngày | 4.967 | 284 |
+| Đang hiện trên trang tin | 4.366 | 270 |
+
+- Mọi tin đất đều từ S06. Trong bộ lọc giá tốt từ 5% có 4.853 tin bán đất.
+- Bản rà 23/12 ghi 4.378 và 268: gần đúng dòng cuối, không phải số API trả.
+- Danh bạ: 0 trên 310.392 căn mang loại đất, và chưa có phát biểu loại đất nào cho căn.
+- Không view hay hàm nào trong DB đọc giá trị chuẩn của bảng tra.
+- Cloud, nơi `vnre.io` đọc, chưa đếm.
