@@ -10,6 +10,7 @@ for x in "$@"; do
     test-posts) node $P/ban-thu-test-posts.mjs 2000 > "$T"; bash db/db-thu.sh oneinvest_suite_ht83b --chay node --test "$T" 2>&1 | grep -vE 'broker:' ;;
     test-posts-s05) node $P/ban-thu-test-posts.mjs 2000 > "$T"; bash db/db-thu.sh oneinvest_suite_ht83b --chay node --test --test-name-pattern='^AC-(9|3) ' "$T" 2>&1 | grep -vE 'broker:' ;;
     bo-sung) bash db/db-thu.sh oneinvest_suite_ht83m --chay node $P/do-bo-sung.mjs ;;
+    nghi) bash db/db-thu.sh oneinvest_suite_ht83n --chay node $P/do-nghi.mjs ;;
     kdm) bash db/db-thu.sh oneinvest_suite_ht83k --chay node $P/ban-thu-kdm.mjs ;;
   esac
 done
