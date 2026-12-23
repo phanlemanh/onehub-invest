@@ -423,8 +423,8 @@ export const CHILD_OF_LIVE = {
   property_offers: ["offer_id", "sale_offers", "offer_id"],
   offer_price_rank: ["offer_id", "sale_offers", "offer_id"],
   offer_area_band: ["offer_id", "sale_offers", "offer_id"],
-  // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. GT9 (tin đọc từ ảnh) gộp sau phải thêm bảng này vào
-  // IMAGE_ONLY_ROWS — test VT1-AC-4/chot-tin-anh đỏ khi thiếu.
+  // VT1 gan-tin-len-cloud: nơi gắn danh bạ của tin chỉ lên cùng tin sống. Mỗi bảng con của sale_offers ở đây phải có mục trong
+  // IMAGE_ONLY_ROWS (tin đọc từ ảnh ở lại máy thu) — test HT69-AC-2 đỏ khi thiếu.
   offer_registry_link: ["offer_id", "sale_offers", "offer_id"],
   // AC1 anh-tin-cong-khai: ảnh công khai chỉ lên cùng tin sống (tin rút, gộp, nghỉ thì dòng ảnh không lên).
   media_public: ["resource_record_key", "sale_offers", "offer_id"],
@@ -627,6 +627,9 @@ export const IMAGE_ONLY_ROWS = {
   offer_price_rank: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   // VT1 (offer_registry_link, con của tin sống): dòng gắn căn của tin đọc từ ảnh ở lại máy thu cùng tin (d-…-45).
   offer_registry_link: `${q("offer_id")} NOT IN (${TIN_ANH})`,
+  // HT69 (chan-tin-anh-len-cloud): ảnh công khai và dải diện tích của tin đọc từ ảnh ở lại máy thu cùng tin.
+  media_public: `${q("resource_record_key")} NOT IN (${TIN_ANH})`,
+  offer_area_band: `${q("offer_id")} NOT IN (${TIN_ANH})`,
   // Nhà ở lại khi gắn ít nhất một tin đọc từ ảnh mà không gắn tin SỐNG nào khác. Vế «tin khác» chỉ đếm tin sống: dòng
   // property_offers trỏ tin đã nghỉ không kéo nhà lên cloud (S4 vòng 1, rò nhà chỉ có tin ảnh + tin nghỉ). Nhà không gắn tin ảnh
   // nào giữ nguyên đường cũ, kể cả nhà chỉ còn tin nghỉ.
@@ -638,6 +641,22 @@ export const IMAGE_ONLY_ROWS = {
   sellers: `${q("phone_hash")} NOT IN (SELECT ${q("seller_phone_hash")} FROM ${q("sale_offers")}
     WHERE ${q("seller_phone_hash")} IS NOT NULL GROUP BY 1 HAVING bool_and(${q("offer_id")} IN (${TIN_ANH})))`,
 };
+
+/** HT69: bảng con của tin được phép lên cloud cả dòng của tin đọc từ ảnh — bảng → lý do. Rỗng theo Hỏi-1 (Mạnh 21/12). */
+export const NGOAI_LE_TIN_ANH = Object.freeze({});
+
+/**
+ * HT69: bảng con của sale_offers trong FILL mà mục IMAGE_ONLY_ROWS thiếu, rỗng hay so sai cột — rỗng là sạch. Hàm thuần, chạy trong
+ * `npm test` nên bảng con thêm sau này mà quên bộ lọc thì CI đỏ.
+ * @param {{ con?: Record<string, string[]>, loc?: Record<string, string>, fill?: string[], ngoaiLe?: Record<string, string> }} [o]
+ * @returns {string[]}
+ */
+export function bangConThieuLocTinAnh({ con = CHILD_OF_LIVE, loc = IMAGE_ONLY_ROWS, fill = FILL, ngoaiLe = NGOAI_LE_TIN_ANH } = {}) {
+  return Object.entries(con)
+    .filter(([t, [cot, cha]]) => cha === "sale_offers" && fill.includes(t) && !ngoaiLe[t] && loc[t] !== `${q(cot)} NOT IN (${TIN_ANH})`)
+    .map(([t]) => t)
+    .sort();
+}
 
 /**
  * GT9: bộ lọc tin đọc từ ảnh cho câu đọc local, dò view 119 trên chính DB sắp đọc. syncOnce và thước AC-8 cùng gọi hàm này, để
@@ -654,6 +673,20 @@ export async function locTinAnh(local) {
     throw new Error("GT9: có sổ s03_image_post_reads mà thiếu view s03_image_offer_ids — dừng đồng bộ, không đẩy tin đọc từ ảnh lên cloud");
   }
   return { coAnh: anh?.ok === true };
+}
+
+/**
+ * HT69: điều kiện SQL «tin này là tin đọc từ ảnh» cho các bộ chạy ở máy thu (dựng ảnh công khai, thước, lô mẫu, lệnh dọn), dựng từ
+ * CHÍNH mệnh đề IMAGE_ONLY_ROWS.sale_offers để luật có một chỗ. Đi qua locTinAnh nên có sổ bài ảnh mà thiếu view thì ném; DB chưa áp
+ * 119 thì điều kiện là `false`. Chỉ tính tin sống (sale_offers là view tin sống).
+ * @param {{ query: (sql: string) => Promise<{ rows: any[] }> }} local
+ * @returns {Promise<{ laTinAnh: (cot: string) => string }>} `cot`: biểu thức SQL mang mã tin
+ */
+export async function dieuKienTinAnh(local) {
+  const { coAnh } = await locTinAnh(local);
+  return {
+    laTinAnh: (cot) => (coAnh ? `${cot} IN (SELECT ${q("offer_id")} FROM ${q("sale_offers")} WHERE NOT (${IMAGE_ONLY_ROWS.sale_offers}))` : "false"),
+  };
 }
 
 // ---- NG5 AC-9: dữ liệu Người suy từ tin S03 đọc từ ảnh ở lại máy thu (ADR-0018 mục 6) ----
