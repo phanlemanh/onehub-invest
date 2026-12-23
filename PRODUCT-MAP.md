@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>333 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>227 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>228 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -196,6 +196,7 @@ flowchart TD
 - Người gắn nhãn mở màn gắn nhãn trên /ops, gắn trường lõi cho tin của lát mà không thấy giá trị máy đoán, và 20% tin được gắn trùng để đo đồng thuận (`man-gan-nhan-mu`)
 - Bản khai công cụ app/docs/api/mcp-tools.json khớp sổ bề mặt API: công cụ tin rao đòi bearer ops hoặc bị gỡ, không công cụ nào ghi «public» trái sổ (`mcp-tools-theo-so-be-mat`)
 - Ảnh của tin S03 và S06 nằm ở một bảng media canonical theo RESO Media nối với offer, và /ops/review, /ops/data-flow ở máy thu đọc ảnh từ bảng này (`media-canonical-reso`)
+- Người vận hành mở khối «Một Căn Nhà» trên /ops/quality và thấy nhãn «Lệch tự soát» kèm tên phép soát ở đúng chỉ số có số tự kiểm lệch nhau, ở cả tab Tổng lẫn các tab khu vực; chỉ số khớp thì không có nhãn (`mot-can-nha-bao-so-lech`)
 - Hai tệp chạy thật trong đường ống còn gọi thẳng nhà cung cấp model (nháp nhãn PL35, bench trích xuất) chuyển sang một cửa của agent — model theo cấu hình, trần tiền của lượt, mỗi lời gọi một dòng ai_calls (`mot-cua-goi-model`)
 - Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0 (`nang-kit-3-11-0`)
 - Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm bảng hồ sơ đã ký dùng đường kit cũ (ghim lại khi lưới trước-gộp gọi tên) (`nang-kit-delivery-loop-3-9-0`)
