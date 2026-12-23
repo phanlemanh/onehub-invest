@@ -86,3 +86,5 @@ Source input: hàng 12, mục 6 của `docs/research/ra-soat-bon-luat-chung-2312
 ## Notes
 
 - Không migration, không ghi DB, không đổi `pipeline/`. Không có gì phải áp sau khi gộp.
+- Đường nền chưa chạy trọn: lượt 23/12 trên M5-3, commit `3bcf07bf3`, dừng lúc 17:07 giờ VN để nhường khe. Bộ test `agent`, `app` (lint),
+  `app_ui` và `pipeline_a` xanh; `pipeline_b` dở; bốn bộ sau chưa chạy. Giám sát xếp chạy lại trước khi viết mã.
