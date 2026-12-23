@@ -100,7 +100,7 @@ function doLo(v: string | null): Set<"nha" | "ngo"> {
 
 // ── Bất biến trên mọi tin ───────────────────────────────────────────────────────────────────────────────────────────
 const HO = /(?:đường số|(?<!dân )phố số|(?<!\p{L})(?:cây|cầu|kênh|đê|tuyến) số|quốc lộ|tỉnh lộ|đường tỉnh|hương lộ|đường huyện|vành đai|tháng)\s+\d+[a-zđ]?(?![\p{L}\d])|liên (?:khu|ấp)\s+\d+(?:\s?[-/]\s?\d+)*(?![\p{L}\d])/giu;
-const NGUYEN_DOAN = [/^(?:đường\s+)?\d{1,3}\s?-?\s?(?:cl|tml)$/iu, /^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?(?!sn\d)[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5|8\/3|26\/3|27\/7|23\/9|22\/12)$/u, /^đường 100 bình thới$/u];
+const NGUYEN_DOAN = [/^(?:đường\s+)?(?!(?:sn|so|số|hẻm|ngõ|hem|ngo|lo|lô|kp|nha|nhà|pn|căn)\d)[a-zđ]{2,4}\d+(?:-\d+)?$/iu, /^(?:đường\s+)?\d{1,3}\s?-?\s?(?:cl|tml)$/iu, /^(?:đường\s+)?(?:đt|dt|ql|tl|đh|dh|dx|đx|hl)\s?\d+[a-z]?$/iu, /^(?:đường\s+)?(?!sn\d)[a-z]{1,2}\d+[a-z]?$/iu, /^đường \d+[a-z]?$/iu, /^(?:đường\s+)?\d+ tháng \d+$/iu, /^(?:đường\s+)?(?:30\/4|3\/2|2\/9|19\/5|1\/5|8\/3|26\/3|27\/7|23\/9|22\/12)$/u, /^đường 100 bình thới$/u];
 const gon = (s: string) => s.normalize("NFC").replace(/\u00D0/g, "Đ").toLowerCase().replace(/\s+/g, " ");
 /** Địa danh kèm số («Thạnh Lộc 29»): cả đoạn là chữ rồi một số, không có chữ chỉ nhà, lô, hẻm. */
 const DIA_DANH_SO = (d: string) => /^(?:\p{L}+ ){2,}\d{1,3}[a-zđ]?$/u.test(d) && !d.split(" ").some((x) => (BO.has(x) && x !== "đường") || /^(?:tiền|diện|đất|hộ|kios|kiot|tầng|tòa|toà)$/.test(x));
@@ -128,10 +128,48 @@ const matChu = (goc: string, ra: string) => {
   const co = new Set(tu(ra));
   return tu(vao).some((x) => !co.has(x) && !BO.has(x) && !/^x+$/.test(x)) || kiet(vao) > kiet(ra);
 };
+/**
+ * Bất biến không dựa vào danh sách tên nào: đầu ra là đầu vào bỏ bớt, không thêm chữ, không đảo chỗ. Trả lỗi đầu tiên, hay null.
+ * Chỉ chữ của cụm được đổi chỗ, và phải đúng loại đã có ở đầu vào; tiếng bị bỏ phải là từ báo số nhà hoặc dính với số.
+ */
+const LOAI: readonly [string, RegExp][] = [["ngõ", /^(?:ngõ|ngỏ|ngo|ng)$/], ["ngách", /^(?:ngách|ngach|nghách|ngạch|ngh)$/], ["hẻm", /^(?:hẻm|hẽm|hèm|hẻn|hém|hêm|hem)$/], ["kiệt", /^(?:kiệt|kiêt|kiet)$/]];
+const loaiCua = (x: string) => LOAI.find(([, m]) => m.test(x))?.[0];
+const BO_THEM = new Set("no so sô nha thửa đất tờ bản đồ phòng cũ mới hộ và đến mét ter cư".split(" "));
+function batBien(vao: string, ra: string): string | null {
+  const cat = (s: string) => gon(s).match(/\p{L}+|\d+/gu) ?? [];
+  const v = cat(vao), r = cat(ra), v1 = v.filter((x) => !loaiCua(x)), r1 = r.filter((x) => !loaiCua(x));
+  let i = 0;
+  const bo: number[] = [];
+  for (const x of r1) { while (i < v1.length && v1[i] !== x) bo.push(i++); if (i >= v1.length) return "thêm hay đảo chữ"; i++; }
+  for (; i < v1.length; i++) bo.push(i);
+  for (const k of bo) {
+    const x = v1[k];
+    if (/^\d/.test(x) || BO.has(x) || BO_THEM.has(x)) continue;
+    // Tiếng một, hai, ba chữ cái dính với số («12A», «K45», «bis»): thuộc mã số nhà. Tiếng dài hơn, hay đứng xa số, là chữ của tên.
+    if (x.length <= 3 && (/^\d/.test(v1[k + 1] ?? "") || /^\d/.test(v1[k - 1] ?? "")) && !(k === v1.length - 1 && new RegExp(` ${x}$`, "u").test(gon(vao).trim()) && !/\d ?\p{L}+$/u.test(gon(vao).trim()))) continue;
+    return "mất chữ";
+  }
+  // Mã mất số («CMT8» ra «CMT», «ĐHT19» ra «ĐHT»): phần chữ còn đứng một mình mà đầu vào không có.
+  const tuV = gon(vao).split(/[\s,()]+/), tuR = new Set(gon(ra).split(/[\s,()]+/));
+  if (tuV.some((x) => { const m = /^(\p{L}{2,})\d+[a-zđ]?$/u.exec(x); return m && !loaiCua(m[1]) && !BO.has(m[1]) && !tuR.has(x) && tuR.has(m[1]) && !tuV.includes(m[1]); })) return "mất số của mã";
+  // «Đường D5/Lê Lai»: mã đứng ngay sau «đường» là tên, không được mất.
+  if ([...gon(vao).matchAll(/đường ([a-zđ]{1,3}\d+)(?![\d])(?!\/\d)/gu)].some((m) => !gon(ra).includes(m[1]))) return "mất mã đường";
+  const lv = v.map(loaiCua).filter(Boolean), lr = r.map(loaiCua).filter(Boolean);
+  if (lr.some((x) => !lv.includes(x)) && !/(?<!\p{L})k\.?\d/iu.test(vao)) return "đổi loại ngõ, hẻm";
+  if (lv.length && !lr.length && !/kiệt|kiet/iu.test(vao)) return "mất chữ ngõ, hẻm";
+  return null;
+}
+/** Một hay hai chữ số bị bỏ mà đứng ngay sau một tiếng của tên, không gạch chéo, không có chữ báo số nhà: có thể là số của tên đường. */
+function boSoCuaTen(vao: string, ra: string): boolean {
+  const con = gon(ra).match(/\d+/gu) ?? [];
+  return tach(vao).some((d) => [...d.matchAll(/(\p{L}+)[ .,-]*(\d+)(?![\d/])(?! ?\/)/gu)].some((m) => !BO.has(m[1]) && !BO_THEM.has(m[1]) && !loaiCua(m[1]) && m[1].length > 1 && m[2].length < 3 && !/\/ ?$/.test(d.slice(0, m.index + m[0].length - m[2].length)) && !con.includes(m[2])));
+}
 /** Phần của một đoạn sau số nhà, chữ cụm và dấu đứng đầu. */
 const sauSo = (d: string) => { const w = d.split(/[\s-]+/); while (w.length && (BO.has(w[0]) || /\d/.test(w[0]) || !/\p{L}/u.test(w[0]))) w.shift(); return w.join(" "); };
 /** Ô thành null chỉ khi không có tên đường. Xét TỪNG đoạn, kể cả sau phường, tổ, ấp: đoạn có số nhà hay cụm ngõ kèm chữ, đoạn có chữ
  *  «đường», và đoạn đứng trước mọi đơn vị hành chính đều là tên đường. Chỉ còn tên quận, tỉnh viết trống sau phường thì không phải. */
+/** Phép bất biến không có báo nhầm đáng kể (24/12: 2 tin trên 218.463), nên trần thấp hơn trần 30 của AC-7. */
+const TRAN_BAT_BIEN = 10;
 const nullDung = (vao: string) => {
   let thayHC = false;
   for (const d of tach(vao)) {
@@ -149,8 +187,8 @@ const nullDung = (vao: string) => {
 };
 
 function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
-  const r = { tin: ds.length, truoc: 0, truocNha: 0, truocNgo: 0, sau: 0, sauNha: 0, sauNgo: 0, matPhuong: 0, matTen: 0, matChu: 0, trong: 0, trongLa: 0, soTran: 0, doi: 0 };
-  const vd: Record<string, string[]> = { sot: [], matPhuong: [], matTen: [], matChu: [], trongLa: [] };
+  const r = { tin: ds.length, truoc: 0, truocNha: 0, truocNgo: 0, sau: 0, sauNha: 0, sauNgo: 0, matPhuong: 0, batBien: 0, boSo: 0, duongSo: 0, matTen: 0, matChu: 0, trong: 0, trongLa: 0, soTran: 0, doi: 0 };
+  const vd: Record<string, string[]> = { sot: [], matPhuong: [], batBien: [], boSo: [], matTen: [], matChu: [], trongLa: [] };
   for (const t of ds) {
     if (!t.d?.trim()) continue;
     const a = truoc(t.d), b = f(t.d), lo = doLo(a);
@@ -168,7 +206,13 @@ function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
       if (!nullDung(t.d)) { r.trongLa++; vd.trongLa.push(che(t.d)); }
       continue;
     }
-    if (gon(a ?? "") !== gon(b)) r.doi++;
+    if (gon(a ?? "") !== gon(b)) {
+      r.doi++;
+      const loi = batBien(t.d, b);
+      if (loi) { r.batBien++; vd.batBien.push(`${loi}: ${che(t.d)} → ${che(b)}`); }
+      if (boSoCuaTen(t.d, b)) { r.boSo++; vd.boSo.push(`${che(t.d)} → ${che(b)}`); }
+    }
+    if (/^đường \d{1,2}[a-zđ]? \p{L}{2,} \p{L}{2,}/u.test(tach(b)[0])) r.duongSo++;
     if (matChu(t.d, b)) { r.matChu++; vd.matChu.push(`${che(t.d)} → ${che(b)}`); }
     if (/\p{L}{2,} \d+[a-zđ]?$/u.test(tach(b)[0]) && !gon(b).match(HO) && !NGUYEN_DOAN.some((x) => x.test(tach(b)[0]))) r.soTran++;
   }
@@ -176,12 +220,15 @@ function do_(ten: string, ds: Tin[], truoc: Ham, f: Ham) {
   console.log(`lộ số nhà hay số ngõ: ${r.truoc} → ${r.sau} (trần ${TRAN}) · số nhà ${r.truocNha} → ${r.sauNha}, số ngõ ${r.truocNgo} → ${r.sauNgo}`);
   console.log(`phần tên mang số bị mất: ${r.matTen} · mất chữ của tên đường: ${r.matChu} · ô thành trống: ${r.trong}, sai dạng: ${r.trongLa} · mất phường, quận: ${r.matPhuong}`);
   console.log(`đổi chữ (không kể trống): ${r.doi} · số trần cuối tên, giữ theo phạm vi: ${r.soTran}`);
+  console.log(`trái bất biến (thêm, đảo, mất chữ, đổi loại ngõ): ${r.batBien} · số sau tên bị bỏ, cần đọc: ${r.boSo} · «Đường NN <tên>», không phân được số nhà với tên: ${r.duongSo}`);
   const dem = (x: string[]) => [...x.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())].sort((p, q) => q[1] - p[1]).slice(0, 40).map(([k, n]) => `    ${n}× ${k}`).join("\n");
   for (const [k, x] of Object.entries(vd)) if (x.length) console.log(`  [${k}]\n${dem(x)}`);
   const loi: string[] = [];
   if (r.sau > TRAN) loi.push(`PB43 còn lộ: ${ten} ${r.sau} tin`);
   if (r.matTen) loi.push(`PB43 mất phần tên mang số: ${ten} ${r.matTen} tin`);
   if (r.matPhuong) loi.push(`PB43 mất phường, quận: ${ten} ${r.matPhuong} tin`);
+  if (r.batBien > TRAN_BAT_BIEN) loi.push(`PB43 trái bất biến: ${ten} ${r.batBien} tin`);
+  if (r.boSo > TRAN) loi.push(`PB43 bỏ số của tên: ${ten} ${r.boSo} tin`);
   if (r.matChu) loi.push(`PB43 mất chữ: ${ten} ${r.matChu} tin`);
   if (r.trongLa) loi.push(`PB43 trống sai dạng: ${ten} ${r.trongLa} tin`);
   return { r, loi };

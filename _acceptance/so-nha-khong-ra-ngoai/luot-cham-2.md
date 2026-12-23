@@ -15,33 +15,44 @@ bảy trong chín bộ test. Không mang gì sang lượt 3.
 đứng trước tên. **Để lại cho Cổng Bằng chứng:** nhật ký thay đổi của API (`ap.md`); dòng ROADMAP §3 mục 81 còn ghi chưa hỏi mức bỏ số nhà (ngoài danh sách
 tệp của AC-10).
 
-## Gốc của hai lần trả lại, và cách sửa
+## Vì sao lần quét trước không bắt được
 
-Hàm cũ bỏ số trước rồi mới đoán chỗ nào là tên đường, nên mỗi chỗ đứng cần một luật riêng và luôn có chỗ bị quên. Nay hàm che tên đường mang số trước
-(«Đường số 7», «3 Tháng 2», «30/4», «Huyện Trân Công Chúa»), rồi bỏ số nhà bằng cùng một bộ luật ở mọi chỗ, cuối cùng trả tên về. Trên 25.357 ô thật,
-đổi thứ tự như vậy chỉ làm 5 tin ra khác.
+Hàm và bộ dò cùng nhận ra số nhà bằng danh sách chữ đứng trước nó, và hai danh sách gần trùng nhau. Chữ không có trong danh sách («Biệt thự 45 Lê Lợi»)
+thì hàm để lọt và bộ dò im. Quét thêm dạng chỉ làm danh sách dài ra, không đổi được điều ấy.
 
-**Bộ sinh ô có đáp án biết trước** (`data-api/test/sinh-o-dia-chi.ts`): 45 tên đường (đủ mười hai họ của AC-2) × 28 cách ghi số × 26 chỗ đứng × 3 kiểu gõ,
-94.728 ô (bỏ các tổ hợp ngoài phạm vi). Bản của lượt 2 sai 16.692 ô; bản này sai 0. Cùng bộ sinh ấy cấy vào bộ dò của E7: bộ dò thấy 31.590 trên 31.590 ô, và thấy mất số ở 36
-trên 36 mẫu tên. Bộ dò mù một ô, hay hàm sai một ô, thì E1 hoặc E7 đỏ.
+## Cách sửa
 
-| Cách ghi số | Mọi chỗ đứng: đầu, giữa, cuối, đoạn riêng, trong ngoặc, sau phường, tổ, ấp, thôn, mặt tiền, đối diện |
-|---|---|
-| Số trần: 45, 45A, 45bis, 45-47 | bỏ; riêng ở **cuối tên** thì giữ theo phạm vi («Lê Lợi 45» cùng dạng «An Thượng 2») |
-| Có gạch chéo: 45/6, K45/6, B12/3 | bỏ |
-| Có chữ báo: số, số nhà, nhà số, SN, kể cả «số A45» | bỏ |
-| Lô, lô đất, căn, căn hộ, block | bỏ |
-| Ngõ, ngách, hẻm, kiệt, kể cả mã có chữ | bỏ số, chữ đứng ngay trước tên |
+1. **Che tên trước.** Tên đường mang số («Đường số 7», «3 Tháng 2», «30/4», «Huyện Trân Công Chúa») được thay bằng từ giả trước mọi phép cắt, rồi trả về ở cuối.
+2. **Đảo mặc định.** Sau mọi luật, chữ số còn lại phải thuộc tên đường, đơn vị hành chính, số đo, hay số cuối tên; không thuộc loại nào thì bỏ. Chữ lạ đứng
+   trước số không còn làm lọt số nhà.
+3. **Phép đo không dựa vào danh sách tên.** E7 thêm bất biến: đầu ra là đầu vào bỏ bớt, không thêm chữ, không đảo chỗ, không mất chữ, đúng loại ngõ hay hẻm.
+   Trên 218.463 tin chỉ 2 tin trái. Bộ dò «còn lộ» bắt mọi số từ hai chữ số kẹp giữa hai tên, trừ các chữ chỉ đường và đơn vị đã nêu tên.
+4. **Bộ sinh ô có đáp án biết trước** (`data-api/test/sinh-o-dia-chi.ts`): 45 tên đường × 28 cách ghi số × 26 chỗ đứng × 3 kiểu gõ, 94.728 ô, dùng chung cho test
+   thuần và E7. Bản của lượt 2 sai 16.692 ô; bản này sai 0. Bỏ 1.184 ô mỗi kiểu gõ: 1.072 ô số trần ở cuối tên (giữ theo phạm vi) và 112 ô ngày đứng sau lời
+   tả («Bán nhà 45 30/4», AC-1 chỉ coi ngày là tên khi là trọn phần tên của đoạn).
+
+## Ba lượt soát độc lập ngoài vòng chấm
+
+| Lượt | Bản | Kết quả |
+|---|---|---|
+| Soát hàm | `a24d0ff3c` | 5 nhóm mức cao («chung cư số N», «Ng. 45», gõ không dấu, «35CL», số nhà trước khu phố hay ấp rồi mới tới tên đường), khoảng 40 dạng gõ khác. Đã sửa, 160 ô khoá vào test |
+| Soát phép đo | `a24d0ff3c` | 2 lỗ mức cao: E7 không thấy mất tên khi trước tên có số nhà; bộ dò mù cùng chỗ với hàm. Đã sửa |
+| Soát lại cả hai | `3969be2fb` | Không còn lỗi mức cao theo tin thật. 10 bản hàm hỏng vẫn qua được phép đo; sau khi thêm bất biến thì cả 13 bản hỏng của người soát đều đỏ |
+
+**Để lại, đã biết:** «45 tổ 5, Lê Lợi, Dĩ An» ra trống vì không phân được với «Tổ 28, Trung Mỹ Tây»; «Đường 84 Cao Lỗ» và 61 tin cùng dạng giữ số vì không phân
+được với «Đường 28 Bình Phú»; phép «khoá khác không đổi» của E4 so bản mới với chính bản mới, phần ấy dựa vào bộ test sẵn có ở E10.
 
 ## Tin còn sót, và vì sao chấp nhận
 
-Bộ dò đếm 12 tin ở API và 2 tin ở trang tin (bản kéo về 24/12; trần 30 mỗi mặt). Số thay đổi theo ngày, lượt chấm đo lại.
+Bộ dò đếm 12 tin ở API và 4 tin ở trang tin (bản kéo về 24/12; trần 30 mỗi mặt). Số thay đổi theo ngày, lượt chấm đo lại.
 
 | Dạng còn lại | API | Trang tin | Vì sao |
 |---|---|---|---|
-| Bộ dò báo nhầm: ngày là tên đường («đường 3/2 - cư xá Lữ Gia»), bề rộng, số lầu, «1 xẹt» | 6 | 1 | không phải số nhà; để bộ dò chặt hơn là nới nó |
-| Số dính liền chữ, gõ lỗi («ngõ 199hô», «Ngõ 4Tỷ Hữu Hoà», «99/2long …», «?48 Lqd») | 4 | 1 | mỗi ô một kiểu gõ; luật tách chung sẽ cắt nhầm «12Bis», «10m5» |
-| Mã trong câu tả («814b-», «( 1/ Liên Ấp 2-6)») | 2 | 0 | không phân biệt được với mã khu |
+| Bộ dò báo nhầm: tên đường gõ lỗi («đg sô 12 bình phú»), ngày («đường 3/2 - cư xá Lữ Gia»), bề rộng, khoảng cách, số lầu, «1 xẹt» | 11 | 3 | không phải số nhà; để bộ dò chặt hơn là nới nó |
+| Số dính liền chữ, gõ lỗi («Ngõ 4Tỷ Hữu Hoà») | 1 | 1 | luật tách chung sẽ cắt nhầm «12Bis», «10m5» |
+
+Người soát cuối đếm tay ở `3969be2fb`: 19 tin API và 8 tin trang tin còn lộ (12 tin «Đường NN <tên người>», 6 tin mã lô, 1 tin dính chữ), và 25 tin API mất
+số của tên. Sau đó đã sửa thêm 5 tin.
 
 Ngoài bộ dò, lần đọc ngược thấy khoảng 17 tin API có thể còn số nhà, kiểu «Đường 84 Cao Lỗ», «Đường 35A Trịnh Quang Nghị». Giữ, vì cùng dạng
 với «Đường 22 Linh Đông», «Đường 46 Tân Thới Hiệp 29» là tên thật; bỏ thì hỏng nhiều tên hơn số nhà bỏ được. Ngược lại, «Đường <ba chữ số
