@@ -1,0 +1,100 @@
+---
+schema_version: 1
+feature: API trả tin đất đúng nhóm Land của RESO, loại con để trống, thôi mượn tên «Unimproved Land» của đất thương mại (PB44)
+slug: dat-tra-nhom-land
+owner: phanlemanh@gmail.com
+risk_tier: T3
+surfaces: [api, docs]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-24-dat-tra-nhom-land-design.md
+---
+
+# Acceptance Contract: dat-tra-nhom-land
+
+## Context
+
+API trả mọi tin bán đất kèm loại con `Unimproved Land`, từ RESO chỉ dành cho đất thương mại chưa xây. 23/12 Mạnh chọn «Theo khuyến nghị» cho
+bốn luật chung (ROADMAP §3 mục 81): tin bán đất trả nhóm `Land`, loại con để trống. Lời ấy không phủ việc đổi mã, dữ liệu hay
+`pipeline/mappings.yaml`, nên hàng này đi cổng riêng.
+
+Hạng T3 chỉ vì bảng tra từ vựng đổi qua một migration, đổi đúng một dòng. Không tin nào phải ghi lại.
+
+Source input: hàng 3, mục 6 của `docs/research/ra-soat-bon-luat-chung-2312.md`; giám sát giao 24/12.
+
+Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43 số nhà không ra ngoài vào `main` (cùng tệp hợp đồng và nhật ký API).
+
+## Bảng phủ ca
+
+Số của bản rà 23/12 (`docs/research/ra-soat-bon-luat-chung-2312.md`, C4); đếm lại trên M5 trước khi trình.
+
+| Ô | Số đếm | Hôm nay trả | Sau hàng này | Ai đọc đầu ra này phía sau | AC |
+|---|---:|---|---|---|---|
+| Tin bán đất | 4.378 | `Land` · `Unimproved Land` | `Land` · trống | khách API, Inventory | AC-1, AC-6 |
+| Tin cho thuê đất | 268 | trống · trống | `Land` · trống (Hỏi-1) | khách API, Inventory | AC-2, AC-6 |
+| Căn danh bạ mang loại đất | đang đếm | `Unimproved Land` | trống | khách API | AC-4 |
+| Tin loại khác, mọi loại tin | phần còn lại | như bảng cũ | không đổi | khách API | AC-3, AC-6 |
+| Dòng «đất» của bảng tra ở DB máy thu | 1 | `UnimprovedLand` | `Land (PropertyType)` | chỉ lệnh so DB với sổ | AC-5 |
+| Tin đất trên trang tin và Ops | — | chữ «Đất» | chữ «Đất» | người mua, người vận hành | AC-9 |
+
+## Criteria
+
+- AC-1: Given một tin bán đất có hạng giá, When đọc qua danh sách, chi tiết và lọc giá tốt của `/v1/listings`, Then ở cả ba đường
+  `propertyType` là `Land` và `propertySubType` là `null`.
+- AC-2: Given một tin cho thuê đất, When đọc qua ba đường ấy, Then `propertyType` là `Land`, `propertySubType` là `null`; `kind` là
+  `rent_lt` và giá nằm ở `leaseAmount` như cũ.
+- AC-3: Given ma trận loại tin × loại hình của API (15 ô), When so với mã ở mốc trước hàng này, Then chỉ hai ô đất đổi; căn hộ, nhà, mặt bằng, phòng,
+  chưa rõ và thuê ngắn hạn giữ nguyên.
+- AC-4: Given một căn trong danh bạ mang loại đất, When đọc một căn hay tra theo mã ở `/v1/properties`, Then `propertySubType` là `null`; bảng
+  đổi ở API và ở sổ từ vựng giống nhau. Phần tử căn không có `propertyType`, nên với căn loại đất khách không còn dấu nào là đất; tài liệu
+  nói đúng điều ấy.
+- AC-5: Given DB có mọi migration trước đó, When áp migration của hàng, Then đúng một dòng bảng tra đổi (loại hình · đất) sang `Land
+  (PropertyType)`, nhãn «Đất» giữ nguyên; áp lần hai không đổi gì; lệnh so DB với sổ từ vựng ra 0 lệch; tệp lùi trả đúng dòng cũ.
+- AC-6: Given bản chép DB máy thu trên M5, When dựng mọi tin bán và thuê dài hạn mà API trả bằng mã mới và mã cũ, Then số tin mang
+  `Unimproved Land` từ 4.378 xuống 0, số tin nhóm `Land` từ 4.378 lên 4.646, và không trường nào khác của tin nào đổi. Số đếm lại lúc
+  chấm vì tin thay đổi hằng ngày.
+- AC-7: Given `/openapi.json`, các trang `/docs` và README của API, When đọc phần loại hình của tin và của căn, Then không chỗ nào còn nêu
+  `Unimproved Land` (trừ dòng nhật ký kể thay đổi). Phần tin rao, ở cả mô tả trường lẫn README, có câu «Land listings carry no
+  propertySubType; read propertyType = Land» hay câu tiếng Việt cùng nghĩa; phần căn không chép câu ấy vì căn không có `propertyType`.
+- AC-8: Given lời hứa ở `/docs/changelog` rằng đổi ý nghĩa thì tăng phiên bản và ghi trước, When mở trang ấy ở cây của hàng, Then phiên bản
+  lớn hơn 0.3.1 và mục đầu có dòng về đất; có thêm dòng `streetName` nếu PB43 đã vào `main`.
+- AC-9: Given ba phép thử đối chiếu API với màn của app, When chạy trên mã mới, Then xanh và có một tin đất đi qua; người xem trang tin và Ops
+  vẫn thấy chữ «Đất».
+- AC-10: Given diff từ merge-base với `origin/main`, When soát, Then tệp đổi chỉ thuộc `data-api/src/contract/{listing,property,openapi}.ts`,
+  `data-api/src/docs/tham-chieu.ts`, `data-api/README.md`, `data-api/test/**`, `pipeline/mappings.yaml`, một migration mới và tệp lùi của nó,
+  ba test của app ở AC-9, hồ sơ này, design doc, plan, ROADMAP, hàng PB44 của lộ trình và hai bản đồ máy sinh; mọi test data-api và
+  typecheck xanh.
+
+## Chọn khác thì sửa gì
+
+| Mạnh chọn | Tiêu chí đổi | Phép đo đổi |
+|---|---|---|
+| Hỏi-1: để tin cho thuê đất trống nhóm như hôm nay | bỏ AC-2; AC-3 còn một ô đổi; AC-6 số nhóm `Land` giữ 4.378; AC-7 câu dẫn chỉ nói tin bán | bỏ E2; sửa E3, E6, E7 |
+
+## Coverage
+
+- Trục A, loại tin × loại hình: 2 loại tin × 7 loại hình, cộng thuê ngắn hạn = 15 ô → AC-1, AC-2, AC-3 [thước CE: ma trận 15 ô của
+  `data-api/test/listing-reso.test.ts`]
+- Trục B, đường trả ra: ba đường tin, hai đường căn → AC-1, AC-2, AC-4 [thước CE: `git grep` hai bảng đổi trên `data-api/src`]
+- Trục C, chỗ giữ từ vựng: sổ, bảng tra ở DB, bản sao ở API, tài liệu, nhật ký → AC-4, AC-5, AC-7, AC-8 [thước CE: `git grep -i
+  unimproved` ở main 93fd5193b, bảng «Ai đang đọc giá trị cũ» của design doc]
+- Trục D, dữ liệu thật → AC-6
+- Trục E, không gãy phần cũ: màn và Ops → AC-9; phạm vi, test cũ → AC-10
+
+## Out of scope
+
+- Đẩy bản API mới lên `vnre.io` và đồng bộ kho công khai: cần lời riêng của Mạnh. Tới lúc ấy khách vẫn nhận giá trị cũ.
+- Dòng tương ứng của bảng tra trên cloud: ghi dữ liệu cloud cần lời riêng của Mạnh. App trên cloud chỉ đọc nhãn «Đất» nên không ai thấy khác.
+- Nhận ra đất thương mại chưa xây để trả đúng `Unimproved Land`: kho chưa có dấu nào tách loại đất này. Mọi tin đất để trống loại con.
+- Mục đích sử dụng đất (đất ở, đất nông nghiệp) theo `CurrentOrPossibleUse` của RESO: chưa có trường, là việc khác.
+- Loại con của nhà riêng và mặt bằng: thuộc hàng tách loại nhà theo cách xây, chờ DA12 thấp tầng mỗi nhà một toà.
+- Kho onehub-inventory tự ghi cùng từ sai ở kho họ: họ sửa ở kho họ.
+
+## Notes
+
+- Hợp đồng đã ký 27/11 của API (`data-api-hop-dong-reso-dd-2-1`, AC-4) có liệt `Unimproved Land`. Lời ấy đã bị thay ở ROADMAP §3 mục 81,
+  dòng 8; hồ sơ cũ không sửa.
+- «Mã cũ» ở AC-3 và AC-6 là một commit cố định của `main`, ghi vào `rang/moc.txt` lúc bắt đầu viết mã, để chạy lại sau khi gộp vẫn đúng.
+  AC-10 so với merge-base nên chỉ có nghĩa trước khi gộp.
+- Số migration do giám sát cấp sau khi duyệt phạm vi. Áp lên DB máy thu sau khi gộp, đi theo chữ ký Cổng Bằng chứng.

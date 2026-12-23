@@ -1,0 +1,82 @@
+schema_version: 1
+slug: dat-tra-nhom-land
+# Eval chạm DB đều chay_rieng: chạy trên M5 với DB thử của riêng lượt; E6 đọc bản chép DB máy thu trên M5.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh api
+    expected: "exit 0; DB thử riêng của lượt; ca 'PB44-AC-1 tin bán đất' ok: cấy một tin bán đất có hạng giá, đọc qua ba đường (danh sách, chi tiết, lọc giá tốt) = 3 ô, mỗi ô propertyType 'Land' và propertySubType null. Chiều đỏ cùng tin: bảng cũ → 'PB44 đất còn loại con ở <đường>: Unimproved Land'"
+    paths: ["data-api/src/contract/listing.ts", "data-api/src/routes/listings.ts", "data-api/test/dat-nhom-land.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh api
+    expected: "exit 0; ca 'PB44-AC-2 tin cho thuê đất' ok: cùng ba đường, propertyType 'Land', propertySubType null, kind 'rent_lt', leaseAmount có số, listPrice null. Chiều đỏ: ô thuê để null như cũ → 'PB44 tin cho thuê đất thiếu nhóm'"
+    paths: ["data-api/src/contract/listing.ts", "data-api/test/dat-nhom-land.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh ma-tran
+    expected: "exit 0; ma trận 15 ô của data-api/test/listing-reso.test.ts xanh; chạy hàm loaiHinh của listing.ts ở commit mốc (rang/moc.txt) và của cây, đúng hai ô đổi (sale × land, rent_lt × land), 13 ô kia giống từng ký tự. Chiều đỏ: bản chép đổi thêm ô commercial → 'PB44 đổi ngoài ô đất: rent_lt × commercial'"
+    paths: ["data-api/src/contract/listing.ts", "data-api/test/listing-reso.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh can
+    expected: "exit 0; cấy một căn mang phát biểu property_type=land, đọc qua /v1/properties/<UPI>/units/<unitKey> và /v1/properties/lookup → propertySubType null, các khoá khác bằng căn đối chứng; bảng đổi ở property.ts và mappings.yaml giống nhau. Chiều đỏ: một bản giữ giá trị cũ → 'PB44 hai bản bảng đổi lệch: land'"
+    paths: ["data-api/src/contract/property.ts", "data-api/src/routes/properties.ts", "pipeline/mappings.yaml", "data-api/test/dat-nhom-land.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh so-tu-vung
+    expected: "exit 0; trên DB thử dựng từ mọi migration trước tệp mới: áp → đúng một dòng ref_lookup đổi (property_type · land), nhãn 'Đất', is_local, sort_order giữ nguyên; áp lần hai → 0 dòng đổi; vocab --check-db ra 0 lệch; lùi → mọi dòng bằng bản trước khi áp; vocab --check xanh và các tệp sinh không đổi byte nào; vocab-db.itest xanh. Chiều đỏ: chưa áp mà sổ đã đổi → 'ref_lookup lệch sổ ở property_type · land'; bản chép của migration sửa thêm dòng apartment → 'PB44 migration đổi quá một dòng'"
+    paths: ["pipeline/mappings.yaml", "db/migrations/**", "pipeline/lib/vocab-core.mjs", "pipeline/scripts/vocab-db.itest.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    chay_rieng: true
+    cmd: node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/dat-tra-nhom-land/probes/so-that.mts
+    expected: "exit 0 trên M5, bản chép oneinvest_may_thu, phiên chỉ đọc (máy khác → thoát 3); dựng phần tử của MỌI tin bán và thuê dài hạn API trả bằng hàm phanTu của cây đang chấm và của commit mốc (rang/moc.txt), so từng khoá. In 'Unimproved Land: <trước> → 0' với số trước ≥ 4.000, số tin nhóm Land trước → sau, số tin có khoá khác đổi = 0, số tin không phải đất bị đổi = 0. Chiều đỏ cùng dữ liệu: đưa hàm ở commit mốc vào vai bản mới → thoát 1 với 'PB44 còn tin mang Unimproved Land'"
+    paths: ["data-api/src/contract/listing.ts", "data-api/src/routes/listings.ts", "_acceptance/dat-tra-nhom-land/probes/so-that.mts", "_acceptance/dat-tra-nhom-land/probes/doc-ban-chep.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh chu
+    expected: "exit 0; lấy /openapi.json, mọi trang /docs trừ /docs/changelog, và README của data-api: không còn chữ 'Unimproved Land'; câu dẫn của AC-7 có ở mô tả propertySubType của Listing và ở mục Listing của README; mục Unit không nêu propertyType. Hai chiều đỏ: bản chép README giữ dòng cũ → 'PB44 tài liệu còn Unimproved Land: README.md'; bản chép README bỏ câu dẫn → 'PB44 thiếu câu dẫn đất: README.md'"
+    paths: ["data-api/src/contract/**", "data-api/src/docs/**", "data-api/README.md", "data-api/test/dat-nhom-land.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh nhat-ky
+    expected: "exit 0; API_VERSION lớn hơn 0.3.1 và bằng mục đầu của nhật ký; mục ấy có dòng nêu propertySubType, Unimproved Land và Land; có dòng streetName khi cây chứa data-api/src/lib/ten-duong.ts; test nhật ký PB30 xanh (commit và ngày đặt phiên bản đúng); ca của hàng trước ghim số phiên bản đã nới theo mục của chính nó. Chiều đỏ: bản chép bỏ dòng → 'PB44 nhật ký thiếu dòng đất'"
+    paths: ["data-api/src/docs/tham-chieu.ts", "data-api/src/contract/openapi.ts", "data-api/test/docs-tham-chieu.test.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh app
+    expected: "exit 0; ba test đối chiếu API với màn (can-gia-cung-loai-db, gia-tot-du-an-doc, hang-gia-doc) xanh; tin bán đất có sẵn trong fixture của can-gia-cung-loai-db được nêu tên và ra loại 'land' ở phép đối chiếu; không sửa fixture; LABELS_VI.property_type.land vẫn là 'Đất'. Chiều đỏ: hàm suy loại giữ luật cũ → tin đất ra null, ca có sẵn CG8-AC-6 đỏ với chữ 'propertyType null'"
+    paths: ["app/tests/can-gia-cung-loai-db.test.tsx", "app/tests/gia-tot-du-an-doc.test.tsx", "app/tests/hang-gia-doc.test.tsx", "app/src/lib/vocab.generated.ts", "data-api/src/contract/listing.ts"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh pham-vi
+    expected: "exit 0; mọi tệp đổi so với merge-base thuộc danh sách của AC-10; typecheck và toàn bộ test data-api xanh. Chiều đỏ: danh sách cấy thêm app/src/lib/offers-public.ts → 'PB44 tệp ngoài phạm vi: app/src/lib/offers-public.ts'"
+    paths: ["data-api/**", "pipeline/mappings.yaml", "db/migrations/**", "app/tests/**"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,0 +1,23 @@
+{
+ "feature_plain": "Khách API nhận tin đất đúng là đất, thôi bị gắn tên của đất thương mại chưa xây.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ trả tin bán đất với nhóm Đất và để trống loại con, ở cả ba cách lấy tin."},
+  {"id": "AC-2", "p": "Sẽ trả nhóm Đất cho cả tin cho thuê đất, nay đang để trống. Chờ anh chọn ở Hỏi-1."},
+  {"id": "AC-4", "p": "Sẽ để trống loại con của căn mang loại đất trong danh bạ, và hai bản bảng đổi nói giống nhau."},
+  {"id": "AC-5", "p": "Sẽ đổi đúng một dòng trong bảng từ vựng ở DB máy thu. Chữ «Đất» trên màn giữ nguyên, có tệp lùi."},
+  {"id": "AC-6", "p": "Sẽ đo trên dữ liệu thật: số tin mang tên sai về 0, không trường nào khác của tin nào đổi."},
+  {"id": "AC-7", "p": "Sẽ viết lại tài liệu API: đất nhận ra bằng nhóm Đất, loại con để trống."},
+  {"id": "AC-8", "p": "Sẽ ghi thay đổi này vào trang nhật ký của API ở bản kế sau 0.3.1, đúng lời đã hứa với khách."},
+  {"id": "AC-9", "p": "Sẽ giữ trang tin và Ops như cũ: người xem vẫn thấy chữ «Đất»."}
+ ],
+ "wont_do": [
+  {"id": "AC-3", "p": "Sẽ KHÔNG đổi loại hình của tin nào khác ngoài đất."},
+  {"id": "AC-10", "p": "Chặn mọi tệp ngoài phần loại hình đất của API, sổ từ vựng và tài liệu."},
+  {"id": "OOS-1", "p": "Không đưa bản API mới lên vnre.io. Việc đó cần lời riêng của anh; khách chỉ thấy thay đổi sau lần ấy."},
+  {"id": "OOS-2", "p": "Không ghi gì lên cloud. Dòng tương ứng ở đó không màn nào đọc."},
+  {"id": "OOS-3", "p": "Không tách đất thương mại chưa xây ra khỏi đất khác, vì chưa có dấu chắc để nhận ra."},
+  {"id": "OOS-4", "p": "Không thêm mục đích sử dụng đất (đất ở, đất nông nghiệp)."},
+  {"id": "OOS-5", "p": "Không đổi loại con của nhà riêng và mặt bằng. Đó là hàng khác, chờ DA12 thấp tầng mỗi nhà một toà."},
+  {"id": "OOS-6", "p": "Không sửa kho onehub-inventory. Kho ấy cũng ghi tên sai này và tự sửa ở bên họ."}
+ ]
+}
