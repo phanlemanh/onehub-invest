@@ -43,7 +43,7 @@ Số 22/12 của test-posts vẫn dùng được dù HT72 sửa tệp cùng ngà
 
 Luật: số đo thật cao nhất cộng 25%. Số bằng đúng trần cũ là số bị cắt, nên nhân 1,5 như HT72 đã làm.
 
-- **test-posts AC-2, AC-4, AC-5, AC-6 → 1.350 giây**, chung một hằng với AC-8. Năm ca này cùng đọc lại cả kho S03 từ hai lần trở lên. Theo luật thì chỉ AC-6 bắt buộc nới
+- **test-posts AC-2, AC-4, AC-5, AC-6 → 1.350 giây**, cùng một số với AC-8. Năm ca này cùng đọc lại cả kho S03 từ hai lần trở lên. Theo luật thì chỉ AC-6 bắt buộc nới
   (AC-5 cần 853, AC-4 cần 761, AC-2 cần 499 với số cao nhất 399 giây trên M5 ngày 10/12). Nới cả nhóm vì lúc máy bận rơi vào ca nào là tình cờ: lượt đỏ 22/12 có AC-5 682 giây ngay trước AC-6. AC-3 (dưới 1 giây) và AC-9 (cao nhất 369) giữ 900.
 - **KDM lượt con → 2.700 giây**; trần ca bằng số lượt con nhân 2.700: KDM-AC-3 và HT5-AC-2 8.100, HT5-AC-3 2.700. Trần ca phải theo trần lượt con, không thì ca đỏ dù lượt con xong
   đúng hạn. HT5-AC-2 (cao nhất 73 giây) và HT5-AC-3 (429) đi theo vì dùng chung một hàm gọi.
