@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: "Gom hai tầng và gộp tin đổi giá của S03 bật được trên máy thu bằng một lệnh có kiểm điều kiện, sau khi ba lỗi của GT6 đã sửa và giá trên mét vuông người rao viết được giữ"
+feature: Gom hai tầng và gộp tin đổi giá của S03 bật được trên máy thu bằng một lệnh có kiểm điều kiện, sau khi ba lỗi của GT6 đã sửa và giá trên mét vuông người rao viết được giữ
 slug: bat-doi-gia-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
@@ -153,6 +153,8 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 
 ## Out of scope
 
+- Duyệt thẻ này chỉ cho viết mã và chấm: không áp migration 176, không bật công tắc nào, không tạm dừng lượt đẩy cloud. Hai công tắc bật bằng một chữ ký ở Cổng Bằng chứng; tạm dừng lượt đẩy cloud trong buổi áp hỏi riêng ở đó, không có lời ấy thì không áp.
+- Ba hồ sơ đã ký GT5 (`khoa-gom-hai-tang`), GT6 (`doi-gia-cung-can`), GT9 (`bai-anh-thanh-tin-s03`) phải đo lại vì hàng này sửa tệp của chúng: máy đo lại cả ba trước Cổng Bằng chứng, lúc này không cần duyệt gì thêm. Chỗ đổi hành vi GT5 đã ký là Hỏi-5.
 - Sửa bộ đọc đọc nhầm diện tích thành 1 m²: hàng GT18 «rào diện tích đọc nhầm», chưa mở. Bản chép 20/12 có 5 tin S03 diện tích từ 1 đến 5 m², 2 tin đủ điều kiện hiện trên cổng.
   AC-2 chỉ chặn hậu quả ở giá trên mét vuông.
 - Từ chối dòng `ops_audit` gõ tay ở lượt nạp: phép đo đã ký của GT5 và GT6 ghi công tắc bằng dòng như thế. Lượt nạp chỉ cảnh báo (AC-7).
@@ -175,7 +177,7 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 ## Notes
 
 - Hỏi-1: bật với luật gom hiện nay (thiếu chứng cứ thì tách), chấp nhận khoảng 900 đến 2.400 tin lặp căn trong 20.216 tin S03? Khuyến nghị: bật. Hiện nay 2.327 tin dồn nhiều căn vào một; giá hiện ra là giá của một căn
-  và che các căn kia. Tách dư thì chỉ lặp dòng, và phần lặp trên Căn giá tốt gần như đứng yên: 213/622 dòng trước khi bật, 218/647 sau khi bật. Trên cổng Invest người mua thấy thêm 120 tin S03 (3.611 → 3.731), vì phần lớn tin tăng thiếu giá, diện tích hay khu nên không hiện. Lối khác: chưa bật, mở hàng giảm tách nhầm trước; khi ấy không có tin lặp thêm,
+  và che các căn kia. Tách dư thì chỉ lặp dòng, và phần lặp trên Căn giá tốt gần như đứng yên: 213/622 dòng trước khi bật, 218/647 sau khi bật. Trên cổng Invest người mua thấy thêm 120 tin S03 (3.611 → 3.731), vì phần lớn tin tăng không đủ điều kiện hiện của cổng (giá, diện tích, khu, loại nhà, còn mới). Lối khác: chưa bật, mở hàng giảm tách nhầm trước; khi ấy không có tin lặp thêm,
   nhưng căn bị dồn vẫn bị che và lịch sử đổi giá (140 tin) chưa hiện, tới khi hàng mới xong.
 - Hỏi-2: tắt công tắc thì xoá dòng lịch sử giá có khoá bài và ba cột tín hiệu của S03. Khuyến nghị: xoá, vì cả hai dựng lại được từ bài (dòng của trigger 059 không bị xoá) và để lại thì tắt
   không phải đường lùi sạch. Lối khác: giữ lại, thì sau khi tắt lịch sử giá có dòng của tin đã tách.
