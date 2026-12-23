@@ -13,7 +13,11 @@
 --   dang      S06: stg_chotot_ads.list_time; S03: bài sớm nhất trong post_ids (tin gộp từ nhiều bài lấy bài sớm nhất)
 --   san_sang  dữ kiện trường đầu tiên của tin (S06 theo mã tin, S03 theo mọi bài trong post_ids). Nhãn offer của đọc gộp KHÔNG
 --             vào mốc: lời Mạnh «TT1: bỏ nhãn đọc gộp khỏi mốc hiện S03» 2026-12-05T10:58Z.
+--             Tin S03 thiếu m² chỉ hiện nhờ dải diện tích (GC3, view offer_area_band): mốc muộn hơn giữa dữ kiện đầu tiên và dữ
+--             kiện dải ĐẦU TIÊN, kể cả dòng dải đã rút (HT86, Mạnh duyệt 23/12). Tin có m² không xét dải.
+--             Thước vòng phút BT22 (461) lấy dữ kiện đầu tiên cho mọi tin, nên hai thước khác mốc ở tin chỉ có dải.
 --   hien      giờ xong của lượt sync đầu tiên có giờ bắt đầu ≥ san_sang
+-- Phần chiếu của s06, s03, t là chữ BT22 vá để lấy từng tin (scripts/thuoc-vong-phut); đổi chữ thì ca E2 của BT22 đỏ.
 -- Tin đạt VISIBLE: có hien → vào n và phân vị; có san_sang mà chưa có lượt → cho_sync; thiếu san_sang → thieu_moc.
 -- Tin không đạt VISIBLE → chua_hien (đếm riêng, không vào phân vị).
 WITH runs AS (
@@ -21,12 +25,15 @@ WITH runs AS (
   FROM jsonb_array_elements($1::jsonb) r
 ),
 ung_vien AS (
-  -- offer_id chỉ để test so tập với VISIBLE của app (E3); câu cuối không trả nó ra
+  -- offer_id chỉ để nối mốc dải và cho test so từng tin với cổng; câu cuối không trả nó ra
   SELECT o.offer_id, o.source AS nguon, o.originating_system_key AS osk, o.post_ids,
+    coalesce(o.area_m2, 0) <= 0 AS thieu_m2,
     coalesce(
       o.kind IN ($4, $5)
       AND o.property_type IS NOT NULL AND o.property_type <> $6
-      AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL
+      AND o.price_vnd > 0
+      AND (o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))
+      AND o.area_id IS NOT NULL
       AND (o.kind <> $4 OR o.price_vnd >= $7)
       AND (o.kind <> $5 OR (o.price_vnd >= $8 AND o.price_vnd < $9))
       AND o.source <> ALL($11::text[])
@@ -36,6 +43,21 @@ ung_vien AS (
   -- first_seen ≥ giờ đăng, nên lọc trước theo first_seen không bỏ sót tin đăng trong cửa sổ
   WHERE o.source IN ('S03', 'S06')
     AND o.first_seen >= ($2::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+),
+-- Mốc dải đọc một lượt trên cả bảng: dòng đã rút không nằm trong index subject_key, dò từng tin là quét bảng mỗi tin.
+moc_dai AS MATERIALIZED (
+  SELECT f.subject_key, min(f.created_at) AS luc
+  FROM field_assertions f
+  WHERE f.field = 'living_area' AND f.rule_id IN ('dtsr-truc', 'dtsr-toa', 'dtsr-phan-khu') AND f.value_low IS NOT NULL
+  GROUP BY f.subject_key
+),
+dai AS (
+  SELECT u.offer_id, min(d.luc) AS luc
+  FROM ung_vien u
+  CROSS JOIN LATERAL unnest(u.post_ids) AS p(post_id)
+  JOIN moc_dai d ON d.subject_key = 'S03:' || p.post_id
+  WHERE u.nguon = 'S03' AND u.hien_duoc AND u.thieu_m2
+  GROUP BY u.offer_id
 ),
 s06 AS (
   SELECT u.nguon, u.hien_duoc, c.dang, fa.san_sang
@@ -56,8 +78,10 @@ s03 AS (
   CROSS JOIN LATERAL (
     SELECT min(z.posted_at) AS dang FROM stg_zalo_posts z WHERE z.post_id = ANY(u.post_ids)
   ) p
+  LEFT JOIN dai ON dai.offer_id = u.offer_id
   LEFT JOIN LATERAL (
-    SELECT min(f.created_at) AS fa FROM field_assertions f
+    SELECT CASE WHEN u.thieu_m2 THEN greatest(min(f.created_at), dai.luc) ELSE min(f.created_at) END AS fa
+    FROM field_assertions f
     WHERE u.hien_duoc AND f.retracted_at IS NULL
       AND f.subject_key = ANY(ARRAY(SELECT 'S03:' || x FROM unnest(u.post_ids) x))
   ) fa ON true
