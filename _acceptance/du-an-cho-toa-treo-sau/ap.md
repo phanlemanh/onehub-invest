@@ -20,14 +20,28 @@ kế chép hai dòng đổi lên cloud, và `/v1/projects` của bản đang ch�
 Vì vậy đẩy bản 0.3.1 **trước**, kéo `main` về máy thu **sau**. Nếu sổ đổi trước, `/v1/projects` báo 48 toà nhiều hơn số toà `/v1/properties?project=` trả ra. Đối tác lấy
 theo giờ đổi sẽ đọc lại hai dự án đúng lúc API còn trả thiếu toà, rồi không có giờ đổi nào mới hơn để đọc thêm lần nữa.
 
-| Bước | Việc | Lời cần có |
-|---|---|---|
-| 0 | Có lời đẩy 0.3.1, rồi mới gộp PR | **lời riêng của Mạnh**: `Cho đẩy data-api 0.3.1 lên vnre.io` |
-| 1 | Gộp PR trên GitHub; **chưa kéo** `main` về checkout chính | chữ ký Cổng Bằng chứng |
-| 2 | Đẩy bản 0.3.1 từ `origin/main`, kiểm phiên bản | lời ở bước 0 |
-| 3 | Sao lưu sổ, kéo `main` về checkout chính, sổ ra số mới | chữ ký Cổng Bằng chứng |
+| Bước | Việc | Ai làm | Lời cần có |
+|---|---|---|---|
+| 0 | Có đủ hai lời: ký, và cho đẩy | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.1 lên vnre.io, và quay về 0.3.0 nếu phải lùi` |
+| 1 | Gộp PR trên GitHub; **chưa kéo** `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
+| 2 | Đẩy bản 0.3.1 từ `origin/main`, kiểm phiên bản | phiên PB42 | lời ở bước 0 |
+| 3a | Sao lưu sổ | phiên PB42 | chữ ký Cổng Bằng chứng |
+| 3b | Kéo `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
+| 3c | Làm tươi sổ, kiểm hai phía | phiên PB42 | chữ ký Cổng Bằng chứng |
+
+Chưa có lời đẩy thì chưa gộp: gộp mà chưa kéo được `main` thì mọi hàng khác không về được máy thu.
 
 Chữ ký Cổng Bằng chứng **không** phủ bước 2. Giữa bước 2 và bước 3, `?project=1` và `?project=16` trả nhiều toà hơn `buildingCount`; hết khi sổ mới lên cloud.
+
+**Ước thời gian**, đo từ nhật ký `cloud-sync` tối 23/12 và lần đẩy 0.3.0 của PB41:
+
+| Đoạn | Thời gian |
+|---|---|
+| Bước 1 và 2: gộp, dựng ảnh chụp, soát tệp, đẩy, bản mới chạy | khoảng 10 phút, không vướng lượt đồng bộ nào |
+| Bước 3: sao lưu, kéo `main`, làm tươi (8 giây) | khoảng 5 phút, phải nằm trong khoảng nghỉ giữa hai lượt đồng bộ |
+| Chờ lượt đồng bộ kế chép sổ lên cloud | 15–35 phút: khoảng nghỉ dài chừng 18 phút, mỗi lượt chạy 13–17 phút |
+
+Cả chuỗi 30–50 phút. Đối tác có thể thấy `?project=` nhiều toà hơn `buildingCount` ở hai dự án từ cuối bước 2 tới khi sổ lên cloud, khoảng 20–40 phút.
 
 Phải kéo `main` về máy thu trước khi 0.3.1 chạy (việc khác cần gấp) thì được: đó là khoảng lệch Mạnh đã nhận ở Hỏi-3, 22/12, tối đa một nhịp 6 giờ. Khi ấy đẩy 0.3.1 ngay, rồi
 đóng giờ mới cho hai dòng để đối tác đọc lại (chưa chạy thử riêng cho hai dòng; khi cần thì chạy dưới khoá `s4`):
@@ -70,8 +84,18 @@ PB41, DN4 50/50.
 **Sao lưu trước.** Chỗ lùi là hai bản 0.3.0 đang chạy, theo sổ áp của PB41: `vnre-data-api` → `8izdvJNAz87MmfmTc6simnahwxsX`,
 `vnre-data-api-sandbox` → `GPP32X66iTEhsHTW3dA3uoKbEhgY`. Có bản nào khác được đẩy từ sau 23/12 thì ghi lại mã mới.
 
-**Cách lùi.** Vercel → Deployments → bản đã ghi → «Promote to Production», mỗi project một lần. Đã qua bước 3 thì lùi cả sổ (cách lùi của bước 3), nếu không
-`/v1/projects` sẽ đếm nhiều hơn `?project=` 31 toà ở dự án mã 1 và 17 toà ở dự án mã 16.
+**Cách lùi, phiên PB42 làm.** Đẩy lại đúng cây của bản 0.3.0 (`5337eadd5`) thành một commit mới ở kho công khai; cả hai project tự dựng lại, `/health` phải về `0.3.0`:
+
+```bash
+PUB=https://github.com/phanlemanh/vnre-data-api.git
+git fetch -q "$PUB" main && CHA=$(git rev-parse FETCH_HEAD) \
+  && git push "$PUB" "$(git commit-tree '5337eadd5^{tree}' -p "$CHA" -m "VNRE Data API 0.3.0 — quay lại từ 0.3.1"):refs/heads/main"
+```
+
+Cần nhanh hơn thì Mạnh bấm trên Vercel → Deployments → bản đã ghi → «Promote to Production», mỗi project một lần.
+
+**Đã qua bước 3 thì phải lùi cả sổ**, ngay sau khi `/health` về `0.3.0` (cách lùi của bước 3). Lùi mỗi API thì `/v1/projects` đếm nhiều hơn `?project=` 48 toà: 31 ở dự án
+mã 1, 17 ở dự án mã 16.
 
 **Lệnh kiểm sau.** Phiên bản phải ra `0.3.1` hai lần; đạt rồi mới sang bước 3:
 
@@ -108,8 +132,21 @@ node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0
 
 Lệch quá 1 % ở dòng dự án, toà, căn thì dừng và báo. Số dòng đổi khác 2 thì so với phần danh bạ vừa thay đổi trong ngày trước khi kết luận.
 
-**Cách lùi.** Sổ tính lại trọn từ danh bạ ở mỗi lượt, nên lùi mã là lùi số: hoàn lại commit gộp của PB42 trên một PR, kéo về, rồi làm tươi lại bằng lệnh trên. Hai dòng về số cũ
-và nhận giờ đổi mới, nên bên giữ bản sao tự thấy phần bị lùi. Tệp sao lưu chỉ dùng khi sổ hỏng.
+**Cách lùi.** Hai việc, theo thứ tự:
+
+1. *Phiên PB42, ngay:* làm tươi sổ bằng mã trước PB42, dưới khoá `s4`, khi không lượt đồng bộ nào đang chạy. Phải in `2 dòng đổi`, tổng về 865 toà:
+
+   ```bash
+   CU=$(mktemp -d)/ma-truoc-pb42 && git worktree add -q --detach "$CU" 8faba5ded && ln -s ~/dev/onehub-invest/app/node_modules "$CU/app/node_modules" \
+     && node "$CU/pipeline/lam-tuoi-so-du-an.mjs" --neu-cu 0; rm -f "$CU/app/node_modules"; git worktree remove --force "$CU"
+   ```
+
+2. *Phiên giám sát, trong 6 giờ:* gộp một PR hoàn lại commit gộp của PB42 rồi kéo `main` về. Quá 6 giờ thì `cloud-sync` làm tươi bằng luật mới và số lại thành 913.
+
+**Không trả sổ từ bản sao lưu**, trừ khi sổ hỏng. Tệp sao lưu mang cả giờ làm tươi cũ, nên lượt `cloud-sync` kế có thể ghi đè ngay bằng luật mới; và giờ đổi lùi về trước mốc
+đối tác đã lưu nên họ không thấy phần bị lùi. Làm tươi bằng mã cũ đóng giờ mới cho hai dòng, đối tác tự đọc lại.
+
+Mã cũ ấy là mã đã chạy thật trên máy thu lúc 22:58 ngày 23/12. Lệnh lùi đã thử tới bước mở kết nối với một địa chỉ DB giả; chưa chạy trên DB thật.
 
 **Lệnh kiểm sau.** Hai số phải bằng nhau (mọi toà của danh bạ có dự án):
 
