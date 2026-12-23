@@ -11,7 +11,7 @@
   },
   {
    "id": "AC-3",
-   "p": "Sẽ để trống loại hình ở đúng hai nhóm: 1.739 nhà trong bốn khu thấp tầng và 519 shophouse có đất riêng. Diện tích, phòng ngủ, hướng vẫn được ghi. 430 căn nguồn khai dịch vụ thương mại thì ghi là mặt bằng."
+   "p": "Sẽ để trống loại hình ở đúng hai nhóm: 1.739 nhà trong bốn khu thấp tầng, và 519 shophouse có đất riêng (gồm 16 căn kiểu song lập, đơn lập mà anh chưa chốt nhóm). Diện tích, phòng ngủ, hướng vẫn được ghi. 430 căn nguồn khai dịch vụ thương mại thì ghi là mặt bằng."
   },
   {
    "id": "AC-4",
@@ -35,7 +35,7 @@
   },
   {
    "id": "AC-9",
-   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần; cách rút lại, và ghi lại sau khi rút, đều được chạy thử trên bản chép."
+   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần; cách rút lại, và ghi lại sau khi rút, đều được chạy thử trên bản chép. Duyệt ở đây chưa phải lời ghi thật: lệnh ghi chỉ chạy sau khi anh ký Cổng Bằng chứng."
   }
  ],
  "wont_do": [

@@ -21,6 +21,9 @@ shophouse. 430 căn `COMMERCIAL_SERVICE` nằm ở sáu toà khác.
 
 `ROW_SHOP_HOUSE` có trong luật nhưng lần thu này 0 căn: giữ trong test cấy.
 
+111 mã shophouse xây kiểu song lập (61 `SEMI_DETACHED_SHOP`), đơn lập (35 `DETACHED_SHOP`), biệt thự (15 `SHOP_VILLA`) của mọi lần thu: mục 81 ghi chưa chốt thuộc nhóm nào. Lần thu này có 16 căn
+(15 và 1), nằm trong 519 căn để trống. `SHOP_VILLA` hôm nay không có dòng trong `LOAI_HINH_S16` và 0 căn ở lần thu này; vẫn đưa vào danh sách giữ để không ai ghi nhầm về sau.
+
 ## 2. Ô ghi và ô giữ
 
 | Trường | Dòng ghi | Ô giữ |

@@ -31,7 +31,7 @@ Việc ghi làm đổi số trên cloud ở lượt đồng bộ kế, nên cầ
 - AC-2: Given cùng lượt đó, When dựng lại bản chiếu lên cloud, Then tập toà, tập tên toà, tập mã và tập khoá căn trùng như trước khi ghi, `v_toa_l4` giữ nguyên số; số căn đổi
   giá trị bằng câu đếm độc lập (mốc: 2.766); không ô nào đang có số bị đổi hay mất.
 - AC-3: Given DB cấy đủ các ca ở bảng phủ ca §1, When ghi, Then ô loại nhà bị giữ đúng ở hai trường hợp: nhà thấp tầng mà ghi vào thì toà rời bản chiếu, và shophouse thấp tầng (cả
-  bốn mã) ở mọi toà, kể cả trong toà sẽ rời, mỗi ô đúng một lý do; shophouse cao tầng, `COMMERCIAL_SERVICE` thấp tầng, căn hộ và nhà thấp tầng ở toà đã ngoài bản chiếu vẫn được ghi loại nhà; các ô khác của căn bị giữ ghi đủ.
+  năm mã, gồm `SHOP_VILLA`) ở mọi toà, kể cả trong toà sẽ rời, mỗi ô đúng một lý do; shophouse cao tầng, `COMMERCIAL_SERVICE` thấp tầng, căn hộ và nhà thấp tầng ở toà đã ngoài bản chiếu vẫn được ghi loại nhà; các ô khác của căn bị giữ ghi đủ.
 - AC-4: Given căn đã có loại nhà ghi từ lần thu trước, When lần thu sau có lại căn đó với ô loại nhà thuộc diện giữ, Then giá trị cũ còn nguyên và còn sống, các ô khác theo lần thu sau;
   căn không thuộc diện giữ vẫn đổi theo lần thu sau như DA40.
 - AC-5: Given có ô bị giữ, When chạy lệnh (cả chạy thử lẫn `--ghi`), Then in mỗi khu và mỗi dự án một dòng gồm số ô, lý do và cách ghi nốt; tổng ô ghi cộng ô giữ bằng tổng ô nguồn

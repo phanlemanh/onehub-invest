@@ -49,7 +49,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-3
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
-    expected: "Ma trận 11 mã loại nhà và UNDEF × cao, thấp tầng × ba chỗ đứng của toà, kết quả mong đợi viết tay từ bảng phủ ca §1: bốn mã shophouse thấp tầng giữ ở cả ba chỗ đứng; bốn mã nhà thấp tầng giữ khi toà ở bản chiếu, ghi house khi toà đã ngoài; SHOP_HOUSE cao tầng và COMMERCIAL_SERVICE thấp tầng ghi commercial. Một toà ở bản chiếu có đủ nhà thấp tầng, shophouse và COMMERCIAL_SERVICE: ba kết quả khác nhau, lý do in ra đúng, mỗi ô một lý do. Mọi ô khác của căn bị giữ có đúng giá trị nguồn. Chiều đỏ: bản sao lệnh giữ cả shophouse cao tầng thì ca đỏ nêu mã."
+    expected: "Ma trận 12 mã loại nhà và UNDEF × cao, thấp tầng × ba chỗ đứng của toà, kết quả mong đợi viết tay từ bảng phủ ca §1: năm mã shophouse thấp tầng (gồm SHOP_VILLA) giữ ở cả ba chỗ đứng; bốn mã nhà thấp tầng giữ khi toà ở bản chiếu, ghi house khi toà đã ngoài; SHOP_HOUSE cao tầng và COMMERCIAL_SERVICE thấp tầng ghi commercial. Một toà ở bản chiếu có đủ nhà thấp tầng, shophouse và COMMERCIAL_SERVICE: ba kết quả khác nhau, lý do in ra đúng, mỗi ô một lý do. Mọi ô khác của căn bị giữ có đúng giá trị nguồn. Chiều đỏ: bản sao lệnh giữ cả shophouse cao tầng thì ca đỏ nêu mã."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4

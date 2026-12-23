@@ -18,7 +18,7 @@ Lệnh ghi mọi ô, trừ ô loại nhà ở hai trường hợp sau, xét theo
   giao dịch, ghi thử trọn bộ, xem toà nào vừa rời `registry_buildings`, quay về điểm lưu, rồi ghi lại mà không có ô quy ra `house` của các toà ấy (ô quy ra mặt bằng hay căn hộ trong
   cùng toà vẫn ghi). `registry_buildings` là view đọc trực tiếp, không phải bảng làm tươi, nên mốc trước khi ghi luôn đúng hiện trạng. Khi DA12 đã tách khu và
   `v_toa_l4` đã được soát lại, không toà nào rời nữa thì lệnh tự ghi nốt, không phải sửa mã.
-- **Shophouse thấp tầng.** Mã `SHOP_HOUSE`, `ROW_SHOP_HOUSE`, `SEMI_DETACHED_SHOP`, `DETACHED_SHOP` ở nhà `LOW_RISE`: giữ ô loại nhà, ở toà nào cũng vậy. Hàng đổi bảng
+- **Shophouse thấp tầng.** Mã `SHOP_HOUSE`, `ROW_SHOP_HOUSE`, `SEMI_DETACHED_SHOP`, `DETACHED_SHOP`, `SHOP_VILLA` ở nhà `LOW_RISE`: giữ ô loại nhà, ở toà nào cũng vậy. Hàng đổi bảng
   quy đổi loại nhà (sau DA12) sẽ bỏ luật này. Shophouse ở khối cao tầng ghi mặt bằng như cũ.
 
 430 căn nguồn khai `COMMERCIAL_SERVICE` ở nhà thấp tầng vẫn ghi mặt bằng: nguồn khai thẳng là dịch vụ thương mại, không khai shophouse, và mục 81 chỉ nói về shophouse.
