@@ -9,7 +9,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: bash db/db-thu.sh oneinvest_suite_ht81_e1 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E1
-    long_running: 25
+    long_running: 12
     paths: [scripts/dau-van-tay-db.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
     expected: "exit 0; field_assertions trên bản chép quá 100% của 1 GiB (dưới thì FAIL); với danh sách bảng của từng hồ sơ trong bốn, script chung thoát 0, mọi dòng có số bằng count(*) đếm riêng kèm băm 32 ký tự, «0 -» chỉ ở bảng rỗng, «vang» chỉ khi to_regclass trả NULL và bảng được khai --co-the-vang. Script cũ của từng hồ sơ chạy trên cùng bản chép cho cùng băm lược đồ và cùng số dòng mọi bảng trừ field_assertions (bản cũ để trống, so với count(*) riêng). Chiều đỏ: script cũ để trống dòng field_assertions mà vẫn thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -17,7 +17,7 @@ evals:
     criterion: AC-2
     executor: script
     cmd: bash db/db-thu.sh oneinvest_suite_ht81_e2 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E2
-    long_running: 40
+    long_running: 18
     paths: [scripts/dau-van-tay-db.sh, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json]
     expected: "exit 0; từ chối khi tên DB không mở đầu oneinvest_suite_ht81. Đổi dữ liệu trong giao dịch có COMMIT với session_replication_role = replica, không tắt trigger. Đổi một ô, thêm một dòng, bớt một dòng của field_assertions đều làm lệch đúng dòng ấy, không dòng nào khác kể cả luoc_do; trả về thì trùng. Khai bỏ hai cột retracted_at, retract_reason thì chỉ đổi hai cột ấy vẫn trùng; không khai thì lệch. Chiều đỏ, chạy script cũ của nap-s16-vao-danh-ba: báo trùng ở cả ba phép đổi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -53,7 +53,7 @@ evals:
     criterion: AC-7
     executor: script
     cmd: bash db/db-thu.sh oneinvest_suite_ht81_e7 --chay node _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs E7
-    long_running: 15
+    long_running: 10
     paths: [pipeline/sync-cloud.mjs, pipeline/scripts/check-cloud-sync.mjs, pipeline/scripts/dien-tich-suy-ra-db.sh, agent/tests/vlm-anh-s03-db.itest.ts, pipeline/tests/tong-hop-nguoi.itest.mjs, _acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs]
     expected: "exit 0; bảng rút từ mã của check-cloud-sync.mjs gồm mọi bảng và view của FILL, của dien-tich-suy-ra-db.sh gồm project_area_band và offer_inferred_price_range; bảy view từng chưa đo đều có cỡ; mỗi bảng in cỡ hai dạng và xét số lớn hơn. Bốn chiều đỏ, sửa trong bộ nhớ: thêm field_assertions vào tệp chưa nhắc nó (vlm-anh-s03-db.itest.ts), thêm vào vòng băm của tệp đã có lý do miễn (dien-tich-suy-ra-db.sh), thêm stg_calendar là bảng để rỗng trên bản chép, thêm một vòng băm qua mảng BANG có sẵn của tong-hop-nguoi.itest.mjs; cả bốn bị nêu tên. Hàm xét ngưỡng nhận cỡ giả 79% thì qua, 81% thì đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

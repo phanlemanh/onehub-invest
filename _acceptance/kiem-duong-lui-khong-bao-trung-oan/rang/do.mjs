@@ -44,7 +44,8 @@ case "$*" in *pg_dump*) r=$'-- dau\\nCREATE TABLE a (x int);\\nCREATE TABLE b (y
 if [ "$i" = "$HONG_I" ]; then case "$HONG_KIEU" in ma) echo "ERROR:  out of memory" >&2; exit 1;; do) echo "\${r%????}"; echo "ERROR:  mat ket noi" >&2; exit 1;; rong) exit 0;; esac; fi
 echo "$r"
 `, { mode: 0o755 });
-const moiTruong = (them = {}) => ({ PATH: `${GIA}:${process.env.PATH}`, GIA_SO: path.join(tam, `so-${++dem}`), GIA_GHI: '', HONG_I: '', HONG_KIEU: '', GIA_CO: '', ...them });
+/** Mặc định chạy ở UTF-8 như cửa sổ Terminal: bash ở đó nuốt byte của chữ có dấu vào tên biến đứng liền trước. */
+const moiTruong = (them = {}) => ({ LC_ALL: 'en_US.UTF-8', PATH: `${GIA}:${process.env.PATH}`, GIA_SO: path.join(tam, `so-${++dem}`), GIA_GHI: '', HONG_I: '', HONG_KIEU: '', GIA_CO: '', ...them });
 /** Chạy script một lượt sạch, kèm mọi lời gọi docker của nó. */
 async function cacCau(tep, doiSo = [DB_GIA]) { const ghi = path.join(tam, `ghi-${++dem}`); const r = await chay('bash', [tep, ...doiSo], moiTruong({ GIA_GHI: ghi })); return { ...r, cau: fs.existsSync(ghi) ? fs.readFileSync(ghi, 'utf8').trim().split('\n') : [] }; }
 const laBam = (cau) => /string_agg/.test(cau);
@@ -76,7 +77,7 @@ async function thuHong(tep, doiSo, chi = () => true) {
 }
 const KHAI_SAI = [['thiếu tên DB', [], 'khai'], ['không có bảng nào', [DB_GIA], 'khai'], ['tên bảng có ký tự lạ', [DB_GIA, "units';x"], 'khai'],
   ['tên bảng đúng khuôn mà DB không có', [DB_GIA, 'unitz'], 'unitz', { GIA_CO: 'vang' }], ['cột không có trong bảng', [DB_GIA, 'units:bo=khong_co'], 'units', { GIA_CO: 'thieu_cot' }]];
-const thuKhaiSai = async (tep) => (await song(5, KHAI_SAI.map(([nhan, doiSo, ten, env]) => async () => { const l = await caHong(tep, doiSo, ten, env); return l && `${nhan}: ${l}`; }))).filter(Boolean);
+const thuKhaiSai = async (tep, them = {}) => (await song(5, KHAI_SAI.map(([nhan, doiSo, ten, env]) => async () => { const l = await caHong(tep, doiSo, ten, { ...them, ...env }); return l && `${nhan}: ${l}`; }))).filter(Boolean);
 const thieuChiDoc = (cau) => cau.filter((c) => !/^exec .*-e PGOPTIONS=-c default_transaction_read_only=on one-invest-db /.test(c)).length;
 
 async function E3() {
@@ -94,8 +95,10 @@ async function E3() {
     const cu = await thuHong(tepCu(ho), [DB_GIA], (c) => laBam(c) && tenPhan(c) === 'field_assertions');
     xet(cu.thu === 3 && cu.loi.length === 3 && cu.loi.every((l) => /thoát 0, .*so ra trùng \(có pipefail, không pipefail\)/.test(l)), `chiều đỏ, script cũ của ${ho}: hỏng câu băm field_assertions mà thoát 0 và so ra trùng (${cu.loi.length}/3)`);
   }
+  const kc = await thuKhaiSai(CHUNG, { LC_ALL: 'C' }); xet(!kc.length, `các kiểu khai sai ấy ở LC_ALL=C cũng vậy ${kc.join(' · ')}`);
   const chu = fs.readFileSync(CHUNG, 'utf8'), pha = (a, b) => { const m = chu.replace(a, b); if (m === chu) throw new Error(`bản phá không khớp «${a}»`); return ghiTep('dau-van-tay-db.sh', m); };
   const im = pha('trap ket EXIT\n', ''), l1 = await thuKhaiSai(im); xet(l1.length === KHAI_SAI.length && l1.every((l) => l.includes('so ra trùng')), `chiều đỏ: bản chỉ báo lỗi ở stderr bị nêu ở cả ${l1.length} ca khai sai`);
+  const l3 = await thuKhaiSai(pha('export LC_ALL=C', '')); xet(l3.length > 0 && l3.every((l) => l.includes('không nêu phần hỏng')), `chiều đỏ: bản không ghim LC_ALL bị nêu ở ${l3.length} ca khai sai`);
   const l2 = await cacCau(pha(' -e "PGOPTIONS=-c default_transaction_read_only=on"', ''), ds); xet(l2.ma === 0 && thieuChiDoc(l2.cau) === l2.cau.length, `chiều đỏ: bản bỏ cờ chỉ đọc bị nêu ở ${thieuChiDoc(l2.cau)} lời gọi`);
 }
 

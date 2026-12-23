@@ -8,6 +8,7 @@
 # lượt hỏng không bao giờ so ra trùng, kể cả khi ống không bật pipefail. Kết quả gom đủ rồi mới in một lần.
 # Không chép script này vào hồ sơ: gọi thẳng. Bốn bản cũ trong _acceptance/ báo trùng oan khi một bảng dài quá 1 GiB chữ.
 set -euo pipefail
+export LC_ALL=C # ở UTF-8, bash của macOS gộp byte của chữ có dấu vào tên biến đứng liền trước («$x» thành biến lạ)
 PHAN=giua_chung RA= XONG=
 ket(){ [ -n "$XONG" ] || { echo "HONG $PHAN $(date +%s).$$.$RANDOM"; exit 1; }; }
 trap ket EXIT
