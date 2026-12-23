@@ -1,0 +1,63 @@
+schema_version: 1
+feature_slug: thuoc-tt1-theo-chu-giu-cho
+# Tên ca mang tiền tố «HT86-AC-n». Ca skip là chưa đạt, trừ E5 đo chính việc bỏ qua. Lệnh ở rang/chay.sh của hồ sơ; E7 dùng lệnh đo tt1_e9 sẵn có của kho.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E1
+    chay_rieng: true
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/sql/460_thuoc-do-tre.sql, app/src/lib/offers-public.ts, app/src/lib/offers-filters.ts, db/migrations/158_offer_area_band.sql]
+    expected: "exit 0; 'HT86-AC-1 tập tin thước bằng tập cổng' ok trên view 158 thật: sáu loại tin của bảng phủ viết trước trong test: có m², có m² còn dữ kiện dải, thiếu m² có dải VÀO tập; ba loại thiếu m² còn lại KHÔNG vào, tập so bằng nhau theo mã tin; 'HT86-AC-1 chiều đỏ: câu đo ở main cũ' chạy 460 lấy bằng git show tại 284b1ff4d trên cùng DB, lệch đúng một tin và nêu mã «co_dai»; mọi ca E1, E3, E5, E6, E7 cũ ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E2
+    chay_rieng: true
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/sql/460_thuoc-do-tre.sql]
+    expected: "exit 0; 'HT86-AC-2 mốc của tin mang dải' ok: ba tin với đáp án phút tính tay ghi trong test — dải sau dữ kiện đầu, dải trước dữ kiện khác, dải đã rút rồi suy lại (lấy lần đầu); thêm một tin có m² còn dữ kiện dải muộn: mốc vẫn là dữ kiện đầu; đáp án E1 cũ không đổi số nào; ba ca 'HT86-AC-2 chiều đỏ' trên bản sao 460: bỏ vế dải, lấy lần suy lại, bỏ điều kiện thiếu m² — mỗi ca đỏ nêu đúng tên tin; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E3
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, app/src/lib/offers-public.ts]
+    expected: "exit 0 khi không có DATABASE_URL; 'HT86-AC-3 VISIBLE thay hết mã giữ chỗ' ok trên tệp app thật; 'HT86-AC-3 chiều đỏ' trên bản sao tệp app thêm mã «__LA__» ném lỗi nêu đúng «__LA__», và trên bản sao mất vế thay của __DIEN_TICH__ ném lỗi nêu tên ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E4
+    chay_rieng: true
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs, .github/workflows/ci-test.yml, scripts/suite-neu-doi.mjs]
+    expected: "exit 0; lệnh chạy tệp ca ở hai môi trường dựng đúng như thật, đọc từ mã chứ không gõ lại: (a) DATABASE_URL kiểu oneinvest_ci_scripts_<pid> của bước scripts lượt chấm; (b) không DATABASE_URL, CI=true, GITHUB_ACTIONS=true, Postgres trống ở cổng riêng như service của job. Mỗi nơi: số ca chạy bằng số ca khai trong tệp, skipped 0, in đủ tên; sau lượt còn 0 DB oneinvest_suite_tt1_*; cấy một ca đỏ thì vẫn còn 0 DB và mã khác 0; ở (b) mà cổng Postgres không nối được thì mã khác 0, không skip. Chiều đỏ: tệp ca ở main cũ chạy ở (b) in 0 tên ca, lệnh gọi tên «không ca nào chạy»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E5
+    paths: [scripts/thuoc-dang-den-invest*, scripts/lib/thuoc-dang-den-db-rieng.mjs]
+    expected: "exit 0; 'HT86-AC-5 không có nơi dựng DB' chạy tệp ca ở tiến trình con không DATABASE_URL, không GITHUB_ACTIONS: skipped bằng số ca khai, pass 0, mỗi tên ca có mặt kèm lý do; cổng 5433 giả trong ca nhận 0 kết nối; 'HT86-AC-5 URL oneinvest bị từ chối' thoát khác 0 trước kết nối đầu; 'HT86-AC-5 chiều đỏ' bản sao trả lại lối thoát sớm thì đỏ «thiếu tên ca»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh E6
+    paths: [scripts/thuoc-dang-den-invest*, "scripts/*.test.mjs"]
+    expected: "exit 0; 'HT86-AC-6 tệp tự thoát phải khai' ok: tập tệp quét được bằng đúng hai tên viết trước; chiều đỏ: cấy tệp tự thoát, mỗi tệp đỏ nêu đúng tên; ma trận viết trước bốn dạng: process.exit(0), process.exit() trống, thoát qua hàm phụ trong tệp, chốt DB kiểu bỏ qua, mỗi dạng một ca đỏ; đối chứng: process.exit nằm trong chuỗi mẫu, và trong thân một ca, không bị bắt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.script.tt1_e9
+    chay_rieng: true
+    paths: [scripts/thuoc-dang-den-invest*, pipeline/sql/460_thuoc-do-tre.sql]
+    expected: "exit 0 trên DB máy thu, chỉ đọc (buộc Mac mini, dưới s4); in cho từng nguồn × ngày trọn: n, chờ sync, thiếu mốc, p50, p90 của thước cạnh số của câu nền; thước và câu nền đọc CÙNG một ảnh chụp DB (REPEATABLE READ); n + chờ sync + thiếu mốc BẰNG số tin cổng ở mọi ô; p50 và p90 lệch ≤ 10% ở ô có n ≥ 20; ≥ 5 ngày trọn có số cho mỗi nguồn; thiếu mốc ≤ 1% n; lệnh mặc định chạy riêng dưới 120 s. Câu nền lấy từng tin theo VISIBLE của app, tính phân vị bằng JS, không đọc 460. Hai chiều đỏ: --cay-sql-cu chạy 460 của 284b1ff4d thì đỏ nêu «S03 <ngày> số tin»; --cay-moc-cu giữ điều kiện mới, trả mốc về dữ kiện đầu thì đỏ nêu «S03 <ngày> p90»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -10703,6 +10703,28 @@
         "pipeline/lib/s01-gia.mjs"
       ],
       "ghi_chu": "GS giao P4 22/12 (giờ VN). Không gộp trước ZC29 (phủ pipeline/**). Phía thu ở claudedp-2112-28 (s02). Ghi máy thu và đẩy cloud chờ lời Mạnh."
+    },
+    {
+      "ma": "HT86",
+      "slug": "thuoc-tt1-theo-chu-giu-cho",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT86"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Thước «đăng tới Invest» đếm đủ tin S03 mà cổng đang hiện, kể cả tin thiếu m² có dải diện tích suy ra, và ca kiểm nó chạy thật ở CI",
+      "bat_khi": "Trên DB máy thu, số tin S03 đã hiện của bảy ngày trọn do thước in lệch không quá 10% so với số tin theo điều kiện hiện của cổng (23/12: 669 so với 1.151); nhật ký CI có tên từng ca DB của thước; tệp test tự thoát mà không khai thì đỏ, nêu tên tệp",
+      "vi_sao": "GC3 (02/12) cho hiện tin có dải diện tích, câu đo của TT1 không theo. Ba ca E3 đỏ sẵn trên main, CI không thấy vì tệp ca tự thoát 0. Phiên PB41 phát hiện, GS cấp mã 23/12.",
+      "vung": [
+        "scripts/thuoc-dang-den-invest*",
+        "scripts/lib/thuoc-dang-den-db-rieng.mjs",
+        "pipeline/sql/460_thuoc-do-tre.sql"
+      ],
+      "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
     }
   ],
   "chan_troi": [
