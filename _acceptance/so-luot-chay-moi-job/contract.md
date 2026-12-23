@@ -43,15 +43,17 @@ Source input: docs/plan/lo-trinh.json, hàng BT6; `_acceptance/so-luot-chay-moi-
 - AC-6: Given bản chép log thật của sáu lịch, When nạp lần đầu rồi nạp lại, Then số lượt theo trạng thái của mỗi mục bằng số do một bộ đếm viết
   riêng tính trên cùng bản chép; lượt nạp lại xong trong 5 giây, lần đầu trong 60 giây; log bị cắt đầu giữa một lượt hay bị thay tệp thì dòng cũ
   còn nguyên, dòng mới vào đủ, không dòng nào trùng, và lượt bị cắt ngang vẫn ra đúng trạng thái.
-- AC-7: Given các commit của vòng, không kể phần gộp từ main, Then trong `scripts/`, `collector/`, `pipeline/cron/` chỉ một tệp đổi là
-  `scripts/ranh-gioi/luat.json`, và thước sáu số in trạng thái số thứ nhất là «chưa đo ở đây» kèm «có sổ» thay cho «0%»; chuỗi bước khai ở `job.mjs`
+- AC-7: Given các commit của vòng, không kể phần gộp từ main, Then trong `scripts/`, `collector/`, `pipeline/cron/` chỉ hai tệp đổi là
+  `scripts/ranh-gioi/luat.json` và ca thử của nó `scripts/ranh-gioi.test.mjs`; ở ca thử chỉ đổi đầu vào của thế «chưa khai sổ» sang bản sao bảng luật
+  chưa khai, không bỏ khẳng định nào; thước sáu số in trạng thái số thứ nhất là «chưa đo ở đây» kèm «có sổ» thay cho «0%»; chuỗi bước khai ở `job.mjs`
   bằng đúng dãy bước trong từng tệp bọc, thêm một bước vào bản sao tệp bọc thì phép kiểm đỏ và gọi tên lịch; không dòng
   nào vòng này thêm chứa tên thật của nguồn: nhãn lịch, tên trong dòng ghim và tên bước mang tên nguồn đều ghi băm.
 - AC-8: Given một mục có log vắng hoặc lệch khuôn, When chạy bộ nạp, Then các mục khác vẫn nạp đủ, mã thoát khác 0 và thông điệp gọi tên
   đúng mục hỏng; lệnh áp và lệnh lùi ghi trong hồ sơ áp chạy được nguyên văn trên DB dùng một lần.
 
-- AC-9: Given bộ thử của BT5 đã ký, When vòng này sửa nó vì migration 182 thêm cột, Then thay đổi chỉ là thêm tên cột mới vào danh sách cột mong
-  đợi và đổi câu báo «chưa áp»; không ca nào, không khẳng định nào bị bỏ, nới hay bỏ qua, và mọi phép đo của BT5 vẫn xanh.
+- AC-9: Given bộ thử của BT5 đã ký, When vòng này sửa nó vì migration 182 đổi lược đồ, Then thay đổi chỉ gồm: khung dựng DB áp thêm 182, dòng mẫu và danh
+  sách cột nhận cột mới, ca «áp lại» áp lại 182, hai ca chiều đỏ phá khoá và phá view chuyển sang phá ở 182, ca nhiều job trỏ sang thư mục lịch tạm; không ca
+  nào, không khẳng định nào bị bỏ, nới hay bỏ qua, và mọi phép đo của BT5 vẫn xanh.
 
 ## Coverage
 
