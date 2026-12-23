@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 95d0c2543ba786490f00ebe4f482e3c34064396a
+verified_commit: dac906f7b65758e7a2e3a48a39a520d89920b75c
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -208,3 +208,7 @@ none — mọi eval chạy một lượt, không có eval nhiều lượt cho k�
 Round 1: không đạt — bước soát mã nêu lỗi một lượt hỏng có thể bị đếm thành hai ngay sau khi máy khởi động lại; máy dừng khi bốn bộ test lớn chưa chạy xong. Đã sửa mã và siết phép đo E1, E3, E5, E6 (sổ quyết định d-17, d-18).
 
 Round 2: các eval máy đều đạt; E6 có đề xuất đạt của hội đồng, chờ người quyết ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 3bcf07bf3 có PB41 và HT78 trước khi mở PR
+run_id: repin-20261223T091759Z-64574
+sha: dac906f7b65758e7a2e3a48a39a520d89920b75c · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E6 · AC không có chốt máy: AC-6 · giữ theo phần đổi từ 95d0c25 (paths không giao phần đổi, không chạy lại): E1←minted-theo-doi-job-db-tu-len-E1-r2, E2←minted-theo-doi-job-db-tu-len-E2-r2, E3←minted-theo-doi-job-db-tu-len-E3-r2, E5←r2-l5-1-20261223050409, E7←minted-theo-doi-job-db-tu-len-E7-r2, E8←minted-theo-doi-job-db-tu-len-E8-r2, E9←minted-theo-doi-job-db-tu-len-E9-r2 · chạy lại theo phần đổi: E4 (vùng bị chạm: pipeline/scripts/dem-so-du-an.mjs)
