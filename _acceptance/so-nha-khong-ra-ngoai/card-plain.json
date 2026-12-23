@@ -1,0 +1,111 @@
+{
+ "feature_plain": "Người xem trang tin và khách API thấy tên đường của tin mà không thấy số nhà, số ngõ; tên đường có số như «3 Tháng 2» vẫn nguyên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ bỏ số nhà ở mọi chỗ trong ô đường: «458/3A Minh Khai» còn «Minh Khai». Ô chỉ có số thì để trống."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ nguyên tên đường tự nó có số: «Đường số 7», «Quốc lộ 13», «3 Tháng 2», «Đường 30/4»."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ cho khách API nhận tên đường đã bỏ số ở cả bốn cách lấy tin; các trường khác không đổi."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ cho người xem thấy tên đường đã bỏ số ở danh sách, trang tin và trang dự án. Người vận hành vẫn thấy địa chỉ gốc trong Ops."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có phép thử báo đỏ khi API và trang tin dùng hai luật khác nhau."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ đo trên dữ liệu thật: tin còn lộ số ở API từ 10.664 xuống tối đa 30, ở trang tin từ 2.931 xuống tối đa 30, không tên đường nào bị cắt hỏng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ ghi rõ trong tài liệu API rằng số nhà, số ngõ đã bỏ và trường này có thể trống."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có ảnh chụp thật của ba trang tin và một trang danh sách để xem trước khi ký."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chỉ đổi phần tên đường của API và trang tin; dữ liệu gốc và các phép thử cũ của API vẫn nguyên."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG để lộ số ngõ, ngách, hẻm, kiệt, mà vẫn giữ chữ: «Hẻm ••• Phạm Văn Chiêu» thành «Hẻm Phạm Văn Chiêu». «Lý Thường Kiệt» không bị nhầm."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đổi địa chỉ gốc trong Ops và trên cloud, vì người duyệt cần nó để gắn căn."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đụng số nhà trong ô toà (14 tin), chữ bài và ảnh."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đưa bản API mới lên vnre.io. Việc đó cần lời riêng của anh; đối tác chỉ thấy thay đổi sau lần ấy."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không bỏ số trần ở cuối tên như «An Thượng 2», vì phần lớn là tên đường thật. Nhiều nhất 817 tin API và 336 tin trang tin có thể vẫn còn số nhà kiểu này."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không dọn phần phường, quận lặp ở cuối tên đường."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Các dạng số trong ô đường (AC-1, AC-2, AC-3): lấy từ 2.396 hình dạng của 47.130 ô có chữ số trong dữ liệu thật."
+  },
+  {
+   "i": 1,
+   "p": "Mọi nơi tên đường ra ngoài (AC-4, AC-5): bốn cách lấy tin của API và bốn chỗ của trang tin. Các chỗ còn lại đều trong Ops."
+  },
+  {
+   "i": 2,
+   "p": "Dữ liệu thật (AC-7): đếm tin còn sót, tin bị cắt nhầm và tin mất hẳn tên đường."
+  },
+  {
+   "i": 3,
+   "p": "Chữ người dùng đọc: tài liệu API (AC-8) và màn hình (AC-9)."
+  },
+  {
+   "i": 4,
+   "p": "Phần cũ không gãy: hai bản luật khớp nhau (AC-6), chỉ đổi đúng chỗ (AC-10)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hợp đồng nháp đòi hai điều trái nhau ở ô ghép như «Hẻm 45 Đường số 10». Đã sửa: bỏ số hẻm, giữ «Đường số 10», thêm 36 ca thử."
+  },
+  {
+   "i": 1,
+   "p": "Số có gạch chéo vừa có thể là ngày vừa có thể là số nhà. Đã chốt mười ngày được giữ và chỉ giữ khi ngày là trọn tên đường."
+  },
+  {
+   "i": 2,
+   "p": "Số trần ở cuối tên được giữ mà chưa có số đếm. Đã đếm: nhiều nhất 817 tin API và 336 tin trang tin có thể là số nhà, ghi rõ ở phần không làm."
+  },
+  {
+   "i": 3,
+   "p": "Hợp đồng nháp khai thiếu phần phải sửa khi anh chọn lối khác. Đã thêm bảng cho từng lựa chọn."
+  },
+  {
+   "i": 4,
+   "p": "Chưa có ca thử cho «Lý Thường Kiệt», dễ bị nhầm với kiệt trong ngõ. Đã thêm ca thử và phép đếm chữ bị mất trên mọi tin."
+  }
+ ]
+}
