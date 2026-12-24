@@ -49,3 +49,11 @@ trước và sau khi chụp; danh sách DB trước và sau lượt giống nhau
 
 Lượt 1 (`luot-cham-1.md`): số nhà, số ngõ đứng sau phường, tổ, ấp còn lộ, và bộ dò bỏ qua đúng các đoạn ấy. Lượt 2 (`luot-cham-2.md`): «số N» giữa đoạn còn lộ,
 và tên đường là ngày bị mất khi sau nó có số trần. Cả hai là lỗi mức cao, dừng để sửa. Lượt này chạy tới phán quyết.
+
+## Sau khi Mạnh ký, 24/12
+
+- Làn máy trước chữ ký (`repin-lane.mjs --allow-dirty --skip-unchanged`) **không chạy**: hook `chan-s4` của đợt chặn vì dãy N1 đang giữ khoá `s4`.
+- Thay bằng `pr-san-sang.mjs --slug so-nha-khong-ra-ngoai --chi-xet` (kit 3.10.0, chỉ đọc, không chạy bộ test) trên `18f288ca2` cộng các trường chữ ký
+  chưa commit. Kết quả: mã 0, «bằng chứng còn mới — 0 tệp vật đổi so verified_commit 14c9ddc». Đó là ca mà làn tự bỏ qua, nhưng chính làn thì chưa chạy.
+- Chữ ký commit ở `70ca3579e`, rồi mới gộp `main` `5c33e6c32` ở `0dc39b79d`. PB42 trong `main` đổi 11 tệp thuộc `paths` của E10, E11 nên bằng chứng cũ;
+  phải ghim lại trước khi gộp PR 866. Giám sát phán không chạy bù làn, vì lượt ghim ấy chạy sau khi lấy `main` và phủ rộng hơn.
