@@ -341,8 +341,8 @@ test("collectBatch (hàng đợi cũ): 200 trống và 404 đều tính là lỗ
   assert.equal(items[0].meta?.discoverySnapshot, "hanoi__snapshot-tim-kiem__x");
   assert.deepEqual(
     Object.keys(items[0].payload as object),
-    ["url", "deferredState", "pdpSections", "calendar"],
-    "lượt cũ ghi payload như trước — không có cờ phân loại",
+    ["url", "deferredState", "pdpSections", "calendar", "pdpBookIt"],
+    "lượt cũ ghi payload như trước, cộng khoá pdpBookIt của DATA-CONTRACT v17 — không có cờ phân loại",
   );
   assert.equal(stats.errors, 2);
   assert.equal(stats.emptyRetried, 0);
@@ -613,8 +613,8 @@ test("collect (hàng đợi cũ): AC-5 — số «còn» chỉ tính trên ID c�
     assert.equal(items.length, 25, "quy mô mặc định của lượt cũ");
     assert.deepEqual(
       Object.keys(items[0].payload as object),
-      ["url", "deferredState", "pdpSections", "calendar"],
-      "payload như trước — không có cờ phân loại",
+      ["url", "deferredState", "pdpSections", "calendar", "pdpBookIt"],
+      "payload như trước, cộng khoá pdpBookIt của DATA-CONTRACT v17 — không có cờ phân loại",
     );
     assert.match(ghiChu(coverage), /còn 5 id cho lần chạy sau/u, "30 − 25 = 5; công thức cũ ra 30 − 65 = «còn -35 id»");
     assert.equal(checkpoint.get<string[]>("doneIds")?.length, 65, "lượt cũ ghi tiếp vào khoá doneIds như trước");
