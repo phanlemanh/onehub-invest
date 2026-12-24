@@ -55,11 +55,15 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 
 **Quyết định của một đợt:**
 
-1. Thư mục chưa có `manifest.json`: chưa phải snapshot, không tính. Bộ thu ghi manifest sau cùng. Manifest hỏng, thiếu `finishedAt`: bỏ qua, gọi tên.
-2. Dãy vùng của đợt, bỏ vùng không còn chạy, không phải đoạn đầu của danh sách vùng: bỏ qua, «không phải lượt hằng ngày».
-3. Đã có snapshot của vùng cuối danh sách: chạy ngay.
-4. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
-5. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
+1. Thư mục chưa có `manifest.json`: chưa phải snapshot, không tính. Bộ thu ghi manifest sau cùng. Manifest hỏng, thiếu `finishedAt`: bỏ qua, gọi tên; tệp vừa sửa chưa quá 5 phút thì coi như chưa có,
+   vì bộ thu có thể đang ghi dở.
+2. Có ghi chú mở đầu bằng chữ không phải tên vùng nào trong `source_groups`, ở bất kỳ trạng thái nào: bỏ qua, «không phải lượt hằng ngày». Đó là đợt thu số người bán, thu đuôi hay bù từ sổ; ở vùng đầu
+   danh sách thì chỉ chữ lạ ấy phân biệt được nó.
+3. Dãy vùng của đợt, bỏ vùng không còn chạy, không phải đoạn đầu của danh sách vùng: bỏ qua, cùng lý do. Trước khi so, bỏ khỏi danh sách những vùng không có trong đợt và không có snapshot nào trong 7 ngày
+   trước, để vùng vừa bật giữa lượt thu không làm cả lượt bị bỏ. Không còn vùng nào để nạp cũng là bỏ qua.
+4. Đã có snapshot của vùng cuối danh sách: chạy ngay.
+5. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
+6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
 vấn lệnh cũ dùng. Hai đợt chưa quyết cùng lúc thì quyết theo thứ tự `startedAt`, mỗi đợt một quyết định.
@@ -86,7 +90,7 @@ cần một dấu vết:
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
 | `vung-moi` | snapshot tới sau quyết định, của vùng không có snapshot nào trong 7 ngày trước; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |
-| `khong-ro` | mọi ca khác |
+| `khong-ro` | mọi ca khác; cả khi snapshot của đợt nằm ở hơn một đoạn log (hai lượt chồng nhau) |
 
 Một lượt đã đóng, có snapshot, mà không có quyết định nào là `bo-sot`. Vì vậy báo cáo đếm từ log, không đếm từ bảng của chính nó.
 
@@ -107,7 +111,8 @@ các mốc trước. Log bị cắt thì số lượt trong log giảm và đợ
 Migration 185, hai bảng, chỉ ở máy thu, không sync cloud, không có trường RESO tương ứng (dữ liệu vận hành):
 
 - `work_batches`: chuỗi, mã nguồn, khoá đợt, tên snapshot, danh sách vùng lúc quyết, vùng thiếu, quyết định, lý do, phiên bản luật, giờ đủ điều kiện, giờ quyết; kết
-  quả đối chiếu, lý do lệch, giờ so. Khoá duy nhất (chuỗi, khoá đợt). Mốc đo là một dòng của bảng này, quyết định ghi là `moc`.
+  quả đối chiếu, lý do lệch, giờ so. Khoá duy nhất (chuỗi, khoá đợt). Mốc đo là một dòng của bảng này, quyết định ghi là `marker`. Đã ghi thì DB
+  từ chối sửa, xoá hay thêm bước; chỉ phần đối chiếu được điền, một lần.
 - `work_items`: đợt, số thứ tự, tên bước, snapshot. Khoá duy nhất (đợt, số thứ tự). `mode` chỉ nhận `shadow`; BT8 mới mở giá trị khác.
 
 Vì sao hai mà không một: một đợt có tới mười bước, và BT8 phải khoá, chạy, ghi kết quả từng bước một; gói các bước vào một ô mảng thì BT8 phải tách bảng ngay. Vì sao không
