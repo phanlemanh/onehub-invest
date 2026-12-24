@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mọi việc gọi model AI của kho xin tiền ở một chỗ trước khi gọi, cộng chung theo ngày và tháng, và dừng khi chạm 20 USD một ngày hay 500 USD một tháng. Trang «Cuộc gọi AI» hiện tiền thật bằng USD: 30 ngày qua khoảng 164 USD, hôm nay đang ghi «chưa có giá».",
+ "feature_plain": "Mọi việc gọi model AI của kho xin tiền ở một chỗ trước khi gọi, cộng chung theo ngày và tháng, và dừng khi chạm 20 USD một ngày hay 500 USD một tháng. Trang «Cuộc gọi AI» hiện tiền bằng USD thay cho «chưa có giá»: 30 ngày qua 163,87 USD trên bản chép dữ liệu máy thu.",
  "will_do": [
   {
    "id": "AC-1",
