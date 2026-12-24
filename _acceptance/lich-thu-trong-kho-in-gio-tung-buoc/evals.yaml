@@ -9,21 +9,21 @@ evals:
     executor: script
     cmd: node _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs ZC36-AC-1
     paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs]
-    expected: "exit 0, dòng «ZC36-AC-1 đạt: 51 cảnh trên năm tệp». Mỗi cảnh: mã thoát, dãy lời gọi (kèm đối số, biến môi trường), stdout, stderr bỏ dòng JOB, khoá để lại của bản mới bằng bản cũ; mã của bản cũ bằng số ghi sẵn, nên cảnh giả sai cũng đỏ. Chiều đỏ: năm bản phá, mỗi tệp một bản, đều bị bắt đúng tên lịch; lọt thì «ZC36-AC-1 chiều đỏ lọt»."
+    expected: "exit 0, dòng «ZC36-AC-1 đạt: 52 cảnh trên năm tệp». Mỗi cảnh: mã thoát, dãy lời gọi (kèm đối số, biến môi trường), stdout, stderr bỏ dòng JOB, khoá để lại của bản mới bằng bản cũ; mã của bản cũ bằng số ghi sẵn, nên cảnh giả sai cũng đỏ. Chiều đỏ: sáu bản phá, mỗi tệp ít nhất một bản, mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC36-AC-1 chiều đỏ lọt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: script
     cmd: node _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs ZC36-AC-2
     paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs]
-    expected: "exit 0, dòng «ZC36-AC-2 đạt: 51 cảnh». Dãy «bước:mã» của mỗi cảnh bằng dãy viết sẵn, mỗi bước hỏng một dòng JOB FAIL, nhịp thu đuôi không việc ra dãy rỗng. Chiều đỏ: bản luôn in và bản bỏ ghim bước nạp S08 đều bị bắt; lọt thì «ZC36-AC-2 chiều đỏ lọt»."
+    expected: "exit 0, dòng «ZC36-AC-2 đạt: 52 cảnh». Dãy «bước:mã» của mỗi cảnh bằng dãy viết sẵn, mỗi bước hỏng một dòng JOB FAIL, nhịp thu đuôi không việc ra dãy rỗng. Chiều đỏ: bản luôn in và bản bỏ ghim bước nạp S08 đều bị bắt; lọt thì «ZC36-AC-2 chiều đỏ lọt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-2
     executor: test
-    cmd: node --test scripts/in-gio-tung-buoc.test.mjs scripts/thu-duoi-s06.test.mjs
-    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, scripts/in-gio-tung-buoc.test.mjs, scripts/thu-duoi-s06.test.mjs]
-    expected: "exit 0; «ℹ pass 80», «ℹ fail 0», «ℹ skipped 0»: bộ thử đi kèm mã của làn ZCode, có ca thiếu thư viện thì dừng rõ và ca tên bước không mang tên nguồn thật."
+    cmd: node --test scripts/in-gio-tung-buoc.test.mjs scripts/thu-duoi-s06-in-gio.test.mjs scripts/thu-duoi-s06.test.mjs
+    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, scripts/in-gio-tung-buoc.test.mjs, scripts/thu-duoi-s06-in-gio.test.mjs, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; «ℹ pass 79», «ℹ fail 0», «ℹ skipped 0»: bộ thử đi kèm mã của làn ZCode, có ca thư viện vắng hoặc hỏng thì lượt vẫn chạy đủ bước, cùng mã thoát, và ca tên bước không mang tên nguồn thật."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-3
@@ -62,14 +62,14 @@ evals:
     cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/vao-so.sh
     chay_rieng: true
     paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, pipeline/so-luot-chay/**, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/**]
-    expected: "exit 0, dòng «ZC36-AC-4 đạt: 51 cảnh, trạng thái khớp mã thoát, 3 ca biên có tên». Dòng ghim do năm tệp bọc thật in ra, không viết tay; nạp bằng bộ nạp thật trên cụm PostGIS dùng một lần, đọc lại từ view job_runs. Cảnh lệch thì đỏ và gọi tên cảnh. Chiều đỏ: khai dãy chỉ có bước chọn vùng của S02 là xong thì lượt bị giết ra «ok»; không dựng được thì «ZC36-AC-4 chiều đỏ không dựng được»."
+    expected: "exit 0, dòng «ZC36-AC-4 đạt: 52 cảnh, trạng thái khớp mã thoát, 3 ca biên có tên». Dòng ghim do năm tệp bọc thật in ra, không viết tay; nạp bằng bộ nạp thật trên cụm PostGIS dùng một lần, đọc lại từ view job_runs. Cảnh lệch thì đỏ và gọi tên cảnh. Chiều đỏ: khai dãy chỉ có bước chọn vùng của S02 là xong thì lượt bị giết ra «ok»; ghim bước chọn bản của S06 bằng mã của lệnh thì lượt có bản hỏng bị bỏ qua thoát 1 mà sổ ra «ok»; không dựng được thì «ZC36-AC-4 chiều đỏ … không dựng được»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-5
     executor: script
     cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh
     paths: [_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh]
-    expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười chín tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười bảy tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-6

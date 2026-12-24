@@ -24,7 +24,7 @@ case "$a" in
   *source_groups*) v=vung;; *airbnb_snapshots*) v=chon-nap;; *import-chotot*) v=nap;; *transform-chotot*) v=transform;;
   *vong-doi.mjs*) v=cong;; *thu-duoi-moc*) v=cat-moc;; *collect-s06-duoi*) v=thu;; *-rotate.mjs*) v=chon-vung;;
   *cli.js*) v=thu;; *import-*) v=nap;; *transform-*) v=transform;; *dq-*) v=do-phu;; *) v=la;; esac
-echo "$v|\${CONDUCT_WINDOW:-}|\${CONDUCT_JITTER:-}|\${AIRDNA_MARKETS:-}|\${a//$GOC_CAY/<cay>}" | tr '\\n' ' ' >> "$SO"; echo >> "$SO"
+echo "$v|\${CONDUCT_WINDOW:-}|\${CONDUCT_JITTER:-}|\${AIRDNA_MARKETS:-}|$(printf '«%s»' "\${@//$GOC_CAY/<cay>}")" | tr '\\n' ' ' >> "$SO"; echo >> "$SO"
 echo "ra $v"; echo "loi $v" >&2
 m=0; for h in \${HONG//,/ }; do [ "\${h%%:*}" = "$v" ] && m="\${h#*:}"; done
 [ "$v" = la ] && exit 70
@@ -34,7 +34,7 @@ exit "$m"
 // Vai có đầu ra được tệp bọc đọc: chỉ in đúng chữ nó đọc.
 const NODE_DOC = NODE.replace('echo "ra $v";', 'case "$v" in vung) printf "%s\\n" "${VUNG-hcmc}";; chon-nap) printf "%s\\n" "${CHON-}";; chon-vung) printf "%s\\n" "${LAT-v1}";; cong) echo "S0x ly-do";; *) echo "ra $v";; esac;');
 const NPM = `#!/bin/bash
-echo "npm|\${CONDUCT_WINDOW:-}|\${CONDUCT_JITTER:-}|\${AIRBNB_DISCOVERY_MAX_PAGES:-}|$*" >> "$SO"
+echo "npm|\${CONDUCT_WINDOW:-}|\${CONDUCT_JITTER:-}|\${AIRBNB_DISCOVERY_MAX_PAGES:-}|$(printf '«%s»' "$@")" >> "$SO"
 [ "\${TREO:-0}" = 1 ] && exec /bin/sleep 60 >/dev/null 2>&1
 echo "page 1: \${THE-12} cards"; echo "loi npm" >&2
 for h in \${HONG//,/ }; do [ "\${h%%:*}" = npm ] && exit "\${h#*:}"; done; exit 0
@@ -92,7 +92,7 @@ const KHOI = "scripts/smoke-daily.sh", DUOI = "scripts/thu-duoi-s06.sh";
 const ban = (ten) => `collector/snapshots/vn/vn__${ten}__20261224T000000`;
 const cS02 = { thuMuc: [ban("airdna-research")], tepThem: { "collector/dist/cli.js": "" } };
 const cS08 = { thuMuc: [ban("s08-danh-muc")], tepThem: { ".home/.oneinvest/s08.env": "" } };
-const cTuan = { tepThem: { "pipeline/scripts/weekly-collect.sh": '#!/bin/bash\necho "tuan|$*" >> "$SO"\n[ "${TREO:-0}" = 1 ] && { /bin/sleep 60; echo "tuan-tiep" >> "$SO"; }\necho ra; echo loi >&2\nexit "${TUAN:-0}"\n' } };
+const cTuan = { tepThem: { "pipeline/scripts/weekly-collect.sh": '#!/bin/bash\necho "tuan|$(printf "«%s»" "$@")" >> "$SO"\n[ "${TREO:-0}" = 1 ] && { /bin/sleep 60; echo "tuan-tiep" >> "$SO"; }\necho ra; echo loi >&2\nexit "${TUAN:-0}"\n' } };
 const cDuoi = { thuMuc: ["state/thu-duoi"] };
 const CO = { CHON: "/x/ban-moi" };
 const CONG = [["cổng đóng", { HONG: "cong:3" }, 0], ["cổng lỗi", { HONG: "cong:2" }, 1]];
@@ -132,7 +132,8 @@ export const CANH = [
   [DUOI, "tra bản để nạp hỏng", { HONG: "chon-nap:1" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:1", cDuoi],
   [DUOI, "nạp hỏng", { ...CO, HONG: "nap:2" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 nap:2 transform:0", cDuoi],
   [DUOI, "transform hỏng", { ...CO, HONG: "transform:3" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 nap:0 transform:3", cDuoi],
-  [DUOI, "có bản hỏng bị bỏ qua", { CHON: "BO-QUA-MOI" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 transform:0", cDuoi],
+  [DUOI, "có bản hỏng bị bỏ qua", { CHON: "BO-QUA-MOI" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:1 transform:0", cDuoi],
+  [DUOI, "bỏ bản hỏng, nạp được bản khác", { CHON: "BO-QUA-MOI\n/x/ban-moi" }, 1, "cat-moc:0 doc-vung:0 thu:0 chon-nap:1 nap:0 transform:0", cDuoi],
   [DUOI, "mở hai vùng", { ...CO, VUNG: "hcmc hanoi", THU_DUOI_S06_VUNG: "hcmc hanoi" }, 0,
     "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 nap:0 thu:0 chon-nap:0 nap:0 transform:0", cDuoi],
   [DUOI, "bộ thu treo quá hạn", { TREO: "1", THU_DUOI_S06_HAN_THU_GIAY: "2" }, 7, "cat-moc:0 doc-vung:0 thu:7", cDuoi],
@@ -173,7 +174,7 @@ async function soTruocSau(canh, chuMoi) {
 }
 
 export const moi = Object.fromEntries(TEP.map((t) => [t, doc(t)]));
-const pha = (tep, tu, thanh) => {
+export const pha = (tep, tu, thanh) => {
   assert.ok(moi[tep].includes(tu), `bản phá không thấy chỗ sửa: ${ten(tep)}`);
   return { ...moi, [tep]: moi[tep].replace(tu, () => thanh) };
 };
@@ -181,17 +182,18 @@ const pha = (tep, tu, thanh) => {
 async function ac1() {
   const lech = await soTruocSau(CANH, moi);
   assert.deepEqual(lech, [], "ZC36-AC-1 bản mới khác bản cũ");
-  // Chiều đỏ: mỗi tệp một bản phá, phép so phải gọi tên đúng lịch ấy.
+  // Chiều đỏ: mỗi bản phá làm lệch đúng những cảnh và trường ghi ở đây, không thừa cảnh nào.
   const PHA = [
-    [S02, 'dist/cli.js collect --city vn --source airdna-research \\\n  || exit $?', "dist/cli.js collect --city vn --source airdna-research || true"],
-    [TUAN, '"$@" || exit $?', '"$@" || exit 1'],
-    [S08, "CONDUCT_WINDOW=off CONDUCT_JITTER=0", "CONDUCT_WINDOW=off"],
-    [KHOI, "if ! job_step smoke thu-br buoc_thu_br; then", "job_step smoke thu-br buoc_thu_br; if false; then"],
-    [DUOI, 'if buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then', 'buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; if true; then'],
+    [S02, 'dist/cli.js collect --city vn --source airdna-research \\\n  || exit $?', "dist/cli.js collect --city vn --source airdna-research || true", ["thu hỏng: ma, goi, ra, loi"]],
+    [TUAN, '"$@" || exit $?', '"$@" || exit 1', ["thu tuần hỏng: ma"]],
+    [TUAN, '"$@" || exit $?', '$@ || exit $?', ["lành: goi"]],
+    [S08, "CONDUCT_WINDOW=off CONDUCT_JITTER=0", "CONDUCT_WINDOW=off", ["lành: goi", "thu hỏng: goi", "nạp hỏng: goi", "không có bản mới: goi"]],
+    [KHOI, "if ! job_step smoke thu-br buoc_thu_br; then", "job_step smoke thu-br buoc_thu_br; if false; then", ["bộ thu đổ vỡ: ma, goi, ra, loi"]],
+    [DUOI, 'if buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then', 'buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; if true; then', ["nạp hỏng: ma, ra"]],
   ];
-  for (const [tep, tu, thanh] of PHA) {
+  for (const [tep, tu, thanh, doi] of PHA) {
     const do_ = await soTruocSau(CANH.filter((c) => c[0] === tep && !c[2].TREO), pha(tep, tu, thanh));
-    assert.ok(do_.length > 0 && do_.every((d) => d.startsWith(ten(tep))), `ZC36-AC-1 chiều đỏ lọt: ${ten(tep)}`);
+    assert.deepEqual(do_, doi.map((d) => `${ten(tep)} · ${d}`), `ZC36-AC-1 chiều đỏ lọt hay lệch khác chỗ: ${ten(tep)}`);
   }
   console.log(`ZC36-AC-1 đạt: ${CANH.length} cảnh trên năm tệp, bản mới y bản cũ; ${PHA.length} bản phá đều bị bắt`);
 }
@@ -216,7 +218,7 @@ async function kiemGhim(canh, chu) {
 async function ac2() {
   assert.deepEqual(await kiemGhim(CANH, moi), [], "ZC36-AC-2 dòng ghim sai");
   const duoi = CANH.filter((c) => c[0] === DUOI && !c[2].TREO);
-  const luonIn = await kiemGhim(duoi, pha(DUOI, `|| [ "$1" -ne 0 ]; then printf`, `|| true; then printf`));
+  const luonIn = await kiemGhim(duoi, pha(DUOI, `|| [ "$1" -ne 0 ] || return 0`, `|| true`));
   assert.ok(luonIn.some((d) => d.includes("không có việc")), "ZC36-AC-2 chiều đỏ lọt: nhịp không việc in dòng");
   const nuot = await kiemGhim(CANH.filter((c) => c[0] === S08), pha(S08, "job_step s08-danh-muc nap node", "node"));
   assert.ok(nuot.some((d) => d.includes("lành")), "ZC36-AC-2 chiều đỏ lọt: bước nạp không ghim");

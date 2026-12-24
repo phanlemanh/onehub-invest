@@ -8,7 +8,7 @@ import path from "node:path";
 
 import { MUC } from "../../../pipeline/so-luot-chay/job-theo-lich.mjs";
 import { napJob } from "../../../pipeline/so-luot-chay/nap.mjs";
-import { CANH, chayCanh, moi, ten, theoLo } from "./truoc-sau.mjs";
+import { CANH, chayCanh, moi, pha, ten, theoLo } from "./truoc-sau.mjs";
 
 const KHO = path.resolve(import.meta.dirname, "../../..");
 const pg = createRequire(path.join(KHO, "pipeline/package.json"))("pg");
@@ -62,6 +62,11 @@ try {
   const s02 = MUC.find((m) => m.schedule === "s02-ngay");
   const [sai] = await trangThai("bản phá", { ...s02, shortForms: [...s02.shortForms, ["chon-vung"]] }, chay[k].ghim);
   assert.equal(sai.status, "ok", "ZC36-AC-4 chiều đỏ không dựng được");
+  // Chiều đỏ thứ hai (lỗi có thật ở vòng chấm 1): ghim bước chọn bản bằng mã của lệnh, bỏ dấu «có bản hỏng» → tệp bọc thoát 1 mà sổ ra ok.
+  const h = CANH.find((x) => x[1] === "bỏ bản hỏng, nạp được bản khác");
+  const cu = await chayCanh(h, pha(h[0], 'buoc_ghi chon-nap "$MA_GHIM"', 'buoc_ghi chon-nap "$BUOC_RC"')[h[0]]);
+  const [lot] = await trangThai("bản phá S06", MUC.find((m) => m.schedule === "thu-duoi-s06"), cu.ghim);
+  assert.deepEqual([cu.ma, lot.status], [1, "ok"], "ZC36-AC-4 chiều đỏ S06 không dựng được");
   console.log(`ZC36-AC-4 đạt: ${CANH.length} cảnh, trạng thái khớp mã thoát, ${Object.keys(CA_BIEN).length} ca biên có tên · ${Object.entries(dem).map(([a, b]) => `${a} ${b}`).join(" · ")}`);
 } catch (e) {
   console.error(e.message);

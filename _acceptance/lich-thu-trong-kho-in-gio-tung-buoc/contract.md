@@ -38,7 +38,7 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
 
 - AC-1: Given cùng một cảnh chạy (các cảnh của từng lịch ghi ở bảng Coverage, lịch nào cũng có cảnh bị dừng giữa lúc thu), When
   chạy tệp bọc cũ và tệp bọc mới của cả năm lịch, Then mã thoát, dãy lời gọi kèm đối số và biến môi trường, chữ in ra (trừ dòng `JOB`) và
-  khoá để lại đều giống nhau.
+  khoá để lại đều giống nhau. Vắng hay hỏng thư viện in giờ thì lượt vẫn chạy y như vậy, chỉ không có dòng `JOB` và thêm một dòng cảnh báo.
 - AC-2: Given các cảnh ấy, When chạy tệp bọc mới, Then mỗi bước đã chạy có đúng một dòng `JOB STEP` đúng thứ tự, đúng mã, đúng tên lịch;
   bước hỏng có thêm một dòng `JOB FAIL`; nhịp thu đuôi S06 không có việc thì không in dòng nào.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và với các lịch đang cài, Then chuỗi bước của mọi mục bằng dãy bước đọc từ tệp bọc; lệnh
@@ -46,7 +46,7 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
 - AC-4: Given dòng ghim do năm tệp bọc thật in ở các cảnh của AC-1, When nạp vào sổ, Then trạng thái lượt khớp mã thoát: thoát 0 ra «ok»; có
   bước hỏng ra «failed» kèm tên bước và mã; thoát khác 0 mà không bước nào hỏng ra «incomplete»; không dòng ghim nào thì sổ không có lượt. Ba
   ca biên có tên ở bảng «Khi sổ không khớp mã thoát».
-- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười chín tệp: năm tệp bọc, hai tệp khai báo sổ, một tệp nhãn của Ops, mười một tệp thử. Không đổi
+- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười bảy tệp: năm tệp bọc, hai tệp khai báo sổ, một tệp nhãn của Ops, tám tệp thử, một tệp hướng dẫn. Không đổi
   `scripts/lib/job-step.sh`, bộ nạp sổ, tệp lịch launchd hay migration nào; tên bước chỉ gọi nguồn bằng mã S0x hoặc theo việc.
 - AC-6: Given danh mục nhãn của trang Thu thập trên Ops, When so với danh mục của sổ và dựng vùng «Lượt chạy 7 ngày», Then năm lịch mới là tác vụ
   có tên tiếng Việt cho từng bước; mười ba lịch còn lại mỗi lịch một hàng «Chưa đo»; chú thích ghi «Chưa đo tác vụ nào của S09, S10. Mới đo một
@@ -54,7 +54,7 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
 
 ## Coverage
 
-Hai trục: lịch × kết cục của lượt; 51 cảnh. Số lượt đếm từ log máy thu trưa 24/12.
+Hai trục: lịch × kết cục của lượt; 52 cảnh. Số lượt đếm từ log máy thu trưa 24/12.
 
 | Lịch | Lượt trong log | Cảnh | Gồm |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Hai trục: lịch × kết cục của lượt; 51 cảnh. Số lượt đếm 
 | Thu S01 hằng tuần | không đếm được: log rỗng, đầu ra ở tệp riêng theo ngày | 5 | lành, hỏng, cổng, bị dừng |
 | Danh mục S08 hằng tuần | 6 xong, 1 lỗi nạp | 8 | lành, thu hỏng, nạp hỏng, không có bản mới, thiếu cấu hình, cổng, bị dừng |
 | Smoke S01 | 65 lành, 0 hỏng | 6 | lành, đổ vỡ, 0 thẻ, cổng, bị dừng |
-| Thu đuôi S06 | 5.334 nhịp nạp, 537 nhường lượt, 0 thu lỗi, 0 quá hạn | 20 | có nạp, nạp hỏng, transform hỏng, hai vùng; không có việc, không vùng, nhường lượt, cổng; bốn mã thoát của bộ thu, quá hạn, bị dừng, đọc vùng hỏng, tra bản hỏng |
+| Thu đuôi S06 | 5.334 nhịp nạp, 537 nhường lượt, 0 thu lỗi, 0 quá hạn | 21 | có nạp, nạp hỏng, transform hỏng, hai vùng, có bản hỏng bị bỏ qua (kèm hoặc không kèm bản nạp được); không có việc, không vùng, nhường lượt, cổng; bốn mã thoát của bộ thu, quá hạn, bị dừng, đọc vùng hỏng, tra bản hỏng |
 
 Quá hạn chỉ có ở lịch thu đuôi S06: bốn lịch kia không đặt hạn cho bộ thu.
 
