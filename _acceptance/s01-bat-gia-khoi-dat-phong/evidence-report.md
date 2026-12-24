@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7b2ea68b2fbc1ce8e7369f6cc93ac32604192968
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: s01-bat-gia-khoi-dat-phong

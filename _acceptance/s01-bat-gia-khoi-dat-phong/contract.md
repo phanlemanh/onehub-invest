@@ -5,7 +5,7 @@ slug: s01-bat-gia-khoi-dat-phong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-21T17:16:31Z
 approved_by:
@@ -167,3 +167,12 @@ Bỏ morphological-scan — năm trục liệt kê tay ở trên, phép đo đ�
   triển khai và lời Mạnh — xem `trien-khai.md`. Bản thu từ 13/12 tới khi v17 chạy không lấy lại được giá (raw bất biến).
 - [GIẢ ĐỊNH] Khoá giá ở khối đặt phòng là `structuredDisplayPrice.primaryLine.price` như trang đo 21/12; nguồn đổi khoá thì
   ca AC-1 (fixture lấy từ bản ghi ấy) vẫn xanh nhưng số đo thật sẽ ra «không có giá» — lệnh đo sau triển khai bắt được.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Ngoài-1: `DATA-CONTRACT.md` đầu tệp còn ghi số phiên bản cao nhất là 16, trong khi S01 đã dùng 17; phải sửa trước khi có bộ thu khác lấy số mới.
+  - Ngoài-2: đổi dữ liệu mẫu hay cách đếm bài kiểm sau khi ký thì hệ thống không tự đòi chấm lại.
+  - Ngoài-3: ghi chú kèm các phép đo trong `_acceptance/config.yaml` còn nêu số bài kiểm của vòng cũ.
+  - Ngoài-4: ghi sổ lượt kiểm bị hỏng thì công cụ chạy phép đo vẫn báo thành công.
+  - Ngoài-5: bài kiểm chỉ thử hai dạng trả lời báo lỗi của khối đặt phòng.
+  - Ngoài-6: bài kiểm chưa bắt được trường hợp bộ thu nhận nhầm một phản hồi khác của trang.
+  - Ngoài-7: bài kiểm không giữ chặt thời hạn chờ 20 giây của mỗi trang.
+  - Ngoài-8: bài kiểm chưa bảo đảm giá và đường dẫn trang của một căn luôn đến từ cùng một lần tải.
