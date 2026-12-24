@@ -73,6 +73,6 @@
     }
   ],
   "decisions": [],
-  "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: lượt chấm cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp.",
+  "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: lượt chấm cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp. Một mức đã hạ: ổ đĩa trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB, theo đỉnh đo thật 66 GB; mức này không đổi ngưỡng đạt.",
   "analyst_plain": "Phép đo của hàng này là phép đo mới nên không chạy được trên mã cũ để so. Bù lại, mỗi lượt đều cố ý cấy hai lỗi thử, và cả hai bị bắt trên main lẫn GT17."
 }

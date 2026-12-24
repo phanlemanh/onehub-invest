@@ -81,6 +81,9 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 - Thước nào đỏ vì dữ liệu hay mã mới, không vì chỗ neo, thì dừng và báo giám sát; không chỉnh ngưỡng hay số đã ký cho khớp.
 - Hai thước `phan-khu` và `chay-thu` đặt tên DB thử cứng, nên lệnh chạy thêm một chữ vào tên ấy để hai bản mã không xoá DB của nhau. Ngoài chỗ đó là đúng lệnh của GT5.
 - Không ghi DB máy thu, không chạm cloud, không migration. Gộp là xong, không có bước áp.
+- Giới hạn đã biết, rào ổ đĩa: `rang/ca-bo.sh` hạ mức trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB. Căn cứ là một lượt đo ngày 24/12, ổ từ 157 xuống 91 GB trống, tức
+  đỉnh 66 GB. Lượt ghim sau GT17 chạy cùng lúc với GT5 (tối đa bốn bản chép, ước 36 tới 40 GB), nên lúc trùng đỉnh ổ có thể chỉ còn khoảng 33 GB trống. Trước mỗi lần chép DB,
+  thước tự dừng khi trống dưới 19,8 GB. Rào này chỉ quyết việc bắt đầu, không đổi ngưỡng đạt hay không đạt.
 - Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này có người sửa một trong ba phép đo này, hệ thống không tự đo lại, và bằng chứng cũ vẫn được coi là còn hiệu lực. — `_acceptance/sua-thuoc-gt5-gom-tin/evals.yaml:27`
 - Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi người vận hành ngắt lượt đo, các phần đo vẫn chạy ngầm; chạy lại ngay có thể ra kết quả đỏ giả hoặc số lẫn nhau, và máy bị chiếm thêm. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
 - Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Ngắt hoặc quá giờ lượt đo không dừng hẳn được nó; lượt chạy lại có thể bị lượt cũ phá và báo đỏ giả. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
