@@ -111,7 +111,8 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `city` | City (ward name) | `phuong` · `area.name` |
 | `mlsAreaMinor`, `mlsAreaMajor` | MLSAreaMinor (ward id), MLSAreaMajor (market id) | `area.id`, `marketId` · `market.id` |
 | `latitude`, `longitude` | Latitude, Longitude (`null` where the database has no coordinates column) | `lat`, `lng` |
-| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |
+| `buildingName`, `unitFloorLocation` | BuildingName, UnitFloorLocation (text as written on the listing) | — |
+| `streetName` | StreetName (street name from the listing; house numbers and alley numbers are removed, the alley word stays: "Hẻm Phạm Văn Chiêu"; `null` when the listing gives no street name) | — |
 | `stories`, `frontageLength` | Stories (integer), FrontageLength (metres) | — |
 | `subdivisionName` | SubdivisionName (project name, from the project-level price rank) | — |
 | `onMarketTimestamp` | OnMarketTimestamp | `firstSeen` |
