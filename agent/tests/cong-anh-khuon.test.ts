@@ -9,9 +9,6 @@ import assert from "node:assert/strict";
 import { hoiCong, docJson, MAX_TOKEN_RA, type ThanCong } from "../src/agents/cong-anh.js";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { kiemCong, CAN_CU_SACH, CAN_CU_LOI } from "../../pipeline/lib/anh-cong-khai.mjs";
-import { chuanBiTran } from "./helpers/tran-chung-db.js";
-
-await chuanBiTran();
 
 const ANH = Buffer.from("anh-webp-gia-AC5").toString("base64");
 const CAU = "CAU-HOI-CO-DINH-AC5: chỉ nhìn ảnh";

@@ -43,13 +43,25 @@ test("E1 trần ngày 0: mười đường, 0 yêu cầu, lỗi het-tran-chung",
 });
 test("E1 đối chứng trần 20: đường nào cũng gửi được, tiền ghi ở mỗi lời", async () => {
   const kq = await chay(AGENT);
+  assert.equal(kq.filter((d) => d.ten === "nhan-bac").length, 2, "nhãn bạc có hai lối: sinh chữ và evaluate");
   for (const d of kq) {
     assert.ok(d.yeuCau >= 1, `${d.ten}: 0 yêu cầu (${d.lop})`);
+    if (d.ten !== "thu-ba-model") assert.ok(d.soGhi >= 1, `${d.ten}: gửi mà không ghi ai_calls`); // đường ấy ghi sổ ở tiến trình của nó
     assert.equal(d.lop, null, `${d.ten}: ${d.lop}`);
   }
   const { rows: [r] } = await db.query("SELECT count(*)::int AS n, count(*) FILTER (WHERE trang_thai = 'chot' AND cach_tinh = 'token')::int AS chot FROM ai_spend");
   const gui = kq.reduce((s, d) => s + d.yeuCau, 0);
   assert.deepEqual(r, { n: gui, chot: gui });
+});
+test("E1 chiều đỏ: bỏ xin tiền ở lối evaluate của nhãn bạc thì phép đo đỏ", async () => {
+  const cua = { tep: "agent/src/runtime/goi-model.ts" };
+  await voiDotBien([TRAN_0,
+    { ...cua, cu: "  const m = cuaMinh.get(o.model);\n  if (!m) return goi();", moi: "  return goi();\n  const m = cuaMinh.get(o.model)!;" },
+    { ...cua, cu: 'if (!s) throw new Error("goi-model: yêu cầu ngoài lớp trần");', moi: "if (!s) return fetch(dich, o);" }], async (d) => {
+    const kq = await chay(d, "nhan-bac");
+    assert.equal(kq[0].yeuCau, 0);
+    assert.throws(() => kiemBiChan(kq), /nhan-bac: 1 yêu cầu, chờ 0/);
+  });
 });
 test("E1 chiều đỏ: bỏ xin tiền ở đọc gộp thì phép đo đỏ", async () => {
   const doc = { tep: "agent/src/enrich/doc-gop-s03/doc.ts" };

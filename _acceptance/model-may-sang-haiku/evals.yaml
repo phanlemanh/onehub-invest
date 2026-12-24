@@ -11,19 +11,19 @@ evals:
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: cd agent && node --import tsx --test tests/model-agent.test.ts
+    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay-trong bash -c 'cd agent && node --import tsx --test tests/model-agent.test.ts'
     paths: ["agent/src/runtime/**", "agent/config/model-agent.json", "agent/tests/model-agent.test.ts"]
     expected: "Ma trận viết trước: tệp mẫu gán enrich-text cho haiku → lời gọi Gateway giả mang anthropic/claude-haiku-5.5; đổi sang glm → zai/glm-5.3-flash, mã agent không đổi; năm ca lỗi (tệp thiếu, JSON hỏng, mã ngoài MODEL_DUYET, agent không có khoá, giá âm) mỗi ca dừng trước lời gọi đầu với thông điệp gọi tên ca, Gateway giả nhận 0 yêu cầu. Chiều đỏ: ca bỏ kiểm MODEL_DUYET trong bản sao thì ca «mã ngoài danh sách» đỏ."
   - id: E2b
     criterion: AC-2
     executor: test
-    cmd: cd agent && node --import tsx --test tests/duong-goi-agent.test.ts
+    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay-trong bash -c 'cd agent && node --import tsx --test tests/duong-goi-agent.test.ts'
     paths: ["agent/src/runtime/**", "agent/config/model-agent.json", "agent/scripts/enrich-run.ts", "agent/scripts/judge-run.ts", "agent/tests/duong-goi-agent.test.ts"]
     expected: "Anthropic giả (khuôn Messages API) và Gateway giả trong tiến trình test, ba ca viết trước. (1) duong [anthropic, gateway], tu_lui true, Anthropic giả trả 402 hết tiền ở lời 1: lời 1 lùi sang Gateway và đọc được, lời 2 đi thẳng Gateway, Anthropic giả nhận đúng 1 yêu cầu, dòng chuyen-duong in đúng một lần, recordCall lời 1 mang gateway:anthropic/claude-haiku-5.5; đường thẳng xanh thì recordCall mang anthropic:claude-haiku-5-5. (2) tu_lui false, không ANTHROPIC_API_KEY: enrich-run CLI thoát 5, cả hai máy giả nhận 0 yêu cầu. (3) thiếu khoá của mọi đường với tu_lui true: thoát 5, 0 yêu cầu. Chiều đỏ: bản sao bỏ lùi thì ca (1) đỏ «AC-2 không lùi sang gateway»; bỏ kiểm khoá thì ca (2) đỏ «AC-2 gọi khi thiếu khoá»."
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: cd agent && node --import tsx --test tests/model-agent.test.ts
+    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay-trong bash -c 'cd agent && node --import tsx --test tests/model-agent.test.ts'
     paths: ["agent/src/runtime/**", "agent/src/agents/enrich-text.ts", "agent/src/agents/judge-entity.ts", "agent/tests/model-agent.test.ts"]
     expected: "Thân yêu cầu Gateway giả của enrich-text và judge-entity có providerOptions.gateway.zeroDataRetention = true và disallowPromptTraining = true, so bằng chính kết quả tuyChonGui(mã model); thân yêu cầu Anthropic giả có tập khoá con của {model, system, messages, max_tokens, temperature}. Chiều đỏ: gọi runAgent không truyền tuỳ chọn thì ca đỏ «AC-3 thiếu cờ không giữ dữ liệu»; thêm một khoá lạ vào thân yêu cầu thẳng trong bản sao thì ca đỏ «AC-3 đường thẳng mang trường lạ <khoá>»."
   - id: E4
@@ -43,7 +43,7 @@ evals:
   - id: E6
     criterion: AC-6
     executor: test
-    cmd: cd agent && node --import tsx --test tests/model-agent.test.ts
+    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay-trong bash -c 'cd agent && node --import tsx --test tests/model-agent.test.ts'
     paths: ["agent/src/agents/nhan-bac-s03.ts", "agent/src/agents/vlm-anh-s03.ts", "agent/scripts/nhan-bac-run.ts", "agent/scripts/vlm-anh-run.ts", "agent/tests/model-agent.test.ts"]
     expected: "Chạy CLI thật nhan-bac-run và vlm-anh-run với --model qwen (Gateway giả và máy giả MTPLX): thoát 2, đầu ra có «model không được duyệt», hai máy giả nhận 0 yêu cầu; danh sách model của hai lệnh không còn qwen và docCo(--model haiku) đọc được haiku (lượt chạy haiku --thu qua Gateway giả đo ở E1 và itest vlm-anh-s03-db). Chiều đỏ: thêm lại qwen vào danh sách backend thì ca đỏ «MH1 AC-6 qwen còn chạy»."
   - id: E7

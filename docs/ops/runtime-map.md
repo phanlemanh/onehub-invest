@@ -516,7 +516,7 @@ Mọi lời gọi model trả tiền của kho đi qua một lớp trần: 20 US
   dừng trước tiên.
 - **Sổ tiền:** bảng `ai_spend` trên DB máy thu, mỗi lần gửi một dòng: giữ mức cao nhất trước khi gửi, chốt bằng tiền thật sau khi có trả lời. Lời
   hỏng mà không biết tiền thì giữ nguyên mức cao nhất. Chỉ máy thu, không lên cloud.
-- **Mã thoát khi dừng vì trần:** 3 ở đọc gộp, gom tin, chấm bóng; 4 ở các lệnh khác. Mã 7 là không xét được trần (mất DB, thiếu migration 183, model
+- **Mã thoát khi dừng vì trần:** 3 ở đọc gộp, gom tin; 4 ở các lệnh khác, gồm chấm bóng. Mã 7 là không xét được trần (mất DB, thiếu migration 183, model
   chưa có giá, hay không phải máy thu): không lời nào được gửi.
 - **Xem tiền:** `/ops/ai-calls`, hai số ở đầu trang. Cảnh báo ở 80% và khi có lời bị từ chối: `docs/ops/canh-bao-day.md`, mục «Tiền model».
 - **Đổi giá model:** sửa giá ở `agent/config/`, rồi `cd agent && node --import tsx scripts/dong-bo-gia.ts` (xem lệch), thêm `--ghi` để ghi bảng

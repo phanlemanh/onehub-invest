@@ -198,8 +198,8 @@ test("tệp giá và bảng lệch: lấy giá cao hơn, cảnh báo một lần
 });
 
 /** Lời phải bị từ chối với đúng lý do, không gửi yêu cầu, không ghi dòng nào. */
-async function tuChoi(l: Pick<LopTran, "goiCoTran">, lyDo: string, them: Record<string, unknown> = {}) {
-  await assert.rejects(mot(l, them), (e: LoiTranKhongDocDuoc) => { assert.ok(e instanceof LoiTranKhongDocDuoc, String(e)); assert.equal(e.lyDo, lyDo); return true; });
+async function tuChoi(l: Pick<LopTran, "goiCoTran">, lyDo: string, them: Record<string, unknown> = {}, thongDiep = /./) {
+  await assert.rejects(mot(l, them), (e: LoiTranKhongDocDuoc) => { assert.ok(e instanceof LoiTranKhongDocDuoc, String(e)); assert.equal(e.lyDo, lyDo); assert.match(e.message, thongDiep); return true; });
   assert.equal(nhan, 0, `${nhan} yêu cầu, chờ 0`);
 }
 test("E5 không nối được DB, model không có giá: không gọi", async () => {
@@ -238,10 +238,27 @@ test("E5 lược đồ chưa có ai_spend: không gọi", async () => {
 });
 test("E5 nhà cung cấp thật chỉ gọi được từ máy thu và DB oneinvest", async () => {
   const that = { diaChi: undefined };
-  await tuChoi(lop({ tepVai: tepVai("thu.env", "VAI=may-thu\n") }), "ngoai-may-thu", that); // vai đúng, DB khác
-  await tuChoi(lop({ tepVai: tepVai("m5.env", "VAI=may-phat-trien\n") }), "ngoai-may-thu", that);
-  await tuChoi(lop({ tepVai: join(tam, "khong-co.env") }), "ngoai-may-thu", that);
-  await tuChoi(lop({ tepVai: tepVai("thu2.env", "export VAI=\"may-thu\"\n") }), "ngoai-may-thu", { diaChi: "https://ai-gateway.vercel.sh/v1/ai" });
+  const saiVai = /không có vai may-thu/, saiDb = /không phải DB máy thu/;
+  const thu = tepVai("thu.env", "VAI=may-thu\n"), m5 = tepVai("m5.env", "VAI=may-phat-trien\n");
+  await tuChoi(lop({ tepVai: thu }), "ngoai-may-thu", that, saiDb); // vai đúng, DB khác
+  await tuChoi(lop({ tepVai: m5 }), "ngoai-may-thu", that, saiVai);
+  await tuChoi(lop({ tepVai: join(tam, "khong-co.env") }), "ngoai-may-thu", that, saiVai);
+  const thu2 = tepVai("thu2.env", "export VAI=\"may-thu\"\n");
+  await tuChoi(lop({ tepVai: thu2 }), "ngoai-may-thu", { diaChi: "https://ai-gateway.vercel.sh/v1/ai" }, saiDb);
+  // Đối chứng dương: đủ vai và DB thì gửi được. DB của lượt không mang tên oneinvest được, nên kết nối này thấy một current_database() giả.
+  await db.query("CREATE SCHEMA ht87_ten; CREATE FUNCTION ht87_ten.current_database() RETURNS name LANGUAGE sql AS $f$ SELECT 'oneinvest'::name $f$");
+  try {
+    const u = new URL(DB);
+    u.searchParams.set("options", "-c search_path=ht87_ten,pg_catalog,public");
+    const url = u.href.replaceAll("+", "%20");
+    await tuChoi(lop({ url, tepVai: m5 }), "ngoai-may-thu", that, saiVai);
+    for (const [i, tep] of [thu, thu2].entries()) {
+      assert.equal(await mot(lop({ url, tepVai: tep }), that), "xong");
+      assert.deepEqual([nhan, (await dong()).length], [i + 1, i + 1]);
+    }
+  } finally {
+    await db.query("DROP SCHEMA ht87_ten CASCADE");
+  }
 });
 test("E5 máy chủ giả không được ghi tiền vào DB tên oneinvest: từ chối trước khi nối", async () => {
   const u = new URL("postgres://127.0.0.1");

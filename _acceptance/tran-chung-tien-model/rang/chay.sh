@@ -21,7 +21,7 @@ case "${1:-}" in
     node --test "$R/soat-ma.test.mjs"
     lan mot bash -c 'ag tests/mot-lop-db.test.ts' ;;
   khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts && ag "../$R/uoc-that.test.ts"' ;;
-  dong-khi-ngo) lan ngo bash -c 'ag --test-name-pattern "^E5 " tests/tran-chung-lenh-db.test.ts' ;;
+  dong-khi-ngo) lan ngo bash -c 'ag --test-name-pattern "^E5 " tests/tran-chung-lenh-db.test.ts tests/tran-chung-db.test.ts && node --test pipeline/scripts/tran-chung-pipeline.test.mjs' ;;
   dem) lan dem bash -c 'ag "../$R/phat-lai.test.ts" && ag --test-name-pattern "^E7" tests/tran-chung-lenh-db.test.ts' ;;
   gia)
     node --test pipeline/lib/ai-calls.test.mjs

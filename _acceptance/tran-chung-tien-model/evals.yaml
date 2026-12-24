@@ -9,7 +9,7 @@ evals:
     cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh mot-lop
     long_running: 10
     chay_rieng: true
-    expected: "exit 0 trên DB lượt: trần ngày 0, chạy TỪNG đường trong danh sách ghim rang/duong-goi.json (đọc gộp, gom tuần, chấm bóng, đọc toàn bộ, nhãn bạc, cổng ảnh, đọc ảnh, vòng agent, cửa BT9, thử ba model) với máy chủ giả đếm yêu cầu; mỗi đường 0 yêu cầu và lỗi 'het-tran-chung'; đối chứng cùng đường với trần 20 thì máy chủ giả nhận ≥ 1 yêu cầu. Soát mã: generateText, messages.create, createGateway, new Anthropic, experimental_evaluate và địa chỉ nhà cung cấp chỉ ở tệp của lớp; danh sách ghim khớp tập tệp quét được. Chiều đỏ: bản sao cây có một tệp gọi thẳng → đỏ in 'gọi ngoài lớp trần: <tệp>:<dòng>'; bỏ xin tiền ở đọc gộp → đỏ in '1 yêu cầu, chờ 0'"
+    expected: "exit 0 trên DB lượt: trần ngày 0, chạy TỪNG đường trong danh sách ghim rang/duong-goi.json (đọc gộp, gom tuần, chấm bóng, đọc toàn bộ, nhãn bạc, cổng ảnh, đọc ảnh, vòng agent, cửa BT9, thử ba model) với máy chủ giả đếm yêu cầu; mỗi đường 0 yêu cầu và lỗi 'het-tran-chung'; đối chứng cùng đường với trần 20 thì máy chủ giả nhận ≥ 1 yêu cầu. Soát mã: generateText, messages.create, createGateway, new Anthropic, experimental_evaluate và địa chỉ nhà cung cấp chỉ ở tệp của lớp; danh sách ghim khớp tập tệp quét được. Chiều đỏ: bản sao cây có một tệp gọi thẳng → đỏ in 'gọi ngoài lớp trần: <tệp>:<dòng>'; bỏ xin tiền ở đọc gộp, hay ở lối evaluate của nhãn bạc → đỏ in '1 yêu cầu, chờ 0'. Nhãn bạc chạy cả hai lối; ở đối chứng mỗi đường ghi ít nhất một dòng ai_calls (trừ thử ba model, ghi ở tiến trình riêng)"
     paths: [agent/src/**, agent/scripts/**, pipeline/lib/cua-agent.mjs]
   - id: E2
     criterion: AC-2
@@ -39,8 +39,8 @@ evals:
     cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh dong-khi-ngo
     long_running: 10
     chay_rieng: true
-    expected: "exit 0: sáu ca — cổng DB chết, lược đồ chưa có ai_spend, model không có dòng giá, DB tên khác, DB tên oneinvest nhưng vai may-phat-trien, thiếu tệp vai (ba ca cuối dùng địa chỉ không phải nội bộ, định tuyến về máy đếm) — mỗi ca chạy một lượt đọc gộp ba bài: 0 yêu cầu, thoát 7, đúng một dòng lỗi, 0 dòng ai_calls mới, và lỗi mang đúng tên: 'khong-noi-duoc-db', 'thieu-migration-183', 'khong-co-gia', 'ngoai-may-thu'; đối chứng sáu ca sửa lành thì yêu cầu được gửi. DB chớp thì thử lại hai lần rồi mới từ chối (chế độ tran đo ca chớp một lần rồi lành). Chiều đỏ: nuốt lỗi DB rồi gọi tiếp → đỏ in '1 yêu cầu, chờ 0'"
-    paths: [agent/src/runtime/**]
+    expected: "exit 0: sáu ca — cổng DB chết, lược đồ chưa có ai_spend, model không có dòng giá, DB tên khác, DB tên oneinvest nhưng vai may-phat-trien, thiếu tệp vai (ba ca cuối dùng địa chỉ không phải nội bộ, định tuyến về máy đếm) — mỗi ca chạy một lượt đọc gộp ba bài: 0 yêu cầu, thoát 7, đúng một dòng lỗi, 0 dòng ai_calls mới, và lỗi mang đúng tên: 'khong-noi-duoc-db', 'thieu-migration-183', 'khong-co-gia', 'ngoai-may-thu'; đối chứng sáu ca sửa lành thì yêu cầu được gửi. DB chớp thì thử lại hai lần rồi mới từ chối (chế độ tran đo ca chớp một lần rồi lành). Đủ vai may-thu và DB tên oneinvest thì lời gọi ra ngoài được gửi (DB lượt, current_database() giả); hai lý do bị từ chối (sai vai, sai DB) ghim bằng thông điệp. bench-extraction --llm: hết trần thoát 4, không xét được trần thoát 7, chỉ một lời, dòng kết quả là skip. Chiều đỏ: nuốt lỗi DB rồi gọi tiếp → đỏ in '1 yêu cầu, chờ 0'"
+    paths: [agent/src/runtime/**, pipeline/scripts/bench-extraction.mjs]
   - id: E6
     criterion: AC-6
     executor: test

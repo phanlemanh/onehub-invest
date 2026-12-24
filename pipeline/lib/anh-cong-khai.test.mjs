@@ -123,13 +123,6 @@ test("ACT-AC-4 cổng ảnh: ma trận model giả, chỉ «không cái nào» r
   assert.deepEqual(sai, [], `ACT-AC-4: ${sai.join(" · ")}`);
 });
 
-test("HT87 trần tiền chung từ chối: cổng ảnh ném LoiDungLuot, không ghi loi_model cho ảnh chưa được hỏi", async () => {
-  for (const [lop, ma] of [["het-tran-chung", 4], ["tran-khong-doc-duoc", 7]]) {
-    const goiModel = async () => { throw new goc.LoiDungLuot(lop, "đã chi 20"); };
-    await assert.rejects(goc.kiemCong(await ANH(), { goiModel, model: "haiku", runId: "r" }), (e) => e.ma === ma && e.message === `${lop}: đã chi 20`);
-  }
-});
-
 test("ACT-AC-4 thân gửi model chỉ có ảnh + câu cố định", async () => {
   const webp = await ANH();
   let than;

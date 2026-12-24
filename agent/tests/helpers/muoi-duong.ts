@@ -41,7 +41,7 @@ const CHAY: Record<string, (() => Promise<unknown>)[]> = {
   })),
   "cham-bong": DUONG.map((d) => () => docMot({ model: { khoa: "haiku", gateway: HAIKU, duong: [d], gia_vao: 0.1, gia_ra: 0.5 }, dauVao: { text: "bán căn", group_name: null, o: ["bedrooms"] }, goi: goiModelThat, recordCall, trace: "t" })),
   "doc-toan-bo": [() => hoiDoc("bán căn", { recordCall })],
-  "nhan-bac": [() => hoiBai("haiku", "bán căn", { recordCall })],
+  "nhan-bac": [() => hoiBai("haiku", "bán căn", { recordCall }), () => hoiBai("decisions", "bán căn", { recordCall })],
   "cong-anh": [() => hoiCong({ model: "haiku", cau_hoi: "?", anh_webp_base64: "AAAA" }, { recordCall })],
   "doc-anh": [() => hoiAnh("haiku", { bytes: new Uint8Array(4), mime: "image/webp" }, { recordCall })],
   "vong-agent": [() => runAgent({ ...enrichTextAgent, tools: {} }, "bán căn", {}, { recordCall })],

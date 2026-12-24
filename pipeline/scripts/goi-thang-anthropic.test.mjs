@@ -41,7 +41,7 @@ test("GTA-AC-7 bước đêm: hôm qua thoát 4 (hết tiền) → bỏ hôm kia
   const a = chayBuocDem([4, 0]);
   assert.equal(a.status, 4, `HET TIEN KHONG THOAT 4: ${a.stderr}`);
   assert.equal(a.goi.length, 1, `HET TIEN VAN CHAY HOM KIA: ${a.goi.join(" | ")}`);
-  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-14 /);
+  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-14$/); // HT87: không còn trần riêng mặc định, tiền theo trần chung
   assert.ok(a.stderr.includes("JOB FAIL [doc-gop-hang-ngay] bước hom-qua mã 4"), a.stderr);
   assert.ok(a.stderr.includes("JOB FAIL [doc-gop-hang-ngay] het-tien"), a.stderr);
   const b = chayBuocDem([3, 0]);

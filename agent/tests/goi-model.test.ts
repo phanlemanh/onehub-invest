@@ -43,13 +43,17 @@ test("model dạng chuỗi bị từ chối: AI SDK sẽ tự gọi Gateway mặ
 });
 test("bộ gọi thật mà không qua lớp trần thì không gửi được yêu cầu nào", async () => {
   const cu = globalThis.fetch;
+  const khoaCu = process.env.AI_GATEWAY_API_KEY;
+  process.env.AI_GATEWAY_API_KEY = "khoa-gia"; // thiếu khoá thì lời gateway dừng trước khi tới lớp trần, ca này không đo được gì
+  const ngoai = (e: unknown) => { for (let x = e as { message?: string; cause?: unknown } | undefined; x; x = x.cause as typeof x) if (/ngoài lớp trần/.test(x.message ?? "")) return true; return false; };
   let gui = 0;
   globalThis.fetch = async () => { gui++; return new Response("{}"); };
   try {
-    await assert.rejects(nhanTin(sdkAnthropic(), { model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "x" }] }));
-    await assert.rejects(async () => modelDanhGia("openai/gpt-6-luna-decisions").doEvaluate({ state: "x", questions: [] } as never));
+    await assert.rejects(nhanTin(sdkAnthropic(), { model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "x" }] }), ngoai);
+    await assert.rejects(async () => modelDanhGia("openai/gpt-6-luna-decisions").doEvaluate({ state: "x", questions: [] } as never), ngoai);
   } finally {
     globalThis.fetch = cu;
+    if (khoaCu === undefined) delete process.env.AI_GATEWAY_API_KEY; else process.env.AI_GATEWAY_API_KEY = khoaCu;
   }
   assert.equal(gui, 0);
 });

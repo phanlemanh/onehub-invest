@@ -84,6 +84,7 @@
   ],
   "b": [
     "scripts/ai-calls.test.mjs",
+    "scripts/tran-chung-pipeline.test.mjs",
     "parse.test.mjs",
     "scripts/airbnb-nghi.test.mjs",
     "scripts/backfill-zalo-media.test.mjs",
