@@ -63,7 +63,7 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
   chính nó. Hai lỗi thử chỉ chứng thước còn nhạy, không chứng vế này. Vì vậy hàng này chạy `cong-tac` với đường chuẩn là main ngay trước khi gộp GT5
   (`89f0329246ab27ab812dc93074770194aad45461`). Phép đo ấy chỉ dùng ở hàng này: về sau, các PR khác gộp vào sẽ hiện thành lệch.
 - **Chạy thử 24/12 trước khi trình thẻ**, trên M5, bản chép DB dựng 2026-12-23T07:00:32Z, bài S03 mới nhất 2026-12-23T06:44:40Z, mã main `93fd5193b` và GT17 `20cc6a892`:
-  - Bảy thước xanh trên main. Trên GT17 sáu thước xanh, `chay-thu` đang chạy.
+  - Bảy thước xanh trên cả hai bản mã. `chay-thu`: lượt hai không đổi tin nào, phát lại theo ngày ra cùng thành phần tin, tám lát đều 0 vi phạm.
   - `phan-khu` đo được 117 trên 117 tin đóng băng. `thuoc` khớp báo cáo đã ký, gộp nhầm 2/85. `duong-noi` xanh sau khi sửa lỗi thứ hai dưới đây: 0 `offer_id` mất đường nối.
   - `cong-tac` so với mã trước GT5: tắt công tắc cho 17.377 tin, 0 lệch, ở cả hai; hai lỗi thử đều bị bắt.
   - Bật công tắc: main ra 33.755 tin, GT17 ra 21.698 tin (khớp số trong hồ sơ áp GT17). Chênh vì main tách mỗi bài chỉ có ảnh thành một tin; GT17 AC-10 đã chữa. Không
