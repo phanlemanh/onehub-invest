@@ -16,6 +16,10 @@ export -f ag
 case "${1:-}" in
   thu-tu) ag tests/tran-chung.test.ts ;;
   tran) lan db bash -c 'ag tests/tran-chung-db.test.ts' ;;
+  mot-lop)
+    node --test "$R/soat-ma.test.mjs"
+    lan mot bash -c 'ag tests/mot-lop-db.test.ts' ;;
+  khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts' ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac

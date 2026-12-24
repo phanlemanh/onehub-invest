@@ -231,6 +231,7 @@ export function taoLopTran(o: {
     const nhom = nhomCua(cauHinh, p.viec);
     let c: pg.PoolClient | null = null;
     let hong = false;
+    let loiThamSo: unknown = null; // lỗi của người gọi (không ước được tiền): ném nguyên, không báo nhầm là hỏng DB
     try {
       c = await be.connect();
       const db = (await c.query("SELECT current_database() AS d")).rows[0].d as string;
@@ -238,7 +239,13 @@ export function taoLopTran(o: {
         throw new LoiTranKhongDocDuoc("ngoai-may-thu", that ? `DB ${db} không phải DB máy thu` : `địa chỉ nội bộ không được ghi tiền giả vào DB ${db}`);
       }
       const gia = await layGia(c, p.model);
-      const giuUsd = typeof p.uocUsd === "function" ? p.uocUsd(gia) : p.uocUsd;
+      let giuUsd = 0;
+      try {
+        giuUsd = typeof p.uocUsd === "function" ? p.uocUsd(gia) : p.uocUsd;
+        if (!laSo(giuUsd)) throw new Error(`tran-chung: mức ước phải là số không âm, nhận ${giuUsd}`);
+      } catch (e) {
+        throw (loiThamSo = e);
+      }
       await c.query("BEGIN");
       await c.query("SELECT pg_advisory_xact_lock(7303, 87)");
       const luc = bayGio();
@@ -251,7 +258,7 @@ export function taoLopTran(o: {
       if (chan) throw new LoiHetTranChung({ ...chan, nhom, moLaiLuc: chan.ky === "ngay" ? ky.moLaiNgay : ky.moLaiThang });
       return { id: String(r.id), giuUsd, gia };
     } catch (e) {
-      if (laLoiTran(e)) throw e;
+      if (laLoiTran(e) || (loiThamSo && e === loiThamSo)) throw e;
       hong = true;
       const ma = (e as { code?: string }).code;
       // 42P01 thiếu bảng, 42703 thiếu cột: lược đồ trước 183.

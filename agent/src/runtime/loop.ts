@@ -5,15 +5,17 @@
 //   - trace JSONL mọi bước → agent/traces/<ISO>-<agent>.jsonl
 //   - agents-as-config: plain object, KHÔNG class/framework
 // Đường gọi (MH1, Mạnh 22/11 «Anthropic thẳng»): model và đường đọc từ agent/config/model-agent.json theo tên agent. "anthropic"
-// gọi Messages API bằng @anthropic-ai/sdk (vòng tool tự viết, cùng budget); "gateway" qua AI SDK generateText kèm cờ không giữ dữ
+// gọi Messages API bằng @anthropic-ai/sdk (vòng tool tự viết, cùng budget); "gateway" qua AI SDK kèm cờ không giữ dữ
 // liệu. tu_lui: đường đang dùng gặp lớp dừng (hết tiền, khoá sai) thì lùi sang đường kế cho chính lời này và mọi lời sau của tiến
 // trình (một dòng `chuyen-duong`). Mỗi lần gọi một dòng sổ ai_calls, model `<đường>:<mã gọi>`; LoopResult.model giữ mã model.
-import Anthropic from "@anthropic-ai/sdk";
-import { asSchema, generateText, stepCountIs, type Tool, type LanguageModel } from "ai";
+import type Anthropic from "@anthropic-ai/sdk";
+import { asSchema, stepCountIs, type Tool, type LanguageModel } from "ai";
 import { writeFile, mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { offload } from "./context.js";
-import { modelGateway, modelParams } from "./models.js";
+import { nhanTin, sinhChu, taoAnthropic, taoModelGateway, type KhachAnthropic } from "./goi-model.js";
+import { modelParams } from "./models.js";
+import { laLoiTran } from "./tran-chung.js";
 import { LoiThieuKhoa, duongCoKhoa, khoaThieuAgent, modelCuaAgent, tuyChonGateway, type Duong, type ModelAgent } from "./model-agent.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "./ai-call-log.js";
 import { chuoiLoi, laLopDung, phanLoaiLoi } from "./loi-nha-cung-cap.js";
@@ -63,7 +65,7 @@ export type LoopHooks = {
 export type LoopDeps = {
   model?: LanguageModel;
   recordCall?: RecordCall;
-  taoAnthropic?: () => Anthropic;
+  taoAnthropic?: () => KhachAnthropic;
   log?: (dong: string) => void;
   /** Giá trị cột `trace` của dòng ai_calls (vắng: đường tệp trace JSONL) — người gọi gắn mã việc của mình (BT9). */
   traceSo?: string;
@@ -93,11 +95,6 @@ async function ghiSo(recordCall: RecordCall, r: Parameters<RecordCall>[0], trace
   }
 }
 
-/** Client thật: khoá ANTHROPIC_API_KEY đọc lúc gọi và truyền TƯỜNG MINH (không rơi về hồ sơ đăng nhập trên đĩa); base URL theo
- * ANTHROPIC_BASE_URL (SDK tự đọc — probe trỏ máy giả). SDK tự thử lại 429/5xx 2 lần, không thử lại 402/401. */
-const taoAnthropicMacDinh = () =>
-  new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "", authToken: null, maxRetries: 2, timeout: 240_000 });
-
 /** Dòng log khi lùi đường — để biết credit một đường đã cạn. */
 export const dongChuyenDuong = (agent: string, gateway: string, tu: Duong, sang: Duong, lyDo: string): string =>
   `JOB WARN [${agent}] chuyen-duong: ${gateway} ${tu} -> ${sang} (${lyDo})`;
@@ -120,7 +117,7 @@ type NguCanh = { config: AgentConfig; input: string; budget: number; hooks: Loop
 async function goiGateway(nc: NguCanh, model: LanguageModel, providerOptions: Record<string, any> | undefined): Promise<KetQuaGoi> {
   const { config, input, budget, hooks, trace } = nc;
   const toolCalls: { name: string; args: Record<string, unknown> }[] = [];
-  const result = await generateText({
+  const result = await sinhChu({
     model,
     system: config.systemPrompt,
     prompt: input,
@@ -173,7 +170,7 @@ async function goiGateway(nc: NguCanh, model: LanguageModel, providerOptions: Re
 /** Đường anthropic: Messages API thẳng. Thân yêu cầu chỉ mang model, system, messages, max_tokens (+ tools khi agent có tool) — không
  * temperature (Haiku 5.5 trả 400 với giá trị lấy mẫu khác mặc định), không thinking, không trường nào khác (AC-3). Vòng tool:
  * stop_reason tool_use → chạy tool, gửi tool_result, tối đa `budget` lời. */
-async function goiAnthropic(nc: NguCanh, client: Anthropic, ma: string): Promise<KetQuaGoi> {
+async function goiAnthropic(nc: NguCanh, client: KhachAnthropic, ma: string): Promise<KetQuaGoi> {
   const { config, input, budget, hooks, trace } = nc;
   const tenTool = Object.keys(config.tools);
   const tools: Anthropic.Tool[] = await Promise.all(tenTool.map(async (name) => ({
@@ -185,7 +182,7 @@ async function goiAnthropic(nc: NguCanh, client: Anthropic, ma: string): Promise
   const toolCalls: { name: string; args: Record<string, unknown> }[] = [];
   let vao = 0, ra = 0, buoc = 0, text = "", finish: string | undefined;
   while (buoc < budget) {
-    const r = await client.messages.create({
+    const r = await nhanTin(client, {
       model: ma, max_tokens: config.maxOutputTokens ?? modelParams.maxOutputTokens, system: config.systemPrompt, messages,
       ...(tools.length ? { tools } : {}),
     });
@@ -275,8 +272,8 @@ export async function runAgent(
     });
     try {
       const kq = duong === "anthropic"
-        ? await goiAnthropic(nc, (deps.taoAnthropic ?? taoAnthropicMacDinh)(), DUONG_ANTHROPIC[cauHinh!.gateway])
-        : await goiGateway(nc, deps.model ?? modelGateway(cauHinh!.gateway), cauHinh ? tuyChonGateway(cauHinh.gateway) : undefined);
+        ? await goiAnthropic(nc, (deps.taoAnthropic?.() ?? taoAnthropic({ viec: config.name, soLanGui: 2 })), DUONG_ANTHROPIC[cauHinh!.gateway])
+        : await goiGateway(nc, deps.model ?? taoModelGateway(cauHinh!.gateway, { viec: config.name, soLanGui: 2 }), cauHinh ? tuyChonGateway(cauHinh.gateway) : undefined);
       trace.push({
         t: new Date().toISOString(),
         step: trace.length,
@@ -295,6 +292,12 @@ export async function runAgent(
       await writeTrace(tracePath, trace);
       return { output: kq.text, steps: kq.steps, tracePath, toolCalls: kq.toolCalls, model: modelId, duong, usage: kq.usage, finishReason: kq.finishReason };
     } catch (err) {
+      // Lớp trần chung từ chối: chưa gửi gì, không ghi sổ gọi, không đổi đường (đường kia cùng trần).
+      if (laLoiTran(err)) {
+        trace.push({ t: new Date().toISOString(), step: trace.length, type: "error", data: { error: (err as Error).message, duong } });
+        await writeTrace(tracePath, trace);
+        throw err;
+      }
       const p = phanLoaiLoi(err);
       trace.push({ t: new Date().toISOString(), step: trace.length, type: "error", data: { error: err instanceof Error ? err.message : String(err), loi: chuoiLoi(p), duong } });
       await ghiSo(

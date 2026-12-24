@@ -6,9 +6,11 @@
 // Luật 7: chỉ ra đề xuất — người gọi ghi vào bảng silver_labels, không đụng canonical. Mỗi lần gọi một dòng ai_calls.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { createGateway, generateText, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { LISTING_INTENT, PROPERTY_TYPE } from "../vocab.generated.js";
-import { getModel, GATEWAY_MODEL } from "../runtime/models.js";
+import { sinhChu, taoModelGateway } from "../runtime/goi-model.js";
+import { GATEWAY_MODEL } from "../runtime/models.js";
+import { laLoiTran } from "../runtime/tran-chung.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 import { chiPhi, stripPII } from "./nhan-bac-s03.js";
 
@@ -115,11 +117,10 @@ export type KetQuaAnh = NoiDungAnh & { sha256?: string; json_ok: boolean; error_
 export type HoiOpts = { recordCall?: RecordCall; languageModel?: LanguageModel; cauHoi?: string; trace?: string | null };
 
 function moHinh(m: VlmModel): LanguageModel {
-  if (m === "haiku") return getModel("haiku");
-  return createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY })(DEEPSEEK_MODEL);
+  return taoModelGateway(m === "haiku" ? GATEWAY_MODEL.haiku : DEEPSEEK_MODEL, { viec: VIEC, soLanGui: 0 });
 }
 
-/** Hỏi một model về một ảnh. Không ném lỗi: lỗi → error_kind là tên lớp, vẫn ghi ai_calls; còn URL → không gọi gì. */
+/** Hỏi một model về một ảnh. Không gửi lại (lượt sau gọi lại đúng ảnh đó). Chỉ ném lỗi của lớp trần chung; lỗi khác → error_kind là tên lớp, vẫn ghi ai_calls; còn URL → không gọi gì. */
 export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string }, opts: HoiOpts = {}): Promise<KetQuaAnh> {
   const cauHoi = opts.cauHoi ?? CAU_HOI;
   const rong = (error_kind: string, latency_ms: number, json_ok = false): KetQuaAnh => ({ ...NOI_DUNG_RONG, truong_la: [], json_ok, error_kind, latency_ms, cost_usd: null, chi_usd: 0 });
@@ -129,12 +130,11 @@ export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string
   let usage: { inputTokens?: number; outputTokens?: number } | undefined;
   let kq: KetQuaAnh;
   try {
-    const r = await generateText({
+    const r = await sinhChu({
       model: opts.languageModel ?? moHinh(m),
       messages: [{ role: "user", content: [{ type: "text", text: cauHoi }, { type: "file", data: anh.bytes, mediaType: anh.mime }] }],
       temperature: 0,
       maxOutputTokens: 500,
-      maxRetries: 0, // lỗi để lại error_kind, lượt sau gọi lại đúng ảnh đó; thử lại ngầm làm sai số yêu cầu và chi phí
       abortSignal: AbortSignal.timeout(170_000),
       ...(m === "deepseek" ? { reasoning: "none" as const } : {}),
       ...(tuyChonGateway(m) ? { providerOptions: tuyChonGateway(m) } : {}),
@@ -145,6 +145,7 @@ export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string
     const vao = soToken(usage?.inputTokens), ra = soToken(usage?.outputTokens);
     kq = { ...d, error_kind: d.json_ok ? null : "json-hong", latency_ms: Date.now() - t0, cost_usd: that, chi_usd: that ?? (vao !== null && ra !== null ? USD(m, vao, ra) : uocMotAnh(m)) };
   } catch (e) {
+    if (laLoiTran(e)) throw e;
     kq = rong(tenLop(e), Date.now() - t0);
   }
   await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: kq.latency_ms, ok: kq.error_kind === null, loi: kq.error_kind, trace: opts.trace ?? null, khach: "pipeline" }).catch(() => {});

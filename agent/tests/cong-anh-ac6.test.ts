@@ -9,6 +9,9 @@ import assert from "node:assert/strict";
 import { hoiCong, docJson, type ThanCong } from "../src/agents/cong-anh.js";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { kiemCong, CAN_CU_LOI } from "../../pipeline/lib/anh-cong-khai.mjs";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const SACH = { giay_to: false, lo_nguon: false, quote: "" };
 const SACH_JSON = '{"giay_to": false, "lo_nguon": false, "quote": ""}';

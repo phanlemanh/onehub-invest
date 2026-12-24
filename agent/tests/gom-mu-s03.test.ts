@@ -373,9 +373,8 @@ describe("gom — gom mù qua bảng chọn PL30, trần tuần (AC-3, AC-4, E3,
     const nem = () => new MockLanguageModelV4({ modelId: "x", doGenerate: async () => { throw new Error("hết giờ"); } } as never) as never;
     const r = await gomMu({ mau: mau(2), n, tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall: s.ghi, taoModel: nem });
     assert.equal(r.ma, 1);
-    const mot = tienMatToken(s.r[0].model, n.gia);
+    const mot = tienMatToken(n.gia);
     assert.ok(mot > 0 && Math.abs(r.usd - 2 * mot) < 1e-12, "LOI MAT TOKEN TINH 0");
-    assert.equal(tienMatToken("anthropic:x", n.gia), 3 * tienMatToken("gateway:x", n.gia), "đường anthropic tự gửi lại hai lần");
     // Sổ giả theo model: mỗi model nhân giá của chính nó, model lạ lấy giá cao nhất bảng.
     const ten = s.r[0].model;
     const q = { query: async () => ({ rows: [{ model: ten, vao: 1e6, ra: 0, mat: 2 }, { model: "gateway:la", vao: 1e6, ra: 0, mat: 0 }] }) } as never;

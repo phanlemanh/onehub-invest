@@ -1,12 +1,13 @@
 // gom.ts — GT4 kiem-dinh-gop-trung AC-3, AC-4: gom mù mẫu tuần, một lời gọi mỗi người gửi, model và đường lấy từ bảng chọn PL30
 // (agent/config/doc-gop-s03.json, chỉ ba model đã duyệt). Trần tiền TUẦN: cộng tiền đã chi của tuần (kể cả lượt hỏng trước),
 // ước trước khi gọi và trước mỗi lời. Mỗi lời một dòng ai_calls viec 'gom-mu-s03', trace 'gom-mu:<tuần>'.
-import { generateText } from "ai";
 import { soToken, type RecordCall } from "../../runtime/ai-call-log.js";
 import {
   type CauHinh, DUONG_ANTHROPIC, type Duong, duongDung, dsDuong, MODEL_DUYET, modelSo, type NhomGoi, tuyChonGui,
 } from "../doc-gop-s03/cau-hinh.js";
-import { tachJson, taoAnthropicMacDinh, taoModelGateway, type TaoAnthropic, type TaoModel } from "../doc-gop-s03/doc.js";
+import { nhanTin, sinhChu, taoAnthropic, taoModelGateway } from "../../runtime/goi-model.js";
+import { laLoiTran } from "../../runtime/tran-chung.js";
+import { tachJson, type TaoAnthropic, type TaoModel } from "../doc-gop-s03/doc.js";
 import type { Q } from "../doc-gop-s03/the.js";
 import type { BanChu, Mau } from "./mau.js";
 import { HUONG_DAN, LOAI, type Loai, yeuCauNguoi } from "./prompt.js";
@@ -60,10 +61,8 @@ export function kiemDauRa(raw: string, ma: readonly string[]): { nhom: string[][
   return { nhom, loai };
 }
 
-/** Lời lỗi không báo token vẫn có thể bị tính tiền: tính mức cao nhất của một lời (30 bản chữ × 3.000 ký tự, đầu ra kịch trần).
- * Đường anthropic tự gửi lại tối đa hai lần trong một lời, nên nhân ba. */
-export const tienMatToken = (model: string, g: Gia): number =>
-  (model.startsWith("anthropic:") ? 3 : 1) * tienLoi((HUONG_DAN.length + 30 * 3000) / 3.2, MAX_TOKEN_RA, g);
+/** Lời lỗi không báo token vẫn có thể bị tính tiền: tính mức cao nhất của một lời (30 bản chữ × 3.000 ký tự, đầu ra kịch trần). */
+export const tienMatToken = (g: Gia): number => tienLoi((HUONG_DAN.length + 30 * 3000) / 3.2, MAX_TOKEN_RA, g);
 
 /** Giá của từng model trong bảng chọn, tra theo tên model ghi ở ai_calls; model lạ → giá cao nhất bảng (không tính thiếu). */
 export function bangGia(c: CauHinh): (model: string) => Gia {
@@ -86,7 +85,7 @@ export async function tienTuanDaChi(q: Q, tuan: string, giaCua: (model: string) 
        FROM ai_calls WHERE viec = $1 AND trace = $2 GROUP BY model`, [VIEC, traceTuan(tuan)]);
   return rows.reduce((s: number, r) => {
     const g = giaCua(String(r.model));
-    return s + tienLoi(Number(r.vao), Number(r.ra), g) + Number(r.mat) * tienMatToken(String(r.model), g);
+    return s + tienLoi(Number(r.vao), Number(r.ra), g) + Number(r.mat) * tienMatToken(g);
   }, 0);
 }
 
@@ -95,14 +94,14 @@ async function goiMot(o: { n: NhomGoi; duong: Duong; ban: BanChu[]; taoModel?: T
   if (o.duong === "anthropic") {
     const ma = DUONG_ANTHROPIC[o.n.gateway];
     if (!ma) throw new Error(`không có đường anthropic cho ${o.n.gateway}`);
-    const r = await (o.taoAnthropic ?? taoAnthropicMacDinh)().messages.create({
+    const r = await nhanTin(o.taoAnthropic?.() ?? taoAnthropic({ viec: VIEC, soLanGui: 2 }), {
       model: ma, max_tokens: MAX_TOKEN_RA, system: HUONG_DAN, messages: [{ role: "user", content: user }],
     });
     return { text: r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join(""), vao: soToken(r.usage?.input_tokens), ra: soToken(r.usage?.output_tokens) };
   }
-  const r = await generateText({
-    model: (o.taoModel ?? taoModelGateway)(o.n.gateway), system: HUONG_DAN, messages: [{ role: "user", content: user }],
-    temperature: 0, maxOutputTokens: MAX_TOKEN_RA, maxRetries: 0, abortSignal: AbortSignal.timeout(240_000),
+  const r = await sinhChu({
+    model: o.taoModel?.(o.n.gateway) ?? taoModelGateway(o.n.gateway, { viec: VIEC, soLanGui: 0 }), system: HUONG_DAN, messages: [{ role: "user", content: user }],
+    temperature: 0, maxOutputTokens: MAX_TOKEN_RA, abortSignal: AbortSignal.timeout(240_000),
     providerOptions: tuyChonGui(o.n.gateway),
   });
   return { text: r.text, vao: soToken(r.usage?.inputTokens), ra: soToken(r.usage?.outputTokens) };
@@ -136,13 +135,14 @@ export async function gomMu(o: {
     try {
       r = await goiMot({ n: o.n, duong: duong[0], ban: ds, taoModel: o.taoModel, taoAnthropic: o.taoAnthropic });
     } catch (e) {
+      if (laLoiTran(e)) throw e;
       loi = (e as Error)?.constructor?.name?.slice(0, 80) ?? "Error";
     }
     const ra = r ? kiemDauRa(r.text, ds.map((b) => b.ma)) : null;
     if (r && !ra) loi = "json-hong";
     const ten = modelSo(o.n.gateway, duong[0]);
     const matToken = r?.vao == null || r?.ra == null;
-    const tien = tienLoi(r?.vao ?? null, r?.ra ?? null, o.n.gia) + (matToken ? tienMatToken(ten, o.n.gia) : 0);
+    const tien = tienLoi(r?.vao ?? null, r?.ra ?? null, o.n.gia) + (matToken ? tienMatToken(o.n.gia) : 0);
     usd += tien;
     await o.recordCall({
       viec: VIEC, model: ten, inputTokens: r?.vao ?? null, outputTokens: r?.ra ?? null,

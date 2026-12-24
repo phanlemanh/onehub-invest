@@ -3,9 +3,11 @@
 // OpenAI Decisions qua Vercel AI Gateway (Mạnh 01/11). Backend Qwen local (MTPLX) gỡ ở MH1 model-may-sang-haiku (21/11). Mỗi lần gọi ghi một dòng ai_calls (PL29).
 // Luật 7: chỉ ra đề xuất — người gọi ghi vào bảng silver_labels, không đụng canonical.
 // stripPII, prompt và parseReply chép từ nhánh ZCode `zcode/classify-s03` @ce75ba2e (pipeline/classify-s03.mjs).
-import { generateText, experimental_evaluate as evaluate, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { KIND, LISTING_INTENT } from "../vocab.generated.js";
-import { getDecisionModel, getModel, GATEWAY_MODEL } from "../runtime/models.js";
+import { danhGia, modelDanhGia, sinhChu, taoModelGateway } from "../runtime/goi-model.js";
+import { GATEWAY_MODEL } from "../runtime/models.js";
+import { laLoiTran } from "../runtime/tran-chung.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 
 export const PROMPT_VERSION = "nb-s03-v2"; // v2: thêm dòng bài-không-chữ (Haiku trả văn xuôi cho bài chỉ có ảnh/link)
@@ -115,13 +117,13 @@ export function chiPhi(meta: unknown): number | null {
 
 export type HoiOpts = {
   recordCall?: RecordCall;
-  /** Model thay cho getModel/getDecisionModel — test truyền model giả. */
+  /** Model thay cho model thật — test truyền model giả. */
   languageModel?: LanguageModel;
-  decisionModel?: Parameters<typeof evaluate>[0]["model"];
+  decisionModel?: Parameters<typeof danhGia>[1]["model"];
   trace?: string | null;
 };
 
-/** Hỏi một backend về một bài. Không ném lỗi: lỗi → nhãn unknown + error_kind, vẫn ghi ai_calls. */
+/** Hỏi một backend về một bài. Chỉ ném lỗi của lớp trần chung; lỗi khác → nhãn unknown + error_kind, vẫn ghi ai_calls. */
 export async function hoiBai(backend: Backend, text: string, opts: HoiOpts = {}): Promise<Nhan> {
   const record = opts.recordCall ?? recordCallDb;
   const sach = stripPII(text);
@@ -130,7 +132,7 @@ export async function hoiBai(backend: Backend, text: string, opts: HoiOpts = {})
   let nhan: Nhan;
   try {
     if (backend === "decisions") {
-      const r = await evaluate({ model: opts.decisionModel ?? getDecisionModel(), state: sach, questions: CAU_HOI_DECISIONS });
+      const r = await danhGia(VIEC, { model: opts.decisionModel ?? modelDanhGia(GATEWAY_MODEL.luna), state: sach, questions: CAU_HOI_DECISIONS });
       usage = r.usage;
       const a = r.answers.intent;
       const k = r.answers.kind;
@@ -149,8 +151,8 @@ export async function hoiBai(backend: Backend, text: string, opts: HoiOpts = {})
         cost_usd: chiPhi(r.providerMetadata),
       };
     } else {
-      const r = await generateText({
-        model: opts.languageModel ?? getModel("haiku"),
+      const r = await sinhChu({
+        model: opts.languageModel ?? taoModelGateway(GATEWAY_MODEL.haiku, { viec: VIEC, soLanGui: 2 }),
         system: SYSTEM,
         prompt: sach,
         temperature: 0,
@@ -168,6 +170,7 @@ export async function hoiBai(backend: Backend, text: string, opts: HoiOpts = {})
       };
     }
   } catch (e) {
+    if (laLoiTran(e)) throw e;
     nhan = {
       model: TEN_MODEL[backend],
       listing_intent: LISTING_INTENT.unknown,

@@ -1,6 +1,6 @@
 // goi-thang-anthropic.test.mjs — hồ sơ _acceptance/goi-thang-anthropic (E7, E8): bước đêm doc-gop-hang-ngay.sh và bước mau-soat
 // dừng sớm khi đọc gộp thoát 4 (hết tiền); nháp PL35 (label-nhap-ghep) — từ BT9 qua cửa agent — gọi API Anthropic và dừng lát khi 402.
-// Không DB: node giả (DOC_GOP_NODE) ghi đối số và trả mã dựng sẵn; máy chủ Anthropic giả qua ANTHROPIC_BASE_URL (tiến trình cửa
+// DB chỉ cho lớp trần chung (HT87: cửa xin tiền ở DB của riêng lượt); node giả (DOC_GOP_NODE) ghi đối số và trả mã dựng sẵn; máy chủ Anthropic giả qua ANTHROPIC_BASE_URL (tiến trình cửa
 // thật, cấu hình một đường); tiến trình cửa giả cho bảng lớp lỗi; client pg giả.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -13,7 +13,10 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PassThrough } from "node:stream";
 
+import { apNeuThieu183 } from "../lib/ap-183-neu-thieu.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const URL_DB = process.env.DATABASE_URL;
 
 /** Node giả: ghi đối số mỗi lần gọi, trả mã theo thứ tự `ma`. */
 function nodeGia(ma) {
@@ -126,10 +129,11 @@ function cauHinhThu() {
   return tep;
 }
 
-test("GTA-AC-8 nháp PL35 qua cửa agent (BT9), đầu-cuối với tiến trình cửa thật: POST /v1/messages model claude-haiku-5-5, khoá ANTHROPIC_API_KEY, trần MAX_TOKEN_RA; thiếu khoá → lời đầu lớp cau-hinh, dừng lát; 402 bài đầu → dừng lát", { timeout: 60000 }, async () => {
+test("GTA-AC-8 nháp PL35 qua cửa agent (BT9), đầu-cuối với tiến trình cửa thật: POST /v1/messages model claude-haiku-5-5, khoá ANTHROPIC_API_KEY, trần MAX_TOKEN_RA; thiếu khoá → lời đầu lớp cau-hinh, dừng lát; 402 bài đầu → dừng lát", { skip: !URL_DB && "thiếu DATABASE_URL", timeout: 60000 }, async () => {
+  await apNeuThieu183(URL_DB);
   const l = await import("../label-nhap-ghep.mjs");
   const sv = await mayChuGia(() => ({ status: 200, body: tinNhan('{"building":{"v":null,"trich":""}}') }));
-  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-gta", AI_GATEWAY_API_KEY: "", DATABASE_URL: "postgres://127.0.0.1:9/x" };
+  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-gta", AI_GATEWAY_API_KEY: "", DATABASE_URL: "postgres://127.0.0.1:9/x", AI_SPEND_DATABASE_URL: URL_DB };
   try {
     const tacTu = await l.tacTuCua({ chay: chayCuaThat(env) });
     assert.equal(tacTu.model, "anthropic/claude-haiku-5.5");

@@ -6,8 +6,8 @@
 //   - mỗi lời gọi một dòng ai_calls (qua runAgent → recordCall), kể cả lời gọi lỗi;
 //   - lỗi nhà cung cấp mang lớp `lop` (phanLoaiLoi) để người gọi dừng lượt khi hết tiền hay khoá sai.
 // Không chép tên bảng, tên trường hay luật của bất động sản vào tệp này (trang tri thức quy-hoach-nen-du-lieu, «điều không làm»).
-import type Anthropic from "@anthropic-ai/sdk";
 import type { LanguageModel } from "ai";
+import type { KhachAnthropic } from "./goi-model.js";
 import { runAgent } from "./loop.js";
 import { chiPhiUsd, modelCuaAgent, taoTran, uocTokenVao, type ModelAgent } from "./model-agent.js";
 import { phanLoaiLoi, type LopLoi } from "./loi-nha-cung-cap.js";
@@ -82,7 +82,7 @@ export type MoCuaTuyChon = {
   maxOutputTokens?: number;
   /** Tiêm được (test): writer sổ, client Anthropic, model AI SDK, nơi in dòng chuyen-duong. */
   recordCall?: RecordCall;
-  taoAnthropic?: () => Anthropic;
+  taoAnthropic?: () => KhachAnthropic;
   model?: LanguageModel;
   log?: (dong: string) => void;
 };

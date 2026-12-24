@@ -163,6 +163,18 @@ test("402 không gửi lại; người gọi tự huỷ thì không gửi lại"
   assert.equal(nhan, 2);
 });
 
+test("không ước được tiền: ném đúng lỗi của người gọi, không gửi, không ghi dòng nào", async () => {
+  for (const uocUsd of [NaN, () => { throw new Error("thiếu trần token ra"); }]) await assert.rejects(mot(lop(), { uocUsd }), /mức ước|thiếu trần token ra/);
+  assert.equal(nhan, 0);
+  assert.deepEqual(await dong(), []);
+});
+test("yêu cầu chưa rời máy: 0 USD, không gửi lại", async () => {
+  let lan = 0;
+  await assert.rejects(lop().goiCoTran({ viec: VIEC, model: MODEL, uocUsd: 0.01, soLanGui: 2, diaChi: may }, async (l) => { lan++; l.baoChuaGui(); throw new Error("tham số sai"); }), /tham số sai/);
+  assert.equal(lan, 1);
+  assert.deepEqual((await dong()).map((d) => [d.trang_thai, d.cach, d.chi]), [["chot", "chua-gui", 0]]);
+});
+
 test("chốt không ghi được: kết quả vẫn trả, mức giữ ở lại, có dòng cảnh báo", async () => {
   await db.query(`CREATE FUNCTION ht87_chan() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'chan'; END $f$;
     CREATE TRIGGER ht87_chan BEFORE UPDATE ON ai_spend FOR EACH ROW EXECUTE FUNCTION ht87_chan()`);

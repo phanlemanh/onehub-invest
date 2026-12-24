@@ -14,6 +14,9 @@ import { join } from "node:path";
 import pg from "pg";
 
 import { insertOffer } from "./helpers/db.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const DB = process.env.ENRICH_DB_THU ?? "";
 const TEN_DB = DB.match(/\/([^/?]+)(\?.*)?$/)?.[1] ?? "";

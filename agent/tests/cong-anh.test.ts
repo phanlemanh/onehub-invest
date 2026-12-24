@@ -12,6 +12,9 @@ import { MockLanguageModelV4 } from "ai/test";
 import { hoiCong, moHinh, MODEL_CONG, TEN_MODEL, GLM_MODEL, type ThanCong } from "../src/agents/cong-anh.js";
 import { DEEPSEEK_MODEL } from "../src/agents/vlm-anh-s03.js";
 import { tuyChonGui } from "../src/enrich/doc-gop-s03/cau-hinh.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const ANH = Buffer.from("anh-webp-gia-ACT").toString("base64");
 const CAU = "CAU-HOI-CO-DINH-ACT: chỉ nhìn ảnh";

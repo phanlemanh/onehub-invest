@@ -1,0 +1,58 @@
+// goi-model.test.ts — HT87, phần thuần của cửa gọi nhà cung cấp: mức ước cao nhất của một lời, từ chối model dạng chuỗi, từ chối yêu cầu
+// ngoài lớp trần. Tiền chốt theo từng ca ở goi-model-db.test.ts.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { demChuAnh, modelDanhGia, nhanTin, sdkAnthropic, sinhChu, uocCanTren, uocTokenVao } from "../src/runtime/goi-model.js";
+
+const HAIKU = { vao: 0.1, ra: 0.5, nguong: 100_000, vaoTren: 0.5, raTren: 2.5 };
+
+test("ước token vào: một byte một token, 2.000 mỗi ảnh, cộng 200", () => {
+  assert.equal(uocTokenVao({ chu: "abc", soAnh: 0 }), 203);
+  assert.equal(uocTokenVao({ chu: "đỏ", soAnh: 0 }), 205); // đ 2 byte, ỏ 3 byte
+  assert.equal(uocTokenVao({ chu: "", soAnh: 3 }), 6200);
+});
+test("ước tiền: token ra tính kịch trần; quá 100.000 token vào thì giá bậc trên", () => {
+  assert.equal(uocCanTren({ gia: HAIKU, chu: "a".repeat(800), soAnh: 0, maxRa: 1000 }), 0.0006);
+  assert.equal(uocCanTren({ gia: HAIKU, chu: "a".repeat(99_800), soAnh: 0, maxRa: 1000 }), 0.0105);
+  assert.equal(uocCanTren({ gia: HAIKU, chu: "a".repeat(99_801), soAnh: 0, maxRa: 1000 }), 0.0525005);
+});
+test("lời không khai trần token ra thì không ước được", () => {
+  for (const maxRa of [undefined, NaN, 0]) assert.throws(() => uocCanTren({ gia: HAIKU, chu: "a", soAnh: 0, maxRa }), /token ra/);
+});
+
+test("đếm chữ và ảnh: khuôn AI SDK và khuôn Anthropic, không tính byte ảnh thành chữ", () => {
+  const byte = new Uint8Array(50_000);
+  const sdk = demChuAnh({ prompt: [{ role: "user", content: [{ type: "text", text: "bài" }, { type: "file", mediaType: "image/webp", data: { type: "data", data: byte } }] }] });
+  assert.equal(sdk.soAnh, 1);
+  assert.ok(sdk.chu.includes("bài") && sdk.chu.length < 200, `${sdk.chu.length} ký tự`);
+  const an = demChuAnh({ system: "s", messages: [{ role: "user", content: [
+    { type: "image", source: { type: "base64", media_type: "image/webp", data: "A".repeat(50_000) } },
+    { type: "tool_result", tool_use_id: "t", content: [{ type: "image", source: { type: "base64", media_type: "image/webp", data: "A".repeat(50_000) } }] }] }] });
+  assert.equal(an.soAnh, 2);
+  assert.ok(an.chu.length < 300, `${an.chu.length} ký tự`);
+});
+test("tệp không phải ảnh thì từ chối, không ước thấp", () => {
+  assert.throws(() => demChuAnh([{ type: "file", mediaType: "application/pdf", data: new Uint8Array(9) }]), /application\/pdf/);
+  assert.throws(() => demChuAnh([{ type: "document", source: { type: "base64", data: "AAAA" } }]), /document/);
+});
+
+test("model dạng chuỗi bị từ chối: AI SDK sẽ tự gọi Gateway mặc định", async () => {
+  await assert.rejects(async () => sinhChu({ model: "anthropic/claude-haiku-5.5", prompt: "x" }), /dạng chuỗi/);
+});
+test("bộ gọi thật mà không qua lớp trần thì không gửi được yêu cầu nào", async () => {
+  const cu = globalThis.fetch;
+  let gui = 0;
+  globalThis.fetch = async () => { gui++; return new Response("{}"); };
+  try {
+    await assert.rejects(nhanTin(sdkAnthropic(), { model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "x" }] }));
+    await assert.rejects(async () => modelDanhGia("openai/gpt-6-luna-decisions").doEvaluate({ state: "x", questions: [] } as never));
+  } finally {
+    globalThis.fetch = cu;
+  }
+  assert.equal(gui, 0);
+});
+test("thân của lời mẫu E4 dài 42 byte ở anthropic, 100 byte ở gateway", () => {
+  const an = demChuAnh(["s", [{ role: "user", content: "x" }], undefined]);
+  const gw = demChuAnh([[{ role: "system", content: "s" }, { role: "user", content: [{ type: "text", text: "x" }] }], undefined, undefined]);
+  assert.deepEqual([Buffer.byteLength(an.chu), Buffer.byteLength(gw.chu)], [42, 100]);
+});
