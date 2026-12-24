@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Sửa bộ thước đo của GT5 (gom tin S03 hai tầng) để nó chạy hết được trên mã đang có và trên mã GT17, trước buổi bật tối nay. Chỉ đổi thước, không đổi sản phẩm.",
+  "feature_plain": "Sửa bộ thước đo của GT5 (gom tin S03 hai tầng) để nó chạy hết được trên mã đang có và trên mã GT17, trước buổi bật tối 25/12. Chỉ đổi thước, không đổi sản phẩm. Bản này sửa một câu sai so với bản đã duyệt sáng 24/12: hồ sơ GT5 phải được ghim lại.",
   "will_do": [
     {
       "id": "AC-1",
@@ -15,7 +15,7 @@
     },
     {
       "id": "AC-4",
-      "p": "Sẽ chỉ đổi tám tệp thước của GT5. Mã sản phẩm, tiêu chí, ngưỡng và số Mạnh đã ký giữ nguyên từng dòng."
+      "p": "Sẽ chỉ đổi tám tệp thước của GT5 và ghim lại hồ sơ GT5 trên mã đã có GT17. Ghim lại chỉ đổi mã ghim, thêm một mục ở cuối báo cáo và dòng của lượt ghim trong sổ chạy. Mã sản phẩm, tiêu chí, ngưỡng, chữ ký và số đã ký giữ nguyên."
     }
   ],
   "wont_do": [
@@ -29,7 +29,7 @@
     },
     {
       "id": "OOS-3",
-      "p": "Không ghim lại hồ sơ GT5 và không sửa báo cáo đã ký của nó."
+      "p": "Không đụng chữ ký, phán quyết hay kết quả cũ trong báo cáo đã ký của GT5. (Bản cũ ghi «không ghim lại hồ sơ GT5»; nay việc ghim lại thuộc hàng này.)"
     }
   ],
   "coverage_plain": [

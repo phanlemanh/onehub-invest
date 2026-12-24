@@ -5,11 +5,11 @@ slug: sua-thuoc-gt5-gom-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: draft
 design_doc: docs/superpowers/specs/2026-12-24-sua-thuoc-gt5-gom-tin-design.md
 lo_trinh_ma: HT89
-approved_by: Mạnh
-approved_at: 2026-12-24
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: sua-thuoc-gt5-gom-tin
@@ -38,8 +38,9 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
   bị bắt kèm `offer_id`, và `phan-khu` đo được ít nhất 80% số tin đóng băng. Lượt chạy đặt locale `en_US.UTF-8`, nơi `duong-noi` từng gãy.
 - AC-3: Given đường chuẩn và mã đang đo, When `cong-tac.sh` so «công tắc tắt thì như đường chuẩn», Then nó in sha của cả hai và tự nói vế ấy có giá trị chứng hay
   không: trùng hết mã thì in «KHÔNG CÓ GIÁ TRỊ CHỨNG», khác thì nêu tên tệp khác.
-- AC-4: Given toàn bộ thay đổi của hàng, When so với điểm rẽ khỏi main, Then chỉ có tám tệp thước của GT5 đổi, trong đó `duong-noi`, `phan-khu` và `thuoc` chỉ thêm ngoặc nhọn quanh tên biến; mã sản phẩm, hợp đồng, tiêu chí, ngưỡng và báo cáo đã
-  ký của GT5 không đổi dòng nào.
+- AC-4: Given toàn bộ thay đổi của hàng, When so với điểm rẽ khỏi main, Then chỉ có tám tệp thước của GT5 đổi, trong đó `duong-noi`, `phan-khu` và `thuoc` chỉ thêm ngoặc nhọn quanh tên biến; mã sản phẩm, hợp đồng, tiêu chí và ngưỡng
+  của GT5 không đổi dòng nào. Hồ sơ GT5 được ghim lại trên mã đã có GT17: báo cáo đã ký chỉ đổi mã ghim và thêm mục «Re-pin» ở cuối, sổ chạy chỉ thêm dòng của lượt
+  ghim; chữ ký, phán quyết và kết quả cũ giữ từng byte.
 
 ## Coverage
 
@@ -53,10 +54,16 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 
 - Thước GT9 `luat-7.mjs`: tách thành HT92.
 - Sửa mã gom tin, bật công tắc GT5 hay GT6, ghi DB máy thu.
-- Ghim lại hồ sơ GT5: lưới trước gộp không đòi, và hàng này không sửa báo cáo đã ký.
+- Sửa chữ ký, phán quyết hay kết quả cũ trong báo cáo đã ký của GT5. Ghim lại GT5 thì thuộc hàng này (AC-4), vì lưới trước gộp đòi.
 
 ## Notes
 
+- **Đổi so với bản Mạnh duyệt sáng 24/12**, chờ Mạnh duyệt lại:
+  - Bản cũ, ngoài phạm vi: «Ghim lại hồ sơ GT5: lưới trước gộp không đòi, và hàng này không sửa báo cáo đã ký.» Vế đầu sai: PR sửa các thước nằm trong hồ sơ GT5 nên CI soát
+    cả hồ sơ ấy, và mã ghim `ecd12e8d7` từ 19/12 đã cũ so với main.
+  - Bản cũ, AC-4: «…và báo cáo đã ký của GT5 không đổi dòng nào». Bản mới cho đúng phần ghi của một lượt ghim lại, không gì khác; `rang/ghim-lai.mjs` canh.
+  - Vì sao sót: phiên P1 chỉ chạy lưới cho hồ sơ của mình (`--slug sua-thuoc-gt5-gom-tin`), không chạy cho hồ sơ khác có tệp trong PR.
+  - Ghim lại sau khi GT17 vào main. GT17 đổi mã gom tin, nên bằng chứng của chính hàng này cũng phải đo lại ở lượt ấy.
 - **Vì sao kết luận cũ của GT5 còn đứng:** lúc ký, thước cũ chạy trên mã trước GT6, cả hai lỗi thử cấy được và bị bắt. Trên đúng mã ấy, bước cấy mới tạo ra cùng
   bản làm hỏng (AC-1). Hàng này không đổi tiêu chí hay ngưỡng nào.
 - **Vế «tắt công tắc thì như cũ»:** thước GT5 lấy mã ở `origin/main` làm đường chuẩn. Lúc ký, đó là mã chưa có GT5; nay main đã có, nên trên main phép so ấy là một mã với
