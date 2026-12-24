@@ -28,7 +28,7 @@ function dungNha(chu = GOC, quyen = 0o600) {
   return { n, tep, doc: () => readFileSync(tep, "utf8"), quyen: () => (statSync(tep).mode & 0o777).toString(8), saoLuu: () => readdirSync(path.dirname(tep)).filter((f) => f.includes(".truoc-")), la: () => readdirSync(path.dirname(tep)).filter((f) => f.includes(".tam-")) };
 }
 const goi = (h, args, lenh = LENH) => {
-  const r = spawnSync(process.execPath, [lenh, ...args], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: h.n, DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong_co" } });
+  const r = spawnSync(process.execPath, [lenh, ...args], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: h.n, DATABASE_URL: "postgres://127.0.0.1:1/khong_co" } });
   for (const [, v] of KHOA) assert.ok(!`${r.stdout}${r.stderr}`.includes(v), `lệnh ${args[0]} in giá trị khoá`);
   return r;
 };
