@@ -1,0 +1,10 @@
+không nhường, không bước 15 phút, đồng bộ lệch 0 s: p50 6.5 · p90 8.5 · p95 8.7 · lâu nhất 9.0 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 0
+không nhường, không bước 15 phút, đồng bộ lệch 150 s: p50 6.2 · p90 8.2 · p95 8.6 · lâu nhất 9.0 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 0
+máy thu, tăng dần 130 s, đồng bộ lệch 0 s: p50 7.8 · p90 12.6 · p95 13.3 · lâu nhất 22.6 phút · lượt chạy 193, bỏ vì lượt trước chưa xong 95, nhường đồng bộ 3
+máy thu, tăng dần 130 s, đồng bộ lệch 150 s: p50 6.9 · p90 8.9 · p95 9.6 · lâu nhất 21.3 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 98
+máy thu, tăng dần 60 s, đồng bộ lệch 0 s: p50 7.3 · p90 12.1 · p95 12.8 · lâu nhất 21.5 phút · lượt chạy 193, bỏ vì lượt trước chưa xong 95, nhường đồng bộ 3
+máy thu, tăng dần 60 s, đồng bộ lệch 150 s: p50 6.2 · p90 8.2 · p95 8.5 · lâu nhất 21.3 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 98
+máy thu, bước 15 phút tách khoá, đồng bộ lệch 0 s: p50 6.5 · p90 8.5 · p95 8.8 · lâu nhất 22.6 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 3
+máy thu, bước 15 phút tách khoá, đồng bộ lệch 150 s: p50 6.9 · p90 8.9 · p95 9.6 · lâu nhất 21.3 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 98
+chưa bật tăng dần, lượt thường 800 s, đồng bộ lệch 0 s: p50 26.3 · p90 32.3 · p95 33.1 · lâu nhất 33.8 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 288
+chưa bật tăng dần, lượt thường 800 s, đồng bộ lệch 150 s: p50 23.8 · p90 29.8 · p95 30.6 · lâu nhất 31.3 phút · lượt chạy 288, bỏ vì lượt trước chưa xong 0, nhường đồng bộ 288

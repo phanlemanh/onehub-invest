@@ -52,9 +52,18 @@ Mô phỏng trên đúng 559 tin ấy, theo giờ bài thật, phút từ lúc v
 | Nạp nhanh 5 phút cả ngày đêm, cloud vẫn theo HT85 hẹn 15 phút | 14 | 20 | 36 | 4 |
 | Nạp nhanh và đẩy riêng 15 phút, cả ngày đêm | 11 | 16 | 24 | 1 |
 | Nạp nhanh và đẩy riêng 5 phút, chỉ 7–22 giờ | 5 | 57 | 136 | đạt p50, trượt p90 |
-| **Nạp nhanh và đẩy riêng 5 phút, cả ngày đêm** | **5–6** | **7–8** | **21–23** | **đạt** |
+| **Nạp nhanh và đẩy riêng 5 phút, cả ngày đêm, chưa tính nhường** | **5–6** | **7–8** | **21–23** | **đạt** |
 
-Dòng cuối: cận dưới là nạp 60 giây, đẩy 30 giây; cận trên là nạp 120, đẩy 60. Mô phỏng chưa tính lúc nhường lượt đồng bộ thường (khoảng 1–2 phút mỗi 15 phút khi tăng dần, khoảng 13 phút lúc 03:00).
+Dòng cuối: cận dưới là nạp 60 giây, đẩy 30 giây; cận trên là nạp 120, đẩy 60. Cộng thêm các lúc phải nhường, với thời lượng ước của máy thu (nạp tới sẵn sàng 150 giây, đẩy 60, đồng bộ
+thường 130, chép trọn 800 lúc 03:00; bài rải đều trong ngày, `discovery/mo-phong-nhuong-2512.txt`):
+
+| Cách xếp | p50 | p90 | Lâu nhất |
+|---|---:|---:|---:|
+| Bước ảnh, giá mồi, hạng giá không giữ khoá của lượt nhanh | 6,5–6,9 | 8,5–8,9 | 23 |
+| Ba bước ấy chạy trong cùng lượt (khoảng 125 giây) | 6,9–7,8 | 8,9–12,6 | 23 |
+| Đồng bộ tăng dần chưa bật | 24–26 | 30–32 | 34 |
+
+Vì vậy số báo người ký là **p50 khoảng 7, p90 khoảng 9 tới 13**, p95 trên 20 vì 34 trên 559 tin phải chờ bổ sung trường. Hàng thứ ba cho thấy HT85 phải bật trước.
 
 HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút cũng chưa tới đích, nên hàng này không xin nhịp ấy.
 
@@ -74,22 +83,26 @@ HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút
    so từng bài với cách cũ trên toàn bộ bài thật.
 2. **Chỉ ghi cái đổi.** Lượt nhanh so tin, phát biểu và lịch sử giá vừa tính với bản đang có, chỉ ghi phần khác, chỉ phân xử lại tin bị chạm. Danh sách tin sống vẫn là danh sách đủ nên bước đối soát tin nghỉ
    không đổi nghĩa. Lượt đêm 00:00 vẫn ghi toàn bộ, làm lưới.
-3. **Đẩy riêng.** Sau bước dựng tin, tính băm của các tin S03 vừa đổi cùng dải diện tích và nơi gắn danh bạ của chúng, so sổ băm của HT85, gửi phần khác bằng chính câu hoán đổi tăng dần của HT85 với ba bảng ấy; tin nghỉ thì
+3. **Đẩy riêng.** Sau bước dựng tin, tính băm của mọi tin S03 đang sống (khoảng 17.700) cùng dải diện tích và nơi gắn danh bạ của chúng, so sổ băm của HT85, gửi phần khác bằng chính câu hoán đổi tăng dần của HT85 với ba bảng ấy; tin nghỉ thì
    rút cùng dòng con. Dùng lại nguyên bộ che, bộ soát tên nguồn, danh sách cột, bộ lọc tin đọc từ ảnh, chặn xoá quá nửa và soát sau khi ghi. Ghi sổ băm và mã lượt như lượt thường.
-4. **Khoá.** Một khoá ở máy thu chung cho lượt thường và đẩy riêng. Lượt thường đang chạy thì đẩy riêng bỏ qua, lượt nhanh kế so sổ băm nên tự gửi phần còn thiếu. Đẩy riêng đang chạy thì lượt thường chờ.
+   Khoá ngoại trên cloud của ba bảng: chỉ bảng tin trỏ tới bảng khu vực. Tin trỏ khu vực chưa có, hay nơi gắn trỏ toà chưa có, thì riêng phần ấy chờ lượt thường. Lượt phải rút quá 100 tin thì
+   không gửi: 180 lượt nạp gần nhất rút tổng cộng 21 tin, lượt nhiều nhất 5.
+4. **Khoá.** Một khoá ở máy thu chung cho lượt thường và đẩy riêng. Lượt thường đang chạy thì đẩy riêng bỏ qua, lượt nhanh kế so lại mọi tin S03 với sổ băm nên tự gửi và tự rút phần còn thiếu, không cần danh sách chờ. Đẩy riêng đang chạy thì lượt thường chờ.
    Lượt thường đọc dữ liệu trước khi đẩy riêng xong sẽ bị cloud từ chối theo giờ đọc, nên khoá phải bọc từ lúc đọc tới lúc ghi.
-5. **Lịch.** Nạp nhanh 5 phút một lần, cả ngày đêm. Ảnh, giá mồi và hạng giá giữ nhịp 15 phút, chạy sau bước đẩy. Lượt 00:00 trả khoá nạp trước bước model đọc bài. Phần này sửa tệp của làn ZCode, giao qua đầu mối liên làn;
+5. **Lịch.** Nạp nhanh 5 phút một lần, cả ngày đêm. Ảnh, giá mồi và hạng giá giữ nhịp 15 phút, chạy sau bước đẩy và không giữ khoá của lượt nhanh. Lượt 00:00 trả khoá nạp trước bước model đọc bài; hai bước sau đó (đọc gộp, làm giàu) hôm nay không dựng lại tin, và ca kiểm giữ điều ấy. Phần này sửa tệp của làn ZCode, giao qua đầu mối liên làn;
    đổi lịch cần lời của Mạnh.
 6. **Công tắc.** Mặc định tắt; bật đòi tăng dần đang bật. Tắt bằng một lệnh.
 7. **Thước.** Lượt đẩy riêng ghi nhật ký như lượt thường, kèm danh sách mã tin chỉ ở máy thu; TT1 lấy đường nào đưa tin lên trước.
 
-Mục tiêu thời gian trên M5: nạp khoảng 8, tính khoảng 45, ghi khoảng 15, gắn toà và dải khoảng 50, tổng khoảng 120 giây. Đây là ước; AC-3 đo.
+Mục tiêu thời gian trên M5: nạp khoảng 8, tính khoảng 45, ghi khoảng 15, gắn toà và dải khoảng 50, tổng khoảng 118 giây, sát trần 120. Đây là ước; AC-3 đo. Trượt thì việc kế là chỉ gắn lại toà và căn cho tin vừa đổi, không nới trần.
 
 ## 6. Tải và tiền trên cloud
 
 - Hôm nay mỗi lượt gửi khoảng 2,28 triệu dòng, khoảng 45 lượt một ngày. Sau HT85, hai lượt liền nhau gửi khoảng 13 nghìn dòng, phần lớn là hạng giá.
-- Đẩy riêng: tối đa 288 lượt một ngày, lượt không có gì đổi thì không gọi. Ước 2 tới 4 nghìn dòng tin một ngày (tính từ 19–35 tin đổi trên 100 bài và khoảng 11.900 bài một ngày).
-- Phần nặng nhất là lần soát sau khi ghi: 8,7 giây đọc trên cloud ở lượt gần nhất. 288 lượt là khoảng 42 phút đọc một ngày, hôm nay khoảng 7. Giữ nguyên phép soát, không nới; lượt bật đầu phải đo đĩa cloud.
+- Đẩy riêng: tối đa 288 lượt một ngày, lượt không có gì đổi thì không gọi. Ước 2 tới 4 nghìn tin một ngày (tính từ 19–35 tin đổi trên 100 bài và khoảng 11.900 bài một ngày), kèm tối đa hai dòng con mỗi
+  tin: 6 tới 12 nghìn dòng. Mỗi lượt cũng rút tin nghỉ và dòng con: khoảng 7 tin một ngày.
+- Phần nặng nhất là lần soát sau khi ghi: 8,7 giây đọc trên cloud ở lượt gần nhất. Cả hai đường: tối đa 288 lượt đẩy riêng và 96 lượt thường, khoảng 56 phút đọc một ngày; hôm nay khoảng 7. Giữ nguyên phép soát, không
+  nới; lượt bật đầu phải đo đĩa cloud.
 - Tiền: bảng giá của nhà cung cấp tính theo cỡ máy, dung lượng và dữ liệu tải xuống; không thấy khoản nào tính theo số lượt ghi. Không đề nghị nâng cỡ máy. Cỡ Micro đang dùng có tốc độ đĩa nền 11 MB/giây, từng cạn
   phần dự trữ ngày 05/12; nếu lượt bật đầu cho thấy cạn thì dừng và hỏi lại, vì nâng cỡ là tiền.
 

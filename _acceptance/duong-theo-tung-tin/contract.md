@@ -29,22 +29,24 @@ cần lời riêng của Mạnh kèm số đo.
 ## Criteria
 
 - AC-1 (cross-layer): Given bản chép DB máy thu lùi về một mốc, When thả lại bài thật theo từng khoảng 5 phút, 15 phút và 2 giờ rồi chạy lượt nhanh sau mỗi khoảng, Then mọi tin S03, phát biểu trường, nơi gắn toà và căn, dải diện
-  tích, lịch sử giá bằng đúng kết quả của lượt nạp hôm nay trên cùng dữ liệu, chỉ trừ cột nhật ký xuất xứ và giờ ghi; kể cả khi bài mới nhập vào tin đã có, nối hai tin làm một, đổi giá hay làm tin nghỉ, ở cả hai trạng thái của công tắc gom
+  tích, lịch sử giá bằng đúng kết quả của mã trước vòng này trên cùng dữ liệu, chỉ trừ cột nhật ký xuất xứ và giờ ghi; kể cả khi bài mới nhập vào tin đã có, nối hai tin làm một, đổi giá hay làm tin nghỉ, ở cả hai trạng thái của công tắc gom
   tin hai tầng; tin không đổi thì không bị ghi lại.
 - AC-2: Given mọi bài S03 thật trên bản chép, When dò phường và xã cũ bằng cách nhanh, Then từng bài cho đúng kết quả của cách cũ, 0 bài lệch; đổi thẻ địa chỉ nhóm, danh bạ khu vực, công tắc hay bản luật đọc thì lượt kế áp cho mọi bài bị chạm, như hôm nay.
-- AC-3 (cross-layer): Given bản chép DB máy thu trên M5 với hơn 550.000 bài, When chạy lượt nhanh có khoảng 200 bài mới, Then từ lúc bắt đầu nạp tới lúc tin sẵn sàng lên cloud không quá 120 giây (hôm nay khoảng 270); in từng bước và tải máy cạnh số đo; máy thu đo
-  lại ở lượt áp đầu.
-- AC-4 (cross-layer): Given một lượt nhanh vừa đổi một số tin, When đẩy lên một DB đóng vai cloud, Then đúng các tin ấy, dải diện tích và nơi gắn danh bạ của chúng tới nơi trong một giao dịch, từng dòng bằng dòng mà lượt đồng bộ thường sẽ gửi; tin mới qua điều kiện hiện của cổng và có trong
-  danh sách của API; tin đã nghỉ hay bị nhập rời đi cùng lượt; không dòng nào khác đổi; không có gì đổi thì không gọi cloud.
+- AC-3 (cross-layer): Given bản chép DB máy thu trên M5 với hơn 550.000 bài, When chạy lượt nhanh có khoảng 200 bài mới, Then từ lúc bắt đầu nạp tới lúc tin sẵn sàng lên cloud không quá 120 giây (hôm nay khoảng 270), cả lượt gồm đẩy và soát sau ghi không quá 180
+  giây với DB đóng vai cloud; in từng bước và tải máy cạnh số đo. Trên máy thu, đo ở lượt áp đầu, trần 240 giây cho cả lượt; vượt thì không bật.
+- AC-4 (cross-layer): Given một lượt nhanh vừa đổi một số tin, When đẩy lên một DB đóng vai cloud, Then đúng các tin ấy, dải diện tích và nơi gắn danh bạ của chúng tới nơi trong một giao dịch, từng dòng bằng dòng mà lượt đồng bộ thường sẽ gửi; tin mới qua điều kiện
+  hiện của cổng và có trong danh sách của API; tin đã nghỉ hay bị nhập rời đi cùng lượt; không dòng nào khác đổi; không có gì đổi thì không gọi cloud. Tin trỏ tới khu vực, hay nơi gắn trỏ tới toà, mà cloud chưa có thì riêng phần ấy hoãn tới lượt đồng bộ thường và
+  được in ra, các tin khác vẫn lên.
 - AC-5 (cross-layer): Given tin mang tên nguồn thật, tin chỉ đọc từ ảnh, cột cấm (ngày sinh, giới tính, mã tài khoản), hay một lượt làm mất quá nửa số tin, When đẩy riêng, Then mọi lớp soát của lượt đồng bộ thường chạy đủ và cho cùng phán quyết: che, bỏ hay dừng
-  trước khi gửi; cấy từng thứ thì phép soát đỏ. Không lớp nào được nới cho đường này.
-- AC-6 (cross-layer): Given lượt đồng bộ thường và lượt đẩy riêng cùng muốn chạy, When chúng gặp nhau ở bất kỳ thời điểm nào, Then không bao giờ ghi chồng; lượt đẩy riêng nhường và lượt nhanh kế tự gửi phần còn thiếu; đẩy hỏng hay đứt giữa chừng không làm lượt thường
-  hỏng theo; sau khi cả hai xong, cloud bằng máy thu và sổ băm đúng, nên lượt thường kế không gửi lại các tin ấy.
-- AC-7: Given lượt đêm 00:00 đang chạy bước model đọc bài khoảng hai giờ, hay một lượt nhanh khác chưa xong, When tới giờ lượt nhanh, Then bước model đọc không chặn lượt nhanh; hai lượt nhanh không chồng nhau; lượt bị bỏ thì in một dòng và bài của nó vào lượt kế, không bài nào mất hay nạp hai lần.
-- AC-8 (cross-layer): Given công tắc của đường này, When chưa bật, Then lịch chạy và mọi thứ gửi cloud như hôm nay; bật bị từ chối khi đồng bộ tăng dần chưa bật; tắt bằng một lệnh thì lượt kế về cách cũ và cloud vẫn đúng; lượt đêm 00:00 vẫn ghi lại toàn bộ như hôm nay,
-  tin nào khác với kết quả lượt nhanh thì sửa theo lượt đêm, in số tin khác và mở cảnh báo khi khác 0.
-- AC-9: Given một ngày có tin lên cloud bằng cả hai đường, When chạy thước `thuoc-dang-den-invest`, Then giờ hiện của mỗi tin lấy theo đường nào đưa tin lên trước, chỉ tính lượt đã xong; điểm đầu bằng đúng điểm đầu của BT22 từng tin; phán theo thước ở Hỏi-3; thời gian làm giàu in riêng,
-  không cộng vào; thước của S06 không đổi.
+  trước khi gửi; cấy từng thứ thì phép soát đỏ. Ngoài ra một lượt đẩy riêng phải rút quá 100 tin thì không gửi gì, in số và để lượt đồng bộ thường quyết. Không lớp nào được nới cho đường này.
+- AC-6 (cross-layer): Given lượt đồng bộ thường và lượt đẩy riêng cùng muốn chạy, When chúng gặp nhau ở bất kỳ thời điểm nào, Then không bao giờ ghi chồng; lượt đẩy riêng nhường, và lượt nhanh kế gửi đủ phần còn thiếu, cả tin mới lẫn tin phải rút, dù lượt kế không có bài
+  mới; đẩy hỏng hay đứt giữa chừng không làm lượt thường hỏng theo; sau khi cả hai xong, cloud bằng máy thu và sổ băm đúng, nên lượt thường kế không gửi lại các tin ấy.
+- AC-7 (cross-layer): Given lượt đêm 00:00 đang chạy bước model đọc bài khoảng hai giờ, một lượt nhanh khác chưa xong, hay các bước nhịp 15 phút (ảnh, giá mồi, hạng giá) đang chạy, When tới giờ lượt nhanh, Then bước model và các bước 15 phút không chặn lượt nhanh; hai
+  lượt nhanh không chồng nhau; lượt bị bỏ thì in một dòng và bài của nó vào lượt kế; không bài nào mất hay nạp hai lần; không bước nào của lượt đêm sau bước model làm nghỉ hay ghi lùi tin của lượt nhanh.
+- AC-8 (cross-layer): Given công tắc của đường này, When chưa bật, Then lịch chạy và mọi thứ gửi cloud như hôm nay; bật bị từ chối khi đồng bộ tăng dần chưa bật; tắt bằng một lệnh thì lượt kế về cách cũ và cloud vẫn đúng; mỗi đêm, sau khi đã nhận hết bài mới, một lượt ghi
+  lại toàn bộ trên đúng các bài ấy, tin nào khác với kết quả lượt nhanh thì sửa theo lượt toàn bộ, in số tin khác và mở cảnh báo khi khác 0; có bài mới mà không lệch thì in 0.
+- AC-9 (cross-layer): Given một ngày có tin lên cloud bằng cả hai đường, When chạy thước `thuoc-dang-den-invest`, Then giờ hiện của mỗi tin lấy theo đường nào đưa tin lên trước, theo nhật ký do chính bộ đẩy ghi, chỉ tính lượt đã xong; điểm đầu bằng đúng điểm đầu của BT22 từng
+  tin; phán theo thước ở Hỏi-3; số tin đủ điều kiện mà quá 30 phút chưa hiện in cạnh p50, p90; thời gian làm giàu in riêng, không cộng vào; thước của S06 không đổi.
 - AC-10: Given vòng xong, When đọc `ap.md`, Then có lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; nói rõ hai bước cần lời riêng của Mạnh (đổi lịch nạp, bật đẩy riêng lên cloud), số phải đo ở lượt bật đầu và mức dừng của từng số; ba lượt nhanh hỏng liền, hay lượt nhanh dài quá 240 giây suốt một giờ, thì có cảnh báo.
 
 ## Lời đã ký đổi theo hàng này
@@ -62,7 +64,8 @@ cần lời riêng của Mạnh kèm số đo.
 - Trục lúc bài vào máy: 7–22 giờ | 22–24 giờ | trong lượt đêm 00:00 | sau lượt đêm tới 7 giờ [thước CE: số bài theo giờ của cả tuần, bảng phủ ca §2]
 - Trục thứ đổi ngoài bài mới: thẻ nhóm | danh bạ khu vực | công tắc gom tin | bản luật đọc | nhãn đọc gộp mới [thước CE: mọi đầu vào của bước dựng tin, bảng phủ ca §4]
 - Trục lượt gặp nhau: một mình | gặp đồng bộ tăng dần | gặp chép trọn 03:00 | gặp lượt đêm | hai lượt nhanh | đẩy đứt giữa chừng [thước CE: mọi bên giữ khoá nạp và khoá cloud, bảng phủ ca §5]
-- Trục nội dung cấm: tên nguồn | tin chỉ đọc từ ảnh | cột cấm | mất quá nửa số tin [thước CE: các lớp soát của lượt đồng bộ, bảng phủ ca §6]
+- Trục dòng cha trên cloud: có đủ | khu vực chưa có | toà chưa có [thước CE: khoá ngoại của ba bảng trên cloud, bảng phủ ca §5]
+- Trục nội dung cấm: tên nguồn | tin chỉ đọc từ ảnh | cột cấm | mất quá nửa số tin | rút quá 100 tin [thước CE: các lớp soát của lượt đồng bộ, bảng phủ ca §6]
 
 ## Đường đo
 

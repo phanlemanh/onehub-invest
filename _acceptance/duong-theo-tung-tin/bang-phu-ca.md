@@ -30,7 +30,8 @@ Số đếm từ bản chép DB máy thu chụp 03:15:57 ngày 25/12 và nhật 
 | Đổi tin khác của cùng người đăng (đổi số người bán, dải, nơi gắn) | 14 | 10 | AC-1 |
 | Tin của người khác chỉ đổi cột nhật ký xuất xứ | 111 | 2 | AC-1: không ghi lại, không gửi |
 | Tin của người khác đổi cột lên cloud | 0 | 0 | AC-1 đỏ nếu lượt nhanh bỏ sót |
-| Đổi giá, nối hai tin, tin nghỉ | không tách riêng ở hai lần thả | không tách riêng | AC-1 cấy riêng từng ca trên DB dựng từ migration |
+| Tin nghỉ | không tách riêng; nhật ký: 21 tin trong 180 lượt nạp | như trên | AC-1, AC-4, AC-6 |
+| Đổi giá, nối hai tin | không tách riêng ở hai lần thả | không tách riêng | AC-1 cấy riêng từng ca trên DB dựng từ migration |
 | Bài không đổi tin nào (không giá, lặp) | phần còn lại | phần còn lại | AC-4: không gọi cloud |
 
 ## 4. Thứ đổi ngoài bài mới
@@ -52,6 +53,10 @@ Số đếm từ bản chép DB máy thu chụp 03:15:57 ngày 25/12 và nhật 
 | Đẩy riêng đang chạy thì tới giờ đồng bộ thường | chưa có | lượt thường chờ rồi chạy | AC-6 |
 | Đẩy đứt sau khi cloud đã nhận | chưa có đường này nên chưa có số | so mã lượt như HT85 | AC-6 |
 | Lượt đêm giữ khoá nạp | 02:04–02:13 mới nhả, ba đêm gần nhất | nhả trước bước model | AC-7 |
+| Khu vực của tin chưa có trên cloud | khoá ngoại duy nhất của ba bảng | hoãn tin ấy, tin khác vẫn lên | AC-4 |
+| Nơi gắn trỏ toà chưa có trên cloud | không khoá ngoại, sẽ trỏ vào chỗ trống | hoãn phần nơi gắn | AC-4 |
+| Bước ảnh, giá mồi, hạng giá đang chạy | 74, 26, 25 giây mỗi lượt | không chặn lượt nhanh | AC-7 |
+| Bước đọc gộp, làm giàu của lượt đêm | 7.050–7.560 và 4–6 giây | không chặn, không dựng lại tin | AC-7 |
 | Hai lượt nhanh chồng nhau | 37 lượt bỏ trong nhật ký đang giữ | bỏ, in một dòng, bài vào lượt kế | AC-7 |
 | Máy ngủ, DB tắt giữa lượt | không đếm được từ nhật ký | con trỏ nạp đứng yên, lượt kế nạp lại | AC-7 |
 
@@ -63,4 +68,5 @@ Số đếm từ bản chép DB máy thu chụp 03:15:57 ngày 25/12 và nhật 
 | Tin chỉ đọc từ ảnh | mệnh đề lọc, 408 tin mới một tuần | AC-5 |
 | Ngày sinh, giới tính, mã tài khoản | danh sách cột và mẫu cột cấm | AC-5 |
 | Mất quá nửa số tin | chặn xoá của HT85 | AC-5 |
+| Mất nhiều tin mà chưa quá nửa | 21 tin rút trong 180 lượt nạp gần nhất, nhiều nhất 5 | rút quá 100 tin thì đẩy riêng không gửi, AC-5 |
 | Tên nguồn mới thêm vào từ điển giữa hai lượt | HT10: chép trọn | AC-5, AC-6: đẩy riêng nhường lượt trọn |
