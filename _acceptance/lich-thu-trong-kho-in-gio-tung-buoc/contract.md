@@ -4,7 +4,7 @@ feature: Năm lịch thu có tệp bọc ở trong kho in giờ từng bước b
 slug: lich-thu-trong-kho-in-gio-tung-buoc
 owner: phanlemanh@gmail.com
 risk_tier: T2
-surfaces: [cli]
+surfaces: [cli, ui]
 status: implemented
 veto_state: mo
 veto_opened_at: 2026-12-24T05:09:11Z
@@ -49,7 +49,7 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
   `scripts/lib/job-step.sh`, bộ nạp sổ, tệp lịch launchd hay migration nào; tên bước chỉ gọi nguồn bằng mã S0x hoặc theo việc.
 - AC-6: Given danh mục nhãn của trang Thu thập trên Ops, When so với danh mục của sổ và dựng vùng «Lượt chạy 7 ngày», Then năm lịch mới là tác vụ
   có tên tiếng Việt cho từng bước; mười ba lịch còn lại mỗi lịch một hàng «Chưa đo»; chú thích ghi «Chưa đo tác vụ nào của S09, S10. Mới đo một
-  phần: S03, S06.»; lệch một lịch, một bước hay một thứ tự thì đỏ và nêu mục.
+  phần: S03, S06.»; trên trang đang chạy, lượt hỏng của S02 nêu đúng bước bằng tên tiếng Việt; lệch một lịch, một bước hay một thứ tự thì đỏ và nêu mục.
 
 ## Coverage
 
@@ -84,8 +84,7 @@ Ai đọc dòng mới phía sau: bộ nạp sổ (AC-3, AC-4); bảng canh job �
 - Lượt chết trước khi xong bước đầu tiên, và nhịp thu đuôi S06 bị giết cứng: không để lại dòng ghim nào nên sổ không thấy. Đây là giới hạn đã
   khai của sổ (BT6). Lượt thu S01 hằng tuần chỉ có một bước, nên bị giết giữa chừng là không có lượt trong sổ; bảng canh job báo mã thoát.
 - Tính giờ bên trong lượt thu S01 hằng tuần: cả lượt là một bước.
-- Chụp màn trang Thu thập: vòng này chỉ thêm nhãn vào danh mục, không sửa thành phần giao diện nào; bảng vẫn 25 hàng cỡ như BT6b đã chụp.
-  AC-6 đo trên HTML do đúng thành phần của trang dựng ra.
+- Đổi bố cục hay thành phần của trang Thu thập: vòng này chỉ thêm tên vào danh mục có sẵn, bảng vẫn 25 hàng.
 
 ## Đường đo
 
@@ -95,6 +94,7 @@ và thu S01 19:30 Chủ nhật.
 
 ## Notes
 
+- AC-6 thêm tối 24/12, sau khi cửa phản đối mở lúc 05:09Z: BT6b xem lượt chạy trên Ops vào `main` trước, và danh mục của trang phải khớp sổ.
 - Áp: gộp PR rồi kéo checkout chính. Không migration, không khởi động lại, không cài lại lịch. Lùi: hoàn lại commit gộp.
 - Sổ có 12 mục cho 11 lịch: lịch nạp S03 đêm có thêm mục con cho bước đọc gộp.
 - Đo trước khi gộp, trên máy thu, chỉ đọc, bằng mã của nhánh (24/12): `--phu` ra «sổ phủ 11 trên 24 lịch», không có dòng «lịch vắng», mã 0.
