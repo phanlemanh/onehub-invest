@@ -9,6 +9,18 @@ vẫn nhận `Unimproved Land`.
 **Điều kiện trước:** PR đã gộp bằng merge commit (squash làm mất commit đặt phiên bản mà nhật ký API trỏ tới), checkout chính vừa kéo `main`, và giữ khoá `s4`.
 Mọi lệnh chạy ở `~/dev/onehub-invest`.
 
+## Thứ tự áp: 184 trước 183
+
+Giám sát chốt 25/12: PB44 gộp trước HT87 trần chung tiền model, nên 184 vào `main` và áp lên DB máy thu **trước** 183. Đã kiểm 25/12, không vướng:
+
+- Mọi chỗ chạy migration (`scripts/ci-db-init.mjs`, `scripts/setup.sh`, `scripts/check-ruler-views.sh`, `scripts/check-supabase-lock.sh`) duyệt các tệp đang
+  có theo tên. Không bảng nào ghi số đã áp, không test nào đòi số liền nhau. `main` đã thiếu 31 số từ trước.
+- E5 và E10 của vòng chấm 1 dựng DB từ mọi migration của nhánh này, tức là có 184 mà không có 183, và đều xanh.
+- 183 (đọc ở nhánh `feat/tran-chung-tien-model`) chỉ chạm `ai_spend`, `ai_model_prices` và đọc `ai_calls`. 184 chỉ chạm một dòng của `ref_lookup`.
+  Trên DB máy thu, bốn bảng ấy không có trigger, khoá ngoại, view hay hàm nào nối nhau. Hai tệp lùi cũng độc lập.
+
+Áp 184 không cần chờ, cũng không thay cho việc áp 183. DB dựng mới sau này chạy 183 rồi 184, kết quả như nhau.
+
 ## 1. Lệnh áp
 
 ```bash
