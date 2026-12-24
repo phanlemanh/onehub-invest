@@ -35,10 +35,10 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
   nhất chỉ chạm công tắc của GT5; và Given chỗ neo mất hay khớp hai chỗ, Then lệnh thoát 2, nêu tên chỗ neo, không ghi tệp.
 - AC-2: Given bản chép DB máy thu (giờ dựng và mốc dữ liệu in trong đầu ra), mã main và mã nhánh GT17, When chạy trọn bảy thước của GT5 (`cong-tac`, `ham-gom`,
   `phan-khu`, `duong-noi`, `thuoc`, `dang-bai`, `chay-thu`) trên từng bản mã, Then cả bảy in «XANH» và thoát 0 ở cả hai bản mã, trong đó `cong-tac` báo cả hai lỗi thử
-  bị bắt kèm `offer_id`, và `phan-khu` đo được ít nhất 80% số tin đóng băng.
+  bị bắt kèm `offer_id`, và `phan-khu` đo được ít nhất 80% số tin đóng băng. Lượt chạy đặt locale `en_US.UTF-8`, nơi `duong-noi` từng gãy.
 - AC-3: Given đường chuẩn và mã đang đo, When `cong-tac.sh` so «công tắc tắt thì như đường chuẩn», Then nó in sha của cả hai và tự nói vế ấy có giá trị chứng hay
   không: trùng hết mã thì in «KHÔNG CÓ GIÁ TRỊ CHỨNG», khác thì nêu tên tệp khác.
-- AC-4: Given toàn bộ thay đổi của hàng, When so với điểm rẽ khỏi main, Then chỉ có năm tệp thước của GT5 đổi; mã sản phẩm, hợp đồng, tiêu chí, ngưỡng và báo cáo đã
+- AC-4: Given toàn bộ thay đổi của hàng, When so với điểm rẽ khỏi main, Then chỉ có tám tệp thước của GT5 đổi, trong đó `duong-noi`, `phan-khu` và `thuoc` chỉ thêm ngoặc nhọn quanh tên biến; mã sản phẩm, hợp đồng, tiêu chí, ngưỡng và báo cáo đã
   ký của GT5 không đổi dòng nào.
 
 ## Coverage
@@ -59,7 +59,16 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 
 - **Vì sao kết luận cũ của GT5 còn đứng:** lúc ký, thước cũ chạy trên mã trước GT6, cả hai lỗi thử cấy được và bị bắt. Trên đúng mã ấy, bước cấy mới tạo ra cùng
   bản làm hỏng (AC-1). Hàng này không đổi tiêu chí hay ngưỡng nào.
-@@DO@@
+- **Vế «tắt công tắc thì như cũ»:** thước GT5 lấy mã ở `origin/main` làm đường chuẩn. Lúc ký, đó là mã chưa có GT5; nay main đã có, nên trên main phép so ấy là một mã với
+  chính nó. Hai lỗi thử chỉ chứng thước còn nhạy, không chứng vế này. Vì vậy hàng này chạy `cong-tac` với đường chuẩn là main ngay trước khi gộp GT5
+  (`89f0329246ab27ab812dc93074770194aad45461`). Phép đo ấy chỉ dùng ở hàng này: về sau, các PR khác gộp vào sẽ hiện thành lệch.
+- **Chạy thử 24/12 trước khi trình thẻ**, trên M5, bản chép DB dựng 2026-12-23T07:00:32Z, bài S03 mới nhất 2026-12-23T06:44:40Z, mã main `93fd5193b` và GT17 `20cc6a892`:
+  - `ham-gom`, `phan-khu`, `thuoc` xanh ở cả hai. `phan-khu` đo được 117 trên 117 tin đóng băng. `thuoc` khớp báo cáo đã ký, gộp nhầm 2/85.
+  - `cong-tac` xanh ở cả hai khi chạy bên trong `duong-noi` và `thuoc`. So với mã trước GT5, công tắc vắng: 17.377 tin, 0 lệch, ở cả hai.
+  - `duong-noi`: phần đo sản phẩm đạt ở cả hai (0 `offer_id` mất đường nối, 0 nối sai), rồi script gãy vì lỗi thứ hai dưới đây. Đã sửa, đang chạy lại.
+  - `chay-thu` trên main đang chạy, năm lát đầu 0 vi phạm; `chay-thu` trên GT17 và `dang-bai` chưa chạy.
+- **Lỗi thứ hai của thước, lộ ra khi chạy thử:** `duong-noi.sh` gãy ở dòng 39 khi máy đặt locale UTF-8, vì bash 3.2 của macOS nuốt byte đầu của dấu «»» vào tên biến. Ở locale C
+  thì chạy được, có lẽ vì vậy lượt ký 19/12 xanh. Hai thước khác có cùng kiểu viết ở câu báo lỗi. Cả ba chỉ thêm ngoặc nhọn quanh tên biến.
 - Từ GT6, lỗi thử thứ nhất của thước cũ sửa cả công tắc đổi giá. Thước mới chỉ sửa công tắc GT5.
 - Thước nào đỏ vì dữ liệu hay mã mới, không vì chỗ neo, thì dừng và báo giám sát; không chỉnh ngưỡng hay số đã ký cho khớp.
 - Hai thước `phan-khu` và `chay-thu` đặt tên DB thử cứng, nên lệnh chạy thêm một chữ vào tên ấy để hai bản mã không xoá DB của nhau. Ngoài chỗ đó là đúng lệnh của GT5.
