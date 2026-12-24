@@ -26,7 +26,7 @@ evals:
     criterion: AC-2
     executor: script
     cmd: node --test _acceptance/giau-ten-tho-khi-chay-dev/rang/luat-do.test.mjs
-    paths: [_acceptance/giau-ten-tho-khi-chay-dev/rang/**, app/tests/giau-ten-tho-dev.trang.json]
+    paths: [_acceptance/giau-ten-tho-khi-chay-dev/rang/**, app/tests/giau-ten-tho-dev.trang.json, _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh]
     expected: "exit 0; luật kết luận của lệnh đo, trên các bản gom dựng sẵn: trước vòng lọt đủ và sau vòng sạch → 0; một lượt có dấu riêng mà không lọt ở mã trước vòng, không khai lý do → 3 nêu lượt; khai quá 3 lượt → 3; một lượt 0 khung WebSocket → 3; một lượt không mở được → 2; tên giả ở từng nơi trong năm nơi nhận → 1 nêu nơi. Mỗi ca đỏ phải đúng mã thoát và đúng tên lượt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -50,21 +50,21 @@ evals:
   - id: E5
     criterion: AC-3
     executor: test
-    cmd: cd app && node --import tsx --test tests/giau-ten-tho-dev.test.tsx
-    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json]
+    cmd: bash _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh
+    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json, _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh]
     expected: "exit 0; không chạm DB. Ca «HT94-AC-3»: tập trang lần theo import trùng trang.json, 15 trang gồm trang chủ Ops khai tay kèm lý do. Chiều đỏ: thêm một trang gọi hàm ở cây tạm → đỏ, nêu đường trang; bớt một trang khỏi danh sách → đỏ. should-NOT-fire: trang chỉ import kiểu, hay import qua component phía trình duyệt, không bị tính."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-4
     executor: test
-    cmd: cd app && node --import tsx --test tests/giau-ten-tho-dev.test.tsx
-    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json]
+    cmd: bash _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh
+    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json, _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh]
     expected: "exit 0; cùng lệnh E5. Ca «HT94-AC-4»: nạp tệp React mà next/dist/server/route-modules/app-page/module.compiled.js trỏ tới ở bản phát triển Turbopack (nay là compiled/next-server/app-page-turbo.runtime.dev.js), sau khi chỗ chặn chạy; lời gọi theo dõi promise bị thay, lời gọi createHook khác chạy như thường. Chiều đỏ: bản sao tệp React đổi tên biến nhận dạng → đỏ với câu 'HT94: chỗ chặn không còn nhận ra React của bản Next này'. NODE_ENV=production → chỗ chặn không thay gì."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-7
     executor: test
-    cmd: cd app && node --import tsx --test tests/giau-ten-tho-dev.test.tsx
-    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json]
+    cmd: bash _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh
+    paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json, _acceptance/giau-ten-tho-khi-chay-dev/rang/test-app.sh]
     expected: "exit 0; cùng lệnh E5. Ca «HT94-AC-7»: mục do entriesFromRows trả về, qua JSON.stringify, Object.entries và bộ ghi props gỡ lỗi của React ở bản phát triển, chỉ có mã, không có tên giả; maskSourceNames cho đúng kết quả ở mọi ca của pipeline/scripts/mask-source-names.cases.json khi nhận chính các mục ấy. Chiều đỏ: mục dựng theo cách cũ phải lộ tên ở cả ba đường. Cùng lệnh, ca «HT94-AC-6»: ô bằng chứng của trang một người nhận chữ đã che, vai Người xem thấy «Ẩn», vai xem được có nút gọi, HTML bằng bản trước vòng; bản trước vòng phải lộ chữ thô ở props."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
