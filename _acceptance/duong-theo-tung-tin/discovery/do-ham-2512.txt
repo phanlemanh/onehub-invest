@@ -1,0 +1,61 @@
+Đo 04:34 tới 04:41 ngày 25/12 trên M5, cùng bản chép, giao dịch lùi lại
+dựng tin 260.2 s · tải máy 6.2 6.4 5.8 trên 18 nhân
+gộp cả hàm con:
+  260.2 s · (root) :0
+  157.1 s · processTicksAndRejections task_queues:72
+  157.1 s · runMicrotasks :0
+  149.9 s · runTransformZalo transform-zalo.mjs:1071
+  127.6 s · ganPhuongS03 transform-zalo.mjs:862
+  103.9 s · matchXaCuCoTienTo dvhc.mjs:184
+  94.8 s · (idle) :0
+  22.0 s · matchPhuongThiTruong transform-zalo.mjs:829
+  11.9 s · (không tên) transform-zalo.mjs:1117
+  11.9 s · docBaiS03 transform-zalo.mjs:1048
+  11.6 s · parsePost transform-zalo.mjs:459
+  7.3 s · (không tên) transform-zalo.mjs:839
+  6.6 s · thoat dvhc.mjs:175
+  6.5 s · maTrongBai transform-zalo.mjs:326
+  4.9 s · (garbage collector) :0
+  4.5 s · docToaTruc transform-zalo.mjs:439
+  3.7 s · docDacDiemChu dac-diem-chu.mjs:140
+  3.6 s · docTang transform-zalo.mjs:417
+  3.4 s · nhanBaiS03 transform-zalo.mjs:401
+  2.8 s · query client.js:668
+  2.8 s · submit query.js:152
+  2.8 s · _pulseQueryQueue client.js:616
+  2.7 s · prepare query.js:213
+  2.6 s · bind serializer.js:87
+  2.6 s · bind connection.js:188
+  2.6 s · writeValues serializer.js:62
+  2.5 s · onStreamRead stream_base_commons:166
+  2.5 s · readableAddChunkPushByteMode readable:470
+  2.5 s · Readable.push readable:394
+  2.5 s · addChunk readable:557
+  2.5 s · (không tên) index.js:12
+  2.5 s · emit node:events:489
+  2.4 s · writeAssertions assert.mjs:48
+  2.4 s · parse parser.js:26
+  2.1 s · baiAnhThanhBaiDoc bai-anh-thanh-tin.mjs:205
+  2.0 s · xetBaiAnh bai-anh-thanh-tin.mjs:125
+  1.8 s · prepareValueWrapper utils.js:217
+  1.8 s · prepareValue utils.js:51
+  1.6 s · arrayString utils.js:23
+  1.5 s · writeOffers write-offers.mjs:29
+  1.5 s · docNoiThat dac-diem-chu.mjs:119
+  1.4 s · (không tên) connection.js:138
+  1.4 s · _handleDataRow client.js:455
+  1.4 s · handleDataRow query.js:82
+  1.3 s · parseRow result.js:63
+riêng hàm:
+  94.8 s · (idle) :0
+  27.8 s · matchXaCuCoTienTo dvhc.mjs:184
+  13.0 s · matchPhuongThiTruong transform-zalo.mjs:829
+  7.3 s · (không tên) transform-zalo.mjs:839
+  5.3 s · thoat dvhc.mjs:175
+  4.9 s · (garbage collector) :0
+  3.5 s · maTrongBai transform-zalo.mjs:326
+  1.6 s · ganPhuongS03 transform-zalo.mjs:862
+  1.1 s · runTransformZalo transform-zalo.mjs:1071
+  1.0 s · escapeElement utils.js:14
+  0.9 s · (program) :0
+Fri Dec 25 04:41:17 +07 2026
