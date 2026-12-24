@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# HT87 — phép đo của hồ sơ tran-chung-tien-model, mỗi chế độ một nhóm tiêu chí (evals.yaml).
+# Chế độ chạm DB tự dựng DB của riêng lượt (db/db-thu.sh --chay) và chỉ chạy trên máy phát triển; không chế độ nào gọi nhà cung cấp thật.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+R=_acceptance/tran-chung-tien-model/rang
+lan() { # lan <đuôi tên DB> <lệnh…>: chạy trên DB của riêng lượt
+  local ten=$1; shift
+  if /usr/bin/grep -Eq '^(export )?VAI=["'\'']?may-thu' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null; then
+    echo "chay.sh: chế độ này chạm DB, không chạy trên máy thu" >&2; exit 2
+  fi
+  env -u DATABASE_URL -u AI_SPEND_DATABASE_URL bash db/db-thu.sh "oneinvest_suite_tran_$ten" --chay "$@"
+}
+case "${1:-}" in
+  ap) lan ap node --test "$R/ap.test.mjs" ;;
+  *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
+esac
