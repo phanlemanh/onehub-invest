@@ -65,7 +65,7 @@
   },
   {
    "i": 3,
-   "p": "Bản đầu không ghi giờ của bản chép DB và chưa chạy thử. Nay in giờ và đã chạy thử sáng 24/12 trên bản chép dựng 14:00 ngày 23/12: năm thước có số ở cả hai bản mã, bốn thước xanh (danh sách phân khu 117/117, gộp nhầm 2/85 như báo cáo đã ký), thước đường nối đo đạt rồi gãy vì lỗi của chính script, đã sửa và đang chạy lại. Thước chạy thử và thước dạng bài chưa có số."
+   "p": "Bản đầu không ghi giờ của bản chép DB và chưa chạy thử. Nay in giờ và đã chạy thử sáng 24/12 trên bản chép dựng 14:00 ngày 23/12: main xanh cả bảy thước; GT17 xanh sáu, thước chạy thử nhiều lượt đang chạy. Danh sách phân khu 117/117, gộp nhầm 2/85 như báo cáo đã ký."
   },
   {
    "i": 4,
@@ -73,5 +73,5 @@
   }
  ],
  "decisions": [],
- "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh."
+ "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: chạy thử cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp."
 }

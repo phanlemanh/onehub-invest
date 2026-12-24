@@ -63,10 +63,11 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
   chính nó. Hai lỗi thử chỉ chứng thước còn nhạy, không chứng vế này. Vì vậy hàng này chạy `cong-tac` với đường chuẩn là main ngay trước khi gộp GT5
   (`89f0329246ab27ab812dc93074770194aad45461`). Phép đo ấy chỉ dùng ở hàng này: về sau, các PR khác gộp vào sẽ hiện thành lệch.
 - **Chạy thử 24/12 trước khi trình thẻ**, trên M5, bản chép DB dựng 2026-12-23T07:00:32Z, bài S03 mới nhất 2026-12-23T06:44:40Z, mã main `93fd5193b` và GT17 `20cc6a892`:
-  - `ham-gom`, `phan-khu`, `thuoc` xanh ở cả hai. `phan-khu` đo được 117 trên 117 tin đóng băng. `thuoc` khớp báo cáo đã ký, gộp nhầm 2/85.
-  - `cong-tac` xanh ở cả hai khi chạy bên trong `duong-noi` và `thuoc`. So với mã trước GT5, công tắc vắng: 17.377 tin, 0 lệch, ở cả hai.
-  - `duong-noi`: phần đo sản phẩm đạt ở cả hai (0 `offer_id` mất đường nối, 0 nối sai), rồi script gãy vì lỗi thứ hai dưới đây. Đã sửa, đang chạy lại.
-  - `chay-thu` trên main đang chạy, năm lát đầu 0 vi phạm; `chay-thu` trên GT17 và `dang-bai` chưa chạy.
+  - Bảy thước xanh trên main. Trên GT17 sáu thước xanh, `chay-thu` đang chạy.
+  - `phan-khu` đo được 117 trên 117 tin đóng băng. `thuoc` khớp báo cáo đã ký, gộp nhầm 2/85. `duong-noi` xanh sau khi sửa lỗi thứ hai dưới đây: 0 `offer_id` mất đường nối.
+  - `cong-tac` so với mã trước GT5: tắt công tắc cho 17.377 tin, 0 lệch, ở cả hai; hai lỗi thử đều bị bắt.
+  - Bật công tắc: main ra 33.755 tin, GT17 ra 21.698 tin (khớp số trong hồ sơ áp GT17). Chênh vì main tách mỗi bài chỉ có ảnh thành một tin; GT17 AC-10 đã chữa. Không
+    thước nào của GT5 đỏ vì chỗ này, nên bảy thước xanh trên main không có nghĩa là bật GT5 được với riêng mã main.
 - **Lỗi thứ hai của thước, lộ ra khi chạy thử:** `duong-noi.sh` gãy ở dòng 39 khi máy đặt locale UTF-8, vì bash 3.2 của macOS nuốt byte đầu của dấu «»» vào tên biến. Ở locale C
   thì chạy được, có lẽ vì vậy lượt ký 19/12 xanh. Hai thước khác có cùng kiểu viết ở câu báo lỗi. Cả ba chỉ thêm ngoặc nhọn quanh tên biến.
 - Từ GT6, lỗi thử thứ nhất của thước cũ sửa cả công tắc đổi giá. Thước mới chỉ sửa công tắc GT5.
