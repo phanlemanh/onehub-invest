@@ -68,7 +68,8 @@ test("DA83-that/chieu-do-trang: câu cũ, in thẳng mọi nút, ra 25, 13, 11, 
 
 test("DA83-that/so-doi: từ sổ mang số cũ sang luật mới, đúng dự án 1, 2, 3, 4, 16 đổi, chỉ subzone_count và giờ", async (t) => {
   await c.query("TRUNCATE danh_ba_so_du_an, danh_ba_so_du_an_phien")
-  const truoc = await lamTuoi(c, await banSaoSo("phanKhu ? tenPhanKhuCuaDuAn(phanKhu).length : giuCuoi(\"subzone_count\")", "giuCuoi(\"subzone_count\")"))
+  const cuSo = await banSaoSo("phanKhu ? tenPhanKhuCuaDuAn(phanKhu).length : giuCuoi(\"subzone_count\")", "giuCuoi(\"subzone_count\")")
+  const truoc = await lamTuoi(c, cuSo)
   const sau = await lamTuoi(c, soThat)
   assert.equal(sau.size, truoc.size)
   const doi = [...sau].flatMap(([id, d]) => {
@@ -79,6 +80,10 @@ test("DA83-that/so-doi: từ sổ mang số cũ sang luật mới, đúng dự �
   assert.deepEqual(doi, [1, 2, 3, 4, 16].map((id) => ({ id, cot: ["modified_at", "subzone_count"] })))
   for (const id of CO_TRANG) assert.equal(sau.get(id)!.subzone_count, tren.get(id)!.length, `dự án ${id}: số trong sổ khác số tên trên trang`)
   assert.equal(sau.get(3)!.subzone_count, 8)
+  // Đường lùi ở ap.md: chạy lại bằng mã cũ trên sổ đã mang số mới. Dự án 3 không có hồ sơ nên giữ 8, bốn dự án kia về số cũ.
+  const lui = await lamTuoi(c, cuSo)
+  assert.deepEqual([1, 2, 4, 16].map((id) => lui.get(id)!.subzone_count), [1, 2, 4, 16].map((id) => truoc.get(id)!.subzone_count))
+  assert.deepEqual([truoc.get(3)!.subzone_count, lui.get(3)!.subzone_count], [null, 8])
   // Chiều đỏ: tắt luật ở bước sổ, đếm mọi nút.
   const hong = await lamTuoi(c, await banSaoSo("tenPhanKhuCuaDuAn(phanKhu).length", "phanKhu.length"))
   const lech = CO_TRANG.flatMap((id) => (hong.get(id)!.subzone_count === tren.get(id)!.length ? [] : [`dự án ${id}: ${hong.get(id)!.subzone_count}, chờ ${tren.get(id)!.length}`]))

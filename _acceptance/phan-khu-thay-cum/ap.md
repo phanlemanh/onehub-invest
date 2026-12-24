@@ -6,7 +6,7 @@ Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án 
 
 | Đổi gì khi áp | Trước | Sau |
 |---|---|---|
-| số phân khu trong sổ (`subzoneCount`), dự án mã 1 · 2 · 3 · 4 · 16 | số của bảng hồ sơ | 13 · 12 · 8 · 8 · 11 |
+| số phân khu trong sổ (`subzoneCount`), dự án mã 1 · 2 · 3 · 4 · 16 | số của bảng hồ sơ, mã 3 trống | 13 · 12 · 8 · 8 · 11 |
 | toà mang `complexName` là tên cụm hay loại hàng | 33 | 0 (trả `null`) |
 | tổng dự án, toà, căn của sổ | 706 · 913 · 310.390 | không đổi |
 | danh bạ (`asset_nodes`) | | không đổi một dòng, không migration |
@@ -105,7 +105,7 @@ Phải in **5 dòng đổi** (mã 1, 2, 3, 4, 16). Khác 5 thì so với phần 
 SELECT project_node_id, subzone_count, building_count FROM registry_projects WHERE project_node_id IN (1, 2, 3, 4, 16) ORDER BY 1
 ```
 
-**Cách lùi.** Phiên DA83 làm tươi bằng mã trước DA83 dưới khoá `s4`; phải in `5 dòng đổi`. Trong 6 giờ, phiên giám sát gộp PR hoàn lại rồi kéo `main`, nếu không
+**Cách lùi.** Phiên DA83 làm tươi bằng mã trước DA83 dưới khoá `s4`; phải in `4 dòng đổi` (mã 1, 2, 4, 16). Trong 6 giờ, phiên giám sát gộp PR hoàn lại rồi kéo `main`, nếu không
 `cloud-sync` sẽ làm tươi lại bằng luật mới.
 
 ```bash
@@ -113,7 +113,14 @@ CU=$(mktemp -d)/ma-truoc-da83 && git worktree add -q --detach "$CU" 5c33e6c32 &&
   && node "$CU/pipeline/lam-tuoi-so-du-an.mjs" --neu-cu 0; rm -f "$CU/app/node_modules"; git worktree remove --force "$CU"
 ```
 
-Mã cũ chỉ giữ `subzone_count` của bảng hồ sơ, nên lùi ra đúng số trước DA83. Không trả sổ từ bản sao lưu trừ khi sổ hỏng (lý do ở tờ áp PB42).
+Mã cũ lấy `subzone_count` từ bảng hồ sơ; dự án không có hồ sơ thì nó giữ số đang nằm trong sổ. Dự án mã 3 chưa có hồ sơ, nên sau khi lùi vẫn ghi 8 trong khi
+trước DA83 là trống. Muốn trả cả dòng ấy, dưới cùng khoá `s4`, sau lệnh trên (phải in `UPDATE 1`):
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "UPDATE danh_ba_so_du_an SET subzone_count = NULL, modified_at = now() WHERE project_node_id = 3"
+```
+
+Không trả sổ từ bản sao lưu trừ khi sổ hỏng (lý do ở tờ áp PB42). Đường lùi này đọc từ mã, chưa chạy thử; lượt chấm trên M5 sẽ thử nó.
 
 ## Đã làm
 
