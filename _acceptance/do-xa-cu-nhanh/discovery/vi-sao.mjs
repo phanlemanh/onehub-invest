@@ -19,6 +19,6 @@ const l = console.log; console.log = () => {}; console.warn = () => {};
 await c.query("BEGIN"); await runTransformZalo(c, { bangDoi: "/tmp/ht98-bang-doi.tsv" }); await c.query("ROLLBACK"); console.log = l;
 for (const [m, b] of bd) tenTT.set(JSON.stringify([b.size, [...b.keys()].slice(0, 3)]), m);
 for (const [k, v] of goi.tt) console.log(`${tenTT.get(k) ?? k}: ${v.goi} lần gọi, ${v.coTienTo} bài có tiền tố, ${v.ra} ra xã`);
-console.log("thị trường có phường OSM:", (await docThiTruongCoPhuong(c)).join(", "));
+console.log("thị trường có phường S04:", (await docThiTruongCoPhuong(c)).join(", "));
 console.log("bài theo thị trường nhóm khai:", JSON.stringify((await c.query("SELECT coalesce(array_to_string(u.market_codes, '+'), 'chưa khai') k, count(*)::int n FROM stg_zalo_posts z LEFT JOIN collection_units u ON u.group_key = z.conversation_id GROUP BY 1 ORDER BY 2 DESC LIMIT 12").catch((e) => ({ rows: e.message }))).rows));
 await c.end();

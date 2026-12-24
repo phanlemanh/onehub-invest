@@ -4,5 +4,5 @@ vn-hanoi: 103124 lần gọi, 30 bài có tiền tố, 0 ra xã
 vn-da-nang: 40742 lần gọi, 29 bài có tiền tố, 0 ra xã
 vn-hai-phong: 40742 lần gọi, 29 bài có tiền tố, 0 ra xã
 vn-hung-yen: 321 lần gọi, 0 bài có tiền tố, 0 ra xã
-thị trường có phường OSM: vn-da-nang, vn-hai-phong, vn-hanoi, vn-hcmc
+thị trường có phường S04: vn-da-nang, vn-hai-phong, vn-hanoi, vn-hcmc
 bài theo thị trường nhóm khai: [{"k":"vn-hcmc","n":302386},{"k":"vn-hanoi","n":131150},{"k":"","n":112610},{"k":"chưa khai","n":9327},{"k":"vn-hung-yen","n":3094}]
