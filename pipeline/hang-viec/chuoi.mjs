@@ -7,6 +7,7 @@ const SO = JOBS.find((j) => j.schedule === "s06-ngay");
 export const CHUOI = Object.freeze({
   chain: SO.schedule,
   source: SO.source,
+  job: SO.job,
   kind: "sha256:cc116ab87e8d8f223b812c1619e8d2d28ebbf7d0b94f0e5d123e20c8192c3047",
   steps: Object.freeze([...SO.steps]),
   ruleVersion: 1, // tăng khi luật ở quyet.mjs đổi nghĩa; mỗi quyết định ghi kèm số này

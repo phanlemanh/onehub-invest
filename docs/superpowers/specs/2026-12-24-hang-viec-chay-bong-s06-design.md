@@ -78,10 +78,11 @@ bóng không đọc kết quả ấy, không nằm ở giờ giấc. Báo cáo i
 **Quyết muộn.** Giờ sớm nhất đủ điều kiện quyết tính lại được từ manifest. Quyết định ghi muộn hơn giờ ấy quá 45 phút (bóng chết rồi sống lại) mang cờ «muộn» và không được
 tính là lượt khớp.
 
-**Khi nào một lượt đã đóng.** Đoạn log của một lượt bắt đầu ở dòng liệt vùng và kết ở dòng liệt vùng kế. Lượt đóng khi đã có dòng của bước chế biến cuối, hoặc đã có
-đoạn kế, hoặc đã 3 giờ kể từ snapshot cuối (cả thu lẫn chế biến dài nhất đo được khoảng một giờ). Lượt chưa đóng thì để trống ô đối chiếu và không tính bỏ sót.
+**Khi nào một lượt đã đóng.** Đoạn log của một lượt bắt đầu ở dòng liệt vùng và kéo tới dòng liệt vùng kế. Lượt đóng khi đã có dòng của bước chế biến cuối, hoặc đã quá 3 giờ kể từ snapshot cuối
+(cả thu lẫn chế biến dài nhất đo được khoảng một giờ). Có đoạn kế tiếp KHÔNG tính là đã đóng: hai lượt chồng nhau thì lượt đầu vẫn đang chạy. Lượt chưa đóng, hay log có dòng bước mà sổ chưa nạp, thì để
+trống ô đối chiếu và không tính bỏ sót.
 
-**Đối chiếu.** Đợt gắn với đoạn chứa tên snapshot của nó. Thứ tự nạp lấy từ dòng «manifest ok», thứ tự chế biến lấy từ sổ. Lý do lệch là danh sách đóng, mỗi lý do
+**Đối chiếu.** Đợt gắn với đoạn log đã THU ra snapshot của nó; dòng nạp không dùng để gắn, vì lượt sau có thể nạp lại bản cũ. Thứ tự nạp lấy từ dòng «manifest ok», thứ tự chế biến lấy từ sổ. Lý do lệch là danh sách đóng, mỗi lý do
 cần một dấu vết:
 
 | Lý do | Dấu vết |
@@ -102,6 +103,8 @@ Một lượt đã đóng, có snapshot, mà không có quyết định nào là
 | 1 | có lượt chạy trọn không khớp (kể cả lệch có lý do), có bỏ sót, hoặc có ca không rõ; gọi tên từng lượt |
 | 2 | chưa áp 185 |
 | 4 | chưa đủ: thiếu ngày, hoặc dưới 14 lượt chạy trọn đúng hạn |
+
+Lượt khớp nhưng quyết muộn không vào số 14, cũng không làm báo cáo đỏ. Còn lượt đã đóng mà chưa so thì báo cáo ra mã 4, kể cả khi đã đủ 14.
 
 Lệnh luôn in: số lượt trong log, chạy trọn, khớp, lệch theo từng lý do, bỏ sót, không rõ, muộn, lượt lệnh cũ hỏng, lượt không ra snapshot, độ trễ quyết định, và số của
 các mốc trước. Log bị cắt thì số lượt trong log giảm và đợt thành «ngoài lịch», nên báo cáo ra «chưa đủ», không ra mã 0.
