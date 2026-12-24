@@ -3,10 +3,10 @@ schema_version: 1
 slug: hang-viec-chay-bong-s06
 feature: "Hàng việc chạy bóng cho S06: luật xác định đọc sổ lượt chạy, thấy snapshot mới thì ghi «sẽ chạy bước chế biến nào» mà không chạy"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build        # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: "Mạnh — nguyên văn 24/12 trong phiên: «Duyệt BT7», trả lời dòng đã điền «BT7: làm; Hỏi-1: đếm riêng; Hỏi-2: giữ 7 ngày; duyệt»"
+decided_at: 2026-12-24T10:47:01Z    # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
