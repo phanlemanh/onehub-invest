@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DA83 phan-khu-thay-cum — cửa chạy của mọi eval: bash chay.sh <chế độ>. Chế độ lạ → thoát 2.
 # Không DB, chạy được ở mọi máy: luat · ba-ban · so · tai-lieu. Có DB, tự dựng rồi xoá DB của riêng lượt qua db/db-thu.sh, không ghi vào DB nguồn; trên máy thu chỉ chạy khi hồ sơ này đang giữ khoá s4:
-# that · api · tin · khong-cham · hoi-quy. Mỗi chế độ khai số ca tối thiểu: lọc tên không khớp ca nào thì node --test vẫn thoát 0.
+# that · api · tin · khong-cham · hoi-quy · ca-dn4. Mỗi chế độ khai số ca tối thiểu: lọc tên không khớp ca nào thì node --test vẫn thoát 0.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 CHE_DO="${1:-}"
@@ -86,6 +86,10 @@ case "$CHE_DO" in
       data-api/test/projects.test.ts data-api/test/properties.test.ts data-api/test/properties-ban-chieu.test.ts data-api/test/toa-treo-sau.test.ts \
       | /usr/bin/grep -E '^[-+][^-+]' | /usr/bin/grep -v -E 'chayLuatCu|tenSubzoneGan|cum: (`PB42 Cụm|"S1")|└─ CUM' || true)
     LECH="$LECH$(git diff -U0 "$GOC" -- pipeline/lam-tuoi-so-du-an.test.mjs | /usr/bin/grep -E '^-[^-]' || true)"
+    # Mạnh chọn «Trả số đếm» 24/12: dự án không hồ sơ mà có phân khu thì subzoneCount là số đếm, không còn null. Đúng ba dòng này ở projects.test.ts.
+    LECH=$(printf '%s\n' "$LECH" | /usr/bin/grep -v -x -F -e '-    "projectId", "subdivisionName", "slug", "city", "buildingCount",' \
+      -e '+    "projectId", "subdivisionName", "slug", "city", "buildingCount", "subzoneCount",' \
+      -e '+  assert.equal(b.than.data.subzoneCount, 1, "DA83 dự án không hồ sơ vẫn đếm phân khu có tên riêng từ danh bạ");' || true)
     [ -z "$LECH" ] || { printf '%s\n' "$LECH"; echo "chay.sh hoi-quy: dòng đổi ngoài danh sách đóng"; exit 1; }
     chay_ca '^PB4[12]-' 35 pipeline/lam-tuoi-so-du-an.test.mjs
     # Ba lượt lần lượt, không song song: máy thu còn thu tin và đồng bộ. Tệp sổ cấy vùng của riêng nó nên cần DB trống từ migration.
@@ -95,6 +99,11 @@ case "$CHE_DO" in
     tren_db_trong da83s hoi-quy-so || MA=1
     [ "$MA" = 0 ] || { echo "chay.sh hoi-quy: KHÔNG ĐẠT"; exit 1; }
     echo "chay.sh hoi-quy: ĐẠT" ;;
+  # Riêng ca vừa đổi kỳ vọng, chạy trước lượt chấm; hoi-quy chạy lại nó cùng cả tệp.
+  ca-dn4) tren_db_trong da83d ca-dn4-trong ;;
+  ca-dn4-trong)
+    cd data-api
+    NODE_THEM="$TSX" chay_ca '^DN4-AC-11/mot' 1 test/projects.test.ts ;;
   hoi-quy-app)
     cd app
     NODE_THEM="$TSX" chay_ca '.' 10 tests/trang-du-an-invest.test.tsx tests/hien-toa-phan-khu-nguyen-van.test.tsx ;;

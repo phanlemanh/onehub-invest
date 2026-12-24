@@ -54,17 +54,18 @@ git fetch -q origin main && MAIN=$(git rev-parse 'FETCH_HEAD^{commit}') && CAY=$
   && echo "main $MAIN · cây data-api $CAY · cha $CHA · ảnh chụp $ANH" && git diff --stat "$CHA" "$ANH"
 ```
 
-Danh sách phải đúng 14 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
+Danh sách phải đúng 15 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
 
 - `README.md`, `src/contract/openapi.ts`, `src/contract/project.ts`, `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `src/lib/du-an-gan-nhat.ts`,
   `src/lib/phan-khu-tra-ra.ts`, `src/routes/properties.ts`
-- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `toa-treo-sau`, `toa-treo-sau-that`
+- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `projects`, `toa-treo-sau`, `toa-treo-sau-that`
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
 ```
 
-**Số chạy thử.** _Chưa có._ Lượt thử 24/12 đếm 40 toà đổi thay vì 33, vì bảy toà cấy của bộ test chạy trước nằm chung DB; đã tách DB, chờ đo lại bằng `chay.sh api`.
+**Số chạy thử.** Lượt thử 24/12 (mã `165362a06`), `chay.sh api` đạt: so từng toà với mã 0.3.1 trên 913 toà, đúng 33 toà đổi `complexName` sang `null` (TMDV 25 · Parking zone 4 · Nhà để xe 2 ·
+Technopark 1 · R1 1), mọi trường khác bằng nhau.
 
 **Lệnh kiểm sau.** Phải ra `0.3.2` hai lần; đạt rồi mới sang bước 4:
 

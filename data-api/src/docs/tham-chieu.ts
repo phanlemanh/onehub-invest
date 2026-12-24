@@ -159,7 +159,7 @@ export const NHAT_KY: readonly { version: string; ngay: string; commit: string; 
     ngay: "2026-12-24",
     commit: "27234f68451136956c6150fd95441c3b78ca1a94",
     thay_doi: [
-      "<code>subzoneCount</code> của dự án chỉ đếm phân khu có tên riêng: không gồm cụm toà bên trong phân khu, khu theo loại hàng (thương mại dịch vụ, bãi xe) và phân khu đã ngừng. Số của vài dự án lớn giảm.",
+      "<code>subzoneCount</code> của dự án chỉ đếm phân khu có tên riêng: không gồm cụm toà bên trong phân khu, khu theo loại hàng (thương mại dịch vụ, bãi xe) và phân khu đã ngừng. Số của vài dự án lớn giảm. Dự án có phân khu trong danh bạ mà trước đó trả <code>null</code> nay trả số đếm.",
       "<code>complexName</code> của toà nằm ở khu theo loại hàng hay ở cụm không thuộc phân khu nào là <code>null</code>. Trước đó trường này trả tên khu hay tên cụm.",
     ],
   },
