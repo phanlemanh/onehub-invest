@@ -4,7 +4,7 @@
 // Dev server cho ui-check chạy với cùng DATABASE_URL (cổng riêng, vd 3463), mở /ops/ai-calls.
 import { MIGRATION, mau, moi, pg, them183 } from "./_db.mjs"
 const url = process.env.DATABASE_URL
-if (!url || /\/oneinvest(\?|$)/.test(url)) { console.error("seed: DATABASE_URL phải trỏ DB thử, không phải oneinvest"); process.exit(2) }
+if (!url || !/\/oneinvest_p4_sca_[a-z0-9_]+(\?|$)/.test(url)) { console.error("seed: DATABASE_URL phải trỏ DB thử oneinvest_p4_sca_*"); process.exit(2) }
 const c = new pg.Client({ connectionString: url })
 await c.connect()
 await c.query(MIGRATION)

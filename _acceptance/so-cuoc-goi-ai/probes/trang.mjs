@@ -19,8 +19,8 @@ const dung = (mode, env = {}) => {
 const soNhom = (nhom) => JSON.stringify(nhom.filter((n) => n.viec.startsWith("sca-mau-")))
 let bad = 0
 const c = await dbRong(TEN)
-await them183(c)
 try {
+  await them183(c)
   const calls = mau()
   await moi(c, calls)
   const ky = tongHopDong(calls, GIA)
