@@ -76,10 +76,10 @@ evals:
     layer: ui-observed
     paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, app/src/components/project/project-body.tsx, app/src/components/listing/offer-body.tsx]
     steps:
-      - "Bản chạy: dev server của worktree theo .claude/launch.json, DB là bản chép máy thu trên M5. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Bản chạy: _acceptance/phan-khu-thay-cum/rang/man-hinh.sh trên Mac mini, DB là bản nhân của riêng lượt từ DB máy thu; ba địa chỉ trang ở url.txt của thư mục ra. KHÔNG tạo hay sửa tệp nào trong cây."
       - "Trang dự án Ocean Park 1 ở 1280 px sáng → evidence/E10-step1.png; đếm tên ở dòng «Phân khu»"
       - "Trang dự án Grand Park ở 1280 px sáng → evidence/E10-step2.png; đếm tên"
-      - "Trang dự án Ocean Park 1 ở 390 px tối → evidence/E10-step3.png; ghi scrollWidth và clientWidth"
+      - "Trang dự án Ocean Park 1 ở 390 px tối → evidence/E10-step3.png; ghi scrollWidth và clientWidth của gốc trang bằng rang/be-rong.sh <địa chỉ> 390 844"
       - "Trang tin của một tin gắn thẳng cụm S1 ở Ocean Park 1 → evidence/E10-step4.png"
     expected: "Dòng «Phân khu»: 13 tên ở Ocean Park 1, 11 tên ở Grand Park, không có S1, S2, R1, TMDV, Parking zone, Technopark; trang tin ghi «Phân khu» The Sapphire; 390 px không cuộn ngang."
     evidence_required: [run_id, verifier, verified_at, observed, screenshot]
