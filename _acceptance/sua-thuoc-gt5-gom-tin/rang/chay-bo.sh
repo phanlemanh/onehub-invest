@@ -17,14 +17,14 @@ moc() { echo "bản chép $NGUON ($1): dựng lúc $(Q postgres "SELECT to_char(
 moc trước || { echo "KHÔNG ĐO ĐƯỢC: không đọc được $NGUON"; exit 2; }
 CAY="$(mktemp -d)/$BAN"; trap 'git -C "$ROOT" worktree remove --force "$CAY" >/dev/null 2>&1 || true' EXIT; trap 'exit 130' INT TERM
 git worktree add --detach "$CAY" "$SHA" >/dev/null 2>&1 || { echo "KHÔNG ĐO ĐƯỢC: không dựng được cây ở $SHA"; exit 2; }
-for t in cong-tac.sh gt5-cay-dot-bien.mjs gt5-trung-ma.mjs; do cp "$ROOT/$G/$t" "$CAY/$G/$t" || exit 2; done
+for t in cong-tac.sh duong-noi.sh phan-khu.sh thuoc.sh gt5-cay-dot-bien.mjs gt5-trung-ma.mjs; do cp "$ROOT/$G/$t" "$CAY/$G/$t" || exit 2; done
 NM="$ROOT/pipeline/node_modules"; ln -s "$(readlink "$NM" || echo "$NM")" "$CAY/pipeline/node_modules" 2>/dev/null
 for t in phan-khu.sh chay-thu.sh; do
   sed -i '' -E "s/oneinvest_gt5_(pk|ct)([a-z0-9_]*)/oneinvest_gt5_${H}\1\2/g" "$CAY/$G/$t"
-  echo "đổi tên DB thử trong $t: $(git -C "$CAY" diff --numstat -- "$G/$t" | cut -f1) dòng"
+  echo "đổi tên DB thử trong $t: $(diff "$ROOT/$G/$t" "$CAY/$G/$t" | /usr/bin/grep -c '^>') dòng"
 done
 echo "bản mã: $BAN $SHA"; cd "$CAY" || exit 2
-RC=0; export GT5_NGUON=$NGUON
+RC=0; export GT5_NGUON=$NGUON LC_ALL=en_US.UTF-8  # locale hay dùng của macOS; bash 3.2 ở locale này nuốt byte đầu của «»» vào tên biến
 for t in "$@"; do
   s=$SECONDS; echo "===== $BAN · $t · $(date -u +%FT%TZ)"
   case "$t" in cong-tac-truoc-gt5) GT5_CHUAN=$TRUOC_GT5 bash $G/cong-tac.sh;; ham-gom|cong-tac|phan-khu|duong-noi|thuoc|dang-bai|chay-thu) bash "$G/$t.sh";; *) echo "không có thước $t"; false;; esac
