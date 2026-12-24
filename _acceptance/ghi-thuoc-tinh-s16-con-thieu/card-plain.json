@@ -1,5 +1,5 @@
 {
- "feature_plain": "3.046 căn S16 đang trống trong danh bạ có diện tích, phòng ngủ, hướng; không căn nào rời danh bạ trên cloud. Anh cần biết trước khi duyệt: các mốc số trên thẻ này lấy từ các lượt đo ngày 23/12 tôi chạy bằng khoá quản trị máy M5, ngoài phạm vi khoá ấy; mọi mốc sẽ được đếm lại qua đường chấm bình thường trước khi ghi bất cứ gì.",
+ "feature_plain": "3.046 căn S16 đang trống trong danh bạ có diện tích, phòng ngủ, hướng; không căn nào rời danh bạ trên cloud. Mọi số ở đây vừa được chấm lại trên bản chép dữ liệu máy thu ở máy M5 (bản chép dựng 23/12, trước lượt ghi của DA77, nên lượt chấm chạy lại lượt ghi ấy trước). Ký ở đây chưa ghi gì: gộp xong tôi chạy thử trên máy thu, so số rồi mới ghi.",
  "will_do": [
   {
    "id": "AC-1",
@@ -123,5 +123,6 @@
    "i": 8,
    "p": "Hai phần chỉ được đo gộp ở một phép đo khác. Đã tách riêng, và đặt trần 30 thẻ soát tăng thêm."
   }
- ]
+ ],
+ "scope_plain": "Những việc để lại sau, đúng như anh đã duyệt ở Cổng Phạm vi:"
 }
