@@ -44,22 +44,24 @@ lượt ghi `kiểu lượt: tang-dan`, tới lúc ghi xong dưới 240 giây, k
 
 ## Số chạy thử
 
-Đo trên M5 bằng `probes/may-thu.sh`, 02:46 tới 03:11 ngày 25/12, sha `7b6369836`; bản chép DB máy thu dựng 23/12 14:00, cloud thử cùng máy, M5 có hai lượt
-chấm khác chạy cùng lúc nên thời gian chỉ có thể dài hơn thật. 31 trên 32 bảng, 2.259.298 dòng. **Bản nguồn ấy cũ hơn migration 180, thiếu
-`registry_projects`: lượt đủ 32 bảng chưa có số, chạy lại khi M5 có bản nguồn mới.**
+Đo trên M5 bằng `probes/may-thu.sh`, 03:21 tới 03:47 ngày 25/12, sha `35d2e8895`; nguồn là bản chép DB máy thu chụp 03:15:57 cùng ngày, chép tiếp sang
+cụm dùng một lần; cloud thử cùng máy. M5 có lượt chấm khác chạy cùng lúc (tải 3 tới 7 trên 18 nhân) nên thời gian có thể dài hơn lúc máy rỗi. Đủ 32 bảng,
+2.280.394 dòng.
 
 | Lượt | Kiểu | Gửi (dòng) | Tới lúc xong | Đỉnh bộ nhớ |
 |---|---|---|---|---|
-| Trọn, mã trước HT85 | trọn | 2.259.298 | 171,6 s | 4.846 MB |
-| Trọn, mã HT85 | trọn | 2.259.298 | 167,4 s | 4.784 MB |
-| Không gì đổi | tăng dần | 0 | 41,1 s | 2.438 MB |
-| Đổi khoảng 10.000 dòng | tăng dần | 9.975 | 39,8 s | 2.482 MB |
-| Đổi khoảng 130.000 dòng | tăng dần | 129.890 | 47,4 s | 2.600 MB |
-| Đổi 200.000 dòng | tăng dần | 199.890 | 45,8 s | 2.587 MB |
+| Trọn, mã trước HT85 | trọn | 2.280.394 | 169,6 s | 4.864 MB |
+| Trọn, mã HT85 | trọn | 2.280.394 | 160,8 s | 4.605 MB |
+| Không gì đổi | tăng dần | 0 | 36,8 s | 2.493 MB |
+| Đổi khoảng 10.000 dòng | tăng dần | 9.975 | 38,5 s | 2.472 MB |
+| Đổi khoảng 130.000 dòng | tăng dần | 129.887 | 41,4 s | 2.632 MB |
+| Đổi 200.000 dòng | tăng dần | 199.887 | 52,6 s | 2.530 MB |
 
-Lượt không gì đổi: đọc 28,5 s, nạp sổ và so băm 12,2 s; đọc tới soát tên 40,7 s, trần 75. Sau mỗi lượt số dòng và nội dung từng bảng hai phía bằng nhau; 2.117
-dòng chỉ khác cách viết số (4.70 và 4.7), không đổi giá trị; chưa đo riêng ở mã trước HT85. Lượt tăng dần phải đổi sang trọn vì quá 200.000 dòng tốn hơn lượt trọn thường: đo riêng một lần
-được 192,3 s, đỉnh 5.113 MB, so với 159,6 s, 4.427 MB cùng lần đo; vẫn xong dưới trần bộ nhớ mặc định của Mac mini.
+Lượt không gì đổi: đọc 24,1 s, nạp sổ và so băm 12,0 s; đọc tới soát tên 36,1 s, trần 75. Sau mỗi lượt số dòng và nội dung từng bảng hai phía bằng nhau; 2.117
+dòng chỉ khác cách viết số (4.70 và 4.7), không đổi giá trị. Phép so bắt đúng một dòng bị sửa ở cloud thử.
+
+Lượt tăng dần phải đổi sang trọn vì quá 200.000 dòng tốn hơn lượt trọn thường. Đo riêng một lần cùng đêm trên bản chép cũ hơn (dựng 23/12, 31 bảng): 192,3 s,
+đỉnh 5.113 MB, so với 159,6 s, 4.427 MB cùng lần đo; vẫn xong với trần bộ nhớ mặc định của Mac mini.
 
 Mạng và tốc độ cloud thật chưa đo được ở đó, nên lượt bật đầu tiên phải đo lại.
 
