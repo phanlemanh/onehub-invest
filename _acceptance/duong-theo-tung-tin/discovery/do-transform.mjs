@@ -2,6 +2,7 @@
 // Cách đo: gỡ mọi bài vào máy từ mốc T0, chạy trọn hai lượt (lượt hai là lượt không có bài mới), rồi thả lại từng khoảng bài
 // và chạy trọn; so tin trước và sau, xem tin đổi có cùng người đăng với bài vừa thả không.
 import { createRequire } from "node:module";
+import os from "node:os";
 import { performance } from "node:perf_hooks";
 import { runTransformZalo, buocSauNap } from "../../../pipeline/transform-zalo.mjs";
 const pg = createRequire(new URL("../../../pipeline/package.json", import.meta.url))("pg");
@@ -30,7 +31,7 @@ async function phan(ten, f) {
   if (loi) throw loi;
 }
 const luot = async (ten) => {
-  console.log(`${ten}`);
+  console.log(`${ten} · tải máy ${os.loadavg().map((x) => x.toFixed(1)).join(" ")} trên ${os.cpus().length} nhân`);
   await phan("dựng tin", async () => { await c.query("BEGIN"); try { await runTransformZalo(c, { bangDoi: "/tmp/pl22-bang-doi.tsv" }); } catch (e) { await goc("ROLLBACK"); throw e; } await c.query("COMMIT"); });
   await phan("các bước sau (toà, căn, dải diện tích, nguyên văn)", () => buocSauNap(c));
 };
