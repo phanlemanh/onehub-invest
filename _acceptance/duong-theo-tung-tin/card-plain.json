@@ -33,7 +33,7 @@
  "wont_do": [
   {
    "id": "AC-3",
-   "p": "Sẽ KHÔNG bật nếu cả lượt trên máy thu dài quá 240 giây. Trên M5, phần nạp phải xuống dưới 120 giây; hôm nay khoảng 270, trong đó khoảng 104 do việc tách riêng HT98 rút."
+   "p": "Sẽ KHÔNG bật nếu cả lượt trên máy thu dài quá 240 giây. Trên M5, phần nạp phải xuống dưới 120 giây; hôm nay khoảng 270, trong đó khoảng 83 do việc tách riêng HT98 rút."
   },
   {
    "id": "AC-6",

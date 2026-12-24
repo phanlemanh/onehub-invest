@@ -79,7 +79,7 @@ HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút
 
 ## 5. Cách làm
 
-1. **Dò phường nhanh.** Danh sách tên phường hiện hành chuẩn hoá một lần mỗi lượt. Phần dò tên xã cũ (104 giây) tách thành HT98, vào main trước; hàng này không tính phần rút ấy. Kết quả
+1. **Dò phường nhanh.** Danh sách tên phường hiện hành chuẩn hoá một lần mỗi lượt. Phần dò tên xã cũ (104 giây khi bật bộ ghi CPU, 83 giây khi không) tách thành HT98, vào main trước; hàng này không tính phần rút ấy. Kết quả
    so từng bài với cách cũ trên toàn bộ bài thật.
 2. **Chỉ ghi cái đổi.** Lượt nhanh so tin, phát biểu và lịch sử giá vừa tính với bản đang có, chỉ ghi phần khác, chỉ phân xử lại tin bị chạm. Danh sách tin sống vẫn là danh sách đủ nên bước đối soát tin nghỉ
    không đổi nghĩa. Lượt đêm 00:00 vẫn ghi toàn bộ, làm lưới.
