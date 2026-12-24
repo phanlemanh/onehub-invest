@@ -1,0 +1,7 @@
+{
+ "feature_plain": "48 toà (23.183 căn) trước đây không có dự án trên API nay có dự án: Inventory hỏi theo toà, theo dự án hay theo mã căn đều nhận cùng một dự án. Đo trên bản chép DB máy thu ngày 23/12: 913 toà, 310.390 căn đều có dự án, số ở danh sách nhà và ở danh sách dự án khớp nhau. Chỉ hai dự án đổi số. Toà nằm trong cụm mang tên phân khu, không toà nào mang tên cụm.",
+ "scope_plain": "Các phần này anh đã đồng ý bỏ ngoài khi duyệt phạm vi; không có mục mới. Lưu ý khi ký: API đang chạy đọc thẳng sổ dự án, nên khi bản này về máy thu thì đối tác tự thấy số toà, số căn mới của hai dự án. Vì vậy cần đẩy bản 0.3.1 lên vnre.io trước, và việc đẩy vẫn cần lời riêng của anh.",
+ "decisions": [],
+ "decisions_plain": [],
+ "analyst_plain": "Các phép đo là mới nên không chạy được trên mã cũ để so. Thay vào đó, mỗi nhóm đo chính có ca chạy lại luật cũ và phải ra kết quả sai: toà trong cụm mất dự án, sổ thiếu số."
+}
