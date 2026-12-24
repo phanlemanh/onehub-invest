@@ -35,7 +35,8 @@ Sổ lượt chạy chỉ ở DB máy thu; vòng này không đưa nó lên máy
 `app/src/lib/luot-chay-danh-muc.ts` khai nhãn tiếng Việt cho 7 mục đã có sổ và 18 lịch chưa có. Tên trong sổ mà mang tên nguồn thật thì
 danh mục ghi băm `sha256:`; app băm tên đọc được rồi so, như `khopTen` của pipeline.
 
-- Bước không có nhãn: «bước n/N (chưa có nhãn)». Tác vụ lạ: «Tác vụ chưa có nhãn», kèm mã nguồn nếu sổ có, và số thứ tự khi có nhiều.
+- Bước không có nhãn: «bước n/N (chưa có nhãn)». Bước tệp bọc đã in mà bên ghi chưa khai thì sổ không có số thứ tự: n là vị trí của bước trong lượt,
+  N không nhỏ hơn n. Tác vụ lạ: «Tác vụ chưa có nhãn», kèm mã nguồn nếu sổ có, và số thứ tự khi có nhiều.
   Tên lịch, tên tác vụ, tên bước lấy từ sổ không bao giờ xuống trình duyệt, kể cả khi đã có nhãn: máy chủ đổi sang nhãn trước khi truyền.
 - Lịch khai «chưa đo» mà sổ đã có số thì hiện như tác vụ đã đo, không đợi sửa danh mục.
 - Lịch `s16-thuoc-tinh` đã gỡ khỏi máy, nên không đứng trong danh mục app; dòng khai của pipeline sẽ được bỏ trong vòng ZC36.
@@ -88,7 +89,7 @@ Vùng đứng sau lưới «Nguồn và lệnh», trước «Nguồn kho».
 
 ### 1. Luồng
 
-- Suôn sẻ: mở Thu thập → đọc dải 7 ngày và cột Lượt hỏng → bấm tên tác vụ → ngăn liệt kê từng lượt, chọn tab «Hỏng» → biết bước và mã thoát (điểm ra: đóng ngăn)
+- Suôn sẻ: mở Thu thập → đọc dải 7 ngày và cột «Lượt hỏng, dừng» → bấm tên tác vụ → ngăn liệt kê từng lượt, chọn tab «Hỏng» → biết bước và mã thoát (điểm ra: đóng ngăn)
 - Biên: tác vụ chưa đo không bấm được và nói lý do; ngày trước 22/12 là ô nét đứt; lịch hay bước lạ vẫn hiện
 - Lỗi & quay lại: không đọc được sổ → hộp đỏ trong vùng, «Thử lại» tải lại trang; các vùng khác vẫn dùng được
 
@@ -117,8 +118,12 @@ Vùng đứng sau lưới «Nguồn và lệnh», trước «Nguồn kho».
 ### 4. Hành vi
 
 - Thứ tự hàng: có lượt hỏng · có lượt dừng giữa chừng · không lượt hỏng · không có lượt · chưa đo; trong nhóm theo mã nguồn, «Hệ thống» cuối.
+- Tab «Có lượt hỏng» và «Dừng giữa chừng» đếm riêng; tác vụ có cả hai loại đứng ở cả hai tab.
+- Lượt ngắn mà tệp bọc cho phép (Đồng bộ máy chủ, 1 hoặc 4 bước) vẫn «Xong», kèm chữ «Chạy 4/11 bước». Trong hai giờ đầu sổ còn để
+  lượt ấy là đang chạy: màn nói thêm «đã chạy 4/11 bước, có thể đã xong», không tự đổi kết quả.
+- Tác vụ trong danh mục mà sổ chưa có dòng nào ghi giờ thì «Chưa đo».
 - Màu một ngày theo kết quả xấu nhất: hỏng, dừng giữa chừng, xong, đang chạy.
-- Dải 7 ngày có nhãn đọc màn đủ bảy ngày; màu không phải dấu hiệu duy nhất (số đếm và chữ ở cột Lượt hỏng, thẻ nổi khi rê).
+- Dải 7 ngày có nhãn đọc màn đủ bảy ngày; màu không phải dấu hiệu duy nhất (số đếm và chữ ở cột «Lượt hỏng, dừng», thẻ nổi khi rê).
 - 375 px: tên tác vụ và dải 7 ngày nằm trong tầm nhìn, cột còn lại cuộn trong khung; trang không cuộn ngang.
 
 ### 5. Xuất xứ component

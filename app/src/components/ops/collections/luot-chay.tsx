@@ -17,7 +17,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtInt } from "@/lib/format"
 import {
-  bayNgay, chuBuoc, chuLuc, chuNgay, chuThoiLuong, demKetQua, nguonThieuSo, SO_CU_PHUT,
+  bayNgay, chuBuoc, chuChay, chuLuc, chuNgay, chuThoiLuong, demKetQua, nguonThieuSo, SO_CU_PHUT,
   type KetQuaLuot, type NgayChay, type SoLuotChay, type SoLuotChayKetQua, type TacVuChay, type TacVuChuaDo,
 } from "@/lib/luot-chay"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
@@ -56,12 +56,15 @@ const HE_THONG_CUOI = "S99"
 
 type Hang = { loai: "do"; t: TacVuChay; hong: number; doDang: number } | { loai: "chua-do"; t: TacVuChuaDo }
 
-const mucHang = (h: Hang): number => (h.loai === "chua-do" ? 4 : h.hong ? 0 : h.doDang ? 1 : h.t.luot.length ? 2 : 3)
+/** Lịch chưa ghi sổ, hay tác vụ trong danh mục mà sổ chưa có dòng nào ghi giờ. */
+const chuaDo = (h: Hang): boolean => h.loai === "chua-do" || h.t.coGioTu === null
+const mucHang = (h: Hang): number => (h.loai === "chua-do" || chuaDo(h) ? 4 : h.hong ? 0 : h.doDang ? 1 : h.t.luot.length ? 2 : 3)
 const TABS: StatusTab<Hang>[] = [
-  { value: "hong", label: "Có lượt hỏng", tone: "bg-destructive", match: (h) => mucHang(h) <= 1 },
-  { value: "on", label: "Không lượt hỏng", tone: "bg-success", match: (h) => mucHang(h) === 2 },
+  { value: "hong", label: "Có lượt hỏng", tone: "bg-destructive", match: (h) => h.loai === "do" && h.hong > 0 },
+  { value: "do-dang", label: "Dừng giữa chừng", tone: "bg-warning", match: (h) => h.loai === "do" && h.doDang > 0 },
+  { value: "on", label: "Không hỏng, không dừng", tone: "bg-success", match: (h) => mucHang(h) === 2 },
   { value: "khong-luot", label: "Không có lượt", tone: "bg-muted-foreground/40", match: (h) => mucHang(h) === 3 },
-  { value: "chua-do", label: "Chưa đo", tone: "bg-muted-foreground/40", match: (h) => h.loai === "chua-do" },
+  { value: "chua-do", label: "Chưa đo", tone: "bg-muted-foreground/40", match: chuaDo },
 ]
 
 function chuNgayChay(n: NgayChay): string {
@@ -161,13 +164,14 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
         accessorFn: (h) => (h.loai === "do" ? (h.t.luot[0]?.luc ?? 0) : -1),
         header: ({ column }) => <DataGridColumnHeader title="Lượt gần nhất" column={column} />,
         cell: ({ row: { original: h } }) => {
-          if (h.loai === "chua-do") return <Badge variant="outline">Chưa đo</Badge>
+          if (h.loai === "chua-do" || chuaDo(h)) return <Badge variant="outline">Chưa đo</Badge>
           const l = h.t.luot[0]
           if (!l) return <span className="text-muted-foreground">Không có lượt</span>
           return (
             <div className="flex flex-col items-start gap-1">
               <Badge variant={KET_QUA[l.ketQua].variant}>{KET_QUA[l.ketQua].label}</Badge>
               <span className="text-muted-foreground text-xs tabular-nums">{chuLuc(l.luc)} · {chuThoiLuong(l.giay)}</span>
+              {l.chay ? <span className="text-muted-foreground text-xs whitespace-normal">{chuChay(l)}</span> : null}
             </div>
           )
         },
@@ -178,7 +182,7 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
         id: "so-luot",
         accessorFn: (h) => (h.loai === "do" ? h.t.luot.length : -1),
         header: ({ column }) => <DataGridColumnHeader title="Số lượt" column={column} />,
-        cell: ({ row: { original: h } }) => (h.loai === "do" ? <span data-so-luot={h.t.id}>{fmtInt(h.t.luot.length)}</span> : <span className="text-muted-foreground">—</span>),
+        cell: ({ row: { original: h } }) => (h.loai === "do" && !chuaDo(h) ? <span data-so-luot={h.t.id}>{fmtInt(h.t.luot.length)}</span> : <span className="text-muted-foreground">—</span>),
         size: 100,
         enableSorting: true,
         meta: { headerClassName: "text-end", cellClassName: "text-end tabular-nums" },
@@ -186,8 +190,8 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
       {
         id: "luot-xau",
         accessorFn: (h) => (h.loai === "do" ? h.hong * 1000 + h.doDang : -1),
-        header: ({ column }) => <DataGridColumnHeader title="Lượt hỏng" column={column} />,
-        cell: ({ row: { original: h } }) => (h.loai === "do" ? <LuotXau h={h} /> : <span className="text-muted-foreground text-xs whitespace-normal">{LY_DO[h.t.lyDo]}</span>),
+        header: ({ column }) => <DataGridColumnHeader title="Lượt hỏng, dừng" column={column} />,
+        cell: ({ row: { original: h } }) => (h.loai === "do" && !chuaDo(h) ? <LuotXau h={h} /> : <span className="text-muted-foreground text-xs whitespace-normal">{h.loai === "do" ? "Sổ chưa có lượt nào ghi giờ" : LY_DO[h.t.lyDo]}</span>),
         size: 330,
         enableSorting: true,
       },
@@ -195,9 +199,7 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
     [roles, so.nowMs],
   )
   const thieu = nguonThieuSo(so)
-  const coGioTu = so.tacVu.map((t) => t.coGioTu).filter((x): x is number => x !== null)
-  const batDau = coGioTu.length ? Math.min(...coGioTu) : null
-  const thieuNgay = batDau !== null && so.nowMs - batDau < 7 * 86_400_000
+  const coNetDut = so.tacVu.some((t) => bayNgay(t, so.nowMs).some((n) => n.muc === "chua-ghi-gio"))
   const cu = so.napLuc === null || so.nowMs - so.napLuc > SO_CU_PHUT * 60_000
   const chon = so.tacVu.find((t) => t.id === mo) ?? null
   return (
@@ -224,7 +226,7 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
             {so.napLuc === null ? "" : `Sổ nạp lúc ${chuLuc(so.napLuc)}. `}
             {thieu.chua.length ? `Chưa đo tác vụ nào của ${thieu.chua.join(", ")}. ` : ""}
             {thieu.motPhan.length ? `Mới đo một phần: ${thieu.motPhan.join(", ")}. ` : ""}
-            {thieuNgay && batDau !== null ? `Nhật ký chỉ ghi giờ từ ${chuLuc(batDau)}; ngày trước đó để ô nét đứt.` : ""}
+            {coNetDut ? "Ô nét đứt: ngày ấy nhật ký của tác vụ chưa ghi giờ." : ""}
           </>
         }
       />

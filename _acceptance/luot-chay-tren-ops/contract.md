@@ -5,7 +5,7 @@ slug: luot-chay-tren-ops
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: verified
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-24-luot-chay-tren-ops-design.md
 approved_by: Mạnh
 approved_at: 2026-12-24
@@ -85,3 +85,9 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `LC
 - Không ghi DB, không migration, không lịch mới. App Ops trên máy thu mở từ checkout chính khi cần xem, nên gộp và kéo `main` là đủ; lùi bằng hoàn lại PR.
 - Đường nền của vòng ghi bộ test app là đỏ (`duong-nen.md`), do một từ chính vòng thêm vào CONTEXT.md, đã sửa. Vì vậy không dùng nền ấy để coi ca đỏ nào là «có từ trước»:
   mọi ca đỏ của bộ test app ở lượt chấm đều tính là của vòng này, tới khi có số nền xanh trên 93fd5193b.
+- Kết quả một lượt đọc thẳng từ sổ (view của BT6). Vì vậy: lượt mới nhất ở dạng ngắn (Đồng bộ máy chủ, 1 hoặc 4 bước) hiện «Đang chạy» tới khi có lượt sau hoặc quá hai giờ, màn nói thêm
+  «đã chạy 1/11 bước, có thể đã xong»; lượt dừng giữa chừng mới nhất cũng hiện «Đang chạy» trong hai giờ ấy; lượt đã có một bước hỏng mà còn chạy tiếp hiện «Hỏng», thời lượng tính tới bước cuối đã ghi.
+- Bước tệp bọc mới thêm ở ĐẦU chuỗi mà bên ghi sổ chưa khai thì sổ gán nó vào lượt trước, nên bước hỏng hiện ở lượt trước. Gốc ở `pipeline/so-luot-chay/gom.mjs`, ngoài vòng này; ca SLM-AC-7 của BT6 đỏ khi
+  danh sách bước hai bên lệch nên khó lọt vào `main`.
+- Ghi nhầm vào DB chung của máy thu, 24/12: hai lần trong khoảng 03:31:25Z tới 03:31:43Z, script chụp màn tạm thiếu biến trỏ DB nên `scripts/dev-ops-account.mjs` chạy vào DB `oneinvest` lúc phiên không giữ khoá s4. Đổi mật khẩu
+  và xoá phiên đăng nhập của tài khoản thử `ops-test@local.test`, không dữ liệu nào khác. Script tạm nay dừng khi địa chỉ không phải cụm dùng một lần.

@@ -104,10 +104,11 @@ const muc = (ten: string): Muc => {
   return m
 }
 const tron = (ms: number) => Math.floor(ms / 1000) * 1000
-type LuotMau = { batDau: number; buoc?: string[]; ma?: Record<string, number>; gio?: boolean }
-/** Một lượt bắt đầu đúng `batDau` (ms), mỗi bước 10 giây; khuôn dòng như job_step ghi. */
-const dongLuot = (m: Muc, { batDau, buoc = m.steps, ma = {}, gio = true }: LuotMau) => buoc.map((b, i) =>
-  `JOB STEP [${m.job}] bước ${b} mã ${ma[b] ?? 0} giây 10 nhanh 0${gio ? ` luc ${new Date(tron(batDau) + (i + 1) * 10_000).toISOString().replace(/\.\d{3}Z$/, "Z")}` : ""}\n`).join("")
+type LuotMau = { batDau: number; buoc?: string[]; ma?: Record<string, number>; gio?: boolean; giay?: number }
+/** Một lượt bắt đầu đúng `batDau` (ms), mỗi bước `giay` giây; khuôn dòng như job_step ghi. */
+const NHANH = 0 // tách ra để lưới quét JSG-AC-4 không đọc nhầm mẫu chuỗi này thành bộ đọc neo cuối dòng
+const dongLuot = (m: Muc, { batDau, buoc = m.steps, ma = {}, gio = true, giay = 10 }: LuotMau) => buoc.map((b, i) =>
+  `JOB STEP [${m.job}] bước ${b} mã ${ma[b] ?? 0} giây ${giay} nhanh ${NHANH}${gio ? ` luc ${new Date(tron(batDau) + (i + 1) * giay * 1000).toISOString().replace(/\.\d{3}Z$/, "Z")}` : ""}\n`).join("")
 let stt = 0
 async function nap(m: Muc, luot: LuotMau[], khai: unknown = m.khai) {
   const log = path.join(TAM, `l${++stt}.log`)
@@ -172,24 +173,48 @@ const DEM_RIENG = `SELECT schedule, extract(epoch FROM dau) * 1000 AS luc, extra
  WHERE (dau AT TIME ZONE 'Asia/Ho_Chi_Minh')::date > (to_timestamp($1 / 1000.0) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 7
  ORDER BY schedule, dau DESC`
 
+/** Chữ mong đợi trên màn, viết riêng ở đây, không dùng hàm định dạng của app. */
+const NHAN_RIENG: Record<string, string> = { ok: "Xong", failed: "Hỏng" }
+const lucRieng = (ms: number) => { const d = new Date(ms + 7 * GIO).toISOString(); return `${d.slice(11, 16)} · ${d.slice(8, 10)}/${d.slice(5, 7)}` }
+const giayRieng = (s: number) => {
+  const [g, p, d] = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+  return (g ? [g && `${g} giờ`, p && `${p} phút`] : [p && `${p} phút`, d && `${d} giây`]).filter(Boolean).join(" ")
+}
+/** Từng lượt trên MÀN (ngăn và cột «Lượt gần nhất») so với câu đếm riêng. */
+async function kiemMan(so: So, rieng: { schedule: string; luc: string; giay: string; kq: string }[], ten: Record<string, string>) {
+  for (const [lich, nhan] of Object.entries(ten)) {
+    const mong = rieng.filter((r) => r.schedule === lich).map((r) => [lucRieng(Number(r.luc)), NHAN_RIENG[r.kq], giayRieng(Number(r.giay))])
+    const go = await dung({ ok: true, data: so })
+    try {
+      const hang = chu(hangCua(nhan))
+      assert.ok(hang.includes(`${mong[0][1]}${mong[0][0]} · ${mong[0][2]}`), `LCO-AC-1 ${lich}: «Lượt gần nhất» trên màn phải là ${mong[0].join(", ")}, có: ${hang}`)
+      await moNgan(nhan)
+      const co = [...nganMo()!.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("td")].map(chu)).map(([luc, kq, giay]) => [luc, Object.values(NHAN_RIENG).find((n) => kq.startsWith(n)) ?? kq, giay])
+      assert.deepEqual(co, mong, `LCO-AC-1 ${lich}: giờ, kết quả, thời lượng trên màn lệch câu đếm riêng`)
+    } finally {
+      await go()
+    }
+  }
+}
+
 test("LCO-AC-1 số lượt, giờ, thời lượng, kết quả bằng câu đếm riêng; mép 00:00 giờ VN; hai lịch một tên tác vụ là hai hàng", async () => {
   const nowMs = Date.now()
   const dau = dauTuan(nowMs)
   const nhanh = muc("s03-nap-15phut")
   await nap(nhanh, [
     { batDau: dau - 1000 }, // 23:59:59 của ngày thứ tám, vắt qua nửa đêm
-    { batDau: dau }, // đúng 00:00:00
-    { batDau: dau + 5 * GIO, ma: { [nhanh.steps[2]]: 7 } },
-    { batDau: dau + NGAY - 20_000 }, // vắt nửa đêm: thuộc ngày bắt đầu
+    { batDau: dau, giay: 12 }, // đúng 00:00:00
+    { batDau: dau + 5 * GIO, ma: { [nhanh.steps[2]]: 7 }, giay: 1 },
+    { batDau: dau + NGAY - 20_000, giay: 1250 }, // vắt nửa đêm: thuộc ngày bắt đầu
     { batDau: nowMs - 5 * GIO },
   ])
   await nap(muc("s03-nap-dem"), [{ batDau: dau + 2 * NGAY }, { batDau: dau + 3 * NGAY }])
   await nap(muc("cloud-sync"), [{ batDau: nowMs - 4 * GIO }])
 
+  const ten: Record<string, string> = { "s03-nap-15phut": "Nạp 15 phút", "s03-nap-dem": "Nạp đêm", "cloud-sync": "Đồng bộ máy chủ" }
+  const rieng = (await admin.query(DEM_RIENG, [nowMs])).rows
   const kiem = async (m: Doc) => {
     const so = await docSo(nowMs, m)
-    const rieng = (await admin.query(DEM_RIENG, [nowMs])).rows
-    const ten: Record<string, string> = { "s03-nap-15phut": "Nạp 15 phút", "s03-nap-dem": "Nạp đêm", "cloud-sync": "Đồng bộ máy chủ" }
     for (const [lich, nhan] of Object.entries(ten)) {
       const mong = rieng.filter((r) => r.schedule === lich).map((r) => `${Number(r.luc)}/${Number(r.giay)}/${r.kq}`)
       const co = cuaTen(so, nhan).luot.map((l) => `${l.luc}/${l.giay}/${l.ketQua}`)
@@ -209,6 +234,12 @@ test("LCO-AC-1 số lượt, giờ, thời lượng, kết quả bằng câu đ�
   assert.equal(chu(hangCua("Nạp đêm")?.querySelector("[data-so-luot]")), "2")
   assert.equal((await moNgan("Nạp 15 phút")).length, 4, "ngăn liệt kê đủ bốn lượt")
   await go()
+
+  await kiemMan(so, rieng, ten)
+  // Chiều đỏ của phép so trên màn: đổi đúng một ô của một lượt cũ (không phải lượt gần nhất) rồi dựng.
+  const doi = (them: (l: So["tacVu"][number]["luot"][number]) => object): So => ({ ...so, tacVu: so.tacVu.map((t) => (t.ten === "Nạp 15 phút" ? { ...t, luot: t.luot.map((l, i) => (i === 1 ? { ...l, ...them(l) } : l)) } : t)) })
+  for (const [o, sai] of [["giờ", doi((l) => ({ luc: l.luc + PHUT }))], ["thời lượng", doi((l) => ({ giay: (l.giay ?? 0) + PHUT }))], ["kết quả", doi(() => ({ ketQua: "failed" }))]] as const)
+    await assert.rejects(kiemMan(sai, rieng, ten), /trên màn lệch câu đếm riêng/, `chiều đỏ: sai ${o} trên màn phải đỏ`)
 
   const utc = await docPha("vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))", "new Date(Math.floor((nowMs - (SO_NGAY - 1) * NGAY_MS) / NGAY_MS) * NGAY_MS)")
   await assert.rejects(kiem(utc), /LCO-AC-1 s03-nap-15phut: lượt trên màn lệch câu đếm riêng/, "chiều đỏ: mốc theo giờ UTC phải làm ca mép đỏ")
@@ -286,6 +317,28 @@ test("LCO-AC-3 bốn kết quả đi qua sổ thật ra đúng bốn nhãn cho �
   await assert.rejects(kiem(doi), /LCO-AC-3 lượt 1 phải là «Đang chạy»/, "chiều đỏ: đổi chỗ hai nhãn phải đỏ")
 })
 
+test("LCO-AC-3 lượt ngắn vẫn «Xong» nhưng nêu số bước đã chạy; ngăn không nói lượt nào cũng đủ bước", async () => {
+  const nowMs = Date.now()
+  const m = muc("cloud-sync")
+  await nap(m, [{ batDau: nowMs - 7 * GIO }, { batDau: nowMs - 6 * GIO, buoc: m.steps.slice(0, 4) }, { batDau: nowMs - 5 * GIO, buoc: ["sync-cloud"] }])
+  const go = await dung({ ok: true, data: await docSo(nowMs) })
+  const luot = await moNgan("Đồng bộ máy chủ")
+  assert.deepEqual(luot.map((t) => t.includes("Xong")), [true, true, true])
+  assert.deepEqual(luot.map((t) => /Chạy (\d+\/\d+) bước/.exec(t)?.[1] ?? null), ["1/11", "4/11", null], "lượt ngắn nêu số bước đã chạy, lượt đủ bước thì không")
+  assert.ok(chu(nganMo()).includes("11 bước khi chạy đủ") && !chu(nganMo()).includes("bước mỗi lượt"))
+  await go()
+
+  // Lượt mới nhất vừa kết ở dạng ngắn: sổ để «đang chạy» tới hai giờ, màn phải nói có thể đã xong. Lượt dở thật thì không nói vậy.
+  await nap(m, [{ batDau: nowMs - 10 * PHUT, buoc: ["sync-cloud"] }])
+  const dem = muc("s03-nap-dem")
+  await nap(dem, [{ batDau: nowMs - 10 * PHUT, buoc: dem.steps.slice(0, 2) }])
+  const go2 = await dung({ ok: true, data: await docSo(nowMs) })
+  assert.ok(chu(hangCua("Đồng bộ máy chủ")).includes("đã chạy 1/11 bước, có thể đã xong"), `bảng nêu lượt ngắn có thể đã xong, có: ${chu(hangCua("Đồng bộ máy chủ"))}`)
+  assert.ok(chu(hangCua("Nạp đêm")).includes("đã chạy 2/8 bước") && !chu(hangCua("Nạp đêm")).includes("có thể đã xong"))
+  assert.match((await moNgan("Đồng bộ máy chủ"))[0], /Đang chạyĐã chạy 1\/11 bước, có thể đã xong/)
+  await go2()
+})
+
 // ---- AC-4 ----
 
 test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «chưa ghi giờ»; lịch khai chưa đo mà có sổ hiện như đã đo", async () => {
@@ -310,6 +363,16 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   assert.deepEqual([cuaTen(so, "Thu hằng ngày").luot.length, cuaTen(so, "Thu hằng ngày").nguon], [1, "S02"], "lịch khai chưa đo mà có sổ thì hiện như đã đo")
   assert.equal(so.chuaDo.length, 17, "lịch ấy rời danh sách chưa đo")
   assert.ok(!nguonThieuSo(so).chua.includes("S02"), "mã nguồn rời chú thích «chưa đo»")
+  const go = await dung({ ok: true, data: so })
+  const hang = chu(hangCua("Thu hằng ngày"))
+  assert.ok(hang.includes("S02") && hang.includes("Xong") && !hang.includes("Chưa đo"), `hàng trên màn phải như đã đo, có: ${hang}`)
+  assert.equal(chu(hangCua("Thu hằng ngày")?.querySelector("[data-so-luot]")), "1")
+  const chuThich = /Chưa đo tác vụ nào của ([^.]*)\./.exec(chu(document.querySelector("[data-luot-chay]")))?.[1]
+  assert.ok(chuThich && !chuThich.includes("S02"), `chú thích không còn S02, có: ${chuThich}`)
+  // Danh mục có tác vụ mà sổ chưa có dòng nào ghi giờ: «Chưa đo», không phải «không có lượt».
+  await bam(tab("Chưa đo"), "tab «Chưa đo»")
+  assert.ok(chu(hangCua("Thu và nạp")).includes("Chưa đo"), "tác vụ chưa có dòng nào trong sổ đứng ở tab «Chưa đo»")
+  await go()
   const gom = await docPha("min(started_at) AS tu", "min(min(started_at)) OVER (PARTITION BY job) AS tu")
   await assert.rejects(kiem(gom), /LCO-AC-4 lịch đêm/, "chiều đỏ: gom mốc theo tên tác vụ, bỏ lịch, phải đỏ")
 })
@@ -324,7 +387,11 @@ test("LCO-AC-5 không tên thô nào của sổ xuống trình duyệt; bước,
   const coNhan = mau(`${GIA}-dem`, `${GIA}-daily`, [`thu-${GIA}`, "chuyen-tin", "buoc-chua-nhan", "buoc-bon", "buoc-nam", "buoc-sau"], "S05")
   const la = mau(`${GIA}-la`, `la-${GIA}`, [`mo-${GIA}`, "dong-la"], "S06")
   const la2 = mau(`hai-${GIA}`, `la-hai-${GIA}`, ["mot-la"], null)
-  await nap(coNhan, [{ batDau: nowMs - 6 * GIO, ma: { [coNhan.steps[0]]: 4 } }, { batDau: nowMs - 5 * GIO, ma: { "buoc-chua-nhan": 5 } }], coNhan.khai)
+  await nap(coNhan, [{ batDau: nowMs - 6 * GIO, ma: { [coNhan.steps[0]]: 4 } }, { batDau: nowMs - 5 * GIO, ma: { "buoc-chua-nhan": 5 } },
+    // Bước tệp bọc đã in mà bên ghi chưa khai: sổ để trống số thứ tự.
+    { batDau: nowMs - 4.5 * GIO, buoc: [...coNhan.steps.slice(0, 2), "buoc-ngoai-khai"], ma: { "buoc-ngoai-khai": 6 } },
+    { batDau: nowMs - 4 * GIO, buoc: [...coNhan.steps, "buoc-them-cuoi"], ma: { "buoc-them-cuoi": 7 } }], coNhan.khai)
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM job_step_runs WHERE step_no IS NULL")).rows[0].n, 2, "hai bước ngoài khai phải vào sổ không số thứ tự")
   await nap(la, [{ batDau: nowMs - 4 * GIO, ma: { [la.steps[0]]: 1 } }], la.khai)
   await nap(la2, [{ batDau: nowMs - 3 * GIO }], la2.khai)
   for (const m of ["s06-ngay", "nap-s05", "cloud-sync"].map(muc)) await nap(m, [{ batDau: nowMs - 2 * GIO - 5 * PHUT, ma: { [m.steps[0]]: 1 } }])
@@ -345,12 +412,16 @@ test("LCO-AC-5 không tên thô nào của sổ xuống trình duyệt; bước,
       let html = document.body.innerHTML
       const chuHang = hangBang().map(chu).join(" | ")
       await bam(tab("Có lượt hỏng"), "tab «Có lượt hỏng»")
-      for (const t of ["Tác vụ mẫu có băm", "Tác vụ chưa có nhãn 1", "Tác vụ chưa có nhãn 2"].filter((x) => hangCua(x))) {
+      const co = ["Tác vụ mẫu có băm", "Tác vụ chưa có nhãn 1", "Tác vụ chưa có nhãn 2"].filter((x) => hangCua(x))
+      assert.ok(co.includes("Tác vụ mẫu có băm") && co.length === 2, `tab «Có lượt hỏng» phải có tác vụ mẫu và đúng một tác vụ lạ hỏng, có ${co.length}`)
+      for (const t of co) {
         const luot = await moNgan(t)
         html += document.body.innerHTML
         if (t === "Tác vụ mẫu có băm") {
-          assert.ok(luot[0].includes("Ở bước 3/6 (chưa có nhãn), mã thoát 5"), "bước chưa có nhãn phải hiện «bước 3/6 (chưa có nhãn)»")
-          assert.ok(luot[1].includes("Ở bước 1/6 «Thu mẫu», mã thoát 4"), "bước có nhãn qua băm phải hiện nhãn")
+          assert.ok(luot[1].includes("Ở bước 3/6 (chưa có nhãn), mã thoát 6"), `LCO-AC-5 bước ngoài khai phải có số thứ tự, có: ${luot[1]}`)
+          assert.ok(luot[0].includes("Ở bước 7/7 (chưa có nhãn), mã thoát 7"), "bước ngoài khai đứng sau bước cuối: tổng không nhỏ hơn số thứ tự")
+          assert.ok(luot[2].includes("Ở bước 3/6 (chưa có nhãn), mã thoát 5"), "bước chưa có nhãn phải hiện «bước 3/6 (chưa có nhãn)»")
+          assert.ok(luot[3].includes("Ở bước 1/6 «Thu mẫu», mã thoát 4"), "bước có nhãn qua băm phải hiện nhãn")
         }
         await React.act(async () => { document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })) })
         await React.act(async () => { await new Promise((r) => setTimeout(r, 30)) })
@@ -369,6 +440,8 @@ test("LCO-AC-5 không tên thô nào của sổ xuống trình duyệt; bước,
   console.log(`LCO-AC-5 đã quét ${ten.length} tên của sổ, có mặt 0`)
   const kem = await docPha("?.[1] ?? null }", "?.[1] ?? null, goc: xau } as never")
   await assert.rejects(kiem(kem), /LCO-AC-5 dữ liệu truyền xuống có tên thô/, "đối chứng: truyền kèm tên gốc thì phép quét phải đỏ")
+  const tho = await docPha("nguon: m.source_code, ten: la.length", "nguon: m.schedule, ten: la.length")
+  await assert.rejects(kiem(tho), /LCO-AC-5 HTML có tên thô/, "đối chứng: in tên lịch ra màn thì phép quét HTML phải đỏ")
 })
 
 // ---- AC-7 ----
@@ -449,6 +522,61 @@ test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng,
     await khoa.query("ROLLBACK")
     await khoa.end()
   }
+})
+
+test("LCO-AC-7 kết nối đứt giữa câu đọc: vùng ra lỗi, không sự kiện lỗi nào bị bỏ rơi, không sót bộ nghe trên kết nối trả về pool", async () => {
+  const nowMs = Date.now()
+  await nap(muc("s03-nap-15phut"), [{ batDau: nowMs - 3 * GIO }])
+  const kiem = async (d: Doc) => {
+    let c: pg.PoolClient | undefined
+    let loi = 0
+    let boRoi = 0
+    const db = {
+      connect: async () => {
+        c = await pool.connect()
+        const that = c.emit.bind(c)
+        c.emit = ((ev: string, ...a: unknown[]) => {
+          if (ev === "error") {
+            loi += 1
+            // Node ném lỗi ngoài mọi try/catch khi không ai nghe «error»: đếm rồi nuốt, để ca báo bằng câu của mình.
+            if (c!.listenerCount("error") === 0) { boRoi += 1; return false }
+          }
+          return that(ev as never, ...(a as never[]))
+        }) as typeof c.emit
+        return c
+      },
+    } as Pick<pg.Pool, "connect">
+    const khoa = new pg.Client({ connectionString: urlCua(S) })
+    await khoa.connect()
+    try {
+      await khoa.query("BEGIN; LOCK TABLE job_step_runs IN ACCESS EXCLUSIVE MODE")
+      const doi = d.docSoLuotChayAnToan(db, nowMs)
+      const pid = async () => (await khoa.query("SELECT pid FROM pg_locks WHERE NOT granted AND relation = 'job_step_runs'::regclass")).rows[0]?.pid as number | undefined
+      let p = await pid()
+      for (let i = 0; i < 100 && !p; i += 1) { await new Promise((x) => setTimeout(x, 20)); p = await pid() }
+      assert.ok(p, "câu đọc phải đang chờ khoá")
+      await khoa.query("SELECT pg_terminate_backend($1)", [p])
+      assert.deepEqual(await doi, { ok: false })
+      await new Promise((x) => setTimeout(x, 50))
+    } finally {
+      await khoa.query("ROLLBACK")
+      await khoa.end()
+    }
+    assert.ok(loi > 0, "đứt kết nối phải phát sự kiện lỗi, không thì ca này không đo gì")
+    assert.equal(boRoi, 0, "LCO-AC-7 sự kiện lỗi của kết nối không ai nghe")
+  }
+  await kiem(doc)
+  // DB tắt hẳn: Node ném AggregateError có câu rỗng; nhật ký máy chủ vẫn phải nêu mã lỗi.
+  const dong = new pg.Pool({ connectionString: "postgres://x:x@localhost:1/x" })
+  const ghi: string[] = []
+  const goc = console.error
+  console.error = (...a: unknown[]) => { ghi.push(a.join(" ")) }
+  try { assert.deepEqual(await doc.docSoLuotChayAnToan(dong, nowMs), { ok: false }) } finally { console.error = goc; await dong.end() }
+  assert.match(ghi.join("\n"), /ECONNREFUSED/, "nhật ký nêu mã lỗi khi DB tắt")
+  const soNghe = async () => { const c = await pool.connect(); const n = c.listenerCount("error"); c.release(); return n }
+  const truoc = await soNghe()
+  for (let i = 0; i < 3; i += 1) await docSo(nowMs)
+  assert.equal(await soNghe(), truoc, "đọc xong phải gỡ bộ nghe")
 })
 
 // ---- AC-8, đối chứng ----

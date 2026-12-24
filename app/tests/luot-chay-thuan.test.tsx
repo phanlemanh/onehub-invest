@@ -23,7 +23,7 @@ const NGAY = 24 * GIO
 const NOW = Date.parse("2026-12-24T05:00:00Z") // 12:00 giờ VN
 type Luot = lib.LuotChay
 type So = lib.SoLuotChay
-const luot = (ketQua: Luot["ketQua"], truocNgay: number, them: Partial<Luot> = {}): Luot => ({ khoa: `${ketQua}-${truocNgay}`, luc: NOW - truocNgay * NGAY, giay: 60, ketQua, buoc: null, ma: null, ...them })
+const luot = (ketQua: Luot["ketQua"], truocNgay: number, them: Partial<Luot> = {}): Luot => ({ khoa: `${ketQua}-${truocNgay}`, luc: NOW - truocNgay * NGAY, giay: 60, ketQua, buoc: null, ma: null, chay: null, ...them })
 const tacVu = (ds: Luot[], them: Partial<lib.TacVuChay> = {}): lib.TacVuChay => ({ id: "tv-1", nguon: "S03", ten: "Nạp mẫu", tongBuoc: 6, luot: ds, coGioTu: NOW - 6 * NGAY, ...them })
 const chuaDo = CHUA_DO.map((k, i) => ({ id: `cd-${i + 1}`, nguon: k.nguon, ten: k.ten, lyDo: k.lyDo }))
 const so = (them: Partial<So> = {}): So => ({ nowMs: NOW, napLuc: NOW - 60_000, tacVu: TAC_VU.map((t, i) => tacVu([luot("ok", 0)], { id: `tv-${i + 1}`, nguon: t.nguon, ten: t.ten })), chuaDo, ...them })
@@ -44,6 +44,11 @@ test("LCO-AC-3 màu của ngày theo kết quả xấu nhất, bốn nhãn, đan
   assert.equal(lib.chuBuoc(luot("incomplete", 0, { buoc: { so: 2, tong: 6, ten: "Chuyển bài" } })), "bước 2/6 «Chuyển bài»")
   assert.ok(chu(ve(so({ tacVu: [tacVu([luot("incomplete", 0, { buoc: { so: 1, tong: 4, ten: "Thu bài" } })])] }))).includes("dừng sau bước 1/4 «Thu bài»"))
 
+  // Màu trên màn: mỗi mức một lớp riêng, đọc từ HTML đã dựng.
+  const muoi = ve(so({ chuaDo: [], tacVu: [tacVu([luot("open", 0), luot("ok", 1), luot("incomplete", 2), luot("failed", 3)], { coGioTu: NOW - 5 * NGAY })] }))
+  const mau = Object.fromEntries([...muoi.matchAll(/data-muc="([^"]+)" class="([^"]+)"/g)].map((m) => [m[1], m[2].split(" ").filter((c) => /^(bg|border)-(?!dashed)/.test(c)).join(" ")]))
+  assert.deepEqual(mau, { "chua-ghi-gio": "border-muted-foreground/40", "khong-luot": "bg-muted-foreground/25", hong: "bg-destructive", "do-dang": "bg-warning", dat: "bg-success", "dang-chay": "bg-info" }, "LCO-AC-3 màu trên màn")
+
   // Chiều đỏ: đảo thứ tự xấu nhất.
   const goc = readFileSync(path.join(APP, "src/lib/luot-chay.ts"), "utf8")
   const tu = 'hong ? "hong" : doDang ? "do-dang" : ds.some((l) => l.ketQua === "ok") ? "dat" : "dang-chay"'
@@ -53,6 +58,26 @@ test("LCO-AC-3 màu của ngày theo kết quả xấu nhất, bốn nhãn, đan
   writeFileSync(f, goc.replace(tu, 'ds.some((l) => l.ketQua === "ok") ? "dat" : doDang ? "do-dang" : hong ? "hong" : "dang-chay"').replace(/from "\.\//g, 'from "@/lib/'))
   const pha = (await import(pathToFileURL(f).href)) as typeof lib
   assert.throws(() => kiem(pha), /LCO-AC-3 màu của ngày sai/, "đảo thứ tự xấu nhất phải đỏ")
+})
+
+test("LCO-AC-3 tab và cột tách lượt hỏng khỏi lượt dừng giữa chừng", () => {
+  const dung = { buoc: { so: 1, tong: 4, ten: "Thu bài" } }
+  const html = ve(so({ chuaDo: [], tacVu: [
+    tacVu([luot("failed", 0, dung), luot("incomplete", 1, dung)], { id: "tv-1", ten: "Cả hai" }),
+    tacVu([luot("incomplete", 0, dung)], { id: "tv-2", ten: "Chỉ dừng" }),
+    tacVu([luot("ok", 0)], { id: "tv-3", ten: "Chỉ xong" }),
+  ] }))
+  const dem = Object.fromEntries([...html.matchAll(/<button[^>]*role="tab"[\s\S]*?<\/button>/g)].map((m) => /^(.*?) (\d+)$/.exec(chu(m[0]).trim())!.slice(1)))
+  assert.deepEqual(dem, { "Tất cả": "3", "Có lượt hỏng": "1", "Dừng giữa chừng": "2", "Không hỏng, không dừng": "1", "Không có lượt": "0", "Chưa đo": "0" })
+  assert.ok(chu(html).includes("Lượt hỏng, dừng"), "cột nói đủ hai loại nó liệt kê")
+})
+
+test("LCO-AC-4 chú thích ô nét đứt có mặt đúng khi bảng có ô «chưa ghi giờ», không nêu một mốc chung", () => {
+  const CAU = "Ô nét đứt: ngày ấy nhật ký của tác vụ chưa ghi giờ."
+  const cu = tacVu([luot("ok", 0)], { id: "tv-1", ten: "Ghi lâu", coGioTu: NOW - 10 * NGAY })
+  const moi = tacVu([luot("ok", 0)], { id: "tv-2", ten: "Ghi muộn", coGioTu: NOW - 2 * NGAY })
+  const co = (ds: lib.TacVuChay[]) => { const c = chu(ve(so({ tacVu: ds }))); assert.ok(!c.includes("chỉ ghi giờ từ")); return c.includes(CAU) }
+  assert.deepEqual([co([cu, moi]), co([cu]), co([moi]), co([cu, { ...moi, luot: [], coGioTu: null }])], [true, false, true, true])
 })
 
 test("LCO-AC-4 mỗi lịch chưa đo một hàng kèm lý do; chú thích tách hai nhóm; «chưa ghi giờ» khác «không có lượt»", () => {
@@ -104,5 +129,6 @@ test("LCO-AC-6 danh mục app khớp danh mục bên ghi sổ; thêm, bớt, đ�
   assert.deepEqual(lech(muc, [...chuaIn, { schedule: "lich-moi" }]), ["lich-moi: chưa đo, app thiếu"])
   assert.deepEqual(lech(muc.filter((m) => m.schedule !== "cloud-sync"), chuaIn), ["cloud-sync: app có, bên ghi không"])
   assert.deepEqual(lech(sua("nap-s05", (s) => [...s, "moi"]), chuaIn), ["nap-s05: 5 bước, app khai 4"])
+  assert.deepEqual(lech(sua("nap-s05", (s) => s.slice(0, 3)), chuaIn), ["nap-s05: 3 bước, app khai 4"])
   assert.deepEqual(lech(sua("nap-s05", ([a, b, c, d]) => [a, b, d, c]), chuaIn), ["nap-s05: bước 3 lệch", "nap-s05: bước 4 lệch"])
 })

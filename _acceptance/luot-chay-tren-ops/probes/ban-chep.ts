@@ -1,8 +1,11 @@
 // ban-chep.ts — BT6b AC-9 (E10), gọi từ ban-chep.sh. DATABASE_URL trỏ DB của riêng lượt, chỉ có bảng job_step_runs và view job_runs chép từ
 // sổ thật. In tên việc của app và số đếm, không in tên trong sổ.
 // Thư mục này không có node_modules: dùng luôn pool của app, nó đọc DATABASE_URL.
+import { createHash } from "node:crypto"
+
 import { pool } from "../../../app/src/lib/db"
 import { docSoLuotChay } from "../../../app/src/lib/luot-chay-doc"
+import { CHUA_DO, TAC_VU } from "../../../app/src/lib/luot-chay-danh-muc"
 
 const TOI_DA_MS = 2_000
 const DONG_TOI_THIEU = 400_000
@@ -11,20 +14,43 @@ const DONG_TOI_THIEU = 400_000
 const DEM_RIENG = `SELECT schedule, job, max(ma) AS nguon, count(*)::int AS luot, count(*) FILTER (WHERE hong)::int AS hong
   FROM (SELECT schedule, job, run_key, max(source_code) AS ma, min(started_at) AS dau, bool_or(exit_code <> 0) AS hong FROM job_step_runs GROUP BY 1, 2, 3) x
  WHERE (dau AT TIME ZONE 'Asia/Ho_Chi_Minh')::date > ($1::timestamptz AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 7
- GROUP BY 1, 2`
+ GROUP BY 1, 2 ORDER BY 1, 2`
+
+type Dem = { ten: string; nguon: string | null; luot: number; hong: number }
+const bam = (c: string) => (c.startsWith("sha256:") ? c : `sha256:${createHash("sha256").update(c).digest("hex")}`)
+/** Tên việc của app cho một cặp (lịch, tác vụ) trong sổ, tra riêng ở đây, không đi qua bộ đọc. */
+const tenCua = (schedule: string, job: string): string =>
+  TAC_VU.find((k) => bam(k.schedule) === bam(schedule) && bam(k.job) === bam(job))?.ten ?? CHUA_DO.find((k) => bam(k.schedule) === bam(schedule))?.ten ?? "không nhận ra"
+/** Từng tác vụ một, theo tên: đổi chỗ số của hai tác vụ cùng nguồn cũng là lệch. */
+function lechTacVu(app: Dem[], rieng: Dem[]): string[] {
+  const khoa = (ds: Dem[]) => ds.map((d) => `${d.nguon ?? "hệ thống"} · ${d.ten}: ${d.luot} lượt, ${d.hong} hỏng`).sort()
+  const [a, b] = [khoa(app), khoa(rieng)]
+  return [...a.filter((x) => !b.includes(x)).map((x) => `app ${x}`), ...b.filter((x) => !a.includes(x)).map((x) => `đếm riêng ${x}`), ...(a.length === b.length ? [] : [`app ${a.length} tác vụ, đếm riêng ${b.length}`])]
+}
 
 async function chinh(): Promise<number> {
   const { rows: [{ nap }] } = await pool.query<{ nap: Date }>("SELECT max(loaded_at) AS nap FROM job_step_runs")
   if (!nap) { console.log("ban-chep: sổ trong bản chép trống"); return 3 }
   console.log(`ban-chep: bản chép nạp sổ lần cuối ${nap.toISOString()}`)
   const so = await docSoLuotChay(pool, nap.getTime())
-  const rieng = (await pool.query(DEM_RIENG, [nap])).rows as { nguon: string | null; luot: number; hong: number }[]
-  const khoa = (ds: { nguon: string | null; luot: number; hong: number }[]) => ds.map((d) => `${d.nguon ?? "hệ thống"}:${d.luot}:${d.hong}`).sort()
+  const rieng = (await pool.query(DEM_RIENG, [nap])).rows as { schedule: string; job: string; nguon: string | null; luot: number; hong: number }[]
+  const dem = new Map<string, number>()
+  const tenRieng = (schedule: string, job: string): string => {
+    const t = tenCua(schedule, job)
+    const n = (dem.get(t) ?? 0) + 1
+    dem.set(t, n)
+    return n > 1 ? `${t} ${n}` : t
+  }
+  const demRieng: Dem[] = rieng.map((r) => ({ ten: tenRieng(r.schedule, r.job), nguon: r.nguon, luot: r.luot, hong: r.hong }))
   const cuaApp = so.tacVu.filter((t) => t.luot.length).map((t) => ({ ten: t.ten, nguon: t.nguon, luot: t.luot.length, hong: t.luot.filter((l) => l.ketQua === "failed").length }))
   for (const t of cuaApp) console.log(`  ${t.nguon ?? "hệ thống"} · ${t.ten}: ${t.luot} lượt, ${t.hong} hỏng`)
   let loi = 0
-  const [a, b] = [khoa(cuaApp), khoa(rieng)]
-  if (JSON.stringify(a) !== JSON.stringify(b)) { console.log(`LỆCH: app ${a.join(" ")} | đếm riêng ${b.join(" ")}`); loi = 1 }
+  for (const x of lechTacVu(cuaApp, demRieng)) { console.log(`LỆCH: ${x}`); loi = 1 }
+  // Chiều đỏ, trên số cố định để không phụ thuộc sổ: hai tác vụ cùng nguồn bị đổi chỗ số cho nhau thì phép so phải bắt được cả bốn vế.
+  const mau: Dem[] = [{ ten: "A", nguon: "S03", luot: 5, hong: 1 }, { ten: "B", nguon: "S03", luot: 2, hong: 0 }]
+  const doiCho = lechTacVu([{ ...mau[0], luot: 2, hong: 0 }, { ...mau[1], luot: 5, hong: 1 }], mau).length
+  console.log(`ban-chep: đối chứng đổi chỗ số của hai tác vụ cùng nguồn: bắt được ${doiCho}/4 vế, để nguyên ${lechTacVu(mau, mau).length}`)
+  if (doiCho !== 4 || lechTacVu(mau, mau).length) loi = 1
   const nguon = (ds: { nguon: string | null }[]) => [...new Set(ds.map((d) => d.nguon).filter((x) => x !== null))].sort()
   const [na, nb] = [nguon(cuaApp), nguon(rieng)]
   if (na.join() !== nb.join() || na.length === 0) { console.log(`LỆCH nguồn: app ${na.join(", ")} | đếm riêng ${nb.join(", ")}`); loi = 1 }

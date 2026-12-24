@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // man-nap.mjs — nạp sổ mẫu cho man.sh bằng bên ghi thật của pipeline (napJob). Chỉ nhận DB của cụm dùng một lần. Bảy ngày lượt của năm lịch;
-// một lượt nạp S03 hôm qua hỏng ở bước 2, một lượt cùng lịch dừng giữa chừng hôm kia, lượt mới nhất của lịch đêm đang chạy.
+// một lượt nạp S03 hôm qua hỏng ở bước 2, một lượt cùng lịch dừng giữa chừng hôm kia, lượt mới nhất của lịch đêm đang chạy,
+// một lượt đồng bộ ngắn bốn bước.
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -36,7 +37,9 @@ try {
   await nap("s03-nap-dem", [...deu(4, NGAY, NGAY), { luc: NAY - 60_000, buoc: dem.slice(0, 2) }]);
   await nap("s06-ngay", deu(7, NGAY));
   await nap("nap-s05", deu(7, NGAY, 5 * GIO));
-  await nap("cloud-sync", deu(40, 4 * GIO, 3 * GIO + 600_000));
+  const dongBo = deu(40, 4 * GIO, 3 * GIO + 600_000);
+  dongBo[2] = { ...dongBo[2], buoc: MUC_THAT.find((x) => x.ten === "cloud-sync").steps.slice(0, 4) };
+  await nap("cloud-sync", dongBo);
 } finally {
   await db.end();
   rmSync(tam, { recursive: true, force: true });

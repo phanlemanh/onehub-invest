@@ -9,7 +9,7 @@ import { vnDayKey, vnDayStart } from "./format"
 import { SO_NGAY, type KetQuaLuot, type LuotChay, type SoLuotChay, type SoLuotChayKetQua, type TacVuChay } from "./luot-chay"
 import { CHUA_DO, TAC_VU, type BuocKhai, type ChuaDoKhai, type TacVuKhai } from "./luot-chay-danh-muc"
 
-/** Hạn chung của cả lượt đọc, tính cả lúc chờ khoá bảng. */
+/** Hạn chung của các câu đọc, tính cả lúc chờ khoá bảng; không tính lúc chờ mượn kết nối. */
 const HAN_MS = 5_000
 const NGAY_MS = 86_400_000
 
@@ -19,17 +19,20 @@ const DANH_MUC: DanhMuc = { tacVu: TAC_VU, chuaDo: CHUA_DO }
 type DongMoc = { schedule: string; job: string; source_code: string | null; tu: Date | null; nap: Date }
 type DongLuot = {
   schedule: string; job: string; started_at: Date; ended_at: Date; status: KetQuaLuot
-  steps_expected: number; failed_step: string | null; failed_exit_code: number | null; last_step: string; step_no: number | null
+  steps_seen: number; steps_expected: number; failed_step: string | null; failed_exit_code: number | null; last_step: string; step_no: number; ends_run: boolean
 }
 
 const MOC_SQL = `SELECT schedule, job, max(source_code) AS source_code, min(started_at) AS tu, max(loaded_at) AS nap
   FROM job_step_runs GROUP BY schedule, job ORDER BY schedule, job`
+// Bước tệp bọc đã in mà bên ghi chưa khai thì step_no trống: lấy vị trí của nó trong lượt. Dòng không giờ vẫn tính vào vị trí.
 // Gom số thứ tự bước một lần rồi nối: sổ không có chỉ mục theo lượt, tra riêng từng lượt mất 38 giây ở cỡ 90 ngày.
 const LUOT_SQL = `WITH luot AS MATERIALIZED (SELECT * FROM job_runs WHERE started_at >= $1),
   buoc AS (
-    SELECT DISTINCT ON (schedule, job, run_key, step) schedule, job, run_key, step, step_no
-      FROM job_step_runs WHERE started_at >= $1 ORDER BY schedule, job, run_key, step, (exit_code <> 0) DESC, id)
-  SELECT l.schedule, l.job, l.started_at, l.ended_at, l.status, l.steps_expected, l.failed_step, l.failed_exit_code, l.last_step, b.step_no
+    SELECT DISTINCT ON (schedule, job, run_key, step) schedule, job, run_key, step, COALESCE(step_no, vi_tri)::integer AS step_no, ends_run
+      FROM (SELECT *, row_number() OVER (PARTITION BY schedule, job, run_key ORDER BY id) AS vi_tri
+              FROM job_step_runs WHERE started_at >= $1 OR started_at IS NULL) d
+     ORDER BY schedule, job, run_key, step, (exit_code <> 0) DESC, id)
+  SELECT l.schedule, l.job, l.started_at, l.ended_at, l.status, l.steps_seen, l.steps_expected, l.failed_step, l.failed_exit_code, l.last_step, b.step_no, b.ends_run
     FROM luot l
     LEFT JOIN buoc b ON b.schedule = l.schedule AND b.job = l.job AND b.run_key = l.run_key AND b.step = COALESCE(l.failed_step, l.last_step)
    ORDER BY l.started_at DESC, l.run_key DESC`
@@ -55,23 +58,31 @@ function doiLuot(r: DongLuot, khoa: string, buoc: readonly BuocKhai[]): LuotChay
     luc: r.started_at.getTime(),
     giay: r.status === "open" ? null : Math.round((r.ended_at.getTime() - r.started_at.getTime()) / 1000),
     ketQua: r.status,
-    buoc: xau === null ? null : { so: r.step_no, tong: r.steps_expected, ten: buoc.find(([k]) => khop(xau, k))?.[1] ?? null },
+    buoc: xau === null ? null : { so: r.step_no, tong: Math.max(r.steps_expected, r.step_no), ten: buoc.find(([k]) => khop(xau, k))?.[1] ?? null },
     ma: r.status === "failed" ? r.failed_exit_code : null,
+    chay: (r.status === "ok" || r.status === "open") && r.steps_seen < r.steps_expected ? { so: r.steps_seen, tong: r.steps_expected, coTheXong: r.status === "open" && r.ends_run } : null,
   }
 }
 
 export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, danhMuc: DanhMuc = DANH_MUC): Promise<SoLuotChay> {
   const tu = vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))
   const client = await db.connect()
+  // Kết nối đã mượn thì pool thôi nghe «error»; không ai nghe mà DB đứt là Node ném lỗi ngoài mọi try/catch. Câu đang chạy tự báo hỏng.
+  const nghe = () => {}
+  client.on("error", nghe)
   let dong: Awaited<ReturnType<typeof docDong>>
+  let hong: Error | undefined
   try {
     dong = await docDong(client, tu)
   } catch (e) {
     // Lùi giao dịch mà cũng hỏng thì bỏ hẳn kết nối, không trả nó về pool.
-    client.release(await client.query("ROLLBACK").then(() => undefined, (l: Error) => l))
+    hong = await client.query("ROLLBACK").then(() => undefined, (l: Error) => l)
     throw e
+  } finally {
+    // Trả trước rồi mới gỡ: pool nghe lại ngay trong release.
+    client.release(hong)
+    client.off("error", nghe)
   }
-  client.release()
 
   const conLai = new Set(dong.moc)
   const tacVu: TacVuChay[] = []
@@ -105,12 +116,15 @@ export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, da
   }
 }
 
+/** DB tắt hẳn thì Node ném AggregateError có câu rỗng, chỉ còn mã. */
+const moTaLoi = (e: unknown): string => (e instanceof Error ? [(e as { code?: string }).code, e.message].filter(Boolean).join(" ") || e.name : String(e))
+
 /** Cho trang: lỗi thì vùng hiện hộp lỗi. Câu lỗi của DB ở lại nhật ký máy chủ. */
 export async function docSoLuotChayAnToan(db: Pick<Pool, "connect">, nowMs: number, danhMuc?: DanhMuc): Promise<SoLuotChayKetQua> {
   try {
     return { ok: true, data: await docSoLuotChay(db, nowMs, danhMuc) }
   } catch (e) {
-    console.error("[luot-chay] không đọc được sổ lượt chạy:", e instanceof Error ? e.message : String(e))
+    console.error("[luot-chay] không đọc được sổ lượt chạy:", moTaLoi(e))
     return { ok: false }
   }
 }

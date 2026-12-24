@@ -9,10 +9,12 @@ import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-colu
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { fmtInt } from "@/lib/format"
-import { chuBuoc, chuLuc, chuThoiLuong, demKetQua, type KetQuaLuot, type LuotChay, type TacVuChay } from "@/lib/luot-chay"
+import { chuBuoc, chuChay, chuLuc, chuThoiLuong, demKetQua, type KetQuaLuot, type LuotChay, type TacVuChay } from "@/lib/luot-chay"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 
 import { KET_QUA } from "./luot-chay"
+
+const chuHoa = (c: string | null) => (c ? c[0].toUpperCase() + c.slice(1) : null)
 
 type Loc = "tat-ca" | KetQuaLuot
 
@@ -36,6 +38,7 @@ function Than({ t, roles }: { t: TacVuChay; roles: SourceRoles }) {
                 {l.ma === null ? "" : `, mã thoát ${l.ma}`}
               </span>
             ) : null}
+            {l.chay ? <span className="text-muted-foreground text-xs">{chuHoa(chuChay(l))}</span> : null}
           </div>
         ),
         size: 240,
@@ -50,7 +53,7 @@ function Than({ t, roles }: { t: TacVuChay; roles: SourceRoles }) {
         <div className="flex flex-col gap-0.5 pe-8">
           <SheetTitle>{t.ten}</SheetTitle>
           <SheetDescription className="text-xs tabular-nums">
-            {t.nguon ? sourceLabel(t.nguon, roles) : "Hệ thống"} · {fmtInt(t.luot.length)} lượt trong 7 ngày · {fmtInt(t.tongBuoc)} bước mỗi lượt
+            {t.nguon ? sourceLabel(t.nguon, roles) : "Hệ thống"} · {fmtInt(t.luot.length)} lượt trong 7 ngày · {fmtInt(t.tongBuoc)} bước khi chạy đủ
           </SheetDescription>
         </div>
         <Tabs value={loc} onValueChange={(v) => setLoc(v as Loc)}>

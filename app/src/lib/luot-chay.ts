@@ -12,9 +12,11 @@ export const SO_CU_PHUT = 45
 export type KetQuaLuot = "ok" | "failed" | "incomplete" | "open"
 /**
  * `khoa`: số thứ tự do app đặt, không phải khoá trong sổ. `luc`: giờ bắt đầu (ms). `buoc`: bước hỏng đầu tiên, hay bước cuối đã chạy của lượt
- * dừng giữa chừng; `tong` là số bước của chính lượt ấy, `ten` trống khi bước chưa có nhãn. `ma`: mã thoát của bước hỏng.
+ * dừng giữa chừng; `tong` là số bước của chính lượt ấy, `ten` trống khi bước chưa có nhãn. `ma`: mã thoát của bước hỏng. `chay`: số bước đã
+ * chạy của lượt chưa đủ bước mà đang chạy hoặc đã xong, trống với lượt khác; `coTheXong`: sổ còn để «đang chạy» nhưng dãy bước đã đúng một
+ * dạng ngắn mà tệp bọc coi là xong (sổ chờ tối đa hai giờ).
  */
-export type LuotChay = { khoa: string; luc: number; giay: number | null; ketQua: KetQuaLuot; buoc: { so: number | null; tong: number; ten: string | null } | null; ma: number | null }
+export type LuotChay = { khoa: string; luc: number; giay: number | null; ketQua: KetQuaLuot; buoc: { so: number; tong: number; ten: string | null } | null; ma: number | null; chay: { so: number; tong: number; coTheXong: boolean } | null }
 export type TacVuChay = {
   id: string
   nguon: string | null
@@ -22,7 +24,7 @@ export type TacVuChay = {
   tongBuoc: number
   /** Mới nhất trước, chỉ lượt bắt đầu trong bảy ngày VN gần nhất. */
   luot: LuotChay[]
-  /** Giờ của lượt đầu tiên có ghi giờ; trước mốc này nhật ký không ghi giờ nên không biết có mấy lượt. */
+  /** Giờ của lượt đầu tiên có ghi giờ; trước mốc này nhật ký của tác vụ không ghi giờ nên không biết có mấy lượt. */
   coGioTu: number | null
 }
 export type TacVuChuaDo = { id: string; nguon: string | null; ten: string; lyDo: LyDoChuaDo }
@@ -75,12 +77,19 @@ export const chuNgay = (ngay: string): string => `${ngay.slice(8, 10)}/${ngay.sl
 export function chuBuoc(l: LuotChay): string {
   if (!l.buoc) return "không rõ bước"
   const { so, tong, ten } = l.buoc
-  return `bước${so === null ? "" : ` ${so}/${tong}`} ${ten === null ? "(chưa có nhãn)" : `«${ten}»`}`
+  return `bước ${so}/${tong} ${ten === null ? "(chưa có nhãn)" : `«${ten}»`}`
+}
+
+/** «chạy 4/11 bước» của lượt ngắn đã xong; «đã chạy 1/11 bước, có thể đã xong» của lượt sổ còn để đang chạy. */
+export function chuChay(l: LuotChay): string | null {
+  if (!l.chay) return null
+  const so = `chạy ${l.chay.so}/${l.chay.tong} bước`
+  return l.ketQua === "open" ? `đã ${so}${l.chay.coTheXong ? ", có thể đã xong" : ""}` : so
 }
 
 /** Nguồn còn lịch chưa có sổ, tách hai nhóm: chưa đo tác vụ nào, và mới đo một phần. */
 export function nguonThieuSo(so: Pick<SoLuotChay, "tacVu" | "chuaDo">): { chua: string[]; motPhan: string[] } {
-  const coSo = new Set(so.tacVu.map((t) => t.nguon))
-  const thieu = [...new Set(so.chuaDo.map((t) => t.nguon))].filter((n): n is string => n !== null).sort()
+  const coSo = new Set(so.tacVu.filter((t) => t.coGioTu !== null).map((t) => t.nguon))
+  const thieu = [...new Set([...so.chuaDo, ...so.tacVu.filter((t) => t.coGioTu === null)].map((t) => t.nguon))].filter((n): n is string => n !== null).sort()
   return { chua: thieu.filter((n) => !coSo.has(n)), motPhan: thieu.filter((n) => coSo.has(n)) }
 }
