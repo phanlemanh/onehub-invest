@@ -14,7 +14,8 @@ import { nap, napNhatKy } from "./nap.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const TRUOC = "dd32358ba", CHE_DO = process.argv[2], LA_DEV = CHE_DO === "phat-trien";
-const CONG = { truoc: 3466, sau: 3467 }, LAN_TAI = 15;
+// Bản phát triển chạy từng bản một ở 3466; bản sản xuất mở hai máy chủ cùng lúc để đo thời gian tải xen kẽ.
+const CONG = { truoc: 3466, sau: LA_DEV ? 3466 : 3467 }, LAN_TAI = 15;
 const url = process.env.DATABASE_URL ?? "";
 const dung = (chu) => { throw Object.assign(new Error(chu), { ma: 2 }); };
 if (!process.env.DB_THU_CONTAINER || !/@127\.0\.0\.1:(?!5433\/)\d+\/oneinvest_suite_ht94$/.test(url)) { console.error("luong: chỉ chạy qua luong.sh, trên cụm dùng một lần"); process.exit(2); }
@@ -49,16 +50,20 @@ const next = (ban, a) => {
   con.push(p);
   return p;
 };
+async function dung_(ban) {
+  const p = next(ban, ["build"]);
+  if (await new Promise((r) => p.on("exit", r)) !== 0) dung(`next build ở bản ${ban} hỏng, xem ${nhatKy(ban)}`);
+}
+/** Tắt cả nhóm tiến trình của một máy chủ rồi chờ cổng nhả. */
+async function tat(p, cong) {
+  try { process.kill(-p.pid, "SIGTERM"); } catch { return; }
+  for (let i = 0; i < 40 && await fetch(`http://localhost:${cong}/login`).then(() => true, () => false); i++) await new Promise((r) => setTimeout(r, 250));
+}
 async function chay(ban) {
-  writeFileSync(nhatKy(ban), "");
-  if (!LA_DEV) {
-    const p = next(ban, ["build"]);
-    if (await new Promise((r) => p.on("exit", r)) !== 0) dung(`next build ở bản ${ban} hỏng, xem ${nhatKy(ban)}`);
-  }
-  const p = next(ban, [LA_DEV ? "dev" : "start", "-p", String(CONG[ban])]);
+  const p = next(ban, [LA_DEV ? "dev" : "start", "-H", "127.0.0.1", "-p", String(CONG[ban])]);
   for (let i = 0; i < 120; i++) {
     if (p.exitCode !== null) dung(`next ở bản ${ban} dừng, xem ${nhatKy(ban)}`);
-    if (await fetch(`http://localhost:${CONG[ban]}/login`).then((r) => r.ok, () => false)) return;
+    if (await fetch(`http://localhost:${CONG[ban]}/login`).then((r) => r.ok, () => false)) return p;
     await new Promise((r) => setTimeout(r, 1000));
   }
   dung(`next ở bản ${ban} không trả lời ở cổng ${CONG[ban]}`);
@@ -136,24 +141,34 @@ async function do_() {
   let tk;
   try { await nap(db); tk = await ensureAccount(db); } finally { await db.end(); }
   dungCay();
-  await Promise.all(["truoc", "sau"].map(chay));
-  // Cookie theo tên máy, không theo cổng: một lần đăng nhập dùng cho cả hai bản (chung DB phiên).
-  const st = path.join(tam, "state.json");
-  writeFileSync(st, JSON.stringify(await loginState({ base: `http://localhost:${CONG.sau}`, email: tk.email, password: tk.password })), { mode: 0o600 });
-  cli(["open"]);
-  cli(["resize", "1440", "1200"]);
-  cli(["state-load", st]);
-  rmSync(st);
+  for (const ban of ["truoc", "sau"]) writeFileSync(nhatKy(ban), "");
+  if (!LA_DEV) for (const ban of ["truoc", "sau"]) await dung_(ban);
   const chi = process.env.HT94_LUOT?.split(","); // chỉ để dò lỗi: kết quả thiếu lượt không bao giờ đạt
   const luot = chi ? LUOT.filter((l) => chi.includes(l.ten)) : LUOT;
   const g = { truoc: {}, sau: {} };
-  for (const l of luot) for (const ban of ["truoc", "sau"]) {
-    g[ban][l.ten] = mo(l, ban);
-    if (!g[ban][l.ten].mo) console.log(`  ${l.ten} (${ban}): ${g[ban][l.ten].vi}`);
+  cli(["open"]);
+  cli(["resize", "1440", "1200"]);
+  if (!LA_DEV) for (const ban of ["truoc", "sau"]) await chay(ban);
+  for (const ban of ["truoc", "sau"]) {
+    const p = LA_DEV ? await chay(ban) : null;
+    // Cookie theo tên máy, không theo cổng; hai bản chung bảng phiên nên lần đăng nhập đầu dùng được cho cả hai.
+    if (ban === "truoc") {
+      const st = path.join(tam, "state.json");
+      writeFileSync(st, JSON.stringify(await loginState({ base: `http://localhost:${CONG[ban]}`, email: tk.email, password: tk.password })), { mode: 0o600 });
+      cli(["state-load", st]);
+      rmSync(st);
+    }
+    for (const l of luot) {
+      g[ban][l.ten] = mo(l, ban);
+      if (!g[ban][l.ten].mo) console.log(`  ${l.ten} (${ban}): ${g[ban][l.ten].vi}`);
+    }
+    if (p) await tat(p, CONG[ban]);
   }
   if (!LA_DEV) for (const l of luot) { const t = tai(l); for (const ban of ["truoc", "sau"]) g[ban][l.ten].ms = t[ban]; }
   writeFileSync(path.join(RA, `${CHE_DO}.json`), JSON.stringify(g));
   const chan = (readFileSync(nhatKy("sau"), "utf8").match(/đã chặn kênh gỡ lỗi của React/g) ?? []).length;
+  const hut = Object.values(g).flatMap((b) => Object.entries(b)).filter(([, x]) => x.hut).map(([ten, x]) => `${ten} ${x.hut}`);
+  if (hut.length) console.log(`luong: lời đáp không đọc được thân: ${hut.join(", ")}`);
   if (chi) console.log(`luong: chạy dò ${luot.length}/${LUOT.length} lượt, không tính là kết quả`);
   const vao = { luot, ...g, chan };
   const doi = (ten, sua) => ({ ...g.sau, [ten]: { ...g.sau[ten], ...sua(g.sau[ten]) } });
