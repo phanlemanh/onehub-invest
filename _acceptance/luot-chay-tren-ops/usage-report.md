@@ -110,3 +110,57 @@ wall: 2815s
 - **claude-opus-5-6**: 3 agent · 27 calls · out 41,204 · in 54 · cache_read 3,325,109 · cache_create 557,602
 - **claude-haiku-5-5**: 22 agent · 57 calls · out 27,432 · in 114 · cache_read 1,652,374 · cache_create 1,098,879
 
+### S4 round 3 — wf_8ccd7202-0e4 (31 agent, 103,442 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| ui:E11 | claude-sonnet-5-6 | 10 | 13,404 | 20 | 1,089,381 | 212 |
+| synthesize:report | claude-sonnet-5-6 | 5 | 12,681 | 10 | 305,398 | 69 |
+| review:bugs | claude-opus-5-6 | 8 | 11,196 | 18 | 948,501 | 141 |
+| review:measurement | claude-opus-5-6 | 7 | 10,952 | 14 | 679,327 | 99 |
+| baseline:diffBase | claude-sonnet-5-6 | 3 | 10,027 | 6 | 119,878 | 74 |
+| review:conventions | claude-opus-5-6 | 8 | 9,217 | 16 | 773,457 | 88 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 14 | 6,926 | 28 | 632,692 | 1636 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 5 | 3,318 | 10 | 150,437 | 778 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 3,047 | 4 | 46,746 | 246 |
+| triage | claude-sonnet-5-6 | 2 | 2,299 | 4 | 47,434 | 14 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 3 | 2,120 | 6 | 99,189 | 10 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,921 | 4 | 46,747 | 9 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,757 | 4 | 46,751 | 8 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 1,465 | 4 | 46,749 | 24 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 1,093 | 4 | 46,736 | 43 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 1,060 | 4 | 46,740 | 22 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 934 | 4 | 46,736 | 14 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 885 | 4 | 46,740 | 16 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 865 | 4 | 46,737 | 5 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 826 | 4 | 46,740 | 16 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 805 | 4 | 46,789 | 100 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 789 | 4 | 46,740 | 15 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 777 | 4 | 46,740 | 14 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 759 | 4 | 46,740 | 16 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 727 | 4 | 46,742 | 6 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 718 | 4 | 46,742 | 6 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 714 | 4 | 46,742 | 6 |
+| chep-anh:ui | claude-haiku-5-5 | 2 | 601 | 4 | 41,979 | 4 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 596 | 4 | 46,740 | 15 |
+| machine:bash _acceptance/luot-chay-tren-ops/prob | claude-haiku-5-5 | 2 | 575 | 4 | 46,736 | 5 |
+| capture:provenance | claude-sonnet-5-6 | 2 | 388 | 4 | 42,160 | 4 |
+
+
+wall: 3091s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| ui | 1 | 13,404 | 1,089,381 | 212 | 08:00:49 | 08:04:21 |
+| review | 3 | 31,365 | 2,401,285 | 142 | 08:00:49 | 08:03:11 |
+| baseline | 1 | 10,027 | 119,878 | 74 | 08:00:49 | 08:02:03 |
+| machine | 22 | 32,677 | 1,770,451 | 2998 | 08:00:49 | 08:50:47 |
+| chep-anh | 1 | 601 | 41,979 | 4 | 08:50:47 | 08:50:51 |
+| triage | 1 | 2,299 | 47,434 | 14 | 08:50:52 | 08:51:06 |
+| capture | 1 | 388 | 42,160 | 4 | 08:51:06 | 08:51:10 |
+| synthesize | 1 | 12,681 | 305,398 | 69 | 08:51:10 | 08:52:20 |
+
+- **claude-sonnet-5-6**: 5 agent · 22 calls · out 38,799 · in 44 · cache_read 1,604,251 · cache_create 411,936
+- **claude-opus-5-6**: 3 agent · 23 calls · out 31,365 · in 48 · cache_read 2,401,285 · cache_create 539,080
+- **claude-haiku-5-5**: 23 agent · 62 calls · out 33,278 · in 124 · cache_read 1,812,430 · cache_create 1,135,849
+

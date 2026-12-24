@@ -1,72 +1,181 @@
-### 1280 sang
-## console
-### Result
-Total messages: 3 (Errors: 0, Warnings: 1)
-
-[INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[LOG] [HMR] connected @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[WARNING] The resource http://localhost:3465/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
-
-## requests
-### Result
-42. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-43. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-
-Note: 41 static requests not shown, run with --static option to see them.
-
-### 375 toi
-## console
-### Result
-Total messages: 3 (Errors: 0, Warnings: 1)
-
-[INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[LOG] [HMR] connected @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[WARNING] The resource http://localhost:3465/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
-
-## requests
-### Result
-42. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-43. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-
-Note: 41 static requests not shown, run with --static option to see them.
-
-### so hong
-## console
-### Result
-Total messages: 4 (Errors: 1, Warnings: 1)
-
-[INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[LOG] [HMR] connected @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[ERROR] %c%s%c [luot-chay] không đọc được sổ lượt chạy: background: #e6e6e6;background: light-dark(rgba(0,0,0,0.1), rgba(255,255,255,0.25));color: #000000;color: light-dark(#000000, #ffffff);border-radius: 2px  Server   42703 column "started_at" does not exist @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:1036
-[WARNING] The resource http://localhost:3465/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
-
-## requests
-### Result
-42. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-43. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-85. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-86. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-88. [POST] http://localhost:3465/__nextjs_original-stack-frames => [200] OK
-
-Note: 83 static requests not shown, run with --static option to see them.
-
-### sau thu lai
-## console
-### Result
-Total messages: 3 (Errors: 0, Warnings: 1)
-
-[INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[LOG] [HMR] connected @ http://localhost:3465/_next/static/chunks/node_modules_next_dist_05y3oi5z9mc_3._.js:760
-[WARNING] The resource http://localhost:3465/_next/static/chunks/%5Bnext%5D_internal_font_google_0tyzi283u5s1q._.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
-
-## requests
-### Result
-42. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-43. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-85. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-86. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-88. [POST] http://localhost:3465/__nextjs_original-stack-frames => [200] OK
-131. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-132. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
-
-Note: 125 static requests not shown, run with --static option to see them.
+# requests
+200 other GET http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 document GET http://localhost:3465/ops/collections
+200 font GET http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font GET http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font GET http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font GET http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font GET http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet GET http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet GET http://localhost:3465/_next/static/chunks/1m01rvzg7s8nj.css
+200 script GET http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script GET http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script GET http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script GET http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script GET http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script GET http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script GET http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script GET http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script GET http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script GET http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script GET http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script GET http://localhost:3465/_next/static/chunks/31a5k9av7c6rj.js
+200 script GET http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script GET http://localhost:3465/_next/static/chunks/22lru4731ehp3.js
+200 script GET http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script GET http://localhost:3465/_next/static/chunks/3uco57wch7e5t.js
+200 script GET http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script GET http://localhost:3465/_next/static/chunks/3njxj983qz793.js
+200 script GET http://localhost:3465/_next/static/chunks/41esc99bz4d0w.js
+200 script GET http://localhost:3465/_next/static/chunks/1ch05hp-7y2bp.js
+200 script GET http://localhost:3465/_next/static/chunks/1liw5bkkh_uz8.js
+200 script GET http://localhost:3465/_next/static/chunks/02ruei_mvbx6y.js
+200 script GET http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script GET http://localhost:3465/_next/static/chunks/0p-uuix00-0t5.js
+200 script GET http://localhost:3465/_next/static/chunks/05f3m-2d_qnox.js
+200 script GET http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script GET http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet GET http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script GET http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 fetch GET http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE
+200 other GET http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch GET http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/api/v1/ops/change-requests
+200 document GET http://localhost:3465/ops/collections
+200 font GET http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font GET http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font GET http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font GET http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font GET http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet GET http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet GET http://localhost:3465/_next/static/chunks/1m01rvzg7s8nj.css
+200 script GET http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script GET http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script GET http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script GET http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script GET http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script GET http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script GET http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script GET http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script GET http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script GET http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script GET http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script GET http://localhost:3465/_next/static/chunks/31a5k9av7c6rj.js
+200 script GET http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script GET http://localhost:3465/_next/static/chunks/22lru4731ehp3.js
+200 script GET http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script GET http://localhost:3465/_next/static/chunks/3uco57wch7e5t.js
+200 script GET http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script GET http://localhost:3465/_next/static/chunks/3njxj983qz793.js
+200 script GET http://localhost:3465/_next/static/chunks/41esc99bz4d0w.js
+200 script GET http://localhost:3465/_next/static/chunks/1ch05hp-7y2bp.js
+200 script GET http://localhost:3465/_next/static/chunks/1liw5bkkh_uz8.js
+200 script GET http://localhost:3465/_next/static/chunks/02ruei_mvbx6y.js
+200 script GET http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script GET http://localhost:3465/_next/static/chunks/0p-uuix00-0t5.js
+200 script GET http://localhost:3465/_next/static/chunks/05f3m-2d_qnox.js
+200 script GET http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script GET http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet GET http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script GET http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 fetch GET http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/data-flow?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/quality?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/review?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/labels?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/people?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/group-cards?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/registry?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/deals?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/sources?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/api-clients?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/design?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN
+200 fetch GET http://localhost:3465/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/quality?_rsc=XtinG4bXwIwUJr6H
+200 script GET http://localhost:3465/_next/static/chunks/0y3u60223hmz3.js
+200 fetch GET http://localhost:3465/ops/review?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/labels?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/people?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/group-cards?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/registry?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/deals?_rsc=-sVt_JfFZsiwmV9n
+200 fetch GET http://localhost:3465/ops/sources?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/api-clients?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/design?_rsc=XtinG4bXwIwUJr6H
+200 other GET http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch GET http://localhost:3465/api/v1/ops/change-requests
+200 document GET http://localhost:3465/ops/collections
+200 font GET http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font GET http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font GET http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font GET http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font GET http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet GET http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet GET http://localhost:3465/_next/static/chunks/1m01rvzg7s8nj.css
+200 script GET http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script GET http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script GET http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script GET http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script GET http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script GET http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script GET http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script GET http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script GET http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script GET http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script GET http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script GET http://localhost:3465/_next/static/chunks/31a5k9av7c6rj.js
+200 script GET http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script GET http://localhost:3465/_next/static/chunks/22lru4731ehp3.js
+200 script GET http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script GET http://localhost:3465/_next/static/chunks/3uco57wch7e5t.js
+200 script GET http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script GET http://localhost:3465/_next/static/chunks/3njxj983qz793.js
+200 script GET http://localhost:3465/_next/static/chunks/41esc99bz4d0w.js
+200 script GET http://localhost:3465/_next/static/chunks/1ch05hp-7y2bp.js
+200 script GET http://localhost:3465/_next/static/chunks/1liw5bkkh_uz8.js
+200 script GET http://localhost:3465/_next/static/chunks/02ruei_mvbx6y.js
+200 script GET http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script GET http://localhost:3465/_next/static/chunks/0p-uuix00-0t5.js
+200 script GET http://localhost:3465/_next/static/chunks/05f3m-2d_qnox.js
+200 script GET http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script GET http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet GET http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script GET http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 fetch GET http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/data-flow?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/quality?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/review?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/labels?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/people?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/group-cards?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/registry?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/deals?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/sources?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/api-clients?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops/design?_rsc=s5zvWvCICKHq_3gE
+200 fetch GET http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN
+200 fetch GET http://localhost:3465/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/quality?_rsc=XtinG4bXwIwUJr6H
+200 script GET http://localhost:3465/_next/static/chunks/0y3u60223hmz3.js
+200 fetch GET http://localhost:3465/ops/review?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/labels?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/people?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/group-cards?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/registry?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/deals?_rsc=-sVt_JfFZsiwmV9n
+200 fetch GET http://localhost:3465/ops/sources?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/api-clients?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/ops/design?_rsc=XtinG4bXwIwUJr6H
+200 fetch GET http://localhost:3465/api/v1/ops/change-requests
+200 other GET http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+# console
+warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.

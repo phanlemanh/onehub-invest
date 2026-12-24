@@ -5,7 +5,7 @@ slug: luot-chay-tren-ops
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-24-luot-chay-tren-ops-design.md
 approved_by: Mạnh
 approved_at: 2026-12-24
@@ -94,3 +94,8 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `LC
 - Lượt chấm 2 thấy AC-5 hỏng khi app chạy `next dev` (cách máy thu mở Ops): tên thô của sổ xuống trình duyệt qua kênh gỡ lỗi. Đã sửa ở nguồn: DB chỉ trả băm, câu lỗi ở lại nhật ký máy chủ; E14 đo trên trang thật.
   Bản sản xuất không có kênh này: đo cả mã trước lẫn sau khi sửa đều 0. Trang khác của cổng Ops, có từ trước vòng (đo thấy ở Con người và Chất lượng), cũng đẩy tên nguồn qua kênh ấy ở `next dev`;
   ngoài vòng này, đã báo giám sát 24/12.
+- Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người ký duyệt đọc thấy bảy hạn chế còn treo dù theo phát hiện này chúng đã được sửa. Người dùng trang Thu thập không bị ảnh hưởng. — `_acceptance/so-gioi-han.tsv`
+- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người phát triển chạy công cụ chụp màn khi cổng đang bận có thể mất tệp mật khẩu tài khoản thử trên máy mình mà không được báo. Người dùng trang Ops không bị ảnh hưởng. — `_acceptance/luot-chay-tren-ops/probes/man.sh`
+- Ngoài-3 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Phép kiểm tên nguồn có thể báo sạch dù một phần nội dung trang gửi về chưa được soát. Chưa thấy lượt nào thật sự bị hụt. — `_acceptance/luot-chay-tren-ops/probes/luong-dev.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Hiện chưa thấy trang trên máy chủ làm sai. Nhưng nếu sau này nó lỡ đọc sổ lượt chạy, một phần bộ thử sẽ không phát hiện ra. — `app/tests/luot-chay-may-chu.test.tsx`
+- Ngoài-5 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Kết luận không lộ tên nguồn được chứng minh chắc ở một kênh, còn các kênh khác có thể được tính là sạch dù chưa thu được gì. Chưa có bằng chứng tên nguồn bị lộ. — `_acceptance/luot-chay-tren-ops/probes/luong-dev.mjs`
