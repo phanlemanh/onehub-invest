@@ -100,3 +100,14 @@ và thu S01 19:30 Chủ nhật.
 - Sổ có 12 mục cho 11 lịch: lịch nạp S03 đêm có thêm mục con cho bước đọc gộp.
 - Đo trước khi gộp, trên máy thu, chỉ đọc, bằng mã của nhánh (24/12): `--phu` ra «sổ phủ 11 trên 24 lịch», không có dòng «lịch vắng», mã 0.
 - Lời giao của ZC37 còn ghi bốn lịch, có S16. Lịch S16 đã gỡ, nên hàng ấy còn ba; giám sát sửa hàng.
+- Đỏ sẵn ở `main` (đo tối 24/12 trên 6538f1d61, trước mã của vòng này), vòng không sửa; giám sát gom thành một hàng riêng:
+  - s01-luat-tuan-ghim-danh-sach E11, phép phạm vi.
+  - s06-dung-som E6, phép soát tên.
+  - s06-thu-duoi-lich-va-chon-snapshot E9, phép phạm vi.
+  - s06-thu-duoi-snapshot-hong-khong-chan E8, phép phạm vi.
+  - sao-luu-ma-hoa-b2 E11, phép ranh giới.
+  - thu-duoi-nhuong-luot-khong-dung-may-that E6, phép soát danh sách; vòng này làm danh sách thiếu dài thêm hai tệp test.
+  - s06-thu-duoi-lich-va-chon-snapshot, phép chọn bản để nạp (`chon-nap.mjs`): một ca đỏ, log có lỗi transform đòi cắt chuyển trên DB trống.
+  - s06-thu-duoi-snapshot-hong-khong-chan, phép bỏ qua bản hỏng (`bo-qua-hong.mjs`): tám ca đỏ, chưa truy nguyên nhân.
+  - thu-duoi-nhuong-luot-khong-dung-may-that E1 (`e2e-khi-quet-du-song.mjs`): đối chứng trên bản cũ ghim sẵn không xanh, chưa truy nguyên nhân.
+- s03-liet-ke-snapshot-mot-lenh E3 (`do.mjs --that`): CHƯA CÓ KẾT QUẢ. Quá 15 phút ở cả `main` lẫn nhánh trên máy thu, nên không tính là xanh.
