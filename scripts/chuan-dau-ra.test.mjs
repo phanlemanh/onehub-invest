@@ -252,6 +252,10 @@ const xoaMoi = (g, code) => rmSync(lietKe(path.join(g, KHO_DIR.chinh), { now: NO
 const trangS01 = (n) => ({ discovered: n * 18, failed: 0, methods: { searchPaging: n * 18 }, notes: [`${n} trang cursor-paging, dedupe theo id (kết quả xáo trộn giữa trang)`] });
 const TUAN = trangS01(15);
 const luotThu = (g, gio) => ghiBan(g, "S01", truoc(gio), { phu: trangS01(1) });
+/** Tuần trước hỏng trọn, chạy bù sau `bu` giờ; tuần này hỏng trọn, lượt thử tốt ngay sau. */
+const buMuon = (bu) => (g) => { xoaBan(g, "S01"); ghiBan(g, "S01", truoc(170.1 + 168), { phu: TUAN }); ghiBan(g, "S01", truoc(170.1), { hongTron: true }); ghiBan(g, "S01", truoc(170.1 - bu), { phu: TUAN }); for (let i = 1; i < 7; i++) luotThu(g, 2 + i * 24); ghiBan(g, "S01", truoc(2.1), { hongTron: true }); luotThu(g, 2); };
+/** Hai lô cuối của một lượt chia lô: lô áp chót [được, lỗi] cách lô 0 mục `phut` phút. */
+const haiLo = ([muc, loi], loiCuoi, phut = 5) => (g) => { ghiBan(g, "S01", truoc(6) - phut * 60e3, { ten: "canhmot-chitiet", n: muc, phu: { discovered: 246, failed: loi } }); ghiBan(g, "S01", truoc(6), { ten: "canhmot-chitiet", n: 0, phu: { discovered: 246, failed: loiCuoi } }); };
 const CA_KHUON = [
   ["bản mới nhất đạt", () => {}, "S10", "dat"],
   ["bản hỏng chỉ ở kho đuôi S06", (g) => ghiBan(g, "S06", truoc(0.5), { kho: "duoi", sua: boTruong }), "S06", "lech", /'sourceId'.*— 1 bản/],
@@ -286,12 +290,24 @@ const CA_KHUON = [
   ["S09: danh bạ đứt giữa chừng, quỹ căn tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30), { sua: (m) => { m.error = "x"; } }); xoaMoi(g, "S09"); ghiBan(g, "S09", truoc(2), { loai: "quy-can" }); }, "S09", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
   ["S09: quỹ căn hỏng khuôn đã có lượt quỹ căn tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30), { loai: "quy-can", sua: boTruong }); ghiBan(g, "S09", truoc(3), { loai: "quy-can" }); }, "S09", "dat"],
   ["S09: lượt không ra mục nào đã có lượt sau tốt", (g) => ghiBan(g, "S09", truoc(30), { hongTron: true }), "S09", "dat"],
-  ["S09: lượt hỏng trọn lúc quỹ căn tới hạn, danh bạ tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30 + 168), { loai: "quy-can" }); ghiBan(g, "S09", truoc(30), { hongTron: true }); }, "S09", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
+  ["S09: lượt hỏng trọn lúc quỹ căn tới hạn, danh bạ tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30 + 185), { loai: "quy-can" }); ghiBan(g, "S09", truoc(30), { hongTron: true }); }, "S09", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
   ["S01: lượt tuần hỏng trọn, lượt thử một trang tốt sau đó", (g) => { ghiBan(g, "S01", truoc(170), { phu: TUAN }); ghiBan(g, "S01", truoc(2.1), { hongTron: true }); luotThu(g, 2); }, "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
   ["S01: lượt tuần hỏng trọn từ sáu ngày trước, lượt thử tốt mỗi ngày", (g) => { ghiBan(g, "S01", truoc(170 + 144), { phu: TUAN }); ghiBan(g, "S01", truoc(146.1), { hongTron: true }); for (let i = 0; i < 7; i++) luotThu(g, 2 + i * 24); }, "S01", "lech", /^lượt thu mới nhất hỏng/],
   ["S01: lượt tuần bị giết, lượt thử tốt sau đó", (g) => { ghiBan(g, "S01", truoc(170 + 24), { phu: TUAN }); ghiBan(g, "S01", truoc(26.1), { moTa: false, tam: true }); luotThu(g, 26); luotThu(g, 2); }, "S01", "lech", /^lượt thu mới nhất bị ngắt/],
   ["S01: lượt tuần hỏng trọn, chạy lại đủ trang", (g) => { ghiBan(g, "S01", truoc(170), { phu: TUAN }); ghiBan(g, "S01", truoc(3), { hongTron: true }); ghiBan(g, "S01", truoc(2.5), { phu: TUAN }); luotThu(g, 2); }, "S01", "dat"],
-  ["S01: lượt thử hỏng ngay trước hạn lượt tuần, lượt thử sau tốt", (g) => { ghiBan(g, "S01", truoc(26 + 145), { phu: TUAN }); ghiBan(g, "S01", truoc(26), { hongTron: true }); luotThu(g, 2); }, "S01", "dat"],
+  ["S01: lượt thử hỏng ngay trước hạn lượt tuần, lượt thử sau tốt", (g) => { ghiBan(g, "S01", truoc(26 + 155), { phu: TUAN }); ghiBan(g, "S01", truoc(26), { hongTron: true }); luotThu(g, 2); }, "S01", "dat"],
+  ["S01: tuần trước hỏng chạy bù sau 15 giờ, tuần này hỏng trọn", buMuon(15), "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
+  ["S01: tuần trước hỏng chạy bù sau 40 giờ, tuần này hỏng trọn", buMuon(40), "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
+  ["S01: lượt tuần tốt, lượt thử ngay sau hỏng, lượt thử hôm sau tốt", (g) => { ghiBan(g, "S01", truoc(26.1 + 168), { phu: TUAN }); ghiBan(g, "S01", truoc(26.1), { phu: TUAN }); ghiBan(g, "S01", truoc(26), { hongTron: true }); luotThu(g, 2); }, "S01", "dat"],
+  ["S01: tuần trước hỏng chạy bù sau 15 giờ, tuần này tốt, lượt thử hôm sau hỏng", (g) => { ghiBan(g, "S01", truoc(26.3 + 24 + 168), { hongTron: true }); ghiBan(g, "S01", truoc(26.3 + 24 + 168 - 15), { phu: TUAN }); ghiBan(g, "S01", truoc(26.3 + 24), { phu: TUAN }); ghiBan(g, "S01", truoc(26), { hongTron: true }); luotThu(g, 2); }, "S01", "dat"],
+  ["S01: lượt tuần hỏng ngay trang đầu, lượt thử tốt sau đó", (g) => { ghiBan(g, "S01", truoc(170), { phu: TUAN }); ghiBan(g, "S01", truoc(2.1), { n: 0, phu: { ...trangS01(1), discovered: 0, failed: 1 } }); luotThu(g, 2); }, "S01", "lech", /\(1 lần lỗi, thấy 0 mục\) — 1 bản$/],
+  ["lô cuối chỉ còn căn lỗi dai", haiLo([5, 1], 1), "S01", "dat"],
+  ["nguồn chặn giữa hai lô", haiLo([5, 1], 2), "S01", "lech", /\(2 lần lỗi, thấy 246 mục\) — 1 bản$/],
+  ["nguồn chặn từ giữa lô áp chót", haiLo([2, 3], 3), "S01", "lech", /\(3 lần lỗi, thấy 246 mục\) — 1 bản$/],
+  ["lô 0 mục không cùng lượt với lô trước", haiLo([5, 1], 1, 61), "S01", "lech", /\(1 lần lỗi, thấy 246 mục\) — 1 bản$/],
+  ["loại đã khai không thu, lượt cuối lỗi hết", (g) => ghiBan(g, "S09", Date.parse("2026-11-13T12:00:00Z"), { ten: "s09-du-an", n: 0, phu: { discovered: 0, failed: 3 } }), "S09", "dat"],
+  ["loại bản thu chỉ có lượt hỏng trọn đã quá hạn", (g) => ghiBan(g, "S01", truoc(400), { ten: "canhmot-chitiet", hongTron: true }), "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào/],
+  ["lượt mới nhất vừa đứt vừa hỏng khuôn", (g) => ghiBan(g, "S10", truoc(1), { sua: (m, i) => { m.error = "x"; boTruong(m, i); } }), "S10", "lech", [/^lượt thu mới nhất bị đứt giữa chừng/, /'sourceId' — 1 bản$/]],
   ["bộ thu nuốt lỗi, đóng gói 0 mục", (g) => ghiBan(g, "S10", truoc(1), { n: 0, phu: { discovered: 0, failed: 116 } }), "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào \(116 lần lỗi, thấy 0 mục\) — 1 bản$/],
   ["có thấy mục nhưng lấy lỗi hết", (g) => ghiBan(g, "S10", truoc(1), { n: 0, phu: { discovered: 12, failed: 3 } }), "S10", "lech", /\(3 lần lỗi, thấy 12 mục\) — 1 bản$/],
   ["trang nguồn trống, 0 mục và không lỗi", (g) => ghiBan(g, "S01", truoc(1), { n: 0, phu: { discovered: 0, failed: 0 } }), "S01", "lech", /\(0 lần lỗi, thấy 0 mục\) — 1 bản$/],
@@ -333,6 +349,7 @@ function banThat(goc, coverage, them = "") {
 test("BT21-AC-2 bỏ qua không tính là đạt", async () => {
   // khuôn của lượt hỏng trọn dựng tay phải bằng khuôn lớp ghi thật
   const [that_, tay] = ["that", "tay"].map((x) => mkdtempSync(path.join(TAM, x)));
+  assert.match(readFileSync(path.join(REPO, "collector/src/core/scheduler.ts"), "utf8"), /notes: \["run failed"\] \},\s+message,\s+\{ giuTam: true \},/, "bộ thu đã thôi giữ tên tạm cho lượt hỏng trọn: loiLuot() phải đọc lại");
   banThat(that_, { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] }, ', "MAT-PHIEN", { giuTam: true }'); ghiBan(tay, "S10", NOW, { hongTron: true });
   const dang = (d) => lietKe(d, { now: Date.now() + H }).map((b) => [path.basename(b.dir).replace(/\d{4}-\d\d-\d\dT\d+/, "GIO"), b.source, b.city, Object.entries(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))).filter(([k]) => !["snapshotId", "startedAt", "finishedAt", "schemaVersion"].includes(k)).sort()]);
   assert.equal(dang(that_).length, 1); assert.deepEqual(dang(path.join(tay, KHO_DIR.chinh)), dang(that_));

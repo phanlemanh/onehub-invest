@@ -43,7 +43,8 @@ nhật ký bộ canh S03 ──────────────────�
   và mọi bản trong 24 giờ. Không nhập mã, vì bảng luật ranh giới không cho `scripts` nhập từ `collector`. Đo 24/12: 1.153 bản
   trong 24 giờ của kho chính mất 21 giây. Lệnh ấy thoát 0 cả khi bỏ qua một bản, nên bên gọi đọc dòng «BỎ QUA» và không tính là đạt. Thư mục chưa có tệp mô tả là lượt đang
   ghi: đếm riêng, không phán. Lượt mới nhất của một loại, xét riêng từng thành phố và từng lịch thu, mà hỏng thì ô lệch: tệp mô tả ghi lỗi, ra 0 mục
-  kèm lỗi hay không thấy gì ở nguồn, hoặc quá 12 giờ chưa đóng gói. Dấu lỗi sống bằng hạn tươi cộng một ngày. Loại bản thu bảng khuôn đã khai «không thu» thì bỏ qua.
+  kèm lỗi hay không thấy gì ở nguồn, hoặc quá 12 giờ chưa đóng gói. Dấu lỗi sống bằng hạn tươi cộng một ngày. Lô cuối chỉ còn mục lỗi dai không
+  phải lượt hỏng. Loại bản thu bảng khuôn đã khai «không thu» thì bỏ qua.
 - **Ô tươi:** gọi `readFreshness`, một thành phố quá hạn là nguồn quá hạn.
 - **Ô nhịp và trần:** đọc tệp mô tả trong bảy ngày lịch giờ VN. Hai bản cách nhau không quá 60 phút tính một lượt. S06 có ba kho riêng: quét
   đủ (`collector/snapshots`), đuôi (`state/thu-duoi-s06`), số người bán (`~/.oneinvest/thu-so-s06`); mỗi kho một dòng trần. Bỏ sót hai kho

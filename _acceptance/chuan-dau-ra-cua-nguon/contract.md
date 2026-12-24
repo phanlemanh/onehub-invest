@@ -91,11 +91,16 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
     (lượt 22/12 ra 0 mục, bốn lần lỗi). S16 vốn đã không đạt vì quá hạn tươi.
   - Giới hạn còn lại của ô «đúng khuôn»:
     - Bộ thu ghi mỗi lô một bản: một lô lỗi mà lô kế trong cùng lượt lại tốt thì lệnh không báo. 30 ngày qua có 7 bản lỗi, không bản nào rơi vào ca ấy.
-    - S01 và S09 có hai lịch thu chung một tên. Lượt hỏng không để lại gì được tính là lượt tuần khi lượt tuần lành gần nhất đã hơn 6,5 ngày, và chỉ lượt
-      tuần lành mới xoá dấu. Lượt tuần của S01 không chạy, hay chỉ ra một trang mà không ghi lỗi, thì ô khuôn không thấy; ô «đủ» bắt thay. Thử bỏ lần lượt
+      Lô cuối ra 0 mục mà lỗi không nhiều hơn lô ngay trước thì coi là chỉ còn mục lỗi dai, lượt vẫn lành; lỗi nhiều hơn thì coi là nguồn chặn. 90 ngày
+      kho thật không có bản nào rơi vào luật này.
+    - S01 và S09 có hai lịch thu chung một tên. Lượt hỏng không để lại gì được tính là lượt tuần khi lượt tuần lành gần nhất đã hơn 6,5 ngày,
+      hoặc khi rơi đúng 7 ngày (xê dịch 12 giờ) sau một lượt tuần khác mà nửa tuần trước đó chưa có lượt tuần lành; chỉ lượt tuần lành mới xoá dấu. Lượt danh
+      bạ S09 hỏng giữa tuần thì lượt quỹ căn tốt kế tiếp xoá dấu, và ô «đủ» chỉ đo quỹ căn. Lượt tuần của S01 không chạy, hay chỉ ra một trang có mục mà
+      không ghi lỗi, thì ô khuôn không thấy; ô «đủ» bắt thay. Thử bỏ lần lượt
       bốn lượt tuần gần nhất trên dữ liệu thật: ô «đủ» lệch sau 158, 139, 1 và 0 giờ.
     - Bộ quét S06 bị chặn giữa chừng ghi phần đã có như bản lành, không ghi lỗi: chỉ ô «đủ» thấy, và chậm khoảng nửa ngày. Sửa gốc là việc của làn thu.
-    - Hai chỗ đỏ thừa: lượt lỗi chạy chồng lên một lượt đủ (S10 ngày 14/12) thì đỏ tới lượt sau; loại bản thu đã bỏ mà lượt cuối là lỗi thì đỏ tới khi
-      khai «không thu» trong bảng khuôn.
+    - Bốn chỗ đỏ thừa: lượt lỗi chạy chồng lên một lượt đủ (S10 ngày 14/12) thì đỏ tới lượt sau; loại bản thu đã bỏ mà lượt cuối là lỗi thì đỏ tới khi
+      khai «không thu» trong bảng khuôn; S16 chạy khi hàng đợi đã rỗng thì ghi thấy 0, lỗi 0, giống hệt trang nguồn trống; và một lượt thử S01 hỏng có thể bị
+      nhận nhầm là lượt tuần sau nhiều lượt hỏng nối nhau (mô phỏng: 1 trên 2.903 lần xem).
   - S09 so trong tập dự án của lượt mới nhất: dự án vắng hẳn khỏi lượt ấy không vào mẫu số. Lượt bị chặn thì có ghi lỗi nên ô khuôn bắt; lượt thiếu dự án
     mà không ghi lỗi thì lệnh chưa thấy.
