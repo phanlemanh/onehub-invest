@@ -13,16 +13,19 @@ with g as (
          coalesce(sum(c.input_tokens), 0)::bigint as token_vao,
          coalesce(sum(c.output_tokens), 0)::bigint as token_ra,
          percentile_cont(0.5) within group (order by c.latency_ms) as p50,
-         percentile_cont(0.95) within group (order by c.latency_ms) as p95
-  from ai_calls c
+         percentile_cont(0.95) within group (order by c.latency_ms) as p95,
+         bool_and(p.model is not null) as co_gia,
+         sum(case when c.input_tokens > p.nguong_token
+                  then coalesce(c.input_tokens, 0) * p.gia_vao_tren + coalesce(c.output_tokens, 0) * p.gia_ra_tren
+                  else coalesce(c.input_tokens, 0) * p.gia_vao + coalesce(c.output_tokens, 0) * p.gia_ra end) as tien
+  from ai_calls c left join ai_model_prices p on p.model = c.model
   where c.at >= now() - make_interval(days => $1::int)
   group by 1, 2, 3
 )
 select g.ngay, g.viec, g.model, g.cuoc, g.loi, g.token_vao::text, g.token_ra::text,
-       case when p.model is null then null
-            else round((g.token_vao * p.gia_vao + g.token_ra * p.gia_ra) / 1000000.0, 2)::text end as chi_phi,
+       case when g.co_gia then round(g.tien / 1000000.0, 4)::text end as chi_phi,
        round(g.p50::numeric)::int as p50_ms, round(g.p95::numeric)::int as p95_ms
-from g left join ai_model_prices p on p.model = g.model
+from g
 order by g.ngay desc, g.viec, g.model`
 
 export const AI_CALLS_DAYS = 30
@@ -35,7 +38,7 @@ export type AiCallGroup = {
   loi: number
   tokenVao: number
   tokenRa: number
-  /** Đồng; null = model chưa có dòng giá (không phải 0). */
+  /** USD; null = model chưa có dòng giá (không phải 0). */
   chiPhi: number | null
   p50Ms: number | null
   p95Ms: number | null
@@ -79,7 +82,7 @@ export function dongNhom(r: Row): AiCallGroup {
   }
 }
 
-const lam2 = (x: number) => Math.round(x * 100) / 100
+const lam4 = (x: number) => Math.round(x * 1e4) / 1e4
 
 export function tomTat(nhom: AiCallGroup[]): AiCallTotals {
   const coGia = nhom.filter((n) => n.chiPhi != null)
@@ -88,7 +91,7 @@ export function tomTat(nhom: AiCallGroup[]): AiCallTotals {
     loi: nhom.reduce((a, n) => a + n.loi, 0),
     tokenVao: nhom.reduce((a, n) => a + n.tokenVao, 0),
     tokenRa: nhom.reduce((a, n) => a + n.tokenRa, 0),
-    chiPhi: coGia.length ? lam2(coGia.reduce((a, n) => a + (n.chiPhi ?? 0), 0)) : null,
+    chiPhi: coGia.length ? lam4(coGia.reduce((a, n) => a + (n.chiPhi ?? 0), 0)) : null,
     nhomChuaCoGia: nhom.length - coGia.length,
   }
 }

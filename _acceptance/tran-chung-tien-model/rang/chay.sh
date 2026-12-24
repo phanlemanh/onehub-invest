@@ -22,6 +22,9 @@ case "${1:-}" in
   khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts' ;;
   dong-khi-ngo) lan ngo bash -c 'ag --test-name-pattern "^E5 " tests/tran-chung-lenh-db.test.ts' ;;
   dem) lan dem bash -c 'ag --test-name-pattern "^E7" tests/tran-chung-lenh-db.test.ts' ;;
+  gia)
+    node --test pipeline/lib/ai-calls.test.mjs
+    lan gia bash -c 'node --test pipeline/scripts/ai-calls.test.mjs && ag tests/dong-bo-gia.test.ts' ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac

@@ -34,6 +34,13 @@ export function docGiaCauHinh(thuMuc: string = THU_MUC_CAU_HINH): Map<string, Gi
   return ra;
 }
 
+type Cot = "gia_vao" | "gia_ra" | "nguong_token" | "gia_vao_tren" | "gia_ra_tren";
+/** Giá từ một dòng ai_model_prices (numeric về dạng chuỗi). */
+export function giaTuBang(r: Record<Cot, unknown>): GiaModel {
+  const so = (x: unknown) => (x === null ? null : Number(x));
+  return { vao: Number(r.gia_vao), ra: Number(r.gia_ra), nguong: so(r.nguong_token), vaoTren: so(r.gia_vao_tren), raTren: so(r.gia_ra_tren) };
+}
+
 /** Hai nguồn giá lệch nhau thì từng ô lấy giá cao hơn; ngưỡng bậc lấy ngưỡng thấp hơn. */
 export function giaCaoHon(a: GiaModel, b: GiaModel): GiaModel {
   const cao = (x: number | null, y: number | null) => (x === null ? y : y === null ? x : Math.max(x, y));

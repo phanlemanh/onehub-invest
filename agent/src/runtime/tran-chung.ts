@@ -11,7 +11,7 @@ import { join } from "node:path";
 import pg from "pg";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { AI_SPEND_SQL } from "../../../pipeline/lib/ai-calls.mjs";
-import { cungGia, docGiaCauHinh, giaCaoHon, maChuan, tienToken, THU_MUC_CAU_HINH, type GiaModel } from "./gia-model.js";
+import { cungGia, docGiaCauHinh, giaCaoHon, giaTuBang, maChuan, tienToken, THU_MUC_CAU_HINH, type GiaModel } from "./gia-model.js";
 
 export type Nhom = "doc_lan_mot" | "viec_khac" | "doc_lan_hai";
 export const NHOM: readonly Nhom[] = ["doc_lan_mot", "viec_khac", "doc_lan_hai"];
@@ -225,8 +225,7 @@ export function taoLopTran(o: {
   async function layGia(c: Truyvan, model: string): Promise<GiaModel> {
     const { rows: [r] } = await c.query("SELECT gia_vao, gia_ra, nguong_token, gia_vao_tren, gia_ra_tren FROM ai_model_prices WHERE model = $1", [model]);
     if (!r) throw new LoiTranKhongDocDuoc("khong-co-gia", `model ${model} không có dòng trong ai_model_prices`);
-    const so = (x: unknown) => (x === null ? null : Number(x));
-    const bang: GiaModel = { vao: Number(r.gia_vao), ra: Number(r.gia_ra), nguong: so(r.nguong_token), vaoTren: so(r.gia_vao_tren), raTren: so(r.gia_ra_tren) };
+    const bang = giaTuBang(r);
     const tep = giaTep.get(maChuan(model));
     if (!tep || cungGia(tep, bang)) return bang;
     if (!daBaoLech.has(model)) {
@@ -318,9 +317,11 @@ export function taoLopTran(o: {
 
 const URL_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const lopTheoUrl = new Map<string, LopTran>();
-/** Xin tiền, gọi, chốt tiền. Sổ tiền ở AI_SPEND_DATABASE_URL, rồi DATABASE_URL, rồi DB máy thu mặc định; đọc lúc gọi. */
+/** Sổ tiền ở AI_SPEND_DATABASE_URL, rồi DATABASE_URL, rồi DB máy thu mặc định; đọc lúc gọi. */
+export const urlSoTien = (): string => process.env.AI_SPEND_DATABASE_URL || process.env.DATABASE_URL || URL_MAC_DINH;
+/** Xin tiền, gọi, chốt tiền. */
 export function goiCoTran<T>(p: ThamSoGoi, goi: (lan: LanGui) => Promise<T>): Promise<T> {
-  const url = process.env.AI_SPEND_DATABASE_URL || process.env.DATABASE_URL || URL_MAC_DINH;
+  const url = urlSoTien();
   let lop = lopTheoUrl.get(url);
   if (!lop) lopTheoUrl.set(url, (lop = taoLopTran({ url })));
   return lop.goiCoTran(p, goi);
