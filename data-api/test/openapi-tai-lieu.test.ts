@@ -506,3 +506,19 @@ test("PB41-tai-lieu/khong-ghi-chu-o-trang: mọi trang /docs và README không m
   const hong = new Map(chu).set("/docs/errors", `${chu.get("/docs/errors")} (HT69)`);
   assert.deepEqual(lech(hong), ["/docs/errors: HT69"]);
 });
+
+test("PB42-tai-lieu/mo-ta: subdivisionName là dự án gần toà nhất, complexName là phân khu, không phải cụm", async () => {
+  const doc = await docQuaApp({});
+  const soat = (d: Doc): string[] => {
+    const p = d.components.schemas.PropertyBuilding.properties;
+    const loi: string[] = [];
+    if (!String(p.subdivisionName?.description).includes("dự án gần toà nhất")) loi.push("PB42 mô tả subdivisionName");
+    if (!String(p.complexName?.description).includes("phân khu của dự án ấy, không phải cụm")) loi.push("PB42 mô tả complexName");
+    if (JSON.stringify(d).includes("phân khu hay cụm")) loi.push("PB42 còn chữ «phân khu hay cụm»");
+    return loi;
+  };
+  assert.deepEqual(soat(doc), []);
+  const hong = chep(doc);
+  hong.components.schemas.PropertyBuilding.properties.complexName.description = "phân khu hay cụm";
+  assert.deepEqual(soat(hong), ["PB42 mô tả complexName", "PB42 còn chữ «phân khu hay cụm»"]);
+});
