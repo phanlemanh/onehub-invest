@@ -108,6 +108,20 @@ test("chay: lô lỗi → lùi giao dịch của lô, con trỏ không đi, tho�
   assert.equal(t.tep.get(tepLuot("3b")).con_tro, "");
 });
 
+test("chay: hết trần chung giữa lô → giữ phần đã xét, con trỏ không đi, thoát mã của trần (HT87)", async () => {
+  const db = dbGia({ tin: ["a", "b", "c", "d"], chiPhi: () => [] });
+  let goi = 0;
+  const bay = { dungAnhCongKhai: async (_c, o) => { goi++; return { tin: 1, cong_khai: 0, loi_model: 0, day_loi: 0, goi_model: 0, dung: "hết trần chung tiền model", ma_dung: 4 }; }, goiModelQuaAgent: async () => ({}) };
+  const t = boTep({ [TEP_TRAN]: TRAN });
+  const log = [];
+  assert.equal(await chay(["chay", "--da-co-loi-manh", "--lo", "2"], { log: (s) => log.push(s), ...t, env: ENV, moPg: db.moPg, bay, docTrong: () => 20, dich: {}, bayGio: () => "2026-12-18T00:00:00Z" }), 4);
+  assert.equal(goi, 1, "không chạy lô kế");
+  assert.ok(db.vet.includes("COMMIT"));
+  assert.equal(t.tep.get(tepLuot("3b")).con_tro, "");
+  assert.match(log.at(-1), /hết trần chung/);
+  assert.ok(!log.some((l) => /hết tin/.test(l)));
+});
+
 test("chi-phi: so trần đã ký; vượt → 1 «vượt trần»; thiếu lượt, sai DB, 0 lời gọi → 1", async () => {
   const log = [];
   const mo = (dong) => async () => ({ query: async (sql) => ({ rows: /ai_calls/.test(sql) ? dong : [] }), end: async () => {} });

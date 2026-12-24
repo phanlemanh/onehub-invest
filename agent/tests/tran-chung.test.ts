@@ -109,6 +109,7 @@ test("tiền của một lần gửi: số nhà cung cấp báo, rồi token, l�
   assert.deepEqual(t({}), { usd: 0.05, cach: "muc-giu" }, "không có trả lời");
   assert.deepEqual(t({ http: 200 }), { usd: 0.05, cach: "muc-giu" });
   assert.deepEqual(t({ chuaGui: true }), { usd: 0, cach: "chua-gui" });
+  assert.deepEqual(t({ chuaNoi: true }), { usd: 0, cach: "chua-gui" });
 });
 
 test("lỗi trần nhận ra được qua lớp bọc của SDK; mã thoát đúng cho từng loại", () => {

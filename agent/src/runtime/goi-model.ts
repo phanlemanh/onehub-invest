@@ -50,12 +50,22 @@ function choTheoDau(h: Headers): number | undefined {
   const v = Number.isFinite(Number(giay)) ? Number(giay) * 1000 : Date.parse(giay) - Date.now();
   return v >= 0 ? v : undefined;
 }
+/** Lỗi của `fetch` khi chưa nối được tới máy chủ (tên miền, cổng, mạng): yêu cầu chưa đi nên không tốn tiền. Đứt sau khi nối, quá giờ, hay lỗi
+ * không nhận ra thì không tính là chưa nối. */
+export const laChuaNoi = (e: unknown): boolean => {
+  const c = (e as { cause?: unknown } | null)?.cause as { code?: string; syscall?: string; errors?: unknown[] } | undefined;
+  const mot = (l: unknown) => /^(connect|getaddrinfo)$/.test((l as { syscall?: string } | null)?.syscall ?? "");
+  return !!c && (c.code === "UND_ERR_CONNECT_TIMEOUT" || mot(c) || (!!c.errors?.length && c.errors.every(mot)));
+};
 const guiCoTran: typeof fetch = async (dich, o) => {
   const s = LAN.getStore();
   if (!s) throw new Error("goi-model: yêu cầu ngoài lớp trần");
   if (s.daGui) throw new Error("goi-model: SDK tự gửi lại trong cùng một lần giữ chỗ");
   s.daGui = true;
-  const r = await globalThis.fetch(dich, o);
+  const r = await globalThis.fetch(dich, o).catch((e: unknown) => {
+    if (laChuaNoi(e)) s.lan.baoChuaNoi();
+    throw e;
+  });
   s.lan.baoHttp(r.status, choTheoDau(r.headers));
   return r;
 };

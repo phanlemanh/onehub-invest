@@ -51,7 +51,8 @@ một lần chốt riêng. Nhờ vậy lần đầu quá giờ rồi lần sau t
 | Gateway báo tiền của lời gọi | số Gateway báo |
 | Có đủ token | token × giá, theo bậc 100.000 token |
 | Nhà cung cấp trả lỗi HTTP (402, 401, 429, 5xx) | 0 USD |
-| Không nhận được trả lời: quá giờ, đứt mạng | mức giữ, cho từng lần gửi |
+| Không nhận được trả lời: quá giờ, đứt mạng sau khi đã nối | mức giữ, cho từng lần gửi |
+| Chưa nối được tới máy chủ: tên miền, cổng, mạng (thêm 24/12 sau khi soát) | 0 USD, vẫn gửi lại |
 | Có trả lời nhưng thiếu token | mức giữ |
 | Tiến trình chết giữa chừng, hay chốt không ghi được | mức giữ |
 | Model không có giá, bảng `ai_spend` thiếu, DB không nối được | không gọi |

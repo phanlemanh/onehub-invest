@@ -123,11 +123,11 @@ export function kyVN(luc: Date): { ngay: string; thang: string; conNgay: number;
 }
 
 /** Điều đã biết về một lần gửi, để chốt tiền. */
-export type BaoLanGui = { http?: number; choMs?: number; tien?: { usd?: number; vao?: number; ra?: number }; chuaGui?: boolean };
+export type BaoLanGui = { http?: number; choMs?: number; tien?: { usd?: number; vao?: number; ra?: number }; chuaGui?: boolean; chuaNoi?: boolean };
 export type CachTinh = "nha-cung-cap" | "token" | "loi-http" | "chua-gui" | "muc-giu";
-/** Tiền của một lần gửi. Lỗi HTTP là 0 (nhà cung cấp không tính); không có trả lời hay thiếu token thì mức giữ. */
+/** Tiền của một lần gửi. Chưa nối được hay lỗi HTTP là 0 (nhà cung cấp không tính); không có trả lời hay thiếu token thì mức giữ. */
 export function tinhTien(b: BaoLanGui, giuUsd: number, gia: GiaModel): { usd: number; cach: CachTinh } {
-  if (b.chuaGui) return { usd: 0, cach: "chua-gui" };
+  if (b.chuaGui || b.chuaNoi) return { usd: 0, cach: "chua-gui" };
   if (laSo(b.tien?.usd)) return { usd: b.tien.usd, cach: "nha-cung-cap" };
   if (laSo(b.tien?.vao) && laSo(b.tien?.ra)) return { usd: tienToken(gia, b.tien.vao, b.tien.ra), cach: "token" };
   if (b.http !== undefined && b.http >= 400) return { usd: 0, cach: "loi-http" };
@@ -141,6 +141,8 @@ export type LanGui = {
   baoTien(t: { usd?: number; vao?: number; ra?: number }): void;
   /** Yêu cầu chưa rời máy (lỗi tham số): 0 USD, không gửi lại. */
   baoChuaGui(): void;
+  /** Chưa nối được tới máy chủ: 0 USD, vẫn gửi lại. Tính mức giữ thì mạng đứt mười phút đủ khoá trần của cả ngày. */
+  baoChuaNoi(): void;
 };
 export type ThamSoGoi = {
   viec: string;
@@ -303,6 +305,7 @@ export function taoLopTran(o: {
             baoHttp: (ma, choMs) => { b.http = ma; b.choMs = choMs; },
             baoTien: (t) => { b.tien = t; },
             baoChuaGui: () => { b.chuaGui = true; },
+            baoChuaNoi: () => { b.chuaNoi = true; },
           });
           await chot(p, g, b);
           return kq;

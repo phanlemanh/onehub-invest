@@ -2,7 +2,9 @@
 // ngoài lớp trần. Tiền chốt theo từng ca ở goi-model-db.test.ts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demChuAnh, modelDanhGia, nhanTin, sdkAnthropic, sinhChu, uocCanTren, uocTokenVao } from "../src/runtime/goi-model.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { demChuAnh, laChuaNoi, modelDanhGia, nhanTin, sdkAnthropic, sinhChu, uocCanTren, uocTokenVao } from "../src/runtime/goi-model.js";
 
 const HAIKU = { vao: 0.1, ra: 0.5, nguong: 100_000, vaoTren: 0.5, raTren: 2.5 };
 
@@ -55,4 +57,27 @@ test("thân của lời mẫu E4 dài 42 byte ở anthropic, 100 byte ở gatewa
   const an = demChuAnh(["s", [{ role: "user", content: "x" }], undefined]);
   const gw = demChuAnh([[{ role: "system", content: "s" }, { role: "user", content: [{ type: "text", text: "x" }] }], undefined, undefined]);
   assert.deepEqual([Buffer.byteLength(an.chu), Buffer.byteLength(gw.chu)], [42, 100]);
+});
+
+test("chưa nối được: nhận cổng đóng và tên miền không có; đứt sau khi gửi hay quá giờ thì không", async () => {
+  const loi = (url: string, ms = 5000) => fetch(url, { method: "POST", signal: AbortSignal.timeout(ms) }).then(() => null, (e: unknown) => e);
+  const sv = createServer((q, s) => { q.resume(); q.on("end", () => { if (q.url === "/dut") s.destroy(); }); });
+  await new Promise<void>((r) => sv.listen(0, "127.0.0.1", r));
+  const may = `http://127.0.0.1:${(sv.address() as AddressInfo).port}`;
+  const dong = createServer(); // cổng vừa đóng; cổng 1 thì fetch tự chặn, không phải lỗi nối
+  await new Promise<void>((r) => dong.listen(0, "127.0.0.1", r));
+  const cong = (dong.address() as AddressInfo).port;
+  await new Promise((r) => dong.close(r));
+  try {
+    assert.equal(laChuaNoi(await loi(`http://127.0.0.1:${cong}/`)), true);
+    assert.equal(laChuaNoi(await loi(`http://localhost:${cong}/`)), true); // hai địa chỉ: lỗi gộp
+    assert.equal(laChuaNoi(await loi("http://khong-co.invalid/")), true);
+    assert.equal(laChuaNoi(await loi(`${may}/dut`)), false);
+    assert.equal(laChuaNoi(await loi(`${may}/treo`, 200)), false);
+    assert.equal(laChuaNoi(Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("x"), { code: "UND_ERR_CONNECT_TIMEOUT" }) })), true);
+    assert.equal(laChuaNoi(null), false);
+  } finally {
+    sv.closeAllConnections();
+    sv.close();
+  }
 });

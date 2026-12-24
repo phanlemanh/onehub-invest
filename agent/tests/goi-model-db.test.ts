@@ -95,6 +95,22 @@ for (const duong of ["anthropic", "gateway"] as const) {
   for (const ca of CA.filter((c) => !c.chi || c.chi === duong)) {
     test(`E4 ${duong}: ${ca.ten}`, () => kiemCa(ca, duong, () => goiMotLoi(duong).then(() => true, () => false)));
   }
+  test(`E4 ${duong}: chưa nối được tới máy chủ thì 0 USD, vẫn gửi lại đủ lần`, async () => {
+    const cu = { ...process.env };
+    const dongCong = createServer();
+    await new Promise<void>((r) => dongCong.listen(0, "127.0.0.1", r));
+    const url = `http://127.0.0.1:${(dongCong.address() as AddressInfo).port}`;
+    await new Promise((r) => dongCong.close(r));
+    Object.assign(process.env, { ANTHROPIC_BASE_URL: url, AI_GATEWAY_BASE_URL: `${url}/gw` });
+    try {
+      await assert.rejects(goiMotLoi(duong));
+    } finally {
+      Object.assign(process.env, { ANTHROPIC_BASE_URL: cu.ANTHROPIC_BASE_URL, AI_GATEWAY_BASE_URL: cu.AI_GATEWAY_BASE_URL });
+    }
+    const ds = await dong();
+    assert.deepEqual(ds.map((d) => [d.trang_thai, d.chi, gan(d.giu, GIU[duong])]), [["chot", 0, true], ["chot", 0, true], ["chot", 0, true]]);
+    assert.equal(nhan, 0);
+  });
   test(`E4 ${duong}: tiến trình bị giết giữa lời thì mức giữ ở lại`, async () => {
     hang = ["treo"];
     const p = spawn(process.execPath, ["--import", "tsx", "tests/helpers/goi-mot-loi.ts", duong, "60000"], { cwd: AGENT, stdio: "ignore" });

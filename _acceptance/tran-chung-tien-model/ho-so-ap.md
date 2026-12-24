@@ -4,11 +4,7 @@
 > trễ quá 21:00 thì dời sang hôm sau. Thứ tự: gộp, sao lưu, áp 183 từ commit vừa gộp, rồi mới kéo main về checkout chính. Kéo mã trước khi áp thì
 > mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
 
-**Việc kèm theo, làm trước khi kéo main:** kho nhận cảnh báo `phanlemanh/onehub-canh-bao` có bộ xử lý riêng, chưa biết bốn khoá `tran-tien-…`.
-Chép lại bằng `node scripts/canh-bao-day/cai.mjs xuat-workflow --dich <bản sao kho nhận>` rồi commit và đẩy ở kho ấy. Bỏ bước này thì trần vẫn
-chặn đúng, nhưng cảnh báo 80% và chạm trần không thành issue. Bộ xử lý mới nhận mọi khoá cũ, nên đẩy trước không ảnh hưởng gì.
-
-Làm đúng thứ tự: mục 3 (sao lưu), mục 1 (áp, rồi kéo main), mục 5 (kiểm). Mọi lệnh chạy trên máy thu.
+Làm đúng thứ tự: mục 3 (sao lưu), mục 1 (áp, kiểm, kéo main, chép bộ xử lý cảnh báo), mục 5 (kiểm sau). Mọi lệnh chạy trên máy thu.
 
 ## 1. Lệnh áp
 
@@ -19,16 +15,39 @@ git -C ~/dev/onehub-invest fetch origin main
 ```
 
 ```bash
-git -C ~/dev/onehub-invest show <sha>:db/migrations/183_tran_chung_tien_model.sql | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1
+(set -o pipefail; git -C ~/dev/onehub-invest show <sha>:db/migrations/183_tran_chung_tien_model.sql | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1)
 ```
 
-Lệnh thoát 0 thì chép bộ xử lý sang kho nhận (đoạn trên), rồi kéo mã:
+`pipefail` là bắt buộc: gõ sai `<sha>` thì `psql` nhận đầu vào rỗng và vẫn thoát 0.
+
+**Kiểm trước khi kéo mã.** Lệnh dưới phải ra khoảng 52 dòng và số USD gần mục 2:
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT count(*) AS dong, round(sum(chi_usd), 4) AS usd FROM ai_spend WHERE trang_thai = 'nap-lai'"
+```
+
+Báo lỗi thiếu bảng, ra 0 dòng hay lệch xa thì **không kéo**, báo giám sát. Đúng thì kéo mã:
 
 ```bash
 git -C ~/dev/onehub-invest pull --ff-only origin main
 ```
 
-Áp chạy lại lần nữa không đổi gì: bước nạp tiền tháng chỉ chạy khi bảng chưa có dòng nạp lại nào (E11).
+**Chép bộ xử lý cảnh báo, sau khi kéo main.** Kho nhận `phanlemanh/onehub-canh-bao` có bộ xử lý riêng, chưa biết bốn khoá `tran-tien-…`. Lệnh
+chép lấy tệp ở checkout chính, nên chạy trước khi kéo thì chép nhầm bản cũ:
+
+```bash
+node ~/dev/onehub-invest/scripts/canh-bao-day/cai.mjs xuat-workflow --dich <bản sao kho nhận>
+```
+
+```bash
+grep -c 'tran-tien' <bản sao kho nhận>/.github/canh-bao/xu-ly.mjs
+```
+
+Lệnh sau phải ra ít nhất 1; ra 0 là bản cũ. Rồi commit và đẩy ở kho ấy. Bỏ bước này thì trần vẫn chặn đúng, nhưng cảnh báo 80% và chạm trần
+không thành issue. Bộ xử lý mới nhận mọi khoá cũ.
+
+Áp chạy lại lần nữa không đổi gì (E11): bước nạp tiền tháng chỉ chạy khi `ai_spend` chưa có dòng nào. Vì thế phải áp trước khi mã mới chạy; nếu
+có lời gọi vào bảng trước lần nạp đầu thì tiền từ đầu tháng không được nạp và trần tháng tính thiếu.
 
 ## 2. Số chạy thử
 
@@ -72,21 +91,21 @@ Trả mã trước, trả bảng sau. Mã HT87 mà thiếu bảng thì mọi l�
 ```
 
 ```bash
-git -C ~/dev/onehub-invest show <sha>:db/migrations/lui/lui-183.sql | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1
+(set -o pipefail; git -C ~/dev/onehub-invest show <sha>:db/migrations/lui/lui-183.sql | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1)
 ```
 
 Để yên bảng `ai_spend` sau khi trả mã cũng được: mã cũ không đọc nó. `ai_model_prices` thì khác: bản cũ của trang Cuộc gọi AI đọc giá là đồng.
 
 ## 5. Lệnh kiểm sau
 
-Ngay sau khi áp, so với mục 2:
+So với mục 2, kèm bảng giá:
 
 ```bash
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT count(*) AS dong, round(sum(coalesce(chi_usd, giu_usd)), 4) AS usd FROM ai_spend WHERE trang_thai = 'nap-lai'" -c "SELECT model, gia_vao, gia_ra, don_vi FROM ai_model_prices ORDER BY model"
 ```
 
-Sau lượt đọc bài đầu tiên bằng mã mới, so hai sổ từ lúc áp (`<lúc áp>` dạng `2026-12-25 09:10+07`). Hai cột phải bằng nhau, trừ lời gửi lại nhiều lần,
-mỗi lần gửi một dòng ở `ai_spend`:
+Sau lượt đọc bài đầu tiên bằng mã mới, so hai sổ từ lúc áp (`<lúc áp>` dạng `2026-12-25 09:10+07`). Hai cột phải bằng nhau, trừ hai ca
+làm cột sau lớn hơn: lời gửi lại nhiều lần (mỗi lần gửi một dòng ở `ai_spend`), và lời hết trần giữa các lần gửi lại (không có dòng `ai_calls`):
 
 ```bash
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT (SELECT count(*) FROM ai_calls WHERE at >= '<lúc áp>') AS so_goi, (SELECT count(*) FROM ai_spend WHERE trang_thai IN ('giu', 'chot') AND luc >= '<lúc áp>') AS so_tien"
