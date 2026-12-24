@@ -48,7 +48,7 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
 - AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười chín tệp: năm tệp bọc, hai tệp khai báo sổ, một tệp nhãn của Ops, mười một tệp thử. Không đổi
   `scripts/lib/job-step.sh`, bộ nạp sổ, tệp lịch launchd hay migration nào; tên bước chỉ gọi nguồn bằng mã S0x hoặc theo việc.
 - AC-6: Given danh mục nhãn của trang Thu thập trên Ops, When so với danh mục của sổ và dựng vùng «Lượt chạy 7 ngày», Then năm lịch mới là tác vụ
-  có nhãn tiếng Việt cho từng bước; mười ba lịch còn lại mỗi lịch một hàng «Chưa đo»; chú thích ghi «Chưa đo tác vụ nào của S09, S10. Mới đo một
+  có tên tiếng Việt cho từng bước; mười ba lịch còn lại mỗi lịch một hàng «Chưa đo»; chú thích ghi «Chưa đo tác vụ nào của S09, S10. Mới đo một
   phần: S03, S06.»; lệch một lịch, một bước hay một thứ tự thì đỏ và nêu mục.
 
 ## Coverage
