@@ -119,13 +119,16 @@ export const AI_CALLS_SQL_MOC = AI_CALLS_SQL.includes(CHO_MOC)
   : ""
 
 /** Tổng mọi nhóm của AI_SPEND_SQL đặt cạnh trần. */
-export function tongTran(rows, tran) {
+function tongTran(rows, tran) {
   const cong = (cot) => lam4(rows.reduce((a, r) => a + Number(r[cot]), 0))
   return { ngayUsd: cong("ngay_usd"), ngayTran: tran.ngay, thangUsd: cong("thang_usd"), thangTran: tran.thang }
 }
-const docTran = () => {
+/** Tiền của ngày và tháng chứa `luc` (Date), trần, và các nhóm đã có lời bị từ chối trong kỳ — bản tin máy thu và bộ cảnh báo. */
+export async function docTienTran(client, luc) {
   const c = JSON.parse(readFileSync(new URL("../../agent/config/tran-chung.json", import.meta.url), "utf8"))
-  return { ngay: c.ngay_usd, thang: c.thang_usd }
+  const { rows } = await client.query(AI_SPEND_SQL, [luc])
+  const dung = (cot) => rows.filter((r) => Number(r[cot]) > 0).map((r) => r.nhom)
+  return { ...tongTran(rows, { ngay: c.ngay_usd, thang: c.thang_usd }), dungNgay: dung("tu_choi_ngay"), dungThang: dung("tu_choi_thang") }
 }
 
 /** Đọc sổ qua client pg (máy thu): { days, nhom, tong, tran }. `now` vắng → cửa sổ theo now() của DB như cũ; có → theo mốc ấy. */
@@ -135,8 +138,8 @@ export async function readAiCalls(client, days = 30, now = null) {
     ? await client.query(AI_CALLS_SQL, [days])
     : await client.query(AI_CALLS_SQL_MOC, [days, new Date(now).toISOString()])
   const nhom = rows.map(dongNhom)
-  const tien = await client.query(AI_SPEND_SQL, [new Date(now ?? Date.now())])
-  return { days, nhom, tong: tomTat(nhom), tran: tongTran(tien.rows, docTran()) }
+  const { ngayUsd, ngayTran, thangUsd, thangTran } = await docTienTran(client, new Date(now ?? Date.now()))
+  return { days, nhom, tong: tomTat(nhom), tran: { ngayUsd, ngayTran, thangUsd, thangTran } }
 }
 
 // HT87 trần chung tiền model: tổng tiền theo nhóm của ngày và tháng (giờ Việt Nam) chứa mốc $1, đọc từ ai_spend (migration 183). Một câu

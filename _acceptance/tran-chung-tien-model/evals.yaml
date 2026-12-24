@@ -62,7 +62,7 @@ evals:
     executor: test
     cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh bao
     expected: "exit 0, kênh gửi giả: 15,99 USD không mở việc; 16,00 USD mở đúng một; hai lượt chạy liền không mở thêm; có lời bị từ chối thì mở việc 'chạm trần' nêu số đã chi, trần, nhóm đã dừng; tháng 400 USD mở; sang ngày mới tự đóng; không đọc được bảng thì giữ nguyên trạng thái, không đóng. Nội dung gửi không có tên nguồn hay chữ bài. Chiều đỏ: ngưỡng 90% → ca 16,00 đỏ"
-    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs]
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, pipeline/lib/ai-calls.mjs]
   - id: E9
     criterion: AC-9
     executor: test
@@ -89,4 +89,4 @@ evals:
     long_running: 20
     chay_rieng: true
     expected: "exit 0 trên DB lượt nhân từ bản chép (M5): áp 183 hai lần; tiền nạp lại của tháng bằng tiền tính tay từ ai_calls, lần hai không thêm dòng; băm nội dung ai_calls trước và sau bằng nhau; bảng giá có đơn vị USD; chạy tệp lùi thì lược đồ hai bảng cũ bằng bản chụp trước khi áp và ai_spend không còn. Chiều đỏ: nạp lại không có điều kiện một lần → đỏ in tổng gấp đôi"
-    paths: [db/migrations/183_*, db/migrations/lui/183_*]
+    paths: [db/migrations/183_*, db/migrations/lui/lui-183.sql]

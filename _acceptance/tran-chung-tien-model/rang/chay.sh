@@ -26,6 +26,9 @@ case "${1:-}" in
     node --test pipeline/lib/ai-calls.test.mjs
     lan gia bash -c 'node --test pipeline/scripts/ai-calls.test.mjs && ag tests/dong-bo-gia.test.ts' ;;
   man) lan man bash -c 'cd app && node --import tsx --test --test-concurrency=1 tests/ai-calls.test.tsx tests/ai-calls-tien-db.test.tsx' ;;
+  bao)
+    node --test --test-name-pattern "^HT87-AC-8 " scripts/canh-bao-day.test.mjs
+    lan bao node --test "$R/bao-db.test.mjs" ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac
