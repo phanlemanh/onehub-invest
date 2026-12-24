@@ -45,7 +45,7 @@ function loiE5(that, kdm) {
     for (const t of PHAN[p].tran) for (const c of co.filter((x) => x.ten === t.ten)) vuot(t.ten.split(" ")[0], c.ms, t.tran);
   }
   const luot = [...kdm.matchAll(/^luot_con ([\d.]+) ma (\S+) tran (\d+) «(.*)»$/gm)];
-  if (luot.length !== 7) loi.push(`có ${luot.length} lượt con KDM, phải bảy`);
+  if (luot.length !== 5) loi.push(`có ${luot.length} lượt con KDM, phải năm`); // HT83: KDM-AC-3 một lượt con
   for (const l of luot) { if (l[3] !== "2700000") loi.push(`lượt con «${l[4]}» chạy với trần ${l[3]} ms`); vuot(`lượt con «${l[4]}»`, Number(l[1]) * 1000, 2_700_000); }
   return loi;
 }

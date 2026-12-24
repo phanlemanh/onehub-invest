@@ -13,7 +13,7 @@ evals:
     executor: test
     cmd: bash _acceptance/tran-ca-test-theo-so-do/rang/chay.sh E2
     paths: ["scripts/kiem-tin-rao-gan-khu-vuc.test.mjs", "_acceptance/tran-ca-test-theo-so-do/rang/so-do.json"]
-    expected: "Lượt con giả thoát ngay và ghi lại trần nhận được: mọi lượt con nhận 2.700.000 ms; đếm số lượt con mỗi ca thực gọi (3, 3, 1) rồi so trần ca bằng số ấy nhân 2.700.000. Chiều đỏ trên bản sao: trần lượt con còn 1.800.000 thì đỏ; trần ca KDM-AC-3 còn 5.400.000 thì đỏ, gọi tên ca."
+    expected: "Lượt con giả thoát ngay và ghi lại trần nhận được: mọi lượt con nhận 2.700.000 ms; đếm số lượt con mỗi ca thực gọi (1, 3, 1 — KDM-AC-3 còn một lượt con từ HT83 rut-ngan-hai-bo-test-dai) rồi so trần ca bằng số ấy nhân 2.700.000. Chiều đỏ trên bản sao: trần lượt con còn 1.800.000 thì đỏ; trần ca KDM-AC-3 còn 5.400.000 thì đỏ, gọi tên ca."
   - id: E3
     criterion: AC-3
     executor: test

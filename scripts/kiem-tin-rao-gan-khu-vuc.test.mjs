@@ -36,15 +36,23 @@ const chayLenh = (...args) => {
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 const chay = (...args) => chayLenh("--thu", ...args);
+/** Khối của một chiều trong đầu ra --ba-chieu, dựng lại đúng dạng { code, out } của một lượt chạy riêng. */
+const khoi = (r, ten) => {
+  const m = r.out.match(new RegExp(`^── chiều ${ten}\\n([\\s\\S]*?)^── hết chiều ${ten}: mã (\\d+)$`, "m"));
+  // Lượt con dừng trước khi tới chiều này: không mã nào khớp, nên câu «phải exit …» của chiều ấy đỏ và in trọn đầu ra.
+  return m ? { code: Number(m[2]), out: m[1] } : { code: null, out: `thiếu khối chiều «${ten}»\n${r.out}` };
+};
 const dongMoi = (out) => [...out.matchAll(/^mồi (S0\d) (offer_\w+) → /gm)].map((m) => ({ nguon: m[1], id: m[2] }));
 
-test("KDM-AC-3 ba chiều trên cùng DB", { timeout: 8_100_000 }, () => {
-  const xanh = chay();
+// HT83 (rut-ngan-hai-bo-test-dai AC-1, Mạnh duyệt 24/12): một lượt con, một lượt nền, ba chiều cách nhau bằng SAVEPOINT; trần = 1 lượt con × TRAN_LUOT.
+test("KDM-AC-3 ba chiều trên cùng DB", { timeout: 2_700_000 }, () => {
+  const ca = chay("--ba-chieu");
+  const xanh = khoi(ca, "thường");
   assert.equal(xanh.code, 0, `bản thường phải exit 0:\n${xanh.out}`);
   assert.match(xanh.out, /^ok {3}trạng thái trước có 6 tin mồi trỏ khu vực không hợp lệ \(\+ \d+ tin thật\)$/m);
   assert.match(xanh.out, /^kiem-tin-rao-gan: PASS$/m);
 
-  const khongSua = chay("--pha", "khong-sua");
+  const khongSua = khoi(ca, "không sửa");
   assert.equal(khongSua.code, 1, `--pha khong-sua phải exit 1:\n${khongSua.out}`);
   const moi = dongMoi(khongSua.out);
   assert.equal(moi.length, 6, "phải có sáu dòng tin mồi");
@@ -53,11 +61,13 @@ test("KDM-AC-3 ba chiều trên cùng DB", { timeout: 8_100_000 }, () => {
   for (const m of moi) assert.ok(hong[1].includes(m.id), `khong-sua: dòng FAIL không gọi tên tin mồi ${m.id}`);
   for (const s of ["S03", "S05", "S06"]) assert.match(khongSua.out, new RegExp(`^FAIL ${s}: 2 tin mồi → 0 về phường cũ$`, "m"));
 
-  const moLoc = chay("--pha", "mo-loc");
+  const moLoc = khoi(ca, "mở lọc");
   assert.equal(moLoc.code, 1, `--pha mo-loc phải exit 1:\n${moLoc.out}`);
   const roi = moLoc.out.match(/^FAIL .* tin trỏ khu vực không hợp lệ hay khu vực mồi: (.*)$/m);
   assert.ok(roi, `mo-loc: thiếu dòng FAIL «… tin trỏ khu vực mồi»:\n${moLoc.out}`);
   assert.ok(dongMoi(moLoc.out).some((m) => roi[1].includes(m.id)), `mo-loc: dòng FAIL không gọi tên tin mồi nào — ${roi[1]}`);
+  // Ba chiều không lẫn nhau và ROLLBACK trả sáu bảng về gốc: mã chung của lượt con.
+  assert.equal(ca.code, 0, `--ba-chieu phải exit 0:\n${ca.out}`);
 });
 
 test("KDM-AC-4 so băm đỏ đúng bảng", () => {

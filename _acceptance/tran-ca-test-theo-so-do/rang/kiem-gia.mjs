@@ -7,10 +7,17 @@ appendFileSync(cfg.ghi, `${JSON.stringify({ k: "song", ca: process.env.RANG_CA, 
 const h = "0".repeat(32);
 const MOI = ["S03", "S03", "S05", "S05", "S06", "S06"].map((s, i) => `mồi ${s} offer_gia${i} → khu`);
 const TIN = "FAIL 6 tin trỏ khu vực không hợp lệ hay khu vực mồi: offer_gia0, offer_gia1, offer_gia2, offer_gia3, offer_gia4, offer_gia5";
+const THUONG = ["ok   trạng thái trước có 6 tin mồi trỏ khu vực không hợp lệ (+ 3 tin thật)", "kiem-tin-rao-gan: PASS"];
+const KHONG_SUA = [...MOI, TIN, ...["S03", "S05", "S06"].map((s) => `FAIL ${s}: 2 tin mồi → 0 về phường cũ`)];
+const MO_LOC = [...MOI, TIN];
+const khoi = (ten, ma, dong) => [`── chiều ${ten}`, ...dong, `── hết chiều ${ten}: mã ${ma}`];
 const RA = {
-  "--thu": [0, ["ok   trạng thái trước có 6 tin mồi trỏ khu vực không hợp lệ (+ 3 tin thật)", "kiem-tin-rao-gan: PASS"]],
-  "--thu --pha khong-sua": [1, [...MOI, TIN, ...["S03", "S05", "S06"].map((s) => `FAIL ${s}: 2 tin mồi → 0 về phường cũ`)]],
-  "--thu --pha mo-loc": [1, [...MOI, TIN]],
+  // Ba lệnh lẻ của bản test trước HT83: đối chứng «bản gốc» còn gọi chúng.
+  "--thu": [0, THUONG],
+  "--thu --pha khong-sua": [1, KHONG_SUA],
+  "--thu --pha mo-loc": [1, MO_LOC],
+  // HT83: KDM-AC-3 gọi một lượt con, ba chiều in thành ba khối, mỗi khối mang mã riêng; mã chung 0.
+  "--thu --ba-chieu": [0, [...khoi("thường", 0, THUONG), ...khoi("không sửa", 1, KHONG_SUA), ...khoi("mở lọc", 1, MO_LOC)]],
   "--thu --pha bo-099": [1, ["FAIL lượt nền: 5 tin có phường hợp lệ ở DB thật bị gỡ hay đổi khu vực"]],
   "--phan-xu": [0, [`ok   bộ phân xử sau napPhatBieu bằng bản DB đang chạy (resolve_offer_area_du_an(text[]) ${h} · resolve_offer_fields(text[]) ${h})`,
     "ok   DB chưa có phần chèn 068, 099: napPhatBieu không cấy thêm phần chèn"]],

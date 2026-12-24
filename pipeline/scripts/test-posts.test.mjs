@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { TEST_MARKERS, scanStgWriters, testMarker } from "../lib/test-posts.mjs";
+import { CHON_TEST_POSTS, chenhBangThat, dungTapBai, kiemBangThat } from "../lib/tap-bai-nho.mjs";
 import { scanDeleteAll } from "../lib/write-offers.mjs";
 import { refreshBaitGap } from "../refresh-bait-gap.mjs";
 import { exitCodeFor, measureResidue } from "./test-data-residue.mjs";
@@ -26,11 +27,19 @@ const MIG_044 = readFileSync(join(ROOT, "db/migrations/044_nap_lai_khong_xoa.sql
 const AGENT_SNAP = "hanoi__zalo-agent__2099-01-01T000000";
 const MOCK_SNAP = "hanoi__zalo-mock__2099-01-01T000000";
 
-async function withTx(fn) {
+/**
+ * Chạy `fn` trong một giao dịch rồi ROLLBACK.
+ * @param {{ tap?: boolean, tran?: number }} [o] HT83 (rut-ngan-hai-bo-test-dai, Mạnh duyệt 24/12): `tap` cho bộ nạp đọc tập bài nhỏ (mọi bài thử, 2.000
+ *   bài mỗi kênh, bài mồi của ca) thay vì cả kho; ca chỉ nhìn đúng các bài ấy. `tran` (ms, bằng trần của ca): hết hạn thì máy chủ DB cắt giao dịch và
+ *   nhả khoá 33033, để ca treo không giữ chỗ của ca sau (node:test chỉ báo đỏ, không dừng câu lệnh đang chạy).
+ */
+async function withTx(fn, { tap = false, tran = null } = {}) {
   const c = new pg.Client({ connectionString: DB_URL });
+  c.on("error", () => {}); // máy chủ đóng kết nối khi hết hạn: câu lệnh đang chạy đã ném lỗi, đừng để sự kiện này làm sập cả tệp
   await c.connect();
   try {
     await c.query("BEGIN");
+    if (tran) await c.query(`SET LOCAL transaction_timeout = ${tran}`);
     // Cùng khoá với write-offers.test.mjs / agent tests: bộ đó nạp lại hàm 039 trong giao dịch —
     // chạy song song với một lượt đối soát là deadlock.
     await c.query("SELECT pg_advisory_xact_lock(33033)");
@@ -39,6 +48,7 @@ async function withTx(fn) {
     // PL15: transform/writeOffers đi qua phát biểu + phân xử — nạp 045 và mở cổng cắt chuyển trong giao dịch.
     await napPhatBieu(c);
     await napSdtE164(c); // SD3: sellers là view trên bí danh sdt — nạp 060 trong giao dịch khi DB chưa áp
+    const tapBai = tap ? await dungTapBai(c, { chon: CHON_TEST_POSTS, tienTo: "tp" }) : null;
     // stg_zalo_posts.snapshot_id có khoá ngoại tới airbnb_snapshots — đăng ký hai snapshot fixture.
     for (const [id, source] of [[AGENT_SNAP, "zalo-agent"], [MOCK_SNAP, "zalo-mock"]]) {
       await c.query(
@@ -47,7 +57,12 @@ async function withTx(fn) {
         [id, source],
       );
     }
-    return await fn(c);
+    const kq = await fn(c, tapBai);
+    if (tapBai) {
+      const chenh = await kiemBangThat(c, tapBai);
+      console.log(`tập bài: S03 ${tapBai.bai.S03} · S05 ${tapBai.bai.S05} · kho ${tapBai.soDong} · cho nghỉ trước ${tapBai.nghi} tin · bảng thật ${JSON.stringify(chenh)}`);
+    }
+    return kq;
   } finally {
     await c.query("ROLLBACK").catch(() => {});
     await c.end();
@@ -156,7 +171,7 @@ test("AC-2 transform S03 từ chối post thử", { timeout: 1_350_000 }, async 
     await c.query(`UPDATE stg_zalo_posts SET snapshot_id = $2, agent_id = 'openclaw-hook' WHERE post_id = $1`, [pOnly, AGENT_SNAP]);
     await runTransformZalo(c);
     assert.equal((await offersWith(c, pOnly)).length, 1, "AC-2 đối chứng: p_only bỏ dấu phải thành offer");
-  });
+  }, { tap: true, tran: 1_350_000 });
 });
 
 test("AC-4 rút offer giả qua đối soát", { timeout: 1_350_000 }, async () => {
@@ -190,7 +205,7 @@ test("AC-4 rút offer giả qua đối soát", { timeout: 1_350_000 }, async () 
     assert.ok(rej[0].detail.rejected >= 1);
     // Đối chứng cùng fixture: lượt đầu (p chưa dấu) đếm ít hơn đúng một post nhóm thử.
     assert.equal(second.rejected.by_marker.group, (first.rejected.by_marker.group ?? 0) + 1, "AC-4 đếm dấu nhóm lệch");
-  });
+  }, { tap: true, tran: 1_350_000 });
 });
 
 test("AC-5 lượt sạch và lượt toàn thử", { timeout: 1_350_000 }, async () => {
@@ -231,19 +246,22 @@ test("AC-5 lượt sạch và lượt toàn thử", { timeout: 1_350_000 }, asyn
     assert.equal(await s03(), before - 1, "AC-5 phép đếm không nhạy với một offer rời view sống");
     await c.query("ROLLBACK TO SAVEPOINT probe");
     await c.query("ROLLBACK TO SAVEPOINT allTest");
-  });
+  }, { tap: true, tran: 1_350_000 });
 });
 
 test("AC-9 stg không đổi", { timeout: 900_000 }, async () => {
-  await withTx(async (c) => {
+  await withTx(async (c, tapBai) => {
     const before = await stgPrint(c);
     await runTransformZalo(c);
     await runTransformFb(c);
     assert.deepEqual(await stgPrint(c), before, "AC-9 transform sửa stg");
+    // Vân tay ở trên là của tập bài; câu ghi có tên lược đồ `public.` thì chạm bảng thật, nên hỏi thêm bộ đếm của DB.
+    const { them, sua, xoa } = await chenhBangThat(c, tapBai);
+    assert.deepEqual({ them, sua, xoa }, { them: 0, sua: 0, xoa: 0 }, "AC-9 transform sửa stg");
     // Đối chứng: phép đo nhạy với một dòng sửa.
     await c.query(`UPDATE stg_zalo_posts SET text = text || ' ' WHERE post_id = (SELECT min(post_id) FROM stg_zalo_posts)`);
     assert.notDeepEqual(await stgPrint(c), before, "AC-9 vân tay stg không nhạy");
-  });
+  }, { tap: true, tran: 900_000 });
 });
 
 test("AC-3 transform S05 dùng cùng bộ lọc", { timeout: 900_000 }, async () => {
@@ -321,7 +339,7 @@ test("AC-6 bait gap tính lại", { timeout: 1_350_000 }, async () => {
     await refreshBaitGap(c);
     const [ctrl] = await offersWith(c, pTest);
     assert.notEqual(ctrl?.bait_gap_pct ?? null, null, "AC-6 đối chứng: tin cùng loại phải có bait gap");
-  });
+  }, { tap: true, tran: 1_350_000 });
 });
 
 // HT72 (pipeline-that-chia-phan AC-7, Mạnh duyệt 22/12): 1.350 s = 1,5 lần số cao nhất đã đo (842 s Mac mini).
@@ -357,5 +375,5 @@ test("AC-8 thước dư lượng bắt được tin giả", { timeout: 1_350_000
     assert.equal(clean.offers_from_test, base.offers_from_test);
     assert.equal(clean.sellers_from_test, base.sellers_from_test);
     assert.equal(exitCodeFor({ ok: true }), 0);
-  });
+  }, { tap: true, tran: 1_350_000 });
 });

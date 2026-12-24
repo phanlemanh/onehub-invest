@@ -8,7 +8,7 @@ const loi = [];
 const doi = (dk, chu) => { if (!dk) loi.push(chu); };
 const CA_POSTS = ["AC-2", "AC-4", "AC-5", "AC-6", "AC-8"];
 const CA_KDM = ["KDM-AC-3", "HT5-AC-2", "HT5-AC-3"];
-const LUOT_DAU = { "KDM-AC-3": "--thu", "HT5-AC-2": "--phan-xu", "HT5-AC-3": "--thu --pha bo-099" };
+const LUOT_DAU = { "KDM-AC-3": "--thu --ba-chieu", "HT5-AC-2": "--phan-xu", "HT5-AC-3": "--thu --pha bo-099" };
 const dauCa = (ra, dau) => new Set([...ra.split(/^✖ failing tests:/m)[0].matchAll(new RegExp(`^${dau} (\\S+) `, "gm"))].map((m) => m[1]));
 const bang = (tap, ds) => tap.size === ds.length && ds.every((x) => tap.has(x));
 const gon = (ra) => ra.replace(/\s+/g, " ").slice(-500);

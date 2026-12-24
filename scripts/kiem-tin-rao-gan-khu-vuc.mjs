@@ -5,7 +5,10 @@
 //           chụp gốc → lượt nền ba transform → chụp nền → sáu tin mồi (hai mỗi nguồn) gắn vào sáu khu vực mồi mang đúng
 //           tên phường nền của tin → chụp trước → lượt đo → chụp sau; băm các bảng transform ghi trước/sau ngoài
 //           transaction. Thiết kế: docs/superpowers/specs/2026-10-26-do-khu-vuc-tu-dung-moi-design.md §2.
-//   --pha khong-sua | mo-loc   chiều đỏ cho test: bỏ lượt đo | sáu khu vực mồi mang meta phường hợp lệ trong lượt đo.
+//   --thu --ba-chieu   HT83 (rut-ngan-hai-bo-test-dai): một lượt nền đủ cả kho, một lần thả mồi, rồi ba chiều cách nhau bằng SAVEPOINT:
+//           thường (nạp lại cả kho S03, S05 và tập S06) · không sửa (bỏ lượt đo) · mở lọc (sáu khu vực mồi mang meta phường hợp lệ, nạp lại
+//           tập bài cùng nhóm với tin mồi và tập S06). Tập S06 = mọi tin ở khu vực trùng tên với một phường mồi + 5.000 tin rải đều: bộ nạp
+//           S06 khớp khu vực theo tên, nên tin rơi được vào khu vực mồi đều nằm trong tập. Thoát 0 khi thường đạt và hai chiều kia đỏ.
 //   --pha bo-099   chiều đỏ HT5: nạp phát biểu mà KHÔNG áp lại phần chèn 099 → lượt nền chạy với bộ phân xử cũ hơn DB, đo
 //                  lượt nền rồi dừng (không chạy mồi).
 //   --phan-xu [--pha bo-099 | bo-tra-du-an]   HT5: trong một giao dịch ROLLBACK, md5 của resolve_offer_fields và
@@ -13,7 +16,7 @@
 //                  chạy; rồi dựng trạng thái «DB chưa có phần chèn 068, 099» (napPhatBieu bỏ hai bước ấy) và đòi napPhatBieu
 //                  KHÔNG cấy thêm chúng (md5 giữ nguyên, thân hàm không có lời gọi resolve_offer_area_du_an).
 //   (mặc định) chỉ đọc: in số tin đang trỏ khu vực không hợp lệ theo nguồn.
-// Từ chối DB không phải localhost. Chạy: node scripts/kiem-tin-rao-gan-khu-vuc.mjs [--thu [--pha <chiều>]]
+// Từ chối DB không phải localhost. Chạy: node scripts/kiem-tin-rao-gan-khu-vuc.mjs [--thu [--ba-chieu | --pha bo-099]]
 import { realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -24,6 +27,7 @@ import { runTransformChotot } from "../pipeline/transform-chotot.mjs";
 import { runTransformFb } from "../pipeline/transform-fb.mjs";
 import { runTransformZalo } from "../pipeline/transform-zalo.mjs";
 import { napPhatBieu } from "../pipeline/lib/nap-045.mjs";
+import { CHON_CUNG_NHOM, dungTapBai } from "../pipeline/lib/tap-bai-nho.mjs";
 
 // Root repo không có node_modules — mượn pg từ app/ (AGENTS.md bẫy 6).
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,7 +35,13 @@ const pg = createRequire(path.join(ROOT, "app/package.json"))("pg");
 
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const NGUON = ["S03", "S05", "S06"];
-const PHA = ["khong-sua", "mo-loc", "bo-099", "bo-tra-du-an"];
+const PHA = ["bo-099", "bo-tra-du-an"];
+/** Chỉ chạy trong --ba-chieu: gọi lẻ thì mỗi chiều phải trả một lượt nền riêng. */
+const PHA_BA_CHIEU = ["khong-sua", "mo-loc"];
+/** Ba chiều theo thứ tự chạy: tên in ra → mã thoát phải có. */
+const CHIEU = { "thường": 0, "không sửa": 1, "mở lọc": 1 };
+/** Số tin S06 rải đều thêm vào tập của lượt đo. */
+const S06_RAI = 5000;
 /** Tuỳ chọn napPhatBieu của từng chiều đỏ HT5. */
 const NAP_PHA = { "bo-099": { boQuaChen: ["099"] }, "bo-tra-du-an": { boQuaChen: ["tra-du-an"] } };
 /** Dừng sau lượt nền (chiều đỏ bo-099): không phải lỗi phép đo. */
@@ -97,17 +107,38 @@ async function bam(c) {
 /** Tên bảng có băm hay số dòng sau khác gốc. */
 export const soBam = (goc, sau) => Object.keys(goc).filter((t) => goc[t].h !== sau[t]?.h || goc[t].n !== sau[t]?.n);
 
-const baTransform = async (c) => {
-  await runTransformZalo(c);
-  await runTransformFb(c);
-  await runTransformChotot(c);
+/** Số lời gọi bộ nạp theo lượt, in ở cuối chế độ ba chiều. */
+const loiGoi = { "nền": 0, ...Object.fromEntries(Object.keys(CHIEU).map((k) => [k, 0])) };
+/** Một lượt nạp S03, S05, S06. `listIds`: chỉ nạp lại các tin S06 này. */
+const baTransform = async (c, luot, listIds = null) => {
+  await runTransformZalo(c); loiGoi[luot]++;
+  await runTransformFb(c); loiGoi[luot]++;
+  await runTransformChotot(c, listIds ? { listIds } : {}); loiGoi[luot]++;
 };
+
+/** Băm khu vực và tin, đọc TRONG giao dịch: ba chiều phải bắt đầu từ cùng một trạng thái. */
+async function bamTrangThai(c) {
+  const h = [];
+  for (const t of ["areas", "sale_offer_records"]) {
+    h.push((await c.query(`SELECT md5(coalesce(string_agg(x, '' ORDER BY x), '')) AS h FROM (SELECT md5(t::text) AS x FROM ${t} t) y`)).rows[0].h);
+  }
+  return h.join("-");
+}
 
 async function main() {
   const THU = process.argv.includes("--thu");
   const PHAN_XU = process.argv.includes("--phan-xu");
+  const BA_CHIEU = process.argv.includes("--ba-chieu");
   const iPha = process.argv.indexOf("--pha");
   const pha = iPha > 0 ? process.argv[iPha + 1] : null;
+  if (PHA_BA_CHIEU.includes(pha)) {
+    console.error(`kiem-tin-rao-gan: --pha ${pha} không gọi lẻ nữa, chạy --thu --ba-chieu (ba chiều trên một lượt nền)`);
+    process.exit(2);
+  }
+  if (BA_CHIEU && (!THU || iPha > 0)) {
+    console.error("kiem-tin-rao-gan: --ba-chieu đi với --thu và không đi với --pha");
+    process.exit(2);
+  }
   if (pha && !PHA.includes(pha)) {
     console.error(`kiem-tin-rao-gan: --pha nhận ${PHA.join(" | ")}, không nhận «${pha}»`);
     process.exit(2);
@@ -119,10 +150,12 @@ async function main() {
   }
 
   const fails = [];
+  let so = fails; // chế độ ba chiều: mỗi chiều một sổ lỗi riêng
   const check = (ok, msg) => {
     console.log(`${ok ? "ok  " : "FAIL"} ${msg}`);
-    if (!ok) fails.push(msg);
+    if (!ok) so.push(msg);
   };
+  const ketLuan = (ds) => (ds.length === 0 ? "\nkiem-tin-rao-gan: PASS" : `\nkiem-tin-rao-gan: FAIL (${ds.length})`);
 
   const c = new pg.Client({ connectionString: DB_URL });
   await c.connect();
@@ -167,7 +200,7 @@ async function main() {
         const chupGoc = await chup(c, coMa);
 
         // ---- Lượt nền: lời hứa đã ký của E8 (tin-rao-gan-khu-vuc-dung) trên DB thật ----
-        await baTransform(c);
+        await baTransform(c, "nền");
         const nen = await chup(c, coMa);
         console.log("\nlượt nền:");
         const lNen = lech(chupGoc, nen);
@@ -180,7 +213,7 @@ async function main() {
 
         // ---- Mồi: hai tin có phường hợp lệ ở Hà Nội mỗi nguồn, mỗi tin một khu vực mồi đúng tên phường nền ----
         const { rows: ung } = await c.query(
-          `SELECT o.offer_id, o.source, o.area_id, a.name FROM sale_offers o JOIN areas a ON a.id = o.area_id
+          `SELECT o.offer_id, o.source, o.area_id, a.name, o.post_ids FROM sale_offers o JOIN areas a ON a.id = o.area_id
            WHERE o.source = ANY($1) AND a.parent_id = 'vn-hanoi' AND ${phuongHopLe("a.")}
            ORDER BY o.source, o.offer_id`,
           [NGUON],
@@ -205,50 +238,103 @@ async function main() {
           m.moiArea = id;
           m.meta = meta;
           moiKhuVuc.push(id);
-          console.log(`mồi ${m.source} ${m.offer_id} → ${id} «${m.name}» (${m.lac ? "lạc" : "không-OSM"})`);
+          m.dong = `mồi ${m.source} ${m.offer_id} → ${id} «${m.name}» (${m.lac ? "lạc" : "không-OSM"})`;
+          console.log(m.dong);
         }
         const boMoi = new Set(moi.map((m) => m.offer_id));
         const vungMoi = new Set(moiKhuVuc);
 
-        const truoc = await chup(c, coMa);
-        const sai = await khongHopLe(c, truoc);
-        const saiId = new Set(sai.map((o) => o.offer_id));
-        const thieu = moi.filter((m) => !saiId.has(m.offer_id)).map((m) => m.offer_id);
-        console.log("");
-        check(thieu.length === 0, `trạng thái trước có ${moi.length - thieu.length} tin mồi trỏ khu vực không hợp lệ (+ ${sai.filter((o) => !boMoi.has(o.offer_id)).length} tin thật)${thieu.length ? ` — thiếu: ${thieu.join(", ")}` : ""}`);
+        /** Từ trạng thái đã thả mồi: chụp trước → `luotDo` → chụp sau → các phép kiểm. */
+        const doMotChieu = async (luotDo) => {
+          const truoc = await chup(c, coMa);
+          const sai = await khongHopLe(c, truoc);
+          const saiId = new Set(sai.map((o) => o.offer_id));
+          const thieu = moi.filter((m) => !saiId.has(m.offer_id)).map((m) => m.offer_id);
+          console.log("");
+          check(thieu.length === 0, `trạng thái trước có ${moi.length - thieu.length} tin mồi trỏ khu vực không hợp lệ (+ ${sai.filter((o) => !boMoi.has(o.offer_id)).length} tin thật)${thieu.length ? ` — thiếu: ${thieu.join(", ")}` : ""}`);
 
-        // ---- Lượt đo ----
-        if (pha === "mo-loc") {
-          await c.query(`UPDATE areas SET meta = '{"source":"osm-phuong"}'::jsonb WHERE id = ANY($1)`, [moiKhuVuc]);
-          try {
-            await baTransform(c);
-          } finally {
-            for (const m of moi) await c.query(`UPDATE areas SET meta = $1::jsonb WHERE id = $2`, [JSON.stringify(m.meta), m.moiArea]);
+          await luotDo();
+
+          const sau = await chup(c, coMa);
+          console.log("\nsau:");
+          const saiSau = await khongHopLe(c, sau);
+          const vaoMoi = [...sau.values()].filter((o) => vungMoi.has(o.area_id));
+          // Tin mồi đứng đầu danh sách in — danh sách cắt ở 10 mã mà vẫn gọi được tên mồi đã rơi
+          const hong = [...new Set([...saiSau, ...vaoMoi].map((o) => o.offer_id))].sort((a, b) => boMoi.has(b) - boMoi.has(a));
+          check(hong.length === 0,
+            `${hong.length ? `${saiSau.length} + ${vaoMoi.length}` : 0} tin trỏ khu vực không hợp lệ hay khu vực mồi${hong.length ? `: ${hong.slice(0, 10).join(", ")}${hong.length > 10 ? ` (+${hong.length - 10})` : ""}` : ""}`);
+          for (const s of NGUON) {
+            const ms = moi.filter((m) => m.source === s);
+            const ve = ms.filter((m) => sau.get(m.offer_id)?.area_id === m.area_id).length;
+            check(ve === ms.length, `${s}: ${ms.length} tin mồi → ${ve} về phường cũ`);
           }
-        } else if (pha !== "khong-sua") {
-          await baTransform(c);
-        }
+          const l = lech(truoc, sau, boMoi);
+          check(l.length === 0, `${l.length} tin có phường hợp lệ trước lượt bị gỡ hay đổi khu vực (nối theo offer_id, bỏ ${moi.length} tin mồi)${l.length ? `: ${l.slice(0, 10).join(", ")}` : ""}`);
+          // Đối chứng dương của thước lệch: một tin có phường hợp lệ bị gỡ nhãn → thước phải gọi đúng offer_id
+          const mau = [...truoc.values()].find((o) => o.hop_le && !boMoi.has(o.offer_id) && sau.has(o.offer_id));
+          const sauGo = new Map(sau);
+          sauGo.set(mau.offer_id, { ...sau.get(mau.offer_id), area_id: null });
+          check(lech(truoc, sauGo, boMoi).includes(mau.offer_id), `tin mồi bị gỡ nhãn → thước báo đỏ (${mau.offer_id})`);
+          return sai.filter((o) => !boMoi.has(o.offer_id)).length;
+        };
 
-        const sau = await chup(c, coMa);
-        console.log("\nsau:");
-        const saiSau = await khongHopLe(c, sau);
-        const vaoMoi = [...sau.values()].filter((o) => vungMoi.has(o.area_id));
-        // Tin mồi đứng đầu danh sách in — danh sách cắt ở 10 mã mà vẫn gọi được tên mồi đã rơi
-        const hong = [...new Set([...saiSau, ...vaoMoi].map((o) => o.offer_id))].sort((a, b) => boMoi.has(b) - boMoi.has(a));
-        check(hong.length === 0,
-          `${hong.length ? `${saiSau.length} + ${vaoMoi.length}` : 0} tin trỏ khu vực không hợp lệ hay khu vực mồi${hong.length ? `: ${hong.slice(0, 10).join(", ")}${hong.length > 10 ? ` (+${hong.length - 10})` : ""}` : ""}`);
-        for (const s of NGUON) {
-          const ms = moi.filter((m) => m.source === s);
-          const ve = ms.filter((m) => sau.get(m.offer_id)?.area_id === m.area_id).length;
-          check(ve === ms.length, `${s}: ${ms.length} tin mồi → ${ve} về phường cũ`);
+        if (!BA_CHIEU) {
+          await doMotChieu(() => baTransform(c, "thường"));
+        } else {
+          const { rows: tapS06 } = await c.query(
+            `SELECT r.originating_system_key AS ma FROM sale_offers o JOIN sale_offer_records r USING (offer_id) LEFT JOIN areas a ON a.id = o.area_id
+             WHERE o.source = 'S06' AND (a.name = ANY($1) OR o.offer_id = ANY($2)
+               OR o.offer_id IN (SELECT offer_id FROM sale_offers WHERE source = 'S06' ORDER BY md5(offer_id) LIMIT ${S06_RAI}))`,
+            [[...new Set(moi.map((m) => m.name))], [...boMoi]]);
+          const listIds = tapS06.map((r) => r.ma);
+          const LUOT_DO = {
+            "thường": () => baTransform(c, "thường", listIds),
+            "không sửa": async () => {},
+            "mở lọc": async () => {
+              await c.query(`UPDATE areas SET meta = '{"source":"osm-phuong"}'::jsonb WHERE id = ANY($1)`, [moiKhuVuc]);
+              const baiMoi = moi.filter((m) => m.source !== "S06").flatMap((m) => m.post_ids);
+              const tap = await dungTapBai(c, { chon: CHON_CUNG_NHOM, thamSo: [baiMoi], tienTo: "kdm" });
+              console.log(`tập bài: S03 ${tap.bai.S03} · S05 ${tap.bai.S05} · cho nghỉ trước ${tap.nghi} tin`);
+              await baTransform(c, "mở lọc", listIds);
+              for (const m of moi) await c.query(`UPDATE areas SET meta = $1::jsonb WHERE id = $2`, [JSON.stringify(m.meta), m.moiArea]);
+            },
+          };
+          console.log(`tập S06: ${listIds.length} tin`);
+          await c.query("SAVEPOINT chieu");
+          const goc3 = await bamTrangThai(c);
+          const ma = {};
+          let vua = null;
+          /** Trạng thái còn đúng lúc vừa thả mồi không; lệch thì ghi lỗi chung, nêu chiều sắp chạy và chiều để lại. */
+          const conSach = async (ke) => {
+            const sach = (await bamTrangThai(c)) === goc3;
+            if (!sach) check(false, ke ? `chiều «${ke}» bắt đầu từ trạng thái lệch (sau chiều «${vua}»)` : `chiều «${vua}» để lại trạng thái lệch`);
+            return sach;
+          };
+          for (const ten of Object.keys(CHIEU)) {
+            if (vua && !(await conSach(ten))) break;
+            console.log(`\n── chiều ${ten}`);
+            for (const m of moi) console.log(m.dong);
+            so = [];
+            if (ten === "thường") for (const l of fails) check(false, l); // lượt nền đỏ thì chiều thường cũng đỏ, như khi chạy riêng
+            try {
+              const that = await doMotChieu(LUOT_DO[ten]);
+              console.log(`băm trạng thái trước: ${goc3} · ${that} tin thật trỏ khu vực không hợp lệ`);
+            } catch (e) {
+              check(false, `phép đo dừng giữa chừng: ${e.message}`);
+            }
+            await c.query("ROLLBACK TO SAVEPOINT chieu");
+            console.log(ketLuan(so));
+            ma[ten] = so.length ? 1 : 0;
+            console.log(`── hết chiều ${ten}: mã ${ma[ten]}`);
+            so = fails;
+            vua = ten;
+          }
+          console.log("");
+          if (Object.keys(ma).length === Object.keys(CHIEU).length) await conSach(null);
+          check(Object.entries(CHIEU).every(([t, m]) => ma[t] === m),
+            `ba chiều: ${Object.entries(CHIEU).map(([t, m]) => `${t} mã ${ma[t] ?? "chưa chạy"} (phải ${m})`).join(" · ")}`);
+          console.log(`lời gọi nạp: ${Object.entries(loiGoi).map(([t, n]) => `${t} ${n}`).join(" · ")}`);
         }
-        const l = lech(truoc, sau, boMoi);
-        check(l.length === 0, `${l.length} tin có phường hợp lệ trước lượt bị gỡ hay đổi khu vực (nối theo offer_id, bỏ ${moi.length} tin mồi)${l.length ? `: ${l.slice(0, 10).join(", ")}` : ""}`);
-        // Đối chứng dương của thước lệch: một tin có phường hợp lệ bị gỡ nhãn → thước phải gọi đúng offer_id
-        const mau = [...truoc.values()].find((o) => o.hop_le && !boMoi.has(o.offer_id) && sau.has(o.offer_id));
-        const sauGo = new Map(sau);
-        sauGo.set(mau.offer_id, { ...sau.get(mau.offer_id), area_id: null });
-        check(lech(truoc, sauGo, boMoi).includes(mau.offer_id), `tin mồi bị gỡ nhãn → thước báo đỏ (${mau.offer_id})`);
       } catch (e) {
         if (e !== DUNG_SAU_NEN) check(false, `phép đo dừng giữa chừng: ${e.message}`);
       } finally {
@@ -263,7 +349,7 @@ async function main() {
   } finally {
     await c.end();
   }
-  console.log(fails.length === 0 ? "\nkiem-tin-rao-gan: PASS" : `\nkiem-tin-rao-gan: FAIL (${fails.length})`);
+  console.log(ketLuan(fails));
   process.exit(fails.length === 0 ? 0 : 1);
 }
 
