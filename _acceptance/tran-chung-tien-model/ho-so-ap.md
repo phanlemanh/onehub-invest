@@ -12,8 +12,9 @@
 | 3 | Gộp PR trên GitHub, **chưa kéo** main về checkout chính | giám sát |
 | 4 | Sao lưu (mục 3) | người áp |
 | 5 | Áp 183 từ commit vừa gộp, kiểm số dòng (mục 1) | người áp |
-| 6 | Kéo main về checkout chính, chép bộ xử lý cảnh báo (mục 1) | giám sát, người áp |
-| 7 | Kiểm sau (mục 5) | người áp |
+| 6 | Đẩy bộ xử lý cảnh báo mới sang kho nhận (mục 1). Mạnh cho đẩy 24/12, dòng sổ `d-20261224T151646Z-43` | người áp |
+| 7 | Kéo main về checkout chính | giám sát |
+| 8 | Kiểm sau (mục 5) | người áp |
 
 Mọi lệnh dưới đây chạy trên máy thu.
 
@@ -37,25 +38,27 @@ git -C ~/dev/onehub-invest fetch origin main
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT count(*) AS dong, round(sum(chi_usd), 4) AS usd FROM ai_spend WHERE trang_thai = 'nap-lai'"
 ```
 
-Báo lỗi thiếu bảng, ra 0 dòng hay lệch xa thì **không kéo**, báo giám sát. Đúng thì kéo mã:
+Báo lỗi thiếu bảng, ra 0 dòng hay lệch xa thì **dừng, không làm tiếp**, báo giám sát.
+
+**Đẩy bộ xử lý cảnh báo, trước khi kéo main.** Kho nhận `phanlemanh/onehub-canh-bao` có danh sách khoá riêng, chưa biết bốn khoá `tran-tien-…`. Kéo
+mã trước thì cảnh báo trần gửi trong quãng ấy bị kho nhận bỏ, trong khi máy thu đã ghi là gửi. Tệp lấy thẳng từ commit vừa gộp:
+
+```bash
+(set -o pipefail; git -C ~/dev/onehub-invest show <sha>:scripts/canh-bao-day/cai-xu-ly.mjs > <bản sao kho nhận>/.github/canh-bao/xu-ly.mjs)
+```
+
+```bash
+git -C <bản sao kho nhận> diff --numstat
+```
+
+Lệnh sau phải ra đúng một dòng: `1  1  .github/canh-bao/xu-ly.mjs`. Khác thế thì dừng, hỏi Mạnh: lời cho đẩy chỉ phủ một dòng của tệp này. Đúng thì
+commit và đẩy ở kho ấy. Bộ xử lý mới nhận mọi khoá cũ. Lùi: hoàn lại commit ấy ở kho nhận.
+
+Xong thì kéo mã:
 
 ```bash
 git -C ~/dev/onehub-invest pull --ff-only origin main
 ```
-
-**Chép bộ xử lý cảnh báo, sau khi kéo main.** Kho nhận `phanlemanh/onehub-canh-bao` có bộ xử lý riêng, chưa biết bốn khoá `tran-tien-…`. Lệnh
-chép lấy tệp ở checkout chính, nên chạy trước khi kéo thì chép nhầm bản cũ:
-
-```bash
-node ~/dev/onehub-invest/scripts/canh-bao-day/cai.mjs xuat-workflow --dich <bản sao kho nhận>
-```
-
-```bash
-grep -c 'tran-tien' <bản sao kho nhận>/.github/canh-bao/xu-ly.mjs
-```
-
-Lệnh sau phải ra ít nhất 1; ra 0 là bản cũ. Rồi commit và đẩy ở kho ấy. Bỏ bước này thì trần vẫn chặn đúng, nhưng cảnh báo 80% và chạm trần
-không thành issue. Bộ xử lý mới nhận mọi khoá cũ.
 
 Áp chạy lại lần nữa không đổi gì (E11): bước nạp tiền tháng chỉ chạy khi `ai_spend` chưa có dòng nào. Vì thế phải áp trước khi mã mới chạy; nếu
 có lời gọi vào bảng trước lần nạp đầu thì tiền từ đầu tháng không được nạp và trần tháng tính thiếu.
@@ -119,7 +122,7 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost
 Sau lượt đọc bài đầu tiên bằng mã mới, so hai sổ từ lúc **kéo main xong** (`<lúc kéo>` dạng `2026-12-25 09:10+07`). Hai cột phải bằng nhau, trừ
 ba ca làm cột sau lớn hơn: lời gửi lại nhiều lần (mỗi lần gửi một dòng ở `ai_spend`), agent nhiều bước (một dòng `ai_calls`, mỗi bước một dòng
 `ai_spend`), và lời hết trần giữa các lần gửi lại (không có dòng `ai_calls`). Lời của mã cũ chạy giữa lúc áp và lúc kéo main chỉ có ở `ai_calls`,
-không vào trần: kéo main ngay sau khi kiểm xong để quãng ấy còn vài phút:
+không vào trần: đẩy bộ xử lý rồi kéo main ngay sau khi kiểm xong để quãng ấy còn vài phút:
 
 ```bash
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT (SELECT count(*) FROM ai_calls WHERE at >= '<lúc kéo>') AS so_goi, (SELECT count(*) FROM ai_spend WHERE trang_thai IN ('giu', 'chot') AND luc >= '<lúc kéo>') AS so_tien"
