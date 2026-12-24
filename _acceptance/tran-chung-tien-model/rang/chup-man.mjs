@@ -17,7 +17,9 @@ const URL_TRANG = `http://localhost:${CONG}/ops/ai-calls`;
 const DB = process.env.DATABASE_URL ?? "";
 if (!/^\/oneinvest_suite_/.test(new URL(DB).pathname)) throw new Error("chup-man: chỉ chạy trên DB của riêng lượt");
 await apNeuThieu183(DB);
-console.log(`commit ${spawnSync("git", ["rev-parse", "HEAD"], { cwd: GOC, encoding: "utf8" }).stdout.trim()}`); // người chấm E10 so ảnh với bản đang chấm
+console.log(`commit ${spawnSync("git", ["rev-parse", "HEAD"], { cwd: GOC, encoding: "utf8" }).stdout.trim()} · chụp lúc ${new Date().toISOString()}`); // người chấm E10 so ảnh với bản đang chấm
+const suaDo = spawnSync("git", ["status", "--porcelain", "--", "app/src", "agent", "pipeline", "db", "scripts"], { cwd: GOC, encoding: "utf8" }).stdout.trim();
+console.log(`tệp sửa dở: ${suaDo ? suaDo.split("\n").length : 0}`);
 const c = new pg.Client({ connectionString: DB });
 await c.connect();
 // Bản chép dừng ở lượt đẩy trước nên hôm nay chưa có lời nào: thêm ba dòng để số «Hôm nay» khác 0.

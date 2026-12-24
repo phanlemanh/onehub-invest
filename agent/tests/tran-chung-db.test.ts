@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { connect, createServer as createTcp, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
@@ -206,6 +206,27 @@ test("E5 không nối được DB, model không có giá: không gọi", async (
   await tuChoi(lop({ url: "postgres://127.0.0.1:1/x" }), "khong-noi-duoc-db");
   await tuChoi(lop(), "khong-co-gia", { model: "gateway:khong/co" });
   assert.deepEqual(await dong(), []);
+});
+test("DB chớp một lần rồi lành: lời vẫn gửi, đúng một dòng giữ chỗ", async () => {
+  const dich = new URL(DB);
+  let noi = 0;
+  const cau = createTcp((k) => {
+    if (++noi === 1) return void k.destroy();
+    const toi = connect(Number(dich.port || 5432), dich.hostname);
+    k.on("error", () => toi.destroy()).pipe(toi).on("error", () => k.destroy()).pipe(k);
+  });
+  await new Promise<void>((r) => cau.listen(0, "127.0.0.1", r));
+  const quaCau = new URL(DB);
+  quaCau.hostname = "127.0.0.1";
+  quaCau.port = String((cau.address() as AddressInfo).port);
+  const l = taoLopTran({ url: quaCau.href, choNoiLaiMs: [5, 5] });
+  try {
+    assert.equal(await mot(l), "xong");
+    assert.deepEqual([noi, nhan, (await dong()).length], [2, 1, 1]);
+  } finally {
+    await l.dong();
+    await new Promise((r) => cau.close(r));
+  }
 });
 test("E5 lược đồ chưa có ai_spend: không gọi", async () => {
   await db.query("ALTER TABLE ai_spend RENAME TO ai_spend_an");

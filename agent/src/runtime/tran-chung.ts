@@ -213,11 +213,14 @@ export type LopTran = { goiCoTran<T>(o: ThamSoGoi, goi: (lan: LanGui) => Promise
 /** Lớp trần trên một DB. Test truyền đồng hồ, cấu hình, tệp vai; không biến môi trường nào đổi được giờ hay trần. */
 export function taoLopTran(o: {
   url: string; cauHinh?: CauHinhTran; bayGio?: () => Date; tepVai?: string; giaCauHinh?: Map<string, GiaModel>; log?: (d: string) => void;
+  /** Quãng chờ trước mỗi lần thử lại khi DB chớp; hết danh sách thì từ chối. */
+  choNoiLaiMs?: number[];
 }): LopTran {
   const cauHinh = o.cauHinh ?? napCauHinhTran();
   const giaTep = o.giaCauHinh ?? docGiaCauHinh();
   const bayGio = o.bayGio ?? (() => new Date());
   const log = o.log ?? ((d: string) => console.error(d));
+  const choNoiLaiMs = o.choNoiLaiMs ?? [1_000, 5_000];
   const daBaoLech = new Set<string>();
   const be = new pg.Pool({
     connectionString: o.url, max: 4, allowExitOnIdle: true, connectionTimeoutMillis: 10_000, query_timeout: 10_000, statement_timeout: 10_000,
@@ -239,8 +242,24 @@ export function taoLopTran(o: {
     return giaCaoHon(tep, bang);
   }
 
-  /** Giữ chỗ cho một lần gửi; ném LoiHetTranChung hay LoiTranKhongDocDuoc thì không được gửi. */
+  /**
+   * Giữ chỗ cho một lần gửi; ném LoiHetTranChung hay LoiTranKhongDocDuoc thì không được gửi.
+   * DB chớp thì thử lại, để một lần đứt không dừng cả lượt đọc đêm. Đứt đúng lúc COMMIT thì có thể dư một mức giữ: tính thừa, không thiếu.
+   */
   async function giuCho(p: ThamSoGoi): Promise<{ id: string; giuUsd: number; gia: GiaModel }> {
+    for (let lan = 0; ; lan++) {
+      try {
+        return await giuChoMotLan(p);
+      } catch (e) {
+        const choMs = choNoiLaiMs[lan];
+        if (!(e instanceof LoiTranKhongDocDuoc) || e.lyDo !== "khong-noi-duoc-db" || choMs === undefined || p.signal?.aborted) throw e;
+        await cho(choMs, p.signal);
+        if (p.signal?.aborted) throw e;
+      }
+    }
+  }
+
+  async function giuChoMotLan(p: ThamSoGoi): Promise<{ id: string; giuUsd: number; gia: GiaModel }> {
     const that = !laNoiBo(p.diaChi);
     if (that && !laMayThu(o.tepVai ?? TEP_VAI())) throw new LoiTranKhongDocDuoc("ngoai-may-thu", "máy này không có vai may-thu");
     if (!that && dbCuaUrl(o.url) === DB_THAT) throw new LoiTranKhongDocDuoc("ngoai-may-thu", `địa chỉ nội bộ không được ghi tiền giả vào DB ${DB_THAT}`);

@@ -70,7 +70,8 @@ khác thì dừng và báo giám sát.
 mkdir -p ~/onehub-backups/db && (umask 077; docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest -t ai_calls -t ai_model_prices -Fc > ~/onehub-backups/db/ai_calls-gia-truoc-ht87-$(date -u +%Y%m%dT%H%M%SZ).dump)
 ```
 
-Kiểm bản sao lưu đọc được và có đủ hai bảng:
+Lệnh này phải thoát 0 (gõ `echo $?` ngay sau); mã khác 0 thì bản sao lưu cụt, dù lệnh kiểm dưới vẫn in đủ hai dòng. Kiểm bản sao lưu đọc được
+và có đủ hai bảng:
 
 ```bash
 f=$(ls -t ~/onehub-backups/db/ai_calls-gia-truoc-ht87-*.dump | head -1); docker exec -i one-invest-db pg_restore -l < "$f" | grep "TABLE DATA"
@@ -104,11 +105,13 @@ So với mục 2, kèm bảng giá:
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT count(*) AS dong, round(sum(coalesce(chi_usd, giu_usd)), 4) AS usd FROM ai_spend WHERE trang_thai = 'nap-lai'" -c "SELECT model, gia_vao, gia_ra, don_vi FROM ai_model_prices ORDER BY model"
 ```
 
-Sau lượt đọc bài đầu tiên bằng mã mới, so hai sổ từ lúc áp (`<lúc áp>` dạng `2026-12-25 09:10+07`). Hai cột phải bằng nhau, trừ hai ca
-làm cột sau lớn hơn: lời gửi lại nhiều lần (mỗi lần gửi một dòng ở `ai_spend`), và lời hết trần giữa các lần gửi lại (không có dòng `ai_calls`):
+Sau lượt đọc bài đầu tiên bằng mã mới, so hai sổ từ lúc **kéo main xong** (`<lúc kéo>` dạng `2026-12-25 09:10+07`). Hai cột phải bằng nhau, trừ
+ba ca làm cột sau lớn hơn: lời gửi lại nhiều lần (mỗi lần gửi một dòng ở `ai_spend`), agent nhiều bước (một dòng `ai_calls`, mỗi bước một dòng
+`ai_spend`), và lời hết trần giữa các lần gửi lại (không có dòng `ai_calls`). Lời của mã cũ chạy giữa lúc áp và lúc kéo main chỉ có ở `ai_calls`,
+không vào trần: kéo main ngay sau khi kiểm xong để quãng ấy còn vài phút:
 
 ```bash
-docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT (SELECT count(*) FROM ai_calls WHERE at >= '<lúc áp>') AS so_goi, (SELECT count(*) FROM ai_spend WHERE trang_thai IN ('giu', 'chot') AND luc >= '<lúc áp>') AS so_tien"
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "SELECT (SELECT count(*) FROM ai_calls WHERE at >= '<lúc kéo>') AS so_goi, (SELECT count(*) FROM ai_spend WHERE trang_thai IN ('giu', 'chot') AND luc >= '<lúc kéo>') AS so_tien"
 ```
 
 Rồi mở `/ops/ai-calls` trên máy thu: đầu trang có «Hôm nay … / 20 USD» và «Tháng này … / 500 USD»; nhật ký lượt đọc không có dòng

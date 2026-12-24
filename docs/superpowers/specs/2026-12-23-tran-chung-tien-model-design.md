@@ -56,6 +56,7 @@ một lần chốt riêng. Nhờ vậy lần đầu quá giờ rồi lần sau t
 | Có trả lời nhưng thiếu token | mức giữ |
 | Tiến trình chết giữa chừng, hay chốt không ghi được | mức giữ |
 | Model không có giá, bảng `ai_spend` thiếu, DB không nối được | không gọi |
+| DB chớp (đứt nối, câu quá 10 giây) | thử lại sau 1 giây rồi 5 giây; vẫn hỏng thì không gọi |
 
 Lỗi HTTP tính 0 vì số đo: 9.020 lời hỏng tháng 11 đều do hết tiền ví. Tính mức giữ cho chúng thì một đêm ví cạn sẽ tự khoá trần của cả ngày.
 

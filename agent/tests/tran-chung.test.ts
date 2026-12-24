@@ -1,9 +1,10 @@
-// tran-chung.test.ts — HT87 trần chung tiền model, phần thuần (không DB, không mạng): luật xét trần, ngày và tháng giờ Việt Nam, cách tính tiền
+// tran-chung.test.ts — HT87 trần chung tiền model, phần thuần (không DB; ca thử lại dùng một cổng nối vào là đứt): luật xét trần, ngày và tháng giờ Việt Nam, cách tính tiền
 // của một lần gửi, nhận lỗi trần qua lớp bọc. E3 của hồ sơ tran-chung-tien-model đo cùng luật này.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createServer, type AddressInfo } from "node:net";
 import {
-  type CauHinhTran, type Nhom, type Tong, LoiHetTranChung, LoiTranKhongDocDuoc, kyVN, laLoiTran, maThoatTran, napCauHinhTran, nhomCua, timLoiTran, tinhTien, xetTran,
+  type CauHinhTran, type Nhom, type Tong, LoiHetTranChung, LoiTranKhongDocDuoc, kyVN, laLoiTran, maThoatTran, napCauHinhTran, nhomCua, taoLopTran, timLoiTran, tinhTien, xetTran,
 } from "../src/runtime/tran-chung.js";
 
 const CH = napCauHinhTran();
@@ -126,4 +127,23 @@ test("lỗi trần nhận ra được qua lớp bọc của SDK; mã thoát đú
   assert.equal(laLoiTran(vong), false);
   assert.equal(maThoatTran(het, 3), 3);
   assert.equal(maThoatTran(new Error("b", { cause: khong }), 3), 7);
+});
+
+test("DB chớp: giữ chỗ thử lại hai lần rồi mới báo không nối được, không gửi gì", async () => {
+  let noi = 0;
+  const sv = createServer((k) => { noi++; k.destroy(); });
+  await new Promise<void>((r) => sv.listen(0, "127.0.0.1", r));
+  const l = taoLopTran({ url: `postgres://127.0.0.1:${(sv.address() as AddressInfo).port}/x`, choNoiLaiMs: [5, 5] });
+  let gui = 0;
+  const goi = (signal?: AbortSignal) => l.goiCoTran({ viec: "doc-gop-s03", model: "anthropic:claude-haiku-5-5", uocUsd: 1, diaChi: "http://127.0.0.1:1/", soLanGui: 0, signal }, async () => { gui++; });
+  try {
+    await assert.rejects(goi(), (e) => e instanceof LoiTranKhongDocDuoc && e.lyDo === "khong-noi-duoc-db");
+    assert.deepEqual([noi, gui], [3, 0]);
+    // người gọi đã huỷ thì không thử lại
+    await assert.rejects(goi(AbortSignal.abort()), (e) => e instanceof LoiTranKhongDocDuoc);
+    assert.deepEqual([noi, gui], [4, 0]);
+  } finally {
+    await l.dong();
+    await new Promise((r) => sv.close(r));
+  }
 });
