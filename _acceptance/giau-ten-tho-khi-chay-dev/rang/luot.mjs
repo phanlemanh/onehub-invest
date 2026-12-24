@@ -1,6 +1,6 @@
 // luot.mjs: 19 lượt mở của HT94 và khoá của dữ liệu thử mà chúng trỏ tới (nap.mjs chèn đúng các khoá này).
 // `tep` nối lượt với app/tests/giau-ten-tho-dev.trang.json. `dau` là chữ của riêng lượt, nằm cùng hàng với tên giả ở nap.mjs; trang Invest xoá cả giá trị mang tên nguồn
-// nên dấu của chúng là tên phường của chính tin ấy.
+// nên dấu của chúng là tên phường của chính tin ấy. Lượt có `bam` chỉ tính lọt và tính dấu ở phần nhận được SAU cú bấm; `vung` là chỗ phải hiện dấu.
 export const K = (n) => `pty_${String(n).padStart(26, "0")}`;
 export const ID = { nguoi: K(1), daGop: K(2), duAn: 9401, danhBa: 9402, ban: "offer_ht94_ban", thue: "offer_ht94_thue", re1: "offer_ht94_re1", re2: "offer_ht94_re2", dong: "offer_ht94_dong", nhom: "nhom-thu" };
 
@@ -26,6 +26,8 @@ export const LUOT = [
   { ten: "nguoi-da-gop", tep: "ops/people/[partyKey]/page.tsx", duong: `/ops/people/${ID.daGop}`, dau: "Dấu đã gộp" },
   // Chuyển trang bằng liên kết: dữ liệu về bằng lời đáp RSC chứ không bằng HTML.
   { ten: "chuyen-trang", tep: "ops/registry/[nodeId]/page.tsx", duong: "/ops/registry", bam: `a[href="/ops/registry/${ID.danhBa}"]`, doiUrl: `/ops/registry/${ID.danhBa}`, dau: "Toà Dấu Danh Bạ" },
-  // Lệnh máy chủ layCanCungTieuChi: mở căn rồi bấm tab.
-  { ten: "lenh-may-chu", tep: "ops/deals/page.tsx", duong: `/ops/deals?can=${ID.re1}`, bam: '[role="tab"]:has-text("Căn cùng tiêu chí")', post: true, dau: "Dấu cùng tiêu chí" },
+  // Lệnh máy chủ layCanCungTieuChi: mở căn rồi bấm tab. Danh sách sau tấm trượt cũng có căn ấy, nên câu đếm phải hiện trong chính
+  // tấm trượt, và mã căn ấy phải có trong lời đáp của lệnh.
+  { ten: "lenh-may-chu", tep: "ops/deals/page.tsx", duong: `/ops/deals?can=${ID.re1}`, bam: '[role="tab"]:has-text("Căn cùng tiêu chí")', post: true, vung: '[role="dialog"]', dau: "1 căn cùng tiêu chí", dauDap: ID.re2,
+    mien: "Next chạy xong lệnh máy chủ rồi mới giao riêng kết quả cuối cho React (action-handler.js, executeActionAndPrepareForRender), nên React không thấy các câu đọc bên trong lệnh" },
 ];

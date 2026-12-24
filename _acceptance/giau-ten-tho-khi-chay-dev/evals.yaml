@@ -11,7 +11,7 @@ evals:
     chay_rieng: true
     long_running: 40
     paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/src/lib/mask-source-names.ts, app/src/lib/source-roles.ts, app/src/components/ops/people/**, app/next.config.ts, app/package.json, app/package-lock.json, _acceptance/giau-ten-tho-khi-chay-dev/rang/**]
-    expected: "exit 0; dòng cuối 'luong: ĐẠT — sau vòng 0/19 lượt lọt, trước vòng <n>/19 lượt lọt, <k> lượt khai không lọt được, chỗ chặn chạy 1 lần' với n + k = 19 và k ≤ 3. Chiều đỏ trong cùng lệnh: mã trước vòng trên cùng dữ liệu. Mã trước vòng mở lại tối đa 5 lần tới khi lọt, mã đang có mở ít nhất 2 lần và không ít hơn; câu đọc sổ nguồn chậm thêm 250 ms ở cả hai (sổ quyết định dòng 13, 15). Sau vòng còn lượt lọt → exit 1 nêu lượt và nơi nhận; dòng nhật ký máy chủ báo chỗ chặn không có → exit 1. should-NOT-fire: chữ thường trong trang và tên tệp mã không tính là tên giả."
+    expected: "exit 0; dòng cuối 'luong: ĐẠT — sau vòng 0/19 lượt lọt, trước vòng <n>/19 lượt lọt, <k> lượt khai không lọt được, chỗ chặn chạy 1 lần' với n + k = 19 và k ≤ 3. Chiều đỏ trong cùng lệnh: mã trước vòng trên cùng dữ liệu. Mã trước vòng mở lại tối đa 5 lần tới khi lọt, mã đang có mở ít nhất 2 lần và không ít hơn; câu đọc sổ nguồn chậm thêm 250 ms ở cả hai (sổ quyết định dòng 13, 15). Hai lượt có bấm (chuyển trang, gọi lệnh máy chủ): lọt ở mã trước vòng và dấu riêng chỉ tính ở phần nhận được sau cú bấm. Sau vòng còn lượt lọt → exit 1 nêu lượt và nơi nhận; dòng nhật ký máy chủ báo chỗ chặn không có → exit 1. should-NOT-fire: chữ thường trong trang và tên tệp mã không tính là tên giả."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-5

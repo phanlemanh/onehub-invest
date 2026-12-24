@@ -86,3 +86,20 @@ test("mười chín lượt mở phủ đúng danh sách trang của ca HT94-AC-
   assert.equal(new Set(LUOT_THAT.map((l) => l.ten)).size, 19);
   assert.deepEqual([...new Set(LUOT_THAT.map((l) => l.tep))].sort(), trang.map((t) => t.tep).sort());
 });
+
+test("lượt có bấm: lọt ở phần mở trang không tính, dấu có sẵn trước cú bấm không tính", () => {
+  const luot = [{ ten: "a", dau: "dấu a" }, { ten: "b", dau: "dấu b", bam: "nút" }];
+  const phan = (khung) => ({ html: "", dap: [], tinh: [], console: [], khung });
+  const bam = (them = {}) => gom("b", { manTruocBam: "đầu", manSauBam: "dấu b", khung: ["x Zorvane"], sauBam: phan(["y Zorvane"]), ...them });
+  const sach = () => ({ a: gom("a"), b: bam({ khung: ["{}"], sauBam: phan(["{}"]) }) });
+  const chay = (b, o = {}) => ketLuanPhatTrien({ luot, truoc: { a: gom("a", LOT.a), b }, sau: sach(), chan: 1, ...o });
+  la(chay(bam()), 0, "trước vòng 2/2 lượt lọt");
+  la(chay(bam({ sauBam: phan(["{}"]) })), 3, "RỖNG", "b", "không lọt mà không khai lý do");
+  la(chay(bam({ sauBam: phan([]) })), 3, "không nhận khung WebSocket");
+  la(chay(bam({ manTruocBam: "đầu dấu b" })), 3, "dấu riêng không hiện trên màn");
+  const lenh = [luot[0], { ...luot[1], dauDap: "dấu đáp" }], dap = { sauBam: { ...phan(["y Zorvane"]), dap: ["dấu đáp"] } };
+  la(chay(bam(), { luot: lenh }), 3, "dấu riêng không hiện trên màn");
+  la(chay(bam(dap), { luot: lenh, sau: { a: gom("a"), b: bam({ khung: ["{}"], sauBam: { ...phan(["{}"]), dap: ["dấu đáp"] } }) } }), 0, "ĐẠT");
+  // Mã sau vòng thì tính cả phần mở trang.
+  la(chay(bam(), { sau: { ...sach(), b: bam({ sauBam: phan(["{}"]) }) } }), 1, "TRƯỢT ở b");
+});

@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureAccount } from "../../../scripts/dev-ops-account.mjs";
 import { loginState } from "../../../scripts/ui-capture-login.mjs";
-import { ketLuanPhatTrien, ketLuanSanXuat, noiLot, soChu } from "./luat-do.mjs";
+import { ketLuanPhatTrien, ketLuanSanXuat, noiLot, phanTinh, soChu } from "./luat-do.mjs";
 import { LUOT } from "./luot.mjs";
 import { lamChamSoNguon, nap, napNhatKy } from "./nap.mjs";
 
@@ -83,16 +83,18 @@ function mo(l, ban) {
   cli(["run-code", `async (goc0) => {
     const l = ${JSON.stringify(l)}, goc = ${JSON.stringify(goc)};
     const page = await goc0.context().newPage();
-    const g = { mo: false, vi: "", man: "", html: "", dap: [], tinh: [], khung: [], console: [], loi: [], hut: 0, ms: [] };
+    const g = { mo: false, vi: "", man: "", html: "", dap: [], tinh: [], khung: [], console: [], loi: [], hut: 0, ms: [], sauBam: null };
+    const nhan = (k, c) => { g[k].push(c); if (g.sauBam) g.sauBam[k].push(c); };
+    const chuCua = () => l.vung ? page.locator(l.vung).last().innerText({ timeout: 45000 }) : page.evaluate(() => document.body.innerText);
     const cho = [];
     const chu = (p) => typeof p === "string" ? p : Buffer.from(p).toString("utf8");
-    page.on("websocket", (ws) => ws.on("framereceived", (e) => g.khung.push(chu(e.payload))));
-    page.on("console", (m) => { g.console.push(m.text()); if (m.type() === "error") g.loi.push(m.text()); });
-    page.on("pageerror", (e) => { g.console.push(String(e)); g.loi.push(String(e)); });
+    page.on("websocket", (ws) => ws.on("framereceived", (e) => nhan("khung", chu(e.payload))));
+    page.on("console", (m) => { nhan("console", m.text()); if (m.type() === "error") g.loi.push(m.text()); });
+    page.on("pageerror", (e) => { nhan("console", String(e)); g.loi.push(String(e)); });
     page.on("response", (r) => {
       const tinh = /\\/_next\\/static\\//.test(r.url());
       if (!r.url().startsWith(goc) || (tinh && !/\\.js(\\?|$)/.test(r.url()))) return;
-      cho.push(r.text().then((t) => (tinh ? g.tinh : g.dap).push(t), () => { if (r.status() < 300) g.hut += 1; }));
+      cho.push(r.text().then((t) => nhan(tinh ? "tinh" : "dap", t), () => { if (r.status() < 300) g.hut += 1; }));
     });
     try {
       const dap = await page.goto(goc + l.duong, { waitUntil: "load", timeout: 120000 });
@@ -103,15 +105,19 @@ function mo(l, ban) {
         await nut.waitFor({ timeout: 60000 });
         await page.waitForTimeout(1500); // chờ gắn sự kiện
         const post = l.post ? page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(goc) && r.status() === 200, { timeout: 60000 }) : null;
+        await Promise.all(cho);
+        g.manTruocBam = await chuCua();
+        g.sauBam = { html: "", dap: [], tinh: [], khung: [], console: [] };
         await nut.click();
         if (post) await post;
         if (l.doiUrl) await page.waitForURL(goc + l.doiUrl, { timeout: 60000 });
       }
       g.mo = true;
-      await page.getByText(l.dau).first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {});
+      await (l.vung ? page.locator(l.vung).last() : page).getByText(l.dau).first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {});
       await page.waitForTimeout(2500);
       await Promise.all(cho);
       g.man = await page.evaluate(() => document.body.innerText);
+      if (l.bam) g.manSauBam = await chuCua();
       g.html = await page.content();
     } catch (e) { g.mo = false; g.vi = String(e).split("\\n")[0].slice(0, 200); }
     await page.close();
@@ -131,12 +137,12 @@ const soLan = {};
 function moNhieuLan(l, ban) {
   const g = mo(l, ban);
   let n = 1;
-  const du = () => (ban === "truoc" ? n >= (l.mien ? 2 : 5) || (!l.mien && noiLot(g).length > 0) : n >= Math.max(2, soLan[l.ten] ?? 2));
+  const du = () => (ban === "truoc" ? n >= (l.mien ? 2 : 5) || (!l.mien && noiLot(phanTinh(l, g)).length > 0) : n >= Math.max(2, soLan[l.ten] ?? 2));
   while (LA_DEV && g.mo && !du()) {
     const them = mo(l, ban);
     n += 1;
     if (!them.mo) return them;
-    for (const k of ["dap", "khung", "console"]) g[k].push(...them[k]);
+    for (const k of ["dap", "khung", "console"]) { g[k].push(...them[k]); g.sauBam?.[k].push(...them.sauBam[k]); }
     g.tinh = [...new Set([...g.tinh, ...them.tinh])];
     g.html += them.html;
     g.hut += them.hut;

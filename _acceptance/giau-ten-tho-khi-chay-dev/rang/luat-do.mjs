@@ -10,6 +10,11 @@ export const NOI = { HTML: (g) => [g.html], "lời đáp": (g) => g.dap, "gói m
 
 export const noiLot = (g) => Object.entries(NOI).filter(([, lay]) => lay(g).some((c) => TEN.test(c))).map(([ten]) => ten);
 
+/** Lượt có bấm (chuyển trang, gọi lệnh máy chủ): chỉ phần nhận được sau cú bấm mới chứng minh được đường ấy; phần mở trang đã có lượt khác đo. */
+export const phanTinh = (l, g) => (l.bam ? g.sauBam : g);
+/** Dấu riêng có hiện không; lượt có bấm thì dấu phải chưa có trước cú bấm, và `dauDap` phải nằm trong lời đáp nhận sau cú bấm. */
+const thayDau = (l, g) => (l.bam ? g.manSauBam.includes(l.dau) && !g.manTruocBam.includes(l.dau) && (!l.dauDap || g.sauBam.dap.some((c) => c.includes(l.dauDap))) : g.man.includes(l.dau));
+
 const MIEN_TOI_DA = 3;
 
 /** Bản phát triển. luot: [{ten, dau, mien?: lý do}] · truoc, sau: {tên lượt → bản gom} · chan: số dòng nhật ký báo đã chặn ở mã sau vòng. */
@@ -20,10 +25,10 @@ export function ketLuanPhatTrien({ luot, truoc, sau, chan }) {
   for (const l of luot) {
     const [t, s] = [truoc[l.ten], sau[l.ten]];
     if (!t?.mo || !s?.mo) { vo.push(l.ten); dong.push(`${l.ten}: KHÔNG MỞ ĐƯỢC (${[!t?.mo && "trước vòng", !s?.mo && "sau vòng"].filter(Boolean).join(", ")})`); continue; }
-    const [lotT, lotS] = [noiLot(t), noiLot(s)];
+    const [lotT, lotS] = [noiLot(phanTinh(l, t)), noiLot(s)];
     const thieu = [];
-    if (!t.khung.length || !s.khung.length) thieu.push("không nhận khung WebSocket");
-    if (!t.man.includes(l.dau) || !s.man.includes(l.dau)) thieu.push("dấu riêng không hiện trên màn");
+    if (!phanTinh(l, t).khung.length || !phanTinh(l, s).khung.length) thieu.push("không nhận khung WebSocket");
+    if (!thayDau(l, t) || !thayDau(l, s)) thieu.push("dấu riêng không hiện trên màn");
     if (!lotT.length && !l.mien) thieu.push("mã trước vòng không lọt mà không khai lý do");
     if (lotT.length && l.mien) thieu.push("khai không lọt được mà mã trước vòng lại lọt");
     if (thieu.length) rong.push(l.ten);
@@ -86,7 +91,7 @@ export function ketLuanSanXuat({ luot, truoc, sau, chan, tu }) {
     const noi = noiLot(s);
     const chuan = (g) => noiDung(g, tu).join("\n");
     const [mt, ms] = [trungVi(t.ms), trungVi(s.ms)];
-    if (!t.man.includes(l.dau) || !s.man.includes(l.dau)) rong.push(l.ten);
+    if (!thayDau(l, t) || !thayDau(l, s)) rong.push(l.ten);
     if (noi.length) lot.push(l.ten);
     if (chuan(t) !== chuan(s)) khac.push(l.ten);
     if (ms - mt > choPhepCham(mt)) cham.push(l.ten);
