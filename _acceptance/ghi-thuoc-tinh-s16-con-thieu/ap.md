@@ -24,7 +24,8 @@ Lệnh tự huỷ trọn và thoát 1 khi in «huỷ: còn N toà rời danh b�
 
 ## 2. Số chạy thử
 
-Đếm chỉ đọc bằng SQL viết riêng (`probes/dem-doc-lap.sql`) trên bản chép DB máy thu ngày 20–21/12:
+Chạy trọn trên bản chép DB máy thu ngày 24/12, sau khi DA77 đã áp (`probes/may-thu.sh`): chạy thử, `--ghi`, ghi lần hai, lùi, ghi lại. Mọi ô bằng câu đếm SQL viết riêng (`probes/dem-doc-lap.sql`), và trùng
+mốc đo ngày 20–21/12. `--ghi` mất khoảng 3 giây; 2.766 căn trên bản chiếu có thêm số, 0 ô đang có số bị đổi hay mất, `v_toa_l4` giữ 25, không dòng cũ nào bị rút:
 
 | Trường | Dòng ghi | Ô để trống |
 |---|---:|---:|

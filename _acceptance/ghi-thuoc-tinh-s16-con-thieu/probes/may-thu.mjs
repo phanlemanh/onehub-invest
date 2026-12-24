@@ -59,17 +59,33 @@ const BANG = {
   toa: "SELECT building_key AS k, universal_property_id, building_name FROM registry_buildings",
   ten: "SELECT building_key AS k, name FROM v_chieu_building_names",
   ma: "SELECT code_hmac AS k, object_key, building_key FROM v_chieu_code_hashes",
-  tin: "SELECT * FROM v_chieu_listing_counts",
 };
+// v_chieu_listing_counts chạy nguyên câu mất khoảng 15 phút (tính lại registry_buildings cho từng tin), và phép đo cần nó sáu lần. Tính riêng hai view vào
+// bảng tạm rồi nối: cùng thân câu, cùng dữ liệu. Thân câu dưới phải trùng định nghĩa view đang có trong DB, lệch thì phép đo dừng.
+const THAN_TIN = (ob, rb) => `SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS active_listing_count
+  FROM ${ob} ob JOIN sale_offers o ON o.offer_id = ob.offer_id JOIN ${rb} rb ON rb.building_key = ob.building_key
+ WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active' GROUP BY ob.building_key`;
+await c.query(`CREATE TEMP VIEW doi_tin AS ${THAN_TIN("offer_building", "registry_buildings")}`);
+if (!(await mot("SELECT pg_get_viewdef('doi_tin'::regclass) = pg_get_viewdef('v_chieu_listing_counts'::regclass)"))) {
+  console.error("may-thu: thân v_chieu_listing_counts trong DB khác câu của phép đo"); process.exit(1);
+}
 await c.query("SELECT set_config('onehub.danh_ba_khoa', 'khoa-do', false)");
 const bam = (cau) => mot(`SELECT count(*) || ' ' || md5(coalesce(string_agg(z::text, ',' ORDER BY z::text), '')) FROM (${cau}) z`);
 const chup = async (ten) => {
+  const t0 = Date.now();
   await c.query(`DROP TABLE IF EXISTS ${ten}_can, ${ten}_tt`);
   await c.query(`CREATE TEMP TABLE ${ten}_can AS SELECT unit_key, building_key, floor, status, living_area, bedrooms, bathrooms, property_type FROM v_chieu_units`);
   await c.query(`CREATE TEMP TABLE ${ten}_tt AS SELECT v::text AS d FROM v_unit_thuoc_tinh v`);
   const o = {};
   for (const [k, cau] of Object.entries(BANG)) o[k] = await bam(cau);
+  const t1 = Date.now();
+  await c.query("DROP TABLE IF EXISTS do_ob, do_rb");
+  await c.query("CREATE TEMP TABLE do_ob AS SELECT offer_id, building_key, muc, status FROM offer_building");
+  await c.query("CREATE TEMP TABLE do_rb AS SELECT building_key FROM registry_buildings");
+  await c.query("ANALYZE do_ob; ANALYZE do_rb");
+  o.tin = await bam(THAN_TIN("do_ob", "do_rb"));
   o.khoa_can = await bam(`SELECT unit_key, building_key FROM ${ten}_can`);
+  console.log(`  chụp ${ten}: ${giay(t0)} s, trong đó số tin theo toà ${giay(t1)} s, ${o.tin.split(" ")[0]} toà có tin`);
   return { bang: o, l4: await mot("SELECT count(*)::int FROM v_toa_l4"), can: await bam(`SELECT * FROM ${ten}_can`), tt: await bam(`SELECT d FROM ${ten}_tt`) };
 };
 const pb = () => mot(`SELECT count(*) || ' ' || count(*) FILTER (WHERE retracted_at IS NULL) || ' ' || coalesce(sum(hashtextextended(id || subject_key || field || value || coalesce(retracted_at::text, ''), 0)), 0) FROM field_assertions`);
