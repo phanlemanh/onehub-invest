@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { isDeepStrictEqual } from "node:util";
 import * as SC from "../../../pipeline/sync-cloud.mjs";
 import { khoaVaBam } from "../../../pipeline/lib/so-bam-cloud.mjs";
 import { FILL_CLOUD, MK, nanCloud, q, urlDb } from "../../../pipeline/tests-lib/cum-cloud.mjs";
@@ -43,7 +44,9 @@ await C.query("DROP TABLE public.ref_thu");
 // Bản nguồn cũ hơn một migration thì thiếu bảng của nó: vẫn đo hết các bảng đang có, cuối cùng thoát 3 và nêu bảng thiếu.
 const coBang = new Set((await C.query("SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND relname = ANY($1)", [FILL_CLOUD])).rows.map((x) => x.relname));
 const BANG_CO = FILL_CLOUD.filter((t) => coBang.has(t));
-for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"]]) if (coBang.has(b)) await C.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
+// Khoá chính của các bảng cloud mà máy thu là view, đúng docs/ops/cloud-schema-catchup-*.sql: thiếu khoá thì lượt tráo trọn bảng ấy.
+for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"], ["registry_buildings", "building_key"], ["offer_registry_link", "offer_id"],
+  ["project_public_profiles", "project_node_id"]]) if (coBang.has(b)) await C.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
 await C.query(`TRUNCATE ${BANG_CO.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
 await C.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
 // Bản chép có thể mang sổ băm của lượt thật: bỏ, cloud thử trống nên sổ phải dựng lại từ đầu. Gỡ trigger lịch sử khi đổi dữ liệu thử.
@@ -71,29 +74,48 @@ const inLuot = (ten, r) => {
   if (r.ma !== 0) hong.push(`${ten}: lượt hỏng`);
 };
 
-/** So từng bảng theo dòng: băm dòng máy thu (lượt khô, cùng cách che) với băm dòng cloud. Trả danh sách bảng lệch. */
+const KHOA_CLOUD = {};
+for (const x of (await C.query(`SELECT c.relname t, a.attname c FROM pg_index i JOIN pg_class c ON c.oid = i.indrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY (i.indkey)
+  WHERE i.indisprimary AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY ($1) ORDER BY 1, array_position(i.indkey::int2[], a.attnum)`, [BANG_CO])).rows) (KHOA_CLOUD[x.t] ??= []).push(x.c);
+
+// Cột hình học đi lên bằng hex EWKB (selectList: ::text), nên cloud cũng phải đọc như vậy, không phải GeoJSON mà row_to_json tự đổi.
+const HINH = new Set((await C.query("SELECT table_name || '.' || column_name k FROM information_schema.columns WHERE table_schema = 'public' AND udt_name IN ('geometry', 'geography')")).rows.map((x) => x.k));
+const cotCloud = (b, k) => (HINH.has(`${b}.${k}`) ? `${q(k)}::text AS ${q(k)}` : q(k));
+
+/** So từng bảng theo dòng: dòng lượt khô sẽ gửi (đọc từ máy thu, đã che tên nguồn) với dòng cloud. Khác chữ mà cùng giá trị JSON (4.70 và 4.7)
+ *  thì đếm riêng, không tính là lệch. Trả danh sách bảng lệch kèm tên cột, không kèm giá trị. */
 async function soHaiPhia() {
   const L = await mo("may_that", { types: SC.localTypes });
   const r = await SC.syncOnce({ local: L, exec: SC.execKho, log: () => {}, kho: true, kieu: "tron", so: { trangThai: "rong", bang: new Map() }, env: {} });
   await L.end();
   const lech = [];
+  let cachViet = 0;
   for (const [b, n] of Object.entries(r.counts)) {
-    const x = r.bangSo.get(b);
     const { rows: [{ c }] } = await C.query(`SELECT count(*)::int c FROM public.${q(b)}`);
     if (c !== n) lech.push(`${b}: ${c} dòng, máy thu ${n}`);
-    if (!x) continue;
+    const khoa = KHOA_CLOUD[b];
+    if (!khoa) { lech.push(`${b}: cloud thử không có khoá chính`); continue; }
+    const boCot = SC.COT_GIO_CHUNG[b] ?? [];
+    const may = new Map(r.data.get(b).map((j) => { const x = khoaVaBam(j, khoa, boCot); return [x.pk, { h: x.h, j }]; }));
     let khac = 0;
-    for (const { j } of (await C.query(`SELECT row_to_json(x)::text j FROM (SELECT ${r.columns[b].map(q).join(", ")} FROM public.${q(b)}) x`)).rows) {
-      const { pk, h } = khoaVaBam(j, x.pkCols, SC.COT_GIO_CHUNG[b] ?? []);
-      if (x.moi.get(pk) !== h) khac++;
+    const cot = new Set();
+    for (const { j } of (await C.query(`SELECT row_to_json(x)::text j FROM (SELECT ${r.columns[b].map((k) => cotCloud(b, k)).join(", ")} FROM public.${q(b)}) x`)).rows) {
+      const { pk, h } = khoaVaBam(j, khoa, boCot);
+      const m = may.get(pk);
+      if (m?.h === h) continue;
+      const [x, y] = [JSON.parse(j), m ? JSON.parse(m.j) : null];
+      const cotKhac = y ? r.columns[b].filter((k) => !boCot.includes(k) && !isDeepStrictEqual(x[k], y[k])) : ["(khoá không có ở máy thu)"];
+      if (!cotKhac.length) { cachViet++; continue; }
+      khac++;
+      for (const k of cotKhac) cot.add(k);
     }
-    if (khac) lech.push(`${b}: ${khac} dòng khác nội dung`);
+    if (khac) lech.push(`${b}: ${khac} dòng khác nội dung (${[...cot].join(", ")})`);
   }
-  return { lech, khongKhoa: Object.keys(r.counts).filter((b) => !r.bangSo.has(b)) };
+  return { lech, cachViet };
 }
 const kiemHaiPhia = async (ten) => {
-  const { lech, khongKhoa } = await soHaiPhia();
-  console.log(`  hai phía sau ${ten}: ${lech.length ? `LỆCH ${lech.join(" · ")}` : "bằng nhau"}${khongKhoa.length ? ` (chỉ so số dòng: ${khongKhoa.join(", ")})` : ""}`);
+  const { lech, cachViet } = await soHaiPhia();
+  console.log(`  hai phía sau ${ten}: ${lech.length ? `LỆCH ${lech.join(" · ")}` : "bằng nhau"}${cachViet ? ` (${cachViet} dòng chỉ khác cách viết số)` : ""}`);
   if (lech.length) hong.push(`${ten}: hai phía lệch`);
 };
 
