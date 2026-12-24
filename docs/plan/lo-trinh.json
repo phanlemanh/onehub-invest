@@ -11051,6 +11051,26 @@
         "pipeline/sql/460_thuoc-do-tre.sql"
       ],
       "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
+    },
+    {
+      "ma": "HT91",
+      "slug": "thu-muc-tam-rieng-ca-moc-s06",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT91"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca kiểm cắt mốc thu đuôi S06 dùng thư mục tạm riêng cho từng lượt, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau",
+      "bat_khi": "Bốn luồng, 100 lượt, mọi lượt trùng giờ hệ thống: bản mới 0 lượt đỏ, bản cũ có lượt đỏ; làm hỏng lệnh cắt mốc theo bốn cách thì đúng những ca canh cách ấy đỏ",
+      "vi_sao": "Ba ca đặt tên thư mục tạm theo giờ hệ thống; hai vòng chấm trùng mili giây thì xoá thư mục của nhau. HT90 mất một vòng chấm vì lỗi này. GS cấp mã 24/12.",
+      "vung": [
+        "pipeline/scripts/thu-duoi-moc-symlink.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì chặn lượt chấm của hàng khác. Ba bộ thu S07, S10, S16 trong collector/src/collectors đặt tên tệp tạm cùng kiểu, thuộc làn ZCode, chưa có hàng."
     }
   ],
   "chan_troi": [
