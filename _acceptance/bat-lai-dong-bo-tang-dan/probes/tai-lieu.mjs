@@ -26,6 +26,7 @@ export function soat(chu) {
   for (const m of MUC) if (!than.get(m)) loi.push(`thiếu mục «${m}»`);
   for (const [ten, re] of PHAI_CO) if (!re.test(chu)) loi.push(`thiếu: ${ten}`);
   if (/eyJ[A-Za-z0-9_-]{20,}|sbp_[a-z0-9]{20,}|postgres(ql)?:\/\/[^\s]*:[^\s]*@/.test(chu)) loi.push("có chuỗi giống khoá");
+  if (/chưa có số/.test(than.get("Số chạy thử") ?? "")) loi.push("mục «Số chạy thử» chưa có số");
   return loi;
 }
 /** Mỗi lệnh trong khối bash: chạy ở chế độ chỉ xem. Lệnh lạ thì đỏ, không bỏ qua. */

@@ -18,7 +18,7 @@ Bậc 1. Kiểm rằng vẫn chép trọn và sổ băm đã dựng:
 node scripts/cloud-sync-kieu.mjs xem
 ```
 
-Phải thấy «kiểu đặt: chép trọn», «sổ: tốt», «bảng đang bị chặn xoá: không có». Có bảng bị chặn thì xử xong (mục «Khi một bảng bị chặn») rồi mới tới bậc 2.
+Phải thấy «kiểu đặt: chép trọn», «sổ: tốt», «bảng đang bị chặn xoá: không». Có bảng bị chặn thì xử xong (mục «Khi một bảng bị chặn») rồi mới tới bậc 2.
 
 Bậc 2, chỉ khi có lời riêng của Mạnh. Chọn giờ không sát 03:00, không có lượt nặng khác trên máy:
 
@@ -38,7 +38,7 @@ Ghi vào hồ sơ thời gian từng pha (đọc, sổ, che, soát, gửi, hoán
 lượt ghi `kiểu lượt: tang-dan`, tới lúc ghi xong dưới 240 giây, không có `SYNC FAIL`.
 
 **Ba lượt đầu: xem đủ ba thứ ở mỗi lượt.**
-1. Kiểu lượt là `tang-dan`. Là `tron` thì đọc lý do trong ngoặc: «ba lượt liền gửi hỏng», «lượt trước hỏng ở pha …», «cloud khác sổ …» đều phải tìm nguyên nhân.
+1. Kiểu lượt là `tang-dan`. Là `tron` thì đọc lý do trong ngoặc: «ba lượt liền gửi hỏng», «lượt trước hỏng ở pha …» (`truoc-gui` là lượt trước bị giết hay hết bộ nhớ trước lúc gửi), «cloud khác sổ …» đều phải tìm nguyên nhân.
 2. Số dòng gửi hợp với việc vừa chạy trên máy thu; lượt không có gì đổi thì gần 0.
 3. Số dòng cloud bằng sổ (lệnh đối chiếu ở mục «Lệnh kiểm sau»).
 

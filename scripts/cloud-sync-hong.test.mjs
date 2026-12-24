@@ -683,6 +683,13 @@ describe("HT85-AC-9 lượt tăng dần hỏng trong 24 giờ", () => {
     assert.equal(r.tangDanHong, 2);
     assert.equal(r.status, "hong");
   });
+  test("HT85-AC-9 tăng dần đang bật mà lượt hỏng trước lúc chọn kiểu, xen lượt trọn xanh: vẫn đỏ; chưa bật thì không", () => {
+    const som = (p, bat) => luotKieu(phutTruoc(p), "tang-dan", { pha: "catalog" }).flatMap((d) => (d.startsWith("  kiểu lượt:") ? (bat ? ["  kiểu đặt: tang-dan"] : []) : [d]));
+    const nk = (bat) => nhatKy(som(100, bat), luotKieu(phutTruoc(80), "tron"), som(60, bat), luotKieu(phutTruoc(20), "tron"));
+    assert.equal(xet(that, nk(true)).tangDanHong, 2);
+    assert.equal(xet(that, nk(true)).status, "hong");
+    assert.equal(xet(that, nk(false)).status, "on");
+  });
   test("HT85-AC-9 chiều đỏ: bỏ luật đếm → ca xen kẽ đỏ; tính cả lỗi lúc gửi → ca lỗi mạng đỏ", async () => {
     await phaiDo(kiemXenKe, await napDotBien([[" || tangDanHong >= CLOUD_SYNC_MAC_DINH.tangDanHong", ""]]), /xen lượt trọn xanh mà thước không đỏ/);
     await phaiDo(kiemLoiGui, await napDotBien([[' && l.pha !== "stage"', ""]]), /lỗi lúc gửi bị tính/);

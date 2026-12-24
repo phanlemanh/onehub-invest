@@ -14,6 +14,7 @@ const pg = createRequire(MA_MOI)("pg");
 const MA_NEN = process.argv[2];
 const CT = process.env.DB_THU_CONTAINER;
 const TRAN_DOC = 75;
+const HEAP_MB = 4288; // trần bộ nhớ mặc định của node trên Mac mini (v8.getHeapStatistics, 24/12): cloud-sync.sh gọi node không cờ, nên lượt đo chạy đúng trần ấy
 const hong = [];
 const ket = (ma, chu) => { console.log(chu); process.exit(ma); };
 if (!CT || !MA_NEN) ket(2, "may-thu.mjs: chỉ chạy qua may-thu.sh");
@@ -48,7 +49,7 @@ const u = new URL(process.env.DATABASE_URL);
 const luot = (tep, kieu) => new Promise((ok) => {
   let ra = "", loi = "";
   const doi = { may: urlDb("may_that"), cloud: urlDb("cloud_that"), kieu, gio: "2026-12-24T03:00:00Z", swap: { host: u.hostname, port: Number(u.port), user: "sync_swap", password: MK, database: "cloud_that" } };
-  const p = spawn(process.execPath, ["--max-old-space-size=12000", path.join(HERE, "may-thu-luot.mjs"), tep, JSON.stringify(doi)], { env: { PATH: process.env.PATH, HOME: "/khong-co" } });
+  const p = spawn(process.execPath, [`--max-old-space-size=${HEAP_MB}`, path.join(HERE, "may-thu-luot.mjs"), tep, JSON.stringify(doi)], { env: { PATH: process.env.PATH, HOME: "/khong-co" } });
   p.stdout.on("data", (d) => (ra += d));
   p.stderr.on("data", (d) => (loi += d));
   p.on("close", (code) => {
@@ -128,6 +129,10 @@ for (const [ten, tin, tatCa] of [["3 đổi khoảng 10.000 dòng", 5000, 10000]
   if (Math.abs(r.gui - tatCa) > tatCa * 0.05) hong.push(`${ten}: gửi ${r.gui}`);
   await kiemHaiPhia(`lượt ${ten[0]}`);
 }
+// Để đọc, không chấm: một listing đổi thì mọi đêm của nó gửi lại (cloud xoá đêm theo listing), nên một ngày thu S01 kéo theo bao nhiêu dòng.
+const { rows: [d] } = await M.query(`SELECT count(DISTINCT l.id)::int listing, count(n.listing_id)::int dem FROM listings l LEFT JOIN nights n ON n.listing_id = l.id
+  WHERE l.last_seen = (SELECT max(last_seen) FROM listings)`);
+console.log(`ngày thu S01 gần nhất: ${d.listing} listing đổi, kéo theo ${d.dem} đêm`);
 // Chiều đỏ: sửa một dòng ở cloud thử thì phép so phải nêu đúng bảng ấy.
 await C.query("UPDATE public.nights SET available = NOT available WHERE (listing_id, night) IN (SELECT listing_id, night FROM public.nights WHERE available IS NOT NULL LIMIT 1)");
 const { lech } = await soHaiPhia();

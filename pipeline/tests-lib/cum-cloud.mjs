@@ -67,6 +67,15 @@ export async function nanCloud(c) {
     if (trongDst && !trongSrc && !giu.has(`${src}→${dst}`)) await c.query(`ALTER TABLE ${f.src} DROP CONSTRAINT ${q(f.conname)}`);
     if (trongSrc && !trongDst) await c.query(`ALTER TABLE ${f.src} DROP CONSTRAINT ${q(f.conname)}`);
   }
+  // Khoá ngoại dính tới bảng vốn là view ở máy thu (listings, sale_offers) không chép được từ máy thu: dựng theo catalog cloud thật, vì chính chúng
+  // quyết định dòng con nào mất theo dòng cha (nights, listing_stats → listings là CASCADE).
+  const laXem = new Set(xem.map((r) => SC.RENAME(r.relname)));
+  for (const f of catalog.fk_vao) {
+    const [tu, toi] = [ten(f.tu), ten(f.toi)];
+    if (!FILL_CLOUD.includes(tu) || !FILL_CLOUD.includes(toi) || !(laXem.has(tu) || laXem.has(toi))) continue;
+    const con = f.ten.slice(tu.length + 1, -"_fkey".length);
+    await c.query(`ALTER TABLE public.${q(tu)} ADD CONSTRAINT ${q(f.ten)} FOREIGN KEY (${q(con)}) REFERENCES public.${q(toi)}${f.khi_xoa === "c" ? " ON DELETE CASCADE" : ""} NOT VALID`);
+  }
   for (const { t, g } of (await c.query(`SELECT tgrelid::regclass::text t, tgname g FROM pg_trigger WHERE NOT tgisinternal AND tgrelid::regclass::text = ANY($1)`, [FILL_CLOUD])).rows) {
     await c.query(`DROP TRIGGER ${q(g)} ON ${t}`);
   }

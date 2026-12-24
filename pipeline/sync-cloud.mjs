@@ -46,7 +46,7 @@ import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
 import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
 import { tachDong } from "./lib/dong-json.mjs";
 import {
-  bienGio, bienSo, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauHong, docCauHinhTep, docSo, ghiChan, ghiHong, ghiSo, gioVn, khoaVaBam, quaNhieu, soSanh, tangThuLai,
+  bienGio, bienKieu, bienSo, boDauChay, bamTuDien, chonKieu, COT_GIO_CHUNG, danhDauChay, danhDauHong, docCauHinhTep, docSo, ghiChan, ghiHong, ghiSo, gioVn, khoaVaBam, quaNhieu, soSanh, tangThuLai,
 } from "./lib/so-bam-cloud.mjs";
 import { nameVariants } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
@@ -1111,12 +1111,14 @@ export async function khoaMayThu(local, fill, cloudOf) {
  * HT10 AC-2: dòng cha ĐỔI (có trong sổ, băm khác) bị xoá rồi chèn lại — CASCADE kéo dòng con đi theo, NO ACTION thì chặn. Nên mọi
  * dòng con (bảng FILL có khoá ngoại tới cha) trỏ vào cha đổi cũng được gửi lại. Đi theo thứ tự cha trước con để cháu theo con.
  * Sửa `bangSo` tại chỗ (thêm vào gui/guiPk); trả số dòng con đã thêm. Khoá ngoại không trỏ đúng khoá chính của cha → ném.
+ * `giu` = plan.keep: bảng giữ-chỗ sửa tại chỗ (ON CONFLICT DO UPDATE), dòng cha không bị xoá nên con không phải gửi lại (HT85: sửa một khu mà kéo
+ * mọi tin và đêm của khu ấy thì lượt nào cũng quá N).
  */
-export function keoCon({ bangSo, day, so, fkCot, thuTu }) {
+export function keoCon({ bangSo, day, so, fkCot, thuTu, giu = {} }) {
   let them = 0;
   for (const cha of thuTu) {
     const bc = bangSo.get(cha);
-    if (!bc) continue;
+    if (!bc || giu[cha]) continue;
     const coSo = so.bang.get(cha) ?? new Map();
     const doi = new Set(bc.guiPk.filter((pk) => coSo.has(pk)));
     if (!doi.size) continue;
@@ -1514,7 +1516,9 @@ export function mgmtExec(token, { fetchImpl = fetch, retries = 4, sleep = (ms) =
         await sleep(1000 * 2 ** attempt);
         continue;
       }
-      throw new Error(`mgmt ${res.status}: ${body}`);
+      // Cổng trả lỗi của Postgres kèm SQLSTATE trong chữ: gắn vào `code` để bên gọi phân biệt được «đã lùi», «quá hạn» với đứt kết nối (HT85 AC-6).
+      const ma = body.match(/\bERROR:\s+([0-9A-Z]{5}):/)?.[1];
+      throw Object.assign(new Error(`mgmt ${res.status}: ${body}`), ma ? { code: ma } : {});
     }
   };
 }
@@ -1748,9 +1752,13 @@ export async function syncOnce(vao = {}) {
     return await chayLuot(vao);
   } catch (e) {
     const { local, kho = false, ghiSoBat = !kho, log = console.log } = vao;
-    if (local && ghiSoBat && hongDeLaiCo(e)) {
+    if (local && ghiSoBat && e.phase !== "env") {
       // Ghi dấu mà hỏng (máy thu vừa mất kết nối) thì chỉ cảnh báo: lỗi gốc mới là thứ phải báo.
-      await ghiHong(local, e.phase ?? "la").catch((x) => log(`  WARN không ghi được cờ hỏng của lượt: ${x.message}`));
+      const dau = async () => {
+        if (hongDeLaiCo(e)) await ghiHong(local, e.phase ?? "la");
+        await boDauChay(local);
+      };
+      await dau().catch((x) => log(`  WARN không ghi được cờ hỏng của lượt: ${x.message}`));
     }
     throw e;
   }
@@ -1768,6 +1776,7 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
   // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
   let bien;
   try {
+    bienKieu(env);
     bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienGio(env, "CLOUD_SYNC_TRON_GIO", 3),
       doiToiDa: bienSo(env, "CLOUD_SYNC_DOI_TOI_DA", 200000), giayNghin: bienSo(env, "CLOUD_SYNC_GIAY_NGHIN_DONG", 0.6) };
   } catch (e) {
@@ -1853,6 +1862,12 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     }
   };
   if (kho) await boVangMayThu();
+
+  if (!kho && !kieuEp && env.CLOUD_SYNC_KIEU === "tang-dan") {
+    log("  kiểu đặt: tang-dan"); // thước «Đồng bộ cloud» cần biết cả khi lượt hỏng trước lúc chọn kiểu
+    // HT85 AC-4: bị giết hay hết bộ nhớ trước lúc gửi thì không `catch` nào chạy; dấu này còn lại nói điều đó cho lượt kế.
+    if (ghiSoBat) await danhDauChay(local, runId).catch((e) => warn(`không ghi được dấu đang chạy: ${e.message}`));
+  }
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
@@ -2041,7 +2056,7 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     bangSo.set(ct, { pkCols, ...r });
   }
   if (kieu === "tang-dan") {
-    const keo = keoCon({ bangSo, day, so, fkCot, thuTu: plan?.insertOrder ?? [...day.keys()] });
+    const keo = keoCon({ bangSo, day, so, fkCot, thuTu: plan?.insertOrder ?? [...day.keys()], giu: plan?.keep });
     if (keo) log(`  gửi lại ${keo} dòng con của dòng cha đổi`);
     xoaTheoSo = new Map([...bangSo].map(([t, b]) => [t, b.xoa.length]));
     // HT85 AC-1: đếm SAU khi kéo dòng con, gồm khoá xoá và bảng không khoá (gửi trọn). Quá nhiều hay không kịp trần → chính lượt này chép
@@ -2215,9 +2230,7 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     const tronNgay = kieu === "tron" && vn.gio >= bien.tronGio ? vn.ngay : null;
     const bang = new Map([...bangSo].map(([t, b]) => [t, { moi: b.moi, gui: b.guiPk, xoa: b.xoa }]));
     try {
-      // Băm cũ của bảng lượt này bỏ qua chỉ tin được khi biết chắc sổ tả đúng cloud: sổ tốt, cùng từ điển che, cùng mã lượt.
-      const boBam = kieu === "tron" && !(so.trangThai === "tot" && so.tuDien === tuDien && dauCloud != null && dauCloud === so.luotNhan);
-      await ghiSo(local, { runId, bang, tuDien, tron: kieu === "tron", tronNgay, boBam, daDoc: { epTron: so.epTron, mo: so.mo } });
+      await ghiSo(local, { runId, bang, tuDien, tron: kieu === "tron", tronNgay, daDoc: { epTron: so.epTron, mo: so.mo } });
     } catch (e) {
       warn(`ghi sổ băm hỏng: ${e.message}`);
       await danhDauHong(local, `ghi sổ ${runId} hỏng: ${e.message}`).catch(() => {});

@@ -2,8 +2,8 @@
 // Phần chạy trên Postgres (tráo thật bằng role sync_swap) ở pipeline/sync-cloud-tang-dan-pg.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bamTuDien, bienSo, chonKieu, COT_GIO_CHUNG, docCauHinhTep, docSo, ghiHong, ghiSo, gioVn, khoaVaBam, quaNhieu, soSanh, tangThuLai } from "./so-bam-cloud.mjs";
-import { buildDeltaSwapSql, keoCon } from "../sync-cloud.mjs";
+import { bamTuDien, bienKieu, bienSo, chonKieu, COT_GIO_CHUNG, danhDauChay, docCauHinhTep, docSo, ghiHong, ghiSo, gioVn, khoaVaBam, quaNhieu, soSanh, tangThuLai } from "./so-bam-cloud.mjs";
+import { buildDeltaSwapSql, keoCon, mgmtExec } from "../sync-cloud.mjs";
 
 const dong = (o) => JSON.stringify(o);
 
@@ -83,6 +83,23 @@ test("HT10-AC-2/keo-con: cha đổi kéo dòng con trỏ vào nó (cả cháu); 
   assert.equal(them, 2);
   assert.deepEqual(bangSo.get("nights").guiPk.sort(), ['{"listing_id":1,"night":"d1"}', '{"listing_id":1,"night":"d2"}', '{"listing_id":3,"night":"d1"}']);
   assert.throws(() => keoCon({ bangSo, day, so, fkCot: [{ ...fkCot[0], cotCha: ["khac"] }], thuTu: ["listings"] }), /không trỏ đúng khoá chính/);
+});
+
+test("HT85-AC-1/keo-giu: cha ở bảng giữ-chỗ sửa tại chỗ, không bị xoá → không kéo con; con đổi ở bảng thường vẫn kéo cháu", () => {
+  const day = new Map([
+    ["areas", [dong({ id: "a", ten: "moi" })]],
+    ["listings", [dong({ id: 1, area_id: "a", n: "x" }), dong({ id: 2, area_id: "a", n: "moi" })]],
+    ["nights", [dong({ listing_id: 1, night: "d1" }), dong({ listing_id: 2, night: "d1" })]],
+  ]);
+  const K = { areas: ["id"], listings: ["id"], nights: ["listing_id", "night"] };
+  const cu = { areas: [dong({ id: "a", ten: "cu" })], listings: [day.get("listings")[0], dong({ id: 2, area_id: "a", n: "cu" })], nights: day.get("nights") };
+  const so = { bang: new Map(Object.keys(K).map((b) => [b, soSanh(cu[b], K[b]).moi])) };
+  const dung = () => new Map(Object.keys(K).map((b) => [b, { pkCols: K[b], ...soSanh(day.get(b), K[b], so.bang.get(b)) }]));
+  const fkCot = [{ src: "listings", dst: "areas", cotCon: ["area_id"], cotCha: ["id"] }, { src: "nights", dst: "listings", cotCon: ["listing_id"], cotCha: ["id"] }];
+  const b = dung();
+  assert.equal(keoCon({ bangSo: b, day, so, fkCot, thuTu: Object.keys(K), giu: { areas: ["id"] } }), 1);
+  assert.deepEqual([b.get("listings").guiPk, b.get("nights").guiPk], [['{"id":2}'], ['{"listing_id":2,"night":"d1"}']]);
+  assert.equal(keoCon({ bangSo: dung(), day, so, fkCot, thuTu: Object.keys(K) }), 3, "đối chứng: coi areas là bảng thường thì kéo cả listing 1 và hai đêm");
 });
 
 test("HT10-AC-2/tu-tro: nút cha đổi kéo con và cháu (asset_nodes.parent_id); nút không dính dáng không kéo; con kéo theo kéo cả bảng con khác", () => {
@@ -205,13 +222,13 @@ const cGia = (tra = () => []) => {
   return { cau, query: async (q, v) => (cau.push([q.replace(/\s+/g, " ").trim(), v]), { rows: tra(q, v) ?? [] }) };
 };
 
-test("HT85-AC-3/ghi-so: lượt trọn chỉ thay sổ của bảng nó gửi; băm cũ không dùng được thì bảng bị bỏ qua về băm rỗng, còn khoá", async () => {
+test("HT85-AC-3/ghi-so: lượt trọn chỉ thay sổ của bảng nó gửi; bảng bị bỏ qua về băm rỗng, còn khoá; lượt tăng dần không đụng bảng khác", async () => {
   const bang = new Map([["a", { moi: new Map([["1", "aA=="]]), gui: [], xoa: [] }], ["b", { moi: new Map(), gui: [], xoa: [] }]]);
   const c = cGia();
   await ghiSo(c, { runId: "r2", bang, tuDien: "d2", tron: true, tronNgay: "2026-12-24", daDoc: { epTron: "e1", mo: new Map([["a", { tho: "{m}" }]]) } });
   const xoaSo = c.cau.filter(([q]) => /DELETE FROM cloud_sync_ledger( |$)/.test(q));
   assert.deepEqual(xoaSo, [["DELETE FROM cloud_sync_ledger WHERE tbl = ANY($1::text[])", [["a", "b"]]]], "lượt trọn không được xoá cả sổ");
-  assert.ok(!c.cau.some(([q]) => q.startsWith("UPDATE cloud_sync_ledger")), "băm cũ còn tốt thì bảng bị bỏ qua giữ nguyên băm");
+  assert.deepEqual(c.cau.filter(([q]) => q.startsWith("UPDATE")), [["UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [["a", "b"]]]]);
   const meta = c.cau.filter(([q]) => q.includes("cloud_sync_ledger_meta"));
   assert.deepEqual(meta.filter(([q]) => q.startsWith("DELETE")), [
     ["DELETE FROM cloud_sync_ledger_meta WHERE k IN ('hong', 'thu_lai', 'chan')", undefined],
@@ -222,8 +239,8 @@ test("HT85-AC-3/ghi-so: lượt trọn chỉ thay sổ của bảng nó gửi; b
   assert.equal(c.cau.at(0)[0], "BEGIN");
   assert.equal(c.cau.at(-1)[0], "COMMIT");
   const d = cGia();
-  await ghiSo(d, { runId: "r3", bang, tuDien: "d2", tron: true, boBam: true });
-  assert.deepEqual(d.cau.filter(([q]) => q.startsWith("UPDATE")), [["UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [["a", "b"]]]]);
+  await ghiSo(d, { runId: "r3", bang, tuDien: "d2" });
+  assert.ok(!d.cau.some(([q]) => q.startsWith("UPDATE")));
 });
 
 test("HT85-AC-4/dau: máy thu chưa có bảng sổ thì dấu hỏng và số lần thử không ghi gì, không ném; có thì ghi pha", async () => {
@@ -235,6 +252,31 @@ test("HT85-AC-4/dau: máy thu chưa có bảng sổ thì dấu hỏng và số l
   await ghiHong(co, "scan");
   assert.deepEqual(co.cau.at(-1)[1], ["pha scan"]);
   assert.equal(await tangThuLai(co), 2);
+});
+
+test("HT85-AC-4/dang-chay: còn dấu của lượt trước thì ghi cờ hỏng rồi mới đặt dấu mới; không còn thì chỉ đặt dấu; bắt đầu gửi thì gỡ dấu", async () => {
+  const lam = async (con) => {
+    const c = cGia((q) => (q.includes("to_regclass") ? [{ co: true }] : q.startsWith("SELECT 1") && con ? [{}] : []));
+    await danhDauChay(c, "r7");
+    return c.cau.filter(([q]) => q.startsWith("INSERT")).map(([q, v]) => [q.match(/VALUES \('(\w+)'/)[1], v[0]]);
+  };
+  assert.deepEqual(await lam(true), [["hong", "pha truoc-gui"], ["dang_chay", "r7"]]);
+  assert.deepEqual(await lam(false), [["dang_chay", "r7"]]);
+  const c = cGia((q) => (q.includes("to_regclass") ? [{ co: true }] : [{ v: "1" }]));
+  await tangThuLai(c);
+  assert.ok(c.cau.some(([q]) => q === "DELETE FROM cloud_sync_ledger_meta WHERE k = 'dang_chay'"));
+});
+
+test("HT85-AC-6/ma-loi: lỗi của Postgres qua cổng quản trị mang mã SQLSTATE; lỗi của chính cổng thì không", async () => {
+  const goi = (status, body) => mgmtExec("x", { retries: 0, fetchImpl: async () => new Response(body, { status }) })("SELECT 1").then(() => null, (e) => e.code);
+  assert.equal(await goi(400, '{"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout"}'), "57014");
+  assert.equal(await goi(400, '{"message":"Failed to run sql query: ERROR:  23503: violates"}'), "23503");
+  assert.equal(await goi(504, "<html>upstream timeout</html>"), undefined);
+});
+
+test("HT85-AC-6/kieu: công tắc vắng, tron, tang-dan thì nhận; gõ sai, có nháy, có dấu cách, rỗng thì ném, nêu tên biến", () => {
+  for (const v of [undefined, "tron", "tang-dan"]) assert.doesNotThrow(() => bienKieu({ CLOUD_SYNC_KIEU: v }));
+  for (const v of ["tangdan", '"tang-dan"', "tang-dan ", ""]) assert.throws(() => bienKieu({ CLOUD_SYNC_KIEU: v }), /CLOUD_SYNC_KIEU/);
 });
 
 test("HT85-AC-4/doc-so: đọc đủ trạng thái mới, đếm theo bảng ở cả hai lối; chữ JSON hỏng không làm sập", async () => {
@@ -256,12 +298,13 @@ test("HT85-AC-4/doc-so: đọc đủ trạng thái mới, đếm theo bảng ở
   }
 });
 
-test("HT85-AC-1/qua-nhieu: đúng N thì gửi phần đổi, N+1 thì chép trọn; thiếu thời gian thì chép trọn; không gì đổi thì không", () => {
+test("HT85-AC-1/qua-nhieu: đúng N thì gửi phần đổi, N+1 thì chép trọn; thiếu thời gian thì chép trọn, kể cả khi không gì đổi", () => {
   const v = { daChay: 60, tran: 240, doiToiDa: 200000, giayNghin: 0.6 };
   assert.equal(quaNhieu({ ...v, dong: 200000 }), null);
   assert.equal(quaNhieu({ ...v, dong: 200001 }), "đổi 200001 dòng, quá 200000");
   assert.equal(quaNhieu({ ...v, dong: 200000, daChay: 130 }), "không đủ thời gian: đã 130.0 s, ước thêm 120.0 s, trần 240 s");
-  assert.equal(quaNhieu({ ...v, dong: 0, daChay: 300 }), null);
+  assert.equal(quaNhieu({ ...v, dong: 0 }), null);
+  assert.match(quaNhieu({ ...v, dong: 0, daChay: 300 }), /^không đủ thời gian: đã 300\.0 s/);
 });
 
 test("HT85-AC-6/tep: chỉ ba biến của lượt được đọc từ tệp; dòng cuối thắng; giá trị rỗng hay sai giữ nguyên để bị bắt, nêu tên biến", () => {

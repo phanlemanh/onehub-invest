@@ -149,6 +149,18 @@ t("HT85-AC-1/keo-con: N−1 dòng cha kéo theo hai dòng con thì chép trọn;
   await assert.rejects(kiem(cap, mut), /gửi quá N: 3 dòng/);
 });
 
+t("HT85-AC-1/khu-doi: sửa tên một khu có tin, listing, căn trỏ vào → gửi đúng một dòng; sửa một listing → gửi lại cả đêm của nó, đêm không mất", async () => {
+  const cap = await capSan();
+  await cap.lc.query("UPDATE areas SET name = 'A sửa' WHERE id = 'vn-a'");
+  const a = await xong(cap, {}, "tang-dan");
+  assert.equal(tong(a.kq.soGui), 1, JSON.stringify(a.kq.soGui));
+  await khop(cap, "sửa khu");
+  await cap.lc.query("UPDATE listing_records SET last_seen = current_date - 1 WHERE id = 'l1'");
+  const b = await xong(cap, {}, "tang-dan", /gửi lại \d+ dòng con của dòng cha đổi/);
+  assert.equal(b.kq.soGui.nights, 2, "xoá listing trên cloud kéo mất đêm: phải gửi lại đủ");
+  await khop(cap, "sửa listing");
+});
+
 t("HT85-AC-1/cham: pha đọc đã ăn gần hết trần, phần gửi ước không kịp → chép trọn trong lượt, không phải quá trần", async () => {
   const cap = await capSan();
   for (const id of ["o1", "o2", "o3"]) await thayTin(cap, id, 7);
@@ -330,7 +342,7 @@ t("HT85-AC-3/nguoi: bảng Người bật, tắt, bật: dòng đã bỏ rời c
   await cap.lc.query("DELETE FROM parties WHERE party_key = $1", [khoaPty(3)]);
   const r = await xong(cap, B, "tang-dan");
   assert.equal(r.kq.soXoa.parties, 1);
-  assert.equal(r.kq.soGui.parties, 0, "từ điển không đổi thì băm cũ còn dùng được");
+  assert.equal(r.kq.soGui.parties, 2, "lượt trọn đã bỏ qua bảng: băm cũ không còn chắc đúng, mọi dòng gửi lại");
   assert.equal(await dem(), 2);
   const TD = { sourceEntries: [...TU_DIEN, { code: "S10", realName: "Nguonkhac Gia", wholeOnly: false }] };
   await xong(cap, { ...TD, batNguoi: false }, "tron", /từ điển che đổi/);
@@ -426,32 +438,56 @@ t("HT85-AC-4/duong-quan-tri: hoán đổi qua cổng quản trị, lỗi khoá n
   await khop(cap);
 });
 
-t("HT85-AC-4/giet: tiến trình bị SIGKILL sau COMMIT, trước ghi sổ → lượt kế chép trọn", async () => {
-  const cap = await capSan();
-  const [truoc] = (await cap.admin.query(SC.DAU_CLOUD_SQL)).rows;
-  await thayTin(cap, "o1", 9);
+/** Một lượt trong tiến trình riêng để giết thật (SIGKILL). `swap` là thân của câu hoán đổi, `may` chạy trước mỗi câu đọc máy thu (biến `s`). */
+async function tienTrinhChet(cap, { swap = "await exec(s);", may = "" }) {
   const ma = `
     import pg from "pg";
     import * as SC from ${JSON.stringify(pathToFileURL(path.join(DIR, "sync-cloud.mjs")).href)};
     const [MAY, CLOUD] = process.argv.slice(1);
     const local = new pg.Client({ connectionString: MAY, types: SC.localTypes });
     await local.connect();
+    const goc = local.query.bind(local);
+    local.query = async (s, ...p) => { ${may}; return goc(s, ...p); };
     const exec = async (sql) => { const c = new pg.Client({ connectionString: CLOUD }); await c.connect(); try { const r = await c.query(sql); return Array.isArray(r) ? (r.toReversed().find((x) => x.rows?.length)?.rows ?? []) : r.rows; } finally { await c.end(); } };
-    const swapConn = { connect: async () => ({ query: async (s) => { await exec(s); process.kill(process.pid, "SIGKILL"); await new Promise(() => {}); }, lui: async () => {}, dong: async () => {} }) };
+    const swapConn = { connect: async () => ({ query: async (s) => { ${swap} }, lui: async () => {}, dong: async () => {} }) };
     await SC.runMain({ local, exec, swapConn, sourceEntries: ${JSON.stringify(TU_DIEN)}, env: ${JSON.stringify(BAT)}, now: () => new Date(${JSON.stringify(NGAY2().toISOString())}) });`;
-  const r = await new Promise((ok) => {
+  return new Promise((ok) => {
     let ra = "";
     const p = spawn(process.execPath, ["--input-type=module", "-e", ma, urlDb(cap.may), urlDb(cap.ten)], { cwd: DIR, env: { PATH: process.env.PATH, HOME: thuMuc("ht85-nha-") } });
     p.stdout.on("data", (d) => (ra += d));
     p.stderr.on("data", (d) => (ra += d));
     p.on("close", (code, tin) => ok({ code, tin, ra }));
   });
+}
+
+t("HT85-AC-4/giet: tiến trình bị SIGKILL sau COMMIT, trước ghi sổ → lượt kế chép trọn", async () => {
+  const cap = await capSan();
+  const [truoc] = (await cap.admin.query(SC.DAU_CLOUD_SQL)).rows;
+  await thayTin(cap, "o1", 9);
+  const r = await tienTrinhChet(cap, { swap: `await exec(s); process.kill(process.pid, "SIGKILL"); await new Promise(() => {});` });
   assert.equal(r.tin, "SIGKILL", r.ra.slice(-800));
   assert.match(r.ra, /kiểu lượt: tang-dan/);
   assert.notEqual((await cap.admin.query(SC.DAU_CLOUD_SQL)).rows[0].run_id, truoc.run_id, "tiền đề: lượt bị giết phải đã COMMIT");
   assert.equal((await dauSo(cap)).meta.luot_nhan, truoc.run_id, "tiền đề: sổ chưa kịp ghi");
   await xong(cap, {}, "tron", /mã lượt trên cloud khác sổ/);
   await khop(cap);
+});
+
+t("HT85-AC-4/giet-truoc-gui: tiến trình bị SIGKILL lúc đọc máy thu → lượt kế chép trọn, nêu pha; chiều đỏ không đặt dấu → lượt kế vẫn tăng dần", async () => {
+  const cap = await capSan();
+  await thayTin(cap, "o1", 9);
+  const giet = async () => {
+    const r = await tienTrinhChet(cap, { may: `if (/FROM "nights"/.test(String(s))) { process.kill(process.pid, "SIGKILL"); await new Promise(() => {}); }` });
+    assert.equal(r.tin, "SIGKILL", r.ra.slice(-800));
+    assert.match(r.ra, /kiểu lượt: tang-dan/);
+  };
+  await giet();
+  await xong(cap, {}, "tron", /kiểu lượt: tron \(lượt trước hỏng ở pha truoc-gui\)/);
+  await khop(cap);
+  await xong(cap, {}, "tang-dan");
+  await giet();
+  await boMeta(cap, "dang_chay");
+  await xong(cap, {}, "tang-dan");
 });
 
 t("HT85-AC-4/khong-ro: dấu cloud không đọc được, sổ chưa có mã lượt → chép trọn; máy thu không có bảng sổ → chép trọn, vẫn xong", async () => {
@@ -467,10 +503,11 @@ t("HT85-AC-4/khong-ro: dấu cloud không đọc được, sổ chưa có mã l�
   await khop(cap);
 });
 
-t("HT85-AC-4/pha: hỏng ở pha đọc, soát tên nguồn, quá trần, hoán đổi có mã lỗi, soát sau khi ghi → lượt kế chép trọn và nêu pha", async () => {
+t("HT85-AC-4/pha: hỏng ở pha danh mục cloud, đọc, soát tên nguồn, quá trần, hoán đổi có mã lỗi, soát sau khi ghi → lượt kế chép trọn và nêu pha", async () => {
   const cap = await capSan();
   let daTrao = false;
   const ca = {
+    catalog: async () => ({ c: { ...cap, exec: async () => { throw new Error("mgmt 429: x"); } }, o: {} }),
     read: async () => ({ o: { local: await localMoc(cap, (s) => { if (/FROM "nights"/.test(s)) throw new Error("đọc hỏng (thử)"); }) } }),
     scan: async () => { await cap.lc.query("UPDATE areas SET name = 'Nguonthu Gia' WHERE id = 'vn-b'"); return { o: { che: false } }; },
     tran: async () => ({ o: { env: env({ CLOUD_SYNC_TRAN_GIAY: "0.001" }) } }),
@@ -481,7 +518,7 @@ t("HT85-AC-4/pha: hỏng ở pha đọc, soát tên nguồn, quá trần, hoán 
   for (const [pha, dung] of Object.entries(ca)) {
     await thayTin(cap, "o1", ngay++);
     const { c = cap, o } = await dung();
-    await hong(c, o, new RegExp(`kiểu lượt: tang-dan[\\s\\S]*SYNC FAIL \\[${pha}\\]`));
+    await hong(c, o, new RegExp(`kiểu (?:đặt|lượt): tang-dan[\\s\\S]*SYNC FAIL \\[${pha}\\]`));
     if (pha === "scan") await cap.lc.query("UPDATE areas SET name = 'B' WHERE id = 'vn-b'");
     await xong(cap, {}, "tron", new RegExp(`kiểu lượt: tron \\(lượt trước hỏng ở pha ${pha}\\)`));
     await khop(cap, pha);
@@ -530,6 +567,11 @@ t("HT85-AC-5/xem: in sáu ý, không in giá trị khoá nào", async () => {
   assert.equal(x.ma, 0, x.chu);
   for (const re of [/^kiểu đặt: tăng dần \(tang-dan\)$/m, /^trần lượt tăng dần: 240 giây; đổi quá 200000 dòng thì chép trọn$/m, /^sổ: tốt; \d+ dòng; đối soát gần nhất 2026-12-02;/m,
     /^bảng đang bị chặn xoá: sale_offers 4 khoá trên 6 từ 2026-12-02/m, /^lượt gần nhất: tang-dan, mã 0, bắt đầu /m, /^lượt tăng dần hỏng trong 24 giờ: 0$/m]) assert.match(x.chu, re);
+  const hongLuot = (h) => `sync bắt đầu 2026-12-02T0${h}:00:00.000Z\n  kiểu đặt: tang-dan\nSYNC FAIL [read] 2026-12-02T0${h}:01:00.000Z: thử\nJOB STEP [cloud-sync] bước sync-cloud mã 1 giây 60 nhanh 0\n`;
+  writeFileSync(logTep, hongLuot(1) + hongLuot(2));
+  assert.match((await lenh(cap, ["xem"], { tep, logTep })).chu, /^lượt tăng dần hỏng trong 24 giờ: 2$/m);
+  writeFileSync(tep, readFileSync(tep, "utf8").replace("CLOUD_SYNC_KIEU=tang-dan", "CLOUD_SYNC_KIEU=tangdan"));
+  assert.match((await lenh(cap, ["xem"], { tep, logTep })).chu, /^kiểu đặt: CLOUD_SYNC_KIEU sai khuôn, lượt sẽ dừng ngay/m);
 });
 
 // ---------------------------------------------------------------- AC-6
@@ -589,6 +631,11 @@ t("HT85-AC-6/tep: lệnh đồng bộ chạy như một tiến trình đọc ki�
   assert.equal(d.code, 1);
   assert.match(d.log, /SYNC FAIL \[env\] .*CLOUD_SYNC_TRAN_GIAY/);
   assert.equal(d.loiGoi, 0, "trần sai khuôn mà vẫn gọi cloud");
+  writeFileSync(tep, chu.replace("CLOUD_SYNC_KIEU=tang-dan", "CLOUD_SYNC_KIEU=tangdan"));
+  const e = await tienTrinh(cap, n);
+  assert.equal(e.code, 1);
+  assert.match(e.log, /SYNC FAIL \[env\] .*CLOUD_SYNC_KIEU/);
+  assert.equal(e.loiGoi, 0, "kiểu sai khuôn mà vẫn gọi cloud");
   assert.equal((await lenh(cap, ["tat"], { tep })).ma, 0);
   assert.match((await tienTrinh(cap, n)).log, /kiểu lượt: tron \(CLOUD_SYNC_KIEU=\(vắng\)\)/);
   // Chiều đỏ: bản sao chỉ đọc trần từ môi trường tiến trình.
@@ -612,6 +659,23 @@ t("HT85-AC-6/qua-tran: giữ bước ghi quá trần: SYNC FAIL [tran], cloud kh
   await hong(cap, { env: env({ CLOUD_SYNC_TRAN_GIAY: "20", CLOUD_SYNC_GIAY_NGHIN_DONG: "0.001" }), swapPause: 40 }, /kiểu lượt: tang-dan; trần 20 s[\s\S]*SYNC FAIL \[tran\]/);
   assert.deepEqual(await dau(cap), truoc);
   assert.equal((await dauSo(cap)).meta.hong, "pha tran");
+  await xong(cap, {}, "tron", /lượt trước hỏng ở pha tran/);
+  await khop(cap);
+});
+
+t("HT85-AC-6/qua-tran-quan-tri: hoán đổi qua cổng quản trị quá trần: cũng là SYNC FAIL [tran], cloud không đổi, lượt kế chép trọn", async () => {
+  const cap = await capSan();
+  await thayTin(cap, "o1", 9);
+  const truoc = await dau(cap);
+  const cong = SC.mgmtExec("khoa-gia", { fetchImpl: async (_url, { body }) => {
+    try {
+      return new Response(JSON.stringify((await cap.exec(JSON.parse(body).query)) ?? []), { status: 200 });
+    } catch (e) {
+      return new Response(JSON.stringify({ message: `Failed to run sql query: ERROR:  ${e.code}: ${e.message}` }), { status: 400 });
+    }
+  } });
+  await hong({ ...cap, exec: cong }, { swapConn: null, env: env({ CLOUD_SYNC_TRAN_GIAY: "20", CLOUD_SYNC_GIAY_NGHIN_DONG: "0.001" }), swapPause: 40 }, /kiểu lượt: tang-dan; trần 20 s[\s\S]*SYNC FAIL \[tran\]/);
+  assert.deepEqual(await dau(cap), truoc);
   await xong(cap, {}, "tron", /lượt trước hỏng ở pha tran/);
   await khop(cap);
 });

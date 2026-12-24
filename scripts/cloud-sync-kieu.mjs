@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bienSo, docCauHinhTep, docSo } from "../pipeline/lib/so-bam-cloud.mjs";
+import { bienKieu, bienSo, docCauHinhTep, docSo } from "../pipeline/lib/so-bam-cloud.mjs";
 import { MO_HAN_GIO } from "../pipeline/lib/chan-xoa-cloud.mjs";
 import { docDuoi } from "./lib/canh-bao/doc-nguon.mjs";
 import { demTangDanHong, dungLuot, duongLogMacDinh } from "./check-freshness.mjs";
@@ -124,8 +124,13 @@ const giay = (v, macDinh, ten) => {
 };
 async function xem(c, chuTep, { now, logTep, out }) {
   const cau = docCauHinhTep(chuTep);
-  const bat = cau.CLOUD_SYNC_KIEU === "tang-dan";
-  out(`kiểu đặt: ${bat ? "tăng dần (tang-dan)" : "chép trọn (tron)"}`);
+  let kieu = cau.CLOUD_SYNC_KIEU === "tang-dan" ? "tăng dần (tang-dan)" : "chép trọn (tron)";
+  try {
+    bienKieu(cau);
+  } catch {
+    kieu = "CLOUD_SYNC_KIEU sai khuôn, lượt sẽ dừng ngay; chạy bat hay tat để sửa";
+  }
+  out(`kiểu đặt: ${kieu}`);
   out(`trần lượt tăng dần: ${giay(cau.CLOUD_SYNC_TRAN_GIAY, TRAN_TRONG_MA, "CLOUD_SYNC_TRAN_GIAY")} giây; đổi quá ${giay(cau.CLOUD_SYNC_DOI_TOI_DA, DOI_TOI_DA, "CLOUD_SYNC_DOI_TOI_DA")} dòng thì chép trọn`);
   const so = await docSo(c, { doc: false });
   const chu = { vang: "chưa có bảng sổ", rong: "rỗng", tot: "tốt", hong: `hỏng (${so.lyDo})` }[so.trangThai];

@@ -139,17 +139,17 @@ const LO = 20000;
 /**
  * Ghi sổ sau COMMIT, một giao dịch trên `c` (máy thu). `bang`: Map(tbl → { moi: Map(pk → h), gui: [pk], xoa: [pk] }). `tron`: thay
  * sổ của ĐÚNG các bảng trong `bang` bằng `moi` — bảng lượt này bỏ qua giữ sổ của nó, vì cloud vẫn giữ dòng cũ của nó (HT85 AC-3: xoá cả sổ thì
- * khi bảng có lại, dòng máy thu đã bỏ nằm mãi trên cloud); không thì chỉ xoá khoá `xoa` và ghi đè khoá `gui`. `boBam`: băm cũ không dùng được
- * nữa (sổ hỏng hay từ điển che đổi) → bảng bị bỏ qua giữ khoá, băm về rỗng để dòng nào cũng gửi lại. Cùng giao dịch: ghi mã lượt cloud đã nhận,
+ * khi bảng có lại, dòng máy thu đã bỏ nằm mãi trên cloud), băm về rỗng để dòng nào cũng gửi lại: câu ghi của một lượt cũ có thể COMMIT
+ * ngay trước câu tráo của lượt trọn này, nên băm cũ không còn chắc tả đúng cloud. Không `tron` thì chỉ xoá khoá `xoa` và ghi đè khoá `gui`. Cùng giao dịch: ghi mã lượt cloud đã nhận,
  * băm từ điển (và ngày đối soát khi `tronNgay`); xoá cờ hỏng, số lần thử lại, dấu chặn; `daDoc` = { epTron, mo } lượt này đã đọc — chỉ xoá đúng
  * chữ ấy, lệnh gõ giữa lượt còn cho lượt kế.
  */
-export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null, boBam = false, daDoc = {} }) {
+export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null, daDoc = {} }) {
   const dat = (k, v) => c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [k, v]);
   await c.query("BEGIN");
   try {
     if (tron) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = ANY($1::text[])", [[...bang.keys()]]);
-    if (boBam) await c.query("UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [[...bang.keys()]]);
+    if (tron) await c.query("UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [[...bang.keys()]]);
     for (const [tbl, { moi, gui = [], xoa = [] }] of bang) {
       if (!tron && xoa.length) {
         for (let i = 0; i < xoa.length; i += LO) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = $1 AND pk = ANY($2::text[])", [tbl, xoa.slice(i, i + LO)]);
@@ -187,9 +187,20 @@ export async function danhDauHong(c, lyDo) {
 export async function ghiHong(c, pha) {
   if (await coBangSo(c)) await danhDauHong(c, `pha ${pha}`);
 }
+/** HT85 AC-4: dấu «đang chạy», ghi lúc lượt mở, gỡ khi bắt đầu gửi hay khi lượt hỏng có bắt lỗi. Còn dấu của lượt trước nghĩa là nó bị giết hay
+ *  hết bộ nhớ trước lúc gửi → ghi cờ hỏng để lượt này chép trọn. */
+export async function danhDauChay(c, runId) {
+  if (!(await coBangSo(c))) return;
+  if ((await c.query("SELECT 1 FROM cloud_sync_ledger_meta WHERE k = 'dang_chay'")).rows.length) await danhDauHong(c, "pha truoc-gui");
+  await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('dang_chay', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [runId]);
+}
+export async function boDauChay(c) {
+  if (await coBangSo(c)) await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k = 'dang_chay'");
+}
 /** HT85: cộng một TRƯỚC khi gửi (không ở lúc bắt lỗi, để lượt bị giết giữa chừng cũng được đếm); lượt xong thì ghiSo xoá. Trả số mới. */
 export async function tangThuLai(c) {
   if (!(await coBangSo(c))) return 0;
+  await boDauChay(c); // từ đây lượt bị giết đã có thu_lai và mã lượt trên cloud nói thay
   const { rows } = await c.query(`INSERT INTO cloud_sync_ledger_meta AS m (k, v) VALUES ('thu_lai', '1')
     ON CONFLICT (k) DO UPDATE SET v = (CASE WHEN m.v ~ '^[0-9]{1,6}$' THEN m.v::int ELSE 0 END + 1)::text RETURNING v`);
   return Number(rows[0].v);
@@ -214,6 +225,11 @@ export function bienSo(env, ten, macDinh) {
   const n = /^\d+(\.\d+)?$/.test(v) ? Number(v) : 0;
   if (!(n > 0)) throw new Error(`biến ${ten}=${JSON.stringify(v)} không hợp lệ — cần một số lớn hơn 0`);
   return n;
+}
+/** Công tắc kiểu lượt: vắng, `tron` hay `tang-dan`. Chữ khác (gõ sai, có nháy, có dấu cách) → ném, không lặng lẽ chép trọn mãi. */
+export function bienKieu(env) {
+  const v = env.CLOUD_SYNC_KIEU;
+  if (v !== undefined && v !== "tron" && v !== "tang-dan") throw new Error(`biến CLOUD_SYNC_KIEU=${JSON.stringify(v)} không hợp lệ — cần tang-dan hay tron`);
 }
 /** Biến giờ trong ngày: vắng → mặc định; chỉ nhận số nguyên 0–23, ngoài ra ném. */
 export function bienGio(env, ten, macDinh) {
@@ -268,6 +284,6 @@ export function chonKieu({ so, tuDien, now = new Date(), env = process.env, co =
 export function quaNhieu({ dong, daChay, tran, doiToiDa, giayNghin }) {
   if (dong > doiToiDa) return `đổi ${dong} dòng, quá ${doiToiDa}`;
   const them = (dong * giayNghin) / 1000;
-  if (dong > 0 && daChay + them > tran) return `không đủ thời gian: đã ${daChay.toFixed(1)} s, ước thêm ${them.toFixed(1)} s, trần ${tran} s`;
+  if (daChay + them > tran) return `không đủ thời gian: đã ${daChay.toFixed(1)} s, ước thêm ${them.toFixed(1)} s, trần ${tran} s`;
   return null;
 }

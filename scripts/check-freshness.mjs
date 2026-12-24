@@ -78,8 +78,9 @@ const RE_BUOC_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+)(?: g
 /** Dòng cloud-sync.sh in TRƯỚC bước sync-cloud, mỗi job đúng một trong hai: thấy nó khi lượt cũ chưa có dòng kết nghĩa là lượt cũ đã chết. */
 const RE_DAU_JOB = /^(?:JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ: chạy lúc )/;
 export const CLOUD_SYNC_MAC_DINH = Object.freeze({ nguong: 2, choPhut: 60, tangDanHong: 2 });
-/** Ba dòng của sync-cloud (HT10, HT85) cho biết lượt chạy kiểu gì và hỏng ở pha nào. Kiểu trong dòng «đổi kiểu» đè kiểu lúc mở lượt. */
-const RE_KIEU = /^ {2}(?:kiểu lượt|đổi kiểu): (tron|tang-dan)\b/;
+/** Các dòng của sync-cloud (HT10, HT85) cho biết lượt chạy kiểu gì và hỏng ở pha nào; dòng sau đè dòng trước. «kiểu đặt» chỉ in khi tăng dần đang
+ *  bật, trước mọi lời gọi cloud: lượt hỏng trước lúc chọn kiểu vẫn tính là lượt tăng dần. */
+const RE_KIEU = /^ {2}(?:kiểu đặt|kiểu lượt|đổi kiểu): (tron|tang-dan)\b/;
 const RE_PHA = /^SYNC FAIL \[([a-z-]+|\?)\] /;
 
 /** Dựng danh sách lượt {batDau, ket, ma, chetSom, matKet} từ chữ nhật ký. `ket` = giờ kết thúc; `ma` null = không có dòng kết.
