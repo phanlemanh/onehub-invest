@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { MOT_LUOT_MS } from "./xet.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -38,34 +39,63 @@ export function lietKe(goc, { now }) {
 }
 const coMoTa = (b) => !b.dangGhi && existsSync(path.join(b.dir, "manifest.json"));
 
-/** Tệp mô tả ghi lỗi: bộ thu bị chặn hay đứt giữa chừng rồi vẫn đóng gói phần đã có. Bảng khuôn cho phép trường này nên bản ấy vẫn «đạt khuôn». */
-function moTaGhiLoi(b) {
-  try { return Boolean(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))?.error); } catch { return false; } // vỡ JSON: bộ kiểm khuôn báo
+const NGAT_MS = 12 * 3600e3; // lượt dài nhất từng thấy là 10,1 giờ; quá mốc này mà chưa đóng gói thì tiến trình đã chết
+const LUOT = "lượt thu mới nhất";
+/** Lượt thu ấy ra sao: `undefined` đang ghi, `null` lành, chuỗi là câu lỗi. Bảng khuôn cho phép trường `error` và bản không có mục nào, nên
+ *  những lượt này vẫn «đạt khuôn». Lượt ném lỗi trước khi có mục nào giữ tên `.partial` (collector/src/core/storage.ts, `giuTam`); nhiều bộ thu
+ *  khác nuốt lỗi, chỉ đếm `failed`, rồi đóng gói 0 mục như bản thường. Thấy mục mà không lấy mục nào và không lỗi là hết việc, không phải hỏng. */
+export function loiLuot(b, now) {
+  const tep = path.join(b.dir, "manifest.json");
+  if (!existsSync(tep)) return now - b.at > NGAT_MS ? `${LUOT} bị ngắt, không có tệp mô tả` : undefined;
+  let m = null;
+  try { m = JSON.parse(readFileSync(tep, "utf8")); } catch { /* vỡ JSON: bộ kiểm khuôn báo */ }
+  if (b.dangGhi) return m?.error || now - b.at > NGAT_MS ? `${LUOT} hỏng, không ra mục nào${m?.error ? " (tệp mô tả ghi lỗi)" : ""}` : undefined;
+  if (m?.error) return `${LUOT} bị đứt giữa chừng (tệp mô tả ghi lỗi)`;
+  if (m?.counts?.items !== 0) return null;
+  const { discovered, failed = m.counts.failed } = m.coverage ?? {};
+  return failed > 0 || !(discovered > 0) ? `${LUOT} hỏng, không ra mục nào (${failed ?? 0} lần lỗi, thấy ${discovered ?? 0} mục)` : null;
 }
-/** Lượt ném lỗi trước khi có mục nào: bộ thu ghi tệp mô tả mang lỗi rồi GIỮ tên `.partial` (collector/src/core/storage.ts, `giuTam`). */
-const hongTron = (b) => b.dangGhi && moTaGhiLoi(b);
 
-/** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, cộng mọi bản trong 24 giờ. `pending`: bản trong 24 giờ chưa có tệp mô tả.
- *  `dut`: thư mục → câu lỗi, khi lượt MỚI NHẤT của một loại ở một thành phố bị đứt hay hỏng trọn. Đã có lượt sau tốt ở chính thành phố ấy thì
- *  không tính; thành phố đứng quá bảy ngày chỉ tính khi nó là bản mới nhất của cả loại (nguồn đã thôi thu nơi ấy). Bộ thu ghi mỗi lô một bản nên
- *  lô lỗi mà lô kế cùng lượt lại tốt thì không thấy ở đây. */
-export function chonBanKiem(ds, { now }) {
+/** Hai lịch thu dùng chung một tên nguồn: quỹ căn (tuần) và danh bạ căn, toà (tháng) của S09. Tệp mô tả không phân biệt được, phải đọc loại của
+ *  mục đầu. Nguồn khác, hay lượt không có mục nào: null. */
+function lichThu(b) {
+  if (b.source !== "s09-danh-ba") return null;
+  try {
+    const { files } = JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"));
+    const t = JSON.parse(gunzipSync(readFileSync(path.join(b.dir, files.find((f) => /^items/.test(f.name)).name))));
+    return (Array.isArray(t) ? t : t.items)[0].kind === "quy-can" ? "quỹ căn" : "danh bạ";
+  } catch { return null; }
+}
+
+/** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, của từng thành phố và từng lịch thu trong loại ấy, cộng mọi bản trong 24 giờ.
+ *  `pending`: bản trong 24 giờ còn đang ghi. `dut`: thư mục → câu lỗi, khi lượt mới nhất của một thành phố hay một lịch thu là lượt hỏng (lượt sau
+ *  tốt ở nơi khác hay lịch khác không xoá được dấu). Thành phố, lịch thu đứng quá `hanMs` thì thôi xét, trừ khi nó là lượt mới nhất của cả loại.
+ *  Lượt hỏng không ra mục nào thì không biết thuộc lịch nào: lượt tốt kế tiếp ở cùng thành phố xoá dấu. */
+export function chonBanKiem(ds, { now, hanMs = 7 * NGAY_MS }) {
   const chon = new Set();
   const dut = new Map();
+  const nho = new Map();
   let pending = 0;
+  const loi = (b) => { if (!nho.has(b)) nho.set(b, loiLuot(b, now)); return nho.get(b); };
   for (const cua of Map.groupBy(ds, (b) => b.source).values()) {
+    const cuoiLoai = cua.findLast((b) => loi(b) !== undefined);
     const tot = cua.findLast(coMoTa);
     if (tot) chon.add(tot.dir);
-    const daXong = (b) => coMoTa(b) || hongTron(b);
-    const cuoiLoai = cua.findLast(daXong);
-    for (const ds1 of Map.groupBy(cua, (b) => b.city).values()) {
-      const cuoi = ds1.findLast(daXong);
-      if (!cuoi || !moTaGhiLoi(cuoi) || (cuoi !== cuoiLoai && now - cuoi.at > 7 * NGAY_MS)) continue;
-      chon.add(cuoi.dir);
-      dut.set(cuoi.dir, cuoi.dangGhi ? "lượt thu mới nhất hỏng, không ra mục nào (tệp mô tả ghi lỗi)" : "lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)");
+    for (const noi of Map.groupBy(cua, (b) => b.city).values()) {
+      const gan = noi.filter((b) => b === cuoiLoai || now - b.at <= hanMs);
+      const lich = Map.groupBy(gan, lichThu);
+      lich.delete(null);
+      for (const dong of [gan, ...lich.values()]) {
+        const lanh = dong.findLast(coMoTa);
+        if (lanh) chon.add(lanh.dir);
+        const cuoi = dong.findLast((b) => loi(b) !== undefined);
+        if (!cuoi || !loi(cuoi)) continue;
+        chon.add(cuoi.dir);
+        dut.set(cuoi.dir, loi(cuoi));
+      }
     }
   }
-  for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else if (!hongTron(b)) pending++; }
+  for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else if (loi(b) === undefined) pending++; }
   return { dirs: [...chon], pending, dut };
 }
 
@@ -86,11 +116,11 @@ export function docKetQua(code, stdout) {
   return { verdict: "khong-ro", reasons: ["bộ kiểm khuôn không chạy trọn"] };
 }
 
-/** `cau`: câu lỗi của lượt mới nhất bị đứt hay hỏng trọn. Bản đạt khuôn vẫn không đạt; thư mục hỏng trọn không có gì để kiểm khuôn nên
+/** `cau`: câu lỗi của lượt mới nhất. Bản đạt khuôn vẫn không đạt; lượt không ra mục nào hay bị ngắt không có gì để kiểm khuôn nên
  *  chỉ nói câu ấy. Loại bản thu đã khai không thu thì vẫn miễn. */
 export const xetLuotDut = (kq, cau) => {
   if (!cau || kq.verdict === "mien") return kq;
-  return { verdict: "hong", reasons: kq.verdict === "hong" && !cau.includes("không ra mục nào") ? [cau, ...kq.reasons] : [cau] };
+  return { verdict: "hong", reasons: kq.verdict === "hong" && cau.includes("đứt giữa chừng") ? [cau, ...kq.reasons] : [cau] };
 };
 
 /** Chạy bộ kiểm khuôn cho từng bản, `song` tiến trình cùng lúc. */

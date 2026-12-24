@@ -85,7 +85,16 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
   - Lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi) thì ô «đúng khuôn» lệch, dù bản ấy đúng khuôn.
   - Lượt thu mới nhất hỏng trọn, không ra mục nào, cũng lệch. Bộ thu giữ thư mục tạm cho lượt ấy nên bản đầu của lệnh bỏ qua nó và vẫn báo đạt; bước
     soát của lượt chấm đầu bắt được. Kho thật ngày 24/12 có 10 thư mục như vậy, không cái nào là lượt mới nhất nên kết luận hôm nay không đổi.
-  - «Lượt mới nhất» xét riêng từng thành phố, để lượt hỏng ở một nơi không bị bản tốt của nơi khác che. Giới hạn còn lại: bộ thu ghi mỗi lô một bản,
-    nên một lô lỗi mà lô kế trong cùng lượt lại tốt thì lệnh không báo. 30 ngày qua có 7 bản lỗi, không bản nào rơi vào ca ấy.
+  - Hai phiên đọc trước vòng chấm cuối bắt thêm năm lối «đạt» sai cùng họ, đã sửa thành một luật: «lượt mới nhất» xét riêng từng thành phố và, với S09,
+    riêng quỹ căn với danh bạ; lượt ra 0 mục mà có lỗi hay không thấy gì ở nguồn là lượt hỏng dù tệp mô tả không ghi lỗi; lượt quá 12 giờ chưa đóng gói
+    là lượt bị ngắt; dấu lỗi sống bằng hạn tươi cộng một ngày. Trên kho thật ngày 24/12 luật này chỉ đổi một ô: «đúng khuôn» của S16 từ đạt sang lệch
+    (lượt 22/12 ra 0 mục, bốn lần lỗi). S16 vốn đã không đạt vì quá hạn tươi.
+  - Giới hạn còn lại của ô «đúng khuôn»:
+    - Bộ thu ghi mỗi lô một bản: một lô lỗi mà lô kế trong cùng lượt lại tốt thì lệnh không báo. 30 ngày qua có 7 bản lỗi, không bản nào rơi vào ca ấy.
+    - S01: lượt thử một trang hằng ngày dùng chung tên với lượt tuần. Lượt tuần hỏng trọn mà lượt thử sau đó tốt thì ô khuôn vẫn đạt; ô «đủ» bắt thay,
+      vì số căn trong 35 ngày chỉ hơn mức ba căn. S09 có lượt không ra mục nào thì không biết thuộc lịch nào, lượt tốt kế tiếp xoá dấu.
+    - Bộ quét S06 bị chặn giữa chừng ghi phần đã có như bản lành, không ghi lỗi: chỉ ô «đủ» thấy, và chậm khoảng nửa ngày. Sửa gốc là việc của làn thu.
+    - Hai chỗ đỏ thừa: lượt lỗi chạy chồng lên một lượt đủ (S10 ngày 14/12) thì đỏ tới lượt sau; loại bản thu đã bỏ mà lượt cuối là lỗi thì đỏ tới khi
+      khai «không thu» trong bảng khuôn.
   - S09 so trong tập dự án của lượt mới nhất: dự án vắng hẳn khỏi lượt ấy không vào mẫu số. Lượt bị chặn thì có ghi lỗi nên ô khuôn bắt; lượt thiếu dự án
     mà không ghi lỗi thì lệnh chưa thấy.

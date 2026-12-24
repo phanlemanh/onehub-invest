@@ -7,7 +7,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E1
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs]
     expected: "exit 0; 'BT21-AC-1 mỗi nguồn đang thu một dòng bốn ô' ok trên sổ dựng từ migration: tập mã trong đầu ra bằng đúng tập mã active đọc thẳng từ sổ, mỗi mã đủ bốn khoá ô, mỗi kết luận thuộc bốn giá trị viết trước, ô khác «đạt» có lý do mang số đo và ngưỡng; chiều đỏ 'BT21-AC-1 chiều đỏ: bớt một nguồn' chạy trên bản sao bỏ một mã khỏi vòng lặp thì ca đỏ nêu đúng mã ấy"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -15,15 +15,15 @@ evals:
     criterion: AC-2
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E2
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/**, scripts/ranh-gioi/**, collector/src/core/storage.ts]
-    expected: "exit 0; 'BT21-AC-2 đúng khuôn' trên kho tạm sinh bằng chính bảng khuôn BT3 (hop-dong.mjs), ma trận viết trước chín ca: bản mới nhất đạt; bản hỏng chỉ ở kho đuôi S06 → lệch; bản hỏng chỉ ở kho số S06 → lệch; bản mới nhất thiếu một trường bắt buộc → lệch nêu tên trường và 1 bản; bản mới nhất đạt nhưng một bản trong 24 giờ hỏng → lệch; bản hỏng 30 giờ trước mà bản mới nhất đạt → không lệch, dòng ô ghi rõ «trong 24 giờ»; hai loại bản thu, loại thứ hai hỏng → lệch; chỉ còn loại đã khai không thu → không đo được; thư mục chưa có tệp mô tả → không phán, đếm riêng; bản mà lệnh kiểm bỏ qua (thoát 0) không tính đạt; kết luận từng bản trùng kiemSnapshot gọi thẳng trong test; sau-so.mjs không đếm thêm cạnh nhập nào từ scripts sang collector"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs, scripts/ranh-gioi/**, collector/src/core/storage.ts]
+    expected: "exit 0; 'BT21-AC-2 đúng khuôn' trên kho tạm sinh bằng chính bảng khuôn BT3 (hop-dong.mjs), ma trận viết trước chín ca: bản mới nhất đạt; bản hỏng chỉ ở kho đuôi S06 → lệch; bản hỏng chỉ ở kho số S06 → lệch; bản mới nhất thiếu một trường bắt buộc → lệch nêu tên trường và 1 bản; bản mới nhất đạt nhưng một bản trong 24 giờ hỏng → lệch; bản hỏng 30 giờ trước mà bản mới nhất đạt → không lệch, dòng ô ghi rõ «trong 24 giờ»; hai loại bản thu, loại thứ hai hỏng → lệch; chỉ còn loại đã khai không thu → không đo được; thư mục chưa có tệp mô tả → không phán, đếm riêng; bản mà lệnh kiểm bỏ qua (thoát 0) không tính đạt; kết luận từng bản trùng kiemSnapshot gọi thẳng trong test; sau-so.mjs không đếm thêm cạnh nhập nào từ scripts sang collector; ma trận mở rộng sau Cổng Phạm vi: lượt mới nhất đứt, hỏng trọn, nuốt lỗi ra 0 mục, trống trơn hay bị giết quá 12 giờ → lệch nêu câu lỗi; hỏng ở một thành phố hay một lịch thu (S09 quỹ căn, danh bạ) mà nơi khác tốt sau đó → vẫn lệch tới hết hạn tươi cộng một ngày; 0 mục vì hết việc, lượt còn đang ghi, lượt hỏng đã có lượt sau tốt → đạt; hai bản cùng lỗi → nêu 2 bản; mép 24 giờ; lượt hỏng dựng tay trùng khuôn lớp ghi thật của bộ thu"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E3
     criterion: AC-3
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E3
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/lib/freshness.mjs, scripts/check-freshness.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs, scripts/check-freshness.mjs, scripts/lib/nhip-song.mjs, scripts/lib/sao-luu-ngoai-may.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/lib/canh-bao/dieu-kien.mjs]
     expected: "exit 0; 'BT21-AC-3 tươi trùng check-freshness' ok: trên cùng DB và cùng --now, với tuổi dữ liệu đặt ở trước hạn một giờ, đúng hạn, quá hạn một giờ, và nguồn chưa có dữ liệu, kết luận của lệnh bằng kết quả gộp của check-freshness --json (một thành phố xấu là nguồn xấu) ở mọi mã active; chiều đỏ: bản sao lấy thành phố tươi nhất thay vì xấu nhất thì đỏ nêu mã S06"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -31,31 +31,31 @@ evals:
     criterion: AC-4
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E4
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, pipeline/import-s09-danh-ba.mjs, pipeline/lib/s09-danh-ba-v16.mjs]
-    expected: "exit 0; 'BT21-AC-4 đủ' ma trận 3 loại thước × {dưới ngưỡng một đơn vị, đúng ngưỡng, trên ngưỡng} = 9 ô, đáp án tính tay ghi trong test; ô dưới ngưỡng nêu số đo, ngưỡng, tên thước; 'BT21-AC-4 mỗi thước khai có câu đếm': tập tên thước trong muc-chuan.json bằng tập tên 470 trả về, và mỗi câu đếm ra đúng số trên dữ liệu cấy riêng cho nguồn ấy; loại recent_best thêm bốn ca: chuỗi 37, 20, 20 → lượt ba vẫn lệch; chỉ một lượt → «không đo được»; bốn lượt trước đều 0 → «không đo được»; chiều đỏ so với một lượt trước thì ca 37, 20, 20 đỏ; chiều đỏ: thước lạ trong tệp mức chuẩn → «không đo được», không «đạt»"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs, pipeline/import-s09-danh-ba.mjs, pipeline/lib/s09-danh-ba-v16.mjs, pipeline/lib/s09-danh-ba-v16-khoa.json]
+    expected: "exit 0; 'BT21-AC-4 đủ' ma trận 3 loại thước × {dưới ngưỡng một đơn vị, đúng ngưỡng, trên ngưỡng} = 9 ô, đáp án tính tay ghi trong test; ô dưới ngưỡng nêu số đo, ngưỡng, tên thước; 'BT21-AC-4 mỗi thước khai có câu đếm': tập tên thước trong muc-chuan.json bằng tập tên 470 trả về, và mỗi câu đếm ra đúng số trên dữ liệu cấy riêng cho nguồn ấy; loại recent_best thêm bốn ca: chuỗi 37, 20, 20 → lượt ba vẫn lệch; chỉ một lượt → «không đo được»; bốn lượt trước đều 0 → «không đo được»; chiều đỏ so với một lượt trước thì ca 37, 20, 20 đỏ; chiều đỏ: thước lạ trong tệp mức chuẩn → «không đo được», không «đạt»; tin của nguồn khác trong bảng chung không tính cho S03; S09 đọc lượt quỹ căn mới nhất dù có lượt danh bạ mới hơn"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
     criterion: AC-5
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E5
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/zalo-watchdog.sh]
-    expected: "exit 0; 'BT21-AC-5 nhịp và trần' ma trận {ngày trong bảy ngày, lượt trong ngày, mục trong ngày} × {bằng mức, quá mức một} = 6 ô, ô quá mức nêu ngày và số; quá mức chỉ ở kho đuôi, chỉ ở kho số của S06 → lệch nêu đúng kho; chiều đỏ: bản sao chỉ đọc kho quét đủ thì ca đuôi đỏ; hai bản cách nhau 59 phút là một lượt, 61 phút là hai; ngày cắt theo giờ VN; bản có 0 mục vẫn tính một lần thu; bản ngoài bảy ngày không tính; kho đuôi 288 bản cách nhau 5 phút → đạt, 289 bản → lệch nêu 289/288; S03 năm ca, dòng nhật ký sinh bằng chính hai lệnh echo rút từ scripts/zalo-watchdog.sh chạy vào tệp tạm (không chạy cả script, không chạm gateway): ok → đạt, một dòng KILL trong bảy ngày → lệch, KILL cũ hơn → đạt, dòng cuối quá 30 phút hoặc thiếu tệp → không đo được, một dòng không nhận dạng được → không đo được; rút không ra đúng hai lệnh echo thì ca đỏ"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs, scripts/zalo-watchdog.sh]
+    expected: "exit 0; 'BT21-AC-5 nhịp và trần' ma trận {ngày trong bảy ngày, lượt trong ngày, mục trong ngày} × {bằng mức, quá mức một} = 6 ô, ô quá mức nêu ngày và số; quá mức chỉ ở kho đuôi, chỉ ở kho số của S06 → lệch nêu đúng kho; chiều đỏ: bản sao chỉ đọc kho quét đủ thì ca đuôi đỏ; hai bản cách nhau 59 phút là một lượt, 61 phút là hai; ngày cắt theo giờ VN; bản có 0 mục vẫn tính một lần thu; bản ngoài bảy ngày không tính; kho đuôi 288 bản cách nhau 5 phút → đạt, 289 bản → lệch nêu 289/288; S03 năm ca, dòng nhật ký sinh bằng chính hai lệnh echo rút từ scripts/zalo-watchdog.sh chạy vào tệp tạm (không chạy cả script, không chạm gateway): ok → đạt, một dòng KILL trong bảy ngày → lệch, KILL cũ hơn → đạt, dòng cuối quá 30 phút hoặc thiếu tệp → không đo được, một dòng không nhận dạng được → không đo được; rút không ra đúng hai lệnh echo thì ca đỏ; thiếu riêng nhật ký cảnh báo hay riêng nhật ký chạy → không đo được; nêu mọi ngày vượt mức; lượt vắt qua nửa đêm là một lượt"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E6
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
-    expected: "exit 0; 'BT21-AC-6 không xanh giả' ok: tệp mức chuẩn thiếu ngưỡng đủ, thiếu nhịp trần, ngưỡng không ghi ai duyệt, thiếu cả khối của một nguồn đang thu — bốn ca đều «chưa khai chuẩn» và thoát 1; mọi ô đạt → thoát 0; DB không nối được → thoát 2; kho bản thu không có → thoát 2; xoá ngưỡng dừng khẩn của S03 → «chưa khai chuẩn»; dòng cuối in «được phán n/tổng · đạt cả bốn chuẩn m/tổng» khớp số đếm tay, ca một nguồn đủ chuẩn mà lệch một ô thì n tăng, m không tăng"
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs]
+    expected: "exit 0; 'BT21-AC-6 không xanh giả' ok: tệp mức chuẩn thiếu ngưỡng đủ, thiếu nhịp trần, ngưỡng không ghi ai duyệt, thiếu cả khối của một nguồn đang thu — bốn ca đều «chưa khai chuẩn» và thoát 1; mọi ô đạt → thoát 0; DB không nối được → thoát 2; kho bản thu không có → thoát 2; xoá ngưỡng dừng khẩn của S03 → «chưa khai chuẩn»; dòng cuối in «được phán n/tổng · đạt cả bốn chuẩn m/tổng» khớp số đếm tay, ca một nguồn đủ chuẩn mà lệch một ô thì n tăng, m không tăng; sổ chưa khai hạn tươi → «chưa khai chuẩn», thoát 1; nguồn có ô không đo được thì không tính vào số được phán"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
     criterion: AC-7
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E7
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs]
     expected: "exit 0; 'BT21-AC-7 nguồn không đang thu' ma trận bốn trạng thái paused, draft, completed, retired: mỗi mã hiện nhãn tiếng Việt viết trước, không ô nào, lệnh thoát 0 khi các nguồn còn lại đạt, kể cả khi nguồn ấy có bản thu hỏng và quá hạn; thêm bản thu hôm nay cho nguồn paused → dòng nêu ngày bản thu, vẫn thoát 0; chiều đỏ: đổi chính nguồn ấy sang active trên cùng dữ liệu → thoát 1"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -63,7 +63,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E8
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/kiem.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs]
     expected: "exit 0; 'BT21-AC-8 không lộ tên nguồn' ok: tên canh đặt ở năm chỗ (tên thư mục, manifest.source, tên tệp trong manifest, reason và note của sổ, lỗi đọc tệp) × hai dạng chữ và JSON × stdout và stderr = 20 ô, 0 lần xuất hiện; đối chứng dương: tên canh có thật trong dữ liệu vào ở đủ năm chỗ; chiều đỏ: bản sao bỏ bước che thì đỏ nêu chỗ lộ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -71,7 +71,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E9
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, db/db-thu.sh, scripts/ci-db-init.mjs, scripts/lib/thuoc-dang-den-db-rieng.mjs, pipeline/lib/db-thu-chot.mjs]
     expected: "exit 0; 'BT21-AC-9 đổi mức đổi kết luận': với từng loại mức của bảng chuẩn (đủ, ngày, lượt, mục, bản, số lần dừng khẩn), chạy lệnh với một tệp mức chuẩn tạm hạ rồi nâng một mức, kết luận lật cả hai chiều, mã không đổi; 'BT21-AC-9 tệp thật bằng bảng duyệt': mọi mức trong muc-chuan.json bằng bảng mong đợi viết trước trong test, đủ bảy mã, mỗi mức có lời duyệt; 'BT21-AC-9 tệp sai': mã lạ, thiếu min, min là chữ, kind lạ — bốn ca đều thoát 1 nêu mã và trường; tệp vỡ JSON hay thiếu → thoát 2; chiều đỏ: bản sao lệnh viết cứng một mức thì ca lật đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -79,6 +79,6 @@ evals:
     criterion: AC-10
     executor: script
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E10
-    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, collector/contract/kiem.mjs, scripts/lib/freshness.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs, scripts/check-freshness.mjs]
+    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, collector/contract/**, scripts/lib/freshness.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs, scripts/check-freshness.mjs, scripts/lib/nhip-song.mjs, scripts/lib/sao-luu-ngoai-may.mjs, scripts/lib/canh-bao/doc-nguon.mjs, scripts/lib/canh-bao/dieu-kien.mjs]
     expected: "exit 0 trên máy thu (buộc Mac mini, dưới s4). DB, sổ nguồn, tệp mức chuẩn và kho bản thu đều là bản thật. In đủ bốn ô cho mọi nguồn active kèm số; số căn S01 từ DB bằng số đếm độc lập từ kho bản thu cùng cửa sổ 35 ngày; ô tươi trùng check-freshness cùng giờ; giao dịch chỉ đọc (mọi câu ghi bị Postgres từ chối, có một câu ghi thử làm đối chứng); số tệp và mtime lớn nhất của kho bản thu không đổi vì lệnh; lệnh chạy dưới sandbox-exec chỉ cho nối localhost và vẫn xong, đối chứng: một kết nối ra ngoài trong cùng sandbox bị chặn; thời gian ≤ 120 giây; giờ dòng cuối và số dòng dừng khẩn của S03 bằng số đọc độc lập bằng grep từ nhật ký thật; soát tên nguồn trên đầu ra: 0 trúng với danh sách tên thật khác rỗng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

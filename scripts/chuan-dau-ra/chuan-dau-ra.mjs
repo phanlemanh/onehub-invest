@@ -112,7 +112,9 @@ async function chay(ts) {
   const env = { ...process.env, ZK_SNAPSHOT_ROOT: path.join(REPO, "collector/snapshots"),
     PGOPTIONS: `${process.env.PGOPTIONS ?? ""} -c default_transaction_read_only=on`.trim() };
   const viec = dangThu.map((n) => {
-    const chon = kho.map((k) => chonBanKiem(k.ban.filter((b) => b.code === n.code), ts));
+    // dấu lỗi phải sống lâu hơn hạn tươi, không thì có lúc cả ô khuôn lẫn ô tươi cùng xanh
+    const han = Math.max(0, ...db.tuoi.filter((r) => r.code === n.code).map((r) => r.sloHours ?? 0));
+    const chon = kho.map((k) => chonBanKiem(k.ban.filter((b) => b.code === n.code), { now: ts.now, hanMs: han ? han * 3600e3 + NGAY_MS : undefined }));
     return { code: n.code, dirs: chon.flatMap((c) => c.dirs), dut: chon.flatMap((c) => [...c.dut]), pending: chon.reduce((a, c) => a + c.pending, 0) };
   });
   const dirs = viec.flatMap((v) => v.dirs);

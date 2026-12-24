@@ -23,19 +23,15 @@ writeFileSync(HOP, `(version 1)(allow default)(deny network*)(allow network* (re
 const env = { ...process.env, DATABASE_URL: DB };
 const trongHop = (args) => spawnSync("sandbox-exec", ["-f", HOP, process.execPath, ...args], { encoding: "utf8", env, maxBuffer: 1 << 27, timeout: 300e3 });
 
-/** Số tệp và mtime lớn nhất của những bản đã có trước lượt đo 10 phút (bộ thu vẫn ghi bản mới trong lúc đo). */
+/** Bản đã đóng gói trước lượt đo 10 phút. Chốt danh sách một lần: bộ thu vẫn ghi và đổi tên thư mục tạm trong lúc đo. */
+const BAN = KHO.flatMap((k) => readdirSync(k).filter((tp) => !tp.startsWith(".") && statSync(path.join(k, tp)).isDirectory())
+  .flatMap((tp) => readdirSync(path.join(k, tp)).filter((x) => !x.endsWith(".partial")).map((x) => path.join(k, tp, x))))
+  .filter((d) => { const s = statSync(d); return s.isDirectory() && s.mtimeMs <= now - 600e3; });
+/** Số tệp và mtime lớn nhất của các bản ấy. */
 function dauKho() {
   let n = 0, max = 0;
-  for (const k of KHO) for (const tp of readdirSync(k)) {
-    const d = path.join(k, tp);
-    if (tp.startsWith(".") || !statSync(d).isDirectory()) continue;
-    for (const x of readdirSync(d)) {
-      const s = statSync(path.join(d, x));
-      if (!s.isDirectory() || s.mtimeMs > now - 600e3) continue;
-      for (const f of readdirSync(path.join(d, x))) { n++; max = Math.max(max, statSync(path.join(d, x, f)).mtimeMs); }
-    }
-  }
-  return `${n} tệp, mtime lớn nhất ${new Date(max).toISOString()}`;
+  for (const d of BAN) for (const f of readdirSync(d)) { n++; max = Math.max(max, statSync(path.join(d, f)).mtimeMs); }
+  return `${BAN.length} bản, ${n} tệp, mtime lớn nhất ${new Date(max).toISOString()}`;
 }
 
 const pg = createRequire(path.join(REPO, "app/package.json"))("pg");
@@ -52,7 +48,7 @@ try {
   const j = JSON.parse(r.stdout);
   xet("mã thoát và dòng cuối", [0, 1].includes(r.status) && r.status === chu.status, `mã ${r.status}, ${chu.stdout.trimEnd().split("\n").at(-1)}`);
   xet("thời gian", giay <= 120, `${giay.toFixed(1)} giây, mức 120`);
-  xet("kho bản thu không đổi", dauKho() === truoc, truoc);
+  xet("kho bản thu không đổi", dauKho() === truoc && BAN.length > 0, truoc);
 
   const active = (await c.query("SELECT code FROM source_registry WHERE status='active' ORDER BY 1")).rows.map((x) => x.code);
   const co = j.sources.filter((s) => s.cells && Object.keys(s.cells).length === 4).map((s) => s.code);
@@ -88,7 +84,7 @@ try {
   const s03 = j.sources.find((s) => s.code === "S03").cells.pacing;
   const chu03 = s03.note || s03.reasons.join("; ");
   // có dừng khẩn thì lệnh báo lệch và chỉ in số lần
-  xet("bộ canh S03 bằng số đọc bằng awk", chu03.includes(`${dung}/0 lần dừng khẩn`) && (dung ? s03.verdict === "lech" : chu03.includes(`còn chạy ${phut} phút trước`)), `${dung} lần, ${phut} phút; lệnh in «${chu03}»`);
+  xet("bộ canh S03 bằng số đọc bằng awk", new RegExp(`(?:^|[^\\d.])${dung}/0 lần dừng khẩn`).test(chu03) && (dung ? s03.verdict === "lech" : chu03.includes(`còn chạy ${phut} phút trước`)), `${dung} lần, ${phut} phút; lệnh in «${chu03}»`);
 
   // Giao dịch của lệnh chỉ đọc: thay câu 470 bằng một câu ghi rỗng (WHERE false) thì chính Postgres phải từ chối (25006)
   const ban = path.join(tam, "ban");

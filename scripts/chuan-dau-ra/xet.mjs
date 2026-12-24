@@ -208,7 +208,7 @@ export function xetTuoi(hang) {
   const cu = [...hang].sort((a, b) => (b.ageHours ?? 0) - (a.ageHours ?? 0))[0];
   return {
     verdict: xau.length ? gopKetLuan(xau.map((r) => LOAI[r.status] ?? KET_LUAN.KHONG_DO)) : KET_LUAN.DAT,
-    reasons: xau.map((r) => describe(r) + (r.status === "none" ? ` (SLO ${so(r.sloHours)} giờ)` : "")),
+    reasons: xau.map((r) => r.status === "no-slo" ? "số đo: không có tuổi để so; mức: sổ nguồn chưa khai hạn tươi" : describe(r) + (r.status === "none" ? ` (SLO ${so(r.sloHours)} giờ)` : "")),
     note: xau.length ? "" : `${so(cu.ageHours)}/${so(cu.sloHours)} giờ`,
   };
 }

@@ -55,9 +55,9 @@ const SO = [
 
 const giaTri = (kieu) => ({ string: "x", number: 1, boolean: true, array: [], object: {}, iso: iso(NOW - H), any: 1, null: null })[(kieu ?? "string").split("|")[0]];
 /** Một bản ghi đúng khuôn của nguồn, dựng từ bảng khuôn. */
-function banGhi(khoa, ten, version, i) {
+function banGhi(khoa, ten, version, i, loai) {
   const khai = HOP_DONG.nguon[khoa];
-  const kind = Array.isArray(khai.kinds) ? khai.kinds[0] : `a${khai.kinds.chua[0]}b`;
+  const kind = loai ?? (Array.isArray(khai.kinds) ? khai.kinds[0] : `a${khai.kinds.chua[0]}b`);
   const meta = {}, payload = {};
   for (const [t, ds] of Object.entries(khai.metaEnum?.[kind] ?? {})) meta[t] = ds[0];
   const k = khuonCua(khoa, { kind, version, meta });
@@ -70,7 +70,7 @@ function banGhi(khoa, ten, version, i) {
 const KHO_DIR = { chinh: "collector/snapshots", duoi: "state/thu-duoi-s06/snapshots", so: "so/seller-v5" };
 /** Ghi một bản thu. `sua(m, items)` cấy lỗi trước khi đóng gói; `moTa: false` là lượt chưa có tệp mô tả; `tam` giữ tên thư mục tạm như bộ thu
  *  đang ghi, `hongTron` là lượt ném lỗi trước khi có mục nào (storage.ts `finalize(…, { giuTam: true })`). */
-function ghiBan(goc, code, at, { kho = "chinh", n = 1, ten = TEN[code], sua, moTa = true, city, version, start = at, khoa = KHOA[code], hongTron = false, tam = hongTron } = {}) {
+function ghiBan(goc, code, at, { kho = "chinh", n = 1, ten = TEN[code], sua, moTa = true, city, version, start = at, khoa = KHOA[code], hongTron = false, tam = hongTron, loai, phu = {}, loi = "MAT-PHIEN" } = {}) {
   const khai = HOP_DONG.nguon[khoa];
   version ??= kho === "so" ? 5 : khai.schemaVersions.filter((v) => v < 5 || !khai.cityTheoVersion).at(-1);
   city ??= khai.cityTheoVersion?.[String(version)] ?? [khai.city].flat()[0];
@@ -80,12 +80,13 @@ function ghiBan(goc, code, at, { kho = "chinh", n = 1, ten = TEN[code], sua, moT
   if (!moTa) return dir;
   if (hongTron) {
     const coverage = { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] };
-    writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ schemaVersion: version, snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), counts: { items: 0, failed: 0 }, coverage, files: [], error: "MAT-PHIEN" }));
+    writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ schemaVersion: version, snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), counts: { items: 0, failed: 0 }, coverage, files: [], ...(loi ? { error: loi } : {}) }));
     return dir;
   }
-  const items = Array.from({ length: n }, (_, i) => banGhi(khoa, ten, version, i));
-  const m = { snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), schemaVersion: version, counts: { items: n }, coverage: {} };
+  const items = Array.from({ length: n }, (_, i) => banGhi(khoa, ten, version, i, loai));
+  const m = { snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), schemaVersion: version, counts: { items: n, failed: phu.failed ?? 0 }, coverage: phu };
   sua?.(m, items);
+  if (!n) { writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ files: [], ...m })); return dir; }
   const zip = gzipSync(JSON.stringify(items));
   writeFileSync(path.join(dir, "items-0001.json.gz"), zip);
   m.files ??= [];
@@ -115,10 +116,10 @@ const chen = async (s, bang, hang) => {
 const banDb = (s, id, code, at, city = "vn", source = TEN[code]) => chen(s, "airbnb_snapshots", { snapshot_id: id, city, source, collected_at: iso(at), manifest: {} });
 const nap = {
   s01: (s, id, ds) => chen(s, "stg_abnb_discovery", ds.map((x) => ({ listing_id: String(x), snapshot_id: id }))),
-  s03: (s, n, at) => db.query(`INSERT INTO "${s}".sale_offers (offer_id, kind, first_seen, last_seen, source) SELECT 'o'||g||$2, CASE WHEN g%2=0 THEN 'sale' ELSE 'rent_lt' END, $2::timestamptz, $2::timestamptz, 'S03' FROM generate_series(1,$1::int) g`, [n, iso(at)]),
+  s03: (s, n, at, ma = "S03") => db.query(`INSERT INTO "${s}".sale_offers (offer_id, kind, first_seen, last_seen, source) SELECT 'o'||g||$3::text||$2::text, CASE WHEN g%2=0 THEN 'sale' ELSE 'rent_lt' END, $2::timestamptz, $2::timestamptz, $3::text FROM generate_series(1,$1::int) g`, [n, iso(at), ma]),
   s06: (s, id, n, { type = "s", tu = 0 } = {}) => db.query(`INSERT INTO "${s}".stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, payload, snapshot_id) SELECT g, 0, 'x', 0, $3, '{}', $1 FROM generate_series($4::int+1,$4::int+$2::int) g`, [id, n, type, tu]),
   s08: (s, id, n) => db.query(`INSERT INTO "${s}".stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload) SELECT 'u'||g, $1, 'p', 'notSold', 'x', '{}' FROM generate_series(1,$2::int) g`, [id, n]),
-  s09: (s, id, trang) => chen(s, "stg_s09_danh_ba", trang.map(([duAnId, tongNguon, can], i) => ({ snapshot_id: id, dong: i + 1, kind: "quy-can", source_id: `${duAnId}-${i}`,
+  s09: (s, id, trang, kind = "quy-can") => chen(s, "stg_s09_danh_ba", trang.map(([duAnId, tongNguon, can], i) => ({ snapshot_id: id, dong: i + 1, kind, source_id: `${duAnId}-${i}`,
     // như bộ nạp ghi (AC-4 đối chiếu với chính nó): trang lỗi có payload rỗng và tongNguon 0; phản hồi thiếu tổng cũng ra tongNguon 0
     payload: can === null ? {} : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
   s10: (s, id, ds) => chen(s, "stg_s10_stock", ds.map((p, i) => ({ stock_id: `k${i}`, source_id: `${id}-${i}`, project_id: String(p), block_type: 177, snapshot_id: id, raw_row: "x" }))),
@@ -246,12 +247,17 @@ test("BT21-AC-1 chiều đỏ: bớt một nguồn", async () => {
 
 const boTruong = (m, i) => { delete i[0].sourceId; };
 const xoaBan = (g, code) => { for (const b of lietKe(path.join(g, KHO_DIR.chinh), { now: NOW })) if (b.source === TEN[code]) rmSync(b.dir, { recursive: true }); };
+const xoaMoi = (g, code) => rmSync(lietKe(path.join(g, KHO_DIR.chinh), { now: NOW }).findLast((b) => b.source === TEN[code]).dir, { recursive: true });
 const CA_KHUON = [
   ["bản mới nhất đạt", () => {}, "S10", "dat"],
   ["bản hỏng chỉ ở kho đuôi S06", (g) => ghiBan(g, "S06", truoc(0.5), { kho: "duoi", sua: boTruong }), "S06", "lech", /'sourceId'.*— 1 bản/],
   ["bản hỏng chỉ ở kho số S06", (g) => ghiBan(g, "S06", truoc(0.5), { kho: "so", sua: boTruong }), "S06", "lech", /'sourceId'.*— 1 bản/],
   ["bản mới nhất thiếu một trường bắt buộc", (g) => ghiBan(g, "S10", truoc(1), { sua: boTruong }), "S10", "lech", /^thiếu trường bắt buộc 'sourceId' — 1 bản$/],
   ["bản mới nhất đạt, một bản trong 24 giờ hỏng", (g) => ghiBan(g, "S10", truoc(20), { sua: boTruong }), "S10", "lech", /'sourceId'/],
+  ["hai bản cùng một lỗi", (g) => { ghiBan(g, "S10", truoc(1), { sua: boTruong }); ghiBan(g, "S10", truoc(5), { sua: boTruong }); }, "S10", "lech", [/^2 trên 3 bản lệch khuôn/, /'sourceId' — 2 bản$/]],
+  ["bản hỏng ngay trong mép 24 giờ", (g) => ghiBan(g, "S10", truoc(23.98), { sua: boTruong }), "S10", "lech", /'sourceId'/],
+  ["bản hỏng ngay ngoài mép 24 giờ", (g) => ghiBan(g, "S10", truoc(24.02), { sua: boTruong }), "S10", "dat"],
+  ["kho số S06 chỉ có một bản hỏng đã quá 24 giờ", (g) => { rmSync(path.join(g, KHO_DIR.so), { recursive: true }); ghiBan(g, "S06", truoc(30), { kho: "so", sua: boTruong }); }, "S06", "lech", /'sourceId'.*— 1 bản$/],
   ["bản hỏng 30 giờ trước, bản mới nhất đạt", (g) => ghiBan(g, "S10", truoc(30), { sua: boTruong }), "S10", "dat"],
   ["hai loại bản thu, loại thứ hai hỏng", (g) => ghiBan(g, "S01", truoc(200), { ten: "canhmot-chitiet", sua: boTruong }), "S01", "lech", /'sourceId'/],
   ["chỉ còn loại đã khai không thu", (g) => {
@@ -266,12 +272,30 @@ const CA_KHUON = [
   ["một thành phố hỏng trọn, thành phố kia tốt sau đó", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", hongTron: true }); }, "S06", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
   ["một thành phố đứt giữa chừng, thành phố kia tốt sau đó", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", sua: (m) => { m.error = "x"; } }); }, "S06", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
   ["thành phố hỏng đã có lượt sau tốt ở chính nơi ấy", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", hongTron: true }); ghiBan(g, "S06", truoc(6), { city: "hcmc" }); }, "S06", "dat"],
-  ["thành phố hỏng rồi thôi thu quá bảy ngày", (g) => { ghiBan(g, "S06", truoc(169), { city: "hcmc", hongTron: true }); }, "S06", "dat"],
+  // hạn tươi của S06 trong sổ thử là 36 giờ, của S01 là 192 giờ; dấu lỗi sống thêm đúng một ngày
+  ["S06: thành phố hỏng còn trong hạn", (g) => { ghiBan(g, "S06", truoc(59), { city: "hcmc", hongTron: true }); }, "S06", "lech", /^lượt thu mới nhất hỏng/],
+  ["S06: thành phố hỏng rồi thôi thu quá hạn", (g) => { ghiBan(g, "S06", truoc(61), { city: "hcmc", hongTron: true }); }, "S06", "dat"],
+  ["S01: thành phố hỏng còn trong hạn", (g) => { ghiBan(g, "S01", truoc(215), { city: "hcmc", hongTron: true }); }, "S01", "lech", /^lượt thu mới nhất hỏng/],
+  ["S01: thành phố hỏng rồi thôi thu quá hạn", (g) => { ghiBan(g, "S01", truoc(217), { city: "hcmc", hongTron: true }); }, "S01", "dat"],
+  ["một thành phố hỏng khuôn, thành phố kia tốt sau đó", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", sua: boTruong }); }, "S06", "lech", /'sourceId'.*— 1 bản$/],
+  ["S09: quỹ căn hỏng khuôn, danh bạ tốt sau đó", (g) => ghiBan(g, "S09", truoc(30), { loai: "quy-can", sua: boTruong }), "S09", "lech", /'sourceId'.*— 1 bản$/],
+  ["S09: danh bạ đứt giữa chừng, quỹ căn tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30), { sua: (m) => { m.error = "x"; } }); xoaMoi(g, "S09"); ghiBan(g, "S09", truoc(2), { loai: "quy-can" }); }, "S09", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
+  ["S09: quỹ căn hỏng khuôn đã có lượt quỹ căn tốt sau đó", (g) => { ghiBan(g, "S09", truoc(30), { loai: "quy-can", sua: boTruong }); ghiBan(g, "S09", truoc(3), { loai: "quy-can" }); }, "S09", "dat"],
+  ["S09: lượt không ra mục nào đã có lượt sau tốt", (g) => ghiBan(g, "S09", truoc(30), { hongTron: true }), "S09", "dat"],
+  ["bộ thu nuốt lỗi, đóng gói 0 mục", (g) => ghiBan(g, "S10", truoc(1), { n: 0, phu: { discovered: 0, failed: 116 } }), "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào \(116 lần lỗi, thấy 0 mục\) — 1 bản$/],
+  ["có thấy mục nhưng lấy lỗi hết", (g) => ghiBan(g, "S10", truoc(1), { n: 0, phu: { discovered: 12, failed: 3 } }), "S10", "lech", /\(3 lần lỗi, thấy 12 mục\) — 1 bản$/],
+  ["trang nguồn trống, 0 mục và không lỗi", (g) => ghiBan(g, "S01", truoc(1), { n: 0, phu: { discovered: 0, failed: 0 } }), "S01", "lech", /\(0 lần lỗi, thấy 0 mục\) — 1 bản$/],
+  ["0 mục vì đã hết việc", (g) => ghiBan(g, "S01", truoc(1), { n: 0, phu: { discovered: 18, failed: 0 } }), "S01", "dat"],
+  ["lượt bị giết giữa chừng", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(13), { moTa: false, tam: true }); }, "S10", "lech", /^lượt thu mới nhất bị ngắt, không có tệp mô tả — 1 bản$/],
+  ["lượt bị giết từ 30 giờ trước", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(30), { moTa: false, tam: true }); }, "S10", "lech", /^lượt thu mới nhất bị ngắt/],
+  ["lượt dài còn đang ghi", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(11), { moTa: false, tam: true }); }, "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
+  ["lượt bị giết đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(13), { moTa: false, tam: true }), "S10", "dat", null, /^1\/1 bản \((?!.*chưa có tệp mô tả)/],
+  ["lượt hỏng trọn mà lỗi không có chữ", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(13), { hongTron: true, loi: null }); }, "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào — 1 bản$/],
   ["lượt hỏng trọn đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(5), { hongTron: true }), "S10", "dat", null, /^1\/1 bản \((?!.*chưa có tệp mô tả)/],
   ["thư mục tạm đang ghi", (g) => ghiBan(g, "S10", truoc(0.2), { moTa: false, tam: true }), "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
   ["thư mục chưa có tệp mô tả", (g) => { ghiBan(g, "S10", truoc(0.2), { moTa: false }); }, "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
 ];
-test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, chín ca lượt hỏng theo loại, theo thành phố và thư mục tạm; kết luận trùng bộ kiểm BT3", async () => {
+test("BT21-AC-2 đúng khuôn: bản hỏng khuôn, lượt đứt, hỏng trọn, nuốt lỗi, bị giết; theo loại, thành phố, lịch thu và hạn; kết luận trùng bộ kiểm BT3", async () => {
   const bang = new Map([...BANG_TEN, ["canhmot-chitiet", "S01"]]);
   for (const [ten, sua, code, mong, lyDo, note] of CA_KHUON) {
     const w = await theGioi({ so: SO.map((r) => (r.code === "S01" ? { ...r, ids: [TEN.S01, "canhmot-chitiet"] } : r)) });
@@ -280,7 +304,7 @@ test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, chín ca lượt
     kl(r, code, "shape", mong, ten);
     const o = r.o(code, "shape");
     assert.match(o.note || o.reasons[0], /trong 24 giờ/, `${ten}: ô phải nói rõ cửa sổ`);
-    if (lyDo) assert.ok(o.reasons.some((x) => lyDo.test(x)), `${ten}: ${JSON.stringify(o.reasons)}`);
+    for (const re of lyDo ? [lyDo].flat() : []) assert.ok(o.reasons.some((x) => re.test(x)), `${ten}: ${JSON.stringify(o.reasons)}`);
     if (note) assert.match(o.note, note, ten);
     for (const c of Object.keys(TEN)) if (c !== code && r.nguon(c) && !(ten.startsWith("chỉ còn") && ["S08", "S10"].includes(c))) kl(r, c, "shape", "dat", `${ten}, nguồn khác`);
     const dirs = Object.values(KHO_DIR).flatMap((d) => lietKe(path.join(w.goc, d), { now: NOW }).filter((b) => !b.dangGhi).map((b) => b.dir)).filter((d) => !ten.startsWith("thư mục") || !d.includes("T0248"));
@@ -289,20 +313,26 @@ test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, chín ca lượt
   }
 });
 /** Lượt hỏng trọn do chính lớp ghi của bộ thu tạo ra, chạy ở tiến trình riêng: ranh giới không cho scripts nhập mã collector. */
-function banHongThat(goc) {
+function banThat(goc, coverage, them = "") {
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const { SnapshotWriter } = await import(process.argv[1]);
     const w = new SnapshotWriter(process.argv[2], "vn", process.argv[3]);
-    await w.finalize({ discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] }, "MAT-PHIEN", { giuTam: true });`,
+    await w.finalize(${JSON.stringify(coverage)}${them});`,
   pathToFileURL(path.join(REPO, "collector/src/core/storage.ts")).href, goc, TEN.S10], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
 }
 test("BT21-AC-2 bỏ qua không tính là đạt", async () => {
   // khuôn của lượt hỏng trọn dựng tay phải bằng khuôn lớp ghi thật
   const [that_, tay] = ["that", "tay"].map((x) => mkdtempSync(path.join(TAM, x)));
-  banHongThat(that_); ghiBan(tay, "S10", NOW, { hongTron: true });
+  banThat(that_, { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] }, ', "MAT-PHIEN", { giuTam: true }'); ghiBan(tay, "S10", NOW, { hongTron: true });
   const dang = (d) => lietKe(d, { now: Date.now() + H }).map((b) => [path.basename(b.dir).replace(/\d{4}-\d\d-\d\dT\d+/, "GIO"), b.source, b.city, Object.entries(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))).filter(([k]) => !["snapshotId", "startedAt", "finishedAt", "schemaVersion"].includes(k)).sort()]);
   assert.equal(dang(that_).length, 1); assert.deepEqual(dang(path.join(tay, KHO_DIR.chinh)), dang(that_));
-  assert.equal(chonBanKiem(lietKe(that_, { now: Date.now() + H }), { now: Date.now() + H }).dut.size, 1);
+  const cauLoi = (d) => [...chonBanKiem(lietKe(d, { now: Date.now() + H }), { now: Date.now() + H }).dut.values()];
+  assert.deepEqual(cauLoi(that_), ["lượt thu mới nhất hỏng, không ra mục nào (tệp mô tả ghi lỗi)"]);
+  for (const [discovered, failed, mong] of [[0, 116, ["lượt thu mới nhất hỏng, không ra mục nào (116 lần lỗi, thấy 0 mục)"]], [18, 0, []]]) {
+    const d = mkdtempSync(path.join(TAM, "nuot"));
+    banThat(d, { discovered, captured: 0, failed, methods: {}, notes: [] });
+    assert.deepEqual(cauLoi(d), mong, "lượt 0 mục do chính lớp ghi đóng gói");
+  }
 
   const kq = (l) => docKetQua(0, `BỎ QUA kiểm có tên: ${l}\nKẾT QUẢ: BỎ QUA (${l}) · cảnh báo 1\n`).verdict;
   assert.equal(kq("nguồn ngoài sổ nguồn"), "khong-ro");
@@ -410,11 +440,14 @@ test("BT21-AC-4 mỗi thước khai có câu đếm", async () => {
   await banDb(w.s, "a4", "S01", truoc(1), "hanoi"); await chen(w.s, "stg_abnb_listings", [{ listing_id: "4", snapshot_id: "a4", payload: {} }, { listing_id: "6", snapshot_id: "a4", payload: {} }]);
   await chen(w.s, "airdna_markets", [{ airdna_id: "m3", captured_at: iso(truoc(191)) }, { airdna_id: "m4", captured_at: iso(truoc(193)) }]);
   await nap.s03(w.s, 7, truoc(167)); await nap.s03(w.s, 100, truoc(169));
+  await nap.s03(w.s, 70, truoc(5), "S06"); // bảng tin rao chung nhiều nguồn
   await banDb(w.s, "f3", "S06", truoc(35), "vn-hanoi"); await nap.s06(w.s, "f3", 1, { tu: 20 });
   await banDb(w.s, "f4", "S06", truoc(37), "da-nang"); await nap.s06(w.s, "f4", 9, { tu: 30 });
   await nap.s06(w.s, "f1", 5, { type: "u", tu: 50 });
   await banDb(w.s, "h0", "S08", truoc(24 * 21)); // lượt nạp 0 dòng phải ra 0
   await banDb(w.s, "k0", "S10", truoc(2.5)); await nap.s10(w.s, "k0", [4, 5]); // hai bản một ngày là một lượt
+  await banDb(w.s, "i0", "S09", truoc(50)); await nap.s09(w.s, "i0", [["d1", 5, 1]]); // lượt quỹ căn cũ hơn
+  await banDb(w.s, "i2", "S09", truoc(1)); await nap.s09(w.s, "i2", [["d1", 7, 2]], "toa"); // lượt danh bạ mới hơn, không có quỹ căn
   const rows = await q();
   assert.deepEqual([...new Set(rows.map((r) => `${r.code}.${r.measure}`))].sort(), khai);
   const v = (m) => rows.filter((r) => r.measure === m).map((r) => r.value);
@@ -465,7 +498,7 @@ function khoNhip(ds, now = NOW) {
   mkdirSync(path.join(goc, "vn"), { recursive: true });
   ds.forEach(([at, items = 1, start = at], i) => {
     const d = path.join(goc, "vn", `vn__n${i}__${iso(at).replace(/[:.]/g, "").slice(0, -1)}`);
-    mkdirSync(d); writeFileSync(path.join(d, "manifest.json"), JSON.stringify({ startedAt: iso(start), counts: { items } }));
+    mkdirSync(d); writeFileSync(path.join(d, "manifest.json"), JSON.stringify({ startedAt: typeof start === "string" ? start : iso(start), counts: { items } }));
   });
   return docNhip(lietKe(goc, { now }), { now });
 }
@@ -487,6 +520,10 @@ test("BT21-AC-5 nhịp và trần: ngày, lượt, mục × bằng mức, quá m
   assert.equal(khoNhip([[vn(17, "23:59")]]).days.reduce((a, d) => a + d.snapshots, 0), 0, "ngoài bảy ngày lịch");
   assert.equal(khoNhip([[vn(18, "00:01")]]).days[0].snapshots, 1, "ngày đầu của cửa sổ");
   assert.equal(khoNhip([[vn(20, "00:20"), 1, vn(19, "23:40")]]).days.find((d) => d.day === "2026-12-19").snapshots, 1, "giờ bắt đầu trong tệp mô tả thắng giờ ở tên thư mục");
+  for (const [start, chu] of [["hỏng", "không đọc được"], [NOW + H, "ở tương lai"]])
+    assert.equal(khoNhip([[vn(20, "08:00"), 1, start]]).days.find((d) => d.day === "2026-12-20").snapshots, 1, `giờ bắt đầu ${chu}: dùng giờ ở tên thư mục`);
+  assert.deepEqual(khoNhip([[vn(20, "23:50")], [vn(21, "00:10")]]).days.filter((d) => d.snapshots).map((d) => d.runs), [1, 0], "lượt vắt qua nửa đêm tính cho ngày bắt đầu");
+  assert.match(nhip({ max_items_per_day: 2 }, khoNhip([[vn(20, "08:00"), 3], [vn(21, "08:00"), 4]])).reasons[0], /3\/2 mục ngày 20\/12, 4\/2 mục ngày 21\/12/, "nêu mọi ngày vượt");
   const mot = khoNhip([[vn(20, "08:00")]]);
   const duoi = (n) => xet.xetNhip("S06", { pacing: ["scan", "tail", "seller"].map((channel) => ({ channel, approved: "x", max_snapshots_per_day: 288 })) },
     { scan: mot, seller: mot, tail: khoNhip(Array.from({ length: n }, (_, i) => [vn(20, "00:00") + i * (n > 288 ? 298e3 : 300e3)])) });
@@ -511,15 +548,16 @@ function lenhEcho() {
   const chu = readFileSync(path.join(HERE, "zalo-watchdog.sh"), "utf8");
   const kill = chu.match(/^ *echo "\$\(date -Iseconds\) KILL: \$reason" >> "\$ALERT_LOG"$/gm) ?? [];
   const ok = chu.match(/^echo "\$\(date -Iseconds\) ok — [^\n]*\\\n *>> "\$ROOT\/pipeline\/logs\/zalo-watchdog\.log"$/gm) ?? [];
-  assert.deepEqual([kill.length, ok.length], [1, 1], "phải rút được đúng hai lệnh echo của bộ canh");
-  return { kill: kill[0].trim(), ok: ok[0] };
+  const cho = chu.match(/^ALERT_LOG=.*$/gm) ?? [];
+  assert.deepEqual([kill.length, ok.length, cho.length], [1, 1, 1], "phải rút được đúng hai lệnh echo và chỗ ghi cảnh báo của bộ canh");
+  return { kill: `${cho[0]}\n${kill[0].trim()}`, ok: ok[0] };
 }
 function nhatKy(ds) {
   const root = mkdtempSync(path.join(TAM, "canh-")); const logs = path.join(root, "pipeline/logs"); mkdirSync(logs, { recursive: true });
   const L = lenhEcho(); const p = { log: path.join(logs, "zalo-watchdog.log"), alerts: path.join(logs, "zalo-watchdog-alerts.log") };
   writeFileSync(p.log, ""); writeFileSync(p.alerts, "");
   for (const [loai, at] of ds) {
-    const r = spawnSync("bash", ["-euc", `date() { echo "$GIO"; }; reason="config hỏng"; KEV_NOTE=k; DB_NOTE=d\n${L[loai]}`], { encoding: "utf8", env: { PATH: process.env.PATH, ROOT: root, ALERT_LOG: p.alerts, GIO: giongVn(at) } });
+    const r = spawnSync("bash", ["-euc", `date() { echo "$GIO"; }; reason="config hỏng"; KEV_NOTE=k; DB_NOTE=d\n${L[loai]}`], { encoding: "utf8", env: { PATH: process.env.PATH, ROOT: root, GIO: giongVn(at) } });
     assert.equal(r.status, 0, r.stderr);
   }
   return p;
@@ -534,7 +572,7 @@ test("BT21-AC-5 bộ canh S03", () => {
   assert.equal(o(nhatKy([["ok", truoc(0.51)]])).verdict, "khong-do-duoc", "im quá 30 phút");
   assert.equal(o(nhatKy([["ok", truoc(0.5)]])).verdict, "dat", "đúng 30 phút");
   assert.equal(o(nhatKy([])).verdict, "khong-do-duoc", "nhật ký rỗng");
-  assert.equal(o({ log: "/khong/co", alerts: "/khong/co" }).verdict, "khong-do-duoc");
+  for (const thieu of ["log", "alerts"]) assert.equal(o({ ...nhatKy([ok]), [thieu]: "/khong/co" }).verdict, "khong-do-duoc", `chỉ thiếu ${thieu}`);
   const la = nhatKy([ok]); writeFileSync(la.alerts, `${giongVn(truoc(1))} CHU LA\n`);
   assert.equal(o(la).verdict, "khong-do-duoc", "dòng không nhận dạng được");
   writeFileSync(la.alerts, `${giongVn(truoc(1))} CHU LA\n${giongVn(truoc(1))} KILL TAY: x\n`);
@@ -565,6 +603,15 @@ test("BT21-AC-6 không xanh giả", async () => {
     for (const k of o) kl(r, c, k, "chua-khai", ten);
     assert.equal(r.ma, 1, ten); assert.deepEqual(r.j.summary, { judged: 6, passed: 6, total: 7 }, ten);
   }
+  const khongDo = structuredClone(w.muc); khongDo.S08.completeness[0].measure = "thuoc_la";
+  const kd = chay(w, { muc: khongDo });
+  kl(kd, "S08", "completeness", "khong-do-duoc"); assert.deepEqual(kd.j.summary, { judged: 6, passed: 6, total: 7 }, "ô không đo được thì nguồn chưa được phán");
+  const { rows: [cu] } = await db.query(`SELECT cadence_hours c, slo_hours s FROM "${w.s}".source_registry WHERE code='S08'`);
+  await db.query(`UPDATE "${w.s}".source_registry SET cadence_hours=NULL, slo_hours=NULL WHERE code='S08'`);
+  const khongHan = chay(w);
+  kl(khongHan, "S08", "freshness", "chua-khai", "sổ chưa khai hạn tươi"); assert.equal(khongHan.ma, 1);
+  assert.deepEqual(khongHan.j.summary, { judged: 6, passed: 6, total: 7 }); assert.deepEqual(loiDauRa(khongHan.j, SO.map((r) => r.code)), []);
+  await db.query(`UPDATE "${w.s}".source_registry SET cadence_hours=$1, slo_hours=$2 WHERE code='S08'`, [cu.c, cu.s]);
   const muc = structuredClone(w.muc); muc.S08.pacing[0].max_days_per_week = 0; // đủ mức mà lệch một ô
   const lech = chay(w, { muc, chu: true });
   assert.equal(lech.ma, 1); assert.equal(lech.out.trimEnd().split("\n").at(-1), "được phán 7/7 · đạt cả bốn chuẩn 6/7");
@@ -589,7 +636,8 @@ test("BT21-AC-7 nguồn không đang thu", async () => {
     const w = await theGioi({ so: SO.map((r) => (r.code === "S08" ? { ...r, status, reason: "lý do thử" } : r)) });
     rmSync(path.join(w.goc, KHO_DIR.chinh, "vn"), { recursive: true });
     for (const c of ["S09", "S10"]) ghiBan(w.goc, c, truoc(2));
-    ghiBan(w.goc, "S08", truoc(20 * 24), { sua: boTruong }); // bản hỏng, quá hạn
+    ghiBan(w.goc, "S08", truoc(20 * 24), { sua: boTruong }); // bản hỏng, quá hạn: cả trên đĩa lẫn trong sổ nạp
+    await db.query(`UPDATE "${w.s}".airbnb_snapshots SET collected_at = collected_at - interval '20 days' WHERE snapshot_id LIKE 'h%'`);
     let r = chay(w);
     sach(r);
     assert.equal(r.nguon("S08").cells, undefined, status); assert.equal(r.nguon("S08").statusLabel, nhan); assert.equal(r.nguon("S08").recentSnapshotDay, null);
@@ -599,7 +647,8 @@ test("BT21-AC-7 nguồn không đang thu", async () => {
     r = chay(w, { chu: true });
     assert.equal(r.ma, 0, status); assert.ok(r.out.includes(`S08  ${nhan} — lý do thử · vẫn có bản thu ngày 24/12`), r.out);
     await db.query(`UPDATE "${w.s}".source_registry SET status='active' WHERE code='S08'`);
-    assert.equal(chay(w).ma, 1, `chiều đỏ: ${status} đổi sang đang thu trên cùng dữ liệu`);
+    const mo = chay(w);
+    assert.equal(mo.ma, 1, `chiều đỏ: ${status} đổi sang đang thu trên cùng dữ liệu`); kl(mo, "S08", "shape", "lech"); kl(mo, "S08", "freshness", "lech");
   }
 });
 
