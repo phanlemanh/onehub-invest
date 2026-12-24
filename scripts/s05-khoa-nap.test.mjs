@@ -138,7 +138,9 @@ test("(5) bước thu lỗi → dòng ghim JOB FAIL [apify-facebook-daily] bư�
   const script = join(t, "scripts/apify-facebook-daily.sh");
   const src = readFileSync(script, "utf8");
   // script phải dùng job_step cho bước thu
-  assert.match(src, /job_step apify-facebook-daily apify-facebook-collector node /, "bước thu chạy qua job_step");
+  assert.match(src, /^job_step apify-facebook-daily apify-facebook-collector thu_may /m, "bước thu chạy qua job_step");
+  // hàm bọc phải gọi đúng bộ thu bằng node, không nuốt mã khác 42
+  assert.match(src, /^thu_may\(\) \{\n[^}]*node "[^\n]*apify-facebook-collector\.mjs/m, "thu_may gọi bộ thu bằng node");
   // chạy thật job-step với lệnh giả luôn fail mã 7 — dòng ghim phải đúng khuôn
   const r = spawnSync(
     "bash",
