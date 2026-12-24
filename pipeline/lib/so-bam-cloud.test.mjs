@@ -223,7 +223,7 @@ test("HT85-AC-3/ghi-so: lượt trọn chỉ thay sổ của bảng nó gửi; b
   assert.equal(c.cau.at(-1)[0], "COMMIT");
   const d = cGia();
   await ghiSo(d, { runId: "r3", bang, tuDien: "d2", tron: true, boBam: true });
-  assert.deepEqual(d.cau.filter(([q]) => q.startsWith("UPDATE")), [["UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[])", [["a", "b"]]]]);
+  assert.deepEqual(d.cau.filter(([q]) => q.startsWith("UPDATE")), [["UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [["a", "b"]]]]);
 });
 
 test("HT85-AC-4/dau: máy thu chưa có bảng sổ thì dấu hỏng và số lần thử không ghi gì, không ném; có thì ghi pha", async () => {

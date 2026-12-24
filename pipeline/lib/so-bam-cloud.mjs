@@ -149,7 +149,7 @@ export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = n
   await c.query("BEGIN");
   try {
     if (tron) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = ANY($1::text[])", [[...bang.keys()]]);
-    if (boBam) await c.query("UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[])", [[...bang.keys()]]);
+    if (boBam) await c.query("UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[]) AND h <> ''", [[...bang.keys()]]);
     for (const [tbl, { moi, gui = [], xoa = [] }] of bang) {
       if (!tron && xoa.length) {
         for (let i = 0; i < xoa.length; i += LO) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = $1 AND pk = ANY($2::text[])", [tbl, xoa.slice(i, i + LO)]);

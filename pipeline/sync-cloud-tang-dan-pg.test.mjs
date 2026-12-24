@@ -4,271 +4,15 @@
 //   bash db/db-thu.sh oneinvest_suite_ht10 --chay-trong node --test --test-concurrency=1 pipeline/sync-cloud-tang-dan-pg.test.mjs
 // Dữ liệu thử ghi bằng câu SQL lên bảng bản ghi của máy thu (sale_offer_records, listing_records…) — view sống và bộ lọc con theo
 // cha của sync làm phần còn lại. Tên nguồn trong từ điển là tên giả.
-import test, { after, before } from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import pg from "pg";
+import { readFileSync } from "node:fs";
 import * as SC from "./sync-cloud.mjs";
-import { khoaVaBam } from "./lib/so-bam-cloud.mjs";
-import { scramVerifier } from "../scripts/sync-swap-mat-khau.mjs";
+import {
+  BAT, chay, dau, dauSo, dotBien, dungCum, GOC, lechHaiPhia, moCap, NGAY2, NGAY3_0300, NGAY3_1000, q, t, themTin, TRONG_CUM, TU_DIEN,
+} from "./tests-lib/cum-cloud.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..");
-const CATALOG = path.join(ROOT, "_acceptance/sync-cloud-swap-vuot-tran-cong-mgmt/probes/catalog-cloud.json");
-const MIG139 = path.join(ROOT, "db/migrations/139_sync_swap_role.sql");
-const MK = `ht10-thu-${randomBytes(12).toString("hex")}`;
-const q = (id) => `"${String(id).replace(/"/g, '""')}"`;
-const FILL_CLOUD = SC.FILL.map(SC.RENAME);
-const TU_DIEN = [{ code: "S09", realName: "Nguonthu Gia", wholeOnly: false }];
-const BAT = { CLOUD_SYNC_KIEU: "tang-dan", CLOUD_SYNC_TRON_GIO: "03" };
-// 10:00 giờ VN ngày 02/12 và ngày 03/12; 03:00 VN ngày 03/12 = 20:00Z ngày 02/12.
-const NGAY2 = () => new Date("2026-12-02T03:00:00Z");
-const NGAY3_0300 = () => new Date("2026-12-02T20:00:00Z");
-const NGAY3_1000 = () => new Date("2026-12-03T03:00:00Z");
-
-const TRONG_CUM = !!process.env.DB_THU_CONTAINER && !!process.env.DATABASE_URL;
-const url0 = TRONG_CUM ? new URL(process.env.DATABASE_URL) : null;
-const LOCAL_DB = url0?.pathname.slice(1);
-const urlDb = (db) => {
-  const u = new URL(process.env.DATABASE_URL);
-  u.pathname = `/${db}`;
-  return u.toString();
-};
-const lastRows = (r) => (Array.isArray(r) ? [...r].reverse().find((x) => x.rows?.length)?.rows ?? [] : r.rows);
-
-let sys;
-let L; // client máy thu (DB lượt) cho câu ghi dữ liệu thử
-let demCloud = 0;
-const moDb = [];
-
-/** Nắn DB chép từ máy thu thành hình cloud (như bộ đồ thử HT47), thêm: bỏ khoá ngoại từ bảng FILL ra bảng ngoài FILL (cloud không
- *  có bảng bản ghi) và trigger trên bảng FILL (cloud 0 trigger). */
-async function nanCloud(c) {
-  const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
-  const kinds = (await c.query(`SELECT relname, relkind::text k FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname = ANY($1)`, [SC.FILL])).rows;
-  const xem = kinds.filter((r) => r.k !== "r");
-  for (const { relname: t } of xem) await c.query(`CREATE TABLE public.${q(`${t}__bang`)} AS SELECT * FROM public.${q(t)} WITH NO DATA`);
-  for (const { relname: t, k } of xem) await c.query(`DROP ${k === "m" ? "MATERIALIZED VIEW" : "VIEW"} IF EXISTS public.${q(t)} CASCADE`);
-  for (const { relname: t } of xem) {
-    await c.query(`ALTER TABLE public.${q(`${t}__bang`)} RENAME TO ${q(t)}`);
-    const k = SC.KHOA_VIEW[t];
-    if (k) await c.query(`ALTER TABLE public.${q(t)} ADD PRIMARY KEY (${k.map(q).join(", ")})`);
-  }
-  for (const t of SC.FILL) if (SC.RENAME(t) !== t) await c.query(`ALTER TABLE IF EXISTS public.${q(t)} RENAME TO ${q(SC.RENAME(t))}`);
-  const giu = new Set(catalog.fk_vao.filter((f) => !FILL_CLOUD.includes(f.tu.replace(/^public\./, ""))).map((f) => `${f.tu}→${f.toi}`));
-  const fk = (await c.query(`SELECT k.conname, k.conrelid::regclass::text src, k.confrelid::regclass::text dst FROM pg_constraint k WHERE k.contype = 'f'`)).rows;
-  const ten = (x) => x.replace(/^public\./, "");
-  for (const f of fk) {
-    const trongSrc = FILL_CLOUD.includes(ten(f.src));
-    const trongDst = FILL_CLOUD.includes(ten(f.dst));
-    const src = f.src.includes(".") ? f.src : `public.${f.src}`;
-    const dst = f.dst.includes(".") ? f.dst : `public.${f.dst}`;
-    if (trongDst && !trongSrc && !giu.has(`${src}→${dst}`)) await c.query(`ALTER TABLE ${f.src} DROP CONSTRAINT ${q(f.conname)}`);
-    if (trongSrc && !trongDst) await c.query(`ALTER TABLE ${f.src} DROP CONSTRAINT ${q(f.conname)}`);
-  }
-  for (const { t, g } of (await c.query(`SELECT tgrelid::regclass::text t, tgname g FROM pg_trigger WHERE NOT tgisinternal AND tgrelid::regclass::text = ANY($1)`, [FILL_CLOUD])).rows) {
-    await c.query(`DROP TRIGGER ${q(g)} ON ${t}`);
-  }
-  for (const [t, allow] of Object.entries(SC.CLOUD_ALLOW)) {
-    const cot = (await c.query(`SELECT column_name c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`, [SC.RENAME(t)])).rows.map((r) => r.c);
-    for (const x of cot) if (!allow.includes(x)) await c.query(`ALTER TABLE public.${q(SC.RENAME(t))} DROP COLUMN ${q(x)} CASCADE`);
-  }
-  await c.query(`DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF; END $$`);
-  for (const { t } of (await c.query(`SELECT table_name t FROM information_schema.tables WHERE table_schema = 'public'
-    AND table_type = 'BASE TABLE' AND (table_name LIKE 'stg\\_%' OR table_name LIKE 'airdna%' OR table_name LIKE 'cloud\\_sync\\_ledger%')`)).rows) await c.query(`DROP TABLE public.${q(t)} CASCADE`);
-  for (const t of ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", ...SC.TIER_A_TABLES])
-    if ((await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) await c.query(`TRUNCATE public.${q(t)} CASCADE`);
-  await c.query("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC");
-  await c.query(readFileSync(MIG139, "utf8"));
-  // Bảng FILL thêm sau 139 (VT1 offer_registry_link, registry_buildings; GC3 offer_area_band…) được cấp quyền ở tệp
-  // docs/ops/cloud-grant-* riêng trên cloud thật: SELECT, INSERT, DELETE cho sync_swap. Cấp theo chính danh sách FILL, không viết tay
-  // (S4 vòng 3: VT1 vào main làm mọi ca gãy «permission denied for table offer_registry_link»).
-  for (const t of FILL_CLOUD) {
-    if (!(await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) continue;
-    if ((await c.query("SELECT has_table_privilege('sync_swap', $1, 'INSERT') co", [`public.${t}`])).rows[0].co) continue;
-    await c.query(`GRANT SELECT, INSERT, DELETE ON public.${q(t)} TO sync_swap`);
-  }
-  for (const b of catalog.bang) if (b.rls) await c.query(`ALTER TABLE ${q(b.schema)}.${q(b.bang)} ENABLE ROW LEVEL SECURITY`);
-  // Một bảng ngoài FILL trỏ vào areas (như saved_markets trên cloud): xoá vn-a sẽ vỡ khoá ngoại; sửa thì không.
-  await c.query("CREATE TABLE public.ref_thu (area_id text NOT NULL REFERENCES public.areas(id))");
-  await c.query("INSERT INTO public.ref_thu VALUES ('vn-a')");
-}
-
-/** Dữ liệu thử ban đầu trên máy thu: 2 phường (+ vn-z), 6 tin, hạng giá, 2 căn (một ở vn-z), căn ↔ tin, 1 listing + 2 đêm. */
-async function gieo(c) {
-  await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN'), ('vn-b', 'ward', 'B', 'VN'),
-    ('vn-z', 'ward', 'Z', 'VN') ON CONFLICT (id) DO NOTHING`);
-  for (let i = 1; i <= 6; i++) await themTin(c, `o${i}`);
-  const p1 = (await c.query("INSERT INTO properties (area_id, verification) VALUES ('vn-a', 'pending') RETURNING id")).rows[0].id;
-  const pz = (await c.query("INSERT INTO properties (area_id, verification) VALUES ('vn-z', 'pending') RETURNING id")).rows[0].id;
-  await c.query("INSERT INTO property_offers (property_id, offer_id) VALUES ($1, 'o1'), ($1, 'o6'), ($2, 'o2')", [p1, pz]);
-  await c.query("INSERT INTO listing_records (id, area_id, last_seen) VALUES ('l1', 'vn-a', current_date)");
-  await c.query("INSERT INTO nights (listing_id, night, available) VALUES ('l1', '2026-12-10', true), ('l1', '2026-12-11', false)");
-  return { p1, pz };
-}
-async function themTin(c, id) {
-  await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, area_id, price_vnd, source)
-    VALUES ($1, 'sale', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'vn-a', 1000000000, 'S06')`, [id]);
-  // computed_at cố định: lượt hạng giá thật tính lại trọn bảng một lần nên cả bảng mang MỘT giờ (COT_GIO_CHUNG). Để mặc định now()
-  // thì mỗi INSERT một giờ → lượt tăng dần dừng «cột giờ chung mang hơn một giá trị» (M5 vòng 1: 6/14 ca đỏ cùng lỗi này).
-  await c.query(`INSERT INTO offer_price_rank (offer_id, kind, run_id, computed_at)
-    VALUES ($1, 'sale', 'r0', coalesce((SELECT max(computed_at) FROM offer_price_rank), '2026-12-01T00:00:00Z'))`, [id]);
-}
-
-let GOC = null; // ảnh chụp DB lượt sau khi gieo (template) — mỗi ca dựng lại máy thu từ đây
-
-before(async () => {
-  if (!TRONG_CUM) return;
-  sys = new pg.Client({ connectionString: urlDb("postgres") });
-  await sys.connect();
-  L = new pg.Client({ connectionString: process.env.DATABASE_URL });
-  await L.connect();
-  GOC = await gieo(L);
-  await L.end();
-  await sys.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`, [LOCAL_DB]);
-  await sys.query("DROP DATABASE IF EXISTS may_goc");
-  await sys.query(`CREATE DATABASE may_goc TEMPLATE ${q(LOCAL_DB)}`);
-  await sys.query("DROP DATABASE IF EXISTS cloud_mau");
-  await sys.query("CREATE DATABASE cloud_mau TEMPLATE may_goc");
-  const c = new pg.Client({ connectionString: urlDb("cloud_mau") });
-  await c.connect();
-  await nanCloud(c);
-  await c.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
-  // Cloud bắt đầu trống ở bảng FILL: lượt trọn đầu chép lên (như cloud mới).
-  await c.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
-  await c.query("INSERT INTO public.areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN')");
-  await c.query("INSERT INTO public.ref_thu VALUES ('vn-a')");
-  await c.end();
-});
-
-after(async () => {
-  for (const c of moDb) await c.end().catch(() => {});
-  await sys?.end().catch(() => {});
-});
-
-/** Một cặp mới: máy thu (chép may_goc) + cloud (chép cloud_mau). */
-async function moCap() {
-  const n = ++demCloud;
-  const may = `may_${process.pid}_${n}`;
-  const ten = `cloud_${process.pid}_${n}`;
-  await sys.query(`CREATE DATABASE ${q(may)} TEMPLATE may_goc`);
-  await sys.query(`CREATE DATABASE ${q(ten)} TEMPLATE cloud_mau`);
-  const admin = new pg.Client({ connectionString: urlDb(ten) });
-  await admin.connect();
-  const lc = new pg.Client({ connectionString: urlDb(may) });
-  await lc.connect();
-  moDb.push(admin, lc);
-  const ghiMgmt = [];
-  const exec = async (sql) => {
-    ghiMgmt.push(sql);
-    const c = new pg.Client({ connectionString: urlDb(ten) });
-    await c.connect();
-    try {
-      return lastRows(await c.query(sql));
-    } finally {
-      await c.end().catch(() => {});
-    }
-  };
-  const dir = mkdtempSync(path.join(tmpdir(), "ht10-"));
-  const ghiPg = [];
-  const swapConn = () => SC.swapPgConn({ host: url0.hostname, port: Number(url0.port), user: "sync_swap", password: MK, database: ten }, { ssl: false, ghi: (s) => ghiPg.push(s) });
-  return { may, ten, admin, lc, exec, ghiMgmt, ghiPg, swapConn, stateFile: path.join(dir, "cloud-sync-swap.json"), dir };
-}
-
-/** Một lượt runMain trên cặp. Trả { code, log, kq }. */
-async function chay(cap, { mod = SC, swapConn = cap.swapConn(), env = BAT, now = NGAY2, ...thu } = {}) {
-  const out = [];
-  const local = new pg.Client({ connectionString: urlDb(cap.may), types: SC.localTypes });
-  await local.connect();
-  try {
-    let kq = null;
-    const code = await mod.runMain({ local, exec: cap.exec, swapConn, swapStateFile: cap.stateFile, out: (s) => out.push(s), err: (s) => out.push(s),
-      onKetQua: (r) => (kq = r), sourceEntries: TU_DIEN, env, now, ...thu });
-    return { code, log: out.join("\n"), kq };
-  } finally {
-    await local.end();
-  }
-}
-
-/** Dấu vân tay «cloud»: mỗi bảng FILL (count + md5 tập dòng) + số dòng swaps. */
-async function dau(cap) {
-  const o = {};
-  for (const t of FILL_CLOUD) {
-    const [r] = (await cap.admin.query(`SELECT count(*)::bigint AS n, md5(coalesce(string_agg(md5(x::text), '' ORDER BY md5(x::text)), '')) AS h FROM public.${q(t)} x`)).rows;
-    o[t] = `${r.n}:${r.h}`;
-  }
-  o.swaps = (await cap.admin.query("SELECT count(*)::int n FROM sync_stage.swaps")).rows[0].n;
-  return o;
-}
-/** Dấu vân tay sổ: md5 cả bảng sổ + meta. */
-async function dauSo(cap) {
-  const a = (await cap.lc.query("SELECT md5(coalesce(string_agg(tbl || pk || encode(h, 'hex'), ',' ORDER BY tbl, pk), '')) h, count(*)::int n FROM cloud_sync_ledger")).rows[0];
-  const m = (await cap.lc.query("SELECT coalesce(json_object_agg(k, v ORDER BY k), '{}')::text m FROM cloud_sync_ledger_meta")).rows[0].m;
-  return { ...a, meta: JSON.parse(m) };
-}
-
-/** So từng bảng FILL hai phía THEO DÒNG: băm mỗi dòng cloud bằng chính khoaVaBam trên đúng các cột lượt gửi (cùng thứ tự, bỏ cột giờ
- *  chung) rồi so với băm dòng máy thu của lượt khô — thiếu, thừa, lệch băm đều nêu bảng + khoá (M5.MSA S4 vòng 1 #3: trước chỉ so tập
- *  khoá). `cot` ({ bảng: [cột, [khoá]] }) so thêm một cột đọc được để thông điệp dễ hiểu. Trả danh sách lệch. */
-async function lechHaiPhia(cap, cot = {}) {
-  const r = await SC.syncOnce({ local: await moLocal(cap), exec: SC.execKho, log: () => {}, kho: true, sourceEntries: TU_DIEN, kieu: "tron", so: { trangThai: "rong", bang: new Map() } });
-  const lech = [];
-  for (const [t, b] of r.bangSo) {
-    const cols = r.columns[t];
-    assert.ok(cols?.length, `lượt khô không trả cột gửi của ${t}`);
-    const cloud = new Map();
-    for (const { j } of (await cap.admin.query(`SELECT row_to_json(x)::text j FROM (SELECT ${cols.map(q).join(", ")} FROM public.${q(t)}) x`)).rows) {
-      const { pk, h } = khoaVaBam(j, b.pkCols, SC.COT_GIO_CHUNG[t] ?? []);
-      cloud.set(pk, h);
-    }
-    for (const [k, h] of b.moi) {
-      if (!cloud.has(k)) lech.push(`${t} thiếu ${k}`);
-      else if (cloud.get(k) !== h) lech.push(`${t} lệch dòng ${k}`);
-    }
-    for (const k of cloud.keys()) if (!b.moi.has(k)) lech.push(`${t} thừa ${k}`);
-  }
-  for (const [t, [c, khoa]] of Object.entries(cot)) {
-    const pk = r.bangSo.get(t).pkCols;
-    for (const k of khoa) {
-      const kk = JSON.stringify(Object.fromEntries(pk.map((p, i) => [p, k[i]])));
-      const cl = (await cap.admin.query(`SELECT ${q(c)}::text v FROM public.${q(t)} WHERE ${pk.map((p, i) => `${q(p)}::text = $${i + 1}`).join(" AND ")}`, k.map(String))).rows[0]?.v;
-      const my = (await cap.lc.query(`SELECT ${q(c)}::text v FROM public.${q(t)} WHERE ${pk.map((p, i) => `${q(p)}::text = $${i + 1}`).join(" AND ")}`, k.map(String))).rows[0]?.v;
-      if (cl !== my) lech.push(`${t} ${kk} ${c}: cloud ${cl} ≠ máy ${my}`);
-    }
-  }
-  return lech;
-}
-async function moLocal(cap) {
-  const c = new pg.Client({ connectionString: urlDb(cap.may), types: SC.localTypes });
-  await c.connect();
-  moDb.push(c);
-  return c;
-}
-
-/** Bản đột biến của sync-cloud.mjs (cùng thư mục để import tương đối còn đúng); xoá sau khi nạp. */
-async function dotBien(thay) {
-  const tep = path.join(HERE, "sync-cloud.mjs");
-  let s = readFileSync(tep, "utf8");
-  for (const [a, b] of thay) {
-    assert.ok(s.includes(a), `đột biến: không thấy đoạn cần thay: ${a.slice(0, 70)}`);
-    s = s.split(a).join(b);
-  }
-  const dich = path.join(HERE, `.dot-bien-${process.pid}-${randomBytes(3).toString("hex")}-sync-cloud.mjs`);
-  writeFileSync(dich, s);
-  try {
-    return await import(pathToFileURL(dich).href);
-  } finally {
-    rmSync(dich, { force: true });
-  }
-}
-
-const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới db/db-thu.sh --chay-trong (role sync_swap là của cả cụm)" }, fn);
+dungCum();
 
 test("HT10-AC-0 chạy trong cụm dùng một lần — không bao giờ trên cụm dùng chung", () => {
   assert.ok(TRONG_CUM, "thiếu DB_THU_CONTAINER/DATABASE_URL: chạy bằng bash db/db-thu.sh oneinvest_suite_ht10 --chay-trong …");
@@ -437,18 +181,26 @@ t("HT10-AC-2/con-cha: tin nghỉ kéo con; căn đổi gửi lại căn ↔ tin 
   assert.deepEqual(await dau(cap2), truoc, "tráo lỗi lùi sạch");
 });
 
-t("HT10-AC-4/so: tráo xong ghi sổ; tráo lỗi sổ không đổi; đứt sau khi gửi → sổ hỏng, lượt kế trọn; chiều đỏ ghi sổ trước tráo", async () => {
+// HT85 (bat-lai-dong-bo-tang-dan): lượt hỏng để lại cờ, nên lượt kế chép trọn. Bốn ca HT10-AC-4/so, AC-6/tran, AC-6/doc, AC-7/chan đổi theo,
+// nêu tên trong decisions.jsonl của hàng ấy. Phép đo cũ giữ: BĂM sổ không đổi một dòng, cloud lùi sạch.
+/** Phần dữ liệu của dấu sổ: băm mọi dòng, số dòng, từ điển, mã lượt, ngày đối soát — bỏ cờ hỏng và số lần gửi. */
+const loiSo = ({ h, n, meta: { hong, thu_lai, ...meta } }) => ({ h, n, meta });
+/** Gỡ cờ hỏng để ca kế vẫn đo đường tăng dần (lượt kế thật sẽ chép trọn — đo ở HT85-AC-4). */
+const goCo = (cap) => cap.lc.query("DELETE FROM cloud_sync_ledger_meta WHERE k IN ('hong', 'thu_lai')");
+
+t("HT10-AC-4/so: tráo xong ghi sổ; tráo lỗi băm sổ không đổi, có cờ hỏng; đứt sau khi gửi → lượt kế thấy mã lượt khác sổ, trọn; chiều đỏ ghi sổ trước tráo", async () => {
   const cap = await moCap();
   assert.equal((await chay(cap)).code, 0);
   const so1 = await dauSo(cap);
   assert.ok(so1.n > 0 && so1.meta.tu_dien && !so1.meta.hong, "lượt trọn dựng sổ");
   await doiN(cap.lc);
-  // Tráo ném lỗi trong khối (SQLSTATE) → sổ, cloud không đổi, không cờ hỏng.
+  // Tráo ném lỗi trong khối (SQLSTATE) → băm sổ, cloud không đổi; cờ hỏng nêu pha.
   const truoc = await dau(cap);
   const loi = await chay(cap, { moc: { suaTrao: (s) => s.replace("\nEND $tang$;", "\n  PERFORM 1 / 0;\nEND $tang$;") } });
   assert.equal(loi.code, 1);
   assert.match(loi.log, /SYNC FAIL \[swap\]/);
-  assert.deepEqual(await dauSo(cap), so1, "sổ không đổi một dòng");
+  assert.deepEqual(loiSo(await dauSo(cap)), loiSo(so1), "sổ không đổi một dòng");
+  assert.equal((await dauSo(cap)).meta.hong, "pha swap");
   assert.deepEqual(await dau(cap), truoc, "cloud lùi sạch");
   // Tráo xong → sổ mang băm mới.
   const ok = await chay(cap);
@@ -460,11 +212,11 @@ t("HT10-AC-4/so: tráo xong ghi sổ; tráo lỗi sổ không đổi; đứt sau
   const dut = { async connect() { const c = await that.connect(); return { query: async (s) => { await c.query(s); throw new Error("Connection terminated unexpectedly"); }, lui: c.lui, dong: c.dong }; } };
   const d = await chay(cap, { swapConn: dut });
   assert.equal(d.code, 1);
-  assert.match((await dauSo(cap)).meta.hong ?? "", /không rõ đã COMMIT/);
+  assert.equal((await dauSo(cap)).meta.hong, undefined, "không rõ đã COMMIT thì không đoán: lượt kế so mã lượt");
   const k = await chay(cap);
   assert.equal(k.code, 0, k.log.slice(-500));
   assert.equal(k.kq.kieu, "tron");
-  assert.match(k.log, /kiểu lượt: tron \(sổ hong: tráo .* không rõ đã COMMIT/);
+  assert.match(k.log, /kiểu lượt: tron \(mã lượt trên cloud khác sổ\)/);
   assert.equal((await dauSo(cap)).meta.hong, undefined, "lượt trọn xoá cờ hỏng");
   // Chiều đỏ: ghi sổ TRƯỚC tráo → ca «tráo lỗi» thấy sổ đổi.
   const cap2 = await moCap();
@@ -474,7 +226,7 @@ t("HT10-AC-4/so: tráo xong ghi sổ; tráo lỗi sổ không đổi; đứt sau
   const mut = await dotBien([["  let conn = null;\n  if (swapConn?.vang)", "  await ghiSo(local, { runId, bang: new Map([...bangSo].map(([t, b]) => [t, { moi: b.moi, gui: b.guiPk, xoa: b.xoa }])), tuDien, tron: kieu === \"tron\" });\n  let conn = null;\n  if (swapConn?.vang)"]]);
   const m = await chay(cap2, { mod: mut, moc: { suaTrao: (s) => s.replace("\nEND $tang$;", "\n  PERFORM 1 / 0;\nEND $tang$;") } });
   assert.equal(m.code, 1);
-  assert.notDeepEqual(await dauSo(cap2), s2, "đối chứng: ghi sổ trước tráo thì sổ đổi dù tráo lỗi");
+  assert.notEqual((await dauSo(cap2)).h, s2.h, "đối chứng: ghi sổ trước tráo thì sổ đổi dù tráo lỗi");
 });
 
 t("HT10-AC-5/doi-soat: 03:00 VN lượt đầu trong ngày trọn, kéo về dòng sửa tay trên cloud; lượt sau cùng ngày tăng dần; --tron ép trọn", async () => {
@@ -512,13 +264,17 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.equal(JSON.parse(readFileSync(cap.stateFile, "utf8")).ket_cuc, "qua-tran");
   // (b) móc giữ giao dịch tráo lâu hơn phần trần còn lại → Postgres lùi, cloud và sổ không đổi.
   const truoc = await dau(cap);
+  assert.equal((await dauSo(cap)).meta.hong, "pha tran");
+  await goCo(cap);
   const so = await dauSo(cap);
   const b = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, swapPause: 40, runId: "ht10tranb" });
   assert.equal(b.code, 1, b.log.slice(-500));
   assert.match(b.log, /SYNC FAIL \[tran\] .*trong tráo/);
   assert.equal(await stageCon(cap, "ht10tranb"), 0, "(b) staging của lượt quá trần phải được dọn");
   assert.deepEqual(await dau(cap), truoc);
-  assert.deepEqual(await dauSo(cap), so);
+  assert.deepEqual(loiSo(await dauSo(cap)), loiSo(so));
+  assert.equal((await dauSo(cap)).meta.hong, "pha tran");
+  await goCo(cap);
   assert.equal(JSON.parse(readFileSync(cap.stateFile, "utf8")).ket_cuc, "qua-tran");
   // (c) K câu ngắn trong khối: 6 × 4 s > phần còn lại (~< 20 s) → lùi; 2 × 4 s → COMMIT.
   const ngu = (k) => (s) => s.replace("\nEND $tang$;", `\n${"  PERFORM pg_sleep(4);\n".repeat(k)}END $tang$;`);
@@ -526,6 +282,7 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.equal(c.code, 1, c.log.slice(-500));
   assert.match(c.log, /SYNC FAIL \[tran\]/);
   assert.equal(await stageCon(cap, "ht10tranc"), 0, "(c) staging của lượt quá trần phải được dọn");
+  await goCo(cap);
   assert.deepEqual(await dau(cap), truoc);
   const ngoai = (k) => (s) => s.replace("\nINSERT INTO sync_stage.swaps", `\n${"SELECT pg_sleep(4);\n".repeat(k)}INSERT INTO sync_stage.swaps`);
   // Cùng 6 câu nhưng nằm NGOÀI khối (mỗi câu dưới trần) → câu kiểm tổng trước COMMIT vẫn lùi (soát mã vòng 5, F1).
@@ -534,7 +291,9 @@ t("HT10-AC-6/tran: quá trần ở pha đọc; giữ tráo quá phần còn lạ
   assert.match(n.log, /SYNC FAIL \[tran\] .*trong tráo.*tổng thời gian tráo vượt/);
   assert.equal(await stageCon(cap, "ht10trann"), 0, "(c) staging của lượt có câu ngoài khối phải được dọn");
   assert.deepEqual(await dau(cap), truoc);
-  assert.deepEqual(await dauSo(cap), so);
+  assert.deepEqual(loiSo(await dauSo(cap)), loiSo(so));
+  assert.equal((await dauSo(cap)).meta.hong, "pha tran");
+  await goCo(cap);
   // Chiều đỏ: bỏ câu kiểm tổng (mã vòng 5) → giao dịch COMMIT dù tổng vượt trần.
   const r = await chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "20" }, moc: { suaTrao: (s) => boHan(ngoai(6)(s)) } });
   assert.equal(r.code, 0, `đối chứng: câu rời ngoài khối DO phải COMMIT (trần tính từng câu) — ${r.log.slice(-300)}`);
@@ -594,10 +353,13 @@ t("HT10-AC-6/doc: câu đọc bị trần huỷ → SYNC FAIL [tran], trạng th
   assert.equal(JSON.parse(readFileSync(cap.stateFile, "utf8")).ket_cuc, "qua-tran");
   assert.equal(await stageCon(cap, "ht10doc"), 0);
   assert.deepEqual(await dau(cap), truoc);
-  assert.deepEqual(await dauSo(cap), so);
+  assert.deepEqual(loiSo(await dauSo(cap)), loiSo(so));
+  assert.equal((await dauSo(cap)).meta.hong, "pha tran");
+  await goCo(cap);
   const cu = await dotBien([['if (e.code === "57014" && conLai() <= 1)', "if (false)"]]);
   const r = await khoa(() => chay(cap, { env, mod: cu }));
   assert.match(r.log, /SYNC FAIL \[read\] /, "đối chứng: mã vòng 5 báo [read]");
+  await goCo(cap);
   // Người huỷ câu khi trần còn nhiều: vẫn là lỗi đọc.
   const h = await khoa(async () => {
     const luot = chay(cap, { env: { ...BAT, CLOUD_SYNC_TRAN_GIAY: "90" } });
@@ -655,11 +417,11 @@ t("HT10-AC-7/chan: tên nguồn, S16 trong dòng đổi → dừng, 0 staging; c
   assert.equal(d.code, 1);
   assert.match(d.log, /anon/);
   await cap.admin.query("REVOKE SELECT ON sale_offers FROM anon");
-  // Lớp chặn TỔNG DÒNG (ca riêng): 4 tin nghỉ, không tin mới → sale_offers còn 2/6 dòng < 50 % của cloud → chặn «local tụt».
+  // Lớp chặn TỔNG DÒNG (ca riêng): 4 tin nghỉ, không tin mới → sale_offers còn 2/6 dòng < 50 % của cloud → chặn.
   await cap.lc.query("UPDATE sale_offer_records SET retired_at = now(), retired_reason = 'het_trong_luot' WHERE offer_id IN ('o1', 'o2', 'o3', 'o4')");
   const e = await chay(cap);
   assert.equal(e.code, 1);
-  assert.match(e.log, /SYNC FAIL \[shrink\] .*local tụt/);
+  assert.match(e.log, /SYNC FAIL \[shrink\] .*sale_offers \(4 khoá trên 6\)/);
   await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id IN ('o1', 'o2', 'o3', 'o4')");
   // Xoá theo SỔ (M5.MSA #5) — ca riêng của lớp chặn mới: 4 tin nghỉ + 4 tin mới, tổng dòng mọi bảng KHÔNG tụt (chọn o3–o6: chỉ o6 có
   // căn ↔ tin, property_offers còn 2/3 ≥ 50 %) mà sale_offers xoá 4/6 khoá sổ (67 %) → chặn, thông điệp nêu sổ.
@@ -668,8 +430,10 @@ t("HT10-AC-7/chan: tên nguồn, S16 trong dòng đổi → dừng, 0 staging; c
   for (const id of ["x1", "x2", "x3", "x4"]) await themTin(cap.lc, id);
   const e2 = await chay(cap, { runId: "ht10chan5" });
   assert.equal(e2.code, 1, e2.log.slice(-500));
-  assert.doesNotMatch(e2.log, /local tụt/, "lớp chặn tổng dòng bắn trước — fixture không tách được hai lớp");
-  assert.match(e2.log, /SYNC FAIL \[shrink\] .*xoá sale_offers: 4 khoá > 50% của \d+ dòng sổ/);
+  const [{ n: conSong }] = (await cap.lc.query("SELECT count(*)::int n FROM sale_offers")).rows;
+  assert.equal(conSong, 6, "tổng dòng không tụt: chỉ sổ băm thấy được lần mất này");
+  assert.match(e2.log, /^ {2}CHẶN XOÁ sale_offers: 4 khoá trên 6; mở: node scripts\/cloud-sync-kieu\.mjs mo-chan --bang sale_offers --xoa 4 /m);
+  assert.match(e2.log, /SYNC FAIL \[shrink\] .*sale_offers \(4 khoá trên 6\)/);
   assert.equal((await cap.admin.query("SELECT count(*)::int n FROM sync_stage.rows WHERE run_id = 'ht10chan5'")).rows[0].n, 0);
   // Đối chứng: xoá 1 khoá + 4 mới thì đi qua cả hai lớp chặn tụt.
   await cap.lc.query("UPDATE sale_offer_records SET retired_at = NULL, retired_reason = NULL WHERE offer_id = ANY($1)", [["o3", "o4", "o5"]]);
