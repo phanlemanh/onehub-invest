@@ -93,6 +93,7 @@ evals:
     criterion: AC-2
     executor: script
     layer: backend-effect
+    chay_rieng: true
     long_running: 40
     cmd: config:executors.script.ht10_test
     paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs]
@@ -110,6 +111,7 @@ evals:
   - id: E13
     criterion: AC-11
     executor: script
+    long_running: 20
     cmd: node --test scripts/canh-bao-job.test.mjs
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-job.test.mjs, scripts/cloud-sync-hong.test.mjs]
     expected: "Một lượt cloud-sync đỏ vì chặn xoá: issue mang khoá riêng mở ở lượt đầu, chữ có tên bảng, số khoá, lệnh mo-chan. Cùng ca khi issue cloud-sync khác đang mở sẵn: issue riêng vẫn mở. Tên bảng ngoài danh sách đóng: in «bảng khác», không in chữ lạ. Hết chặn: issue tự đóng. Một lượt đỏ vì lỗi khác: vẫn chờ hai lượt. Chiều đỏ: bỏ dòng chặn khỏi nhật ký thì không mở ở lượt đầu."
