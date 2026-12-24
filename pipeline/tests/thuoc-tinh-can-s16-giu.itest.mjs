@@ -161,7 +161,7 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
     for (const loaiMa of MA) {
       // Toà C là toà ghi vào không rời: có một ô nhà riêng thì nó thành khu K, nên bốn mã nhà không đứng ở đây.
       if (cho === "C" && NHA.includes(loaiMa)) continue;
-      for (const cao of [true, false]) o.push({ cho, loai: loaiMa, cao, ma: `ZM-${cho}-${MA.indexOf(loaiMa)}${cao ? "c" : "t"}` });
+      for (const cao of [true, false]) o.push({ cho, loai: loaiMa, cao, ma: `ZM-${cho}-${MA.indexOf(loaiMa)}${cao ? "C" : "T"}` });
     }
   }
   assert.equal(o.length, 26 + 18 + 26, "DA81-AC-3 số ô của ma trận");
@@ -188,7 +188,7 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
   assert.deepEqual(r.json.de_trong.can.reduce((d, g) => ({ ...d, [g.ly_do]: (d[g.ly_do] ?? 0) + 1 }), {}), { shophouse: 15, "khu-thap-tang": 8 }, "DA81-AC-3 số ô giữ theo lý do");
   // Khu K có đủ nhà riêng, shophouse và dịch vụ thương mại: ba kết quả khác nhau trong cùng một toà.
   const { shophouse, "khu-thap-tang": khu } = Object.fromEntries(r.json.de_trong.khu.filter((x) => x.khu === TEN_TOA.K).map((x) => [x.ly_do, x.o]));
-  assert.deepEqual([shophouse, khu, await loai(`ZM-K-${MA.indexOf("COMMERCIAL_SERVICE")}t`)], [5, 8, ["commercial"]], "DA81-AC-3 một toà ba kết quả");
+  assert.deepEqual([shophouse, khu, await loai(`ZM-K-${MA.indexOf("COMMERCIAL_SERVICE")}T`)], [5, 8, ["commercial"]], "DA81-AC-3 một toà ba kết quả");
   // Chiều đỏ: bản sao lõi giữ cả shophouse cao tầng.
   await c.query(`ALTER TABLE field_assertions DISABLE TRIGGER USER`); await c.query(`TRUNCATE field_assertions`); await c.query(`ALTER TABLE field_assertions ENABLE TRIGGER USER`);
   await cu(CAM, "house");

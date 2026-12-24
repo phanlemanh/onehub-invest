@@ -19,7 +19,9 @@ if [ "$NGUON" = oneinvest ]; then exec bash db/db-thu.sh oneinvest_suite_da81_mt
   || { echo "may-thu: không có DB $NGUON" >&2; exit 2; }
 # Ổ của cụm phải còn hơn hai lần cỡ DB nguồn, không thì chép giữa chừng làm đầy ổ của mọi lượt khác.
 CO=$("${DX[@]}" psql -U oneinvest -h localhost -At -d postgres -c "SELECT pg_database_size('$NGUON') / 1024") || exit 2
-CON=$("${DX[@]}" bash -c 'df -Pk "${PGDATA:-/var/lib/postgresql/data}"' | awk 'NR == 2 { print $4 }')
+O_DB=$("${DX[@]}" psql -U oneinvest -h localhost -At -d postgres -c "SHOW data_directory") || exit 2
+CON=$("${DX[@]}" df -Pk "$O_DB" | awk 'NR == 2 { print $4 }')
+[[ "$CON" =~ ^[0-9]+$ ]] || { echo "may-thu: không đọc được chỗ trống của ổ DB" >&2; exit 2; }
 echo "may-thu: DB nguồn $((CO / 1048576)) GB, ổ còn $((CON / 1048576)) GB"
 [ "$CON" -gt $((CO * 2)) ] || { echo "may-thu: ổ DB không đủ chỗ để chép, chưa chép gì" >&2; exit 2; }
 TEN="oneinvest_suite_da81_mt_$$"

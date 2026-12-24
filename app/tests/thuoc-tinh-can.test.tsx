@@ -242,7 +242,7 @@ test("DA81-AC-8 S16 có khai loại hình mà danh bạ chưa ghi → chờ ch�
     // Căn chỉ có số bù của nguồn khác (luật DA77) và S16 khai UNDEF: vẫn «—»
     await db.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thu' WHERE subject_key = $1 AND retracted_at IS NULL`, [can(3)])
     await db.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, rule_id, evidence, observed_at)
-      VALUES ('Unit', $1, 'living_area', '45', 'observed', 'source_field', 'ttc-s10', '{"nguon":"S10"}', '2026-12-21T01:00:00Z')`, [can(3)])
+      VALUES ('Unit', $1, 'living_area', '45', 'observed', 'e1_rule', 'ttc-s10', '{"nguon":"S10"}', '2026-12-21T01:00:00Z')`, [can(3)])
     const bu = await doc(lop)
     assert.deepEqual([bu.data.get(can(3))!.nguon, bu.data.get(can(3))!.loaiHinhCho], [["S10"], false], "DA81-AC-8 căn chỉ có số bù")
     // Lần thu sau không còn căn 2: trạng thái chờ vẫn đọc từ lần thu có căn đó
