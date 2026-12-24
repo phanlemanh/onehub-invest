@@ -1,0 +1,120 @@
+# DA83 trả ra phân khu thay cụm — tờ áp bản 0.3.2
+
+**Bản soạn trưa 24/12, trước khi chấm.** Ô «Số chạy thử» điền từ lượt chấm trên M5; ô còn trống thì chữ ký chưa phủ việc áp.
+
+Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án ở máy thu và cloud bằng nhau, 706 dự án, 913 toà, 310.390 căn.
+
+| Đổi gì khi áp | Trước | Sau |
+|---|---|---|
+| số phân khu trong sổ (`subzoneCount`), dự án mã 1 · 2 · 3 · 4 · 16 | số của bảng hồ sơ | 13 · 12 · 8 · 8 · 11 |
+| toà mang `complexName` là tên cụm hay loại hàng | 33 | 0 (trả `null`) |
+| tổng dự án, toà, căn của sổ | 706 · 913 · 310.390 | không đổi |
+| danh bạ (`asset_nodes`) | | không đổi một dòng, không migration |
+
+## Điều phải biết trước khi gộp
+
+1. **Kéo `main` về checkout chính là đã đổi số đối tác thấy.** `cloud-sync` tự làm tươi sổ khi sổ cũ hơn 6 giờ, rồi chép lên cloud. Vì vậy đẩy 0.3.2 trước, kéo `main` sau.
+2. **Xin khoá `s4` trước khi đẩy bản mới.** Ở PB42, khoá do lượt khác giữ nên khoảng lệch dài 68 phút thay vì 20–40.
+3. Trong khoảng lệch, API đã bỏ tên cụm mà `subzoneCount` còn là số cũ ở năm dự án. Không toà nào, căn nào thiếu.
+4. PR phải gộp bằng commit gộp (không squash, không rebase): nhật ký phiên bản trỏ đúng commit đặt số 0.3.2.
+5. PB43 số nhà không ra ngoài cũng sửa mặt API. Hàng ấy vào `main` trước thì đo lại danh sách tệp ở bước 2.
+
+| Bước | Việc | Ai làm | Lời cần có |
+|---|---|---|---|
+| 0 | Có đủ hai lời: ký, và cho đẩy | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi` |
+| 1 | Gộp PR; **chưa kéo** `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
+| 2 | Giữ khoá `s4`, sao lưu sổ | phiên DA83 | chữ ký Cổng Bằng chứng |
+| 3 | Đẩy 0.3.2, kiểm phiên bản | phiên DA83 | lời ở bước 0 |
+| 4 | Kéo `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
+| 5 | Làm tươi sổ, chờ một lượt đồng bộ, đối số hai phía, trả khoá | phiên DA83 | chữ ký Cổng Bằng chứng |
+
+Chữ ký Cổng Bằng chứng **không** phủ bước 3. Chưa có lời đẩy thì chưa gộp.
+
+Hàm `q` (đọc DB máy thu) và `hoi` (đọc cloud) ở đầu `ap.md` của hồ sơ PB41.
+
+## Bước 2 — Sao lưu trước
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost -d oneinvest -t danh_ba_so_du_an -t danh_ba_so_du_an_phien > ~/.oneinvest/da83-so-du-an-$(date +%Y%m%d%H%M).sql
+```
+
+Chỗ lùi của API là bản 0.3.1 đang chạy: commit `422d1ad80` ở kho công khai.
+
+## Bước 3 — Đẩy bản 0.3.2
+
+**Lệnh áp.** Dựng ảnh chụp, chưa đẩy gì:
+
+```bash
+PUB=https://github.com/phanlemanh/vnre-data-api.git
+git fetch -q origin main && MAIN=$(git rev-parse 'FETCH_HEAD^{commit}') && CAY=$(git rev-parse "$MAIN:data-api") \
+  && git fetch -q "$PUB" main && CHA=$(git rev-parse FETCH_HEAD) \
+  && ANH=$(git commit-tree "$CAY" -p "$CHA" -m "VNRE Data API 0.3.2 — $(date -u +%Y-%m-%d)") \
+  && git update-ref refs/sync-public/day-da83 "$ANH" \
+  && echo "main $MAIN · cây data-api $CAY · cha $CHA · ảnh chụp $ANH" && git diff --stat "$CHA" "$ANH"
+```
+
+Danh sách phải đúng 14 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
+
+- `README.md`, `src/contract/openapi.ts`, `src/contract/project.ts`, `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `src/lib/du-an-gan-nhat.ts`,
+  `src/lib/phan-khu-tra-ra.ts`, `src/routes/properties.ts`
+- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `toa-treo-sau`, `toa-treo-sau-that`
+
+```bash
+git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
+```
+
+**Số chạy thử.** _Chưa có — điền từ lượt chấm (`chay.sh api`)._
+
+**Lệnh kiểm sau.** Phải ra `0.3.2` hai lần; đạt rồi mới sang bước 4:
+
+```bash
+for h in vnre.io sandbox.vnre.io; do curl -s "https://$h/health" | node -pe 'JSON.parse(require("fs").readFileSync(0)).version'; done
+```
+
+**Cách lùi.** Đẩy lại đúng cây 0.3.1 thành một commit mới, `/health` phải về `0.3.1`:
+
+```bash
+PUB=https://github.com/phanlemanh/vnre-data-api.git
+git fetch -q "$PUB" main && CHA=$(git rev-parse FETCH_HEAD) \
+  && git push "$PUB" "$(git commit-tree '422d1ad80^{tree}' -p "$CHA" -m "VNRE Data API 0.3.1 — quay lại từ 0.3.2"):refs/heads/main"
+```
+
+Đã qua bước 5 thì lùi cả sổ (cách lùi của bước 5).
+
+## Bước 5 — Sổ dự án ra số mới
+
+**Lệnh áp**, từ checkout chính, dưới khoá `s4`, khi không lượt đồng bộ nào đang chạy:
+
+```bash
+node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0
+```
+
+Phải in **5 dòng đổi** (mã 1, 2, 3, 4, 16). Khác 5 thì so với phần danh bạ vừa đổi trong ngày trước khi kết luận; tổng dự án, toà, căn đổi thì dừng và báo.
+
+**Số chạy thử.** _Chưa có — điền từ lượt chấm (`chay.sh that`, `chay.sh khong-cham`)._
+
+| Dòng | Chạy thử | Áp thật |
+|---|---:|---:|
+| dòng đổi | | |
+| phân khu của dự án mã 1 · 2 · 3 · 4 · 16 | | |
+| dự án · toà · căn | | |
+
+**Lệnh kiểm sau**, chạy bằng `q` rồi bằng `hoi` sau lượt đồng bộ kế; hai phía phải cùng số:
+
+```sql
+SELECT project_node_id, subzone_count, building_count FROM registry_projects WHERE project_node_id IN (1, 2, 3, 4, 16) ORDER BY 1
+```
+
+**Cách lùi.** Phiên DA83 làm tươi bằng mã trước DA83 dưới khoá `s4`; phải in `5 dòng đổi`. Trong 6 giờ, phiên giám sát gộp PR hoàn lại rồi kéo `main`, nếu không
+`cloud-sync` sẽ làm tươi lại bằng luật mới.
+
+```bash
+CU=$(mktemp -d)/ma-truoc-da83 && git worktree add -q --detach "$CU" 5c33e6c32 && ln -s ~/dev/onehub-invest/app/node_modules "$CU/app/node_modules" \
+  && node "$CU/pipeline/lam-tuoi-so-du-an.mjs" --neu-cu 0; rm -f "$CU/app/node_modules"; git worktree remove --force "$CU"
+```
+
+Mã cũ chỉ giữ `subzone_count` của bảng hồ sơ, nên lùi ra đúng số trước DA83. Không trả sổ từ bản sao lưu trừ khi sổ hỏng (lý do ở tờ áp PB42).
+
+## Đã làm
+
+_Chưa áp._
