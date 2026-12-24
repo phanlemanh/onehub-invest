@@ -29,7 +29,7 @@ test("phát triển: phép đo rỗng → 3, nêu lượt", () => {
 });
 
 test("phát triển: một lượt không mở được, hay vắng bản gom → 2; chỗ chặn không chạy → 1", () => {
-  la(pt({ sau: bo({ a: { mo: false } }) }), 2, "không mở được a");
+  la(pt({ sau: bo({ a: { mo: false } }) }), 3, "không mở được a");
   const thieu = bo(LOT); delete thieu.b;
   la(pt({ truoc: thieu }), 2, "không mở được b");
   la(pt({ chan: 0 }), 1, "chỗ chặn chạy 0 lần");
@@ -44,7 +44,7 @@ test("sản xuất: giống, sạch, không chậm → đạt; mỗi điều h�
   la(sx({ sau: bo({ c: { ms: [150, 151, 152] } }) }), 0);
   la(sx({ chan: 1 }), 1, "chỗ chặn");
   la(sx({ sau: bo({ a: { man: "" } }) }), 3, "RỖNG ở a");
-  la(sx({ sau: bo({ a: { mo: false } }) }), 2, "không mở được a");
+  la(sx({ sau: bo({ a: { mo: false } }) }), 3, "không mở được a");
   assert.deepEqual([choPhepCham(100), choPhepCham(900)], [50, 90]);
 });
 

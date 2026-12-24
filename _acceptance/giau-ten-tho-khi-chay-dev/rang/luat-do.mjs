@@ -66,10 +66,10 @@ export function ketLuanSanXuat({ luot, truoc, sau, chan, boDongHo = (c) => c }) 
     dong.push(`${l.ten}: ${noi.length ? `LỌT ở ${noi.join(", ")}` : "sạch"} · ${khac.at(-1) === l.ten ? "KHÁC bản trước vòng" : "giống bản trước vòng"} · tải ${mt.toFixed(0)} → ${ms.toFixed(0)} ms${cham.at(-1) === l.ten ? " CHẬM" : ""}${rong.at(-1) === l.ten ? " · RỖNG: dấu riêng không hiện trên màn" : ""}`);
   }
   const n = luot.length;
-  const so = `bản sản xuất ${lot.length}/${n} lượt lọt, ${n - rong.length}/${n} lượt hiện dấu riêng, chỗ chặn chạy ${chan} lần, ${n - khac.length}/${n} lượt giống bản trước vòng, ${cham.length} lượt chậm hơn`;
-  if (vo.length) return { ma: 2, dong, cuoi: `luong: KHÔNG ĐO ĐƯỢC — không mở được ${vo.join(", ")}` };
+  const so = `bản sản xuất ${lot.length}/${n} lượt lọt, ${n - rong.length}/${n} lượt hiện dấu riêng, chỗ chặn chạy ${chan} lần, ${n - khac.length}/${n} lượt giống bản trước vòng`;
+  if (vo.length) return { ma: 3, dong, cuoi: `luong: PHÉP ĐO RỖNG — không mở được ${vo.join(", ")}` };
   if (rong.length) return { ma: 3, dong, cuoi: `luong: PHÉP ĐO RỖNG ở ${rong.join(", ")} — ${so}` };
-  if (lot.length || khac.length || cham.length || chan !== 0) return { ma: 1, dong, cuoi: `luong: TRƯỢT ở ${[...new Set([...lot, ...khac, ...cham])].join(", ") || "chỗ chặn"} — ${so}` };
+  if (lot.length || khac.length || cham.length || chan !== 0) return { ma: 1, dong, cuoi: `luong: TRƯỢT ở ${[...new Set([...lot, ...khac, ...cham])].join(", ") || "chỗ chặn"} — ${so}, ${cham.length} lượt chậm hơn` };
   return { ma: 0, dong, cuoi: `luong: ĐẠT — ${so}` };
 }
 

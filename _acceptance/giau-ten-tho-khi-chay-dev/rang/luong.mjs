@@ -1,0 +1,179 @@
+// luong.mjs <phat-trien|san-xuat>: thân của luong.sh. Dựng hai cây (trước vòng, đang có), nạp dữ liệu thử, chạy next ở hai cổng, mở 19 lượt ở cả
+// hai bản, gom MỌI thứ trình duyệt nhận rồi giao luat-do.mjs kết luận. Chỉ in tên lượt, nơi nhận và số đếm.
+import { execFileSync, spawn } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ensureAccount } from "../../../scripts/dev-ops-account.mjs";
+import { loginState } from "../../../scripts/ui-capture-login.mjs";
+import { ketLuanPhatTrien, ketLuanSanXuat, soChu } from "./luat-do.mjs";
+import { LUOT } from "./luot.mjs";
+import { nap, napNhatKy } from "./nap.mjs";
+
+const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const TRUOC = "dd32358ba", CHE_DO = process.argv[2], LA_DEV = CHE_DO === "phat-trien";
+const CONG = { truoc: 3466, sau: 3467 }, LAN_TAI = 15;
+const url = process.env.DATABASE_URL ?? "";
+const dung = (chu) => { throw Object.assign(new Error(chu), { ma: 2 }); };
+if (!process.env.DB_THU_CONTAINER || !/@127\.0\.0\.1:(?!5433\/)\d+\/oneinvest_suite_ht94$/.test(url)) { console.error("luong: chỉ chạy qua luong.sh, trên cụm dùng một lần"); process.exit(2); }
+
+const RA = path.join(GOC, ".acceptance-runs/giau-ten-tho-khi-chay-dev");
+mkdirSync(RA, { recursive: true });
+const tam = mkdtempSync(path.join(tmpdir(), "ht94-"));
+chmodSync(tam, 0o700);
+const phien = `ht94-${process.pid}`;
+const con = [];
+const cli = (a, timeout = 180_000) => execFileSync("playwright-cli", [`-s=${phien}`, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout, maxBuffer: 1 << 28 });
+const sh = (lenh) => execFileSync("bash", ["-c", `set -euo pipefail; ${lenh}`], { cwd: GOC, stdio: ["ignore", "ignore", "pipe"] });
+const cayCua = (ban) => path.join(tam, ban);
+const nhatKy = (ban) => path.join(RA, `${CHE_DO}-${ban}.log`);
+
+function dungCay() {
+  try { sh(`git diff --quiet ${TRUOC} -- app/package-lock.json`); } catch { dung(`app/package-lock.json đã khác ${TRUOC}: mã trước vòng cần bộ thư viện của nó`); }
+  for (const ban of ["truoc", "sau"]) mkdirSync(cayCua(ban));
+  sh(`git archive ${TRUOC} app | tar -x -C '${cayCua("truoc")}'`);
+  sh(`git ls-files -z -co --exclude-standard app | tar --null -T - -cf - | tar -x -C '${cayCua("sau")}'`);
+  for (const ban of ["truoc", "sau"]) { // -c: bản sao dùng chung khối đĩa trên APFS; nơi khác thì chép thường
+    sh(`cp -cR app/node_modules '${cayCua(ban)}/app/node_modules' 2>/dev/null || cp -R app/node_modules '${cayCua(ban)}/app/node_modules'`);
+    napNhatKy(cayCua(ban));
+  }
+}
+
+const moi = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
+for (const k of ["CI", "VERCEL", "TEST_DATABASE_URL_ADMIN"]) delete moi[k];
+const next = (ban, a) => {
+  const ra = openSync(nhatKy(ban), "a");
+  const p = spawn(process.execPath, ["node_modules/next/dist/bin/next", ...a], { cwd: path.join(cayCua(ban), "app"), env: moi, stdio: ["ignore", ra, ra], detached: true });
+  con.push(p);
+  return p;
+};
+async function chay(ban) {
+  writeFileSync(nhatKy(ban), "");
+  if (!LA_DEV) {
+    const p = next(ban, ["build"]);
+    if (await new Promise((r) => p.on("exit", r)) !== 0) dung(`next build ở bản ${ban} hỏng, xem ${nhatKy(ban)}`);
+  }
+  const p = next(ban, [LA_DEV ? "dev" : "start", "-p", String(CONG[ban])]);
+  for (let i = 0; i < 120; i++) {
+    if (p.exitCode !== null) dung(`next ở bản ${ban} dừng, xem ${nhatKy(ban)}`);
+    if (await fetch(`http://localhost:${CONG[ban]}/login`).then((r) => r.ok, () => false)) return;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  dung(`next ở bản ${ban} không trả lời ở cổng ${CONG[ban]}`);
+}
+
+/** Mở một lượt ở một bản, trên một thẻ trình duyệt mới; trả bản gom. */
+function mo(l, ban) {
+  const f = path.join(tam, `gom-${l.ten}-${ban}.json`);
+  const goc = `http://localhost:${CONG[ban]}`;
+  cli(["run-code", `async (goc0) => {
+    const l = ${JSON.stringify(l)}, goc = ${JSON.stringify(goc)};
+    const page = await goc0.context().newPage();
+    const g = { mo: false, vi: "", man: "", html: "", dap: [], tinh: [], khung: [], console: [], loi: [], hut: 0, ms: [] };
+    const cho = [];
+    const chu = (p) => typeof p === "string" ? p : Buffer.from(p).toString("utf8");
+    page.on("websocket", (ws) => ws.on("framereceived", (e) => g.khung.push(chu(e.payload))));
+    page.on("console", (m) => { g.console.push(m.text()); if (m.type() === "error") g.loi.push(m.text()); });
+    page.on("pageerror", (e) => { g.console.push(String(e)); g.loi.push(String(e)); });
+    page.on("response", (r) => {
+      const tinh = /\\/_next\\/static\\//.test(r.url());
+      if (!r.url().startsWith(goc) || (tinh && !/\\.js(\\?|$)/.test(r.url()))) return;
+      cho.push(r.text().then((t) => (tinh ? g.tinh : g.dap).push(t), () => { if (r.status() < 300) g.hut += 1; }));
+    });
+    try {
+      const dap = await page.goto(goc + l.duong, { waitUntil: "load", timeout: 120000 });
+      if (!dap || dap.status() !== 200) throw new Error("mã " + (dap && dap.status()));
+      if (new URL(page.url()).pathname === "/login") throw new Error("bị đẩy về trang đăng nhập");
+      if (l.bam) {
+        const nut = page.locator(l.bam).first();
+        await nut.waitFor({ timeout: 60000 });
+        await page.waitForTimeout(1500); // chờ gắn sự kiện
+        const post = l.post ? page.waitForResponse((r) => r.request().method() === "POST" && r.url().startsWith(goc) && r.status() === 200, { timeout: 60000 }) : null;
+        await nut.click();
+        if (post) await post;
+        if (l.doiUrl) await page.waitForURL(goc + l.doiUrl, { timeout: 60000 });
+      }
+      g.mo = true;
+      await page.getByText(l.dau).first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {});
+      await page.waitForTimeout(2500);
+      await Promise.all(cho);
+      g.man = await page.evaluate(() => document.body.innerText);
+      g.html = await page.content();
+    } catch (e) { g.mo = false; g.vi = String(e).split("\\n")[0].slice(0, 200); }
+    await page.close();
+    const d = await goc0.context().newPage();
+    const [tai] = await Promise.all([d.waitForEvent("download"), d.evaluate((s) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s])); a.download = "l.json"; a.click(); }, JSON.stringify(g))]);
+    await tai.saveAs(${JSON.stringify(f)});
+    await d.close();
+  }`], 420_000);
+  return JSON.parse(readFileSync(f, "utf8"));
+}
+
+/** Thời gian tải trang đầu của một lượt, xen kẽ hai bản. */
+function tai(l) {
+  const f = path.join(tam, `tai-${l.ten}.json`);
+  cli(["run-code", `async (goc0) => {
+    const ms = { truoc: [], sau: [] }, cong = ${JSON.stringify(CONG)};
+    const page = await goc0.context().newPage();
+    for (let i = 0; i <= ${LAN_TAI}; i++) for (const ban of i % 2 ? ["sau", "truoc"] : ["truoc", "sau"]) {
+      const t = Date.now();
+      await page.goto("http://localhost:" + cong[ban] + ${JSON.stringify(l.duong)}, { waitUntil: "load", timeout: 60000 });
+      if (i) ms[ban].push(Date.now() - t); // lần đầu mỗi bản là làm nóng
+    }
+    const [tai] = await Promise.all([page.waitForEvent("download"), page.evaluate((s) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s])); a.download = "t.json"; a.click(); }, JSON.stringify(ms))]);
+    await tai.saveAs(${JSON.stringify(f)});
+    await page.close();
+  }`], 300_000);
+  return JSON.parse(readFileSync(f, "utf8"));
+}
+
+async function do_() {
+  const pg = createRequire(path.join(GOC, "app/package.json"))("pg");
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  let tk;
+  try { await nap(db); tk = await ensureAccount(db); } finally { await db.end(); }
+  dungCay();
+  await Promise.all(["truoc", "sau"].map(chay));
+  // Cookie theo tên máy, không theo cổng: một lần đăng nhập dùng cho cả hai bản (chung DB phiên).
+  const st = path.join(tam, "state.json");
+  writeFileSync(st, JSON.stringify(await loginState({ base: `http://localhost:${CONG.sau}`, email: tk.email, password: tk.password })), { mode: 0o600 });
+  cli(["open"]);
+  cli(["resize", "1440", "1200"]);
+  cli(["state-load", st]);
+  rmSync(st);
+  const chi = process.env.HT94_LUOT?.split(","); // chỉ để dò lỗi: kết quả thiếu lượt không bao giờ đạt
+  const luot = chi ? LUOT.filter((l) => chi.includes(l.ten)) : LUOT;
+  const g = { truoc: {}, sau: {} };
+  for (const l of luot) for (const ban of ["truoc", "sau"]) {
+    g[ban][l.ten] = mo(l, ban);
+    if (!g[ban][l.ten].mo) console.log(`  ${l.ten} (${ban}): ${g[ban][l.ten].vi}`);
+  }
+  if (!LA_DEV) for (const l of luot) { const t = tai(l); for (const ban of ["truoc", "sau"]) g[ban][l.ten].ms = t[ban]; }
+  writeFileSync(path.join(RA, `${CHE_DO}.json`), JSON.stringify(g));
+  const chan = (readFileSync(nhatKy("sau"), "utf8").match(/đã chặn kênh gỡ lỗi của React/g) ?? []).length;
+  if (chi) console.log(`luong: chạy dò ${luot.length}/${LUOT.length} lượt, không tính là kết quả`);
+  const vao = { luot, ...g, chan };
+  const doi = (ten, sua) => ({ ...g.sau, [ten]: { ...g.sau[ten], ...sua(g.sau[ten]) } });
+  const mau = luot[0].ten;
+  const ket = [LA_DEV ? ketLuanPhatTrien(vao) : ketLuanSanXuat(vao)];
+  if (LA_DEV) {
+    ket.unshift(soChu(vao));
+    // Chiều đỏ trên chính bản gom thật: sửa một chữ của một trang phải bị bắt.
+    if (soChu({ ...vao, sau: doi(mau, (x) => ({ man: x.man.replace(luot[0].dau, "chữ đã sửa") })) }).ma !== 1) ket.push({ ma: 3, dong: [], cuoi: "luong: PHÉP ĐO RỖNG — phép so chữ không bắt được một chữ đã sửa" });
+  } else if (!ketLuanSanXuat({ ...vao, sau: doi(mau, (x) => ({ html: `${x.html}<i>Zorvane</i>` })) }).cuoi.includes("bản sản xuất 1/")) ket.push({ ma: 3, dong: [], cuoi: "luong: PHÉP ĐO RỖNG — bộ đếm không bắt được tên giả cấy vào HTML" });
+  for (const k of ket) for (const d of [...k.dong, k.cuoi]) console.log(d);
+  return chi ? 2 : ket.find((k) => k.ma === 2)?.ma ?? ket.find((k) => k.ma === 3)?.ma ?? ket.find((k) => k.ma)?.ma ?? 0;
+}
+
+const don = () => {
+  try { cli(["close"], 20_000); } catch { /* phiên chưa mở */ }
+  for (const p of con) if (p.exitCode === null) { try { process.kill(-p.pid, "SIGTERM"); } catch { /* đã dừng */ } }
+  rmSync(tam, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+};
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => { don(); process.exit(143); });
+let ma = 2;
+try { ma = await do_(); } catch (e) { console.log(`luong: KHÔNG ĐO ĐƯỢC — ${String(e.message).split("\n")[0].slice(0, 300)}`); ma = e.ma ?? 2; } finally { don(); }
+process.exit(ma);
