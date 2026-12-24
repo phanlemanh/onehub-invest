@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process"
 import { readFileSync, rmSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { ROOT, SERVER, dbRong, mau, moi, pg, them183, xoaDb, MIGRATION } from "./_db.mjs"
+import { ROOT, SERVER, dbRong, mau, moi, pg, xoaDb, MIGRATION } from "./_db.mjs"
 import { tongHopDong } from "../../../pipeline/lib/ai-calls.mjs"
 
 console.log(`root ${ROOT} sha ${spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim()}`)
@@ -50,7 +50,6 @@ await thu.connect()
 const rong = await dbRong(DB_RONG)
 try {
   await thu.query(MIGRATION)
-  await them183(thu)
   await thu.query("delete from ai_calls where viec like 'sca-mau-%'")
   const calls = mau()
   await moi(thu, calls)

@@ -24,15 +24,6 @@ export async function dbRong(ten) {
   return c
 }
 
-/** HT87 trần chung tiền model: trang và khối aiCalls đọc thêm bảng ai_spend và cột bậc giá của migration 183. Chỉ nhận DB thử của
- * hồ sơ này. Dòng giá mồi của lượt trước mang đơn vị đồng, 183 không nhận, nên gỡ trước rồi `moi()` ghi lại. */
-export async function them183(c) {
-  const ten = (await c.query("select current_database() as d")).rows[0].d
-  if (!/^oneinvest_p4_sca_[a-z0-9_]+$/.test(ten)) throw new Error(`them183: DB ${ten} không phải DB thử oneinvest_p4_sca_*`)
-  await c.query("delete from ai_model_prices where model like 'sca-mau-%'")
-  await c.query(readFileSync(path.join(ROOT, "db/migrations/183_tran_chung_tien_model.sql"), "utf8"))
-}
-
 export async function xoaDb(ten) {
   const admin = new pg.Client({ connectionString: `${SERVER}/postgres` })
   await admin.connect()
