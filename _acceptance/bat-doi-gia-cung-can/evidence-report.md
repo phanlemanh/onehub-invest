@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: bat-doi-gia-cung-can
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 4dfee78568cd51ce3b28574c83481f6b3058d9fd
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: bat-doi-gia-cung-can

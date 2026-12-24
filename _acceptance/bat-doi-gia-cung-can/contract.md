@@ -5,7 +5,7 @@ slug: bat-doi-gia-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-23-bat-doi-gia-cung-can-design.md
@@ -195,3 +195,12 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
   Ngoài `npm test`, ba ca đỏ sẵn trên `main` và không đụng tới tệp của hàng này: hai ca AC-3 ở `lib/thi-truong.test.mjs`, một ca RTLD-AC-7 ở `lib/thu-lai-deadlock.test.mjs`.
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
   - Báo cáo chấm: bốn dòng nguồn của E2, E5, E7, E12 được sửa tay sau lượt chấm theo lời Mạnh, vì lưới của kit từ chối «không có nguồn»; bốn lệnh đã chạy lại và đạt đủ số ca.
+  - Trong hợp đồng, AC-3: phép đo ca bài tới muộn chỉ đếm hai ca đỏ, chưa tự kiểm chúng đỏ đúng ở lịch sử giá; lần chấm này nhật ký cho thấy đỏ đúng chỗ.
+  - Ngoài-1: Phép đo E4, E6 đã ký của GT6 từng không chạy được vì GT17 viết lại chỗ tính giá; đã sửa chuỗi neo trong cùng PR và ghim lại GT6.
+  - Ngoài-2: Khi có một bài chỉ ghi giá trên mét vuông lệch giá chen vào, hai bài khác của cùng căn có thể không được gộp: người xem thấy hai dòng và không thấy lần đổi giá. Trên dữ liệu đo ngày 23/12 chưa gặp trường hợp nào.
+  - Ngoài-3: Trong buổi diễn tập, một bước đối chứng có thể báo đạt ngay cả khi lệnh kiểm không chạy được. Người đọc kết quả có thể tin là đã kiểm trong khi chưa.
+  - Ngoài-4: Nếu sau này ai đó đổi mức lệch 2% thành con số khác, các phép kiểm vẫn báo đạt. Khi ấy tin có thể được gộp hay tách sai mà không ai biết.
+  - Ngoài-5: Phép so trên dữ liệu thật đếm được những tin đổi giá trên mét vuông do có thêm diện tích, nhưng không kiểm con số mới có đúng không. Nếu tính sai ở dữ liệu thật, người xem có thể thấy giá trên mét vuông sai mà phép so vẫn báo đạt.
+  - Ngoài-6: Phép đếm tin có giá trên mét vuông vô lý chưa được chứng là phát hiện được khi có lỗi. Nó có thể báo không có tin nào dù thực tế còn, và người xem thấy giá vô lý.
+  - Ngoài-7: Cảnh báo khi công tắc được bật bằng tay chưa được thử trong một lượt nạp thật. Nếu nó không hiện, người vận hành có thể không biết công tắc đã bị bật ngoài lệnh có kiểm.
+  - Ngoài-8: Một bước đối chứng trong buổi diễn tập có thể báo đạt dù không đo được gì. Người đọc kết quả có thể yên tâm nhầm.

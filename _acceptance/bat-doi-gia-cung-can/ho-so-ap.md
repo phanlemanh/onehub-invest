@@ -9,7 +9,7 @@
 | Điều kiện | Ai lo |
 |---|---|
 | Mạnh ký Cổng Bằng chứng GT17 (phủ 176 và cả hai công tắc) | Mạnh |
-| Mạnh cho phép **đích danh** việc tạm dừng lượt đẩy cloud trong buổi áp. Không có lời này thì không áp | Mạnh |
+| Mạnh cho phép **đích danh** việc tạm dừng lượt đẩy cloud trong buổi áp. Không có lời này thì không áp. **Lời cho tối 24/12 đã hết hiệu lực** vì buổi áp dời sang 25/12. **Lời cho 25/12, đã có:** Mạnh gõ 2026-12-24T08:06:50Z «Ba: tạm dừng lượt đẩy cloud tối 25/12 từ khoảng 22:15, nhiều nhất 100 phút: cho phép.»; ZV dừng từ 22:15 khi giám sát ra lời, tự bật lại chậm nhất sau 100 phút, kiểm một lượt đẩy mã 0 | Mạnh |
 | Khoá máy thu mang tên `ap-bat-doi-gia-cung-can` | giám sát |
 | PR đã gộp, checkout chính đã kéo `main`, `pipeline/` không sửa dở | phiên áp |
 | HT89 đã xong: thước của GT5 gom tin hai tầng chạy được trọn và xanh. Chưa xong thì không bật chặng nào | giám sát |
@@ -17,6 +17,22 @@
 | Bắt đầu từ 22:15 giờ VN, xong trước 23:50 | phiên áp |
 
 Lượt nạp nhanh chạy 07:00–22:00 mỗi 15 phút, lượt trọn chạy 00:00. Tới 23:50 mà chặng nào chưa kiểm xong thì lùi chặng ấy.
+
+### Lịch buổi tối 25/12
+
+Giám sát chốt mở hay hoãn chậm nhất 21:45. Lịch này chỉ thêm mốc giờ; lệnh và ngưỡng giữ nguyên.
+
+| Lúc | Việc |
+|---|---|
+| 22:15 | giám sát ra lời «dừng»; phiên áp chạy sao lưu ở mục 1 (khoảng 8 phút) trong lúc ZV chờ lượt đẩy đang chạy xong |
+| khoảng 22:35 | ZV dừng xong lịch đẩy và báo. **Chỉ áp 176, bật công tắc và nạp chặng một khi giám sát đã chuyển tin «đã dừng» của ZV** |
+| sau khi chặng một XANH | chỉ mở chặng hai khi thời gian còn lại tới mốc lùi đủ cho nạp, kiểm và lùi: ít nhất hai lần thời gian lượt nạp chặng một vừa đo, cộng 10 phút (nạp 8 phút thì phải mở trước 22:59). Không đủ thì dừng ở chặng một, chặng hai để hôm khác |
+| **mốc lùi: 23:25 hoặc 70 phút sau lúc dừng thật, mốc nào đến trước** | chặng nào chưa kiểm XANH thì bắt đầu lùi chặng ấy ngay, không sửa tại chỗ |
+| 23:50 | hạn chót: đã lùi và kiểm xong |
+| kiểm xong chặng cuối, hoặc lùi xong | nhắn giám sát ngay để ra lời «bật», không chờ hết 100 phút |
+
+**Lịch đẩy tự bật ở phút 98 kể từ lúc dừng thật, kể cả khi số chưa kiểm xong.** Khi ấy số chưa kiểm sẽ lên cổng Invest; mốc lùi ở trên đặt ra để việc đó không xảy ra.
+Lùi chặng một mất khoảng 10 phút trên M5, máy thu có thể chậm hơn; bước chép DB của `sau-ap.sh` chưa đo trên máy thu.
 
 ### Tạm dừng lượt đẩy cloud
 
