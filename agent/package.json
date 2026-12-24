@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "bash ../db/db-thu.sh oneinvest_suite_agent --chay bash tests/helpers/chay-bo.sh",
+    "test": "bash ../db/db-thu.sh oneinvest_suite_agent --chay bash tests/helpers/chay-bo.sh --test-concurrency=1 \"tests/*.test.ts\"",
     "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {

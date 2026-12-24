@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# chay-bo.sh — trọn bộ test agent, gọi từ `npm test` qua db/db-thu.sh --chay (HT87).
+# chay-bo.sh <cờ và mẫu tệp của node --test> — trọn bộ test agent, gọi từ `npm test` qua db/db-thu.sh --chay (HT87).
 # Lớp trần tiền ghi sổ ở DB và chỉ cho lời gọi giả ghi vào DB oneinvest_suite_*. Ở máy, db-thu đã đặt DATABASE_URL tới DB của lượt. Trên CI
 # không có container one-invest-db nên db-thu chạy thẳng lệnh, DATABASE_URL trống, và DB của job tên «oneinvest»: dựng DB riêng mang tên suite
 # trên cùng Postgres của job, như job pipeline làm cho phép quét lược đồ.
@@ -14,4 +14,4 @@ if [ -z "${DATABASE_URL:-}" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   node ../scripts/ci-db-init.mjs
 fi
 node --import tsx tests/helpers/chuan-bi-tran.ts
-exec node --import tsx --test --test-concurrency=1 "tests/*.test.ts"
+exec node --import tsx --test "$@"
