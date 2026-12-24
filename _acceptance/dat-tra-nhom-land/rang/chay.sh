@@ -29,6 +29,6 @@ case "${1:-}" in
   so-that) shift; exec $TSX $H/probes/so-that.mts "$@" ;;
   pham-vi)
     node $H/rang/pham-vi.mjs
-    db phamvi "cd data-api && npm run typecheck && $T test/*.test.ts" ;;
+    exec bash $H/rang/api-tron.sh ;;
   *) echo "dùng: chay.sh api|ma-tran|can|so-tu-vung|chu|nhat-ky|app|so-that|pham-vi" >&2; exit 2 ;;
 esac

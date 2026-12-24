@@ -15,6 +15,12 @@ if (!/^oneinvest_suite_/.test(url.split("?")[0].split("/").pop() ?? "")) {
 const doc = (tep) => readFileSync(new URL(`db/migrations/${tep}`, GOC), "utf8");
 const AP = doc("184_loai_hinh_dat_nhom_land.sql"), LUI = doc("lui/lui-184.sql");
 const reg = readMappings(new URL(".", GOC).pathname);
+// Câu nạp ref_* phải ở cấp ngoài cùng, đầu dòng: bộ rút CAU_REF của pipeline/scripts/vocab-db.itest.mjs chỉ đọc dạng ấy. Mẫu lấy thẳng từ tệp đó.
+const mau = /const CAU_REF = \/(.+)\/gm;/.exec(readFileSync(new URL("pipeline/scripts/vocab-db.itest.mjs", GOC), "utf8"))?.[1];
+assert.ok(mau, "PB44 không đọc được mẫu CAU_REF của vocab-db.itest.mjs");
+const rut = (sql) => (sql.match(new RegExp(mau, "gm")) ?? []).length;
+assert.equal(rut(AP), 1, "PB44 bộ rút của vocab-db.itest không đọc được câu của 184");
+assert.equal(rut(AP.replace(/^INSERT/m, "  INSERT")), 0, "PB44 chiều đỏ: câu thụt lề vẫn được rút");
 const c = new pg.Client({ connectionString: url });
 await c.connect();
 
