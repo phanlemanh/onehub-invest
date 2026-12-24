@@ -4732,6 +4732,32 @@
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
+      "ma": "GT17",
+      "slug": "bat-doi-gia-cung-can",
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT6"
+      ],
+      "phu": [
+        "GT17"
+      ],
+      "cau_giao": "Bật đổi giá cùng căn trên máy thu: gom hai tầng rồi gộp tin đổi giá, bằng một lệnh có kiểm điều kiện, sau khi ba lỗi của GT6 đã sửa và giá trên mét vuông người rao viết được giữ",
+      "bat_khi": "Trên máy thu, cặp tin S03 cùng người, cùng mã căn chỉ khác giá về 0; bật rồi tắt cho kết quả như chưa từng bật; bật gom hai tầng không đổi giá trên mét vuông của tin nào có cùng giá và diện tích",
+      "vi_sao": "Lượt chấm 5 của GT6 (22/12): bài nạp muộn để lại lịch sử giá sai, tắt công tắc để lại dấu cũ, bài chỉ ghi giá trên mét vuông làm mất giá mới. Đo 23/12 trên bản chép: bật GT5 bằng mã của GT6 thì 228 tin đổi sai giá trên mét vuông.",
+      "vung": [
+        "pipeline/transform-zalo.mjs",
+        "pipeline/cong-tac-gom-tin.mjs",
+        "pipeline/lib/gom-tin*.mjs",
+        "pipeline/lib/lich-su-gia.mjs",
+        "pipeline/lib/bai-anh-thanh-tin.mjs"
+      ],
+      "ghi_chu": "Giám sát cấp mã 23/12. Áp 176 cùng hàng này. Một chữ ký phủ cả hai công tắc, áp hai chặng: 176, gom hai tầng, một lượt nạp, kiểm; đúng mới bật đổi giá. Từ khi GT6 vào main tới khi hàng này gộp: không bật gom hai tầng.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
       "ma": "GT7",
       "slug": "ngan-bai-da-gop",
       "hang": "T2",
@@ -10907,6 +10933,53 @@
       "ghi_chu": "Kề TV18 (lịch thu trên Ops, đang chờ): TV18 là lịch, hàng này là lịch sử lượt chạy; vòng của hàng này quyết gộp hay không. Chỉ mã S0x kèm vai trò (luật 6)."
     },
     {
+      "ma": "BT33",
+      "slug": "luot-ngan-hien-xong-ngay",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "BT33"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "BT6b"
+      ],
+      "cau_giao": "Lượt ngắn đã kết hiện «Xong» ngay ở sổ và trên màn, không đợi lượt sau hay hai giờ; bước mới chưa khai đứng đầu chuỗi thuộc đúng lượt của nó",
+      "bat_khi": "Trên Ops máy thu: hàng Đồng bộ máy chủ có lượt mới nhất chạy 1 trên 11 bước, đã kết, hiện «Xong» ở lần nạp sổ kế tiếp; cấy một bước chưa khai ở đầu chuỗi, hỏng ở lượt sau, thì lượt sau mang nhãn «Hỏng» và lượt trước giữ nguyên",
+      "vi_sao": "Đồng bộ máy chủ chạy 15 phút một lần và thường là lượt ngắn, nên hàng ấy trên màn hầu như luôn «Đang chạy» dù lượt đã xong. Hai việc lộ ra khi soát BT6b, gốc đều ở sổ của BT6.",
+      "vung": [
+        "pipeline/so-luot-chay/**",
+        "db/migrations/**"
+      ],
+      "ghi_chu": "Đổi AC-4 của hồ sơ BT6 so-luot-chay-moi-job đã ký, nên cần Mạnh duyệt phạm vi; view đổi bằng migration mới. Lượt 4 bước của Đồng bộ máy chủ là đoạn đầu của lượt đủ 11 bước: vòng phải quyết cách phân biệt đã kết với đang chạy tiếp. Giám sát giao thêm hàng 24/12."
+    },
+    {
+      "ma": "HT94",
+      "slug": "giau-ten-tho-khi-chay-dev",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT94"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6b"
+      ],
+      "cau_giao": "App chạy chế độ phát triển thì tên nguồn thật ở lại máy chủ: không trang nào đẩy nó xuống trình duyệt qua kênh gỡ lỗi",
+      "bat_khi": "Trên cụm thử có tên nguồn giả, có tin rao và có người bán: mở mọi trang gọi hàm nạp bảng tên nguồn bằng bản phát triển, số trang có tên giả ở HTML, lời đáp, khung WebSocket hay console từ ít nhất 2 về 0; mỗi trang có đối chứng rằng kênh mang dữ liệu của chính trang ấy; bản sản xuất giữ 0",
+      "vi_sao": "Bản phát triển của Next đẩy cả giá trị trung gian của lượt dựng xuống trình duyệt. Hàm nạp bảng tên nguồn, dùng để che chữ, chạy trong lượt dựng nên tên thật đi theo. Đo 24/12 khi làm BT6b: 2 trong 7 trang Ops có tên giả; bản sản xuất 0.",
+      "vung": [
+        "app/src/lib/**",
+        "app/src/components/ops/**",
+        "app/src/app/ops/**"
+      ],
+      "ghi_chu": "Gốc: docSourceNameEntriesVoi ở app/src/lib/mask-source-names.ts, 7 tệp lib gọi. Phạm vi: ops/people, ops/quality và mọi trang gọi hàm ấy, kể cả trang tin bán và trang dự án công khai (đo 0 khi cụm thử chưa có tin rao, chưa đủ kết luận). Trang Nguồn dữ liệu cố ý hiện tên cho vai admin, không tính. Kênh chỉ đẩy khoảng mười đối tượng đầu mỗi giá trị, nên số 0 phải kèm đối chứng. Tới khi xong: xem Ops máy thu bằng bản sản xuất, không mở bản phát triển cho máy khác. Khuôn đo: probes/luong-dev.mjs của BT6b. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
+    },
+    {
       "ma": "BT9",
       "slug": "mot-cua-goi-model",
       "dot": "nen-ba-tang-1512",
@@ -11096,6 +11169,31 @@
         "collector/docs/DATA-CONTRACT.md"
       ],
       "ghi_chu": "Nhận phần căn của DA58 (giám sát đồng ý 22/12), DA58 giữ thửa đất. Số migration xin giám sát sau Cổng Phạm vi. Mục S17 trong DATA-CONTRACT đi qua điều phối liên làn."
+    },
+    {
+      "ma": "ZC33",
+      "slug": "s05-tam-dung-cong-tac",
+      "dot": "s05-tam-dung-2112",
+      "nhom": "collector",
+      "phu": [
+        "ZC33"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [],
+      "cau_giao": "Khi nguồn S05 đang tạm dừng, lượt lịch S05 thoát 0 ngay sau bước thu, trước khoá và bước nạp; bộ thu chỉ trả mã 42 khi lượt lịch bật công tắc S05_MA_TAM_DUNG=1, gọi tay vẫn như cũ",
+      "bat_khi": "Lượt lịch S05 khi nguồn tạm dừng: nhật ký ghi bước thu, script thoát 0, không giữ khoá, không chạy nạp; nguồn mở thì chạy đủ như cũ; đọc trạng thái tạm dừng lỗi thì vẫn chặn (đóng khi ngờ)",
+      "vi_sao": "Lời giao claudedp-2112-15 (LL, 21/12): S05 tạm dừng mà lượt lịch vẫn nạp và báo lỗi giả; ZV viết mã ở nhánh zcode/zv-s05-tam-dung-thoat-som, LL soát đạt 22/12. GS cấp mã ZC33 22/12, chọn thêm hàng ngay trên nhánh.",
+      "vung": [
+        "pipeline/apify-facebook-collector.mjs",
+        "pipeline/scripts/s05-ma-tam-dung.test.mjs",
+        "scripts/apify-facebook-daily.sh",
+        "scripts/apify-facebook-daily.test.mjs",
+        "scripts/s05-khoa-nap.test.mjs",
+        "pipeline/test-nua.json"
+      ],
+      "ghi_chu": "Hàng do LL ghi lúc dựng hồ sơ, 2026-12-22. Triển khai chỉ là gộp main: lượt lịch chạy script từ checkout chính, không plist mới, không khởi động lại dịch vụ."
     },
     {
       "ma": "HT76",
