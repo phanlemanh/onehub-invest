@@ -17,6 +17,11 @@ if [ "$NGUON" = oneinvest ]; then exec bash db/db-thu.sh oneinvest_suite_da81_mt
 [[ "$NGUON" =~ ^oneinvest_[a-z0-9_]+$ ]] || { echo "may-thu: nguồn phải dạng oneinvest_<…>, có «$NGUON»" >&2; exit 2; }
 "${DX[@]}" psql -U oneinvest -h localhost -At -d postgres -c "SELECT 1 FROM pg_database WHERE datname = '$NGUON'" | /usr/bin/grep -q 1 \
   || { echo "may-thu: không có DB $NGUON" >&2; exit 2; }
+# Ổ của cụm phải còn hơn hai lần cỡ DB nguồn, không thì chép giữa chừng làm đầy ổ của mọi lượt khác.
+CO=$("${DX[@]}" psql -U oneinvest -h localhost -At -d postgres -c "SELECT pg_database_size('$NGUON') / 1024") || exit 2
+CON=$("${DX[@]}" bash -c 'df -Pk "${PGDATA:-/var/lib/postgresql/data}"' | awk 'NR == 2 { print $4 }')
+echo "may-thu: DB nguồn $((CO / 1048576)) GB, ổ còn $((CON / 1048576)) GB"
+[ "$CON" -gt $((CO * 2)) ] || { echo "may-thu: ổ DB không đủ chỗ để chép, chưa chép gì" >&2; exit 2; }
 TEN="oneinvest_suite_da81_mt_$$"
 trap '"${DX[@]}" dropdb -U oneinvest -h localhost --force --if-exists "$TEN" >/dev/null 2>&1 || echo "may-thu: chưa xoá được $TEN"' EXIT
 "${DX[@]}" createdb -U oneinvest -h localhost "$TEN" || exit 2
