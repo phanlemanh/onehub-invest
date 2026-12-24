@@ -5,7 +5,7 @@ slug: sua-thuoc-gt5-gom-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-24-sua-thuoc-gt5-gom-tin-design.md
 lo_trinh_ma: HT89
 approved_by: Mạnh
@@ -74,3 +74,12 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 - Thước nào đỏ vì dữ liệu hay mã mới, không vì chỗ neo, thì dừng và báo giám sát; không chỉnh ngưỡng hay số đã ký cho khớp.
 - Hai thước `phan-khu` và `chay-thu` đặt tên DB thử cứng, nên lệnh chạy thêm một chữ vào tên ấy để hai bản mã không xoá DB của nhau. Ngoài chỗ đó là đúng lệnh của GT5.
 - Không ghi DB máy thu, không chạm cloud, không migration. Gộp là xong, không có bước áp.
+- Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này có người sửa một trong ba phép đo này, hệ thống không tự đo lại, và bằng chứng cũ vẫn được coi là còn hiệu lực. — `_acceptance/sua-thuoc-gt5-gom-tin/evals.yaml:27`
+- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi người vận hành ngắt lượt đo, các phần đo vẫn chạy ngầm; chạy lại ngay có thể ra kết quả đỏ giả hoặc số lẫn nhau, và máy bị chiếm thêm. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
+- Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Ngắt hoặc quá giờ lượt đo không dừng hẳn được nó; lượt chạy lại có thể bị lượt cũ phá và báo đỏ giả. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
+- Ngoài-5 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi không đọc được bản chép dữ liệu, lượt đo không nói rõ là không đo được mà có thể báo đỏ, hoặc in ngày giờ để trống. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh:17`
+- Ngoài-6 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu bước thử lỗi cố ý bị trục trặc, phép đo vẫn báo đạt dù chưa chứng minh được là nó bắt được lỗi; người xem phải tự tìm đủ hai dòng báo đã bắt lỗi. — `_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh:52`
+- Ngoài-7 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Sau này khi mã chung thay đổi, lượt đo lại có thể báo đỏ dù bản mã đang đo không đổi. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh:27`
+- Ngoài-8 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Phép đo có thể báo đạt cả khi phần thử lỗi cố ý bị hỏng giữa chừng, nên người ký không thể chỉ nhìn chữ đạt. — `_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh:51`
+- Ngoài-9 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu bản chép dữ liệu bị dựng lại giữa lượt đo, hệ thống vẫn báo đạt; người đọc phải tự so hai dòng ngày giờ. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh:17`
+- Ngoài-11 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Một trường hợp chỗ cấy lỗi thử bị trùng hai nơi chưa được kiểm riêng, nên nếu công cụ xử lý sai ở đó thì chưa ai biết. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/neo.mjs:61`

@@ -1,77 +1,78 @@
 {
- "feature_plain": "Sửa bộ thước đo của GT5 (gom tin S03 hai tầng) để nó chạy hết được trên mã đang có và trên mã GT17, trước buổi bật tối nay. Chỉ đổi thước, không đổi sản phẩm.",
- "will_do": [
-  {
-   "id": "AC-1",
-   "p": "Sẽ cấy được hai lỗi thử vào cả ba bản mã: mã lúc Mạnh ký, mã main và mã GT17. Trên mã lúc ký, thước mới tạo ra cùng lỗi thử như thước cũ; mất chỗ cấy thì thước dừng và nêu tên chỗ ấy."
-  },
-  {
-   "id": "AC-2",
-   "p": "Sẽ chạy đủ bảy thước của GT5 trên cả mã main lẫn mã GT17, với bản chép DB máy thu, và cả bảy đều xanh ở hai bản mã."
-  },
-  {
-   "id": "AC-3",
-   "p": "Sẽ khiến thước tự nói khi phép so «tắt công tắc thì như cũ» không chứng được gì, vì hai phía là cùng một mã."
-  },
-  {
-   "id": "AC-4",
-   "p": "Sẽ chỉ đổi tám tệp thước của GT5. Mã sản phẩm, tiêu chí, ngưỡng và số Mạnh đã ký giữ nguyên từng dòng."
-  }
- ],
- "wont_do": [
-  {
-   "id": "OOS-1",
-   "p": "Không sửa thước của GT9; việc ấy tách thành HT92."
-  },
-  {
-   "id": "OOS-2",
-   "p": "Không bật GT5 hay đổi giá cùng căn, không sửa mã gom tin, không ghi DB máy thu."
-  },
-  {
-   "id": "OOS-3",
-   "p": "Không ghim lại hồ sơ GT5 và không sửa báo cáo đã ký của nó."
-  }
- ],
- "coverage_plain": [
-  {
-   "i": 0,
-   "p": "Hai lỗi thử được cấy trên ba bản mã: lúc ký, main và GT17 (AC-1)."
-  },
-  {
-   "i": 1,
-   "p": "Bảy thước được chạy trên hai bản mã, đủ mười phép đo của GT5 (AC-2). Bốn bộ test chung không chạy lại, vì mã sản phẩm không đổi."
-  },
-  {
-   "i": 2,
-   "p": "Dòng nhập tên trong mã được thử ở ba dạng, chỗ cấy được thử khi còn, mất và trùng hai lần (AC-1)."
-  },
-  {
-   "i": 3,
-   "p": "Phép tự báo được thử khi hai phía trùng mã, khác mã và thiếu tệp (AC-3)."
-  }
- ],
- "gap_probe_plain": [
-  {
-   "i": 0,
-   "p": "Bản đầu bỏ việc chạy thước trên mã GT17, tức mã sẽ thật sự chạy tối nay. Nay chạy đủ trên cả hai bản mã."
-  },
-  {
-   "i": 1,
-   "p": "Bản đầu nói lỗi thử mới giống hệt lỗi thử cũ, trong khi bản thứ hai khác một dòng. Nay nói đúng mức và in ra dòng khác."
-  },
-  {
-   "i": 2,
-   "p": "Trên main, phép so «tắt thì như cũ» so mã với chính nó. Nay thước tự nói điều đó, và đo thêm với mã trước khi có GT5. Chạy thử: 17.377 tin, 0 tin lệch ở cả hai bản mã."
-  },
-  {
-   "i": 3,
-   "p": "Bản đầu không ghi giờ của bản chép DB và chưa chạy thử. Nay in giờ và đã chạy thử sáng 24/12 trên bản chép dựng 14:00 ngày 23/12: cả bảy thước xanh trên cả main và GT17. Danh sách phân khu 117/117, gộp nhầm 2/85 như báo cáo đã ký."
-  },
-  {
-   "i": 4,
-   "p": "Mã nhận diện bản mã viết tắt, danh sách tệp soát hẹp hơn lời hứa. Đã ghi đủ mã; danh sách vẫn để hẹp, bù bằng việc soát lại ngay trước khi mở PR."
-  }
- ],
- "decisions": [],
- "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: chạy thử cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp."
+  "feature_plain": "Sửa bộ thước đo của GT5 (gom tin S03 hai tầng) để nó chạy hết được trên mã đang có và trên mã GT17, trước buổi bật tối nay. Chỉ đổi thước, không đổi sản phẩm.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ cấy được hai lỗi thử vào cả ba bản mã: mã lúc Mạnh ký, mã main và mã GT17. Trên mã lúc ký, thước mới tạo ra cùng lỗi thử như thước cũ; mất chỗ cấy thì thước dừng và nêu tên chỗ ấy."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ chạy đủ bảy thước của GT5 trên cả mã main lẫn mã GT17, với bản chép DB máy thu, và cả bảy đều xanh ở hai bản mã."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ khiến thước tự nói khi phép so «tắt công tắc thì như cũ» không chứng được gì, vì hai phía là cùng một mã."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chỉ đổi tám tệp thước của GT5. Mã sản phẩm, tiêu chí, ngưỡng và số Mạnh đã ký giữ nguyên từng dòng."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "Không sửa thước của GT9; việc ấy tách thành HT92."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không bật GT5 hay đổi giá cùng căn, không sửa mã gom tin, không ghi DB máy thu."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không ghim lại hồ sơ GT5 và không sửa báo cáo đã ký của nó."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Hai lỗi thử được cấy trên ba bản mã: lúc ký, main và GT17 (AC-1)."
+    },
+    {
+      "i": 1,
+      "p": "Bảy thước được chạy trên hai bản mã, đủ mười phép đo của GT5 (AC-2). Bốn bộ test chung không chạy lại, vì mã sản phẩm không đổi."
+    },
+    {
+      "i": 2,
+      "p": "Dòng nhập tên trong mã được thử ở ba dạng, chỗ cấy được thử khi còn, mất và trùng hai lần (AC-1)."
+    },
+    {
+      "i": 3,
+      "p": "Phép tự báo được thử khi hai phía trùng mã, khác mã và thiếu tệp (AC-3)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Bản đầu bỏ việc chạy thước trên mã GT17, tức mã sẽ thật sự chạy tối nay. Nay chạy đủ trên cả hai bản mã."
+    },
+    {
+      "i": 1,
+      "p": "Bản đầu nói lỗi thử mới giống hệt lỗi thử cũ, trong khi bản thứ hai khác một dòng. Nay nói đúng mức và in ra dòng khác."
+    },
+    {
+      "i": 2,
+      "p": "Trên main, phép so «tắt thì như cũ» so mã với chính nó. Nay thước tự nói điều đó, và đo thêm với mã trước khi có GT5. Chạy thử: 17.377 tin, 0 tin lệch ở cả hai bản mã."
+    },
+    {
+      "i": 3,
+      "p": "Bản đầu không ghi giờ của bản chép DB và chưa chạy thử. Nay in giờ và đã chạy thử sáng 24/12 trên bản chép dựng 14:00 ngày 23/12: cả bảy thước xanh trên cả main và GT17. Danh sách phân khu 117/117, gộp nhầm 2/85 như báo cáo đã ký."
+    },
+    {
+      "i": 4,
+      "p": "Mã nhận diện bản mã viết tắt, danh sách tệp soát hẹp hơn lời hứa. Đã ghi đủ mã; danh sách vẫn để hẹp, bù bằng việc soát lại ngay trước khi mở PR."
+    }
+  ],
+  "decisions": [],
+  "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: lượt chấm cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp.",
+  "analyst_plain": "Phép đo của hàng này là phép đo mới nên không chạy được trên mã cũ để so. Bù lại, mỗi lượt đều cố ý cấy hai lỗi thử, và cả hai bị bắt trên main lẫn GT17."
 }
