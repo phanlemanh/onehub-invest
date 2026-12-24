@@ -1,7 +1,8 @@
 // so-bam-cloud.mjs — sổ băm của sync-cloud (HT10 cloud-sync-tang-dan-va-tran, migration 153). Sổ ghi «cloud đang giữ dòng khoá pk
 // của bảng tbl với băm h» — băm dòng THÔ đọc từ máy thu (trước che), bỏ cột giờ chung. Lượt tăng dần so dòng đọc được với sổ để chỉ
-// gửi dòng mới hay đổi băm và khoá vắng. Sổ chỉ ghi SAU khi tráo COMMIT; không biết tráo đã COMMIT hay chưa thì đánh dấu hỏng → lượt
-// trọn. Thiết kế: docs/superpowers/specs/2026-12-01-cloud-sync-tang-dan-va-tran-design.md §1–§3.
+// gửi dòng mới hay đổi băm và khoá vắng. Sổ chỉ ghi SAU khi tráo COMMIT. Lượt hỏng để lại dấu cho lượt kế (HT85: pha hỏng, mã lượt cloud đã
+// nhận, số lần thử lại). Thiết kế: docs/superpowers/specs/2026-12-01-cloud-sync-tang-dan-va-tran-design.md §1–§3 và
+// docs/superpowers/specs/2026-12-23-bat-lai-dong-bo-tang-dan-design.md.
 
 import { createHash } from "node:crypto";
 import { tachDong } from "./dong-json.mjs";
@@ -60,15 +61,28 @@ export function bamTuDien(entries) {
   return createHash("sha256").update(s).digest("hex").slice(0, 32);
 }
 
+const jsonHay = (v) => {
+  try {
+    const o = JSON.parse(v);
+    return o && typeof o === "object" ? o : null;
+  } catch {
+    return null;
+  }
+};
+const CO_BANG = "SELECT to_regclass('cloud_sync_ledger') IS NOT NULL AND to_regclass('cloud_sync_ledger_meta') IS NOT NULL AS co";
+/** Máy thu có hai bảng sổ (migration 153)? Tra theo search_path, đúng như các câu đọc/ghi sổ (không kèm lược đồ): kiểm `public.` mà đọc
+ *  theo search_path thì DB có 153 ở public nhưng phiên trỏ lược đồ khác (lượt E4c, CI) thấy «có bảng» rồi sập ở câu đọc. */
+const coBangSo = async (c) => (await c.query(CO_BANG)).rows[0].co;
+
 /**
- * Đọc sổ trong giao dịch đang mở của `c`. Trả { trangThai: 'vang'|'rong'|'tot'|'hong', lyDo, tuDien, tronNgay, bang: Map(tbl →
- * Map(pk → h base64)), soDong }. 'vang' = DB chưa có migration 153 (chạy trọn, không ghi sổ).
+ * Đọc sổ trong giao dịch đang mở của `c`. Trả { trangThai: 'vang'|'rong'|'tot'|'hong', lyDo, tuDien, tronNgay, bang: Map(tbl → Map(pk → h
+ * base64)), soDong, demBang: Map(tbl → số dòng) } và trạng thái HT85: luotNhan (mã lượt gần nhất cloud đã nhận, null = chưa có), thuLai (số
+ * lượt liền đã bắt đầu gửi mà chưa xong), epTron (chữ của lệnh ép), mo: Map(bảng → { xoa, ly_do, luc, tho }), chan ({ bảng: … } hay null).
+ * 'vang' = DB chưa có migration 153 (chạy trọn, không ghi sổ). `doc: false` chỉ đếm, không nạp băm.
  */
 export async function docSo(c, { doc = true } = {}) {
-  // Tra theo search_path, đúng như các câu đọc/ghi sổ dưới (không kèm lược đồ): kiểm `public.` mà đọc theo search_path thì DB có 153
-  // ở public nhưng phiên trỏ lược đồ khác (lượt E4c, CI) thấy «có bảng» rồi sập ở câu đọc.
-  const [{ co }] = (await c.query("SELECT to_regclass('cloud_sync_ledger') IS NOT NULL AND to_regclass('cloud_sync_ledger_meta') IS NOT NULL AS co")).rows;
-  if (!co) return { trangThai: "vang", lyDo: "chưa có bảng sổ (migration 153)", bang: new Map(), soDong: 0 };
+  const moi = { luotNhan: null, thuLai: 0, epTron: null, mo: new Map(), chan: null, demBang: new Map() };
+  if (!(await coBangSo(c))) return { trangThai: "vang", lyDo: "chưa có bảng sổ (migration 153)", bang: new Map(), soDong: 0, ...moi };
   const meta = Object.fromEntries((await c.query("SELECT k, v FROM cloud_sync_ledger_meta")).rows.map((r) => [r.k, r.v]));
   const bang = new Map();
   let soDong = 0;
@@ -78,11 +92,20 @@ export async function docSo(c, { doc = true } = {}) {
       (bang.get(r.tbl) ?? bang.set(r.tbl, new Map()).get(r.tbl)).set(r.pk, r.h);
       soDong++;
     }
+    for (const [t, m] of bang) moi.demBang.set(t, m.size);
   } else {
-    soDong = Number((await c.query("SELECT count(*)::bigint AS n FROM cloud_sync_ledger")).rows[0].n);
+    for (const r of (await c.query("SELECT tbl, count(*)::bigint AS n FROM cloud_sync_ledger GROUP BY tbl")).rows) {
+      moi.demBang.set(r.tbl, Number(r.n));
+      soDong += Number(r.n);
+    }
   }
+  moi.luotNhan = meta.luot_nhan ?? null;
+  moi.thuLai = Number(meta.thu_lai ?? 0) || 0;
+  moi.epTron = meta.ep_tron ?? null;
+  moi.chan = jsonHay(meta.chan);
+  for (const [k, v] of Object.entries(meta)) if (k.startsWith("mo:")) moi.mo.set(k.slice(3), { ...jsonHay(v), tho: v });
   const trangThai = meta.hong ? "hong" : soDong === 0 || !meta.tu_dien ? "rong" : "tot";
-  return { trangThai, lyDo: meta.hong ?? null, tuDien: meta.tu_dien ?? null, tronNgay: meta.tron_ngay ?? null, bang, soDong };
+  return { trangThai, lyDo: meta.hong ?? null, tuDien: meta.tu_dien ?? null, tronNgay: meta.tron_ngay ?? null, bang, soDong, ...moi };
 }
 
 /**
@@ -115,13 +138,18 @@ const LO = 20000;
 
 /**
  * Ghi sổ sau COMMIT, một giao dịch trên `c` (máy thu). `bang`: Map(tbl → { moi: Map(pk → h), gui: [pk], xoa: [pk] }). `tron`: thay
- * cả sổ bằng `moi` của mọi bảng; không thì chỉ xoá khoá `xoa` và ghi đè khoá `gui`. Xoá cờ hỏng, ghi băm từ điển (và ngày đối soát khi
- * `tronNgay`).
+ * sổ của ĐÚNG các bảng trong `bang` bằng `moi` — bảng lượt này bỏ qua giữ sổ của nó, vì cloud vẫn giữ dòng cũ của nó (HT85 AC-3: xoá cả sổ thì
+ * khi bảng có lại, dòng máy thu đã bỏ nằm mãi trên cloud); không thì chỉ xoá khoá `xoa` và ghi đè khoá `gui`. `boBam`: băm cũ không dùng được
+ * nữa (sổ hỏng hay từ điển che đổi) → bảng bị bỏ qua giữ khoá, băm về rỗng để dòng nào cũng gửi lại. Cùng giao dịch: ghi mã lượt cloud đã nhận,
+ * băm từ điển (và ngày đối soát khi `tronNgay`); xoá cờ hỏng, số lần thử lại, dấu chặn; `daDoc` = { epTron, mo } lượt này đã đọc — chỉ xoá đúng
+ * chữ ấy, lệnh gõ giữa lượt còn cho lượt kế.
  */
-export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null }) {
+export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null, boBam = false, daDoc = {} }) {
+  const dat = (k, v) => c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [k, v]);
   await c.query("BEGIN");
   try {
-    if (tron) await c.query("DELETE FROM cloud_sync_ledger");
+    if (tron) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = ANY($1::text[])", [[...bang.keys()]]);
+    if (boBam) await c.query("UPDATE cloud_sync_ledger SET h = '' WHERE tbl <> ALL($1::text[])", [[...bang.keys()]]);
     for (const [tbl, { moi, gui = [], xoa = [] }] of bang) {
       if (!tron && xoa.length) {
         for (let i = 0; i < xoa.length; i += LO) await c.query("DELETE FROM cloud_sync_ledger WHERE tbl = $1 AND pk = ANY($2::text[])", [tbl, xoa.slice(i, i + LO)]);
@@ -137,9 +165,12 @@ export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = n
         );
       }
     }
-    await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k = 'hong'");
-    await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('tu_dien', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [tuDien]);
-    if (tronNgay) await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('tron_ngay', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [tronNgay]);
+    await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k IN ('hong', 'thu_lai', 'chan')");
+    const dung = [...(daDoc.epTron ? [["ep_tron", daDoc.epTron]] : []), ...[...(daDoc.mo ?? [])].map(([t, m]) => [`mo:${t}`, m.tho])];
+    for (const [k, v] of dung) await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k = $1 AND v = $2", [k, v]);
+    await dat("tu_dien", tuDien);
+    await dat("luot_nhan", runId);
+    if (tronNgay) await dat("tron_ngay", tronNgay);
     await c.query("COMMIT");
   } catch (e) {
     await c.query("ROLLBACK").catch(() => {});
@@ -150,6 +181,24 @@ export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = n
 /** Đánh dấu sổ hỏng (lượt kế chạy trọn). Không ném: lỗi ghi cờ chỉ in ra bên gọi. */
 export async function danhDauHong(c, lyDo) {
   await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('hong', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [String(lyDo).slice(0, 500)]);
+}
+
+/** HT85: lượt hỏng ở `pha` → lượt kế chép trọn và in pha ấy. Máy thu chưa có bảng sổ thì không làm gì. */
+export async function ghiHong(c, pha) {
+  if (await coBangSo(c)) await danhDauHong(c, `pha ${pha}`);
+}
+/** HT85: cộng một TRƯỚC khi gửi (không ở lúc bắt lỗi, để lượt bị giết giữa chừng cũng được đếm); lượt xong thì ghiSo xoá. Trả số mới. */
+export async function tangThuLai(c) {
+  if (!(await coBangSo(c))) return 0;
+  const { rows } = await c.query(`INSERT INTO cloud_sync_ledger_meta AS m (k, v) VALUES ('thu_lai', '1')
+    ON CONFLICT (k) DO UPDATE SET v = (CASE WHEN m.v ~ '^[0-9]{1,6}$' THEN m.v::int ELSE 0 END + 1)::text RETURNING v`);
+  return Number(rows[0].v);
+}
+/** HT85: ghi (hay gỡ, khi null) danh sách bảng đang bị chặn xoá: { bảng: { xoa, so, tu } }. */
+export async function ghiChan(c, chan) {
+  if (!(await coBangSo(c))) return;
+  if (chan) await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('chan', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [JSON.stringify(chan)]);
+  else await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k = 'chan'");
 }
 
 /** Ngày giờ VN (UTC+7) của một thời điểm: { ngay: 'YYYY-MM-DD', gio: 0–23 }. */
@@ -174,18 +223,51 @@ export function bienGio(env, ten, macDinh) {
   return Number(v);
 }
 
+/** Số lượt liền đã bắt đầu gửi mà chưa xong thì thôi thử tăng dần (HT85 AC-4). */
+export const THU_LAI_TOI_DA = 3;
+/** Ba biến của lượt đọc được từ tệp cấu hình máy thu (cloud.env). Giữ nguyên chữ sau dấu bằng, kể cả rỗng, để bienSo nêu tên biến sai; một biến
+ *  khai nhiều dòng thì dòng cuối thắng, như khi shell nạp tệp. */
+export const BIEN_TEP = Object.freeze(["CLOUD_SYNC_KIEU", "CLOUD_SYNC_TRAN_GIAY", "CLOUD_SYNC_DOI_TOI_DA"]);
+export function docCauHinhTep(chu) {
+  const o = {};
+  for (const [, k, v] of String(chu).matchAll(/^([A-Z_]+)=([^\r\n]*)\r?$/gm)) if (BIEN_TEP.includes(k)) o[k] = v;
+  return o;
+}
+
 /**
- * Chọn kiểu lượt. Thứ tự: công tắc CLOUD_SYNC_KIEU khác `tang-dan` (vắng = tron: đường tăng dần chỉ bật khi có lời Hỏi-3, hồ sơ
- * áp bước 3) → `--tron` → sổ vắng/rỗng/hỏng → từ điển che đổi → lượt đầu sau giờ đối soát (CLOUD_SYNC_TRON_GIO, mặc định 03 giờ VN)
- * của một ngày chưa đối soát → tăng dần. Trả { kieu: 'tron'|'tang-dan', lyDo }.
+ * Chọn kiểu lượt. Dừng ở lý do chép trọn đầu tiên đúng: công tắc CLOUD_SYNC_KIEU khác `tang-dan` (vắng = tron) → `--tron` → lệnh ép → sổ
+ * vắng/rỗng/hỏng → sổ chưa có mã lượt → mã lượt trên cloud (`dauCloud`) khác sổ hay không đọc được (null) → THU_LAI_TOI_DA lượt liền gửi hỏng →
+ * số dòng cloud khác sổ (`lechSo`: [{ bang, cloud, so }]) → từ điển che đổi → lượt đầu sau giờ đối soát (CLOUD_SYNC_TRON_GIO, mặc định 03 giờ VN)
+ * của một ngày chưa đối soát. Không lý do nào → tăng dần. `so.luotNhan`, `dauCloud` để `undefined` là bên gọi không hỏi (lượt khô, ca thuần của
+ * HT10); null là đã hỏi mà không có. Trả { kieu: 'tron'|'tang-dan', lyDo }.
  */
-export function chonKieu({ so, tuDien, now = new Date(), env = process.env, co = {} }) {
-  if (env.CLOUD_SYNC_KIEU !== "tang-dan") return { kieu: "tron", lyDo: `CLOUD_SYNC_KIEU=${env.CLOUD_SYNC_KIEU ?? "(vắng)"}` };
-  if (co.tron) return { kieu: "tron", lyDo: "--tron" };
-  if (so.trangThai !== "tot") return { kieu: "tron", lyDo: `sổ ${so.trangThai}${so.lyDo ? `: ${so.lyDo}` : ""}` };
-  if (so.tuDien !== tuDien) return { kieu: "tron", lyDo: "từ điển che đổi" };
+export function chonKieu({ so, tuDien, now = new Date(), env = process.env, co = {}, dauCloud, lechSo = [] }) {
+  const tron = (lyDo) => ({ kieu: "tron", lyDo });
+  if (env.CLOUD_SYNC_KIEU !== "tang-dan") return tron(`CLOUD_SYNC_KIEU=${env.CLOUD_SYNC_KIEU ?? "(vắng)"}`);
+  if (co.tron) return tron("--tron");
+  if (so.epTron) return tron("ép một lượt trọn");
+  const pha = so.trangThai === "hong" && so.lyDo?.match(/^pha (\S+)$/)?.[1];
+  if (pha) return tron(`lượt trước hỏng ở pha ${pha}`);
+  if (so.trangThai !== "tot") return tron(`sổ ${so.trangThai}${so.lyDo ? `: ${so.lyDo}` : ""}`);
+  if (so.luotNhan === null) return tron("sổ chưa có mã lượt");
+  if (dauCloud === null) return tron("không đọc được mã lượt trên cloud");
+  if (dauCloud !== undefined && dauCloud !== so.luotNhan) return tron("mã lượt trên cloud khác sổ");
+  if (so.thuLai >= THU_LAI_TOI_DA) return tron("ba lượt liền gửi hỏng");
+  if (lechSo.length) return tron(`cloud khác sổ: ${lechSo.map((l) => `${l.bang} ${l.cloud} so ${l.so}`).join(", ")}`);
+  if (so.tuDien !== tuDien) return tron("từ điển che đổi");
   const gioDs = bienGio(env, "CLOUD_SYNC_TRON_GIO", 3);
   const { ngay, gio } = gioVn(now);
-  if (gio >= gioDs && so.tronNgay !== ngay) return { kieu: "tron", lyDo: `đối soát ngày ${ngay}` };
+  if (gio >= gioDs && so.tronNgay !== ngay) return tron(`đối soát ngày ${ngay}`);
   return { kieu: "tang-dan", lyDo: null };
+}
+
+/**
+ * HT85 AC-1: lượt tăng dần sắp gửi `dong` dòng (gồm khoá xoá và dòng con kéo theo) có nên chép trọn luôn không. Trả null hay lý do. `daChay` giây
+ * đã qua của lượt, `tran` trần lượt tăng dần, `giayNghin` giây ước cho mỗi nghìn dòng.
+ */
+export function quaNhieu({ dong, daChay, tran, doiToiDa, giayNghin }) {
+  if (dong > doiToiDa) return `đổi ${dong} dòng, quá ${doiToiDa}`;
+  const them = (dong * giayNghin) / 1000;
+  if (dong > 0 && daChay + them > tran) return `không đủ thời gian: đã ${daChay.toFixed(1)} s, ước thêm ${them.toFixed(1)} s, trần ${tran} s`;
+  return null;
 }
