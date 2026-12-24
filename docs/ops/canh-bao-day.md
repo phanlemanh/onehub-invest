@@ -171,7 +171,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 
 | Tên trong issue | Job | Ngưỡng | Việc cần làm |
 |---|---|---|---|
-| `cloud-sync` | đồng bộ cloud mỗi 28′ | 2 lượt liền, một lượt deadlock, hoặc thước «Đồng bộ cloud» đỏ | đọc `pipeline/logs/cloud-sync.log` ở lượt đỏ; bước `sync-cloud` hỏng thì xem mục cloud-sync của `docs/ops/runtime-map.md` |
+| `cloud-sync` | đồng bộ cloud mỗi 28′ | 2 lượt liền, một lượt deadlock, hoặc thước «Đồng bộ cloud» đỏ | đọc `pipeline/logs/cloud-sync.log` ở lượt đỏ; bước `sync-cloud` hỏng thì xem mục cloud-sync của `docs/ops/runtime-map.md`. `SYNC FAIL [shrink]`: đọc dòng `CHẶN XOÁ`, tìm vì sao máy thu mất dòng, rồi mới dùng lệnh `mo-chan` in sẵn. Tăng dần hỏng hai lần trong 24 giờ: `node scripts/cloud-sync-kieu.mjs tat` |
 | `s03-nap-15phut` | nạp nhanh S03 mỗi 15′ | 2 lượt liền, hoặc một lượt deadlock | đọc `pipeline/logs/s03-nap-15phut.log`; deadlock thì xem hàng VH7 |
 | `s03-nap-dem` | job nạp đêm của S03 | 1, hoặc một lượt deadlock | đọc nhật ký của job nạp đêm S03; dòng `401`, `402`, `het-tien`, `khoa` hay `thieu-khoa` thì xem ví và khoá model |
 | `thu-duoi-s06` | thu đuôi S06 | 6 lượt liền | báo làn ZT |

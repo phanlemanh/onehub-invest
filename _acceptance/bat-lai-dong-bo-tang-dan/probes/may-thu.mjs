@@ -1,0 +1,139 @@
+// may-thu.mjs <sync-cloud.mjs của mã đối chứng> — HT85 E7 (AC-7). Chạy trong cụm dùng một lần, gọi qua may-thu.sh. Chỉ in số đếm, giây, MB, tên bảng.
+import { spawn, spawnSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import * as SC from "../../../pipeline/sync-cloud.mjs";
+import { khoaVaBam } from "../../../pipeline/lib/so-bam-cloud.mjs";
+import { FILL_CLOUD, MK, nanCloud, q, urlDb } from "../../../pipeline/tests-lib/cum-cloud.mjs";
+import { scramVerifier } from "../../../scripts/sync-swap-mat-khau.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const MA_MOI = path.resolve(HERE, "../../../pipeline/sync-cloud.mjs");
+const pg = createRequire(MA_MOI)("pg");
+const MA_NEN = process.argv[2];
+const CT = process.env.DB_THU_CONTAINER;
+const TRAN_DOC = 75;
+const hong = [];
+const ket = (ma, chu) => { console.log(chu); process.exit(ma); };
+if (!CT || !MA_NEN) ket(2, "may-thu.mjs: chỉ chạy qua may-thu.sh");
+const gio = async (ten, f) => { const t = Date.now(); const r = await f(); console.log(`${ten}: ${((Date.now() - t) / 1000).toFixed(0)} s`); return r; };
+const mo = async (db, them = {}) => { const c = new pg.Client({ connectionString: urlDb(db), ...them }); await c.connect(); return c; };
+
+/** Chép bằng ống pg_dump | psql giữa hai container; hỏng một đầu là hỏng. */
+function chep(db, coDuLieu) {
+  const r = spawnSync("bash", ["-c", `set -o pipefail; docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localhost --no-owner --no-acl \
+    --exclude-extension=pg_cron --exclude-schema=cron ${coDuLieu ? "--exclude-table-data=stg_calendar --exclude-table-data=stg_abnb_nights" : "--schema-only"} oneinvest_may_thu \
+    | docker exec -i -e PGPASSWORD=oneinvest "$1" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d "$2" >/dev/null`, "_", CT, db], { encoding: "utf8" });
+  if (r.status !== 0) ket(2, `may-thu: chép ${db} hỏng (mã ${r.status}): ${String(r.stderr).split("\n").filter(Boolean).slice(-2).join(" · ").slice(0, 300)}`);
+}
+const sys = await mo("postgres");
+for (const d of ["may_that", "cloud_that"]) await sys.query(`CREATE DATABASE ${d} TEMPLATE template0`);
+await gio("chép dữ liệu máy thu", async () => chep("may_that", true));
+chep("cloud_that", false);
+const M = await mo("may_that");
+await gio("ANALYZE", () => M.query("ANALYZE"));
+const C = await mo("cloud_that");
+await C.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN')");
+await nanCloud(C);
+await C.query("DROP TABLE public.ref_thu");
+for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"]]) await C.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
+await C.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
+await C.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
+// Bản chép có thể mang sổ băm của lượt thật: bỏ, cloud thử trống nên sổ phải dựng lại từ đầu. Gỡ trigger lịch sử khi đổi dữ liệu thử.
+await M.query("TRUNCATE cloud_sync_ledger, cloud_sync_ledger_meta");
+await M.query("SET session_replication_role = replica");
+
+const u = new URL(process.env.DATABASE_URL);
+const luot = (tep, kieu) => new Promise((ok) => {
+  let ra = "", loi = "";
+  const doi = { may: urlDb("may_that"), cloud: urlDb("cloud_that"), kieu, gio: "2026-12-24T03:00:00Z", swap: { host: u.hostname, port: Number(u.port), user: "sync_swap", password: MK, database: "cloud_that" } };
+  const p = spawn(process.execPath, ["--max-old-space-size=12000", path.join(HERE, "may-thu-luot.mjs"), tep, JSON.stringify(doi)], { env: { PATH: process.env.PATH, HOME: "/khong-co" } });
+  p.stdout.on("data", (d) => (ra += d));
+  p.stderr.on("data", (d) => (loi += d));
+  p.on("close", (code) => {
+    const dong = ra.trim().split("\n").at(-1);
+    try { ok(JSON.parse(dong)); } catch { ket(1, `lượt chết (mã ${code}): ${loi.split("\n").filter(Boolean).slice(0, 3).join(" · ").slice(0, 400)}`); }
+  });
+});
+const inLuot = (ten, r) => {
+  console.log(`${ten}: mã ${r.ma} · ${r.kieu} · ${r.giay.toFixed(1)} s · đỉnh bộ nhớ ${r.rssMB} MB · gửi ${r.gui} · xoá ${r.xoa}`);
+  console.log(`  pha: ${Object.entries(r.timings ?? {}).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ")}`);
+  const g = Object.entries(r.soGui ?? {}).filter(([, n]) => n);
+  if (g.length && g.length < 12) console.log(`  gửi theo bảng: ${g.map(([b, n]) => `${b} ${n}`).join(" · ")}`);
+  for (const d of r.dau) console.log(`  ${d.trim()}`);
+  if (r.ma !== 0) hong.push(`${ten}: lượt hỏng`);
+};
+
+/** So từng bảng theo dòng: băm dòng máy thu (lượt khô, cùng cách che) với băm dòng cloud. Trả danh sách bảng lệch. */
+async function soHaiPhia() {
+  const L = await mo("may_that", { types: SC.localTypes });
+  const r = await SC.syncOnce({ local: L, exec: SC.execKho, log: () => {}, kho: true, kieu: "tron", so: { trangThai: "rong", bang: new Map() }, env: {} });
+  await L.end();
+  const lech = [];
+  for (const [b, n] of Object.entries(r.counts)) {
+    const x = r.bangSo.get(b);
+    const { rows: [{ c }] } = await C.query(`SELECT count(*)::int c FROM public.${q(b)}`);
+    if (c !== n) lech.push(`${b}: ${c} dòng, máy thu ${n}`);
+    if (!x) continue;
+    let khac = 0;
+    for (const { j } of (await C.query(`SELECT row_to_json(x)::text j FROM (SELECT ${r.columns[b].map(q).join(", ")} FROM public.${q(b)}) x`)).rows) {
+      const { pk, h } = khoaVaBam(j, x.pkCols, SC.COT_GIO_CHUNG[b] ?? []);
+      if (x.moi.get(pk) !== h) khac++;
+    }
+    if (khac) lech.push(`${b}: ${khac} dòng khác nội dung`);
+  }
+  return { lech, khongKhoa: Object.keys(r.counts).filter((b) => !r.bangSo.has(b)) };
+}
+const kiemHaiPhia = async (ten) => {
+  const { lech, khongKhoa } = await soHaiPhia();
+  console.log(`  hai phía sau ${ten}: ${lech.length ? `LỆCH ${lech.join(" · ")}` : "bằng nhau"}${khongKhoa.length ? ` (chỉ so số dòng: ${khongKhoa.join(", ")})` : ""}`);
+  if (lech.length) hong.push(`${ten}: hai phía lệch`);
+};
+
+// Đỉnh bộ nhớ của lượt trọn, mã đối chứng trước, rồi mã mới, cùng dữ liệu, cùng cloud trống.
+const nen = await luot(MA_NEN, "tron");
+inLuot("trọn, mã đối chứng", nen);
+await C.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")}, sync_stage.swaps, sync_stage.rows CASCADE`);
+await M.query("TRUNCATE cloud_sync_ledger, cloud_sync_ledger_meta");
+const tron = await luot(MA_MOI, "tang-dan");
+inLuot("1 trọn", tron);
+const phai = SC.FILL.filter((t) => !SC.BANG_NGUOI.includes(t)).map(SC.RENAME);
+const thieu = phai.filter((b) => !(b in (tron.counts ?? {})));
+if (thieu.length) ket(3, `thiếu ${thieu.length} trên ${phai.length} bảng của lượt thật: ${thieu.join(", ")}`);
+console.log(`  ${phai.length} bảng, ${Object.values(tron.counts).reduce((a, b) => a + b, 0)} dòng`);
+if (tron.kieu !== "tron") hong.push("lượt 1 phải chép trọn");
+if (tron.rssMB > nen.rssMB * 1.1) hong.push(`bộ nhớ lượt trọn ${tron.rssMB} MB, quá 110 % của ${nen.rssMB} MB`);
+await kiemHaiPhia("lượt 1");
+
+const khong = await luot(MA_MOI, "tang-dan");
+inLuot("2 không đổi gì", khong);
+const doc = ["read", "so", "che", "scan"].reduce((a, k) => a + (khong.timings?.[k] ?? 0), 0);
+console.log(`  đọc, nạp sổ, so băm, che, soát tên: ${doc.toFixed(1)} s (trần ${TRAN_DOC})`);
+if (khong.kieu !== "tang-dan" || khong.gui + khong.xoa !== 0) hong.push(`lượt 2 gửi ${khong.gui}, xoá ${khong.xoa}`);
+if (!(doc <= TRAN_DOC)) hong.push(`phần đọc tới so băm ${doc.toFixed(1)} s, quá ${TRAN_DOC} s`);
+await kiemHaiPhia("lượt 2");
+
+// Đổi đúng số dòng: một phần tin rao (không cột nào phía sau đọc), phần còn lại là đêm.
+let lan = 0;
+for (const [ten, tin, tatCa] of [["3 đổi khoảng 10.000 dòng", 5000, 10000], ["4 đổi khoảng 130.000 dòng", 20000, 130000], ["5 đổi 200.000 dòng", 20000, 200000]]) {
+  lan++;
+  const a = await M.query("UPDATE sale_offer_records SET stories = $2 WHERE offer_id IN (SELECT offer_id FROM sale_offers ORDER BY offer_id LIMIT $1)", [tin, 80 + lan]);
+  const b = await M.query(`UPDATE nights n SET available = NOT coalesce(n.available, false) FROM (SELECT listing_id, night FROM nights WHERE listing_id IN (SELECT id FROM listings)
+    ORDER BY listing_id, night LIMIT $1) x WHERE n.listing_id = x.listing_id AND n.night = x.night`, [tatCa - a.rowCount]);
+  if (a.rowCount + b.rowCount !== tatCa) hong.push(`${ten}: chỉ đổi được ${a.rowCount + b.rowCount} dòng`);
+  const r = await luot(MA_MOI, "tang-dan");
+  inLuot(ten, r);
+  if (r.kieu !== "tang-dan") hong.push(`${ten}: không chạy tăng dần`);
+  if (Math.abs(r.gui - tatCa) > tatCa * 0.05) hong.push(`${ten}: gửi ${r.gui}`);
+  await kiemHaiPhia(`lượt ${ten[0]}`);
+}
+// Chiều đỏ: sửa một dòng ở cloud thử thì phép so phải nêu đúng bảng ấy.
+await C.query("UPDATE public.nights SET available = NOT available WHERE (listing_id, night) IN (SELECT listing_id, night FROM public.nights WHERE available IS NOT NULL LIMIT 1)");
+const { lech } = await soHaiPhia();
+console.log(`chiều đỏ, sửa một dòng ở cloud thử: ${lech.join(" · ") || "phép so KHÔNG thấy"}`);
+if (lech.length !== 1 || !/^nights: 1 dòng khác/.test(lech[0])) hong.push("phép so hai phía không thấy dòng bị sửa");
+for (const c of [M, C, sys]) await c.end();
+for (const h of hong) console.log(`ĐỎ ${h}`);
+console.log("mạng và cloud thật: chưa đo");
+process.exit(hong.length ? 1 : 0);

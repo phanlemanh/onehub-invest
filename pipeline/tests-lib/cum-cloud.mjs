@@ -44,7 +44,7 @@ const moDb = [];
 
 /** Nắn DB chép từ máy thu thành hình cloud (như bộ đồ thử HT47), thêm: bỏ khoá ngoại từ bảng FILL ra bảng ngoài FILL (cloud không
  *  có bảng bản ghi) và trigger trên bảng FILL (cloud 0 trigger). */
-async function nanCloud(c) {
+export async function nanCloud(c) {
   const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
   const kinds = (await c.query(`SELECT relname, relkind::text k FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname = ANY($1)`, [SC.FILL])).rows;
   const xem = kinds.filter((r) => r.k !== "r");

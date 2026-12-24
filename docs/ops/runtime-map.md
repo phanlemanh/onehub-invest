@@ -551,6 +551,13 @@ giữa chuỗi) thì launchd thấy 0.
   `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi số lượt bằng `CLOUD_SYNC_HONG_N`, mức chờ bằng `CLOUD_SYNC_HONG_PHUT`,
   đổi tệp bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có
   job nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
+- **Đồng bộ tăng dần (HT85 `bat-lai-dong-bo-tang-dan`):** kiểu lượt do hai dòng trong `~/.oneinvest/cloud.env` quyết (`CLOUD_SYNC_KIEU`,
+  `CLOUD_SYNC_TRAN_GIAY`); chỉ đổi bằng `node scripts/cloud-sync-kieu.mjs bat|tat`, bật cần lời riêng của Mạnh (`_acceptance/bat-lai-dong-bo-tang-dan/ap.md`).
+  `… xem` in kiểu đặt, trần, sổ, bảng đang bị chặn, lượt gần nhất. Khi bật, lượt vẫn tự chép trọn khi: sau 03:00 mỗi ngày, đổi quá 200.000 dòng,
+  số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi, ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
+- **Chặn xoá quá nửa (HT85), ở MỌI kiểu lượt:** máy thu mất quá nửa số khoá của một bảng so với sổ thì cả lượt dừng trước khi gửi, `SYNC FAIL [shrink]` kèm
+  một dòng `CHẶN XOÁ <bảng>` có sẵn lệnh mở; cloud giữ bản trước ở mọi bảng. Mất do lỗi thì sửa máy thu; mất đúng ý thì chạy lệnh `mo-chan` nhật ký in
+  (đúng bảng, đủ số khoá, có lý do; một lần, hạn 24 giờ, ghi `ops_audit`).
 - **Còn nuốt lỗi, đang chờ:**
   - Đoạn **nạp** của `chotot-daily.sh` (`import-chotot` không kiểm mã) và `apify-facebook-daily.sh`
     (`import-airbnb … || true`, state vẫn nhảy qua snapshot hỏng) — làn ZCode, yêu cầu `P3-1` của đợt
