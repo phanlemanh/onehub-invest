@@ -161,6 +161,7 @@ export const NHAT_KY: readonly { version: string; ngay: string; commit: string; 
     thay_doi: [
       "<code>subzoneCount</code> của dự án chỉ đếm phân khu có tên riêng: không gồm cụm toà bên trong phân khu, khu theo loại hàng (thương mại dịch vụ, bãi xe) và phân khu đã ngừng. Số của vài dự án lớn giảm. Dự án có phân khu trong danh bạ mà trước đó trả <code>null</code> nay trả số đếm.",
       "<code>complexName</code> của toà nằm ở khu theo loại hàng hay ở cụm không thuộc phân khu nào là <code>null</code>. Trước đó trường này trả tên khu hay tên cụm.",
+      "<code>streetName</code> chỉ còn tên đường: số nhà và số ngõ đã bỏ, chữ «Ngõ», «Hẻm» còn. Tin không nêu tên đường trả <code>null</code>.",
     ],
   },
   {
