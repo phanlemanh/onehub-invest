@@ -5,7 +5,7 @@ slug: hai-ca-app-chap-chon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-23T20:14:50Z
 design_doc: docs/superpowers/specs/2026-12-24-hai-ca-app-chap-chon-design.md
@@ -52,10 +52,17 @@ Source input: lời giao HT90 của giám sát đợt `msd-nam-vong`, 24/12.
 
 ## Notes
 
-- **Chờ Mạnh ký ở Cổng Bằng chứng.** Phạm vi đi theo làn cửa veto mở của kit, giám sát đợt đồng ý 24/12. Lượt chấm 2 đạt, nhưng cửa máy thông của kit
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Ngoài-1: lượt kiểm bị ngắt giữa chừng có thể để sót một tệp tạm trong `app/tests`, dễ bị đưa nhầm vào lần lưu mã sau.
+  - Ngoài-3: về sau ai nới sàn 1.000 tệp của ca TA-AC-3 ở chỗ dùng chung thì phép đối chiếu thân ca vẫn báo đạt.
+  - Ngoài-4: phép đối chiếu thân ca chỉ so khối ca và hai dòng ghim tay, không soát hết mọi chỗ có thể bị nới.
+  - Ngoài-5: cùng điểm với Ngoài-1, ghi ở lượt chấm 1.
+  - Ngoài-7: chạy lại phép soát phạm vi sau khi đã gộp có thể báo lỗi oan hoặc bỏ sót một thay đổi vào sản phẩm.
+  - Ngoài-8: cùng điểm với Ngoài-4, ghi ở lượt chấm 1.
+- **Mạnh ký ở Cổng Bằng chứng ngày 24/12.** Phạm vi đi theo làn cửa veto mở của kit, giám sát đợt đồng ý 24/12. Lượt chấm 2 đạt, nhưng cửa máy thông của kit
   báo còn cần người vì báo cáo có một câu ở mục «Ngoài hợp đồng»; giám sát phán đưa Mạnh ký, giữ nguyên báo cáo. Tái hiện: `loi-kit-muc-ngoai-hop-dong.md`.
 - **Lượt chấm 1 bị trả lại vì một ca của bộ thu S06, ngoài hàng này** (`pipeline/scripts/thu-duoi-moc-symlink.test.mjs`): sáu phép đo của hàng đều đạt.
-  Lượt 2 ca ấy xanh mà không sửa gì, vì HT91 lúc ấy chưa có. HT91 đã sửa ca ấy và vào main sáng 24/12 (PR 861); nhánh này chưa lấy main nên lượt 2 chưa chạy cùng bản sửa.
+  Lượt 2 ca ấy xanh khi chưa ai sửa. HT91 đã sửa ca ấy và vào main sáng 24/12 (PR 861); lượt 2 chạy trước khi nhánh lấy bản sửa ấy về.
 - Không bắt được lần đỏ TA-AC-3 ngoài tự nhiên trên macOS; AC-1 đo bằng cảnh dựng tất định. Thông điệp đỏ nay in mã thoát của tiến trình con,
   để lần sau phân biệt được «đọc sớm» với «con bị giết».
 - Lần đỏ DO3-AC-7 ngày 24/12 không tìm được nhật ký; chỉ biết giờ đỏ. Nguyên nhân ở đây dựa trên nhật ký đêm 07/12 và mã nguồn.

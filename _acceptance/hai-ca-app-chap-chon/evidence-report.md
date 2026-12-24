@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 1a9fb09ef531457731eb4126b688d458c87ce479
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: hai-ca-app-chap-chon
