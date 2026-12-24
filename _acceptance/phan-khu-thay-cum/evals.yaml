@@ -73,6 +73,7 @@ evals:
   - id: E10
     criterion: AC-1
     executor: ui-check
+    ref: config:executors.design.ui_check
     layer: ui-observed
     paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, app/src/components/project/project-body.tsx, app/src/components/listing/offer-body.tsx]
     steps:
