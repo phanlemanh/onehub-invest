@@ -46,9 +46,9 @@ await goc("ANALYZE");
 await goc(`CREATE TABLE giu AS SELECT * FROM stg_zalo_posts WHERE captured_at >= $1 AND agent_id IS DISTINCT FROM 'apify-facebook'`.replace("$1", `'${T0}'`));
 await goc(`DELETE FROM stg_zalo_posts WHERE captured_at >= '${T0}' AND agent_id IS DISTINCT FROM 'apify-facebook'`);
 await luot("lượt 0 (lùi về mốc, không dùng số này)");
-await luot("lượt 1, không có bài mới");
+if (!process.argv.includes("--bo-luot-1")) await luot("lượt 1, không có bài mới");
 let truoc = "a0"; await chup(truoc);
-const cot = (await goc("SELECT column_name FROM information_schema.columns WHERE table_name = 'stg_zalo_posts' AND is_generated = 'NEVER'")).rows.map((r) => `"${r.column_name}"`).join(", ");
+const cot = (await goc("SELECT attname AS column_name FROM pg_attribute WHERE attrelid = 'public.stg_zalo_posts'::regclass AND attnum > 0 AND NOT attisdropped AND attgenerated = '' ORDER BY attnum")).rows.map((r) => `"${r.column_name}"`).join(", ");
 for (const [i, [ten, tu, den]] of KHOANG.entries()) {
   const r = await goc(`INSERT INTO stg_zalo_posts (${cot}) SELECT ${cot} FROM giu WHERE captured_at >= '${tu}' AND captured_at < '${den}' RETURNING post_id, sender_id, conversation_id`);
   await luot(`lượt ${i + 2}, thả lại ${ten}: ${new Set(r.rows.map((x) => x.post_id)).size} bài của ${new Set(r.rows.map((x) => x.sender_id)).size} người đăng`);

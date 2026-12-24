@@ -17,4 +17,4 @@ bash db/db-thu.sh oneinvest_suite_pl22 --chay-trong bash -c '
     | docker exec -i -e PGPASSWORD=oneinvest "$DB_THU_CONTAINER" psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d oneinvest_pl22_do >/dev/null || exit 2
   echo "chép xong $(date -u +%FT%TZ)"
   export DATABASE_URL="${DATABASE_URL%/*}/oneinvest_pl22_do"
-  for f in "$@"; do node "_acceptance/duong-theo-tung-tin/discovery/$f" || exit $?; done' _ "$@"
+  for f in "$@"; do node "_acceptance/duong-theo-tung-tin/discovery/"$f || exit $?; done' _ "$@"
