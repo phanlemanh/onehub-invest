@@ -1,0 +1,66 @@
+schema_version: 1
+slug: lich-thu-trong-kho-in-gio-tung-buoc
+# Lệnh riêng của hồ sơ nằm ở probes/ (luật LENH-HO-SO của kit). truoc-sau.mjs, pham-vi.sh: không DB, không mạng, không gọi nguồn.
+# truoc-sau.mjs so tệp bọc mới với bản cũ ở sha gốc f2457e785 trên hai cây giả giống hệt, dùng job-step.sh thật.
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs ZC36-AC-1
+    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs]
+    expected: "exit 0, dòng «ZC36-AC-1 đạt: 51 cảnh trên năm tệp». Mỗi cảnh: mã thoát, dãy lời gọi (kèm đối số, biến môi trường), stdout, stderr bỏ dòng JOB, khoá để lại của bản mới bằng bản cũ; mã của bản cũ bằng số ghi sẵn, nên cảnh giả sai cũng đỏ. Chiều đỏ: năm bản phá, mỗi tệp một bản, đều bị bắt đúng tên lịch; lọt thì «ZC36-AC-1 chiều đỏ lọt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs ZC36-AC-2
+    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs]
+    expected: "exit 0, dòng «ZC36-AC-2 đạt: 51 cảnh». Dãy «bước:mã» của mỗi cảnh bằng dãy viết sẵn, mỗi bước hỏng một dòng JOB FAIL, nhịp thu đuôi không việc ra dãy rỗng. Chiều đỏ: bản luôn in và bản bỏ ghim bước nạp S08 đều bị bắt; lọt thì «ZC36-AC-2 chiều đỏ lọt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: node --test scripts/in-gio-tung-buoc.test.mjs scripts/thu-duoi-s06.test.mjs
+    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, scripts/in-gio-tung-buoc.test.mjs, scripts/thu-duoi-s06.test.mjs]
+    expected: "exit 0; «ℹ pass 80», «ℹ fail 0», «ℹ skipped 0»: bộ thử đi kèm mã của làn ZCode, có ca thiếu thư viện thì dừng rõ và ca tên bước không mang tên nguồn thật."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.slm_thuan
+    paths: [pipeline/so-luot-chay/**, pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh]
+    expected: "exit 0; 0 fail. «danh sách thật: 24 lịch, … 11 có sổ, 13 chưa in»; «SLM-AC-5 danh sách thật … 11 trên 24»; «SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của tệp bọc». Chiều đỏ trong cùng lệnh: bản sao tệp bọc thêm, bớt, đổi chỗ một bước thì đỏ và gọi tên lịch; ca «ZC36 sổ đệm» đổi tên hay bỏ một bước thì dãy đọc ra đổi theo."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.slm_db
+    chay_rieng: true
+    paths: [pipeline/so-luot-chay/**, pipeline/scripts/so-luot-chay-moi-job.test.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, db/migrations/178_so_luot_chay.sql, db/migrations/182_so_luot_chay_theo_lich.sql, scripts/lib/job-step.sh]
+    expected: "exit 0; 0 fail, 0 skipped. «SLM-AC-4 ma trận 12 mục × 9 dạng × 2 tuổi» và «SLM-AC-2 log do job_step THẬT in cho mọi mục» xanh trên cụm PostGIS dùng một lần (12 mục cho 11 lịch): đủ chuỗi ra ok, hỏng ra failed kèm bước và mã, thiếu bước ra incomplete. Ô nào trống mà bảng không khai thì ca đỏ và gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/vao-so.sh
+    chay_rieng: true
+    paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, pipeline/so-luot-chay/**, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/**]
+    expected: "exit 0, dòng «ZC36-AC-4 đạt: 51 cảnh, trạng thái khớp mã thoát, 3 ca biên có tên». Dòng ghim do năm tệp bọc thật in ra, không viết tay; nạp bằng bộ nạp thật trên cụm PostGIS dùng một lần, đọc lại từ view job_runs. Cảnh lệch thì đỏ và gọi tên cảnh. Chiều đỏ: khai dãy chỉ có bước chọn vùng của S02 là xong thì lượt bị giết ra «ok»; không dựng được thì «ZC36-AC-4 chiều đỏ không dựng được»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh
+    paths: [_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh]
+    expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười sáu tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    chay_rieng: true
+    paths: [pipeline/so-luot-chay/**, pipeline/scripts/cong-tac-that-v2.test.mjs, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, scripts/thu-duoi-s06.sh]
+    expected: "exit 0; 0 fail — suite pipeline_that không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút (GS phán 22/12)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
