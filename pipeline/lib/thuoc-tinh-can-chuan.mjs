@@ -219,11 +219,12 @@ const VI_SAO = Object.freeze({ "trong": "trong", "huong-trong": "trong", "loai-t
   "huong-la": "chu-la", "loai-la": "chu-la", "loai-trai-cao-thap": "chu-la" });
 
 /**
- * Đối chiếu và tính ô bù của mọi dự án. Vào: [{ du_an, ma: [{ma, mo_ho}], s16: Map(mã → { cao, gt }), s10: rows, s08: rows,
+ * Đối chiếu và tính ô bù của mọi dự án. Vào: [{ du_an, ma: [{ma, mo_ho}], s16: Map(mã → { cao, gt, giu? }), s10: rows, s08: rows,
  *   can: Map(mã → unit_key), da_co: (unit_key, field) → bool }].
  * Ra: { nhom: [{ nguon, du_an, cao, field, n, k, phan }], o: [{ du_an, ma, unit_key, field, phan, trung_hai_nguon, chon }], bo, du_an: [...],
  *   o_nguon: Map «nguồn|unit_key|field» → «co» hay vì sao nguồn không cho số, mo_ho: Set unit_key của mã S16 mơ hồ, du_an_cua: Map unit_key → dự án }.
  * phan «cho-da12»: ô đạt nhưng nhãn Shophouse, TMDV của S10 ở nhà thấp tầng, để trống tới khi DA12 đổi mã (ROADMAP §3 mục 81).
+ * `giu` là ô S16 có khai mà lệnh S16 cố ý để trống (shophouse thấp tầng): vẫn so (null là mã không quy ra loại, chỉ giữ), không nguồn nào điền thay.
  * Hai lượt: đo mọi nhóm so với S16 trước, rồi mới xét ô trống.
  */
 export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_COT } = {}) {
@@ -264,8 +265,8 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
         const u = d.can.get(ma);
         if (u) for (const field of TRUONG) oNguon.set(`${nguon}|${u}|${field}`, p.gt[field] !== undefined ? "co" : VI_SAO[p.bo.find((x) => x.field === field)?.ly_do] ?? "cao-thap-doi");
         for (const field of Object.keys(p.gt)) {
-          const goc = s?.gt[field];
-          if (goc === undefined) continue;
+          const goc = s?.gt[field] ?? s?.giu?.[field];
+          if (goc === undefined || goc === null) continue;
           const kn = `${nguon}|${d.du_an}|${cao}|${field}`;
           if (!nhom.has(kn)) nhom.set(kn, { nguon, du_an: d.du_an, cao, field, n: 0, k: 0 });
           const x = nhom.get(kn);
@@ -291,7 +292,8 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
       if (!ds.length) continue;
       const dat = ds.filter((x) => x.phan === "dat");
       const chon = dat.length ? chonGiaTri(field, dat, nguong) : null;
-      const choDa12 = chon?.nguon === "S10" && field === F.property_type && cao === false && chon.gt === PT.commercial;
+      const choDa12 = s?.giu?.[field] !== undefined
+        || (chon?.nguon === "S10" && field === F.property_type && cao === false && chon.gt === PT.commercial);
       const phan = dat.length ? (choDa12 ? "cho-da12" : chon ? "dat" : "hai-nguon-lech") : ds.some((x) => x.phan === "duoi-nguong") ? "duoi-nguong" : "thieu-mau";
       o.push({ du_an: d.du_an, ma, unit_key: unit, field, phan, chon,
         trung_hai_nguon: !dat.length && ds.length === 2 && khop(field, ds[0].gt, ds[1].gt, nguong.lech) });

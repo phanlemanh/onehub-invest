@@ -18,7 +18,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { NOI_DU_AN_S16, duoiDuAn } from "../lib/s16-danh-muc.mjs";
-import { khoaCan, phatBieuTuDong } from "../lib/thuoc-tinh-can-s16.mjs";
+import { khoaCan, LOAI_HINH_S16, phatBieuTuDong } from "../lib/thuoc-tinh-can-s16.mjs";
 import { CO, bangO, docCo, ghiTrongMuc, xetMuc } from "../lib/muc-ghi-thuoc-tinh.mjs";
 import { NGUON_BU, NGUONG, TRUONG, doiChieu } from "../lib/thuoc-tinh-can-chuan.mjs";
 import { ASSERTION_FIELD as F } from "../lib/vocab.generated.mjs";
@@ -84,9 +84,12 @@ export async function tinh(c, { nguong = NGUONG } = {}) {
       ORDER BY t.du_an, upper(btrim(t.ma_can)), s.collected_at DESC NULLS LAST, t.snapshot_id DESC, t.dong`);
   for (const r of tt) {
     const gt = {};
-    for (const p of phatBieuTuDong(r).phat) if (p.field === F.direction_faces) (gt[p.field] ??= []).push(p.value); else gt[p.field] = p.value;
+    const pbS16 = phatBieuTuDong(r);
+    for (const p of pbS16.phat) if (p.field === F.direction_faces) (gt[p.field] ??= []).push(p.value); else gt[p.field] = p.value;
     gt[F.direction_faces]?.sort();
-    vao.get(r.du_an).s16.set(r.ma, { cao: r.height_type, gt });
+    // Shophouse thấp tầng: lệnh S16 cố ý để trống (DA81), nên ô không phải ô S16 không khai.
+    const giu = pbS16.bo.some((b) => b.ly_do === "shophouse") ? { [F.property_type]: LOAI_HINH_S16[String(r.property_type).trim().toUpperCase()] ?? null } : undefined;
+    vao.get(r.du_an).s16.set(r.ma, { cao: r.height_type, gt, giu });
   }
   const { rows: bd } = await c.query(
     `SELECT a.value, u.unit_key FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key AND u.status = 'active'

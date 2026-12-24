@@ -100,6 +100,19 @@ test("DA80-AC-7 ô giữ vẫn vào nhóm so; khối cao tầng nhãn Shophouse 
   for (const m of nen()) cao.s16.set(m, { cao: "HIGH_RISE", gt: { property_type: "commercial" } });
   assert.deepEqual(tinhThu(cao).kh.them.filter((x) => x.field === "property_type").map((x) => x.value), ["commercial"]);
 });
+test("DA80-AC-7 S16 để trống shophouse thấp tầng (DA81): không nguồn nào điền thay, dù nhãn S10 là Liền kề; căn ấy vẫn vào nhóm so", () => {
+  const giu = { cao: "LOW_RISE", gt: { lot_size_area: "100" }, giu: { property_type: "commercial" } };
+  const d = duAn({ ma: ["XQ-1", "XQ-2"], s10: [...s10Nen(), d10("b", L2, "XQ-1", 177, { property_sub_type_raw: "Liền kề" }), d10("b", L2, "XQ-2", 177, { property_sub_type_raw: "Shophouse" })] });
+  d.s16.set("XQ-1", giu).set("XQ-2", giu);
+  const { kq, kh } = tinhThu(d);
+  assert.deepEqual(kh.them.filter((x) => x.field === "property_type"), [], "ô S16 cố ý để trống bị điền bằng số nguồn khác");
+  assert.deepEqual(tomTat(kq, kh).giu_cho_da12, { co_can: 2, cho_can: 0 });
+  const n = kq.nhom.find((x) => x.field === "property_type");
+  assert.deepEqual([n.n, n.k], [32, 31]);
+  d.s16.set("XQ-1", { ...giu, giu: { property_type: null } });
+  const kn = tinhThu(d);
+  assert.deepEqual([kn.kh.them.filter((x) => x.field === "property_type"), kn.kq.nhom.find((x) => x.field === "property_type").n], [[], 31], "mã không quy ra loại: giữ, không vào mẫu");
+});
 test("DA80-AC-7 dòng loại nhà S10 đang sống ở ô phải giữ thì không bị rút", () => {
   const d = duAn({ ma: ["XQ-1"], s10: [...s10Nen(), d10("b", L2, "XQ-1", 177, { property_sub_type_raw: "Shophouse" })] });
   assert.deepEqual(tinhThu(d, [songCu("XQ-1", "property_type", "commercial", "ttc-s10")]).kh.rut, []);

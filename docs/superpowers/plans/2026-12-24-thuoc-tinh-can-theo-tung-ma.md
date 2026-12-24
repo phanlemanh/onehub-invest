@@ -68,6 +68,7 @@ cùng giao dịch, rồi so với mức 100 hay số đã khai.
 - [ ] `keHoach`: thêm lý do `nguon-bo-trong`; `khong-con-can-cu` in kèm một nguyên nhân: `trung-khac-so`, `chu-la`, `mo-ho`, `mat-lien-ket`, hay `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ, nên cột nguồn không còn
   ứng với trường ấy). Nguyên nhân thứ năm thêm lúc viết mã: bốn tên kia không tên nào nói đúng ca này.
 - [ ] Ô loại nhà từ nhãn Shophouse, TMDV của S10 ở nhà thấp tầng: vẫn vào nhóm so, không vào `them`, đếm «giữ, chờ DA12».
+- [ ] Căn S16 khai shophouse thấp tầng mà DA81 để trống: không nguồn nào điền thay loại nhà, vẫn vào nhóm so (`giu` của `tinh`, lõi `doiChieu`). Test thuần đã có; ca DB qua `tinh` viết sau khi DA81 vào main, vì trước đó `phatBieuTuDong` chưa trả lý do `shophouse`.
 - [ ] In số căn, số ô giữ vì đã rời, theo ngày thấy lần cuối; cùng số ở `--json`. Mức ghi như Task 2.
 - [ ] Chiều đỏ: bản đọc theo dự án, bản gộp chéo lần thu, bản chọn theo mã thô, bản bỏ bước giữ S10, bản chỉ so chiều thừa. Commit.
 

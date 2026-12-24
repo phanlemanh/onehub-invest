@@ -111,4 +111,4 @@ nguồn không còn nối), `cao-thap-doi` (nhà đổi giữa cao tầng và th
 khai chỉ được lệch 1% hay 5 ô, lấy số lớn hơn, cả thiếu lẫn thừa. Loại không khai vẫn theo mức 100. Số khai lấy từ `ap.md` của hồ sơ đã ký, không chép từ lượt chạy thử ngay trước đó.
 
 **S10 sau khi DA79 nối dự án**: ô loại nhà từ nhãn Shophouse, TMDV ở nhà thấp tầng không được ghi, lệnh đếm là «giữ, chờ DA12», vì shophouse có đất riêng là nhà phố và mã đổi sau DA12 (ROADMAP §3 mục 81). Các ô khác của S10 vẫn
-ghi được. Luật này thay lời cấm `--ghi` cho S10 trong `ap.md` của DA77. Dự án S10 đầu tiên được nối thì đo lại cách đọc theo từng mã trước khi ghi.
+ghi được. Căn mà S16 khai là shophouse thấp tầng (DA81 để trống) thì không nguồn nào điền thay loại nhà, dù nguồn ấy ghi nhãn khác. Luật này thay lời cấm `--ghi` cho S10 trong `ap.md` của DA77. Dự án S10 đầu tiên được nối thì đo lại cách đọc theo từng mã trước khi ghi.
