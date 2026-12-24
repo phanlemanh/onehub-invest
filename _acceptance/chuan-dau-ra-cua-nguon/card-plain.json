@@ -24,7 +24,7 @@
     },
     {
       "id": "AC-6",
-      "p": "Sẽ ghi «chưa khai chuẩn» và báo đỏ khi một nguồn chưa có mức được duyệt; dòng cuối in riêng số nguồn được phán (dự kiến 7) và số nguồn đạt cả bốn chuẩn (dự kiến 6, vì S09 lệch khuôn) (AC-6)."
+      "p": "Ghi «chưa khai chuẩn» và báo đỏ khi một nguồn chưa có mức được duyệt; dòng cuối in riêng số nguồn được phán (đo tối 24/12: 7 trên 7) và số nguồn đạt cả bốn chuẩn (5 trên 7) (AC-6)."
     },
     {
       "id": "AC-7",
@@ -116,5 +116,6 @@
       "i": 4,
       "p": "Ca thử của S03 dùng nhật ký dựng tay. Đã đổi sang nhật ký do chính bộ canh ghi, và đối chiếu với nhật ký thật."
     }
-  ]
+  ],
+  "analyst_plain": "Mười phép đo là phép mới nên không chạy được trên mã cũ để so. Thay vào đó, 13 bản mã cố ý làm hỏng đều bị bắt đúng chỗ khi thử trước vòng chấm."
 }

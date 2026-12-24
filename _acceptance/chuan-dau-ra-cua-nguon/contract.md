@@ -109,5 +109,8 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
       nhận nhầm là lượt tuần sau nhiều lượt hỏng nối nhau (mô phỏng: 1 trên 2.903 lần xem).
   - S09 so trong tập dự án của lượt mới nhất: dự án vắng hẳn khỏi lượt ấy không vào mẫu số. Lượt bị chặn thì có ghi lỗi nên ô khuôn bắt; lượt thiếu dự án
     mà không ghi lỗi thì lệnh chưa thấy.
+- Số đo thật ở vòng chấm 3 (20:56 ngày 24/12, máy thu): được phán 7 trên 7, đạt cả bốn chuẩn **5 trên 7**, không phải 6 như dự kiến ở trên. S09 lệch khuôn
+  như đã biết; S02 lệch thêm vì lượt thu 19:05 cùng ngày hỏng ở bước đăng nhập, không ra mục nào, và dữ liệu đã 195 giờ trên hạn 192. Chạy lại lúc 22:43 ra cùng
+  kết quả. Đây là lệnh báo đúng một sự cố thu, không phải lỗi của vòng. S01 có 1.002 căn trên mức 1.000.
 - Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Cùng một nguồn có thể được gọi là «Chưa thu» trên trang quản lý nguồn nhưng là «nháp» trong kết quả của lệnh kiểm. Người đọc hai nơi có thể tưởng đó là hai trạng thái khác nhau. — `scripts/chuan-dau-ra/xet.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này bộ thu S01 đổi cách ghi số trang, phép kiểm không báo, và lệnh có thể báo «đạt» cho S01 dù lượt thu tuần đã hỏng. — `scripts/chuan-dau-ra.test.mjs`
