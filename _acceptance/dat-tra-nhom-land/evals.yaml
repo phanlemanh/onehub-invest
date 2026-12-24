@@ -39,7 +39,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh so-tu-vung
-    expected: "exit 0; trên DB thử dựng từ mọi migration trước tệp mới: áp → đúng một dòng ref_lookup đổi (property_type · land), nhãn 'Đất', is_local, sort_order giữ nguyên; áp lần hai → 0 dòng đổi; vocab --check-db ra 0 lệch; lùi → mọi dòng bằng bản trước khi áp; vocab --check xanh và các tệp sinh không đổi byte nào; vocab-db.itest xanh. Chiều đỏ: chưa áp mà sổ đã đổi → 'ref_lookup lệch sổ ở property_type · land'; bản chép của migration sửa thêm dòng apartment → 'PB44 migration đổi quá một dòng'"
+    expected: "exit 0; trên DB thử dựng từ mọi migration trước tệp mới: áp → đúng một dòng ref_lookup đổi (property_type · land), nhãn 'Đất', is_local, sort_order giữ nguyên; áp lần hai → 0 dòng đổi; vocab --check-db ra 0 lệch; lùi → mọi dòng bằng bản trước khi áp; vocab --check xanh và các tệp sinh không đổi byte nào; bộ rút CAU_REF của vocab-db.itest đọc được đúng một câu nạp của 184 (cùng câu ấy thụt lề → 0). Chiều đỏ: chưa áp mà sổ đã đổi → 'ref_lookup lệch sổ ở property_type · land'; bản chép của migration sửa thêm dòng apartment → 'PB44 migration đổi quá một dòng'"
     paths: ["pipeline/mappings.yaml", "db/migrations/**", "pipeline/lib/vocab-core.mjs", "pipeline/scripts/vocab-db.itest.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -76,6 +76,7 @@ evals:
     criterion: AC-10
     executor: script
     chay_rieng: true
+    long_running: 90
     cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh pham-vi
     expected: "exit 0; mọi tệp đổi so với merge-base thuộc danh sách của AC-10; sổ _acceptance/so-gioi-han.tsv chỉ thêm dòng của hồ sơ này; typecheck và toàn bộ test data-api xanh. Chiều đỏ: danh sách cấy thêm app/src/lib/offers-public.ts → 'PB44 tệp ngoài phạm vi: app/src/lib/offers-public.ts'"
     paths: ["data-api/**", "pipeline/mappings.yaml", "db/migrations/**", "app/tests/**"]

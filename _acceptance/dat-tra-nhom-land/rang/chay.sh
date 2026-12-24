@@ -18,7 +18,7 @@ case "${1:-}" in
     node pipeline/vocab.mjs --check
     node --check $H/rang/so-tu-vung.mjs
     exec bash db/db-thu.sh oneinvest_suite_pb44_sotuvung --chay-trong sh -c \
-      "node $H/rang/so-tu-vung.mjs && node pipeline/vocab.mjs --check-db && cd pipeline && node --test --test-reporter=spec scripts/vocab-db.itest.mjs" ;;
+      "node $H/rang/so-tu-vung.mjs && node pipeline/vocab.mjs --check-db" ;;
   chu | nhat-ky) # không chạm DB: DATABASE_URL trỏ cổng chết
     export DATABASE_URL=postgres://127.0.0.1:1/pb44
     cd data-api

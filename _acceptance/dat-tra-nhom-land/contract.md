@@ -100,3 +100,6 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
 - «Mã cũ» ở AC-3 và AC-6 là một commit cố định của `main`, ghi vào `rang/moc.txt` lúc bắt đầu viết mã, để chạy lại sau khi gộp vẫn đúng.
   AC-10 so với merge-base nên chỉ có nghĩa trước khi gộp.
 - Số migration: 184, giám sát đã ghi sổ 24/12; chỉ viết tệp sau khi Mạnh duyệt Cổng Phạm vi và Cổng 1.5. Áp lên DB máy thu sau khi gộp, đi theo chữ ký Cổng Bằng chứng.
+- Giới hạn đã biết: `pipeline/scripts/vocab-db.itest.mjs` đỏ sẵn trên `main` từ migration 081 (07/11), vì bộ rút của nó không đọc được một câu nạp
+  ngoài cấp ngoài cùng, và không bộ test nào gọi tệp ấy. Hàng này không sửa; việc sửa là HT96 test từ vựng đọc hết migration (giám sát cấp mã 24/12, chưa
+  mở).
