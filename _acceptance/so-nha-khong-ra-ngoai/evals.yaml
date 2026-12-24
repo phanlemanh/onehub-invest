@@ -84,13 +84,13 @@ evals:
     chay_rieng: true
     cmd: config:executors.test.dapi_tvt_all
     long_running: 90
-    expected: "exit 0; typecheck và mọi tệp test/*.test.ts của data-api xanh trên DB thử, không SKIP"
+    expected: "exit 0; typecheck và mọi tệp test/*.test.ts của data-api xanh trên DB thử, không SKIP, trừ năm ca đo dữ liệu thật 'PB42-chieu-that/*' của PB42 (cố ý bỏ qua khi thiếu PB42_DO_THAT)"
     paths: ["data-api/src/**", "data-api/test/**"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-10
     executor: script
     cmd: node _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs
-    expected: "exit 0; 'PHAM VI PASS': tệp đổi từ merge-base chỉ thuộc vùng AC-10 khai, không db/migrations/**, pipeline/**, app/src/lib/deals.ts, app/src/components/ops/**. Chiều đỏ: cấy 'pipeline/sync-cloud.mjs' vào danh sách → 'CHIEU DO VUNG: pipeline/sync-cloud.mjs'"
+    expected: "exit 0; 'PHAM VI PASS': tệp đổi từ merge-base chỉ thuộc vùng AC-10 khai; sổ _acceptance/so-gioi-han.tsv chỉ thêm dòng của hồ sơ này, không mất dòng cũ nào; không db/migrations/**, pipeline/**, app/src/lib/deals.ts, app/src/components/ops/**. Chiều đỏ: cấy 'pipeline/sync-cloud.mjs' vào danh sách → 'CHIEU DO VUNG: pipeline/sync-cloud.mjs'; thêm dòng của hồ sơ khác, hay bớt một dòng cũ của sổ → 'CHIEU DO SO'"
     paths: ["data-api/src/**", "app/src/lib/**", "_acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -53,8 +53,8 @@ Source input: hàng 12, mục 6 của `docs/research/ra-soat-bon-luat-chung-2312
   Then dòng «Đường» và dòng vị trí đọc đúng AC-1, AC-2, AC-3; ba khung ở 1280 px sáng, khung «3 Tháng 2» ở 390 px tối.
 - AC-10: Given diff từ merge-base với `origin/main`, When soát, Then tệp đổi chỉ thuộc `data-api/src/lib/ten-duong.ts`,
   `data-api/src/routes/listings.ts`, `data-api/src/contract/listing.ts`, `data-api/README.md`, `data-api/test/**`,
-  `app/src/lib/ten-duong.ts`, `app/src/lib/offers-public.ts`, `app/tests/**`, hồ sơ này, design doc, plan, hàng PB43 của lộ trình và hai
-  bản đồ máy sinh; mọi test data-api và typecheck xanh.
+  `app/src/lib/ten-duong.ts`, `app/src/lib/offers-public.ts`, `app/tests/**`, hồ sơ này, design doc, plan, hàng PB43 của lộ trình, hai
+  bản đồ máy sinh và sổ giới hạn `_acceptance/so-gioi-han.tsv` (chỉ thêm dòng của hồ sơ này, không mất dòng cũ nào); mọi test data-api và typecheck xanh.
 
 ## Chọn khác thì sửa gì
 

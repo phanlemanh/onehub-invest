@@ -57,3 +57,7 @@ và tên đường là ngày bị mất khi sau nó có số trần. Cả hai l�
   chưa commit. Kết quả: mã 0, «bằng chứng còn mới — 0 tệp vật đổi so verified_commit 14c9ddc». Đó là ca mà làn tự bỏ qua, nhưng chính làn thì chưa chạy.
 - Chữ ký commit ở `70ca3579e`, rồi mới gộp `main` `5c33e6c32` ở `0dc39b79d`. PB42 trong `main` đổi 11 tệp thuộc `paths` của E10, E11 nên bằng chứng cũ;
   phải ghim lại trước khi gộp PR 866. Giám sát phán không chạy bù làn, vì lượt ghim ấy chạy sau khi lấy `main` và phủ rộng hơn.
+- Lượt ghim đầu trên M5 (`repin-20261224T055137Z-96055`, `f11438ceb`): chạm trần 120 phút, không ca đỏ. 9/9 bộ test xanh trong 41 phút, E1–E7 giữ theo phần đổi,
+  E8 xanh; E10 chạy khoảng 79 phút thì bị cắt, E11 chưa chạy. Trần đặt thiếu: lượt chấm 3 riêng E10 đã mất 61 phút. Không ghi ghim.
+- Soát trước khi ghim lại thấy hai chỗ lệch: E11 đỏ vì bộ công cụ ghi năm dòng của hồ sơ này vào `_acceptance/so-gioi-han.tsv` sau lượt chấm 3
+  (`bc7dd6702`); câu «không SKIP» của E10 không còn đúng vì PB42 mang vào năm ca cố ý bỏ qua. Mạnh duyệt sửa AC-10, E11, E10 lúc 08:02:02Z 24/12, dòng sổ 30.
