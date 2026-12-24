@@ -47,7 +47,7 @@ Sáu lịch ở ba dòng sau không chờ hàng nào: chúng sẽ tiếp tục l
 |---|---|
 | Nhật ký chưa ghi giờ từng bước: 12 lịch, chờ ZC36, ZC37 | S01 ×2, S02, S06 ×2, S08, S09, S10, đo chỉ tiêu, sao lưu ×3 |
 | Chạy quá dày, có cảnh báo riêng | S03 ×2, cảnh báo dây, áp lệnh Ops |
-| Chỉ chạy khi DB chưa lên | bật DB |
+| Chỉ chạy khi cơ sở dữ liệu chưa lên | bật cơ sở dữ liệu |
 | Chạy liên tục, không chia lượt | cổng nhận tin |
 
 ## 5. Bảng phủ ca
@@ -106,7 +106,7 @@ Vùng đứng sau lưới «Nguồn và lệnh», trước «Nguồn kho».
 |---|---|---|---|
 | ST-luotchay-loading | Lượt chạy 7 ngày | khung xương sáu hàng trong khung có tiêu đề | chờ; vùng khác đã dùng được |
 | ST-luotchay-empty | Lượt chạy 7 ngày | «Chưa có lượt chạy nào trong 7 ngày» · «Tác vụ «Nạp sổ lượt chạy» ghi sổ mỗi 15 phút.» | Tải lại |
-| ST-luotchay-error | Lượt chạy 7 ngày | «Không đọc được sổ lượt chạy» · «Thử lại sau giây lát; nếu vẫn lỗi, kiểm DB của máy thu.» | Thử lại |
+| ST-luotchay-error | Lượt chạy 7 ngày | «Không đọc được sổ lượt chạy» · «Thử lại sau giây lát; nếu vẫn lỗi, kiểm cơ sở dữ liệu của máy thu.» | Thử lại |
 | ST-luotchay-stale | Lượt chạy 7 ngày | «Sổ lượt chạy ngừng cập nhật» kèm giờ nạp cuối; bảng vẫn hiện | kiểm tác vụ nạp sổ |
 | ST-luotchay-ready | Lượt chạy 7 ngày | bảng tác vụ, hàng có lượt hỏng đứng đầu | bấm tên tác vụ |
 | ST-luotchay-unmeasured | Lượt chạy 7 ngày | nhãn «Chưa đo» kèm lý do | không cần làm gì |
