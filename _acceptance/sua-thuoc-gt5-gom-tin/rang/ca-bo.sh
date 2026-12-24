@@ -2,12 +2,12 @@
 # HT89 (AC-2, AC-3): chạy TRỌN bộ thước GT5 trên một bản mã, ba luồng song song (tên DB thử của các luồng không trùng nhau).
 #   ca-bo.sh main|gt17      nhật ký từng luồng ở .acceptance-runs/sua-thuoc-gt5-gom-tin/<bản>-<giờ>/, cuối lệnh in dòng kết của từng thước
 # cong-tac.sh chạy ba lần: riêng với đường chuẩn trước GT5, và bên trong duong-noi.sh, thuoc.sh với đường chuẩn main; hai thước này thoát khác 0 khi nó không xanh.
-# Đĩa: đỉnh khoảng chín bản DB thử. Dưới 110 GB trống thì không chạy, thoát 2.
+# Đĩa: đỉnh đo 24/12 là 66 GB (ổ từ 157 xuống 91 GB trống). Dưới 75 GB trống thì không chạy, thoát 2. Từng thước còn tự kiểm chỗ trước mỗi lần chép.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$ROOT" || exit 2
 BAN="${1:-}"; case "$BAN" in main|gt17) ;; *) echo "cách dùng: ca-bo.sh main|gt17"; exit 2;; esac
 TRONG="$(docker exec one-invest-db sh -c 'df -Pk /var/lib/postgresql | tail -1' | awk '{print int($4/1048576)}')"
-[ "${TRONG:-0}" -ge 110 ] || { echo "KHÔNG ĐO ĐƯỢC: ổ DB còn ${TRONG:-?} GB, cần 110 GB"; exit 2; }
+[ "${TRONG:-0}" -ge 75 ] || { echo "KHÔNG ĐO ĐƯỢC: ổ DB còn ${TRONG:-?} GB, cần 75 GB"; exit 2; }
 T=".acceptance-runs/sua-thuoc-gt5-gom-tin/$BAN-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$T" || exit 2; echo "nhật ký: $T"
 L() { bash _acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh "$BAN" "${@:2}" > "$T/$1.txt" 2>&1; echo $? > "$T/$1.rc"; }
 trap 'kill $(jobs -p) 2>/dev/null; wait; exit 130' INT TERM
