@@ -25,5 +25,10 @@ case "${1:-}" in
     if [ "$1" = chu ]; then exec $T --test-name-pattern='^PB44-AC-7 ' test/dat-nhom-land.test.ts; fi
     $T --test-name-pattern='^PB44-AC-8 ' test/dat-nhom-land.test.ts
     exec $T --test-name-pattern='nhật ký|nhat-ky' test/docs-tham-chieu.test.ts ;;
-  *) echo "dùng: chay.sh api|ma-tran|can|so-tu-vung|chu|nhat-ky|app|pham-vi" >&2; exit 2 ;;
+  app) db app "cd app && $T tests/can-gia-cung-loai-db.test.tsx tests/gia-tot-du-an-doc.test.tsx tests/hang-gia-doc.test.tsx" ;;
+  so-that) shift; exec $TSX $H/probes/so-that.mts "$@" ;;
+  pham-vi)
+    node $H/rang/pham-vi.mjs
+    db phamvi "cd data-api && npm run typecheck && $T test/*.test.ts" ;;
+  *) echo "dùng: chay.sh api|ma-tran|can|so-tu-vung|chu|nhat-ky|app|so-that|pham-vi" >&2; exit 2 ;;
 esac
