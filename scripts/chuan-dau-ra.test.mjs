@@ -15,7 +15,7 @@ import { gzipSync } from "node:zlib";
 import { HOP_DONG, khuonCua } from "../collector/contract/hop-dong.mjs";
 import { kiemSnapshot } from "../collector/contract/kiem.mjs";
 import { napDanhBaThuMuc } from "../pipeline/import-s09-danh-ba.mjs";
-import { docBoCanh, docKetQua, docNhip, kiemKhuon, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
+import { chonBanKiem, docBoCanh, docKetQua, docNhip, kiemKhuon, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
 import * as xet from "./chuan-dau-ra/xet.mjs";
 import { dungDbRieng, noiDung } from "./lib/thuoc-dang-den-db-rieng.mjs";
 
@@ -263,11 +263,15 @@ const CA_KHUON = [
   ["lượt mới nhất hỏng trọn", (g) => ghiBan(g, "S10", truoc(1), { hongTron: true }), "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
   ["lượt mới nhất hỏng trọn từ 50 giờ trước", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(50), { hongTron: true }); }, "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào/],
   ["loại bản thu chỉ có lượt hỏng trọn", (g) => ghiBan(g, "S01", truoc(200), { ten: "canhmot-chitiet", hongTron: true }), "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào/],
+  ["một thành phố hỏng trọn, thành phố kia tốt sau đó", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", hongTron: true }); }, "S06", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
+  ["một thành phố đứt giữa chừng, thành phố kia tốt sau đó", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", sua: (m) => { m.error = "x"; } }); }, "S06", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
+  ["thành phố hỏng đã có lượt sau tốt ở chính nơi ấy", (g) => { ghiBan(g, "S06", truoc(30), { city: "hcmc", hongTron: true }); ghiBan(g, "S06", truoc(6), { city: "hcmc" }); }, "S06", "dat"],
+  ["thành phố hỏng rồi thôi thu quá bảy ngày", (g) => { ghiBan(g, "S06", truoc(169), { city: "hcmc", hongTron: true }); }, "S06", "dat"],
   ["lượt hỏng trọn đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(5), { hongTron: true }), "S10", "dat", null, /^1\/1 bản \((?!.*chưa có tệp mô tả)/],
   ["thư mục tạm đang ghi", (g) => ghiBan(g, "S10", truoc(0.2), { moTa: false, tam: true }), "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
   ["thư mục chưa có tệp mô tả", (g) => { ghiBan(g, "S10", truoc(0.2), { moTa: false }); }, "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
 ];
-test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, năm ca lượt hỏng trọn và thư mục tạm; kết luận trùng bộ kiểm BT3", async () => {
+test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, chín ca lượt hỏng theo loại, theo thành phố và thư mục tạm; kết luận trùng bộ kiểm BT3", async () => {
   const bang = new Map([...BANG_TEN, ["canhmot-chitiet", "S01"]]);
   for (const [ten, sua, code, mong, lyDo, note] of CA_KHUON) {
     const w = await theGioi({ so: SO.map((r) => (r.code === "S01" ? { ...r, ids: [TEN.S01, "canhmot-chitiet"] } : r)) });
@@ -284,12 +288,33 @@ test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, năm ca lượt 
     dirs.forEach((d, i) => assert.equal({ dat: "dat", hong: "hong", mien: "bo-qua", "khong-ro": "bo-qua" }[kq[i].verdict], kiemSnapshot(d, bang).trangThai, `${ten}: bản ${i} khác bộ kiểm BT3`));
   }
 });
+/** Lượt hỏng trọn do chính lớp ghi của bộ thu tạo ra, chạy ở tiến trình riêng: ranh giới không cho scripts nhập mã collector. */
+function banHongThat(goc) {
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const { SnapshotWriter } = await import(process.argv[1]);
+    const w = new SnapshotWriter(process.argv[2], "vn", process.argv[3]);
+    await w.finalize({ discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] }, "MAT-PHIEN", { giuTam: true });`,
+  pathToFileURL(path.join(REPO, "collector/src/core/storage.ts")).href, goc, TEN.S10], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+}
 test("BT21-AC-2 bỏ qua không tính là đạt", async () => {
+  // khuôn của lượt hỏng trọn dựng tay phải bằng khuôn lớp ghi thật
+  const [that_, tay] = ["that", "tay"].map((x) => mkdtempSync(path.join(TAM, x)));
+  banHongThat(that_); ghiBan(tay, "S10", NOW, { hongTron: true });
+  const dang = (d) => lietKe(d, { now: Date.now() + H }).map((b) => [path.basename(b.dir).replace(/\d{4}-\d\d-\d\dT\d+/, "GIO"), b.source, b.city, Object.entries(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))).filter(([k]) => !["snapshotId", "startedAt", "finishedAt", "schemaVersion"].includes(k)).sort()]);
+  assert.equal(dang(that_).length, 1); assert.deepEqual(dang(path.join(tay, KHO_DIR.chinh)), dang(that_));
+  assert.equal(chonBanKiem(lietKe(that_, { now: Date.now() + H }), { now: Date.now() + H }).dut.size, 1);
+
   const kq = (l) => docKetQua(0, `BỎ QUA kiểm có tên: ${l}\nKẾT QUẢ: BỎ QUA (${l}) · cảnh báo 1\n`).verdict;
-  assert.equal(kq("không nối được sổ nguồn"), "khong-ro");
   assert.equal(kq("nguồn ngoài sổ nguồn"), "khong-ro");
-  assert.equal(kq("nằm trong danh sách không thu"), "mien");
-  assert.equal(kq("ngoài khuôn khai rõ (version 1): bản thử (cũ)"), "mien");
+  assert.equal(kq("ngoài khuôn khai rõ (version 1): bản thử (cũ)"), "mien", "lý do có ngoặc");
+  // ba câu lấy từ chính bộ kiểm BT3 chạy trên bản thật khuôn, không gõ tay: bên ấy đổi chữ thì đỏ ở đây
+  const w = await theGioi();
+  const env = { ...process.env, ZK_SNAPSHOT_ROOT: path.join(REPO, "collector/snapshots"), DATABASE_URL: DB_URL, PGOPTIONS: `-c search_path=${w.s}` };
+  const khongThu = ghiBan(w.goc, "S09", Date.parse("2026-11-13T12:00:00Z"), { ten: "s09-du-an" });
+  const ngoaiKhuon = ghiBan(w.goc, "S03", Date.parse("2026-10-18T12:00:00Z"), { version: 1 });
+  const that = [...await kiemKhuon([khongThu, ngoaiKhuon], { env }), ...await kiemKhuon([ghiBan(w.goc, "S03", truoc(1))], { env: { ...env, DATABASE_URL: "postgres://x:y@localhost:1/z" } })];
+  assert.deepEqual(that.map((r) => r.verdict), ["mien", "mien", "khong-ro"], JSON.stringify(that));
+  assert.match(that[0].reasons[0], /không thu/); assert.match(that[1].reasons[0], /ngoài khuôn khai rõ/); assert.match(that[2].reasons[0], /không nối được sổ nguồn/);
   assert.equal(docKetQua(0, "").verdict, "khong-ro");
   assert.equal(docKetQua(null, "KẾT QUẢ: ĐẠT").verdict, "khong-ro", "tiến trình bị ngắt không phải là đạt");
   const o = xet.xetKhuon({ results: [{ verdict: "dat", reasons: [] }, docKetQua(0, "KẾT QUẢ: BỎ QUA (không nối được sổ nguồn)")] });
@@ -545,7 +570,8 @@ test("BT21-AC-6 không xanh giả", async () => {
   assert.equal(lech.ma, 1); assert.equal(lech.out.trimEnd().split("\n").at(-1), "được phán 7/7 · đạt cả bốn chuẩn 6/7");
   const tat = chay(w, { env: { DATABASE_URL: "postgres://x:y@localhost:1/z" } });
   assert.equal(tat.ma, 2, "DB không nối được"); assert.match(tat.err, /không nối được DB/); assert.equal(tat.out, "");
-  assert.equal(chay(w, { env: { DATABASE_URL: "postgres://10.0.0.1/z" } }).ma, 2, "DB ngoài máy");
+  const ngoai = chay(w, { env: { DATABASE_URL: "postgres://10.0.0.1/z" } });
+  assert.equal(ngoai.ma, 2, "DB ngoài máy"); assert.equal(ngoai.err, "chuan-dau-ra: DATABASE_URL phải trỏ máy này: lệnh chỉ đọc DB máy thu\n", "bị rào từ chối, không phải nối ra ngoài rồi hỏng");
   for (const [d, chu] of [[KHO_DIR.so, /số người bán S06/], [KHO_DIR.duoi, /đuôi S06/], [KHO_DIR.chinh, /quét đủ/]]) {
     rmSync(path.join(w.goc, d), { recursive: true });
     const r = chay(w);

@@ -15,7 +15,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E2
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/**]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/**, scripts/ranh-gioi/**, collector/src/core/storage.ts]
     expected: "exit 0; 'BT21-AC-2 đúng khuôn' trên kho tạm sinh bằng chính bảng khuôn BT3 (hop-dong.mjs), ma trận viết trước chín ca: bản mới nhất đạt; bản hỏng chỉ ở kho đuôi S06 → lệch; bản hỏng chỉ ở kho số S06 → lệch; bản mới nhất thiếu một trường bắt buộc → lệch nêu tên trường và 1 bản; bản mới nhất đạt nhưng một bản trong 24 giờ hỏng → lệch; bản hỏng 30 giờ trước mà bản mới nhất đạt → không lệch, dòng ô ghi rõ «trong 24 giờ»; hai loại bản thu, loại thứ hai hỏng → lệch; chỉ còn loại đã khai không thu → không đo được; thư mục chưa có tệp mô tả → không phán, đếm riêng; bản mà lệnh kiểm bỏ qua (thoát 0) không tính đạt; kết luận từng bản trùng kiemSnapshot gọi thẳng trong test; sau-so.mjs không đếm thêm cạnh nhập nào từ scripts sang collector"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -23,7 +23,7 @@ evals:
     criterion: AC-3
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E3
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/lib/freshness.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/lib/freshness.mjs, scripts/check-freshness.mjs]
     expected: "exit 0; 'BT21-AC-3 tươi trùng check-freshness' ok: trên cùng DB và cùng --now, với tuổi dữ liệu đặt ở trước hạn một giờ, đúng hạn, quá hạn một giờ, và nguồn chưa có dữ liệu, kết luận của lệnh bằng kết quả gộp của check-freshness --json (một thành phố xấu là nguồn xấu) ở mọi mã active; chiều đỏ: bản sao lấy thành phố tươi nhất thay vì xấu nhất thì đỏ nêu mã S06"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -31,7 +31,7 @@ evals:
     criterion: AC-4
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E4
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, pipeline/sql/470_*, pipeline/import-s09-danh-ba.mjs, pipeline/lib/s09-danh-ba-v16.mjs]
     expected: "exit 0; 'BT21-AC-4 đủ' ma trận 3 loại thước × {dưới ngưỡng một đơn vị, đúng ngưỡng, trên ngưỡng} = 9 ô, đáp án tính tay ghi trong test; ô dưới ngưỡng nêu số đo, ngưỡng, tên thước; 'BT21-AC-4 mỗi thước khai có câu đếm': tập tên thước trong muc-chuan.json bằng tập tên 470 trả về, và mỗi câu đếm ra đúng số trên dữ liệu cấy riêng cho nguồn ấy; loại recent_best thêm bốn ca: chuỗi 37, 20, 20 → lượt ba vẫn lệch; chỉ một lượt → «không đo được»; bốn lượt trước đều 0 → «không đo được»; chiều đỏ so với một lượt trước thì ca 37, 20, 20 đỏ; chiều đỏ: thước lạ trong tệp mức chuẩn → «không đo được», không «đạt»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
@@ -79,6 +79,6 @@ evals:
     criterion: AC-10
     executor: script
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E10
-    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, collector/contract/kiem.mjs, scripts/lib/freshness.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs]
+    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, collector/contract/kiem.mjs, scripts/lib/freshness.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs, scripts/check-freshness.mjs]
     expected: "exit 0 trên máy thu (buộc Mac mini, dưới s4). DB, sổ nguồn, tệp mức chuẩn và kho bản thu đều là bản thật. In đủ bốn ô cho mọi nguồn active kèm số; số căn S01 từ DB bằng số đếm độc lập từ kho bản thu cùng cửa sổ 35 ngày; ô tươi trùng check-freshness cùng giờ; giao dịch chỉ đọc (mọi câu ghi bị Postgres từ chối, có một câu ghi thử làm đối chứng); số tệp và mtime lớn nhất của kho bản thu không đổi vì lệnh; lệnh chạy dưới sandbox-exec chỉ cho nối localhost và vẫn xong, đối chứng: một kết nối ra ngoài trong cùng sandbox bị chặn; thời gian ≤ 120 giây; giờ dòng cuối và số dòng dừng khẩn của S03 bằng số đọc độc lập bằng grep từ nhật ký thật; soát tên nguồn trên đầu ra: 0 trúng với danh sách tên thật khác rỗng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

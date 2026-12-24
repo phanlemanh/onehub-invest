@@ -21,7 +21,7 @@ export function gioTen(ten) {
   return Number.isNaN(t) ? null : t;
 }
 
-/** Mọi bản thu của một kho tới `now`: [{ dir, source, at, dangGhi }]. `dangGhi`: thư mục còn tên tạm `.partial`. Kho không có → ném. */
+/** Mọi bản thu của một kho tới `now`: [{ dir, source, city, at, dangGhi }]. `dangGhi`: thư mục còn tên tạm `.partial`. Kho không có → ném. */
 export function lietKe(goc, { now }) {
   const ra = [];
   for (const tp of readdirSync(goc, { withFileTypes: true })) {
@@ -31,7 +31,7 @@ export function lietKe(goc, { now }) {
       if (!x.isDirectory() || p.length < 3) continue;
       const at = gioTen(p.at(-1));
       if (at === null || at > now) continue;
-      ra.push({ dir: path.join(goc, tp.name, x.name), source: p[1], at, dangGhi: x.name.endsWith(".partial") });
+      ra.push({ dir: path.join(goc, tp.name, x.name), source: p[1], city: tp.name, at, dangGhi: x.name.endsWith(".partial") });
     }
   }
   return ra.sort((a, b) => a.at - b.at);
@@ -46,18 +46,24 @@ function moTaGhiLoi(b) {
 const hongTron = (b) => b.dangGhi && moTaGhiLoi(b);
 
 /** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, cộng mọi bản trong 24 giờ. `pending`: bản trong 24 giờ chưa có tệp mô tả.
- *  `dut`: thư mục → câu lỗi, khi lượt MỚI NHẤT của một loại bị đứt hay hỏng trọn; đã có lượt sau tốt thì không tính. */
+ *  `dut`: thư mục → câu lỗi, khi lượt MỚI NHẤT của một loại ở một thành phố bị đứt hay hỏng trọn. Đã có lượt sau tốt ở chính thành phố ấy thì
+ *  không tính; thành phố đứng quá bảy ngày chỉ tính khi nó là bản mới nhất của cả loại (nguồn đã thôi thu nơi ấy). Bộ thu ghi mỗi lô một bản nên
+ *  lô lỗi mà lô kế cùng lượt lại tốt thì không thấy ở đây. */
 export function chonBanKiem(ds, { now }) {
   const chon = new Set();
   const dut = new Map();
   let pending = 0;
   for (const cua of Map.groupBy(ds, (b) => b.source).values()) {
     const tot = cua.findLast(coMoTa);
-    const cuoi = cua.findLast((b) => coMoTa(b) || hongTron(b));
     if (tot) chon.add(tot.dir);
-    if (!cuoi || !moTaGhiLoi(cuoi)) continue;
-    chon.add(cuoi.dir);
-    dut.set(cuoi.dir, cuoi.dangGhi ? "lượt thu mới nhất hỏng, không ra mục nào (tệp mô tả ghi lỗi)" : "lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)");
+    const daXong = (b) => coMoTa(b) || hongTron(b);
+    const cuoiLoai = cua.findLast(daXong);
+    for (const ds1 of Map.groupBy(cua, (b) => b.city).values()) {
+      const cuoi = ds1.findLast(daXong);
+      if (!cuoi || !moTaGhiLoi(cuoi) || (cuoi !== cuoiLoai && now - cuoi.at > 7 * NGAY_MS)) continue;
+      chon.add(cuoi.dir);
+      dut.set(cuoi.dir, cuoi.dangGhi ? "lượt thu mới nhất hỏng, không ra mục nào (tệp mô tả ghi lỗi)" : "lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)");
+    }
   }
   for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else if (!hongTron(b)) pending++; }
   return { dirs: [...chon], pending, dut };
