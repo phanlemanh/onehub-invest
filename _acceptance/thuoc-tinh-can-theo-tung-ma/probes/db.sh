@@ -7,6 +7,7 @@ MA="${1:-}"
 cd "$(dirname "$0")/../../.." || exit 2
 source _acceptance/thuoc-tinh-can-theo-tung-ma/probes/khong-cloud.sh
 RA="$(mktemp)"; trap 'rm -rf "$RA" "$NHA_TRONG"' EXIT
+# Bộ sẵn có chạy TRƯỚC: ca của nó hoàn tác, còn ca mới COMMIT và để lại dòng đã rút (cấm xoá) mà bộ sẵn có đếm trên cả bảng.
 T=pipeline/tests
 MAU="^$MA "; [ "$MA" = tat-ca ] && MAU="^DA80-"
 CU=()
@@ -17,8 +18,8 @@ case "$MA" in
 esac
 bash db/db-thu.sh "oneinvest_suite_da80_${MA##*-}" --chay-trong "${KHONG_CLOUD[@]}" bash -c '
   mau="$1"; shift; moi="$1"; shift
-  node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern="$mau" "$moi" || exit 1
-  [ $# -eq 0 ] || node --test --test-concurrency=1 --test-reporter=spec "$@"' _ "$MAU" "$T/thuoc-tinh-can-tung-ma.itest.mjs" ${CU[@]+"${CU[@]}"} 2>&1 | tee "$RA"
+  [ $# -eq 0 ] || node --test --test-concurrency=1 --test-reporter=spec "$@" || exit 1
+  node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern="$mau" "$moi"' _ "$MAU" "$T/thuoc-tinh-can-tung-ma.itest.mjs" ${CU[@]+"${CU[@]}"} 2>&1 | tee "$RA"
 MA_THOAT=${PIPESTATUS[0]}
 [ "$MA_THOAT" -eq 0 ] || exit "$MA_THOAT"
 DAU="✔ $MA "; [ "$MA" = tat-ca ] && DAU="✔ DA80-"

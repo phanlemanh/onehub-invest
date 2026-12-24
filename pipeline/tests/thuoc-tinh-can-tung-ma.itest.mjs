@@ -20,11 +20,14 @@ before(async () => {
   c = new pg.Client({ connectionString: URL_DB });
   await c.connect();
 });
-after(async () => { await c?.end(); });
 /** Phát biểu cấm xoá nên ca trước được rút, còn bảng nạp và liên kết thì xoá: cụm dùng một lần. */
-beforeEach(async () => {
+async function don() {
   await c.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'don-ca-truoc' WHERE retracted_at IS NULL`);
   for (const b of ["stg_s08_inventory", "stg_s10_stock", "stg_s16_can_chi_tiet", "stg_s16_can", "s08_project_links", "s10_project_links", "project_links"]) await c.query(`DELETE FROM ${b}`);
+}
+after(async () => { try { if (c) await don(); } finally { await c?.end(); } });
+beforeEach(async () => {
+  await don();
   for (const n of ["S16", "S10", "S08"]) for (const [i, luc] of L.entries()) {
     await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', $2, $3, '{}') ON CONFLICT DO NOTHING`, [SNAP(n, i + 1), n, luc]);
   }
@@ -69,7 +72,7 @@ async function dung({ ma = [], nen = {} }) {
   await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status) VALUES ('S16', $1, $2, 'noi'), ('S10', $3, $2, 'noi')`, [du, nut, `t${n}`]);
   await c.query(`INSERT INTO s08_project_links (project_id, asset_node_id, status) VALUES ($1, $3, 'noi'), ($2, $3, 'noi')`, [`e${n}`, `f${n}`, nut]);
   const het = [...Object.keys(nen), ...ma];
-  const unit = Object.fromEntries(het.map((m, i) => [m, `unt_${String(n).padStart(6, "0")}${String(i + 1).padStart(20, "0")}`]));
+  const unit = Object.fromEntries(het.map((m, i) => [m, `unt_D80${String(n).padStart(3, "0")}${String(i + 1).padStart(20, "0")}`]));
   const khoa = het.map((m) => unit[m]);
   await c.query(`INSERT INTO stg_s16_can (snapshot_id, du_an, khu_nhan, toa_ten, ma_can, pha) SELECT $1, $2, 'K', 'T', m, 1 FROM unnest($3::text[]) m`, [SNAP("S16", 1), du, het]);
   await c.query(`INSERT INTO units (unit_key, building_key, sub_id, catalog_tier) SELECT u, $1, u, 'xac_minh' FROM unnest($2::text[]) u`, [bld, khoa]);
@@ -137,11 +140,12 @@ test("DA80-AC-5 căn rời giữ nguyên dòng; sửa số, bỏ trống, đổi
 });
 test("DA80-AC-5 S10 hai loại khối thu ở hai lần: khối vắng ở lần sau không bị đếm là rời, số còn; cùng khối mà vắng mới là rời", async () => {
   const d = await dung({ nen: NEN(), ma: ["ZK-1", "ZK-2", "ZH-1"] });
-  await d.s10(1, [...nenKho({ khoi: 177 }), { ma: "ZK-1", dat: 90 }, { ma: "ZK-2", dat: 80 }]);
-  await d.s10(2, [{ ma: "ZH-1", khoi: 178, dat: 70 }]);
+  const loai = "Liền kề"; // S10 không khai cao hay thấp tầng: thiếu nhãn này thì diện tích đất bị bỏ (cao-thap-khong-ro)
+  await d.s10(1, [...nenKho({ khoi: 177, loai }), { ma: "ZK-1", dat: 90, loai }, { ma: "ZK-2", dat: 80, loai }]);
+  await d.s10(2, [{ ma: "ZH-1", khoi: 178, dat: 70, loai }]);
   const r = ok(["--ghi"]).json;
   assert.deepEqual([r.giu_da_roi, await gia(d.u("ZK-1")), await gia(d.u("ZK-2"))], [[], "90", "80"]);
-  await d.s10(3, [...nenKho({ khoi: 177 }), { ma: "ZK-1", dat: 90 }]);
+  await d.s10(3, [...nenKho({ khoi: 177, loai }), { ma: "ZK-1", dat: 90, loai }]);
   const s = ok(["--ghi"]).json;
   assert.deepEqual([s.giu_da_roi, s.da_ghi, await gia(d.u("ZK-2"))], [[{ nguon: "S10", ngay: "2026-10-24", can: 1, o: 1 }], { them: 0, rut: 0 }, "80"]);
 });
