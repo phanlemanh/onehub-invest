@@ -3,10 +3,10 @@ schema_version: 1
 slug: chuan-dau-ra-cua-nguon
 feature: "Lệnh kiểm chuẩn đầu ra in cho từng nguồn đang thu bốn ô đạt hay không: đúng khuôn theo hợp đồng thu, tươi trong hạn, đủ so với vũ trụ đã khai, trong nhịp và trần đã duyệt; ngưỡng đọc từ sổ nguồn"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-24T02:19:50Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
