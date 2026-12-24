@@ -1,6 +1,6 @@
-# Nháp trả lời issue 822 sau khi bản 0.3.0 và 0.3.1 chạy
+# Trả lời issue 822 sau khi bản 0.3.0 và 0.3.1 chạy
 
-**Trạng thái: nháp, chưa đăng.** Đăng cần lời riêng của Mạnh. `kiem-sau.sh --chang-b` đã đạt 24/12 11:08. Sửa 24/12 11:05: PB42 gán dự án cho toà treo sâu đã lên (bản 0.3.1).
+**Trạng thái: đã đăng 24/12 11:11 giờ VN**, Mạnh gõ «Đăng»: https://github.com/phanlemanh/onehub-invest/issues/822#issuecomment-8020087119
 
 ---
 

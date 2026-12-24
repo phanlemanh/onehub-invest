@@ -323,3 +323,4 @@ Trả lời trên issue 822 cần lời của Mạnh. Khi trả lời, bỏ lờ
     - Khoá danh bạ khớp máy thu: mã nguồn bị từ chối `400 SOURCE_CODE_NOT_ACCEPTED`. `tra-can` không chạy vì không truyền căn mẫu.
     - Mã chụp lần này: `~/.local/share/onehub/pb41/ma-da-giao-20261224T040809Z.json`.
   - Không phải lùi về 0.2.0.
+- **Trả lời issue 822, 24/12 11:11 giờ VN, xong.** Lời Mạnh gõ ở phiên giữ việc: «Đăng». Bình luận: https://github.com/phanlemanh/onehub-invest/issues/822#issuecomment-8020087119
