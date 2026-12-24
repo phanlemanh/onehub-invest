@@ -39,7 +39,7 @@ Dò `git grep -i unimproved` và mọi bên đọc `property_type`, `standard_lo
    `["Land", "Land", null, null]`. Ô thứ hai là nhóm của tin cho thuê (Hỏi-1).
 2. `data-api/src/contract/property.ts` và `pipeline/mappings.yaml` mục `property_sub_type`: `land: null`.
 3. `pipeline/mappings.yaml` mục `enums.property_type`: `dd_lookup: "Land (PropertyType)"`, cùng khuôn với dòng `commercial` đang có.
-4. Migration mới, số do giám sát cấp: `INSERT INTO ref_lookup … ON CONFLICT … DO UPDATE` đúng một dòng `property_type · land`, ở cấp ngoài
+4. Migration mới, số 184 (giám sát cấp 24/12): `INSERT INTO ref_lookup … ON CONFLICT … DO UPDATE` đúng một dòng `property_type · land`, ở cấp ngoài
    cùng của tệp. Không dùng `UPDATE`: bộ rút của `pipeline/scripts/vocab-db.itest.mjs` chỉ đọc câu `INSERT INTO ref_lookup`, dùng `UPDATE`
    thì ca khớp sổ đỏ. Kèm tệp lùi ở `db/migrations/lui/`.
 5. Mô tả ở `/openapi.json` và README, phần tin rao: đất nhận ra bằng `propertyType` = `Land`, loại con để trống. Phần căn thì không: phần tử

@@ -46,7 +46,8 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
 - AC-2: Given một tin cho thuê đất, When đọc qua ba đường ấy, Then `propertyType` là `Land`, `propertySubType` là `null`; `kind` là
   `rent_lt` và giá nằm ở `leaseAmount` như cũ.
 - AC-3: Given ma trận loại tin × loại hình của API (15 ô), When so với mã ở mốc trước hàng này, Then chỉ hai ô đất đổi; căn hộ, nhà, mặt bằng, phòng,
-  chưa rõ và thuê ngắn hạn giữ nguyên.
+  chưa rõ và thuê ngắn hạn giữ nguyên; tin có loại hình trống, chưa rõ hay ngoài sổ từ vựng không được trả nhóm `Land`. (15 là số ô của bảng, không
+  phải ngưỡng.)
 - AC-4: Given một căn trong danh bạ mang loại đất, When đọc một căn hay tra theo mã ở `/v1/properties`, Then `propertySubType` là `null`; bảng
   đổi ở API và ở sổ từ vựng giống nhau. Phần tử căn không có `propertyType`, nên với căn loại đất khách không còn dấu nào là đất; tài liệu
   nói đúng điều ấy.
@@ -98,4 +99,4 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
   dòng 8; hồ sơ cũ không sửa.
 - «Mã cũ» ở AC-3 và AC-6 là một commit cố định của `main`, ghi vào `rang/moc.txt` lúc bắt đầu viết mã, để chạy lại sau khi gộp vẫn đúng.
   AC-10 so với merge-base nên chỉ có nghĩa trước khi gộp.
-- Số migration do giám sát cấp sau khi duyệt phạm vi. Áp lên DB máy thu sau khi gộp, đi theo chữ ký Cổng Bằng chứng.
+- Số migration: 184, giám sát đã ghi sổ 24/12; chỉ viết tệp sau khi Mạnh duyệt Cổng Phạm vi và Cổng 1.5. Áp lên DB máy thu sau khi gộp, đi theo chữ ký Cổng Bằng chứng.

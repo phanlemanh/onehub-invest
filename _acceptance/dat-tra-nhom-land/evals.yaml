@@ -23,7 +23,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/dat-tra-nhom-land/rang/chay.sh ma-tran
-    expected: "exit 0; ma trận 15 ô của data-api/test/listing-reso.test.ts xanh; chạy hàm loaiHinh của listing.ts ở commit mốc (rang/moc.txt) và của cây, đúng hai ô đổi (sale × land, rent_lt × land), 13 ô kia giống từng ký tự. Chiều đỏ: bản chép đổi thêm ô commercial → 'PB44 đổi ngoài ô đất: rent_lt × commercial'"
+    expected: "exit 0; ma trận 15 ô của data-api/test/listing-reso.test.ts xanh; chạy hàm loaiHinh của listing.ts ở commit mốc (rang/moc.txt) và của cây, đúng hai ô đổi (sale × land, rent_lt × land), 13 ô kia giống từng ký tự. Ca chặn: loại hình null, 'unknown' và một loại ngoài sổ ('kho_xuong') ở cả hai loại tin → propertyType KHÔNG là 'Land'. Chiều đỏ: bản chép trả 'Land' cho loại ngoài sổ → 'PB44 loại lạ bị trả thành đất'; và bản chép đổi thêm ô commercial → 'PB44 đổi ngoài ô đất: rent_lt × commercial'"
     paths: ["data-api/src/contract/listing.ts", "data-api/test/listing-reso.test.ts"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
