@@ -3,10 +3,10 @@ schema_version: 1
 slug: rut-ngan-hai-bo-test-dai
 feature: "Hai bộ test dài thôi đọc lại cả kho bài S03 nhiều lần: ba lượt con của KDM-AC-3 dùng chung một lượt nền, test-posts chỉ đọc tập bài cần cho ca"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-24T03:00:48Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
