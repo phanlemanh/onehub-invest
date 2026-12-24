@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 14c9ddc800981b02629fa0dd4720a133b9a3f355
+verified_commit: 00b6da53e56ba60c691ace3dbf0a9e1676b7e32a
 human_signoff: Mạnh 2026-12-24
 ---
 
@@ -268,3 +268,7 @@ none — không eval nào chạy nhiều lần.
 Round 1: dừng giữa chừng trên commit e45b06787 — số nhà, số ngõ sau phường, tổ, ấp còn lộ và bộ dò bỏ qua đúng các đoạn ấy. Trả về sửa (`luot-cham-1.md`).
 Round 2: dừng giữa chừng trên commit 5ef0322dd — «số N» giữa đoạn còn lộ, tên đường là ngày bị mất khi sau nó có số trần. Trả về sửa (`luot-cham-2.md`).
 Round 3: eval máy đạt trên commit 14c9ddc80; còn ba lỗi trong hợp đồng do lượt soát nêu. Đã hết ba vòng, chuyển người quyết.
+
+### Re-pin lần 1 — 2026-12-24, do lấy main dd32358ba sau khi ký, PB42 đổi data-api
+run_id: repin-20261224T081318Z-82448
+sha: 00b6da53e56ba60c691ace3dbf0a9e1676b7e32a · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/so-nha-khong-ra-ngoai/probes/pham-vi.mjs)
