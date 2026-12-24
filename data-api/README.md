@@ -111,7 +111,8 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `city` | City (ward name) | `phuong` · `area.name` |
 | `mlsAreaMinor`, `mlsAreaMajor` | MLSAreaMinor (ward id), MLSAreaMajor (market id) | `area.id`, `marketId` · `market.id` |
 | `latitude`, `longitude` | Latitude, Longitude (`null` where the database has no coordinates column) | `lat`, `lng` |
-| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |
+| `buildingName`, `unitFloorLocation` | BuildingName, UnitFloorLocation (text as written on the listing) | — |
+| `streetName` | StreetName (street name from the listing; house numbers and alley numbers are removed, the alley word stays: "Hẻm Phạm Văn Chiêu"; `null` when the listing gives no street name) | — |
 | `stories`, `frontageLength` | Stories (integer), FrontageLength (metres) | — |
 | `subdivisionName` | SubdivisionName (project name, from the project-level price rank) | — |
 | `onMarketTimestamp` | OnMarketTimestamp | `firstSeen` |
@@ -158,8 +159,8 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
 | `buildingKey` | Building.BuildingKey | opaque `bld_…` key |
 | `buildingName` | Building.BuildingName | building name |
-| `complexName` | Building.ComplexName | sub-zone of the project |
-| `subdivisionName` | Building.SubdivisionName | project name |
+| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it; null when the building is in no sub-zone |
+| `subdivisionName` | Building.SubdivisionName | name of the nearest project above the building |
 | `projectId` | extension | project node id — pass it as `?project=` |
 | `city` | Building.City | ward (Vietnamese addresses are ward + province) |
 | `stateOrProvince` | Building.StateOrProvince | ISO 3166-2:VN code (local value — the DD lookup lists US/CA states) |
