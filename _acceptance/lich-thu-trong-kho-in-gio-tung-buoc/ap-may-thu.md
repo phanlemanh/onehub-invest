@@ -23,3 +23,5 @@ docker exec -e PGPASSWORD=oneinvest -e "PGOPTIONS=-c default_transaction_read_on
 
 Mỗi lịch phải có lượt, trạng thái khớp mã thoát (`launchctl list | grep com.oneinvest`), trừ ba ca biên ghi ở `contract.md`. Thu đuôi S06 chừng 200 tới
 220 lượt mỗi ngày.
+
+Trên màn: tab «Chưa đo» của trang Thu thập ở máy thu là 18 trước khi áp (đo 24/12), giảm một khi mỗi lịch có lượt đầu, còn 13 sau lượt thu S01 tối Chủ nhật 27/12.

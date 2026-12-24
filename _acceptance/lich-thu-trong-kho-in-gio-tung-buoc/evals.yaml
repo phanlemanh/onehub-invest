@@ -54,7 +54,7 @@ evals:
       - "375 px tối, tab «Tất cả», cùng vùng → evidence/E7-step4.png; ghi scrollWidth và clientWidth của documentElement."
       - "Dọn: bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa."
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, pipeline/so-luot-chay/*.mjs, _acceptance/luot-chay-tren-ops/probes/man*, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/man-them*]
-    expected: "Năm lịch mới là hàng có số lượt: Thu hằng tuần 1, Thử nhanh 6 (S01), Thu hằng ngày 6 (S02), Thu đuôi 60 (S06), Thu danh mục 1 (S08); không hàng nào trong năm hàng ấy mang «Chưa đo». Ngăn của S02 có đúng một lượt «Hỏng», ở bước 3/5 «Thu số», mã thoát 1. Tab «Chưa đo» đếm 15: 13 lịch chưa đo và hai tác vụ mà nhật ký mẫu không có lượt (Đọc gộp trong lượt đêm, Nạp sổ lượt chạy); chú thích có «Chưa đo tác vụ nào của S09, S10.» và «Mới đo một phần: S03, S06.». Ở 375 px, scrollWidth bằng clientWidth."
+    expected: "Năm lịch mới là hàng có số lượt: Thu hằng tuần 1, Thử nhanh 6 (S01), Thu hằng ngày 6 (S02), Thu đuôi 60 (S06), Thu danh mục 1 (S08); không hàng nào trong năm hàng ấy mang «Chưa đo». Ngăn của S02 có đúng một lượt «Hỏng», ở bước 3/5 «Thu số», mã thoát 1. Tab «Chưa đo» đếm 15, không phải 13 như máy thu: ngoài 13 lịch chưa đo, bộ nhật ký mẫu không có lượt nào của hai tác vụ mà sổ máy thu có (Đọc gộp trong lượt đêm, Nạp sổ lượt chạy); chú thích có «Chưa đo tác vụ nào của S09, S10.» và «Mới đo một phần: S03, S06.». Ở 375 px, scrollWidth bằng clientWidth."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
   - id: E8
     criterion: AC-4

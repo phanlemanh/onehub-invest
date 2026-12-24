@@ -24,7 +24,8 @@ Vòng này bọc từng bước của năm tệp ấy bằng `scripts/lib/job-st
 khỏi máy thu lúc 00:13 ngày 24/12, nên dòng của nó cũng ra khỏi danh sách lịch của sổ. Số đổi là «lịch có sổ», từ 6 trên 25 lên 11 trên 24.
 
 Tối 24/12, BT6b xem lượt chạy trên Ops vào `main` trước vòng này. Trang Thu thập có một danh mục nhãn riêng, và phép thử của nó đỏ khi lệch danh
-mục của sổ. Nên vòng này khai thêm nhãn cho năm lịch ở đó (AC-6): trên trang Thu thập ở máy thu, lịch «Chưa đo» từ 18 còn 13.
+mục của sổ. Nên vòng này khai thêm nhãn cho năm lịch ở đó (AC-6): trên trang Thu thập ở máy thu, tab «Chưa đo» từ 18
+(đo 24/12) còn 13. Số ấy giảm dần: mỗi lịch rời tab khi sổ có lượt đầu của nó, hai lịch tuần chạy Chủ nhật 27/12 (06:30 và 19:30) là cuối cùng.
 
 Thiết kế: bốn tệp gọi thẳng `job_step`. Riêng tệp thu đuôi S06 nổ 288 nhịp một ngày. Tám ngày
 16–23/12 mỗi ngày có 200 tới 222 nhịp nạp, còn 66 tới 88 nhịp không có việc. Hàng đòi nhịp không có việc im lặng, nên tệp này giữ dòng ghim
