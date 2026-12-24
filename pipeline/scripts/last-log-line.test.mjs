@@ -24,13 +24,14 @@ const USE = "(Use `node --trace-deprecation ...` to show where the warning was c
 const PLAIN = "smoke ok — 12 listing, markup không đổi";
 const DEP40 = "(node:5120) [DEP0040] DeprecationWarning: The `punycode` module is deprecated.";
 
-// Ma trận viết trước: 5 mẫu, giá trị mong đợi của từng mẫu (giống nhau cho hai bản — nhưng đo từng ô riêng).
+// Ma trận viết trước: 6 mẫu, giá trị mong đợi của từng mẫu (giống nhau cho hai bản — nhưng đo từng ô riêng).
 const MATRIX = [
   { name: "mẫu cloud-sync thật 24/10", text: `  ref_calib_submarket_metrics: 28\n${SYNC}\n${DEP}\n${USE}\n`, want: SYNC },
   { name: "chỉ có cảnh báo", text: `${DEP}\n${USE}\n`, want: null },
   { name: "một dòng thường", text: `${PLAIN}\n`, want: PLAIN },
   { name: "dòng thường rồi cảnh báo [DEP0040]", text: `${PLAIN}\n${DEP40}\n\n`, want: PLAIN },
   { name: "tệp rỗng", text: "", want: null },
+  { name: "HT85-AC-9 ba dòng mới của lượt đồng bộ đứng trước dòng xong", text: `  kiểu lượt: tang-dan; trần 240 s\n  đổi kiểu: tron (đổi 200001 dòng, quá 200000); trần 1500 s\n${SYNC}\n`, want: SYNC },
 ];
 const IMPLS = [
   ["pipeline/lib/last-log-line.mjs", pipe.lastMeaningfulLine],

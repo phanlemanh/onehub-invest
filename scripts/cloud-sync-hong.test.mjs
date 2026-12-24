@@ -641,3 +641,58 @@ describe("HT27-AC-9 đường nhật ký mặc định từ worktree", () => {
     await phaiDo(kiemDuong, await napDotBien([["\"--git-common-dir\"]", "\"--show-toplevel\"]"]]), /ca worktree/);
   });
 });
+
+// ---------- HT85 AC-9: lượt tăng dần hỏng xen kẽ lượt trọn xanh ----------
+/** Một lượt job với dòng kiểu lượt và, khi hỏng, dòng SYNC FAIL đúng khuôn. */
+function luotKieu(t, kieu, { pha = null, doi = false, giay = 60 } = {}) {
+  return [
+    "JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0",
+    dBatDau(t),
+    `  kiểu lượt: ${kieu}${kieu === "tron" ? " (lượt trước hỏng ở pha swap)" : ""}; trần 240 s`,
+    ...(doi ? ["  đổi kiểu: tron (đổi 200001 dòng, quá 200000); trần 1500 s"] : []),
+    ...(pha ? [`SYNC FAIL [${pha}] ${new Date(t.getTime() + giay * 1000).toISOString()}: lỗi thử`] : []),
+    ...dBuoc("sync-cloud", pha ? 1 : 0, giay),
+  ];
+}
+/** Sáu lượt cách 20 phút, tăng dần hỏng ở `pha` xen lượt trọn xanh; lượt cuối là lượt trọn xanh. */
+const xenKe = (pha, o = {}) => nhatKy(...[6, 5, 4, 3, 2, 1].map((i) => (i % 2 ? luotKieu(phutTruoc(i * 20), "tron") : luotKieu(phutTruoc(i * 20), "tang-dan", { pha, ...o }))));
+const xet = (mod, text, now = NOW) => mod.xetCloudSync(mod.dungLuot(text), { now });
+function kiemXenKe(mod) {
+  const r = xet(mod, xenKe("swap"));
+  assert.equal(r.status, "hong", "HT85-AC-9 ba lượt tăng dần hỏng xen lượt trọn xanh mà thước không đỏ");
+  assert.equal(r.lien, 0, "tiền đề: lượt cuối xanh, luật hai lượt liền không thấy gì");
+  assert.equal(r.tangDanHong, 3);
+  assert.match(mod.dongCloudSync(r), /^⚠️ Đồng bộ cloud: hỏng — lượt sync-cloud gần nhất tốt, .*; 3 lượt tăng dần hỏng trong 24 giờ$/);
+}
+function kiemLoiGui(mod) {
+  assert.equal(xet(mod, xenKe("stage")).status, "on", "HT85-AC-9 lỗi lúc gửi bị tính là lượt tăng dần hỏng");
+}
+describe("HT85-AC-9 lượt tăng dần hỏng trong 24 giờ", () => {
+  test("HT85-AC-9 xen kẽ lượt trọn xanh vẫn đỏ, dòng in nói số lượt; lỗi lúc gửi thì không", () => {
+    kiemXenKe(that);
+    kiemLoiGui(that);
+  });
+  test("HT85-AC-9 một lượt trong 24 giờ, hay lượt hỏng đã quá 24 giờ, hay lượt đã đổi sang trọn: không đỏ", () => {
+    assert.equal(xet(that, nhatKy(luotKieu(phutTruoc(60), "tang-dan", { pha: "swap" }), luotKieu(phutTruoc(20), "tron"))).status, "on");
+    assert.equal(xet(that, nhatKy(luotKieu(phutTruoc(25 * 60), "tang-dan", { pha: "swap" }), luotKieu(phutTruoc(60), "tang-dan", { pha: "swap" }), luotKieu(phutTruoc(20), "tron"))).status, "on");
+    assert.equal(xet(that, xenKe("swap", { doi: true })).status, "on", "lượt đã đổi sang chép trọn không phải lượt tăng dần");
+  });
+  test("HT85-AC-9 lượt tăng dần bị giết giữa chừng cũng là lượt hỏng", () => {
+    const giet = (p) => luotKieu(phutTruoc(p), "tang-dan").slice(0, 3);
+    const r = xet(that, nhatKy(giet(120), luotKieu(phutTruoc(100), "tron"), giet(80), luotKieu(phutTruoc(20), "tron")));
+    assert.equal(r.tangDanHong, 2);
+    assert.equal(r.status, "hong");
+  });
+  test("HT85-AC-9 chiều đỏ: bỏ luật đếm → ca xen kẽ đỏ; tính cả lỗi lúc gửi → ca lỗi mạng đỏ", async () => {
+    await phaiDo(kiemXenKe, await napDotBien([[" || tangDanHong >= CLOUD_SYNC_MAC_DINH.tangDanHong", ""]]), /xen lượt trọn xanh mà thước không đỏ/);
+    await phaiDo(kiemLoiGui, await napDotBien([[' && l.pha !== "stage"', ""]]), /lỗi lúc gửi bị tính/);
+  });
+  test("HT85-AC-9 nhật ký thật 05/12: thêm ba dòng mới thì danh sách lượt chỉ khác ở kiểu", () => {
+    const text = readFileSync(path.join(SCRIPTS, "fixtures/dong-bo-tang-dan/cloud-sync-0512.txt"), "utf8");
+    const moi = ["  đổi kiểu: tron (đổi 200001 dòng, quá 200000); trần 1500 s", "  kiểu lượt: tron (cloud khác sổ: sale_offers 7 so 6); trần 1500 s"];
+    const chen = text.split("\n").flatMap((d) => (d.startsWith("  kiểu lượt:") ? [d, ...moi] : [d])).join("\n");
+    const bo = (l) => l.map(({ kieu, ...x }) => x);
+    assert.ok(that.dungLuot(text).length > 15);
+    assert.deepEqual(bo(that.dungLuot(chen)), bo(that.dungLuot(text)));
+  });
+});

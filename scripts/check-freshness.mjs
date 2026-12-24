@@ -43,6 +43,8 @@
  * Dưới ngưỡng mà lượt cuối kết thúc đã quá CLOUD_SYNC_HONG_PHUT phút (hay chưa lượt nào xong) → không đo được, không nói «ổn» bằng số cũ.
  * Đỏ → thoát 1, dòng ra stderr và vào tin WEBHOOK. Ổn và không đo được ra stdout, không đổi mã thoát; --json: cả ba ra stderr. Giá trị
  * biến sai → lệnh không chạy được (thoát 1 nêu tên biến). Không sửa scripts/cloud-sync.sh (t3_paths): chỉ đọc dòng nó đã in.
+ * HT85: từ CLOUD_SYNC_MAC_DINH.tangDanHong lượt TĂNG DẦN hỏng trong 24 giờ → cũng đỏ, dù xen kẽ lượt trọn xanh (lượt hỏng xong thì lượt kế
+ * chép trọn, nên không bao giờ có hai lượt hỏng liền nhau). Lỗi lúc gửi (pha stage: mạng, cloud quá tải) không tính: cloud chưa bị đụng.
  * Báo đẩy không cần ai chạy lệnh là hàng VH18 (bộ cảnh báo VH1 đọc tên thước «Đồng bộ cloud» và mã thoát của --chi-cloud-sync).
  *
  * Cờ: --json (in mảng hàng {code, city, last, ageHours, sloHours, status} ra stdout)
@@ -75,7 +77,10 @@ const RE_BAT_DAU = /^sync bắt đầu (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.
 const RE_BUOC_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+)(?: giây (\d+))?\b/;
 /** Dòng cloud-sync.sh in TRƯỚC bước sync-cloud, mỗi job đúng một trong hai: thấy nó khi lượt cũ chưa có dòng kết nghĩa là lượt cũ đã chết. */
 const RE_DAU_JOB = /^(?:JOB STEP \[cloud-sync\] bước ha-bung-het-han |bước phụ: chạy lúc )/;
-export const CLOUD_SYNC_MAC_DINH = Object.freeze({ nguong: 2, choPhut: 60 });
+export const CLOUD_SYNC_MAC_DINH = Object.freeze({ nguong: 2, choPhut: 60, tangDanHong: 2 });
+/** Ba dòng của sync-cloud (HT10, HT85) cho biết lượt chạy kiểu gì và hỏng ở pha nào. Kiểu trong dòng «đổi kiểu» đè kiểu lúc mở lượt. */
+const RE_KIEU = /^ {2}(?:kiểu lượt|đổi kiểu): (tron|tang-dan)\b/;
+const RE_PHA = /^SYNC FAIL \[([a-z-]+|\?)\] /;
 
 /** Dựng danh sách lượt {batDau, ket, ma, chetSom, matKet} từ chữ nhật ký. `ket` = giờ kết thúc; `ma` null = không có dòng kết.
  *  Lượt không tính được giờ kết nhận giờ «sync bắt đầu» kế tiếp, hết tệp thì `mtime`. Lượt cuối còn mở (đang chạy): `ket` null. */
@@ -111,6 +116,12 @@ export function dungLuot(text, mtime = null) {
       luot.push(mo);
       continue;
     }
+    if (mo) {
+      const k = l.match(RE_KIEU);
+      if (k) mo.kieu = k[1];
+      const p = l.match(RE_PHA);
+      if (p) mo.pha = p[1];
+    }
     const b = l.match(RE_BUOC_SYNC);
     if (!b) continue;
     dau = false;
@@ -127,6 +138,12 @@ export function dungLuot(text, mtime = null) {
   }
   for (const o of cho) o.ket = mtime;
   return luot;
+}
+
+/** HT85 AC-9: số lượt tăng dần đã kết thúc trong 24 giờ mà hỏng hay mất dòng kết, trừ lỗi lúc gửi. */
+export function demTangDanHong(luot, now = new Date()) {
+  const den = now.getTime();
+  return luot.filter((l) => l.kieu === "tang-dan" && l.ma !== 0 && l.pha !== "stage" && l.ket && l.ket.getTime() <= den && l.ket.getTime() > den - 24 * 3600_000).length;
 }
 
 /** Ngưỡng và mức chờ (phút) từ biến môi trường; vắng/rỗng → mặc định; sai khuôn → ném lỗi nêu tên biến (không rơi về mặc định). */
@@ -155,11 +172,12 @@ export function xetCloudSync(luot, { now = new Date(), nguong = CLOUD_SYNC_MAC_D
   while (lien < xong.length && xong.at(-1 - lien).ma !== 0) lien++;
   const chuoi = xong.slice(xong.length - lien);
   const quaMuc = chuoi.filter((l) => l.batDau && l.ket.getTime() - l.batDau.getTime() >= choPhut * 60_000).length;
-  const hong = lien >= nguong || treo || quaMuc > 0;
+  const tangDanHong = demTangDanHong(luot, now);
+  const hong = lien >= nguong || treo || quaMuc > 0 || tangDanHong >= CLOUD_SYNC_MAC_DINH.tangDanHong;
   if (!hong && (!cuoi || cuoi.ket.getTime() <= tu))
     return { status: "khong-do-duoc", reason: `không có lượt sync-cloud nào kết thúc trong ${choPhut} phút`, lien, chayPhut, nguong, choPhut };
   const matKet = chuoi.filter((l) => l.matKet).length;
-  return { status: hong ? "hong" : "on", lien, cuoiPhut: cuoi ? phutToi(cuoi.ket) : null, matKet, quaMuc, treo, chayPhut, nguong, choPhut };
+  return { status: hong ? "hong" : "on", lien, cuoiPhut: cuoi ? phutToi(cuoi.ket) : null, matKet, quaMuc, treo, chayPhut, nguong, choPhut, ...(tangDanHong ? { tangDanHong } : {}) };
 }
 
 /** Đường nhật ký mặc định: <checkout chính>/pipeline/logs/cloud-sync.log (git-common-dir của `thuMuc`, như audit-all ON16);
@@ -200,6 +218,7 @@ export function dongCloudSync(r) {
       : "lượt sync-cloud gần nhất tốt";
     phan.push(`${ganNhat}, lượt cuối kết thúc ${r.cuoiPhut} phút trước${r.matKet ? `, ${r.matKet} lượt mất dòng kết` : ""}${r.quaMuc ? `, ${r.quaMuc} lượt hỏng quá mức ${r.choPhut} phút` : ""}${chay}`);
   }
+  if (r.tangDanHong) phan.push(`${r.tangDanHong} lượt tăng dần hỏng trong 24 giờ`);
   return `${r.status === "hong" ? "⚠️ Đồng bộ cloud: hỏng" : "Đồng bộ cloud: ổn"} — ${phan.join("; ")}`;
 }
 

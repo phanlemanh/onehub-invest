@@ -265,3 +265,14 @@ test("HT10-AC-8 bộ đọc TT1 đọc dòng «sync xong … ; kieu tang-dan|tro
   const hong = text.replace(/ \(run (2026120303\d{4})-0a1b2c\)/g, "");
   assert.notDeepEqual(kiemBoDoc(docLuotSync, hong), []);
 });
+
+test("HT85-AC-9 ba dòng mới của lượt đồng bộ (đổi kiểu, cloud khác sổ, hỏng ở pha) không thành lượt trong bộ đọc TT1; chiều đỏ: dòng mở bằng «sync xong» thì lệch", () => {
+  const goc = readFileSync(path.join(DIR, "fixtures/dong-bo-tang-dan/cloud-sync-0512.txt"), "utf8").split("\n");
+  const chen = (dong) => goc.flatMap((d) => (d.startsWith("  kiểu lượt:") ? [d, ...dong] : [d])).join("\n");
+  const n = docLuotSync(goc.join("\n")).length;
+  assert.ok(n >= 8, `đoạn thật phải có lượt xong, đang ${n}`);
+  assert.equal(docLuotSync(chen(["  đổi kiểu: tron (đổi 200001 dòng, quá 200000); trần 1500 s", "  kiểu lượt: tron (cloud khác sổ: sale_offers 7 so 6); trần 1500 s",
+    "  kiểu lượt: tron (lượt trước hỏng ở pha gate); trần 1500 s"])).length, n);
+  const xong = goc.find((d) => d.startsWith("sync xong"));
+  assert.notEqual(docLuotSync(chen([xong.replace(/: .*/, ": đổi quá nhiều")])).length, n, "đối chứng: bộ đọc không phân biệt được dòng mở bằng «sync xong»");
+});
