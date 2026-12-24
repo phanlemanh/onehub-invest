@@ -85,7 +85,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/duong-theo-tung-tin/probes/lich.sh
     paths: [scripts/zalo-import-daily.sh, scripts/cloud-sync.sh, pipeline/lan-nhanh-s03.mjs]
-    expected: "Chạy tệp bọc thật với lệnh node giả và thư mục snapshot tạm. Lượt đêm đang ở bước model đọc: lượt nhanh lấy được khoá và nạp. Hai lượt nhanh cùng lúc: một chạy, một in dòng bỏ và thoát 0. Bị giết giữa lúc nạp: con trỏ đứng yên, lượt kế nạp lại, mỗi snapshot vào đúng một lần. Chiều đỏ: tệp bọc trước vòng phải trượt ca lượt đêm. Phần hai dưới db-thu với bộ nạp và bộ dựng tin thật: dừng lượt đêm sau bước model, chạy lượt nhanh có tin mới, cho lượt đêm đi tiếp; tin mới còn sống, mỗi snapshot vào đúng một lần. Các bước 15 phút đang chạy: lượt nhanh vẫn lấy được khoá."
+    expected: "Chạy tệp bọc thật với lệnh node giả và thư mục snapshot tạm. Lượt đêm đang ở bước model đọc: lượt nhanh lấy được khoá và nạp. Hai lượt nhanh cùng lúc: một chạy, một in dòng bỏ và thoát 0. Bị giết giữa lúc nạp: con trỏ đứng yên, lượt kế nạp lại, mỗi snapshot vào đúng một lần. Chiều đỏ: tệp bọc trước vòng phải trượt ca lượt đêm. Phần hai dưới db-thu với bộ nạp và bộ dựng tin thật: dừng lượt đêm sau bước model, chạy lượt nhanh có tin mới, cho lượt đêm đi tiếp; tin mới còn sống, mỗi snapshot vào đúng một lần. Các bước 15 phút đang chạy: lượt nhanh vẫn lấy được khoá. Ca không được bỏ lượt: không bên nào giữ khoá, hoặc lượt trước vừa xong ngay trước giờ hẹn, thì lượt nhanh chạy và KHÔNG in dòng bỏ lượt (0 lần)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8

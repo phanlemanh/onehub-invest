@@ -1,0 +1,140 @@
+{
+ "feature_plain": "Tin S03 mới tự hiện trên cổng Invest và API sau khoảng 7 phút kể từ lúc bài vào máy, thay cho 48 phút hiện nay, cả ngày lẫn đêm. Đây là số ước; duyệt ở đây chỉ cho xây, chưa bật.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho ra đúng những tin như cách nạp hôm nay, kể cả khi bài mới nhập vào tin cũ, đổi giá hay làm tin nghỉ. Khác là tin không đổi thì không bị ghi lại."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ dò phường và xã cũ nhanh hơn mà kết quả giống hệt cách cũ trên mọi bài thật, không lệch bài nào."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ đưa đúng các tin vừa đổi lên cổng và API ngay sau mỗi lượt nạp; tin đã nghỉ rời đi cùng lúc; tin khác giữ nguyên."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ nguyên mọi lớp chặn: tên nguồn, ngày sinh, giới tính, tin chỉ đọc từ ảnh. Lượt nào phải rút quá 100 tin thì không gửi gì."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ có công tắc, mặc định tắt. Tắt bằng một lệnh thì về cách cũ. Mỗi đêm một lượt tính lại toàn bộ để đối chiếu, lệch thì sửa và cảnh báo."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đo đúng giờ tin hiện dù tin lên bằng đường nào, đếm riêng tin kẹt quá 30 phút, và báo thời gian làm giàu riêng."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ có hồ sơ áp đủ năm thứ: lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau. Hồ sơ nêu rõ hai bước còn cần lời riêng của anh."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG bật nếu cả lượt trên máy thu dài quá 240 giây. Trên M5, phần nạp phải xuống dưới 120 giây, hôm nay khoảng 270."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG ghi chồng khi gặp lượt đồng bộ thường: đẩy riêng nhường, lượt kế gửi bù đủ phần thiếu."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG để bước model đọc bài hai giờ ban đêm chặn tin mới, cũng không để mất bài hay nạp một bài hai lần."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đổi đồng bộ thường xuống 2 phút một lần: đường này không cần, nên không xin."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không bật đồng bộ tăng dần (HT85): việc ấy có lời duyệt riêng, và phải bật trước đường này."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không làm model đọc bài liên tục hay phần làm giàu nào."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không lo ảnh: tin mới có thể hiện trước khi có ảnh, vì bước đưa ảnh lên cổng chưa có lịch tự động."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đưa lên tin chỉ đọc từ ảnh: 408 trên 2.422 tin mới của tuần 18–24/12 vẫn ở máy thu theo luật đang có."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không cứu 842 tin chữ thiếu giá, diện tích, loại hình hay phường: chúng không hiện vì thiếu dữ liệu, không vì chậm."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không đổi đường đi của tin S05, S06, và nhãn «giá tốt» của tin mới vẫn lên theo lượt đồng bộ thường."
+  },
+  {
+   "id": "OOS-8",
+   "p": "Không tính quãng từ lúc người đăng bấm gửi tới lúc máy nhận bài."
+  }
+ ],
+ "scope_plain": "Những việc để ngoài vòng này:",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bài mới có thể tạo tin, nhập vào tin cũ, đổi giá, nối hai tin, làm tin nghỉ hoặc không thành tin. Đối chiếu bằng hai lần thả lại bài thật ngày 24/12."
+  },
+  {
+   "i": 1,
+   "p": "Tin có m², tin chỉ có khoảng diện tích, tin thiếu cả hai. Đếm trên tin thật của tuần 18–24/12."
+  },
+  {
+   "i": 2,
+   "p": "Bài vào ban ngày, buổi tối, giữa lượt đêm và sau lượt đêm. Đếm theo giờ của cả tuần."
+  },
+  {
+   "i": 3,
+   "p": "Những thứ khác bài mới cũng làm tin đổi: thẻ nhóm, danh bạ khu vực, công tắc gom tin, luật đọc, nhãn của model."
+  },
+  {
+   "i": 4,
+   "p": "Các lượt gặp nhau: đồng bộ thường, chép trọn 03:00, lượt đêm, hai lượt nhanh, đẩy đứt giữa chừng."
+  },
+  {
+   "i": 5,
+   "p": "Tin trỏ tới khu vực hay toà mà cloud chưa có: hoãn riêng phần ấy, tin khác vẫn lên."
+  },
+  {
+   "i": 6,
+   "p": "Nội dung cấm và lượt rút tin bất thường, đối chiếu với các lớp soát đang chạy."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Số trên câu hỏi lúc đầu là trường hợp thuận lợi. Đã tính lại cả lúc phải nhường: nửa số tin hiện trong khoảng 7 phút, chín phần mười trong 9 tới 13 phút; thêm trần cho cả lượt."
+  },
+  {
+   "i": 1,
+   "p": "Chưa nói lượt đêm làm gì sau bước model, và cảnh báo lệch có thể báo nhầm mỗi đêm. Đã thêm ca chạy thật và chỉ so trên cùng tập bài."
+  },
+  {
+   "i": 2,
+   "p": "Bên đối chứng chưa cố định phiên bản nên lỗi chung có thể lọt. Đã ghim đúng bản trước vòng này."
+  },
+  {
+   "i": 3,
+   "p": "Phần bị nhường có thể không ai gửi bù. Đã đổi: mỗi lượt so lại mọi tin S03 với sổ đã gửi."
+  },
+  {
+   "i": 4,
+   "p": "Một tin trỏ khu vực chưa có trên cloud có thể kéo hỏng cả lượt. Đã đổi: chỉ hoãn tin ấy."
+  },
+  {
+   "i": 5,
+   "p": "Thước chính được thử bằng nhật ký viết tay. Đã đổi sang nhật ký do chính bộ đẩy ghi, và đếm tin kẹt."
+  },
+  {
+   "i": 6,
+   "p": "Câu hỏi 1 chưa nói có rút tin và nói thấp tải. Đã viết lại, thêm trần rút 100 tin một lượt."
+  }
+ ]
+}
