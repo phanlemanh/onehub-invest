@@ -11,7 +11,7 @@ import { docSourceNameEntries } from "../../../pipeline/lib/source-name-entries.
 
 const REPO = process.cwd();
 const GOC = process.env.BT21_GOC ?? path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim());
-const DB = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@127.0.0.1:5433/oneinvest"; // 127.0.0.1: khỏi tra tên trong sandbox
+const DB = (process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest").replace("@localhost:", "@127.0.0.1:"); // khỏi tra tên trong sandbox
 const KHO = [path.join(GOC, "collector/snapshots"), path.join(GOC, "state/thu-duoi-s06/snapshots"), path.join(homedir(), ".oneinvest/thu-so-s06/seller-v5")];
 const now = Date.now();
 let hong = 0;

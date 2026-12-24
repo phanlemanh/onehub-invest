@@ -499,7 +499,7 @@ test("BT21-AC-6 không xanh giả", async () => {
   assert.equal(lech.ma, 1); assert.equal(lech.out.trimEnd().split("\n").at(-1), "được phán 7/7 · đạt cả bốn chuẩn 6/7");
   const tat = chay(w, { env: { DATABASE_URL: "postgres://x:y@localhost:1/z" } });
   assert.equal(tat.ma, 2, "DB không nối được"); assert.match(tat.err, /không nối được DB/); assert.equal(tat.out, "");
-  assert.equal(chay(w, { env: { DATABASE_URL: "postgres://x:y@10.0.0.1/z" } }).ma, 2, "DB ngoài máy");
+  assert.equal(chay(w, { env: { DATABASE_URL: "postgres://10.0.0.1/z" } }).ma, 2, "DB ngoài máy");
   for (const [d, chu] of [[KHO_DIR.duoi, /đuôi S06/], [KHO_DIR.chinh, /quét đủ/]]) {
     rmSync(path.join(w.goc, d), { recursive: true });
     const r = chay(w);

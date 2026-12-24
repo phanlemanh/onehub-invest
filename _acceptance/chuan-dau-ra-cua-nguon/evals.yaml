@@ -80,6 +80,6 @@ evals:
     executor: script
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E10
     chay_rieng: true
-    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*]
+    paths: [scripts/chuan-dau-ra/**, pipeline/sql/470_*, collector/contract/kiem.mjs, scripts/lib/freshness.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs]
     expected: "exit 0 trên máy thu (buộc Mac mini, dưới s4). DB, sổ nguồn, tệp mức chuẩn và kho bản thu đều là bản thật. In đủ bốn ô cho mọi nguồn active kèm số; số căn S01 từ DB bằng số đếm độc lập từ kho bản thu cùng cửa sổ 35 ngày; ô tươi trùng check-freshness cùng giờ; giao dịch chỉ đọc (mọi câu ghi bị Postgres từ chối, có một câu ghi thử làm đối chứng); số tệp và mtime lớn nhất của kho bản thu không đổi vì lệnh; lệnh chạy dưới sandbox-exec chỉ cho nối localhost và vẫn xong, đối chứng: một kết nối ra ngoài trong cùng sandbox bị chặn; thời gian ≤ 120 giây; giờ dòng cuối và số dòng dừng khẩn của S03 bằng số đọc độc lập bằng grep từ nhật ký thật; soát tên nguồn trên đầu ra: 0 trúng với danh sách tên thật khác rỗng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
