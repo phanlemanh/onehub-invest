@@ -70,7 +70,7 @@
     },
     {
       "id": "OOS-7",
-      "p": "Sẽ KHÔNG đổi trạng thái S16; anh bấm «Tạm dừng» ở Ops thì lệnh ghi theo."
+      "p": "Sẽ KHÔNG đổi trạng thái S16; sổ đã ghi tạm dừng từ 15:06 24/12, lệnh in theo sổ."
     }
   ],
   "coverage_plain": [

@@ -74,7 +74,7 @@ thước mốc MSD1 đọc số «đạt cả bốn chuẩn» ở dòng cuối.
 | S08 | đạt 1/1 | 91 / 192 | 21.625 căn, 98,8% lượt trước | 1 ngày trong bảy ngày |
 | S09 | **lệch 1/2**: bản 23/12 thiếu hai trường ở cả 42 bản ghi | 170 / 192 | 1.294 trên 1.294 căn nguồn công bố | 2 ngày trong bảy ngày |
 | S10 | đạt 1/1 | 65 / 192 | 37 dự án có hàng, lượt trước 34 | 2 ngày trong bảy ngày (10 và 14/12) |
-| S16 | đạt 1/1, 0 mục | **624 / 192** | không khai, vì sắp tạm dừng | không khai, cùng lý do |
+| S16 | đạt 1/1, 0 mục | **624 / 192** | không khai: tạm dừng từ 15:06 cùng ngày | không khai, cùng lý do |
 
 **Sửa sau Cổng Phạm vi (24/12, 09:45).** Hai số trong bảng đã trình ghi sai cách đếm:
 - S03: 344,9 là mọi tin mới, cả bán lẫn thuê; bản trình ghi nhầm «tin bán». Lời 31/10 là «200 tin một ngày», không nói riêng tin bán. Lệnh đếm mọi tin.
@@ -83,14 +83,14 @@ thước mốc MSD1 đọc số «đạt cả bốn chuẩn» ở dòng cuối.
 
 Lệch của S09 là bảng khuôn đòi hai trường mà bộ thu hiện hành thôi ghi. BT3 đã ghi đây là giới hạn; sửa ở BT4. Lệnh vẫn báo lệch cho tới lúc ấy.
 
-S16: theo giám sát đợt, Mạnh chọn ngày 23/12 không thu định kỳ nữa và lịch trên máy đã gỡ đêm 24/12. Sổ nguồn còn ghi đang thu tới khi Mạnh bấm «Tạm dừng» ở
-`/ops/collections`. Vòng này không sửa ô ấy. Chưa bấm thì lệnh in S16 là đang thu với ô lệch; bấm rồi thì in «tạm dừng».
+S16: theo giám sát đợt, Mạnh chọn ngày 23/12 không thu định kỳ nữa và lịch trên máy đã gỡ đêm 24/12. Lúc đo bảng trên (03:02) sổ nguồn còn ghi S16
+đang thu. Từ 15:06 ngày 24/12 sổ ghi tạm dừng (phiên điều phối liên làn đặt ở máy thu; vòng này không sửa ô ấy), nên lệnh in «tạm dừng», không ô nào.
 
 ### 3.2 Nguồn không đang thu
 
 | Trạng thái trong sổ | Nguồn | Lệnh in |
 |---|---|---|
-| tạm dừng | S05, S07, S11 | «tạm dừng», kèm lý do trong sổ |
+| tạm dừng | S05, S07, S11, S16 (từ 15:06 24/12) | «tạm dừng», kèm lý do trong sổ |
 | nháp | S12, S13, S14, S15, S17 | «nháp» |
 | đã xong | S04 | «đã xong» |
 | ngừng hẳn | chưa nguồn nào | «ngừng hẳn» (ca thử) |
@@ -143,4 +143,4 @@ chỉ đổi chỗ nạp.
 ## 6. Triển khai
 
 Không áp gì lên DB, không chạm cloud. Gộp xong, chạy `node scripts/chuan-dau-ra/chuan-dau-ra.mjs` trên máy thu dưới khoá `s4`: dòng cuối
-«được phán 7/7 · đạt cả bốn chuẩn 6/7» (S09 lệch khuôn), hoặc «7/8 · 6/8» khi S16 chưa bấm tạm dừng.
+«được phán 7/7 · đạt cả bốn chuẩn 6/7» (S09 lệch khuôn). Sổ ghi bảy nguồn đang thu từ 15:06 24/12, sau khi S16 tạm dừng.

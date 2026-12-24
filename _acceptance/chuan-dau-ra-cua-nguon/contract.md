@@ -89,6 +89,11 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
     (S09: quỹ căn, danh bạ; S01: lượt tuần, lượt thử một trang); lượt ra 0 mục mà có lỗi hay không thấy gì ở nguồn là lượt hỏng dù tệp mô tả không ghi lỗi; lượt quá 12 giờ chưa đóng gói
     là lượt bị ngắt; dấu lỗi sống bằng hạn tươi cộng một ngày. Trên kho thật ngày 24/12 luật này chỉ đổi một ô: «đúng khuôn» của S16 từ đạt sang lệch
     (lượt 22/12 ra 0 mục, bốn lần lỗi). S16 vốn đã không đạt vì quá hạn tươi.
+  - Từ 15:06 ngày 24/12 sổ nguồn ở máy thu ghi S16 tạm dừng, nên lệnh in «tạm dừng» và không phán ô nào của S16; dòng cuối dự kiến là 7 trên 7 được phán,
+    6 trên 7 đạt cả bốn chuẩn. Câu «hoặc 7 trên 8» ở Đường đo và câu «đi bằng nút Tạm dừng» ở Out of scope viết trước lúc ấy. Các câu về S16 ở mục này
+    chỉ còn áp dụng nếu S16 được mở lại.
+  - Phép đo đọc trạng thái nguồn ở đâu: E1–E9 dùng sổ giả của riêng ca, dựng từ migration; E10 đọc sổ thật ở máy thu ngay lúc chạy. Không phép nào đọc bản chép
+    DB máy thu trên M5. Bản chép ấy dựng từ 23/12 13:59, còn ghi S16 đang thu; chỉ các bộ suite chung dùng nó, và không ca nào của BT21 nằm trong đó.
   - Giới hạn còn lại của ô «đúng khuôn»:
     - Bộ thu ghi mỗi lô một bản: một lô lỗi mà lô kế trong cùng lượt lại tốt thì lệnh không báo. 30 ngày qua có 7 bản lỗi, không bản nào rơi vào ca ấy.
       Lô cuối ra 0 mục mà lỗi không nhiều hơn lô ngay trước thì coi là chỉ còn mục lỗi dai, lượt vẫn lành; lỗi nhiều hơn thì coi là nguồn chặn. 90 ngày
