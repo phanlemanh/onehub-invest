@@ -5,7 +5,7 @@ slug: giau-ten-tho-khi-chay-dev
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [config]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-24-giau-ten-tho-khi-chay-dev-design.md
 lo_trinh_ma: HT94
 approved_by: Mạnh
