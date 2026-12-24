@@ -73,6 +73,6 @@
     }
   ],
   "decisions": [],
-  "scope_plain": "Ký ở đây chưa bật gì: việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Số đo rạng sáng 25/12, giống nhau ở main và GT17: tắt GT5 thì 17.377 tin như trước khi có GT5, 0 tin lệch; bật GT5 thì 21.698 tin, đúng số trong hồ sơ áp GT17. Một mức đã hạ: ổ đĩa trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB, theo đỉnh đo thật 66 GB; mức này không đổi ngưỡng đạt.",
+  "scope_plain": "Ký ở đây chưa bật gì: việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Số đo rạng sáng 25/12, giống nhau ở main và GT17: tắt GT5 thì 17.377 tin như trước khi có GT5, 0 tin lệch; bật GT5 thì 21.698 tin, đúng số trong hồ sơ áp GT17. Một mức đã hạ: ổ đĩa trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB, theo đỉnh đo thật 66 GB; mức này không đổi ngưỡng đạt. Máy đã tự đọc nhật ký cho Ngoài-6, Ngoài-8 và Ngoài-9: có đủ hai dòng báo đã bắt lỗi thử ở cả hai bản mã, và bản chép dữ liệu không đổi giữa lượt đo.",
   "analyst_plain": "Phép đo của hàng này là phép đo mới nên không chạy được trên mã cũ để so. Bù lại, mỗi lượt đều cố ý cấy hai lỗi thử, và cả hai bị bắt trên main lẫn GT17. Ngoài-6 và Ngoài-8 nói chữ «xanh» chưa đủ, phải tìm hai dòng báo đã bắt lỗi: máy đã đọc nhật ký lượt này và thấy đủ hai dòng ở cả hai bản mã. Ngoài-9 đòi tự so giờ bản chép: mọi dòng cùng giờ 14:00 ngày 23/12."
 }
