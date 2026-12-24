@@ -76,7 +76,7 @@ export const PROPERTY_SUB_TYPE: Readonly<Record<string, string | null>> = {
   apartment: "Condominium",
   house: null, // Townhouse hay Single Family Residence chưa phân biệt được (khung §7, chờ Q7)
   commercial: null,
-  land: "Unimproved Land",
+  land: null, // DD không có loại con nào cho đất ở, đất nền
   unknown: null,
   "": null,
 };

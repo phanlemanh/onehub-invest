@@ -106,7 +106,7 @@ const TRONG: LoaiHinh = { propertyType: null, propertySubType: null };
 const BANG_LOAI_HINH: Readonly<Record<string, readonly [string | null, string | null, string | null, string | null]>> = {
   apartment: ["Residential", "Residential Lease", "Condominium", "Condominium"],
   house: ["Residential", "Residential Lease", null, null], // Townhouse / Single Family Residence chưa phân biệt (khung §7, Q7)
-  land: ["Land", null, "Unimproved Land", null],
+  land: ["Land", "Land", null, null], // DD không có loại con nào cho đất ở, đất nền: đọc ở nhóm Land
   commercial: ["Commercial Sale", "Commercial Lease", null, null],
   room: ["Residential", "Residential Lease", "Room", "Room"], // Room: giá trị local, đã khai từ migration 025; sale × room thêm sau Cổng 1 (sổ d-20261127T095403Z-30)
 };
