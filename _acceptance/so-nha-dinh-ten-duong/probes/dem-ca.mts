@@ -1,6 +1,8 @@
 // dem-ca.mts — PB45 bước thiết kế: đếm bảng phủ ca trên bản chép DB máy thu ở M5 (`oneinvest_may_thu`), chỉ đọc, bằng hàm thật đang chạy.
 // Mỗi ô in hai số: tin ở API · tin ở cổng Invest. Chữ số trong ví dụ in ra đã che. Không import mẫu nào của ten-duong.ts.
 // Chạy từ gốc kho: node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts
+// Bước kiểm ngay trước khi đẩy bản API 0.3.2 (giám sát chốt 25/12): chạy trên bản chép MỚI, đọc dòng KẾT LUẬN cuối cùng.
+// Thoát 0 = không tin nào dính · 2 = có tin dính, dừng việc đẩy và mở lại PB45 · 1 = phép đếm mù. `--chi-cay` chỉ chạy đối chứng, không đọc DB.
 import { tenDuong } from "../../../data-api/src/lib/ten-duong.ts";
 import { docTin, hoi, mocDb } from "../../so-nha-khong-ra-ngoai/probes/doc-ban-chep.mjs";
 
@@ -18,6 +20,28 @@ const coNguyenAm = (x: string) => /[aeiouy]/i.test(x.normalize("NFD"));
 const kieuChu = (x: string) => (x === x.toLowerCase() ? "thường" : x === x.toUpperCase() ? "HOA" : "Hoa đầu");
 const NGAY = new Set(["3/2", "8/3", "26/3", "30/4", "1/5", "19/5", "27/7", "2/9", "23/9", "22/12"]);
 const CUM = "ngõ|ngỏ|ngo|ngách|ngach|nghách|hẻm|hẽm|hèm|hẻn|hém|hem|kiệt|kiêt|kiet";
+
+/** Ba dạng lỗi tính vào kết luận. Mã nhà («45AB»), số đo («12,5ha»), chữ loại đường và ngày có thật thì không tính. */
+const LOAI_DUONG = /^(?:đường|phố|ngõ|ngỏ|ngách|hẻm|hẽm|hèm|hẻn|hém|kiệt|số|nhà|lô|căn|tổ|ấp|xóm|tầng|lầu|mét|bis|ter)$/iu;
+const TIENG_KHONG_DAU = /^(?:le|ly|vo|ho|ha|vu|do|to|ba|au|an)$/iu;
+function tinhLoi(vao: string, ra: string): "mất tiếng của tên đường" | "số từ 32 trở lên trước «Tháng»" | "hẻm kèm số trước «Tháng»" | null {
+  const con = (x: string) => new RegExp(`(?<!\\p{L})${x}(?!\\p{L})`, "iu").test(ra);
+  const laTen = (x: string) => coNguyenAm(x) && !LOAI_DUONG.test(x) && (/[^a-z]/i.test(x) || TIENG_KHONG_DAU.test(x));
+  for (const m of vao.matchAll(/(\d)(\p{L}{2,})(?=\s+\p{L})/gu)) if (laTen(m[2]) && !con(m[2]) && !(/^ha$/iu.test(m[2]) && /\d[.,]\d*$/.test(vao.slice(0, m.index)))) return "mất tiếng của tên đường";
+  for (const m of vao.matchAll(/(?<![\p{L}\d])(\p{L}{2,})\d/gu)) if (/[^a-z]/i.test(m[1]) && laTen(m[1]) && !con(m[1]) && !new RegExp(`${m[1]}\\d`, "iu").test(ra)) return "mất tiếng của tên đường";
+  for (const m of ra.matchAll(/(?<![\p{L}\d/])(\d+)[a-zđ]?[\s.–-]*(?:tháng|thang)(?!\p{L})\s*(\d{1,2})?/giu)) {
+    if (Number(m[1]) > 31) return "số từ 32 trở lên trước «Tháng»";
+    if (new RegExp(`(?:${CUM})[.:]?\\s*(?:số\\s*)?$`, "iu").test(ra.slice(0, m.index)) && !NGAY.has(`${Number(m[1])}/${Number(m[2] ?? 0)}`)) return "hẻm kèm số trước «Tháng»";
+  }
+  return null;
+}
+/** Đối chứng của dòng kết luận: ô giả có lỗi phải bị tính, ô giả lành phải không. */
+const CO_LOI = ["45Lê Lợi", "45/6Võ Văn Tần", "Hẻm 45Hồ Tùng Mậu", "45LÊ LỢI", "45lê lợi", "Số 45Hà Huy Tập", "Phường 5, 45Lý Thường Kiệt", "45Le Loi", "Lê Lợi45/6", "45 Tháng 8", "Số 45 Tháng 8", "Hẻm 86 Tháng Tám", "Hẻm 12 Tháng 8", "45 Tháng 3, Phường 5"];
+const LANH = ["45AB Thanh Đa", "45ab thanh đa", "12.5ha dịch vụ An Thượng", "45Đường Hẻm Số 7", "45BIS NGUYỄN THỊ HUỲNH", "Khu 20ha Vân Canh", "Số12", "Ngõ123", "45Thành Thái", "Đường 29 Tháng 3", "27 Tháng 4 Bà Rịa", "Hẻm 3 Tháng 2", "Hẻm 254 Đường 3 Tháng 2", "Cách Mạng Tháng 8", "Trần Phú 45/6", "Đường số 7"];
+const loiCua = (d: string) => tinhLoi(gon(d), tenDuong(d) ?? "");
+const cayHong = [...CO_LOI.filter((d) => !loiCua(d)).map((d) => `không thấy «${d}»`), ...LANH.filter((d) => loiCua(d)).map((d) => `báo nhầm «${d}»: ${loiCua(d)}`)];
+console.log(`đối chứng kết luận: ${CO_LOI.length + LANH.length - cayHong.length}/${CO_LOI.length + LANH.length}${cayHong.length ? ` — ${cayHong.join(" · ")}` : ""}`);
+if (process.argv.includes("--chi-cay")) process.exit(cayHong.length ? 1 : 0);
 
 const tin = (docTin() as Tin[]).filter((t) => t.d?.trim());
 console.log("mốc bản chép:", mocDb(), "· giờ dựng DB:", hoi("SELECT (pg_stat_file('base/'||oid||'/PG_VERSION')).modification FROM pg_database WHERE datname=current_database();")[0]);
@@ -103,4 +127,8 @@ for (const [d, o] of CAY) {
   console.log(`cấy «${d}» → «${tenDuong(d)}» · ${ok ? "thấy" : `MÙ (rơi: ${roi.join(" ; ") || "không ô nào"})`}`);
 }
 console.log(`ĐỐI CHỨNG ${thay}/${CAY.length}`);
-process.exit(thay === CAY.length ? 0 : 1);
+const dinh = tin.map((t) => ({ t, loi: loiCua(t.d!) })).filter((x) => x.loi);
+for (const { t, loi } of dinh) console.log(`  dính | ${loi} | ${che(gon(t.d!))} → ${che(tenDuong(t.d))}`);
+const mu = thay !== CAY.length || cayHong.length > 0;
+console.log(`KẾT LUẬN: ${mu ? "PHÉP ĐẾM MÙ, không dùng được" : dinh.length ? `CÓ ${dinh.length} tin dính (cổng Invest ${dinh.filter((x) => x.t.hien).length}) — dừng việc đẩy, mở lại PB45` : "0 tin dính — đẩy được"}`);
+process.exit(mu ? 1 : dinh.length ? 2 : 0);
