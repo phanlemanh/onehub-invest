@@ -7,7 +7,7 @@
   },
   {
    "id": "AC-2",
-   "p": "Sẽ dò phường và xã cũ nhanh hơn mà kết quả giống hệt cách cũ trên mọi bài thật, không lệch bài nào."
+   "p": "Sẽ dò phường nhanh hơn mà kết quả giống hệt trên mọi bài thật; đổi thẻ nhóm hay danh bạ thì lượt kế vẫn áp cho mọi bài bị chạm."
   },
   {
    "id": "AC-4",
@@ -33,7 +33,7 @@
  "wont_do": [
   {
    "id": "AC-3",
-   "p": "Sẽ KHÔNG bật nếu cả lượt trên máy thu dài quá 240 giây. Trên M5, phần nạp phải xuống dưới 120 giây, hôm nay khoảng 270."
+   "p": "Sẽ KHÔNG bật nếu cả lượt trên máy thu dài quá 240 giây. Trên M5, phần nạp phải xuống dưới 120 giây; hôm nay khoảng 270, trong đó khoảng 104 do việc tách riêng HT98 rút."
   },
   {
    "id": "AC-6",
@@ -74,6 +74,10 @@
   {
    "id": "OOS-8",
    "p": "Không tính quãng từ lúc người đăng bấm gửi tới lúc máy nhận bài."
+  },
+  {
+   "id": "OOS-9",
+   "p": "Không gồm việc dò tên xã cũ nhanh hơn: đã tách thành HT98, làm trước và có thẻ riêng."
   }
  ],
  "scope_plain": "Những việc để ngoài vòng này:",

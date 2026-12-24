@@ -39,7 +39,7 @@ Số đếm từ bản chép DB máy thu chụp 03:15:57 ngày 25/12 và nhật 
 | Ca | Số hôm nay | Phải xảy ra | AC |
 |---|---|---|---|
 | Thẻ địa chỉ nhóm được duyệt hay sửa | 43 thẻ đã duyệt | áp cho mọi bài của nhóm ở lượt kế | AC-2 |
-| Danh bạ khu vực, tên xã cũ đổi | hàm dò xã cũ chiếm 104 giây một lượt | danh sách dựng lại mỗi lượt, không dùng bản cũ | AC-2 |
+| Danh bạ khu vực, tên xã cũ đổi | hàm dò xã cũ chiếm 104 giây một lượt, do HT98 rút | danh sách dựng lại mỗi lượt, không dùng bản cũ | AC-2 |
 | Công tắc gom tin hai tầng, đổi giá | đang tắt | cả hai trạng thái cho kết quả bằng lượt thường | AC-1 |
 | Bản luật đọc đổi sau khi gộp mã | mỗi lần gộp | lượt kế ghi mọi tin đổi theo luật mới | AC-2 |
 | Nhãn đọc gộp mới từ lượt đêm | một lượt mỗi đêm, khoảng 7.050–7.560 giây | lên theo lượt nhanh kế | AC-1 |

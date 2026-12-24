@@ -20,6 +20,7 @@ p95 ≤ 30 phút tính từ lúc đăng). Điểm đầu là lúc bài vào máy
 
 **Số nào đổi:** thời gian từ lúc bài vào máy tới lúc tin hiện, p50 từ 48 phút xuống không quá 10, p90 từ 92 xuống không quá 30 (559 tin vào máy 22–24/12).
 Lệnh đo trên máy thu: `node scripts/thuoc-dang-den-invest.mjs --so-ngay 7`.
+Số «từ» đo lại ngay trước khi viết mã, sau khi HT85 và HT98 đã vào main: phần hai hàng ấy rút được ghi cho chúng, không ghi cho PL22.
 
 **Duyệt phạm vi chưa phải lời bật.** Gộp mã không đổi lịch chạy, không đẩy thêm gì lên cloud. Bật thật cần HT85 bật lại đồng bộ tăng dần đã bật và chạy ổn, và
 cần lời riêng của Mạnh kèm số đo.
@@ -31,8 +32,8 @@ cần lời riêng của Mạnh kèm số đo.
 - AC-1 (cross-layer): Given bản chép DB máy thu lùi về một mốc, When thả lại bài thật theo từng khoảng 5 phút, 15 phút và 2 giờ rồi chạy lượt nhanh sau mỗi khoảng, Then mọi tin S03, phát biểu trường, nơi gắn toà và căn, dải diện
   tích, lịch sử giá bằng đúng kết quả của mã trước vòng này trên cùng dữ liệu, chỉ trừ cột nhật ký xuất xứ và giờ ghi; kể cả khi bài mới nhập vào tin đã có, nối hai tin làm một, đổi giá hay làm tin nghỉ, ở cả hai trạng thái của công tắc gom
   tin hai tầng; tin không đổi thì không bị ghi lại.
-- AC-2: Given mọi bài S03 thật trên bản chép, When dò phường và xã cũ bằng cách nhanh, Then từng bài cho đúng kết quả của cách cũ, 0 bài lệch; đổi thẻ địa chỉ nhóm, danh bạ khu vực, công tắc hay bản luật đọc thì lượt kế áp cho mọi bài bị chạm, như hôm nay.
-- AC-3 (cross-layer): Given bản chép DB máy thu trên M5 với hơn 550.000 bài, When chạy lượt nhanh có khoảng 200 bài mới, Then từ lúc bắt đầu nạp tới lúc tin sẵn sàng lên cloud không quá 120 giây (hôm nay khoảng 270), cả lượt gồm đẩy và soát sau ghi không quá 180
+- AC-2: Given mọi bài S03 thật trên bản chép, When dò phường hiện hành trên danh sách tên chuẩn hoá một lần, Then từng bài cho đúng kết quả của mã trước vòng, 0 bài lệch; đổi thẻ địa chỉ nhóm, danh bạ khu vực, công tắc hay bản luật đọc thì lượt kế áp cho mọi bài bị chạm, như hôm nay.
+- AC-3 (cross-layer): Given bản chép DB máy thu trên M5 với hơn 550.000 bài, When chạy lượt nhanh có khoảng 200 bài mới, Then từ lúc bắt đầu nạp tới lúc tin sẵn sàng lên cloud không quá 120 giây (hôm nay khoảng 270; HT98 dò xã cũ nhanh hơn lo khoảng 104 trong số ấy và vào trước, không tính cho hàng này), cả lượt gồm đẩy và soát sau ghi không quá 180
   giây với DB đóng vai cloud; in từng bước và tải máy cạnh số đo. Trên máy thu, đo ở lượt áp đầu, trần 240 giây cho cả lượt; vượt thì không bật.
 - AC-4 (cross-layer): Given một lượt nhanh vừa đổi một số tin, When đẩy lên một DB đóng vai cloud, Then đúng các tin ấy, dải diện tích và nơi gắn danh bạ của chúng tới nơi trong một giao dịch, từng dòng bằng dòng mà lượt đồng bộ thường sẽ gửi; tin mới qua điều kiện
   hiện của cổng và có trong danh sách của API; tin đã nghỉ hay bị nhập rời đi cùng lượt; không dòng nào khác đổi; không có gì đổi thì không gọi cloud. Tin trỏ tới khu vực, hay nơi gắn trỏ tới toà, mà cloud chưa có thì riêng phần ấy hoãn tới lượt đồng bộ thường và
@@ -74,6 +75,7 @@ cần lời riêng của Mạnh kèm số đo.
 
 ## Out of scope
 
+- OOS-9: Dò tên xã cũ nhanh hơn: tách thành HT98 dò xã cũ nhanh hơn, làm trước hàng này.
 - OOS-1: Đổi hẹn giờ đồng bộ thường từ 15 xuống 2 phút. Đường này không cần.
 - OOS-2: Bật HT85 bật lại đồng bộ tăng dần: lời riêng của Mạnh ở hàng ấy.
 - OOS-3: Model đọc bài liên tục (TT2, đã xếp lại) và mọi phần làm giàu.

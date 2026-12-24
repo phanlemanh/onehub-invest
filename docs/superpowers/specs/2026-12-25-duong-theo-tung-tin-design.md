@@ -79,7 +79,7 @@ HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút
 
 ## 5. Cách làm
 
-1. **Dò xã cũ nhanh.** Bài không có tiền tố «phường, xã, thị trấn, p., x.» thì thôi ngay; phần còn lại dùng biểu thức dựng sẵn một lần. Danh sách tên phường cũng chuẩn hoá một lần. Kết quả
+1. **Dò phường nhanh.** Danh sách tên phường hiện hành chuẩn hoá một lần mỗi lượt. Phần dò tên xã cũ (104 giây) tách thành HT98, vào main trước; hàng này không tính phần rút ấy. Kết quả
    so từng bài với cách cũ trên toàn bộ bài thật.
 2. **Chỉ ghi cái đổi.** Lượt nhanh so tin, phát biểu và lịch sử giá vừa tính với bản đang có, chỉ ghi phần khác, chỉ phân xử lại tin bị chạm. Danh sách tin sống vẫn là danh sách đủ nên bước đối soát tin nghỉ
    không đổi nghĩa. Lượt đêm 00:00 vẫn ghi toàn bộ, làm lưới.
@@ -94,7 +94,7 @@ HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút
 6. **Công tắc.** Mặc định tắt; bật đòi tăng dần đang bật. Tắt bằng một lệnh.
 7. **Thước.** Lượt đẩy riêng ghi nhật ký như lượt thường, kèm danh sách mã tin chỉ ở máy thu; TT1 lấy đường nào đưa tin lên trước.
 
-Mục tiêu thời gian trên M5: nạp khoảng 8, tính khoảng 45, ghi khoảng 15, gắn toà và dải khoảng 50, tổng khoảng 118 giây, sát trần 120. Đây là ước; AC-3 đo. Trượt thì việc kế là chỉ gắn lại toà và căn cho tin vừa đổi, không nới trần.
+Mục tiêu thời gian trên M5: nạp khoảng 8, tính khoảng 45, ghi khoảng 15, gắn toà và dải khoảng 50, tổng khoảng 118 giây, sát trần 120. Đây là ước, đã gồm phần HT98 rút; AC-3 đo. Trượt thì việc kế là chỉ gắn lại toà và căn cho tin vừa đổi, không nới trần.
 
 ## 6. Tải và tiền trên cloud
 
