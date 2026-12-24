@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b81332323376d57c7d165f5d8d396c6ec4df5e91
+verified_commit: db4fb00ec9c9cca1561fba3611858896fbd7dfe6
 human_signoff:
 ---
 
@@ -166,3 +166,7 @@ none — không eval nào chạy nhiều lượt cho kết quả lẫn lộn.
 
 Round 1: E1 đến E6 và các lệnh suite đều đạt.
 
+
+### Re-pin lần 1 — 2026-12-24, do lấy main 1f4b312d6 đã có GT17; thước GT5 đã sửa ở HT89; chạy trên M5
+run_id: repin-20261224T152658Z-44999
+sha: db4fb00ec9c9cca1561fba3611858896fbd7dfe6 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh)
