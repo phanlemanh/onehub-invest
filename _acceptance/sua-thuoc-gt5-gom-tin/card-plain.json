@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Sửa bộ thước đo của GT5 (gom tin S03 hai tầng) để nó chạy hết được trên mã đang có và trên mã GT17, trước buổi bật tối 25/12. Chỉ đổi thước, không đổi sản phẩm. Bản này sửa một câu sai so với bản đã duyệt sáng 24/12: hồ sơ GT5 phải được ghim lại.",
+  "feature_plain": "Bộ thước đo của GT5 (gom tin S03 hai tầng) đã chạy hết và xanh trên main và trên bản cuối của GT17, kịp trước buổi bật tối 25/12. Hàng này chỉ đổi thước và ghim lại hồ sơ GT5, không đổi sản phẩm.",
   "will_do": [
     {
       "id": "AC-1",
@@ -73,6 +73,6 @@
     }
   ],
   "decisions": [],
-  "scope_plain": "Hàng này chỉ lo thước. Việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Chỉ bật cùng mã GT17: lượt chấm cho thấy bật trên riêng mã main ra 33.755 tin vì tách mỗi bài ảnh thành một tin, còn GT17 ra 21.698, đúng số trong hồ sơ áp. Một mức đã hạ: ổ đĩa trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB, theo đỉnh đo thật 66 GB; mức này không đổi ngưỡng đạt.",
-  "analyst_plain": "Phép đo của hàng này là phép đo mới nên không chạy được trên mã cũ để so. Bù lại, mỗi lượt đều cố ý cấy hai lỗi thử, và cả hai bị bắt trên main lẫn GT17."
+  "scope_plain": "Ký ở đây chưa bật gì: việc bật vẫn theo hồ sơ áp GT17 với chữ ký và lời riêng của Mạnh. Số đo rạng sáng 25/12, giống nhau ở main và GT17: tắt GT5 thì 17.377 tin như trước khi có GT5, 0 tin lệch; bật GT5 thì 21.698 tin, đúng số trong hồ sơ áp GT17. Một mức đã hạ: ổ đĩa trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB, theo đỉnh đo thật 66 GB; mức này không đổi ngưỡng đạt.",
+  "analyst_plain": "Phép đo của hàng này là phép đo mới nên không chạy được trên mã cũ để so. Bù lại, mỗi lượt đều cố ý cấy hai lỗi thử, và cả hai bị bắt trên main lẫn GT17. Ngoài-6 và Ngoài-8 nói chữ «xanh» chưa đủ, phải tìm hai dòng báo đã bắt lỗi: máy đã đọc nhật ký lượt này và thấy đủ hai dòng ở cả hai bản mã. Ngoài-9 đòi tự so giờ bản chép: mọi dòng cùng giờ 14:00 ngày 23/12."
 }

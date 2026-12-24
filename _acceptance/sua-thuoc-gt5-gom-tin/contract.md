@@ -84,6 +84,10 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 - Giới hạn đã biết, rào ổ đĩa: `rang/ca-bo.sh` hạ mức trống tối thiểu để bắt đầu đo từ 110 xuống 75 GB. Căn cứ là một lượt đo ngày 24/12, ổ từ 157 xuống 91 GB trống, tức
   đỉnh 66 GB. Lượt ghim sau GT17 chạy cùng lúc với GT5 (tối đa bốn bản chép, ước 36 tới 40 GB), nên lúc trùng đỉnh ổ có thể chỉ còn khoảng 33 GB trống. Trước mỗi lần chép DB,
   thước tự dừng khi trống dưới 19,8 GB. Rào này chỉ quyết việc bắt đầu, không đổi ngưỡng đạt hay không đạt.
+- **Đo lại rạng sáng 25/12, sau khi GT17 vào main**, trên M5, cùng bản chép DB dựng 2026-12-23T07:00:32Z, mã main `1f4b312d6fcaba338af1e375039ce4980f9e51b4` và GT17
+  `82b47d664e368e7f46ff7d373eaa2f1fe6755382`; phiên thợ đọc nhật ký `main-20261224T154910Z` và `gt17-20261224T170748Z`:
+  - Bảy thước xanh trên cả hai bản mã, hai dòng «đột biến A bị bắt» và «đột biến B bị bắt» có đủ ở cả hai. `phan-khu` 117/117, gộp nhầm 2/85.
+  - Tắt công tắc so với mã trước GT5: 17.377 tin, 0 lệch. Bật công tắc: 21.698 tin ở cả hai. Số 33.755 của main ở mục chạy thử hết hiệu lực, vì main nay đã có GT17.
 - Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này có người sửa một trong ba phép đo này, hệ thống không tự đo lại, và bằng chứng cũ vẫn được coi là còn hiệu lực. — `_acceptance/sua-thuoc-gt5-gom-tin/evals.yaml:27`
 - Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi người vận hành ngắt lượt đo, các phần đo vẫn chạy ngầm; chạy lại ngay có thể ra kết quả đỏ giả hoặc số lẫn nhau, và máy bị chiếm thêm. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
 - Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Ngắt hoặc quá giờ lượt đo không dừng hẳn được nó; lượt chạy lại có thể bị lượt cũ phá và báo đỏ giả. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
