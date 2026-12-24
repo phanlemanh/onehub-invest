@@ -5,7 +5,8 @@
 # trên cùng Postgres của job, như job pipeline làm cho phép quét lược đồ.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-if [ -z "${DATABASE_URL:-}" ] && [ "${CI:-}" = "true" ]; then
+# GITHUB_ACTIONS (scripts/ci-test-local.mjs cũng đặt): CI=true gõ tay trên máy thật không được dựng DB ở cụm :5433.
+if [ -z "${DATABASE_URL:-}" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   may="postgres://oneinvest:oneinvest@localhost:5433"
   node -e 'const pg = require("pg"); const c = new pg.Client({ connectionString: process.argv[1] });
     c.connect().then(() => c.query("CREATE DATABASE oneinvest_suite_agent")).then(() => c.end()).catch((e) => { console.error(`chay-bo: ${e.message}`); process.exit(1); });' "$may/postgres"
