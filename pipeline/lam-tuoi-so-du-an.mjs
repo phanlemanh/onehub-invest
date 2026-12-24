@@ -53,6 +53,39 @@ function dauNhan(id, theoMa) {
   return n ? n.id : null;
 }
 
+/** Số bước leo tối đa kể từ nút vùng của toà (nút vùng là bước 0) — cùng trần với data-api/src/lib/du-an-gan-nhat.ts. */
+export const BUOC_TOI_DA = 10;
+
+/**
+ * Dự án gần toà nhất (L11, docs/architecture/mo-hinh-danh-ba-du-an.md §3.2; PB42): leo `parent_id` từ nút vùng `id`, nút `project` đầu
+ * tiên gặp là dự án của toà. Hết nút, gặp vòng hay quá `BUOC_TOI_DA` bước → null. Cùng luật với `SQL_DU_AN_GAN_NHAT` của data-api
+ * (mảnh ấy ra kho công khai nên không import được tệp này); test PB42-hai-duong giữ hai bản khớp.
+ */
+export function duAnCuaNut(id, theoMa) {
+  let n = theoMa.get(id);
+  for (let buoc = 0; n && buoc <= BUOC_TOI_DA; buoc += 1) { // trần bước cũng chặn vòng
+    if (n.node_type === "project") return n.id;
+    n = theoMa.get(n.parent_id);
+  }
+  return null;
+}
+
+/** Gom toà thô {building_key, nut: nút vùng, iso, can: số căn đang dùng} theo dự án gần nhất: Map<id, {building_count, unit_count, iso[]}>. */
+export function gomToa(toaTho, nut) {
+  const theoMa = new Map(nut.map((n) => [n.id, n]));
+  const kq = new Map();
+  for (const t of toaTho) {
+    const id = duAnCuaNut(t.nut, theoMa);
+    if (id === null) continue;
+    const d = kq.get(id) ?? { building_count: 0, unit_count: 0, iso: [] };
+    d.building_count += 1;
+    d.unit_count += t.can;
+    if (!d.iso.includes(t.iso)) d.iso.push(t.iso);
+    kq.set(id, d);
+  }
+  return kq;
+}
+
 /**
  * Sổ mới từ sổ cũ và danh bạ hiện tại.
  * soCu: dòng sổ (cột của view registry_projects + ten_cu) · nut: MỌI nút {id,node_type,parent_id,name,slug,aliases,area_ids,
@@ -168,13 +201,10 @@ async function docDauVao(client) {
       COALESCE((meta ->> 'nghi')::boolean, false) AS nghi, (meta -> 'noi' ->> 've_nut')::int AS ve_nut FROM asset_nodes`);
   const hoSo = theo(await doc(`SELECT project_node_id::int AS id, ward_area_id, subzone_count::int AS subzone_count, investor, legal_status,
       project_scale, development_status, sales_status FROM project_public_profiles`));
-  // Toà thuộc dự án khi nút vùng của nó là chính dự án hoặc phân khu con trực tiếp. Căn đếm từ units: bản chiếu registry_units
-  // chậm tới một ngày so với danh bạ.
-  const toa = theo(await doc(`WITH c AS (SELECT building_key, count(*) AS n FROM units WHERE status = 'active' GROUP BY 1)
-    SELECT (CASE n.node_type WHEN 'project' THEN n.id ELSE n.parent_id END)::int AS id, count(*)::int AS building_count,
-           COALESCE(sum(c.n), 0)::int AS unit_count, array_agg(DISTINCT rb.iso_region ORDER BY rb.iso_region) AS iso
-      FROM registry_buildings rb JOIN asset_nodes n ON n.id = rb.region_node_id LEFT JOIN c ON c.building_key = rb.building_key
-     WHERE n.node_type = 'project' OR (n.node_type = 'subzone' AND n.parent_id IS NOT NULL) GROUP BY 1`));
+  // Căn đếm từ units: bản chiếu registry_units chậm tới một ngày so với danh bạ.
+  const toa = gomToa(await doc(`SELECT rb.building_key, rb.region_node_id::int AS nut, rb.iso_region AS iso, COALESCE(c.n, 0)::int AS can
+      FROM registry_buildings rb
+      LEFT JOIN (SELECT building_key, count(*) AS n FROM units WHERE status = 'active' GROUP BY 1) c ON c.building_key = rb.building_key`), nut);
   const khu = theo(await doc(`SELECT a.id, a.name, a.region_type, i.iso_region AS iso FROM areas a LEFT JOIN areas m ON m.id = a.parent_id
       LEFT JOIN iso_regions i ON i.admin_code = CASE WHEN a.region_type = 'market' THEN a.admin_code ELSE m.admin_code END`));
   // Cùng tập so của bước soát trước khi gửi (sync-cloud soatBanChieu): mã nguyên dạng và mã bỏ tiền tố du_an/.

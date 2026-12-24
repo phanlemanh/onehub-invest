@@ -10456,6 +10456,37 @@
       "ghi_chu": "Hạng T3: migration mới (số do GS cấp), DDL và quyền trên cloud, sync-cloud. Mỗi bước cloud, khoá Vercel, /sync-public cần lời riêng của Mạnh theo ap.md. Yêu cầu 3 của issue (đường ghi đề xuất) ngoài hàng này. Chưa nằm trong đợt msd-nam-vong: GS xếp khe chấm."
     },
     {
+      "ma": "PB42",
+      "slug": "du-an-cho-toa-treo-sau",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB42"
+      ],
+      "hang": "T2",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "PB41"
+      ],
+      "cau_giao": "Lập trình viên của khách API gọi /v1/properties theo toà, theo dự án hay theo mã căn đều thấy cùng một dự án cho 48 toà đang thiếu dự án (31 toà ở cụm dưới phân khu, 17 toà ở nút loại building), và buildingCount, unitCount của sổ dự án khớp danh bạ: hai đường leo tới dự án gần toà nhất bằng một luật",
+      "bat_khi": "Trên bản chép DB máy thu ở M5: tổng toà mọi dự án của sổ bằng số toà danh bạ (22/12: 913, đang 865), tổng căn 310.390; API dựng như cloud trả 31 toà cụm cho dự án mã 1 và 17 toà nút building cho dự án mã 16; chỉ hai dòng sổ đổi (dự án 1 và 16); test đối chiếu hai đường đỏ khi một bên dùng luật hai cấp",
+      "vi_sao": "PB41 giữ luật hai cấp (toà ở nút dự án hoặc phân khu con trực tiếp), nên 48 toà, 23.183 căn đang dùng không có projectId và hai dự án đếm thiếu. Luật L11 (mo-hinh-danh-ba-du-an.md §3.2): SubdivisionName là dự án gần toà nhất. Mạnh duyệt Cổng Phạm vi 22/12 (Hỏi-1 gán 17 toà nút building cho dự án 16 ngay, Hỏi-2 chỉ dự án gần nhất, Hỏi-3 gộp trước lần triển khai data-api kế).",
+      "vung": [
+        "data-api/src/lib/du-an-gan-nhat.ts",
+        "data-api/src/routes/properties.ts",
+        "data-api/src/routes/projects.ts",
+        "data-api/src/contract/property.ts",
+        "data-api/src/docs/tham-chieu.ts",
+        "data-api/test",
+        "pipeline/lam-tuoi-so-du-an.mjs",
+        "pipeline/lam-tuoi-so-du-an.test.mjs",
+        "pipeline/scripts/dem-so-du-an.mjs",
+        "pipeline/tests/so-du-an.itest.mjs"
+      ],
+      "ghi_chu": "Hạng T2: không migration, không DDL cloud. Sổ dự án tự lên cloud qua cloud-sync; /v1/properties chỉ đổi khi triển khai data-api (lời riêng của Mạnh). Phần A (route) dựng trên main; phần B (sổ dự án, đối chiếu, đếm trên bản chép, tài liệu 0.3.1) sau khi PB41 gộp. Sửa loại ba nút building vẫn là DA8. GS cho PB42 tự thêm hàng 22/12."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
@@ -11104,6 +11135,27 @@
       "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
     },
     {
+      "ma": "HT90",
+      "slug": "hai-ca-app-chap-chon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT90"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Hai ca test app thôi đỏ ngẫu nhiên: ca TA-AC-3 không mất số đếm khi đầu ra tiến trình con tới muộn, ca DO3-AC-7 không đỏ khi lượt chạy vắt qua nửa đêm giờ Việt Nam",
+      "bat_khi": "Dựng đúng cảnh gây đỏ thì bản cũ đỏ và bản sửa xanh: đầu ra tới sau khi tiến trình con thoát; nửa đêm rơi vào giữa lúc chốt ngày và lúc ghi. Mất số thật trong cùng một ngày vẫn đỏ",
+      "vi_sao": "TA-AC-3 đỏ trên CI của PR 856 (23/12); DO3-AC-7 đỏ quanh 00:00 ngày 07/12 và 24/12 trên khe chấm. Mỗi lần đỏ oan tốn một lượt chạy lại. GS cấp mã 24/12.",
+      "vung": [
+        "app/tests/api-surface-tep-an.test.tsx",
+        "app/tests/do-lam-giau.test.tsx"
+      ],
+      "ghi_chu": "Chỉ sửa test, không đụng mã sản phẩm."
+    },
+    {
       "ma": "HT91",
       "slug": "thu-muc-tam-rieng-ca-moc-s06",
       "dot": "nen-ba-tang-1512",
@@ -11122,6 +11174,27 @@
         "pipeline/scripts/thu-duoi-moc-symlink.test.mjs"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì chặn lượt chấm của hàng khác. Ba bộ thu S07, S10, S16 trong collector/src/collectors đặt tên tệp tạm cùng kiểu, thuộc làn ZCode, chưa có hàng."
+    },
+    {
+      "ma": "ZC34",
+      "slug": "s01-bat-gia-khoi-dat-phong",
+      "dot": "s01-bat-gia-2112",
+      "nhom": "collector",
+      "phu": [
+        "s01-bat-gia-khoi-dat-phong"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 12,
+      "dung_tren": [],
+      "cau_giao": "Bộ thu chi tiết S01 đọc giá từ phản hồi khối đặt phòng (nơi duy nhất trên trang còn mang giá từ 13/12/2026), vẫn đọc được phản hồi cũ còn mang giá, không lấy giá của căn khác trong danh sách gợi ý, đếm riêng căn không có giá, không thêm thời gian chờ khi phản hồi tới, và lưu thân phản hồi đó vào bản ghi căn (khoá payload.pdpBookIt, DATA-CONTRACT v17)",
+      "bat_khi": "Bốn ca của lời giao: có phản hồi giá mới; chỉ có phản hồi cũ mang giá; phản hồi giá tới sau khi đã cuộn xong; không có giá nào thì để trống và đếm riêng, không lấy giá của căn khác. Đo đỏ trước xanh sau trên mã cũ (27 đỏ, 3 xanh); cách đọc mới đọc lại giống cách cũ trên 100 item của bản thu 08/12 (62 có giá); hai mươi mốt bản phá đều bị bắt. Khoá payload.pdpBookIt ở đủ bốn lối vào vòng thu, null khi phản hồi không tới; manifest bộ thu chi tiết ghi schemaVersion 17, bộ thu danh sách S01 vẫn 4",
+      "vi_sao": "Lời giao claudedp-2112-28 (LL, 21/12, nấc 0b) và lời mở lại 22/12: từ 13/12 trang căn không còn mang giá ở phản hồi các phần của trang — 40 bản chi tiết 13/12–20/12 có 108 item, 0 item có giá; giá nằm ở phản hồi khối đặt phòng (chẩn đoán claudedp-2112-25). LL trả lời HỎI s02-2112-2: thêm một khoá payload.pdpBookIt, schemaVersion 17 chỉ cho bộ thu chi tiết.",
+      "vung": [
+        "collector/src/collectors/airbnb-listing.ts",
+        "collector/src/test/s01-bat-gia-khoi-dat-phong.test.ts"
+      ],
+      "ghi_chu": "Hàng do phiên s02 ghi lúc dựng hồ sơ, 2026-12-22. Triển khai có điều kiện: chỉ dựng lại collector/dist ở checkout chính sau khi bên nạp trên main nhận schemaVersion 17 (hiện nhận 1..11), và cần lời Mạnh riêng (xem trien-khai.md của hồ sơ)."
     }
   ],
   "chan_troi": [

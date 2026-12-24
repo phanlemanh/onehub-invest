@@ -22,8 +22,8 @@ export const KIEU_TRUONG = {
       },
       payload: {
         "string": ["url"],
-        "object": ["deferredState"],
-        "object|null": ["calendar", "pdpSections"],
+        // deferredState null: bộ thu ghi null cho căn đã rời, trang trống, trang thiếu JSON nhúng (DATA-CONTRACT v17); kho tới 22/12 chưa có bản null
+        "object|null": ["calendar", "deferredState", "pdpSections"],
         "any": ["pdpBookIt"],
       },
     },
