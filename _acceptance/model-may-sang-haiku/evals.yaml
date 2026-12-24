@@ -4,7 +4,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: script
-    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay node _acceptance/model-may-sang-haiku/probes/khong-goi-8000.mjs
+    cmd: bash db/db-thu.sh oneinvest_suite_mh1 --chay bash -c '(cd agent && node --import tsx tests/helpers/chuan-bi-tran.ts) && exec node _acceptance/model-may-sang-haiku/probes/khong-goi-8000.mjs'
     long_running: 20
     paths: ["agent/src/**", "agent/scripts/**", "agent/config/**", "pipeline/lib/vlm-anh.mjs", "scripts/bao-cao-ngay.mjs", "_acceptance/model-may-sang-haiku/probes/**"]
     expected: "Probe dựng máy giả ở cổng MTPLX_URL (đếm yêu cầu), Anthropic giả (khuôn Messages API, qua ANTHROPIC_BASE_URL) và Gateway giả, chạy năm lệnh enrich-run --offers, judge-run, nhan-bac-run --model haiku --thu, vlm-anh-run --model haiku --thu, npm run smoke trên DB thử; in một dòng mỗi lệnh «<lệnh>: mtplx 0 · anthropic <a> · gateway <g>» với a + g ≥ 1 (enrich-run, judge-run, smoke đi Anthropic giả theo bảng của kho: a ≥ 1), và quét mã sản xuất không còn MTPLX_URL, qwen27b, 127.0.0.1:8000 trừ danh sách loại trừ đóng (tệp *.test.*, *.itest.*, scripts/smoke-review-queue.mjs), in «loại <k> tệp». Chiều đỏ: cấy qwen27b vào một tệp tạm khác dưới scripts/ thì đỏ gọi tên tệp; --cay-qwen trỏ một lệnh về getModel cũ trong bản sao thì probe đỏ «AC-1 <lệnh> gọi MTPLX <n> lần»; --cay-chuoi cấy chuỗi qwen27b vào một tệp tạm dưới agent/src thì đỏ gọi tên tệp."
