@@ -96,7 +96,7 @@ export async function chayMau(o) {
     writeFileSync(TEP_MAU_IDS, JSON.stringify(ids));
     const dich = o.taoDichThuMuc(join(THU_MUC_MAU, "anh"));
     await c.query("BEGIN");
-    const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids });
+    const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids, nhanDung: true });
     await c.query("COMMIT");
     if (dem.dung) { console.error(`JOB FAIL [anh-cong-khai] ${dem.dung} — mẫu chưa đủ, không sinh trang`); return false; }
     // Mỗi tin một mục: nhóm = ảnh công khai, hay kết quả ảnh cuối đã xét, hay «không xét» (không tệp, ngoài gốc); kèm mọi ảnh đã xét.

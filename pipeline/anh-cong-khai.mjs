@@ -45,8 +45,10 @@ export function duongTep(goc, local) {
  * Một lượt dựng.
  * @param {import("pg").Client} client
  * @param {{ goc?: string, nguon?: string[], dich: {loai: string, day: Function}, goiModel: Function, model: string, runId: string,
- *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string, ngauNhien?: () => string }} o
+ *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string, ngauNhien?: () => string, nhanDung?: boolean }} o
  *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib; `ngauNhien` chỉ để test tiêm bộ sinh)
+ *   `nhanDung`: bên gọi đọc `dem.dung` (hết trần, hỏng cấu hình) và giữ phần đã xét. Không khai thì lỗi dừng ném ra như lỗi khác, để bên gọi
+ *   theo lô (buoc-3 của PB40) lùi lô, không đi tiếp qua tin chưa xét.
  */
 export async function dungAnhCongKhai(client, o) {
   // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
@@ -120,7 +122,7 @@ export async function dungAnhCongKhai(client, o) {
         try {
           d = await kiemCong(nho.webp, { goiModel: o.goiModel, model: o.model, runId: o.runId });
         } catch (e) {
-          if (!(e instanceof LoiDungLuot)) throw e;
+          if (!(e instanceof LoiDungLuot) || !o.nhanDung) throw e;
           dem.dung = e.message; dem.ma_dung = e.ma;
           break luot;
         }
@@ -198,7 +200,7 @@ async function main() {
     await client.query("BEGIN");
     const dem = await dungAnhCongKhai(client, {
       nguon: (lay("nguon") ?? "S03,S06").split(","), dich, goiModel: async (t) => goiModelQuaAgent(t),
-      model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
+      nhanDung: true, model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
     });
     await client.query("COMMIT");
     console.log(`anh-cong-khai: ${JSON.stringify(dem)}`);

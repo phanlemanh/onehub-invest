@@ -205,10 +205,9 @@ export async function chay(argv, d = {}) {
           break;
         }
         tinDaXet += dem.tin;
-        if (!dem.dung) luot.con_tro = ids.at(-1); // hết trần chung giữa lô (HT87): lượt sau xét lại phần còn lại của lô
+        luot.con_tro = ids.at(-1);
         luot.lo.push({ luc: bayGio(), o_trong_gb: Math.round(gb * 10) / 10, tin: dem.tin, cong_khai: dem.cong_khai, loi_model: dem.loi_model, day_loi: dem.day_loi, goi_model: dem.goi_model });
         ghi(tepLuot("3b"), luot);
-        if (dem.dung) { log(`chay: ${dem.dung} — dừng giữa lô`); ma = dem.ma_dung; break; }
         const { usd, thieuGia } = tinhChiPhi((await c.query(CAU_CHI_PHI, [VIEC, luot.tu, null])).rows);
         log(`chay: lô ${luot.lo.length} · ổ còn ${gb.toFixed(1)} GB · ${dem.tin} tin · công khai ${dem.cong_khai} · loi_model ${dem.loi_model} · đẩy lỗi ${dem.day_loi} · tổng ${usd.toFixed(4)} / ${tran} USD`);
         if (thieuGia.length) { log(`chay: model không có giá: ${thieuGia.join(", ")} — dừng`); ma = 1; break; }
