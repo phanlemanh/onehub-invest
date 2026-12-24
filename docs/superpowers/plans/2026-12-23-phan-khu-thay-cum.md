@@ -47,9 +47,9 @@
 
 **Interfaces:** Consumes `tenPhanKhuCuaDuAn`. `nut` của `docDauVao` đã có đủ cột, kể cả `aliases`, `nghi`; không thêm câu đọc.
 
-- [ ] Viết năm ca `DA83-so/` theo E3; chạy: đỏ
-- [ ] Gom nút theo dự án một lần ngoài `moTa`; có nút `subzone` thì số là độ dài danh sách, không thì `giuCuoi("subzone_count")`
-- [ ] E3 xanh, ca PB41 và PB42 cùng tệp còn xanh; commit
+- [x] Viết năm ca `DA83-so/` theo E3; chạy: đỏ
+- [x] Gom nút theo dự án một lần ngoài `moTa`; có nút `subzone` thì số là độ dài danh sách, không thì `giuCuoi("subzone_count")`
+- [x] E3 xanh, ca PB41 và PB42 cùng tệp còn xanh; commit
 
 ### Task 3: trang dự án và trang tin
 
@@ -67,17 +67,17 @@
 
 **Interfaces:** Consumes `phanKhuCuaNut` của bản data-api. Câu PB42 trả thêm mã nút vùng của toà; route đọc các nút dưới dự án của những toà ấy bằng một câu, không một câu mỗi toà. `projectId`, `subdivisionName` không đổi.
 
-- [ ] Viết ca E6(a): toà ở TMDV, Parking zone, Nhà để xe, Technopark, R1 → `complexName` rỗng; phân khu tên riêng giữ nguyên; cả hai lối gọi
-- [ ] Viết ca E5 cho `/v1/projects`: sổ 13, hồ sơ 25 → 13
-- [ ] Sửa câu, route, mô tả `subzoneCount` («không gồm cụm»); thêm mục nhật ký nối sau phiên bản PB42 đặt, tăng `API_VERSION` theo lệ của tệp
-- [ ] E8 xanh trên Mac mini (không DB); commit
+- [x] Viết ca E6(a): toà ở TMDV, Parking zone, Nhà để xe, Technopark, R1 → `complexName` rỗng; phân khu tên riêng giữ nguyên; cả hai lối gọi
+- [x] Viết ca E5 cho `/v1/projects`: sổ 13, hồ sơ 25 → 13
+- [x] Sửa câu, route, mô tả `subzoneCount` («không gồm cụm»); thêm mục nhật ký nối sau phiên bản PB42 đặt, tăng `API_VERSION` theo lệ của tệp
+- [x] E8 xanh trên Mac mini (không DB); commit
 
 ### Task 5: răng của hồ sơ và số thật
 
 **Files:** Create `_acceptance/phan-khu-thay-cum/rang/chay.sh` cùng tệp đo cho `that`, `api`, `tin`, `khong-cham`
 
-- [ ] `chay.sh` theo khuôn PB42: chín chế độ `luat ba-ban so that api tin tai-lieu khong-cham hoi-quy`, chế độ lạ thoát 2, mỗi chế độ khai số ca tối thiểu; `that` phục vụ cả E4 lẫn E5
-- [ ] Mỗi chế độ có chiều đỏ đúng thông điệp ghi ở `evals.yaml`
+- [x] `chay.sh` theo khuôn PB42: chín chế độ `luat ba-ban so that api tin tai-lieu khong-cham hoi-quy`, chế độ lạ thoát 2, mỗi chế độ khai số ca tối thiểu; `that` phục vụ cả E4 lẫn E5
+- [x] Mỗi chế độ có chiều đỏ đúng thông điệp ghi ở `evals.yaml`
 - [ ] Xin khe M5, chạy trọn các chế độ có DB; số lệch hợp đồng thì dừng và báo giám sát
 - [ ] Contract `status: implemented`; commit; sang lượt chấm
 
