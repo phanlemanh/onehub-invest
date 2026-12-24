@@ -14,9 +14,14 @@ const AGENT = join(import.meta.dirname, "..");
 const GHIM = (JSON.parse(readFileSync(join(AGENT, "../_acceptance/tran-chung-tien-model/rang/duong-goi.json"), "utf8")).duong as { ten: string }[]).map((d) => d.ten);
 type Dong = { ten: string; yeuCau: number; lop: string | null; soGhi: number };
 let db: pg.Client;
-before(async () => { db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); });
+// Luna (lối evaluate của nhãn bạc) không thuộc ba model đã duyệt nên bảng giá không có dòng nào: thật ra lối ấy bị từ chối vì thiếu giá.
+// Gieo giá giả để đo riêng lớp trần; ca cuối gỡ giá để đo đúng hiện trạng.
+const LUNA = "gateway:openai/gpt-6-luna-decisions";
+const gieoLuna = () => db.query("INSERT INTO ai_model_prices (model, gia_vao, gia_ra) VALUES ($1, 1, 1) ON CONFLICT DO NOTHING", [LUNA]);
+const goLuna = () => db.query("DELETE FROM ai_model_prices WHERE model = $1", [LUNA]);
+before(async () => { db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect(); await gieoLuna(); });
 beforeEach(() => db.query("DELETE FROM ai_spend"));
-after(async () => { await db.query("DELETE FROM ai_spend"); await db.end(); });
+after(async () => { await goLuna(); await db.query("DELETE FROM ai_spend"); await db.end(); });
 
 const chay = (agentDir: string, chi = "") => new Promise<Dong[]>((xong, hong) => {
   const p = spawn(process.execPath, ["--import", "tsx", "tests/helpers/muoi-duong.ts", ...(chi ? [chi] : [])], { cwd: agentDir, stdio: ["ignore", "pipe", "pipe"] });
@@ -52,6 +57,14 @@ test("E1 đối chứng trần 20: đường nào cũng gửi được, tiền g
   const { rows: [r] } = await db.query("SELECT count(*)::int AS n, count(*) FILTER (WHERE trang_thai = 'chot' AND cach_tinh = 'token')::int AS chot FROM ai_spend");
   const gui = kq.reduce((s, d) => s + d.yeuCau, 0);
   assert.deepEqual(r, { n: gui, chot: gui });
+});
+test("E1 lối evaluate gọi model không có giá: từ chối, không gửi; lối sinh chữ của cùng việc vẫn gửi", async () => {
+  await goLuna();
+  try {
+    assert.deepEqual((await chay(AGENT, "nhan-bac")).map((d) => [d.yeuCau, d.lop]), [[1, null], [0, "tran-khong-doc-duoc"]]);
+  } finally {
+    await gieoLuna();
+  }
 });
 test("E1 chiều đỏ: bỏ xin tiền ở lối evaluate của nhãn bạc thì phép đo đỏ", async () => {
   const cua = { tep: "agent/src/runtime/goi-model.ts" };
