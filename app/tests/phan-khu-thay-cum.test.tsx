@@ -142,9 +142,12 @@ test("DA83-trang/du-an: Ocean Park 1 ra 13 tên, Grand Park 11 tên đã duyệt
   assert.deepEqual(await tenTren(projects, "da83-chi-loai-hang"), [])
 })
 
-test("DA83-trang/du-an-chieu-do: bỏ luật thì Ocean Park 1 ra 25 tên, Grand Park 24 tên", async () => {
+test("DA83-trang/du-an-chieu-do: bỏ luật thì Ocean Park 1 ra 25 tên, Grand Park 23 tên", async () => {
   const cu = await banSao<Projects>("projects-public.ts", "return tenPhanKhuCuaDuAn(rows);", "return rows.map((r) => r.name);")
-  assert.deepEqual([(await tenTren(cu, "da83-ocean-park-1")).length, (await tenTren(cu, "da83-grand-park")).length], [25, 24])
+  assert.deepEqual([(await tenTren(cu, "da83-ocean-park-1")).length, (await tenTren(cu, "da83-grand-park")).length], [25, 23])
+  // Danh bạ có 24 nút phân khu ở Grand Park; cụm «S10» trùng dạng mã nguồn S0x nên bộ lọc chữ của trang (MA_NGUON) đã giấu sẵn.
+  assert.equal(NEN.filter((n) => n.du_an_id === 16 && n.node_type === "subzone").length, 24)
+  assert.ok(NEN.some((n) => n.du_an_id === 16 && n.name === "S10") && !(await tenTren(cu, "da83-grand-park")).includes("S10"))
 })
 
 test("DA83-tin/sau-tin: sáu tin cấy in đúng dòng Toà và Phân khu", async () => {

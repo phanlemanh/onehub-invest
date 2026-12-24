@@ -58,7 +58,7 @@
 **Interfaces:** Consumes hai hàm của bản app. `subzonesOf` đọc thêm `id, aliases, parent_id, node_type`, `meta.nghi`. `postAndRegistryNames` đọc `n.id, n.node_type`; nút `subzone` thì đọc mọi nút dưới dự án của nó rồi gọi `phanKhuCuaNut`; nút `building` giữ `n.name`.
 
 - [x] Viết sáu tin cấy của E7(a) và danh sách tên của E4 trên lược đồ tạm (`app/tests/phan-khu-thay-cum.test.tsx`)
-- [ ] Chạy tệp ấy trên M5: xanh với mã mới; câu cũ đỏ, in «Phân khu: S1, chờ Phân khu: The Sapphire»
+- [x] Chạy tệp ấy trên M5: xanh với mã mới; câu cũ đỏ, in «Phân khu: S1, chờ Phân khu: The Sapphire»
 - [x] Sửa hai hàm; `tsc`, `eslint` sạch; commit
 
 ### Task 4: API và tài liệu
