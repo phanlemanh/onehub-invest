@@ -73,6 +73,7 @@ Source input: lời giao HT94 của giám sát đợt `msd-nam-vong`, 24/12; hà
 - Loại khỏi phép đo, khai trước vòng chấm (24/12, chờ Mạnh phê ở Cổng Bằng chứng): tên nhóm S03 ở trang Thu thập, và chữ đường, toà, tầng,
   khu vực theo tin ở trang Căn giá tốt. Hai trang này in thẳng các chữ ấy lên màn ở mọi bản dựng, cùng loại với Gắn nhãn và Dòng chảy ở phần
   Out of scope, nên không phải kênh gỡ lỗi; chuyển sang HT95. Tên nhóm lộ ra ở lượt đo thử đầu tiên; chữ đường, toà thấy khi đọc mã, chưa
-  đo. Dữ liệu thử để sạch đúng các ô ấy; mọi ô khác của hai trang vẫn cấy tên giả.
+  đo. Dữ liệu thử để sạch đúng các ô ấy; nhật ký tác vụ ở Thu thập, tên người bán và chữ bài ở
+  Căn giá tốt vẫn cấy tên giả.
 - Đo chỉ dùng tên giả, chỉ in mã trang, cờ và số đếm. Không chạm DB máy thu, không cloud, không migration. Gộp là xong; máy thu cần khởi
   động lại bản phát triển nếu đang chạy.
