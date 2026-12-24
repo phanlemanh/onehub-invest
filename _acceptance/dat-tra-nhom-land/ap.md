@@ -17,7 +17,7 @@ Giám sát chốt 25/12: PB44 gộp trước HT87 trần chung tiền model, nê
   có theo tên. Không bảng nào ghi số đã áp, không test nào đòi số liền nhau. `main` đã thiếu 31 số từ trước.
 - E5 và E10 của vòng chấm 1 dựng DB từ mọi migration của nhánh này, tức là có 184 mà không có 183, và đều xanh.
 - 183 (đọc ở nhánh `feat/tran-chung-tien-model`) chỉ chạm `ai_spend`, `ai_model_prices` và đọc `ai_calls`. 184 chỉ chạm một dòng của `ref_lookup`.
-  Trên DB máy thu, bốn bảng ấy không có trigger, khoá ngoại, view hay hàm nào nối nhau. Hai tệp lùi cũng độc lập.
+  Trên DB máy thu, ba bảng đã có (`ai_spend` thì 183 mới tạo) không có trigger, khoá ngoại, view hay hàm nào. Hai tệp lùi cũng độc lập.
 
 Áp 184 không cần chờ, cũng không thay cho việc áp 183. DB dựng mới sau này chạy 183 rồi 184, kết quả như nhau.
 
