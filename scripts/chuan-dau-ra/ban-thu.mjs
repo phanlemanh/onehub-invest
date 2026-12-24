@@ -56,21 +56,29 @@ export function loiLuot(b, now) {
   return failed > 0 || !(discovered > 0) ? `${LUOT} hỏng, không ra mục nào (${failed ?? 0} lần lỗi, thấy ${discovered ?? 0} mục)` : null;
 }
 
-/** Hai lịch thu dùng chung một tên nguồn: quỹ căn (tuần) và danh bạ căn, toà (tháng) của S09. Tệp mô tả không phân biệt được, phải đọc loại của
- *  mục đầu. Nguồn khác, hay lượt không có mục nào: null. */
+const HAI_LICH = new Set(["S01", "S09"]);
+/** Hai nguồn có hai lịch thu dùng chung một tên thư mục: S09 có quỹ căn hằng tuần và danh bạ căn, toà hằng tháng, phân biệt bằng loại của mục đầu;
+ *  S01 có lượt tuần nhiều trang và lượt thử một trang hằng ngày (scripts/smoke-daily.sh), phân biệt bằng ghi chú số trang của bộ thu.
+ *  Trả "tuan", "khac", hay null khi lượt không để lại gì để đọc. */
 function lichThu(b) {
-  if (b.source !== "s09-danh-ba") return null;
   try {
-    const { files } = JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"));
-    const t = JSON.parse(gunzipSync(readFileSync(path.join(b.dir, files.find((f) => /^items/.test(f.name)).name))));
-    return (Array.isArray(t) ? t : t.items)[0].kind === "quy-can" ? "quỹ căn" : "danh bạ";
+    const m = JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"));
+    if (b.code === "S01") {
+      const trang = /^(\d+) trang /.exec((m.coverage?.notes ?? []).find((n) => /^\d+ trang /.test(n)) ?? "")?.[1];
+      return trang === undefined ? null : Number(trang) > 1 ? "tuan" : "khac";
+    }
+    const t = JSON.parse(gunzipSync(readFileSync(path.join(b.dir, m.files.find((f) => /^items/.test(f.name)).name))));
+    return (Array.isArray(t) ? t : t.items)[0].kind === "quy-can" ? "tuan" : "khac";
   } catch { return null; }
 }
+/** Lượt tuần cách nhau 7 ngày, xê dịch chưa tới một giờ; lượt thử ngay trước đó cách 6 ngày. */
+const DEN_HAN_TUAN_MS = 6.5 * NGAY_MS;
 
 /** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, của từng thành phố và từng lịch thu trong loại ấy, cộng mọi bản trong 24 giờ.
  *  `pending`: bản trong 24 giờ còn đang ghi. `dut`: thư mục → câu lỗi, khi lượt mới nhất của một thành phố hay một lịch thu là lượt hỏng (lượt sau
  *  tốt ở nơi khác hay lịch khác không xoá được dấu). Thành phố, lịch thu đứng quá `hanMs` thì thôi xét, trừ khi nó là lượt mới nhất của cả loại.
- *  Lượt hỏng không ra mục nào thì không biết thuộc lịch nào: lượt tốt kế tiếp ở cùng thành phố xoá dấu. */
+ *  Lượt hỏng không để lại gì thì tính là lượt tuần nếu lúc ấy lượt tuần đã tới hạn, và chỉ lượt tuần lành mới xoá dấu; chưa tới hạn thì lượt lành
+ *  kế tiếp ở cùng thành phố xoá dấu. */
 export function chonBanKiem(ds, { now, hanMs = 7 * NGAY_MS }) {
   const chon = new Set();
   const dut = new Map();
@@ -83,9 +91,10 @@ export function chonBanKiem(ds, { now, hanMs = 7 * NGAY_MS }) {
     if (tot) chon.add(tot.dir);
     for (const noi of Map.groupBy(cua, (b) => b.city).values()) {
       const gan = noi.filter((b) => b === cuoiLoai || now - b.at <= hanMs);
-      const lich = Map.groupBy(gan, lichThu);
-      lich.delete(null);
-      for (const dong of [gan, ...lich.values()]) {
+      const lich = new Map(HAI_LICH.has(noi[0].code) ? noi.map((b) => [b, lichThu(b)]) : []);
+      const denHan = (b) => { const t = noi.findLast((x) => x.at < b.at && lich.get(x) === "tuan" && loi(x) === null); return t !== undefined && b.at - t.at >= DEN_HAN_TUAN_MS; };
+      const tuan = gan.filter((b) => lich.get(b) === "tuan" || (lich.get(b) === null && loi(b) && denHan(b)));
+      for (const dong of [gan, tuan, gan.filter((b) => lich.get(b) === "khac")]) {
         const lanh = dong.findLast(coMoTa);
         if (lanh) chon.add(lanh.dir);
         const cuoi = dong.findLast((b) => loi(b) !== undefined);
