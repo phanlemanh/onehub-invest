@@ -36,7 +36,7 @@ evals:
     cmd: config:executors.script.hvb_lich_su
     chay_rieng: true
     paths: ["pipeline/hang-viec/**", "_acceptance/hang-viec-chay-bong-s06/probes/**"]
-    expected: "exit 0; phát lại trên bản chép 746 manifest và log tới 23/12, ba pha nhịp: 354 đợt, 116 lượt (10 lượt hai vùng, 24 ba, 10 năm, 72 sáu), 115 khớp thứ tự nạp, 1 nap-hong, 73 trên 73 lượt có sổ khớp năm bước, 0 bỏ sót, 0 không rõ, 4 ngoài lịch, 234 bỏ qua; bằng từng số của bộ đếm riêng không nhập mã của pipeline/hang-viec; mọi quyết định có giờ nhịp sau giờ xong của snapshot cuối trong nó. Chiều đỏ: đảo thứ tự hai vùng trong một lượt của bản chép log thì ra đúng 1 không rõ; dùng danh sách sáu vùng cho mọi lượt thì số khớp phải khác 115; thiếu bản chép thì thoát 3, không phải 0"
+    expected: "exit 0; phát lại trên bản chép 746 manifest và log tới 23/12, ba pha nhịp: 354 đợt, 116 lượt (10 lượt hai vùng, 24 ba, 10 năm, 72 sáu), 115 khớp thứ tự nạp, 1 nap-hong, 73 trên 73 lượt có sổ khớp năm bước, 0 bỏ sót, 0 không rõ, 4 ngoài lịch, 234 bỏ qua; bằng từng số của bộ đếm riêng không nhập mã của pipeline/hang-viec; mọi quyết định có giờ nhịp sau giờ xong của snapshot cuối trong nó. Chiều đỏ: đảo thứ tự hai vùng trong một lượt của bản chép log thì ra đúng 1 không rõ; bỏ một dòng bước chế biến của một lượt thì cũng ra đúng 1 không rõ; ép danh sách hai vùng đầu cho mọi lượt thì số khớp phải khác 115; thiếu bản chép thì thoát 3, không phải 0"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5

@@ -65,6 +65,9 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 5. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
 6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
+Cả 7 ngày trước không có snapshot nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, nên lượt đầu sau một quãng nghỉ dài chờ đủ 60 phút. Giới hạn: quãng nghỉ dài mà có một đợt
+thu thử thì chỉ vùng ấy là «gần đây», bóng có thể quyết sớm; khi đó đối chiếu ra «vùng mới» và báo cáo đỏ, không im lặng.
+
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
 vấn lệnh cũ dùng. Hai đợt chưa quyết cùng lúc thì quyết theo thứ tự `startedAt`, mỗi đợt một quyết định.
 

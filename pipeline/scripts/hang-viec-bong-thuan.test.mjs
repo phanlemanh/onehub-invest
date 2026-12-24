@@ -11,6 +11,7 @@ import { baoCao } from "../hang-viec/bao-cao.mjs";
 import { CHUOI } from "../hang-viec/chuoi.mjs";
 import { doiChieu, tachDoan } from "../hang-viec/doi-chieu.mjs";
 import { docDot, vungGanDay } from "../hang-viec/dot.mjs";
+import { phatLai } from "../hang-viec/phat-lai.mjs";
 import { quyetDot, quyetHong } from "../hang-viec/quyet.mjs";
 import { docLog } from "../so-luot-chay/doc.mjs";
 import { JOBS } from "../so-luot-chay/job.mjs";
@@ -244,6 +245,17 @@ function kiemVungMoi(luat) {
 }
 test("vùng mới bật ở giữa danh sách: đợt đang thu vẫn chạy, vùng mới không tính là thiếu", () => kiemVungMoi(MAT));
 
+test("hơn 7 ngày không thu gì: đợt thử một vùng vẫn là đợt thử, lượt trọn danh sách vẫn chạy", () => {
+  const [thu, tron] = [thuMuc(), thuMuc()];
+  ghiSnap(thu, "v3", { xong: 9 });
+  ghiLuot(tron, NAM);
+  assert.equal(quyet(MAT, thu, 200, { gan: new Set() })[0].decision, "skip");
+  assert.equal(quyet(MAT, tron, 200, { gan: new Set() })[0].decision, "run");
+  // Không biết vùng nào luôn rỗng: chờ như còn vùng thường có dữ liệu, không quyết khi mới xong vùng đầu.
+  for (const p of [9 + 6, 45 + 59]) assert.equal(quyet(MAT, tron, p, { gan: new Set() })[0].decision, "wait", `quyết sớm: phút ${p}`);
+  assert.equal(quyet(MAT, tron, 45 + 61, { gan: new Set() })[0].decision, "run");
+});
+
 test("mọi vùng của đợt đã tắt, hay danh sách rỗng: không ra quyết định chạy rỗng", () => {
   const g = thuMuc();
   ghiLuot(g, [["v1", 9]]);
@@ -271,10 +283,10 @@ test("quyết muộn sau ba ngày cho đúng quyết định và đúng giờ đ
 test("chiều đỏ của luật chờ, vùng thiếu, vùng mới và thứ tự", async () => {
   const ca = [
     [["const sau = dsVung.slice(dsVung.indexOf(day.at(-1)) + 1);", "const sau = [];"], kiemDuVung, /quyết sớm/],
-    [["sau.some((v) => ganDay.has(v))", "sau.length > 0"], kiemDuVung, /chờ thừa/],
+    [["sau.some((v) => thuong.has(v))", "sau.length > 0"], kiemDuVung, /chờ thừa/],
     [["CHO_VUNG_THIEU = 60 * PHUT", "CHO_VUNG_THIEU = 1e6 * PHUT"], kiemThieuCuoi, /đợt treo/],
     [["[...d.ghiChu, cuoi.vung]", "d.snap.map((s) => s.vung)"], kiemThieuGiua, /đợt bị bỏ qua/],
-    [["dsVung.filter((v) => day.includes(v) || ganDay.has(v))", "dsVung"], kiemVungMoi, /đợt bị bỏ qua/],
+    [["dsVung.filter((v) => day.includes(v) || thuong.has(v))", "dsVung"], kiemVungMoi, /đợt bị bỏ qua/],
     [["dsVung.flatMap((v) => d.snap.filter((s) => s.vung === v))", "d.snap"], kiemThuTu, /sai thứ tự/],
   ];
   for (const [doi, kiem, chu] of ca) {
@@ -489,4 +501,23 @@ test("báo cáo, chiều đỏ: đếm từ bảng của bóng thì mất bỏ s
     const luat = await banPha({ "bao-cao.mjs": doi });
     assert.throws(() => kiemBao(luat), chu);
   }
+});
+
+// ---- Phát lại ----
+
+test("phát lại: số đếm đúng ở mọi pha nhịp; đảo hai dòng nạp hay bỏ một dòng bước ra đúng một không rõ; lượt không có dòng bước chỉ so thứ tự nạp", () => {
+  const q = dungQuang([...lap(3), "nap-hong", "mat-log"]);
+  const le = dotCua([["v3", -15000]], -15010); // đợt thu thử hơn 7 ngày trước, không có trong log
+  const tho = { snap: [le, ...q.dot].flatMap((d) => d.snap.map((s, i) => ({ ...s, key: d.key, startedAt: d.startedAt, ghiChu: d.ghiChu.slice(0, i + 1) }))) };
+  const dem = (chu, them = {}) => phatLai({ tho, buf: Buffer.from(chu), so: soTu(chu), chuoi: THU, ...them });
+  const dung = { snapshots: 26, batches: 6, runs: 4, runsByRegions: { 6: 4 }, loadMatch: 3, loadFailed: 1, stepRuns: 3, stepMatch: 3, missed: 0, unclear: 0, outOfSchedule: 1, skipped: 1, early: 0 };
+  for (const pha of [0, 4, 9, 14]) assert.deepEqual(dem(q.chu, { pha }), dung, `pha ${pha}`);
+  const dong = q.chu.split("\n");
+  const nap = dong.findIndex((x) => x.startsWith("manifest ok"));
+  assert.deepEqual(dem(doiCho(dong, nap, nap + 1).join("\n")), { ...dung, loadMatch: 2, stepMatch: 2, unclear: 1 });
+  const buoc = dong.findIndex((x) => x.includes(`bước ${BC[2]} `));
+  assert.deepEqual(dem(dong.toSpliced(buoc, 1).join("\n")), { ...dung, loadMatch: 2, stepMatch: 2, unclear: 1 });
+  const khongBuoc = dong.filter((x, i) => !(x.startsWith("JOB STEP") && i < dong.indexOf(dong[0], 1))).join("\n");
+  assert.deepEqual(dem(khongBuoc), { ...dung, stepRuns: 2, stepMatch: 2 });
+  assert.notEqual(dem(q.chu, { dsCoDinh: ["v1", "v2"] }).loadMatch, 3);
 });

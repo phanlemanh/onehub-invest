@@ -23,22 +23,24 @@ export function quyetDot(d, { dsVung, vungBiet, ganDay, now }) {
   // Ghi chú mở đầu bằng chữ không phải vùng: đợt thu số, thu đuôi, bù từ sổ.
   if (d.ghiChu.some((v) => !vungBiet.has(v))) return boQua;
 
+  // Cả 7 ngày không có snapshot nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu.
+  const thuong = ganDay.size === 0 ? new Set(dsVung) : ganDay;
   // Dãy vùng đã thu, kể cả vùng lỗi (có ghi chú, không có snapshot). Vùng tắt giữa lượt thì bỏ ra khỏi dãy.
   const day = [...new Set([...d.ghiChu, cuoi.vung])].filter((v) => dsVung.includes(v));
   // Vùng vừa bật chưa từng có snapshot thì không đòi nó có mặt trong dãy.
-  const sosanh = dsVung.filter((v) => day.includes(v) || ganDay.has(v));
+  const sosanh = dsVung.filter((v) => day.includes(v) || thuong.has(v));
   const nap = dsVung.flatMap((v) => d.snap.filter((s) => s.vung === v));
   if (nap.length === 0 || !day.every((v, i) => v === sosanh[i])) return boQua;
 
   const sau = dsVung.slice(dsVung.indexOf(day.at(-1)) + 1);
-  const cho = sau.length === 0 ? 0 : sau.some((v) => ganDay.has(v)) ? CHO_VUNG_THIEU : CHO_VUNG_RONG;
+  const cho = sau.length === 0 ? 0 : sau.some((v) => thuong.has(v)) ? CHO_VUNG_THIEU : CHO_VUNG_RONG;
   const eligibleAt = congGio(cuoi.finishedAt, cho);
   if (now < eligibleAt) return { decision: "wait" };
   return {
     decision: "run",
     snap: nap.map((s) => s.id),
     regions: [...dsVung],
-    missing: dsVung.filter((v) => ganDay.has(v) && !nap.some((s) => s.vung === v)),
+    missing: dsVung.filter((v) => thuong.has(v) && !nap.some((s) => s.vung === v)),
     steps: [...nap.map((s) => ({ step: "nap", snapshotId: s.id })), ...CHUOI.steps.map((step) => ({ step, snapshotId: null }))],
     eligibleAt,
   };
