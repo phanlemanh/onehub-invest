@@ -21,6 +21,11 @@
 - Trên máy thu khi bật: trần 240 giây.
 - Không in giá trị khoá, tên nguồn thật. Không thêm biến nào cho phép đổi địa chỉ cloud: test thay `fetch` bằng tệp nạp trước (`node --import`).
 
+## Số trước khi bật
+
+Tám lượt chép trọn gần nhất, xong từ 06:12 tới 09:52 giờ VN ngày 24/12, đọc từ dòng `sync xong` của nhật ký máy thu: bước tráo bảng 174–186 giây, cả lượt 755–814 giây, gửi khoảng 2,27 triệu dòng. Bước tráo vượt ngưỡng cảnh báo
+75 giây ở cả tám lượt. Đây là số để so ở lượt tăng dần đầu tiên; `ap.md` chép lại nó cạnh ô «sau khi bật». Ngưỡng cảnh báo 75 giây và ngưỡng lùi không đổi ở hàng này: đổi thì cần lời riêng của Mạnh.
+
 ## Dễ sai mà ít ai thử
 
 Mỗi dòng là một ca thử phải viết ở việc ghi bên phải.
@@ -182,7 +187,7 @@ dongChan({ten, xoa, tren})   // "  CHẶN XOÁ <bảng>: <n> khoá trên <m>; m�
 
 ## Thứ tự và nơi chạy
 
-1 → 2 → 3 → 4 → 5 → 6 → 7 → 9 → 10 → 11; việc 8 xen lúc chờ khe. Việc 2, 3, 4, 5, 6 cùng sửa hai tệp nên không chia cho nhiều thợ.
+1 → 2 → 3 → 4 → 5 → 6 → 7 → 10 → 9 → 11; việc 8 xen lúc chờ khe. Việc 9 làm sau khi HT87 trần chung tiền model vào `main` và nhánh này đã lấy `main`, vì HT87 đang sửa `scripts/lib/canh-bao/**` và gộp trước (giám sát phán 24/12). Việc 2, 3, 4, 5, 6 cùng sửa hai tệp nên không chia cho nhiều thợ.
 Mỗi việc 3–7 và 10 cần một khe M5 ngắn cho ca DB của riêng nó; ca thuần chạy tại chỗ. Xong việc 11 thì lấy `main`, một phiên mới đọc soát trọn nhánh, rồi mới chấm.
 
 ## Phủ tiêu chí

@@ -17,6 +17,8 @@ Số đếm từ sổ băm và nhật ký của máy thu, 22–23/12, chỉ đ�
 | Thêm cột vào bảng tin rao | 242.741 tin và dòng con | chép trọn | AC-1, AC-2 |
 | Lượt đẩy đầu của NG5 | khoảng 600.000 (đo 20/12, trước lời 3) | chép trọn | AC-1, AC-3 |
 
+Số trước khi bật: tám lượt chép trọn, xong từ 06:12 tới 09:52 giờ VN ngày 24/12, bước tráo bảng 174–186 giây (ngưỡng cảnh báo 75), cả lượt 755–814 giây. Đọc từ dòng `sync xong` của nhật ký máy thu.
+
 ## 2. Vì sao dòng đổi, hay không thấy đổi
 
 | Ca | Số | Phải xảy ra | AC |
