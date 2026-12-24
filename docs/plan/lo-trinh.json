@@ -10436,6 +10436,34 @@
       "ghi_chu": "Hạng T2: không migration, không DDL cloud. Sổ dự án tự lên cloud qua cloud-sync; /v1/properties chỉ đổi khi triển khai data-api (lời riêng của Mạnh). Phần A (route) dựng trên main; phần B (sổ dự án, đối chiếu, đếm trên bản chép, tài liệu 0.3.1) sau khi PB41 gộp. Sửa loại ba nút building vẫn là DA8. GS cho PB42 tự thêm hàng 22/12."
     },
     {
+      "ma": "PB43",
+      "slug": "so-nha-khong-ra-ngoai",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB43"
+      ],
+      "hang": "T2",
+      "vai": "Người xem tin và lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "API1"
+      ],
+      "cau_giao": "Người xem tin và lập trình viên của khách API thấy tên đường của tin mà không thấy số nhà, số ngõ; tên đường có số như «3 Tháng 2» vẫn nguyên",
+      "bat_khi": "Đo trên bản chép DB máy thu bằng mã thật: tin còn lộ số nhà hay số ngõ ở API từ 10.664 xuống tối đa 30, ở trang tin từ 2.931 xuống tối đa 30 (đo 23/12); không tên đường mang số nào bị cắt",
+      "vi_sao": "Hàng 12, mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md (PR 846): ô đường của S06 lẫn số nhà, API trả nguyên ô, trang tin chỉ cắt số đầu chuỗi. FRAMING §3.3 cấm hiện số nhà người đăng đã giấu. Mức bỏ đã chốt ở Cổng Phạm vi 23/12: cả API lẫn trang tin, bỏ cả số ngõ, giữ chữ ngõ, hẻm.",
+      "vung": [
+        "data-api/src/lib/ten-duong.ts",
+        "data-api/src/routes/listings.ts",
+        "data-api/src/contract/listing.ts",
+        "data-api/test",
+        "app/src/lib/ten-duong.ts",
+        "app/src/lib/offers-public.ts",
+        "app/tests"
+      ],
+      "ghi_chu": "Chưa gắn mốc (GS 23/12). Không migration, không ghi DB, không chạm cloud. API trên vnre.io chỉ đổi khi triển khai bản mới, cần lời riêng của Mạnh."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
