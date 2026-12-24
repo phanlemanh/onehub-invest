@@ -91,3 +91,5 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `LC
   danh sách bước hai bên lệch nên khó lọt vào `main`.
 - Ghi nhầm vào DB chung của máy thu, 24/12: hai lần trong khoảng 03:31:25Z tới 03:31:43Z, script chụp màn tạm thiếu biến trỏ DB nên `scripts/dev-ops-account.mjs` chạy vào DB `oneinvest` lúc phiên không giữ khoá s4. Đổi mật khẩu
   và xoá phiên đăng nhập của tài khoản thử `ops-test@local.test`, không dữ liệu nào khác. Script tạm nay dừng khi địa chỉ không phải cụm dùng một lần.
+- Lượt chấm 2 thấy AC-5 hỏng khi app chạy `next dev` (cách máy thu mở Ops): tên thô của sổ xuống trình duyệt qua kênh gỡ lỗi. Đã sửa ở nguồn: DB chỉ trả băm, câu lỗi ở lại nhật ký máy chủ; E14 đo trên trang thật.
+  Các vùng khác của trang, có từ trước vòng, cũng đọc DB trong lượt dựng nên có cùng kênh ấy ở `next dev`; vòng này chỉ sửa và đo dữ liệu của sổ lượt chạy.

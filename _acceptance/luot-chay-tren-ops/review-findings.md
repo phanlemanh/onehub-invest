@@ -1,61 +1,61 @@
-# Review findings: luot-chay-tren-ops (round 1)
+# Review findings: luot-chay-tren-ops (round 2)
 
 ## Trong hợp đồng
 
-- **Bước chưa khai thật sự mất số thứ tự: màn hiện «bước (chưa có nhãn)», không phải «bước n/N (chưa có nhãn)» như AC-5 và thiết kế §4** — `app/src/lib/luot-chay.ts:78` · medium · AC: AC-5
-  `chuBuoc` bỏ cả phần « n/N» khi `so === null`. Bên ghi sổ (pipeline/so-luot-chay/gom.mjs:21, `steps.indexOf(r.step) + 1 || null`) ghi `step_no` NULL cho đúng những bước chưa khai. Ca LCO-AC-6 giữ danh mục app bằng danh mục bên ghi, nên với bảy tác vụ đã đo, bước chưa có nhãn trên thực tế cũng là bước chưa khai, tức `step_no` NULL. Kịch bản: tệp bọc thêm một bước mà job.mjs chưa kịp khai, bước ấy hỏng. Màn chỉ ghi «hỏng ở bước (chưa có nhãn)», người vận hành không biết là bước thứ mấy. AC-5 và chú thích ở luot-chay.ts:74 đều hứa «bước 3/6 (chưa có nhãn)». Ca LCO-AC-5 vẫn xanh vì bước «buoc-chua-nhan» được khai trong `steps` của bên ghi nên có `step_no`; ca chưa cấy bước vắng mặt trong `steps`. Cần suy số thứ tự từ vị trí trong lượt, hoặc nêu ít nhất tổng số bước, và thêm ca cho `step_no` NULL.
+- **Khi app chạy bằng `next dev`, tên thô của sổ (lịch, tác vụ, bước) vẫn xuống trình duyệt qua kênh gỡ lỗi RSC, trái AC-5** — `app/src/components/ops/collections/luot-chay-vung.tsx:10` · medium · AC: AC-5
+  `Doc` là server component và await thẳng `docSoLuotChayAnToan(pool, …)`. Bên trong, `docDong` (app/src/lib/luot-chay-doc.ts:47 và 49) await `client.query` trả về dòng thô có `schedule`, `job`, `failed_step`, `last_step`. Ở chế độ dev, React Flight tuần tự hoá cả GIÁ TRỊ của promise I/O được await trong lượt dựng vào dữ liệu gỡ lỗi. Next 16.4.6 bật sẵn `reactDebugChannel` và đẩy dữ liệu ấy xuống trình duyệt qua WebSocket `/_next/hmr?id=<__next_r>`.  Đã tái hiện bằng một app Next 16.4.6 tối giản, dùng nguyên tệp `luot-chay-doc.ts` của nhánh và một client pg giả nằm trong node_modules, trả một dòng mang tên «TENTHO-…». HTML có 0 lần, nhưng luồng `/_next/hmr` có đủ `TENTHO-lich`, `TENTHO-job`, `TENTHO-buoc` (6 lần). Chưa chạy lại với DB thật.  Vì sao đáng kể: cấu hình chạy app của kho (.claude/launch.json, cổng 3456) dùng `npm run dev`, và E11 cũng chạy `next dev`. Tên thật của nguồn trong sổ (đúng thứ danh mục phải ghi băm) vì vậy tới trình duyệt của mọi người mở trang, kể cả vai viewer. AC-5 hứa «không chỗ nào trong HTML hay dữ liệu kèm theo chứa tên thô lấy từ sổ».  Ca LCO-AC-5 không thấy lỗi này: nó chỉ quét HTML do react-dom dựng và `JSON.stringify(so)`, không quét luồng Flight. Bản build production không có kênh này. Hướng sửa: đọc và đổi nhãn ngoài phạm vi theo dõi của lượt dựng, hoặc đổi tên thô thành nhãn hay mã ngay trong câu SQL, hoặc tắt `experimental.reactDebugChannel` rồi quét lại cả HTML lẫn luồng Flight ở chế độ dev.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Tab chấm đỏ «Có lượt hỏng» và cột «Lượt hỏng» gom cả tác vụ chỉ có lượt «Dừng giữa chừng», lệch từ vựng vừa thêm vào CONTEXT.md**
-  Người dùng thấy gì: Mục «Có lượt hỏng» liệt kê cả tác vụ chỉ bị dừng giữa chừng mà không hỏng lần nào, nên số trên mục lớn hơn số tác vụ thật sự hỏng.
-  Căn cứ: Người vận hành có thể hiểu nhầm mức độ hỏng nhưng mở hàng ra vẫn thấy đúng loại của từng lượt, không mất hay lộ dữ liệu, và đổi chữ sau này rất rẻ.
-  file: `app/src/components/ops/collections/luot-chay.tsx`
+- **Hai tệp lib mới chứa nhãn Ops nằm ngoài phạm vi quét nhãn ON12 (SCAN_FILES)**
+  Người dùng thấy gì: Hiện người dùng chưa gặp gì. Về sau nếu ai thêm tên bước hay tác vụ bằng chữ không đúng quy ước hoặc tiếng Anh, bộ kiểm tự động sẽ không báo và chữ ấy hiện trên trang Thu thập.
+  Căn cứ: Hậu quả nhẹ, chỉ là chữ hiển thị, không mất hay lộ dữ liệu, chưa có chữ nào sai và bổ sung sau rất rẻ.
+  file: `app/tests/ops-nhan/visible-strings.ts`
   severity: low
   Đề xuất: known-limits
 
-- **E11 thiếu `app/src/lib/luot-chay*.ts` trong `paths`, nên đổi nhãn hay câu đọc không làm bằng chứng màn hình cũ đi**
-  Người dùng thấy gì: Nếu về sau chữ hay cách đọc trên màn bị đổi, ảnh chụp nghiệm thu cũ vẫn được coi là còn đúng, nên có thể không ai chụp lại để kiểm.
-  Căn cứ: Người dùng hiện tại không bị ảnh hưởng, các phép đo khác cùng phần này vẫn được chạy lại khi mã đổi, và bổ sung khai báo sau này rất rẻ.
-  file: `_acceptance/luot-chay-tren-ops/evals.yaml`
-  severity: low
-  Đề xuất: known-limits
-
-- **Chú thích «chỉ ghi giờ từ …» lấy mốc sớm nhất của mọi tác vụ, sai với tác vụ bắt đầu ghi giờ muộn hơn**
-  Người dùng thấy gì: Câu chú thích nói nhật ký ghi giờ từ một ngày chung, nhưng tác vụ bắt đầu ghi muộn hơn vẫn có ô trống sau ngày đó, và có lúc chú thích biến mất dù còn ô chưa ghi giờ.
-  Căn cứ: Từng ô ngày vẫn hiện đúng trạng thái, chỉ câu giải thích gây khó hiểu, không mất hay lộ dữ liệu, và sửa sau rẻ.
-  file: `app/src/components/ops/collections/luot-chay.tsx`
-  severity: low
-  Đề xuất: known-limits
-
-- **Ngăn ghi «11 bước mỗi lượt» cho Đồng bộ máy chủ, trong khi lượt chỉ 1 hoặc 4 bước vẫn được tính «Xong»**
-  Người dùng thấy gì: Phần chi tiết của Đồng bộ máy chủ ghi mỗi lượt có 11 bước, nên người vận hành có thể tưởng lượt «Xong» đã chạy đủ, trong khi có lượt đã bỏ qua các bước đo.
-  Căn cứ: Có thể làm người đọc tin nhầm rằng việc đo vừa chạy, nhưng chỉ ở một tác vụ, không làm sai hay mất dữ liệu, và đổi câu chữ rất rẻ.
-  file: `app/src/components/ops/collections/luot-chay-ngan.tsx`
-  severity: low
-  Đề xuất: known-limits
-
-- **Client lấy bằng db.connect() không có listener 'error': DB đứt giữa câu đọc sinh uncaughtException ngoài try/catch**
-  Người dùng thấy gì: Khi kho dữ liệu đứt giữa lúc đọc, màn vẫn báo lỗi và cho thử lại, chỉ có thêm một dòng lỗi lạ trong nhật ký máy chủ; công cụ chạy ngoài màn hình thì có thể bị tắt ngang.
-  Căn cứ: Người dùng màn hình không thấy khác biệt và tự thử lại được, không mất hay lộ dữ liệu, và cùng kiểu này đã có sẵn ở vài chỗ khác.
+- **Câu lỗi gốc của DB xuống bảng điều khiển trình duyệt ở chế độ dev, trái lời «câu lỗi của DB ở lại nhật ký máy chủ»**
+  Người dùng thấy gì: Khi đọc sổ bị lỗi và app đang chạy ở chế độ phát triển, người mở trang có thể thấy câu lỗi kỹ thuật của cơ sở dữ liệu trong bảng gỡ lỗi của trình duyệt; trên màn vẫn chỉ hiện hộp lỗi bình thường.
+  Căn cứ: Chỉ xảy ra khi có lỗi và ở chế độ phát triển, người thường không thấy, câu lỗi trong bằng chứng chỉ nêu tên cột chứ không phải dữ liệu người dùng.
   file: `app/src/lib/luot-chay-doc.ts`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 3 (assert mất QUAN HỆ giữa các giá trị): E10 so đa tập «nguồn:lượt:hỏng» đã sắp xếp, bỏ tên tác vụ, trong khi hứa «số lượt TỪNG TÁC VỤ» bằng câu đếm độc lập**
-  Người dùng thấy gì: Phép kiểm trên bản chép dữ liệu thật không phát hiện được trường hợp số lượt của hai tác vụ cùng nguồn bị đổi chỗ cho nhau.
-  Căn cứ: Chưa thấy số nào hiển thị sai, đây là khoảng hở của phép kiểm chứ không phải của màn, không lộ dữ liệu; người ký cần biết bằng chứng cho lời hứa theo từng tác vụ còn yếu.
-  file: `_acceptance/luot-chay-tren-ops/probes/ban-chep.ts`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo khâu trung gian thay vì ĐẦU RA): E1 tuyên «Trang dựng ra: số lượt, giờ, thời lượng, kết quả từng lượt» bằng SQL độc lập, nhưng ca chỉ so đối tượng của bộ đọc; trên màn chỉ đếm số hàng**
-  Người dùng thấy gì: Nếu giờ, thời lượng hay kết quả của từng lượt bị hiển thị sai trên màn, bộ kiểm tự động hiện tại có thể vẫn báo đạt.
-  Căn cứ: Chưa thấy lỗi hiển thị nào, đây là khoảng hở của phép kiểm và thêm sau được; người ký nên biết riêng cột thời lượng chưa được kiểm tự động trên màn.
+- **Hình dạng 3 (assert «chuỗi có mặt» thay cho QUAN HỆ): ca LCO-AC-7 nói «cảnh báo kèm giờ nạp cuối» nhưng giờ ấy luôn có sẵn ở chú thích cuối bảng**
+  Người dùng thấy gì: Hiện người dùng không gặp gì. Nếu về sau cảnh báo sổ ngừng cập nhật bị mất giờ nạp cuối, bộ kiểm tự động sẽ không báo; giờ ấy vẫn còn ở chú thích cuối bảng.
+  Căn cứ: Hậu quả nhẹ vì người dùng vẫn thấy giờ ở chỗ khác trên cùng vùng, không mất hay lộ dữ liệu, siết phép kiểm sau rất rẻ.
   file: `app/tests/luot-chay.test.tsx`
   severity: medium
   Đề xuất: known-limits
 
-Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
+- **Hình dạng 5 (tuyên cả LỚP, chỉ đo một điểm): «các vùng khác của trang vẫn hiện» chỉ được kiểm bằng một chuỗi, mà chuỗi ấy đến từ thẻ số đầu trang**
+  Người dùng thấy gì: Hiện chưa thấy vùng nào của trang bị mất. Nếu về sau một lỗi làm các vùng khác biến mất khi vùng lượt chạy trống hoặc lỗi, bộ kiểm tự động sẽ không phát hiện.
+  Căn cứ: Chưa có lỗi nhìn thấy được, rủi ro chỉ là bắt chậm một lỗi hiển thị về sau, không mất hay lộ dữ liệu, bổ sung phép kiểm rẻ.
+  file: `app/tests/luot-chay.test.tsx`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (assert «chuỗi có mặt»): kiểm nút «Thử lại» bằng chuỗi vốn đã nằm trong câu mô tả của hộp lỗi**
+  Người dùng thấy gì: Hiện người dùng không gặp gì. Nếu về sau nút «Thử lại» trong hộp lỗi bị bỏ mất, bộ kiểm tự động sẽ không báo và người dùng phải tự tải lại trang.
+  Căn cứ: Người dùng tự gỡ được bằng cách tải lại trang, không mất dữ liệu, lời hứa này hiện còn được giữ bằng lượt bấm tay, siết phép kiểm rất rẻ.
+  file: `app/tests/luot-chay.test.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên quét LỚP, thiếu ma trận toàn phần): ca LCO-AC-6 chỉ có sáu bản sửa, hai nhánh báo lệch chưa bao giờ được làm đỏ**
+  Người dùng thấy gì: Người dùng chưa gặp gì. Nếu phần so danh mục hỏng ở vài kiểu lệch chưa được thử, một lịch hay bước đổi tên về sau có thể hiện là chưa có nhãn mà không ai được báo trước.
+  Căn cứ: Hậu quả nhẹ và thấy được ngay trên màn, không mất hay lộ dữ liệu, thêm vài ca thử sau rất rẻ.
+  file: `app/tests/luot-chay-thuan.test.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (tuyên quét LỚP, thiếu phần tử): bộ quét chữ hiển thị của cổng Ops chỉ thêm ba tệp component, bỏ hai tệp lib chứa nhãn của vùng mới**
+  Người dùng thấy gì: Hiện chưa có chữ sai nào. Về sau tên tác vụ hay câu trạng thái dùng từ không đúng quy ước có thể lên trang Thu thập mà bộ kiểm tự động không báo.
+  Căn cứ: Chỉ ảnh hưởng cách dùng chữ, không mất hay lộ dữ liệu, chưa có vi phạm nào và bổ sung sau rất rẻ.
+  file: `app/tests/ops-nhan/visible-strings.ts`
+  severity: low
+  Đề xuất: known-limits
+
+⚠ Cụm ngoài vùng phủ: 2/8 lỗi rơi vào file không bộ đo nào phủ (app/tests/ops-nhan/visible-strings.ts) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.

@@ -12,6 +12,7 @@ import { CHUA_IN, MUC } from "../../pipeline/so-luot-chay/job-theo-lich.mjs"
 import { KET_QUA, LuotChay } from "../src/components/ops/collections/luot-chay"
 import * as lib from "../src/lib/luot-chay"
 import { CHUA_DO, TAC_VU } from "../src/lib/luot-chay-danh-muc"
+import { SCAN_FILES, visibleStrings } from "./ops-nhan/visible-strings"
 
 Object.assign(globalThis, { React })
 const APP = path.join(import.meta.dirname, "..")
@@ -131,4 +132,26 @@ test("LCO-AC-6 danh mục app khớp danh mục bên ghi sổ; thêm, bớt, đ�
   assert.deepEqual(lech(sua("nap-s05", (s) => [...s, "moi"]), chuaIn), ["nap-s05: 5 bước, app khai 4"])
   assert.deepEqual(lech(sua("nap-s05", (s) => s.slice(0, 3)), chuaIn), ["nap-s05: 3 bước, app khai 4"])
   assert.deepEqual(lech(sua("nap-s05", ([a, b, c, d]) => [a, b, d, c]), chuaIn), ["nap-s05: bước 3 lệch", "nap-s05: bước 4 lệch"])
+  // Mỗi kiểu lệch, trên TỪNG mục của danh mục: nhánh báo nào hỏng cũng lộ.
+  for (const [i, m] of muc.entries()) {
+    const thay = (moi: Partial<Muc>) => lech(muc.map((x, j) => (j === i ? { ...x, ...moi } : x)), chuaIn)
+    assert.deepEqual(lech(muc.filter((_, j) => j !== i), chuaIn), [`${m.schedule}: app có, bên ghi không`])
+    assert.deepEqual(thay({ source: m.source === "S01" ? null : "S01" }), [`${m.schedule}: mã nguồn lệch`])
+    assert.deepEqual(thay({ schedule: "ten-moi" }), ["ten-moi: bên ghi có, app thiếu", `${m.schedule}: app có, bên ghi không`])
+    assert.deepEqual(thay({ job: "ten-moi" }), [`${m.schedule}: bên ghi có, app thiếu`, `${m.schedule}: app có, bên ghi không`])
+    for (const k of m.steps.keys()) assert.deepEqual(thay({ steps: m.steps.map((b, n) => (n === k ? "ten-moi" : b)) }), [`${m.schedule}: bước ${k + 1} lệch`])
+  }
+  for (const c of chuaIn.filter((x) => !NGOAI_LE.has(x.schedule))) assert.deepEqual(lech(muc, chuaIn.filter((x) => x !== c)), [`${c.schedule}: app khai chưa đo, bên ghi không`])
+})
+
+test("LCO-AC-6 bộ quét chữ của cổng Ops đọc đủ nhãn trong hai tệp lib của vùng, không đọc khoá của sổ", () => {
+  const DM = "src/lib/luot-chay-danh-muc.ts"
+  const LIB = "src/lib/luot-chay.ts"
+  for (const t of [DM, LIB]) assert.ok((SCAN_FILES as readonly string[]).includes(t), `${t} phải nằm trong phạm vi quét`)
+  const doc = (t: string) => new Set(visibleStrings(t, readFileSync(path.join(APP, t), "utf8")).map((s) => s.text))
+  const nhan = doc(DM)
+  const phai = new Set([...TAC_VU.flatMap((t) => [t.ten, ...t.buoc.map(([, n]) => n)]), ...CHUA_DO.map((k) => k.ten)])
+  assert.deepEqual([...nhan].sort(), [...phai].sort(), "đọc đúng mọi nhãn, không thừa khoá, không thiếu nhãn")
+  const lib2 = [...doc(LIB)].join(" | ")
+  for (const c of ["có thể đã xong", "chưa có nhãn", "không rõ bước"]) assert.ok(lib2.includes(c), `phải đọc thấy «${c}»`)
 })

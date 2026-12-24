@@ -41,14 +41,14 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-5
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*, app/src/components/ops/collections/status-grid.tsx, app/src/components/insight/insight-grid.tsx, db/migrations/182_so_luot_chay_theo_lich.sql, pipeline/so-luot-chay/*.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, _acceptance/luot-chay-tren-ops/probes/app.sh]
-    expected: "Một tên nguồn giả cấy vào cả ba cột của sổ: tên lịch, tên tác vụ, tên bước. Hai nhánh: tên lạ, và tên có nhãn qua băm (danh mục thử có băm của tên giả). Quét mọi giá trị khác nhau của ba cột trong HTML và dữ liệu truyền xuống trình duyệt: 0 lần có mặt, in số tên đã quét. Hiện «bước 3/6 (chưa có nhãn)» cả khi bước có khai mà thiếu nhãn lẫn khi bước tệp bọc đã in mà bên ghi chưa khai (sổ để trống số thứ tự); bước ngoài khai đứng sau bước cuối hiện «bước 7/7»; hàng «Tác vụ chưa có nhãn», và nhãn của tên giả có băm. Đối chứng: truyền kèm tên gốc của bước đã có nhãn thì phép quét dữ liệu đỏ; in tên lịch ra màn thì phép quét HTML đỏ. Báo lỗi chỉ in số đếm, không in tên."
+    expected: "Một tên nguồn giả cấy vào cả ba cột của sổ: tên lịch, tên tác vụ, tên bước. Hai nhánh: tên lạ, và tên có nhãn qua băm (danh mục thử có băm của tên giả). Quét mọi giá trị khác nhau của ba cột trong HTML, dữ liệu truyền xuống trình duyệt và mọi dòng DB trả về cho app: 0 lần có mặt, in số tên đã quét. Hiện «bước 3/6 (chưa có nhãn)» cả khi bước có khai mà thiếu nhãn lẫn khi bước tệp bọc đã in mà bên ghi chưa khai (sổ để trống số thứ tự); bước ngoài khai đứng sau bước cuối hiện «bước 7/7»; hàng «Tác vụ chưa có nhãn», và nhãn của tên giả có băm. Đối chứng: truyền kèm tên gốc của bước đã có nhãn thì phép quét dữ liệu đỏ; in tên lịch ra màn thì phép quét HTML đỏ. Báo lỗi chỉ in số đếm, không in tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
     executor: script
     cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-6
-    paths: [app/src/lib/luot-chay-danh-muc.ts, pipeline/so-luot-chay/job.mjs, pipeline/so-luot-chay/job-theo-lich.mjs, app/tests/luot-chay*, _acceptance/luot-chay-tren-ops/probes/thuan.sh]
-    expected: "Danh mục app khớp danh mục pipeline về lịch, tác vụ, mã nguồn và dãy bước, trừ đúng một ngoại lệ có tên (s16-thuoc-tinh, lịch đã gỡ khỏi máy). Sáu bản sửa trong bộ nhớ (thêm lịch đã đo, thêm lịch chưa đo, bớt lịch, thêm bước, bớt bước, đổi chỗ hai bước) đều làm phép so đỏ và nêu mục lệch."
+    paths: [app/src/lib/luot-chay-danh-muc.ts, pipeline/so-luot-chay/job.mjs, pipeline/so-luot-chay/job-theo-lich.mjs, app/tests/luot-chay*, _acceptance/luot-chay-tren-ops/probes/thuan.sh, app/src/lib/luot-chay.ts, app/tests/ops-nhan/visible-strings.ts]
+    expected: "Danh mục app khớp danh mục pipeline về lịch, tác vụ, mã nguồn và dãy bước, trừ đúng một ngoại lệ có tên (s16-thuoc-tinh, lịch đã gỡ khỏi máy). Sáu bản sửa trong bộ nhớ (thêm lịch đã đo, thêm lịch chưa đo, bớt lịch, thêm bước, bớt bước, đổi chỗ hai bước) đều làm phép so đỏ và nêu mục lệch; thêm năm kiểu lệch cấy trên TỪNG mục: bớt tác vụ, đổi mã nguồn, đổi tên lịch, đổi tên tác vụ, đổi tên từng bước; và bớt từng lịch chưa đo. Bộ quét chữ của cổng Ops đọc đúng mọi nhãn trong danh mục, không đọc khoá của sổ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -57,7 +57,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-7
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/src/components/ops/collections/collections-*.tsx, app/tests/luot-chay*, app/src/lib/format.ts, app/src/components/ops/collections/status-grid.tsx, app/src/components/insight/insight-grid.tsx, db/migrations/182_so_luot_chay_theo_lich.sql, pipeline/so-luot-chay/*.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, _acceptance/luot-chay-tren-ops/probes/app.sh]
-    expected: "Bảng trống ra trạng thái trống có nút; bỏ view job_runs ra hộp lỗi có «Thử lại» và câu lỗi của DB không xuống trình duyệt; khoá bảng sổ trong lúc đọc: phần đầu trang gửi về có khung chờ và các vùng khác, sau hạn 5 giây vùng ra hộp lỗi; lần nạp cuối 46 phút trước ra cảnh báo kèm giờ, 44 phút trước thì không. Cả bốn ca vẫn có vùng «Sức khoẻ nguồn». Dựng lại view rồi đọc lại: vùng ra số. Cắt kết nối của DB giữa câu đọc: vùng ra lỗi, có sự kiện lỗi của kết nối và không sự kiện nào thiếu người nghe; DB tắt hẳn thì nhật ký máy chủ nêu mã lỗi; đọc xong không sót bộ nghe."
+    expected: "Bảng trống ra trạng thái trống có nút; bỏ view job_runs ra hộp lỗi có NÚT «Thử lại» (bỏ nút mà còn câu mô tả thì đỏ) và câu lỗi của DB không xuống trình duyệt; khoá bảng sổ trong lúc đọc: phần đầu trang gửi về có khung chờ và các vùng khác, sau hạn 5 giây vùng ra hộp lỗi; lần nạp cuối 46 phút trước ra cảnh báo tự mang giờ ấy (giờ ở chú thích cuối bảng không tính), 44 phút trước thì không. Cả bốn ca vẫn có đủ bảy vùng khác của trang theo danh sách neo viết trước; bỏ từng vùng thì phép kiểm nêu đúng vùng. Lỗi của lượt đọc không mang câu lỗi hay mã của cơ sở dữ liệu; câu thật vào nhật ký máy chủ. Dựng lại view rồi đọc lại: vùng ra số. Cắt kết nối của DB giữa câu đọc: vùng ra lỗi, có sự kiện lỗi của kết nối và không sự kiện nào thiếu người nghe; DB tắt hẳn thì nhật ký máy chủ nêu mã lỗi; đọc xong không sót bộ nghe."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -116,4 +116,13 @@ evals:
     cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-4
     paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay*, app/src/lib/format.ts, app/src/components/ops/collections/status-grid.tsx, app/src/components/insight/insight-grid.tsx, db/migrations/182_so_luot_chay_theo_lich.sql, pipeline/so-luot-chay/*.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, _acceptance/luot-chay-tren-ops/probes/app.sh]
     expected: "Nhật ký mẫu nạp qua bên ghi thật: lượt không có giờ không vào số lượt của ngày nào; hai lịch cùng tên tác vụ có lượt đầu cách nhau hai ngày thì mỗi hàng có mốc «chưa ghi giờ» của riêng nó; một lịch khai chưa đo có một lượt thì TRÊN MÀN hàng ấy có số lượt 1, không mang nhãn «Chưa đo», và mã nguồn rời khỏi chú thích; tác vụ trong danh mục mà sổ chưa có dòng nào ghi giờ thì đứng ở tab «Chưa đo». Chiều đỏ: gom mốc theo tên tác vụ, bỏ tên lịch, thì ca hai lịch đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/luong-dev.sh
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/src/components/ops/collections/collections-*.tsx, app/next.config.ts, app/package.json, db/migrations/182_so_luot_chay_theo_lich.sql, scripts/ui-capture-login.mjs, _acceptance/luot-chay-tren-ops/probes/luong-dev*, _acceptance/luot-chay-tren-ops/probes/man*]
+    expected: "Mở trang Thu thập thật trên bản `next dev`, cụm dùng một lần, gom mọi thứ máy chủ gửi về trình duyệt: HTML, thân lời đáp, khung WebSocket của kênh gỡ lỗi, console. 0 tên lịch, tác vụ, bước của sổ có mặt ở cả bốn nơi (câu lệnh `pipeline/<tệp>.mjs` có sẵn ở vùng khác không tính). Sổ hỏng: câu lỗi của cơ sở dữ liệu cũng không có mặt ở cả bốn nơi. Khung WebSocket không mang dữ liệu gỡ lỗi của vùng lượt chạy thì thoát 3, không báo sạch. Lượt đầu, trước khi sửa: 9 tên thô ở khung WebSocket, câu lỗi có ở khung và console."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

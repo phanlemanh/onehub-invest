@@ -1,6 +1,7 @@
 /**
  * BT6b xem lượt chạy trên Ops: đọc sổ lượt chạy (view job_runs, migration 182) thành dữ liệu cho vùng «Lượt chạy 7 ngày». Chỉ gọi ở máy thu:
- * sổ không có trên máy chủ. Tên lịch, tác vụ, bước trong sổ có thể mang tên nguồn thật, nên đổi hết sang nhãn ở đây; `id`, `khoa` là số thứ tự.
+ * sổ không có trên máy chủ. Tên lịch, tác vụ, bước trong sổ có thể mang tên nguồn thật, nên câu SQL chỉ trả băm của tên, và
+ * ở đây băm đổi sang nhãn; `id`, `khoa` là số thứ tự. Tên thô không rời DB: `next dev` đẩy cả giá trị trung gian của lượt dựng xuống trình duyệt.
  */
 import { createHash } from "node:crypto"
 import type { Pool, PoolClient } from "pg"
@@ -22,8 +23,9 @@ type DongLuot = {
   steps_seen: number; steps_expected: number; failed_step: string | null; failed_exit_code: number | null; last_step: string; step_no: number; ends_run: boolean
 }
 
-const MOC_SQL = `SELECT schedule, job, max(source_code) AS source_code, min(started_at) AS tu, max(loaded_at) AS nap
-  FROM job_step_runs GROUP BY schedule, job ORDER BY schedule, job`
+const bamSql = (cot: string) => `'sha256:' || encode(sha256(convert_to(${cot}, 'UTF8')), 'hex')`
+const MOC_SQL = `SELECT ${bamSql("s.schedule")} AS schedule, ${bamSql("s.job")} AS job, max(s.source_code) AS source_code, min(s.started_at) AS tu, max(s.loaded_at) AS nap
+  FROM job_step_runs s GROUP BY s.schedule, s.job ORDER BY s.schedule, s.job`
 // Bước tệp bọc đã in mà bên ghi chưa khai thì step_no trống: lấy vị trí của nó trong lượt. Dòng không giờ vẫn tính vào vị trí.
 // Gom số thứ tự bước một lần rồi nối: sổ không có chỉ mục theo lượt, tra riêng từng lượt mất 38 giây ở cỡ 90 ngày.
 const LUOT_SQL = `WITH luot AS MATERIALIZED (SELECT * FROM job_runs WHERE started_at >= $1),
@@ -32,22 +34,32 @@ const LUOT_SQL = `WITH luot AS MATERIALIZED (SELECT * FROM job_runs WHERE starte
       FROM (SELECT *, row_number() OVER (PARTITION BY schedule, job, run_key ORDER BY id) AS vi_tri
               FROM job_step_runs WHERE started_at >= $1 OR started_at IS NULL) d
      ORDER BY schedule, job, run_key, step, (exit_code <> 0) DESC, id)
-  SELECT l.schedule, l.job, l.started_at, l.ended_at, l.status, l.steps_seen, l.steps_expected, l.failed_step, l.failed_exit_code, l.last_step, b.step_no, b.ends_run
+  SELECT ${bamSql("l.schedule")} AS schedule, ${bamSql("l.job")} AS job, l.started_at, l.ended_at, l.status, l.steps_seen, l.steps_expected,
+         ${bamSql("l.failed_step")} AS failed_step, l.failed_exit_code, ${bamSql("l.last_step")} AS last_step, b.step_no, b.ends_run
     FROM luot l
     LEFT JOIN buoc b ON b.schedule = l.schedule AND b.job = l.job AND b.run_key = l.run_key AND b.step = COALESCE(l.failed_step, l.last_step)
    ORDER BY l.started_at DESC, l.run_key DESC`
 
-/** `khai` là chữ thường, hoặc `sha256:<64 hex>` khi chữ thật mang tên nguồn (như khopTen của pipeline/so-luot-chay/lich.mjs). */
-const khop = (chu: string, khai: string): boolean => (khai.startsWith("sha256:") ? `sha256:${createHash("sha256").update(chu).digest("hex")}` === khai : chu === khai)
+/** `bam`: băm từ DB. `khai` là chữ thường, hoặc chính băm ấy khi chữ thật mang tên nguồn (như khopTen của pipeline/so-luot-chay/lich.mjs). */
+const khop = (bam: string, khai: string): boolean => bam === (khai.startsWith("sha256:") ? khai : `sha256:${createHash("sha256").update(khai).digest("hex")}`)
+
+/** Nhật ký máy chủ, không qua console: `next dev` phát lại console của lượt dựng ở trình duyệt. DB tắt hẳn thì Node ném lỗi có câu rỗng, chỉ còn mã. */
+const ghiLoi = (e: unknown) => { process.stderr.write(`[luot-chay] không đọc được sổ lượt chạy: ${e instanceof Error ? [(e as { code?: string }).code, e.message].filter(Boolean).join(" ") || e.name : String(e)}\n`) }
+class LoiDb extends Error {}
+/** Ghi câu lỗi của DB vào nhật ký rồi thay bằng lỗi trống. Gọi `pg` bằng callback, vì `next dev` đẩy cả promise bị từ chối của lượt dựng xuống trình duyệt. */
+const giauLoi = (e: Error) => { ghiLoi(e); return new LoiDb("cơ sở dữ liệu báo lỗi, xem nhật ký máy chủ") }
+const muon = (db: Pick<Pool, "connect">) => new Promise<PoolClient>((duoc, hong) => db.connect((e, c) => (e || !c ? hong(giauLoi(e ?? new Error("không mượn được kết nối"))) : duoc(c))))
+const hoi = <T extends object>(client: PoolClient, cau: string, thamSo: unknown[] = []) =>
+  new Promise<T[]>((duoc, hong) => client.query<T>(cau, thamSo, (e, r) => (e ? hong(giauLoi(e)) : duoc(r.rows))))
 
 async function docDong(client: PoolClient, tu: Date): Promise<{ moc: DongMoc[]; luot: DongLuot[] }> {
   const batDau = Date.now()
-  await client.query("BEGIN READ ONLY")
-  await client.query(`SET LOCAL statement_timeout = ${HAN_MS}`)
-  const moc = (await client.query<DongMoc>(MOC_SQL)).rows
-  await client.query(`SET LOCAL statement_timeout = ${Math.max(1, HAN_MS - (Date.now() - batDau))}`)
-  const luot = (await client.query<DongLuot>(LUOT_SQL, [tu])).rows
-  await client.query("COMMIT")
+  await hoi(client, "BEGIN READ ONLY")
+  await hoi(client, `SET LOCAL statement_timeout = ${HAN_MS}`)
+  const moc = await hoi<DongMoc>(client, MOC_SQL)
+  await hoi(client, `SET LOCAL statement_timeout = ${Math.max(1, HAN_MS - (Date.now() - batDau))}`)
+  const luot = await hoi<DongLuot>(client, LUOT_SQL, [tu])
+  await hoi(client, "COMMIT")
   return { moc, luot }
 }
 
@@ -66,7 +78,7 @@ function doiLuot(r: DongLuot, khoa: string, buoc: readonly BuocKhai[]): LuotChay
 
 export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, danhMuc: DanhMuc = DANH_MUC): Promise<SoLuotChay> {
   const tu = vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))
-  const client = await db.connect()
+  const client = await muon(db)
   // Kết nối đã mượn thì pool thôi nghe «error»; không ai nghe mà DB đứt là Node ném lỗi ngoài mọi try/catch. Câu đang chạy tự báo hỏng.
   const nghe = () => {}
   client.on("error", nghe)
@@ -76,7 +88,7 @@ export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, da
     dong = await docDong(client, tu)
   } catch (e) {
     // Lùi giao dịch mà cũng hỏng thì bỏ hẳn kết nối, không trả nó về pool.
-    hong = await client.query("ROLLBACK").then(() => undefined, (l: Error) => l)
+    hong = await hoi(client, "ROLLBACK").then(() => undefined, (l: Error) => l)
     throw e
   } finally {
     // Trả trước rồi mới gỡ: pool nghe lại ngay trong release.
@@ -116,15 +128,12 @@ export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, da
   }
 }
 
-/** DB tắt hẳn thì Node ném AggregateError có câu rỗng, chỉ còn mã. */
-const moTaLoi = (e: unknown): string => (e instanceof Error ? [(e as { code?: string }).code, e.message].filter(Boolean).join(" ") || e.name : String(e))
-
 /** Cho trang: lỗi thì vùng hiện hộp lỗi. Câu lỗi của DB ở lại nhật ký máy chủ. */
 export async function docSoLuotChayAnToan(db: Pick<Pool, "connect">, nowMs: number, danhMuc?: DanhMuc): Promise<SoLuotChayKetQua> {
   try {
     return { ok: true, data: await docSoLuotChay(db, nowMs, danhMuc) }
   } catch (e) {
-    console.error("[luot-chay] không đọc được sổ lượt chạy:", moTaLoi(e))
+    if (!(e instanceof LoiDb)) ghiLoi(e)
     return { ok: false }
   }
 }

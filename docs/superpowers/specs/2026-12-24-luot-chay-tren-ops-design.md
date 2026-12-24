@@ -33,7 +33,7 @@ Sổ lượt chạy chỉ ở DB máy thu; vòng này không đưa nó lên máy
 ## 4. Danh mục tác vụ và nhãn
 
 `app/src/lib/luot-chay-danh-muc.ts` khai nhãn tiếng Việt cho 7 mục đã có sổ và 18 lịch chưa có. Tên trong sổ mà mang tên nguồn thật thì
-danh mục ghi băm `sha256:`; app băm tên đọc được rồi so, như `khopTen` của pipeline.
+danh mục ghi băm `sha256:`; câu SQL trả băm của tên và app so băm với băm. Tên thô và câu lỗi của DB không vào giá trị trung gian nào của lượt dựng, vì `next dev` đẩy chúng xuống trình duyệt qua kênh gỡ lỗi (E14).
 
 - Bước không có nhãn: «bước n/N (chưa có nhãn)». Bước tệp bọc đã in mà bên ghi chưa khai thì sổ không có số thứ tự: n là vị trí của bước trong lượt,
   N không nhỏ hơn n. Tác vụ lạ: «Tác vụ chưa có nhãn», kèm mã nguồn nếu sổ có, và số thứ tự khi có nhiều.

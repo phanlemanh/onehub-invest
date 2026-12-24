@@ -125,12 +125,15 @@ async function docSo(nowMs: number, m: Doc = doc, danhMuc?: DanhMuc): Promise<So
   return m.docSoLuotChay(pool, nowMs, danhMuc)
 }
 /** Bản phá của bộ đọc: thay đúng một đoạn rồi nạp như mô-đun thật. */
-async function docPha(tu: string, thanh: string): Promise<Doc> {
-  const goc = readFileSync(path.join(APP, "src/lib/luot-chay-doc.ts"), "utf8")
-  assert.equal(goc.split(tu).length, 2, `bản phá: không thấy đúng một chỗ «${tu}»`)
+async function docPha(...cap: [tu: string, thanh: string][]): Promise<Doc> {
+  let ma = readFileSync(path.join(APP, "src/lib/luot-chay-doc.ts"), "utf8")
+  for (const [tu, thanh] of cap) {
+    assert.equal(ma.split(tu).length, 2, `bản phá: không thấy đúng một chỗ «${tu}»`)
+    ma = ma.replace(tu, () => thanh)
+  }
   mkdirSync(CHEP, { recursive: true })
   const f = path.join(CHEP, `doc-${++stt}.ts`)
-  writeFileSync(f, goc.replace(tu, () => thanh).replace(/from "\.\//g, 'from "@/lib/'))
+  writeFileSync(f, ma.replace(/from "\.\//g, 'from "@/lib/'))
   return (await import(pathToFileURL(f).href)) as Doc
 }
 const cuaTen = (so: So, ten: string) => {
@@ -162,6 +165,11 @@ async function moNgan(ten: string) {
   assert.ok(nganMo(), "ngăn từng lượt phải mở")
   return [...nganMo()!.querySelectorAll("tbody tr")].map(chu)
 }
+
+/** Pool mượn kết nối thật rồi cho ca chạm vào kết nối trước khi trao cho câu đọc. */
+const muonQua = (cham: (c: pg.PoolClient) => void) => ({
+  connect: (xong: (e: Error | undefined, c?: pg.PoolClient, tra?: (l?: Error | boolean) => void) => void) => { pool.connect((e, c, tra) => { if (c) cham(c); xong(e, c, tra) }) },
+}) as unknown as Pick<pg.Pool, "connect">
 
 // ---- AC-1 ----
 
@@ -241,7 +249,7 @@ test("LCO-AC-1 số lượt, giờ, thời lượng, kết quả bằng câu đ�
   for (const [o, sai] of [["giờ", doi((l) => ({ luc: l.luc + PHUT }))], ["thời lượng", doi((l) => ({ giay: (l.giay ?? 0) + PHUT }))], ["kết quả", doi(() => ({ ketQua: "failed" }))]] as const)
     await assert.rejects(kiemMan(sai, rieng, ten), /trên màn lệch câu đếm riêng/, `chiều đỏ: sai ${o} trên màn phải đỏ`)
 
-  const utc = await docPha("vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))", "new Date(Math.floor((nowMs - (SO_NGAY - 1) * NGAY_MS) / NGAY_MS) * NGAY_MS)")
+  const utc = await docPha(["vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))", "new Date(Math.floor((nowMs - (SO_NGAY - 1) * NGAY_MS) / NGAY_MS) * NGAY_MS)"])
   await assert.rejects(kiem(utc), /LCO-AC-1 s03-nap-15phut: lượt trên màn lệch câu đếm riêng/, "chiều đỏ: mốc theo giờ UTC phải làm ca mép đỏ")
 })
 
@@ -313,7 +321,7 @@ test("LCO-AC-3 bốn kết quả đi qua sổ thật ra đúng bốn nhãn cho �
     }
   }
   await kiem(doc)
-  const doi = await docPha("ketQua: r.status,", 'ketQua: r.status === "open" ? "incomplete" : r.status === "incomplete" ? "open" : r.status,')
+  const doi = await docPha(["ketQua: r.status,", 'ketQua: r.status === "open" ? "incomplete" : r.status === "incomplete" ? "open" : r.status,'])
   await assert.rejects(kiem(doi), /LCO-AC-3 lượt 1 phải là «Đang chạy»/, "chiều đỏ: đổi chỗ hai nhãn phải đỏ")
 })
 
@@ -373,7 +381,7 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   await bam(tab("Chưa đo"), "tab «Chưa đo»")
   assert.ok(chu(hangCua("Thu và nạp")).includes("Chưa đo"), "tác vụ chưa có dòng nào trong sổ đứng ở tab «Chưa đo»")
   await go()
-  const gom = await docPha("min(started_at) AS tu", "min(min(started_at)) OVER (PARTITION BY job) AS tu")
+  const gom = await docPha(["min(s.started_at) AS tu", "min(min(s.started_at)) OVER (PARTITION BY s.job) AS tu"])
   await assert.rejects(kiem(gom), /LCO-AC-4 lịch đêm/, "chiều đỏ: gom mốc theo tên tác vụ, bỏ lịch, phải đỏ")
 })
 
@@ -428,6 +436,18 @@ test("LCO-AC-5 không tên thô nào của sổ xuống trình duyệt; bước,
       }
       assert.equal(coMat(html), 0, "LCO-AC-5 HTML có tên thô của sổ")
       assert.equal(coMat(JSON.stringify(so)), 0, "LCO-AC-5 dữ liệu truyền xuống có tên thô của sổ")
+      // `next dev` đẩy cả giá trị trung gian của lượt dựng xuống trình duyệt (kênh gỡ lỗi RSC), nên tên thô phải ở lại trong DB.
+      const dongTho: unknown[] = []
+      type Xong = (e: Error | null, r?: { rows?: unknown[] }) => void
+      const nghe = muonQua((c) => {
+        const q = c.query.bind(c) as (cau: string, thamSo: unknown[], xong: Xong) => void
+        c.query = ((cau: string, thamSo: unknown[], xong: Xong) => q(cau, thamSo, (e, r) => { dongTho.push(...(r?.rows ?? [])); xong(e, r) })) as never
+        const tra = c.release.bind(c)
+        c.release = (e) => { delete (c as unknown as Record<string, unknown>).query; tra(e) }
+      })
+      await d.docSoLuotChay(nghe, nowMs, danhMuc)
+      assert.ok(dongTho.length >= 10, "phép nghe phải bắt được dòng DB trả về")
+      assert.equal(coMat(JSON.stringify(dongTho)), 0, "LCO-AC-5 dòng DB trả về còn tên thô của sổ")
       return { so, chuHang }
     } finally {
       await go()
@@ -438,9 +458,12 @@ test("LCO-AC-5 không tên thô nào của sổ xuống trình duyệt; bước,
   assert.deepEqual(la0.map((t) => t.nguon).sort(), ["S06", null], "tác vụ lạ vẫn có hàng, kèm mã nguồn khi sổ có")
   assert.ok(chuHang.includes("Tác vụ chưa có nhãn"), "hàng của tác vụ lạ có trên màn")
   console.log(`LCO-AC-5 đã quét ${ten.length} tên của sổ, có mặt 0`)
-  const kem = await docPha("?.[1] ?? null }", "?.[1] ?? null, goc: xau } as never")
+  // Bản phá: câu SQL trả tên thô, app tự băm rồi so.
+  const THO: [string, string][] = [["`'sha256:' || encode(sha256(convert_to(${cot}, 'UTF8')), 'hex')`", "cot"], ["boolean => bam === (", "boolean => `sha256:${createHash(\"sha256\").update(bam).digest(\"hex\")}` === ("]]
+  await assert.rejects(kiem(await docPha(...THO)), /LCO-AC-5 dòng DB trả về còn tên thô/, "đối chứng: câu SQL trả tên thô thì phải đỏ")
+  const kem = await docPha(...THO, ["?.[1] ?? null }", "?.[1] ?? null, goc: xau } as never"])
   await assert.rejects(kiem(kem), /LCO-AC-5 dữ liệu truyền xuống có tên thô/, "đối chứng: truyền kèm tên gốc thì phép quét phải đỏ")
-  const tho = await docPha("nguon: m.source_code, ten: la.length", "nguon: m.schedule, ten: la.length")
+  const tho = await docPha(...THO, ["nguon: m.source_code, ten: la.length", "nguon: m.schedule, ten: la.length"])
   await assert.rejects(kiem(tho), /LCO-AC-5 HTML có tên thô/, "đối chứng: in tên lịch ra màn thì phép quét HTML phải đỏ")
 })
 
@@ -468,8 +491,24 @@ async function dungTrang(nowMs: number): Promise<{ dau: string; het: string; gia
     })
   })
 }
-/** Thành phần NguonVaLenh, đứng ngay trước vùng lượt chạy; tên trên màn là «Sức khoẻ nguồn». */
-const VUNG_KHAC = "Sức khoẻ nguồn"
+/** Neo các vùng khác của trang, viết trước từ collections-view.tsx (máy thu): ba vùng trước vùng lượt chạy, rồi bốn vùng sau. */
+const VUNG_KHAC = ["luong", "suc-khoe-nguon", "nguon", "nguon-kho", "lockdown", "nhom-s03", "may-moc"]
+/** Vùng khác không thấy trên màn. */
+const vungMat = (html: string) => VUNG_KHAC.filter((id) => !html.includes(`id="${id}"`))
+/** Trọn một phần tử div mang thuộc tính `data-…`, tính cả div lồng. */
+function theDiv(html: string, thuocTinh: string): string {
+  const dau = html.lastIndexOf("<div", html.indexOf(`${thuocTinh}=`))
+  let sau = 0
+  for (const m of html.slice(dau).matchAll(/<div\b|<\/div>/g)) {
+    sau += m[0] === "</div>" ? -1 : 1
+    if (sau === 0) return html.slice(dau, dau + m.index + 6)
+  }
+  return ""
+}
+/** Cảnh báo «sổ ngừng cập nhật» phải tự mang giờ nạp cuối; chú thích cuối bảng cũng in giờ ấy nên không được tính. */
+const canhBaoCoGio = (html: string, gio: string) => { const h = theDiv(html, "data-so-cu"); return h.includes("Sổ lượt chạy ngừng cập nhật") && new RegExp(`Lần nạp cuối [^<]*${gio}`).test(h) }
+/** Hộp lỗi phải có NÚT «Thử lại»; câu mô tả cũng mở đầu bằng hai chữ ấy. */
+const loiCoNut = (html: string) => [...theDiv(html, "data-luot-chay-loi").matchAll(/<button\b[\s\S]*?<\/button>/g)].some((m) => m[0].replace(/<[^>]+>/g, "").trim() === "Thử lại")
 
 test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng, các vùng khác của trang vẫn hiện; sổ lành lại thì ra số", async () => {
   const nowMs = Date.now()
@@ -477,7 +516,9 @@ test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng,
 
   const trong = await dungTrang(nowMs)
   assert.match(trong.het, /data-luot-chay-trong/, "sổ trống ra trạng thái trống")
-  assert.ok(trong.het.includes("Tải lại") && trong.het.includes(VUNG_KHAC))
+  assert.ok(trong.het.includes("Tải lại"))
+  assert.deepEqual(vungMat(trong.het), [], "sổ trống: các vùng khác vẫn hiện")
+  for (const id of VUNG_KHAC) assert.deepEqual(vungMat(trong.het.replaceAll(`id="${id}"`, "")), [id], `đối chứng: mất vùng ${id} thì phép kiểm phải nêu nó`)
 
   await nap(m, [{ batDau: nowMs - 3 * GIO }])
   const datNap = (phut: number) => admin.query("UPDATE job_step_runs SET loaded_at = to_timestamp($1 / 1000.0)", [nowMs - phut * PHUT])
@@ -485,7 +526,10 @@ test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng,
   const cu = await dungTrang(nowMs)
   const gioCu = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }).format(nowMs - 46 * PHUT)
   assert.match(cu.het, /data-so-cu/, "46 phút không nạp phải có cảnh báo")
-  assert.ok(cu.het.includes("Sổ lượt chạy ngừng cập nhật") && cu.het.includes(gioCu) && cu.het.includes(VUNG_KHAC), "cảnh báo kèm giờ nạp cuối")
+  assert.ok(canhBaoCoGio(cu.het, gioCu), "cảnh báo kèm giờ nạp cuối")
+  const matGio = cu.het.replace(/Lần nạp cuối [^<]*?\. /, "")
+  assert.ok(matGio !== cu.het && matGio.includes(gioCu) && !canhBaoCoGio(matGio, gioCu), "đối chứng: cảnh báo mất giờ thì phải đỏ dù chú thích còn giờ")
+  assert.deepEqual(vungMat(cu.het), [], "sổ cũ: các vùng khác vẫn hiện")
   await datNap(44)
   assert.doesNotMatch((await dungTrang(nowMs)).het, /data-so-cu/, "44 phút thì chưa cảnh báo")
 
@@ -499,7 +543,10 @@ test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng,
   await admin.query("DROP VIEW job_runs; CREATE VIEW job_runs AS SELECT 1 AS hong")
   const loi = await dungTrang(nowMs)
   assert.match(loi.het, /data-luot-chay-loi/, "không đọc được sổ thì ra hộp lỗi")
-  assert.ok(loi.het.includes("Thử lại") && loi.het.includes(VUNG_KHAC))
+  assert.ok(loiCoNut(loi.het), "hộp lỗi có nút «Thử lại»")
+  const matNut = loi.het.replace(theDiv(loi.het, "data-luot-chay-loi"), (h) => h.replace(/<button\b[\s\S]*?<\/button>/, ""))
+  assert.ok(matNut.includes("Thử lại") && !loiCoNut(matNut), "đối chứng: bỏ nút thì phải đỏ dù câu mô tả còn chữ")
+  assert.deepEqual(vungMat(loi.het), [], "lỗi: các vùng khác vẫn hiện")
   assert.doesNotMatch(loi.het, /job_runs|job_step_runs|does not exist|relation/, "câu lỗi của DB không xuống trình duyệt")
   await admin.query(`DROP VIEW job_runs; ${VIEW}`)
 
@@ -514,7 +561,8 @@ test("LCO-AC-7 trống, lỗi, chậm, sổ cũ đều có trạng thái riêng,
   try {
     await khoa.query("BEGIN; LOCK TABLE job_step_runs IN ACCESS EXCLUSIVE MODE")
     const cham = await dungTrang(nowMs)
-    assert.ok(cham.dau.includes("Đang tải lượt chạy") && cham.dau.includes(VUNG_KHAC), "phần đầu trang có khung chờ và các vùng khác")
+    assert.ok(cham.dau.includes("Đang tải lượt chạy"), "phần đầu trang có khung chờ")
+    assert.deepEqual(vungMat(cham.dau), [], "chậm: các vùng khác hiện ngay, không chờ sổ")
     assert.doesNotMatch(cham.dau, /data-luot-chay-loi/)
     assert.match(cham.het, /data-luot-chay-loi/, "quá hạn thì vùng ra hộp lỗi")
     assert.ok(cham.giay >= 4.5 && cham.giay < 9, `hạn 5 giây, đo ${cham.giay}`)
@@ -528,24 +576,19 @@ test("LCO-AC-7 kết nối đứt giữa câu đọc: vùng ra lỗi, không s�
   const nowMs = Date.now()
   await nap(muc("s03-nap-15phut"), [{ batDau: nowMs - 3 * GIO }])
   const kiem = async (d: Doc) => {
-    let c: pg.PoolClient | undefined
     let loi = 0
     let boRoi = 0
-    const db = {
-      connect: async () => {
-        c = await pool.connect()
-        const that = c.emit.bind(c)
-        c.emit = ((ev: string, ...a: unknown[]) => {
-          if (ev === "error") {
-            loi += 1
-            // Node ném lỗi ngoài mọi try/catch khi không ai nghe «error»: đếm rồi nuốt, để ca báo bằng câu của mình.
-            if (c!.listenerCount("error") === 0) { boRoi += 1; return false }
-          }
-          return that(ev as never, ...(a as never[]))
-        }) as typeof c.emit
-        return c
-      },
-    } as Pick<pg.Pool, "connect">
+    const db = muonQua((c) => {
+      const that = c.emit.bind(c)
+      c.emit = ((ev: string, ...a: unknown[]) => {
+        if (ev === "error") {
+          loi += 1
+          // Node ném lỗi ngoài mọi try/catch khi không ai nghe «error»: đếm rồi nuốt, để ca báo bằng câu của mình.
+          if (c.listenerCount("error") === 0) { boRoi += 1; return false }
+        }
+        return that(ev as never, ...(a as never[]))
+      }) as typeof c.emit
+    })
     const khoa = new pg.Client({ connectionString: urlCua(S) })
     await khoa.connect()
     try {
@@ -569,14 +612,30 @@ test("LCO-AC-7 kết nối đứt giữa câu đọc: vùng ra lỗi, không s�
   // DB tắt hẳn: Node ném AggregateError có câu rỗng; nhật ký máy chủ vẫn phải nêu mã lỗi.
   const dong = new pg.Pool({ connectionString: "postgres://x:x@localhost:1/x" })
   const ghi: string[] = []
-  const goc = console.error
-  console.error = (...a: unknown[]) => { ghi.push(a.join(" ")) }
-  try { assert.deepEqual(await doc.docSoLuotChayAnToan(dong, nowMs), { ok: false }) } finally { console.error = goc; await dong.end() }
+  const goc = process.stderr.write
+  process.stderr.write = ((c: string) => { ghi.push(String(c)); return true }) as never
+  try { assert.deepEqual(await doc.docSoLuotChayAnToan(dong, nowMs), { ok: false }) } finally { process.stderr.write = goc; await dong.end() }
   assert.match(ghi.join("\n"), /ECONNREFUSED/, "nhật ký nêu mã lỗi khi DB tắt")
   const soNghe = async () => { const c = await pool.connect(); const n = c.listenerCount("error"); c.release(); return n }
   const truoc = await soNghe()
   for (let i = 0; i < 3; i += 1) await docSo(nowMs)
   assert.equal(await soNghe(), truoc, "đọc xong phải gỡ bộ nghe")
+})
+
+test("LCO-AC-7 lỗi của lượt đọc không mang câu lỗi hay mã của cơ sở dữ liệu: `next dev` đẩy cả lỗi trung gian xuống trình duyệt", async () => {
+  const goc = process.stderr.write
+  const ghi: string[] = []
+  const batLoi = async (db: Pick<pg.Pool, "connect">) => {
+    process.stderr.write = ((c: string) => { ghi.push(String(c)); return true }) as never
+    try { await doc.docSoLuotChay(db, Date.now()) } catch (e) { return JSON.stringify([String(e), e, Object.getOwnPropertyNames(e as object).map((k) => String((e as Record<string, unknown>)[k]))]) } finally { process.stderr.write = goc }
+    throw new Error("câu đọc phải hỏng")
+  }
+  const DAU_VET = /job_runs|job_step_runs|does not exist|42703|ECONNREFUSED|started_at/
+  await admin.query("DROP VIEW job_runs; CREATE VIEW job_runs AS SELECT 1 AS hong")
+  try { assert.doesNotMatch(await batLoi(pool), DAU_VET) } finally { await admin.query(`DROP VIEW job_runs; ${VIEW}`) }
+  const tat = new pg.Pool({ connectionString: "postgres://x:x@localhost:1/x" })
+  try { assert.doesNotMatch(await batLoi(tat), DAU_VET) } finally { await tat.end() }
+  assert.match(ghi.join(""), /started_at[\s\S]*ECONNREFUSED/, "câu lỗi thật vẫn vào nhật ký máy chủ")
 })
 
 // ---- AC-8, đối chứng ----

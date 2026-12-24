@@ -10,7 +10,7 @@ export type ChuaDoKhai = { schedule: string; nguon: string | null; ten: string; 
 
 const LECH_GIA: BuocKhai = ["refresh-bait-gap", "Tính lệch giá"]
 const HANG_GIA: BuocKhai = ["xep-hang-gia", "Xếp hạng giá"]
-const ANH: BuocKhai = ["transform-media", "Dựng ảnh, video"]
+const ANH: BuocKhai = ["transform-media", "Dựng ảnh, phim"]
 
 const JOB_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07"
 const NAP_S03: readonly BuocKhai[] = [
