@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: do-xa-cu-nhanh
+# may-thu.sh: bản chép DB máy thu trên M5, xoá khi xong; bỏ khoá cloud khỏi môi trường; chỉ in số đếm và giây.
+# Hàm cũ chép nguyên văn từ sha f173b6062 vào tệp test, kèm băm; băm lệch bản ở sha ấy thì phép đo đỏ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 45
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Dòng [1]: số lần gọi và số lần ra xã lớn hơn 0, LỆCH 0. Hàm đang chạy phải là hàm của cây, hàm cũ là bản chép nguyên văn; hai hàm cùng một thân thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 45
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Dòng [3]: số cặp bằng số chữ bài khác nhau nhân số thị trường, LỆCH 0. Bản bỏ soát hết tên và bản lấy tên ngắn nhất: lệch lớn hơn 0. Bản không nhường khi hai xã cùng độ dài: in số; bằng 0 thì in rõ là dữ liệu thật không phân biệt được."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test pipeline/lib/do-xa-cu.test.mjs
+    paths: [pipeline/lib/dvhc.mjs, pipeline/lib/do-xa-cu.test.mjs]
+    expected: "Mỗi luật một ca có giá trị viết trước, chạy ở cả hai hàm; rồi mọi tên xã cũ thật của 34 thị trường nhân mọi khuôn, so hai hàm, số cặp in ra bằng tích viết trước. Ca biên: tiền tố dính sau chữ khác, tên dính chữ hay số, tên một chữ cái đều phải ra null. Ba bản hỏng (bỏ soát hết tên, lấy tên ngắn nhất, không nhường khi hai xã cùng độ dài) mỗi bản đỏ đúng ca có tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 45
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Dòng [2] so: đối chứng cũ và cũ khác 0 tin, 0 bài; cũ và mới khác 0 tin, 0 bài ở cả hai cặp. Chiều đỏ: một lượt mà hàm trả sai khu vực cho đúng một bài thật ra xã qua tên cũ thì phép so ra khác lớn hơn 0; phép so không thấy thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    chay_rieng: true
+    long_running: 45
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Bốn lượt xen kẽ cũ, mới, cũ, mới, mỗi dòng có giây cả lượt, giây riêng hàm, tải máy. Hàm mới không quá 10 giây ở cả hai lượt; trung bình cả lượt mới nhỏ hơn trung bình cả lượt cũ ít nhất 70 giây; dưới 70 thì KHÔNG đạt, thoát khác 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.px1_thuan
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Mọi ca của PX1 đạt, không ca nào bị bỏ; tệp test ấy không đổi so với main."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    chay_rieng: true
+    cmd: config:executors.test.px1_db
+    paths: [pipeline/lib/dvhc.mjs]
+    expected: "Mọi ca của PX1 đạt trên DB riêng của lượt, gồm ca S03 nhận tên cũ khi gọi đích danh và ca không nhận khi không gọi đích danh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/tai-lieu.sh
+    paths: [_acceptance/do-xa-cu-nhanh/ap.md]
+    expected: "ap.md đủ năm mục, câu «gộp là áp», câu chờ GT17, mức dừng; số chạy thử khớp nhật ký của E5; thiếu mục nào thì đỏ gọi tên mục ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
