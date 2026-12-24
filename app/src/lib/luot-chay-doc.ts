@@ -48,7 +48,9 @@ const ghiLoi = (e: unknown) => { process.stderr.write(`[luot-chay] không đọc
 class LoiDb extends Error {}
 /** Ghi câu lỗi của DB vào nhật ký rồi thay bằng lỗi trống. Gọi `pg` bằng callback, vì `next dev` đẩy cả promise bị từ chối của lượt dựng xuống trình duyệt. */
 const giauLoi = (e: Error) => { ghiLoi(e); return new LoiDb("cơ sở dữ liệu báo lỗi, xem nhật ký máy chủ") }
-const muon = (db: Pick<Pool, "connect">) => new Promise<PoolClient>((duoc, hong) => db.connect((e, c) => (e || !c ? hong(giauLoi(e ?? new Error("không mượn được kết nối"))) : duoc(c))))
+/** Trao kết nối qua `nhan`, không qua giá trị của promise: kết nối mang địa chỉ DB và khoá huỷ câu lệnh. */
+const muon = (db: Pick<Pool, "connect">, nhan: (c: PoolClient) => void) =>
+  new Promise<void>((duoc, hong) => db.connect((e, c) => { if (e || !c) return hong(giauLoi(e ?? new Error("không mượn được kết nối"))); nhan(c); duoc() }))
 const hoi = <T extends object>(client: PoolClient, cau: string, thamSo: unknown[] = []) =>
   new Promise<T[]>((duoc, hong) => client.query<T>(cau, thamSo, (e, r) => (e ? hong(giauLoi(e)) : duoc(r.rows))))
 
@@ -78,7 +80,8 @@ function doiLuot(r: DongLuot, khoa: string, buoc: readonly BuocKhai[]): LuotChay
 
 export async function docSoLuotChay(db: Pick<Pool, "connect">, nowMs: number, danhMuc: DanhMuc = DANH_MUC): Promise<SoLuotChay> {
   const tu = vnDayStart(vnDayKey(nowMs - (SO_NGAY - 1) * NGAY_MS))
-  const client = await muon(db)
+  let client!: PoolClient
+  await muon(db, (c) => { client = c })
   // Kết nối đã mượn thì pool thôi nghe «error»; không ai nghe mà DB đứt là Node ném lỗi ngoài mọi try/catch. Câu đang chạy tự báo hỏng.
   const nghe = () => {}
   client.on("error", nghe)

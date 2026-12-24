@@ -636,6 +636,24 @@ test("LCO-AC-7 lỗi của lượt đọc không mang câu lỗi hay mã của c
   const tat = new pg.Pool({ connectionString: "postgres://x:x@localhost:1/x" })
   try { assert.doesNotMatch(await batLoi(tat), DAU_VET) } finally { await tat.end() }
   assert.match(ghi.join(""), /started_at[\s\S]*ECONNREFUSED/, "câu lỗi thật vẫn vào nhật ký máy chủ")
+
+  // Lỗi cuối sạch chưa đủ: promise của chính `pg` mà bị từ chối thì cũng xuống trình duyệt. Mọi câu phải gọi bằng callback.
+  const cauPromise = async (d: Doc) => {
+    let cau = 0
+    let promise = 0
+    const db = muonQua((c) => {
+      const q = c.query.bind(c) as (...a: unknown[]) => unknown
+      c.query = ((...a: unknown[]) => { cau += 1; if (typeof a.at(-1) !== "function") promise += 1; return q(...a) }) as never
+      const tra = c.release.bind(c)
+      c.release = (e) => { delete (c as unknown as Record<string, unknown>).query; tra(e) }
+    })
+    await d.docSoLuotChay(db, Date.now())
+    assert.ok(cau >= 6, `phép đếm phải thấy đủ câu, có ${cau}`)
+    return promise
+  }
+  assert.equal(await cauPromise(doc), 0)
+  const pha = await docPha(["(e, r) => (e ? hong(giauLoi(e)) : duoc(r.rows))))", ").then((r) => duoc(r.rows), (e) => hong(giauLoi(e))))"], ["client.query<T>(cau, thamSo, ", "client.query<T>(cau, thamSo"])
+  assert.ok((await cauPromise(pha)) > 0, "đối chứng: gọi bằng promise thì phép đếm phải thấy")
 })
 
 // ---- AC-8, đối chứng ----
