@@ -61,3 +61,19 @@ và tên đường là ngày bị mất khi sau nó có số trần. Cả hai l�
   E8 xanh; E10 chạy khoảng 79 phút thì bị cắt, E11 chưa chạy. Trần đặt thiếu: lượt chấm 3 riêng E10 đã mất 61 phút. Không ghi ghim.
 - Soát trước khi ghim lại thấy hai chỗ lệch: E11 đỏ vì bộ công cụ ghi năm dòng của hồ sơ này vào `_acceptance/so-gioi-han.tsv` sau lượt chấm 3
   (`bc7dd6702`); câu «không SKIP» của E10 không còn đúng vì PB42 mang vào năm ca cố ý bỏ qua. Mạnh duyệt sửa AC-10, E11, E10 lúc 08:02:02Z 24/12, dòng sổ 30.
+
+## Năm ca của PB42 bị bỏ qua trong E10
+
+Năm ca nằm ở `data-api/test/toa-treo-sau-that.test.ts` của PB42 gán dự án cho toà treo sâu, vào nhánh này khi gộp `main`:
+
+| Ca | Đo gì |
+|---|---|
+| `PB42-chieu-that/tong` | mọi toà của danh bạ có dự án |
+| `PB42-chieu-that/treo-sau` | toà ở cụm về dự án 1, toà ở nút building về dự án 16 |
+| `PB42-chieu-that/loc-bang-so` | `?project=` của hai dự án trả số toà bằng `building_count` của sổ |
+| `PB42-chieu-that/ten-phan-khu` | toà ở cụm mang tên phân khu chứa cụm |
+| `PB42-chieu-that/chieu-do` | luật hai cấp thiếu đúng số toà treo sâu |
+
+- Vì sao bỏ qua: chúng đo trên bản chép DB máy thu, nên tự bỏ qua khi thiếu `PB42_DO_THAT=1`. E10 chạy trên DB thử trống của lượt, không có dữ liệu ấy.
+- Đã đo ở đâu: hồ sơ `du-an-cho-toa-treo-sau`, E13 và E14, lệnh `rang/chay.sh chieu-that`, máy M5 khe `phu-3`, mã 0, lượt chấm 1 ngày 23/12 tại
+  `7e77e78bc` (`minted-du-an-cho-toa-treo-sau-E13-r1`, `…-E14-r1`). Lượt ghim của PB43 không đo lại chúng.
