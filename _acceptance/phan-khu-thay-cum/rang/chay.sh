@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # DA83 phan-khu-thay-cum — cửa chạy của mọi eval: bash chay.sh <chế độ>. Chế độ lạ → thoát 2.
-# Không DB, chạy được ở mọi máy: luat · ba-ban · so · tai-lieu. Có DB, chỉ chạy trên M5, tự dựng DB của riêng lượt qua db/db-thu.sh:
+# Không DB, chạy được ở mọi máy: luat · ba-ban · so · tai-lieu. Có DB, tự dựng rồi xoá DB của riêng lượt qua db/db-thu.sh, không ghi vào DB nguồn; trên máy thu chỉ chạy khi hồ sơ này đang giữ khoá s4:
 # that · api · tin · khong-cham · hoi-quy. Mỗi chế độ khai số ca tối thiểu: lọc tên không khớp ca nào thì node --test vẫn thoát 0.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -17,12 +17,24 @@ chay_ca() {
   [ "${dat:-0}" -ge "$it" ] || { echo "chay.sh $CHE_DO: chỉ ${dat:-0} ca đạt, cần ít nhất $it"; return 1; }
   echo "chay.sh $CHE_DO: ĐẠT $dat ca"
 }
-# tren_db <tên DB của lượt> <chế độ bên trong>: chạy lại chính tệp này trên DB của riêng lượt; không bao giờ trên máy thu.
+# giu_khoa: máy thu chỉ cho chạy khi khoá s4 của đợt mang đúng hồ sơ này; máy khác không cần.
+giu_khoa() {
+  /usr/bin/grep -qE '^(export )?VAI="?may-thu' "$HOME/.config/onehub/hai-may.env" 2>/dev/null || return 0
+  local goc; goc=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+  /usr/bin/grep -qs '"slug": *"phan-khu-thay-cum"' "$goc"/.acceptance-runs/dieu-phoi-*/khoa/s4/chu.json || { echo "chay.sh $CHE_DO: máy thu mà hồ sơ này không giữ khoá s4, không chạy"; exit 2; }
+}
+# tren_db <tên DB của lượt> <chế độ bên trong>: chạy lại chính tệp này trên DB của riêng lượt. DATABASE_URL của phiên bị bỏ, vì db-thu
+# giữ nguyên một URL đã trỏ chỗ khác.
 tren_db() {
-  /usr/bin/grep -qE '^(export )?VAI="?may-thu' "$HOME/.config/onehub/hai-may.env" 2>/dev/null && { echo "chay.sh $CHE_DO: máy thu, không chạy ở đây"; exit 2; }
-  bash db/db-thu.sh "oneinvest_suite_$1" --chay bash "$RANG/chay.sh" "$2"
+  giu_khoa
+  env -u DATABASE_URL bash db/db-thu.sh "oneinvest_suite_$1" --chay bash "$RANG/chay.sh" "$2"
 }
 TSX="--import tsx"
+# Chế độ bên trong gọi thẳng thì chưa có DB của lượt, mà vài tệp test của app mặc định nối DB chung: chặn ở đây.
+case "$CHE_DO" in *-trong | hoi-quy-*)
+  TEN_DB="${DATABASE_URL:-}"; TEN_DB="${TEN_DB%%\?*}"; TEN_DB="${TEN_DB##*/}"
+  [[ "$TEN_DB" =~ ^oneinvest_suite_ ]] || { echo "chay.sh $CHE_DO: cần DB của riêng lượt oneinvest_suite_*"; exit 2; } ;;
+esac
 
 case "$CHE_DO" in
   luat)   chay_ca '^DA83-luat/' 6 pipeline/lib/phan-khu-tra-ra.test.mjs ;;
@@ -61,14 +73,11 @@ case "$CHE_DO" in
     LECH="$LECH$(git diff -U0 "$GOC" -- pipeline/lam-tuoi-so-du-an.test.mjs | /usr/bin/grep -E '^-[^-]' || true)"
     [ -z "$LECH" ] || { printf '%s\n' "$LECH"; echo "chay.sh hoi-quy: dòng đổi ngoài danh sách đóng"; exit 1; }
     chay_ca '^PB4[12]-' 35 pipeline/lam-tuoi-so-du-an.test.mjs
-    # Tệp sổ cấy vùng của riêng nó nên cần DB trống dựng từ migration; hai bộ app, data-api chạy song song trên hai bản chép.
-    NK=$(mktemp -d); trap 'rm -rf "$NK"' EXIT
-    tren_db da83h hoi-quy-app >"$NK/app" 2>&1 & A=$!
-    tren_db da83r hoi-quy-api >"$NK/api" 2>&1 & B=$!
-    bash db/db-thu.sh oneinvest_suite_da83s --chay-trong bash "$RANG/chay.sh" hoi-quy-so >"$NK/so" 2>&1 & C=$!
+    # Ba lượt lần lượt, không song song: máy thu còn thu tin và đồng bộ. Tệp sổ cấy vùng của riêng nó nên cần DB trống từ migration.
     MA=0
-    wait "$A" || MA=1; wait "$B" || MA=1; wait "$C" || MA=1
-    cat "$NK/app" "$NK/api" "$NK/so"
+    tren_db da83h hoi-quy-app || MA=1
+    tren_db da83r hoi-quy-api || MA=1
+    env -u DATABASE_URL bash db/db-thu.sh oneinvest_suite_da83s --chay-trong bash "$RANG/chay.sh" hoi-quy-so || MA=1
     [ "$MA" = 0 ] || { echo "chay.sh hoi-quy: KHÔNG ĐẠT"; exit 1; }
     echo "chay.sh hoi-quy: ĐẠT" ;;
   hoi-quy-app)
