@@ -11,22 +11,23 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 
 import { PROJECT_KEYS } from "../data-api/src/contract/project.ts";
-import { docDoiSo, docTepMa, lamTuoiSoDuAn, NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
+import { docDoiSo, docTepMa, duAnCuaNut, gomToa, lamTuoiSoDuAn, NHOM_TRUONG, TRAN_ROI, tinhSoDuAn } from "./lam-tuoi-so-du-an.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 
 const TEP = fileURLToPath(new URL("./lam-tuoi-so-du-an.mjs", import.meta.url));
 const TAM = mkdtempSync(path.join(realpathSync(tmpdir()), "so-du-an-"));
 after(() => rmSync(TAM, { recursive: true, force: true }));
 
-/** Bản sao của hàm với một chỗ bị thay; chỗ ấy vắng hay có hơn một lần thì dừng, không cho xanh giả. */
-async function banSaoPha(ten, cu, moi) {
+/** Bản sao của tệp với một chỗ bị thay; chỗ ấy vắng hay có hơn một lần thì dừng, không cho xanh giả. */
+async function moduleBanSaoPha(ten, cu, moi) {
   const goc = readFileSync(TEP, "utf8");
   assert.equal(goc.split(cu).length, 2, `chỗ phá «${ten}» phải có đúng một lần trong mã`);
   const chu = goc.replace(cu, () => moi).replaceAll(/from "\.\/(lib\/[^"]+)"/g, (_, t) => `from ${JSON.stringify(new URL(t, pathToFileURL(TEP)).href)}`);
   const tep = path.join(TAM, `${ten}.mjs`);
   writeFileSync(tep, chu);
-  return (await import(pathToFileURL(tep).href)).tinhSoDuAn;
+  return import(pathToFileURL(tep).href);
 }
+const banSaoPha = async (...a) => (await moduleBanSaoPha(...a)).tinhSoDuAn;
 
 // Tên nguồn đi qua bộ nạp của kho; giá trị là tên bịa vì tên thật không được nằm trong tệp công khai.
 const clientSoNguon = { query: async (sql) => (/to_regclass/.test(sql) ? { rows: [{ bang: true, cot: true }] }
@@ -353,4 +354,99 @@ test("PB41-tac-vu/con-non: sổ còn non thì in đúng một dòng, không mở
   assert.deepEqual(await lamTuoiSoDuAn({ client, neuCuGiay: 21600, log: (x) => dong.push(x) }), { ket: "con-non" });
   assert.deepEqual(dong, ["lam-tuoi-so-du-an: còn non (1.0 giờ < 6.0 giờ)"]);
   assert.ok(cau.every((x) => /^SELECT/.test(x)), cau.join(" | "));
+});
+
+// ── PB42 (du-an-cho-toa-treo-sau): dự án gần toà nhất ────────────────────────────────────────────────────────────────────────
+// Chạy: bash _acceptance/du-an-cho-toa-treo-sau/rang/chay.sh luat | so | doi
+// Cây: 1 ← 11 (phân khu) ← 12 (cụm) · 1 ← 13 (nút building) · 1 ← 2 (dự án con) · 3 ← mười phân khu nối nhau · 4 ← mười một phân khu ·
+// 20 (phân khu không cha) · 21 ⇄ 22 (vòng).
+const pk = (id, cha) => nut(id, { node_type: "subzone", parent_id: cha });
+const day = (dau, n, dinh) => Array.from({ length: n }, (_, i) => pk(dau + i, i === 0 ? dinh : dau + i - 1));
+const CAY = [nut(1), nut(2, { parent_id: 1 }), nut(3), nut(4), pk(11, 1), pk(12, 11), nut(13, { node_type: "building", parent_id: 1 }),
+  pk(20, null), pk(21, 22), pk(22, 21), ...day(31, 10, 3), ...day(51, 11, 4)];
+/** Hình dạng đường leo → [nút vùng của toà, dự án chờ]. Viết trước khi chạy. */
+const HINH = [
+  ["project", 1, 1],
+  ["subzone>project", 11, 1],
+  ["subzone>subzone>project", 12, 1],
+  ["building>project", 13, 1],
+  ["project con>project cha", 2, 2],
+  ["dự án ở đúng bước 10", 40, 3],
+  ["hết nút", 20, null],
+  ["vòng", 21, null],
+  ["quá 10 bước", 61, null],
+];
+const soatHinh = (ham) => {
+  const theoMa = new Map(CAY.map((n) => [n.id, n]));
+  return HINH.flatMap(([ca, n, cho]) => {
+    const co = ham(n, theoMa);
+    return co === cho ? [] : [`${ca}: chờ ${cho === null ? "không dự án" : `dự án ${cho}`}, có ${co}`];
+  });
+};
+// Luật cũ (DN4): chỉ nhận toà treo ở dự án hoặc ở phân khu con trực tiếp.
+const LUAT_CU = ["if (n.node_type === \"project\") return n.id;",
+  "if (n.node_type === \"project\" && (buoc === 0 || (buoc === 1 && theoMa.get(id).node_type === \"subzone\"))) return n.id;"];
+
+for (const [ca, n, cho] of HINH) {
+  test(`PB42-luat/${ca}: ${cho === null ? "không có dự án" : `dự án ${cho}`}`, { timeout: 1000 }, () => {
+    assert.equal(duAnCuaNut(n, new Map(CAY.map((x) => [x.id, x]))), cho, `${ca}: chờ dự án ${cho}`);
+  });
+}
+
+test("PB42-luat/chieu-do: bản sao theo luật hai cấp đỏ ở ca cụm và ca nút building", async () => {
+  assert.deepEqual(soatHinh(duAnCuaNut), []);
+  const { duAnCuaNut: cu } = await moduleBanSaoPha("pb42-hai-cap", ...LUAT_CU);
+  assert.deepEqual(soatHinh(cu), ["subzone>subzone>project: chờ dự án 1, có null", "building>project: chờ dự án 1, có null",
+    "dự án ở đúng bước 10: chờ dự án 3, có null"]);
+});
+
+// Mỗi hình dạng một toà; số căn mỗi toà khác nhau để cộng nhầm là lộ.
+const TOA_THO = HINH.map(([ca, n], i) => ({ building_key: `bld_${i}`, nut: n, iso: "VN-HN", can: 10 ** i, ca }));
+/** Số chờ của từng dự án, tính tay: dự án 1 = bốn toà đầu, dự án 2 = toà thứ năm, dự án 3 = toà thứ sáu, dự án 4 = không toà nào. */
+const CHO_SO = [[1, 4, 1111], [2, 1, 10_000], [3, 1, 100_000], [4, 0, 0]];
+const soTheo = (gom, them = {}) => tinhSoDuAn(dauVao({ nut: CAY, hoSo: coHoSo(1, 2, 3, 4), toa: gom(TOA_THO, CAY), ...them }));
+const lechSo = (kq) => CHO_SO.flatMap(([id, toa, can]) => {
+  const d = dongCua(kq, id);
+  return d.building_count === toa && d.unit_count === can ? [] : [`dự án ${id}: chờ ${toa} toà ${can} căn, có ${d.building_count} toà ${d.unit_count} căn`];
+});
+
+test("PB42-so/dem: số toà, số căn của mỗi dự án bằng số tính tay", () => {
+  assert.deepEqual(lechSo(soTheo(gomToa)), []);
+});
+
+test("PB42-so/cha-con: dự án cha không cộng toà của dự án con", () => {
+  const boCon = soTheo((t, n) => gomToa(t.filter((x) => x.nut !== 2), n));
+  assert.deepEqual([dongCua(boCon, 1).building_count, dongCua(boCon, 1).unit_count], [4, 1111], "bỏ toà của dự án con mà số của dự án cha đổi");
+  assert.equal(dongCua(boCon, 2).building_count, 0);
+});
+
+test("PB42-so/khong-du-an: toà không leo tới dự án không vào dòng nào", () => {
+  const gom = gomToa(TOA_THO, CAY);
+  assert.deepEqual([...gom.keys()].sort(), [1, 2, 3]);
+  assert.equal([...gom.values()].reduce((s, d) => s + d.building_count, 0), TOA_THO.length - 3, "ba toà không có dự án");
+});
+
+test("PB42-so/chieu-do: gom theo luật hai cấp thì dự án có toà treo sâu thiếu số", async () => {
+  const { gomToa: cu } = await moduleBanSaoPha("pb42-gom-hai-cap", ...LUAT_CU);
+  assert.deepEqual(lechSo(soTheo(cu)), ["dự án 1: chờ 4 toà 1111 căn, có 2 toà 11 căn", "dự án 3: chờ 1 toà 100000 căn, có 0 toà 0 căn"]);
+});
+
+/** Từ sổ của luật cũ sang luật mới: mã dòng đổi và cột đổi của từng dòng. */
+async function doiLuat(toaMoi) {
+  const { gomToa: cu } = await moduleBanSaoPha("pb42-doi-hai-cap", ...LUAT_CU);
+  const truoc = soTheo(cu).dong;
+  const kq = soTheo((_, n) => gomToa(toaMoi, n), { soCu: truoc, luc: T1 });
+  const cot = kq.dong.flatMap((d, i) => Object.keys(d).filter((k) => JSON.stringify(d[k]) !== JSON.stringify(truoc[i][k])).map((k) => `${d.project_node_id}.${k}`));
+  return { doi: kq.doi, cot };
+}
+
+test("PB42-doi/chi-toa-treo-sau: chỉ dự án có toà treo sâu đổi, chỉ hai số đếm và giờ", async () => {
+  const { doi, cot } = await doiLuat(TOA_THO);
+  assert.deepEqual(doi, [1, 3]);
+  assert.deepEqual(cot.sort(), [1, 3].flatMap((id) => [`${id}.building_count`, `${id}.modified_at`, `${id}.unit_count`]));
+});
+
+test("PB42-doi/chieu-do: thêm một toà treo thẳng vào dự án khác thì tập dòng đổi gọi tên dự án ấy", async () => {
+  const { doi } = await doiLuat([...TOA_THO, { building_key: "bld_x", nut: 2, iso: "VN-HN", can: 1 }]);
+  assert.deepEqual(doi, [1, 2, 3], "dự án 2 phải lộ ra trong tập đổi");
 });

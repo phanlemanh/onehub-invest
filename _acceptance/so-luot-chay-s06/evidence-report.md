@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 171e4a4d6c98d2a35deb29a1a7b3e563fa587641
+verified_commit: 20c6161fcfad31a98697659668d7fcc0f0feea27
 human_signoff: Mạnh 2026-12-22
 ---
 
@@ -229,3 +229,7 @@ sha: 60a2be915fefeba6fe76373d69d271cb8b1f3933 · suites: 9 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-12-22, do lấy main có HT69 (sync-cloud, suite-neu-doi, test-nua.json); chạy trên M5
 run_id: repin-20261222T182823Z-86878
 sha: 171e4a4d6c98d2a35deb29a1a7b3e563fa587641 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: db/db-thu.sh), E2 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E3 (vùng bị chạm: db/db-thu.sh), E4 (vùng bị chạm: db/db-thu.sh), E5 (vùng bị chạm: db/db-thu.sh), E6 (vùng bị chạm: db/db-thu.sh), E7 (vùng bị chạm: db/db-thu.sh), E8 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E9 (vùng bị chạm: db/db-thu.sh), E10 (vùng bị chạm: pipeline/scripts/so-luot-chay-thuan.test.mjs), E11 (vùng bị chạm: _acceptance/so-luot-chay-s06/diff-vong.json), E12 (vùng bị chạm: db/db-thu.sh), E13 (lệnh trùng một suite chung — suite luôn chạy)
+
+### Re-pin lần 3 — 2026-12-23, do lấy main 8faba5ded có HT86; BT6 sửa bộ nạp, view và bộ thử mà BT5 đã đo
+run_id: repin-20261223T162504Z-34311
+sha: 20c6161fcfad31a98697659668d7fcc0f0feea27 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · giữ theo phần đổi từ 171e4a4 (paths không giao phần đổi, không chạy lại): E11←repin-20261222T182823Z-86878 · chạy lại theo phần đổi: E1 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E2 (vùng bị chạm: pipeline/so-luot-chay/gom.mjs), E3 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E4 (vùng bị chạm: pipeline/scripts/so-luot-chay.test.mjs), E5 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E6 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E7 (vùng bị chạm: pipeline/scripts/so-luot-chay.test.mjs), E8 (vùng bị chạm: pipeline/so-luot-chay/gom.mjs), E9 (vùng bị chạm: db/migrations/176_doi_gia_cung_can.sql), E10 (vùng bị chạm: pipeline/so-luot-chay/gom.mjs), E12 (vùng bị chạm: pipeline/scripts/so-luot-chay.test.mjs), E13 (lệnh trùng một suite chung — suite luôn chạy)

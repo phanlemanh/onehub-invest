@@ -1,0 +1,80 @@
+{
+ "feature_plain": "Thước đo «đăng tới Invest» đếm đủ mọi tin S03 mà cổng đang hiện, và máy kiểm tra tự động không còn báo xanh khi thật ra chưa kiểm gì.",
+ "scope_plain": "Vòng này chỉ sửa thước và ca kiểm của nó; cổng Invest giữ nguyên.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đếm đúng tập tin mà cổng đang hiện, gồm cả tin thiếu m² nhưng có dải diện tích suy ra (AC-1)."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ tính giờ của tin chỉ hiện nhờ dải từ lúc dải có, vì trước đó cổng chưa cho tin ấy hiện; tin có m² không đổi số nào (AC-2, theo Hỏi-1)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo đỏ và nêu tên khi cổng thêm một chữ giữ chỗ mới mà thước chưa biết (AC-3)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chạy thật mọi ca kiểm cần DB ở GitHub và ở lượt chấm, trên một DB riêng tự dựng rồi tự xoá; không dựng được DB trên GitHub thì đỏ (AC-4)."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ in tên từng ca bị bỏ qua kèm lý do trên máy không có DB thử, và không nối vào DB thật (AC-5)."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo đỏ, nêu tên tệp, khi một tệp kiểm tự thoát sớm mà không khai (AC-6)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ so thước với DB máy thu thật: số tin phải bằng đúng số tin cổng hiện, p50 và p90 lệch không quá 10%, chạy xong dưới 2 phút (AC-7)."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG đổi tin nào được lên cổng Invest, cũng không đổi ngưỡng 15 phút và 60 phút anh chốt 24/11."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG làm dải diện tích đến sớm hơn; từ 22/12 phần lớn tin đã có dải sau khoảng 2 phút."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG cho hai tệp kiểm nhịp sống và độ tươi chạy trên GitHub; chúng vẫn chạy thật ở lượt chấm."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã phủ sáu loại tin theo diện tích và dải (AC-1, AC-2), bốn nơi chạy ca kiểm (AC-4, AC-5), chữ giữ chỗ quen và lạ (AC-3), dữ liệu thử và dữ liệu thật (AC-7)."
+  },
+  {
+   "i": 1,
+   "p": "Không quét thêm bằng công cụ riêng, vì các loại tin và nơi chạy đã liệt kê hết."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Số đích ghi 1.151 tin nhưng lối khuyến nghị chỉ ra 1.134 mà không nói vì sao. Đã sửa: 17 tin còn lại đang chờ lượt đồng bộ, và tổng phải khớp tuyệt đối."
+  },
+  {
+   "i": 1,
+   "p": "p90 là số đổi nhiều nhất mà không được kiểm trên dữ liệu thật. Đã thêm p90 vào phép kiểm."
+  },
+  {
+   "i": 2,
+   "p": "Chưa thử tin có m² mà vẫn còn dữ kiện dải. Đã thêm loại tin này."
+  },
+  {
+   "i": 3,
+   "p": "Phép đo dựng lại môi trường GitHub chứ không phải lượt GitHub thật. Đã thêm điều kiện: đọc nhật ký lượt GitHub của PR trước khi gộp."
+  },
+  {
+   "i": 4,
+   "p": "Ca canh tệp tự thoát mới thử hai kiểu thoát. Đã nâng lên bốn kiểu và khai rõ kiểu chưa bắt được."
+  }
+ ]
+}
