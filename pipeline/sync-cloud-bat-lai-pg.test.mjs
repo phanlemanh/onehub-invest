@@ -515,13 +515,14 @@ t("HT85-AC-4/khong-ro: dấu cloud không đọc được, sổ chưa có mã l�
   await khop(cap);
 });
 
-t("HT85-AC-4/pha: hỏng ở pha danh mục cloud, đọc, soát tên nguồn, quá trần, hoán đổi có mã lỗi, soát sau khi ghi → lượt kế chép trọn và nêu pha", async () => {
+t("HT85-AC-4/pha: hỏng ở pha danh mục cloud, đọc, soát tên nguồn, che tên nguồn, quá trần, hoán đổi có mã lỗi, soát sau khi ghi → lượt kế chép trọn và nêu pha", async () => {
   const cap = await capSan();
   let daTrao = false;
   const ca = {
     catalog: async () => ({ c: { ...cap, exec: async () => { throw new Error("mgmt 429: x"); } }, o: {} }),
     read: async () => ({ o: { local: await localMoc(cap, (s) => { if (/FROM "nights"/.test(s)) throw new Error("đọc hỏng (thử)"); }) } }),
     scan: async () => { await cap.lc.query("UPDATE areas SET name = 'Nguonthu Gia' WHERE id = 'vn-b'"); return { o: { che: false } }; },
+    che: async () => ({ o: { sourceTokens: ["khongdaucatokennay"], sourceEntries: [] } }), // có token để soát nhưng từ điển che rỗng
     tran: async () => ({ o: { env: env({ CLOUD_SYNC_TRAN_GIAY: "0.001" }) } }),
     swap: async () => ({ o: { moc: { suaTrao: (s) => s.replace("\nEND $tang$;", "\n  PERFORM 1 / 0;\nEND $tang$;") } } }),
     gate: async () => { daTrao = false; return { c: { ...cap, exec: async (s, o) => { if (daTrao) throw new Error("soát hỏng (thử)"); return cap.exec(s, o); } }, o: { swapConn: swapMoc(cap, { sau: () => { daTrao = true; } }) } }; },
