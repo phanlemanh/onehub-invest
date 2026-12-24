@@ -11,12 +11,6 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 
-# ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
-# scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã thoát
-# và chữ in ra không đổi. Tên tác vụ trong dòng ghim: s08-danh-muc; nhãn bước không mang tên nguồn thật.
-# Thiếu thư viện → dừng rõ, không thu «mò» mà không có sổ.
-. "$ROOT/scripts/lib/job-step.sh" || { echo "❌ thiếu scripts/lib/job-step.sh — dừng (fail-closed)" >&2; exit 1; }
-
 ENV_TANG_A="$HOME/.oneinvest/s08.env"
 if [ ! -f "$ENV_TANG_A" ]; then
   echo "❌ thiếu $ENV_TANG_A (tầng A — cấu hình local, xem collector/src/collectors/s08-danh-muc.ts)" >&2
@@ -29,6 +23,17 @@ export S08_PROJECTS="${S08_PROJECTS:-all}"
 VD_RC=0; VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S08)" || VD_RC=$?
 if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S08"; exit 0; fi
 if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S08 lỗi — dừng (fail-closed)"; exit 1; fi
+
+# ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
+# scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã thoát
+# và chữ in ra không đổi. Tên tác vụ trong dòng ghim: s08-danh-muc; nhãn bước không mang tên nguồn thật.
+# Nạp SAU cổng vòng đời: cổng đóng thì lượt in đúng một dòng như trước.
+# In giờ không được làm hỏng lượt thu: thiếu (hoặc không nạp được) thư viện thì cảnh báo một dòng, lượt chạy như thường.
+bash -n "$ROOT/scripts/lib/job-step.sh" 2>/dev/null && . "$ROOT/scripts/lib/job-step.sh" || true
+declare -F job_step >/dev/null || {
+  echo "⚠️ không nạp được scripts/lib/job-step.sh — lượt vẫn chạy, không in giờ từng bước" >&2
+  job_step() { shift 2; "$@"; }
+}
 
 # Thu (đã qua cổng). Chạy theo lịch nên mở cửa sổ conduct; jitter tắt cho REST
 # API đăng nhập hợp lệ ~850 request/lượt (trùng conduct lượt tay 24/10 & 1/11).

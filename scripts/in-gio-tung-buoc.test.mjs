@@ -227,7 +227,7 @@ test("s02-ngay: cổng vòng đời từ chối (3) → thoát 0, không in dòn
 // ================================================ 2. thu hằng tuần (collector) ==
 const TEP_2 = "pipeline/scripts/weekly-with-jitter.sh";
 const COLLECT_GIA = `#!/bin/bash
-echo "weekly-collect $*" >> "$CALLS"
+echo "weekly-collect$(printf ' «%s»' "$@")" >> "$CALLS"
 echo "ra-thuong-tu-collect"
 echo "ra-loi-tu-collect" >&2
 exit "\${WEEKLY_RC:-0}"
@@ -235,10 +235,10 @@ exit "\${WEEKLY_RC:-0}"
 const cay2 = () => cay("collector", { copy: [TEP_2], files: { "pipeline/scripts/weekly-collect.sh": COLLECT_GIA } });
 
 test("collector: mọi bước lành → MỘT dòng ghim thu-tuan mã 0 sau lúc ngủ, thoát 0; đối số chuyển nguyên vẹn cho bước thu tuần", () => {
-  const r = chay(cay2(), TEP_2, {}, ["ha-noi", "x"]);
+  const r = chay(cay2(), TEP_2, {}, ["ha-noi", "x y"]);
   assert.equal(r.code, 0, r.stderr);
   assert.ok(/^sleep \d+$/u.test(r.calls[1]), "lúc ngủ ngẫu nhiên vẫn chạy sau cổng và trước bước thu, và không tính vào bước");
-  assert.deepEqual(r.calls.slice(2), ["weekly-collect ha-noi x"]);
+  assert.deepEqual(r.calls.slice(2), ["weekly-collect «ha-noi» «x y»"]);
   assert.deepEqual(buocGhim(r), ds("collector", "thu-tuan"));
   assert.deepEqual(dongFail(r), []);
   kiemKhuon(r);
@@ -353,27 +353,54 @@ test("smoke: cổng vòng đời từ chối (3) → thoát 0, không gọi bộ
 });
 
 // ================================================== luật chung của bốn tệp bọc ==
-test("bốn tệp bọc: nạp thư viện job-step.sh; thiếu thư viện → dừng rõ (thoát 1), không chạy bước nào", () => {
+test("bốn tệp bọc: thư viện job-step.sh vắng hoặc hỏng → vẫn chạy đủ bước như có thư viện, cảnh báo một dòng, không dòng JOB", () => {
+  const CANH_BAO = "⚠️ không nạp được scripts/lib/job-step.sh — lượt vẫn chạy, không in giờ từng bước";
+  const boNgu = (r) => r.calls.map((l) => l.replace(/^sleep \d+$/u, "sleep <ngẫu nhiên>"));
+  const HONG = { [TEP_1]: { FAIL_STEP: "transform:4" }, [TEP_2]: { WEEKLY_RC: "6" }, [TEP_3]: { FAIL_STEP: "import" }, [TEP_4]: { FAIL_STEP: "npm:7" } };
   for (const [tep, cayX] of [[TEP_1, cay1], [TEP_2, cay2], [TEP_3, () => cay3()], [TEP_4, cay4]]) {
-    const goc = readFileSync(path.join(REPO, tep), "utf8");
-    assert.match(goc, /\. "\$ROOT\/scripts\/lib\/job-step\.sh"/u, `${tep}: phải nạp thư viện bằng đường dẫn từ ROOT`);
-    const root = cayX();
-    rmSync(path.join(root, "scripts/lib/job-step.sh"));
-    const r = chay(root, tep);
-    assert.equal(r.code, 1, `${tep}: thiếu thư viện phải thoát 1 (được ${r.code})`);
-    assert.ok(!r.calls.some((c) => c.startsWith("node:") && c !== "node:vong-doi"), `${tep}: không được chạy bước thu khi thiếu thư viện`);
+    const du = chay(cayX(), tep);
+    assert.equal(du.code, 0, `${tep}: đối chứng có thư viện phải thoát 0 (${du.stderr})`);
+    assert.ok(du.calls.length > 1 && coJob(du).length > 0 && !du.stderr.includes(CANH_BAO), `${tep}: đối chứng phải có lời gọi và dòng JOB`);
+    for (const [kieu, lam] of [["vắng", (f) => rmSync(f)], ["hỏng cú pháp", (f) => writeFileSync(f, "job_step() {\n")]]) {
+      const root = cayX();
+      lam(path.join(root, "scripts/lib/job-step.sh"));
+      const r = chay(root, tep);
+      assert.equal(r.code, 0, `${tep}, thư viện ${kieu}: lượt phải thoát 0 như có thư viện (${r.stderr})`);
+      assert.deepEqual(boNgu(r), boNgu(du), `${tep}, thư viện ${kieu}: dãy lời gọi phải y như có thư viện`);
+      assert.equal(r.stderr.split(CANH_BAO).length, 2, `${tep}, thư viện ${kieu}: đúng một dòng cảnh báo`);
+      assert.deepEqual(coJob(r), [], `${tep}, thư viện ${kieu}: không dòng JOB nào`);
+    }
+    // cổng đóng khi vắng thư viện: im như trước, không cảnh báo (phép đo của hồ sơ cong-tac-that đòi đúng một dòng)
+    const dong = cayX();
+    rmSync(path.join(dong, "scripts/lib/job-step.sh"));
+    const d = chay(dong, tep, { VONG_DOI_RC: "3" });
+    assert.deepEqual([d.code, d.stderr], [0, ""], `${tep}: cổng đóng khi vắng thư viện phải thoát 0 và không in gì ở stderr`);
+    // bước hỏng khi vắng thư viện: mã thoát vẫn y như có thư viện
+    const hong = [cayX(), cayX()];
+    rmSync(path.join(hong[1], "scripts/lib/job-step.sh"));
+    const [a, b] = hong.map((root) => chay(root, tep, HONG[tep]));
+    assert.notEqual(a.code, 0, `${tep}: ca bước hỏng phải thoát khác 0`);
+    assert.equal(b.code, a.code, `${tep}: bước hỏng khi vắng thư viện phải cùng mã thoát`);
   }
 });
 
-test("bốn tệp bọc: nhãn bước và tên tác vụ không mang tên nguồn thật", () => {
+test("năm tệp bọc: nhãn bước và tên tác vụ không mang tên nguồn thật", () => {
   // tên tác vụ điều phối giao; nhãn bước lấy từ chính các lời gọi job_step trong tệp bọc. Danh sách tên thật đọc từ
   // db/migrations qua scripts/lib/tier-a-source-names.mjs (không viết cứng tên vào test).
   const danhSach = sourceRegistrySeeds();
   assert.ok(findSourceNames(`${danhSach[1].realName}-x`, danhSach).length > 0, "tự kiểm: bộ tìm phải nhận diện được tên thật");
   for (const tep of [TEP_1, TEP_2, TEP_3, TEP_4]) {
     const goc = readFileSync(path.join(REPO, tep), "utf8");
-    const loi = [...goc.matchAll(/job_step (\S+) (\S+) /gu)]
-      .flatMap((m) => findSourceNames(`${m[1]} ${m[2]}`, danhSach).map((x) => x.code));
+    const goi = [...goc.replace(/^\s*#.*$/gmu, "").matchAll(/job_step ([\w-]\S*) (\S+) /gu)];
+    assert.ok(goi.length > 0 && goi.length === goc.match(/^[^#\n]*\bjob_(?:step|run)(?:_ghi)? [\w-]/gmu).length, `${tep}: phải rút được nhãn của mọi lời gọi (được ${goi.length})`);
+    const loi = goi.flatMap((m) => findSourceNames(`${m[1]} ${m[2]}`, danhSach).map((x) => x.code));
     assert.deepEqual(loi, [], `${tep}: tên tác vụ và nhãn bước phải gọi nguồn bằng mã, không bằng tên thật`);
   }
+  // thu đuôi S06 ghi qua hai hàm riêng buoc, buoc_ghi và tên tác vụ TAC_VU
+  const duoi = readFileSync(path.join(REPO, "scripts/thu-duoi-s06.sh"), "utf8");
+  const nhan = [...duoi.matchAll(/(?:buoc_ghi|buoc) ([a-z][\w-]*) /gu)].map((m) => m[1]);
+  assert.deepEqual([...new Set(nhan)].sort(), ["cat-moc", "chon-nap", "doc-vung", "nap", "thu", "transform"], "phải rút được đủ sáu nhãn thật");
+  const tacVu = duoi.match(/^TAC_VU=(\S+)/mu)?.[1];
+  assert.ok(tacVu, "tệp bọc phải khai TAC_VU (tên tác vụ trong dòng ghim)");
+  for (const x of [...nhan, tacVu]) assert.deepEqual(findSourceNames(x, danhSach), [], `«${x}» phải gọi nguồn bằng mã, không bằng tên thật`);
 });

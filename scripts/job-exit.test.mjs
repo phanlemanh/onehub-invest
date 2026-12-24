@@ -145,8 +145,7 @@ const JOBS = {
   "airdna-daily": {
     script: "scripts/airdna-daily.sh",
     tree: {
-      // ZC36 (claudedp-2312-4): tệp bọc nạp scripts/lib/job-step.sh (in giờ từng bước)
-      copy: ["scripts/airdna-daily.sh", "scripts/lib/job-step.sh"],
+      copy: ["scripts/airdna-daily.sh"],
       dirs: ["collector/snapshots/vn/vn__airdna-research__20261023T000000"],
       files: { "collector/dist/cli.js": "" },
     },

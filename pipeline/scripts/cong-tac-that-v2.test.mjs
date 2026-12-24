@@ -37,9 +37,6 @@ function fixture(script) {
   mkdirSync(join(dest, ".."), { recursive: true });
   copyFileSync(join(REPO, script), dest);
   chmodSync(dest, 0o755);
-  // ZC36 (claudedp-2312-4): bốn tệp bọc đều nạp scripts/lib/job-step.sh (in giờ từng bước) → chép bản thật (làn Claude)
-  mkdirSync(join(root, "scripts/lib"), { recursive: true });
-  copyFileSync(join(REPO, "scripts/lib/job-step.sh"), join(root, "scripts/lib/job-step.sh"));
   // chotot-daily cần thêm: collector giả (thoát 0 = collect xong), import giả,
   // transform/refresh/resolve giả (đếm lượt chạy), logs dir + state
   if (script.includes("chotot-daily")) {
@@ -50,6 +47,9 @@ function fixture(script) {
     }
     mkdirSync(join(root, "pipeline/logs"), { recursive: true });
     writeFileSync(join(root, "pipeline/logs/apify-daily.state"), "2026-01-01T000000\n");
+    // chép job-step.sh thật (làn Claude)
+    mkdirSync(join(root, "scripts/lib"), { recursive: true });
+    copyFileSync(join(REPO, "scripts/lib/job-step.sh"), join(root, "scripts/lib/job-step.sh"));
   }
   return { S, root, dest, runs: join(S, "runs.log"), cleanup: () => rmSync(S, { recursive: true, force: true }) };
 }

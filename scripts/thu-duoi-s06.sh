@@ -31,8 +31,9 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
-# ZC36: thiếu thư viện → dừng rõ, không thu «mò» mà không có sổ.
-. "$ROOT/scripts/lib/job-step.sh" || { echo "❌ thiếu scripts/lib/job-step.sh — dừng (fail-closed)" >&2; exit 1; }
+# ZC36: in giờ không được làm hỏng lượt thu: thiếu (hoặc không nạp được) thư viện thì lượt chạy như thường,
+# nhịp có việc in một dòng cảnh báo thay cho các dòng ghim (xem xuat_ghim).
+bash -n "$ROOT/scripts/lib/job-step.sh" 2>/dev/null && . "$ROOT/scripts/lib/job-step.sh" || true
 
 GOC="${THU_DUOI_S06_GOC:-$ROOT/state/thu-duoi-s06}"
 # ZC27 (thu-duoi-s06-wrapper-mot-phien, sự cố 28/11: bộ thu chạy mặc định 1440 phút, vòng đứng ở bước thu 24 giờ):
@@ -122,7 +123,7 @@ TAC_VU=thu-duoi-s06 # tên tác vụ trong dòng ghim — không tên nguồn th
 GHIM=""              # các dòng JOB STEP / JOB FAIL của lượt này, theo thứ tự bước chạy
 CO_LOI=0             # 1 khi có một bước mã ≠ 0
 buoc_ghi() { # <nhãn> <mã> <giây> — một dòng JOB STEP qua job_step_ghi của thư viện, thêm JOB FAIL khi mã ≠ 0 (như job_step), vào sổ đệm
-  GHIM="$GHIM$(job_step_ghi "$TAC_VU" "$1" "$2" "$3" 2>&1)"$'\n'
+  GHIM="$GHIM$(job_step_ghi "$TAC_VU" "$1" "$2" "$3" 2>&1)"$'\n' # vắng thư viện: chữ rác ở đây không bao giờ in ra
   [ "$2" -eq 0 ] || { GHIM="$GHIM"'JOB FAIL ['"$TAC_VU"'] bước '"$1"' mã '"$2"$'\n'; CO_LOI=1; }
   return 0
 }
@@ -137,8 +138,13 @@ buoc() { # <nhãn> <lệnh…> — như job_step: chạy lệnh, ghi dòng ghim 
 do_giay() { # <giây bắt đầu (epoch)> → số giây đã trôi, không âm — cho bước chạy trong $(…) hoặc chạy nền, nơi không bọc bằng buoc được
   local g=$(( $(date +%s) - $1 )); [ "$g" -ge 0 ] || g=0; printf '%s' "$g"
 }
+# Hai khối gọi transform (cuối lượt và lúc thoát sớm) giữ nguyên chữ «node …», vì phép đo đã ký của các hồ sơ S03, S06 tìm đúng hai khối
+# ấy; «if !» và «||» nuốt mã thoát nên từ lúc gọi hàm này, node cất lại mã vào MA_NODE. Chỉ gọi sau bước thu: bộ thu chạy nền cần pid thật.
+giu_ma_node() { node() { command node "$@"; MA_NODE=$?; return "$MA_NODE"; }; }
 xuat_ghim() { # <mã thoát của lượt> — in sổ đệm ra stderr khi nhịp CÓ VIỆC: đã nạp, có bước hỏng, hoặc thoát ≠ 0
-  if [ "${DA_NAP:-0}" = "1" ] || [ "${CO_LOI:-0}" = "1" ] || [ "$1" -ne 0 ]; then printf '%s' "$GHIM" >&2; fi
+  [ "${DA_NAP:-0}" = "1" ] || [ "${CO_LOI:-0}" = "1" ] || [ "$1" -ne 0 ] || return 0
+  declare -F job_step_ghi >/dev/null && { printf '%s' "$GHIM" >&2; return 0; }
+  echo "⚠️ không nạp được scripts/lib/job-step.sh — lượt vẫn chạy, không in giờ từng bước" >&2
 }
 trap 'xuat_ghim "$?"; rm -rf "$KHOA"' EXIT
 # ZC27: bộ thu chạy nền dưới hạn chờ — dừng nó: TERM, chờ tối đa 5 giây, rồi KILL (bộ thu lờ TERM vẫn dừng được)
@@ -157,10 +163,12 @@ trap 'dung_thu; exit 1' TERM INT
 # vùng (DA_NAP=1) → chạy transform lượt nhỏ trước rồi thoát với MÃ CŨ (transform
 # hỏng không đè mã khác 0); chưa nạp vùng nào → thoát thẳng như cũ.
 thoat_som() {
+  MA_NODE=0; BD_BUOC=$(date +%s); giu_ma_node
   if [ "${DA_NAP:-0}" = "1" ]; then
-    buoc transform node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \
+    node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \
       || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"
   fi
+  [ "${DA_NAP:-0}" != "1" ] || buoc_ghi transform "$MA_NODE" "$(do_giay "$BD_BUOC")"
   exit "$1"
 }
 
@@ -356,7 +364,9 @@ for CITY in $CITIES; do
     if (boQuaMoi) console.log("BO-QUA-MOI");
     if (chon) console.log(`${muc}/${chon}`);
   ' "$CITY" "$GOC")" && BUOC_RC=0 || BUOC_RC=$?
-  buoc_ghi chon-nap "$BUOC_RC" "$(do_giay "$BD_BUOC")"
+  # ZC36: có bản hỏng bị bỏ qua thì vòng thoát 1 dù bản khác vẫn nạp lành — ghim bước này mã 1, không thì sổ ghi lượt «xong»
+  MA_GHIM="$BUOC_RC"; case "$KQ" in BO-QUA-MOI*) [ "$MA_GHIM" -ne 0 ] || MA_GHIM=1 ;; esac
+  buoc_ghi chon-nap "$MA_GHIM" "$(do_giay "$BD_BUOC")"
   [ "$BUOC_RC" -eq 0 ] || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; thoat_som 1; }
 
   # tách kết quả: dòng cờ → thoát 1 cuối vòng; dòng đường dẫn (nếu có) → nạp; không có → không gọi bộ nạp
@@ -382,7 +392,9 @@ EOF_KQ
 done
 # 0412-5 (PL38, ap.md mục 1c): tin đuôi lên canonical trong cùng nhịp — bộ transform
 # lượt nhỏ --phan-moi. Hỏng: RC 0 → 1, RC khác 0 giữ nguyên (lượt vẫn báo lỗi gốc).
-if ! buoc transform node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi; then
+MA_NODE=0; BD_BUOC=$(date +%s); giu_ma_node
+if ! node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi; then
   [ "$RC" = "0" ] && RC=1
 fi
+buoc_ghi transform "$MA_NODE" "$(do_giay "$BD_BUOC")"
 exit "$RC"
