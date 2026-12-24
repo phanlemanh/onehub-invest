@@ -20,14 +20,17 @@ s09_ban AS (
 ),
 -- Tổng đọc từ phản hồi của nguồn (payload.meta.total), không từ meta.tongNguon: bộ thu ghi 0 vào đó khi trang lỗi hay phản hồi thiếu tổng.
 -- Căn đếm theo id riêng biệt, như v_s09_db_quy_can_doi_soat (130).
+s09_trang AS (
+  SELECT d.meta ->> 'duAnId' AS du_an, jsonb_typeof(d.payload -> 'data') = 'array' AS doc_duoc, d.payload
+    FROM stg_s09_danh_ba d JOIN s09_ban USING (snapshot_id) WHERE d.kind = 'quy-can'
+),
+s09_can AS (
+  SELECT t.du_an, count(DISTINCT c ->> 'id') AS can FROM s09_trang t
+   CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN t.doc_duoc THEN t.payload -> 'data' ELSE '[]'::jsonb END) c GROUP BY t.du_an
+),
 s09_du_an AS (
-  SELECT d.meta ->> 'duAnId' AS du_an,
-         max((d.payload -> 'meta' ->> 'total')::numeric) FILTER (WHERE jsonb_typeof(d.payload -> 'data') = 'array') AS tong,
-         (SELECT count(DISTINCT c ->> 'id') FROM stg_s09_danh_ba t
-           CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(t.payload -> 'data') = 'array' THEN t.payload -> 'data' ELSE '[]'::jsonb END) c
-           WHERE t.snapshot_id = d.snapshot_id AND t.kind = 'quy-can' AND t.meta ->> 'duAnId' = d.meta ->> 'duAnId') AS can
-    FROM stg_s09_danh_ba d JOIN s09_ban USING (snapshot_id)
-   WHERE d.kind = 'quy-can' GROUP BY d.snapshot_id, d.meta ->> 'duAnId'
+  SELECT t.du_an, max((t.payload -> 'meta' ->> 'total')::numeric) FILTER (WHERE t.doc_duoc) AS tong, coalesce(max(k.can), 0) AS can
+    FROM s09_trang t LEFT JOIN s09_can k ON k.du_an IS NOT DISTINCT FROM t.du_an GROUP BY t.du_an
 )
 SELECT 'S01' AS code, 'listings_seen_35d' AS measure, NULL::timestamptz AS run_at, count(DISTINCT x.listing_id)::float8 AS value, NULL::float8 AS total
   FROM (SELECT listing_id, snapshot_id FROM stg_abnb_listings UNION ALL SELECT listing_id, snapshot_id FROM stg_abnb_discovery) x
