@@ -76,7 +76,9 @@ evals:
     criterion: AC-9
     executor: ui-check
     layer: ui-observed
+    chay_rieng: true
     steps:
+      - "Bản chạy và ảnh trên máy phát triển: bash _acceptance/tran-chung-tien-model/rang/chay.sh chup (DB của riêng lượt, không chạy trên máy thu); in hai số tính thẳng từ ai_spend, ghi ảnh E10-step1, E10-step2, E10-step3-chieu-do ra .acceptance-runs/tran-chung-tien-model/anh/"
       - "Mở /ops/ai-calls bằng tài khoản thử trên DB lượt nhân từ bản chép đã áp 183, khổ 1280 và 390"
       - "Đọc dải số đầu trang: có «Hôm nay … / 20 USD» và «Tháng này … / 500 USD», không số nào bị cắt"
       - "Đọc dòng mô tả bảng: không còn «nhóm chưa có giá mô hình»; cột Chi phí ghi USD"

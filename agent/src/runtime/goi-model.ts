@@ -15,7 +15,8 @@ export type CuaGoi = { viec: string; soLanGui: number; hetGioMs?: number };
 export type KhachAnthropic = { messages: { create(p: Anthropic.MessageCreateParamsNonStreaming): PromiseLike<Anthropic.Message> } };
 
 // ==== mức cao nhất của một lời ====
-const TOKEN_MOI_ANH = 2000;
+/** Mức tối đa một ảnh của model Claude từ 4.7 (Haiku 5.5): 4.784 token. Tài liệu «Vision», mục Resolution and token cost, đọc 24/12. */
+const TOKEN_MOI_ANH = 4784;
 const TOKEN_KHUNG = 200;
 /** Cận trên của token vào: một token không ngắn hơn một byte. */
 export const uocTokenVao = (o: { chu: string; soAnh: number }): number => Buffer.byteLength(o.chu, "utf8") + o.soAnh * TOKEN_MOI_ANH + TOKEN_KHUNG;

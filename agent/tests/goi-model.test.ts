@@ -6,10 +6,10 @@ import { demChuAnh, modelDanhGia, nhanTin, sdkAnthropic, sinhChu, uocCanTren, uo
 
 const HAIKU = { vao: 0.1, ra: 0.5, nguong: 100_000, vaoTren: 0.5, raTren: 2.5 };
 
-test("ước token vào: một byte một token, 2.000 mỗi ảnh, cộng 200", () => {
+test("ước token vào: một byte một token, 4.784 mỗi ảnh, cộng 200", () => {
   assert.equal(uocTokenVao({ chu: "abc", soAnh: 0 }), 203);
   assert.equal(uocTokenVao({ chu: "đỏ", soAnh: 0 }), 205); // đ 2 byte, ỏ 3 byte
-  assert.equal(uocTokenVao({ chu: "", soAnh: 3 }), 6200);
+  assert.equal(uocTokenVao({ chu: "", soAnh: 3 }), 14552);
 });
 test("ước tiền: token ra tính kịch trần; quá 100.000 token vào thì giá bậc trên", () => {
   assert.equal(uocCanTren({ gia: HAIKU, chu: "a".repeat(800), soAnh: 0, maxRa: 1000 }), 0.0006);

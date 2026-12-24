@@ -13,22 +13,24 @@ lan() { # lan <đuôi tên DB> <lệnh…>: chạy trên DB của riêng lượt
 }
 ag() { ( cd agent && node --import tsx --test --test-concurrency=1 "$@" ); } # test của agent; tệp tính từ agent/
 export -f ag
+export R
 case "${1:-}" in
   thu-tu) ag tests/tran-chung.test.ts ;;
   tran) lan db bash -c 'ag tests/tran-chung-db.test.ts' ;;
   mot-lop)
     node --test "$R/soat-ma.test.mjs"
     lan mot bash -c 'ag tests/mot-lop-db.test.ts' ;;
-  khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts' ;;
+  khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts && ag "../$R/uoc-that.test.ts"' ;;
   dong-khi-ngo) lan ngo bash -c 'ag --test-name-pattern "^E5 " tests/tran-chung-lenh-db.test.ts' ;;
-  dem) lan dem bash -c 'ag --test-name-pattern "^E7" tests/tran-chung-lenh-db.test.ts' ;;
+  dem) lan dem bash -c 'ag "../$R/phat-lai.test.ts" && ag --test-name-pattern "^E7" tests/tran-chung-lenh-db.test.ts' ;;
   gia)
     node --test pipeline/lib/ai-calls.test.mjs
-    lan gia bash -c 'node --test pipeline/scripts/ai-calls.test.mjs && ag tests/dong-bo-gia.test.ts' ;;
+    lan gia bash -c 'node --test pipeline/scripts/ai-calls.test.mjs && ag tests/dong-bo-gia.test.ts && node --test "$R/gia-that.test.mjs"' ;;
   man) lan man bash -c 'cd app && node --import tsx --test --test-concurrency=1 tests/ai-calls.test.tsx tests/ai-calls-tien-db.test.tsx' ;;
   bao)
     node --test --test-name-pattern "^HT87-AC-8 " scripts/canh-bao-day.test.mjs
     lan bao node --test "$R/bao-db.test.mjs" ;;
+  chup) lan chup node "$R/chup-man.mjs" ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac

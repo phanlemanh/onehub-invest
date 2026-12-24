@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import pg from "pg";
+import { docGiaCauHinh } from "../src/runtime/gia-model.js";
 import { taoLopTran } from "../src/runtime/tran-chung.js";
+import { voiDotBien } from "./helpers/dot-bien.js";
 import { chuanBiTran } from "./helpers/tran-chung-db.js";
 
 await chuanBiTran();
@@ -53,6 +55,26 @@ test("giá lệch: không --ghi thì in, thoát 1, bảng nguyên; --ghi thì b�
   assert.match(ghi.ra, /dong-bo-gia: đã ghi 2 dòng$/);
   assert.deepEqual((await bang()).map((d) => d.replace(/"HT87[^"]*"|"đồng bộ[^"]*"/, "")), goc.map((d) => d.replace(/"HT87[^"]*"|"đồng bộ[^"]*"/, "")));
   assert.deepEqual(await lech(), []);
+});
+
+test("tệp cấu hình đổi giá mà bảng chưa đổi: lấy giá cao hơn, báo gia-lech; đồng bộ theo tệp mới thì hết", async () => {
+  const sua = ["doc-gop-s03", "model-agent", "cham-bong-bo-sung-tin"].map((t) => ({ tep: `agent/config/${t}.json`, cu: '"gia_vao": 0.1,', moi: '"gia_vao": 0.2,' }));
+  await voiDotBien(sua, async (d) => {
+    const gia = docGiaCauHinh(join(d, "config"));
+    assert.equal(gia.get("anthropic/claude-haiku-5.5")?.vao, 0.2);
+    let dung = 0;
+    const goi = async () => {
+      const log: string[] = [];
+      const l = taoLopTran({ url: process.env.DATABASE_URL!, giaCauHinh: gia, log: (x) => log.push(x) });
+      await l.goiCoTran({ viec: "doc-gop-s03", model: MODEL, uocUsd: (g) => { dung = g.vao; return 0; }, soLanGui: 0, diaChi: "http://127.0.0.1:1" }, async (g) => g.baoTien({ usd: 0 }));
+      await l.dong();
+      return log.length;
+    };
+    assert.deepEqual([await goi(), dung], [1, 0.2]);
+    const r = spawnSync(process.execPath, ["--import", "tsx", "scripts/dong-bo-gia.ts", "--ghi"], { cwd: d, encoding: "utf8", env: { ...process.env, AI_SPEND_DATABASE_URL: "" } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual([await goi(), dung], [0, 0.2]);
+  });
 });
 
 test("model không có trong tệp cấu hình thì không đụng; cờ lạ thì từ chối", async () => {

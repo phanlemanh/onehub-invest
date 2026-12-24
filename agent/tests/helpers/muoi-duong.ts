@@ -35,7 +35,10 @@ writeFileSync(join(tam, "the.jsonl"), JSON.stringify({ item_id: 1, split: "dev",
 /** Đường nào có hai lối thì chạy cả hai; mỗi phần tử là một lời. */
 const CHAY: Record<string, (() => Promise<unknown>)[]> = {
   "doc-gop": DUONG.map((duong) => () => hoiGop({ gateway: HAIKU, duong, gia: GIA, the, recordCall })),
-  "gom-tuan": DUONG.map((d) => () => gomMu({ mau, n: { khoa: "haiku", gateway: HAIKU, duong: [d], gia: GIA, o: [] }, tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall })),
+  "gom-tuan": DUONG.map((d) => () => gomMu({ mau, n: { khoa: "haiku", gateway: HAIKU, duong: [d], gia: GIA, o: [] }, tuLui: false, tranTuanUsd: 1, daChi: 0, recordCall }).then((k) => {
+    // gomMu không ném khi hết trần chung: trả mã 3 kèm thông điệp của lớp trần.
+    if (k.ma === 3 && /hết trần chung/.test(k.dong.join())) throw Object.assign(new Error(k.dong.join()), { lop: "het-tran-chung" });
+  })),
   "cham-bong": DUONG.map((d) => () => docMot({ model: { khoa: "haiku", gateway: HAIKU, duong: [d], gia_vao: 0.1, gia_ra: 0.5 }, dauVao: { text: "bán căn", group_name: null, o: ["bedrooms"] }, goi: goiModelThat, recordCall, trace: "t" })),
   "doc-toan-bo": [() => hoiDoc("bán căn", { recordCall })],
   "nhan-bac": [() => hoiBai("haiku", "bán căn", { recordCall })],
