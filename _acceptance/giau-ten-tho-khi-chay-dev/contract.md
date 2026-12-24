@@ -70,5 +70,9 @@ Source input: lời giao HT94 của giám sát đợt `msd-nam-vong`, 24/12; hà
 - Cái giá: ở bản phát triển, React DevTools mất phần «trang này đang chờ gì».
 - Giới hạn: AC-3 chỉ bắt trang gọi hàm nạp bảng tên, không bắt trang đọc định danh nguồn bằng câu riêng (như trang chủ Ops, khai tay).
 - Giới hạn: phép đo mở trình duyệt chỉ chạy khi chấm. Về sau ai đưa chữ thô qua props ở một trang có sẵn thì bộ test app không bắt được.
+- Loại khỏi phép đo, khai trước vòng chấm (24/12, chờ Mạnh phê ở Cổng Bằng chứng): tên nhóm S03 ở trang Thu thập, và chữ đường, toà, tầng,
+  khu vực theo tin ở trang Căn giá tốt. Hai trang này in thẳng các chữ ấy lên màn ở mọi bản dựng, cùng loại với Gắn nhãn và Dòng chảy ở phần
+  Out of scope, nên không phải kênh gỡ lỗi; chuyển sang HT95. Tên nhóm lộ ra ở lượt đo thử đầu tiên; chữ đường, toà thấy khi đọc mã, chưa
+  đo. Dữ liệu thử để sạch đúng các ô ấy; mọi ô khác của hai trang vẫn cấy tên giả.
 - Đo chỉ dùng tên giả, chỉ in mã trang, cờ và số đếm. Không chạm DB máy thu, không cloud, không migration. Gộp là xong; máy thu cần khởi
   động lại bản phát triển nếu đang chạy.

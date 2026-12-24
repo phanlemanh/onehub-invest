@@ -66,5 +66,5 @@ evals:
     executor: test
     cmd: cd app && node --import tsx --test tests/giau-ten-tho-dev.test.tsx
     paths: [app/src/instrumentation.ts, app/src/instrumentation-node.ts, app/tests/giau-ten-tho-dev.test.tsx, app/package-lock.json, app/src/app/**, app/src/components/**, app/src/lib/**, app/tests/giau-ten-tho-dev.trang.json]
-    expected: "exit 0; cùng lệnh E5. Ca «HT94-AC-7»: mục do entriesFromRows trả về, qua JSON.stringify, Object.entries và bộ ghi props gỡ lỗi của React ở bản phát triển, chỉ có mã, không có tên giả; maskSourceNames cho đúng kết quả ở mọi ca của pipeline/scripts/mask-source-names.cases.json khi nhận chính các mục ấy. Chiều đỏ: mục dựng theo cách cũ phải lộ tên ở cả ba đường."
+    expected: "exit 0; cùng lệnh E5. Ca «HT94-AC-7»: mục do entriesFromRows trả về, qua JSON.stringify, Object.entries và bộ ghi props gỡ lỗi của React ở bản phát triển, chỉ có mã, không có tên giả; maskSourceNames cho đúng kết quả ở mọi ca của pipeline/scripts/mask-source-names.cases.json khi nhận chính các mục ấy. Chiều đỏ: mục dựng theo cách cũ phải lộ tên ở cả ba đường. Cùng lệnh, ca «HT94-AC-6»: ô bằng chứng của trang một người nhận chữ đã che, vai Người xem thấy «Ẩn», vai xem được có nút gọi, HTML bằng bản trước vòng; bản trước vòng phải lộ chữ thô ở props."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

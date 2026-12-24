@@ -1,7 +1,7 @@
 // nap.mjs: dữ liệu thử của HT94, chèn vào cụm dùng một lần đã dựng từ migration. Mọi tên nguồn thật do migration gieo bị thay hay xoá trước khi
 // app chạy; ba tên còn lại là tên GIẢ của luat-do.mjs. Tin của Căn giá tốt thấy lần đầu 20 ngày trước, ngoài cửa sổ 7 ngày của Dòng chảy dữ liệu:
-// trang ấy hiện nguyên chữ bài, kể cả ở bản sản xuất (ngoài phạm vi), nên không đặt tên giả vào bài nào nó hiện. Tên nhóm cũng để sạch: trang
-// Thu thập hiện nguyên tên nhóm ở mọi bản dựng (hàng HT95).
+// trang ấy hiện nguyên chữ bài, kể cả ở bản sản xuất (ngoài phạm vi), nên không đặt tên giả vào bài nào nó hiện. Cũng để sạch, chuyển sang
+// HT95: tên nhóm (trang Thu thập in nguyên văn) và chữ đường của tin ở Căn giá tốt (trang ấy in nguyên văn đường, toà, tầng, khu vực theo tin).
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ID } from "./luot.mjs";

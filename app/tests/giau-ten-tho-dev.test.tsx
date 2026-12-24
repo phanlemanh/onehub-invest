@@ -7,7 +7,10 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
+import React from "react"
+import { prerender } from "react-dom/static"
 
+import { AN_VOI_VIEWER } from "../src/components/ops/people/people-text"
 import { chanKenhGoLoi } from "../src/instrumentation-node"
 import { entriesFromRows, fold, maskSourceNames, type SourceNameEntry } from "../src/lib/mask-source-names"
 import { sourceRegistrySeeds } from "../../scripts/lib/tier-a-source-names.mjs"
@@ -201,5 +204,63 @@ test("HT94-AC-7: bộ che nhận chính các mục ấy vẫn đúng mọi ca c�
   for (const c of cases) {
     const muc = entriesFromRows((c.names ?? seeds).map((n) => ({ code: n.code, real_name: n.realName, ids: null, match_whole: (n as SourceNameEntry).wholeOnly === true })))
     assert.ok(maskSourceNames(dien(c.in), muc) === (c.out === null ? null : dien(c.out)), `bộ che sai ở ca «${c.ten}»`)
+  }
+})
+
+// ---- Trang một người: che chữ trước khi giao cho ô, chữ trên màn không đổi ----
+
+const TEP_BC = path.join(APP, "src/components/ops/people/person-bang-chung.tsx")
+/** Bản trước vòng: ô nhận chữ thô kèm bảng tên rồi mới che. */
+const VE_CU: [string, string][] = [
+  ["return { hien: hienBiDanh(kind, value, entries, xem), tel: value == null ? null : telHref(kind, value, xem) }", "return { kind, value, xem, entries } as never"],
+  [
+    "function GiaTri({ hien, tel }: { hien: string | null; tel: string | null }) {",
+    "function GiaTri({ kind, value, xem, entries }: any) {\n  const hien = hienBiDanh(kind, value, entries, xem)\n  const tel = value == null ? null : telHref(kind, value, xem)",
+  ],
+]
+
+test("HT94-AC-6: ô bằng chứng của trang một người nhận chữ đã che; vai Người xem thấy «Ẩn», vai xem được có nút gọi; chữ trên màn như trước vòng", async () => {
+  process.env.DATABASE_URL = "postgres://127.0.0.1:1/khong-dung" // pool của app đọc lúc import; mọi câu dưới đây trả dòng giả
+  ;(globalThis as { React?: unknown }).React = React
+  const { pool } = await import("../src/lib/db")
+  const luc = new Date("2026-12-01T03:00:00Z")
+  const dong = (sql: string): object[] => {
+    if (/AS co_bi_danh/.test(sql)) return [{ cloud: false, co_bi_danh: true }]
+    if (/FROM party_contacts/.test(sql)) return [{ kind: "sdt", kind_label: "SĐT", value: "+84911000095", rule_id: "thu", tier_label: null, evidence_tier: "observed", observed_at: luc, retracted_at: null }]
+    if (/a\.retired_at/.test(sql)) return [["ten", `Môi giới ${TEN}`], ["tai_khoan_nguon", "tk-thu"], ["sdt", "+84911000094"]].map(([kind, value]) => ({ object_key: "pty_thu", kind, label: null, value, source: "S03", first_seen: luc, retired_at: null }))
+    if (/AS rut/.test(sql)) return [{ rut: 0, su_kien: 0 }]
+    if (/r\.method/.test(sql)) return []
+    if (/to_regclass/.test(sql)) return [{ co: true }]
+    throw new Error("câu đọc lạ, ca này không trả dòng giả cho nó")
+  }
+  const goc = pool.query
+  ;(pool as unknown as { query: unknown }).query = async (sql: string) => ({ rows: dong(sql) })
+  const thuMuc = mkdtempSync(path.join(APP, "tests", ".ht94-cu-"))
+  try {
+    let cu = readFileSync(TEP_BC, "utf8")
+    for (const [tu, den] of VE_CU) {
+      assert.equal(cu.split(tu).length, 2, "không dựng lại được bản trước vòng")
+      cu = cu.replace(tu, () => den)
+    }
+    writeFileSync(path.join(thuMuc, "cu.tsx"), cu.replace(/from "\.\//g, 'from "@/components/ops/people/'))
+    type Vung = typeof import("../src/components/ops/people/person-bang-chung")
+    const [moi, truoc] = [await import("../src/components/ops/people/person-bang-chung"), (await import(path.join(thuMuc, "cu.tsx"))) as Vung]
+    const entries = entriesFromRows(HANG)
+    const chay = async (m: Vung, xem: boolean) => {
+      const cay = await m.VungBangChung({ partyKey: "pty_thu", xem, entries })
+      const { prelude } = await prerender(cay)
+      return { props: JSON.stringify(cay), html: await new Response(prelude).text() }
+    }
+    const [a, b, c, d] = [await chay(moi, true), await chay(truoc, true), await chay(moi, false), await chay(truoc, false)]
+    assert.deepEqual([LO.test(a.props), LO.test(b.props), LO.test(c.props), LO.test(d.props)], [false, true, false, true], "props của ô: bản mới sạch, bản trước vòng lộ")
+    assert.equal(a.html, b.html, "vai xem được: chữ trên màn phải như trước vòng")
+    assert.equal(c.html, d.html, "vai Người xem: chữ trên màn phải như trước vòng")
+    assert.match(a.html, /Môi giới/)
+    assert.deepEqual([...a.html.matchAll(/href="(tel:[^"]+)"/g)].map((x) => x[1]), ["tel:+84911000094", "tel:+84911000095"])
+    assert.equal(c.html.split(`>${AN_VOI_VIEWER}<`).length - 1, 4, "vai Người xem: bốn ô đều «Ẩn»")
+    assert.doesNotMatch(c.html + c.props, /tel:|0911|84911|tk-thu/)
+  } finally {
+    ;(pool as unknown as { query: unknown }).query = goc
+    rmSync(thuMuc, { recursive: true, force: true })
   }
 })
