@@ -10816,6 +10816,29 @@
       "ghi_chu": "Kề TV18 (lịch thu trên Ops, đang chờ): TV18 là lịch, hàng này là lịch sử lượt chạy; vòng của hàng này quyết gộp hay không. Chỉ mã S0x kèm vai trò (luật 6)."
     },
     {
+      "ma": "BT33",
+      "slug": "luot-ngan-hien-xong-ngay",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "BT33"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "BT6b"
+      ],
+      "cau_giao": "Lượt ngắn đã kết hiện «Xong» ngay ở sổ và trên màn, không đợi lượt sau hay hai giờ; bước mới chưa khai đứng đầu chuỗi thuộc đúng lượt của nó",
+      "bat_khi": "Trên Ops máy thu: hàng Đồng bộ máy chủ có lượt mới nhất chạy 1 trên 11 bước, đã kết, hiện «Xong» ở lần nạp sổ kế tiếp; cấy một bước chưa khai ở đầu chuỗi, hỏng ở lượt sau, thì lượt sau mang nhãn «Hỏng» và lượt trước giữ nguyên",
+      "vi_sao": "Đồng bộ máy chủ chạy 15 phút một lần và thường là lượt ngắn, nên hàng ấy trên màn hầu như luôn «Đang chạy» dù lượt đã xong. Hai việc lộ ra khi soát BT6b, gốc đều ở sổ của BT6.",
+      "vung": [
+        "pipeline/so-luot-chay/**",
+        "db/migrations/**"
+      ],
+      "ghi_chu": "Đổi AC-4 của hồ sơ BT6 so-luot-chay-moi-job đã ký, nên cần Mạnh duyệt phạm vi; view đổi bằng migration mới. Lượt 4 bước của Đồng bộ máy chủ là đoạn đầu của lượt đủ 11 bước: vòng phải quyết cách phân biệt đã kết với đang chạy tiếp. Giám sát giao thêm hàng 24/12."
+    },
+    {
       "ma": "BT9",
       "slug": "mot-cua-goi-model",
       "dot": "nen-ba-tang-1512",
