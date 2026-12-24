@@ -7,7 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, symlinkSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 
@@ -16,7 +16,6 @@ const MOC_LIB = new URL("../lib/thu-duoi-moc.mjs", import.meta.url).pathname;
 
 function dung(goc, soId) {
   const home = mkdtempSync(join(tmpdir(), "mocsym-"));
-  mkdirSync(goc, { recursive: true });
   const ids = Array.from({ length: soId }, (_, i) => 10_000 + i);
   writeFileSync(join(goc, "moc.json"), JSON.stringify({ daCo: ids }));
   return { home, ids };
@@ -27,7 +26,7 @@ const chay = (home, link, goc, tran) =>
   });
 
 test("2611-23 gọi qua SYMLINK: cắt mốc đúng trần và CÓ in kết quả (khuôn cũ im lặng thoát 0 → đỏ)", () => {
-  const goc = join(tmpdir(), "mocsym-goc-", String(Date.now()));
+  const goc = mkdtempSync(join(tmpdir(), "mocsym-goc-"));
   const { home, ids } = dung(goc, 250);
   const link = join(home, "moc-via-link.mjs");
   symlinkSync(MOC_LIB, link);
@@ -44,7 +43,7 @@ test("2611-23 gọi qua SYMLINK: cắt mốc đúng trần và CÓ in kết qu�
 });
 
 test("2611-23 gọi qua ĐƯỜNG THẬT vẫn cắt đúng (đối chứng)", () => {
-  const goc = join(tmpdir(), "mocsym-goc2-", String(Date.now()));
+  const goc = mkdtempSync(join(tmpdir(), "mocsym-goc2-"));
   const { home, ids } = dung(goc, 250);
   try {
     const r = chay(home, MOC_LIB, goc, 200);
@@ -57,7 +56,7 @@ test("2611-23 gọi qua ĐƯỜNG THẬT vẫn cắt đúng (đối chứng)", (
 });
 
 test("2611-23 không làm gì cũng KHÔNG im lặng: moc.json thiếu → in JSON lyDo, thoát 0", () => {
-  const goc = join(tmpdir(), "mocsym-goc3-", String(Date.now()));
+  const goc = mkdtempSync(join(tmpdir(), "mocsym-goc3-"));
   const { home } = dung(goc, 0);
   rmSync(join(goc, "moc.json"));
   const link = join(home, "moc-via-link.mjs");
