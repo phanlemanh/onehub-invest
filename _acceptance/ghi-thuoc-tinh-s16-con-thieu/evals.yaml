@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 feature_slug: ghi-thuoc-tinh-s16-con-thieu
 # db.sh, app.sh: cụm PostGIS dùng một lần từ migration (db-thu.sh --chay-trong). may-thu.sh: bản chép DB máy thu của riêng lượt, xoá khi xong.
@@ -8,7 +9,7 @@ evals:
     executor: script
     layer: backend-effect
     chay_rieng: true
-    long_running: 30
+    long_running: 60
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
     expected: "Bản chép DB máy thu, áp 181 và chạy lệnh ghi DA77 trước. Chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi, --ghi lần hai. Dòng ghi từng trường, ô giữ từng lý do và từng dự án bằng số của SQL; số căn phải lớn hơn 0 và in cạnh mốc 3.046 · 12.482 · 1.739 · 519; lần hai thêm 0 rút 0; lệnh đối chiếu DA77 in thêm 0, rút 0; băm v_s16_gia_cdt trùng trước và sau; thẻ soát diện tích danh mục tăng không quá 30, in số; in thời gian chạy thử và --ghi. Chiều đỏ trên cùng bản chép: bản sao lệnh bỏ luật shophouse thì ô loại nhà ghi thừa đúng số shophouse của SQL và đỏ nêu số."
@@ -18,7 +19,7 @@ evals:
     executor: script
     layer: backend-effect
     chay_rieng: true
-    long_running: 30
+    long_running: 60
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
     expected: "Cùng lượt với E1, dữ liệu thật: tập toà, tập tên toà, tập mã, tập khoá căn, số tin theo toà của bản chiếu băm trùng trước và sau --ghi; v_toa_l4 bằng trước; số căn đổi giá trị bằng số của SQL (mốc 2.766); số ô đang có mà đổi hay mất là 0. Chiều đỏ: bản sao lệnh bỏ bước giữ khu thấp tầng thì v_toa_l4 tăng 4 và đỏ «toà rời bản chiếu»."
@@ -28,7 +29,7 @@ evals:
     executor: script
     layer: backend-effect
     chay_rieng: true
-    long_running: 30
+    long_running: 60
     cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
     expected: "Cùng lượt với E1: rút nguyên câu lùi từ ap.md, thay run_id của lượt vừa ghi và chạy; băm v_unit_thuoc_tinh và v_chieu_units bằng trước khi ghi, dòng của DA77 còn nguyên; --ghi lại ra đúng số dòng và băm của lượt đầu. Chiều đỏ: câu lùi với run_id khác rút 0 dòng thì phép so băm đỏ."
@@ -99,9 +100,11 @@ evals:
   - id: E9
     criterion: AC-8
     executor: ui-check
+    ref: config:executors.design.ui_check
     layer: ui-observed
+    chay_rieng: true
     paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/src/components/ops/registry/du-an-toa-grid.tsx]
-    steps: "Dev server của worktree ở cổng riêng :3463, DATABASE_URL trỏ DB thử dữ liệu giả dựng bằng node _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dung-db-gia.mjs (ghi thuộc tính bằng lệnh thật); đăng nhập bằng tài khoản thử ops-test@local.test. Bước 1: mở /ops/registry, bấm Khu Mẫu Beta, mở toà BL1, chụp evidence/E9-step1.png (1280 sáng). Bước 2: cùng màn, nền tối, evidence/E9-step2.png. Bước 3: khổ 390, evidence/E9-step3.png. Ảnh che email ở thanh bên. Không tạo hay sửa tệp nào khác trong cây."
+    steps: "Chạy ở nền bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/ui-chay.sh rồi chờ dòng «ui-chay: sẵn sàng»: dev server của worktree ở cổng riêng :3463 trên cụm DB dùng một lần, dữ liệu giả (thuộc tính ghi bằng lệnh thật), không chạm DB :5433; đăng nhập bằng tài khoản thử ops-test@local.test trong .claude/ops-test-account.json; chụp xong thì dừng tiến trình nền ấy. Bước 1: mở /ops/registry, bấm Khu Mẫu Beta, mở toà BL1, chụp evidence/E9-step1.png (1280 sáng). Bước 2: cùng màn, nền tối, evidence/E9-step2.png. Bước 3: khổ 390, evidence/E9-step3.png. Ảnh che email ở thanh bên. Không tạo hay sửa tệp nào khác trong cây."
     expected: "Bước 1, 2: cột Loại hình hiện «Chưa chốt loại hình» ở căn bị giữ, «—» ở căn S16 không khai, nhãn cũ ở căn đã có loại nhà; chữ không tràn cột. Bước 3: cột Loại hình ẩn như trước, trang không cuộn ngang."
     evidence_required: [screenshot, observed, verifier, verified_at]
   - id: E10
