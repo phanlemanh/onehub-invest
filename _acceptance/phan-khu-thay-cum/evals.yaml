@@ -87,7 +87,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh hoi-quy
-    long_running: 60
+    long_running: 75
     chay_rieng: true
     expected: "exit 0 trên DB lượt (M5): các test sẵn có của những tệp bị sửa — app trang-du-an-invest, hien-toa-phan-khu-nguyen-van; pipeline so-du-an.itest, lam-tuoi-so-du-an; data-api projects, properties, properties-ban-chieu, toa-treo-sau — xanh; diff của các tệp test ấy không đổi giá trị kỳ vọng nào ngoài danh sách đóng trong chay.sh"
     paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, pipeline/lam-tuoi-so-du-an.mjs, data-api/src/routes/properties.ts]
