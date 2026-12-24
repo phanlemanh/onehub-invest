@@ -1087,6 +1087,10 @@ _Avoid_: shrink, tụt kho
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
 
+**Lượt chạy**: Một lần tác vụ chạy từ bước đầu tới bước cuối, ghi trong sổ lượt chạy ở máy thu; kết quả là «Xong», «Hỏng» (nêu bước hỏng đầu tiên), «Dừng giữa chừng» hoặc «Đang chạy». Lịch chưa ghi sổ thì «Chưa đo».
+- Code: `job_runs`, `LuotChay` · RESO: —
+_Avoid_: phiên chạy, lần thu (lần thu là của Nguồn kho)
+
 **Khoá an toàn**: Bảy lớp chặn agent gửi tin nhắn vào nhóm Zalo (luật 8) cộng hạ tầng thu; mỗi lớp «Ổn», «Hỏng» hoặc «Chưa kiểm được».
 - Code: `lockdown (LockdownLayer)` · RESO: —
 _Avoid_: Lockdown
