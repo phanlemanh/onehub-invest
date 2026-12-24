@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: e3140689b1e87ab66206dc051ee835afa2174042
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: tran-chung-tien-model

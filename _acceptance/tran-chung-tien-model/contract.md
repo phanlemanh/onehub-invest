@@ -5,7 +5,7 @@ slug: tran-chung-tien-model
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, ui, config]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-23-tran-chung-tien-model-design.md
@@ -96,3 +96,9 @@ Bốn ô có số lời thật, không tính ô trùng, cộng lại đúng 176.
 - Ba mức 8, 10, 20 USD ở AC-3 theo đề xuất kèm lời duyệt trần, giám sát đã chốt 23/12; đổi bằng một tệp cấu hình, không phải viết lại mã.
 - Việc áp lên DB máy thu đi theo chữ ký Cổng Bằng chứng; hồ sơ áp (lệnh, số chạy thử, sao lưu, lùi, kiểm sau) viết ở bước chấm.
 - Chưa chạy đường nền ở S1.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Ngoài-2: lần gửi lại bị trần từ chối thì sổ cuộc gọi không có dòng cho yêu cầu đã gửi, và người vận hành chỉ thấy báo hết trần, không thấy lỗi gốc của nhà cung cấp.
+  - Ngoài-3: hết trần chung thì bước rút mẫu soát báo nhầm là chạm trần 0,05 USD của bước, và thẻ soát tạo hôm ấy thiếu kết quả đọc, không tự bù.
+  - Ngoài-4: phép kiểm chặn gọi model ngoài máy thu ở mức lệnh chưa đủ chặt để tự lộ khi phần chặn hỏng theo hướng chặn mọi trường hợp; đối chứng có ở mức thấp hơn.
+  - Ngoài-5: mô tả của E4 kê ca «chặn lệnh chốt» mà lệnh của E4 không chạy; ca ấy chỉ được kiểm ở phép đo khác.
+  - Ngoài-6: phép kiểm «lượt đo chất lượng đọc dừng vì hết trần thì không ghi là đạt» vẫn xanh khi bỏ điều kiện mới, nên hỏng về sau sẽ không ai được báo.
