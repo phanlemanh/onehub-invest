@@ -1,0 +1,141 @@
+{
+ "feature_plain": "Trang Thu thập trên Ops máy thu có thêm vùng «Lượt chạy 7 ngày»: mỗi tác vụ của từng nguồn S0x đã chạy lúc nào, bao lâu, xong hay hỏng, và hỏng ở bước nào.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ hiện mỗi tác vụ một hàng, số lượt và giờ của từng lượt khớp đúng sổ lượt chạy."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chỉ thẳng bước hỏng bằng tên tiếng Việt, kèm giờ và mã thoát; bấm tên tác vụ để xem từng lượt. Xem được trên điện thoại."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tách bốn kết quả: xong, hỏng, dừng giữa chừng, đang chạy."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ nói «Chưa đo» kèm lý do cho lịch chưa ghi sổ, nêu rõ nguồn nào chưa đo và nguồn nào mới đo một phần; ngày cũ hiện «chưa ghi giờ»."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo đỏ trong bộ thử khi danh mục tác vụ của máy thu đổi mà màn chưa đổi theo."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có đủ màn trống, đang tải, lỗi có nút thử lại, và cảnh báo khi sổ ngừng cập nhật; các vùng khác vẫn dùng được."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đưa số nguồn có lượt chạy trên màn từ 0 lên 3: S03 phần nạp, S05 thu và nạp, S06 phần chế biến (7 trên 25 tác vụ). Đọc trong 2 giây kể cả khi sổ dài 90 ngày."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG để tên thật của nguồn lọt xuống trình duyệt; bước hay tác vụ chưa có nhãn thì nói rõ là chưa có nhãn."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG đưa sổ lượt chạy lên máy chủ; Ops trên máy chủ nói rõ phần này xem ở máy thu."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Đưa lượt chạy lên Ops trên máy chủ: hàng riêng, cần lời riêng của anh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Làm cho các nguồn còn lại, và phần thu của S06, ghi giờ từng bước: ZC36, ZC37 của làn thu."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Lịch thu, bật tắt, lần chạy kế, báo trễ: hàng TV18."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Bấm chạy lại, xem nhật ký thô, gửi cảnh báo."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Lượt trước 22/12: nhật ký cũ không ghi giờ."
+  }
+ ],
+ "scope_plain": "Năm việc dưới đây không nằm trong vòng này.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét mười chiều dưới đây; mỗi giá trị có ít nhất một ca thử."
+  },
+  {
+   "i": 1,
+   "p": "Mỗi dòng dưới là một chiều và các giá trị đã xét."
+  },
+  {
+   "i": 2,
+   "p": "Bốn kết quả của một lượt."
+  },
+  {
+   "i": 3,
+   "p": "Lượt không hỏng, hỏng một bước, hỏng hai bước."
+  },
+  {
+   "i": 4,
+   "p": "Lượt trong bảy ngày, đúng mép nửa đêm, ngoài hạn, và lượt cũ không ghi giờ."
+  },
+  {
+   "i": 5,
+   "p": "Tác vụ có nhãn, hai lịch trùng tên, tác vụ lạ, lịch khai chưa đo mà đã có số."
+  },
+  {
+   "i": 6,
+   "p": "Tên thường, tên mang tên thật của nguồn, bước lạ."
+  },
+  {
+   "i": 7,
+   "p": "Danh mục hai bên khớp, thêm, bớt, đổi thứ tự bước."
+  },
+  {
+   "i": 8,
+   "p": "Đọc đủ, trống, lỗi, chậm, sổ cũ."
+  },
+  {
+   "i": 9,
+   "p": "Xem ở máy thu và ở máy chủ."
+  },
+  {
+   "i": 10,
+   "p": "Máy bàn và điện thoại, nền sáng và nền tối."
+  },
+  {
+   "i": 11,
+   "p": "Sổ cỡ hiện tại và cỡ 90 ngày."
+  },
+  {
+   "i": 12,
+   "p": "Mỗi giá trị trên đều có ca thử mang tên."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Tên một lịch lạ có thể in nguyên ra màn, trong khi tên ấy có thể mang tên thật của nguồn. Đã sửa: không in tên lịch."
+  },
+  {
+   "i": 1,
+   "p": "Phép quét tên bỏ sót tên đã có nhãn: màn đẹp nhưng dữ liệu kèm theo vẫn lộ. Đã sửa: quét mọi tên trong sổ."
+  },
+  {
+   "i": 2,
+   "p": "Hai tiêu chí về kết quả lượt và «chưa đo» chỉ được thử bằng dữ liệu dựng tay. Đã sửa: thêm hai phép đo đi qua sổ thật."
+  },
+  {
+   "i": 3,
+   "p": "Câu «3 nguồn» nói quá: S06 mới có phần chế biến, chưa có phần thu. Đã sửa ở Hỏi-2, hợp đồng và chú thích trên màn."
+  },
+  {
+   "i": 4,
+   "p": "Không bước nào mở màn máy thu thật sau khi gộp. Đã sửa: có bước kiểm ghi hai cột số cạnh nhau."
+  }
+ ],
+ "analyst_plain": "Các phép kiểm đều mới viết trong vòng này nên không chạy được trên bản cũ để so. Bù lại, phép kiểm của sáu tiêu chí đầu có một bản cố ý làm hỏng và đều bắt được; tiêu chí bảy, tám có ca đối chứng; tiêu chí chín dựa vào câu đếm viết riêng trên sổ thật."
+}
