@@ -9,7 +9,7 @@ WITH sn AS (
 ), mh AS MATERIALIZED (SELECT du_an || '/' || ma_can AS k FROM v_s16_can WHERE mo_ho),
 nt AS (SELECT c.du_an, upper(btrim(c.ma_can)) AS ma FROM stg_s16_can_chi_tiet c JOIN sn USING (snapshot_id) GROUP BY 1, 2 HAVING count(DISTINCT coalesce(c.toa, '')) > 1),
 d AS MATERIALIZED (
-  SELECT DISTINCT ON (u.unit_key) u.unit_key, u.building_key, u.status, right(c.du_an, 12) AS da, c.height_type AS h, upper(btrim(coalesce(c.property_type, ''))) AS p,
+  SELECT DISTINCT ON (u.unit_key) u.unit_key, u.building_key, u.status, regexp_replace(c.du_an, '^[a-z0-9]+-', '') AS da, c.height_type AS h, upper(btrim(coalesce(c.property_type, ''))) AS p,
          c.area_using::numeric AS a_dung, c.area_building::numeric AS a_xay, c.bedroom::numeric AS pn, c.bathroom::numeric AS wc,
          upper(btrim(coalesce(CASE c.height_type WHEN 'HIGH_RISE' THEN c.balcony_direction WHEN 'LOW_RISE' THEN c.direction END, ''))) AS hg
     FROM stg_s16_can_chi_tiet c JOIN sn USING (snapshot_id)

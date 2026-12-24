@@ -97,9 +97,9 @@ test("TTC-AC-9 lớp đọc trả đúng giá trị của bộ phân xử và vi
     assert.deepEqual(x.nguon, ["S16"], `TTC-AC-9 nguồn ở ${r.unit_key}`)
     assert.equal(x.lanThu, "2026-11-18T01:00:00.000Z", `TTC-AC-9 mốc thu ở ${r.unit_key}`)
   }
-  // ba trường hợp biên của lõi tới tận lớp đọc: căn góc hai hướng, shophouse = commercial, PN/WC 0 = trống
+  // ba trường hợp biên của lõi tới tận lớp đọc: căn góc hai hướng, shophouse thấp tầng chờ chốt (DA81, mục 81), PN/WC 0 = trống
   assert.deepEqual(kq.data.get(can(1))!.huong, ["northeast", "northwest"], "TTC-AC-9 căn góc")
-  assert.equal(kq.data.get(can(2))!.loaiHinh, "commercial", "TTC-AC-9 shophouse")
+  assert.deepEqual([kq.data.get(can(2))!.loaiHinh, kq.data.get(can(2))!.loaiHinhCho], [null, true], "TTC-AC-9 shophouse thấp tầng")
   assert.deepEqual([kq.data.get(can(2))!.datDat, kq.data.get(can(2))!.timTuong], [95, null], "TTC-AC-9 thấp tầng: đất thay tim tường")
   assert.equal(kq.data.get(can(2))!.phongNgu, null, "TTC-AC-9 PN 0 thành giá trị")
   assert.equal(kq.data.get(can(3))!.loaiHinh, null, "TTC-AC-9 UNDEF thành giá trị")
@@ -209,9 +209,56 @@ test("DA77-AC-7 căn được S10 bù: hiện đủ hai mã nguồn, mốc «S16
   } finally { await db.query("ROLLBACK") }
 })
 
+test("DA81-AC-8 S16 có khai loại hình mà danh bạ chưa ghi → chờ chốt; UNDEF, chỉ có số bù, đã có loại hình → không; ô phủ không đổi; lưới hiện đúng nhãn", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server")
+  const { DuAnContent } = await import("../src/components/ops/registry/du-an-content")
+  const { DuAnToaGrid } = await import("../src/components/ops/registry/du-an-toa-grid")
+  const doc = async (l: typeof Lop) => {
+    const kq = await l.docThuocTinhDuAn([B1, B2], db)
+    if (!kq.thuocTinh.ok || !kq.phu.ok) return assert.fail("DA81-AC-8 đọc lỗi")
+    return { phu: kq.phu.data, cho: Object.fromEntries([...kq.thuocTinh.data].map(([k, v]) => [k, v.loaiHinhCho])), data: kq.thuocTinh.data }
+  }
+  const DUNG = { [can(1)]: false, [can(2)]: true, [can(3)]: false }
+  const dung = await doc(lop)
+  assert.deepEqual(dung.cho, DUNG, "DA81-AC-8 trạng thái chờ chốt lệch")
+  // Lưới thật của trang: căn 1 có loại hình, căn 2 shophouse thấp tầng, căn 3 UNDEF, căn 4 chưa có thuộc tính nào
+  const el = (await DuAnContent({ id: nutDuAn })) as ReactElement<DuAnProps>
+  const oLoai = (rows: HangToa[]) => Object.fromEntries(rows.map((r) => {
+    const html = renderToStaticMarkup(<DuAnToaGrid rows={[r]} />)
+    const o = html.split("<td").slice(1).map((x) => x.slice(x.indexOf(">") + 1).replace(/<[^>]*>/g, ""))
+    return [r.key, o]
+  }))
+  const hangCan = el.props.rows.find((r) => r.key === B1)!.subRows!
+  const o = oLoai(hangCan)
+  const cot = o[can(1)].indexOf("Căn hộ")
+  assert.ok(cot > 0, "DA81-AC-8 không tìm thấy cột Loại hình")
+  assert.deepEqual([can(1), can(2), can(3)].map((k) => o[k][cot]), ["Căn hộ", "Chưa chốt loại hình", "—"], "DA81-AC-8 cột Loại hình")
+  assert.ok(!o[can(4)].includes("Chưa chốt loại hình") && o[can(4)].includes("Chưa có thuộc tính"), "DA81-AC-8 căn chưa có thuộc tính nào")
+  const luoi = renderToStaticMarkup(<DuAnToaGrid rows={hangCan} />)
+  assert.deepEqual(["Chưa chốt loại hình", "Chưa có thuộc tính"].map((x) => luoi.split(x).length - 1), [1, 1], "DA81-AC-8 số nhãn trên lưới")
+  assert.match(readFileSync(join(APP, "../CONTEXT.md"), "utf8"), /\*\*Chưa chốt loại hình\*\*/, "DA81-AC-8 CONTEXT.md thiếu nhãn")
+  await db.query("BEGIN")
+  try {
+    // Căn chỉ có số bù của nguồn khác (luật DA77) và S16 khai UNDEF: vẫn «—»
+    await db.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thu' WHERE subject_key = $1 AND retracted_at IS NULL`, [can(3)])
+    await db.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, rule_id, evidence, observed_at)
+      VALUES ('Unit', $1, 'living_area', '45', 'observed', 'source_field', 'ttc-s10', '{"nguon":"S10"}', '2026-12-21T01:00:00Z')`, [can(3)])
+    const bu = await doc(lop)
+    assert.deepEqual([bu.data.get(can(3))!.nguon, bu.data.get(can(3))!.loaiHinhCho], [["S10"], false], "DA81-AC-8 căn chỉ có số bù")
+    // Lần thu sau không còn căn 2: trạng thái chờ vẫn đọc từ lần thu có căn đó
+    await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ('q__ttca_sau', 'vn', 'S16', '2026-11-25T01:00:00Z', '{}')`)
+    await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type) VALUES ('q__ttca_sau', $1, 'T1', 'QA1', 0, 'HIGH_RISE', 'APARTMENT')`, [DA])
+    assert.equal((await doc(lop)).cho[can(2)], true, "DA81-AC-8 lần thu sau thiếu căn thì mất trạng thái chờ")
+  } finally { await db.query("ROLLBACK") }
+  // Chiều đỏ: coi mọi ô loại hình trống là chờ chốt, không xét S16 khai gì → căn UNDEF hiện nhãn
+  const pha = await doc(await lopPha("coalesce(khai.co_khai, false) AS loai_hinh_cho", "(ket.loai_hinh IS NULL) AS loai_hinh_cho"))
+  assert.throws(() => assert.deepEqual(pha.cho, DUNG, "căn UNDEF hiện chờ chốt"), /căn UNDEF hiện chờ chốt/, "DA81-AC-8 bỏ điều kiện S16 mà phép đo không đỏ")
+  assert.deepEqual(pha.phu, dung.phu, "DA81-AC-8 ô phủ đổi theo trạng thái chờ")
+})
+
 // ---- Mức màn (TTC-AC-9, AC-10): render tĩnh component thật với dữ liệu lớp đọc trả về ----
 const ttMau = (o: Partial<Lop.ThuocTinhCan> = {}): Lop.ThuocTinhCan => ({ unitKey: can(1), thongThuy: 68.5, timTuong: 74.9, datDat: null, phongNgu: 2, wc: 1,
-  huong: ["northeast", "northwest"], loaiHinh: "apartment", giaCdt: 2_000_000_000, giaM2ThongThuy: 29_197_080, nguon: ["S16"], lanThu: "2026-11-18T01:00:00.000Z", ...o })
+  huong: ["northeast", "northwest"], loaiHinh: "apartment", loaiHinhCho: false, giaCdt: 2_000_000_000, giaM2ThongThuy: 29_197_080, nguon: ["S16"], lanThu: "2026-11-18T01:00:00.000Z", ...o })
 const hang = (k: string, tt: Lop.ThuocTinhCan | null | undefined) => ({ key: k, laCan: true, ten: k, phu: "", bac: "xac_minh", nguon: ["S16"], soTruc: null, soCan: null,
   ...(tt === undefined ? {} : { thuocTinh: tt }) })
 
