@@ -11,9 +11,9 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>343 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>229 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -64,10 +64,6 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-
-## Đang làm
-
-- Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng (`luot-chay-tren-ops`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -193,6 +189,7 @@ flowchart TD
 - Trên máy chủ, ô và lưới Khoá an toàn đọc khối lockdown máy thu đẩy lên; không có số thì 8/8 lớp «Chỉ kiểm ở máy thu», không lớp nào xanh; Kev gate và collector API ở Máy móc cùng trạng thái với Khoá an toàn (`lockdown-cloud-theo-facts`)
 - Route POST /api/v1/ops/zalo/login từ chối accountId không có trong danh sách tài khoản trước khi spawn openclaw channels login (`login-kiem-id`)
 - Một lớp lần đăng S03 duy nhất (pipeline/lib/lan-dang.mjs) quyết định bài ảnh nào thuộc lần đăng nào: dùng mã album khi nguồn có, không có thì ghép theo luật hiện có và ghi rõ là suy ra; transform-media, đọc ảnh bằng model và màn gắn nhãn cùng đọc từ đó; một lệnh đo báo ba nơi có khớp nhau và số trước, sau (`lop-bai-dang-chung`)
+- Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng (`luot-chay-tren-ops`)
 - DA5 — tin S06 không còn mã căn và số nhà rác từ cờ nguồn, và mang toà từ trường block của nguồn thành phát biểu (`ma-can-s06-sach`)
 - Mỗi mã dự án S06 có từ 10 tin căn hộ đang rao thành bí danh của đúng một nút dự án — nút có sẵn hoặc nút ứng viên máy đúc hàng loạt từ mã — qua một thẻ luật theo nguồn mà Mạnh xem mẫu trước khi áp, nên tin S06 đọc được dự án của mình qua bí danh (`ma-du-an-s06-thanh-nut`)
 - Người gắn nhãn mở màn gắn nhãn trên /ops, gắn trường lõi cho tin của lát mà không thấy giá trị máy đoán, và 20% tin được gắn trùng để đo đồng thuận (`man-gan-nhan-mu`)
