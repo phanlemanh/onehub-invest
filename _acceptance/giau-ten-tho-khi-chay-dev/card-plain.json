@@ -1,0 +1,38 @@
+{
+ "feature_plain": "Khi app chạy ở chế độ phát triển, tên nguồn thật sẽ không còn lọt xuống trình duyệt qua kênh gỡ lỗi. Đã đo 24/12: bản phát triển lọt ở 2 trong 7 trang Ops (Người, Chất lượng dữ liệu), bản sản xuất 0 trong 7. Các trang Ops còn lại và trang Invest chưa đo.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ mở 15 trang bằng 19 lượt, với tên nguồn giả, ở bản phát triển: không lượt nào để lọt tên xuống trình duyệt."},
+  {"id":"AC-2","p":"Sẽ chạy cùng phép đo trên mã cũ để chứng số 0 có nghĩa: ở mã cũ từng lượt phải lọt tên, tối đa 3 lượt được miễn và phải nói lý do."},
+  {"id":"AC-3","p":"Sẽ báo đỏ khi ai thêm trang mới đọc bảng tên nguồn mà chưa đưa vào danh sách đo."},
+  {"id":"AC-4","p":"Sẽ báo đỏ khi nâng Next làm chỗ chặn mất tác dụng. Chỗ chặn dựa vào cách viết bên trong Next 16.4.6 đang dùng."},
+  {"id":"AC-5","p":"Sẽ chứng bản sản xuất không đổi gì: vẫn 0 lượt lọt, cùng nội dung, không tải chậm hơn."},
+  {"id":"AC-6","p":"Sẽ giữ nguyên chữ trên màn ở bản phát triển, không thêm lỗi nào."},
+  {"id":"AC-7","p":"Sẽ giấu tên ngay trong danh sách tên nguồn, nên đưa danh sách ấy đi đâu cũng chỉ lộ mã; việc che tên trên màn vẫn đúng như trước."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"Không đổi trang Nguồn dữ liệu: trang ấy cố ý hiện tên thật cho admin ở máy thu."},
+  {"id":"OOS-2","p":"Không che chữ bài gốc và tên nhóm ở trang Gắn nhãn và Dòng chảy dữ liệu. Bài nào viết tên nguồn trong chữ thì màn vẫn hiện tên ấy, ở cả bản sản xuất. Máy đề nghị mở một hàng riêng."},
+  {"id":"OOS-3","p":"Lỗi hiện trên màn ở bản phát triển chưa được đo. Hai đường khác mà chỗ chặn không che (dữ liệu truyền giữa các phần của trang, dòng nhật ký) thì có đo và sửa ở 15 trang."},
+  {"id":"OOS-4","p":"Trang ngoài 15 trang được hưởng cách chặn chung nhưng không được đo."},
+  {"id":"OOS-5","p":"Trang đang báo lỗi cơ sở dữ liệu chưa được đo; riêng trang Thu thập đã do BT6b xử."},
+  {"id":"OOS-6","p":"Không đổi cách máy thu mở Ops, và không đụng phần BT6b đang sửa."},
+  {"id":"OOS-7","p":"Không gỡ cách che riêng của BT6b; nó vẫn đúng và là lớp thứ hai."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Bốn đường tên có thể lọt, đo ở năm nơi trình duyệt nhận dữ liệu (AC-1)."},
+  {"i":1,"p":"15 trang: 4 trang Invest, 11 trang Ops. Danh sách do máy lần theo mã nguồn, không kê tay (AC-3)."},
+  {"i":2,"p":"19 lượt mở: 15 trang lúc mới mở, cộng mở ngăn hồ sơ người, hồ sơ đã gộp, đi bằng cách bấm liên kết, và một thao tác ở trang Căn giá tốt."},
+  {"i":3,"p":"Ba bản chạy: phát triển trước và sau việc này, và sản xuất (AC-1, AC-2, AC-5)."},
+  {"i":4,"p":"Về sau: nâng Next (AC-4) và thêm trang mới (AC-3) đều có bài kiểm báo đỏ."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Phép đo ban đầu có thể báo 0 mà thật ra chưa đo gì ở 13 trang. Nay từng lượt phải lọt ở mã cũ, hoặc nói rõ lý do."},
+  {"i":1,"p":"Trang Người truyền cả danh sách tên giữa các phần của trang, cách chặn chính không che được. Đã thêm việc giấu tên trong danh sách và bốn lượt mở nữa."},
+  {"i":2,"p":"Trang Gắn nhãn và Dòng chảy dữ liệu hiện nguyên chữ bài, kể cả ở bản sản xuất. Đã ghi rõ là ngoài việc này."},
+  {"i":3,"p":"Đổi cấu hình Next mà phép đo không bị coi là cũ. Đã thêm các tệp ấy vào vùng theo dõi."},
+  {"i":4,"p":"Đổi một phần dùng chung làm danh sách trang đổi theo mà không ai biết. Đã mở rộng vùng theo dõi."},
+  {"i":5,"p":"Trang tự đọc tên nguồn bằng câu riêng thì bài kiểm danh sách không bắt được. Đã ghi là giới hạn."},
+  {"i":6,"p":"Bài kiểm nâng Next có thể đọc nhầm tệp. Đã chỉ đích danh tệp Next đang dùng."},
+  {"i":7,"p":"Phép so chữ dễ báo đỏ oan vì các ô đếm giờ. Đã đổi sang chỉ đếm chỗ khác thật."}
+ ]
+}
