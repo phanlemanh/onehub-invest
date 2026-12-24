@@ -5,11 +5,11 @@ slug: giau-ten-tho-khi-chay-dev
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [config]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-24-giau-ten-tho-khi-chay-dev-design.md
 lo_trinh_ma: HT94
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-24
 ---
 
 # Acceptance Contract: giau-ten-tho-khi-chay-dev
