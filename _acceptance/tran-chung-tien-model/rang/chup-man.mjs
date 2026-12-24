@@ -17,6 +17,7 @@ const URL_TRANG = `http://localhost:${CONG}/ops/ai-calls`;
 const DB = process.env.DATABASE_URL ?? "";
 if (!/^\/oneinvest_suite_/.test(new URL(DB).pathname)) throw new Error("chup-man: chỉ chạy trên DB của riêng lượt");
 await apNeuThieu183(DB);
+console.log(`commit ${spawnSync("git", ["rev-parse", "HEAD"], { cwd: GOC, encoding: "utf8" }).stdout.trim()}`); // người chấm E10 so ảnh với bản đang chấm
 const c = new pg.Client({ connectionString: DB });
 await c.connect();
 // Bản chép dừng ở lượt đẩy trước nên hôm nay chưa có lời nào: thêm ba dòng để số «Hôm nay» khác 0.
