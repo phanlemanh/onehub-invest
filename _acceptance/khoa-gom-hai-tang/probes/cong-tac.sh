@@ -32,9 +32,12 @@ trap 'exit 130' INT TERM
 RC=0
 chay() { local db=$1 tep=$2; local t0=$SECONDS; DATABASE_URL="$(U $db)" node "$tep" > "$RA/log-$db-$(basename "$(dirname "$(dirname "$tep")")").txt" 2>&1 || { echo "ĐỎ: transform lỗi trên $db"; tail -5 "$RA"/log-$db-*.txt; exit 1; }; echo "  transform $db: $((SECONDS - t0))s"; }
 
-SHA="$(git rev-parse origin/main)"; echo "đường chuẩn: origin/main $SHA"
+CHUAN="${GT5_CHUAN:-origin/main}"  # HT89: GT5_CHUAN=<sha main trước GT5> đo vế «tắt thì như cũ» với mã chưa có GT5
+SHA="$(git rev-parse "$CHUAN^{commit}")" || { echo "ĐỎ: không có commit đường chuẩn $CHUAN"; exit 2; }
+echo "đường chuẩn: $CHUAN $SHA"; echo "mã đang đo: $(git rev-parse HEAD), $(git status --porcelain -- pipeline | wc -l | tr -d ' ') tệp pipeline/ sửa dở"
 git worktree add --detach "$WT" "$SHA" >/dev/null 2>&1 || { echo "ĐỎ: không dựng được worktree tạm"; exit 2; }
 ln -s "$ROOT/pipeline/node_modules" "$WT/pipeline/node_modules" 2>/dev/null || ln -s "$(readlink "$ROOT/pipeline/node_modules")" "$WT/pipeline/node_modules"
+GIA="$(node _acceptance/khoa-gom-hai-tang/probes/gt5-trung-ma.mjs "$WT/pipeline/transform-zalo.mjs" "$F2")"; case $? in 0|3) echo "$GIA";; *) exit 2;; esac
 dung_thu $BASE || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 chay $BASE "$WT/pipeline/transform-zalo.mjs"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s1.json"
 echo "== công tắc vắng"; chay $BASE "$F2"; DATABASE_URL="$(U $BASE)" node $D chup "$RA/s2.json"; node $D so-sanh "$RA/s1.json" "$RA/s2.json" bang || RC=1
@@ -62,5 +65,6 @@ DATABASE_URL="$(U $BAT)" node "$F2" >"$RA/log-bat.txt" 2>&1 || { tail -5 "$RA/lo
 grep -E "gom hai tầng|dedup:" "$RA/log-bat.txt"
 DATABASE_URL="$(U $BAT)" node $D chup "$RA/s4.json"; node $D so-sanh "$RA/s1.json" "$RA/s4.json" khac || RC=1
 cp "$(grep -o '→ .*\.tsv' "$RA/log-bat.txt" | sed 's/^→ //')" "$RA/bang-doi.tsv" 2>/dev/null || true
+echo "$GIA"
 [ $RC = 0 ] && echo "XANH: cong-tac" || echo "ĐỎ: cong-tac"
 exit $RC
