@@ -340,8 +340,9 @@ test("BT21-AC-2 đúng khuôn: bản hỏng khuôn, lượt đứt, hỏng trọ
 });
 /** Lượt hỏng trọn do chính lớp ghi của bộ thu tạo ra, chạy ở tiến trình riêng: ranh giới không cho scripts nhập mã collector. */
 function banThat(goc, coverage, them = "") {
-  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const { SnapshotWriter } = await import(process.argv[1]);
-    const w = new SnapshotWriter(process.argv[2], "vn", process.argv[3]);
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const [, lop, goc, ten] = process.argv;
+    const { SnapshotWriter } = await import(lop);
+    const w = new SnapshotWriter(goc, "vn", ten);
     await w.finalize(${JSON.stringify(coverage)}${them});`,
   pathToFileURL(path.join(REPO, "collector/src/core/storage.ts")).href, goc, TEN.S10], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
