@@ -65,7 +65,7 @@ thước mốc MSD1 đọc số «đạt cả bốn chuẩn» ở dòng cuối.
 |---|---|---|---|---|
 | S01 | đạt 29/29 | 78 giờ / 192 | 1.104 căn thấy trong 35 ngày | 2 lượt, 433 mục một ngày |
 | S02 | đạt 8/8 | 175 / 192 | 43 trên 43 thị trường trong 8 ngày | 2 lượt, 274 mục một ngày |
-| S03 | đạt 8.845/8.845 | 3 / 72 | 344,9 tin bán mới một ngày | 0 lần dừng khẩn từ 30/10 |
+| S03 | đạt 8.845/8.845 | 3 / 72 | 344,9 tin mới một ngày (bán 151,4 và thuê 201,0 khi đếm lại 09:40) | 0 lần dừng khẩn từ 30/10 |
 | S06 quét đủ | đạt 80/80 | vùng cũ nhất 12 / 36 | 5 vùng, 27.165 tin bán trong 36 giờ | 2 lượt, 115.897 mục một ngày |
 | S06 đuôi | đạt 413/413 (2 ngày) | như trên | như trên | 221 bản một ngày (12 ngày) |
 | S06 số người bán | đạt 2/2 (2 ngày) | như trên | ngoài phạm vi, vì tỉ lệ có số là chất lượng tin | 840 số một ngày (13/12) |
@@ -74,7 +74,10 @@ thước mốc MSD1 đọc số «đạt cả bốn chuẩn» ở dòng cuối.
 | S10 | đạt 1/1 | 65 / 192 | 37 dự án có hàng, lượt trước 34 | 2 ngày trong bảy ngày (10 và 14/12) |
 | S16 | đạt 1/1, 0 mục | **624 / 192** | không khai, vì sắp tạm dừng | không khai, cùng lý do |
 
-Số căn S01 đếm từ kho bản thu, chưa đếm bằng bảng nạp; phép đo E10 buộc hai cách ra cùng số.
+**Sửa sau Cổng Phạm vi (24/12, 09:45).** Hai số trong bảng đã trình ghi sai cách đếm:
+- S03: 344,9 là mọi tin mới, cả bán lẫn thuê; bản trình ghi nhầm «tin bán». Lời 31/10 là «200 tin một ngày», không nói riêng tin bán. Lệnh đếm mọi tin.
+- S01: 1.104 đếm trên đĩa. Bảng nạp có 1.003, vì bốn bản trên đĩa chưa nạp (ba bản 21–23/12 và một bản 20/11 ở vùng cả nước, 262 mục). Lệnh đếm
+  bảng nạp, vì tin chưa nạp thì chưa ai dùng được. E10 so hai cách trên cùng tập bản đã nạp và in riêng số bản chưa nạp.
 
 Lệch của S09 là bảng khuôn đòi hai trường mà bộ thu hiện hành thôi ghi. BT3 đã ghi đây là giới hạn; sửa ở BT4. Lệnh vẫn báo lệch cho tới lúc ấy.
 
@@ -98,7 +101,7 @@ Hạn tươi giữ nguyên như sổ đang ghi. «Lời đã có» là lời M�
 |---|---|---|---|---|---|---|
 | S01 | từ 1.000 căn thấy trong 35 ngày | 1.104 | 1.000: lời 31/10; cửa sổ 35 ngày: đề nghị | tối đa 2 lượt, 600 mục một ngày | 2 · 433 | đề nghị, 600 là trần đang cài trong mã |
 | S02 | từ 36 trên 43 thị trường trong 8 ngày | 43 | đề nghị (liên làn) | tối đa 2 lượt, 600 mục một ngày | 2 · 274 | đề nghị |
-| S03 | từ 200 tin bán mới một ngày, trung bình bảy ngày | 344,9 | lời 31/10 | 0 lần dừng khẩn trong bảy ngày | 0 | luật 8 |
+| S03 | từ 200 tin mới một ngày (bán và thuê), trung bình bảy ngày | 344,9 | lời 31/10 | 0 lần dừng khẩn trong bảy ngày | 0 | luật 8 |
 | S06 | đủ 5 vùng và từ 25.000 tin bán trong 36 giờ | 5 · 27.165 | 5 vùng: lời 31/10; 25.000: đề nghị (liên làn) | quét đủ 2 lượt, 150.000 mục; đuôi 288 bản; số 840 một ngày | 2 · 115.897; 221; 840 | 2 lượt: lời 31/10; 840: ba lượt 280 đang cài; 150.000 và 288: đề nghị |
 | S08 | từ 95% số căn của lượt cao nhất trong bốn lượt trước | 98,8% (21.625 / 21.880) | 5%: mức co rút của NK2, đã ký; bốn lượt: đề nghị | tối đa 1 ngày thu trong bảy ngày | 1 | luật 5 |
 | S09 | 100% số căn nguồn công bố | 100% | đề nghị (làn thu) | tối đa 2 ngày thu trong bảy ngày | 2 | đề nghị: lịch tuần và lượt danh bạ tháng |
