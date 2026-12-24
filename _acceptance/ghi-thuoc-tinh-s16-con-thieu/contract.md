@@ -5,9 +5,9 @@ slug: ghi-thuoc-tinh-s16-con-thieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-24
 design_doc: docs/superpowers/specs/2026-12-23-ghi-thuoc-tinh-s16-con-thieu-design.md
 ---
 
