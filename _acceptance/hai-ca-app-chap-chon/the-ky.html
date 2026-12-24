@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HT90 hai ca app chập chờn — thẻ ký</title>
+<style>:root{color-scheme:light dark}body{font:15px/1.45 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:16px 0 4px}p,ul{margin:4px 0}ul{padding-left:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8886;padding:5px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;word-break:break-word;border:1px solid #8886;border-radius:6px;padding:10px;font-size:13px}.mo{opacity:.75}</style>
+<h1>HT90 hai ca app chập chờn — Cổng Bằng chứng</h1>
+<p>Hai bài kiểm tự động của app thôi báo đỏ oan, và vẫn báo đỏ khi sản phẩm hỏng thật. Không tệp sản phẩm nào đổi. <b>Máy khuyên ký.</b></p>
+<h2>Đã chứng</h2>
+<table><tr><th>Bài kiểm</th><th>Đỏ oan vì</th><th>Đã thử</th></tr>
+<tr><td>TA-AC-3, bộ quét API</td><td>Đọc kết quả trước khi nó tới đủ</td><td>4/4 cảnh đúng: bản cũ đỏ, bản mới xanh, bộ quét hỏng thì vẫn đỏ</td></tr>
+<tr><td>DO3-AC-7, khối Làm giàu</td><td>Lượt chạy vắt qua nửa đêm</td><td>5/5 cảnh đúng: bản cũ đỏ, bản mới xanh, mã đếm hỏng thì vẫn đỏ</td></tr></table>
+<p>Lượt chấm 2 đạt: chín bộ kiểm chung thoát 0, trong đó bộ kiểm giao diện của app chạy 1.658 ca, 0 ca đỏ.</p>
+<h2>Cần biết trước khi ký</h2>
+<ul><li><b>Lượt chấm 1 bị trả lại</b> vì một bài kiểm của bộ thu S06, không thuộc việc này. HT91 đã sửa bài ấy và vào nhánh chính sáng 24/12. Lượt 2 xanh khi chưa có bản sửa đó.</li>
+<li>Chưa bắt được lần đỏ TA-AC-3 trong tự nhiên; cảnh đỏ do máy dựng. Lần đỏ DO3-AC-7 đêm 24/12 không tìm được nhật ký.</li>
+<li>Tám mục phụ máy đã xếp: sáu ghi thành giới hạn, hai chấp nhận không sửa. Tất cả chỉ chạm người làm kỹ thuật.</li>
+<li>Máy không tự thông: báo cáo có một câu ở mục phải để trống, nên cửa máy thông đòi người ký.</li></ul>
+<h2>Dòng ký</h2>
+<p>Thay <code>___</code> bằng <code>ký</code>, hoặc <code>trả lại: lý do</code>. Ký xong giám sát gộp khi CI xanh; không có bước áp nào.</p>
+<pre>/acceptance-gate:signoff hai-ca-app-chap-chon Ngoài-1: ghi Known limits; Ngoài-2: chấp nhận, không sửa; Ngoài-3: ghi Known limits; Ngoài-4: ghi Known limits; Ngoài-5: ghi Known limits; Ngoài-6: chấp nhận, không sửa; Ngoài-7: ghi Known limits; Ngoài-8: ghi Known limits; cắt/hoãn: đồng ý cắt; Treo: phê hết; gộp: khi CI xanh; ký hay trả: ___</pre>
+<p class="mo">Chi tiết từng phép đo: evidence-page.html, thẻ đầy đủ: card.html, cùng thư mục hồ sơ.</p></html>
