@@ -1,6 +1,6 @@
 # Nháp trả lời issue 822 sau khi bản 0.3.0 và 0.3.1 chạy
 
-**Trạng thái: nháp, chưa đăng.** Đăng cần lời riêng của Mạnh, sau khi `kiem-sau.sh --chang-b` đạt. Sửa 24/12 11:05: PB42 gán dự án cho toà treo sâu đã lên (bản 0.3.1).
+**Trạng thái: nháp, chưa đăng.** Đăng cần lời riêng của Mạnh. `kiem-sau.sh --chang-b` đã đạt 24/12 11:08. Sửa 24/12 11:05: PB42 gán dự án cho toà treo sâu đã lên (bản 0.3.1).
 
 ---
 

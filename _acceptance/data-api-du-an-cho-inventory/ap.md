@@ -311,11 +311,15 @@ Trả lời trên issue 822 cần lời của Mạnh. Khi trả lời, bỏ lờ
 - **B3, 23/12 17:14 giờ VN, xong.** Lượt cloud-sync của launchd tự chép (run `20261223095742-a38995`), không chạy tay.
   - Hai phía bằng nhau: 706 dòng, 706 active, 865 toà, 287.207 căn, giờ đổi `2026-12-23 09:43:09.392+00`; md5 nội dung 18 cột bằng nhau. Bộ soát tên nguồn của lượt đạt.
   - Chưa phải lùi. Lúc ấy API vẫn 0.2.0.
-- **B4, 23/12 21:22 giờ VN, đã đẩy; còn chờ Mạnh chạy lệnh kiểm bằng khoá thật.** Lời Mạnh gõ ở phiên giữ việc: «Cho đẩy», trả lời câu «cho tôi nâng DB bản mẫu, đẩy data-api 0.3.0 lên `vnre.io`, và quay về bản 0.2.0 nếu phải lùi không».
+- **B4, 23/12 21:22 giờ VN, xong; kiểm bằng khoá thật đạt 24/12 11:08.** Lời Mạnh gõ ở phiên giữ việc: «Cho đẩy», trả lời câu «cho tôi nâng DB bản mẫu, đẩy data-api 0.3.0 lên `vnre.io`, và quay về bản 0.2.0 nếu phải lùi không».
   - **Chỗ lùi** (hai bản dựng của commit công khai `7403a153d`, đọc từ trạng thái commit trên GitHub, không đọc từ trang Vercel): `vnre-data-api` → `52iSWzaP3D8L4z2Rqi7gaG7gwRcw`; `vnre-data-api-sandbox` → `2mtjnvjJzWozZkM9RmFS3GnKp2Gk`.
   - DB bản mẫu, 21:18: đã nâng, 7/7 view, ba dự án mẫu, 2 khoá thử giữ nguyên.
   - Ngay trước khi đẩy, sổ hai phía vẫn bằng nhau: 706 dự án, 865 toà, 287.207 căn, cùng giờ đổi.
   - Đẩy: main `41730598d`, cây data-api `8b256f885`, cha `7403a153d`, ảnh chụp `5337eadd5`; 23 tệp, đều của PB41; soát 0 tên nguồn, 0 số điện thoại, 0 khoá.
   - Bản mới: `vnre-data-api` → `8izdvJNAz87MmfmTc6simnahwxsX`; `vnre-data-api-sandbox` → `GPP32X66iTEhsHTW3dA3uoKbEhgY`. `/health` ra `0.3.0` ở cả hai nơi lúc 21:22.
   - Bản mẫu bằng khoá thử: `updatedSince=2000-01-01T00:00:00Z` ra tổng 3 (active, merged, retired). Bản thật không khoá: `/docs`, `/openapi.json` 200, `/v1/projects` 401.
-  - Chưa đo: `/v1/projects` của bản thật bằng khoá thật. Khoá chỉ Mạnh giữ.
+  - **Kiểm bằng khoá thật, Mạnh chạy `kiem-sau.sh --chang-b` 24/12 11:08 giờ VN: đạt, dòng cuối `XONG`.** Lúc chạy, `vnre.io` đã là bản 0.3.1 (PB42 gán dự án cho toà treo sâu đẩy 24/12 09:47), nên số này đo trên 0.3.1; bản 0.3.0 chưa từng được đo bằng khoá thật.
+    - Đọc trọn 706 mã khác nhau trên tổng 706; `du-an active 706 · sổ 706`; `phan-doi 706 · sổ 706`, tám trang đều 200; `ma-mat 0` với hai lần chụp mã trước và lần này.
+    - Khoá danh bạ khớp máy thu: mã nguồn bị từ chối `400 SOURCE_CODE_NOT_ACCEPTED`. `tra-can` không chạy vì không truyền căn mẫu.
+    - Mã chụp lần này: `~/.local/share/onehub/pb41/ma-da-giao-20261224T040809Z.json`.
+  - Không phải lùi về 0.2.0.
