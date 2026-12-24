@@ -40,8 +40,11 @@ const C = await mo("cloud_that");
 await C.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN')");
 await nanCloud(C);
 await C.query("DROP TABLE public.ref_thu");
-for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"]]) await C.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
-await C.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
+// Bản nguồn cũ hơn một migration thì thiếu bảng của nó: vẫn đo hết các bảng đang có, cuối cùng thoát 3 và nêu bảng thiếu.
+const coBang = new Set((await C.query("SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND relname = ANY($1)", [FILL_CLOUD])).rows.map((x) => x.relname));
+const BANG_CO = FILL_CLOUD.filter((t) => coBang.has(t));
+for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"]]) if (coBang.has(b)) await C.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
+await C.query(`TRUNCATE ${BANG_CO.map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
 await C.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
 // Bản chép có thể mang sổ băm của lượt thật: bỏ, cloud thử trống nên sổ phải dựng lại từ đầu. Gỡ trigger lịch sử khi đổi dữ liệu thử.
 await M.query("TRUNCATE cloud_sync_ledger, cloud_sync_ledger_meta");
@@ -97,14 +100,13 @@ const kiemHaiPhia = async (ten) => {
 // Đỉnh bộ nhớ của lượt trọn, mã đối chứng trước, rồi mã mới, cùng dữ liệu, cùng cloud trống.
 const nen = await luot(MA_NEN, "tron");
 inLuot("trọn, mã đối chứng", nen);
-await C.query(`TRUNCATE ${FILL_CLOUD.map((t) => `public.${q(t)}`).join(", ")}, sync_stage.swaps, sync_stage.rows CASCADE`);
+await C.query(`TRUNCATE ${BANG_CO.map((t) => `public.${q(t)}`).join(", ")}, sync_stage.swaps, sync_stage.rows CASCADE`);
 await M.query("TRUNCATE cloud_sync_ledger, cloud_sync_ledger_meta");
 const tron = await luot(MA_MOI, "tang-dan");
 inLuot("1 trọn", tron);
 const phai = SC.FILL.filter((t) => !SC.BANG_NGUOI.includes(t)).map(SC.RENAME);
 const thieu = phai.filter((b) => !(b in (tron.counts ?? {})));
-if (thieu.length) ket(3, `thiếu ${thieu.length} trên ${phai.length} bảng của lượt thật: ${thieu.join(", ")}`);
-console.log(`  ${phai.length} bảng, ${Object.values(tron.counts).reduce((a, b) => a + b, 0)} dòng`);
+console.log(`  ${phai.length - thieu.length} trên ${phai.length} bảng, ${Object.values(tron.counts).reduce((a, b) => a + b, 0)} dòng`);
 if (tron.kieu !== "tron") hong.push("lượt 1 phải chép trọn");
 if (tron.rssMB > nen.rssMB * 1.1) hong.push(`bộ nhớ lượt trọn ${tron.rssMB} MB, quá 110 % của ${nen.rssMB} MB`);
 await kiemHaiPhia("lượt 1");
@@ -143,4 +145,5 @@ if (lech.length !== 1 || !/^nights: 1 dòng khác/.test(lech[0])) hong.push("ph�
 for (const c of [M, C, sys]) await c.end();
 for (const h of hong) console.log(`ĐỎ ${h}`);
 console.log("mạng và cloud thật: chưa đo");
+if (!hong.length && thieu.length) ket(3, `thiếu ${thieu.length} trên ${phai.length} bảng của lượt thật: ${thieu.join(", ")}`);
 process.exit(hong.length ? 1 : 0);
