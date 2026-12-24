@@ -260,7 +260,21 @@ khoảng 7 phút, lùi chặng một khoảng 10 phút. Sao lưu trên máy thu 
 | ba phép đếm của `sau-ap.sh`, chưa kể chép DB | 21 giây | dưới 1 phút |
 | lùi chặng hai | 6,1 phút | 8,5 phút |
 | lùi chặng một | khoảng 9,5 phút | 13 phút |
+| `sau-ap.sh` trọn: chép DB rồi đếm | chép 2,2 phút + đếm 21 giây | 3,5 phút — **CHƯA ĐO trên máy thu** |
 
-Từ lúc dừng thật 22:35: chặng một kiểm xong khoảng 22:45, chặng hai kiểm xong khoảng 22:55, còn khoảng 30 phút tới mốc lùi 23:25 cho bước chép DB và đếm của `sau-ap.sh`. Phải lùi ở 23:25 thì xong khoảng 23:40.
-Máy thu bận thì lâu hơn: từ 23/12 tới nay một lượt nạp nhanh từng mất gần 17 phút riêng bước nạp. Khi ấy theo đúng luật mở chặng hai ở lịch trên, không cố cho kịp.
-**Chưa đo trên máy thu:** bước chép DB của `sau-ap.sh`.
+Bước chép đo riêng trên M5 lúc 04:11 ngày 25/12, đúng đường `db-thu.sh` mà `sau-ap.sh` dùng trên máy thu, nguồn 9,3 GB: đọc và nạp 114 giây, `VACUUM ANALYZE` 13 giây, `ANALYZE` 5 giây. Máy thu có thể chậm hơn hệ số 1,35,
+nên lịch dưới đây dành cho `sau-ap.sh` 10 phút, khoảng ba lần số ước.
+
+**Mốc giờ, tính với lúc dừng thật 22:35 và mốc lùi 23:25** (cụ thể hoá luật mở chặng hai ở lịch trên, không đổi luật):
+
+| Mốc | Giờ |
+|---|---|
+| chặng một kiểm xong, nếu nạp như thường | khoảng 22:45 |
+| chặng hai kiểm xong, nếu nạp như thường | khoảng 22:55 |
+| `sau-ap.sh` xong theo số ước | khoảng 22:59, còn dư 26 phút tới mốc lùi |
+| **muộn nhất phải bắt đầu `sau-ap.sh`** | **23:15**; tới giờ ấy chưa bắt đầu được thì lùi chặng hai |
+| lùi từ 23:25 | xong khoảng 23:40 nếu nạp như thường, khoảng 23:47 nếu máy bận bằng ngưỡng dưới đây |
+
+**Lượt nạp chặng một quá 12 phút thì dừng ở chặng một, chặng hai để hôm khác.** Cách tính: nạp bắt đầu 22:36, kiểm 1 phút, phần còn lại tới 23:25 phải đủ hai lần thời gian nạp cộng 10 phút, tức 48 − N ≥ 2N + 10.
+Dừng thật muộn hơn 22:35 thì cứ muộn 3 phút, ngưỡng bớt 1 phút. Trong 179 lượt nạp nhanh có trong nhật ký máy thu tới 24/12, thường mất 8,2 phút, một phần mười số lượt quá 10,6 phút, dài nhất 26,4 phút
+(riêng bước nạp 22 phút); lượt 15:19 ngày 24/12 có bước nạp gần 17 phút. Vì vậy buổi áp cần máy thu không chạy việc nặng khác.
