@@ -174,4 +174,31 @@ Lệnh `kiem-sau.sh --chang-b` của PB41 cũng dùng nguyên được, vì nó 
 
 ## Đã làm
 
-Chưa bước nào.
+Ngày 24/12, giờ Việt Nam.
+
+| Bước | Lúc | Kết quả |
+|---|---|---|
+| 0. Hai lời của Mạnh | 09:03 | câu ký và «Cho đẩy data-api 0.3.1 lên vnre.io, và quay về 0.3.0 nếu phải lùi», gõ ở phiên PB42; chép ở `decisions.jsonl` |
+| 1. Gộp PR 857 | 09:43 | commit gộp `ce4a8d719`; checkout chính còn ở `f0afe47fb` |
+| 2. Đẩy 0.3.1 | 09:47:30 | kho công khai `5337eadd5` → `422d1ad80b54702d4ee74b6c1cddbd7e462601ba`, đúng 12 tệp; cây `a2d4d16e1` trùng cây `data-api` đã chấm |
+| 2. Kiểm sau | 09:47:55 | `/health` và `/openapi.json` ra `0.3.1` ở `vnre.io` và `sandbox.vnre.io`; `/docs` 200; hai đường dữ liệu không khoá trả 401 |
+| 3a. Sao lưu sổ | 09:48 | `~/.oneinvest/pb42-so-du-an-202612240948.sql`, 740 dòng sổ, 26 dòng phiên |
+| 3b. Kéo `main` | 09:53:57 | phiên giám sát kéo, giữa hai lượt đồng bộ |
+| 3c. Làm tươi sổ | 10:27:34 | dưới khoá `s4`, sau khi lượt đồng bộ đang chạy xong: 6,3 giây, 706 dự án, **2 dòng đổi** (mã 1 và 16) |
+| 3c. Lên cloud | 10:55:51 | lượt `cloud-sync` bắt đầu 10:42:33; đối số lúc 10:56:17 hai bên bằng nhau |
+| Kiểm bằng khoá thật | chưa | Mạnh chạy |
+
+Số trước khi đổi sổ, máy thu và cloud bằng nhau: 706 dự án, 865 toà, 287.207 căn; mã 1: 118 toà, mã 16: 69 toà; danh bạ 913 toà.
+
+| | Trước | Chạy thử | Áp thật, máy thu và cloud |
+|---|---:|---:|---:|
+| dự án active | 706 | 706 | 706 |
+| tổng toà | 865 | 913 | **913** |
+| tổng căn | 287.207 | 310.390 | **310.390** |
+| toà, căn của dự án mã 1 | 118 · 13.726 | | 149 · 32.400 |
+| toà, căn của dự án mã 16 | 69 · 33.214 | | 86 · 37.723 |
+
+Băm mã dự án, số toà, số căn, giờ đổi của cả 706 dòng ở máy thu và cloud trùng nhau.
+
+**Khoảng lệch thật: 68 phút**, từ 09:47:55 tới chậm nhất 10:55:51, dài hơn ước 20–40 phút ở trên. Lý do: khoá `s4` do lượt chấm khác giữ tới 10:17, rồi phải chờ hết
+một lượt đồng bộ và thêm một lượt nữa. Lần sau xin khoá `s4` trước khi đẩy bản mới.
