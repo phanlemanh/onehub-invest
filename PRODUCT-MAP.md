@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>chưa có"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>17 việc"]
+  GD --> B["Sắp mở vòng<br/>16 việc"]
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>339 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>228 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>343 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>229 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -36,7 +36,6 @@ flowchart TD
 - Người vận hành thấy thẻ các dự án, toà mà tin nói tới nhưng danh bạ chưa có, gom theo tần suất kèm tin mẫu, rồi tạo nút ứng viên hoặc trỏ vào nút có sẵn (`nut-ung-vien-tu-tin`)
 - Người vận hành mở /ops/inquiries và lọc Yêu cầu theo dịch vụ, dự án, số phòng, ngân sách, người đăng, thời gian, trạng thái; mở một Yêu cầu thấy tiêu chí kèm câu trích và cách đọc, các bài đã đăng, người đăng nối sang /ops/people, và đánh dấu «Không phải Yêu cầu» (`ops-bang-yeu-cau`)
 - Script kiểm khởi động DB và độ tươi cho kết quả đúng trên máy thu mới (`script-kiem-dung-tren-mac-mini`)
-- Sổ lượt chạy phủ mọi job đang chạy trên máy thu (`so-luot-chay-moi-job`)
 - Người vận hành gộp hai nút danh bạ, tách, đổi cha, đổi loại giữa dự án con và phân khu, hay rút một nút sai trên Ops, và mọi bí danh, liên kết tin, phát biểu kế thừa phía sau đi theo (`sua-cay-danh-ba`)
 - Thuộc tính trong danh mục S08 và S09 thành phát biểu ở đúng cấp: dự án (quy mô, loại hình, chủ đầu tư, bàn giao, loại căn và số căn, phí), phân khu, toà (tầng, hầm, thang máy, toạ độ, bàn giao), căn (diện tích kèm cách tính, phòng, hướng, loại căn) (`thuoc-tinh-danh-muc-s08-s09`)
 - Quỹ căn chủ đầu tư S08 thành tin sơ cấp gắn đúng căn, mang giá chủ đầu tư và trạng thái quỹ, và không xuất hiện ở danh sách Bán, thước giá hay metrics (`tin-so-cap-s08`)
@@ -251,6 +250,7 @@ flowchart TD
 - Mọi route API của app nằm trong một sổ bề mặt và chỉ trả đúng thứ sổ cho phép (`so-be-mat-api`)
 - Người vận hành mở /ops và thấy chi phí, token, độ trễ của mọi cuộc gọi AI theo việc, model và ngày (`so-cuoc-goi-ai`)
 - Lệnh có khuôn đã duyệt trên cloud được máy thu kéo về bằng token máy riêng, áp đúng một lần và báo kết quả cùng giá trị trước/sau lên cloud (`so-lenh-bo-ap`)
+- Sổ lượt chạy phủ 6 trên 25 lịch của máy thu, là mọi lịch đã in giờ từng bước; 19 lịch còn lại được gọi tên kèm làn phải sửa (`so-luot-chay-moi-job`)
 - Sổ lượt chạy cho S06: mỗi bước của mỗi lượt là một dòng trong DB máy thu (job, nguồn, bước, bắt đầu, kết thúc, mã thoát), nạp từ dòng JOB STEP sẵn có trong log, không thêm lệnh ghi vào job (`so-luot-chay-s06`)
 - Sổ nguồn khai họ nguồn, nhịp, tổng thể, bảng nạp; độ tươi đọc nhịp từ sổ và đo nguồn kho qua bảng nạp — S16 thôi «chưa khai SLO», S09 hiện, S01 chỉ đo thị trường có lịch, S11 về tạm dừng, sổ có dòng S09 và S17 (`so-nguon-kho-khai-bao`)
 - Người vận hành mở trang Thu thập và thấy thẻ S08 hiện lần thu gần nhất và số dòng nạp thật, thẻ S07 ghi «Tạm dừng»; lưới độ tươi thôi báo đỏ S07 đã ngừng thu theo lời Mạnh (`so-nguon-s11-s08-dung-trang-thai`)
@@ -415,6 +415,7 @@ flowchart TD
 - Đóng băng Stage B của bộ dựng căn và thẻ Ghép căn — không sinh cặp, không gieo thẻ, thẻ chờ không hiện, dữ liệu cũ giữ nguyên (`dong-bang-stage-b-resolve`)
 - Dòng «ca dữ liệu thật» của lượt chấm nêu cả lần đỏ mới nhất trên main khi nó mới hơn lần xanh cuối, và nói rõ khi không đọc được sổ (`dong-du-lieu-that-neu-lan-do-moi-nhat`)
 - Máy đóng theo luật xác định các thẻ «Bổ sung tin» mà mọi đề xuất chờ trùng giá trị tin đang có, ghi lý do từng thẻ, có chạy thử, chạy thật trong một giao dịch và lệnh lùi — tin không đổi (`dong-the-bo-sung-tin-theo-luat`)
+- Gán dự án cho toà treo sâu — /v1/properties và sổ dự án leo tới dự án gần toà nhất bằng một luật, hai đường nói cùng một số (`du-an-cho-toa-treo-sau`)
 - Mọi tin S03, S05, S06 có chứng cứ dự án được định vị cấp dự án qua một nguồn chung trong DB (view offer_project, migration 105, chỉ máy thu), và ô Định vị của màn chặng cùng bậc B2 của thang dữ liệu đọc đúng nguồn ấy — ô Định vị S03 trên DB máy thu từ 0 lên khoảng 4.934 (`du-an-cua-tin-len-dinh-vi`)
 - dựng sẵn nguyên liệu M2 của design-floor (chưa bật) — lệnh sinh tokens DTCG + danh mục thành phần, skill onehub-ui buộc reuse-plan.md ở S1 (`dung-m2-song-song`)
 - Danh sách tin công khai nhanh — getPublicOffers rút trang trước, đếm tài khoản nhiều tên chỉ cho người bán của trang, tổng đếm theo hàm cửa sổ; trang đầu vn-hcmc bốn kiểu sắp dưới 1000 ms trên DB máy thu, có biên, không nới trần E4b (`e4b-danh-sach-tin-nhanh`)
@@ -460,6 +461,7 @@ flowchart TD
 - Người duyệt thấy đủ các ảnh khác nhau của một tin, không bị ảnh đăng lại lấp hết trần 12 ảnh; màn gắn nhãn dùng cùng luật (`khu-trung-anh-tin`)
 - Trang /ops gọi đúng tên thị trường vùng mới của S06 (Đà Nẵng, Hải Phòng, Khánh Hoà) khi bảng khu vực còn giữ mã dài — bản tạm ở app tới khi đổi mã khu vực (`khu-vuc-vung-moi-s06`)
 - Kiểm danh bạ không đỏ giả với số ghép S06, và test nạp lại migration cũ chạy được sau khi áp 070 (`kiem-do-sau-ap-070-sua`)
+- Một script chung kiểm đường lùi, không báo trùng oan: câu truy vấn hỏng thì script dừng và nêu bảng, hai lượt hỏng không bao giờ so ra trùng (`kiem-duong-lui-khong-bao-trung-oan`)
 - Bước bóc số nhà trước dấu phẩy (L2) của bộ tách ô đường chỉ bóc khi đoạn sau là tiền tố tên đường; năm probe dữ liệu thật còn lại ra khỏi suite chung agent và app sang chỗ chạy có người đọc; agent/probes vào tsconfig (`l2-bao-thu-doi-probe-that`)
 - Lát nhãn trục hai-khu-truc của PL36 trên /ops/labels chỉ hiện hai ô Toà và Trục, như lát có khai ô, và vẫn hiện nháp của trợ lý cho hai ô đó, để Mạnh duyệt 110 bài nhanh (`lat-hai-khu-truc-khai-o`) — đã giao — máy thông, cửa veto còn mở
 - Người gắn nhãn mở một lát có khai danh sách ô cần gắn thì chỉ thấy và chỉ phải điền các ô đó; lát không khai thì màn y như hiện nay (`lat-khai-o-can-gan`)
@@ -529,6 +531,7 @@ flowchart TD
 - Backend ảnh tin cho hàng duyệt /ops/review (route /api/zalo-media + loader ảnh theo thẻ) (`review-media-backend`)
 - Bài S03 là khách tìm nhà, rổ hàng hay bảng giá quảng cáo theo khoảng nhận nhãn trước khi gom — bài tìm về Yêu cầu, rổ và quảng cáo không thành tin rao một căn, không tính vào số tin trên cổng Invest, đếm riêng theo ngày trên Ops (`ro-quang-cao-ngoai-so-tin`)
 - Đưa view ruler v_ruler_p2_area + v_ruler_p2 vào migration và hướng dẫn bắt kịp schema cloud (`ruler-p2-views-migration`)
+- Bộ thu chi tiết S01 đọc giá từ phản hồi khối đặt phòng (nơi duy nhất trên trang còn mang giá từ 13/12/2026), vẫn đọc được phản hồi cũ còn mang giá, không lấy giá của căn khác trong danh sách gợi ý, đếm riêng căn không có giá, không thêm thời gian chờ khi phản hồi tới, và lưu thân phản hồi đó vào bản ghi căn (khoá payload.pdpBookIt, DATA-CONTRACT v17) (`s01-bat-gia-khoi-dat-phong`)
 - Bộ thu chi tiết S01 bắt lịch theo cả hai tên truy vấn của nguồn và phân loại đúng căn đã rời; lượt theo tệp ID của S02 (`s01-bat-lich-can-da-roi`)
 - Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu chi tiết (ghim tên bản qua biến môi trường của bộ thu) và vòng thu dừng ngay khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng (`s01-luat-tuan-ghim-danh-sach`)
 - S02 lấy token đi cửa API: đọc phiên từ profile riêng của bộ thu trên đĩa, đổi token bằng hai lời xác thực của ứng dụng, KHÔNG mở trình duyệt khi thu; bị chặn thì dừng cả lượt; lệnh login mở đúng profile cho Mạnh tự đăng nhập (ZC22) (`s02-cua-api`)
@@ -611,6 +614,7 @@ flowchart TD
 - Test thu đuôi S06 không còn đỏ oan khi lượt nạp ngày thật của máy thu đang chạy — cách ly ca e2e khỏi tiến trình thật, giữ nhánh nhường lượt có phép đo (`thu-duoi-nhuong-luot-khong-dung-may-that`)
 - Lượt thu đuôi S06 nhiều vùng dừng giữa chừng sau khi đã nạp ít nhất một vùng vẫn chạy transform lượt nhỏ trước khi thoát, giữ nguyên mã thoát cũ (`thu-duoi-s06-transform-khi-dung-som`)
 - Một vòng thu đuôi S06 chạy đúng một phiên bộ thu rồi tới bước chọn-nạp; bước thu có hạn chờ cứng, lượt cũ treo bị báo đỏ (`thu-duoi-s06-wrapper-mot-phien`)
+- Ca kiểm cắt mốc thu đuôi S06 dùng thư mục tạm riêng cho từng lượt, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau (`thu-muc-tam-rieng-ca-moc-s06`) — đã giao — máy thông, cửa veto còn mở
 - Bộ thu số S06 chọn được trình duyệt chuyên dụng qua env và lọc hàng việc theo tuổi tin, không đặt env thì chạy đúng đường cũ (`thu-so-s06-trinh-duyet`)
 - Hai thước lệch trên main đo đúng vật — báo cáo ngày nhận mã nguồn hai chữ số, thước lịch S05 đo cửa sổ theo quan hệ thay chuỗi «4 day» (`thuoc-lech-ma-nguon-va-lich-s05`)
 - Sổ nguồn khớp bản thu: S09 đo thêm bảng danh bạ (hết báo quá hạn 423 giờ khi bản thu thật 103 giờ), source_ids S07/S09/S16 gồm mọi nguồn bộ thu ghi, S07 từ nháp sang đang thu với nhịp 48 giờ (`thuoc-s09-s07-nguon-kho`)

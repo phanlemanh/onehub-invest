@@ -530,11 +530,23 @@ test("PB41-tai-lieu/dieu-khoan: đoạn «Danh bạ dự án.» đúng từng ch
   assert.deepEqual(soatDieuKhoan(html.replace("trong 30 ngày", "trong 60 ngày"), duyet), ["PB30 điều khoản lệch lời duyệt: Danh bạ dự án."]);
 });
 
-test("PB41-tai-lieu/nhat-ky: mục đầu là 0.3.0, nêu /v1/projects, updatedSince và hai thay đổi chưa ghi của bản đang chạy", () => {
-  assert.equal(API_VERSION, "0.3.0");
-  assert.equal(NHAT_KY[0].version, "0.3.0");
-  const chu = NHAT_KY[0].thay_doi.join(" ");
+test("PB41-tai-lieu/nhat-ky: mục 0.3.0 nêu /v1/projects, updatedSince và hai thay đổi chưa ghi của bản đang chạy", () => {
+  const chu = NHAT_KY.find((m) => m.version === "0.3.0")?.thay_doi.join(" ") ?? "";
   for (const x of ["/v1/projects", "updatedSince", "mergedInto", "RETIRED", "urn:vnre:upi:"]) assert.ok(chu.includes(x), `PB41 nhật ký 0.3.0 thiếu ${x}`);
+});
+
+/** PB42 AC-9: mục 0.3.1 nói đủ ba thay đổi mà bên gọi nhận. */
+function soatNhatKyPB42(nk: readonly { version: string; thay_doi: string[] }[]): string[] {
+  const chu = nk.find((m) => m.version === "0.3.1")?.thay_doi.join(" ");
+  if (!chu) return ["PB42 nhật ký thiếu mục 0.3.1"];
+  return ["dự án gần toà nhất", "<code>projectId</code>", "<code>complexName</code> của toà trong cụm đổi từ tên cụm sang tên phân khu", "<code>buildingCount</code>", "<code>unitCount</code>"]
+    .filter((x) => !chu.includes(x)).map((x) => `PB42 nhật ký 0.3.1 thiếu: ${x}`);
+}
+
+test("PB42-tai-lieu/nhat-ky: mục 0.3.1 nêu dự án của toà treo sâu, tên phân khu thay tên cụm, hai số đếm", () => {
+  assert.equal(API_VERSION, "0.3.1");
+  assert.deepEqual(soatNhatKyPB42(NHAT_KY), []);
+  assert.deepEqual(soatNhatKyPB42(NHAT_KY.filter((m) => m.version !== "0.3.1")), ["PB42 nhật ký thiếu mục 0.3.1"]);
 });
 
 // ── AC-8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
