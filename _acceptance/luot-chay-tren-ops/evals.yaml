@@ -91,7 +91,7 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, sổ nạp từ nhật ký mẫu có một lượt S03 hỏng ở bước 2, dev server của worktree, tài khoản thử. Không chạm DB máy thu, không in mật khẩu."
+      - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, sổ nạp từ nhật ký mẫu có một lượt S03 hỏng ở bước 2, bản sản xuất của worktree (next build rồi next start, không dùng next dev), tài khoản thử. Lệnh mất 2 tới 5 phút, đặt hạn lệnh 10 phút. Không chạm DB máy thu, không in mật khẩu."
       - "1280 px sáng, /ops/collections#luot-chay → evidence/E11-step1.png. Bấm tab «Có lượt hỏng», bấm tên tác vụ hỏng → evidence/E11-step2.png."
       - "375 px tối, cùng vùng → evidence/E11-step3.png; ghi scrollWidth và clientWidth của documentElement; mở ngăn → evidence/E11-step4.png."
       - "bash _acceptance/luot-chay-tren-ops/probes/man.sh hong-so rồi tải lại trang: hộp lỗi → evidence/E11-step5.png; man.sh lanh-so, bấm «Thử lại»: vùng có số lại → evidence/E11-step6.png."

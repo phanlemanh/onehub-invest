@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# man.sh <dung|hong-so|lanh-so|xoa> — BT6b AC-2 (E11): bản chạy để nhìn trang Thu thập, cổng 3465. Không chạm DB máy thu.
-#   dung     cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong) + sổ nạp từ nhật ký mẫu + tài khoản thử + dev server của worktree
+# man.sh <dung [dev]|hong-so|lanh-so|xoa> — BT6b AC-2 (E11): bản chạy để nhìn trang Thu thập, cổng 3465. Không chạm DB máy thu.
+#   dung     cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong) + sổ nạp từ nhật ký mẫu + tài khoản thử + bản sản xuất của worktree (next build, next start).
+#            «dung dev» chạy next dev, chỉ cho phép đo kênh gỡ lỗi (E14). Cả hai chỉ nghe ở localhost.
 #   hong-so  thay view job_runs bằng view thiếu cột, trang phải ra hộp lỗi
 #   lanh-so  dựng lại view như migration 182
 #   xoa      dừng đúng tiến trình do dung khởi (cụm tự xoá theo), trả lại tệp next dev tự ghi; gọi cả khi dung hỏng, trừ mã 4 (người khác đang giữ bản chạy)
@@ -29,9 +30,9 @@ case "${1:-}" in
     rm -f "$RA/container" "$RA/pid"
     cp app/next-env.d.ts "$RA/next-env.giu" 2>/dev/null; rm -f "$RA/agents.co"; [ -e app/AGENTS.md ] && : > "$RA/agents.co"
     python3 -c 'import subprocess,sys
-p=subprocess.Popen(["bash","db/db-thu.sh","oneinvest_suite_lco_man","--chay-trong","bash",sys.argv[1]+"/man.sh","trong"],stdin=subprocess.DEVNULL,stdout=open(sys.argv[2]+"/dev.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
-open(sys.argv[2]+"/pid","w").write(str(p.pid)); open(sys.argv[2]+"/khoa/pid","w").write(str(p.pid))' "$PB" "$RA"
-    for _ in $(seq 1 100); do
+p=subprocess.Popen(["bash","db/db-thu.sh","oneinvest_suite_lco_man","--chay-trong","bash",sys.argv[1]+"/man.sh","trong",sys.argv[3]],stdin=subprocess.DEVNULL,stdout=open(sys.argv[2]+"/dev.log","w"),stderr=subprocess.STDOUT,start_new_session=True)
+open(sys.argv[2]+"/pid","w").write(str(p.pid)); open(sys.argv[2]+"/khoa/pid","w").write(str(p.pid))' "$PB" "$RA" "${2:-san-xuat}"
+    for _ in $(seq 1 540); do
       [ -f "$RA/container" ] && curl -fsS -o /dev/null "http://localhost:$CONG/login" 2>/dev/null \
         && { echo "man: http://localhost:$CONG/ops/collections#luot-chay · tài khoản thử ở .claude/ops-test-account.json · sha $(git rev-parse HEAD)"; exit 0; }
       kill -0 "$(cat "$RA/pid")" 2>/dev/null || break
@@ -42,7 +43,9 @@ open(sys.argv[2]+"/pid","w").write(str(p.pid)); open(sys.argv[2]+"/khoa/pid","w"
     [[ "${DB_THU_CONTAINER:-}" == one-invest-db-thu-* && "${DATABASE_URL:-}" != *:5433/* ]] || { echo "man: chỉ gọi qua man.sh dung" >&2; exit 2; }
     node "$PB/man-nap.mjs" && node scripts/dev-ops-account.mjs >/dev/null || exit 1
     echo "$DB_THU_CONTAINER" > "$RA/container"
-    cd app && exec env -u CI node_modules/.bin/next dev -p $CONG ;;
+    cd app || exit 1
+    [ "${2:-}" = dev ] && exec env -u CI node_modules/.bin/next dev -H localhost -p $CONG
+    env -u CI node_modules/.bin/next build && exec env -u CI node_modules/.bin/next start -H localhost -p $CONG ;;
   hong-so) echo 'DROP VIEW job_runs; CREATE VIEW job_runs AS SELECT 1 AS hong;' | sql && echo "man: sổ hỏng" ;;
   lanh-so) { echo 'DROP VIEW job_runs;'; sed -n '/^CREATE OR REPLACE VIEW job_runs/,/^COMMIT;/p' db/migrations/182_so_luot_chay_theo_lich.sql | sed '/^COMMIT;/d'; } | sql && echo "man: sổ lành" ;;
   xoa)

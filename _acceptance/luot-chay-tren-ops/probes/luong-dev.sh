@@ -5,7 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 PB=_acceptance/luot-chay-tren-ops/probes
 don() { M=$?; bash "$PB/man.sh" xoa || { echo "luong-dev: dọn hỏng" >&2; [ $M -eq 0 ] && M=2; }; exit $M; }
-bash "$PB/man.sh" dung; M=$?
+bash "$PB/man.sh" dung dev; M=$?
 [ $M -eq 4 ] && exit 2 # E11 đang giữ bản chạy: không dọn của người khác
 trap don EXIT
 [ $M -eq 0 ] || exit 2
