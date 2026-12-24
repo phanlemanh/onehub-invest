@@ -5,7 +5,7 @@ slug: chuan-dau-ra-cua-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-24-chuan-dau-ra-cua-nguon-design.md
 lo_trinh_ma: BT21
 approved_by: Mạnh
