@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5d10f6bcfb2527d6e07d0c5f41ffee7c88548a83
+verified_commit: 289cd07a1a84ed63a7d36f46d1f2fc57567dc617
 human_signoff: Mạnh 2026-12-24
 ---
 
@@ -225,3 +225,7 @@ none — mọi eval đều chạy một lần, không có kết quả lẫn.
 Round 1: không eval nào trượt; lệnh suite `pipeline_a` đỏ ở ca `CN-1` vì `scripts/s05-ma-tam-dung.test.mjs` chưa khai trong `pipeline/test-nua.json`. Trả về implementation.
 
 Round 2: mười một eval và tám lệnh suite đều đạt. Phạm vi AC-6 đã mở từ bốn lên sáu tệp, thêm `scripts/s05-khoa-nap.test.mjs` và `pipeline/test-nua.json`.
+
+### Re-pin lần 1 — 2026-12-24, do lấy main dd32358ba; các lần lấy main trước đổi pipeline/test-nua.json
+run_id: repin-20261224T081546Z-86290
+sha: 289cd07a1a84ed63a7d36f46d1f2fc57567dc617 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · giữ theo phần đổi từ 5d10f6b (paths không giao phần đổi, không chạy lại): E1←minted-s05-tam-dung-cong-tac-E1-r2, E2←minted-s05-tam-dung-cong-tac-E2-r2, E3←minted-s05-tam-dung-cong-tac-E3-r2, E4←minted-s05-tam-dung-cong-tac-E4-r2, E5←minted-s05-tam-dung-cong-tac-E5-r2, E6←minted-s05-tam-dung-cong-tac-E6-r2, E7←minted-s05-tam-dung-cong-tac-E7-r2, E8←minted-s05-tam-dung-cong-tac-E8-r2, E11←minted-s05-tam-dung-cong-tac-E11-r2 · chạy lại theo phần đổi: E9 (vùng bị chạm: pipeline/test-nua.json), E10 (lệnh trùng một suite chung — suite luôn chạy)
