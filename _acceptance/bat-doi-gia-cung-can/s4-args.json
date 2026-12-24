@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-23T15:13:46Z",
-  "generated_sha": "1085e2813250e240b574271ec276742c4aab0b29",
+  "generated_at": "2026-12-23T22:02:24Z",
+  "generated_sha": "4dfee78568cd51ce3b28574c83481f6b3058d9fd",
   "mainBranchInfo": {
     "branch": "main",
     "source": "remote"
   },
   "slug": "bat-doi-gia-cung-can",
-  "round": 1,
+  "round": 2,
   "riskTier": "T3",
   "evals": [
     {
@@ -51,7 +51,7 @@
         "pipeline/tests/doi-gia-transform.itest.mjs",
         "db/migrations/176_*.sql"
       ],
-      "longRunning": 30
+      "longRunning": 60
     },
     {
       "id": "E4",
@@ -73,7 +73,7 @@
       "id": "E5",
       "criterion": "AC-5",
       "cmd": "cd pipeline && node --test scripts/gom-tin-doi-gia.test.mjs",
-      "expected": "exit 0; mỗi ô một assert: lệch quá 2% đứng riêng, trong 2% gộp, không có diện tích đứng riêng, cụm không có giá đồng không loại tin nào. Chiều đỏ: bỏ bước loại trong bản\nsao thì ô lệch đỏ, ghim tên ô.",
+      "expected": "exit 0; mỗi ô một assert: lệch quá 2% đứng riêng, trong 2% gộp, không có diện tích đứng riêng, cụm không có giá đồng không loại tin nào; lệch lên, và so với giá\nđang rao sau một lần đổi giá. Chiều đỏ: bỏ bước loại, bỏ chiều lệch lên, so với bài đầu trong bản sao thì đỏ đúng ô, ghim tên ô.",
       "executor": "test",
       "expectedExit": 0,
       "paths": [
@@ -102,13 +102,15 @@
       "id": "E7",
       "criterion": "AC-7",
       "cmd": "cd pipeline && node --test scripts/cong-tac-gom-tin.test.mjs",
-      "expected": "exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó.",
+      "expected": "exit 0; mỗi điều kiện một ô và ô thiếu cùng lúc, ca ghi hay không ghi, cảnh báo dòng gõ tay, bốn ca sai cờ thoát 2. Chiều đỏ: bỏ từng điều kiện trong bản sao thì đỏ đúng ca của nó. Lệnh thật, cả hai công tắc, chạy trong kho git dựng riêng (chỉ pg là giả): worktree,\nHEAD vượt origin/main, pipeline/ sửa dở, từng hồ sơ trong ba hồ sơ chưa ký hay vắng → 3, nêu đúng điều kiện và tên hồ sơ; thiếu cùng lúc thì in đủ mọi điều kiện; bỏ từng vế, rút từng hồ sơ trong bản sao thì ca ấy đỏ.",
       "executor": "test",
       "expectedExit": 0,
       "paths": [
         "pipeline/cong-tac-gom-tin.mjs",
         "pipeline/lib/gom-tin-cong-tac.mjs",
-        "pipeline/lib/gom-tin.mjs"
+        "pipeline/lib/gom-tin.mjs",
+        "pipeline/lib/lich-su-gia.mjs",
+        "pipeline/scripts/cong-tac-gom-tin.test.mjs"
       ],
       "refKhongNguon": true
     },
@@ -116,14 +118,20 @@
       "id": "E8",
       "criterion": "AC-7",
       "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh",
-      "expected": "Trên DB thử, đếm dòng ops_audit trước và sau mỗi lần gọi: hồ sơ chưa ký → 3, +0; hai tầng tắt → 3, +0; chưa có 176 → 3, +0; đổi giá đang bật mà bật hai tầng → 3, +0;\nlượt nạp đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. GT17 mới ký Cổng Phạm vi (approved) → 3, +0. Hồ sơ đã ký là tệp\ndựng trong cây riêng ở thư mục tạm, không đụng hồ sơ thật. Điều kiện checkout chính đo ở E7, vì DB thử không mang tên oneinvest.",
+      "expected": "Trên DB thử, đếm dòng ops_audit trước và sau mỗi lần gọi: hồ sơ chưa ký → 3, +0; hai tầng tắt → 3, +0; chưa có 176 → 3, +0; đổi giá đang bật mà bật hai tầng → 3, +0;\nlượt nạp thật (transform-zalo.mjs) đang mở giao dịch → 3, +0; --thu đủ điều kiện → 0, +0; đủ điều kiện → 0, +1. Từng hồ sơ trong ba hồ sơ mới ký Cổng Phạm vi (approved) → 3, +0, nêu tên hồ sơ ấy. Hồ sơ đã ký là tệp\ndựng trong cây riêng ở thư mục tạm, không đụng hồ sơ thật. Điều kiện checkout chính đo ở E7, vì DB thử không mang tên oneinvest.",
       "executor": "script",
       "ref": "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh",
       "expectedExit": 0,
       "paths": [
         "pipeline/cong-tac-gom-tin.mjs",
         "pipeline/lib/gom-tin-cong-tac.mjs",
-        "db/migrations/176_*.sql"
+        "pipeline/lib/gom-tin.mjs",
+        "pipeline/lib/lich-su-gia.mjs",
+        "pipeline/transform-zalo.mjs",
+        "db/migrations/176_*.sql",
+        "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh",
+        "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
+        "_acceptance/bat-doi-gia-cung-can/probes/khung.sh"
       ],
       "longRunning": 20
     },
@@ -228,7 +236,7 @@
         "pipeline/lib/gom-tin*.mjs",
         "pipeline/tests/doi-gia-transform.itest.mjs"
       ],
-      "longRunning": 30
+      "longRunning": 60
     }
   ],
   "coVangEval": {
@@ -272,14 +280,14 @@
     }
   ],
   "suitesAfterEvals": true,
-  "diffBase": "c0f8ac261e55cd2da4dfb006a2607ea93eebdf5e",
+  "diffBase": "59682201f980ba7ea44101b7239c91d96e0192ac",
   "repoRoot": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/gt6-doi-gia-cung-can",
   "personasPath": "/Users/manhphan/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0/skills/acceptance/references/judge-personas.md",
   "templatePath": "/Users/manhphan/.claude/plugins/cache/delivery-loop/acceptance-gate/3.10.0/skills/acceptance/references/evidence-report-template.md",
   "toolKillRule": "# TOOL-KILL-RULE — lệnh bị công cụ ngắt KHÔNG phải lệnh fail\n\n**Nguồn duy nhất** của luật «hết giờ không phải trượt» cho MỌI đường chạy lệnh\nkiểm của kit. Hai đường tiêu thụ, cùng đọc khối marker dưới đây, không chép tay:\n\n- **Vòng lặp tính năng** (plugin feature-loop): skill `feature-loop` đọc file này\n  (resolve qua `resolve-plugin.mjs --require skills/acceptance/references/tool-kill-rule.md`)\n  và truyền NGUYÊN VĂN vào `args.toolKillRule` của workflow\n  `acceptance-verify.js`; workflow rút khối marker và nội suy vào prompt của mọi\n  agent chạy lệnh (machine · ui-check · baseline). Thiếu args hoặc không rút\n  được marker → workflow trả BLOCKED có tên, không chạy không luật.\n- **Đường VERIFY độc lập** (skill `acceptance` Phase 3): phiên điều phối chép khối\n  marker VERBATIM vào prompt của phiên tươi VERIFY, cùng nếp «Network truth».\n\nVì sao có luật: verifier chạy lệnh qua Bash tool có trần thời gian mặc định\n(~120 s) NGẮN hơn nhiều suite; lệnh bị công cụ giết trả exit code CỦA CÔNG CỤ,\nkhông phải của lệnh (vấp thật release-2-2-0 S4 r5: suite 108 s đơn lẻ, dưới tải\nbị giết ở 118 s → REJECT giả 4 eval). Nhận diện là việc AGENT (nó thấy tool\nresult thật); phần máy chỉ phòng thủ trên field cấu trúc `killedByTool` —\nKHÔNG grep nội dung output trong engine (chuỗi tổng kết là của suite từng repo).\n\nLệnh dài hơn trần 600 s của công cụ thì KHÔNG bị giết: công cụ **đẩy nó sang\nnền** và nó chạy tiếp. Tệp đầu ra nền trống tới phút chót, vì khung bọc lệnh của\nkit chỉ in khi lệnh xong — đọc trống thành «bị giết» là đúng sự cố crm 07/10/2026\n(hồ sơ `lenh-dai-chay-rieng`: hai lượt BLOCKED giả). Dòng «chuyển sang nền» trong\nkhối dưới là lối LỜI cho mọi lệnh. Lối MÁY: eval khai `long_running: <phút>`\ntrong `evals.yaml` thì lượt chấm feature-loop tự chạy lệnh nền, ghi nhật ký ở\n`.acceptance-runs/<slug>/s4-lenh-dai/` và chờ bằng lệnh nó sinh ra\n(`eval-executors.md`, mục `long_running`).\n\n<!-- <<<TOOL-KILL-RULE -->\nTRAN THOI GIAN CONG CU: khi goi Bash chay lenh, LUON dat tham so timeout >= 600000 (ms) — tran mac dinh cua cong cu (~120s) NGAN hon nhieu suite; lenh vuot tran se bi CONG CU giet va exit code luc do la cua cong cu, KHONG phai cua lenh. Neu lenh van bi cong cu dung (tool result bao timeout/killed, hoac output bi CAT giua chung truoc dong tong ket cuoi cua lenh) → DO KHONG PHAI ket qua that: khai cannotRun=true + killedByTool=true + reason \"bi cong cu giet o <so giay> giay\" kem dau hieu (timeout tool / output cat). TUYET DOI khong bao exitCode nhu the lenh tu fail va khong doan PASS/FAIL tu output cut.\nDAU RA DAI: harness co the CAT DAU RA RA TEP (\"Output too large … saved to <tep>\") va chi hien doan DAU — do KHONG phai bi cong cu giet: doc DUOI tep do (tail) de lay dong tong ket va ma thoat; chi khai killedByTool khi tool result bao timeout/killed that.\nCHUYEN SANG NEN KHONG PHAI BI GIET: tool result bao lenh chua xong trong timeout va da duoc CHUYEN SANG NEN (\"moved to the background\", kem ID + tep dau ra) → lenh VAN DANG CHAY: KHONG khai killedByTool, KHONG ket luan tu tep dau ra luc do. Tep dau ra nen TRONG la binh thuong — khung boc lenh chi in duoi dau ra + dong __EXIT=<n> khi lenh XONG. Cho bang lenh Bash co gioi han (moi lan goi ≤ 100 giay, duoi tran mac dinh 120 giay cua cong cu; vd vong lap kiem tep do co dong __EXIT= chua, sleep vai giay, het 100 giay thi thoat) va goi lai toi khi tep co dong __EXIT=<n> → doc ma tu dong do nhu binh thuong. Tong thoi gian cho toi da = so phut eval khai o long_running (vang thi 30 phut), tinh tu luc chay lenh; qua ma chua co dong __EXIT → cannotRun=true + reason \"lenh chay qua <so> phut chua xong — khai long_running: <phut> cho eval trong evals.yaml\" (KHONG killedByTool), va dung tac vu nen neu cong cu cho phep.\n<!-- TOOL-KILL-RULE>>> -->\n\n## Hồ sơ cho lượt bị ngắt (đường độc lập)\n\nPhiên tươi VERIFY gặp lệnh bị công cụ ngắt thì:\n\n- dòng run-log của eval đó: `\"exit_code\": null, \"killed_by_tool\": true` (không\n  ghi mã thoát của công cụ như mã thoát của lệnh);\n- verdict báo cáo `BLOCKED`, `reason: bi cong cu giet o <so giay> giay — <eval ids>`\n  (kèm dấu hiệu: timeout tool / output cắt trước dòng tổng kết); `failed_evals`\n  rỗng — người đọc hồ sơ thấy đây là sự cố hạ tầng, chữa bằng chạy lại với trần\n  công cụ đủ dài, không phải sửa sản phẩm.\n\nLệnh bị đẩy sang nền rồi QUÁ trần chờ (`long_running`, vắng thì 30 phút) cũng\nlà sự cố hạ tầng chứ không phải lệnh hỏng: dòng run-log `\"exit_code\": null`,\n`\"cannot_run\": true` (KHÔNG `killed_by_tool` — công cụ không giết nó), verdict\n`BLOCKED`, reason gọi tên việc cần làm (khai `long_running: <phút>` cho eval).\n",
   "contractPath": "/Users/manhphan/dev/onehub-invest/.claude/worktrees/gt6-doi-gia-cung-can/_acceptance/bat-doi-gia-cung-can/contract.md",
-  "invokedAt": "2026-12-23T15:13:46Z",
-  "invokedSha": "1085e2813250e240b574271ec276742c4aab0b29",
+  "invokedAt": "2026-12-23T22:02:24Z",
+  "invokedSha": "4dfee78568cd51ce3b28574c83481f6b3058d9fd",
   "vungVat": [
     "_acceptance/bat-doi-gia-cung-can/doc-tay-60-tin-tang.tsv",
     "_acceptance/bat-doi-gia-cung-can/evals.yaml",
@@ -302,6 +310,9 @@
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.test.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
+    "_acceptance/bat-doi-gia-cung-can/s4-args.json",
+    "_acceptance/doi-gia-cung-can/probes/lich-su-gia.sh",
+    "_acceptance/so-gioi-han.tsv",
     "pipeline/cong-tac-gom-tin.mjs",
     "pipeline/lib/bai-anh-thanh-tin.mjs",
     "pipeline/lib/gom-tin-cong-tac.mjs",
@@ -336,8 +347,13 @@
     "_acceptance/bat-doi-gia-cung-can/contract.md",
     "_acceptance/bat-doi-gia-cung-can/decisions.jsonl",
     "_acceptance/bat-doi-gia-cung-can/duong-nen.md",
+    "_acceptance/bat-doi-gia-cung-can/evidence-report.md",
     "_acceptance/bat-doi-gia-cung-can/gap-probe.md",
     "_acceptance/bat-doi-gia-cung-can/ho-so-ap.md",
+    "_acceptance/bat-doi-gia-cung-can/review-findings.md",
+    "_acceptance/bat-doi-gia-cung-can/run-log.jsonl",
+    "_acceptance/bat-doi-gia-cung-can/usage-report.md",
+    "_acceptance/doi-gia-cung-can/decisions.jsonl",
     "docs/plan/lo-trinh.json",
     "docs/superpowers/plans/2026-12-23-bat-doi-gia-cung-can.md",
     "docs/superpowers/specs/2026-12-23-bat-doi-gia-cung-can-design.md"
@@ -350,6 +366,7 @@
     "_acceptance/bat-doi-gia-cung-can/doc-tay-60-tin-tang.tsv",
     "_acceptance/bat-doi-gia-cung-can/duong-nen.md",
     "_acceptance/bat-doi-gia-cung-can/evals.yaml",
+    "_acceptance/bat-doi-gia-cung-can/evidence-report.md",
     "_acceptance/bat-doi-gia-cung-can/gap-probe.md",
     "_acceptance/bat-doi-gia-cung-can/ho-so-ap.md",
     "_acceptance/bat-doi-gia-cung-can/kiem-sau.sql",
@@ -371,6 +388,13 @@
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.test.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
+    "_acceptance/bat-doi-gia-cung-can/review-findings.md",
+    "_acceptance/bat-doi-gia-cung-can/run-log.jsonl",
+    "_acceptance/bat-doi-gia-cung-can/s4-args.json",
+    "_acceptance/bat-doi-gia-cung-can/usage-report.md",
+    "_acceptance/doi-gia-cung-can/decisions.jsonl",
+    "_acceptance/doi-gia-cung-can/probes/lich-su-gia.sh",
+    "_acceptance/so-gioi-han.tsv",
     "docs/plan/lo-trinh.json",
     "docs/superpowers/plans/2026-12-23-bat-doi-gia-cung-can.md",
     "docs/superpowers/specs/2026-12-23-bat-doi-gia-cung-can-design.md",
@@ -409,6 +433,8 @@
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/so-tin.test.mjs",
     "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
+    "_acceptance/bat-doi-gia-cung-can/s4-args.json",
+    "_acceptance/doi-gia-cung-can/probes/lich-su-gia.sh",
     "pipeline/cong-tac-gom-tin.mjs",
     "pipeline/lib/bai-anh-thanh-tin.mjs",
     "pipeline/lib/gom-tin-cong-tac.mjs",
@@ -422,11 +448,15 @@
     "pipeline/transform-zalo.mjs"
   ],
   "coverageFiles": [
+    "_acceptance/bat-doi-gia-cung-can/probes/khung.sh",
+    "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh",
+    "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
     "pipeline/cong-tac-gom-tin.mjs",
     "pipeline/lib/bai-anh-thanh-tin.mjs",
     "pipeline/lib/gom-tin-cong-tac.mjs",
     "pipeline/lib/gom-tin-hai-tang.mjs",
     "pipeline/lib/lich-su-gia.mjs",
+    "pipeline/scripts/cong-tac-gom-tin.test.mjs",
     "pipeline/scripts/gom-bai-anh.test.mjs",
     "pipeline/scripts/gom-tin-doi-gia.test.mjs",
     "pipeline/scripts/lich-su-gia.test.mjs",
@@ -434,12 +464,218 @@
     "pipeline/transform-zalo.mjs"
   ],
   "coEvalPaths": true,
-  "evalsHash": "aa48c9d92735002d9ce65b74b3ed11c708412338b3635ec70ae712368ba0d173",
+  "evalsHash": "5ddc75b72ebad01e9b6c71c52137c298a7c5e67b6b5ffb7e0cc35edeb9f13266",
   "runBaseline": true,
+  "carriedEvals": [
+    {
+      "id": "E1",
+      "runId": "minted-bat-doi-gia-cung-can-E1-r1",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/gia-m2.sh"
+    },
+    {
+      "id": "E4",
+      "runId": "r1-l4-1-20261223151346",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/bat-tat-lui.sh"
+    },
+    {
+      "id": "E6",
+      "runId": "r1-l4-1-20261223151346",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/bat-tat-lui.sh"
+    },
+    {
+      "id": "E9",
+      "runId": "minted-bat-doi-gia-cung-can-E9-r1",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/khong-lui.sh"
+    },
+    {
+      "id": "E10",
+      "runId": "r1-l9-1-20261223151346",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'"
+    },
+    {
+      "id": "E11",
+      "runId": "minted-bat-doi-gia-cung-can-E11-r1",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/hai-chang.sh"
+    },
+    {
+      "id": "E12",
+      "runId": "minted-bat-doi-gia-cung-can-E12-r1",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "cd pipeline && node --test scripts/gom-bai-anh.test.mjs"
+    },
+    {
+      "id": "E13",
+      "runId": "minted-bat-doi-gia-cung-can-E13-r1",
+      "fromRound": 1,
+      "verifiedAt": "2026-12-23T15:13:46Z",
+      "cmd": "bash _acceptance/bat-doi-gia-cung-can/probes/bai-anh.sh"
+    }
+  ],
+  "carriedFindings": [
+    {
+      "file": "pipeline/lib/lich-su-gia.mjs",
+      "title": "Viết lại dungGiaTin làm hỏng phép đo đã ký của GT6 (E4 và E6, lich-su-gia.sh thoát 1)",
+      "severity": "high",
+      "plain": "Một phép kiểm đã ký của tính năng đổi giá trước đó không còn chạy được, nên lần đo lại bắt buộc trước khi ký sẽ đỏ. Người dùng cổng chưa thấy gì khác, nhưng việc bật tính năng bị kẹt cho tới khi phép kiểm ấy được xử lý.",
+      "can_cu": "Không lộ hay mất dữ liệu nhưng chặn bước đo lại mà hợp đồng đã hẹn trước khi ký, và đổi một phép đo đã ký cần người duyệt nên không thể chỉ ghi là hạn chế rồi bỏ qua.",
+      "proposal": "new-contract",
+      "fromRound": 1,
+      "tepDoi": false
+    },
+    {
+      "file": "pipeline/lib/gom-tin-hai-tang.mjs",
+      "title": "gomDoiGia: tin chỉ ghi giá/m² bị loại khỏi cụm SAU khi đã lấp trường của cụm, nên hai tin cùng căn chỉ khác giá không được gộp",
+      "severity": "medium",
+      "plain": "Khi có một bài chỉ ghi giá trên mét vuông lệch giá chen vào, hai bài khác của cùng căn có thể không được gộp: người xem thấy hai dòng và không thấy lần đổi giá. Trên dữ liệu đo ngày 23/12 chưa gặp trường hợp nào.",
+      "can_cu": "Hậu quả là lặp dòng và thiếu một mốc đổi giá, không lộ hay mất dữ liệu gốc, hiện chưa xảy ra trên dữ liệu thật; lưu ý số đếm cặp chỉ khác giá lúc áp có thể khiến phải lùi nếu ca này xuất hiện.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": false
+    },
+    {
+      "file": "_acceptance/bat-doi-gia-cung-can/probes/dien-tap.sh",
+      "title": "kiem_do trả thành công khi psql lỗi, nên đối chứng xanh «nối hai bước» xanh giả",
+      "severity": "low",
+      "plain": "Trong buổi diễn tập, một bước đối chứng có thể báo đạt ngay cả khi lệnh kiểm không chạy được. Người đọc kết quả có thể tin là đã kiểm trong khi chưa.",
+      "can_cu": "Chỉ ảnh hưởng độ tin của một dòng đối chứng nội bộ, không đụng dữ liệu người dùng và nhìn số trống trong kết quả là nhận ra được.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": true
+    },
+    {
+      "file": "pipeline/scripts/gom-tin-doi-gia.test.mjs",
+      "title": "Hình dạng 5 (chỉ có điểm-ca, không có ca biên): ngưỡng 2% của AC-5 không được ghim",
+      "severity": "medium",
+      "plain": "Nếu sau này ai đó đổi mức lệch 2% thành con số khác, các phép kiểm vẫn báo đạt. Khi ấy tin có thể được gộp hay tách sai mà không ai biết.",
+      "can_cu": "Hành vi hiện tại đúng, chỉ là con số chưa được giữ chặt; không ảnh hưởng người dùng lúc này và bổ sung sau thì rẻ.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": true
+    },
+    {
+      "file": "_acceptance/bat-doi-gia-cung-can/probes/so-tin.mjs",
+      "title": "Hình dạng 3 (kiểm «có khác» thay cho quan hệ): E1 chấp nhận mọi giá trị giá/m² ở tin có diện tích đổi",
+      "severity": "medium",
+      "plain": "Phép so trên dữ liệu thật đếm được những tin đổi giá trên mét vuông do có thêm diện tích, nhưng không kiểm con số mới có đúng không. Nếu tính sai ở dữ liệu thật, người xem có thể thấy giá trên mét vuông sai mà phép so vẫn báo đạt.",
+      "can_cu": "Chỉ vài tin trên bản đo thuộc nhóm này và cách tính đã được kiểm riêng ở ca thử, nên rủi ro thấp và không làm mất dữ liệu gốc.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": false
+    },
+    {
+      "file": "_acceptance/bat-doi-gia-cung-can/probes/khung.sh",
+      "title": "Hình dạng 4 (âm tính một mình): «0 tin quá 1 tỷ/m²» của E1 không có đối chứng dương",
+      "severity": "medium",
+      "plain": "Phép đếm tin có giá trên mét vuông vô lý chưa được chứng là phát hiện được khi có lỗi. Nó có thể báo không có tin nào dù thực tế còn, và người xem thấy giá vô lý.",
+      "can_cu": "Trần giá đã có ca thử riêng và giá gốc không bị đụng, nên hậu quả nhẹ và bổ sung đối chứng sau thì rẻ.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": false
+    },
+    {
+      "file": "pipeline/scripts/cong-tac-gom-tin.test.mjs",
+      "title": "Hình dạng 2 (dữ liệu giả viết tay): cảnh báo công tắc gõ tay chỉ đo trên client giả, không đo ở lượt nạp",
+      "severity": "low",
+      "plain": "Cảnh báo khi công tắc được bật bằng tay chưa được thử trong một lượt nạp thật. Nếu nó không hiện, người vận hành có thể không biết công tắc đã bị bật ngoài lệnh có kiểm.",
+      "can_cu": "Chỉ là lời nhắc cho người vận hành, lượt nạp vẫn chạy theo công tắc dù có cảnh báo hay không, không ảnh hưởng dữ liệu.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": true
+    },
+    {
+      "file": "_acceptance/bat-doi-gia-cung-can/probes/dien-tap.sh",
+      "title": "Hình dạng 4 (âm tính một mình): đối chứng xanh của lệnh kiểm trong diễn tập vẫn đạt khi psql lỗi",
+      "severity": "low",
+      "plain": "Một bước đối chứng trong buổi diễn tập có thể báo đạt dù không đo được gì. Người đọc kết quả có thể yên tâm nhầm.",
+      "can_cu": "Chỉ ảnh hưởng một dòng đối chứng nội bộ, không đụng dữ liệu người dùng và sửa sau rẻ.",
+      "proposal": "known-limits",
+      "fromRound": 1,
+      "tepDoi": true
+    }
+  ],
+  "deltaFiles": [
+    "_acceptance/bat-doi-gia-cung-can/evals.yaml",
+    "_acceptance/bat-doi-gia-cung-can/probes/ba-loi.sh",
+    "_acceptance/bat-doi-gia-cung-can/probes/dien-tap.sh",
+    "_acceptance/bat-doi-gia-cung-can/probes/lenh-bat.sh",
+    "_acceptance/bat-doi-gia-cung-can/probes/viec.mjs",
+    "_acceptance/bat-doi-gia-cung-can/s4-args.json",
+    "_acceptance/config.yaml",
+    "_acceptance/doi-gia-cung-can/probes/lich-su-gia.sh",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/card-plain.json",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/card.html",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/evals.yaml",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/evidence-page.html",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/do.mjs",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/rang/moc.json",
+    "_acceptance/kiem-duong-lui-khong-bao-trung-oan/s4-args-r1.json",
+    "_acceptance/so-gioi-han.tsv",
+    "_acceptance/so-luot-chay-moi-job/card-plain.json",
+    "_acceptance/so-luot-chay-moi-job/card.html",
+    "_acceptance/so-luot-chay-moi-job/diff-vong.json",
+    "_acceptance/so-luot-chay-moi-job/evals.yaml",
+    "_acceptance/so-luot-chay-moi-job/evidence-page.html",
+    "_acceptance/so-luot-chay-moi-job/probes/bo-thu-bt5.mjs",
+    "_acceptance/so-luot-chay-moi-job/probes/bo-thu-bt5.sh",
+    "_acceptance/so-luot-chay-moi-job/probes/che-log.mjs",
+    "_acceptance/so-luot-chay-moi-job/probes/dem-rieng.py",
+    "_acceptance/so-luot-chay-moi-job/probes/diff-vong.mjs",
+    "_acceptance/so-luot-chay-moi-job/probes/ho-so-ap.mjs",
+    "_acceptance/so-luot-chay-moi-job/probes/ho-so-ap.sh",
+    "_acceptance/so-luot-chay-moi-job/probes/log-that.mjs",
+    "_acceptance/so-luot-chay-moi-job/probes/log-that.sh",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/card-plain.json",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/card.html",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/design-floor.json",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/evals.yaml",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/evidence-page.html",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/chay.sh",
+    "_acceptance/thuoc-tt1-theo-chu-giu-cho/rang/noi-chay.mjs",
+    "db/migrations/182_so_luot_chay_theo_lich.sql",
+    "db/migrations/lui/lui-182.sql",
+    "pipeline/scripts/cong-tac-gom-tin.test.mjs",
+    "pipeline/scripts/gom-tin-doi-gia.test.mjs",
+    "pipeline/scripts/lich-su-gia.test.mjs",
+    "pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs",
+    "pipeline/scripts/so-luot-chay-moi-job.test.mjs",
+    "pipeline/scripts/so-luot-chay-tep-boc.mjs",
+    "pipeline/scripts/so-luot-chay.test.mjs",
+    "pipeline/so-luot-chay/gom.mjs",
+    "pipeline/so-luot-chay/job-theo-lich.mjs",
+    "pipeline/so-luot-chay/job.mjs",
+    "pipeline/so-luot-chay/kiem.mjs",
+    "pipeline/so-luot-chay/lich.mjs",
+    "pipeline/so-luot-chay/nap.mjs",
+    "pipeline/so-luot-chay/phu.mjs",
+    "pipeline/sql/460_thuoc-do-tre.sql",
+    "pipeline/test-nua.json",
+    "scripts/dau-van-tay-db.sh",
+    "scripts/lib/thuoc-dang-den-db-rieng.mjs",
+    "scripts/ranh-gioi.test.mjs",
+    "scripts/ranh-gioi/luat.json",
+    "scripts/thuoc-dang-den-invest-noi-chay.test.mjs",
+    "scripts/thuoc-dang-den-invest-that.mjs",
+    "scripts/thuoc-dang-den-invest-visible.mjs",
+    "scripts/thuoc-dang-den-invest.db.test.mjs",
+    "scripts/thuoc-dang-den-invest.mjs"
+  ],
   "thuocChup": {
-    "sha": "1085e2813250e240b574271ec276742c4aab0b29",
-    "n": 708,
-    "digest": "04846bfe9dae6958fb1f55573b2ca35cd753a2e601e806bf03a36d4989291117",
+    "sha": "4dfee78568cd51ce3b28574c83481f6b3058d9fd",
+    "n": 711,
+    "digest": "e42a3fa7ac5d8e59c9bc2a53d280d47fa2e0ebc8575bbc646f62e4a9f1e89f71",
     "tep": {
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-1.test.mjs": "5f9a257576e65bb964b6bb0d11c4c6bc2ef0b8e3a1ba1d567a29832c3d71c99a",
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-2.test.mjs": "1f6fe636bf6cd80ea2fce99edc2248cee4eb64f72973657b99ae372c59b30163",
@@ -447,7 +683,7 @@
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-4.test.mjs": "5018d9ad9319ab5fff057dc43cc2f3f442ac837efe6696b27a2e2399cb6ee517",
       "_acceptance/anh-tin-chay-that-qua-api/ap-cloud/buoc-6.test.mjs": "54bcfd47c761725f354f04d62910eb54d84ef7ef2a1f8e98eb0eb0304a040f6f",
       "_acceptance/bai-anh-thanh-tin-s03/probes/ghi-cham.test.mjs": "0533bada1219ed9006d31ea3abbc3a1afed38254d346c2686fc0bd6c6b755e32",
-      "_acceptance/bat-doi-gia-cung-can/evals.yaml": "aa48c9d92735002d9ce65b74b3ed11c708412338b3635ec70ae712368ba0d173",
+      "_acceptance/bat-doi-gia-cung-can/evals.yaml": "5ddc75b72ebad01e9b6c71c52137c298a7c5e67b6b5ffb7e0cc35edeb9f13266",
       "_acceptance/bat-doi-gia-cung-can/probes/kiem-luot.test.mjs": "c0855a08dfd8ef496287918b17ffe579297ec9cd408a83e7161445033a270e2c",
       "_acceptance/bat-doi-gia-cung-can/probes/so-tin.test.mjs": "161e8418dccddf2303cb0e46cf628f77e3953d5f7b0092c38ba93067f86dfebe",
       "_acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/chia-manh.test.mjs": "466436d770c1d05ea3f2e90dadb61cfcf525c4634d58f0de38fe7623d97bf14b",
@@ -455,7 +691,7 @@
       "_acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/doi-chieu.test.mjs": "44f831712f8fd8418aa86722b14517db9d81c3644afca1a98eceb372e9193eb9",
       "_acceptance/can-cung-tieu-chi-gom-tin-suy-ra/probes/moc-gio.test.mjs": "dba08b40f1d6af77ccbdee478808e99d2a24d7cff485a2af9573a9c6cadb51c2",
       "_acceptance/can-gia-tot-ba-vai-ten-nguon-trong/probes/nap-db.test.mjs": "ab44452608b84918af0a9ec83f67f43d34251c6b00126b5213cbda27f645c7b4",
-      "_acceptance/config.yaml": "e7ecdeeb9d7a3670dd8d35813f98924f75541d2c4429e87ad9ad89bffa0f8ee1",
+      "_acceptance/config.yaml": "ad8b82dffd8d02f117d5791f8f6c9e660c41025a67206e260b948f138194f6a7",
       "_acceptance/dead-man-ngoai-may/evidence/cham-r1-scope-route.test.tsx.txt": "d5f441d160ac4b66e60fc3ec5d763866a97c8cbe996395fadfbff11661a30b97",
       "_acceptance/doi-gia-cung-can/probes/cap-con-sot.test.mjs": "6c37d4f338670fee77213e19bb77cae8b1b68471cf717efc91860f259cda2e54",
       "_acceptance/khach-api-bon-bang-va-quyen/probes/luoc-do.test.mjs": "9d7deae53041ec08b1a95588a1d8c8e956f509e016366392e552839d3c5ed126",
@@ -867,7 +1103,7 @@
       "pipeline/scripts/chotot-thieu-moc.test.mjs": "0da443c215c194b6b310fd1d3cb6eee1d2aaad5fa5010a042d7fd613648c7644",
       "pipeline/scripts/collect-chotot-chan.test.mjs": "707d5016df34d73ae88f0c3683e4946d3735d542dab74be14d6268aa23fe8d76",
       "pipeline/scripts/collect-s06-duoi.test.mjs": "3df836663c843090d4080c6b8c83bd137039b9e2670ddeca1319146e3c5f2138",
-      "pipeline/scripts/cong-tac-gom-tin.test.mjs": "31f55ef430ab8d66da15ee9feff8ab5fb70bf4d1bda6a82843d20146dc32dc25",
+      "pipeline/scripts/cong-tac-gom-tin.test.mjs": "1c8989c595b883bcfa1035171424dbfdd2ac427905148696646f36920f051eac",
       "pipeline/scripts/cong-tac-that-v2.test.mjs": "89c35f406267dc7f59ee63f56c89c8eb97f38031fa9640851ede084a1675c984",
       "pipeline/scripts/cong-tac-that.test.mjs": "5f3b4caa02af832205186f87496634962e221b2b22647c01b0ef93a763a36d4c",
       "pipeline/scripts/dac-trung-s06.test.mjs": "f257c6ff509219f3b723d59b0613dff0bbd5ca02be326bd89ed9e7a227e100f5",
@@ -916,7 +1152,7 @@
       "pipeline/scripts/gom-bai-anh.test.mjs": "960f2fbdbd4daffc001b16e7b21077228c96e727809c6a8df1e9e277f8bfaf64",
       "pipeline/scripts/gom-state-thu-so-s06.test.mjs": "4a5e1a1324332a2092752aee0649b29f252a82850bc741e85387e3846a206a03",
       "pipeline/scripts/gom-tin-cong-tac.test.mjs": "f67db336a9a337129999eba0a5a3cd530daf4be6e44365e87aa141d307b338fb",
-      "pipeline/scripts/gom-tin-doi-gia.test.mjs": "74822ead0a7ce61d56d14e08bcf235d8f255889f29ce81cff26435d38eceb48d",
+      "pipeline/scripts/gom-tin-doi-gia.test.mjs": "f1d0b573d2b350a97ff20bacc51fc5274bd170b8e3490817300b94d830f44f0e",
       "pipeline/scripts/gom-tin-hai-tang.test.mjs": "ea6d1e6d79d3869e3b9e221dda8014caace74c4d23e6f78bc5677606d933d981",
       "pipeline/scripts/gom-tin-ma.test.mjs": "368a1b317fd1abfba3af0fdafd2a80ed872f7772bac15e1ab8e6fe1a24b01ca7",
       "pipeline/scripts/gom-tin-phan-khu.test.mjs": "fbd8c74057402d9831ba2d1551f8264e4b5ce7154bd0a22b96ae9662c63a0ced",
@@ -939,7 +1175,7 @@
       "pipeline/scripts/label-nhap-ghep-dang.test.mjs": "130d0528c6b8fef4d215ae2de9598a444a49ff8738ee7b257f9f1fa9bd62513b",
       "pipeline/scripts/last-log-line.test.mjs": "d2b339519dfd09061203cc9b90802d155f775119cf37c6be133036b63db95245",
       "pipeline/scripts/lenh.test.mjs": "2aade0cc9281e283410e5a084a4f77a75a64fcf9f570c3ed17507a8db75d7247",
-      "pipeline/scripts/lich-su-gia.test.mjs": "93823eb4151569e007b0b694cc610f163c48bbe68c35850a5463f6f0f60b0791",
+      "pipeline/scripts/lich-su-gia.test.mjs": "f3a1f803400d39e2139b39e93213eea212d93cc76730fac8e188ffa0ab48b767",
       "pipeline/scripts/link-nguoi-ban-s03.test.mjs": "0fc793e09e268744c0c87445d3890567916e6b1a7aa7c1ad6358fa914c0dc465",
       "pipeline/scripts/luoc-do-rieng.test.mjs": "7753110e6756fda3f9244ff179d5100eaf6abc0317072cad1f5f040aed1080e0",
       "pipeline/scripts/ma-can-s06-sach.test.mjs": "72e1acc9a3b70d20ad043b8398c8b4bc8463a59ce91eddb2daf5eabf6364a592",
@@ -980,8 +1216,10 @@
       "pipeline/scripts/sdt-trong-duong.test.mjs": "c34906bfae512e4861095cb0ce773c6a47af30f5def3423ed04dbd304409b636",
       "pipeline/scripts/seller-ref.test.mjs": "d1b88e9f58bd0330da2212c9f6443fbb3f0349c73571c78ea1362d1a2519018a",
       "pipeline/scripts/so-ghep-s06.test.mjs": "521fb5499cf9769b86762150cb88786069d8dbf347b9508c2d26b9735e45ffe5",
+      "pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs": "f2c6e5b4c73c557e683efff0c2bd15551e76edca7ea1e9d66dbd0d10c933a77b",
+      "pipeline/scripts/so-luot-chay-moi-job.test.mjs": "a0808be969bc0ac96aa3fd12b35fe4b241b4f128ac5cb887aa20661c66f937ac",
       "pipeline/scripts/so-luot-chay-thuan.test.mjs": "4bae1950ea8016e87db80b8bd05e70f979fe9e7c09fff996a03a2c1e11132621",
-      "pipeline/scripts/so-luot-chay.test.mjs": "99562795deab2932c17f42e7bbafe57fbd74d7c1d36b4287b79925ca8744ce4d",
+      "pipeline/scripts/so-luot-chay.test.mjs": "e8c5e43c762d62c6a2da1d0ed74ca77250df27d59b73c9349a1a892b194a94c2",
       "pipeline/scripts/soat-tang-a.test.mjs": "81602978607f28c409d2ecf1dc38abf84e52cc66206d9bf41af03dfa94dc4745",
       "pipeline/scripts/street-raw-tran-dem.test.mjs": "e988bb1fed74b6cab15af477cc84e2a84b012114b21822fba65011d46c771bce",
       "pipeline/scripts/sync-cloud-pii.test.mjs": "e21fd87f0c9929f70bbf7e10f1a82025fdc637a6afa8426ba0531015dc7ba218",
@@ -1121,7 +1359,7 @@
       "scripts/pipeline-that-hang-ngay.test.mjs": "32c603c5f3bc5286f0215b23d2443d7ba1d4c5515b5de79db5d1da352d49a43d",
       "scripts/pipeline-that.test.mjs": "947fbe5c8115938b2954e3a0b8b17997ea5605caa73d32593393277427541580",
       "scripts/quet-ten-nguon-html.test.mjs": "52567e400ebd201a51c46ac56936ead4880ff7d1d56f69df5c2718b9d17cdb4f",
-      "scripts/ranh-gioi.test.mjs": "cad263d9112af5377b43cba5096f3e19f3e522444dcc90eaea83e2cb7d9ea807",
+      "scripts/ranh-gioi.test.mjs": "62b16096980c9adf4876c3d5b691d2f9bef64fd39d93086f5b30d70b2f8502be",
       "scripts/s03-nap-ho-so.test.mjs": "c745f32dbc17402f100234e2e1f1320d40cde82522862edcfc0decd5bbafa4df",
       "scripts/s03-nap-nhanh.test.mjs": "254606461dbf63a060e1b9b3f86eba1ef270d7d3cc1c386781f02bf25b604ac1",
       "scripts/s05-khoa-nap.test.mjs": "bc05948c9cc6dadfc71964ab2dd821066339f305f4b297a102f693909d38d8d4",
@@ -1133,7 +1371,8 @@
       "scripts/sync-public-nguon-main.test.mjs": "b2bc92767d977962db7d0755d3fe1d513a3871c7867e53cd6343c0f563b2c695",
       "scripts/thu-duoi-s06.test.mjs": "696ae8cef926ef5e2dd042d03f6058a85e202f298e0502598ac83b884e3095a2",
       "scripts/thu-so-s06-run.test.mjs": "ff5b8830e8852738024847bf88f50fc42d81a1f09d0bc3b63c93d1308df885eb",
-      "scripts/thuoc-dang-den-invest.db.test.mjs": "40965e2ae1bb4094c98a7dad769d1c231ad8e1de87fcbc3a2503413d1e750f68",
+      "scripts/thuoc-dang-den-invest-noi-chay.test.mjs": "faabdd4030906595fd233356bc4244637753c4991c61e52210ae78c9bb82926b",
+      "scripts/thuoc-dang-den-invest.db.test.mjs": "8156814548ee5d322be5854ca962d8449b33fa746b16fd7f78374f0c8c1b81f0",
       "scripts/thuoc-dang-den-invest.test.mjs": "513e522f0a607e1224f7a59381e9324791db37a92e29beb75a519b2a7fd7d99a",
       "scripts/thuoc-vong-phut/thuoc-vong-phut.db.test.mjs": "c7bd4cdf23930687d5592eb11c8fc781f55d7e590dfe343d10cc504faf66bf15",
       "scripts/thuoc-vong-phut/thuoc-vong-phut.test.mjs": "af274b38fab4533144e353d8780cf0f9d29f0dc7bf4d3a008c706bbfefdc45d4",
@@ -1152,13 +1391,13 @@
     }
   },
   "cayChup": {
-    "sha": "1085e2813250e240b574271ec276742c4aab0b29",
+    "sha": "4dfee78568cd51ce3b28574c83481f6b3058d9fd",
     "ban": {},
     "chuaTheoDoi": []
   },
   "mayPhuS4": {
     "boc": "node '/Users/manhphan/.claude/plugins/cache/delivery-loop/dispatch/3.10.0/scripts/may-phu.mjs' --xuat-xu --",
-    "may": "M5-4",
-    "khe": "phu-4"
+    "may": "M5-3",
+    "khe": "phu-3"
   }
 }
