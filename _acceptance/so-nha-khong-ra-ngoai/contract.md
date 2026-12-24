@@ -5,7 +5,7 @@ slug: so-nha-khong-ra-ngoai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-23-so-nha-khong-ra-ngoai-design.md
@@ -88,3 +88,12 @@ Source input: hàng 12, mục 6 của `docs/research/ra-soat-bon-luat-chung-2312
 - Không migration, không ghi DB, không đổi `pipeline/`. Không có gì phải áp sau khi gộp.
 - Đường nền chạy trọn 23/12 trên M5, cây `646bf925c` (main `41730598d` cộng hồ sơ, chưa có mã của hàng): bộ test và lưới trước-gộp xanh.
   Chân đỏ duy nhất là ba tệp kit chép trong kho lệch bản cài: kho đã chép lớp CI của kit 3.11.0 (HT79), đợt còn chạy 3.10.0. Không thuộc hàng này.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - AC-1: số nhà viết dính liền tên đường có tiếng đầu hai chữ cái làm mất tiếng đầu của tên; «45Lê Lợi» hiện thành «Lợi».
+  - AC-7: phép đo trên dữ liệu thật không thấy kiểu mất chữ ấy, nên con số «mất chữ của tên đường: 0» chưa chứng minh trọn vế đó.
+  - AC-3: số nhà, số hẻm đứng trước tên đường «Tháng N» vẫn ra ngoài, như «45 Tháng 8», «Hẻm 86 Tháng Tám»; phép đo không đếm các ô này.
+  - Ngoài-1: lịch sử thay đổi của API chưa có dòng về tên đường; phải có trước khi đẩy bản mới lên vnre.io.
+  - Ngoài-2: sửa phép đo của hai tiêu chí so băm và số thật thì kết quả cũ chưa bị coi là cũ.
+  - Ngoài-3: bài kiểm quét rộng có thể không báo khi đầu ra còn sót một mẩu số nhà.
+  - Ngoài-4: ba phép đếm trên dữ liệu thật chưa được chứng là biết đỏ.
+  - Ngoài-6: bài kiểm «khoá khác của tin không đổi» so bản mới với chính bản mới.

@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: so-nha-khong-ra-ngoai
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 14c9ddc800981b02629fa0dd4720a133b9a3f355
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: so-nha-khong-ra-ngoai
