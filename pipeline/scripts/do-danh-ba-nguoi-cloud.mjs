@@ -20,7 +20,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-import { MAU_COT_CAM_RE } from "../sync-cloud.mjs";
+import { MAU_COT_CAM_RE } from "../lib/cot-cam-cloud.mjs";
 import { RULE_QUA_NGUOI } from "../lib/nap-079.mjs";
 import { ALIAS_KIND } from "../lib/vocab.generated.mjs";
 

@@ -428,10 +428,10 @@ test("NG5-AC-4/gate: cột cấm trên cloud → lượt dừng ở pha gate, kh
 
 test("NG5-AC-4/chieu-do: gỡ mẫu tên cột cấm khỏi piiColumnLeaks → ca b đỏ «NG5-AC-4 cột cấm không bị bắt»", coDb, async () => {
   const goc = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8");
-  const dong = 'export const MAU_COT_CAM = `(${NHANH_COT_CAM.join("|")})`;';
-  assert.ok(goc.includes(dong), "đột biến: không thấy dòng MAU_COT_CAM trong sync-cloud.mjs");
+  const dong = 'import { MAU_COT_CAM, MAU_COT_CAM_RE, NHANH_COT_CAM } from "./lib/cot-cam-cloud.mjs";';
+  assert.ok(goc.includes(dong), "đột biến: không thấy câu nạp mẫu cột cấm trong sync-cloud.mjs");
   const tep = new URL(`./.ng5-dot-bien-${process.pid}.mjs`, import.meta.url);
-  writeFileSync(tep, goc.replace(dong, 'export const MAU_COT_CAM = "(ng5_khong_bao_gio_khop)";'));
+  writeFileSync(tep, goc.replace(dong, 'const NHANH_COT_CAM = []; const MAU_COT_CAM = "(ng5_khong_bao_gio_khop)"; const MAU_COT_CAM_RE = new RegExp(MAU_COT_CAM, "i");'));
   try {
     const { piiColumnLeaks: piiDotBien } = await import(tep.href);
     CL ??= await cloudLuocDo();
