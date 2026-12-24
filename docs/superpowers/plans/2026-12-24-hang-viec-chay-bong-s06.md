@@ -45,7 +45,7 @@ Không tiêu chí nào đổi chữ. Thử lại trên lịch sử thật ngày 
 | Lệnh S06 có gọi hay chờ bóng không? | Không. Bóng nằm ở lịch nạp sổ, lệnh S06 không đổi một dòng; phép đo đỏ khi tệp bọc đổi | E7 |
 | Bóng có giữ khoá mà S06 cần không? | Soi `pg_locks` giữa một nhịp: ngoài hai bảng của bóng chỉ có khoá đọc trên ba bảng; `lock_timeout` 2 giây nên gặp khoá thì bóng bỏ nhịp, S06 không phải chờ | E8, Task 3 |
 | Bóng có đổi dữ liệu S06 không? | Vai DB chỉ được ghi hai bảng vẫn chạy trọn; nạp cùng một snapshot hai lần, có và không có bóng gọi liên tục, bảng đích giống từng ô | E8, Task 3 |
-| Bóng có chiếm máy không? | Một nhịp đọc 756 manifest trong khoảng 0,1 giây (đo 24/12), trần 20 giây; 15 phút một lần | E9 |
+| Bóng có chiếm máy không? | Đọc đủ 756 manifest và log mất 0,25 giây (đo 24/12), trần 20 giây; 15 phút một lần | E9 |
 | Trên máy thu thật thì sao? | Mốc nền trước khi bật: 14 lượt gần nhất chế biến 619 tới 1.135 giây, trung vị 684. Sau 14 lượt có bóng, đo lại từ sổ; trung vị vượt 20% thì tắt công tắc và báo | Task 6, hồ sơ áp |
 
 ## Công tắc và hạn giữ dữ liệu
