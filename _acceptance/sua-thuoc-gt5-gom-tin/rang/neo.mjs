@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // HT89 (AC-1): bộ cấy đột biến mới của thước GT5, không cần DB. Đọc mã ở ba thời điểm bằng git show, không chạm cây làm việc.
-//   1 trên mã Mạnh đã ký, bản cấy cũ và bản cấy mới ra cùng một bản làm hỏng (A bằng từng byte; B bằng nhau khi bỏ dòng import thêm)
+//   1 trên mã Mạnh đã ký, A của bản cấy cũ và mới bằng nhau từng byte; B bằng nhau sau khi bỏ đúng một dòng import khai dưới, in phần chênh;
+//     sửa thêm một dòng ngoài import thì phép so B phải đỏ
 //   2 bản cấy cũ hỏng ở B trên main (chính lỗi của hàng này); bản mới cấy được cả A, B trên main và trên nhánh GT17
 //   3 bản làm hỏng qua `node --check`; A chỉ đổi một dòng và là dòng của công tắc GT5
 //   4 neo mất hoặc khớp hai chỗ: thoát 2, thông điệp nêu neo, tệp không bị ghi
@@ -12,10 +13,11 @@ import { join } from "node:path";
 
 const KY = "ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e";    // verified_commit của báo cáo GT5
 const TRUOC = "93fd5193bb612c34b0cc9c307893b97e782aa148"; // main trước HT89
-// Đầu nhánh GT17 lúc soạn. Nhánh đã gộp và bị xoá thì đo trên origin/main, miễn là main đã có tệp của GT17; không thì dừng.
-const co = (r, t) => spawnSync("git", ["cat-file", "-e", `${r}:${t}`]).status === 0;
-const GT17 = [process.env.HT89_GT17, "4dfee7856", "origin/main"].find((r) => r && co(r, "pipeline/lib/gom-tin-cong-tac.mjs"));
-if (!GT17) { console.error("không có mã GT17 để đo: nhánh vắng mà main chưa có pipeline/lib/gom-tin-cong-tac.mjs"); process.exit(2); }
+const GT17 = process.env.HT89_GT17 ?? "20cc6a892d804fc19d36dca5454292525fb59176"; // đầu nhánh fix/doi-gia-cung-can-truoc-khi-bat (PR 855) lúc soạn
+for (const [ten, sha] of [["mã đã ký", KY], ["main trước HT89, cũng là nguồn bản cấy cũ", TRUOC], ["nhánh GT17", GT17]]) {
+  if (!/^[0-9a-f]{40}$/.test(sha) || spawnSync("git", ["cat-file", "-e", `${sha}^{commit}`]).status !== 0) { console.error(`KHÔNG ĐO ĐƯỢC: máy này thiếu commit ${ten} ${sha}`); process.exit(2); }
+  console.log(`${ten}: ${sha}`);
+}
 const P = "_acceptance/khoa-gom-hai-tang/probes";
 const TEP = { A: "pipeline/lib/gom-tin.mjs", B: "pipeline/transform-zalo.mjs" };
 const TAM = mkdtempSync(join(tmpdir(), "ht89-"));
@@ -32,12 +34,20 @@ const cay = (cu, ten, ma) => {
     : spawnSync(process.execPath, [`${P}/gt5-cay-dot-bien.mjs`, ten, t], { encoding: "utf8" });
   return { ma: r.status, loi: r.stderr, ra: readFileSync(t, "utf8"), t };
 };
-const boImport = (s) => s.replace(/^import \{ maMoi as \w+ \} from "\.\/lib\/gom-tin-ma\.mjs";$/m, "").replace(/maMoiDB|maMoiHt89/g, "maMoiX").replace(/\n+/g, "\n").trim();
+// Phần chênh được khai của B: bản cũ chen maMoiDB ngay trong dòng import congTacGom, bản mới nối một dòng import maMoiHt89 cuối tệp. Bỏ đúng hai dòng
+// ấy và quy hai tên về một; mọi dòng khác, kể cả dòng trống giữa tệp, phải trùng.
+const KHAI = /^import \{ maMoi as (?:maMoiDB|maMoiHt89) \} from "\.\/lib\/gom-tin-ma\.mjs";$/;
+const boKhai = (s) => { const bo = []; const giu = s.split("\n").filter((d) => !(KHAI.test(d) && bo.push(d))); return { bo, giu: giu.join("\n").replace(/maMoiDB|maMoiHt89/g, "maMoiX").trimEnd() }; };
 
 for (const ten of ["A", "B"]) {
   const goc = git(KY, TEP[ten]); const cu = cay(true, ten, goc); const moi = cay(false, ten, goc);
-  const bang = ten === "A" ? cu.ra === moi.ra : boImport(cu.ra) === boImport(moi.ra);
-  xet(cu.ma === 0 && moi.ma === 0 && cu.ra !== goc && bang, `1${ten} mã đã ký: bản cấy cũ và mới ra cùng bản làm hỏng (mã ${cu.ma}, ${moi.ma})`);
+  const nen = cu.ma === 0 && moi.ma === 0 && cu.ra !== goc;
+  if (ten === "A") { xet(nen && cu.ra === moi.ra, `1A mã đã ký: bản cấy cũ và mới bằng nhau từng byte (mã ${cu.ma}, ${moi.ma})`); continue; }
+  const [x, y] = [boKhai(cu.ra), boKhai(moi.ra)];
+  xet(nen && x.bo.length === 1 && y.bo.length === 1 && x.giu === y.giu, `1B mã đã ký: bằng nhau sau khi bỏ một dòng import khai mỗi bên (mã ${cu.ma}, ${moi.ma})`);
+  console.log(`   chênh, cũ : ${x.bo.join(" | ")}\n   chênh, mới: ${y.bo.join(" | ")}`);
+  const pha = boKhai(moi.ra.replace("\nconst ", "\n const "));
+  xet(pha.giu !== x.giu, "1C sửa thêm một dòng ngoài import thì phép so B đỏ");
 }
 const cuB = cay(true, "B", git(TRUOC, TEP.B));
 xet(cuB.ma !== 0 && /AssertionError/.test(cuB.loi), `2 bản cấy cũ hỏng ở B trên main (mã ${cuB.ma}, đúng lỗi neo)`);

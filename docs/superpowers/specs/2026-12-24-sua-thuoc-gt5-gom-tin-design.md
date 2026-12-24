@@ -14,11 +14,18 @@ Hồ sơ: `_acceptance/sua-thuoc-gt5-gom-tin/`. Chỉ đổi thước của GT5;
   vào dòng `import` nào.
 - Chỗ neo của A mang theo tên hằng `CONG_TAC_GOM`, nên chỉ khớp câu đọc công tắc GT5.
 - Mỗi chỗ neo phải khớp đúng một lần. Khác một thì thoát 2, in chỗ neo và số lần khớp, không ghi tệp.
+- `cong-tac.sh` in sha đường chuẩn và sha mã đang đo. `gt5-trung-ma.mjs` đi theo mọi `import` từ `transform-zalo.mjs` ở hai phía; trùng hết mã thì thước tự nói vế «công tắc
+  tắt» không có giá trị chứng. `GT5_CHUAN=<sha>` cho đo vế ấy với mã main trước khi gộp GT5.
+
+## Cách chạy
+
+`rang/ca-bo.sh main|gt17` chạy bảy thước trên một bản mã, ba luồng song song. `rang/chay-bo.sh` dựng cây tạm ở đúng sha, chép ba tệp thước đã sửa vào, in giờ dựng và mốc dữ
+liệu của bản chép trước và sau lượt chạy.
 
 ## Lối đã loại
 
 | Lối | Vì sao loại |
 |---|---|
 | Sửa chỗ neo cho khớp dòng `import` mới | Hàng sau thêm tên thứ ba là gãy lại |
-| Khớp dòng `import` bằng biểu thức lỏng | Vẫn gãy khi dòng bị tách hay chuyển sang tệp khác, mà không được gì hơn so với nối cuối tệp |
+| Khớp dòng `import` bằng biểu thức lỏng | Khớp 0 chỗ khi tên công tắc bị tách hay chuyển sang tệp khác, tức gãy lại đúng kiểu này |
 | Ghim đường chuẩn về mã trước GT5 | Mọi thay đổi gộp sau GT5 cũng hiện thành lệch, không tách được lỗi của công tắc |
