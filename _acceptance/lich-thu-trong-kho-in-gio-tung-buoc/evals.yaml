@@ -53,7 +53,7 @@ evals:
     executor: script
     cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh
     paths: [_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh]
-    expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười sáu tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười chín tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-1
@@ -63,4 +63,27 @@ evals:
     chay_rieng: true
     paths: [pipeline/so-luot-chay/**, pipeline/scripts/cong-tac-that-v2.test.mjs, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, scripts/thu-duoi-s06.sh]
     expected: "exit 0; 0 fail — suite pipeline_that không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút (GS phán 22/12)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-6
+    paths: [app/src/lib/luot-chay-danh-muc.ts, app/src/lib/luot-chay.ts, app/tests/luot-chay-thuan.test.tsx, app/tests/ops-nhan/visible-strings.ts, pipeline/so-luot-chay/job.mjs, pipeline/so-luot-chay/job-theo-lich.mjs, _acceptance/luot-chay-tren-ops/probes/thuan.sh]
+    expected: "exit 0; hai ca LCO-AC-6 đạt, không còn danh sách miễn: danh mục nhãn của Ops khớp danh mục của sổ trên cả 12 mục và 13 lịch chưa đo. Chiều đỏ trong cùng ca: trên từng mục, bỏ mục, đổi mã nguồn, đổi tên lịch, đổi tên việc, đổi tên từng bước đều đỏ và nêu đúng mục. Trước khi khai năm lịch, ca này đỏ và nêu mười dòng lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-4
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay-thuan.test.tsx, _acceptance/luot-chay-tren-ops/probes/thuan.sh]
+    expected: "exit 0; hai ca LCO-AC-4 đạt trên HTML do thành phần của trang dựng: đúng 13 hàng «Chưa đo» kèm lý do; chú thích «Chưa đo tác vụ nào của S09, S10.» và «Mới đo một phần: S03, S06.»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-4
+    chay_rieng: true
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay.test.tsx, db/migrations/182_so_luot_chay_theo_lich.sql, pipeline/so-luot-chay/**, _acceptance/luot-chay-tren-ops/probes/app.sh]
+    expected: "exit 0; 0 fail, 0 skipped. Nạp nhật ký mẫu bằng bộ nạp thật vào cụm PostGIS dùng một lần rồi đọc bằng đúng đường của trang: một lịch còn «chưa đo» (S10) có lượt thì hiện như đã đo và 13 còn 12. Chiều đỏ trong cùng ca: gom mốc giờ theo tên việc, bỏ tên lịch, thì ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

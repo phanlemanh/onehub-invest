@@ -21,8 +21,10 @@ chỉ sáu lịch in dòng ấy. Năm lịch thu có tệp bọc ở trong kho c
 tuần, smoke S01 hằng ngày, thu đuôi S06 năm phút một lần.
 
 Vòng này bọc từng bước của năm tệp ấy bằng `scripts/lib/job-step.sh` và khai chuỗi bước vào sổ. Việc các lịch làm không đổi. Lịch S16 đã gỡ
-khỏi máy thu lúc 00:13 ngày 24/12, nên dòng của nó cũng ra khỏi danh sách lịch của sổ. Hàng nền: không con số nào trên màn đổi; số đổi là
-«lịch có sổ», từ 6 trên 25 lên 11 trên 24.
+khỏi máy thu lúc 00:13 ngày 24/12, nên dòng của nó cũng ra khỏi danh sách lịch của sổ. Số đổi là «lịch có sổ», từ 6 trên 25 lên 11 trên 24.
+
+Tối 24/12, BT6b xem lượt chạy trên Ops vào `main` trước vòng này. Trang Thu thập có một danh mục nhãn riêng, và phép thử của nó đỏ khi lệch danh
+mục của sổ. Nên vòng này khai thêm nhãn cho năm lịch ở đó (AC-6): trên trang Thu thập ở máy thu, lịch «Chưa đo» từ 18 còn 13.
 
 Thiết kế: bốn tệp gọi thẳng `job_step`. Riêng tệp thu đuôi S06 nổ 288 nhịp một ngày. Tám ngày
 16–23/12 mỗi ngày có 200 tới 222 nhịp nạp, còn 66 tới 88 nhịp không có việc. Hàng đòi nhịp không có việc im lặng, nên tệp này giữ dòng ghim
@@ -43,8 +45,11 @@ Source input: hàng ZC36 của `docs/plan/lo-trinh.json`; lời giao `claudedp-2
 - AC-4: Given dòng ghim do năm tệp bọc thật in ở các cảnh của AC-1, When nạp vào sổ, Then trạng thái lượt khớp mã thoát: thoát 0 ra «ok»; có
   bước hỏng ra «failed» kèm tên bước và mã; thoát khác 0 mà không bước nào hỏng ra «incomplete»; không dòng ghim nào thì sổ không có lượt. Ba
   ca biên có tên ở bảng «Khi sổ không khớp mã thoát».
-- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười sáu tệp: năm tệp bọc, hai tệp khai báo sổ, chín tệp thử. Không đổi
+- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười chín tệp: năm tệp bọc, hai tệp khai báo sổ, một tệp nhãn của Ops, mười một tệp thử. Không đổi
   `scripts/lib/job-step.sh`, bộ nạp sổ, tệp lịch launchd hay migration nào; tên bước chỉ gọi nguồn bằng mã S0x hoặc theo việc.
+- AC-6: Given danh mục nhãn của trang Thu thập trên Ops, When so với danh mục của sổ và dựng vùng «Lượt chạy 7 ngày», Then năm lịch mới là tác vụ
+  có nhãn tiếng Việt cho từng bước; mười ba lịch còn lại mỗi lịch một hàng «Chưa đo»; chú thích ghi «Chưa đo tác vụ nào của S09, S10. Mới đo một
+  phần: S03, S06.»; lệch một lịch, một bước hay một thứ tự thì đỏ và nêu mục.
 
 ## Coverage
 
@@ -79,11 +84,13 @@ Ai đọc dòng mới phía sau: bộ nạp sổ (AC-3, AC-4); bảng canh job �
 - Lượt chết trước khi xong bước đầu tiên, và nhịp thu đuôi S06 bị giết cứng: không để lại dòng ghim nào nên sổ không thấy. Đây là giới hạn đã
   khai của sổ (BT6). Lượt thu S01 hằng tuần chỉ có một bước, nên bị giết giữa chừng là không có lượt trong sổ; bảng canh job báo mã thoát.
 - Tính giờ bên trong lượt thu S01 hằng tuần: cả lượt là một bước.
+- Chụp màn trang Thu thập: vòng này chỉ thêm nhãn vào danh mục, không sửa thành phần giao diện nào; bảng vẫn 25 hàng cỡ như BT6b đã chụp.
+  AC-6 đo trên HTML do đúng thành phần của trang dựng ra.
 
 ## Đường đo
 
 Sau khi gộp, trên máy thu, chỉ đọc: `node pipeline/so-luot-chay/nap.mjs --phu` ra «11 trên 24»; rồi sau một lượt thật của mỗi lịch, sổ có
-lượt của lịch ấy với trạng thái khớp mã thoát launchd, trừ ba ca biên ở Coverage. Lượt đầu: thu đuôi S06 trong năm phút, S02 19:05 và smoke 20:00 cùng ngày, S08 06:30
+lượt của lịch ấy với trạng thái khớp mã thoát launchd, trừ ba ca biên ở Coverage; mở trang Thu thập ở máy thu, lịch ấy là hàng có số lượt. Lượt đầu: thu đuôi S06 trong năm phút, S02 19:05 và smoke 20:00 cùng ngày, S08 06:30
 và thu S01 19:30 Chủ nhật.
 
 ## Notes
