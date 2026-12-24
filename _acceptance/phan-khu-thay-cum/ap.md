@@ -62,7 +62,8 @@ Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có 
 - của PB43 số nhà không ra ngoài, đã ở `main` từ PR 866: `src/contract/listing.ts`, `src/lib/ten-duong.ts`, `src/routes/listings.ts`; trong `test/`: `sinh-o-dia-chi`,
   `ten-duong`, `ten-duong-hop-dong`, `ten-duong-route`
 
-**Bản 0.3.2 mang cả thay đổi của PB43**: `streetName` chỉ còn tên đường. Dòng nhật ký hồ sơ PB43 đòi có trước khi đẩy đã nằm trong mục 0.3.2.
+**Chưa xin lời đẩy 0.3.2 ở thẻ này** (giám sát, 25/12). Bản ấy dựng từ `main` nên mang cả PB43 số nhà không ra ngoài và PB44 đất trả nhóm Land. PB45 số nhà
+dính tên đường vào `main` trước, rồi một lời duy nhất của Mạnh phủ PB43, PB44 và DA83. Trước lúc đẩy: đo lại danh sách tệp trên; trang nhật ký chỉ có một mục 0.3.2.
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
