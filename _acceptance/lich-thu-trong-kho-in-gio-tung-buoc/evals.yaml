@@ -2,7 +2,7 @@ schema_version: 1
 slug: lich-thu-trong-kho-in-gio-tung-buoc
 # Lệnh riêng của hồ sơ nằm ở probes/ (luật LENH-HO-SO của kit). truoc-sau.mjs, pham-vi.sh: không DB, không mạng, không gọi nguồn.
 # truoc-sau.mjs so tệp bọc mới với bản cũ ở sha gốc f2457e785 trên hai cây giả giống hệt, dùng job-step.sh thật.
-# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# Bộ pipeline_that không phải chạy: scripts/suite-neu-doi.mjs tính vòng này không chạm vùng của nó.
 evals:
   - id: E1
     criterion: AC-1
@@ -54,15 +54,6 @@ evals:
     cmd: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh
     paths: [_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh]
     expected: "exit 0; tệp mã đổi giữa các sha ghi cứng đúng mười chín tên; danh sách thêm scripts/lib/job-step.sh thì bị bắt (chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
-    evidence_required: [run_id, exit_code, verifier, verified_at, output]
-  - id: E7
-    criterion: AC-1
-    executor: test
-    cmd: config:executors.suite.pipeline_that
-    long_running: 180
-    chay_rieng: true
-    paths: [pipeline/so-luot-chay/**, pipeline/scripts/cong-tac-that-v2.test.mjs, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, scripts/thu-duoi-s06.sh]
-    expected: "exit 0; 0 fail — suite pipeline_that không hồi quy. Eval hạ tầng, không chấm tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút (GS phán 22/12)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-6
