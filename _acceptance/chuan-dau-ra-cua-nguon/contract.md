@@ -5,7 +5,7 @@ slug: chuan-dau-ra-cua-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-24-chuan-dau-ra-cua-nguon-design.md
 lo_trinh_ma: BT21
 approved_by: Mạnh
@@ -109,3 +109,5 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
       nhận nhầm là lượt tuần sau nhiều lượt hỏng nối nhau (mô phỏng: 1 trên 2.903 lần xem).
   - S09 so trong tập dự án của lượt mới nhất: dự án vắng hẳn khỏi lượt ấy không vào mẫu số. Lượt bị chặn thì có ghi lỗi nên ô khuôn bắt; lượt thiếu dự án
     mà không ghi lỗi thì lệnh chưa thấy.
+- Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Cùng một nguồn có thể được gọi là «Chưa thu» trên trang quản lý nguồn nhưng là «nháp» trong kết quả của lệnh kiểm. Người đọc hai nơi có thể tưởng đó là hai trạng thái khác nhau. — `scripts/chuan-dau-ra/xet.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này bộ thu S01 đổi cách ghi số trang, phép kiểm không báo, và lệnh có thể báo «đạt» cho S01 dù lượt thu tuần đã hỏng. — `scripts/chuan-dau-ra.test.mjs`
