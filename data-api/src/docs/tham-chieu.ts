@@ -155,6 +155,15 @@ ${hang}
  */
 export const NHAT_KY: readonly { version: string; ngay: string; commit: string; thay_doi: string[] }[] = [
   {
+    version: "0.3.2",
+    ngay: "2026-12-24",
+    commit: "0ca9fc69e44bc79c195c3ae6c3f9700c51b0e5a7",
+    thay_doi: [
+      "Tin đất: <code>propertySubType</code> đổi từ <code>Unimproved Land</code> sang <code>null</code>; đọc <code>propertyType</code> = <code>Land</code>. Tin cho thuê đất nay có <code>propertyType</code> = <code>Land</code>, trước đó <code>null</code>.",
+      "<code>streetName</code> của tin rao không còn số nhà và số ngõ: «12 Phố Huế» nay trả «Phố Huế». Tin chỉ ghi số, không có tên đường thì trường này là <code>null</code>.",
+    ],
+  },
+  {
     version: "0.3.1",
     ngay: "2026-12-23",
     commit: "74173c53344db821ceebb24def62f6afe95e82f6",
