@@ -23,7 +23,7 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
   { key: "kind", resource: "extension", type: "string", why: "loại tin sale · rent_lt · rent_st — bộ lọc chính" },
   { key: "originatingSystemName", resource: "Property", ddField: "OriginatingSystemName", type: "string", why: "mã nguồn S0x; giá trị khác mẫu S + hai chữ số trả null" },
   { key: "propertyType", resource: "Property", ddField: "PropertyType", type: "string", lookup: "PropertyType", why: "nhóm loại hình theo RESO, vd Residential, Residential Lease, Land; null khi chưa biết loại hoặc RESO không có nhóm tương ứng" },
-  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", why: "loại hình chi tiết theo RESO, vd Condominium, Unimproved Land; riêng Room là giá trị của VNRE, không có trong RESO; null khi không xác định được" },
+  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", why: "loại hình chi tiết theo RESO, vd Condominium; riêng Room là giá trị của VNRE, không có trong RESO; tin đất luôn null, đọc propertyType = Land; null khi không xác định được" },
   { key: "listPrice", resource: "Property", ddField: "ListPrice", type: "number", why: "giá bán (VND)" },
   { key: "leaseAmount", resource: "Property", ddField: "LeaseAmount", type: "number", why: "giá thuê (VND) theo leaseAmountFrequency" },
   { key: "leaseAmountFrequency", resource: "Property", ddField: "LeaseAmountFrequency", type: "string", lookup: "FeeFrequency", why: "Monthly cho thuê dài hạn, Daily cho thuê ngắn hạn" },

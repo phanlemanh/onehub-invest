@@ -1,6 +1,6 @@
 /**
  * PB44 (`_acceptance/dat-tra-nhom-land`) — tin đất trả nhóm `Land`, loại con để trống; căn loại đất để trống loại con.
- * Chạy trên DB thử có lược đồ thật:
+ * Ba ca AC-1, AC-2, AC-4 chạy trên DB thử có lược đồ thật; hai ca tài liệu AC-7, AC-8 không chạm DB:
  *   bash db/db-thu.sh oneinvest_suite_pb44_api --chay sh -c 'cd data-api && node --import tsx --test test/dat-nhom-land.test.ts'
  * Thông điệp ghim: «PB44 đất còn loại con ở <đường>: <giá trị>», «PB44 tin cho thuê đất thiếu nhóm ở <đường>».
  */
@@ -8,10 +8,10 @@ import assert from "node:assert/strict";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 
 const tenDb = (process.env.DATABASE_URL ?? "").split("?")[0].split("/").pop() ?? "";
-if (!tenDb.includes("_suite_")) throw new Error(`PB44 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenDb || "trống"}»)`);
+if (!process.env.DATABASE_URL) process.env.DATABASE_URL = "postgres://127.0.0.1:1/pb44"; // cổng chết: ca tài liệu không được chạm DB
 delete process.env.DATA_API_KEYS;
 delete process.env.LISTING_KEY_SECRET;
 process.env.NODE_ENV = "test";
@@ -34,7 +34,11 @@ const UPI = `urn:vnre:upi:1:VN:VN-HN:${TOA}`, MA_DAT = `PB44MA${HAT}-01`, MA_HO 
 let nutDuAn = 0;
 const sql = (q: string, p: unknown[] = []) => pool.query(q, p) as Promise<{ rows: Record<string, any>[] }>;
 
-before(async () => {
+let daCay: Promise<void> | null = null;
+/** Cấy dữ liệu một lần, lúc ca chạm DB đầu tiên gọi tới. */
+const cay = () => (daCay ??= cayDuLieu());
+async function cayDuLieu() {
+  if (!tenDb.includes("_suite_")) throw new Error(`PB44 từ chối chạy: DATABASE_URL phải trỏ DB thử oneinvest_suite_* (đang là «${tenDb || "trống"}»)`);
   await sql(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ($1, NULL, 'market', 'PB44 Thị trường', 'vn'), ($2, $1, 'submarket', 'PB44 Phường', 'vn')`, [TT, PH]);
   for (const [oid, kind, gia, perm2] of [[BAN, "sale", 5_000_000_000, 71_428_571], [THUE, "rent_lt", 14_000_000, 200_000]] as const) {
     await sql(
@@ -59,13 +63,16 @@ before(async () => {
   }
   await lamTuoiTheoToa(sql, [TOA], [`node:${nutDuAn}`]);
   xoaBoNhoProperty();
-});
+}
 after(async () => {
+  if (daCay && tenDb.includes("_suite_")) await donDuLieu();
+  await pool.end();
+});
+async function donDuLieu() {
   await sql(`DELETE FROM offer_price_rank WHERE offer_id = ANY($1)`, [[BAN, THUE]]);
   await sql(`DELETE FROM sale_offer_records WHERE offer_id = ANY($1)`, [[BAN, THUE]]);
   await sql(`DELETE FROM areas WHERE id = ANY($1)`, [[PH, TT]]);
-  await pool.end();
-});
+}
 
 type PhanTu = Record<string, unknown>;
 type Goi = (duong: string) => Promise<Response> | Response;
@@ -117,6 +124,7 @@ async function voiBangCu<T>(viec: (goi: Goi) => Promise<T>): Promise<T> {
 }
 
 test("PB44-AC-1 tin bán đất: nhóm Land, loại con trống ở ba đường", async () => {
+  await cay();
   const that = await baDuong(quaApp, "sale", BAN);
   assert.deepEqual(soat("sale", that), []);
   for (const [duong, d] of that) assert.deepEqual([d.kind, typeof d.listPrice, d.leaseAmount], ["sale", "number", null], `PB44 giá bán đất lệch ở ${duong}`);
@@ -125,6 +133,7 @@ test("PB44-AC-1 tin bán đất: nhóm Land, loại con trống ở ba đường
 });
 
 test("PB44-AC-2 tin cho thuê đất: nhóm Land, giá vẫn ở leaseAmount", async () => {
+  await cay();
   const that = await baDuong(quaApp, "rent_lt", THUE);
   assert.deepEqual(soat("rent_lt", that), []);
   for (const [duong, d] of that) assert.deepEqual([d.kind, typeof d.leaseAmount, d.listPrice], ["rent_lt", "number", null], `PB44 giá thuê đất lệch ở ${duong}`);
@@ -135,6 +144,7 @@ test("PB44-AC-2 tin cho thuê đất: nhóm Land, giá vẫn ở leaseAmount", a
 });
 
 test("PB44-AC-4 căn loại đất: loại con trống ở đường một căn và đường tra theo mã", async () => {
+  await cay();
   const doc = async (duong: string) => {
     const res = await app.request(duong);
     assert.equal(res.status, 200, `PB44 ${duong} trả ${res.status}`);
@@ -155,4 +165,63 @@ test("PB44-AC-4 căn loại đất: loại con trống ở đường một căn 
     assert.equal(dat.livingArea, 80);
     assert.ok(!("propertyType" in dat), "PB44 phần tử căn không có propertyType");
   }
+});
+
+// ── AC-7, AC-8: tài liệu và nhật ký, không chạm DB ───────────────────────────────────────────────────────────────────
+const { API_VERSION } = await import("../src/contract/openapi.js");
+const { NHAT_KY } = await import("../src/docs/tham-chieu.js");
+const { TRANG_DOCS } = await import("../src/docs/khung.js");
+const CAU_README = "Land listings carry no `propertySubType`; read `propertyType` = `Land`.";
+const CAU_MO_TA = "tin đất luôn null, đọc propertyType = Land";
+const README = readFileSync(path.join(DAY, "../README.md"), "utf8");
+/** Một mục của README, từ tiêu đề tới tiêu đề kế (mục «Property» tính cả bảng khoá, dừng ở tiểu mục đầu). */
+const mucReadme = (chu: string, dau: string) => {
+  const o = chu.split(/^(?=#{2,4} )/m).find((m) => m.replace(/^#+ /, "").startsWith(dau));
+  assert.ok(o, `PB44 README không còn mục «${dau}»`);
+  return o;
+};
+const soatChuCu = (tep: Record<string, string>) => Object.entries(tep).filter(([, chu]) => /Unimproved ?Land/i.test(chu)).map(([ten]) => `PB44 tài liệu còn Unimproved Land: ${ten}`);
+const soatReadme = (chu: string) => (mucReadme(chu, "Listing").replace(/\s+/g, " ").includes(CAU_README) ? [] : ["PB44 thiếu câu dẫn đất: README.md"]);
+
+test("PB44-AC-7 tài liệu: không còn Unimproved Land, có câu dẫn cho tin đất", async () => {
+  const lay = async (duong: string) => {
+    const res = await app.request(duong);
+    assert.equal(res.status, 200, `PB44 ${duong} trả ${res.status}`);
+    return res.text();
+  };
+  const trang = TRANG_DOCS.map((t): string => t.duong).filter((h) => h !== "/docs/changelog");
+  assert.ok(trang.length >= 8 && trang.includes("/docs"), `PB44 đọc thiếu trang tài liệu: ${trang.join(", ")}`);
+  const tep: Record<string, string> = { "README.md": README, "/openapi.json": await lay("/openapi.json") };
+  for (const h of trang) tep[h] = await lay(h);
+  assert.deepEqual(soatChuCu(tep), []);
+  assert.deepEqual(soatReadme(README), []);
+  const mau = JSON.parse(tep["/openapi.json"]).components.schemas;
+  assert.ok(mau.Listing.properties.propertySubType.description.includes(CAU_MO_TA), "PB44 thiếu câu dẫn đất: /openapi.json");
+  // Căn không có propertyType, nên phần căn không được chỉ người đọc tới trường ấy.
+  assert.ok(!JSON.stringify(mau.PropertyUnit).includes("propertyType"), "PB44 mô tả căn nêu propertyType: /openapi.json");
+  assert.ok(!mucReadme(README, "Property").includes("propertyType"), "PB44 mô tả căn nêu propertyType: README.md");
+  // Hai chiều đỏ trên bản chép README.
+  const giuCu = README.replace("| `Condominium`, or null |", "| `Condominium`, `Unimproved Land`, or null |");
+  assert.notEqual(giuCu, README, "PB44 fixture chiều đỏ README không áp được");
+  assert.deepEqual(soatChuCu({ ...tep, "README.md": giuCu }), ["PB44 tài liệu còn Unimproved Land: README.md"]);
+  assert.deepEqual(soatReadme(README.replace(CAU_README, "")), ["PB44 thiếu câu dẫn đất: README.md"]);
+});
+
+type Muc = { version: string; thay_doi: string[] };
+/** Mục đầu nhật ký là phiên bản đang chạy, mới hơn 0.3.1, kể đủ thay đổi về đất và về tên đường. */
+function soatNhatKy(nk: readonly Muc[], phienBan: string): string[] {
+  const so = (v: string) => v.split(".").map(Number).reduce((n, x) => n * 1000 + x, 0);
+  const loi: string[] = [];
+  if (!(so(phienBan) > so("0.3.1")) || nk[0]?.version !== phienBan) loi.push(`PB44 phiên bản không mới hơn 0.3.1: ${phienBan}`);
+  const co = (...chu: string[]) => nk[0]?.thay_doi.some((t) => chu.every((x) => t.includes(x)));
+  if (!co("<code>propertySubType</code>", "<code>Unimproved Land</code>", "<code>propertyType</code>", "<code>Land</code>")) loi.push("PB44 nhật ký thiếu dòng đất");
+  if (!co("<code>streetName</code>")) loi.push("PB44 nhật ký thiếu dòng streetName");
+  return loi;
+}
+test("PB44-AC-8 nhật ký: phiên bản mới có dòng về đất và dòng về tên đường", () => {
+  assert.deepEqual(soatNhatKy(NHAT_KY, API_VERSION), []);
+  const bo = (chu: string) => NHAT_KY.map((m, i) => (i === 0 ? { ...m, thay_doi: m.thay_doi.filter((t) => !t.includes(chu)) } : m));
+  assert.deepEqual(soatNhatKy(bo("Unimproved Land"), API_VERSION), ["PB44 nhật ký thiếu dòng đất"]);
+  assert.deepEqual(soatNhatKy(bo("streetName"), API_VERSION), ["PB44 nhật ký thiếu dòng streetName"]);
+  assert.deepEqual(soatNhatKy(NHAT_KY.slice(1), "0.3.1"), ["PB44 phiên bản không mới hơn 0.3.1: 0.3.1", "PB44 nhật ký thiếu dòng đất", "PB44 nhật ký thiếu dòng streetName"]);
 });
