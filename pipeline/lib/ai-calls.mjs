@@ -4,7 +4,10 @@
 // AI_CALLS_SQL vào app/src/lib/ai-calls-queries.ts (app không import pipeline); test so hai chuỗi.
 // Chi phí tính TỪNG LỜI rồi mới cộng (HT87): token × giá / 1e6, lời quá nguong_token token vào thì cả lời dùng giá _tren; lời lỗi không
 // token là 0. Model không có dòng giá → NULL (không phải 0).
+// Hai số tiền của ngày và tháng (HT87) đọc từ ai_spend bằng AI_SPEND_SQL, cũng là bản app chép nguyên văn; trần ở agent/config/tran-chung.json.
 // `tongHopDong` là bản thuần cùng phép tính, để test ma trận không cần DB và để đầu dò đối chiếu với câu SQL.
+
+import { readFileSync } from "node:fs"
 
 export const AI_CALLS_SQL = `
 with g as (
@@ -115,14 +118,25 @@ export const AI_CALLS_SQL_MOC = AI_CALLS_SQL.includes(CHO_MOC)
   ? AI_CALLS_SQL.replace(CHO_MOC, "where c.at >= $2::timestamptz - make_interval(days => $1::int) and c.at <= $2::timestamptz")
   : ""
 
-/** Đọc sổ qua client pg (máy thu): { days, nhom, tong }. `now` vắng → cửa sổ theo now() của DB như cũ; có → theo mốc ấy. */
+/** Tổng mọi nhóm của AI_SPEND_SQL đặt cạnh trần. */
+export function tongTran(rows, tran) {
+  const cong = (cot) => lam4(rows.reduce((a, r) => a + Number(r[cot]), 0))
+  return { ngayUsd: cong("ngay_usd"), ngayTran: tran.ngay, thangUsd: cong("thang_usd"), thangTran: tran.thang }
+}
+const docTran = () => {
+  const c = JSON.parse(readFileSync(new URL("../../agent/config/tran-chung.json", import.meta.url), "utf8"))
+  return { ngay: c.ngay_usd, thang: c.thang_usd }
+}
+
+/** Đọc sổ qua client pg (máy thu): { days, nhom, tong, tran }. `now` vắng → cửa sổ theo now() của DB như cũ; có → theo mốc ấy. */
 export async function readAiCalls(client, days = 30, now = null) {
   if (now != null && !AI_CALLS_SQL_MOC) throw new Error("ai-calls: không dựng được bản có mốc từ AI_CALLS_SQL")
   const { rows } = now == null
     ? await client.query(AI_CALLS_SQL, [days])
     : await client.query(AI_CALLS_SQL_MOC, [days, new Date(now).toISOString()])
   const nhom = rows.map(dongNhom)
-  return { days, nhom, tong: tomTat(nhom) }
+  const tien = await client.query(AI_SPEND_SQL, [new Date(now ?? Date.now())])
+  return { days, nhom, tong: tomTat(nhom), tran: tongTran(tien.rows, docTran()) }
 }
 
 // HT87 trần chung tiền model: tổng tiền theo nhóm của ngày và tháng (giờ Việt Nam) chứa mốc $1, đọc từ ai_spend (migration 183). Một câu

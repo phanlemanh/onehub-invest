@@ -25,6 +25,7 @@ case "${1:-}" in
   gia)
     node --test pipeline/lib/ai-calls.test.mjs
     lan gia bash -c 'node --test pipeline/scripts/ai-calls.test.mjs && ag tests/dong-bo-gia.test.ts' ;;
+  man) lan man bash -c 'cd app && node --import tsx --test --test-concurrency=1 tests/ai-calls.test.tsx tests/ai-calls-tien-db.test.tsx' ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac

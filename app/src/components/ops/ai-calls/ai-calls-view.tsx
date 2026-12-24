@@ -18,21 +18,22 @@ import { Button } from "@/components/ui/button"
 import { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import type { AiCallGroup, AiCalls } from "@/lib/ai-calls-queries"
-import { fmtInt, fmtVnDate } from "@/lib/format"
+import { fmtInt, fmtUsdAmount, fmtVnDate } from "@/lib/format"
 
 /**
- * /ops/ai-calls «Cuộc gọi AI» (PL29 `so-cuoc-goi-ai`) — Table-backed management: PageHeader mang ba số tóm tắt 30 ngày,
- * một Frame + data-grid ngày × việc × model (cùng khuôn lưới «Tin mới nhất» của /ops/data-flow). Chỉ đọc.
+ * /ops/ai-calls «Cuộc gọi AI» (PL29 `so-cuoc-goi-ai`) — Table-backed management: PageHeader mang tiền hôm nay và tháng này trên
+ * trần (HT87) rồi ba số tóm tắt 30 ngày, một Frame + data-grid ngày × việc × model (cùng khuôn lưới «Tin mới nhất» của /ops/data-flow). Chỉ đọc.
  */
 
 const CRUMBS = [{ label: "Vận hành", href: "/ops" }, { label: "Cuộc gọi AI" }]
 const DESCRIPTION = "Token, độ trễ và chi phí của mọi cuộc gọi AI của máy, 30 ngày gần nhất."
 
-/** Đồng: null = model chưa có giá (không phải 0). */
+/** USD, giữ tới bốn số lẻ: một lời gọi rẻ hơn một xu. null = model chưa có giá (không phải 0). */
 export function fmtChiPhi(v: number | null): string {
   if (v == null) return "chưa có giá"
-  return `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(v)} đ`
+  return `${fmtUsdAmount(v, 4)} USD`
 }
+const trenTran = (chi: number, tran: number) => `${fmtUsdAmount(chi)} / ${fmtInt(tran)} USD`
 const fmtMs = (v: number | null) => (v == null ? "—" : `${fmtInt(v)} ms`)
 
 const so = (title: string, key: keyof AiCallGroup, fmt: (v: number) => string = fmtInt): ColumnDef<DataGridFeatures, AiCallGroup> => ({
@@ -140,9 +141,15 @@ export function AiCallsView({ data }: { data: AiCalls }) {
         stats={
           hasNumbers
             ? [
+                ...(data.tran
+                  ? [
+                      `Hôm nay ${trenTran(data.tran.ngayUsd, data.tran.ngayTran)}`,
+                      `Tháng này ${trenTran(data.tran.thangUsd, data.tran.thangTran)}`,
+                    ]
+                  : []),
                 `${fmtInt(t.cuoc)} cuộc`,
                 `${fmtInt(t.tokenVao + t.tokenRa)} token`,
-                t.chiPhi == null ? "chưa có giá" : t.chiPhi === 0 ? "0 đ — mô hình chạy tại máy" : fmtChiPhi(t.chiPhi),
+                t.chiPhi == null ? "chưa có giá" : `30 ngày ${fmtUsdAmount(t.chiPhi)} USD`,
               ]
             : []
         }
