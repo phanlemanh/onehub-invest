@@ -109,7 +109,7 @@ Giờ ở `verified_at` là giờ khởi lượt chấm vòng 3 (`invokedAt` tro
   run_id: minted-so-nha-khong-ra-ngoai-E7-r3
   exit_code: 0
   baseline: n-a
-  verifier: data-api/node_modules/tsx/dist/esm/index.mjs
+  verifier: _acceptance/so-nha-khong-ra-ngoai/probes/doc-ban-chep.mjs (tệp chính: probes/so-that.mts)
   verified_at: 2026-12-23T20:17:47Z
   output: |
     may-phu-xuat-xu: M5 phu
