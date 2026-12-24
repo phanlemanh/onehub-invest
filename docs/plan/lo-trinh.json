@@ -344,6 +344,9 @@
       "hang": [
         "BT5",
         "BT6",
+        "ZC36",
+        "ZC37",
+        "BT31",
         "VH5",
         "GT7",
         "HD18",
@@ -8968,20 +8971,18 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 3,
+      "tieu_chi": 7,
       "dung_tren": [
         "HT80"
       ],
       "cau_giao": "Script kiểm đường lùi không báo trùng oan: câu truy vấn hỏng thì script dừng và nêu bảng, không in dòng trống để hai lần so ra trùng nhau",
-      "bat_khi": "Trên bản chép DB máy thu có field_assertions dài hơn 1 GB chữ: cả bốn script in băm cho mọi bảng; đổi một dòng của field_assertions thì phép so trước và sau báo lệch; cho một câu truy vấn hỏng thì script thoát khác 0 và nêu tên bảng",
+      "bat_khi": "Trên bản chép DB máy thu có field_assertions dài hơn 1 GB chữ: script chung in băm cho mọi bảng; đổi một dòng của field_assertions thì phép so trước và sau báo lệch; cho một câu truy vấn hỏng thì script thoát khác 0 và nêu tên bảng",
       "vi_sao": "Lượt phản biện HT80 ngày 22/12 thấy bốn script dau-van-tay.sh băm trọn field_assertions, nay quá mức một chuỗi Postgres chứa được, và nuốt lỗi truy vấn trong echo. Đường lùi hỏng vẫn có thể báo trùng. GS cấp mã 22/12.",
       "vung": [
-        "_acceptance/danh-ba-s16-thang-cau-truc/lui/dau-van-tay.sh",
-        "_acceptance/nap-s16-vao-danh-ba/lui/dau-van-tay.sh",
-        "_acceptance/nap-s09-toa-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh",
-        "_acceptance/nap-s09-can-cao-tang-vao-danh-ba/ap-may-thu/dau-van-tay.sh"
+        "scripts/dau-van-tay-db.sh",
+        "docs/ops/runtime-map.md"
       ],
-      "ghi_chu": "Chưa mở vòng. Tái hiện một script bằng câu chỉ đọc trước khi viết hợp đồng. Bốn hồ sơ đã ký và đã áp xong, nên không gấp hơn HT79. Hàng nền, miễn số trên màn."
+      "ghi_chu": "Đã tái hiện 22/12 (bang-co.md của HT80). 23/12 đổi cách làm, chờ duyệt lại: viết một script chung, không sửa tệp của hồ sơ đã ký; phép quét rộng thay cho E4 của HT80 nằm trong hồ sơ này. Không gấp hơn HT79. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "HT75",
@@ -10741,12 +10742,83 @@
         "BT5"
       ],
       "cau_giao": "Sổ lượt chạy phủ mọi job đang chạy trên máy thu",
-      "bat_khi": "Trên máy thu: 100% lượt của mọi job trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; job chưa in JOB STEP được liệt tên; số «lượt chạy tra được bằng truy vấn» từ 0% lên 100%",
+      "bat_khi": "Trên máy thu: 100% lượt của sáu lịch đã in JOB STEP trong 7 ngày tra được bằng truy vấn theo nguồn, bước, kết quả, thời lượng; 19 lịch còn lại được liệt tên kèm lý do; số lịch có lượt chạy tra được bằng truy vấn từ 1 lên 6 trên 25",
       "vi_sao": "Số thứ nhất trong sáu số của ADR-0020. Mở đường cho màn lượt chạy (BT6b) và agent vận hành (BT20).",
       "vung": [
         "pipeline/so-luot-chay/**"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC36",
+      "slug": "lich-thu-trong-kho-in-gio-tung-buoc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Năm lịch thu có tệp bọc ở trong kho (S02 hằng ngày, thu hằng tuần, S08 hằng tuần, smoke, S06 thu đuôi) in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: số lịch có sổ tăng thêm 5 trên 25 (6 lên 11 khi hàng này gộp trước); trạng thái lượt trong sổ khớp mã thoát của tệp bọc; thứ tự bước và mã thoát không đổi; nhịp S06 thu đuôi không có việc thì không in dòng nào",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; năm lịch này chỉ thiếu dòng JOB STEP trong tệp bọc. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/scripts/weekly-with-jitter.sh",
+        "scripts/*-daily.sh",
+        "scripts/s08-danh-muc/s08-weekly.sh",
+        "scripts/thu-duoi-s06.sh",
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode sửa tệp bọc; làn Claude khai chuỗi bước vào sổ. S06 thu đuôi nổ 2.016 lần mỗi tuần. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC37",
+      "slug": "lich-thu-ngoai-kho-vao-kho-va-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC37"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "BT6",
+        "ZC36"
+      ],
+      "cau_giao": "Bốn lịch thu có tệp bọc ngoài kho (S06 thu số, S09, S10, S16) có bản trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; tệp ấy không mang tên nguồn thật hay khoá; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; tệp bọc của bốn lịch này nằm ngoài kho nên không soát được và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Làn ZCode đưa tệp bọc vào kho (chỗ đặt do vòng của hàng quyết) và sửa; làn Claude khai chuỗi bước vào sổ. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "BT31",
+      "slug": "lich-do-va-sao-luu-vao-so",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "BT31"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "BT6"
+      ],
+      "cau_giao": "Lịch đo chỉ tiêu thu và ba lịch sao lưu ra SSD có tệp bọc trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; bốn lịch này có tệp bọc ngoài kho và chưa in giờ. Giám sát cắt 23/12.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Đo chỉ tiêu thu: làn Claude; ba lịch sao lưu: điều phối liên làn. Sau ZC36, ZC37 và hàng này sổ phủ 19 trên 25; sáu lịch còn lại theo dõi qua launchd (HT82), không vào sổ. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "BT6b",
@@ -10760,7 +10832,9 @@
       "vai": "Người vận hành",
       "tieu_chi": 8,
       "dung_tren": [
-        "BT6"
+        "BT6",
+        "ZC36",
+        "ZC37"
       ],
       "cau_giao": "Người vận hành mở trang Thu thập trên Ops và thấy lượt chạy 7 ngày của từng nguồn S0x: giờ, thời lượng, kết quả; lượt hỏng chỉ ra bước hỏng",
       "bat_khi": "Trên Ops máy thu: số lượt trên màn khớp sổ lượt chạy; cấy một lượt hỏng ở bước nạp thì màn hiện đúng bước đó; có trạng thái trống, đang tải và lỗi; số nguồn có lượt chạy 7 ngày trên màn từ 0 lên mọi nguồn đang thu",
@@ -10985,6 +11059,48 @@
         "pipeline/lib/s01-gia.mjs"
       ],
       "ghi_chu": "GS giao P4 22/12 (giờ VN). Không gộp trước ZC29 (phủ pipeline/**). Phía thu ở claudedp-2112-28 (s02). Ghi máy thu và đẩy cloud chờ lời Mạnh."
+    },
+    {
+      "ma": "HT86",
+      "slug": "thuoc-tt1-theo-chu-giu-cho",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT86"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [],
+      "cau_giao": "Thước «đăng tới Invest» đếm đủ tin S03 mà cổng đang hiện, kể cả tin thiếu m² có dải diện tích suy ra, và ca kiểm nó chạy thật ở CI",
+      "bat_khi": "Trên DB máy thu, số tin S03 đã hiện của bảy ngày trọn do thước in lệch không quá 10% so với số tin theo điều kiện hiện của cổng (23/12: 669 so với 1.151); nhật ký CI có tên từng ca DB của thước; tệp test tự thoát mà không khai thì đỏ, nêu tên tệp",
+      "vi_sao": "GC3 (02/12) cho hiện tin có dải diện tích, câu đo của TT1 không theo. Ba ca E3 đỏ sẵn trên main, CI không thấy vì tệp ca tự thoát 0. Phiên PB41 phát hiện, GS cấp mã 23/12.",
+      "vung": [
+        "scripts/thuoc-dang-den-invest*",
+        "scripts/lib/thuoc-dang-den-db-rieng.mjs",
+        "pipeline/sql/460_thuoc-do-tre.sql"
+      ],
+      "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
+    },
+    {
+      "ma": "HT91",
+      "slug": "thu-muc-tam-rieng-ca-moc-s06",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT91"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca kiểm cắt mốc thu đuôi S06 dùng thư mục tạm riêng cho từng lượt, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau",
+      "bat_khi": "Bốn luồng, 100 lượt, mọi lượt trùng giờ hệ thống: bản mới 0 lượt đỏ, bản cũ có lượt đỏ; làm hỏng lệnh cắt mốc theo bốn cách thì đúng những ca canh cách ấy đỏ",
+      "vi_sao": "Ba ca đặt tên thư mục tạm theo giờ hệ thống; hai vòng chấm trùng mili giây thì xoá thư mục của nhau. HT90 mất một vòng chấm vì lỗi này. GS cấp mã 24/12.",
+      "vung": [
+        "pipeline/scripts/thu-duoi-moc-symlink.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì chặn lượt chấm của hàng khác. Ba bộ thu S07, S10, S16 trong collector/src/collectors đặt tên tệp tạm cùng kiểu, thuộc làn ZCode, chưa có hàng."
     }
   ],
   "chan_troi": [
