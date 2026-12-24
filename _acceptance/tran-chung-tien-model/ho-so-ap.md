@@ -1,10 +1,21 @@
 # Hồ sơ áp — tran-chung-tien-model
 
-> **Điều kiện gộp: chỉ gộp khi áp được migration 183 trong cùng ngày, trước 00:00 giờ Việt Nam.** Khung giờ: 09:00–11:00, dự phòng 19:00–21:00;
-> trễ quá 21:00 thì dời sang hôm sau. Thứ tự: gộp, sao lưu, áp 183 từ commit vừa gộp, rồi mới kéo main về checkout chính. Kéo mã trước khi áp thì
-> mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
+> **Điều kiện gộp: gộp sau GT17, và chỉ khi áp được migration 183 trong cùng ngày, trước 00:00 giờ Việt Nam.** Gộp trước thì bằng chứng của GT6 và
+> GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). Khung giờ: bắt đầu trong 19:00–21:00 ngày 24/12, xong trước 22:00;
+> không kịp thì 09:00–11:00 ngày 25/12. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
+> nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
 
-Làm đúng thứ tự: mục 3 (sao lưu), mục 1 (áp, kiểm, kéo main, chép bộ xử lý cảnh báo), mục 5 (kiểm sau). Mọi lệnh chạy trên máy thu.
+| Bước | Việc | Ai |
+|---|---|---|
+| 1 | GT17 vào main (khoảng 18:45 ngày 24/12) | giám sát |
+| 2 | Lấy main vào nhánh một lần bằng merge khi giám sát gọi, chạy lưới trước-gộp, đẩy, chờ CI xanh | dãy P5 |
+| 3 | Gộp PR trên GitHub, **chưa kéo** main về checkout chính | giám sát |
+| 4 | Sao lưu (mục 3) | người áp |
+| 5 | Áp 183 từ commit vừa gộp, kiểm số dòng (mục 1) | người áp |
+| 6 | Kéo main về checkout chính, chép bộ xử lý cảnh báo (mục 1) | giám sát, người áp |
+| 7 | Kiểm sau (mục 5) | người áp |
+
+Mọi lệnh dưới đây chạy trên máy thu.
 
 ## 1. Lệnh áp
 
