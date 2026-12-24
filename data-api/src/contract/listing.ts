@@ -42,7 +42,7 @@ export const LISTING_KEYS: readonly KhoaListing[] = [
   // API1 (data-api-truong-vi-tri): sáu trường vị trí, ddField khớp `dd` của pipeline/mappings.yaml.
   { key: "buildingName", resource: "Property", ddField: "BuildingName", type: "string", why: "chữ toà trên tin (block_raw); null khi tin không nêu hoặc lược đồ không có cột" },
   { key: "unitFloorLocation", resource: "Property", ddField: "UnitFloorLocation", type: "string", why: "chữ tầng của căn trên tin (floor_raw)" },
-  { key: "streetName", resource: "Property", ddField: "StreetName", type: "string", why: "tên đường trên tin (street_raw)" },
+  { key: "streetName", resource: "Property", ddField: "StreetName", type: "string", why: "tên đường trên tin, đã bỏ số nhà và số ngõ (chữ «Ngõ», «Hẻm» còn); null khi tin không nêu hay ô chỉ có số" },
   { key: "stories", resource: "Property", ddField: "Stories", type: "integer", why: "số tầng của nhà (stories)" },
   { key: "frontageLength", resource: "Property", ddField: "FrontageLength", type: "number", why: "mặt tiền, mét (frontage_length)" },
   // Câu nối CG7: nút cấp du_an của bảng hạng giá → asset_nodes.name.
