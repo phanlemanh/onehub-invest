@@ -7,7 +7,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: node _acceptance/sua-thuoc-gt5-gom-tin/rang/neo.mjs
-    paths: [_acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, pipeline/lib/gom-tin.mjs, pipeline/transform-zalo.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/neo.mjs]
+    paths: [_acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, pipeline/lib/gom-tin.mjs, pipeline/transform-zalo.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/neo.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/gt17.sha]
     expected: "exit 0; cuối 'neo: ĐẠT 11/11'; ba dòng đầu in sha đủ 40 ký tự của mã đã ký, main trước HT89 (nguồn bản cấy cũ) và nhánh GT17, thiếu commit nào thì thoát 2 kèm sha. 1A: trên mã đã ký, bản cũ và mới bằng nhau từng byte. 1B: bằng nhau sau khi bỏ đúng một dòng import khai mỗi bên, in hai dòng chênh. 1C chiều đỏ: sửa thêm một dòng ngoài import thì phép so đỏ. 2: bản cấy cũ hỏng ở B trên main bằng AssertionError. 3: main và nhánh GT17, A và B cấy được, qua node --check, đổi đúng một dòng cũ. 4: neo khớp 0 hay 2 chỗ → thoát 2, nêu neo và số lần khớp, tệp giữ nguyên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -24,7 +24,7 @@ evals:
     chay_rieng: true
     long_running: 150
     layer: backend-effect
-    paths: [_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh, _acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, _acceptance/khoa-gom-hai-tang/probes/gt5-trung-ma.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh, pipeline/transform-zalo.mjs, pipeline/lib/offer-key.mjs, "pipeline/lib/gom-tin*.mjs"]
+    paths: [_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh, _acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, _acceptance/khoa-gom-hai-tang/probes/gt5-trung-ma.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/gt17.sha, pipeline/transform-zalo.mjs, pipeline/lib/offer-key.mjs, "pipeline/lib/gom-tin*.mjs"]
     expected: "exit 0; 'XANH: ca-bo main 8/8'; 'bản mã: main <sha 40 ký tự của điểm rẽ khỏi main>'; hai dòng 'bản chép oneinvest_may_thu' trước và sau cùng giờ dựng. Bảy dòng kết 'XANH: cong-tac', 'XANH: ham-gom', 'XANH: phan-khu', 'XANH: duong-noi', 'XANH: thuoc', 'XANH: dang-bai', 'XANH: chay-thu'. cong-tac: 'đạt (đột biến A bị bắt)' và 'đạt (đột biến B bị bắt)', mỗi dòng ghim offer_id. phan-khu: 'tách đúng N' trên 'M tin đóng băng', N ít nhất 80% M; N = 0 là TRƯỢT. thuoc: 'đạt: báo cáo khớp số tính lại từ nhãn thô' và ba chiều đỏ bị bắt. cong-tac trên main phải tự in 'KHÔNG CÓ GIÁ TRỊ CHỨNG' ở vế công tắc tắt. 'thước mù', 'neo lệch', 'ĐỎ' là TRƯỢT; thước đỏ vì dữ liệu hay mã mới thì dừng, báo giám sát, không sửa số đã ký."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -34,8 +34,8 @@ evals:
     chay_rieng: true
     long_running: 150
     layer: backend-effect
-    paths: [_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh, _acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, _acceptance/khoa-gom-hai-tang/probes/gt5-trung-ma.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh, pipeline/transform-zalo.mjs, pipeline/lib/offer-key.mjs, "pipeline/lib/gom-tin*.mjs"]
-    expected: "exit 0; 'XANH: ca-bo gt17 8/8'; 'bản mã: gt17 20cc6a892d804fc19d36dca5454292525fb59176'; hai dòng 'bản chép oneinvest_may_thu' trước và sau cùng giờ dựng. Bảy dòng kết 'XANH: cong-tac', 'XANH: ham-gom', 'XANH: phan-khu', 'XANH: duong-noi', 'XANH: thuoc', 'XANH: dang-bai', 'XANH: chay-thu'. cong-tac: 'đạt (đột biến A bị bắt)' và 'đạt (đột biến B bị bắt)', mỗi dòng ghim offer_id. phan-khu: 'tách đúng N' trên 'M tin đóng băng', N ít nhất 80% M; N = 0 là TRƯỢT. thuoc: 'đạt: báo cáo khớp số tính lại từ nhãn thô' và ba chiều đỏ bị bắt. cong-tac phải in 'có giá trị chứng' kèm tên tệp khác đường chuẩn. 'thước mù', 'neo lệch', 'ĐỎ' là TRƯỢT; thước đỏ vì dữ liệu hay mã mới thì dừng, báo giám sát, không sửa số đã ký."
+    paths: [_acceptance/khoa-gom-hai-tang/probes/cong-tac.sh, _acceptance/khoa-gom-hai-tang/probes/gt5-cay-dot-bien.mjs, _acceptance/khoa-gom-hai-tang/probes/gt5-trung-ma.mjs, _acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/chay-bo.sh, _acceptance/sua-thuoc-gt5-gom-tin/rang/gt17.sha, pipeline/transform-zalo.mjs, pipeline/lib/offer-key.mjs, "pipeline/lib/gom-tin*.mjs"]
+    expected: "exit 0; 'XANH: ca-bo gt17 8/8'; 'bản mã: gt17 <sha ở rang/gt17.sha>'; hai dòng 'bản chép oneinvest_may_thu' trước và sau cùng giờ dựng. Bảy dòng kết 'XANH: cong-tac', 'XANH: ham-gom', 'XANH: phan-khu', 'XANH: duong-noi', 'XANH: thuoc', 'XANH: dang-bai', 'XANH: chay-thu'. cong-tac: 'đạt (đột biến A bị bắt)' và 'đạt (đột biến B bị bắt)', mỗi dòng ghim offer_id. phan-khu: 'tách đúng N' trên 'M tin đóng băng', N ít nhất 80% M; N = 0 là TRƯỢT. thuoc: 'đạt: báo cáo khớp số tính lại từ nhãn thô' và ba chiều đỏ bị bắt. cong-tac phải in 'có giá trị chứng' kèm tên tệp khác đường chuẩn. 'thước mù', 'neo lệch', 'ĐỎ' là TRƯỢT; thước đỏ vì dữ liệu hay mã mới thì dừng, báo giám sát, không sửa số đã ký."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-3

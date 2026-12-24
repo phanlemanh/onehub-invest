@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 const KY = "ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e";    // verified_commit của báo cáo GT5
 const TRUOC = "93fd5193bb612c34b0cc9c307893b97e782aa148"; // main trước HT89
-const GT17 = process.env.HT89_GT17 ?? "20cc6a892d804fc19d36dca5454292525fb59176"; // đầu nhánh fix/doi-gia-cung-can-truoc-khi-bat (PR 855) lúc soạn
+const GT17 = process.env.HT89_GT17 ?? readFileSync(new URL("./gt17.sha", import.meta.url), "utf8").trim(); // đầu PR 855 ở lượt đo này
 for (const [ten, sha] of [["mã đã ký", KY], ["main trước HT89, cũng là nguồn bản cấy cũ", TRUOC], ["nhánh GT17", GT17]]) {
   if (!/^[0-9a-f]{40}$/.test(sha) || spawnSync("git", ["cat-file", "-e", `${sha}^{commit}`]).status !== 0) { console.error(`KHÔNG ĐO ĐƯỢC: máy này thiếu commit ${ten} ${sha}`); process.exit(2); }
   console.log(`${ten}: ${sha}`);

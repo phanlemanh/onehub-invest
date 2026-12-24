@@ -21,7 +21,7 @@ xanh thì mới bật. Từ PR 842 (GT6) thước ấy không chạy hết: bư�
 `duong-noi.sh` và `thuoc.sh` gọi `cong-tac.sh` nên dừng theo. Lỗi ở thước, không ở mã gom tin.
 
 GT5 sẽ được bật cùng mã của GT17 (PR 855), nên hàng này đo trên cả hai bản mã. Xong hàng này là đủ điều kiện về thước; việc bật vẫn theo hồ sơ áp GT17, với chữ ký
-và các lời riêng ghi ở đó. Nhánh GT17 đổi mã gom tin sau sha ghi ở AC-2 thì phần đo trên GT17 phải chạy lại.
+và các lời riêng ghi ở đó. Nhánh GT17 đổi mã gom tin sau sha ấy thì phần đo trên GT17 phải chạy lại.
 
 Đây là sửa phép đo của hồ sơ Mạnh đã ký, nên cần lời duyệt của Mạnh và không đi cửa veto.
 
@@ -30,7 +30,7 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 ## Criteria
 
 - AC-1: Given mã GT5 đã ký (`ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e`), mã main (`93fd5193bb612c34b0cc9c307893b97e782aa148`) và mã nhánh GT17
-  (`20cc6a892d804fc19d36dca5454292525fb59176`), When cấy hai lỗi thử của `cong-tac.sh`, Then cả hai cấy được ở cả ba bản mã dù dòng `import` đổi; trên mã đã ký, bản
+  (đầu PR 855 ở lượt chấm, ghi đủ 40 ký tự ở `rang/gt17.sha`), When cấy hai lỗi thử của `cong-tac.sh`, Then cả hai cấy được ở cả ba bản mã dù dòng `import` đổi; trên mã đã ký, bản
   làm hỏng thứ nhất bằng bản của thước cũ từng byte, bản thứ hai bằng nhau sau khi bỏ đúng một dòng `import` khai ở mỗi bên, và lệnh in hai dòng chênh; lỗi thử thứ
   nhất chỉ chạm công tắc của GT5; và Given chỗ neo mất hay khớp hai chỗ, Then lệnh thoát 2, nêu tên chỗ neo, không ghi tệp.
 - AC-2: Given bản chép DB máy thu (giờ dựng và mốc dữ liệu in trong đầu ra), mã main và mã nhánh GT17, When chạy trọn bảy thước của GT5 (`cong-tac`, `ham-gom`,
