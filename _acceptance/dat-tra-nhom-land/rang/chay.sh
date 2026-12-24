@@ -25,7 +25,7 @@ case "${1:-}" in
     if [ "$1" = chu ]; then exec $T --test-name-pattern='^PB44-AC-7 ' test/dat-nhom-land.test.ts; fi
     $T --test-name-pattern='^PB44-AC-8 ' test/dat-nhom-land.test.ts
     exec $T --test-name-pattern='nhật ký|nhat-ky' test/docs-tham-chieu.test.ts ;;
-  app) db app "cd app && $T tests/can-gia-cung-loai-db.test.tsx tests/gia-tot-du-an-doc.test.tsx tests/hang-gia-doc.test.tsx" ;;
+  app) db app "node $H/rang/app-hai-chieu.mjs" ;;
   so-that) shift; exec $TSX $H/probes/so-that.mts "$@" ;;
   pham-vi)
     node $H/rang/pham-vi.mjs

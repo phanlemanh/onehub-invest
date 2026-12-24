@@ -189,9 +189,6 @@ test("CG8-AC-6 data-api /v1/deals: propertyType, thước cùng loại, khoá c�
     const tat = await goi("limit=100&min_discount=0");
     const ma = tat.data.map((d) => d.offerId);
     assert.ok(ma.includes(ac1.apartment), "CG8-AC-6 đối chứng dương: tin bán cùng phường không có");
-    // PB44 (dat-tra-nhom-land): tin đất của fixture phải đi qua phép đối chiếu dưới; API trả nó ở nhóm Land, loại con trống.
-    assert.equal(tat.data.find((d) => d.offerId === ac1.land)?.propertyType, "land", "PB44-AC-9 tin đất của fixture không ra loại land");
-    assert.equal(LABELS_VI.property_type.land, "Đất", "PB44-AC-9 nhãn đất trên màn đổi");
     for (const d of tat.data) {
       const t = tin.get(d.offerId as string)!;
       assert.ok(d.propertyType && d.propertyType !== "unknown", `CG8-AC-6 ${d.offerId}: propertyType ${d.propertyType}`);
@@ -204,6 +201,9 @@ test("CG8-AC-6 data-api /v1/deals: propertyType, thước cùng loại, khoá c�
         assert.ok(khoa in d && ks.includes(kieu(d[khoa])), `CG8-AC-6 ${d.offerId}: khoá ${khoa} mất hay đổi kiểu (${kieu(d[khoa])})`);
       }
     }
+    // PB44 (dat-tra-nhom-land): tin đất của fixture phải đi qua phép đối chiếu trên; API trả nó ở nhóm Land, loại con trống.
+    assert.equal(tat.data.find((d) => d.offerId === ac1.land)?.propertyType, "land", "PB44-AC-9 tin đất của fixture không ra loại land");
+    assert.equal(LABELS_VI.property_type.land, "Đất", "PB44-AC-9 nhãn đất trên màn đổi");
     for (const id of [ac2.unknown, ac2.null, ac2.thue]) assert.ok(!ma.includes(id), `CG8-AC-6 ${id} lọt danh sách`);
     // Lọc: area, market, limit, min_discount (fixture: căn hộ 20%, đất 46,7%, mặt bằng 33,3% ở phường A; nhà 60% vượt trần 50).
     const theoArea = await goi(`area=${m.fx.PA}&min_discount=0`);
