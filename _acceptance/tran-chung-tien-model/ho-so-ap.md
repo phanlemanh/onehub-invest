@@ -1,13 +1,13 @@
 # Hồ sơ áp — tran-chung-tien-model
 
 > **Điều kiện gộp: gộp sau GT17, và chỉ khi áp được migration 183 trong cùng ngày, trước 00:00 giờ Việt Nam.** Gộp trước thì bằng chứng của GT6 và
-> GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). Khung giờ: bắt đầu trong 19:00–21:00 ngày 24/12, xong trước 22:00;
-> không kịp thì 09:00–11:00 ngày 25/12. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
+> GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). Khung giờ: ban ngày 25/12, sau PR 855 (GT17, GT6), xong trước 18:00;
+> dự kiến 09:00–12:00, PR 855 trễ thì lùi theo. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
 > nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
 
 | Bước | Việc | Ai |
 |---|---|---|
-| 1 | GT17 vào main (khoảng 18:45 ngày 24/12) | giám sát |
+| 1 | PR 855 (GT17, GT6) vào main | giám sát |
 | 2 | Lấy main vào nhánh một lần bằng merge khi giám sát gọi, chạy lưới trước-gộp, đẩy, chờ CI xanh | dãy P5 |
 | 3 | Gộp PR trên GitHub, **chưa kéo** main về checkout chính | giám sát |
 | 4 | Sao lưu (mục 3) | người áp |

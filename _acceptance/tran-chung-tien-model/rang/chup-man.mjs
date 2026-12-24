@@ -1,4 +1,4 @@
-// chup-man.mjs — E10 (AC-9): dựng app trên DB của riêng lượt đã áp 183, chụp /ops/ai-calls ở 1280 và 390, in hai số tính thẳng từ ai_spend để so
+// chup-man.mjs — E10 (AC-9): dựng app trên DB của riêng lượt đã áp 183, chụp /ops/ai-calls ở 1280, 390 và 1920 (đủ rộng để thấy cột Chi phí), in hai số tính thẳng từ ai_spend để so
 // với ảnh; rồi xoá bảng giá và chụp lại (chiều đỏ: «chưa có giá»). Ảnh ra .acceptance-runs/tran-chung-tien-model/anh/. Chạy một mình, qua
 // rang/chay.sh chup: app/node_modules tạm thành thư mục thật (Turbopack không theo liên kết ra ngoài cây), xong thì trả lại liên kết.
 import { spawn, spawnSync } from "node:child_process";
@@ -59,8 +59,9 @@ try {
   console.log(`từ ai_spend: hôm nay ${t.ngay} USD, tháng này ${t.thang} USD`);
   chup("E10-step1", "1280x900");
   chup("E10-step2", "390x844");
+  chup("E10-step4-chi-phi", "1920x900");
   await c.query("DELETE FROM ai_model_prices");
-  chup("E10-step3-chieu-do", "1280x900");
+  chup("E10-step3-chieu-do", "1920x900");
 } finally {
   const het = new Promise((r) => app.once("exit", r));
   process.kill(-app.pid, "SIGTERM");

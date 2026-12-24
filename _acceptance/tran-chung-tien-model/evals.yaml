@@ -81,11 +81,11 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "KHÔNG dựng app và KHÔNG gọi chay.sh chup ở bước này: chup chạm DB, bị từ chối trên máy thu, và khối giao diện chạy song song với bộ suite trên cùng khe M5. Phiên đã chạy chup trên M5 ngay trước lượt chấm: ảnh E10-step1, E10-step2, E10-step3-chieu-do ở .acceptance-runs/tran-chung-tien-model/anh/, nhật ký ở .acceptance-runs/tran-chung-tien-model/log/chup.txt"
-      - "Kiểm lần chụp đúng bản đang chấm: dòng 'commit <c> · chụp lúc <giờ>' của nhật ký phải có <c> bằng git rev-parse HEAD; chép <c> và giờ chụp vào phần quan sát; cả ba dòng ảnh ghi mã 0; dòng 'tệp sửa dở' ghi 0. Chép ba ảnh vào thư mục bằng chứng tạm"
-      - "Mở từng ảnh: /ops/ai-calls bằng tài khoản thử trên DB lượt nhân từ bản chép đã áp 183, khổ 1280 (step1) và 390 (step2); so hai số trên ảnh với dòng 'từ ai_spend' của nhật ký"
+      - "KHÔNG dựng app và KHÔNG gọi chay.sh chup ở bước này: chup chạm DB, bị từ chối trên máy thu, và khối giao diện chạy song song với bộ suite trên cùng khe M5. Phiên đã chạy chup trên M5 ngay trước lượt chấm: ảnh E10-step1, E10-step2, E10-step3-chieu-do, E10-step4-chi-phi ở .acceptance-runs/tran-chung-tien-model/anh/, nhật ký ở .acceptance-runs/tran-chung-tien-model/log/chup.txt"
+      - "Kiểm lần chụp đúng bản đang chấm: dòng 'commit <c> · chụp lúc <giờ>' của nhật ký phải có <c> bằng git rev-parse HEAD; chép <c> và giờ chụp vào phần quan sát; cả bốn dòng ảnh ghi mã 0; dòng 'tệp sửa dở' ghi 0. Chép bốn ảnh vào thư mục bằng chứng tạm"
+      - "Mở từng ảnh: /ops/ai-calls bằng tài khoản thử trên DB lượt nhân từ bản chép đã áp 183, khổ 1280 (step1), 390 (step2), 1920 (step4, và step3 là chiều đỏ); so hai số trên ảnh với dòng 'từ ai_spend' của nhật ký"
       - "Đọc dải số đầu trang: có «Hôm nay … / 20 USD» và «Tháng này … / 500 USD», không số nào bị cắt"
-      - "Đọc dòng mô tả bảng: không còn «nhóm chưa có giá mô hình»; cột Chi phí ghi USD"
+      - "Đọc dòng mô tả bảng: không còn «nhóm chưa có giá mô hình»; cột Chi phí ghi USD, đọc ở E10-step4-chi-phi"
     expected: "Hai số trên màn bằng tổng ai_spend đọc bằng câu SQL cùng lúc; tổng 30 ngày khác «chưa có giá». Chiều đỏ: DB chưa có dòng giá → trang ghi «chưa có giá» và số nhóm"
     paths: [app/src/lib/ai-calls-queries.ts, app/src/components/ops/ai-calls/**]
   - id: E11
