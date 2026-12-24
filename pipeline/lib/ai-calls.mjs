@@ -115,3 +115,22 @@ export async function readAiCalls(client, days = 30, now = null) {
   const nhom = rows.map(dongNhom)
   return { days, nhom, tong: tomTat(nhom) }
 }
+
+// HT87 trần chung tiền model: tổng tiền theo nhóm của ngày và tháng (giờ Việt Nam) chứa mốc $1, đọc từ ai_spend (migration 183). Một câu
+// cho mọi bên: lớp trần (agent/src/runtime/tran-chung.ts), trang Cuộc gọi AI, bản tin máy thu, bộ cảnh báo. Lời chưa chốt tính ở mức giữ.
+export const AI_SPEND_SQL = `
+with m as (select ($1::timestamptz at time zone 'Asia/Ho_Chi_Minh')::date as ngay),
+g as (
+  select s.nhom,
+         sum(coalesce(s.chi_usd, s.giu_usd)) filter (where s.ngay = m.ngay) as ngay_usd,
+         sum(coalesce(s.chi_usd, s.giu_usd)) as thang_usd,
+         count(*) filter (where s.trang_thai = 'tu-choi' and s.ky = 'ngay' and s.ngay = m.ngay) as tu_choi_ngay,
+         count(*) filter (where s.trang_thai = 'tu-choi' and s.ky = 'thang') as tu_choi_thang
+  from ai_spend s, m
+  where s.ngay >= date_trunc('month', m.ngay::timestamp)::date and s.ngay <= m.ngay
+  group by s.nhom
+)
+select n.nhom, coalesce(g.ngay_usd, 0)::float8 as ngay_usd, coalesce(g.thang_usd, 0)::float8 as thang_usd,
+       coalesce(g.tu_choi_ngay, 0)::int as tu_choi_ngay, coalesce(g.tu_choi_thang, 0)::int as tu_choi_thang
+from unnest(array['doc_lan_mot', 'viec_khac', 'doc_lan_hai']) with ordinality as n(nhom, stt) left join g using (nhom)
+order by n.stt`

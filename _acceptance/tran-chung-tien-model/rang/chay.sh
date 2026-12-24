@@ -11,7 +11,11 @@ lan() { # lan <đuôi tên DB> <lệnh…>: chạy trên DB của riêng lượt
   fi
   env -u DATABASE_URL -u AI_SPEND_DATABASE_URL bash db/db-thu.sh "oneinvest_suite_tran_$ten" --chay "$@"
 }
+ag() { ( cd agent && node --import tsx --test --test-concurrency=1 "$@" ); } # test của agent; tệp tính từ agent/
+export -f ag
 case "${1:-}" in
+  thu-tu) ag tests/tran-chung.test.ts ;;
+  tran) lan db bash -c 'ag tests/tran-chung-db.test.ts' ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac
