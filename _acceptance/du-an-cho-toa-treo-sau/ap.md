@@ -186,7 +186,7 @@ Ngày 24/12, giờ Việt Nam.
 | 3b. Kéo `main` | 09:53:57 | phiên giám sát kéo, giữa hai lượt đồng bộ |
 | 3c. Làm tươi sổ | 10:27:34 | dưới khoá `s4`, sau khi lượt đồng bộ đang chạy xong: 6,3 giây, 706 dự án, **2 dòng đổi** (mã 1 và 16) |
 | 3c. Lên cloud | 10:55:51 | lượt `cloud-sync` bắt đầu 10:42:33; đối số lúc 10:56:17 hai bên bằng nhau |
-| Kiểm bằng khoá thật | chưa | Mạnh chạy |
+| Kiểm bằng khoá thật | 11:08 | Mạnh chạy ở phiên PB41, gộp với `kiem-sau.sh --chang-b`; phiên PB41 đọc trong terminal và báo lại: `?project=1` ra 149, `?project=16` ra 86, 706 dự án khớp sổ |
 
 Số trước khi đổi sổ, máy thu và cloud bằng nhau: 706 dự án, 865 toà, 287.207 căn; mã 1: 118 toà, mã 16: 69 toà; danh bạ 913 toà.
 
