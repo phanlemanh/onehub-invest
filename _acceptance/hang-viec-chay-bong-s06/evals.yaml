@@ -3,7 +3,7 @@ feature_slug: hang-viec-chay-bong-s06
 # Khoá lệnh đặt ở bước viết mã (_acceptance/config.yaml):
 #   hvb_thuan: node --test pipeline/scripts/hang-viec-bong-thuan.test.mjs            (không DB)
 #   hvb_db: bash db/db-thu.sh oneinvest_suite_hvb --chay-trong node --test --test-concurrency=1 pipeline/scripts/hang-viec-bong.test.mjs
-#   hvb_lich_su: bash _acceptance/hang-viec-chay-bong-s06/probes/lich-su.sh   (chạy ở M5, bản chép manifest và log)
+#   hvb_lich_su: bash _acceptance/hang-viec-chay-bong-s06/probes/lich-su.sh   (chạy ở Mac mini, bản chép manifest và log)
 #   hvb_diff: node _acceptance/hang-viec-chay-bong-s06/probes/diff-vong.mjs
 #   hvb_ho_so_ap: bash _acceptance/hang-viec-chay-bong-s06/probes/ho-so-ap.sh   (cụm dùng một lần)
 evals:
@@ -74,8 +74,8 @@ evals:
     executor: test
     cmd: config:executors.test.hvb_db
     chay_rieng: true
-    paths: ["pipeline/hang-viec/**", "pipeline/so-luot-chay/chay.sh", "pipeline/scripts/hang-viec-bong.test.mjs"]
-    expected: "exit 0; ca HVB-AC-8 gọi chay.sh thật trên bản chép cây: năm ca cấy: bóng thoát 1, bóng treo cứng không nhả vòng lặp, bóng chậm 10 giây rồi xong, công tắc tắt, DB chưa có 185: cả năm lần sổ vẫn thêm đủ dòng và giống từng ô với lượt không có bóng; mã lịch lần lượt 20, 21, 0, 0, 0 và dòng in gọi tên bóng; ca treo dừng trong 25 giây, không để sót tiến trình con; nạp thoát 3 thì mã lịch là 3; gọi kèm đối số thì bóng không chạy; HOME mới chưa có tệp công tắc thì bóng không chạy và in «đang tắt». Chiều đỏ: bản phá gọi bóng trước bước nạp phải đỏ «sổ thiếu dòng»"
+    paths: ["pipeline/hang-viec/**", "pipeline/so-luot-chay/chay.sh", "docs/ops/canh-bao-day.md", "pipeline/scripts/hang-viec-bong.test.mjs"]
+    expected: "exit 0; ca HVB-AC-8 gọi chay.sh thật trên bản chép cây: năm ca cấy: bóng thoát 1, bóng treo cứng không nhả vòng lặp, bóng chậm 10 giây rồi xong, công tắc tắt, DB chưa có 185: cả năm lần sổ vẫn thêm đủ dòng và giống từng ô với lượt không có bóng; mã lịch lần lượt 20, 21, 0, 0, 0 và dòng in gọi tên bóng; ca treo dừng trong 25 giây, không để sót tiến trình con; nạp thoát 1, 2, 3 cùng lúc bóng hỏng hay treo thì mã lịch là 1, 2, 3; dòng log và dòng so-luot-chay của tài liệu cảnh báo gọi tên bóng cho mã 20, 21; bóng hỏng hai lượt rồi tắt công tắc thì lượt kế thoát 0; gọi kèm đối số thì bóng không chạy; HOME mới chưa có tệp công tắc thì bóng không chạy và in «đang tắt». Chiều đỏ: bản phá gọi bóng trước bước nạp phải đỏ «sổ thiếu dòng»; trả mã bóng trước phải đỏ «mã bóng che mã nạp»; bỏ tên bóng phải đỏ «không gọi tên bóng»; gọi bóng khi đã tắt phải đỏ «tắt mà còn báo»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8

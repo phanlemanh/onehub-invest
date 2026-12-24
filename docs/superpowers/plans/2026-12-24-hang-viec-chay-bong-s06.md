@@ -52,7 +52,7 @@ Không tiêu chí nào đổi chữ. Thử lại trên lịch sử thật ngày 
 
 - **Mặc định TẮT.** Chỉ chạy khi có tệp `~/.config/onehub/hang-viec-bong.on`; gộp mã hay áp 185 không tự bật. Bỏ tệp là tắt ngay ở nhịp sau. Thay cho tệp `.tat` ở thiết kế §5.
 - Hai bảng thêm vài chục dòng mỗi ngày. **Không tự xoá sau 7 ngày:** AC-9 cấm xoá quyết định, và báo cáo cần đủ 7 ngày ấy. Trong 7 ngày sau khi đọc kết luận, chọn một: giao hai bảng cho BT8, hoặc bỏ bằng
-  `lui-185.sql`. Bản chép log của phép đo E4 cũng dọn trong 7 ngày sau khi đóng hàng. Cả hai là xoá dữ liệu nên cần lời riêng của Mạnh lúc ấy.
+  `lui-185.sql`. Bỏ bảng là xoá dữ liệu nên cần lời riêng của Mạnh lúc ấy.
 
 ## Review Focus
 
@@ -150,7 +150,15 @@ Phục vụ E9, E10, E13 · `independent: false`
 `chay.sh`: dòng `job_step …` giữ nguyên, cất mã vào `rc`; có đối số thì thoát `rc`; không có tệp `~/.config/onehub/hang-viec-bong.on` thì in một dòng «đang tắt» và thoát `rc`; còn lại chạy `perl -e 'alarm shift; exec @ARGV' 20 node …/hang-viec/bong.mjs`. Mã 142 thành 21, mã khác 0 thành 20,
 mỗi mã một dòng gọi tên «hàng việc bóng». Đã thử 24/12: Node kẹt vòng lặp vẫn dừng đúng hạn với mã 142, không để lại tiến trình con.
 
-Lịch này đang được bộ cảnh báo theo dõi: đỏ hai lượt liền là có báo. Vì vậy bóng hỏng cũng tới người, không nằm im 7 ngày. Mã bước nạp luôn thắng mã bóng, nên lỗi nạp sổ không bị che.
+Lịch này đang được bộ cảnh báo theo dõi: đỏ hai lượt liền là có báo. Vì vậy bóng hỏng cũng tới người, không nằm im 7 ngày. Ba điều kiện của giám sát, mỗi điều một ca có chiều đỏ:
+
+| Điều kiện | Ca thử | Chiều đỏ trên bản sao |
+|---|---|---|
+| Mã bước nạp luôn thắng, 20 và 21 không che nó | nạp thoát 1, 2, 3 cùng lúc bóng hỏng và bóng treo: mã lịch là 1, 2, 3 | trả mã bóng trước thì đỏ «mã bóng che mã nạp» |
+| Người trực biết là bóng, không phải lượt nạp hỏng | log có dòng «hàng việc bóng hỏng, sổ lượt chạy đã nạp xong»; dòng `so-luot-chay` ở `docs/ops/canh-bao-day.md` nói mã 20, 21 chỉ là bóng | bỏ chữ ấy ở log hay ở tài liệu thì đỏ «không gọi tên bóng» |
+| Tắt công tắc là hết cảnh báo ở lượt sau | bóng hỏng hai lượt, bỏ tệp công tắc, lượt kế thoát 0 | bản sao vẫn gọi bóng khi đã tắt thì đỏ «tắt mà còn báo» |
+
+**Giới hạn:** thân cảnh báo chỉ mang tên lịch, mã thoát và đường tới tài liệu trên; câu ấy sinh ở `scripts/lib/canh-bao/`, AC-7 cấm vòng này sửa. Vì vậy chữ «bóng» nằm ở tài liệu và log, không nằm trong thân cảnh báo.
 
 - [ ] Viết ca `HVB-AC-8` gọi `chay.sh` của một bản chép cây, `HOME` riêng: năm ca cấy, nạp thoát 3, gọi kèm đối số, chiều đỏ gọi bóng trước bước nạp. Các ca chạy song song, mỗi ca một schema, để cả nhóm dưới một phút.
 - [ ] Đỏ; sửa `chay.sh`; xanh. Chạy trọn bộ thử BT5 và BT6 (`slc_db`, `slm_db`), không sửa dòng nào. Commit.
@@ -163,9 +171,10 @@ Phục vụ E4, E7, E12 · `independent: false`
 `_acceptance/hang-viec-chay-bong-s06/ap-may-thu.md`.
 
 - [ ] `chep.mjs`: chép tới `~/.local/share/onehub/log-bt7/` chỉ `manifest.json` và bốn loại dòng log bóng đọc, cắt ở snapshot thứ 746; thư mục 700, tệp 600. Bản chép là tầng A và **chỉ ở Mac mini**, không sang M5.
+  Cỡ khoảng **0,003 GB** (manifest 1,4 MB, log 1,6 MB, đo 24/12); không chép bảng nào của DB. Chạy khi giữ khoá `s4`. Xoá ngay sau khi PR gộp; `chep.mjs` dựng lại được từ bản gốc, bản gốc không bị chạm.
 - [ ] `dem-rieng.py`: đếm lại từ đầu, không nhập mã Node nào. `lich-su.sh`: ba pha nhịp, đủ số và ba chiều đỏ của E4; thiếu bản chép thì thoát 3. Không cần DB; dưới một phút.
 - [ ] `diff-vong.mjs` theo khuôn BT6, đủ E7. `ap-may-thu.md` đủ năm phần (lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm), khối AP, BAT, LUI, KIEM giữa hai mốc, câu đo thời gian chế biến trước và sau, hạn giữ dữ liệu ở trên; `ho-so-ap.sh` chạy nguyên văn trên cụm dùng một lần, chiều đỏ thiếu một khối.
-- [ ] Sửa chú thích của khoá `hvb_lich_su` ở `evals.yaml` thành «chạy ở Mac mini», ghi một dòng sổ. Thêm vào Notes của hợp đồng: danh sách vùng từng lúc trong phát lại lấy từ log, vì DB không giữ lịch sử.
+- [ ] Thêm vào Notes của hợp đồng: danh sách vùng từng lúc trong phát lại lấy từ log, vì DB không giữ lịch sử.
 - [ ] Commit.
 
 ### Task 7: Chấm
