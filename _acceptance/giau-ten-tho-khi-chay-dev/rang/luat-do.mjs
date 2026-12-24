@@ -47,17 +47,44 @@ export const boMaDung = (c) => c
   .replace(/"b":"[\w-]+"/g, '"b":"#"').replace(/\\"b\\":\\"[\w-]+\\"/g, '\\"b\\":\\"#\\"')
   .replace(/\$ACTION_ID_[0-9a-f]+/g, "$ACTION_ID_#").replace(/\b[0-9a-f]{40,42}\b/g, "#");
 
+/** Dòng dữ liệu React trong một lời đáp: ở HTML nó bị cắt khúc vào các lệnh __next_f.push, ở lời đáp RSC thì nằm nguyên. */
+const dongReact = (c) => {
+  const khuc = [...c.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map(([, k]) => JSON.parse(k));
+  return khuc.length ? khuc.join("") : c;
+};
+/** Chuỗi chỉ thuộc một lần gọi hay một lần dựng: tham chiếu mảnh ($…), mã yêu cầu của Next (21 ký tự + m hoặc v). */
+const RIENG_LAN = /^(\$[\w:@-]*|[\w-]{21}[mv]?)$/;
+
+/**
+ * Nội dung một trang sản xuất ở dạng so được. React đánh số và xếp các mảnh truyền theo lúc chúng xong, nên hai lần mở CÙNG một bản dựng cũng
+ * khác byte. Giữ: cây HTML đã dựng theo đúng thứ tự (thẻ tiêu đề và meta xếp riêng vì Next đặt chúng ở đầu hay thân trang tuỳ lúc), và tập mọi
+ * chuỗi, mọi cặp khoá-giá trị trong lời đáp. Mốc giờ từ `tu` (lúc lượt đo bắt đầu, mili giây) trở đi là đồng hồ nên bỏ; mốc cũ hơn là dữ liệu, giữ.
+ */
+export function noiDung(g, tu = Infinity) {
+  const boDongHo = (c) => c.replace(/\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z|\b1\d{12}\b/g, (x) => ((/T/.test(x) ? Date.parse(x) : Number(x)) >= tu ? "⏱" : x));
+  let cay = boDongHo(boMaDung(g.html)).replace(/<script\b[\s\S]*?<\/script>|<link\b[^>]*>|<!--[\s\S]*?-->|<next-route-announcer[\s\S]*?<\/next-route-announcer>/g, "");
+  const dau = [];
+  cay = cay.replace(/<title>[\s\S]*?<\/title>|<meta\b[^>]*>/g, (x) => (dau.push(x), ""));
+  const chuoi = new Set();
+  for (const c of g.dap) {
+    const t = boDongHo(boMaDung(dongReact(c))).replace(/(^|\n)[0-9a-f]*:(I\[\d+,|T[0-9a-f]+,)?/g, "\n");
+    for (const [, k, v] of t.matchAll(/"([\w-]+)":(-?[\d.]+|true|false|null|⏱)(?=[,}\]])/g)) chuoi.add(`${k}=${v}`);
+    for (const [, v] of t.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) if (!RIENG_LAN.test(v)) chuoi.add(v);
+  }
+  return [dau.sort().join("\n"), boGio(cay), ...[...chuoi].sort()];
+}
+
 const trungVi = (a) => { const b = [...a].sort((x, y) => x - y); return b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2; };
 export const choPhepCham = (truoc) => Math.max(truoc * 0.1, 50);
 
-/** Bản sản xuất. Bản gom thêm `ms`: các lần tải. `boDongHo` nhận chữ, trả chữ đã bỏ phần đổi theo đồng hồ. */
-export function ketLuanSanXuat({ luot, truoc, sau, chan, boDongHo = (c) => c }) {
+/** Bản sản xuất. Bản gom thêm `ms`: các lần tải. `tu`: lúc lượt đo bắt đầu. */
+export function ketLuanSanXuat({ luot, truoc, sau, chan, tu }) {
   const dong = [], vo = [], rong = [], lot = [], khac = [], cham = [];
   for (const l of luot) {
     const [t, s] = [truoc[l.ten], sau[l.ten]];
     if (!t?.mo || !s?.mo) { vo.push(l.ten); dong.push(`${l.ten}: KHÔNG MỞ ĐƯỢC`); continue; }
     const noi = noiLot(s);
-    const chuan = (g) => boDongHo(boMaDung([g.html, ...[...g.dap].sort()].join("\n")));
+    const chuan = (g) => noiDung(g, tu).join("\n");
     const [mt, ms] = [trungVi(t.ms), trungVi(s.ms)];
     if (!t.man.includes(l.dau) || !s.man.includes(l.dau)) rong.push(l.ten);
     if (noi.length) lot.push(l.ten);

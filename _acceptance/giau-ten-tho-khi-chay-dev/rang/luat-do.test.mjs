@@ -1,7 +1,9 @@
 // AC-2 (E3): luật kết luận của lệnh đo HT94, trên các bản gom dựng sẵn. Mỗi ca đỏ đòi đúng mã thoát và đúng tên lượt.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { boMaDung, choPhepCham, ketLuanPhatTrien, ketLuanSanXuat, NOI, soChu } from "./luat-do.mjs";
+import { boMaDung, noiDung, choPhepCham, ketLuanPhatTrien, ketLuanSanXuat, NOI, soChu } from "./luat-do.mjs";
+import { LUOT as LUOT_THAT } from "./luot.mjs";
 
 const LUOT = [{ ten: "a", dau: "dấu a" }, { ten: "b", dau: "dấu b" }, { ten: "c", dau: "dấu c", mien: "trang không có ô tên" }];
 const gom = (ten, them = {}) => ({ mo: true, man: `đầu\ndấu ${ten}\ncuối`, html: "<p>", dap: ["{}"], tinh: ["let x"], khung: ["{}"], console: [], loi: [], ms: [100, 110, 120], ...them });
@@ -54,6 +56,18 @@ test("bỏ mã lần dựng: chỉ bỏ băm, giữ chữ", () => {
   assert.notEqual(boMaDung("<p>giá 5 tỷ</p>"), boMaDung("<p>giá 6 tỷ</p>"));
 });
 
+test("nội dung sản xuất: bỏ thứ tự mảnh, mã yêu cầu, giờ lúc đo; bắt một giá trị đổi hay thêm", () => {
+  const TU = Date.parse("2026-12-24T09:00:00Z");
+  const g = (flight, html = "<body><p>Giá 5 tỷ</p></body>") => ({ html, dap: [`<script>self.__next_f.push([1,${JSON.stringify(flight.slice(0, 9))}])</script><script>self.__next_f.push([1,${JSON.stringify(flight.slice(9))}])</script>`] });
+  const A = '1:I[362160,["/_next/static/chunks/a.js"],"Khung"]\n2:{"ten":"Lan","gia":5,"moc":"2026-12-24T09:10:00.000Z","truoc":"2026-12-01T00:00:00Z"}\n';
+  const B = 'a:{"ten":"Lan","gia":5,"moc":"2026-12-24T09:11:07.000Z","truoc":"2026-12-01T00:00:00Z"}\nb:I[27201,["/_next/static/chunks/z.js"],"Khung"]\n';
+  const goc = noiDung(g(A), TU);
+  assert.ok(goc.includes("Lan") && goc.includes("gia=5"));
+  assert.deepEqual(noiDung(g(B), TU), goc);
+  for (const [tu, den] of [['"gia":5', '"gia":6'], ["Lan", "Lam"], ["2026-12-01", "2026-12-02"], ['"gia":5', '"gia":5,"them":"zz"']]) assert.notDeepEqual(noiDung(g(B.replace(tu, den)), TU), goc, `${tu} → ${den}`);
+  assert.notDeepEqual(noiDung(g(A, "<body><p>Giá 6 tỷ</p></body>"), TU), goc);
+});
+
 test("so chữ: bỏ qua giờ chạy, bắt một chữ khác, bắt lỗi console mới, bắt quá 5 chỗ giờ", () => {
   const so = (sau) => soChu({ luot: LUOT, truoc: bo({ a: { man: "Cập nhật 3 phút trước\nGiá 5 tỷ" } }), sau: bo(sau) });
   la(so({ a: { man: "Cập nhật 4 phút trước\nGiá 5 tỷ" } }), 0, "ĐẠT 3/3 lượt giống chữ, 0 lỗi console mới");
@@ -64,4 +78,11 @@ test("so chữ: bỏ qua giờ chạy, bắt một chữ khác, bắt lỗi cons
   const gio = (n) => bo({ a: { man: Array.from({ length: 6 }, () => `${n} giờ`).join("\n") } });
   la(soChu({ luot: LUOT, truoc: gio(1), sau: gio(2) }), 1, "6 chỗ khác theo đồng hồ");
   la(soChu({ luot: LUOT, truoc: bo({ a: { man: "" } }), sau: bo({ a: { man: "" } }) }), 1, "bản gom rỗng");
+});
+
+test("mười chín lượt mở phủ đúng danh sách trang của ca HT94-AC-3", () => {
+  const { trang } = JSON.parse(readFileSync(new URL("../../../app/tests/giau-ten-tho-dev.trang.json", import.meta.url), "utf8"));
+  assert.equal(LUOT_THAT.length, 19);
+  assert.equal(new Set(LUOT_THAT.map((l) => l.ten)).size, 19);
+  assert.deepEqual([...new Set(LUOT_THAT.map((l) => l.tep))].sort(), trang.map((t) => t.tep).sort());
 });

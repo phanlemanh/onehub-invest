@@ -1,6 +1,7 @@
 // nap.mjs: dữ liệu thử của HT94, chèn vào cụm dùng một lần đã dựng từ migration. Mọi tên nguồn thật do migration gieo bị thay hay xoá trước khi
 // app chạy; ba tên còn lại là tên GIẢ của luat-do.mjs. Tin của Căn giá tốt thấy lần đầu 20 ngày trước, ngoài cửa sổ 7 ngày của Dòng chảy dữ liệu:
-// trang ấy hiện nguyên chữ bài, kể cả ở bản sản xuất (ngoài phạm vi), nên không đặt tên giả vào bài nào nó hiện.
+// trang ấy hiện nguyên chữ bài, kể cả ở bản sản xuất (ngoài phạm vi), nên không đặt tên giả vào bài nào nó hiện. Tên nhóm cũng để sạch: trang
+// Thu thập hiện nguyên tên nhóm ở mọi bản dựng (hàng HT95).
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ID } from "./luot.mjs";
@@ -11,10 +12,12 @@ const truoc = (ngay) => new Date(Date.now() - ngay * NGAY).toISOString();
 
 export async function nap(db) {
   const chen = (bang, dong) => { const k = Object.keys(dong); return db.query(`INSERT INTO ${bang} (${k.map((c) => `"${c}"`).join(",")}) VALUES (${k.map((_, i) => `$${i + 1}`).join(",")})`, Object.values(dong)); };
-  await db.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}', note = NULL, match_whole = false");
+  await db.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}', note = NULL, match_whole = false, measured_markets = NULL");
+  // Dự án gieo sẵn từ migration đứng trước dự án thử theo id, mà React chỉ gửi khoảng mười đối tượng đầu.
+  await db.query("DELETE FROM asset_nodes");
   for (const [ma, ten] of [["S01", P], ["S06", Z], ["S07", Q]]) {
-    const { rowCount } = await db.query("UPDATE source_registry SET real_name = $2, source_ids = $3, status = 'active', cadence_hours = 48 WHERE code = $1", [ma, ten, [`${ten.toLowerCase()}-thu`]]);
-    if (rowCount !== 1) throw new Error(`sổ nguồn thiếu mã ${ma}`);
+    await db.query(`INSERT INTO source_registry (code, label_vi, real_name, source_ids, status, cadence_hours) VALUES ($1, 'Nguồn thử', $2, $3, 'active', 48)
+      ON CONFLICT (code) DO UPDATE SET real_name = excluded.real_name, source_ids = excluded.source_ids, status = 'active', cadence_hours = 48`, [ma, ten, [`${ten.toLowerCase()}-thu`]]);
   }
 
   const M = "vn-thu94", W = { ban: `${M}-ban`, thue: `${M}-thue`, dong: `${M}-dong`, re: `${M}-re` };
@@ -51,7 +54,7 @@ export async function nap(db) {
   await tin(ID.thue, { kind: "rent_lt", price_vnd: 12_000_000, price_perm2: 240_000, area_id: W.thue, seller_name: `Cho thuê ${Q}`, street_raw: `Phố ${Z}` });
   await tin(ID.dong, { source: "S06", area_id: W.dong, first_seen: truoc(0.5), post_ids: [], seller_name: `Người ${P}` });
   for (const [id, dau, pct] of [[ID.re1, "Dấu người bán", 15], [ID.re2, "Dấu cùng tiêu chí", 12]]) {
-    await bai(`p-${id}`, { text: `Dấu chữ bài ${Q} bán căn góc`, group_name: `Nhóm ${P}`, sender_name: `${dau} ${Z}`, sender_id: `g-${id}` });
+    await bai(`p-${id}`, { text: `Dấu chữ bài ${Q} bán căn góc`, sender_name: `${dau} ${Z}`, sender_id: `g-${id}` });
     await tin(id, { seller_name: `${dau} ${Z}`, seller_phone: "+84911000095", street_raw: "Đường Thử" });
     await chen("offer_price_rank", { offer_id: id, kind: "sale", property_type: "apartment", bedrooms: 2, thuoc: "gia-m2", gia_tri: 40_000_000, cap: "du_an", nut: String(ID.duAn), n: 14, trung_vi: 47_000_000, p20: 41_000_000, hang_pct: 10, duoi_trung_vi_pct: pct, nhan: "gia-tot", can_xac_minh: false, run_id: "ht94" });
   }
@@ -69,6 +72,15 @@ export async function nap(db) {
     main_area_id: W.re, main_area_offers: 1, n_areas: 1, active_weeks_13: 1, contact_level: "khong", potential_score: 0.5, potential_evidence: "{}", as_of: truoc(0).slice(0, 10), run_id: "ht94" });
 
   await chen("dq_check_results", { check_name: "freshness", entity: M, status: "fail", detail: `Dấu kiểm dữ liệu ${Q} trễ, ${Z} đủ`, checked_at: truoc(0.1) });
+}
+
+/**
+ * Chỉ bản phát triển: mọi câu đọc sổ nguồn chậm thêm 250 ms. Trang chờ nhiều việc cùng lúc thì React chỉ gửi chi tiết của việc xong sau cùng, nên
+ * bảng tên có lọt hay không tuỳ nó về trước hay về sau. Cho nó về sau cùng là ca dễ lọt nhất, ở cả hai bản.
+ */
+export async function lamChamSoNguon(db) {
+  await db.query("ALTER TABLE source_registry RENAME TO source_registry_ht94");
+  await db.query("CREATE VIEW source_registry AS WITH cho AS MATERIALIZED (SELECT pg_sleep(0.25)) SELECT s.* FROM source_registry_ht94 s, cho");
 }
 
 /** Nhật ký tác vụ mà trang Thu thập đọc dòng cuối; `cay` là gốc cây chứa app/. */

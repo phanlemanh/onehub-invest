@@ -1,5 +1,5 @@
 // luot.mjs: 19 lượt mở của HT94 và khoá của dữ liệu thử mà chúng trỏ tới (nap.mjs chèn đúng các khoá này).
-// `tep` nối lượt với trang.json. `dau` là chữ của riêng lượt, nằm cùng hàng với tên giả ở nap.mjs; trang Invest xoá cả giá trị mang tên nguồn
+// `tep` nối lượt với app/tests/giau-ten-tho-dev.trang.json. `dau` là chữ của riêng lượt, nằm cùng hàng với tên giả ở nap.mjs; trang Invest xoá cả giá trị mang tên nguồn
 // nên dấu của chúng là tên phường của chính tin ấy.
 export const K = (n) => `pty_${String(n).padStart(26, "0")}`;
 export const ID = { nguoi: K(1), daGop: K(2), duAn: 9401, danhBa: 9402, ban: "offer_ht94_ban", thue: "offer_ht94_thue", re1: "offer_ht94_re1", re2: "offer_ht94_re2", dong: "offer_ht94_dong", nhom: "nhom-thu" };

@@ -10892,7 +10892,7 @@
         "app/src/components/ops/**",
         "app/src/app/ops/**"
       ],
-      "ghi_chu": "Chưa mở. Câu phải hỏi Mạnh khi mở: trang Gắn nhãn che tên nguồn trong chữ bài, hay giữ nguyên chữ vì người gắn nhãn cần đọc đúng bài gốc? Đo thêm khi mở: bản chữ bài trên cloud đã đổi tên nguồn thành mã trước khi đẩy chưa (luật 6 đòi vậy); chỉ báo cờ và số đếm. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
+      "ghi_chu": "Chưa mở. Trang Thu thập cũng hiện nguyên tên nhóm S03 (đo 24/12 bằng tên giả: có ở HTML), tính vào phạm vi. Câu phải hỏi Mạnh khi mở: trang Gắn nhãn che tên nguồn trong chữ bài, hay giữ nguyên chữ vì người gắn nhãn cần đọc đúng bài gốc? Đo thêm khi mở: bản chữ bài trên cloud đã đổi tên nguồn thành mã trước khi đẩy chưa (luật 6 đòi vậy); chỉ báo cờ và số đếm. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
     },
     {
       "ma": "BT9",

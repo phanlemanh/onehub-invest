@@ -14,7 +14,7 @@ import { sourceRegistrySeeds } from "../../scripts/lib/tier-a-source-names.mjs"
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const GOC = path.join(APP, "..")
-const TRANG = JSON.parse(readFileSync(path.join(GOC, "_acceptance/giau-ten-tho-khi-chay-dev/rang/trang.json"), "utf8")).trang as {
+const TRANG = JSON.parse(readFileSync(path.join(import.meta.dirname, "giau-ten-tho-dev.trang.json"), "utf8")).trang as {
   tep: string
   nguon: "import" | "tay"
   ly_do?: string
@@ -61,7 +61,7 @@ function trangNapTen(src: string): string[] {
 
 function soTrang(src: string, khai: string[]) {
   const that = trangNapTen(src)
-  assert.deepEqual(that.filter((t) => !khai.includes(t)), [], "HT94: trang đọc bảng tên nguồn mà chưa có trong danh sách đo (rang/trang.json)")
+  assert.deepEqual(that.filter((t) => !khai.includes(t)), [], "HT94: trang đọc bảng tên nguồn mà chưa có trong danh sách đo (giau-ten-tho-dev.trang.json)")
   assert.deepEqual(khai.filter((t) => !that.includes(t)), [], "HT94: trang trong danh sách đo không còn đọc bảng tên nguồn")
 }
 

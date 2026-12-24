@@ -8,9 +8,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureAccount } from "../../../scripts/dev-ops-account.mjs";
 import { loginState } from "../../../scripts/ui-capture-login.mjs";
-import { ketLuanPhatTrien, ketLuanSanXuat, soChu } from "./luat-do.mjs";
+import { ketLuanPhatTrien, ketLuanSanXuat, noiLot, soChu } from "./luat-do.mjs";
 import { LUOT } from "./luot.mjs";
-import { nap, napNhatKy } from "./nap.mjs";
+import { lamChamSoNguon, nap, napNhatKy } from "./nap.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const TRUOC = "dd32358ba", CHE_DO = process.argv[2], LA_DEV = CHE_DO === "phat-trien";
@@ -31,18 +31,25 @@ const sh = (lenh) => execFileSync("bash", ["-c", `set -euo pipefail; ${lenh}`], 
 const cayCua = (ban) => path.join(tam, ban);
 const nhatKy = (ban) => path.join(RA, `${CHE_DO}-${ban}.log`);
 
+/** next build kiểm kiểu cả tệp test của app, mà test gọi sang các thư mục này. */
+const THU_MUC = "app pipeline scripts agent db _acceptance/do-mot-can-nha/rang _acceptance/thuoc-tinh-nguon-s06/probes";
 function dungCay() {
   try { sh(`git diff --quiet ${TRUOC} -- app/package-lock.json`); } catch { dung(`app/package-lock.json đã khác ${TRUOC}: mã trước vòng cần bộ thư viện của nó`); }
   for (const ban of ["truoc", "sau"]) mkdirSync(cayCua(ban));
-  sh(`git archive ${TRUOC} app | tar -x -C '${cayCua("truoc")}'`);
-  sh(`git ls-files -z -co --exclude-standard app | tar --null -T - -cf - | tar -x -C '${cayCua("sau")}'`);
+  sh(`git archive ${TRUOC} ${THU_MUC} | tar -x -C '${cayCua("truoc")}'`);
+  sh(`git ls-files -z -co --exclude-standard ${THU_MUC} | tar --null -T - -cf - | tar -x -C '${cayCua("sau")}'`);
   for (const ban of ["truoc", "sau"]) { // -c: bản sao dùng chung khối đĩa trên APFS; nơi khác thì chép thường
     sh(`cp -cR app/node_modules '${cayCua(ban)}/app/node_modules' 2>/dev/null || cp -R app/node_modules '${cayCua(ban)}/app/node_modules'`);
     napNhatKy(cayCua(ban));
   }
 }
 
-const moi = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
+// Vài trang Ops đọc nhật ký và cấu hình thật của máy ở thư mục nhà; phép đo không được đọc chúng nên homedir() của máy chủ trỏ vào chỗ trống.
+// Không đổi HOME: Turbopack cần nó để tải phông chữ.
+const nha = path.join(tam, "nha"), tepNha = path.join(tam, "nha.cjs");
+mkdirSync(nha);
+writeFileSync(tepNha, `require("node:os").homedir = () => ${JSON.stringify(nha)}; require("node:module").syncBuiltinESMExports();`);
+const moi = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_OPTIONS: `--require ${tepNha}` };
 for (const k of ["CI", "VERCEL", "TEST_DATABASE_URL_ADMIN"]) delete moi[k];
 const next = (ban, a) => {
   const ra = openSync(nhatKy(ban), "a");
@@ -116,6 +123,28 @@ function mo(l, ban) {
   return JSON.parse(readFileSync(f, "utf8"));
 }
 
+/**
+ * Kênh gỡ lỗi không gửi đủ ở mỗi lần mở (trang dựng xong trước khi React kịp gửi thì phần còn lại bị bỏ), nên một lần mở sạch chưa nói gì.
+ * Mã trước vòng: mở lại tới khi lọt, tối đa 5 lần. Mã sau vòng: ít nhất 2 lần và không ít hơn số lần của mã trước vòng. Chữ và lỗi lấy ở lần đầu.
+ */
+const soLan = {};
+function moNhieuLan(l, ban) {
+  const g = mo(l, ban);
+  let n = 1;
+  const du = () => (ban === "truoc" ? n >= (l.mien ? 2 : 5) || (!l.mien && noiLot(g).length > 0) : n >= Math.max(2, soLan[l.ten] ?? 2));
+  while (LA_DEV && g.mo && !du()) {
+    const them = mo(l, ban);
+    n += 1;
+    if (!them.mo) return them;
+    for (const k of ["dap", "khung", "console"]) g[k].push(...them[k]);
+    g.tinh = [...new Set([...g.tinh, ...them.tinh])];
+    g.html += them.html;
+    g.hut += them.hut;
+  }
+  if (ban === "truoc") soLan[l.ten] = n;
+  return g;
+}
+
 /** Thời gian tải trang đầu của một lượt, xen kẽ hai bản. */
 function tai(l) {
   const f = path.join(tam, `tai-${l.ten}.json`);
@@ -134,12 +163,13 @@ function tai(l) {
   return JSON.parse(readFileSync(f, "utf8"));
 }
 
+const TU = Date.now();
 async function do_() {
   const pg = createRequire(path.join(GOC, "app/package.json"))("pg");
   const db = new pg.Client({ connectionString: url });
   await db.connect();
   let tk;
-  try { await nap(db); tk = await ensureAccount(db); } finally { await db.end(); }
+  try { await nap(db); if (LA_DEV) await lamChamSoNguon(db); tk = await ensureAccount(db); } finally { await db.end(); }
   dungCay();
   for (const ban of ["truoc", "sau"]) writeFileSync(nhatKy(ban), "");
   if (!LA_DEV) for (const ban of ["truoc", "sau"]) await dung_(ban);
@@ -159,18 +189,20 @@ async function do_() {
       rmSync(st);
     }
     for (const l of luot) {
-      g[ban][l.ten] = mo(l, ban);
+      g[ban][l.ten] = moNhieuLan(l, ban);
       if (!g[ban][l.ten].mo) console.log(`  ${l.ten} (${ban}): ${g[ban][l.ten].vi}`);
     }
     if (p) await tat(p, CONG[ban]);
   }
   if (!LA_DEV) for (const l of luot) { const t = tai(l); for (const ban of ["truoc", "sau"]) g[ban][l.ten].ms = t[ban]; }
-  writeFileSync(path.join(RA, `${CHE_DO}.json`), JSON.stringify(g));
+  // Bản gom để soi lại khi đỏ; bỏ gói mã vì chúng làm chuỗi vượt cỡ tối đa của Node.
+  writeFileSync(path.join(RA, `${CHE_DO}.json`), JSON.stringify(g, (k, v) => (k === "tinh" ? `${v.length} gói` : v)));
   const chan = (readFileSync(nhatKy("sau"), "utf8").match(/đã chặn kênh gỡ lỗi của React/g) ?? []).length;
   const hut = Object.values(g).flatMap((b) => Object.entries(b)).filter(([, x]) => x.hut).map(([ten, x]) => `${ten} ${x.hut}`);
   if (hut.length) console.log(`luong: lời đáp không đọc được thân: ${hut.join(", ")}`);
   if (chi) console.log(`luong: chạy dò ${luot.length}/${LUOT.length} lượt, không tính là kết quả`);
-  const vao = { luot, ...g, chan };
+  if (LA_DEV) console.log(`luong: số lần mở ở mã trước vòng: ${Object.entries(soLan).map(([t, n]) => `${t} ${n}`).join(", ")}; mã sau vòng ít nhất 2 và không ít hơn`);
+  const vao = { luot, ...g, chan, tu: TU };
   const doi = (ten, sua) => ({ ...g.sau, [ten]: { ...g.sau[ten], ...sua(g.sau[ten]) } });
   const mau = luot[0].ten;
   const ket = [LA_DEV ? ketLuanPhatTrien(vao) : ketLuanSanXuat(vao)];
