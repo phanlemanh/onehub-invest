@@ -101,7 +101,7 @@ t("HT85-AC-1/bien: đổi đúng N dòng thì tăng dần, N+1 thì chép trọn
   const cap = await capSan();
   const demDoc = async (o) => {
     let n = 0;
-    const local = await localMoc(cap, (s) => void (/^SELECT row_to_json\(x\)::text AS j FROM \(SELECT[\s\S]* FROM "sale_offers"/.test(s) && n++));
+    const local = await localMoc(cap, (s) => void (s.match(/^SELECT row_to_json\(x\)::text AS j FROM \(SELECT[\s\S]*? FROM "([a-z0-9_]+)"/)?.[1] === "sale_offers" && n++));
     const r = await chay(cap, { local, ...o });
     assert.equal(r.code, 0, r.log.slice(-900));
     return { r, n };
@@ -215,8 +215,9 @@ t("HT85-AC-2/sua-tay: dòng sửa tay trên cloud: lượt tăng dần để ngu
 
 /** Giá trị thử theo kiểu cột, khác NULL. Kiểu lạ thì ném: ca không được bỏ qua cột nào. */
 const MAU = { text: "ht85", varchar: "ht85", bpchar: "h", name: "ht85", bool: true, int2: 7, int4: 7, int8: 7, numeric: 7.5, float4: 7.5, float8: 7.5, date: "2026-01-02",
-  timestamptz: "2026-01-02T00:00:00Z", timestamp: "2026-01-02T00:00:00", jsonb: { ht85: 1 }, json: { ht85: 1 }, geometry: "0101000020E610000000000000000059400000000000003440",
-  geography: "0101000020E610000000000000000059400000000000003440", bytea: "\\x01", uuid: "00000000-0000-4000-8000-000000000085" };
+  timestamptz: "2026-01-02T00:00:00Z", timestamp: "2026-01-02T00:00:00", jsonb: { ht85: 1 }, json: { ht85: 1 },
+  "hinh:point": "SRID=4326;POINT(100 20)", "hinh:polygon": "SRID=4326;POLYGON((100 20,101 20,101 21,100 20))",
+  "hinh:multipolygon": "SRID=4326;MULTIPOLYGON(((100 20,101 20,101 21,100 20)))", bytea: "\\x01", uuid: "00000000-0000-4000-8000-000000000085" };
 function giaTri(udt, enums) {
   if (enums[udt]) return enums[udt];
   if (udt.startsWith("_")) return [giaTri(udt.slice(1), enums)];
@@ -226,11 +227,17 @@ function giaTri(udt, enums) {
 /** Mỗi bảng được gửi một dòng thử (mọi cột NULL trừ khoá), dựng bằng chính danh sách cột và biểu thức mà lượt đồng bộ đọc. Mỗi vòng đổi một cột ở
  *  mọi bảng cùng lúc; trả { sai: [bảng.cột không được gửi], cot, bang }. Lượt khô: không cloud. */
 async function doTungCot(cap, mod) {
-  const { rows: cot } = await cap.lc.query("SELECT table_name t, column_name c, udt_name u FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ANY($1)", [SC.FILL]);
+  const { rows: cot } = await cap.lc.query(`SELECT c.relname t, a.attname c, CASE WHEN y.typname IN ('geometry', 'geography')
+      THEN 'hinh:' || lower(coalesce(substring(format_type(a.atttypid, a.atttypmod) from '\\((\\w+)'), 'point')) ELSE y.typname END u
+    FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type y ON y.oid = a.atttypid
+    WHERE c.relnamespace = 'public'::regnamespace AND a.attnum > 0 AND NOT a.attisdropped AND c.relname = ANY($1)`, [SC.FILL]);
   const kieu = new Map(cot.map((r) => [`${r.t}.${r.c}`, r.u]));
   const enums = Object.fromEntries((await cap.lc.query("SELECT t.typname n, min(e.enumlabel) v FROM pg_type t JOIN pg_enum e ON e.enumtypid = t.oid GROUP BY 1")).rows.map((r) => [r.n, r.v]));
   const dongThu = new Map(SC.FILL.map((b) => [b, {}]));
   const local = await localMoc(cap, async (s, o) => {
+    if (dongThu.has(s.match(/^SELECT count\(\*\)::int AS n FROM "?([a-z0-9_]+)"?$/)?.[1])) return { rows: [{ n: 1 }] };
+    // Người thử đến từ S06, nên dòng của nó không phải «chỉ có ở tin đọc từ ảnh».
+    if (/^SELECT party_key, source, status, merged_into FROM parties$/.test(s)) return { rows: [NGUOI, khacDi(NGUOI)].map((party_key) => ({ party_key, source: "S06", status: "active", merged_into: null })) };
     const m = s.match(/^SELECT row_to_json\(x\)::text AS j FROM \(SELECT ([\s\S]*?) FROM "([a-z0-9_]+)"(?: |\)|$)/);
     if (!m || !dongThu.has(m[2])) return undefined;
     return o.query(`SELECT row_to_json(x)::text AS j FROM (SELECT ${m[1]} FROM jsonb_populate_record(NULL::public.${q(m[2])}, $1::jsonb) AS ${q(m[2])}) x`, [JSON.stringify(dongThu.get(m[2]))]);
@@ -242,6 +249,10 @@ async function doTungCot(cap, mod) {
     const pk = khoa[SC.RENAME(b)]?.length ? khoa[SC.RENAME(b)] : SC.KHOA_VIEW[SC.RENAME(b)];
     for (const c of pk ?? []) dongThu.get(b)[c] = giaTri(kieu.get(`${b}.${c}`), enums);
   }
+  Object.assign(dongThu.get("sale_offers"), { source: "S06" });
+  Object.assign(dongThu.get("party_aliases"), { object_key: NGUOI });
+  Object.assign(dongThu.get("party_roles"), { party_key: NGUOI, subject_key: "S06:85" });
+  Object.assign(dongThu.get("party_contacts"), { party_key: NGUOI });
   const goc = await luot({ kieu: "tron", so: so0 });
   const thieu = FILL_CLOUD.filter((b) => goc.counts[b] !== 1);
   assert.deepEqual(thieu, [], `bảng không có dòng thử: ${thieu.join(", ")}`);
@@ -261,7 +272,7 @@ async function doTungCot(cap, mod) {
       giu.push([b, { ...d }]);
       const v = giaTri(kieu.get(`${b}.${c}`), enums);
       d[c] = c in d ? khacDi(d[c]) : v;
-      if (b === "sale_offers" && c === "seller_ref") Object.assign(d, { source: d.source ?? null, seller_ref: "x:85" });
+      if (b === "sale_offers" && c === "seller_ref") d[c] = "x:85"; // cột gửi đi là «<source>:<dãy số cuối>»
       doi.push([ct, c]);
     }
     const r = await luot({ kieu: "tang-dan", so });
@@ -274,6 +285,7 @@ async function doTungCot(cap, mod) {
   }
   return { sai, cot: dem, bang: FILL_CLOUD.length };
 }
+const NGUOI = MAU.text; // khoá người thử, trùng giá trị mà vòng dựng dòng đặt cho parties.party_key
 const khacDi = (v) => (typeof v === "number" ? v + 1 : typeof v === "boolean" ? !v : /^\d{4}-\d\d-\d\d/.test(v) ? v.replace(/^\d{4}/, "2027") : /^[0-9a-f-]{36}$/.test(v) ? v.replace(/85$/, "86") : `${v}2`);
 
 t("HT85-AC-2/tung-cot: mỗi bảng, đổi lần lượt từng cột được gửi thì lượt nào cũng gửi dòng ấy; chiều đỏ bỏ một cột khỏi băm → nêu bảng.cột", async () => {
@@ -319,15 +331,15 @@ t("HT85-AC-3/bang-bo-qua: lượt trọn bỏ qua sổ dự án thì giữ sổ 
     if (!mod) assert.equal((await cap.lc.query("SELECT count(*)::int n FROM cloud_sync_ledger WHERE tbl = 'registry_projects'")).rows[0].n, 3, "lượt trọn không được xoá sổ của bảng nó bỏ qua");
     await gieoDuAn(cap, [[1, "Du an mot"], [2, "Du an hai"]]);
     await xong(cap, o, "tang-dan");
-    assert.deepEqual((await lechHaiPhia(cap)).filter((x) => x.startsWith("registry_projects")), [], "bảng bị bỏ qua rồi có lại");
-    assert.equal(await dem(), 2);
+    const { rows } = await cap.admin.query("SELECT project_node_id::int id, name FROM registry_projects ORDER BY 1");
+    assert.deepEqual(rows, [{ id: 1, name: "Du an mot" }, { id: 2, name: "Du an hai" }], "bảng bị bỏ qua rồi có lại: cloud khác máy thu");
   };
   await kiem();
   const mut = await dotBien([
     ["      await ghiSo(local, { runId, bang, tuDien,", "      if (kieu === \"tron\") await local.query(\"DELETE FROM cloud_sync_ledger\");\n      await ghiSo(local, { runId, bang, tuDien,"],
     ["const lechSo = dauCloud === undefined ? []", "const lechSo = true ? []"],
   ]);
-  await assert.rejects(kiem(mut), /bảng bị bỏ qua rồi có lại[\s\S]*registry_projects thừa/);
+  await assert.rejects(kiem(mut), /bảng bị bỏ qua rồi có lại/);
 });
 
 t("HT85-AC-3/nguoi: bảng Người bật, tắt, bật: dòng đã bỏ rời cloud; từ điển tên nguồn đổi lúc tắt thì mọi dòng được gửi lại", async () => {
@@ -443,7 +455,7 @@ async function tienTrinhChet(cap, { swap = "await exec(s);", may = "" }) {
   const ma = `
     import pg from "pg";
     import * as SC from ${JSON.stringify(pathToFileURL(path.join(DIR, "sync-cloud.mjs")).href)};
-    const [MAY, CLOUD] = process.argv.slice(1);
+    const [, MAY, CLOUD] = process.argv.slice(1); // chỗ đầu là đường dẫn có thật: các tệp nạp vào hỏi realpath của nó
     const local = new pg.Client({ connectionString: MAY, types: SC.localTypes });
     await local.connect();
     const goc = local.query.bind(local);
@@ -453,7 +465,7 @@ async function tienTrinhChet(cap, { swap = "await exec(s);", may = "" }) {
     await SC.runMain({ local, exec, swapConn, sourceEntries: ${JSON.stringify(TU_DIEN)}, env: ${JSON.stringify(BAT)}, now: () => new Date(${JSON.stringify(NGAY2().toISOString())}) });`;
   return new Promise((ok) => {
     let ra = "";
-    const p = spawn(process.execPath, ["--input-type=module", "-e", ma, urlDb(cap.may), urlDb(cap.ten)], { cwd: DIR, env: { PATH: process.env.PATH, HOME: thuMuc("ht85-nha-") } });
+    const p = spawn(process.execPath, ["--input-type=module", "-e", ma, DIR, urlDb(cap.may), urlDb(cap.ten)], { cwd: DIR, env: { PATH: process.env.PATH, HOME: thuMuc("ht85-nha-") } });
     p.stdout.on("data", (d) => (ra += d));
     p.stderr.on("data", (d) => (ra += d));
     p.on("close", (code, tin) => ok({ code, tin, ra }));
@@ -742,13 +754,19 @@ t("HT85-AC-11/mo-chan: mở sai bảng, thiếu số, thiếu lý do, quá 24 gi
   assert.deepEqual(Object.keys(chan).sort(), ["offer_price_rank", "property_offers", "sale_offers"]);
   for (const r of [await mo("nights", 4), await mo("sale_offers", 3), await mo("sale_offers", 4, {}, [])]) assert.equal(r.ma, 2, r.chu);
   assert.equal(Object.keys((await dauSo(cap)).meta).filter((k) => k.startsWith("mo:")).length, 0);
-  const moHet = async (now) => { for (const [b, x] of Object.entries(chan)) assert.equal((await mo(b, x.xoa, { now })).ma, 0); };
+  const moHet = async (now, tru = []) => {
+    for (const [b, x] of Object.entries(chan)) {
+      if (tru.includes(b)) continue;
+      const m = await mo(b, x.xoa, { now });
+      assert.equal(m.ma, 0, m.chu);
+    }
+  };
   await moHet(new Date(NGAY2().getTime() - 25 * 3600_000));
   await hong(cap, {}, /\[shrink\]/);
   // Chỉ mở một bảng: cả lượt vẫn đứng.
   assert.equal((await mo("sale_offers", 4)).ma, 0);
   await hong(cap, {}, /\[shrink\] .*offer_price_rank/);
-  await moHet(NGAY2());
+  await moHet(NGAY2(), ["sale_offers"]); // bảng đã mở không còn trong danh sách chặn, lệnh mở của nó vẫn chờ
   const r = await xong(cap, {}, "tang-dan", /xoá quá nửa sale_offers: đi tiếp vì có lệnh mở của người \(thu\)/);
   assert.equal(r.kq.soXoa.sale_offers, 4);
   await khop(cap);

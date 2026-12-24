@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import test, { after, before } from "node:test";
+import test, { after, afterEach, before } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import { khoaVaBam } from "../lib/so-bam-cloud.mjs";
@@ -155,8 +155,11 @@ export function dungCum() {
     await c.end();
   });
 
+  // Mỗi ca đóng kết nối của mình: cụm chỉ nhận 100 kết nối.
+  afterEach(async () => {
+    for (const c of moDb.splice(0)) await c.end().catch(() => {});
+  });
   after(async () => {
-    for (const c of moDb) await c.end().catch(() => {});
     await sys?.end().catch(() => {});
   });
 }
