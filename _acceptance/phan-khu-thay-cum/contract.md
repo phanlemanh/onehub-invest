@@ -5,7 +5,7 @@ slug: phan-khu-thay-cum
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, api, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-23
 design_doc: docs/superpowers/specs/2026-12-23-phan-khu-thay-cum-design.md
@@ -102,3 +102,12 @@ Phép đo so với danh sách này, ghim ở `rang/ten-da-duyet.json`; không so
 - Hồ sơ đã ký có phép đo khai các tệp sẽ sửa (`trang-du-an-invest`, `data-api-du-an-cho-inventory`, `du-an-cho-toa-treo-sau`, `hien-toa-phan-khu-nguyen-van`,
   nhóm danh bạ của data-api) có thể thành cũ khi gộp; soát bằng `pre-merge-check` trước lượt gộp.
 - Mọi phép đo chạm DB chạy trên DB của riêng lượt ở M5. Đường nền hạ tầng chưa chạy ở S1 vì cùng luật ấy.
+- Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người dùng cổng và đối tác API không thấy gì khác, nhưng tài liệu nội bộ vẫn tả số phân khu theo cách tính cũ, người làm sau có thể hiểu sai. — `pipeline/mappings.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Về sau nếu ai đó sửa luật chọn phân khu ở một nơi mà quên hai nơi còn lại, trang dự án, số phân khu và API có thể nói khác nhau mà không bị chặn ngay. — `app/src/lib/phan-khu-tra-ra.ts`
+- Ngoài-3 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi sau này có dự án con mang phân khu riêng, trang dự án cha có thể liệt kê nhiều tên hơn con số phân khu trả cho đối tác. — `app/src/lib/projects-public.ts`
+- Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này có dự án lớn chứa dự án con, số phân khu và danh sách tên trên trang có thể không khớp, thậm chí đếm cả tên cụm hay loại công trình. — `app/src/lib/projects-public.ts`
+- Ngoài-5 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng; chỉ là hồ sơ nghiệm thu ghi số cũ của Grand Park lệch một đơn vị so với số đo được, người chấm có thể bối rối. — `_acceptance/phan-khu-thay-cum/evals.yaml`
+- Ngoài-6 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Lời hứa dòng Toà trên trang tin không đổi chưa được kiểm trên dữ liệu thật, nên nếu có sai lệch thì người xem tin mới là người phát hiện. — `_acceptance/phan-khu-thay-cum/rang/tin-that.mts`
+- Ngoài-7 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Phép soát có thể không phát hiện nếu một chỗ khác vẫn lấy số phân khu cũ, khi đó người dùng hoặc đối tác có thể thấy con số chưa lọc cụm. — `_acceptance/phan-khu-thay-cum/rang/that.mts`
+- Ngoài-8 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Một phép thử cũ về việc API không trả tên cụm nay không còn chứng minh được là nó biết báo lỗi, nên lỗi tái phát ở API có thể lọt. — `data-api/test/toa-treo-sau-that.test.ts`
+- Ngoài-9 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Phép kiểm chống đổi kết quả mong đợi của các phép thử cũ có kẽ hở, nên một thay đổi kỳ vọng ở vài dòng có thể không bị phát hiện. — `_acceptance/phan-khu-thay-cum/rang/chay.sh`

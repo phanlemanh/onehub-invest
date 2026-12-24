@@ -1,5 +1,5 @@
 {
- "feature_plain": "Trang dự án, trang tin và API chỉ còn nói tên phân khu thật. Các tên S1, S2, R1, TMDV, Parking zone, nhà để xe và phân khu đã nghỉ thôi hiện ra ngoài. Số tên ở dòng «Phân khu»: Ocean Park 1 từ 25 còn 13, Ocean Park 2 từ 13 còn 12, Smart City từ 11 còn 8, Grand Park từ 24 còn 11 (bản rà ghi nền 23, đo lại hôm nay là 24).",
+ "feature_plain": "Trang dự án, trang tin và API chỉ còn nói tên phân khu thật; các tên như S1, S2, R1, TMDV, Parking zone thôi hiện ra ngoài. Số tên ở dòng «Phân khu»: Ocean Park 1 từ 25 còn 13, Ocean Park 2 từ 13 còn 12, Smart City từ 11 còn 8, Grand Park từ 23 còn 11. Số phân khu API trả cho đối tác bằng đúng số tên ấy; dự án mã 3 chưa có hồ sơ thì trả số đếm được là 8, theo lời anh chọn ngày 24/12.",
  "will_do": [
   {
    "id": "AC-1",

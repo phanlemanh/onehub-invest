@@ -1,7 +1,8 @@
 # DA83 trả ra phân khu thay cụm — tờ áp bản 0.3.2
 
-**Bản soạn 24/12, trước khi chấm.** Số chạy thử của sổ lấy từ lượt thử chiều 24/12 trên bản chép DB máy thu (mã `2f80e86dc`); lượt chấm chính thức xác nhận lại. Ô
-còn trống thì chữ ký chưa phủ việc áp.
+**Số chạy thử lấy từ lượt chấm chính thức 25/12** (mã `3b6371d16`), trên bản chép DB máy thu chụp lúc 03:15 cùng ngày.
+
+Thẻ Cổng Bằng chứng xin **một** lời: chữ ký. Chữ ký phủ việc gộp PR, kéo `main` và làm tươi sổ dự án (bước 1, 2, 4, 5). Chữ ký không phủ việc đẩy API (bước 3).
 
 Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án ở máy thu và cloud bằng nhau, 706 dự án, 913 toà, 310.390 căn.
 
@@ -18,18 +19,23 @@ Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án 
 2. **Xin khoá `s4` trước khi đẩy bản mới.** Ở PB42, khoá do lượt khác giữ nên khoảng lệch dài 68 phút thay vì 20–40.
 3. Trong khoảng lệch, API đã bỏ tên cụm mà `subzoneCount` còn là số cũ ở năm dự án. Không toà nào, căn nào thiếu.
 4. PR phải gộp bằng commit gộp (không squash, không rebase): nhật ký phiên bản trỏ đúng commit đặt số 0.3.2.
-5. PB43 số nhà không ra ngoài cũng sửa mặt API. Hàng ấy vào `main` trước thì đo lại danh sách tệp ở bước 2.
+5. Bản 0.3.2 dựng từ `main` nên mang cả PB43 số nhà không ra ngoài (đã gộp) và PB44 đất trả nhóm Land (gộp trước DA83). Nhật ký phiên bản phải còn đúng **một** mục
+   0.3.2 cho cả ba. Ghép mục ấy đổi tệp tài liệu API nên DA83 phải ghim lại bằng chứng một lần trước khi gộp.
+
+## Thứ tự
 
 | Bước | Việc | Ai làm | Lời cần có |
 |---|---|---|---|
-| 0 | Có đủ hai lời: ký, và cho đẩy | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi` |
+| 0a | Ký Cổng Bằng chứng | Mạnh | chữ ký |
+| 0b | PB44 vào `main`; DA83 lấy `main`, ghép nhật ký 0.3.2 thành một mục, ghim lại | phiên giám sát gọi, phiên DA83 làm | |
+| 0c | Xin một lời đẩy chung cho PB43, PB44, DA83; xin sau bước 0b | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi` |
 | 1 | Gộp PR; **chưa kéo** `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
 | 2 | Giữ khoá `s4`, sao lưu sổ | phiên DA83 | chữ ký Cổng Bằng chứng |
-| 3 | Đẩy 0.3.2, kiểm phiên bản | phiên DA83 | lời ở bước 0 |
+| 3 | Đẩy 0.3.2, kiểm phiên bản | phiên DA83 | lời ở bước 0c |
 | 4 | Kéo `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
 | 5 | Làm tươi sổ, chờ một lượt đồng bộ, đối số hai phía, trả khoá | phiên DA83 | chữ ký Cổng Bằng chứng |
 
-Chữ ký Cổng Bằng chứng **không** phủ bước 3. Chưa có lời đẩy thì chưa gộp.
+Chưa có lời ở bước 0c thì chưa gộp: gộp rồi mà ai đó kéo `main` là số đổi trước khi API đổi (điều 1).
 
 Hàm `q` (đọc DB máy thu) và `hoi` (đọc cloud) ở đầu `ap.md` của hồ sơ PB41.
 
@@ -62,14 +68,18 @@ Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có 
 - của PB43 số nhà không ra ngoài, đã ở `main` từ PR 866: `src/contract/listing.ts`, `src/lib/ten-duong.ts`, `src/routes/listings.ts`; trong `test/`: `sinh-o-dia-chi`,
   `ten-duong`, `ten-duong-hop-dong`, `ten-duong-route`
 
-**Chưa xin lời đẩy 0.3.2 ở thẻ này** (giám sát, 25/12). Bản ấy dựng từ `main` nên mang cả PB43 số nhà không ra ngoài và PB44 đất trả nhóm Land. PB45 số nhà
-dính tên đường vào `main` trước, rồi một lời duy nhất của Mạnh phủ PB43, PB44 và DA83. Trước lúc đẩy: đo lại danh sách tệp trên; trang nhật ký chỉ có một mục 0.3.2.
+**Ba điều kiện ngay trước lúc đẩy.** Thiếu một thì dừng và báo giám sát:
+
+1. PB43, PB44, DA83 đều ở `main`, và đã có lời ở bước 0c.
+2. Chạy lại phép đếm của PB45 số nhà dính tên đường trên bản chép mới, ra **0**. Ngày 25/12 đếm được 0 trên 222.862 tin API và 0 trên 86.691 tin cổng Invest, nên
+   PB45 đã cất và bản này không chờ PB45. Lệnh đếm: giám sát gửi kèm lúc gọi bước 0b, ghi vào đây.
+3. Đo lại danh sách tệp ở trên (sẽ thêm tệp của PB44), và trang nhật ký chỉ có một mục 0.3.2.
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
 ```
 
-**Số chạy thử.** Lượt thử 24/12 (mã `165362a06`), `chay.sh api` đạt: so từng toà với mã 0.3.1 trên 913 toà, đúng 33 toà đổi `complexName` sang `null` (TMDV 25 · Parking zone 4 · Nhà để xe 2 ·
+**Số chạy thử.** Lượt chấm 25/12, `chay.sh api` đạt 4 + 4 ca: so từng toà với mã 0.3.1 trên 913 toà, đúng 33 toà đổi `complexName` sang `null` (TMDV 25 · Parking zone 4 · Nhà để xe 2 ·
 Technopark 1 · R1 1), mọi trường khác bằng nhau.
 
 **Lệnh kiểm sau.** Phải ra `0.3.2` hai lần; đạt rồi mới sang bước 4:
@@ -98,14 +108,14 @@ node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0
 
 Phải in **5 dòng đổi** (mã 1, 2, 3, 4, 16). Khác 5 thì so với phần danh bạ vừa đổi trong ngày trước khi kết luận; tổng dự án, toà, căn đổi thì dừng và báo.
 
-**Số chạy thử.** Lượt thử 24/12, `chay.sh that` và `chay.sh khong-cham` đạt. Mã 3 từ trống lên 8; bốn mã kia từ 25 · 13 · 11 · 24.
+**Số chạy thử.** Lượt chấm 25/12, `chay.sh that` đạt 1 + 5 ca và `chay.sh khong-cham` đạt 2 ca. Mã 3 từ trống lên 8; bốn mã kia từ 25 · 13 · 11 · 24.
 
 | Dòng | Chạy thử | Áp thật |
 |---|---:|---:|
 | dòng đổi | 5 | |
 | phân khu của dự án mã 1 · 2 · 3 · 4 · 16 | 13 · 12 · 8 · 8 · 11 | |
 | nút danh bạ, băm trước và sau | 887, như nhau | |
-| dự án · toà · căn | | |
+| dự án · toà · căn | 706 · 913 · 310.390, không đổi | |
 
 **Lệnh kiểm sau**, chạy bằng `q` rồi bằng `hoi` sau lượt đồng bộ kế; hai phía phải cùng số:
 
