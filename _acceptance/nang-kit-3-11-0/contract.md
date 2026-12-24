@@ -5,7 +5,7 @@ slug: nang-kit-3-11-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: docs/superpowers/specs/2026-12-22-nang-kit-3-11-0-design.md
@@ -73,5 +73,13 @@ kit, không liệt kê bằng trí nhớ. Công cụ ở AC-6 đã chạy trên 
   - AC-6: mới thử với tám phiên Claude mở cùng lúc; Mac mini có 19.
   - AC-6: từ bản vá, lùi cần tải được thẻ v3.10.0 từ GitHub; mất mạng thì lệnh lùi dừng khi chưa đổi gì.
   - AC-6: chợ kit dùng chung cho mọi kho trên máy, nên lùi thì các kho khác cũng thấy 3.10.0.
-- Known limits — thêm khi Mạnh đồng ý sửa AC-6 và chấm thêm một vòng, 2026-12-23, chờ Mạnh nhận khi ký lại:
+- Known limits — thêm khi Mạnh đồng ý sửa AC-6 và chấm thêm một vòng, 2026-12-23, Mạnh nhận khi ký 2026-12-24:
   - AC-6: lệnh lùi không tự giữ được máy ở 3.10.0 khi còn nơi chưa ghim v3.10.0: các worktree lấy `main` (đang ghim v3.11.0), và trên Mac mini hai kho không ghim bản là `delivery-loop` và `zalo-lookup`. Lùi hẳn cần một PR đổi ghim (Mạnh ký), mọi worktree lấy `main`, và ghim tạm ở kho khác, theo phần B mục lùi của `docs/plan/nang-kit-3-11-0.md`. Trước lúc ấy lệnh kit gọi bằng đường `/3.10.0/` viết đủ, lệnh nào nhận `--ag-root` thì kèm cờ ấy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Ngoài-2: ca «ngắt lúc chép» của E6 tự tạo thư mục chép dở, không lấy từ chỗ công cụ ghi thật; đổi cách chép thì phải đổi cả ca này.
+  - Ngoài-3: ca «cả hai bản cùng hỏng» của E6 so sổ cài và bộ đệm, không so chợ kit dùng chung.
+  - Ngoài-4: hai nơi mở phiên của E6 («worktree ghim v3.11.0» và «kho chưa ghim bản») là cùng một commit của chợ giả, nên kho chưa ghim chưa được thử riêng.
+  - Ngoài-13: ROADMAP còn ghi kho chạy kit 3.10.0 và luật không nâng giữa đợt; cập nhật sau lượt nâng thật.
+  - Ngoài-14: trang lộ trình không cho thấy HT79 phải chờ HT72; HT72 đã vào `main` ngày 22/12.
+  - Ngoài-16: đối chứng «máy chỉ có 3.10.0» của E5 chỉ phân biệt được hai trong ba bộ test; `design-floor-vung` xanh với cả hai bản.
+  - Ngoài-17: một ca thử lùi của E6 không kiểm lượt nâng đứng ngay trước nó.

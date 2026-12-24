@@ -1,19 +1,19 @@
 ---
 schema_version: 2
 feature_slug: nang-kit-3-11-0
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: cfadf678f45edcd6110777ffa04f8f0e3955c135
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: nang-kit-3-11-0
 
-còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+Định đoạt 2026-12-24: Mạnh ký. Mục trong hợp đồng về AC-7 đã sửa trong tài liệu sau vòng 4 (chưa chấm lại); các giới hạn nằm ở Known limits của hợp đồng.
 
 Vòng 4: E1 đến E6 và chín lệnh suite đạt. E7 chờ người quyết; hội đồng đề xuất PASS với hai phiếu đạt và một phiếu không đạt (lăng kính operational-feasibility). Còn một phát hiện mức vừa trong hợp đồng ở AC-7, ghi ở review-findings.md: câu «đạt khi» của bước 4 phần A mục lùi dựa vào một dòng mà lệnh `/dispatch:status` không in ra.
 
@@ -109,7 +109,7 @@ Giờ ở các dòng `verified_at` lấy từ dấu giờ trong `run_id` của l
     - Bản docs/plan/nang-kit-3-11-0.md mà mọi bước ở đường PR 848 có lệnh chép nguyên chạy được: sao lưu (hiện chỉ bảo người đọc tự bỏ đoạn `/.claude/worktrees/db-tu-len-sau-khoi-dong` khỏi đường dẫn) và điều kiện 5 (hiện chỉ có lệnh cd vào worktree của lượt trước) có khối lệnh riêng cho lượt nâng lại, hoặc câu xác nhận rõ lệnh cũ vẫn đúng.
     - Bản tài liệu có dòng «đạt khi» ở bước 4 kiểm đúng PR 848 (ví dụ `gh pr view 848 --json mergeCommit` + merge-base --is-ancestor) thay cho PR 836 trên đường nâng lại.
     - Bản tài liệu có lệnh chép chạy được cho bước 7 (mở lại phiên, thao tác tay) hoặc ghi rõ là thao tác tay được miễn lệnh, và dòng `rut` ở bước 8.1 đặt trong khối lệnh không cần người đọc tự thay `s4`.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-24 — Đạt
 
 ### Lệnh suite (hồi quy)
 
