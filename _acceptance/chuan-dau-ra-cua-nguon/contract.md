@@ -83,5 +83,7 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
   - Hai số trong thẻ Cổng Phạm vi đã sửa ở design §3.1: S03 có 344,9 tin mới mỗi ngày là mọi tin (riêng tin bán 151,4), mức 200 giữ nguyên và đo mọi
     tin; S01 có 1.003 căn đếm từ bảng đã nạp (không phải 1.104 trên đĩa), hơn mức 1.000 đúng ba căn nên ô này có thể lệch trong vài ngày.
   - Lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi) thì ô «đúng khuôn» lệch, dù bản ấy đúng khuôn.
+  - Lượt thu mới nhất hỏng trọn, không ra mục nào, cũng lệch. Bộ thu giữ thư mục tạm cho lượt ấy nên bản đầu của lệnh bỏ qua nó và vẫn báo đạt; bước
+    soát của lượt chấm đầu bắt được. Kho thật ngày 24/12 có 10 thư mục như vậy, không cái nào là lượt mới nhất nên kết luận hôm nay không đổi.
   - S09 so trong tập dự án của lượt mới nhất: dự án vắng hẳn khỏi lượt ấy không vào mẫu số. Lượt bị chặn thì có ghi lỗi nên ô khuôn bắt; lượt thiếu dự án
     mà không ghi lỗi thì lệnh chưa thấy.

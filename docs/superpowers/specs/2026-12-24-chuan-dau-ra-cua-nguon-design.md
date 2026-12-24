@@ -42,7 +42,7 @@ nhật ký bộ canh S03 ──────────────────�
 - **Ô đúng khuôn:** chạy `node collector/contract/kiem.mjs <bản>` như một lệnh riêng, bốn tiến trình song song, cho bản mới nhất của mỗi loại bản thu
   và mọi bản trong 24 giờ. Không nhập mã, vì bảng luật ranh giới không cho `scripts` nhập từ `collector`. Đo 24/12: 1.153 bản
   trong 24 giờ của kho chính mất 21 giây. Lệnh ấy thoát 0 cả khi bỏ qua một bản, nên bên gọi đọc dòng «BỎ QUA» và không tính là đạt. Thư mục chưa có tệp mô tả là lượt đang
-  ghi hay lượt đứt: đếm riêng, không phán. Loại bản thu bảng khuôn đã khai «không thu» thì bỏ qua.
+  ghi: đếm riêng, không phán. Lượt mới nhất của một loại mà tệp mô tả ghi lỗi (đứt giữa chừng, hay hỏng trọn nên thư mục còn tên `.partial`) thì ô lệch. Loại bản thu bảng khuôn đã khai «không thu» thì bỏ qua.
 - **Ô tươi:** gọi `readFreshness`, một thành phố quá hạn là nguồn quá hạn.
 - **Ô nhịp và trần:** đọc tệp mô tả trong bảy ngày lịch giờ VN. Hai bản cách nhau không quá 60 phút tính một lượt. S06 có ba kho riêng: quét
   đủ (`collector/snapshots`), đuôi (`state/thu-duoi-s06`), số người bán (`~/.oneinvest/thu-so-s06`); mỗi kho một dòng trần. Bỏ sót hai kho

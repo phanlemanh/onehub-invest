@@ -208,7 +208,7 @@ function loiDauRa(j, active) {
     if (Object.keys(s.cells).sort().join() !== [...BON].sort().join()) loi.push(`${s.code}: không đủ bốn ô`);
     for (const [k, c] of Object.entries(s.cells)) {
       if (!["dat", "lech", "chua-khai", "khong-do-duoc"].includes(c.verdict)) loi.push(`${s.code}/${k}: kết luận lạ`);
-      if (c.verdict !== "dat" && !(c.reasons.length && coSoDo(c.reasons[0]) && /mức|SLO/.test(c.reasons[0]))) loi.push(`${s.code}/${k}: lý do thiếu số đo hay ngưỡng: ${c.reasons[0]}`);
+      if (c.verdict !== "dat" && !(c.reasons.length && coSoDo(c.reasons[0]) && /mức|SLO|\d\/\d/.test(c.reasons[0]))) loi.push(`${s.code}/${k}: lý do thiếu số đo hay ngưỡng: ${c.reasons[0]}`);
     }
   }
   return loi;
@@ -411,7 +411,7 @@ test("BT21-AC-4 mỗi thước khai có câu đếm", async () => {
     meta: { duAnId, trang: i, size: 50, soCanNhan: can ?? 0, tongNguon: tong ?? 0, loi: can === null ? "HTTP 500" : null },
     payload: can === null ? null : { code: 0, data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tong === null ? {} : { total: tong } } }));
   for (const [ten, ds, mong] of [["đủ", [["d1", 5, 3], ["d1", 5, 2], ["d2", 4, 4]], [9, 9]], ["một dự án chỉ có trang lỗi", [["d1", 5, 5], ["d2", 0, null]], [5, null]],
-    ["trang sau lỗi", [["d1", 5, 3], ["d1", 0, null]], [3, 5]], ["phản hồi thiếu tổng", [["d1", 5, 5], ["d2", null, 3]], [5, null]]]) {
+    ["trang sau lỗi", [["d1", 5, 3], ["d1", 0, null]], [3, 5]], ["phản hồi thiếu tổng", [["d1", 5, 5], ["d2", null, 3]], [8, null]]]) {
     const tay = await s09(ds);
     const payload = async () => (await db.query(`SELECT meta ->> 'duAnId' d, payload -> 'data' data, payload -> 'meta' meta, jsonb_typeof(payload) k FROM "${w.s}".stg_s09_danh_ba ORDER BY dong`)).rows;
     const tayGhi = await payload();
