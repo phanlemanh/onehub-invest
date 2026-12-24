@@ -7,6 +7,10 @@
 <li><b>Hai trong 19 lượt được khai là «mã cũ cũng không lọt được»</b>, nên ở đó số 0 của mã mới không chứng gì thêm. Mức cho phép là tối đa 3.
 <ul><li>Trang Dòng chảy dữ liệu: trang không đọc bảng tên nguồn, chỉ đọc mã và vai trò.</li>
 <li>Bấm «Căn cùng tiêu chí» ở Căn giá tốt: Next chạy xong lệnh rồi mới giao kết quả cho React, nên React không thấy các câu đọc bên trong. Điều này đọc từ mã của Next 16.4.6; mã cũ đo được cũng không lọt sau cú bấm.</li></ul></li></ul>
+<h2>Một chỗ xin anh cho vá trước khi gộp</h2>
+<p>Bài kiểm «thêm trang mới thì báo đỏ» (AC-3) chép cả thư mục mã của app, kể cả tệp ẩn mà bài kiểm khác đang tạo rồi xoá. Trúng lúc ấy thì nó đỏ oan, và mọi việc khác chạy bộ kiểm của app đều có thể gánh. Vá một dòng: bỏ qua tệp ẩn khi chép. Đây là phép đo đã chấm nên cần lời anh.</p>
+<ul><li><b>Đồng ý (máy khuyên):</b> vá lúc nhánh lấy bản chính mới, là lúc đằng nào cũng phải kiểm lại. Vá xong chạy lại 40 lượt dưới tải, phải 0 lượt đỏ, và chứng bài kiểm vẫn đỏ khi có trang chưa khai.</li>
+<li><b>Không đồng ý:</b> đổi phần ấy thành <code>vá: không</code>. Việc này gộp như cũ, chỗ ấy vá ở một việc riêng.</li></ul>
 <h2>Đã chứng</h2>
 <table><tr><th>Điều hứa</th><th>Kết quả</th></tr>
 <tr><td>Bản phát triển không lọt tên</td><td>0/19 lượt; mã cũ 17/19</td></tr>
@@ -21,7 +25,7 @@
 <h2>25 mục phụ, gộp lại còn 12 chuyện</h2>
 <p>Không mục nào là lỗi người dùng gặp. Máy đề xuất ghi 24 mục thành giới hạn đã biết, một mục không sửa.</p>
 <table><tr><th>Mục</th><th>Chuyện gì</th></tr>
-<tr><td><b>1</b></td><td><b>Đáng sửa sớm nhất.</b> Bài kiểm mới có thể thỉnh thoảng đỏ oan khi chạy song song với bài khác, làm người gộp phải chạy lại. Sửa một dòng, nhưng sửa trước khi ký thì phải chấm lại. Máy khuyên ký, rồi sửa trong một việc nhỏ riêng.</td></tr>
+<tr><td><b>1</b></td><td>Bài kiểm có thể đỏ oan, nêu ở mục xin vá phía trên. Anh đồng ý vá thì mục này hết khi vá xong.</td></tr>
 <tr><td>3, 20, 23 · 6</td><td>Phép đo không báo trượt khi không đọc được lời đáp, hoặc khi một nơi nhận không thu được gì. Lần này không lời đáp nào bị hụt.</td></tr>
 <tr><td>4, 8, 21, 22</td><td>So lỗi trên trang bằng số đếm, nên lỗi mới thế chỗ lỗi cũ thì không thấy. Lần này không trang nào có lỗi.</td></tr>
 <tr><td>5, 7, 13</td><td>Lượt bấm ở Căn giá tốt chứng máy chủ đã trả lời, chưa chứng bảng kết quả hiện trên màn.</td></tr>
@@ -30,6 +34,6 @@
 <tr><td>11, 14, 16, 17 · 15 · 18</td><td>Bộ tự kiểm của phép đo còn thưa; một đoạn mô tả đã cũ; một phép đo khai thiếu tệp liên quan.</td></tr>
 <tr><td>12, 25</td><td>Phần số điện thoại ở trang một người chỉ thử bằng dữ liệu dựng tay.</td></tr></table>
 <h2>Dòng ký</h2>
-<p>Thay <code>___</code> bằng <code>ký</code>, hoặc <code>trả lại: lý do</code>. Ký xong giám sát gộp khi CI xanh. Không có bước áp nào; máy nào đang chạy bản phát triển thì khởi động lại một lần.</p>
-<pre>/acceptance-gate:signoff giau-ten-tho-khi-chay-dev Ngoài-1: ghi Known limits; Ngoài-2: ghi Known limits; Ngoài-3: ghi Known limits; Ngoài-4: ghi Known limits; Ngoài-5: ghi Known limits; Ngoài-6: ghi Known limits; Ngoài-7: ghi Known limits; Ngoài-8: ghi Known limits; Ngoài-9: ghi Known limits; Ngoài-10: ghi Known limits; Ngoài-11: ghi Known limits; Ngoài-12: ghi Known limits; Ngoài-13: ghi Known limits; Ngoài-14: ghi Known limits; Ngoài-15: ghi Known limits; Ngoài-16: ghi Known limits; Ngoài-17: ghi Known limits; Ngoài-18: ghi Known limits; Ngoài-19: chấp nhận, không sửa; Ngoài-20: ghi Known limits; Ngoài-21: ghi Known limits; Ngoài-22: ghi Known limits; Ngoài-23: ghi Known limits; Ngoài-24: ghi Known limits; Ngoài-25: ghi Known limits; cắt/hoãn: đồng ý cắt; Treo: phê hết; gộp: khi CI xanh; ký hay trả: ___</pre>
-<p class="mo">Chi tiết từng phép đo: evidence-page.html, thẻ đầy đủ: card.html, cùng thư mục hồ sơ.</p></html>
+<p>Thay <code>___</code> bằng <code>ký</code>, hoặc <code>trả lại: lý do</code>. Ký xong, nhánh lấy bản chính mới khi tới lượt, vá, kiểm lại, rồi giám sát gộp khi CI xanh. Trước HT94 còn bốn việc: HT89, BT21, HT87, DA81. Không có bước áp nào; máy nào đang chạy bản phát triển thì khởi động lại một lần.</p>
+<pre>/acceptance-gate:signoff giau-ten-tho-khi-chay-dev Ngoài-1: ghi Known limits; Ngoài-2: ghi Known limits; Ngoài-3: ghi Known limits; Ngoài-4: ghi Known limits; Ngoài-5: ghi Known limits; Ngoài-6: ghi Known limits; Ngoài-7: ghi Known limits; Ngoài-8: ghi Known limits; Ngoài-9: ghi Known limits; Ngoài-10: ghi Known limits; Ngoài-11: ghi Known limits; Ngoài-12: ghi Known limits; Ngoài-13: ghi Known limits; Ngoài-14: ghi Known limits; Ngoài-15: ghi Known limits; Ngoài-16: ghi Known limits; Ngoài-17: ghi Known limits; Ngoài-18: ghi Known limits; Ngoài-19: chấp nhận, không sửa; Ngoài-20: ghi Known limits; Ngoài-21: ghi Known limits; Ngoài-22: ghi Known limits; Ngoài-23: ghi Known limits; Ngoài-24: ghi Known limits; Ngoài-25: ghi Known limits; cắt/hoãn: đồng ý cắt; Treo: phê hết; vá: đồng ý cho ca AC-3 bỏ qua tệp ẩn khi chép app/src, trước khi gộp; gộp: khi CI xanh; ký hay trả: ___</pre>
+<p class="mo">Chi tiết từng phép đo: evidence-page.html, thẻ đầy đủ: card.html, cùng thư mục hồ sơ. Dòng ký ở hai trang ấy do máy sinh nên không có phần vá; dùng dòng ở thẻ này.</p></html>
