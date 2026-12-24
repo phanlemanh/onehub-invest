@@ -5,10 +5,10 @@ slug: luot-chay-tren-ops
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-24-luot-chay-tren-ops-design.md
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-24
 ---
 
 # Acceptance Contract: luot-chay-tren-ops
