@@ -83,3 +83,5 @@ Thước CE: mỗi giá trị của trục có ít nhất một ca mang tên `LC
 
 - S05 mang nhãn «Tạm dừng» nhưng lịch vẫn chạy bốn lần mỗi ngày. 6 trên 8 lượt dừng sau bước thu vì chờ khoá nạp quá 5 phút (hàng ZC33). Màn nói đúng sự thật ấy; không phải lỗi của vòng này.
 - Không ghi DB, không migration, không lịch mới. App Ops trên máy thu mở từ checkout chính khi cần xem, nên gộp và kéo `main` là đủ; lùi bằng hoàn lại PR.
+- Đường nền của vòng ghi bộ test app là đỏ (`duong-nen.md`), do một từ chính vòng thêm vào CONTEXT.md, đã sửa. Vì vậy không dùng nền ấy để coi ca đỏ nào là «có từ trước»:
+  mọi ca đỏ của bộ test app ở lượt chấm đều tính là của vòng này, tới khi có số nền xanh trên 93fd5193b.
