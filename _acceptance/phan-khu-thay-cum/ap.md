@@ -1,6 +1,7 @@
 # DA83 trả ra phân khu thay cụm — tờ áp bản 0.3.2
 
-**Bản soạn trưa 24/12, trước khi chấm.** Ô «Số chạy thử» điền từ lượt chấm trên M5; ô còn trống thì chữ ký chưa phủ việc áp.
+**Bản soạn 24/12, trước khi chấm.** Số chạy thử của sổ lấy từ lượt thử chiều 24/12 trên bản chép DB máy thu (mã `2f80e86dc`); lượt chấm chính thức xác nhận lại. Ô
+còn trống thì chữ ký chưa phủ việc áp.
 
 Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án ở máy thu và cloud bằng nhau, 706 dự án, 913 toà, 310.390 căn.
 
@@ -53,17 +54,17 @@ git fetch -q origin main && MAIN=$(git rev-parse 'FETCH_HEAD^{commit}') && CAY=$
   && echo "main $MAIN · cây data-api $CAY · cha $CHA · ảnh chụp $ANH" && git diff --stat "$CHA" "$ANH"
 ```
 
-Danh sách phải đúng 14 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
+Danh sách phải đúng 15 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
 
 - `README.md`, `src/contract/openapi.ts`, `src/contract/project.ts`, `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `src/lib/du-an-gan-nhat.ts`,
   `src/lib/phan-khu-tra-ra.ts`, `src/routes/properties.ts`
-- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `toa-treo-sau`, `toa-treo-sau-that`
+- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `projects`, `toa-treo-sau`, `toa-treo-sau-that`
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
 ```
 
-**Số chạy thử.** _Chưa có — điền từ lượt chấm (`chay.sh api`)._
+**Số chạy thử.** _Chưa có._ Lượt thử 24/12 đếm 40 toà đổi thay vì 33, vì bảy toà cấy của bộ test chạy trước nằm chung DB; đã tách DB, chờ đo lại bằng `chay.sh api`.
 
 **Lệnh kiểm sau.** Phải ra `0.3.2` hai lần; đạt rồi mới sang bước 4:
 
@@ -91,12 +92,13 @@ node pipeline/lam-tuoi-so-du-an.mjs --neu-cu 0
 
 Phải in **5 dòng đổi** (mã 1, 2, 3, 4, 16). Khác 5 thì so với phần danh bạ vừa đổi trong ngày trước khi kết luận; tổng dự án, toà, căn đổi thì dừng và báo.
 
-**Số chạy thử.** _Chưa có — điền từ lượt chấm (`chay.sh that`, `chay.sh khong-cham`)._
+**Số chạy thử.** Lượt thử 24/12, `chay.sh that` và `chay.sh khong-cham` đạt. Mã 3 từ trống lên 8; bốn mã kia từ 25 · 13 · 11 · 24.
 
 | Dòng | Chạy thử | Áp thật |
 |---|---:|---:|
-| dòng đổi | | |
-| phân khu của dự án mã 1 · 2 · 3 · 4 · 16 | | |
+| dòng đổi | 5 | |
+| phân khu của dự án mã 1 · 2 · 3 · 4 · 16 | 13 · 12 · 8 · 8 · 11 | |
+| nút danh bạ, băm trước và sau | 887, như nhau | |
 | dự án · toà · căn | | |
 
 **Lệnh kiểm sau**, chạy bằng `q` rồi bằng `hoi` sau lượt đồng bộ kế; hai phía phải cùng số:
@@ -120,7 +122,8 @@ trước DA83 là trống. Muốn trả cả dòng ấy, dưới cùng khoá `s4
 docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -c "UPDATE danh_ba_so_du_an SET subzone_count = NULL, modified_at = now() WHERE project_node_id = 3"
 ```
 
-Không trả sổ từ bản sao lưu trừ khi sổ hỏng (lý do ở tờ áp PB42). Đường lùi này đọc từ mã, chưa chạy thử; lượt chấm trên M5 sẽ thử nó.
+Không trả sổ từ bản sao lưu trừ khi sổ hỏng (lý do ở tờ áp PB42). Lượt thử 24/12 đã đo phép tính của đường lùi trên bản chép:
+bốn mã 1, 2, 4, 16 về 25 · 13 · 11 · 24, mã 3 giữ 8. Hai khối lệnh ở trên thì chưa chạy.
 
 ## Đã làm
 
