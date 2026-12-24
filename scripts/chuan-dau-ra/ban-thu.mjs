@@ -38,14 +38,21 @@ export function lietKe(goc, { now }) {
 }
 const coMoTa = (b) => !b.dangGhi && existsSync(path.join(b.dir, "manifest.json"));
 
-/** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, cộng mọi bản trong 24 giờ. `pending`: bản trong 24 giờ chưa có tệp mô tả. */
+/** Tệp mô tả ghi lỗi: bộ thu bị chặn hay đứt giữa chừng rồi vẫn đóng gói phần đã có. Bảng khuôn cho phép trường này nên bản ấy vẫn «đạt khuôn». */
+function luotDut(b) {
+  try { return Boolean(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))?.error); } catch { return false; } // vỡ JSON: bộ kiểm khuôn báo
+}
+
+/** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, cộng mọi bản trong 24 giờ. `pending`: bản trong 24 giờ chưa có tệp mô tả.
+ *  `dut`: bản mới nhất của một loại mà lượt thu bị đứt; lượt đứt đã có lượt sau tốt thì không tính. */
 export function chonBanKiem(ds, { now }) {
   const chon = new Set();
+  const dut = new Set();
   let pending = 0;
   const loai = new Set(ds.map((b) => b.source));
-  for (const l of loai) { const m = ds.findLast((b) => b.source === l && coMoTa(b)); if (m) chon.add(m.dir); }
+  for (const l of loai) { const m = ds.findLast((b) => b.source === l && coMoTa(b)); if (m) { chon.add(m.dir); if (luotDut(m)) dut.add(m.dir); } }
   for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else pending++; }
-  return { dirs: [...chon], pending };
+  return { dirs: [...chon], pending, dut };
 }
 
 /** Lý do bỏ qua mà bảng khuôn ĐÃ KHAI cho loại hay khoảng ngày ấy — không phải bản phải kiểm. Mọi lý do khác là chưa kiểm được. */
@@ -64,6 +71,9 @@ export function docKetQua(code, stdout) {
     return { verdict: "hong", reasons: [...new Set(dong.filter((d) => d.startsWith("LỆCH ")).map((d) => d.slice(5).replace(/^item #\d+: /, "")))] };
   return { verdict: "khong-ro", reasons: ["bộ kiểm khuôn không chạy trọn"] };
 }
+
+/** Bản đạt khuôn mà lượt thu bị đứt thì không đạt: dữ liệu của lượt mới nhất là phần dở. */
+export const xetLuotDut = (kq, dut) => (dut && kq.verdict === "dat" ? { verdict: "hong", reasons: ["lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)"] } : kq);
 
 /** Chạy bộ kiểm khuôn cho từng bản, `song` tiến trình cùng lúc. */
 export async function kiemKhuon(dirs, { env, song = 4, hanMs = 60e3 }) {
@@ -127,7 +137,7 @@ export function docBoCanh({ log, alerts }, { now }) {
   return {
     stops: dung.length,
     lastStop: dung.length ? ngayVn(dung.at(-1).at ?? now) : null,
-    lastOkMin: cuoiOk ? Math.floor((now - cuoi.at) / 60e3) : null,
+    lastOkMin: cuoiOk ? (now - cuoi.at) / 60e3 : null,
     unknown: gan.length - dung.length - gan.filter((d) => /^WARN(:| )/.test(d.chu)).length + (cuoi && !cuoiOk ? 1 : 0),
     missing: false,
   };

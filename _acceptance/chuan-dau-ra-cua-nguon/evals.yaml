@@ -63,7 +63,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-cua-nguon/rang/chay.sh E8
-    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/kiem.mjs, pipeline/lib/do-hang-ngay.mjs, pipeline/lib/source-name-entries.mjs]
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, collector/contract/kiem.mjs, pipeline/lib/mask-source-names.mjs, pipeline/lib/source-name-entries.mjs]
     expected: "exit 0; 'BT21-AC-8 không lộ tên nguồn' ok: tên canh đặt ở năm chỗ (tên thư mục, manifest.source, tên tệp trong manifest, reason và note của sổ, lỗi đọc tệp) × hai dạng chữ và JSON × stdout và stderr = 20 ô, 0 lần xuất hiện; đối chứng dương: tên canh có thật trong dữ liệu vào ở đủ năm chỗ; chiều đỏ: bản sao bỏ bước che thì đỏ nêu chỗ lộ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 

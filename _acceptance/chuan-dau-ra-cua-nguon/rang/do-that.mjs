@@ -87,7 +87,8 @@ try {
   const phut = Math.floor((now - Date.parse(cuoi)) / 60e3);
   const s03 = j.sources.find((s) => s.code === "S03").cells.pacing;
   const chu03 = s03.note || s03.reasons.join("; ");
-  xet("bộ canh S03 bằng số đọc bằng awk", chu03.includes(`${dung}/0 lần dừng khẩn`) && chu03.includes(`còn chạy ${phut} phút trước`), `${dung} lần, ${phut} phút; lệnh in «${chu03}»`);
+  // có dừng khẩn thì lệnh báo lệch và chỉ in số lần
+  xet("bộ canh S03 bằng số đọc bằng awk", chu03.includes(`${dung}/0 lần dừng khẩn`) && (dung ? s03.verdict === "lech" : chu03.includes(`còn chạy ${phut} phút trước`)), `${dung} lần, ${phut} phút; lệnh in «${chu03}»`);
 
   // Giao dịch của lệnh chỉ đọc: thay câu 470 bằng một câu ghi rỗng (WHERE false) thì chính Postgres phải từ chối (25006)
   const ban = path.join(tam, "ban");

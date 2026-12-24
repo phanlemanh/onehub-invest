@@ -2,7 +2,7 @@
 -- $1 = giờ mốc. Trả (code, measure, run_at, value, total):
 --   run_at NULL   thước đo theo cửa sổ thời gian, một dòng;
 --   run_at có giá trị   thước đo theo lượt thu, mỗi ngày thu (giờ VN) một dòng;
---   total         tổng nguồn công bố (chỉ thước units_vs_published); không đọc trọn được thì NULL, không đoán.
+--   total         tổng nguồn công bố (chỉ thước units_vs_published); một dự án không đọc được tổng thì NULL, không đoán.
 -- Mức nằm ở scripts/chuan-dau-ra/muc-chuan.json; tên thước ở đó phải là một tên ở đây. Bên đọc duy nhất: scripts/chuan-dau-ra/.
 -- Tuổi tính theo GIỜ THU (airbnb_snapshots.collected_at), không theo giờ nạp, cùng luật với scripts/lib/freshness.mjs.
 WITH ban AS (
@@ -15,14 +15,19 @@ luot_kho AS (
    WHERE r.code IN ('S08', 'S10')
 ),
 s09_ban AS (
-  SELECT d.snapshot_id FROM stg_s09_danh_ba d JOIN ban b USING (snapshot_id)
+  SELECT d.snapshot_id, b.collected_at FROM stg_s09_danh_ba d JOIN ban b USING (snapshot_id)
    WHERE d.kind = 'quy-can' ORDER BY b.collected_at DESC, d.snapshot_id DESC LIMIT 1
 ),
+-- Tổng đọc từ phản hồi của nguồn (payload.meta.total), không từ meta.tongNguon: bộ thu ghi 0 vào đó khi trang lỗi hay phản hồi thiếu tổng.
+-- Căn đếm theo id riêng biệt, như v_s09_db_quy_can_doi_soat (130).
 s09_du_an AS (
-  SELECT d.meta ->> 'duAnId' AS du_an, max((d.meta ->> 'tongNguon')::numeric) AS tong,
-         sum(CASE WHEN jsonb_typeof(d.payload -> 'data') = 'array' THEN jsonb_array_length(d.payload -> 'data') ELSE 0 END) AS can
+  SELECT d.meta ->> 'duAnId' AS du_an,
+         max((d.payload -> 'meta' ->> 'total')::numeric) FILTER (WHERE jsonb_typeof(d.payload -> 'data') = 'array') AS tong,
+         (SELECT count(DISTINCT c ->> 'id') FROM stg_s09_danh_ba t
+           CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(t.payload -> 'data') = 'array' THEN t.payload -> 'data' ELSE '[]'::jsonb END) c
+           WHERE t.snapshot_id = d.snapshot_id AND t.kind = 'quy-can' AND t.meta ->> 'duAnId' = d.meta ->> 'duAnId') AS can
     FROM stg_s09_danh_ba d JOIN s09_ban USING (snapshot_id)
-   WHERE d.kind = 'quy-can' GROUP BY 1
+   WHERE d.kind = 'quy-can' GROUP BY d.snapshot_id, d.meta ->> 'duAnId'
 )
 SELECT 'S01' AS code, 'listings_seen_35d' AS measure, NULL::timestamptz AS run_at, count(DISTINCT x.listing_id)::float8 AS value, NULL::float8 AS total
   FROM (SELECT listing_id, snapshot_id FROM stg_abnb_listings UNION ALL SELECT listing_id, snapshot_id FROM stg_abnb_discovery) x
@@ -44,7 +49,9 @@ UNION ALL
 SELECT 'S08', 'units_per_run', max(l.collected_at), count(DISTINCT i.source_id)::float8, NULL
   FROM luot_kho l LEFT JOIN stg_s08_inventory i USING (snapshot_id) WHERE l.code = 'S08' GROUP BY l.ngay
 UNION ALL
-SELECT 'S09', 'units_vs_published', NULL, sum(can)::float8, CASE WHEN bool_or(tong IS NULL) THEN NULL ELSE sum(tong)::float8 END
+-- least(): dự án thừa căn không bù được cho dự án thiếu
+SELECT 'S09', 'units_vs_published', (SELECT collected_at FROM s09_ban), sum(least(can, tong))::float8,
+       CASE WHEN bool_or(tong IS NULL) THEN NULL ELSE sum(tong)::float8 END
   FROM s09_du_an
 UNION ALL
 SELECT 'S10', 'projects_per_run', max(l.collected_at), count(DISTINCT t.project_id)::float8, NULL

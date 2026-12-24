@@ -22,7 +22,7 @@ import { parseArgs } from "node:util";
 import { maskSourceNames } from "../../pipeline/lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs";
 import { readFreshness } from "../lib/freshness.mjs";
-import { NGAY_MS, chonBanKiem, docBoCanh, docNhip, kiemKhuon, lietKe, ngayVn } from "./ban-thu.mjs";
+import { NGAY_MS, chonBanKiem, docBoCanh, docNhip, kiemKhuon, lietKe, ngayVn, xetLuotDut } from "./ban-thu.mjs";
 import { KET_LUAN, NHAN, NHAN_TRANG_THAI, O, kiemMucChuan, xetDu, xetKhuon, xetNhip, xetTuoi } from "./xet.mjs";
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
@@ -113,9 +113,11 @@ async function chay(ts) {
     PGOPTIONS: `${process.env.PGOPTIONS ?? ""} -c default_transaction_read_only=on`.trim() };
   const viec = dangThu.map((n) => {
     const chon = kho.map((k) => chonBanKiem(k.ban.filter((b) => b.code === n.code), ts));
-    return { code: n.code, dirs: chon.flatMap((c) => c.dirs), pending: chon.reduce((a, c) => a + c.pending, 0) };
+    return { code: n.code, dirs: chon.flatMap((c) => c.dirs), dut: chon.flatMap((c) => [...c.dut]), pending: chon.reduce((a, c) => a + c.pending, 0) };
   });
-  const kq = await kiemKhuon(viec.flatMap((v) => v.dirs), { env });
+  const dirs = viec.flatMap((v) => v.dirs);
+  const dut = new Set(viec.flatMap((v) => v.dut));
+  const kq = (await kiemKhuon(dirs, { env })).map((r, i) => xetLuotDut(r, dut.has(dirs[i])));
   let tai = 0;
   const khuon = new Map(viec.map((v) => [v.code, { results: kq.slice(tai, (tai += v.dirs.length)), pending: v.pending }]));
 
@@ -131,7 +133,7 @@ async function chay(ts) {
     return { code: n.code, status: n.status, statusLabel: "đang thu", cells: {
       shape: xetKhuon(khuon.get(n.code)),
       freshness: xetTuoi(db.tuoi.filter((r) => r.code === n.code)),
-      completeness: xetDu(muc[n.code], db.soDo.filter((r) => r.code === n.code)),
+      completeness: xetDu(muc[n.code], db.soDo.filter((r) => r.code === n.code), { now: ts.now, hanGio: db.tuoi.find((r) => r.code === n.code)?.sloHours }),
       pacing: xetNhip(n.code, muc[n.code], kenh),
     } };
   });

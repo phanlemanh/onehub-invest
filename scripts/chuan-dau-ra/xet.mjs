@@ -80,6 +80,7 @@ function soatDu(code, e, tai, bao) {
   for (const k of Object.keys(e)) if (!["measure", "kind", "min", "approved"].includes(k)) bao(code, `${tai}.${k}`, "khoá lạ");
   if (typeof e.measure !== "string" || e.measure === "") bao(code, `${tai}.measure`, "thiếu tên thước");
   if (!LOAI_THUOC.includes(e.kind)) bao(code, `${tai}.kind`, `phải là một trong ${LOAI_THUOC.join(", ")}`);
+  else if (THUOC[e.measure] && THUOC[e.measure][1] !== e.kind) bao(code, `${tai}.kind`, `thước ${e.measure} chỉ nhận ${THUOC[e.measure][1]}`);
   if (e.min === undefined) bao(code, `${tai}.min`, "thiếu mức");
   else if (!laSo(e.min) || e.min <= 0) bao(code, `${tai}.min`, "phải là số lớn hơn 0");
   else if (e.kind !== "floor" && e.min > 100) bao(code, `${tai}.min`, "là phần trăm, không quá 100");
@@ -96,24 +97,29 @@ function soatNhip(code, e, tai, bao) {
 
 // ---------- ô đủ ----------
 
-const TEN_THUOC = {
-  listings_seen_35d: "căn thấy trong 35 ngày",
-  markets_updated_8d: "thị trường cập nhật trong 8 ngày",
-  new_offers_per_day_7d: "tin mới một ngày, trung bình bảy ngày",
-  regions_36h: "vùng có tin trong 36 giờ",
-  sale_ads_36h: "tin bán trong 36 giờ",
-  units_per_run: "căn ở lượt mới nhất",
-  units_vs_published: "căn so với số nguồn công bố",
-  projects_per_run: "dự án có hàng ở lượt mới nhất",
+/** Mỗi thước của câu 470: tên in ra và loại mức nó nhận. Sai cặp (95 «phần trăm» thành 95 căn) là lỗi của tệp mức chuẩn. */
+const THUOC = {
+  listings_seen_35d: ["căn thấy trong 35 ngày", "floor"],
+  markets_updated_8d: ["thị trường cập nhật trong 8 ngày", "floor"],
+  new_offers_per_day_7d: ["tin mới một ngày, trung bình bảy ngày", "floor"],
+  regions_36h: ["vùng có tin trong 36 giờ", "floor"],
+  sale_ads_36h: ["tin bán trong 36 giờ", "floor"],
+  units_per_run: ["căn ở lượt mới nhất", "recent_best"],
+  units_vs_published: ["căn so với số nguồn công bố", "published_total"],
+  projects_per_run: ["dự án có hàng ở lượt mới nhất", "recent_best"],
 };
+const tenThuoc = (m) => THUOC[m]?.[0] ?? "thước không có câu đếm";
 
 /** Một mức «đủ» với các dòng số đo của đúng thước ấy (mới nhất trước). */
-function xetMotThuoc(e, dong) {
-  const ten = `${TEN_THUOC[e.measure] ?? "thước không có câu đếm"} (${e.measure})`;
+function xetMotThuoc(e, dong, { now, hanGio }) {
+  const ten = `${tenThuoc(e.measure)} (${e.measure})`;
   const ra = (verdict, text) => ({ verdict, text });
   const d = dong[0];
   if (!daDuyet(e)) return ra(KET_LUAN.CHUA_KHAI, `${laSo(d?.value) ? so(d.value) : "không có số đo"} ${ten}; mức ${so(e.min)} chưa ghi ai duyệt`);
   if (!d || !laSo(d.value)) return ra(KET_LUAN.KHONG_DO, `${ten}: không có số đo, mức từ ${so(e.min)}`);
+  // Ô tươi đo mọi loại bản thu của nguồn; loại mang số này có thể đã đứng từ lâu.
+  const tuoi = d.run_at && now !== undefined ? Math.floor((now - new Date(d.run_at)) / 3600e3) : null;
+  if (tuoi !== null && laSo(hanGio) && tuoi > hanGio) return ra(KET_LUAN.KHONG_DO, `${so(d.value)} ${ten}: số đo đã ${so(tuoi)} giờ, mức tươi ${so(hanGio)} giờ`);
   if (e.kind === "floor")
     return ra(d.value < e.min ? KET_LUAN.LECH : KET_LUAN.DAT, `${so(d.value)} ${ten}, mức từ ${so(e.min)}`);
   let goc = d.total, chuGoc = "nguồn công bố";
@@ -128,15 +134,16 @@ function xetMotThuoc(e, dong) {
     `${so(d.value)} trên ${so(goc)} (${chuGoc}) = ${so(Math.floor((d.value * 1000) / goc) / 10)}% ${ten}, mức từ ${so(e.min)}%`);
 }
 
-/** Ô «đủ». `soDo`: mọi dòng của câu 470 thuộc mã này. */
-export function xetDu(khoi, soDo) {
+/** Ô «đủ». `soDo`: mọi dòng của câu 470 thuộc mã này; `hanGio`: hạn tươi của mã trong sổ. Thước có câu đếm mà không có mức là chưa khai. */
+export function xetDu(khoi, soDo, { now, hanGio } = {}) {
   const ds = khoi?.completeness ?? [];
-  if (!ds.length) {
-    const co = [...new Set(soDo.map((d) => d.measure))].map((m) => `${laSo(soDo.find((d) => d.measure === m).value) ? so(soDo.find((d) => d.measure === m).value) : "không có"} ${TEN_THUOC[m] ?? m}`);
-    return { verdict: KET_LUAN.CHUA_KHAI, reasons: [`số đo: ${co.join(", ") || "không có"}; mức: chưa duyệt`], note: "" };
-  }
-  return gop(ds.map((e) => xetMotThuoc(e, soDo.filter((d) => d.measure === e.measure)
-    .sort((a, b) => new Date(b.run_at ?? 0) - new Date(a.run_at ?? 0)))));
+  const dong = (m) => soDo.filter((d) => d.measure === m).sort((a, b) => new Date(b.run_at ?? 0) - new Date(a.run_at ?? 0));
+  const thieu = [...new Set(soDo.map((d) => d.measure))].filter((m) => !ds.some((e) => e.measure === m)).map((m) => {
+    const v = dong(m)[0].value;
+    return { verdict: KET_LUAN.CHUA_KHAI, text: `số đo: ${laSo(v) ? so(v) : "không có"} ${tenThuoc(m)} (${m}); mức: chưa duyệt` };
+  });
+  if (!ds.length && !thieu.length) thieu.push({ verdict: KET_LUAN.CHUA_KHAI, text: "số đo: không có; mức: chưa duyệt" });
+  return gop([...thieu, ...ds.map((e) => xetMotThuoc(e, dong(e.measure), { now, hanGio }))]);
 }
 
 // ---------- ô nhịp và trần ----------
@@ -160,11 +167,14 @@ export function xetNhip(code, khoi, kenh) {
       return { verdict: KET_LUAN.CHUA_KHAI, text: `${nhan}: số đo ${chuNhip(kenh[ch])}; mức: ${e && tran.length ? "chưa ghi ai duyệt" : "chưa duyệt"}` };
     if (ch === "watchdog") return xetBoCanh(e, kenh[ch], nhan);
     const days = kenh[ch]?.days;
-    if (!days) return { verdict: KET_LUAN.KHONG_DO, text: `${nhan}: không đọc được bản thu, mức ${tran.map((k) => `${so(e[k])} ${TRAN[k]}`).join(", ")}` };
+    // Nguồn nhiều kho mà một kho không có bản nào: kho đứng hay đã dời chỗ, «0 trên mức» không nói gì về nhịp thật.
+    const trong7 = days && kenhCua(code).length > 1 && days.every((d) => d.snapshots === 0);
+    if (!days || trong7) return { verdict: KET_LUAN.KHONG_DO, text: `${nhan}: không có bản thu nào trong bảy ngày, mức ${tran.map((k) => `${so(e[k])} ${TRAN[k]}`).join(", ")}` };
     const qua = [], trong = [];
     const xet = (gt, k, khi) => (gt > e[k] ? qua : trong).push(`${so(gt)}/${so(e[k])} ${TRAN[k]}${khi}`);
     for (const k of tran) {
       if (k === "max_days_per_week") {
+        // Đếm ngày CÓ BẢN, không đếm ngày bắt đầu lượt: thu rả rích cả tuần là một lượt dài, đếm lượt thì ra một ngày.
         const co = days.filter((d) => d.snapshots > 0);
         xet(co.length, k, co.length ? ` (${co.map((d) => ngayNgan(d.day)).join(", ")})` : "");
         continue;
@@ -184,8 +194,8 @@ function xetBoCanh(e, c, nhan) {
   if (!c || c.missing) return ra(KET_LUAN.KHONG_DO, `thiếu nhật ký, mức ${so(muc)} ${TRAN.max_emergency_stops_7d}`);
   if (c.unknown > 0) return ra(KET_LUAN.KHONG_DO, `${so(c.unknown)} dòng nhật ký không nhận dạng được, mức 0`);
   if (c.lastOkMin === null || c.lastOkMin > CANH_IM_PHUT)
-    return ra(KET_LUAN.KHONG_DO, `bộ canh im ${c.lastOkMin === null ? "không rõ bao lâu" : `${so(c.lastOkMin)} phút`}, mức ${CANH_IM_PHUT} phút`);
-  return ra(KET_LUAN.DAT, `${so(c.stops)}/${so(muc)} ${TRAN.max_emergency_stops_7d}, còn chạy ${so(c.lastOkMin)} phút trước`);
+    return ra(KET_LUAN.KHONG_DO, `bộ canh im ${c.lastOkMin === null ? "không rõ bao lâu" : `${so(Math.ceil(c.lastOkMin))} phút`}, mức ${CANH_IM_PHUT} phút`);
+  return ra(KET_LUAN.DAT, `${so(c.stops)}/${so(muc)} ${TRAN.max_emergency_stops_7d}, còn chạy ${so(Math.floor(c.lastOkMin))} phút trước`);
 }
 
 // ---------- ô tươi ----------

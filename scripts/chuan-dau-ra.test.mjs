@@ -104,7 +104,8 @@ const nap = {
   s06: (s, id, n, { type = "s", tu = 0 } = {}) => db.query(`INSERT INTO "${s}".stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, payload, snapshot_id) SELECT g, 0, 'x', 0, $3, '{}', $1 FROM generate_series($4::int+1,$4::int+$2::int) g`, [id, n, type, tu]),
   s08: (s, id, n) => db.query(`INSERT INTO "${s}".stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload) SELECT 'u'||g, $1, 'p', 'notSold', 'x', '{}' FROM generate_series(1,$2::int) g`, [id, n]),
   s09: (s, id, trang) => chen(s, "stg_s09_danh_ba", trang.map(([duAnId, tongNguon, can], i) => ({ snapshot_id: id, dong: i + 1, kind: "quy-can", source_id: `${duAnId}-${i}`,
-    payload: { data: can === null ? null : Array.from({ length: can }, () => ({})) }, meta: { duAnId, trang: i, tongNguon } }))),
+    // như bộ thu ghi: trang lỗi có payload null và tongNguon 0; phản hồi thiếu tổng cũng ra tongNguon 0
+    payload: can === null ? null : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
   s10: (s, id, ds) => chen(s, "stg_s10_stock", ds.map((p, i) => ({ stock_id: `k${i}`, source_id: `${id}-${i}`, project_id: String(p), block_type: 177, snapshot_id: id, raw_row: "x" }))),
 };
 
@@ -233,9 +234,11 @@ const CA_KHUON = [
     rmSync(path.join(g, KHO_DIR.chinh, "vn"), { recursive: true });
     ghiBan(g, "S09", Date.parse("2026-11-13T12:00:00Z"), { ten: "s09-du-an" });
   }, "S09", "khong-do-duoc"],
+  ["lượt mới nhất bị đứt giữa chừng", (g) => ghiBan(g, "S10", truoc(1), { sua: (m) => { m.error = "x"; } }), "S10", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
+  ["lượt đứt đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(5), { sua: (m) => { m.error = "x"; } }), "S10", "dat"],
   ["thư mục chưa có tệp mô tả", (g) => { ghiBan(g, "S10", truoc(0.2), { moTa: false }); }, "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
 ];
-test("BT21-AC-2 đúng khuôn: chín ca, kết luận trùng bộ kiểm BT3", async () => {
+test("BT21-AC-2 đúng khuôn: chín ca và hai ca lượt đứt, kết luận trùng bộ kiểm BT3", async () => {
   const bang = new Map([...BANG_TEN, ["canhmot-chitiet", "S01"]]);
   for (const [ten, sua, code, mong, lyDo, note] of CA_KHUON) {
     const w = await theGioi({ so: SO.map((r) => (r.code === "S01" ? { ...r, ids: [TEN.S01, "canhmot-chitiet"] } : r)) });
@@ -332,6 +335,10 @@ test("BT21-AC-4 đủ: lượt cao nhất trong bốn lượt trước", async (
   assert.equal(du("recent_best", 95, [0, 37]).verdict, "lech", "lượt mới nhất ra 0");
   assert.equal(du("published_total", 100, [5], null).verdict, "khong-do-duoc", "không đọc trọn tổng nguồn công bố");
   assert.equal(du("floor", 1, []).verdict, "khong-do-duoc");
+  const cu = (gio) => xet.xetDu({ completeness: [{ measure: "units_vs_published", kind: "published_total", min: 100, approved: "x" }] },
+    [{ measure: "units_vs_published", value: 5, total: 5, run_at: iso(truoc(gio)) }], { now: NOW, hanGio: 192 });
+  assert.equal(cu(192).verdict, "dat"); assert.equal(cu(193).verdict, "khong-do-duoc", "số đo cũ hơn hạn tươi của nguồn");
+  assert.match(cu(193).reasons[0], /193 giờ, mức tươi 192 giờ/);
   const pha = await import(pathToFileURL(path.join(banPha("xet.mjs", "export const SO_LUOT_SO = 4;", "export const SO_LUOT_SO = 1;"), "scripts/chuan-dau-ra/xet.mjs")).href);
   assert.equal(du("recent_best", 95, [20, 20, 37], null, pha).verdict, "dat", "chiều đỏ: so với một lượt thì ca 37, 20, 20 xanh giả");
 });
@@ -365,12 +372,15 @@ test("BT21-AC-4 mỗi thước khai có câu đếm", async () => {
   assert.deepEqual(v("units_per_run"), [20, 20, 20, 0]);
   assert.deepEqual(v("projects_per_run"), [5, 4, 4]);
   assert.deepEqual(rows.filter((r) => r.measure === "units_vs_published").map((r) => [r.value, r.total]), [[9, 9]]);
-  await db.query(`DELETE FROM "${w.s}".stg_s09_danh_ba`); await nap.s09(w.s, "i1", [["d1", 5, 5], ["d2", null, null]]);
-  assert.deepEqual((await q()).filter((r) => r.code === "S09").map((r) => [r.value, r.total]), [[5, null]], "một dự án không đọc được tổng thì tổng là không biết, không phải 100%");
+  const s09 = async (trang) => { await db.query(`DELETE FROM "${w.s}".stg_s09_danh_ba`); await nap.s09(w.s, "i1", trang); return (await q()).filter((r) => r.code === "S09").map((r) => [r.value, r.total])[0]; };
+  assert.equal((await s09([["d1", 5, 5], ["d2", 0, null]]))[1], null, "trang lỗi: tổng là không biết, không phải 100%");
+  assert.equal((await s09([["d1", 5, 5], ["d2", null, 3]]))[1], null, "phản hồi thiếu tổng");
+  assert.deepEqual(await s09([["d1", 5, 7], ["d2", 5, 3]]), [8, 10], "dự án thừa căn không bù cho dự án thiếu");
+  assert.deepEqual(await s09([["d1", 5, 5], ["d2", 0, 0]]), [5, 5], "dự án nguồn công bố 0 căn");
 });
 test("BT21-AC-4 chiều đỏ: thước lạ", async () => {
   const w = await theGioi();
-  w.muc.S01.completeness[0].measure = "thuoc_la";
+  w.muc.S01.completeness.push({ measure: "thuoc_la", kind: "floor", min: 1, approved: "x" });
   const r = chay(w);
   kl(r, "S01", "completeness", "khong-do-duoc"); assert.equal(r.ma, 1);
 });
@@ -406,9 +416,11 @@ test("BT21-AC-5 nhịp và trần: ngày, lượt, mục × bằng mức, quá m
   assert.equal(khoNhip([[vn(17, "23:59")]]).days.reduce((a, d) => a + d.snapshots, 0), 0, "ngoài bảy ngày lịch");
   assert.equal(khoNhip([[vn(18, "00:01")]]).days[0].snapshots, 1, "ngày đầu của cửa sổ");
   assert.equal(khoNhip([[vn(20, "00:20"), 1, vn(19, "23:40")]]).days.find((d) => d.day === "2026-12-19").snapshots, 1, "giờ bắt đầu trong tệp mô tả thắng giờ ở tên thư mục");
+  const mot = khoNhip([[vn(20, "08:00")]]);
   const duoi = (n) => xet.xetNhip("S06", { pacing: ["scan", "tail", "seller"].map((channel) => ({ channel, approved: "x", max_snapshots_per_day: 288 })) },
-    { scan: khoNhip([]), seller: khoNhip([]), tail: khoNhip(Array.from({ length: n }, (_, i) => [vn(20, "00:00") + i * (n > 288 ? 298e3 : 300e3)])) });
+    { scan: mot, seller: mot, tail: khoNhip(Array.from({ length: n }, (_, i) => [vn(20, "00:00") + i * (n > 288 ? 298e3 : 300e3)])) });
   assert.equal(duoi(288).verdict, "dat");
+  assert.equal(duoi(0).verdict, "khong-do-duoc", "kho đuôi không có bản nào trong bảy ngày thì không nói được là trong trần");
   assert.equal(duoi(289).verdict, "lech"); assert.match(duoi(289).reasons[0], /^đuôi: 289\/288 bản ngày 20\/12$/);
 });
 test("BT21-AC-5 quá mức chỉ ở kho đuôi, chỉ ở kho số của S06", async () => {
@@ -473,6 +485,7 @@ test("BT21-AC-6 không xanh giả", async () => {
     ["lời duyệt rỗng", (m) => { m.S08.pacing[0].approved = " "; }, "S08", ["pacing"]],
     ["thiếu cả khối", (m) => { delete m.S08; }, "S08", ["completeness", "pacing"]],
     ["xoá ngưỡng dừng khẩn", (m) => { delete m.S03.pacing[0].max_emergency_stops_7d; }, "S03", ["pacing"]],
+    ["thiếu mức của một trong hai thước S06", (m) => { m.S06.completeness.pop(); }, "S06", ["completeness"]],
     ["thiếu trần của kho đuôi", (m) => { m.S06.pacing.splice(1, 1); }, "S06", ["pacing"]],
   ];
   for (const [ten, sua, c, o] of CA) {
@@ -609,6 +622,7 @@ test("BT21-AC-9 tệp sai", async () => {
     ["thiếu min", (m) => { delete m.S08.completeness[0].min; }, "S08", "completeness[0].min"],
     ["min là chữ", (m) => { m.S08.completeness[0].min = "95"; }, "S08", "completeness[0].min"],
     ["kind lạ", (m) => { m.S08.completeness[0].kind = "x"; }, "S08", "completeness[0].kind"],
+    ["phần trăm gõ nhầm thành số tối thiểu", (m) => { m.S08.completeness[0].kind = "floor"; }, "S08", "completeness[0].kind"],
     ["gõ sai tên trần", (m) => { m.S08.pacing[0].max_day_per_week = 1; }, "S08", "pacing[0].max_day_per_week"],
     ["kênh lạ", (m) => { m.S08.pacing[0].channel = "tail"; }, "S08", "pacing[0].channel"],
     ["khai hai lần", (m) => { m.S08.pacing.push({ ...m.S08.pacing[0], max_days_per_week: 9 }); }, "S08", "pacing.channel"],
