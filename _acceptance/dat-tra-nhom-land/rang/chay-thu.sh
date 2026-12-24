@@ -3,6 +3,7 @@
 # In bảng mã thoát, và đuôi nhật ký của ô đỏ. Không phải lượt chấm.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
+grep -Eq '^(export +)?VAI="?may-phat-trien' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null || { echo "dừng: chỉ chạy trên M5"; exit 3; }
 C=_acceptance/dat-tra-nhom-land/rang/chay.sh
 L=$(mktemp -d); trap 'rm -rf "$L"' EXIT
 o() { local t0=$SECONDS; bash $C "$1" >"$L/$1" 2>&1; echo "$? $((SECONDS - t0))" >"$L/$1.ma"; }
