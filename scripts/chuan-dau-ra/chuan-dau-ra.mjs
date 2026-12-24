@@ -116,8 +116,8 @@ async function chay(ts) {
     return { code: n.code, dirs: chon.flatMap((c) => c.dirs), dut: chon.flatMap((c) => [...c.dut]), pending: chon.reduce((a, c) => a + c.pending, 0) };
   });
   const dirs = viec.flatMap((v) => v.dirs);
-  const dut = new Set(viec.flatMap((v) => v.dut));
-  const kq = (await kiemKhuon(dirs, { env })).map((r, i) => xetLuotDut(r, dut.has(dirs[i])));
+  const dut = new Map(viec.flatMap((v) => v.dut));
+  const kq = (await kiemKhuon(dirs, { env })).map((r, i) => xetLuotDut(r, dut.get(dirs[i])));
   let tai = 0;
   const khuon = new Map(viec.map((v) => [v.code, { results: kq.slice(tai, (tai += v.dirs.length)), pending: v.pending }]));
 

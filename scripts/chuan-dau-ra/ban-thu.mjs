@@ -21,7 +21,7 @@ export function gioTen(ten) {
   return Number.isNaN(t) ? null : t;
 }
 
-/** Mọi bản thu của một kho tới `now`: [{ dir, source, at, manifest }]. `manifest` false: lượt đang ghi hay đứt. Kho không có → ném. */
+/** Mọi bản thu của một kho tới `now`: [{ dir, source, at, dangGhi }]. `dangGhi`: thư mục còn tên tạm `.partial`. Kho không có → ném. */
 export function lietKe(goc, { now }) {
   const ra = [];
   for (const tp of readdirSync(goc, { withFileTypes: true })) {
@@ -39,19 +39,27 @@ export function lietKe(goc, { now }) {
 const coMoTa = (b) => !b.dangGhi && existsSync(path.join(b.dir, "manifest.json"));
 
 /** Tệp mô tả ghi lỗi: bộ thu bị chặn hay đứt giữa chừng rồi vẫn đóng gói phần đã có. Bảng khuôn cho phép trường này nên bản ấy vẫn «đạt khuôn». */
-function luotDut(b) {
+function moTaGhiLoi(b) {
   try { return Boolean(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"))?.error); } catch { return false; } // vỡ JSON: bộ kiểm khuôn báo
 }
+/** Lượt ném lỗi trước khi có mục nào: bộ thu ghi tệp mô tả mang lỗi rồi GIỮ tên `.partial` (collector/src/core/storage.ts, `giuTam`). */
+const hongTron = (b) => b.dangGhi && moTaGhiLoi(b);
 
 /** Bản phải kiểm khuôn: bản mới nhất CÓ tệp mô tả của mỗi loại, cộng mọi bản trong 24 giờ. `pending`: bản trong 24 giờ chưa có tệp mô tả.
- *  `dut`: bản mới nhất của một loại mà lượt thu bị đứt; lượt đứt đã có lượt sau tốt thì không tính. */
+ *  `dut`: thư mục → câu lỗi, khi lượt MỚI NHẤT của một loại bị đứt hay hỏng trọn; đã có lượt sau tốt thì không tính. */
 export function chonBanKiem(ds, { now }) {
   const chon = new Set();
-  const dut = new Set();
+  const dut = new Map();
   let pending = 0;
-  const loai = new Set(ds.map((b) => b.source));
-  for (const l of loai) { const m = ds.findLast((b) => b.source === l && coMoTa(b)); if (m) { chon.add(m.dir); if (luotDut(m)) dut.add(m.dir); } }
-  for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else pending++; }
+  for (const cua of Map.groupBy(ds, (b) => b.source).values()) {
+    const tot = cua.findLast(coMoTa);
+    const cuoi = cua.findLast((b) => coMoTa(b) || hongTron(b));
+    if (tot) chon.add(tot.dir);
+    if (!cuoi || !moTaGhiLoi(cuoi)) continue;
+    chon.add(cuoi.dir);
+    dut.set(cuoi.dir, cuoi.dangGhi ? "lượt thu mới nhất hỏng, không ra mục nào (tệp mô tả ghi lỗi)" : "lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)");
+  }
+  for (const b of ds) if (now - b.at <= NGAY_MS) { if (coMoTa(b)) chon.add(b.dir); else if (!hongTron(b)) pending++; }
   return { dirs: [...chon], pending, dut };
 }
 
@@ -72,8 +80,12 @@ export function docKetQua(code, stdout) {
   return { verdict: "khong-ro", reasons: ["bộ kiểm khuôn không chạy trọn"] };
 }
 
-/** Bản đạt khuôn mà lượt thu bị đứt thì không đạt: dữ liệu của lượt mới nhất là phần dở. */
-export const xetLuotDut = (kq, dut) => (dut && kq.verdict === "dat" ? { verdict: "hong", reasons: ["lượt thu mới nhất bị đứt giữa chừng (tệp mô tả ghi lỗi)"] } : kq);
+/** `cau`: câu lỗi của lượt mới nhất bị đứt hay hỏng trọn. Bản đạt khuôn vẫn không đạt; thư mục hỏng trọn không có gì để kiểm khuôn nên
+ *  chỉ nói câu ấy. Loại bản thu đã khai không thu thì vẫn miễn. */
+export const xetLuotDut = (kq, cau) => {
+  if (!cau || kq.verdict === "mien") return kq;
+  return { verdict: "hong", reasons: kq.verdict === "hong" && !cau.includes("không ra mục nào") ? [cau, ...kq.reasons] : [cau] };
+};
 
 /** Chạy bộ kiểm khuôn cho từng bản, `song` tiến trình cùng lúc. */
 export async function kiemKhuon(dirs, { env, song = 4, hanMs = 60e3 }) {

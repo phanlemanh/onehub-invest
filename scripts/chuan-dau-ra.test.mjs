@@ -8,21 +8,26 @@ import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlin
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, test as testGoc } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
 import { HOP_DONG, khuonCua } from "../collector/contract/hop-dong.mjs";
 import { kiemSnapshot } from "../collector/contract/kiem.mjs";
-import { chotDbThu } from "../pipeline/lib/db-thu-chot.mjs";
+import { napDanhBaThuMuc } from "../pipeline/import-s09-danh-ba.mjs";
 import { docBoCanh, docKetQua, docNhip, kiemKhuon, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
 import * as xet from "./chuan-dau-ra/xet.mjs";
+import { dungDbRieng, noiDung } from "./lib/thuoc-dang-den-db-rieng.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
 const MUC_THAT = path.join(HERE, "chuan-dau-ra/muc-chuan.json");
 const pg = createRequire(new URL("../app/package.json", import.meta.url))("pg");
-const DB_URL = chotDbThu({ ten: "chuan-dau-ra.test", khiThieu: "bo-qua" });
+// Chạy thật khi DATABASE_URL trỏ DB thử, và ở job scripts của GitHub (tự dựng DB riêng từ migration). Nơi khác từng ca bỏ qua có tên và lý do.
+const NOI = noiDung();
+if (NOI.tuChoi) { console.error(`chuan-dau-ra.test: từ chối — ${NOI.tuChoi}`); process.exit(2); }
+const test = (ten, fn) => testGoc(ten, { skip: NOI.boQua ?? false }, fn);
+let DB_URL = process.env.DATABASE_URL, RIENG = null;
 const NOW = Date.parse("2026-12-24T03:00:00Z"); // 10:00 giờ VN
 const H = 3600e3;
 const iso = (ms) => new Date(ms).toISOString();
@@ -30,8 +35,12 @@ const truoc = (gio, now = NOW) => now - gio * H;
 
 const TAM = mkdtempSync(path.join(tmpdir(), "bt21-"));
 let db, seq = 0;
-before(async () => { db = new pg.Client({ connectionString: DB_URL }); await db.connect(); });
-after(async () => { await db?.end(); rmSync(TAM, { recursive: true, force: true }); });
+before(async () => {
+  if (NOI.boQua) return;
+  if (!DB_URL) { RIENG = await dungDbRieng(NOI); DB_URL = RIENG.url; }
+  db = new pg.Client({ connectionString: DB_URL }); await db.connect();
+});
+after(async () => { await db?.end(); await RIENG?.xoa(); rmSync(TAM, { recursive: true, force: true }); });
 
 // ---------- sổ và bản thu ----------
 
@@ -59,15 +68,21 @@ function banGhi(khoa, ten, version, i) {
   return it;
 }
 const KHO_DIR = { chinh: "collector/snapshots", duoi: "state/thu-duoi-s06/snapshots", so: "so/seller-v5" };
-/** Ghi một bản thu. `sua(m, items)` cấy lỗi trước khi đóng gói; `moTa: false` là lượt chưa có tệp mô tả. */
-function ghiBan(goc, code, at, { kho = "chinh", n = 1, ten = TEN[code], sua, moTa = true, city, version, start = at, khoa = KHOA[code] } = {}) {
+/** Ghi một bản thu. `sua(m, items)` cấy lỗi trước khi đóng gói; `moTa: false` là lượt chưa có tệp mô tả; `tam` giữ tên thư mục tạm như bộ thu
+ *  đang ghi, `hongTron` là lượt ném lỗi trước khi có mục nào (storage.ts `finalize(…, { giuTam: true })`). */
+function ghiBan(goc, code, at, { kho = "chinh", n = 1, ten = TEN[code], sua, moTa = true, city, version, start = at, khoa = KHOA[code], hongTron = false, tam = hongTron } = {}) {
   const khai = HOP_DONG.nguon[khoa];
   version ??= kho === "so" ? 5 : khai.schemaVersions.filter((v) => v < 5 || !khai.cityTheoVersion).at(-1);
   city ??= khai.cityTheoVersion?.[String(version)] ?? [khai.city].flat()[0];
   const id = `${city}__${ten}__${iso(at).replace(/[:.]/g, "").slice(0, -1)}`;
-  const dir = path.join(goc, KHO_DIR[kho], city, id);
+  const dir = path.join(goc, KHO_DIR[kho], city, tam ? `.${id}.partial` : id);
   mkdirSync(dir, { recursive: true });
   if (!moTa) return dir;
+  if (hongTron) {
+    const coverage = { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] };
+    writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ schemaVersion: version, snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), counts: { items: 0, failed: 0 }, coverage, files: [], error: "MAT-PHIEN" }));
+    return dir;
+  }
   const items = Array.from({ length: n }, (_, i) => banGhi(khoa, ten, version, i));
   const m = { snapshotId: id, city, source: ten, startedAt: iso(start), finishedAt: iso(at), schemaVersion: version, counts: { items: n }, coverage: {} };
   sua?.(m, items);
@@ -104,8 +119,8 @@ const nap = {
   s06: (s, id, n, { type = "s", tu = 0 } = {}) => db.query(`INSERT INTO "${s}".stg_chotot_ads (list_id, region_v2, city_code, category, ad_type, payload, snapshot_id) SELECT g, 0, 'x', 0, $3, '{}', $1 FROM generate_series($4::int+1,$4::int+$2::int) g`, [id, n, type, tu]),
   s08: (s, id, n) => db.query(`INSERT INTO "${s}".stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload) SELECT 'u'||g, $1, 'p', 'notSold', 'x', '{}' FROM generate_series(1,$2::int) g`, [id, n]),
   s09: (s, id, trang) => chen(s, "stg_s09_danh_ba", trang.map(([duAnId, tongNguon, can], i) => ({ snapshot_id: id, dong: i + 1, kind: "quy-can", source_id: `${duAnId}-${i}`,
-    // như bộ thu ghi: trang lỗi có payload null và tongNguon 0; phản hồi thiếu tổng cũng ra tongNguon 0
-    payload: can === null ? "null" : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
+    // như bộ nạp ghi (AC-4 đối chiếu với chính nó): trang lỗi có payload rỗng và tongNguon 0; phản hồi thiếu tổng cũng ra tongNguon 0
+    payload: can === null ? {} : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
   s10: (s, id, ds) => chen(s, "stg_s10_stock", ds.map((p, i) => ({ stock_id: `k${i}`, source_id: `${id}-${i}`, project_id: String(p), block_type: 177, snapshot_id: id, raw_row: "x" }))),
 };
 
@@ -151,17 +166,19 @@ async function theGioi({ so: soNguon = SO } = {}) {
 const themNguon = (s, r) => chen(s, "source_registry", { code: r.code, real_name: r.real ?? `Tên Canh ${r.code}`, label_vi: "x", status: r.status ?? "active",
   source_ids: r.ids ?? (TEN[r.code] ? [TEN[r.code]] : []), cadence_hours: r.cadence ?? null, slo_hours: r.slo ?? null, stg_tables: r.stg ?? [], reason: r.reason ?? null, note: r.note ?? null });
 
-/** Bản sao của lệnh bị phá một chỗ: [tệp, chữ cũ, chữ mới]. Chữ cũ phải có đúng một lần. */
-function banPha(tep, cu, moi) {
+/** Bản sao của lệnh bị phá một hay nhiều chỗ, mỗi chỗ [tệp, chữ cũ, chữ mới]. Chữ cũ phải có đúng một lần. */
+function banPha(...ds) {
   const t = mkdtempSync(path.join(TAM, "pha-"));
   mkdirSync(path.join(t, "scripts"));
   cpSync(path.join(HERE, "chuan-dau-ra"), path.join(t, "scripts/chuan-dau-ra"), { recursive: true });
   symlinkSync(path.join(HERE, "lib"), path.join(t, "scripts/lib"));
   for (const d of ["pipeline", "collector", "app"]) symlinkSync(path.join(REPO, d), path.join(t, d));
-  const f = path.join(t, "scripts/chuan-dau-ra", tep);
-  const chu = readFileSync(f, "utf8");
-  assert.equal(chu.split(cu).length, 2, `chỗ phá phải có đúng một lần trong ${tep}: ${cu}`);
-  writeFileSync(f, chu.replace(cu, () => moi));
+  for (const [tep, cu, moi] of Array.isArray(ds[0]) ? ds : [ds]) {
+    const f = path.join(t, "scripts/chuan-dau-ra", tep);
+    const chu = readFileSync(f, "utf8");
+    assert.equal(chu.split(cu).length, 2, `chỗ phá phải có đúng một lần trong ${tep}: ${cu}`);
+    writeFileSync(f, chu.replace(cu, () => moi));
+  }
   return t;
 }
 function chay(w, { goc = REPO, chu = false, env = {}, muc = w.muc, args = [], now = NOW } = {}) {
@@ -180,6 +197,8 @@ const sach = (r) => { assert.equal(r.ma, 0, `thế giới gốc phải đạt m�
 // ---------------------------------------------------------------- AC-1 --
 
 const BON = ["shape", "freshness", "completeness", "pacing"];
+/** Lý do có mang số đo không: bỏ mã nguồn, tên thước, cửa sổ «trong N giờ» và mọi chữ từ «mức» trở đi, phần còn lại phải có số hay «không có». */
+const coSoDo = (c) => /\d|không có|chưa có/.test(c.split(/mức|SLO/)[0].replace(/S\d\d|\([a-z0-9_]+\)|trong \d+ (?:ngày|giờ)/g, ""));
 /** Lỗi của đầu ra so với sổ: rỗng là đúng. */
 function loiDauRa(j, active) {
   const loi = [];
@@ -189,7 +208,7 @@ function loiDauRa(j, active) {
     if (Object.keys(s.cells).sort().join() !== [...BON].sort().join()) loi.push(`${s.code}: không đủ bốn ô`);
     for (const [k, c] of Object.entries(s.cells)) {
       if (!["dat", "lech", "chua-khai", "khong-do-duoc"].includes(c.verdict)) loi.push(`${s.code}/${k}: kết luận lạ`);
-      if (c.verdict !== "dat" && !(c.reasons.length && /\d|không có/.test(c.reasons[0]) && /mức|SLO|\//.test(c.reasons[0]))) loi.push(`${s.code}/${k}: lý do thiếu số đo hay ngưỡng: ${c.reasons[0]}`);
+      if (c.verdict !== "dat" && !(c.reasons.length && coSoDo(c.reasons[0]) && /mức|SLO/.test(c.reasons[0]))) loi.push(`${s.code}/${k}: lý do thiếu số đo hay ngưỡng: ${c.reasons[0]}`);
     }
   }
   return loi;
@@ -217,11 +236,16 @@ test("BT21-AC-1 chiều đỏ: bớt một nguồn", async () => {
   const goc = banPha("chuan-dau-ra.mjs", "const sources = db.nguon.map(", "const sources = db.nguon.filter((n) => n.code !== \"S08\").map(");
   assert.deepEqual(loiDauRa(chay(w, { goc }).j, SO.map((x) => x.code)), ["thiếu S08"]);
   assert.deepEqual(loiDauRa(chay(w).j, SO.map((x) => x.code)), []);
+  w.muc.S01.completeness = [];
+  assert.match(chay(w).o("S01", "completeness").reasons[0], /^số đo: 3 căn thấy trong 35 ngày .*; mức: chưa duyệt$/);
+  const matSo = banPha("xet.mjs", 'text: `số đo: ${laSo(v) ? so(v) : "không có"} ', 'text: `số đo: ${laSo(v) ? "" : "không có"} ');
+  assert.match(loiDauRa(chay(w, { goc: matSo }).j, SO.map((x) => x.code)).join("|"), /^S01\/completeness: lý do thiếu số đo hay ngưỡng: [^|]*$/, "câu mất số đo phải bị bắt");
 });
 
 // ---------------------------------------------------------------- AC-2 --
 
 const boTruong = (m, i) => { delete i[0].sourceId; };
+const xoaBan = (g, code) => { for (const b of lietKe(path.join(g, KHO_DIR.chinh), { now: NOW })) if (b.source === TEN[code]) rmSync(b.dir, { recursive: true }); };
 const CA_KHUON = [
   ["bản mới nhất đạt", () => {}, "S10", "dat"],
   ["bản hỏng chỉ ở kho đuôi S06", (g) => ghiBan(g, "S06", truoc(0.5), { kho: "duoi", sua: boTruong }), "S06", "lech", /'sourceId'.*— 1 bản/],
@@ -236,9 +260,14 @@ const CA_KHUON = [
   }, "S09", "khong-do-duoc"],
   ["lượt mới nhất bị đứt giữa chừng", (g) => ghiBan(g, "S10", truoc(1), { sua: (m) => { m.error = "x"; } }), "S10", "lech", /^lượt thu mới nhất bị đứt giữa chừng.*— 1 bản$/],
   ["lượt đứt đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(5), { sua: (m) => { m.error = "x"; } }), "S10", "dat"],
+  ["lượt mới nhất hỏng trọn", (g) => ghiBan(g, "S10", truoc(1), { hongTron: true }), "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào.*— 1 bản$/],
+  ["lượt mới nhất hỏng trọn từ 50 giờ trước", (g) => { xoaBan(g, "S10"); ghiBan(g, "S10", truoc(100)); ghiBan(g, "S10", truoc(50), { hongTron: true }); }, "S10", "lech", /^lượt thu mới nhất hỏng, không ra mục nào/],
+  ["loại bản thu chỉ có lượt hỏng trọn", (g) => ghiBan(g, "S01", truoc(200), { ten: "canhmot-chitiet", hongTron: true }), "S01", "lech", /^lượt thu mới nhất hỏng, không ra mục nào/],
+  ["lượt hỏng trọn đã có lượt sau tốt", (g) => ghiBan(g, "S10", truoc(5), { hongTron: true }), "S10", "dat", null, /^1\/1 bản \((?!.*chưa có tệp mô tả)/],
+  ["thư mục tạm đang ghi", (g) => ghiBan(g, "S10", truoc(0.2), { moTa: false, tam: true }), "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
   ["thư mục chưa có tệp mô tả", (g) => { ghiBan(g, "S10", truoc(0.2), { moTa: false }); }, "S10", "dat", null, /1 thư mục chưa có tệp mô tả, không phán/],
 ];
-test("BT21-AC-2 đúng khuôn: chín ca và hai ca lượt đứt, kết luận trùng bộ kiểm BT3", async () => {
+test("BT21-AC-2 đúng khuôn: chín ca, hai ca lượt đứt, năm ca lượt hỏng trọn và thư mục tạm; kết luận trùng bộ kiểm BT3", async () => {
   const bang = new Map([...BANG_TEN, ["canhmot-chitiet", "S01"]]);
   for (const [ten, sua, code, mong, lyDo, note] of CA_KHUON) {
     const w = await theGioi({ so: SO.map((r) => (r.code === "S01" ? { ...r, ids: [TEN.S01, "canhmot-chitiet"] } : r)) });
@@ -250,7 +279,7 @@ test("BT21-AC-2 đúng khuôn: chín ca và hai ca lượt đứt, kết luận 
     if (lyDo) assert.ok(o.reasons.some((x) => lyDo.test(x)), `${ten}: ${JSON.stringify(o.reasons)}`);
     if (note) assert.match(o.note, note, ten);
     for (const c of Object.keys(TEN)) if (c !== code && r.nguon(c) && !(ten.startsWith("chỉ còn") && ["S08", "S10"].includes(c))) kl(r, c, "shape", "dat", `${ten}, nguồn khác`);
-    const dirs = Object.values(KHO_DIR).flatMap((d) => lietKe(path.join(w.goc, d), { now: NOW }).map((b) => b.dir)).filter((d) => !ten.startsWith("thư mục") || !d.includes("T0248"));
+    const dirs = Object.values(KHO_DIR).flatMap((d) => lietKe(path.join(w.goc, d), { now: NOW }).filter((b) => !b.dangGhi).map((b) => b.dir)).filter((d) => !ten.startsWith("thư mục") || !d.includes("T0248"));
     const kq = await kiemKhuon(dirs, { env: { ...process.env, ZK_SNAPSHOT_ROOT: path.join(REPO, "collector/snapshots"), DATABASE_URL: DB_URL, PGOPTIONS: `-c search_path=${w.s}` } });
     dirs.forEach((d, i) => assert.equal({ dat: "dat", hong: "hong", mien: "bo-qua", "khong-ro": "bo-qua" }[kq[i].verdict], kiemSnapshot(d, bang).trangThai, `${ten}: bản ${i} khác bộ kiểm BT3`));
   }
@@ -377,6 +406,23 @@ test("BT21-AC-4 mỗi thước khai có câu đếm", async () => {
   assert.equal((await s09([["d1", 5, 5], ["d2", null, 3]]))[1], null, "phản hồi thiếu tổng");
   assert.deepEqual(await s09([["d1", 5, 7], ["d2", 5, 3]]), [8, 10], "dự án thừa căn không bù cho dự án thiếu");
   assert.deepEqual(await s09([["d1", 5, 5], ["d2", 0, 0]]), [5, 5], "dự án nguồn công bố 0 căn");
+  // vòng ghi thật: bản thu theo khuôn bộ thu (trang lỗi: payload null) → chính bộ nạp S09 → câu 470; và nap.s09 phải ghi như bộ nạp
+  const trangThu = (ds) => ds.map(([duAnId, tong, can], i) => ({ source: TEN.S09, sourceId: `${duAnId}-${i}`, kind: "quy-can", fetchedAt: iso(NOW - H),
+    meta: { duAnId, trang: i, size: 50, soCanNhan: can ?? 0, tongNguon: tong ?? 0, loi: can === null ? "HTTP 500" : null },
+    payload: can === null ? null : { code: 0, data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tong === null ? {} : { total: tong } } }));
+  for (const [ten, ds, mong] of [["đủ", [["d1", 5, 3], ["d1", 5, 2], ["d2", 4, 4]], [9, 9]], ["một dự án chỉ có trang lỗi", [["d1", 5, 5], ["d2", 0, null]], [5, null]],
+    ["trang sau lỗi", [["d1", 5, 3], ["d1", 0, null]], [3, 5]], ["phản hồi thiếu tổng", [["d1", 5, 5], ["d2", null, 3]], [5, null]]]) {
+    const tay = await s09(ds);
+    const payload = async () => (await db.query(`SELECT meta ->> 'duAnId' d, payload -> 'data' data, payload -> 'meta' meta, jsonb_typeof(payload) k FROM "${w.s}".stg_s09_danh_ba ORDER BY dong`)).rows;
+    const tayGhi = await payload();
+    await db.query(`DELETE FROM "${w.s}".stg_s09_danh_ba`);
+    const dir = ghiBan(w.goc, "S09", truoc(1) + ++seq * 1000, { version: 16, sua: (m, i) => { i.splice(0, i.length, ...trangThu(ds)); } });
+    const url = new URL(DB_URL); url.searchParams.set("options", `-c search_path=${w.s}`);
+    await napDanhBaThuMuc(dir, url.toString());
+    assert.deepEqual(await payload(), tayGhi, `${ten}: nap.s09 phải ghi như bộ nạp thật`);
+    const r = (await q()).filter((x) => x.code === "S09").map((x) => [x.value, x.total])[0];
+    assert.deepEqual(r, mong, ten); assert.deepEqual(tay, mong, `${ten}, dữ liệu dựng tay`);
+  }
 });
 test("BT21-AC-4 chiều đỏ: thước lạ", async () => {
   const w = await theGioi();
@@ -500,7 +546,7 @@ test("BT21-AC-6 không xanh giả", async () => {
   const tat = chay(w, { env: { DATABASE_URL: "postgres://x:y@localhost:1/z" } });
   assert.equal(tat.ma, 2, "DB không nối được"); assert.match(tat.err, /không nối được DB/); assert.equal(tat.out, "");
   assert.equal(chay(w, { env: { DATABASE_URL: "postgres://10.0.0.1/z" } }).ma, 2, "DB ngoài máy");
-  for (const [d, chu] of [[KHO_DIR.duoi, /đuôi S06/], [KHO_DIR.chinh, /quét đủ/]]) {
+  for (const [d, chu] of [[KHO_DIR.so, /số người bán S06/], [KHO_DIR.duoi, /đuôi S06/], [KHO_DIR.chinh, /quét đủ/]]) {
     rmSync(path.join(w.goc, d), { recursive: true });
     const r = chay(w);
     assert.equal(r.ma, 2, `kho ${d} không có`); assert.match(r.err, chu);
@@ -550,24 +596,40 @@ async function theGioiLo() {
   vet.loiDoc = path.join(c, `${CANH.loiDoc}.json`);
   return { w, vet };
 }
+/** Gốc kho không có thật, đường dẫn mang cả năm tên canh. */
+const gocCanh = (w) => path.join(w.goc, Object.values(CANH).join("-"));
 const lo = (r) => Object.entries(CANH).flatMap(([cho, t]) => [["stdout", r.out], ["stderr", r.err]].filter(([, x]) => x.toLowerCase().includes(t)).map(([k]) => `${cho}/${k}`));
 test("BT21-AC-8 không lộ tên nguồn", async () => {
   const { w, vet } = await theGioiLo();
   for (const [cho, t] of Object.entries(CANH)) assert.ok(vet[cho].includes(t), `đối chứng: tên canh phải có trong dữ liệu vào ở ${cho}`);
   for (const chu of [true, false]) {
     const r = chay(w, { chu });
-    assert.equal(r.ma, 1, r.err);
+    assert.equal(r.ma, 1, r.err); assert.equal(r.err, "", "lượt chạy được không in gì ra stderr");
     assert.deepEqual(lo(r), []);
     for (const c of ["S01", "S02", "S06", "S10"]) assert.ok(chu ? r.out.includes(`${c}  đúng khuôn: lệch`) : r.o(c, "shape").verdict === "lech", `${c} phải lệch thì câu lệch mới được in`);
   }
   // nhánh lỗi: đường dẫn mang tên canh không được vào stderr
-  const hong = chay({ ...w, goc: w.goc }, { args: ["--goc", path.join(w.goc, CANH.loiDoc)] });
-  assert.equal(hong.ma, 2); assert.notEqual(hong.err, ""); assert.deepEqual(lo(hong), []);
+  for (const chu of [true, false]) {
+    const hong = chay(w, { chu, args: ["--goc", gocCanh(w)] });
+    assert.equal(hong.ma, 2); assert.equal(hong.err, "chuan-dau-ra: không đọc được kho bản thu quét đủ (ENOENT)\n"); assert.equal(hong.out, "");
+  }
 });
 test("BT21-AC-8 chiều đỏ: bỏ bước che", async () => {
   const { w } = await theGioiLo();
   const goc = banPha("chuan-dau-ra.mjs", "return maskSourceNames(x, ten);", "return x;");
   for (const chu of [true, false]) assert.deepEqual(lo(chay(w, { goc, chu })).sort(), ["ghiChu/stdout", "loiDoc/stdout", "tenTep/stdout"], "ba chỗ bộ kiểm khuôn không tự che được");
+  // Hai chỗ còn lại hôm nay không có đường ra. Cấy một câu lệch in cả đường dẫn lẫn tệp mô tả: còn bộ che thì năm chỗ vẫn kín, bỏ bộ che thì lộ đủ năm.
+  const cay = ["ban-thu.mjs", 'p.on("close", (code) => xong(docKetQua(code, out)));',
+    'p.on("close", (code) => { const k = docKetQua(code, out); xong({ ...k, reasons: [`${k.reasons.join(" ")} ${dir} ${readFileSync(path.join(dir, "manifest.json"), "utf8")}`] }); });'];
+  const conChe = banPha(cay), boChe = banPha(cay, ["chuan-dau-ra.mjs", "return maskSourceNames(x, ten);", "return x;"]);
+  // stderr chỉ có chữ ở nhánh lỗi: cấy câu lỗi in nguyên chữ của lỗi gốc (mang đường dẫn) thì lộ đủ năm.
+  const inLoi = banPha("chuan-dau-ra.mjs", "không đọc được kho bản thu ${nhan}${ma(e)}", "không đọc được kho bản thu ${nhan} ${e.message}");
+  const moi = (k) => Object.keys(CANH).map((c) => `${c}/${k}`).sort();
+  for (const chu of [true, false]) {
+    assert.deepEqual(lo(chay(w, { goc: conChe, chu })), [], "bộ che phủ cả câu in đường dẫn và tệp mô tả");
+    assert.deepEqual(lo(chay(w, { goc: boChe, chu })).sort(), moi("stdout"));
+    assert.deepEqual(lo(chay(w, { goc: inLoi, chu, args: ["--goc", gocCanh(w)] })).sort(), moi("stderr"));
+  }
 });
 
 // ---------------------------------------------------------------- AC-9 --
@@ -575,24 +637,32 @@ test("BT21-AC-8 chiều đỏ: bỏ bước che", async () => {
 test("BT21-AC-9 đổi mức đổi kết luận", async () => {
   const w = await theGioi();
   ghiCanh(w.goc, { bao: [`${giongVn(truoc(10))} KILL: x`] });
+  // ba thước phần trăm phải dưới 100% thì mới có mức để lật: S08 19 trên 20, S10 3 trên 4, S09 8 trên 9
+  await db.query(`DELETE FROM "${w.s}".stg_s08_inventory WHERE snapshot_id='h1' AND source_id='u1'`);
+  await db.query(`DELETE FROM "${w.s}".stg_s10_stock WHERE snapshot_id='k1' AND project_id='4'`);
+  await db.query(`DELETE FROM "${w.s}".stg_s09_danh_ba`); await nap.s09(w.s, "i1", [["d1", 5, 3], ["d1", 5, 2], ["d2", 4, 3]]);
+  const du = (c, i, dat, lech) => [`đủ ${c}.${i}`, c, "completeness", (m, v) => { m[c].completeness[i].min = v; }, dat, lech];
   const CA = [ // [mức, ô, đạt ở, lệch ở] trên cùng dữ liệu
-    ["đủ", "S01", "completeness", (m, v) => { m.S01.completeness[0].min = v; }, 3, 4],
+    du("S01", 0, 3, 4), du("S02", 0, 2, 3), du("S03", 0, 2, 3), du("S06", 0, 2, 3), du("S06", 1, 4, 5), du("S08", 0, 95, 96), du("S09", 0, 88, 89), du("S10", 0, 75, 76),
     ["ngày", "S08", "pacing", (m, v) => { m.S08.pacing[0].max_days_per_week = v; }, 1, 0],
     ["lượt", "S01", "pacing", (m, v) => { m.S01.pacing[0].max_runs_per_day = v; }, 1, 0],
     ["mục", "S01", "pacing", (m, v) => { m.S01.pacing[0].max_items_per_day = v; }, 1, 0],
     ["bản", "S06", "pacing", (m, v) => { m.S06.pacing[1].max_snapshots_per_day = v; }, 1, 0],
     ["dừng khẩn", "S03", "pacing", (m, v) => { m.S03.pacing[0].max_emergency_stops_7d = v; }, 1, 0],
   ];
-  const lat = (goc) => {
+  assert.deepEqual(CA.filter(([t]) => t.startsWith("đủ")).map(([, c]) => c).sort(), Object.entries(w.muc).flatMap(([c, k]) => k.completeness.map(() => c)).sort(), "mọi mức «đủ» của bảng chuẩn đều có ca lật");
+  const lat = (goc, loc = () => true) => {
     const khong = [];
-    for (const [ten, c, o, sua, dat, lech] of CA) for (const [v, mong] of [[dat, "dat"], [lech, "lech"]]) {
+    for (const [ten, c, o, sua, dat, lech] of CA.filter(([t]) => loc(t))) for (const [v, mong] of [[dat, "dat"], [lech, "lech"]]) {
       const muc = structuredClone(w.muc); sua(muc, v);
       if (chay(w, { muc, goc }).o(c, o).verdict !== mong) khong.push(`${ten} ${v}`);
     }
     return khong;
   };
   assert.deepEqual(lat(REPO), []);
-  assert.deepEqual(lat(banPha("xet.mjs", "ra(d.value < e.min ?", "ra(d.value < 4 ?")), ["đủ 3"], "chiều đỏ: mức viết cứng");
+  assert.deepEqual(lat(banPha("xet.mjs", "ra(d.value < e.min ?", "ra(d.value < 4 ?"), (t) => t === "đủ S01.0"), ["đủ S01.0 3"], "chiều đỏ: mức viết cứng");
+  assert.deepEqual(lat(banPha("xet.mjs", "d.value * 100 < e.min * goc", 'd.value * 100 < (e.kind === "recent_best" ? 95 : 100) * goc'), (t) => /^đủ S(08|09|10)/.test(t)),
+    ["đủ S08.0 96", "đủ S09.0 88", "đủ S10.0 75"], "chiều đỏ: phần trăm viết cứng");
 });
 test("BT21-AC-9 tệp thật bằng bảng duyệt", () => {
   // Bảng Mạnh duyệt 24/12 ở Cổng Phạm vi (design §3.3), chép tay.
