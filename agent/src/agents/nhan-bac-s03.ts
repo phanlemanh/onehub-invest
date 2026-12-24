@@ -7,7 +7,7 @@ import type { LanguageModel } from "ai";
 import { KIND, LISTING_INTENT } from "../vocab.generated.js";
 import { danhGia, modelDanhGia, sinhChu, taoModelGateway } from "../runtime/goi-model.js";
 import { GATEWAY_MODEL } from "../runtime/models.js";
-import { laLoiTran } from "../runtime/tran-chung.js";
+import { hetTranChung, laLoiTran } from "../runtime/tran-chung.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 
 export const PROMPT_VERSION = "nb-s03-v2"; // v2: thêm dòng bài-không-chữ (Haiku trả văn xuôi cho bài chỉ có ảnh/link)
@@ -211,7 +211,7 @@ export function uocChiPhi(backend: Backend, text: string): number {
 
 export type Bai = { post_id: string; text: string; text_hash: string };
 export type DongNhan = Nhan & { source_code: "S03"; post_id: string; text_hash: string; prompt_version: string; run_id: string };
-export type KetQuaLo = { nhan: DongNhan[]; daGhi: number; tongUsd: number; dungTran: boolean; loi: Record<string, number>; yDinh: Record<string, number> };
+export type KetQuaLo = { nhan: DongNhan[]; daGhi: number; tongUsd: number; dungTran: boolean; loi: Record<string, number>; yDinh: Record<string, number>; /** Lượt ngừng vì trần chung (dungTran cũng true). */ tranChung?: string };
 
 /**
  * Chạy một lô: hỏi từng bài, cộng chi phí, dừng TRƯỚC bài làm tổng vượt `tranUsd` (AC-9), ghi qua `ghi` (null = --thu).
@@ -235,7 +235,15 @@ export async function chayLo(o: {
     // Ước bài kế: trung bình chi phí thật đã gặp trong lượt; chưa có bài nào thì ước theo token.
     const uoc = kq.nhan.length ? kq.tongUsd / kq.nhan.length : uocBai(b.text);
     if (kq.tongUsd + uoc > o.tranUsd) { kq.dungTran = true; break; }
-    const n = await hoi(o.backend, b.text);
+    let n: Nhan;
+    try {
+      n = await hoi(o.backend, b.text);
+    } catch (e) {
+      const het = hetTranChung(e);
+      if (!het) throw e;
+      Object.assign(kq, { dungTran: true, tranChung: het.message });
+      break;
+    }
     kq.tongUsd += n.cost_usd ?? uocBai(b.text);
     const d: DongNhan = { ...n, source_code: "S03", post_id: b.post_id, text_hash: b.text_hash, prompt_version: o.promptVersion ?? PROMPT_VERSION, run_id: o.runId };
     kq.nhan.push(d);

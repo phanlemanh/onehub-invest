@@ -98,6 +98,7 @@ export async function chayMau(o) {
     await c.query("BEGIN");
     const dem = await o.dungAnh(c, { goc: o.goc, nguon: ["S03"], dich, goiModel: o.goiModel, model: o.model, runId: `act-mau-${o.hat}`, offerIds: ids });
     await c.query("COMMIT");
+    if (dem.dung) { console.error(`JOB FAIL [anh-cong-khai] ${dem.dung} — mẫu chưa đủ, không sinh trang`); return false; }
     // Mỗi tin một mục: nhóm = ảnh công khai, hay kết quả ảnh cuối đã xét, hay «không xét» (không tệp, ngoài gốc); kèm mọi ảnh đã xét.
     const { rows: muc } = await c.query(`
       SELECT o.offer_id, p.object_key,

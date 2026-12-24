@@ -234,5 +234,7 @@ test("GTA-AC-8 nháp PL35 qua cửa: lớp lỗi của cửa → dừng lát sau
   assert.ok(l.loiTuCua({ lop: "khoa" }) instanceof l.LoiKhoa);
   assert.ok(l.loiTuCua({ lop: "het-tran" }) instanceof l.LoiHetTran);
   assert.equal(l.loiTuCua({ lop: "cau-hinh" }).lop_dung, "cau-hinh");
+  assert.ok(l.loiTuCua({ lop: "het-tran-chung" }) instanceof l.LoiHetTran); // HT87: hết trần chung cũng dừng cả lát
+  assert.equal(l.loiTuCua({ lop: "tran-khong-doc-duoc" }).lop_dung, "tran-khong-doc-duoc");
   assert.equal(l.loiTuCua({ lop: "may-chu" }).lop_dung, undefined);
 });

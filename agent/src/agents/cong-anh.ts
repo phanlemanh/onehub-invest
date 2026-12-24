@@ -85,6 +85,7 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
   const t0 = Date.now();
   let usage: { inputTokens?: number; outputTokens?: number } | undefined;
   let loi: string | null = null;
+  let chuaGui = false; // lớp trần từ chối: không có lời gọi nào để ghi sổ
   try {
     const r = await sinhChu({
       model: o.languageModel ?? moHinh(m),
@@ -102,9 +103,10 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
     if (r.finishReason === "length") { loi = "het_token_ra"; return null; }
     return docJson(r.text);
   } catch (e) {
+    chuaGui = laLoiTran(e);
     loi = tenLop(e);
     throw e;
   } finally {
-    await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
+    if (!chuaGui) await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
   }
 }

@@ -20,6 +20,8 @@ case "${1:-}" in
     node --test "$R/soat-ma.test.mjs"
     lan mot bash -c 'ag tests/mot-lop-db.test.ts' ;;
   khong-biet-tien) lan tien bash -c 'ag tests/goi-model.test.ts tests/goi-model-db.test.ts' ;;
+  dong-khi-ngo) lan ngo bash -c 'ag --test-name-pattern "^E5 " tests/tran-chung-lenh-db.test.ts' ;;
+  dem) lan dem bash -c 'ag --test-name-pattern "^E7" tests/tran-chung-lenh-db.test.ts' ;;
   ap) lan ap node --test "$R/ap.test.mjs" ;;
   *) echo "chay.sh: chế độ lạ «${1:-}»" >&2; exit 2 ;;
 esac

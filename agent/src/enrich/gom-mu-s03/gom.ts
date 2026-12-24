@@ -6,7 +6,7 @@ import {
   type CauHinh, DUONG_ANTHROPIC, type Duong, duongDung, dsDuong, MODEL_DUYET, modelSo, type NhomGoi, tuyChonGui,
 } from "../doc-gop-s03/cau-hinh.js";
 import { nhanTin, sinhChu, taoAnthropic, taoModelGateway } from "../../runtime/goi-model.js";
-import { laLoiTran } from "../../runtime/tran-chung.js";
+import { hetTranChung, laLoiTran } from "../../runtime/tran-chung.js";
 import { tachJson, type TaoAnthropic, type TaoModel } from "../doc-gop-s03/doc.js";
 import type { Q } from "../doc-gop-s03/the.js";
 import type { BanChu, Mau } from "./mau.js";
@@ -135,6 +135,8 @@ export async function gomMu(o: {
     try {
       r = await goiMot({ n: o.n, duong: duong[0], ban: ds, taoModel: o.taoModel, taoAnthropic: o.taoAnthropic });
     } catch (e) {
+      const het = hetTranChung(e);
+      if (het) return { ma: 3, kq, usd, dong: [`${DONG_CHAM_TRAN}: ${het.message}`] };
       if (laLoiTran(e)) throw e;
       loi = (e as Error)?.constructor?.name?.slice(0, 80) ?? "Error";
     }

@@ -16,7 +16,7 @@ import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { sinhChu, taoModelGateway } from "../src/runtime/goi-model.js";
-import { laLoiTran, maThoatTran } from "../src/runtime/tran-chung.js";
+import { dungVoiTran, laLoiTran } from "../src/runtime/tran-chung.js";
 import { chuKhongLink, danhSachAnhCum, docGhep, refsCuaDong } from "../../app/src/lib/labels-anh";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { danhSachAnh, luotTuDong } from "../../pipeline/lib/vlm-anh.mjs";
@@ -581,7 +581,8 @@ if (!viec[lenh]) {
   process.exitCode = 2;
 } else {
   viec[lenh]().catch((e) => {
-    console.error(laLoiTran(e) ? e.message : e);
-    process.exitCode = laLoiTran(e) ? maThoatTran(e, 4) : 1;
+    const ma = dungVoiTran(e, "doc-gop-3-model", 4);
+    if (ma === null) console.error(e);
+    process.exitCode = ma ?? 1;
   });
 }

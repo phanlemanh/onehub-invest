@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import type { LanguageModel } from "ai";
 import { runAgent } from "../src/runtime/loop.js";
+import { dungVoiTran, hetTranChung, laLoiTran } from "../src/runtime/tran-chung.js";
 import { recordCallDb, tenLop, type AiCallRecord, type RecordCall } from "../src/runtime/ai-call-log.js";
 import {
   PHIEN_BAN_NGUONG,
@@ -79,7 +80,7 @@ async function giaiThich(
       cuocGoi: { model: daGhi()?.model ?? null, trace: daGhi()?.trace ?? res.tracePath, ok: giai !== null, loi: giai === null ? "sai-khuon" : null },
     };
   } catch (e) {
-    if (e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa) throw e;
+    if (e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa || laLoiTran(e)) throw e;
     deps.tran?.ghi(uocTokenVao(vao), 0);
     return { giai: null, cuocGoi: { model: daGhi()?.model ?? null, trace: daGhi()?.trace ?? null, ok: false, loi: tenLop(e) } };
   }
@@ -243,7 +244,16 @@ export async function chamMotLuot(
       dem.hetTran = { daChiUsd: deps.tran.daChi(), tranUsd: deps.tran.tranUsd };
       break;
     }
-    const { giai, cuocGoi } = await giaiThich(pair, kq, deps);
+    let loiGiai: Awaited<ReturnType<typeof giaiThich>>;
+    try {
+      loiGiai = await giaiThich(pair, kq, deps);
+    } catch (e) {
+      const het = hetTranChung(e);
+      if (!het) throw e;
+      dem.hetTran = { daChiUsd: het.daChiUsd, tranUsd: het.tranUsd };
+      break;
+    }
+    const { giai, cuocGoi } = loiGiai;
     const { ketLuan, lyDo, cham } = noiDungThe(kq, giai, cuocGoi);
     if (the.length > 0) {
       const { rowCount } = await db.query(SQL_CAP_NHAT, [
@@ -304,6 +314,8 @@ async function main() {
 
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) main().catch((e) => {
+  const ma = dungVoiTran(e, "judge-run", 4);
+  if (ma !== null) process.exit(ma);
   const biet = e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa;
   console.error(biet ? e.message : e);
   process.exit(e instanceof LoiThieuKhoa ? 5 : e instanceof LoiCauHinhModel ? 2 : 1);

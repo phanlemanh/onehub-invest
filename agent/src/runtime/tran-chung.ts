@@ -70,8 +70,20 @@ export function timLoiTran(e: unknown): LoiTran | null {
   return null;
 }
 export const laLoiTran = (e: unknown): boolean => timLoiTran(e) !== null;
+/** Hết trần chung: lượt ngừng gọi, giữ mọi kết quả đã trả tiền. Không xét được trần (trả null ở đây) thì lỗi phải ra tới lệnh. */
+export const hetTranChung = (e: unknown): LoiHetTranChung | null => {
+  const l = timLoiTran(e);
+  return l instanceof LoiHetTranChung ? l : null;
+};
 /** Mã thoát của lệnh: hết trần dùng mã «chạm trần» của lệnh ấy, không xét được trần là 7. */
 export const maThoatTran = (e: unknown, maChamTran: number): number => (timLoiTran(e) instanceof LoiTranKhongDocDuoc ? 7 : maChamTran);
+/** Lệnh gặp lỗi trần: in đúng một dòng rồi trả mã thoát; lỗi khác trả null để lệnh xử như cũ. */
+export function dungVoiTran(e: unknown, lenh: string, maChamTran: number): number | null {
+  const l = timLoiTran(e);
+  if (!l) return null;
+  console.error(`JOB FAIL [${lenh}] ${l.lop}: ${l.message}`);
+  return maThoatTran(l, maChamTran);
+}
 
 /** Sai số cộng dồn của số thực, nhỏ hơn mọi lời gọi thật. */
 const SAI = 1e-9;

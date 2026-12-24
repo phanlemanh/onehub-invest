@@ -195,7 +195,7 @@ export type TinDoc = {
   post_id: string | null; text: string | null; group_name: string | null; snapshot_id: string | null; agent_id: string | null;
 };
 export type TomTat = {
-  tin: number; khongChu: number; daDoc: number; conLai: number; tongUsd: number; dungTran: boolean;
+  tin: number; khongChu: number; daDoc: number; conLai: number; tongUsd: number; dungTran: boolean; tranChung?: string;
   deXuat: number; daAp: number; theMoi: number; tinChoThe: number; loi: Record<string, number>; loiGhi: string[];
 };
 
@@ -289,7 +289,7 @@ export async function chayLuot(o: {
     ghi: o.thu ? null : async (d: DongNhan) => (d.error_kind && d.error_kind !== "json-hong" ? 0 : (await c.query(SQL_GHI_DOC, thamSoGhi(d))).rowCount ?? 0),
   });
   // Chỉ nhãn đọc được mới là đã đọc: lỗi gọi và JSON hỏng vẫn còn lại, lượt sau đọc lại.
-  kq.daDoc = lo.nhan.filter((d) => !d.error_kind).length; kq.conLai = bai.size - kq.daDoc; kq.tongUsd = lo.tongUsd; kq.dungTran = lo.dungTran; kq.loi = lo.loi;
+  kq.daDoc = lo.nhan.filter((d) => !d.error_kind).length; kq.conLai = bai.size - kq.daDoc; kq.tongUsd = lo.tongUsd; kq.dungTran = lo.dungTran; if (lo.tranChung) kq.tranChung = lo.tranChung; kq.loi = lo.loi;
   for (const d of lo.nhan) if (!d.error_kind) nhan.set(khoaNhan(d.post_id, d.text_hash), d);
 
   // Pha quyết: 0 USD. Tin đã xử với cùng chữ thì bỏ qua: thẻ đã duyệt không mọc lại (Focus 1).
@@ -506,7 +506,7 @@ export const SO_CA_TOI_THIEU = 100;
 /** Nhánh số phòng phải tự đạt: gộp với nhánh cũ thì nhánh mới đúng 59% vẫn qua (gap-probe P0). */
 export const SO_CA_TOI_THIEU_NHANH_MOI = 30;
 export type NhanMau = { post_id: string; property_type: string | null };
-export type KetMau = { n: number; ap: number; dung: number; canDuoi: number | null; tiLeAp: number; the: number; usd: number; dat: boolean; thieuChu: number; chuaDoc: number; apMoi: number; dungMoi: number; canDuoiMoi: number | null };
+export type KetMau = { n: number; ap: number; dung: number; canDuoi: number | null; tiLeAp: number; the: number; usd: number; dat: boolean; thieuChu: number; chuaDoc: number; apMoi: number; dungMoi: number; canDuoiMoi: number | null; tranChung?: string };
 
 /** Đọc tệp nhãn dạng [[post_id, {property_type, …}], …] — chỉ giữ khoá bài và loại hình. */
 export function docTepNhan(noiDung: string): NhanMau[] {
@@ -573,6 +573,7 @@ export async function doMau(o: {
     && apMoi >= SO_CA_TOI_THIEU_NHANH_MOI && canDuoiMoi !== null && canDuoiMoi >= o.nguong;
   const kq: KetMau = {
     n: coBai.length, ap, dung, canDuoi, tiLeAp: coBai.length ? ap / coBai.length : 0, the, usd: lo.tongUsd, dat, thieuChu: chon.length - coBai.length, chuaDoc, apMoi, dungMoi, canDuoiMoi,
+    ...(lo.tranChung ? { tranChung: lo.tranChung } : {}),
   };
   if (!o.thu) {
     await c.query(`INSERT INTO ops_audit (actor, action, detail) VALUES ($1, 'doc-toan-bo:mau', $2)`,
