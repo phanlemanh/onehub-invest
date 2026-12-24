@@ -631,7 +631,7 @@ test("BT21-AC-6 không xanh giả", async () => {
     for (const k of o) kl(r, c, k, "chua-khai", ten);
     assert.equal(r.ma, 1, ten); assert.deepEqual(r.j.summary, { judged: 6, passed: 6, total: 7 }, ten);
   }
-  const khongDo = structuredClone(w.muc); khongDo.S08.completeness[0].measure = "thuoc_la";
+  const khongDo = structuredClone(w.muc); khongDo.S08.completeness.push({ ...khongDo.S08.completeness[0], measure: "thuoc_la" }); // thêm, không đổi tên: thước thật mất mức thì là «chưa khai»
   const kd = chay(w, { muc: khongDo });
   kl(kd, "S08", "completeness", "khong-do-duoc"); assert.deepEqual(kd.j.summary, { judged: 6, passed: 6, total: 7 }, "ô không đo được thì nguồn chưa được phán");
   const { rows: [cu] } = await db.query(`SELECT cadence_hours c, slo_hours s FROM "${w.s}".source_registry WHERE code='S08'`);
