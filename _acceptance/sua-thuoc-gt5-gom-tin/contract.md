@@ -5,7 +5,7 @@ slug: sua-thuoc-gt5-gom-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-24-sua-thuoc-gt5-gom-tin-design.md
 lo_trinh_ma: HT89
 approved_by: Mạnh
