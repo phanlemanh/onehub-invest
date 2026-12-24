@@ -203,7 +203,7 @@ async function tuChoi(l: Pick<LopTran, "goiCoTran">, lyDo: string, them: Record<
   assert.equal(nhan, 0, `${nhan} yêu cầu, chờ 0`);
 }
 test("E5 không nối được DB, model không có giá: không gọi", async () => {
-  await tuChoi(lop({ url: "postgres://x:x@127.0.0.1:1/x" }), "khong-noi-duoc-db");
+  await tuChoi(lop({ url: "postgres://127.0.0.1:1/x" }), "khong-noi-duoc-db");
   await tuChoi(lop(), "khong-co-gia", { model: "gateway:khong/co" });
   assert.deepEqual(await dong(), []);
 });
@@ -222,20 +222,17 @@ test("E5 nhà cung cấp thật chỉ gọi được từ máy thu và DB oneinv
   await tuChoi(lop({ tepVai: join(tam, "khong-co.env") }), "ngoai-may-thu", that);
   await tuChoi(lop({ tepVai: tepVai("thu2.env", "export VAI=\"may-thu\"\n") }), "ngoai-may-thu", { diaChi: "https://ai-gateway.vercel.sh/v1/ai" });
 });
-test("E5 máy chủ giả không được ghi tiền vào DB tên oneinvest", async (t) => {
-  // Kết nối chỉ đọc: kể cả khi mã sai, ca này không ghi được gì vào DB chung.
-  const u = new URL(DB);
+test("E5 máy chủ giả không được ghi tiền vào DB tên oneinvest: từ chối trước khi nối", async () => {
+  const u = new URL("postgres://127.0.0.1");
   u.pathname = "/oneinvest";
-  u.searchParams.set("options", "-c default_transaction_read_only=on");
-  const c = new pg.Client({ connectionString: u.toString() });
-  try { await c.connect(); } catch { return t.skip("cụm này không có DB oneinvest"); } finally { await c.end().catch(() => {}); }
+  u.port = "1"; // cổng chết: có nối thử thì lý do là khong-noi-duoc-db
   await tuChoi(lop({ url: u.toString() }), "ngoai-may-thu");
 });
 
 test("sổ tiền theo AI_SPEND_DATABASE_URL trước, rồi DATABASE_URL", async () => {
   const cu = process.env.AI_SPEND_DATABASE_URL;
   try {
-    process.env.AI_SPEND_DATABASE_URL = "postgres://x:x@127.0.0.1:1/x";
+    process.env.AI_SPEND_DATABASE_URL = "postgres://127.0.0.1:1/x";
     await tuChoi({ goiCoTran }, "khong-noi-duoc-db");
     delete process.env.AI_SPEND_DATABASE_URL;
     assert.equal(await mot({ goiCoTran }), "xong");

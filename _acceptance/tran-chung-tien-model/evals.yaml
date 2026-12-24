@@ -75,6 +75,7 @@ evals:
   - id: E10
     criterion: AC-9
     executor: ui-check
+    ref: config:executors.design.ui_check
     layer: ui-observed
     chay_rieng: true
     steps:

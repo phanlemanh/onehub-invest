@@ -180,6 +180,8 @@ export async function docTranChung(client: Truyvan, luc: Date = new Date(), c: C
 }
 
 const DB_THAT = "oneinvest";
+/** Tên DB trong URL; URL không đọc được thì null, tên thật còn được hỏi lại sau khi nối. */
+const dbCuaUrl = (url: string): string | null => { try { return decodeURIComponent(new URL(url).pathname.slice(1)); } catch { return null; } };
 const TEP_VAI = () => join(homedir(), ".config/onehub/hai-may.env");
 const laMayThu = (tep: string): boolean => {
   try {
@@ -239,6 +241,7 @@ export function taoLopTran(o: {
   async function giuCho(p: ThamSoGoi): Promise<{ id: string; giuUsd: number; gia: GiaModel }> {
     const that = !laNoiBo(p.diaChi);
     if (that && !laMayThu(o.tepVai ?? TEP_VAI())) throw new LoiTranKhongDocDuoc("ngoai-may-thu", "máy này không có vai may-thu");
+    if (!that && dbCuaUrl(o.url) === DB_THAT) throw new LoiTranKhongDocDuoc("ngoai-may-thu", `địa chỉ nội bộ không được ghi tiền giả vào DB ${DB_THAT}`);
     const nhom = nhomCua(cauHinh, p.viec);
     let c: pg.PoolClient | null = null;
     let hong = false;
@@ -315,10 +318,9 @@ export function taoLopTran(o: {
   };
 }
 
-const URL_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const lopTheoUrl = new Map<string, LopTran>();
 /** Sổ tiền ở AI_SPEND_DATABASE_URL, rồi DATABASE_URL, rồi DB máy thu mặc định; đọc lúc gọi. */
-export const urlSoTien = (): string => process.env.AI_SPEND_DATABASE_URL || process.env.DATABASE_URL || URL_MAC_DINH;
+export const urlSoTien = (): string => process.env.AI_SPEND_DATABASE_URL || process.env.DATABASE_URL || "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 /** Xin tiền, gọi, chốt tiền. */
 export function goiCoTran<T>(p: ThamSoGoi, goi: (lan: LanGui) => Promise<T>): Promise<T> {
   const url = urlSoTien();

@@ -38,5 +38,5 @@ test("E8 đọc sổ thật: tiền gồm mức giữ, từ chối đúng kỳ; 
     { ngayUsd: 0, ngayTran: 20, thangUsd: 56.5, thangTran: 500, dungNgay: [], dungThang: ["doc_lan_hai"] });
 });
 test("E8 bảng ai_spend vắng hay DB chết thì ném, bộ cảnh báo giữ nguyên trạng thái", async () => {
-  await assert.rejects(docAiSpendPg("postgres://x:x@127.0.0.1:9/x", GOC, new Date()));
+  await assert.rejects(docAiSpendPg("postgres://127.0.0.1:9/x", GOC, new Date()));
 });

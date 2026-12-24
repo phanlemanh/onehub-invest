@@ -77,7 +77,13 @@ async function kiemDong(r: { ma: number | null; loi: string }, truoc: number, ly
 }
 /** Địa chỉ không phải nội bộ mà vẫn về máy đếm: 0.0.0.0 nối tới chính máy này. */
 const ngoai = () => may.url.replace("127.0.0.1", "0.0.0.0");
-const DB_CHET = "postgres://oneinvest:oneinvest@127.0.0.1:9";
+const DB_CHET = "postgres://127.0.0.1:9";
+const urlOneinvest = () => {
+  const u = new URL("postgres://127.0.0.1");
+  u.pathname = "/oneinvest";
+  u.port = "1";
+  return u.toString();
+};
 type Ca = { ten: string; lyDo: string; env: () => Record<string, string>; hong?: string; lanh?: string };
 const CA: Ca[] = [
   { ten: "cổng DB chết", lyDo: "khong-noi-duoc-db", env: () => ({ AI_SPEND_DATABASE_URL: `${DB_CHET}/x` }) },
@@ -85,8 +91,8 @@ const CA: Ca[] = [
   { ten: "model không có giá", lyDo: "khong-co-gia", env: () => ({}), hong: `UPDATE ai_model_prices SET model = 'cat' WHERE model = '${MODEL}'`, lanh: `UPDATE ai_model_prices SET model = '${MODEL}' WHERE model = 'cat'` },
   { ten: "máy thu, DB tên khác", lyDo: "ngoai-may-thu", env: () => ({ ANTHROPIC_BASE_URL: ngoai(), HOME: nha("thu", "may-thu") }) },
   // Cổng chết: phép xét vai đứng trước, có hỏng thì cũng không chạm DB nào tên oneinvest.
-  { ten: "DB oneinvest, máy phát triển", lyDo: "ngoai-may-thu", env: () => ({ ANTHROPIC_BASE_URL: ngoai(), HOME: nha("pt", "may-phat-trien"), AI_SPEND_DATABASE_URL: `${DB_CHET}/oneinvest` }) },
-  { ten: "thiếu tệp vai", lyDo: "ngoai-may-thu", env: () => ({ ANTHROPIC_BASE_URL: ngoai(), HOME: nha("trong", null), AI_SPEND_DATABASE_URL: `${DB_CHET}/oneinvest` }) },
+  { ten: "DB oneinvest, máy phát triển", lyDo: "ngoai-may-thu", env: () => ({ ANTHROPIC_BASE_URL: ngoai(), HOME: nha("pt", "may-phat-trien"), AI_SPEND_DATABASE_URL: urlOneinvest() }) },
+  { ten: "thiếu tệp vai", lyDo: "ngoai-may-thu", env: () => ({ ANTHROPIC_BASE_URL: ngoai(), HOME: nha("trong", null), AI_SPEND_DATABASE_URL: urlOneinvest() }) },
 ];
 for (const ca of CA) {
   test(`E5 ${ca.ten}: 0 yêu cầu, thoát 7, một dòng lỗi`, async () => {

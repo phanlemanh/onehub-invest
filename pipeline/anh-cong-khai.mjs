@@ -27,7 +27,7 @@ import { gocAnh } from "./lib/vlm-anh.mjs";
 import { dieuKienTinAnh } from "./sync-cloud.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
-const DB_MAY_THU = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+const dbChinh = () => process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
 /** Đường tệp của một `local_file` dưới gốc kho thô (khuôn của vlm-anh: thư mục thị trường = phần trước «__»). Ra ngoài gốc → null. */
 export function duongTep(goc, local) {
@@ -172,7 +172,7 @@ export function goiModelQuaAgent(than, { dbUrl } = {}) {
   const ra = execFileSync("npx", ["tsx", "scripts/cong-anh-run.ts"], {
     cwd: join(fileURLToPath(new URL(".", import.meta.url)), "..", "agent"),
     // Lượt mẫu gọi nhà cung cấp thật nên tiền vẫn ghi ở DB máy thu, chỉ ai_calls sang DB của lượt.
-    env: dbUrl ? { ...process.env, AI_SPEND_DATABASE_URL: process.env.AI_SPEND_DATABASE_URL ?? DB_MAY_THU, DATABASE_URL: dbUrl } : process.env,
+    env: dbUrl ? { ...process.env, AI_SPEND_DATABASE_URL: process.env.AI_SPEND_DATABASE_URL ?? dbChinh(), DATABASE_URL: dbUrl } : process.env,
     input: `${JSON.stringify({ id: "1", ...than })}\n`, encoding: "utf8", maxBuffer: 1 << 24, timeout: 180_000,
   });
   const dong = JSON.parse(ra.trim().split("\n").pop());
@@ -192,7 +192,7 @@ async function main() {
   }
   const loai = lay("dich") ?? "thu-muc";
   const dich = taoDich(loai === "supabase" ? { loai } : { loai, thuMuc: lay("thu-muc") ?? join(process.env.HOME ?? ".", "onehub-anh-cong-khai") });
-  const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? DB_MAY_THU });
+  const client = new pg.Client({ connectionString: dbChinh() });
   await client.connect();
   try {
     await client.query("BEGIN");
