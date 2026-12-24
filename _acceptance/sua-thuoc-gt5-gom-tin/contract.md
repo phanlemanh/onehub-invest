@@ -5,11 +5,11 @@ slug: sua-thuoc-gt5-gom-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-24-sua-thuoc-gt5-gom-tin-design.md
 lo_trinh_ma: HT89
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-24
 ---
 
 # Acceptance Contract: sua-thuoc-gt5-gom-tin
@@ -58,7 +58,7 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
 
 ## Notes
 
-- **Đổi so với bản Mạnh duyệt sáng 24/12**, chờ Mạnh duyệt lại:
+- **Đổi so với bản Mạnh duyệt sáng 24/12**, Mạnh duyệt lại chiều 24/12:
   - Bản cũ, ngoài phạm vi: «Ghim lại hồ sơ GT5: lưới trước gộp không đòi, và hàng này không sửa báo cáo đã ký.» Vế đầu sai: PR sửa các thước nằm trong hồ sơ GT5 nên CI soát
     cả hồ sơ ấy, và mã ghim `ecd12e8d7` từ 19/12 đã cũ so với main.
   - Bản cũ, AC-4: «…và báo cáo đã ký của GT5 không đổi dòng nào». Bản mới cho đúng phần ghi của một lượt ghim lại, không gì khác; `rang/ghim-lai.mjs` canh.
