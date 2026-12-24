@@ -65,8 +65,8 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
   vẫn thấy chữ «Đất».
 - AC-10: Given diff từ merge-base với `origin/main`, When soát, Then tệp đổi chỉ thuộc `data-api/src/contract/{listing,property,openapi}.ts`,
   `data-api/src/docs/tham-chieu.ts`, `data-api/README.md`, `data-api/test/**`, `pipeline/mappings.yaml`, một migration mới và tệp lùi của nó,
-  ba test của app ở AC-9, hồ sơ này, design doc, plan, ROADMAP, hàng PB44 của lộ trình và hai bản đồ máy sinh; mọi test data-api và
-  typecheck xanh.
+  ba test của app ở AC-9, hồ sơ này, design doc, plan, ROADMAP, hàng PB44 của lộ trình, hai bản đồ máy sinh và sổ
+  `_acceptance/so-gioi-han.tsv` do bộ công cụ tự ghi (chỉ thêm dòng của hồ sơ này); mọi test data-api và typecheck xanh.
 
 ## Chọn khác thì sửa gì
 
