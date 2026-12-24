@@ -35,7 +35,7 @@ export const BUILDING_KEYS: readonly KhoaHopDong[] = [
   { key: "universalPropertyId", resource: "Building", ddField: "UniversalPropertyId", type: "string", why: "UPI của toà" },
   { key: "buildingKey", resource: "Building", ddField: "BuildingKey", type: "string", why: "khoá mờ bld_… của danh bạ" },
   { key: "buildingName", resource: "Building", ddField: "BuildingName", type: "string", why: "tên toà, lấy từ nguồn có thứ tự ưu tiên cao nhất còn tên toà" },
-  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu của dự án ấy, không phải cụm; null khi toà không nằm trong phân khu nào" },
+  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu của dự án ấy, không phải cụm hay khu theo loại hàng (thương mại dịch vụ, bãi xe); null khi toà không nằm trong phân khu có tên riêng nào" },
   { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "tên dự án gần toà nhất" },
   { key: "projectId", resource: "extension", type: "integer", why: "id nút dự án của kho — khoá để gọi ?project=" },
   { key: "city", resource: "Building", ddField: "City", type: "string", lookup: "City", localValue: "tên phường/xã (ADR-0013 §4: địa chỉ VN chỉ còn phường/xã + tỉnh)", why: "phường của toà khi nút toà nằm trong đúng một phường" },

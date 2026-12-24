@@ -158,7 +158,7 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
 | `buildingKey` | Building.BuildingKey | opaque `bld_…` key |
 | `buildingName` | Building.BuildingName | building name |
-| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it; null when the building is in no sub-zone |
+| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it nor a commercial or parking area; null when the building is in no named sub-zone |
 | `subdivisionName` | Building.SubdivisionName | name of the nearest project above the building |
 | `projectId` | extension | project node id — pass it as `?project=` |
 | `city` | Building.City | ward (Vietnamese addresses are ward + province) |
