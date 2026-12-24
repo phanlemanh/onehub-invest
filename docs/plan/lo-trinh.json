@@ -10462,6 +10462,34 @@
       "ghi_chu": "Hạng T2: không migration, không DDL cloud. Sổ dự án tự lên cloud qua cloud-sync; /v1/properties chỉ đổi khi triển khai data-api (lời riêng của Mạnh). Phần A (route) dựng trên main; phần B (sổ dự án, đối chiếu, đếm trên bản chép, tài liệu 0.3.1) sau khi PB41 gộp. Sửa loại ba nút building vẫn là DA8. GS cho PB42 tự thêm hàng 22/12."
     },
     {
+      "ma": "PB43",
+      "slug": "so-nha-khong-ra-ngoai",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB43"
+      ],
+      "hang": "T2",
+      "vai": "Người xem tin và lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "API1"
+      ],
+      "cau_giao": "Người xem tin và lập trình viên của khách API thấy tên đường của tin mà không thấy số nhà, số ngõ; tên đường có số như «3 Tháng 2» vẫn nguyên",
+      "bat_khi": "Đo trên bản chép DB máy thu bằng mã thật: tin còn lộ số nhà hay số ngõ ở API từ 10.664 xuống tối đa 30, ở trang tin từ 2.931 xuống tối đa 30 (đo 23/12); không tên đường mang số nào bị cắt",
+      "vi_sao": "Hàng 12, mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md (PR 846): ô đường của S06 lẫn số nhà, API trả nguyên ô, trang tin chỉ cắt số đầu chuỗi. FRAMING §3.3 cấm hiện số nhà người đăng đã giấu. Mức bỏ đã chốt ở Cổng Phạm vi 23/12: cả API lẫn trang tin, bỏ cả số ngõ, giữ chữ ngõ, hẻm.",
+      "vung": [
+        "data-api/src/lib/ten-duong.ts",
+        "data-api/src/routes/listings.ts",
+        "data-api/src/contract/listing.ts",
+        "data-api/test",
+        "app/src/lib/ten-duong.ts",
+        "app/src/lib/offers-public.ts",
+        "app/tests"
+      ],
+      "ghi_chu": "Chưa gắn mốc (GS 23/12). Không migration, không ghi DB, không chạm cloud. API trên vnre.io chỉ đổi khi triển khai bản mới, cần lời riêng của Mạnh."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
@@ -11108,6 +11136,27 @@
         "pipeline/sql/460_thuoc-do-tre.sql"
       ],
       "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
+    },
+    {
+      "ma": "HT90",
+      "slug": "hai-ca-app-chap-chon",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT90"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Hai ca test app thôi đỏ ngẫu nhiên: ca TA-AC-3 không mất số đếm khi đầu ra tiến trình con tới muộn, ca DO3-AC-7 không đỏ khi lượt chạy vắt qua nửa đêm giờ Việt Nam",
+      "bat_khi": "Dựng đúng cảnh gây đỏ thì bản cũ đỏ và bản sửa xanh: đầu ra tới sau khi tiến trình con thoát; nửa đêm rơi vào giữa lúc chốt ngày và lúc ghi. Mất số thật trong cùng một ngày vẫn đỏ",
+      "vi_sao": "TA-AC-3 đỏ trên CI của PR 856 (23/12); DO3-AC-7 đỏ quanh 00:00 ngày 07/12 và 24/12 trên khe chấm. Mỗi lần đỏ oan tốn một lượt chạy lại. GS cấp mã 24/12.",
+      "vung": [
+        "app/tests/api-surface-tep-an.test.tsx",
+        "app/tests/do-lam-giau.test.tsx"
+      ],
+      "ghi_chu": "Chỉ sửa test, không đụng mã sản phẩm."
     },
     {
       "ma": "HT91",
