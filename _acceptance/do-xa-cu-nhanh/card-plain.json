@@ -1,0 +1,84 @@
+{
+ "feature_plain": "Mỗi lượt nạp tin S03 dựng tin xong sớm hơn: trên M5 từ 228 xuống 145 giây, mà mọi tin và nơi gắn khu vực giữ nguyên. Máy thu ước bớt khoảng 80 tới 130 giây mỗi lượt.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chạy cả cách cũ lẫn cách mới ở mọi lần dò thật trong một lượt dựng tin, khoảng 351 nghìn lần, và không được lệch lần nào."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ so trên mọi chữ bài khác nhau với tên xã cũ của cả 34 tỉnh, khoảng 7,6 triệu cặp, không được lệch cặp nào."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ thử mọi tên xã cũ thật trên nhiều khuôn câu: viết hoa, viết tắt, gọi hai ba tên, chữ kiểu. Sáu cách cố ý làm sai đều phải bị bắt."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ dựng tin bằng cách cũ rồi cách mới trên cùng dữ liệu; mọi tin S03 và mọi trường phải bằng nhau."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chạy lại tám phép kiểm anh đã ký ở PX1 danh bạ phường xã, không sửa câu kiểm nào."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có cách lùi và lệnh kiểm sau khi gộp: tin nào đổi khu vực thì soi lại bằng cả hai cách, khác nhau là lùi."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG đạt nếu mỗi lượt trên M5 nhanh hơn chưa tới 60 giây; bản nháp đo được khoảng 83 giây."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không dò phường hiện hành nhanh hơn, không đổi nhịp nạp: việc của PL22."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi luật: vẫn chỉ nhận tên xã cũ khi bài ghi rõ «phường» hay «xã», vẫn không đoán khi hai xã cùng khớp."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không gắn lại tin cũ, vì kết quả không đổi."
+  }
+ ],
+ "scope_plain": "Những việc để ngoài vòng này:",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Chữ của bài: gọi một tên, gọi nhiều tên, có «phường» mà không có tên, có tên mà không có «phường», không có gì, rỗng."
+  },
+  {
+   "i": 1,
+   "p": "Danh sách tên: đủ, rỗng, tỉnh không có, tên cùng độ dài, tên nằm trong tên khác."
+  },
+  {
+   "i": 2,
+   "p": "Nơi dùng: chỉ bước dựng tin S03 gọi hàm này; S06 không đi qua."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bài gọi hai tên chưa được tả và chưa có ca thử. Đã viết rõ luật, thêm năm khuôn câu; đã chạy, không lệch."
+  },
+  {
+   "i": 1,
+   "p": "Mức dừng sau khi gộp chưa có cách đo. Đã thêm lệnh kiểm và phép thử cho chính lệnh ấy."
+  },
+  {
+   "i": 2,
+   "p": "Tám phép kiểm cũ mà chỉ có hai lệnh chạy lại. Đã thêm hai lệnh để phủ đủ tám."
+  },
+  {
+   "i": 3,
+   "p": "Chữ kiểu như 𝗔 đứng sát tên chưa có ca thử. Đã thêm và chạy, không lệch."
+  },
+  {
+   "i": 4,
+   "p": "Hai con số nói mạnh hơn số đo. Đã sửa, và lấy mốc so sánh sau buổi áp GT17."
+  }
+ ]
+}

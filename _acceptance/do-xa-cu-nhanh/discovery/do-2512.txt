@@ -1,0 +1,15 @@
+Đo 21:55 tới 22:18 UTC ngày 24/12 (04:55 tới 05:18 ngày 25/12 giờ VN) trên M5, bản chép DB máy thu; hàm mới là bản nháp ở moi.mjs
+bài S03 558467 · bài S05 100 · 18 nhân · node v24.21.0
+[1] lượt gọi thật: 351044 lần gọi, 0 lần ra xã, LỆCH 0
+[2] hàm cũ: cả lượt dựng tin 223.7 s, riêng hàm 80.7 s, 351044 lần gọi, 0 ra xã · tải 4.3 5.6 5.4
+[2] hàm mới: cả lượt dựng tin 145.5 s, riêng hàm 0.3 s, 351044 lần gọi, 0 ra xã · tải 3.2 4.2 4.8
+[2] hàm cũ: cả lượt dựng tin 231.7 s, riêng hàm 84.5 s, 351044 lần gọi, 0 ra xã · tải 4.0 4.1 4.7
+[2] hàm mới: cả lượt dựng tin 143.5 s, riêng hàm 0.3 s, 351044 lần gọi, 0 ra xã · tải 3.5 3.9 4.4
+[2] so cũ và cũ (đối chứng): 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+[2] so cũ và mới: 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+[2] so cũ và mới, lần hai: 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+[3] 224942 chữ bài khác nhau × 34 thị trường, 8572 tên xã cũ · băm tên f062cb6cd769
+[3] 7648028 cặp, ra xã 170, LỆCH 0 · tổng giây hàm cũ 1760, hàm mới 5.6 · 301 s đồng hồ
+[3] bản hỏng «bỏ soát hết tên»: lệch 0
+[3] bản hỏng «lấy tên ngắn nhất»: lệch 2
+[3] bản hỏng «không nhường khi hai xã cùng độ dài»: lệch 0
