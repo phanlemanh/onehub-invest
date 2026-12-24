@@ -148,9 +148,8 @@ test("DN4-AC-11/mot: trường hồ sơ khi có hồ sơ, null khi chỉ có to�
   assert.equal(b.status, 200);
   assert.equal(b.than.data.buildingCount, 1, "DN4-AC-11 dự án chỉ có toà dưới phân khu phải đếm toà");
   assert.equal(b.than.data.city, `DN4P Phường ${HAT}`, "DN4-AC-11 phường từ area_ids khi không hồ sơ");
-  assert.equal(b.than.data.subzoneCount, 1, "DA83 dự án không hồ sơ vẫn đếm phân khu có tên riêng từ danh bạ");
   for (const k of PROJECT_KEY_NAMES.filter((k) => ![
-    "projectId", "subdivisionName", "slug", "city", "buildingCount", "subzoneCount",
+    "projectId", "subdivisionName", "slug", "city", "buildingCount",
     "alternateNames", "stateOrProvince", "unitCount", "catalogTier", "status", "modificationTimestamp",
   ].includes(k))) {
     assert.equal(b.than.data[k], null, `DN4-AC-11 dự án không hồ sơ: ${k} phải null`);

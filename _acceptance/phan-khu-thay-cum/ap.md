@@ -54,11 +54,11 @@ git fetch -q origin main && MAIN=$(git rev-parse 'FETCH_HEAD^{commit}') && CAY=$
   && echo "main $MAIN · cây data-api $CAY · cha $CHA · ảnh chụp $ANH" && git diff --stat "$CHA" "$ANH"
 ```
 
-Danh sách phải đúng 15 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
+Danh sách phải đúng 14 tệp (đo 24/12 với cây 0.3.1 `a2d4d16e1`); có tệp khác thì dừng và soát việc của tệp ấy trước:
 
 - `README.md`, `src/contract/openapi.ts`, `src/contract/project.ts`, `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `src/lib/du-an-gan-nhat.ts`,
   `src/lib/phan-khu-tra-ra.ts`, `src/routes/properties.ts`
-- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `projects`, `toa-treo-sau`, `toa-treo-sau-that`
+- trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `toa-treo-sau`, `toa-treo-sau-that`
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main

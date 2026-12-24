@@ -60,6 +60,7 @@ case "$CHE_DO" in
     cd data-api
     NODE_THEM="$TSX" chay_ca '^DA83-projects/' 1 test/phan-khu-thay-cum.test.ts ;;
   api)
+    # Bộ ca tự cấy chạy TRƯỚC phép đếm có chủ đích: ca db-sach chứng minh không dòng cấy nào sang được DB đếm, nên con số vẫn là 33.
     tren_db_trong da83pc api-cay-trong
     tren_db da83p api-trong ;;
   api-cay-trong)
@@ -67,7 +68,7 @@ case "$CHE_DO" in
     NODE_THEM="$TSX" chay_ca '^DA83-api/' 4 test/phan-khu-thay-cum.test.ts ;;
   api-trong)
     cd data-api
-    NODE_THEM="$TSX" chay_ca '^DA83-api-that/' 3 "../$RANG/api-that.mts" ;;
+    NODE_THEM="$TSX" chay_ca '^DA83-api-that/' 4 "../$RANG/api-that.mts" ;;
   tin) tren_db da83i tin-trong ;;
   tin-trong)
     cd app
@@ -85,10 +86,6 @@ case "$CHE_DO" in
       data-api/test/projects.test.ts data-api/test/properties.test.ts data-api/test/properties-ban-chieu.test.ts data-api/test/toa-treo-sau.test.ts \
       | /usr/bin/grep -E '^[-+][^-+]' | /usr/bin/grep -v -E 'chayLuatCu|tenSubzoneGan|cum: (`PB42 Cụm|"S1")|└─ CUM' || true)
     LECH="$LECH$(git diff -U0 "$GOC" -- pipeline/lam-tuoi-so-du-an.test.mjs | /usr/bin/grep -E '^-[^-]' || true)"
-    # Dự án không hồ sơ mà có phân khu: sổ đếm từ danh bạ (AC-4) nên subzoneCount là 1, không còn null. Đúng ba dòng này ở projects.test.ts.
-    LECH=$(printf '%s\n' "$LECH" | /usr/bin/grep -v -x -F -e '-    "projectId", "subdivisionName", "slug", "city", "buildingCount",' \
-      -e '+    "projectId", "subdivisionName", "slug", "city", "buildingCount", "subzoneCount",' \
-      -e '+  assert.equal(b.than.data.subzoneCount, 1, "DA83 dự án không hồ sơ vẫn đếm phân khu có tên riêng từ danh bạ");' || true)
     [ -z "$LECH" ] || { printf '%s\n' "$LECH"; echo "chay.sh hoi-quy: dòng đổi ngoài danh sách đóng"; exit 1; }
     chay_ca '^PB4[12]-' 35 pipeline/lam-tuoi-so-du-an.test.mjs
     # Ba lượt lần lượt, không song song: máy thu còn thu tin và đồng bộ. Tệp sổ cấy vùng của riêng nó nên cần DB trống từ migration.
