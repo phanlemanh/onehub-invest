@@ -105,7 +105,7 @@ const nap = {
   s08: (s, id, n) => db.query(`INSERT INTO "${s}".stg_s08_inventory (source_id, snapshot_id, project_id, state, product_code, payload) SELECT 'u'||g, $1, 'p', 'notSold', 'x', '{}' FROM generate_series(1,$2::int) g`, [id, n]),
   s09: (s, id, trang) => chen(s, "stg_s09_danh_ba", trang.map(([duAnId, tongNguon, can], i) => ({ snapshot_id: id, dong: i + 1, kind: "quy-can", source_id: `${duAnId}-${i}`,
     // như bộ thu ghi: trang lỗi có payload null và tongNguon 0; phản hồi thiếu tổng cũng ra tongNguon 0
-    payload: can === null ? null : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
+    payload: can === null ? "null" : { data: Array.from({ length: can }, (_, k) => ({ id: `${i}-${k}` })), meta: tongNguon === null ? {} : { total: tongNguon } }, meta: { duAnId, trang: i, tongNguon: tongNguon ?? 0 } }))),
   s10: (s, id, ds) => chen(s, "stg_s10_stock", ds.map((p, i) => ({ stock_id: `k${i}`, source_id: `${id}-${i}`, project_id: String(p), block_type: 177, snapshot_id: id, raw_row: "x" }))),
 };
 
@@ -429,7 +429,7 @@ test("BT21-AC-5 quá mức chỉ ở kho đuôi, chỉ ở kho số của S06", 
   const r = chay(w);
   kl(r, "S06", "pacing", "lech"); assert.match(r.o("S06", "pacing").reasons.join("|"), /^đuôi: 4\/3 bản ngày 24\/12$/);
   const goc = banPha("ban-thu.mjs", "export function docNhip(ds, { now }) {", "export function docNhip(ds, { now }) { ds = ds.filter((b) => b.dir.includes(\"collector/snapshots\"));");
-  kl(chay(w, { goc }), "S06", "pacing", "dat", "chiều đỏ: chỉ đọc kho quét đủ thì không thấy");
+  kl(chay(w, { goc }), "S06", "pacing", "khong-do-duoc", "chiều đỏ: chỉ đọc kho quét đủ thì không thấy lệch của kho đuôi");
   const w2 = await theGioi();
   ghiBan(w2.goc, "S06", truoc(5), { kho: "so", n: 4 }); // 1 + 4 mục, mức 4
   assert.match(chay(w2).o("S06", "pacing").reasons.join("|"), /^số người bán: 5\/4 mục ngày 24\/12$/);
