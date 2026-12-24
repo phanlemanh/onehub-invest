@@ -58,7 +58,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-bat-doi-gia-cung-can-E2-r2
   exit_code: 0
   baseline: red
-  verifier: không có nguồn
+  verifier: pipeline/scripts/lich-su-gia.test.mjs
   verified_at: 2026-12-23T22:02:24Z
   output: |
     ℹ duration_ms 91.927709
@@ -94,7 +94,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-bat-doi-gia-cung-can-E5-r2
   exit_code: 0
   baseline: red
-  verifier: không có nguồn
+  verifier: pipeline/scripts/gom-tin-doi-gia.test.mjs
   verified_at: 2026-12-23T22:02:24Z
   output: |
     ℹ duration_ms 133.89975
@@ -118,7 +118,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-bat-doi-gia-cung-can-E7-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/cong-tac-gom-tin.test.mjs
   verified_at: 2026-12-23T22:02:24Z
   output: |
     ℹ duration_ms 18132.927459
@@ -185,7 +185,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-bat-doi-gia-cung-can-E12-r1
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/gom-bai-anh.test.mjs
   verified_at: 2026-12-23T15:13:46Z
   carried_from_round: 1
   output: |

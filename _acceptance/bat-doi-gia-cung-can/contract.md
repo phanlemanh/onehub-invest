@@ -193,3 +193,5 @@ hàng này chạm thêm tệp của hai hồ sơ ấy. Ba hồ sơ ghim lại c�
 - Test chạm DB và lệnh trên bản chép chỉ chạy trên M5 hoặc dưới khoá s4. Kho công khai: ca thử không chứa chữ bài, tên, SĐT thật.
 - Bộ test pipeline chạy trọn trên M5 ngày 23/12 tại c92058bcf (mã có AC-10), DB riêng của lượt: nửa a 1.017 đạt, 21 bỏ qua, 0 đỏ; nửa b 1.239 đạt, 2 bỏ qua, 0 đỏ.
   Ngoài `npm test`, ba ca đỏ sẵn trên `main` và không đụng tới tệp của hàng này: hai ca AC-3 ở `lib/thi-truong.test.mjs`, một ca RTLD-AC-7 ở `lib/thu-lai-deadlock.test.mjs`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Báo cáo chấm: bốn dòng nguồn của E2, E5, E7, E12 được sửa tay sau lượt chấm theo lời Mạnh, vì lưới của kit từ chối «không có nguồn»; bốn lệnh đã chạy lại và đạt đủ số ca.
