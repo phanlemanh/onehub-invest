@@ -67,7 +67,7 @@ evals:
     cmd: config:executors.test.hvb_db
     chay_rieng: true
     paths: ["pipeline/hang-viec/**", "pipeline/scripts/hang-viec-bong.test.mjs"]
-    expected: "exit 0; ca HVB-AC-7: cây import của bong.mjs không có node:child_process, không có tệp import hay transform nào của S06; chạy đủ năm chế độ dưới vai DB chỉ được ghi hai bảng thì vẫn xong; số dòng mọi bảng khác không đổi. Chiều đỏ: bản phá gọi một tiến trình con phải đỏ «bóng chạy việc»"
+    expected: "exit 0; ca HVB-AC-7: cây import của bong.mjs không có node:child_process, không có tệp import hay transform nào của S06; chạy đủ năm chế độ dưới vai DB chỉ được ghi hai bảng thì vẫn xong; số dòng mọi bảng khác không đổi; pg_locks giữa nhịp: ngoài hai bảng của bóng chỉ có khoá đọc; nạp cùng một snapshot bằng bước nạp thật, có và không có bóng gọi liên tục, bảng đích giống từng ô. Chiều đỏ: bản phá gọi một tiến trình con phải đỏ «bóng chạy việc»; bản phá giữ khoá ghi trên bảng nạp phải đỏ «bóng giữ khoá»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
@@ -75,7 +75,7 @@ evals:
     cmd: config:executors.test.hvb_db
     chay_rieng: true
     paths: ["pipeline/hang-viec/**", "pipeline/so-luot-chay/chay.sh", "pipeline/scripts/hang-viec-bong.test.mjs"]
-    expected: "exit 0; ca HVB-AC-8 gọi chay.sh thật trên bản chép cây: năm ca cấy: bóng thoát 1, bóng treo cứng không nhả vòng lặp, bóng chậm 10 giây rồi xong, công tắc tắt, DB chưa có 185: cả năm lần sổ vẫn thêm đủ dòng và giống từng ô với lượt không có bóng; mã lịch lần lượt 20, 21, 0, 0, 0 và dòng in gọi tên bóng; ca treo dừng trong 25 giây, không để sót tiến trình con; nạp thoát 3 thì mã lịch là 3; gọi kèm đối số thì bóng không chạy. Chiều đỏ: bản phá gọi bóng trước bước nạp phải đỏ «sổ thiếu dòng»"
+    expected: "exit 0; ca HVB-AC-8 gọi chay.sh thật trên bản chép cây: năm ca cấy: bóng thoát 1, bóng treo cứng không nhả vòng lặp, bóng chậm 10 giây rồi xong, công tắc tắt, DB chưa có 185: cả năm lần sổ vẫn thêm đủ dòng và giống từng ô với lượt không có bóng; mã lịch lần lượt 20, 21, 0, 0, 0 và dòng in gọi tên bóng; ca treo dừng trong 25 giây, không để sót tiến trình con; nạp thoát 3 thì mã lịch là 3; gọi kèm đối số thì bóng không chạy; HOME mới chưa có tệp công tắc thì bóng không chạy và in «đang tắt». Chiều đỏ: bản phá gọi bóng trước bước nạp phải đỏ «sổ thiếu dòng»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8

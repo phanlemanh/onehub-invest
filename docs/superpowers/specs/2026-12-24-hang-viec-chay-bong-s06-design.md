@@ -123,8 +123,8 @@ Vì sao không ghi ra tệp: ADR-0020 điều 1 đặt hàng việc trong DB đa
 - Bóng chạy sau khi bước nạp đã xong và đã có mã thoát, nên bóng hỏng, treo hay chậm không đổi được dòng sổ nào.
 - **Trần riêng 20 giây**, đặt ở ngoài tiến trình bóng, nên bóng treo cứng vẫn bị dừng.
 - **Mã thoát riêng:** bước nạp khác 0 thì lịch mang mã của bước nạp. Bước nạp 0 thì bóng hỏng cho mã 20, quá trần cho mã 21. Dòng in gọi tên bóng.
-- **Công tắc tắt:** có tệp `~/.config/onehub/hang-viec-bong.tat` thì `chay.sh` không gọi bóng, in một dòng, lịch thoát theo bước nạp. Tệp chứ không phải dòng trong DB, để tắt được cả khi mã của bóng
-  hỏng ngay lúc nạp. Quãng tắt hiện thành bỏ sót hay muộn trong báo cáo, không biến mất.
+- **Công tắc, mặc định TẮT** (đổi 24/12 theo giám sát, trước đó là tệp `.tat`): chỉ khi có tệp `~/.config/onehub/hang-viec-bong.on` thì `chay.sh` mới gọi bóng; không có thì in một dòng «đang tắt», lịch
+  thoát theo bước nạp. Tệp chứ không phải dòng trong DB, để tắt được cả khi mã của bóng hỏng ngay lúc nạp. Quãng tắt sau khi đã có mốc hiện thành bỏ sót hay muộn trong báo cáo, không biến mất.
 - Chưa áp 185 thì bóng in một dòng và thoát 0: kéo `main` về trước khi áp không làm lịch đỏ. `--bao-cao` lúc ấy thoát 2.
 - Không in dòng `JOB STEP` cho bóng: chuỗi bước của lịch này đã khai và đã được bộ thử BT6 ghim là một bước. Bóng có sổ riêng ở §4.
 
@@ -143,5 +143,5 @@ sửa ca thử nào của hai hồ sơ ấy. Trước khi gộp, chạy lại l�
 
 ## 7. Triển khai
 
-Sau gộp, dưới khoá máy thu: sao lưu không cần (hai bảng mới, không chạm bảng cũ), áp 185, chạy `bong.mjs --thu`, đọc kết quả, rồi để lịch tự gọi. Đồng hồ 7 ngày tính từ mốc mà
+Sau gộp, dưới khoá máy thu: sao lưu không cần (hai bảng mới, không chạm bảng cũ), áp 185, chạy `bong.mjs --thu`, đọc kết quả, rồi tạo tệp công tắc để lịch gọi. Đồng hồ 7 ngày tính từ mốc mà
 nhịp đầu ghi. Lùi: bỏ hai bảng bằng `db/migrations/lui/lui-185.sql`; bóng tự về «chưa áp 185», không ảnh hưởng bước nạp.
