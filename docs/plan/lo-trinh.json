@@ -318,7 +318,7 @@
     },
     {
       "ma": "MSD2",
-      "ten": "Vòng phút: một bài S03 thành tin đã làm giàu có trên API trong 10 phút",
+      "ten": "Vòng phút: một bài S03 hiện trên cổng Invest và API trong 10 phút; thời gian làm giàu báo riêng",
       "ten_ngan": "MSD2 — vòng phút",
       "loai": "phat-hanh",
       "dot": "nen-ba-tang-1512",
@@ -333,7 +333,7 @@
         "HT74",
         "ZC29"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng này bị vòng học chặn: tin chỉ đầy ở ô máy đã được tự áp. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TT2, PL22 dời từ MSV2-sau (PL22 cùng thước với BT7, BT8); PL31b từ hàng chưa có mốc (sổ tiền model, cần trước khi TT2 chạy 24/7). Việc đang dở ở mốc khác mà vòng này cần: PB40 (MSA-sau), AC5 (MS5c-sau). Chờ điều kiện: BT15. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận ZC29 (dòng JOB STEP ghi giờ đồng hồ, đo khúc «tệp snapshot → bảng nạp» của S03; Mạnh «mang sang MSD»); ghim đỏ vì test chập chờn BT1-AC-1 × nhip-song-db, sửa test trước. 20/12: thêm HT68 (test nhịp sống không ghi tệp tạm vào cây kho) đứng trước ZC29, vì ghim lại ZC29 đỏ do ca chập chờn này."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Đích 10 phút tính tới lúc tin hiện, làm giàu báo riêng (Mạnh 24/12 «Lúc tin hiện», ROADMAP §3 mục 83). Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng học chặn phần làm giàu, không chặn đích lúc tin hiện: tin chỉ đầy ở ô máy đã được tự áp. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TT2, PL22 dời từ MSV2-sau (PL22 xếp ngay sau HT85, không gộp vào BT7, BT8 vì hai hàng ấy là của S06); PL31b từ hàng chưa có mốc (sổ tiền model, cần trước khi TT2 chạy 24/7). Việc đang dở ở mốc khác mà vòng này cần: PB40 (MSA-sau), AC5 (MS5c-sau). Chờ điều kiện: BT15. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận ZC29 (dòng JOB STEP ghi giờ đồng hồ, đo khúc «tệp snapshot → bảng nạp» của S03; Mạnh «mang sang MSD»); ghim đỏ vì test chập chờn BT1-AC-1 × nhip-song-db, sửa test trước. 20/12: thêm HT68 (test nhịp sống không ghi tệp tạm vào cây kho) đứng trước ZC29, vì ghim lại ZC29 đỏ do ca chập chờn này."
     },
     {
       "ma": "MSD3",
@@ -376,7 +376,7 @@
         "NB12",
         "DO1b"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (15/12: 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100 nhãn. Không nâng nấc nào ở lượt cắt này. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): NB2, NB5, NB6, NB7, NB3, NB12, DO1b từ hàng chưa có mốc. Chờ điều kiện: BT25 (cần lời về model trọng tài, luật 6). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (15/12: 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100 nhãn. Không nâng nấc nào ở lượt cắt này. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): NB2, NB5, NB6, NB7, NB3, NB12, DO1b từ hàng chưa có mốc. Chờ điều kiện: BT25 (đã có lời về model trọng tài, ROADMAP §3 mục 82; còn chờ NB7). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
     {
       "ma": "MSD5",
@@ -1086,7 +1086,7 @@
       "cau_giao": "Tin S03 mới tự hiện trên cổng Invest và API trong khoảng 10 phút kể từ lúc bài vào máy, cả ngày lẫn đêm; làm giàu báo riêng; phần rút của HT85 và HT98 không tính vào hàng này",
       "vai": "nen",
       "tieu_chi": 10,
-      "vi_sao": "F4: hiện p50 335 phút, p95 1.448 phút tới stg (nạp lô 00:00). Có thể cần ZCode đổi nhịp nạp.",
+      "vi_sao": "Đo 25/12 trên 559 tin S03 vào máy 22–24/12: từ lúc vào máy tới lúc hiện p50 48 phút, p90 92 phút. Có thể cần ZCode đổi nhịp nạp.",
       "hang": "T3",
       "dung_tren": [],
       "slug": "duong-theo-tung-tin",
@@ -1096,7 +1096,7 @@
       "phu": [
         "C2.6"
       ],
-      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút». 17/12: dời vào MSD2. 24/12: Mạnh xếp ngay sau HT85 (ROADMAP §3 mục 83). Hàng HT85 chưa ở main; khi có thì ghi HT85 vào ô cần xong trước."
+      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút». 17/12: dời vào MSD2. 24/12: Mạnh xếp ngay sau HT85 (ROADMAP §3 mục 83). VIỆC PHẢI LÀM: khi hàng HT85 đã ở main thì thêm HT85 vào dung_tren của hàng này (thêm sớm hơn thì scripts/check-lo-trinh.sh mutation đỏ)."
     },
     {
       "ma": "PL25",
@@ -10894,12 +10894,12 @@
         "BT6"
       ],
       "cau_giao": "Lịch đo chỉ tiêu thu và ba lịch sao lưu ra SSD có tệp bọc trong kho, in giờ từng bước bằng JOB STEP và vào sổ lượt chạy",
-      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; số lịch có sổ tăng thêm 4 trên 25; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
+      "bat_khi": "Trên máy thu, sau một lượt thật của mỗi lịch: lịch chạy từ tệp bọc trong kho; số lịch có sổ tăng thêm 4 trên 24; trạng thái lượt trong sổ khớp mã thoát của tệp bọc",
       "vi_sao": "BT6 phủ 6 trên 25 lịch vì chỉ sáu lịch đã in JOB STEP; bốn lịch này có tệp bọc ngoài kho và chưa in giờ. Giám sát cắt 23/12.",
       "vung": [
         "pipeline/so-luot-chay/**"
       ],
-      "ghi_chu": "Đo chỉ tiêu thu: làn Claude; ba lịch sao lưu: điều phối liên làn. Sau ZC36, ZC37 và hàng này sổ phủ 19 trên 25; sáu lịch còn lại theo dõi qua launchd (HT82), không vào sổ. Hàng nền, miễn số trên màn."
+      "ghi_chu": "Đo chỉ tiêu thu: làn Claude; ba lịch sao lưu: điều phối liên làn. Sau ZC36, ZC37 và hàng này sổ phủ 18 trên 24 (11 + 3 + 4, đếm 25/12 từ pipeline/so-luot-chay/job-theo-lich.mjs của nhánh ZC36; lịch thứ 25, của S16, đã gỡ 24/12); sáu lịch còn lại theo dõi qua launchd (HT82), không vào sổ. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "BT6b",
@@ -11312,12 +11312,12 @@
       ],
       "cau_giao": "Kho cảnh báo riêng tư báo trước khi một ô dải diện tích suy ra tụt gần ngưỡng chặn, và báo khi ô bị chặn kèm số tin rời cổng Invest",
       "bat_khi": "Trên bản chép DB máy thu: cấy một ô tụt vào vùng báo trước thì có đúng một cảnh báo nêu ô và tỉ lệ; ô bị chặn thì cảnh báo nêu số tin rời cổng; ô hồi thì tự đóng; ô còn xa ngưỡng thì không báo",
-      "vi_sao": "Đo 23/12: ô cho thuê dài hạn mức phân khu trúng 83,1%, ngưỡng chặn 80%. Bị chặn thì 2.061 tin rời cổng Invest mà không ai được báo, và mất ít nhất ba ngày mới mở lại. Giám sát cấp mã 23/12.",
+      "vi_sao": "Sổ giám sát 23/12 ghi: ô cho thuê dài hạn mức phân khu trúng 83,1%, ngưỡng chặn 80%. Bị chặn thì 2.061 tin rời cổng Invest mà không ai được báo, và mất ít nhất ba ngày mới mở lại. Giám sát cấp mã 23/12.",
       "vung": [
         "scripts/lib/canh-bao/**",
         "pipeline/lib/dien-tich-suy-ra.mjs"
       ],
-      "ghi_chu": "Chưa mở, xếp sau đường găng. Mức báo trước chưa chốt, quyết ở Cổng Phạm vi. Không đổi luật chặn của HT64."
+      "ghi_chu": "Chưa mở, xếp sau đường găng. Chưa có mức; hai số 83,1% và 2.061 tin chỉ ở sổ giám sát, phải đo lại khi mở vòng. Không đổi luật chặn của HT64."
     },
     {
       "ma": "HT92",
@@ -13484,11 +13484,11 @@
       "ma": "BT25",
       "dot": "nen-ba-tang-1512",
       "cau_giao": "Khi hai lần đọc độc lập lệch nhau, một model trọng tài quyết kèm lý do và trích dẫn; ca không chắc lên thẻ người",
-      "ly_do": "Model trọng tài nằm ngoài ba model được nhận chữ bài (luật 6, chốt 06/11); đồng thuận giữa model chưa phải là đúng nên còn cần mẫu người soát",
+      "ly_do": "Đồng thuận giữa model chưa phải là đúng nên còn cần mẫu người soát. Về model đã có lời: Mạnh 23/12 «Model thứ ba đã duyệt», tức model còn lại trong ba model của luật 6 (ROADMAP §3 mục 82)",
       "phu": [
         "BT25"
       ],
-      "mo_lai_khi": "Mạnh cho lời về model trọng tài (tên model) và NB7 giao"
+      "mo_lai_khi": "NB7 giao"
     },
     {
       "ma": "DAZ2",
