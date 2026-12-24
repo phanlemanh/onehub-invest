@@ -136,5 +136,6 @@
    "i": 4,
    "p": "Không bước nào mở màn máy thu thật sau khi gộp. Đã sửa: có bước kiểm ghi hai cột số cạnh nhau."
   }
- ]
+ ],
+ "analyst_plain": "Các phép kiểm đều mới viết trong vòng này nên không chạy được trên bản cũ để so. Bù lại, phép kiểm của sáu tiêu chí đầu có một bản cố ý làm hỏng và đều bắt được; tiêu chí bảy, tám có ca đối chứng; tiêu chí chín dựa vào câu đếm viết riêng trên sổ thật."
 }
