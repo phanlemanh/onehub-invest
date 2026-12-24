@@ -1,6 +1,6 @@
 // enrich-cli.itest.ts — hồ sơ enrich-chay-sau-nap: CLI enrich-run THẬT (tiến trình con) trên DB thử, với máy chủ LLM
 // giả kiểu Vercel AI Gateway chạy trong tiến trình test (MH1 model-may-sang-haiku: thay máy giả kiểu OpenAI của MTPLX). Đuôi .itest.ts: `npm test` không quét — chạy qua executor
-// enrich_cli_thu (dựng DB thử bằng db/db-thu.sh rồi trỏ ENRICH_DB_THU vào nó).
+// enrich_cli_thu (DB của lượt do db/db-thu.sh --chay dựng, ENRICH_DB_THU trỏ vào nó).
 // Ghi THẬT vào DB thử (bản sao bỏ đi); từ chối mọi DB không mang tên oneinvest_<…> — không bao giờ :5433/oneinvest.
 // Chiều đỏ: chép agent/ (node_modules symlink) ra thư mục tạm, đột biến một chỗ, chạy cùng ca → phải đỏ đúng thông điệp.
 import { test, after, before } from "node:test";
