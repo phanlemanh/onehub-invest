@@ -30,7 +30,7 @@ async function duAn(ten, slug) {
 async function toa(nut, ten, duAnNguon) {
   const k = khoa("bld");
   await c.query(`INSERT INTO buildings (building_key, region_node_id, upi, iso_region, catalog_tier)
-    VALUES ($1, $2, 'urn:onehub:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [k, nut]);
+    VALUES ($1, $2, 'urn:vnre:upi:1:VN:VN-HN:' || $1, 'VN-HN', 'xac_minh')`, [k, nut]);
   await biDanh(k, "ten", ten, duAnNguon ? "S16" : "S09");
   if (duAnNguon) await biDanh(k, "ma_nguon", `${duAnNguon}/${ten}`);
   return k;
