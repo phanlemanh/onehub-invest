@@ -12,7 +12,7 @@ HT10 (`_acceptance/cloud-sync-tang-dan-va-tran`) đã có đường chỉ gửi 
 
 ## Dòng đổi thật là bao nhiêu
 
-So sổ băm giữa các lần chụp (giờ VN, 22–23/12). «Đứng yên»: không dòng nào đổi.
+So sổ băm giữa các lần chụp (giờ VN, 22–24/12). «Đứng yên»: không dòng nào đổi.
 
 | Cặp | Gửi | Trong đó hạng giá | Xoá | Bảng đáng chú ý |
 |---|---:|---:|---:|---|
@@ -23,15 +23,17 @@ So sổ băm giữa các lần chụp (giờ VN, 22–23/12). «Đứng yên»: 
 | 10:00 → 14:30 | 75.204 | 73.407 | 43 | tin rao 1.022 |
 | 14:30 → 22:20 | 130.747 | 121.817 | 44 | tin rao 2.492 · tin–căn 1.329 · căn 1.379 · tham chiếu S02 1.467 |
 | 22:20 → 22:28 (hai lượt đồng bộ liền nhau) | 13.486 | 13.320 | 43 | tin rao 76 |
+| 24/12, 08:48 → 09:19 (hai lượt đồng bộ liền nhau, ban ngày) | 12.765 | 12.551 | 43 | tin rao 100 |
 
 - Đêm ở máy thu, danh bạ căn, mã căn và ảnh đứng yên ở mọi cặp. Tham chiếu S02 đổi một lần trong ngày, 1.479 dòng, tức hơn 1%.
 - Ba lần chụp 18:35–18:55 và bốn lần 21:00–21:45 bỏ vì khoá máy bận, nên **không có cặp sát 19 giờ**; cặp 14:30 → 22:20 phủ qua giờ đó.
 - **Hạng giá tính lại khoảng 60 lượt mỗi ngày**, từ 6 giờ tới 22 giờ, sau mỗi lượt nạp S03 (61 lượt ngày 22/12, 58 là của S03). Mỗi lượt trung vị 23 tin mới, p90 45. Tin mới đổi số mẫu và trung vị của cả nhóm nên mọi
   tin trong nhóm đổi theo.
-- Các dòng hạng đổi là thay đổi thật ở cột cổng Invest và API có đọc, nhưng nhỏ: vị trí lệch trung vị 0,2 điểm, p90 0,8 (cặp cuối); 514 trên 119.175 dòng đổi nhãn. Không bỏ qua
+- Các dòng hạng đổi là thay đổi thật ở cột cổng Invest và API có đọc, nhưng nhỏ: vị trí lệch trung vị 0,2 điểm, p90 0,8 (cặp 14:30 → 22:20); 514 trên 119.175 dòng đổi nhãn. Không bỏ qua
   được bằng cách khai thêm cột giờ chung.
-- **Giữa hai lượt đồng bộ liền nhau** (bắt đầu 21:39 và 22:12 ngày 23/12, cách 33 phút): 13.486 dòng gửi, 43 xoá, trong đó hạng giá 13.320 qua hai lượt tính. Chỉ một cặp,
-  vào buổi tối; chưa có cặp ban ngày cùng cỡ. Mô phỏng từ dữ liệu ngày 23/12: 20 tin mới đổi trung vị 8.697 dòng hạng, 40 tin đổi 16.235.
+- **Giữa hai lượt đồng bộ liền nhau** (bắt đầu 21:39 và 22:12 ngày 23/12, cách 33 phút): 13.486 dòng gửi, 43 xoá, trong đó hạng giá 13.320 qua hai lượt tính. Cặp
+  ban ngày 24/12 (bắt đầu 08:35 và 09:06, cách 31 phút) cho cùng cỡ: 12.765 gửi, 43 xoá, bằng 6,4 % ngưỡng 200.000. Trong khoảng ban ngày ấy có hai lượt nạp S03, không có lượt S06.
+  Mỗi thời điểm mới có một cặp. Mô phỏng từ dữ liệu ngày 23/12: 20 tin mới đổi trung vị 8.697 dòng hạng, 40 tin đổi 16.235.
 
 ## Vì sao lượt 05/12 vượt 70 giây
 
@@ -111,7 +113,7 @@ dần đang tắt: tăng dần, 03:00, đổi quá N, vì hỏng, `ep-tron`, `--
 - **Một chỗ vẫn tự qua:** bảng dải diện tích (`offer_area_band`). Hồ sơ HT64 đã ký cho nó co khi lượt nạp ghi rõ số dòng còn lại trong 24 giờ. Phép miễn ấy so số dòng, không cần người xem. Hàng này giữ nguyên lời đã ký.
 - **Giới hạn:** sổ rỗng (lượt đầu, hay mất sổ) thì không có khoá để so, chỉ còn lớp chặn «tổng dòng tụt».
 - **Giá mỗi lượt trọn:** đọc khoá của sổ theo từng khúc, không giữ cả sổ trong bộ nhớ; ước thêm 5–10 giây trên 805.
-- Trong tám cặp chụp ngày 22–23/12, không bảng nào chạm mức này; nhiều nhất là 43 khoá xoá trên 12.882 dòng.
+- Trong chín cặp chụp ngày 22–24/12, không bảng nào chạm mức này; nhiều nhất là 43 khoá xoá trên 12.988 dòng.
 
 **(d2) Báo khi đường tăng dần hỏng đi hỏng lại.** Kho cảnh báo chỉ kêu khi hai lượt đỏ liền nhau. Với (c), chuỗi thành đỏ, trọn xanh, đỏ, trọn xanh, không bao giờ kêu. Thước «Đồng bộ cloud» sẵn có đếm thêm:
 từ hai lượt tăng dần hỏng trong 24 giờ, không tính lượt hỏng lúc gửi, thì đỏ. Không thêm tác vụ hay kênh báo mới.

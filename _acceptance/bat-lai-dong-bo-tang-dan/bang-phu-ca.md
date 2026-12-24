@@ -9,6 +9,7 @@ Số đếm từ sổ băm và nhật ký của máy thu, 22–23/12, chỉ đ�
 | Không gì đổi (đêm, 02:30 → 02:42) | 0 | tăng dần, gửi 0 | AC-2, AC-7 |
 | Đêm, vài chục dòng | 64–66 gửi, 43 xoá | tăng dần | AC-2 |
 | Hai lượt đồng bộ liền nhau, cách 33 phút, buổi tối, hai lượt nạp S03 | 13.486 gửi, 43 xoá | tăng dần | AC-7 |
+| Hai lượt đồng bộ liền nhau, cách 31 phút, ban ngày 24/12 | 12.765 gửi, 43 xoá | tăng dần | AC-7 |
 | Gộp nhiều giờ, có lượt S06 | 75.204 · 112.500 · 130.747 | tăng dần | AC-7 |
 | Đúng 200.000 | 0 lần gặp | tăng dần | AC-1 |
 | Ít hơn 200.000 nhưng mở lượt chậm | mở lượt lâu nhất 172 giây (1/70 lượt) | chép trọn | AC-1 |
@@ -40,7 +41,7 @@ Số đếm từ sổ băm và nhật ký của máy thu, 22–23/12, chỉ đ�
 | mất kết nối trong hay sau lời gọi hoán đổi | 0 trên 27 từ 07/12; 27 lượt bị cổng quản trị cắt trong 26/11–05/12 | so mã lượt với cloud; khác hay không đọc được thì chép trọn | AC-4 |
 | soát tên nguồn | 11 | chép trọn, và dừng ở cùng bộ soát tới khi có người sửa | AC-4 |
 | bảng co bất thường (tổng dòng tụt) | 8, đều bảng dải diện tích ngày 11/12, trước HT64 | dừng tới khi người mở; dải diện tích có dòng sổ hợp lệ thì qua | AC-11 |
-| xoá quá nửa số dòng một bảng mà tổng không tụt | 0 trong tám cặp chụp, nhiều nhất 43 trên 12.882 | dừng ở mọi kiểu lượt tới khi người mở | AC-11 |
+| xoá quá nửa số dòng một bảng mà tổng không tụt | 0 trong chín cặp chụp, nhiều nhất 43 trên 12.988 | dừng ở mọi kiểu lượt tới khi người mở | AC-11 |
 | tiến trình bị giết sau khi cloud nhận, trước khi ghi sổ | 0 trong nhật ký | mã khác nhau thì chép trọn | AC-4 |
 | soát sau khi ghi | 2 | chép trọn | AC-4 |
 | quá trần | 2 | chép trọn | AC-4, AC-6 |
