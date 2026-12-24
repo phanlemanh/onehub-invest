@@ -5,7 +5,7 @@ slug: s05-tam-dung-cong-tac
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 ---
@@ -85,3 +85,13 @@ Ai đọc đầu ra này phía sau, khi S05 tạm dừng:
   dòng «S05 tạm dừng theo vòng đời», không có «bận >5′»; bản S03 có trước 06:00 đã vào kho trước 08:00. Lùi: hoàn lại commit gộp.
 - Hồ sơ đã ký liên quan: `cong-tac-that` AC-1, AC-5 (tạm dừng thoát 0, DB lỗi thoát khác 0), `khoa-nap-s05-paused` AC-6 (thu hỏng vẫn nạp),
   `job-bao-loi-that` AC-2, AC-3 (chuỗi lành và chuỗi hỏng của script này). Vòng này không đổi lời nào của chúng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-24:
+  - Ngoài-1: S05 báo «đang tạm dừng» theo một cách riêng, khác các nguồn còn lại.
+  - Ngoài-2: thẻ ký từng ghi phạm vi bốn tệp thay vì sáu; chữ trên thẻ đã sửa trước khi trình ký.
+  - Ngoài-3: phép kiểm phạm vi không thấy mã vào nhánh qua commit gộp; đối chiếu tay với `main` ngày 24/12 ra đúng sáu tệp.
+  - Ngoài-4: cùng chỗ sai chữ với Ngoài-2 ở bản diễn giải của thẻ; đã sửa trước khi trình ký.
+  - Ngoài-5: phép kiểm phạm vi so hai mốc cố định, nên mã gộp thêm sau mốc vẫn báo đúng; phải soát tay trước khi gộp.
+  - Ngoài-6: bài kiểm thường ngày không báo nếu mối nối giữa lịch chạy và bộ thu bị đứt.
+  - Ngoài-7: một ca kiểm nói giữ lỗi thu không bị che nhưng chỉ đọc chữ trong mã; các ca khác vẫn giữ điều này.
+  - Ngoài-8: bài kiểm không báo nếu bộ thu vẫn gọi nhà cung cấp khi không đọc được trạng thái nguồn.
+  - Ngoài-9: chưa thử trường hợp bước thu hỏng đúng lúc lượt khác đang nạp.
