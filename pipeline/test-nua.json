@@ -83,6 +83,7 @@
     "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
+    "scripts/ai-calls.test.mjs",
     "parse.test.mjs",
     "scripts/airbnb-nghi.test.mjs",
     "scripts/backfill-zalo-media.test.mjs",
