@@ -1,6 +1,7 @@
 # DA80 thuộc tính căn theo từng mã — kế hoạch thi công
 
-> Chưa viết mã trước khi DA81 (`ghi-thuoc-tinh-s16-con-thieu`) vào `main`: hai hàng sửa chung `thuoc-tinh-can-s16.mjs` và lớp đọc của trang. DA81 gộp xong thì merge `main` vào nhánh rồi bắt đầu Task 1.
+> Task 2 và Task 4 chờ DA81 (`ghi-thuoc-tinh-s16-con-thieu`) vào `main`: hai hàng sửa chung `thuoc-tinh-can-s16.mjs` và lớp đọc của trang. Task 1 và Task 3 không đụng tệp nào của DA81 nên làm trước (24/12); DA81 gộp
+> xong thì merge `main` vào nhánh rồi làm tiếp.
 
 **Goal:** Ô «Chưa vào danh bạ», lệnh S16 và lệnh bù đọc lần thu mới nhất của từng mã căn; căn rời bảng hàng không mất số; lượt ghi bất ngờ bị chặn.
 
@@ -64,7 +65,8 @@ cùng giao dịch, rồi so với mức 100 hay số đã khai.
 **Produces:** `chonLanThu(nguon, rows, cotMa): { dong, roi }` ở lõi thuần — `dong` là dòng của lần thu mới nhất có mã đã qua `khoaMa`, `roi` là mã vắng ở lần thu mới nhất của dự án S16 (S08) hay của dự án và loại khối (S10), kèm ngày thấy lần cuối.
 
 - [ ] `docNguon` đọc mọi lần thu của các dự án đã nối; `chonLanThu` chạy theo dự án S16 trước `gopMaTrung`.
-- [ ] `keHoach`: thêm lý do `nguon-bo-trong`; `khong-con-can-cu` in kèm một trong bốn nguyên nhân `trung-khac-so`, `chu-la`, `mo-ho`, `mat-lien-ket`.
+- [ ] `keHoach`: thêm lý do `nguon-bo-trong`; `khong-con-can-cu` in kèm một nguyên nhân: `trung-khac-so`, `chu-la`, `mo-ho`, `mat-lien-ket`, hay `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ, nên cột nguồn không còn
+  ứng với trường ấy). Nguyên nhân thứ năm thêm lúc viết mã: bốn tên kia không tên nào nói đúng ca này.
 - [ ] Ô loại nhà từ nhãn Shophouse, TMDV của S10 ở nhà thấp tầng: vẫn vào nhóm so, không vào `them`, đếm «giữ, chờ DA12».
 - [ ] In số căn, số ô giữ vì đã rời, theo ngày thấy lần cuối; cùng số ở `--json`. Mức ghi như Task 2.
 - [ ] Chiều đỏ: bản đọc theo dự án, bản gộp chéo lần thu, bản chọn theo mã thô, bản bỏ bước giữ S10, bản chỉ so chiều thừa. Commit.
@@ -81,6 +83,8 @@ cùng giao dịch, rồi so với mức 100 hay số đã khai.
 **Files:** Modify `docs/architecture/quy-uoc-thuoc-tinh-can.md`, `pipeline/CLAUDE.md`, `ap.md` của hồ sơ; Create `probes/{db,app,may-thu,tai-lieu,khong-cloud}.sh`, `may-thu.mjs`, `tai-lieu.mjs`, `dung-db-gia.mjs`, theo mẫu của DA81
 
 - [ ] `ap.md`: số dự kiến lấy từ hồ sơ đã ký; lùi theo `run_id`; có dòng rút ở lượt áp đầu thì không ghi.
+- [ ] Phép đo đã ký của hai hồ sơ trước gọi lệnh thật với `--ghi` nên vướng mức 100: E9 của DA77 (723 ô, câu đếm độc lập còn đọc theo dự án) và phép đo bản chép của DA81 (hơn 12 nghìn dòng). Khi ghim lại, đổi phép đo cho
+  khai số dự kiến và đếm theo từng mã, hoặc khai thay bởi AC-8 của hồ sơ này. Đổi phép đo đã ký thì nêu trên thẻ Cổng Bằng chứng để Mạnh duyệt.
 - [ ] `may-thu.mjs`: đếm trước bằng `dem-doc-lap.sql`, ghi DA77 rồi DA81 trên bản chép nếu chưa có, rồi tới hai lệnh bản mới. Commit.
 
 ## Task 6: Đo trên M5
