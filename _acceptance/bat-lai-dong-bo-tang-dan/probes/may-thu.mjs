@@ -1,5 +1,6 @@
 // may-thu.mjs <sync-cloud.mjs của mã đối chứng> — HT85 E7 (AC-7). Chạy trong cụm dùng một lần, gọi qua may-thu.sh. Chỉ in số đếm, giây, MB, tên bảng.
 import { spawn, spawnSync } from "node:child_process";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -32,6 +33,7 @@ const sys = await mo("postgres");
 for (const d of ["may_that", "cloud_that"]) await sys.query(`CREATE DATABASE ${d} TEMPLATE template0`);
 await gio("chép dữ liệu máy thu", async () => chep("may_that", true));
 chep("cloud_that", false);
+console.log(`chép xong ${new Date().toISOString()}: từ đây không còn kết nối nào tới oneinvest_may_thu`);
 const M = await mo("may_that");
 await gio("ANALYZE", () => M.query("ANALYZE"));
 const C = await mo("cloud_that");
@@ -58,7 +60,7 @@ const luot = (tep, kieu) => new Promise((ok) => {
   });
 });
 const inLuot = (ten, r) => {
-  console.log(`${ten}: mã ${r.ma} · ${r.kieu} · ${r.giay.toFixed(1)} s · đỉnh bộ nhớ ${r.rssMB} MB · gửi ${r.gui} · xoá ${r.xoa}`);
+  console.log(`${ten}: mã ${r.ma} · ${r.kieu} · ${r.giay.toFixed(1)} s · đỉnh bộ nhớ ${r.rssMB} MB · gửi ${r.gui} · xoá ${r.xoa} · tải máy ${os.loadavg().map((x) => x.toFixed(1)).join(" ")} trên ${os.cpus().length} nhân`);
   console.log(`  pha: ${Object.entries(r.timings ?? {}).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ")}`);
   const g = Object.entries(r.soGui ?? {}).filter(([, n]) => n);
   if (g.length && g.length < 12) console.log(`  gửi theo bảng: ${g.map(([b, n]) => `${b} ${n}`).join(" · ")}`);
