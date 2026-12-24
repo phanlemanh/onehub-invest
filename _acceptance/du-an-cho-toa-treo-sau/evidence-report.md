@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7e77e78bc60fbdd8b0a0d78b3a4e4c0bdc437228
-human_signoff:
+human_signoff: Mạnh 2026-12-24
 ---
 
 # Evidence Report: du-an-cho-toa-treo-sau
