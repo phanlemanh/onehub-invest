@@ -3,7 +3,7 @@
 // Chiều đỏ: mồi thêm một cuộc rồi so với số cũ → «LECH SO». DB thử xoá trong finally.
 import { spawnSync } from "node:child_process"
 import path from "node:path"
-import { ROOT, SERVER, dbRong, mau, moi, xoaDb } from "./_db.mjs"
+import { ROOT, SERVER, dbRong, mau, moi, them183, xoaDb } from "./_db.mjs"
 import { tongHopDong, tomTat } from "../../../pipeline/lib/ai-calls.mjs"
 
 console.log(`root ${ROOT} sha ${spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim()}`)
@@ -19,6 +19,7 @@ const dung = (mode, env = {}) => {
 const soNhom = (nhom) => JSON.stringify(nhom.filter((n) => n.viec.startsWith("sca-mau-")))
 let bad = 0
 const c = await dbRong(TEN)
+await them183(c)
 try {
   const calls = mau()
   await moi(c, calls)

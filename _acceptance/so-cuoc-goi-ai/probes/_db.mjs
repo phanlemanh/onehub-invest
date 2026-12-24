@@ -24,6 +24,9 @@ export async function dbRong(ten) {
   return c
 }
 
+/** HT87 trần chung tiền model: trang và khối aiCalls đọc thêm bảng ai_spend và cột bậc giá của migration 183. */
+export const them183 = (c) => c.query(readFileSync(path.join(ROOT, "db/migrations/183_tran_chung_tien_model.sql"), "utf8"))
+
 export async function xoaDb(ten) {
   const admin = new pg.Client({ connectionString: `${SERVER}/postgres` })
   await admin.connect()
