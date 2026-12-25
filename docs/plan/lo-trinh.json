@@ -11624,6 +11624,26 @@
       "ghi_chu": "Chưa truy nguyên nhân hai số lệch của px1_do. Sửa phép đo của hồ sơ Mạnh đã ký, cần lời duyệt của Mạnh; mức trần 5% là của hồ sơ ấy, đổi mức cũng cần lời. Không đụng mã sản phẩm. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "HT102",
+      "slug": "pheu-s03-bo-dong-nhip-do",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT102"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "dung_tren": [],
+      "cau_giao": "Người vận hành xem phễu S03 trên Ops thấy đúng số tin đã tới: dòng nhịp dò lần thu trong log không bị đếm thành tin",
+      "bat_khi": "Cùng một log có 1 dòng tin và 5 dòng nhịp sống, thêm 4 dòng «beat lan-thu 400» thì số tin hôm nay, số tin 7 ngày và giờ tin cuối không đổi (1, 1, giờ của dòng tin); mã hiện tại ra 5; hai đường đọc (đẩy lên cloud và đọc thẳng log ở máy thu) cho cùng số",
+      "vi_sao": "ZC7 tín hiệu lần thu ghi thêm dòng nhịp dò vào log khi máy chủ không trả 202. Phễu chỉ bỏ dòng heartbeat và alert nên đếm dòng này thành tin, dư 1 tin mỗi 15 phút khi máy chủ còn bản cũ. Phiên liên làn chạy thử 25/12 trên nhánh ZC7 32946a18b. Giám sát cấp mã 25/12.",
+      "vung": [
+        "pipeline/lib/ops-flow.mjs",
+        "app/src/lib/collections-queries.ts"
+      ],
+      "ghi_chu": "Hai chỗ sửa: parseLog và readGateFunnel; gateByGroup chỉ đếm dòng có nhóm nên không dính. readGateFunnel mới đọc mã, chưa chạy thử. Làn Claude, nhỏ, chưa xếp dãy."
+    },
+    {
       "ma": "BT32",
       "slug": "doi-deepseek-ban-1214",
       "dot": "nen-ba-tang-1512",
