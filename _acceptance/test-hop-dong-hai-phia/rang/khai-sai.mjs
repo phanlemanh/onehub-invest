@@ -92,6 +92,8 @@ const CA = [
   ["trang quỹ căn payload null có lỗi", true, ["s09-danh-ba", 16, quyCan("quy-can", "http 500", null)]],
   ["trang quỹ căn payload null không lỗi", false, ["s09-danh-ba", 16, quyCan("quy-can", null, null)]],
   ["trang quỹ căn payload null, lỗi là chữ rỗng", false, ["s09-danh-ba", 16, quyCan("quy-can", "", null)]],
+  ["trang quỹ căn data và meta null, không lỗi", false, ["s09-danh-ba", 16, quyCan("quy-can", null, { data: null, meta: null })]],
+  ["trang quỹ căn payload null có lỗi, thiếu mã dự án", false, ["s09-danh-ba", 16, { kind: "quy-can", payload: null, meta: (({ duAnId, ...m }) => (void duAnId, m))(quyCan("quy-can", "http 500", null).meta) }]],
   ["loại toà payload null có lỗi", false, ["s09-danh-ba", 15, quyCan("toa", "http 500", null)]],
 ];
 for (const [ten, muon, doi] of CA) {
@@ -105,17 +107,22 @@ for (const [ten, muon, doi] of CA) {
 const khaiS09 = moi.HOP_DONG.nguon["s09-danh-ba"];
 function soVanBan(chu) {
   const sai = [];
-  const truong = (s) => s.split("·").map((x) => x.match(/`([^`]+)`/)?.[1]).filter((x) => x && !x.endsWith("?")).sort();
+  const truong = (s) => s.split("·").map((x) => x.match(/`([^`]+`\??)/)?.[1].replace("`", "")).filter((x) => x && !x.endsWith("?")).sort();
   for (const k of ["quy-can", "can-cao-tang", "can-thap-tang"]) {
-    const o = chu.split("\n").find((d) => d.startsWith(`| \`${k}\` |`))?.split("|").map((x) => x.trim());
-    if (!o) { sai.push(`${k}: văn bản không có dòng`); continue; }
+    const cacDong = chu.split("\n").filter((d) => d.startsWith(`| \`${k}\` |`)).map((d) => d.split("|").map((x) => x.trim()));
+    if (!cacDong.length) { sai.push(`${k}: văn bản không có dòng`); continue; }
+    const theoV16 = khaiS09.metaTheoVersion?.["16"]?.[k];
     const bo = khaiS09.metaMotTrongHai?.[k];
-    const vb = bo ? o[4].split("—").map(truong) : [truong(o[4])];
-    const bg = (bo ?? [khaiS09.metaBatBuoc[k]]).map((x) => [...x].sort());
-    if (JSON.stringify(vb) !== JSON.stringify(bg)) sai.push(`${k}: meta văn bản [${vb.map((x) => x.join(", ")).join(" / ")}], bảng [${bg.map((x) => x.join(", ")).join(" / ")}]`);
-    const than = o[3].match(/`\{(.*?)\}`/)?.[1] ?? "";
-    const pl = than.replace(/\{[^}]*\}?|\[[^\]]*\]/g, "").split(",").map((x) => x.trim()).filter((x) => x && !x.endsWith("?")).sort();
-    if (JSON.stringify(pl) !== JSON.stringify([...khaiS09.payloadBatBuoc[k]].sort())) sai.push(`${k}: payload văn bản [${pl.join(", ")}], bảng [${khaiS09.payloadBatBuoc[k].join(", ")}]`);
+    const bg = (bo ?? [theoV16 ?? khaiS09.metaBatBuoc[k]]).map((x) => [...x].sort());
+    // Mọi dòng nói về loại ấy phải khớp bảng: hai dòng nói khác nhau là văn bản tự trái.
+    cacDong.forEach((o, i) => {
+      const ten = cacDong.length > 1 ? `${k} (dòng ${i + 1}/${cacDong.length})` : k;
+      const vb = bo ? o[4].split("—").map(truong) : [truong(o[4])];
+      if (JSON.stringify(vb) !== JSON.stringify(bg)) sai.push(`${ten}: meta văn bản [${vb.map((x) => x.join(", ")).join(" / ")}], bảng [${bg.map((x) => x.join(", ")).join(" / ")}]`);
+      const than = o[3].match(/`\{(.*?)\}`/)?.[1] ?? "";
+      const pl = than.replace(/\{[^}]*\}?|\[[^\]]*\]/g, "").split(",").map((x) => x.trim()).filter((x) => x && !x.endsWith("?")).sort();
+      if (JSON.stringify(pl) !== JSON.stringify([...khaiS09.payloadBatBuoc[k]].sort())) sai.push(`${ten}: payload văn bản [${pl.join(", ")}], bảng [${khaiS09.payloadBatBuoc[k].join(", ")}]`);
+    });
   }
   return sai;
 }

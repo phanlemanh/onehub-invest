@@ -126,3 +126,10 @@ evals:
     paths: ["collector/src/**", "collector/contract/**", collector/package.json]
     expected: "exit 0; trọn bộ test khối thu, gồm 37 ca của BT3 giữ nguyên số ca, 0 fail."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E17
+    criterion: AC-6
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/chi-them-that.mjs
+    paths: ["collector/contract/**", "pipeline/lib/hop-dong-thu/vang/**", _acceptance/test-hop-dong-hai-phia/rang/chi-them-that.mjs, _acceptance/test-hop-dong-hai-phia/rang/chung.mjs]
+    expected: "exit 0, 26/26 ca đúng; chạy chính lệnh luật chỉ thêm trên bảng khuôn thật và tệp khai sai thật, trong kho git tạm. Cây của nhánh so với a37af9331 xanh nhờ tệp khai sai; bỏ một dòng, sai giá trị cũ, sai giá trị mới, thiếu lý do, thiếu bằng chứng thì đỏ gọi tên khoá. Chiều đỏ: bảy kiểu đổi trên bảng thật, một ô của mẫu, của vàng phía thu, của vàng phía nạp kèm sửa bộ nạp, xoá tệp mẫu. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô. Ba sự kiện GitHub (PR, đẩy vào main, đẩy ci-probe) đều so đúng gốc và bắt được một phiên bản bị bỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
