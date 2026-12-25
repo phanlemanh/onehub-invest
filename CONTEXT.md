@@ -143,6 +143,8 @@ _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói v
 
 **Không có vị trí**: Nhãn dòng riêng của một nguồn danh mục ở chân ô «Mã nguồn chưa nối» trên `/ops/registry` khi nguồn không có địa chỉ, điểm hay tỉnh (hôm nay là S10). Luật nối chặn cùng tỉnh nên dự án của nguồn ấy không nối được và không cộng vào ô. Code `NGUON_KHONG_VI_TRI` (`app/src/lib/ops/registry/doc.ts`), lý do `khong-vi-tri` trong `project_links`. _Avoid_: «thiếu tỉnh», «lỗi nguồn».
 
+**Chưa chốt loại hình**: Nhãn ở cột «Loại hình» của lưới Toà và căn (`/ops/registry/<id nút>`) khi S16 có khai loại nhà của căn mà danh bạ chưa ghi: nhà trong khu thấp tầng chưa tách từng nhà (ghi vào thì cả khu rời danh bạ trên cloud) và shophouse thấp tầng (ROADMAP §3 mục 81). Hết khi DA12 tách khu xong và lệnh ghi thuộc tính S16 chạy lại. Căn mà nguồn không khai loại nhà vẫn là «—». Code `loaiHinhCho` (`app/src/lib/ops/thuoc-tinh-can.ts`). _Avoid_: «Chưa rõ» (đó là giá trị `unknown` của trục Loại hình), «thiếu loại hình».
+
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
 - Slug URL: `people`
