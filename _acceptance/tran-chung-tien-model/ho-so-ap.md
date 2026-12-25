@@ -4,7 +4,8 @@
 > của GT6 và GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). PR 855 đã vào main.
 > **Đổi thứ tự 25/12, sáng, giám sát xếp:** việc này gộp TRƯỚC BT21, ngay sau DA83 (tối 24/12 xếp ngược lại). Lý do: BT21 phải chạy trọn làn
 > chấm trên Mac mini sau buổi áp GT17 đêm 25/12, nên chờ nó thì việc này trễ thêm một ngày. Hai việc không dùng mã của nhau.
-> Khung giờ: dự kiến chiều 25/12, sau DA83; DA83 trễ thì lùi theo. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
+> Khung giờ: **sáng 26/12**, sau buổi áp GT17 và lượt chấm đêm (giám sát lùi từ chiều 25/12, vì lượt ghim lại `model-may-sang-haiku` chưa có
+> lời Mạnh về ảnh giả tới 12:15). Gộp và áp trong cùng ngày. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
 > nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
 
 | Bước | Việc | Ai |
