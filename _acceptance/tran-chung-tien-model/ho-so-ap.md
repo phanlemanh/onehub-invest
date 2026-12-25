@@ -1,13 +1,15 @@
 # Hồ sơ áp — tran-chung-tien-model
 
-> **Điều kiện gộp: gộp sau GT17 và BT21, và chỉ khi áp được migration 183 trong cùng ngày, trước 00:00 giờ Việt Nam.** Gộp trước GT17 thì bằng chứng
-> của GT6 và GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). BT21 đứng trước theo thứ tự giám sát xếp tối 24/12.
-> Khung giờ: dự kiến chiều 25/12, sau PR 855 (GT17, GT6) và BT21; hai việc ấy trễ thì lùi theo. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
+> **Điều kiện gộp: gộp sau GT17, và chỉ khi áp được migration 183 trong cùng ngày, trước 00:00 giờ Việt Nam.** Gộp trước GT17 thì bằng chứng
+> của GT6 và GT17 thành cũ (nhánh này đổi bảy tệp `pipeline/lib` trong `paths` của chúng). PR 855 đã vào main.
+> **Đổi thứ tự 25/12, sáng, giám sát xếp:** việc này gộp TRƯỚC BT21, ngay sau DA83 (tối 24/12 xếp ngược lại). Lý do: BT21 phải chạy trọn làn
+> chấm trên Mac mini sau buổi áp GT17 đêm 25/12, nên chờ nó thì việc này trễ thêm một ngày. Hai việc không dùng mã của nhau.
+> Khung giờ: dự kiến chiều 25/12, sau DA83; DA83 trễ thì lùi theo. Kéo mã trước khi áp thì mọi lời gọi model trên máy thu bị từ chối; để tới 00:00 thì đêm ấy không đọc bài
 > nào. Chi tiết: mục «Gộp và áp lên máy thu» của kế hoạch.
 
 | Bước | Việc | Ai |
 |---|---|---|
-| 1 | PR 855 (GT17, GT6) và BT21 vào main | giám sát |
+| 1 | PR 855 (GT17, GT6) và DA83 vào main; BT21 gộp sau việc này | giám sát |
 | 2 | Lấy main vào nhánh một lần bằng merge khi giám sát gọi, chạy lưới trước-gộp, đẩy, chờ CI xanh | dãy P5 |
 | 3 | Gộp PR trên GitHub, **chưa kéo** main về checkout chính | giám sát |
 | 4 | Sao lưu (mục 3) | người áp |
