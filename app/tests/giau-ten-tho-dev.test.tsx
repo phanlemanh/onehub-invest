@@ -82,7 +82,7 @@ test("HT94-AC-3: danh sách đo trùng tập trang lần theo import; thêm tran
 
   const tam = mkdtempSync(path.join(tmpdir(), "ht94-"))
   try {
-    for (const d of ["app", "lib", "components"]) cpSync(path.join(src, d), path.join(tam, d), { recursive: true })
+    for (const d of ["app", "lib", "components"]) cpSync(path.join(src, d), path.join(tam, d), { recursive: true, filter: (s) => !path.basename(s).startsWith(".") })
     const them = (ten: string, chu: string) => { mkdirSync(path.join(tam, "app/ops", ten), { recursive: true }); writeFileSync(path.join(tam, "app/ops", ten, "page.tsx"), chu) }
     // Không được tính: chỉ import kiểu, hoặc đi qua component phía trình duyệt.
     writeFileSync(path.join(tam, "components/ht94-khach.tsx"), '"use client"\nimport { getSourceNameEntries } from "@/lib/source-roles"\nexport const K = () => { void getSourceNameEntries(); return null }\n')
