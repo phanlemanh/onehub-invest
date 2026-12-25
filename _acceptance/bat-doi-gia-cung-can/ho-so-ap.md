@@ -227,6 +227,7 @@ ranh 20% rẻ nhất khi ranh ấy nhích 0,01%. Không tin nào vào vì giá h
 
 - **Cách lấy mốc cũ sai ở chỗ** chỉ nhân với một lần đo, và lần ấy là lần thấp nhất. So với trung bình thì 733 lệch +0,9%.
 - **3%** vì hai số độc lập cùng chỉ về đó: khoảng dự báo 95% cho lần đo kế tiếp là ±2,2% ở chặng một, ±1,3% ở chặng hai; và một khối cùng giá lớn nhất trong danh sách là 18 tới 21 tin, tức 2,5–2,9%.
+- **Ngưỡng này đặt SAU khi đã thấy số 733**, và số 733 nằm trong sáu lần đo dùng để tính nó. Không tính 733: hệ số trung bình 1,0536, khi ấy 733 lệch +1,1%.
 - **Giới hạn:** sáu lần đo không hoàn toàn độc lập, vì các bản chép gần nhau dùng chung phần lớn bài. Lỗi chỉ làm lệch dưới khoảng 22 tin sẽ không bị số này bắt; ba dòng `BATBIEN` và hai số chính ở ngưỡng 2% vẫn giữ.
 
 Số đo 25/12, giữ để so:
