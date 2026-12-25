@@ -5,7 +5,7 @@ slug: do-xa-cu-nhanh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-25
 design_doc: docs/superpowers/specs/2026-12-25-do-xa-cu-nhanh-design.md
