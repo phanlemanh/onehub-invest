@@ -36,7 +36,7 @@ c.connect().then(async()=>{const r=await c.query(...CAU);console.log(r.rows[0]?.
 DO_PHAI() {  # DO_PHAI <mô tả> <offer_id> [đối số treo…]: treo trên bản nhân phải thoát 1 và ghim offer_id
   local mt="$1" id="$2"; shift 2
   if DATABASE_URL="$(U ${DB_DO:-$DO})" node $D treo "$@" > "$RA/do.txt"; then cat "$RA/do.txt"; echo "ĐỎ: thước mù — $mt ($id) mà vẫn xanh"; RC=1
-  elif grep -qF "$id" "$RA/do.txt"; then echo "đạt: chiều đỏ «$mt» ghim $id"; else cat "$RA/do.txt"; echo "ĐỎ: chiều đỏ «$mt» không ghim $id"; RC=1; fi
+  elif grep -qF "$id" "$RA/do.txt"; then echo "đạt: chiều đỏ «${mt}» ghim $id"; else cat "$RA/do.txt"; echo "ĐỎ: chiều đỏ «${mt}» không ghim $id"; RC=1; fi
 }
 ID="$(PHA chon)"
 if [ -z "$ID" ]; then echo "ĐỎ: không có tin nghỉ nào có superseded_by để phá"; RC=1

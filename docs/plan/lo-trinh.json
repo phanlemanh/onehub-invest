@@ -10490,6 +10490,38 @@
       "ghi_chu": "Chưa gắn mốc (GS 23/12). Không migration, không ghi DB, không chạm cloud. API trên vnre.io chỉ đổi khi triển khai bản mới, cần lời riêng của Mạnh."
     },
     {
+      "ma": "PB44",
+      "slug": "dat-tra-nhom-land",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "PB44"
+      ],
+      "hang": "T3",
+      "vai": "Lập trình viên của khách API",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "PB42",
+        "PB43"
+      ],
+      "cau_giao": "Lập trình viên của khách API nhận tin bán đất và tin cho thuê đất ở nhóm Land của RESO, loại con để trống, thay cho «Unimproved Land» là tên của đất thương mại chưa xây",
+      "bat_khi": "Trên bản chép DB máy thu ở M5, bằng mã thật: tin mang «Unimproved Land» từ 15.371 xuống 0, tin nhóm Land từ 15.371 lên 16.042 (đo 24/12), không trường nào khác của tin nào đổi; phép đo đỏ khi chạy trên mã cũ",
+      "vi_sao": "Hàng 3, mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md; ROADMAP §3 mục 81 (Mạnh 23/12 «Theo khuyến nghị»). RESO DD 2.1 dành «Unimproved Land» cho đất thương mại chưa xây và không có loại con nào cho đất ở. Cổng Phạm vi 24/12: tin cho thuê đất cũng trả nhóm Land.",
+      "vung": [
+        "data-api/src/contract/listing.ts",
+        "data-api/src/contract/property.ts",
+        "data-api/src/contract/openapi.ts",
+        "data-api/src/docs/tham-chieu.ts",
+        "data-api/README.md",
+        "data-api/test",
+        "pipeline/mappings.yaml",
+        "db/migrations/184_loai_hinh_dat_nhom_land.sql",
+        "db/migrations/lui/lui-184.sql",
+        "app/tests"
+      ],
+      "ghi_chu": "Hạng T3: migration 184 đổi một dòng của ref_lookup, áp lên DB máy thu sau khi gộp theo chữ ký Cổng Bằng chứng. Không ghi cloud, không đẩy vnre.io, không /sync-public: mỗi việc cần lời riêng của Mạnh. Chưa gắn mốc."
+    },
+    {
       "ma": "PB31",
       "slug": "data-api-khoa-thu-du-lieu-mau",
       "dot": "cong-nha-phat-trien-1212",
@@ -11208,6 +11240,26 @@
         "pipeline/sql/460_thuoc-do-tre.sql"
       ],
       "ghi_chu": "Chỉ sửa thước, không đổi luật tin nào hiện. Không ghi DB máy thu, không chạm cloud."
+    },
+    {
+      "ma": "HT89",
+      "slug": "sua-thuoc-gt5-gom-tin",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT89"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Thước của GT5 gom tin hai tầng chạy lại được trọn trên mã hiện tại, để GT5 có thể bật",
+      "bat_khi": "Trên bản chép DB máy thu với mã main, bảy thước của GT5 thoát 0 và hai lỗi thử của cong-tac.sh đều bị bắt; dòng import đổi thì bước cấy vẫn chạy, chỗ neo mất thì đỏ có tên",
+      "vi_sao": "PR 842 đổi dòng import mà cong-tac.sh neo vào, nên thước dừng giữa chừng. Buổi áp GT17 bật đổi giá cùng căn cần bật GT5 trước, mà GT5 không được bật khi thước chưa chạy trọn. GS cấp mã 24/12.",
+      "vung": [
+        "_acceptance/khoa-gom-hai-tang/probes/**"
+      ],
+      "ghi_chu": "Sửa phép đo của hồ sơ Mạnh đã ký, cần lời duyệt của Mạnh. Không đụng mã sản phẩm."
     },
     {
       "ma": "HT90",
