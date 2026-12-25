@@ -1,0 +1,9 @@
+{
+  "khoa": "S02",
+  "phienBan": 2,
+  "bang": [
+    {"ban": "loai-khac-ban-that", "ten": "airdna_markets", "soDong": 1, "theo": "airdna_id", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"900001": {"name": "mau-36", "country_code": "mau-39", "meta.metrics.market_score": 900031, "meta.metrics.revenue": 900032}}},
+    {"ban": "{TEN_DAU}-v2-score-ban-that", "ten": "airdna_scores", "soDong": 1, "theo": "airdna_id", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"900001": {"total": 900060, "seasonality": null}}}
+  ],
+  "mangNghia": ["airdna_markets.name", "airdna_markets.meta.metrics.revenue", "airdna_scores.total"]
+}

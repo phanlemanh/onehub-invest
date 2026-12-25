@@ -1,0 +1,9 @@
+{
+  "khoa": "S06",
+  "phienBan": 5,
+  "bang": [
+    {"ban": "ad-ban-that", "ten": "stg_chotot_ads", "soDong": 1, "theo": "list_id", "loc": {"cot": "list_id", "giaTri": ["900126"]}, "dong": {"900126": {"subject": "mau-3749", "price": 900004000, "seller.phone": "+84900000001", "seller.phoneStatus": "available", "seller.accountRef": "mau-3768", "seller.displayName": "mau-3681", "seller.full_name": "mau-3742"}}}
+  ],
+  "mangNghia": ["stg_chotot_ads.price", "stg_chotot_ads.seller.phone", "stg_chotot_ads.seller.phoneStatus"],
+  "canTruoc": "S06@1"
+}

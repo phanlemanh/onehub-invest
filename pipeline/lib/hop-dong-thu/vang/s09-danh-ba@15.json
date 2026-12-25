@@ -1,0 +1,12 @@
+{
+  "khoa": "s09-danh-ba",
+  "phienBan": 15,
+  "bang": [
+    {"ban": "danh-muc-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "danh-muc", "source_id": "mau-3773", "payload.data.0.name": "mau-3778", "payload.data.1.name": "mau-3788", "meta.soDuAn": 900006}}},
+    {"ban": "toa-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "toa", "source_id": "mau-3801", "payload.data.1.name": "mau-3811", "meta.duAnTen": "mau-3803", "meta.soToa": 900810}}},
+    {"ban": "tang-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "tang", "source_id": "mau-3816", "payload.data.0.name": "900829", "meta.toaTen": "mau-3819", "meta.soTang": 900826}}},
+    {"ban": "khu-thap-tang-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "khu-thap-tang", "source_id": "mau-3832", "payload.code": 900841, "meta.duAnTen": "mau-3834", "meta.soKhu": 0}}},
+    {"ban": "can-thap-tang-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "can-thap-tang", "source_id": "mau-3842", "payload.data.0.code": "mau-3851", "meta.tienTo": "mau-3845", "meta.soCanNhan": 900851}}}
+  ],
+  "mangNghia": ["stg_s09_danh_ba.payload.data.0.name", "stg_s09_danh_ba.meta.duAnTen", "stg_s09_danh_ba.meta.soToa"]
+}

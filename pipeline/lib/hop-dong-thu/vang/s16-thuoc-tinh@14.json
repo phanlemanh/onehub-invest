@@ -1,0 +1,8 @@
+{
+  "khoa": "s16-thuoc-tinh",
+  "phienBan": 14,
+  "bang": [
+    {"ban": "bo-thu-gia-s16-thuoc-tinh", "ten": "stg_s16_can_chi_tiet", "soDong": 2, "theo": "dong", "dong": {"0": {"du_an": "mau-900", "khu": "khu-1", "toa": "mau-101", "ma_can": "mau-101", "height_type": "HIGH_RISE", "property_type": "APARTMENT", "floor_number": "mau-103", "bedroom": 2, "bathroom": 1, "direction": "Đ-B", "balcony_direction": "B-N", "house_style": "mau-107", "sale_price": 900009000, "area_building": 900002, "area_using": 900003}, "1": {"du_an": "mau-900", "khu": "khu-1", "toa": "mau-110", "ma_can": "mau-110", "height_type": "HIGH_RISE", "property_type": "APARTMENT", "floor_number": "mau-111", "bedroom": 3, "bathroom": 2, "direction": "Đ-B", "balcony_direction": "B-N", "house_style": "mau-115", "sale_price": 900017000, "area_building": 900010, "area_using": 900011}}}
+  ],
+  "mangNghia": ["stg_s16_can_chi_tiet.sale_price", "stg_s16_can_chi_tiet.area_building", "stg_s16_can_chi_tiet.area_using"]
+}

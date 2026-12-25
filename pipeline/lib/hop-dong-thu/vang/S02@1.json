@@ -1,0 +1,8 @@
+{
+  "khoa": "S02",
+  "phienBan": 1,
+  "bang": [
+    {"ban": "loai-khac-ban-that", "ten": "airdna_markets", "soDong": 1, "theo": "airdna_id", "loc": {"cot": "airdna_id", "giaTri": ["900010"]}, "dong": {"900010": {"name": "mau-10", "country_code": "mau-13", "meta.metrics.market_score": 900005, "meta.metrics.revenue": 900006}}}
+  ],
+  "mangNghia": ["airdna_markets.name", "airdna_markets.meta.metrics.revenue"]
+}

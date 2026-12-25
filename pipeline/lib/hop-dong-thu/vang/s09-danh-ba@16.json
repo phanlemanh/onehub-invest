@@ -1,0 +1,9 @@
+{
+  "khoa": "s09-danh-ba",
+  "phienBan": 16,
+  "bang": [
+    {"ban": "quy-can-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "quy-can", "source_id": "mau-3863", "payload.data.0.min_selling_price": 900905, "payload.data.0.max_area": 900910, "payload.data.0.status": "mau-3911", "payload.data.0.galleries": null, "payload.data.0.geolocation": null, "meta.tongNguon": 900870}}},
+    {"ban": "can-cao-tang-ban-that", "ten": "stg_s09_danh_ba", "soDong": 1, "theo": "dong", "dong": {"1": {"kind": "can-cao-tang", "source_id": "mau-3927", "payload.data.1.name": "mau-3942", "meta.toaTen": "mau-3930", "meta.soCan": 900939}}}
+  ],
+  "mangNghia": ["stg_s09_danh_ba.payload.data.0.min_selling_price", "stg_s09_danh_ba.payload.data.0.max_area", "stg_s09_danh_ba.payload.data.0.status"]
+}

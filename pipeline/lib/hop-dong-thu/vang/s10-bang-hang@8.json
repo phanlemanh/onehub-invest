@@ -1,0 +1,9 @@
+{
+  "khoa": "s10-bang-hang",
+  "phienBan": 8,
+  "bang": [
+    {"ban": "stock_table-ban-that", "ten": "stg_s10_stock", "soDong": 2, "theo": "stock_id", "dong": {"900001": {"unit_number": "mau-1", "block_type": 177, "subdivision_name": "mau-101", "block_raw": "mau-102", "property_sub_type_raw": "mau-103", "lot_size_m2": 900.5, "building_area_m2": 901.5, "handover_condition_raw": "mau-104", "direction_faces_raw": "mau-105", "list_price_vnd": 900001000, "status_raw": null, "remarks_raw": "mau-106 · mau-107", "source_modified_on": "2001-01-01", "project_id": "900005"}, "900002": {"unit_number": "mau-2", "block_type": 177, "subdivision_name": "mau-101", "block_raw": "mau-102", "property_sub_type_raw": "mau-103", "lot_size_m2": 900.5, "building_area_m2": 901.5, "handover_condition_raw": "mau-104", "direction_faces_raw": "mau-105", "list_price_vnd": 900001000, "status_raw": null, "remarks_raw": "mau-106 · mau-107", "source_modified_on": "2001-01-01", "project_id": "900005"}}},
+    {"ban": "stock_table-ban-that", "ten": "stg_s10_project", "soDong": 1, "theo": "project_id", "dong": {"900005": {"project_label": "mau-8", "du_an": null, "phan_khu": null}}}
+  ],
+  "mangNghia": ["stg_s10_stock.list_price_vnd", "stg_s10_stock.lot_size_m2", "stg_s10_stock.building_area_m2"]
+}
