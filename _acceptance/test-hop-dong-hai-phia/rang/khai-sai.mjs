@@ -55,8 +55,14 @@ for (const d of khac) {
   console.log(`  ${d.khoa}: ${d.cu} → ${d.moi}${x ? "" : "  (không có dòng)"}`);
   if (!x) loi.push(`${d.khoa}: bảng đổi mà không có dòng sửa khai sai`);
   else for (const t of ["cu", "moi", "lyDo", "bangChung", "ngay"]) if (x[t] === undefined || x[t] === "") loi.push(`${d.khoa}: dòng thiếu «${t}»`);
-  if (!/^S03@\d+\/post\/payload\.(senderId|senderName|conversationId)$|^s09-danh-ba@16\/quy-can\//.test(d.khoa)) loi.push(`${d.khoa}: ngoài phạm vi sửa của vòng`);
+  if (!/^S03@\d+\/post\/payload\.(senderId|senderName|conversationId)$|^s09-danh-ba@16\/quy-can\/|^s09-danh-ba@1[56]\/\*\/payloadNullQuaLoi$/.test(d.khoa)) loi.push(`${d.khoa}: ngoài phạm vi sửa của vòng`);
 }
+// Lệnh kiểm chỉ xét kiểu của trường bắt buộc (nếp của BT3), nên bảng là chỗ duy nhất giữ kiểu của trường thôi bắt buộc.
+for (const d of khac) if (/, any$/.test(d.moi) && !/, any$/.test(d.cu)) loi.push(`${d.khoa}: bảng bỏ mất kiểu (${d.cu} → ${d.moi})`);
+// Dòng miễn không ứng với chỗ đổi nào là giấy phép để ngỏ: ai nới đúng khoá ấy về sau thì lệnh luật vẫn xanh.
+const daDoi = new Set(khac.map((d) => `${d.khoa}|${d.cu}|${d.moi}`));
+const thuoc21 = (k) => tenCu.has(k.split("/")[0].replace("@", ","));
+for (const d of dong) if (thuoc21(d.khoa) && !daDoi.has(`${d.khoa}|${d.cu}|${d.moi}`)) loi.push(`${d.khoa}: dòng miễn thừa, bảng không đổi thành «${d.moi}»`);
 if (khac.length === 0) loi.push("bảng không khác lúc trước vòng ở khoá nào");
 if (!loi.length) console.log(`khác đúng ${khac.length} khoá, cả ${khac.length} có dòng sửa khai sai của vòng này`);
 
@@ -95,12 +101,26 @@ const CA = [
   ["trang quỹ căn data và meta null, không lỗi", false, ["s09-danh-ba", 16, quyCan("quy-can", null, { data: null, meta: null })]],
   ["trang quỹ căn payload null có lỗi, thiếu mã dự án", false, ["s09-danh-ba", 16, { kind: "quy-can", payload: null, meta: (({ duAnId, ...m }) => (void duAnId, m))(quyCan("quy-can", "http 500", null).meta) }]],
   ["loại toà payload null có lỗi", false, ["s09-danh-ba", 15, quyCan("toa", "http 500", null)]],
+  ["loại toà phiên bản 16, payload null có lỗi", false, ["s09-danh-ba", 16, quyCan("toa", "http 500", null)]],
+  ["trang quỹ căn phiên bản 15, payload null có lỗi", false, ["s09-danh-ba", 15, quyCan("quy-can", "http 500", null)]],
 ];
 for (const [ten, muon, doi] of CA) {
   const r = kiem(...doi);
   const dat = r.trangThai === "dat";
   console.log(`${dat === muon ? "ok  " : "SAI "} ${ten}: ${dat ? "ĐẠT" : "HỎNG"}`);
   if (dat !== muon) loi.push(`${ten}: cần ${muon ? "ĐẠT" : "HỎNG"}${muon ? ` — ${r.stdout.split("\n").filter((x) => x.startsWith("LỆCH")).slice(0, 2).join(" | ")}` : ""}`);
+}
+
+// Luật payload null phải nằm trong bảng khuôn, để lệnh luật chỉ thêm thấy được khi ai nới nó. Gỡ khỏi bảng thì lệnh kiểm phải đổi theo:
+// kiem.mjs nhập cùng một bản hop-dong.mjs nên sửa đối tượng ở đây là sửa đúng bảng nó đọc.
+const s09 = moi.HOP_DONG.nguon["s09-danh-ba"], luatNull = s09.payloadNullQuaLoi;
+if (!luatNull) loi.push("s09-danh-ba: bảng không có payloadNullQuaLoi, luật payload null còn nằm ngoài bảng");
+else {
+  delete s09.payloadNullQuaLoi;
+  const r = kiem("s09-danh-ba", 16, quyCan("quy-can", "http 500", null));
+  s09.payloadNullQuaLoi = luatNull;
+  console.log(`${r.trangThai === "dat" ? "SAI " : "ok  "} gỡ payloadNullQuaLoi khỏi bảng: trang payload null có lỗi ${r.trangThai === "dat" ? "vẫn ĐẠT" : "thành HỎNG"}`);
+  if (r.trangThai === "dat") loi.push("gỡ payloadNullQuaLoi khỏi bảng mà lệnh kiểm vẫn nhận trang payload null: lệnh không đọc luật từ bảng");
 }
 
 // Văn bản: cột meta của bảng Markdown, tên đầu tiên trong dấu ` của mỗi ô tách bằng ·; dấu ? là không bắt buộc.

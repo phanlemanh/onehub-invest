@@ -70,7 +70,7 @@ evals:
     executor: script
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/khai-sai.mjs
     paths: ["collector/contract/**", collector/docs/DATA-CONTRACT.md, _acceptance/test-hop-dong-hai-phia/rang/khai-sai.mjs]
-    expected: "exit 0; so bảng lúc trước vòng (a37af9331) với bảng của nhánh, chỉ ở 21 cặp có lúc trước vòng: «khác đúng N khoá, cả N có dòng sửa khai sai của vòng này», in danh sách, chỉ thuộc S03 post và S09 quy-can; cặp thêm về sau in riêng, không tính. Bản giả: tin S03 thiếu người gửi ĐẠT; trang quỹ căn payload null có lỗi ĐẠT; should-NOT-fire: payload null không lỗi, hay lỗi là chữ rỗng, HỎNG; payload null ở loại S09 khác HỎNG. Trường của ba loại S09 trong văn bản bằng trường trong bảng; chiều đỏ: bỏ một trường khỏi bản chép văn bản thì đỏ."
+    expected: "exit 0; so bảng lúc trước vòng (a37af9331) với bảng của nhánh, chỉ ở 21 cặp có lúc trước vòng: «khác đúng N khoá, cả N có dòng sửa khai sai của vòng này», in danh sách, chỉ thuộc S03 post và S09 quy-can; cặp thêm về sau in riêng, không tính. Bản giả: tin S03 thiếu người gửi ĐẠT; trang quỹ căn payload null có lỗi ĐẠT; should-NOT-fire: payload null không lỗi, hay lỗi là chữ rỗng, HỎNG; payload null ở loại S09 khác, hay ở phiên bản 15, HỎNG. Luật payload null nằm trong bảng (payloadNullQuaLoi): gỡ khỏi bảng thì trang ấy thành HỎNG. Dòng miễn không ứng với chỗ đổi nào thì đỏ; trường bị nới thành any thì đỏ. Trường của ba loại S09 trong văn bản bằng trường trong bảng; chiều đỏ: bỏ một trường khỏi bản chép văn bản thì đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-7
