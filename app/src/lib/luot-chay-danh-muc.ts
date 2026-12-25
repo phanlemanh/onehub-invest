@@ -23,6 +23,12 @@ const NAP_S03: readonly BuocKhai[] = [
 ]
 
 export const TAC_VU: readonly TacVuKhai[] = [
+  { id: "collector", schedule: "collector", job: "collector", nguon: "S01", ten: "Thu hằng tuần", buoc: [["thu-tuan", "Thu lượt tuần"]] },
+  { id: "smoke", schedule: "smoke", job: "smoke", nguon: "S01", ten: "Thử nhanh", buoc: [["thu-br", "Thu thử một trang"]] },
+  {
+    id: "s02-ngay", schedule: "s02-ngay", job: "s02-ngay", nguon: "S02", ten: "Thu hằng ngày",
+    buoc: [["dung", "Dựng bộ thu"], ["chon-vung", "Chọn vùng"], ["thu", "Thu số"], ["transform", "Chuyển dữ liệu"], ["do-phu", "Đo độ phủ"]],
+  },
   { id: "s03-nap-15phut", schedule: "s03-nap-15phut", job: JOB_S03, nguon: "S03", ten: "Nạp 15 phút", buoc: NAP_S03 },
   {
     id: "s03-nap-dem", schedule: "s03-nap-dem", job: JOB_S03, nguon: "S03", ten: "Nạp đêm",
@@ -43,6 +49,11 @@ export const TAC_VU: readonly TacVuKhai[] = [
     buoc: [["sha256:b50732deb7e74206bb3f7228d0b188049d42eeed4f9e2daf0ba27b16f83dc6ff", "Chuyển thành tin"], ANH, LECH_GIA, ["resolve-properties", "Nối tin vào căn"], HANG_GIA],
   },
   {
+    id: "thu-duoi-s06", schedule: "thu-duoi-s06", job: "thu-duoi-s06", nguon: "S06", ten: "Thu đuôi",
+    buoc: [["cat-moc", "Cắt mốc"], ["doc-vung", "Đọc vùng"], ["thu", "Thu tin"], ["chon-nap", "Chọn phần nạp"], ["nap", "Nạp tin"], ["transform", "Chuyển thành tin"]],
+  },
+  { id: "s08-danh-muc", schedule: "s08-danh-muc", job: "s08-danh-muc", nguon: "S08", ten: "Thu danh mục", buoc: [["thu", "Thu danh mục"], ["nap", "Nạp danh mục"]] },
+  {
     id: "cloud-sync", schedule: "cloud-sync", job: "cloud-sync", nguon: null, ten: "Đồng bộ máy chủ",
     buoc: [
       ["ha-bung-het-han", "Hạ nhịp Bùng hết hạn"],
@@ -62,14 +73,9 @@ export const TAC_VU: readonly TacVuKhai[] = [
 ]
 
 export const CHUA_DO: readonly ChuaDoKhai[] = [
-  { schedule: "collector", nguon: "S01", ten: "Thu hằng tuần", lyDo: "chua-ghi-gio" },
-  { schedule: "smoke", nguon: "S01", ten: "Thử nhanh", lyDo: "chua-ghi-gio" },
-  { schedule: "s02-ngay", nguon: "S02", ten: "Thu hằng ngày", lyDo: "chua-ghi-gio" },
   { schedule: "s03-nhip", nguon: "S03", ten: "Kiểm nhịp kênh", lyDo: "canh-rieng" },
   { schedule: "s03-canh", nguon: "S03", ten: "Bộ canh", lyDo: "canh-rieng" },
-  { schedule: "thu-duoi-s06", nguon: "S06", ten: "Thu đuôi", lyDo: "chua-ghi-gio" },
   { schedule: "thu-so-s06", nguon: "S06", ten: "Thu số", lyDo: "chua-ghi-gio" },
-  { schedule: "s08-danh-muc", nguon: "S08", ten: "Thu danh mục", lyDo: "chua-ghi-gio" },
   { schedule: "s09-danh-ba", nguon: "S09", ten: "Thu danh bạ", lyDo: "chua-ghi-gio" },
   { schedule: "s10-bang-hang", nguon: "S10", ten: "Thu bảng hàng", lyDo: "chua-ghi-gio" },
   { schedule: "collector-api", nguon: null, ten: "Cổng nhận tin", lyDo: "lien-tuc" },
