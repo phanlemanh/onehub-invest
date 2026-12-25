@@ -85,6 +85,7 @@ A listing is one record of the RESO **Property** resource (RESO calls a listing 
 [RESO Data Dictionary 2.1](https://ddwiki.reso.org) in camelCase; values of `propertyType`, `propertySubType`,
 `leaseAmountFrequency`, `livingAreaUnits`, `pricePerAreaUnit` are DD 2.1 `StandardName` lookups. The key list lives in
 one file, `src/contract/listing.ts`; `/openapi.json` (`components.schemas.Listing`) is generated from it.
+Land listings carry no `propertySubType`; read `propertyType` = `Land`.
 
 Query: `kind` (`sale` · `rent_lt` · `rent_st`; absent = all three), `market`, `area`, `bedroomsTotal`, `limit` (≤ 200,
 default 50), `offset`. Good-price filter: `minBelowMedianPct=<n>` (0–50) keeps sale and long-term-rent listings priced
@@ -159,7 +160,7 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
 | `buildingKey` | Building.BuildingKey | opaque `bld_…` key |
 | `buildingName` | Building.BuildingName | building name |
-| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it; null when the building is in no sub-zone |
+| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it nor a commercial or parking area; null when the building is in no named sub-zone |
 | `subdivisionName` | Building.SubdivisionName | name of the nearest project above the building |
 | `projectId` | extension | project node id — pass it as `?project=` |
 | `city` | Building.City | ward (Vietnamese addresses are ward + province) |
@@ -172,7 +173,7 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `unitFloorLocation` | Property.UnitFloorLocation | floor |
 | `livingArea`, `livingAreaUnits` | Property.LivingArea, LivingAreaUnits | area, `Square Meters` |
 | `bedroomsTotal`, `bathroomsTotalInteger` | Property.BedroomsTotal, BathroomsTotalInteger | rooms |
-| `propertySubType` | Property.PropertySubType | `Condominium`, `Unimproved Land`, or null |
+| `propertySubType` | Property.PropertySubType | `Condominium`, or null |
 | `unitNumber` | Property.UnitNumber | **lookup only**: echoes the unit number you sent |
 
 Rules: units are looked up one at a time — there is no unit listing, no floor/stack key, and `unitKey` is random, so one

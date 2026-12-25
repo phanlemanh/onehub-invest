@@ -24,9 +24,20 @@ VD_RC=0; VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S08)" || VD_RC=$?
 if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S08"; exit 0; fi
 if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S08 lỗi — dừng (fail-closed)"; exit 1; fi
 
+# ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
+# scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã thoát
+# và chữ in ra không đổi. Tên tác vụ trong dòng ghim: s08-danh-muc; nhãn bước không mang tên nguồn thật.
+# Nạp SAU cổng vòng đời: cổng đóng thì lượt in đúng một dòng như trước.
+# In giờ không được làm hỏng lượt thu: thiếu (hoặc không nạp được) thư viện thì cảnh báo một dòng, lượt chạy như thường.
+bash -n "$ROOT/scripts/lib/job-step.sh" 2>/dev/null && . "$ROOT/scripts/lib/job-step.sh" || true
+declare -F job_step >/dev/null || {
+  echo "⚠️ không nạp được scripts/lib/job-step.sh — lượt vẫn chạy, không in giờ từng bước" >&2
+  job_step() { shift 2; "$@"; }
+}
+
 # Thu (đã qua cổng). Chạy theo lịch nên mở cửa sổ conduct; jitter tắt cho REST
 # API đăng nhập hợp lệ ~850 request/lượt (trùng conduct lượt tay 24/10 & 1/11).
-CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
+job_step s08-danh-muc thu env CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
   node "$ROOT"/collector/dist/cli.js collect --city vn --source s08-danh-muc || {
   echo "❌ bước thu S08 lỗi"; exit 1; }
 
@@ -34,6 +45,6 @@ CONDUCT_WINDOW=off CONDUCT_JITTER=0 \
 # bỏ item catalog/detail theo s08RowOf).
 SNAP="$(ls -t "$ROOT"/collector/snapshots/vn 2>/dev/null | grep '^vn__s08-danh-muc__' | head -1)"
 if [ -z "$SNAP" ]; then echo "❌ không thấy snapshot s08-danh-muc sau thu"; exit 1; fi
-node "$ROOT"/pipeline/import-airbnb.mjs "$ROOT"/collector/snapshots/vn/"$SNAP" || {
+job_step s08-danh-muc nap node "$ROOT"/pipeline/import-airbnb.mjs "$ROOT"/collector/snapshots/vn/"$SNAP" || {
   echo "❌ bước nạp S08 lỗi"; exit 1; }
 echo "✅ S08 tuần: thu + nạp xong ($SNAP)"
