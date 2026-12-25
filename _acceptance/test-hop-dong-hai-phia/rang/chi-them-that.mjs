@@ -80,7 +80,13 @@ doi("thêm trường bắt buộc", 1, themMa(`n.metaBatBuoc.stock_table = [...n
 doi("đổi kiểu", 1, themMa(`${KIEU} (o.number ??= []).push(t);`), new RegExp(`${S10}@4/`));
 doi("nới kiểu", 1, themMa(`${KIEU} (o["string|null"] ??= []).push(t);`), new RegExp(`${S10}@4/`));
 doi("đổi tập giá trị", 1, () => writeFileSync(join(kho, BANG), `${readFileSync(join(kho, BANG), "utf8")}\nHOP_DONG.nguon["s08-danh-muc"].metaEnum.inventory_unit.state.push("giaTriMoiThu");\n`), /s08-danh-muc@4/);
-const doiLa = (d) => { const di = (o) => { for (const [k, v] of Object.entries(o)) { if (typeof v === "string" && v.startsWith("mau-")) { o[k] = "mau-999999"; return true; } if (v && typeof v === "object" && di(v)) return true; } return false; }; if (!di(d)) thoat(2, "không tìm được ô để đổi"); };
+/** Đổi đúng một ô: ưu tiên chữ giả «mau-…»; khối chỉ có ô nghĩa thì đổi số hay cờ đầu tiên. */
+const doiLa = (d) => {
+  const di = (o, hop) => { for (const [k, v] of Object.entries(o)) { const moi = hop(v); if (moi !== undefined) { o[k] = moi; return true; } if (v && typeof v === "object" && di(v, hop)) return true; } return false; };
+  const chuGia = (v) => (typeof v === "string" && v.startsWith("mau-") ? "mau-999999" : undefined);
+  const soHayCo = (v) => (typeof v === "number" ? v + 1 : typeof v === "boolean" ? !v : undefined);
+  if (!di(d, chuGia) && !di(d, soHayCo)) thoat(2, "không tìm được ô để đổi");
+};
 const tenMau = new RegExp(cacMau[0].replace("/v", "@").replace(".json", ""));
 const tenVang = new RegExp(cacVang[0].replace(".json", ""));
 doi("đổi một ô của mẫu", 1, suaJson(MAU, (d) => doiLa(d.banThu)), tenMau);
