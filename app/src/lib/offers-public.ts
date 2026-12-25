@@ -26,6 +26,7 @@ import {
   type OfferWard,
   type PublicOffer,
 } from "./offers-filters";
+import { tenDuong } from "./ten-duong";
 import { tenTin } from "./ten-tin";
 import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generated";
 
@@ -227,9 +228,6 @@ async function sourceEntries(): Promise<SourceNameEntry[] | null> {
 const mangDinhDanh = (v: string, entries: SourceNameEntry[] | null) =>
   entries !== null && (entries.length === 0 || findSourceNames(v, entries).length > 0);
 
-/** Bỏ số nhà ở đầu chuỗi đường: người đăng có thể đã giấu ở nơi khác (FRAMING §3.3). */
-const streetOf = (raw: string | null) => raw?.replace(/^[\d\s/.,-]+/, "").trim() || null;
-
 /**
  * Tên thị trường của khu tin (VT0): đi lên cây khu tới tổ tiên `region_type = market` — không chỉ cha trực tiếp; NULL khi khu là
  * chính thị trường hay không có thị trường tổ tiên. Chỉ trang Invest đọc.
@@ -287,7 +285,7 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
     stories: r.stories !== null && r.stories <= OFFER_MAX_STORIES ? r.stories : null,
     frontageLength: frontage(r.frontage_length),
     ward: { id: r.area_id, name: r.area_name },
-    street: cheDinhDanh(streetOf(r.street_raw), entries),
+    street: cheDinhDanh(tenDuong(r.street_raw), entries),
     sellerName: r.many_names || (ten !== null && mangDinhDanh(ten, entries)) ? null : ten,
     sellerManyNames: r.many_names,
     hasPhone: r.has_phone,

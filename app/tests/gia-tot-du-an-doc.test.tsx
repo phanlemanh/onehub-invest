@@ -210,7 +210,7 @@ const thamSoMoi = (q: string) => {
   return ra.toString();
 };
 const loaiNoiBo = (pt: unknown, pst: unknown) =>
-  pst === "Condominium" ? "apartment" : pst === "Unimproved Land" ? "land" : pst === "Room" ? "room"
+  pst === "Condominium" ? "apartment" : pt === "Land" ? "land" : pst === "Room" ? "room"
     : typeof pt === "string" && pt.startsWith("Commercial") ? "commercial"
       : pt === "Residential" || pt === "Residential Lease" ? "house" : null;
 /** Phần tử Listing → tên khoá cũ của /v1/deals. `khoaMoi` giữ tập khoá gốc để so với tệp hợp đồng. */

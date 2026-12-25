@@ -1745,7 +1745,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       | 5 | «khu đô thị, đại đô thị là quy mô của dự án» | mục 39 Hỏi-1 | Vẫn đúng với một dự án, như Grand Park. Tên gom nhiều dự án là khu lớn |
       | 6 | «Thứ bậc chung hai khu: Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn» | `CONTEXT.md` «Cụm», 24/11 | Trả ra thì không có bậc cụm |
       | 7 | «năm mã shophouse/thương mại phát biểu commercial ngay» | `_acceptance/thuoc-tinh-can-s16/decisions.jsonl`, 18/11 | Bốn mã shophouse, phần nhà thấp tầng, là nhà phố. Mã dịch vụ thương mại và shop chân toà giữ nguyên |
-      | 8 | «`Condominium`, `Unimproved Land`; `Room` cho phòng trọ» | `_acceptance/data-api-hop-dong-reso-dd-2-1/contract.md`, 27/11 | Đất trả nhóm `Land`, loại con để trống (4.378 tin bán đất) |
+      | 8 | «`Condominium`, `Unimproved Land`; `Room` cho phòng trọ» | `_acceptance/data-api-hop-dong-reso-dd-2-1/contract.md`, 27/11 | Đất trả nhóm `Land`, loại con để trống (15.371 tin bán đất, 671 tin cho thuê đất, đo 24/12 trên bản chép DB máy thu) |
       | 9 | «Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê» | N1, tạm chốt 10/12 | Không đòi quyền sở hữu riêng |
       | 10 | «`complexName` là tên cụm (phân khu hay cụm gần toà nhất)» | hợp đồng PB42 AC-1, cùng ý ở AC-9, 22/12 | Tên phân khu |
 
@@ -1925,6 +1925,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | TR1 | Tin rao trên Invest: người bán lên cloud, API tin rao công khai, trang Bán và Cho thuê — `_acceptance/tin-rao-tren-invest` | 🔨 chờ Cổng Bằng chứng; sau ký: Mạnh bật tường lửa, gộp, chạy catch-up, sync |
 | PB37 | PB37 đổi không gian tên mã nhà: mã nhà (`buildings.upi`, `universalPropertyId` của data-api) sang `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>` — bộ đúc một hằng, migration 172 (đổi tại chỗ, dựng lại hai CHECK), data-api, tệp lùi, script chạy thử, hồ sơ áp, rào kho — `_acceptance/data-api-doi-khong-gian-ma-nha` (T3) | 🔨 đang viết mã, chờ S4; chưa áp máy thu/cloud |
 | PB41 | PB41 đường tìm dự án cho Inventory: sổ dự án từng công bố ở máy thu (migration 180, `pipeline/lam-tuoi-so-du-an.mjs`) → `sync-cloud` bảng `registry_projects` → `/v1/projects` có lọc tỉnh, tên khác, trạng thái, `updatedSince` và `meta.asOf` cho bên giữ bản sao; mã đã giao ra luôn tra được (`404 MERGED`, `404 RETIRED`); tài liệu bản 0.3.0 — `_acceptance/data-api-du-an-cho-inventory` (T3) | 🔨 mã xong, chờ S4. Đã làm 21/12 theo lời Mạnh: chặng A trên vnre.io, nâng DB bản mẫu, khoá thử cho Inventory, trả lời issue 822. Chưa áp máy thu/cloud |
+| PB42 | PB42 gán dự án cho toà treo sâu: mỗi toà thuộc dự án gần nó nhất khi leo cây danh bạ, `/v1/properties` và sổ dự án dùng cùng một luật; `complexName` là tên phân khu, không bao giờ là cụm (mục 81); tài liệu bản 0.3.1 — `_acceptance/du-an-cho-toa-treo-sau` (T2) | ✅ Mạnh ký 24/12, gộp PR 857, đang chạy: data-api 0.3.1 ở vnre.io và bản mẫu từ 09:47, sổ dự án mới ở máy thu và cloud từ 10:55: 865 → 913 toà, 287.207 → 310.390 căn, chỉ dự án mã 1 và 16 đổi, đúng số chạy thử; số áp ở `ap.md` của hồ sơ |
 
 ### Track 5 — Vận hành
 | # | Việc | Trạng thái |
