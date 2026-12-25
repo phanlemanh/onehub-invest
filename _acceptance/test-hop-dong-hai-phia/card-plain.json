@@ -1,0 +1,119 @@
+{
+  "feature_plain": "Bộ thu và đường ống mỗi bên có bài kiểm riêng trên cùng một bộ mẫu, nên đổi một bên là biết ngay có làm hỏng bên kia không, trước khi gộp.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ có một bản mẫu cho mỗi phiên bản dữ liệu còn hợp lệ của tám nguồn: 21 trên 21, hôm nay là 0."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ chỉ đưa giá trị giả lên kho công khai; so với bản thật ở máy thu xong mới được đẩy lên."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ chạy thật cả mười hai bộ ghi dữ liệu với nguồn giả; bộ nào bỏ mất một trường bắt buộc thì báo đỏ, gọi tên trường."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ báo đỏ khi bộ thu thêm trường mà quên ra phiên bản mới, hoặc đổi cách tính một ô."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ nạp thật cả 21 phiên bản vào cơ sở dữ liệu thử; đọc sai trường hay sai đơn vị thì báo đỏ."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ khoá các phiên bản cũ: muốn đổi thì ra phiên bản mới, sửa chỗ khai sai phải ghi lý do và bằng chứng."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ tự chạy trên mỗi PR, thêm một bài kiểm riêng cho khối thu mà kho chưa từng có."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ giữ nguyên lịch thu, lịch nạp và dữ liệu; chỉ hai ô nhỏ của bộ thu S16 và bộ bù số S06 được ghi đúng khuôn."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-7",
+      "p": "Sẽ KHÔNG còn báo hỏng oan: bản thu quỹ căn S09 ngày 23/12 và các ca BT3 đã hẹn được sửa trước khi khoá."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ KHÔNG in tên thật của nguồn khi gặp thư mục lạ: đây là lỗi còn lại của BT3."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không chặn lượt thu hay lượt nạp đang chạy: dừng một lượt thu là mất dữ liệu không lấy lại được."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không kiểm bản thu thật mới về mỗi ngày: BT21 chuẩn đầu ra của nguồn đã làm việc này."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không gom các chỗ kiểm phiên bản về một nơi (BT17) và không dời bốn bộ ghi S06 (BT13)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không đòi thêm trường ở hai phiên bản cũ của S10 và S09, vì đó chính là kiểu đổi bị cấm."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không phủ nguồn đã dừng hoặc chưa có khuôn: S04, S05, S07, S11, S17 và vài thư mục đời trước."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không kiểm bộ thu danh bạ S09 đời trước, vì mã của nó không nằm trong kho này; vẫn kiểm việc nạp."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Bảng phủ ca đếm từ bảng khuôn và kho bản thu thật ngày 25/12."
+    },
+    {
+      "i": 1,
+      "p": "Phiên bản dữ liệu: đủ 21 cặp nguồn và phiên bản mà bảng khuôn còn nhận (AC-1 bộ mẫu, AC-5 nạp thật)."
+    },
+    {
+      "i": 2,
+      "p": "Loại bản ghi: đủ 31 bộ đã gặp trong dữ liệu thật (AC-1 bộ mẫu); nguồn có hơn 60 bản thì đếm trên mẫu 60 bản."
+    },
+    {
+      "i": 3,
+      "p": "Bộ ghi dữ liệu: đủ mười hai bộ có trong kho mã (AC-3 bỏ trường, AC-4 đổi nghĩa)."
+    },
+    {
+      "i": 4,
+      "p": "Kiểu thay đổi: đổi cấu trúc, bộ thu lệch, bộ nạp lệch, mẫu bị sửa (AC-4, AC-5, AC-6)."
+    },
+    {
+      "i": 5,
+      "p": "Ô nào không phủ đều ghi lý do trong tài liệu thiết kế."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Bộ mẫu trên kho công khai có thể sót tên người hay số thật ngắn. Đã sửa: xét mọi giá trị, và soát với bản thật xong mới đẩy."
+    },
+    {
+      "i": 1,
+      "p": "Sửa bộ nạp rồi sửa luôn đáp án thì bài kiểm vẫn xanh. Đã sửa: luật khoá phiên bản cũ canh cả đáp án ở hai phía."
+    },
+    {
+      "i": 2,
+      "p": "Vài phép đo so với một mốc sẽ cũ đi nên có thể đỏ oan. Đã sửa: chốt mốc thời gian và chỉ xét các phiên bản có trước vòng này."
+    },
+    {
+      "i": 3,
+      "p": "Chưa nói rõ so với bản nào khi chạy lần đầu hoặc chạy thử. Đã ghi rõ; phần chạy thử không mở PR nháp, chỉ thử bằng kho tạm."
+    },
+    {
+      "i": 4,
+      "p": "Thử làm hỏng theo từng bộ nạp thì sót phiên bản. Đã sửa: thử đủ 21 trên 21 phiên bản, mỗi phiên bản canh ít nhất một ô có nghĩa."
+    }
+  ]
+}

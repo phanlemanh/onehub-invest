@@ -1,0 +1,128 @@
+schema_version: 1
+feature_slug: test-hop-dong-hai-phia
+# E2, E10, E12 đọc kho bản thu thật và sổ nguồn (chỉ đọc), chỉ chạy ở máy thu. E6, E7 dựng cụm DB dùng một lần (--chay-trong). Còn lại chạy được ở mọi máy.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test collector/contract/mau/mau.test.mjs
+    paths: ["collector/contract/**"]
+    expected: "exit 0; «bộ mẫu: 21/21 cặp, 31/31 bộ có bản ghi thật, mọi bản dựng ĐẠT»; 0 fail, 0 skipped. Mọi giá trị lá, chữ và số ở mọi độ dài, cùng mọi khoá động thuộc bộ dạng giả hoặc tập giá trị đóng khai cho đúng đường ấy; in số đường khai và toàn bộ tập đóng. Chiều đỏ, cùng bộ mẫu: thêm phiên bản 99 vào bảng thì đỏ «thiếu mẫu S10 v99»; bỏ một loại khỏi mẫu thì đỏ gọi tên bộ; bỏ một trường bắt buộc thì đỏ; đặt một tên ba ký tự, một số năm chữ số, hay một chữ lạ vào đường đã khai thì đỏ gọi đúng đường."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/sach.mjs
+    long_running: 15
+    paths: ["collector/contract/mau/**", _acceptance/test-hop-dong-hai-phia/rang/sach.mjs]
+    expected: "exit 0; mỗi cặp một dòng «đã so với bản thật, N giá trị» hoặc «không có bản thật», đúng 19 và 2 (S01 v17, S16 v14); cặp nào N = 0 thì thoát 2. Cuối «mẫu sạch: 0 tên nguồn thật, 0 giá trị trùng ngoài tập đóng». So cả mọi bản của bộ mẫu từng có trên các nhánh đã đẩy lên kho công khai, gồm nhánh làn thu và ci-probe; in số nhánh và số bản. Không in giá trị nào. Chiều đỏ trên bản chép: cấy một tên thật ba ký tự, một số thật năm chữ số, một tên nguồn thật thì đều đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/test-hop-dong-hai-phia/rang/ben-thu.sh
+    long_running: 15
+    paths: ["collector/src/**", "collector/contract/**", "pipeline/collect-*.mjs", pipeline/thu-so-s06.mjs, pipeline/bu-seller-v5.mjs, "pipeline/tests/hop-dong-thu-ghi-s06*", _acceptance/test-hop-dong-hai-phia/rang/ben-thu.sh]
+    expected: "exit 0; «bên thu: 12/12 bộ ghi ĐẠT, tập trường và giá trị vàng khớp mẫu» (tám ở collector, bốn S06); 0 fail, 0 skipped. Danh sách bộ ghi so với mọi chỗ tạo bản thu trong mã: bộ ghi mới chưa có test thì đỏ gọi tên tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs thu-truong
+    long_running: 20
+    paths: ["collector/src/**", "collector/contract/**", "pipeline/tests/hop-dong-thu-ghi-s06*", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
+    expected: "exit 0; «12/12 bản làm hỏng bị bắt»: mỗi bộ ghi bỏ đúng một trường bắt buộc trên bản chép, test đỏ và dòng đỏ nêu tên trường ấy; đối chứng bản chép không sửa thì xanh. Neo sửa không tìm thấy thì thoát 2, không tính là bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs thu-nghia
+    long_running: 20
+    paths: ["collector/src/**", "collector/contract/**", "pipeline/tests/hop-dong-thu-ghi-s06*", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
+    expected: "exit 0; mỗi bộ ghi hai bản làm hỏng, đều bị bắt: thêm một trường meta mà giữ số phiên bản, dòng đỏ «trường mới … chưa ra phiên bản mới»; đổi cách tính một ô tự tính (số trang từ 1, số dòng cộng 1, cờ đảo), dòng đỏ nêu ô ấy. Bộ ghi không có ô tự tính thì in tên, không quá ba bộ. Đối chứng không sửa thì xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_hop_dong --chay-trong node --test pipeline/tests/hop-dong-thu-nap.test.mjs
+    long_running: 20
+    layer: backend-effect
+    paths: ["pipeline/lib/hop-dong-thu/**", pipeline/tests/hop-dong-thu-nap.test.mjs, "pipeline/import-*.mjs", "pipeline/transform-a*.mjs", "collector/contract/**"]
+    expected: "exit 0; «bên nạp: 21/21 cặp và dạng tải bù ảnh S03 nạp đúng»; 0 fail, 0 skipped. Mỗi cặp một dòng: số dòng từng bảng, tên các ô đã so, ít nhất ba ô và ít nhất một ô mang nghĩa (giá, diện tích, trạng thái, chữ bài); cặp thiếu ô mang nghĩa thì đỏ, trừ khi giá trị vàng ghi lý do, in ra. Nạp lần hai không thêm dòng. Thiếu DB khi CI=true thì đỏ, không bỏ qua."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-5
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_hop_dong_db --chay-trong node _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs nap
+    long_running: 40
+    paths: ["pipeline/lib/hop-dong-thu/**", pipeline/tests/hop-dong-thu-nap.test.mjs, "pipeline/import-*.mjs", "pipeline/transform-a*.mjs", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
+    expected: "exit 0; đếm theo cặp: «21/21 cặp có bản làm hỏng bị bắt», dòng đỏ của mỗi cặp nêu đúng nguồn × phiên bản ấy. Đọc sai một trường và nhân một ô số với 1.000 thử ở từng nguồn trong tám nguồn (S09 không có ô số: hoán hai ô). Thôi nhận một phiên bản thử ở mọi bộ nạp có danh sách phiên bản; S02 không có danh sách thì bỏ đọc một loại bản ghi. Đối chứng không sửa thì xanh; neo sửa không tìm thấy thì thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: node --test collector/contract/luat/chi-them.test.mjs
+    paths: ["collector/contract/**", "pipeline/lib/hop-dong-thu/vang/**"]
+    expected: "exit 0; trong kho git tạm, bảy kiểu đổi đều đỏ và nêu cặp, loại, trường; riêng kiểu cuối ba ca: sửa mẫu, sửa vàng phía thu, sửa vàng phía nạp cùng commit với bộ nạp. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô, sửa ghi chú đều xanh. Nhánh gốc: gốc có bảng chưa có mẫu thì xanh và in «0 cặp mẫu ở gốc»; gốc có mẫu mà nhánh dời hay xoá thì đỏ; ref không có hay lịch sử nông thì thoát 2; khuôn bị sửa ở commit áp chót thì vẫn đỏ. Chọn gốc đúng cho ba sự kiện: PR, đẩy vào main, đẩy ci-probe (so với origin/main). Luôn in sha gốc, số cặp khuôn, số mẫu; 0 cặp khuôn thì thoát 2. Lối thoát: có dòng đúng thì xanh; dòng thiếu lý do hay bằng chứng, sai giá trị cũ, hay của khoá khác thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/khai-sai.mjs
+    paths: ["collector/contract/**", collector/docs/DATA-CONTRACT.md, _acceptance/test-hop-dong-hai-phia/rang/khai-sai.mjs]
+    expected: "exit 0; so bảng lúc trước vòng (a37af9331) với bảng của nhánh, chỉ ở 21 cặp có lúc trước vòng: «khác đúng N khoá, cả N có dòng sửa khai sai của vòng này», in danh sách, chỉ thuộc S03 post và S09 quy-can; cặp thêm về sau in riêng, không tính. Bản giả: tin S03 thiếu người gửi ĐẠT; trang quỹ căn payload null có lỗi ĐẠT; should-NOT-fire: payload null không lỗi, hay lỗi là chữ rỗng, HỎNG; payload null ở loại S09 khác HỎNG. Trường của ba loại S09 trong văn bản bằng trường trong bảng; chiều đỏ: bỏ một trường khỏi bản chép văn bản thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/kho.mjs
+    chay_rieng: true
+    long_running: 30
+    paths: ["collector/contract/*.mjs", _acceptance/test-hop-dong-hai-phia/rang/kho.mjs]
+    expected: "exit 0; mọi bản thu có mốc tới hết 24/12/2026 của các nguồn trong bảng: từ 65.000 bản, 0 HỎNG; bản quỹ căn S09 ngày 23/12 ĐẠT; bản BỎ QUA in theo lý do, gồm hai bản S02 v1 ngày 18/10. Đối chứng trên cùng các bản: bảng ở a37af9331 báo ít nhất 1 HỎNG và mọi bản HỎNG ấy là quỹ căn S09 thiếu đúng hai trường duong, status. Chỉ đọc, chỉ in số và mã nguồn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: test
+    cmd: node --test collector/contract/luat/che-ten.test.mjs
+    paths: ["collector/contract/**"]
+    expected: "exit 0; tên giả dạng s16-xyz ngoài bảng, tệp mô tả hỏng: lệnh kiểm và lệnh kiểm kho in 0 lần tên ấy. should-NOT-fire: s16-thuoc-tinh, s09-danh-ba và khoá không thu s07-danh-muc vẫn hiện nguyên trong dòng của chúng. Chiều đỏ: hàm che ở a37af9331 để lọt tên ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-8
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/che-that.mjs
+    chay_rieng: true
+    long_running: 10
+    paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, collector/contract/contract-kho.test.mjs, _acceptance/test-hop-dong-hai-phia/rang/che-that.mjs]
+    expected: "exit 0; chép một bản thật của mọi tên thư mục nguồn có trong kho ra kho tạm, làm hỏng tệp mô tả: đầu ra của hai lệnh có 0 chỗ in tên thật, kể cả S16 đời trước. In số tên đã thử, dưới 9 thì thoát 2; không in tên. Chiều đỏ: hàm che ở a37af9331 lộ ít nhất một chỗ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-9
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/ci-that.mjs
+    paths: [.github/workflows/ci-test.yml, scripts/ci-bo-qua.json, _acceptance/test-hop-dong-hai-phia/rang/ci-that.mjs, _acceptance/test-hop-dong-hai-phia/rang/ci-luot.json]
+    expected: "exit 0; đọc bốn lượt CI thật ghi trong ci-luot.json qua gh (chỉ đọc). Lượt sạch: collector và pipeline xanh, nhật ký có «bên thu», «21/21 cặp» của bộ mẫu, «bên nạp: 21/21». Ba lượt cấy lỗi: bộ ghi bỏ trường bắt buộc đỏ collector; khuôn cũ bị sửa ở commit áp chót đỏ collector ở bước luật chỉ thêm, sha gốc trong nhật ký là đầu main lúc ấy; bộ nạp thôi nhận một phiên bản đỏ pipeline. Nhật ký đỏ nêu đúng tên. Các job khác của ba lượt ấy không đỏ vì lỗi cấy. Mỗi ca collector bỏ qua trên CI có dòng lý do; không ca nào của bên thu hay bên nạp bị bỏ qua."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-9
+    executor: test
+    cmd: node --test scripts/suite-neu-doi.test.mjs scripts/ranh-gioi.test.mjs
+    paths: [scripts/suite-neu-doi.mjs, scripts/suite-neu-doi.test.mjs, "scripts/ranh-gioi/**", scripts/ranh-gioi.test.mjs]
+    expected: "exit 0; sửa collector/contract/hop-dong.mjs thì hai nửa pipeline chạy, app không chạy; bỏ vùng ấy khỏi bản chép thì ca canh phủ đỏ. Số 5 của bảng sáu số là «có»; chiều đỏ: bỏ một tệp đã khai thì về «chưa có». Số 4 (nhập mã trái luật) không tăng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-10
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/khong-doi.mjs
+    paths: ["collector/src/collectors/**", "collector/src/core/**", "collector/src/api/**", "pipeline/collect-*.mjs", pipeline/thu-so-s06.mjs, pipeline/bu-seller-v5.mjs, "pipeline/import-*.mjs", _acceptance/test-hop-dong-hai-phia/rang/khong-doi.mjs]
+    expected: "exit 0; hai mốc ghi trong rang/moc.json: gốc là đầu main mà nhánh lấy lần cuối, cuối là commit mã cuối của vòng; in cả hai sha, và trước khi gộp thì mã của nhánh phải đúng bằng mốc cuối. Mười hai bộ ghi chạy với cùng nguồn giả ở hai mốc: bản ghi bằng nhau từng ô trừ `source` của S16 và kiểu mã tin của bộ bù số S06. Tệp bộ nạp giống từng byte, hoặc in tệp khác kèm lý do đã khai. Không lượt thu, bước nạp, plist hay tệp lịch nào gọi kiem.mjs, chi-them.mjs hay dung.mjs. Mã test không trỏ tới kho bản thu thật hay DB oneinvest. Chiều đỏ: đổi thêm một ô của bộ ghi thì đỏ gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E16
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.collector
+    long_running: 20
+    paths: ["collector/src/**", "collector/contract/**", collector/package.json]
+    expected: "exit 0; trọn bộ test khối thu, gồm 37 ca của BT3 giữ nguyên số ca, 0 fail."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
