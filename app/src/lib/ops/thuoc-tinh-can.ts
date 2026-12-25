@@ -71,14 +71,14 @@ da AS (
   SELECT DISTINCT split_part(a.value, '/', 1) AS du_an FROM registry_aliases a
    WHERE a.object_key = ANY($1::text[]) AND a.source = 'S16' AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
 ),
-snap AS (
-  SELECT s.snapshot_id FROM airbnb_snapshots s
-   WHERE EXISTS (SELECT 1 FROM stg_s16_can_chi_tiet x WHERE x.snapshot_id = s.snapshot_id)
-   ORDER BY s.collected_at DESC NULLS LAST, s.snapshot_id DESC LIMIT 1
-),
 khoa AS MATERIALIZED (
-  SELECT c.du_an || '/' || upper(btrim(c.ma_can)) AS gia_tri FROM stg_s16_can_chi_tiet c JOIN snap USING (snapshot_id)
-   WHERE c.du_an IN (SELECT du_an FROM da)
+  -- DA80: mỗi mã xét ở lần thu mới nhất có mã đó, vì mỗi lần thu S16 chỉ có một phần mã; mã hai toà cũng xét trong lần thu ấy
+  SELECT c.du_an || '/' || upper(btrim(c.ma_can)) AS gia_tri FROM (
+    SELECT x.du_an, x.ma_can, x.toa,
+           dense_rank() OVER (PARTITION BY x.du_an, upper(btrim(x.ma_can)) ORDER BY s.collected_at DESC NULLS LAST, s.snapshot_id DESC) AS lan
+      FROM stg_s16_can_chi_tiet x JOIN airbnb_snapshots s ON s.snapshot_id = x.snapshot_id
+     WHERE x.du_an IN (SELECT du_an FROM da)) c
+   WHERE c.lan = 1
    GROUP BY c.du_an, upper(btrim(c.ma_can)) HAVING count(DISTINCT c.toa) = 1
 ),
 mo_ho AS MATERIALIZED (

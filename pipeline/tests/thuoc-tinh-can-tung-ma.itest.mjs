@@ -1,4 +1,4 @@
-// thuoc-tinh-can-tung-ma.itest.mjs — hồ sơ thuoc-tinh-can-theo-tung-ma (DA80): ca «DA80-AC-5, 6, 7» của lệnh bù trên cụm PostGIS dùng một lần.
+// thuoc-tinh-can-tung-ma.itest.mjs — hồ sơ thuoc-tinh-can-theo-tung-ma (DA80): ca «DA80-AC-3 … 7» của lệnh S16 và lệnh bù trên cụm PostGIS dùng một lần.
 // Chạy: bash _acceptance/thuoc-tinh-can-theo-tung-ma/probes/db.sh DA80-AC-<n>. DB phải tên oneinvest_suite_* (db/db-thu.sh --chay-trong).
 // Mọi ca gọi lệnh thật bằng tiến trình con; chiều đỏ chạy bản sao lệnh có một chỗ phá trên cùng dữ liệu. Mã căn, tên lần thu là chữ bịa.
 import { after, before, beforeEach, test } from "node:test";
@@ -10,6 +10,7 @@ import pg from "pg";
 
 const GOC = join(import.meta.dirname, "../..");
 const LENH = join(GOC, "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs");
+const LENH16 = join(GOC, "pipeline/scripts/thuoc-tinh-can-s16.mjs");
 const URL_DB = process.env.DATABASE_URL ?? "";
 const L = ["2026-10-24T03:00:00Z", "2026-11-01T03:00:00Z", "2026-11-07T03:00:00Z"];
 const SNAP = (nguon, lan) => `zz-${nguon.toLowerCase()}-lan-${lan}`;
@@ -40,7 +41,7 @@ function chay(args = [], tep = LENH) {
   return { ma: r.status, ra: r.stdout, loi: r.stderr, json: [0, 3].includes(r.status) && dong.at(-1).startsWith("{") ? JSON.parse(dong.at(-1)) : null };
 }
 const ok = (args, tep) => { const r = chay(args, tep); assert.equal(r.ma, 0, `DA80 lệnh lỗi: ${r.ra}${r.loi}`); return r; };
-/** Chạy `ham` với bản sao lệnh, lõi có chỗ phá; chỗ phá không còn trong mã thì đỏ. `doi`: { lenh: [[từ, sang]], chuan: …, muc: … }. */
+/** Chạy `ham` với bản sao lệnh, lõi có chỗ phá; chỗ phá không còn trong mã thì đỏ. `doi`: { goc: tệp lệnh, lenh: [[từ, sang]], chuan: …, muc: … }. */
 async function voiBanPha(doi, ham) {
   const dau = `.da80-pha-${process.pid}`;
   const LOI = { chuan: "thuoc-tinh-can-chuan.mjs", muc: "muc-ghi-thuoc-tinh.mjs" };
@@ -48,7 +49,7 @@ async function voiBanPha(doi, ham) {
   const pha = (src, ds) => { for (const [tu, sang] of ds) { assert.equal(src.split(tu).length, 2, `DA80 chỗ phá không còn đúng một chỗ trong mã: ${tu}`); src = src.replace(tu, () => sang); } return src; };
   const viet = (tep, chu) => { tam.push(tep); writeFileSync(tep, chu); };
   try {
-    let lenh = pha(readFileSync(LENH, "utf8"), doi.lenh ?? []);
+    let lenh = pha(readFileSync(doi.goc ?? LENH, "utf8"), doi.lenh ?? []);
     for (const [k, ten] of Object.entries(LOI)) {
       if (!doi[k]) continue;
       viet(join(GOC, "pipeline/lib", `${dau}-${k}.mjs`), pha(readFileSync(join(GOC, "pipeline/lib", ten), "utf8"), doi[k]));
@@ -83,6 +84,11 @@ async function dung({ ma = [], nen = {} }) {
   const u = (m) => { assert.ok(unit[m], m); return unit[m]; };
   return {
     n, du, u,
+    /** Lần thu S16 thứ `lan`, hay tên lần thu; dòng { ma, tt, dat, huong, thap, loai, toa }. Không nêu gì thì ô ấy trống. */
+    s16: (lan, ds) => c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom, direction, balcony_direction, area_using, area_building)
+      SELECT $1, $2, t, m, i, h, l, 0, 0, coalesce(g, ''), coalesce(g, ''), coalesce(a, 0), coalesce(d, 0) FROM unnest($3::int[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::numeric[], $10::numeric[]) x(i, t, m, h, l, g, a, d)`,
+    [typeof lan === "string" ? lan : SNAP("S16", lan), du, ds.map(() => ++soDong), ds.map((x) => x.toa ?? "T"), cot(ds, "ma"), ds.map((x) => (x.thap ? "LOW_RISE" : "HIGH_RISE")), ds.map((x) => x.loai ?? "UNDEF"),
+      cot(ds, "huong"), cot(ds, "tt"), cot(ds, "dat")]),
     /** Lần thu S08 thứ `lan`; dòng { ma, dat, huong, cao, duAn }. */
     s08: async (lan, ds) => {
       const id = ds.map(() => `d80-${++soDong}`);
@@ -107,6 +113,93 @@ const rut = async (u) => (await q(`SELECT DISTINCT retract_reason AS l FROM fiel
 /** Băm mọi phát biểu, kể cả dòng đã rút. */
 const bam = async () => (await q(`SELECT count(*)::int || '|' || md5(coalesce(string_agg(id || '|' || value || '|' || coalesce(retracted_at::text, '-'), ',' ORDER BY id), '')) AS b FROM field_assertions`))[0].b;
 const soSong = async () => (await q(`SELECT count(*)::int AS n FROM field_assertions WHERE retracted_at IS NULL`))[0].n;
+
+// ---- AC-3: lệnh S16 theo từng mã ----
+const KHONG_GIO = "zz-s16-khong-gio";
+const ok16 = (args = [], tep = LENH16) => ok(args, tep);
+/** Lần 1 ghi trước, rồi lần 2, lần 3 và một lần không giờ, mỗi lần thiếu một phần mã. Trả lượt ghi thứ hai và id dòng của căn chỉ ở lần 1. */
+async function bonLanThu(tep) {
+  const d = await dung({ ma: ["ZA-1", "ZB-1", "ZC-1", "ZD-1", "ZE-1", "ZF-1", "ZG-1", "ZH-1", "ZI-1"] });
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', NULL, '{}') ON CONFLICT DO NOTHING`, [KHONG_GIO]);
+  await c.query(`INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'ma_nguon', $2, 'S16')`, [d.u("ZF-1"), `${d.du}/ZF-2`]);
+  const hai = (ma) => [{ ma, tt: 50, toa: "T1" }, { ma, tt: 51, toa: "T2" }];
+  await d.s16(1, [{ ma: "ZA-1", tt: 60 }, { ma: "ZB-1", tt: 60 }, { ma: "ZC-1", tt: 60 }, { ma: "ZE-1", tt: 60, huong: "E" }, { ma: "ZF-1", tt: 70 }, ...hai("ZG-1"), { ma: "ZH-1", tt: 60 }]);
+  const dau = ok16(["--ghi"]).json;
+  assert.equal(dau.dong_moi.tong, 7, "tiền đề: lượt đầu ghi bảy dòng");
+  const id = (await song(d.u("ZA-1"), "living_area"))[0].id;
+  await d.s16(2, [{ ma: "zb-1", tt: 62 }, { ma: "ZF-2", tt: 75 }, { ma: "ZI-1", tt: 63 }]);
+  await d.s16(3, [{ ma: "ZB-1", tt: 65 }, { ma: "ZC-1", tt: 61 }, { ma: "ZE-1", tt: 60 }, { ma: "ZG-1", tt: 52 }, ...hai("ZH-1")]);
+  await d.s16(KHONG_GIO, [{ ma: "ZD-1", tt: 99 }, { ma: "ZA-1", tt: 98 }]);
+  return { d, id, r: ok16(["--ghi"], tep) };
+}
+async function kiemBonLan({ d, id, r }) {
+  assert.deepEqual((await song(d.u("ZA-1"), "living_area")).map((x) => [x.id, x.value]), [[id, "60"]], "DA80-AC-3 rút căn không có lần thu mới hơn");
+  const thay = {};
+  for (const m of ["ZA-1", "ZB-1", "ZC-1", "ZD-1", "ZE-1", "ZF-1", "ZG-1", "ZH-1", "ZI-1"]) thay[m] = (await song(d.u(m), "living_area")).map((x) => `${x.value}@${L.indexOf(x.observed_at.toISOString().replace(".000", "")) + 1}`).join() || null;
+  assert.deepEqual(thay, { "ZA-1": "60@1", "ZB-1": "65@3", "ZC-1": "61@3", "ZD-1": null, "ZE-1": "60@3", "ZF-1": "75@2", "ZG-1": "52@3", "ZH-1": null, "ZI-1": "63@2" }, "DA80-AC-3 giá trị, giờ thu theo lần mới nhất của từng mã");
+  assert.equal(await gia(d.u("ZE-1"), "direction_faces"), null, "DA80-AC-3 ô nguồn bỏ trống mà số cũ còn sống");
+  assert.deepEqual([await rut(d.u("ZE-1")), await rut(d.u("ZH-1")), await rut(d.u("ZB-1")), await rut(d.u("ZA-1"))], [["nguon-bo-trong", "thay-boi-lan-thu-sau"], ["chuyen-mo-ho-toa"], ["thay-boi-lan-thu-sau"], []]);
+  assert.deepEqual([r.json.ma, r.json.o_ghi], [{ moi_nhat: 5, tong: 10, khong_gio: 1, hai_ma: 1 }, { moi: 2, doi: 3, mat: 2, xac_nhan_lai: 1 }], "DA80-AC-3 số đếm của lượt");
+}
+test("DA80-AC-3 mỗi căn theo lần thu mới nhất có mã của nó; căn không có lần thu mới hơn giữ nguyên dòng; chạy lần hai không đổi gì", async () => {
+  const x = await bonLanThu();
+  await kiemBonLan(x);
+  const b = await bam();
+  const lai = ok16(["--ghi"]).json;
+  assert.deepEqual([lai.dong_moi.tong, lai.rut, lai.o_ghi, await bam()], [0, 0, { moi: 0, doi: 0, mat: 0, xac_nhan_lai: 0 }, b], "DA80-AC-3 lượt hai còn đổi");
+  for (const cam of [/Z[A-I]-\d/, /zz-/, /lan-\d/, /khong-gio/]) assert.doesNotMatch(x.r.ra.replace(/"unit_key":"[^"]+"/g, ""), cam, `đầu ra lộ ${cam}`);
+  const khong = chay(["--ghi", "--snapshot", KHONG_GIO], LENH16);
+  assert.deepEqual([khong.ma, await bam()], [2, b], `DA80-AC-3 --snapshot không giờ kèm --ghi: ${khong.loi}`);
+  assert.match(khong.loi, /không có giờ thu/);
+  assert.equal(ok16(["--snapshot", SNAP("S16", 1)]).json.ma.tong, 7, "DA80-AC-3 --snapshot phải chỉ thấy mã của lần thu ấy");
+  assert.equal(await bam(), b, "DA80-AC-3 chạy thử để lại dòng");
+});
+test("DA80-AC-3 chiều đỏ: rút theo một mốc chung thì căn chỉ ở lần 1 bị rút", async () => {
+  await voiBanPha({ goc: LENH16, lenh: [["fa.observed_at < g.luc", "fa.observed_at < (SELECT max(m) FROM unnest($2::timestamptz[]) m)"]] },
+    async (tep) => { const x = await bonLanThu(tep); await assert.rejects(kiemBonLan(x), /rút căn không có lần thu mới hơn/); });
+});
+
+// ---- AC-4 ----
+/** Ba dự án: A có shophouse mang mặt bằng từ trước, shophouse chưa có loại nhà, nhà riêng ở toà đang trong bản chiếu; B có đúng một ô giữ; C không có. */
+async function baDuAn(tep) {
+  const cuMa = ["ZP-1", "ZP-2"], moiMa = ["ZQ-1", "ZQ-2", "ZQ-3"], nha = ["ZN-1", "ZN-2", "ZN-3", "ZN-4"];
+  const A = await dung({ ma: [...cuMa, ...moiMa, ...nha, "ZU-1"] }), B = await dung({ ma: ["ZQ-9"] }), C = await dung({ ma: ["ZC-9"] });
+  const toa = (await q(`SELECT building_key FROM units WHERE unit_key = $1`, [A.u("ZN-1")]))[0].building_key;
+  assert.equal((await q(`SELECT 1 FROM registry_buildings WHERE building_key = $1`, [toa])).length, 1, "tiền đề: toà của nhà riêng đang ở bản chiếu");
+  const shop = (ma) => ({ ma, tt: 200, thap: true, loai: "SHOP_HOUSE" });
+  await A.s16(1, cuMa.map(shop));
+  const id = {};
+  for (const m of cuMa) id[m] = (await q(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, method_version, evidence, observed_at, changed_by, run_id)
+    VALUES ('Unit', $1, 'property_type', 'commercial', 'fact', 'source_field', 'thuoc-tinh-can-s16@1', '{"nguon":"S16"}', $2, 'thuoc-tinh-can-s16', 'ttc-cu') RETURNING id::text AS id`, [A.u(m), L[0]]))[0].id;
+  await A.s16(2, [...[...cuMa, ...moiMa].map(shop), ...nha.map((ma) => ({ ma, tt: 150, thap: true, loai: "ROW_HOUSE" })), { ma: "ZU-1", tt: 90, thap: true }]);
+  await B.s16(2, [shop("ZQ-9")]);
+  await C.s16(2, [{ ma: "ZC-9", tt: 70, loai: "APARTMENT" }]);
+  const thu = ok16([], tep), that = ok16(["--ghi"], tep);
+  return { A, B, C, id, thu, that };
+}
+async function kiemGiu({ A, B, C, id, thu, that }) {
+  const ten = (d) => d.du.replace("zz-", "");
+  const mong = [[ten(A), "khu-thap-tang", 4, 0], [ten(A), "shophouse", 3, 2], [ten(B), "shophouse", 1, 0]];
+  for (const [luot, r] of [["chạy thử", thu], ["--ghi", that]]) {
+    assert.deepEqual(r.json.de_trong.du_an.map((x) => [x.du_an, x.ly_do, x.trong, x.dang_co]).sort(), mong, `DA80-AC-4 «giữ trống», «giữ giá trị cũ» sai ở ${luot}`);
+    const dong = r.ra.split("\n").filter((l) => l.startsWith("de_trong | dự án | "));
+    assert.equal(dong.length, 3, `DA80-AC-4 dự án không có ô giữ mà vẫn in ở ${luot}`);
+    assert.ok(dong.some((l) => l.includes(`| ${ten(A)} | 5 ô`) && l.endsWith("giữ trống 3 | giữ giá trị cũ 2")) && dong.some((l) => l.includes(`| ${ten(B)} | 1 ô`) && l.endsWith("giữ trống 1 | giữ giá trị cũ 0")), dong.join("; "));
+    assert.ok(r.ra.includes("giu_trong 8 · giu_gia_tri_cu 2"), `DA80-AC-4 hai số cả lượt ở ${luot}`);
+    assert.ok(!r.ra.includes(`dự án | ${ten(C)} |`));
+  }
+  for (const [m, x] of Object.entries(id)) assert.deepEqual((await song(A.u(m), "property_type")).map((y) => [y.id, y.value]), [[x, "commercial"]], "DA80-AC-4 mất giá trị loại nhà cũ");
+  for (const m of ["ZQ-1", "ZN-1", "ZU-1"]) assert.equal(await gia(A.u(m), "property_type"), null);
+}
+test("DA80-AC-4 «giữ trống» và «giữ giá trị cũ» là hai số riêng theo dự án, lý do; giá trị cũ còn nguyên dòng; chạy thử và --ghi cùng số", async () => {
+  const x = await baDuAn();
+  await kiemGiu(x);
+  assert.deepEqual(x.that.json.o_ghi, x.thu.json.o_ghi);
+});
+test("DA80-AC-4 chiều đỏ: gộp hai số thì phép đo đỏ", async () => {
+  await voiBanPha({ goc: LENH16, lenh: [["x.dang_co++; else x.trong++;", "x.dang_co++; x.trong++;"]] },
+    async (tep) => { const x = await baDuAn(tep); await assert.rejects(kiemGiu(x), /«giữ trống», «giữ giá trị cũ» sai/); });
+});
 
 // ---- AC-5 ----
 /** Hai lần thu S08: rời bảng hàng, sửa số, bỏ trống, đổi cách viết mã kèm sửa số, chuyển mã dự án nguồn kèm sửa số. Trả kết quả sau lượt hai. */
@@ -253,9 +346,83 @@ test("DA80-AC-6 chiều đỏ: bỏ bước xét mức, hay chỉ so chiều th�
   await oMoi(94);
   await voiBanPha({ muc: [["if (Math.abs(so[loai] - khai) > bien)", "if (so[loai] - khai > bien)"]] }, async (tep) => assert.rejects(chan(["--du-kien-moi", "100"], [], tep), /vượt mức mà không thoát 3/));
 });
-test("DA80-AC-6 cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối DB", () => {
-  for (const a of [["--du-kien-moi"], ["--du-kien-doi", "-1"], ["--du-kien-mat", "abc"]]) {
-    const r = spawnSync(process.execPath, [LENH, "--ghi", ...a], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: "/khong-co", DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_thu" } });
+// ---- AC-6, phần lệnh S16 ----
+const chan16 = (args, chu, tep = LENH16) => chan(args, chu, tep);
+const donSong = () => c.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'don-ca-truoc' WHERE retracted_at IS NULL`);
+const dongS16 = (n, tt = 60, tu = 0) => day(n, (i) => ({ ma: `ZM-${1000 + tu + i}`, tt }));
+/** Dự án có `n` căn chưa có số nào, lần thu 1 cho mỗi căn đúng một ô. */
+async function moi16(n) {
+  const d = await dung({ ma: dongS16(n).map((x) => x.ma) });
+  await d.s16(1, dongS16(n));
+  return d;
+}
+const boDong = (ma, lan) => c.query(`DELETE FROM stg_s16_can_chi_tiet WHERE ma_can = $1 AND snapshot_id = $2`, [ma, SNAP("S16", lan)]);
+test("DA80-AC-6 lệnh S16 không khai: 101 ô mới thì thoát 3, 100 ô thì ghi; 200 căn thu lại y nguyên thì ghi, đếm riêng «xác nhận lại»", async () => {
+  await moi16(101);
+  await chan16([], [/ô mới: 101/, /100/, /--du-kien-moi/]);
+  assert.match(ok16([]).ra, /sẽ bị chặn: ô mới: 101/, "lượt chạy thử báo trước");
+  await boDong("ZM-1000", 1);
+  const r = ok16(["--ghi"]).json;
+  assert.deepEqual([r.dong_moi.tong, r.o_ghi.moi, await soSong()], [100, 100, 100]);
+  await don();
+  const d = await moi16(200);
+  ok16(["--ghi", "--du-kien-moi", "200"]);
+  await d.s16(2, dongS16(200));
+  const lai = ok16(["--ghi"]);
+  assert.deepEqual([lai.json.o_ghi, lai.json.dong_moi.tong, await soSong()], [{ moi: 0, doi: 0, mat: 0, xac_nhan_lai: 200 }, 200, 200], "DA80-AC-6 thu lại y nguyên");
+  assert.match(lai.ra, /xác nhận lại cùng số 200/);
+});
+test("DA80-AC-6 lệnh S16 có khai: 100 thì 95, 105 ghi, 94, 106 dừng; 1.000 thì 990, 1.010 ghi, 989, 1.011 dừng", async () => {
+  for (const [khai, ds] of [[100, [94, 95, 105, 106]], [1000, [989, 990, 1010, 1011]]]) {
+    for (const [i, n] of ds.entries()) {
+      await don();
+      await moi16(n);
+      if (i === 0 || i === 3) await chan16(["--du-kien-moi", String(khai)], [new RegExp(`ô mới: ${n}, khai ${khai}`)]);
+      else { assert.equal(ok16(["--ghi", "--du-kien-moi", String(khai)]).json.dong_moi.tong, n); assert.equal(await soSong(), n, "số dòng trong DB khác số đã in"); }
+    }
+  }
+});
+/** Lần 1 ghi đủ; lần 2 sửa `doi` ô, bỏ trống `trong` ô, đưa `moHo` mã sang hai toà, thêm `moi` ô mới. */
+async function lanHai16({ doi = 0, trong = 0, moHo = 0, moi = 0 }) {
+  const n = doi + trong + moHo;
+  const d = await dung({ ma: [...dongS16(n), ...dongS16(moi, 60, 5000)].map((x) => x.ma) });
+  await d.s16(1, dongS16(n));
+  ok16(["--ghi", "--du-kien-moi", String(n)]);
+  await d.s16(2, [...dongS16(doi, 61), ...dongS16(trong, null, doi), ...dongS16(moHo, 60, doi + trong).flatMap((x) => [{ ...x, toa: "T1" }, { ...x, toa: "T2" }]), ...dongS16(moi, 60, 5000)]);
+  return d;
+}
+test("DA80-AC-6 lệnh S16: ô đổi cộng ô mất 101 thì dừng, 100 thì ghi; rút vì mơ hồ toà tính là ô mất", async () => {
+  await lanHai16({ doi: 60, trong: 20, moHo: 21 });
+  await chan16([], [/ô đổi 60 cộng ô mất 41 là 101/, /--du-kien-doi/, /--du-kien-mat/]);
+  await boDong("ZM-1100", 2);
+  const r = ok16(["--ghi"]).json;
+  assert.deepEqual([r.o_ghi.doi, r.o_ghi.mat, r.rut_mo_ho.da_rut, await soSong()], [60, 40, 20, 61]);
+});
+test("DA80-AC-6 lệnh S16: 101 ô thành trống bị chặn, khai ô mới không che; khai 0 mà có 6 ô mất thì dừng, 5 ô thì ghi", async () => {
+  await lanHai16({ trong: 101, moi: 200 });
+  await chan16(["--du-kien-moi", "200"], [/ô mất 101/]);
+  const r = ok16(["--ghi", "--du-kien-moi", "200", "--du-kien-mat", "101"]).json;
+  assert.deepEqual([r.o_ghi.moi, r.o_ghi.mat, await soSong()], [200, 101, 200]);
+  await don();
+  await lanHai16({ trong: 6 });
+  await chan16(["--du-kien-mat", "0"], [/ô mất: 6, khai 0/]);
+  await boDong("ZM-1005", 2);
+  assert.equal(ok16(["--ghi", "--du-kien-mat", "0"]).json.o_ghi.mat, 5);
+});
+test("DA80-AC-6 lệnh S16 chiều đỏ: bỏ bước xét mức thì vượt mức vẫn ghi; đếm theo dòng thì thu lại y nguyên bị chặn oan", async () => {
+  const d = await moi16(101);
+  await voiBanPha({ goc: LENH16, muc: [["loi: xetMuc(so, duKien) };", "loi: [] };"]] }, async (tep) => assert.rejects(chan16([], [], tep), /vượt mức mà không thoát 3/));
+  await donSong();
+  ok16(["--ghi", "--du-kien-moi", "101"]);
+  await d.s16(2, dongS16(101));
+  await voiBanPha({ goc: LENH16, muc: [["loi: xetMuc(so, duKien) };", "loi: xetMuc({ ...so, moi: new Set(oGhi).size }, duKien) };"]] }, async (tep) => {
+    assert.throws(() => ok16(["--ghi"], tep), /ô mới: 101, quá mức 100/, "DA80-AC-6 đếm theo dòng mà phép đo không đỏ");
+  });
+  assert.equal(ok16(["--ghi"]).json.o_ghi.xac_nhan_lai, 101);
+});
+test("DA80-AC-6 cờ thiếu số, số âm, chữ thì thoát 2 trước khi nối DB, ở cả hai lệnh", () => {
+  for (const tep of [LENH, LENH16]) for (const a of [["--du-kien-moi"], ["--du-kien-doi", "-1"], ["--du-kien-mat", "abc"]]) {
+    const r = spawnSync(process.execPath, [tep, "--ghi", ...a], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: "/khong-co", DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_thu" } });
     assert.equal(r.status, 2, r.stderr);
     assert.ok(r.stderr.includes(a[0]) && !/ECONNREFUSED/.test(r.stderr), r.stderr);
   }
@@ -290,4 +457,16 @@ test("DA80-AC-7 chiều đỏ: bỏ bước giữ thì ghi hai ô loại nhà; m
     assert.deepEqual(nhomLoai(x.r), [[false, 30, 30], [true, 30, 30]]);
     await assert.rejects(kiemDa12(x), /ghi 2 ô loại nhà phải giữ/);
   });
+});
+test("DA80-AC-7 căn S16 khai shophouse thấp tầng mà lệnh S16 để trống: S10 không điền thay loại nhà, ô khác vẫn bù; căn S16 không khai thì được bù", async () => {
+  const lamCa = async (tep) => {
+    const d = await dung({ nen: { ...NEN({ dat: 100, loai: "ROW_HOUSE" }), "ZS-1": { loai: "SHOP_HOUSE" }, "ZS-2": {} } });
+    await d.s10(1, [...nenKho({ loai: "Liền kề" }), { ma: "ZS-1", dat: 90, loai: "Liền kề" }, { ma: "ZS-2", dat: 91, loai: "Liền kề" }]);
+    ok(["--ghi"], tep);
+    return { giu: await gia(d.u("ZS-1"), "property_type"), dat: await gia(d.u("ZS-1")), khac: await gia(d.u("ZS-2"), "property_type") };
+  };
+  const MONG = { giu: null, dat: "90", khac: "house" };
+  assert.deepEqual(await lamCa(), MONG, "DA80-AC-7 ô shophouse DA81 để trống bị nguồn khác điền");
+  await don();
+  await voiBanPha({ lenh: [['pbS16.bo.some((b) => b.ly_do === "shophouse")', "false"]] }, async (tep) => assert.deepEqual(await lamCa(tep), { ...MONG, giu: "house" }, "DA80-AC-7 bỏ bước giữ mà phép đo không phân biệt"));
 });
