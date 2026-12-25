@@ -13,6 +13,7 @@ const co = (t) => { const i = process.argv.indexOf(t); return i > 0 ? process.ar
 const CAY = co("--goc") ?? GOC, CHI = co("--chi");
 const MAU = join(CAY, "collector/contract/mau");
 if (!existsSync(MAU)) thoat(2, "chưa có bộ mẫu");
+const { giaMotDem } = await napTep(join(GOC, "pipeline/lib/s01-gia.mjs"));
 const { HOP_DONG } = await napTep(join(CAY, "collector/contract/hop-dong.mjs"));
 const { cheTen, kiemSnapshot } = await napTep(join(CAY, "collector/contract/kiem.mjs"));
 
@@ -99,6 +100,35 @@ function choTen(m) {
   return [...ra].slice(0, 4);
 }
 
+/** Ô vàng phía thu và ô cùng chỗ ở mẫu phải nói cùng một điều: «<loại>[.<thứ tự>].<đường>». */
+function soatVangThu(m) {
+  const cap = `${m.khoa}@${m.phienBan}`, loi = [];
+  for (const [bo, o] of Object.entries(m.vangThu ?? {})) for (const [k, v] of Object.entries(o)) {
+    const [loai, ...con] = k.split("."), i = /^\d+$/.test(con[0]) ? Number(con.shift()) : null;
+    const ds = m.banThu.flatMap((b) => b.items.filter((it) => it.kind === loai || b.coverage?.loai === loai || (b.ten ?? "").startsWith(loai)));
+    const gt = (i === null ? ds : ds.slice(i, i + 1)).map((it) => JSON.stringify(con.reduce((x, t) => x?.[t], it)));
+    if (!gt.includes(JSON.stringify(v))) loi.push(`${cap}: ô vàng «${bo}» «${k}» khác giá trị cùng chỗ ở mẫu`);
+  }
+  return loi;
+}
+const coSo = (v) => (typeof v === "number" ? v !== 0 : v && typeof v === "object" ? Object.values(v).some(coSo) : false);
+const muc = (m) => m.banThu.flatMap((b) => b.items);
+/** Bước nạp S02 lấy phạm vi và tên chỉ số từ đường dẫn của timeseries, nên đường ấy phải giữ đúng đoạn. */
+const DUONG_CHI_SO = /\/(market|submarket)\/\d+\/metrics\/\w+/;
+const loaiS02 = (m, d) => muc(m).some((it) => it.kind === `{TEN_DAU}-v2-${d}` && coSo(it.payload) && (d !== "timeseries" || DUONG_CHI_SO.test(it.payload?.url ?? "")));
+/** Điều bước nạp phải đọc ra được từ mẫu (lời giao, mục «Điều phía nạp cần ở mẫu»). Thiếu thì giá trị vàng phía nạp không ghim được ô nghĩa. */
+const NAP_CAN = [
+  ["S01@17", "một căn có giá đọc được: khối đặt phòng đúng hình bản thật, nhãn «cho N đêm», meta.hasPrice true", (m) => muc(m).some((it) => it.meta?.hasPrice === true && giaMotDem(it.payload).gia !== null)],
+  ["S01@17", "một căn không có giá, meta.hasPrice false", (m) => muc(m).some((it) => it.meta?.hasPrice === false && giaMotDem(it.payload).gia === null)],
+  ...[2, 3, 4].map((n) => [`S02@${n}`, "loại market và ít nhất một loại có số (score hay timeseries)", (m) => loaiS02(m, "market") && (loaiS02(m, "score") || loaiS02(m, "timeseries"))]),
+  ["S02@4", "cả score lẫn timeseries có số, url của timeseries giữ đoạn /market/<số>/metrics/<chỉ số>", (m) => loaiS02(m, "score") && loaiS02(m, "timeseries")],
+  ["S03@6", "một bài có meta.albumMeta với group_layout_id, id_in_group dạng chữ và total_item_in_group khác 0", (m) => muc(m).some((it) => { const a = it.meta?.albumMeta; return typeof a?.group_layout_id === "string" && typeof a?.id_in_group === "string" && a?.total_item_in_group > 0; })],
+  ["S06@1", "region_v2, price, size", (m) => muc(m).some((it) => ["region_v2", "price", "size"].every((k) => it.payload?.[k]))],
+  ["S06@5", "coverage.methods.hienSo lớn hơn 0", (m) => m.banThu.some((b) => b.coverage?.methods?.hienSo > 0)],
+  ["s08-danh-muc@4", "apartment_price khác early_payment_price", (m) => muc(m).some((it) => it.payload?.apartment_price > 0 && it.payload.apartment_price !== it.payload.early_payment_price)],
+  ["s16-thuoc-tinh@14", "areaBuilding khác areaUsing, có salePrice", (m) => muc(m).some((it) => it.payload?.salePrice && it.payload?.areaBuilding && it.payload.areaBuilding !== it.payload.areaUsing)],
+];
+
 const loi = [], tapTep = join(MAU, "tap-dong.json");
 const tap = existsSync(tapTep) ? JSON.parse(readFileSync(tapTep, "utf8")) : {};
 const mau = new Map();
@@ -116,7 +146,7 @@ const quet = (d) => {
     if (ten !== `${m.khoa}/v${m.phienBan}.json`) loi.push(`${ten}: tên tệp không khớp ${cap}`);
     if (chu.length > TRAN_BYTE) loi.push(`${cap}: ${Math.round(chu.length / 1000)} KB, trần ${TRAN_BYTE / 1000} KB; cắt mỗi danh sách còn một hai phần tử`);
     mau.set(cap, m);
-    loi.push(...soat(m, tap));
+    loi.push(...soat(m, tap), ...soatVangThu(m), ...NAP_CAN.filter(([c, , dung]) => c === cap && !dung(m)).map(([, can]) => `${cap}: bước nạp cần ${can}`));
   }
 };
 quet(MAU);
@@ -158,11 +188,12 @@ if (goc) {
   }
   for (const [t, lam, tim] of [
     ["khoá vangThu sai tên bộ ghi", (b) => { b.vangThu = { "S10 bang hang": { "stock_table.meta.rows": 1 } }; }, "không phải tên bộ ghi"],
+    ["ô vàng khác mẫu", (b) => { const o = Object.values(b.vangThu)[0]; o[Object.keys(o)[0]] = "khac"; }, "khác giá trị cùng chỗ ở mẫu"],
     ["tên nguồn thật ở khoá JSON", (b) => { b.banThu[0].items[0].payload = { [[...TEN_MA.keys()][0].split("-")[0] + "Id"]: null }; }, "còn tên nguồn thật ở khoá"],
   ]) {
     const b = structuredClone(goc);
     lam(b);
-    const bat = soat(b, tap).some((x) => !nen.has(x) && x.includes(tim));
+    const bat = [...soat(b, tap), ...soatVangThu(b)].some((x) => !nen.has(x) && x.includes(tim));
     console.log(`chiều đỏ, cấy ${t}: ${bat ? "bị bắt" : "LỌT"}`);
     if (!bat) loi.push(`cấy ${t} không bị bắt`);
   }
