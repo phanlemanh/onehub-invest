@@ -11327,6 +11327,26 @@
       "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì chặn lượt chấm của hàng khác. Ba bộ thu S07, S10, S16 trong collector/src/collectors đặt tên tệp tạm cùng kiểu, thuộc làn ZCode, chưa có hàng."
     },
     {
+      "ma": "HT101",
+      "slug": "ca-thu-chia-tran-khong-giet-phien-khac",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT101"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca thử chia trần của lượt nạp S03 chỉ đếm và dọn tiến trình của chính nó, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau",
+      "bat_khi": "Hai lượt trọn tệp chạy cùng lúc trên một máy đều xanh 24/24; hai lượt bản cũ thì có ca đỏ; tiến trình của phiên khác còn sống",
+      "vi_sao": "Tệp test giết và đếm tiến trình giả theo tên trên cả máy. Ngày 25/12 hai lượt chấm cùng giờ trên M5 làm đỏ oan 2 trên 1228 ca. GS cấp mã 25/12.",
+      "vung": [
+        "scripts/zalo-import-chia-tran-zcode.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì làm đỏ oan lượt chấm của hàng khác. Không đụng scripts/zalo-import-daily.sh hay mã thu."
+    },
+    {
       "ma": "ZC34",
       "slug": "s01-bat-gia-khoi-dat-phong",
       "dot": "s01-bat-gia-2112",

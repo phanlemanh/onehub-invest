@@ -6,7 +6,7 @@ owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
 design_doc: docs/superpowers/specs/2026-12-25-ca-thu-chia-tran-khong-giet-phien-khac-design.md
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-25T04:20:40Z
 approved_by:
@@ -41,3 +41,5 @@ từng cách bằng một tiến trình mồi. Bốn chỗ gọi theo tên trong
 ## Known limits
 
 ## Notes
+
+- Ngoài-1 (máy định tuyến 2026-12-25, đề xuất S4 known-limits): Việc này chưa có dòng nào trong kế hoạch lộ trình, nên trang lộ trình báo thêm một chỗ cần sửa và bước kiểm trước khi gộp được báo là đang chặn. Người dùng sản phẩm không thấy gì khác. — `_acceptance/ca-thu-chia-tran-khong-giet-phien-khac/evals.yaml`
