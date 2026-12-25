@@ -6,6 +6,15 @@ trong bảng tra `ref_lookup`. Không dòng tin nào bị ghi.
 **Chữ ký không phủ:** ghi vào Supabase, đẩy bản API mới lên `vnre.io`, đồng bộ kho công khai. Mỗi việc cần lời riêng của Mạnh. Tới khi có lời, khách API
 vẫn nhận `Unimproved Land`.
 
+**Trước khi đẩy bản API 0.3.2 lên `vnre.io`** (Mạnh ký 25/12, thay điều kiện «PB45 số nhà dính tên đường vào `main` trước»): đếm lại trên bản chép DB máy thu mới
+ở M5, ngay trước lượt đẩy.
+
+- Phép đếm: `_acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts` trên nhánh `fix/so-nha-dinh-ten-duong`, commit `d8d8297482c89fe39c766e11c9102eeaea0ce6bf`.
+- Lệnh, chạy từ gốc kho của nhánh ấy: `node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts`
+- Thoát 0: không tin nào dính, đẩy được khi đã có lời của Mạnh. Thoát 2: có từ 1 tin dính, **dừng đẩy** và mở lại PB45. Thoát 1: phép đếm hỏng, chưa kết luận được
+  nên cũng không đẩy.
+- Số lần đo 25/12: 0 tin dính trên 222.862 tin API và 86.691 tin cổng Invest. Bản có mã thoát này mới qua đối chứng trên địa chỉ giả, chưa chạy trên dữ liệu thật.
+
 **Điều kiện trước:** PR đã gộp bằng merge commit (squash làm mất commit đặt phiên bản mà nhật ký API trỏ tới), checkout chính vừa kéo `main`, và giữ khoá `s4`.
 Mọi lệnh chạy ở `~/dev/onehub-invest`.
 

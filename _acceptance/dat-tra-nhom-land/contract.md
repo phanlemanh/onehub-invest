@@ -5,7 +5,7 @@ slug: dat-tra-nhom-land
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-24
 design_doc: docs/superpowers/specs/2026-12-24-dat-tra-nhom-land-design.md
@@ -103,3 +103,9 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
 - Giới hạn đã biết: `pipeline/scripts/vocab-db.itest.mjs` đỏ sẵn trên `main` từ migration 081 (07/11), vì bộ rút của nó không đọc được một câu nạp
   ngoài cấp ngoài cùng, và không bộ test nào gọi tệp ấy. Hàng này không sửa; việc sửa là HT96 test từ vựng đọc hết migration (giám sát cấp mã 24/12, chưa
   mở).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-1: ghi chú đầu migration 184 nói bảng tra chỉ có ở máy thu, thực ra cloud cũng có và dòng đất ở đó chưa đổi.
+  - Ngoài-2: thẻ duyệt phạm vi ghi không màn nào trên cloud đọc dòng này, thực ra hồ sơ Người ở Ops có đọc nhãn «Đất»; người xem không thấy khác.
+  - Ngoài-3: khi chạy thử trên máy phụ mà ổ đĩa gần đầy, lớp canh chỉ dừng một lần rồi thôi.
+  - Ngoài-4: phép thử hoàn tác không phát hiện được nếu bản hoàn tác lỡ đổi thứ tự sắp xếp của bảng tra.
+  - Ngoài-5: phép soát «lộ trình chỉ đổi hàng PB44» chưa được chứng là biết đỏ.
