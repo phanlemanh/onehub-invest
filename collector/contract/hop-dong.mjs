@@ -216,10 +216,11 @@ export const KIEU_TRUONG = {
         "number": ["size", "soCanNhan", "tongNguon", "trang"],
         "any": ["duong", "loi", "status"],
       },
-      // BT4 lần 1 (E9): payload có thể là null khi meta.loi là chữ khác rỗng
+      // BT4 lần 1 (E9, Trả-lần-1 B.1): data/meta KHÔNG được nới thành null —
+      // chỉ payload THUẦN null được miễn khi meta.loi là chữ khác rỗng
       payload: {
-        "array|null": ["data"],
-        "object|null": ["meta"],
+        "array": ["data"],
+        "object": ["meta"],
       },
     },
     "tang": {

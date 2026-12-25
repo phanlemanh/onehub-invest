@@ -303,8 +303,10 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
         }
         return du;
       };
-      // BT4 lần 1 (E9): payload null của kind khai payloadNullQuaLoi — hợp lệ
-      // KHI mọi trường điều kiện (loi) là chữ khác rỗng; thiếu/khác rỗng sai là HỎNG
+      // BT4 lần 1 (E9, Trả-lần-1 B.2): payload null của kind khai payloadNullQuaLoi —
+      // hợp lệ KHI mọi trường điều kiện (loi) là chữ khác rỗng VÀ meta vẫn đủ các
+      // trường bắt buộc còn lại; payload là object với data/meta null thì KHÔNG
+      // được miễn (sai kiểu như thường — Trả-lần-1 B.1)
       const nql = PAYLOAD_NULL_QUA_LOI[String(manifest.schemaVersion)]?.[it.kind];
       if (it.payload === null && nql) {
         let duDieuKien = true;
@@ -315,7 +317,9 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
             duDieuKien = false;
           }
         }
-        if (duDieuKien) { demMetaDung++; continue; }
+        const thieuMeta = (k.meta ?? []).filter((t) => it.meta?.[t] === undefined);
+        for (const t of thieuMeta) in_lech(lech, `item #${i}: payload null nhưng meta thiếu trường bắt buộc '${t}'`);
+        if (duDieuKien && thieuMeta.length === 0) { demMetaDung++; continue; }
         itemLoi++;
         continue;
       }
