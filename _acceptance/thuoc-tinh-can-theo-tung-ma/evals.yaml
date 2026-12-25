@@ -3,6 +3,7 @@ feature_slug: thuoc-tinh-can-theo-tung-ma
 # db.sh, app.sh: cụm PostGIS dùng một lần từ migration (db-thu.sh --chay-trong). may-thu.sh: bản chép DB máy thu của riêng lượt, xoá khi xong, chỉ chạy qua khe chấm.
 # Mọi probe bỏ khoá cloud khỏi môi trường. Không eval nào chạm DB dùng chung hay in mã căn, tên nguồn thật. Lệnh lùi, lệnh áp trong ap.md được rút nguyên văn để chạy.
 # pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# app_ui: long_running 60 phút, giám sát đặt 25/12 cho lượt chấm; không khai ở config (chú thích, không đổi phép đo)
 evals:
   - id: E1
     criterion: AC-1
