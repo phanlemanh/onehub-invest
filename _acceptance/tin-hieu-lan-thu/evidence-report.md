@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e7a83e4f34e9d57eda213fe6126cb43f0779fcbd
+verified_commit: 0f54ca9156c06b1e6af3efcdaca58888cf344103
 human_signoff: Mạnh 2026-12-22
 ---
 
@@ -188,3 +188,7 @@ none — mỗi lệnh chạy một lần ở vòng này
 Round 1: chín eval đạt, nhưng lượt soát mã tìm ra năm điểm; trả ZV sửa rồi gộp lại.
 Round 2: chín eval đạt trên bản sửa; người chấm chỉ ra bốn vế chưa có phép đo, hồ sơ thêm năm phép đầu-cuối và bốn bản phá.
 Round 3: chín eval đạt trên commit cuối; điểm còn lại ghi ở Known limits.
+
+### Re-pin lần 1 — 2026-12-25, do lấy main a37af9331, gỡ xung đột ở cấu hình nghiệm thu và hợp đồng dữ liệu
+run_id: repin-20261225T025703Z-20304
+sha: 0f54ca9156c06b1e6af3efcdaca58888cf344103 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · giữ theo phần đổi từ e7a83e4 (paths không giao phần đổi, không chạy lại): E1←minted-tin-hieu-lan-thu-E1-r3, E2←minted-tin-hieu-lan-thu-E2-r3, E3←minted-tin-hieu-lan-thu-E3-r3, E4←minted-tin-hieu-lan-thu-E4-r3, E5←minted-tin-hieu-lan-thu-E5-r3, E6←minted-tin-hieu-lan-thu-E6-r3, E8←minted-tin-hieu-lan-thu-E8-r3, E9←minted-tin-hieu-lan-thu-E9-r3 · chạy lại theo phần đổi: E7 (vùng bị chạm: collector/docs/DATA-CONTRACT.md)
