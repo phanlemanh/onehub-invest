@@ -20,12 +20,21 @@ const D = (o = {}) => ({ du_an: "da-q", toa: "T1", ma_can: "Q1", dong: 0, height
 const lay = (kq, f) => kq.phat.filter((p) => p.field === f).map((p) => p.value);
 const lyDo = (kq, f) => kq.bo.find((b) => b.field === f)?.ly_do ?? null;
 
+const THAP = { building_area_total: [], lot_size_area: ["84"], direction_faces: [] };
+
 /** Ma trận viết trước: mỗi ô một dòng, một mong đợi (trường, giá trị phát biểu, lý do bỏ). */
 export const MA_TRAN = [
   ...[["APARTMENT", "apartment"], ["PENT_HOUSE", "apartment"], ["ROW_HOUSE", "house"], ["SEMI_DETACHED_VILLA", "house"],
     ["DETACHED_VILLA", "house"], ["QUADRUPLE_VILLA", "house"], ["SHOP_HOUSE", "commercial"], ["ROW_SHOP_HOUSE", "commercial"],
     ["SEMI_DETACHED_SHOP", "commercial"], ["DETACHED_SHOP", "commercial"], ["COMMERCIAL_SERVICE", "commercial"]]
     .map(([m, v]) => ({ o: `loai-${m}`, d: D({ property_type: m }), f: "property_type", gt: [v], ld: null })),
+  // DA81 (mục 81): shophouse ở nhà thấp tầng chưa ghi loại hình; ở khối cao tầng vẫn là mặt bằng như các dòng trên. Dịch vụ thương mại và
+  // nhà riêng thấp tầng không đổi.
+  ...["SHOP_HOUSE", "ROW_SHOP_HOUSE", "SEMI_DETACHED_SHOP", "DETACHED_SHOP", "SHOP_VILLA"].map((m) => ({ o: `loai-thap-tang-${m}`,
+    d: D({ height_type: "LOW_RISE", property_type: m, area_building: 84 }), f: "property_type", gt: [], ld: "shophouse", khac: THAP })),
+  ...[["COMMERCIAL_SERVICE", "commercial"], ["ROW_HOUSE", "house"], ["DETACHED_VILLA", "house"]].map(([m, v]) => ({ o: `loai-thap-tang-${m}`,
+    d: D({ height_type: "LOW_RISE", property_type: m, area_building: 84 }), f: "property_type", gt: [v], ld: null, khac: THAP })),
+  { o: "loai-SHOP_VILLA-cao-tang", d: D({ property_type: "SHOP_VILLA" }), f: "property_type", gt: [], ld: "ma-la" },
   { o: "loai-UNDEF", d: D({ property_type: "UNDEF" }), f: "property_type", gt: [], ld: "undef" },
   { o: "loai-ma-la", d: D({ property_type: "CASTLE" }), f: "property_type", gt: [], ld: "ma-la" },
   { o: "dt-duong", d: D({ area_using: 69.9 }), f: "living_area", gt: ["69.9"], ld: null },
@@ -75,7 +84,7 @@ async function loiPha(tu, sang) {
 
 test("TTC-AC-3 ma trận nguồn → phát biểu: mọi ô đúng, số ô = số mong đợi", async () => {
   const loi = await import(pathToFileURL(TEP_LOI).href);
-  assert.equal(MA_TRAN.length, 13 + 6 + 4 + 10, "TTC-AC-3 số ô ma trận đổi mà không cập nhật");
+  assert.equal(MA_TRAN.length, 13 + 9 + 6 + 4 + 10, "TTC-AC-3 số ô ma trận đổi mà không cập nhật");
   assert.deepEqual(kiemMaTran(loi), [], "TTC-AC-3 ô sai");
   // không bao giờ phát biểu tầng hay giá
   const kq = loi.phatBieuTuDong({ ...D(), floor_number: "12", sale_price: 2_000_000_000 });

@@ -189,6 +189,8 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `sao-luu-ssd` | sao lưu ra SSD | 1 | đọc nhật ký lỗi `<nhãn>.err.log` của job trong `~/Library/Logs/onehub/` trên máy thu (ổ SSD chưa cắm, hết chỗ, khoá); script ở `~/onehub-backups/bin/`, ngoài kho này; báo phiên giám sát |
 | `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
 | `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
+| `colima-tu-len` | tự gỡ và bật lại DB sau khi đăng nhập (HT73), một lượt mỗi phiên | 1 | việc tự gỡ đã thôi, DB có thể còn chết: đọc `pipeline/logs/colima-tu-len.log` rồi làm mục «DB không lên sau khi máy khởi động lại» của `docs/ops/runtime-map.md`; bước khởi động lại colima ở đó cần lời của Mạnh. DB đã lên rồi thì xem «Đóng issue» bên dưới |
+| `so-luot-chay` | nạp sổ lượt chạy mỗi 15′ (BT5) | 2 lượt liền | đọc `pipeline/logs/so-luot-chay.log`: mã 1 là lỗi khác, thường là DB không nối được; mã 2 là thiếu nhật ký nguồn hoặc chưa áp migration 178; mã 3 là có dòng nhật ký không đọc được hay bước lạ. Báo phiên giám sát |
 | `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
@@ -198,7 +200,15 @@ Chưa bật, có lý do trong mã: job nạp S05 (đỏ vì chờ khoá nạp ch
 
 Đóng issue: issue đóng sau hai lượt bộ đẩy liền nhau không còn đỏ, tức sau khi một lượt do launchd khởi thoát 0. Muốn đóng sớm thì
 chờ lịch kế tiếp, hoặc chạy `launchctl kickstart gui/$(id -u)/com.oneinvest.<nhãn>` — việc của làn sở hữu job, không phải của bộ đẩy.
-Lượt chạy tay ngoài launchd không đóng issue. Khởi động lại máy làm số lượt về 0: chuỗi đỏ giữ nguyên tới lượt lịch đầu tiên.
+Lượt chạy tay ngoài launchd không đóng issue. Khởi động lại máy hay đăng nhập lại làm số lượt về 0: chuỗi đỏ giữ nguyên tới lượt đầu tiên
+của phiên mới. Bộ đẩy nhận ra phiên mới khi số lượt của chính nó không tăng, nên lượt đầu ấy được tính, và chỉ tính một lần, cả khi số
+lượt trùng số cũ (HT82).
+
+Riêng `colima-tu-len` không có lịch kế tiếp: issue còn mở tới lần đăng nhập sau dù DB đã lên. Khi chắc DB đã lên
+(`nc -z 127.0.0.1 5433` thoát 0) thì chạy `launchctl kickstart gui/$(id -u)/com.oneinvest.colima-tu-len`: lúc DB đang chạy, tác vụ chỉ nhìn khoảng
+một phút rồi thoát 0, không đụng máy ảo; issue đóng sau hai lượt bộ đẩy. DB chưa lên thì đừng chạy lệnh này, làm theo `runtime-map.md`.
+
+DB chết thật có thể kéo theo nhiều issue cùng lúc: «Postgres máy thu không nghe», `colima-tu-len`, và các job cần DB. Gỡ DB trước, phần còn lại tự đóng.
 
 Dòng `WARN canh-bao: JOB FAIL mới của job «…» — job chưa bật cảnh báo (chờ VH5), chỉ ghi nhật ký` là của đường JOB FAIL cũ, vẫn còn in
 cả với job đã có ở bảng trên. Bỏ qua chữ «chưa bật»: job có mở issue hay không chỉ theo bảng trên.
@@ -208,7 +218,11 @@ Dòng nhật ký mới:
 - `WARN canh-bao: launchctl list không đo được — bỏ qua mọi job lượt này` — launchctl lỗi hay quá giờ; issue job đang mở giữ nguyên.
 - `WARN canh-bao: job «<tên>» không đo được — …` — một nhãn vắng hay đầu ra lạ khuôn; issue của job đó giữ nguyên.
 - `WARN canh-bao: nhãn launchd «<nhãn>» không ở bảng bật hay chưa bật — chưa theo dõi` — job mới chưa được xếp bảng; thêm vào
-  `job.mjs`.
+  `job.mjs`, bảng viết tay ở `scripts/canh-bao-job.test.mjs` và bảng ở mục này. Job có plist hay bộ cài trong kho thì test
+  `scripts/canh-bao-bang-job.test.mjs` đỏ trước khi gộp; job cài mà kho không nêu nhãn thì chỉ có dòng này báo.
+- `WARN canh-bao: không đọc được số lượt của bộ đẩy — bỏ qua mọi job lượt này, lượt sau xét lại` — `launchctl print` của chính bộ đẩy lỗi
+  hoặc nhãn của nó vắng, nên không biết launchd đã đếm lại từ 0 chưa; issue đang mở giữ nguyên. Còn in quá 15 phút thì báo phiên giám sát:
+  trong lúc ấy không job nào được theo dõi.
 - `canh-bao: <tên> mã <n> — trạng thái đã biết, không tính` — mã không tính của job (bảng trên).
 - `WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <giờ>` — lượt chỉ hỏng vì model, không tính lượt đỏ của job.
   Hết tiền, khoá bị từ chối hay thiếu khoá không thuộc dòng này: lượt ấy là lượt đỏ thật của job.
