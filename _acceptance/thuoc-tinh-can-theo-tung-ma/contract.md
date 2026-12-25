@@ -5,7 +5,7 @@ slug: thuoc-tinh-can-theo-tung-ma
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-24
 design_doc: docs/superpowers/specs/2026-12-24-thuoc-tinh-can-theo-tung-ma-design.md
@@ -70,3 +70,7 @@ bù của DA77 chạy lại sẽ rút số của căn đã rời bảng hàng S0
 ## Notes
 
 - Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md`. Chỉ có số bù ở máy thu đổi, cloud không đổi.
+- Ngoài-2 (máy định tuyến 2026-12-25, đề xuất S4 known-limits): Nếu có mã căn chỉ xuất hiện ở lần thu không rõ giờ, thuộc tính của căn đó có thể để trống ở cả hai đường ghi, và số bù đang có bị rút với lý do trông bình thường. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-25, đề xuất S4 known-limits): Mã căn chỉ có ở lần thu không rõ giờ có thể không bao giờ có số trên màn, và lượt xem trước không cảnh báo là mất số. — `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-25, đề xuất S4 known-limits): Bảng số chia theo dự án trong tờ hướng dẫn áp không được máy đối chiếu từng dòng, nên người áp phải tự so bằng mắt và dừng nếu lệch. — `_acceptance/thuoc-tinh-can-theo-tung-ma/probes/tai-lieu.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-25, đề xuất S4 known-limits): Phép kiểm việc số bù có làm lệch thêm diện tích danh mục vẫn báo đạt ngay cả khi phần soát không trả ra gì, nên có thể không phát hiện được sự lệch. — `_acceptance/thuoc-tinh-can-theo-tung-ma/probes/may-thu.mjs`
