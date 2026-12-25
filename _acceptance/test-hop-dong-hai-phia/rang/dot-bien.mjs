@@ -107,7 +107,8 @@ async function cheDoNap() {
   const bang = [];
   for (const v of vang) {
     const ten = nhan(v);
-    if (v.khoa === "S02") { bang.push([ten, "bỏ đọc loại thị trường", (p) => sua(join(p, BO_NAP.S02), [['-v2-market" && payload?.id', '-v2-khac" && payload?.id']]), /, cần /]); continue; }
+    // Mẫu có điểm hay chỉ số thì DB chặn trước ở khoá ngoại tới thị trường; mẫu chỉ có thị trường thì đếm ra 0 dòng.
+    if (v.khoa === "S02") { bang.push([ten, "bỏ đọc loại thị trường", (p) => sua(join(p, BO_NAP.S02), [['-v2-market" && payload?.id', '-v2-khac" && payload?.id']]), /airdna_markets: 0 dòng|airdna_(scores|market_metrics)_airdna_id_fkey/]); continue; }
     const hang = { "s09-danh-ba": "SCHEMA_DANH_BA", "s16-thuoc-tinh": "SCHEMA_CHI_TIET" }[v.khoa] ?? "SUPPORTED_SCHEMA_VERSIONS";
     bang.push([ten, `thôi nhận phiên bản ${v.phienBan}`, (p) => suaPhienBan(join(p, BO_NAP[v.khoa]), hang, v.phienBan), /chưa hỗ trợ/]);
   }
@@ -130,7 +131,8 @@ async function cheDoNap() {
       const r = await mot(p, ten);
       const dong = r.chu.split("\n").find((l) => l.includes(ten) && mong.test(l));
       const bat = r.ma !== 0 && Boolean(dong);
-      console.log(`${bat ? "bắt" : "LỌT"}  ${ten} · ${viec}${bat ? `: ${dong.trim().slice(0, 200)}` : ""}`);
+      const thay = dong ?? r.chu.split("\n").find((l) => /^\s*\+\s+["'`]/.test(l) && l.includes(ten)) ?? "";
+      console.log(`${bat ? "bắt" : "LỌT"}  ${ten} · ${viec}${bat ? "" : ` (test thoát ${r.ma})`}: ${thay.trim().slice(0, bat ? 200 : 900)}`);
       if (!bat) loi.push(`${ten}: «${viec}» không bị bắt`);
       else { batTheoCap.add(ten); if (mong.source.includes("cần")) truongTheoNguon.set(khoa, (truongTheoNguon.get(khoa) ?? 0) + 1); }
     }
