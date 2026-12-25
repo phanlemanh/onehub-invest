@@ -5,7 +5,7 @@ slug: hang-viec-chay-bong-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 185 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-24-hang-viec-chay-bong-s06-design.md
 approved_by: Mạnh
 approved_at: 2026-12-24
@@ -78,3 +78,8 @@ Hàng nền, miễn số trên màn. «Khớp 100%» tính trên lượt lệnh 
 - Áp migration lên máy thu: bước triển khai sau gộp, dưới khoá do giám sát cấp.
 
 ## Notes
+
+- Trong phát lại lịch sử (AC-4), danh sách vùng từng lúc lấy từ dòng liệt vùng trong log của lệnh cũ, vì `source_groups` không giữ lịch sử. Phần đọc danh sách vùng từ DB được chứng ở ca có DB
+  (AC-1, AC-3), không ở AC-4.
+- Công tắc là tệp `~/.config/onehub/hang-viec-bong.on`, mặc định tắt: gộp mã và áp 185 không tự bật bóng (kế hoạch bản 3).
+- Một ô của ma trận đối chiếu (snapshot tới sau quyết định, ở vùng thường có dữ liệu) chỉ có ca thuần: nhịp thật không tạo ra được, vì bóng đã chờ vùng ấy.

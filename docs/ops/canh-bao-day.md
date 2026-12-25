@@ -190,7 +190,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
 | `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
 | `colima-tu-len` | tự gỡ và bật lại DB sau khi đăng nhập (HT73), một lượt mỗi phiên | 1 | việc tự gỡ đã thôi, DB có thể còn chết: đọc `pipeline/logs/colima-tu-len.log` rồi làm mục «DB không lên sau khi máy khởi động lại» của `docs/ops/runtime-map.md`; bước khởi động lại colima ở đó cần lời của Mạnh. DB đã lên rồi thì xem «Đóng issue» bên dưới |
-| `so-luot-chay` | nạp sổ lượt chạy mỗi 15′ (BT5) | 2 lượt liền | đọc `pipeline/logs/so-luot-chay.log`: mã 1 là lỗi khác, thường là DB không nối được; mã 2 là thiếu nhật ký nguồn hoặc chưa áp migration 178; mã 3 là có dòng nhật ký không đọc được hay bước lạ. Báo phiên giám sát |
+| `so-luot-chay` | nạp sổ lượt chạy mỗi 15′ (BT5) | 2 lượt liền | đọc `pipeline/logs/so-luot-chay.log`: mã 1 là lỗi khác, thường là DB không nối được; mã 2 là thiếu nhật ký nguồn hoặc chưa áp migration 178; mã 3 là có dòng nhật ký không đọc được hay bước lạ. Mã 20, 21 chỉ là hàng việc bóng (BT7) hỏng hay quá 20 giây: sổ đã nạp xong, không mất gì; tắt bóng bằng cách xoá tệp `~/.config/onehub/hang-viec-bong.on`, lượt sau hết đỏ. Báo phiên giám sát |
 | `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |

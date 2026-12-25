@@ -648,8 +648,13 @@ executors:
     slc_db: "bash db/db-thu.sh oneinvest_suite_slc --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay.test.mjs"   # BT5 so-luot-chay-s06 E1, E3–E7, E9
     slc_thuan: "node --test pipeline/scripts/so-luot-chay-thuan.test.mjs"   # BT5 so-luot-chay-s06 E2, E8 — không DB
     slm_db: "bash db/db-thu.sh oneinvest_suite_slm --chay-trong node --test --test-concurrency=1 pipeline/scripts/so-luot-chay-moi-job.test.mjs"   # BT6 so-luot-chay-moi-job E1–E4, E9
+    hvb_db: "bash db/db-thu.sh oneinvest_suite_hvb --chay-trong node --test --test-concurrency=1 pipeline/scripts/hang-viec-bong.test.mjs"   # BT7 hang-viec-chay-bong-s06 E1, E3, E5, E6, E8, E9, E11
+    hvb_thuan: "node --test pipeline/scripts/hang-viec-bong-thuan.test.mjs"   # BT7 hang-viec-chay-bong-s06 E2 — không DB
     slm_thuan: "node --test pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs"   # BT6 so-luot-chay-moi-job E5, E7 — không DB
   script:
+    hvb_lich_su: "bash _acceptance/hang-viec-chay-bong-s06/probes/lich-su.sh"   # BT7 hang-viec-chay-bong-s06 E4 — cần bản chép manifest và log thật ở Mac mini; thiếu thì thoát 3
+    hvb_diff: "node _acceptance/hang-viec-chay-bong-s06/probes/diff-vong.mjs"   # BT7 hang-viec-chay-bong-s06 E7 — đo giữa hai sha ghi trong diff-vong.json
+    hvb_ho_so_ap: "bash _acceptance/hang-viec-chay-bong-s06/probes/ho-so-ap.sh"   # BT7 hang-viec-chay-bong-s06 E12 — lệnh trong hồ sơ áp chạy nguyên văn trên cụm dùng một lần
     slm_log_that: "bash _acceptance/so-luot-chay-moi-job/probes/log-that.sh"   # BT6 so-luot-chay-moi-job E6 — cần bản chép log thật (SLM_LOG_THAT); thiếu thì thoát 3
     slm_diff: "node _acceptance/so-luot-chay-moi-job/probes/diff-vong.mjs"   # BT6 so-luot-chay-moi-job E8 — đo giữa hai sha ghi trong diff-vong.json
     slm_bt5: "bash _acceptance/so-luot-chay-moi-job/probes/bo-thu-bt5.sh"   # BT6 so-luot-chay-moi-job E10 — bộ thử BT5 không mất gì, chạy trọn
