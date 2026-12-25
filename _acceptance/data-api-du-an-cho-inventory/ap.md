@@ -61,12 +61,12 @@ Cột giữa đếm chỉ đọc trên DB máy thu 22/12 bằng cùng luật; b�
 
 | Dòng | Đếm máy thu | E5 | Áp thật |
 |---|---:|---:|---:|
-| dự án active | 706 | 706 | |
-| dự án thiếu tỉnh | 0 | 0 | |
-| tổng toà | 865 | 865 | |
-| tổng căn | 287.207 | 287.207 | |
-| tên khác | 30 trước khi lọc | 25 sau khi lọc | |
-| giây một lượt | | 6,7 rồi 5,5 | |
+| dự án active | 706 | 706 | 706 |
+| dự án thiếu tỉnh | 0 | 0 | 0 |
+| tổng toà | 865 | 865 | 865 |
+| tổng căn | 287.207 | 287.207 | 287.207 |
+| tên khác | 30 trước khi lọc | 25 sau khi lọc | 25 |
+| giây một lượt | | 6,7 rồi 5,5 | 7,3 |
 
 Lệch quá 1 % so với cột E5 ở dòng dự án, toà, căn thì dừng và báo.
 
@@ -300,4 +300,27 @@ Trả lời trên issue 822 cần lời của Mạnh. Khi trả lời, bỏ lờ
 
 ## Đã làm
 
-Chưa bước nào.
+- **B1, 23/12 16:43 giờ VN, xong.** Từ checkout chính `3bcf07bf3`, dưới khoá `s4`, sau khi lượt cloud-sync kết thúc.
+  - Lần chụp mã thứ hai: Mạnh chạy 16:35, 706 mã, không mất và không thêm mã nào so với lần một.
+  - Trước khi áp: ba vật mới đều trống. Migration 180 áp không lỗi. Làm tươi: 706 dự án, 706 dòng đổi.
+  - Lệnh kiểm sau: mọi số khớp cột E5; 0 mã đã chụp thiếu trong sổ, ở cả hai tệp.
+  - Lượt chạy khô của sync (B3), 16:46: `registry_projects: 706`, đếm thô 0 tên nguồn, không gọi cloud.
+- **B2, 23/12 16:53 giờ VN, xong.** Lời Mạnh gõ ở phiên giữ việc: «Cho làm», trả lời câu «Cho tạo bảng sổ dự án trên cloud, chép sổ lên, và xoá bảng ấy nếu phải lùi?».
+  - Trước khi áp: cloud trả `null`, không lượt đồng bộ nào chạy. Hai tệp SQL áp không lỗi.
+  - Kiểm sau: `sync_swap` có đúng DELETE, INSERT, SELECT; `anon`, `authenticated` không đọc được; `--kiem-anon` in sạch.
+- **B3, 23/12 17:14 giờ VN, xong.** Lượt cloud-sync của launchd tự chép (run `20261223095742-a38995`), không chạy tay.
+  - Hai phía bằng nhau: 706 dòng, 706 active, 865 toà, 287.207 căn, giờ đổi `2026-12-23 09:43:09.392+00`; md5 nội dung 18 cột bằng nhau. Bộ soát tên nguồn của lượt đạt.
+  - Chưa phải lùi. Lúc ấy API vẫn 0.2.0.
+- **B4, 23/12 21:22 giờ VN, xong; kiểm bằng khoá thật đạt 24/12 11:08.** Lời Mạnh gõ ở phiên giữ việc: «Cho đẩy», trả lời câu «cho tôi nâng DB bản mẫu, đẩy data-api 0.3.0 lên `vnre.io`, và quay về bản 0.2.0 nếu phải lùi không».
+  - **Chỗ lùi** (hai bản dựng của commit công khai `7403a153d`, đọc từ trạng thái commit trên GitHub, không đọc từ trang Vercel): `vnre-data-api` → `52iSWzaP3D8L4z2Rqi7gaG7gwRcw`; `vnre-data-api-sandbox` → `2mtjnvjJzWozZkM9RmFS3GnKp2Gk`.
+  - DB bản mẫu, 21:18: đã nâng, 7/7 view, ba dự án mẫu, 2 khoá thử giữ nguyên.
+  - Ngay trước khi đẩy, sổ hai phía vẫn bằng nhau: 706 dự án, 865 toà, 287.207 căn, cùng giờ đổi.
+  - Đẩy: main `41730598d`, cây data-api `8b256f885`, cha `7403a153d`, ảnh chụp `5337eadd5`; 23 tệp, đều của PB41; soát 0 tên nguồn, 0 số điện thoại, 0 khoá.
+  - Bản mới: `vnre-data-api` → `8izdvJNAz87MmfmTc6simnahwxsX`; `vnre-data-api-sandbox` → `GPP32X66iTEhsHTW3dA3uoKbEhgY`. `/health` ra `0.3.0` ở cả hai nơi lúc 21:22.
+  - Bản mẫu bằng khoá thử: `updatedSince=2000-01-01T00:00:00Z` ra tổng 3 (active, merged, retired). Bản thật không khoá: `/docs`, `/openapi.json` 200, `/v1/projects` 401.
+  - **Kiểm bằng khoá thật, Mạnh chạy `kiem-sau.sh --chang-b` 24/12 11:08 giờ VN: đạt, dòng cuối `XONG`.** Lúc chạy, `vnre.io` đã là bản 0.3.1 (PB42 gán dự án cho toà treo sâu đẩy 24/12 09:47), nên số này đo trên 0.3.1; bản 0.3.0 chưa từng được đo bằng khoá thật.
+    - Đọc trọn 706 mã khác nhau trên tổng 706; `du-an active 706 · sổ 706`; `phan-doi 706 · sổ 706`, tám trang đều 200; `ma-mat 0` với hai lần chụp mã trước và lần này.
+    - Khoá danh bạ khớp máy thu: mã nguồn bị từ chối `400 SOURCE_CODE_NOT_ACCEPTED`. `tra-can` không chạy vì không truyền căn mẫu.
+    - Mã chụp lần này: `~/.local/share/onehub/pb41/ma-da-giao-20261224T040809Z.json`.
+  - Không phải lùi về 0.2.0.
+- **Trả lời issue 822, 24/12 11:11 giờ VN, xong.** Lời Mạnh gõ ở phiên giữ việc: «Đăng». Bình luận: https://github.com/phanlemanh/onehub-invest/issues/822#issuecomment-8020087119
