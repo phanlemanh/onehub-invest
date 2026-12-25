@@ -11435,6 +11435,26 @@
       "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì chặn lượt chấm của hàng khác. Ba bộ thu S07, S10, S16 trong collector/src/collectors đặt tên tệp tạm cùng kiểu, thuộc làn ZCode, chưa có hàng."
     },
     {
+      "ma": "HT101",
+      "slug": "ca-thu-chia-tran-khong-giet-phien-khac",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT101"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [],
+      "cau_giao": "Ca thử chia trần của lượt nạp S03 chỉ đếm và dọn tiến trình của chính nó, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau",
+      "bat_khi": "Hai lượt trọn tệp chạy cùng lúc trên một máy đều xanh 24/24; hai lượt bản cũ thì có ca đỏ; tiến trình của phiên khác còn sống",
+      "vi_sao": "Tệp test giết và đếm tiến trình giả theo tên trên cả máy. Ngày 25/12 hai lượt chấm cùng giờ trên M5 làm đỏ oan 2 trên 1228 ca. GS cấp mã 25/12.",
+      "vung": [
+        "scripts/zalo-import-chia-tran-zcode.test.mjs"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Dưới mục tiêu cỡ vì làm đỏ oan lượt chấm của hàng khác. Không đụng scripts/zalo-import-daily.sh hay mã thu."
+    },
+    {
       "ma": "ZC34",
       "slug": "s01-bat-gia-khoi-dat-phong",
       "dot": "s01-bat-gia-2112",
@@ -11642,6 +11662,28 @@
         "app/src/lib/collections-queries.ts"
       ],
       "ghi_chu": "Hai chỗ sửa: parseLog và readGateFunnel; gateByGroup chỉ đếm dòng có nhóm nên không dính. readGateFunnel mới đọc mã, chưa chạy thử. Làn Claude, nhỏ, chưa xếp dãy."
+    },
+    {
+      "ma": "HT103",
+      "slug": "ba-ca-do-bo-kiem-giao-dien",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT103"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "Bộ kiểm giao diện scripts/design-floor chạy lại xanh trên main và vẫn bắt được danh mục khối giao diện sinh sai",
+      "bat_khi": "Trên main, node --test scripts/design-floor/*.test.mjs thoát 0, cả 54 ca đạt; bỏ một dòng khỏi danh mục hay đổi một ô mô tả thì ca M2-AC-5 vẫn đỏ",
+      "vi_sao": "Chạy 25/12 trên cây đã gộp main 67c46ff78: 54 ca, 51 đạt, 3 đỏ. Hai ca M2-AC-5 so với số viết cứng: số dòng mỗi bảng 36, 10, 12 nay là 36, 13, 20; một phép đếm 15 nay là 39. Ca thứ ba (tmp-sạch) chạy lại cả bộ nên đỏ theo. Bộ này không nằm trong CI nên không ai thấy. Giám sát cấp mã 25/12.",
+      "vung": [
+        "scripts/design-floor/**",
+        "_acceptance/dung-m2-song-song/**",
+        "_acceptance/don-clone-tam-design-floor/**",
+        "_acceptance/m2-ac10-so-cap-co-dinh/**"
+      ],
+      "ghi_chu": "Phải soát phần tăng của danh mục là đúng rồi mới đổi số. Bộ này là phép đo của ba hồ sơ (dung-m2-song-song, don-clone-tam-design-floor, m2-ac10-so-cap-co-dinh); sửa phép đo của hồ sơ Mạnh đã ký thì cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Chưa xếp dãy. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "BT32",
