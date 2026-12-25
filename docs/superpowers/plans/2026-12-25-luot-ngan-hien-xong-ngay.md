@@ -14,6 +14,7 @@ của thiết kế cho bước chưa khai. View `job_runs` xét «đã kết» t
 ## Global Constraints
 
 - Viết mã sau khi ZC36 lịch thu trong kho in giờ từng bước (PR 877) vào `main`; lấy `main` một lần bằng merge khi giám sát gọi.
+- BT7 hàng việc chạy bóng cho S06 gộp trước BT33. Vòng này không sửa `pipeline/so-luot-chay/chay.sh`; `pipeline/test-nua.json` chỉ thêm hai dòng.
 - Migration số **186**, chỉ đổi định nghĩa view `job_runs`: không đổi cột, bảng, dòng nào.
 - Không sửa `scripts/`, `collector/`, tệp lịch, `pipeline/sync-cloud.mjs`, `_acceptance/config.yaml`.
 - Không sửa một tệp nào trong thư mục hồ sơ của BT5, BT6, BT6b, ZC36. Lưới trước gộp chỉ soi bằng chứng cũ với hồ sơ nằm trong diff của PR, nên bốn hồ sơ ấy
