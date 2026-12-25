@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c8c57112048276a9234c2bc7f8223c91a93074fe
+verified_commit: 4c6f5e8c0b28700b06e22674f8b6f55c76b00bac
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -235,3 +235,7 @@ none — every multi-run eval is uniform
 Round 1: mọi eval máy và ui-check đạt, nhưng lượt soát mã nêu hai lỗi trong hợp đồng (AC-4: nhịp thu đuôi S06 bỏ bản hỏng mà sổ ghi xong; AC-1: phép đo không giữ ranh giới đối số). Trả về sửa.
 
 Round 2: đã sửa cả hai lỗi và chấm lại trên commit mới; mọi eval và lệnh suite đạt, không còn lỗi trong hợp đồng. Các mục ngoài hợp đồng của vòng 1 không được mang sang danh sách của vòng này.
+
+### Re-pin lần 1 — 2026-12-25, do sửa ca thử S02 cho CI Linux và lấy main f173b6062
+run_id: repin-20261225T020112Z-28040
+sha: 4c6f5e8c0b28700b06e22674f8b6f55c76b00bac · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E7 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh)
