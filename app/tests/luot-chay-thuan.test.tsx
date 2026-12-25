@@ -3,6 +3,7 @@ import { after, test } from "node:test"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import fs from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import React from "react"
@@ -151,5 +152,9 @@ test("LCO-AC-6 bộ quét chữ của cổng Ops đọc đủ nhãn trong hai t�
   const phai = new Set([...TAC_VU.flatMap((t) => [t.ten, ...t.buoc.map(([, n]) => n)]), ...CHUA_DO.map((k) => k.ten)])
   assert.deepEqual([...nhan].sort(), [...phai].sort(), "đọc đúng mọi nhãn, không thừa khoá, không thiếu nhãn")
   const lib2 = [...doc(LIB)].join(" | ")
-  for (const c of ["có thể đã xong", "chưa có nhãn", "không rõ bước"]) assert.ok(lib2.includes(c), `phải đọc thấy «${c}»`)
+  for (const c of ["chạy / bước", "chưa có nhãn", "không rõ bước"]) assert.ok(lib2.includes(c), `phải đọc thấy «${c}»`)
+  // BT33: lượt ngắn đã kết là «Xong», không còn ca nào phải nói vòng.
+  const nguon = fs.readdirSync(path.join(APP, "src"), { recursive: true, encoding: "utf8" }).filter((t) => /\.tsx?$/.test(t))
+  assert.ok(nguon.includes("lib/luot-chay.ts"))
+  for (const c of ["có thể đã xong", "coTheXong"]) assert.deepEqual(nguon.filter((t) => readFileSync(path.join(APP, "src", t), "utf8").includes(c)), [], `còn «${c}» trong app/src`)
 })
