@@ -54,7 +54,7 @@ export const UNIT_KEYS: readonly KhoaHopDong[] = [
   { key: "livingAreaUnits", resource: "Property", ddField: "LivingAreaUnits", type: "string", lookup: "AreaUnits", why: "Square Meters khi có diện tích" },
   { key: "bedroomsTotal", resource: "Property", ddField: "BedroomsTotal", type: "integer", assertionField: "bedrooms", why: "số phòng ngủ" },
   { key: "bathroomsTotalInteger", resource: "Property", ddField: "BathroomsTotalInteger", type: "integer", assertionField: "bathrooms", why: "số WC" },
-  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", assertionField: "property_type", why: "loại căn theo bảng đổi của mappings.yaml" },
+  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", assertionField: "property_type", why: "loại căn theo RESO, vd Condominium; null khi RESO không có loại tương ứng hoặc chưa biết loại" },
 ];
 
 /** Thêm vào phần tử căn CHỈ ở `GET /v1/properties/lookup`: nhắc lại đúng chuỗi mã căn khách đã nhập. */
@@ -76,7 +76,7 @@ export const PROPERTY_SUB_TYPE: Readonly<Record<string, string | null>> = {
   apartment: "Condominium",
   house: null, // Townhouse hay Single Family Residence chưa phân biệt được (khung §7, chờ Q7)
   commercial: null,
-  land: "Unimproved Land",
+  land: null, // DD không có loại con nào cho đất ở, đất nền
   unknown: null,
   "": null,
 };

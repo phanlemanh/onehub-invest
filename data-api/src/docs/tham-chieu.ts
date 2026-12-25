@@ -157,11 +157,12 @@ export const NHAT_KY: readonly { version: string; ngay: string; commit: string; 
   {
     version: "0.3.2",
     ngay: "2026-12-24",
-    commit: "27234f68451136956c6150fd95441c3b78ca1a94",
+    commit: "0ca9fc69e44bc79c195c3ae6c3f9700c51b0e5a7",
     thay_doi: [
+      "Tin đất: <code>propertySubType</code> đổi từ <code>Unimproved Land</code> sang <code>null</code>; đọc <code>propertyType</code> = <code>Land</code>. Tin cho thuê đất nay có <code>propertyType</code> = <code>Land</code>, trước đó <code>null</code>.",
+      "<code>streetName</code> của tin rao không còn số nhà và số ngõ: «12 Phố Huế» nay trả «Phố Huế». Tin chỉ ghi số, không có tên đường thì trường này là <code>null</code>.",
       "<code>subzoneCount</code> của dự án chỉ đếm phân khu có tên riêng: không gồm cụm toà bên trong phân khu, khu theo loại hàng (thương mại dịch vụ, bãi xe) và phân khu đã ngừng. Số của vài dự án lớn giảm. Dự án có phân khu trong danh bạ mà trước đó trả <code>null</code> nay trả số đếm.",
       "<code>complexName</code> của toà nằm ở khu theo loại hàng hay ở cụm không thuộc phân khu nào là <code>null</code>. Trước đó trường này trả tên khu hay tên cụm.",
-      "<code>streetName</code> chỉ còn tên đường: số nhà và số ngõ đã bỏ, chữ «Ngõ», «Hẻm» còn. Tin không nêu tên đường trả <code>null</code>.",
     ],
   },
   {

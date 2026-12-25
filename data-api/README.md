@@ -85,6 +85,7 @@ A listing is one record of the RESO **Property** resource (RESO calls a listing 
 [RESO Data Dictionary 2.1](https://ddwiki.reso.org) in camelCase; values of `propertyType`, `propertySubType`,
 `leaseAmountFrequency`, `livingAreaUnits`, `pricePerAreaUnit` are DD 2.1 `StandardName` lookups. The key list lives in
 one file, `src/contract/listing.ts`; `/openapi.json` (`components.schemas.Listing`) is generated from it.
+Land listings carry no `propertySubType`; read `propertyType` = `Land`.
 
 Query: `kind` (`sale` · `rent_lt` · `rent_st`; absent = all three), `market`, `area`, `bedroomsTotal`, `limit` (≤ 200,
 default 50), `offset`. Good-price filter: `minBelowMedianPct=<n>` (0–50) keeps sale and long-term-rent listings priced
@@ -172,7 +173,7 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `unitFloorLocation` | Property.UnitFloorLocation | floor |
 | `livingArea`, `livingAreaUnits` | Property.LivingArea, LivingAreaUnits | area, `Square Meters` |
 | `bedroomsTotal`, `bathroomsTotalInteger` | Property.BedroomsTotal, BathroomsTotalInteger | rooms |
-| `propertySubType` | Property.PropertySubType | `Condominium`, `Unimproved Land`, or null |
+| `propertySubType` | Property.PropertySubType | `Condominium`, or null |
 | `unitNumber` | Property.UnitNumber | **lookup only**: echoes the unit number you sent |
 
 Rules: units are looked up one at a time — there is no unit listing, no floor/stack key, and `unitKey` is random, so one
