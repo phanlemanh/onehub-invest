@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>347 việc"]
+  GB --> DG["Đã giao<br/>348 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -365,6 +365,7 @@ flowchart TD
 - Trang /ops/people cho người vận hành xem danh bạ Người ở máy thu — người theo nguồn S0x, số tin đã đăng, bí danh, nhãn suy luận chỉ hiển thị (`danh-ba-nguoi-tren-ops`)
 - Trang một dự án của Danh bạ Ops đọc thuộc tính căn S16 bằng một câu thay hai (bỏ một trong hai lượt dựng view chạy song song — tải DB giảm một nửa, thời gian chờ đo và ghi lại), số ô phủ không đổi; nhãn nút mở hàng tiếng Việt, «Chưa có toà» khi dự án không có toà, trang mã sai riêng có nút «Về danh bạ»; danh sách bỏ bí danh trùng tên và ẩn cột Bậc trên màn hẹp (`danh-ba-ops-gop-cau-s16-va-nhan`)
 - Trang Danh bạ trên Ops đặt mỗi toà dưới phân khu hiệu lực (cụm S09, rồi phân khu S09, rồi cột gốc) đọc từ view v_toa_nut_vung, và hiện cả gốc lẫn hiệu lực khi hai giá trị khác nhau (`danh-ba-toa-theo-phan-khu-hieu-luc`) — đã giao — máy thông, cửa veto còn mở
+- API trả tin đất đúng nhóm Land của RESO, loại con để trống, thôi mượn tên «Unimproved Land» của đất thương mại (PB44) (`dat-tra-nhom-land`)
 - Mỗi đường của data-api thuộc đúng một lớp dữ liệu khai ở một bảng trong data-api/src/contract/; đường chưa khai lớp thì đóng (503), bảng in vào /openapi.json (PB12) (`data-api-bang-duong-lop`)
 - data-api có bản deploy chạy được trên Vercel — sửa vercel.json (bỏ runtime thiếu phiên bản, ghim preset Hono), lệnh dựng thử tại máy, lệnh kiểm bản chạy và lệnh lùi (AH2) (`data-api-co-ban-chay`)
 - Lập trình viên của khách API nhận mã nhà (universalPropertyId) trong không gian tên của VNRE thay cho urn:onehub:upi:, và việc đổi xong TRƯỚC khi cấp khoá thật đầu tiên cho đối tác, để không đối tác nào lưu mã cũ (`data-api-doi-khong-gian-ma-nha`)

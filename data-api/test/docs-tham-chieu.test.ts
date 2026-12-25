@@ -544,7 +544,6 @@ function soatNhatKyPB42(nk: readonly { version: string; thay_doi: string[] }[]):
 }
 
 test("PB42-tai-lieu/nhat-ky: mục 0.3.1 nêu dự án của toà treo sâu, tên phân khu thay tên cụm, hai số đếm", () => {
-  assert.equal(API_VERSION, "0.3.1");
   assert.deepEqual(soatNhatKyPB42(NHAT_KY), []);
   assert.deepEqual(soatNhatKyPB42(NHAT_KY.filter((m) => m.version !== "0.3.1")), ["PB42 nhật ký thiếu mục 0.3.1"]);
 });

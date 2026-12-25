@@ -1745,7 +1745,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       | 5 | «khu đô thị, đại đô thị là quy mô của dự án» | mục 39 Hỏi-1 | Vẫn đúng với một dự án, như Grand Park. Tên gom nhiều dự án là khu lớn |
       | 6 | «Thứ bậc chung hai khu: Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn» | `CONTEXT.md` «Cụm», 24/11 | Trả ra thì không có bậc cụm |
       | 7 | «năm mã shophouse/thương mại phát biểu commercial ngay» | `_acceptance/thuoc-tinh-can-s16/decisions.jsonl`, 18/11 | Bốn mã shophouse, phần nhà thấp tầng, là nhà phố. Mã dịch vụ thương mại và shop chân toà giữ nguyên |
-      | 8 | «`Condominium`, `Unimproved Land`; `Room` cho phòng trọ» | `_acceptance/data-api-hop-dong-reso-dd-2-1/contract.md`, 27/11 | Đất trả nhóm `Land`, loại con để trống (4.378 tin bán đất) |
+      | 8 | «`Condominium`, `Unimproved Land`; `Room` cho phòng trọ» | `_acceptance/data-api-hop-dong-reso-dd-2-1/contract.md`, 27/11 | Đất trả nhóm `Land`, loại con để trống (15.371 tin bán đất, 671 tin cho thuê đất, đo 24/12 trên bản chép DB máy thu) |
       | 9 | «Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê» | N1, tạm chốt 10/12 | Không đòi quyền sở hữu riêng |
       | 10 | «`complexName` là tên cụm (phân khu hay cụm gần toà nhất)» | hợp đồng PB42 AC-1, cùng ý ở AC-9, 22/12 | Tên phân khu |
 
