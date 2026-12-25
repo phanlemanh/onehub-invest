@@ -3,8 +3,8 @@
 # Sửa mã sau CUOI thì phải ghi lại CUOI: chưa gộp mà còn commit mã mới hơn là đỏ.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
-GOC=6538f1d614b4192106857707850a2fef5900defc
-CUOI=58680a7736f78bcc360179051ecb7b07a9960fad
+GOC=1f4b312d6fcaba338af1e375039ce4980f9e51b4
+CUOI=2c774ab52bc982bb661a7129eff68b28ec097427
 MA=(app agent collector data-api db pipeline scripts tools)
 MONG="app/src/lib/luot-chay-danh-muc.ts
 app/tests/luot-chay-thuan.test.tsx
