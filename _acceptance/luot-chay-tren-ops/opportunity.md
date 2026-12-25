@@ -8,8 +8,8 @@ decision: build        # build | iterate | park | kill — người ký Cổng 0
 decided_by: "Mạnh — nguyên văn 20/12 trong dòng duyệt thẻ khởi tạo đợt msd-nam-vong: «build: nhip-song-db-khong-ghi-cay-kho khoa-ghi-properties don-bao-dong-gia cloud-sync-hong-phai-bao so-luot-chay-s06 so-luot-chay-moi-job luot-chay-tren-ops do-s10-tren-stg thuoc-van-hanh-nguon-kho so-nguon-s11-s08-dung-trang-thai script-kiem-dung-tren-mac-mini ops-cloud-hien-s03»; giám sát đợt ghi ô"
 decided_at: 2026-12-20T15:14:29Z    # ISO UTC — giờ giám sát ghi ô, ngay sau khi Mạnh gõ
 prototype:
-  base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
-  disposition:     # keep | archive
+  base_commit: 93fd5193bb612c34b0cc9c307893b97e782aa148     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
+  disposition: keep     # keep | archive
 lo_trinh_ma: BT6b
 lo_trinh_tep: docs/plan/lo-trinh.json
 ---

@@ -5,7 +5,7 @@
 //   thì SĐT trong bài; không có cả hai thì mỗi bài một bản chữ. Bài chữ rỗng sau chuẩn hoá (bài chỉ có ảnh của GT9, bài chỉ có
 //   SĐT hay link) là bản chữ riêng của chính nó: chữ rỗng không phải «cùng chữ» (S4 vòng 3, hội đồng: mọi bài ảnh của một người
 //   dồn thành một tin). Bản chữ rỗng cũng đứng ngoài luật cùng thiếu và luật nhập (S4 vòng 6): trường của nó do model đọc, model
-//   không vào khoá (AC-8) — không dựa vào ngưỡng độ giống chữ.
+//   không vào khoá (AC-8) — không dựa vào ngưỡng độ giống chữ. Ngoại lệ GT17 AC-10: bài đăng lại đúng bộ ảnh cũ (`boAnh`) là một bản chữ.
 // Tầng hai — tin: bản chữ ĐỦ bốn trường (số phòng, diện tích, phân khu, mã) chung tin khi khoá bằng nhau trên người · loại · giá ·
 //   số phòng · diện tích · tập phân khu · tập mã. Bản chữ thiếu trường không khớp khoá với ai (ô trống không bằng ô trống).
 // Gom bản chữ cùng thiếu (Hỏi-6 lối B, Mạnh «GT5 chọn B» 20/11): bản chữ thiếu trường gom với nhau khi cùng người, cùng loại, cùng
@@ -75,7 +75,9 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
     const chu = normText(chuGat);
     const nguoi = nguoiDang(it, it.post);
     const k1 = !nguoi ? `bai:${it.post.post_id}` : chu.trim() ? `${nguoi}|${chu}` : `${nguoi}|bai:${it.post.post_id}`;
-    let b = banChu.get(k1);
+    // GT17 AC-10: bài chỉ có ảnh đăng lại ĐÚNG bộ ảnh cũ (trọn tập băm tệp, cùng nhãn đọc) là một bản chữ; khác bộ ảnh vẫn là tin riêng.
+    const khoa1 = nguoi && !chu.trim() && it.boAnh ? `${nguoi}|anh:${it.boAnh}` : k1;
+    let b = banChu.get(khoa1);
     if (!b) {
       const ma = [...new Set([...maMoi(chuGat), ...(it.unit ? [String(it.unit).toUpperCase()] : [])])].sort();
       const pk = tapPhanKhu(it.post.text ?? "", tuDien);
@@ -83,7 +85,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
         nguoi: nguoi ?? `bai:${it.post.post_id}`, chu, items: [],
         f: { loai: it.kind ?? null, gia: giaCua(it), pn: it.bedrooms ?? null, dt: it.areaM2 ?? null, pk: pk.length ? pk : null, ma: ma.length ? ma : null },
       };
-      banChu.set(k1, b);
+      banChu.set(khoa1, b);
     }
     b.items.push(it);
   }
@@ -155,6 +157,27 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
   return ra.sort((a, b) => sapBai(a.items[0], b.items[0]));
 }
 
+/** Sai số giữa giá/m² người rao viết (làm tròn) và giá đồng chia diện tích mà vẫn coi là cùng một giá. */
+export const SAI_SO_GIA_M2 = 0.02;
+
+/**
+ * Tin của cụm chỉ ghi giá/m² mà quy ra giá đồng (nhân diện tích) KHÁC giá đang rao lúc ấy. Gộp các tin này thì lần đổi giá mất: giá hiện
+ * hành của tin đọc từ giá đồng, nên chúng đứng riêng với giá/m² của mình như GT5. Giá đang rao lúc ấy = bài giá đồng liền trước, không có
+ * thì bài giá đồng đầu tiên. Cụm không bài nào ghi giá đồng: không có gì để so, không loại tin nào. Không diện tích: không so được, đứng riêng.
+ * @param {Array<{items: object[]}>} tin các tin của cụm @param {number|null} dt diện tích của cụm
+ * @returns {Set<object>}
+ */
+function tinGiaM2Lech(tin, dt) {
+  const coGia = tin.flatMap((t) => t.items).filter((it) => it.priceVnd != null).sort(sapBai);
+  const lech = (it) => {
+    const gia = (coGia.filter((x) => sapBai(x, it) < 0).at(-1) ?? coGia[0]).priceVnd;
+    const m2 = it.areaM2 ?? dt;
+    return !m2 || Math.abs(it.pricePerm2Vnd * m2 - gia) > SAI_SO_GIA_M2 * gia;
+  };
+  return new Set(!coGia.length ? [] : tin.filter((t) => t.items.every((it) => it.priceVnd == null)
+    && t.items.some((it) => it.pricePerm2Vnd != null && lech(it))));
+}
+
 /**
  * GT6 doi-gia-cung-can: gộp các tin GT5 cùng người, cùng loại, cùng tập mã có mã căn đầy đủ, BỎ giá khỏi điều kiện (thiết kế §2.1–2.2).
  * Chạy SAU gomHaiTang khi công tắc `gom-tin:doi-gia` bật. Mỗi tin GT5 có hồ sơ tính từ mọi bài của nó:
@@ -165,6 +188,7 @@ export function gomHaiTang(baiDaDoc, { tuDien, gatSo, cuaSoNgay = 7, nguongChu =
  * Mã lớp `toa-truc` và `toa-hoac-can` (S1.06, S106: dạng tên toà) chỉ đủ điều kiện khi MỌI bài của tin ghi tầng và cùng một tầng.
  * Nhóm theo `nguoi|loai|ma`, thêm `|tang` khi tin không có mã căn đầy đủ. Trong nhóm gộp tham lam theo bài neo: tin vào cụm đầu tiên mà mỗi trường
  * pn, dt, pk hoặc vắng một bên hoặc bằng nhau (Hỏi-5); cụm nhận tin thì lấp trường còn thiếu, nên không bắc cầu A~B~C khi A≁C.
+ * Tin chỉ ghi giá/m² mà lệch giá đang rao thì rời cụm, đứng riêng (tinGiaM2Lech).
  * @param {Array<{items: object[], banChu: number}>} tinGt5 kết quả gomHaiTang
  * @param {{ tuDien: Array<{cum: string, khoa: string}>, gatSo: (t: string) => string }} opts
  * @returns {Array<{items: object[], banChu: number, doiGia: boolean}>} tin không đổi giữ nguyên object (thêm doiGia: false)
@@ -205,6 +229,9 @@ export function gomDoiGia(tinGt5, { tuDien, gatSo }) {
       c.tin.push(x.t);
     }
     for (const c of cum) {
+      const lech = tinGiaM2Lech(c.tin, c.f.dt);
+      for (const t of lech) { t.doiGia = false; t.giaM2Rieng = true; ra.push(t); }
+      c.tin = c.tin.filter((t) => !lech.has(t));
       if (c.tin.length === 1) { c.tin[0].doiGia = false; ra.push(c.tin[0]); continue; }
       ra.push({ items: c.tin.flatMap((t) => t.items).sort(sapBai), banChu: c.tin.reduce((n, t) => n + t.banChu, 0), doiGia: true });
     }
