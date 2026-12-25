@@ -128,6 +128,8 @@ jobs:
           NODE_OPTIONS="$opts" npm test
       - name: luật chỉ thêm của khuôn bản thu
         run: node collector/contract/luat/chi-them.mjs --goc-ci
+      - name: test bộ mẫu và luật của khuôn # npm test của khối thu không chạy hai thư mục này
+        run: node --test collector/contract/mau/*.test.mjs collector/contract/luat/*.test.mjs
 
   agent:
     runs-on: ubuntu-latest

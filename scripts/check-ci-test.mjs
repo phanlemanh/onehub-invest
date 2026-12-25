@@ -18,7 +18,7 @@ export const JOBS = ["app", "pipeline", "collector", "agent", "data-api", "scrip
 export const LENH = {
   app: [["typecheck", "app", ["next typegen", "tsc --noEmit"]], ["test", "app", ["npm test"]]],
   pipeline: [["kiểm cú pháp .mjs", ".", ["node --check", "pipeline"]], ["test", "pipeline", ["npm test"]]],
-  collector: [["typecheck", "collector", ["npm run check"]], ["test", "collector", ["npm test"]], ["luật chỉ thêm của khuôn bản thu", ".", ["collector/contract/luat/chi-them.mjs --goc-ci"]]],
+  collector: [["typecheck", "collector", ["npm run check"]], ["test", "collector", ["npm test"]], ["luật chỉ thêm của khuôn bản thu", ".", ["collector/contract/luat/chi-them.mjs --goc-ci"]], ["test bộ mẫu và luật của khuôn", ".", ["node --test", "collector/contract/mau/*.test.mjs", "collector/contract/luat/*.test.mjs"]]],
   agent: [["typecheck", "agent", ["tsc --noEmit"]], ["test", "agent", ["npm test"]]],
   "data-api": [["typecheck", "data-api", ["npm run typecheck"]], ["test", "data-api", ["npm test"]]],
   scripts: [["kiểm cú pháp .mjs", ".", ["node --check", "scripts"]], ["test", ".", ["node --test scripts/*.test.mjs"]]],
@@ -110,6 +110,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     ["bỏ job data-api", "nam-job", (t) => t.replace(/\n  data-api:[\s\S]*?(?=\n  scripts:)/, "")],
     ["bỏ job collector", "nam-job", (t) => t.replace(/\n  collector:[\s\S]*?(?=\n  agent:)/, "")],
     ["bỏ bước luật chỉ thêm", "lenh", (t) => t.replace(/\n      - name: luật chỉ thêm của khuôn bản thu\n[^\n]*/, "")],
+    ["bỏ bước test bộ mẫu", "lenh", (t) => t.replace(/\n      - name: test bộ mẫu và luật của khuôn[^\n]*\n[^\n]*/, "")],
     ["thêm paths cho pull_request", "pull-request-loc", (t) => t.replace("  pull_request:\n", '  pull_request:\n    paths: ["app/**"]\n')],
     ["push '**'", "push-nhanh", (t) => t.replace('branches: [main, "ci-probe/**"]', 'branches: ["**"]')],
     ["thêm secrets.X", "secrets", (t) => t.replace("run: npm run typecheck", "run: npm run typecheck\n        env:\n          K: ${{ secrets.X }}")],
