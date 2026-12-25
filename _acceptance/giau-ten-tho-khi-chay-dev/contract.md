@@ -5,7 +5,7 @@ slug: giau-ten-tho-khi-chay-dev
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [config]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-24-giau-ten-tho-khi-chay-dev-design.md
 lo_trinh_ma: HT94
 approved_by: Mạnh
@@ -77,3 +77,28 @@ Source input: lời giao HT94 của giám sát đợt `msd-nam-vong`, 24/12; hà
   Căn giá tốt vẫn cấy tên giả.
 - Đo chỉ dùng tên giả, chỉ in mã trang, cờ và số đếm. Không chạm DB máy thu, không cloud, không migration. Gộp là xong; máy thu cần khởi
   động lại bản phát triển nếu đang chạy.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-1: ca AC-3 có thể đỏ ngẫu nhiên khi chạy song song với test khác; vá trước khi gộp theo lời «vá» trong câu ký.
+  - Ngoài-2: rò thật ở bản sản xuất vẫn bị báo trượt, nhưng có thể bị giải thích nhầm là phép đo rỗng.
+  - Ngoài-3: phản hồi không đọc được thân chỉ được in ra, lượt đo vẫn có thể kết luận sạch.
+  - Ngoài-4: lỗi console mới có thể lọt khi thế chỗ một lỗi cũ hoặc chỉ hiện ở lần mở lại trang.
+  - Ngoài-5: ở lượt bấm xem căn cùng tiêu chí, phép đo không xác nhận kết quả đã hiện lên màn.
+  - Ngoài-6: bốn trong năm nơi nhận không có đối chứng dương, nên gom được rỗng vẫn báo đạt.
+  - Ngoài-7: cùng điểm với Ngoài-5.
+  - Ngoài-8: cùng điểm với Ngoài-4.
+  - Ngoài-9: so bản sản xuất trước và sau không thấy hai giá trị đổi chỗ khi chúng không hiện lên trang.
+  - Ngoài-10: so bản sản xuất trước và sau bỏ qua mọi chữ chỉ thời gian.
+  - Ngoài-11: luật chấm các lượt có bấm thiếu ca đỏ ở nhiều vế, sửa hỏng luật thì bộ kiểm có thể không báo.
+  - Ngoài-12: phần SĐT và nút gọi ở hồ sơ người chỉ được kiểm bằng dữ liệu dựng tay.
+  - Ngoài-13: cùng điểm với Ngoài-5, ghi ở lượt chấm 2.
+  - Ngoài-14: ca đỏ của lượt có bấm không kiểm tên lượt bị trượt.
+  - Ngoài-15: mô tả dấu riêng trong E7 và đầu luot.mjs còn theo cách cũ.
+  - Ngoài-16: cùng điểm với Ngoài-11, ghi ở lượt chấm 2.
+  - Ngoài-17: cùng điểm với Ngoài-14.
+  - Ngoài-18: danh sách ca che tên đổi thì bằng chứng AC-7 không tự bị coi là cũ; bộ test app vẫn chạy lại phần này.
+  - Ngoài-20: cùng điểm với Ngoài-3, ghi ở lượt chấm 1.
+  - Ngoài-21: cùng điểm với Ngoài-4, ghi ở lượt chấm 1.
+  - Ngoài-22: cùng điểm với Ngoài-4, ghi ở lượt chấm 1.
+  - Ngoài-23: cùng điểm với Ngoài-3, ghi ở lượt chấm 1.
+  - Ngoài-24: cùng điểm với Ngoài-9, ghi ở lượt chấm 1.
+  - Ngoài-25: cùng điểm với Ngoài-12, ghi ở lượt chấm 1.
