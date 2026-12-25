@@ -172,11 +172,13 @@ export function demKhoaXaCu(xaCu) {
   return out;
 }
 
-const thoat = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const GOI_XA = /(?<![\p{L}\d])(?:phường|xã|thị trấn|p\.|x\.)\s*/gu;
+const HET_TEN = /(?![\p{L}\d])/uy;
 
 /**
  * S03 chỉ nhận tên xã cũ khi bài gọi đích danh «phường/xã/thị trấn/P./X. <tên cũ>» (tên phường cũ hay trùng tên đường).
- * Khớp dài nhất; hai tên cùng độ dài trỏ hai xã khác nhau → null.
+ * Khớp dài nhất trên cả bài; hai tên cùng độ dài trỏ hai xã khác nhau → null. HT98: tìm chỗ gọi đích danh trước rồi tra
+ * thẳng tên đứng ngay sau, thay cho dựng một biểu thức mỗi tên; thước `do-xa-cu.test.mjs`.
  * @param {string} text
  * @param {Map<string, string>|undefined} biDanh tên chuẩn → area_id
  * @returns {string|null}
@@ -184,15 +186,22 @@ const thoat = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function matchXaCuCoTienTo(text, biDanh) {
   if (!biDanh || !biDanh.size || !text) return null;
   const chu = text.normalize("NFC").toLowerCase();
-  let best = null, bestLen = 0, tranh = false;
-  for (const [ten, id] of biDanh) {
-    if (ten.length < 2) continue;
-    const re = new RegExp(`(?<![\\p{L}\\d])(?:phường|xã|thị trấn|p\\.|x\\.)\\s*${thoat(ten)}(?![\\p{L}\\d])`, "u");
-    if (!re.test(chu)) continue;
-    if (ten.length > bestLen) { best = id; bestLen = ten.length; tranh = false; }
-    else if (ten.length === bestLen && id !== best) tranh = true;
+  const cho = Array.from(chu.matchAll(GOI_XA), (m) => m.index + m[0].length);
+  if (!cho.length) return null;
+  const doDai = [...new Set(Array.from(biDanh.keys(), (t) => t.length))].filter((n) => n >= 2).sort((a, b) => b - a);
+  for (const n of doDai) {
+    let ra;
+    for (const i of cho) {
+      const id = i + n <= chu.length ? biDanh.get(chu.slice(i, i + n)) : undefined;
+      if (id === undefined) continue;
+      HET_TEN.lastIndex = i + n;
+      if (!HET_TEN.test(chu)) continue;
+      if (ra !== undefined && ra !== id) return null;
+      ra = id;
+    }
+    if (ra !== undefined) return ra;
   }
-  return tranh ? null : best;
+  return null;
 }
 
 /**
