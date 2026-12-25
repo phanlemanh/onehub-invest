@@ -1,6 +1,6 @@
 // chung.mjs — phần dùng chung của các phép đo BT4. Chỉ đọc kho bản thu; không in tên nguồn thật (mọi chữ ra ngoài đi qua cheTen).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -35,7 +35,7 @@ export function lietKho(kho = KHO) {
 
 /** Rút các tệp .mjs của collector/contract ở một commit ra thư mục tạm, để chạy bảng và lệnh kiểm cũ. */
 export function rutContract(ref = TRUOC) {
-  const ra = mkdtempSync(join(tmpdir(), "bt4-contract-"));
+  const ra = tam("bt4-contract-");
   for (const f of git("ls-tree", "--name-only", `${ref}:collector/contract`).split("\n").filter((x) => x.endsWith(".mjs"))) writeFileSync(join(ra, f), git("show", `${ref}:collector/contract/${f}`));
   return ra;
 }
@@ -63,4 +63,7 @@ export async function chiaLuong(tep, viec, data, nhan, so = 4) {
 }
 
 export const tenTep = basename;
-export const tam = (t) => { const d = mkdtempSync(join(tmpdir(), t)); mkdirSync(d, { recursive: true }); return d; };
+/** Thư mục tạm của lượt đo, tự xoá khi tiến trình thoát. */
+const cacTam = [];
+process.on("exit", () => { for (const d of cacTam) rmSync(d, { recursive: true, force: true }); });
+export const tam = (t) => { const d = mkdtempSync(join(tmpdir(), t)); cacTam.push(d); return d; };

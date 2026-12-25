@@ -1,0 +1,13 @@
+{
+  "goc": "073e497105ba95dc8f1e633f087dc44d630576dd",
+  "cuoi": "8dcd5b76c6e22c6ce17ffc18e6d5fdf033632c88",
+  "tep_ma_doi": {
+    "collector/src/collectors/*-research.ts": "chỉ xuất thêm một hằng cho test",
+    "collector/src/collectors/s16-thuoc-tinh.ts": "source của từng bản ghi là tên nguồn đúng bảng khuôn",
+    "pipeline/bu-seller-v5.mjs": "tách hàm dựng bản ghi và hàm ghi; mã tin viết dạng chữ",
+    "pipeline/collect-c*.mjs": "tách hàm dựng bản ghi, xuất hàm ghi",
+    "pipeline/thu-so-s06.mjs": "tách hàm dựng bản ghi, xuất hàm ghi",
+    "pipeline/import-s16-chi-tiet.mjs": "chỉ thêm chú thích"
+  },
+  "o_doi": { "S16 thuộc tính": ["source"], "S06 bù số": ["payload.list_id"] }
+}
