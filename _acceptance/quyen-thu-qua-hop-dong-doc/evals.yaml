@@ -1,0 +1,84 @@
+schema_version: 1
+feature_slug: quyen-thu-qua-hop-dong-doc
+# Lệnh riêng của hồ sơ ở rang/ (luật LENH-HO-SO). Không ca nào chạm DB máy thu hay nhà cung cấp thật:
+# E1, E3–E9 dựng DB riêng của lượt bằng db/db-thu.sh --chay; E2 đọc bản chép DB máy thu trên M5; mọi nhà cung cấp là máy chủ giả đếm lời gọi.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E1
+    paths: ["pipeline/lib/quyen-thu/**", "pipeline/lib/vong-doi.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E1 đạt». DB riêng của lượt, sổ dựng từ migration thật. Bảng viết trước 7 trạng thái nguồn × 7 trạng thái đơn vị = 49 ô; mỗi ô so quyết định trong tệp với isRunnable, in «49 ô, lệch 0». Tập khoá của tệp bằng đúng bảng trường của design doc; quyền tệp 0600; cấy tên thật giả, source_ids, reason, note, registered_by vào sổ thì không giá trị nào có trong tệp. Chiều đỏ trên cùng dữ liệu: bản sao bên phát coi trạng thái lạ là được thu phải lệch và gọi tên ô; bản sao phát thêm reason phải đỏ gọi tên trường."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E2
+    paths: ["pipeline/lib/quyen-thu/**", "pipeline/lib/vong-doi.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E2 đạt». Trên bản chép DB máy thu ở M5: bước phát chạy phiên chỉ đọc, ghi tệp vào thư mục tạm; số nguồn và số đơn vị trong tệp bằng số đếm bằng câu SQL riêng (25/12: 17 nguồn; S05 2, S06 6); từng nguồn so với CLI vong-doi.mjs, lệch 0; giá trị real_name và source_ids của sổ soát trên tệp, chỉ khoá đơn vị S05 được khớp. Chiều đỏ: đổi một quyết định trong bản sao tệp thì phép so gọi đúng mã nguồn. Đầu ra chỉ in mã S0x và số đếm."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E3
+    paths: ["pipeline/lib/quyen-thu/**", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E3 đạt». Ba ca: DB trỏ cổng chết, sổ 0 dòng, tiến trình bị giết giữa lúc ghi; mỗi ca băm của tệp cũ không đổi. Hai ca đầu thoát khác 0 và in một dòng lý do. Ca song song: 200 lần phát, 1.000 lần đọc, 0 lần đọc phải JSON dở. Chiều đỏ: bản sao ghi thẳng vào tệp đích phải làm ca bị giết hoặc ca song song đỏ; đối chứng dương: DB sống thì phat_luc đổi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E4
+    paths: ["pipeline/lib/quyen-thu/**", "pipeline/ops-apply.mjs", "pipeline/lib/lenh.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E4 đạt». DB riêng của lượt, cloud giả đếm lời gọi. Phanh bật: tệp quyền mới, cloud 0 lời gọi, 0 lệnh áp, thoát 0 kèm dòng phanh. Phanh tắt, lệnh tạm dừng S06 đang chờ: cùng lượt ấy tệp ghi S06 không được thu. Bước phát hỏng (đích không ghi được): mã thoát và số lệnh áp bằng lượt không hỏng, có một dòng cảnh báo. Chiều đỏ: bản sao bỏ lần phát sau khi áp thì S06 vẫn được thu, ca đỏ. Suite SL-AC-6, SL-AC-10 của so-lenh-bo-ap vẫn xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E5
+    paths: ["collector/contract/quyen-thu.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E5 đạt». Bảng viết trước: được thu, không được thu, nguồn vắng trong tệp, đơn vị được, đơn vị dừng, đơn vị vắng, tệp vắng, JSON hỏng, phiên bản lạ, giờ tương lai, tuổi ngay dưới hạn, tuổi ngay trên hạn, liệt đơn vị được thu: 13 ca, mỗi ca đúng mã thoát 0, 3 hay 2, đúng ly_do, đúng tuoi_giay. Tệp quyền do bước phát thật sinh, không viết tay. DATABASE_URL trỏ một cổng đếm kết nối: 0 kết nối; dòng trả lời không chứa khoá đơn vị; chế độ liệt trả đúng tập đơn vị bật kèm tham số, so bằng nhau từng phần tử với sổ. Chiều đỏ: bản sao bỏ kiểm hạn thì ca trên hạn trả 0 và đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E6
+    paths: ["collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E6 đạt». Chạy THẬT từng tệp bọc với DB trỏ cổng chết, tệp quyền phát 3 giờ trước do bước phát thật sinh rồi lùi giờ, nhà cung cấp giả đếm lời gọi. Bảy lối vào S01 tuần, S01 thử, S05, S06 quét đủ, S08, S09, S10: mỗi lối từ 1 lời gọi, có bản thu mới, nhật ký có dòng «quyền cũ» và không chứa khoá nhóm S05. Bảng viết trước 10 lối vào kèm lệnh thật; S09, S10 chạy tệp bọc trong kho của ZC37. Bước phát chạy khi DB lượt còn sống, rồi mới trỏ sang cổng chết. Ba lối S02, S06 thu đuôi, S06 thu số: cổng quyền trả được thu, dòng lỗi gọi tên danh sách việc. In bảng 10 dòng. Chiều đỏ: cùng bàn thử với tệp ghi nguồn không được thu thì 0 lời gọi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E7
+    paths: ["pipeline/lib/quyen-thu/**", "collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E7 đạt». DB riêng của lượt: đổi trạng thái trong sổ, chạy bước phát, chạy THẬT lượt kế. Mười lối vào: mỗi dòng 0 lời gọi, thoát 0, đúng một dòng có mã nguồn và lý do, 0 bản thu mới. Lệnh gõ tay cho S16 (tạm dừng) và S17 (nháp): 0 lời gọi, thoát 3, có lý do. Dừng một trong hai vùng S06, rồi một trong hai nhóm S05: đơn vị dừng 0 lời gọi, đơn vị kia có lời gọi. Ca bản build cũ: tệp bọc mới với cli.js không có cổng, S01, S02, S08, S09, S10 tạm dừng vẫn 0 lời gọi. Đối chứng dương cùng bàn thử: nguồn bật thì từng lối có lời gọi. Chiều đỏ: bản sao tệp bọc S09, S10 bỏ dòng hỏi quyền, chạy với cli.js không cổng, thì có lời gọi và ca đỏ gọi tên hai nguồn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E8
+    paths: ["collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "pipeline/scripts/weekly-collect.sh", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E8 đạt». Lượt tuần S01 chạy thật với nhà cung cấp giả, đủ hàng cho ba lô; sau lô 1, sổ đổi sang tạm dừng và bước phát chạy. Lô 2 có 0 lời gọi, lượt dừng, băm bản thu của lô 1 không đổi. Chiều đỏ: không đổi sổ thì lô 2 có lời gọi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E9
+    paths: ["collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E9 đạt». Mười lối vào × hai ca (tệp vắng, bản quyền quá hạn) = 20 dòng: mỗi dòng 0 lời gọi, thoát khác 0, có một dòng lý do. DB trong ca này SỐNG và nguồn bật, để chứng không lối nào lén hỏi DB. Chiều đỏ: trả lại tệp tươi thì lối vào có lời gọi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E10
+    paths: ["collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "scripts/ranh-gioi/**", "pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E10 đạt». Soát tĩnh các tệp thu ở khoá tep_thu của luat.json, collector/src và mười tệp bọc: 0 chỗ đọc status từ hai bảng sổ, 0 chỗ gọi vong-doi để quyết thu; câu chọn vùng cho bước NẠP của lượt S06 quét đủ được miễn có tên. Số 4 của sau-so.mjs không lớn hơn số đo trên origin/main bằng cùng lệnh. Chiều đỏ: cấy lại dòng gọi vong-doi vào một tệp bọc thì soát gọi đúng tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E11
+    paths: ["pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "pipeline/lib/vong-doi.mjs", "pipeline/scripts/cong-tac-that.test.mjs", "pipeline/scripts/cong-tac-that-v2.test.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
+    expected: "exit 0, dòng cuối «E11 đạt». Mười ca của cong-tac-that.test.mjs (7) và cong-tac-that-v2.test.mjs (3), bảng tên viết trước: chín ca xanh với bàn thử phát quyền trước khi chạy, so phần khẳng định của từng ca với bản trên origin/main không đổi; một ca «TV2b (e): DB lỗi» rời bảng và trỏ sang E6, E9. In «9 giữ, 1 thay». Chiều đỏ: thiếu một ca, hay một dòng khẳng định bị đổi, thì đỏ gọi tên ca."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

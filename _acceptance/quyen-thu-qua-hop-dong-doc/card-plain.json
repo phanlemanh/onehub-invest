@@ -1,0 +1,119 @@
+{
+ "feature_plain": "Tạm dừng một nguồn trong sổ nguồn thì mọi lịch thu của nguồn ấy ngừng ở lượt kế, kể cả ba lịch hôm nay không hỏi sổ (số người bán S06, S09, S10). Khi DB của đường ống chết, khối thu vẫn chạy theo bản quyền thu gần nhất và ghi rõ bản ấy cũ bao lâu. Hàng nền: không con số nào trên màn đổi.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ phát quyền thu của cả 17 nguồn ra một tệp trên máy thu. Quyết định trùng với luật đang dùng; tệp chỉ chủ máy đọc được và không mang tên thật của nguồn, trừ địa chỉ nhóm S05."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ làm tươi tệp quyền mỗi phút bằng một tác vụ đang chạy sẵn, không thêm lịch. Phanh áp lệnh từ Ops giữ nguyên như hôm nay."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ trả lời mỗi lượt thu một trong ba câu: được thu, không được thu, không đọc được quyền; câu nào cũng kèm lý do và tuổi của bản quyền."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ thu bình thường khi DB chết với S01, S05, S06 quét đủ, S08, S09, S10. Ba lịch còn lại (S02, S06 thu đuôi, S06 thu số) vẫn dừng vì danh sách việc của chúng nằm trong DB."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ngừng thu ở lượt kế khi nguồn bị tạm dừng, ở cả mười lịch. Tạm dừng một vùng S06 hay một nhóm S05 thì chỉ chỗ ấy ngừng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ dừng và báo lỗi ở cả mười lịch, không gọi nguồn, khi không có bản quyền hoặc bản quyền quá hạn (Hỏi-1)."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG ghi đè bản quyền đang có khi DB chết hay sổ trống; khối thu không bao giờ đọc phải tệp viết dở."
+  },
+  {
+   "id": "AC-7",
+   "p": "Chặn phần còn lại của lượt tuần S01 khi S01 bị tạm dừng giữa chừng; phần đã thu được giữ nguyên."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ KHÔNG còn chỗ nào của khối thu đọc thẳng sổ nguồn. Mười phép kiểm cũ của công tắc nguồn: chín giữ điều kiểm, một phép «DB lỗi thì không thu» được thay."
+  },
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG tắt bộ nghe nhóm S03 khi tạm dừng S03 trong sổ (Hỏi-2)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG làm cho S02, S06 thu đuôi, S06 thu số chạy khi DB chết; việc ấy thuộc BT13b khối thu tự đứng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG làm dừng riêng từng vùng của S02, hôm nay cũng chưa có. Dừng cả nguồn S02 thì có."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG đổi bước nạp vào kho: DB chết thì bản thu được giữ, bước nạp vẫn báo hỏng như hôm nay."
+  },
+  {
+   "id": "OOS-5",
+   "p": "KHÔNG gỡ phanh áp lệnh. Nút Tạm dừng trên Ops vẫn chưa có tác dụng ở máy thu cho tới khi anh gỡ phanh."
+  },
+  {
+   "id": "OOS-6",
+   "p": "KHÔNG đụng việc nguồn nào được hiện trên cổng; đó là BT11 quyền dùng của nguồn."
+  },
+  {
+   "id": "OOS-7",
+   "p": "KHÔNG thêm hay đổi lịch chạy, KHÔNG đổi khuôn bản thu."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã phủ đủ trạng thái của 17 nguồn trong sổ: 7 đang bật, 4 tạm dừng, 5 nháp, 1 đã xong; trạng thái chưa có nguồn nào thì dựng dữ liệu giả."
+  },
+  {
+   "i": 1,
+   "p": "Đã phủ nhóm và vùng của S05 (2) và S06 (6). Nhóm S03 và vùng S02 để ngoài, có lý do."
+  },
+  {
+   "i": 2,
+   "p": "Đã phủ bảy tình trạng của tệp quyền: tươi, cũ trong hạn, quá hạn, vắng, hỏng, phiên bản lạ, giờ sai."
+  },
+  {
+   "i": 3,
+   "p": "Đã phủ DB sống, chết và sổ trống. Trong các tệp ghi lại lượt chạy có 5 vòng S06 và 1 lượt S05 bỏ vì DB chết."
+  },
+  {
+   "i": 4,
+   "p": "Đã phủ mười lịch thu, từ 1 lượt mỗi tuần (S08, S09, S10) tới 2.016 lượt mỗi tuần (S06 thu đuôi)."
+  },
+  {
+   "i": 5,
+   "p": "Cách giữ bản gần nhất trên đĩa giống công cụ bật tắt tính năng Unleash; phần «quá hạn thì dừng» là của ta thêm."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Phép kiểm cũ của công tắc nguồn sẽ đỏ oan vì nơi hỏi quyền đã đổi. Đã đếm đủ mười phép: chín giữ điều kiểm, một phép được thay."
+  },
+  {
+   "i": 1,
+   "p": "Giữa lúc gộp và lúc dựng lại khối thu, nguồn tạm dừng có thể vẫn thu. Đã sửa: mỗi lịch tự hỏi quyền ngay đầu lượt, có phép đo riêng và thứ tự gộp rõ."
+  },
+  {
+   "i": 2,
+   "p": "Tạm dừng một nhóm S05 chưa có phép đo. Đã thêm; vùng của S02 ghi rõ là ngoài phạm vi."
+  },
+  {
+   "i": 3,
+   "p": "Việc chặn lệnh thu gõ tay do máy tự quyết. Đã đưa thành Hỏi-3 cho anh."
+  },
+  {
+   "i": 4,
+   "p": "Bàn thử của S09, S10 không dựng được vì tệp chạy nằm ngoài kho. Đã xếp phần khối thu sau ZC37 lịch nguồn kho vào kho."
+  }
+ ]
+}

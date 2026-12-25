@@ -1,0 +1,39 @@
+{
+  "ngay_tinh": "2026-12-25",
+  "hang": {
+    "ma": "BT12",
+    "gio_may": [
+      0.81,
+      8.92
+    ],
+    "phan_tram": 3.4699999999999998
+  },
+  "moc": {
+    "ten": "MSD1 — vòng thu",
+    "bat_dau": "2026-12-31",
+    "hoan_tat": "2027-01-03",
+    "gio_may": [
+      19.6,
+      106.2
+    ],
+    "gio_cho": 25,
+    "gio_cho_do": true,
+    "muc_tieu": null,
+    "hang": [
+      "BT3",
+      "BT4",
+      "BT12",
+      "BT13",
+      "BT13b",
+      "BT21",
+      "ZC7",
+      "FR1",
+      "NK2",
+      "HT11",
+      "HT73",
+      "HT7",
+      "ZC25",
+      "PL40"
+    ]
+  }
+}

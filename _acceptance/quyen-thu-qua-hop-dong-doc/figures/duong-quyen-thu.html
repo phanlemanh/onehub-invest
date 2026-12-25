@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khối thu hỏi quyền ở đâu, và khi DB chết thì sao</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 32px 16px; }
+    .frame { max-width: 1152px; margin: 0 auto; }
+    h1 { font-family: 'Lora', Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+    .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    svg { display: block; width: 100%; min-width: 1000px; height: auto; font-family: 'Geist', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Khối thu hỏi quyền ở đâu, và khi DB chết thì sao</h1>
+    <div class="scroll">
+    <svg viewBox="0 0 1152 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sổ nguồn đến đường ống phát quyền, đến tệp quyền trên máy thu, đến khối thu hỏi trước mỗi lượt, rồi rẽ ba nhánh theo tuổi của quyền">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Mũi tên -->
+      <g fill="none" stroke="#4f5d75" stroke-width="1.4">
+        <line x1="168" y1="176" x2="278" y2="176" marker-end="url(#arrow)"/>
+        <line x1="424" y1="176" x2="462" y2="176" marker-end="url(#arrow)"/>
+        <line x1="608" y1="176" x2="646" y2="176" marker-end="url(#arrow)"/>
+        <path d="M792 152 H812 Q820 152 820 144 V76 Q820 68 828 68 H846" marker-end="url(#arrow)"/>
+        <path d="M792 200 H812 Q820 200 820 208 V276 Q820 284 828 284 H846" marker-end="url(#arrow)"/>
+        <line x1="792" y1="176" x2="846" y2="176" stroke="#eb6c36" marker-end="url(#arrow-accent)"/>
+      </g>
+
+      <!-- Nhãn mũi tên -->
+      <rect x="176" y="128" width="92" height="40" rx="2" fill="#f5f5f5"/>
+      <text font-size="14" fill="#4f5d75" text-anchor="middle"><tspan x="222" y="144">DB chết thì</tspan> <tspan x="222" y="162">giữ tệp cũ</tspan></text>
+
+      <!-- Bốn bước -->
+      <g stroke-width="1">
+        <rect x="24" y="124" width="144" height="104" rx="6" fill="#e9eaec" stroke="#4f5d75"/>
+        <rect x="280" y="124" width="144" height="104" rx="6" fill="#ffffff" stroke="#2d3142"/>
+        <rect x="464" y="124" width="144" height="104" rx="6" fill="#e9eaec" stroke="#4f5d75"/>
+        <rect x="648" y="124" width="144" height="104" rx="6" fill="#ffffff" stroke="#2d3142"/>
+      </g>
+      <g font-size="16" font-weight="600" fill="#2d3142" text-anchor="middle">
+        <text><tspan x="96" y="170">Sổ nguồn</tspan> <tspan x="96" y="192">(DB đường ống)</tspan></text>
+        <text><tspan x="352" y="159">Đường ống</tspan> <tspan x="352" y="181">phát quyền,</tspan> <tspan x="352" y="203">mỗi phút</tspan></text>
+        <text><tspan x="536" y="159">Tệp quyền</tspan> <tspan x="536" y="181">trên máy thu,</tspan> <tspan x="536" y="203">có giờ phát</tspan></text>
+        <text><tspan x="720" y="170">Khối thu hỏi</tspan> <tspan x="720" y="192">trước mỗi lượt</tspan></text>
+      </g>
+
+      <!-- Ba nhánh -->
+      <rect x="848" y="24" width="280" height="88" rx="20" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="848" y="132" width="280" height="88" rx="20" fill="#f5f5f5"/>
+      <rect x="848" y="132" width="280" height="88" rx="20" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/>
+      <rect x="848" y="240" width="280" height="88" rx="20" fill="#e9eaec" stroke="#4f5d75" stroke-width="1"/>
+      <g font-size="16" fill="#2d3142">
+        <text><tspan x="868" y="62">Quyền tươi, nguồn bật:</tspan> <tspan x="868" y="84" font-weight="600">thu</tspan></text>
+        <text><tspan x="868" y="159">DB chết, quyền cũ dưới 24 giờ:</tspan> <tspan x="868" y="181" font-weight="600">vẫn thu, ghi rõ quyền cũ</tspan> <tspan x="868" y="203" font-weight="600">bao lâu</tspan></text>
+        <text><tspan x="868" y="267">Nguồn tạm dừng, hoặc quyền</tspan> <tspan x="868" y="289">cũ quá 24 giờ:</tspan> <tspan x="868" y="311" font-weight="600">không gọi nguồn</tspan></text>
+      </g>
+
+      <!-- Ghi chú -->
+      <text x="1128" y="360" font-size="14" fill="#4f5d75" text-anchor="end" font-family="'Lora', Georgia, serif" font-style="italic">24 giờ là số khuyên, chờ anh chọn ở Hỏi-1</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>
