@@ -180,9 +180,13 @@ test("s02-ngay: dạng ngắn — vòng xoay không còn thị trường → ch�
 
 test("s02-ngay: thu xong mà phép liệt kê không thấy snapshot mới → hai dòng chon-vung, thu; thoát 1 như trước khi sửa", () => {
   // Hành vi cũ, giữ nguyên: tệp có set -e + pipefail nên phép gán SNAP từ `ls | head` không khớp gì làm lượt kết thúc
-  // ngay, trước dòng «không thấy snapshot mới» — mã thoát 1, không chạy transform và bước đo.
+  // ngay, trước dòng «không thấy snapshot mới» — không chạy transform và bước đo. Mã thoát là mã của `ls` khi không
+  // khớp gì: 1 trên macOS (máy thu), 2 với ls của GNU (runner CI). Đo ngay trên máy đang chạy, và ghim 1 cho macOS.
+  const maLs = spawnSync("bash", ["-c", 'ls -td "$1"/khong-co__* 2>/dev/null', "bash", SCRATCH]).status;
+  assert.ok(maLs > 0, `ls không khớp gì phải thoát khác 0 (được ${maLs})`);
+  if (process.platform === "darwin") assert.equal(maLs, 1, "máy thu chạy macOS: ls không khớp gì thoát 1");
   const r = chay(cay1({ snap: false }), TEP_1);
-  assert.equal(r.code, 1, `mã thoát như trước khi sửa (được ${r.code})\n${r.stdout}\n${r.stderr}`);
+  assert.equal(r.code, maLs, `mã thoát như trước khi sửa (được ${r.code})\n${r.stdout}\n${r.stderr}`);
   assert.deepEqual(buocGhim(r), ds("s02-ngay", "chon-vung", "thu"));
   assert.deepEqual(dongFail(r), [], "không có bước hỏng: hai dòng ghim đều mã 0");
   assert.deepEqual(r.calls, ["node:vong-doi", "node:rotate", "node:cli"], "không chạy transform và bước đo");
