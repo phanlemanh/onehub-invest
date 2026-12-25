@@ -8,6 +8,9 @@ pipeline (giai đoạn validate/ingest) chỉ nhận theo hợp đồng này.
 Khuôn manifest, khuôn bản ghi và mọi `schemaVersion` còn hợp lệ của từng nguồn đang thu nằm ở `contract/hop-dong.mjs`. Kiểm một
 snapshot, chỉ đọc: `node collector/contract/kiem.mjs <thư mục snapshot>` — thoát 0 khi ĐẠT hoặc BỎ QUA kèm lý do, 1 khi HỎNG kèm tên
 trường. Kiểm kho máy thu: `cd collector && npm run kiem-kho`. Kênh số người bán S06 (phiên bản 5) ghi kho riêng, cũng kiểm bằng lệnh này.
+Kênh số S06: `meta.region` và `meta.region_v2` KHÔNG bắt buộc trong bảng khuôn — nguồn chỉ mang
+17% / 83% bản ghi (đếm 30 ngày, báo LL theo 2112-5); các trường bắt buộc của kênh số vẫn là
+`cg`, `city`, `page`, `st` và payload đầy đủ như bảng.
 
 Trường bắt buộc phải có mặt, đúng kiểu, và chỉ được null khi bảng `KIEU_TRUONG` cho phép (bảng đếm từ trọn kho 22/12/2026). Tăng
 `schemaVersion`, thêm trường bắt buộc hay cho một trường được null thì sửa `contract/hop-dong.mjs` trong cùng thay đổi. `RawItem.meta`
@@ -117,7 +120,7 @@ Trường nào ĐÃ có sẵn trong payload snapshot hiện tại, trường nà
 | Kênh | accountRef | displayName | phone | phoneStatus hiện tại | Ghi chú |
 |---|---|---|---|---|---|
 | S01 | `hostId` nằm sâu trong payload (pdpSections/deferredState) — chưa tách | chưa tách | nguồn che (ẩn SĐT chủ nhà) | `not_tried` | người bán = chủ nhà cho thuê ngắn hạn |
-| S03 | ✅ `payload.senderId` | ✅ `payload.senderName` | ✅ số trong `payload.text` (parser trích sẵn) | `available` khi text có số, còn lại `not_tried` | stg có senderId 54.237/55.646 |
+| S03 | ✅ `payload.senderId` | ✅ `payload.senderName` | ✅ số trong `payload.text` (parser trích sẵn) | `available` khi text có số, còn lại `not_tried` | stg có senderId 54.237/55.646 — bảng khuôn cho phép `senderId`/`senderName`/`conversationId` là `null` (tin ẩn danh), đúng bảng |
 | S05 | ✅ `payload.senderId` (`user.id`) | ✅ `payload.senderName` | hiếm — nguồn hạn chế SĐT trong post | `not_tried` | S05 paused tới 7/11 |
 | S06 | ✅ `payload.account_id` | ✅ `payload.account_name` | ❌ 0/51.994 — nguồn che 100% | `hidden_by_source` | `account_id` có 51.994/51.994 dòng (15.199 tài khoản); nút «hiện số» không cần đăng nhập — xem `seller-thu-so-phuong-an.md` |
 | S07 (chưa đăng ký) | — | — | — | `not_tried` | chưa thu |
@@ -268,6 +271,12 @@ Luật đọc:
 - **Payload nguyên văn** phản hồi `{code, data}` — collector không bóc, không chuẩn hoá. **Item rỗng vẫn ghi**
   (dự án 0 toà, toà 0 tầng, khu không kích hoạt) — `meta.so*` ghi số phần tử nhận được để đối soát «có trong
   danh mục ≠ có dữ liệu».
+- **BT4 lần 1 (E9): ba loại khuôn của nguồn này trong bảng máy kiểm** — (1) loại bài/cây `code+data`
+  (danh-mục, toa, tang, khu-thap-tang, can-thap-tang, can-cao-tang); (2) loại quỹ căn `data+meta`
+  (quy-can, v16); (3) loại tải-bù-ảnh đã ghi ở mục S03. Riêng `quy-can`: `meta.duong` và `meta.status`
+  là TUỲ CHỌN (bản quỹ căn 23/12 không luôn mang); `payload` được phép là `null` KHI `meta.loi` là
+  chữ khác rỗng (lượt không có căn trong trang) — khai `payloadNullQuaLoi` ở bảng khuôn; kind khác
+  không khai → payload null vẫn HỎNG.
 - Một lượt thu gói 1 (bản đồ): 1 lời danh mục + 1 lời `toa` mỗi dự án + 1 lời `tang` mỗi toà + 1 lời
   `khu-thap-tang` mỗi dự án + 1 lời `can-thap-tang` mỗi khu. Gói 2 (căn cao tầng theo tầng) là lượt riêng —
   **không lẫn vào nguồn này ở lượt bản đồ**.
@@ -278,7 +287,9 @@ Luật đọc:
 | `toa` | `<du_an_id>` | `{code, data[toa]}` — `data` rỗng khi dự án không kích hoạt toà | `duAnId` · `duAnTen` · `duong` · `status` · `soToa` · `loi?` |
 | `tang` | `<toa_id>` | `{code, data[tang]}` — tên tầng nguyên văn («02», «12B») | `duAnId` · `toaId` · `toaTen` · `duong` · `status` · `soTang` · `loi?` |
 | `khu-thap-tang` | `<du_an_id>` | `{code, data[khu]}` — phân khu thấp tầng | `duAnId` · `duAnTen` · `duong` · `status` · `soKhu` · `loi?` |
-| `can-thap-tang` | `<khu_id>` | `{code, data[can]}` | bản 19/11: `duAnId` · `khuId` · `khuTen` · `size` · `soCanNhan` · `canDuTrang` · `duong` · `status` · `loi?` — các lượt bù 20/11: `duAnId` · `khuId` · `tienTo` · `tongNguon` · `soCanNhan` · `loi?` |
+| `can-thap-tang` | `<khu_id>` | `{code, data[can], meta}` | bản 19/11: `duAnId` · `khuId` · `khuTen` · `size` · `soCanNhan` · `canDuTrang` — các lượt bù 20/11: `duAnId` · `khuId` · `tienTo` · `tongNguon` · `soCanNhan` · `loi?` |
+| `quy-can` | `<du_an_id>·<trang>` | `{data[can], meta}` | `duAnId` · `trang` · `size` · `soCanNhan` · `tongNguon` · `loi` · `duong`? · `status`? |
+| `can-cao-tang` | `<tang_id>` | `{code, data[can]}` | `duAnId` · `toaId` · `toaTen` · `tangId` · `tangTen` · `duong` · `status` · `loi` · `soCan` |
 
 `canDuTrang` (lượt bản đồ 19/11) ĐẶT THEO MỐC size=2000 nhưng nguồn cắt cứng **500/lời** nên cờ
 không bao giờ bật — bỏ từ lượt thu bù 20/11; đối soát đủ/thiếu bằng `meta.total` của phản hồi
