@@ -103,6 +103,9 @@ Phụ thuộc: viết mã sau khi PB42 gán dự án cho toà treo sâu và PB43
 - Giới hạn đã biết: `pipeline/scripts/vocab-db.itest.mjs` đỏ sẵn trên `main` từ migration 081 (07/11), vì bộ rút của nó không đọc được một câu nạp
   ngoài cấp ngoài cùng, và không bộ test nào gọi tệp ấy. Hàng này không sửa; việc sửa là HT96 test từ vựng đọc hết migration (giám sát cấp mã 24/12, chưa
   mở).
+- Giới hạn đã biết, thêm sau chữ ký theo lời giám sát 25/12 (Mạnh chưa chọn mục này): ba bộ test ở E11a, E11b, E11c của hồ sơ GT5 gom tin hai
+  tầng (`khoa-gom-hai-tang`) không chạy lại cho hồ sơ ấy với thay đổi của PB44 ở `pipeline/mappings.yaml` và ba test của app. HT89 vào `main` trước nên
+  lưới không xét lại GT5; CI của PR 873 vẫn chạy bộ test app và pipeline trên mã có PB44.
 - Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
   - Ngoài-1: ghi chú đầu migration 184 nói bảng tra chỉ có ở máy thu, thực ra cloud cũng có và dòng đất ở đó chưa đổi.
   - Ngoài-2: thẻ duyệt phạm vi ghi không màn nào trên cloud đọc dòng này, thực ra hồ sơ Người ở Ops có đọc nhãn «Đất»; người xem không thấy khác.
