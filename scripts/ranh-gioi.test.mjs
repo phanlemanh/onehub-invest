@@ -255,7 +255,9 @@ test("BT1-AC-7 số 1 ở ba thế: chưa khai sổ, khai mà không migration, 
 });
 
 test("BT1-AC-7 số 5 ở ba thế: danh sách rỗng, đường vắng, đủ", () => {
-  const rong = doMau().so[4];
+  const chuaKhai = structuredClone(luat);
+  chuaKhai.hop_dong_thu = { ban_may_kiem: [], test_ben_thu: [], test_ben_nap: [] };
+  const rong = doMau({}, chuaKhai).so[4];
   assert.equal(rong.gia_tri, "chưa có");
   assert.match(rong.ly_do, /chưa khai bản máy kiểm/);
   const hd = structuredClone(luat);
@@ -266,6 +268,21 @@ test("BT1-AC-7 số 5 ở ba thế: danh sách rỗng, đường vắng, đủ",
   const du = doMau({ "collector/hop-dong.json": "{}\n", "collector/hd.test.mjs": "x\n", "pipeline/hd.test.mjs": "x\n" }, hd).so[4];
   assert.equal(du.gia_tri, "có");
   assert.equal(du.trang_thai, "đo được");
+});
+
+// BT4: bảng luật thật đã khai đủ ba danh sách; vắng một tệp đã khai thì số 5 lùi về «chưa có» và gọi tên tệp.
+test("BT4-AC-9 số 5 của bảng luật thật là «có»; bỏ một tệp đã khai thì về «chưa có»", () => {
+  const khai = Object.values(luat.hop_dong_thu).flat();
+  assert.ok(khai.length >= 3, "bảng luật chưa khai hợp đồng thu");
+  for (const t of khai) assert.ok(readFileSync(path.join(REPO, t), "utf8").length > 0, `tệp đã khai không có trong kho: ${t}`);
+  const du = Object.fromEntries(khai.map((t) => [t, "x\n"]));
+  assert.equal(doMau(du, luat).so[4].gia_tri, "có");
+  for (const bo of khai) {
+    const { [bo]: _, ...con } = du;
+    const s5 = doMau(con, luat).so[4];
+    assert.equal(s5.gia_tri, "chưa có");
+    assert.ok(s5.ly_do.includes(bo), `lý do phải gọi tên ${bo}: ${s5.ly_do}`);
+  }
 });
 
 // ---------- AC-1: lệnh trên cây thật ----------

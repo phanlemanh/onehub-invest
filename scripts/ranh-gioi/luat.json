@@ -49,7 +49,11 @@
     "pipeline/lib/vong-doi.mjs": "cổng vòng đời nguồn: chỉ hỏi nguồn còn được thu không, không chế biến dữ liệu"
   },
   "so_luot_chay": { "bang": "job_step_runs" },
-  "hop_dong_thu": { "ban_may_kiem": [], "test_ben_thu": [], "test_ben_nap": [] },
+  "hop_dong_thu": {
+    "ban_may_kiem": ["collector/contract/hop-dong.mjs", "collector/contract/kiem.mjs", "collector/contract/luat/chi-them.mjs"],
+    "test_ben_thu": ["collector/src/test/hop-dong-ben-thu.test.ts"],
+    "test_ben_nap": ["pipeline/tests/hop-dong-thu-nap.test.mjs"]
+  },
   "sau_so": [
     { "so": 1, "ten": "Lượt chạy tra được bằng truy vấn (nguồn, bước, kết quả, thời lượng)", "dich": "100% lượt của nguồn đã chuyển" },
     { "so": 2, "ten": "Tệp chạy thật gọi model ngoài cửa agent", "dich": "0" },
