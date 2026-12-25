@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 feature_slug: hang-viec-chay-bong-s06
 # Khoá lệnh đặt ở bước viết mã (_acceptance/config.yaml):
