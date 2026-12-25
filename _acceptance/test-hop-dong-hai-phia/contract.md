@@ -5,9 +5,9 @@ slug: test-hop-dong-hai-phia
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-25
 lo_trinh_ma: BT4
 design_doc: docs/superpowers/specs/2026-12-25-test-hop-dong-hai-phia-design.md
 ---
