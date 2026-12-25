@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2ff50a40881493f91ad1dd0948d1c32ecb2fcadb
+verified_commit: dd60f2f16a819734d812da132ff5d92c35d9076b
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -207,3 +207,7 @@ Round 1: dừng giữa chừng, không có phán quyết. E1–E10 đã đạt �
 Round 2: dừng giữa chừng, không có phán quyết. E1–E10 đã đạt ở commit 31d669d0; phiên dừng tay để sửa các lỗi bên soát nêu (lượt hỏng của một thành phố bị che, và các chỗ hở của phép đo); suite chưa chạy trọn.
 
 Round 3: E1–E10 và các lệnh suite đều đạt ở commit 2ff50a40.
+
+### Re-pin lần 1 — 2026-12-25, do lấy main 13042250b sau chữ ký; trọn làn trên Mac mini vì E10 buộc máy thu
+run_id: repin-20261225T164029Z-15512
+sha: dd60f2f16a819734d812da132ff5d92c35d9076b · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: collector/contract/hop-dong.mjs), E2 (vùng bị chạm: collector/contract/hop-dong.mjs), E3 (vùng bị chạm: collector/contract/hop-dong.mjs), E4 (vùng bị chạm: collector/contract/hop-dong.mjs), E5 (vùng bị chạm: collector/contract/hop-dong.mjs), E6 (vùng bị chạm: collector/contract/hop-dong.mjs), E7 (vùng bị chạm: collector/contract/hop-dong.mjs), E8 (vùng bị chạm: collector/contract/hop-dong.mjs), E9 (vùng bị chạm: collector/contract/hop-dong.mjs), E10 (vùng bị chạm: collector/contract/hop-dong.mjs)
