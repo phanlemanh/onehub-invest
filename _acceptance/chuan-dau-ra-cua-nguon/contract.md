@@ -5,7 +5,7 @@ slug: chuan-dau-ra-cua-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-24-chuan-dau-ra-cua-nguon-design.md
 lo_trinh_ma: BT21
 approved_by: Mạnh
@@ -114,3 +114,6 @@ Source input: hàng BT21 của lộ trình (đợt `nen-ba-tang-1512`, mốc MSD
   kết quả. Đây là lệnh báo đúng một sự cố thu, không phải lỗi của vòng. S01 có 1.002 căn trên mức 1.000.
 - Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Cùng một nguồn có thể được gọi là «Chưa thu» trên trang quản lý nguồn nhưng là «nháp» trong kết quả của lệnh kiểm. Người đọc hai nơi có thể tưởng đó là hai trạng thái khác nhau. — `scripts/chuan-dau-ra/xet.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này bộ thu S01 đổi cách ghi số trang, phép kiểm không báo, và lệnh có thể báo «đạt» cho S01 dù lượt thu tuần đã hỏng. — `scripts/chuan-dau-ra.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-1: Cùng một trạng thái nguồn, trang quản lý nguồn ghi «Chưa thu» còn lệnh kiểm ghi «nháp».
+  - Ngoài-2: Bộ thu S01 đổi cách ghi số trang thì phép kiểm không báo, và lệnh có thể báo «đạt» cho S01 dù lượt thu tuần đã hỏng.
