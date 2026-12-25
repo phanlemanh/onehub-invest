@@ -52,9 +52,13 @@ export async function docBangTen(kho = process.env.ZK_SNAPSHOT_ROOT ?? KHO_MAC_D
  *  Tên thư mục nguồn khớp nguyên; từ đầu của tên (loại bản ghi của S02 mở bằng từ ấy) khớp khi dài từ ba chữ, tên ba chữ phải đứng riêng.
  *  Khoá dạng sNN-<việc> không chứa tên thật nên giữ nguyên. `cacTen`: Map tên → mã. */
 export function cheTen(chu, cacTen) {
+  // BT4 lần 1 (E11): miễn che CHỈ khi tên là khoá của HOP_DONG.nguon hay
+  // HOP_DONG.khongThu; tên lạ dạng sNN-<việc> (khuôn máy-kiểm không trong bảng)
+  // KHÔNG còn miễn — thay trọn tên bằng mã sổ hay «nguồn ẩn»
+  const cacKhoaBang = new Set([...Object.keys(HOP_DONG.nguon), ...Object.keys(HOP_DONG.khongThu)]);
   const thay = [];
   for (const [ten, ma] of cacTen) {
-    if (!ten || KHOA_SNN(ten)) continue;
+    if (!ten || cacKhoaBang.has(ten)) continue;
     const dau = ten.split("-")[0];
     thay.push([ten, ma, false]);
     if (dau !== ten && dau.length >= 3) thay.push([dau, ma, dau.length === 3]);
@@ -119,6 +123,9 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
   // 2012-4 lần 5 (2): nguồn không kiểm sâu phải kết luận BỎ QUA kèm lý do —
   // ngoài sổ · không nối được sổ · nằm trong danh sách không thu · ngoài khuôn khai rõ
   let lyDoBoQua = null;
+  // BT4 lần 1 (E9): payload null của quỹ căn v16 hợp lệ KHI meta.loi là chữ khác
+  // rỗng (lượt không có căn trong trang); version 15 giữ bắt buộc
+  const PAYLOAD_NULL_QUA_LOI = { "16": { "quy-can": ["loi"] } };
   const moc = mocCua(manifest, tenThuMuc);
   if (!khongPhanDuoc) {
     // 2012-4 lần 7 (1): khai TỒN TẠI nhưng bản thuộc khoảng ngoài khuôn khai rõ → BỎ QUA
@@ -234,9 +241,13 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
       }
       let ok = true;
       const { khongKind } = khuon(it);
+      // BT4 lần 1 (E9): payload null hợp lệ khi kind khai payloadNullQuaLoi —
+      // điều kiện meta.loi (chữ khác rỗng) xét ở nhóm 4; nhóm 3 không chặn sai kiểu
+      const nqlKhai = PAYLOAD_NULL_QUA_LOI[String(manifest.schemaVersion)]?.[it.kind];
       for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
         if (it[truong] === undefined && truong === "meta" && khai.metaTuyChonVersion?.includes(manifest.schemaVersion)) continue;
         if (truong === "kind" && khongKind) continue;
+        if (truong === "payload" && it.payload === null && nqlKhai) continue;
         if (it[truong] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc '${truong}'`); ok = false; continue; }
         if (!khopKieu(it[truong], kieu)) { in_lech(lech, `item #${soThuTu}: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`); ok = false; }
         // 2012-4 lần 7 (2): định danh rỗng cũng là lệch (không chỉ undefined)
@@ -292,6 +303,26 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
         }
         return du;
       };
+      // BT4 lần 1 (E9, Trả-lần-1 B.2): payload null của kind khai payloadNullQuaLoi —
+      // hợp lệ KHI mọi trường điều kiện (loi) là chữ khác rỗng VÀ meta vẫn đủ các
+      // trường bắt buộc còn lại; payload là object với data/meta null thì KHÔNG
+      // được miễn (sai kiểu như thường — Trả-lần-1 B.1)
+      const nql = PAYLOAD_NULL_QUA_LOI[String(manifest.schemaVersion)]?.[it.kind];
+      if (it.payload === null && nql) {
+        let duDieuKien = true;
+        for (const t of nql) {
+          const giaTri = it.meta?.[t];
+          if (typeof giaTri !== "string" || giaTri === "") {
+            in_lech(lech, `item #${i}: payload null nhưng meta.${t} không phải chữ khác rỗng`);
+            duDieuKien = false;
+          }
+        }
+        const thieuMeta = (k.meta ?? []).filter((t) => it.meta?.[t] === undefined);
+        for (const t of thieuMeta) in_lech(lech, `item #${i}: payload null nhưng meta thiếu trường bắt buộc '${t}'`);
+        if (duDieuKien && thieuMeta.length === 0) { demMetaDung++; continue; }
+        itemLoi++;
+        continue;
+      }
       xetTruong("payload", k.payload, k.kieuPayload);
       // 2012-4 lần 5 (1): khai metaBatBuoc rỗng [] KHÔNG có nghĩa «đạt luôn» —
       // khi kind khai metaMotTrongHai thì phải khớp ít nhất một bộ, bất kể [] hay không

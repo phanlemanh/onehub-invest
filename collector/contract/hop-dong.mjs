@@ -52,13 +52,26 @@ export const KIEU_TRUONG = {
     },
   },
   "S03": {
-    "post": {
+    // version 1 giữ khuôn cũ (ngoài phạm vi sửa của vòng — P1 25/12)
+    "post@1": {
       meta: {
         "string": ["agent", "city", "group", "ts"],
         "object": ["kev"],
       },
       payload: {
         "string": ["agent_id", "conversationId", "group", "senderId", "senderName", "text"],
+        "array|null": ["media"],
+      },
+    },
+    "post": {
+      meta: {
+        "string": ["agent", "city", "group", "ts"],
+        "object": ["kev"],
+      },
+      // tin thiếu người gửi: ba trường nhận dạng sender có thể là null (BT4 lần 1, đếm từ kho)
+      payload: {
+        "string": ["agent_id", "group", "text"],
+        "string|null": ["conversationId", "senderId", "senderName"],
         "array|null": ["media"],
       },
     },
@@ -184,12 +197,27 @@ export const KIEU_TRUONG = {
         "array": ["data"],
       },
     },
-    "quy-can": {
+    // version 15 giữ khuôn cũ (ngoài phạm vi sửa của vòng — P1 25/12)
+    "quy-can@15": {
       meta: {
         "string": ["duAnId", "duong"],
         "number": ["size", "soCanNhan", "status", "tongNguon", "trang"],
         "any": ["loi"],
       },
+      payload: {
+        "array": ["data"],
+        "object": ["meta"],
+      },
+    },
+    "quy-can": {
+      // 2012-4 lần 6 (2): duong và status thôi bắt buộc — bản quỹ căn 23/12 không luôn mang
+      meta: {
+        "string": ["duAnId"],
+        "number": ["size", "soCanNhan", "tongNguon", "trang"],
+        "any": ["duong", "loi", "status"],
+      },
+      // BT4 lần 1 (E9, Trả-lần-1 B.1): data/meta KHÔNG được nới thành null —
+      // chỉ payload THUẦN null được miễn khi meta.loi là chữ khác rỗng
       payload: {
         "array": ["data"],
         "object": ["meta"],
@@ -445,10 +473,13 @@ export const HOP_DONG = {
         "khu-thap-tang": ["duAnId", "duAnTen", "duong", "status", "soKhu"],
         "can-thap-tang": [], // hai khuôn 19/11 và bù 20/11 khác nhau — kiểm các trường chung ở dưới
         // đếm 100% từ bản cao tầng 27/11 (165 item) + 3 bản quỹ căn 12/2020:
-        // quy-can/can-cao-tang đều có 'loi'; cao tầng thêm 'soCan'
+        // quy-can/can-cao-tang đều có 'loi'; cao tầng thêm 'soCan';
+        // BT4 lần 1 (E9): quy-can thôi đòi duong và status (bản quỹ căn 23/12 không luôn mang)
         "quy-can": ["duAnId", "trang", "size", "soCanNhan", "tongNguon", "duong", "status", "loi"],
         "can-cao-tang": ["duAnId", "toaId", "toaTen", "tangId", "tangTen", "duong", "status", "loi", "soCan"],
       },
+      // BT4 lần 1 (E9): version 16 thôi đòi duong/status ở quỹ căn (bản 23/12 không luôn mang)
+      metaTheoVersion: { "16": { "quy-can": ["duAnId", "trang", "size", "soCanNhan", "tongNguon", "loi"] } },
       // meta TUỲ CHỌN theo khuôn: có một trong hai bộ thì hợp lệ (19/11 gốc hoặc bù 20/11)
       metaMotTrongHai: {
         "can-thap-tang": [
@@ -565,12 +596,11 @@ export function khopKind(khai, kind) {
 /** Meta bắt buộc của một kind — xét THEO schemaVersion nếu khai
  *  metaTheoVersion (vd S03 v1 chưa có trường kev), không thì khai thường. */
 export function metaBatBuocCua(khai, kind, version) {
-  const tv = khai.metaTheoVersion?.[String(version)];
-  if (tv) {
-    if (tv[kind] !== undefined) return tv[kind];
-    if (tv["*"] !== undefined) return tv["*"];
-    return null;
-  }
+  // khai theo version chỉ GHI ĐÈ kind mà nó khai — kind không nêu thì rơi khai chung
+  const tvKind = khai.metaTheoVersion?.[String(version)]?.[kind];
+  if (tvKind !== undefined) return tvKind;
+  const tvSao = khai.metaTheoVersion?.[String(version)]?.["*"];
+  if (tvSao !== undefined) return tvSao;
   const b = khai.metaBatBuoc ?? {};
   if (b[kind] !== undefined) return b[kind];
   if (b["*"] !== undefined) return b["*"];
