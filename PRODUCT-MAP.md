@@ -11,8 +11,8 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>346 việc"]
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GB --> DG["Đã giao<br/>347 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
@@ -64,10 +64,6 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-
-## Đang làm
-
-- Năm lịch thu có tệp bọc ở trong kho in giờ từng bước bằng JOB STEP và vào sổ lượt chạy (`lich-thu-trong-kho-in-gio-tung-buoc`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -474,6 +470,7 @@ flowchart TD
 - Lấy mẫu nhãn khử trùng theo tin của pipeline và chữ đã gạt URL, gạt bài thử và sự kiện, label-ghep dựng lại dấu trùng mà không xoá dấu ẩn tay (`lay-mau-khu-trung-theo-tin`)
 - Danh sách tệp bản đồ được dùng hex (MAP_FILES) viết trước chỉ ghim chữ ở một module chung; LB-AC-1 và DHT-AC-5 cùng đọc nó (`lb-ac-1-map-files-mot-nguon`)
 - Bốn bộ thu nguồn kho S07, S09, S10, S16 chạy được qua collector theo lịch, bản thu nạp được và mã thoát báo đúng tình trạng cho lịch (`lich-nguon-kho`)
+- Năm lịch thu có tệp bọc ở trong kho in giờ từng bước bằng JOB STEP và vào sổ lượt chạy (`lich-thu-trong-kho-in-gio-tung-buoc`)
 - Người bán S03 không để lại số vẫn có link hồ sơ công khai, lấy theo mã tài khoản qua phiên kênh đang nối, chỉ đọc, có trần và tự dừng khi kênh phản ứng (`link-nguoi-ban-s03`)
 - Gỡ ảnh và chữ AirDNA khỏi trang chi tiết listing (Invest) (`listing-airdna-photos`)
 - /v1/listings của data-api kiểm tham số ở biên — bedroomsTotal, minBelowMedianPct, limit, offset sai hay rỗng trả 400 có lời thay vì 500 hay âm thầm thành 0 (PB20) (`listings-kiem-tham-so-o-bien`)

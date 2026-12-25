@@ -5,7 +5,7 @@ slug: lich-thu-trong-kho-in-gio-tung-buoc
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2026-12-24T05:09:11Z
 approved_by:
@@ -111,8 +111,9 @@ và thu S01 19:30 Chủ nhật.
   - s06-thu-duoi-snapshot-hong-khong-chan, phép bỏ qua bản hỏng (`bo-qua-hong.mjs`): tám ca đỏ, chưa truy nguyên nhân.
   - thu-duoi-nhuong-luot-khong-dung-may-that E1 (`e2e-khi-quet-du-song.mjs`): đối chứng trên bản cũ ghim sẵn không xanh, chưa truy nguyên nhân.
 - s03-liet-ke-snapshot-mot-lenh E3 (`do.mjs --that`): CHƯA CÓ KẾT QUẢ. Quá 15 phút ở cả `main` lẫn nhánh trên máy thu, nên không tính là xanh.
-- Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người dùng không thấy gì khác; chỉ người bảo trì sau này có thể bị dẫn tới sai chỗ khi muốn thêm ca thử cho lịch thu đuôi S06. — `scripts/in-gio-tung-buoc.test.mjs`
-- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Hiện chưa thấy sai, nhưng nếu sau này ai đổi dấu hiệu báo bản hỏng bị bỏ qua thì sổ lượt chạy có thể thôi ghi bước ấy là hỏng mà không phép thử nào báo. — `_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs`
-- Ngoài-3 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Người dùng không thấy gì khác; hai ca thử không phân biệt được lịch bị chặn đúng cách với lịch hỏng ngay từ đầu. — `scripts/thu-duoi-s06-in-gio.test.mjs`
-- Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này một lịch kết thúc khác với dự tính, phép kiểm sổ vẫn có thể báo đạt, và sổ lượt chạy trên Ops có thể ghi một lượt hỏng là tốt. — `_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/vao-so.mjs`
-- Ngoài-5 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Lượt kiểm hiện tại vẫn soát đúng; chỉ khi dùng bộ thử để soát một bản lịch ở nơi khác thì tên nguồn thật trong bản ấy có thể lọt mà không bị báo. — `scripts/in-gio-tung-buoc.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-1: chú thích đầu một tệp thử chỉ sai chỗ để thêm ca thử cho lịch thu đuôi S06.
+  - Ngoài-2: nếu sau này ai đổi dấu hiệu báo «bản hỏng bị bỏ qua», sổ có thể thôi ghi bước ấy là hỏng mà không phép thử nào báo.
+  - Ngoài-3: hai ca thử không phân biệt được lịch bị chặn đúng cách với lịch hỏng ngay từ đầu.
+  - Ngoài-4: nếu sau này một lịch kết thúc khác dự tính, phép kiểm sổ vẫn có thể báo đạt, và sổ có thể ghi một lượt hỏng là tốt.
+  - Ngoài-5: khi dùng bộ thử để soát một bản lịch ở nơi khác, tên nguồn thật trong bản ấy có thể lọt mà không bị báo.

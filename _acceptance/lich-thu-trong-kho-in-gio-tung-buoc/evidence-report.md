@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: c8c57112048276a9234c2bc7f8223c91a93074fe
-human_signoff:
+human_signoff: Mạnh 2026-12-25
 ---
 
 # Evidence Report: lich-thu-trong-kho-in-gio-tung-buoc
