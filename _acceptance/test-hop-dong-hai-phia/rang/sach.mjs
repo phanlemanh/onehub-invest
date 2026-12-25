@@ -39,8 +39,21 @@ const loi = [];
 const cacTen = new Map(bang);
 const { ban } = lietKho();
 for (const b of ban) if (!cacTen.has(b.nguon) && !(b.nguon in HOP_DONG.nguon) && !(b.nguon in HOP_DONG.khongThu)) cacTen.set(b.nguon, null);
+/** Mọi mảnh chữ tố ra tên nguồn: trọn tên, và từ đầu của tên (luật của cheTen). Từ đầu là mã sNN hay từ chung của ngành web thì không tố ra
+ *  ai: thay bằng nhãn tên miền chính của tên (tên không phải tên miền thì phần còn lại). Tên miền giả «example» (RFC 2606) cũng là tên một thư mục thử trong kho, không phải nguồn. */
+const TU_CHUNG = /^(s\d\d|api|www|web|app|example)$/i;
+const manh = new Map();
+for (const ten of cacTen.keys()) {
+  if (ten in HOP_DONG.nguon || ten in HOP_DONG.khongThu || (!bang.has(ten) && TU_CHUNG.test(ten))) continue;
+  manh.set(ten, false);
+  const [dau, ...con] = ten.split("-");
+  if (dau === ten || dau.length < 3) continue;
+  if (!TU_CHUNG.test(dau)) manh.set(dau, dau.length === 3);
+  else if (!/^s\d\d$/i.test(dau)) { const nh = con.join("-").split("."); manh.set(nh.length > 1 ? nh.at(-2) : nh[0], false); }
+}
+const coTen = (chu) => [...manh].some(([t, rieng]) => new RegExp(rieng ? `(?<![a-z0-9])${RegExp.escape(t)}(?![a-z0-9])` : RegExp.escape(t), "i").test(chu));
 let loTen = 0;
-for (const t of tepMau) if (cheTen(t.chu, cacTen) !== t.chu) { loTen++; loi.push(`${t.ten} (${t.tu}): còn tên nguồn thật`); }
+for (const t of tepMau) if (coTen(t.chu)) { loTen++; loi.push(`${t.ten} (${t.tu}): còn tên nguồn thật`); }
 
 // 2. Giá trị: gom mọi lá và khoá động, trừ đường đã khai tập đóng.
 const tapDong = tepMau.filter((t) => t.ten === "tap-dong.json").map((t) => JSON.parse(t.chu));
@@ -118,9 +131,9 @@ for (const [ten, x, v] of [["tên ba ký tự", mChu, mChu.chu], ["số năm ch�
   console.log(`chiều đỏ, cấy ${ten} thật: ${bat ? "bị bắt" : "LỌT"}`);
   if (!bat) loi.push(`cấy ${ten} thật không bị bắt`);
 }
-const tenThat = [...cacTen.keys()].find((t) => !(t in HOP_DONG.nguon) && !(t in HOP_DONG.khongThu));
-const batTen = cheTen(`{"x":"${tenThat}"}`, cacTen) !== `{"x":"${tenThat}"}`;
-console.log(`chiều đỏ, cấy tên nguồn thật: ${batTen ? "bị bắt" : "LỌT"}`);
+const lot = [...manh.keys()].filter((t) => !coTen(`{"x":"https://${t}.example.invalid/mau-1"}`)), oan = coTen('{"x":"https://example.invalid/mau-1","S02 cửa API":{},"y":"s16-thuoc-tinh"}');
+const batTen = manh.size > 5 && lot.length === 0 && !oan;
+console.log(`chiều đỏ, cấy từng mảnh tên nguồn thật (${manh.size} mảnh): ${lot.length ? `LỌT ${lot.length}` : "bị bắt"}; chữ giả hợp lệ: ${oan ? "BÁO OAN" : "không báo"}`);
 if (!batTen) loi.push("cấy tên nguồn thật không bị bắt");
 
 console.log(`mẫu ${loi.length ? "CHƯA SẠCH" : "sạch"}: ${loTen} tên nguồn thật, ${soTrung} giá trị trùng ngoài tập đóng · ${Math.round((Date.now() - t0) / 1000)} s`);
