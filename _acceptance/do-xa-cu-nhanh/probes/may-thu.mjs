@@ -99,19 +99,22 @@ async function chinh() {
     const bam = async () => (await c.query("SELECT md5(string_agg(o::text, '' ORDER BY offer_id)) h FROM sale_offer_records o WHERE source = 'S03'")).rows[0].h;
     const daGoi = new Set(); await ghi("moi", { chu: daGoi });
     const b0 = await bam(), chup = goi(["chup", "--out", TEP]);
-    await ghi("moi"); const b1 = await bam(); let k = goi(["so", "--truoc", TEP]); const b2 = await bam();
+    let k; if (process.argv[3] !== "chi-the") { // «chi-the»: chỉ chạy ca thẻ nhóm, để sửa thước cho nhanh; phép chấm không dùng
+    await ghi("moi"); const b1 = await bam(); k = goi(["so", "--truoc", TEP]); const b2 = await bam();
     xet("E11", chup.ma === 0 && k.ma === 0 && /; 0 tin đổi khu vực, 0 bài/.test(k.ra), `dựng lại không bài mới: thoát ${k.ma}`);
     xet("E11", b1 === b2 && b0.length === 32, "lệnh không đổi bảng tin");
     const cay = await chonTin(daGoi); await ghi("hong", cay); k = goi(["so", "--truoc", TEP], cay);
     xet("E11", k.ma === 1 && k.ra.includes(`LÙI: ${cay.tin}`) && /khác hàm cũ: 1 tin/.test(k.ra), `hàm mới trả sai một bài: thoát ${k.ma}, gọi đúng mã tin`);
-    // Sổ nhóm có thể mang hai dòng cho một nhóm (khoá trần, khoá có tiền tố), thẻ địa chỉ đã duyệt thì đè thị trường khai: đổi mọi dòng của
-    // năm nhóm ít tin nhất không có thẻ.
+    }
+    // Sổ nhóm có thể mang hai dòng cho một nhóm (khoá trần, khoá có tiền tố), thẻ địa chỉ đã duyệt có ghi phường thì đè thị trường khai: đổi mọi dòng
+    // của năm nhóm ít tin nhất mà thẻ không ghi phường.
     const { khoaNhomThat } = await import(MO("lib/eval-labels.mjs")), { docTheDaDuyet } = await import(MO("lib/dia-chi-the-nhom.mjs"));
     const coThe = (await docTheDaDuyet(c, khoaNhomThat)).the;
     const bai = (await c.query(`SELECT p.conversation_id g, o.area_id kv, count(DISTINCT o.offer_id)::int n FROM sale_offer_records o JOIN stg_zalo_posts p ON p.post_id::text = o.post_ids[1]::text
       WHERE o.source = 'S03' AND o.retired_at IS NULL AND cardinality(o.post_ids) = 1 AND p.conversation_id IS NOT NULL GROUP BY 1, 2`)).rows;
     const so = (await c.query("SELECT group_key g, market_codes m FROM collection_units WHERE source_code = 'S03' AND cardinality(market_codes) = 1")).rows, chon = new Map();
-    for (const b of bai) { const g = khoaNhomThat(b.g), d = so.filter((x) => khoaNhomThat(x.g) === g); if (d.length && d.every((x) => x.m[0] === b.kv) && !coThe.has(g)) chon.set(g, { d, m: b.kv, n: (chon.get(g)?.n ?? 0) + b.n }); }
+    for (const b of bai) { const g = khoaNhomThat(b.g), d = so.filter((x) => khoaNhomThat(x.g) === g); if (d.length && d.every((x) => x.m[0] === b.kv) && !coThe.get(g)?.areaId) chon.set(g, { d, m: b.kv, n: (chon.get(g)?.n ?? 0) + b.n }); }
+    console.log(`  nhóm khai một thị trường: ${so.length} dòng sổ · thẻ đã duyệt ${coThe.size} · nhóm có tin cấp thị trường khớp ${chon.size}`);
     const nhom = [...chon.values()].sort((a, b) => a.n - b.n).slice(0, 5); if (!nhom.length) throw new Error("không có nhóm để cấy ca thẻ nhóm đổi");
     for (const x of nhom) await c.query("UPDATE collection_units SET market_codes = ARRAY[$2]::text[] WHERE source_code = 'S03' AND group_key = ANY($1)", [x.d.map((y) => y.g), x.m === "vn-hanoi" ? "vn-hcmc" : "vn-hanoi"]);
     await ghi("moi"); k = goi(["so", "--truoc", TEP]); const n = Number(/do việc khác: (\d+) tin/.exec(k.ra)?.[1] ?? -1);
