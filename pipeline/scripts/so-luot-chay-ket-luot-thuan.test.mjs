@@ -81,6 +81,16 @@ test("BT33-AC-3 đồng hồ lùi: bước lạ bắt đầu trước giờ kế
   for (const nap of [napGop, napTungDong]) assert.deepEqual(cacLuot(nap(moi)), [[...A, X]]);
 });
 
+test("BT33-AC-3 bước lạ dính vào đuôi lượt đã kết thì lượt ấy vẫn là đã kết", () => {
+  const bon = luot(0, BON);
+  bon[3].boQua = [DAU_DO];
+  for (const nap of [napGop, napTungDong]) {
+    const kq = nap([...bon, ...luot(17, [X])]);
+    assert.deepEqual(cacLuot(kq), [[...BON, X]]);
+    assert.deepEqual(kq.map((r) => r.endsRun), [false, false, false, true, true]);
+  }
+});
+
 const ket = (buoc, boQua) => {
   const moi = luot(0, buoc);
   if (boQua) moi[moi.length - 1].boQua = boQua;

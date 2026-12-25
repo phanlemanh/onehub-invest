@@ -69,7 +69,8 @@ export function ganLuot(moi, { cuoi, steps, daCo, oldSteps = null, shortForms = 
     luot.buoc.push(r.step);
     if (so[i] !== null) luot.day.push(r.step);
     if (buocMoi.has(r.step)) conChuoiCu = false;
-    luot.ket = hetDay(luot, { steps, oldSteps, shortForms, conChuoiCu }, coDauKet(r, dauKet));
+    // Bước chưa khai dính vào đuôi một lượt đã kết không làm nó hết kết.
+    luot.ket = (so[i] === null && luot.ket) || hetDay(luot, { steps, oldSteps, shortForms, conChuoiCu }, coDauKet(r, dauKet));
     return { ...r, runKey: luot.runKey, stepNo: so[i], stepsExpected: steps.length, endsRun: luot.ket };
   });
 }
