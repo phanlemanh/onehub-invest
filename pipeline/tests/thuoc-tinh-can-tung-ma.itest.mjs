@@ -326,6 +326,19 @@ test("DA80-AC-6 lệnh bù: ô đổi cộng ô mất 101 thì dừng, 100 thì 
   const r = ok(["--ghi"]).json;
   assert.deepEqual([r.o_ghi.doi, r.o_ghi.mat, await soSong()], [60, 40, 61], "ô không còn ở lần hai là căn rời, giữ số");
 });
+/** Khai đúng loại đang đo; ô mới của lượt đầu không tính. */
+test("DA80-AC-6 lệnh bù khai ô đổi, ô mất: 100 thì 95, 105 ghi, 94, 106 dừng; 1.000 thì 990, 1.010 ghi, 989, 1.011 dừng", async () => {
+  for (const [loai, co, ten] of [["doi", "--du-kien-doi", "ô đổi"], ["mat", "--du-kien-mat", "ô mất"]]) {
+    for (const [khai, ds] of [[100, [94, 95, 105, 106]], [1000, [989, 990, 1010, 1011]]]) {
+      for (const [i, n] of ds.entries()) {
+        await don();
+        await lanHai({ doi: loai === "doi" ? n : 0, mat: loai === "mat" ? n : 0 });
+        if (i === 0 || i === 3) await chan([co, String(khai)], [new RegExp(`${ten}: ${n}, khai ${khai}`)]);
+        else { const { o_ghi: g } = ok(["--ghi", co, String(khai)]).json; assert.deepEqual([g.moi, g.doi + g.mat, await soSong()], [0, n, loai === "doi" ? n : 0]); }
+      }
+    }
+  }
+});
 test("DA80-AC-6 lệnh bù: khai ô mới không che 101 ô mất; khai 0 ô mất mà có 6 thì dừng", async () => {
   await lanHai({ doi: 0, mat: 101, moi: 200 });
   await chan(["--du-kien-moi", "200"], [/ô mất 101/]);
@@ -397,6 +410,19 @@ test("DA80-AC-6 lệnh S16: ô đổi cộng ô mất 101 thì dừng, 100 thì 
   await boDong("ZM-1100", 2);
   const r = ok16(["--ghi"]).json;
   assert.deepEqual([r.o_ghi.doi, r.o_ghi.mat, r.rut_mo_ho.da_rut, await soSong()], [60, 40, 20, 61]);
+});
+/** Khai đúng loại đang đo; ô mới của lượt đầu không tính. */
+test("DA80-AC-6 lệnh S16 khai ô đổi, ô mất: 100 thì 95, 105 ghi, 94, 106 dừng; 1.000 thì 990, 1.010 ghi, 989, 1.011 dừng", async () => {
+  for (const [loai, co, ten] of [["doi", "--du-kien-doi", "ô đổi"], ["trong", "--du-kien-mat", "ô mất"]]) {
+    for (const [khai, ds] of [[100, [94, 95, 105, 106]], [1000, [989, 990, 1010, 1011]]]) {
+      for (const [i, n] of ds.entries()) {
+        await don();
+        await lanHai16({ doi: loai === "doi" ? n : 0, trong: loai === "trong" ? n : 0 });
+        if (i === 0 || i === 3) await chan16([co, String(khai)], [new RegExp(`${ten}: ${n}, khai ${khai}`)]);
+        else { const { o_ghi: g } = ok16(["--ghi", co, String(khai)]).json; assert.deepEqual([g.moi, g.doi + g.mat, await soSong()], [0, n, loai === "doi" ? n : 0]); }
+      }
+    }
+  }
 });
 test("DA80-AC-6 lệnh S16: 101 ô thành trống bị chặn, khai ô mới không che; khai 0 mà có 6 ô mất thì dừng, 5 ô thì ghi", async () => {
   await lanHai16({ trong: 101, moi: 200 });

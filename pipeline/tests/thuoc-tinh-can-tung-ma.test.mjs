@@ -117,6 +117,21 @@ test("DA80-AC-7 dòng loại nhà S10 đang sống ở ô phải giữ thì khô
   const d = duAn({ ma: ["XQ-1"], s10: [...s10Nen(), d10("b", L2, "XQ-1", 177, { property_sub_type_raw: "Shophouse" })] });
   assert.deepEqual(tinhThu(d, [songCu("XQ-1", "property_type", "commercial", "ttc-s10")]).kh.rut, []);
 });
+test("DA80-AC-7 ô phải giữ mà nguồn đã đổi nhãn: số cũ rút, không ghi số mới; nguồn bỏ trống thì rút như thường", () => {
+  const voi = (l) => {
+    const d = duAn({ ma: ["XQ-1"], s10: [...s10Nen(), d10("b", L2, "XQ-1", 177, { property_sub_type_raw: l })] });
+    d.s16.set("XQ-1", { cao: "LOW_RISE", gt: {} });
+    return d;
+  };
+  const { kq, kh } = tinhThu(voi("Shophouse"), [songCu("XQ-1", "property_type", "house", "ttc-s10")]);
+  assert.deepEqual([rutCua(kh), kh.them], [[["u:XQ-1", "property_type", "gia-tri-nguon-doi", null]], []]);
+  assert.equal(duTinh(kq, kh).mat, 1);
+  assert.deepEqual(rutCua(tinhThu(voi(null), [songCu("XQ-1", "property_type", "commercial", "ttc-s10")]).kh), [["u:XQ-1", "property_type", "nguon-bo-trong", null]]);
+});
+test("DA80-AC-5 hai nguồn cùng đạt mà lệch nhau: rút với nguyên nhân riêng, không đổ cho nhóm", () => {
+  const { kh } = tinhThu(duAn({ ma: ["XQ-1"], s08: [d08("b", L2, "XQ-1", { land_area: 90 })], s10: [...s10Nen(), d10("b", L2, "XQ-1", 177, { lot_size_m2: 95, property_sub_type_raw: "Liền kề" })] }), [songCu("XQ-1", "lot_size_area", "90")]);
+  assert.deepEqual([rutCua(kh), kh.them.filter((x) => x.field === "lot_size_area")], [[["u:XQ-1", "lot_size_area", "khong-con-can-cu", "hai-nguon-lech"]], []]);
+});
 test("DA80-AC-6 đối chiếu in số ô dự tính theo dự án và trường: mới, đổi, mất, và ô trả về cho S16", () => {
   const k = "u:XQ-4|lot_size_area";
   const d = duAn({ ma: ["XQ-1", "XQ-2", "XQ-3", "XQ-4"], s08: [d08("b", L2, "XQ-1", { land_area: 90 }), d08("b", L2, "XQ-2", { land_area: 91 }), d08("b", L2, "XQ-3"), d08("b", L2, "XQ-4", { land_area: 90 })], daCo: (u, f) => `${u}|${f}` === k });

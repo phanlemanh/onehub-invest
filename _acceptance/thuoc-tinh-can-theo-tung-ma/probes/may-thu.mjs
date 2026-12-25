@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { doiChieuDanhMuc } from "../../../pipeline/lib/dien-tich-suy-ra.mjs";
 import { SHOPHOUSE_S16 } from "../../../pipeline/lib/thuoc-tinh-can-s16.mjs";
-import { cauLui } from "./tai-lieu.mjs";
+import { cauLui, coAp } from "./tai-lieu.mjs";
 
 const GOC = resolve(import.meta.dirname, "../../..");
 const pg = createRequire(join(GOC, "pipeline/package.json"))("pg");
@@ -135,6 +135,8 @@ async function chieu() {
 t = Date.now();
 const chieuTruoc = await chieu(), viewTruoc = await view(), nhomTruoc = (await doiChieuDanhMuc(c, {})).nhom_lech;
 console.log(`chụp bản chiếu, giá chủ đầu tư, view thuộc tính, nhóm lệch: ${giay(t)} s; ${chieuTruoc.can.split(" ")[0]} căn, ${chieuTruoc.toa.split(" ")[0]} toà`);
+const rong = Object.keys(chieuTruoc).filter((k) => chieuTruoc[k].startsWith("0 "));
+kiem(!rong.length, `sáu câu của bản chiếu đều có dòng: ${Object.entries(chieuTruoc).map(([k, v]) => `${k} ${v.split(" ")[0]}`).join(" · ")}${rong.length ? `; rỗng: ${rong.join(", ")}` : ""}`);
 const idCuoi = async () => mot("SELECT coalesce(max(id), 0)::text FROM field_assertions");
 
 // ---- Đếm độc lập và lệnh bù ----
@@ -167,7 +169,11 @@ const rutTheoLyDo = async (luc) => Object.fromEntries((await q("SELECT retract_r
 const TRONG_BANG = ["gia-tri-nguon-doi", "nguon-bo-trong", "s16-da-co-so", "nhom-khong-dat"];
 /** Lỗi về dòng rút: lý do nằm ngoài bảng của thiết kế, nêu số. */
 const loiRut = (r) => Object.entries(r).filter(([l]) => !TRONG_BANG.includes(l)).map(([l, n]) => `${l} ${n}`);
-const khai = xem.json.o_ghi.moi > 100 ? ["--du-kien-moi", String(tongDl)] : [];
+// Số khai lấy nguyên từ lệnh áp trong ap.md: tờ áp ghi sai số thì lượt ghi dưới đây thoát 3.
+const khai = coAp(readFileSync(new URL("../ap.md", import.meta.url), "utf8"));
+if (!khai) dung("ap.md không có lệnh áp kèm số dự kiến");
+const saiSo = spawnSync("node", [join(GOC, BU), "--ghi", ...khai.map((x, i) => (khai[i - 1] === "--du-kien-moi" ? String(Number(x) + 100) : x))], { env: MT, encoding: "utf8", maxBuffer: 1 << 28 });
+kiem(saiSo.status === 3 && (await view()) === viewTruoc, `chiều đỏ: lệnh áp khai thừa 100 ô thì thoát ${saiSo.status}, không ghi gì`);
 let luc = await mot("SELECT clock_timestamp()");
 const g1 = await ghiBu("bù bản mới --ghi", ...khai);
 kiem(g1.json.da_ghi.them === g1.db.them && g1.db.o === tongDl && g1.db.can === canDl, `trong DB: ${g1.db.them} dòng, ${g1.db.o} ô, ${g1.db.can} căn`);
@@ -177,6 +183,14 @@ const viewSau = await view(), chieuSau = await chieu(), nhomSau = (await doiChie
 kiem(viewSau !== viewTruoc, "view thuộc tính có số mới");
 const lechChieu = Object.keys(chieuTruoc).filter((k) => chieuTruoc[k] !== chieuSau[k]);
 kiem(!lechChieu.length, `bản chiếu lên cloud và giá chủ đầu tư trùng trước và sau${lechChieu.length ? `, lệch ${lechChieu.join(", ")}` : ""}`);
+// Chiều đỏ của phép so bản chiếu: bỏ lớp lọc số bù của migration 181 trong một giao dịch rồi huỷ.
+await c.query("BEGIN");
+const LOC = /COALESCE\((?:\w+\.)?rule_id, ''::text\) !~~ 'ttc-%'::text/g;
+const cauChieu = await mot("SELECT pg_get_viewdef('v_chieu_units'::regclass)");
+await c.query(`CREATE OR REPLACE VIEW v_chieu_units AS ${cauChieu.replace(LOC, "true")}`);
+const chieuLot = await bam("SELECT * FROM v_chieu_units");
+await c.query("ROLLBACK");
+kiem((cauChieu.match(LOC) ?? []).length > 0 && chieuLot !== chieuTruoc.can, "chiều đỏ: bỏ lớp lọc số bù thì băm bản chiếu căn đổi");
 kiem(nhomSau - nhomTruoc <= TRAN_NHOM, `nhóm lệch của phần soát diện tích danh mục ${nhomTruoc} → ${nhomSau} (mốc ${MOC.nhomLech}, tăng tối đa ${TRAN_NHOM})`);
 luc = await mot("SELECT clock_timestamp()");
 const g2 = await ghiBu("bù bản mới --ghi lần hai");

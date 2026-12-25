@@ -129,6 +129,8 @@ function lyDoRut(kq, r, x, phan) {
   const o = kq.o_nguon.get(`${NGUON_CUA[r.rule_id]}|${r.subject_key}|${r.field}`);
   if (x) return { ly_do: "gia-tri-nguon-doi" };
   if (o === "trong") return { ly_do: "nguon-bo-trong" };
+  if (o === "co" && phan === "cho-da12") return { ly_do: "gia-tri-nguon-doi" };
+  if (o === "co" && phan === "hai-nguon-lech") return { ly_do: "khong-con-can-cu", nguyen_nhan: phan };
   if (o === "co" && phan) return { ly_do: "nhom-khong-dat" };
   return { ly_do: "khong-con-can-cu", nguyen_nhan: o && o !== "co" ? o : kq.mo_ho.has(r.subject_key) ? "mo-ho" : "mat-lien-ket" };
 }
@@ -139,7 +141,7 @@ export function keHoach(kq) {
   const phan = new Map();
   for (const x of kq.o) {
     if (!x.unit_key) continue;
-    phan.set(o2(x.unit_key, x.field), x.phan);
+    phan.set(o2(x.unit_key, x.field), x);
     if (x.phan === "dat") can.set(o2(x.unit_key, x.field), x);
   }
   const dau = (luat, gt) => `${luat}=${[gt].flat().sort().join(",")}`;
@@ -149,10 +151,12 @@ export function keHoach(kq) {
   const rut = [];
   for (const [k, ds] of cu) {
     const x = can.get(k);
-    const giong = x && new Set(ds.map((r) => r.rule_id)).size === 1 && dau(ds[0].rule_id, ds.map((r) => r.value)) === dau(LUAT[x.chon.nguon], x.chon.gt);
-    if (giong) { can.delete(k); continue; }
-    if (phan.get(k) === "cho-da12") continue;
-    for (const r of ds) rut.push({ id: r.id, subject_key: r.subject_key, field: r.field, ...lyDoRut(kq, r, x, phan.get(k)) });
+    const o = phan.get(k);
+    const giong = (y) => Boolean(y?.chon) && new Set(ds.map((r) => r.rule_id)).size === 1 && dau(ds[0].rule_id, ds.map((r) => r.value)) === dau(LUAT[y.chon.nguon], y.chon.gt);
+    if (x && giong(x)) { can.delete(k); continue; }
+    // ô chờ DA12: số cũ chỉ ở lại khi nguồn vẫn nói đúng số ấy
+    if (o?.phan === "cho-da12" && giong(o)) continue;
+    for (const r of ds) rut.push({ id: r.id, subject_key: r.subject_key, field: r.field, ...lyDoRut(kq, r, x, o?.phan) });
   }
   for (const x of can.values()) {
     const { nguon, gt, n, k, cot, dong } = x.chon;

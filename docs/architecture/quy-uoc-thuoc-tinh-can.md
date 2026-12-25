@@ -105,10 +105,10 @@ Căn rời bảng hàng khác với nguồn sửa số:
 | Nhóm so tụt dưới 90% hay dưới 30 căn | nguồn hết đáng tin ở nhóm ấy | rút cả nhóm | `nhom-khong-dat` |
 
 Dòng rút ngoài bảng mang `khong-con-can-cu`, in kèm nguyên nhân: `trung-khac-so` (mã trùng khác số trong cùng lần thu), `chu-la` (chữ không đọc được), `mo-ho` (mã S16 trùng khoá hay ở hai toà), `mat-lien-ket` (mã hay dự án
-nguồn không còn nối), `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ). Thấy một dòng như vậy thì báo giám sát trước khi ghi.
+nguồn không còn nối), `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ), `hai-nguon-lech` (S08 và S10 cùng đạt mà cho hai số khác nhau). Thấy một dòng như vậy thì báo giám sát trước khi ghi.
 
 **Mức mỗi lượt ghi**, đếm theo ô chứ không theo dòng: hơn 100 ô mới, hoặc ô đổi cộng ô mất hơn 100, thì lệnh không ghi dòng nào và thoát 3. Lượt lớn có chủ ý thì khai `--du-kien-moi`, `--du-kien-doi`, `--du-kien-mat`; loại đã
 khai chỉ được lệch 1% hay 5 ô, lấy số lớn hơn, cả thiếu lẫn thừa. Loại không khai vẫn theo mức 100. Số khai lấy từ `ap.md` của hồ sơ đã ký, không chép từ lượt chạy thử ngay trước đó.
 
-**S10 sau khi DA79 nối dự án**: ô loại nhà từ nhãn Shophouse, TMDV ở nhà thấp tầng không được ghi, lệnh đếm là «giữ, chờ DA12», vì shophouse có đất riêng là nhà phố và mã đổi sau DA12 (ROADMAP §3 mục 81). Các ô khác của S10 vẫn
+**S10 sau khi DA79 nối dự án**: ô loại nhà từ nhãn Shophouse, TMDV ở nhà thấp tầng không được ghi, lệnh đếm là «giữ, chờ DA12»; số loại nhà cũ chỉ ở lại khi nguồn vẫn ghi đúng nhãn ấy, nhãn đổi thì rút với `gia-tri-nguon-doi`. Làm vậy vì shophouse có đất riêng là nhà phố và mã đổi sau DA12 (ROADMAP §3 mục 81). Các ô khác của S10 vẫn
 ghi được. Căn mà S16 khai là shophouse thấp tầng (DA81 để trống) thì không nguồn nào điền thay loại nhà, dù nguồn ấy ghi nhãn khác. Luật này thay lời cấm `--ghi` cho S10 trong `ap.md` của DA77. Dự án S10 đầu tiên được nối thì đo lại cách đọc theo từng mã trước khi ghi.

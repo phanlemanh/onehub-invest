@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # db.sh <DA80-AC-n | tat-ca> — chạy đúng các ca của một AC trong pipeline/tests/thuoc-tinh-can-tung-ma.itest.mjs trên cụm PostGIS dùng một lần
-# (DB trống từ migration, không chạm DB :5433), kèm bộ ca sẵn có của lệnh mà AC ấy sửa. Sai đối số thoát 2; lọc không trúng ca nào thoát 1.
+# (DB trống từ migration, không chạm DB :5433) và ca thuần cùng nhãn, kèm bộ ca sẵn có của lệnh mà AC ấy sửa. Sai đối số thoát 2; lọc không trúng ca nào thoát 1.
 set -uo pipefail
 MA="${1:-}"
 [[ "$MA" =~ ^(DA80-AC-[34567]|tat-ca)$ ]] || { echo "cách dùng: db.sh DA80-AC-<3|4|5|6|7> hoặc tat-ca" >&2; exit 2; }
@@ -22,7 +22,7 @@ bash db/db-thu.sh "oneinvest_suite_da80_${MA##*-}" --chay-trong "${KHONG_CLOUD[@
   export DBV_PG_SERVER="${DATABASE_URL%/*}"
   mau="$1"; shift; moi="$1"; shift
   [ $# -eq 0 ] || node --test --test-concurrency=1 --test-reporter=spec --test-skip-pattern="^TTC-AC-1 113 áp lần hai" "$@" || exit 1
-  node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern="$mau" "$moi"' _ "$MAU" "$T/thuoc-tinh-can-tung-ma.itest.mjs" ${CU[@]+"${CU[@]}"} 2>&1 | tee "$RA"
+  node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern="$mau" "$moi" pipeline/tests/thuoc-tinh-can-tung-ma.test.mjs pipeline/tests/muc-ghi-thuoc-tinh.test.mjs' _ "$MAU" "$T/thuoc-tinh-can-tung-ma.itest.mjs" ${CU[@]+"${CU[@]}"} 2>&1 | tee "$RA"
 MA_THOAT=${PIPESTATUS[0]}
 [ "$MA_THOAT" -eq 0 ] || exit "$MA_THOAT"
 DAU="✔ $MA "; [ "$MA" = tat-ca ] && DAU="✔ DA80-"

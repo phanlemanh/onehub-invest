@@ -2,6 +2,9 @@
 // Đếm theo Ô (một thuộc tính của một căn) bằng cách so v_unit_thuoc_tinh trước và sau câu ghi trong cùng giao dịch, không đếm dòng: lần thu lại
 // y nguyên rút rồi chèn hàng nghìn dòng mà không ô nào đổi. Không khai thì tối đa 100 ô mới, và 100 ô đổi cộng ô mất. Loại đã khai số dự kiến thì
 // số thật chỉ được lệch 1% hay 5 ô (lấy số lớn hơn), cả thiếu lẫn thừa.
+import { TRUONG } from "./thuoc-tinh-can-chuan.mjs";
+import { ASSERTION_FIELD as F } from "./vocab.generated.mjs";
+
 export const MUC = 100;
 export const CO = Object.freeze({ moi: "--du-kien-moi", doi: "--du-kien-doi", mat: "--du-kien-mat" });
 const TEN = Object.freeze({ moi: "ô mới", doi: "ô đổi", mat: "ô mất" });
@@ -21,8 +24,7 @@ export function docCo(argv) {
   return ra;
 }
 
-const COT = Object.freeze(["living_area", "building_area_total", "lot_size_area", "bedrooms", "bathrooms", "direction_faces", "property_type"]);
-const LA_SO = new Set(["living_area", "building_area_total", "lot_size_area", "bedrooms", "bathrooms"]);
+const LA_SO = new Set(TRUONG.filter((f) => f !== F.direction_faces && f !== F.property_type));
 
 /** Ô đang có số của các căn: Map «unit_key|field» → giá trị đã chuẩn hoá (80.0 và 80 là một, hướng không kể thứ tự). */
 export async function chupO(c, unitKeys) {
@@ -32,7 +34,8 @@ export async function chupO(c, unitKeys) {
     `SELECT unit_key, living_area, building_area_total, lot_size_area, bedrooms_total AS bedrooms, bathrooms_total_integer AS bathrooms, direction_faces, property_sub_type AS property_type
        FROM v_unit_thuoc_tinh WHERE unit_key = ANY($1)`, [unitKeys]);
   for (const r of rows) {
-    for (const f of COT) {
+    for (const f of TRUONG) {
+      if (r[f] === undefined) throw new Error(`muc-ghi-thuoc-tinh: câu chụp ô thiếu cột ${f}`);
       if (r[f] === null) continue;
       ra.set(`${r.unit_key}|${f}`, LA_SO.has(f) ? String(Number(r[f])) : [r[f]].flat().sort().join(","));
     }
