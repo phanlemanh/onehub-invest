@@ -57,6 +57,8 @@ jobs:
     env:
       # HT69 AC-4: phép quét lược đồ (pipeline/scripts/tin-anh-luoc-do.test.mjs) chỉ chạy trên DB tên oneinvest_suite_*; trên CI thiếu DB thì đỏ.
       LUOC_DO_DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_luoc_do
+      # BT4 AC-5: test phía nạp của hợp đồng thu chạy bộ nạp thật; hai bộ nạp S09, S16 chỉ nhận DB tên oneinvest_suite_*. Thiếu DB thì đỏ.
+      HOP_DONG_DATABASE_URL: postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_hop_dong
     steps:
       - uses: actions/checkout@v7
         with:
@@ -84,11 +86,48 @@ jobs:
               .catch((e) => { console.error(e.message); process.exit(1); });
           '
           DATABASE_URL="$LUOC_DO_DATABASE_URL" node scripts/ci-db-init.mjs
+      - name: dựng DB riêng cho test phía nạp của hợp đồng thu # BT4 AC-5 — cùng cách với bước trên
+        run: |
+          node -e '
+            const pg = require("./app/node_modules/pg");
+            const c = new pg.Client({ connectionString: "postgres://oneinvest:oneinvest@localhost:5433/postgres" });
+            c.connect().then(() => c.query("CREATE DATABASE oneinvest_suite_hop_dong")).then(() => c.end())
+              .catch((e) => { console.error(e.message); process.exit(1); });
+          '
+          DATABASE_URL="$HOP_DONG_DATABASE_URL" node scripts/ci-db-init.mjs
       - name: test
         working-directory: pipeline
         run: |
           opts="$(node ../scripts/lib/ci-can-du-lieu.mjs pipeline)"
           NODE_OPTIONS="$opts" npm test
+
+  # BT4 test hợp đồng thu hai phía: khối thu tự kiểm kiểu, chạy trọn bộ test của nó, rồi luật «phiên bản cũ là bất biến» so với
+  # nhánh gốc. Không cài gói nào ngoài collector/: khối này phải đứng riêng được (ADR-0020).
+  collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # luật chỉ thêm đọc bảng khuôn ở nhánh gốc bằng git show
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: collector/package-lock.json
+      - name: cài phụ thuộc
+        working-directory: collector
+        run: npm ci
+      - name: typecheck
+        working-directory: collector
+        run: npm run check
+      - name: test
+        working-directory: collector
+        run: |
+          opts="$(node ../scripts/lib/ci-can-du-lieu.mjs collector)"
+          NODE_OPTIONS="$opts" npm test
+      - name: luật chỉ thêm của khuôn bản thu
+        run: node collector/contract/luat/chi-them.mjs --goc-ci
 
   agent:
     runs-on: ubuntu-latest

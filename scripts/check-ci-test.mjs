@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Đọc tĩnh .github/workflows/ci-test.yml (AU11 `ci-test-module` AC-1, AC-2). Luật: đúng năm job tên module; trigger
+// Đọc tĩnh .github/workflows/ci-test.yml (AU11 `ci-test-module` AC-1, AC-2; job collector thêm ở BT4). Luật: đúng sáu job tên module; trigger
 // đúng tập (pull_request không lọc, push main + ci-probe/**); không `secrets.`; không continue-on-error / `|| true` /
 // `if:` trên bước typecheck-test; job gọi ci-db-init có service PostGIS kartoza 17-3.5 cổng 5433:5432 + healthcheck;
 // mỗi job chạy đúng lệnh typecheck/test của module (bảng viết trước). Mỗi luật có chiều đỏ trên bản sao đột biến.
@@ -13,11 +13,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const yaml = createRequire(path.join(ROOT, "app/package.json"))("js-yaml");
 const WF = path.join(ROOT, ".github/workflows/ci-test.yml");
 
-export const JOBS = ["app", "pipeline", "agent", "data-api", "scripts"];
+export const JOBS = ["app", "pipeline", "collector", "agent", "data-api", "scripts"];
 /** Lệnh từng job phải chạy (bước · thư mục · chuỗi bắt buộc). */
 export const LENH = {
   app: [["typecheck", "app", ["next typegen", "tsc --noEmit"]], ["test", "app", ["npm test"]]],
   pipeline: [["kiểm cú pháp .mjs", ".", ["node --check", "pipeline"]], ["test", "pipeline", ["npm test"]]],
+  collector: [["typecheck", "collector", ["npm run check"]], ["test", "collector", ["npm test"]], ["luật chỉ thêm của khuôn bản thu", ".", ["collector/contract/luat/chi-them.mjs --goc-ci"]]],
   agent: [["typecheck", "agent", ["tsc --noEmit"]], ["test", "agent", ["npm test"]]],
   "data-api": [["typecheck", "data-api", ["npm run typecheck"]], ["test", "data-api", ["npm test"]]],
   scripts: [["kiểm cú pháp .mjs", ".", ["node --check", "scripts"]], ["test", ".", ["node --test scripts/*.test.mjs"]]],
@@ -88,7 +89,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   };
   const loi = loiWorkflow(text);
   const co = (luat) => loi.filter(([l]) => l === luat);
-  check(!co("nam-job").length, co("nam-job")[0]?.[1] ?? `năm job: ${JOBS.join(", ")}`);
+  check(!co("nam-job").length, co("nam-job")[0]?.[1] ?? `${JOBS.length} job: ${JOBS.join(", ")}`);
   check(!co("trigger").length && !co("pull-request-loc").length && !co("push-nhanh").length, "trigger đúng tập (pull_request không lọc paths, push main + ci-probe/**)");
   check(!co("secrets").length, "không secrets.");
   check(!co("continue-on-error").length && !co("or-true").length && !co("if-buoc").length, "không continue-on-error / || true / if: trên bước typecheck-test");
@@ -107,6 +108,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   // chiều đỏ: mỗi đột biến trên bản sao văn bản phải bị đúng luật gọi tên
   const dotBien = [
     ["bỏ job data-api", "nam-job", (t) => t.replace(/\n  data-api:[\s\S]*?(?=\n  scripts:)/, "")],
+    ["bỏ job collector", "nam-job", (t) => t.replace(/\n  collector:[\s\S]*?(?=\n  agent:)/, "")],
+    ["bỏ bước luật chỉ thêm", "lenh", (t) => t.replace(/\n      - name: luật chỉ thêm của khuôn bản thu\n[^\n]*/, "")],
     ["thêm paths cho pull_request", "pull-request-loc", (t) => t.replace("  pull_request:\n", '  pull_request:\n    paths: ["app/**"]\n')],
     ["push '**'", "push-nhanh", (t) => t.replace('branches: [main, "ci-probe/**"]', 'branches: ["**"]')],
     ["thêm secrets.X", "secrets", (t) => t.replace("run: npm run typecheck", "run: npm run typecheck\n        env:\n          K: ${{ secrets.X }}")],

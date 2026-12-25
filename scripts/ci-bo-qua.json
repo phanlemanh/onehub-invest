@@ -279,6 +279,7 @@
       "ly_do": "cần dữ liệu thật (nút phân khu, phường, tin) — CI bỏ qua ngầm vì không đặt DATABASE_URL; trên DB trống có DATABASE_URL thì đỏ (HT9 S4 r1)"
     }
   ],
+  "collector": [],
   "agent": [
     {
       "tep": "agent/tests/context-resolver.test.ts",

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Chạy lại cục bộ năm job của .github/workflows/ci-test.yml (AU11 `ci-test-module` AC-5…AC-7). Rút từ CHÍNH tệp workflow
+// Chạy lại cục bộ sáu job của .github/workflows/ci-test.yml (AU11 `ci-test-module` AC-5…AC-7). Rút từ CHÍNH tệp workflow
 // lệnh `run:`, `working-directory`, `node-version` và khối `services` của từng job; chạy mỗi bước bằng
 // `bash -eo pipefail` với CI=true trong docker: PostGIS dùng một lần (ảnh của workflow) + node (bản của workflow) dùng
 // chung mạng `--network container:`, bộ chuyển cổng 5433→5432 để `localhost:5433` như trên runner. Chạy trên git clone
 // sạch của HEAD trong .acceptance-runs/ci-test-module/local — không đụng DB thật :5433 hay node_modules của máy.
 // Lệch còn lại so với CI thật: máy arm64, runner amd64 (AC-8 đo).
-//   node scripts/ci-test-local.mjs                 năm job trên bản sạch (AC-6)
-//   node scripts/ci-test-local.mjs --cay           ma trận cấy lỗi 5×5 (AC-7)
+//   node scripts/ci-test-local.mjs                 sáu job trên bản sạch (AC-6)
+//   node scripts/ci-test-local.mjs --cay           ma trận cấy lỗi 6×6 (AC-7; job collector thêm ở BT4)
 //   node scripts/ci-test-local.mjs --agent-types   agent cài sạch tsc + chiều đỏ thiếu @types/json-schema (AC-5)
 //   node scripts/ci-test-local.mjs --cay-test data-api   HT61 AC-4: lỗi logic kiểu đúng → job đỏ ở bước test, gọi tên ca
 import { execFileSync, spawnSync } from "node:child_process";
@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const yaml = createRequire(path.join(ROOT, "app/package.json"))("js-yaml");
 const WF = path.join(ROOT, ".github/workflows/ci-test.yml");
 const WORK = path.join(ROOT, ".acceptance-runs/ci-test-module/local");
-export const JOBS = ["app", "pipeline", "agent", "data-api", "scripts"];
+export const JOBS = ["app", "pipeline", "collector", "agent", "data-api", "scripts"];
 const BO_CHUYEN = `const n=require("net");n.createServer(c=>{const s=n.connect(5432,"127.0.0.1");c.pipe(s);s.pipe(c);c.on("error",()=>{});s.on("error",()=>{})}).listen(5433);`;
 
 /** Lỗi cấy theo module (Hỏi-4): TS → lỗi kiểu ở bước typecheck; JS → lỗi kiểu thật trong tệp có test phủ, bước test bắt. */
@@ -29,6 +29,7 @@ export const CAY = {
   // JS: tệp chỉ test của chính module dùng — vn-day.mjs, freshness.mjs… được test của app/pipeline/scripts dùng chung, cấy vào
   // đó thì nhiều job cùng đỏ (đúng hành vi CI, nhưng không đo được «đỏ đúng job»).
   pipeline: { tep: "pipeline/lib/write-offers.mjs", loai: "gọi hàm không tồn tại (Object.key)", buoc: "test", sua: (s) => s.replace("const cols = Object.keys(row);", "const cols = Object.key(row);") },
+  collector: { tep: "collector/src/core/storage.ts", loai: "lỗi kiểu TS", buoc: "typecheck", sua: (s) => `${s}\nexport const __ciCay: number = "lỗi cấy";\n` },
   agent: { tep: "agent/src/runtime/models.ts", loai: "lỗi kiểu TS", buoc: "typecheck", sua: (s) => `${s}\nexport const __ciCay: number = "lỗi cấy";\n` },
   "data-api": { tep: "data-api/src/index.ts", loai: "lỗi kiểu TS", buoc: "typecheck", sua: (s) => `${s}\nexport const __ciCay: number = "lỗi cấy";\n` },
   scripts: { tep: "scripts/lib/ops-visible-strings.mjs", loai: "gọi hàm không tồn tại (createSourceFil)", buoc: "test", sua: (s) => s.replace("ts.createSourceFile(file,", "ts.createSourceFil(file,") },
@@ -36,7 +37,7 @@ export const CAY = {
 
 /** HT61 (ci-chay-test-data-api AC-4): lỗi LOGIC kiểu đúng — typecheck vẫn qua, bước test phải đỏ và gọi tên `ca`. Ca được
  *  chọn trong các ca chạy trên DB trống của CI (không thuộc khoá data-api của scripts/ci-bo-qua.json). Ca này PB3 đặt tên
- *  «PB3-AC-1b …», PB14 (auth-dong.test.ts) đổi thành «PB14-AC-6b …» — tên ở đây phải theo tên ca hiện có. Bảng CAY 5×5 giữ nguyên. */
+ *  «PB3-AC-1b …», PB14 (auth-dong.test.ts) đổi thành «PB14-AC-6b …» — tên ở đây phải theo tên ca hiện có. Bảng CAY không đổi theo ca này. */
 export const CAY_TEST = {
   "data-api": {
     tep: "data-api/src/middleware/auth.ts",
@@ -214,7 +215,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
 
   if (mode === "cay") {
     // Bản gốc riêng (không dùng chung «sach» — chạy song song với chế độ sạch thì hai bên giẫm nhau): clone HEAD rồi chạy
-    // đúng bước «cài phụ thuộc» của từng job một lần; năm bản cấy chép từ đây (cp -c, APFS) và bỏ bước cài.
+    // đúng bước «cài phụ thuộc» của từng job một lần; các bản cấy chép từ đây (cp -c, APFS) và bỏ bước cài.
     const base = path.join(WORK, "cay-base");
     const head = clone(base);
     for (const job of JOBS) {
@@ -256,7 +257,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
         if (hang[job] === muon) dung++;
         else console.log(`FAIL ô (${m}, ${job}): muốn ${muon}, được ${hang[job]}`);
       }
-    check(dung === 25, `ma trận cấy lỗi khớp viết trước (${dung}/25 ô)`);
+    check(dung === JOBS.length ** 2, `ma trận cấy lỗi khớp viết trước (${dung}/${JOBS.length ** 2} ô)`);
   }
 
   console.log(fails.length === 0 ? `\nci-test-local ${mode}: PASS` : `\nci-test-local ${mode}: FAIL (${fails.length})`);

@@ -1,0 +1,24 @@
+{
+  "khoa": "s10-bang-hang",
+  "phienBan": 4,
+  "bang": [
+    {
+      "ban": "bang-hang",
+      "ten": "stg_s10_stock",
+      "soDong": 2,
+      "theo": "stock_id",
+      "dong": {
+        "900001": { "unit_number": "mau-1", "block_type": 177, "subdivision_name": "mau-101", "lot_size_m2": 900.5, "building_area_m2": 901.5, "list_price_vnd": 900001000, "handover_condition_raw": "mau-104", "direction_faces_raw": "mau-105", "status_raw": null },
+        "900002": { "unit_number": "mau-2", "list_price_vnd": 900001000 }
+      }
+    },
+    {
+      "ban": "bang-hang",
+      "ten": "stg_s10_project",
+      "soDong": 1,
+      "theo": "project_id",
+      "dong": { "900101": { "project_label": "mau-4", "du_an": null } }
+    }
+  ],
+  "mangNghia": ["stg_s10_stock.list_price_vnd", "stg_s10_stock.lot_size_m2", "stg_s10_stock.building_area_m2"]
+}
