@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 850d7447ec22a626b3b1828fee10230efaf3a88c
+verified_commit: efcdd087bf35008272d2c9ff6dd6a04b7fd3fb1f
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -199,3 +199,7 @@ Round 2: không eval nào trượt; không còn lỗi trong hợp đồng; pipel
 
 Round 3: tám eval mang sang từ vòng 1 và 2; chín lệnh suite đạt, gồm app_ui và pipeline_b sau khi dựng đủ thư viện cho worktree chấm (sổ quyết định dòng 21). Không còn lỗi trong hợp đồng.
 
+
+### Re-pin lần 1 — 2026-12-25, do lấy main và vá ca AC-3 theo lời Mạnh ở Cổng Bằng chứng
+run_id: repin-20261225T013912Z-56033
+sha: efcdd087bf35008272d2c9ff6dd6a04b7fd3fb1f · suites: 9 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · giữ theo phần đổi từ 850d744 (paths không giao phần đổi, không chạy lại): E1←minted-giau-ten-tho-khi-chay-dev-E1-r2, E2←r2-l2-1-20261224115839, E3←minted-giau-ten-tho-khi-chay-dev-E3-r2, E4←minted-giau-ten-tho-khi-chay-dev-E4-r2, E7←minted-giau-ten-tho-khi-chay-dev-E7-r2 · chạy lại theo phần đổi: E5 (vùng bị chạm: app/src/components/ops/collections/collections-content.tsx), E6 (vùng bị chạm: app/src/components/ops/collections/collections-content.tsx), E8 (vùng bị chạm: app/src/components/ops/collections/collections-content.tsx)
