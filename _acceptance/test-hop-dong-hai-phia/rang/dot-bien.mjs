@@ -154,22 +154,38 @@ function banChepThu() {
   noiThuVien("collector", d);
   return d;
 }
+/** Đổi mọi ô vàng của một bộ ghi trong bộ mẫu của bản chép. Test không đọc ô vàng thì vẫn xanh, và bị gọi tên. */
+function doiVang(d, nhan) {
+  const goc = join(d, "collector/contract/mau");
+  let n = 0;
+  for (const f of readdirSync(goc, { recursive: true }).filter((x) => /v\d+\.json$/.test(x))) {
+    const m = JSON.parse(readFileSync(join(goc, f), "utf8")), o = m.vangThu?.[nhan];
+    if (!o) continue;
+    for (const k of Object.keys(o)) { o[k] = "vang-da-doi"; n++; }
+    writeFileSync(join(goc, f), JSON.stringify(m, null, 1));
+  }
+  if (n === 0) thoat(2, `${nhan}: bộ mẫu không có ô vàng nào`);
+}
 const tepCua = (d, b) => {
   const ds = readdirSync(join(d, b.thuMuc)).filter((f) => b.duoi.test(f));
   if (ds.length !== 1) thoat(2, `${b.nhan}: thấy ${ds.length} tệp bộ ghi, cần đúng 1`);
   return join(d, b.thuMuc, ds[0]);
 };
 async function chayThu(d, laKhoiThu) {
+  // Bản làm hỏng lỡ gọi DB hay tệp phiên thì gặp cổng đóng và thư mục nhà trống, không rơi về DB máy thu.
+  const nha = join(d, "nha");
+  mkdirSync(nha, { recursive: true });
+  const env = { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong_noi", HOME: nha };
   if (laKhoiThu) {
     const t = await chay(join(d, "collector/node_modules/.bin/tsc"), [], { cwd: join(d, "collector") });
     if (t.ma !== 0) return { ma: -1, chu: t.chu };
-    const ds = readdirSync(join(d, "collector/dist/test")).filter((f) => /^hop-dong-.*\.test\.js$/.test(f)).map((f) => `dist/test/${f}`);
+    const ds = readdirSync(join(d, "collector/dist/test")).filter((f) => /^(hop-dong-.*|s01-hop-dong-thu)\.test\.js$/.test(f)).map((f) => `dist/test/${f}`);
     if (ds.length === 0) thoat(2, "chưa có test bên thu ở collector/src/test/hop-dong-*.test.ts");
-    return chay(process.execPath, ["--test", ...ds], { cwd: join(d, "collector") });
+    return chay(process.execPath, ["--test", ...ds], { cwd: join(d, "collector"), env });
   }
   const ds = readdirSync(join(d, "pipeline/tests")).map((f) => `tests/${f}`);
   if (ds.length === 0) thoat(2, "chưa có test bốn bộ ghi S06");
-  return chay(process.execPath, ["--test", ...ds], { cwd: join(d, "pipeline") });
+  return chay(process.execPath, ["--test", ...ds], { cwd: join(d, "pipeline"), env });
 }
 
 async function cheDoThu(nghia) {
@@ -184,13 +200,15 @@ async function cheDoThu(nghia) {
     if (!nghia) return [[b, `bỏ ${b.truong[0]}`, b.truong.slice(1), (l) => new RegExp(`\\b${b.truong[0]}\\b`).test(l)]];
     return [
       [b, `thêm ${MOI}`, b.them, (l) => l.includes(MOI) && /trường mới.*chưa ra phiên bản mới/.test(l)],
+      [b, "đổi ô vàng của mẫu", null, (l) => l.includes("vang-da-doi")],
       ...(b.tinh ? [[b, `đổi cách tính ${b.tinh[0]}`, b.tinh.slice(1), (l) => new RegExp(`\\b${b.tinh[0]}\\b`).test(l)]] : []),
     ];
   });
   let bat = 0;
   await hang(viec.map(([b, ten, cap, dung]) => async () => {
     const d = banChepThu();
-    sua(tepCua(d, b), [cap]);
+    if (cap) sua(tepCua(d, b), [cap]);
+    else doiVang(d, b.nhan);
     const r = await chayThu(d, laKhoiThu(b));
     if (r.ma === -1) thoat(2, `${b.nhan} · ${ten}: bản làm hỏng không biên dịch được, không đo được gì`);
     const dong = r.chu.split("\n").find(dung);

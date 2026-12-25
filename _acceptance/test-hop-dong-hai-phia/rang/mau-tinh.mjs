@@ -7,13 +7,14 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join } from "node:path";
 
 import { GOC, napTep, tam, thoat } from "./chung.mjs";
+import { BO_GHI } from "./dot-bien.mjs";
 
 const co = (t) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : null; };
 const CAY = co("--goc") ?? GOC, CHI = co("--chi");
 const MAU = join(CAY, "collector/contract/mau");
 if (!existsSync(MAU)) thoat(2, "chưa có bộ mẫu");
 const { HOP_DONG } = await napTep(join(CAY, "collector/contract/hop-dong.mjs"));
-const { kiemSnapshot } = await napTep(join(CAY, "collector/contract/kiem.mjs"));
+const { cheTen, kiemSnapshot } = await napTep(join(CAY, "collector/contract/kiem.mjs"));
 
 /** Bộ nguồn × phiên bản × loại phải có trong mẫu (thiết kế §3): 31 bộ có bản ghi thật, thêm hai cặp dựng từ bộ thu. */
 const HAI = ["listing", "listing-ref"];
@@ -42,6 +43,14 @@ const laGia = (v) => v === null || typeof v === "boolean" || v === "" || (typeof
 const khopDuong = (mau, duong) => { const a = mau.split("."), b = duong.split("."); return a.length === b.length && a.every((x, i) => x === "*" || x === b[i]); };
 const che = (v) => String(v).replace(/\d/g, "#").replace(/\p{L}/gu, "a").slice(0, 24);
 const KHOA_TINH = /^[A-Za-z_$][\w$-]*$/;
+
+/** Tên nguồn thật rút từ mã bộ thu của chính cây này, không chép vào đây. sach.mjs dưới khoá mới soát đủ theo sổ nguồn. */
+const TEN_MA = new Map();
+for (const d of ["collector/src/collectors", "collector/src/api", "pipeline"]) for (const f of readdirSync(join(GOC, d)).filter((x) => /\.(ts|mjs)$/.test(x)))
+  for (const m of readFileSync(join(GOC, d, f), "utf8").matchAll(/\b(?:id|source|nguon):\s*["'`]([a-z][a-z0-9]{2,}-(?:listing|discovery|research|agent|ads))["'`]/gi)) TEN_MA.set(m[1], null); // chỉ ở ô khai nguồn: «user-agent» của HTTP không phải tên nguồn
+if (TEN_MA.size < 5) thoat(2, `chỉ rút được ${TEN_MA.size} tên nguồn từ mã bộ thu, cần ít nhất 5`);
+const NHAN_BO = BO_GHI.map((b) => b.nhan);
+const cuaNguon = (nhan, khoa) => nhan.slice(0, 3).toLowerCase() === khoa.slice(0, 3).toLowerCase();
 
 /** Soát một tệp mẫu. Trả danh sách lỗi, mỗi lỗi mở đầu bằng cặp. */
 function soat(m, tap) {
@@ -75,7 +84,19 @@ function soat(m, tap) {
   if (tong) loi.push(`${cap}: ${tong} giá trị ngoài dạng giả và tập đóng, ở ${nhieu.length} chỗ; nhiều nhất: ${nhieu.slice(0, 3).map(([k, n]) => `${k} ×${n}`).join(" · ")}`);
   if (Object.values(m.vangThu ?? {}).every((o) => Object.keys(o).length === 0)) loi.push(`${cap}: vangThu không có ô nào`);
   for (const [bo, o] of Object.entries(m.vangThu ?? {})) for (const k of Object.keys(o)) if (/^(item\d|coverage)/.test(k)) loi.push(`${cap}: ô vàng «${bo}» «${k}» không ở dạng <loại>.<đường>`);
+  for (const bo of Object.keys(m.vangThu ?? {})) if (!NHAN_BO.includes(bo) || !cuaNguon(bo, m.khoa)) loi.push(`${cap}: khoá vangThu «${bo}» không phải tên bộ ghi nào của nguồn này; được phép: ${NHAN_BO.filter((n) => cuaNguon(n, m.khoa)).join(", ")}`);
+  if (cheTen(JSON.stringify(m), TEN_MA) !== JSON.stringify(m)) loi.push(`${cap}: còn tên nguồn thật ở ${choTen(m).join(" · ")}`);
   return loi;
+}
+/** Chỗ còn tên thật: đường tới giá trị hay khoá JSON, tên đã che. */
+function choTen(m) {
+  const ra = new Set(), sach = (x) => cheTen(x, TEN_MA) === x;
+  const di = (v, d) => {
+    if (typeof v === "string" && !sach(v)) ra.add(`giá trị «${d}»`);
+    if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { const t = `${d}.${Array.isArray(v) ? "*" : cheTen(k, TEN_MA)}`; if (!sach(k)) ra.add(`khoá «${t}»`); di(x, t); }
+  };
+  di(m, "mẫu");
+  return [...ra].slice(0, 4);
 }
 
 const loi = [], tapTep = join(MAU, "tap-dong.json");
@@ -86,6 +107,7 @@ const quet = (d) => {
     const p = join(d, f), ten = p.slice(MAU.length + 1);
     if (statSync(p).isDirectory()) { quet(p); continue; }
     const chu = readFileSync(p, "utf8");
+    if (!/^v\d+\.json$/.test(f) && cheTen(chu, TEN_MA) !== chu) loi.push(`${ten}: còn tên nguồn thật`);
     if (/\/Users\/|\/home\//.test(chu)) loi.push(`${ten}: có đường thư mục của máy`);
     if (/\.mjs$/.test(f) && /\bnguon:\s*["'`](?!s\d\d-)/.test(chu)) loi.push(`${ten}: chép cứng tên nguồn; phải đọc từ sổ lúc chạy`);
     if (!/^v\d+\.json$/.test(f)) continue;
@@ -101,6 +123,8 @@ quet(MAU);
 const capCan = CHI ? [CHI] : Object.keys(CAN);
 for (const c of capCan) if (!mau.has(c)) loi.push(`${c}: thiếu mẫu`);
 for (const [k, v] of Object.entries(HOP_DONG.nguon)) for (const n of v.schemaVersions) if (!CHI && !CAN[`${k}@${n}`]) loi.push(`${k}@${n}: có trong bảng khuôn mà phép đo chưa biết`);
+
+if (!CHI) for (const n of NHAN_BO) if (![...mau.values()].some((m) => Object.keys(m.vangThu?.[n] ?? {}).length)) loi.push(`${n}: không mẫu nào có ô vàng của bộ ghi này`);
 
 // Dựng bằng chính lệnh của khối thu, với tên nguồn giả, rồi kiểm bằng chính lệnh kiểm.
 const DUOI = { S01: ["listing", "discovery"], S02: ["research"], S03: ["agent"], S06: ["ads"] };
@@ -129,6 +153,16 @@ if (goc) {
     const b = structuredClone(goc);
     b.banThu[0].items[0].payload = { ...b.banThu[0].items[0].payload, [k]: v };
     const bat = soat(b, tap).some((x) => !nen.has(x));
+    console.log(`chiều đỏ, cấy ${t}: ${bat ? "bị bắt" : "LỌT"}`);
+    if (!bat) loi.push(`cấy ${t} không bị bắt`);
+  }
+  for (const [t, lam, tim] of [
+    ["khoá vangThu sai tên bộ ghi", (b) => { b.vangThu = { "S10 bang hang": { "stock_table.meta.rows": 1 } }; }, "không phải tên bộ ghi"],
+    ["tên nguồn thật ở khoá JSON", (b) => { b.banThu[0].items[0].payload = { [[...TEN_MA.keys()][0].split("-")[0] + "Id"]: null }; }, "còn tên nguồn thật ở khoá"],
+  ]) {
+    const b = structuredClone(goc);
+    lam(b);
+    const bat = soat(b, tap).some((x) => !nen.has(x) && x.includes(tim));
     console.log(`chiều đỏ, cấy ${t}: ${bat ? "bị bắt" : "LỌT"}`);
     if (!bat) loi.push(`cấy ${t} không bị bắt`);
   }

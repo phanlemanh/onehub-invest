@@ -39,7 +39,7 @@ evals:
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs thu-nghia
     long_running: 20
     paths: ["collector/src/**", "collector/contract/**", "pipeline/tests/hop-dong-thu-ghi-s06*", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
-    expected: "exit 0; mỗi bộ ghi hai bản làm hỏng, đều bị bắt: thêm một trường meta mà giữ số phiên bản, dòng đỏ «trường mới … chưa ra phiên bản mới»; đổi cách tính một ô tự tính (số trang từ 1, số dòng cộng 1, cờ đảo), dòng đỏ nêu ô ấy. Bộ ghi không có ô tự tính thì in tên, không quá ba bộ. Đối chứng không sửa thì xanh."
+    expected: "exit 0; mỗi bộ ghi ba bản làm hỏng, đều bị bắt: thêm một trường meta mà giữ số phiên bản, dòng đỏ «trường mới … chưa ra phiên bản mới»; đổi mọi ô vàng của bộ ghi ấy trong mẫu, dòng đỏ nêu giá trị đã đổi (test không đọc ô vàng thì lọt và bị gọi tên); đổi cách tính một ô tự tính (số trang từ 1, số dòng cộng 1, cờ đảo), dòng đỏ nêu ô ấy. Bộ ghi không có ô tự tính thì in tên, không quá ba bộ. Đối chứng không sửa thì xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-5
@@ -138,5 +138,5 @@ evals:
     executor: script
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/mau-tinh.mjs
     paths: ["collector/contract/**", _acceptance/test-hop-dong-hai-phia/rang/mau-tinh.mjs, _acceptance/test-hop-dong-hai-phia/rang/chung.mjs]
-    expected: "exit 0; «bộ mẫu: 21/21 cặp», mọi bản dựng ĐẠT, «XANH». Viết độc lập với E1, chạy trước E2 mà không cần kho hay sổ nguồn: đủ 31 bộ có bản ghi thật và hai cặp dựng từ bộ thu; mọi giá trị, giờ của bản thu, bộ đếm, khoá JSON thuộc dạng giả hay tập đóng; tệp không quá 120 KB; không tệp nào trong thư mục mẫu mang đường thư mục của máy hay chép cứng tên nguồn. Chiều đỏ: cấy tên ba ký tự, số năm chữ số, ngày ngoài tháng 1/2001, mã làm khoá JSON thì đều bị bắt."
+    expected: "exit 0; «bộ mẫu: 21/21 cặp», mọi bản dựng ĐẠT, «XANH». Viết độc lập với E1, chạy trước E2 mà không cần kho hay sổ nguồn: đủ 31 bộ có bản ghi thật và hai cặp dựng từ bộ thu; mọi giá trị, giờ của bản thu, bộ đếm, khoá JSON thuộc dạng giả hay tập đóng; tệp không quá 120 KB; không tệp nào trong thư mục mẫu mang đường thư mục của máy hay chép cứng tên nguồn. Chiều đỏ: cấy tên ba ký tự, số năm chữ số, ngày ngoài tháng 1/2001, mã làm khoá JSON, khoá vangThu sai tên bộ ghi, tên nguồn thật ở khoá JSON thì đều bị bắt. Khoá vangThu phải là tên một trong mười hai bộ ghi của đúng nguồn, và bộ ghi nào cũng có ô vàng; tên nguồn soát ở đây rút từ mã bộ thu, soát đủ theo sổ nguồn là E2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
