@@ -1,0 +1,53 @@
+schema_version: 1
+feature_slug: ca-thu-s06-khong-truot-thoi-diem
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/ca.sh '^W17' 2
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «CA OK 2/2»: W17 ép trễ bộ thu giả (in ba bước đã chạy, mỗi bước có dấu đã bị chậm) và W17-đỏ (bước chờ cũ → «143 !== 130», bộ thu giả chưa ghi dấu sẵn sàng). ca.sh đọc tổng kết của node: số ca khớp mẫu khác 2, có ca đỏ hay ca khớp mẫu bị bỏ qua thì thoát 1; in bản Node."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/ca.sh '^W18' 3
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «CA OK 3/3»: W18 ép trễ script (ba bước, mỗi bước có dấu đã bị chậm); W18-đỏ (bước chờ cũ → W5 và W8 đều «quá hạn chờ wrapper thoát · chưa nhận tín hiệu»); W18 mất mốc (thiếu, thừa, đảo thứ tự hai dòng gắn bẫy → lỗi có chữ «mốc gắn bẫy»)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/ca.sh '^W(5|8)[^:]*-đỏ' 5
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «CA OK 5/5»: ba ca đối chứng của W5, hai ca của W8, mỗi ca khai một mẫu chữ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/ghim-chu.sh
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «GHIM CHU OK»: trên bản chép ở thư mục tạm, chưa tráo thì hai ca đối chứng W8 xanh 2/2; tráo hai mẫu chữ cho nhau thì đỏ 2/2, và lời đỏ có cả mẫu mong đợi lẫn chữ thật. Bản chép chưa tráo mà đỏ thì thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/lap-20.sh
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    long_running: 15
+    expected: "exit 0, «20/20 lượt xanh»: mỗi lượt bốn ca (W5 chạy chồng, W8, W17 ép trễ, W18 ép trễ), chạy nối tiếp; lượt đỏ hay thiếu ca thì thoát 1 và in lượt ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/ca.sh '' 56
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, pipeline/thu-so-s06.mjs, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «CA OK 56/56»: trọn tệp, 51 ca hôm nay cộng năm ca mới, 0 đỏ, 0 bỏ qua trên macOS. ca.sh gọi đúng lệnh E5 của hồ sơ s06-dung-som (HOME tạm, node --test trên tệp ấy)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/khong-doi.sh
+    paths: [scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, pipeline/thu-so-s06.mjs, _acceptance/s06-dung-som/**, _acceptance/ca-thu-s06-khong-truot-thoi-diem/probes/**]
+    expected: "exit 0, «KHONG DOI»: ba chỗ sản phẩm và hồ sơ s06-dung-som không đổi so với gốc nhánh; tệp ca thử có đúng một kill(SIGTERM), nằm trong guiTERM sau bước chờ. Chiều đỏ tự kiểm trên bản chép: thêm một chỗ gửi TERM thì thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

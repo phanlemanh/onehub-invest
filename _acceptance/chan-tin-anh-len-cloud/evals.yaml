@@ -1,0 +1,121 @@
+schema_version: 1
+feature_slug: chan-tin-anh-len-cloud
+# Ca mang tiền tố «HT69-AC-n» trong TAP; ca skip là chưa đạt. Lệnh ở _acceptance/config.yaml khối ht69_*. Mọi eval chạm DB khai
+# chay_rieng: true (LUAT đợt msd-nam-vong). ht69_do CHỈ đọc, trỏ bản chép DB máy thu ở M5. Không eval nào gọi cloud.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: config:executors.test.ht69_thuan
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs]
+    expected: "exit 0; 'HT69-AC-1 câu đọc hai bảng' ok: ma trận viết trước 2 bảng × 2 trạng thái view, mỗi ô một assert so NGUYÊN câu WHERE; 'HT69-AC-1 chiều đỏ: bỏ từng mục' — bản sao mô-đun bỏ mục nào thì lệch đúng bảng đó, thông điệp nêu tên bảng; mọi ca GT9-AC-8 cũ vẫn ok; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ht69_thuan
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, pipeline/package.json]
+    expected: "exit 0; 'HT69-AC-2 mọi bảng con của tin có bộ lọc' ok trên mô-đun thật, tập bảng con đã soát bằng đúng tập năm tên viết trước, danh sách ngoại lệ rỗng; 'HT69-AC-2 chiều đỏ' chạy trên khai báo thật bị phá: bỏ mục của TỪNG bảng con (số ca = số bảng con), mục rỗng, mục so sai cột, thêm bảng con mới — mỗi ca trả đúng một tên bảng; 'HT69-AC-2 nằm trong npm test' khẳng định package.json gọi tệp này; không DB, không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.ht69_db
+    layer: backend-effect
+    chay_rieng: true
+    paths: [pipeline/sync-cloud.mjs, pipeline/tests/tin-anh-len-cloud.itest.mjs]
+    expected: "exit 0; tin thử ghi qua bảng thật, tin ảnh nhận diện bằng view 119 thật (không view giả); 'HT69-AC-3 cloud giả mất dòng tin ảnh' ok ở HAI kiểu (tron, tang-dan): trước lượt cloud giả có 4 dòng, sau lượt đọc lại còn đúng 2 dòng tin thường, giá trị bằng từng cột; 'HT69-AC-3 thêm bài chữ thì lên lại' ok; 'HT69-AC-3 chiều đỏ: bỏ hai mục' đỏ nêu media_public và offer_area_band; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.test.ht69_luoc_do
+    chay_rieng: true
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/tin-anh-luoc-do.test.mjs, db/migrations/**, .github/workflows/ci-test.yml]
+    expected: "exit 0; 'HT69-AC-4 quét lược đồ' ok: tập bảng tìm được BẰNG tập sáu tên viết trước (không so ngưỡng), đối chiếu với CHILD_OF_LIVE; hai ca 'HT69-AC-4 chiều đỏ' (bảng cấy có offer_id; bảng cấy có cột tên khác kèm khoá ngoại tới sale_offer_records) mỗi ca đỏ nêu đúng tên bảng cấy; 'HT69-AC-4 nằm trong npm test' khẳng định khuôn tệp của package.json và test-nua.json phủ tệp này; 'HT69-AC-4 chạy thật trên CI' ok: ma trận viết trước (có DATABASE_URL · chỉ biến DB riêng của phép quét · CI thiếu cả hai · máy thiếu cả hai) cho đúng chạy · chạy · lỗi nêu tên biến · bỏ qua, và job pipeline của .github/workflows/ci-test.yml dựng DB oneinvest_suite_* cho phép quét rồi đặt biến trỏ vào nó trước bước test; không skip. Bằng chứng ngoài lượt: log job pipeline trên GitHub ở đầu nhánh có ba ca quét ok, không «# SKIP»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.ht69_db
+    layer: backend-effect
+    chay_rieng: true
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/sync-cloud.mjs, pipeline/tests/tin-anh-len-cloud.itest.mjs]
+    expected: "exit 0; 'HT69-AC-5 bộ dựng bỏ qua tin ảnh' ok: tin ảnh 0 dòng media_public, 0 dòng media_anh_kiem, 0 tệp, 0 lời gọi model, bộ đếm tin_anh = 1; tin thường 1 dòng, 1 tệp (đối chứng dương cùng lượt); 'HT69-AC-5 chiều đỏ: bản sao bỏ điều kiện' đỏ nêu mã tin thử; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.test.ht69_db
+    chay_rieng: true
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/sync-cloud.mjs, pipeline/tests/tin-anh-len-cloud.itest.mjs]
+    expected: "exit 0; 'HT69-AC-6 thiếu view thì dừng' ok: ném nêu s03_image_offer_ids, số lời gọi model, tệp, dòng mới đều 0; 'HT69-AC-6 chưa áp 119 chạy như cũ' ok (tin thường có ảnh); 'HT69-AC-6 một luật' ok: tên view không có trong mã bộ dựng, và bản sao đổi mệnh đề ở mô-đun đồng bộ làm bộ dựng đổi kết quả; 'HT69-AC-6 chiều đỏ: bản sao bỏ lời gọi dò view' đỏ; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.ht69_db
+    chay_rieng: true
+    paths: [pipeline/scripts/do-anh-cong-khai.mjs, pipeline/lib/anh-cong-khai-mau.mjs, pipeline/tests/tin-anh-len-cloud.itest.mjs]
+    expected: "exit 0; 'HT69-AC-7 mẫu số' ok: một tin ảnh và hai tin thường cho mẫu số 2 và in riêng 1; lô mẫu không chọn tin ảnh; tập không tin ảnh cho số bằng số bản trước vòng; 'HT69-AC-7 chiều đỏ: bản sao bỏ điều kiện' cho mẫu số 3 và đỏ nêu số; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: config:executors.script.ht69_do
+    chay_rieng: true
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/do-tin-anh-len-cloud.mjs]
+    expected: "exit 0 trên bản chép DB máy thu ở M5, giao dịch READ ONLY; in mốc dữ liệu, và mỗi bảng: dòng trước, dòng sau, dòng tin ảnh đếm độc lập bằng sổ bài ảnh (không qua view hay IMAGE_ONLY_ROWS), dòng tin ảnh còn sót = 0, dòng tin thường mất = 0, trước − sau = dòng tin ảnh; media_public có dòng tin ảnh > 0 (đối chứng: thước thấy lỗi), bằng 0 thì thoát 3 «không đo được»; chỉ in số đếm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: config:executors.test.ht69_db
+    layer: backend-effect
+    chay_rieng: true
+    paths: [pipeline/scripts/don-anh-tin-anh.mjs, pipeline/tests/tin-anh-len-cloud.itest.mjs]
+    expected: "exit 0; thùng giả ghi thứ tự lời gọi; 'HT69-AC-9 dọn đúng nhóm' ok: ba nhóm tệp mỗi nhóm một assert, sao lưu có trước lời xoá đầu, đọc lại DB thấy 0 dòng media_public của tin ảnh (cả nhóm dùng chung), dòng tin thường không đổi, 0 public_media_key trỏ dòng đã xoá; 'HT69-AC-9 các cửa chặn' ok: thiếu cờ, thư mục sao lưu không ghi được, đồng bộ chưa loại dòng — mỗi ca 0 lời xoá và 0 dòng DB mất; 'HT69-AC-9 xoá lỗi chạy lại' ok; 'HT69-AC-9 tin mới cùng ảnh được tệp mới' ok; ba bản sao 'HT69-AC-9 chiều đỏ' (không xoá dòng ánh xạ · để sót dòng nhóm dùng chung · không gỡ public_media_key) mỗi bản đỏ nêu đúng ca; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.test.act_db
+    layer: backend-effect
+    chay_rieng: true
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/scripts/do-anh-cong-khai.mjs, pipeline/scripts/anh-cong-khai.itest.mjs]
+    expected: "exit 0; mọi ca ACT-AC-* và AC2-AC-* của bộ dựng ảnh vẫn ok, không ca nào bị sửa kỳ vọng; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.test.ht69_canh
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-gan-tin.test.mjs]
+    expected: "exit 0, đúng 1 ca chạy: 'VT1-AC-4/chot-tin-anh' ok; tệp pipeline/sync-cloud-gan-tin.test.mjs không đổi so với main. Mốc trước vòng (21/12, main 9b7f74402): cùng lệnh đỏ, nêu «IMAGE_ONLY_ROWS thiếu bảng con của tin: offer_area_band, media_public»; không DB, không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: config:executors.test.ht69_don_thuan
+    paths: [pipeline/scripts/don-anh-tin-anh.mjs, pipeline/lib/day-anh.mjs, pipeline/scripts/don-anh-tin-anh.test.mjs]
+    expected: "exit 0, không DB; 'HT69-AC-10 đích theo DB' ok: ma trận viết trước bốn ô (oneinvest × supabase chạy tới cửa kế · DB khác × supabase dừng nêu tên DB · oneinvest × thu-muc dừng · DB khác × thu-muc chạy tới cửa kế), ô dừng chỉ có một câu hỏi tên DB; 'HT69-AC-10 trả lời xoá' ok: 2xx → xoa; 404 và 400 thân JSON not_found hay NoSuchKey → khong_co; 404 thân không JSON, 404 JSON rỗng, 404 JSON khác khuôn, Bucket not found, 403, 500 → ném; mọi ca HT69-AC-9 đích xoá cũ còn đủ trừ ca 404 thân rỗng đổi chiều; nằm trong npm test của pipeline; không skip"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E13
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, pipeline/package.json, pipeline/tests/tin-anh-len-cloud.itest.mjs, pipeline/scripts/tin-anh-luoc-do.test.mjs, db/migrations/**, .github/workflows/ci-test.yml, pipeline/anh-cong-khai.mjs, pipeline/scripts/do-anh-cong-khai.mjs, pipeline/lib/anh-cong-khai-mau.mjs, pipeline/scripts/do-tin-anh-len-cloud.mjs, pipeline/scripts/don-anh-tin-anh.mjs, pipeline/scripts/anh-cong-khai.itest.mjs, pipeline/sync-cloud-gan-tin.test.mjs, pipeline/lib/day-anh.mjs, pipeline/scripts/don-anh-tin-anh.test.mjs]
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi pipeline/anh-cong-khai.mjs) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 30 (vòng 2 của hồ sơ này). GS phán 22/12, theo mẫu E9 của HT73."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

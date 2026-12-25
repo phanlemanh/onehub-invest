@@ -1,13 +1,15 @@
 import type { PoolClient } from "pg"
 
 import { pool } from "../db"
+import { CHE_O_SYNC, bangBiDanh, docNguon } from "./people-nguon"
 import { maskSourceNames, type SourceNameEntry } from "../mask-source-names"
 import { ALIAS_KIND } from "../vocab.generated"
 
 /**
  * Danh bạ người trên Ops (`danh-ba-nguoi-tren-ops`) — truy vấn của /ops/people và /ops/people/[partyKey].
- * Chỉ đọc bốn bảng 055 (parties, registry_aliases, party_roles) và nhãn ở ref_lookup; bảng chỉ ở máy thu (Hỏi-3 của
- * DB2b), trên cloud trang không gọi. Không ghi gì: nhãn môi giới là suy luận tính lúc đọc (ADR-0016 §8), không vào cột.
+ * Chỉ đọc parties, party_aliases (máy thu: view 177; cloud: bảng — NG5), party_roles và nhãn ở ref_lookup; cùng câu chạy ở máy
+ * thu và trên cloud. Không ghi gì: nhãn môi giới là suy luận tính lúc đọc (ADR-0016 §8), không vào cột. Trên cloud giá trị bí danh
+ * tên mang tên nguồn thật đã về NULL trước khi rời máy (sync-cloud, luật 6).
  */
 
 type Q = Pick<PoolClient, "query">
@@ -38,7 +40,7 @@ export type DanhSachNguoi = { rows: NguoiHang[]; total: number; page: number; pa
 
 export type TongQuan = { nguoi: number; vaiSong: number; theoNguon: { source: string; nguoi: number }[] }
 
-export type BiDanh = { kind: string; label: string; value: string; source: string; firstSeen: string; retired: boolean }
+export type BiDanh = { kind: string; label: string; value: string | null; source: string; firstSeen: string; retired: boolean }
 
 export type TinDaDang = { subjectKey: string; method: string; methodLabel: string; tier: string; tierLabel: string; observedAt: string }
 
@@ -92,23 +94,26 @@ export function chuanHoaSdtTim(q: string): string | null {
 /**
  * Giá trị bí danh để hiện: vai dưới Vận hành → null (ẩn); SĐT số gốc (`sdt`, E.164) → số tách nhóm (Hỏi-B: vai Vận hành
  * và admin xem được); SĐT băm đời trước → 8 ký tự đầu; tên và tài khoản đi qua bộ che tên nguồn chung (một tên người
- * bán S06 ở máy thu chứa tên nguồn thật) — danh sách tên rỗng thì «—» (đóng chặt).
+ * bán S06 ở máy thu chứa tên nguồn thật) — danh sách tên rỗng thì «—» (đóng chặt). Trên cloud sổ là `CHE_O_SYNC` (đã che ở bước sync,
+ * NG5): hiện nguyên giá trị; giá trị NULL (bí danh tên mang tên nguồn, sync đã bỏ) → «—».
  */
-export function hienBiDanh(kind: string, value: string, entries: SourceNameEntry[], xem: boolean): string | null {
+export function hienBiDanh(kind: string, value: string | null, entries: SourceNameEntry[], xem: boolean): string | null {
   if (!xem) return null
+  if (value == null) return "—"
   if (kind === ALIAS_KIND.sdt) return fmtPhone(value)
   if (kind === ALIAS_KIND.sdt_bam) return `${value.slice(0, 8)}…`
+  if (entries === CHE_O_SYNC) return value
   return maskSourceNames(value, entries) ?? "—"
 }
 
 /** Khớp tìm: bí danh tên hoặc tài khoản còn dùng chứa chuỗi tìm (không phân biệt hoa thường), hoặc bí danh số gốc còn dùng đúng bằng số đã chuẩn hoá ($3). */
-const LOC = `p.status = 'active' AND ($1::text IS NULL OR p.source = $1)
+const locNguoi = (bd: string) => `p.status = 'active' AND ($1::text IS NULL OR p.source = $1)
   AND ($2::text = '' OR EXISTS (
-    SELECT 1 FROM registry_aliases a
+    SELECT 1 FROM ${bd} a
     WHERE a.object_key = p.party_key AND a.retired_at IS NULL AND a.kind IN ('${ALIAS_KIND.ten}', '${ALIAS_KIND.tai_khoan_nguon}')
       AND strpos(lower(a.value), lower($2)) > 0)
     OR ($3::text IS NOT NULL AND EXISTS (
-      SELECT 1 FROM registry_aliases a
+      SELECT 1 FROM ${bd} a
       WHERE a.object_key = p.party_key AND a.retired_at IS NULL AND a.kind = '${ALIAS_KIND.sdt}' AND a.value = $3)))`
 
 export async function danhBaTongQuan(q: Q = pool): Promise<TongQuan> {
@@ -126,6 +131,8 @@ export async function danhBaTongQuan(q: Q = pool): Promise<TongQuan> {
 }
 
 export async function danhSachNguoi(loc: LocNguoi, q: Q = pool): Promise<DanhSachNguoi> {
+  const BD = bangBiDanh(await docNguon(q))
+  const LOC = locNguoi(BD)
   const tim = loc.q.trim()
   const sdt = chuanHoaSdtTim(tim)
   const { rows: dem } = await q.query<{ n: number }>(`SELECT count(*)::int AS n FROM parties p WHERE ${LOC}`, [loc.source, tim, sdt])
@@ -137,22 +144,22 @@ export async function danhSachNguoi(loc: LocNguoi, q: Q = pool): Promise<DanhSac
             (SELECT count(DISTINCT r.subject_key) FROM party_roles r
              WHERE r.party_key = p.party_key AND r.role = 'nguoi_dang' AND r.retracted_at IS NULL)::int AS so_tin
      FROM parties p WHERE ${LOC}
-     ORDER BY ($6::boolean AND EXISTS (SELECT 1 FROM registry_aliases a
+     ORDER BY ($6::boolean AND EXISTS (SELECT 1 FROM ${BD} a
                  WHERE a.object_key = p.party_key AND a.retired_at IS NULL AND a.kind = 'sdt')) DESC,
               so_tin DESC, p.party_key LIMIT $4 OFFSET $5`,
     [loc.source, tim, sdt, PAGE_SIZE, (page - 1) * PAGE_SIZE, loc.uuTienSo === true],
   )
   const keys = nguoi.map((r) => r.party_key)
   const { rows: bd } = keys.length
-    ? await q.query<{ object_key: string; kind: string; value: string }>(
-        `SELECT object_key, kind, value FROM registry_aliases
+    ? await q.query<{ object_key: string; kind: string; value: string | null }>(
+        `SELECT object_key, kind, value FROM ${BD} a
          WHERE object_key = ANY($1) AND retired_at IS NULL ORDER BY first_seen DESC, id DESC`,
         [keys],
       )
     : { rows: [] }
-  const theoNguoi = new Map<string, { kind: string; value: string }[]>()
+  const theoNguoi = new Map<string, { kind: string; value: string | null }[]>()
   for (const a of bd) theoNguoi.set(a.object_key, [...(theoNguoi.get(a.object_key) ?? []), a])
-  const dau = (ds: { kind: string; value: string }[], kind: string) => ds.find((a) => a.kind === kind)?.value ?? null
+  const dau = (ds: { kind: string; value: string | null }[], kind: string) => ds.find((a) => a.kind === kind)?.value ?? null
   return {
     total,
     page,
@@ -184,9 +191,10 @@ export async function motNguoi(key: string, q: Q = pool): Promise<MotNguoi | nul
     [key],
   )
   if (!p[0]) return null
+  const BD = bangBiDanh(await docNguon(q))
   const [aliases, tin, dem] = await Promise.all([
-    q.query<{ kind: string; label: string | null; value: string; source: string; first_seen: Date; retired_at: Date | null }>(
-      `SELECT a.kind, l.label_vi AS label, a.value, a.source, a.first_seen, a.retired_at FROM registry_aliases a
+    q.query<{ kind: string; label: string | null; value: string | null; source: string; first_seen: Date; retired_at: Date | null }>(
+      `SELECT a.kind, l.label_vi AS label, a.value, a.source, a.first_seen, a.retired_at FROM ${BD} a
        LEFT JOIN ref_lookup l ON l.lookup_name = 'alias_kind' AND l.lookup_value = a.kind
        WHERE a.object_key = $1 ORDER BY a.retired_at NULLS FIRST, a.first_seen, a.id`,
       [key],

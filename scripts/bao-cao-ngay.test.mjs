@@ -233,6 +233,19 @@ describe("gom() trên DB local (chỉ đọc)", async () => {
   });
 });
 
+test("Q1 không đếm kho-luot-thu (thẻ nguồn kho ở /ops/collections); kiểm khác vẫn đếm, dòng không đỏ không đếm", async () => {
+  const { dongDoQ1 } = await import("./lib/bao-cao-ngay.mjs");
+  const rows = [
+    { check_name: "kho-luot-thu", entity: "S10", status: "fail" },
+    { check_name: "do3-thay-doi", entity: "x", status: "fail" },
+    { check_name: "freshness", entity: "S01/vn", status: "pass" },
+  ];
+  assert.deepEqual(dongDoQ1(rows), [{ nhan: "do3-thay-doi:x" }]);
+  // Báo cáo thật phải đi qua đúng hàm này: câu đọc dq của gom() không được tự lọc dòng đỏ ở chỗ khác.
+  const ma = readFileSync(new URL("./bao-cao-ngay.mjs", import.meta.url), "utf8");
+  assert.match(ma, /tachDaBiet\(dongDoQ1\(dq\), "Q1"/);
+});
+
 describe("ô đã biết và ngày thu trọn (07/11, liên lạc soát báo cáo ngày đầu)", async () => {
   const { tachDaBiet } = await import("./lib/bao-cao-ngay.mjs");
   const { ngayTron } = await import("./bao-cao-ngay.mjs");

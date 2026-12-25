@@ -1,0 +1,55 @@
+schema_version: 1
+feature_slug: nang-kit-3-11-0
+# Không eval nào chạm DB. E5, E6 cần cả gói 3.10.0 và 3.11.0 trong bộ đệm của máy chấm (hôm nay chỉ Mac mini có); thiếu thì thoát 2.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E1
+    paths: [.claude/settings.json, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   settings.json ghim v3.11.0, phần còn lại trùng main <sha merge-base>'. Chiều đỏ cùng hàm: bản nền cho 'ref là v3.10.0', bản xoá permissions cho 'khác nền ở permissions'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E2
+    paths: [lib/ac-line.cjs, lib/chan-lo-trinh.cjs, lib/do-san-tren-nen.cjs, lib/eval-yaml.cjs, lib/evidence-core.cjs, lib/gap-probe.cjs, lib/ho-goi.cjs, lib/khoa-mac-dinh.cjs, lib/lop-nhin-thay.cjs, lib/md-section.cjs, lib/nguong-o-co-hoi.cjs, lib/nhan-canh-gay.cjs, lib/out-of-contract.cjs, lib/workspace-record.cjs, scripts/can-cu-s1.cjs, scripts/doc-ci-trang-thai.cjs, scripts/gio-may.mjs, scripts/ho-so-tom-tat.cjs, scripts/khong-can-nguoi.mjs, scripts/lo-trinh-khoa.cjs, scripts/lo-trinh.mjs, scripts/luat-san-pham.cjs, scripts/pre-merge-check.sh, scripts/product-map.mjs, scripts/recheck-evidence.cjs, scripts/so-khoa.cjs, scripts/trang-thai-ho-so.cjs, scripts/tri-thuc-khoa.cjs, scripts/tri-thuc-nguon.cjs, scripts/tri-thuc-tra.cjs, scripts/tri-thuc.mjs, scripts/tro-ly-quyet-dinh.cjs, skills/acceptance/references/opportunity-template.md, skills/acceptance/references/tri-thuc-template.md, _acceptance/nang-kit-3-11-0/rang/do.mjs, _acceptance/nang-kit-3-11-0/rang/tep-v3.11.0.txt]
+    expected: "exit 0; dòng 'ok   34/34 tệp chép CI trùng thẻ v3.11.0' và, ở máy có ~/dev/delivery-loop, dòng 'ok   bảng băm trùng kho kit ở thẻ cf27e6075, phủ đủ N tệp của danh sách chép'. Chiều đỏ trên bản chép tạm: đặt lưới của nền thì 'lệch scripts/pre-merge-check.sh', xoá tệp mới thì 'thiếu lib/khoa-mac-dinh.cjs'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E3
+    long_running: 10
+    paths: [scripts/pre-merge-check.sh, scripts/*.cjs, lib/*.cjs, _acceptance/config.yaml, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   lưới 3.10.0 và lưới của nhánh cùng mã a/a, n/n dòng, lệch 0' với n > 500 (hai lưới chạy trọn kho trên cùng cây, cùng --base 619e2029c). Dòng 'hai lưới chạy hai lớp chép khác nhau' in băm hai bên. Chiều đỏ: sửa một dòng thì phép so nêu '[SUA]'; bản chép bỏ lib/khoa-mac-dinh.cjs in NOTE nêu 'thiếu lib/khoa-mac-dinh.cjs'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E4
+    paths: [_acceptance/config.yaml, .github/workflows/acceptance-gate.yml, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; dòng 'ok   N tệp đổi, không tệp nào là config.yaml, workflow hay hồ sơ khác' với N > 0. Chiều đỏ cùng hàm: thêm _acceptance/config.yaml hay một tệp của hồ sơ HT65 vào danh sách thì nêu đúng tệp ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E5
+    paths: [scripts/**, .claude/**, docs/plan/lo-trinh.json, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; mười ba dòng ok. Không đường gói nào còn 3.10.0 dưới scripts/ và .claude/. Ba tệp test chạy ở thư mục nhà tạm chỉ có gói 3.11.0, không đặt biến trỏ gói: 0 đỏ, 0 bỏ. check-lo-trinh static ở nhà ấy chạy tới dòng kết, đỏ đúng hai dòng răng phủ có rc=0 và đủ mã. gen-registry có cùng từng ca trên cây nền (helper trỏ 3.10.0) và cây nhánh (helper trỏ 3.11.0); test này không đọc gói kit nên phép đo so hai cây. Chiều đỏ: ba tệp ở nền bị nêu 'còn 3.10.0'; nhà chỉ có gói 3.10.0 thì ba tệp test đỏ hay bỏ ca và check-lo-trinh có FAIL; răng phủ rc=1 thì bị nêu; script chết sớm thì 'không có dòng kết'; thêm dòng FAIL lạ thì bị nêu; gen-registry hỏng thì khác ca M2-AC-6. Máy chưa có gói 3.11.0 thì thoát 2 'thiếu tiền đề'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: node _acceptance/nang-kit-3-11-0/rang/do.mjs E6
+    paths: [_acceptance/nang-kit-3-11-0/may/kit-may.py, _acceptance/nang-kit-3-11-0/rang/do.mjs]
+    expected: "exit 0; hai mươi ba dòng ok trên năm máy tạm (trọn vòng, bản lạ, chép dở, bản cũ hỏng, kiểm), mọi lượt cùng một giây đồng hồ. Sau mỗi lần nâng hay lùi, phép đo tự đọc sổ cài và so byte bộ đệm với gói thật, không dựa câu ĐẠT. Nâng khi chưa sao lưu thoát 1; chợ đã lên 3.12.0 thì thoát 1 'chưa cài gói nào' và máy chưa đổi; hỏng ở dispatch thoát 1, chạy lại nâng nốt mọi bản ghi user, project, local của kho, kho khác nguyên; lùi đưa sổ về từng trường như trước, trừ kho đã ở 3.11.0 từ trước thì về 3.10.0 và bị nêu tên; gói chép dở được đặt lại từ chợ; bản sao lưu và bản cũ cùng hỏng thì lùi dừng, chưa đổi gì; mỗi vế của lệnh kiểm có một ca hỏng riêng. Lệnh claude là bản giả; lượt diễn với claude thật ghi ở docs/plan/nang-kit-3-11-0.md. Máy thiếu gói 3.9.0, 3.10.0 hay 3.11.0 thì thoát 2 'thiếu tiền đề'."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: judgment
+    inputs: [docs/plan/nang-kit-3-11-0.md, _acceptance/nang-kit-3-11-0/may/kit-may.py]
+    question: "Một người giám sát chỉ có hai tệp này. Tài liệu có đủ và đúng thứ tự: điều kiện trước khoảng ngừng; ngừng cấp lượt; xác nhận khe trống trên cả hai máy; sao lưu; gộp PR; nâng M5 và Mac mini; nâng lõi của đợt từ gói mới; thử một dãy trước khi cấp lại không? Mỗi bước có lệnh chép chạy được và câu «đạt khi» không? Mục lùi có nói cách lùi và câu «đạt khi» cho từng máy không, và mô tả của nó có khớp với việc lệnh lui trong kit-may.py làm không?"
+    paths: [docs/plan/nang-kit-3-11-0.md, _acceptance/nang-kit-3-11-0/may/kit-may.py]
+    expected: "Mọi vế có, mỗi vế trích được một dòng; không câu nào ở mục lùi nói khác điều hàm lui làm."
+    evidence_required: [run_id, verdict, rationale]

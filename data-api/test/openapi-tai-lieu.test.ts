@@ -8,7 +8,7 @@
  * bản thật → rỗng, bản chép bị phá một chỗ → đúng thông điệp.
  */
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -24,6 +24,7 @@ process.env.NODE_ENV = "test";
 const { serversTu, taoTaiLieuOpenapi } = await import("../src/contract/openapi.js");
 const { KIND } = await import("../src/routes/listings.js");
 const { chuanHoaDuong } = await import("../src/contract/route-layers.js");
+const { PROJECT_KEYS } = await import("../src/contract/project.js");
 const { default: app } = await import("../src/app.js");
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -137,7 +138,7 @@ const MA_TRAN_AC3: Record<string, string[]> = {
   "/v1/price-stats": ["area", "market"],
   "/v1/properties": ["project", "limit", "offset"],
   "/v1/properties/lookup": ["project", "building", "unitNumber"],
-  "/v1/projects": ["q", "limit", "offset"],
+  "/v1/projects": ["q", "stateOrProvince", "updatedSince", "limit", "offset"],
 };
 
 function kiemThamSoTruyVan(doc: Doc): string[] {
@@ -227,7 +228,7 @@ test("PB27-AC-3 tham số truy vấn", async () => {
   const doc = await docQuaApp({});
   let so = 0;
   for (const ds of Object.values(MA_TRAN_AC3)) so += ds.length;
-  assert.equal(so, 21, "PB27 số ô AC-3 đổi"); // 18 + q, limit, offset của /v1/projects (DN4)
+  assert.equal(so, 23, "PB27 số ô AC-3 đổi"); // 18 + q, limit, offset của /v1/projects (DN4) + stateOrProvince, updatedSince (PB41)
   const nguonApp = readFileSync(path.join(GOC, "src/app.ts"), "utf8");
   const tep = docNguonRoute();
   assert.ok(Object.keys(tep).length >= 7, "PB27 quét thiếu tệp route");
@@ -392,4 +393,132 @@ test("PB27-AC-7 hợp lệ OAS 3.1", async () => {
   for (const [ten, doc] of [["openapi 3.1.x", saiBan], ["mã phản hồi abc", maChu]] as Array<[string, Doc]>) {
     assert.equal((await hopLe(doc)).valid, false, `PB27 bộ kiểm OAS nhận bản hỏng: ${ten}`);
   }
+});
+
+// ── PB41 AC-9: đường dự án cho bên giữ bản sao ────────────────────────────────────────────────────────────────────────────────────
+/** Ba điều bên gọi phải đọc được, mỗi điều ở đúng chỗ của nó trong tài liệu. */
+const BA_DIEU: Record<string, { cho: string[]; phai: RegExp }> = {
+  "moc-tu-asof": { cho: ["paths", "/v1/projects", "get", "parameters", "updatedSince", "description"], phai: /the meta\.asOf you stored[^.]*, never your own clock/ },
+  "asof-doi-doc-lai": { cho: ["components", "schemas", "ProjectListMeta", "properties", "asOf", "description"], phai: /changes between two pages[^.]*first page/ },
+  "gio-khong-tinh-gia": { cho: ["components", "schemas", "Project", "properties", "modificationTimestamp", "description"], phai: /không tính sáu trường giá và quỹ căn/ },
+};
+/** Nút cha và khoá cuối của một chỗ; mảng (parameters) tra theo `name`. */
+function toi(doc: Doc, cho: string[]): [any, string] {
+  let x = doc;
+  for (const k of cho.slice(0, -1)) x = Array.isArray(x) ? x.find((p: any) => p.name === k) : x?.[k];
+  return [x, cho[cho.length - 1]];
+}
+const kiemBaDieu = (doc: Doc): string[] => Object.entries(BA_DIEU).flatMap(([ten, { cho, phai }]) => {
+  const [cha, k] = toi(doc, cho);
+  return phai.test(String(cha?.[k] ?? "")) ? [] : [`PB41 tài liệu thiếu điều: ${ten}`];
+});
+
+test("PB41-tai-lieu/ba-dieu: mốc từ asOf, asOf đổi thì đọc lại, giờ đổi không tính giá — bỏ điều nào đỏ điều ấy", async () => {
+  const doc = await docQuaApp({});
+  assert.deepEqual(kiemBaDieu(doc), []);
+  for (const [ten, { cho }] of Object.entries(BA_DIEU)) {
+    const hong = chep(doc);
+    const [cha, k] = toi(hong, cho);
+    cha[k] = "x";
+    assert.deepEqual(kiemBaDieu(hong), [`PB41 tài liệu thiếu điều: ${ten}`]);
+  }
+});
+
+test("PB41-tai-lieu/khong-ghep-loc: giữ bản sao thì không ghép updatedSince với q hay stateOrProvince — nói ở openapi và README", async () => {
+  // Dự án đổi tỉnh hay đổi tên rời khỏi bộ lọc nên không hiện trong phần đổi đã lọc: bản sao giữ giá trị cũ mãi.
+  const doc = await docQuaApp({});
+  const moc = doc.paths["/v1/projects"].get.parameters.find((x: any) => x.name === "updatedSince").description;
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+  for (const chu of [moc, readme]) assert.match(chu, /Do not combine .{0,30}with `?q`? or `?stateOrProvince`? when keeping a copy/);
+});
+
+test("PB41-tai-lieu/khuon: mọi khoá dự án có mô tả, trả lời khai meta, khai lỗi 400, 404, 503", async () => {
+  const doc = await docQuaApp({});
+  const p = doc.components.schemas.Project.properties;
+  assert.deepEqual(PROJECT_KEYS.map((k) => k.key).filter((k) => !p[k]?.description), []);
+  const ds = doc.paths["/v1/projects"].get.responses;
+  assert.deepEqual(ds["200"].content["application/json"].schema.properties.meta, { $ref: "#/components/schemas/ProjectListMeta" });
+  assert.deepEqual(doc.components.schemas.ProjectListMeta.required, ["total", "limit", "offset", "asOf"]);
+  assert.match(ds["400"].description, /BAD_REQUEST/);
+  assert.match(ds["503"].description, /DIRECTORY_UNAVAILABLE/);
+  const mot = doc.paths["/v1/projects/{projectId}"].get.responses["404"].description;
+  for (const x of [/NOT_FOUND/, /MERGED[^;]*mergedInto/, /RETIRED/]) assert.match(mot, x);
+  const tinh = doc.paths["/v1/projects"].get.parameters.find((x: any) => x.name === "stateOrProvince");
+  assert.equal(tinh.schema.pattern, "^VN-[A-Z0-9]{2,3}$");
+});
+
+/** Dấu vết ghi chú nội bộ trong chữ công khai: mã quyết định, mục tài liệu, số migration, «lời <ngày>». */
+const GHI_CHU_NOI_BO = /ADR-\d+|ROADMAP|§|migration \d+|lời \d{1,2}\/\d{1,2}/;
+/** Mã việc bắt theo HÌNH (một tới bốn chữ hoa rồi số), không theo danh sách tiền tố; ba mốc không có số thì gọi tên. */
+const MA_VIEC = /\b[A-Z]{1,4}\d+[A-Za-z0-9]*\b|\b[A-Z]{2,4}\.\d+|\b(?:MSA|MSB|DBG)\b/g;
+/** Cùng hình mà không phải mã việc: lớp dữ liệu, mã nguồn, tên thuật toán; «A-Z0-9» là lớp ký tự trong pattern. */
+const KHONG_PHAI_MA = /^(?:L[0-3]|S\d{2}|S0x|SHA256)$/;
+const maViecTrong = (chu: string): string[] => (chu.replaceAll("A-Z0-9", "").match(MA_VIEC) ?? []).filter((x) => !KHONG_PHAI_MA.test(x));
+const coGhiChu = (chu: string): boolean => GHI_CHU_NOI_BO.test(chu) || maViecTrong(chu).length > 0;
+/** Mọi chữ của cả tài liệu, không riêng đường dự án. */
+function kiemGhiChu(doc: Doc): string[] {
+  const loi: string[] = [];
+  const di = (x: any, cho: string): void => {
+    if (typeof x === "string") { if (coGhiChu(x)) loi.push(`PB41 ghi chú nội bộ ở ${cho}`); return; }
+    if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) di(v, `${cho}.${k}`);
+  };
+  for (const [ten, x] of Object.entries(doc)) di(x, ten);
+  return loi;
+}
+
+test("PB41-tai-lieu/khong-ghi-chu-noi-bo: /openapi.json không mang mã quyết định, mã việc, số migration hay ngày chốt", async () => {
+  const doc = await docQuaApp({});
+  assert.deepEqual(kiemGhiChu(doc), []);
+  const hong = chep(doc);
+  hong.components.schemas.Project.properties.slug.description += " (ADR-0013 §2)";
+  assert.deepEqual(kiemGhiChu(hong), ["PB41 ghi chú nội bộ ở components.schemas.Project.properties.slug.description"]);
+});
+
+test("PB41-tai-lieu/ma-viec-moi-tien-to: mẫu quét bắt mọi mã đang có trong lộ trình của kho", (t) => {
+  const tep = path.join(GOC, "../docs/plan/lo-trinh.json");
+  if (!existsSync(tep)) return t.skip("bản công khai không có tệp lộ trình");
+  const ma = new Set<string>();
+  const di = (x: any): void => {
+    if (!x || typeof x !== "object") return;
+    if (typeof x.ma === "string") ma.add(x.ma);
+    Object.values(x).forEach(di);
+  };
+  di(JSON.parse(readFileSync(tep, "utf8")));
+  assert.ok(ma.size > 500, `PB41 chỉ đọc được ${ma.size} mã`);
+  assert.deepEqual([...ma].filter((m) => !coGhiChu(`tên dự án (câu nối ${m}); null khi không có`)), []);
+  for (const x of ["lớp L0, L3", "mã S0x hoặc S01", "^VN-[A-Z0-9]{2,3}$", "số E.164", "HMAC-SHA256", "2026-12-21T03:00:00Z"]) {
+    assert.ok(!coGhiChu(x), `PB41 bắt nhầm «${x}»`);
+  }
+});
+
+test("PB41-tai-lieu/khong-ghi-chu-o-trang: mọi trang /docs và README không mang ghi chú nội bộ", async () => {
+  const doc = async (duong: string) => {
+    const r = await app.request(duong);
+    assert.equal(r.status, 200, duong);
+    return r.text();
+  };
+  const trang = new Set(["/docs", ...[...(await doc("/docs")).matchAll(/href="(\/docs[^"#]*)"/g)].map((m) => m[1])]);
+  assert.ok(trang.size >= 9, `PB41 chỉ thấy ${trang.size} trang`);
+  const chu = new Map<string, string>([["README.md", readFileSync(path.join(GOC, "README.md"), "utf8")]]);
+  for (const d of trang) chu.set(d, await doc(d));
+  const lech = (m: Map<string, string>) => [...m].filter(([, x]) => coGhiChu(x)).map(([ten, x]) => `${ten}: ${maViecTrong(x).join(" ")}`);
+  assert.deepEqual(lech(chu), []);
+  const hong = new Map(chu).set("/docs/errors", `${chu.get("/docs/errors")} (HT69)`);
+  assert.deepEqual(lech(hong), ["/docs/errors: HT69"]);
+});
+
+test("PB42-tai-lieu/mo-ta: subdivisionName là dự án gần toà nhất, complexName là phân khu, không phải cụm", async () => {
+  const doc = await docQuaApp({});
+  const soat = (d: Doc): string[] => {
+    const p = d.components.schemas.PropertyBuilding.properties;
+    const loi: string[] = [];
+    if (!String(p.subdivisionName?.description).includes("dự án gần toà nhất")) loi.push("PB42 mô tả subdivisionName");
+    if (!String(p.complexName?.description).includes("phân khu của dự án ấy, không phải cụm")) loi.push("PB42 mô tả complexName");
+    if (JSON.stringify(d).includes("phân khu hay cụm")) loi.push("PB42 còn chữ «phân khu hay cụm»");
+    return loi;
+  };
+  assert.deepEqual(soat(doc), []);
+  const hong = chep(doc);
+  hong.components.schemas.PropertyBuilding.properties.complexName.description = "phân khu hay cụm";
+  assert.deepEqual(soat(hong), ["PB42 mô tả complexName", "PB42 còn chữ «phân khu hay cụm»"]);
 });

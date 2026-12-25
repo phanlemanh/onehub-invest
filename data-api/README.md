@@ -69,8 +69,9 @@ npm run dev
 | GET | `/v1/properties/lookup?project=&building=&unitNumber=` | Property: look up ONE unit you already know by project + building + unit number |
 | GET | `/v1/properties/:universalPropertyId` | Property: one building |
 | GET | `/v1/properties/:universalPropertyId/units/:unitKey` | Property: one unit |
-| GET | `/v1/projects?q=` | Projects (project directory): search by name — accents and case ignored; `buildingCount` equals the `meta.total` of `/v1/properties?project=<projectId>` |
-| GET | `/v1/projects/:projectId` | One project — developer, legal status, scale, developer price and inventory when published (null otherwise) |
+| GET | `/v1/projects?q=&stateOrProvince=` | Projects (project directory), active ones by name: search by name — accents and case ignored — and filter by province (`VN-HN`); `buildingCount` equals the `meta.total` of `/v1/properties?project=<projectId>`, a few hours apart at most |
+| GET | `/v1/projects?updatedSince=` | Projects changed after a time, whatever their status — to keep a copy in sync (see below) |
+| GET | `/v1/projects/:projectId` | One project — developer, legal status, scale, developer price and inventory when published (null otherwise); `404 MERGED` with `mergedInto`, or `404 RETIRED` |
 | GET | `/v1/me` | Your API key: data layers, daily caps, usage today, key expiry — does not count against your quota |
 | GET | `/v1/deals` | **410 Gone** — merged into `/v1/listings?minBelowMedianPct=` |
 | GET | `/v1/asset-stats` | **410 Gone** — renamed `/v1/price-stats` |
@@ -110,7 +111,8 @@ Every item carries every key below (`null` when it does not apply to that `kind`
 | `city` | City (ward name) | `phuong` · `area.name` |
 | `mlsAreaMinor`, `mlsAreaMajor` | MLSAreaMinor (ward id), MLSAreaMajor (market id) | `area.id`, `marketId` · `market.id` |
 | `latitude`, `longitude` | Latitude, Longitude (`null` where the database has no coordinates column) | `lat`, `lng` |
-| `buildingName`, `unitFloorLocation`, `streetName` | BuildingName, UnitFloorLocation, StreetName (text as written on the listing) | — |
+| `buildingName`, `unitFloorLocation` | BuildingName, UnitFloorLocation (text as written on the listing) | — |
+| `streetName` | StreetName (street name from the listing; house numbers and alley numbers are removed, the alley word stays: "Hẻm Phạm Văn Chiêu"; `null` when the listing gives no street name) | — |
 | `stories`, `frontageLength` | Stories (integer), FrontageLength (metres) | — |
 | `subdivisionName` | SubdivisionName (project name, from the project-level price rank) | — |
 | `onMarketTimestamp` | OnMarketTimestamp | `firstSeen` |
@@ -157,8 +159,8 @@ The single key list is `src/contract/property.ts`; `/openapi.json` publishes it 
 | `universalPropertyId` | Building.UniversalPropertyId | building UPI (`urn:vnre:upi:1:VN:<ISO 3166-2>:<buildingKey>`) |
 | `buildingKey` | Building.BuildingKey | opaque `bld_…` key |
 | `buildingName` | Building.BuildingName | building name |
-| `complexName` | Building.ComplexName | sub-zone of the project |
-| `subdivisionName` | Building.SubdivisionName | project name |
+| `complexName` | Building.ComplexName | sub-zone (phân khu) of that project, never the smaller cluster inside it; null when the building is in no sub-zone |
+| `subdivisionName` | Building.SubdivisionName | name of the nearest project above the building |
 | `projectId` | extension | project node id — pass it as `?project=` |
 | `city` | Building.City | ward (Vietnamese addresses are ward + province) |
 | `stateOrProvince` | Building.StateOrProvince | ISO 3166-2:VN code (local value — the DD lookup lists US/CA states) |
@@ -177,7 +179,22 @@ Rules: units are looked up one at a time — there is no unit listing, no floor/
 unit does not lead to another. Source-system codes are never returned and never accepted as input
 (`400 SOURCE_CODE_NOT_ACCEPTED`). Ambiguous names return `400 AMBIGUOUS_PROJECT` / `AMBIGUOUS_BUILDING` /
 `AMBIGUOUS_UNIT`; merged records return `404 MERGED` with `mergedInto`. Where the directory tables are absent the routes
-return `503 DIRECTORY_UNAVAILABLE` — today the directory lives only on the collection machine, not on the cloud database.
+return `503 DIRECTORY_UNAVAILABLE`.
+
+#### Project — keeping a copy
+
+A `projectId` never changes and never disappears silently. To keep your own list:
+
+1. Read every page of `/v1/projects?limit=100` once. Store the projects and `meta.asOf`.
+2. Later, read every page of `/v1/projects?updatedSince=<the meta.asOf you stored>`, update your copy by `projectId`, store the
+   new `meta.asOf`. Never use your own clock as `updatedSince`: changes are stamped before they are published, so you would miss some.
+3. If `meta.asOf` changes between two pages, the list was refreshed: start that read again from the first page.
+4. Do not combine `updatedSince` with `q` or `stateOrProvince` when keeping a copy: a project that changes name or province leaves
+   the filter, so you would never see that change. Read every change, then keep the provinces you need.
+
+Rows from step 2 carry a `status`: `active`, `merged` (use `mergedInto`) or `retired`. Mark merged and retired projects in your copy;
+do not delete what you attached to them. `modificationTimestamp` does not move when only developer price or inventory
+(`builderPrice*`, `inventory*`) changes — those have their own dates; read them again when you need them.
 
 ## Authentication
 

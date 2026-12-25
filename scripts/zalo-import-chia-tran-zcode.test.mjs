@@ -227,7 +227,7 @@ test("2311-5 A chiều đỏ: bản sao bỏ chỗ kẹp → trần đọc gộp
 const kiem1 = ({ bien, tong = "40" } = {}) => voiRoot({ bien, docGop: DG_TREO }, async (root) => {
   const r = await chay(root, { ZALO_IMPORT_TRAN_DOC_GOP: "2", ZALO_IMPORT_TRAN_TONG: tong, ZALO_IMPORT_CANH_BAO: "30" });
   assert.match(r.out, /TIMEOUT: bước đọc gộp vượt trần 2s/, "(1) dòng TIMEOUT của đồng hồ riêng bước đọc gộp");
-  assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143 giây \d+ nhanh 0$/m, "(1) bước bị cắt: ghim JOB STEP mã 143");
+  assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143 giây \d+ nhanh 0( luc \S+)?$/m, "(1) bước bị cắt: ghim JOB STEP mã 143");
   assert.match(r.out, /^JOB FAIL \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143$/m, "(1) bị đồng hồ cắt (không phải dừng sạch 75) thì vẫn là lỗi của bước");
   assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước enrich-run mã 0/m, "(1) CA LÕI: enrich phải VẪN chạy sau khi bước đọc gộp bị cắt");
   assert.doesNotMatch(r.out, /TIMEOUT: lượt vượt trần/, "(1) đồng hồ TỔNG không bắn — đồng hồ riêng cắt bước trước");
@@ -244,7 +244,7 @@ test("2311-5 (1) chiều đỏ: bản sao bỏ đồng hồ riêng → bước t
 const kiem2 = (bien) => voiRoot({ bien, docGop: DG_HOP_DONG }, async (root) => {
   const so = () => (existsSync(join(root, "pipeline", "logs-doc", "so-doc.txt")) ? readFileSync(join(root, "pipeline", "logs-doc", "so-doc.txt"), "utf8").trim().split("\n") : []);
   const r1 = await chay(root, { FIX_DOC_GOP_LAM: "2" });
-  assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 75 giây \d+ nhanh 0$/m, "(2) ghim JOB STEP mã 75 thật của bước");
+  assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 75 giây \d+ nhanh 0( luc \S+)?$/m, "(2) ghim JOB STEP mã 75 thật của bước");
   assert.doesNotMatch(r1.out, /JOB FAIL \[zalo-import-daily\] bước doc-gop-hang-ngay/, "(2) CA LÕI: 75 là dừng sạch, không phải lỗi — không có dòng JOB FAIL");
   assert.match(r1.out, /^JOB WARN \[zalo-import-daily\] bước doc-gop-hang-ngay: hết giờ dừng sạch \(mã 75\) — đi tiếp/m, "(2) một dòng JOB WARN nói bước dừng sạch");
   assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước enrich-run mã 0/m, "(2) enrich chạy ngay lượt đó sau khi đọc gộp dừng sạch");

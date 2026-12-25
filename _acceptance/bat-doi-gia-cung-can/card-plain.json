@@ -1,0 +1,1 @@
+{"feature_plain":"Bật được hai việc cho tin S03 trên máy thu: tách đúng căn đang bị dồn chung một tin, và gộp tin cùng căn chỉ khác giá. Bật bằng một lệnh có kiểm điều kiện, tắt thì về như cũ.","scope_plain":"Chữ ký này phủ migration 176 và hai công tắc trên máy thu. Tạm dừng lượt đẩy cloud là câu hỏi riêng, không nằm trong chữ ký."}

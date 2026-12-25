@@ -112,7 +112,8 @@ export const MA_LOI_DAY_DU: readonly { code: string; status: number; nghia: stri
   { code: "KEY_ENVIRONMENT_MISMATCH", status: 401, nghia: "Khoá thử gọi bản thật, hoặc khoá thật gọi bản mẫu.", viec: "Dùng khoá thử với bản mẫu và khoá thật với bản thật; <code>GET /v1/me</code> trả <code>environment</code> của bản đang gọi." },
   { code: "LAYER_NOT_GRANTED", status: 403, nghia: "Đường này thuộc một lớp dữ liệu mà thoả thuận của khoá không gồm.", viec: "Xem lớp của đường ở trang Lớp dữ liệu và hạn mức; cần thêm lớp thì liên hệ VNRE." },
   { code: "NOT_FOUND", status: 404, nghia: "Đường hoặc bản ghi không có.", viec: "Kiểm lại địa chỉ và mã bản ghi." },
-  { code: "MERGED", status: 404, nghia: "Căn đã gộp vào một căn khác của danh bạ (toà đã gộp không còn trong danh bạ và trả <code>NOT_FOUND</code>); thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
+  { code: "MERGED", status: 404, nghia: "Căn hay dự án đã gộp vào một bản ghi khác của danh bạ (toà đã gộp không còn trong danh bạ và trả <code>NOT_FOUND</code>); thân lỗi có trường <code>mergedInto</code> trỏ bản ghi còn dùng.", viec: "Gọi lại với mã trong <code>mergedInto</code> và thay mã cũ trong dữ liệu của bạn." },
+  { code: "RETIRED", status: 404, nghia: "Dự án đã ngừng trong danh bạ và không có dự án nhận.", viec: "Đánh dấu ngừng ở bản sao của bạn, đừng xoá căn, tin đã gắn." },
   { code: "GONE", status: 410, nghia: "Đường đã gỡ khỏi API.", viec: "Đọc <code>message</code>: nó nêu đường thay thế khi có (ví dụ <code>/v1/deals</code> → <code>/v1/listings?minBelowMedianPct=</code>, <code>/v1/asset-stats</code> → <code>/v1/price-stats</code>); không có thì bỏ đường này. Lời gọi đã tính lượt." },
   { code: "DAILY_QUOTA_EXCEEDED", status: 429, nghia: "Đã hết trần lượt gọi trong ngày của tổ chức bạn.", viec: "Chờ số giây ở đầu <code>Retry-After</code> rồi gọi lại." },
   { code: "INTERNAL_ERROR", status: 500, nghia: "Lỗi không lường trước ở máy chủ.", viec: "Lời gọi đã tính lượt. Thử lại một lần; lặp lại thì báo VNRE kèm giờ gọi, đừng gọi lặp." },
@@ -154,6 +155,28 @@ ${hang}
  */
 export const NHAT_KY: readonly { version: string; ngay: string; commit: string; thay_doi: string[] }[] = [
   {
+    version: "0.3.1",
+    ngay: "2026-12-23",
+    commit: "74173c53344db821ceebb24def62f6afe95e82f6",
+    thay_doi: [
+      "Toà nằm sâu trong dự án (trong một cụm của phân khu chẳng hạn) nay có <code>projectId</code> và <code>subdivisionName</code>: dự án gần toà nhất. Trước đó hai trường này là <code>null</code>.",
+      "<code>complexName</code> của toà trong cụm đổi từ tên cụm sang tên phân khu chứa cụm.",
+      "<code>buildingCount</code>, <code>unitCount</code> của dự án có các toà ấy tăng theo, và <code>/v1/properties?project=</code> trả đủ các toà ấy.",
+    ],
+  },
+  {
+    version: "0.3.0",
+    ngay: "2026-12-21",
+    commit: "82bc3fff98a8121b696cef6c045c81859901309d",
+    thay_doi: [
+      "Danh bạ dự án: <code>/v1/projects</code> tìm dự án theo tên, tên khác hay tên cũ (<code>q</code>), lọc theo tỉnh (<code>stateOrProvince</code>); <code>/v1/projects/&lt;projectId&gt;</code> trả một dự án.",
+      "Giữ bản sao danh sách dự án: <code>updatedSince</code> chỉ trả dự án đổi sau mốc, <code>meta.asOf</code> là mốc cho lần gọi sau. Mỗi dự án có <code>modificationTimestamp</code> và <code>status</code>.",
+      "<code>projectId</code> đã trả ra thì luôn tra được: dự án đã gộp trả <code>404 MERGED</code> kèm <code>mergedInto</code>, dự án đã ngừng trả <code>404 RETIRED</code>.",
+      "Mã nhà <code>universalPropertyId</code> mang tiền tố <code>urn:vnre:upi:</code>. Mã lưu trước đó với tiền tố khác thì lấy lại từ <code>/v1/properties</code>.",
+      "Điều khoản thêm đoạn «Danh bạ dự án.».",
+    ],
+  },
+  {
     version: "0.2.0",
     ngay: "2026-11-28",
     commit: "a80d389d929291e5a81b8ee0cff8ee7421d0676e",
@@ -189,11 +212,18 @@ ${muc}`;
 
 // ── Điều khoản và chính sách dữ liệu ─────────────────────────────────────────────────────────────────────────────────
 
-/** Năm đoạn Mạnh duyệt nguyên văn ở Cổng Phạm vi 13/12 (Hỏi-3). Test so trang với khối trích ở design doc, không với hằng này. */
+/**
+ * Năm đoạn Mạnh duyệt nguyên văn ở Cổng Phạm vi 13/12 (Hỏi-3), và đoạn «Danh bạ dự án.» duyệt 21/12 (PB41 Hỏi-2). Test so trang với
+ * khối trích ở design doc của từng vòng, không với hằng này.
+ */
 const DIEU_KHOAN: readonly [string, string][] = [
   [
     "Phạm vi dùng.",
     "Dữ liệu chỉ dùng trong sản phẩm hay quy trình nội bộ của tổ chức bạn, theo thoả thuận đã ký với VNRE. Không bán lại, không cho thuê lại, không công bố lại dưới dạng bộ dữ liệu.",
+  ],
+  [
+    "Danh bạ dự án.",
+    "Bạn được lưu danh sách dự án (/v1/projects) trong sản phẩm của mình để người dùng của bạn chọn dự án, và được hiện tên dự án cho khách ở những căn, tin mà bạn đang phục vụ. Không phát lại trọn danh sách hay một phần lớn của nó cho bên ngoài, dưới dạng tệp, API hay trang tra cứu. Khi thoả thuận chấm dứt, bạn giữ tên dự án đã gắn vào căn, tin của mình và xoá phần danh sách còn lại trong 30 ngày.",
   ],
   [
     "Liên hệ người bán (lớp L3).",

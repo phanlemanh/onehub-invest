@@ -1,0 +1,96 @@
+{
+ "feature_plain": "Bộ test dài nhất của kho nay chạy tối đa ba phần cùng lúc trên máy M5, và tự bớt phần khi các khe chấm khác đang mở nhiều bản dữ liệu của bộ này. Khe khác mở 0 hoặc 1 bản: ba phần, gần 40 phút (đo thật). Mở 2 bản: hai phần, 56 phút (đo thật). Từ 3 bản: một phần, khoảng 96 phút như trước.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chạy đủ mọi ca, mỗi ca đúng một lần, dù chia mấy phần. Ca nào không chạy hoặc tự bỏ qua thì cả lượt báo đỏ và nêu tên ca, kể cả trên Mac mini."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ tự giảm số phần khi máy thiếu chỗ, và vẫn chạy hết các ca. Giảm khi đĩa sẽ còn dưới 25 GB, hoặc khi đã có 4 bản dữ liệu của bộ test này đang mở."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ đo lại trên M5 bằng mã thật, khi khe chấm khác cũng đang chạy: phải xanh đủ ca và dưới 45 phút. Không thể xuống dưới khoảng 32 phút, vì riêng ca dài nhất mất 31,8 phút."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ nới giờ tối đa của hai ca đang sát ngưỡng: ca suy loại tin (SLT-DC-7/9) từ 1.800 lên 2.700 giây, ca bắt tin giả (AC-8) từ 900 lên 1.350 giây. Điều hai ca kiểm không đổi."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ nguyên lệnh gọi bộ test và cấu hình chung. Dù vậy, việc nào đang chờ gộp mà khai kiểm cả khối xử lý dữ liệu thì vẫn phải chấm lại sau khi thay đổi này vào nhánh chính; phiên giám sát xếp lượt gộp để ít việc bị ảnh hưởng nhất."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG để hai phần dùng chung một bản dữ liệu, không chạm dữ liệu gốc, và không để sót bản tạm trên đĩa, kể cả khi lượt bị tắt ngang."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG để một phần xanh che một phần đỏ: một ca đỏ là cả lượt đỏ và nêu tên ca."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG chia phần trên Mac mini hay trên máy kiểm của GitHub; chỉ M5 chạy tối đa ba phần."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG làm nhanh từng ca. Ca suy loại tin dài thêm nhanh hơn dữ liệu; mới ghi lại nghi vấn, chưa sửa."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG chia phần trên Mac mini, vì máy đó còn chạy bộ thu; một lượt ở đó vẫn khoảng 117 phút."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG chia các bộ test khác."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG dùng lại kết quả lượt trước (HT71, Mạnh đã cho dừng 21/12)."
+  }
+ ],
+ "scope_plain": "Không làm nhanh từng ca; không chia phần trên Mac mini (vẫn khoảng 117 phút); không chia các bộ test khác; không dùng lại kết quả lượt trước (cách của HT71, đã dừng).",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Số phần: đã phủ từ một tới bốn phần (AC-1 đủ ca, AC-4 số phần theo máy)."
+  },
+  {
+   "i": 1,
+   "p": "Loại máy: đã phủ Mac mini, M5, máy không rõ vai và máy kiểm của GitHub (AC-4 số phần theo máy)."
+  },
+  {
+   "i": 2,
+   "p": "Cách một lượt kết thúc: đã phủ xanh, đỏ, ca không chạy, ca tự bỏ qua, bị tắt ngang, thiếu chỗ. Danh sách này do máy tự kê, chưa có nguồn ngoài để đối chiếu."
+  },
+  {
+   "i": 3,
+   "p": "Nơi đọc kết quả: đã phủ lượt chấm, lượt soát hằng ngày và phép kiểm cũ của HT33 bỏ qua ca chỉ máy thu (AC-3 đỏ không bị che, AC-8 không động bên ngoài)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Ban đầu chỉ kiểm lệnh xoá bản dữ liệu tạm có được gọi, không kiểm bản ấy đã mất thật. Đã thêm phép kiểm trên cơ sở dữ liệu thật khi lượt bị tắt ngang."
+  },
+  {
+   "i": 1,
+   "p": "Phép so lấy nhánh chính làm mốc, nên việc sau sửa hợp lệ cũng làm hồ sơ này đỏ. Đã neo vào hai mốc cố định của chính hồ sơ."
+  },
+  {
+   "i": 2,
+   "p": "Mức đĩa phải chừa ghi hai số khác nhau ở hai tài liệu. Đã thống nhất 25 GB và thử cả hai bên ngưỡng."
+  },
+  {
+   "i": 3,
+   "p": "Một ca tự bỏ qua vẫn được tính là xanh. Đã đổi thành đỏ và nêu tên ca."
+  },
+  {
+   "i": 4,
+   "p": "Trên Mac mini, ca bị đổi tên có thể không chạy mà không ai biết. Đã thêm bước đối chiếu tên ca."
+  }
+ ]
+}

@@ -263,6 +263,9 @@ const NGOAI_LE = [
   { suite: "pipeline_a", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như 157-lui.sql" },
   { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/157-lui.sql", ly_do: "như pipeline_a" },
   { suite: "pipeline_b", duong: "_acceptance/anh-tin-cong-khai/ap-may-thu/163-lui.sql", ly_do: "như pipeline_a" },
+  // NG5 (21/12): cùng tiền lệ DA42 — ca NG5-AC-5/ap-md của itest đọc tờ áp để thử đủ năm mục; itest chạy qua eval riêng, không thuộc npm test.
+  { suite: "pipeline_a", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "danh-ba-nguoi-ddl.itest.mjs đọc tờ áp của hồ sơ NG5 để thử đủ năm mục; itest không thuộc npm test" },
+  { suite: "pipeline_b", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "như pipeline_a" },
   { suite: "agent", duong: "app", ly_do: "agent/src/memory/store.ts: giá trị enum source «app», không phải đường dẫn" },
   // Nhận main 16/11: bốn đường mới là chú thích, danh sách bỏ qua, hay thư mục GHI ra — không phải tệp suite nạp.
   { suite: "app", duong: "_acceptance/sao-luu-ma-hoa-b2", ly_do: "scripts/lib/sao-luu-ngoai-may.mjs: chuỗi trong khối chú thích đầu tệp (trỏ hồ sơ), không phải đường lúc chạy" },

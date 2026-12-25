@@ -1,0 +1,38 @@
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-11T02:38:57.324Z
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 566 nhanh 0
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 24 nhanh 0
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 9 nhanh 0
+JOB STEP [cloud-sync] bước trang-thai-chao mã 0 giây 8 nhanh 0
+JOB STEP [cloud-sync] bước bac-du-lieu mã 0 giây 148 nhanh 0
+JOB STEP [cloud-sync] bước do-danh-ba-sdt mã 0 giây 3 nhanh 0
+JOB STEP [cloud-sync] bước do-the-duyet mã 0 giây 0 nhanh 0
+JOB STEP [cloud-sync] bước mau-soat-cuon-chieu mã 0 giây 1 nhanh 0
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 34 nhanh 0
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 2 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-11T03:07:12.919Z
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 554 nhanh 0
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 24 nhanh 0
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 6 nhanh 0
+deadlock detected
+JOB STEP [cloud-sync] bước trang-thai-chao mã 1 giây 8 nhanh 0
+JOB FAIL [cloud-sync] bước trang-thai-chao mã 1
+JOB STEP [cloud-sync] bước bac-du-lieu mã 0 giây 152 nhanh 0
+JOB STEP [cloud-sync] bước do-danh-ba-sdt mã 0 giây 3 nhanh 0
+JOB STEP [cloud-sync] bước do-the-duyet mã 0 giây 0 nhanh 0
+JOB STEP [cloud-sync] bước mau-soat-cuon-chieu mã 0 giây 0 nhanh 0
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 38 nhanh 0
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 2 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-11T03:35:19.244Z
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 540 nhanh 0
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 23 nhanh 0
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 10 nhanh 0
+JOB STEP [cloud-sync] bước trang-thai-chao mã 0 giây 8 nhanh 0
+JOB STEP [cloud-sync] bước bac-du-lieu mã 0 giây 155 nhanh 0
+JOB STEP [cloud-sync] bước do-danh-ba-sdt mã 0 giây 3 nhanh 0
+JOB STEP [cloud-sync] bước do-the-duyet mã 0 giây 0 nhanh 0
+JOB STEP [cloud-sync] bước mau-soat-cuon-chieu mã 0 giây 0 nhanh 0
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 38 nhanh 0
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 2 nhanh 0
