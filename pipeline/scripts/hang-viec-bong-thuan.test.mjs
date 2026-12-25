@@ -291,11 +291,12 @@ test("đối chiếu: đọc log thật khuôn, bỏ snapshot loại khác, đo�
   assert.deepEqual(doan[0].stepHashes, [...soTu(chu).keys()], "băm dòng bước giống bộ nạp sổ");
 });
 
-test("đối chiếu, chiều đỏ: bỏ luật đóng lượt, bỏ phép so bước, bỏ phép nhận chồng nhau", async () => {
+test("đối chiếu, chiều đỏ: bỏ luật đóng lượt, bỏ phép so bước, bỏ phép nhận chồng nhau, bỏ dòng dừng của tệp bọc", async () => {
   const ca = [
     [["if (!dong) return null;", ""], /kết luận sớm/],
     [["giong(buoc.ten, q.steps.filter((s) => s.step !== NAP).map((s) => s.step))", "true"], /hai bước chế biến đổi chỗ/],
     [["if (cua.length > 1 || napNoiKhac) return lech(\"khong-ro\", \"hai lượt chồng nhau\");", ""], /chồng nhau/],
+    [["cua.some((d) => d.dung) || ", ""], /nạp hỏng khi đang ghi/],
   ];
   for (const [doi, chu] of ca) {
     const luat = await banPha({ "doi-chieu.mjs": doi });

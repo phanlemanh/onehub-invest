@@ -90,7 +90,7 @@ cần một dấu vết:
 
 | Lý do | Dấu vết |
 |---|---|
-| `nap-hong` | thiếu dòng «manifest ok» của ít nhất một vùng, và lượt không có bước chế biến nào |
+| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB) |
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
 | `vung-moi` | snapshot tới sau quyết định, của vùng không có snapshot nào trong 7 ngày trước; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |

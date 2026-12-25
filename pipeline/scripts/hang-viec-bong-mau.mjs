@@ -54,11 +54,15 @@ export const NAM = [["v1", 9], ["v2", 18], ["v3", 27], ["v4", 36], ["v5", 45]];
 export const BC = CHUOI.steps;
 export const idCua = (vung, xong) => `${vung}__${LOAI}__${luc(xong).toISOString().replace(/[:.]/g, "-")}`;
 export const dongBuoc = (b, { ma = 0, xong = 60 } = {}) => `JOB STEP [${CHUOI.job}] bước ${b} mã ${ma} giây 60 nhanh 0 luc ${luc(xong).toISOString().replace(/\.\d{3}Z$/, "Z")}`;
-/** Chữ log của một lượt lệnh cũ. `ok`: bản đã nạp, theo thứ tự; `buoc`: dòng bước chế biến. */
-export const chuLuot = ({ ds = DS, snap, ok = snap, buoc = BC.map((b, i) => dongBuoc(b, { xong: 60 + i })) }) => [
+/** Dòng tệp bọc in khi một vùng nạp hỏng, trước khi thoát; chữ lấy từ chính tệp bọc. */
+export const DONG_DUNG = /echo "(❌ import [^"]* dừng trước transform[^"]*)"/.exec(TEP_BOC.chu)?.[1];
+if (!DONG_DUNG) throw new Error("không rút được dòng dừng của bước nạp từ tệp bọc");
+/** Chữ log của một lượt lệnh cũ. `ok`: bản có dòng `manifest ok`, theo thứ tự; `dung`: tệp bọc dừng vì có vùng nạp hỏng; `buoc`: dòng bước chế biến. */
+export const chuLuot = ({ ds = DS, snap, ok = snap, dung = false, buoc = BC.map((b, i) => dongBuoc(b, { xong: 60 + i })) }) => [
   `regions (source_groups): ${ds.join(", ")}`,
   ...snap.map((id) => `✅ ${id.split("__")[0]}: 20 ads → ${id}`),
   ...ok.map((id) => `manifest ok: ${id} — 20 items`),
+  ...(dung ? [DONG_DUNG] : []),
   ...buoc,
 ].map((x) => `${x}\n`).join("");
 export const NAM_ID = NAM.map(([v, xong]) => idCua(v, xong));
@@ -87,6 +91,8 @@ export const O_SO = [
   ["lượt sau nạp lại một bản của đợt này", chuLuot({ snap: NAM_ID }) + chuLuot({ snap: [idCua("v2", 518)], ok: [NAM_ID[0], idCua("v2", 518)] }), { now: 600 }, "match"],
   ["nạp hỏng: không vùng nào vào", chuLuot({ snap: NAM_ID, ok: [], buoc: [] }), { now: SAU }, "nap-hong"],
   ["nạp hỏng: một vùng không vào", chuLuot({ snap: NAM_ID, ok: NAM_ID.slice(0, 4), buoc: [] }), { now: SAU }, "nap-hong"],
+  ["nạp hỏng khi đang ghi: vùng nào cũng có dòng manifest ok", chuLuot({ snap: NAM_ID, dung: true, buoc: [] }), { now: SAU }, "nap-hong"],
+  ["nạp hỏng khi đang ghi, chưa quá 3 giờ", chuLuot({ snap: NAM_ID, dung: true, buoc: [] }), { now: 45 + 179 }, null],
   ["vùng thiếu, lệnh cũ nạp lại bản cũ", chuLuot({ snap: NAM_ID, ok: [...NAM_ID, CU] }), { cu: [CU] }, "nap-lai-ban-cu"],
   ["vùng mới tới sau quyết định", chuLuot({ snap: [...NAM_ID, MOI] }), { dot: dotCua([...NAM, ["v6", 55]]) }, "vung-moi"],
   ["vùng thường có dữ liệu tới sau quyết định", chuLuot({ snap: [...NAM_ID, MOI] }), { dot: dotCua([...NAM, ["v6", 55]]), gan: new Set(DS), db: "bo" }, "khong-ro"],
@@ -116,7 +122,7 @@ export const NHIP = 720; // hai lượt mỗi ngày
 export const MOC = -30;
 /**
  * Dựng cả quãng chạy bóng: mỗi phần tử của `ds` là một lượt, cách nhau 12 giờ, bắt đầu từ `tu`. Dòng quyết định được so bằng doiChieu thật.
- * khop · nap-hong · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · khong-snap · mat-log
+ * khop · nap-hong · hong-khi-ghi · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · khong-snap · mat-log
  */
 export function dungQuang(ds, { tu = 0 } = {}) {
   const [dot, batches, chu, gioDu] = [[], [], [], new Map()];
@@ -131,7 +137,7 @@ export function dungQuang(ds, { tu = 0 } = {}) {
     for (const s of d.snap) gioXong.set(s.id, s.finishedAt);
     const buoc = BC.map((b, k) => dongBuoc(b, { xong: bat + 60 + k }));
     const log = {
-      "nap-hong": { snap: ids, ok: [], buoc: [] }, "nap-lai": { snap: ids, ok: [...ids, CU], buoc }, "khong-ro": { snap: ids, ok: doiCho(ids, 0, 1), buoc }, "dang-thu": { snap: ids, ok: [], buoc: [] },
+      "nap-hong": { snap: ids, ok: [], buoc: [] }, "hong-khi-ghi": { snap: ids, dung: true, buoc: [] }, "nap-lai": { snap: ids, ok: [...ids, CU], buoc }, "khong-ro": { snap: ids, ok: doiCho(ids, 0, 1), buoc }, "dang-thu": { snap: ids, ok: [], buoc: [] },
     }[loai] ?? { snap: ids, buoc };
     if (loai !== "mat-log") chu.push(chuLuot(log));
     const du = bat + (loai === "cho-quyet" ? 36 + 60 : loai === "dang-thu" ? 18 + 60 : 50);
@@ -153,6 +159,7 @@ export const O_BAO = [
   ["13 lượt khớp", lap(13), {}, 4, { dungHan: 13 }],
   ["14 lượt nạp hỏng", lap(14, "nap-hong"), {}, 4, { hong: 14, chayTron: 0, khop: 0 }],
   ["14 khớp, 1 nạp hỏng", [...lap(7), "nap-hong", ...lap(7)], { now: 8 * 1440 }, 0, { hong: 1, khop: 14 }],
+  ["14 khớp, 1 hỏng khi đang ghi", [...lap(7), "hong-khi-ghi", ...lap(7)], { now: 8 * 1440 }, 0, { hong: 1, khop: 14, khongRo: 0 }],
   ["14 khớp, 1 nạp lại bản cũ", [...lap(14), "nap-lai"], { now: 8 * 1440 }, 1, { lech: 1 }],
   ["14 khớp, 1 không rõ", [...lap(14), "khong-ro"], { now: 8 * 1440 }, 1, { khongRo: 1 }],
   ["14 khớp, 1 bỏ sót", [...lap(14), "bo-sot"], { now: 8 * 1440 }, 1, { boSot: 1 }],

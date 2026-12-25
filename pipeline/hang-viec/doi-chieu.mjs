@@ -9,10 +9,12 @@ const GIO = 3_600_000;
 export const HET_CHO = 3 * GIO;
 export const NAP = "nap";
 const DAU_LUOT = "regions (source_groups): ";
+/** Tệp bọc in dòng này rồi thoát khi có vùng nạp hỏng. Dòng `manifest ok` in trước khi ghi DB, nên một mình nó chưa nói vùng ấy đã vào. */
+const DUNG_NAP = /^❌ import .*dừng trước transform/;
 
 /**
  * Cắt log của lệnh cũ thành từng lượt. Đoạn mở ở dòng liệt vùng, kéo tới dòng liệt vùng kế; dòng cuối chưa có `\n` là đang ghi dở nên bỏ.
- * `snap`: bản lượt này thu ra; `ok`: bản đã nạp xong, theo thứ tự; `stepHashes`: băm từng dòng JOB STEP, cùng cách với so-luot-chay/doc.mjs.
+ * `snap`: bản lượt này thu ra; `ok`: bản đã bắt đầu nạp, theo thứ tự; `dung`: tệp bọc dừng vì nạp hỏng; `stepHashes`: băm từng dòng JOB STEP, cùng cách với so-luot-chay/doc.mjs.
  */
 export function tachDoan(buf, chuoi) {
   const doan = [];
@@ -29,11 +31,12 @@ export function tachDoan(buf, chuoi) {
     dau = cuoi + 1;
     const chu = byte.toString("utf8");
     if (chu.startsWith(DAU_LUOT)) {
-      doan.push({ no: doan.length + 1, regions: chu.slice(DAU_LUOT.length).split(", "), snap: [], ok: [], stepHashes: [] });
+      doan.push({ no: doan.length + 1, regions: chu.slice(DAU_LUOT.length).split(", "), snap: [], ok: [], dung: false, stepHashes: [] });
       continue;
     }
     const d = doan.at(-1);
     if (!d) continue;
+    if (DUNG_NAP.test(chu)) d.dung = true;
     if (chu.includes(ghim)) d.stepHashes.push(createHash("sha256").update(byte).digest("hex"));
     const thu = /→ (\S+)$/.exec(chu)?.[1];
     if (thu && cuaChuoi(thu)) d.snap.push(thu);
@@ -79,7 +82,7 @@ export function doiChieu(q, { dot, doan, so, gioXong, ganDay, now }) {
 
   const napNoiKhac = doan.some((d) => !cua.includes(d) && d.ok.some((id) => cuaDot.has(id) && !ok.includes(id)));
   if (cua.length > 1 || napNoiKhac) return lech("khong-ro", "hai lượt chồng nhau");
-  if (buoc.ten.length === 0 && q.snapshots.some((id) => !ok.includes(id))) return lech("nap-hong", "thiếu dòng nạp xong, không bước chế biến nào");
+  if (buoc.ten.length === 0 && (cua.some((d) => d.dung) || q.snapshots.some((id) => !ok.includes(id)))) return lech("nap-hong", "có vùng nạp hỏng, không bước chế biến nào");
 
   const dungBuoc = giong(buoc.ten, q.steps.filter((s) => s.step !== NAP).map((s) => s.step));
   if (!dungBuoc) return lech("khong-ro", "bước chế biến khác quyết định");
