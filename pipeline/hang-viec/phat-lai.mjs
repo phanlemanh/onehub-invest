@@ -23,10 +23,11 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
   for (const d of doan) dem.runsByRegions[d.regions.length] = (dem.runsByRegions[d.regions.length] ?? 0) + 1;
 
   let dsVung = doan[0]?.regions ?? [];
+  const boQua = new Set();
   for (const d of dot) {
     const luot = d.snap.map((s) => cua.get(s.id)).find(Boolean);
     if (luot) dsVung = luot.regions;
-    const ganDay = vungGanDay(dot, d.startedAt);
+    const ganDay = vungGanDay(dot, d.startedAt, boQua);
     const vao = { dsVung: dsCoDinh ?? dsVung, vungBiet, ganDay };
     // Mỗi nhịp chỉ thấy snapshot đã xong ở giờ ấy.
     let t = Math.ceil((d.startedAt - pha * PHUT) / NHIP) * NHIP + pha * PHUT;
@@ -37,6 +38,7 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
       if (q && q.decision !== "wait") break;
     }
     if (q?.decision !== "run") {
+      boQua.add(d.key);
       if (luot) dem.missed += 1;
       else dem.skipped += 1;
       continue;

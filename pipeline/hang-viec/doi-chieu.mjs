@@ -13,7 +13,7 @@ const DAU_LUOT = "regions (source_groups): ";
 const DUNG_NAP = /^❌ import .*dừng trước transform/;
 
 /**
- * Cắt log của lệnh cũ thành từng lượt. Đoạn mở ở dòng liệt vùng, kéo tới dòng liệt vùng kế; dòng cuối chưa có `\n` là đang ghi dở nên bỏ.
+ * Cắt log của lệnh cũ thành từng lượt. Đoạn mở ở dòng liệt vùng, kéo tới dòng liệt vùng kế; mọi vùng đều tắt thì lệnh cũ không in dòng ấy mà vẫn chế biến, nên bước đầu gặp sau bước cuối cũng mở đoạn; dòng cuối chưa có `\n` là đang ghi dở nên bỏ.
  * `snap`: bản lượt này thu ra; `ok`: bản đã bắt đầu nạp, theo thứ tự; `dung`: tệp bọc dừng vì nạp hỏng; `stepHashes`: băm từng dòng JOB STEP, cùng cách với so-luot-chay/doc.mjs.
  */
 export function tachDoan(buf, chuoi) {
@@ -25,17 +25,25 @@ export function tachDoan(buf, chuoi) {
     return khop.get(loai);
   };
   const ghim = `JOB STEP [${chuoi.job}]`;
-  let dau = 0;
+  const moDoan = (regions) => doan.push({ no: doan.length + 1, regions, snap: [], ok: [], dung: false, stepHashes: [] });
+  let [dau, xong] = [0, false]; // xong: đoạn hiện tại đã có bước cuối
   for (let cuoi = buf.indexOf(0x0a); cuoi !== -1; cuoi = buf.indexOf(0x0a, dau)) {
     const byte = buf.subarray(dau, cuoi);
     dau = cuoi + 1;
     const chu = byte.toString("utf8");
     if (chu.startsWith(DAU_LUOT)) {
-      doan.push({ no: doan.length + 1, regions: chu.slice(DAU_LUOT.length).split(", "), snap: [], ok: [], dung: false, stepHashes: [] });
+      moDoan(chu.slice(DAU_LUOT.length).split(", "));
+      xong = false;
       continue;
     }
+    if (doan.length === 0) continue;
+    const buoc = chu.startsWith(ghim) ? /^ bước (\S+) /.exec(chu.slice(ghim.length))?.[1] : undefined;
+    if (xong && buoc === chuoi.steps[0]) {
+      moDoan([]);
+      xong = false;
+    }
+    if (buoc === chuoi.steps.at(-1)) xong = true;
     const d = doan.at(-1);
-    if (!d) continue;
     if (DUNG_NAP.test(chu)) d.dung = true;
     if (chu.includes(ghim)) d.stepHashes.push(createHash("sha256").update(byte).digest("hex"));
     const thu = /→ (\S+)$/.exec(chu)?.[1];
@@ -52,11 +60,24 @@ export function buocCua(doan, so) {
   return { dong: dong.filter(Boolean), ten: dong.filter(Boolean).map((x) => x.step), chuaNap: dong.includes(undefined) };
 }
 
-/** Lượt đã đóng: có bước chế biến cuối, hoặc đã quá 3 giờ từ snapshot cuối. Có đoạn log kế tiếp KHÔNG tính: hai lượt chồng nhau thì lượt đầu vẫn đang chạy. */
-export const daDong = (ten, buocCuoi, snapCuoi, now) => ten.includes(buocCuoi) || now - snapCuoi > HET_CHO;
+/** Dấu hiệu sống cuối của lượt: snapshot cuối, hoặc bước chế biến vừa xong. Giờ sau `now` thì không tính. */
+export const songCuoi = (snapCuoi, dong, now) => new Date(Math.max(snapCuoi, ...dong.map((x) => x.endedAt).filter((t) => t && t <= now)));
+
+/** Lượt đã đóng: có bước chế biến cuối, hoặc đã quá 3 giờ từ dấu hiệu sống cuối. Có đoạn log kế tiếp KHÔNG tính: hai lượt chồng nhau thì lượt đầu vẫn đang chạy. */
+export const daDong = (ten, buocCuoi, cuoi, now) => ten.includes(buocCuoi) || now - cuoi > HET_CHO;
 
 const giong = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const vungCua = (id) => id.split("__")[0];
+
+/**
+ * Đợt không có tên trong log mà ứng với một đoạn trống nằm đúng chỗ của nó: nguồn chặn ngay ở vùng đầu, bộ thu ghi phần đã có rồi thoát mà không in tên snapshot.
+ * Đúng chỗ: sau đoạn có tên liền trước, trước đoạn có tên liền sau.
+ */
+function chanVungDau(dot, doan, gioXong) {
+  const gio = doan.map((d) => d.snap.map((id) => gioXong.get(id)).find(Boolean));
+  return doan.some((d, i) => d.snap.length === 0 && d.ok.length === 0 && d.stepHashes.length === 0
+    && !(gio.slice(0, i).findLast(Boolean) > dot.startedAt) && !(gio.slice(i + 1).find(Boolean) < dot.startedAt));
+}
 
 /**
  * @param q  quyết định đọc lại từ DB: { snapshots, regions, steps, startedAt, decidedAt }
@@ -71,13 +92,14 @@ export function doiChieu(q, { dot, doan, so, gioXong, ganDay, now }) {
   const cua = doan.filter((d) => d.snap.some((id) => cuaDot.has(id)));
   const snapCuoi = dot.snap.at(-1).finishedAt;
   const buoc = buocCua(cua, so);
-  const dong = daDong(buoc.ten, q.steps.at(-1).step, snapCuoi, now);
+  const dong = daDong(buoc.ten, q.steps.at(-1).step, songCuoi(snapCuoi, buoc.dong, now), now);
   if (!dong) return null;
   if (buoc.chuaNap) return null;
 
   const ok = cua.flatMap((d) => d.ok);
   const vet = { sections: cua.map((d) => d.no), loaded: ok, steps: buoc.dong.map((x) => [x.step, x.exitCode]) };
   const lech = (reason, note) => ({ result: "mismatch", reason, trace: { ...vet, note } });
+  if (cua.length === 0 && chanVungDau(dot, doan, gioXong)) return lech("nap-hong", "nguồn chặn ngay ở vùng đầu, lệnh cũ dừng trước bước nạp");
   if (cua.length === 0) return lech("ngoai-lich", "không lượt nào trong log thu ra đợt này");
 
   const napNoiKhac = doan.some((d) => !cua.includes(d) && d.ok.some((id) => cuaDot.has(id) && !ok.includes(id)));

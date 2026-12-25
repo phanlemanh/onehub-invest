@@ -5,7 +5,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSyn
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { after, test } from "node:test";
+import { afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
@@ -28,8 +28,9 @@ const sqlLui = () => doc("db/migrations/lui/lui-185.sql");
 
 let stt = 0;
 const donDep = [];
-after(async () => {
-  for (const f of donDep) await f();
+// Dọn sau từng ca: giữ kết nối của mọi ca tới cuối thì vượt trần 100 kết nối của Postgres.
+afterEach(async () => {
+  for (const f of donDep.splice(0)) await f();
 });
 async function schemaRieng(ten, sql = [sql178(), sql182(), sql185()]) {
   const schema = `hvb_${ten}_${process.pid}_${++stt}`;
@@ -273,6 +274,37 @@ test("HVB-AC-3 bộ thu thật bị chặn 429 giữa lượt, và vùng tắt g
     assert.deepEqual([d.decision, d.missing_regions, d.regions, d.buoc], ["run", [], ["bon", "hai", "mot"], ["bon", "hai", "mot", ...BC]]);
   };
   await Promise.all([chan(), tat()]);
+});
+
+test("HVB-AC-3 vùng đầu tắt khi mới thu xong nó, cả nguồn tạm dừng đúng lúc có nhịp: đợt vẫn được quyết chạy khi thu xong", async () => {
+  const thu = async (tat, bat, buoc) => {
+    const m = await dungMay("tatsom");
+    ghiLuot(m.snap, homQua(NAM), { bat: -1440 });
+    await m.nhip(MOC);
+    ghiLuot(m.snap, NAM.slice(0, 1));
+    await m.client.query(tat);
+    await m.nhip(15);
+    assert.equal((await m.dot()).length, 0, "bỏ qua cả đợt giữa lượt thu");
+    if (bat) await m.client.query(bat);
+    for (const [i, [v, xong]] of NAM.slice(1).entries()) ghiSnap(m.snap, v, { xong, chu: CHU(DS.slice(0, i + 2)) });
+    await m.nhip(51);
+    const [d] = await m.dot();
+    assert.deepEqual([d.decision, d.missing_regions, d.buoc], ["run", [], [...buoc, ...BC]]);
+  };
+  await thu("UPDATE source_groups SET status = 'paused' WHERE group_key = 'v1'", null, ["v2", "v3", "v4", "v5"]);
+  await thu("UPDATE source_registry SET status = 'paused'", "UPDATE source_registry SET status = 'active'", ["v1", "v2", "v3", "v4", "v5"]);
+});
+
+test("HVB-AC-2 nghỉ thu lâu rồi thu thử cùng một vùng hai lần: cả hai đều bỏ qua, ở cùng nhịp hay khác nhịp", async () => {
+  for (const nhip of [[400], [70, 400]]) {
+    const m = await dungMay("thuthu");
+    await m.nhip(MOC);
+    ghiSnap(m.snap, "v3", { xong: 9 });
+    for (const p of nhip.slice(0, -1)) await m.nhip(p);
+    ghiSnap(m.snap, "v3", { bat: 200, xong: 209 });
+    await m.nhip(nhip.at(-1));
+    assert.deepEqual((await m.dot()).map((d) => d.decision), ["skip", "skip"], "đợt thử thành chạy");
+  }
 });
 
 test("HVB-AC-3 chiều đỏ: bỏ trần 60 phút, chỉ đọc vùng của snapshot", () => Promise.all([

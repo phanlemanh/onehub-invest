@@ -74,9 +74,9 @@ export function gomDot({ snap, hong }, now) {
 
 export const docDot = (snapRoot, chuoi, now) => gomDot(docSnap(snapRoot, chuoi), now);
 
-/** Vùng có snapshot trong 7 ngày trước giờ `truoc`: vùng thường có dữ liệu. */
-export function vungGanDay(dot, truoc) {
+/** Vùng có snapshot trong 7 ngày trước giờ `truoc`: vùng thường có dữ liệu. `boQua`: khoá các đợt đã quyết bỏ qua, thu thử hay thu số thì không nói gì về lượt hằng ngày. */
+export function vungGanDay(dot, truoc, boQua = new Set()) {
   const vung = new Set();
-  for (const d of dot) for (const s of d.snap) if (s.finishedAt < truoc && truoc - s.finishedAt <= GAN_DAY) vung.add(s.vung);
+  for (const d of dot) if (!boQua.has(d.key)) for (const s of d.snap) if (s.finishedAt < truoc && truoc - s.finishedAt <= GAN_DAY) vung.add(s.vung);
   return vung;
 }

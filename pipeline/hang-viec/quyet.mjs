@@ -30,7 +30,12 @@ export function quyetDot(d, { dsVung, vungBiet, ganDay, now }) {
   // Vùng vừa bật chưa từng có snapshot thì không đòi nó có mặt trong dãy.
   const sosanh = dsVung.filter((v) => day.includes(v) || thuong.has(v));
   const nap = dsVung.flatMap((v) => d.snap.filter((s) => s.vung === v));
-  if (nap.length === 0 || !day.every((v, i) => v === sosanh[i])) return boQua;
+  if (!day.every((v, i) => v === sosanh[i])) return boQua;
+  // Mọi vùng đã có snapshot vừa bị tắt: bộ thu đọc danh sách từ đầu nên có thể vẫn đang thu tiếp. Chờ như còn vùng thiếu rồi mới bỏ qua.
+  if (nap.length === 0) {
+    const het = congGio(cuoi.finishedAt, CHO_VUNG_THIEU);
+    return now < het ? { decision: "wait" } : { ...boQua, eligibleAt: het };
+  }
 
   const sau = dsVung.slice(dsVung.indexOf(day.at(-1)) + 1);
   const cho = sau.length === 0 ? 0 : sau.some((v) => thuong.has(v)) ? CHO_VUNG_THIEU : CHO_VUNG_RONG;

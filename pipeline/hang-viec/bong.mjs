@@ -77,6 +77,8 @@ async function docDaGhi(client) {
   };
 }
 
+const daBoQua = (batches) => new Set(batches.filter((b) => b.decision === "skip").map((b) => b.key));
+
 /** Băm dòng bước → bước trong sổ lượt chạy; dòng sổ không đọc được thì `step` là null. */
 async function docSo(client) {
   const { rows } = await client.query(`SELECT line_hash, step, exit_code, ended_at FROM job_step_runs WHERE schedule = $1
@@ -108,7 +110,7 @@ async function soCu(client, { batches, dot, tho, log, now }) {
   const ra = [];
   for (const b of cho) {
     const d = dot.find((x) => x.key === b.key);
-    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt), now });
+    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt, daBoQua(batches)), now });
     if (!kq) continue;
     await client.query("UPDATE work_batches SET result = $2, mismatch_reason = $3, trace = $4, compared_at = $5 WHERE id = $1", [b.id, kq.result, kq.reason, JSON.stringify(kq.trace), now]);
     ra.push(`đợt ${gio(b.startedAt)}: ${kq.result === "match" ? "khớp lệnh cũ" : `lệch, ${kq.reason}`}`);
@@ -119,11 +121,13 @@ async function soCu(client, { batches, dot, tho, log, now }) {
 /** Quyết mọi đợt sau mốc chưa có dòng, theo thứ tự giờ thu. */
 async function quyetMoi(client, { batches, moc, dot, hong, vung, now }) {
   const daCo = new Set(batches.map((b) => b.key));
+  const boQua = daBoQua(batches);
   const ra = [];
   let conCho = 0;
   for (const d of dot) {
     if (d.startedAt <= moc.at || daCo.has(d.key)) continue;
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt), now });
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, boQua), now });
+    if (q.decision === "skip") boQua.add(d.key);
     if (q.decision === "wait") {
       conCho += 1;
       continue;
@@ -165,15 +169,17 @@ async function motNhip(client, { snap, log, now, thu }) {
 }
 
 /** Báo cáo từ mốc: lượt nào của lệnh cũ có dòng, lượt nào không. Chỉ đọc. */
-async function lapBaoCao(client, { snap, log, now }) {
+async function lapBaoCao(client, { snap, log, dongHo }) {
   const { moc, batches } = await docDaGhi(client);
-  // Log trước, đĩa sau: snapshot vừa xong giữa hai lần đọc thì đĩa đã có, không thành «không đọc được».
+  // Log trước, đĩa sau, đồng hồ sau cùng: snapshot vừa xong giữa chừng thì đĩa và giờ đều đã thấy, không thành «không đọc được».
   const doan = tachDoan(docBufLog(log), CHUOI);
-  const { dot } = gomDot(docSnap(snap, CHUOI), now);
+  const tho = docSnap(snap, CHUOI);
+  const now = dongHo();
+  const { dot } = gomDot(tho, now);
   const vung = await docVung(client);
   const gioDu = new Map();
   for (const d of moc.length > 0 ? dot.filter((x) => x.startedAt > moc[0].at) : []) {
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt), now });
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, daBoQua(batches)), now });
     if (q.decision !== "wait") gioDu.set(d.key, q.eligibleAt);
   }
   return baoCao({ moc, dot, batches, doan, so: await docSo(client), gioDu, now });
@@ -190,7 +196,7 @@ function lapPhatLai({ snap, log }) {
 }
 
 const DA_AP = "SELECT to_regclass('work_batches') IS NOT NULL AND to_regclass('work_items') IS NOT NULL AS co";
-async function chayCoDb(client, { values, snap, log, now }) {
+async function chayCoDb(client, { values, snap, log, now, dongHo }) {
   const [baoCaoThoi, lyDo] = [values["bao-cao"], values["dat-moc"]];
   await client.query(baoCaoThoi ? "BEGIN READ ONLY" : "BEGIN");
   if (!(await client.query(DA_AP)).rows[0].co) {
@@ -198,7 +204,7 @@ async function chayCoDb(client, { values, snap, log, now }) {
     return baoCaoThoi || lyDo !== undefined ? 2 : 0;
   }
   if (baoCaoThoi) {
-    const kq = await lapBaoCao(client, { snap, log, now });
+    const kq = await lapBaoCao(client, { snap, log, dongHo });
     for (const d of kq.dong) console.log(d);
     return kq.ma;
   }
@@ -230,7 +236,7 @@ function docDoiSo(argv) {
   const now = values.luc === undefined ? new Date() : new Date(values.luc);
   if (Number.isNaN(now.getTime())) throw new LoiBiet("--luc không đọc được giờ");
   if (values.luc !== undefined && lyDoTuChoi(process.env.DATABASE_URL) !== null) throw new LoiBiet("--luc chỉ nhận trên DB thử");
-  return { values, now, snap: values.snap, log: values.log ?? logCua(CHUOI, docLich(path.join(os.homedir(), "Library/LaunchAgents")), GOC) };
+  return { values, now, dongHo: () => (values.luc === undefined ? new Date() : now), snap: values.snap, log: values.log ?? logCua(CHUOI, docLich(path.join(os.homedir(), "Library/LaunchAgents")), GOC) };
 }
 
 async function main(argv) {

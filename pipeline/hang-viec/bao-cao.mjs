@@ -2,7 +2,7 @@
 // Đếm từ LOG của lệnh cũ, không đếm từ bảng của bóng: lượt bóng bỏ sót không có dòng nào trong bảng ấy.
 // Thiếu bằng chứng (snapshot, log hay sổ không còn) thì không bao giờ thành «khớp»: mỗi ca ra mã 1 hoặc 4.
 import { CHUOI } from "./chuoi.mjs";
-import { buocCua, daDong } from "./doi-chieu.mjs";
+import { buocCua, daDong, songCuoi } from "./doi-chieu.mjs";
 
 const PHUT = 60_000;
 const NGAY = 24 * 60 * PHUT;
@@ -14,10 +14,10 @@ export const DU_LUOT = 14;
 const gio = (d) => `${d.toISOString().slice(0, 16)}Z`;
 const giua = (ds) => (ds.length === 0 ? null : [...ds].sort((a, b) => a - b)[ds.length >> 1]);
 
-/** Giờ trong tên snapshot (`…__2026-12-24T05-30-00-000Z`), hay null. */
+/** Giờ trong tên snapshot (`…__2026-12-24T053000`, giờ UTC), hay null. */
 function gioTrongTen(id) {
-  const m = /__(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3}Z)$/.exec(id ?? "");
-  const d = m && new Date(`${m[1]}:${m[2]}:${m[3]}.${m[4]}`);
+  const m = /__(\d{4}-\d{2}-\d{2}T\d{2})(\d{2})(\d{2})$/.exec(id ?? "");
+  const d = m && new Date(`${m[1]}:${m[2]}:${m[3]}Z`);
   return d && !Number.isNaN(d.getTime()) ? d : null;
 }
 
@@ -65,7 +65,7 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
   const tre = [];
   for (const [key, cua] of luot) {
     const buoc = buocCua(cua.doan, so);
-    if (!daDong(buoc.ten, CHUOI.steps.at(-1), cua.d.snap.at(-1).finishedAt, now)) {
+    if (!daDong(buoc.ten, CHUOI.steps.at(-1), songCuoi(cua.d.snap.at(-1).finishedAt, buoc.dong, now), now)) {
       s.dangChay += 1;
       continue;
     }
@@ -90,7 +90,8 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
     else if (b.result === "match") {
       s.khop += 1;
       if (!muon) s.dungHan += 1;
-    } else if (b.mismatchReason === "nap-hong") s.hong += 1;
+    } else if (b.mismatchReason === "nap-hong" && buoc.ten.length === 0) s.hong += 1;
+    else if (b.mismatchReason === "nap-hong") s.khongRo.push([ten, "khong-ro, lệnh cũ chạy tiếp sau khi đã so ra nạp hỏng"]);
     else (b.mismatchReason === "khong-ro" ? s.khongRo : s.lech).push([ten, b.mismatchReason]);
   }
 
@@ -99,6 +100,7 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
   for (const b of chay.values()) {
     if (!trong(b)) continue;
     if (!luot.has(b.key)) {
+      if (b.result === "mismatch" && b.mismatchReason !== "ngoai-lich") s.luot += 1;
       if (!b.result) s.choSo += 1;
       else if (b.result === "mismatch" && b.mismatchReason === "nap-hong") s.hong += 1;
       else if (b.result === "mismatch" && b.mismatchReason !== "ngoai-lich") (b.mismatchReason === "khong-ro" ? s.khongRo : s.lech).push([gio(b.startedAt), b.mismatchReason]);
@@ -143,6 +145,7 @@ export function baoCao({ moc, now, ...vao }) {
     ngay < DU_NGAY && `mới ${Math.floor(ngay * 10) / 10} trên ${DU_NGAY} ngày`,
     s.dungHan < DU_LUOT && `mới ${s.dungHan} trên ${DU_LUOT} lượt khớp đúng hạn`,
     s.choSo + s.choQuyet > 0 && `còn ${s.choSo + s.choQuyet} lượt chưa so`,
+    s.chayTron !== s.khop && `${s.chayTron} lượt chạy trọn mà chỉ ${s.khop} lượt có kết quả khớp`,
     s.matLog > 0 && `log không còn ${s.matLog} lượt sau mốc`,
   ].filter(Boolean);
   if (thieu.length > 0) return { ma: 4, so: s, dong: [...dong, `chưa đủ: ${thieu.join("; ")}`] };
