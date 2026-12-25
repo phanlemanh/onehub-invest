@@ -96,7 +96,7 @@ function luot(muc, { buoc = muc.steps, xong = Date.now(), ma = {}, gio = true, g
   return buoc.map((b, i) => `JOB STEP [${muc.job}] bước ${b} mã ${ma[b] ?? 0} giây ${giay} nhanh ${nhanh}`
     + `${gio ? ` luc ${iso(lamTron(xong) - (buoc.length - 1 - i) * giay * 1000)}` : ""}\n`).join("");
 }
-/** Máy giả: sáu tệp lịch thật nhãn, mỗi lịch một log. `chu`: { <lịch>: chữ log }; `vang`: lịch không có log. */
+/** Máy giả: mọi tệp lịch có sổ, thật nhãn, mỗi lịch một log. `chu`: { <lịch>: chữ log }; `vang`: lịch không có log. */
 function dungMay(chu, { vang = [] } = {}) {
   const lich = thuMucTam();
   const log = {};
@@ -168,7 +168,7 @@ test("SLM-AC-1 dòng cũ không phải S06 thì 182 dừng, không đoán lịch
   assert.deepEqual(await cotCua(s), truoc);
 });
 
-test("SLM-AC-1 sổ có đủ sáu lịch: lùi về đúng lược đồ 178, không mất dòng, mã BT5 nạp tiếp được; áp lại thì lịch và dấu kết về đúng chỗ", async () => {
+test("SLM-AC-1 sổ có đủ mọi lịch: lùi về đúng lược đồ 178, không mất dòng, mã BT5 nạp tiếp được; áp lại thì lịch và dấu kết về đúng chỗ", async () => {
   const goc = await schemaRieng("moc", [sql178()]);
   const s = await schemaRieng("luiduoc");
   const { client, url } = s;
@@ -176,7 +176,7 @@ test("SLM-AC-1 sổ có đủ sáu lịch: lùi về đúng lược đồ 178, k
   chu["s06-ngay"] = logS06();
   const may = dungMay(chu);
   assert.equal((await chay(NAP, may.args, url)).ma, 3);
-  assert.equal((await client.query("SELECT count(DISTINCT schedule)::int AS n FROM job_step_runs")).rows[0].n, 6);
+  assert.equal((await client.query("SELECT count(DISTINCT schedule)::int AS n FROM job_step_runs")).rows[0].n, new Set(MUC_THAT.map((m) => m.schedule)).size);
   const day = [await chup(client, "job_step_runs"), await chup(client, "job_step_rejects")];
   const cu = [await chup(client, "job_step_runs", MOI), await chup(client, "job_step_rejects", MOI)];
   const tt = await cacLuot(client);
@@ -242,7 +242,7 @@ test("SLM-AC-1 mã mới trên lược đồ 178: thoát 2, nói «chưa áp 182
 
 // ---- AC-2: mỗi dòng ghim một dòng sổ, và lệnh kiểm ----
 
-test("SLM-AC-2 log do job_step THẬT in cho cả bảy mục: từng ô bằng giá trị đọc độc lập từ chữ log; --kiem đủ bảy mục, thoát 0", async () => {
+test("SLM-AC-2 log do job_step THẬT in cho mọi mục: từng ô bằng giá trị đọc độc lập từ chữ log; --kiem đủ mọi mục, thoát 0", async () => {
   const { client, url } = await schemaRieng("that");
   const may = dungMay({});
   const HONG = 3;
@@ -390,20 +390,23 @@ const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
   "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["open", "ok"] },
   "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["open", "ok"] },
-  "dạng ngắn hai": (m) => m.shortForms && { buoc: m.shortForms[1], doi: ["open", "ok"] },
+  "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "ok"] },
   "mới xong bước đầu": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, 1), doi: ["open", "incomplete"] } : null),
   "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", "incomplete"] } : null),
   "thiếu bước giữa": (m) => (m.steps.length > 2 ? { buoc: bo(m.steps, m.steps[1]), doi: ["open", "incomplete"] } : null),
   "hỏng bước đầu": (m) => ({ buoc: m.steps, ma: { [m.steps[0]]: 7 }, doi: ["failed", "failed"] }),
   "hỏng bước cuối": (m) => ({ buoc: m.steps, ma: { [m.steps.at(-1)]: 9 }, doi: ["failed", "failed"] }),
 };
+// Bốn lịch thu của ZC36 không có dạng ngắn (s02-ngay có một); ba lịch chỉ có một bước.
+const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06"];
+const MOT_BUOC = ["so-luot-chay", "collector", "smoke"];
 const KHONG_CO = {
-  "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay"],
-  "dạng ngắn một": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay"],
-  "dạng ngắn hai": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay"],
-  "mới xong bước đầu": ["so-luot-chay"],
-  "thiếu bước cuối": ["so-luot-chay"],
-  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "so-luot-chay"],
+  "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", "s02-ngay", ...KHONG_DANG_NGAN],
+  "dạng ngắn một": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
+  "dạng ngắn hai": ["s02-ngay", "s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
+  "mới xong bước đầu": MOT_BUOC,
+  "thiếu bước cuối": MOT_BUOC,
+  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "s08-danh-muc", ...MOT_BUOC],
 };
 const motTrangThai = async (client, m) => {
   const { rows } = await client.query("SELECT status, failed_step, failed_exit_code FROM job_runs WHERE schedule = $1 AND job = $2", [m.schedule, m.job]);
@@ -411,7 +414,7 @@ const motTrangThai = async (client, m) => {
   return rows[0];
 };
 
-test("SLM-AC-4 ma trận 7 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
+test("SLM-AC-4 ma trận 12 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
   const { client } = await schemaRieng("matran");
   const log = path.join(thuMucTam(), "mau.log");
   let so = 0;
@@ -449,7 +452,7 @@ test("SLM-AC-4 ma trận 7 mục × 9 dạng × 2 tuổi: nạp trọn và nạp
       }
     }
   }
-  assert.equal(so, 7 * 9);
+  assert.equal(so, 12 * 9);
 });
 
 test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn thành ok, lượt cụt thành incomplete", async () => {
@@ -505,7 +508,7 @@ test("SLM-AC-4 chuỗi cũ chỉ đủ khi đứng trước lần đầu bước
 const demLich = async (client) => Object.fromEntries((await client.query("SELECT schedule, count(*)::int AS n FROM job_step_runs GROUP BY 1")).rows.map((r) => [r.schedule, r.n]));
 const DU = MUC_THAT.reduce((a, m) => ({ ...a, [m.schedule]: (a[m.schedule] ?? 0) + m.steps.length }), {});
 
-test("SLM-AC-8 log cả sáu lịch lành: thoát 0, đủ dòng, không gọi tên mục nào là hỏng", async () => {
+test("SLM-AC-8 log mọi lịch lành: thoát 0, đủ dòng, không gọi tên mục nào là hỏng", async () => {
   const { client, url } = await schemaRieng("lanh");
   const may = dungMay(logLanh());
   const kq = await chay(NAP, may.args, url);
