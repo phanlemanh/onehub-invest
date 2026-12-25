@@ -19,8 +19,9 @@ Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án 
 2. **Xin khoá `s4` trước khi đẩy bản mới.** Ở PB42, khoá do lượt khác giữ nên khoảng lệch dài 68 phút thay vì 20–40.
 3. Trong khoảng lệch, API đã bỏ tên cụm mà `subzoneCount` còn là số cũ ở năm dự án. Không toà nào, căn nào thiếu.
 4. PR phải gộp bằng commit gộp (không squash, không rebase): nhật ký phiên bản trỏ đúng commit đặt số 0.3.2.
-5. Bản 0.3.2 dựng từ `main` nên mang cả PB43 số nhà không ra ngoài (đã gộp) và PB44 đất trả nhóm Land (gộp trước DA83). Nhật ký phiên bản phải còn đúng **một** mục
-   0.3.2 cho cả ba. Ghép mục ấy đổi tệp tài liệu API nên DA83 phải ghim lại bằng chứng một lần trước khi gộp.
+5. Bản 0.3.2 dựng từ `main` nên mang cả PB43 số nhà không ra ngoài (đã gộp) và PB44 đất trả nhóm Land (đã gộp, `a37af9331`). Nhật ký phiên bản còn đúng **một** mục
+   0.3.2 cho cả ba, bốn câu, trỏ commit của PB44. DA83 ghim lại bằng chứng một lần trước khi gộp vì mục ấy.
+6. Nhánh DA83 đã chồng sẵn HT94, ZC36 và DA81 để chỉ ghim một lần. Ba việc ấy phải vào `main` **trước** PR 876; gộp ngược thứ tự là mang mã của chúng vào theo.
 
 ## Thứ tự
 
@@ -60,13 +61,15 @@ git fetch -q origin main && MAIN=$(git rev-parse 'FETCH_HEAD^{commit}') && CAY=$
   && echo "main $MAIN · cây data-api $CAY · cha $CHA · ảnh chụp $ANH" && git diff --stat "$CHA" "$ANH"
 ```
 
-Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có tệp khác thì dừng và soát việc của tệp ấy trước:
+Danh sách phải đúng 24 tệp (đo 25/12 trên cây đã có PB44, so với cây 0.3.1 `422d1ad80`); có tệp khác thì dừng và soát việc của tệp ấy trước:
 
 - của DA83: `README.md`, `src/contract/openapi.ts`, `src/contract/project.ts`, `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `src/lib/du-an-gan-nhat.ts`,
   `src/lib/phan-khu-tra-ra.ts`, `src/routes/properties.ts`; trong `test/`: `docs-tham-chieu`, `luat-du-an-cu`, `openapi-tai-lieu`, `phan-khu-thay-cum`, `projects`,
   `toa-treo-sau`, `toa-treo-sau-that`
 - của PB43 số nhà không ra ngoài, đã ở `main` từ PR 866: `src/contract/listing.ts`, `src/lib/ten-duong.ts`, `src/routes/listings.ts`; trong `test/`: `sinh-o-dia-chi`,
   `ten-duong`, `ten-duong-hop-dong`, `ten-duong-route`
+- của PB44 đất trả nhóm Land, đã ở `main` từ PR 873: `test/dat-nhom-land`, `test/listing-reso`; nó còn đổi `README.md`, `src/contract/listing.ts`, `src/contract/openapi.ts`,
+  `src/contract/property.ts`, `src/docs/tham-chieu.ts`, `test/docs-tham-chieu` đã kể ở trên
 
 **Ba điều kiện ngay trước lúc đẩy.** Thiếu một thì dừng và báo giám sát:
 
@@ -81,7 +84,7 @@ Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có 
 
    Chỉ mã thoát **0** kèm dòng «KẾT LUẬN: 0 tin dính» mới được đẩy. Mã 2 là có tin dính: dừng, mở lại PB45. Mã 1 là phép đếm hỏng, 3 là chạy nhầm máy, 4 là không đọc
    được DB: chưa đếm được gì, không đẩy. Đọc thêm dòng «mốc bản chép» để chắc bản chép là bản mới.
-3. Đo lại danh sách tệp ở trên (sẽ thêm tệp của PB44), và trang nhật ký chỉ có một mục 0.3.2.
+3. Đo lại danh sách tệp ở trên, và trang nhật ký chỉ có một mục 0.3.2.
 
 ```bash
 git push https://github.com/phanlemanh/vnre-data-api.git refs/sync-public/day-da83:refs/heads/main
