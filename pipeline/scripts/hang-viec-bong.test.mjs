@@ -366,7 +366,7 @@ test("HVB-AC-5 chiều đỏ: bỏ luật đóng lượt thì kết luận sớm
 // ---- AC-6: báo cáo ----
 
 /** Quãng chạy bóng trên đĩa, trong sổ và trong DB. Dòng quyết định ghi thẳng; đường nhịp thật tới báo cáo có ca riêng bên dưới. */
-async function dungBao(ds, { now = NGAY7, moc = [{ at: luc(MOC), reason: "bật lần đầu" }] }, tep) {
+async function dungBao(ds, { now = NGAY7, matSo = false, moc = [{ at: luc(MOC), reason: "bật lần đầu" }] }, tep) {
   const m = await dungMay("bao", { tep });
   const q = dungQuang(ds);
   ghiLuot(m.snap, homQua(NAM), { bat: -1440 });
@@ -376,11 +376,12 @@ async function dungBao(ds, { now = NGAY7, moc = [{ at: luc(MOC), reason: "bật 
   for (const x of moc) await m.nhip(x.at, "--dat-moc", x.reason);
   const [doan, soLuot] = [tachDoan(Buffer.from(q.chu), CHUOI), soTu(q.chu)];
   for (const b of q.batches) {
-    const kq = b.decision === "run" && !b.cho ? doiChieu(b, { dot: q.dot.find((d) => d.key === b.key), doan, so: soLuot, gioXong: q.gioXong, ganDay: GAN, now: luc(now) }) : null;
+    const kq = b.ep ?? (b.decision === "run" && !b.cho ? doiChieu(b, { dot: q.dot.find((d) => d.key === b.key), doan, so: soLuot, gioXong: q.gioXong, ganDay: GAN, now: luc(now) }) : null);
     await m.client.query(`INSERT INTO work_batches (chain, source_code, batch_key, started_at, snapshots, regions, decision, reason, rule_version, eligible_at, decided_at, result, mismatch_reason, trace, compared_at)
       VALUES ($1, 'S06', $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11, $12, $13)`, [CHUOI.chain, b.key, b.startedAt, b.snapshots, b.regions, b.decision, b.decision === "skip" ? b.reason : null, b.eligibleAt, b.decidedAt,
       kq?.result ?? null, kq?.reason ?? null, kq && JSON.stringify(kq.trace), kq && luc(now)]);
   }
+  if (matSo) await m.client.query("DELETE FROM job_step_runs");
   return m;
 }
 const CHU_SO = { luot: /lượt (\d+) ·/, chayTron: /chạy trọn (\d+)/, khop: /khớp (\d+)/, dungHan: /đúng hạn (\d+)\)/, muon: /muộn (\d+)/, lech: /lệch có lý do (\d+)/, khongRo: /không rõ (\d+)/, boSot: /bỏ sót (\d+)/,

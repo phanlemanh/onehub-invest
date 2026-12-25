@@ -307,19 +307,20 @@ test("đối chiếu, chiều đỏ: bỏ luật đóng lượt, bỏ phép so b
 // ---- Báo cáo ----
 
 /** Chạy báo cáo trên quãng đã dựng. `now`: phút kể từ T0. */
-function bao(luat, q, { now, moc = [{ at: luc(MOC), reason: "bật lần đầu" }] }) {
+function bao(luat, q, { now, matSo = false, moc = [{ at: luc(MOC), reason: "bật lần đầu" }] }) {
   const doan = luat.tachDoan(Buffer.from(q.chu), CHUOI);
   const soLuot = soTu(q.chu);
-  const batches = q.batches.map(({ cho, ...b }) => {
+  const batches = q.batches.map(({ cho, ep, ...b }) => {
+    if (ep) return { ...b, result: ep.result, mismatchReason: ep.reason };
     if (b.decision !== "run" || cho) return b;
     const kq = doiChieu(b, { dot: q.dot.find((d) => d.key === b.key), doan, so: soLuot, gioXong: q.gioXong, ganDay: GAN, now: luc(now) });
     return kq ? { ...b, result: kq.result, mismatchReason: kq.reason } : b;
   });
-  return luat.baoCao({ moc, dot: q.dot, batches, doan, so: soLuot, gioDu: q.gioDu, now: luc(now) });
+  return luat.baoCao({ moc, dot: q.dot, batches, doan, so: matSo ? new Map() : soLuot, gioDu: q.gioDu, now: luc(now) });
 }
 function kiemBao(luat) {
-  for (const [ca, ds, { now = NGAY7, moc } = {}, ma, dung] of O_BAO) {
-    const kq = bao(luat, dungQuang(ds), { now, ...(moc && { moc }) });
+  for (const [ca, ds, { now = NGAY7, moc, matSo } = {}, ma, dung] of O_BAO) {
+    const kq = bao(luat, dungQuang(ds), { now, matSo, ...(moc && { moc }) });
     assert.equal(kq.ma, ma, `mã thoát: ${ca}\n${kq.dong.join("\n")}`);
     for (const [k, v] of Object.entries(dung)) assert.equal(Array.isArray(kq.so[k]) ? kq.so[k].length : kq.so[k], v, `${ca}: ${k}`);
     assert.equal(/KẾT LUẬN/.test(kq.dong.join("\n")), ma !== 4, `${ca}: chưa đủ thì không in kết luận`);
@@ -353,10 +354,17 @@ test("báo cáo: độ trễ và số lượt quyết sau khi lệnh cũ xong b�
   assert.match(dong.join("\n"), /giữa 6 phút, lớn nhất 51 phút · quyết sau khi lệnh cũ xong 2/);
 });
 
-test("báo cáo, chiều đỏ: đếm từ bảng của bóng thì mất bỏ sót; bỏ phép đếm muộn thì đủ sớm", async () => {
+test("báo cáo, chiều đỏ: đếm từ bảng của bóng thì mất bỏ sót; bỏ phép đếm muộn thì đủ sớm; bỏ từng rào thiếu bằng chứng thì ra khớp sai", async () => {
   const ca = [
     [["for (const [key, cua] of luot) {", "for (const [key, cua] of [...luot].filter(([k]) => chay.has(k))) {"], /mã thoát: 14 khớp, 1 bỏ sót/],
     [["if (!muon) s.dungHan += 1;", "s.dungHan += 1;"], /mã thoát: bóng nghỉ ba ngày/],
+    [["if (x.ok.length === 0 && x.stepHashes.length === 0 && !x.dung) continue;", "continue;"], /mã thoát: không ra snapshot mà lệnh cũ vẫn nạp và chế biến/],
+    [["(gioDoan[i] ?? gioDoan.slice(i + 1).find(Boolean) ?? now) <= tu", "!(truoc > tu)"], /mã thoát: không ra snapshot mà vẫn nạp, ngay lượt đầu sau mốc/],
+    [['s.khongRo.push([ten, "khong-ro, snapshot của lượt không đọc được"]);', ""], /mã thoát: snapshot của một lượt không còn trên đĩa/],
+    [['b.mismatchReason !== "ngoai-lich"', "false"], /mã thoát: lượt đã so ra lệch, log không còn/],
+    [['b.result === "match" || b.startedAt < dauLog', "false"], /mã thoát: log bị cắt đầu/],
+    [["now - gioDu.get(d.key) > MUON) s.choQuyet += 1;", "false) s.choQuyet += 1;"], /mã thoát: bóng bỏ sót một lượt mà log/],
+    [["!b.result || buoc.chuaNap", "!b.result"], /sổ lượt chạy không còn dòng bước nào/],
   ];
   for (const [doi, chu] of ca) {
     const luat = await banPha({ "bao-cao.mjs": doi });

@@ -167,6 +167,8 @@ async function motNhip(client, { snap, log, now, thu }) {
 /** Báo cáo từ mốc: lượt nào của lệnh cũ có dòng, lượt nào không. Chỉ đọc. */
 async function lapBaoCao(client, { snap, log, now }) {
   const { moc, batches } = await docDaGhi(client);
+  // Log trước, đĩa sau: snapshot vừa xong giữa hai lần đọc thì đĩa đã có, không thành «không đọc được».
+  const doan = tachDoan(docBufLog(log), CHUOI);
   const { dot } = gomDot(docSnap(snap, CHUOI), now);
   const vung = await docVung(client);
   const gioDu = new Map();
@@ -174,7 +176,7 @@ async function lapBaoCao(client, { snap, log, now }) {
     const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt), now });
     if (q.decision !== "wait") gioDu.set(d.key, q.eligibleAt);
   }
-  return baoCao({ moc, dot, batches, doan: tachDoan(docBufLog(log), CHUOI), so: await docSo(client), gioDu, now });
+  return baoCao({ moc, dot, batches, doan, so: await docSo(client), gioDu, now });
 }
 
 // ---- Lệnh ----

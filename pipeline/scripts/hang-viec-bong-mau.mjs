@@ -122,30 +122,34 @@ export const NHIP = 720; // hai lượt mỗi ngày
 export const MOC = -30;
 /**
  * Dựng cả quãng chạy bóng: mỗi phần tử của `ds` là một lượt, cách nhau 12 giờ, bắt đầu từ `tu`. Dòng quyết định được so bằng doiChieu thật.
- * khop · nap-hong · hong-khi-ghi · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · khong-snap · mat-log
+ * khop · nap-hong · hong-khi-ghi · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · mat-log
+ * Lượt không ra snapshot: khong-snap (dừng ngay) · khong-snap-nap (lệnh cũ nạp lại bản cũ rồi chạy đủ bước) · khong-snap-hong (nạp lại bản cũ rồi hỏng)
+ * Thiếu bằng chứng: mat-dia (có trong log, không còn trên đĩa, không có dòng) · lech-mat-log (đã so ra lệch, log không còn) · bo-sot-mat-log (không có dòng, log không còn)
  */
 export function dungQuang(ds, { tu = 0 } = {}) {
   const [dot, batches, chu, gioDu] = [[], [], [], new Map()];
   const gioXong = new Map([[CU, luc(-700)]]);
   ds.forEach((loai, i) => {
     const bat = tu + i * NHIP;
-    if (loai === "khong-snap") return chu.push(chuLuot({ snap: [], buoc: [] }));
+    const buoc = BC.map((b, k) => dongBuoc(b, { xong: bat + 60 + k }));
+    const khongSnap = { "khong-snap": { buoc: [] }, "khong-snap-nap": { ok: [CU], buoc }, "khong-snap-hong": { ok: [CU], dung: true, buoc: [] } }[loai];
+    if (khongSnap) return chu.push(chuLuot({ snap: [], ...khongSnap }));
     const vung = NAM.slice(0, { "dang-thu": 2, "cho-quyet": 4 }[loai] ?? 5).map(([v, x]) => [v, bat + x]);
     const d = dotCua(vung, bat);
     const ids = d.snap.map((s) => s.id);
+    if (loai === "mat-dia") return chu.push(chuLuot({ snap: ids, buoc }));
     dot.push(d);
     for (const s of d.snap) gioXong.set(s.id, s.finishedAt);
-    const buoc = BC.map((b, k) => dongBuoc(b, { xong: bat + 60 + k }));
     const log = {
       "nap-hong": { snap: ids, ok: [], buoc: [] }, "hong-khi-ghi": { snap: ids, dung: true, buoc: [] }, "nap-lai": { snap: ids, ok: [...ids, CU], buoc }, "khong-ro": { snap: ids, ok: doiCho(ids, 0, 1), buoc }, "dang-thu": { snap: ids, ok: [], buoc: [] },
     }[loai] ?? { snap: ids, buoc };
-    if (loai !== "mat-log") chu.push(chuLuot(log));
+    if (!loai.endsWith("mat-log")) chu.push(chuLuot(log));
     const du = bat + (loai === "cho-quyet" ? 36 + 60 : loai === "dang-thu" ? 18 + 60 : 50);
     gioDu.set(d.key, luc(du));
-    if (["bo-sot", "cho-quyet", "dang-thu"].includes(loai)) return undefined;
+    if (["bo-sot", "bo-sot-mat-log", "cho-quyet", "dang-thu"].includes(loai)) return undefined;
     const q = qd(ids, { bat, quyetLuc: loai === "muon" ? du + 46 : du + 1 });
     if (loai === "bo-qua") return batches.push({ ...q, decision: "skip", reason: LA, result: null });
-    return batches.push({ ...q, decision: "run", eligibleAt: luc(du), result: null, cho: loai === "cho-so" });
+    return batches.push({ ...q, decision: "run", eligibleAt: luc(du), result: null, cho: loai === "cho-so", ...(loai === "lech-mat-log" && { ep: { result: "mismatch", reason: "nap-lai-ban-cu", trace: {} } }) });
   });
   return { dot, batches, chu: chu.join(""), gioDu, gioXong };
 }
@@ -172,4 +176,18 @@ export const O_BAO = [
   ["đợt bị bỏ qua mà lệnh cũ đã chế biến", [...lap(14), "bo-qua"], { now: 8 * 1440 }, 1, { boSot: 1, boQua: 1 }],
   ["còn lượt chưa so", [...lap(14), "cho-so"], { now: 8 * 1440 }, 4, { choSo: 1 }],
   ["lượt không ra snapshot", [...lap(14), "khong-snap"], { now: 8 * 1440 }, 0, { khongSnap: 1, luot: 14 }],
+  // Mỗi đường mà thiếu bằng chứng có thể thành «khớp».
+  ["không ra snapshot mà lệnh cũ vẫn nạp và chế biến bản cũ", [...lap(14), "khong-snap-nap"], { now: 8 * 1440 }, 1, { khongSnap: 1, luot: 15, chayTron: 15, khop: 14, lech: 1 }],
+  ["không ra snapshot, nạp bản cũ rồi hỏng", [...lap(14), "khong-snap-hong"], { now: 8 * 1440 }, 1, { khongSnap: 1, chayTron: 14, lech: 1 }],
+  ["không ra snapshot mà vẫn nạp, ngay lượt đầu sau mốc", ["khop", "khong-snap-nap", ...lap(14)], { moc: [{ at: luc(300), reason: "bật" }], now: 9 * 1440 }, 1, { luot: 15, khop: 14, lech: 1 }],
+  ["không ra snapshot mà vẫn nạp, ngay trước mốc", ["khop", "khong-snap-nap", ...lap(14)], { moc: [{ at: luc(NHIP + 300), reason: "bật" }], now: 9 * 1440 }, 0, { luot: 14, khop: 14, lech: 0 }],
+  ["snapshot của một lượt không còn trên đĩa", [...lap(14), "mat-dia"], { now: 8 * 1440 }, 1, { khop: 14, khongRo: 1 }],
+  ["snapshot không còn trên đĩa, ngay lượt đầu sau mốc", ["khop", "mat-dia", ...lap(14)], { moc: [{ at: luc(300), reason: "bật" }], now: 9 * 1440 }, 1, { khop: 14, khongRo: 1 }],
+  ["mọi snapshot không còn trên đĩa", lap(14, "mat-dia"), {}, 1, { luot: 0, khongRo: 14 }],
+  ["lượt đã so ra lệch, log không còn lượt ấy", ["lech-mat-log", ...lap(14)], { now: 8 * 1440 }, 1, { khop: 14, lech: 1 }],
+  ["log bị cắt đầu, phần còn lại đủ 14 lượt khớp", ["mat-log", ...lap(14)], { now: 8 * 1440 }, 4, { khop: 14, dungHan: 14, ngoaiLich: 1 }],
+  ["bóng bỏ sót một lượt mà log không còn lượt ấy", [...lap(14), "bo-sot-mat-log"], { now: 8 * 1440 }, 4, { khop: 14, choQuyet: 1 }],
+  ["log rỗng", lap(14, "mat-log"), {}, 4, { luot: 0, khop: 0 }],
+  ["không lượt nào", [], {}, 4, { luot: 0, khop: 0 }],
+  ["sổ lượt chạy không còn dòng bước nào", lap(14), { matSo: true }, 4, { khop: 0, choSo: 14 }],
 ];

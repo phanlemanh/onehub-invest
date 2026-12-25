@@ -1,5 +1,6 @@
 // bao-cao.mjs — BT7: đọc kết quả chạy bóng từ mốc đo. Thuần hàm. Thiết kế §3 «Báo cáo».
 // Đếm từ LOG của lệnh cũ, không đếm từ bảng của bóng: lượt bóng bỏ sót không có dòng nào trong bảng ấy.
+// Thiếu bằng chứng (snapshot, log hay sổ không còn) thì không bao giờ thành «khớp»: mỗi ca ra mã 1 hoặc 4.
 import { CHUOI } from "./chuoi.mjs";
 import { buocCua, daDong } from "./doi-chieu.mjs";
 
@@ -13,12 +14,19 @@ export const DU_LUOT = 14;
 const gio = (d) => `${d.toISOString().slice(0, 16)}Z`;
 const giua = (ds) => (ds.length === 0 ? null : [...ds].sort((a, b) => a - b)[ds.length >> 1]);
 
+/** Giờ trong tên snapshot (`…__2026-12-24T05-30-00-000Z`), hay null. */
+function gioTrongTen(id) {
+  const m = /__(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3}Z)$/.exec(id ?? "");
+  const d = m && new Date(`${m[1]}:${m[2]}:${m[3]}.${m[4]}`);
+  return d && !Number.isNaN(d.getTime()) ? d : null;
+}
+
 /** Số của một quãng: các đợt bắt đầu sau `tu`, tới hết `den` (vắng là tới nay). */
 function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
   const trong = (d) => d.startedAt > tu && (den === null || d.startedAt <= den);
   const s = {
     luot: 0, chayTron: 0, khop: 0, dungHan: 0, muon: 0, lech: [], khongRo: [], boSot: [], hong: 0, khongSnap: 0,
-    dangChay: 0, choSo: 0, choQuyet: 0, ngoaiLich: 0, boQua: 0, treGiua: null, treMax: null, quyetSau: 0,
+    dangChay: 0, choSo: 0, choQuyet: 0, ngoaiLich: 0, matLog: 0, boQua: 0, treGiua: null, treMax: null, quyetSau: 0,
   };
   const chay = new Map(batches.filter((b) => b.decision === "run").map((b) => [b.key, b]));
   s.boQua = batches.filter((b) => b.decision === "skip" && b.startedAt && trong(b)).length;
@@ -26,24 +34,33 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
   // Mỗi đợt có mặt trong log là một lượt của lệnh cũ; hai lượt chồng nhau thì một đợt nằm ở nhiều đoạn.
   const cuaId = new Map(dot.flatMap((d) => d.snap.map((x) => [x.id, d])));
   const luot = new Map();
-  let truoc = null; // đợt của đoạn liền trước: đoạn không ra snapshot thì không có giờ, xếp theo nó
-  for (const x of doan) {
-    const ds = new Set(x.snap.map((id) => cuaId.get(id)).filter(Boolean));
-    if (ds.size === 0) {
-      if (truoc && trong(truoc)) {
-        if (x.snap.length === 0) s.khongSnap += 1;
-        else s.khongRo.push([gio(truoc.startedAt), "khong-ro: lượt sau giờ này có snapshot không đọc được"]);
-      }
-      continue;
-    }
-    for (const d of ds) {
-      truoc = d;
+  const cuaDoan = doan.map((x) => [...new Set(x.snap.map((id) => cuaId.get(id)).filter(Boolean))]);
+  // Đoạn không gắn được đợt nào thì lấy giờ từ dòng bước hay tên snapshot; không có cả hai thì chỉ biết nó nằm giữa hai đoạn có giờ.
+  const gioDoan = doan.map((x, i) => cuaDoan[i][0]?.startedAt ?? x.stepHashes.map((h) => so.get(h)?.endedAt).find(Boolean) ?? gioTrongTen(x.snap[0]));
+  for (const [i, x] of doan.entries()) {
+    for (const d of cuaDoan[i]) {
       if (!trong(d)) continue;
       if (!luot.has(d.key)) luot.set(d.key, { d, doan: [] });
       luot.get(d.key).doan.push(x);
     }
+    if (cuaDoan[i].length > 0) continue;
+    const truoc = gioDoan.slice(0, i).findLast(Boolean);
+    // Không rõ giờ thì tính vào quãng này trừ khi chắc chắn nằm ngoài: thà gọi tên thừa còn hơn giấu.
+    if ((gioDoan[i] ?? gioDoan.slice(i + 1).find(Boolean) ?? now) <= tu) continue;
+    if (den !== null && (gioDoan[i] ?? truoc ?? tu) > den) continue;
+    const ten = gioDoan[i] ? gio(gioDoan[i]) : truoc ? `sau ${gio(truoc)}` : "đầu log";
+    if (x.snap.length > 0) {
+      s.khongRo.push([ten, "khong-ro, snapshot của lượt không đọc được"]);
+      continue;
+    }
+    s.khongSnap += 1;
+    if (x.ok.length === 0 && x.stepHashes.length === 0 && !x.dung) continue;
+    // Bóng không thấy đợt nào nên không quyết gì, mà lệnh cũ vẫn làm việc trên bản cũ.
+    s.luot += 1;
+    if (x.stepHashes.length > 0) s.chayTron += 1;
+    s.lech.push([ten, "nap-lai-ban-cu, lượt không ra snapshot"]);
   }
-  s.luot = luot.size;
+  s.luot += luot.size;
 
   const tre = [];
   for (const [key, cua] of luot) {
@@ -61,29 +78,41 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
       else s.choQuyet += 1;
       continue;
     }
-    if (!b.result) {
+    // Dòng bước chưa có trong sổ thì chưa có gì chứng rằng lượt đã khớp, kể cả khi ô đối chiếu đã điền.
+    if (!b.result || buoc.chuaNap) {
       s.choSo += 1;
       continue;
     }
     const muon = b.decidedAt - b.eligibleAt > MUON;
     if (muon) s.muon += 1;
     if (buoc.dong.at(-1)?.endedAt && b.decidedAt > buoc.dong.at(-1).endedAt) s.quyetSau += 1;
-    if (b.result === "match") {
+    if (b.result === "match" && buoc.ten.length === 0) s.khongRo.push([ten, "khong-ro, log không còn bước chế biến"]);
+    else if (b.result === "match") {
       s.khop += 1;
       if (!muon) s.dungHan += 1;
     } else if (b.mismatchReason === "nap-hong") s.hong += 1;
     else (b.mismatchReason === "khong-ro" ? s.khongRo : s.lech).push([ten, b.mismatchReason]);
   }
 
+  // Log chỉ mất từ đầu: đợt đã quyết chạy mà cũ hơn lượt đầu tiên còn trong log thì không biết là thu tay hay lượt đã mất dấu.
+  const dauLog = cuaDoan.flat()[0]?.startedAt ?? now;
   for (const b of chay.values()) {
     if (!trong(b)) continue;
     if (!luot.has(b.key)) {
-      if (b.result) s.ngoaiLich += 1;
-      else s.choSo += 1;
+      if (!b.result) s.choSo += 1;
+      else if (b.result === "mismatch" && b.mismatchReason === "nap-hong") s.hong += 1;
+      else if (b.result === "mismatch" && b.mismatchReason !== "ngoai-lich") (b.mismatchReason === "khong-ro" ? s.khongRo : s.lech).push([gio(b.startedAt), b.mismatchReason]);
+      else {
+        s.ngoaiLich += 1;
+        if (b.result === "match" || b.startedAt < dauLog) s.matLog += 1;
+      }
     }
     const cuoi = dot.find((d) => d.key === b.key)?.snap.filter((x) => b.snapshots.includes(x.id)).at(-1);
     if (cuoi) tre.push(Math.round((b.decidedAt - cuoi.finishedAt) / PHUT));
   }
+  // Đợt có trên đĩa, quá hạn quyết, mà không có dòng nào và cũng không có trong log: bóng chưa xét nó.
+  const coDong = new Set(batches.map((b) => b.key));
+  for (const d of dot) if (trong(d) && !luot.has(d.key) && !coDong.has(d.key) && gioDu.has(d.key) && now - gioDu.get(d.key) > MUON) s.choQuyet += 1;
   if (tre.length > 0) [s.treGiua, s.treMax] = [giua(tre), Math.max(...tre)];
   return s;
 }
@@ -114,6 +143,7 @@ export function baoCao({ moc, now, ...vao }) {
     ngay < DU_NGAY && `mới ${Math.floor(ngay * 10) / 10} trên ${DU_NGAY} ngày`,
     s.dungHan < DU_LUOT && `mới ${s.dungHan} trên ${DU_LUOT} lượt khớp đúng hạn`,
     s.choSo + s.choQuyet > 0 && `còn ${s.choSo + s.choQuyet} lượt chưa so`,
+    s.matLog > 0 && `log không còn ${s.matLog} lượt sau mốc`,
   ].filter(Boolean);
   if (thieu.length > 0) return { ma: 4, so: s, dong: [...dong, `chưa đủ: ${thieu.join("; ")}`] };
   return { ma: 0, so: s, dong: [...dong, `KẾT LUẬN: khớp ở cả ${s.chayTron} lượt chạy trọn, ${s.dungHan} lượt đúng hạn`] };

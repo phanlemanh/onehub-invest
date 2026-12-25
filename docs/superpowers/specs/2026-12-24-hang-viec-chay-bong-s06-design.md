@@ -103,14 +103,18 @@ Một lượt đã đóng, có snapshot, mà không có quyết định nào là
 | Mã | Khi nào |
 |---|---|
 | 0 | đủ 7 ngày, ít nhất 14 lượt chạy trọn đúng hạn, và mọi lượt chạy trọn đều khớp |
-| 1 | có lượt chạy trọn không khớp (kể cả lệch có lý do), có bỏ sót, hoặc có ca không rõ; gọi tên từng lượt |
+| 1 | có lượt chạy trọn không khớp (kể cả lệch có lý do), có bỏ sót, hoặc có ca không rõ; lượt không ra snapshot mà lệnh cũ vẫn nạp lại bản cũ; gọi tên từng lượt |
 | 2 | chưa áp 185 |
-| 4 | chưa đủ: thiếu ngày, hoặc dưới 14 lượt chạy trọn đúng hạn |
+| 4 | chưa đủ: thiếu ngày, dưới 14 lượt chạy trọn đúng hạn, còn lượt chưa so, hoặc log không còn đủ từ mốc |
 
 Lượt khớp nhưng quyết muộn không vào số 14, cũng không làm báo cáo đỏ. Còn lượt đã đóng mà chưa so thì báo cáo ra mã 4, kể cả khi đã đủ 14.
 
 Lệnh luôn in: số lượt trong log, chạy trọn, khớp, lệch theo từng lý do, bỏ sót, không rõ, muộn, lượt lệnh cũ hỏng, lượt không ra snapshot, độ trễ quyết định, và số của
 các mốc trước. Log bị cắt thì số lượt trong log giảm và đợt thành «ngoài lịch», nên báo cáo ra «chưa đủ», không ra mã 0.
+
+**Thiếu bằng chứng không bao giờ thành «khớp».** Snapshot của lượt không còn trên đĩa là «không rõ» (mã 1). Kết quả lệch đã ghi thì vẫn tính lệch khi log không còn lượt ấy (mã 1).
+Đợt quyết chạy mà cũ hơn lượt đầu tiên còn trong log, đợt quá hạn không có dòng nào, và lượt mà sổ không có dòng bước đều ra mã 4. Lượt không ra snapshot lấy giờ từ dòng bước;
+không có giờ mà nằm sát mốc thì tính vào mốc mới, đặt mốc mới sau đó là hết. Giới hạn: log mất một khúc ở giữa thì đợt của khúc ấy chỉ hiện ở số «thu ngoài lịch».
 
 ## 4. Lưu ở đâu
 
