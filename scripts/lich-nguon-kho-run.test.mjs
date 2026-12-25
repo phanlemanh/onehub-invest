@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -264,5 +264,15 @@ test("S06: chỉ thêm in giờ — wrapper cũ và mới cùng dãy mã thoát 
   // các mã thoát cũ vẫn nguyên trong tệp
   for (const ma of ["exit 64", "exit 3", "exit 1", "exit 0", "exit \"$CODE\""]) {
     assert.ok(s.includes(ma), `giữ nguyên ${ma}`);
+  }
+});
+
+// 2512-7 mở lại: hai tệp bọc lịch trong kho phải quyền 100755 (tệp hai dòng ở
+// ~/.config/onehub gọi bằng exec — 100644 sẽ hỏng)
+test("quyền chạy: hai tệp bọc lịch trong kho là 100755", () => {
+  for (const t of ["scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh"]) {
+    const tep = fileURLToPath(new URL(`./${t.split("/").pop()}`, import.meta.url));
+    const che = (statSync(tep).mode & 0o777).toString(8);
+    assert.equal(che, "755", `${t} phải 100755 (hiện ${che})`);
   }
 });
