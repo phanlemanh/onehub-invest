@@ -45,6 +45,7 @@ evals:
     criterion: AC-5
     executor: test
     cmd: bash db/db-thu.sh oneinvest_suite_hop_dong --chay-trong node --test pipeline/tests/hop-dong-thu-nap.test.mjs
+    chay_rieng: true
     long_running: 20
     layer: backend-effect
     paths: ["pipeline/lib/hop-dong-thu/**", pipeline/tests/hop-dong-thu-nap.test.mjs, "pipeline/import-*.mjs", "pipeline/transform-a*.mjs", "collector/contract/**"]
@@ -54,6 +55,7 @@ evals:
     criterion: AC-5
     executor: script
     cmd: bash db/db-thu.sh oneinvest_suite_hop_dong_db --chay-trong node _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs nap
+    chay_rieng: true
     long_running: 40
     paths: ["pipeline/lib/hop-dong-thu/**", pipeline/tests/hop-dong-thu-nap.test.mjs, "pipeline/import-*.mjs", "pipeline/transform-a*.mjs", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
     expected: "exit 0; đếm theo cặp: «21/21 cặp có bản làm hỏng bị bắt», dòng đỏ của mỗi cặp nêu đúng nguồn × phiên bản ấy. Đọc sai một trường và nhân một ô số với 1.000 thử ở từng nguồn trong tám nguồn (S09 không có ô số: hoán hai ô). Thôi nhận một phiên bản thử ở mọi bộ nạp có danh sách phiên bản; S02 không có danh sách thì bỏ đọc một loại bản ghi. Đối chứng không sửa thì xanh; neo sửa không tìm thấy thì thoát 2."
