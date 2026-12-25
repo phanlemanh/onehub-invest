@@ -5,7 +5,7 @@ slug: sua-thuoc-gt5-gom-tin
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-24-sua-thuoc-gt5-gom-tin-design.md
 lo_trinh_ma: HT89
 approved_by: Mạnh
@@ -90,6 +90,16 @@ Source input: lời giao HT89 của giám sát đợt `msd-nam-vong`, 24/12; `_a
   - Tắt công tắc so với mã trước GT5: 17.377 tin, 0 lệch. Bật công tắc: 21.698 tin ở cả hai. Số 33.755 của main ở mục chạy thử hết hiệu lực, vì main nay đã có GT17.
   - GT5 ghim lại cùng mã `db4fb00ec9c9cca1561fba3611858896fbd7dfe6`: 14/14 phép đo máy và 9 bộ test đạt, xong 02:20 25/12 (`repin-20261224T153055Z-86481`). Sau khi đưa phần ghim ấy vào nhánh,
     phiên thợ chạy lại phép kiểm phạm vi E6: «GT5 ghim lại đúng khuôn», 0 tệp sản phẩm, chữ ký và kết quả cũ không đổi.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-1: ba thước `duong-noi`, `phan-khu`, `thuoc` đổi về sau thì E3, E4 không tự đo lại, bằng chứng cũ vẫn được coi là còn hiệu lực.
+  - Ngoài-2: ngắt `ca-bo.sh` không dừng các thước đang chạy; chạy lại ngay có thể ra đỏ giả.
+  - Ngoài-4: lượt đo quá giờ hay bị ngắt vẫn giữ DB thử; phải tắt tiến trình thừa rồi mới chạy lại.
+  - Ngoài-5: không đọc được bản chép DB thì lượt đo báo đỏ hay in giờ trống, không nói rõ là không đo được.
+  - Ngoài-6: `cong-tac` vẫn in XANH khi bước đo lỗi thử bị trục trặc; phải tìm đủ hai dòng «đột biến … bị bắt».
+  - Ngoài-7: `duong-noi` và `thuoc` so với main đang đổi, nên đo lại về sau có thể đỏ dù mã đang đo không đổi.
+  - Ngoài-8: `cong-tac` coi lỗi thử là đã bị bắt cả khi phép so chết vì lỗi khác; phải đọc hai dòng báo bắt, không chỉ chữ đạt.
+  - Ngoài-9: bản chép DB dựng lại giữa lượt đo thì máy không báo; phải tự so hai dòng giờ dựng.
+  - Ngoài-11: ca chỗ cấy lỗi thử thứ nhất khớp hai nơi chưa được kiểm riêng.
 - Ngoài-1 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu sau này có người sửa một trong ba phép đo này, hệ thống không tự đo lại, và bằng chứng cũ vẫn được coi là còn hiệu lực. — `_acceptance/sua-thuoc-gt5-gom-tin/evals.yaml:27`
 - Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Khi người vận hành ngắt lượt đo, các phần đo vẫn chạy ngầm; chạy lại ngay có thể ra kết quả đỏ giả hoặc số lẫn nhau, và máy bị chiếm thêm. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`
 - Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Ngắt hoặc quá giờ lượt đo không dừng hẳn được nó; lượt chạy lại có thể bị lượt cũ phá và báo đỏ giả. — `_acceptance/sua-thuoc-gt5-gom-tin/rang/ca-bo.sh:13`

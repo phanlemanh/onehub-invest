@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: db4fb00ec9c9cca1561fba3611858896fbd7dfe6
-human_signoff:
+human_signoff: Mạnh 2026-12-25
 ---
 
 # Evidence Report: sua-thuoc-gt5-gom-tin
