@@ -9874,7 +9874,58 @@
         "pipeline/lib/danh-ba-vat-the.mjs",
         "db/migrations"
       ],
-      "ghi_chu": "Mở từ mục chờ DA12 của đợt danh-ba-du-an-0811 với lời mới (LC4); phần «lô thấp tầng S08» của lời cũ sang mục chờ LC6. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Cỡ 12, không tách: toà mới và việc cho nghỉ 25 «toà» cũ phải cùng một lượt, nếu không sẽ có nhà trùng. T3: migration và ghi lớn trên DB máy thu, qua Cổng 1.5; lời Mạnh 02/12 không phủ việc ghi, chữ ký Cổng Bằng chứng kèm lời áp. Cổng Phạm vi còn hai câu: field cho dãy, lô (TaxBlock, TaxLot của DD 2.1 hay extension) và cách tách (khuyến nghị: sự kiện tach, căn cũ thành bí danh của nhà-toà mới). Tách house thành Townhouse, SingleFamilyResidence vẫn chờ Q7 (PH5). Thứ tự: ngay sau MS3. Sửa 23/12 (DA82, ROADMAP §3 mục 81): số «toà» phải tách đo lại 23/12 là 41, các chỗ ghi 25 ở trên là số cũ. Hàng này không đổi loại hình: 3.845 căn đã ghi mặt bằng giữ nguyên, 519 căn còn trống để trống. Chưa chốt, hỏi ở Cổng Phạm vi: trao đổi với Inventory thì mỗi nhà là toà hay căn."
+      "ghi_chu": "Mở từ mục chờ DA12 của đợt danh-ba-du-an-0811 với lời mới (LC4); phần «lô thấp tầng S08» của lời cũ sang mục chờ LC6. Bỏ điều kiện «DB2 thành hàng và giao»: thấp tầng trong dự án dựng từ danh mục chủ đầu tư, không cần vật thể tạm từ tin. Cỡ 12, không tách: toà mới và việc cho nghỉ 25 «toà» cũ phải cùng một lượt, nếu không sẽ có nhà trùng. T3: migration và ghi lớn trên DB máy thu, qua Cổng 1.5; lời Mạnh 02/12 không phủ việc ghi, chữ ký Cổng Bằng chứng kèm lời áp. Cổng Phạm vi còn hai câu: field cho dãy, lô (TaxBlock, TaxLot của DD 2.1 hay extension) và cách tách (khuyến nghị: sự kiện tach, căn cũ thành bí danh của nhà-toà mới). Tách house thành Townhouse, SingleFamilyResidence vẫn chờ Q7 (PH5). Thứ tự: ngay sau MS3. Sửa 23/12 (DA82, ROADMAP §3 mục 81): số «toà» phải tách đo lại 23/12 là 41, các chỗ ghi 25 ở trên là số cũ. Hàng này không đổi loại hình: 3.845 căn đã ghi mặt bằng giữ nguyên, 519 căn còn trống để trống. Chưa chốt, hỏi ở Cổng Phạm vi: trao đổi với Inventory thì mỗi nhà là toà hay căn. Đo 23/12 (DA81, bản chép DB máy thu 20–21/12): số «toà» chứa căn S16 khai thấp tầng là 41, không phải 25. 25 đã ở ngoài danh bạ lên cloud; 4 khu ở Ocean Park 2 và 3 (3.573 căn) còn trên cloud vì DA81 cố ý giữ trống ô loại nhà; 12 «toà» shophouse (1.177 căn) còn trên cloud vì xếp loại mặt bằng nên v_toa_l4 không bắt. Đích là 41 về 0. Tách xong thì soát lại v_toa_l4 trước (view này loại mọi toà có căn loại house, kể cả nhà một căn một toà, nên nhà vừa tách cũng sẽ rời cloud), rồi đổi bảng quy đổi loại nhà theo mục 81, rồi chạy lại lệnh thuộc tính S16 (sau khi DA80 xong) để ghi nốt 2.258 ô loại nhà DA81 để trống."
+    },
+    {
+      "ma": "DA80",
+      "slug": "thuoc-tinh-can-theo-tung-ma",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA80"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "DA40"
+      ],
+      "cau_giao": "Lệnh ghi và ô «Chưa vào danh bạ» đọc lần thu mới nhất của từng mã căn, thay vì chỉ lần thu mới nhất của cả nguồn",
+      "bat_khi": "Trên máy thu: ô «Chưa vào danh bạ» của Ocean Park 1 từ 4 lên 821, Ocean Park 3 từ 470 lên 1.262, tổng năm trang có ô này từ 474 lên 2.083; lệnh DA77 chạy lại không rút số đã bù của căn đã rời bảng hàng S08",
+      "vi_sao": "Lần thu S16 27/11 chỉ có 3.046 căn mới, nên ô trên trang bỏ sót mã của lần thu 18/11; lệnh DA77 đọc S08 theo dự án nên chạy lại sẽ rút số vẫn đúng.",
+      "vung": [
+        "app/src/lib/ops/thuoc-tinh-can.ts",
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs"
+      ],
+      "ghi_chu": "Giám sát chốt phạm vi 23/12: sửa ô trên trang; lệnh S16 đọc theo từng mã; lệnh DA77 đọc S08 theo từng mã, S10 theo từng cặp dự án và loại khối, kèm trần số ô mới. Soạn tới Cổng Phạm vi 24/12; viết mã sau khi DA81 (ghi-thuoc-tinh-s16-con-thieu) vào main vì chung tệp lệnh S16 và lớp đọc của trang. Tổng 2.307 lên 12.421 ghi lúc đầu gồm cả dự án mà trang không hiện ô này."
+    },
+    {
+      "ma": "DA81",
+      "slug": "ghi-thuoc-tinh-s16-con-thieu",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA81"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "DA40"
+      ],
+      "cau_giao": "3.046 căn S16 đã thu từ 27/11 mà danh bạ chưa có thuộc tính được ghi số, và không căn nào rời danh bạ trên cloud; ô loại nhà chưa xếp được thì để trống có nhãn",
+      "bat_khi": "Trên DB máy thu: căn có thuộc tính ở trang Danh bạ Ocean Park 3 từ 2.797 lên đủ 4.599, Ocean Park 2 lên 10.530; 2.766 căn trong bản chiếu lên cloud có thêm số, 0 căn rời, v_toa_l4 giữ 25; 2.258 ô loại nhà để trống hiện nhãn chờ thay cho dấu gạch",
+      "vi_sao": "Số đã nằm trên máy từ 27/11 nhưng chưa ai chạy lệnh ghi. Chạy thẳng thì bốn khu thấp tầng, 3.573 căn, tự rời danh bạ trên cloud (đo 23/12 trên bản chép).",
+      "vung": [
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/lib/thuoc-tinh-can-s16.mjs",
+        "pipeline/tests/thuoc-tinh-can-s16*",
+        "app/src/lib/ops/thuoc-tinh-can.ts",
+        "app/src/components/ops/registry/du-an-toa-grid.tsx",
+        "CONTEXT.md"
+      ],
+      "ghi_chu": "Giám sát cho mở 23/12. Làm đổi số trên cloud ở lượt đồng bộ kế, nên cần lời riêng của Mạnh ở Cổng Phạm vi. Theo mục 81: 519 căn shophouse thấp tầng để trống loại nhà. Ô để trống ghi nốt sau DA12."
     },
     {
       "dot": "luat-cau-truc-0212",
@@ -10460,6 +10511,37 @@
         "pipeline/tests/so-du-an.itest.mjs"
       ],
       "ghi_chu": "Hạng T2: không migration, không DDL cloud. Sổ dự án tự lên cloud qua cloud-sync; /v1/properties chỉ đổi khi triển khai data-api (lời riêng của Mạnh). Phần A (route) dựng trên main; phần B (sổ dự án, đối chiếu, đếm trên bản chép, tài liệu 0.3.1) sau khi PB41 gộp. Sửa loại ba nút building vẫn là DA8. GS cho PB42 tự thêm hàng 22/12."
+      },
+      {
+      "ma": "DA83",
+      "slug": "phan-khu-thay-cum",
+      "dot": "du-an-cho-inventory-2112",
+      "nhom": "be-mat-api",
+      "phu": [
+        "DA83"
+      ],
+      "hang": "T2",
+      "vai": "Người xem Invest và khách API",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "PB42"
+      ],
+      "cau_giao": "Người xem Invest và khách API chỉ thấy tên phân khu thật của dự án: cụm (S1, S2, R1), nút đã nghỉ và loại hàng (TMDV, Parking zone) thôi đứng ở dòng «Phân khu» của trang dự án, trang tin, và ở subzoneCount, complexName của API",
+      "bat_khi": "Trên bản chép DB máy thu ở M5: dòng «Phân khu» của Ocean Park 1 từ 25 còn 13 tên, Ocean Park 2 từ 13 còn 12, Smart City từ 11 còn 8, Grand Park từ 24 còn 11; subzoneCount của sổ dự án bằng đúng số tên ấy; 0 tin hiện tên cụm ở dòng «Phân khu» lấy từ Danh bạ; test đối chiếu ba bản luật đỏ khi một bản lệch",
+      "vi_sao": "Hàng 2 mục 6 của docs/research/ra-soat-bon-luat-chung-2312.md; Mạnh «Theo khuyến nghị» 23/12 14:06:28 giờ VN (ROADMAP §3 mục 81): trả ra ngoài chỉ có phân khu, cụm giữ bên trong để đọc tin. Đo 23/12: 1.696 tin gắn thẳng cụm, 32 toà nằm dưới nút loại hàng.",
+      "vung": [
+        "app/src/lib/phan-khu-tra-ra.ts",
+        "app/src/lib/projects-public.ts",
+        "app/src/lib/offers-public.ts",
+        "data-api/src/lib/phan-khu-tra-ra.ts",
+        "data-api/src/lib/du-an-gan-nhat.ts",
+        "data-api/src/routes/properties.ts",
+        "data-api/src/contract/project.ts",
+        "data-api/src/docs/tham-chieu.ts",
+        "pipeline/lib/phan-khu-tra-ra.mjs",
+        "pipeline/lam-tuoi-so-du-an.mjs"
+      ],
+      "ghi_chu": "Hạng T2: không migration, không DDL cloud, không sửa danh bạ. Hạng thành T3 nếu Cổng Phạm vi chọn lối sửa view 164. complexName của 31 toà dưới cụm là việc của PB42; viết mã sau khi PB42 vào main. GS cho DA83 tự thêm hàng 23/12."
     },
     {
       "ma": "PB43",
@@ -10978,6 +11060,30 @@
         "app/src/app/ops/**"
       ],
       "ghi_chu": "Gốc: docSourceNameEntriesVoi ở app/src/lib/mask-source-names.ts, 7 tệp lib gọi. Phạm vi: ops/people, ops/quality và mọi trang gọi hàm ấy, kể cả trang tin bán và trang dự án công khai (đo 0 khi cụm thử chưa có tin rao, chưa đủ kết luận). Trang Nguồn dữ liệu cố ý hiện tên cho vai admin, không tính. Kênh chỉ đẩy khoảng mười đối tượng đầu mỗi giá trị, nên số 0 phải kèm đối chứng. Tới khi xong: xem Ops máy thu bằng bản sản xuất, không mở bản phát triển cho máy khác. Khuôn đo: probes/luong-dev.mjs của BT6b. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
+    },
+    {
+      "ma": "HT95",
+      "slug": "che-ten-nguon-trong-chu-bai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT95"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "HT94"
+      ],
+      "cau_giao": "Chữ bài gốc và tên nhóm hiện trên Ops không nêu tên nguồn thật: trang Dòng chảy dữ liệu và trang Gắn nhãn đi qua bộ che như trang Căn giá tốt",
+      "bat_khi": "Trên cụm thử có bài và tên nhóm mang tên nguồn giả: mở Dòng chảy dữ liệu và Gắn nhãn bằng bản sản xuất, số ô chữ bài và tên nhóm còn tên giả trên các trang được chọn che về 0; các chữ khác giữ nguyên",
+      "vi_sao": "Đọc mã 24/12 khi làm HT94: hai trang trả nguyên văn chữ bài và tên nhóm, kể cả ở bản sản xuất, nên bài nào viết tên nguồn trong chữ thì người mở trang đọc thấy. Trang Căn giá tốt đã che cùng loại chữ này.",
+      "vung": [
+        "app/src/lib/**",
+        "app/src/components/ops/**",
+        "app/src/app/ops/**"
+      ],
+      "ghi_chu": "Chưa mở. Trang Thu thập cũng hiện nguyên tên nhóm S03 (đo 24/12 bằng tên giả: có ở HTML), tính vào phạm vi. Trang Căn giá tốt in nguyên văn chữ đường, toà, tầng, khu vực theo tin (đọc mã, chưa đo), cũng tính vào. Câu phải hỏi Mạnh khi mở: trang Gắn nhãn che tên nguồn trong chữ bài, hay giữ nguyên chữ vì người gắn nhãn cần đọc đúng bài gốc? Đo thêm khi mở: bản chữ bài trên cloud đã đổi tên nguồn thành mã trước khi đẩy chưa (luật 6 đòi vậy); chỉ báo cờ và số đếm. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
     },
     {
       "ma": "BT9",
