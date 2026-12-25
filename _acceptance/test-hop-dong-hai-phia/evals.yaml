@@ -133,3 +133,10 @@ evals:
     paths: ["collector/contract/**", "pipeline/lib/hop-dong-thu/vang/**", _acceptance/test-hop-dong-hai-phia/rang/chi-them-that.mjs, _acceptance/test-hop-dong-hai-phia/rang/chung.mjs]
     expected: "exit 0, 26/26 ca đúng; chạy chính lệnh luật chỉ thêm trên bảng khuôn thật và tệp khai sai thật, trong kho git tạm. Cây của nhánh so với a37af9331 xanh nhờ tệp khai sai; bỏ một dòng, sai giá trị cũ, sai giá trị mới, thiếu lý do, thiếu bằng chứng thì đỏ gọi tên khoá. Chiều đỏ: bảy kiểu đổi trên bảng thật, một ô của mẫu, của vàng phía thu, của vàng phía nạp kèm sửa bộ nạp, xoá tệp mẫu. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô. Ba sự kiện GitHub (PR, đẩy vào main, đẩy ci-probe) đều so đúng gốc và bắt được một phiên bản bị bỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E18
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/test-hop-dong-hai-phia/rang/mau-tinh.mjs
+    paths: ["collector/contract/**", _acceptance/test-hop-dong-hai-phia/rang/mau-tinh.mjs, _acceptance/test-hop-dong-hai-phia/rang/chung.mjs]
+    expected: "exit 0; «bộ mẫu: 21/21 cặp», mọi bản dựng ĐẠT, «XANH». Viết độc lập với E1, chạy trước E2 mà không cần kho hay sổ nguồn: đủ 31 bộ có bản ghi thật và hai cặp dựng từ bộ thu; mọi giá trị, giờ của bản thu, bộ đếm, khoá JSON thuộc dạng giả hay tập đóng; tệp không quá 120 KB; không tệp nào trong thư mục mẫu mang đường thư mục của máy hay chép cứng tên nguồn. Chiều đỏ: cấy tên ba ký tự, số năm chữ số, ngày ngoài tháng 1/2001, mã làm khoá JSON thì đều bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,0 +1,139 @@
+// mau-tinh.mjs — BT4 E18 · AC-1, AC-2: phần soát bộ mẫu KHÔNG cần kho bản thu, sổ nguồn hay khoá máy thu. Chạy được ở mọi máy, trước khi
+// xin khoá cho sach.mjs. Viết độc lập với test của khối thu (E1): đủ 21 cặp, 31 bộ; mọi giá trị thuộc dạng giả hay tập đóng; mọi bản dựng ĐẠT.
+// Không in giá trị nào của mẫu, chỉ in đường, khuôn chữ đã che (a, #) và số đếm.
+//   node mau-tinh.mjs [--goc <gốc cây khác>] [--chi <khoá>@<phiên bản>]
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { GOC, napTep, tam, thoat } from "./chung.mjs";
+
+const co = (t) => { const i = process.argv.indexOf(t); return i > 0 ? process.argv[i + 1] : null; };
+const CAY = co("--goc") ?? GOC, CHI = co("--chi");
+const MAU = join(CAY, "collector/contract/mau");
+if (!existsSync(MAU)) thoat(2, "chưa có bộ mẫu");
+const { HOP_DONG } = await napTep(join(CAY, "collector/contract/hop-dong.mjs"));
+const { kiemSnapshot } = await napTep(join(CAY, "collector/contract/kiem.mjs"));
+
+/** Bộ nguồn × phiên bản × loại phải có trong mẫu (thiết kế §3): 31 bộ có bản ghi thật, thêm hai cặp dựng từ bộ thu. */
+const HAI = ["listing", "listing-ref"];
+const CAN = {
+  "S01@1": HAI, "S01@2": HAI, "S01@3": ["listing-ref"], "S01@4": HAI, "S01@17": ["listing"],
+  "S02@1": ["*"], "S02@2": ["*"], "S02@3": ["*"], "S02@4": ["*"],
+  "S03@1": ["post"], "S03@3": ["post"], "S03@4": ["post"], "S03@6": ["post", "tai-bu-anh-2511"],
+  "S06@1": ["ad"], "S06@5": ["ad"],
+  "s08-danh-muc@4": ["inventory_unit", "inventory_unit/detail", "project_catalog"],
+  "s09-danh-ba@15": ["danh-muc", "toa", "tang", "khu-thap-tang", "can-thap-tang"], "s09-danh-ba@16": ["quy-can", "can-cao-tang"],
+  "s10-bang-hang@4": ["stock_table", "project_tree"], "s10-bang-hang@8": ["stock_table"],
+  "s16-thuoc-tinh@14": ["mngt-can-chi-tiet"],
+};
+const BO_THU_GIA = ["S01@17", "s16-thuoc-tinh@14"];
+const TRAN_BYTE = 120_000;
+
+// Dạng giả được phép ở mọi đường (lời giao, mục khuôn tệp mẫu). Số 0 nhận không ra ai nên coi như tự do.
+const soGia = (x) => {
+  const a = Math.abs(x);
+  if (a === 0 || [1, 1e3, 1e6].some((h) => a / h >= 900001 && a / h < 901000)) return true;
+  if (a >= 900 && a < 1000 && a % 1 === 0.5) return true;
+  return (a >= 978307200 && a < 978393600) || (a >= 978307200e3 && a < 978393600e3);
+};
+const DANG = [/^mau-\d{1,6}$/, /^\{TEN(_DAU)?\}$/, /^\{TEN_DAU\}-v2-[a-z-]+$/, /^\+8490000\d{4}$/, /^2001-01-0[1-9]([T ][\d:.]+(Z|\+07:00)?)?$/, /^[1-9]\/1\/2001$/, /^https:\/\/example\.invalid\/?(\/?(mau-\d{1,6}|900\d{3}))*\/?$/];
+const laGia = (v) => v === null || typeof v === "boolean" || v === "" || (typeof v === "number" ? soGia(v) : DANG.some((r) => r.test(v)) || (/^-?\d+(\.\d+)?$/.test(v) && soGia(Number(v))));
+const khopDuong = (mau, duong) => { const a = mau.split("."), b = duong.split("."); return a.length === b.length && a.every((x, i) => x === "*" || x === b[i]); };
+const che = (v) => String(v).replace(/\d/g, "#").replace(/\p{L}/gu, "a").slice(0, 24);
+const KHOA_TINH = /^[A-Za-z_$][\w$-]*$/;
+
+/** Soát một tệp mẫu. Trả danh sách lỗi, mỗi lỗi mở đầu bằng cặp. */
+function soat(m, tap) {
+  const cap = `${m.khoa}@${m.phienBan}`, loi = [], sai = new Map();
+  const nho = (duong, kieu) => { const k = `«${duong.replace(/\.(\*|\d+)(?=\.|$)/g, ".*")}» ${kieu}`; sai.set(k, (sai.get(k) ?? 0) + 1); };
+  const di = (v, duong) => {
+    if (v && typeof v === "object") { for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v) && !laGia(k) && !(KHOA_TINH.test(k) && !/\d{4}/.test(k))) nho(duong, `khoá JSON lạ, dạng ${che(k)}`); di(x, `${duong}.${Array.isArray(v) ? "*" : k}`); } return; }
+    if (duong.startsWith("banThu.coverage.") && Number.isInteger(v) && v > 0 && v < 10) return; // bộ đếm nhỏ của lượt thu
+    if (laGia(v) || Object.entries(tap[cap] ?? {}).some(([k, ds]) => khopDuong(k, duong) && ds.includes(v))) return;
+    nho(duong, `dạng ${che(v)}`);
+  };
+  const khai = HOP_DONG.nguon[m.khoa], thay = new Set();
+  if (!khai?.schemaVersions.includes(m.phienBan)) return [`${cap}: không có trong bảng khuôn`];
+  if (m.goc !== (BO_THU_GIA.includes(cap) ? "bo-thu-gia" : "ban-that")) loi.push(`${cap}: «goc» sai`);
+  for (const b of m.banThu ?? []) {
+    for (const t of ["startedAt", "finishedAt"]) if (!/^2001-01-0/.test(b[t] ?? "")) loi.push(`${cap} «${b.ten}»: ${t} không phải ngày giả`);
+    if (/^S/.test(m.khoa) && !b.hauTo) loi.push(`${cap} «${b.ten}»: thiếu hauTo, lệnh dựng không chọn được tên`);
+    di(b.coverage ?? {}, "banThu.coverage");
+    if (b.error != null) di(b.error, "banThu.error");
+    for (const it of b.items ?? []) {
+      const nh = khai.nhanhTheoMeta?.[it.kind];
+      const loai = khai.khuonTheoLoai?.[b.coverage?.loai] ? b.coverage.loai : Array.isArray(khai.kinds) ? (nh?.nhanh[it.meta?.[nh.truong]] ?? it.kind) : "*";
+      thay.add(loai);
+      if (it.source !== (m.khoa.startsWith("s") ? m.khoa : "{TEN}") && it.source !== "{TEN}") loi.push(`${cap} «${b.ten}»: source phải là {TEN}`);
+      for (const n of ["sourceId", "fetchedAt", "payload", "meta", "seller"]) if (it[n] !== undefined) di(it[n], `${it.kind ?? b.ten}.${n}`);
+    }
+  }
+  for (const l of CAN[cap] ?? []) if (!thay.has(l)) loi.push(`${cap}: thiếu loại ${l}`);
+  const nhieu = [...sai].sort((a, b) => b[1] - a[1]);
+  const tong = nhieu.reduce((s, [, n]) => s + n, 0);
+  if (tong) loi.push(`${cap}: ${tong} giá trị ngoài dạng giả và tập đóng, ở ${nhieu.length} chỗ; nhiều nhất: ${nhieu.slice(0, 3).map(([k, n]) => `${k} ×${n}`).join(" · ")}`);
+  if (Object.values(m.vangThu ?? {}).every((o) => Object.keys(o).length === 0)) loi.push(`${cap}: vangThu không có ô nào`);
+  for (const [bo, o] of Object.entries(m.vangThu ?? {})) for (const k of Object.keys(o)) if (/^(item\d|coverage)/.test(k)) loi.push(`${cap}: ô vàng «${bo}» «${k}» không ở dạng <loại>.<đường>`);
+  return loi;
+}
+
+const loi = [], tapTep = join(MAU, "tap-dong.json");
+const tap = existsSync(tapTep) ? JSON.parse(readFileSync(tapTep, "utf8")) : {};
+const mau = new Map();
+const quet = (d) => {
+  for (const f of readdirSync(d).sort()) {
+    const p = join(d, f), ten = p.slice(MAU.length + 1);
+    if (statSync(p).isDirectory()) { quet(p); continue; }
+    const chu = readFileSync(p, "utf8");
+    if (/\/Users\/|\/home\//.test(chu)) loi.push(`${ten}: có đường thư mục của máy`);
+    if (/\.mjs$/.test(f) && /\bnguon:\s*["'`](?!s\d\d-)/.test(chu)) loi.push(`${ten}: chép cứng tên nguồn; phải đọc từ sổ lúc chạy`);
+    if (!/^v\d+\.json$/.test(f)) continue;
+    const m = JSON.parse(chu), cap = `${m.khoa}@${m.phienBan}`;
+    if (CHI && cap !== CHI) continue;
+    if (ten !== `${m.khoa}/v${m.phienBan}.json`) loi.push(`${ten}: tên tệp không khớp ${cap}`);
+    if (chu.length > TRAN_BYTE) loi.push(`${cap}: ${Math.round(chu.length / 1000)} KB, trần ${TRAN_BYTE / 1000} KB; cắt mỗi danh sách còn một hai phần tử`);
+    mau.set(cap, m);
+    loi.push(...soat(m, tap));
+  }
+};
+quet(MAU);
+const capCan = CHI ? [CHI] : Object.keys(CAN);
+for (const c of capCan) if (!mau.has(c)) loi.push(`${c}: thiếu mẫu`);
+for (const [k, v] of Object.entries(HOP_DONG.nguon)) for (const n of v.schemaVersions) if (!CHI && !CAN[`${k}@${n}`]) loi.push(`${k}@${n}: có trong bảng khuôn mà phép đo chưa biết`);
+
+// Dựng bằng chính lệnh của khối thu, với tên nguồn giả, rồi kiểm bằng chính lệnh kiểm.
+const DUOI = { S01: ["listing", "discovery"], S02: ["research"], S03: ["agent"], S06: ["ads"] };
+const ten = Object.fromEntries(Object.entries(DUOI).map(([k, ds]) => [k, ds.map((d) => `maunguon${k.toLowerCase()}-${d}`)]));
+const bangTen = new Map(Object.entries(ten).flatMap(([k, ds]) => ds.map((t) => [t, k])));
+const ra = tam("bt4-mau-"), tepTen = join(tam("bt4-ten-"), "ten.json");
+writeFileSync(tepTen, JSON.stringify(ten));
+let dat = 0, tong = 0;
+for (const c of capCan.filter((x) => mau.has(x))) {
+  let o;
+  try { o = execFileSync(process.execPath, [join(MAU, "dung.mjs"), "--ra", join(ra, c), "--ten", tepTen, "--chi", c], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); }
+  catch (e) { tong += mau.get(c).banThu.length; loi.push(`${c}: lệnh dựng thoát ${e.status}: ${String(e.stderr).trim().split("\n")[0]}`); continue; }
+  for (const d of o.split("\n").filter(Boolean).map((x) => JSON.parse(x))) {
+    tong++;
+    const r = kiemSnapshot(d.duong, bangTen);
+    if (r.trangThai === "dat") dat++;
+    else loi.push(`${c} «${d.ten}»: lệnh kiểm nói ${r.trangThai}: ${r.stdout.split("\n").filter((x) => /^LỆCH|^BỎ QUA/.test(x)).slice(0, 3).join(" | ")}`);
+  }
+}
+
+// Chiều đỏ trên bản chép trong bộ nhớ: phép soát dạng phải bắt được giá trị trông như thật.
+const goc = mau.get("s10-bang-hang@4") ?? [...mau.values()][0];
+if (goc) {
+  const nen = new Set(soat(goc, tap));
+  for (const [t, v, k] of [["tên ba ký tự", "Anh", "ma"], ["số năm chữ số", 12345, "gia"], ["ngày ngoài 01/2001", "2026-12-01", "ngay"], ["mã làm khoá JSON", 1, "123456789"]]) {
+    const b = structuredClone(goc);
+    b.banThu[0].items[0].payload = { ...b.banThu[0].items[0].payload, [k]: v };
+    const bat = soat(b, tap).some((x) => !nen.has(x));
+    console.log(`chiều đỏ, cấy ${t}: ${bat ? "bị bắt" : "LỌT"}`);
+    if (!bat) loi.push(`cấy ${t} không bị bắt`);
+  }
+}
+const dsLoi = [...new Set(loi)];
+const soDuong = Object.values(tap).reduce((s, o) => s + Object.keys(o).length, 0);
+console.log(`bộ mẫu: ${capCan.filter((c) => mau.has(c)).length}/${capCan.length} cặp · ${dat}/${tong} bản dựng ĐẠT · tập đóng ${soDuong} đường`);
+thoat(dsLoi.length ? 1 : 0, dsLoi.length ? `ĐỎ: ${dsLoi.length} chỗ\n${dsLoi.map((x) => `- ${x}`).join("\n")}` : "XANH: chạy được sach.mjs khi có khoá máy thu");

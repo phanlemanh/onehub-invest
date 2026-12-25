@@ -51,7 +51,7 @@ function laCua(mau) {
   const ra = new Map();
   const them = (v, duong) => { if (!trongTap(cap, duong, v) && !ra.has(v)) ra.set(v, duong); };
   const di = (v, duong) => {
-    if (v === null || typeof v === "boolean" || v === "") return;
+    if (v === null || typeof v === "boolean" || v === "" || v === 0 || v === "0") return; // giá trị tự do; số 0 có ở mọi bản thu
     if (typeof v !== "object") return them(String(v), duong);
     for (const [k, x] of Object.entries(v)) di(x, `${duong}.${Array.isArray(v) ? "*" : k}`);
   };
