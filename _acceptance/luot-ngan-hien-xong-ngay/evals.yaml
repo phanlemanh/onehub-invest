@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: luot-ngan-hien-xong-ngay
+# Một cửa lệnh: rang/chay.sh, viết ở bước viết mã. Ô nào chạm DB đều dùng cụm riêng của lượt (db/db-thu.sh), chay_rieng, chạy trên M5.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh mot-buoc
+    chay_rieng: true
+    paths: ["db/migrations/186*", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-ket-luot.test.mjs"]
+    expected: "exit 0; ca 'BT33-AC-1': một lượt đủ rồi một lượt một bước vừa kết, nạp một lần bằng tiến trình thật, job_runs trả ok ngay với steps_seen 1 trên 11; cùng dòng mã 7 thì failed; lượt chỉ có ha-bung-het-han thì open, ba giờ sau incomplete. Chiều đỏ cùng nhật ký: view của 182 thì đỏ 'BT33 lượt ngắn còn open'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh bon-buoc
+    chay_rieng: true
+    paths: ["db/migrations/186*", "pipeline/so-luot-chay/**", "scripts/cloud-sync.sh", "pipeline/scripts/so-luot-chay-ket-luot.test.mjs"]
+    expected: "exit 0; ca 'BT33-AC-2': nhật ký sinh bằng chính scripts/cloud-sync.sh trên bản chép cây, lệnh node thay bằng bản giả, đi qua cả hai lối kết sớm sau bước bốn (vừa đo xong; lượt đo khác giữ khoá), lối một bước và lối đủ 11 bước. Hai lối bốn bước ra ok ngay; nạp ở ranh giới giữa dòng bước bốn và dòng dấu thì open, nạp lại thêm 0 dòng và ra ok; bỏ dòng dấu thì open, ba giờ sau incomplete; lượt 11 bước nạp từng dòng, trạng thái sau dòng 1 tới 10 đều open, dòng 11 ok; lượt bốn bước đã chết rồi tới lượt một bước thì lượt trước incomplete, lượt sau ok. Chiều đỏ: bản phá coi bốn bước là kết không cần dấu phải đỏ 'BT33 ra ok rồi rút lại'; bản phá nhận mọi dòng 'bỏ trong lượt này' phải đỏ 'BT33 dấu của lượt sau'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh buoc-la
+    chay_rieng: true
+    paths: ["db/migrations/186*", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-ket-luot.test.mjs", "pipeline/scripts/so-luot-chay-ket-luot-thuan.test.mjs"]
+    expected: "exit 0; ca 'BT33-AC-3': bảng viết trước đúng 12 dòng của design doc §5, mỗi dòng hai cách nạp, 24 ô, số khẳng định bằng số ô, ô giới hạn ghim đúng kết quả đã khai. Ca chính, cả hai cách nạp: đủ · bước lạ hỏng rồi chạy tiếp · đủ có bước lạ ra ok, failed, ok; đủ · hỏng dừng · hỏng dừng · đủ có bước lạ sau 75 phút ra ok, failed, failed, ok; đủ · hỏng dừng · đủ không có bước lạ ra ok, failed, ok; lượt bốn bước có dấu tới muộn rồi bước lạ đầu lượt kế ra ok và lượt riêng; mọi lượt failed nêu đúng bước lạ, bộ nạp thoát 3. Chiều đỏ: gom.mjs của commit gốc phải đỏ 'BT33 lượt trước bị hỏng oan'; bản phá theo bên gần giờ hơn không xét lượt trước đã kết phải đỏ ở ca hai lần hỏng dừng; bản phá so dạng tính cả bước lạ phải đỏ ở lượt thứ ba"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh log-that
+    chay_rieng: true
+    paths: ["db/migrations/186*", "pipeline/so-luot-chay/**", "_acceptance/luot-ngan-hien-xong-ngay/probes/**"]
+    expected: "exit 0 trên bản chép nhật ký đã che 23/12 của BT6 ở M5: nạp bằng mã commit gốc với view 182 và mã cây với view 186 vào hai cụm, 0 dòng khác mã lượt, 0 lượt khác trạng thái ngoài lượt mới nhất là lượt ngắn; số lượt theo trạng thái của bảy mục bằng bộ đếm riêng, không nhập gom.mjs; nạp lại thêm 0 dòng và dưới 5 giây. Bản chép đã che chữ của dòng dấu nên bốn bước không đo ở đây mà ở E2. Chiều đỏ: bản phá cho mọi bước lạ mở lượt mới, cấy một bước lạ giữa chuỗi thì đỏ 'BT33 khác mã lượt'; thiếu bản chép thì thoát 3, không xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh bo-thu-cu
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay*.mjs", "app/src/lib/luot-chay*.ts", "app/tests/luot-chay*.test.tsx", "db/migrations/186*"]
+    expected: "exit 0; bốn tệp thử của BT5, BT6 và ba tệp thử của BT6b xanh trọn, không ca bỏ qua; so với commit gốc, số ca và số lời gọi khẳng định của từng tệp không giảm, mọi dòng bị bớt nằm trong danh sách ghi sẵn: ô dạng ngắn và chuỗi cũ của ma trận, dấu kết ở bước bốn, câu có thể đã xong. Chiều đỏ trên bản sao: bỏ một khẳng định ngoài danh sách thì đỏ và gọi tên dòng"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh migration
+    chay_rieng: true
+    paths: ["db/migrations/186*", "db/migrations/lui/lui-186.sql", "pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-ket-luot.test.mjs", "_acceptance/luot-ngan-hien-xong-ngay/ap-may-thu.md"]
+    expected: "exit 0; ca 'BT33-AC-5': chụp lược đồ và mọi dòng hai bảng, áp 186 hai lần, chỉ định nghĩa job_runs đổi, danh sách và thứ tự cột của view bằng 182; lùi thì pg_get_viewdef bằng ảnh chụp trước; nap.mjs của cây chạy trên view 182 thoát 0, --kiem 0, trạng thái bằng bản nạp cũ; nạp bốn bước không dấu bằng nap.mjs commit gốc, rồi theo đúng thứ tự hồ sơ áp (nạp bằng bản của cây, áp 186) thì lượt là open, ba giờ sau incomplete, nạp nốt bảy bước thì ok; khối lệnh áp, lùi, kiểm rút nguyên văn từ hồ sơ áp chạy được trên cụm dùng một lần. Chiều đỏ: bỏ bước nạp giữa kéo mã và áp view thì đỏ 'BT33 đang chạy mà ok'; bản chép 186 thêm một cột vào view phải đỏ 'BT33 view đổi cột'; hồ sơ áp thiếu khối lùi thì đỏ gọi tên khối"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh chu-man
+    chay_rieng: true
+    paths: ["app/src/lib/luot-chay*.ts", "app/src/components/ops/collections/luot-chay*", "app/tests/luot-chay*.test.tsx", "db/migrations/186*", "pipeline/so-luot-chay/**"]
+    expected: "exit 0; ca LCO-AC-3 sửa theo câu mới: sổ sinh bằng napJob thật trên view mới, hàng Đồng bộ máy chủ có lượt mới nhất một bước đọc 'Xong' và 'chạy 1/11 bước', hàng Nạp đêm dở hai bước đọc 'Đang chạy' và 'đã chạy 2/8 bước'; 'có thể đã xong' và coTheXong không còn trong app/src. Chiều đỏ: cùng sổ trên view 182 thì đỏ vì hàng Đồng bộ máy chủ đọc 'Đang chạy'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-6
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "Bản chạy: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh man-dung — cụm PostGIS dùng một lần, sổ nạp từ nhật ký do scripts/cloud-sync.sh sinh (lượt đủ, rồi lượt một bước vừa kết) cộng một lượt S03 đêm đang dở, bản sản xuất của worktree, tài khoản thử. Không chạm DB máy thu, không in mật khẩu."
+      - "1280 px sáng, /ops/collections#luot-chay → evidence/E8-step1.png; bấm tên Đồng bộ máy chủ mở ngăn → evidence/E8-step2.png."
+      - "375 px tối, cùng hai chỗ → evidence/E8-step3.png, evidence/E8-step4.png."
+      - "Dọn: rang/chay.sh man-xoa."
+    paths: ["app/src/lib/luot-chay*.ts", "app/src/components/ops/collections/luot-chay*", "db/migrations/186*", "pipeline/so-luot-chay/**", "_acceptance/luot-ngan-hien-xong-ngay/rang/**"]
+    expected: "Hàng Đồng bộ máy chủ: lượt mới nhất «Xong», «chạy 1/11 bước»; trong ngăn lượt ấy đứng đầu, nhãn «Xong»; hàng Nạp đêm «Đang chạy», «đã chạy 2/8 bước»; không thấy «có thể đã xong»; chữ đọc được ở nền tối."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
