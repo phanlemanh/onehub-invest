@@ -1,0 +1,87 @@
+{
+ "khoa": "S02",
+ "phienBan": 1,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "loai-khac-ban-that",
+   "hauTo": "research",
+   "city": "vn",
+   "startedAt": "2001-01-03T00:00:03.000Z",
+   "finishedAt": "2001-01-04T00:00:04.000Z",
+   "coverage": {
+    "discovered": 900019,
+    "captured": 900020,
+    "failed": 0,
+    "methods": {
+     "market": 900021,
+     "score": 900022,
+     "submarkets": 900023,
+     "timeseries": 900024,
+     "map-listings": 900025
+    },
+    "notes": [
+     "mau-25",
+     "mau-26"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-1",
+     "kind": "{TEN_DAU}-v2-market",
+     "fetchedAt": "2001-01-02T00:00:02.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-2",
+      "method": "mau-3",
+      "reqBody": null,
+      "data": {
+       "payload": {
+        "metrics": {
+         "market_score": 900005,
+         "revenue": 900006,
+         "booked": 900007,
+         "occupancy": null,
+         "adr": null,
+         "daily_rate": 900008,
+         "revpar": 900009,
+         "estimated_yield": null,
+         "home_value": null,
+         "property_rating": null,
+         "revenue_potential": null,
+         "location_score": null,
+         "listing_count": null
+        },
+        "id": "900010",
+        "name": "mau-10",
+        "market_type": null,
+        "images": [
+         "https://example.invalid/mau-11",
+         "https://example.invalid/mau-12"
+        ],
+        "geospatial": null,
+        "country_code": "mau-13"
+       },
+       "status": {
+        "code": "mau-14",
+        "message": "mau-15",
+        "human": "mau-16",
+        "type": "mau-17"
+       }
+      }
+     },
+     "meta": {
+      "apiPath": "/v1/market/900001"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S02 cửa API": {
+   "loai-khac.meta.apiPath": "/v1/market/900001"
+  }
+ }
+}

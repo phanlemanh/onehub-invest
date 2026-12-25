@@ -16,6 +16,7 @@ import { gzipSync } from "node:zlib";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SNAP_ROOT = process.env.CHOTOT_SNAP_ROOT ?? join(ROOT, "collector", "snapshots");
@@ -96,6 +97,21 @@ function argPages() {
 const MAX_PAGES = Number.isFinite(argPages()) ? argPages() : 25;
 const DRY = process.argv.includes("--dry");
 
+// BT4 lần 2 (claudedp-2512-9): hàm dựng bản ghi — tách nguyên khối item của vòng
+// quét, main và test bên thu dùng chung (khối meta chỉ còn tại đây).
+export function dungItemQuet(ad, region, feed, page) {
+  return {
+    source: "chotot-ads",
+    sourceId: `ct-${ad.list_id}`,
+    kind: "ad",
+    fetchedAt: new Date().toISOString(),
+    payload: ad,
+    // 0111-2: meta mang đúng chế độ mã của vùng — `region` (tỉnh) hoặc `region_v2` (phường cũ);
+    // importer lấy a.region_v2 từ payload trước.
+    meta: { city: region.cityCode, ...("region" in region ? { region: region.region } : { region_v2: region.region_v2 }), cg: feed.cg, st: feed.st, page },
+  };
+}
+
 async function fetchPage(vung, feed, page) {
   // 0111-2: vung mang `region` (mã tỉnh) hoặc `region_v2` (mã phường cũ) —
   // đúng một tham số khu vực lên API theo chế độ của vùng.
@@ -124,10 +140,10 @@ async function fetchPage(vung, feed, page) {
   }
 }
 
-async function writeSnapshot(city, items, coverage) {
+async function writeSnapshot(city, items, coverage, goc = SNAP_ROOT) {
   const ts = new Date().toISOString().replace(/[:.]/g, "").slice(0, 17);
   const snapshotId = `${city}__chotot-ads__${ts}`;
-  const dir = join(SNAP_ROOT, city, snapshotId);
+  const dir = join(goc, city, snapshotId);
   await mkdir(dir, { recursive: true });
   const files = [];
   for (let i = 0; i < items.length; i += 1000) {
@@ -150,6 +166,8 @@ async function writeSnapshot(city, items, coverage) {
   await writeFile(join(dir, "manifest.json"), JSON.stringify(manifest, null, 2));
   return manifest;
 }
+// BT4 lần 2 (claudedp-2512-9): xuất hàm ghi — test bên thu trỏ thư mục tạm, main giữ nguyên gốc.
+export { writeSnapshot };
 
 async function main() {
   const startedAt = new Date().toISOString();
@@ -208,16 +226,7 @@ async function main() {
         if (ads.length === 0) break; // hết trang — dừng feed
         for (const ad of ads) {
           if (!ad.list_id) continue;
-          items.push({
-            source: "chotot-ads",
-            sourceId: `ct-${ad.list_id}`,
-            kind: "ad",
-            fetchedAt: new Date().toISOString(),
-            payload: ad,
-            // 0111-2: meta mang đúng chế độ mã của vùng — `region` (tỉnh) hoặc
-            // `region_v2` (phường cũ); importer lấy a.region_v2 từ payload trước.
-            meta: { city: region.cityCode, ...("region" in region ? { region: region.region } : { region_v2: region.region_v2 }), cg: feed.cg, st: feed.st, page },
-          });
+          items.push(dungItemQuet(ad, region, feed, page));
         }
         feedCount += ads.length;
         await jitter();
@@ -255,4 +264,10 @@ const errDetail = (e) => {
   return parts.join(" — ");
 };
 
-main().catch((e) => { console.error("❌", errDetail(e)); process.exit(1); });
+// BT4 lần 2 (claudedp-2512-9): main chỉ chạy khi CHẠY TRỰC TIẾP tệp — test bên thu
+// import hàm dựng/ghi, không được mở DB của lượt quét.
+// BT4 lần 2 (MỞ LẠI 2512-9): so ĐƯỜNG THẬT (realpathSync) — gọi qua đường nối tắt
+// (thư mục cũ nhiều lịch còn dùng) thì pathToFileURL so bằng chuỗi là SAI vế, lệnh
+// thoát 0 mà không thu gì.
+const laChayTiep = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+if (laChayTiep) main().catch((e) => { console.error("❌", errDetail(e)); process.exit(1); });

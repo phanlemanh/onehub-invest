@@ -1,0 +1,191 @@
+{
+ "khoa": "S06",
+ "phienBan": 1,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "ad-ban-that",
+   "hauTo": "ads",
+   "city": "hai-phong",
+   "startedAt": "2001-01-03T00:00:07.000Z",
+   "finishedAt": "2001-01-04T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900766,
+    "captured": 900767,
+    "failed": 0,
+    "methods": {
+     "gatewayApi": 900768
+    },
+    "notes": [
+     "mau-3765",
+     "mau-3766"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3679",
+     "kind": "ad",
+     "fetchedAt": "2001-01-02T00:00:06.000Z",
+     "payload": {
+      "account_id": 900684,
+      "account_name": "mau-3681",
+      "account_oid": "mau-3682",
+      "ad_features": [],
+      "ad_id": 900687,
+      "ad_labels": [],
+      "area": 900688,
+      "area_name": "mau-3685",
+      "area_v2": 900690,
+      "avatar": "https://example.invalid/mau-3687",
+      "body": "mau-3688",
+      "business_days": [],
+      "category": 900693,
+      "category_name": "mau-3690",
+      "contain_videos": 900695,
+      "cta_buttons": [],
+      "date": "mau-3692",
+      "direction": 900697,
+      "feature_params": {
+       "compare": {
+        "items": [
+         {
+          "id": "mau-3694",
+          "label": "mau-3695",
+          "value": "mau-3696"
+         },
+         {
+          "id": "mau-3697",
+          "label": "mau-3698",
+          "value": "mau-3699"
+         }
+        ]
+       },
+       "seo_structure": {
+        "items": [
+         {
+          "id": "mau-3700",
+          "label": "mau-3701",
+          "value": "mau-3702"
+         },
+         {
+          "id": "mau-3703",
+          "label": "mau-3704",
+          "value": "mau-3705"
+         }
+        ]
+       }
+      },
+      "fee_type": [],
+      "floors": 900710,
+      "full_name": "mau-3707",
+      "furnishing_sell": 900712,
+      "house_type": 900713,
+      "image": "https://example.invalid/mau-3710",
+      "image_thumbnails": [
+       {
+        "image": "https://example.invalid/mau-3711",
+        "thumbnail": "https://example.invalid/mau-3712"
+       },
+       {
+        "image": "https://example.invalid/mau-3713",
+        "thumbnail": "https://example.invalid/mau-3714"
+       }
+      ],
+      "images": [
+       "https://example.invalid/mau-3715",
+       "https://example.invalid/mau-3716"
+      ],
+      "inspection_images": [],
+      "is_price_not_valid": false,
+      "is_shop_verified": false,
+      "is_show_price_diff": false,
+      "is_sticky": false,
+      "job_tier": 0,
+      "label_campaigns": [],
+      "latitude": 900721,
+      "length": 900722,
+      "list_id": 900126,
+      "list_time": 900723,
+      "living_size": 900724,
+      "location": "mau-3721",
+      "longitude": 900726,
+      "number_of_images": 900727,
+      "params": [
+       {
+        "id": "mau-3724",
+        "label": "mau-3725",
+        "value": "mau-3726"
+       },
+       {
+        "id": "mau-3727",
+        "label": "mau-3728",
+        "value": "mau-3729"
+       }
+      ],
+      "price": 900004000,
+      "price_million_per_m2": 900734,
+      "price_string": "mau-3731",
+      "property_legal_document": 900736,
+      "protection_entitlement": false,
+      "pty_characteristics": [
+       900737
+      ],
+      "pty_jupiter": 0,
+      "pty_map": "https://example.invalid/mau-3734",
+      "pty_map_modifier": 900739,
+      "pty_map_v2": "https://example.invalid/mau-3736",
+      "pty_project_name": "mau-3737",
+      "region": 900742,
+      "region_name": "mau-3739",
+      "region_name_v3": "mau-3740",
+      "region_v2": 900123,
+      "rooms": 2,
+      "seller_info": {
+       "avatar": "https://example.invalid/mau-3741",
+       "full_name": "mau-3742",
+       "live_ads": 900747
+      },
+      "size": 900.5,
+      "size_unit_string": "mau-3744",
+      "special_display_images": [],
+      "specific_service_offered": [],
+      "state": "mau-3745",
+      "status": "mau-3746",
+      "sticky_ad_platinum": 0,
+      "street_name": "mau-3747",
+      "street_number": "mau-3748",
+      "streetnumber_display": 0,
+      "subject": "mau-3749",
+      "thumbnail_image": "https://example.invalid/mau-3750",
+      "toilets": 900755,
+      "type": "mau-3752",
+      "videos": [],
+      "ward": 900757,
+      "ward_name": "mau-3754",
+      "ward_name_v3": "mau-3755",
+      "webp_image": "https://example.invalid/mau-3756",
+      "width": 900761
+     },
+     "meta": {
+      "city": "mau-3758",
+      "region": 900763,
+      "cg": 900764,
+      "st": "mau-3761",
+      "page": 1
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S06 quét tin": {
+   "ad.meta.page": 1
+  },
+  "S06 đuôi tin": {
+   "ad.meta.page": 1
+  }
+ }
+}

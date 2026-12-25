@@ -1,0 +1,300 @@
+{
+ "khoa": "s08-danh-muc",
+ "phienBan": 4,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "inventory_unit-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-03T00:00:03.000Z",
+   "finishedAt": "2001-01-04T00:00:04.000Z",
+   "coverage": {
+    "discovered": 900029,
+    "captured": 900030,
+    "failed": 0,
+    "methods": {
+     "projectCatalog": 900031,
+     "projectDetail": 900032,
+     "notSoldItems": 900033,
+     "soldItems": 900034
+    },
+    "notes": [
+     "mau-34"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s08-danh-muc",
+     "sourceId": "mau-1",
+     "kind": "inventory_unit",
+     "fetchedAt": "2001-01-02T00:00:02.000Z",
+     "payload": {
+      "product_code": "mau-2",
+      "total_records": 900004,
+      "product_name": "mau-4",
+      "row_code": "mau-5",
+      "row_name": "mau-6",
+      "project_id": 900008,
+      "project_code": "mau-8",
+      "project_name": "mau-9",
+      "project_type": "mau-10",
+      "subdivision_name": "mau-11",
+      "building_name": null,
+      "apartment_axis_code": null,
+      "number_of_floor": null,
+      "price_per_meter": 900013,
+      "early_payment_price": 900014,
+      "apartment_price": 900004000,
+      "price_description": "mau-14",
+      "state_line": "mau-15",
+      "state": "mau-16",
+      "state_line_name": "mau-17",
+      "fund_groups_sell_code": "mau-18",
+      "total_area": 0,
+      "built_up_area": null,
+      "carpet_area": null,
+      "land_area": 900020,
+      "construction_area": 900021,
+      "number_of_room": null,
+      "number_of_wc": null,
+      "base_direction_name": "mau-21",
+      "apartment_type_name": "mau-22",
+      "delivery_standard_name": "mau-23",
+      "is_not_show": false
+     },
+     "meta": {
+      "city": "mau-24",
+      "source": "S08",
+      "projectId": "900026",
+      "projectType": "mau-26",
+      "state": "notSold",
+      "productCode": "mau-27"
+     }
+    }
+   ]
+  },
+  {
+   "ten": "inventory_unit/detail-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-06T00:00:06.000Z",
+   "finishedAt": "2001-01-07T00:00:07.000Z",
+   "coverage": {
+    "discovered": 900081,
+    "captured": 900082,
+    "failed": 0,
+    "methods": {
+     "projectCatalog": 900083,
+     "projectDetail": 900084,
+     "notSoldItems": 900085,
+     "soldItems": 900086
+    },
+    "notes": [
+     "mau-86"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s08-danh-muc",
+     "sourceId": "mau-35",
+     "kind": "inventory_unit",
+     "fetchedAt": "2001-01-05T00:00:05.000Z",
+     "payload": {
+      "project_info": {
+       "project_type": "mau-36",
+       "project_id": 900038,
+       "project_name": "mau-38",
+       "project_code": "mau-39",
+       "project_slug": "mau-40",
+       "investor": null,
+       "ownership_type": null,
+       "total_area": "mau-41",
+       "construction_density": null,
+       "development_scale": null,
+       "build_date": null,
+       "progress": null,
+       "location": "mau-42",
+       "iframe_location": "mau-43",
+       "coordinates": {
+        "latitude": 900045,
+        "longitude": 900046
+       },
+       "project_overview": null,
+       "iframe_overview": null,
+       "project_detail": null,
+       "iframe_detail": null,
+       "image_360": "https://example.invalid/mau-46",
+       "short_description": null,
+       "iframe_image_coordinate_link": null,
+       "sale_policy_images": [
+        "https://example.invalid/mau-47"
+       ],
+       "view_layout_type": "mau-48",
+       "state": "mau-49",
+       "is_user_linked": false,
+       "favorite_count": 900051,
+       "view_count": 900052,
+       "has_3d": false,
+       "apartment_count": 0
+      },
+      "link_general": [
+       {
+        "link_utility_name": "mau-52",
+        "link_utility_url": "https://example.invalid/mau-53"
+       },
+       {
+        "link_utility_name": "mau-54",
+        "link_utility_url": "https://example.invalid/mau-55"
+       }
+      ],
+      "link_utility": [],
+      "image_data": [
+       {
+        "image_coordinate_code": "mau-56",
+        "image_coordinate_name": "mau-57",
+        "image_data": [
+         {
+          "image_url": "https://example.invalid/mau-58",
+          "image_name": "mau-59"
+         }
+        ]
+       },
+       {
+        "image_coordinate_code": "mau-60",
+        "image_coordinate_name": "mau-61",
+        "image_data": [
+         {
+          "image_url": "https://example.invalid/mau-62",
+          "image_name": "mau-63"
+         }
+        ]
+       }
+      ],
+      "img_360_data": [],
+      "subdivisions": [
+       {
+        "id": 900065,
+        "code": "mau-65",
+        "slug": "mau-66",
+        "name": "mau-67",
+        "apartment_count": 0,
+        "avatar": {
+         "name": "mau-68",
+         "url": "https://example.invalid/mau-69"
+        }
+       },
+       {
+        "id": 900071,
+        "code": "mau-71",
+        "slug": "mau-72",
+        "name": "mau-73",
+        "apartment_count": 0,
+        "avatar": {
+         "name": "mau-74",
+         "url": "https://example.invalid/mau-75"
+        }
+       }
+      ],
+      "buildings": []
+     },
+     "meta": {
+      "city": "mau-76",
+      "source": "S08",
+      "projectId": "900078",
+      "projectType": "mau-78",
+      "state": "detail",
+      "productCode": "mau-79"
+     }
+    }
+   ]
+  },
+  {
+   "ten": "project_catalog-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:02.000Z",
+   "finishedAt": "2001-01-02T00:00:03.000Z",
+   "coverage": {
+    "discovered": 900113,
+    "captured": 900114,
+    "failed": 0,
+    "methods": {
+     "projectCatalog": 900115,
+     "projectDetail": 900116,
+     "notSoldItems": 900117,
+     "soldItems": 900118
+    },
+    "notes": [
+     "mau-118"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s08-danh-muc",
+     "sourceId": "mau-87",
+     "kind": "project_catalog",
+     "fetchedAt": "2001-01-08T00:00:08.000Z",
+     "payload": {
+      "project_id": 900163,
+      "project_code": "mau-88",
+      "project_name": "mau-89",
+      "project_address": "mau-90",
+      "project_slogan": "mau-91",
+      "total_area": "mau-92",
+      "project_type": "mau-93",
+      "investor": "mau-94",
+      "project_slug": "mau-95",
+      "avatar": {
+       "image_coordinate_code": "mau-96",
+       "image_coordinate_name": "mau-97",
+       "image_name": "mau-98",
+       "image_url": "https://example.invalid/mau-99"
+      },
+      "is_favourite": false,
+      "favorite_count": 900101,
+      "total_sale": null,
+      "sequence": 900102,
+      "view_count": 900103,
+      "area": 900104,
+      "investor_rel": 900105,
+      "share_content": "mau-105",
+      "state": "mau-106",
+      "distribution_level": null,
+      "out_of_stock": 900005,
+      "is_hot": true,
+      "is_featured": true,
+      "published_date": "2001-01-09T00:00:01.000Z",
+      "min_apartment_price": 0,
+      "max_apartment_price": 0,
+      "coordinates": {
+       "latitude": 900108,
+       "longitude": 900109
+      },
+      "has_3d": false,
+      "apartment_count": 0
+     },
+     "meta": {
+      "city": "mau-109",
+      "source": "S08",
+      "projectId": "900111",
+      "projectType": "mau-111",
+      "state": "catalog",
+      "productCode": "project-900163"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S08 danh mục": {
+   "project_catalog.meta.productCode": "project-900163"
+  }
+ }
+}

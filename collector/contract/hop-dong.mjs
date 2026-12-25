@@ -210,11 +210,12 @@ export const KIEU_TRUONG = {
       },
     },
     "quy-can": {
-      // 2012-4 lần 6 (2): duong và status thôi bắt buộc — bản quỹ căn 23/12 không luôn mang
+      // 2012-4 lần 6 (2): duong và status thôi bắt buộc ở v16 (metaBatBuoc v16 bỏ
+      // hai trường) — bảng kiểu GIỮ string/number khi có mặt (Trả-lần-1 B.4)
       meta: {
-        "string": ["duAnId"],
-        "number": ["size", "soCanNhan", "tongNguon", "trang"],
-        "any": ["duong", "loi", "status"],
+        "string": ["duAnId", "duong"],
+        "number": ["size", "soCanNhan", "status", "tongNguon", "trang"],
+        "any": ["loi"],
       },
       // BT4 lần 1 (E9, Trả-lần-1 B.1): data/meta KHÔNG được nới thành null —
       // chỉ payload THUẦN null được miễn khi meta.loi là chữ khác rỗng
@@ -496,6 +497,10 @@ export const HOP_DONG = {
         "can-cao-tang": ["code", "data"],
         "quy-can": ["data", "meta"],
       },
+      // BT4 lần 2 (B.3, MỞ LẠI 2512-9): payload null hợp lệ KHI meta.loi là chữ khác
+      // rỗng — luật nằm TRONG bảng khuôn (đừng cứng ở kiem.mjs; P1 soát 25/12);
+      // version 15 giữ bắt buộc
+      payloadNullQuaLoi: { "16": { "quy-can": ["loi"] } },
     },
 
     "s10-bang-hang": {
