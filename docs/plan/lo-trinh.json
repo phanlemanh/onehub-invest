@@ -11011,6 +11011,30 @@
       "ghi_chu": "Gốc: docSourceNameEntriesVoi ở app/src/lib/mask-source-names.ts, 7 tệp lib gọi. Phạm vi: ops/people, ops/quality và mọi trang gọi hàm ấy, kể cả trang tin bán và trang dự án công khai (đo 0 khi cụm thử chưa có tin rao, chưa đủ kết luận). Trang Nguồn dữ liệu cố ý hiện tên cho vai admin, không tính. Kênh chỉ đẩy khoảng mười đối tượng đầu mỗi giá trị, nên số 0 phải kèm đối chứng. Tới khi xong: xem Ops máy thu bằng bản sản xuất, không mở bản phát triển cho máy khác. Khuôn đo: probes/luong-dev.mjs của BT6b. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
     },
     {
+      "ma": "HT95",
+      "slug": "che-ten-nguon-trong-chu-bai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT95"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "HT94"
+      ],
+      "cau_giao": "Chữ bài gốc và tên nhóm hiện trên Ops không nêu tên nguồn thật: trang Dòng chảy dữ liệu và trang Gắn nhãn đi qua bộ che như trang Căn giá tốt",
+      "bat_khi": "Trên cụm thử có bài và tên nhóm mang tên nguồn giả: mở Dòng chảy dữ liệu và Gắn nhãn bằng bản sản xuất, số ô chữ bài và tên nhóm còn tên giả trên các trang được chọn che về 0; các chữ khác giữ nguyên",
+      "vi_sao": "Đọc mã 24/12 khi làm HT94: hai trang trả nguyên văn chữ bài và tên nhóm, kể cả ở bản sản xuất, nên bài nào viết tên nguồn trong chữ thì người mở trang đọc thấy. Trang Căn giá tốt đã che cùng loại chữ này.",
+      "vung": [
+        "app/src/lib/**",
+        "app/src/components/ops/**",
+        "app/src/app/ops/**"
+      ],
+      "ghi_chu": "Chưa mở. Trang Thu thập cũng hiện nguyên tên nhóm S03 (đo 24/12 bằng tên giả: có ở HTML), tính vào phạm vi. Trang Căn giá tốt in nguyên văn chữ đường, toà, tầng, khu vực theo tin (đọc mã, chưa đo), cũng tính vào. Câu phải hỏi Mạnh khi mở: trang Gắn nhãn che tên nguồn trong chữ bài, hay giữ nguyên chữ vì người gắn nhãn cần đọc đúng bài gốc? Đo thêm khi mở: bản chữ bài trên cloud đã đổi tên nguồn thành mã trước khi đẩy chưa (luật 6 đòi vậy); chỉ báo cờ và số đếm. Hàng nền, miễn số trên màn. Giám sát cấp 24/12."
+    },
+    {
       "ma": "BT9",
       "slug": "mot-cua-goi-model",
       "dot": "nen-ba-tang-1512",
