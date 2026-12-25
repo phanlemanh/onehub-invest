@@ -11,6 +11,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { findSourceNames } from "./lib/mask-source-names.mjs";
+import { tenPhanKhuCuaDuAn } from "./lib/phan-khu-tra-ra.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 import { REGISTRY_STATUS } from "./lib/vocab.generated.mjs";
 
@@ -86,6 +87,18 @@ export function gomToa(toaTho, nut) {
   return kq;
 }
 
+/** Các nút phân khu (kể cả cụm, nút nghỉ) theo dự án gần nhất: Map<id dự án, nút[]>. Dự án không có nút nào thì vắng khoá. */
+export function gomPhanKhu(nut, theoMa) {
+  const kq = new Map();
+  for (const n of nut) {
+    const id = n.node_type === "subzone" ? duAnCuaNut(n.id, theoMa) : null;
+    if (id === null) continue;
+    if (!kq.has(id)) kq.set(id, []);
+    kq.get(id).push(n);
+  }
+  return kq;
+}
+
 /**
  * Sổ mới từ sổ cũ và danh bạ hiện tại.
  * soCu: dòng sổ (cột của view registry_projects + ten_cu) · nut: MỌI nút {id,node_type,parent_id,name,slug,aliases,area_ids,
@@ -129,6 +142,7 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
     }
     return giu.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)); // theo mã chữ: không phụ thuộc bản ICU của máy
   };
+  const phanKhuTheoDuAn = gomPhanKhu(nut, theoMa);
   const phuongDuyNhat = (n) => duyNhat((n.area_ids ?? []).map((a) => khu.get(a)).filter((k) => k?.region_type === "submarket").map((k) => k.name));
 
   /** Các trường mô tả của một nút, chưa tính trạng thái. */
@@ -141,6 +155,7 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
     // Hồ sơ công khai biến mất khi hết tin và hết quỹ căn, không phải khi thông tin dự án đổi: giữ giá trị cuối của sổ. Riêng
     // tình trạng bán suy từ quỹ căn đang có nên mất theo.
     const giuCuoi = (cot) => (h ? h[cot] ?? null : cu?.[cot] ?? null);
+    const phanKhu = phanKhuTheoDuAn.get(n.id);
     return {
       project_node_id: n.id,
       name: n.name,
@@ -149,7 +164,8 @@ export function tinhSoDuAn({ soCu, nut, hoSo, toa, khu, tenNguon, maNguon, themM
       iso_region: duyNhat(t?.iso?.length ? t.iso : (n.area_ids ?? []).map((a) => khu.get(a)?.iso)),
       city: (phuongHoSo?.region_type === "submarket" ? phuongHoSo.name : null) ?? phuongDuyNhat(n) ?? (h ? null : cu?.city ?? null),
       building_count: t?.building_count ?? 0,
-      subzone_count: giuCuoi("subzone_count"),
+      // DA83: số phân khu trả ra ngoài, bằng số tên ở trang dự án. Không nút phân khu nào thì giữ giá trị cuối: rỗng không thành 0.
+      subzone_count: phanKhu ? tenPhanKhuCuaDuAn(phanKhu).length : giuCuoi("subzone_count"),
       unit_count: t?.unit_count ?? 0,
       investor: giuCuoi("investor"),
       legal_status: giuCuoi("legal_status"),

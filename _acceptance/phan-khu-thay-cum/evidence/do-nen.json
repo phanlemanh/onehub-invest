@@ -1,0 +1,3061 @@
+{
+ "loai": [
+  {
+   "node_type": "building",
+   "cum": false,
+   "nghi": false,
+   "cha": "project",
+   "n": 3
+  },
+  {
+   "node_type": "project",
+   "cum": false,
+   "nghi": false,
+   "cha": "-",
+   "n": 802
+  },
+  {
+   "node_type": "subzone",
+   "cum": false,
+   "nghi": false,
+   "cha": "project",
+   "n": 63
+  },
+  {
+   "node_type": "subzone",
+   "cum": false,
+   "nghi": true,
+   "cha": "building",
+   "n": 1
+  },
+  {
+   "node_type": "subzone",
+   "cum": false,
+   "nghi": true,
+   "cha": "subzone",
+   "n": 6
+  },
+  {
+   "node_type": "subzone",
+   "cum": true,
+   "nghi": false,
+   "cha": "subzone",
+   "n": 12
+  }
+ ],
+ "bang": [
+  {
+   "so_du_an": null,
+   "view_so": null
+  }
+ ],
+ "dau": [
+  {
+   "db": "oneinvest_may_thu",
+   "luc": "2026-12-23T09:31:35.227Z",
+   "tin_moi_nhat": "2026-12-23T06:47:34.710Z",
+   "nut": 887
+  }
+ ],
+ "tin": [
+  {
+   "muc": "toa",
+   "nut": 387,
+   "name": "The Beverly Solari",
+   "tin": 800
+  },
+  {
+   "muc": "toa",
+   "nut": 27,
+   "name": "The Paris",
+   "tin": 781
+  },
+  {
+   "muc": "toa",
+   "nut": 48,
+   "name": "The Rainbow",
+   "tin": 602
+  },
+  {
+   "muc": "toa",
+   "nut": 44,
+   "name": "The Origami",
+   "tin": 590
+  },
+  {
+   "muc": "toa",
+   "nut": 43,
+   "name": "The Glory Heights",
+   "tin": 566
+  },
+  {
+   "muc": "toa",
+   "nut": 33,
+   "name": "The London",
+   "tin": 490
+  },
+  {
+   "muc": "vung",
+   "nut": 21,
+   "name": "Lumiere Boulevard",
+   "tin": 424
+  },
+  {
+   "muc": "toa",
+   "nut": 29,
+   "name": "The Beverly",
+   "tin": 340
+  },
+  {
+   "muc": "toa",
+   "nut": 42,
+   "name": "S2",
+   "tin": 312
+  },
+  {
+   "muc": "toa",
+   "nut": 23,
+   "name": "The Beverly",
+   "tin": 293
+  },
+  {
+   "muc": "vung",
+   "nut": 50,
+   "name": "S10",
+   "tin": 244
+  },
+  {
+   "muc": "vung",
+   "nut": 53,
+   "name": "S5",
+   "tin": 231
+  },
+  {
+   "muc": "vung",
+   "nut": 42,
+   "name": "S2",
+   "tin": 206
+  },
+  {
+   "muc": "toa",
+   "nut": 28,
+   "name": "The Zurich",
+   "tin": 194
+  },
+  {
+   "muc": "toa",
+   "nut": 41,
+   "name": "S1",
+   "tin": 192
+  },
+  {
+   "muc": "toa",
+   "nut": 30,
+   "name": "The Pavilion",
+   "tin": 167
+  },
+  {
+   "muc": "vung",
+   "nut": 54,
+   "name": "S6",
+   "tin": 164
+  },
+  {
+   "muc": "vung",
+   "nut": 43,
+   "name": "The Glory Heights",
+   "tin": 161
+  },
+  {
+   "muc": "vung",
+   "nut": 55,
+   "name": "S7",
+   "tin": 139
+  },
+  {
+   "muc": "vung",
+   "nut": 49,
+   "name": "S1",
+   "tin": 139
+  },
+  {
+   "muc": "toa",
+   "nut": 45,
+   "name": "The Opus One",
+   "tin": 138
+  },
+  {
+   "muc": "vung",
+   "nut": 52,
+   "name": "S3",
+   "tin": 133
+  },
+  {
+   "muc": "toa",
+   "nut": 40,
+   "name": "R1",
+   "tin": 125
+  },
+  {
+   "muc": "vung",
+   "nut": 41,
+   "name": "S1",
+   "tin": 122
+  },
+  {
+   "muc": "vung",
+   "nut": 57,
+   "name": "S9",
+   "tin": 108
+  },
+  {
+   "muc": "vung",
+   "nut": 51,
+   "name": "S2",
+   "tin": 107
+  },
+  {
+   "muc": "toa",
+   "nut": 21,
+   "name": "Lumiere Boulevard",
+   "tin": 79
+  },
+  {
+   "muc": "vung",
+   "nut": 23,
+   "name": "The Beverly",
+   "tin": 70
+  },
+  {
+   "muc": "vung",
+   "nut": 56,
+   "name": "S8",
+   "tin": 59
+  },
+  {
+   "muc": "vung",
+   "nut": 48,
+   "name": "The Rainbow",
+   "tin": 46
+  },
+  {
+   "muc": "vung",
+   "nut": 40,
+   "name": "R1",
+   "tin": 43
+  },
+  {
+   "muc": "vung",
+   "nut": 387,
+   "name": "The Beverly Solari",
+   "tin": 32
+  },
+  {
+   "muc": "toa",
+   "nut": 423,
+   "name": "Grand Sapphire",
+   "tin": 30
+  },
+  {
+   "muc": "toa",
+   "nut": 429,
+   "name": "Sakura",
+   "tin": 21
+  },
+  {
+   "muc": "vung",
+   "nut": 389,
+   "name": "Rainbow",
+   "tin": 20
+  },
+  {
+   "muc": "toa",
+   "nut": 426,
+   "name": "Sapphire",
+   "tin": 18
+  },
+  {
+   "muc": "vung",
+   "nut": 30,
+   "name": "The Pavilion",
+   "tin": 17
+  },
+  {
+   "muc": "vung",
+   "nut": 29,
+   "name": "The Beverly",
+   "tin": 17
+  },
+  {
+   "muc": "toa",
+   "nut": 422,
+   "name": "Canopy",
+   "tin": 13
+  },
+  {
+   "muc": "vung",
+   "nut": 33,
+   "name": "The London",
+   "tin": 12
+  },
+  {
+   "muc": "toa",
+   "nut": 431,
+   "name": "Tonkin",
+   "tin": 10
+  },
+  {
+   "muc": "vung",
+   "nut": 27,
+   "name": "The Paris",
+   "tin": 10
+  },
+  {
+   "muc": "vung",
+   "nut": 45,
+   "name": "The Opus One",
+   "tin": 7
+  },
+  {
+   "muc": "toa",
+   "nut": 424,
+   "name": "Sapphire 4",
+   "tin": 4
+  },
+  {
+   "muc": "toa",
+   "nut": 430,
+   "name": "Sapphire 3",
+   "tin": 3
+  },
+  {
+   "muc": "vung",
+   "nut": 35,
+   "name": "San Hô",
+   "tin": 3
+  },
+  {
+   "muc": "vung",
+   "nut": 36,
+   "name": "Sao Biển",
+   "tin": 2
+  },
+  {
+   "muc": "vung",
+   "nut": 37,
+   "name": "Hải Âu",
+   "tin": 2
+  },
+  {
+   "muc": "vung",
+   "nut": 425,
+   "name": "R1",
+   "tin": 1
+  },
+  {
+   "muc": "vung",
+   "nut": 383,
+   "name": "The Manhattan",
+   "tin": 1
+  },
+  {
+   "muc": "vung",
+   "nut": 28,
+   "name": "The Zurich",
+   "tin": 1
+  }
+ ],
+ "ho_so": [
+  {
+   "id": 1,
+   "slug": "vinhomes-ocean-park-1",
+   "name": "Vinhomes Ocean Park 1",
+   "subzone_count": 25
+  },
+  {
+   "id": 2,
+   "slug": "vinhomes-ocean-park-2",
+   "name": "Vinhomes Ocean Park 2",
+   "subzone_count": 13
+  },
+  {
+   "id": 4,
+   "slug": "vinhomes-smart-city",
+   "name": "Vinhomes Smart City",
+   "subzone_count": 11
+  },
+  {
+   "id": 16,
+   "slug": "vinhomes-grand-park",
+   "name": "Vinhomes Grand Park",
+   "subzone_count": 24
+  }
+ ],
+ "so_ho_so": [
+  {
+   "du_an_co_trang": 559
+  }
+ ],
+ "nut": [
+  {
+   "id": 38,
+   "node_type": "subzone",
+   "name": "Biển Hồ",
+   "slug": "vinhomes-ocean-park-1-bien-ho",
+   "aliases": [
+    "biển hồ"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 1,
+   "can": 0,
+   "vi_du": [
+    "Biển Hồ"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 37,
+   "node_type": "subzone",
+   "name": "Hải Âu",
+   "slug": "vinhomes-ocean-park-1-hai-au",
+   "aliases": [
+    "hải âu"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 5,
+   "can": 0,
+   "vi_du": [
+    "Hải Âu 01",
+    "Hải Âu 02",
+    "Hải Âu 03",
+    "Hải Âu 05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 39,
+   "node_type": "subzone",
+   "name": "Hải Đăng",
+   "slug": "vinhomes-ocean-park-1-hai-dang",
+   "aliases": [
+    "hải đăng"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 1,
+   "can": 0,
+   "vi_du": [
+    "Hải Đăng 09"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 395,
+   "node_type": "subzone",
+   "name": "London",
+   "slug": "vinhomes-ocean-park-1-pk-london",
+   "aliases": [
+    "london"
+   ],
+   "parent_id": 33,
+   "cha": "The London",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 32,
+   "node_type": "subzone",
+   "name": "Ngọc Trai",
+   "slug": "vinhomes-ocean-park-1-ngoc-trai",
+   "aliases": [
+    "ngọc trai"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 19,
+   "can": 0,
+   "vi_du": [
+    "Ngọc Trai 01",
+    "Ngọc Trai 02",
+    "Ngọc Trai 03",
+    "Ngọc Trai 05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 397,
+   "node_type": "subzone",
+   "name": "Paris",
+   "slug": "vinhomes-ocean-park-1-pk-paris",
+   "aliases": [
+    "paris"
+   ],
+   "parent_id": 27,
+   "cha": "The Paris",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 396,
+   "node_type": "subzone",
+   "name": "Parking zone",
+   "slug": "vinhomes-ocean-park-1-pk-parkingzone",
+   "aliases": [
+    "parking zone"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 4,
+   "can": 482,
+   "vi_du": [
+    "CCTP01",
+    "CCTP02",
+    "CCTP11",
+    "SHOPCCTP02"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 40,
+   "node_type": "subzone",
+   "name": "R1",
+   "slug": "vinhomes-ocean-park-1-cum-r1",
+   "aliases": [
+    "r1",
+    "ruby 1"
+   ],
+   "parent_id": 31,
+   "cha": "The Zenpark",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": "R1",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 4,
+   "can": 2801,
+   "vi_du": [
+    "R1.01",
+    "R1.02",
+    "R1.03",
+    "R1.05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 391,
+   "node_type": "subzone",
+   "name": "Ruby 1",
+   "slug": "vinhomes-ocean-park-1-pk-ruby1",
+   "aliases": [
+    "ruby 1"
+   ],
+   "parent_id": 40,
+   "cha": "R1",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 41,
+   "node_type": "subzone",
+   "name": "S1",
+   "slug": "vinhomes-ocean-park-1-cum-s1",
+   "aliases": [
+    "s1",
+    "the sapphire 1"
+   ],
+   "parent_id": 34,
+   "cha": "The Sapphire",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": "S1",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 11,
+   "can": 6234,
+   "vi_du": [
+    "S1.01",
+    "S1.02",
+    "S1.03",
+    "S1.05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 42,
+   "node_type": "subzone",
+   "name": "S2",
+   "slug": "vinhomes-ocean-park-1-cum-s2",
+   "aliases": [
+    "s2",
+    "the sapphire 2"
+   ],
+   "parent_id": 34,
+   "cha": "The Sapphire",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": "S2",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 16,
+   "can": 9639,
+   "vi_du": [
+    "S2.01",
+    "S2.02",
+    "S2.03",
+    "S2.05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 35,
+   "node_type": "subzone",
+   "name": "San Hô",
+   "slug": "vinhomes-ocean-park-1-san-ho",
+   "aliases": [
+    "san hô"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 14,
+   "can": 0,
+   "vi_du": [
+    "San Hô",
+    "San Hô 01",
+    "San Hô 02",
+    "San Hô 03"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 36,
+   "node_type": "subzone",
+   "name": "Sao Biển",
+   "slug": "vinhomes-ocean-park-1-sao-bien",
+   "aliases": [
+    "sao biển"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 25,
+   "can": 10,
+   "vi_du": [
+    "HOPKHOI",
+    "Sao Biển",
+    "Sao Biển 01",
+    "Sao Biển 02"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 398,
+   "node_type": "subzone",
+   "name": "Sapphire 2",
+   "slug": "vinhomes-ocean-park-1-pk-sapphire2",
+   "aliases": [
+    "sapphire 2"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 393,
+   "node_type": "subzone",
+   "name": "TMDV",
+   "slug": "vinhomes-ocean-park-1-pk-tmdv",
+   "aliases": [
+    "tmdv"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 22,
+   "can": 1448,
+   "vi_du": [
+    "BH10ASP",
+    "BH9ASP2",
+    "BH9BSP(B6CC02)",
+    "HA01SP"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 399,
+   "node_type": "subzone",
+   "name": "Technopark",
+   "slug": "vinhomes-ocean-park-1-pk-technopark",
+   "aliases": [
+    "technopark"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 26,
+   "vi_du": [
+    "TECHNOPARK"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 29,
+   "node_type": "subzone",
+   "name": "The Beverly",
+   "slug": "vinhomes-ocean-park-1-the-beverly",
+   "aliases": [
+    "the beverly"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 4,
+   "can": 1928,
+   "vi_du": [
+    "BE1",
+    "BE2",
+    "BE3",
+    "BE4"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 33,
+   "node_type": "subzone",
+   "name": "The London",
+   "slug": "vinhomes-ocean-park-1-the-london",
+   "aliases": [
+    "the london",
+    "london"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 3,
+   "can": 1778,
+   "vi_du": [
+    "LD1",
+    "LD2",
+    "LD3"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 27,
+   "node_type": "subzone",
+   "name": "The Paris",
+   "slug": "vinhomes-ocean-park-1-the-paris",
+   "aliases": [
+    "the paris",
+    "paris"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 5,
+   "can": 3221,
+   "vi_du": [
+    "PR1",
+    "PR2",
+    "PR3",
+    "PR5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 30,
+   "node_type": "subzone",
+   "name": "The Pavilion",
+   "slug": "vinhomes-ocean-park-1-the-pavilion",
+   "aliases": [
+    "the pavilion"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 4,
+   "can": 2725,
+   "vi_du": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 34,
+   "node_type": "subzone",
+   "name": "The Sapphire",
+   "slug": "vinhomes-ocean-park-1-the-sapphire",
+   "aliases": [
+    "the sapphire"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 394,
+   "node_type": "subzone",
+   "name": "The Sapphire 1",
+   "slug": "vinhomes-ocean-park-1-pk-thesapphire1",
+   "aliases": [
+    "the sapphire 1"
+   ],
+   "parent_id": 41,
+   "cha": "S1",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 392,
+   "node_type": "subzone",
+   "name": "The Sapphire 2",
+   "slug": "vinhomes-ocean-park-1-pk-thesapphire2",
+   "aliases": [
+    "the sapphire 2"
+   ],
+   "parent_id": 42,
+   "cha": "S2",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 31,
+   "node_type": "subzone",
+   "name": "The Zenpark",
+   "slug": "vinhomes-ocean-park-1-the-zenpark",
+   "aliases": [
+    "the zenpark"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 28,
+   "node_type": "subzone",
+   "name": "The Zurich",
+   "slug": "vinhomes-ocean-park-1-the-zurich",
+   "aliases": [
+    "the zurich"
+   ],
+   "parent_id": 1,
+   "cha": "Vinhomes Ocean Park 1",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 1",
+   "du_an_id": 1,
+   "du_an_slug": "vinhomes-ocean-park-1",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 3,
+   "can": 1956,
+   "vi_du": [
+    "ZR1",
+    "ZR2",
+    "ZR3"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 400,
+   "node_type": "subzone",
+   "name": "Chà Là",
+   "slug": "vinhomes-ocean-park-2-pk-chala",
+   "aliases": [
+    "chà là"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 401,
+   "node_type": "subzone",
+   "name": "Cọ Xanh",
+   "slug": "vinhomes-ocean-park-2-pk-coxanh",
+   "aliases": [
+    "cọ xanh"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 403,
+   "node_type": "subzone",
+   "name": "Hải Âu",
+   "slug": "vinhomes-ocean-park-2-pk-haiau",
+   "aliases": [
+    "hải âu"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 404,
+   "node_type": "subzone",
+   "name": "Kinh Đô Ánh Sáng",
+   "slug": "vinhomes-ocean-park-2-pk-kinhdoanhsang",
+   "aliases": [
+    "kinh đô ánh sáng"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 707,
+   "vi_du": [
+    "KINHDOANHSANG"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 411,
+   "node_type": "subzone",
+   "name": "Ktown",
+   "slug": "vinhomes-ocean-park-2-pk-ktown",
+   "aliases": [
+    "ktown"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 114,
+   "vi_du": [
+    "KTOWN"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 409,
+   "node_type": "subzone",
+   "name": "Little HongKong",
+   "slug": "vinhomes-ocean-park-2-pk-littlehongkong",
+   "aliases": [
+    "little hongkong"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 412,
+   "node_type": "subzone",
+   "name": "Little HongKong",
+   "slug": "vinhomes-ocean-park-2-pk-littlehongkong-2",
+   "aliases": [
+    "little hongkong"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 407,
+   "node_type": "subzone",
+   "name": "Ngọc Trai",
+   "slug": "vinhomes-ocean-park-2-pk-ngoctrai",
+   "aliases": [
+    "ngọc trai"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 405,
+   "node_type": "subzone",
+   "name": "San Hô",
+   "slug": "vinhomes-ocean-park-2-pk-sanho",
+   "aliases": [
+    "san hô"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 2,
+   "vi_du": [
+    "SANHO71CAN"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 408,
+   "node_type": "subzone",
+   "name": "Sao Biển",
+   "slug": "vinhomes-ocean-park-2-pk-saobien",
+   "aliases": [
+    "sao biển"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 410,
+   "node_type": "subzone",
+   "name": "The Center Point",
+   "slug": "vinhomes-ocean-park-2-pk-thecenterpoint",
+   "aliases": [
+    "the center point"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 218,
+   "vi_du": [
+    "CC06",
+    "CCTP14",
+    "THECENTERPOINT"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 406,
+   "node_type": "subzone",
+   "name": "The K-town",
+   "slug": "vinhomes-ocean-park-2-pk-thektown",
+   "aliases": [
+    "the k-town"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 155,
+   "vi_du": [
+    "THEKTOWN"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 402,
+   "node_type": "subzone",
+   "name": "Đảo Dừa",
+   "slug": "vinhomes-ocean-park-2-pk-daodua",
+   "aliases": [
+    "đảo dừa"
+   ],
+   "parent_id": 2,
+   "cha": "Vinhomes Ocean Park 2",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 2",
+   "du_an_id": 2,
+   "du_an_slug": "vinhomes-ocean-park-2",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 1271,
+   "vi_du": [
+    "DAODUA"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 415,
+   "node_type": "subzone",
+   "name": "Phố Biển",
+   "slug": "vinhomes-ocean-park-3-pk-phobien",
+   "aliases": [
+    "phố biển"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": false
+  },
+  {
+   "id": 421,
+   "node_type": "subzone",
+   "name": "The Venice",
+   "slug": "vinhomes-ocean-park-3-pk-thevenice-2",
+   "aliases": [
+    "the venice"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": false
+  },
+  {
+   "id": 419,
+   "node_type": "subzone",
+   "name": "The Venice",
+   "slug": "vinhomes-ocean-park-3-pk-thevenice",
+   "aliases": [
+    "the venice"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 19,
+   "vi_du": [
+    "CC09"
+   ],
+   "du_an_co_trang": false
+  },
+  {
+   "id": 416,
+   "node_type": "subzone",
+   "name": "Thời Đại",
+   "slug": "vinhomes-ocean-park-3-pk-thoidai",
+   "aliases": [
+    "thời đại"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 1163,
+   "vi_du": [
+    "THOIDAI"
+   ],
+   "du_an_co_trang": false
+  },
+  {
+   "id": 420,
+   "node_type": "subzone",
+   "name": "Vịnh Thiên Đường",
+   "slug": "vinhomes-ocean-park-3-pk-vinhthienduong",
+   "aliases": [
+    "vịnh thiên đường"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 432,
+   "vi_du": [
+    "VINHTHIENDUONG2A"
+   ],
+   "du_an_co_trang": false
+  },
+  {
+   "id": 417,
+   "node_type": "subzone",
+   "name": "Vịnh Tây",
+   "slug": "vinhomes-ocean-park-3-pk-vinhtay",
+   "aliases": [
+    "vịnh tây"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": false
+  },
+  {
+   "id": 414,
+   "node_type": "subzone",
+   "name": "Vịnh Xanh",
+   "slug": "vinhomes-ocean-park-3-pk-vinhxanh",
+   "aliases": [
+    "vịnh xanh"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": false
+  },
+  {
+   "id": 413,
+   "node_type": "subzone",
+   "name": "Ánh Dương",
+   "slug": "vinhomes-ocean-park-3-pk-anhduong",
+   "aliases": [
+    "ánh dương"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": false
+  },
+  {
+   "id": 418,
+   "node_type": "subzone",
+   "name": "Đảo Ngọc",
+   "slug": "vinhomes-ocean-park-3-pk-daongoc",
+   "aliases": [
+    "đảo ngọc"
+   ],
+   "parent_id": 3,
+   "cha": "Vinhomes Ocean Park 3",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Ocean Park 3",
+   "du_an_id": 3,
+   "du_an_slug": "vinhomes-ocean-park-3",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 188,
+   "vi_du": [
+    "DAONGOC"
+   ],
+   "du_an_co_trang": false
+  },
+  {
+   "id": 422,
+   "node_type": "subzone",
+   "name": "Canopy",
+   "slug": "vinhomes-smart-city-pk-canopy",
+   "aliases": [
+    "canopy"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 1791,
+   "vi_du": [
+    "TC1",
+    "TC2",
+    "TC3"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 423,
+   "node_type": "subzone",
+   "name": "Grand Sapphire",
+   "slug": "vinhomes-smart-city-pk-grandsapphire",
+   "aliases": [
+    "grand sapphire"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 5,
+   "can": 3738,
+   "vi_du": [
+    "GS1",
+    "GS2",
+    "GS3",
+    "GS5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 428,
+   "node_type": "subzone",
+   "name": "Nhà để xe",
+   "slug": "vinhomes-smart-city-pk-nhadexe",
+   "aliases": [
+    "nhà để xe"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 2,
+   "can": 231,
+   "vi_du": [
+    "PZ3",
+    "PZ4"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 425,
+   "node_type": "subzone",
+   "name": "R1",
+   "slug": "vinhomes-smart-city-pk-r1",
+   "aliases": [
+    "r1"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 2,
+   "vi_du": [
+    "R1.01"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 429,
+   "node_type": "subzone",
+   "name": "Sakura",
+   "slug": "vinhomes-smart-city-pk-sakura",
+   "aliases": [
+    "sakura"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 4,
+   "can": 3671,
+   "vi_du": [
+    "SA1",
+    "SA2",
+    "SA3",
+    "SA5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 426,
+   "node_type": "subzone",
+   "name": "Sapphire",
+   "slug": "vinhomes-smart-city-pk-sapphire",
+   "aliases": [
+    "sapphire"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 9,
+   "can": 6672,
+   "vi_du": [
+    "S1.01",
+    "S1.02",
+    "S1.03",
+    "S1.05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 430,
+   "node_type": "subzone",
+   "name": "Sapphire 3",
+   "slug": "vinhomes-smart-city-pk-sapphire3",
+   "aliases": [
+    "sapphire 3"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 2131,
+   "vi_du": [
+    "S3.01",
+    "S3.02",
+    "S3.03"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 424,
+   "node_type": "subzone",
+   "name": "Sapphire 4",
+   "slug": "vinhomes-smart-city-pk-sapphire4",
+   "aliases": [
+    "sapphire 4"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 2546,
+   "vi_du": [
+    "S4.01",
+    "S4.02",
+    "S4.03"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 432,
+   "node_type": "subzone",
+   "name": "TMDV",
+   "slug": "vinhomes-smart-city-pk-tmdv",
+   "aliases": [
+    "tmdv"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 51,
+   "vi_du": [
+    "F1CC01",
+    "F3CC02",
+    "F5CC01"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 431,
+   "node_type": "subzone",
+   "name": "Tonkin",
+   "slug": "vinhomes-smart-city-pk-tonkin",
+   "aliases": [
+    "tonkin"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 2,
+   "can": 1188,
+   "vi_du": [
+    "TK1",
+    "TK2"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 427,
+   "node_type": "subzone",
+   "name": "Vinhomes Green Villas",
+   "slug": "vinhomes-smart-city-pk-vinhomesgreenvillas",
+   "aliases": [
+    "vinhomes green villas"
+   ],
+   "parent_id": 4,
+   "cha": "Vinhomes Smart City",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Smart City",
+   "du_an_id": 4,
+   "du_an_slug": "vinhomes-smart-city",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 2,
+   "can": 98,
+   "vi_du": [
+    "GREENVILLAS",
+    "GREENVILLASKHACHLE"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 21,
+   "node_type": "building",
+   "name": "Lumiere Boulevard",
+   "slug": "gpk-lumiere-boulevard",
+   "aliases": [
+    "lbv",
+    "lumiere boulevard"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "ComplexName",
+   "khoa_meta": [
+    "parent_slug"
+   ],
+   "toa": 10,
+   "can": 109,
+   "vi_du": [
+    "A",
+    "B",
+    "C",
+    "D1"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 22,
+   "node_type": "building",
+   "name": "Lumiere Riverside",
+   "slug": "gpk-lumiere-riverside",
+   "aliases": [
+    "lumiere riverside"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "ComplexName",
+   "khoa_meta": [
+    "parent_slug"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 23,
+   "node_type": "building",
+   "name": "The Beverly",
+   "slug": "gpk-the-beverly",
+   "aliases": [
+    "the beverly",
+    "beverly"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "ComplexName",
+   "khoa_meta": [
+    "noi_goc",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 7,
+   "can": 4400,
+   "vi_du": [
+    "BE1",
+    "BE2",
+    "BE3",
+    "BE5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 390,
+   "node_type": "subzone",
+   "name": "7 LO CN",
+   "slug": "vinhomes-grand-park-pk-7locn",
+   "aliases": [
+    "7 lo cn"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 7,
+   "vi_du": [
+    "7LOCN"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 388,
+   "node_type": "subzone",
+   "name": "Glory Heights",
+   "slug": "vinhomes-grand-park-pk-gloryheights",
+   "aliases": [
+    "glory heights"
+   ],
+   "parent_id": 43,
+   "cha": "The Glory Heights",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 389,
+   "node_type": "subzone",
+   "name": "Rainbow",
+   "slug": "vinhomes-grand-park-pk-rainbow",
+   "aliases": [
+    "rainbow"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 8,
+   "vi_du": [
+    "RAINBOW"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 49,
+   "node_type": "subzone",
+   "name": "S1",
+   "slug": "vinhomes-grand-park-cum-s1",
+   "aliases": [
+    "s1"
+   ],
+   "parent_id": 48,
+   "cha": "The Rainbow",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S1",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 50,
+   "node_type": "subzone",
+   "name": "S10",
+   "slug": "vinhomes-grand-park-cum-s10",
+   "aliases": [
+    "s10"
+   ],
+   "parent_id": 44,
+   "cha": "The Origami",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S10",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 51,
+   "node_type": "subzone",
+   "name": "S2",
+   "slug": "vinhomes-grand-park-cum-s2",
+   "aliases": [
+    "s2"
+   ],
+   "parent_id": 48,
+   "cha": "The Rainbow",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S2",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 52,
+   "node_type": "subzone",
+   "name": "S3",
+   "slug": "vinhomes-grand-park-cum-s3",
+   "aliases": [
+    "s3"
+   ],
+   "parent_id": 48,
+   "cha": "The Rainbow",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S3",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 53,
+   "node_type": "subzone",
+   "name": "S5",
+   "slug": "vinhomes-grand-park-cum-s5",
+   "aliases": [
+    "s5"
+   ],
+   "parent_id": 48,
+   "cha": "The Rainbow",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S5",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 54,
+   "node_type": "subzone",
+   "name": "S6",
+   "slug": "vinhomes-grand-park-cum-s6",
+   "aliases": [
+    "s6"
+   ],
+   "parent_id": 44,
+   "cha": "The Origami",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S6",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 55,
+   "node_type": "subzone",
+   "name": "S7",
+   "slug": "vinhomes-grand-park-cum-s7",
+   "aliases": [
+    "s7"
+   ],
+   "parent_id": 44,
+   "cha": "The Origami",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S7",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 56,
+   "node_type": "subzone",
+   "name": "S8",
+   "slug": "vinhomes-grand-park-cum-s8",
+   "aliases": [
+    "s8"
+   ],
+   "parent_id": 44,
+   "cha": "The Origami",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S8",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 57,
+   "node_type": "subzone",
+   "name": "S9",
+   "slug": "vinhomes-grand-park-cum-s9",
+   "aliases": [
+    "s9"
+   ],
+   "parent_id": 44,
+   "cha": "The Origami",
+   "loai_cha": "subzone",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": "S9",
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_cum",
+    "s09_sector_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 385,
+   "node_type": "subzone",
+   "name": "TMDV",
+   "slug": "vinhomes-grand-park-pk-tmdv",
+   "aliases": [
+    "tmdv"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 386,
+   "node_type": "subzone",
+   "name": "TMDV1",
+   "slug": "vinhomes-grand-park-pk-tmdv1",
+   "aliases": [
+    "tmdv1"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 382,
+   "node_type": "subzone",
+   "name": "The Beverly",
+   "slug": "vinhomes-grand-park-pk-thebeverly",
+   "aliases": [
+    "the beverly"
+   ],
+   "parent_id": 23,
+   "cha": "The Beverly",
+   "loai_cha": "building",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": true,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nghi",
+    "nguon",
+    "noi",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 387,
+   "node_type": "subzone",
+   "name": "The Beverly Solari",
+   "slug": "vinhomes-grand-park-pk-thebeverlysolari",
+   "aliases": [
+    "the beverly solari",
+    "bs"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "bi_danh_viet_tat",
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 8,
+   "can": 6437,
+   "vi_du": [
+    "BS10",
+    "BS11",
+    "BS12",
+    "BS15"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 47,
+   "node_type": "subzone",
+   "name": "The Beverly Solari - The Oasis",
+   "slug": "vinhomes-grand-park-the-beverly-solari-the-oasis",
+   "aliases": [
+    "the beverly solari - the oasis"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 46,
+   "node_type": "subzone",
+   "name": "The Beverly Solari - The Tropical",
+   "slug": "vinhomes-grand-park-the-beverly-solari-the-tropical",
+   "aliases": [
+    "the beverly solari - the tropical"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids"
+   ],
+   "toa": 0,
+   "can": 0,
+   "vi_du": null,
+   "du_an_co_trang": true
+  },
+  {
+   "id": 43,
+   "node_type": "subzone",
+   "name": "The Glory Heights",
+   "slug": "vinhomes-grand-park-the-glory-heights",
+   "aliases": [
+    "the glory heights",
+    "glory heights",
+    "gh"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "bi_danh_viet_tat",
+    "noi_goc",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 5,
+   "can": 3234,
+   "vi_du": [
+    "GH1",
+    "GH2",
+    "GH3",
+    "GH5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 383,
+   "node_type": "subzone",
+   "name": "The Manhattan",
+   "slug": "vinhomes-grand-park-pk-themanhattan",
+   "aliases": [
+    "the manhattan"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 3,
+   "can": 471,
+   "vi_du": [
+    "PL01",
+    "PL02",
+    "PL04"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 384,
+   "node_type": "subzone",
+   "name": "The Manhattan Glory",
+   "slug": "vinhomes-grand-park-pk-themanhattanglory",
+   "aliases": [
+    "the manhattan glory"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": null,
+   "khoa_meta": [
+    "nguon",
+    "s16_khu_ids",
+    "s16_khu_rule",
+    "s16_rule_id"
+   ],
+   "toa": 1,
+   "can": 10,
+   "vi_du": [
+    "PL06"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 45,
+   "node_type": "subzone",
+   "name": "The Opus One",
+   "slug": "vinhomes-grand-park-the-opus-one",
+   "aliases": [
+    "the opus one"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 3,
+   "can": 1530,
+   "vi_du": [
+    "OS1",
+    "OS2",
+    "OS5"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 44,
+   "node_type": "subzone",
+   "name": "The Origami",
+   "slug": "vinhomes-grand-park-the-origami",
+   "aliases": [
+    "the origami",
+    "ori"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "bi_danh_viet_tat",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 21,
+   "can": 10912,
+   "vi_du": [
+    "S10.01",
+    "S10.02",
+    "S10.03",
+    "S10.05"
+   ],
+   "du_an_co_trang": true
+  },
+  {
+   "id": 48,
+   "node_type": "subzone",
+   "name": "The Rainbow",
+   "slug": "vinhomes-grand-park-the-rainbow",
+   "aliases": [
+    "the rainbow",
+    "rb"
+   ],
+   "parent_id": 16,
+   "cha": "Vinhomes Grand Park",
+   "loai_cha": "project",
+   "du_an": "Vinhomes Grand Park",
+   "du_an_id": 16,
+   "du_an_slug": "vinhomes-grand-park",
+   "cum": null,
+   "nghi": false,
+   "catalog_tier": "xac_minh",
+   "dd_field": "SubdivisionName",
+   "khoa_meta": [
+    "bi_danh_viet_tat",
+    "parent_slug",
+    "s09_sector_ids",
+    "s16_khu_ids",
+    "s16_khu_rule"
+   ],
+   "toa": 17,
+   "can": 10550,
+   "vi_du": [
+    "S1.01",
+    "S1.02",
+    "S1.03",
+    "S1.05"
+   ],
+   "du_an_co_trang": true
+  }
+ ]
+}
