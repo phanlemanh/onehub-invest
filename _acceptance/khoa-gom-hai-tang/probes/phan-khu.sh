@@ -15,7 +15,7 @@ dung_thu oneinvest_gt5_pk || { echo "ĐỎ: không chép được DB thử"; exi
 CT="$(DATABASE_URL="$(U oneinvest_gt5_pk)" node --input-type=module -e '
 import pg from "'"$ROOT"'/pipeline/node_modules/pg/lib/index.js"; import { congTacGom } from "'"$ROOT"'/pipeline/lib/gom-tin.mjs";
 const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); console.log(await congTacGom(c)); await c.end();')"
-[ "$CT" = tat ] || { echo "ĐỎ: công tắc của bản chép không tắt («$CT») — không dựng được lượt khoá cũ"; exit 2; }
+[ "$CT" = tat ] || { echo "ĐỎ: công tắc của bản chép không tắt («${CT}») — không dựng được lượt khoá cũ"; exit 2; }
 DATABASE_URL="$(U oneinvest_gt5_pk)" node pipeline/transform-zalo.mjs > "$RA/log-tat.txt" 2>&1 || { tail -5 "$RA/log-tat.txt"; echo "ĐỎ: transform khoá cũ lỗi"; exit 1; }
 DATABASE_URL="$(U oneinvest_gt5_pk)" node -e '
 const pg=require(process.argv[1]); const db=require(process.argv[2]); const c=new pg.Client({connectionString:process.env.DATABASE_URL});

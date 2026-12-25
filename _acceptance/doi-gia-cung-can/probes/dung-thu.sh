@@ -18,6 +18,18 @@ if [ -z "${GT6_NGUON:-}" ]; then
 fi
 GT6_DB=_acceptance/doi-gia-cung-can/probes/gt6-db.mjs
 U() { echo "postgres://oneinvest:oneinvest@localhost:5433/$1"; }
+# nhan_cho <đích> <nguồn>: CREATE DATABASE … TEMPLATE đòi không ai nối vào nguồn. Phiên khác đang đọc nguồn (vd db-thu.sh pg_dump dựng lại oneinvest_suite_mau,
+# 24/12: E5, E7, E8, E9 đỏ vì vậy) thì CHỜ rồi thử lại, tối đa GT6_CHO_NGUON giây; không ngắt phiên của ai. Lỗi khác thì đỏ ngay, không thử lại.
+nhan_cho() {
+  local han=$((SECONDS + ${GT6_CHO_NGUON:-900})) nghi="${GT6_NGHI_NGUON:-20}" loi t0=$SECONDS
+  while :; do
+    loi="$(docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d postgres -v ON_ERROR_STOP=1 -q \
+      -c "DROP DATABASE IF EXISTS $1 WITH (FORCE)" -c "CREATE DATABASE $1 TEMPLATE $2" 2>&1 >/dev/null)" && { [ $((SECONDS - t0)) -lt "$nghi" ] || echo "  chép $2 xong sau $((SECONDS - t0))s (kể cả chờ)"; return 0; }
+    case "$loi" in *"source database \"$2\" is being accessed by other users"*) ;; *) echo "$loi" >&2; return 1;; esac
+    [ $SECONDS -lt $han ] || { echo "$loi" >&2; echo "ĐỎ: $2 vẫn có phiên khác nối sau $((SECONDS - t0))s — không ngắt phiên của ai"; return 1; }
+    echo "  $2 đang có phiên khác nối — chờ ${nghi}s"; sleep "$nghi"
+  done
+}
 dung_thu() {
   [[ "$1" =~ ^oneinvest_gt6_[a-z0-9_]+$ ]] || { echo "ĐỎ: DB thử phải là oneinvest_gt6_* ($1)"; return 2; }
   node $GT6_DB quet || true
@@ -25,8 +37,7 @@ dung_thu() {
   if [ -z "${GT6_NGUON:-}" ]; then node $GT6_DB ghi-so "$1"; bash db/db-thu.sh "$1" >/dev/null || return; phan_tich "$1"; return; fi
   [[ "$GT6_NGUON" =~ ^oneinvest_(may_thu|suite_[a-z0-9_]+)$ ]] || { echo "ĐỎ: GT6_NGUON chỉ nhận oneinvest_may_thu hay oneinvest_suite_* ($GT6_NGUON)"; return 2; }
   node $GT6_DB ghi-so "$1"
-  docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d postgres -v ON_ERROR_STOP=1 -q \
-    -c "DROP DATABASE IF EXISTS $1 WITH (FORCE)" -c "CREATE DATABASE $1 TEMPLATE $GT6_NGUON" >/dev/null || return 1
+  nhan_cho "$1" "$GT6_NGUON" || return 1
   echo "  DB thử $1 dựng từ $GT6_NGUON"; phan_tich "$1"
 }
 # chay_tz <db> <tệp transform> <tệp log>: một lượt nạp S03 thật trên DB thử, in giây; lỗi thì in đuôi log và trả 1.

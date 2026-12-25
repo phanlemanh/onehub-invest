@@ -1,0 +1,119 @@
+{
+ "feature_plain": "Khách API nhận tin đất đúng là đất, thôi bị gắn tên của đất thương mại chưa xây.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ trả tin bán đất với nhóm Đất và để trống loại con, ở cả ba cách lấy tin: 15.371 tin, trong đó 4.366 tin đang hiện trên trang."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ trả nhóm Đất cho cả 671 tin cho thuê đất, nay đang để trống. Chờ anh chọn ở Hỏi-1."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ giữ nguyên loại hình của mọi tin không phải đất; tin trống loại, chưa rõ loại hay loại lạ không bị gọi là đất."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ để trống loại con của căn mang loại đất trong danh bạ. Hôm nay chưa có căn nào như vậy."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ đổi đúng một dòng trong bảng từ vựng ở DB máy thu. Chữ «Đất» trên màn giữ nguyên, có tệp lùi."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ đo trên dữ liệu thật: số tin mang tên sai từ 15.371 về 0, không trường nào khác của tin nào đổi."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ ghi thay đổi này vào trang nhật ký của API ở bản kế sau 0.3.1, đúng lời đã hứa với khách."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ giữ trang tin và Ops như cũ: người xem vẫn thấy chữ «Đất»."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ chỉ sửa phần loại hình đất của API, sổ từ vựng và tài liệu; các phép thử cũ vẫn xanh."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG để tài liệu API còn nêu tên sai; tài liệu chỉ cách nhận ra tin đất bằng nhóm Đất."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không đưa bản API mới lên vnre.io. Việc đó cần lời riêng của anh; khách chỉ thấy thay đổi sau lần ấy."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không ghi gì lên cloud. Dòng tương ứng ở đó giữ tên cũ; trang hồ sơ Người chỉ đọc chữ «Đất» của nó nên không ai thấy khác."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không tách đất thương mại chưa xây ra khỏi đất khác, vì chưa có dấu chắc để nhận ra."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không thêm mục đích sử dụng đất (đất ở, đất nông nghiệp)."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đổi loại con của nhà riêng và mặt bằng. Đó là hàng khác, chờ DA12 thấp tầng mỗi nhà một toà."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không sửa kho onehub-inventory. Kho ấy cũng ghi tên sai này và tự sửa ở bên họ."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ 15 ô bán hay thuê × loại hình: chỉ hai ô đất đổi, 13 ô kia giữ nguyên (AC-1, AC-2, AC-3)."
+  },
+  {
+   "i": 1,
+   "p": "Đủ mọi đường trả ra: ba cách lấy tin, hai cách lấy căn (AC-1, AC-2, AC-4)."
+  },
+  {
+   "i": 2,
+   "p": "Đủ các chỗ giữ tên loại hình: sổ từ vựng, bảng ở DB, API, tài liệu, trang nhật ký (AC-4, AC-5, AC-7, AC-8)."
+  },
+  {
+   "i": 3,
+   "p": "Đo trên mọi tin thật mà API trả (AC-6)."
+  },
+  {
+   "i": 4,
+   "p": "Màn, Ops và các phép thử cũ không gãy (AC-9, AC-10)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Căn trong danh bạ không có trường nhóm, nên căn loại đất sẽ trống hẳn. Đã nói rõ trong tài liệu và đếm số căn bị chạm."
+  },
+  {
+   "i": 1,
+   "p": "Phép thử màn định thêm tin mẫu làm hỏng chính nó. Đã đổi sang dùng tin đất có sẵn."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo tài liệu xanh cả khi quên viết cách nhận ra đất. Đã thêm phép thử báo đỏ khi thiếu câu ấy."
+  },
+  {
+   "i": 3,
+   "p": "Bảng «chọn khác thì sửa gì» thiếu phần tài liệu. Đã thêm."
+  },
+  {
+   "i": 4,
+   "p": "Ghi nhật ký phiên bản cần đúng thứ tự và phải nới một phép thử của PB42 gán dự án cho toà treo sâu. Đã ghi vào thiết kế."
+  },
+  {
+   "i": 5,
+   "p": "Hai phép so với mã cũ sẽ sai nghĩa sau khi gộp. Đã đổi sang mốc cố định."
+  }
+ ]
+}

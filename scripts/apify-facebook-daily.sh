@@ -7,7 +7,9 @@
 #
 # Env: ~/.oneinvest/cloud.env cần có APIFY_TOKEN
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# S05_DAILY_ROOT/S05_DAILY_STATE/S05_COLLECTOR_MJS: override cho test (2112-15)
+# — mặc định đúng máy thật, không đổi hành vi lượt lịch.
+ROOT="${S05_DAILY_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 # Collector API cần key để accept requests
@@ -17,8 +19,31 @@ export AGENT_API_KEYS="$AGENT_KEY"
 # 2510-31(5): bước thu in dòng ghim chuẩn qua job-step.sh (nạp sớm — bước thu
 # nằm TRƯỚC phần source ở dưới).
 . "$ROOT/scripts/lib/job-step.sh"
+# 2112-15 mở lại: bước thu chạy qua HÀM bọc — job_step thấy lệnh là hàm, hàm
+# gặp mã 42 (báo nguồn tạm dừng theo vòng đời, không-lỗi) thì đặt cờ
+# TAM_DUNG rồi TRẢ 0: job_step không in JOB FAIL cho một lượt tạm dừng bình
+# thường (sổ lượt chạy BT6 và người dò log sẽ đếm nhầm là hỏng); mã khác
+# trả nguyên cho job_step ghi đúng. Không sửa scripts/lib/job-step.sh.
+# 2112-15 mở lại lần 3: bộ thu chỉ thoát 42 khi S05_MA_TAM_DUNG=1 (mọi nơi
+# gọi khác — test đã ký, gọi tay — thoát 0 như cũ), nên hàm ĐẶT BIẾN đó
+# đúng cho lời gọi của script lịch.
+TAM_DUNG=0
+thu_may() {
+  S05_MA_TAM_DUNG=1 node "${S05_COLLECTOR_MJS:-$ROOT/pipeline/apify-facebook-collector.mjs}"
+  local rc=$?
+  if [ "$rc" = "42" ]; then TAM_DUNG=1; return 0; fi
+  return "$rc"
+}
 THU_RC=0
-job_step apify-facebook-daily apify-facebook-collector node "$ROOT/pipeline/apify-facebook-collector.mjs" || THU_RC=$?
+job_step apify-facebook-daily apify-facebook-collector thu_may || THU_RC=$?
+# 2112-15: cờ tạm dừng → thoát 0 NGAY, TRƯỚC phần khoá nạp chung với kênh tin
+# S03: lượt tạm dừng không có gì để nạp, chờ khoá 5′ rồi thoát 1 là hỏng oan
+# trong log launchd (3/4 lượt khi nguồn dừng). Mã khác ≠0 (thu hỏng thật)
+# KHÔNG rơi vào đây — THU_RC giữ nguyên mã đó.
+if [ "$TAM_DUNG" = "1" ]; then
+  echo "S05 tạm dừng theo vòng đời (bộ thu thoát 42) — thoát 0, không khoá, không nạp"
+  exit 0
+fi
 # 2510-4: KHÔNG nuốt mã thoát của bước thu — S05 active mà thu hỏng (vd 402)
 # thì vẫn nạp snapshot sẵn có + transform, nhưng trả mã ≠0 ở CUỐI lượt.
 if [ "$THU_RC" != 0 ]; then
@@ -32,7 +57,7 @@ fi
 # (bài học 22/10 — snapshot fail không bao giờ được nạp lại). Retry
 # ECONNREFUSED 5×20s; còn lỗi thì dừng chuỗi TẠI ĐÓ, state giữ ở snapshot
 # thành công cuối, exit ≠0 và KHÔNG transform trên dữ liệu thiếu.
-STATE="$ROOT/pipeline/logs/apify-daily.state"
+STATE="${S05_DAILY_STATE:-$ROOT/pipeline/logs/apify-daily.state}"
 import_one() {
   local snap="$1" try
   TMPLOG=$(mktemp)
