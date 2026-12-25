@@ -2,7 +2,7 @@
 
 Áp trong **một buổi, hai chặng**: chặng một bật gom hai tầng, kiểm đúng mới sang chặng hai bật đổi giá. Áp sau khi PR gộp, từ `main` ở checkout chính.
 
-**Trạng thái hồ sơ: số ở mục 5 đo ngày 23/12. Bản chép chạy thử phải lấy trong 24 giờ trước buổi áp; quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
+**Trạng thái hồ sơ: số ở mục 5 đo lại lúc 03:25–04:02 ngày 25/12 trên bản chép chụp 03:15 cùng ngày; dùng được cho buổi áp bắt đầu trước 03:15 ngày 26/12. Quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
 
 ## 0. Điều kiện trước khi bắt đầu
 
@@ -177,6 +177,24 @@ mục 5 theo cùng ngưỡng 2%. Ra «ĐỎ» hoặc lệch quá 2% thì lùi ch
 
 ## 5. Số chạy thử
 
+Số đo 25/12, dùng cho buổi áp:
+
+| Số | Đọc ở buổi áp bằng | Bản chép lúc chụp | Nạp một lượt, chưa bật | chặng một | chặng hai |
+|---|---|---|---|---|---|
+| tin S03 sống | `tin_s03_song`, mục 4 | 17.874 | 17.934 | 22.503 | 22.248 |
+| tin từ hai bài trở lên | `tin_tu_hai_bai`, mục 4 | 13.201 | 13.236 | 16.091 | 15.923 |
+| tin bán S03 trên Căn giá tốt | `can_gia_tot_s03`, mục 4 | 677 | 677 | 708 | 699 |
+| tin S03 thấy được trên cổng Invest | dòng «CỔNG», `sau-ap.sh` | 5.854 | 5.868 | 6.333 | 6.253 |
+| tin có đổi giá trong lịch sử | `tin_co_doi_gia`, mục 4 | 0 | 0 | 0 | 167 |
+| dòng lịch sử giá | `dong_lich_su_gia`, mục 4 | 227 | 227 | 229 | 468 |
+| cặp tin chỉ khác giá | `sau-ap.sh` | 247 | không đo | 392 | 0 |
+| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | không áp dụng | không áp dụng | không áp dụng | 0 |
+
+Đo ngày 25/12 trên máy M5 bằng `probes/dien-tap.sh`, mã `main` `1f4b312d6`, bản chép có bài S03 mới nhất lúc 23:59 giờ VN ngày 24/12; ra «XANH», mọi `BATBIEN` bằng 0 ở cả sáu lần kiểm, sáu chiều đỏ đều bị bắt.
+Cột «nạp một lượt, chưa bật» là một lượt đối chứng riêng trên cùng bản chép: lúc chụp còn 60 tin chỉ có ảnh chưa nạp, nên cột này mới là gốc đúng để tính hệ số.
+
+Số đo 23/12, giữ để so:
+
 | Số | Đọc ở buổi áp bằng | Bản 20/12 Mạnh đã xem | Bản chép mới: chưa bật | chặng một | chặng hai |
 |---|---|---|---|---|---|
 | tin S03 sống | `tin_s03_song`, mục 4 | 16.451 → 20.432 → 20.216 | 17.377 | 21.698 | 21.459 |
@@ -189,15 +207,15 @@ mục 5 theo cùng ngưỡng 2%. Ra «ĐỎ» hoặc lệch quá 2% thì lùi ch
 | bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | xem hợp đồng | không áp dụng | không áp dụng | 0 |
 
 Đo ngày 23/12 trên máy M5 bằng `probes/dien-tap.sh`, mã cây `17229ec02`, bản chép DB máy thu có bài S03 mới nhất lúc 13:44 giờ VN ngày 23/12. Buổi áp chạy trên DB mới hơn, nên số lúc chưa bật
-sẽ khác bảng này. **Số mong đợi = số lúc chưa bật đo ngay trước buổi áp × hệ số dưới đây**, rồi mới xét ngưỡng 2%:
+sẽ khác cả hai bảng. **Số mong đợi = số lúc chưa bật đo ngay trước buổi áp × hệ số dưới đây**, rồi mới xét ngưỡng 2%:
 
-| Số | Hệ số chặng một | Hệ số chặng hai |
-|---|---|---|
-| tin S03 sống | 1,2487 | 1,2349 |
-| tin từ hai bài trở lên | 1,2119 | 1,1995 |
-| tin bán S03 trên Căn giá tốt | 1,0614 | 1,0430 |
+| Số | Hệ số chặng một | Hệ số chặng hai | Hệ số 23/12 (chặng một, hai) | Lệch so 23/12 |
+|---|---|---|---|---|
+| tin S03 sống | 1,2548 | 1,2406 | 1,2487 · 1,2349 | +0,5% · +0,5% |
+| tin từ hai bài trở lên | 1,2157 | 1,2030 | 1,2119 · 1,1995 | +0,3% · +0,3% |
+| tin bán S03 trên Căn giá tốt | 1,0458 | 1,0325 | 1,0614 · 1,0430 | −1,5% · −1,0% |
 
-Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × 0,2845. Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
+Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × 0,2811 (23/12: 0,2845, lệch −1,2%). Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
 bài mới: không xét 2%, mà xét bằng `lich_su_lech=0` và lệnh `sau-ap.sh` ra «XANH».
 
 **Thước của GT5 gom tin hai tầng, chạy thử trên mã GT17 (24/12, M5):** `cong-tac.sh` không chạy được trọn. Chỗ cấy lỗi thứ hai của nó neo vào nguyên một dòng `import` mà PR 842 (GT6) đã đổi; `duong-noi.sh` gọi
@@ -211,7 +229,14 @@ bài mới: không xét 2%, mà xét bằng `lich_su_lech=0` và lệnh `sau-ap.
 | `ham-gom.sh` | xanh |
 | cấy lỗi thứ hai, công tắc bật trong `cong-tac.sh`, `duong-noi.sh`, `thuoc.sh`, `dang-bai.sh` | chưa có kết quả |
 
-**Lùi đã diễn tập trên cùng bản chép:**
+**Lùi, diễn tập lại 25/12:**
+
+| Lùi | Kết quả |
+|---|---|
+| chặng hai về chặng một | 22.503 tin, 16.091 tin từ hai bài, Căn giá tốt 708, cổng Invest 6.333: bằng đúng số chặng một; 239 dòng lịch sử đã ghi được xoá hết |
+| chặng một về lúc chưa bật | 17.934 tin, 13.236 tin từ hai bài, Căn giá tốt 677: bằng đúng lượt đối chứng không bật gì; cổng Invest 5.869 (đối chứng: 5.868); còn 229 dòng lịch sử giá thay cho 227 |
+
+**Lùi đã diễn tập trên bản chép 23/12:**
 
 | Lùi | Kết quả |
 |---|---|
@@ -223,4 +248,33 @@ Sau khi lùi chặng một còn 229 dòng lịch sử giá thay cho 227: hai dò
 
 **Thời gian trên M5:** 176 dưới 1 giây; lượt nạp kèm các bước sau nạp 7–8 phút mỗi chặng; lệnh kiểm vài giây, có lần 27 giây; ba phép đếm của `sau-ap.sh` 23 giây, chưa kể bước chép DB. Lùi chặng hai
 khoảng 7 phút, lùi chặng một khoảng 10 phút. Sao lưu trên máy thu mất khoảng 8 phút ở lượt 10/12 (5,5 GB).
-**Chưa đo trên máy thu:** bước chép DB của `sau-ap.sh`.
+
+**Thời gian đo lại 25/12 và ước cho máy thu.** Lượt nạp nhanh thật trên máy thu, 14 lượt cuối ngày 24/12: 6,8–10 phút, thường khoảng 7,7 phút; cùng dữ liệu ấy M5 nạp 5,7 phút khi chưa bật. Cột ước lấy số M5 nhân 1,35.
+
+| Bước | M5, 25/12 | Ước trên máy thu |
+|---|---|---|
+| 176 | dưới 1 giây | dưới 1 phút |
+| chặng một: nạp và các bước sau nạp | 5,6 phút | 7,5 phút |
+| chặng hai: nạp và các bước sau nạp | 5,8 phút | 8 phút |
+| lệnh kiểm | 1–3 giây, có lần 27 giây | dưới 1 phút |
+| ba phép đếm của `sau-ap.sh`, chưa kể chép DB | 21 giây | dưới 1 phút |
+| lùi chặng hai | 6,1 phút | 8,5 phút |
+| lùi chặng một | khoảng 9,5 phút | 13 phút |
+| `sau-ap.sh` trọn: chép DB rồi đếm | chép 2,2 phút + đếm 21 giây | 3,5 phút — **CHƯA ĐO trên máy thu** |
+
+Bước chép đo riêng trên M5 lúc 04:11 ngày 25/12, đúng đường `db-thu.sh` mà `sau-ap.sh` dùng trên máy thu, nguồn 9,3 GB: đọc và nạp 114 giây, `VACUUM ANALYZE` 13 giây, `ANALYZE` 5 giây. Máy thu có thể chậm hơn hệ số 1,35,
+nên lịch dưới đây dành cho `sau-ap.sh` 10 phút, khoảng ba lần số ước.
+
+**Mốc giờ, tính với lúc dừng thật 22:35 và mốc lùi 23:25** (cụ thể hoá luật mở chặng hai ở lịch trên, không đổi luật):
+
+| Mốc | Giờ |
+|---|---|
+| chặng một kiểm xong, nếu nạp như thường | khoảng 22:45 |
+| chặng hai kiểm xong, nếu nạp như thường | khoảng 22:55 |
+| `sau-ap.sh` xong theo số ước | khoảng 22:59, còn dư 26 phút tới mốc lùi |
+| **muộn nhất phải bắt đầu `sau-ap.sh`** | **23:15**; tới giờ ấy chưa bắt đầu được thì lùi chặng hai |
+| lùi từ 23:25 | xong khoảng 23:40 nếu nạp như thường, khoảng 23:47 nếu máy bận bằng ngưỡng dưới đây |
+
+**Lượt nạp chặng một quá 12 phút thì dừng ở chặng một, chặng hai để hôm khác.** Cách tính: nạp bắt đầu 22:36, kiểm 1 phút, phần còn lại tới 23:25 phải đủ hai lần thời gian nạp cộng 10 phút, tức 48 − N ≥ 2N + 10.
+Dừng thật muộn hơn 22:35 thì cứ muộn 3 phút, ngưỡng bớt 1 phút. Trong 179 lượt nạp nhanh có trong nhật ký máy thu tới 24/12, thường mất 8,2 phút, một phần mười số lượt quá 10,6 phút, dài nhất 26,4 phút
+(riêng bước nạp 22 phút); lượt 15:19 ngày 24/12 có bước nạp gần 17 phút. Vì vậy buổi áp cần máy thu không chạy việc nặng khác.
