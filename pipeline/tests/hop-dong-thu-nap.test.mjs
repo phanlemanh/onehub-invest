@@ -40,11 +40,13 @@ before(async () => {
 after(async () => {
   if (ra) rmSync(ra, { recursive: true, force: true });
   if (!c) return;
-  const ban = (dsMau ?? []).map((m) => m.duong.split("/").pop());
+  // Chạy một cặp thì chỉ gỡ dòng của nguồn ấy: phép thử làm hỏng chạy nhiều nguồn cùng lúc trên một DB.
+  const cungNguon = (x) => !CHI || x.khoa === CHI.split("@")[0];
+  const ban = (dsMau ?? []).filter(cungNguon).map((m) => m.duong.split("/").pop());
   const bang = (await hoi(`SELECT c.relname::text AS t FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND a.attname = 'snapshot_id' AND NOT a.attisdropped`, [])).map((r) => r.t);
   const xoa = [
-    ...(dsVang ?? []).flatMap((v) => v.bang.filter((b) => b.loc).map((b) => [b.ten, b.loc.cot, b.loc.giaTri.map(String)])),
+    ...(dsVang ?? []).filter(cungNguon).flatMap((v) => v.bang.filter((b) => b.loc).map((b) => [b.ten, b.loc.cot, b.loc.giaTri.map(String)])),
     ...bang.filter((t) => t !== "airbnb_snapshots").map((t) => [t, "snapshot_id", ban]),
     ["airbnb_snapshots", "snapshot_id", ban],
   ];
