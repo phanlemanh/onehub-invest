@@ -5,7 +5,7 @@ slug: ghi-thuoc-tinh-s16-con-thieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-24
 design_doc: docs/superpowers/specs/2026-12-23-ghi-thuoc-tinh-s16-con-thieu-design.md
@@ -65,6 +65,8 @@ Việc ghi làm đổi số trên cloud ở lượt đồng bộ kế, nên cầ
 
 - Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md`; sau khi DA77 đã áp.
 - Ca của DA40 đang chờ shophouse thấp tầng ra mặt bằng đổi theo mục 81; hồ sơ DA40 không mở lại, ca mới thay trong cùng tệp test.
-- Ngoài-2 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Sổ mô tả cách quy đổi loại nhà chưa nói shophouse thấp tầng được để trống, nên người làm việc sau đọc sổ có thể hiểu sai. — `pipeline/mappings.yaml`
-- Ngoài-4 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Phép kiểm tự động không phát hiện được nếu tờ hướng dẫn áp, vốn nằm ở kho công khai, lỡ nêu tên nguồn dữ liệu thật. — `_acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.mjs`
-- Ngoài-5 (máy định tuyến 2026-12-24, đề xuất S4 known-limits): Nếu số căn theo từng dự án trong tờ hướng dẫn áp bị sai hay bị mất, phép kiểm tự động vẫn báo đạt, trong khi người áp dùng chính các số đó để quyết định dừng hay lùi. — `_acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-25:
+  - Ngoài-2: Sổ mô tả cách quy đổi loại nhà chưa nói shophouse thấp tầng được để trống, nên người làm việc sau đọc sổ có thể hiểu sai. (`pipeline/mappings.yaml`)
+  - Ngoài-4: Phép kiểm tự động không phát hiện được nếu tờ hướng dẫn áp, vốn nằm ở kho công khai, lỡ nêu tên nguồn dữ liệu thật. (`_acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.mjs`)
+  - Ngoài-5: Nếu số căn theo từng dự án trong tờ hướng dẫn áp bị sai hay bị mất, phép kiểm tự động vẫn báo đạt, trong khi người áp dùng chính các số đó để quyết định dừng hay lùi. (`_acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.mjs`)
+- Mở việc mới — chọn ở Cổng Bằng chứng 2026-12-25: Ngoài-1 và Ngoài-3 là cùng một lỗi (lệnh bù của DA77 có thể điền «Mặt bằng» cho shophouse thấp tầng). Ca này nằm trong DA80 thuộc tính theo từng mã; lệnh DA77 không chạy với --ghi trước khi DA80 xong.
