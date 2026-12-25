@@ -27,15 +27,15 @@ Thế đang chạy: `vnre.io` và `sandbox.vnre.io` chạy 0.3.1; sổ dự án 
 | Bước | Việc | Ai làm | Lời cần có |
 |---|---|---|---|
 | 0a | Ký Cổng Bằng chứng | Mạnh | chữ ký |
-| 0b | PB44 vào `main`; DA83 lấy `main`, ghép nhật ký 0.3.2 thành một mục, ghim lại | phiên giám sát gọi, phiên DA83 làm | |
-| 0c | Xin một lời đẩy chung cho PB43, PB44, DA83; xin sau bước 0b | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi` |
+| 0b | Xin một lời đẩy chung cho PB43, PB44, DA83 (hỏi trước, để không giữ lượt gộp; lời chỉ dùng khi đủ ba điều kiện ở bước 3) | Mạnh | **lời riêng**: `Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi` |
+| 0c | PB44 vào `main`; DA83 lấy `main`, ghép nhật ký 0.3.2 thành một mục, ghim lại | phiên giám sát gọi, phiên DA83 làm | |
 | 1 | Gộp PR; **chưa kéo** `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
 | 2 | Giữ khoá `s4`, sao lưu sổ | phiên DA83 | chữ ký Cổng Bằng chứng |
-| 3 | Đẩy 0.3.2, kiểm phiên bản | phiên DA83 | lời ở bước 0c |
+| 3 | Đẩy 0.3.2, kiểm phiên bản | phiên DA83 | lời ở bước 0b |
 | 4 | Kéo `main` về checkout chính | phiên giám sát | chữ ký Cổng Bằng chứng |
 | 5 | Làm tươi sổ, chờ một lượt đồng bộ, đối số hai phía, trả khoá | phiên DA83 | chữ ký Cổng Bằng chứng |
 
-Chưa có lời ở bước 0c thì chưa gộp: gộp rồi mà ai đó kéo `main` là số đổi trước khi API đổi (điều 1).
+Chưa có lời ở bước 0b thì chưa gộp: gộp rồi mà ai đó kéo `main` là số đổi trước khi API đổi (điều 1).
 
 Hàm `q` (đọc DB máy thu) và `hoi` (đọc cloud) ở đầu `ap.md` của hồ sơ PB41.
 
@@ -70,7 +70,7 @@ Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có 
 
 **Ba điều kiện ngay trước lúc đẩy.** Thiếu một thì dừng và báo giám sát:
 
-1. PB43, PB44, DA83 đều ở `main`, và đã có lời ở bước 0c.
+1. PB43, PB44, DA83 đều ở `main`, CI của `main` xanh ở commit sắp đẩy, và đã có lời ở bước 0b.
 2. Chạy lại phép đếm của PB45 số nhà dính tên đường trên bản chép mới, ra **0**. Ngày 25/12 đếm được 0 trên 222.862 tin API và 0 trên 86.691 tin cổng Invest, nên
    PB45 đã cất và bản này không chờ PB45. Phép đếm nằm ở nhánh `fix/so-nha-dinh-ten-duong`, chưa vào `main`; nó chỉ đọc bản chép DB máy thu trên M5 và tự từ chối
    ở máy khác. Giám sát làm mới bản chép trước; chạy từ gốc cây sắp đẩy, trên M5, rồi xoá tệp vừa chép ra:
