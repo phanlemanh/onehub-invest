@@ -60,6 +60,9 @@ export const SCAN_FILES = [
   "src/components/ops/collections/lenh-gan-day.tsx",
   "src/components/ops/collections/lenh-nguon-dialog.tsx",
   "src/components/ops/collections/lockdown-grid.tsx",
+  "src/components/ops/collections/luot-chay-ngan.tsx",
+  "src/components/ops/collections/luot-chay-vung.tsx",
+  "src/components/ops/collections/luot-chay.tsx",
   "src/components/ops/collections/nguon-kho.tsx",
   "src/components/ops/collections/nguon-va-lenh.tsx",
   "src/components/ops/collections/pipe-panels.tsx",
@@ -230,6 +233,8 @@ export const SCAN_FILES = [
   "src/components/states/region-error.tsx",
   "src/lib/dq-labels.ts",
   "src/lib/freshness.ts",
+  "src/lib/luot-chay-danh-muc.ts",
+  "src/lib/luot-chay.ts",
   "src/lib/market-names.ts",
   "src/lib/ops-labels.ts",
   "src/lib/source-labels.ts",
@@ -239,14 +244,17 @@ export const SCAN_FILES = [
 ] as const
 
 /** Tệp lib quét một phần: chỉ thân các hàm/hằng ghim tên. Hàm truy vấn đọc theo luật component (khoá hiển thị);
- *  hàm dựng chữ của freshness.ts đọc mọi chuỗi (luật lib). */
+ *  hàm dựng chữ của freshness.ts, luot-chay.ts đọc mọi chuỗi (luật lib). */
 export const PARTIAL: Record<string, string[]> = {
   "src/lib/collections-queries.ts": ["readSchedulerStatus", "readRotationPreview"],
   "src/lib/ops-queries.ts": ["getLockdownStatus"],
   "src/lib/queries.ts": ["getAirdnaComparison"],
   "src/lib/freshness.ts": ["fmtOverdue", "fmtAge", "sloSummaryText", "LOCAL_ONLY_TEXT"],
+  "src/lib/luot-chay.ts": ["chuBuoc", "chuChay", "chuThoiLuong"],
 }
-const PARTIAL_LIB = new Set(["src/lib/freshness.ts"])
+const PARTIAL_LIB = new Set(["src/lib/freshness.ts", "src/lib/luot-chay.ts"])
+/** Danh mục lượt chạy: ngoài nhãn còn khoá của sổ (tên lịch, tác vụ, bước) và mã lý do, không bao giờ lên màn. Chỉ đọc nhãn: `ten` và phần tử thứ hai của mỗi bước. */
+const NHAN_DANH_MUC = "src/lib/luot-chay-danh-muc.ts"
 
 /** Khai triển các mẫu của design doc §3.1 trên cây hiện tại — so với SCAN_FILES để bắt tệp mới chưa kê. */
 export function expandPatterns(app: string): string[] {
@@ -265,6 +273,7 @@ export function expandPatterns(app: string): string[] {
     ...flat("src/components/page"),
     ...flat("src/components/states"),
     "src/lib/dq-labels.ts",
+    "src/lib/luot-chay-danh-muc.ts",
     "src/lib/market-names.ts",
     "src/lib/ops-labels.ts",
     "src/lib/source-labels.ts",
@@ -314,6 +323,16 @@ export function visibleStrings(file: string, src: string): VisibleString[] {
       collect(e.right)
     } else if (ts.isParenthesizedExpression(e) || ts.isAsExpression(e)) collect(e.expression)
     else if (ts.isArrayLiteralExpression(e)) e.elements.forEach(collect)
+  }
+
+  if (file === NHAN_DANH_MUC) {
+    const visit = (n: ts.Node): void => {
+      if (ts.isPropertyAssignment(n) && n.name.getText() === "ten") collect(n.initializer)
+      else if (ts.isArrayLiteralExpression(n) && n.elements.length === 2 && n.elements.every((e) => strOf(e) !== null)) collect(n.elements[1])
+      ts.forEachChild(n, visit)
+    }
+    visit(sf)
+    return out
   }
 
   const libWhole = file.startsWith("src/lib/") && !PARTIAL[file]
