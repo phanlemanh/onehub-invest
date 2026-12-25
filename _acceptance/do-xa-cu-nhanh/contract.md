@@ -60,3 +60,4 @@ Máy thu chậm hơn M5, ước bớt khoảng 80 tới 130 giây mỗi lượt;
 
 - Phần giây hàng này rút không tính vào số của PL22.
 - Hồ sơ đã ký khai `pipeline/lib/dvhc.mjs` trong phạm vi bằng chứng: PX1 danh bạ phường xã toàn quốc (8 phép). Hồ sơ DV1 nút dự án trỏ xã mới có nêu tệp này trong chữ nhưng không khai trong phạm vi.
+- Giới hạn đã biết: CI không chạy `pipeline/lib/do-xa-cu.test.mjs`. Lệnh `npm test` của pipeline không gồm thư mục `lib/`, tệp test của PX1 (`dvhc.test.mjs`) cũng vậy. Phép kiểm này chạy ở lượt chấm và khi ghim lại hồ sơ.

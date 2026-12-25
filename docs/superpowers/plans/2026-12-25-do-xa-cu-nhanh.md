@@ -7,7 +7,7 @@
 - [x] Việc 1: phép kiểm `pipeline/lib/do-xa-cu.test.mjs`. Hàm cũ chép nguyên văn kèm băm, từng luật có giá trị viết trước, mọi tên xã cũ thật nhân 25 khuôn, sáu bản hỏng (AC-3). Phải đỏ trước khi thay hàm.
 - [x] Việc 2: thay `matchXaCuCoTienTo` trong `pipeline/lib/dvhc.mjs`, giữ nguyên chữ ký. Phép kiểm của việc 1 xanh.
 - [x] Việc 3: thước trên bản chép DB máy thu (`probes/may-thu.sh`, `probes/px1-do.sh`), lệnh kiểm sau khi gộp (`probes/sau-gop.mjs`) (AC-1, AC-2, AC-4, AC-5, AC-6, AC-7).
-- [ ] Việc 4: chạy các thước trên M5, ghi `ap.md` bằng số vừa đo, phép kiểm `probes/tai-lieu.sh` (AC-7).
+- [x] Việc 4: chạy các thước trên M5, ghi `ap.md` bằng số vừa đo, phép kiểm `probes/tai-lieu.sh` (AC-7).
 - [ ] Việc 5: lấy main khi giám sát gọi, chấm, trình Cổng Bằng chứng. Gộp sau buổi áp GT17.
 
 ## Điều dễ sai
