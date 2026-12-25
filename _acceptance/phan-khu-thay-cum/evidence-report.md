@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3b6371d16c51cacdaeddafa832b63519d41bc769
+verified_commit: 3796546ba2ed26cd5fbff0896e18d64f4bd253b0
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -236,3 +236,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: mọi eval và lệnh suite đều đạt; không eval nào trượt.
+
+### Re-pin lần 1 — 2026-12-25, do lấy main có PB44, ghép nhật ký API 0.3.2, chồng HT94, ZC36 và DA81
+run_id: repin-20261225T025955Z-97083
+sha: 3796546ba2ed26cd5fbff0896e18d64f4bd253b0 · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E10 · giữ theo phần đổi từ 3b6371d (paths không giao phần đổi, không chạy lại): E1←minted-phan-khu-thay-cum-E1-r1, E2←minted-phan-khu-thay-cum-E2-r1, E3←minted-phan-khu-thay-cum-E3-r1, E4←minted-phan-khu-thay-cum-E4-r1, E5←minted-phan-khu-thay-cum-E5-r1, E6←minted-phan-khu-thay-cum-E6-r1, E7←minted-phan-khu-thay-cum-E7-r1, E11←minted-phan-khu-thay-cum-E11-r1 · chạy lại theo phần đổi: E8 (vùng bị chạm: data-api/src/docs/tham-chieu.ts), E9 (không khai paths)
