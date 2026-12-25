@@ -14,6 +14,8 @@ const CAY = co("--goc") ?? GOC, CHI = co("--chi");
 const MAU = join(CAY, "collector/contract/mau");
 if (!existsSync(MAU)) thoat(2, "chưa có bộ mẫu");
 const { giaMotDem } = await napTep(join(GOC, "pipeline/lib/s01-gia.mjs"));
+const { bocS10, duBoLoc } = await napTep(join(GOC, "pipeline/lib/s10-bang-hang.mjs"));
+const { locTangA } = await napTep(join(GOC, "pipeline/lib/s09-danh-ba-v16.mjs"));
 const { HOP_DONG } = await napTep(join(CAY, "collector/contract/hop-dong.mjs"));
 const { cheTen, kiemSnapshot } = await napTep(join(CAY, "collector/contract/kiem.mjs"));
 
@@ -116,12 +118,27 @@ const muc = (m) => m.banThu.flatMap((b) => b.items);
 /** Bước nạp S02 lấy phạm vi và tên chỉ số từ đường dẫn của timeseries, nên đường ấy phải giữ đúng đoạn. */
 const DUONG_CHI_SO = /\/(market|submarket)\/\d+\/metrics\/\w+/;
 const loaiS02 = (m, d) => muc(m).some((it) => it.kind === `{TEN_DAU}-v2-${d}` && coSo(it.payload) && (d !== "timeseries" || DUONG_CHI_SO.test(it.payload?.url ?? "")));
+/** Ràng buộc của bảng chờ: điểm số và chuỗi thời gian S02 có khoá ngoại tới thị trường, nên phải trỏ đúng mã của một mẫu market cùng phiên bản. */
+const maThiTruong = (m) => new Set(muc(m).filter((it) => it.kind === "{TEN_DAU}-v2-market").map((it) => String(it.payload?.data?.payload?.id)));
+const cuaS02 = (m, d) => muc(m).filter((it) => it.kind === `{TEN_DAU}-v2-${d}`);
+const CHI_SO = { adr: ["avg_daily_rate"], occupancy: ["rate", "occupancy_rate"], revenue: ["revenue"], revpar: ["revpar"], listing_count: ["listing_count", "value", "count"] };
+const chiSoDocDuoc = (it) => { const [, cs] = /\/metrics\/(\w+)/.exec(it.payload?.url ?? "") ?? []; return (it.payload?.data?.payload?.metrics ?? []).some((p) => p.date && [...(CHI_SO[cs] ?? [cs]), "value"].some((k) => typeof p[k] === "number")); };
+const bocDuoc = (m) => muc(m).filter((it) => it.kind === "stock_table").every((it) => duBoLoc(it) && bocS10(it).dong.length > 0 && bocS10(it).dong.every((d) => !d.lech_khuon));
+const locDuoc = (it) => { try { locTangA(it.kind, it.payload); return true; } catch { return false; } };
 /** Điều bước nạp phải đọc ra được từ mẫu (lời giao, mục «Điều phía nạp cần ở mẫu»). Thiếu thì giá trị vàng phía nạp không ghim được ô nghĩa. */
 const NAP_CAN = [
   ["S01@17", "một căn có giá đọc được: khối đặt phòng đúng hình bản thật, nhãn «cho N đêm», meta.hasPrice true", (m) => muc(m).some((it) => it.meta?.hasPrice === true && giaMotDem(it.payload).gia !== null)],
   ["S01@17", "một căn không có giá, meta.hasPrice false", (m) => muc(m).some((it) => it.meta?.hasPrice === false && giaMotDem(it.payload).gia === null)],
   ...[2, 3, 4].map((n) => [`S02@${n}`, "loại market và ít nhất một loại có số (score hay timeseries)", (m) => loaiS02(m, "market") && (loaiS02(m, "score") || loaiS02(m, "timeseries"))]),
   ["S02@4", "cả score lẫn timeseries có số, url của timeseries giữ đoạn /market/<số>/metrics/<chỉ số>", (m) => loaiS02(m, "score") && loaiS02(m, "timeseries")],
+  ...[2, 4].map((n) => [`S02@${n}`, "market_id của score trùng payload.data.payload.id của mẫu market cùng tệp (khoá ngoại của bảng)", (m) => cuaS02(m, "score").every((it) => maThiTruong(m).has(String(it.payload?.data?.payload?.market_id)))]),
+  ...[3, 4].flatMap((n) => [
+    [`S02@${n}`, "số thị trường ở url của timeseries trùng payload.data.payload.id của mẫu market cùng tệp (khoá ngoại của bảng)", (m) => cuaS02(m, "timeseries").every((it) => maThiTruong(m).has(/\/market\/(\d+)\/metrics/.exec(it.payload?.url ?? "")?.[1]))],
+    [`S02@${n}`, "chỉ số ở url của timeseries khớp ô số của metrics (avg_daily_rate đi với metrics/adr); lệch thì nạp 0 dòng", (m) => cuaS02(m, "timeseries").every(chiSoDocDuoc)],
+  ]),
+  ["s09-danh-ba@16", "mọi khoá của căn có trong bảng kiểm kê s09-danh-ba-v16-khoa.json", (m) => muc(m).every(locDuoc)],
+  ...[4, 8].map((n) => [`s10-bang-hang@${n}`, "meta.request.block_type là 177 hay 178 và số ô của mỗi dòng đúng khuôn ấy (bảng chờ chỉ nhận hai số này)", bocDuoc]),
+  ["s16-thuoc-tinh@14", "bedroom, bathroom là số nhỏ, khác 0 (cột smallint, trần 32767)", (m) => muc(m).every((it) => [it.payload?.bedroom, it.payload?.bathroom].every((v) => Number.isInteger(v) && v > 0 && v < 32768))],
   ["S03@6", "một bài có meta.albumMeta với group_layout_id, id_in_group dạng chữ và total_item_in_group khác 0", (m) => muc(m).some((it) => { const a = it.meta?.albumMeta; return typeof a?.group_layout_id === "string" && typeof a?.id_in_group === "string" && a?.total_item_in_group > 0; })],
   ["S06@1", "region_v2, price, size", (m) => muc(m).some((it) => ["region_v2", "price", "size"].every((k) => it.payload?.[k]))],
   ["S06@5", "coverage.methods.hienSo lớn hơn 0", (m) => m.banThu.some((b) => b.coverage?.methods?.hienSo > 0)],
