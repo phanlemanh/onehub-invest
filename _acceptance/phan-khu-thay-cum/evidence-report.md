@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 3b6371d16c51cacdaeddafa832b63519d41bc769
-human_signoff:
+human_signoff: Mạnh 2026-12-25
 ---
 
 # Evidence Report: phan-khu-thay-cum
