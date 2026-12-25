@@ -1,0 +1,53 @@
+{
+ "khoa": "S06",
+ "phienBan": 5,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "ad-ban-that",
+   "hauTo": "ads",
+   "city": "vn",
+   "startedAt": "2001-01-07T00:00:03.000Z",
+   "finishedAt": "2001-01-08T00:00:04.000Z",
+   "coverage": {
+    "discovered": 900773,
+    "captured": 900774,
+    "failed": 0,
+    "methods": {
+     "hienSo": 900775
+    },
+    "notes": [
+     "mau-3772"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3767",
+     "kind": "ad",
+     "fetchedAt": "2001-01-05T00:00:01.000Z",
+     "payload": {
+      "list_id": "900126"
+     },
+     "seller": {
+      "accountRef": "mau-3768",
+      "displayName": null,
+      "phone": "+84900000001",
+      "phoneStatus": "available",
+      "seenAt": "2001-01-06T00:00:02.000Z"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S06 số người bán": {
+   "ad.seller.phoneStatus": "available"
+  },
+  "S06 bù số": {
+   "ad.seller.phoneStatus": "available"
+  }
+ }
+}

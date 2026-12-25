@@ -1,0 +1,61 @@
+{
+ "khoa": "S03",
+ "phienBan": 4,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "post-ban-that",
+   "hauTo": "agent",
+   "city": "hanoi",
+   "startedAt": "2001-01-01T00:00:04.000Z",
+   "finishedAt": "2001-01-02T00:00:05.000Z",
+   "coverage": {
+    "discovered": 900642,
+    "captured": 900643,
+    "failed": 0,
+    "methods": {
+     "agentReport": 900644
+    },
+    "notes": [
+     "mau-3641"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3626",
+     "kind": "post",
+     "fetchedAt": "2001-01-07T00:00:01.000Z",
+     "payload": {
+      "text": "cho thue can ho mau gia",
+      "group": "mau-3627",
+      "agent_id": "mau-3628",
+      "senderName": "mau-3629",
+      "senderId": "900634",
+      "conversationId": "900635",
+      "media": null
+     },
+     "meta": {
+      "city": "mau-3632",
+      "agent": "mau-3633",
+      "group": "mau-3634",
+      "ts": "2001-01-08T00:00:02.000Z",
+      "kev": {
+       "p": 900639,
+       "model": "mau-3636",
+       "threshold": 900641,
+       "at": "2001-01-09T00:00:03.000Z"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S03 tin nhóm": {
+   "post.payload.text": "cho thue can ho mau gia"
+  }
+ }
+}

@@ -1,0 +1,220 @@
+{
+ "khoa": "S02",
+ "phienBan": 4,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "loai-khac-ban-that",
+   "hauTo": "research",
+   "city": "vn",
+   "startedAt": "2001-01-02T00:00:04.000Z",
+   "finishedAt": "2001-01-03T00:00:05.000Z",
+   "coverage": {
+    "discovered": 900137,
+    "captured": 900138,
+    "failed": 0,
+    "methods": {
+     "market": 900139,
+     "score": 900140,
+     "submarkets": 900141,
+     "timeseries": 900142,
+     "map-listings": 900143
+    },
+    "notes": [
+     "mau-143",
+     "mau-144"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-120",
+     "kind": "{TEN_DAU}-v2-market",
+     "fetchedAt": "2001-01-01T00:00:03.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-121",
+      "method": "mau-122",
+      "reqBody": null,
+      "data": {
+       "payload": {
+        "metrics": {
+         "market_score": 900124,
+         "revenue": 900125,
+         "booked": 900126,
+         "occupancy": null,
+         "adr": null,
+         "daily_rate": 900127,
+         "revpar": 900128,
+         "estimated_yield": null,
+         "home_value": null,
+         "property_rating": null,
+         "revenue_potential": null,
+         "location_score": null,
+         "listing_count": null
+        },
+        "id": "900001",
+        "name": "mau-128",
+        "market_type": null,
+        "images": [
+         "https://example.invalid/mau-129",
+         "https://example.invalid/mau-130"
+        ],
+        "geospatial": null,
+        "country_code": "mau-131"
+       },
+       "status": {
+        "code": "mau-132",
+        "message": "mau-133",
+        "human": "mau-134",
+        "type": "mau-135"
+       }
+      }
+     },
+     "meta": {
+      "apiPath": "/v1/market/900001"
+     }
+    }
+   ]
+  },
+  {
+   "ten": "{TEN_DAU}-v2-score-ban-that",
+   "hauTo": "research",
+   "city": "vn",
+   "startedAt": "2001-01-05T00:00:07.000Z",
+   "finishedAt": "2001-01-06T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900158,
+    "captured": 900159,
+    "failed": 0,
+    "methods": {
+     "market": 900160,
+     "score": 900161,
+     "submarkets": 900162,
+     "timeseries": 900163,
+     "map-listings": 900164
+    },
+    "notes": [
+     "mau-164",
+     "mau-165"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-145",
+     "kind": "{TEN_DAU}-v2-score",
+     "fetchedAt": "2001-01-04T00:00:06.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-146",
+      "method": "mau-147",
+      "reqBody": {},
+      "data": {
+       "payload": {
+        "group_by": "mau-148",
+        "aggregation": "mau-149",
+        "bucket_type": "mau-150",
+        "buckets": [
+         {
+          "category": "total_score",
+          "value": 900152
+         },
+         {
+          "category": "total_score",
+          "value": 900153
+         }
+        ],
+        "market_id": "900001"
+       },
+       "status": {
+        "code": "mau-153",
+        "message": "mau-154",
+        "human": "mau-155",
+        "type": "mau-156"
+       }
+      }
+     },
+     "meta": {
+      "apiPath": "/v1/market/900001"
+     }
+    }
+   ]
+  },
+  {
+   "ten": "{TEN_DAU}-v2-timeseries-ban-that",
+   "hauTo": "research",
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:04.000Z",
+   "finishedAt": "2001-01-02T00:00:05.000Z",
+   "coverage": {
+    "discovered": 900180,
+    "captured": 900181,
+    "failed": 0,
+    "methods": {
+     "market": 900182,
+     "score": 900183,
+     "submarkets": 900184,
+     "timeseries": 900185,
+     "map-listings": 900186
+    },
+    "notes": [
+     "mau-186",
+     "mau-187"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-166",
+     "kind": "{TEN_DAU}-v2-timeseries",
+     "fetchedAt": "2001-01-07T00:00:01.000Z",
+     "payload": {
+      "url": "https://example.invalid/market/900001/metrics/adr",
+      "method": "mau-167",
+      "reqBody": {
+       "filters": [],
+       "currency": "mau-168",
+       "granularity": "mau-169",
+       "period": 900171
+      },
+      "data": {
+       "payload": {
+        "metrics": [
+         {
+          "date": "2001-01-08T00:00:02.000Z",
+          "avg_daily_rate": 900172
+         },
+         {
+          "date": "2001-01-09T00:00:03.000Z",
+          "avg_daily_rate": 900173
+         }
+        ],
+        "monthly_pct_change": 900174,
+        "yearly_pct_change": 900175
+       },
+       "status": {
+        "code": "mau-175",
+        "human": "mau-176",
+        "message": "mau-177",
+        "type": "mau-178"
+       }
+      }
+     },
+     "meta": {
+      "apiPath": "/v1/market/900001"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S02 cửa API": {
+   "loai-khac.meta.apiPath": "/v1/market/900001"
+  }
+ }
+}

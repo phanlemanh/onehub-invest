@@ -1,0 +1,63 @@
+{
+ "khoa": "s10-bang-hang",
+ "phienBan": 8,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "stock_table-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:05.000Z",
+   "finishedAt": "2001-01-02T00:00:06.000Z",
+   "coverage": {
+    "discovered": 900223,
+    "captured": 900224,
+    "failed": 900225,
+    "methods": {
+     "load_stock": 900226
+    },
+    "notes": [
+     "mau-226",
+     "mau-227"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s10-bang-hang",
+     "sourceId": "mau-215",
+     "kind": "stock_table",
+     "fetchedAt": "2001-01-09T00:00:04.000Z",
+     "payload": {
+      "html": "<table><tr class=\"p_row\"><!-- ?stock_id=900001 --><td>mau-1</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class=\"p_row\"><!-- ?stock_id=900002 --><td>mau-2</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+      "order_by": "mau-216",
+      "total_record": 0,
+      "html_options_TCBG": "mau-217"
+     },
+     "meta": {
+      "request": {
+       "project_id": "900219",
+       "block_type": "177",
+       "block_id": "0",
+       "block_is_project": "mau-219",
+       "price_min": "0",
+       "price_max": "999.000.000.000",
+       "area_min": "0",
+       "area_max": "100000"
+      },
+      "endpoint": "mau-220",
+      "sessionLoggedIn": true,
+      "rows": 2,
+      "projectLabel": "mau-221"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S10 bảng hàng": {
+   "stock_table.meta.rows": 2
+  }
+ }
+}

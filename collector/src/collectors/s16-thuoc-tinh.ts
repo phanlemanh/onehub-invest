@@ -187,7 +187,10 @@ vongMa: for (const u of lam) {
     await sleep(NHAP);
   }
   if (ok) { okN++; so403 = 0; soRlLienTiep = 0;
-    await fs.appendFile(OUT, JSON.stringify({ source: "s16-mngt", kind: "mngt-can-chi-tiet", sourceId: u.proj + "|" + u.unit, fetchedAt: new Date().toISOString(), meta: { duAn: u.proj, khu: u.khuAlias, toa: u.tower }, payload: { proj: u.proj, khu: u.khuAlias, tower: u.tower, unit: u.unit, ...ok } }) + "\\n");
+    // BT4 lần 2 (claudedp-2512-9): source = TÊN NGUỒN snapshot (khớp hợp đồng —
+    // bộ kiểm đòi item.source khớp thư mục nguồn; trước đây ghi "s16-mngt" — kho
+    // chưa từng có bản có item nên chưa lộ).
+    await fs.appendFile(OUT, JSON.stringify({ source: "s16-thuoc-tinh", kind: "mngt-can-chi-tiet", sourceId: u.proj + "|" + u.unit, fetchedAt: new Date().toISOString(), meta: { duAn: u.proj, khu: u.khuAlias, toa: u.tower }, payload: { proj: u.proj, khu: u.khuAlias, tower: u.tower, unit: u.unit, ...ok } }) + "\\n");
     hoc[k + "|" + pat] = [ok._ht, ok._pt];
   } else if (rl) {
     // 0312-23 lần 3: 5xx/quá giờ LIÊN TIẾP — dừng sau 3 lần, có dấu lỗi trong manifest

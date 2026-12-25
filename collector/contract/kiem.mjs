@@ -123,9 +123,6 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
   // 2012-4 lần 5 (2): nguồn không kiểm sâu phải kết luận BỎ QUA kèm lý do —
   // ngoài sổ · không nối được sổ · nằm trong danh sách không thu · ngoài khuôn khai rõ
   let lyDoBoQua = null;
-  // BT4 lần 1 (E9): payload null của quỹ căn v16 hợp lệ KHI meta.loi là chữ khác
-  // rỗng (lượt không có căn trong trang); version 15 giữ bắt buộc
-  const PAYLOAD_NULL_QUA_LOI = { "16": { "quy-can": ["loi"] } };
   const moc = mocCua(manifest, tenThuMuc);
   if (!khongPhanDuoc) {
     // 2012-4 lần 7 (1): khai TỒN TẠI nhưng bản thuộc khoảng ngoài khuôn khai rõ → BỎ QUA
@@ -243,7 +240,8 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
       const { khongKind } = khuon(it);
       // BT4 lần 1 (E9): payload null hợp lệ khi kind khai payloadNullQuaLoi —
       // điều kiện meta.loi (chữ khác rỗng) xét ở nhóm 4; nhóm 3 không chặn sai kiểu
-      const nqlKhai = PAYLOAD_NULL_QUA_LOI[String(manifest.schemaVersion)]?.[it.kind];
+      // BT4 lần 2 (B.3): luật payload-null-quá-lỗi tra từ BẢNG KHUÔN, không cứng ở đây
+      const nqlKhai = khai.payloadNullQuaLoi?.[String(manifest.schemaVersion)]?.[it.kind];
       for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
         if (it[truong] === undefined && truong === "meta" && khai.metaTuyChonVersion?.includes(manifest.schemaVersion)) continue;
         if (truong === "kind" && khongKind) continue;
@@ -307,7 +305,7 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
       // hợp lệ KHI mọi trường điều kiện (loi) là chữ khác rỗng VÀ meta vẫn đủ các
       // trường bắt buộc còn lại; payload là object với data/meta null thì KHÔNG
       // được miễn (sai kiểu như thường — Trả-lần-1 B.1)
-      const nql = PAYLOAD_NULL_QUA_LOI[String(manifest.schemaVersion)]?.[it.kind];
+      const nql = khai.payloadNullQuaLoi?.[String(manifest.schemaVersion)]?.[it.kind];
       if (it.payload === null && nql) {
         let duDieuKien = true;
         for (const t of nql) {

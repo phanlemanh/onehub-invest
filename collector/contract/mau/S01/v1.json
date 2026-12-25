@@ -1,0 +1,2904 @@
+{
+ "khoa": "S01",
+ "phienBan": 1,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "listing-ban-that",
+   "hauTo": "listing",
+   "city": "hanoi",
+   "startedAt": "2001-01-01T00:00:03.000Z",
+   "finishedAt": "2001-01-02T00:00:04.000Z",
+   "coverage": {
+    "discovered": 900190,
+    "captured": 900191,
+    "failed": 0,
+    "methods": {
+     "roomsPage": 900192
+    },
+    "notes": [
+     "mau-1191",
+     "mau-1192"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "900002",
+     "kind": "listing",
+     "fetchedAt": "2001-01-02T00:00:02.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-2",
+      "deferredState": {
+       "niobeClientData": [
+        [
+         "mau-3",
+         {
+          "data": {
+           "presentation": {
+            "__typename": "mau-4",
+            "stayProductDetailPage": {
+             "__typename": "mau-5",
+             "sections": {
+              "__typename": "mau-6",
+              "sections": [
+               {
+                "__typename": "mau-7",
+                "id": "mau-8",
+                "sectionComponentType": "mau-9",
+                "sectionContentStatus": "mau-10",
+                "sectionId": "mau-11",
+                "errors": null,
+                "sectionDependencies": [
+                 "mau-12"
+                ],
+                "enableDependencies": null,
+                "disableDependencies": null,
+                "loggingData": {
+                 "__typename": "mau-13",
+                 "loggingId": "mau-14",
+                 "experiments": [],
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": null,
+                 "component": null
+                },
+                "e2eLoggingSession": null,
+                "mutationMetadata": null,
+                "pluginPointId": "mau-15",
+                "section": {
+                 "__typename": "mau-16",
+                 "subpageIdToOpen": null,
+                 "showPriceBreakdown": false,
+                 "cancellationPolicyLoggingEventData": null,
+                 "calendarTitle": null,
+                 "calendarSubtitle": null,
+                 "descriptionItems": null,
+                 "discountCopy": null,
+                 "maxGuestCapacity": null,
+                 "maxPlusValue": null,
+                 "tripDetailsLoggingEventData": null,
+                 "reviewItem": null,
+                 "available": null,
+                 "structuredDisplayPrice": null,
+                 "discountData": null,
+                 "bookItButtonByPlacement": null,
+                 "cancellationPolicies": null,
+                 "cancellationPolicyForDisplay": null,
+                 "localizedUnavailabilityMessage": null,
+                 "localizedUnavailabilityMessagePositionString": null,
+                 "selectedDatesLink": {
+                  "__typename": "mau-17",
+                  "title": "mau-18",
+                  "action": {
+                   "__typename": "mau-19",
+                   "loggingData": {
+                    "__typename": "mau-20",
+                    "loggingId": "mau-21",
+                    "eventData": null,
+                    "eventDataSchemaName": null,
+                    "section": null,
+                    "component": null
+                   }
+                  }
+                 },
+                 "selectedNights": null,
+                 "bookItButtonLayout": "mau-22",
+                 "productItemDetail": null,
+                 "ratePlanLoggingEventData": null,
+                 "ratePlanTitle": null,
+                 "promotionBanner": null,
+                 "guestDisclaimer": null,
+                 "petsAllowed": null,
+                 "petDetails": null,
+                 "adultsPicker": null,
+                 "childrenPicker": null,
+                 "infantsPicker": null,
+                 "canInstantBook": null,
+                 "highlightBanner": null,
+                 "integratedPillMessageType": null,
+                 "integratedPill": null,
+                 "initialPillMessageType": null,
+                 "initialPill": null,
+                 "priceDetailPills": [],
+                 "availabilityPriceDetailEntry": null,
+                 "priceDetailLoggingEventData": null,
+                 "vPoint": null,
+                 "bookItPlacement": "mau-23",
+                 "priceMerchandisingMessage": null
+                }
+               },
+               {
+                "__typename": "mau-24",
+                "id": "mau-25",
+                "sectionComponentType": "mau-26",
+                "sectionContentStatus": "mau-27",
+                "sectionId": "mau-28",
+                "errors": null,
+                "sectionDependencies": [
+                 "mau-29",
+                 "mau-30"
+                ],
+                "enableDependencies": null,
+                "disableDependencies": null,
+                "loggingData": {
+                 "__typename": "mau-31",
+                 "loggingId": "mau-32",
+                 "experiments": [],
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": null,
+                 "component": null
+                },
+                "e2eLoggingSession": null,
+                "mutationMetadata": null,
+                "pluginPointId": "mau-33",
+                "section": {
+                 "__typename": "mau-34"
+                }
+               }
+              ],
+              "sectionsV2": [],
+              "screens": [
+               {
+                "__typename": "mau-35",
+                "screenId": "mau-36",
+                "screenProperties": {
+                 "__typename": "mau-37",
+                 "modalType": "mau-38",
+                 "transitionType": "mau-39",
+                 "modalTitle": null,
+                 "unstyled": null
+                },
+                "e2eLoggingSessions": null,
+                "screenContentStatus": "mau-40",
+                "screenContext": null,
+                "onLoadScreenAction": null,
+                "sectionPlacements": [
+                 {
+                  "__typename": "mau-41",
+                  "placement": "mau-42",
+                  "layout": "mau-43",
+                  "sectionDetails": [],
+                  "style": null,
+                  "formFactor": "mau-44",
+                  "mediaType": null
+                 },
+                 {
+                  "__typename": "mau-45",
+                  "placement": "mau-46",
+                  "layout": "mau-47",
+                  "sectionDetails": [],
+                  "style": null,
+                  "formFactor": "mau-48",
+                  "mediaType": null
+                 }
+                ]
+               },
+               {
+                "__typename": "mau-49",
+                "screenId": "mau-50",
+                "screenProperties": {
+                 "__typename": "mau-51",
+                 "modalType": "mau-52",
+                 "transitionType": "mau-53",
+                 "modalTitle": "mau-54",
+                 "unstyled": null
+                },
+                "e2eLoggingSessions": null,
+                "screenContentStatus": "mau-55",
+                "screenContext": null,
+                "onLoadScreenAction": null,
+                "sectionPlacements": [
+                 {
+                  "__typename": "mau-56",
+                  "placement": "mau-57",
+                  "layout": "mau-58",
+                  "sectionDetails": [],
+                  "style": null,
+                  "formFactor": "mau-59",
+                  "mediaType": null
+                 },
+                 {
+                  "__typename": "mau-60",
+                  "placement": "mau-61",
+                  "layout": "mau-62",
+                  "sectionDetails": [],
+                  "style": null,
+                  "formFactor": "mau-63",
+                  "mediaType": null
+                 }
+                ]
+               }
+              ],
+              "screensV2": [],
+              "flows": [],
+              "metadata": {
+               "__typename": "mau-64",
+               "pdpType": "mau-65",
+               "pageTitle": null,
+               "isElvisListing": false,
+               "errorData": null,
+               "sharingConfig": {
+                "__typename": "mau-66",
+                "title": "mau-67",
+                "propertyType": "mau-68",
+                "personCapacity": 900070,
+                "imageUrl": "https://example.invalid/mau-70",
+                "shareUrl": "https://example.invalid/mau-71",
+                "reviewCount": 900073,
+                "starRating": 900074
+               },
+               "loggingContext": {
+                "__typename": "mau-74",
+                "eventDataLogging": {
+                 "__typename": "mau-75",
+                 "listingId": "900077",
+                 "page": "mau-77",
+                 "pdpPageType": 900079,
+                 "listingLat": 900080,
+                 "listingLng": 900081,
+                 "homeTier": 900082,
+                 "roomType": "mau-82",
+                 "personCapacity": 900084,
+                 "descriptionLanguage": "mau-84",
+                 "isSuperhost": true,
+                 "amenities": [],
+                 "accuracyRating": 900086,
+                 "checkinRating": 900087,
+                 "cleanlinessRating": 900088,
+                 "communicationRating": 900089,
+                 "locationRating": 900090,
+                 "valueRating": 900091,
+                 "guestSatisfactionOverall": 900092,
+                 "visibleReviewCount": "900093",
+                 "propertyId": null
+                }
+               },
+               "clientLoggingContext": {
+                "__typename": "mau-93",
+                "productId": "900095",
+                "pdpType": "mau-95"
+               },
+               "seoFeatures": {
+                "__typename": "mau-96",
+                "androidAlternateUrl": "mau-97",
+                "androidDeeplink": "mau-98",
+                "canonicalUrl": "https://example.invalid/mau-99",
+                "iphoneDeeplink": "mau-100",
+                "metaDescription": "mau-101",
+                "title": "mau-102",
+                "breadcrumbDetails": [],
+                "ogTags": {
+                 "__typename": "mau-103",
+                 "ogDescription": "mau-104",
+                 "ogImage": "https://example.invalid/mau-105",
+                 "ogTitle": "mau-106",
+                 "ogType": "mau-107",
+                 "ogUrl": "https://example.invalid/mau-108"
+                },
+                "relImageSrc": "https://example.invalid/mau-109",
+                "twitterTags": {
+                 "__typename": "mau-110",
+                 "twitterCard": "mau-111",
+                 "twitterImage": "https://example.invalid/mau-112",
+                 "twitterUrl": "https://example.invalid/mau-113"
+                },
+                "indexInSearchEngines": true
+               },
+               "wishlistItems": []
+              },
+              "sbuiData": {
+               "__typename": "mau-114",
+               "sectionConfiguration": {
+                "__typename": "mau-115",
+                "root": {
+                 "__typename": "mau-116",
+                 "sections": [
+                  {
+                   "__typename": "mau-117",
+                   "sectionId": "mau-118",
+                   "loggingData": {
+                    "__typename": "mau-119",
+                    "loggingId": "mau-120",
+                    "experiments": null,
+                    "eventData": {
+                     "productId": "mau-121",
+                     "pdpImpressionId": "mau-122",
+                     "pdpContext": {
+                      "isGoldenLaurel": "mau-123"
+                     }
+                    },
+                    "eventDataSchemaName": "mau-124",
+                    "section": null,
+                    "component": null
+                   },
+                   "sectionData": {
+                    "__typename": "mau-125"
+                   }
+                  },
+                  {
+                   "__typename": "mau-126",
+                   "sectionId": "mau-127",
+                   "loggingData": {
+                    "__typename": "mau-128",
+                    "loggingId": "mau-129",
+                    "experiments": null,
+                    "eventData": {
+                     "productId": "mau-130",
+                     "pdpImpressionId": "mau-131",
+                     "pdpContext": {
+                      "isGuestFavorite": "mau-132",
+                      "hasListingSize": "mau-133"
+                     }
+                    },
+                    "eventDataSchemaName": "mau-134",
+                    "section": null,
+                    "component": null
+                   },
+                   "sectionData": {
+                    "__typename": "mau-135"
+                   }
+                  }
+                 ]
+                }
+               }
+              }
+             }
+            }
+           },
+           "node": {
+            "__typename": "mau-136",
+            "pdpPresentation": {
+             "__typename": "mau-137",
+             "businessDetails": null,
+             "descriptions": {
+              "__typename": "mau-138",
+              "isVetted": false,
+              "longDescriptionHtml": {
+               "__typename": "mau-139",
+               "localizedStringWithTranslationPreference": "mau-140",
+               "localizedString": "mau-141",
+               "source": "{TEN}"
+              },
+              "modalTitle": "mau-142",
+              "shortDescriptionHtml": {
+               "__typename": "mau-143",
+               "content": {
+                "__typename": "mau-144",
+                "localizedStringWithTranslationPreference": "mau-145",
+                "localizedString": "mau-146",
+                "source": "{TEN}"
+               }
+              },
+              "title": null
+             },
+             "title": {
+              "__typename": "mau-147",
+              "content": {
+               "__typename": "mau-148",
+               "localizedStringWithTranslationPreference": "mau-149",
+               "localizedString": "mau-150",
+               "source": "{TEN}"
+              }
+             },
+             "luxeBannerDescription": "mau-151",
+             "originalsHowItWorks": null,
+             "accessibilityFeatures": {
+              "__typename": "mau-152",
+              "name": "mau-153",
+              "translationDisclaimer": "mau-154",
+              "stops": []
+             },
+             "pdpType": "mau-155",
+             "amenities": {
+              "__typename": "mau-156",
+              "title": "mau-157",
+              "subtitle": null,
+              "overridePreviewTitle": null,
+              "prioritizeShowingAllPreviewAmenities": false,
+              "previewAmenitiesGroups": [
+               {
+                "__typename": "mau-158",
+                "title": null,
+                "amenities": [
+                 {
+                  "__typename": "mau-159",
+                  "available": true,
+                  "title": "mau-160",
+                  "icon": "mau-161"
+                 },
+                 {
+                  "__typename": "mau-162",
+                  "available": true,
+                  "title": "mau-163",
+                  "icon": "mau-164"
+                 }
+                ]
+               }
+              ],
+              "seeAllAmenitiesGroups": [
+               {
+                "__typename": "mau-165",
+                "title": "mau-166",
+                "amenities": [
+                 {
+                  "__typename": "mau-167",
+                  "id": "mau-168",
+                  "available": true,
+                  "title": "mau-169",
+                  "icon": "mau-170",
+                  "subtitle": {
+                   "__typename": "mau-171",
+                   "text": "mau-172"
+                  }
+                 },
+                 {
+                  "__typename": "mau-173",
+                  "id": "mau-174",
+                  "available": true,
+                  "title": "mau-175",
+                  "icon": "mau-176",
+                  "subtitle": {
+                   "__typename": "mau-177",
+                   "text": "mau-178"
+                  }
+                 }
+                ]
+               },
+               {
+                "__typename": "mau-179",
+                "title": "mau-180",
+                "amenities": [
+                 {
+                  "__typename": "mau-181",
+                  "id": "mau-182",
+                  "available": true,
+                  "title": "mau-183",
+                  "icon": "mau-184",
+                  "subtitle": {
+                   "__typename": "mau-185",
+                   "text": "mau-186"
+                  }
+                 }
+                ]
+               }
+              ]
+             },
+             "localizedLocation": "mau-187",
+             "availabilityCalendarDescriptionItems": [
+              "mau-188",
+              "mau-189"
+             ],
+             "bathroomsTour": {
+              "__typename": "mau-190",
+              "name": "mau-191",
+              "stops": []
+             },
+             "heroMedia": {
+              "__typename": "mau-192",
+              "edges": [
+               {
+                "__typename": "mau-193",
+                "node": {
+                 "__typename": "mau-194",
+                 "image": {
+                  "__typename": "mau-195",
+                  "altText": null,
+                  "id": "mau-196",
+                  "uri": "https://example.invalid/mau-197",
+                  "caption": null,
+                  "assetMetadata": {
+                   "__typename": "mau-198",
+                   "aspectRatio": 900200,
+                   "orientation": "mau-200",
+                   "originalWidth": 900202,
+                   "originalHeight": 900203
+                  },
+                  "enrichmentData": {
+                   "__typename": "mau-203",
+                   "blurHash": "mau-204"
+                  },
+                  "tags": [
+                   {
+                    "__typename": "mau-205",
+                    "name": "mau-206"
+                   },
+                   {
+                    "__typename": "mau-207",
+                    "name": "mau-208"
+                   }
+                  ],
+                  "moderatedUri": "https://example.invalid/mau-209"
+                 }
+                }
+               },
+               {
+                "__typename": "mau-210",
+                "node": {
+                 "__typename": "mau-211",
+                 "image": {
+                  "__typename": "mau-212",
+                  "altText": null,
+                  "id": "mau-213",
+                  "uri": "https://example.invalid/mau-214",
+                  "caption": null,
+                  "assetMetadata": {
+                   "__typename": "mau-215",
+                   "aspectRatio": 900217,
+                   "orientation": "mau-217",
+                   "originalWidth": 900219,
+                   "originalHeight": 900220
+                  },
+                  "enrichmentData": {
+                   "__typename": "mau-220",
+                   "blurHash": "mau-221"
+                  },
+                  "tags": [
+                   {
+                    "__typename": "mau-222",
+                    "name": "mau-223"
+                   },
+                   {
+                    "__typename": "mau-224",
+                    "name": "mau-225"
+                   }
+                  ],
+                  "moderatedUri": "https://example.invalid/mau-226"
+                 }
+                }
+               }
+              ]
+             },
+             "highlights": [
+              {
+               "__typename": "mau-227",
+               "type": "mau-228",
+               "headline": {
+                "__typename": "mau-229",
+                "localizedContent": "mau-230"
+               },
+               "body": {
+                "__typename": "mau-231",
+                "localizedContent": "mau-232"
+               },
+               "icon": {
+                "__typename": "mau-233",
+                "iconContent": "mau-234"
+               },
+               "hostInteraction": null,
+               "interaction": null
+              },
+              {
+               "__typename": "mau-235",
+               "type": "mau-236",
+               "headline": {
+                "__typename": "mau-237",
+                "localizedContent": "mau-238"
+               },
+               "body": {
+                "__typename": "mau-239",
+                "localizedContent": "mau-240"
+               },
+               "icon": {
+                "__typename": "mau-241",
+                "iconContent": "mau-242"
+               },
+               "hostInteraction": null,
+               "interaction": null
+              }
+             ],
+             "disclaimers": {
+              "__typename": "mau-243",
+              "highlights": null
+             },
+             "location": {
+              "__typename": "mau-244",
+              "subtitle": "mau-245",
+              "locationName": null,
+              "locationSummary": null,
+              "experiments": [
+               {
+                "__typename": "mau-246",
+                "experiment": "mau-247",
+                "treatment": "mau-248",
+                "dontLogOnFormFactor": null
+               }
+              ],
+              "homeIconIdentifier": "mau-249",
+              "latitude": 900251,
+              "longitude": 900252,
+              "isExactLocation": true,
+              "defaultZoomLevel": 900253,
+              "categoryConfigs": [
+               {
+                "__typename": "mau-253",
+                "categoryId": "mau-254",
+                "title": "mau-255",
+                "defaultSearchRadiusMeters": null,
+                "zoomMultiplier": 900257,
+                "icon": "mau-257",
+                "pinColorOverride": "mau-258",
+                "textFillColorOverride": "mau-259",
+                "searchConfig": {
+                 "__typename": "mau-260",
+                 "excludedPrimaryTypes": [
+                  "mau-261",
+                  "mau-262"
+                 ],
+                 "excludedTypes": null,
+                 "includedPrimaryTypes": [
+                  "mau-263",
+                  "mau-264"
+                 ],
+                 "includedTypes": null
+                }
+               },
+               {
+                "__typename": "mau-265",
+                "categoryId": "mau-266",
+                "title": "mau-267",
+                "defaultSearchRadiusMeters": null,
+                "zoomMultiplier": 900269,
+                "icon": "mau-269",
+                "pinColorOverride": "mau-270",
+                "textFillColorOverride": "mau-271",
+                "searchConfig": {
+                 "__typename": "mau-272",
+                 "excludedPrimaryTypes": null,
+                 "excludedTypes": null,
+                 "includedPrimaryTypes": [
+                  "mau-273",
+                  "mau-274"
+                 ],
+                 "includedTypes": null
+                }
+               }
+              ],
+              "exactAddress": null,
+              "verificationDetails": {
+               "__typename": "mau-275",
+               "isVerified": false,
+               "verifiedListingText": null,
+               "verifiedHelpHtml": null,
+               "verifiedHelpLinkText": null,
+               "verifiedHelpModalContent": null
+              },
+              "previewLocationDetails": [],
+              "seeAllLocationDetails": null,
+              "nearbyPlacesData": null
+             },
+             "addOnServices": [],
+             "hostInfo": {
+              "__typename": "mau-276",
+              "propertyContactHostContent": null,
+              "passportData": {
+               "__typename": "mau-277",
+               "name": "mau-278",
+               "userId": "mau-279",
+               "contextualUserId": "mau-280",
+               "titleText": "mau-281",
+               "profilePictureUrl": "https://example.invalid/mau-282",
+               "profileLoggingId": null,
+               "isSuperhost": true,
+               "isVerified": true,
+               "stats": [
+                {
+                 "__typename": "mau-283",
+                 "label": "mau-284",
+                 "value": "900286",
+                 "a11yValue": "mau-286",
+                 "type": "mau-287"
+                },
+                {
+                 "__typename": "mau-288",
+                 "label": "mau-289",
+                 "value": "mau-290",
+                 "a11yValue": "mau-291",
+                 "type": "mau-292"
+                }
+               ],
+               "ratingCount": 900294,
+               "ratingAverage": 900295,
+               "timeAsHost": {
+                "__typename": "mau-295",
+                "years": 900297,
+                "months": 900298
+               },
+               "profileA11yLabel": "mau-298"
+              },
+              "highlights": [],
+              "responseRateText": "mau-299",
+              "responseTimeText": "mau-300",
+              "canBeMessaged": true,
+              "about": null,
+              "overview": {
+               "__typename": "mau-301",
+               "title": {
+                "__typename": "mau-302",
+                "text": "mau-303"
+               },
+               "items": [
+                {
+                 "__typename": "mau-304",
+                 "text": "mau-305"
+                },
+                {
+                 "__typename": "mau-306",
+                 "text": "mau-307"
+                }
+               ]
+              }
+             },
+             "messageBanner": null,
+             "quality": {
+              "__typename": "mau-308",
+              "listingRatingStats": {
+               "__typename": "mau-309",
+               "overallRatingStats": {
+                "__typename": "mau-310",
+                "ratingAverage": 900312,
+                "ratingCount": "900313"
+               }
+              },
+              "isNewListing": false,
+              "allowsDisplayBottomQualityInformation": true,
+              "isGuestFavorite": true,
+              "isViewedByHost": false,
+              "specialTreatmentCountry": "mau-313",
+              "hasFewReviews": false,
+              "qualityScorePercentileBucket": null,
+              "hostRatingCount": "900315",
+              "supportsCategoryRatings": true,
+              "categoryRatings": [
+               {
+                "__typename": "mau-315",
+                "categoryType": "mau-316",
+                "localizedRating": "mau-317",
+                "label": "mau-318",
+                "accessibilityLabel": "mau-319",
+                "percentage": 900321
+               },
+               {
+                "__typename": "mau-321",
+                "categoryType": "mau-322",
+                "localizedRating": "mau-323",
+                "label": "mau-324",
+                "accessibilityLabel": "mau-325",
+                "percentage": 900327
+               }
+              ],
+              "ratingDistribution": [
+               {
+                "__typename": "mau-327",
+                "label": "900329",
+                "localizedRating": "mau-329",
+                "percentage": 900331,
+                "accessibilityLabel": "mau-331"
+               },
+               {
+                "__typename": "mau-332",
+                "label": "900334",
+                "localizedRating": "mau-334",
+                "percentage": 0,
+                "accessibilityLabel": "mau-335"
+               }
+              ],
+              "disclaimerLocation": "mau-336",
+              "reviewTags": [
+               {
+                "__typename": "mau-337",
+                "name": "mau-338",
+                "count": 900340,
+                "localizedName": "mau-340",
+                "icon": {
+                 "__typename": "mau-341",
+                 "baseUrl": "https://example.invalid/mau-342"
+                },
+                "summary": null,
+                "summaryDebugInfo": null
+               },
+               {
+                "__typename": "mau-343",
+                "name": "mau-344",
+                "count": 900346,
+                "localizedName": "mau-346",
+                "icon": {
+                 "__typename": "mau-347",
+                 "baseUrl": "https://example.invalid/mau-348"
+                },
+                "summary": null,
+                "summaryDebugInfo": null
+               }
+              ],
+              "reviewSortSelectOptions": [
+               {
+                "__typename": "mau-349",
+                "title": "mau-350",
+                "reviewsSortType": "mau-351"
+               },
+               {
+                "__typename": "mau-352",
+                "title": "mau-353",
+                "reviewsSortType": "mau-354"
+               }
+              ],
+              "guestFavoriteDescription": "mau-355",
+              "reviewsCountUnit": null
+             },
+             "sharingConfig": {
+              "__typename": "mau-356",
+              "imageUrl": "https://example.invalid/mau-357",
+              "propertyType": "mau-358",
+              "ugcTitle": {
+               "__typename": "mau-359",
+               "content": {
+                "__typename": "mau-360",
+                "localizedStringWithTranslationPreference": "mau-361",
+                "localizedString": "mau-362",
+                "source": "{TEN}"
+               }
+              },
+              "shareUrl": "https://example.invalid/mau-363"
+             },
+             "personCapacity": 900365,
+             "reportTermsDisclaimer": null,
+             "seoLinks": {
+              "__typename": "mau-365",
+              "title": "mau-366",
+              "breadcrumbs": [
+               {
+                "__typename": "mau-367",
+                "title": "mau-368",
+                "path": "mau-369"
+               },
+               {
+                "__typename": "mau-370",
+                "title": "mau-371",
+                "path": "mau-372"
+               }
+              ],
+              "nearbyCityLinks": [
+               {
+                "__typename": "mau-373",
+                "title": "mau-374",
+                "subtitle": "mau-375",
+                "path": "mau-376"
+               },
+               {
+                "__typename": "mau-377",
+                "title": "mau-378",
+                "subtitle": "mau-379",
+                "path": "mau-380"
+               }
+              ],
+              "otherStaysLinks": []
+             },
+             "sleepingArrangements": {
+              "__typename": "mau-381",
+              "stops": [
+               {
+                "__typename": "mau-382",
+                "id": "mau-383",
+                "name": "mau-384",
+                "items": [
+                 {
+                  "__typename": "mau-385",
+                  "image": {
+                   "__typename": "mau-386",
+                   "imageId": "900388",
+                   "uri": "https://example.invalid/mau-388",
+                   "altText": null,
+                   "caption": null,
+                   "assetMetadata": {
+                    "__typename": "mau-389",
+                    "aspectRatio": 900391,
+                    "orientation": "mau-391",
+                    "originalWidth": 900393,
+                    "originalHeight": 900394
+                   }
+                  }
+                 }
+                ],
+                "description": {
+                 "__typename": "mau-394",
+                 "descriptions": [
+                  {
+                   "__typename": "mau-395",
+                   "text": "mau-396"
+                  }
+                 ]
+                }
+               }
+              ],
+              "name": "mau-397"
+             },
+             "overview": {
+              "__typename": "mau-398",
+              "title": "mau-399",
+              "items": [
+               "mau-400",
+               "mau-401"
+              ],
+              "reviewsInfoLayout": "mau-402"
+             },
+             "rules": {
+              "__typename": "mau-403",
+              "title": "mau-404",
+              "description": "mau-405",
+              "groupItems": [
+               {
+                "__typename": "mau-406",
+                "type": null,
+                "title": "mau-407",
+                "items": [
+                 {
+                  "__typename": "mau-408",
+                  "type": "mau-409",
+                  "icon": "mau-410",
+                  "title": "mau-411",
+                  "description": null
+                 },
+                 {
+                  "__typename": "mau-412",
+                  "type": "mau-413",
+                  "icon": "mau-414",
+                  "title": "mau-415",
+                  "description": null
+                 }
+                ]
+               },
+               {
+                "__typename": "mau-416",
+                "type": "mau-417",
+                "title": "mau-418",
+                "items": [
+                 {
+                  "__typename": "mau-419",
+                  "type": "mau-420",
+                  "icon": "mau-421",
+                  "title": "mau-422",
+                  "description": null
+                 },
+                 {
+                  "__typename": "mau-423",
+                  "type": "mau-424",
+                  "icon": "mau-425",
+                  "title": "mau-426",
+                  "description": null
+                 }
+                ]
+               }
+              ]
+             },
+             "safetyAndProperty": {
+              "__typename": "mau-427",
+              "title": "mau-428",
+              "description": "mau-429",
+              "groupItems": [
+               {
+                "__typename": "mau-430",
+                "type": null,
+                "title": "mau-431",
+                "items": [
+                 {
+                  "__typename": "mau-432",
+                  "type": null,
+                  "icon": "mau-433",
+                  "title": "mau-434",
+                  "description": {
+                   "__typename": "mau-435",
+                   "text": "mau-436"
+                  }
+                 },
+                 {
+                  "__typename": "mau-437",
+                  "type": null,
+                  "icon": "mau-438",
+                  "title": "mau-439",
+                  "description": {
+                   "__typename": "mau-440",
+                   "text": "mau-441"
+                  }
+                 }
+                ]
+               }
+              ]
+             },
+             "bookingRequirements": null,
+             "bookIt": {
+              "__typename": "mau-442"
+             },
+             "mediaTour": {
+              "__typename": "mau-443",
+              "name": null,
+              "stops": [
+               {
+                "__typename": "mau-444",
+                "id": "900446",
+                "name": null,
+                "items": [
+                 {
+                  "__typename": "mau-446",
+                  "image": {
+                   "__typename": "mau-447",
+                   "altText": null,
+                   "id": "mau-448",
+                   "uri": "https://example.invalid/mau-449",
+                   "caption": null,
+                   "assetMetadata": {
+                    "__typename": "mau-450",
+                    "aspectRatio": 900452,
+                    "orientation": "mau-452",
+                    "originalWidth": 900454,
+                    "originalHeight": 900455
+                   },
+                   "enrichmentData": null,
+                   "tags": null,
+                   "imageId": "900456"
+                  }
+                 },
+                 {
+                  "__typename": "mau-456",
+                  "image": {
+                   "__typename": "mau-457",
+                   "altText": null,
+                   "id": "mau-458",
+                   "uri": "https://example.invalid/mau-459",
+                   "caption": null,
+                   "assetMetadata": {
+                    "__typename": "mau-460",
+                    "aspectRatio": 900462,
+                    "orientation": "mau-462",
+                    "originalWidth": 900464,
+                    "originalHeight": 900465
+                   },
+                   "enrichmentData": null,
+                   "tags": null,
+                   "imageId": "900466"
+                  }
+                 }
+                ],
+                "description": null
+               }
+              ]
+             },
+             "pdpEducation": null,
+             "aircoverMerchandising": null,
+             "pdpGuestPickerConfig": {
+              "__typename": "mau-466",
+              "childAgesRequired": false,
+              "childrenMinAge": 900468,
+              "childrenMaxAge": 900469,
+              "childrenAllowed": true,
+              "infantsAllowed": true,
+              "childrenAndInfantsWarning": null
+             },
+             "seoFeatures": {
+              "__typename": "mau-469",
+              "title": {
+               "__typename": "mau-470",
+               "content": {
+                "__typename": "mau-471",
+                "localizedStringWithTranslationPreference": "mau-472",
+                "localizedString": "mau-473",
+                "source": "{TEN}"
+               }
+              },
+              "metaDescription": {
+               "__typename": "mau-474",
+               "content": {
+                "__typename": "mau-475",
+                "localizedStringWithTranslationPreference": "mau-476",
+                "localizedString": "mau-477",
+                "source": "{TEN}"
+               }
+              },
+              "canonicalUrl": "https://example.invalid/mau-478",
+              "indexInSearchEngines": true,
+              "relImageSrc": "https://example.invalid/mau-479",
+              "androidAlternateUrl": "mau-480",
+              "androidDeeplink": "mau-481",
+              "iphoneDeeplink": "mau-482",
+              "ogTags": {
+               "__typename": "mau-483",
+               "ogTitle": {
+                "__typename": "mau-484",
+                "content": {
+                 "__typename": "mau-485",
+                 "localizedStringWithTranslationPreference": "mau-486",
+                 "localizedString": "mau-487",
+                 "source": "{TEN}"
+                }
+               },
+               "ogDescription": {
+                "__typename": "mau-488",
+                "content": {
+                 "__typename": "mau-489",
+                 "localizedStringWithTranslationPreference": "mau-490",
+                 "localizedString": "mau-491",
+                 "source": "{TEN}"
+                }
+               },
+               "ogImage": "https://example.invalid/mau-492",
+               "ogType": "mau-493",
+               "ogUrl": "https://example.invalid/mau-494"
+              },
+              "twitterTags": {
+               "__typename": "mau-495",
+               "twitterCard": "mau-496",
+               "twitterImage": "https://example.invalid/mau-497",
+               "twitterUrl": "https://example.invalid/mau-498"
+              }
+             }
+            },
+            "bnbProperty": null,
+            "isElvisListing": false,
+            "isHotelPropertyEnabled": false,
+            "personCapacity": 900500,
+            "contextualizedMedia": {
+             "__typename": "mau-500",
+             "edges": [
+              {
+               "__typename": "mau-501",
+               "node": {
+                "__typename": "mau-502",
+                "uri": "https://example.invalid/mau-503",
+                "moderatedUri": null
+               }
+              }
+             ]
+            },
+            "description": {
+             "__typename": "mau-504",
+             "name": {
+              "__typename": "mau-505",
+              "localizedStringWithTranslationPreference": "mau-506",
+              "localizedString": "mau-507",
+              "source": "{TEN}"
+             }
+            },
+            "isLuxe": false,
+            "propertyType": "mau-508",
+            "travelGuides": {
+             "__typename": "mau-509",
+             "edges": []
+            },
+            "cohosts": [
+             {
+              "__typename": "mau-510",
+              "id": "mau-511",
+              "displayFirstName": "mau-512",
+              "userRepresentationUrl": {
+               "__typename": "mau-513",
+               "profilePictureUrl": "https://example.invalid/mau-514"
+              },
+              "isSuperHost": false
+             }
+            ],
+            "navPropertyRooms": null,
+            "listingRatingStats": {
+             "__typename": "mau-515",
+             "overallRatingStats": {
+              "__typename": "mau-516",
+              "ratingCount": "900518",
+              "ratingAverage": 900519
+             },
+             "categoryRatingStats": [
+              {
+               "__typename": "mau-519",
+               "categoryTypeA": "mau-520",
+               "value": {
+                "__typename": "mau-521",
+                "ratingAverage": 900523
+               }
+              },
+              {
+               "__typename": "mau-523",
+               "categoryTypeA": "mau-524",
+               "value": {
+                "__typename": "mau-525",
+                "ratingAverage": 900527
+               }
+              }
+             ]
+            },
+            "isPrivateUrlEnabled": null,
+            "reportedStatusForViewer": "mau-527",
+            "contextualPrimaryHost": {
+             "__typename": "mau-528",
+             "id": "mau-529",
+             "userRatingStats": {
+              "__typename": "mau-530",
+              "ratingStats": {
+               "__typename": "mau-531",
+               "ratingCount": "900533"
+              }
+             }
+            },
+            "contextualizedGuestFavorites": {
+             "__typename": "mau-533",
+             "isGuestFavorite": true
+            },
+            "propertyRooms": null,
+            "id": "mau-534",
+            "floorPlan3D": null,
+            "spaceType": "mau-535",
+            "metadataDescription": {
+             "__typename": "mau-536",
+             "summary": {
+              "__typename": "mau-537",
+              "sourceLocale": "mau-538"
+             }
+            },
+            "location": {
+             "__typename": "mau-539",
+             "coordinate": {
+              "__typename": "mau-540",
+              "latitude": 900542,
+              "longitude": 900543
+             }
+            },
+            "wishlistItems": []
+           }
+          },
+          "variables": {
+           "id": "mau-543",
+           "demandStayListingId": "mau-544",
+           "pdpSectionsRequest": {
+            "adults": "900546",
+            "amenityFilters": null,
+            "bypassTargetings": false,
+            "categoryTag": null,
+            "causeId": null,
+            "children": null,
+            "disasterId": null,
+            "discountedGuestFeeVersion": null,
+            "federatedSearchId": null,
+            "forceBoostPriorityMessageType": null,
+            "guestAges": null,
+            "hostPreview": false,
+            "infants": null,
+            "interactionType": null,
+            "layouts": [
+             "mau-546",
+             "mau-547"
+            ],
+            "pets": 0,
+            "pdpTypeOverride": null,
+            "photoId": null,
+            "preview": false,
+            "previousStateCheckIn": null,
+            "previousStateCheckOut": null,
+            "priceDropSource": null,
+            "partner": null,
+            "partnerProgram": null,
+            "directBookingParams": null,
+            "privateBooking": false,
+            "promotionUuid": null,
+            "relaxedAmenityIds": null,
+            "searchId": null,
+            "selectedCancellationPolicyId": null,
+            "selectedRatePlanId": null,
+            "splitStays": null,
+            "staysBookingMigrationEnabled": false,
+            "translateUgc": null,
+            "useNewSectionWrapperApi": false,
+            "sectionIds": null,
+            "checkIn": "2001-01-03T00:00:03.000Z",
+            "checkOut": "2001-01-04T00:00:04.000Z",
+            "p3ImpressionId": "mau-548"
+           },
+           "categoryTag": null,
+           "federatedSearchId": null,
+           "federatedSearchSessionId": null,
+           "p3ImpressionId": "mau-549",
+           "photoId": null,
+           "includePdpLayoutPipelineInputs": false,
+           "amenityIds": null,
+           "causeId": null,
+           "dateRange": {
+            "startDate": "2001-01-05T00:00:05.000Z",
+            "endDate": "2001-01-06T00:00:06.000Z"
+           },
+           "guestCounts": {
+            "numberOfAdults": 900551
+           },
+           "numberOfChildren": null,
+           "numberOfInfants": null,
+           "numberOfPets": null,
+           "includePdpMigrationBookItNavFragment": false,
+           "includeGpBookItFragment": true,
+           "includePdpMigrationBookItFloatingFooterFragment": false,
+           "includePdpMigrationBookItSidebarFragment": false,
+           "includePdpMigrationBookItCalendarSheetFragment": false,
+           "includePdpMigrationPropertyAvailableRoomsFragment": true,
+           "includeGpPropertyAvailableRoomsFragment": true,
+           "includeRecentAskPdpQuestions": false,
+           "includePdpOffers": false
+          }
+         }
+        ]
+       ]
+      },
+      "pdpSections": {
+       "data": {
+        "presentation": {
+         "__typename": "mau-551",
+         "stayProductDetailPage": {
+          "__typename": "mau-552",
+          "sections": {
+           "__typename": "mau-553",
+           "sections": [
+            {
+             "__typename": "mau-554",
+             "id": "mau-555",
+             "sectionComponentType": "mau-556",
+             "sectionContentStatus": "mau-557",
+             "sectionId": "mau-558",
+             "errors": null,
+             "sectionDependencies": [
+              "mau-559"
+             ],
+             "enableDependencies": null,
+             "disableDependencies": null,
+             "loggingData": {
+              "__typename": "mau-560",
+              "loggingId": "mau-561",
+              "experiments": [],
+              "eventData": null,
+              "eventDataSchemaName": null,
+              "section": null,
+              "component": null
+             },
+             "e2eLoggingSession": null,
+             "mutationMetadata": null,
+             "pluginPointId": "mau-562",
+             "section": {
+              "__typename": "mau-563",
+              "subpageIdToOpen": null,
+              "showPriceBreakdown": false,
+              "cancellationPolicyLoggingEventData": null,
+              "calendarTitle": null,
+              "calendarSubtitle": null,
+              "descriptionItems": null,
+              "discountCopy": null,
+              "maxGuestCapacity": null,
+              "maxPlusValue": null,
+              "tripDetailsLoggingEventData": null,
+              "reviewItem": {
+               "__typename": "mau-564",
+               "accessibilityLabel": "mau-565",
+               "action": null,
+               "icon": "mau-566",
+               "subtitle": null,
+               "title": "mau-567"
+              },
+              "available": true,
+              "structuredDisplayPrice": {
+               "__typename": "mau-568",
+               "primaryLine": {
+                "__typename": "mau-569",
+                "accessibilityLabel": "mau-570",
+                "price": "mau-571",
+                "qualifier": "mau-572",
+                "concatQualifierLeft": false,
+                "trailing": null
+               },
+               "secondaryLine": null,
+               "explanationData": {
+                "__typename": "mau-573",
+                "title": "mau-574",
+                "subtitle": null,
+                "priceDetails": [
+                 {
+                  "__typename": "mau-575",
+                  "items": [
+                   {
+                    "__typename": "mau-576",
+                    "description": "mau-577",
+                    "priceString": "mau-578",
+                    "explanationData": null
+                   }
+                  ],
+                  "renderBorderTop": false,
+                  "collapsable": null
+                 }
+                ]
+               },
+               "explanationDataDisplayPosition": "mau-579",
+               "displayPriceStyle": "mau-580",
+               "loggingMetadata": {
+                "__typename": "mau-581",
+                "loggingCorrelationId": "mau-582"
+               }
+              },
+              "discountData": null,
+              "bookItButtonByPlacement": {
+               "__typename": "mau-583",
+               "footerButton": {
+                "__typename": "mau-584",
+                "title": "mau-585",
+                "action": null,
+                "loggingEventData": {
+                 "__typename": "mau-586",
+                 "loggingId": "mau-587",
+                 "experiments": null,
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": "mau-588",
+                 "component": "mau-589"
+                },
+                "button": null
+               },
+               "sideBarButton": {
+                "__typename": "mau-590",
+                "title": "mau-591",
+                "action": null,
+                "loggingEventData": {
+                 "__typename": "mau-592",
+                 "loggingId": "mau-593",
+                 "experiments": [],
+                 "eventData": {
+                  "productId": "mau-594",
+                  "pdpImpressionId": "mau-595",
+                  "pdpContext": {}
+                 },
+                 "eventDataSchemaName": "mau-596",
+                 "section": "mau-597",
+                 "component": "mau-598"
+                },
+                "button": null
+               },
+               "stickyNavButton": {
+                "__typename": "mau-599",
+                "title": "mau-600",
+                "action": null,
+                "loggingEventData": {
+                 "__typename": "mau-601",
+                 "loggingId": "mau-602",
+                 "experiments": null,
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": "mau-603",
+                 "component": "mau-604"
+                },
+                "button": null
+               },
+               "calendarFooterButton": {
+                "__typename": "mau-605",
+                "title": "mau-606",
+                "action": null,
+                "loggingEventData": {
+                 "__typename": "mau-607",
+                 "loggingId": "mau-608",
+                 "experiments": null,
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": "mau-609",
+                 "component": "mau-610"
+                },
+                "button": null
+               },
+               "priceDetailFooterButton": {
+                "__typename": "mau-611",
+                "title": "mau-612",
+                "action": null,
+                "loggingEventData": {
+                 "__typename": "mau-613",
+                 "loggingId": "mau-614",
+                 "experiments": null,
+                 "eventData": null,
+                 "eventDataSchemaName": null,
+                 "section": "mau-615",
+                 "component": "mau-616"
+                },
+                "button": null
+               }
+              },
+              "cancellationPolicies": null,
+              "cancellationPolicyForDisplay": null,
+              "localizedUnavailabilityMessage": null,
+              "localizedUnavailabilityMessagePositionString": null,
+              "selectedDatesLink": null,
+              "selectedNights": null,
+              "bookItButtonLayout": null,
+              "productItemDetail": null,
+              "ratePlanLoggingEventData": null,
+              "ratePlanTitle": null,
+              "promotionBanner": null,
+              "guestDisclaimer": "mau-617",
+              "petsAllowed": false,
+              "petDetails": {
+               "__typename": "mau-618",
+               "maxPetCount": 900620,
+               "petDisclaimerText": "mau-620"
+              },
+              "adultsPicker": null,
+              "childrenPicker": null,
+              "infantsPicker": null,
+              "canInstantBook": true,
+              "highlightBanner": null,
+              "integratedPillMessageType": null,
+              "integratedPill": null,
+              "initialPillMessageType": null,
+              "initialPill": null,
+              "priceDetailPills": null,
+              "availabilityPriceDetailEntry": null,
+              "priceDetailLoggingEventData": null,
+              "vPoint": null,
+              "bookItPlacement": "mau-621",
+              "priceMerchandisingMessage": null
+             }
+            },
+            {
+             "__typename": "mau-622",
+             "id": "mau-623",
+             "sectionComponentType": "mau-624",
+             "sectionContentStatus": "mau-625",
+             "sectionId": "mau-626",
+             "errors": null,
+             "sectionDependencies": [
+              "mau-627",
+              "mau-628"
+             ],
+             "enableDependencies": null,
+             "disableDependencies": null,
+             "loggingData": {
+              "__typename": "mau-629",
+              "loggingId": "mau-630",
+              "experiments": [],
+              "eventData": null,
+              "eventDataSchemaName": null,
+              "section": null,
+              "component": null
+             },
+             "e2eLoggingSession": null,
+             "mutationMetadata": null,
+             "pluginPointId": "mau-631",
+             "section": {
+              "__typename": "mau-632"
+             }
+            }
+           ],
+           "sectionsV2": [],
+           "screens": [
+            {
+             "__typename": "mau-633",
+             "screenId": "mau-634",
+             "screenProperties": {
+              "__typename": "mau-635",
+              "modalType": "mau-636",
+              "transitionType": "mau-637",
+              "modalTitle": "mau-638",
+              "unstyled": null
+             },
+             "e2eLoggingSessions": null,
+             "screenContentStatus": "mau-639",
+             "screenContext": null,
+             "onLoadScreenAction": null,
+             "sectionPlacements": [
+              {
+               "__typename": "mau-640",
+               "placement": "mau-641",
+               "layout": "mau-642",
+               "sectionDetails": [],
+               "style": null,
+               "formFactor": "mau-643",
+               "mediaType": null
+              },
+              {
+               "__typename": "mau-644",
+               "placement": "mau-645",
+               "layout": "mau-646",
+               "sectionDetails": [],
+               "style": null,
+               "formFactor": "mau-647",
+               "mediaType": null
+              }
+             ]
+            },
+            {
+             "__typename": "mau-648",
+             "screenId": "mau-649",
+             "screenProperties": null,
+             "e2eLoggingSessions": null,
+             "screenContentStatus": "mau-650",
+             "screenContext": null,
+             "onLoadScreenAction": null,
+             "sectionPlacements": [
+              {
+               "__typename": "mau-651",
+               "placement": "mau-652",
+               "layout": "mau-653",
+               "sectionDetails": [
+                {
+                 "__typename": "mau-654",
+                 "sectionId": "mau-655",
+                 "divider": null,
+                 "border": null,
+                 "topMarginPoints": null,
+                 "topPaddingPoints": null,
+                 "bottomPaddingPoints": null,
+                 "bottomMarginPoints": null,
+                 "backgroundColorNew": null,
+                 "horizontalPadding": "mau-656",
+                 "maxWidth": null
+                }
+               ],
+               "style": null,
+               "formFactor": "mau-657",
+               "mediaType": null
+              },
+              {
+               "__typename": "mau-658",
+               "placement": "mau-659",
+               "layout": "mau-660",
+               "sectionDetails": [
+                {
+                 "__typename": "mau-661",
+                 "sectionId": "mau-662",
+                 "divider": null,
+                 "border": null,
+                 "topMarginPoints": null,
+                 "topPaddingPoints": null,
+                 "bottomPaddingPoints": null,
+                 "bottomMarginPoints": null,
+                 "backgroundColorNew": null,
+                 "horizontalPadding": "mau-663",
+                 "maxWidth": null
+                }
+               ],
+               "style": null,
+               "formFactor": "mau-664",
+               "mediaType": null
+              }
+             ]
+            }
+           ],
+           "screensV2": [],
+           "flows": [],
+           "metadata": {
+            "__typename": "mau-665",
+            "pdpType": "mau-666",
+            "pageTitle": null,
+            "isElvisListing": false,
+            "errorData": null,
+            "sharingConfig": {
+             "__typename": "mau-667",
+             "title": "mau-668",
+             "propertyType": "mau-669",
+             "personCapacity": 900671,
+             "imageUrl": "https://example.invalid/mau-671",
+             "shareUrl": "https://example.invalid/mau-672",
+             "reviewCount": 900674,
+             "starRating": 900675
+            },
+            "loggingContext": {
+             "__typename": "mau-675",
+             "eventDataLogging": {
+              "__typename": "mau-676",
+              "listingId": "900678",
+              "page": "mau-678",
+              "pdpPageType": 900680,
+              "listingLat": 900681,
+              "listingLng": 900682,
+              "homeTier": 900683,
+              "roomType": "mau-683",
+              "personCapacity": 900685,
+              "descriptionLanguage": "mau-685",
+              "isSuperhost": true,
+              "amenities": [],
+              "accuracyRating": 900687,
+              "checkinRating": 900688,
+              "cleanlinessRating": 900689,
+              "communicationRating": 900690,
+              "locationRating": 900691,
+              "valueRating": 900692,
+              "guestSatisfactionOverall": 900693,
+              "visibleReviewCount": "900694",
+              "propertyId": null
+             }
+            },
+            "clientLoggingContext": {
+             "__typename": "mau-694",
+             "productId": "900696",
+             "pdpType": "mau-696"
+            },
+            "seoFeatures": {
+             "__typename": "mau-697",
+             "androidAlternateUrl": "mau-698",
+             "androidDeeplink": "mau-699",
+             "canonicalUrl": "https://example.invalid/mau-700",
+             "iphoneDeeplink": "mau-701",
+             "metaDescription": "mau-702",
+             "title": "mau-703",
+             "breadcrumbDetails": [],
+             "ogTags": {
+              "__typename": "mau-704",
+              "ogDescription": "mau-705",
+              "ogImage": "https://example.invalid/mau-706",
+              "ogTitle": "mau-707",
+              "ogType": "mau-708",
+              "ogUrl": "https://example.invalid/mau-709"
+             },
+             "relImageSrc": "https://example.invalid/mau-710",
+             "twitterTags": {
+              "__typename": "mau-711",
+              "twitterCard": "mau-712",
+              "twitterImage": "https://example.invalid/mau-713",
+              "twitterUrl": "https://example.invalid/mau-714"
+             },
+             "indexInSearchEngines": true
+            },
+            "wishlistItems": []
+           },
+           "sbuiData": {
+            "__typename": "mau-715",
+            "sectionConfiguration": {
+             "__typename": "mau-716",
+             "root": {
+              "__typename": "mau-717",
+              "sections": [
+               {
+                "__typename": "mau-718",
+                "sectionId": "mau-719",
+                "loggingData": {
+                 "__typename": "mau-720",
+                 "loggingId": "mau-721",
+                 "experiments": null,
+                 "eventData": {
+                  "productId": "mau-722",
+                  "pdpImpressionId": "mau-723",
+                  "pdpContext": {
+                   "isGoldenLaurel": "mau-724"
+                  }
+                 },
+                 "eventDataSchemaName": "mau-725",
+                 "section": null,
+                 "component": null
+                },
+                "sectionData": {
+                 "__typename": "mau-726"
+                }
+               },
+               {
+                "__typename": "mau-727",
+                "sectionId": "mau-728",
+                "loggingData": {
+                 "__typename": "mau-729",
+                 "loggingId": "mau-730",
+                 "experiments": null,
+                 "eventData": {
+                  "productId": "mau-731",
+                  "pdpImpressionId": "mau-732",
+                  "pdpContext": {
+                   "isGuestFavorite": "mau-733",
+                   "hasListingSize": "mau-734"
+                  }
+                 },
+                 "eventDataSchemaName": "mau-735",
+                 "section": null,
+                 "component": null
+                },
+                "sectionData": {
+                 "__typename": "mau-736"
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "node": {
+         "__typename": "mau-737",
+         "pdpPresentation": {
+          "__typename": "mau-738",
+          "businessDetails": null,
+          "descriptions": {
+           "__typename": "mau-739",
+           "isVetted": false,
+           "longDescriptionHtml": {
+            "__typename": "mau-740",
+            "localizedStringWithTranslationPreference": "mau-741",
+            "localizedString": "mau-742",
+            "source": "{TEN}"
+           },
+           "modalTitle": "mau-743",
+           "shortDescriptionHtml": {
+            "__typename": "mau-744",
+            "content": {
+             "__typename": "mau-745",
+             "localizedStringWithTranslationPreference": "mau-746",
+             "localizedString": "mau-747",
+             "source": "{TEN}"
+            }
+           },
+           "title": null
+          },
+          "title": {
+           "__typename": "mau-748",
+           "content": {
+            "__typename": "mau-749",
+            "localizedStringWithTranslationPreference": "mau-750",
+            "localizedString": "mau-751",
+            "source": "{TEN}"
+           }
+          },
+          "luxeBannerDescription": "mau-752",
+          "originalsHowItWorks": null,
+          "accessibilityFeatures": {
+           "__typename": "mau-753",
+           "name": "mau-754",
+           "translationDisclaimer": "mau-755",
+           "stops": []
+          },
+          "pdpType": "mau-756",
+          "amenities": {
+           "__typename": "mau-757",
+           "title": "mau-758",
+           "subtitle": null,
+           "overridePreviewTitle": null,
+           "prioritizeShowingAllPreviewAmenities": false,
+           "previewAmenitiesGroups": [
+            {
+             "__typename": "mau-759",
+             "title": null,
+             "amenities": [
+              {
+               "__typename": "mau-760",
+               "available": true,
+               "title": "mau-761",
+               "icon": "mau-762"
+              },
+              {
+               "__typename": "mau-763",
+               "available": true,
+               "title": "mau-764",
+               "icon": "mau-765"
+              }
+             ]
+            }
+           ],
+           "seeAllAmenitiesGroups": [
+            {
+             "__typename": "mau-766",
+             "title": "mau-767",
+             "amenities": [
+              {
+               "__typename": "mau-768",
+               "id": "mau-769",
+               "available": true,
+               "title": "mau-770",
+               "icon": "mau-771",
+               "subtitle": {
+                "__typename": "mau-772",
+                "text": "mau-773"
+               }
+              },
+              {
+               "__typename": "mau-774",
+               "id": "mau-775",
+               "available": true,
+               "title": "mau-776",
+               "icon": "mau-777",
+               "subtitle": {
+                "__typename": "mau-778",
+                "text": "mau-779"
+               }
+              }
+             ]
+            },
+            {
+             "__typename": "mau-780",
+             "title": "mau-781",
+             "amenities": [
+              {
+               "__typename": "mau-782",
+               "id": "mau-783",
+               "available": true,
+               "title": "mau-784",
+               "icon": "mau-785",
+               "subtitle": {
+                "__typename": "mau-786",
+                "text": "mau-787"
+               }
+              }
+             ]
+            }
+           ]
+          },
+          "localizedLocation": "mau-788",
+          "availabilityCalendarDescriptionItems": [
+           "mau-789",
+           "mau-790"
+          ],
+          "bathroomsTour": {
+           "__typename": "mau-791",
+           "name": "mau-792",
+           "stops": []
+          },
+          "heroMedia": {
+           "__typename": "mau-793",
+           "edges": [
+            {
+             "__typename": "mau-794",
+             "node": {
+              "__typename": "mau-795",
+              "image": {
+               "__typename": "mau-796",
+               "altText": null,
+               "id": "mau-797",
+               "uri": "https://example.invalid/mau-798",
+               "caption": null,
+               "assetMetadata": {
+                "__typename": "mau-799",
+                "aspectRatio": 900801,
+                "orientation": "mau-801",
+                "originalWidth": 900803,
+                "originalHeight": 900804
+               },
+               "enrichmentData": {
+                "__typename": "mau-804",
+                "blurHash": "mau-805"
+               },
+               "tags": [
+                {
+                 "__typename": "mau-806",
+                 "name": "mau-807"
+                },
+                {
+                 "__typename": "mau-808",
+                 "name": "mau-809"
+                }
+               ],
+               "moderatedUri": "https://example.invalid/mau-810"
+              }
+             }
+            },
+            {
+             "__typename": "mau-811",
+             "node": {
+              "__typename": "mau-812",
+              "image": {
+               "__typename": "mau-813",
+               "altText": null,
+               "id": "mau-814",
+               "uri": "https://example.invalid/mau-815",
+               "caption": null,
+               "assetMetadata": {
+                "__typename": "mau-816",
+                "aspectRatio": 900818,
+                "orientation": "mau-818",
+                "originalWidth": 900820,
+                "originalHeight": 900821
+               },
+               "enrichmentData": {
+                "__typename": "mau-821",
+                "blurHash": "mau-822"
+               },
+               "tags": [
+                {
+                 "__typename": "mau-823",
+                 "name": "mau-824"
+                },
+                {
+                 "__typename": "mau-825",
+                 "name": "mau-826"
+                }
+               ],
+               "moderatedUri": "https://example.invalid/mau-827"
+              }
+             }
+            }
+           ]
+          },
+          "highlights": [
+           {
+            "__typename": "mau-828",
+            "type": "mau-829",
+            "headline": {
+             "__typename": "mau-830",
+             "localizedContent": "mau-831"
+            },
+            "body": {
+             "__typename": "mau-832",
+             "localizedContent": "mau-833"
+            },
+            "icon": {
+             "__typename": "mau-834",
+             "iconContent": "mau-835"
+            },
+            "hostInteraction": null,
+            "interaction": null
+           },
+           {
+            "__typename": "mau-836",
+            "type": "mau-837",
+            "headline": {
+             "__typename": "mau-838",
+             "localizedContent": "mau-839"
+            },
+            "body": {
+             "__typename": "mau-840",
+             "localizedContent": "mau-841"
+            },
+            "icon": {
+             "__typename": "mau-842",
+             "iconContent": "mau-843"
+            },
+            "hostInteraction": null,
+            "interaction": null
+           }
+          ],
+          "disclaimers": {
+           "__typename": "mau-844",
+           "highlights": null
+          },
+          "location": {
+           "__typename": "mau-845",
+           "subtitle": "mau-846",
+           "locationName": null,
+           "locationSummary": null,
+           "experiments": [
+            {
+             "__typename": "mau-847",
+             "experiment": "mau-848",
+             "treatment": "mau-849",
+             "dontLogOnFormFactor": null
+            }
+           ],
+           "homeIconIdentifier": "mau-850",
+           "latitude": 900852,
+           "longitude": 900853,
+           "isExactLocation": true,
+           "defaultZoomLevel": 900854,
+           "categoryConfigs": [
+            {
+             "__typename": "mau-854",
+             "categoryId": "mau-855",
+             "title": "mau-856",
+             "defaultSearchRadiusMeters": null,
+             "zoomMultiplier": 900858,
+             "icon": "mau-858",
+             "pinColorOverride": "mau-859",
+             "textFillColorOverride": "mau-860",
+             "searchConfig": {
+              "__typename": "mau-861",
+              "excludedPrimaryTypes": [
+               "mau-862",
+               "mau-863"
+              ],
+              "excludedTypes": null,
+              "includedPrimaryTypes": [
+               "mau-864",
+               "mau-865"
+              ],
+              "includedTypes": null
+             }
+            },
+            {
+             "__typename": "mau-866",
+             "categoryId": "mau-867",
+             "title": "mau-868",
+             "defaultSearchRadiusMeters": null,
+             "zoomMultiplier": 900870,
+             "icon": "mau-870",
+             "pinColorOverride": "mau-871",
+             "textFillColorOverride": "mau-872",
+             "searchConfig": {
+              "__typename": "mau-873",
+              "excludedPrimaryTypes": null,
+              "excludedTypes": null,
+              "includedPrimaryTypes": [
+               "mau-874",
+               "mau-875"
+              ],
+              "includedTypes": null
+             }
+            }
+           ],
+           "exactAddress": null,
+           "verificationDetails": {
+            "__typename": "mau-876",
+            "isVerified": false,
+            "verifiedListingText": null,
+            "verifiedHelpHtml": null,
+            "verifiedHelpLinkText": null,
+            "verifiedHelpModalContent": null
+           },
+           "previewLocationDetails": [],
+           "seeAllLocationDetails": null,
+           "nearbyPlacesData": null
+          },
+          "addOnServices": [],
+          "hostInfo": {
+           "__typename": "mau-877",
+           "propertyContactHostContent": null,
+           "passportData": {
+            "__typename": "mau-878",
+            "name": "mau-879",
+            "userId": "mau-880",
+            "contextualUserId": "mau-881",
+            "titleText": "mau-882",
+            "profilePictureUrl": "https://example.invalid/mau-883",
+            "profileLoggingId": null,
+            "isSuperhost": true,
+            "isVerified": true,
+            "stats": [
+             {
+              "__typename": "mau-884",
+              "label": "mau-885",
+              "value": "900887",
+              "a11yValue": "mau-887",
+              "type": "mau-888"
+             },
+             {
+              "__typename": "mau-889",
+              "label": "mau-890",
+              "value": "mau-891",
+              "a11yValue": "mau-892",
+              "type": "mau-893"
+             }
+            ],
+            "ratingCount": 900895,
+            "ratingAverage": 900896,
+            "timeAsHost": {
+             "__typename": "mau-896",
+             "years": 900898,
+             "months": 900899
+            },
+            "profileA11yLabel": "mau-899"
+           },
+           "highlights": [],
+           "responseRateText": "mau-900",
+           "responseTimeText": "mau-901",
+           "canBeMessaged": true,
+           "about": null,
+           "overview": {
+            "__typename": "mau-902",
+            "title": {
+             "__typename": "mau-903",
+             "text": "mau-904"
+            },
+            "items": [
+             {
+              "__typename": "mau-905",
+              "text": "mau-906"
+             },
+             {
+              "__typename": "mau-907",
+              "text": "mau-908"
+             }
+            ]
+           }
+          },
+          "messageBanner": null,
+          "quality": {
+           "__typename": "mau-909",
+           "listingRatingStats": {
+            "__typename": "mau-910",
+            "overallRatingStats": {
+             "__typename": "mau-911",
+             "ratingAverage": 900913,
+             "ratingCount": "900914"
+            }
+           },
+           "isNewListing": false,
+           "allowsDisplayBottomQualityInformation": true,
+           "isGuestFavorite": true,
+           "isViewedByHost": false,
+           "specialTreatmentCountry": "mau-914",
+           "hasFewReviews": false,
+           "qualityScorePercentileBucket": null,
+           "hostRatingCount": "900916",
+           "supportsCategoryRatings": true,
+           "categoryRatings": [
+            {
+             "__typename": "mau-916",
+             "categoryType": "mau-917",
+             "localizedRating": "mau-918",
+             "label": "mau-919",
+             "accessibilityLabel": "mau-920",
+             "percentage": 900922
+            },
+            {
+             "__typename": "mau-922",
+             "categoryType": "mau-923",
+             "localizedRating": "mau-924",
+             "label": "mau-925",
+             "accessibilityLabel": "mau-926",
+             "percentage": 900928
+            }
+           ],
+           "ratingDistribution": [
+            {
+             "__typename": "mau-928",
+             "label": "900930",
+             "localizedRating": "mau-930",
+             "percentage": 900932,
+             "accessibilityLabel": "mau-932"
+            },
+            {
+             "__typename": "mau-933",
+             "label": "900935",
+             "localizedRating": "mau-935",
+             "percentage": 0,
+             "accessibilityLabel": "mau-936"
+            }
+           ],
+           "disclaimerLocation": "mau-937",
+           "reviewTags": [
+            {
+             "__typename": "mau-938",
+             "name": "mau-939",
+             "count": 900941,
+             "localizedName": "mau-941",
+             "icon": {
+              "__typename": "mau-942",
+              "baseUrl": "https://example.invalid/mau-943"
+             },
+             "summary": null,
+             "summaryDebugInfo": null
+            },
+            {
+             "__typename": "mau-944",
+             "name": "mau-945",
+             "count": 900947,
+             "localizedName": "mau-947",
+             "icon": {
+              "__typename": "mau-948",
+              "baseUrl": "https://example.invalid/mau-949"
+             },
+             "summary": null,
+             "summaryDebugInfo": null
+            }
+           ],
+           "reviewSortSelectOptions": [
+            {
+             "__typename": "mau-950",
+             "title": "mau-951",
+             "reviewsSortType": "mau-952"
+            },
+            {
+             "__typename": "mau-953",
+             "title": "mau-954",
+             "reviewsSortType": "mau-955"
+            }
+           ],
+           "guestFavoriteDescription": "mau-956",
+           "reviewsCountUnit": null
+          },
+          "sharingConfig": {
+           "__typename": "mau-957",
+           "imageUrl": "https://example.invalid/mau-958",
+           "propertyType": "mau-959",
+           "ugcTitle": {
+            "__typename": "mau-960",
+            "content": {
+             "__typename": "mau-961",
+             "localizedStringWithTranslationPreference": "mau-962",
+             "localizedString": "mau-963",
+             "source": "{TEN}"
+            }
+           },
+           "shareUrl": "https://example.invalid/mau-964"
+          },
+          "personCapacity": 900966,
+          "reportTermsDisclaimer": null,
+          "seoLinks": {
+           "__typename": "mau-966",
+           "title": "mau-967",
+           "breadcrumbs": [
+            {
+             "__typename": "mau-968",
+             "title": "mau-969",
+             "path": "mau-970"
+            },
+            {
+             "__typename": "mau-971",
+             "title": "mau-972",
+             "path": "mau-973"
+            }
+           ],
+           "nearbyCityLinks": [
+            {
+             "__typename": "mau-974",
+             "title": "mau-975",
+             "subtitle": "mau-976",
+             "path": "mau-977"
+            },
+            {
+             "__typename": "mau-978",
+             "title": "mau-979",
+             "subtitle": "mau-980",
+             "path": "mau-981"
+            }
+           ],
+           "otherStaysLinks": []
+          },
+          "sleepingArrangements": {
+           "__typename": "mau-982",
+           "stops": [
+            {
+             "__typename": "mau-983",
+             "id": "mau-984",
+             "name": "mau-985",
+             "items": [
+              {
+               "__typename": "mau-986",
+               "image": {
+                "__typename": "mau-987",
+                "imageId": "900989",
+                "uri": "https://example.invalid/mau-989",
+                "altText": null,
+                "caption": null,
+                "assetMetadata": {
+                 "__typename": "mau-990",
+                 "aspectRatio": 900992,
+                 "orientation": "mau-992",
+                 "originalWidth": 900994,
+                 "originalHeight": 900995
+                }
+               }
+              }
+             ],
+             "description": {
+              "__typename": "mau-995",
+              "descriptions": [
+               {
+                "__typename": "mau-996",
+                "text": "mau-997"
+               }
+              ]
+             }
+            }
+           ],
+           "name": "mau-998"
+          },
+          "overview": {
+           "__typename": "mau-999",
+           "title": "mau-1000",
+           "items": [
+            "mau-1001",
+            "mau-1002"
+           ],
+           "reviewsInfoLayout": "mau-1003"
+          },
+          "rules": {
+           "__typename": "mau-1004",
+           "title": "mau-1005",
+           "description": "mau-1006",
+           "groupItems": [
+            {
+             "__typename": "mau-1007",
+             "type": null,
+             "title": "mau-1008",
+             "items": [
+              {
+               "__typename": "mau-1009",
+               "type": "mau-1010",
+               "icon": "mau-1011",
+               "title": "mau-1012",
+               "description": null
+              },
+              {
+               "__typename": "mau-1013",
+               "type": "mau-1014",
+               "icon": "mau-1015",
+               "title": "mau-1016",
+               "description": null
+              }
+             ]
+            },
+            {
+             "__typename": "mau-1017",
+             "type": "mau-1018",
+             "title": "mau-1019",
+             "items": [
+              {
+               "__typename": "mau-1020",
+               "type": "mau-1021",
+               "icon": "mau-1022",
+               "title": "mau-1023",
+               "description": null
+              },
+              {
+               "__typename": "mau-1024",
+               "type": "mau-1025",
+               "icon": "mau-1026",
+               "title": "mau-1027",
+               "description": null
+              }
+             ]
+            }
+           ]
+          },
+          "safetyAndProperty": {
+           "__typename": "mau-1028",
+           "title": "mau-1029",
+           "description": "mau-1030",
+           "groupItems": [
+            {
+             "__typename": "mau-1031",
+             "type": null,
+             "title": "mau-1032",
+             "items": [
+              {
+               "__typename": "mau-1033",
+               "type": null,
+               "icon": "mau-1034",
+               "title": "mau-1035",
+               "description": {
+                "__typename": "mau-1036",
+                "text": "mau-1037"
+               }
+              },
+              {
+               "__typename": "mau-1038",
+               "type": null,
+               "icon": "mau-1039",
+               "title": "mau-1040",
+               "description": {
+                "__typename": "mau-1041",
+                "text": "mau-1042"
+               }
+              }
+             ]
+            }
+           ]
+          },
+          "bookingRequirements": null,
+          "bookIt": {
+           "__typename": "mau-1043"
+          },
+          "mediaTour": {
+           "__typename": "mau-1044",
+           "name": null,
+           "stops": [
+            {
+             "__typename": "mau-1045",
+             "id": "900048",
+             "name": null,
+             "items": [
+              {
+               "__typename": "mau-1047",
+               "image": {
+                "__typename": "mau-1048",
+                "altText": null,
+                "id": "mau-1049",
+                "uri": "https://example.invalid/mau-1050",
+                "caption": null,
+                "assetMetadata": {
+                 "__typename": "mau-1051",
+                 "aspectRatio": 900054,
+                 "orientation": "mau-1053",
+                 "originalWidth": 900056,
+                 "originalHeight": 900057
+                },
+                "enrichmentData": null,
+                "tags": null,
+                "imageId": "900058"
+               }
+              },
+              {
+               "__typename": "mau-1057",
+               "image": {
+                "__typename": "mau-1058",
+                "altText": null,
+                "id": "mau-1059",
+                "uri": "https://example.invalid/mau-1060",
+                "caption": null,
+                "assetMetadata": {
+                 "__typename": "mau-1061",
+                 "aspectRatio": 900064,
+                 "orientation": "mau-1063",
+                 "originalWidth": 900066,
+                 "originalHeight": 900067
+                },
+                "enrichmentData": null,
+                "tags": null,
+                "imageId": "900068"
+               }
+              }
+             ],
+             "description": null
+            }
+           ]
+          },
+          "pdpEducation": null,
+          "aircoverMerchandising": null,
+          "pdpGuestPickerConfig": {
+           "__typename": "mau-1067",
+           "childAgesRequired": false,
+           "childrenMinAge": 900070,
+           "childrenMaxAge": 900071,
+           "childrenAllowed": true,
+           "infantsAllowed": true,
+           "childrenAndInfantsWarning": null
+          },
+          "seoFeatures": {
+           "__typename": "mau-1070",
+           "title": {
+            "__typename": "mau-1071",
+            "content": {
+             "__typename": "mau-1072",
+             "localizedStringWithTranslationPreference": "mau-1073",
+             "localizedString": "mau-1074",
+             "source": "{TEN}"
+            }
+           },
+           "metaDescription": {
+            "__typename": "mau-1075",
+            "content": {
+             "__typename": "mau-1076",
+             "localizedStringWithTranslationPreference": "mau-1077",
+             "localizedString": "mau-1078",
+             "source": "{TEN}"
+            }
+           },
+           "canonicalUrl": "https://example.invalid/mau-1079",
+           "indexInSearchEngines": true,
+           "relImageSrc": "https://example.invalid/mau-1080",
+           "androidAlternateUrl": "mau-1081",
+           "androidDeeplink": "mau-1082",
+           "iphoneDeeplink": "mau-1083",
+           "ogTags": {
+            "__typename": "mau-1084",
+            "ogTitle": {
+             "__typename": "mau-1085",
+             "content": {
+              "__typename": "mau-1086",
+              "localizedStringWithTranslationPreference": "mau-1087",
+              "localizedString": "mau-1088",
+              "source": "{TEN}"
+             }
+            },
+            "ogDescription": {
+             "__typename": "mau-1089",
+             "content": {
+              "__typename": "mau-1090",
+              "localizedStringWithTranslationPreference": "mau-1091",
+              "localizedString": "mau-1092",
+              "source": "{TEN}"
+             }
+            },
+            "ogImage": "https://example.invalid/mau-1093",
+            "ogType": "mau-1094",
+            "ogUrl": "https://example.invalid/mau-1095"
+           },
+           "twitterTags": {
+            "__typename": "mau-1096",
+            "twitterCard": "mau-1097",
+            "twitterImage": "https://example.invalid/mau-1098",
+            "twitterUrl": "https://example.invalid/mau-1099"
+           }
+          }
+         },
+         "bnbProperty": null,
+         "isElvisListing": false,
+         "isHotelPropertyEnabled": false,
+         "personCapacity": 900102,
+         "contextualizedMedia": {
+          "__typename": "mau-1101",
+          "edges": [
+           {
+            "__typename": "mau-1102",
+            "node": {
+             "__typename": "mau-1103",
+             "uri": "https://example.invalid/mau-1104",
+             "moderatedUri": null
+            }
+           }
+          ]
+         },
+         "description": {
+          "__typename": "mau-1105",
+          "name": {
+           "__typename": "mau-1106",
+           "localizedStringWithTranslationPreference": "mau-1107",
+           "localizedString": "mau-1108",
+           "source": "{TEN}"
+          }
+         },
+         "isLuxe": false,
+         "propertyType": "mau-1109",
+         "travelGuides": {
+          "__typename": "mau-1110",
+          "edges": []
+         },
+         "cohosts": [
+          {
+           "__typename": "mau-1111",
+           "id": "mau-1112",
+           "displayFirstName": "mau-1113",
+           "userRepresentationUrl": {
+            "__typename": "mau-1114",
+            "profilePictureUrl": "https://example.invalid/mau-1115"
+           },
+           "isSuperHost": false
+          }
+         ],
+         "navPropertyRooms": null,
+         "listingRatingStats": {
+          "__typename": "mau-1116",
+          "overallRatingStats": {
+           "__typename": "mau-1117",
+           "ratingCount": "900120",
+           "ratingAverage": 900121
+          },
+          "categoryRatingStats": [
+           {
+            "__typename": "mau-1120",
+            "categoryTypeA": "mau-1121",
+            "value": {
+             "__typename": "mau-1122",
+             "ratingAverage": 900125
+            }
+           },
+           {
+            "__typename": "mau-1124",
+            "categoryTypeA": "mau-1125",
+            "value": {
+             "__typename": "mau-1126",
+             "ratingAverage": 900129
+            }
+           }
+          ]
+         },
+         "isPrivateUrlEnabled": null,
+         "reportedStatusForViewer": "mau-1128",
+         "contextualPrimaryHost": {
+          "__typename": "mau-1129",
+          "id": "mau-1130",
+          "userRatingStats": {
+           "__typename": "mau-1131",
+           "ratingStats": {
+            "__typename": "mau-1132",
+            "ratingCount": "900135"
+           }
+          }
+         },
+         "contextualizedGuestFavorites": {
+          "__typename": "mau-1134",
+          "isGuestFavorite": true
+         },
+         "id": "mau-1135",
+         "floorPlan3D": null,
+         "spaceType": "mau-1136",
+         "metadataDescription": {
+          "__typename": "mau-1137",
+          "summary": {
+           "__typename": "mau-1138",
+           "sourceLocale": "mau-1139"
+          }
+         },
+         "location": {
+          "__typename": "mau-1140",
+          "coordinate": {
+           "__typename": "mau-1141",
+           "latitude": 900144,
+           "longitude": 900145
+          }
+         },
+         "wishlistItems": []
+        }
+       },
+       "extensions": {
+        "traceId": "mau-1144"
+       }
+      },
+      "calendar": {
+       "data": {
+        "node": {
+         "__typename": "mau-1145",
+         "pdpAvailabilityCalendar": {
+          "__typename": "mau-1146",
+          "calendarMonths": [
+           {
+            "__typename": "mau-1147",
+            "month": 900150,
+            "year": 900151,
+            "listingId": "900152",
+            "days": [
+             {
+              "__typename": "mau-1151",
+              "calendarDate": "2001-01-07T00:00:07.000Z",
+              "available": false,
+              "maxNights": 900154,
+              "minNights": 900155,
+              "availableForCheckin": false,
+              "availableForCheckout": false,
+              "bookable": null
+             },
+             {
+              "__typename": "mau-1154",
+              "calendarDate": "2001-01-08T00:00:08.000Z",
+              "available": false,
+              "maxNights": 900157,
+              "minNights": 900158,
+              "availableForCheckin": false,
+              "availableForCheckout": false,
+              "bookable": null
+             }
+            ],
+            "conditionRanges": [
+             {
+              "__typename": "mau-1157",
+              "conditions": {
+               "__typename": "mau-1158",
+               "closedToArrival": false,
+               "closedToDeparture": false,
+               "endDayOfWeek": null,
+               "maxNights": 900161,
+               "minNights": 900162
+              },
+              "startDate": "2001-01-09T00:00:01.000Z",
+              "endDate": "2001-01-01T00:00:02.000Z"
+             },
+             {
+              "__typename": "mau-1161",
+              "conditions": {
+               "__typename": "mau-1162",
+               "closedToArrival": false,
+               "closedToDeparture": false,
+               "endDayOfWeek": null,
+               "maxNights": 900165,
+               "minNights": 900166
+              },
+              "startDate": "2001-01-02T00:00:03.000Z",
+              "endDate": "2001-01-03T00:00:04.000Z"
+             }
+            ]
+           },
+           {
+            "__typename": "mau-1165",
+            "month": 900168,
+            "year": 900169,
+            "listingId": "900170",
+            "days": [
+             {
+              "__typename": "mau-1169",
+              "calendarDate": "2001-01-04T00:00:05.000Z",
+              "available": true,
+              "maxNights": 900172,
+              "minNights": 900173,
+              "availableForCheckin": true,
+              "availableForCheckout": true,
+              "bookable": true
+             },
+             {
+              "__typename": "mau-1172",
+              "calendarDate": "2001-01-05T00:00:06.000Z",
+              "available": true,
+              "maxNights": 900175,
+              "minNights": 900176,
+              "availableForCheckin": true,
+              "availableForCheckout": true,
+              "bookable": true
+             }
+            ],
+            "conditionRanges": [
+             {
+              "__typename": "mau-1175",
+              "conditions": {
+               "__typename": "mau-1176",
+               "closedToArrival": false,
+               "closedToDeparture": false,
+               "endDayOfWeek": 0,
+               "maxNights": 900179,
+               "minNights": 900180
+              },
+              "startDate": "2001-01-06T00:00:07.000Z",
+              "endDate": "2001-01-07T00:00:08.000Z"
+             },
+             {
+              "__typename": "mau-1179",
+              "conditions": {
+               "__typename": "mau-1180",
+               "closedToArrival": false,
+               "closedToDeparture": false,
+               "endDayOfWeek": 900183,
+               "maxNights": 900184,
+               "minNights": 900185
+              },
+              "startDate": "2001-01-08T00:00:01.000Z",
+              "endDate": "2001-01-09T00:00:02.000Z"
+             }
+            ]
+           }
+          ],
+          "metadata": {
+           "__typename": "mau-1184",
+           "constantMinNights": 900187
+          }
+         }
+        }
+       },
+       "extensions": {
+        "traceId": "mau-1186"
+       }
+      }
+     },
+     "meta": {
+      "discoverySnapshot": "mau-1187",
+      "hasState": true,
+      "hasPdp": true,
+      "hasCalendar": true,
+      "hasPrice": true
+     }
+    }
+   ]
+  },
+  {
+   "ten": "listing-ref-ban-that",
+   "hauTo": "discovery",
+   "city": "hanoi",
+   "startedAt": "2001-01-04T00:00:06.000Z",
+   "finishedAt": "2001-01-05T00:00:07.000Z",
+   "coverage": {
+    "discovered": 900200,
+    "captured": 900201,
+    "failed": 0,
+    "methods": {
+     "searchPaging": 900202
+    },
+    "notes": [
+     "mau-1201"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "900195",
+     "kind": "listing-ref",
+     "fetchedAt": "2001-01-03T00:00:05.000Z",
+     "payload": {
+      "href": "mau-1194",
+      "title": "mau-1195",
+      "price": null
+     },
+     "meta": {
+      "method": "mau-1196",
+      "city": "mau-1197",
+      "page": 1
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S01 danh sách": {
+   "listing-ref.meta.page": 1
+  },
+  "S01 chi tiết": {
+   "listing.meta.hasPrice": true
+  }
+ }
+}

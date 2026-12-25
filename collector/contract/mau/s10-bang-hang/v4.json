@@ -1,0 +1,110 @@
+{
+ "khoa": "s10-bang-hang",
+ "phienBan": 4,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "stock_table-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-04T00:00:07.000Z",
+   "finishedAt": "2001-01-05T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900197,
+    "captured": 900198,
+    "failed": 900199,
+    "methods": {
+     "load_stock": 900200
+    },
+    "notes": [
+     "mau-200",
+     "mau-201"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s10-bang-hang",
+     "sourceId": "mau-188",
+     "kind": "stock_table",
+     "fetchedAt": "2001-01-03T00:00:06.000Z",
+     "payload": {
+      "html": "<table><tr class=\"p_row\"><!-- ?stock_id=900001 --><td>mau-1</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class=\"p_row\"><!-- ?stock_id=900002 --><td>mau-2</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+      "cond": "mau-189",
+      "order_by": "mau-190",
+      "total_record": 0,
+      "html_options_TCBG": "mau-191"
+     },
+     "meta": {
+      "request": {
+       "project_id": "900193",
+       "block_type": "177",
+       "block_id": "0",
+       "block_is_project": "mau-193",
+       "price_min": "0",
+       "price_max": "999.000.000.000",
+       "area_min": "0",
+       "area_max": "100000"
+      },
+      "endpoint": "mau-194",
+      "rows": 2,
+      "projectLabel": "mau-195"
+     }
+    }
+   ]
+  },
+  {
+   "ten": "project_tree-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-07T00:00:02.000Z",
+   "finishedAt": "2001-01-08T00:00:03.000Z",
+   "coverage": {
+    "discovered": 900212,
+    "captured": 900213,
+    "failed": 0,
+    "methods": {
+     "bang_hang_page": 900214
+    },
+    "notes": [
+     "mau-214"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s10-bang-hang",
+     "sourceId": "project_tree",
+     "kind": "project_tree",
+     "fetchedAt": "2001-01-06T00:00:01.000Z",
+     "payload": {
+      "items": [
+       {
+        "project_id": "900203",
+        "label": "mau-203",
+        "du_an": "mau-204",
+        "phan_khu": "mau-205"
+       },
+       {
+        "project_id": "900207",
+        "label": "mau-207",
+        "du_an": "mau-208",
+        "phan_khu": "mau-209"
+       }
+      ]
+     },
+     "meta": {
+      "from": "mau-210"
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S10 bảng hàng": {
+   "stock_table.meta.rows": 2
+  }
+ }
+}

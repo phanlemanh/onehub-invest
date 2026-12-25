@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 import { airbnbListing, collectBatch, type LoadedPage } from "../collectors/airbnb-listing.js";
@@ -46,7 +47,7 @@ const TRANG_TEP_ID: Record<string, Trang> = {
 };
 
 /** Ghi một bản thu bằng bộ lập lịch thật rồi chạy lệnh kiểm trên bản ấy. `sua` làm hỏng item trước khi ghi (chiều đỏ). */
-async function thuRoiKiem(trang: Trang, fromIdFile: boolean, sua: (payload: Record<string, unknown>) => void = () => {}) {
+async function thuRoiKiem(trang: Trang, fromIdFile: boolean, sua: (payload: Record<string, unknown>) => void = () => {}): Promise<{ manifest: { schemaVersion: number; counts: { items: number } }; kq: { thoat: number; trangThai: string; stdout: string }; items: Array<{ meta: Record<string, unknown>; payload: Record<string, unknown> }> }> {
   const goc = await mkdtemp(join(tmpdir(), "s01-hop-dong-"));
   const an = console.log;
   console.log = () => {};
@@ -76,7 +77,10 @@ async function thuRoiKiem(trang: Trang, fromIdFile: boolean, sua: (payload: Reco
     assert.ok(ten, "bộ lập lịch đã ghi một bản thu");
     const duong = join(goc, "hanoi", ten);
     const manifest = JSON.parse(readFileSync(join(duong, "manifest.json"), "utf8")) as { schemaVersion: number; counts: { items: number } };
-    return { manifest, kq: kiemSnapshot(duong, new Map([[airbnbListing.id, "S01"]])) };
+    // đọc items trước khi finally xoá thư mục tạm — ca BT4 dùng sau
+    const tep = readdirSync(duong).find((n) => /^items-\d+\.json\.gz$/.test(n));
+    const items = tep ? (JSON.parse(gunzipSync(readFileSync(join(duong, tep))).toString("utf8")) as Array<{ meta: Record<string, unknown>; payload: Record<string, unknown> }>) : [];
+    return { manifest, kq: kiemSnapshot(duong, new Map([[airbnbListing.id, "S01"]])), items };
   } finally {
     console.log = an;
     await rm(goc, { recursive: true, force: true });
@@ -104,4 +108,42 @@ test("hợp đồng thu S01 v17: deferredState sai kiểu (chuỗi) → lệnh k
   const { kq } = await thuRoiKiem(TRANG["đủ bốn phản hồi"]!, true, (p) => void (p.deferredState = "{}"));
   assert.equal(kq.trangThai, "hong", kq.stdout);
   assert.match(kq.stdout, /payload trường 'deferredState' sai kiểu/u);
+});
+
+// BT4 lần 2 (claudedp-2512-9): ca «bên thu · S01 chi tiết» — chạy bộ thu thật với
+// nguồn giả dựng TỪ MẪU mau/S01/v17.json (hai hình khoá phụ), so tập trường meta +
+// tầng một payload với mẫu cùng phiên bản, ô tự tính so vangThu.
+const MAU_S01 = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../contract/mau/S01/v17.json", import.meta.url)), "utf8"),
+) as { banThu: Array<{ items: Array<{ meta: Record<string, unknown>; payload: Record<string, unknown> }> }>; vangThu: Record<string, Record<string, unknown>> };
+
+test("bên thu · S01 chi tiết", async () => {
+  const ban = MAU_S01.banThu[0];
+  const mauIt = ban.items[0];
+  const trang: Trang = {
+    state: { a: 1 },
+    pdp: mauIt.payload.pdpSections,
+    cal: { data: mauIt.payload.calendar },
+    bookIt: mauIt.payload.pdpBookIt,
+    status: 200,
+    title: String(mauIt.payload.url ?? "Căn thử"),
+  };
+  const { kq, items } = await thuRoiKiem(trang, true);
+  assert.equal(kq.trangThai, "dat", kq.stdout);
+  assert.ok(items.length > 0, "bản thu phải có item");
+  const metaThuc = Object.keys(items[0].meta).sort();
+  const metaMau = Object.keys(ban.items[0].meta).sort();
+  assert.deepEqual(metaThuc, metaMau, `meta lệch mẫu: bộ thu ${metaThuc.join(",")} · mẫu ${metaMau.join(",")}`);
+  const plThuc = Object.keys(items[0].payload).sort();
+  const plMau = Object.keys(ban.items[0].payload).sort();
+  assert.deepEqual(plThuc, plMau, `payload tầng một lệch mẫu: ${plThuc.join(",")} · mẫu ${plMau.join(",")}`);
+  // ô vàng «S01 chi tiết»: so ĐÚNG Ô của phiên bản — thiếu ô thì ca đỏ (không có vế mặc định)
+  const vang = MAU_S01.vangThu["S01 chi tiết"] ?? {};
+  const vangPdp = vang["listing.0.payload.pdpBookIt"] as Record<string, unknown> | null | undefined;
+  assert.ok(vangPdp !== undefined, "mẫu thiếu ô vàng listing.0.payload.pdpBookIt");
+  const pdp = (items[0].payload.pdpBookIt ?? null) as Record<string, unknown> | null;
+  assert.deepEqual(pdp, vangPdp, `pdpBookIt lệch vàng: bản thu ${JSON.stringify(pdp)} · mẫu ${JSON.stringify(vangPdp)}`);
+  const vangHas = vang["listing.0.meta.hasPrice"] as boolean | undefined;
+  assert.ok(typeof vangHas === "boolean", "mẫu thiếu ô vàng listing.0.meta.hasPrice");
+  assert.equal(items[0].meta.hasPrice, vangHas, `hasPrice lệch vàng: bản thu ${items[0].meta.hasPrice} · mẫu ${vangHas}`);
 });
