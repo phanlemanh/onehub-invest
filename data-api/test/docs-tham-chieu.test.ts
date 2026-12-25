@@ -548,6 +548,19 @@ test("PB42-tai-lieu/nhat-ky: mục 0.3.1 nêu dự án của toà treo sâu, tê
   assert.deepEqual(soatNhatKyPB42(NHAT_KY.filter((m) => m.version !== "0.3.1")), ["PB42 nhật ký thiếu mục 0.3.1"]);
 });
 
+/** DA83 AC-7: mục 0.3.2 nêu cả hai trường đổi nghĩa mà bên gọi nhận. */
+function soatNhatKyDA83(nk: typeof NHAT_KY): string[] {
+  const chu = nk.find((m) => m.version === "0.3.2")?.thay_doi.join(" ");
+  if (!chu) return ["DA83 nhật ký thiếu mục 0.3.2"];
+  return ["<code>subzoneCount</code>", "<code>complexName</code>", "<code>null</code>"].filter((x) => !chu.includes(x)).map((x) => `DA83 nhật ký 0.3.2 thiếu: ${x}`);
+}
+test("DA83-tai-lieu/nhat-ky: mục 0.3.2 trên trang nhật ký nêu subzoneCount và complexName", async () => {
+  assert.deepEqual(soatNhatKyDA83(NHAT_KY), []);
+  const chu = chuTran((await lay("/docs/changelog")).html);
+  for (const x of ["0.3.2", "subzoneCount", "complexName"]) assert.ok(chu.includes(x), `DA83 trang nhật ký không hiện ${x}`);
+  assert.deepEqual(soatNhatKyDA83(NHAT_KY.filter((m) => m.version !== "0.3.2")), ["DA83 nhật ký thiếu mục 0.3.2"]);
+});
+
 // ── AC-8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 function soatTrangThai(html: string): string[] {
   const loi: string[] = [];
