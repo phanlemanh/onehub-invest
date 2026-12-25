@@ -1,0 +1,71 @@
+# Bộ thử px1_cu của PX1 ở mã trước (f173b6062) và mã HT98, cùng bản chép DB trên M5, 25/12/2026 (đầu ra nguyên văn, bỏ dòng dựng cây)
+
+## Từng ca ở hai cây (e9.log, trước khi có phép so)
+== cây cu: mã 1
+ok 1 - PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084»
+not ok 2 - PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi
+  error: 'PX1-AC-10 gỡ thêm 358 tin S03 (goXa 0 · traiTinh 19 · baiAnh 339) vượt trần 233 = 5% của 4673'
+ok 3 - PX1-AC-10 chiều đỏ: lớp bài ảnh GT9 — bỏ lớp thì tin bài ảnh còn trong tập so; có lớp thì rời, được đếm; quá trần chung thì ném
+ok 4 - PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném
+ok 5 - PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném
+ok 6 - PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính # SKIP không đọc được origin/main:pipeline/reassign-areas.mjs
+ok 7 - PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084
+# pass 5
+# fail 1
+== cây moi: mã 1
+ok 1 - PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084»
+not ok 2 - PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi
+  error: 'PX1-AC-10 gỡ thêm 358 tin S03 (goXa 0 · traiTinh 19 · baiAnh 339) vượt trần 233 = 5% của 4673'
+ok 3 - PX1-AC-10 chiều đỏ: lớp bài ảnh GT9 — bỏ lớp thì tin bài ảnh còn trong tập so; có lớp thì rời, được đếm; quá trần chung thì ném
+ok 4 - PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném
+ok 5 - PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném
+ok 6 - PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính
+ok 7 - PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084
+# pass 6
+# fail 1
+
+## Phép so ba cây (px1-cu.sh)
+tự kiểm đạt
+cây cũ: mã 1 · cây mới: mã 1 · cây cấy hỏng: mã 1
+ok 1 - PX1-AC-10 bộ đọc tên chạy như cũ, in đúng một dòng «chưa áp 084»
+not ok 2 - PX1-AC-10 gán S06, S03 bằng code mới = giá trị nguồn ghi
+  lỗi: PX1-AC-10 gỡ thêm 358 tin S03 (goXa 0 · traiTinh 19 · baiAnh 339) vượt trần 233 = 5% của 4673
+ok 3 - PX1-AC-10 chiều đỏ: lớp bài ảnh GT9 — bỏ lớp thì tin bài ảnh còn trong tập so; có lớp thì rời, được đếm; quá trần chung thì ném
+ok 4 - PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném
+ok 5 - PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném
+ok 6 - PX1-AC-10 reassign mới cho cùng kết quả với reassign của nhánh chính
+ok 7 - PX1-AC-10 chiều đỏ: bỏ kiểm cột thì câu khớp tên gãy khi chưa áp 084
+cây cấy hỏng khác ở:
+> not ok 4 - PX1-AC-10 chiều đỏ: phá ánh xạ tên → khu thì lệch trên chính tập so; tập so rỗng thì ném
+>   lỗi: cấy hỏng
+> not ok 5 - PX1-AC-10 chiều đỏ: G trỏ xã danh bạ và nhãn trái tỉnh — bỏ lớp gỡ thì lệch nêu đúng tin; lớp gỡ quá trần thì ném
+>   lỗi: cấy hỏng
+nợ có sẵn của PX1: ca trên đỏ y hệt ở mã trước vòng
+ĐẠT: 7 ca cho cùng kết quả ở hai cây; cấy hàm hỏng thì kết quả khác
+
+## Ca reassign chạy bốn lần mỗi cây: so chuỗi, rồi xếp lại và so nội dung
+lần 1 cây cu
+  ca 6 đạt, hai chuỗi giống hệt
+lần 1 cây moi
+  ca 6 đỏ: 88 dòng, 55 dòng khác chỗ; xếp lại thì BẰNG NHAU
+lần 2 cây cu
+  ca 6 đạt, hai chuỗi giống hệt
+lần 2 cây moi
+  ca 6 đạt, hai chuỗi giống hệt
+lần 3 cây cu
+  ca 6 đạt, hai chuỗi giống hệt
+lần 3 cây moi
+  ca 6 đạt, hai chuỗi giống hệt
+lần 4 cây cu
+  ca 6 đạt, hai chuỗi giống hệt
+lần 4 cây moi
+  ca 6 đạt, hai chuỗi giống hệt
+
+## Thước px1_do ở hai cây (px1-do.sh, cùng ngày, chỉ các dòng tổng)
+cây cu: thoát 1,       44 dòng, 20 s
+cây moi: thoát 1,       44 dòng, 10 s
+tin nối được: S06 230006/230006 · S03 4673 bài một-bài/557202 bài
+đối chứng code: lệch 3905
+tổng | 234679 | 230056 | 226172 | 3884 | 9 | 0 | 0 | 0
+nợ có sẵn của PX1: thước thoát 1 ở cả hai cây
+ĐẠT: hai cây in giống nhau từng dòng
