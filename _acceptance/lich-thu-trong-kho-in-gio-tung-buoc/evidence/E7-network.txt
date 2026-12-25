@@ -1,0 +1,93 @@
+### Result
+39. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
+40. [GET] http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE => [200] OK
+41. [GET] http://localhost:3465/ops/data-flow?_rsc=s5zvWvCICKHq_3gE => [200] OK
+42. [GET] http://localhost:3465/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE => [200] OK
+43. [GET] http://localhost:3465/ops/quality?_rsc=s5zvWvCICKHq_3gE => [200] OK
+44. [GET] http://localhost:3465/ops/review?_rsc=s5zvWvCICKHq_3gE => [200] OK
+45. [GET] http://localhost:3465/ops/labels?_rsc=s5zvWvCICKHq_3gE => [200] OK
+46. [GET] http://localhost:3465/ops/people?_rsc=s5zvWvCICKHq_3gE => [200] OK
+47. [GET] http://localhost:3465/ops/group-cards?_rsc=s5zvWvCICKHq_3gE => [200] OK
+48. [GET] http://localhost:3465/ops/registry?_rsc=s5zvWvCICKHq_3gE => [200] OK
+49. [GET] http://localhost:3465/ops/deals?_rsc=s5zvWvCICKHq_3gE => [200] OK
+50. [GET] http://localhost:3465/ops/sources?_rsc=s5zvWvCICKHq_3gE => [200] OK
+51. [GET] http://localhost:3465/ops/api-clients?_rsc=s5zvWvCICKHq_3gE => [200] OK
+52. [GET] http://localhost:3465/ops/design?_rsc=s5zvWvCICKHq_3gE => [200] OK
+53. [GET] http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H => [200] OK
+54. [GET] http://localhost:3465/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN => [200] OK
+55. [GET] http://localhost:3465/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H => [200] OK
+56. [GET] http://localhost:3465/ops/quality?_rsc=XtinG4bXwIwUJr6H => [200] OK
+58. [GET] http://localhost:3465/ops/review?_rsc=XtinG4bXwIwUJr6H => [200] OK
+59. [GET] http://localhost:3465/ops/labels?_rsc=XtinG4bXwIwUJr6H => [200] OK
+60. [GET] http://localhost:3465/ops/people?_rsc=XtinG4bXwIwUJr6H => [200] OK
+61. [GET] http://localhost:3465/ops/group-cards?_rsc=XtinG4bXwIwUJr6H => [200] OK
+62. [GET] http://localhost:3465/ops/registry?_rsc=XtinG4bXwIwUJr6H => [200] OK
+63. [GET] http://localhost:3465/ops/deals?_rsc=-sVt_JfFZsiwmV9n => [200] OK
+64. [GET] http://localhost:3465/ops/sources?_rsc=XtinG4bXwIwUJr6H => [200] OK
+65. [GET] http://localhost:3465/ops/api-clients?_rsc=XtinG4bXwIwUJr6H => [200] OK
+66. [GET] http://localhost:3465/ops/design?_rsc=XtinG4bXwIwUJr6H => [200] OK
+105. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
+106. [GET] http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE => [200] OK
+107. [GET] http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H => [200] OK
+108. [GET] http://localhost:3465/ops/quality?_rsc=s5zvWvCICKHq_3gE => [200] OK
+109. [GET] http://localhost:3465/ops/data-flow?_rsc=s5zvWvCICKHq_3gE => [200] OK
+110. [GET] http://localhost:3465/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE => [200] OK
+111. [GET] http://localhost:3465/ops/review?_rsc=s5zvWvCICKHq_3gE => [200] OK
+112. [GET] http://localhost:3465/ops/labels?_rsc=s5zvWvCICKHq_3gE => [200] OK
+113. [GET] http://localhost:3465/ops/people?_rsc=s5zvWvCICKHq_3gE => [200] OK
+114. [GET] http://localhost:3465/ops/group-cards?_rsc=s5zvWvCICKHq_3gE => [200] OK
+115. [GET] http://localhost:3465/ops/registry?_rsc=s5zvWvCICKHq_3gE => [200] OK
+116. [GET] http://localhost:3465/ops/deals?_rsc=s5zvWvCICKHq_3gE => [200] OK
+117. [GET] http://localhost:3465/ops/sources?_rsc=s5zvWvCICKHq_3gE => [200] OK
+118. [GET] http://localhost:3465/ops/api-clients?_rsc=s5zvWvCICKHq_3gE => [200] OK
+119. [GET] http://localhost:3465/ops/design?_rsc=s5zvWvCICKHq_3gE => [200] OK
+120. [GET] http://localhost:3465/ops/quality?_rsc=XtinG4bXwIwUJr6H => [200] OK
+121. [GET] http://localhost:3465/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN => [200] OK
+122. [GET] http://localhost:3465/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H => [200] OK
+123. [GET] http://localhost:3465/ops/review?_rsc=XtinG4bXwIwUJr6H => [200] OK
+124. [GET] http://localhost:3465/ops/labels?_rsc=XtinG4bXwIwUJr6H => [200] OK
+126. [GET] http://localhost:3465/ops/people?_rsc=XtinG4bXwIwUJr6H => [200] OK
+127. [GET] http://localhost:3465/ops/group-cards?_rsc=XtinG4bXwIwUJr6H => [200] OK
+128. [GET] http://localhost:3465/ops/registry?_rsc=XtinG4bXwIwUJr6H => [200] OK
+129. [GET] http://localhost:3465/ops/deals?_rsc=-sVt_JfFZsiwmV9n => [200] OK
+130. [GET] http://localhost:3465/ops/sources?_rsc=XtinG4bXwIwUJr6H => [200] OK
+131. [GET] http://localhost:3465/ops/api-clients?_rsc=XtinG4bXwIwUJr6H => [200] OK
+132. [GET] http://localhost:3465/ops/design?_rsc=XtinG4bXwIwUJr6H => [200] OK
+
+Note: 78 static requests not shown, run with --static option to see them.
+
+--- console
+[    6192ms] [WARNING] The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
+[   38929ms] [WARNING] The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
+[   51823ms] [WARNING] The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3465/ops/collections#luot-chay:0
+--- requests (lượt chụp lại step1, tải đầu)
+### Result
+39. [GET] http://localhost:3465/api/v1/ops/change-requests => [200] OK
+40. [GET] http://localhost:3465/ops?_rsc=s5zvWvCICKHq_3gE => [200] OK
+41. [GET] http://localhost:3465/ops/data-flow?_rsc=s5zvWvCICKHq_3gE => [200] OK
+42. [GET] http://localhost:3465/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE => [200] OK
+43. [GET] http://localhost:3465/ops/quality?_rsc=s5zvWvCICKHq_3gE => [200] OK
+44. [GET] http://localhost:3465/ops/review?_rsc=s5zvWvCICKHq_3gE => [200] OK
+45. [GET] http://localhost:3465/ops/labels?_rsc=s5zvWvCICKHq_3gE => [200] OK
+46. [GET] http://localhost:3465/ops/people?_rsc=s5zvWvCICKHq_3gE => [200] OK
+47. [GET] http://localhost:3465/ops/group-cards?_rsc=s5zvWvCICKHq_3gE => [200] OK
+48. [GET] http://localhost:3465/ops/registry?_rsc=s5zvWvCICKHq_3gE => [200] OK
+49. [GET] http://localhost:3465/ops/deals?_rsc=s5zvWvCICKHq_3gE => [200] OK
+50. [GET] http://localhost:3465/ops/sources?_rsc=s5zvWvCICKHq_3gE => [200] OK
+51. [GET] http://localhost:3465/ops/api-clients?_rsc=s5zvWvCICKHq_3gE => [200] OK
+52. [GET] http://localhost:3465/ops/design?_rsc=s5zvWvCICKHq_3gE => [200] OK
+53. [GET] http://localhost:3465/ops?_rsc=XtinG4bXwIwUJr6H => [200] OK
+54. [GET] http://localhost:3465/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN => [200] OK
+55. [GET] http://localhost:3465/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H => [200] OK
+56. [GET] http://localhost:3465/ops/quality?_rsc=XtinG4bXwIwUJr6H => [200] OK
+57. [GET] http://localhost:3465/ops/review?_rsc=XtinG4bXwIwUJr6H => [200] OK
+59. [GET] http://localhost:3465/ops/labels?_rsc=XtinG4bXwIwUJr6H => [200] OK
+60. [GET] http://localhost:3465/ops/people?_rsc=XtinG4bXwIwUJr6H => [200] OK
+61. [GET] http://localhost:3465/ops/group-cards?_rsc=XtinG4bXwIwUJr6H => [200] OK
+62. [GET] http://localhost:3465/ops/registry?_rsc=XtinG4bXwIwUJr6H => [200] OK
+63. [GET] http://localhost:3465/ops/deals?_rsc=-sVt_JfFZsiwmV9n => [200] OK
+64. [GET] http://localhost:3465/ops/sources?_rsc=XtinG4bXwIwUJr6H => [200] OK
+65. [GET] http://localhost:3465/ops/api-clients?_rsc=XtinG4bXwIwUJr6H => [200] OK
+66. [GET] http://localhost:3465/ops/design?_rsc=XtinG4bXwIwUJr6H => [200] OK
+
+Note: 39 static requests not shown, run with --static option to see them.

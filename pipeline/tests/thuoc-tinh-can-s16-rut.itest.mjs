@@ -104,7 +104,7 @@ test("RMH-AC-1 căn thành mơ hồ (nhóm mo_ho và hai toà trong snapshot) m�
 });
 
 test("RMH-AC-1 chiều đỏ: bản lệnh bỏ bước rút để lại phát biểu cũ", async () => {
-  const { tep, xoa } = banPha("rut = await rutMoHo(c, kq.can_mo_ho);", "");
+  const { tep, xoa } = banPha("const rutMh = await rutMoHo(c, kq.can_mo_ho);", "const rutMh = 0;");
   try {
     await haiLanThu(tep);
     assert.ok((await song(2)).length > 0, "RMH-AC-1 bản phá vẫn rút — phép đo không phân biệt");
@@ -189,7 +189,7 @@ test("RMH-AC-4 lỗi ở bước chèn thì phát biểu đã rút được hoà
     assert.notEqual(r.ma, 0, "RMH-AC-4 cấy lỗi mà lệnh vẫn thoát 0");
     assert.match(r.ra, /rmh-loi-cay/, "RMH-AC-4 lệnh đỏ vì lỗi khác lỗi cấy");
     assert.ok((await song(2)).length > 0, "RMH-AC-4 lỗi giữa chừng mà phần rút không được hoàn lại");
-    const { tep, xoa } = banPha(`if (coGhi) await c.query("BEGIN");`, "");
+    const { tep, xoa } = banPha(`await c.query("BEGIN");`, "");
     try {
       assert.notEqual(chay(["--ghi"], tep).ma, 0, "RMH-AC-4 bản phá phải đỏ vì lỗi cấy");
       assert.deepEqual(await song(2), [], "RMH-AC-4 bản bỏ giao dịch vẫn hoàn lại — phép đo không phân biệt");

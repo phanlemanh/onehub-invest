@@ -155,6 +155,27 @@ ${hang}
  */
 export const NHAT_KY: readonly { version: string; ngay: string; commit: string; thay_doi: string[] }[] = [
   {
+    version: "0.3.2",
+    ngay: "2026-12-24",
+    commit: "0ca9fc69e44bc79c195c3ae6c3f9700c51b0e5a7",
+    thay_doi: [
+      "Tin đất: <code>propertySubType</code> đổi từ <code>Unimproved Land</code> sang <code>null</code>; đọc <code>propertyType</code> = <code>Land</code>. Tin cho thuê đất nay có <code>propertyType</code> = <code>Land</code>, trước đó <code>null</code>.",
+      "<code>streetName</code> của tin rao không còn số nhà và số ngõ: «12 Phố Huế» nay trả «Phố Huế». Tin chỉ ghi số, không có tên đường thì trường này là <code>null</code>.",
+      "<code>subzoneCount</code> của dự án chỉ đếm phân khu có tên riêng: không gồm cụm toà bên trong phân khu, khu theo loại hàng (thương mại dịch vụ, bãi xe) và phân khu đã ngừng. Số của vài dự án lớn giảm. Dự án có phân khu trong danh bạ mà trước đó trả <code>null</code> nay trả số đếm.",
+      "<code>complexName</code> của toà nằm ở khu theo loại hàng hay ở cụm không thuộc phân khu nào là <code>null</code>. Trước đó trường này trả tên khu hay tên cụm.",
+    ],
+  },
+  {
+    version: "0.3.1",
+    ngay: "2026-12-23",
+    commit: "74173c53344db821ceebb24def62f6afe95e82f6",
+    thay_doi: [
+      "Toà nằm sâu trong dự án (trong một cụm của phân khu chẳng hạn) nay có <code>projectId</code> và <code>subdivisionName</code>: dự án gần toà nhất. Trước đó hai trường này là <code>null</code>.",
+      "<code>complexName</code> của toà trong cụm đổi từ tên cụm sang tên phân khu chứa cụm.",
+      "<code>buildingCount</code>, <code>unitCount</code> của dự án có các toà ấy tăng theo, và <code>/v1/properties?project=</code> trả đủ các toà ấy.",
+    ],
+  },
+  {
     version: "0.3.0",
     ngay: "2026-12-21",
     commit: "82bc3fff98a8121b696cef6c045c81859901309d",
