@@ -146,6 +146,14 @@ const NAP_CAN = [
   ["s16-thuoc-tinh@14", "areaBuilding khác areaUsing, có salePrice", (m) => muc(m).some((it) => it.payload?.salePrice && it.payload?.areaBuilding && it.payload.areaBuilding !== it.payload.areaUsing)],
 ];
 
+/** S09 có ô số thứ tự thật đang chạy qua 900001–900999 (đo ở máy thu 26/12), nên số giả của S09 phải ở dạng nhân 1.000 hay 1.000.000. */
+const soGiaTrungS09 = (m) => {
+  const ra = new Set();
+  const di = (v, d) => { if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) di(x, `${d}.${Array.isArray(v) ? "*" : k}`); else if (/^900\d{3}$/.test(String(v)) && v !== "900000") ra.add(d); };
+  for (const it of muc(m)) di({ sourceId: it.sourceId, payload: it.payload, meta: it.meta }, it.kind);
+  return m.khoa === "s09-danh-ba" ? [...ra].map((d) => `s09-danh-ba@${m.phienBan}: số giả ở «${d}» nằm trong khoảng số thứ tự thật của S09; dùng dạng nhân 1.000`) : [];
+};
+
 const loi = [], tapTep = join(MAU, "tap-dong.json");
 const tap = existsSync(tapTep) ? JSON.parse(readFileSync(tapTep, "utf8")) : {};
 const mau = new Map();
@@ -163,7 +171,7 @@ const quet = (d) => {
     if (ten !== `${m.khoa}/v${m.phienBan}.json`) loi.push(`${ten}: tên tệp không khớp ${cap}`);
     if (chu.length > TRAN_BYTE) loi.push(`${cap}: ${Math.round(chu.length / 1000)} KB, trần ${TRAN_BYTE / 1000} KB; cắt mỗi danh sách còn một hai phần tử`);
     mau.set(cap, m);
-    loi.push(...soat(m, tap), ...soatVangThu(m), ...NAP_CAN.filter(([c, , dung]) => c === cap && !dung(m)).map(([, can]) => `${cap}: bước nạp cần ${can}`));
+    loi.push(...soat(m, tap), ...soatVangThu(m), ...soGiaTrungS09(m), ...NAP_CAN.filter(([c, , dung]) => c === cap && !dung(m)).map(([, can]) => `${cap}: bước nạp cần ${can}`));
   }
 };
 quet(MAU);
@@ -203,6 +211,9 @@ if (goc) {
     console.log(`chiều đỏ, cấy ${t}: ${bat ? "bị bắt" : "LỌT"}`);
     if (!bat) loi.push(`cấy ${t} không bị bắt`);
   }
+  const s9 = soGiaTrungS09({ khoa: "s09-danh-ba", phienBan: 16, banThu: [{ items: [{ kind: "x", payload: { a: 900123, b: "900124", c: 900123000 } }] }] }).length === 2;
+  console.log(`chiều đỏ, cấy số giả S09 trong khoảng số thật: ${s9 ? "bị bắt" : "LỌT"}`);
+  if (!s9) loi.push("cấy số giả S09 trong khoảng số thật không bị bắt");
   for (const [t, lam, tim] of [
     ["khoá vangThu sai tên bộ ghi", (b) => { b.vangThu = { "S10 bang hang": { "stock_table.meta.rows": 1 } }; }, "không phải tên bộ ghi"],
     ["ô vàng khác mẫu", (b) => { const o = Object.values(b.vangThu)[0]; o[Object.keys(o)[0]] = "khac"; }, "khác giá trị cùng chỗ ở mẫu"],

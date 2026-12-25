@@ -5,13 +5,14 @@ import { join } from "node:path";
 import { parentPort, workerData } from "node:worker_threads";
 import { gunzipSync } from "node:zlib";
 
-const { ds, giaTri } = workerData;
+const { ds, giaTri, moiCap = [] } = workerData;
+const moi9 = new Set(moiCap);
 const tap = new Map(Object.entries(giaTri).map(([k, v]) => [k, new Map(v.map((x, i) => [x, i]))]));
 const CHU3 = /^\p{L}{3}$/u, SO5 = /^[1-9]\d{4}$/;
 for (const b of ds) {
   const m = JSON.parse(readFileSync(join(b.duong, "manifest.json"), "utf8"));
   const t = tap.get(b.cap) ?? new Map();
-  const trung = new Set();
+  const trung = new Set(), ngoai = new Set();
   const moi = {};
   let muc = 0, la = 0;
   const di = (v) => {
@@ -23,6 +24,7 @@ for (const b of ds) {
   const xet = (s, laGiaTri) => {
     const i = t.get(s);
     if (i !== undefined) trung.add(i);
+    if (moi9.has(s)) ngoai.add(s);
     if (laGiaTri && b.xinMoi) { if (!moi.chu && CHU3.test(s)) moi.chu = s; if (!moi.so && SO5.test(s)) moi.so = s; }
   };
   for (const f of m.files ?? []) {
@@ -30,5 +32,5 @@ for (const b of ds) {
     const d = JSON.parse(gunzipSync(readFileSync(join(b.duong, f.name))).toString("utf8"));
     for (const it of Array.isArray(d) ? d : d.items ?? []) { muc++; if (it) di({ sourceId: it.sourceId, payload: it.payload, meta: it.meta, seller: it.seller }); }
   }
-  parentPort.postMessage({ i: b.i, muc, la, trung: [...trung], moi });
+  parentPort.postMessage({ i: b.i, muc, la, trung: [...trung], ngoai: ngoai.size, moi });
 }

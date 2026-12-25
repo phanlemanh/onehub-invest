@@ -3,10 +3,11 @@
 // đúng cặp nguồn × phiên bản. Bỏ qua lá ở đường đã khai tập đóng và giá trị tự do. Không in giá trị. Chỉ đọc; chạy ở máy thu, khi giữ khoá.
 //   node sach.mjs [--mau <thư mục mau khác>]   (--mau: soát bản chưa commit của làn thu)
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { chiaLuong, git, GOC, lietKho, napTep, soTen, thoat } from "./chung.mjs";
+import { chiaLuong, CHINH, git, GOC, lietKho, napTep, soTen, thoat } from "./chung.mjs";
 
 const CO_MAU = process.argv.indexOf("--mau");
 const MAU = CO_MAU > 0 ? process.argv[CO_MAU + 1] : join(GOC, "collector/contract/mau");
@@ -39,21 +40,21 @@ const loi = [];
 const cacTen = new Map(bang);
 const { ban } = lietKho();
 for (const b of ban) if (!cacTen.has(b.nguon) && !(b.nguon in HOP_DONG.nguon) && !(b.nguon in HOP_DONG.khongThu)) cacTen.set(b.nguon, null);
-/** Mọi mảnh chữ tố ra tên nguồn: trọn tên, và từ đầu của tên (luật của cheTen). Từ đầu là mã sNN hay từ chung của ngành web thì không tố ra
- *  ai: thay bằng nhãn tên miền chính của tên (tên không phải tên miền thì phần còn lại). Tên miền giả «example» (RFC 2606) cũng là tên một thư mục thử trong kho, không phải nguồn. */
-const TU_CHUNG = /^(s\d\d|api|www|web|app|example)$/i;
-const manh = new Map();
-for (const ten of cacTen.keys()) {
-  if (ten in HOP_DONG.nguon || ten in HOP_DONG.khongThu || (!bang.has(ten) && TU_CHUNG.test(ten))) continue;
-  manh.set(ten, false);
-  const [dau, ...con] = ten.split("-");
-  if (dau === ten || dau.length < 3) continue;
-  if (!TU_CHUNG.test(dau)) manh.set(dau, dau.length === 3);
-  else if (!/^s\d\d$/i.test(dau)) { const nh = con.join("-").split("."); manh.set(nh.length > 1 ? nh.at(-2) : nh[0], false); }
-}
-const coTen = (chu) => [...manh].some(([t, rieng]) => new RegExp(rieng ? `(?<![a-z0-9])${RegExp.escape(t)}(?![a-z0-9])` : RegExp.escape(t), "i").test(chu));
+// Dò bằng bộ chung của kho (ON7, cờ match_whole của migration 112), đọc cả tên hiển thị lẫn định danh trong sổ. Hai chỗ thêm riêng:
+// bỏ mục là khoá của bảng khuôn (sNN-<việc>, công khai sẵn trong mã), và thêm tên thư mục của kho mà sổ chưa có, khớp trọn tên.
+// «example» là tên miền giả (RFC 2606) của bộ mẫu, trùng tên một thư mục thử trong kho.
+const { findSourceNames, nameVariants } = await napTep(join(GOC, "pipeline/lib/mask-source-names.mjs"));
+const { docSourceNameEntries } = await napTep(join(GOC, "pipeline/lib/source-name-entries.mjs"));
+const pg = createRequire(join(CHINH, "app/package.json"))("pg");
+const db = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+await db.connect();
+const khoaBang = (t) => t in HOP_DONG.nguon || t in HOP_DONG.khongThu;
+const tenSo = (await docSourceNameEntries(db).finally(() => db.end())).filter((e) => !khoaBang(e.realName));
+if (tenSo.length === 0) thoat(2, "sổ nguồn rỗng: không soát được tên");
+const tenDo = [...tenSo, ...[...cacTen.keys()].filter((t) => !bang.has(t) && t !== "example").map((t) => ({ code: "nguồn ẩn", realName: t, wholeOnly: true }))];
+const coTen = (chu) => findSourceNames(chu, tenDo).length > 0;
 let loTen = 0;
-for (const t of tepMau) if (coTen(t.chu)) { loTen++; loi.push(`${t.ten} (${t.tu}): còn tên nguồn thật`); }
+for (const t of tepMau) if (coTen(t.chu)) { loTen++; loi.push(`${t.ten} (${t.tu}): còn tên nguồn thật (${[...new Set(findSourceNames(t.chu, tenDo).map((h) => h.code))].join(", ")})`); }
 
 // 2. Giá trị: gom mọi lá và khoá động, trừ đường đã khai tập đóng.
 const tapDong = tepMau.filter((t) => t.ten === "tap-dong.json").map((t) => JSON.parse(t.chu));
@@ -100,7 +101,11 @@ const duLieu = (gt) => Object.fromEntries([...gt].map(([k, v]) => [k, [...v.keys
 const theoI = new Map(ds.map((d) => [d.i, d]));
 const trung = new Map(), moi = [];
 let muc = 0;
-await chiaLuong(LUONG, ds, { giaTri: duLieu(giaTri) }, (r) => {
+// Số giả của S09 so với bản thu thật của MỌI cặp: khoảng số thứ tự thật của nguồn này đã đụng số giả một lần (26/12).
+const cuaS09 = new Set([...giaTri].filter(([k]) => k.startsWith("s09-danh-ba@")).flatMap(([, v]) => [...v.keys()]).filter((v) => /^\d+(\.\d+)?$/.test(v)));
+const ngoaiCap = new Map();
+await chiaLuong(LUONG, ds, { giaTri: duLieu(giaTri), moiCap: [...cuaS09] }, (r) => {
+  if (r.ngoai) ngoaiCap.set(theoI.get(r.i).cap, Math.max(r.ngoai, ngoaiCap.get(theoI.get(r.i).cap) ?? 0));
   const b = theoI.get(r.i);
   muc += r.muc;
   trung.set(b.cap, new Set([...(trung.get(b.cap) ?? []), ...r.trung]));
@@ -120,6 +125,8 @@ for (const [cap, gt] of [...giaTri].sort(([a], [b]) => a.localeCompare(b, "en", 
 }
 console.log(`nguồn soát: ${tepMau.filter((t) => t.tu === "cây").length} tệp ở cây, ${daThay.size} bản tệp trên ${nhanh.length} nhánh đã đẩy · ${ds.length} bản thu thật, ${muc} mục`);
 if (JSON.stringify(khongThat.sort()) !== JSON.stringify([...KHONG_CO_THAT].sort())) loi.push(`cặp không có bản thật là [${khongThat.join(", ")}], đã khai [${KHONG_CO_THAT.join(", ")}]`);
+console.log(`số giả của S09 (${cuaS09.size} số) so với bản thật của cả ${soBan.size} cặp có bản: ${ngoaiCap.size ? `trùng ở ${[...ngoaiCap].map(([c, n]) => `${c} (${n})`).join(", ")}` : "không trùng"}`);
+for (const [c, n] of ngoaiCap) loi.push(`số giả của S09 trùng ${n} giá trị thật ở ${c}`);
 if (giaTri.size !== 21) loi.push(`${giaTri.size} cặp mẫu, cần 21`);
 
 // 4. Chiều đỏ: cấy một tên ba ký tự, một số năm chữ số và một tên nguồn thật vào bản chép trong bộ nhớ.
@@ -131,9 +138,10 @@ for (const [ten, x, v] of [["tên ba ký tự", mChu, mChu.chu], ["số năm ch�
   console.log(`chiều đỏ, cấy ${ten} thật: ${bat ? "bị bắt" : "LỌT"}`);
   if (!bat) loi.push(`cấy ${ten} thật không bị bắt`);
 }
-const lot = [...manh.keys()].filter((t) => !coTen(`{"x":"https://${t}.example.invalid/mau-1"}`)), oan = coTen('{"x":"https://example.invalid/mau-1","S02 cửa API":{},"y":"s16-thuoc-tinh"}');
-const batTen = manh.size > 5 && lot.length === 0 && !oan;
-console.log(`chiều đỏ, cấy từng mảnh tên nguồn thật (${manh.size} mảnh): ${lot.length ? `LỌT ${lot.length}` : "bị bắt"}; chữ giả hợp lệ: ${oan ? "BÁO OAN" : "không báo"}`);
+const manh = [...new Set(tenDo.flatMap((e) => nameVariants(e.realName, { wholeOnly: e.wholeOnly })))];
+const lot = manh.filter((t) => !coTen(`{"x":"https://${t}.example.invalid/mau-1"}`)), oan = coTen('{"x":"https://example.invalid/mau-1","S02 cửa API":{},"y":"s16-thuoc-tinh"}');
+const batTen = lot.length === 0 && !oan;
+console.log(`chiều đỏ, cấy từng dạng của tên nguồn thật (${tenDo.length} tên, ${manh.length} dạng): ${lot.length ? `LỌT ${lot.length}` : "bị bắt"}; chữ giả hợp lệ: ${oan ? "BÁO OAN" : "không báo"}`);
 if (!batTen) loi.push("cấy tên nguồn thật không bị bắt");
 
 console.log(`mẫu ${loi.length ? "CHƯA SẠCH" : "sạch"}: ${loTen} tên nguồn thật, ${soTrung} giá trị trùng ngoài tập đóng · ${Math.round((Date.now() - t0) / 1000)} s`);
