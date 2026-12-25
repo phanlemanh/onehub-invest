@@ -2,8 +2,8 @@
   "khoa": "S02",
   "phienBan": 3,
   "bang": [
-    {"ban": "loai-khac-ban-that", "ten": "airdna_markets", "soDong": 1, "theo": "airdna_id", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"900001": {"name": "mau-83", "country_code": "mau-86", "meta.metrics.market_score": 900078, "meta.metrics.revenue": 900079}}},
-    {"ban": "{TEN_DAU}-v2-timeseries-ban-that", "ten": "airdna_market_metrics", "soDong": 1, "theo": "metric", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"adr": {"period": "2001-01", "value": 900107}}}
+    {"ban": "loai-khac-ban-that", "ten": "airdna_markets", "soDong": 1, "theo": "airdna_id", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"900001": {"name": "mau-81", "country_code": "mau-84", "meta.metrics.market_score": 900077, "meta.metrics.revenue": 900078}}},
+    {"ban": "{TEN_DAU}-v2-timeseries-ban-that", "ten": "airdna_market_metrics", "soDong": 1, "theo": "metric", "loc": {"cot": "airdna_id", "giaTri": ["900001"]}, "dong": {"adr": {"period": "2001-01", "value": 900105}}}
   ],
   "mangNghia": ["airdna_markets.name", "airdna_markets.meta.metrics.revenue", "airdna_market_metrics.value"]
 }
