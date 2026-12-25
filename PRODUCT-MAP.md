@@ -12,8 +12,8 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>353 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>354 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>231 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -96,6 +96,7 @@ flowchart TD
 - Người vận hành mở trang đo hằng ngày và thấy phân bố tin theo sáu mức gắn (căn, trục, toà, phân khu, dự án, phường) theo nguồn × vùng × loại nhà, kèm cảnh báo khi một ô giảm (`chi-so-muc-gan`)
 - Thước chm_api của hồ sơ chuyển hướng mã thị trường xanh lại trên main — ô insights của ma trận data-api đo 410 cho cả mã ngắn và mã dài, tám ô còn lại giữ chiều đỏ (HT44) (`chm-api-sau-insights-410`)
 - Đọc gộp tin S03 (chữ, mọi ảnh, thẻ nhóm) ra 17 ô với bảng chọn model theo ô, mặc định Haiku 5.5 (`chon-model-theo-o`)
+- Một lệnh nói từng nguồn đang thu có đạt bốn chuẩn đầu ra không: đúng khuôn, tươi, đủ, trong nhịp và trần (`chuan-dau-ra-cua-nguon`)
 - Luật ghép căn và bảng so thẻ duyệt so ô đường theo tên đường — bỏ ngõ/ngách/hẻm/số nhà và đuôi địa chỉ, không còn loại oan «đường khác» (`chuan-hoa-o-duong`)
 - Job cloud-sync thoát khác 0 khi bất kỳ bước nào hỏng, và push-ops-facts kết nối theo DATABASE_URL (`cloud-sync-bao-loi-that`)
 - Lượt đồng bộ cloud hỏng quá N lần mỗi giờ thì check-freshness đỏ và chủ kho được báo (`cloud-sync-hong-phai-bao`)
@@ -328,6 +329,7 @@ flowchart TD
 - Trang Thu thập (Ops, máy thu và cloud) và audit-all thôi hiện lớp, hàng, dòng đỏ của Kev; phễu hook gọi đúng tên và thôi đếm đôi (`bo-lop-kev-o-ops-va-audit`)
 - ca E4b đối chiếu tin rao nạp danh sách che qua hàm chung có cờ khớp nguyên cụm — main thôi đỏ sau khi áp che-ten (`ca-doi-chieu-tin-rao-nap-co-khop-cum`)
 - Ca dữ liệu thật của danh bạ vật thể xanh lại sau DA42, và ba mục ngoài hợp đồng của DA72 (DA73) (`ca-du-lieu-that-danh-ba-vat-the`)
+- Ca thử chia trần của lượt nạp S03 chỉ đếm và dọn tiến trình của chính nó, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau (`ca-thu-chia-tran-khong-giet-phien-khac`)
 - Ca thử W5 và W8 của script thu số S06 chỉ gửi TERM khi bộ thu giả và script đều đã gắn bẫy tín hiệu, nên CI không đỏ vì máy chạy chậm (`ca-thu-s06-khong-truot-thoi-diem`) — đã giao — máy thông, bằng chứng xanh-sạch
 - Script đo ba vai của Căn giá tốt bỏ qua dòng sổ nguồn không có tên, không gãy giữa chừng và không báo «lộ tên nguồn» giả trên mọi trang (`can-gia-tot-ba-vai-ten-nguon-trong`)
 - Người vận hành thấy đúng tên người đăng, đúng lý do rời danh sách của căn đắt hơn thước, và đường về danh sách không quay lại chính trang một căn (`can-gia-tot-sua-ba-loi`)

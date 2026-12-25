@@ -154,4 +154,8 @@ bốn mã 1, 2, 4, 16 về 25 · 13 · 11 · 24, mã 3 giữ 8. Hai khối lện
 
 ## Đã làm
 
-_Chưa áp._
+- Bước 0a: Mạnh ký Cổng Bằng chứng 25/12.
+- Bước 0b: Mạnh gõ lời đẩy trong phiên DA83 lúc 2026-12-25T07:52:23Z, nguyên văn «Cho đẩy data-api 0.3.2 lên vnre.io, và quay về 0.3.1 nếu phải lùi».
+- Bước 0c: xong 25/12, ghim lại trên `3796546ba`.
+
+_Bước 1 tới 5 chưa làm._
