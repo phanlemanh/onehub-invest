@@ -15,7 +15,10 @@ git -C ~/dev/onehub-invest pull --ff-only origin main
 
 Trên bản chép DB máy thu ở M5, ngày 25/12, đầu ra gốc ở `discovery/chay-thu-2512.txt`:
 
-@@SO@@
+- Chạy cả hai hàm ở mọi lần dò thật: 351044 lần gọi, không lệch lần nào, không bài nào ra xã qua tên cũ.
+- Mọi chữ bài với tên xã cũ của 34 thị trường: 7648028 cặp, 170 cặp ra xã, không lệch cặp nào.
+- Dựng tin bằng hàm cũ rồi hàm mới: 19665 tin và 259941 bài có phát biểu bằng nhau từng trường.
+- Cả bước dựng tin: 280,8 giây còn 159,7 giây, bớt 121,1 giây. Lượt đo nháp cùng ngày bớt 83 giây; phần bớt tuỳ tải máy, nên trên máy thu chỉ chờ từ 60 giây.
 
 ## 3. Sao lưu trước
 

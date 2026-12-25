@@ -1,0 +1,24 @@
+HT98 chạy thử trên bản chép DB máy thu ở M5 25/12, mã 439ce3b02 (probes/may-thu.sh), nguyên văn:
+bắt đầu 2026-12-25T02:01:34Z, ổ DB còn 149 GB
+db-thu: cụm dùng một lần one-invest-db-thu-87423 cổng 127.0.0.1:33727 — dựng cụm + migration 8 s
+chép xong 2026-12-25T02:03:44Z
+ĐẠT E1 hàm của cây khác thân hàm cũ; hàm cũ là bản chép nguyên văn của f173b6062
+  lượt «so» có ghi: 247.7 s, 351044 lần gọi · tải 7.3 7.1 7.6
+[1] lượt gọi thật: 351044 lần gọi, 0 lần ra xã, LỆCH 0
+[2] hàm cũ: cả lượt dựng tin 300.1 s, riêng hàm 132.0 s, 351044 lần gọi, 0 ra xã · tải 5.0 5.9 6.9
+[2] hàm mới: cả lượt dựng tin 160.6 s, riêng hàm 0.3 s, 351044 lần gọi, 0 ra xã · tải 6.2 6.6 6.9
+[2] hàm cũ: cả lượt dựng tin 261.5 s, riêng hàm 107.2 s, 351044 lần gọi, 0 ra xã · tải 7.6 6.8 7.0
+[2] hàm mới: cả lượt dựng tin 158.8 s, riêng hàm 0.4 s, 351044 lần gọi, 0 ra xã · tải 5.3 6.5 6.9
+[2] cấy một bài sai xã: cả lượt dựng tin 182.9 s, riêng hàm 0.3 s, 351044 lần gọi, 1 ra xã · tải 6.6 6.8 7.0
+ĐẠT E1 351044 lần gọi, bằng lượt chỉ chạy hàm cũ 351044, lệch 0
+ĐẠT E4 so cũ và cũ (đối chứng): 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+ĐẠT E4 so cũ và mới: 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+ĐẠT E4 so cũ và mới, lần hai: 19665 tin, khác 0; 259941 bài có phát biểu, khác 0
+ĐẠT E4 chiều đỏ: cấy một bài sai xã thì phép so thấy 1 tin khác
+ĐẠT E5 hàm mới 0.3 và 0.4 s; cả lượt 280.8 s còn 159.7 s, bớt 121.1 s
+ĐẠT E2 [3] 224942 chữ bài × 34 thị trường = 7648028 cặp, ra xã 170, lệch 0 · giây hàm cũ 2102, hàm mới 6.1 · 277 s đồng hồ
+    bản hỏng «bỏ soát hết tên» lệch 0 — dữ liệu thật không phân biệt được, ca của test lo
+ĐẠT E2 bản hỏng «lấy tên ngắn nhất» lệch 2
+    bản hỏng «không nhường khi hai xã cùng độ dài» lệch 0 — dữ liệu thật không phân biệt được, ca của test lo
+ĐẠT mọi điều kiện
+may-thu thoát 0
