@@ -72,7 +72,15 @@ Danh sách phải đúng 22 tệp (đo 25/12 với cây 0.3.1 `422d1ad80`); có 
 
 1. PB43, PB44, DA83 đều ở `main`, và đã có lời ở bước 0c.
 2. Chạy lại phép đếm của PB45 số nhà dính tên đường trên bản chép mới, ra **0**. Ngày 25/12 đếm được 0 trên 222.862 tin API và 0 trên 86.691 tin cổng Invest, nên
-   PB45 đã cất và bản này không chờ PB45. Lệnh đếm: giám sát gửi kèm lúc gọi bước 0b, ghi vào đây.
+   PB45 đã cất và bản này không chờ PB45. Phép đếm nằm ở nhánh `fix/so-nha-dinh-ten-duong`, chưa vào `main`; nó chỉ đọc bản chép DB máy thu trên M5 và tự từ chối
+   ở máy khác. Giám sát làm mới bản chép trước; chạy từ gốc cây sắp đẩy, trên M5, rồi xoá tệp vừa chép ra:
+
+   ```bash
+   git fetch -q origin fix/so-nha-dinh-ten-duong && mkdir -p _acceptance/so-nha-dinh-ten-duong/probes && git show d8d8297482c89fe39c766e11c9102eeaea0ce6bf:_acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts > _acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts && node --import ./data-api/node_modules/tsx/dist/esm/index.mjs _acceptance/so-nha-dinh-ten-duong/probes/dem-ca.mts
+   ```
+
+   Chỉ mã thoát **0** kèm dòng «KẾT LUẬN: 0 tin dính» mới được đẩy. Mã 2 là có tin dính: dừng, mở lại PB45. Mã 1 là phép đếm hỏng, 3 là chạy nhầm máy, 4 là không đọc
+   được DB: chưa đếm được gì, không đẩy. Đọc thêm dòng «mốc bản chép» để chắc bản chép là bản mới.
 3. Đo lại danh sách tệp ở trên (sẽ thêm tệp của PB44), và trang nhật ký chỉ có một mục 0.3.2.
 
 ```bash
