@@ -5,6 +5,8 @@
 //   - diện tích > 0 → living_area + building_area_total (cao tầng) hay lot_size_area (thấp tầng); PN, WC > 0 → bedrooms /
 //     bathrooms; 0 hay trống = chưa có;
 //   - loại hình: 11 mã → apartment / house / commercial (shophouse = commercial, Mạnh duyệt Hỏi-4 18/11); UNDEF, mã lạ → bỏ;
+//     shophouse ở nhà thấp tầng → bỏ với lý do «shophouse» (DA81; ROADMAP §3 mục 81: có đất riêng là nhà phố, đổi mã sau DA12 —
+//     hàng đổi bảng quy đổi gỡ luật này);
 //   - hướng: toà cao tầng lấy hướng ban công, thấp tầng lấy hướng cửa (Hỏi-2 18/11) → tám mã direction_faces; hai mã nối
 //     gạch (căn góc) → hai phát biểu; OTHER, trống, mã lạ → bỏ;
 //   - tầng, giá: không phát biểu (tầng ở units.floor; giá đọc qua view v_s16_gia_cdt — ADR-0016 §7.1);
@@ -28,6 +30,9 @@ export const LOAI_HINH_S16 = Object.freeze({
   DETACHED_SHOP: PT.commercial,
   COMMERCIAL_SERVICE: PT.commercial,
 });
+
+/** Năm mã shophouse của nguồn. Ở nhà LOW_RISE thì chưa ghi loại hình, ở toà nào cũng vậy. */
+export const SHOPHOUSE_S16 = Object.freeze(["SHOP_HOUSE", "ROW_SHOP_HOUSE", "SEMI_DETACHED_SHOP", "DETACHED_SHOP", "SHOP_VILLA"]);
 
 const HUONG = Object.freeze({
   N: H.north, S: H.south, E: H.east, W: H.west,
@@ -78,7 +83,8 @@ export function phatBieuTuDong(r) {
     else bo.push({ field, ly_do: v === null ? "trong" : "bang-0" });
   }
   const lh = String(r.property_type ?? "").trim().toUpperCase();
-  if (LOAI_HINH_S16[lh]) phat.push({ field: F.property_type, value: LOAI_HINH_S16[lh] });
+  if (cao === "LOW_RISE" && SHOPHOUSE_S16.includes(lh)) bo.push({ field: F.property_type, ly_do: "shophouse" });
+  else if (LOAI_HINH_S16[lh]) phat.push({ field: F.property_type, value: LOAI_HINH_S16[lh] });
   else bo.push({ field: F.property_type, ly_do: lh === "" ? "trong" : lh === "UNDEF" ? "undef" : "ma-la" });
   if (cao === "HIGH_RISE" || cao === "LOW_RISE") {
     const h = chuanHuong(cao === "HIGH_RISE" ? r.balcony_direction : r.direction);
