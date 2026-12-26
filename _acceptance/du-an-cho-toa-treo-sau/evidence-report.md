@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7e77e78bc60fbdd8b0a0d78b3a4e4c0bdc437228
+verified_commit: f7f6451d586f3e52c8f21e6c7aec7605d0e32d6a
 human_signoff: Mạnh 2026-12-24
 ---
 
@@ -242,3 +242,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: E1–E14 đều đạt, các lệnh suite hồi quy đều đạt.
+
+### Re-pin lần 1 — 2026-12-25, do DA83, PB43, PB44 đổi mã data-api và sổ dự án
+run_id: repin-20261225T113305Z-51674
+sha: f7f6451d586f3e52c8f21e6c7aec7605d0e32d6a · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E2 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E3 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E4 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E5 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E6 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E7 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E8 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E12 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E13 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E14 (vùng bị chạm: data-api/src/lib/du-an-gan-nhat.ts), E9 (vùng bị chạm: data-api/src/contract/property.ts), E10 (vùng bị chạm: data-api/src/routes/listings.ts), E11 (vùng bị chạm: data-api/src/contract/listing.ts)
