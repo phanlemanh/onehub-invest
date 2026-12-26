@@ -21,7 +21,9 @@ một cờ thu hẹp phạm vi, nên mọi lớp che, soát, chặn xoá đi cù
 - Không in mã tin, SĐT, tên người bán, tên nguồn thật ra màn hay vào hồ sơ; chỉ số đếm. Danh sách mã tin chỉ nằm ở `pipeline/logs/` của máy thu.
 - **Bên đối chứng** của E1–E5: cây ở commit main gần nhất mà nhánh đã lấy vào, có HT85 và HT98, chưa có mã PL22. `probes/cay-doi-chung.sh` tính bằng `git merge-base HEAD origin/main`, in sha,
   thoát 2 khi cây thiếu `pipeline/lib/chan-xoa-cloud.mjs` (HT85), thiếu `pipeline/lib/do-xa-cu.test.mjs` (HT98) hay đã có `pipeline/lan-nhanh-s03.mjs`. Cờ `--nhap` bỏ phép kiểm HT85, HT98 cho lượt đo ở phần A và in «đo nháp, không phải bằng chứng».
-- PR chỉ mở sau khi HT85 và HT98 đã vào main. Trước đó làm trên nhánh này, lấy đầu nhánh HT85 vào ở Việc 6.
+- PR chỉ mở sau khi HT85 và HT98 đã vào main. Trước đó làm trên nhánh này, lấy đầu nhánh HT85 vào ở Việc 6. Viết mã không chờ HT85 gộp (lời giám sát 26/12).
+- BT11 quyền dùng của nguồn một chỗ đang sửa `460_thuoc-do-tre.sql` và `thuoc-dang-den-invest.mjs` trước hàng này (tham số `$11` đổi từ «nguồn bị ẩn» sang «nguồn được phép»). Việc 8 viết trên bản đã có BT11, lấy danh sách nguồn từ tham số, không tự khai.
+- Số giây trên thẻ và hồ sơ luôn ghi kèm tải máy lúc đo và số tương ứng trong nhật ký máy thu. Phần giây HT98 rút được không tính vào số của hàng này.
 
 ## Điều đọc mã mới thấy, khác thiết kế
 
@@ -40,7 +42,7 @@ một cờ thu hẹp phạm vi, nên mọi lớp che, soát, chặn xoá đi cù
 | E1–E4, bên đối chứng | sha main ngay trước commit mã đầu tiên của hàng, đã có HT85 và HT98 | main gần nhất nhánh đã lấy vào, có HT85 và HT98, chưa có mã PL22 | viết mã trước khi HT85 và HT98 gộp thì sha đang ghi không tồn tại; bên đối chứng vẫn là mã trước hàng này |
 | E1–E5, E9, E10, danh sách tệp theo dõi | chưa có tệp mới | thêm `ghi-phan-doi.mjs`, `do-phuong.mjs`, `s03-nhip-15.sh` đúng phép đo của từng tệp | thiếu thì sửa tệp ấy mà kết quả đo cũ vẫn được coi là còn mới |
 
-Không tiêu chí, ngưỡng hay phạm vi nào đổi. Mạnh nhận thì sửa `evals.yaml` ở commit đầu tiên, trước mọi mã, kèm một dòng sổ quyết định.
+Không tiêu chí, ngưỡng hay phạm vi nào đổi. Mạnh nhận thì sửa `evals.yaml` ở commit đầu tiên, trước mọi mã, kèm một dòng sổ quyết định; cùng commit thêm hai dòng chú thích đầu tệp: trần `pipeline_that` 180 phút, `app_ui` 60 phút.
 
 ## Dễ sai mà ít ai thử
 
@@ -184,6 +186,7 @@ ghiSo(c, { …, rieng })     // rieng: chỉ ghi dòng gửi, dòng rút và `lu
 **Tệp:** `lan-nhanh-s03.mjs`, `460_thuoc-do-tre.sql`, `thuoc-dang-den-invest.mjs` và test; `probes/thuoc.sh`.
 
 - Đẩy riêng xong mới ghi một dòng vào `pipeline/logs/day-rieng.jsonl`: `{run, bat_dau, xong, gui: [mã tin], rut: [mã tin]}`. Không in dòng `sync xong`, nên các bộ đọc nhật ký cũ không đếm nhầm.
+- Bắt đầu việc này khi BT11 đã vào main; chưa vào thì làm Việc 9 trước. Không chép tay phần của BT11.
 - 460 thêm tham số `$12` là các lượt đẩy riêng; giờ hiện của tin S03 = sớm hơn giữa lượt thường đầu tiên và lượt đẩy riêng đầu tiên **có mã tin ấy**, cùng luật `bat_dau ≥ san_sang`. Thêm cột `ket_30`: tin hiện được, quá 30 phút từ lúc vào
   máy mà chưa có giờ hiện. Vắng tệp thì mảng rỗng, số không đổi so với hôm nay.
 - `THUOC.S03 = { p50: 10, p90: 30 }`, S06 giữ 30 và 120. Dòng làm giàu lấy từ `thuoc-vong-phut.mjs`, in riêng.
@@ -201,6 +204,7 @@ ghiSo(c, { …, rieng })     // rieng: chỉ ghi dòng gửi, dòng rút và `lu
 
 - Bật thì lượt nhanh chờ khoá DB 45 giây thay cho 10, vì bước giá mồi giữ dòng tin khoảng 25 giây; lỗi khoá chéo (`40P01`) tính là bỏ lượt.
 - Cảnh báo: lượt nhanh hỏng ba lần liền (ngưỡng của tác vụ từ 2 lên 3, đổi cùng lúc với lịch 5 phút); mọi lượt trong một giờ dài quá 240 giây; đối soát đêm khác 0.
+- Sửa phần dưới mốc làn của `zalo-import-daily.sh`: nhắn đầu mối liên làn trước khi mở tệp, gửi bản sửa cho đầu mối xem trước khi commit.
 - **Giao làn ZCode qua đầu mối liên làn** (không tự sửa): plist nạp nhanh 5 phút cả ngày đêm, plist mới cho `s03-nhip-15.sh`, phần tệp bọc phía trên mốc làn nếu cần. Lời giao soạn ở `ap.md`, gửi sau khi Mạnh cho đổi lịch.
 - [ ] Ca E9 (lệnh node giả, rồi bộ nạp và bộ dựng tin thật), E10, phần cảnh báo của E12. Các test hiện có của tệp bọc phải xanh nguyên văn ở `tat`. Commit.
 
