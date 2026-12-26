@@ -1,5 +1,5 @@
 // hang-ngay.ts — PL34 `doc-gop-hang-ngay`: đọc gộp toàn bộ bài S03 mới của một ngày (giờ VN) đã khử trùng theo tin, bằng
-// model của bảng chọn PL30, trần tiền theo NGÀY CHI (giờ VN lúc chạy), chạy lại không gọi lại bài đã đọc.
+// model của bảng chọn PL30, chạy lại không gọi lại bài đã đọc.
 // Luật 7: chỉ ghi silver_labels + ai_calls (qua chayLuot). Thiết kế: docs/superpowers/specs/2026-11-08-doc-gop-hang-ngay-design.md.
 import { keHoach, napCauHinh } from "./cau-hinh.js";
 import { chayLuot, dongDung, uocThe, type TomTatChay } from "./chay.js";
@@ -12,12 +12,13 @@ import { khuTrung } from "../../../../pipeline/lib/eval-labels.mjs";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { testMarker } from "../../../../pipeline/lib/test-posts.mjs";
 
-export const TRAN_NGAY_MAC_DINH = 20;
 export const DONG_CHAM_TRAN = "CHAM TRAN DOC GOP HANG NGAY";
 const VN_MS = 7 * 3600e3;
 
 export type CoHangNgay = {
-  ngay?: string; tranNgayUsd: number; cauHinh?: string; thu: boolean;
+  ngay?: string;
+  /** Trần riêng của bước đọc theo ngày chi (giờ VN lúc chạy); null thì chỉ có trần chung của kho (runtime/tran-chung.ts). */
+  tranNgayUsd: number | null; cauHinh?: string; thu: boolean;
   /** HT6: số lời cùng lúc (cờ --song-song hay biến DOC_GOP_SONG_SONG; mặc định 1). */
   songSong?: number;
   /** HT6: mốc hết giờ (cờ --het-gio hay biến DOC_GOP_HET_GIO, ISO). */
@@ -26,9 +27,9 @@ export type CoHangNgay = {
 export type TomTatHangNgay = {
   ngay_bai: string; ngay_chi: string; tho: number; bai_thu: number; su_kien: number; trung: number; don_vi: number;
   da_doc: number; bo: number; can_goi: number; goi: number; loi: number; json_hong: number; ghi: number; usd: number;
-  chi_ngay_truoc: number; tran: number; cham_tran: boolean; con_lai: number; uoc_usd: number;
+  chi_ngay_truoc: number; tran: number | null; cham_tran: boolean; con_lai: number; uoc_usd: number;
   dung?: "het-tien" | "khoa" | null; loi_dung?: string | null; chuyen_duong?: string[];
-  het_gio?: boolean; bay_max?: number;
+  het_gio?: boolean; bay_max?: number; tran_chung?: string;
 };
 /** Mã thoát: 0 xong · 1 mọi lời gọi hỏng hoặc dừng vì khoá sai · 3 chạm trần · 4 dừng vì hết tiền (goi-thang-anthropic) ·
  * 6 đang có lượt đọc gộp khác (HT6) · 75 hết giờ, dừng đúng hẹn — đi tiếp, lượt sau đọc nốt (HT6, thống nhất với ZCode qua LL). */
@@ -80,8 +81,8 @@ export function docCoHangNgay(argv: string[], env: NodeJS.ProcessEnv = process.e
   const ngay = m.get("--ngay");
   if (ngay !== undefined && !ngayHopLe(ngay)) throw new Error(`NGAY SAI KHUON: ${ngay} (can YYYY-MM-DD)`);
   const tranTho = m.get("--tran-ngay-usd");
-  const tran = tranTho === undefined ? TRAN_NGAY_MAC_DINH : Number(tranTho);
-  if (tranTho !== undefined && (tranTho.trim() === "" || !Number.isFinite(tran) || tran < 0)) throw new Error(`TRAN SAI: ${tranTho} (can so USD >= 0)`);
+  const tran = tranTho === undefined ? null : Number(tranTho);
+  if (tran !== null && (tranTho!.trim() === "" || !Number.isFinite(tran) || tran < 0)) throw new Error(`TRAN SAI: ${tranTho} (can so USD >= 0)`);
   const songSong = m.has("--song-song") ? docSongSong(m.get("--song-song"), "--song-song") : docSongSong(env.DOC_GOP_SONG_SONG, "DOC_GOP_SONG_SONG");
   const hetGio = m.has("--het-gio") ? docHetGio(m.get("--het-gio"), "--het-gio") : docHetGio(env.DOC_GOP_HET_GIO, "DOC_GOP_HET_GIO");
   return { ngay, tranNgayUsd: tran, cauHinh: m.get("--cau-hinh"), thu: m.has("--thu"), songSong, hetGio };
@@ -165,7 +166,7 @@ export async function chayHangNgay(o: {
     chi_ngay_truoc: chiTruoc, tran: o.co.tranNgayUsd, cham_tran: false, con_lai: 0, uoc_usd: Number(uocUsd.toFixed(6)),
   };
   const seGoi = canDoc.map((t) => t.post_id);
-  log(`hang-ngay ${ngayBai} (chi ${ngayChi}): ${pv.tho} bai tho, ${pv.donVi.length} don vi, ${daDocSo} da doc, ${canDoc.length} can goi, uoc ${uocUsd.toFixed(4)} USD / tran ${o.co.tranNgayUsd} (da chi ${chiTruoc.toFixed(4)})`);
+  log(`hang-ngay ${ngayBai} (chi ${ngayChi}): ${pv.tho} bai tho, ${pv.donVi.length} don vi, ${daDocSo} da doc, ${canDoc.length} can goi, uoc ${uocUsd.toFixed(4)} USD / tran ${o.co.tranNgayUsd ?? "chung"} (da chi ${chiTruoc.toFixed(4)})`);
   if (o.co.thu) return { ma: 0, tomTat: tom, seGoi };
 
   // HT6: một lượt thật tại một thời điểm — lượt bù lỡ chồng lượt đêm thì lượt sau lui, không gọi đôi, không giữ chỗ tiền đôi.
@@ -181,7 +182,7 @@ export async function chayHangNgay(o: {
   }
 
   async function chayCoKhoa(): Promise<KetQuaHangNgay> {
-  const conTran = Math.min(o.co.tranNgayUsd - chiTruoc, o.tranLuotConLai ?? Infinity);
+  const conTran = Math.min(o.co.tranNgayUsd === null ? Infinity : o.co.tranNgayUsd - chiTruoc, o.tranLuotConLai ?? Infinity);
   let kq: TomTatChay | null = null;
   if (canDoc.length && conTran <= 0) {
     tom.cham_tran = true;
@@ -195,7 +196,7 @@ export async function chayHangNgay(o: {
         runId: `pl34-${ngayChi}-b${ngayBai}-${o.nhanRun ? `${o.nhanRun}-` : ""}${bayGio.toISOString()}`,
       },
     });
-    Object.assign(tom, { goi: kq.goi, loi: kq.loi, json_hong: kq.hong, ghi: kq.ghi, usd: Number(kq.usd.toFixed(6)), cham_tran: kq.dungTran, con_lai: kq.conLai, dung: kq.dung, loi_dung: kq.loiDung, chuyen_duong: kq.chuyenDuong, het_gio: kq.hetGio, bay_max: kq.bayMax });
+    Object.assign(tom, { goi: kq.goi, loi: kq.loi, json_hong: kq.hong, ghi: kq.ghi, usd: Number(kq.usd.toFixed(6)), cham_tran: kq.dungTran, con_lai: kq.conLai, dung: kq.dung, loi_dung: kq.loiDung, chuyen_duong: kq.chuyenDuong, het_gio: kq.hetGio, bay_max: kq.bayMax, ...(kq.tranChung ? { tran_chung: kq.tranChung } : {}) });
     for (const d of kq.chuyenDuong) logLoi(d); // stderr: cảnh báo bám vào «credit một đường đã cạn»
   }
   if (kq?.dung) {
@@ -203,7 +204,9 @@ export async function chayHangNgay(o: {
     return { ma: kq.dung === "het-tien" ? 4 : 1, tomTat: tom, seGoi };
   }
   if (tom.cham_tran) {
-    logLoi(`${DONG_CHAM_TRAN} ${o.co.tranNgayUsd} USD ngay ${ngayChi}: da chi ${(chiTruoc + tom.usd).toFixed(4)}, con lai ${tom.con_lai} loi goi`);
+    logLoi(tom.tran_chung
+      ? `${DONG_CHAM_TRAN}: ${tom.tran_chung}, con lai ${tom.con_lai} loi goi`
+      : `${DONG_CHAM_TRAN} ${o.co.tranNgayUsd ?? "cua luot"} USD ngay ${ngayChi}: da chi ${(chiTruoc + tom.usd).toFixed(4)}, con lai ${tom.con_lai} loi goi`);
     return { ma: 3, tomTat: tom, seGoi };
   }
   if (kq && kq.goi > 0 && kq.loi + kq.hong === kq.goi) {
@@ -221,7 +224,7 @@ export async function chayHangNgay(o: {
 
 // ── HT6 lượt bù theo khoảng ngày ────────────────────────────────────────────────────────────────────────────────────────────
 export const BU_TOI_DA_NGAY = 14;
-export type CoBu = { tu: string; den: string; tranNgayUsd: number; tranLuotUsd: number | null; cauHinh?: string; thu: boolean; songSong?: number; hetGio?: Date | null };
+export type CoBu = { tu: string; den: string; tranNgayUsd: number | null; tranLuotUsd: number | null; cauHinh?: string; thu: boolean; songSong?: number; hetGio?: Date | null };
 const CO_BU = new Set(["--tu", "--den", "--tran-ngay-usd", "--tran-luot-usd", "--cau-hinh", "--thu", "--song-song", "--het-gio"]);
 
 /** Cờ của lệnh bu; sai thì ném lỗi gọi tên chỗ sai (lệnh thoát 2, chưa nối DB). */
@@ -249,7 +252,7 @@ export function docCoBu(argv: string[], env: NodeJS.ProcessEnv = process.env): C
   };
   const hn = docCoHangNgay([...(m.has("--song-song") ? ["--song-song", m.get("--song-song")!] : []), ...(m.has("--het-gio") ? ["--het-gio", m.get("--het-gio")!] : [])], env);
   return {
-    tu, den, tranNgayUsd: so("--tran-ngay-usd") ?? TRAN_NGAY_MAC_DINH, tranLuotUsd: so("--tran-luot-usd"), cauHinh: m.get("--cau-hinh"),
+    tu, den, tranNgayUsd: so("--tran-ngay-usd"), tranLuotUsd: so("--tran-luot-usd"), cauHinh: m.get("--cau-hinh"),
     thu: m.has("--thu"), songSong: hn.songSong, hetGio: hn.hetGio,
   };
 }
@@ -263,7 +266,7 @@ export function cacNgay(tu: string, den: string): string[] {
 
 export type KetQuaBu = { ma: KetQuaHangNgay["ma"]; ngay: TomTatHangNgay[]; tong: { ngay: number; don_vi: number; da_doc: number; can_goi: number; uoc_usd: number; goi: number; usd: number } };
 
-/** Lượt bù: chạy hang-ngay cho từng ngày bài từ cũ tới mới, chung trần ngày chi với lượt đêm, thêm trần riêng của lượt.
+/** Lượt bù: chạy hang-ngay cho từng ngày bài từ cũ tới mới, chung trần với lượt đêm, thêm trần riêng của lượt.
  * Dừng ở mã khác 0 đầu tiên (trừ ngày không có gì để gọi). In một dòng «bu tong». */
 export async function chayBu(o: {
   client: Q; co: CoBu; bayGio?: Date; taoModel?: TaoModel; taoAnthropic?: TaoAnthropic; recordCall?: RecordCall;

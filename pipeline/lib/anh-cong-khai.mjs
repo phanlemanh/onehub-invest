@@ -128,6 +128,10 @@ function dungKhuon(t) {
     && typeof t.giay_to === "boolean" && typeof t.lo_nguon === "boolean" && typeof t.quote === "string"
     && (t.quote.trim() !== "" || quoteRongHopLe(t));
 }
+/** Trần tiền chung từ chối lời gọi (HT87): cả lượt dừng, ảnh đã xét giữ kết quả. `ma` là mã thoát của lệnh: 4 hết trần, 7 không xét được trần. */
+export class LoiDungLuot extends Error {
+  constructor(lop, chu) { super(`${lop}: ${chu}`); this.name = "LoiDungLuot"; this.ma = lop === "het-tran-chung" ? 4 : 7; }
+}
 /** Quote rỗng hợp lệ khi và chỉ khi hai cờ đều false (bộ test AC5 chiều đỏ thay đúng lời gọi trong dungKhuon). */
 const quoteRongHopLe = (t) => t.giay_to === false && t.lo_nguon === false;
 
@@ -146,7 +150,8 @@ export async function kiemCong(webp, { goiModel, model, runId }) {
   let tra;
   try {
     tra = await goiModel({ model, cau_hoi: CAU_HOI_CONG, anh_webp_base64: webp.toString("base64") });
-  } catch {
+  } catch (e) {
+    if (e instanceof LoiDungLuot) throw e; // chưa gửi gì: ảnh này chưa được xét, không ghi loi_model
     return dong(KET_QUA.loi_model, null, CAN_CU_LOI.goi_loi);
   }
   // Phép kiểm khuôn bọc try riêng: giá trị lạ làm nó ném (null, đối tượng có getter ném) cũng là sai khuôn, không ném khỏi cổng.

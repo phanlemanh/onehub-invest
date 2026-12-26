@@ -14,8 +14,9 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createGateway, generateText } from "ai";
 import pg from "pg";
+import { sinhChu, taoModelGateway } from "../src/runtime/goi-model.js";
+import { dungVoiTran, laLoiTran } from "../src/runtime/tran-chung.js";
 import { chuKhongLink, danhSachAnhCum, docGhep, refsCuaDong } from "../../app/src/lib/labels-anh";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { danhSachAnh, luotTuDong } from "../../pipeline/lib/vlm-anh.mjs";
@@ -316,7 +317,6 @@ async function chay(co: Record<string, string>) {
   await mkdir(dir, { recursive: true });
   const tep = join(dir, `${m}.jsonl`);
   const daCo = new Set((await docJsonl<{ item_id: number; ok: boolean }>(tep)).filter((r) => r.ok || !co["lam-lai"]).map((r) => r.item_id));
-  const gw = createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY });
   const songSong = Number(co["song-song"] ?? 4);
   const hang = the.filter((t) => !daCo.has(t.item_id));
   let i = 0;
@@ -326,9 +326,9 @@ async function chay(co: Record<string, string>) {
     const t0 = Date.now();
     let r: Record<string, unknown>;
     try {
-      const kq = await generateText({
-        model: gw(MODELS[m].id), system: HUONG_DAN, messages: await tinNhan(t), temperature: 0, maxOutputTokens: 8000,
-        maxRetries: 1, abortSignal: AbortSignal.timeout(240_000), providerOptions: tuyChon(m),
+      const kq = await sinhChu({
+        model: taoModelGateway(MODELS[m].id, { viec: "doc-gop-3-model-s03", soLanGui: 1 }), system: HUONG_DAN, messages: await tinNhan(t), temperature: 0, maxOutputTokens: 8000,
+        abortSignal: AbortSignal.timeout(240_000), providerOptions: tuyChon(m),
       });
       const vao = kq.usage?.inputTokens ?? null, ra = kq.usage?.outputTokens ?? null;
       const that = chiPhiGateway(kq.providerMetadata);
@@ -341,6 +341,7 @@ async function chay(co: Record<string, string>) {
         usd, usd_gateway: that, giay: (Date.now() - t0) / 1000, so_anh: t.anh.length,
       };
     } catch (e) {
+      if (laLoiTran(e)) throw e;
       r = { item_id: t.item_id, split: t.split, model: m, prompt: PROMPT_VERSION, prompt_sha: PROMPT_SHA, ok: false, loi: String((e as Error)?.message ?? e).slice(0, 300), giay: (Date.now() - t0) / 1000, usd: 0 };
     }
     da += Number(r.usd ?? 0);
@@ -579,5 +580,9 @@ if (!viec[lenh]) {
   console.log("lệnh: chuan-bi | uoc | chay | cham | tong-ket");
   process.exitCode = 2;
 } else {
-  viec[lenh]().catch((e) => { console.error(e); process.exitCode = 1; });
+  viec[lenh]().catch((e) => {
+    const ma = dungVoiTran(e, "doc-gop-3-model", 4);
+    if (ma === null) console.error(e);
+    process.exitCode = ma ?? 1;
+  });
 }
