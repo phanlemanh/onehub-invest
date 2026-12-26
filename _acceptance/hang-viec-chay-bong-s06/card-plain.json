@@ -41,7 +41,7 @@
   },
   {
    "id": "OOS-1",
-   "p": "Chưa để hàng việc chạy thật và chưa cắt đôi lệnh hằng ngày; đó là hàng BT8."
+   "p": "Chưa để hàng việc chạy thật và chưa cắt đôi lệnh hằng ngày; đó là hàng BT8 cắt đôi lệnh chạy S06."
   },
   {
    "id": "OOS-2",
@@ -49,7 +49,7 @@
   },
   {
    "id": "OOS-3",
-   "p": "Chưa làm cho S02, S03, S05; đó là hàng BT15."
+   "p": "Chưa làm cho S02, S03, S05; đó là hàng BT15 cắt đôi ba lệnh còn lại."
   },
   {
    "id": "OOS-4",
@@ -57,7 +57,7 @@
   },
   {
    "id": "OOS-5",
-   "p": "Chưa quyết có chế biến phần đã thu hay không khi nguồn chặn giữa chừng; BT8 phải quyết. Lịch sử chưa có lượt nào như vậy."
+   "p": "Chưa quyết có chế biến phần đã thu hay không khi nguồn chặn giữa chừng; hàng BT8 cắt đôi lệnh chạy S06 phải quyết. Lịch sử chưa có lượt nào như vậy."
   },
   {
    "id": "OOS-6",
@@ -108,5 +108,6 @@
    "p": "Chưa rõ bộ thu ghi gì khi một vùng lỗi. Đã đọc bộ thu và sửa: phép thử dùng chính bộ thu bị cấy lỗi."
   }
  ],
- "scope_plain": "Bảy việc dưới đây không nằm trong vòng này."
+ "scope_plain": "Bảy việc dưới đây không nằm trong vòng này.",
+ "analyst_plain": "Hai phép kiểm E10 và E13 đạt cả trên mã cũ. Đó là chủ ý: chúng chỉ canh để vòng này không làm hỏng sổ lượt chạy đang có. Kết quả so với mã cũ lấy lại từ lượt chấm 2, vì bộ phép đo không đổi."
 }
