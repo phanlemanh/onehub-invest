@@ -112,13 +112,14 @@ test("PL22/gan-mot-lan: lượt ghi tính view gắn đúng một lần, dọn b
     } };
     const loi = await ghiDai(client, tuyChon).then(() => null, (e) => e.message);
     return { loi, tinhView: cau.filter((q) => /FROM offer_unit x/.test(q)).length, tao: cau.filter((q) => /CREATE TEMP TABLE/.test(q)).length,
-      cuoi: cau.filter((q) => /TEMP TABLE dtsr_gan|DROP TABLE/.test(q)).at(-1) };
+      tuDon: cau.some((q) => /CREATE TEMP TABLE dtsr_gan ON COMMIT DROP/.test(q)), giaoDich: cau.filter((q) => /^(BEGIN|COMMIT|ROLLBACK)$/.test(q)) };
   };
   const ghi = await chay({ write: true });
-  assert.deepEqual([ghi.loi, ghi.tinhView, ghi.tao], [null, 1, 1]);
+  assert.deepEqual([ghi.loi, ghi.tinhView, ghi.tao, ghi.tuDon], [null, 1, 1, true]);
+  assert.deepEqual(ghi.giaoDich, ["BEGIN", "COMMIT", "BEGIN", "COMMIT"], "phần tính và phần ghi mỗi phần một giao dịch");
   const hong = await chay({ write: true }, /percentile_cont/);
   assert.equal(hong.loi, "hỏng giả");
-  assert.match(hong.cuoi, /^DROP TABLE/, "hỏng giữa chừng mà bảng tạm còn lại");
+  assert.deepEqual(hong.giaoDich, ["BEGIN", "ROLLBACK"], "hỏng giữa phần tính mà giao dịch còn mở, bảng tạm còn lại");
   const dem = await chay({ write: false });
-  assert.deepEqual([dem.loi, dem.tinhView, dem.tao], [null, 2, 0]);
+  assert.deepEqual([dem.loi, dem.tinhView, dem.tao, dem.giaoDich], [null, 2, 0, []]);
 });

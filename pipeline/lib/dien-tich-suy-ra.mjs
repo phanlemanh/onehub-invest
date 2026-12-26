@@ -23,15 +23,19 @@ const NEN_GAN = cat("WITH tin AS", "), muc AS (");
 const BANG_GAN = "pg_temp.dtsr_gan";
 const quaBangTam = (sql) => sql.replace(NEN_GAN, () => `WITH gan AS (SELECT * FROM ${BANG_GAN}`);
 
-/** PL22: dựng nơi gắn một lần cho cả hai câu của lượt ghi (thử ngược, tập dải). Kết quả từng dòng như khi mỗi câu tự dựng. */
+/** PL22: dựng nơi gắn một lần cho cả hai câu của lượt ghi (thử ngược, tập dải). Kết quả từng dòng như khi mỗi câu tự dựng. Bảng tạm sống trong
+ *  một giao dịch riêng của phần tính nên tự mất khi xong hay khi lỗi; nơi gọi không được đang mở giao dịch (`ghiDai` cũng tự mở ở phần ghi). */
 async function voiGanTam(client, viec) {
-  await client.query(`DROP TABLE IF EXISTS ${BANG_GAN}`);
-  await client.query(`CREATE TEMP TABLE dtsr_gan AS ${NEN_GAN}) SELECT * FROM gan`);
+  await client.query("BEGIN");
   try {
+    await client.query(`CREATE TEMP TABLE dtsr_gan ON COMMIT DROP AS ${NEN_GAN}) SELECT * FROM gan`);
     await client.query(`ANALYZE ${BANG_GAN}`);
-    return await viec();
-  } finally {
-    await client.query(`DROP TABLE IF EXISTS ${BANG_GAN}`).catch(() => {});
+    const r = await viec();
+    await client.query("COMMIT");
+    return r;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
   }
 }
 
