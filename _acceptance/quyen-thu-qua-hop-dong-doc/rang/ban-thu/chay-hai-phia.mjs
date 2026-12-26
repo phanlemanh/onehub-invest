@@ -229,10 +229,11 @@ const EV = {
     const bamLo1 = path.join(tam, "bam-lo-1");
     const sau = path.join(tam, "sau-lo-1.mjs");
     // Chạy trong tiến trình lô 1, trước khi lô 1 ghi bản thu: đổi sổ rồi gọi bước phát thật ghi đúng tệp mà khối thu đọc.
+    // HOME khác hộp: trong hộp, tệp này là tệp mặc định của máy thu nên bước phát từ chối sổ của DB khác.
     writeFileSync(sau, `import { createRequire } from "node:module"; import { execFileSync } from "node:child_process"; import { writeFileSync } from "node:fs";
 const pg = createRequire(${JSON.stringify(path.join(GOC, "pipeline/package.json"))})("pg"); const c = new pg.Client({ connectionString: ${JSON.stringify(url)} });
 await c.connect(); await c.query("UPDATE source_registry SET status = 'paused', reason = 'bàn thử' WHERE code = 'S01'"); await c.end();
-execFileSync(process.execPath, [${JSON.stringify(path.join(GOC, "pipeline/lib/quyen-thu/phat.mjs"))}], { env: { ...process.env, DATABASE_URL: ${JSON.stringify(url)}, QUYEN_THU_TEP: ${JSON.stringify(nha)} }, stdio: "inherit" });
+execFileSync(process.execPath, [${JSON.stringify(path.join(GOC, "pipeline/lib/quyen-thu/phat.mjs"))}], { env: { ...process.env, HOME: ${JSON.stringify(tam)}, DATABASE_URL: ${JSON.stringify(url)}, QUYEN_THU_TEP: ${JSON.stringify(nha)} }, stdio: "inherit" });
 writeFileSync(${JSON.stringify(bamLo1)}, "đã đổi");\n`);
     const lo = (k) => k.goi.filter((g) => g.lo).length;
     const lenh = ["bash", tuan[0].tep(h.hop)];
