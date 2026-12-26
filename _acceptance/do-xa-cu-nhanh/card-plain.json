@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi lượt nạp tin S03 dựng tin xong sớm hơn: trên M5 từ 254 xuống 169 giây, mà mọi tin và nơi gắn khu vực giữ nguyên. Máy thu ước bớt khoảng 80 tới 130 giây mỗi lượt, đo thật sau khi gộp.",
+ "feature_plain": "Mỗi lượt nạp tin S03 dựng tin xong sớm hơn: trên M5 từ 254 xuống 169 giây, mà mọi tin và nơi gắn khu vực giữ nguyên. Máy thu ước bớt khoảng 80 tới 130 giây mỗi lượt, đo thật sau khi gộp. Lưu ý khi gộp: hồ sơ không tự báo cũ nếu hai tệp dựng tin (transform-zalo.mjs, lib/osm.mjs) đổi trước lúc gộp, nên máy so tay hai tệp ấy với bản đã chấm; có đổi thì đo lại rồi mới gộp.",
  "will_do": [
   {
    "id": "AC-1",
