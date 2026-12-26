@@ -46,7 +46,7 @@ Bốn điều quyết định cách làm:
 |---|---|
 | `chuoi.mjs` | khai một chuỗi: S06, lịch `s06-ngay`, loại snapshot (ghi băm), năm bước chế biến lấy từ `pipeline/so-luot-chay/job.mjs`, không chép lại |
 | `dot.mjs` | đọc manifest, gom thành đợt theo `startedAt` |
-| `quyet.mjs` | (đợt, danh sách vùng đang chạy, vùng có snapshot trong 7 ngày trước, giờ hiện tại) → chờ, bỏ qua kèm lý do, hoặc chạy kèm dãy bước |
+| `quyet.mjs` | (đợt, danh sách vùng đang chạy, vùng thường có dữ liệu, giờ hiện tại) → chờ, bỏ qua kèm lý do, hoặc chạy kèm dãy bước |
 | `doi-chieu.mjs` | (quyết định, đoạn log của lượt, dòng sổ) → chưa đóng, khớp, hoặc lệch kèm lý do có dấu vết |
 | `bong.mjs` | lệnh: một nhịp (mặc định), `--thu`, `--phat-lai`, `--bao-cao`, `--dat-moc` |
 
@@ -62,14 +62,14 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 3. Dãy vùng của đợt, bỏ vùng không còn chạy, không bắt đầu từ vùng đầu danh sách: bỏ qua, cùng lý do, bất kể vùng đầu lâu nay có dữ liệu hay không. Dãy ấy không phải đoạn đầu của danh sách vùng: bỏ qua, cùng lý do. Trước khi so, bỏ khỏi danh sách những vùng không có trong đợt và không có snapshot nào trong 7 ngày
    trước, để vùng vừa bật giữa lượt thu không làm cả lượt bị bỏ. Mọi vùng đã có snapshot vừa bị tắt thì chưa bỏ qua ngay: bộ thu đọc danh sách từ đầu nên có thể vẫn thu tiếp. Im đủ 60 phút mà vẫn không có gì để nạp thì mới bỏ qua.
 4. Đã có snapshot của vùng cuối danh sách: chạy ngay.
-5. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
+5. Mọi vùng còn lại trong danh sách đều không phải vùng thường có dữ liệu: chạy sau 5 phút không có thêm snapshot.
 6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
 **Vùng thường có dữ liệu** là vùng có snapshot trong 7 ngày trước đợt, hay trong bảy lượt hằng ngày gần nhất khi bảy lượt ấy trải dài hơn 7 ngày (nguồn vừa nghỉ thu lâu). Lượt hằng ngày nhận bằng chính
 manifest: thu từ nửa số vùng đang chạy trở lên, không phải đợt thu số. Mọi snapshot trong quãng ấy đều tính, kể cả của đợt thu thử, nên vùng vừa bật đã thu thử một lần được lượt kế chờ. Chưa có lượt hằng ngày
 nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, chờ đủ 60 phút. Giới hạn: vùng mới hẳn mà lần đầu thu lâu hơn 5 phút thì bóng có thể quyết trước nó, đối chiếu ra «vùng mới»;
 vùng được bật LẠI giữa lượt thu, hay vùng đang bật mà bộ thu bỏ vì thiếu tham số, làm đợt ấy bị bỏ qua, lệnh cũ vẫn chạy nên báo cáo ra «bỏ sót». Cả hai đều làm báo cáo đỏ, không im lặng. Vùng giữa danh sách
-thiếu tham số thì bóng tự hồi sau 7 ngày; vùng đầu thì phải sửa tham số.
+thiếu tham số thì bóng tự hồi sau 7 ngày; vùng đầu thì phải sửa tham số. Đĩa chưa từng có lượt hằng ngày nào mà đã có đợt lọc từ nửa số vùng thì lượt đầu tiên có thể bị quyết sớm; máy thu đã có hơn trăm lượt nên không gặp.
 
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
 vấn lệnh cũ dùng. Hai đợt chưa quyết cùng lúc thì quyết theo thứ tự `startedAt`, mỗi đợt một quyết định.
@@ -96,7 +96,7 @@ cần một dấu vết:
 |---|---|
 | `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có dòng chặn «⛔ …» và không có tên snapshot, đợt là bản dở của đúng vùng ấy với đúng số mục đã xong; mỗi lượt bị chặn nhận một đợt sớm nhất |
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
-| `vung-moi` | snapshot tới sau quyết định, của vùng không có snapshot nào trong 7 ngày trước; phần còn lại khớp |
+| `vung-moi` | snapshot tới sau quyết định, của vùng không phải vùng thường có dữ liệu; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |
 | `khong-ro` | mọi ca khác; cả khi snapshot của đợt nằm ở hơn một đoạn log (hai lượt chồng nhau) |
 
