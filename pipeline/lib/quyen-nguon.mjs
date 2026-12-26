@@ -150,15 +150,16 @@ export const DUONG_DOC = [
  * đường. `tep` là tệp phải sửa; cho nó đọc sổ rồi thì bỏ dòng ở đây.
  */
 const GIA = { duong: "giá theo phường (market_asset_stats) và hạng giá (offer_price_rank)", tep: ["pipeline/sql/500_asset_stats.sql", "pipeline/xep-hang-gia.mjs"] };
-/** Số tính sẵn trong view: route đọc view chứ không đọc bảng tin; sửa bằng migration định nghĩa lại view. */
+/** Số tính từ tin ở tầng DB: route đọc view hay bảng dựng từ view. `tep` là nơi định nghĩa hay nơi ghi, sửa bằng migration mới. `chi` là nguồn
+ *  duy nhất view ấy nhận tin. */
 const SO_VIEW = [
-  { mat: "api", duong: "giá/m² để so ở /v1/listings (view v_ruler_p2)", tep: ["data-api/src/routes/listings.ts"], view: "v_ruler_p2" },
-  { mat: "api", duong: "số tin theo toà ở /v1/properties (view registry_building_listing_counts)", tep: ["data-api/src/routes/properties.ts"], view: "registry_building_listing_counts" },
-  { mat: "portal", duong: "dự án được mở trang nhờ có tin (view project_public_profiles)", tep: ["app/src/lib/projects-public.ts"], view: "project_public_profiles" },
-  { mat: "api", duong: "dự án được liệt kê nhờ có tin (view project_public_profiles)", tep: ["data-api/src/routes/projects.ts"], view: "project_public_profiles" },
+  { mat: "api", duong: "giá/m² để so ở /v1/listings (view v_ruler_p2)", tep: ["db/migrations/044_nap_lai_khong_xoa.sql"], view: "v_ruler_p2" },
+  { mat: "api", duong: "số tin theo toà ở /v1/properties (view v_chieu_listing_counts, bảng registry_building_listing_counts)", tep: ["db/migrations/175_ban_chieu_tinh_san.sql"], view: "registry_building_listing_counts", chi: "S03" },
+  { mat: "portal", duong: "dự án được mở trang nhờ có tin (view project_public_profiles)", tep: ["db/migrations/164_project_public_profiles.sql"], view: "project_public_profiles" },
+  { mat: "api", duong: "dự án được liệt kê nhờ có tin (view project_public_profiles, sổ danh_ba_so_du_an giữ dự án đã vào)", tep: ["db/migrations/164_project_public_profiles.sql", "pipeline/lam-tuoi-so-du-an.mjs"], view: "project_public_profiles" },
 ];
 export const DUONG_SUY = [
-  ...["S03", "S05", "S06"].flatMap((code) => [{ mat: "portal", ...GIA }, { mat: "api", ...GIA }, ...SO_VIEW].map((v) => ({ code, loai: "listings", ...v }))),
+  ...["S03", "S05", "S06"].flatMap((code) => [{ mat: "portal", ...GIA }, { mat: "api", ...GIA }, ...SO_VIEW.filter((v) => (v.chi ?? code) === code)].map((v) => ({ code, loai: "listings", ...v }))),
   { code: "S01", loai: "listings", mat: "api", duong: "số tin ở /v1/markets và /v1/coverage", tep: ["data-api/src/routes/markets.ts", "data-api/src/routes/coverage.ts"] },
 ];
 

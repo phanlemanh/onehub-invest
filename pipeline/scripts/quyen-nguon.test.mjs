@@ -221,8 +221,13 @@ test("BT11-AC-9 view gộp số từ tin rao mà mặt công khai đọc đều 
   assert.ok(that.length > 0, "không view nào — phép đo rỗng");
   assert.deepEqual(that, khai(DUONG_SUY));
   for (const v of new Set(DUONG_SUY.map((s) => s.view).filter(Boolean))) assert.notDeepEqual(khai(DUONG_SUY.filter((s) => s.view !== v)), that, `bỏ «${v}» mà không đỏ`);
-  // Nguồn tắt được cả mặt thì mỗi view phải khai đủ mọi nguồn đang có tin ở mặt ấy, trừ tin ngắn hạn (bảng khác).
-  for (const v of that) assert.deepEqual(DUONG_SUY.filter((s) => `${s.view} · ${s.mat}` === v).map((s) => s.code), ["S03", "S05", "S06"], v);
+  // Bảng chép tay: view nào còn gộp tin của nguồn nào. Sửa view để bỏ một nguồn thì bỏ mã ở đây cùng PR — test không đọc được điều kiện lọc trong view.
+  const con = Object.fromEntries(that.map((v) => [v, DUONG_SUY.filter((s) => `${s.view} · ${s.mat}` === v).map((s) => s.code).join(" ")]));
+  assert.deepEqual(con, {
+    "project_public_profiles · api": "S03 S05 S06", "project_public_profiles · portal": "S03 S05 S06",
+    "registry_building_listing_counts · api": "S03", "v_ruler_p2 · api": "S03 S05 S06",
+  });
+  for (const t of new Set(DUONG_SUY.filter((s) => s.view).flatMap((s) => s.tep))) assert.ok(existsSync(join(GOC, t)), `khai sai tệp: ${t}`);
   assert.deepEqual(viewSoTin(["CREATE VIEW a AS SELECT 1 FROM sale_offers;", "CREATE OR REPLACE VIEW b AS SELECT count(*) FROM a GROUP BY x;", "CREATE VIEW c AS SELECT 1 FROM areas GROUP BY y;"]), ["b"]);
   console.log(`BT11-AC-9 view gộp số từ tin ở mặt công khai: ${that.join(", ")}`);
 });
