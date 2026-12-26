@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -28,12 +28,17 @@ const cu = {
 const moi = Object.fromEntries(Object.entries(TEP).map(([k, t]) => [k, doc(t)]));
 
 // Lệnh node giả: ghi vai kèm đối số; THU = mã thoát của bước thu, BAN=1 thì ra một bản thu hoàn tất kể cả khi thu hỏng, NAP = mã thoát của bộ nạp.
+const BAN_LANH = JSON.stringify([
+  { kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [{ id: "a" }], meta: { total: 1 } } },
+  { kind: "stock_table", payload: { html: `<tr class="p_row"> <td><a data-url="/x?act=y&stock_id=71&stock_type=177">A-01</a></td> ${"<td> Khu </td> ".repeat(28)}</tr>` },
+    meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" } } }]);
 const NODE = `#!/bin/bash
+case "$*" in *kiem-ban-kho.mjs*) exec "${process.execPath}" "$@";; esac # phép kiểm bản rỗng chạy thật
 case "$*" in *import-*) v=nap; m=\${NAP:-0};; *) v=thu; m=\${THU:-0};; esac
 echo "$v $*" >> "$SO"
 if [ $v = thu ] && [ "\${BAN:-0}" = 1 ]; then
   d="$HOME/dev/onehub-invest/collector/snapshots/vn/vn__\${LICH}__2026-12-26T010000001"; mkdir -p "$d"; echo '{"counts":{"items":2,"failed":0}}' > "$d/manifest.json"
-  echo '[{"meta":{"soCanNhan":3,"rows":3}}]' | gzip > "$d/items-0001.json.gz"
+  echo '${BAN_LANH}' | gzip > "$d/items-0001.json.gz"
 fi
 [ -n "\${IN:-}" ] && echo "$IN"
 exit "$m"
@@ -77,6 +82,7 @@ function chay(k, chu, [, env, sua], coThuVien) {
   ghi(path.join(nha, ".config/onehub", TEN_ENV[k]), cauHinh, 0o600);
   ghi(path.join(nha, "du-an.tsv"), "du_an\n");
   ghi(node, NODE, 0o755);
+  symlinkSync(path.join(KHO, "pipeline/kiem-ban-kho.mjs"), path.join(goc, "pipeline/kiem-ban-kho.mjs"));
   if (coThuVien) ghi(path.join(goc, "scripts/lib/job-step.sh"), doc("scripts/lib/job-step.sh"));
   // Hai chỗ ghim của máy thu thay như nhau ở cả hai bản: đường node và băm tệp cấu hình S10.
   const boc = path.join(goc, TEP[k]);

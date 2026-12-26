@@ -42,14 +42,15 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
   thu mới; mỗi bước đã chạy in đúng một dòng `JOB STEP`, lượt bỏ sớm thì không in dòng nào. Vắng thư viện in giờ thì lượt vẫn chạy đủ bước.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
   không ai gõ lệnh, kể cả khi không ai đặt `DATABASE_URL`. Nạp hỏng thì tệp bọc thoát khác 0, DB không có bản dở, bản thu còn nguyên trên đĩa.
-  Bản rỗng (S10 không lời gọi nào ra hàng, S09 không lời gọi nào ra căn, dù nguồn trả lỗi hay trả chữ lạ) thì không nạp, thoát 65. Không có bản mới thì không nạp gì.
+  Bản rỗng thì không nạp, thoát 65, sổ ghi hỏng: S10 không dòng nào bóc ra mã căn, S09
+  không dự án nào đủ căn theo tổng nguồn công bố, dù nguồn trả lỗi, trả rỗng hay đổi khuôn; thiếu tệp dữ liệu cũng vậy. Không có bản mới thì không nạp gì.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và nạp dòng ghim do tệp bọc thật in ra, Then sổ phủ 14 trên 24 lịch; chuỗi bước của mọi mục
   bằng dãy bước đọc từ tệp bọc; trạng thái lượt khớp mã thoát: thoát 0 đủ bước ra «ok», bước hỏng ra «failed» kèm bước và mã, lượt bỏ sớm
   không có trong sổ. Ca lệch có tên ở bảng «Khi sổ không khớp mã thoát».
 - AC-4: Given trang Thu thập trên Ops, When dựng vùng «Lượt chạy 7 ngày», Then ba lịch là tác vụ có tên và tên bước tiếng Việt; mười lịch còn
   lại mỗi lịch một hàng «Chưa đo»; khi mọi lịch có sổ đã có lượt thì chú thích chỉ còn «Mới đo một phần: S03.»; lượt S06 thu số bị chặn hiện
   «Hỏng» ở đúng bước với mã 2.
-- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười lăm tệp ghi ở phép đo. Không đổi thư viện in giờ, bộ nạp sổ, bộ thu, bộ nạp S09
+- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười sáu tệp ghi ở phép đo. Không đổi thư viện in giờ, bộ nạp sổ, bộ thu, bộ nạp S09
   hay S10, tệp lịch launchd hay migration nào. Ba tệp bọc không mang tên nguồn thật, địa chỉ nguồn hay khoá; tên tệp có
   sẵn của bộ nạp chung (Notes) là ngoại lệ duy nhất.
 
@@ -64,8 +65,18 @@ Hai trục: lịch × kết cục của lượt. Số lượt đếm từ log m�
 | S06 thu số | 38 lượt chạy: 16 mã 0, 16 mã 2, 5 mã 1, một mã 130; 25 lượt bỏ vì dấu dừng ngày | 8 | bốn mã ấy, thoát 0 mà in dấu captcha, dấu dừng ngày, thiếu cấu hình, tham số lạ |
 
 Vắng thư viện in giờ: chạy lại trọn 27 cảnh (E1), và ba kết cục của S09, S10 kể cả nạp hỏng (E2). Tín hiệu dừng giữa chừng và khoá của S06: bộ thử đi kèm tệp bọc (E2). Bước nạp với bộ nạp thật và DB thật: bảy ca LNK (E5),
-mẫu bản thu đúng khuôn lượt theo lịch (S09 v16 `quy-can`, S10 v4), gồm bản rỗng, băm sai và khoá mà nguồn mới thêm. Hai lượt cùng nguồn chồng
+mẫu bản thu đúng khuôn lượt theo lịch (S09 v16 `quy-can`, S10 v4), gồm bản rỗng, thiếu tệp dữ liệu, băm sai, khoá mà nguồn mới thêm và vỏ hay hàng đổi khuôn. Hai lượt cùng nguồn chồng
 nhau: khoá của bộ thu ném lỗi, tệp bọc thoát 1 và sổ ghi hỏng, như trước vòng này.
+
+### Dạng hỏng của nguồn
+
+| Dạng hỏng | S09 | S10 | S06 thu số |
+|---|---|---|---|
+| 403, 429 | thoát 45, không nạp (E5) | thoát 45, không nạp (E5) | thoát 2, dấu dừng ngày (E2) |
+| 404, 5xx, chữ không phải JSON, JSON lỗi, trả rỗng ở mọi lời gọi | thoát 65 (E2, E5) | thoát 65 (E2, E5) | ngoài phạm vi, vì luật thu S06 không đổi: ZC40 |
+| Đổi khuôn | khoá lạ: thoát 1 (E5); mất tổng, mất mã 200, căn mất mã: thoát 65 (E2, E5) | đổi lớp của hàng, mất mã căn, thêm cột: thoát 65 (E2, E5) | ngoài phạm vi, vì luật thu S06 không đổi: ZC40 |
+| Đứt giữa chừng | thoát khác 0 thì không nạp (E1, E5) | thoát khác 0 thì không nạp (E1, E5); trình duyệt thoát 0 khi chưa xong: ngoài phạm vi, vì lỗi của bộ thu: ZC39 | tín hiệu dừng, quá giờ: thoát 130, 2 (E2) |
+| Có tệp kê, thiếu tệp dữ liệu | thoát 65 (E5) | thoát 65 (E5) | không áp dụng |
 
 ### Khi sổ không khớp mã thoát
 
@@ -85,6 +96,11 @@ Ai đọc đầu ra này phía sau: sổ lượt chạy và trang Thu thập đ�
 - Đổi luật thu, trần tin hay ngưỡng captcha của S06 thu số.
 - Bản thu tụt mạnh mà chưa rỗng (vd một nửa dự án hỏng): vẫn nạp, vì lượt lành cũng có vài dự án hỏng. Lệnh chuẩn đầu ra từng nguồn (BT21) đo
   việc này.
+- Nguồn đổi khuôn ở một phần (vd một trong hai loại bảng của S10): vẫn nạp phần đọc được, cùng lý do và cùng chỗ đo như trên.
+- ZC39 «S10 báo xong khi thử dở»: trình duyệt của S10 dừng giữa chừng mà vẫn thoát 0 thì bộ thu coi bản dở là đủ, và lịch nạp bản ấy. Chưa thấy
+  xảy ra; lần đứt 14/12 trình duyệt thoát 1 nên không lọt.
+- ZC40 «S06 thu số hỏng phải báo»: trang S06 trả 404, 500, rỗng hay đổi nút thì mỗi tin thành «không có nút», cả lượt không lấy được số nào mà vẫn
+  thoát 0 và sổ ghi «xong». Nạp số vào DB hỏng cũng chỉ in một dòng rồi thoát 0; số còn trong bản thu, có lệnh bù. Cả hai có từ trước vòng này.
 - Nạp bù bản thu cũ còn nằm trên đĩa: bước nạp chỉ nạp bản vừa thu.
 - Đổi bố cục hay thành phần của trang Thu thập: chỉ thêm tên vào danh mục có sẵn.
 
