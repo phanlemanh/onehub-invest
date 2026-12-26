@@ -68,7 +68,7 @@ test("bù số: gọi qua đường nối tắt vẫn nhận «chạy trực ti�
     // thoát khác 0 kèm lỗi (không bao giờ chạm DB thật); nhánh sai cũ thoát 0 im lặng
     const r = spawnSync(process.execPath, [noiTat], {
       encoding: "utf8", timeout: 30_000,
-      env: { ...process.env, DATABASE_URL: "postgres://oneinvest:oneinvest@127.0.0.1:1/khong-noi" },
+      env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/khong-noi" },
     });
     assert.notEqual(r.status, 0, "qua nối tắt phải vào nhánh chạy-thật (thoát khác 0); thoát 0 im lặng là lỗi so chuỗi cũ — stderr: " + String(r.stderr ?? "").slice(0, 200));
   } finally {
