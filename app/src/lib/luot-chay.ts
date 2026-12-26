@@ -13,10 +13,9 @@ export type KetQuaLuot = "ok" | "failed" | "incomplete" | "open"
 /**
  * `khoa`: số thứ tự do app đặt, không phải khoá trong sổ. `luc`: giờ bắt đầu (ms). `buoc`: bước hỏng đầu tiên, hay bước cuối đã chạy của lượt
  * dừng giữa chừng; `tong` là số bước của chính lượt ấy, `ten` trống khi bước chưa có nhãn. `ma`: mã thoát của bước hỏng. `chay`: số bước đã
- * chạy của lượt chưa đủ bước mà đang chạy hoặc đã xong, trống với lượt khác; `coTheXong`: sổ còn để «đang chạy» nhưng dãy bước đã đúng một
- * dạng ngắn mà tệp bọc coi là xong (sổ chờ tối đa hai giờ).
+ * chạy của lượt chưa đủ bước mà đang chạy hoặc đã xong, trống với lượt khác.
  */
-export type LuotChay = { khoa: string; luc: number; giay: number | null; ketQua: KetQuaLuot; buoc: { so: number; tong: number; ten: string | null } | null; ma: number | null; chay: { so: number; tong: number; coTheXong: boolean } | null }
+export type LuotChay = { khoa: string; luc: number; giay: number | null; ketQua: KetQuaLuot; buoc: { so: number; tong: number; ten: string | null } | null; ma: number | null; chay: { so: number; tong: number } | null }
 export type TacVuChay = {
   id: string
   nguon: string | null
@@ -80,11 +79,11 @@ export function chuBuoc(l: LuotChay): string {
   return `bước ${so}/${tong} ${ten === null ? "(chưa có nhãn)" : `«${ten}»`}`
 }
 
-/** «chạy 4/11 bước» của lượt ngắn đã xong; «đã chạy 1/11 bước, có thể đã xong» của lượt sổ còn để đang chạy. */
+/** «chạy 4/11 bước» của lượt ngắn đã xong; «đã chạy 2/8 bước» của lượt đang chạy. */
 export function chuChay(l: LuotChay): string | null {
   if (!l.chay) return null
   const so = `chạy ${l.chay.so}/${l.chay.tong} bước`
-  return l.ketQua === "open" ? `đã ${so}${l.chay.coTheXong ? ", có thể đã xong" : ""}` : so
+  return l.ketQua === "open" ? `đã ${so}` : so
 }
 
 /** Nguồn còn lịch chưa có sổ, tách hai nhóm: chưa đo tác vụ nào, và mới đo một phần. */
