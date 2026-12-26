@@ -4,15 +4,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import YAML from "yaml";
+import { canCuCua, docQuyen, kiemQuyen, LOAI } from "./quyen-nguon.mjs";
+import { VocabError } from "./vocab-error.mjs";
 
-export class VocabError extends Error {
-  constructor(message, axis = null, code = null) {
-    super(message);
-    this.name = "VocabError";
-    this.axis = axis;
-    this.code = code;
-  }
-}
+export { VocabError };
 
 const CODE_RE = /^[a-z][a-z0-9_]*$|^[A-Z][0-9]$/;
 
@@ -46,9 +41,8 @@ export function loadRegister(yamlText) {
   }
   const allow = (doc.enums_lint_allow ?? []).map((x) => ({ path: x?.path, axis: x?.axis, reason: x?.reason }));
   const canonicalFields = Object.keys(doc.canonical?.fields ?? {});
-  // PB7: nguồn không bao giờ hiển thị công khai — chính sách, không phải trục.
-  const sourceHidden = (doc.nguon_khong_hien_thi ?? []).map((x) => ({ code: x?.code, can_cu: x?.can_cu }));
-  return { axes, allow, canonicalFields, sourceHidden };
+  // BT11: quyền dùng của từng nguồn theo loại dữ liệu.
+  return { axes, allow, canonicalFields, sourceRights: docQuyen(doc) };
 }
 
 /** Kiểm khuôn sổ; ném VocabError nêu trục + code đầu tiên sai. */
@@ -84,14 +78,7 @@ export function validateRegister(reg) {
   for (const x of reg.allow) {
     if (!x.path || !x.axis) throw new VocabError(`enums_lint_allow: mục thiếu path/axis (${x.path ?? "?"})`, x.axis);
   }
-  const thayNguon = new Set();
-  for (const x of reg.sourceHidden ?? []) {
-    const loi = (msg) => { throw new VocabError(`nguon_khong_hien_thi · ${x.code ?? "?"}: ${msg}`, "nguon_khong_hien_thi", x.code ?? null); };
-    if (typeof x.code !== "string" || !/^S\d{2}$/.test(x.code)) loi("code phải là mã nguồn S + hai chữ số");
-    if (thayNguon.has(x.code)) loi("mã trùng");
-    thayNguon.add(x.code);
-    if (typeof x.can_cu !== "string" || !x.can_cu.trim()) loi("PB7 nguồn ẩn thiếu căn cứ");
-  }
+  kiemQuyen(reg.sourceRights ?? []);
 }
 
 /** Đọc + kiểm sổ từ gốc kho (hoặc tệp chỉ định). */
@@ -128,7 +115,7 @@ function renderJs(reg) {
   L.push("});", "");
   for (const a of reg.axes) L.push(`export const ${hang(a.name)} = Object.freeze(${objCode(a)});`);
   L.push("", `export const CANONICAL_FIELDS = Object.freeze([${reg.canonicalFields.map(q).join(", ")}]);`, "");
-  L.push(...dongNguonAn(reg, (m) => `Object.freeze(${m})`));
+  L.push(...dongQuyen(reg, (m) => `Object.freeze(${m})`), ...hamQuyen(false));
   L.push("/** Danh sách code nối bằng `|` — cho chuỗi enum trong prompt LLM. */");
   L.push("export function promptEnum(axis) {", "  return VOCAB[axis].join(\"|\");", "}", "");
   return L.join("\n");
@@ -143,8 +130,10 @@ function renderTs(reg, { labels }) {
   L.push("");
   for (const a of reg.axes) L.push(`export const ${hang(a.name)} = ${objCode(a)} as const;`);
   L.push("", `export const CANONICAL_FIELDS = [${reg.canonicalFields.map(q).join(", ")}] as const;`, "");
-  L.push(...dongNguonAn(reg, (m) => `${m} as const`));
+  L.push(...dongQuyen(reg, (m) => `${m} as const`), ...hamQuyen(true));
   if (labels) {
+    L.push("/** Căn cứ các quyền của từng nguồn, theo thứ tự ô (luat:N = AGENTS.md, roadmap:N = ROADMAP §3, ho-so:<slug> = _acceptance). */");
+    L.push(`export const SOURCE_RIGHTS_BASIS: Record<string, readonly string[]> = { ${(reg.sourceRights ?? []).map((m) => `${m.code}: [${canCuCua(m).map(q).join(", ")}]`).join(", ")} };`, "");
     L.push("/** Nhãn tiếng Việt từng giá trị (label_vi của sổ). */");
     L.push("export const LABELS_VI = {");
     for (const a of reg.axes) {
@@ -158,16 +147,37 @@ function renderTs(reg, { labels }) {
   return L.join("\n");
 }
 
-/** Hằng SOURCE_HIDDEN (PB7) — một dòng chú thích + một dòng hằng; `boc` bọc mảng theo ngôn ngữ đích. */
-function dongNguonAn(reg, boc) {
-  const m = `[${(reg.sourceHidden ?? []).map((x) => q(x.code)).join(", ")}]`;
-  return ["/** Nguồn không bao giờ hiển thị công khai (nguon_khong_hien_thi của mappings.yaml). */", `export const SOURCE_HIDDEN = ${boc(m)};`, ""];
+/**
+ * Hằng SOURCE_RIGHTS (BT11), đúng MỘT dòng ở mọi đích: phép soát S02 của data-api miễn đúng dòng này.
+ */
+function dongQuyen(reg, boc) {
+  const muc = (m) => `{ code: ${q(m.code)}, ${LOAI.map((l) => `${l}: [${(m[l] ?? []).map(q).join(", ")}]`).join(", ")} }`;
+  return [
+    "/** Quyền dùng của từng nguồn theo loại dữ liệu (source_rights của mappings.yaml); mảng rỗng = chưa khai, bị chặn. */",
+    `export const SOURCE_RIGHTS = ${boc(`[${(reg.sourceRights ?? []).map(muc).join(", ")}]`)};`,
+    "",
+  ];
+}
+
+/** Hàm đọc sổ cho app, agent, pipeline; data-api tự kiểm sổ lúc chạy nên không mang hàm này. */
+function hamQuyen(ts) {
+  const L = ["/** Nguồn được dùng một loại dữ liệu ở một mặt. */"];
+  if (!ts) return [...L, "export function sourcesAllowed(kind, surface) {", "  return SOURCE_RIGHTS.filter((r) => r[kind].includes(surface)).map((r) => r.code);", "}", ""];
+  return [
+    'export type SourceRightKind = Exclude<keyof (typeof SOURCE_RIGHTS)[number], "code">;',
+    'export type SourceSurface = "portal" | "api" | "calibration" | "internal";',
+    ...L,
+    "export function sourcesAllowed(kind: SourceRightKind, surface: SourceSurface): string[] {",
+    "  return SOURCE_RIGHTS.filter((r) => (r[kind] as readonly string[]).includes(surface)).map((r) => r.code);",
+    "}",
+    "",
+  ];
 }
 
 /** Đích data-api (PB7): data-api đi kho công khai một mình — chỉ mang hằng nó dùng. */
 function renderDataApi(reg) {
   const L = [HEADER, "// Sổ từ vựng một nguồn (PL6) — hằng cho data-api/ (đi kho công khai một mình nên tự mang tệp sinh).", ""];
-  L.push(...dongNguonAn(reg, (m) => `${m} as const`));
+  L.push(...dongQuyen(reg, (m) => `${m} as const`));
   return L.join("\n");
 }
 

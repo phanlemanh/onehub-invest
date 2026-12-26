@@ -1,0 +1,263 @@
+// quyen-nguon.test.mjs — BT11 quyền dùng của nguồn một chỗ: sổ `source_rights`, bộ kiểm, bảng đường đọc. Ca thuần, không DB.
+// Ca BT11-AC-n ↔ _acceptance/quyen-dung-cua-nguon-mot-cho/evals.yaml. Bản hỏng dựng bằng cách đột biến sổ THẬT một chỗ.
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import YAML from "yaml";
+import { capCongKhai, docQuyen, DUONG_DOC, DUONG_SUY, GIA_TRI, kiemCanCu, kiemDuongDoc, LOAI, MA_BAT_BUOC } from "../lib/quyen-nguon.mjs";
+import { SOURCE_RIGHTS, sourcesAllowed } from "../lib/vocab.generated.mjs";
+import { CAP_DO } from "../../_acceptance/quyen-dung-cua-nguon-mot-cho/rang/o-do.mjs";
+
+const GOC = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const doc = (p) => readFileSync(join(GOC, p), "utf8");
+const SO = doc("pipeline/mappings.yaml");
+const QUYEN = docQuyen(YAML.parse(SO));
+const DICH = ["pipeline/lib/vocab.generated.mjs", "agent/src/vocab.generated.ts", "app/src/lib/vocab.generated.ts", "data-api/src/contract/vocab.generated.ts", "CONTEXT.md"];
+const HO_SO = [...new Set(QUYEN.flatMap((m) => Object.values(m.basis ?? {}).flatMap(Object.values)))]
+  .filter((r) => r.startsWith("ho-so:")).map((r) => `_acceptance/${r.slice(6)}/contract.md`);
+
+const tam = [];
+after(() => { for (const d of tam) rmSync(d, { recursive: true, force: true }); });
+
+/** Kho tạm đủ để bộ sinh tra căn cứ; `sua` đột biến khối source_rights đã phân tích. */
+function kho(sua = () => {}) {
+  const d = mkdtempSync(join(tmpdir(), "bt11-so-"));
+  tam.push(d);
+  for (const p of ["CONTEXT.md", "AGENTS.md", "docs/ROADMAP.md", ...HO_SO, ...DICH]) {
+    mkdirSync(dirname(join(d, p)), { recursive: true });
+    cpSync(join(GOC, p), join(d, p));
+  }
+  const y = YAML.parse(SO);
+  sua(y.source_rights, y);
+  writeFileSync(join(d, "pipeline", "mappings.yaml"), YAML.stringify(y));
+  return d;
+}
+const chay = (d, lenh) => spawnSync(process.execPath, [join(GOC, "pipeline", "vocab.mjs"), "--root", d, lenh], { encoding: "utf8" });
+const bam = (d) => DICH.map((p) => createHash("sha256").update(readFileSync(join(d, p))).digest("hex"));
+const muc = (so, ma) => so.find((m) => m.code === ma);
+
+// Bảng kỳ vọng chép tay từ thiết kế §2, dùng chung với app/tests/quyen-nguon.test.tsx; thứ tự cột = LOAI.
+const TEP_BANG = "pipeline/scripts/fixtures/quyen-nguon-bang.json";
+const { bang: BANG, nhom_duong: NHOM } = JSON.parse(doc(TEP_BANG));
+const NGHIA = { CA: ["portal", "api"], C: ["portal"], A: ["api"], H: ["calibration"], N: ["internal"], "-": [] };
+
+test("BT11-AC-1 sổ thật: 17 nguồn, 85 ô bằng bảng thiết kế; bốn đích mang đúng sổ trên một dòng", () => {
+  assert.deepEqual(LOAI, ["listings", "media", "project_info", "developer_price", "aggregate_index"]);
+  assert.deepEqual(QUYEN.map((m) => m.code), MA_BAT_BUOC);
+  assert.deepEqual(SOURCE_RIGHTS.map((m) => m.code), Object.keys(BANG));
+  let n = 0;
+  for (const [ma, chu] of Object.entries(BANG)) chu.split(" ").forEach((k, i) => {
+    assert.deepEqual(muc(SOURCE_RIGHTS, ma)[LOAI[i]], NGHIA[k], `${ma} · ${LOAI[i]}: sổ khác bảng kỳ vọng — đổi quyền có chủ đích thì sửa cả dòng ${ma} của ${TEP_BANG}`);
+    n++;
+  });
+  assert.equal(n, 85);
+  console.log(`BT11-AC-1 ô đã so: ${n}`);
+  const dong = DICH.slice(0, 4).map((p) => doc(p).match(/^export const SOURCE_RIGHTS = (?:Object\.freeze\()?(\[.*?\])(?:\)| as const);$/m)?.[1]);
+  for (const [i, x] of dong.entries()) assert.equal(x, dong[0], `${DICH[i]} khác đích thứ nhất hoặc không nằm trên một dòng`);
+  assert.ok(dong[0]);
+  for (const [i, loai] of LOAI.entries()) for (const mat of ["portal", "api"]) {
+    assert.deepEqual(sourcesAllowed(loai, mat), Object.keys(BANG).filter((ma) => NGHIA[BANG[ma].split(" ")[i]].includes(mat)), `${loai} · ${mat}`);
+  }
+});
+
+test("BT11-AC-1 mọi căn cứ trỏ tới chỗ có thật; --write rồi --check sạch", () => {
+  assert.deepEqual(kiemCanCu(GOC, QUYEN), []);
+  const d = kho();
+  const w = chay(d, "--write");
+  assert.equal(w.status, 0, w.stderr);
+  const c = chay(d, "--check");
+  assert.equal(c.status, 0, c.stderr);
+  assert.match(c.stdout, /5\/5 đích khớp sổ/);
+});
+
+/** Đặt trọn một ô, để ca đỏ không dựa vào quyền hôm nay của nguồn. */
+const dat = (so, ma, loai, quyen, canCu) => { const m = muc(so, ma); m[loai] = quyen; m.basis = { ...m.basis, [loai]: canCu }; };
+const HONG = [
+  ["thiếu căn cứ ở một ô công khai", (so) => { dat(so, "S06", "media", ["api"], {}); }, /S06: thiếu căn cứ cho media · api/],
+  ["căn cứ trỏ hồ sơ không có", (so) => { dat(so, "S09", "developer_price", ["portal"], { portal: "ho-so:khong-co-ho-so-nay" }); }, /S09: căn cứ developer_price · portal trỏ ho-so:khong-co-ho-so-nay: không có hồ sơ này/],
+  ["căn cứ trỏ luật không có", (so) => { dat(so, "S07", "project_info", ["api"], { api: "luat:99" }); }, /S07: căn cứ project_info · api trỏ luat:99: không có mục này/],
+  ["căn cứ trỏ mục ROADMAP nói chuyện khác", (so) => { dat(so, "S04", "project_info", ["api"], { api: "roadmap:82" }); }, /S04: căn cứ project_info · api trỏ roadmap:82: mục ấy không nói về quyền của nguồn/],
+  ["căn cứ sai khuôn", (so) => { dat(so, "S03", "listings", ["api"], { api: "luật 6" }); }, /S03: căn cứ listings · api sai khuôn/],
+  ["căn cứ cho quyền không có", (so) => { dat(so, "S01", "media", ["portal"], { portal: "luat:5", api: "luat:5" }); }, /S01: basis khai media · api nhưng ô ấy không có quyền này/],
+  ["mã thường", (so) => { muc(so, "S05").code = "s05"; }, /s05: code phải là mã nguồn/],
+  ["mã trùng", (so) => { so.push(structuredClone(muc(so, "S11"))); }, /S11: mã trùng/],
+  ["loại dữ liệu lạ", (so) => { muc(so, "S03").photos = ["portal"]; }, /S03: loại dữ liệu lạ «photos»/],
+  ["giá trị lạ", (so) => { muc(so, "S16").listings = ["public"]; }, /S16: listings có giá trị lạ «public»/],
+  ["internal đứng cùng api", (so) => { muc(so, "S10").project_info = ["internal", "api"]; }, /S10: project_info: internal không đứng chung với api/],
+  ["calibration đứng cùng portal", (so) => { muc(so, "S02").listings = ["portal", "calibration"]; }, /S02: listings: calibration không đứng chung với portal/],
+  ["thiếu hẳn một nguồn", (so) => { so.splice(so.findIndex((m) => m.code === "S14"), 1); }, /chưa khai S14/],
+  ["sổ rỗng", (so) => { so.length = 0; }, /chưa khai S01, S02/],
+];
+for (const [ten, sua, mau] of HONG) {
+  test(`BT11-AC-1 chiều đỏ: ${ten} → --write từ chối, không ghi tệp nào`, () => {
+    const d = kho(sua);
+    const truoc = bam(d);
+    for (const lenh of ["--write", "--check"]) {
+      const r = chay(d, lenh);
+      assert.equal(r.status, 1, `${lenh} phải thoát 1: ${r.stdout}`);
+      assert.match(r.stderr, mau);
+    }
+    assert.deepEqual(bam(d), truoc, "--write đã ghi tệp");
+  });
+}
+
+test("BT11-AC-1 chiều đỏ: hồ sơ được trỏ chưa có người duyệt; hai mục ROADMAP cùng số", () => {
+  const d = kho();
+  const hs = join(d, "_acceptance/data-api-tin-hien-thi/contract.md");
+  writeFileSync(hs, readFileSync(hs, "utf8").replace(/^approved_by:.*$/m, "approved_by:"));
+  assert.match(chay(d, "--write").stderr, /S\d\d: căn cứ \w+ · \w+ trỏ ho-so:data-api-tin-hien-thi: hồ sơ chưa có người duyệt/);
+  const e = kho();
+  const rm = join(e, "docs/ROADMAP.md");
+  const chu = readFileSync(rm, "utf8");
+  writeFileSync(rm, chu.replace(/^84\. /m, "84. **Mục khác lấy cùng số**\n84. "));
+  assert.match(chay(e, "--check").stderr, /trỏ roadmap:84: có 2 mục cùng số/);
+  writeFileSync(rm, chu.replace(/^84\. [\s\S]*?(?=^## 4\. )/m, "84. Chuyện khác.\n\n"));
+  assert.match(chay(e, "--check").stderr, /S\d\d: căn cứ \w+ · \w+ trỏ roadmap:84: mục ấy không nói về quyền của nguồn/);
+});
+
+test("BT11-AC-1 chiều đỏ: sửa tay từng đích → --check nêu đúng tệp", () => {
+  const d = kho();
+  assert.equal(chay(d, "--write").status, 0);
+  for (const p of DICH.slice(0, 4)) {
+    const goc = readFileSync(join(d, p), "utf8");
+    const hong = goc.replace(/\{ code: "S05",[^}]*\}/, '{ code: "S05" }');
+    assert.notEqual(hong, goc, p);
+    writeFileSync(join(d, p), hong);
+    const r = chay(d, "--check");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(`lệch sổ — ${p.replace(/[.]/g, "\\.")}`));
+    assert.equal(r.stderr.match(/lệch sổ —/g).length, 1, "chỉ tệp bị sửa được nêu");
+    writeFileSync(join(d, p), goc);
+  }
+});
+
+// ------------------------------------------------------------------------------------------------ AC-9
+const ten = (c) => `${c.code} · ${c.loai} · ${c.mat}`;
+/** Đường đọc của các cặp đang mở. Cặp đã tắt ở đường có lọc được giữ dòng của nó trong DUONG_DOC. */
+const MO = new Set(capCongKhai(QUYEN).map(ten));
+const DANG_MO = DUONG_DOC.filter((d) => MO.has(ten(d)));
+/** Tắt một cặp trong sổ: bỏ giá trị và căn cứ của nó. */
+const tat = (c) => (so) => {
+  const m = muc(so, c.code);
+  m[c.loai] = m[c.loai].filter((x) => x !== c.mat);
+  delete m.basis[c.loai][c.mat];
+};
+
+test("BT11-AC-9 mỗi cặp công khai đúng một nhóm: lọc theo sổ, chưa lọc, chưa có đường", () => {
+  const cap = capCongKhai(QUYEN);
+  const tong = Object.values(BANG).join(" ").split(" ").reduce((n, k) => n + NGHIA[k].filter((x) => x === "portal" || x === "api").length, 0);
+  assert.equal(cap.length, tong);
+  assert.deepEqual(DANG_MO.map(ten).sort(), cap.map(ten).sort());
+  assert.deepEqual(DUONG_DOC.filter((d) => d.nhom === "chua-loc" && !MO.has(ten(d))), [], "cặp đã tắt mà đường chưa lọc");
+  const dem = (n) => DUONG_DOC.filter((d) => d.nhom === n).length;
+  console.log(`BT11-AC-9 lọc ${dem("loc")} · chưa lọc ${dem("chua-loc")} · chưa có đường ${dem("chua-co")}`);
+  assert.deepEqual(Object.fromEntries(Object.keys(NHOM).map((n) => [n, dem(n)])), NHOM, `số cặp mỗi nhóm đổi — sửa nhom_duong của ${TEP_BANG}`);
+  assert.equal(dem("loc") + dem("chua-loc") + dem("chua-co"), DUONG_DOC.length);
+  console.log(`BT11-AC-9 cặp công khai: ${cap.length}`);
+});
+
+test("BT11-AC-9 tắt lần lượt mọi cặp: chưa lọc, hay còn số tổng hợp tính từ nó, thì --check đỏ nêu đường; còn lại xanh", () => {
+  let n = 0, nSuy = 0;
+  for (const d of DANG_MO) {
+    const suy = DUONG_SUY.find((s) => ten(s) === ten(d));
+    const k = kho(tat(d));
+    const w = chay(k, "--write");
+    assert.equal(w.status, 0, `${ten(d)}: ${w.stderr}`);
+    const c = chay(k, "--check");
+    if (d.nhom === "chua-loc") {
+      assert.equal(c.status, 1, ten(d));
+      assert.ok(c.stderr.includes(`${ten(d)}: sổ đã tắt nhưng đường này chưa lọc theo sổ — sửa «${d.duong}»`), c.stderr);
+    } else if (suy) {
+      nSuy++;
+      assert.equal(c.status, 1, ten(d));
+      assert.ok(c.stderr.includes(`${ten(d)}: sổ đã tắt nhưng số tổng hợp còn tính nguồn này — sửa ${suy.duong} ở ${suy.tep.join(", ")}`), c.stderr);
+    } else assert.equal(c.status, 0, `${ten(d)}: ${c.stderr}`);
+    n++;
+  }
+  assert.equal(n, capCongKhai(QUYEN).length);
+  assert.equal(nSuy, 7);
+  console.log(`BT11-AC-9 đã tắt thử ${n} cặp, ${nSuy} cặp đỏ vì số tổng hợp`);
+});
+
+/** Tệp đọc tin của mọi nguồn mà không hỏi sổ. Bảng số tính sẵn thì hỏi ở câu dựng, không ở route. */
+const DOC_TIN = /\b(?:FROM|JOIN)\s+(?:listings|sale_offers)\b/, HOI_SO = /sourcesAllowed|SOURCE_RIGHTS/;
+const chuaHoi = (tep) => tep.filter((p) => DOC_TIN.test(doc(p)) && !HOI_SO.test(doc(p))).sort();
+const suyTep = (suy) => [...new Set(suy.flatMap((d) => d.tep))].sort();
+
+test("BT11-AC-9 số tổng hợp chưa hỏi sổ đều khai trong DUONG_SUY; đã hỏi sổ thì phải bỏ khai", () => {
+  const route = readdirSync(join(GOC, "data-api/src/routes")).map((f) => `data-api/src/routes/${f}`);
+  assert.ok(route.some((p) => DOC_TIN.test(doc(p)) && HOI_SO.test(doc(p))), "không route nào hỏi sổ — phép đo rỗng");
+  const that = chuaHoi([...route, "pipeline/sql/500_asset_stats.sql", "pipeline/xep-hang-gia.mjs"]);
+  assert.deepEqual(that, suyTep(DUONG_SUY));
+  assert.deepEqual(DUONG_SUY.filter((s) => DUONG_DOC.find((d) => ten(d) === ten(s))?.nhom !== "loc"), [], "chỉ khai số tổng hợp cho cặp lọc theo sổ");
+  for (const s of DUONG_SUY) assert.notDeepEqual(suyTep(DUONG_SUY.filter((x) => x.duong !== s.duong)), that, `bỏ «${s.duong}» mà không đỏ`);
+  console.log(`BT11-AC-9 số tổng hợp chưa hỏi sổ: ${that.join(", ")}`);
+});
+
+test("BT11-AC-9 chiều đỏ của bảng: bỏ một dòng, khai hai lần, mở ô mới chưa có đường đọc", () => {
+  for (const d of DANG_MO) {
+    assert.deepEqual(kiemDuongDoc(QUYEN, DUONG_DOC.filter((x) => x !== d)), [`đường đọc · ${ten(d)}: đang công khai mà chưa khai trong DUONG_DOC (pipeline/lib/quyen-nguon.mjs)`]);
+  }
+  assert.match(kiemDuongDoc(QUYEN, [...DUONG_DOC, DUONG_DOC[0]]).join(), /khai hai lần/);
+  const [ma, loai] = QUYEN.flatMap((m) => LOAI.map((l) => [m.code, l])).find(([c, l]) => !DUONG_DOC.some((d) => d.code === c && d.loai === l));
+  const k = kho((so) => dat(so, ma, loai, ["portal"], { portal: "roadmap:84" }));
+  assert.equal(chay(k, "--write").status, 0);
+  const c = chay(k, "--check");
+  assert.equal(c.status, 1);
+  assert.ok(c.stderr.includes(`${ma} · ${loai} · portal: đang công khai mà chưa khai`), c.stderr);
+});
+
+/** Cặp nhóm «lọc theo sổ» mà không phép đo nào tắt thử, và cặp được đo mà bảng không xếp nhóm ấy. */
+function lechOdo(bang, capDo) {
+  const loc = bang.filter((d) => d.nhom === "loc").map(ten), do1 = Object.values(capDo).flat();
+  return { chuaDo: loc.filter((c) => !do1.includes(c)), thua: do1.filter((c) => !loc.includes(c)) };
+}
+
+test("BT11-AC-9 mỗi cặp lọc theo sổ nằm trong ma trận của E2, E3 hoặc E5; thiếu một ô đo thì đỏ", () => {
+  assert.deepEqual(lechOdo(DUONG_DOC, CAP_DO), { chuaDo: [], thua: [] }, "sửa _acceptance/quyen-dung-cua-nguon-mot-cho/rang/o-do.mjs cho khớp DUONG_DOC");
+  const n = Object.values(CAP_DO).flat().length;
+  console.log(`BT11-AC-9 cặp lọc theo sổ đã đo: E2 ${CAP_DO.E2.length} · E3 ${CAP_DO.E3.length} · E5 ${CAP_DO.E5.length}`);
+  assert.equal(n, NHOM.loc);
+  for (const [e, ds] of Object.entries(CAP_DO)) for (const c of ds) {
+    assert.deepEqual(lechOdo(DUONG_DOC, { ...CAP_DO, [e]: ds.filter((x) => x !== c) }).chuaDo, [c], `bỏ ${c} khỏi ${e} mà không đỏ`);
+  }
+});
+
+/** Bốn mã của câu chọn tên toà: view mới nhất trong migration, và thứ tự ở API. */
+function maTenToa(sqlView, tsToa) {
+  const view = sqlView.match(/CREATE OR REPLACE VIEW registry_buildings AS[\s\S]*?;/)?.[0] ?? "";
+  const cua = (chu) => [...new Set([...chu.matchAll(/'(S\d{2})'|"(S\d{2})"/g)].map((m) => m[1] ?? m[2]))];
+  return { portal: cua(view), api: cua(tsToa.match(/THU_TU_TEN = \[[^\]]*\]/)?.[0] ?? "") };
+}
+function thieuQuyenTenToa(ma, quyen) {
+  return Object.entries(ma).flatMap(([mat, ds]) => ds.filter((c) => !quyen.find((m) => m.code === c)?.project_info?.includes(mat)).map((c) => `${c} · project_info · ${mat}`));
+}
+const TEP_VIEW = readdirSync(join(GOC, "db/migrations")).filter((f) => /^\d+_.*\.sql$/.test(f)).sort()
+  .filter((f) => /CREATE OR REPLACE VIEW registry_buildings AS/.test(doc(`db/migrations/${f}`))).at(-1);
+
+test("BT11-AC-9 mọi nguồn được chọn làm tên toà đều có quyền thông tin dự án ở mặt đọc nó", () => {
+  const view = doc(`db/migrations/${TEP_VIEW}`);
+  const toa = doc("data-api/src/lib/ten-toa.ts");
+  const ma = maTenToa(view, toa);
+  assert.equal(ma.portal.length, 4, `rút được ${ma.portal.length} mã từ ${TEP_VIEW}`);
+  assert.equal(ma.api.length, 4);
+  assert.deepEqual(thieuQuyenTenToa(ma, QUYEN), []);
+  const la = QUYEN.find((m) => !(m.project_info ?? []).includes("portal")).code;
+  const them = maTenToa(view.replaceAll("'S03']", `'S03', '${la}']`), toa);
+  assert.deepEqual(thieuQuyenTenToa(them, QUYEN), [`${la} · project_info · portal`]);
+});
+
+test("BT11-AC-1 kho tạm không có AGENTS.md: nói rõ không tra căn cứ, không im lặng", () => {
+  const d = kho();
+  rmSync(join(d, "AGENTS.md"));
+  const r = chay(d, "--write");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /không tra căn cứ quyền nguồn/);
+  assert.ok(existsSync(join(GOC, "AGENTS.md")), "kho thật phải có AGENTS.md");
+  assert.equal(GIA_TRI.length, 4);
+});

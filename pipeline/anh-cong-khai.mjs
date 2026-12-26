@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// anh-cong-khai.mjs — AC1 anh-tin-cong-khai vòng 1: lệnh dựng ảnh đầu công khai của tin (S03, S06).
+// anh-cong-khai.mjs — AC1 anh-tin-cong-khai vòng 1: lệnh dựng ảnh đầu công khai của tin, chỉ nguồn có quyền ảnh trong sổ (BT11).
 // Mỗi tin đang chào chưa có dòng media_public: xét lần lượt ảnh theo media_order có tệp đọc được dưới gốc kho thô, tối đa 3 ảnh mỗi
 // tin; ảnh đầu tiên qua cổng (`cong_khai`) là ảnh của tin. Ảnh cùng nội dung (sha256) chỉ gọi model một lần. Đẩy thành công → ghi
 // media_public + public_media_key trong MỘT giao dịch; đẩy lỗi → không ghi và DỪNG tin đó ở lượt này (không xét ảnh kế, không tính
@@ -23,6 +23,7 @@ import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, LoiDungLuot, MODEL_DUOC_PHEP
 import { KHOA_ANH_CONG_KHAI, taoDich } from "./lib/day-anh.mjs";
 import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+import { sourcesAllowed } from "./lib/vocab.generated.mjs";
 import { gocAnh } from "./lib/vlm-anh.mjs";
 import { dieuKienTinAnh } from "./sync-cloud.mjs";
 
@@ -53,11 +54,15 @@ export function duongTep(goc, local) {
 export async function dungAnhCongKhai(client, o) {
   // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
   if (!MODEL_DUOC_PHEP.includes(o.model)) throw new Error(`lệnh dựng: model «${o.model}» ngoài ba model được phép (${MODEL_DUOC_PHEP.join(", ")})`);
+  // Nguồn được dựng ảnh đọc từ sổ quyền (BT11): không khai thì lấy đúng danh sách ấy, gọi tên nguồn ngoài danh sách thì dừng.
+  const duocAnh = sourcesAllowed("media", "api");
+  const nguon = o.nguon ?? duocAnh;
+  const ngoai = nguon.filter((x) => !duocAnh.includes(x));
+  if (ngoai.length) throw new Error(`nguồn ${ngoai.join(", ")} không có quyền ảnh`);
   if (!(await client.query("SELECT pg_try_advisory_xact_lock_shared(hashtext($1)) AS duoc", [KHOA_ANH_CONG_KHAI])).rows[0].duoc)
     throw new Error("lệnh dựng: lệnh dọn ảnh (don-anh-tin-anh.mjs) đang chạy — dừng, chạy lại sau");
   const { laTinAnh } = await dieuKienTinAnh(client);
   const goc = o.goc ?? gocAnh();
-  const nguon = o.nguon ?? ["S03", "S06"];
   // AC2 che-nguon-chua-khoa-anh: khoá và tên tệp sinh lại tới khi không trùng tên nguồn nào của từ điển đọc từ DB (cùng hàm nạp
   // với bộ che của sync-cloud). Từ điển rỗng thì dừng trước khi ghi gì — không sinh khoá chưa soát.
   const tuDien = await docSourceNameEntries(client);
@@ -199,7 +204,7 @@ async function main() {
   try {
     await client.query("BEGIN");
     const dem = await dungAnhCongKhai(client, {
-      nguon: (lay("nguon") ?? "S03,S06").split(","), dich, goiModel: async (t) => goiModelQuaAgent(t),
+      nguon: lay("nguon")?.split(","), dich, goiModel: async (t) => goiModelQuaAgent(t),
       nhanDung: true, model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
     });
     await client.query("COMMIT");

@@ -93,16 +93,17 @@ if (la.length) loi.push(`mã không có trong sổ: ${la.join(", ")}`);
 const thayMot = (s, tu, bang, ten) => { const n = s.split(tu).length - 1; assert.ok(n >= 1, `${ten}: view không còn «${tu}» — sửa phép đo`); return s.replaceAll(tu, bang); };
 /** Căn, mã băm không có bí danh sống nào để biết nguồn: đếm và in ra, không phán quyền. */
 const KHONG_RO = "không rõ nguồn";
-/** Phần tin của view hồ sơ dự án, cắt nguyên từ định nghĩa đang sống. `boLoc`: gỡ vế lọc nguồn, dùng cho chiều đỏ. */
-function phanTin(dinhNghia, boLoc) {
+/** Phần tin của view hồ sơ dự án, cắt nguyên từ định nghĩa đang sống. `boLoc` gỡ vế lọc nguồn, `tinS08` đọc một tin như thể mã nguồn là S08: hai cờ của chiều đỏ. */
+function phanTin(dinhNghia, { boLoc = false, tinS08 = null } = {}) {
   const m = dinhNghia.match(/\btin AS \(\s*SELECT DISTINCT r\.project_node_id AS id\s+(FROM [\s\S]*?)\n\s*\),/);
   assert.ok(m, "project_public_profiles: không tìm thấy phần tin — sửa phép đo");
-  if (!boLoc) return m[1];
+  const tu = tinS08 === null ? m[1] : thayMot(m[1], "JOIN sale_offers s ON", `JOIN (SELECT offer_id, kind, CASE WHEN offer_id = ${pg.Client.prototype.escapeLiteral(tinS08)} THEN 'S08' ELSE source END AS source FROM sale_offers) s ON`, "project_public_profiles");
+  if (!boLoc) return tu;
   const LOC = /AND \(?s\.source <> ALL \(ARRAY\[[^\]]*\]\)\)?/g;
-  assert.equal(m[1].match(LOC)?.length, 1, "project_public_profiles: không tìm thấy vế lọc nguồn — sửa phép đo");
-  return m[1].replace(LOC, "");
+  assert.equal(tu.match(LOC)?.length, 1, "project_public_profiles: không tìm thấy vế lọc nguồn — sửa phép đo");
+  return tu.replace(LOC, "");
 }
-async function gopDanhBa(c, { boLoc = false } = {}) {
+async function gopDanhBa(c, coTin = {}) {
   const def = async (v) => (await c.query("SELECT pg_get_viewdef($1::regclass, true) AS d", [v])).rows[0].d.trim().replace(/;$/, "");
   const dem = async (cau) => Object.fromEntries((await c.query(`SELECT coalesce(s, '?') AS s, count(*)::int AS n FROM (${cau}) z GROUP BY 1 ORDER BY 1`)).rows.map((r) => [r.s, r.n]));
   const rb = thayMot(await def("registry_buildings"), "SELECT a.value", "SELECT a.source AS value", "registry_buildings");
@@ -114,7 +115,7 @@ async function gopDanhBa(c, { boLoc = false } = {}) {
     "căn": await dem(`SELECT DISTINCT u.unit_key, coalesce(a.source, '${KHONG_RO}') AS s FROM v_chieu_units u LEFT JOIN registry_aliases a ON a.object_key = u.unit_key AND a.retired_at IS NULL`),
     "thuộc tính căn": await dem(`SELECT x.s FROM (${can}) q, LATERAL (VALUES (living_area), (bedrooms), (bathrooms), (property_type)) x(s) WHERE x.s IS NOT NULL`),
     "mã băm": await dem(`SELECT coalesce(a.source, '${KHONG_RO}') AS s FROM registry_code_hashes h LEFT JOIN registry_aliases a ON a.object_key = h.object_key AND a.kind = 'ma_nguon' AND a.retired_at IS NULL`),
-    "tin làm dự án có trang": await dem(`SELECT s.source AS s ${phanTin(await def("project_public_profiles"), boLoc)}
+    "tin làm dự án có trang": await dem(`SELECT s.source AS s ${phanTin(await def("project_public_profiles"), coTin)}
        AND r.project_node_id IN (SELECT project_node_id FROM project_public_profiles)`),
   };
 }
@@ -132,14 +133,13 @@ const them = await ghi.query(`INSERT INTO registry_aliases (object_key, kind, va
 assert.equal(them.rowCount, 1, "không cấy được tên toà S10");
 const doS10 = saiQuyen(await gopDanhBa(ghi)).filter((x) => x.startsWith("mọi tên toà: S10"));
 await ghi.query("ROLLBACK");
-// Đổi một tin đang làm dự án có trang thành S08: view còn lọc thì không thấy, gỡ vế lọc thì phải đỏ.
-await ghi.query("BEGIN");
-const doiS08 = await ghi.query(`UPDATE sale_offer_records SET source = 'S08' WHERE offer_id = (SELECT s.offer_id FROM offer_registry_link r JOIN sale_offers s ON s.offer_id = r.offer_id
-  JOIN project_public_profiles p ON p.project_node_id = r.project_node_id WHERE s.kind IN ('sale', 'rent_lt') ORDER BY 1 LIMIT 1)`);
-assert.equal(doiS08.rowCount, 1, "không đổi được tin nào thành S08");
-const tinS08 = (ds) => ds.filter((x) => x.startsWith("tin làm dự án có trang: S08"));
-const conLoc = tinS08(saiQuyen(await gopDanhBa(ghi))), goLoc = tinS08(saiQuyen(await gopDanhBa(ghi, { boLoc: true })));
-await ghi.query("ROLLBACK");
+// Đọc một tin đang làm dự án có trang như thể nó mang mã S08: view còn lọc thì không thấy, gỡ vế lọc thì phải đỏ.
+// Đổi trong câu đọc, không đổi trong bảng: offer_project gắn dự án theo mã nguồn, đổi trong bảng là tin mất luôn liên kết.
+const { rows: [tinMau] } = await ghi.query(`SELECT s.offer_id FROM offer_registry_link r JOIN sale_offers s ON s.offer_id = r.offer_id
+  JOIN project_public_profiles p ON p.project_node_id = r.project_node_id WHERE s.kind IN ('sale', 'rent_lt') AND s.source = ANY($1) ORDER BY 1 LIMIT 1`, [quyen.tin]);
+assert.ok(tinMau, "không có tin nào làm dự án có trang để thử chiều đỏ");
+const cuaS08 = (ds) => ds.filter((x) => x.startsWith("tin làm dự án có trang: S08"));
+const conLoc = cuaS08(saiQuyen(await gopDanhBa(ghi, { tinS08: tinMau.offer_id }))), goLoc = cuaS08(saiQuyen(await gopDanhBa(ghi, { tinS08: tinMau.offer_id, boLoc: true })));
 if (conLoc.length !== 0 || goLoc.length !== 1) loi.push(`chiều đỏ: tin S08 làm dự án có trang, view còn lọc ${conLoc.length} dòng đỏ (cần 0), gỡ vế lọc ${goLoc.length} (cần 1)`);
 else console.log(`AC-9 chiều đỏ: gỡ vế lọc nguồn của view → ${goLoc[0]}`);
 await ghi.end();

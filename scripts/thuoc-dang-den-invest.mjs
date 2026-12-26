@@ -20,6 +20,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { docHangQuyen, nguonDuocPhep } from "../pipeline/lib/quyen-nguon.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEN = "thuoc-dang-den-invest";
 const TZ = "Asia/Ho_Chi_Minh";
@@ -108,11 +110,13 @@ export function docHangSoVisible(goc = ROOT) {
   const tepVocab = "app/src/lib/vocab.generated.ts";
   const loc = readFileSync(path.join(goc, tepLoc), "utf8");
   const vocab = readFileSync(path.join(goc, tepVocab), "utf8");
-  if (!/export const OFFER_HIDDEN_SOURCES = SOURCE_HIDDEN;/.test(loc)) {
-    throw new KhongDoDuoc(`không đọc được hằng số OFFER_HIDDEN_SOURCES trong ${tepLoc}`);
+  let cong;
+  try {
+    cong = nguonDuocPhep(docHangQuyen(vocab), "listings", "portal");
+  } catch {
+    throw new KhongDoDuoc(`không đọc được hằng số SOURCE_RIGHTS trong ${tepVocab}`);
   }
-  const an = /export const SOURCE_HIDDEN = \[([^\]]*)\] as const;/.exec(vocab);
-  if (!an) throw new KhongDoDuoc(`không đọc được hằng số SOURCE_HIDDEN trong ${tepVocab}`);
+  if (!cong.length) throw new KhongDoDuoc(`không nguồn nào có quyền tin rao ở cổng trong ${tepVocab}`);
   const kind = docDoiTuong(vocab, "KIND", tepVocab);
   const loai = docDoiTuong(vocab, "PROPERTY_TYPE", tepVocab);
   if (!kind.sale || !kind.rent_lt) throw new KhongDoDuoc(`không đọc được KIND.sale/KIND.rent_lt trong ${tepVocab}`);
@@ -125,7 +129,7 @@ export function docHangSoVisible(goc = ROOT) {
     OFFER_RENT_MIN_VND: docHang(loc, "OFFER_RENT_MIN_VND", tepLoc),
     OFFER_RENT_MAX_VND: docHang(loc, "OFFER_RENT_MAX_VND", tepLoc),
     OFFER_RECENT_DAYS: docHang(loc, "OFFER_RECENT_DAYS", tepLoc),
-    OFFER_HIDDEN_SOURCES: [...an[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]),
+    OFFER_PORTAL_SOURCES: cong,
   };
 }
 
@@ -139,7 +143,7 @@ export function thamSoVisible(h) {
     h.OFFER_RENT_MIN_VND,
     h.OFFER_RENT_MAX_VND,
     h.OFFER_RECENT_DAYS,
-    h.OFFER_HIDDEN_SOURCES,
+    h.OFFER_PORTAL_SOURCES,
   ];
 }
 

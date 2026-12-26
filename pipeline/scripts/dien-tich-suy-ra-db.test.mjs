@@ -60,14 +60,17 @@ test("HT64-AC-8/cau-dem: câu đếm tin thuê trên màn mang đủ vế VISIBL
   const loc = app("offers-filters.ts");
   const so = (ten) => Number(loc.match(new RegExp(`export const ${ten} = ([\\d_]+);`))[1].replaceAll("_", ""));
   const vis = app("offers-public.ts");
-  const nguonAn = [...app("vocab.generated.ts").match(/SOURCE_HIDDEN = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(nguonAn, ["S02", "S08"], "nguồn ẩn của cổng đổi — soát lại câu đếm");
+  const { docHangQuyen, nguonDuocPhep } = await import("../lib/quyen-nguon.mjs");
+  const cong = nguonDuocPhep(docHangQuyen(app("vocab.generated.ts")), "listings", "portal");
+  assert.ok(cong.length > 0, "không đọc được nguồn nào được hiện tin ở cổng");
+  const veNguon = "o.source = ANY(ARRAY[${OFFER_PORTAL_SOURCES.map((s) => `'${s}'`).join(\", \")}]::text[])";
+  assert.ok(vis.includes(veNguon), "vế nguồn của VISIBLE đổi hình — soát lại câu đếm");
   const cau = cauDemMan().replace(/\s+/g, " ");
   const ve = [
     "o.kind = 'rent_lt'", "o.source = 'S03'",
     "o.property_type IS NOT NULL", "o.property_type <> 'unknown'", "o.price_vnd > 0", "o.area_id IS NOT NULL",
     `o.price_vnd >= ${so("OFFER_RENT_MIN_VND")}`, `o.price_vnd < ${so("OFFER_RENT_MAX_VND")}`,
-    `o.source <> ALL(ARRAY['S02', 'S08'])`, `o.last_seen >= now() - interval '${so("OFFER_RECENT_DAYS")} days'`,
+    `o.source = ANY(ARRAY[${cong.map((s) => `'${s}'`).join(", ")}]::text[])`, `o.last_seen >= now() - interval '${so("OFFER_RECENT_DAYS")} days'`,
   ];
   for (const v of ve) assert.ok(cau.includes(v), `câu đếm thiếu vế «${v}»`);
   // Vế diện tích: đúng chuỗi DIEN_TICH_DAI của cổng (tin có m² hoặc có dòng offer_area_band).

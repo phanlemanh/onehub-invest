@@ -147,8 +147,10 @@ trong view của migration mới; mã nguồn ghép từ biến hay nối chuỗ
    bảng chưa đổi thì ca BT11-AC-1 đỏ và nêu đúng dòng.
 3. `node pipeline/vocab.mjs --write`, rồi `node pipeline/vocab.mjs --check`.
 
-Đóng một cặp ở đường đã lọc theo sổ (nhóm đầu của bảng trên) thì chỉ có vậy, không sửa mã. Thêm việc ở ba ca:
+Đóng quyền ảnh của một nguồn thì chỉ có vậy, không sửa mã. Thêm việc ở bốn ca:
 
+- Đóng một cặp tin rao: tin ngừng ra ngay, nhưng số tổng hợp tính từ tin (giá theo phường, hạng giá, số tin ở `/v1/markets`, `/v1/coverage`) chưa hỏi
+  sổ, nên `--check` đỏ và nêu tệp phải sửa; cho tệp ấy đọc sổ rồi bỏ dòng của nó trong `DUONG_SUY` (`pipeline/lib/quyen-nguon.mjs`).
 - Đóng một cặp chưa lọc: `--check` đỏ; sửa đường đọc trước rồi chuyển nhóm trong `DUONG_DOC` (`pipeline/lib/quyen-nguon.mjs`).
 - Mở một cặp công khai mới: thêm dòng của nó vào `DUONG_DOC` và sửa số cặp `nhom_duong` trong bảng kỳ vọng. Cặp thuộc nhóm lọc theo sổ thì thêm cả ô
   đo ở `rang/o-do.mjs` của hồ sơ.
