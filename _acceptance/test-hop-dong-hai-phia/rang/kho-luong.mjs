@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 const { ds, bang, moi, cu } = workerData;
 const [M, C] = await Promise.all([moi, cu].map((p) => import(pathToFileURL(p).href)));
 /** Lệch của bản quỹ căn S09 ngày 23/12: đúng hai trường này, không gì khác. */
-const HAI_TRUONG = /payload thiếu trường bắt buộc '(duong|status)' cho kind 'quy-can'$/;
+const HAI_TRUONG = /: meta thiếu trường bắt buộc '(duong|status)' cho kind 'quy-can'$/;
 const lechCua = (s) => s.split("\n").filter((d) => d.startsWith("LỆCH "));
 for (const b of ds) {
   const m = M.kiemSnapshot(b.duong, bang);
