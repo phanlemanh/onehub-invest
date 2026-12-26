@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 GOC=9cfc1e675b535bb5fc941ff6ce42bd235abd73e7
-CUOI=57b67aeda6fddcd1547a1ed4b38b6a43f8446311
+CUOI=a10ed37ddcafc4a46bd72a9a6598351f6fecd8b8
 MA=(app agent collector data-api db pipeline scripts tools)
 BOC=(scripts/s09-danh-ba-run.sh scripts/s10-bang-hang-run.sh scripts/thu-so-s06-run.sh)
 MONG="app/src/lib/luot-chay-danh-muc.ts

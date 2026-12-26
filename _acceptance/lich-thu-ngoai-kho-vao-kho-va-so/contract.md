@@ -43,8 +43,8 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
   không ai gõ lệnh, kể cả khi không ai đặt `DATABASE_URL`. Nạp hỏng thì tệp bọc thoát khác 0, DB không có bản dở, bản thu còn nguyên trên đĩa.
   Bản rỗng thì không nạp, thoát 65, sổ ghi hỏng: S09 không dự án nào đủ căn theo tổng nguồn
-  công bố, quá nửa số căn mất mã căn hay giá bán, hoặc có giá, diện tích không phải số; S10 không có hàng, hoặc một loại bảng có quá nửa số hàng
-  không bóc ra mã căn; hay thiếu tệp dữ liệu. Không có bản mới thì không nạp gì.
+  công bố, dưới 90% số căn có mã căn hay có giá bán, hoặc có giá, diện tích, tổng không phải số; S10 không có hàng, hoặc một loại bảng có dưới 90% số hàng
+  nguồn khai bóc ra mã căn; hay thiếu tệp dữ liệu. Không có bản mới thì không nạp gì.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và nạp dòng ghim do tệp bọc thật in ra, Then sổ phủ 14 trên 24 lịch; chuỗi bước của mọi mục
   bằng dãy bước đọc từ tệp bọc; trạng thái lượt khớp mã thoát: thoát 0 đủ bước ra «ok», bước hỏng ra «failed» kèm bước và mã, lượt bỏ sớm
   không có trong sổ. Ca lệch có tên ở bảng «Khi sổ không khớp mã thoát».
@@ -97,7 +97,8 @@ Ai đọc đầu ra này phía sau: sổ lượt chạy và trang Thu thập đ�
 - Đổi luật thu, trần tin hay ngưỡng captcha của S06 thu số.
 - Bản thu tụt mạnh mà chưa rỗng (vd một nửa dự án hỏng): vẫn nạp, vì lượt lành cũng có vài dự án hỏng. Lệnh chuẩn đầu ra từng nguồn (BT21) đo
   việc này.
-- Nguồn đổi khuôn mà quá nửa số căn vẫn đọc ra mã căn (S09 cả giá): vẫn nạp. Trường khác (hướng, trạng thái, giá của S10) đổi thì bước này không
+- Nguồn đổi khuôn mà vẫn từ 90% số căn đọc ra mã căn (S09 cả giá): vẫn nạp. Số nền của ngưỡng, mọi bản tháng 12: S09 bốn bản, mã căn 100%, giá
+  bán 97,99%; S10 năm bản gộp cả nguồn, mã căn 100% ở cả hai loại bảng. Trường khác (hướng, trạng thái, giá của S10) đổi thì bước này không
   hỏi, và chưa có phép đo nào khác. S10 đổi thứ tự cột mà giữ nguyên số ô cũng vậy: bộ bóc đọc theo vị trí ô.
 - ZC39 «S10 báo xong khi thử dở»: trình duyệt của S10 dừng giữa chừng mà vẫn thoát 0 thì bộ thu coi bản dở là đủ, và lịch nạp bản ấy. Chưa thấy
   xảy ra; lần đứt 14/12 trình duyệt thoát 1 nên không lọt.
