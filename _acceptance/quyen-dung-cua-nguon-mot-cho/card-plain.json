@@ -1,0 +1,127 @@
+{
+ "feature_plain": "Mỗi nguồn dữ liệu có một dòng khai được hiện ở đâu; cổng Invest, API, ảnh công khai và trang Nguồn trên Ops cùng làm theo dòng ấy.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ có một sổ ghi quyền của đủ 17 nguồn, theo năm loại dữ liệu, mỗi chỗ công khai kèm lời làm căn cứ. Sổ khai sai thì bị từ chối và nêu tên nguồn."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ ẩn hết tin của một nguồn khỏi cổng Invest khi đổi một dòng trong sổ, không phải sửa mã."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ẩn hết tin của nguồn ấy khỏi API theo cùng cách, kể cả tin thuê ngắn hạn. Sổ hỏng thì API báo lỗi, không trả tin."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ giữ nguyên mọi tin, ảnh và số đang hiện hôm nay; đo trên bản chép dữ liệu thật."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có bảng «Quyền dùng của nguồn» trên trang Nguồn của Ops, xem được cả từ xa, không hiện tên nguồn thật."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ báo đỏ và nêu chỗ phải sửa khi ai tắt một quyền mà cổng hay API chưa tự làm theo được. Hôm nay có 20 chỗ như vậy trong 33 chỗ công khai."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ giữ xanh các bộ soát tên nguồn, và sửa những dòng luật, lộ trình đang nói lệch nhau theo lời anh ở cổng này."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "Chặn nguồn chưa khai quyền: tin của nó không lên cổng, không ra API. Hôm nay nguồn quên khai vẫn hiện."
+  },
+  {
+   "id": "AC-5",
+   "p": "Chặn ảnh của nguồn không có quyền ảnh, ở cả lượt dựng ảnh lẫn API."
+  },
+  {
+   "id": "AC-8",
+   "p": "Chặn việc ghi cứng quyền ở nơi khác: thêm một chỗ như vậy thì bộ kiểm đỏ và chỉ đúng dòng."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa đổi đường đưa dữ liệu lên máy chủ; việc đó là hàng BT11b đường lên cloud đọc quyền dùng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không mở thêm hay đóng bớt nguồn nào ở vòng này."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không có nút sửa quyền trên Ops; đổi quyền phải qua người duyệt."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Trang thuê ngắn hạn không tự ẩn khi nguồn S01 mất quyền; bộ kiểm báo đỏ thay."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đụng luật về số điện thoại và hồ sơ người bán."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đổi cấu trúc hay ghi dữ liệu nào vào cơ sở dữ liệu."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không đổi cách Ops từ xa hiện tên nguồn; việc đó là hàng TV19."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ 17 nguồn đang có trong danh mục, cộng ca nguồn chưa khai."
+  },
+  {
+   "i": 1,
+   "p": "Đủ năm loại dữ liệu mà các lời luật nhắc tới. Chỉ số giá tổng hợp chưa có màn nào đọc nên chỉ khai và hiện ở Ops."
+  },
+  {
+   "i": 2,
+   "p": "Đủ sáu mức: cổng và API, chỉ cổng, chỉ API, chỉ hiệu chuẩn, chỉ nội bộ, chưa khai."
+  },
+  {
+   "i": 3,
+   "p": "Đủ 13 mặt đọc dữ liệu theo nguồn, từ danh sách tin tới trang Thu thập."
+  },
+  {
+   "i": 4,
+   "p": "Đủ 33 chỗ đang công khai: 9 chỗ tự làm theo sổ, 20 chỗ báo đỏ khi tắt, 4 chỗ chưa có màn nào đọc."
+  },
+  {
+   "i": 5,
+   "p": "Đủ 12 nhóm chỗ đang tự ghi quyền, tìm bằng cách quét toàn bộ mã."
+  },
+  {
+   "i": 6,
+   "p": "Đủ bốn kiểu sổ hỏng: rỗng, thiếu, sai khuôn, trùng."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp mở công khai ba chỗ mà không dẫn lời nào. Đã thêm bảng căn cứ cho từng chỗ, và tách giá chủ đầu tư thành loại riêng."
+  },
+  {
+   "i": 1,
+   "p": "Danh sách chỗ chưa tự làm theo sổ bị thiếu. Đã thay bằng danh sách máy tự suy từ sổ, thiếu một chỗ là đỏ."
+  },
+  {
+   "i": 2,
+   "p": "Phép so với danh bạ dự án có thể xanh mà không đo gì. Đã đổi sang đếm nguồn thật, và Hỏi-1 nói rõ tên toà S16 đang có ở cổng."
+  },
+  {
+   "i": 3,
+   "p": "Hai tiêu chí đòi hai điều trái nhau khi tắt tin S01. Đã nói rõ chỗ nào từ chối, chỗ nào báo đỏ."
+  },
+  {
+   "i": 4,
+   "p": "Trang Thu thập đổi mã mà không ai đo. Đã thêm phép đo và ảnh chụp cho trang ấy."
+  }
+ ]
+}
