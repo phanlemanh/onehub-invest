@@ -90,3 +90,5 @@ Source input: hàng BT4 của `docs/plan/lo-trinh.json`; ADR-0020 điều 3 và 
 - Ai thêm một dòng vào `sua-khai-sai.json` thì qua được luật chỉ thêm. Dòng ấy hiện trên PR, người soát là lớp chặn cuối.
 - Hồ sơ BT3 không nằm trong PR của vòng này nên không bị coi là cũ; lần ghim lại kế tiếp của nó sẽ đo trên bảng khuôn mới.
 - Đường nền hạ tầng chưa chạy: nó chạm DB dùng chung, còn vòng này chưa giữ khoá máy.
+- Known limits, giám sát phán 26/12: năm tệp của hồ sơ này (hợp đồng và bốn script đo, 15 phiên bản đã đẩy) có định danh kỹ thuật mang tên nguồn: tên tệp mã,
+  tên bảng, một mã nội bộ. Mọi chữ ấy đã có sẵn ở `main`; để chung đợt dọn tên nguồn của kho, không viết lại lịch sử. Bộ mẫu và khuôn: 0 chỗ.
