@@ -1,6 +1,6 @@
 # GT19 căn giá tốt không lặp căn: kế hoạch thi công
 
-> Mạnh duyệt Cổng Phạm vi 27/12, nhận cả ba khuyến nghị: mức chữ 0,8 · Ops trước, Invest là hàng sau · chuẩn bị cả cột trên Supabase. Chờ Cổng 1.5 (duyệt kế hoạch này) mới viết mã.
+> Mạnh duyệt Cổng Phạm vi 27/12, nhận cả ba khuyến nghị: mức chữ 0,8 · Ops trước, Invest là hàng sau · chuẩn bị cả cột trên Supabase. Mạnh duyệt kế hoạch này ở Cổng 1.5 ngày 27/12.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
