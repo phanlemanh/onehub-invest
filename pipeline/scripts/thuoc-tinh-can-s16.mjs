@@ -21,6 +21,10 @@
 //   khu-thap-tang ô quy ra `house` mà ghi vào thì một toà đang ở bản chiếu lên cloud (registry_buildings) rời bản chiếu. Đo bằng chính bản
 //                 chiếu: ghi thử trọn bộ, xem toà nào rời, quay về điểm lưu, ghi lại không có các ô ấy.
 // Ô để trống không bị rút giá trị đã có từ lần thu trước. Ghi xong mà còn toà rời thì huỷ trọn giao dịch, thoát 1.
+//
+// DA84 (_acceptance/bo-phong-ngu-giu-cho): phòng ngủ của nhà thấp tầng và gian hàng tầng trệt là số giữ chỗ của nguồn (luật ở lib) nên để trống, và
+// phát biểu S16 đã ghi ở các ô ấy bị rút với lý do «so-giu-cho:<run_id>», dù cùng giờ lần thu mới nhất. Lùi: chèn lại bản chép của đúng các dòng
+// mang lý do ấy. Số người ghi tay và mọi trường khác không bị chạm.
 // Không in mã căn, tên nguồn thật hay snapshot_id (tên snapshot mang tên nguồn); dự án in tên ngắn; evidence chỉ mang mã S16 + băm snapshot.
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
@@ -51,18 +55,18 @@ WITH chon AS MATERIALIZED (
    WHERE $1::text IS NULL OR x.snapshot_id = $1
    ORDER BY x.du_an, upper(btrim(x.ma_can)), s.collected_at DESC NULLS LAST, s.snapshot_id DESC
 )
-SELECT x.du_an, x.toa, x.ma_can, x.dong, x.height_type, x.property_type, x.floor_number, x.bedroom, x.bathroom, x.direction, x.balcony_direction,
+SELECT x.du_an, x.toa, x.ma_can, x.dong, x.height_type, x.house_style, x.property_type, x.floor_number, x.bedroom, x.bathroom, x.direction, x.balcony_direction,
        x.sale_price, x.area_using, x.area_building, c.snapshot_id, c.collected_at
   FROM chon c JOIN stg_s16_can_chi_tiet x ON x.snapshot_id = c.snapshot_id AND x.du_an = c.du_an AND upper(btrim(x.ma_can)) = c.ma`;
 
 /**
- * Đọc + tính, không ghi. Trả { bang, phat, giu, can, chua_ap }: phat là các dòng sẵn để chèn, giu là ô loại hình để trống vì luật shophouse, can là
+ * Đọc + tính, không ghi. Trả { bang, phat, giu, giu_cho, can, chua_ap }: giu_cho là ô phòng ngủ để trống vì số giữ chỗ; phat là các dòng sẵn để chèn, giu là ô loại hình để trống vì luật shophouse, can là
  * mọi căn đọc được (kể cả căn mà nguồn bỏ trống hết ô). Mỗi phần tử mang observed_at của lần thu chứa mã của căn ấy.
  * Ô để trống vì khu thấp tầng chỉ biết được khi ghi thử — việc của ghiGiuKhu.
  */
 export async function tinh(c, { snapshot = null } = {}) {
   const { rows: co } = await c.query("SELECT to_regclass('public.stg_s16_can_chi_tiet') IS NOT NULL AS co");
-  const rong = { bang: [], phat: [], giu: [], can: [], can_mo_ho: [], khong_gio: 0, hai_ma: 0 };
+  const rong = { bang: [], phat: [], giu: [], giu_cho: [], can: [], can_mo_ho: [], khong_gio: 0, hai_ma: 0 };
   if (!co[0].co) return { chua_ap: true, ...rong };
   const { rows: sn } = await c.query(
     `SELECT s.snapshot_id, s.collected_at FROM airbnb_snapshots s
@@ -97,6 +101,7 @@ export async function tinh(c, { snapshot = null } = {}) {
   };
   const phat = [];
   const giu = [];
+  const giuCho = [];
   const cum = [...gopKhoa(rows).values()];
   const khongGio = (g) => snapshot === null && g.dong.collected_at === null;
   // Căn mang hai mã S16: theo mã có giờ thu mới hơn, không thì hai mã rút của nhau ở mỗi lượt. Cùng giờ thì theo mã đứng trước.
@@ -134,6 +139,11 @@ export async function tinh(c, { snapshot = null } = {}) {
     const noi = { subject_key: can.unit_key, building_key: can.building_key, du_an: g.du_an, observed_at: luc ?? new Date() };
     canDoc.set(can.unit_key, noi);
     if (bo.some((b) => b.field === F.property_type && b.ly_do === "shophouse")) giu.push({ ...noi, field: F.property_type, ly_do: "shophouse" });
+    if (bo.some((b) => b.ly_do === "giu-cho")) {
+      // Đọc đích danh một lần thu thì chỉ rút dòng không mới hơn lần thu ấy.
+      giuCho.push({ ...noi, den: snapshot === null ? null : noi.observed_at, cao: g.dong.height_type || "không rõ", kieu: g.dong.house_style || "trống",
+        khai: Number(g.dong.bedroom) > 0 });
+    }
     for (const t of new Set(p.map((v) => v.field))) x[t]++;
     for (const v of p) {
       phat.push({ ...noi, field: v.field, value: v.value,
@@ -143,7 +153,7 @@ export async function tinh(c, { snapshot = null } = {}) {
   // Căn có mã đọc được và mới hơn thì không rút trọn chỉ vì mã kia của nó mơ hồ toà: dòng cũ đã được thay theo giờ thu.
   for (const u of canDoc.keys()) canMoHo.delete(u);
   const bang = [...theoDuAn.values()].sort((a, b) => b.co_tt - a.co_tt || a.du_an.localeCompare(b.du_an));
-  return { chua_ap: false, bang, phat, giu, can: [...canDoc.values()], can_mo_ho: [...canMoHo], khong_gio: soKhongGio, hai_ma: haiMa,
+  return { chua_ap: false, bang, phat, giu, giu_cho: giuCho, can: [...canDoc.values()], can_mo_ho: [...canMoHo], khong_gio: soKhongGio, hai_ma: haiMa,
     ma: { moi_nhat: soMoiNhat, tong: cum.length }, snapshot: { bam: bamCua(snap), luc_thu: lucThu }, observed_at: lucThu ?? new Date() };
 }
 
@@ -162,6 +172,20 @@ export async function rutMoHo(c, canMoHo) {
   const res = await c.query(`UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'chuyen-mo-ho-toa' WHERE ${LOC_MO_HO}`,
     [NGUON_S16, canMoHo]);
   return res.rowCount;
+}
+
+/** Rút phát biểu phòng ngủ S16 còn sống ở ô giữ chỗ (người gọi giữ giao dịch). Trả Map căn → số dòng đã rút. */
+export async function rutGiuCho(c, giuCho, runId) {
+  const { rows } = await c.query(
+    `UPDATE field_assertions fa SET retracted_at = clock_timestamp(), retract_reason = $4
+       FROM unnest($1::text[], $2::timestamptz[]) AS g(s, den)
+      WHERE fa.subject_key = g.s AND (g.den IS NULL OR fa.observed_at <= g.den) AND fa.field = $5
+        AND fa.resource_name = 'Unit' AND fa.method = 'source_field' AND fa.evidence ->> 'nguon' = $3 AND fa.retracted_at IS NULL
+     RETURNING fa.subject_key`,
+    [giuCho.map((g) => g.subject_key), giuCho.map((g) => g.den), NGUON_S16, `so-giu-cho:${runId}`, F.bedrooms]);
+  const ra = new Map();
+  for (const r of rows) ra.set(r.subject_key, (ra.get(r.subject_key) ?? 0) + 1);
+  return ra;
 }
 
 /**
@@ -207,13 +231,14 @@ export const ghi = async (c, phat, observedAt, runId) => (await ghiChiTiet(c, ph
 const toaChieu = async (c) => new Set((await c.query("SELECT building_key FROM registry_buildings")).rows.map((r) => r.building_key));
 
 /**
- * Cả lượt ghi, trong giao dịch của người gọi: rút căn mơ hồ toà, ghi thử để biết khu nào rời bản chiếu, ghi thật không có
- * các ô loại hình ấy, rồi kiểm lại. Còn toà rời thì ném lỗi, người gọi ROLLBACK. Trả { them, rut, truong, o_moi, rut_mo_ho, giu, phat }.
+ * Cả lượt ghi, trong giao dịch của người gọi: rút căn mơ hồ toà, rút phòng ngủ giữ chỗ, ghi thử để biết khu nào rời bản chiếu, ghi thật không có
+ * các ô loại hình ấy, rồi kiểm lại. Còn toà rời thì ném lỗi, người gọi ROLLBACK. Trả { them, rut, truong, o_moi, rut_mo_ho, rut_giu_cho, giu, phat }.
  */
 export async function ghiGiuKhu(c, kq, runId) {
   const truoc = await toaChieu(c);
   const roi = async () => { const sau = await toaChieu(c); return [...truoc].filter((k) => !sau.has(k)); };
   const rutMh = await rutMoHo(c, kq.can_mo_ho);
+  const rutGc = await rutGiuCho(c, kq.giu_cho, runId);
   const giu = [...kq.giu];
   let phat = kq.phat;
   const laNha = (p) => p.field === F.property_type && p.value === PT.house;
@@ -229,7 +254,7 @@ export async function ghiGiuKhu(c, kq, runId) {
   const kqGhi = await ghiChiTiet(c, phat, runId, giu, kq.can);
   const con = await roi();
   if (con.length) throw Object.assign(new Error(`thuoc-tinh-can-s16: huỷ: còn ${con.length} toà rời danh bạ lên cloud`), { ma: 1 });
-  return { ...kqGhi, rut_mo_ho: rutMh, giu, phat };
+  return { ...kqGhi, rut_mo_ho: rutMh, rut_giu_cho: rutGc, giu, phat };
 }
 
 /** Gộp ô bị giữ theo khu và theo dự án: `o` = `trong` (chưa có loại nhà, việc còn phải làm) + `dang_co` (giữ giá trị của lần thu trước). */
@@ -269,6 +294,31 @@ export function inGiu({ khu, du_an }, soO) {
   return [...khu.map((x) => dong("khu", `${x.khu} (${x.du_an})`, x)), ...du_an.map((x) => dong("dự án", x.du_an, x)),
     `giu_trong ${tong("trong")} · giu_gia_tri_cu ${tong("dang_co")}`,
     `o_nguon ${soO.nguon} = o_ghi ${soO.ghi} + o_de_trong ${soO.giu}`].join("\n");
+}
+
+/** Ô phòng ngủ giữ chỗ theo dự án và theo kiểu nhà: số ô để trống, nguồn có khai số ở bao nhiêu ô, số dòng vừa rút. */
+export function gopGiuCho(giuCho, daRut) {
+  const gom = (ten) => {
+    const m = new Map();
+    for (const g of giuCho) {
+      const k = ten(g);
+      if (!m.has(k)) m.set(k, { ten: k, o: 0, khai: 0, rut: 0 });
+      const x = m.get(k);
+      x.o++;
+      if (g.khai) x.khai++;
+      x.rut += daRut.get(g.subject_key) ?? 0;
+    }
+    return [...m.values()].sort((a, b) => b.o - a.o || a.ten.localeCompare(b.ten));
+  };
+  const du_an = gom((g) => duoiDuAn(g.du_an));
+  const tong = (k) => du_an.reduce((t, x) => t + x[k], 0);
+  return { tong: { o: tong("o"), khai: tong("khai"), rut: tong("rut") }, du_an, kieu: gom((g) => `${g.cao} · ${g.kieu}`) };
+}
+
+export function inGiuCho({ tong, du_an, kieu }) {
+  const dong = (loai) => (x) => `  ${loai} | ${x.ten} | ${x.o} | ${x.khai} | ${x.rut}`;
+  return [`PHÒNG NGỦ GIỮ CHỖ: để trống ${tong.o} ô · nguồn có khai số ${tong.khai} · rút ${tong.rut} phát biểu`,
+    ...(tong.o ? ["  theo | tên | ô để trống | nguồn có khai số | phát biểu rút"] : []), ...du_an.map(dong("dự án")), ...kieu.map(dong("kiểu nhà"))].join("\n");
 }
 
 /** Số ô (căn × trường; căn hai hướng là một ô): nguồn có số, ghi, để trống. */
@@ -337,6 +387,8 @@ async function main() {
     console.log(inBang(kq.bang));
     console.log(`phat_bieu ${r.phat.length}`);
     console.log(inGiu(theo, soO));
+    const giuCho = gopGiuCho(kq.giu_cho, r.rut_giu_cho);
+    console.log(inGiuCho(giuCho));
     console.log(`rut_mo_ho ${mh.can} can ${mh.phat_bieu} phat_bieu`);
     console.log(`dong_moi ${r.them} · ${TRUONG.map((t) => `${t} ${r.truong[t] ?? 0}`).join(" · ")}`);
     console.log(`rut_lan_thu_truoc ${r.rut} phat_bieu`);
@@ -344,9 +396,9 @@ async function main() {
     const ghiDuoc = coGhi && !loi.length;
     if (ghiDuoc) {
       await c.query("COMMIT");
-      console.log(`ghi ${r.them} dòng mới · rút ${r.rut_mo_ho} phát biểu vì mơ hồ toà · run_id ${runId}`);
+      console.log(`ghi ${r.them} dòng mới · rút ${r.rut_mo_ho} phát biểu vì mơ hồ toà, ${giuCho.tong.rut} vì số giữ chỗ · run_id ${runId}`);
       // Lượt đầu chèn vài trăm nghìn phát biểu: thiếu thống kê thì câu đọc của trang Danh bạ chọn kế hoạch hàng phút (đo 18/11).
-      if (r.them > 0 || r.rut > 0 || r.rut_mo_ho > 0) await c.query("ANALYZE field_assertions");
+      if (r.them > 0 || r.rut > 0 || r.rut_mo_ho > 0 || giuCho.tong.rut > 0) await c.query("ANALYZE field_assertions");
     } else {
       await c.query("ROLLBACK");
       if (!coGhi) {
@@ -357,7 +409,7 @@ async function main() {
     if (a.includes("--json")) {
       const { chi_tiet: _, ...oLuot } = so;
       console.log(JSON.stringify({ bang: kq.bang.map((x) => ({ ...x, du_an: duoiDuAn(x.du_an) })), phat_bieu: r.phat.length, ghi: ghiDuoc ? r.them : 0,
-        dong_moi: { tong: r.them, truong: r.truong }, rut: r.rut, rut_mo_ho: { ...mh, da_rut: ghiDuoc ? r.rut_mo_ho : 0 }, o: soO, o_ghi: oLuot, chan: loi,
+        dong_moi: { tong: r.them, truong: r.truong }, rut: r.rut, rut_mo_ho: { ...mh, da_rut: ghiDuoc ? r.rut_mo_ho : 0 }, giu_cho: giuCho, o: soO, o_ghi: oLuot, chan: loi,
         ma: { ...kq.ma, khong_gio: kq.khong_gio, hai_ma: kq.hai_ma },
         de_trong: { ...theo, can: r.giu.map((g) => ({ unit_key: g.subject_key, ly_do: g.ly_do })) }, run_id: ghiDuoc ? runId : null }));
     }

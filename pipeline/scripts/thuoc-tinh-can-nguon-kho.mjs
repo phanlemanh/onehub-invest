@@ -87,8 +87,13 @@ export async function tinh(c, { nguong = NGUONG } = {}) {
     const pbS16 = phatBieuTuDong(r);
     for (const p of pbS16.phat) if (p.field === F.direction_faces) (gt[p.field] ??= []).push(p.value); else gt[p.field] = p.value;
     gt[F.direction_faces]?.sort();
-    // Shophouse thấp tầng: lệnh S16 cố ý để trống (DA81), nên ô không phải ô S16 không khai.
-    const giu = pbS16.bo.some((b) => b.ly_do === "shophouse") ? { [F.property_type]: LOAI_HINH_S16[String(r.property_type).trim().toUpperCase()] ?? null } : undefined;
+    // Ô lệnh S16 cố ý để trống, nên không phải ô S16 không khai: loại hình của shophouse thấp tầng (DA81); phòng ngủ là số giữ chỗ (DA84), không có
+    // số thật nào để so nên mang null.
+    const giu = {};
+    for (const b of pbS16.bo) {
+      if (b.ly_do === "shophouse") giu[b.field] = LOAI_HINH_S16[String(r.property_type).trim().toUpperCase()] ?? null;
+      if (b.ly_do === "giu-cho") giu[b.field] = null;
+    }
     vao.get(r.du_an).s16.set(r.ma, { cao: r.height_type, gt, giu });
   }
   const { rows: bd } = await c.query(
@@ -127,6 +132,7 @@ const NGUON_CUA = Object.freeze(Object.fromEntries(Object.entries(LUAT).map(([n,
 function lyDoRut(kq, r, x, phan) {
   if (kq.da_co.has(o2(r.subject_key, r.field))) return { ly_do: "s16-da-co-so" };
   const o = kq.o_nguon.get(`${NGUON_CUA[r.rule_id]}|${r.subject_key}|${r.field}`);
+  if (phan === "giu-cho") return { ly_do: "so-giu-cho" };
   if (x) return { ly_do: "gia-tri-nguon-doi" };
   if (o === "trong") return { ly_do: "nguon-bo-trong" };
   if (o === "co" && phan === "cho-da12") return { ly_do: "gia-tri-nguon-doi" };
@@ -237,6 +243,7 @@ export function tomTat(kq, kh) {
     cho_can: { tong: cho.filter((x) => x.phan === "dat").length, truong: theoTruong(cho), phan: theoPhan(cho) },
     trung_hai_nguon: { co_can: coCan.filter((x) => x.trung_hai_nguon).length, cho_can: cho.filter((x) => x.trung_hai_nguon).length },
     giu_cho_da12: { co_can: coCan.filter((x) => x.phan === "cho-da12").length, cho_can: cho.filter((x) => x.phan === "cho-da12").length },
+    giu_cho: { co_can: coCan.filter((x) => x.phan === "giu-cho").length, cho_can: cho.filter((x) => x.phan === "giu-cho").length },
     giu_da_roi: giuDaRoi(kq), rut_vi: Object.fromEntries(dem(kh.rut, viSaoRut)),
     them: kh.them.length, rut: kh.rut.length };
 }
@@ -260,6 +267,7 @@ export function inBang(kq, kh) {
   ra.push("GIỮ VÌ CĂN ĐÃ RỜI BẢNG HÀNG: nguồn | thấy lần cuối | số căn | số ô");
   for (const x of t.giu_da_roi) ra.push(`  ${x.nguon} | ${x.ngay} | ${x.can} | ${x.o}`);
   ra.push(`ô loại nhà Shophouse, TMDV của S10 ở nhà thấp tầng — giữ, chờ DA12: có căn ${t.giu_cho_da12.co_can} · chờ căn ${t.giu_cho_da12.cho_can}`);
+  ra.push(`ô phòng ngủ S16 ghi số giữ chỗ (nhà thấp tầng, gian hàng) — để trống, không nguồn nào điền thay: có căn ${t.giu_cho.co_can} · chờ căn ${t.giu_cho.cho_can}`);
   ra.push(`BÙ ĐƯỢC ${t.bu.tong} ô · CHỜ CĂN ${t.cho_can.tong} ô · đang có ${kq.song.length} phát biểu · cần thêm ${t.them}, rút ${t.rut}`);
   for (const [k, n] of dem(kh.rut, viSaoRut)) ra.push(`  rút vì ${k}: ${n}`);
   return ra.join("\n");

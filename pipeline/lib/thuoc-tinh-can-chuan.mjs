@@ -224,6 +224,7 @@ const VI_SAO = Object.freeze({ "trong": "trong", "huong-trong": "trong", "loai-t
  * Ra: { nhom: [{ nguon, du_an, cao, field, n, k, phan }], o: [{ du_an, ma, unit_key, field, phan, trung_hai_nguon, chon }], bo, du_an: [...],
  *   o_nguon: Map «nguồn|unit_key|field» → «co» hay vì sao nguồn không cho số, mo_ho: Set unit_key của mã S16 mơ hồ, du_an_cua: Map unit_key → dự án }.
  * phan «cho-da12»: ô đạt nhưng nhãn Shophouse, TMDV của S10 ở nhà thấp tầng, để trống tới khi DA12 đổi mã (ROADMAP §3 mục 81).
+ * phan «giu-cho»: phòng ngủ S16 là số giữ chỗ (DA84), không nguồn nào điền thay dù đạt hay không.
  * `giu` là ô S16 có khai mà lệnh S16 cố ý để trống (shophouse thấp tầng): vẫn so (null là mã không quy ra loại, chỉ giữ), không nguồn nào điền thay.
  * Hai lượt: đo mọi nhóm so với S16 trước, rồi mới xét ô trống.
  */
@@ -294,7 +295,7 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
       const chon = dat.length ? chonGiaTri(field, dat, nguong) : null;
       const choDa12 = s?.giu?.[field] !== undefined
         || (chon?.nguon === "S10" && field === F.property_type && cao === false && chon.gt === PT.commercial);
-      const phan = dat.length ? (choDa12 ? "cho-da12" : chon ? "dat" : "hai-nguon-lech") : ds.some((x) => x.phan === "duoi-nguong") ? "duoi-nguong" : "thieu-mau";
+      const phan = field === F.bedrooms && s?.giu?.[field] !== undefined ? "giu-cho" : dat.length ? (choDa12 ? "cho-da12" : chon ? "dat" : "hai-nguon-lech") : ds.some((x) => x.phan === "duoi-nguong") ? "duoi-nguong" : "thieu-mau";
       o.push({ du_an: d.du_an, ma, unit_key: unit, field, phan, chon,
         trung_hai_nguon: !dat.length && ds.length === 2 && khop(field, ds[0].gt, ds[1].gt, nguong.lech) });
     }

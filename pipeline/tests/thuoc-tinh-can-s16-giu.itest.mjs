@@ -61,8 +61,8 @@ async function thu(luc, dongs) {
   const snap = `${TEN_NGUON.toLowerCase()}__lan__${++soLan}`;
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc]);
   for (const [i, d] of dongs.entries()) {
-    await c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, $13)`,
+    await c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building, house_style)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, $13, 'TWO_BEDROOMS')`,
     [snap, d.du_an ?? DU_AN[can.get(d.ma)?.toa ?? "K"], d.toa ?? "T", d.ma, i, d.cao ? "HIGH_RISE" : "LOW_RISE", d.loai, d.pn ?? 3, d.wc ?? 2, d.cua ?? "SE", d.bc ?? "NE_NW", d.tt ?? 200, d.dat ?? 80]);
   }
   return snap;
@@ -133,7 +133,7 @@ test("DA81-AC-2 ghi xong bản chiếu lên cloud giữ nguyên tập toà, tậ
   assert.deepEqual(await lamTuoi(), truoc, "DA81-AC-2 bản chiếu đổi tập toà, tập căn hay tập mã");
   for (const ma of ["ZK-0", "ZH-1", "ZK-S"]) {
     const r = (await q(`SELECT living_area::text, bedrooms::text, property_type FROM registry_units WHERE unit_key = $1`, [can.get(ma).unit]))[0];
-    assert.deepEqual(r, { living_area: "200", bedrooms: "3", property_type: null }, `DA81-AC-2 số của căn bị giữ ở bản chiếu`);
+    assert.deepEqual(r, { living_area: "200", bedrooms: null, property_type: null }, `DA81-AC-2 số của căn bị giữ ở bản chiếu`);
   }
   // Chiều đỏ, cùng dữ liệu: bản sao lệnh bỏ bước giữ và chốt cuối thì hai khu rời.
   await voiBanPha({ doi: [BO_KHU, BO_CHOT] }, async (tep) => {
@@ -178,13 +178,13 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
       if (thay !== mongDoi(x.loai, x.cao, x.cho)) sai.push(`${ten}: ${thay}, chờ ${mongDoi(x.loai, x.cao, x.cho)}`);
       if (thay?.startsWith("giu:") && s.property_type) sai.push(`${ten}: giữ mà vẫn ghi loại hình`);
       const { property_type: _, ...khac } = s;
-      const cho = { living_area: [`${100 + i}`], [x.cao ? "building_area_total" : "lot_size_area"]: [`${50 + i}`], bedrooms: [`${1 + (i % 4)}`], bathrooms: [`${1 + (i % 2)}`], direction_faces: x.cao ? ["northeast", "northwest"] : ["southeast"] };
+      const cho = { living_area: [`${100 + i}`], [x.cao ? "building_area_total" : "lot_size_area"]: [`${50 + i}`], ...(x.cao ? { bedrooms: [`${1 + (i % 4)}`] } : {}), bathrooms: [`${1 + (i % 2)}`], direction_faces: x.cao ? ["northeast", "northwest"] : ["southeast"] };
       try { assert.deepEqual(khac, cho); } catch { sai.push(`${ten}: ô khác lệch nguồn`); }
     }
     return sai;
   };
-  // Mức 100 ô mỗi lượt của DA80: 70 căn × 5 ô không phải loại hình, cộng 38 ô loại hình được ghi.
-  const r = ok(["--ghi", "--json", "--du-kien-moi", String(70 * 5 + 38)]);
+  // Mức 100 ô mỗi lượt của DA80: 35 căn cao tầng × 5 ô không phải loại hình, 35 căn thấp tầng × 4 (phòng ngủ để trống, DA84), cộng 38 ô loại hình được ghi.
+  const r = ok(["--ghi", "--json", "--du-kien-moi", String(35 * 5 + 35 * 4 + 38)]);
   assert.deepEqual(await kiem(r), []);
   assert.deepEqual(r.json.de_trong.can.reduce((d, g) => ({ ...d, [g.ly_do]: (d[g.ly_do] ?? 0) + 1 }), {}), { shophouse: 15, "khu-thap-tang": 8 }, "DA81-AC-3 số ô giữ theo lý do");
   // Khu K có đủ nhà riêng, shophouse và dịch vụ thương mại: ba kết quả khác nhau trong cùng một toà.

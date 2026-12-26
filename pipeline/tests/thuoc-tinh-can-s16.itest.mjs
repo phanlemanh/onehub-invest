@@ -57,8 +57,8 @@ async function napSnap(snap, luc, dongs) {
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc]);
   for (const [i, d] of dongs.entries()) {
     await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, floor_number,
-        bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+        bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building, house_style)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'TWO_BEDROOMS')`,
       [snap, DA, d.toa ?? "T1", d.ma, i, d.cao ?? "HIGH_RISE", d.loai ?? "APARTMENT", d.tang ?? null, d.pn ?? 0, d.wc ?? 0,
         d.cua ?? "", d.bc ?? "", d.gia ?? 0, d.tt ?? 0, d.tim ?? 0]);
   }

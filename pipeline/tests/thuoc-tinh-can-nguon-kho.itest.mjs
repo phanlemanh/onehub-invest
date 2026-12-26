@@ -58,14 +58,14 @@ async function dung(ten, can, { noi10 = true, noi08 = true } = {}) {
   return { du, nut, unit };
 }
 async function them16(du, ma, x, snap = SNAP.S16) {
-  await c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom, direction, balcony_direction, area_using, area_building)
-    VALUES ($1, $2, 'T', $3, 0, $4, $5, $6, 0, $7, $8, $9, $10)`, [snap, du, ma, x.cao ? "HIGH_RISE" : "LOW_RISE", x.loai ?? "UNDEF", x.pn ?? 0, x.huong ?? "", x.bc ?? "", x.san ?? 0, x.dat ?? 0]);
+  await c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom, direction, balcony_direction, area_using, area_building, house_style)
+    VALUES ($1, $2, 'T', $3, 0, $4, $5, $6, 0, $7, $8, $9, $10, 'TWO_BEDROOMS')`, [snap, du, ma, x.cao ? "HIGH_RISE" : "LOW_RISE", x.loai ?? "UNDEF", x.pn ?? 0, x.huong ?? "", x.bc ?? "", x.san ?? 0, x.dat ?? 0]);
 }
 let dem = 0;
 const them10 = (ten, ma, x, snap = SNAP.S10, luc = T10) => c.query(`INSERT INTO stg_s10_stock (stock_id, source_id, project_id, block_type, unit_number, property_sub_type_raw, lot_size_m2, building_area_m2, direction_faces_raw, snapshot_id, captured_at, raw_row)
     VALUES ($1, $1, $2, 178, $3, $4, $5, $6, $7, $8, $9, '-')`, [`k${++dem}`, `t${ten}`, ma, x.loai ?? null, x.dat ?? null, x.san ?? null, x.huong ?? null, snap, luc]);
-const them08 = (ten, ma, x, snap = SNAP.S08, luc = T08) => c.query(`INSERT INTO stg_s08_inventory (source_id, snapshot_id, project_id, project_type, state, product_code, land_area, construction_area, base_direction_name, number_of_room, payload, fetched_at)
-    VALUES ($1, $2, $3, $4, 'notSold', $5, $6, $7, $8, $9, '{}', $10)`, [`k${++dem}`, snap, `e${ten}`, x.cao ? "high_rise" : "low_rise", ma, x.dat ?? null, x.san ?? null, x.huong ?? null, x.pn ?? null, luc]);
+const them08 = (ten, ma, x, snap = SNAP.S08, luc = T08) => c.query(`INSERT INTO stg_s08_inventory (source_id, snapshot_id, project_id, project_type, state, product_code, land_area, construction_area, carpet_area, base_direction_name, number_of_room, payload, fetched_at)
+    VALUES ($1, $2, $3, $4, 'notSold', $5, $6, $7, $7, $8, $9, '{}', $10)`, [`k${++dem}`, snap, `e${ten}`, x.cao ? "high_rise" : "low_rise", ma, x.dat ?? null, x.san ?? null, x.huong ?? null, x.pn ?? null, luc]);
 const day = (n, ham) => Array.from({ length: n }, (_, i) => ham(i));
 const chay = async (opts, optsGhi) => { const kq = await tinh(c, opts); const kh = keHoach(kq); const r = await ghi(c, kh, "thu", optsGhi); return { kq, kh, r }; };
 const moi = () => q(`SELECT subject_key, field, value, evidence_tier, method, rule_id, evidence, observed_at FROM field_assertions WHERE rule_id LIKE 'ttc-%' AND retracted_at IS NULL ORDER BY subject_key, field, value`);
@@ -270,15 +270,15 @@ async function banChieu() {
   for (const b of CHIEU) ra[b] = (await q(`SELECT t::text AS d FROM ${b} t ORDER BY 1`)).map((r) => r.d);
   return ra;
 }
-/** Dự án cho bản chiếu: S08 bù sàn (27/30 khớp) và S16 đã có phòng ngủ ở căn trống; toà có thật trong registry_buildings. */
+/** Dự án cho bản chiếu, cao tầng vì nhà thấp tầng không có phòng ngủ S16 (DA84): S08 bù diện tích và phòng ngủ ở căn trống; toà có thật trong registry_buildings. */
 const duAnChieu = () => [
-  ...day(30, (i) => ({ ma: `ZA1-${100 + i}`, s16: { san: 200, pn: 3 }, s08: { san: 200, pn: 3 } })),
-  ...day(5, (i) => ({ ma: `ZA2-${100 + i}`, s08: { san: 180, pn: 2 } })),
+  ...day(30, (i) => ({ ma: `ZA1-${100 + i}`, s16: { cao: true, san: 200, pn: 3 }, s08: { cao: true, san: 200, pn: 3 } })),
+  ...day(5, (i) => ({ ma: `ZA2-${100 + i}`, s08: { cao: true, san: 180, pn: 2 } })),
 ];
 /** Ghi số bù bằng đường thật, thêm một phát biểu loại nhà của luật S10 (hôm nay S10 chưa nối dự án nào nên phải cấy) → bản chiếu trước, sau. */
 async function chieuQuaGhi() {
   const a = await dung("thua", duAnChieu());
-  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { san: 200, pn: 3 });
+  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { cao: true, san: 200, pn: 3 });
   const truoc = await banChieu();
   const { r, kh } = await chay();
   assert.deepEqual([r.them, [...new Set(kh.them.map((x) => x.field))].sort()], [10, ["bedrooms", "living_area"]], "tiền đề: có số bù ở hai trường của bản chiếu");
@@ -307,7 +307,7 @@ ca("DA77-AC-7 chiều đỏ: view toà không lọc thì một ô loại nhà l�
 ca("DA77-AC-7 khi chưa có số bù, bản chiếu trước và sau migration 181 trùng từng dòng", async () => {
   await c.query(than173("v_toa_l4")); await c.query(than173("registry_units", "v_chieu_units"));
   const a = await dung("thua", duAnChieu());
-  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { san: 200, pn: 3 });
+  await nap16("zz-16-chieu", "2026-11-25T00:00:00Z", a.du, "ZA1-100", { cao: true, san: 200, pn: 3 });
   const truoc = await banChieu();
   await c.query(MIG("181_ban_chieu_bo_so_bu.sql"));
   assert.deepEqual(await banChieu(), truoc);
