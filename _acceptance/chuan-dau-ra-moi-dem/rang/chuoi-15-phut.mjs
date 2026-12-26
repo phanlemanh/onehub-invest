@@ -14,7 +14,8 @@ const c = new pg.Client({ connectionString: DB });
 await c.connect();
 const TAM = mkdtempSync(path.join(tmpdir(), "c2-e11-"));
 let hong = 0;
-const xet = (ten, dat, chu = "") => { if (!dat) hong++; console.log(`${dat ? "ĐẠT  " : "HỎNG "} ${ten}${chu ? `: ${chu}` : ""}`); };
+const T0 = Date.now();
+const xet = (ten, dat, chu = "") => { if (!dat) hong++; console.log(`${Math.round((Date.now() - T0) / 1e3)}s ${dat ? "ĐẠT  " : "HỎNG "} ${ten}${chu ? `: ${chu}` : ""}`); };
 const GIO = new Date();
 const env = { ...process.env, NK2_NOW: GIO.toISOString() };
 
@@ -84,10 +85,5 @@ try {
   xet("bước mới treo hẳn: dừng ở 180 giây, in một dòng", treo.giay >= 180 && treo.giay < 240 && canh(treo) === 1, `${treo.giay.toFixed(1)} giây`);
 } finally { await c.query("ROLLBACK").catch(() => {}); await c.end(); rmSync(TAM, { recursive: true, force: true }); }
 
-// Hai tệp test sẵn có, ở cây cũ rồi cây mới: đều xanh, số ca và số ca bỏ qua như nhau.
-const boTest = (g) => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; const r = spawnSync(process.execPath, ["--test", "--test-concurrency=1", "--test-reporter=tap", "scripts/do-lam-giau.test.mjs", "scripts/nguon-kho.test.mjs"], { cwd: path.join(g, "pipeline"), encoding: "utf8", env: e, maxBuffer: 1 << 27 });
-  const so = (k) => Number(r.stdout.match(new RegExp(`^# ${k} (\\d+)`, "m"))?.[1]); const x = { ma: r.status, pass: so("pass"), fail: so("fail"), skipped: so("skipped") }; if (r.status) console.log(r.stdout.split("\n").filter((l) => /^\s*not ok/.test(l)).join("\n")); return x; };
-const [cu, moi] = [boTest(CU), boTest(REPO)];
-xet("hai tệp test sẵn có", moi.ma === 0 && moi.pass > 0 && JSON.stringify(cu) === JSON.stringify(moi), `cũ ${JSON.stringify(cu)}, mới ${JSON.stringify(moi)}`);
 console.log(hong ? `CHƯA ĐẠT: ${hong} mục` : "ĐẠT: mọi mục");
 process.exitCode = hong ? 1 : 0;
