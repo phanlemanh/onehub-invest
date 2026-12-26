@@ -5,7 +5,7 @@ slug: quyen-dung-cua-nguon-mot-cho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, api, config]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-25
 design_doc: docs/superpowers/specs/2026-12-25-quyen-dung-cua-nguon-mot-cho-design.md

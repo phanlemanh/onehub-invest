@@ -123,5 +123,6 @@
    "i": 4,
    "p": "Trang Thu thập đổi mã mà không ai đo. Đã thêm phép đo và ảnh chụp cho trang ấy."
   }
- ]
+ ],
+ "analyst_plain": "Phép soát màu viết thẳng trong giao diện (E12) xanh cả trên mã cũ, nên nó chỉ giữ cho khỏi hỏng, không chứng minh việc này. Mười hai phép đo khác chưa có trên mã cũ nên máy không đối chứng tự động; chiều đỏ của chúng nằm trong chính phép đo."
 }
