@@ -7,6 +7,7 @@ import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { findSourceNames } from "../../../pipeline/lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "../../../pipeline/lib/source-name-entries.mjs";
+import { LUON_TINH_RIENG, soCuaChu, xetSo } from "./so-trong-chu.mjs";
 
 const REPO = process.cwd();
 const GOC = path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim());
@@ -28,11 +29,7 @@ const BAN = MOI.filter(({ x, d }) => { const s = statSync(d); return !x.endsWith
 const dauKho = () => { let n = 0, max = 0; for (const { d } of BAN) for (const f of readdirSync(d)) { n++; max = Math.max(max, statSync(path.join(d, f)).mtimeMs); } return `${BAN.length} bản, ${n} tệp, giờ sửa lớn nhất ${new Date(max).toISOString()}`; };
 
 const goCua = (j, code) => j.sources.find((s) => s.code === code).cells;
-/** Các số in trong chữ của một ô, đứng riêng: «30» không tính là có in số 0. */
-const soTrongChu = (y) => new Set(([...y.reasons, y.note].join(" ").match(/\d+(?:\.\d{3})*(?:,\d+)?/g) ?? []).map((x) => Number(x.replaceAll(".", "").replace(",", "."))));
-const coIn = (x) => x.chu.has(x.n) || x.chu.has(Math.round(x.n * 10) / 10);
-
-// ---------- đường so riêng cho số không in trong chữ (lời Mạnh duyệt 27/12) ----------
+// ---------- đường so riêng cho số không in trong chữ, và cho mọi số của ô tươi, ô đúng khuôn, số phút im (lời Mạnh duyệt 27/12) ----------
 // Không nhập hàm nào của scripts/chuan-dau-ra hay scripts/lib/freshness.mjs. Trả { ten, n }, hay null khi không có đường so (là đỏ).
 const DA_KY = execFileSync("git", ["show", "1f98ef2bb:scripts/chuan-dau-ra/xet.mjs"], { encoding: "utf8" });
 const PHUT_IM = Number(/CANH_IM_PHUT = (\d+);/.exec(DA_KY)[1]), KHUON_TRAN = Number(/bản lệch khuôn, mức (\d+) /.exec(DA_KY)[1]);
@@ -111,18 +108,22 @@ try {
   for (const d of dong) for (const k of O) if (d.detail.cells[k].verdict !== goCua(j, d.entity)[k].verdict) lech.push(`${d.entity}/${k}`);
   xet("kết luận trùng lệnh chuẩn đầu ra", dong.length * O.length === o && !lech.length, `${o} ô, lệch ${lech.length} ${lech.join(" ")}`);
   const so = dong.flatMap((d) => O.flatMap((k) => d.detail.cells[k].measures.flatMap((m) => ["value", "limit"].filter((t) => m[t] !== null)
-    .map((t) => ({ code: d.entity, k, m, t, n: m[t], chu: soTrongChu(goCua(j, d.entity)[k]) })))));
-  const khongIn = so.filter((x) => !coIn(x)), sai = [], theo = {};
-  for (const x of khongIn) {
-    const r = await duongRieng(x); x.rieng = r?.n;
-    if (r) theo[r.ten] = (theo[r.ten] ?? 0) + 1;
-    if (!r || r.n !== x.n) sai.push(`${x.code}/${x.k}/${x.m.measure}${x.m.key ? `[${x.m.key}]` : ""}.${x.t}=${x.n}, ${r ? `tính riêng ${r.n}` : "không có đường so"}`);
+    .map((t) => ({ code: d.entity, k, m, t, n: m[t], o: { ...goCua(j, d.entity)[k], ten: k } })))));
+  const sai = [], theo = {}; let coIn = 0;
+  for (const x of so) {
+    const chu = soCuaChu(x.o, x.m, x.t), can = chu === undefined || LUON_TINH_RIENG.has(x.m.measure);
+    x.rieng = can ? await duongRieng(x) : null;
+    if (chu !== undefined) coIn++;
+    if (x.rieng) theo[x.rieng.ten] = (theo[x.rieng.ten] ?? 0) + 1;
+    if (!xetSo(x, x.n, x.rieng)) sai.push(`${x.code}/${x.k}/${x.m.measure}${x.m.key ? `[${x.m.key}]` : ""}.${x.t}=${x.n}, chữ nói ${chu ?? "không nói"}, ${x.rieng ? `tính riêng ${x.rieng.n}` : can ? "không có đường so" : "không cần tính riêng"}`);
   }
-  xet("số có in khớp chữ, số không in bằng số tính riêng", so.length > 0 && !sai.length, `${so.length} số, ${so.length - khongIn.length} có in, ${khongIn.length} không in (${Object.entries(theo).map(([t, n]) => `${t} ${n}`).join(", ")}); sai ${sai.length}${sai.map((x) => `\n        ${x}`).join("")}`);
-  // Chiều đỏ: cấy sai từng số một (cộng một tỉ) rồi xét lại đúng như trên. Số nào lọt là phép đo đang miễn số ấy.
-  let lot = 0;
-  for (const x of so) { const y = { ...x, n: x.n + 1e9 }; if (coIn(y) || (await duongRieng(y))?.n === y.n) lot++; }
-  xet("cấy sai từng số thì đều bị bắt", lot === 0, `${so.length - lot} trên ${so.length}`);
+  xet("số có in khớp chữ ở đúng chỗ của nó, số không in bằng số tính riêng", so.length > 0 && !sai.length, `${so.length} số, ${coIn} có in, ${so.length - coIn} không in; tính riêng: ${Object.entries(theo).map(([t, n]) => `${t} ${n}`).join(", ")}; sai ${sai.length}${sai.map((x) => `\n        ${x}`).join("")}`);
+  // Chiều đỏ: cấy sai từng số một rồi xét lại đúng như trên: cộng một tỉ, và thay bằng từng số khác của cùng ô (hoán số đo với mức, lấy số của kênh khác).
+  let lot = 0, lan = 0; const lotO = [];
+  for (const x of so) for (const n of new Set([x.n + 1e9, ...so.filter((y) => y.code === x.code && y.k === x.k && y.n !== x.n).map((y) => y.n)])) {
+    lan++; if (xetSo(x, n, x.rieng)) { lot++; lotO.push(`${x.code}/${x.k}/${x.m.measure}.${x.t}: ${x.n} thành ${n}`); }
+  }
+  xet("cấy sai từng số thì đều bị bắt", lot === 0 && lan > so.length, `${lan - lot} trên ${lan} lần cấy, ${so.length} số${lotO.map((x) => `\n        ${x}`).join("")}`);
 
   // Số thu hôm qua đếm riêng: ngày theo giờ bắt đầu trong tệp mô tả (không có thì giờ trong tên thư mục), kể cả bản còn tên tạm; mục trong tệp mô tả
   const ngay = (ms) => new Date(ms + 7 * H).toISOString().slice(0, 10), homQua = ngay(now - 24 * H);

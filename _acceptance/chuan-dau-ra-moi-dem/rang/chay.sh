@@ -16,7 +16,7 @@ case "$E" in
   E6) ca 6 3 ;;
   E7) ca 7 3 ;;
   E8) ca 8 2 ;;
-  E9) ca 9 3 ;;
+  E9) ca 9 4 ;;
   E10) bash "$R/nhan-ops.sh" ;;
   E11) bash "$R/chuoi-15-phut.sh" ;;
   E12) node "$R/do-that.mjs" ;;

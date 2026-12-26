@@ -37,13 +37,13 @@ const TEN_KIEM: Record<string, string> = {
   "danh-ba-sdt:n6": "Danh bạ SĐT: mỗi số một người",
   "eval-classify": "Độ đúng cách đọc", // pipeline/eval-classify.mjs (PL9)
   "gcq1-quy-uoc": "Quy ước nhóm: kết quả đo", // pipeline/scripts/do-quy-uoc-nhom.mjs (GCQ1)
+  "scorecard:chuan-dau-ra": "Chuẩn đầu ra của nguồn", // scripts/chuan-dau-ra/moi-dem.mjs (C2)
   // pipeline/do-the-duyet.mjs (HD11) — độ đủ dữ liệu của thẻ ghép căn chờ duyệt
   "the-duyet:roi-kho": "Thẻ ghép căn: bên đã rời kho",
   "the-duyet:anh-ops": "Thẻ ghép căn: bên không có ảnh cho vai Vận hành",
   "the-duyet:anh-admin": "Thẻ ghép căn: bên không có ảnh nào",
   "the-duyet:do-day": "Thẻ ghép căn: độ đầy trường",
   // pipeline/do-lam-giau.mjs (DO3) — có khối «Làm giàu» riêng, bảng chung loại do3-* (dq-checks.ts)
-  "scorecard:chuan-dau-ra": "Chuẩn đầu ra của nguồn", // scripts/chuan-dau-ra/moi-dem.mjs (C2)
   "do3-thay-doi": "Làm giàu: thay đổi theo ngày",
   "do3-kiem-nguoc": "Làm giàu: kiểm ngược tuần",
   // pipeline/do-mot-can-nha.mjs (DO2) — có khối «Một Căn Nhà» riêng, bảng chung loại do2-* (dq-checks.ts)
@@ -176,7 +176,7 @@ type DoChuan = { measure: string; value: number | null; limit: number | null; ve
 
 /** Câu của một ô chưa đạt. Ô tươi dựng từ số (lý do của lệnh đo viết cho người gõ lệnh); ô đúng khuôn chỉ lấy câu đếm; bỏ mã thước trong ngoặc. */
 function lyDoChuan(o: string, c: { measures: DoChuan[]; reasons: string[] }): string {
-  if (o !== "freshness") return (o === "shape" ? c.reasons.slice(0, 1) : c.reasons).map((r) => r.replace(/ \([a-z]+(?:_[a-z0-9]+)+\)/g, "")).join("; ")
+  if (o !== "freshness") return (o === "shape" ? c.reasons.slice(0, 1) : c.reasons).map((r) => r.replace(/ \([a-z]+(?:_[a-z0-9]+)+\)/g, "").replace(/^bộ canh: (?=bộ canh )/, "")).join("; ")
   const gio = (v: number | null) => (v === null ? "chưa có số" : `${so(String(v))} giờ`)
   const xau = c.measures.filter((x) => x.verdict !== "dat").sort((a, b) => (b.value ?? Infinity) - (a.value ?? Infinity))
   const dau = Object.keys(DO_TUOI).flatMap((m) => xau.find((x) => x.measure === m) ?? [])

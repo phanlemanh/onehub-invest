@@ -163,10 +163,9 @@ export async function gom(client, { now = new Date(), daBietCfg = [] } = {}) {
                          AND d.checked_at >= $2::timestamptz - interval '26 hours' AND d.checked_at <= $2 ORDER BY d.checked_at DESC, d.id DESC LIMIT 1) status
         FROM source_registry s WHERE s.status = 'active' ORDER BY s.code`, [KIEM_CHUAN_DAU_RA, now]);
     const dq = theoNguonDangThu(dqGoc, chuan);
-    const khongSo = new Set(chuan.filter((r) => r.status === null).map((r) => `${KIEM_CHUAN_DAU_RA}:${r.code}`));
     const dqTach = tachDaBiet(dongDoQ1(dq), "Q1", daBietCfg, ngayVN(now));
     so.Q1 = dqTach.tinh.length;
-    ngu.dqDo = dqTach.tinh.map((r) => (khongSo.has(r.nhan) ? `${r.nhan} (không có số)` : r.nhan));
+    ngu.dqDo = dqTach.tinh.map((r) => r.nhan);
     ngu.daBiet.push(...dqTach.daBiet.map((r) => `${r.nhan} — ${r.ly_do} (tới ${r.den})`));
 
     // Đọc tin — silver_labels của ngày VN gần nhất có số (trước hôm nay).

@@ -89,7 +89,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E10
-    paths: ["app/src/lib/dq-labels.ts", "app/tests/dq-chuan-dau-ra-label.test.tsx", "CONTEXT.md", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    paths: ["scripts/chuan-dau-ra/**", "app/src/lib/dq-labels.ts", "app/tests/dq-chuan-dau-ra-label.test.tsx", "CONTEXT.md", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
     expected: "exit 0, dòng cuối «E10 đạt». Dựng bảng «Kiểm chất lượng» từ dòng mẫu của bảy nguồn: tên kiểm «Chuẩn đầu ra của nguồn»; nhãn «Nguồn S01» tới «Nguồn S10»; mã sai khuôn vẫn «chưa diễn giải». Chi tiết: nguồn đạt nói đạt cả bốn chuẩn; nguồn lệch nêu tên ô, số đo và mức kiểu Việt; ô không đo được nói «không đo được», không nói 0; JSON hỏng thì «chưa diễn giải», trang không vỡ. Không chữ JSON, mã thước hay khoá tiếng Anh nào hiện ra. Chiều đỏ: bản nhãn ở commit 1f98ef2bb phải đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 

@@ -16,13 +16,18 @@ const ngayChu = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const lyDo = (k) => (k.dut === null ? "chưa có dòng nào"
   : `đứt ngày ${ngayChu(k.dut)}: ${k.thieu ? "không có số" : k.oHong.map((x) => `${O[x.o]} ${NHAN[x.verdict] ?? "không có kết luận"}`).join(", ")}`);
 
+function docThamSo() {
+  try { return parseArgs({ options: { json: { type: "boolean", default: false }, now: { type: "string" } } }).values; } catch { throw new Error("tham số không hợp lệ, xem đầu tệp lệnh"); }
+}
+
 try {
-  const { values: v } = parseArgs({ options: { json: { type: "boolean", default: false }, now: { type: "string" } } });
+  const v = docThamSo();
   const now = v.now === undefined ? Date.now() : Date.parse(v.now);
   if (Number.isNaN(now)) throw new Error("--now không phải giờ ISO");
   const { Client } = createRequire(path.join(REPO, "app/package.json"))("pg");
   const c = new Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest", connectionTimeoutMillis: 10e3, statement_timeout: 30e3 });
   c.on("error", () => {});
+  if (!["localhost", "127.0.0.1", "::1"].includes(c.host)) throw new Error("DATABASE_URL phải trỏ máy này");
   let ma, dong;
   try {
     await c.connect();
