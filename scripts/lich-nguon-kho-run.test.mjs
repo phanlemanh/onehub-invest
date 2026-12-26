@@ -13,6 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { findSourceNames, sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
+
 const WRAPPER_S09 = fileURLToPath(new URL("./s09-danh-ba-run.sh", import.meta.url));
 const WRAPPER_S10 = fileURLToPath(new URL("./s10-bang-hang-run.sh", import.meta.url));
 const BASH = "/bin/bash";
@@ -54,13 +56,8 @@ exit 0`, { mode: 0o755 });
   return { goc, kho, tepEnv, doc };
 }
 
-// pgrep giả «không thấy»: tệp bọc bỏ lượt khi thấy bộ thu cùng nguồn đang chạy, nên một lượt test khác cùng máy không được lọt vào ca này.
-const BIN_GIA = mkdtempSync(join(tmpdir(), "lich-nguon-kho-bin-"));
-writeFileSync(join(BIN_GIA, "pgrep"), "#!/bin/bash\nexit 1\n", { mode: 0o755 });
-test.after(() => rmSync(BIN_GIA, { recursive: true, force: true }));
-
 function chay(wrapper, env) {
-  const r = spawnSync(BASH, [wrapper], { env: { ...process.env, PATH: `${BIN_GIA}:${process.env.PATH}`, ...env }, encoding: "utf8" });
+  const r = spawnSync(BASH, [wrapper], { env: { ...process.env, ...env }, encoding: "utf8" });
   return { thoat: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
@@ -295,7 +292,7 @@ test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy
     const env = {
       [`${ten}_NODE`]: join(mt.goc, "node-db"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
       [`${ten}_ENV_TEP`]: mt.tepEnv, [`${ten}_MARK_DIR`]: join(mt.goc, "mark"), [`${ten}_LOG`]: join(mt.goc, "wrapper.log"),
-      PATH: `${BIN_GIA}:${process.env.PATH}`, HOME: mt.goc, ...(ten === "S10" && { S10_HASH_DB: mt.bam }),
+      PATH: process.env.PATH, HOME: mt.goc, ...(ten === "S10" && { S10_HASH_DB: mt.bam }),
     };
     for (const [i, them] of [{}, { DATABASE_URL: "postgres://x/oneinvest_suite_gia" }].entries()) {
       const r = spawnSync(BASH, [wrapper], { env: { ...env, SHIM_TEN_BAN_MOI: `${ten === "S09" ? TEN_MOI_S09 : TEN_MOI_S10}${i}`, ...them }, encoding: "utf8" });
@@ -303,5 +300,16 @@ test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy
     }
     assert.deepEqual(readFileSync(ghi, "utf8").trimEnd().split("\n"), [MAC_DINH, "postgres://x/oneinvest_suite_gia"], `${ten}: DATABASE_URL của bước nạp`);
     rmSync(mt.goc, { recursive: true, force: true });
+  }
+});
+
+test("ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích", () => {
+  const ds = sourceRegistrySeeds();
+  // Tên tệp có sẵn của bộ nạp chung (pipeline/import-<nguồn>.mjs) là chỗ duy nhất được phép.
+  const soat = (chu) => [...new Set(findSourceNames(chu.replace(/pipeline\/import-[a-z0-9-]+\.mjs/g, ""), ds).map((x) => x.code))];
+  for (const w of ["s09-danh-ba-run.sh", "s10-bang-hang-run.sh", "thu-so-s06-run.sh"]) {
+    const chu = readFileSync(fileURLToPath(new URL(`./${w}`, import.meta.url)), "utf8");
+    assert.deepEqual(soat(chu), [], `${w}: gọi nguồn bằng mã S0x`);
+    assert.ok(soat(`${chu}\n# ghi chú ${ds[1].realName}`).length > 0, `${w}: chiều đỏ, cấy một tên thật phải bị bắt`);
   }
 });

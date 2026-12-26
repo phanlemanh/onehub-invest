@@ -40,33 +40,38 @@ const o = (s) => `<td class="text-left"> ${s} </td>`;
 // Một dòng khuôn 177 (29 ô), chữ bịa; cùng khuôn với s10-bang-hang.test.mjs.
 const HTML_S10 = `<tr class="p_row"> <td class="text-center"><a data-url="/index.php?act=load_stock_popover&stock_id=71&stock_type=177">A-01</a></td> ${o("Khu Gia")} ${o("Dãy A")} ${o("Liền kề")}
   ${o("100 m")} ${o("333.3 m")} ${o("Thô")} ${o("ĐB")} <td> </td> <!-- <td> 15561000000 tỷ </td> --> <td> </td> <td> </td> <td> </td> ${o("6/10/2026")} ${"<td> </td> ".repeat(15)}</tr>`;
+// Khuôn đúng như lượt theo lịch ra: S09 v16 kind quy-can (bộ nạp bỏ khoá tầng A, ném khi gặp khoá chưa xếp), S10 v4.
+const CAN_S09 = { id: "gia-can-1", block_name: "Khu Gia", floor_number: "12", project_name: "Dự án Gia", galleries: ["gia"] };
+const quyCan = (can) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", payload: { code: 200, data: [can], meta: {} }, meta: {}, fetchedAt: "2026-12-26T00:00:00Z" }];
 const NGUON = {
   s09: {
-    lich: "s09-danh-ba", bang: "stg_s09_danh_ba", schemaVersion: 15,
+    lich: "s09-danh-ba", bang: "stg_s09_danh_ba", schemaVersion: 16,
     env: "S09_CHANNEL_BASE=x\nS09_EP_INVENTORIES=y\nS09_EP_BODY_MAU=z\nS09_QUY_CAN_DU_AN=<TAM>/du-an.tsv\n",
-    items: [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "du-an", payload: { ten: "Khu Gia" }, meta: {}, fetchedAt: "2026-12-26T00:00:00Z" }],
+    items: quyCan(CAN_S09), laKhoa: quyCan({ ...CAN_S09, khoa_moi_cua_nguon: 1 }),
+    // Mọi lời gọi hỏng: bộ thu S09 vẫn ghi item, payload trống, và đếm hết vào failed.
+    rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null }], failed: 1 },
   },
   s10: {
-    lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 8, env: "S10_BASE=gia\n",
+    lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, rong: { items: [], failed: 0 }, env: "S10_BASE=gia\n",
     items: [{ source: "s10-bang-hang", sourceId: "p9-bt177", kind: "stock_table", fetchedAt: "2026-12-26T00:00:00Z",
       payload: { html: HTML_S10, cond: "x", order_by: "", total_record: 1, html_options_TCBG: "" },
       meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: 0, price_max: "999.000.000.000", area_min: 0, area_max: 100000 }, rows: 1 } }],
   },
 };
-/** Bộ thu giả: THU = ma:<n> thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · lanh. */
+/** Bộ thu giả: THU = ma:<n> thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · rong · khoa-la · lanh. */
 const THU_GIA = `import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 const [kieu, ma] = process.env.THU.split(":");
 if (kieu === "ma") process.exit(Number(ma));
 if (kieu !== "khong-ban-moi") {
-  const { nguon, items, schemaVersion, kho, ban } = JSON.parse(process.env.GIA);
+  const { nguon, items, failed, schemaVersion, kho, ban } = JSON.parse(process.env.GIA);
   const id = \`vn__\${nguon}__\${ban}\`, gz = gzipSync(JSON.stringify(items));
   mkdirSync(\`\${kho}/\${id}\`, { recursive: true });
   writeFileSync(\`\${kho}/\${id}/items-0001.json.gz\`, gz);
   const sha256 = kieu === "hong-bam" ? "0".repeat(64) : createHash("sha256").update(gz).digest("hex");
   writeFileSync(\`\${kho}/\${id}/manifest.json\`, JSON.stringify({ schemaVersion, snapshotId: id, city: "vn", source: nguon, startedAt: new Date().toISOString(),
-    finishedAt: new Date().toISOString(), counts: { items: items.length, failed: 0 }, files: [{ name: "items-0001.json.gz", sha256, bytes: gz.length }] }));
+    finishedAt: new Date().toISOString(), counts: { items: items.length, failed }, files: [{ name: "items-0001.json.gz", sha256, bytes: gz.length }] }, null, 2));
 }
 `;
 
@@ -74,9 +79,7 @@ function dungLich(ma, url, tepBoc) {
   const n = NGUON[ma], P = ma.toUpperCase();
   const tam = mkdtempSync(path.join(os.tmpdir(), `lnk-${ma}-`));
   don.push(async () => rmSync(tam, { recursive: true, force: true }));
-  for (const d of ["kho", "dau", "bin"]) mkdirSync(path.join(tam, d));
-  // Tệp bọc hỏi pgrep xem lượt trước còn chạy không: một lượt test khác cùng máy không được làm ca này bỏ lượt.
-  writeFileSync(path.join(tam, "bin/pgrep"), "#!/bin/bash\nexit 1\n", { mode: 0o755 });
+  for (const d of ["kho", "dau"]) mkdirSync(path.join(tam, d));
   writeFileSync(path.join(tam, "du-an.tsv"), "du_an\n");
   writeFileSync(path.join(tam, "thu.mjs"), THU_GIA);
   const env = n.env.replace("<TAM>", tam);
@@ -84,11 +87,12 @@ function dungLich(ma, url, tepBoc) {
   let ban = 0;
   return (thu) => {
     ban += 1;
+    const { items, failed } = thu === "rong" ? n.rong : { items: thu === "khoa-la" ? n.laKhoa : n.items, failed: 0 };
     const r = spawnSync("/bin/bash", [tepBoc ?? path.join(GOC, `scripts/${n.lich}-run.sh`)], {
       encoding: "utf8", timeout: 60_000,
       env: {
-        PATH: `${tam}/bin:${process.env.PATH}`, HOME: tam, DATABASE_URL: url, THU: thu,
-        GIA: JSON.stringify({ nguon: n.lich, items: n.items, schemaVersion: n.schemaVersion, kho: path.join(tam, "kho"), ban: `2026-12-26T0100000${10 + ban}` }),
+        PATH: process.env.PATH, HOME: tam, DATABASE_URL: url, THU: thu,
+        GIA: JSON.stringify({ nguon: n.lich, items, failed, schemaVersion: n.schemaVersion, kho: path.join(tam, "kho"), ban: `2026-12-26T0100000${10 + ban}` }),
         [`${P}_NODE`]: process.execPath, [`${P}_CLI`]: path.join(tam, "thu.mjs"), [`${P}_KHO_SNAP`]: path.join(tam, "kho"),
         [`${P}_ENV_TEP`]: path.join(tam, "nguon.env"), [`${P}_MARK_DIR`]: path.join(tam, "dau"), [`${P}_LOG`]: path.join(tam, "boc.log"),
         ...(ma === "s10" && { S10_HASH_DB: createHash("sha256").update(env).digest("hex").slice(0, 16) }),
@@ -154,10 +158,10 @@ for (const ma of ["s09", "s10"]) {
     assert.equal((await demDb(db, bang)).ban, 2, "bản của lượt sau vào DB, không nạp lại bản cũ");
   });
 
-  test(`LNK-2 ${lich}: thu hỏng hay nạp hỏng thì thoát khác 0, DB không có bản dở, sổ gọi đúng bước và mã`, async () => {
+  test(`LNK-2 ${lich}: thu hỏng, bản rỗng hay nạp hỏng thì thoát khác 0, DB không có bản dở, sổ gọi đúng bước và mã`, async () => {
     const { db, url } = await dungDb();
     const chay = dungLich(ma, url);
-    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["hong-bam", 1, "nap"], ["ma:45", 45, "thu"]]) {
+    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["hong-bam", 1, "nap"], ["rong", 65, "nap"], ...(ma === "s09" ? [["khoa-la", 1, "nap"]] : []), ["ma:45", 45, "thu"]]) {
       const r = chay(thu);
       assert.equal(r.ma, thoat, `${thu}: ${r.loi}`);
       assert.deepEqual(await vaoSo(db, lich, r.loi), [{ status: "failed", buoc, ma: thoat }], thu);
