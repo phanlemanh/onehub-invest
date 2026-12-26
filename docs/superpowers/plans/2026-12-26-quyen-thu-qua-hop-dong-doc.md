@@ -168,4 +168,6 @@ test("QT-CLOUD-LOI cloud 503 và thiếu token: thoát 2 như cũ, tệp quyền
 - [ ] Viết `ap-may-thu.md`: lệnh áp (năm bước ở «Thứ tự giao»), số chạy thử, sao lưu (không ghi DB; bản
   `dist` cũ), cách lùi, lệnh kiểm sau (so 17 nguồn với `vong-doi.mjs`; nhật ký lượt kế từng nguồn).
 - [ ] `status: implemented`, chạy lượt chấm S4 theo khoá của đợt.
+  Mọi phép chạm DB hay docker (E1–E9, E11) khai `chay_rieng: true`. Bước đối chứng trên commit gốc dựng DB ở Mac mini: khi lượt chấm không giữ khoá `s4`
+  của Mac mini thì đặt `runBaseline: false` trong tệp args của lượt trước khi chạy. Bộ test đỏ thì chạy lại đúng bộ ấy trên `main` ở M5 để biết đỏ có từ trước không.
 - [ ] Thẻ Cổng Bằng chứng: mục đầu là «một PR thay vì hai, khác chữ hợp đồng» kèm năm bước áp.
