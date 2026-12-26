@@ -27,7 +27,7 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
   for (const d of dot) {
     const luot = d.snap.map((s) => cua.get(s.id)).find(Boolean);
     if (luot) dsVung = luot.regions;
-    const ganDay = vungGanDay(dot, d.startedAt, boQua);
+    const ganDay = vungGanDay(dot, d.startedAt, { boQua, dsVung: dsCoDinh ?? dsVung });
     const vao = { dsVung: dsCoDinh ?? dsVung, vungBiet, ganDay };
     // Mỗi nhịp chỉ thấy snapshot đã xong ở giờ ấy.
     let t = Math.ceil((d.startedAt - pha * PHUT) / NHIP) * NHIP + pha * PHUT;

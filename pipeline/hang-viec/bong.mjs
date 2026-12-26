@@ -110,7 +110,7 @@ async function soCu(client, { batches, dot, tho, log, now }) {
   const ra = [];
   for (const b of cho) {
     const d = dot.find((x) => x.key === b.key);
-    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt, daBoQua(batches)), now });
+    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt, { boQua: daBoQua(batches), dsVung: b.regions }), now });
     if (!kq) continue;
     await client.query("UPDATE work_batches SET result = $2, mismatch_reason = $3, trace = $4, compared_at = $5 WHERE id = $1", [b.id, kq.result, kq.reason, JSON.stringify(kq.trace), now]);
     ra.push(`đợt ${gio(b.startedAt)}: ${kq.result === "match" ? "khớp lệnh cũ" : `lệch, ${kq.reason}`}`);
@@ -126,7 +126,7 @@ async function quyetMoi(client, { batches, moc, dot, hong, vung, now }) {
   let conCho = 0;
   for (const d of dot) {
     if (d.startedAt <= moc.at || daCo.has(d.key)) continue;
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, boQua), now });
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, { boQua, dsVung: vung.dsVung }), now });
     if (q.decision === "skip") boQua.add(d.key);
     if (q.decision === "wait") {
       conCho += 1;
@@ -179,7 +179,7 @@ async function lapBaoCao(client, { snap, log, dongHo }) {
   const vung = await docVung(client);
   const gioDu = new Map();
   for (const d of moc.length > 0 ? dot.filter((x) => x.startedAt > moc[0].at) : []) {
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, daBoQua(batches)), now });
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, { boQua: daBoQua(batches), dsVung: vung.dsVung }), now });
     if (q.decision !== "wait") gioDu.set(d.key, q.eligibleAt);
   }
   return baoCao({ moc, dot, batches, doan, so: await docSo(client), gioDu, now });

@@ -74,9 +74,16 @@ export function gomDot({ snap, hong }, now) {
 
 export const docDot = (snapRoot, chuoi, now) => gomDot(docSnap(snapRoot, chuoi), now);
 
-/** Vùng có snapshot trong 7 ngày trước giờ `truoc`: vùng thường có dữ liệu. `boQua`: khoá các đợt đã quyết bỏ qua, thu thử hay thu số thì không nói gì về lượt hằng ngày. */
-export function vungGanDay(dot, truoc, boQua = new Set()) {
-  const vung = new Set();
-  for (const d of dot) if (!boQua.has(d.key)) for (const s of d.snap) if (s.finishedAt < truoc && truoc - s.finishedAt <= GAN_DAY) vung.add(s.vung);
-  return vung;
+/**
+ * Vùng có snapshot trong 7 ngày trước giờ `truoc`: vùng thường có dữ liệu. Vùng chỉ mới được thu thử cũng tính, để lượt hằng ngày kế chờ nó.
+ * Rỗng khi 7 ngày ấy không có lượt hằng ngày nào: chỉ vài đợt thu thử thì không biết vùng nào thường có dữ liệu.
+ * @param boQua  khoá các đợt đã quyết bỏ qua · dsVung  vùng đang chạy; đợt bị bỏ qua mà thu hơn nửa số ấy vẫn là một lượt hằng ngày, thiếu vùng vì bộ thu bỏ
+ */
+export function vungGanDay(dot, truoc, { boQua = new Set(), dsVung = [] } = {}) {
+  const trong = (s) => s.finishedAt < truoc && truoc - s.finishedAt <= GAN_DAY;
+  const nhieuVung = (d) => 2 * new Set([...d.ghiChu, ...d.snap.map((s) => s.vung)].filter((v) => dsVung.includes(v))).size > dsVung.length;
+  const gan = dot.filter((d) => d.snap.some(trong));
+  const coLuot = gan.some((d) => !boQua.has(d.key) || nhieuVung(d));
+  if (!coLuot) return new Set();
+  return new Set(gan.flatMap((d) => d.snap.filter(trong).map((s) => s.vung)));
 }

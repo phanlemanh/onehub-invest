@@ -11,10 +11,12 @@ export const NAP = "nap";
 const DAU_LUOT = "regions (source_groups): ";
 /** Tệp bọc in dòng này rồi thoát khi có vùng nạp hỏng. Dòng `manifest ok` in trước khi ghi DB, nên một mình nó chưa nói vùng ấy đã vào. */
 const DUNG_NAP = /^❌ import .*dừng trước transform/;
+/** Bộ thu in dòng này rồi thoát khi nguồn chặn; bản dở của vùng ấy được ghi ra đĩa mà không in tên. */
+const CHAN = /^⛔ ([^/\s]+)\/.* — DỪNG CẢ LƯỢT$/;
 
 /**
  * Cắt log của lệnh cũ thành từng lượt. Đoạn mở ở dòng liệt vùng, kéo tới dòng liệt vùng kế; mọi vùng đều tắt thì lệnh cũ không in dòng ấy mà vẫn chế biến, nên bước đầu gặp sau bước cuối cũng mở đoạn; dòng cuối chưa có `\n` là đang ghi dở nên bỏ.
- * `snap`: bản lượt này thu ra; `ok`: bản đã bắt đầu nạp, theo thứ tự; `dung`: tệp bọc dừng vì nạp hỏng; `stepHashes`: băm từng dòng JOB STEP, cùng cách với so-luot-chay/doc.mjs.
+ * `snap`: bản lượt này thu ra; `ok`: bản đã bắt đầu nạp, theo thứ tự; `dung`: tệp bọc dừng vì nạp hỏng; `chan`: vùng mà nguồn chặn; `stepHashes`: băm từng dòng JOB STEP, cùng cách với so-luot-chay/doc.mjs.
  */
 export function tachDoan(buf, chuoi) {
   const doan = [];
@@ -25,7 +27,9 @@ export function tachDoan(buf, chuoi) {
     return khop.get(loai);
   };
   const ghim = `JOB STEP [${chuoi.job}]`;
-  const moDoan = (regions) => doan.push({ no: doan.length + 1, regions, snap: [], ok: [], dung: false, stepHashes: [] });
+  const moDoan = (regions) => doan.push({ no: doan.length + 1, regions, snap: [], ok: [], dung: false, chan: null, stepHashes: [] });
+  // Đoạn trước còn dang dở (đã thu, chưa bước nào, không có dòng dừng hay chặn) thì các bước vừa thấy có thể là của nó: hai lượt chồng nhau, không cắt.
+  const dangDo = (d) => Boolean(d) && d.snap.length > 0 && d.stepHashes.length === 0 && !d.dung && !d.chan;
   let [dau, xong] = [0, false]; // xong: đoạn hiện tại đã có bước cuối
   for (let cuoi = buf.indexOf(0x0a); cuoi !== -1; cuoi = buf.indexOf(0x0a, dau)) {
     const byte = buf.subarray(dau, cuoi);
@@ -38,13 +42,14 @@ export function tachDoan(buf, chuoi) {
     }
     if (doan.length === 0) continue;
     const buoc = chu.startsWith(ghim) ? /^ bước (\S+) /.exec(chu.slice(ghim.length))?.[1] : undefined;
-    if (xong && buoc === chuoi.steps[0]) {
+    if (xong && buoc === chuoi.steps[0] && !dangDo(doan.at(-2))) {
       moDoan([]);
       xong = false;
     }
     if (buoc === chuoi.steps.at(-1)) xong = true;
     const d = doan.at(-1);
     if (DUNG_NAP.test(chu)) d.dung = true;
+    d.chan ??= CHAN.exec(chu)?.[1] ?? null;
     if (chu.includes(ghim)) d.stepHashes.push(createHash("sha256").update(byte).digest("hex"));
     const thu = /→ (\S+)$/.exec(chu)?.[1];
     if (thu && cuaChuoi(thu)) d.snap.push(thu);
@@ -70,12 +75,13 @@ const giong = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const vungCua = (id) => id.split("__")[0];
 
 /**
- * Đợt không có tên trong log mà ứng với một đoạn trống nằm đúng chỗ của nó: nguồn chặn ngay ở vùng đầu, bộ thu ghi phần đã có rồi thoát mà không in tên snapshot.
+ * Đợt không có tên trong log mà ứng với một đoạn bị chặn nằm đúng chỗ của nó: nguồn chặn ở vùng đầu có dữ liệu, bộ thu ghi phần đã có rồi thoát mà không in tên snapshot.
+ * Khi ấy đợt có đúng một bản, của đúng vùng bị chặn; thu tay cùng lúc thì không có hình ấy.
  * Đúng chỗ: sau đoạn có tên liền trước, trước đoạn có tên liền sau.
  */
 function chanVungDau(dot, doan, gioXong) {
   const gio = doan.map((d) => d.snap.map((id) => gioXong.get(id)).find(Boolean));
-  return doan.some((d, i) => d.snap.length === 0 && d.ok.length === 0 && d.stepHashes.length === 0
+  return dot.snap.length === 1 && doan.some((d, i) => d.chan === dot.snap[0].vung && d.snap.length === 0 && d.ok.length === 0 && d.stepHashes.length === 0
     && !(gio.slice(0, i).findLast(Boolean) > dot.startedAt) && !(gio.slice(i + 1).find(Boolean) < dot.startedAt));
 }
 

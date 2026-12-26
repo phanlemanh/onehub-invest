@@ -65,8 +65,10 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 5. Mọi vùng còn lại trong danh sách đều không có snapshot nào trong 7 ngày trước: chạy sau 5 phút không có thêm snapshot.
 6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
-Cả 7 ngày trước không có snapshot nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, nên lượt đầu sau một quãng nghỉ dài chờ đủ 60 phút. Đợt đã quyết bỏ qua
-không tính vào «7 ngày trước», nên thu thử nhiều lần cùng một vùng không làm nó thành vùng thường có dữ liệu. Giới hạn: vùng đã có dữ liệu trong 7 ngày mà được bật LẠI giữa lượt thu, hay vùng đang bật
+Cả 7 ngày trước không có snapshot nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, nên lượt đầu sau một quãng nghỉ dài chờ đủ 60 phút. Chỉ có đợt đã bỏ
+qua trong 7 ngày ấy cũng là không biết, nên thu thử hay lọc vài vùng nhiều lần không thành lượt hằng ngày; riêng đợt bỏ qua mà thu hơn nửa số vùng đang chạy thì vẫn tính là lượt hằng ngày, để bóng tự hồi khi
+bộ thu cứ bỏ một vùng. Có lượt hằng ngày rồi thì mọi snapshot trong 7 ngày đều tính, kể cả của đợt thu thử: vùng vừa bật, đã thu thử một lần, được lượt kế chờ. Giới hạn: lọc hơn nửa số vùng, lặp lại sau quãng
+nghỉ dài, vẫn có thể thành «chạy»; vùng đã có dữ liệu trong 7 ngày mà được bật LẠI giữa lượt thu, hay vùng đang bật
 mà bộ thu bỏ vì thiếu tham số, làm đợt ấy bị bỏ qua; lệnh cũ vẫn chạy nên báo cáo ra «bỏ sót» và đỏ, không im lặng.
 
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
@@ -83,7 +85,7 @@ bóng không đọc kết quả ấy, không nằm ở giờ giấc. Báo cáo i
 tính là lượt khớp.
 
 **Khi nào một lượt đã đóng.** Đoạn log của một lượt bắt đầu ở dòng liệt vùng và kéo tới dòng liệt vùng kế. Mọi vùng đều tắt thì lệnh cũ không in dòng ấy mà vẫn chế biến: bước đầu gặp sau bước cuối cũng mở
-đoạn mới. Lượt đóng khi đã có dòng của bước chế biến cuối, hoặc đã quá 3 giờ kể từ snapshot cuối hay bước chế biến vừa xong, lấy cái muộn hơn
+đoạn mới, trừ khi đoạn trước còn dang dở (đã thu mà chưa có bước nào): khi ấy là hai lượt chồng nhau, để nguyên và so ra «không rõ». Lượt đóng khi đã có dòng của bước chế biến cuối, hoặc đã quá 3 giờ kể từ snapshot cuối hay bước chế biến vừa xong, lấy cái muộn hơn
 (cả thu lẫn chế biến dài nhất đo được khoảng một giờ). Có đoạn kế tiếp KHÔNG tính là đã đóng: hai lượt chồng nhau thì lượt đầu vẫn đang chạy. Lượt chưa đóng, hay log có dòng bước mà sổ chưa nạp, thì để
 trống ô đối chiếu và không tính bỏ sót.
 
@@ -92,7 +94,7 @@ cần một dấu vết:
 
 | Lý do | Dấu vết |
 |---|---|
-| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có một đoạn trống đúng chỗ của đợt |
+| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: đợt chỉ có một bản, và đoạn trống đúng chỗ của nó mang dòng chặn «⛔ …» gọi tên chính vùng ấy |
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
 | `vung-moi` | snapshot tới sau quyết định, của vùng không có snapshot nào trong 7 ngày trước; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |
@@ -117,7 +119,7 @@ các mốc trước. Log bị cắt thì số lượt trong log giảm và đợ
 **Thiếu bằng chứng không bao giờ thành «khớp».** Snapshot của lượt không còn trên đĩa là «không rõ» (mã 1). Kết quả lệch đã ghi thì vẫn tính lệch khi log không còn lượt ấy (mã 1).
 Đợt quyết chạy mà cũ hơn lượt đầu tiên còn trong log, đợt quá hạn không có dòng nào, và lượt mà sổ không có dòng bước đều ra mã 4. Lượt không ra snapshot lấy giờ từ dòng bước;
 không có giờ mà nằm sát mốc thì tính vào mốc mới, đặt mốc mới sau đó là hết. Lượt đã so ra «nạp hỏng» ở giờ thứ ba mà sau đó lệnh cũ vẫn chế biến là «không rõ» (mã 1), không phải lượt hỏng.
-Mã 0 còn đòi số lượt chạy trọn bằng số lượt khớp. Lượt bị chặn ngay ở vùng đầu có mặt ở cả hai số «hỏng ở bước nạp» và «không ra snapshot». Giới hạn: log mất một khúc ở giữa thì đợt của khúc ấy chỉ hiện ở số «thu ngoài lịch».
+Lượt đã khớp mà nay log không còn đúng năm bước của nó cũng là «không rõ». Mã 0 còn đòi số lượt chạy trọn bằng số lượt khớp. Lượt bị chặn ngay ở vùng đầu có mặt ở cả hai số «hỏng ở bước nạp» và «không ra snapshot». Giới hạn: log mất một khúc ở giữa thì đợt của khúc ấy chỉ hiện ở số «thu ngoài lịch».
 
 ## 4. Lưu ở đâu
 

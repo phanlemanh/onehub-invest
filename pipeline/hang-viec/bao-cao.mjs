@@ -86,7 +86,7 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
     const muon = b.decidedAt - b.eligibleAt > MUON;
     if (muon) s.muon += 1;
     if (buoc.dong.at(-1)?.endedAt && b.decidedAt > buoc.dong.at(-1).endedAt) s.quyetSau += 1;
-    if (b.result === "match" && buoc.ten.length === 0) s.khongRo.push([ten, "khong-ro, log không còn bước chế biến"]);
+    if (b.result === "match" && buoc.ten.length !== CHUOI.steps.length) s.khongRo.push([ten, "khong-ro, log nay không còn đúng các bước của lượt đã khớp"]);
     else if (b.result === "match") {
       s.khop += 1;
       if (!muon) s.dungHan += 1;

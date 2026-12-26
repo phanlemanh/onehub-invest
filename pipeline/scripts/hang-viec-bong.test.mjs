@@ -273,7 +273,17 @@ test("HVB-AC-3 bộ thu thật bị chặn 429 giữa lượt, và vùng tắt g
     const [d] = await m.dot();
     assert.deepEqual([d.decision, d.missing_regions, d.regions, d.buoc], ["run", [], ["bon", "hai", "mot"], ["bon", "hai", "mot", ...BC]]);
   };
-  await Promise.all([chan(), tat()]);
+  const chanDau = async () => {
+    const m = await mayThu("chandau");
+    const { ma, cuoi } = await thuThat(m, DS3, { loi: (v, lan) => (lan > 1 ? 429 : 200) });
+    assert.equal(ma, 3, "bộ thu phải dừng cả lượt");
+    await m.nhip(sau(cuoi, 61));
+    const [d] = await m.dot();
+    assert.deepEqual([d.decision, d.buoc], ["run", ["bon", ...BC]]);
+    await m.nhip(sau(cuoi, 182));
+    assert.equal((await m.dot())[0].mismatch_reason, "nap-hong", "bị chặn ở vùng đầu phải là nạp hỏng");
+  };
+  await Promise.all([chan(), tat(), chanDau()]);
 });
 
 test("HVB-AC-3 vùng đầu tắt khi mới thu xong nó, cả nguồn tạm dừng đúng lúc có nhịp: đợt vẫn được quyết chạy khi thu xong", async () => {
@@ -307,6 +317,14 @@ test("HVB-AC-2 nghỉ thu lâu rồi thu thử cùng một vùng hai lần: cả
   }
 });
 
+test("HVB-AC-2 nghỉ thu lâu rồi lọc hai vùng hai lần: cả hai đều bỏ qua", async () => {
+  const m = await dungMay("loc");
+  await m.nhip(MOC);
+  for (const bat of [0, 200]) ghiLuot(m.snap, [["v2", bat + 9], ["v4", bat + 18]], { bat });
+  await m.nhip(400);
+  assert.deepEqual((await m.dot()).map((d) => d.decision), ["skip", "skip"], "đợt lọc vùng thành chạy");
+});
+
 test("HVB-AC-3 chiều đỏ: bỏ trần 60 phút, chỉ đọc vùng của snapshot", () => Promise.all([
   assert.rejects(kiemThieuCuoi(bongPha({ "quyet.mjs": ["const CHO_VUNG_THIEU = 60 * PHUT;", "const CHO_VUNG_THIEU = 1e6 * PHUT;"] })), /đợt treo/),
   assert.rejects(kiemThieuGiua(bongPha({ "quyet.mjs": ["[...d.ghiChu, cuoi.vung]", "d.snap.map((s) => s.vung)"] })), /đợt bị bỏ qua/),
@@ -337,16 +355,16 @@ const ketQua = async (m, khoa = luc(0)) => {
   assert.ok(d.trace && d.compared_at, "kết quả nào cũng có dấu vết");
   return d.result === "match" ? "match" : d.mismatch_reason;
 };
-async function motO([ca, chu, { cu = [], now = 100, db, dot }, dung], tep) {
+async function motO([ca, chu, { cu = [], now = 100, db, dot, thu = NAM }, dung], tep) {
   const m = await dungMay("o", { tep });
   ghiLuot(m.snap, homQua(NAM), { bat: -1440 });
   for (const id of cu) ghiSnap(m.snap, id.split("__")[0], { bat: -701, xong: -700 });
   await m.nhip(MOC);
-  ghiLuot(m.snap, NAM, { bat: 0 });
+  ghiLuot(m.snap, thu, { bat: 0 });
   await inLog(m, chu, { hong: db === "hong" });
   if (db !== "chua-nap") assert.equal((await napSo(m)).ma, db === "hong" ? 3 : 0, ca);
   // Có bản cũ của vùng sáu thì nó là vùng thường có dữ liệu: bóng chờ đủ 60 phút.
-  const quyetLuc = cu.length > 0 ? 106 : 51;
+  const quyetLuc = cu.length > 0 ? 106 : thu === NAM ? 51 : thu.at(-1)[1] + 61;
   await m.nhip(quyetLuc);
   assert.equal(await ketQua(m), null, `so quyết định trong chính nhịp của nó: ${ca}`);
   for (const s of dot?.snap.filter((x) => !NAM.some(([v]) => v === x.vung)) ?? []) ghiSnap(m.snap, s.vung, { bat: 0, xong: (s.finishedAt - T0) / PHUT, chu: CHU(DS) });
@@ -362,7 +380,9 @@ test("HVB-AC-5 mỗi cách lệnh cũ kết thúc cho đúng một kết quả, 
     await motO(o);
     n += 1;
   });
-  assert.equal(n, O_SO.length - 1, "có ô không được thử");
+  assert.equal(n, O_DB.length, "có ô không được thử");
+  // Giờ kết bước do job_step thật ghi nên không đặt được ở phút tuỳ ý; vùng thường có dữ liệu thì bóng đã chờ nó.
+  assert.deepEqual(O_SO.filter((o) => !O_DB.includes(o)).map(([ca]) => ca), ["vùng thường có dữ liệu tới sau quyết định", "quá 3 giờ sau snapshot cuối nhưng bước vừa xong chưa quá 3 giờ"], "ô chỉ thử được ở bộ thuần");
   assert.deepEqual([...new Set(O_DB.map((o) => o[3]))].sort(), ["khong-ro", "match", "nap-hong", "nap-lai-ban-cu", "ngoai-lich", null, "vung-moi"].sort());
 });
 

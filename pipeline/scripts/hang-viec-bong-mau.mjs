@@ -61,10 +61,13 @@ export const dongBuoc = (b, { ma = 0, xong = 60 } = {}) => `JOB STEP [${CHUOI.jo
 /** Dòng tệp bọc in khi một vùng nạp hỏng, trước khi thoát; chữ lấy từ chính tệp bọc. */
 export const DONG_DUNG = /echo "(❌ import [^"]* dừng trước transform[^"]*)"/.exec(TEP_BOC.chu)?.[1];
 if (!DONG_DUNG) throw new Error("không rút được dòng dừng của bước nạp từ tệp bọc");
-/** Chữ log của một lượt lệnh cũ. `ok`: bản có dòng `manifest ok`, theo thứ tự; `dung`: tệp bọc dừng vì có vùng nạp hỏng; `buoc`: dòng bước chế biến. */
-export const chuLuot = ({ ds = DS, snap, ok = snap, dung = false, buoc = BC.map((b, i) => dongBuoc(b, { xong: 60 + i })) }) => [
+/** Dòng bộ thu in khi nguồn chặn, rồi thoát; bộ thu đổi chữ ấy thì nạp tệp này là lỗi. */
+if (!readFileSync(path.join(GOC, BO_THU), "utf8").includes("`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`")) throw new Error("bộ thu đổi dòng chặn");
+/** Chữ log của một lượt lệnh cũ. `chan`: vùng mà nguồn chặn; `ok`: bản có dòng `manifest ok`, theo thứ tự; `dung`: tệp bọc dừng vì có vùng nạp hỏng; `buoc`: dòng bước chế biến. */
+export const chuLuot = ({ ds = DS, snap, ok = snap, chan = null, dung = false, buoc = BC.map((b, i) => dongBuoc(b, { xong: 60 + i })) }) => [
   `regions (source_groups): ${ds.join(", ")}`,
   ...snap.map((id) => `✅ ${id.split("__")[0]}: 20 ads → ${id}`),
+  ...(chan ? [`⛔ ${chan}/mục một: page 3: HTTP 429 — DỪNG CẢ LƯỢT`] : []),
   ...ok.map((id) => `manifest ok: ${id} — 20 items`),
   ...(dung ? [DONG_DUNG] : []),
   ...buoc,
@@ -83,6 +86,14 @@ export const MOI = idCua("v6", 55);
 export const DOT_SAU = [["v1", 509], ["v2", 518]];
 export const doiCho = (ds, i, j) => ds.map((x, k) => (k === i ? ds[j] : k === j ? ds[i] : x));
 export const DONG = BC.map((b, i) => dongBuoc(b, { xong: 60 + i }));
+
+/** Đợt chỉ có vùng đầu: hình duy nhất bộ thu để lại khi bị chặn ở đó. */
+const CHI_V1 = { thu: [["v1", 9]], q: qd([idCua("v1", 9)], { quyetLuc: 70 }), dot: dotCua([["v1", 9]]) };
+/** Lượt trước đã nạp, đang chế biến thì lượt này mở: năm bước của nó rơi vào đoạn này, trước `buoc` của chính lượt này. */
+const CHONG = (buoc) => {
+  const [dau, ...con] = chuLuot({ snap: NAM_ID, buoc }).split(/(?<=\n)/);
+  return chuLuot({ snap: [idCua("v1", -20)], buoc: [] }) + dau + BC.map((b, i) => `${dongBuoc(b, { xong: 1 + i })}\n`).join("") + con.join("");
+};
 
 /**
  * Mỗi dòng một cách lệnh cũ có thể kết thúc: [ca, chữ log, tuỳ chọn, kết quả đúng]. `db`: cách bộ thử có DB dựng ca ấy: `hong` in dòng bước hỏng khuôn,
@@ -107,7 +118,11 @@ export const O_SO = [
   ["thiếu bước giữa", chuLuot({ snap: NAM_ID, buoc: DONG.toSpliced(2, 1) }), {}, "khong-ro"],
   ["thiếu bước cuối", chuLuot({ snap: NAM_ID, buoc: DONG.slice(0, 4) }), { now: SAU + 30 }, "khong-ro"],
   ["quá 3 giờ sau snapshot cuối nhưng bước vừa xong chưa quá 3 giờ", chuLuot({ snap: NAM_ID, buoc: DONG.slice(0, 4) }), { now: SAU, db: "bo" }, null],
-  ["bị chặn ngay ở vùng đầu: có snapshot, log không có tên nó", chuLuot({ snap: [idCua("v1", -700)] }) + chuLuot({ snap: [], buoc: [] }), { now: SAU, cu: [idCua("v1", -700)] }, "nap-hong"],
+  ["bị chặn ngay ở vùng đầu: có snapshot, log không có tên nó", chuLuot({ snap: [idCua("v1", -700)] })  + chuLuot({ snap: [], buoc: [], chan: "v1" }), { now: SAU, ...CHI_V1 }, "nap-hong"],
+  ["thu tay một vùng, log có một đoạn trống không bị chặn", chuLuot({ snap: [], buoc: [] }), { now: SAU, ...CHI_V1 }, "ngoai-lich"],
+  ["thu tay cả lượt sau khi lượt lịch bị chặn ngay trang đầu", chuLuot({ snap: [], buoc: [], chan: "v1" }), { now: SAU }, "ngoai-lich"],
+  ["hai lượt chồng nhau: lượt sau mở khi lượt trước đang chế biến", CHONG(DONG), { now: SAU }, "khong-ro"],
+  ["hai lượt chồng nhau như trên, lượt sau thiếu một bước", CHONG(DONG.toSpliced(2, 1)), { now: SAU }, "khong-ro"],
   ["lượt sau không in dòng liệt vùng mà vẫn chế biến", chuLuot({ snap: NAM_ID }) + DONG.map((d) => `${d.replace("giây 60", "giây 61")}\n`).join(""), { now: SAU }, "match"],
   ["nạp đủ rồi chết, không bước nào", chuLuot({ snap: NAM_ID, buoc: [] }), { now: SAU }, "khong-ro"],
   ["dòng bước hỏng khuôn", chuLuot({ snap: NAM_ID, buoc: DONG }), { db: "hong", soLuot: new Map([...soTu(chuLuot({ snap: NAM_ID }))].map(([k, v]) => [k, v.step === BC[1] ? { step: null, exitCode: null, endedAt: null } : v])) }, "khong-ro"],
@@ -131,11 +146,11 @@ export const MOC = -30;
  * Dựng cả quãng chạy bóng: mỗi phần tử của `ds` là một lượt, cách nhau 12 giờ, bắt đầu từ `tu`. Dòng quyết định được so bằng doiChieu thật.
  * khop · nap-hong · hong-khi-ghi · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · mat-log
  * Lượt không ra snapshot: khong-snap (dừng ngay) · khong-snap-nap (lệnh cũ nạp lại bản cũ rồi chạy đủ bước) · khong-snap-hong (nạp lại bản cũ rồi hỏng)
- * Lệnh cũ làm khác thường: chan-dau (nguồn chặn ở vùng đầu, log không có tên snapshot) · khong-liet (không dòng liệt vùng, vẫn chế biến) · dong-som (so ra nạp hỏng ở giờ thứ ba, sau đó mới nạp và chế biến)
+ * Lệnh cũ làm khác thường: chan-dau (nguồn chặn ở vùng đầu, log không có tên snapshot) · khong-liet (không dòng liệt vùng, vẫn chế biến) · khop-som (đã so ra khớp trước khi có thêm bước dồn vào đoạn của nó) · dong-som (so ra nạp hỏng ở giờ thứ ba, sau đó mới nạp và chế biến)
  * Thiếu bằng chứng: mat-dia, mat-dia-hong (có trong log, không còn trên đĩa, không có dòng; bản hỏng thì không bước nào) · lech-mat-log (đã so ra lệch, log không còn) · bo-sot-mat-log (không có dòng, log không còn)
  */
 /** Kết quả đã ghi từ trước, không tính lại từ log lúc này. */
-const EP = { "lech-mat-log": "nap-lai-ban-cu", "dong-som": "nap-hong" };
+const EP = { "lech-mat-log": ["mismatch", "nap-lai-ban-cu"], "dong-som": ["mismatch", "nap-hong"], "khop-som": ["match", null] };
 export function dungQuang(ds, { tu = 0 } = {}) {
   const [dot, batches, chu, gioDu] = [[], [], [], new Map()];
   const gioXong = new Map([[CU, luc(-700)]]);
@@ -152,7 +167,7 @@ export function dungQuang(ds, { tu = 0 } = {}) {
     dot.push(d);
     for (const s of d.snap) gioXong.set(s.id, s.finishedAt);
     const log = {
-      "nap-hong": { snap: ids, ok: [], buoc: [] }, "hong-khi-ghi": { snap: ids, dung: true, buoc: [] }, "nap-lai": { snap: ids, ok: [...ids, CU], buoc }, "khong-ro": { snap: ids, ok: doiCho(ids, 0, 1), buoc }, "dang-thu": { snap: ids, ok: [], buoc: [] }, "chan-dau": { snap: [], buoc: [] },
+      "nap-hong": { snap: ids, ok: [], buoc: [] }, "hong-khi-ghi": { snap: ids, dung: true, buoc: [] }, "nap-lai": { snap: ids, ok: [...ids, CU], buoc }, "khong-ro": { snap: ids, ok: doiCho(ids, 0, 1), buoc }, "dang-thu": { snap: ids, ok: [], buoc: [] }, "chan-dau": { snap: [], buoc: [], chan: "v1" },
     }[loai] ?? { snap: ids, buoc };
     if (!loai.endsWith("mat-log")) chu.push(chuLuot(log));
     const du = bat + (loai === "cho-quyet" ? 36 + 60 : loai === "dang-thu" ? 18 + 60 : 50);
@@ -160,7 +175,7 @@ export function dungQuang(ds, { tu = 0 } = {}) {
     if (["bo-sot", "bo-sot-mat-log", "cho-quyet", "dang-thu"].includes(loai)) return undefined;
     const q = qd(ids, { bat, quyetLuc: loai === "muon" ? du + 46 : du + 1 });
     if (loai === "bo-qua") return batches.push({ ...q, decision: "skip", reason: LA, result: null });
-    return batches.push({ ...q, decision: "run", eligibleAt: luc(du), result: null, cho: loai === "cho-so", ...(EP[loai] && { ep: { result: "mismatch", reason: EP[loai], trace: {} } }) });
+    return batches.push({ ...q, decision: "run", eligibleAt: luc(du), result: null, cho: loai === "cho-so", ...(EP[loai] && { ep: { result: EP[loai][0], reason: EP[loai][1], trace: {} } }) });
   });
   return { dot, batches, chu: chu.join(""), gioDu, gioXong };
 }
@@ -202,6 +217,7 @@ export const O_BAO = [
   ["so ra nạp hỏng ở giờ thứ ba rồi lệnh cũ mới chạy trọn", [...lap(14), "dong-som"], { now: 8 * 1440 }, 1, { luot: 15, chayTron: 15, khop: 14, hong: 0, khongRo: 1 }],
   ["bị chặn ngay ở vùng đầu", [...lap(7), "chan-dau", ...lap(7)], { now: 8 * 1440 }, 0, { luot: 15, chayTron: 14, khop: 14, hong: 1, ngoaiLich: 0 }],
   ["không in dòng liệt vùng mà vẫn chế biến", [...lap(14), "khong-liet"], { now: 8 * 1440 }, 1, { luot: 15, chayTron: 15, khop: 14, lech: 1 }],
+  ["lượt đã khớp mà nay log dồn thêm bước vào đoạn của nó", [...lap(14), "nap-hong", "khop-som", "khong-liet"], { now: 9 * 1440 }, 1, { khop: 14, hong: 1, khongRo: 1 }],
   ["log rỗng", lap(14, "mat-log"), {}, 4, { luot: 0, khop: 0 }],
   ["không lượt nào", [], {}, 4, { luot: 0, khop: 0 }],
   ["sổ lượt chạy không còn dòng bước nào", lap(14), { matSo: true }, 4, { khop: 0, choSo: 14 }],

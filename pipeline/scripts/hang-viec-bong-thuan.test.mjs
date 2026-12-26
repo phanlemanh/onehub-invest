@@ -29,7 +29,7 @@ const thuMuc = () => {
 };
 
 const MAT = { docDot, quyetDot, quyetHong };
-const MAT_DU = { ...MAT, tachDoan, doiChieu, baoCao };
+const MAT_DU = { ...MAT, vungGanDay, tachDoan, doiChieu, baoCao };
 const quyet = (luat, goc, phut, { ds = DS, biet = BIET, gan = GAN } = {}) => {
   const { dot, hong } = luat.docDot(goc, CHUOI, luc(phut));
   return [...dot.map((d) => luat.quyetDot(d, { dsVung: ds, vungBiet: biet, ganDay: gan, now: luc(phut) })), ...hong.map((h) => luat.quyetHong(h))];
@@ -246,12 +246,42 @@ test("hơn 7 ngày không thu gì, thu thử cùng một vùng nhiều lần: đ
   const { dot } = docDot(g, CHUOI, luc(600));
   const boQua = new Set();
   for (const d of dot) {
-    const q = quyetDot(d, { dsVung: DS, vungBiet: BIET, ganDay: vungGanDay(dot, d.startedAt, boQua), now: luc(600) });
+    const q = quyetDot(d, { dsVung: DS, vungBiet: BIET, ganDay: vungGanDay(dot, d.startedAt, { boQua, dsVung: DS }), now: luc(600) });
     assert.equal(q.decision, "skip", "đợt thử thành chạy");
     boQua.add(d.key);
   }
-  assert.deepEqual([...vungGanDay(dot, luc(500), new Set([dot[0].key]))], ["v3"], "chỉ bỏ đúng đợt đã bỏ qua");
 });
+
+/** Quyết lần lượt từng đợt như bóng: đợt đã bỏ qua thì các đợt sau biết. Trả quyết định của từng đợt, mỗi đợt xét ở phút thứ `cho` sau snapshot cuối. */
+function quyetNoi(luat, dot, { ds = DS, cho = 61 } = {}) {
+  const boQua = new Set();
+  return dot.map((d) => {
+    const now = new Date(+d.snap.at(-1).finishedAt + cho * PHUT);
+    const q = luat.quyetDot(d, { dsVung: ds, vungBiet: BIET, ganDay: luat.vungGanDay(dot, d.startedAt, { boQua, dsVung: ds }), now });
+    if (q.decision === "skip") boQua.add(d.key);
+    return q.decision;
+  });
+}
+const cachDeu = (n, vungs, tu = 0) => Array.from({ length: n }, (_, i) => dotCua(vungs.map(([v, x]) => [v, tu + i * 720 + x]), tu + i * 720));
+
+function kiemVungThu(luat) {
+  const dot = [...cachDeu(2, NAM), dotCua([["v6", 1000]], 990), dotCua(NAM.map(([v, x]) => [v, 1440 + x]), 1440)];
+  assert.deepEqual(quyetNoi(luat, dot, { cho: 6 }), ["wait", "run", "skip", "wait"], "quyết sớm: không chờ vùng vừa thu thử");
+}
+test("vùng vừa bật, đã thu thử riêng một lần: lượt hằng ngày sau đó vẫn chờ nó", () => kiemVungThu(MAT_DU));
+
+function kiemTuHoi(luat) {
+  const thieu = NAM.filter(([v]) => v !== "v3");
+  const kq = quyetNoi(luat, [...cachDeu(2, NAM), ...cachDeu(40, thieu, 1440)]);
+  assert.equal(kq[2], "skip");
+  assert.deepEqual(kq.slice(-20), Array.from({ length: 20 }, () => "run"), "bỏ qua mãi");
+}
+test("vùng giữa đang bật mà bộ thu bỏ nó: bỏ qua tới khi hết 7 ngày rồi tự hồi, không bỏ qua mãi", () => kiemTuHoi(MAT_DU));
+
+function kiemLocVung(luat) {
+  assert.deepEqual(quyetNoi(luat, cachDeu(4, [["v2", 9], ["v4", 18]])), lap(4, "skip"), "đợt lọc vùng thành chạy");
+}
+test("hơn 7 ngày không thu gì, lọc hai vùng nhiều lần: lần nào cũng bỏ qua", () => kiemLocVung(MAT_DU));
 
 test("mọi vùng của đợt đã tắt, hay danh sách rỗng: không ra quyết định chạy rỗng", () => {
   const g = thuMuc();
@@ -291,6 +321,15 @@ test("chiều đỏ của luật chờ, vùng thiếu, vùng mới và thứ t�
     const luat = await banPha({ "quyet.mjs": doi });
     assert.throws(() => kiem(luat), chu);
   }
+  const gan = [
+    ["if (!coLuot) return new Set();", "", kiemLocVung, /đợt lọc vùng thành chạy/],
+    ["gan.flatMap", "gan.filter((d) => !boQua.has(d.key)).flatMap", kiemVungThu, /quyết sớm/],
+    [" || nhieuVung(d)", "", kiemTuHoi, /bỏ qua mãi/],
+  ];
+  for (const [cu, moi, kiem, chu] of gan) {
+    const luat = await banPha({ "dot.mjs": [cu, moi] });
+    assert.throws(() => kiem(luat), chu);
+  }
 });
 
 // ---- Đối chiếu với log của lệnh cũ ----
@@ -328,7 +367,10 @@ test("đối chiếu, chiều đỏ: bỏ luật đóng lượt, bỏ phép so b
     [["cua.some((d) => d.dung) || ", ""], /nạp hỏng khi đang ghi/],
     [["filter((t) => t && t <= now)", "filter(() => false)"], /kết luận sớm: quá 3 giờ/],
     [["cua.length === 0 && chanVungDau(dot, doan, gioXong)", "false"], /bị chặn ngay ở vùng đầu/],
-    [["if (xong && buoc === chuoi.steps[0])", "if (false)"], /lượt sau không in dòng liệt vùng/],
+    [["dot.snap.length === 1 && ", ""], /thu tay cả lượt sau khi lượt lịch bị chặn/],
+    [["d.chan === dot.snap[0].vung", "true"], /thu tay một vùng, log có một đoạn trống/],
+    [["&& !dangDo(doan.at(-2))", ""], /lượt sau mở khi lượt trước đang chế biến/],
+    [["if (xong && buoc === chuoi.steps[0] && ", "if (false && "], /lượt sau không in dòng liệt vùng/],
   ];
   for (const [doi, chu] of ca) {
     const luat = await banPha({ "doi-chieu.mjs": doi });
@@ -397,6 +439,7 @@ test("báo cáo, chiều đỏ: đếm từ bảng của bóng thì mất bỏ s
     [['b.result === "match" || b.startedAt < dauLog', "false"], /mã thoát: log bị cắt đầu/],
     [["now - gioDu.get(d.key) > MUON) s.choQuyet += 1;", "false) s.choQuyet += 1;"], /mã thoát: bóng bỏ sót một lượt mà log/],
     [['b.mismatchReason === "nap-hong" && buoc.ten.length === 0', 'b.mismatchReason === "nap-hong"'], /mã thoát: so ra nạp hỏng ở giờ thứ ba/],
+    [["buoc.ten.length !== CHUOI.steps.length", "buoc.ten.length === 0"], /mã thoát: lượt đã khớp mà nay log dồn thêm bước/],
     [["!b.result || buoc.chuaNap", "!b.result"], /sổ lượt chạy không còn dòng bước nào/],
   ];
   for (const [doi, chu] of ca) {
