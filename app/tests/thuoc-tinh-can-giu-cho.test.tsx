@@ -3,7 +3,7 @@
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { dirname, join, posix } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { ReactElement } from "react"
 import pg from "pg"
@@ -54,9 +54,29 @@ test("DA84-AC-10 cột PN · WC: nhà thấp tầng và gian hàng từ «1 · �
   assert.deepEqual(await oPnWc(), mong)
 })
 
-test("DA84-AC-10 phòng ngủ của căn danh bạ chỉ được đọc ở phần Ops của app", () => {
-  const doc = (readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[])
-    .filter((p) => /\.(ts|tsx|mts|js|jsx|sql)$/.test(p) && /v_unit_thuoc_tinh|registry_units|v_chieu_units/.test(readFileSync(join(SRC, p), "utf8")))
-  assert.ok(doc.length > 0, "phép tìm không thấy chỗ đọc nào")
-  assert.deepEqual(doc.filter((p) => !relative("lib/ops", p) || relative("lib/ops", p).startsWith("..")), [], "chỗ đọc ngoài lib/ops")
+const DUOI = /\.(tsx?|mts|jsx?)$/
+/** Tệp chạm bảng căn danh bạ và mọi tệp nhập nó lúc chạy, trực tiếp hay qua tệp khác; `import type` bị xoá khi dựng nên không tính. */
+function chuoiDoc(tep: Map<string, string>): string[] {
+  const nhap = new Map([...tep].map(([p, chu]) => {
+    const ma = chu.replace(/\b(?:import|export)\s+type\b[^"']*?from\s*["'][^"']+["']/g, "")
+    return [p, [...ma.matchAll(/(?:\bfrom|\bimport|\bimport\(|\brequire\()\s*["']([^"']+)["']/g)].map(([, m]) =>
+      (m.startsWith("@/") ? m.slice(2) : m.startsWith(".") ? posix.join(posix.dirname(p), m) : "").replace(DUOI, ""))]
+  }))
+  const thay = [...tep].filter(([, chu]) => /v_unit_thuoc_tinh|registry_units|v_chieu_units/.test(chu)).map(([p]) => p)
+  for (const p of thay) {
+    const ten = p.replace(DUOI, "")
+    for (const [q, ds] of nhap) if (!thay.includes(q) && ds.some((m) => m === ten || `${m}/index` === ten)) thay.push(q)
+  }
+  return thay
+}
+const ngoaiOps = (ds: string[]) => ds.filter((p) => !p.split("/").slice(0, -1).includes("ops"))
+
+test("DA84-AC-10 phòng ngủ của căn danh bạ chỉ được đọc ở phần Ops của app, kể cả qua hàm đọc của Ops", () => {
+  const tep = new Map((readdirSync(SRC, { recursive: true, encoding: "utf8" }) as string[]).filter((p) => DUOI.test(p) || p.endsWith(".sql")).map((p) => [p, readFileSync(join(SRC, p), "utf8")]))
+  const doc = chuoiDoc(tep)
+  for (const p of ["lib/ops/thuoc-tinh-can.ts", "components/ops/registry/du-an-content.tsx"]) assert.ok(doc.includes(p), `phép tìm không thấy ${p}`)
+  assert.deepEqual(ngoaiOps(doc), [], "chỗ đọc ngoài phần Ops")
+  // Chiều đỏ: trang Invest gọi hàm đọc của Ops, thẳng hoặc qua một tệp lib ở giữa.
+  const cay = new Map([...tep, ["lib/giua.ts", 'export { docThuocTinhCan } from "./ops/thuoc-tinh-can"'], ["app/vn/thu/page.tsx", 'import { docThuocTinhCan } from "@/lib/giua"'], ["app/vn/kieu/page.tsx", 'import type { ThuocTinhCan } from "@/lib/ops/thuoc-tinh-can"']])
+  assert.deepEqual(ngoaiOps(chuoiDoc(cay)).sort(), ["app/vn/thu/page.tsx", "lib/giua.ts"])
 })

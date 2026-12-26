@@ -232,7 +232,10 @@ test("DA84-AC-6 chạy thử và --ghi cùng bộ số theo dự án; chạy th�
   const lai = ok(S16, ["--ghi"]).json;
   assert.deepEqual([lai.giu_cho.tong, lai.o_ghi.mat, lai.dong_moi.tong], [{ o: 130, khai: 130, rut: 0 }, 0, 0], "lượt hai");
 });
-test("DA84-AC-6 chiều đỏ: bản sao in mã căn thì phép soát đầu ra nêu", async () => {
+test("DA84-AC-6 chiều đỏ: bản sao in mã căn, tên lần thu, tên nguồn hay khoá toà thì phép soát đầu ra nêu đúng thứ ấy", async () => {
   await motTramBaMuoi();
-  voiBanSao(S16, { lenh: [['kieu: g.dong.house_style || "trống"', "kieu: g.ma"]] }, (tep) => assert.deepEqual(loSoat(ok(tep, [])), [String(CAM[0])]));
+  // Tên lần thu cấy là <nguồn>__S16__lan__<ngày>: cắt phần nguồn để đo riêng mẫu tên lần thu.
+  for (const [i, lo] of ["g.ma", 'g.dong.snapshot_id.replace(/^[^_]+/, "")', "g.du_an", "can.building_key"].entries()) {
+    voiBanSao(S16, { lenh: [['kieu: g.dong.house_style || "trống"', `kieu: ${lo}`]] }, (tep) => assert.deepEqual(loSoat(ok(tep, [])), [String(CAM[i])], lo));
+  }
 });

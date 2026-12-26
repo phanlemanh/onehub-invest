@@ -50,6 +50,7 @@ try {
   await chepLai();
   const chuaRut = pn(await doc());
   assert.throws(() => assert.deepEqual(chuaRut, MONG));
+  assert.deepEqual(chuaRut, { thap: 1, shop: 1, ho: 2 }, "chiều đỏ lệch vì lý do khác số giữ chỗ còn sống");
   console.log(`chiều đỏ: chép lại bản chiếu mà không rút thì nhà thấp tầng vẫn ${chuaRut.thap}, phép so đỏ`);
   assert.equal(ghiS16(URL_LENH).giu_cho.tong.rut, 2);
   await chepLai();
