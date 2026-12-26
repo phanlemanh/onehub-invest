@@ -5,7 +5,7 @@ slug: test-hop-dong-hai-phia
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-25
 lo_trinh_ma: BT4
@@ -92,3 +92,13 @@ Source input: hàng BT4 của `docs/plan/lo-trinh.json`; ADR-0020 điều 3 và 
 - Đường nền hạ tầng chưa chạy: nó chạm DB dùng chung, còn vòng này chưa giữ khoá máy.
 - Known limits, giám sát phán 26/12: năm tệp của hồ sơ này (hợp đồng và bốn script đo, 15 phiên bản đã đẩy) có định danh kỹ thuật mang tên nguồn: tên tệp mã,
   tên bảng, một mã nội bộ. Mọi chữ ấy đã có sẵn ở `main`; để chung đợt dọn tên nguồn của kho, không viết lại lịch sử. Bộ mẫu và khuôn: 0 chỗ.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Tài liệu giao ước dữ liệu mô tả nhầm kênh số người bán của một nguồn: nói kênh này bắt buộc các thông tin vốn thuộc kênh tin rao. Người làm bộ thu hay bộ nạp đọc theo có thể làm sai. — `collector/docs/DATA-CONTRACT.md`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu tên nhánh gốc hoặc tên tệp mẫu có dấu nháy đơn, phép kiểm chống sửa khuôn cũ sẽ đọc sai tên và trong trường hợp xấu có thể chạy lệnh ngoài ý muốn trên máy chạy kiểm. — `collector/contract/luat/chi-them.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Khi bản thu có trang lấy hỏng, dòng tổng kết của lệnh kiểm in tỉ số vô lý, ví dụ đạt 2 trên 1, khiến người vận hành khó tin hoặc hiểu nhầm số bản ghi hỏng. — `collector/contract/kiem.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Với trang quỹ căn của một nguồn, nếu bộ thu ghi sai dạng hai thông tin phụ về đường gọi và mã trả lời, lệnh kiểm vẫn báo đạt, dù tài liệu nói dạng của chúng được giữ. — `collector/contract/kiem.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Số bản ghi đạt trên tổng mà lệnh kiểm in ra bị sai khi có trang lấy hỏng, và bản ghi hỏng có thể không được tính vào tổng. — `collector/contract/kiem.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Sau này nếu quy trình kiểm tự động hay bộ thu thay đổi, phép nghiệm thu vẫn báo xanh nhờ kết quả chạy thử cũ, nên không còn chứng được gì cho mã mới. — `_acceptance/test-hop-dong-hai-phia/rang/ci-that.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép nghiệm thu cho lượt chạy thử cấy lỗi bộ thu chỉ tìm vài chữ vốn có cả khi chạy tốt, nên một lỗi khác làm đỏ cũng được tính là đã bắt đúng lỗi. — `_acceptance/test-hop-dong-hai-phia/rang/ci-that.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Với sáu bộ thu, phép thử tự điền số phiên bản và thống kê lượt thu, nên nếu bộ thu ghi sai hai thứ này thì phép thử vẫn đạt và lỗi chỉ lộ khi chạy thật. — `collector/src/test/hop-dong-ben-thu.test.ts`
+- Ngoài-10 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép dò tìm bộ thu chưa có thử nghiệm có thể bỏ sót bộ thu mới viết theo một số kiểu, khiến bộ thu đó chạy mà không ai kiểm bản ghi của nó. — `_acceptance/test-hop-dong-hai-phia/rang/bo-ghi.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép nghiệm thu đọc lại bốn lượt chạy thử cố định, nên nếu quy trình kiểm tự động bị sửa hỏng sau này thì chạy lại vẫn báo xanh. — `_acceptance/test-hop-dong-hai-phia/rang/ci-that.mjs`
