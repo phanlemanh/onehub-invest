@@ -1,5 +1,6 @@
 // HT98: mọi tên xã cũ thật × mọi khuôn câu, hàm cũ và hàm mới, kèm ba bản cố ý làm hỏng. Thuần, không DB. node <tệp này>
-import { docDanhBa, dungBiDanhAnToan, matchXaCuCoTienTo as cu, thiTruongCuaTinh } from "../../../pipeline/lib/dvhc.mjs";
+import { docDanhBa, dungBiDanhAnToan, thiTruongCuaTinh } from "../../../pipeline/lib/dvhc.mjs";
+import { cu } from "../probes/ham-cu.mjs"; // bản chép hàm trước vòng: cây hiện tại đã mang hàm mới
 import { matchXaCuCoTienTo as moi } from "./moi.mjs";
 import { readFileSync } from "node:fs";
 const DB = docDanhBa(), tt = thiTruongCuaTinh;

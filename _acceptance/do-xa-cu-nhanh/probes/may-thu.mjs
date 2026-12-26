@@ -1,8 +1,9 @@
 // HT98 trên bản chép DB máy thu; chạy qua may-thu.sh (M5). Chỉ in số đếm, giây, mã tin. Mỗi dòng ĐẠT/ĐỎ là một điều kiện; một ĐỎ thì thoát 1.
 //   không đối số: E1 (mỗi lần gọi thật chạy hai hàm) · E4, E5 (bốn lượt xen kẽ và một lượt cấy lỗi) · E2 (mọi chữ bài × mọi thị trường)
-//   sau-gop: E11, ba ca của lệnh kiểm sau
+//   sau-gop: E11, ba ca của lệnh kiểm sau, và ca chưa có lượt dựng tin nào sau lúc chụp
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { appendFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
@@ -94,16 +95,21 @@ async function chinh() {
   }
 
   async function sauGop() {
-    const TEP = `/tmp/ht98-khu-vuc-${process.pid}.json`, kiem = fileURLToPath(new URL("./sau-gop.mjs", import.meta.url)), moc = new URL("./moc-ham.mjs", import.meta.url).href;
-    const goi = (doi, cay) => { const r = spawnSync(process.execPath, [...(cay ? ["--import", moc] : []), kiem, ...doi], { encoding: "utf8", env: { ...process.env, ...(cay ? { HT98_HONG: cay.dich, HT98_SAI: cay.sai } : {}) } }); console.log(((r.stdout ?? "") + (r.stderr ?? "")).trim().replace(/^/gm, "    ")); return { ma: r.status, ra: r.stdout ?? "" }; };
+    const TEP = `/tmp/ht98-khu-vuc-${process.pid}.json`, NK = `/tmp/ht98-nhat-ky-${process.pid}.log`, kiem = fileURLToPath(new URL("./sau-gop.mjs", import.meta.url)), moc = new URL("./moc-ham.mjs", import.meta.url).href;
+    const goi = (doi, cay) => { const r = spawnSync(process.execPath, [...(cay ? ["--import", moc] : []), kiem, ...doi], { encoding: "utf8", env: { ...process.env, ...(cay ? { HT98_HONG: cay.dich, HT98_SAI: cay.sai } : {}) } }); console.log(((r.stdout ?? "") + (r.stderr ?? "")).trim().replace(/^/gm, "    ")); return { ma: r.status, ra: (r.stdout ?? "") + (r.stderr ?? "") }; };
+    // Dòng nhật ký chép đúng khuôn của scripts/zalo-import-daily.sh trên máy thu.
+    const nk = (r, ma = 0) => appendFileSync(NK, `JOB STEP [zalo-import-daily] bước transform-zalo mã ${ma} giây ${Math.round(r.giay)} nhanh 1 luc ${new Date().toISOString().slice(0, 19)}Z\n`);
+    const SO = ["so", "--truoc", TEP, "--nhat-ky", NK];
     const bam = async () => (await c.query("SELECT md5(string_agg(o::text, '' ORDER BY offer_id)) h FROM sale_offer_records o WHERE source = 'S03'")).rows[0].h;
-    const daGoi = new Set(); await ghi("moi", { chu: daGoi });
+    const daGoi = new Set(); writeFileSync(NK, ""); nk(await ghi("moi", { chu: daGoi }));
     const b0 = await bam(), chup = goi(["chup", "--out", TEP]);
     let k; if (process.argv[3] !== "chi-the") { // «chi-the»: chỉ chạy ca thẻ nhóm, để sửa thước cho nhanh; phép chấm không dùng
-    await ghi("moi"); const b1 = await bam(); k = goi(["so", "--truoc", TEP]); const b2 = await bam();
+    k = goi(SO); xet("E11", chup.ma === 0 && k.ma === 2 && /chưa có lượt dựng tin nào/.test(k.ra), `chưa có lượt dựng tin sau lúc chụp: thoát ${k.ma}, không kết luận`);
+    nk({ giay: 0 }, 1); k = goi(SO); xet("E11", k.ma === 2, `lượt dựng tin sau lúc chụp bị lỗi: thoát ${k.ma}, không kết luận`);
+    nk(await ghi("moi")); const b1 = await bam(); k = goi(SO); const b2 = await bam();
     xet("E11", chup.ma === 0 && k.ma === 0 && /; 0 tin đổi khu vực, 0 bài/.test(k.ra), `dựng lại không bài mới: thoát ${k.ma}`);
     xet("E11", b1 === b2 && b0.length === 32, "lệnh không đổi bảng tin");
-    const cay = await chonTin(daGoi); await ghi("hong", cay); k = goi(["so", "--truoc", TEP], cay);
+    const cay = await chonTin(daGoi); nk(await ghi("hong", cay)); k = goi(SO, cay);
     xet("E11", k.ma === 1 && k.ra.includes(`LÙI: ${cay.tin}`) && /khác hàm cũ: 1 tin/.test(k.ra), `hàm mới trả sai một bài: thoát ${k.ma}, gọi đúng mã tin`);
     }
     // Sổ nhóm có thể mang hai dòng cho một nhóm (khoá trần, khoá có tiền tố), thẻ địa chỉ đã duyệt có ghi phường thì đè thị trường khai: đổi mọi dòng
@@ -117,7 +123,7 @@ async function chinh() {
     console.log(`  nhóm khai một thị trường: ${so.length} dòng sổ · thẻ đã duyệt ${coThe.size} · nhóm có tin cấp thị trường khớp ${chon.size}`);
     const nhom = [...chon.values()].sort((a, b) => a.n - b.n).slice(0, 5); if (!nhom.length) throw new Error("không có nhóm để cấy ca thẻ nhóm đổi");
     for (const x of nhom) await c.query("UPDATE collection_units SET market_codes = ARRAY[$2]::text[] WHERE source_code = 'S03' AND group_key = ANY($1)", [x.d.map((y) => y.g), x.m === "vn-hanoi" ? "vn-hcmc" : "vn-hanoi"]);
-    await ghi("moi"); k = goi(["so", "--truoc", TEP]); const n = Number(/do việc khác: (\d+) tin/.exec(k.ra)?.[1] ?? -1);
+    nk(await ghi("moi")); k = goi(SO); const n = Number(/do việc khác: (\d+) tin/.exec(k.ra)?.[1] ?? -1);
     xet("E11", k.ma === 0 && n >= 1, `${nhom.length} nhóm đổi thị trường khai (${nhom.reduce((a, x) => a + x.n, 0)} tin một bài): ${n} tin đổi do việc khác, thoát ${k.ma}`);
   }
 }

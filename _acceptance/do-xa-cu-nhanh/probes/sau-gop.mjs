@@ -1,14 +1,16 @@
 // HT98, lệnh kiểm sau khi gộp (ap.md mục 5). Chỉ đọc DB: phiên đặt chế độ chỉ đọc.
 //   node …/sau-gop.mjs chup --out <tệp>     ngay trước khi kéo main: khu vực của từng bài đang nằm trong một tin S03 sống
-//   node …/sau-gop.mjs so --truoc <tệp>     sau lượt nạp đầu bằng mã mới: tin nào đổi khu vực thì chạy cả hàm cũ lẫn hàm mới trên chữ
+//   node …/sau-gop.mjs so --truoc <tệp> --nhat-ky <nhật ký nạp S03>
+//                                           sau lượt nạp đầu bằng mã mới: tin nào đổi khu vực thì chạy cả hàm cũ lẫn hàm mới trên chữ
 //                                           các bài của nó, với mọi thị trường; hai hàm khác nhau ở một bài thì thoát 1 (lùi)
+// Nhật ký phải có một lượt dựng tin mã 0 bắt đầu sau lúc chụp (nới 2 giây vì nhật ký ghi giây tròn); chưa có thì thoát 2, không kết luận.
 // Chỉ in số đếm và mã tin. Thoát 0 đạt · 1 hai hàm khác nhau · 2 không đo được.
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { cu } from "./ham-cu.mjs";
 const pg = createRequire(new URL("../../../pipeline/package.json", import.meta.url))("pg");
-const [lenh, co, tep] = process.argv.slice(2);
-if (!((lenh === "chup" && co === "--out") || (lenh === "so" && co === "--truoc")) || !tep) { console.error("dùng: chup --out <tệp> | so --truoc <tệp>"); process.exit(2); }
+const [lenh, co, tep, coNk, nhatKy] = process.argv.slice(2);
+if (!((lenh === "chup" && co === "--out") || (lenh === "so" && co === "--truoc" && coNk === "--nhat-ky" && nhatKy)) || !tep) { console.error("dùng: chup --out <tệp> | so --truoc <tệp> --nhat-ky <nhật ký nạp>"); process.exit(2); }
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest", options: "-c default_transaction_read_only=on" });
 let ma = 2;
 try {
@@ -20,6 +22,9 @@ try {
     console.log(`chụp ${new Set(nay.map((r) => r.tin)).size} tin, ${nay.length} bài`); ma = 0;
   } else {
     const { luc, dong } = JSON.parse(readFileSync(tep, "utf8"));
+    const luot = [...readFileSync(nhatKy, "utf8").matchAll(/^JOB STEP .* bước transform-zalo mã 0 giây (\d+) .*luc (\S+)$/gm)].filter((m) => Date.parse(m[2]) - m[1] * 1000 + 2000 >= Date.parse(luc));
+    if (!luot.length) throw new Error(`chưa có lượt dựng tin nào bắt đầu sau lúc chụp ${luc}; chờ lượt nạp kế rồi chạy lại`);
+    console.log(`lượt dựng tin mã 0 bắt đầu sau lúc chụp: ${luot.length}`);
     const { matchXaCuCoTienTo: moi } = await import("../../../pipeline/lib/dvhc.mjs");
     const { docBiDanhAnToan, docThiTruongCoXa } = await import("../../../pipeline/lib/osm.mjs");
     const { chuDocS03 } = await import("../../../pipeline/transform-zalo.mjs");

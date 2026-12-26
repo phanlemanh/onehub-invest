@@ -35,6 +35,8 @@ if (!isMainThread) {
   });
 } else {
   const u = process.env.DATABASE_URL;
+  { const { BAN_CU } = await import("../probes/ham-cu.mjs"), { readFileSync } = await import("node:fs"); // thước 25/12 lấy hàm cũ từ cây
+    if (!readFileSync(new URL("../../../pipeline/lib/dvhc.mjs", import.meta.url), "utf8").includes(BAN_CU)) { console.error("cây đã mang hàm mới, thước này so hai vế như nhau; dùng probes/may-thu.sh"); process.exit(2); } }
   if (!/\/oneinvest_ht98_do$/.test(u ?? "")) { console.error("sai DB"); process.exit(2); }
   const S = (globalThis.__HT98 = { che: "so", moi, goi: 0, co: 0, lech: 0, ms: 0 });
   registerHooks({ load(url, ctx, next) {

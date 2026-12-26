@@ -49,11 +49,12 @@ git revert -m 1 <commit gộp>
 Ngay sau lượt nạp đầu tiên bằng mã mới:
 
 ```bash
-node _acceptance/do-xa-cu-nhanh/probes/sau-gop.mjs so --truoc ~/.oneinvest/sao-luu/ht98-khu-vuc-truoc.json
+node _acceptance/do-xa-cu-nhanh/probes/sau-gop.mjs so --truoc ~/.oneinvest/sao-luu/ht98-khu-vuc-truoc.json \
+  --nhat-ky ~/dev/onehub-invest/pipeline/logs/s03-nap-15phut.log
 ```
 
 - **Mức dừng:** thoát 1, in «LÙI» kèm mã tin, nghĩa là hai hàm trả khác nhau trên chữ của một tin vừa đổi. Lùi theo mục 4 và báo giám sát.
 - Thoát 0 thì đạt. Dòng «do việc khác» lớn hơn 0 là tin đổi vì lý do khác (bài mới, thẻ nhóm, danh bạ), không lùi.
-- Thoát 2 là chưa đo được: chạy lại, chưa kết luận.
+- Thoát 2 là chưa đo được, chưa kết luận. Gặp câu «chưa có lượt dựng tin nào bắt đầu sau lúc chụp» thì chờ lượt nạp kế rồi chạy lại.
 
 Sau 60 lượt nạp, chạy lại câu trung vị ở mục 3. Bớt từ 60 giây là đạt mức chờ; ít hơn thì báo là trượt mức chờ, không lùi vì lý do ấy.
