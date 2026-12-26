@@ -216,25 +216,31 @@ test("luật bản rỗng: từng vế của S09 và S10, cả chiều từ ch�
   const { lyDoRong } = await import("../pipeline/kiem-ban-kho.mjs");
   const trang = (duAnId, data, tong, soTrang = 0) => ({ kind: "quy-can", meta: { duAnId, trang: soTrang, tongNguon: tong }, payload: { code: 200, data, meta: {} } });
   const n = (so, sua = {}) => Array.from({ length: so }, (_, i) => ({ ...CAN, id: `c${i}`, ...sua }));
-  const bang = (bt, html, sua = {}) => ({ kind: "stock_table", payload: { html }, meta: { request: { ...JSON.parse(BAN_S10)[0].meta.request, block_type: bt, ...sua } } });
+  const bang = (bt, html, sua = {}, tong) => ({ kind: "stock_table", payload: { html, total_record: tong }, meta: { request: { ...JSON.parse(BAN_S10)[0].meta.request, block_type: bt, ...sua } } });
   const H177 = hangS10(), H178 = hangS10(16), LECH = hangS10(30);
   const CA = [
     ["s09", "hai trang, trang sau không có tổng", [trang("1", n(1), 2), trang("1", [{ ...CAN, id: "b" }], 0, 1)], null],
     ["s09", "một dự án đủ, một dự án hụt", [trang("1", n(2), 2), trang("2", n(1), 9)], null],
-    ["s09", "một nửa số căn không giá", [trang("1", [...n(1), { ...CAN, id: "b", min_selling_price: null }], 2)], null],
+    ["s09", "một trên mười căn không giá", [trang("1", [...n(9), { ...CAN, id: "b", min_selling_price: null }], 10)], null],
     ["s09", "giá là chuỗi số", [trang("1", n(1, { min_selling_price: "1500000000" }), 1)], null],
+    ["s09", "trang trả mã khác 200", [{ ...trang("1", n(1), 1), payload: { code: 500, data: n(1), meta: {} } }], "không dự án nào đủ căn"],
+    ["s09", "giá bằng 0", [trang("1", n(1, { min_selling_price: 0 }), 1)], "dưới 90% số căn có giá bán"],
+    ["s09", "giá nằm trong mảng", [trang("1", n(1, { min_selling_price: [5] }), 1)], "có giá hay diện tích không phải số"],
+    ["s09", "tổng của một dự án là chữ", [trang("1", n(2), 2), trang("2", n(1), "một")], "có tổng số căn không phải số"],
     ["s09", "hụt căn", [trang("1", n(4), 5)], "không dự án nào đủ căn"],
     ["s09", "đủ số dòng nhờ căn trùng", [trang("1", [CAN, CAN], 2)], "không dự án nào đủ căn"],
     ["s09", "chỉ trang sau có tổng", [trang("1", n(1), 0), trang("1", [], 1, 1)], "không dự án nào đủ căn"],
     ["s09", "giá là chữ", [trang("1", n(3), 3), trang("2", n(1, { max_unit_price: "1,5 tỷ" }), 1)], "có giá hay diện tích không phải số"],
     ["s09", "diện tích là chuỗi rỗng", [trang("1", n(1, { min_area: "" }), 1)], "có giá hay diện tích không phải số"],
-    ["s09", "quá nửa mất mã căn", [trang("1", [...n(1), { ...CAN, id: "b", property_code: null }, { ...CAN, id: "c", property_code: undefined }], 3)], "quá nửa số căn không có mã căn"],
-    ["s09", "quá nửa mất giá", [trang("1", [...n(1), { ...CAN, id: "b", min_selling_price: null }, { ...CAN, id: "c", min_selling_price: undefined }], 3)], "quá nửa số căn không có giá bán"],
+    ["s09", "hai trên mười mất mã căn", [trang("1", [...n(8), { ...CAN, id: "b", property_code: null }, { ...CAN, id: "c", property_code: undefined }], 10)], "dưới 90% số căn có mã căn"],
+    ["s09", "hai trên mười mất giá", [trang("1", [...n(8), { ...CAN, id: "b", min_selling_price: null }, { ...CAN, id: "c", min_selling_price: undefined }], 10)], "dưới 90% số căn có giá bán"],
     ["s10", "hai loại bảng đều lành", [bang("177", H177), bang("178", H178)], null],
     ["s10", "chỉ một loại bảng có hàng", [bang("177", H177), bang("178", "")], null],
-    ["s10", "một nửa số hàng lệch", [bang("177", H177 + LECH)], null],
-    ["s10", "một loại bảng đổi khuôn", [bang("177", LECH), bang("178", H178.repeat(50))], "quá nửa số hàng của bảng 177 không bóc ra mã căn"],
-    ["s10", "chỉ một hàng còn đúng khuôn", [bang("177", H177 + LECH.repeat(50))], "quá nửa số hàng của bảng 177 không bóc ra mã căn"],
+    ["s10", "một trên mười hàng lệch", [bang("177", H177.repeat(9) + LECH)], null],
+    ["s10", "một loại bảng đổi khuôn", [bang("177", LECH), bang("178", H178.repeat(50))], "dưới 90% số hàng của bảng 177 bóc ra mã căn"],
+    ["s10", "một loại bảng đổi lớp của hàng", [bang("177", H177), bang("178", H178.replaceAll("p_row", "hang_moi"), {}, 1)], "dưới 90% số hàng của bảng 178 bóc ra mã căn"],
+    ["s10", "nguồn khai đúng số hàng", [bang("177", H177, {}, 1), bang("178", "", {}, 0)], null],
+    ["s10", "hai trên mười hàng lệch", [bang("177", H177.repeat(8) + LECH.repeat(2))], "dưới 90% số hàng của bảng 177 bóc ra mã căn"],
     ["s10", "lời gọi thiếu bộ lọc", [bang("177", H177, { area_max: undefined })], "không lời gọi nào ra hàng"],
     ["s10", "không item nào", [], "không có dữ liệu"],
   ];
