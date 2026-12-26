@@ -2,7 +2,8 @@
 // db/migrations (khuôn gia-tot-du-an-fixture), qua hàm đọc và route thật. Mọi tên nguồn là tên BỊA, mỗi ô một tên riêng để biết đúng ô nào lọt;
 // kỳ vọng viết tay. Mỗi phép đo có bản đột biến đỏ trên cùng dữ liệu.
 import assert from "node:assert/strict"
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import path from "node:path"
 import { after, before, test } from "node:test"
 import { pathToFileURL } from "node:url"
@@ -28,7 +29,7 @@ const TEN = {
   bai2: ["S75", "Drovahai"], nhom2: ["S76", "Kelumhai"], the: ["S77", "Morbithe"], toa: ["S78", "Fendatoa"], tang: ["S79", "Gorvitang"],
   nguoi: ["S80", "Hulpanguoi"], nhan: ["S81", "Jibronhan"], lyDo: ["S82", "Naxolydo"], ghi: ["S83", "Pravoghi"],
   dBlock: ["S84", "Rukadtoa"], dFloor: ["S85", "Sibedtang"], dStreet: ["S86", "Tolmduong"], dDistrict: ["S87", "Uvardkhu"],
-  soNha: ["S88", "Qix"], dai: ["S89", "Nhà Rồng Zorvane"],
+  soNha: ["S88", "Qix"], dai: ["S89", "Nhà Rồng Zorvane"], thu: ["S90", "Cindothu"], kepA: ["S91", "Eskarikep"],
 } as const
 const ma = (k: keyof typeof TEN) => TEN[k][0]
 const ten = (k: keyof typeof TEN) => TEN[k][1]
@@ -63,7 +64,7 @@ function chep(rel: string, doi: [string, string][] = [], thay: Record<string, st
 }
 const CHE = "src/lib/che-chu-bai.ts", LQ = "src/lib/labels-queries.ts", LH = "src/lib/labels-luot-hai.ts", DEALS = "src/lib/deals.ts"
 const DFQ = "src/lib/data-flow-queries.ts", DFC = "src/components/ops/data-flow/data-flow-content.tsx"
-const ROUTE = "src/app/api/v1/ops/labels/route.ts", LC = "src/components/ops/labels/labels-content.tsx"
+const CQ = "src/lib/collections-queries.ts", ROUTE = "src/app/api/v1/ops/labels/route.ts", LC = "src/components/ops/labels/labels-content.tsx"
 const THAN_CHE = "return maskSourceNames(chu, so)"
 /** «Cây không che»: hàm che trả nguyên chữ. */
 const khongChe = () => ({ [CHE]: chep(CHE, [[THAN_CHE, "return void so, chu ?? null"]]) })
@@ -92,6 +93,10 @@ const tin = (id: string, them: Record<string, unknown> = {}) => chen("sale_offer
 const muc = async (lat: string, ref: string, them: Record<string, unknown> = {}) =>
   Number((await chen("eval_label_items", { lat, source_code: "S03", ref_id: ref, text_hash: `h-${lat}-${ref}`, split: "dev", double_label: false, seed: "ht95", ...them })).item_id)
 
+/** Thư mục nhà thử: trang Thu thập đọc nhật ký cổng, cấu hình và lệnh `openclaw` ở đây; đặt trước mọi import mã app. */
+const NHA = mkdtempSync(path.join(tmpdir(), "ht95-nha-"))
+const NHAT_KY = path.join(NHA, ".openclaw/logs/oneinvest-zalo-pipe.log")
+const nhaCu = process.env.HOME
 before(async () => {
   const khung = await import(pathToFileURL(path.join(APP, "../pipeline/scripts/gia-tot-du-an-fixture.itest.mjs")).href)
   fx = khung as Fx
@@ -101,6 +106,9 @@ before(async () => {
   const { rows } = await c.query("SELECT current_database() AS db")
   process.env.DATABASE_URL = `${MAY_CHU}/${rows[0].db}` // pool của app đọc lúc import, mọi import mã app đọc DB đều ở sau dòng này
   delete process.env.VERCEL
+  process.env.HOME = NHA
+  for (const d of ["logs", "bin"]) mkdirSync(path.join(NHA, ".openclaw", d), { recursive: true })
+  writeFileSync(NHAT_KY, "")
   pool = (await import("../src/lib/db")).pool as unknown as pg.Pool
   await c.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}', match_whole = false")
   for (const [code, t] of Object.values(TEN)) await chen("source_registry", { code, label_vi: "Nguồn thử", real_name: t })
@@ -111,6 +119,8 @@ before(async () => {
 })
 after(async () => {
   rmSync(CHEP, { recursive: true, force: true })
+  process.env.HOME = nhaCu
+  rmSync(NHA, { recursive: true, force: true })
   await pool?.end().catch(() => {})
   await fx?.donHet()
 })
@@ -343,8 +353,46 @@ test("HT95-AC-5 toà, tầng, đường, khu vực hiện mã ở năm đường
     /số nhà hay mã căn đổi/, "chiều đỏ không đỏ: che số nhà")
 })
 
+// ---- AC-6 ----
+type Cq = typeof import("../src/lib/collections-queries")
+const cqThat = pathToFileURL(path.join(APP, CQ)).href
+
+test("HT95-AC-6 tên nhóm ở trang Thu thập hiện mã sau khi ghép; số qua cổng, tài khoản, hai nhóm trùng tên giữ nguyên", async () => {
+  const za = await import("../src/lib/zalo-admin")
+  assert.ok(Object.values(za.zaloAdminPaths()).slice(0, 2).every((p) => p.startsWith(NHA)), "đường openclaw phải nằm trong nhà thử")
+  // Hai cách viết của một nguồn: hai nhóm khác nhau che ra cùng một tên.
+  await c.query("UPDATE source_registry SET source_ids = '{Ilvenkep}' WHERE code = $1", [ma("kepA")])
+  const A = `Hội ${ten("thu")} Bảy`, K1 = `Hội ${ten("kepA")} Kép`, K2 = "Hội Ilvenkep Kép", CHI_NHAT_KY = `Chợ ${ten("thu")}`
+  for (const [id, nhom, n] of [["t6a", A, 3], ["t6k", K1, 2], ["t6l", K2, 1]] as const) for (let i = 0; i < n; i++)
+    await chen("stg_zalo_posts", { post_id: `${id}${i}`, snapshot_id: "ht95-zalo-agent", group_name: nhom, text: "bài", posted_at: gio(i), captured_at: gio(i) })
+  // Dòng nhật ký dựng bằng chính khuôn của bên ghi.
+  const khuon = readFileSync(path.join(APP, "../collector/openclaw/handler.js"), "utf8").match(/await log\((`post \$\{r\.status\}[^\n]*`)\);/)?.[1]
+  assert.ok(khuon, "không thấy khuôn dòng «post» ở handler.js")
+  const dong = new Function("r", "group", "account", "ev", "hasMedia", "mediaFacts", `return ${khuon}`) as (...a: unknown[]) => string
+  const qua = (nhom: string, tk: string) => `${new Date().toISOString()} ${dong({ status: 202, body: '{"accepted":1}' }, nhom, tk, {}, false, [])}`
+  writeFileSync(NHAT_KY, `${[...Array(4).fill(qua(A, "thu-1")), ...Array(2).fill(qua(K1, "thu-1")), qua(K2, "thu-2"), ...Array(5).fill(qua(CHI_NHAT_KY, "thu-2"))].join("\n")}\n`)
+  // Danh bạ tài khoản: lệnh giả in đúng khuôn bảng của `openclaw directory groups list`.
+  writeFileSync(path.join(NHA, ".openclaw/openclaw.json"), JSON.stringify({ channels: { zalouser: { accounts: { "thu-1": {}, "thu-2": {} } } } }))
+  writeFileSync(path.join(NHA, ".openclaw/bin/openclaw"), `#!/bin/sh\ncase "$*" in *"--account thu-1"*) echo '│ group:1 │ ${A} │'; echo '│ group:2 │ ${K1} │';; *"--account thu-2"*) echo '│ group:3 │ ${K2} │';; esac\n`, { mode: 0o755 })
+  for (const tk of ["default", "thu-1", "thu-2"]) await za.listZaloGroupDirectory(tk, true)
+
+  const KY = [["Chợ S90", 0, 5, 5, "thu-2"], ["Hội S90 Bảy", 3, 4, 4, "thu-1"], ["Hội S91 Kép", 1, 1, 1, "thu-2"], ["Hội S91 Kép", 2, 2, 2, "thu-1"]]
+  const cua = (["thu", "kepA"] as const).map(ma)
+  const kiem = async (url: string) => {
+    const rows = await ((await import(url)) as Cq).getZaloGroups()
+    assert.deepEqual([conTen(rows), JSON.stringify(rows).includes("Ilvenkep")], [[], false], "HT95 Thu thập: tên nhóm chưa che")
+    const doc = rows.filter((r) => cua.some((m) => r.name.includes(m))).map((r) => [r.name, r.realPosts7d, r.passed, r.accepted, r.ownerAccount])
+    assert.deepEqual(doc.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), KY, "HT95 Thu thập: số hay tài khoản của nhóm lệch")
+  }
+  await kiem(cqThat)
+  await assert.rejects(kiem(chep(CQ, [], khongChe())), /tên nhóm chưa che/, "chiều đỏ không đỏ: hàm che trả nguyên chữ")
+  const truocGhep = chep(CQ, [["  for (const r of postRows.rows) {\n", "  const soTruoc = await docSourceNameEntriesVoi(pool);\n  for (const r of postRows.rows) {\n    r.group_name = cheChu(r.group_name, soTruoc);\n"]])
+  await assert.rejects(kiem(truocGhep), /số hay tài khoản của nhóm lệch/, "chiều đỏ không đỏ: che trước khi ghép")
+  await c.query("UPDATE source_registry SET source_ids = '{}'")
+})
+
 // ---- AC-7 ----
-type HamTrang = { df: () => Promise<unknown>; nhan: () => Promise<unknown>; can: () => Promise<Record<string, DealChiTiet[]>>; api: () => Promise<Response> }
+type HamTrang = { df: () => Promise<unknown>; nhan: () => Promise<unknown>; can: () => Promise<Record<string, DealChiTiet[]>>; thu: () => ReturnType<Cq["getZaloGroups"]>; api: () => Promise<Response> }
 
 test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào hiện chữ chưa che", async () => {
   await lat()
@@ -358,11 +406,11 @@ test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào
     ["đọc lỗi", async () => { (pool as { query: unknown }).query = (...a: unknown[]) => (/coalesce\(source_ids/.test(String(a[0])) ? Promise.reject(Object.assign(new Error("lỗi thử"), { code: "57014" })) : cauGoc(...a)) },
       async () => { (pool as { query: unknown }).query = cauGoc }],
   ]
-  const trang = async (o: { dfc?: string; lc?: string; deals?: string; nhan?: Nhan } = {}): Promise<HamTrang> => {
+  const trang = async (o: { dfc?: string; lc?: string; deals?: string; cq?: string; nhan?: Nhan } = {}): Promise<HamTrang> => {
     const lc = (await import(o.lc ?? pathToFileURL(path.join(APP, LC)).href)) as { LabelsContent: (p: { user: User; lat: string }) => Promise<ReactElement> }
     const m = (await import(o.deals ?? pathToFileURL(path.join(APP, DEALS)).href)) as Deals
-    const n = o.nhan ?? (await nhanThat())
-    return { df: () => dungDf(o.dfc), nhan: async () => (await lc.LabelsContent({ user: USER(), lat: LAT })).props, can: () => namDuong(m), api: () => goiGet(n, LAT) }
+    const n = o.nhan ?? (await nhanThat()), cq = (await import(o.cq ?? cqThat)) as Cq
+    return { df: () => dungDf(o.dfc), nhan: async () => (await lc.LabelsContent({ user: USER(), lat: LAT })).props, can: () => namDuong(m), thu: () => cq.getZaloGroups(), api: () => goiGet(n, LAT) }
   }
   const loi = async (viec: Promise<unknown>, noi: string) => {
     const kq = await viec.then((v) => ({ v }), (e: Error) => ({ e }))
@@ -373,6 +421,9 @@ test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào
     await loi(t.df(), `Dòng chảy dữ liệu, sổ ${ca}`)
     await loi(t.nhan(), `Gắn nhãn, sổ ${ca}`)
     await loi(t.api().then(async (r) => (r.status === 200 ? r.text() : Promise.reject(new Error(await r.text())))), `API nhãn, sổ ${ca}`)
+    const nhom = await t.thu()
+    assert.ok(nhom.some((r) => r.realPosts7d + r.mockPosts7d > 0), "Thu thập: bảng nhóm phải còn dòng và còn số")
+    assert.deepEqual(nhom.filter((r) => r.name !== ""), [], `HT95 Thu thập, sổ ${ca}: hiện chữ chưa che`)
     if (ca === "đọc lỗi") return loi(t.can(), `Căn giá tốt, sổ ${ca}`)
     for (const [duong, rows] of Object.entries(await t.can())) for (const d of rows)
       assert.deepEqual([d.block, d.floor, d.street, d.district, d.sellerName, d.groupName, d.postTextFull], Array(7).fill(null), `HT95 Căn giá tốt ${duong}, sổ ${ca}: hiện chữ chưa che`)
@@ -383,7 +434,7 @@ test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào
   const trong = { [CHE]: chep(CHE, [["if (so.length === 0) throw new Error(\"Chưa có sổ tên nguồn để che chữ bài\")", ""]]) }
   const nhanNuot = await nhanDot({ thay: nuot }), nhanTrong = await nhanDot({ thay: trong })
   const lcCua = (thay: Record<string, string>) => chep(LC, [], { [LQ]: chep(LQ, [], thay), [LH]: chep(LH, [], thay) })
-  const tNuot = await trang({ dfc: chep(DFC, [], nuot), lc: lcCua(nuot), deals: chep(DEALS, [], nuot), nhan: nhanNuot })
+  const tNuot = await trang({ dfc: chep(DFC, [], nuot), lc: lcCua(nuot), deals: chep(DEALS, [], nuot), cq: chep(CQ, [], nuot), nhan: nhanNuot })
   const tTrong = await trang({ lc: lcCua(trong), nhan: nhanTrong })
   for (const [ca, dat, go] of SO) {
     await dat()
@@ -391,6 +442,7 @@ test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào
       await kiem(that, ca)
       await assert.rejects(loi(tNuot.df(), "x"), /hiện chữ chưa che/, `chiều đỏ không đỏ: Dòng chảy dữ liệu nuốt lỗi, sổ ${ca}`)
       await assert.rejects(loi(tNuot.nhan(), "x"), /hiện chữ chưa che/, `chiều đỏ không đỏ: Gắn nhãn nuốt lỗi, sổ ${ca}`)
+      assert.notDeepEqual(conTen(await tNuot.thu()), [], `chiều đỏ không đỏ: Thu thập trả chữ gốc, sổ ${ca}`)
       if (ca !== "đọc lỗi") {
         assert.notDeepEqual(conTen(await tNuot.can()), [], `chiều đỏ không đỏ: Căn giá tốt trả chữ gốc, sổ ${ca}`)
         await assert.rejects(loi(tTrong.nhan(), "x"), /không báo lỗi/, `chiều đỏ không đỏ: Gắn nhãn trả bài trống, sổ ${ca}`)
