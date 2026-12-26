@@ -5,6 +5,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RecordCall } from "../../runtime/ai-call-log.js";
+import { hetTranChung } from "../../runtime/tran-chung.js";
 import type { CauHinhCham, ModelCham } from "./cau-hinh.js";
 import { docMot, tranTokenRa, type GoiModel } from "./doc.js";
 import { docThe, oCuaThe, xepThe, type BoQua, type TheCham, type Truy } from "./doc-db.js";
@@ -17,7 +18,7 @@ export type TongKet = {
   run_id: string; che_do: CheDo; prompt_version: string; models: string[]; tran_usd: number;
   so_the: number; so_de_xuat: number; the_du: number; the_cho: number;
   goi_moi: number; dung_lai: number; loi_goi: number; loi_theo_ly_do: Record<string, number>; vao: number; ra: number; usd: number;
-  dung_vi_tran: boolean; bo_qua: BoQua[];
+  dung_vi_tran: boolean; tran_chung?: string; bo_qua: BoQua[];
 };
 export type DongDoc = {
   loai: "doc"; run_id: string; review_id: number; offer_id: string; proposal_id: number; field: string; source: string;
@@ -71,7 +72,15 @@ export async function chay(o: {
         const ls = daChi.get(m.gateway);
         const uoc = ls && ls.n ? ls.usd / ls.n : uocDau(m, t);
         if (tk.usd + uoc > tran) { tk.dung_vi_tran = true; break vong; }
-        const d = await docMot({ model: m, dauVao, goi: o.goi, recordCall, trace, env: o.env });
+        let d: Awaited<ReturnType<typeof docMot>>;
+        try {
+          d = await docMot({ model: m, dauVao, goi: o.goi, recordCall, trace, env: o.env });
+        } catch (e) {
+          const het = hetTranChung(e);
+          if (!het) throw e;
+          Object.assign(tk, { dung_vi_tran: true, tran_chung: het.message });
+          break vong;
+        }
         tk.goi_moi++;
         tk.usd += d.usd;
         tk.vao += d.vao ?? 0;

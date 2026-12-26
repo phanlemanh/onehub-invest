@@ -56,6 +56,13 @@ export async function moGateway(macDinh: TraLoi = { text: "{}", vao: 100, ra: 20
       }
       const vao = p.vao ?? 100;
       const ra = p.ra ?? 20;
+      if (req.url?.endsWith("/evaluation-model")) {
+        // Câu hỏi có đáp án đóng: chọn đáp án đầu của mỗi câu.
+        const hoi = (than.questions ?? {}) as Record<string, { criteria: Record<string, string> }>;
+        const answers = Object.fromEntries(Object.entries(hoi).map(([k, q]) => [k, { type: "choice", choice: Object.keys(q.criteria)[0] }]));
+        res.end(JSON.stringify({ answers, usage: { inputTokens: vao, outputTokens: ra } }));
+        return;
+      }
       res.end(JSON.stringify({
         content: [{ type: "text", text: p.text }],
         finishReason: { unified: "stop", raw: "stop" },

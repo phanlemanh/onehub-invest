@@ -11,11 +11,14 @@ import { join } from "node:path";
 import { moAnthropic, moGateway, type MayAnthropic, type MayGia } from "./helpers/gateway-gia.js";
 import { datLaiDuong, runAgent } from "../src/runtime/loop.js";
 import { LoiThieuKhoa } from "../src/runtime/model-agent.js";
-import { modelGateway } from "../src/runtime/models.js";
+import { taoModelGateway } from "../src/runtime/goi-model.js";
 import { enrichTextAgent } from "../src/agents/enrich-text.js";
 import { tool } from "ai";
 import { z } from "zod";
 import type { AiCallRecord } from "../src/runtime/ai-call-log.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const AGENT = join(import.meta.dirname, "..");
 const HAIKU = "anthropic/claude-haiku-5.5";
@@ -155,7 +158,7 @@ test("MH1 AC-2 runAgent cũng tự chặn: thiếu mọi khoá → LoiThieuKhoa,
 });
 test("chiều đỏ MH1 AC-2 ca (2): lời gọi bỏ kiểm khoá (model tiêm thẳng, không qua bảng) → đỏ «AC-2 gọi khi thiếu khoá»", async () => {
   datEnv(bang(false), { anthropic: false, gateway: true });
-  await runAgent(enrichTextAgent, "thử", {}, { model: modelGateway(HAIKU), recordCall: async () => {} });
+  await runAgent(enrichTextAgent, "thử", {}, { model: taoModelGateway(HAIKU, { viec: "thu", soLanGui: 0 }), recordCall: async () => {} });
   assert.throws(() => kiemKhongGoi({ ma: 0, out: "" }, /thiếu khoá/), /AC-2 gọi khi thiếu khoá/);
 });
 

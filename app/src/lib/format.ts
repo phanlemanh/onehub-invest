@@ -49,6 +49,11 @@ export function fmtPct(v: number | null, digits = 1): string {
   }).format(v);
 }
 
+/** Số tiền USD, luôn hai số lẻ; `digits` cho phép giữ thêm số lẻ của khoản rất nhỏ. Không kèm đơn vị. */
+export function fmtUsdAmount(v: number, digits = 2): string {
+  return new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: digits }).format(v);
+}
+
 export function fmtInt(v: number | null): string {
   if (v === null || Number.isNaN(v)) return "—";
   return new Intl.NumberFormat(LOCALE).format(Math.round(v));

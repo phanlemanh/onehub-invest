@@ -4,6 +4,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { readFile } from "node:fs/promises";
 import { runAgent } from "../src/runtime/loop.js";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 
 const echoAgent = {
   name: "smoke-echo",
@@ -19,7 +20,11 @@ const echoAgent = {
 };
 
 console.log("── chạy smoke (model theo agent/config/model-agent.json)...");
-const result = await runAgent(echoAgent, "Bây giờ là mấy giờ?");
+const result = await runAgent(echoAgent, "Bây giờ là mấy giờ?").catch((e) => {
+  const ma = dungVoiTran(e, "smoke", 4);
+  if (ma === null) throw e;
+  process.exit(ma);
+});
 
 console.log("── output:", result.output.slice(0, 200));
 console.log("── steps:", result.steps, "| toolCalls:", result.toolCalls.length);

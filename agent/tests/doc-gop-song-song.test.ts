@@ -299,7 +299,7 @@ test("HT6-AC-6 bước đêm: mặc định 4 lời cùng lúc và mốc chung =
   const e = chayBuoc([3, 75]);
   assert.equal(e.status, 3, "HT6-AC-6 mã lỗi 3 phải thắng 75");
   // PL34-AC-8 giữ nguyên: đối số không đổi (hai biến đi bằng môi trường).
-  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-07 --tran-ngay-usd 20 SS=/);
+  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-07 SS=/);
 });
 
 test("HT6-AC-7 bu --thu: từng ngày + dòng tổng, 0 lời model, 0 dòng ghi; chạy thật đọc ngày cũ trước, run_id -bu-, trần lượt", async () => {

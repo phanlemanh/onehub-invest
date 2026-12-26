@@ -85,6 +85,8 @@
     "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
+    "scripts/ai-calls.test.mjs",
+    "scripts/tran-chung-pipeline.test.mjs",
     "parse.test.mjs",
     "scripts/cong-tac-gom-tin.test.mjs",
     "scripts/gom-bai-anh.test.mjs",
@@ -167,6 +169,8 @@
     "tests/hop-dong-thu-ghi-s06-quet-tin.test.mjs",
     "tests/hop-dong-thu-ghi-s06-so-nguoi-ban.test.mjs",
     "tests/import-s01-lich.test.mjs",
+    "tests/muc-ghi-thuoc-tinh.test.mjs",
+    "tests/thuoc-tinh-can-tung-ma.test.mjs",
     "scripts/ghep-tin-truc-can.test.mjs",
     "scripts/ghep-tin-truc-can-cham.test.mjs",
     "scripts/do-yeu-cau-lot-tin.test.mjs",
