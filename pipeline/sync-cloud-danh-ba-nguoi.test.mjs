@@ -56,6 +56,9 @@ async function phuNguoi({ thay = {}, bo = [], congTac = [{ bat: true, ly_do: "ng
   const bang = BANG_NGUOI.filter((t) => !bo.includes(t));
   const S = await phuRong(bang);
   await c.query(`CREATE TABLE ${S}.sale_offers AS SELECT * FROM public.sale_offers ORDER BY offer_id LIMIT 3`);
+  // Sổ băm đi cùng ba tin của lược đồ phủ, không phải sổ thật ở public: sổ thật thì lớp chặn xoá (HT85 AC-11) hiểu là máy thu mất cả bảng
+  // và dừng lượt, đúng thiết kế. Tình huống ấy có ca riêng: HT85-AC-11/so-day trong sync-cloud-bat-lai-pg.test.mjs.
+  for (const t of ["cloud_sync_ledger", "cloud_sync_ledger_meta"]) await c.query(`CREATE TABLE ${S}.${t} (LIKE public.${t} INCLUDING ALL)`);
   // AC-10: công tắc đi qua đúng đường đọc của lượt thật (bảng ops_audit), không ép bằng tham số. Mảng = các dòng theo thứ tự ghi.
   await c.query(`CREATE TABLE ${S}.ops_audit AS SELECT * FROM public.ops_audit LIMIT 0`);
   for (const [i, detail] of congTac.entries()) await chen(S, "ops_audit", { id: i + 1, actor: "ng5", action: CONG_TAC_NGUOI, env: "local", detail: JSON.stringify(detail) });
@@ -381,11 +384,15 @@ test("NG5-AC-4/ma-tran đủ nhánh: bảng nhánh của test bằng NHANH_COT_C
 
 for (const [nhanh, khoa] of nhan(NHANH)) {
   test(`NG5-AC-4/ma-tran ${nhanh}: ba vị trí đều bị bắt; bỏ nhánh thì cả ba lọt`, coDb, async () => {
-    const goc = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8");
-    const phan = goc.split(`"${nhanh}"`);
-    assert.equal(phan.length, 2, `đột biến: "${nhanh}" phải có đúng một chỗ trong sync-cloud.mjs`);
+    // Danh sách nhánh ở lib/cot-cam-cloud.mjs (HT85 AC-8): bỏ nhánh trong bản sao của tệp ấy, rồi cho bản sao sync-cloud.mjs nạp nó.
+    const phan = readFileSync(new URL("./lib/cot-cam-cloud.mjs", import.meta.url), "utf8").split(`"${nhanh}"`);
+    assert.equal(phan.length, 2, `đột biến: "${nhanh}" phải có đúng một chỗ trong lib/cot-cam-cloud.mjs`);
+    const nap = readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8").split('"./lib/cot-cam-cloud.mjs"');
+    assert.equal(nap.length, 2, "đột biến: sync-cloud.mjs phải nạp lib/cot-cam-cloud.mjs ở đúng một chỗ");
+    const mau = new URL(`./.ng5-cot-cam-${nhanh}-${process.pid}.mjs`, import.meta.url);
     const tep = new URL(`./.ng5-dot-bien-${nhanh}-${process.pid}.mjs`, import.meta.url);
-    writeFileSync(tep, phan.join('"ng5_khong_bao_gio_khop"'));
+    writeFileSync(mau, phan.join('"ng5_khong_bao_gio_khop"'));
+    writeFileSync(tep, nap.join(`"./.ng5-cot-cam-${nhanh}-${process.pid}.mjs"`));
     try {
       const { piiColumnLeaks: dotBien } = await import(tep.href);
       for (const [viTri, [cay, mong]] of nhan(VI_TRI)) {
@@ -394,6 +401,7 @@ for (const [nhanh, khoa] of nhan(NHANH)) {
       }
     } finally {
       rmSync(tep, { force: true });
+      rmSync(mau, { force: true });
     }
   });
 }

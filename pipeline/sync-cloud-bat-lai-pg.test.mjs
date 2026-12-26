@@ -760,6 +760,28 @@ for (const [loai, mat] of Object.entries(MAT)) {
   });
 }
 
+t("HT85-AC-11/so-day: sổ băm đầy mà máy thu chỉ còn 3 tin thì lượt trọn và tăng dần đều dừng, không gửi gì; chiều đỏ bỏ đếm khoá theo sổ → lượt trọn đẩy lên", async () => {
+  const cap = await capSan();
+  // 30.000 khoá sổ không còn tin nào ở máy thu (quá một khúc đọc sổ). Cloud 6 tin, máy thu 3: tổng dòng không tụt dưới nửa nên chỉ sổ băm thấy.
+  await cap.lc.query("INSERT INTO cloud_sync_ledger (tbl, pk, h, run_id) SELECT 'sale_offers', 'cu-' || i, h, run_id FROM generate_series(1, 30000) i, (SELECT h, run_id FROM cloud_sync_ledger WHERE tbl = 'sale_offers' LIMIT 1) m");
+  await nghi(cap, ["o3", "o4", "o5"]);
+  const truoc = await dau(cap);
+  for (const [ten, o] of [["trọn", { co: { tron: true } }], ["đã tắt", { env: { CLOUD_SYNC_KIEU: "tron" } }], ["tăng dần", {}]]) {
+    cap.ghiMgmt.length = 0;
+    const pgTruoc = cap.ghiPg.length;
+    const r = await chay(cap, o);
+    assert.equal(r.code, 1, `lượt ${ten} đẩy việc xoá quá nửa lên cloud`);
+    assert.match(r.log, /SYNC FAIL \[shrink\] .*sale_offers \(30003 khoá trên 30006\)/, ten);
+    assert.equal(cap.ghiMgmt.filter(laNap).length, 0, `lượt ${ten} đã gửi dòng`);
+    assert.equal(cap.ghiPg.length, pgTruoc, `lượt ${ten} đã hoán đổi`);
+    assert.deepEqual(await dau(cap), truoc, `lượt ${ten} đổi cloud`);
+  }
+  const mut = await dotBien([["xoaTheoSo = so?.soDong > 0 ? await demXoaTheoSo(local, bangSo) : new Map();", "xoaTheoSo = new Map();"]]);
+  const m = await chay(cap, { mod: mut, co: { tron: true } });
+  assert.equal(m.code, 0, `đối chứng: bản không đếm khoá theo sổ phải đẩy lên — ${m.log.slice(-400)}`);
+  assert.notDeepEqual(await dau(cap), truoc);
+});
+
 t("HT85-AC-11/mo-chan: mở sai bảng, thiếu số, thiếu lý do, quá 24 giờ thì vẫn chặn; mở đúng thì qua một lượt, có dòng ops_audit; lần sau lại chặn", async () => {
   const cap = await capSan();
   await MAT["tong-tut"](cap);

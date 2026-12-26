@@ -12,7 +12,7 @@ CA_3="lech-dem bang-bo-qua nguoi ghi-so"
 CA_4="gui dut-hoan-doi cau-cu-toi-muon duong-quan-tri giet giet-truoc-gui khong-ro pha ly-do dau dang-chay doc-so"
 CA_5="ep-tron xem bat-tat dong-cu tu-choi"
 CA_6="tep qua-tran qua-tran-quan-tri ma-loi kieu"
-CA_11="tong-khong-tut tong-tut mo-chan bang-co-lai lop-cu nua mo dong dem"
+CA_11="tong-khong-tut tong-tut so-day mo-chan bang-co-lai lop-cu nua mo dong dem"
 case "${1:-}" in
   tat-ca) MAU='^HT85-AC-' ;;
   HT85-AC-1|HT85-AC-2|HT85-AC-3|HT85-AC-4|HT85-AC-5|HT85-AC-6|HT85-AC-11) MAU="^(HT85-AC-0|$1)([/ ]|\$)" ;;
