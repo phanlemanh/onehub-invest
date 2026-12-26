@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 3edf50b8cde241163a59563df860ac6d7df1e23d
-human_signoff:
+human_signoff: Mạnh 2026-12-26
 ---
 
 # Evidence Report: do-s10-tren-stg
