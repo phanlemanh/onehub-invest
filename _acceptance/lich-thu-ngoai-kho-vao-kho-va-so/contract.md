@@ -5,7 +5,7 @@ slug: lich-thu-ngoai-kho-vao-kho-va-so
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2026-12-26T00:42:23Z
 approved_by:
@@ -122,3 +122,8 @@ S09, trong cùng ngày DB có bản của ngày ấy mà không ai gõ lệnh n�
 - Kho chỉ có tên thật của S01 đến S06, nên bộ thử chỉ soát sáu tên ấy. Tên của S09, S10 soát bằng lượt quét chạy tay ở máy thu, danh sách tên
   nằm ngoài kho.
 - Tệp bọc S10 gọi `pipeline/import-airbnb.mjs`, tên tệp có từ trước của bộ nạp chung; vòng này không đổi tên nó.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Khi lượt S06 thu số hỏng, người vận hành tìm lỗi theo dấu báo hỏng chung trong nhật ký sẽ không thấy lượt đó, dù sổ lượt chạy và trang Thu thập vẫn ghi «Hỏng». — `scripts/thu-so-s06-run.sh`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Người dùng không thấy gì khác; chỉ có kết quả tự kiểm có thể đổi theo cài đặt sẵn trên máy của người chạy kiểm. — `scripts/lich-nguon-kho-run.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện người dùng không gặp gì; nếu sau này bước nạp để sót dữ liệu dở dang khi hỏng, phép tự kiểm có thể không phát hiện. — `pipeline/scripts/lich-nguon-kho-vao-db.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện người dùng không gặp gì; nếu sau này cách tính quỹ căn đổi ở một bên mà bên kia không đổi, bản S09 có thể bị từ chối hoặc nhận sai mà phép tự kiểm không báo. — `scripts/lich-nguon-kho-run.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện chưa thấy khoá hay địa chỉ nào bị lộ; nhưng phép soát tự động có thể bỏ sót một số dạng khoá nếu sau này ai đó vô tình ghi vào. — `_acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh`
