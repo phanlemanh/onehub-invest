@@ -1,0 +1,47 @@
+schema_version: 1
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+feature_slug: pheu-s03-bo-dong-nhip-do
+# Hai lệnh đều thuần: không DB, không mạng. App trỏ DATABASE_URL vào cổng chết để lỡ có câu hỏi DB thì đỏ, không chạm DB máy thu.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test pipeline/scripts/pheu-s03-nhip-do.test.mjs
+    paths: [pipeline/lib/ops-flow.mjs, pipeline/lib/vn-day.mjs, pipeline/scripts/pheu-s03-nhip-do.test.mjs]
+    expected: "exit 0. Ca «HT102-AC-1»: parseLog trên nhật ký 1 tin, 5 nhịp tim, 5 dòng nhịp dò mã 400, 401, 500, 000, 503, now cố định 2026-12-25T10:00Z, trả funnel bằng bản không có nhịp dò; last7 = 1, today = 1, lastEventAt = 05:00Z. Health và groups cũng bằng nhau: canh không đổi, đã đúng từ trước. Chiều đỏ trong cùng ca: bản sao gỡ phép bỏ dòng cho last7 = 6 và lastEventAt = 10:00Z, ghim «nhịp dò bị đếm thành tin»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-4
+    executor: test
+    cmd: node --test pipeline/scripts/pheu-s03-nhip-do.test.mjs
+    paths: [pipeline/lib/ops-flow.mjs, pipeline/lib/vn-day.mjs, pipeline/scripts/pheu-s03-nhip-do.test.mjs]
+    expected: "exit 0; cùng lệnh E1. Ca «HT102-AC-4 bản tin»: tin post 202 và tin skip của nhóm «Hội beat Hà Nội» vẫn đếm đủ 2 tin, cả ở số theo nhóm. Chiều đỏ: bản sao dùng mẫu khớp ở bất kỳ đâu trong dòng cho 0 tin, ghim «bỏ nhầm tin thật»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
+    paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
+    expected: "exit 0. Ca «HT102-AC-2»: readGateFunnel trên cùng nhật ký của E1 ở HOME giả trả today, last7, lastEventAt bằng bản không có nhịp dò, cùng now cố định. Số theo nhóm cũng bằng nhau: canh không đổi, đã đúng từ trước. Chiều đỏ: bản sao gỡ phép bỏ dòng cho last7 = 6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
+    paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
+    expected: "exit 0; cùng lệnh E3. Ca «HT102-AC-3»: một nhật ký có mười bốn loại dòng của mục Coverage cộng dòng nhịp dò, số mong đợi viết trước; readGateFunnel và parseLog cho cùng today, last7, lastEventAt, và cùng số tin thấy, qua cổng, bị chặn theo từng nhóm. should-NOT-fire: mười bốn loại dòng còn lại vẫn đếm hoặc bỏ đúng như trước vòng. Chiều đỏ: gỡ phép bỏ dòng ở một trong hai bộ đọc thì hai số lệch, ghim «hai bộ đọc lệch nhau»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
+    paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
+    expected: "exit 0; cùng lệnh E3. Ca «HT102-AC-4 trang Thu thập»: như E2, cho readGateFunnel và gateByGroup."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-1
+    executor: test
+    cmd: node --test pipeline/scripts/chia-nua.test.mjs
+    paths: [pipeline/test-nua.json, pipeline/scripts/pheu-s03-nhip-do.test.mjs]
+    expected: "exit 0; tệp test mới nằm đúng một nửa của bộ test pipeline, nên ca HT102 chạy ở mọi lượt sau. Chiều đỏ: ca có sẵn của tệp này đỏ khi một tệp test không được khai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
