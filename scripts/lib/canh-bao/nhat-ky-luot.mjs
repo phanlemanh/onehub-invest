@@ -166,6 +166,21 @@ export function docChanXoa(chu) {
   return null;
 }
 
+// PL22: hai dòng của pipeline/lan-nhanh-s03.mjs. Đổi chữ ở đó là vỡ ở đây (có ca so).
+const RE_NHANH_XONG = /^LƯỢT NHANH S03 xong (\d{4}-\d{2}-\d{2}T[\d:.]+Z): (\d+(?:\.\d+)?)s /;
+const RE_DOI_SOAT = /^ĐỐI SOÁT ĐÊM S03: (\d{1,9}) tin khác · (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /;
+/** @returns {{nhanh:{luc:string,giay:number}[], doiSoat:{luc:string,khac:number}|null}} mọi lượt nhanh, và lần đối soát cuối, trong chữ. */
+export function docNhanhS03(chu) {
+  const ra = { nhanh: [], doiSoat: null };
+  for (const l of chu.split("\n")) {
+    const n = l.match(RE_NHANH_XONG);
+    if (n) ra.nhanh.push({ luc: n[1], giay: Number(n[2]) });
+    const d = l.match(RE_DOI_SOAT);
+    if (d) ra.doiSoat = { luc: d[2], khac: Number(d[1]) };
+  }
+  return ra;
+}
+
 /**
  * Xét chữ của một lượt.
  * @param {string} luot

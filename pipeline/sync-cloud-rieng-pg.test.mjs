@@ -479,6 +479,24 @@ for (const kieu of ["tang-dan", "tron"]) {
   });
 }
 
+t("PL22-AC-8/bat-tat: bật chạy hai lượt đẩy riêng rồi tắt, lượt đồng bộ kế chạy cách cũ, nhận cả tin đổi sau khi tắt, cloud bằng máy thu", async () => {
+  const cap = await capS03();
+  await themTin(cap.lc, id(50));
+  await dayXong(cap, [id(50)], []);
+  await gia(cap.lc, id(3), 2500000000);
+  await nghi(cap.lc, [id(4)]);
+  await dayXong(cap, [id(3)], [id(4)]);
+  // Tắt: không còn lượt đẩy riêng nào. Tin mới, tin đổi, tin nghỉ từ đây đi bằng lượt thường.
+  await themTin(cap.lc, id(51));
+  await gia(cap.lc, id(5), 2400000000);
+  await nghi(cap.lc, [id(6)]);
+  const r = await xong(cap, {}, "tang-dan");
+  assert.deepEqual([r.kq.soGui.sale_offers, r.kq.soXoa.sale_offers], [2, 1], "lượt thường gửi lại phần đường riêng đã đẩy, hay bỏ sót phần đổi sau khi tắt");
+  assert.deepEqual(await lechHaiPhia(cap), []);
+  const co = await cloudCo(cap, "sale_offers");
+  for (const [n, mong] of [[50, true], [51, true], [4, false], [6, false]]) assert.equal(co.includes(id(n)), mong, id(n));
+});
+
 t("PL22-AC-6/cho-qua-han: lượt thường chờ quá hạn thì dừng ở pha khoá, chưa gọi hoán đổi, không để cờ; lượt kế vẫn tăng dần", async () => {
   const cap = await capS03();
   const giu = await moLocal(cap);

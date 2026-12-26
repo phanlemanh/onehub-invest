@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# db.sh <PL22-AC-1|PL22-AC-2|PL22-AC-4|PL22-AC-5|PL22-AC-6|bo-ghi> [--nhap] — PL22: các ca chạm DB trong cụm PostGIS dùng một lần dựng từ migration. Không chạm DB máy thu,
+# db.sh <PL22-AC-1|PL22-AC-2|PL22-AC-4|PL22-AC-5|PL22-AC-6|PL22-AC-8|bo-ghi> [--nhap] — PL22: các ca chạm DB trong cụm PostGIS dùng một lần dựng từ migration. Không chạm DB máy thu,
 # không gọi cloud. bo-ghi là bộ thử riêng của bộ ghi phần đổi và lệnh lượt nhanh. --nhap: cây đối chứng chưa cần có HT85, HT98.
 # Thoát 0 mọi ca đạt · 1 có ca đỏ, thiếu ca hay bị bỏ qua · 2 gõ sai · 3 không dựng được cây đối chứng.
 set -uo pipefail
@@ -18,8 +18,10 @@ case "${1:-}" in
     CA="ten-nguon tin-anh cot-cam mat-nua ban-pha tinh rut-100 rut-101 mat-40-phan-tram-ba-luot" ;;
   PL22-AC-6) TEP=(pipeline/sync-cloud-rieng-pg.test.mjs); CAY=0
     CA="thuong-truoc-tang-dan thuong-truoc-tron rieng-truoc-tang-dan rieng-truoc-tron cho-qua-han dut loi-hoan-doi ghi-so-hong soat-sau-ghi nhuong-roi-khong-bai-moi khong-dung-co thieu-khoa-cloud lenh-day giet treo" ;;
+  PL22-AC-8) TEP=(scripts/s03-lan-nhanh-job.test.mjs scripts/canh-bao-job.test.mjs pipeline/tests/lan-nhanh-s03.itest.mjs pipeline/sync-cloud-rieng-pg.test.mjs); CAY=0
+    CA="chuoi-buoc cong-tac doi-soat doi-soat-canh-bao bat-tat" ;;
   bo-ghi) TEP=(pipeline/scripts/ghi-phan-doi-db.test.mjs pipeline/scripts/write-offers.test.mjs pipeline/tests/lan-nhanh-s03.itest.mjs); CA="" ;;
-  *) echo "db.sh: cần PL22-AC-1, 2, 4, 5, 6 hay bo-ghi"; exit 2 ;;
+  *) echo "db.sh: cần PL22-AC-1, 2, 4, 5, 6, 8 hay bo-ghi"; exit 2 ;;
 esac
 RA="$(mktemp -d "${TMPDIR:-/tmp}/pl22-db.XXXXXX")"
 trap 'rm -rf "$RA"' EXIT

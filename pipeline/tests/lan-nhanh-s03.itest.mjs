@@ -58,13 +58,15 @@ test("PL22-V3/luot-bai-moi: một bài mới thì chỉ tin của nó được g
   assert.deepEqual(moi.map((t) => t.post_ids), [["c1"]]);
 });
 
-test("PL22-V3/doi-soat: không lệch in 0, kể cả có bài mới; tin bị sửa mà lượt nhanh không thấy thì in 1 và sửa lại", async () => {
+test("PL22-AC-8/doi-soat: không lệch in 0, kể cả có bài mới; tin bị sửa mà lượt nhanh không thấy thì in 1 và sửa lại", async () => {
+  await chay(luot); // ca chạy một mình cũng phải có tin nền
+  const soTin = (await tin()).length;
   const yen = await chay(doiSoat);
   assert.equal(yen.r.khac, 0);
   await bai("d1", "Bán căn hộ chung cư 2 phòng ngủ 60.2m2 giá 3.1 tỷ", "2026-12-22T03:00:00Z");
   const coMoi = await chay(doiSoat);
   assert.equal(coMoi.r.khac, 0, "bài mới không được tính là lệch");
-  assert.equal((await tin()).length, 4);
+  assert.equal((await tin()).length, soTin + 1);
   const [t] = await tin();
   await c.query("UPDATE sale_offer_records SET bedrooms = 9 WHERE offer_id = $1", [t.offer_id]);
   // Mốc phải qua khỏi các phát biểu vừa sinh, không thì tin ấy nằm trong biên hai giờ và lượt nhanh tự sửa.
@@ -75,7 +77,7 @@ test("PL22-V3/doi-soat: không lệch in 0, kể cả có bài mới; tin bị s
   assert.equal((await tin()).find((x) => x.offer_id === t.offer_id).bedrooms, t.bedrooms);
 });
 
-test("PL22-V3/cong-tac: vắng là tat; bật nap, từ chối day khi tăng dần tắt và không ghi gì; tắt", async () => {
+test("PL22-AC-8/cong-tac: vắng là tat; bật nap, từ chối day khi tăng dần tắt và không ghi gì; tắt", async () => {
   const tep = join(DIR, "cloud.env");
   writeFileSync(tep, "CLOUD_SYNC_KIEU=tron\n", { mode: 0o600 });
   const docTep = (chu) => ({ CLOUD_SYNC_KIEU: /^CLOUD_SYNC_KIEU=(.*)$/m.exec(chu)?.[1] });

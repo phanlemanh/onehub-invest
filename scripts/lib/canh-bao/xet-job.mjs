@@ -4,16 +4,16 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_CHAN_XOA, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
-import { catLuot, docChanXoa, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
+import { BANG_JOB, BUOC_MODEL, CHAM_GIAY, CHAM_PHUT, CHUA_BAT, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_NHANH_CHAM, TEN_TU_NHAT_KY, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
+import { catLuot, docChanXoa, docNhanhS03, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
 
 /** Bước model mở khoá khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ. */
 export const BUOC_MODEL_GIO = 20;
 /** Nhãn launchd của chính bộ đẩy — số lượt của nó cho biết phiên launchd đã dựng lại chưa (HT82). */
 const NHAN_BO_DAY = `${TIEN_TO}canh-bao-day`;
 export const khoaJob = (ten) => `job-fail:${ten}`;
-const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob), khoaJob(TEN_CHAN_XOA)]);
-/** Khoá job-fail thuộc bảng VH5 (gồm khoá bước model và khoá chặn xoá). */
+const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob), ...TEN_TU_NHAT_KY.map(khoaJob)]);
+/** Khoá job-fail thuộc bảng VH5 (gồm khoá bước model và khoá đọc từ nhật ký). */
 export const laKhoaVH5 = (khoa) => KHOA_BANG.has(khoa);
 
 const coTep = (tep) => {
@@ -37,8 +37,21 @@ export function trangThaiJobRong(x) {
   const bang = (Array.isArray(cx.bang) ? cx.bang : []).filter((b) => Number.isInteger(b?.xoa));
   const cxTu = typeof cx.tu === "string" && bang.length ? cx.tu : null;
   const chanXoa = { tu: cxTu, bang: cxTu ? bang : [], ma: Number.isInteger(cx.ma) ? cx.ma : null, lien: Number.isInteger(cx.lien) ? cx.lien : 0, biet: cxTu !== null || cx.biet === true };
-  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, chanXoa, luotDay };
+  // `nhanh`, `doiSoat` (PL22): chuỗi lượt nhanh S03 quá giờ đang chạy tới, và lần đối soát đêm cuối. null = chưa thấy dòng nào.
+  const laLuc = (v) => typeof v === "string" && !Number.isNaN(Date.parse(v));
+  const n = obj(o.nhanh);
+  const nhanh = laLuc(n.cuoi) && Number.isInteger(n.lien) ? { cuoi: n.cuoi, lien: n.lien, tu: laLuc(n.tu) ? n.tu : null, lau: Number(n.lau) || 0 } : null;
+  const ds = obj(o.doiSoat);
+  const doiSoat = laLuc(ds.luc) && Number.isInteger(ds.khac) ? { luc: ds.luc, khac: ds.khac } : null;
+  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, chanXoa, luotDay, nhanh, doiSoat };
 }
+
+/** Cộng các lượt nhanh vừa đọc vào chuỗi quá giờ; một lượt trong giờ là hết chuỗi. */
+const congNhanh = (cu, ds) =>
+  ds.reduce((s, { luc, giay }) => (giay > CHAM_GIAY ? { cuoi: luc, lien: (s?.lien ?? 0) + 1, tu: s?.tu ?? luc, lau: Math.max(s?.lau ?? 0, Math.round(giay)) } : { cuoi: luc, lien: 0, tu: null, lau: 0 }), cu);
+// Không có dòng mới quá lâu (tắt lượt nhanh, job đứng): số cũ không nói gì về hôm nay nữa. Job đứng đã có cảnh báo của job.
+const CU_NHANH_GIO = 2;
+const CU_DOI_SOAT_GIO = 30;
 
 /** Đọc kết quả lệnh thước `check-freshness.mjs --chi-cloud-sync`: "do" | "het" | "khong-do" | "la". */
 export function docThuoc(t) {
@@ -141,6 +154,11 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
         const c = catLuot(j.ten, k.chu, d.dangChay, soXong);
         x = xetChu(c.luot, { ma: d.ma, biDung: d.biDung, tron: k.tron });
         if (j.ten === "cloud-sync") cx = docChanXoa(k.chu.slice(0, c.phanSau)); // mọi lượt đã xong kể từ vạch, không chỉ lượt cuối
+        if (j.ten.startsWith("s03-nap-")) {
+          const n = docNhanhS03(k.chu.slice(0, c.phanSau));
+          if (n.nhanh.length) tt.nhanh = congNhanh(tt.nhanh, n.nhanh);
+          if (n.doiSoat) tt.doiSoat = n.doiSoat;
+        }
         st.vach = d.dangChay ? k.den - Buffer.byteLength(k.chu.slice(c.phanSau)) : k.den;
       }
     } else if (tep && !d.dangChay) {
@@ -216,6 +234,20 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   const cx = tt.chanXoa;
   if (cx.tu) doMap.set(kcx, { nguon: null, muc: cx.bang.map((b) => b.bang ?? "bảng khác"), tinHieu: ["CHAN-XOA"], job: { ma: cx.ma, biDung: false, tinHieu: null, lien: cx.lien, tu: cx.tu, chan: cx.bang } });
   else if (!cx.biet && dangMo.has(kcx)) khongXet.add(kcx); // mất trạng thái: chưa thấy lượt nào chặn hay xong
+
+  // PL22: lượt nhanh S03 quá giờ suốt một giờ, và đối soát đêm khác 0.
+  const cachGio = (luc) => (bayGio.getTime() - Date.parse(luc)) / 3600e3;
+  const n = tt.nhanh;
+  const kn = khoaJob(TEN_NHANH_CHAM);
+  if (!n) { if (dangMo.has(kn)) khongXet.add(kn); }
+  else if (n.lien && cachGio(n.cuoi) <= CU_NHANH_GIO && (dangMo.has(kn) || Date.parse(n.cuoi) - Date.parse(n.tu) >= CHAM_PHUT * 60e3)) {
+    doMap.set(kn, { nguon: null, tinHieu: ["LUOT-NHANH"], job: { lien: n.lien, tu: n.tu, lau: n.lau } });
+  }
+  const kd = khoaJob(TEN_DOI_SOAT);
+  if (!tt.doiSoat) { if (dangMo.has(kd)) khongXet.add(kd); }
+  else if (tt.doiSoat.khac > 0 && cachGio(tt.doiSoat.luc) <= CU_DOI_SOAT_GIO) {
+    doMap.set(kd, { nguon: null, tinHieu: ["DOI-SOAT"], job: { tu: tt.doiSoat.luc, khac: tt.doiSoat.khac } });
+  }
 
   // Khoá bước model: đỏ khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ (không so với giờ hiện tại).
   for (const b of BUOC_MODEL) {
