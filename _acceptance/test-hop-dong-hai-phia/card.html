@@ -1,11 +1,19 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;padding:24px">
 <section style="max-width:760px;margin:0 auto 20px;padding:16px 20px;border:2px solid #b45309;border-radius:10px;font:15px/1.55 system-ui,sans-serif;color:#1f2937;background:#fffbeb">
-<h2 style="margin:0 0 8px;font-size:18px">Đọc trước khi ký</h2>
+<h2 style="margin:0 0 8px;font-size:18px">Bản xem trước, chưa cần ký</h2>
+<p style="margin:0 0 10px">Vòng 2 đạt, nhưng Ngoài-7 nên sửa trước khi gộp. Sửa và chấm lại xong sẽ có thẻ mới để ký một lần.</p>
 <p style="margin:0 0 10px"><b>1. Một chỗ miễn thêm sau Cổng Phạm vi, cần phê đích danh (Treo-18).</b> Phép kiểm E15 «không lịch hay lượt thu nào gọi lệnh kiểm» nay bỏ qua đúng một tệp: lệnh kiểm chuẩn đầu ra của BT21. Lệnh ấy chạy tay, chỉ đọc, và không lịch nào gọi nó. Điều kiện đạt không đổi. Không đồng ý thì gõ «Treo: không phê Treo-18».</p>
 <p style="margin:0 0 10px"><b>2. Vòng chấm 1 không đạt (Treo-20).</b> Lệnh khoá phiên bản cũ vẫn báo xanh khi khuôn chung hay loại bản ghi của S02 bị đổi. Đã vá và chấm lại từ đầu; vòng 2 đạt cả 18 phép đo và chín bộ test.</p>
 <p style="margin:0 0 6px"><b>3. Ba lần sửa phép đo sau khi thấy nó đỏ.</b> Điều kiện đạt giữ nguyên cả ba lần.</p>
 <ul style="margin:0 0 10px;padding-left:22px"><li>E10 đọc kho bản thu (Treo-11): sửa chữ tìm, vì phép đo tìm sai dòng báo lỗi.</li><li>E12 che tên nguồn (Treo-12): mỗi nguồn một kho tạm và thêm một kiểu hỏng, vì gộp chung thì phép đo không tới chỗ có thể lộ.</li><li>E13 chạy thử trên CI (Treo-23): cấy lỗi ở bộ nạp S16 thay S09, vì lỗi ở S09 nay làm đỏ thêm một bài kiểm khác.</li></ul>
-<p style="margin:0"><b>4. Ngoài-7, mục nặng duy nhất.</b> Phép thử E11 với tên giả vẫn xanh trên bản cũ chưa che. E12 thử chín tên thật bù được một nửa: lệnh kiểm kho cũ lộ 2 chỗ, lệnh mới 0 chỗ. Lệnh kiểm một bản thu thì bản cũ cũng không lộ ở các ca đã thử, nên phần ấy chưa có đối chứng.</p>
+<p style="margin:0 0 6px"><b>4. Ngoài-7: khuyến nghị sửa trước khi gộp, không ghi vào hạn chế đã biết.</b> Bảng bên dưới còn in đề xuất cũ của lượt chấm; dòng này thay nó.</p>
+<ul style="margin:0;padding-left:22px">
+<li><b>Người vận hành gặp gì:</b> hôm nay không gặp gì, lệnh mới che đúng. Nếu sau này ai làm hỏng phần che, tên nguồn thật có thể hiện trong nhật ký của lệnh kiểm kho mà phép E11 vẫn báo xanh.</li>
+<li><b>Khi nào:</b> khi tệp mô tả của một bản thu không có quyền đọc. Lỗi của hệ thống lúc ấy in cả đường dẫn, trong đó có tên thư mục nguồn. E11 chỉ thử tệp hỏng nội dung, là kiểu không bao giờ in tên.</li>
+<li><b>E12 bù được không:</b> bù một phần. E12 thử đúng kiểu hỏng này với chín tên thật: bản cũ lộ 2 chỗ, bản mới 0. Nhưng E12 chỉ chạy tay ở máy thu, còn CI chỉ chạy E11, nên một PR sau này làm hỏng phần che vẫn qua CI. E12 cũng không thử tên lạ dạng «s16-xyz».</li>
+<li><b>Sửa tốn bao lâu:</b> bản sửa đã soạn và thử xong, chỉ đổi một tệp test. Cố ý làm hỏng phần che thì ca mới đỏ, ca cũ vẫn xanh. Còn lại là một lượt chấm, khoảng hai giờ rưỡi máy chạy.</li>
+<li><b>Lệnh kiểm một bản thu:</b> thử năm kiểu hỏng, bản cũ lẫn bản mới đều không in tên. Chỗ này không có đường lộ nào đã biết, nên không có chiều đỏ để chứng.</li>
+</ul>
 </section>
 <style>
 .gc{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;color:#1f1f1d;line-height:1.5}
