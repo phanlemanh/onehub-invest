@@ -3,8 +3,8 @@
 # Sửa mã sau CUOI thì phải ghi lại CUOI: chưa gộp mà còn commit mã mới hơn là đỏ.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
-GOC=1f98ef2bb8aa506a2356f2871dea171237f6592d
-CUOI=2e92ad66eb814008167ffb55995f16db89d8c409
+GOC=61d2edf740480a24739a4da1a020f1e9e95bbcb0
+CUOI=3776952ddb326a3f917607ce059685a36f9f0f1c
 MA=(app agent collector data-api db pipeline scripts tools)
 BOC=(scripts/s09-danh-ba-run.sh scripts/s10-bang-hang-run.sh scripts/thu-so-s06-run.sh)
 MONG="app/src/lib/luot-chay-danh-muc.ts
@@ -12,6 +12,7 @@ app/tests/luot-chay-thuan.test.tsx
 app/tests/luot-chay.test.tsx
 pipeline/CLAUDE.md
 pipeline/scripts/lich-nguon-kho-vao-db.test.mjs
+pipeline/scripts/so-luot-chay-ket-luot.test.mjs
 pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs
 pipeline/scripts/so-luot-chay-moi-job.test.mjs
 pipeline/scripts/so-luot-chay-tep-boc.mjs
@@ -23,7 +24,7 @@ scripts/s10-bang-hang-run.sh
 scripts/thu-so-s06-run.sh"
 for s in $GOC $CUOI; do git cat-file -e "$s^{commit}" 2>/dev/null || { echo "ZC37-AC-5 vắng sha $s" >&2; exit 2; }; done
 kiem() { [ "$1" = "$MONG" ] || { echo "ZC37-AC-5 vòng đổi tệp ngoài phạm vi:"; diff <(echo "$MONG") <(echo "$1"); return 1; }; }
-# GOC là đỉnh main mà nhánh đã lấy trước CUOI, nên phép so này ra đúng phần của vòng.
+# GOC là main df5dabcc1 cộng nhánh BT33 (ed615b97e), thứ nhánh đã lấy trước CUOI: phép so ra đúng phần của vòng, gồm cả chỗ gỡ xung đột.
 THAT="$(git diff --name-only $GOC $CUOI -- "${MA[@]}" | LC_ALL=C sort -u)"
 kiem "$THAT" || exit 1
 kiem "$THAT"$'\nscripts/lib/job-step.sh' >/dev/null && { echo "ZC37-AC-5 chiều đỏ lọt: tệp ngoài phạm vi" >&2; exit 1; }

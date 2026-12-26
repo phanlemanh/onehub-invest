@@ -8,7 +8,7 @@ evals:
     cmd: node _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/truoc-sau.mjs
     chay_rieng: true
     paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/truoc-sau.mjs, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/cu/**]
-    expected: "exit 0, dòng «ZC37-AC-1 đạt: 25 cảnh (s09-danh-ba 9 · s10-bang-hang 8 · thu-so-s06 8)». Mỗi cảnh: mã thoát, lời gọi bộ thu kèm đối số, dấu dừng ngày, nhật ký, stdout, stderr bỏ dòng JOB của bản trong kho bằng bản cũ; mã của bản cũ bằng số ghi sẵn nên cảnh giả sai cũng đỏ; suốt phép đo có hai tiến trình mang đối số của bộ thu S09, S10, bản cũ hỏi pgrep thật mà vẫn chạy lượt; bộ nạp được gọi đúng một lần khi có bản mới, với đúng đường bản ấy; dãy JOB STEP đúng bước đã chạy. Chiều đỏ: bốn bản phá (nuốt mã thoát, bỏ dấu dừng ngày, không nạp, không ghim) mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC37-AC-1 chiều đỏ lọt»."
+    expected: "exit 0, dòng «ZC37-AC-1 đạt: 27 cảnh (s09-danh-ba 10 · s10-bang-hang 9 · thu-so-s06 8)», đo cả khi có lẫn khi vắng thư viện in giờ. Mỗi cảnh: mã thoát, lời gọi bộ thu kèm đối số, dấu dừng ngày, nhật ký, stdout, stderr bỏ dòng JOB của bản trong kho bằng bản cũ; mã của bản cũ bằng số ghi sẵn nên cảnh giả sai cũng đỏ; suốt phép đo có hai tiến trình mang đối số của bộ thu S09, S10, pgrep gọi đúng cú pháp thấy cả hai mà bản cũ vẫn chạy lượt; bộ nạp được gọi đúng một lần khi có bản mới, với đúng đường bản ấy; dãy JOB STEP đúng bước đã chạy. Chiều đỏ: tám bản phá (nuốt mã thoát, bỏ dấu dừng ngày, không nạp, không ghim; ở cả S09 lẫn S10: nạp cả khi thu hỏng, nuốt mã khi vắng thư viện) mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC37-AC-1 chiều đỏ lọt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-1
@@ -16,7 +16,7 @@ evals:
     cmd: node --test scripts/lich-nguon-kho-run.test.mjs scripts/thu-so-s06-run.test.mjs
     chay_rieng: true
     paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, scripts/lich-nguon-kho-run.test.mjs, scripts/thu-so-s06-run.test.mjs]
-    expected: "exit 0; «ℹ pass 67», «ℹ fail 0», «ℹ skipped 0»: vắng thư viện in giờ vẫn chạy đủ bước và cùng mã thoát; tín hiệu dừng, khoá, tham số của S06; ca «bước nạp nhận DATABASE_URL» đỏ khi tệp bọc không đặt mặc định (đã thấy đỏ trước khi sửa: bộ nạp S09 nhận chuỗi rỗng); ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích, cấy một tên thì bị bắt."
+    expected: "exit 0; «ℹ pass 66», «ℹ fail 0», «ℹ skipped 0»: vắng thư viện in giờ, S09 và S10 vẫn đủ bước và cùng mã thoát ở lượt lành, thu hỏng, nạp hỏng; thu hỏng mà có bản mới thì không nạp; tín hiệu dừng, khoá, tham số của S06; ca «bước nạp nhận DATABASE_URL» đỏ khi tệp bọc không đặt mặc định (đã thấy đỏ trước khi sửa: bộ nạp S09 nhận chuỗi rỗng); ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích, cấy một tên thì bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -40,7 +40,7 @@ evals:
     cmd: bash _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/vao-db.sh
     chay_rieng: true
     paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, pipeline/import-s09-danh-ba.mjs, pipeline/import-airbnb.mjs, pipeline/lib/s09-danh-ba-v16.mjs, pipeline/lib/s10-bang-hang.mjs, pipeline/so-luot-chay/**, pipeline/scripts/lich-nguon-kho-vao-db.test.mjs, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/vao-db.sh]
-    expected: "exit 0; «ℹ tests 7», «ℹ pass 7», «ℹ skipped 0» trên cụm PostGIS dùng một lần: tệp bọc thật, bộ nạp thật, sổ thật. LNK-1: thu xong thì DB có một bản của hôm nay và một dòng, sổ «ok»; không bản mới thì DB đứng yên, sổ «incomplete»; lượt sau nạp bản sau. LNK-2: thu mã 7, băm sai lúc nạp, bản rỗng (65), khoá lạ ở S09, thu mã 45 thì thoát đúng mã, DB 0 bản, sổ «failed» đúng bước và mã; lượt sau dấu dừng không vào sổ. LNK-4: S06 mã 0, 2, 1 và lượt bỏ. Chiều đỏ LNK-3: tệp bọc nuốt mã của bước nạp thì thoát 0 mà sổ ghi «failed»."
+    expected: "exit 0; «ℹ tests 7», «ℹ pass 7», «ℹ skipped 0» trên cụm PostGIS dùng một lần: tệp bọc thật, bộ nạp thật, sổ thật. LNK-1: thu xong thì DB có một bản của hôm nay và một dòng, sổ «ok»; không bản mới thì DB đứng yên, sổ «incomplete»; lượt sau nạp bản sau. LNK-2: thu mã 7, thu mã 7 mà để lại một bản lành, băm sai lúc nạp, bản rỗng (65), khoá lạ ở S09, thu mã 45 thì thoát đúng mã, DB 0 bản, sổ «failed» đúng bước và mã; lượt sau dấu dừng không vào sổ. LNK-4: S06 mã 0, 2, 1 và lượt bỏ. Chiều đỏ LNK-3: tệp bọc nuốt mã của bước nạp thì thoát 0 mà sổ ghi «failed»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-4

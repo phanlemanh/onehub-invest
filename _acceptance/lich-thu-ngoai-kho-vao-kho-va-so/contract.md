@@ -37,7 +37,7 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
 
 ## Criteria
 
-- AC-1: Given cùng một cảnh chạy (25 cảnh, bảng Coverage), When chạy tệp bọc đang ở ngoài kho và tệp bọc trong kho của cả ba lịch, Then mã
+- AC-1: Given cùng một cảnh chạy (27 cảnh, bảng Coverage; mỗi cảnh chạy cả khi có lẫn khi vắng thư viện in giờ), When chạy tệp bọc đang ở ngoài kho và tệp bọc trong kho của cả ba lịch, Then mã
   thoát, lời gọi bộ thu, dấu dừng ngày, dòng log và chữ in ra đều giống nhau. Hai khác biệt được phép: S09, S10 gọi bộ nạp một lần khi có bản
   thu mới; mỗi bước đã chạy in đúng một dòng `JOB STEP`, lượt bỏ sớm thì không in dòng nào. Vắng thư viện in giờ thì lượt vẫn chạy đủ bước.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
@@ -50,7 +50,7 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
 - AC-4: Given trang Thu thập trên Ops, When dựng vùng «Lượt chạy 7 ngày», Then ba lịch là tác vụ có tên và tên bước tiếng Việt; mười lịch còn
   lại mỗi lịch một hàng «Chưa đo»; khi mọi lịch có sổ đã có lượt thì chú thích chỉ còn «Mới đo một phần: S03.»; lượt S06 thu số bị chặn hiện
   «Hỏng» ở đúng bước với mã 2.
-- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười bốn tệp ghi ở phép đo. Không đổi thư viện in giờ, bộ nạp sổ, bộ thu, bộ nạp S09
+- AC-5: Given phần mã của vòng, When liệt kê tệp đổi, Then đúng mười lăm tệp ghi ở phép đo. Không đổi thư viện in giờ, bộ nạp sổ, bộ thu, bộ nạp S09
   hay S10, tệp lịch launchd hay migration nào. Ba tệp bọc không mang tên nguồn thật, địa chỉ nguồn hay khoá; tên tệp có
   sẵn của bộ nạp chung (Notes) là ngoại lệ duy nhất.
 
@@ -60,11 +60,11 @@ Hai trục: lịch × kết cục của lượt. Số lượt đếm từ log m�
 
 | Lịch | Lượt trong log | Cảnh | Gồm |
 |---|---|---|---|
-| S09 danh bạ | 2: một mã 1, một mã 0 | 9 | có bản mới, không bản mới, thu hỏng, thoát 45, 46, dấu dừng ngày, thiếu cấu hình, thiếu biến, thiếu danh sách dự án |
-| S10 bảng hàng | 3, đều mã 0 | 8 | có bản mới, không bản mới, thu hỏng, thoát 45, 46, dấu dừng ngày, thiếu cấu hình, băm cấu hình lệch |
+| S09 danh bạ | 2: một mã 1, một mã 0 | 10 | có bản mới, không bản mới, thu hỏng, thu hỏng mà có bản mới, thoát 45, 46, dấu dừng ngày, thiếu cấu hình, thiếu biến, thiếu danh sách dự án |
+| S10 bảng hàng | 3, đều mã 0 | 9 | có bản mới, không bản mới, thu hỏng, thu hỏng mà có bản mới, thoát 45, 46, dấu dừng ngày, thiếu cấu hình, băm cấu hình lệch |
 | S06 thu số | 38 lượt chạy: 16 mã 0, 16 mã 2, 5 mã 1, một mã 130; 25 lượt bỏ vì dấu dừng ngày | 8 | bốn mã ấy, thoát 0 mà in dấu captcha, dấu dừng ngày, thiếu cấu hình, tham số lạ |
 
-Vắng thư viện in giờ, tín hiệu dừng giữa chừng và khoá của S06: bộ thử đi kèm tệp bọc (E2). Bước nạp với bộ nạp thật và DB thật: bảy ca LNK (E5),
+Vắng thư viện in giờ: chạy lại trọn 27 cảnh (E1), và ba kết cục của S09, S10 kể cả nạp hỏng (E2). Tín hiệu dừng giữa chừng và khoá của S06: bộ thử đi kèm tệp bọc (E2). Bước nạp với bộ nạp thật và DB thật: bảy ca LNK (E5),
 mẫu bản thu đúng khuôn lượt theo lịch (S09 v16 `quy-can`, S10 v4), gồm bản rỗng, băm sai và khoá mà nguồn mới thêm. Hai lượt cùng nguồn chồng
 nhau: khoá của bộ thu ném lỗi, tệp bọc thoát 1 và sổ ghi hỏng, như trước vòng này.
 

@@ -15,6 +15,8 @@ process.on("exit", () => rmSync(TMP, { recursive: true, force: true }));
 // Suốt phép đo có hai tiến trình mang đúng đối số của bộ thu S09, S10: rào pgrep của bản cũ hỏi pgrep THẬT mà vẫn chạy lượt, nên bỏ rào ấy
 // không đổi hành vi.
 const DANG_CHAY = ["s09-danh-ba", "s10-bang-hang"].map((n) => spawn("/bin/bash", ["-c", "sleep 300; :", "cli.js", "collect", "--source", n], { detached: true, stdio: "ignore" }));
+// Đối chứng dương: hỏi đúng cú pháp thì pgrep thấy cả hai, nên bản cũ không chặn là do mẫu hỏng chứ không phải do vắng tiến trình.
+for (const n of ["s09-danh-ba", "s10-bang-hang"]) assert.equal(spawnSync("/usr/bin/pgrep", ["-f", "--", `--source ${n}`]).status, 0, `pgrep không thấy tiến trình giả của ${n}`);
 process.on("exit", () => { for (const p of DANG_CHAY) try { process.kill(-p.pid, "SIGKILL"); } catch { /* đã hết */ } });
 const doc = (t) => readFileSync(path.join(KHO, t), "utf8");
 const TEP = { s09: "scripts/s09-danh-ba-run.sh", s10: "scripts/s10-bang-hang-run.sh", s06: "scripts/thu-so-s06-run.sh" };
@@ -25,11 +27,11 @@ const cu = {
 };
 const moi = Object.fromEntries(Object.entries(TEP).map(([k, t]) => [k, doc(t)]));
 
-// Lệnh node giả: ghi vai kèm đối số; THU = mã thoát của bước thu, BAN=1 thì ra một bản thu hoàn tất, NAP = mã thoát của bộ nạp.
+// Lệnh node giả: ghi vai kèm đối số; THU = mã thoát của bước thu, BAN=1 thì ra một bản thu hoàn tất kể cả khi thu hỏng, NAP = mã thoát của bộ nạp.
 const NODE = `#!/bin/bash
 case "$*" in *import-*) v=nap; m=\${NAP:-0};; *) v=thu; m=\${THU:-0};; esac
 echo "$v $*" >> "$SO"
-if [ $v = thu ] && [ "\${BAN:-0}" = 1 ] && [ "$m" = 0 ]; then
+if [ $v = thu ] && [ "\${BAN:-0}" = 1 ]; then
   d="$HOME/dev/onehub-invest/collector/snapshots/vn/vn__\${LICH}__2026-12-26T010000001"; mkdir -p "$d"; echo '{}' > "$d/manifest.json"
 fi
 [ -n "\${IN:-}" ] && echo "$IN"
@@ -48,6 +50,7 @@ const CHUNG = [
   ["lành, có bản mới", { BAN: "1" }, null, 0, true],
   ["lành, không bản mới", {}, null, 0, false],
   ["thu hỏng", { THU: "1" }, null, 1, false],
+  ["thu hỏng mà có bản mới", { THU: "1", BAN: "1" }, null, 1, false],
   ["thiếu tệp cấu hình", {}, xoaEnv, 1, false],
 ];
 const CANH = {
@@ -65,7 +68,7 @@ const CANH = {
 };
 
 let stt = 0;
-function chay(k, chu, [, env, sua]) {
+function chay(k, chu, [, env, sua], coThuVien) {
   const nha = path.join(TMP, String(++stt)), goc = path.join(nha, "dev/onehub-invest");
   for (const d of [".config/onehub", "bin", "dev/onehub-invest/scripts/lib", "dev/onehub-invest/pipeline/logs", "dev/onehub-invest/collector/snapshots/vn"]) mkdirSync(path.join(nha, d), { recursive: true });
   const ghi = (t, n, che = 0o644) => { writeFileSync(t, n); chmodSync(t, che); };
@@ -73,7 +76,7 @@ function chay(k, chu, [, env, sua]) {
   ghi(path.join(nha, ".config/onehub", TEN_ENV[k]), cauHinh, 0o600);
   ghi(path.join(nha, "du-an.tsv"), "du_an\n");
   ghi(node, NODE, 0o755);
-  ghi(path.join(goc, "scripts/lib/job-step.sh"), doc("scripts/lib/job-step.sh"));
+  if (coThuVien) ghi(path.join(goc, "scripts/lib/job-step.sh"), doc("scripts/lib/job-step.sh"));
   // Hai chỗ ghim của máy thu thay như nhau ở cả hai bản: đường node và băm tệp cấu hình S10.
   const boc = path.join(goc, TEP[k]);
   ghi(boc, chu.replaceAll("/Users/manhphan/.local/bin/node", node).replaceAll("633fc274e1077b92", createHash("sha256").update(cauHinh).digest("hex").slice(0, 16)));
@@ -93,12 +96,12 @@ function chay(k, chu, [, env, sua]) {
     ghim: r.stderr.split("\n").filter((l) => l.startsWith("JOB ")),
   };
 }
-/** Dòng nhật ký chỉ bản mới có, đều nói về bước nạp. */
-const DONG_NAP = /bản mới hoàn tất:|bản rỗng|bộ nạp xong|nạp hỏng|không có snapshot hoàn tất mới/;
-function lech(k, chuMoi) {
+/** Dòng nhật ký chỉ bản mới có: về bước nạp, hay báo vắng thư viện in giờ. */
+const DONG_NAP = /bản mới hoàn tất:|bản rỗng|bộ nạp xong|nạp hỏng|không có snapshot hoàn tất mới|thư viện in giờ vắng/;
+function lech(k, chuMoi, coThuVien = true) {
   const ra = [];
   for (const c of CANH[k]) {
-    const a = chay(k, cu[k], c), b = chay(k, chuMoi, c), sai = [];
+    const a = chay(k, cu[k], c, coThuVien), b = chay(k, chuMoi, c, coThuVien), sai = [];
     const nap = b.goi.filter((g) => g.startsWith("nap "));
     if (a.ma !== c[3]) sai.push(`cảnh giả sai: bản cũ thoát ${a.ma}, đợi ${c[3]}`);
     if (b.ma !== a.ma) sai.push("mã thoát");
@@ -107,7 +110,7 @@ function lech(k, chuMoi) {
     if (b.log.split("\n").filter((l) => !DONG_NAP.test(l)).join("\n") !== a.log) sai.push("nhật ký");
     if (JSON.stringify(b.dau) !== JSON.stringify(a.dau)) sai.push("dấu dừng ngày");
     if (b.ra !== a.ra || b.loi !== a.loi) sai.push("chữ in ra");
-    const buoc = a.goi.length ? ["thu", ...(c[4] ? ["nap"] : [])] : [];
+    const buoc = coThuVien && a.goi.length ? ["thu", ...(c[4] ? ["nap"] : [])] : [];
     if (JSON.stringify(b.ghim.filter((l) => l.startsWith("JOB STEP")).map((l) => /bước ([\w-]+) mã/.exec(l)?.[1])) !== JSON.stringify(buoc)) sai.push("dòng JOB STEP");
     if (sai.length) ra.push(`${LICH[k]} · ${c[0]}: ${sai.join(", ")}`);
     if (process.env.CHI_TIET && sai.length) console.log(JSON.stringify({ a, b }, null, 1));
@@ -116,17 +119,25 @@ function lech(k, chuMoi) {
 }
 try {
   assert.deepEqual(Object.keys(TEP).flatMap((k) => lech(k, moi[k])), [], "ZC37-AC-1 bản mới khác bản cũ");
+  assert.deepEqual(Object.keys(TEP).flatMap((k) => lech(k, moi[k], false)), [], "ZC37-AC-1 vắng thư viện in giờ thì bản mới khác bản cũ");
   const PHA = [
     ["s09", 'say "kết thúc lượt · mã $CODE"\nexit "$CODE"', 'say "kết thúc lượt · mã $CODE"\nexit 0', ["thu hỏng: mã thoát", "bị chặn 45: mã thoát", "thoát 46: mã thoát"]],
     ["s09", 'date +%F > "$MARK"', ":", ["bị chặn 45: dấu dừng ngày", "thoát 46: dấu dừng ngày"]],
     ["s10", 'if [ "$CODE" -eq 0 ] && [ -n "$NAP_SCRIPT" ]; then', "if false; then", ["lành, có bản mới: lời gọi bộ nạp, dòng JOB STEP"]],
     ["s06", 'job_step_ghi "thu-so-s06" "thu" "$CODE" "$THU_GIAY"', ":", ["lành", "thu hỏng", "bị chặn", "bị ngắt", "thoát 0 mà in dấu captcha"].map((x) => `${x}: dòng JOB STEP`)],
   ];
-  for (const [k, tu, thanh, doi] of PHA) {
+  const vang = (n) => `say "thư viện in giờ vắng — chạy bước thu như thường"\n  "$NODE" "$CLI" collect --city vn --source ${n}\n  CODE=$?`;
+  for (const k of ["s09", "s10"]) {
+    PHA.push([k, 'if [ "$CODE" -eq 0 ] && [ -n "$NAP_SCRIPT" ]; then', 'if [ -n "$NAP_SCRIPT" ]; then', ["thu hỏng mà có bản mới: lời gọi bộ nạp, dòng JOB STEP"]]);
+    const chan = { s09: ["bị chặn 45", "thoát 46"], s10: ["bị chặn 45", "gặp captcha 46"] }[k];
+    PHA.push([k, vang(LICH[k]), vang(LICH[k]).replace("CODE=$?", "CODE=0"), ["thu hỏng: mã thoát, nhật ký", "thu hỏng mà có bản mới: mã thoát, lời gọi bộ nạp, nhật ký",
+      ...chan.map((c) => `${c}: mã thoát, nhật ký, dấu dừng ngày`)], false]);
+  }
+  for (const [k, tu, thanh, doi, coThuVien = true] of PHA) {
     assert.equal(moi[k].split(tu).length, 2, `bản phá không thấy đúng một chỗ: ${LICH[k]} «${tu.slice(0, 40)}»`);
-    assert.deepEqual(lech(k, moi[k].replace(tu, () => thanh)), doi.map((d) => `${LICH[k]} · ${d}`), `ZC37-AC-1 chiều đỏ lọt hay lệch khác chỗ: ${LICH[k]}`);
+    assert.deepEqual(lech(k, moi[k].replace(tu, () => thanh), coThuVien), doi.map((d) => `${LICH[k]} · ${d}`), `ZC37-AC-1 chiều đỏ lọt hay lệch khác chỗ: ${LICH[k]}`);
   }
   const so = Object.entries(CANH).map(([k, d]) => `${LICH[k]} ${d.length}`);
-  console.log(`ZC37-AC-1 đạt: ${Object.values(CANH).flat().length} cảnh (${so.join(" · ")}), bản mới y bản cũ trừ bước nạp; ${PHA.length} bản phá đều bị bắt`);
+  console.log(`ZC37-AC-1 đạt: ${Object.values(CANH).flat().length} cảnh (${so.join(" · ")}), có và vắng thư viện in giờ, bản mới y bản cũ trừ bước nạp; ${PHA.length} bản phá đều bị bắt`);
 } catch (e) { console.error(e.message); process.exit(1); }
 process.exit(0);
