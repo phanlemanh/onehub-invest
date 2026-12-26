@@ -7,6 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+/** Commit gốc của BT33 (trước khi đổi): mọi chiều đỏ và phép so với bản cũ rút mã từ đây. */
+export const SHA_GOC = "8599f711b85e564e544e0c32b01fb5689d16e2ef";
 const giay = () => `${Math.floor(Date.now() / 1000)}\n`;
 
 /** Việc dựng trước để tệp bọc đi đúng lối. `du`: đủ 11 bước. */

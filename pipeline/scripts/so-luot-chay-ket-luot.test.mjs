@@ -12,7 +12,7 @@ import pg from "pg";
 
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import { napJob } from "../so-luot-chay/nap.mjs";
-import { sinhLogDongBo } from "./so-luot-chay-cloud-sync-gia.mjs";
+import { SHA_GOC, sinhLogDongBo } from "./so-luot-chay-cloud-sync-gia.mjs";
 import { GOC, MUC_THAT, chuPlist } from "./so-luot-chay-tep-boc.mjs";
 
 const DB_URL = chotDbThu({ ten: "so-luot-chay-ket-luot.test", khiThieu: "bo-qua" });
@@ -21,7 +21,6 @@ const SQL_182 = () => [doc("db/migrations/178_so_luot_chay.sql"), doc("db/migrat
 const sql186 = () => doc("db/migrations/186_luot_ngan_hien_xong_ngay.sql");
 const sqlLui = () => doc("db/migrations/lui/lui-186.sql");
 /** Đỉnh main lúc nhánh lấy về: bộ nạp trước vòng này. */
-const SHA_GOC = JSON.parse(doc("_acceptance/luot-ngan-hien-xong-ngay/rang/goc.json")).goc;
 const THU_MUC_NAP = path.join(GOC, "pipeline/so-luot-chay");
 const NAP = path.join(THU_MUC_NAP, "nap.mjs");
 const PHUT = 60_000;

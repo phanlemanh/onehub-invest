@@ -12,11 +12,11 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { MUC } from "../../../pipeline/so-luot-chay/job-theo-lich.mjs";
+import { SHA_GOC as SHA } from "../../../pipeline/scripts/so-luot-chay-cloud-sync-gia.mjs";
 import { bam, khopTen } from "../../../pipeline/so-luot-chay/lich.mjs";
 
 const DAY = import.meta.dirname;
 const KHO = path.resolve(DAY, "../../..");
-const { goc: SHA } = JSON.parse(readFileSync(path.join(DAY, "goc.json"), "utf8"));
 const GOC_LOG = process.env.BT33_LOG_THAT ?? path.join(homedir(), ".local/share/onehub/log-bt6");
 const BAY = ["s06-ngay", "cloud-sync", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay"];
 const TRAN_LAI = 5_000;

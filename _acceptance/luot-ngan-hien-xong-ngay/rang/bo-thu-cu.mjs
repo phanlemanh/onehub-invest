@@ -5,8 +5,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { SHA_GOC as goc } from "../../../pipeline/scripts/so-luot-chay-cloud-sync-gia.mjs";
+
 const KHO = path.resolve(import.meta.dirname, "../../..");
-const { goc } = JSON.parse(readFileSync(path.join(import.meta.dirname, "goc.json"), "utf8"));
 const P = "pipeline/scripts/so-luot-chay";
 const A = "app/tests/luot-chay";
 /** Dòng của commit gốc được phép mất, theo tệp. Mỗi dòng đã có dòng thay cho câu mới. */
