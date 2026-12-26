@@ -97,6 +97,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E11
+    long_running: 60
     paths: ["pipeline/do-lam-giau.mjs", "pipeline/lib/do-lam-giau.mjs", "pipeline/lib/nguon-kho.mjs", "pipeline/scripts/do-lam-giau.test.mjs", "pipeline/scripts/nguon-kho.test.mjs", "scripts/chuan-dau-ra/**", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
     expected: "exit 0, dòng cuối «E11 đạt». Trên DB chép của riêng lượt: chạy do-lam-giau.mjs --write bản ở commit 1f98ef2bb và bản mới từ cùng một điểm xuất phát, cùng đồng hồ. Dòng `do3-*` và `kho-luot-thu` trùng nhau bỏ cột id và giờ ghi, mã thoát như nhau; làm lại khi bước mới bị cấy hỏng và khi DO3 bị cấy hỏng: mã thoát vẫn như bản cũ. Một phiên khác giữ khoá bảng: bước mới dừng trong 180 giây, chuỗi chạy tiếp. Hai tệp test sẵn có của DO3 và NK2 xanh, 0 ca bỏ qua thêm. scripts/cloud-sync.sh, db/migrations, pipeline/sync-cloud.mjs không đổi byte nào so với điểm tách khỏi main."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
