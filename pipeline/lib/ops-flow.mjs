@@ -5,6 +5,9 @@ import { NOI_DUNG_SQL } from "./test-posts.mjs";
 import { VN_DAY_SQL, vnDayKey, vnDayStart } from "./vn-day.mjs";
 
 const EMPTY = { messages: 0, passed: 0, skipped: 0, accepted: 0, media: 0 };
+/** Dòng `<mốc giờ> beat lan-thu <mã>` khi nhịp dò của máy thu gọi hỏng (ZC7) — không phải tin. Neo vào từ ngay sau mốc giờ:
+ * tên nhóm có thể chứa chữ «beat» (HT102). Cùng mẫu với app/src/lib/collections-queries.ts. */
+const NHIP_DO = /^\S+ beat /;
 
 // ---- 1. Funnel cổng + health từ hook log ----
 export function parseLog(text, { now = Date.now() } = {}) {
@@ -42,6 +45,7 @@ export function parseLog(text, { now = Date.now() } = {}) {
     if (/ (heartbeat|alert) /.test(line)) continue;
     // Hook ghi thêm một dòng «kev null» cho MỖI tin khi cổng chấm điểm vắng — không phải tin thứ hai (KEV2 AC-6).
     if (/ kev null /.test(line)) continue;
+    if (NHIP_DO.test(line)) continue;
     funnel.lastEventAt = ts;
     for (const b of [t >= cutoff ? funnel.last7 : null, vnDayKey(t) === todayKey ? funnel.today : null]) {
       if (!b) continue;
