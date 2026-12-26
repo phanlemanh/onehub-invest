@@ -25,4 +25,5 @@ của Mạnh lúc 07:00:33 ngày 26/12 (ngưỡng Căn giá tốt 3%, tạm dừ
 
 - **Sự cố nhỏ:** script bọc của phiên áp hỏng cú pháp ngay sau lượt nạp chặng một, nên mã thoát chung của lượt nạp ấy không ghi được. Cả sáu bước trong nhật ký đều mã 0 và `kiem-luot.sh` ra XANH;
   hai lệnh kiểm chạy tiếp ngay sau đó. Dữ liệu không bị chạm.
+- **Bước tráo chậm không do GT17:** 11 lượt đẩy liền trước buổi áp, cùng ngày, đều mất 178–214 giây ở bước này, khi hai công tắc còn tắt; lượt sau khi áp 188 giây. Cả hai phía đều quá ngưỡng cảnh báo 75 giây.
 - **Tắt khi cần:** mục 2 và 3 của `ho-so-ap.md` (tắt `doi-gia` trước, rồi `hai-tang`, một lượt nạp).
