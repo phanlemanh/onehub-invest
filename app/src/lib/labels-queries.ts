@@ -69,7 +69,7 @@ export async function tinKe(userId: string, lat: string, q: Q = pool, nhom: stri
   const r = rows[0]
   if (!r) return null
   const g = docGhep(r.ghep)
-  const [the, so] = await Promise.all([docThe(q, r.item_id, r, g), docSoTenBatBuoc()])
+  const [the, so] = await Promise.all([docThe(q, r.item_id, r, g), docSoTenBatBuoc(q)])
   return {
     itemId: r.item_id,
     lat: r.lat,
@@ -126,7 +126,7 @@ export async function nhomCuaLat(userId: string, lat: string, q: Q = pool): Prom
     [userId, lat],
   )
   // Lát có khai ô gắn mù: nhóm là nhóm so sánh của máy, chỉ mang tên trung tính. `tong` không đổi khi gắn nên số phần giữ nguyên.
-  const so = oCuaLat(lat) === null && rows.length > 0 ? await docSoTenBatBuoc() : null
+  const so = oCuaLat(lat) === null && rows.length > 0 ? await docSoTenBatBuoc(q) : null
   return rows.map((r, i) => ({
     unitCode: r.stratum, ten: so ? (cheChu(r.group_name ?? r.stratum, so) ?? "") : `Phần ${i + 1}`, tong: r.tong, cuaToi: r.cua_toi, conChoToi: r.con, choNguoiHai: r.cho,
   }))

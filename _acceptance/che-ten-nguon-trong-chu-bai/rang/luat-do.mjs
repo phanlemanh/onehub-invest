@@ -7,6 +7,9 @@ const co = (chu, tim) => chu.normalize("NFC").toLowerCase().includes(tim.toLower
 const moi = (g) => [...Object.values(g.buoc), ...g.duLieu];
 export const MOI_TEN = (cot) => [...O.map((x) => [x.o, x.ten]), [`nhóm kép`, KEP.ten[0]], ["nhóm kép", KEP.ten[1]], ["mốc cắt bài dài", DAI.ten], ...Object.entries(cot).filter(([c]) => !COT_GIU.includes(c)).map(([c, t]) => [`cột ${c}`, t])];
 
+/** Số cột chữ ngoài 24 ô mà bước nạp cấy được trên lược đồ hôm nay. Cấy ít hơn là phép soát ngoài 24 ô hụt, không phải trang sạch. */
+export const SO_COT_CAY = 14;
+
 /** Tên → mã trong chữ của cây không che, để so phần còn lại; bỏ mốc giờ vì nó đổi theo lúc mở. */
 function doiTen(chu, cot) {
   let c = chu.normalize("NFC");
@@ -32,6 +35,12 @@ export function ketLuanChe({ truoc, sau, cot, nguoiXem }) {
   const hien = O.filter((o) => !o.trong), sai = hien.filter((o) => !thay(sau, o, true)).map((o) => o.o);
   const oNhap = O.filter((o) => o.trong), chuaTrong = oNhap.filter((o) => !/^project=$/m.test(sau[o.luot].buoc[o.buoc] ?? "")).map((o) => o.o);
   const loiKhac = MOI_TEN(cot).slice(O.length).filter(([, t]) => Object.values(sau).some((g) => moi(g).some((c) => co(c, t)))).map(([n]) => n);
+  // Đối chứng của phép soát ngoài 24 ô: đủ số cột đã cấy; tên ở hai cột giữ nguyên chữ phải tìm thấy trên cả hai cây bằng chính phép tìm ấy; tên
+  // của nhóm kép phải lọt ở cây không che. Tên ở mốc cắt bị cắt ngang nên không cây nào hiện trọn: luật 600 ký tự ở dưới đo ô ấy.
+  const tim = (g, t) => Object.values(g).some((x) => moi(x).some((c) => co(c, t)));
+  const soCot = Object.keys(cot).length, hutSoat = soCot < SO_COT_CAY ? [`chỉ cấy ${soCot}/${SO_COT_CAY} cột`] : [];
+  for (const c of COT_GIU) for (const [ban, g] of [["không che", truoc], ["đang chấm", sau]]) if (!cot[c] || !tim(g, cot[c])) hutSoat.push(`cột ${c} không thấy ở cây ${ban}`);
+  for (const t of KEP.ten) if (!tim(truoc, t)) hutSoat.push("nhóm kép không lọt ở cây không che");
   const khac = [];
   for (const [l, g] of Object.entries(truoc)) {
     if (l === "bai-dai") continue;
@@ -50,7 +59,9 @@ export function ketLuanChe({ truoc, sau, cot, nguoiXem }) {
   const n = O.length;
   const so = `cây không che lọt ${n - rong.length}/${n} ô, cây đang chấm lọt ${conLot.length}/${n}, ${hien.length - sai.length}/${hien.length} ô hiện đúng mã, ${oNhap.length - chuaTrong.length}/${oNhap.length} ô nháp để trống, chữ khác ${khac.length ? `KHÁC ở ${khac.join(", ")}` : "giống hệt"}`;
   for (const [ten, ds] of [["cây không che không lọt", rong], ["còn lọt", conLot], ["không hiện mã", sai], ["nháp chưa trống", chuaTrong], ["lọt ngoài 24 ô", loiKhac], ["hai nhóm trùng tên", kep], ["lỗi console mới", loiMoi], ["vai Người xem", vai]]) if (ds.length) dong.push(`  ${ten}: ${ds.join("; ")}`);
-  if (rong.length) return { ma: 3, dong, cuoi: `che: PHÉP ĐO RỖNG — ${so}` };
+  if (hutSoat.length) dong.push(`  phép soát ngoài 24 ô không có đối chứng: ${hutSoat.join("; ")}`);
+  else dong.push(`  ngoài 24 ô: cấy ${soCot} cột, ${Object.values(cot).filter((t) => tim(truoc, t)).length} cột hiện tên ở cây không che, trong đó ${COT_GIU.length} cột giữ nguyên chữ`);
+  if (rong.length || hutSoat.length) return { ma: 3, dong, cuoi: `che: PHÉP ĐO RỖNG — ${so}` };
   const truot = [conLot, sai, chuaTrong, loiKhac, khac, kep, loiMoi, vai].some((x) => x.length);
   return { ma: truot ? 1 : 0, dong, cuoi: `che: ${truot ? "TRƯỢT" : "ĐẠT"} — ${so}` };
 }

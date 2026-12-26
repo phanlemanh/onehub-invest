@@ -413,40 +413,51 @@ test("HT95-AC-7 sổ tên rỗng, vắng bảng, đọc lỗi: không trang nào
     const n = o.nhan ?? (await nhanThat()), cq = (await import(o.cq ?? cqThat)) as Cq
     return { df: () => dungDf(o.dfc), nhan: async () => (await lc.LabelsContent({ user: USER(), lat: LAT })).props, can: () => namDuong(m), thu: () => cq.getZaloGroups(), api: () => goiGet(n, LAT) }
   }
-  const loi = async (viec: Promise<unknown>, noi: string) => {
+  const THIEU_SO = /^Chưa có sổ tên nguồn để che chữ bài$/, DOC_LOI = /^lỗi thử$/
+  /** Phải là đúng lỗi của sổ tên: lỗi khác (phiên hỏng, lát sai) nghĩa là chưa đo được trạng thái của sổ. */
+  const loi = async (viec: Promise<unknown>, noi: string, mong: RegExp) => {
     const kq = await viec.then((v) => ({ v }), (e: Error) => ({ e }))
     if ("v" in kq) { assert.deepEqual(conTen(kq.v), [], `HT95 ${noi}: hiện chữ chưa che`); assert.fail(`HT95 ${noi}: không báo lỗi`) }
-    assert.ok(kq.e.message.length > 3 && conTen(`${kq.e.message}${kq.e.stack}`).length === 0, `HT95 ${noi}: thông điệp lỗi mang tên nguồn`)
+    assert.match(kq.e.message, mong, `HT95 ${noi}: lỗi không phải của sổ tên`)
+    assert.ok(conTen(`${kq.e.message}${kq.e.stack}`).length === 0, `HT95 ${noi}: thông điệp lỗi mang tên nguồn`)
   }
+  const goiApi = async (t: HamTrang) => { const r = await t.api(), than = await r.text(); assert.equal(r.status, 200, `API nhãn trả ${r.status}`); return than }
+  const mongLoi = (ca: string) => (ca === "đọc lỗi" ? DOC_LOI : THIEU_SO)
   const kiem = async (t: HamTrang, ca: string) => {
-    await loi(t.df(), `Dòng chảy dữ liệu, sổ ${ca}`)
-    await loi(t.nhan(), `Gắn nhãn, sổ ${ca}`)
-    await loi(t.api().then(async (r) => (r.status === 200 ? r.text() : Promise.reject(new Error(await r.text())))), `API nhãn, sổ ${ca}`)
+    const mong = mongLoi(ca)
+    await loi(t.df(), `Dòng chảy dữ liệu, sổ ${ca}`, mong)
+    await loi(t.nhan(), `Gắn nhãn, sổ ${ca}`, mong)
+    await loi(goiApi(t), `API nhãn, sổ ${ca}`, mong)
     const nhom = await t.thu()
     assert.ok(nhom.some((r) => r.realPosts7d + r.mockPosts7d > 0), "Thu thập: bảng nhóm phải còn dòng và còn số")
     assert.deepEqual(nhom.filter((r) => r.name !== ""), [], `HT95 Thu thập, sổ ${ca}: hiện chữ chưa che`)
-    if (ca === "đọc lỗi") return loi(t.can(), `Căn giá tốt, sổ ${ca}`)
+    if (ca === "đọc lỗi") return loi(t.can(), `Căn giá tốt, sổ ${ca}`, mong)
     for (const [duong, rows] of Object.entries(await t.can())) for (const d of rows)
       assert.deepEqual([d.block, d.floor, d.street, d.district, d.sellerName, d.groupName, d.postTextFull], Array(7).fill(null), `HT95 Căn giá tốt ${duong}, sổ ${ca}: hiện chữ chưa che`)
   }
   const that = await trang()
   // Bản nuốt lỗi rồi trả chữ gốc, và bản lặng lẽ trả bài trống.
-  const nuot = { [CHE]: chep(CHE, [["const so = await docSourceNameEntries()\n  if (so.length === 0) throw new Error(\"Chưa có sổ tên nguồn để che chữ bài\")\n  return so", "return docSourceNameEntries().catch(() => [])"], [THAN_CHE, "return maskSourceNames(chu, so) ?? chu ?? null"]]) }
+  const nuot = { [CHE]: chep(CHE, [["const so = await docSourceNameEntriesVoi(q)\n  if (so.length === 0) throw new Error(\"Chưa có sổ tên nguồn để che chữ bài\")\n  return so", "return docSourceNameEntriesVoi(q).catch(() => [])"], [THAN_CHE, "return maskSourceNames(chu, so) ?? chu ?? null"]]) }
   const trong = { [CHE]: chep(CHE, [["if (so.length === 0) throw new Error(\"Chưa có sổ tên nguồn để che chữ bài\")", ""]]) }
   const nhanNuot = await nhanDot({ thay: nuot }), nhanTrong = await nhanDot({ thay: trong })
   const lcCua = (thay: Record<string, string>) => chep(LC, [], { [LQ]: chep(LQ, [], thay), [LH]: chep(LH, [], thay) })
-  const tNuot = await trang({ dfc: chep(DFC, [], nuot), lc: lcCua(nuot), deals: chep(DEALS, [], nuot), cq: chep(CQ, [], nuot), nhan: nhanNuot })
+  const tNuot = await trang({ dfc: chep(DFC, [], nuot), lc: lcCua(nuot), deals: chep(DEALS, [["entries = await docSourceNameEntries();", "entries = await docSourceNameEntries().catch(() => []);"]], nuot), cq: chep(CQ, [], nuot), nhan: nhanNuot })
   const tTrong = await trang({ lc: lcCua(trong), nhan: nhanTrong })
+  // Sổ lành: cùng phiên, cùng lát thì API trả 200 và chữ đã che. Thiếu vế này thì một lời gọi sai cũng «báo lỗi» như khi sổ hỏng.
+  const thanLanh = await goiApi(that)
+  assert.deepEqual([conTen(thanLanh), /S[78]\d/.test(thanLanh)], [[], true], "API nhãn khi sổ lành: phải có chữ đã che")
   for (const [ca, dat, go] of SO) {
     await dat()
     try {
       await kiem(that, ca)
-      await assert.rejects(loi(tNuot.df(), "x"), /hiện chữ chưa che/, `chiều đỏ không đỏ: Dòng chảy dữ liệu nuốt lỗi, sổ ${ca}`)
-      await assert.rejects(loi(tNuot.nhan(), "x"), /hiện chữ chưa che/, `chiều đỏ không đỏ: Gắn nhãn nuốt lỗi, sổ ${ca}`)
+      await assert.rejects(loi(tNuot.df(), "x", mongLoi(ca)), /hiện chữ chưa che/, `chiều đỏ không đỏ: Dòng chảy dữ liệu nuốt lỗi, sổ ${ca}`)
+      await assert.rejects(loi(tNuot.nhan(), "x", mongLoi(ca)), /hiện chữ chưa che/, `chiều đỏ không đỏ: Gắn nhãn nuốt lỗi, sổ ${ca}`)
+      await assert.rejects(loi(goiApi(tNuot), "x", mongLoi(ca)), /hiện chữ chưa che/, `chiều đỏ không đỏ: API nhãn nuốt lỗi, sổ ${ca}`)
       assert.notDeepEqual(conTen(await tNuot.thu()), [], `chiều đỏ không đỏ: Thu thập trả chữ gốc, sổ ${ca}`)
+      assert.notDeepEqual(conTen(await tNuot.can()), [], `chiều đỏ không đỏ: Căn giá tốt trả chữ gốc, sổ ${ca}`)
       if (ca !== "đọc lỗi") {
-        assert.notDeepEqual(conTen(await tNuot.can()), [], `chiều đỏ không đỏ: Căn giá tốt trả chữ gốc, sổ ${ca}`)
-        await assert.rejects(loi(tTrong.nhan(), "x"), /không báo lỗi/, `chiều đỏ không đỏ: Gắn nhãn trả bài trống, sổ ${ca}`)
+        await assert.rejects(loi(tTrong.nhan(), "x", THIEU_SO), /không báo lỗi/, `chiều đỏ không đỏ: Gắn nhãn trả bài trống, sổ ${ca}`)
+        await assert.rejects(loi(goiApi(tTrong), "x", THIEU_SO), /không báo lỗi/, `chiều đỏ không đỏ: API nhãn trả bài trống, sổ ${ca}`)
       }
     } finally {
       await go()

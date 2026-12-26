@@ -1,10 +1,10 @@
 // luat-do.test.mjs: hai chiều của luật kết luận HT95, trên bản gom dựng tay. Bản gom đạt phải đạt; mỗi lỗi cấy vào phải bị gọi đúng tên.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ketLuanChe, ketLuanCloud, ketLuanLuu, ketLuanTocDo } from "./luat-do.mjs";
-import { cauKy, DAI, KEP, LUOT, LUOT_CLOUD, O } from "./luot.mjs";
+import { ketLuanChe, ketLuanCloud, ketLuanLuu, ketLuanTocDo, SO_COT_CAY } from "./luat-do.mjs";
+import { cauKy, COT_GIU, DAI, KEP, KHAC, LUOT, LUOT_CLOUD, O } from "./luot.mjs";
 
-const cot = { "sale_offer_records.note": "Wexloaaqiz", "sale_offer_records.street_number": "Wexloabqiz" };
+const cot = Object.fromEntries(["sale_offer_records.note", ...COT_GIU, ...Array.from({ length: SO_COT_CAY - 3 }, (_, i) => `sale_offer_records.thu${i}`)].map((c, i) => [c, KHAC.cot(i)]));
 function gomChe(che) {
   const g = Object.fromEntries(LUOT(1, "S03-N001").map((l) => [l.ten, { mo: true, buoc: Object.fromEntries(l.buoc.map((b) => [b.ten, "Đầu trang 5 phút trước\n"])), duLieu: ["{}"], loi: [] }]));
   for (const o of O) {
@@ -13,6 +13,7 @@ function gomChe(che) {
     else g[o.luot].buoc[o.buoc] += `${cauKy(o, che)}\n`;
   }
   for (const [l, b] of [["dong-chay", "bang-nhom"], ["gan-nhan", "chon-nhom-mo"], ["gan-nhan", "truong-hop"], ["thu-thap", "bang-nhom"]]) for (const t of KEP.ten) g[l].buoc[b] += `${KEP.nhom(che ? KEP.ma : t)}\n`;
+  g["can-gia-tot"].buoc["the-can"] += `${COT_GIU.map((c) => cot[c]).join(" ")}\n`; // số nhà, mã căn: giữ nguyên chữ ở cả hai cây
   g["bai-dai"].buoc["ho-so"] += [...DAI.bai.replace(DAI.ten, che ? DAI.ma : DAI.ten)].slice(0, 600).join("");
   return g;
 }
@@ -20,7 +21,7 @@ const vao = () => ({ truoc: gomChe(false), sau: gomChe(true), cot, nguoiXem: { m
 
 test("che: bản gom đúng thì đạt, đúng câu của hợp đồng", () => {
   const k = ketLuanChe(vao());
-  assert.deepEqual([k.ma, k.dong], [0, []]);
+  assert.deepEqual([k.ma, k.dong], [0, [`  ngoài 24 ô: cấy ${SO_COT_CAY} cột, 2 cột hiện tên ở cây không che, trong đó 2 cột giữ nguyên chữ`]]);
   assert.equal(k.cuoi, "che: ĐẠT — cây không che lọt 24/24 ô, cây đang chấm lọt 0/24, 23/23 ô hiện đúng mã, 1/1 ô nháp để trống, chữ khác giống hệt");
 });
 test("che: từng ô lọt hay từng ô cây không che không lọt đều bị gọi tên", () => {
@@ -46,8 +47,15 @@ test("che: các lỗi khác đều trượt", () => {
   for (const [chu, sua] of CA) { const v = vao(); sua(v); const k = ketLuanChe(v); assert.equal(k.ma, 1, chu); assert.ok(k.dong.some((d) => d.includes(chu)), `${chu}: ${k.dong}`); }
   const v = vao(); v.sau["luot-hai"].buoc.bai += "chữ lạ"; assert.match(ketLuanChe(v).cuoi, /TRƯỢT.*KHÁC ở luot-hai\/bai/);
   const c = vao(); c.sau["bai-dai"].buoc["ho-so"] = c.sau["bai-dai"].buoc["ho-so"].slice(0, -3); assert.match(ketLuanChe(c).cuoi, /bai-dai/);
-  const giu = vao(); giu.truoc["can-gia-tot"].buoc["the-can"] += "Wexloabqiz"; giu.sau["can-gia-tot"].buoc["the-can"] += "Wexloabqiz"; assert.equal(ketLuanChe(giu).ma, 0, "số nhà được giữ nguyên chữ");
   const vo = vao(); vo.sau.nhap = { mo: false, vi: "mã 500" }; assert.equal(ketLuanChe(vo).ma, 2);
+});
+test("che: phép soát ngoài 24 ô không có đối chứng thì là phép đo rỗng, không phải đạt", () => {
+  const xoa = (g, t) => { g["can-gia-tot"].buoc["the-can"] = g["can-gia-tot"].buoc["the-can"].replace(t, ""); };
+  const CA = [
+    ["chỉ cấy 0/", (v) => { v.cot = {}; }], [`chỉ cấy ${SO_COT_CAY - 1}/`, (v) => { v.cot = Object.fromEntries(Object.entries(cot).slice(0, -1)); }],
+    ...COT_GIU.flatMap((c) => [["truoc", "không che"], ["sau", "đang chấm"]].map(([k, ban]) => [`cột ${c} không thấy ở cây ${ban}`, (v) => xoa(v[k], cot[c])])),
+  ];
+  for (const [chu, sua] of CA) { const v = vao(); sua(v); const k = ketLuanChe(v); assert.equal(k.ma, 3, chu); assert.ok(k.dong.some((d) => d.includes(chu)), `${chu}: ${k.dong}`); }
 });
 test("cloud: giống thì đạt; khác, rỗng hay bản lỗi không bị bắt thì không đạt", () => {
   const gom = (xoa) => Object.fromEntries(LUOT_CLOUD.map((l) => [l.ten, { mo: true, buoc: Object.fromEntries(l.buoc.map((b) => [b.ten, xoa ? "—" : O.filter((o) => o.luot === l.ten && o.buoc === b.ten).map((o) => cauKy(o, false)).join("\n")])) }]));
