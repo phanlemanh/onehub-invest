@@ -5,7 +5,9 @@ slug: s06-thu-so-hong-phai-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-27
 ---
 
 # Acceptance Contract: s06-thu-so-hong-phai-bao
