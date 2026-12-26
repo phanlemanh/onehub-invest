@@ -139,11 +139,19 @@ test("QT-CLOUD-LOI cloud 503 và thiếu token: thoát 2 như cũ, tệp quyền
 - `--don-vi-chay` in `[{khoa, tham_so}]` theo thứ tự trong tệp
 - `ly_do` khi thoát 2: `quyen-vang` · `quyen-hong` · `phien-ban-la` · `gio-tuong-lai` · `quyen-qua-han`; nguồn vắng `nguon-khong-co`, đơn vị vắng `don-vi-khong-co` (thoát 3)
 - [ ] Người đọc: không `pg`, không cần build, không mở mạng.
+- [ ] Người đọc ghi hạn bằng hằng `24 * 3600` (giây); E5 gỡ đúng hằng ấy để thử chiều đỏ. Mã thoát 2 vẫn in dòng JSON có `run: false` và `ly_do`.
+  Quá 10 phút thì người đọc in thêm ra stderr một dòng `quyền cũ <tuổi>` không mang khoá đơn vị.
+- [ ] Kiểu `Collector` có trường bắt buộc `nguon: "S0x" | null`; `cli.js` hỏi quyền theo trường ấy. `null` chỉ cho bộ thu không phải nguồn trong sổ
+  (bộ mẫu, ranh giới bản đồ, bộ giả) và không bị chặn. Không suy mã từ tên bộ thu.
+- [ ] S02, S06 thu đuôi, S06 thu số khi DB chết: qua cổng quyền rồi mới đọc DB; đọc hỏng thì in một dòng có chữ `danh sách việc`, thoát khác 0.
+- [ ] Mỗi lượt đúng một dòng nêu lý do dừng, kể cả khi tệp bọc và tệp thu cùng hỏi. S05 thử mã 42 như cũ, không in thêm dòng có `ly_do`.
 - [ ] Mười tệp bọc hỏi ở đầu lượt: thoát 3 thì in `<JSON> — bỏ qua lượt thu <S0x>` và thoát 0; thoát 2 thì thoát 1. Không tệp bọc nào in đầu ra của `--don-vi-chay`.
 - [ ] `cli.js collect` hỏi trước mọi lượt thu: thoát 3 khi không được thu, thoát 1 khi không đọc được quyền.
 - [ ] `weekly-collect.sh`: lô thoát 3 là dừng vòng lô, giữ bản thu các lô trước, vẫn chạy bước chế biến.
 - [ ] Chín ca của `cong-tac-that*.test.mjs` giữ nguyên phần khẳng định, chỉ thêm bước phát trước khi chạy; ca «(e) DB lỗi» rời bảng.
 - [ ] Nghiệm: `bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E5` … `E11` xanh.
+  Bàn thử (`rang/ban-thu/`) chạy tệp bọc thật trong một bản chép kho, HOME riêng, thay bộ thu ở `dist/collectors/index.js` và chặn mọi kết nối ra
+  ngoài máy, nên chạy được khi chưa có mạng; cần Docker cho `db-thu.sh --chay-trong`. E10 chỉ đọc cây, chạy ở đâu cũng được.
 
 ### Task 6: Gộp hai phía, hồ sơ áp, chấm
 
