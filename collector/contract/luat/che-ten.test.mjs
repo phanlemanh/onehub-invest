@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -60,11 +60,13 @@ test("mọi khoá hợp lệ hiện nguyên, kể cả khi có tên lạ cùng m
 });
 
 // Đầu ra của hai lệnh thật trên một bản thu mang tên lạ, tệp mô tả hỏng. Không nối sổ nguồn.
+// Kiểu «không có quyền đọc» là kiểu đi tới chỗ in tên: lỗi của hệ thống mang cả đường dẫn. Kiểu «không phải JSON» không mang.
 const LA = "s16-xyz";
-function dauRa(contract) {
+const HONG = { "không phải JSON": (t) => writeFileSync(t, "{ hong"), "không có quyền đọc": (t) => { writeFileSync(t, "{}"); chmodSync(t, 0); } };
+function dauRa(contract, lam) {
   const nha = mkdtempSync(join(tmpdir(), "che-ten-")), dich = join(nha, "vn", `vn__${LA}__2001-01-01T000000001`);
   mkdirSync(dich, { recursive: true });
-  writeFileSync(join(dich, "manifest.json"), "{ hong");
+  lam(join(dich, "manifest.json"));
   const { NODE_TEST_CONTEXT, ...env } = process.env;
   void NODE_TEST_CONTEXT;
   const chay = (doi) => { const r = spawnSync(process.execPath, doi, { cwd: nha, encoding: "utf8", env: { ...env, DATABASE_URL: "postgres://127.0.0.1:1/khong", ZK_SNAPSHOT_ROOT: nha } }); return r.stdout + r.stderr; };
@@ -72,18 +74,30 @@ function dauRa(contract) {
   rmSync(nha, { recursive: true, force: true });
   return ra;
 }
-test("tệp mô tả hỏng: lệnh kiểm và lệnh kiểm kho không in tên lạ; hàm che trước vòng thì lộ", () => {
-  const contract = fileURLToPath(new URL("..", import.meta.url));
-  const moi = dauRa(contract);
+/** Ba tệp của lệnh ở lúc trước vòng, trong một thư mục tạm. */
+function contractCu() {
+  const cu = mkdtempSync(join(tmpdir(), "che-ten-cu-")), d = join(cu, "collector/contract");
+  mkdirSync(d, { recursive: true });
+  for (const f of ["kiem.mjs", "hop-dong.mjs", "contract-kho.test.mjs"]) writeFileSync(join(d, f), execFileSync("git", ["show", `a37af9331:collector/contract/${f}`], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }));
+  return { cu, d };
+}
+for (const [kieu, lam] of Object.entries(HONG)) test(`tệp mô tả ${kieu}: lệnh kiểm và lệnh kiểm kho không in tên lạ`, () => {
+  const moi = dauRa(fileURLToPath(new URL("..", import.meta.url)), lam);
   assert.match(moi.lenh, /KẾT QUẢ: HỎNG/);
-  assert.match(moi.kho, /^ℹ tests [1-9]/m);
-  assert.ok(!moi.lenh.includes(LA) && !moi.kho.includes(LA), `còn in tên lạ:\n${moi.lenh}`);
+  assert.match(moi.kho, /^ℹ fail [1-9]/m);
+  assert.ok(!moi.lenh.includes(LA) && !moi.kho.includes(LA), `còn in tên lạ:\n${moi.lenh}\n${moi.kho}`);
+});
+
+test("chiều đỏ: lệnh kiểm kho ở a37af9331 in tên lạ khi tệp mô tả không có quyền đọc; lệnh mới che đúng chỗ ấy", () => {
+  const { cu, d } = contractCu(), lam = HONG["không có quyền đọc"];
+  const truoc = dauRa(d, lam).kho, nay = dauRa(fileURLToPath(new URL("..", import.meta.url)), lam).kho;
+  rmSync(cu, { recursive: true, force: true });
+  assert.match(truoc, new RegExp(`EACCES.*vn__${LA}__`), "đối chứng mất nghĩa: bản cũ không in tên");
+  assert.match(nay, /EACCES.*vn__nguồn ẩn__/, "lệnh mới không đi tới chỗ in");
 });
 
 test("chiều đỏ: hàm che ở a37af9331 để lọt tên lạ", async () => {
-  const cu = mkdtempSync(join(tmpdir(), "che-ten-cu-")), d = join(cu, "collector/contract");
-  mkdirSync(d, { recursive: true });
-  for (const f of ["kiem.mjs", "hop-dong.mjs"]) writeFileSync(join(d, f), execFileSync("git", ["show", `a37af9331:collector/contract/${f}`], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }));
+  const { cu, d } = contractCu();
   const { cheTen: cheCu } = await import(pathToFileURL(join(d, "kiem.mjs")));
   const cau = `đọc ${LA} ở đây`, ten = new Map([[LA, null]]);
   assert.equal(cheCu(cau, ten), cau);
