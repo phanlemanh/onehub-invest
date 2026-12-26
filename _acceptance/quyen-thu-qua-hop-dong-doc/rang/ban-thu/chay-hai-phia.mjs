@@ -290,7 +290,7 @@ writeFileSync(${JSON.stringify(bamLo1)}, "đã đổi");\n`);
     const lech = await chayCac(motDv, { db: url, quyen: phatThat() });
     for (const l of motDv) {
       const k = lech.get(l.ten);
-      const dong = k.ra.split("\n").filter((d) => /quyen-thu|quyền/.test(d) && !/quyền cũ/.test(d));
+      const dong = k.ra.split("\n").filter((d) => /quyen-thu|vong-doi|quyền|từ người đọc/.test(d) && !/^JOB /.test(d) && !/quyền cũ/.test(d));
       soi(existsSync(NGUOI_DOC) && k.goi.length === 0 && k.ma !== 0 && k.ma !== "treo" && dong.length >= 1, `${l.ten}, danh sách đơn vị sai khuôn: ${dong.length} dòng lý do`, k);
     }
   },
