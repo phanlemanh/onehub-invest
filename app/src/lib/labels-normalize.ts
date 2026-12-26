@@ -121,6 +121,8 @@ export const O_THEO_LAT: Readonly<Record<string, readonly LabelField[]>> = {
   "hai-khu-ghep-b": ["building", "subzone"],
   // HT21 (PL36 AC-10): lát nhãn trục 110 bài Ocean Park 1 — chỉ Toà và Trục, đọc mã căn theo quy ước «Mã căn» của CONTEXT.md.
   "hai-khu-truc": ["building", "stack"],
+  // DO2 (do-mot-can-nha): mẫu soát cặp tin–căn — người ghi toà, trục, tầng thật; nháp là chỗ máy đã gắn (pipeline/do-mot-can-nha.mjs).
+  "do2-tin-can": ["building", "stack", "floor"],
 }
 export const oCuaLat = (lat: string): readonly LabelField[] | null => O_THEO_LAT[lat] ?? null
 /**
@@ -128,7 +130,7 @@ export const oCuaLat = (lat: string): readonly LabelField[] | null => O_THEO_LAT
  * Mạnh bỏ đo mù cho lát này (24/11, lối 3 của PL36: trợ lý nháp, Mạnh duyệt); thước đo người duyệt là thẻ cài lỗi thay cho gắn mù.
  * Nháp chỉ mang các ô của lát.
  */
-export const LAT_KHAI_O_CO_NHAP: ReadonlySet<string> = new Set(["hai-khu-truc"])
+export const LAT_KHAI_O_CO_NHAP: ReadonlySet<string> = new Set(["hai-khu-truc", "do2-tin-can"])
 /** Lát này có được hiện nháp không: lát không khai ô giữ hành vi cũ; lát khai ô chỉ khi nằm trong danh sách ngoại lệ. */
 export const hienNhap = (lat: string): boolean => oCuaLat(lat) === null || LAT_KHAI_O_CO_NHAP.has(lat)
 const NHAN_THEO_LAT: Readonly<Record<string, Partial<Record<LabelField, string>>>> = {

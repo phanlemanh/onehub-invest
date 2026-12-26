@@ -10,6 +10,8 @@
   "agent": {
     "enrich-text": { "model": "haiku", "tran_usd": 0.5 },
     "judge-entity": { "model": "haiku", "tran_usd": 1 },
-    "smoke-echo": { "model": "haiku", "tran_usd": 0.01 }
+    "smoke-echo": { "model": "haiku", "tran_usd": 0.01 },
+    "label-nhap-ghep": { "model": "haiku", "tran_usd": 1 },
+    "bench-extraction": { "model": "haiku", "tran_usd": 0.2 }
   }
 }

@@ -26,6 +26,7 @@ process.env.NODE_ENV = "test";
 
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
+const { API_VERSION } = await import("../src/contract/openapi.js");
 const { LISTING_KEY_NAMES, LISTING_OPTIONAL_KEYS, PRICE_RANK_KEYS } = await import("../src/contract/listing.js");
 const { KHOA_THU } = await import("../src/lib/listing-key.js");
 
@@ -61,9 +62,9 @@ const theoKhoa = (data: any[], k: string) => data.find((d) => d.listingKey === k
 
 // Ma trận loại hình design §3 — viết trước, số ca = số ô.
 const MA_TRAN: [string, string | null, string | null, string | null][] = [
-  ["sale", "apartment", "Residential", "Condominium"], ["sale", "house", "Residential", null], ["sale", "land", "Land", "Unimproved Land"],
+  ["sale", "apartment", "Residential", "Condominium"], ["sale", "house", "Residential", null], ["sale", "land", "Land", null],
   ["sale", "commercial", "Commercial Sale", null], ["sale", "room", "Residential", "Room"], ["sale", "unknown", null, null], ["sale", null, null, null],
-  ["rent_lt", "apartment", "Residential Lease", "Condominium"], ["rent_lt", "house", "Residential Lease", null], ["rent_lt", "land", null, null],
+  ["rent_lt", "apartment", "Residential Lease", "Condominium"], ["rent_lt", "house", "Residential Lease", null], ["rent_lt", "land", "Land", null],
   ["rent_lt", "commercial", "Commercial Lease", null], ["rent_lt", "room", "Residential Lease", "Room"], ["rent_lt", "unknown", null, null], ["rent_lt", null, null, null],
 ];
 
@@ -291,8 +292,9 @@ test("PB2-AC-11 price-stats", async () => {
 
 test("PB2-AC-10c openapi và version", async () => {
   const api = (await goi("/openapi.json")).than;
-  assert.equal(api.info.version, "0.2.0");
-  assert.equal((await goi("/health")).than.version, "0.2.0");
+  // Phiên bản lấy từ một nguồn (nhật ký thay đổi canh số ấy ở docs-tham-chieu.test.ts); ở đây chỉ canh hai đường nói cùng một số.
+  assert.equal(api.info.version, API_VERSION);
+  assert.equal((await goi("/health")).than.version, API_VERSION);
   /** Bộ so schema phần tử Listing ↔ tệp hợp đồng: mỗi khoá lệch một dòng «AC-10 openapi lệch hợp đồng: <khoá>». */
   // Khoá tuỳ chọn (PB18 `listAgent`, chỉ lớp L3 — GS phán lối A 05/12) có trong schema nhưng không trong `required`: so cùng
   // hợp đồng `LISTING_OPTIONAL_KEYS`, không viết tay tên khoá.

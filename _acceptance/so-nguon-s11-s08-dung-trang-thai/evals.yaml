@@ -1,0 +1,105 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+slug: so-nguon-s11-s08-dung-trang-thai
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh HT11-AC-1
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, scripts/so-nguon-s08.test.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh]
+    expected: "Sổ dựng trong lược đồ tạm từ chính các tệp 122, 140, 149, thêm dòng S08 mang chữ cũ và một dòng cho mỗi mã S01–S17: sau 179 ba ô của S08 đúng giá trị viết trước, cột khác của S08 và mọi dòng mã khác trừ S07 bằng nhau từng ô (so toàn dòng, không so chuỗi). Chiều đỏ cùng fixture: bản 179 bỏ điều kiện code = 'S08' thì ca đỏ gọi tên mã bị đổi; dòng S08 của fixture lấy từ probes/s08-truoc.json (chụp từ sổ thật, có md5), không gõ tay; bản chỉ khai stg_s08_inventory thì ca đỏ gọi «stg_tables S08»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh HT11-AC-2
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, scripts/so-nguon-s08.test.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh]
+    expected: "Sáu ca, mỗi ca một assert trên toàn sổ trước và sau: áp lần hai · người đã khai bảng khác · người đã sửa reason · người đã sửa note · S08 paused với chữ cũ (reason giữ) · không có dòng S08; ca thứ bảy: lược đồ không có source_registry, 179 thoát sạch và không tạo bảng. Chiều đỏ: bản 179 bỏ điều kiện «còn rỗng» thì ca người đã khai bảng đỏ; bỏ điều kiện chữ cũ thì ca người đã sửa note đỏ, thông điệp gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh the-s08
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, pipeline/lib/nguon-kho.mjs, pipeline/sql/605_kho_luot_thu.sql, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "Trên bản chép DB máy thu của riêng lượt (xoá khi xong), ba ô của S08 đặt về đúng probes/s08-truoc.json (không dùng lui-179) để chấm lại sau khi máy thu đã áp vẫn đo đúng: chạy bước nguồn kho, áp 179, chạy lại. Trước: S08 warn, đúng một cảnh báo chua-khai-bang-nap. Sau: không còn chua-khai-bang-nap; status bằng trạng thái probe tự tính từ hai lần thu cuối theo ngưỡng 5%; số lần thu, giờ và dòng lần gần nhất, tổng dòng lệch 0 so với câu SQL riêng của probe (không gọi nguon-kho.mjs), và số lần thu > 0 để không xanh vì rỗng. S07 đặt về probes/s07-truoc.json trước khi đo: trước áp không phải skip, sau áp skip với trang_thai_nguon paused, lan_thu, lan_gan, tong_dong bằng nhau trước và sau. Dòng của mọi nguồn kho khác giống hệt trước áp. In bảng trước và sau. Đối chứng trong cùng lượt: bỏ stg_s08_project khỏi khai báo thì phép so tổng dòng báo lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh do-tuoi
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, scripts/lib/freshness.mjs, app/src/lib/freshness.ts, scripts/lib/bao-cao-ngay.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "S08 và S07 đặt về probes/s08-truoc.json và probes/s07-truoc.json; assert stg_tables rỗng ở phía trước và đúng hai bảng ở phía sau. Chạy bước nguồn kho --write ở cả hai phía. Cùng một mốc giờ truyền vào: readFreshness của scripts/lib/freshness.mjs và của app/src/lib/freshness.ts trước và sau 179 cho mảng hàng bằng nhau sau khi bỏ S07; phía trước có đúng một hàng S07 ở mỗi bản, phía sau 0; mỗi bản có ít nhất một hàng S08; tập kiểm đỏ tính bằng dongDoQ1 trước và sau bằng nhau; danh sách «độ tươi quá hạn» (freshnessBad cộng daBiet) của gom trong scripts/bao-cao-ngay.mjs bớt đúng một mục S07/vn. Đối chứng trong cùng lượt: đổi cadence_hours của S08 thành 1 thì phép so gọi tên hàng S08; cấy một kiểm đỏ thuộc Q1 thì phép so tập đỏ gọi đúng tên nó; ép S08 co rút 6% thì có dòng kho-luot-thu:S08 fail trong dq_check_results nhưng không vào tập Q1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh s11-s07
+    paths: [scripts/check-freshness.mjs, scripts/lib/freshness.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "Chạy node scripts/check-freshness.mjs hai lượt, chế độ chữ và --json, cùng --now, với WEBHOOK_URL gỡ khỏi môi trường (lệnh gửi tin khi thoát 1) và DATABASE_URL của bản chép, S07 đặt về probes/s07-truoc.json: trước áp có đúng một dòng S07 quá hạn; sau áp 0 dòng S07, 0 dòng S11, dòng của mã khác bằng nhau, và số hàng đo được > 0 (lệnh thật sự đo). Sổ của bản chép ghi S07 và S11 paused, reason không rỗng. Mã thoát của chính check-freshness không phải điều kiện (nguồn khác có thể quá hạn thật) nhưng được in. Đối chứng: đổi S11 thành active, rồi đổi S07 thành active sau áp, thì đầu ra có lại dòng của đúng mã ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh HT11-AC-6
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, db/migrations/lui/lui-179.sql, scripts/so-nguon-s08.test.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh]
+    expected: "Dòng S08, S07 lấy từ probes/s08-truoc.json, probes/s07-truoc.json. Sổ trước 179 so với sổ sau 179 rồi lui-179: bằng nhau từng ô trên mọi dòng. Ca hai: sau 179 người vận hành sửa note và khai thêm bảng thì lui-179 giữ hai ô ấy. Ca ba và bốn: sau 179 người vận hành sửa reason, hoặc chỉ sửa resume_when của S07 thì lui-179 không đổi ô nào của S07. Chiều đỏ: bản lui bỏ điều kiện giá trị thì ca hai đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  # Các bước của E7 gói sẵn: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/e7.sh dung | chup <thư mục ảnh> | xoa
+  - id: E7
+    criterion: AC-7
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "Bản chạy: dựng DB thử bằng bash db/db-thu.sh oneinvest_ht11 (bản chép DB máy thu), áp db/migrations/179_so_nguon_s08_s07.sql lên oneinvest_ht11, chạy DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ht11 node pipeline/do-lam-giau.mjs --write, rồi chạy câu đếm độc lập của probe trên CHÍNH oneinvest_ht11 ghi ra .acceptance-runs/so-nguon-s11-s08-dung-trang-thai/e7-doi-chieu.md, rồi dev server :3463 của worktree với DATABASE_URL đó. Xoá DB oneinvest_ht11 khi xong. Không tạo hay sửa tệp git theo dõi, trừ ảnh trong evidence/."
+      - "Định danh bản chạy: pid nghe cổng 3463 (lsof), thư mục làm việc của pid, git rev-parse HEAD ở đó bằng sha đang chấm."
+      - "Đăng nhập bằng tài khoản thử tạo bởi DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_ht11 node scripts/dev-ops-account.mjs (DATABASE_URL bắt buộc, không in mật khẩu). Mở /ops/collections ở 1440 px sáng, chụp thẻ S08 và thẻ S07 trong vùng [data-nguon-kho] → evidence/E7-step1.png; đối chiếu số trên thẻ với e7-doi-chieu.md."
+      - "Cùng trang ở 375 px, chế độ tối, chụp thẻ S08 → evidence/E7-step2.png; đo scrollWidth và clientWidth của documentElement."
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, app/src/components/ops/collections/nguon-kho*, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/e7*, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "Thẻ S08 hiện nhãn trạng thái đúng như e7-doi-chieu.md tính, lần thu gần nhất, số dòng, biến động và tổng dòng khớp e7-doi-chieu.md (sinh từ chính DB đang chạy); không có câu «chưa khai bảng nạp» trên thẻ; hàng S07 của bảng nguồn có nhãn «Tạm dừng»; thẻ S07 có nhãn «Tạm dừng», câu «Không đo», và vẫn hiện lần thu cuối cùng tổng dòng khớp e7-doi-chieu.md; chữ của hai thẻ gọi nguồn bằng mã; 375 px không tràn ngang; hai ảnh vào evidence."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E8
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh ba-o
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, db/migrations/lui/lui-179.sql, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/s08-truoc.json]
+    expected: "Trên dòng S08 THẬT của bản chép. Bản chép chưa áp 179: md5 của reason và note bằng probes/s08-truoc.json, lệch là đỏ «chữ S08 trên sổ đã đổi». Bản chép đã áp: đặt ba ô về tệp ấy rồi đo. Áp 179: reason NULL, note đúng nguyên câu mới, stg_tables đúng hai bảng, mọi cột khác của S08 và mọi dòng khác trừ S07 lệch 0 ô. Chạy lui-179: toàn bảng lệch 0 ô so với ảnh chụp trước áp. In số ô so được (> 0). Đối chứng: sửa một ký tự trong reason trước khi áp thì phép so báo reason chưa đổi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh test-so-nguon
+    paths: [scripts/so-nguon-kho.test.mjs, scripts/check-freshness.test.mjs, db/migrations/179_so_nguon_s08_s07.sql, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "Chạy node --test scripts/so-nguon-kho.test.mjs trên bản chép bốn lần: S08 và S07 như trước áp → 0 ca đỏ, 0 ca bỏ qua trong khối NK-AC-1; sau 179 → như trên; S08 chỉ khai stg_s08_inventory → ca NK-AC-1 đỏ và đầu ra có «S08: stg_tables lệch bảng mong đợi»; S07 paused với cadence_hours NULL → ca đỏ và có «S07: cadence_hours lệch bảng mong đợi». Số ca đã chạy của khối > 0 ở cả bốn lần. Ca «bảng mong đợi lệch một nhịp» của cùng tệp cũng xanh sau 179 (biến tho phải chép cả S08). Khối NK5-AC-7 của check-freshness.test.mjs (hồi quy) chạy trước áp và sau áp: 0 ca đỏ, 0 ca bỏ qua."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh HT11-AC-9
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, scripts/so-nguon-s08.test.mjs, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/s07-truoc.json, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/db.sh]
+    expected: "Dòng S07 của fixture lấy từ probes/s07-truoc.json, bản thu cuối 03/12. Mười ca, so toàn dòng S07, chạy cả với phiên TimeZone UTC lẫn Asia/Ho_Chi_Minh: active không bản thu từ 05/12 giờ VN → status, reason, resume_when đúng ba giá trị viết trước, cadence_hours 48, stg_tables, note và cột khác giữ; bản thu đúng 04/12 23:59 giờ VN → vẫn tạm dừng; bản thu đúng 05/12 00:00 giờ VN → dòng S07 không đổi; bản thu mới chỉ khớp source_ids, và bản thu mới chỉ khớp bảng nạp → đều không đổi; tạm dừng, source.resume đã áp, rồi áp lại 179 khi chưa có bản thu mới → S07 vẫn active; source.resume outcome failed → vẫn tạm dừng; đã paused với lý do khác → không đổi; không có dòng S07 → 179 vẫn sửa S08; không có dòng S08 → S07 vẫn tạm dừng. Áp lần hai ngay sau lần một không đổi ô nào. source_ids trong fixture là mã giả. Chiều đỏ: bản 179 bỏ điều kiện bản thu mới thì ca 05/12 đỏ; bản 179 xoá cadence_hours thì ca đầu đỏ, thông điệp gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep.sh s07-con-nguyen
+    paths: [db/migrations/179_so_nguon_s08_s07.sql, pipeline/lib/ban-ghi-nguon.mjs, pipeline/push-ops-facts.mjs, pipeline/sync-cloud.mjs, app/src/lib/ops/registry/doc.ts, app/src/lib/projects-public.ts, _acceptance/so-nguon-s11-s08-dung-trang-thai/probes/ban-chep*]
+    expected: "Trên bản chép, S07 đặt về probes/s07-truoc.json. Trước và sau 179: số dòng và băm nội dung của stg_s07_project, stg_s07_project_card, stg_s07_sitemap_url, bản thu S07 trong airbnb_snapshots, project_links và registry_aliases nguồn S07 bằng nhau, mỗi tập > 0 dòng; đầu ra của docBanGhi(client, 'S07'), bộ đọc cây danh bạ ops và bộ đọc dự án công khai có băm bằng nhau. Gói cloud: gọi syncOnce kho: true với execKho, băm nội dung từng bảng trong data (không băm số đếm in ra); sau khi chạy bước nguồn kho ở cả hai phía, bảng duy nhất khác là dq_check_results, ở đúng dòng kho-luot-thu của S07 và S08. Bản tin: push-ops-facts.mjs --kho --ra <tệp> hai phía, bỏ các trường giờ (kê tên), khác đúng hai chỗ: sourceRuns S07.status active → paused, và hàng S07 rời blocks.freshness.rows; không chuỗi nào chứa lý do. Lượt khô, không gửi gì lên cloud. Đối chứng trong cùng lượt: xoá một dòng stg_s07_project thì phép so gọi tên bảng ấy và docBanGhi lệch; sửa một ô chữ của một dòng danh bạ, giữ số dòng, thì phép so gói cloud gọi tên bảng ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

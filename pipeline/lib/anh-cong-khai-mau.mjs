@@ -9,6 +9,8 @@ import { join } from "node:path";
 
 import pg from "pg";
 
+import { dieuKienTinAnh } from "../sync-cloud.mjs";
+
 export const DB_MAU = "oneinvest_suite_act_mau";
 export const THU_MUC_MAU = join(homedir(), "onehub-anh-cong-khai", "mau");
 const GOC_KHO = join(import.meta.dirname, "..", "..");
@@ -63,6 +65,22 @@ export async function bamMedia(db) {
 }
 
 /**
+ * Rút mẫu tin S03 có ảnh có tệp theo hạt cố định, bỏ tin đọc từ ảnh (ở lại máy thu, HT69) — số bị bỏ trả riêng.
+ * @param {import("pg").Client} c
+ * @param {{ hat: string, n: number }} o
+ * @returns {Promise<{ ids: string[], tinAnh: number }>}
+ */
+export async function chonMau(c, { hat, n }) {
+  const { laTinAnh } = await dieuKienTinAnh(c);
+  const coTep = `o.source = 'S03'
+        AND EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = o.offer_id AND m.local_file IS NOT NULL)`;
+  const { rows: mau } = await c.query(`SELECT o.offer_id FROM sale_offers o WHERE ${coTep} AND NOT (${laTinAnh("o.offer_id")})
+      ORDER BY md5(o.offer_id || $1) LIMIT $2`, [hat, n]);
+  const { rows: [{ n: tinAnh }] } = await c.query(`SELECT count(*)::int AS n FROM sale_offers o WHERE ${coTep} AND ${laTinAnh("o.offer_id")}`);
+  return { ids: mau.map((r) => r.offer_id), tinAnh };
+}
+
+/**
  * @param {{ n: number, hat: string, dungAnh: Function, goc: string, taoDichThuMuc: (d: string) => object, goiModel: Function, model: string }} o
  */
 export async function chayMau(o) {
@@ -74,10 +92,7 @@ export async function chayMau(o) {
   const c = new pg.Client({ connectionString: URL(DB_MAU) });
   await c.connect();
   try {
-    const { rows: mau } = await c.query(`SELECT o.offer_id FROM sale_offers o WHERE o.source = 'S03'
-        AND EXISTS (SELECT 1 FROM media m WHERE m.resource_record_key = o.offer_id AND m.local_file IS NOT NULL)
-      ORDER BY md5(o.offer_id || $1) LIMIT $2`, [o.hat, o.n]);
-    const ids = mau.map((r) => r.offer_id);
+    const { ids, tinAnh } = await chonMau(c, { hat: o.hat, n: o.n });
     writeFileSync(TEP_MAU_IDS, JSON.stringify(ids));
     const dich = o.taoDichThuMuc(join(THU_MUC_MAU, "anh"));
     await c.query("BEGIN");
@@ -106,6 +121,7 @@ export async function chayMau(o) {
     const khopDem = (theoNhom.cong_khai ?? 0) === congKhaiDb && congKhaiDb === dem.cong_khai;
     const khop = khopTrang && khopDem;
     console.log(`mẫu ${muc.length} tin S03 · hạt ${o.hat} · đếm lệnh dựng ${JSON.stringify(dem)}`);
+    console.log(`tin đọc từ ảnh không vào mẫu (ở lại máy thu): ${tinAnh}`);
     console.log(`tỉ lệ công khai ${(100 * (theoNhom.cong_khai ?? 0) / Math.max(1, muc.length)).toFixed(1)}% · theo nhóm ${JSON.stringify(theoNhom)}`);
     console.log(`model gắn: giay_to ${dem.giay_to} · lo_nguon ${dem.lo_nguon}`);
     console.log(`trang soát mẫu: ${trang}`);

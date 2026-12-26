@@ -1,0 +1,230 @@
+{
+ "step1": {
+  "dark": false,
+  "w": 1440,
+  "docSW": 1440,
+  "docCW": 1440,
+  "bodySW": 1440,
+  "regionSW": 1150,
+  "regionCW": 1150,
+  "scrollRegion": {
+   "sw": 1200,
+   "cw": 1200
+  },
+  "n": 12,
+  "cards": [
+   {
+    "code": "S10",
+    "status": "fail",
+    "text": "S10 active Cần xử lý Lần thu gần nhất 2026-12-14 09:56 (GMT+7) Dòng nạp lần đó 55.597 So lần trước −38.683 dòng (−41,0%) Tổng dòng · 2 bảng nạp 370.865 Đỏ lần gần nhất ít hơn lần trước 38683 dòng (−41,0%)"
+   },
+   {
+    "code": "S08",
+    "status": "warn",
+    "text": "S08 active Cảnh báo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Vàng chưa khai bảng nạp trong sổ nguồn"
+   },
+   {
+    "code": "S07",
+    "status": "pass",
+    "text": "S07 active Đạt Lần thu gần nhất 2026-12-03 14:54 (GMT+7) Dòng nạp lần đó 9 So lần trước +5 dòng (+125,0%) Tổng dòng · 3 bảng nạp 13.073"
+   },
+   {
+    "code": "S09",
+    "status": "pass",
+    "text": "S09 active Đạt Lần thu gần nhất 2026-12-17 00:06 (GMT+7) Dòng nạp lần đó 42 So lần trước ±0 dòng (±0,0%) Tổng dòng · 2 bảng nạp 34.707"
+   },
+   {
+    "code": "S16",
+    "status": "pass",
+    "text": "S16 active Đạt Lần thu gần nhất 2026-11-28 02:47 (GMT+7) Dòng nạp lần đó 5.369 So lần trước +4.858 dòng (+950,7%) Tổng dòng · 5 bảng nạp 294.120"
+   },
+   {
+    "code": "S04",
+    "status": "skip",
+    "text": "S04 completed Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn completed"
+   },
+   {
+    "code": "S11",
+    "status": "skip",
+    "text": "S11 paused Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn paused"
+   },
+   {
+    "code": "S12",
+    "status": "skip",
+    "text": "S12 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S13",
+    "status": "skip",
+    "text": "S13 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S14",
+    "status": "skip",
+    "text": "S14 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S15",
+    "status": "skip",
+    "text": "S15 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S17",
+    "status": "skip",
+    "text": "S17 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   }
+  ]
+ },
+ "step2": {
+  "dark": true,
+  "w": 1440,
+  "docSW": 1440,
+  "docCW": 1440,
+  "bodySW": 1440,
+  "regionSW": 1150,
+  "regionCW": 1150,
+  "scrollRegion": {
+   "sw": 1200,
+   "cw": 1200
+  },
+  "n": 12,
+  "cards": [
+   {
+    "code": "S10",
+    "status": "fail",
+    "text": "S10 active Cần xử lý Lần thu gần nhất 2026-12-14 09:56 (GMT+7) Dòng nạp lần đó 55.597 So lần trước −38.683 dòng (−41,0%) Tổng dòng · 2 bảng nạp 370.865 Đỏ lần gần nhất ít hơn lần trước 38683 dòng (−41,0%)"
+   },
+   {
+    "code": "S08",
+    "status": "warn",
+    "text": "S08 active Cảnh báo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Vàng chưa khai bảng nạp trong sổ nguồn"
+   },
+   {
+    "code": "S07",
+    "status": "pass",
+    "text": "S07 active Đạt Lần thu gần nhất 2026-12-03 14:54 (GMT+7) Dòng nạp lần đó 9 So lần trước +5 dòng (+125,0%) Tổng dòng · 3 bảng nạp 13.073"
+   },
+   {
+    "code": "S09",
+    "status": "pass",
+    "text": "S09 active Đạt Lần thu gần nhất 2026-12-17 00:06 (GMT+7) Dòng nạp lần đó 42 So lần trước ±0 dòng (±0,0%) Tổng dòng · 2 bảng nạp 34.707"
+   },
+   {
+    "code": "S16",
+    "status": "pass",
+    "text": "S16 active Đạt Lần thu gần nhất 2026-11-28 02:47 (GMT+7) Dòng nạp lần đó 5.369 So lần trước +4.858 dòng (+950,7%) Tổng dòng · 5 bảng nạp 294.120"
+   },
+   {
+    "code": "S04",
+    "status": "skip",
+    "text": "S04 completed Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn completed"
+   },
+   {
+    "code": "S11",
+    "status": "skip",
+    "text": "S11 paused Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn paused"
+   },
+   {
+    "code": "S12",
+    "status": "skip",
+    "text": "S12 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S13",
+    "status": "skip",
+    "text": "S13 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S14",
+    "status": "skip",
+    "text": "S14 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S15",
+    "status": "skip",
+    "text": "S15 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S17",
+    "status": "skip",
+    "text": "S17 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   }
+  ]
+ },
+ "step3": {
+  "dark": false,
+  "w": 375,
+  "docSW": 375,
+  "docCW": 375,
+  "bodySW": 375,
+  "regionSW": 341,
+  "regionCW": 341,
+  "scrollRegion": {
+   "sw": 375,
+   "cw": 375
+  },
+  "n": 12,
+  "cards": [
+   {
+    "code": "S10",
+    "status": "fail",
+    "text": "S10 active Cần xử lý Lần thu gần nhất 2026-12-14 09:56 (GMT+7) Dòng nạp lần đó 55.597 So lần trước −38.683 dòng (−41,0%) Tổng dòng · 2 bảng nạp 370.865 Đỏ lần gần nhất ít hơn lần trước 38683 dòng (−41,0%)"
+   },
+   {
+    "code": "S08",
+    "status": "warn",
+    "text": "S08 active Cảnh báo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Vàng chưa khai bảng nạp trong sổ nguồn"
+   },
+   {
+    "code": "S07",
+    "status": "pass",
+    "text": "S07 active Đạt Lần thu gần nhất 2026-12-03 14:54 (GMT+7) Dòng nạp lần đó 9 So lần trước +5 dòng (+125,0%) Tổng dòng · 3 bảng nạp 13.073"
+   },
+   {
+    "code": "S09",
+    "status": "pass",
+    "text": "S09 active Đạt Lần thu gần nhất 2026-12-17 00:06 (GMT+7) Dòng nạp lần đó 42 So lần trước ±0 dòng (±0,0%) Tổng dòng · 2 bảng nạp 34.707"
+   },
+   {
+    "code": "S16",
+    "status": "pass",
+    "text": "S16 active Đạt Lần thu gần nhất 2026-11-28 02:47 (GMT+7) Dòng nạp lần đó 5.369 So lần trước +4.858 dòng (+950,7%) Tổng dòng · 5 bảng nạp 294.120"
+   },
+   {
+    "code": "S04",
+    "status": "skip",
+    "text": "S04 completed Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn completed"
+   },
+   {
+    "code": "S11",
+    "status": "skip",
+    "text": "S11 paused Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn paused"
+   },
+   {
+    "code": "S12",
+    "status": "skip",
+    "text": "S12 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S13",
+    "status": "skip",
+    "text": "S13 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S14",
+    "status": "skip",
+    "text": "S14 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S15",
+    "status": "skip",
+    "text": "S15 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   },
+   {
+    "code": "S17",
+    "status": "skip",
+    "text": "S17 draft Không đo Lần thu gần nhất chưa có Dòng nạp lần đó — So lần trước — Tổng dòng · 0 bảng nạp 0 Không đo: nguồn draft"
+   }
+  ]
+ }
+}

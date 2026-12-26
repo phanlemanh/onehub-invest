@@ -13,13 +13,18 @@ import { DoneState, NutDapAn, PendingActions, useDecide } from "./review-card";
 
 /** Một bản chữ trong thẻ (agent/src/enrich/gom-mu-s03/ghi.ts `evBan`): chữ đã che SĐT và URL. */
 export type BanTheEv = { chu: string; so_lan: number; dau: string; cuoi: string; offer_id: string | null };
-/** Evidence thẻ Gom tin (GT4): hai bản chữ cùng người mà luật gom và Haiku gom mù xếp khác nhau. */
-export type GomEvidence = { tuan?: string; phia?: "luat-gop-model-tach" | "model-gop-luat-tach"; a?: BanTheEv; b?: BanTheEv };
+/** Evidence thẻ Gom tin: GT4 (hai bản chữ cùng người mà luật gom và Haiku gom mù xếp khác nhau) và DO2 (`gom:do2-…`, cặp nghi
+ * tách và cặp cùng căn của pipeline/do-mot-can-nha.mjs). */
+export type GomEvidence = { tuan?: string; phia?: string; a?: BanTheEv; b?: BanTheEv };
 
 const PHIA: Record<string, string> = {
   "luat-gop-model-tach": "Luật gộp, máy tách",
   "model-gop-luat-tach": "Máy gộp, luật tách",
+  "do2-nghi-tach": "Nghi tách — có thể cùng căn",
+  "do2-nghi-gop": "Nghi gộp — có thể khác căn",
 };
+/** Nhãn phía của thẻ; phía lạ hiện chữ chung, không hiện mã thô. */
+export const nhanPhia = (phia: string): string => PHIA[phia] ?? "Phía khác";
 
 function BanChu({ nhan, b }: { nhan: string; b: BanTheEv }) {
   return (
@@ -45,7 +50,7 @@ export function GomCard({ item, render }: { item: ReviewItem; render: (parts: Re
     <div className="flex flex-col gap-4" data-review-gom>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">Cùng căn?</span>
-        {ev.phia && <Badge variant="outline" data-review-gom-phia={ev.phia}>{PHIA[ev.phia] ?? ev.phia}</Badge>}
+        {ev.phia && <Badge variant="outline" data-review-gom-phia={ev.phia}>{nhanPhia(ev.phia)}</Badge>}
         {ev.tuan && <span className="text-muted-foreground text-xs">Tuần {ev.tuan}</span>}
       </div>
       {du ? (

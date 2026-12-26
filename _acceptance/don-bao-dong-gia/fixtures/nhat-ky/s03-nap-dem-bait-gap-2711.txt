@@ -1,0 +1,14 @@
+JOB STEP [s03-import-daily] bước truoc-lan-claude mã 0 giây 484 nhanh 0
+JOB STEP [s03-import-daily] bước transform-s03 mã 0 giây 148 nhanh 0
+JOB STEP [s03-import-daily] bước phuong-tu-du-an mã 0 giây 3 nhanh 0
+JOB STEP [s03-import-daily] bước transform-media mã 0 giây 16 nhanh 0
+JOB STEP [s03-import-daily] bước refresh-bait-gap mã 1 giây 7 nhanh 0
+JOB FAIL [s03-import-daily] bước refresh-bait-gap mã 1
+JOB STEP [s03-import-daily] bước xep-hang-gia mã 0 giây 11 nhanh 0
+JOB STEP [doc-gop-hang-ngay] bước hom-qua mã 0 giây 6813 nhanh 0
+moi loi goi hong (1/1: json-hong)
+JOB STEP [doc-gop-hang-ngay] bước hom-kia mã 1 giây 7 nhanh 0
+JOB FAIL [doc-gop-hang-ngay] bước hom-kia mã 1
+JOB STEP [s03-import-daily] bước doc-gop-hang-ngay mã 1 giây 6820 nhanh 0
+JOB FAIL [s03-import-daily] bước doc-gop-hang-ngay mã 1
+JOB STEP [s03-import-daily] bước enrich-run mã 0 giây 5 nhanh 0

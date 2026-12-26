@@ -1,0 +1,120 @@
+{
+  "feature_plain": "Khi hai lượt đồng bộ lên cloud gần nhất đều hỏng, hoặc một lượt chạy quá 60 phút chưa xong, lệnh kiểm độ tươi (check-freshness) báo đỏ tới khi có lượt tốt, gửi tin qua webhook nếu có đặt, và bảng kiểm toàn hệ thống (audit-all) hiện dòng ❌.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ báo đỏ khi hai lượt đồng bộ gần nhất đều hỏng, và giữ đỏ tới khi có một lượt tốt."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ đếm cả lượt chết trước khi ghi giờ và lượt bị giết giữa chừng; lượt chạy quá 60 phút chưa xong thì đỏ ngay."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ nói «không đo được» kèm lý do khi thiếu nhật ký hay số đã quá cũ, mà không làm lệnh đỏ."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ làm lệnh kiểm độ tươi đỏ và đưa dòng cảnh báo vào tin webhook, kể cả khi mọi nguồn thu đều tươi."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ có chế độ chỉ kiểm đồng bộ (--chi-cloud-sync), không cần cơ sở dữ liệu, gửi đúng một tin khi hỏng."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ hiện dòng «Đồng bộ cloud» trong lệnh kiểm đầy đủ, đúng luồng ở cả chế độ chữ lẫn JSON."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ thêm dòng «Đồng bộ cloud» ✅/❌/⚠️ vào bảng kiểm toàn hệ thống."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ tự tìm đúng nhật ký của máy thu khi chạy từ bất kỳ bản làm việc nào, và khớp khuôn dòng nhật ký thật."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-3",
+      "p": "Sẽ KHÔNG nói «ổn» bằng lượt đã xong quá 60 phút trước, và chặn cấu hình ngưỡng sai thay vì lặng lẽ dùng mặc định."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Sẽ KHÔNG tự đẩy tin tới anh khi không ai chạy lệnh — việc đó là hàng VH18 (nối vào bộ cảnh báo), làm sau."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Sẽ KHÔNG báo đỏ khi job đồng bộ chết hẳn — bộ cảnh báo đã có điều kiện «facts cũ» cho ca này."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Sẽ KHÔNG thêm lịch chạy tự động cho lệnh kiểm (cần lời riêng của anh)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Sẽ KHÔNG sửa job đồng bộ (thuộc vùng rủi ro cao)."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Sẽ KHÔNG đếm các bước phụ như đẩy số lên trang Ops."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Số lượt hỏng 0, 1, 2, 3 đều có ca kiểm (AC-1 ngưỡng đếm)."
+    },
+    {
+      "i": 1,
+      "p": "Lượt ở mép cửa sổ, sau mốc giờ, ngoài cửa sổ (AC-3 cửa sổ thời gian)."
+    },
+    {
+      "i": 2,
+      "p": "Lượt có giờ, lượt chết sớm giữa và cuối nhật ký (AC-2 lượt chết sớm)."
+    },
+    {
+      "i": 3,
+      "p": "Thiếu nhật ký, nhật ký không có lượt, có lượt (AC-4, AC-1)."
+    },
+    {
+      "i": 4,
+      "p": "Cấu hình mặc định, hợp lệ, sai khuôn (AC-3)."
+    },
+    {
+      "i": 5,
+      "p": "Ba chế độ lệnh: chữ, JSON, chỉ kiểm đồng bộ (AC-5, AC-6, AC-7)."
+    },
+    {
+      "i": 6,
+      "p": "Bốn cách người được báo: mã thoát, dòng chữ, webhook, bảng kiểm (AC-5, AC-6, AC-8)."
+    },
+    {
+      "i": 7,
+      "p": "Đường nhật ký đặt tay, tự tìm từ bản làm việc, khuôn dòng thật (AC-9)."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Chưa nói rõ không job nào chạy lệnh kiểm theo lịch — đã ghi rõ: hàng này báo khi lệnh chạy, báo đẩy là hàng VH18."
+    },
+    {
+      "i": 1,
+      "p": "Căn cứ cho ca job chết hẳn bị trích sai chỗ — đã thay bằng căn cứ đúng: đỏ khi vắng lượt sẽ báo giả, và bộ cảnh báo đã có điều kiện «facts cũ»."
+    },
+    {
+      "i": 2,
+      "p": "Chưa đo tin webhook ở lệnh đầy đủ — đã thêm ca: nguồn tươi mà đồng bộ hỏng vẫn phải có tin."
+    },
+    {
+      "i": 3,
+      "p": "Phép đo lệnh đầy đủ có thể xanh oan khi dữ liệu thử có nguồn cũ — đã chạy trên sổ nguồn rỗng để lượt ổn chắc chắn không đỏ."
+    },
+    {
+      "i": 4,
+      "p": "Chưa đo việc tự tìm nhật ký khi chạy từ bản làm việc — đã thêm ca kho git tạm và chạy trên máy thu không đặt đường."
+    }
+  ],
+  "scope_plain": "(a) CẦN ANH DUYỆT LỜI MỚI của ba tiêu chí đã đổi sau Cổng Phạm vi. AC-1 khi nào đỏ — lời cũ: từ 2 lượt hỏng trong 60 phút; lời mới: hai lượt gần nhất đều hỏng, giữ đỏ tới khi có lượt tốt; lý do: lời cũ nói «ổn» với sự cố thật 16/12. AC-2 lượt thiếu dòng — lời cũ: chỉ đếm lượt chết trước khi ghi giờ; lời mới: đếm cả lượt bị giết, và lượt đủ 60 phút chưa xong thì đỏ ngay; lý do: đồng bộ treo nhiều giờ vẫn không đỏ. AC-3 mức 60 phút — lời cũ: khoảng đếm lượt hỏng; lời mới: mức chờ cho lượt chưa xong và cho số quá cũ; lý do: theo AC-1 mới. (b) HẠN CHẾ: khi cơ sở dữ liệu máy thu không nối được, lệnh kiểm đầy đủ không báo đồng bộ cloud hỏng và không gửi webhook, đúng lúc cần báo nhất; lệnh chỉ kiểm đồng bộ vẫn báo đúng; VH18 đồng bộ cloud đỏ thì báo chủ kho là hàng nên nhận sửa. Ngoài ra, lượt lành dài hơn 60 phút sẽ đỏ nhầm (dài nhất từng có 57 phút), và hỏng xen tốt thì không đỏ. (c) CHƯA CÓ CẢNH BÁO TỰ CHẠY: chưa lịch nào gọi thước này cho tới khi VH18 vào main. (d) Không có bước áp ở máy thu. (e) Đã duyệt từ trước: SD-AC-6 của sellers-them-dong-lai chuyển sang pha tuần tự của npm test, vẫn chạy thật; trần ca kiểm SLT-DC-10 nới từ 120 lên 240 giây."
+}

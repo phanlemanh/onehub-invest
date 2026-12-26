@@ -1,0 +1,21 @@
+# Sáu ca nhịp sống S03 sau khi HT27 thêm dòng «Đồng bộ cloud» — chạy trên M5
+#
+# CI bỏ qua cả sáu ca của scripts/nhip-song-db.test.mjs (scripts/ci-bo-qua.json: cần DB có dữ liệu), nên lượt này là bằng chứng.
+# Commit 18599b6362d7eb9282dbfc0ee63b983dbadc5a93, DB lượt oneinvest_suite_ht27nhip, xoá sau lượt. Chiều đỏ («bản phá») là của bộ thử HT68.
+# Lệnh: bash db/db-thu.sh oneinvest_suite_ht27nhip --chay bash _acceptance/nhip-song-db-khong-ghi-cay-kho/rang/doi-chung.sh
+
+Mon Dec 21 23:07:04 +07 2026
+ok 1 - VH2-AC-4 check-freshness: sáu ô {song, dut, khong-do-duoc} × {chữ, --json}, hàng SLO như bản trước, mỗi ô đúng một dòng nhịp
+ok 2 - VH2-AC-4 mã thoát chỉ do nhịp sống khi không hàng SLO nào xấu: đứt 1, sống 0, không đo được 0
+ok 3 - VH2-AC-4 không đo được giữ mã thoát bản trước cả khi có hàng quá hạn
+ok 4 - VH2-AC-4 chiều xanh trên dữ liệu thật: sổ nguồn chỉ còn S03, mốc 34 giờ — sống 0, không đo được 0, đứt 1; mốc 80 giờ cả ba 1
+ok 5 - VH2-AC-5 bốn ca không đo được: khối liveness có error và measured_at, khối khác như đối chứng
+ok 6 - VH2-AC-7 khối liveness: 0 chỗ chặn, khoá đóng, không tên thư mục; cấy tên nguồn thì lượt dừng trước khi gửi
+bản đang chấm: thoát 0 · 6 ca xanh · 0 bỏ qua · 0 đỏ
+bản phá: thoát 1, before đỏ với thông điệp ghim
+ĐẠT AC-2
+THOAT 0
+Mon Dec 21 23:07:43 +07 2026
+?? agent/node_modules
+?? app/node_modules
+?? pipeline/node_modules

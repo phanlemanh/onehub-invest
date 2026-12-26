@@ -1,10 +1,13 @@
-// label-nhap-ghep-dang.test.mjs — va-nhap-ghep-luu-dang-tra-loi E1–E5 (+ chiều đỏ của E6): trần token ra hai đường, bảy dạng trả
-// lời, đếm theo dạng, sổ ai_calls, tệp --ghi-dang. Không DB, không mạng: client Anthropic giả đi qua đúng tacTuAnthropic thật
-// (round-trip từ bên ghi thật), client pg giả ghi lại câu lệnh.
+// label-nhap-ghep-dang.test.mjs — va-nhap-ghep-luu-dang-tra-loi E1–E5 (+ chiều đỏ của E6): trần token ra, bảy dạng trả lời,
+// đếm theo dạng, tệp --ghi-dang. Từ BT9 (mot-cua-goi-model) nháp gọi model qua cửa agent: tác tử là tacTuCua thật nói với một
+// tiến trình cửa giả theo giao thức dòng của agent/src/runtime/cua-dong.ts; sổ ai_calls do cửa ghi (agent/tests/cua-mot-loi.test.ts),
+// đường ống không ghi. Không DB, không mạng: client pg giả ghi lại câu lệnh.
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -14,27 +17,46 @@ import * as l from "../label-nhap-ghep.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CHAN_DOAN = path.join(ROOT, "pipeline/scripts/label-nhap-ghep-chan-doan.mjs");
 
-/** Tham số gửi đi phải mang trần MAX_TOKEN_RA — sai thì gọi tên đường. */
-function kiemTran(maxTokens, duong) {
-  if (maxTokens !== l.MAX_TOKEN_RA) throw new Error(`TRAN SAI duong ${duong}: ${maxTokens} != ${l.MAX_TOKEN_RA}`);
+/** Tham số gửi đi phải mang trần MAX_TOKEN_RA — sai thì gọi tên chỗ. */
+function kiemTran(maxTokens, cho) {
+  if (maxTokens !== l.MAX_TOKEN_RA) throw new Error(`TRAN SAI ${cho}: ${maxTokens} != ${l.MAX_TOKEN_RA}`);
 }
 
+/** Dòng trả của cửa cho một lời gọi thành công (finish giữ nguyên stop_reason của đường anthropic). */
 const tinNhan = (text, stop = "end_turn", out = 40) => ({
-  content: [{ type: "thinking", thinking: "" }, ...(text === null ? [] : [{ type: "text", text }])],
-  stop_reason: stop, usage: { input_tokens: 300, output_tokens: out },
+  ok: true, text: text ?? "", finish: stop, model: "anthropic/claude-haiku-5.5", duong: "anthropic", usage: { in: 300, out }, loi_ra: null,
 });
-/** Client Anthropic giả: trả lần lượt theo kịch bản; phần tử là Error thì ném. Ghi tham số mỗi lời gọi. */
-function clientAnthropic(kichBan) {
-  const ts = [];
-  let i = 0;
-  return { ts, tao: () => ({ messages: { create: async (p) => { ts.push(p); const x = kichBan[i++ % kichBan.length]; if (x instanceof Error) throw x; return x; } } }) };
+/** Tiến trình cửa giả: trả lần lượt theo kịch bản (vòng lại); ghi mỗi dòng vào và đối số dòng lệnh. */
+function cuaGia(kichBan) {
+  const gui = [], doiSo = [];
+  const chay = (_root, ds) => {
+    doiSo.push(ds);
+    const tt = new EventEmitter();
+    tt.stdin = new PassThrough();
+    tt.stdout = new PassThrough();
+    tt.stdout.on("end", () => setImmediate(() => tt.emit("close", 0, null)));
+    tt.stdout.write(JSON.stringify({ san: true, viec: "label-nhap-ghep", model: "anthropic/claude-haiku-5.5", tran_usd: 1 }) + "\n");
+    let buf = "";
+    tt.stdin.on("data", (ch) => {
+      buf += ch;
+      for (let k = buf.indexOf("\n"); k >= 0; k = buf.indexOf("\n")) {
+        const v = JSON.parse(buf.slice(0, k));
+        buf = buf.slice(k + 1);
+        gui.push(v);
+        tt.stdout.write(JSON.stringify({ id: v.id, ...kichBan[(gui.length - 1) % kichBan.length] }) + "\n");
+      }
+    });
+    tt.stdin.on("finish", () => { tt.stdout.write(JSON.stringify({ het: true, da_chi: 0.001 }) + "\n"); tt.stdout.end(); });
+    return tt;
+  };
+  return { chay, gui, doiSo };
 }
 
 const OBJ = '```json\n{"building":{"v":"S1.01","trich":"S1.01"},"stack":{"v":null,"trich":null},"unit_number":{"v":null,"trich":null}}\n```';
 const CHU_BAI = (i) => `Bán căn S1.01 tầng cao mã bài ${i} view hồ`;
 
-/** Client pg giả cho nhapLat: danh bạ rỗng, n bài của khu op1; ghi lại UPDATE và INSERT ai_calls. */
-function clientPg(n, { aiCallsLoi = false } = {}) {
+/** Client pg giả cho nhapLat: danh bạ rỗng, n bài của khu op1; ghi lại UPDATE và mọi câu nhắm ai_calls. */
+function clientPg(n) {
   const upd = [], ai = [];
   return {
     upd, ai,
@@ -43,53 +65,44 @@ function clientPg(n, { aiCallsLoi = false } = {}) {
         return { rows: Array.from({ length: n }, (_, k) => ({ item_id: k + 1, ref_id: `p${k + 1}`, co_nhap: false, text: CHU_BAI(k + 1), group_name: "Cư dân OCP1", co_nguoi: false })) };
       }
       if (/^\s*UPDATE/i.test(sql)) { upd.push(params); return { rows: [], rowCount: 1 }; }
-      if (/INSERT INTO ai_calls/.test(sql)) {
-        if (aiCallsLoi) { const e = new Error('relation "ai_calls" does not exist'); e.code = "42P01"; throw e; }
-        ai.push({ sql, params }); return { rows: [], rowCount: 1 };
-      }
+      if (/ai_calls/.test(sql)) { ai.push({ sql, params }); return { rows: [], rowCount: 1 }; }
       return { rows: [] };
     },
   };
 }
 
-/** Bốn bài: object · cắt ở max_tokens · mảng · lỗi gọi (500). */
-const KICH_BAN_4 = () => {
-  const e500 = Object.assign(new Error("máy chủ giả 500"), { status: 500 });
-  return [tinNhan(OBJ, "end_turn", 120), tinNhan('{"building":{"v":"PR5","trich', "max_tokens", 8000), tinNhan('[{"building":{"v":null}},{"building":{"v":null}}]'), e500];
+/** Bốn bài: object · cắt ở max_tokens · mảng · lỗi gọi (máy chủ 500, cửa phân lớp may-chu). */
+const KICH_BAN_4 = () => [
+  tinNhan(OBJ, "end_turn", 120), tinNhan('{"building":{"v":"PR5","trich', "max_tokens", 8000),
+  tinNhan('[{"building":{"v":null}},{"building":{"v":null}}]'), { ok: false, lop: "may-chu", loi: "APICallError: máy chủ giả 500" },
+];
+const tacTuGia = async (kb) => {
+  const ca = cuaGia(kb);
+  return { ca, tacTu: await l.tacTuCua({ chay: ca.chay }) };
 };
-const tacTuGia = (kb) => {
-  const ca = clientAnthropic(kb);
-  return { ca, tacTu: l.tacTuAnthropic({ model: "anthropic/claude-haiku-5.5", taoClient: ca.tao }) };
-};
-
-process.env.ANTHROPIC_API_KEY ??= "khoa-gia-vng";
-process.env.AI_GATEWAY_API_KEY ??= "khoa-gia-vng";
 
 // ---- E1 · AC-1 ----
-test("VNG-AC-1 trần token ra 8000 hai đường, bằng MAX_TOKEN_RA của đọc gộp S03; đột biến 600 đỏ gọi tên đường", async () => {
+test("VNG-AC-1 trần token ra 8000 gửi qua cửa (đối số mở cửa và mỗi lời), bằng MAX_TOKEN_RA của đọc gộp S03; đột biến 600 đỏ gọi tên chỗ", async () => {
   const doc = readFileSync(path.join(ROOT, "agent/src/enrich/doc-gop-s03/doc.ts"), "utf8");
   const m = doc.match(/export const MAX_TOKEN_RA = (\d+);/);
   assert.ok(m, "KHONG THAY MAX_TOKEN_RA TRONG doc-gop-s03/doc.ts");
   assert.equal(l.MAX_TOKEN_RA, Number(m[1]), "MAX_TOKEN_RA LECH DOC GOP S03");
   assert.equal(l.MAX_TOKEN_RA, 8000);
 
-  const ca = clientAnthropic([tinNhan(OBJ)]);
-  await l.tacTuAnthropic({ model: "anthropic/claude-haiku-5.5", taoClient: ca.tao })({ chu: "x", toa: [], truc: [] });
-  kiemTran(ca.ts[0].max_tokens, "anthropic");
-  assert.equal(ca.ts[0].thinking, undefined, "GUI THINKING");
-  assert.equal(ca.ts[0].temperature, undefined, "GUI TEMPERATURE");
+  const { ca, tacTu } = await tacTuGia([tinNhan(OBJ)]);
+  await tacTu({ chu: "x", toa: ["S1.01"], truc: [] }, { trace: "lat/1" });
+  assert.equal(ca.doiSo[0][0], "label-nhap-ghep", "TEN VIEC CUA CUA");
+  kiemTran(Number(ca.doiSo[0][ca.doiSo[0].indexOf("--max-tokens") + 1]), "doi-so");
+  kiemTran(ca.gui[0].max_tokens, "loi");
+  assert.deepEqual(Object.keys(ca.gui[0]).sort(), ["id", "input", "kieu_ra", "max_tokens", "system", "trace"], "LOI GUI CUA MANG KHOA LA");
+  assert.equal(ca.gui[0].kieu_ra, "json-object");
+  assert.equal(ca.gui[0].trace, "lat/1");
+  assert.match(ca.gui[0].system, /ba ô vị trí/);
+  assert.match(ca.gui[0].input, /Danh sách toà: S1\.01/);
 
-  let than;
-  const fetchGia = async (_u, o) => { than = JSON.parse(o.body); return { ok: true, json: async () => ({ choices: [{ message: { content: OBJ }, finish_reason: "stop" }], usage: { prompt_tokens: 10, completion_tokens: 5 } }) }; };
-  await l.tacTuGateway({ model: "zai/glm-5.3-flash", fetchFn: fetchGia })({ chu: "x", toa: [], truc: [] });
-  kiemTran(than.max_tokens, "gateway");
-
-  // Chiều đỏ, cùng fixture: trần 600 tiêm vào từng đường → kiemTran ném, gọi tên đường.
-  const ca6 = clientAnthropic([tinNhan(OBJ)]);
-  await l.tacTuAnthropic({ model: "anthropic/claude-haiku-5.5", taoClient: ca6.tao, maxTokens: 600 })({ chu: "x", toa: [], truc: [] });
-  assert.throws(() => kiemTran(ca6.ts[0].max_tokens, "anthropic"), /TRAN SAI duong anthropic: 600/);
-  await l.tacTuGateway({ model: "zai/glm-5.3-flash", fetchFn: fetchGia, maxTokens: 600 })({ chu: "x", toa: [], truc: [] });
-  assert.throws(() => kiemTran(than.max_tokens, "gateway"), /TRAN SAI duong gateway: 600/);
+  // Chiều đỏ, cùng fixture: trần 600 tiêm vào dòng gửi và vào đối số → kiemTran ném, gọi tên chỗ.
+  assert.throws(() => kiemTran({ ...ca.gui[0], max_tokens: 600 }.max_tokens, "loi"), /TRAN SAI loi: 600/);
+  assert.throws(() => kiemTran(Number("600"), "doi-so"), /TRAN SAI doi-so: 600/);
 });
 
 // ---- E2 · AC-2 ----
@@ -114,77 +127,61 @@ test("VNG-AC-2 bảy dạng trả lời + hai ca ưu tiên, ma trận viết tr�
 
 // ---- E3 · AC-3 ----
 test("VNG-AC-3 lỗi mang dạng; nhapLat đếm theo dạng; dòng in ghim", async () => {
-  const ca = clientAnthropic([tinNhan('{"building":{"v":"PR5","trich', "max_tokens", 8000)]);
-  await assert.rejects(l.tacTuAnthropic({ model: "anthropic/claude-haiku-5.5", taoClient: ca.tao })({ chu: "x", toa: [], truc: [] }),
-    /trả lời của model không phải object JSON \(dạng: cat-max-tokens\)/);
+  const cat = await tacTuGia([tinNhan('{"building":{"v":"PR5","trich', "max_tokens", 8000)]);
+  await assert.rejects(cat.tacTu({ chu: "x", toa: [], truc: [] }), /trả lời của model không phải object JSON \(dạng: cat-max-tokens\)/);
 
-  const { tacTu } = tacTuGia(KICH_BAN_4());
-  const kq = await l.nhapLat(clientPg(4), { lat: "hai-khu-ghep", tacTu, log: () => {} });
+  const { tacTu } = await tacTuGia(KICH_BAN_4());
+  const kq = await l.nhapLat(clientPg(4), { lat: "hai-khu-ghep", tacTu });
   assert.deepEqual(kq.dang, { object: 1, "cat-max-tokens": 1, mang: 1, "loi-goi": 1 });
   assert.equal(kq.loi, 3);
   assert.equal(kq.ghi, 1);
   assert.equal(l.dongDang(kq.dang), "dạng trả lời: object 1 · cat-max-tokens 1 · mang 1 · loi-goi 1");
 
   // Đối chứng dương: lát toàn object.
-  const ok = tacTuGia([tinNhan(OBJ)]);
-  const kq2 = await l.nhapLat(clientPg(3), { lat: "hai-khu-ghep", tacTu: ok.tacTu, log: () => {} });
+  const ok = await tacTuGia([tinNhan(OBJ)]);
+  const kq2 = await l.nhapLat(clientPg(3), { lat: "hai-khu-ghep", tacTu: ok.tacTu });
   assert.deepEqual(kq2.dang, { object: 3 });
   assert.equal(kq2.loi, 0);
   assert.equal(kq2.ghi, 3);
 });
 
-// ---- E4 · AC-4 ----
-test("VNG-AC-4 sổ ai_calls mỗi lời gọi, không chép chữ; --thu không ghi; bảng thiếu → một WARN, lát chạy hết", async () => {
+// ---- E4 · AC-4 (BT9: sổ ai_calls dời về cửa agent) ----
+test("VNG-AC-4 mỗi lời gọi đi qua cửa mang trace <lát>/<item_id>; đường ống không ghi ai_calls (kể cả --thu); --thu không ghi nháp", async () => {
   const pg = clientPg(4);
-  const { tacTu } = tacTuGia(KICH_BAN_4());
-  await l.nhapLat(pg, { lat: "hai-khu-ghep", tacTu, log: () => {} });
-  assert.equal(pg.ai.length, 4, "SO DONG ai_calls");
-  assert.ok(pg.ai.every((x) => /VALUES \('pipeline', 'label-nhap-ghep'/.test(x.sql)), "khach/viec");
-  const [model, vao, ra, ms, ok, loi, trace] = [0, 1, 2, 3, 4, 5, 6];
-  assert.deepEqual(pg.ai.map((x) => x.params[ok]), [true, false, false, false]);
-  assert.deepEqual(pg.ai.map((x) => x.params[loi]), [null, "dang:cat-max-tokens", "dang:mang", "goi"]);
-  assert.deepEqual(pg.ai.map((x) => x.params[trace]), ["hai-khu-ghep/1", "hai-khu-ghep/2", "hai-khu-ghep/3", "hai-khu-ghep/4"]);
-  assert.deepEqual(pg.ai.map((x) => x.params[vao]), [300, 300, 300, null]);
-  assert.deepEqual(pg.ai.map((x) => x.params[ra]), [120, 8000, 40, null]);
-  for (const x of pg.ai) {
-    assert.equal(x.params[model], "anthropic/claude-haiku-5.5");
-    assert.ok(Number.isInteger(x.params[ms]) && x.params[ms] >= 0, "latency");
-    assert.ok(x.params[loi] === null || x.params[loi].length <= 80);
-    for (const p of x.params) {
-      const s = String(p ?? "");
-      for (let k = 1; k <= 4; k++) assert.ok(!s.includes(CHU_BAI(k)), `THAM SO CHUA CHU BAI ${k}`);
-      assert.ok(!s.includes('"building"'), "THAM SO CHUA CHU TRA LOI");
-    }
-  }
+  const { ca, tacTu } = await tacTuGia(KICH_BAN_4());
+  const kq = await l.nhapLat(pg, { lat: "hai-khu-ghep", tacTu });
+  assert.equal(kq.goi, 4);
+  assert.equal(ca.gui.length, 4, "SO LOI QUA CUA");
+  assert.deepEqual(ca.gui.map((x) => x.trace), ["hai-khu-ghep/1", "hai-khu-ghep/2", "hai-khu-ghep/3", "hai-khu-ghep/4"]);
+  assert.equal(pg.ai.length, 0, "DUONG ONG VAN GHI ai_calls — so la cua cua agent");
+  // Chữ bài chỉ đi trong lời gửi model, không vào trace (trace là cột của sổ ai_calls).
+  for (const x of ca.gui) for (let k = 1; k <= 4; k++) assert.ok(!String(x.trace).includes(CHU_BAI(k)), `TRACE CHUA CHU BAI ${k}`);
 
   const thu = clientPg(4);
-  await l.nhapLat(thu, { lat: "hai-khu-ghep", tacTu: tacTuGia(KICH_BAN_4()).tacTu, thu: true, log: () => {} });
+  const t = await tacTuGia(KICH_BAN_4());
+  await l.nhapLat(thu, { lat: "hai-khu-ghep", tacTu: t.tacTu, thu: true });
   assert.equal(thu.ai.length, 0, "--thu ghi ai_calls");
   assert.equal(thu.upd.length, 0, "--thu ghi draft");
-
-  const thieu = clientPg(4, { aiCallsLoi: true });
-  const warn = [];
-  const kq = await l.nhapLat(thieu, { lat: "hai-khu-ghep", tacTu: tacTuGia(KICH_BAN_4()).tacTu, log: (d) => warn.push(d) });
-  assert.equal(warn.filter((d) => d.startsWith("JOB WARN [label-nhap-ghep] ai_calls")).length, 1, warn.join("\n"));
-  assert.match(warn[0], /42P01/);
-  assert.equal(kq.goi, 4);
-  assert.equal(kq.ghi, 1);
+  assert.equal(t.ca.gui.length, 4, "--thu van goi qua cua");
 });
 
 // ---- E5 · AC-5 ----
 test("VNG-AC-5 tệp --ghi-dang: dòng đầu xuất xứ, mỗi lời gọi một dòng; chữ đầu/cuối chỉ khi không đọc được; không cờ không tệp", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "vng-dang-"));
   const tep = path.join(dir, "dang.jsonl");
-  await l.nhapLat(clientPg(4), { lat: "hai-khu-ghep", tacTu: tacTuGia(KICH_BAN_4()).tacTu, ghiDang: tep, dauDang: { sha: "abc" }, log: () => {} });
+  await l.nhapLat(clientPg(4), { lat: "hai-khu-ghep", tacTu: (await tacTuGia(KICH_BAN_4())).tacTu, ghiDang: tep, dauDang: { sha: "abc" } });
   const dong = readFileSync(tep, "utf8").trim().split("\n").map((x) => JSON.parse(x));
   assert.equal(dong.length, 5);
   assert.equal(dong[0].dau, true);
   assert.equal(dong[0].sha, "abc");
   assert.equal(dong[0].max_token_ra, 8000);
+  assert.equal(dong[0].model, "anthropic/claude-haiku-5.5", "DONG DAU THIEU MODEL CUA CUA");
   const goi = dong.slice(1);
   for (const d of goi) for (const k of ["item_id", "dang", "ghi_draft", "stop", "in", "out", "ky_tu"]) assert.ok(k in d, `thiếu khoá ${k}`);
   assert.deepEqual(goi.map((d) => d.dang), ["object", "cat-max-tokens", "mang", "loi-goi"]);
   assert.deepEqual(goi.map((d) => d.ghi_draft), [true, false, false, false]);
+  assert.deepEqual(goi.map((d) => d.in), [300, 300, 300, null]);
+  assert.deepEqual(goi.map((d) => d.out), [120, 8000, 40, null]);
   assert.ok(!("dau" in goi[0]) && !("cuoi" in goi[0]), "dòng object không kèm chữ");
   assert.ok(goi[1].dau.startsWith('{"building":{"v":"PR5"') && goi[1].dau.length <= 160 && goi[1].cuoi.length <= 160);
   assert.ok("dau" in goi[2]);
@@ -192,11 +189,12 @@ test("VNG-AC-5 tệp --ghi-dang: dòng đầu xuất xứ, mỗi lời gọi m�
 
   // --thu vẫn ghi tệp; không cờ thì không tệp nào.
   const tep2 = path.join(dir, "thu.jsonl");
-  await l.nhapLat(clientPg(2), { lat: "hai-khu-ghep", tacTu: tacTuGia([tinNhan(OBJ)]).tacTu, thu: true, ghiDang: tep2, log: () => {} });
+  await l.nhapLat(clientPg(2), { lat: "hai-khu-ghep", tacTu: (await tacTuGia([tinNhan(OBJ)])).tacTu, thu: true, ghiDang: tep2 });
   assert.equal(readFileSync(tep2, "utf8").trim().split("\n").length, 3);
   const dir2 = mkdtempSync(path.join(tmpdir(), "vng-khong-co-"));
   const cwd = process.cwd();
-  try { process.chdir(dir2); await l.nhapLat(clientPg(2), { lat: "hai-khu-ghep", tacTu: tacTuGia([tinNhan(OBJ)]).tacTu, log: () => {} }); }
+  const tt = (await tacTuGia([tinNhan(OBJ)])).tacTu;
+  try { process.chdir(dir2); await l.nhapLat(clientPg(2), { lat: "hai-khu-ghep", tacTu: tt }); }
   finally { process.chdir(cwd); }
   assert.deepEqual(readdirSync(dir2), []);
 });

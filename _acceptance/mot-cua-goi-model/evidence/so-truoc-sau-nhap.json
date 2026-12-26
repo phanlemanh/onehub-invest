@@ -1,0 +1,136 @@
+{
+ "lat": "hai-khu-ghep",
+ "n": 10,
+ "moc_sha": "af3d7627cf0f0e004d57543c7310d3676a59756d",
+ "nhanh_sha": "d3a01ede5f7df790e84c70e35c0252d8dd3ddc22",
+ "at": "2026-12-20T19:21:50.150Z",
+ "truoc": {
+  "goi": 10,
+  "loi": 0,
+  "dang": {
+   "object": 10
+  },
+  "so_dong_so": 10,
+  "model": [
+   "anthropic/claude-haiku-5.5"
+  ],
+  "o": {
+   "11738": {
+    "building": null,
+    "stack": "10",
+    "unit_number": "S1.121X10"
+   },
+   "11739": {
+    "building": "S1.05",
+    "stack": null,
+    "unit_number": null
+   },
+   "11740": {
+    "building": null,
+    "stack": "12",
+    "unit_number": "BE4.0612"
+   },
+   "11741": {
+    "building": "LD2",
+    "stack": "10",
+    "unit_number": "LD2xx10"
+   },
+   "11742": {
+    "building": "S1",
+    "stack": "08",
+    "unit_number": "S1.050508"
+   },
+   "11743": {
+    "building": null,
+    "stack": null,
+    "unit_number": null
+   },
+   "11744": {
+    "building": "S1",
+    "stack": "12",
+    "unit_number": "S1.051512"
+   },
+   "11745": {
+    "building": "PR5",
+    "stack": "05",
+    "unit_number": "PR5xx05"
+   },
+   "11746": {
+    "building": "BE3",
+    "stack": "03",
+    "unit_number": "BE3xx03"
+   },
+   "11747": {
+    "building": "R1.05",
+    "stack": null,
+    "unit_number": null
+   }
+  }
+ },
+ "sau": {
+  "goi": 10,
+  "loi": 0,
+  "dang": {
+   "object": 10
+  },
+  "so_dong_so": 10,
+  "so_dong_ok": 10,
+  "model": [
+   "anthropic:claude-haiku-5-5"
+  ],
+  "da_chi_usd": 0.0061451000000000006,
+  "cau_ghi_so_duong_ong": 0,
+  "o": {
+   "11738": {
+    "building": "S1",
+    "stack": "10",
+    "unit_number": "S1.121X10"
+   },
+   "11739": {
+    "building": "S1.05",
+    "stack": null,
+    "unit_number": null
+   },
+   "11740": {
+    "building": "BE4",
+    "stack": "12",
+    "unit_number": "BE4.0612"
+   },
+   "11741": {
+    "building": "LD2",
+    "stack": "10",
+    "unit_number": "LD2xx10"
+   },
+   "11742": {
+    "building": "S1",
+    "stack": "08",
+    "unit_number": "S1.050508"
+   },
+   "11743": {
+    "building": null,
+    "stack": null,
+    "unit_number": null
+   },
+   "11744": {
+    "building": "S1",
+    "stack": "12",
+    "unit_number": "S1.051512"
+   },
+   "11745": {
+    "building": "PR5",
+    "stack": "05",
+    "unit_number": "PR5xx05"
+   },
+   "11746": {
+    "building": "BE3",
+    "stack": "03",
+    "unit_number": "BE3xx03"
+   },
+   "11747": {
+    "building": "R1.05",
+    "stack": null,
+    "unit_number": null
+   }
+  }
+ }
+}

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // do-hang-ngay.mjs — DO1 (AC-3..AC-7, AC-9): dòng chuyển bậc từng đơn vị + bốn nhóm số đo hằng ngày vào dq_check_results;
 //   DA14 (chi-so-muc-gan): thêm dòng do1-muc-gan — phân bố tin theo mức gắn + cảnh báo ô tụt (lib/muc-gan.mjs).
+//   DO2 (do-mot-can-nha): sau DO1, cùng giao dịch và khoá 56083, bọc SAVEPOINT do2 — bốn nhóm dòng do2-* (do-mot-can-nha.mjs);
+//   lỗi DO2 lùi về savepoint, in đúng một dòng «JOB WARN [do2] …», dòng do1-* và mã thoát không đổi.
+//   --thu: chạy không ghi (như thiếu --write).
 //   node pipeline/do-hang-ngay.mjs [--write] [--ngay YYYY-MM-DD]
 //   node pipeline/do-hang-ngay.mjs --sua-ngay-doi-thang [--write]   (sửa ngày đổi thang đã qua; không --write: in ngày + số dòng)
 // Ngày lập mốc (lap-moc, doi-thang) giữ suốt cả ngày qua mọi lượt (do1-giu-dau-doi-thang): nhận theo dấu đã ghi, bảng rỗng,
@@ -23,6 +26,7 @@ import {
 } from "./lib/do-hang-ngay.mjs";
 import { khoangNgay, LAT_CUON_CHIEU, oBoDocLuat } from "./mau-soat-cuon-chieu.mjs";
 import { mucGan } from "./lib/muc-gan.mjs";
+import { doMotCanNha } from "./do-mot-can-nha.mjs";
 
 // Cờ area_id: cùng luật với offer_core_complete ĐANG CÓ trong DB (DA14b bac-b1-chi-khu-cap-phuong). DB đã áp 146 (hàm STABLE)
 // → khu cấp phường; DB còn thân 056 (IMMUTABLE: chưa áp, hay đã lùi bằng 146-lui.sql) → luật cũ, mọi area_id khác rỗng. Nhờ vậy
@@ -248,7 +252,7 @@ export function sqlXoaNgay({ dotBien } = {}) {
 }
 
 /** Bốn nhóm số + dòng chuyển bậc của một ngày. Trả dòng dq (chưa ghi) và số đếm. */
-export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = false, dotBien, hoi1 = HOI1 } = {}) {
+export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = false, dotBien, hoi1 = HOI1, do2DotBien, log = console.log } = {}) {
   const ra = [];
   // ---- Chuyển bậc ----
   let lapMoc = false, chuyen = [];
@@ -353,7 +357,27 @@ export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = fa
         [r.check_name, r.entity, r.status, JSON.stringify({ ngay, ...r.detail })]);
     }
   }
-  return { chuyen: chuyen.length, lap_moc: lapMoc, dq: ra };
+  const do2 = await chayDo2(client, ngay, { write, dotBien: do2DotBien, log });
+  return { chuyen: chuyen.length, lap_moc: lapMoc, dq: ra, do2 };
+}
+
+/** Cờ ghi của lệnh: --write ghi, --thu luôn thắng (chạy không ghi). */
+export const coGhi = (a) => a.includes("--write") && !a.includes("--thu");
+
+/** DO2 trong SAVEPOINT: lỗi (kể cả rò «LO DO2») lùi phần DO2, in một dòng JOB WARN [do2], không ném — DO1 của lượt vẫn ghi. */
+export async function chayDo2(client, ngay, { write, dotBien, log = console.log } = {}) {
+  let coSp = true;
+  try { await client.query("SAVEPOINT do2"); } catch { coSp = false; }
+  try {
+    const kq = await doMotCanNha(client, ngay, { write, dotBien });
+    if (coSp) await client.query("RELEASE SAVEPOINT do2");
+    return { ...kq, loi: null };
+  } catch (e) {
+    if (coSp) await client.query("ROLLBACK TO SAVEPOINT do2").catch(() => {});
+    if (dotBien === "do2-chan-do1") throw e;
+    log(`JOB WARN [do2] ${String(e.message ?? e).split("\n")[0]}`);
+    return { dong: [], loi: String(e.message ?? e) };
+  }
 }
 
 /** Chuỗi không được có trong detail: tên nguồn thật, người gắn nhãn, chữ bài mẫu, câu trích dài, tên/SĐT người đăng. */
@@ -384,7 +408,7 @@ export async function chuoiCam(client, the, sl, tinSl) {
 
 async function main() {
   const a = process.argv.slice(2);
-  const write = a.includes("--write");
+  const write = coGhi(a);
   const ngay = a.includes("--ngay") ? a[a.indexOf("--ngay") + 1] : ngayVn(Date.now());
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
   await client.connect();
@@ -400,7 +424,7 @@ async function main() {
     }
     const kq = await doHangNgay(client, { ngay, write });
     await client.query(write ? "COMMIT" : "ROLLBACK");
-    console.log(`do-hang-ngay ${ngay}: ${kq.lap_moc ? "lập mốc" : `${kq.chuyen} đơn vị đổi bậc`}; ${kq.dq.map((r) => `${r.check_name}=${r.status}`).join(" ")}${write ? "" : " (không ghi)"}`);
+    console.log(`do-hang-ngay ${ngay}: ${kq.lap_moc ? "lập mốc" : `${kq.chuyen} đơn vị đổi bậc`}; ${[...kq.dq, ...(kq.do2?.dong ?? [])].map((r) => `${r.check_name}=${r.status}`).join(" ")}${write ? "" : " (không ghi)"}`);
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     throw e;

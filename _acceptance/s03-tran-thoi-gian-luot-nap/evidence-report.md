@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3f597c5d84baf55c0936399308507faf3765cdea
+verified_commit: 5b6610027670f2aacef8de347d0dfcda0575f895
 human_signoff: Mạnh 2026-11-22
 ---
 
@@ -244,3 +244,7 @@ none — moi eval chay mot lan, xac dinh, khong co eval nao pha duong sai.
 
 Round 1-2: lich su nam trong run-log.jsonl va cac round truoc cua feature; round 2 da do baseline.
 Round 3: 14 eval may va 7 lenh suite xanh tren cay 3f597c5d84baf55c0936399308507faf3765cdea; verdict PASS.
+
+### Re-pin lần 1 — 2026-12-21, do lấy main có HT68 (ca nhịp sống không ghi cây kho) và HT27; lượt 19/12 đỏ ở E8f vì ca nhịp sống, lượt 21/12 đỏ vì ca chép check-freshness của main
+run_id: repin-20261221T185154Z-65275
+sha: 5b6610027670f2aacef8de347d0dfcda0575f895 · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chập chờn (đỏ lần đầu, đạt khi chạy lại): s03-tran-thoi-gian-luot-nap E8c · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8a (khoá làn đổi môi trường chạy eval so pin cũ), E8b (khoá làn đổi môi trường chạy eval so pin cũ), E8c (khoá làn đổi môi trường chạy eval so pin cũ), E8d (khoá làn đổi môi trường chạy eval so pin cũ), E8e (khoá làn đổi môi trường chạy eval so pin cũ), E8f (khoá làn đổi môi trường chạy eval so pin cũ), E9 (khoá làn đổi môi trường chạy eval so pin cũ)

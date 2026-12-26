@@ -673,6 +673,11 @@ async function dungHaiDau() {
   await dropNgoai("sale_offers", (CLOUD_ALLOW.sale_offers as string[]).filter((c) => !BON_COT.includes(c)))
   await dropNgoai("sellers", CLOUD_ALLOW.sellers as string[])
   await dropNgoai("properties", CLOUD_ALLOW.properties as string[])
+  // NG5: bảng Người trên cloud do tệp catchup tạo đúng cột CLOUD_ALLOW; bản LIKE bảng máy thu còn run_id mà cổng chống lộ bắt.
+  for (const t of FILL as string[]) {
+    const giu = (CLOUD_ALLOW as Record<string, string[] | undefined>)[t]
+    if (giu && /^(parties|party_)/.test(t)) await dropNgoai(RENAME(t), giu)
+  }
   await admin.query(`CREATE TABLE "${LOCAL}".ops_audit (LIKE public.ops_audit INCLUDING DEFAULTS)`)
   await admin.query(`CREATE TABLE "${LOCAL}".source_registry (LIKE public.source_registry INCLUDING DEFAULTS)`)
   await admin.query(`INSERT INTO "${LOCAL}".source_registry (code, real_name, label_vi) VALUES ('S06', $1, 'nguồn thử')`, [TOKEN])

@@ -24,6 +24,8 @@ export type ThuocTinhCan = {
   huong: string[]
   /** Mã trục property_type. */
   loaiHinh: string | null
+  /** S16 có khai loại hình mà danh bạ chưa ghi (DA81: khu thấp tầng, shophouse thấp tầng chờ DA12). Đọc từ lần thu mới nhất có căn đó. */
+  loaiHinhCho: boolean
   giaCdt: number | null
   giaM2ThongThuy: number | null
   nguon: string[]
@@ -44,6 +46,7 @@ const CO_113 = `SELECT to_regclass('public.v_unit_thuoc_tinh') IS NOT NULL AS co
 // DA67: MỘT câu cho cả lưới lẫn ô phủ — hai view chỉ dựng một lần. `ket` giữ mọi căn của toà (cả căn không có thuộc tính) để
 // `phu` đếm bằng hàm gộp trên chính nó; dòng lưới là `ket` lọc căn có thuộc tính hay giá, LEFT JOIN sau `phu` nên câu luôn có
 // ít nhất một dòng mang số ô phủ. Mọi số đếm ở SQL (luật 10).
+// DA77: mốc «S16 · thu …» chỉ lấy căn thuần S16 — căn được bù bằng S10, S08 mang giờ thu của nguồn bù, mới hơn S16.
 const SQL_GOP = `
 WITH can AS MATERIALIZED (SELECT u.unit_key FROM units u WHERE u.status = 'active' AND u.building_key = ANY($1::text[])),
 v AS MATERIALIZED (SELECT * FROM v_unit_thuoc_tinh),
@@ -61,7 +64,7 @@ ket AS MATERIALIZED (
 ),
 phu AS (
   SELECT count(*)::int AS trong_danh_ba, (count(*) FILTER (WHERE co_v))::int AS co_thuoc_tinh,
-         (count(*) FILTER (WHERE co_g))::int AS co_gia, max(v_luc) FILTER (WHERE co_v) AS phu_lan_thu
+         (count(*) FILTER (WHERE co_g))::int AS co_gia, max(v_luc) FILTER (WHERE co_v AND nguon <@ ARRAY['S16']) AS phu_lan_thu
     FROM ket
 ),
 da AS (
@@ -86,6 +89,16 @@ bi_danh AS MATERIALIZED (
   SELECT a.value FROM registry_aliases a
    WHERE a.source = 'S16' AND a.kind = 'ma_nguon' AND a.retired_at IS NULL AND a.object_key LIKE 'unt\\_%'
 ),
+khai AS MATERIALIZED (
+  -- DA81: loại hình S16 khai cho từng căn chưa có loại hình, ở lần thu mới nhất có mã đó; UNDEF, trống là nguồn không khai
+  SELECT DISTINCT ON (k.unit_key) k.unit_key, upper(btrim(coalesce(c.property_type, ''))) NOT IN ('', 'UNDEF') AS co_khai
+    FROM ket k
+    JOIN registry_aliases a ON a.object_key = k.unit_key AND a.source = 'S16' AND a.kind = 'ma_nguon' AND a.retired_at IS NULL
+    JOIN stg_s16_can_chi_tiet c ON c.du_an || '/' || upper(btrim(c.ma_can)) = a.value
+    JOIN airbnb_snapshots s ON s.snapshot_id = c.snapshot_id
+   WHERE (k.co_v OR k.co_g) AND k.loai_hinh IS NULL AND c.du_an IN (SELECT du_an FROM da)
+   ORDER BY k.unit_key, s.collected_at DESC NULLS LAST, s.snapshot_id DESC, c.dong
+),
 so AS (
   SELECT (SELECT count(*) FROM da)::int AS so_du_an,
          (SELECT count(*) FROM khoa k LEFT JOIN bi_danh b ON b.value = k.gia_tri LEFT JOIN mo_ho m ON m.gia_tri = k.gia_tri
@@ -93,9 +106,10 @@ so AS (
 )
 SELECT so.so_du_an, phu.trong_danh_ba, phu.co_thuoc_tinh, phu.co_gia, so.chua_vao_danh_ba, phu.phu_lan_thu,
        ket.unit_key, ket.thong_thuy, ket.tim_tuong, ket.dat, ket.phong_ngu, ket.wc, ket.huong, ket.loai_hinh, ket.gia, ket.gia_m2,
-       ket.nguon, ket.lan_thu
+       ket.nguon, ket.lan_thu, coalesce(khai.co_khai, false) AS loai_hinh_cho
   FROM phu CROSS JOIN so
-  LEFT JOIN ket ON ket.co_v OR ket.co_g`
+  LEFT JOIN ket ON ket.co_v OR ket.co_g
+  LEFT JOIN khai ON khai.unit_key = ket.unit_key`
 
 const iso = (d: Date | string | null) => (d == null ? null : new Date(d).toISOString())
 
@@ -103,6 +117,7 @@ type DongGop = {
   so_du_an: number; trong_danh_ba: number; co_thuoc_tinh: number; co_gia: number; chua_vao_danh_ba: number; phu_lan_thu: Date | null
   unit_key: string | null; thong_thuy: number | null; tim_tuong: number | null; dat: number | null; phong_ngu: number | null; wc: number | null
   huong: string[]; loai_hinh: string | null; gia: number | null; gia_m2: number | null; nguon: string[]; lan_thu: Date | null
+  loai_hinh_cho: boolean
 }
 
 export type ThuocTinhDuAn = { thuocTinh: KetQua<Map<string, ThuocTinhCan>>; phu: KetQua<PhuThuocTinh> }
@@ -124,7 +139,7 @@ export async function docThuocTinhDuAn(toaKeys: string[], q: Q = pool): Promise<
       if (r.unit_key == null) continue
       out.set(r.unit_key, {
         unitKey: r.unit_key, thongThuy: r.thong_thuy, timTuong: r.tim_tuong, datDat: r.dat, phongNgu: r.phong_ngu, wc: r.wc, huong: r.huong,
-        loaiHinh: r.loai_hinh, giaCdt: r.gia, giaM2ThongThuy: r.gia_m2, nguon: r.nguon, lanThu: iso(r.lan_thu),
+        loaiHinh: r.loai_hinh, loaiHinhCho: r.loai_hinh_cho, giaCdt: r.gia, giaM2ThongThuy: r.gia_m2, nguon: r.nguon, lanThu: iso(r.lan_thu),
       })
     }
     const s = rows[0]

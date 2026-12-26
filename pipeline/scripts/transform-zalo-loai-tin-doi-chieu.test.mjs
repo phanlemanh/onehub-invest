@@ -295,7 +295,8 @@ function demNhomLech(nhom, chuCua) {
 // lượt pipeline_that 124,0 s — hết trần 120 s dù mọi số đếm khớp. M5 bảy lượt từ 20/12: 68,6–97,7 s, đều xanh.
 // → nới trần ca 10 lên 240 s (≈ 1,9 lần số đo có tải; transaction_timeout theo cùng: trần + 30 s). GS phán 21/12 trong NG5, đổi phép
 // đo đã ký của slt-dc-cham-va-giu-khoa-33033 — chờ Mạnh duyệt ở Cổng Bằng chứng (sổ danh-ba-nguoi-len-cloud).
-const TRAN_79 = 1_800_000;
+// HT72 (pipeline-that-chia-phan AC-7, Mạnh duyệt 22/12): 2.700 s = 1,5 lần số cao nhất đã đo (1.782 s Mac mini; 1.511 s M5 chia ba phần).
+const TRAN_79 = 2_700_000;
 const TRAN_10 = 240_000;
 
 describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {

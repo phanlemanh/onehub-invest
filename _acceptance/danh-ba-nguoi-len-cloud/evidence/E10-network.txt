@@ -1,0 +1,8 @@
+playwright-cli khong co lenh network; dung nhat ky dev server (nguon thay the):
+ GET /login 200 in 304ms (next.js: 115ms, application-code: 189ms)
+ GET /login?next=%2Fops%2Fpeople%2Fpty_01M65VVSV3MH5F7PEX7RK91FCS 200 in 61ms (next.js: 0.6ms, application-code: 60ms)
+ GET /ops/people 200 in 5.9s (next.js: 1645ms, proxy.ts: 4ms, application-code: 4.2s)
+ GET /ops/people?person=pty_01M65VVSV3MH5F7PEX7RK91FCS 200 in 4.1s (next.js: 271ms, proxy.ts: 2ms, application-code: 3.8s)
+ GET /ops/people/pty_01M65VVSV3MH5F7PEX7RK91FCS 200 in 1603ms (next.js: 1101ms, proxy.ts: 1.9ms, application-code: 500ms)
+ GET /ops/people 200 in 3.5s (next.js: 6ms, proxy.ts: 2ms, application-code: 3.5s)
+ GET /ops/people/pty_01M65VVSV3QCACATNQBJ5GS5YV 200 in 1783ms (next.js: 124ms, proxy.ts: 18ms, application-code: 1642ms)

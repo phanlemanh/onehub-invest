@@ -4,6 +4,7 @@ import { pool } from "../db"
 import { ALIAS_KIND } from "../vocab.generated"
 import { NGUONG_MOI_GIOI, PAGE_SIZE, chuanHoaSdtTim } from "./people"
 import { KHU_CHUA_BIET, locTheoKhu, type LienHeLoc, type LocMoiGioi } from "./people-loc-url"
+import { bangBiDanh, bangTin, docNguon, duAnCuaTin, tinSong, type NguonTin } from "./people-nguon"
 
 /**
  * Danh sách môi giới (`danh-sach-moi-gioi`, NG3) — mọi câu đọc của /ops/people khi đã có số tổng hợp theo người (NG1, bảng
@@ -11,7 +12,8 @@ import { KHU_CHUA_BIET, locTheoKhu, type LienHeLoc, type LocMoiGioi } from "./pe
  * nhận được (luật 10, GS phán 05/12 lối a). Thiết kế: docs/superpowers/specs/2026-12-05-danh-sach-moi-gioi-design.md.
  *
  * Tin của người cuối theo đúng khuôn nối của pipeline/sql/430_party_activity_stats.sql: vai sống của mọi khoá trong chuỗi
- * `merged_into` về người cuối, khoá tin `<S0x>:<khoá gốc>`, mỗi bản ghi tin một lần. Tin sống = `retired_at IS NULL`.
+ * `merged_into` về người cuối, khoá tin `<S0x>:<khoá gốc>`, mỗi bản ghi tin một lần. Tin sống = `retired_at IS NULL`. Bảng tin, vị từ
+ * tin sống và quan hệ dự án lấy theo nguồn (`people-nguon.ts`, NG5): máy thu giữ đúng câu cũ, cloud đọc `sale_offers`, `offer_registry_link`.
  * Phường = vùng `submarket`; tin mang mã thị trường hay không mã là tin không phường.
  */
 
@@ -19,8 +21,6 @@ type Q = Pick<PoolClient, "query">
 
 /** Tin sống của một dòng NG1 (đang bán + trạng thái chưa rõ, cùng nghĩa NG2). */
 const TIN_SONG_NG1 = "(s.n_offers_active + s.n_offers_unknown)"
-/** Bản ghi tin còn sống — một chỗ cho mọi câu tin của tệp. */
-const TIN_SONG_O = "o.retired_at IS NULL"
 const LA_MOI_GIOI = `${TIN_SONG_NG1} >= ${NGUONG_MOI_GIOI}`
 
 /**
@@ -149,16 +149,18 @@ function viTuPhamVi(c: Cau, loc: LocChuan): { khu: string; duAn: string; duAnId:
  * Điều kiện chung của danh sách và hàng số. `boLienHe`, `boRong`: hàng số bỏ chính lọc liên hệ và «hiện cả người 0 tin».
  * Lọc khu, dự án: người có ít nhất một tin sống trong phạm vi (`pham_vi`, kèm tử và mẫu của tỉ lệ).
  */
-function dungCau(loc: LocChuan, o: { boLienHe?: boolean; boRong?: boolean } = {}): Cau {
+function dungCau(loc: LocChuan, n: NguonTin, o: { boLienHe?: boolean; boRong?: boolean } = {}): Cau {
+  const TIN_SONG_O = tinSong(n, "o")
+  const TIN = bangTin(n)
   const c: Cau = { cte: [], join: [], where: ["p.status = 'active'"], params: [], theoKhu: false }
   if (loc.source) c.where.push(`p.source = ${thamSo(c, loc.source)}`)
   const tim = loc.q.trim()
   if (tim) {
     const t = thamSo(c, tim)
     const sdt = thamSo(c, chuanHoaSdtTim(tim))
-    c.where.push(`(EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = p.party_key AND a.retired_at IS NULL
+    c.where.push(`(EXISTS (SELECT 1 FROM ${bangBiDanh(n)} a WHERE a.object_key = p.party_key AND a.retired_at IS NULL
         AND a.kind IN ('${ALIAS_KIND.ten}', '${ALIAS_KIND.tai_khoan_nguon}') AND strpos(lower(a.value), lower(${t})) > 0)
-      OR (${sdt}::text IS NOT NULL AND EXISTS (SELECT 1 FROM registry_aliases a WHERE a.object_key = p.party_key
+      OR (${sdt}::text IS NOT NULL AND EXISTS (SELECT 1 FROM ${bangBiDanh(n)} a WHERE a.object_key = p.party_key
         AND a.retired_at IS NULL AND a.kind = '${ALIAS_KIND.sdt}' AND a.value = ${sdt})))`)
   }
   if (loc.activity) c.where.push("s.n_offers_new_30d >= 1")
@@ -172,7 +174,7 @@ function dungCau(loc: LocChuan, o: { boLienHe?: boolean; boRong?: boolean } = {}
   SELECT ch.final_key AS party_key
     FROM party_roles r
     JOIN chuoi ch ON ch.party_key = r.party_key
-    JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
+    JOIN ${TIN} o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
     LEFT JOIN areas a ON a.id = o.area_id
    WHERE r.retracted_at IS NULL AND ${TIN_SONG_O}
    GROUP BY ch.final_key
@@ -189,7 +191,7 @@ function dungCau(loc: LocChuan, o: { boLienHe?: boolean; boRong?: boolean } = {}
     // án một lần cho mọi tin. Cả hai cách: view đọc MỘT lần (CTE `tin_du_an`), không gọi lại theo từng tin.
     const ungVien = `ung_vien AS (
   SELECT DISTINCT ch.final_key AS party_key
-    FROM sale_offer_records o
+    FROM ${TIN} o
     JOIN party_roles r ON r.subject_key = o.source || ':' || o.originating_system_key AND r.retracted_at IS NULL
     JOIN chuoi ch ON ch.party_key = r.party_key
    WHERE ${TIN_SONG_O} AND ${khu}${coKhu ? "" : ` AND ${duAn}`}
@@ -199,12 +201,12 @@ function dungCau(loc: LocChuan, o: { boLienHe?: boolean; boRong?: boolean } = {}
     FROM ung_vien u
     JOIN chuoi ch ON ch.final_key = u.party_key
     JOIN party_roles r ON r.party_key = ch.party_key AND r.retracted_at IS NULL
-    JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
+    JOIN ${TIN} o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
    WHERE ${TIN_SONG_O}
 )`
     const tinDuAn = duAnId
       ? `tin_du_an AS MATERIALIZED (
-  SELECT op.offer_id FROM offer_project op
+  SELECT op.offer_id FROM ${duAnCuaTin(n)} op
    WHERE op.status = 'mot_du_an' AND op.project_node_id = ${duAnId}::bigint${coKhu ? "\n     AND op.offer_id = ANY (ARRAY(SELECT offer_id FROM tin_ung_vien))" : ""}
 )`
       : null
@@ -243,7 +245,7 @@ function cauDay(c: Cau, chon: string, duoi = ""): string {
  * người gọi truyền `LOC_TRONG` để ô đếm trên toàn danh bạ.
  */
 export async function hangSo(loc: LocChuan, q: Q = pool): Promise<HangSo> {
-  const c = dungCau(loc, { boLienHe: true, boRong: true })
+  const c = dungCau(loc, await docNguon(q), { boLienHe: true, boRong: true })
   c.where.push("s.party_key IS NOT NULL")
   const { rows } = await q.query<HangSo>(
     `SELECT count(*) FILTER (WHERE x.mg)::int                                  AS "moiGioi",
@@ -283,7 +285,8 @@ export async function danhSachMoiGioi(loc: LocChuan, xem: boolean, q: Q = pool):
 }
 
 async function docDanhSach(loc: LocChuan, xem: boolean, q: Q): Promise<DanhSachMoiGioi> {
-  const c = dungCau(loc)
+  const n = await docNguon(q)
+  const c = dungCau(loc, n)
   const theoKhu = xem && c.theoKhu
   const khoa = !xem ? TIN_SONG_NG1 : theoKhu ? XEP_DIEM_THEO_KHU : "s.potential_score"
   const soTham = c.params.length
@@ -314,7 +317,7 @@ async function docDanhSach(loc: LocChuan, xem: boolean, q: Q): Promise<DanhSachM
   }
   const total = rows[0]?.n_tong ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const lienHe = await docLienHeTrang(rows.map((r) => r.party_key), q)
+  const lienHe = await docLienHeTrang(rows.map((r) => r.party_key), q, n)
   return {
     total,
     page,
@@ -357,17 +360,17 @@ type LienHeTrang = {
  * Tên, tài khoản, số chính của các người cuối trên trang. Bí danh lấy trên cả chuỗi gộp (người mang số gộp vào người đăng — khuôn
  * NG0), mới nhất trước, khoá của chính người trước khoá đã gộp. Không có bí danh số gốc → số trên tin mới nhất (số suy ra).
  */
-async function docLienHeTrang(keys: string[], q: Q): Promise<Map<string, LienHeTrang>> {
+async function docLienHeTrang(keys: string[], q: Q, n: NguonTin): Promise<Map<string, LienHeTrang>> {
   const kq = new Map<string, LienHeTrang>()
   if (!keys.length) return kq
-  const { rows: bd } = await q.query<{ final_key: string; kind: string; value: string }>(
+  const { rows: bd } = await q.query<{ final_key: string; kind: string; value: string | null }>(
     `WITH RECURSIVE ch (party_key, final_key) AS (
        SELECT party_key, party_key FROM parties WHERE party_key = ANY($1)
        UNION ALL
        SELECT p.party_key, ch.final_key FROM parties p JOIN ch ON p.merged_into = ch.party_key WHERE p.status = 'merged'
      )
      SELECT ch.final_key, a.kind, a.value
-       FROM ch JOIN registry_aliases a ON a.object_key = ch.party_key AND a.retired_at IS NULL
+       FROM ch JOIN ${bangBiDanh(n)} a ON a.object_key = ch.party_key AND a.retired_at IS NULL
       ORDER BY (ch.party_key <> ch.final_key), a.first_seen DESC, a.id DESC`,
     [keys],
   )
@@ -380,7 +383,7 @@ async function docLienHeTrang(keys: string[], q: Q): Promise<Map<string, LienHeT
      SELECT DISTINCT ON (ch.final_key) ch.final_key, btrim(o.seller_phone) AS seller_phone
        FROM ch
        JOIN party_roles r ON r.party_key = ch.party_key AND r.retracted_at IS NULL
-       JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
+       JOIN ${bangTin(n)} o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
       WHERE nullif(btrim(o.seller_phone), '') IS NOT NULL
       ORDER BY ch.final_key, o.last_seen DESC, o.offer_id`,
     [keys],
@@ -404,14 +407,14 @@ async function docLienHeTrang(keys: string[], q: Q): Promise<Map<string, LienHeT
 }
 
 /** Tin sống của mọi người cuối đang dùng (`p.status = 'active'`), kèm phường hay thị trường của tin. */
-const CTE_TIN_SONG_TOAN_BO = `${CTE_CHUOI},
+const cteTinSongToanBo = (n: NguonTin) => `${CTE_CHUOI},
 tin_song AS (
   SELECT DISTINCT ch.final_key AS party_key, o.offer_id, o.area_id
     FROM party_roles r
     JOIN chuoi ch ON ch.party_key = r.party_key
     JOIN parties pc ON pc.party_key = ch.final_key AND pc.status = 'active'
-    JOIN sale_offer_records o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
-   WHERE r.retracted_at IS NULL AND ${TIN_SONG_O}
+    JOIN ${bangTin(n)} o ON o.source = left(r.subject_key, 3) AND o.originating_system_key = substr(r.subject_key, 5)
+   WHERE r.retracted_at IS NULL AND ${tinSong(n, "o")}
 )`
 
 /** Mục lọc khu: thị trường → phường, mỗi mục kèm số người có tin sống ở đó; cuối cùng số người chưa biết khu. */
@@ -420,6 +423,7 @@ export async function mucLocKhu(q: Q = pool): Promise<MucKhu> {
 }
 
 async function docMucKhu(q: Q): Promise<MucKhu> {
+  const CTE_TIN_SONG_TOAN_BO = cteTinSongToanBo(await docNguon(q))
   const { rows } = await q.query<{ market_id: string; market: string; ward_id: string | null; ward: string | null; n: number }>(
     `WITH RECURSIVE ${CTE_TIN_SONG_TOAN_BO},
      theo_phuong AS (
@@ -453,11 +457,13 @@ export async function mucLocDuAn(q: Q = pool): Promise<{ id: string; ten: string
 }
 
 async function docMucDuAn(q: Q): Promise<{ id: string; ten: string; soNguoi: number }[]> {
+  const n = await docNguon(q)
+  const CTE_TIN_SONG_TOAN_BO = cteTinSongToanBo(n)
   const { rows } = await q.query<{ id: string; ten: string; so_nguoi: number }>(
     `WITH RECURSIVE ${CTE_TIN_SONG_TOAN_BO}
      SELECT n.id::text AS id, n.name AS ten, count(DISTINCT t.party_key)::int AS so_nguoi
        FROM tin_song t
-       JOIN offer_project op ON op.offer_id = t.offer_id AND op.status = 'mot_du_an'
+       JOIN ${duAnCuaTin(n)} op ON op.offer_id = t.offer_id AND op.status = 'mot_du_an'
        JOIN asset_nodes n ON n.id = op.project_node_id
       GROUP BY n.id, n.name
       ORDER BY so_nguoi DESC, n.name, n.id`,

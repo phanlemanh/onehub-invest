@@ -138,15 +138,16 @@ export type Tran = {
   hetTran(): boolean;
 };
 
-/** Bộ đếm trần tiền của một lượt (AC-5). Lượt dừng trước lời gọi đầu tiên mà coTheGoi trả false. */
-export function taoTran(tranUsd: number, gia: Gia): Tran {
+/** Bộ đếm trần tiền của một lượt (AC-5). Lượt dừng trước lời gọi đầu tiên mà coTheGoi trả false. `tranRa` là trần token ra
+ * của mỗi lời gọi dùng để ước tối đa lời kế (mặc định TRAN_TOKEN_RA; cửa một lời truyền trần riêng của việc — BT9). */
+export function taoTran(tranUsd: number, gia: Gia, tranRa: number = TRAN_TOKEN_RA): Tran {
   let chi = 0;
   let het = false;
   return {
     tranUsd,
     daChi: () => chi,
     coTheGoi(chuVao) {
-      const ok = chi + chiPhiUsd(gia, uocTokenVao(chuVao), TRAN_TOKEN_RA) <= tranUsd;
+      const ok = chi + chiPhiUsd(gia, uocTokenVao(chuVao), tranRa) <= tranUsd;
       if (!ok) het = true;
       return ok;
     },

@@ -101,6 +101,22 @@ if [ "$CLOUD_COUNT" = "0" ] || [ "$CLOUD_COUNT" = "ERR" ]; then
   CLOUD_COUNT="sync đang chạy"
 fi
 [ "$CLOUD_COUNT" = "$N_LISTINGS_AL" ] 2>/dev/null && pass "Cloud sync: ref_calib_listings $CLOUD_COUNT = local $N_LISTINGS_AL" || fail "Cloud sync: cloud=$CLOUD_COUNT vs local=$N_LISTINGS_AL"
+# HT27: các lượt sync-cloud gần nhất đều hỏng — đọc nhật ký job ở gốc log; check-freshness --chi-cloud-sync không nối DB.
+# Mã 1 + dòng «hỏng» → FAIL; mã 0 + dòng «ổn» → PASS; còn lại (không đo được, lỗi chạy, không có node) → LIMITED.
+if ! command -v node >/dev/null 2>&1; then
+  limit "Đồng bộ cloud: không kiểm được" "không có node trên PATH"
+elif [ ! -f "$ROOT/scripts/check-freshness.mjs" ]; then
+  limit "Đồng bộ cloud: không kiểm được" "không có scripts/check-freshness.mjs"
+else
+  CS_DONG=$(CLOUD_SYNC_LOG="$LOG_ROOT/pipeline/logs/cloud-sync.log" WEBHOOK_URL="" node "$ROOT/scripts/check-freshness.mjs" --chi-cloud-sync 2>&1)
+  CS_MA=$?
+  CS_DONG=$(printf '%s\n' "$CS_DONG" | grep -m1 "Đồng bộ cloud" || printf '%s\n' "$CS_DONG" | tail -1)
+  if [ "$CS_MA" = 1 ] && [[ "$CS_DONG" == "⚠️ Đồng bộ cloud: hỏng"* ]]; then fail "${CS_DONG#⚠️ }"
+  elif [ "$CS_MA" = 0 ] && [[ "$CS_DONG" == "Đồng bộ cloud: ổn"* ]]; then pass "$CS_DONG"
+  elif [[ "$CS_DONG" == "Đồng bộ cloud: "* ]]; then limit "$CS_DONG" "check-freshness --chi-cloud-sync mã $CS_MA"
+  else limit "Đồng bộ cloud: không kiểm được" "check-freshness --chi-cloud-sync mã $CS_MA${CS_DONG:+: $CS_DONG}"
+  fi
+fi
 # Leak gate
 LEAK=$(curl -s -X POST "https://api.supabase.com/v1/projects/smqpqiigzulwpmrsrhci/database/query" \
   -H "Authorization: Bearer $STOKEN" -H "content-type: application/json" \

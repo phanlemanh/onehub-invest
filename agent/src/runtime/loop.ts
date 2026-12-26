@@ -27,6 +27,8 @@ export type AgentConfig = {
   systemPrompt: string;
   tools: Record<string, AgentTool>;
   budget?: number; // max steps (default 8)
+  /** Trần token ra mỗi lời gọi (vắng: modelParams.maxOutputTokens). Cửa một lời (cua.ts, BT9) đặt theo việc. */
+  maxOutputTokens?: number;
 };
 
 export type StepRecord = {
@@ -46,6 +48,8 @@ export type LoopResult = {
   /** Đường đã trả lời (vắng khi model tiêm thẳng). */
   duong?: Duong;
   usage: { inputTokens: number | null; outputTokens: number | null };
+  /** Lý do dừng của lời cuối, nguyên văn nhà cung cấp (anthropic: end_turn/max_tokens/refusal; AI SDK: stop/length/content-filter). */
+  finishReason?: string;
 };
 
 export type LoopHooks = {
@@ -61,6 +65,10 @@ export type LoopDeps = {
   recordCall?: RecordCall;
   taoAnthropic?: () => Anthropic;
   log?: (dong: string) => void;
+  /** Giá trị cột `trace` của dòng ai_calls (vắng: đường tệp trace JSONL) — người gọi gắn mã việc của mình (BT9). */
+  traceSo?: string;
+  /** Soát đầu ra sau lời gọi thành công: trả chuỗi lỗi (≤ 80 ký tự) thì dòng ai_calls ghi ok=false với chuỗi ấy; null là đạt. */
+  kiemDauRa?: (text: string, finishReason: string | undefined) => string | null;
 };
 
 const TRACES_DIR = join(import.meta.dirname, "../../traces");
@@ -119,6 +127,7 @@ async function goiGateway(nc: NguCanh, model: LanguageModel, providerOptions: Re
     tools: config.tools,
     stopWhen: stepCountIs(budget),
     ...modelParams,
+    ...(config.maxOutputTokens ? { maxOutputTokens: config.maxOutputTokens } : {}),
     // Cờ Gateway không giữ dữ liệu, không huấn luyện — cùng hàm tuyChonGui của PL30 (AC-3).
     ...(providerOptions ? { providerOptions } : {}),
     // AI SDK 7: mỗi bước mang cả mảng toolCalls / toolResults (không còn stepType/toolName/toolArgs của bản cũ).
@@ -177,7 +186,7 @@ async function goiAnthropic(nc: NguCanh, client: Anthropic, ma: string): Promise
   let vao = 0, ra = 0, buoc = 0, text = "", finish: string | undefined;
   while (buoc < budget) {
     const r = await client.messages.create({
-      model: ma, max_tokens: modelParams.maxOutputTokens, system: config.systemPrompt, messages,
+      model: ma, max_tokens: config.maxOutputTokens ?? modelParams.maxOutputTokens, system: config.systemPrompt, messages,
       ...(tools.length ? { tools } : {}),
     });
     buoc++;
@@ -274,20 +283,24 @@ export async function runAgent(
         type: "final",
         data: { output: offload(kq.text, 500, 300), finishReason: kq.finishReason, steps: kq.steps, toolCalls: kq.toolCalls.length, usage: kq.usage, duong },
       });
+      const loiRa = deps.kiemDauRa ? deps.kiemDauRa(kq.text, kq.finishReason) : null;
       await ghiSo(
         recordCall,
-        { viec: config.name, model: modelSoGhi, inputTokens: kq.usage.inputTokens, outputTokens: kq.usage.outputTokens, latencyMs: performance.now() - t0, ok: true, loi: null, trace: tracePath },
+        {
+          viec: config.name, model: modelSoGhi, inputTokens: kq.usage.inputTokens, outputTokens: kq.usage.outputTokens,
+          latencyMs: performance.now() - t0, ok: loiRa === null, loi: loiRa === null ? null : loiRa.slice(0, 80), trace: deps.traceSo ?? tracePath,
+        },
         trace,
       );
       await writeTrace(tracePath, trace);
-      return { output: kq.text, steps: kq.steps, tracePath, toolCalls: kq.toolCalls, model: modelId, duong, usage: kq.usage };
+      return { output: kq.text, steps: kq.steps, tracePath, toolCalls: kq.toolCalls, model: modelId, duong, usage: kq.usage, finishReason: kq.finishReason };
     } catch (err) {
       const p = phanLoaiLoi(err);
       trace.push({ t: new Date().toISOString(), step: trace.length, type: "error", data: { error: err instanceof Error ? err.message : String(err), loi: chuoiLoi(p), duong } });
       await ghiSo(
         recordCall,
         // loi giữ tên lớp (PL29 E3: không chép message); lớp nhà cung cấp nằm ở trace và dòng chuyen-duong.
-        { viec: config.name, model: modelSoGhi, inputTokens: null, outputTokens: null, latencyMs: performance.now() - t0, ok: false, loi: tenLop(err), trace: tracePath },
+        { viec: config.name, model: modelSoGhi, inputTokens: null, outputTokens: null, latencyMs: performance.now() - t0, ok: false, loi: tenLop(err), trace: deps.traceSo ?? tracePath },
         trace,
       );
       // tu_lui: đường này cạn tiền hay khoá sai → bỏ nó cho cả tiến trình, thử lại chính lời này ở đường kế (cùng trần của lượt).

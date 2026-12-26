@@ -110,7 +110,7 @@ async function fixture() {
   return { k, A, B };
 }
 
-const bamBang = async (bang) => (await mot(`SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) AS h FROM ${bang} t`)).h;
+const bamBang = async (bang) => (await mot(`SELECT md5(coalesce(string_agg(md5(t::text), '|' ORDER BY md5(t::text)), '')) AS h FROM ${bang} t`)).h;
 const theCua = async (khoa) => (await c.query(`SELECT * FROM group_address_cards WHERE group_key = $1`, [khoa])).rows;
 async function chay(ham = { docDuLieu, dungTheoNhom, ghiNhap }) {
   return ham.ghiNhap(c, ham.dungTheoNhom(await ham.docDuLieu(c)));

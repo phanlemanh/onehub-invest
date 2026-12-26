@@ -9,16 +9,11 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import { phuongHopLe } from "./lib/osm.mjs";
+import { giaMotDem, tongHopGia } from "./lib/s01-gia.mjs";
 
 const CITY = process.argv[2] ?? 'hanoi';
 const DB_URL =
   process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
-
-const parseVnd = (s) => {
-  if (!s) return null;
-  const digits = String(s).replace(/[^\d]/g, "");
-  return digits ? Number(digits) : null;
-};
 
 const parseBedrooms = (ogTitle) => {
   const m = String(ogTitle ?? "").match(/(\d+)\s*phòng\s*ngủ/i);
@@ -27,8 +22,8 @@ const parseBedrooms = (ogTitle) => {
   return null;
 };
 
-/** Lấy giá/lat/lng/... từ payload pdpSections của 1 listing. */
-function extractListing(payload) {
+/** Lấy giá/lat/lng/... từ payload pdpSections của 1 listing (giá qua lib/s01-gia.mjs, HT76). */
+export function extractListing(payload) {
   const pdp = payload?.pdpSections;
   if (!pdp) return null;
   const node = pdp?.data?.node ?? {};
@@ -39,23 +34,10 @@ function extractListing(payload) {
     meta?.seoFeatures?.ogTags?.ogTitle?.content?.localizedString ??
     meta?.sharingConfig?.title ??
     null;
-  // structuredDisplayPrice nằm trong sections.sections[] — lấy section đầu có giá.
-  // Hai variant: primaryLine.discountedPrice hoặc chỉ primaryLine.price/priceString.
-  let priceListed = null;
-  for (const s of sections?.sections ?? []) {
-    const line = s?.section?.structuredDisplayPrice?.primaryLine;
-    const raw =
-      line?.discountedPrice ?? line?.price ?? line?.priceString ?? line?.originalPrice ?? null;
-    if (raw) {
-      priceListed = parseVnd(raw);
-      break;
-    }
-  }
-  if (priceListed === null) {
-    // Fallback cuối: chuỗi giá VND đầu tiên trong toàn payload (primary price)
-    const m = String(JSON.stringify(pdp)).match(/"(?:discountedPrice|priceString|price)":"([\d.,\s]+)₫/);
-    if (m) priceListed = parseVnd(m[1]);
-  }
+  // HT76: giá một đêm = tổng của kỳ (sau giảm) chia số đêm trên nhãn — khối đặt phòng (v17) trước, rồi chi tiết trang.
+  // Không còn đường dự phòng dò chuỗi giá trên cả trang: nó lấy giá của căn tương tự.
+  const giaKq = giaMotDem(payload);
+  const priceListed = giaKq.gia;
   // Ảnh + review (E2 B1): URL CDN muscache có sẵn trong raw — unique theo
   // path, bỏ query (kích thước render thêm ?im_w=), giữ thứ tự xuất hiện,
   // cover = phần tử đầu. reviewCount: số review của listing.
@@ -94,6 +76,7 @@ function extractListing(payload) {
     lng: node?.location?.coordinate?.longitude ?? null,
     bedrooms: parseBedrooms(ogTitle),
     priceListed,
+    giaKq,
     photos,
     reviewCount,
   };
@@ -189,6 +172,13 @@ async function main() {
       `SELECT DISTINCT ON (listing_id) listing_id, fetched_at, payload
        FROM stg_abnb_listings WHERE snapshot_id LIKE '${CITY}__%' ORDER BY listing_id, snapshot_id DESC`,
     );
+    // Giá căn hiện có — để cảnh báo khi lần thu mới làm trống giá của căn đang có giá (HT76 AC-2).
+    const { rows: giaCuRows } = await client.query(
+      `SELECT id, price_listed::float8 AS gia FROM listing_records WHERE id = ANY ($1::text[])`,
+      [stg.map((r) => `abnb_${r.listing_id}`)],
+    );
+    const giaCu = new Map(giaCuRows.map((r) => [r.id, r.gia]));
+    const dongGia = [];
     let nListings = 0;
     let missingField = 0;
     let outside = 0;
@@ -196,6 +186,7 @@ async function main() {
       const ex = extractListing(r.payload);
       if (!ex) continue;
       const id = `abnb_${r.listing_id}`;
+      dongGia.push({ id, kq: ex.giaKq, giaCu: giaCu.get(id) ?? null });
       const areaId = await phuongOf(ex.lat, ex.lng);
       if (!(await ghiListing(client, { id, areaId, ex, fetchedAt: r.fetched_at }))) {
         outside++;
@@ -210,6 +201,9 @@ async function main() {
     console.log(
       `listings: ${nListings} chuẩn hoá (thiếu ≥2 trường chính: ${missingField}; ngoài mọi phường — nghỉ: ${outside})`,
     );
+    const bao = tongHopGia(dongGia);
+    console.log(bao.dong);
+    for (const dong of bao.canhBao) console.warn(dong);
 
     // ---- 3. Nights: snapshot mới nhất per listing → canonical nights ----
     const { rowCount: nNights } = await client.query(
