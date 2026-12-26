@@ -5,10 +5,13 @@
     "Tệp test mới: xếp vào nửa nhẹ hơn. Đo lại thời lượng: THOI_LUONG_TEP=<tệp> npm run test:a (xem chay-nua.mjs)."
   ],
   "a": [
+    "lam-tuoi-so-du-an.test.mjs",
     "so-thuc-the/kiem.test.mjs",
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/chia-nua.test.mjs",
+    "scripts/tin-anh-luoc-do.test.mjs",
+    "scripts/don-anh-tin-anh.test.mjs",
     "scripts/doi-khong-gian-upi-thu.test.mjs",
     "scripts/chotot-thieu-moc.test.mjs",
     "scripts/dau-bai-thu-sql.test.mjs",
@@ -16,6 +19,10 @@
     "scripts/do-lech-s03-s06.test.mjs",
     "scripts/do-ngan-sach-yeu-cau.test.mjs",
     "scripts/dong-dau-dia-chi.test.mjs",
+    "scripts/so-luot-chay.test.mjs",
+    "scripts/so-luot-chay-thuan.test.mjs",
+    "scripts/so-luot-chay-moi-job.test.mjs",
+    "scripts/so-luot-chay-moi-job-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gc3-ui-db.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
@@ -25,6 +32,7 @@
     "scripts/goi-thang-anthropic.test.mjs",
     "scripts/hang-gia.test.mjs",
     "scripts/importer-schema-v5.test.mjs",
+    "scripts/s01-gia.test.mjs",
     "scripts/install-collector-api.test.mjs",
     "scripts/kiem-do-sau-070.test.mjs",
     "scripts/lenh.test.mjs",
@@ -67,15 +75,19 @@
     "scripts/thay-nguon-hook.test.mjs",
     "scripts/noi-du-an-s08-lop.test.mjs",
     "scripts/doc-gop-gom-mu-tuan.test.mjs",
+    "scripts/nguon-kho.test.mjs",
     "scripts/nhan-bai-s03.test.mjs",
     "scripts/gan-tin-db.test.mjs",
     "scripts/kho-thuoc-tinh-du-an.test.mjs",
     "scripts/thuoc-tinh-s06-cloud.test.mjs",
     "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
-    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs"
+    "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
+    "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
     "parse.test.mjs",
+    "scripts/cong-tac-gom-tin.test.mjs",
+    "scripts/gom-bai-anh.test.mjs",
     "scripts/airbnb-nghi.test.mjs",
     "scripts/backfill-zalo-media.test.mjs",
     "scripts/bait-gap-sellers.test.mjs",
@@ -89,6 +101,7 @@
     "scripts/thu-duoi-moc-symlink.test.mjs",
     "scripts/cong-tac-that-v2.test.mjs",
     "scripts/cong-tac-that.test.mjs",
+    "scripts/s05-ma-tam-dung.test.mjs",
     "scripts/dac-trung-s06.test.mjs",
     "scripts/danh-ba-nguoi.test.mjs",
     "scripts/do-danh-ba-cloud.test.mjs",
@@ -163,6 +176,9 @@
     "import-s09-danh-ba.test.mjs",
     "scripts/dien-tich-suy-ra-db.test.mjs",
     "scripts/muc-gan.test.mjs",
-    "scripts/do-sync-ban-chieu.test.mjs"
+    "scripts/do-sync-ban-chieu.test.mjs",
+    "scripts/doi-gia-reso.test.mjs",
+    "scripts/gom-tin-doi-gia.test.mjs",
+    "scripts/lich-su-gia.test.mjs"
   ]
 }

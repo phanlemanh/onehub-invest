@@ -1,0 +1,83 @@
+schema_version: 1
+feature_slug: db-tu-len-sau-khoi-dong
+# E1, E2, E8 chạy trên M5, trong máy ảo thử tách riêng: tên colima ht73-thu, COLIMA_HOME, LIMA_HOME, DOCKER_CONFIG riêng (tạo thư mục trước, vì colima
+# lặng lẽ dùng ~/.colima khi thư mục chưa có), --activate=false, --ssh-config=false, hai nhãn launchd thử. Đầu và cuối lượt so: danh sách
+# container, số tiến trình máy ảo của colima thật, docker context ls, băm ~/.ssh/config; lệch là đỏ. Dọn máy ảo và nhãn thử ở cuối, kể cả khi đỏ.
+# E3, E4 không DB, không Docker: mọi lệnh ngoài là bản giả ghi lại lời gọi, chạy được trên Linux.
+# E5, E6 chỉ chạy lúc áp trên Mac mini, sau chữ ký.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dau-vet
+    chay_rieng: true
+    long_running: 20
+    paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "exit 0. In colima 0.10.3, limactl 2.2.0. Trước mỗi ca, in ba điều của dấu vết: nối ha.sock ra «connection refused», ps của số trong tệp không phải limactl, ngày ghi tệp trước kern.boottime. Chiều đỏ, chưa nạp tác vụ gỡ: colima thoát 1 với «failed to get Info» và «connection refused»; ca riêng usernet: in kết quả thật, hỏng hay không. Chiều xanh, bốn ca (hai tệp, riêng usernet, cả ba, tiến trình đã chết): colima Running và container thử Up trong 180 giây; in số giây, số lần chạy (runs) và giờ từng lần của từng ca; một ca nạp hai tác vụ cách nhau dưới 10 giây"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh khong-cham-nham
+    chay_rieng: true
+    long_running: 20
+    paths: [scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "exit 0. Tiến trình lạ còn sống sau mọi ca (kill -0). Hai ca máy ảo đang sống — launchd giữ colima, và launchd không giữ như Mac mini hôm nay: số tiến trình máy ảo, StartedAt của container và runs của tác vụ colima không đổi, đo ngay và sau 40 giây; tác vụ gỡ thoát 0. Ca máy ảo sống mà docker trong máy ảo bị tắt: không tệp nào bị dời, đúng một tiến trình hostagent, tác vụ gỡ thoát 1. Bảng 100000 dòng: số dòng và băm trước, sau bằng nhau; chiều đỏ của bộ so: xoá một dòng ở bản chép bảng thì báo LỆCH"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern '^HT73-AC-[23] ' scripts/colima-tu-len/chay.test.mjs
+    paths: [scripts/colima-tu-len/chay.sh, scripts/colima-tu-len/chay.test.mjs]
+    expected: "exit 0, tests 13, skipped 0, đồng hồ giả. Lỗi mãi: thôi ở 5 lượt chạy thật, thoát 1, mỗi lượt một dòng log mang giờ. Kickstart mà runs không tăng: không tính là một lượt. Hai lần gọi cách nhau ≥ 30 giây. Lên ở lượt 2: thoát 0. Tác vụ colima đang có tiến trình: chờ, không dời, không gọi. Máy ảo sống, DB lên hay chưa: không dời, không gọi. Máy ảo Running mà DB chưa lên: không ghi «xong». Quá 10 phút: thôi. Tệp mới hơn giờ khởi động 1 giây: không dời; cũ hơn 1 giây: dời; cũ nhưng số thuộc limactl: không dời. Thứ tự dời vz.pid, usernet, ha.pid. Không ca nào gọi kill, colima stop, limactl stop. Chiều đỏ: bản bỏ quy tắc máy ảo sống → ca ấy đỏ. should-NOT-fire: '✖ HT73-AC-'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test --test-name-pattern '^HT73-AC-[45] ' scripts/colima-tu-len/cai.test.mjs
+    paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/cai.test.mjs]
+    expected: "exit 0, skipped 0. Cài: không cờ thì in kế hoạch, thoát 0, không ghi tệp; sai máy thì thoát khác 0, không gọi launchctl; plist chỉ có RunAtLoad, PATH có /opt/homebrew/bin, trỏ checkout chính; bootstrap đúng nhãn tác vụ gỡ, không gọi gì tới nhãn colima; cài lần hai không nhân đôi; gỡ thì plist mất. Diễn tập: thiếu từng rào thì thoát khác 0, không gọi colima stop; đủ rào thì sổ lời gọi đúng thứ tự; lỗi ở từng bước sau colima stop thì nhãn colima được nạp lại; quá 180 giây mà máy ảo còn sống thì không dời tệp nào; colima stop không hết tiến trình thì không dời, không nạp, báo người. should-NOT-fire: '✖ HT73-AC-[45]'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: bash scripts/colima-tu-len/cai.sh cai --that
+    status: not-run
+    reason: "Chỉ chạy lúc áp trên Mac mini, sau chữ ký và lời riêng của Mạnh; kết quả ghi vào ap-may-thu.md"
+    paths: [scripts/colima-tu-len/cai.sh]
+    expected: "exit 0; StartedAt của one-invest-db, số trong ha.pid và runs của sh.brew.colima: trước, ngay sau, sau 40 giây đều bằng nhau; log có dòng «DB đang chạy, không làm gì»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh dien-tap
+    chay_rieng: true
+    long_running: 25
+    paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/chay.sh, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "Chạy trên M5, chính lệnh dien-tap của cai.sh nhưng trỏ máy ảo thử. exit 0: container lên dưới 180 giây từ lúc nạp, launchd giữ colima thử, tiến trình lạ còn sống, bảng còn đủ dòng; in tổng số giây ngừng, kể cả lúc dừng. Lượt hai cấy lỗi (docker trong máy ảo không lên): lệnh in «ĐÃ LÙI» hoặc «CẦN NGƯỜI», thoát 1, trong suốt lượt không lúc nào có hai tiến trình hostagent của máy ảo thử"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash scripts/colima-tu-len/cai.sh dien-tap --that
+    status: not-run
+    reason: "Chỉ chạy lúc áp trên Mac mini, trong khung giờ Mạnh cho; kết quả ghi vào ap-may-thu.md"
+    paths: [scripts/colima-tu-len/cai.sh, scripts/colima-tu-len/chay.sh]
+    expected: "exit 0. In ba điều của dấu vết trước khi nạp; từ lúc nạp tới lúc DB trả lời dưới 180 giây; tổng số giây DB ngừng; tiến trình lạ còn sống; launchctl list có PID ở nhãn colima; không bảng nào ít dòng đi. Quá 180 giây: chạy bước lùi, in «ĐÃ LÙI», thoát 1"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-2
+    executor: test
+    cmd: config:executors.suite.pipeline_that
+    long_running: 180
+    paths: [scripts/colima-tu-len/**, docs/ops/runtime-map.md, _acceptance/db-tu-len-sau-khoi-dong/rang/thu-may-ao.sh]
+    expected: "exit 0; 0 fail — suite pipeline_that (ca dữ liệu thật trên bản chép DB máy thu, chạy vì nhánh đổi scripts/**) không hồi quy. Eval hạ tầng, không chấm lời tiêu chí nào: khai để lệnh trùng chuỗi lệnh suite nhận trần 180 phút; không khai thì tác tử chấm dừng nó ở phút 21–30 (vòng 1, 2 của hồ sơ này). GS phán 22/12."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: judgment
+    inputs: ["docs/ops/runtime-map.md", "docs/research/db-khong-tu-len-1712.md", "scripts/colima-tu-len/chay.sh"]
+    question: "Mục «DB local tự khởi động» của docs/ops/runtime-map.md có đủ sáu điều, khớp hai tệp kia không: (1) sau khi máy khởi động lại phải có người đăng nhập thì colima và tác vụ gỡ mới chạy; (2) tác vụ com.oneinvest.colima-tu-len làm gì, thôi sau bao lâu, nhật ký ở đâu; (3) gỡ tay bằng cách dời cả ba tệp ha.pid, vz.pid, usernet_user-v2.pid, và chỉ sau khi ps cho thấy không còn tiến trình limactl nào của máy ảo; (4) không dùng colima stop --force khi đang mắc lỗi này vì nó giết nhầm chương trình lạ; (5) dừng colima êm trước khi chủ động khởi động lại máy; (6) nhãn colima của máy thu là sh.brew.colima? Có câu nào bảo agent tự khởi động lại colima mà không có lời của Mạnh thì FAIL."
+    expected: "đủ sáu điều, không câu nào cho agent tự khởi động lại colima"
+    paths: [docs/ops/runtime-map.md, scripts/colima-tu-len/chay.sh]
+    evidence_required: [run_id, verdict, judges, verified_at]

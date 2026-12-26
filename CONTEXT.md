@@ -46,14 +46,20 @@ _Avoid_: quận, huyện
 - Ghi chú: Tham số URL `area` luôn là mã khu vực địa lý — diện tích căn dùng `livingArea`.
 _Avoid_: địa bàn, region
 
-**Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng. Phần khác chủ đầu tư hoặc mở bán riêng là dự án con, trỏ dự án cha qua `parent_id`; phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 39 Hỏi-2). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1). Loại hình (cao tầng, thấp tầng, shophouse) không tạo thành dự án hay phân khu riêng; dự án cha được vắt nhiều tỉnh, tỉnh và xã chỉ suy từ dự án con trở xuống (mục 71; bảng luật cấu trúc ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
+**Dự án**: Một dự án bất động sản do một chủ đầu tư phát triển và mở bán (Ocean Park 1, Grand Park, Ecopark) — `asset_nodes.node_type = project`. Trục song song với khu vực, không thay phường (ADR-0011 Qđ 2). Khu đô thị, đại đô thị là quy mô của dự án, không phải một cấp riêng; tên chỉ gom nhiều dự án («Ocean Park») là «Khu lớn», không phải quy mô của một dự án. Phần có quyết định đầu tư riêng hoặc khác chủ đầu tư là dự án con, trỏ dự án cha qua `parent_id`; «khác chủ đầu tư» là bên khác đứng tên mở bán, không so theo mã số doanh nghiệp. Phần cùng chủ đầu tư là phân khu (ROADMAP §3 mục 81; vế «mở bán riêng» của mục 39 Hỏi-2 đã thay bởi câu này). Chỉ đổi chữ hiển thị: mã `project`, tên bảng, cột, URL không đổi (mục 39 Hỏi-1). Loại hình (cao tầng, thấp tầng, shophouse) không tạo thành dự án hay phân khu riêng; dự án cha được vắt nhiều tỉnh, tỉnh và xã chỉ suy từ dự án con trở xuống (mục 71; bảng luật cấu trúc ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2).
 - Code: `project` · RESO: SubdivisionName
 - Slug URL: `projects`
 - Ghi chú: trạng thái theo vòng đời là huy hiệu («Trạng thái dự án»), nhãn «Dự án» không đổi; dự án hiện trên Invest khi đạt tiêu chí của mục 39 (kế hoạch thi công bản 2).
 - Tham số URL: `project` — bộ lọc «Dự án» trên trang Bán, Cho thuê (CG14), chỉ trong chế độ «Chỉ căn giá tốt»: mã nút dự án, nhiều giá trị phân cách dấu phẩy; mỗi lựa chọn ghi «N căn giá tốt» (số tin trước gom); chế độ thường bỏ qua tham số nhưng giữ trên URL.
 _Avoid_: đại đô thị
 
-**Phân khu**: Một phần/phase của dự án do cùng chủ đầu tư phát triển (Sapphire, The Rainbow) — `node_type = subzone`. Khác chủ đầu tư hoặc mở bán riêng thì là dự án con, không phải phân khu. Tên phân khu trùng giữa các dự án nên chỉ resolve qua matcher 2 tầng. Khu thấp tầng do chủ đầu tư công bố là phân khu, không phải toà (mục 71).
+**Khu lớn**: Tên gom nhiều dự án («Ocean Park» gồm Ocean Park 1, 2 và 3), chỉ để tìm và lọc. Không phải dự án cha, không phải quy mô của một dự án: tin chỉ nêu tên khu lớn thì để trống dự án, trừ khi có căn cứ khác. Dự án cha thật vẫn là dự án, như Ocean Park 1 của Masteri Waterfront (Mạnh chốt 23/12, ROADMAP §3 mục 81).
+- Code: chưa có, chốt ở hàng DA8 ba nút Grand Park và dự án cha · RESO: không có ô riêng, không mượn trường khác (kể cả `MLSAreaMajor`)
+- Slug URL: —
+- Ghi chú: tới 23/12 «ocean park» còn là bí danh của Ocean Park 1 trong danh bạ, gỡ ở hàng ấy.
+_Avoid_: siêu dự án, cụm dự án
+
+**Phân khu**: Một nhóm toà hoặc nhà trong một dự án, do cùng chủ đầu tư phát triển (The Sapphire, The Rainbow) — `node_type = subzone`. Chỉ một cấp: lấy nhóm gần toà nhất, không tính nhóm mà tên chỉ là phần đầu tên toà (S1, xem «Cụm»). Khác chủ đầu tư thì là dự án con, không phải phân khu; chỉ là đợt mở bán hay loại hàng thì là tên gọi khác, không phải cấp (ROADMAP §3 mục 81, thay vế cũ «mở bán riêng thì là dự án con»). Tên phân khu trùng giữa các dự án nên chỉ resolve qua matcher 2 tầng. Khu thấp tầng do chủ đầu tư công bố là phân khu, không phải toà (mục 71).
 - Code: `subzone` · RESO: Building.ComplexName / ComplexId (DD 2.1 — ADR-0013 §2)
 _Avoid_: phase
 
@@ -90,9 +96,13 @@ _Avoid_: block, chung cư
 _Avoid_: line căn, dòng căn
 
 **Cụm**: Nhóm toà trong một phân khu có chung phần đầu tên toà — phần trước dấu chấm: cụm S1 gồm toà S1.01, S1.05; cụm R1 gồm
-R1.01. Thứ bậc chung hai khu: Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn; toà không có cụm (LD2, BE3, GH3, BS10) gắn
-thẳng phân khu. Bài chỉ nêu «S1» gắn mức cụm, không đoán toà; cùng chữ ở hai dự án là hai cụm khác nhau (Mạnh chốt 24/11).
+R1.01. Chỉ dùng bên trong kho để đọc bài: bài chỉ nêu «S1» gắn mức cụm, không đoán toà; cùng chữ ở hai dự án là hai cụm khác nhau
+(Mạnh chốt 24/11). Trả ra ngoài thì không có cụm, chỉ có phân khu: toà S1.05 thuộc The Sapphire. Nhóm có tên riêng như Park Hill
+Premium là phân khu. Thứ bậc khi trả ra: Dự án → Phân khu → Toà → Trục → Căn; câu cũ «Dự án → Phân khu → Cụm (khi có) → Toà → Trục
+→ Căn» đã thay bởi ROADMAP §3 mục 81 (23/12), nay chỉ còn đúng bên trong kho. Toà không có cụm (LD2, BE3, GH3, BS10) gắn thẳng
+phân khu.
 - Code: `asset_nodes.node_type = subzone`, con của phân khu
+- Ghi chú: tới 23/12 API, trang dự án và nhóm so giá còn dùng cụm; đổi ở các hàng của mục 81.
 _Avoid_: block
 
 **Mã căn**: Chuỗi định vị căn trong bài hay ở nguồn danh mục, đọc theo một quy ước cho cả hai khu (Mạnh chốt 24/11): khớp tên
@@ -132,6 +142,8 @@ _Avoid_: master data, MDM
 _Avoid_: deals, asset, danh mục căn, «Property» theo nghĩa RESO khi nói về tin
 
 **Không có vị trí**: Nhãn dòng riêng của một nguồn danh mục ở chân ô «Mã nguồn chưa nối» trên `/ops/registry` khi nguồn không có địa chỉ, điểm hay tỉnh (hôm nay là S10). Luật nối chặn cùng tỉnh nên dự án của nguồn ấy không nối được và không cộng vào ô. Code `NGUON_KHONG_VI_TRI` (`app/src/lib/ops/registry/doc.ts`), lý do `khong-vi-tri` trong `project_links`. _Avoid_: «thiếu tỉnh», «lỗi nguồn».
+
+**Chưa chốt loại hình**: Nhãn ở cột «Loại hình» của lưới Toà và căn (`/ops/registry/<id nút>`) khi S16 có khai loại nhà của căn mà danh bạ chưa ghi: nhà trong khu thấp tầng chưa tách từng nhà (ghi vào thì cả khu rời danh bạ trên cloud) và shophouse thấp tầng (ROADMAP §3 mục 81). Hết khi DA12 tách khu xong và lệnh ghi thuộc tính S16 chạy lại. Căn mà nguồn không khai loại nhà vẫn là «—». Code `loaiHinhCho` (`app/src/lib/ops/thuoc-tinh-can.ts`). _Avoid_: «Chưa rõ» (đó là giá trị `unknown` của trục Loại hình), «thiếu loại hình».
 
 **Danh bạ người**: Phần người của danh bạ — mỗi người một khoá mờ `pty_…` cấp một lần, thuộc đúng một nguồn (chưa nối xuyên nguồn); định danh tại nguồn là bí danh, quan hệ với tin là vai trò (ADR-0016 §8). Chỉ ở DB local.
 - Code: `party` · RESO: resource Member (khung), khoá local
@@ -587,7 +599,7 @@ _Avoid_: ruler
 - Code: `bait_gap_pct` · RESO: không có — chỉ số P4
 _Avoid_: bait gap
 
-**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt).
+**Giá niêm yết**: Giá một đêm listing đang để trên kênh — không phải ADR (ADR chỉ tính trên đêm đã đặt). Với S01 là tổng tiền của kỳ trang in (sau giảm giá, trước thuế) chia số đêm trên nhãn «cho N đêm»; không có nhãn số đêm thì để trống, không đoán (HT76, `pipeline/lib/s01-gia.mjs`).
 - Code: `price_listed` · RESO: không có mô hình STR
 
 ## Chỉ số
@@ -853,6 +865,11 @@ chào mà không thấy lại quá 21 ngày. Khi máy thu chưa có luật ngừ
 - Code: `dq_check_results` `do2-tre-ngung-rao` (`luat_v6`) · RESO: —
 _Avoid_: tin chết, độ trễ hết hạn
 
+**Lệch tự soát**: nhãn của một số mà máy tự cộng lại không khớp — mỗi lượt đo cộng các ô theo khu vực rồi so với số chung. Số vẫn
+hiện; nhãn đứng cạnh số ấy (ở tab khu vực: đầu cột) kèm tên phép soát, nghĩa là chưa tin được số này.
+- Code: `dq_check_results` `status = 'fail'` + `ten_soat`; `app/src/lib/ops/quality-mot-can-nha.ts` `lechCua`; khối «Làm giàu», «Một Căn Nhà» · RESO: —
+_Avoid_: lỗi dữ liệu, sai số
+
 **Một Căn Nhà (khối)**: khối của «Chất lượng dữ liệu» dưới «Làm giàu» hiện gắn đúng theo mức, tách nhầm, gộp nhầm, độ trễ ngừng
 rao; lát dùng chung `lat-do`, lát Toà thêm bảng phụ theo trục; ô không vị trí là «Chưa gắn».
 - Code: `app/src/lib/ops/quality-mot-can-nha.ts`, `app/src/components/ops/quality/mot-can-nha.tsx` · RESO: —
@@ -1060,9 +1077,21 @@ _Avoid_: bản cloud, lên cloud
 - Code: `hook (oneinvest-zalo-pipe)` · RESO: —
 _Avoid_: cổng Kev
 
+**Nguồn kho**: Nguồn họ «kho» trong sổ nguồn (`source_registry.family = stock`) — danh mục dự án, toà, căn mà mỗi lần thu chụp lại cả kho, khác nguồn tin rao; trang Thu thập có khối «Nguồn kho» mỗi nguồn một thẻ (NK2, ROADMAP §3 mục 58).
+- Code: `stock`, `nguonKho`, `kho-luot-thu` · RESO: —
+_Avoid_: nguồn tồn, inventory source
+
+**Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
+- Code: `co-rut` · RESO: —
+_Avoid_: shrink, tụt kho
+
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
+
+**Lượt chạy**: Một lần tác vụ chạy từ bước đầu tới bước cuối, ghi trong sổ lượt chạy ở máy thu; kết quả là «Xong», «Hỏng» (nêu bước hỏng đầu tiên), «Dừng giữa chừng» hoặc «Đang chạy». Lịch chưa ghi sổ thì «Chưa đo».
+- Code: `job_runs`, `LuotChay` · RESO: —
+_Avoid_: phiên chạy, lần thu (lần thu là của Nguồn kho)
 
 **Khoá an toàn**: Bảy lớp chặn agent gửi tin nhắn vào nhóm Zalo (luật 8) cộng hạ tầng thu; mỗi lớp «Ổn», «Hỏng» hoặc «Chưa kiểm được».
 - Code: `lockdown (LockdownLayer)` · RESO: —

@@ -34,11 +34,14 @@ const COT_VAI: CotLuoi[] = [
 const An = () => <span className="text-muted-foreground text-xs">{AN_VOI_VIEWER}</span>
 const Gio = ({ at }: { at: string }) => <span className="text-muted-foreground text-xs tabular-nums">{fmtVnDateTime(at)}</span>
 
-/** Giá trị một bí danh hay số đã áp quyền xem: vai Người xem thấy «Ẩn», số gốc của vai xem được thành nút gọi. */
-function GiaTri({ kind, value, xem, entries }: { kind: string; value: string; xem: boolean; entries: SourceNameEntry[] }) {
-  const hien = hienBiDanh(kind, value, entries, xem)
+/** Chữ đã che và đường gọi của một bí danh hay số. Tính trước khi dựng ô: bản phát triển của React gửi cả props của thành phần máy chủ. */
+function chuGiaTri(kind: string, value: string | null, xem: boolean, entries: SourceNameEntry[]): { hien: string | null; tel: string | null } {
+  return { hien: hienBiDanh(kind, value, entries, xem), tel: value == null ? null : telHref(kind, value, xem) }
+}
+
+/** Ô giá trị đã áp quyền xem: vai Người xem thấy «Ẩn», số gốc của vai xem được thành nút gọi. */
+function GiaTri({ hien, tel }: { hien: string | null; tel: string | null }) {
   if (hien == null) return <An />
-  const tel = telHref(kind, value, xem)
   return tel ? (
     <Button variant="link" size="xs" className="justify-start px-0 tabular-nums" nativeButton={false} render={<a href={tel} />}>
       <span translate="no">{hien}</span>
@@ -56,7 +59,7 @@ export async function VungBangChung({ partyKey, xem, entries }: { partyKey: stri
   const v = await layVung(() => docBangChung(partyKey))
   if (!v.ok) return <VungHong vung="bang-chung" />
   const { biDanh, lienLac, vai, soVaiRut, soSuKien } = v.data
-  const mo = [`${fmtInt(soSuKien)} sự kiện danh bạ`, ...(soVaiRut > 0 ? [`${fmtInt(soVaiRut)} vai đã rút không tính`] : [])].join(" · ")
+  const mo = [soSuKien == null ? "Sự kiện danh bạ chỉ ở máy thu" : `${fmtInt(soSuKien)} sự kiện danh bạ`, ...(soVaiRut > 0 ? [`${fmtInt(soVaiRut)} vai đã rút không tính`] : [])].join(" · ")
   return (
     <VungKhung vung="bang-chung" mo={mo}>
       <div className="flex flex-col gap-6">
@@ -76,7 +79,7 @@ export async function VungBangChung({ partyKey, xem, entries }: { partyKey: stri
                       {a.retired && <Badge variant="outline">Đã nghỉ</Badge>}
                     </span>
                   ),
-                  giaTri: <GiaTri kind={a.kind} value={a.value} xem={xem} entries={entries} />,
+                  giaTri: <GiaTri {...chuGiaTri(a.kind, a.value, xem, entries)} />,
                   nguon: <span translate="no">{a.source}</span>,
                   thay: <Gio at={a.firstSeen} />,
                   gopTu: a.gopTu ? (
@@ -107,7 +110,7 @@ export async function VungBangChung({ partyKey, xem, entries }: { partyKey: stri
                       {c.rut && <Badge variant="outline">Đã rút</Badge>}
                     </span>
                   ),
-                  giaTri: <GiaTri kind={c.kind} value={c.value} xem={xem} entries={entries} />,
+                  giaTri: <GiaTri {...chuGiaTri(c.kind, c.value, xem, entries)} />,
                   canCu: c.canCu,
                   lop: c.tierLabel,
                   ghi: <Gio at={c.observedAt} />,

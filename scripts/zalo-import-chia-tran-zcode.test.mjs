@@ -29,8 +29,11 @@ const ngu=Number(process.env.NAP_NGU||0)*1000; setTimeout(()=>{process.exit(Numb
 // treo: bash ngủ vòng — nhận TERM thì thoát 143 (sau lần sleep đang chạy)
 const DG_TREO = "#!/bin/bash\nwhile true; do sleep 1; done\n";
 // phớt TERM: bash gọi node con bỏ qua SIGTERM — chỉ chết bằng SIGKILL ân hạn
-const DG_PHOT_MJS = 'process.on("SIGTERM", () => {}); setInterval(() => {}, 1000);\n';
-const DG_PHOT = '#!/bin/bash\nnode "$(dirname "$0")/doc-gop-phong-term.mjs"\n';
+const DG_PHOT_MJS = 'process.on("SIGTERM", () => {}); setTimeout(() => {}, 300_000);\n'; // tự hết sau 5 phút: lượt test bị ngắt giữa ca thì không sót mãi
+const TEN_PHOT = "node-gia-phot-term.mjs";
+const DG_PHOT = `#!/bin/bash\nnode "$(dirname "$0")/${TEN_PHOT}"\n`;
+// Đếm và dọn theo đường đầy đủ trong ROOT tạm của ca, không theo tên tệp: hai lượt test cùng máy thì cùng tên tệp.
+const tepPhot = (root) => join(root, "pipeline", TEN_PHOT);
 // hợp đồng P3/HT6: nhận DOC_GOP_TRAN_GIAY, giữ sổ đã-đọc; chưa xong thì thoát 75 kèm dòng WARN. Số bài làm được
 // trong lượt do FIX_DOC_GOP_LAM (thế cho đồng hồ của bước): lượt 1 làm 2 rồi 75, lượt 2 làm nốt.
 const DG_HOP_DONG = `#!/bin/bash
@@ -69,7 +72,7 @@ const dungMoi = ({ bien = null, docGop = "exit 0\n", cham = false } = {}) => {
   writeFileSync(join(root, "pipeline", "scripts", "phuong-tu-du-an.mjs"), XONG);
   writeFileSync(join(root, "pipeline", "import-airbnb.mjs"), NAP_GIA);
   writeFileSync(join(root, "pipeline", "doc-gop-hang-ngay.sh"), docGop);
-  writeFileSync(join(root, "pipeline", "doc-gop-phong-term.mjs"), DG_PHOT_MJS);
+  writeFileSync(tepPhot(root), DG_PHOT_MJS);
   mkdirSync(join(root, "agent", "node_modules", "tsx"), { recursive: true });
   writeFileSync(join(root, "agent", "node_modules", "tsx", "package.json"), '{"name":"tsx","type":"module","main":"index.mjs","exports":"./index.mjs"}\n');
   writeFileSync(join(root, "agent", "node_modules", "tsx", "index.mjs"), "");
@@ -98,16 +101,16 @@ const chay = (root, extraEnv = {}, { args = [], boc = false, sauThoat } = {}) =>
       giai({ status: code ?? (signal === "SIGTERM" ? 143 : -1), signal, out, them });
     });
   });
-const demTheoDau = (dau) =>
-  execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8" }).split("\n").filter((l) => l.includes(dau)).length;
+const pidTheoDau = (dau) =>
+  execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8" }).split("\n").filter((l) => l.includes(dau)).map((l) => parseInt(l, 10));
 const choHet = async (dau, lan = 80) => { // tối đa 40s
-  for (let i = 0; i < lan; i++) { if (demTheoDau(dau) === 0) return 0; await new Promise((r) => setTimeout(r, 500)); }
-  return demTheoDau(dau);
+  for (let i = 0; i < lan; i++) { if (pidTheoDau(dau).length === 0) return 0; await new Promise((r) => setTimeout(r, 500)); }
+  return pidTheoDau(dau).length;
 };
-const donCon = (dau) => { try { execFileSync("pkill", ["-9", "-f", dau]); } catch {} };
+const donCon = (dau) => { for (const pid of pidTheoDau(dau)) try { process.kill(pid, "SIGKILL"); } catch {} };
 const voiRoot = async (opts, fn) => {
   const root = dungMoi(opts);
-  try { return await fn(root); } finally { donCon("doc-gop-phong-term.mjs"); rmSync(root, { recursive: true, force: true }); }
+  try { return await fn(root); } finally { donCon(tepPhot(root)); rmSync(root, { recursive: true, force: true }); }
 };
 const chuKyThat = (pid) => execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8" }).replace(/\s+/g, " ").trim();
 
@@ -227,7 +230,7 @@ test("2311-5 A chiều đỏ: bản sao bỏ chỗ kẹp → trần đọc gộp
 const kiem1 = ({ bien, tong = "40" } = {}) => voiRoot({ bien, docGop: DG_TREO }, async (root) => {
   const r = await chay(root, { ZALO_IMPORT_TRAN_DOC_GOP: "2", ZALO_IMPORT_TRAN_TONG: tong, ZALO_IMPORT_CANH_BAO: "30" });
   assert.match(r.out, /TIMEOUT: bước đọc gộp vượt trần 2s/, "(1) dòng TIMEOUT của đồng hồ riêng bước đọc gộp");
-  assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143 giây \d+ nhanh 0$/m, "(1) bước bị cắt: ghim JOB STEP mã 143");
+  assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143 giây \d+ nhanh 0( luc \S+)?$/m, "(1) bước bị cắt: ghim JOB STEP mã 143");
   assert.match(r.out, /^JOB FAIL \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143$/m, "(1) bị đồng hồ cắt (không phải dừng sạch 75) thì vẫn là lỗi của bước");
   assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước enrich-run mã 0/m, "(1) CA LÕI: enrich phải VẪN chạy sau khi bước đọc gộp bị cắt");
   assert.doesNotMatch(r.out, /TIMEOUT: lượt vượt trần/, "(1) đồng hồ TỔNG không bắn — đồng hồ riêng cắt bước trước");
@@ -244,7 +247,7 @@ test("2311-5 (1) chiều đỏ: bản sao bỏ đồng hồ riêng → bước t
 const kiem2 = (bien) => voiRoot({ bien, docGop: DG_HOP_DONG }, async (root) => {
   const so = () => (existsSync(join(root, "pipeline", "logs-doc", "so-doc.txt")) ? readFileSync(join(root, "pipeline", "logs-doc", "so-doc.txt"), "utf8").trim().split("\n") : []);
   const r1 = await chay(root, { FIX_DOC_GOP_LAM: "2" });
-  assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 75 giây \d+ nhanh 0$/m, "(2) ghim JOB STEP mã 75 thật của bước");
+  assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 75 giây \d+ nhanh 0( luc \S+)?$/m, "(2) ghim JOB STEP mã 75 thật của bước");
   assert.doesNotMatch(r1.out, /JOB FAIL \[zalo-import-daily\] bước doc-gop-hang-ngay/, "(2) CA LÕI: 75 là dừng sạch, không phải lỗi — không có dòng JOB FAIL");
   assert.match(r1.out, /^JOB WARN \[zalo-import-daily\] bước doc-gop-hang-ngay: hết giờ dừng sạch \(mã 75\) — đi tiếp/m, "(2) một dòng JOB WARN nói bước dừng sạch");
   assert.match(r1.out, /^JOB STEP \[zalo-import-daily\] bước enrich-run mã 0/m, "(2) enrich chạy ngay lượt đó sau khi đọc gộp dừng sạch");
@@ -277,7 +280,7 @@ test("2311-5 (4) đối chứng: 75 thoát ngay → thoát 0, không JOB FAIL; m
 // gọi) trước khi chuỗi chạy tiếp — không chờ 20s, không để mồ côi.
 const kiem5 = ({ bien } = {}) => voiRoot({ bien, docGop: DG_PHOT }, async (root) => {
   const t0 = Date.now();
-  const r = await chay(root, { ZALO_IMPORT_TRAN_DOC_GOP: "2", ZALO_IMPORT_TRAN_TONG: "60", ZALO_IMPORT_CANH_BAO: "50" }, { sauThoat: () => choHet("doc-gop-phong-term.mjs") });
+  const r = await chay(root, { ZALO_IMPORT_TRAN_DOC_GOP: "2", ZALO_IMPORT_TRAN_TONG: "60", ZALO_IMPORT_CANH_BAO: "50" }, { sauThoat: () => choHet(tepPhot(root)) });
   assert.match(r.out, /TIMEOUT: bước đọc gộp vượt trần 2s/, "(5) dòng TIMEOUT");
   assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước doc-gop-hang-ngay mã 143 /m, `(5) bash của bước chết vì TERM → ghim mã 143 — thực tế: ${(r.out.split("\n").filter((l) => /bước doc-gop-hang-ngay/.test(l)) || []).join(" | ")}`);
   assert.match(r.out, /^JOB STEP \[zalo-import-daily\] bước enrich-run mã 0/m, "(5) CA LÕI: sau khi bước bị cắt, chuỗi chạy tiếp tới enrich");
@@ -293,7 +296,7 @@ test("2311-5 (5) chiều đỏ: bản sao bỏ SIGUSR1 → nơi gọi phải ch�
 // Chạy tay / bash -c: script không phải trưởng nhóm, đồng hồ tổng chỉ TERM/KILL CON TRỰC TIẾP của script. Node của
 // bước là con cháu từ lúc bước chạy nền → đồng hồ riêng phải ở lại dọn nó (bỏ qua SIGTERM), nếu không nó sống mồ côi.
 const kiem6 = (bien) => voiRoot({ bien, docGop: DG_PHOT }, async (root) => {
-  const r = await chay(root, { ZALO_IMPORT_TRAN_TONG: "6", ZALO_IMPORT_CANH_BAO: "4" }, { boc: true, sauThoat: () => choHet("doc-gop-phong-term.mjs") });
+  const r = await chay(root, { ZALO_IMPORT_TRAN_TONG: "6", ZALO_IMPORT_CANH_BAO: "4" }, { boc: true, sauThoat: () => choHet(tepPhot(root)) });
   assert.match(r.out, /TIMEOUT: lượt vượt trần 6s/, "(6) đồng hồ tổng bắn");
   assert.match(r.out, /^NGUOI-GOI-SONG rc=143$/m, "(6) người gọi sống, script bị cắt");
   assert.doesNotMatch(r.out, /bước enrich-run/, "(6) fixture: trần tổng bắn trong lúc đọc gộp — enrich chưa tới lượt");

@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isBad, readFreshness } from "./lib/freshness.mjs";
 import { VOCAB } from "../pipeline/lib/vocab.generated.mjs";
-import { chamBang, demNs1, dungMarkdown, goiY, oBacGiam, tachDaBiet } from "./lib/bao-cao-ngay.mjs";
+import { chamBang, demNs1, dongDoQ1, dungMarkdown, goiY, oBacGiam, tachDaBiet } from "./lib/bao-cao-ngay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -157,7 +157,7 @@ export async function gom(client, { now = new Date(), daBietCfg = [] } = {}) {
       SELECT DISTINCT ON (check_name, entity) check_name, entity, status
         FROM dq_check_results WHERE checked_at >= now() - interval '26 hours'
        ORDER BY check_name, entity, checked_at DESC`);
-    const dqTach = tachDaBiet(dq.filter((r) => r.status === "fail").map((r) => ({ nhan: `${r.check_name}:${r.entity}` })), "Q1", daBietCfg, ngayVN(now));
+    const dqTach = tachDaBiet(dongDoQ1(dq), "Q1", daBietCfg, ngayVN(now));
     so.Q1 = dqTach.tinh.length;
     ngu.dqDo = dqTach.tinh.map((r) => r.nhan);
     ngu.daBiet.push(...dqTach.daBiet.map((r) => `${r.nhan} — ${r.ly_do} (tới ${r.den})`));

@@ -183,6 +183,7 @@ test("SHS-DC mọi người có số hiện số ở vai xem được, tìm theo
   const dot = goc
     .replace(tu, "$3::text IS NOT NULL)))")
     .replace(/from "\.\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/${ten}.ts`)).href}"`)
+    .replace(/from "\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/ops/${ten}.ts`)).href}"`)
   const f = join(mkdtempSync(join(tmpdir(), "shs-dc-")), "people.ts")
   writeFileSync(f, dot)
   const mau = [...giu.keys()][0]

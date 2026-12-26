@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { capTrongNhom } from "./cap-con-sot.mjs";
+const T = (gia, dt = [69], pn = [2], pk = ["ori"]) => ({ gia, dt, pn, pk });
+const dem = (ds) => { const r = capTrongNhom(ds); return [r.chiKhacGia.length, r.lyDo]; };
+test("GT6-AC-8 hai tin chỉ khác giá → 1 cặp", () => assert.deepEqual(dem([T("1"), T("2")]), [1, {}]));
+test("GT6-AC-8 tin thứ ba khác diện tích không che cặp còn sót", () => assert.deepEqual(dem([T("1"), T("2"), T("3", [75])]), [1, { "khác diện tích": 2 }]));
+test("GT6-AC-8 thiếu trường một bên vẫn là cặp gộp được", () => assert.deepEqual(dem([T("1"), T("2", [], [], [])]), [1, {}]));
+test("GT6-AC-8 cùng giá không tính là chỉ khác giá", () => assert.deepEqual(dem([T("1"), T("1")]), [0, { "cùng giá, bản chữ khác": 1 }]));
+test("GT6-AC-8 tin có hai diện tích trong bài là tin xung, không gộp", () => assert.deepEqual(dem([T("1", [69, 75]), T("2")]), [0, { "khác diện tích": 1 }]));

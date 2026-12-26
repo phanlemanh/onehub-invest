@@ -72,6 +72,8 @@ before(async () => {
   await admin.query(`CREATE TABLE "${S}".offer_project (offer_id text, source text, project_node_id bigint, status text)`)
   await sc.connect()
   await sc.query(readFileSync(MIG, "utf8"))
+  // NG5: view bí danh Người (177) — câu đọc của people*.ts đọc party_aliases.
+  await sc.query(readFileSync(join(ROOT, "db/migrations/177_party_aliases.sql"), "utf8"))
   // Phần 1 của 060: bí danh `sdt` (số gốc), như máy thu. Phần sau của 060 đụng bảng ngoài lược đồ tạm nên không nạp.
   const mig060 = readFileSync(join(ROOT, "db/migrations/060_sdt_e164.sql"), "utf8")
   await sc.query(mig060.slice(mig060.indexOf("-- ---- 1."), mig060.indexOf("-- ---- 2.")))
@@ -135,6 +137,7 @@ async function banDot(tu: string, thanh: string): Promise<typeof import("../src/
   const dot = goc
     .replace(tu, thanh)
     .replace(/from "\.\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/${ten}.ts`)).href}"`)
+    .replace(/from "\.\/([\w.-]+)"/g, (_m, ten: string) => `from "${pathToFileURL(join(APP, `src/lib/ops/${ten}.ts`)).href}"`)
   const f = join(mkdtempSync(join(tmpdir(), "dbn-dot-")), "people.ts")
   writeFileSync(f, dot)
   return import(pathToFileURL(f).href)
@@ -395,7 +398,8 @@ test("DBN-AC-7 nguồn chỉ là mã S0x, tên nguồn thật bị che, SĐT bă
   assert.throws(() => assert.doesNotMatch(chen, BANG_CAM, "DBN-AC-7 đọc bảng cấm"), /DBN-AC-7 đọc bảng cấm/)
 })
 
-test("DBN-AC-1 cloud và DB thiếu bảng: «Chỉ ở máy thu», 0 truy vấn tới danh bạ", async () => {
+// NG5 (danh-ba-nguoi-len-cloud) bỏ vế VERCEL=1: danh bạ Người lên cloud, chỉ DB thiếu bảng parties mới chặn.
+test("DBN-AC-1 DB thiếu bảng: «Chỉ ở máy thu», 0 truy vấn tới danh bạ; VERCEL=1 có bảng thì đọc (NG5)", async () => {
   const { pool } = await import("../src/lib/db")
   const goc = pool.query.bind(pool)
   let soTruyVan = 0
@@ -404,26 +408,27 @@ test("DBN-AC-1 cloud và DB thiếu bảng: «Chỉ ở máy thu», 0 truy vấn
     return (goc as (...a: unknown[]) => unknown)(text, ...rest)
   }
   try {
-    process.env.VERCEL = "1"
-    const h = [await htmlDanhSach(ADMIN), await htmlNguoi(ADMIN, P[1])]
-    for (const x of h) assert.match(x, /Chỉ ở máy thu/)
-    assert.equal(soTruyVan, 0, "DBN-AC-1 cloud vẫn truy vấn")
-    // Chiều đỏ: bản chép bỏ nhánh cloud → cùng VERCEL=1 vẫn truy vấn.
-    const dot = await banChep<{ PeopleContent: (p: unknown) => Promise<ReactElement> }>("src/components/ops/people/people-content.tsx", [
-      [`if (process.env.VERCEL === "1" || (await localOnlyTable("parties")))`, `if (await localOnlyTable("parties"))`],
-    ])
-    renderToStaticMarkup(await dot.PeopleContent({ user: ADMIN, loc: { source: null, q: "", page: 1 } }))
-    assert.throws(() => assert.equal(soTruyVan, 0, "DBN-AC-1 cloud vẫn truy vấn"), /DBN-AC-1 cloud vẫn truy vấn/)
-    delete process.env.VERCEL
-    // DB thiếu bảng parties → cùng kết quả.
+    // DB thiếu bảng parties → «Chỉ ở máy thu», 0 truy vấn tới danh bạ.
     soTruyVan = 0
     await sc.query(`ALTER TABLE parties RENAME TO parties_vang`)
     try {
       for (const x of [await htmlDanhSach(ADMIN), await htmlNguoi(ADMIN, P[1])]) assert.match(x, /Chỉ ở máy thu/)
       assert.equal(soTruyVan, 0, "DBN-AC-1 thiếu bảng vẫn truy vấn")
+      // Chiều đỏ: bản chép bỏ chốt thiếu bảng → truy vấn tới danh bạ (câu đọc lỗi vì bảng vắng, vẫn đếm được).
+      const dot = await banChep<{ PeopleContent: (p: unknown) => Promise<ReactElement> }>("src/components/ops/people/people-content.tsx", [
+        [`if (await localOnlyTable("parties"))`, `if (false)`],
+      ])
+      await dot.PeopleContent({ user: ADMIN, loc: { source: null, q: "", page: 1 } }).then((el) => renderToStaticMarkup(el), () => "")
+      assert.throws(() => assert.equal(soTruyVan, 0, "DBN-AC-1 thiếu bảng vẫn truy vấn"), /DBN-AC-1 thiếu bảng vẫn truy vấn/)
     } finally {
       await sc.query(`ALTER TABLE parties_vang RENAME TO parties`)
     }
+    // NG5: VERCEL=1 không còn chặn — DB có bảng thì trang đọc danh bạ như máy thu.
+    process.env.VERCEL = "1"
+    const tren = await htmlDanhSach(ADMIN)
+    assert.doesNotMatch(tren, /Chỉ ở máy thu/)
+    assert.ok(tren.includes(P[1]), "DBN-AC-1 VERCEL=1 có bảng mà không đọc danh bạ")
+    delete process.env.VERCEL
     // Đối chứng dương: máy thu có bảng → không cảnh báo, có hàng người.
     const co = await htmlDanhSach(ADMIN)
     assert.doesNotMatch(co, /Chỉ ở máy thu/)

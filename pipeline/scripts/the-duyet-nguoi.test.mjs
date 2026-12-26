@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -88,8 +89,15 @@ test("TN-AC-1b evidence và lần gộp theo thẻ (hàm thuần)", () => {
 
 // ---------- TN-AC-9: tệp test đã ký của HD13 không đổi so với merge-base ----------
 const TEP_DA_KY = ["pipeline/scripts/danh-ba-nguoi.test.mjs", "pipeline/scripts/danh-ba-nguoi.itest.mjs"];
+// Ngoại lệ một bản, theo phán giám sát 21/12 (NG5 danh-ba-nguoi-len-cloud, sổ revisit gate2, chờ Mạnh duyệt ở Cổng Bằng chứng): rào
+// AC-9 của danh-ba-nguoi.test.mjs thu hẹp về hai bảng còn chỉ ở máy thu. Đúng bản có băm này được nhận, bản khác vẫn đỏ; sửa tệp ấy thì
+// phải ghim lại. NG5 gộp xong thì merge-base chính là bản này, ngoại lệ hết tác dụng — hàng sau gỡ được cả hằng này.
+const BAN_DA_PHAN = {
+  "pipeline/scripts/danh-ba-nguoi.test.mjs": "9720812fa37030dc2f39690dec3d7ce6dc6416573f1e7d1aa70e76aaee98a27f",
+};
+const daPhan = (f, chu) => BAN_DA_PHAN[f] === createHash("sha256").update(chu).digest("hex");
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-/** So từng byte bản ở mốc với tệp đang có; tệp vắng ở mốc là lỗi đọc riêng, không phải «đã sửa». */
+/** So từng byte bản ở mốc với tệp đang có, trừ đúng bản ghim ở BAN_DA_PHAN; tệp vắng ở mốc là lỗi đọc riêng, không phải «đã sửa». */
 function soVoiMoc(moc, ds, doc = (f) => readFileSync(path.join(ROOT, f), "utf8")) {
   const doi = [];
   const khongDoc = [];
@@ -101,7 +109,8 @@ function soVoiMoc(moc, ds, doc = (f) => readFileSync(path.join(ROOT, f), "utf8")
       khongDoc.push(f);
       continue;
     }
-    if (goc !== doc(f)) doi.push(f);
+    const chu = doc(f);
+    if (goc !== chu && !daPhan(f, chu)) doi.push(f);
   }
   return { doi, khongDoc };
 }
@@ -122,6 +131,13 @@ test("TN-AC-9 test đã ký HD13 không đổi", (t) => {
   const sua = soVoiMoc(moc, [TEP_DA_KY[0]], () => readFileSync(chep, "utf8"));
   assert.throws(() => assert.deepEqual(sua.doi, [], "TN-AC-9 tệp test đã ký bị sửa so với merge-base"),
     /TN-AC-9 tệp test đã ký bị sửa so với merge-base/);
+  // Ngoại lệ chỉ nhận đúng một bản của đúng một tệp: bản đã phán thêm một ký tự → đỏ; bản đã phán đặt vào tệp itest → đỏ.
+  const banPhan = readFileSync(path.join(ROOT, TEP_DA_KY[0]), "utf8");
+  assert.ok(daPhan(TEP_DA_KY[0], banPhan), "TN-AC-9 bản đang có lệch băm đã phán — sửa danh-ba-nguoi.test.mjs thì phải ghim lại");
+  for (const [f, chu] of [[TEP_DA_KY[0], `${banPhan} `], [TEP_DA_KY[1], banPhan]]) {
+    assert.throws(() => assert.deepEqual(soVoiMoc(moc, [f], () => chu).doi, [], "TN-AC-9 tệp test đã ký bị sửa so với merge-base"),
+      /TN-AC-9 tệp test đã ký bị sửa so với merge-base/, `TN-AC-9 ngoại lệ nhận nhầm bản khác của ${f}`);
+  }
   // Tệp vắng ở mốc → lỗi đọc, không phải «đã sửa».
   assert.deepEqual(soVoiMoc(moc, ["pipeline/scripts/khong-co-tep-nay.mjs"]), { doi: [], khongDoc: ["pipeline/scripts/khong-co-tep-nay.mjs"] });
 });
