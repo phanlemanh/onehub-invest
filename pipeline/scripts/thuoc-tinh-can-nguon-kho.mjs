@@ -5,17 +5,21 @@
 //   node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs               đối chiếu: in nhóm so, số ô bù được, số ô chờ căn; không ghi
 //   node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --ghi         thêm phát biểu còn thiếu, rút phát biểu không còn đúng (một giao dịch)
 //   node pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs --rut S08     rút mọi phát biểu của đúng một nguồn (S08 hay S10) — cách lùi
+//     --du-kien-moi <n> · --du-kien-doi <n> · --du-kien-mat <n>   số ô dự kiến của lượt lớn có chủ ý, lấy từ ap.md của hồ sơ đã ký
 //     --json      thêm một dòng JSON cuối
 //     --db-that   bắt buộc khi --ghi hay --rut vào DB tên `oneinvest` (DB máy thu)
 // DATABASE_URL (mặc định DB local :5433/oneinvest). Máy chủ ngoài máy này luôn bị chặn.
 // --ghi từ chối (thoát 2) khi bản chiếu danh bạ chưa có lớp lọc của migration 181: số bù chỉ ở máy thu, không lên cloud.
+// Mỗi mã căn đọc ở lần thu mới nhất có mã đó (DA80): căn rời bảng hàng giữ số đã bù. Lượt --ghi có hơn 100 ô mới, hoặc ô đổi cộng ô mất hơn 100,
+// hay lệch số đã khai quá 1% và 5 ô thì không ghi dòng nào, thoát 3 (pipeline/lib/muc-ghi-thuoc-tinh.mjs).
 // Chỉ ghi, rút dòng rule_id ttc-s10, ttc-s08; không chạm phát biểu của S16. Không in mã căn, tên nguồn thật, tên snapshot; dự án in tên ngắn.
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { NOI_DU_AN_S16, duoiDuAn } from "../lib/s16-danh-muc.mjs";
-import { khoaCan, phatBieuTuDong } from "../lib/thuoc-tinh-can-s16.mjs";
+import { khoaCan, LOAI_HINH_S16, phatBieuTuDong } from "../lib/thuoc-tinh-can-s16.mjs";
+import { CO, bangO, docCo, ghiTrongMuc, xetMuc } from "../lib/muc-ghi-thuoc-tinh.mjs";
 import { NGUON_BU, NGUONG, TRUONG, doiChieu } from "../lib/thuoc-tinh-can-chuan.mjs";
 import { ASSERTION_FIELD as F } from "../lib/vocab.generated.mjs";
 
@@ -49,17 +53,13 @@ async function docNoi(c, nguon, nutS16) {
   return new Map(rows.map((r) => [r.p, nutS16.get(r.nut)]));
 }
 
-/** Dòng của lần thu mới nhất của TỪNG dự án đã nối (một lần thu thiếu hẳn một dự án thì dự án đó giữ lần thu trước). */
+/** Dòng của MỌI lần thu của các dự án đã nối; lõi chọn lần thu mới nhất của từng mã (chonLanThu). */
 async function docNguon(c, nguon, noi) {
   const [bang, luc, cot] = nguon === "S10"
-    ? ["stg_s10_stock", "captured_at", "unit_number, property_sub_type_raw, lot_size_m2, building_area_m2, direction_faces_raw"]
+    ? ["stg_s10_stock", "captured_at", "block_type, unit_number, property_sub_type_raw, lot_size_m2, building_area_m2, direction_faces_raw"]
     : ["stg_s08_inventory", "coalesce(fetched_at, captured_at)", `product_code, project_type, land_area, construction_area, base_direction_name,
         number_of_room, number_of_wc, payload ->> 'carpet_area' AS carpet_area, payload ->> 'built_up_area' AS built_up_area`];
-  const { rows } = await c.query(
-    `WITH moi AS (
-       SELECT DISTINCT ON (project_id) project_id, snapshot_id FROM ${bang} WHERE project_id = ANY($1)
-        GROUP BY project_id, snapshot_id ORDER BY project_id, max(${luc}) DESC NULLS LAST, snapshot_id DESC
-     ) SELECT project_id, snapshot_id AS snap, ${luc} AS luc, ${cot} FROM ${bang} JOIN moi USING (project_id, snapshot_id)`, [[...noi.keys()]]);
+  const { rows } = await c.query(`SELECT project_id, snapshot_id AS snap, ${luc} AS luc, ${cot} FROM ${bang} WHERE project_id = ANY($1)`, [[...noi.keys()]]);
   const ra = new Map();
   for (const r of rows) { const d = noi.get(r.project_id); if (!ra.has(d)) ra.set(d, []); ra.get(d).push(r); }
   return ra;
@@ -84,9 +84,12 @@ export async function tinh(c, { nguong = NGUONG } = {}) {
       ORDER BY t.du_an, upper(btrim(t.ma_can)), s.collected_at DESC NULLS LAST, t.snapshot_id DESC, t.dong`);
   for (const r of tt) {
     const gt = {};
-    for (const p of phatBieuTuDong(r).phat) if (p.field === F.direction_faces) (gt[p.field] ??= []).push(p.value); else gt[p.field] = p.value;
+    const pbS16 = phatBieuTuDong(r);
+    for (const p of pbS16.phat) if (p.field === F.direction_faces) (gt[p.field] ??= []).push(p.value); else gt[p.field] = p.value;
     gt[F.direction_faces]?.sort();
-    vao.get(r.du_an).s16.set(r.ma, { cao: r.height_type, gt });
+    // Shophouse thấp tầng: lệnh S16 cố ý để trống (DA81), nên ô không phải ô S16 không khai.
+    const giu = pbS16.bo.some((b) => b.ly_do === "shophouse") ? { [F.property_type]: LOAI_HINH_S16[String(r.property_type).trim().toUpperCase()] ?? null } : undefined;
+    vao.get(r.du_an).s16.set(r.ma, { cao: r.height_type, gt, giu });
   }
   const { rows: bd } = await c.query(
     `SELECT a.value, u.unit_key FROM registry_aliases a JOIN units u ON u.unit_key = a.object_key AND u.status = 'active'
@@ -118,13 +121,27 @@ export async function tinh(c, { nguong = NGUONG } = {}) {
   return { ...doiChieu([...vao.values()], { nguong }), lan_thu: lanThu, song, da_co: daCo };
 }
 
+const NGUON_CUA = Object.freeze(Object.fromEntries(Object.entries(LUAT).map(([n, l]) => [l, n])));
+
+/** Vì sao rút một dòng của ô không còn khớp. `khong-con-can-cu` luôn kèm nguyên nhân để người chạy biết phải xem gì. */
+function lyDoRut(kq, r, x, phan) {
+  if (kq.da_co.has(o2(r.subject_key, r.field))) return { ly_do: "s16-da-co-so" };
+  const o = kq.o_nguon.get(`${NGUON_CUA[r.rule_id]}|${r.subject_key}|${r.field}`);
+  if (x) return { ly_do: "gia-tri-nguon-doi" };
+  if (o === "trong") return { ly_do: "nguon-bo-trong" };
+  if (o === "co" && phan === "cho-da12") return { ly_do: "gia-tri-nguon-doi" };
+  if (o === "co" && phan === "hai-nguon-lech") return { ly_do: "khong-con-can-cu", nguyen_nhan: phan };
+  if (o === "co" && phan) return { ly_do: "nhom-khong-dat" };
+  return { ly_do: "khong-con-can-cu", nguyen_nhan: o && o !== "co" ? o : kq.mo_ho.has(r.subject_key) ? "mo-ho" : "mat-lien-ket" };
+}
+
 /** So ô cần có với phát biểu đang sống → { them, rut }. So theo Ô: tập (nguồn, giá trị) đổi thì rút cả ô rồi chèn lại, vì view gom hướng theo cùng giờ thu. */
 export function keHoach(kq) {
   const can = new Map();
   const phan = new Map();
   for (const x of kq.o) {
     if (!x.unit_key) continue;
-    phan.set(o2(x.unit_key, x.field), x.phan);
+    phan.set(o2(x.unit_key, x.field), x);
     if (x.phan === "dat") can.set(o2(x.unit_key, x.field), x);
   }
   const dau = (luat, gt) => `${luat}=${[gt].flat().sort().join(",")}`;
@@ -134,10 +151,12 @@ export function keHoach(kq) {
   const rut = [];
   for (const [k, ds] of cu) {
     const x = can.get(k);
-    const giong = x && new Set(ds.map((r) => r.rule_id)).size === 1 && dau(ds[0].rule_id, ds.map((r) => r.value)) === dau(LUAT[x.chon.nguon], x.chon.gt);
-    if (giong) { can.delete(k); continue; }
-    const ly = x ? "gia-tri-nguon-doi" : kq.da_co.has(k) ? "s16-da-co-so" : phan.has(k) ? "nhom-khong-dat" : "khong-con-can-cu";
-    for (const r of ds) rut.push({ id: r.id, ly_do: ly });
+    const o = phan.get(k);
+    const giong = (y) => Boolean(y?.chon) && new Set(ds.map((r) => r.rule_id)).size === 1 && dau(ds[0].rule_id, ds.map((r) => r.value)) === dau(LUAT[y.chon.nguon], y.chon.gt);
+    if (x && giong(x)) { can.delete(k); continue; }
+    // ô chờ DA12: số cũ chỉ ở lại khi nguồn vẫn nói đúng số ấy
+    if (o?.phan === "cho-da12" && giong(o)) continue;
+    for (const r of ds) rut.push({ id: r.id, subject_key: r.subject_key, field: r.field, ...lyDoRut(kq, r, x, o?.phan) });
   }
   for (const x of can.values()) {
     const { nguon, gt, n, k, cot, dong } = x.chon;
@@ -178,7 +197,35 @@ export async function rutNguon(c, nguon) {
   return res.rowCount;
 }
 
+/** Số ô dự tính của lượt đối chiếu, không ghi. Ô rút vì S16 đã có số đếm riêng (`tra_s16`): đổi hay giữ thì chỉ biết khi so view lúc ghi. */
+export function duTinh(kq, kh) {
+  const gt = (ds) => { const m = new Map(); for (const r of ds) { const k = o2(r.subject_key, r.field); m.set(k, [...(m.get(k) ?? []), String(r.value)].sort()); } return m; };
+  const cu = gt(kq.song);
+  const moi = gt(kh.them);
+  const ra = { moi: 0, doi: 0, mat: 0, tra_s16: 0, chi_tiet: [] };
+  const ghi = (k, loai) => { const [unit_key, field] = k.split("|"); ra[loai]++; ra.chi_tiet.push({ unit_key, field, loai }); };
+  for (const [k, v] of moi) if (!cu.has(k)) ghi(k, "moi"); else if (cu.get(k).join() !== v.join()) ghi(k, "doi");
+  const rut = new Map(kh.rut.map((r) => [o2(r.subject_key, r.field), r.ly_do]));
+  for (const [k, ly] of rut) if (!moi.has(k)) { if (ly === "s16-da-co-so") ra.tra_s16++; else ghi(k, "mat"); }
+  return ra;
+}
+
+/** Căn, ô vẫn có số dù đã rời bảng hàng, theo nguồn và ngày thấy lần cuối. */
+function giuDaRoi(kq) {
+  const m = new Map();
+  for (const x of kq.o) {
+    if (!x.unit_key || x.phan !== "dat" || !x.chon.dong.roi) continue;
+    const k = `${x.chon.nguon}|${x.chon.dong.roi}`;
+    if (!m.has(k)) m.set(k, { can: new Set(), o: 0 });
+    m.get(k).can.add(x.unit_key);
+    m.get(k).o++;
+  }
+  return [...m].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => { const [nguon, ngay] = k.split("|"); return { nguon, ngay, can: v.can.size, o: v.o }; });
+}
+
 const dem = (ds, khoa) => { const m = new Map(); for (const x of ds) { const k = khoa(x); m.set(k, (m.get(k) ?? 0) + 1); } return [...m].sort(([a], [b]) => a.localeCompare(b)); };
+
+const viSaoRut = (r) => (r.nguyen_nhan ? `${r.ly_do} (${r.nguyen_nhan})` : r.ly_do);
 
 /** Các con số của một lượt, không mang mã căn. */
 export function tomTat(kq, kh) {
@@ -189,6 +236,8 @@ export function tomTat(kq, kh) {
   return { bu: { tong: coCan.filter((x) => x.phan === "dat").length, truong: theoTruong(coCan), phan: theoPhan(coCan) },
     cho_can: { tong: cho.filter((x) => x.phan === "dat").length, truong: theoTruong(cho), phan: theoPhan(cho) },
     trung_hai_nguon: { co_can: coCan.filter((x) => x.trung_hai_nguon).length, cho_can: cho.filter((x) => x.trung_hai_nguon).length },
+    giu_cho_da12: { co_can: coCan.filter((x) => x.phan === "cho-da12").length, cho_can: cho.filter((x) => x.phan === "cho-da12").length },
+    giu_da_roi: giuDaRoi(kq), rut_vi: Object.fromEntries(dem(kh.rut, viSaoRut)),
     them: kh.them.length, rut: kh.rut.length };
 }
 
@@ -208,8 +257,11 @@ export function inBang(kq, kh) {
   ra.push(`trùng hai nguồn (chỉ đếm, không tính là đạt): có căn ${t.trung_hai_nguon.co_can} · chờ căn ${t.trung_hai_nguon.cho_can}`);
   ra.push("BỎ: nguồn | trường | lý do | số căn");
   for (const x of [...kq.bo].sort((a, b) => `${a.nguon}${a.field}${a.ly_do}`.localeCompare(`${b.nguon}${b.field}${b.ly_do}`))) ra.push(`  ${x.nguon} | ${x.field} | ${x.ly_do} | ${x.n}`);
+  ra.push("GIỮ VÌ CĂN ĐÃ RỜI BẢNG HÀNG: nguồn | thấy lần cuối | số căn | số ô");
+  for (const x of t.giu_da_roi) ra.push(`  ${x.nguon} | ${x.ngay} | ${x.can} | ${x.o}`);
+  ra.push(`ô loại nhà Shophouse, TMDV của S10 ở nhà thấp tầng — giữ, chờ DA12: có căn ${t.giu_cho_da12.co_can} · chờ căn ${t.giu_cho_da12.cho_can}`);
   ra.push(`BÙ ĐƯỢC ${t.bu.tong} ô · CHỜ CĂN ${t.cho_can.tong} ô · đang có ${kq.song.length} phát biểu · cần thêm ${t.them}, rút ${t.rut}`);
-  for (const [k, n] of dem(kh.rut, (r) => r.ly_do)) ra.push(`  rút vì ${k}: ${n}`);
+  for (const [k, n] of dem(kh.rut, viSaoRut)) ra.push(`  rút vì ${k}: ${n}`);
   return ra.join("\n");
 }
 
@@ -226,14 +278,24 @@ async function chanBanChieu(c) {
   if (rows.length) throw Object.assign(new Error(`thuoc-tinh-can-nguon-kho: ${rows.map((r) => r.v).join(", ")} chưa bỏ số bù, số bù sẽ lên cloud — áp migration 181 trước`), { ma: 2 });
 }
 
+/** Số ô của lượt, theo loại rồi theo dự án và trường. */
+function inO(kq, so, dau) {
+  const ra = [`${dau}: mới ${so.moi} · đổi ${so.doi} · mất ${so.mat}${so.xac_nhan_lai === undefined ? "" : ` · xác nhận lại cùng số ${so.xac_nhan_lai}`}${so.tra_s16 ? ` · trả về cho S16 ${so.tra_s16}` : ""}`];
+  if (so.chi_tiet.length) ra.push("  dự án | trường | mới | đổi | mất", ...bangO(so.chi_tiet, (u) => { const d = kq.du_an_cua.get(u); return d ? duoiDuAn(d) : "không rõ dự án"; }));
+  return ra.join("\n");
+}
+
 async function main() {
   const a = process.argv.slice(2);
-  const la = a.find((x, i) => !["--ghi", "--rut", "--json", "--db-that"].includes(x) && a[i - 1] !== "--rut");
+  const coSo = ["--rut", ...Object.values(CO)];
+  const la = a.find((x, i) => !["--ghi", "--json", "--db-that", ...coSo].includes(x) && !coSo.includes(a[i - 1]));
   if (la) throw Object.assign(new Error(`thuoc-tinh-can-nguon-kho: cờ lạ «${la}»`), { ma: 2 });
   const coGhi = a.includes("--ghi");
   const i = a.indexOf("--rut");
   const nguonRut = i >= 0 ? a[i + 1] : null;
   if (i >= 0 && (coGhi || !LUAT[nguonRut])) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: --rut nhận S08 hoặc S10, không đi cùng --ghi"), { ma: 2 });
+  const duKien = docCo(a);
+  if (i >= 0 && Object.values(duKien).some((x) => x !== null)) throw Object.assign(new Error("thuoc-tinh-can-nguon-kho: --rut không đi cùng số dự kiến"), { ma: 2 });
   const url = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
   const c = new pg.Client({ connectionString: url });
   chanDich(c, coGhi || i >= 0, a.includes("--db-that"));
@@ -254,14 +316,31 @@ async function main() {
     if (kq.thieu_bang) { await c.query("ROLLBACK"); console.log(`thuoc-tinh-can-nguon-kho: chưa áp đủ migration, thiếu ${kq.thieu_bang.join(", ")}`); return; }
     const kh = keHoach(kq);
     console.log(inBang(kq, kh));
-    let r = null;
-    if (coGhi) r = await ghi(c, kh, `ttnk-${Date.now()}`);
-    await c.query("COMMIT");
-    if (r && (r.them || r.rut)) await c.query("ANALYZE field_assertions");
-    console.log(r ? `ghi thêm ${r.them} dòng · rút ${r.rut} dòng` : "chỉ đối chiếu — không ghi (thêm --ghi để ghi)");
-    if (a.includes("--json")) {
-      console.log(JSON.stringify({ ...tomTat(kq, kh), nhom: kq.nhom.map((x) => ({ ...x, du_an: duoiDuAn(x.du_an) })), da_ghi: r }));
+    const inJson = (o) => { if (a.includes("--json")) console.log(JSON.stringify({ ...tomTat(kq, kh), nhom: kq.nhom.map((x) => ({ ...x, du_an: duoiDuAn(x.du_an) })), ...o })); };
+    const boChiTiet = ({ chi_tiet: _, ...so }) => so;
+    if (!coGhi) {
+      await c.query("COMMIT");
+      const so = duTinh(kq, kh);
+      console.log(inO(kq, so, "Ô DỰ TÍNH NẾU GHI"));
+      const loi = xetMuc(so, duKien);
+      for (const l of loi) console.log(`  sẽ bị chặn: ${l}`);
+      console.log("chỉ đối chiếu — không ghi (thêm --ghi để ghi)");
+      inJson({ da_ghi: null, o_ghi: boChiTiet(so), chan: loi });
+      return;
     }
+    const luot = `ttnk-${Date.now()}`;
+    const oGhi = kh.them.map((x) => o2(x.subject_key, x.field));
+    const { r, so, loi } = await ghiTrongMuc(c, { can: [...new Set([...kh.them, ...kh.rut].map((x) => x.subject_key))], oGhi, duKien, ghi: () => ghi(c, kh, luot) });
+    console.log(inO(kq, so, "Ô CỦA LƯỢT GHI"));
+    if (loi.length) {
+      await c.query("ROLLBACK");
+      inJson({ da_ghi: null, o_ghi: boChiTiet(so), chan: loi });
+      throw Object.assign(new Error(["thuoc-tinh-can-nguon-kho: KHÔNG ghi dòng nào, lượt này vượt mức", ...loi.map((l) => `  ${l}`)].join("\n")), { ma: 3 });
+    }
+    await c.query("COMMIT");
+    if (r.them || r.rut) await c.query("ANALYZE field_assertions");
+    console.log(`ghi thêm ${r.them} dòng · rút ${r.rut} dòng · lượt ${luot}`);
+    inJson({ da_ghi: r, o_ghi: boChiTiet(so), chan: [] });
   } catch (e) {
     await c.query("ROLLBACK").catch(() => {});
     throw e;
