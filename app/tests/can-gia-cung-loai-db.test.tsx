@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type pg from "pg";
 import { canCallOpsApi } from "../src/lib/ops-access";
+import { LABELS_VI } from "../src/lib/vocab.generated";
 
 // Tệp ngoài app (pipeline .mjs, data-api .ts) nạp qua URL: tsc của app không kiểu-hoá chéo module.
 const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href);
@@ -163,7 +164,7 @@ const thamSoMoi = (q: string) => {
   return ra.toString();
 };
 const loaiNoiBo = (pt: unknown, pst: unknown) =>
-  pst === "Condominium" ? "apartment" : pst === "Unimproved Land" ? "land" : pst === "Room" ? "room"
+  pst === "Condominium" ? "apartment" : pt === "Land" ? "land" : pst === "Room" ? "room"
     : typeof pt === "string" && pt.startsWith("Commercial") ? "commercial"
       : pt === "Residential" || pt === "Residential Lease" ? "house" : null;
 /** Phần tử Listing → tên khoá cũ của /v1/deals. `khoaMoi` giữ tập khoá gốc để so với tệp hợp đồng. */
@@ -200,6 +201,9 @@ test("CG8-AC-6 data-api /v1/deals: propertyType, thước cùng loại, khoá c�
         assert.ok(khoa in d && ks.includes(kieu(d[khoa])), `CG8-AC-6 ${d.offerId}: khoá ${khoa} mất hay đổi kiểu (${kieu(d[khoa])})`);
       }
     }
+    // PB44 (dat-tra-nhom-land): tin đất của fixture phải đi qua phép đối chiếu trên; API trả nó ở nhóm Land, loại con trống.
+    assert.equal(tat.data.find((d) => d.offerId === ac1.land)?.propertyType, "land", "PB44-AC-9 tin đất của fixture không ra loại land");
+    assert.equal(LABELS_VI.property_type.land, "Đất", "PB44-AC-9 nhãn đất trên màn đổi");
     for (const id of [ac2.unknown, ac2.null, ac2.thue]) assert.ok(!ma.includes(id), `CG8-AC-6 ${id} lọt danh sách`);
     // Lọc: area, market, limit, min_discount (fixture: căn hộ 20%, đất 46,7%, mặt bằng 33,3% ở phường A; nhà 60% vượt trần 50).
     const theoArea = await goi(`area=${m.fx.PA}&min_discount=0`);
